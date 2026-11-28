@@ -14,7 +14,10 @@ import {
   doesARealmsRaceTakeTheSpoilsOfABattleWonAttacking,
   theStepsTheGiftsOfItsRealmsRaceMakeOnACompany,
 } from '../rules/the-registry-of-the-race-gifts.ts';
-import { THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION } from './the-weights-of-the-bots-first-version-what-a-unit-of-each-kind-of-result-is-worth.ts';
+import {
+  THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION,
+  theWeightsOfThisKindABotOfThisAlignmentReads,
+} from './the-weights-of-the-bots-first-version-what-a-unit-of-each-kind-of-result-is-worth.ts';
 import { battleFrontWidth, battleLineTotal } from '../battle/lines.ts';
 import { unitBaseStrength } from '../rules-on-plain-values/unit-types-and-base-strength.ts';
 import { druIdPenaltyMult } from '../world/tables.ts';
@@ -355,7 +358,7 @@ export function botTuning(
   // Each overlay is keyed by the ability the realm's alignment holds (its row, as the rule's runner asks it), not by the
   // creed's name (P1-19bb9); the bot's own numbers as they were. Each row is of one alignment, so at most one overlay
   // applies, as the creeds' `case`s did, in their order.
-  const theOverlays = THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.tuningOfAnAlignment;
+  const theOverlays = theWeightsOfThisKindABotOfThisAlignmentReads('tuningOfAnAlignment', pl.alignment);
   if (THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY['divine-grace'].theRunner(pl.alignment) !== null) {
     if (consecratedIds(pl).length)
       T.kingAttackMargin *=
@@ -374,7 +377,7 @@ export function botTuning(
   // The race's overlay, keyed by the gift the realm's race holds (its row, as the rule's runner asks it), not by the
   // race's name (B-06ah); the bot's numbers are the first version's raceGift weights, as they were. Each gift is of
   // one race, so at most one overlay applies, as the races' `case`s did, in their order.
-  const W = THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.raceGift;
+  const W = theWeightsOfThisKindABotOfThisAlignmentReads('raceGift', pl.alignment);
   if (
     theStepsTheGiftsOfItsRealmsRaceMakeOnACompany(pl.race, {
       theCompanysRace: pl.race,
@@ -676,7 +679,8 @@ export function botKnownSkills(
   if (
     r &&
     (Number(G.turn) || 0) - (Number(r.turn) || 0) <=
-      THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.rivalsSkills.theMostTurnsAgoAFigureForARivalsHeroSkillsStaysInUse
+      theWeightsOfThisKindABotOfThisAlignmentReads('rivalsSkills', p.alignment)
+        .theMostTurnsAgoAFigureForARivalsHeroSkillsStaysInUse
   )
     return r.skills ?? {};
   return null;

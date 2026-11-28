@@ -29,7 +29,10 @@ import {
 } from './intel.ts';
 import { botIsLoadedFleet, botSeaCap } from './war.ts';
 import { BOT_SPECIALIST_SKILLS } from './specialist-skills.ts';
-import { THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION } from './the-weights-of-the-bots-first-version-what-a-unit-of-each-kind-of-result-is-worth.ts';
+import {
+  THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION,
+  theWeightsOfThisKindABotOfThisAlignmentReads,
+} from './the-weights-of-the-bots-first-version-what-a-unit-of-each-kind-of-result-is-worth.ts';
 import { THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY } from './the-bots-valuation-of-each-alignment-ability-keyed-by-the-ability.ts';
 import {
   BOT_NAVAL_TYPES,
@@ -258,10 +261,13 @@ export function botSpecialistRoles(
   );
   const titles = botTargetTitles(G, pi); // review II A6: a chased title buys a second specialist
   // of the role whose work earns the title's deeds (its row's), as many more as the bots' weights of a title say
-  const theMoreAChasedTitleWants = THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.title.theSpecialistsMoreAChasedTitleWants;
-  const theCourt = THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.specialistsWanted;
-  const theAptitudes = THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.specialistsAptitude;
-  const theWork = THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.specialistsWork;
+  const theMoreAChasedTitleWants = theWeightsOfThisKindABotOfThisAlignmentReads(
+    'title',
+    p?.alignment,
+  ).theSpecialistsMoreAChasedTitleWants;
+  const theCourt = theWeightsOfThisKindABotOfThisAlignmentReads('specialistsWanted', p?.alignment);
+  const theAptitudes = theWeightsOfThisKindABotOfThisAlignmentReads('specialistsAptitude', p?.alignment);
+  const theWork = theWeightsOfThisKindABotOfThisAlignmentReads('specialistsWork', p?.alignment);
   const aChasedTitleWantsMore = (theRole: Parameters<typeof aTitleTheRealmChasesCountsTheDeedsOfTheRole>[1]) =>
     aTitleTheRealmChasesCountsTheDeedsOfTheRole(titles, theRole) ? theMoreAChasedTitleWants : 0;
   const want = {
@@ -277,7 +283,8 @@ export function botSpecialistRoles(
     scholar:
       (land >= theCourt.theProvincesFromWhichTheCourtWantsASecondScholar ? theCourt.theScholarsALargerCourtWants : 1) +
       (doesARealmOfThisAlignmentAddToResearch(p?.alignment)
-        ? THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.alignmentAbility.theScholarsMoreARealmWhoseAlignmentAddsToResearchWants
+        ? theWeightsOfThisKindABotOfThisAlignmentReads('alignmentAbility', p?.alignment)
+            .theScholarsMoreARealmWhoseAlignmentAddsToResearchWants
         : 0) +
       aChasedTitleWantsMore('scholar'), // Neutral scholars find twice as much   // 2026-09-26 (Toby item 4): a second scholar only in a larger realm — gold and armies come first (12 in the first cut cost a third of the discoveries)
     spy:
@@ -498,7 +505,7 @@ function doesARealmOfThisAlignmentAddToResearch(alignment: string | null | undef
 /** The Sage level from which a realm's scholar researches, and below which he trains Sage: the bots' choice, by their
  *  weights (P1-19bb8), the lower for a realm whose alignment adds to a Research with each Sage level. */
 function theSageLevelFromWhichTheRealmsScholarResearches(G: GameState, pi: number): number {
-  const theWeights = THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.alignmentAbility;
+  const theWeights = theWeightsOfThisKindABotOfThisAlignmentReads('alignmentAbility', theRealmsOf(G)[pi]?.alignment);
   return doesARealmOfThisAlignmentAddToResearch(theRealmsOf(G)[pi]?.alignment)
     ? theWeights.theSageLevelFromWhichSuchARealmsScholarResearches
     : theWeights.theSageLevelFromWhichAnyOtherRealmsScholarResearches;

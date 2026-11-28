@@ -2,7 +2,12 @@
 // One file a bot version. Its shape is the schema's (src/schemas/the-weights-of-a-bot-version-…ts: each kind's names,
 // each with what it weighs), so a name misspelt, missing or more fails to compile. Each number is the one the bots'
 // code wrote before T7, copied exactly; weights tuned by kind come after T7, the old bot played against the new.
-import type { TheWeightsOfABotVersion } from '../../schemas/the-weights-of-a-bot-version-each-kind-of-result-and-the-names-of-its-weights.ts';
+import type { KC_ALIGNMENTS } from '../../content/kingdoms-call-data.ts';
+import type {
+  TheOverlayOfAnAlignmentOnABotVersionsWeights,
+  TheWeightsOfABotVersion,
+} from '../../schemas/the-weights-of-a-bot-version-each-kind-of-result-and-the-names-of-its-weights.ts';
+import { theAlignmentARealmReadsAs } from '../rules-on-plain-values/the-alignment-a-realm-reads-as-its-own-or-the-one-a-realm-of-none-reads-as.ts';
 
 /** What the bots' first version makes of each kind of result, by the kind. */
 export const THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION = {
@@ -721,3 +726,45 @@ export const THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION = {
     theWorthOfTrainingBesideAComradeOfTheHerosLevelInARefilledPhase: 1,
   },
 } satisfies TheWeightsOfABotVersion;
+
+/** What each alignment changes in the bots' first version's weights (B-17ac, BOT-W3): its shape is the schema's
+ *  (TheOverlayOfAnAlignmentOnABotVersionsWeights), every alignment's entry here, so an alignment's own numbers are
+ *  set in data. Every entry is empty: each alignment's weights are the version's own. */
+export const THE_OVERLAY_OF_EACH_ALIGNMENT_ON_THE_BOTS_FIRST_VERSIONS_WEIGHTS: Readonly<
+  Record<(typeof KC_ALIGNMENTS)[number], TheOverlayOfAnAlignmentOnABotVersionsWeights>
+> = {
+  Divine: {},
+  Good: {},
+  Druidic: {},
+  Neutral: {},
+  Pagan: {},
+  Evil: {},
+  Undead: {},
+};
+
+/** The weights of one kind a version gives a realm of this alignment under these overlays: the version's, each name
+ *  the alignment's overlay sets taking the overlay's number. A realm of none reads as the alignment the content names
+ *  (theAlignmentARealmReadsAs); an alignment with no overlay, or one that leaves the kind out, reads the version's own. */
+export function theWeightsOfThisKindUnderTheOverlaysOfEachAlignment<Kind extends keyof TheWeightsOfABotVersion>(
+  theVersion: TheWeightsOfABotVersion,
+  theOverlays: Readonly<Record<string, TheOverlayOfAnAlignmentOnABotVersionsWeights | undefined>>,
+  kind: Kind,
+  alignment: string | null | undefined,
+): TheWeightsOfABotVersion[Kind] {
+  const theOverlay = theOverlays[theAlignmentARealmReadsAs(alignment)]?.[kind];
+  return theOverlay ? { ...theVersion[kind], ...theOverlay } : theVersion[kind];
+}
+
+/** The weights of one kind a bot of a realm of this alignment reads: the first version's under each alignment's
+ *  overlay (all empty, so the version's own). */
+export function theWeightsOfThisKindABotOfThisAlignmentReads<Kind extends keyof TheWeightsOfABotVersion>(
+  kind: Kind,
+  alignment: string | null | undefined,
+): TheWeightsOfABotVersion[Kind] {
+  return theWeightsOfThisKindUnderTheOverlaysOfEachAlignment(
+    THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION,
+    THE_OVERLAY_OF_EACH_ALIGNMENT_ON_THE_BOTS_FIRST_VERSIONS_WEIGHTS,
+    kind,
+    alignment,
+  );
+}

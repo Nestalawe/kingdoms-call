@@ -152,6 +152,12 @@ makes of that gold from its version's weights file.
   the file, but for the hex grid's offsets (`BOT_OFF_EVEN`, `BOT_OFF_ODD`: a rule's values), a lair's grades
   (`BOT_LAIR_GRADE`: their order), the unread first entries of `BOT_LAIR_STRONG_ITEMS` and `BOT_LAIR_STRONG_SKILL`
   (placeholders) and the infiltration's reach (`BOT_INFILTRATE_RANGE`: KD-523).
+- **Weights by alignment** (B-17ac, BOT-W3): `THE_OVERLAY_OF_EACH_ALIGNMENT_ON_THE_BOTS_FIRST_VERSIONS_WEIGHTS`, in the
+  same file, holds an overlay for each alignment: for any kind, any of its names, a number that takes the version's
+  place for a realm of that alignment (its shape the schema's `TheOverlayOfAnAlignmentOnABotVersionsWeightsSchema`).
+  Every overlay is empty, so every alignment reads the version's numbers. A reader with a realm at hand asks
+  `theWeightsOfThisKindABotOfThisAlignmentReads(kind, alignment)`; a table built at load, or a reader with no realm,
+  reads the version's own. An alignment's own number is a change of the bots' play (the balance matrix).
 
 ## The tests
 
@@ -168,7 +174,7 @@ makes of that gold from its version's weights file.
   formula against each copy it replaced.
 - `tests/unit/the-bots-first-versions-weights-weigh-every-kind-of-result-and-hold-the-numbers-the-ledger-wrote.test.ts`:
   the weights file weighs every kind and no other (a kind with no weight, a misspelt name or a weight not a number
-  fails to compile), parses with its schema's strict version, and holds each kind's numbers as the bots wrote them; `tests/unit/the-bots-plan-called-directly.test.ts` holds the ledger and the upkeep on what no game hands them.
+  fails to compile), parses with its schema's strict version, and holds each kind's numbers as the bots wrote them; `tests/unit/the-bots-weights-of-each-alignment-are-the-first-versions-own-and-an-overlay-names-only-weights.test.ts` holds every alignment's reads to the version's and the overlays to the schema; `tests/unit/the-bots-plan-called-directly.test.ts` holds the ledger and the upkeep on what no game hands them.
 - The ratchet's `economyNumbersInEngine` and `economyNumbersInTheBots`, which only fall, and the economy's static test
   of the functions its rows have taken
   (`tests/static/the-code-the-economys-rows-have-taken-holds-no-number-and-every-listed-function-is-there.test.ts`).

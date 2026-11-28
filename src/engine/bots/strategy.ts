@@ -48,7 +48,10 @@ import {
   BOT_ASSUMED_SKILLS,
 } from './intel.ts';
 import { BOT_SPECIALIST_SKILLS } from './specialist-skills.ts';
-import { THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION } from './the-weights-of-the-bots-first-version-what-a-unit-of-each-kind-of-result-is-worth.ts';
+import {
+  THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION,
+  theWeightsOfThisKindABotOfThisAlignmentReads,
+} from './the-weights-of-the-bots-first-version-what-a-unit-of-each-kind-of-result-is-worth.ts';
 import type { ABotRealmsLedger, ABotRealmsRoles, ABotRealmsSpending, TheBotLedgersTally } from './intel.ts';
 import type {
   Army,
@@ -415,7 +418,7 @@ export function botLedger(G: GameState, pi: number): ABotRealmsLedger {
   // sustainable army ceiling toward the whole of its income; in peacetime it keeps the tuned cap + a small
   // chest.
   // What a gold is worth to this bot version: its weights file's (B-06h), the numbers as they were.
-  const W = THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.gold;
+  const W = theWeightsOfThisKindABotOfThisAlignmentReads('gold', G.players[pi]?.alignment);
   const warFooting = botAtWar(G, pi) || botMaxEnemyStack(G, pi) > W.theMostUnitsOfAnEnemyHostThatLeaveTheRealmAtPeace;
   const effCapFrac = warFooting ? W.theShareOfTheIncomeTheWagesMayTakeOnAWarFooting : T.upkeepCapFrac; // Sept 2026 (review II A1): at war the whole income is wages
   const reserve = warFooting
@@ -850,7 +853,8 @@ export function botHeroCap(G: GameState, pi: number) {
   const pl = (asItsGuardReadsIt(G.players) ?? [])[pi];
   // a realm whose wanderers ask the narrowest wages wants the widest court (P1-19bb8: the bots' weight)
   const theWidestCourtWantsMore = doesARealmOfThisAlignmentHireItsDearestWandererForTheLeast(pl?.alignment)
-    ? THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.alignmentAbility.theHeroesMoreARealmWhoseDearestWandererAsksTheLeastWants
+    ? theWeightsOfThisKindABotOfThisAlignmentReads('alignmentAbility', pl?.alignment)
+        .theHeroesMoreARealmWhoseDearestWandererAsksTheLeastWants
     : 0;
   return (
     theRecruiting.theHeroesACourtWantsBeforeItsLandAddsToThem +

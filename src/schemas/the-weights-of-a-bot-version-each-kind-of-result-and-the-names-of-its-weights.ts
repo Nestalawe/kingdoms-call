@@ -1355,3 +1355,19 @@ export const TheWeightsOfABotVersionSchema = z.object({
 });
 /** A bot version's weights, as its weights file holds them: every kind, and in each every name, each a number. */
 export type TheWeightsOfABotVersion = z.infer<typeof TheWeightsOfABotVersionSchema>;
+
+/** What an alignment changes in a bot version's weights (B-17ac, BOT-W3): for any kind, any of its names, each a
+ *  number that takes the place of the version's own for a realm of that alignment; a kind or a name it leaves out
+ *  keeps the version's. Its strict version refuses a kind or a name the version's weights don't hold. */
+export const TheOverlayOfAnAlignmentOnABotVersionsWeightsSchema = z.object(
+  Object.fromEntries(
+    Object.entries(TheWeightsOfABotVersionSchema.shape).map(([kind, itsNames]: [string, z.ZodObject]) => [
+      kind,
+      itsNames.partial().optional(),
+    ]),
+  ),
+);
+/** What an alignment changes in a bot version's weights: any kind, any of its names, each a number. */
+export type TheOverlayOfAnAlignmentOnABotVersionsWeights = {
+  readonly [Kind in keyof TheWeightsOfABotVersion]?: Partial<TheWeightsOfABotVersion[Kind]>;
+};

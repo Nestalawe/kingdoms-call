@@ -26,7 +26,10 @@ import {
   botBelievedOwner,
 } from './intel.ts';
 import { BOT_SCHOOLS } from './schools.ts';
-import { THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION } from './the-weights-of-the-bots-first-version-what-a-unit-of-each-kind-of-result-is-worth.ts';
+import {
+  THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION,
+  theWeightsOfThisKindABotOfThisAlignmentReads,
+} from './the-weights-of-the-bots-first-version-what-a-unit-of-each-kind-of-result-is-worth.ts';
 import { botPins } from './phase-one.ts';
 import { _charTitleMerit, computeStandings } from '../titles/reckoning.ts';
 import {
@@ -768,7 +771,7 @@ export function botTargetTitles(G: GameState, pi: number): string[] {
   // Sept 2026 (review II A6): recomputed every turn from the standings the reports publish — a title we hold is
   // defended, a title whose holder's merit our best character already reaches 60% of is chased; only the
   // skill-based fallback below remains for a realm with no standings yet. Roles read the picks (botSpecialistRoles).
-  const W = THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.title;
+  const W = theWeightsOfThisKindABotOfThisAlignmentReads('title', p.alignment);
   const cache = botTurnCache(G);
   cache.titles ??= {};
   const held = cache.titles[pi];
