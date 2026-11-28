@@ -90,8 +90,8 @@ takes about 40 s on 14 cores (20 s for the page's games, 17 s for every realm's 
   order (the telemetry's), a fact, the state after the turn, or once at the set-up. A use is an act or the ability's
   own effect; three are typed stand-ins (what the world holds where the ability could act: the risen dead held, beasts
   led without the Druid), not uses. Only a realm of the ability's alignment counts (an Undead hero in a duel: his own).
-  It reads kinds, facts, orders and state, never words (BOT-S6). Two are "not countable yet": righteous defence (its own lines
-  exist: KD-532) and the home of the wild (a strength line's fact may carry it: KD-533) are not read yet. The counts ride on each game's result (`abilityUses`);
+  It reads kinds, facts, orders and state, never words (BOT-S6). One is "not countable yet": the home of the wild (its
+  strength line names no side: KD-533). The counts ride on each game's result (`abilityUses`);
   the bots' statistics (below) take them into the baselines.
 - **The bots' statistics** (B-17d, BOT-S1 and S2: [below](#the-bots-statistics-by-alignment-and-race)): each bot
   realm's figures a game, summed by its alignment and by its race, as slices the noise rule judges.
@@ -185,7 +185,7 @@ own starting `bots: `:
   summed over his schools, but no more than his phases padded or left empty (the casts he could really have made);
   and beside it that room alone (`bots: room under the cast limits`);
 - from the count by key (B-17c): each ability's uses (`bots: ability used: consecrate`), a stand-in's figure under
-  `bots: an ability's stand-in: `, and nothing for the two not countable yet.
+  `bots: an ability's stand-in: `, and nothing for the one not countable yet.
 
 Each is sliced `| by alignment: Divine` and `| by race: Human`, a [sum, count] pair a game whose count is the realms of
 the slice (the gold's: their turns). An ability counts only for the realms of its alignment. Every base is in every
@@ -212,11 +212,11 @@ base is judged where any slice's is, in "The slices that moved". Its limits:
 BOT-S3): after the games, a run fails if an alignment ability is used in none of the set's games (by the bot realms
 of its alignment; a set-up ability when the world is made with it), naming it, unless it is on the check's list
 (`THE_ABILITIES_THE_GAMES_NEED_NOT_SHOW`): a stand-in, with its backlog row and its named scenario ("no scenario yet"
-for the three stand-ins from the state and the two not countable yet), or "cannot act" (an Undead realm's zeal, 0%:
+for the three stand-ins from the state and the one not countable yet), or "cannot act" (an Undead realm's zeal, 0%:
 the maintainer's line is its reason, and the check fails if the number changes). An entry seen used in a game fails
-the run too, so it leaves the list: the list only shrinks, meant to empty (A2), and its test holds it to its seven
+the run too, so it leaves the list: the list only shrinks, meant to empty (A2), and its test holds it to its six
 entries: three by the maintainers' answer of 28 November (BOT-S3, A13: the set-up, which needs no entry, the
-mercenary discount and the zeal), five ("no scenario yet") by the run's tooling choice, a question for a maintainer.
+mercenary discount and the zeal), four ("no scenario yet") by the run's tooling choice, a question for a maintainer.
 A stand-in's scenario must be a required one that requires the ability's own use in every run, or the run fails. Not with `--only`, nor with
 `KC_SITE` (it reads the vm half's count). The bots' section names each entry under "what isn't measured yet".
 
