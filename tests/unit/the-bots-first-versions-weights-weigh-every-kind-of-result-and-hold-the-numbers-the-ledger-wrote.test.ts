@@ -939,6 +939,7 @@ test("spellcraftCrossTraining's weights are the numbers bots/spellcraft.ts wrote
 
 test("spellcraftGuardians's weights are the numbers bots/spellcraft.ts wrote inline before B-17y, each in its place", () => {
   expect(THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.spellcraftGuardians).toEqual({
+    theRumourBandFromWhichAHeroIsTakenToBeatAGuardianOnARumour: 101,
     theLevelOfMeleeOrArcheryBelowWhichAHeroIsNotRatedAgainstAGuardian: 3,
     theRatingAGuardianOfModeratePowerAdds: 12,
     theRatingAGuardianOfPowerfulPowerAdds: 28,
@@ -951,7 +952,6 @@ test("spellcraftGuardians's weights are the numbers bots/spellcraft.ts wrote inl
 test("spellcraftFreePhases's weights are the numbers bots/spellcraft.ts wrote inline before B-17y, each in its place", () => {
   expect(THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.spellcraftFreePhases).toEqual({
     theShareOfHisHitPointsBelowWhichAHeroRestsInHisFreePhases: 0.6,
-    theMostCastsAHeroPlansInATurn: 4,
     theLandUnitsFromWhichACommanderAlwaysDrillsTheHost: 5,
     theChanceAScholarWithSageToGrowResearchesInsteadOfPractising: 0.5,
   });

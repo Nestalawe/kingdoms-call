@@ -554,7 +554,7 @@ export const THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION = {
     theSpeedAUnitOfNoWrittenSpeedIsTakenToHave: 3,
     theLeastSpeedFromWhichAUnitCountsAsMobile: 2,
   },
-  /** Which skill a hero practises in a spare phase and the levels at which he changes it (botDrillOrder, botRoleTrainSkill, bots/strategy.ts). */
+  /** Which skill a hero practises in a spare phase and the levels at which he changes it (botDrillOrder, botRoleTrainSkill, bots/strategy.ts; runBotActions, bots/spellcraft.ts). */
   strategyPractice: {
     theBestDuelSkillLevelBelowWhichAGeneralPractisesForADuel: 3,
     theLevelOfTacticalFromWhichAGeneralWhoCannotWinADuelPractisesForOne: 2,
@@ -574,7 +574,7 @@ export const THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION = {
     theTurnsANoteOnAnEnemyCharacterIsKept: 6,
     theTurnsALairsRumourOddsHoldForTheHeroWhoAskedIt: 3,
   },
-  /** What each of a hero's skills adds to his rating against a lair (botLairRating, bots/strategy.ts). */
+  /** What each of a hero's skills adds to his rating against a lair (botLairRating, bots/strategy.ts; botCanBeatGuardian, bots/spellcraft.ts). */
   strategyLairRating: {
     whatEachLevelOfMeleeAddsToAHeroesLairRating: 6,
     whatEachLevelOfTacticalAddsToAHeroesLairRating: 3,
@@ -775,6 +775,7 @@ export const THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION = {
   },
   /** How a hero rates a lair's guardian and the edge he asks over it (botCanBeatGuardian, bots/spellcraft.ts). */
   spellcraftGuardians: {
+    theRumourBandFromWhichAHeroIsTakenToBeatAGuardianOnARumour: 101,
     theLevelOfMeleeOrArcheryBelowWhichAHeroIsNotRatedAgainstAGuardian: 3,
     theRatingAGuardianOfModeratePowerAdds: 12,
     theRatingAGuardianOfPowerfulPowerAdds: 28,
@@ -782,10 +783,9 @@ export const THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION = {
     theHitPointsAGuardianOfNoWrittenHitPointsIsRatedAt: 10,
     theMarginOfRatingAHeroNeedsOverAGuardian: 1.5,
   },
-  /** When a bot hero rests, how many casts he plans and when he drills or researches in his free phases (runBotActions, bots/spellcraft.ts). */
+  /** When a bot hero rests in his free phases, and when he drills or researches in them (runBotActions, bots/spellcraft.ts). */
   spellcraftFreePhases: {
     theShareOfHisHitPointsBelowWhichAHeroRestsInHisFreePhases: 0.6,
-    theMostCastsAHeroPlansInATurn: 4,
     theLandUnitsFromWhichACommanderAlwaysDrillsTheHost: 5,
     theChanceAScholarWithSageToGrowResearchesInsteadOfPractising: 0.5,
   },

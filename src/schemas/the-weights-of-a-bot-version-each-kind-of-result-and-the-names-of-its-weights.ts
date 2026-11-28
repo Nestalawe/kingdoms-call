@@ -988,7 +988,7 @@ const TheWeightsOfStrategyHostsAndMustersSchema = z.object({
   theLeastSpeedFromWhichAUnitCountsAsMobile: z.number(),
 });
 
-/** Which skill a hero practises in a spare phase and the levels at which he changes it (botDrillOrder, botRoleTrainSkill, bots/strategy.ts). */
+/** Which skill a hero practises in a spare phase and the levels at which he changes it (botDrillOrder, botRoleTrainSkill, bots/strategy.ts; runBotActions, bots/spellcraft.ts). */
 const TheWeightsOfStrategyPracticeSchema = z.object({
   /** A general whose best duelling skill is below this level practises it, once his Tactical is high enough. */
   theBestDuelSkillLevelBelowWhichAGeneralPractisesForADuel: z.number(),
@@ -1024,7 +1024,7 @@ const TheWeightsOfStrategyReachSchema = z.object({
   theTurnsALairsRumourOddsHoldForTheHeroWhoAskedIt: z.number(),
 });
 
-/** What each of a hero's skills adds to his rating against a lair (botLairRating, bots/strategy.ts). */
+/** What each of a hero's skills adds to his rating against a lair (botLairRating, bots/strategy.ts; botCanBeatGuardian, bots/spellcraft.ts). */
 const TheWeightsOfStrategyLairRatingSchema = z.object({
   /** Each level of Melee adds this to a hero's rating against a lair. */
   whatEachLevelOfMeleeAddsToAHeroesLairRating: z.number(),
@@ -1386,6 +1386,8 @@ const TheWeightsOfSpellcraftCrossTrainingSchema = z.object({
 
 /** How a hero rates a lair's guardian and the edge he asks over it (botCanBeatGuardian, bots/spellcraft.ts). */
 const TheWeightsOfSpellcraftGuardiansSchema = z.object({
+  /** A hero is taken to beat a lair's guardian when the rumour of his odds he bought is in this band or above (the bands are Hunting Rumours' own: RUMOUR_ODDS_BANDS). */
+  theRumourBandFromWhichAHeroIsTakenToBeatAGuardianOnARumour: z.number(),
   /** A hero whose Melee and Archery are both below this level is not rated against a guardian at all: he is taken not to beat him. */
   theLevelOfMeleeOrArcheryBelowWhichAHeroIsNotRatedAgainstAGuardian: z.number(),
   /** A guardian of Moderate power adds this to his hit points when he is rated. */
@@ -1400,12 +1402,10 @@ const TheWeightsOfSpellcraftGuardiansSchema = z.object({
   theMarginOfRatingAHeroNeedsOverAGuardian: z.number(),
 });
 
-/** When a bot hero rests, how many casts he plans and when he drills or researches in his free phases (runBotActions, bots/spellcraft.ts). */
+/** When a bot hero rests in his free phases, and when he drills or researches in them (runBotActions, bots/spellcraft.ts). */
 const TheWeightsOfSpellcraftFreePhasesSchema = z.object({
   /** A hero with less than this share of his hit points rests in all his free phases. */
   theShareOfHisHitPointsBelowWhichAHeroRestsInHisFreePhases: z.number(),
-  /** A hero plans at most this many casts when he fills his free phases with spells. */
-  theMostCastsAHeroPlansInATurn: z.number(),
   /** A commander leading this many land or air units or more always drills Tactical in his free phases. */
   theLandUnitsFromWhichACommanderAlwaysDrillsTheHost: z.number(),
   /** A scholar whose pick is Sage and whose Sage is below the top level researches instead with this chance. */

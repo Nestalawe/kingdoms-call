@@ -595,7 +595,7 @@ export function botHuntTarget(
         f.win < theHunts.theLeastChanceOfWinningAHunterAcceptsInAForecastDuel
       )
         continue;
-      cand.forecast = f; // Sept 2026 (review II A3): a low weight, not a high one
+      cand.forecast = f; // Sept 2026 (review II A3): the felled share's limit is a tenth, not a fifth (a weight)
       cand.bet =
         f.win * theHunts.whatAWinningChanceOfOneAddsToAHuntsBet -
         f.felled * theHunts.whatAFelledChanceOfOneTakesOffAHuntsBet +
@@ -939,12 +939,12 @@ export function botCanBeatGuardian(
   f?: ProvinceFeature | null,
 ) {
   if (!m) return true;
-  // Sept 2026 (Toby): a lair is entered on a bought rumour rating the hero "almost certain" (80%+), never on
+  // Sept 2026 (Toby): a lair is entered on a bought rumour rating the hero in a high enough band (a weight), never on
   // the old skill heuristic alone. Callers passing the feature get the rumour test; the heuristic below stays
   // only as the pre-filter for whom to send to buy a rumour.
   if (G && f) {
     const r = botRumourFor(G, pi, c, f);
-    return Number(r?.band) >= 101;
+    return Number(r?.band) >= theGuardians.theRumourBandFromWhichAHeroIsTakenToBeatAGuardianOnARumour;
   } // no guardian → trivially clearable
   const sk = asItsGuardReadsIt(c.skills) ?? {};
   // don't send heroes into lairs until they're real fighters: require a level of Melee OR Archery (a weight)
@@ -989,7 +989,7 @@ export function botBeatableLairIn(G: GameState, c: Character, prov: Province | n
   features.forEach((f, idx) => {
     if (!f || f.cleared || f.ritualSite) return;
     if (pi != null && !featDiscovered(f, pi)) return; // not on this realm's map
-    if (!botCanBeatGuardian(c, f.monster, G, pi, f)) return; // no rumour rating this hero 80%+ yet
+    if (!botCanBeatGuardian(c, f.monster, G, pi, f)) return; // no rumour yet in the band the weight asks
     const POWER_RANK: Readonly<Partial<Record<string, number>>> = { ...GUARDIAN_POWER_RANK };
     const rating = POWER_RANK[f.monster?.power ?? ''] ?? 0; // the guardian's power band IS public once discovered
     if (rating > bestRating) {
@@ -1064,7 +1064,7 @@ export function runBotActions(G: GameState, botIdxSet: ReadonlySet<number> | nul
         // Action-phase spells: the full ordered cast plan (offence, buffs, defence, resurrection,
         // economy) fills the free phases; whatever remains is practice / research / exploration.
         const _castPlan = botCastPlan(G, pi, c, G.world.provinces[c.location], {
-          max: theFreePhases.theMostCastsAHeroPlansInATurn,
+          max: THE_ORDERS_A_HERO_GIVES_IN_A_SEASON - 1,
         });
         const castOrder = _castPlan[0] ?? null;
         const OFFENSIVE_CAST = new Set([
