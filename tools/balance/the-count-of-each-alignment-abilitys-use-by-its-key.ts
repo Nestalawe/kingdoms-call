@@ -83,8 +83,9 @@ export interface ATurnAsTheCountReadsIt {
  *  attacker's realm first and the defender's second), each realm it names, or each but its actor (a battle's actor is
  *  its attacker: the defender's realm, whether or not the attacker has one). The Terror doctrine's two lines name no
  *  realm in their fact: the realm is the one whose Terror lies on the line's province (the saved world's mark), after
- *  the turn for the line that lays it (if the line names that realm), as the turn begins for the line that spends it;
- *  else (the mark gone by the turn's end, or laid within the turn) each realm the line names. */
+ *  the turn for the line that lays it (if the line names that realm, else each realm it names), as the turn begins for
+ *  the line that spends it; a Terror laid within the turn and spent in it is the realm of the turn's line that laid it
+ *  there (on its own province or one around it), else each realm the line names. */
 type WhereALineNamesTheRealm =
   | 'its actor'
   | 'its first target'
@@ -407,6 +408,27 @@ const theRealmWhoseTerrorLiesOnTheLinesProvince = (
 ): number | undefined =>
   typeof line.provinceId === 'number' ? world.world?.provinces?.[line.provinceId]?._terrorisedBy : undefined;
 
+/** The realms whose Terror the turn's lines lay on a spending line's province: each line laying it there (its own
+ *  province, by id) or around it (its fact's lands around, by the spending fact's province), read as that line's. */
+function theRealmsWhoseTerrorTheTurnLaidOnTheLinesProvince(
+  line: ALineAsTheCountReadsIt,
+  turn: ATurnAsTheCountReadsIt,
+): readonly number[] {
+  const spent =
+    line.fact?.kind === 'terror lingers in a province and its defenders fight demoralised' ? line.fact : null;
+  const laidHere = (laying: ALineAsTheCountReadsIt): boolean =>
+    laying.fact?.kind === 'terror radiates from a province after an evil victory' &&
+    ((typeof line.provinceId === 'number' && laying.provinceId === line.provinceId) ||
+      (spent !== null && laying.fact.surroundingLands.includes(spent.provName)));
+  return [
+    ...new Set(
+      turn.lines
+        .filter(laidHere)
+        .flatMap((laying) => theRealmsALineNames(laying, 'the realm whose Terror it lays', turn)),
+    ),
+  ];
+}
+
 /** The realms a line names in the given place. */
 function theRealmsALineNames(
   line: ALineAsTheCountReadsIt,
@@ -432,7 +454,9 @@ function theRealmsALineNames(
     }
     case 'the realm whose Terror it spends': {
       const theLayer = theRealmWhoseTerrorLiesOnTheLinesProvince(turn.before, line);
-      return theLayer !== undefined ? [theLayer] : eachRealm;
+      if (theLayer !== undefined) return [theLayer];
+      const laidWithinTheTurn = theRealmsWhoseTerrorTheTurnLaidOnTheLinesProvince(line, turn);
+      return laidWithinTheTurn.length > 0 ? laidWithinTheTurn : eachRealm;
     }
   }
 }

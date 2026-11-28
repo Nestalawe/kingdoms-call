@@ -242,6 +242,44 @@ describe('each kind of rule', () => {
     const plunder = aLine({ kind: "an Evil conqueror's forces plunder a province", actor: 1, targets: [1] });
     expect(spends(marked(2), plunder), 'the plunder').toEqual({ 1: 1 });
   });
+  test("the Terror doctrine: a Terror laid and spent within the turn is the realm of the turn's line that laid it", () => {
+    const twoEvil = { ...WORLD, players: WORLD.players.map((p, seat) => (seat === 2 ? { alignment: 'Evil' } : p)) };
+    const lingers = aLine({
+      kind: 'terror lingers in a province and its defenders fight demoralised',
+      fact: {
+        kind: 'terror lingers in a province and its defenders fight demoralised',
+        provName: 'Thornmere',
+        terrorPct: 10,
+        terrorStacks: 1,
+      },
+      // a Good hero takes an unowned province: the line names no Evil realm
+      actor: 4,
+      targets: [4],
+      provinceId: 1,
+    });
+    const radiatesAt = (provinceId: number, surroundingLands: string[]) =>
+      aLine({
+        kind: 'terror radiates from a province after an evil victory',
+        fact: {
+          kind: 'terror radiates from a province after an evil victory',
+          provName: 'Ashfen',
+          surroundingLands,
+          terrorPctPerStack: 10,
+        },
+        actor: 2,
+        targets: [2],
+        provinceId,
+      });
+    const uses = (...lines: ALineAsTheCountReadsIt[]) =>
+      theUsesOf('plunder-or-enslave', aTurn({ before: twoEvil, after: twoEvil, lines }));
+    expect(uses(lingers, radiatesAt(0, ['Oakhollow', 'Thornmere'])), 'laid around it: both lines realm 2').toEqual({
+      2: 2,
+    });
+    expect(uses(lingers, radiatesAt(1, [])), 'laid on its own province').toEqual({ 2: 2 });
+    expect(uses(lingers, radiatesAt(0, ['Oakhollow'])), 'laid elsewhere: the spending line is no one').toEqual({
+      2: 1,
+    });
+  });
   test("divine grace at the return only, and the Divine rest by its fact's mark", () => {
     const death = aLine({ kind: 'a fallen Divine monarch will rise again on holy ground', actor: 0, targets: [0] });
     const back = aLine({
