@@ -44,7 +44,7 @@ Also open: the one point each ruling marked "(open question)" in [the rulings' i
 Found on 2026-11-28 (B-17m, #876). *Unlocks:* one named default for the engine's 13 places and the bots' 19, and a row that stops the others differing.
 
 1. **20 (as built in the bots and 13 engine places).** A hero with no written maximum counts as 20; a new hero starts at 15 (18 if Orcish), so a missing maximum reads a hardier hero than a new one.
-2. **15 (`HPGAIN_START`, which a grave record also falls back to).** One default for all; the bots' plans and the engine's rest and heal read a hero a fifth lighter where a maximum is missing.
+2. **15 (`HPGAIN_START`, which a grave record also falls back to).** One default for all; the bots' plans and the engine's rest and heal read a hero a quarter lighter where a maximum is missing.
 
 *Assessment:* (2), a hero that has no maximum is a hero the game has not yet given one, and that is a new hero. *Example:* a hired hero of the made-up Eastmark realm arrives without a maximum: the portal shows 14, a rest heals him as if he had 20.
 
