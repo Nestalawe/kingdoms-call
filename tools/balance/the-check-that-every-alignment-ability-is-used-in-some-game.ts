@@ -80,7 +80,7 @@ export const THE_ABILITIES_THE_GAMES_NEED_NOT_SHOW = {
     why: 'a stand-in',
     scenario: 'no scenario yet',
     row: 'KD-533',
-    until: "the count reads it from the battle's strength record",
+    until: "the strength ladder's units line names its side, and the count reads it there",
   },
   'zeal-of-an-undead-realm': {
     why: 'cannot act',

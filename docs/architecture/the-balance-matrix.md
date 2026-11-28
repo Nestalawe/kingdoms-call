@@ -86,7 +86,8 @@ takes about 40 s on 14 cores (20 s for the page's games, 17 s for every realm's 
 - **Each alignment ability's use, counted by its key** (`tools/balance/the-count-of-each-alignment-abilitys-use-by-its-key.ts`,
   B-17c): the every-realm half counts, per realm per game, the uses of each of the 51 alignment abilities, by one typed
   rule a key (`satisfies Record<AlignmentAbilitySlug, …>`: a new ability with no rule doesn't compile): a line's kind
-  (from where the line names the realm: a battle's lines name the attacker's realm first, the defender's second), an
+  (from where the line names the realm: a battle's lines name the attacker's realm first, the defender's second; the
+  Terror doctrine's two lines, whose fact names no realm, from the saved world's Terror mark on the line's province), an
   order (the telemetry's), a fact, the state after the turn, or once at the set-up. A use is an act or the ability's
   own effect; three are typed stand-ins (what the world holds where the ability could act: the risen dead held, beasts
   led without the Druid), not uses. Only a realm of the ability's alignment counts (an Undead hero in a duel: his own).

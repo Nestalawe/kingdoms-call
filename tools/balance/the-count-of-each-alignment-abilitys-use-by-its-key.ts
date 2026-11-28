@@ -2,7 +2,9 @@
 // use of each of the 51 alignment abilities (ALIGNMENT_ABILITIES, src/content/alignment-abilities-their-keys-names-
 // numbers-and-words.ts). Each key has one counting rule, and a key with none fails to compile (`satisfies
 // Record<AlignmentAbilitySlug, …>`):
-// - by a line's kind: each line of one of its kinds, for the realm the line names in a given place;
+// - by a line's kind: each line of one of its kinds, for the realm the line names in a given place (the Terror
+//   doctrine's two lines, whose fact names no realm: the realm whose Terror mark the saved world holds on the line's
+//   province, see WhereALineNamesTheRealm);
 // - by an order: each phase a hero of the realm gives the order (the telemetry's orders, `orders[realm].chars[id].ph[].a`);
 // - by a fact: what a line's fact records (a gold sum, the realm that declared, the heroes who fought);
 // - from the state: the ability's effect as the saved world shows it at the turn's end, or how it moved over the turn;

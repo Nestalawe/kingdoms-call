@@ -169,7 +169,7 @@ describe("the check's list", () => {
     const lines = whatIsNotMeasuredYet();
     expect(lines).toHaveLength(Object.keys(THE_ABILITIES_THE_GAMES_NEED_NOT_SHOW).length);
     expect(lines[0]).toBe(
-      "home of the wild: no scenario yet, until the count reads it from the battle's strength record (KD-533)",
+      "home of the wild: no scenario yet, until the strength ladder's units line names its side, and the count reads it there (KD-533)",
     );
     expect(lines).toContain(
       'the neutral mercenary discount: shown by the scenario "a-neutral-realm-hires-a-mercenary-band-at-its-discount", until the bots hire mercenary bands (KD-528)',
