@@ -20,6 +20,7 @@ import { unitBaseStrength } from '../rules-on-plain-values/unit-types-and-base-s
 import { heroHireWage } from '../rules-on-plain-values/alignments-and-a-wandering-heros-hire-wage.ts';
 import { wildHuntPrice } from '../items/tiers-and-hoards.ts';
 import { consecratedIds } from '../world/the-marks-on-a-province-consecrated-ground-terror-and-enslave.ts';
+import { getFlyCapability } from '../rules-on-plain-values/units-that-fly-sail-or-can-be-carried-through-the-air.ts';
 import { itemSlot, itemUsableBy } from '../rules-on-plain-values/items-slots-races-and-who-may-use-them.ts';
 import { featDiscovered } from '../sight/heroes-in-sight-features-discovered-and-army-size-bands.ts';
 import { ITEM_SLOT_CAP, activeItems, itemPowerScore } from '../items/equipment.ts';
@@ -47,7 +48,7 @@ import {
   botTurnCache,
   botVisibleCharsIn,
 } from './intel.ts';
-import { botCanFly, botSeaCap } from './war.ts';
+import { botSeaCap } from './war.ts';
 import {
   BOT_LAIR_GO_BAND_HI,
   BOT_LAIR_REASK_GAIN,
@@ -91,6 +92,13 @@ import type { TurnContext } from '../turn/context.ts';
 import type { PhaseOrder } from '../../schemas/orders-a-realm-submits.ts';
 import type { Army, Character, GameState, Item, Province, ProvinceFeature } from '../../schemas/saved-game-state.ts';
 import type { ABotRealmsLedger, ABotRealmsRoles, ABotRealmsSpending } from './intel.ts';
+import { aPaddingOrder } from './the-bots-record-of-their-choices-per-realm-per-turn-kept-outside-the-save.ts';
+import { THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION } from './the-weights-of-the-bots-first-version-what-a-unit-of-each-kind-of-result-is-worth.ts';
+import {
+  THE_ORDERS_A_HERO_GIVES_IN_A_SEASON,
+  THE_HIT_POINTS_A_HERO_HAS_WHEN_HIS_MAXIMUM_IS_NOT_WRITTEN,
+  THE_PHASES_OF_A_SEASON,
+} from '../rules-on-plain-values/the-orders-a-hero-gives-in-a-season-and-the-hit-points-he-has-when-his-maximum-is-not-written.ts';
 
 // Its types (plan P1-10b45): each parameter typed as wide as the body's guards, so each guard stays.
 /** A phase's order as the passes read a plan: an order, or a gap the plan holds. */
@@ -269,8 +277,17 @@ function theItemsWithGapsOf(c: Character): readonly (Item | null | undefined)[] 
 // TARGETING — "undefended" means nothing present can contest the province: no foreign armed
 // character, no garrison, no neutral defenders. Scoring prefers ground DEEP inside enemy land
 // (counted as enemy-owned neighbours: that is the "behind the front line" test), rich ground, and —
-// for a necromancer — graves, less 3 per hop of walking. Unowned undefended land is a legal
+// for a necromancer — graves, less so much per hop of walking. Unowned undefended land is a legal
 // secondary target and needs no war.
+const theInfiltration = THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.missionsInfiltration;
+const theSignatureOrders = THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.missionsSignatureOrders;
+const theResearchAndKit = THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.missionsResearchAndKit;
+const theAlliesAndLairs = THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.missionsAlliesAndLairs;
+const theLairPlan = THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.missionsLairPlan;
+const theStrikes = THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.missionsStrikes;
+const theDuels = THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.missionsDuels;
+const theOrphanedHost = THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.missionsOrphanedHost;
+const theSlayerSchool = THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.missionsSlayerSchool;
 export const BOT_INFILTRATE_RANGE = 5; // an unarmed character's full walking reach
 export function botInfiltrateSchool(c: Character) {
   const s: Character['skills'] = asItsGuardReadsIt(c.skills) ?? {};
@@ -294,7 +311,7 @@ export function botProvUndefended(G: GameState, prov: Province | null | undefine
   if (!botKnows(G, pi, prov.id)) return false; // never seen — not a plan, a guess in the dark
   if (!botSees(G, pi, prov.id)) {
     const b = botBelief(G, pi, prov);
-    return !!b && (b.tax || 0) < 3 && b.owner == null; // only poor, unowned ground is ASSUMED empty
+    return !!b && (b.tax || 0) < theInfiltration.theTaxBelowWhichUnownedGroundCountsAsEmpty && b.owner == null; // only poor, unowned ground is ASSUMED empty
   }
   if ((asItsGuardReadsIt(prov.garrisonArmies) ?? []).length > 0) return false;
   if ((asItsGuardReadsIt(prov.neutralDefenders) ?? []).length > 0 || (asItsGuardReadsIt(prov.npcArmies) ?? 0) > 0)
@@ -313,7 +330,11 @@ export function botInfiltrateTarget(G: GameState, pi: number, c: Character, scho
   // from prov.battleGraves, so a bot can no longer smell every corpse in the world.
   const gravesKnown = (X: Province) => botKnowsGraves(G, pi, X.id);
   const graveCount = (X: Province) =>
-    botSees(G, pi, X.id) ? (asItsGuardReadsIt(X.battleGraves) ?? []).length : gravesKnown(X) ? 2 : 0;
+    botSees(G, pi, X.id)
+      ? (asItsGuardReadsIt(X.battleGraves) ?? []).length
+      : gravesKnown(X)
+        ? theInfiltration.theGravesCountedForAProvinceInPlaceOfAnExactCount
+        : 0;
   let best: { readonly P: Province; readonly d: number; readonly sc: number } | null = null;
   for (const X of theProvincesOf(G)) {
     if (!X || X.terrain === 'sea') continue;
@@ -333,7 +354,13 @@ export function botInfiltrateTarget(G: GameState, pi: number, c: Character, scho
       const no = botBelievedOwner(G, pi, N);
       if (N && no != null && no !== pi && botRelationRaw(G, pi, no) === THE_STATES_TWO_REALMS_STAND_IN.atWar) depth++;
     }
-    const sc = (b.tax || 0) * 2 + depth * 4 + (enemyLand ? 10 : 0) + Math.min(3, graveCount(X)) * 2 - d * 3;
+    const sc =
+      (b.tax || 0) * theInfiltration.theWorthOfEachPointOfTaxToAnInfiltrationTarget +
+      depth * theInfiltration.theWorthOfEachNeighbourAtWarToAnInfiltrationTarget +
+      (enemyLand ? theInfiltration.theWorthOfEnemyLandToAnInfiltrationTarget : 0) +
+      Math.min(theInfiltration.theMostGravesThatAddToAnInfiltrationTarget, graveCount(X)) *
+        theInfiltration.theWorthOfEachGraveToAnInfiltrationTarget -
+      d * theInfiltration.whatEachStepAwayTakesOffAnInfiltrationTarget;
     if (!best || sc > best.sc) best = { P: X, d, sc };
   }
   return best;
@@ -354,10 +381,10 @@ export function botInfiltrateOrders(
   const spell = school === 'necromancy' ? theNameOfTheSpell('skeletal-armies') : theNameOfTheSpell('elemental-summon');
   const path = tgt.d > 0 ? (botPathAny(G, P, tgt.P.id, range) ?? []) : [];
   if (tgt.d > 0 && path.length !== tgt.d) return null; // could not reconstruct the walk
-  if (pre.length + path.length >= 5) return null; // no phase left to cast in
+  if (pre.length + path.length >= THE_ORDERS_A_HERO_GIVES_IN_A_SEASON) return null; // no phase left to cast in
   const mv = path.map((d) => botMoveOrder(d, 'Infiltrate ' + tgt.P.name));
   const casts: PhaseOrder[] = [];
-  while (pre.length + mv.length + casts.length < 5)
+  while (pre.length + mv.length + casts.length < THE_ORDERS_A_HERO_GIVES_IN_A_SEASON)
     casts.push({ action: 'cast_spell', target: spell, extra: '', desc: 'Cast ' + spell });
   if (!casts.length) return null;
   return botFillOrders(G, pi, c, [...pre, ...mv, ...casts], []);
@@ -403,7 +430,9 @@ export function botConsecrateTarget(G: GameState, pi: number, c: Character, maxD
     if (!X || !botConsecrateOK(G, pi, c, X)) continue;
     const d = X.id === P.id ? 0 : botPathLen(G, pi, P, X.id, false);
     if (d == null || d > maxD) continue;
-    const sc = (X.tax || 0) * 2 - d * 3;
+    const sc =
+      (X.tax || 0) * theInfiltration.theWorthOfEachPointOfTaxToAConsecrationTarget -
+      d * theInfiltration.whatEachStepAwayTakesOffAConsecrationTarget;
     if (!best || sc > best.sc) best = { X, d, sc };
   }
   return best;
@@ -436,8 +465,12 @@ export function botSignaturePre(
       if (isTheRaceTheWildsOrOneOfItsSubRaces(asItsGuardReadsIt(X.race))) continue; // the engine falls back to GARRISON_BY_RACE_CTA
       if ((X.tax || 0) < 4 && X.id !== botHomeId(G, pi)) continue; // Toby's garrison rule: Prosperous+ land (and the capital) only
       const g = (asItsGuardReadsIt(X.garrisonArmies) ?? []).length;
-      if (g >= 2) continue;
-      const sc = (X.tax || 0) + (botIsEdge(G, pi, X) ? 4 : 0) + (X.id === botHomeId(G, pi) ? 2 : 0) - g * 3;
+      if (g >= theSignatureOrders.theGarrisonsThatTurnACallToArmsAway) continue;
+      const sc =
+        (X.tax || 0) +
+        (botIsEdge(G, pi, X) ? theSignatureOrders.theWorthOfAFrontierProvinceToACallToArms : 0) +
+        (X.id === botHomeId(G, pi) ? theSignatureOrders.theWorthOfTheCapitalToACallToArms : 0) -
+        g * theSignatureOrders.whatEachGarrisonTakesOffACallToArmsTarget;
       if (!best || sc > best.sc) best = { X, sc };
     }
     if (!best) return null;
@@ -482,7 +515,9 @@ export function botSignaturePre(
         if (w == null || L.budget < w) continue;
         const itsSkills: Character['skills'] = asItsGuardReadsIt(h.skills) ?? {};
         const v =
-          Object.values(itsSkills).reduce((a: number, b) => a + (Number(b) || 0), 0) - w + botHireBias(G, pi, h) * 3;
+          Object.values(itsSkills).reduce((a: number, b) => a + (Number(b) || 0), 0) -
+          w +
+          botHireBias(G, pi, h) * theSignatureOrders.theWorthOfEachPointOfHireBiasToABrokersHire;
         if (!best || v > best.v) best = { h, w, v };
       }
       if (best) {
@@ -519,7 +554,7 @@ export function botSignaturePre(
   return null;
 }
 // PERFORM RITE (Pagan): only for an armed host standing at a ritual site with a fight ahead. The Wild
-// Hunt binds two wage-free Veterans of the province's wild kind for the price of one; a host of 6+ that
+// Hunt binds two wage-free Veterans of the province's wild kind for the price of one; a large enough host that
 // cannot hunt makes a Blood Offering — its two weakest for two tiers on its two strongest.
 export function botRitePre(
   G: GameState,
@@ -557,7 +592,7 @@ export function botRitePre(
       };
     }
   }
-  if (army.length >= 6) {
+  if (army.length >= theSignatureOrders.theUnitsAHostMustHoldToMakeABloodOffering) {
     const idx = theUnitsWithGapsOf(c)
       .map((a, i) => ({ a, i }))
       .filter((x): x is { a: Army; i: number } => Boolean(x.a && army.includes(x.a)))
@@ -581,23 +616,34 @@ export function botResearchPick(G: GameState, pi: number, options: Iterable<stri
   const war = botAtWar(G, pi),
     met = botHasMetPlayers(G, pi);
   const CAT: Readonly<Partial<Record<string, number>>> = {
-    Military: war ? 4 : 2,
-    Economy: war ? 2 : 4,
-    Espionage: met ? 3 : 1,
-    Scholarship: 2,
-    Heroic: 3,
-    Special: 3,
+    Military: war
+      ? theResearchAndKit.theWorthOfAMilitaryDiscoveryAtWar
+      : theResearchAndKit.theWorthOfAMilitaryDiscoveryAtPeace,
+    Economy: war
+      ? theResearchAndKit.theWorthOfAnEconomicDiscoveryAtWar
+      : theResearchAndKit.theWorthOfAnEconomicDiscoveryAtPeace,
+    Espionage: met
+      ? theResearchAndKit.theWorthOfAnEspionageDiscoveryOnceOtherCrownsAreMet
+      : theResearchAndKit.theWorthOfAnEspionageDiscoveryBeforeOtherCrownsAreMet,
+    Scholarship: theResearchAndKit.theWorthOfAScholarshipDiscovery,
+    Heroic: theResearchAndKit.theWorthOfAHeroicDiscovery,
+    Special: theResearchAndKit.theWorthOfASpecialDiscovery,
   }; // review II A9: the data file's six categories, explicitly
   const byId: Readonly<Partial<Record<string, ADiscoverysRow>>> = DISC_BY_ID;
   const score = (id: string) => {
     const d = byId[id];
     if (!d) return -99;
     const txt = ((d.category || '') + ' ' + (d.name || '') + ' ' + (d.desc || '')).toLowerCase();
-    let v = (CAT[d.category] ?? 0) * 2;
-    if (/war|battle|arm|siege|strength|fight|host|troop|unit|command/.test(txt)) v += war ? 4 : 2;
-    if (/tax|gold|trade|wealth|state|treasur|income|harvest/.test(txt)) v += war ? 1 : 3;
-    if (/spy|cipher|scout|explor|map|thief|steal/.test(txt)) v += met ? 2 : 0;
-    if (/sage|research|lore|scholar/.test(txt)) v += 1;
+    let v = (CAT[d.category] ?? 0) * theResearchAndKit.theTimesACategorysWorthCountsInADiscoverysWorth;
+    if (/war|battle|arm|siege|strength|fight|host|troop|unit|command/.test(txt))
+      v += war ? theResearchAndKit.theWorthOfAWarlikeWordingAtWar : theResearchAndKit.theWorthOfAWarlikeWordingAtPeace;
+    if (/tax|gold|trade|wealth|state|treasur|income|harvest/.test(txt))
+      v += war
+        ? theResearchAndKit.theWorthOfAWordingOfWealthAtWar
+        : theResearchAndKit.theWorthOfAWordingOfWealthAtPeace;
+    if (/spy|cipher|scout|explor|map|thief|steal/.test(txt))
+      v += met ? theResearchAndKit.theWorthOfAWordingOfEspionageOnceOtherCrownsAreMet : 0;
+    if (/sage|research|lore|scholar/.test(txt)) v += theResearchAndKit.theWorthOfAWordingOfLore;
     return v;
   };
   return [...options].filter((id) => discMayBeOffered(byId[id])).sort((a, b) => score(b) - score(a))[0]; // R-140
@@ -621,7 +667,7 @@ export function botItemPre(G: GameState, pi: number, c: Character, roles: ABotRe
     theProvincesOf(G).forEach((p) => {
       if (p?.owner === pi) units += (asItsGuardReadsIt(p.garrisonArmies) ?? []).length;
     });
-    if (units >= 8)
+    if (units >= theResearchAndKit.theUnitsTheRealmMustHoldForThePhilosophersStoneToBeUsed)
       return {
         action: 'use_item',
         target: String(asItsGuardReadsIt(stone.id) ?? stone.name),
@@ -701,7 +747,11 @@ export function botItemPre(G: GameState, pi: number, c: Character, roles: ABotRe
         }
         if (room <= 0) continue;
         const sc =
-          (primaryOf[role]?.has(stat) ? 10 : 0) + (role === 'slayer' && _BOT_DUEL_KIT.includes(stat) ? 5 : 0) + room;
+          (primaryOf[role]?.has(stat) ? theResearchAndKit.theWorthOfTheComradeWhoseRoleMostUsesAKitsStat : 0) +
+          (role === 'slayer' && _BOT_DUEL_KIT.includes(stat)
+            ? theResearchAndKit.theWorthOfASlayerAsTheComradeToGetDuellingKit
+            : 0) +
+          room;
         if (!best || sc > best.sc) best = { x, sc };
       }
       if (best) {
@@ -714,7 +764,7 @@ export function botItemPre(G: GameState, pi: number, c: Character, roles: ABotRe
   const ranked = Object.entries(gives).sort(([, a], [, b]) => b.length - a.length)[0];
   if (!ranked) return null;
   const [rid, given] = ranked;
-  const idx = given.sort((a, b) => a - b).slice(0, 2);
+  const idx = given.sort((a, b) => a - b).slice(0, theResearchAndKit.theMostKitSentToOneComradeInATurn);
   const rc = theCharactersOf(G).find((x) => x?.id === +rid);
   return {
     action: 'give_item',
@@ -807,7 +857,7 @@ export function botAllyNear(G: GameState, pi: number, X: Province | null | undef
       e?.alive &&
       e.player != null &&
       e.player !== pi &&
-      theUnitsWithGapsOf(e).length >= 3 &&
+      theUnitsWithGapsOf(e).length >= theAlliesAndLairs.theUnitsAnAlliedHostMustLeadToCountAsAnAlliedFront &&
       botRelationRaw(G, pi, e.player) === THE_STATES_TWO_REALMS_STAND_IN.allied &&
       botSeesChar(G, pi, e)
     ))
@@ -837,7 +887,7 @@ export function botRememberedHostAt(G: GameState, pi: number, provId: number, on
   Object.entries(I.generals).forEach(([k, r]) => {
     if (
       r.provId !== provId ||
-      turn - r.turn > 3 ||
+      turn - r.turn > theAlliesAndLairs.theTurnsAnEarlierHostStillCountsAgainstATarget ||
       botRelationRaw(G, pi, r.player) !== THE_STATES_TWO_REALMS_STAND_IN.atWar
     )
       return;
@@ -850,10 +900,18 @@ export function botRememberedHostAt(G: GameState, pi: number, provId: number, on
   });
   return { units, strength };
 }
-// The margin demanded against an enemy HOST (Toby): 1.5× a five-unit column, rising 0.05 per unit to 2×.
+// The margin demanded against an enemy HOST (Toby): a base margin for a small column, rising per unit to a ceiling (the schema's `missionsAlliesAndLairs`).
 export function botHostMargin(base: number, hostUnits: number) {
   if (!(hostUnits > 0)) return base;
-  return Math.max(base, Math.min(2.0, 1.5 + 0.05 * Math.max(0, hostUnits - 5)));
+  return Math.max(
+    base,
+    Math.min(
+      theAlliesAndLairs.theMostMarginAHostAsksOfAFoesHost,
+      theAlliesAndLairs.theMarginAHostAsksOfAFoesColumnAtOrBelowTheMarginsThreshold +
+        theAlliesAndLairs.theMarginEachUnitBeyondTheMarginsThresholdAddsToWhatAHostAsks *
+          Math.max(0, hostUnits - theAlliesAndLairs.theUnitsOfAFoesHostBeyondWhichTheMarginRises),
+    ),
+  );
 }
 // ══ LAIRS BY RUMOUR (Sept 2026, Toby: Hunting Rumours first, clear at 80%+, weakest first) ════
 // A rumour is bought (1–4g by grade) by the hero who would fight, and the engine records the odds band it
@@ -895,13 +953,12 @@ export function botLairCandidates(G: GameState, pi: number, c: Character, maxD: 
 // The slayer's (or any fighter's) year: search a lair his rumour rates 80%+; else buy the rumour on the
 // weakest lair he has not assessed; else null (train). Fighters only: Melee or Archery 3+.
 // Sept 2026 (Toby): the guardian-killer's LADDER. The guardian ladder is tuned to a benchmark hero per grade
-// (Weak: 15 HP, Melee 3 / Archery 2 or Melee 4 / Archery 1 + a school at 1; Moderate: 30 HP, 5 tier-1 items,
-// Melee 6 + a school at 3 …), so the slayer trains toward Melee 3 / Archery 2 first, then Melee 4+, a battle
-// school, and on. He clears a lair only on his own fresh top-band rumour (80%+), takes the lowest grade on the
+// (each grade has the hit points, items and skills its guardians ask), so the slayer trains Melee and Archery
+// first, then Melee further, a battle school, and on. He clears a lair only on his own fresh top-band rumour (80%+), takes the lowest grade on the
 // map first, and does not buy a rumour on a grade above one his current rating has already been told is too
 // hard — he trains until the rating changes (a level, an item) and asks again.
-// 2026-09-26 (Toby): the slayer's ladder now carries a BATTLE SCHOOL from the start — Melee 3, Archery 2, a
-// school at 1, Melee 4, school 2, Melee 5, school 3, Melee 6, then Archery. The school is Elemental unless
+// 2026-09-26 (Toby): the slayer's ladder now carries a BATTLE SCHOOL from the start, rung by rung
+// between Melee, Archery and the school (the rungs' levels are the schema's). The school is Elemental unless
 // another duelling school (Necromancy, Psychic, White) is already the hero's strongest: the auto encounter
 // plan casts that school's spell in every lair fight (autoEncounterPlan → CA:), so every level is used.
 export function botSlayerSchool(c: { readonly skills?: Character['skills'] | null | undefined } | null | undefined) {
@@ -915,22 +972,22 @@ export function botSlayerTrainSkill(c: Character) {
   const s: Readonly<Partial<Record<string, number>>> = { ...asItsGuardReadsIt(c.skills) };
   const sch = botSlayerSchool(c);
   // 2026-09-28 (Toby): never a skill already at 5 — Practice cannot take it further (levels 6–9 come only from
-  // experience). The ladder: Melee 3, Archery 2, school 1, Melee 4, school 2, Melee 5, school 3→5, Archery 5,
-  // then his other combat schools; null when all are at 5.
+  // experience). The ladder's rungs are the schema's
+  // `missionsAlliesAndLairs`, then his other combat schools; null when all are at 5.
   const L: readonly (readonly [skill: string, to: number])[] = [
-    ['melee', 3],
-    ['archery', 2],
-    [sch, 1],
-    ['melee', 4],
-    [sch, 2],
-    ['melee', 5],
-    [sch, 3],
-    [sch, 5],
-    ['archery', 5],
-    ['elemental', 5],
-    ['necromancy', 5],
-    ['psychic', 5],
-    ['white', 5],
+    ['melee', theAlliesAndLairs.theLevelOfMeleeTheSlayersLadderFirstAsksOf],
+    ['archery', theAlliesAndLairs.theLevelOfArcheryTheSlayersLadderFirstAsksOf],
+    [sch, theAlliesAndLairs.theLevelOfASchoolTheSlayersLadderFirstAsksOf],
+    ['melee', theAlliesAndLairs.theLevelOfMeleeTheSlayersLadderNextAsksOf],
+    [sch, theAlliesAndLairs.theLevelOfASchoolTheSlayersLadderNextAsksOf],
+    ['melee', theAlliesAndLairs.theLevelOfMeleeTheSlayersLadderThenAsksOf],
+    [sch, theAlliesAndLairs.theLevelOfASchoolTheSlayersLadderThenAsksOf],
+    [sch, theAlliesAndLairs.theLevelOfASchoolTheSlayersLadderFinallyAsksOf],
+    ['archery', theAlliesAndLairs.theLevelOfArcheryTheSlayersLadderFinallyAsksOf],
+    ['elemental', theAlliesAndLairs.theLevelOfEachOtherBattleSchoolTheSlayersLadderEndsWith],
+    ['necromancy', theAlliesAndLairs.theLevelOfEachOtherBattleSchoolTheSlayersLadderEndsWith],
+    ['psychic', theAlliesAndLairs.theLevelOfEachOtherBattleSchoolTheSlayersLadderEndsWith],
+    ['white', theAlliesAndLairs.theLevelOfEachOtherBattleSchoolTheSlayersLadderEndsWith],
   ];
   for (const [k, to] of L) {
     if ((Number(s[k]) || 0) < Math.min(5, to)) return k;
@@ -945,8 +1002,8 @@ export function botSlayerTrainSkill(c: Character) {
 export function botRumourAffordable(G: GameState, pi: number, L: ABotRealmsLedger, price: number) {
   return (
     (Number(L.rumourFund) || 0) >= price ||
-    L.budget >= price + 1 ||
-    (Number(theRealmsOf(G)[pi]?.gold) || 0) >= price + 3
+    L.budget >= price + theAlliesAndLairs.theGoldAboveARumoursPriceTheMusterBudgetMustHold ||
+    (Number(theRealmsOf(G)[pi]?.gold) || 0) >= price + theAlliesAndLairs.theGoldAboveARumoursPriceTheTreasuryMustHold
   );
 }
 export function botSpendRumour(L: ABotRealmsLedger, price: number) {
@@ -955,41 +1012,57 @@ export function botSpendRumour(L: ABotRealmsLedger, price: number) {
   L.budget -= price - f;
 }
 // ══ THE SLAYER'S LADDER (2026-09-28, Toby) ════
-// • He searches a lair on a rumour of 80%+ (bands "the odds favour you… confident / certain": band.max ≥ 90).
-// • Two lairs cleared of a grade and that grade is his: he searches its lairs with no rumour at all (and any
-//   grade below), until six are cleared.
-// • At six he hunts a rumour of the grade above. 80%+ → he goes; below → he clears two more of his own grade
-//   before asking again (c._botLadder.retryAt). One clear of the grade above keeps him asking about it until
-//   the second makes it his.
-// • He rests before a hunt when hurt (to 75% of max HP — Rest heals 30% a phase), and searches every lair he
-//   can reach in the year, up to three; every search after the first carries `_botMinHp` (0.6): the engine
-//   turns it into a Rest if the earlier fight left him under 60%.
-export const BOT_LAIR_WEAK_BAND = 80,
-  BOT_LAIR_WEAK_HP = 0.95,
-  BOT_LAIR_REACH = 6,
-  BOT_LAIR_MAX_RUMOURS = 3; // 2026-09-28 (options 3, 5)
-// 2026-09-29 (Toby): PROMOTE_AT 6 → 4 → 2 (study C4; RETRY_EXTRA 2 → 0: no hold after a poor reading) — the rumour (80%+) still decides whether he goes in, so asking sooner
-// costs a few gold, not a life.
+// Each of the ladder's numbers is named, with what it weighs, in the schema's `lair` kind
+// (src/schemas/the-weights-of-a-bot-version-…ts); its value is the weights file's.
+// • He searches a lair on a rumour from the band that sends him in.
+// • Enough lairs cleared of a grade and that grade is his: he searches its lairs with no rumour at all (and any
+//   grade below).
+// • Enough more cleared of his own grade and he hunts a rumour of the grade above. A good reading → he goes;
+//   a poor one → he clears more of his own grade before asking again (c._botLadder.retryAt). One clear of the
+//   grade above keeps him asking about it until it is his.
+// • He rests before a hunt when hurt (Rest heals 30% a phase), and searches the lairs he can reach in the year,
+//   up to his most; every search after the first carries `_botMinHp`: the engine turns it into a Rest if the
+//   earlier fight left him under that share of his hit points.
+// Each number of the ladder is the bots' first version's weights' `lair` (B-17r), by name.
+export const BOT_LAIR_WEAK_BAND = THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.lair.theRumourBandFromWhichAHeroRisksAWeakLair,
+  BOT_LAIR_WEAK_HP = THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.lair.theShareOfHisHitPointsAHeroRisksAWeakLairWith,
+  BOT_LAIR_REACH = THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.lair.theProvincesAwayAHeroLooksForALair,
+  BOT_LAIR_MAX_RUMOURS = THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.lair.theMostRumoursAHeroBuysAYear; // 2026-09-28 (options 3, 5)
+// 2026-09-29 (Toby, study C4): PROMOTE_AT and RETRY_EXTRA lowered — the rumour still decides whether he goes in, so
+// asking sooner costs a few gold, not a life.
 // The tuning knobs BOT_LAIR_GO_BAND_HI and BOT_LAIR_REASK_GAIN are in bots/strategy.ts.
 export function botGoBand(g: number) {
   return g > 0 ? BOT_LAIR_GO_BAND_HI : BOT_LAIR_GO_BAND;
 }
-export const BOT_LAIR_GO_BAND = 90,
-  BOT_LAIR_OWN_AFTER = 2,
-  BOT_LAIR_PROMOTE_AT = 2,
-  BOT_LAIR_RETRY_EXTRA = 0,
-  BOT_LAIR_MIN_HP = 0.75,
-  BOT_LAIR_NEXT_HP = 0.6,
-  BOT_LAIR_MAX_SEARCHES = 3;
+export const BOT_LAIR_GO_BAND = THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.lair.theRumourBandThatSendsAHeroIntoAWeakLair,
+  BOT_LAIR_OWN_AFTER = THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.lair.theLairsOfAGradeClearedThatMakeItAHerosOwn,
+  BOT_LAIR_PROMOTE_AT =
+    THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.lair.theLairsOfHisOwnGradeClearedBeforeAHeroAsksOfTheGradeAbove,
+  BOT_LAIR_RETRY_EXTRA =
+    THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.lair.theLairsMoreOfHisOwnGradeAHeroClearsAfterAPoorReading,
+  BOT_LAIR_MIN_HP = THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.lair.theShareOfHisHitPointsBelowWhichAHeroRestsBeforeAHunt,
+  BOT_LAIR_NEXT_HP =
+    THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.lair.theShareOfHisHitPointsBelowWhichAHerosNextSearchBecomesARest,
+  BOT_LAIR_MAX_SEARCHES = THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.lair.theMostLairsAHeroSearchesAYear;
 export const BOT_LAIR_GN = ['Weak', 'Moderate', 'Powerful', 'Legendary'];
 // 2026-09-29 (Toby): PROMOTION ON STRENGTH as well as kills. A hero who owns his grade and is already
 // kitted or trained for the grade above asks about it without waiting for the kill count: equipped items
 // at least BOT_LAIR_STRONG_ITEMS[g], OR his best fighting skill (Melee, Archery or a duelling school,
-// items included) at least BOT_LAIR_STRONG_SKILL[g]. Indexed by the grade he would move UP to. Moderate
-// 4 items / skill 5, Powerful 6 / 7, Legendary 8 / 9 — the guardian-ladder benchmark heroes carry 5
-// tier-1 items for Moderate.
-export const BOT_LAIR_STRONG_ITEMS = [0, 3, 5, 7],
-  BOT_LAIR_STRONG_SKILL = [0, 4, 6, 8]; // 2026-09-29 (Toby, study C4): was [0,4,6,8] / [0,5,7,9]
+// items included) at least BOT_LAIR_STRONG_SKILL[g]. Indexed by the grade he would move UP to; each value is the
+// schema's `lair` kind's, named there.
+// The first of each (towards Weak) is never read: no hero moves up to the weakest grade (botLairStrongFor).
+export const BOT_LAIR_STRONG_ITEMS = [
+    0,
+    THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.lair.theItemsAHeroCarriesToAskOfModerateLairsEarly,
+    THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.lair.theItemsAHeroCarriesToAskOfPowerfulLairsEarly,
+    THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.lair.theItemsAHeroCarriesToAskOfLegendaryLairsEarly,
+  ],
+  BOT_LAIR_STRONG_SKILL = [
+    0,
+    THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.lair.theFightingSkillAHeroHasToAskOfModerateLairsEarly,
+    THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.lair.theFightingSkillAHeroHasToAskOfPowerfulLairsEarly,
+    THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.lair.theFightingSkillAHeroHasToAskOfLegendaryLairsEarly,
+  ]; // 2026-09-29 (Toby, study C4): lowered
 export function botLairStrongFor(c: Character | null | undefined, g: number) {
   if (!c || g < 1 || g > 3) return false;
   const n = activeItems(c).length;
@@ -1010,7 +1083,9 @@ export function botLairTiers(c: Character) {
   if (cur < 0) up = 0;
   else if (
     cur < 3 &&
-    (k(cur) >= BOT_LAIR_PROMOTE_AT || k(cur + 1) >= 1 || botLairStrongFor(c, cur + 1)) &&
+    (k(cur) >= BOT_LAIR_PROMOTE_AT ||
+      k(cur + 1) >= theAlliesAndLairs.theLairsOfTheGradeAboveClearedThatKeepAHeroAskingAboutIt ||
+      botLairStrongFor(c, cur + 1)) &&
     k(cur) >= (Number(lad.retryAt) || 0)
   )
     up = cur + 1;
@@ -1027,7 +1102,16 @@ export function botLairPlan(
   const melee = Number(sk.melee) || 0,
     archery = Number(sk.archery) || 0;
   const _cs = Math.max(Number(sk.elemental) || 0, Number(sk.necromancy) || 0, Number(sk.psychic) || 0);
-  if (melee < 3 && archery < 3 && melee + archery < 5 && !(melee >= 2 && melee + archery + _cs >= 6)) return null; // a combat school counts toward the gate (the rumour still decides)
+  if (
+    melee < theLairPlan.theMeleeOrArcheryLevelBelowWhichAHeroIsNotSentHuntingAlone &&
+    archery < theLairPlan.theMeleeOrArcheryLevelBelowWhichAHeroIsNotSentHuntingAlone &&
+    melee + archery < theLairPlan.theMeleeAndArcheryLevelsTogetherBelowWhichAHeroIsNotSentHuntingAlone &&
+    !(
+      melee >= theLairPlan.theMeleeLevelFromWhichACombatSchoolCanOpenTheHuntingGate &&
+      melee + archery + _cs >= theLairPlan.theLevelsOfMeleeArcheryAndACombatSchoolTogetherThatOpenTheHuntingGate
+    )
+  )
+    return null; // a combat school counts toward the gate (the rumour still decides)
   const P = G.world.provinces[c.location];
   if (!P) return null;
   const cands = botLairCandidates(G, pi, c, BOT_LAIR_REACH).filter((x) => x.f.monster);
@@ -1038,14 +1122,14 @@ export function botLairPlan(
   const told = (f: ProvinceFeature) => {
     const r = f._rumourOdds?.[pi];
     return r?.charId === c.id &&
-      (G.turn || 0) - r.turn <= 6 &&
+      (G.turn || 0) - r.turn <= theLairPlan.theTurnsAnAssessmentOfALairStaysGoodForTheHeroWhoAskedIt &&
       !(asItsGuardReadsIt(r.rating) != null && rating < r.rating) &&
       !(BOT_LAIR_REASK_GAIN > 0 && asItsGuardReadsIt(r.rating) != null && rating >= r.rating + BOT_LAIR_REASK_GAIN)
       ? r
       : null;
   }; // an assessment still good for him
   let T = botLairTiers(c);
-  // a fresh "below 80%" on the grade above: clear two more of his own grade before he asks again
+  // a fresh "below the bar" on the grade above: clear two more of his own grade before he asks again
   if (
     T.up != null &&
     T.cur >= 0 &&
@@ -1055,7 +1139,11 @@ export function botLairPlan(
         x.grade === T.up &&
         (() => {
           const r = told(x.f);
-          return r && r.band < botGoBand(x.grade) && (G.turn || 0) - r.turn <= 1;
+          return (
+            r &&
+            r.band < botGoBand(x.grade) &&
+            (G.turn || 0) - r.turn <= theLairPlan.theTurnsAFreshLowAssessmentOfTheGradeAboveHoldsBackAskingAgain
+          );
         })(),
     ) &&
     !((Number(lad.retryAt) || 0) > T.k(T.cur))
@@ -1063,9 +1151,9 @@ export function botLairPlan(
     lad.retryAt = T.k(T.cur) + BOT_LAIR_RETRY_EXTRA;
     T = botLairTiers(c);
   }
-  const mhp0 = c.maxHp || 20,
+  const mhp0 = c.maxHp || THE_HIT_POINTS_A_HERO_HAS_WHEN_HIS_MAXIMUM_IS_NOT_WRITTEN,
     hp0 = asItsGuardReadsIt(c.hp) ?? mhp0;
-  // option 3: a WEAK lair on a 60–80% rumour ("the odds favour you") when he stands at full health (95%+)
+  // option 3: a WEAK lair on a middling rumour ("the odds favour you") when he stands at full health
   const weakRisk = (x: ALairCandidate) =>
     x.grade === 0 && x.rumour !== null && x.rumour.band >= BOT_LAIR_WEAK_BAND && x.rumour.band < BOT_LAIR_GO_BAND;
   const searchable = (x: ALairCandidate) =>
@@ -1075,15 +1163,15 @@ export function botLairPlan(
   const askable = (x: ALairCandidate) =>
     T.up != null && x.grade === T.up && !x.rumour && !told(x.f) && L && botRumourAffordable(G, pi, L, x.price);
   if (!cands.some(searchable) && !cands.some(askable)) return null;
-  // rest first when hurt: to 75% of max HP, 30% a phase
-  const mhp = c.maxHp || 20,
+  // rest first when hurt: up to the health bar, a share of his hit points a phase
+  const mhp = c.maxHp || THE_HIT_POINTS_A_HERO_HAS_WHEN_HIS_MAXIMUM_IS_NOT_WRITTEN,
     hp = asItsGuardReadsIt(c.hp) ?? mhp;
   const per = Math.max(1, Math.ceil(mhp * 0.3));
   const restN = hp < mhp * BOT_LAIR_MIN_HP ? Math.ceil((mhp * BOT_LAIR_MIN_HP - hp) / per) : 0;
   const mv: ALairOrder[] = [];
-  for (let i = 0; i < restN && pre.length + mv.length < 5; i++)
+  for (let i = 0; i < restN && pre.length + mv.length < THE_ORDERS_A_HERO_GIVES_IN_A_SEASON; i++)
     mv.push({ action: 'rest', target: '', extra: '', desc: 'Rest before the hunt' });
-  const left = () => 5 - pre.length - mv.length;
+  const left = () => THE_ORDERS_A_HERO_GIVES_IN_A_SEASON - pre.length - mv.length;
   let pos = P,
     searches = 0,
     asked = 0;
@@ -1123,7 +1211,12 @@ export function botLairPlan(
       }
       path.forEach((d) => mv.push(aMoveOrderOnThePath(d, 'Seek the lair in ' + o.x.X.name)));
       // R-158: Invisibility waits while he leads armies, so a leader doesn't cast it before the lair
-      if (searches === 0 && (Number(sk.illusory) || 0) >= 1 && invisibilityWouldHideTheHeroNow(c) && left() >= 2)
+      if (
+        searches === 0 &&
+        (Number(sk.illusory) || 0) >= 1 &&
+        invisibilityWouldHideTheHeroNow(c) &&
+        left() >= theLairPlan.theOrdersAHeroMustHaveLeftToCastThePreHuntSpell
+      )
         mv.push({
           action: 'cast_spell',
           target: theNameOfTheSpell('invisibility'),
@@ -1139,7 +1232,7 @@ export function botLairPlan(
         prov: o.x.X.id,
       };
       if (searches > 0) so._botMinHp = BOT_LAIR_NEXT_HP;
-      if (!own && weakRisk(o.x)) so._botMinHp = BOT_LAIR_WEAK_HP; // a 60–80% Weak lair only at full health
+      if (!own && weakRisk(o.x)) so._botMinHp = BOT_LAIR_WEAK_HP; // a middling-rumour Weak lair only at full health
       mv.push(so);
       used.add(theLairsKey(o.x));
       pos = o.x.X;
@@ -1160,7 +1253,7 @@ export function botLairPlan(
       pos = a.x.X;
       asked++;
       // option 2: SEARCH IN THE SAME YEAR if the talk is good — a conditional order the engine checks against the
-      // rumour this hero heard this turn (80%+, or 60%+ on a Weak lair at full health); otherwise he rests.
+      // rumour this hero heard this turn (the top band, or the middling band on a Weak lair at full health); otherwise he rests.
       if (left() > 0 && searches < BOT_LAIR_MAX_SEARCHES) {
         const so: ALairOrder = {
           action: 'search',
@@ -1169,7 +1262,10 @@ export function botLairPlan(
           desc: 'Search Lair (if the talk is good)',
           prov: a.x.X.id,
           _botIfRumour: botGoBand(a.x.grade),
-          _botMinHp: searches > 0 ? BOT_LAIR_NEXT_HP : 0.5,
+          _botMinHp:
+            searches > 0
+              ? BOT_LAIR_NEXT_HP
+              : theLairPlan.theShareOfAHerosHitPointsHeMustHoldForAFirstSearchOrderedOnAFreshAssessment,
         };
         if (a.x.grade === 0) {
           so._botIfRumourLow = BOT_LAIR_WEAK_BAND;
@@ -1189,7 +1285,9 @@ export function botLairPlan(
 // Are there known, uncleared lairs within a slayer's reach that he cannot yet clear? Then training is what
 // makes them clearable — he trains; with NO lair known in reach he explores to find one (2026-09-26, Toby).
 export function botSlayerHasLairsToGrowInto(G: GameState, pi: number, c: Character) {
-  return botLairCandidates(G, pi, c, 4).some((k) => k.f.monster);
+  return botLairCandidates(G, pi, c, theLairPlan.theStepsFromASlayerWithinWhichALairIsOneHeMayGrowInto).some(
+    (k) => k.f.monster,
+  );
 }
 // ══ NAVAL DOCTRINE (Sept 2026, Toby) ════
 // An ADMIRAL is a leader whose job is the sea: he raises carrier fleets at a coastal port, fills the hulls
@@ -1240,8 +1338,8 @@ export function botSpareBerths(c: Character | null | undefined) {
 // BFS over sea hexes from `P` (a coast or a sea hex): the best landing — an enemy or unowned land province
 // beside the water that this column can beat — or an unowned sea hex to claim. Returns {moves,N} or null.
 // 2026-09-26 (Toby item 6): SEA TARGETS ARE NOW STRENGTH-GATED — before this an admiral would sail into a
-// Kraken sea on its tax alone. Order of preference among winnable seas: OPEN water first (no defenders,
-// +40), the poor WHALE and SHARK waters next (+15), then the prosperous primal seas. Coastal land: poor before rich
+// Kraken sea on its tax alone. Order of preference among winnable seas: OPEN water first (no defenders),
+// the poor WHALE and SHARK waters next, then the prosperous primal seas. Coastal land: poor before rich
 // falls out of the same gate — a weak fleet can only take a poorly-held coast, a strong one prefers the
 // wealth. Item 7: an admiral with spare berths also sails to an owned coast where a GENERAL stands with
 // liftable troops (a rendezvous: the general hands his foot soldiers over next turn).
@@ -1283,7 +1381,15 @@ export function botSeaStrike(
           : isTheRaceOneOfTheWildsSubRaces(N.race)
             ? 'primal'
             : 'open'; // poor waters (whale or shark) score alike
-        sc = (N.tax || 1) * T.taxScoreWeight - tStr - d * 2 + (kind === 'open' ? 40 : kind === 'whale' ? 15 : 0);
+        sc =
+          (N.tax || 1) * T.taxScoreWeight -
+          tStr -
+          d * theStrikes.whatEachStepOfSailingTakesOffAnUnownedSeaAsAFleetsTarget +
+          (kind === 'open'
+            ? theStrikes.theWorthOfOpenWaterAsAFleetsTarget
+            : kind === 'whale'
+              ? theStrikes.theWorthOfPoorWatersAsAFleetsTarget
+              : 0);
         fight = tStr > 0;
       }
     } else {
@@ -1305,7 +1411,10 @@ export function botSeaStrike(
             const lift = theUnitsWithGapsOf(gen).filter(
               (a) => a && botLiftable(a.type) && !BOT_SEA_ALL.has(a.type),
             ).length;
-            sc = 20 + Math.min(spare, lift) * 4 - d * 3;
+            sc =
+              theStrikes.theWorthOfAnOwnedCoastWithAGeneralWhoseFootSoldiersAFleetMayLift +
+              Math.min(spare, lift) * theStrikes.theWorthOfEachBerthFilledAtAFleetsRendezvous -
+              d * theStrikes.whatEachStepOfSailingTakesOffAFleetsRendezvous;
             rv = true;
           }
         }
@@ -1318,16 +1427,20 @@ export function botSeaStrike(
         let tStr = botTargetDefence(G, pi, N) + (bo == null ? ec.force * BOT_DEF_BONUS : 0);
         const rem = bo != null ? botRememberedHostAt(G, pi, N.id) : { units: 0, strength: 0 };
         tStr += rem.strength * BOT_DEF_BONUS;
-        const eff = botHostMargin(ec.hasKing ? margin * 0.9 : margin, ec.units + rem.units);
-        if (tStr > 0 && strIn(N.terrain) < tStr * eff * 1.1) return; // an amphibious assault asks a little more
+        const eff = botHostMargin(
+          ec.hasKing ? margin * theStrikes.theShareOfAMarginAHostAsksWhenItsFoeHoldsAKing : margin,
+          ec.units + rem.units,
+        );
+        if (tStr > 0 && strIn(N.terrain) < tStr * eff * theStrikes.theMarginAnAmphibiousAssaultAsksBeyondALandAssault)
+          return; // an amphibious assault asks a little more
         fight = tStr > 0;
         sc =
-          (N.tax || 0) * T.taxScoreWeight * 1.5 -
+          (N.tax || 0) * T.taxScoreWeight * theStrikes.theTimesATaxPointCountsWhenAFleetChoosesALandingCoast -
           tStr +
-          (bo != null ? T.rivalBias * 2 : 0) +
+          (bo != null ? T.rivalBias * theStrikes.theTimesARivalBiasCountsInAStrikesTarget : 0) +
           ec.value +
-          ec.units * 3 -
-          d * 3;
+          ec.units * theStrikes.theWorthOfEachUnitOfAFoesHostInAStrikesTarget -
+          d * theStrikes.whatEachStepOfSailingTakesOffAFleetsLandingCoast;
       }
     }
     if (sc != null && (!top.best || sc > top.best.sc)) top.best = { N, sc, d, fight, rv };
@@ -1383,7 +1496,7 @@ export function botSeaStrike(
 // ── AIR STRIKE (2026-09-26, Toby item 8) ── the FLYING GENERAL's planner. An airborne column (humanoid
 // flyers carrying every foot soldier) crosses sea and land alike, so the BFS passes over open sea, its
 // own and allied land and unowned land it could simply take, and looks for the best winnable target within
-// its reach: an enemy province BEHIND THE FRONT (one that touches none of our land, +25 — a lightning
+// its reach: an enemy province BEHIND THE FRONT (one that touches none of our land — a lightning
 // strike on the rear), any other enemy province, or unowned land / sea to claim. Returns {moves,N} or null.
 export function botAirStrike(
   G: GameState,
@@ -1394,7 +1507,7 @@ export function botAirStrike(
   T: TheWeightsAStrikeReads,
   maxHops: number,
 ) {
-  if (maxHops <= 0 || !botCanFly(c.armies)) return null;
+  if (maxHops <= 0 || !getFlyCapability(c.armies)) return null;
   const margin = botMarginFor(G, pi, c, T);
   const plainStr = botBattleForce(G, c, null, 'plain', undefined);
   const k = plainStr > 0 ? myStr / plainStr : 1;
@@ -1420,7 +1533,10 @@ export function botAirStrike(
     let tStr = botTargetDefence(G, pi, N) + (bo == null ? ec.force * BOT_DEF_BONUS : 0);
     const rem = bo != null ? botRememberedHostAt(G, pi, N.id) : { units: 0, strength: 0 };
     tStr += rem.strength * BOT_DEF_BONUS;
-    const eff = botHostMargin(ec.hasKing ? margin * 0.9 : margin, ec.units + rem.units);
+    const eff = botHostMargin(
+      ec.hasKing ? margin * theStrikes.theShareOfAMarginAHostAsksWhenItsFoeHoldsAKing : margin,
+      ec.units + rem.units,
+    );
     if (tStr > 0 && strIn(N.terrain) < tStr * eff) return null;
     return { tStr, ec, bo };
   };
@@ -1431,13 +1547,17 @@ export function botAirStrike(
     const enemy = w.bo != null;
     const rear = enemy && !touchesOurs(N);
     const sc =
-      (N.tax || 0) * T.taxScoreWeight * (N.terrain === 'sea' ? 0.5 : 1.2) -
+      (N.tax || 0) *
+        T.taxScoreWeight *
+        (N.terrain === 'sea'
+          ? theStrikes.theTimesATaxPointCountsWhenAnAirborneColumnChoosesASeaTarget
+          : theStrikes.theTimesATaxPointCountsWhenAnAirborneColumnChoosesALandTarget) -
       w.tStr +
-      (enemy ? T.rivalBias * 2 : 0) +
-      (rear ? 25 : 0) +
+      (enemy ? T.rivalBias * theStrikes.theTimesARivalBiasCountsInAStrikesTarget : 0) +
+      (rear ? theStrikes.theWorthOfAnEnemyProvinceBehindTheFrontToAnAirborneColumn : 0) +
       w.ec.value +
-      w.ec.units * 3 -
-      d * 2;
+      w.ec.units * theStrikes.theWorthOfEachUnitOfAFoesHostInAStrikesTarget -
+      d * theStrikes.whatEachStepOfFlyingTakesOffAnAirborneColumnsTarget;
     if (!top.best || sc > top.best.sc) top.best = { N, sc, d, fight: w.tStr > 0 };
   };
   const passable = (N: Province) =>
@@ -1542,8 +1662,12 @@ export function botMasteryPre(
       )
       .sort((a, b) => (b.isKing ? 1 : 0) - (a.isKing ? 1 : 0))[0];
     if (foe) {
-      const f = choices.duelSim(c, botAssumedChar(G, pi, foe), 24);
-      if (f && f.win >= 0.7 && f.felled <= 0.1)
+      const f = choices.duelSim(c, botAssumedChar(G, pi, foe), theDuels.theDuelsPlayedToForecastAMasteryChallenge);
+      if (
+        f &&
+        f.win >= theDuels.theChanceToWinFromWhichAMasteryChallengeIsMade &&
+        f.felled <= theDuels.theMostChanceOfFallingFromWhichAMasteryChallengeIsMade
+      )
         return { action: 'challenge', target: String(foe.id), extra: '', desc: 'Challenge ' + foe.name };
     }
   }
@@ -1554,25 +1678,40 @@ export function botMasteryPre(
 // Now every bot character carries a stance set here each turn, from the duel forecast (the engine's own personal
 // combat on copies) against every enemy general seen within two hexes, on the skills our spies know. A challenger rides
 // out only when he expects to win, so a challenge answered unforecast is a gamble (bot improvements, 2026-11):
-//   REFUSE — no duelling skill at 2+, or under 60% health, or a forecast that falls short of the terms below (the 20%
+//   REFUSE — too little duelling skill, or too little health, or a forecast that falls short of the terms below (the
 //     morale cost is cheaper than a dead general).
-//   ACCEPT — a hero at 50%+ to win against each general seen; a king at 60%+ and 10% or less to fall (a fallen king
-//     costs the crown). Seeing no general: a hero accepts from a duelling skill of 2, a king only from 4.
-//   CHALLENGE — a real duellist (a duelling skill at 4+, 80%+ health) forecast at 65%+ against each general seen; a
-//     king also risks 10% or less of falling. Seeing no general, a hero challenges as before; a king only accepts.
+//   ACCEPT — a hero at the accept bar to win against each general seen; a king at its higher bar and at or under its limit of falling (a fallen king
+//     costs the crown). Seeing no general: a hero accepts from a modest duelling skill, a king only from a high one.
+//   CHALLENGE — a real duellist (a high duelling skill, near full health) forecast above the challenge bar against each general seen; a
+//     king also risks no more than its limit of falling. Seeing no general, a hero challenges as before; a king only accepts.
 // botDuelSkill (a character's best duelling skill) is in bots/strategy.ts.
-export const BOT_DUEL = { heroAccept: 0.5, kingAccept: 0.6, kingFelled: 0.1, challenge: 0.65 };
+// Each number of BOT_DUEL and BOT_DUEL_WITHOUT_A_FORECAST is the bots' first version's weights' `duel` (B-17s), by name.
+export const BOT_DUEL = {
+  heroAccept: THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.duel.theChanceToWinFromWhichAHeroAcceptsADuel,
+  kingAccept: THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.duel.theChanceToWinFromWhichAKingAcceptsADuel,
+  kingFelled: THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.duel.theMostChanceOfFallingAKingRisksInADuel,
+  challenge: THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.duel.theChanceToWinFromWhichADuellistChallenges,
+};
 // With no forecaster handed in (the plan always hands one in; a direct call may not), the duelling ratings stand in, as
-// before: a commander rated 1.3× his foe or more counts as winning 70% of the time, any other 40%. His odds of falling
+// before: a commander rated clearly above his foe counts as likely to win, any other as unlikely. His odds of falling
 // are set either side of the king's limit (BOT_DUEL.kingFelled): only the one rated clearly stronger counts as safe
 // enough for a king to answer.
-export const BOT_DUEL_WITHOUT_A_FORECAST = { felledWhenStronger: 0.05, felledOtherwise: 0.3 };
+export const BOT_DUEL_WITHOUT_A_FORECAST = {
+  felledWhenStronger:
+    THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.duel.theChanceOfFallingCountedWithNoForecastByOneRatedClearlyStronger,
+  felledOtherwise: THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.duel.theChanceOfFallingCountedWithNoForecastByAnyOther,
+};
 export function botDuelStance(G: GameState, pi: number, c: Character, duelSim: ADuelForecaster | null | undefined) {
-  const hp = asItsGuardReadsIt(c.hp) ?? (c.maxHp || 20),
-    mhp = c.maxHp || 20;
+  const hp = asItsGuardReadsIt(c.hp) ?? (c.maxHp || THE_HIT_POINTS_A_HERO_HAS_WHEN_HIS_MAXIMUM_IS_NOT_WRITTEN),
+    mhp = c.maxHp || THE_HIT_POINTS_A_HERO_HAS_WHEN_HIS_MAXIMUM_IS_NOT_WRITTEN;
   const d = botDuelSkill(c);
-  if (d < 2 || hp < mhp * 0.6) return 'refuse';
-  const fit = d >= 4 && hp >= mhp * 0.8; // a real duellist, fit to ride out
+  if (
+    d < theDuels.theDuellingSkillBelowWhichAHeroRefusesEveryDuel ||
+    hp < mhp * theDuels.theShareOfHitPointsBelowWhichAHeroRefusesEveryDuel
+  )
+    return 'refuse';
+  const fit =
+    d >= theDuels.theDuellingSkillOfARealDuellist && hp >= mhp * theDuels.theShareOfHitPointsAFitDuellistMustHold; // a real duellist, fit to ride out
   const P = G.world.provinces[c.location];
   const near = P ? [P] : [];
   if (P)
@@ -1593,20 +1732,34 @@ export function botDuelStance(G: GameState, pi: number, c: Character, duelSim: A
     ))
       continue;
     const r = I.generals[e.id];
-    const loc = botSeesChar(G, pi, e) ? e.location : r && (G.turn || 0) - r.turn <= 2 ? r.provId : null;
+    const loc = botSeesChar(G, pi, e)
+      ? e.location
+      : r && (G.turn || 0) - r.turn <= theDuels.theTurnsAnEnemyGeneralsPlacingStillCountsAsNear
+        ? r.provId
+        : null;
     if (loc == null || !near.some((x) => x.id === loc)) continue;
-    const f = typeof duelSim === 'function' ? duelSim(c, botAssumedChar(G, pi, e), 16) : null;
-    const w = f ? f.win : botDuelRating(c) >= botDuelRating(botAssumedChar(G, pi, e)) * 1.3 ? 0.7 : 0.4;
+    const f =
+      typeof duelSim === 'function'
+        ? duelSim(c, botAssumedChar(G, pi, e), theDuels.theDuelsPlayedToForecastAStance)
+        : null;
+    const w = f
+      ? f.win
+      : botDuelRating(c) >=
+          botDuelRating(botAssumedChar(G, pi, e)) *
+            theDuels.theRatingAHeroMustHaveOverAFoeToCountAsStrongerWithNoForecast
+        ? theDuels.theChanceToWinCountedWithNoForecastForOneRatedStronger
+        : theDuels.theChanceToWinCountedWithNoForecastForAnyOther;
     const fl = f
       ? f.felled
-      : w >= 0.7
+      : w >= theDuels.theChanceToWinCountedWithNoForecastForOneRatedStronger
         ? BOT_DUEL_WITHOUT_A_FORECAST.felledWhenStronger
         : BOT_DUEL_WITHOUT_A_FORECAST.felledOtherwise;
     if (win == null || w < win) win = w;
     if (fl > felled) felled = fl;
   }
   if (win == null) {
-    if (c.isKing) return d >= 4 ? 'accept' : 'refuse';
+    if (c.isKing)
+      return d >= theDuels.theDuellingSkillFromWhichAKingAcceptsWhenNoEnemyGeneralIsNear ? 'accept' : 'refuse';
     return fit ? 'challenge' : 'accept';
   }
   const safe = !c.isKing || felled <= BOT_DUEL.kingFelled;
@@ -1665,17 +1818,22 @@ export function botOrphanHostOrders(G: GameState, pi: number, c: Character, pre:
   for (const X of theProvincesOf(G)) {
     if (X?.owner !== pi || X.terrain === 'sea' || orphan.has(X.id)) continue;
     const n = (asItsGuardReadsIt(X.garrisonArmies) ?? []).length - Math.min(2, botGarrisonTarget(G, X, pi));
-    if (n < 3) continue;
+    if (n < theOrphanedHost.theUnitsBeyondItsGarrisonTargetAProvinceMustHoldToCountAsALeaderlessHost) continue;
     const d = X.id === P.id ? 0 : botPathLen(G, pi, P, X.id, true);
-    if (d == null || d > 5) continue;
-    const sc = n * 3 - d * 2;
+    if (d == null || d > theOrphanedHost.theMostStepsAHeroWalksToTakeUpALeaderlessHost) continue;
+    const sc =
+      n * theOrphanedHost.theWorthOfEachUnitOfALeaderlessHost -
+      d * theOrphanedHost.whatEachStepTakesOffALeaderlessHostsWorth;
     if (!best || sc > best.sc) best = { X, d, sc, n };
   }
   if (!best) return null;
   const host = best.X;
-  const path = best.d > 0 ? (botPathDirs(G, pi, P, host.id, 5, true) ?? []) : [];
+  const path =
+    best.d > 0
+      ? (botPathDirs(G, pi, P, host.id, theOrphanedHost.theMostStepsAHeroWalksToTakeUpALeaderlessHost, true) ?? [])
+      : [];
   if (best.d > 0 && path.length !== best.d) return null;
-  if (pre.length + path.length >= 5) return null;
+  if (pre.length + path.length >= THE_ORDERS_A_HERO_GIVES_IN_A_SEASON) return null;
   orphan.add(host.id);
   const out: AnOrderAsThePassesReadIt[] = [
     ...pre,
@@ -1684,7 +1842,10 @@ export function botOrphanHostOrders(G: GameState, pi: number, c: Character, pre:
   const po = botPickupOrder(G, pi, { ...c, location: host.id }, host);
   if (!po) return null;
   out.push(po);
-  while (out.length < 5) out.push({ action: 'defend', target: '', extra: '', desc: 'Hold with the host' });
+  while (out.length < THE_ORDERS_A_HERO_GIVES_IN_A_SEASON)
+    out.push(
+      aPaddingOrder(G, 'hold-with-the-host', { action: 'defend', target: '', extra: '', desc: 'Hold with the host' }),
+    );
   return out;
 }
 // ══ BOT CONCESSION ════
@@ -1740,17 +1901,19 @@ export function runBotConcessions(
 export const BOT_TEACH_KING = ['melee', 'archery', ...BOT_SCHOOLS];
 // botIsTeach (is this order a lesson?) is in bots/strategy.ts.
 export function botSlayerSkillPri(S: string, sk: Character['skills']) {
-  if (S === 'melee') return 0;
-  if (S === botSlayerSchool({ skills: sk })) return 1;
-  if (S === 'archery') return 2;
-  if (S === 'elemental' || S === 'necromancy' || S === 'psychic') return 3;
-  return 4;
+  if (S === 'melee') return theSlayerSchool.theRankOfMeleeAmongTheSkillsASlayerIsTaught;
+  if (S === botSlayerSchool({ skills: sk }))
+    return theSlayerSchool.theRankOfTheSlayersOwnSchoolAmongTheSkillsASlayerIsTaught;
+  if (S === 'archery') return theSlayerSchool.theRankOfArcheryAmongTheSkillsASlayerIsTaught;
+  if (S === 'elemental' || S === 'necromancy' || S === 'psychic')
+    return theSlayerSchool.theRankOfEachOtherBattleSchoolAmongTheSkillsASlayerIsTaught;
+  return theSlayerSchool.theRankOfEveryOtherSkillAmongTheSkillsASlayerIsTaught;
 }
 export function botOrderLocs(G: GameState, c: Character) {
   const o = theTurnsOrders(G)[c.id] ?? [];
   const out: (number | null)[] = [];
   let cur: Province | null | undefined = G.world.provinces[c.location];
-  for (let p = 0; p < 5; p++) {
+  for (let p = 0; p < THE_ORDERS_A_HERO_GIVES_IN_A_SEASON; p++) {
     out.push(cur ? cur.id : null);
     const x = o[p];
     if (x?.action === THE_HERO_ORDERS.move.key && cur) {
@@ -1799,7 +1962,9 @@ export function botRunSlayerSchool(G: GameState, pi: number, roles: ABotRealmsRo
       !c.isKing &&
       !roles.leaders.includes(c.id) &&
       !theUnitsWithGapsOf(c).length &&
-      (asItsGuardReadsIt(c.hp) ?? (c.maxHp || 20)) >= (c.maxHp || 20) * 0.6,
+      (asItsGuardReadsIt(c.hp) ?? (c.maxHp || THE_HIT_POINTS_A_HERO_HAS_WHEN_HIS_MAXIMUM_IS_NOT_WRITTEN)) >=
+        (c.maxHp || THE_HIT_POINTS_A_HERO_HAS_WHEN_HIS_MAXIMUM_IS_NOT_WRITTEN) *
+          theSlayerSchool.theShareOfHitPointsASlayerWhoLeadsNoUnitsMustHoldToBeTaught,
   );
   slayers.forEach((sl) => {
     const so = orders[sl.id] ?? [];
@@ -1813,7 +1978,10 @@ export function botRunSlayerSchool(G: GameState, pi: number, roles: ABotRealmsRo
     const _ss: Character['skills'] = asItsGuardReadsIt(sl.skills) ?? {};
     const slMelee = Number(_ss.melee) || 0,
       slArchery = Number(_ss.archery) || 0;
-    const belowGate = slMelee < 3 && slArchery < 3 && slMelee + slArchery < 5;
+    const belowGate =
+      slMelee < theLairPlan.theMeleeOrArcheryLevelBelowWhichAHeroIsNotSentHuntingAlone &&
+      slArchery < theLairPlan.theMeleeOrArcheryLevelBelowWhichAHeroIsNotSentHuntingAlone &&
+      slMelee + slArchery < theLairPlan.theMeleeAndArcheryLevelsTogetherBelowWhichAHeroIsNotSentHuntingAlone;
     const sls: Readonly<Partial<Record<string, number>>> = asItsGuardReadsIt(sl.skills) ?? {};
     for (const m of mine) {
       if (m.id === sl.id) continue;
@@ -1831,7 +1999,7 @@ export function botRunSlayerSchool(G: GameState, pi: number, roles: ABotRealmsRo
       const mo = orders[m.id] ?? [];
       const r = res[m.id] ?? {};
       // the king teaches in his drill phases too (a drill is not a march — Toby: teaching must not slow the conquest)
-      const free = [0, 1, 2, 3, 4].map(
+      const free = THE_PHASES_OF_A_SEASON.map(
         (p) =>
           botTeachFree(G, pi, m, p) ||
           (m.isKing &&
@@ -1839,7 +2007,7 @@ export function botRunSlayerSchool(G: GameState, pi: number, roles: ABotRealmsRo
             /drill the host|lead the host cleanly/.test(mo[p].desc || '')),
       );
       // the KING's recruit phase can be handed to a hero standing with him who has that phase spare
-      const helper = [0, 1, 2, 3, 4].map((p) => {
+      const helper = THE_PHASES_OF_A_SEASON.map((p) => {
         if (!m.isKing || mo[p]?.action !== THE_HERO_ORDERS.recruit.key) return null;
         return (
           mine.find(
@@ -1853,7 +2021,7 @@ export function botRunSlayerSchool(G: GameState, pi: number, roles: ABotRealmsRo
           ) ?? null
         );
       });
-      for (let p0 = 0; p0 < 5; p0++) {
+      for (let p0 = 0; p0 < THE_ORDERS_A_HERO_GIVES_IN_A_SEASON; p0++) {
         const X = locs[p0];
         if (X == null) continue;
         if (!(free[p0] || helper[p0])) continue;
@@ -1863,12 +2031,15 @@ export function botRunSlayerSchool(G: GameState, pi: number, roles: ABotRealmsRo
         // a phase after the king, never into the fight (an enemy province is never on an unarmed path anyway)
         const arrive = locs.indexOf(X);
         if (PX.owner !== pi && !(m.isKing && (PX.owner == null || PX.owner === pi))) continue;
-        const path = X === Ps.id ? [] : botPathDirs(G, pi, Ps, X, Math.min(p0, 3), true);
-        if (!path || path.length > p0 || path.length > 3) continue; // lessons within three hops — a slayer is not drawn off to the front
+        const path =
+          X === Ps.id
+            ? []
+            : botPathDirs(G, pi, Ps, X, Math.min(p0, theSlayerSchool.theMostStepsASlayerWalksToALesson), true);
+        if (!path || path.length > p0 || path.length > theSlayerSchool.theMostStepsASlayerWalksToALesson) continue; // lessons within a few hops — a slayer is not drawn off to the front
         if (PX.owner !== pi && X !== Ps.id && path.length < arrive + 1) continue;
         const lv: Partial<Record<string, number>> = { ...asItsGuardReadsIt(sl.skills) };
         const plan: ALesson[] = [];
-        for (let q = path.length; q < 5; q++) {
+        for (let q = path.length; q < THE_ORDERS_A_HERO_GIVES_IN_A_SEASON; q++) {
           if (locs[q] !== X || !(free[q] || helper[q])) continue;
           const ok = (S: string) => (Number(ms[S]) || 0) > (Number(lv[S]) || 0) && (Number(lv[S]) || 0) < 5;
           let S: string | null = null;
@@ -1891,12 +2062,18 @@ export function botRunSlayerSchool(G: GameState, pi: number, roles: ABotRealmsRo
             q,
             S,
             helper: free[q] ? null : (helper[q] ?? null),
-            gate: S === 'melee' && (Number(lv['melee']) || 0) < 3,
+            gate:
+              S === 'melee' &&
+              (Number(lv['melee']) || 0) < theLairPlan.theMeleeOrArcheryLevelBelowWhichAHeroIsNotSentHuntingAlone,
           });
           lv[S] = (Number(lv[S]) || 0) + 1;
         }
         if (!plan.length) continue;
-        const sc = plan.length * 10 + plan.filter((x) => x.gate).length * 6 - path.length + (m.isKing ? 1 : 0); // a Melee lesson below the hunting gate is worth most
+        const sc =
+          plan.length * theSlayerSchool.theWorthOfEachPhaseOfLessonsInATeachersPlan +
+          plan.filter((x) => x.gate).length * theSlayerSchool.theWorthOfEachLessonThatOpensTheHuntingGate -
+          path.length +
+          (m.isKing ? theSlayerSchool.theWorthOfTheKingAsTheTeacherOfAPlan : 0); // a Melee lesson below the hunting gate is worth most
         if (!best || sc > best.sc) best = { m, X, path, plan, sc };
       }
     }
@@ -1910,9 +2087,9 @@ export function botRunSlayerSchool(G: GameState, pi: number, roles: ABotRealmsRo
       if (!belowGate || !['melee', 'archery'].some((S) => (Number(ks[S]) || 0) > (Number(ss[S]) || 0))) return; // only to open the hunting gate
       const kl = botOrderLocs(G, king);
       const ko = orders[king.id] ?? [];
-      let kEnd: Province | null | undefined = G.world.provinces[kl[4] ?? -1];
+      let kEnd: Province | null | undefined = G.world.provinces[kl[THE_ORDERS_A_HERO_GIVES_IN_A_SEASON - 1] ?? -1];
       {
-        const x = ko[4];
+        const x = ko[THE_ORDERS_A_HERO_GIVES_IN_A_SEASON - 1];
         if (x?.action === THE_HERO_ORDERS.move.key && kEnd) {
           const N: Province | null | undefined = theTargetAsWords(x).startsWith('dir:')
             ? botNeighbourProv(G, kEnd, BOT_HEX_DIRS.indexOf(theTargetAsWords(x).slice(4)))
@@ -1922,13 +2099,20 @@ export function botRunSlayerSchool(G: GameState, pi: number, roles: ABotRealmsRo
       }
       if (!kEnd || kEnd.terrain === 'sea' || kEnd.id === sl.location) return;
       if (!(kEnd.owner === pi || kEnd.owner == null)) return;
-      const path = botPathDirs(G, pi, Ps, kEnd.id, 5, true);
-      if (!path?.length || path.length > 5) return;
-      const kArr = !kl.includes(kEnd.id) ? 5 : kl.indexOf(kEnd.id);
-      if (kEnd.owner !== pi && path.length < Math.min(5, kArr + 1)) return;
+      const path = botPathDirs(
+        G,
+        pi,
+        Ps,
+        kEnd.id,
+        theSlayerSchool.theMostStepsASlayerWalksToWhereTheKingWillStand,
+        true,
+      );
+      if (!path?.length || path.length > THE_ORDERS_A_HERO_GIVES_IN_A_SEASON) return;
+      const kArr = !kl.includes(kEnd.id) ? THE_ORDERS_A_HERO_GIVES_IN_A_SEASON : kl.indexOf(kEnd.id);
+      if (kEnd.owner !== pi && path.length < Math.min(THE_ORDERS_A_HERO_GIVES_IN_A_SEASON, kArr + 1)) return;
       const solo = botSlayerTrainSkill(sl);
       const out: PhaseOrder[] = path.map((d) => aMoveOrderOnThePath(d, 'Join ' + king.name + ' for training'));
-      while (out.length < 5)
+      while (out.length < THE_ORDERS_A_HERO_GIVES_IN_A_SEASON)
         out.push(
           solo
             ? {
@@ -1937,7 +2121,7 @@ export function botRunSlayerSchool(G: GameState, pi: number, roles: ABotRealmsRo
                 extra: '',
                 desc: 'Practice ' + theLabelOf(solo) + ' (slayer)',
               }
-            : { action: 'defend', target: '', extra: '', desc: 'Hold' },
+            : aPaddingOrder(G, 'hold', { action: 'defend', target: '', extra: '', desc: 'Hold' }),
         );
       orders[sl.id] = out;
       const D = botTurnCache(G).teachDiag ?? [];
@@ -1953,7 +2137,7 @@ export function botRunSlayerSchool(G: GameState, pi: number, roles: ABotRealmsRo
       byQ[x.q] = x;
     });
     best.path.forEach((d) => out.push(aMoveOrderOnThePath(d, 'To ' + best.m.name + ' for training')));
-    for (let q = out.length; q < 5; q++) {
+    for (let q = out.length; q < THE_ORDERS_A_HERO_GIVES_IN_A_SEASON; q++) {
       const x = byQ[q];
       out.push(
         x
@@ -1970,7 +2154,7 @@ export function botRunSlayerSchool(G: GameState, pi: number, roles: ABotRealmsRo
                 extra: '',
                 desc: 'Practice ' + theLabelOf(solo) + ' (slayer)',
               }
-            : { action: 'defend', target: '', extra: '', desc: 'Hold' },
+            : aPaddingOrder(G, 'hold', { action: 'defend', target: '', extra: '', desc: 'Hold' }),
       );
     }
     orders[sl.id] = out;

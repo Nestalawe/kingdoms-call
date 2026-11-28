@@ -83,6 +83,19 @@ takes about 40 s on 14 cores (20 s for the page's games, 17 s for every realm's 
   first turn, the realms and the report sections. It reads `src/`, so with `KC_SITE` it isn't played: its fail-first
   proof is a planted copy of the branch. `--out FILE` writes its run beside FILE (`every-realm.json`), and the balance
   report says in one line whether every realm's report is identical to the base branch's.
+- **Each alignment ability's use, counted by its key** (`tools/balance/the-count-of-each-alignment-abilitys-use-by-its-key.ts`,
+  B-17c): the every-realm half counts, per realm per game, the uses of each of the 51 alignment abilities, by one typed
+  rule a key (`satisfies Record<AlignmentAbilitySlug, …>`: a new ability with no rule doesn't compile): a line's kind
+  (from where the line names the realm: a battle's lines name the attacker's realm first, the defender's second; the
+  Terror doctrine's two lines, whose fact names no realm, from the saved world's Terror mark on the line's province), an
+  order (the telemetry's), a fact, the state after the turn, or once at the set-up. A use is an act or the ability's
+  own effect; three are typed stand-ins (what the world holds where the ability could act: the risen dead held, beasts
+  led without the Druid), not uses. Only a realm of the ability's alignment counts (an Undead hero in a duel: his own).
+  It reads kinds, facts, orders and state, never words (BOT-S6). One is "not countable yet": the home of the wild (its
+  strength line names no side: KD-533). The counts ride on each game's result (`abilityUses`);
+  the bots' statistics (below) take them into the baselines.
+- **The bots' statistics** (B-17d, BOT-S1 and S2: [below](#the-bots-statistics-by-alignment-and-race)): each bot
+  realm's figures a game, summed by its alignment and by its race, as slices the noise rule judges.
 - `KC_SITE` plays another copy of the site. `-- --set B` plays the noise set; `-- --only bots-03,scripted-01` plays
   some games; `-- --out <file>` writes the run in the baseline's form, e.g. to compare two runs.
 - When a change is meant to change play, or a realm's report, `npm run balance:update` rewrites the baselines (both
@@ -140,8 +153,8 @@ takes about 40 s on 14 cores (20 s for the page's games, 17 s for every realm's 
   A scenario may also **require** figures (`requires`, P1-15e2b): each in every run or in some run. Such a scenario is
   played by every `npm run balance` too, before the games (once with `--update`), on this site only, with every core,
   and prints one line: its runs, its seconds, and "every requirement met" or each requirement missed with how many runs
-  showed it; a miss, or a run that fails (it couldn't be staged, or the page reported an error), fails the run. One is
-  required today (about 3 s); the rest are played by hand.
+  showed it; a miss, or a run that fails (it couldn't be staged, or the page reported an error), fails the run. Two
+  are required today (about 3 s each); the rest are played by hand.
   - `a-chase-held-by-an-unresolved-battle` (required, 20 runs): an enemy king with 12 Elite Heavy Infantry besieges a
     province held by two hosts of one Green Light Infantry each, in a ring of the hunter's realm's provinces; the
     hunter, with 4 Veteran Heavy Infantry, rides after him (Encounter Character) in Spring. The siege can't end in
@@ -150,11 +163,67 @@ takes about 40 s on 14 cores (20 s for the page's games, 17 s for every realm's 
     catch in Spring whenever the catch roll succeeds ("the reckoning must wait"; 70%). It checks its own staging
     ("could not stage" if the siege isn't more than four to one, or a Spy isn't 0). Required: held in Early Summer in
     every run, held on the catch in some run;
+  - `a-neutral-realm-hires-a-mercenary-band-at-its-discount` (required, 20 runs; B-17e): a Neutral king stands where a
+    band of Veteran Gilded Lances roams, his treasury holding exactly its price after the Neutral discount (4g less
+    2g), and hires it (Recruit Armies) in Spring; no die is rolled. At the full price he couldn't, so the hire is the
+    discount used, counted by the line's kind as the matrix's count reads it. Required: in every run. It stands in
+    for the discount in the ability check (below) until the bots hire mercenary bands (KD-528);
   - `battle`: 6 Elite Yeoman Longbows (a Human realm) attack 6 Average Dwarven Guard (a Dwarven realm) in the hills,
     plain commanders on both sides, measured on the first clash: attacker win %, units lost on each side;
   - `lair`: a young hero (Melee 2, 20 HP, no items) searches the Weak lair in their home: cleared, fled, killed;
   - `encounter`: Encounter Character on an enemy hero in the same province, catch rolls by Spy level (0 or 3 each
     side, 100 runs each).
+
+## The bots' statistics, by alignment and race
+
+`tools/balance/the-bots-statistics-by-realm-summed-by-alignment-and-race.ts` (B-17d) gives each game, for each bot realm
+(a scripted game's scripted realm is none), these figures, each a statistic in `stats.ts`'s form under a base of its
+own starting `bots: `:
+- from the telemetry: the orders given, by kind (`bots: orders given: move`); the gold left unspent at each turn's end;
+- from the bots' record (B-17b): the orders the order hygiene dropped, in all and by reason (its changes, such as a
+  hand-over trimmed to the living, aren't drops); the heroes' phases with nothing else to do, in all, by each padding
+  kind and left empty; the casts left unused: each hero's room under his cast limits as the hygiene applies them,
+  summed over his schools, but no more than his phases padded or left empty (the casts he could really have made);
+  and beside it that room alone (`bots: room under the cast limits`);
+- from the count by key (B-17c): each ability's uses (`bots: ability used: consecrate`), a stand-in's figure under
+  `bots: an ability's stand-in: `, and nothing for the one not countable yet.
+
+Each is sliced `| by alignment: Divine` and `| by race: Human`, a [sum, count] pair a game whose count is the realms of
+the slice (the gold's: their turns). An ability counts only for the realms of its alignment. Every base is in every
+game, from fixed lists (every kind of hero order, `THE_HERO_ORDERS`; every padding kind; every drop reason; the casts'
+two; every ability), 0 where none, so the mean keeps every game and a game's figures never hang on which other games
+a run plays (`--only` too). The page half gives the telemetry's
+and the record's figures (`play.ts`), the vm half the abilities' (`every-realm.ts`): `run.ts` plays the vm half
+first and joins them by game id and seat (`theGamesWithTheBotsStatisticsJoined`); both seat realm *i* as
+`lib/matrix-game.ts`'s `setupsOf` does (the bot realms: its `isBot`), and the vm's states are checked to be the page's. With `KC_SITE` the vm half isn't
+played, so the abilities' figures are left out of that comparison.
+
+**Reading it.** `npm run balance` prints its answer after the games; the balance report ends with a section, "The
+bots' choices, by alignment and race", from the branch's bot games: its answer in game terms first (the abilities used
+and those never used, by name, the least used of each alignment, the stand-ins and those not countable yet, then
+each realm's orders, drops, idle phases, unused casts and gold), then three tables in folds (each ability, for its
+alignment's realms; the other figures by alignment; by race), each column with its games. Their change against the
+base is judged where any slice's is, in "The slices that moved". Its limits:
+- a slice never reaches the overall answer, and none of these is a headline figure;
+- hundreds of slices are judged at the usual bar, so a few look like a change by chance: read a single one as a hint;
+- a figure with under 20 cases in either run is "too few to tell" (a rare ability's: try a scenario);
+- each alignment's figures rest on its own games, about 30 of the 48 bot games.
+
+**The ability check** (`tools/balance/the-check-that-every-alignment-ability-is-used-in-some-game.ts`, B-17e,
+BOT-S3): after the games, a run fails if an alignment ability is used in none of the set's games (by the bot realms
+of its alignment; a set-up ability when the world is made with it), naming it, unless it is on the check's list
+(`THE_ABILITIES_THE_GAMES_NEED_NOT_SHOW`): a stand-in, with its backlog row and its named scenario ("no scenario yet"
+for the three stand-ins from the state and the one not countable yet), or "cannot act" (an Undead realm's zeal, 0%:
+the maintainer's line is its reason, and the check fails if the number changes). An entry seen used in a game fails
+the run too, so it leaves the list: the list only shrinks, meant to empty (A2), and its test holds it to its six
+entries: three by the maintainers' answer of 28 November (BOT-S3, A13: the set-up, which needs no entry, the
+mercenary discount and the zeal), four ("no scenario yet") by the run's tooling choice, a question for a maintainer.
+A stand-in's scenario must be a required one that requires the ability's own use in every run, or the run fails. Not with `--only`, nor with
+`KC_SITE` (it reads the vm half's count). The bots' section names each entry under "what isn't measured yet".
+
+The bots' group as a whole is added or retired when no game of one side has any of it: no game differs by it, and the
+report names how many (`theStatisticsOnlyOneSideHas`), so the pull request that added it read "no change". Within the
+group nothing is added or retired: a kind that appears in, or goes from, every game is a change, judged.
 
 ## What the games don't reach, and the proof tools
 

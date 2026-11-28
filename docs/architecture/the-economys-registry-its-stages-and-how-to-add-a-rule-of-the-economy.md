@@ -122,9 +122,11 @@ makes of that gold from its version's weights file.
   the kind of result, never by the effect. Its `gold` holds the ledger's numbers, each named for what it weighs: the
   enemy host that puts a realm on a war footing, the share of the income its wages may take then and the chest it
   keeps then, the size of a small realm and the share of its free treasury its wages may lean on, and the defenders'
-  full strength and the share of the wage ceiling held back for them. The kinds (`AKindOfResultABotWeighs`) and a kind's shape are
-  in `src/engine/bots/intel.ts`; the file ends `satisfies Record<AKindOfResultABotWeighs, …>`, so a kind it gives no
-  weights fails to compile. Content holds no bot number.
+  full strength and the share of the wage ceiling held back for them. Its shape is a Zod schema,
+  `src/schemas/the-weights-of-a-bot-version-each-kind-of-result-and-the-names-of-its-weights.ts`: each kind an object
+  of its names, each name with what it weighs. The kinds (`AKindOfResultABotWeighs`, `src/engine/bots/intel.ts`) are
+  its keys, and the file ends `satisfies TheWeightsOfABotVersion` (the schema's type), so a kind with no weights, or a
+  name misspelt, missing or more, fails to compile. Content holds no bot number.
 - **A later bot version** is a weights file of its own beside this one, of the same kinds and names, for the bots
   to read in its place (after T7, the old bot played against the new). A new kind joins the kinds, and every version's
   file gives it its weights: a title is the second kind
@@ -136,7 +138,26 @@ makes of that gold from its version's weights file.
   a temper the fifth
   ([the bots' worth of a temper](adding-or-changing-content-units-orders-and-discoveries.md#the-bots-worth-of-a-temper)),
   a point of a host's strength the sixth
-  ([the bots' estimate of a battle](where-a-change-goes-from-an-item-in-game-terms-to-the-files.md#a-battles-or-a-fights-rule)).
+  ([the bots' estimate of a battle](where-a-change-goes-from-an-item-in-game-terms-to-the-files.md#a-battles-or-a-fights-rule)),
+  a war the seventh (the bar for war and the peace a realm sues for: `BOT_WAR`, `src/engine/bots/war.ts`, reads each
+  by name, and whom a realm courts and, at the set-up, which alignments the bots' realms are given, friendly or
+  hostile to the players: `BOT_ALLY_ALIGN_DIST`), a lair's guardian the eighth (the slayer's ladder: the
+  `BOT_LAIR_*` names, `src/engine/bots/missions.ts` and `strategy.ts`, and the slayers' rumour fund), a realm's tuning
+  the ninth (its attack margins, its targets' scores and its wages before its alignment's and race's overlays:
+  `BOT_TUNING` and `BOT_DIFFICULTY`, `src/engine/bots/intel.ts`, and a march's chained fights: `BOT_MAX_FIGHTS`), a
+  duel the tenth (when a general accepts or challenges: `BOT_DUEL`, `missions.ts`), the Spring pass the eleventh (a
+  host in contact holding, falling back or fleeing, the levy, the war chest and the pins: `BOT_P1`, `strategy.ts`, and
+  `BOT_PIN_EDGE`, `phase-one.ts`) and the skills assumed of a rival's hero the twelfth (`BOT_ASSUMED_SKILLS`, `intel.ts`). The
+  gold's names hold the fleets' caps too (`BOT_NAV_CAP_*`, `BOT_AIR_CAP_*`). Every named table of the bots now reads
+  the file, but for the hex grid's offsets (`BOT_OFF_EVEN`, `BOT_OFF_ODD`: a rule's values), a lair's grades
+  (`BOT_LAIR_GRADE`: their order), the unread first entries of `BOT_LAIR_STRONG_ITEMS` and `BOT_LAIR_STRONG_SKILL`
+  (placeholders) and the infiltration's reach (`BOT_INFILTRATE_RANGE`: KD-523).
+- **Weights by alignment** (B-17ac, BOT-W3): `THE_OVERLAY_OF_EACH_ALIGNMENT_ON_THE_BOTS_FIRST_VERSIONS_WEIGHTS`, in the
+  same file, holds an overlay for each alignment: for any kind, any of its names, a number that takes the version's
+  place for a realm of that alignment (its shape the schema's `TheOverlayOfAnAlignmentOnABotVersionsWeightsSchema`).
+  Every overlay is empty, so every alignment reads the version's numbers. A reader with a realm at hand asks
+  `theWeightsOfThisKindABotOfThisAlignmentReads(kind, alignment)`; a table built at load, or a reader with no realm,
+  reads the version's own. An alignment's own number is a change of the bots' play (the balance matrix).
 
 ## The tests
 
@@ -152,8 +173,8 @@ makes of that gold from its version's weights file.
 - `tests/unit/a-heros-wage-in-service-is-one-formula-the-turn-the-worlds-making-and-the-release-read.test.ts`: the
   formula against each copy it replaced.
 - `tests/unit/the-bots-first-versions-weights-weigh-every-kind-of-result-and-hold-the-numbers-the-ledger-wrote.test.ts`:
-  the weights file weighs every kind and no other (a kind with no weight fails to compile), and holds botLedger's
-  numbers; `tests/unit/the-bots-plan-called-directly.test.ts` holds the ledger and the upkeep on what no game hands them.
+  the weights file weighs every kind and no other (a kind with no weight, a misspelt name or a weight not a number
+  fails to compile), parses with its schema's strict version, and holds each kind's numbers as the bots wrote them; `tests/unit/the-bots-weights-of-each-alignment-are-the-first-versions-own-and-an-overlay-names-only-weights.test.ts` holds every alignment's reads to the version's and the overlays to the schema; `tests/unit/the-bots-plan-called-directly.test.ts` holds the ledger and the upkeep on what no game hands them.
 - The ratchet's `economyNumbersInEngine` and `economyNumbersInTheBots`, which only fall, and the economy's static test
   of the functions its rows have taken
   (`tests/static/the-code-the-economys-rows-have-taken-holds-no-number-and-every-listed-function-is-there.test.ts`).

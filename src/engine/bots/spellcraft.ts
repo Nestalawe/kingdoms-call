@@ -26,7 +26,10 @@ import {
   botBelievedOwner,
 } from './intel.ts';
 import { BOT_SCHOOLS } from './schools.ts';
-import { THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION } from './the-weights-of-the-bots-first-version-what-a-unit-of-each-kind-of-result-is-worth.ts';
+import {
+  THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION,
+  theWeightsOfThisKindABotOfThisAlignmentReads,
+} from './the-weights-of-the-bots-first-version-what-a-unit-of-each-kind-of-result-is-worth.ts';
 import { botPins } from './phase-one.ts';
 import { _charTitleMerit, computeStandings } from '../titles/reckoning.ts';
 import {
@@ -46,10 +49,19 @@ import {
   botSkillsUnknown,
 } from './strategy.ts';
 import { theNameOfTheSpell } from './the-name-of-a-spell-by-its-slug.ts';
-import { theYieldOfABlessARealmsAlignmentGives } from '../rules/the-registry-of-alignment-abilities.ts';
+import { THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY } from './the-bots-valuation-of-each-alignment-ability-keyed-by-the-ability.ts';
 import { asItsGuardReadsIt } from '../rules-on-plain-values/a-guarded-value-read-as-it-is-and-a-skill-held-above-nothing.ts';
 import type { PhaseOrder } from '../../schemas/orders-a-realm-submits.ts';
 import type { Army, Character, GameState, Province, ProvinceFeature } from '../../schemas/saved-game-state.ts';
+import {
+  aCopyOfAnOrderKeepingItsPaddingKind,
+  aPaddingOrder,
+} from './the-bots-record-of-their-choices-per-realm-per-turn-kept-outside-the-save.ts';
+import {
+  THE_ORDERS_A_HERO_GIVES_IN_A_SEASON,
+  THE_HIT_POINTS_A_HERO_HAS_WHEN_HIS_MAXIMUM_IS_NOT_WRITTEN,
+  THE_PHASES_OF_A_SEASON,
+} from '../rules-on-plain-values/the-orders-a-hero-gives-in-a-season-and-the-hit-points-he-has-when-his-maximum-is-not-written.ts';
 
 // Its types (plan P1-10b43): each parameter typed as wide as the body's guards, so each guard stays.
 /** A phase's order as the passes read a plan: an order, or a gap the plan holds. */
@@ -163,7 +175,7 @@ export function botCastPlan(
   opts: TheCastPlansChoices | null | undefined,
 ) {
   const choices = opts ?? {};
-  const max = (choices.max ?? 0) || 5;
+  const max = (choices.max ?? 0) || THE_ORDERS_A_HERO_GIVES_IN_A_SEASON;
   const sk = theSkillsByName(c);
   const out: PhaseOrder[] = [];
   const used: Partial<Record<string, number>> = {};
@@ -318,9 +330,12 @@ export function botCastPlan(
     const kingHere =
       !c.isKing &&
       // the realm's alignment raises its king's Bless (the Divine blessing's row, as the spell asks it: P1-19bb7)
-      theYieldOfABlessARealmsAlignmentGives((asItsGuardReadsIt(G.players) ?? [])[pi]?.alignment, {
-        isTheCasterTheKing: true,
-      }) !== null &&
+      THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY['the-divine-blessing'].theRunner(
+        (asItsGuardReadsIt(G.players) ?? [])[pi]?.alignment,
+        {
+          isTheCasterTheKing: true,
+        },
+      ) !== null &&
       theCharactersOf(G).some(
         (k) =>
           k?.alive &&
@@ -388,7 +403,7 @@ export function botDuelRating(c: Character) {
   const tb = Object.hasOwn(THE_DUEL_WORTH_OF_A_HERO_BY_HIS_TEMPER, t)
     ? (THE_DUEL_WORTH_OF_A_HERO_BY_HIS_TEMPER[t] ?? 0)
     : 0;
-  const hp = asItsGuardReadsIt(c.hp) ?? (c.maxHp || 20);
+  const hp = asItsGuardReadsIt(c.hp) ?? (c.maxHp || THE_HIT_POINTS_A_HERO_HAS_WHEN_HIS_MAXIMUM_IS_NOT_WRITTEN);
   return (
     hp +
     (Number(s.melee) || 0) * 6 +
@@ -756,7 +771,7 @@ export function botTargetTitles(G: GameState, pi: number): string[] {
   // Sept 2026 (review II A6): recomputed every turn from the standings the reports publish — a title we hold is
   // defended, a title whose holder's merit our best character already reaches 60% of is chased; only the
   // skill-based fallback below remains for a realm with no standings yet. Roles read the picks (botSpecialistRoles).
-  const W = THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.title;
+  const W = theWeightsOfThisKindABotOfThisAlignmentReads('title', p.alignment);
   const cache = botTurnCache(G);
   cache.titles ??= {};
   const held = cache.titles[pi];
@@ -891,7 +906,7 @@ export function botCanBeatGuardian(
   }; // skills on the 1–9 ladder + passives — demand more of a bot hero
   const monRating = (m.hp || 10) + (POWER[m.power] ?? 0);
   const charRating =
-    (c.maxHp || 20) +
+    (c.maxHp || THE_HIT_POINTS_A_HERO_HAS_WHEN_HIS_MAXIMUM_IS_NOT_WRITTEN) +
     (Number(sk.melee) || 0) * 6 +
     (Number(sk.tactical) || 0) * 3 +
     (Number(sk.archery) || 0) * 2 +
@@ -949,10 +964,10 @@ export function runBotActions(G: GameState, botIdxSet: ReadonlySet<number> | nul
   const overlay = (cid: number, plan: readonly PhaseOrder[]) => {
     const o = theTurnsOrders(G)[cid] ?? [null, null, null, null, null];
     let k = 0;
-    for (let p = 0; p < 5 && k < plan.length; p++) {
+    for (let p = 0; p < THE_ORDERS_A_HERO_GIVES_IN_A_SEASON && k < plan.length; p++) {
       const held = o[p];
       if (held == null || held.action === THE_HERO_ORDERS.defend.key) {
-        o[p] = { ...theOrderOfThePlan(plan, k++) };
+        o[p] = aCopyOfAnOrderKeepingItsPaddingKind(G, theOrderOfThePlan(plan, k++));
       }
     }
     theTurnsOrders(G)[cid] = o;
@@ -960,7 +975,7 @@ export function runBotActions(G: GameState, botIdxSet: ReadonlySet<number> | nul
   const fill = (cid: number, order: PhaseOrder) => {
     overlay(
       cid,
-      [0, 1, 2, 3, 4].map(() => ({ ...order })),
+      THE_PHASES_OF_A_SEASON.map(() => aCopyOfAnOrderKeepingItsPaddingKind(G, order)),
     );
   };
   botIdxSet.forEach((pi) => {
@@ -968,7 +983,7 @@ export function runBotActions(G: GameState, botIdxSet: ReadonlySet<number> | nul
     theCharactersOf(G)
       .filter((c): c is Character => c != null && c.alive && c.player === pi && !c._isHeir && isFillable(c))
       .forEach((c) => {
-        const maxHp = c.maxHp || 20,
+        const maxHp = c.maxHp || THE_HIT_POINTS_A_HERO_HAS_WHEN_HIS_MAXIMUM_IS_NOT_WRITTEN,
           hp = asItsGuardReadsIt(c.hp) ?? maxHp;
         if (hp < maxHp * 0.6) {
           fill(c.id, { action: 'rest', target: '', extra: '', desc: 'Rest & heal' });
@@ -1009,7 +1024,7 @@ export function runBotActions(G: GameState, botIdxSet: ReadonlySet<number> | nul
             return { action: 'research', target: '', extra: '', desc: 'Research' };
           return sk
             ? { action: 'practice', target: sk, extra: '', desc: 'Practice ' + theLabelOf(sk) }
-            : { action: 'defend', target: '', extra: '', desc: 'Hold' };
+            : aPaddingOrder(G, 'hold', { action: 'defend', target: '', extra: '', desc: 'Hold' });
         };
         // 2026-09-26 (Toby item 1): unmapped ground under a character who is standing still is explored before any
         // practice — Practice is the last resort, not the default (a host's commander still drills it).
@@ -1037,7 +1052,16 @@ export function runBotActions(G: GameState, botIdxSet: ReadonlySet<number> | nul
         // Offensive casts fire first — hexing a nearby enemy beats anything peaceful.
         if (castOrder && OFFENSIVE_CAST.has(castOrder.target)) {
           const tail = practiceTail();
-          overlay(c.id, [..._castPlan, { ...tail }, { ...tail }, { ...tail }, { ...tail }].slice(0, 5));
+          overlay(
+            c.id,
+            [
+              ..._castPlan,
+              aCopyOfAnOrderKeepingItsPaddingKind(G, tail),
+              aCopyOfAnOrderKeepingItsPaddingKind(G, tail),
+              aCopyOfAnOrderKeepingItsPaddingKind(G, tail),
+              aCopyOfAnOrderKeepingItsPaddingKind(G, tail),
+            ].slice(0, THE_ORDERS_A_HERO_GIVES_IN_A_SEASON),
+          );
           return;
         }
         // the commander of a HOST (5+ land/air units) drills it every spare phase.
@@ -1052,16 +1076,25 @@ export function runBotActions(G: GameState, botIdxSet: ReadonlySet<number> | nul
           const tail = practiceTail();
           overlay(c.id, [
             { action: 'search', target: String(li), extra: '', desc: 'Search Lair', prov: c.location },
-            { ...tail },
-            { ...tail },
-            { ...tail },
-            { ...tail },
+            aCopyOfAnOrderKeepingItsPaddingKind(G, tail),
+            aCopyOfAnOrderKeepingItsPaddingKind(G, tail),
+            aCopyOfAnOrderKeepingItsPaddingKind(G, tail),
+            aCopyOfAnOrderKeepingItsPaddingKind(G, tail),
           ]);
           return;
         }
         if (castOrder) {
           const tail = practiceTail();
-          overlay(c.id, [..._castPlan, { ...tail }, { ...tail }, { ...tail }, { ...tail }].slice(0, 5));
+          overlay(
+            c.id,
+            [
+              ..._castPlan,
+              aCopyOfAnOrderKeepingItsPaddingKind(G, tail),
+              aCopyOfAnOrderKeepingItsPaddingKind(G, tail),
+              aCopyOfAnOrderKeepingItsPaddingKind(G, tail),
+              aCopyOfAnOrderKeepingItsPaddingKind(G, tail),
+            ].slice(0, THE_ORDERS_A_HERO_GIVES_IN_A_SEASON),
+          );
           return;
         }
         if (_exploreHere) {
@@ -1209,11 +1242,16 @@ export function botFillOrders(
   const out: AnOrderAsThePassesReadIt[] = (
     moves.length
       ? [...watch, ...pre, ...moves]
-      : [...pre, ...(met ? [{ action: 'defend', target: '', extra: '', desc: 'Hold' }] : [])]
-  ).slice(0, 5);
+      : [...pre, ...(met ? [aPaddingOrder(G, 'hold', { action: 'defend', target: '', extra: '', desc: 'Hold' })] : [])]
+  ).slice(0, THE_ORDERS_A_HERO_GIVES_IN_A_SEASON);
   const tail = botPracticeFallback(G, pi, c, {
     moving: out.some((o) => o && (o.action === THE_HERO_ORDERS.move.key || o.action === THE_HERO_ORDERS.encounter.key)),
   });
-  while (out.length < 5) out.push(tail ? { ...tail } : { action: 'defend', target: '', extra: '', desc: 'Hold' });
+  while (out.length < THE_ORDERS_A_HERO_GIVES_IN_A_SEASON)
+    out.push(
+      tail
+        ? aCopyOfAnOrderKeepingItsPaddingKind(G, tail)
+        : aPaddingOrder(G, 'hold', { action: 'defend', target: '', extra: '', desc: 'Hold' }),
+    );
   return out;
 }

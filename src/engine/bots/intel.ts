@@ -1,3 +1,4 @@
+import { theMiddleOfTheGarrisonBand } from '../rules-on-plain-values/the-garrison-band-a-neutral-provinces-tax-deals-its-defenders-in.ts';
 import { THE_STATES_TWO_REALMS_STAND_IN } from '../../content/the-relations-between-two-realms-the-three-states-a-pair-stands-in-and-the-treat-declaration.ts';
 import { theStateThePairsEntryHolds } from '../rules-on-plain-values/how-two-realms-stand-the-key-of-the-pair-and-the-state-its-entry-holds.ts';
 import {
@@ -13,7 +14,10 @@ import {
   doesARealmsRaceTakeTheSpoilsOfABattleWonAttacking,
   theStepsTheGiftsOfItsRealmsRaceMakeOnACompany,
 } from '../rules/the-registry-of-the-race-gifts.ts';
-import { THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION } from './the-weights-of-the-bots-first-version-what-a-unit-of-each-kind-of-result-is-worth.ts';
+import {
+  THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION,
+  theWeightsOfThisKindABotOfThisAlignmentReads,
+} from './the-weights-of-the-bots-first-version-what-a-unit-of-each-kind-of-result-is-worth.ts';
 import { battleFrontWidth, battleLineTotal } from '../battle/lines.ts';
 import { unitBaseStrength } from '../rules-on-plain-values/unit-types-and-base-strength.ts';
 import { druIdPenaltyMult } from '../world/tables.ts';
@@ -34,17 +38,11 @@ import {
 } from '../sight/the-provinces-a-realm-has-in-sight-now-and-those-it-has-visited.ts';
 import { asItsGuardReadsIt } from '../rules-on-plain-values/a-guarded-value-read-as-it-is-and-a-skill-held-above-nothing.ts';
 import type { Character, GameState, Province } from '../../schemas/saved-game-state.ts';
+import type { TheWeightsOfABotVersion } from '../../schemas/the-weights-of-a-bot-version-each-kind-of-result-and-the-names-of-its-weights.ts';
 import type { ArmyInABattle } from '../army-tables.ts';
 import type { AUnitAnEstimateWeighs } from '../battle/lines.ts';
 import { theAlignmentARealmReadsAs } from '../rules-on-plain-values/the-alignment-a-realm-reads-as-its-own-or-the-one-a-realm-of-none-reads-as.ts';
-import {
-  theConquestDoctrineOfARealmsAlignment,
-  theFactorARealmsAlignmentStrengthensItsDefenceOfItsOwnGroundBy,
-  theFervourOfASide,
-  theGoldARealmsAlignmentClaimsForEachFoeDestroyed,
-  theReturnARealmsAlignmentGivesItsFallen,
-  whatARealmsAlignmentAddsToConvergingColumnsChanceToUnite,
-} from '../rules/the-registry-of-alignment-abilities.ts';
+import { THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY } from './the-bots-valuation-of-each-alignment-ability-keyed-by-the-ability.ts';
 
 // Its types (plan P1-10b40): each parameter typed as wide as the body's guards, so each guard stays. The estimates
 // (botEffForce, botBattleForce, botDruidShortfall and the skills they read) are handed staged worlds and units (the
@@ -91,17 +89,20 @@ interface AHeroWhoseSkillsAreKnown {
 // The kinds of result a bot weighs (B-06h, T7: the rules pulled out). The rule says what, the bot says how much
 // (docs/decisions/README.md): the bot asks a rule what an effect does (a company's wage: 3 gold a turn), and its
 // version's weights file (the-weights-of-the-bots-first-version-…ts) says what it makes of a unit of each kind of
-// result, keyed by the kind, never by the effect, and ends `satisfies Record<AKindOfResultABotWeighs, …>`, so a kind
-// it gives no weights fails to compile. The economy's (a gold) is the first kind, the titles' (a title, B-06r) the
-// second, the alignments' (an alignment ability, P1-19bb8) the third, the races' (a race's gift, B-06ah) the fourth,
-// the tempers' (a temper, B-06aj) the fifth, the battles' (a point of a host's strength, B-06bq) the sixth. The weights
-// are the bots', never content's: content holds the rules only.
+// result, keyed by the kind, never by the effect, and ends `satisfies TheWeightsOfABotVersion`, the type of its schema
+// (src/schemas/the-weights-of-a-bot-version-…ts, B-17q: each kind an object of its names, the kinds below its keys),
+// so a kind it gives no weights, or a name misspelt, missing or more, fails to compile. The economy's (a gold) is the
+// first kind, the titles' (a title, B-06r) the second, the alignments' (an alignment ability, P1-19bb8) the third, the
+// races' (a race's gift, B-06ah) the fourth, the tempers' (a temper, B-06aj) the fifth, the battles' (a point of a
+// host's strength, B-06bq) the sixth; a war, a lair's guardian and a realm's tuning (B-17r: the bots' named tables
+// BOT_WAR, BOT_LAIR_*, BOT_TUNING and BOT_DIFFICULTY read them by name) the seventh to the ninth; a duel, the Spring
+// pass and a rival's hero's assumed skills (B-17s: BOT_DUEL, BOT_P1 and BOT_ASSUMED_SKILLS, the rest by name) the tenth to
+// the twelfth. The weights are the bots', never content's: content holds the rules only.
 /** The kinds of result a rule's what-if hands a bot, each of which a bot version's weights file weighs: a gold, an
  *  Imperial Title (held, or chased by what its row measures), what an ability of a realm's alignment gives it, what a
- *  gift of its race gives it, what a temper gives a hero or a king, and a point of a host's strength. */
-export type AKindOfResultABotWeighs = 'gold' | 'title' | 'alignmentAbility' | 'raceGift' | 'temper' | 'battleStrength';
-/** A kind of result's weights in a bot version: each a number, named for what it weighs. */
-export type TheWeightsOfAKindOfResult = Readonly<Record<string, number>>;
+ *  gift of its race gives it, what a temper gives a hero or a king, a point of a host's strength, a war between two
+ *  realms, a lair's guardian, a realm's tuning, a duel, the Spring pass, and the skills assumed of a rival's hero. */
+export type AKindOfResultABotWeighs = keyof TheWeightsOfABotVersion;
 /** The bots' weights at a difficulty. */
 interface ABotDifficultysWeights {
   readonly attackMarginMult: number;
@@ -308,21 +309,27 @@ export const REALM_COLOURS: readonly string[] = [
 ];
 export const REALM_COLOUR_FALLBACK = '#c8b48c'; // an 11th seat should never happen; parchment-tan if it does
 
+// Each number is the bots' first version's weights' `tuning` (B-17r), by name.
 export const BOT_TUNING = {
-  kingAttackMargin: 1.35, // battle-model force ratio a bot KING needs before attacking (≈63% on the fortune curve; kings play safer — a king's death is costly)
-  heroAttackMargin: 1.2, // battle-model force ratio a bot HERO needs before attacking (≈58%)
-  assaultMargin: 1.4, // combined force ratio needed to launch a concentrated assault (buffers the contingent-unify roll)
-  valuableTax: 7, // tax at/above which a province is "valuable" to hold/reinforce (home capital always is); read here, as no difficulty or realm changes it
-  taxScoreWeight: 10, // how strongly a target province's tax pulls target selection
-  goldReserve: 3, // gold kept in hand before any recruiting
-  chestShare: 0.35, // share of the free treasury the upkeep cap may lean on (a chest carries a wage deficit until conquests pay it back)
+  kingAttackMargin: THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.tuning.theStrengthRatioAKingsAttackWants, // battle-model force ratio a bot KING needs before attacking (≈63% on the fortune curve; kings play safer — a king's death is costly)
+  heroAttackMargin: THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.tuning.theStrengthRatioAHerosAttackWants, // battle-model force ratio a bot HERO needs before attacking (≈58%)
+  assaultMargin: THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.tuning.theStrengthRatioAConcentratedAssaultWants, // combined force ratio needed to launch a concentrated assault (buffers the contingent-unify roll)
+  valuableTax: THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.tuning.theTaxFromWhichAProvinceIsValuableToHold, // tax at/above which a province is "valuable" to hold/reinforce (home capital always is); read here, as no difficulty or realm changes it
+  taxScoreWeight: THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.tuning.whatEachGoldOfATargetProvincesTaxAddsToItsScore, // how strongly a target province's tax pulls target selection
+  goldReserve: THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.tuning.theGoldKeptInHandBeforeAnyRecruiting, // gold kept in hand before any recruiting
+  chestShare: THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.tuning.theShareOfTheFreeTreasuryTheWagesMayLeanOn, // share of the free treasury the upkeep cap may lean on (a chest carries a wage deficit until conquests pay it back)
 };
 // ── BOT STRENGTH ── 2026-09-26 (Toby item 9): the Easy / Normal / Hard tiers are retired. Every bot realm
 // plays at what was the Hard setting — bolder attack margins, the strongest rival bias, and 97% of income
 // on wages. The table keeps one row so botTuning reads the same shape; a game saved with 'easy' or
 // 'normal' (G.botDifficulty) finds no row and resolves to it too, and telemetry keeps recording the word it finds.
 export const BOT_DIFFICULTY: { hard: ABotDifficultysWeights } = {
-  hard: { attackMarginMult: 0.92, assaultMarginMult: 0.9, rivalBias: 12, upkeepCapFrac: 0.97 },
+  hard: {
+    attackMarginMult: THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.tuning.theFactorTheBotsStrengthTakesTheAttackMarginsBy,
+    assaultMarginMult: THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.tuning.theFactorTheBotsStrengthTakesTheAssaultMarginBy,
+    rivalBias: THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.tuning.theBiasTowardsARivalsProvinceOverNeutralLandInATargetsScore,
+    upkeepCapFrac: THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.tuning.theShareOfTheIncomeTheWagesMayTakeInPeace,
+  },
 };
 export const BOT_DIFFICULTY_DEFAULT = 'hard';
 // Effective weights for this game. Bot decision functions read these instead of BOT_TUNING directly.
@@ -351,20 +358,26 @@ export function botTuning(
   // Each overlay is keyed by the ability the realm's alignment holds (its row, as the rule's runner asks it), not by the
   // creed's name (P1-19bb9); the bot's own numbers as they were. Each row is of one alignment, so at most one overlay
   // applies, as the creeds' `case`s did, in their order.
-  if (theReturnARealmsAlignmentGivesItsFallen(pl.alignment) !== null) {
-    if (consecratedIds(pl).length) T.kingAttackMargin *= 0.9; // Divine grace: the grace returns a fallen king
-  } else if (whatARealmsAlignmentAddsToConvergingColumnsChanceToUnite(pl.alignment) > 0) {
-    T.assaultMargin *= 0.9; // Banner of Fellowship +15% unify
-  } else if (theConquestDoctrineOfARealmsAlignment(pl.alignment) !== null) {
-    T.taxScoreWeight *= 1.5;
-    T.rivalBias += 3; // Plunder: half the tax on capture; Terror chains
-  } else if (theGoldARealmsAlignmentClaimsForEachFoeDestroyed(pl.alignment) !== null) {
-    T.rivalBias += 3; // Blood Harvest: gold per unit slain
+  const theOverlays = theWeightsOfThisKindABotOfThisAlignmentReads('tuningOfAnAlignment', pl.alignment);
+  if (THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY['divine-grace'].theRunner(pl.alignment) !== null) {
+    if (consecratedIds(pl).length)
+      T.kingAttackMargin *=
+        theOverlays.theFactorAKingsAttackMarginIsTakenByWhenARealmHoldsTheAbilityThatReturnsAFallenKingAndAHeroStandsConsecrated; // Divine grace: the grace returns a fallen king
+  } else if (THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY['banner-of-fellowship'].theRunner(pl.alignment) > 0) {
+    T.assaultMargin *= theOverlays.theFactorTheAssaultMarginIsTakenByWhenARealmHoldsTheAbilityThatAddsToUnifying; // Banner of Fellowship: unify
+  } else if (THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY['plunder-or-enslave'].theRunner(pl.alignment) !== null) {
+    T.taxScoreWeight *=
+      theOverlays.theFactorTheTaxScoreWeightIsTakenByWhenARealmHoldsTheAbilityThatTakesAShareOfTheTaxOnCapture;
+    T.rivalBias += theOverlays.theBiasAddedToARivalsProvinceWhenARealmHoldsTheAbilityThatTakesAShareOfTheTaxOnCapture; // Plunder: the tax on capture
+  } else if (
+    THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY['a-pagan-victors-blood-harvest'].theRunner(pl.alignment) !== null
+  ) {
+    T.rivalBias += theOverlays.theBiasAddedToARivalsProvinceWhenARealmHoldsTheAbilityThatGainsGoldForEachUnitSlain; // Blood Harvest: gold per unit slain
   }
   // The race's overlay, keyed by the gift the realm's race holds (its row, as the rule's runner asks it), not by the
   // race's name (B-06ah); the bot's numbers are the first version's raceGift weights, as they were. Each gift is of
   // one race, so at most one overlay applies, as the races' `case`s did, in their order.
-  const W = THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.raceGift;
+  const W = theWeightsOfThisKindABotOfThisAlignmentReads('raceGift', pl.alignment);
   if (
     theStepsTheGiftsOfItsRealmsRaceMakeOnACompany(pl.race, {
       theCompanysRace: pl.race,
@@ -623,12 +636,8 @@ export function botGuessDefence(G: GameState, pi: number, prov: Province | null 
   // (Rich 3-4 / Prosperous 2-3 / Poor 1-2 defenders is how the world was stocked). A rival's own
   // province is assumed a shade more heavily held than neutral ground of the same wealth.
   const tax = b.tax || 0;
-  const units =
-    tax >= theWeights.theTaxFromWhichTheBotsGuessALandRich
-      ? theWeights.theUnitsTheBotsGuessInARichLand
-      : tax >= theWeights.theTaxFromWhichTheBotsGuessALandProsperous
-        ? theWeights.theUnitsTheBotsGuessInAProsperousLand
-        : theWeights.theUnitsTheBotsGuessInAPoorLand; // 2026-09-21: tracks neutralDefBand's Poor/Prosperous cut (now tax 4)
+  // the middle of the band the world deals its neutral defenders in (neutralDefBand: Rich 3-4, Prosperous 2-3, Poor 1-2)
+  const units = theMiddleOfTheGarrisonBand(tax);
   const owned = b.owner != null && b.owner !== pi;
   return (
     units * AVG_UNIT * (owned ? theWeights.theFactorTheBotsGuessARivalsProvinceHeldMoreHeavilyBy : 1) * BOT_DEF_BONUS
@@ -648,10 +657,16 @@ export function botKnowsGraves(G: GameState, pi: number, provId: number | null |
 }
 // ══ HONEST KNOWLEDGE OF RIVAL CHARACTERS (Sept 2026, Toby / review II A5) ════
 // The engine keeps what a realm's spies learned about a character in p._spiedHeroSkills[id] (skills + turn).
-// A bot reads a rival's skills only from there (eight turns' currency); otherwise it plans against an
-// ASSUMED profile — a Tactical-2 general, a Melee-3/Archery-2 duellist with a school at 2 — as a human
+// A bot reads a rival's skills only from there (for a limited number of turns); otherwise it plans against an
+// ASSUMED profile — a general, a duellist and a school's caster at the weights' defaults — as a human
 // would guess from the report's silence. Spies therefore spy on generals and hunters' marks first.
-export const BOT_ASSUMED_SKILLS = { melee: 3, archery: 2, tactical: 2, elemental: 2 };
+// Each number is the bots' first version's weights' `rivalsSkills` (B-17s), by name.
+export const BOT_ASSUMED_SKILLS = {
+  melee: THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.rivalsSkills.theMeleeTheBotsAssumeOfARivalsHeroByDefault,
+  archery: THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.rivalsSkills.theArcheryTheBotsAssumeOfARivalsHeroByDefault,
+  tactical: THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.rivalsSkills.theTacticalTheBotsAssumeOfARivalsHeroByDefault,
+  elemental: THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.rivalsSkills.theElementalTheBotsAssumeOfARivalsHeroByDefault,
+};
 export function botKnownSkills(
   G: Pick<TheStateAsTheEstimatesReadIt, 'players' | 'turn'>,
   pi: number,
@@ -661,7 +676,13 @@ export function botKnownSkills(
   if (e.player === pi || e.player == null) return e.skills ?? {}; // our own; wanderers are hired on sight of their skills
   const p = (G.players ?? [])[pi];
   const r = p?._spiedHeroSkills?.[String(e.id)];
-  if (r && (Number(G.turn) || 0) - (Number(r.turn) || 0) <= 8) return r.skills ?? {};
+  if (
+    r &&
+    (Number(G.turn) || 0) - (Number(r.turn) || 0) <=
+      theWeightsOfThisKindABotOfThisAlignmentReads('rivalsSkills', p.alignment)
+        .theMostTurnsAgoAFigureForARivalsHeroSkillsStaysInUse
+  )
+    return r.skills ?? {};
   return null;
 }
 export function botSkillsFor(
@@ -773,13 +794,13 @@ export function botFervourMult(
   let m = 1;
   m = Math.max(
     m,
-    theFervourOfASide(align, {
+    THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY['savage-fury'].theRunner(align, {
       isItSeizedByZeal: false,
       isItLedByTheKing: Boolean(c.isKing),
       theForce: armies.flatMap((a) => (a ? [a] : [])),
     }).theFactor,
   );
-  if (defending) m *= theFactorARealmsAlignmentStrengthensItsDefenceOfItsOwnGroundBy(align) ?? 1;
+  if (defending) m *= THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY['righteous-defence'].theRunner(align) ?? 1;
   return m;
 }
 // Its return type written for a typed caller (plan P1-10b32: drill-and-spoils.ts' bestNeutralMix): every path returns
@@ -993,7 +1014,9 @@ export function markProvinceCombat(
 // every turn until the pact is sealed. TWO steps or more => war. That is the whole rule: the old
 // war-on-contact default and the anti-runaway coalition no longer override it (see
 // botDiplomacyTreatsAndWarsByAlignmentTheGrudgeAndAReckoningClaim, src/engine/bots/bot-diplomacy-treats-and-wars-by-alignment-the-grudge-and-a-reckoning-claim.ts).
-export const BOT_ALLY_ALIGN_DIST = 1;
+// The bots' first version's weights' `war` (B-17s).
+export const BOT_ALLY_ALIGN_DIST =
+  THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.war.theStepsOfAlignmentWithinWhichARealmCourtsAnotherRatherThanFightsIt;
 export function botAlignOf(G: Pick<GameState, 'players'>, pi: number) {
   return theAlignmentARealmReadsAs((asItsGuardReadsIt(G.players) ?? [])[pi]?.alignment);
 }

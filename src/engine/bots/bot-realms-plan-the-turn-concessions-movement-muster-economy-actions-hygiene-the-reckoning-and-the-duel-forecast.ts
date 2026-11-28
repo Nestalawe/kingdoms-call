@@ -1,7 +1,7 @@
 import { COMBAT_ONLY_TACTICS } from '../army-tables.ts';
 import { runBotConcessions } from './missions.ts';
 import { runBotMovement } from './movement.ts';
-import { runBotEconomy, runBotOrderHygiene } from './economy.ts';
+import { runBotEconomy, runBotOrderHygiene, theBotsRecordOpensForThePageThatAsks } from './economy.ts';
 import { runBotActions } from './spellcraft.ts';
 import { runBotPhaseOne } from './phase-one.ts';
 import { runBotReckoning } from '../titles/reckoning.ts';
@@ -9,6 +9,7 @@ import { seaPenalty, terrainMod } from '../battle/terrain-and-unit-strength.ts';
 import { autoEncounterPlan, pcCharCombatant } from '../personal-combat/speed-encounter-plans-and-combatants.ts';
 import { resolvePersonalCombat } from '../personal-combat/resolve-personal-combat.ts';
 import { aCopyMadeThroughJson } from '../rules-on-plain-values/a-copy-made-through-json-and-typed-as-its-original.ts';
+import { THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION } from './the-weights-of-the-bots-first-version-what-a-unit-of-each-kind-of-result-is-worth.ts';
 import type { CharacterId } from '../../schemas/ids-of-provinces-heroes-and-realms.ts';
 import type { Character } from '../../schemas/saved-game-state.ts';
 import type { TurnContext } from '../turn/context.ts';
@@ -22,7 +23,7 @@ import type { TurnContext } from '../turn/context.ts';
 // each terrain); the muster (hosts in contact take the war chest first, outmatched ones withdraw); the economy; the
 // idle heroes' actions; the Spring orders; the order hygiene; and a dominant bot king's call of the Reckoning, added
 // to the realms' calls (turnContext.reckoningCalls) that victory reads after the phases.
-// The duel forecast fights copies of the hunter and his quarry (ids -1 and -2) `n` times (20 by default) with the
+// The duel forecast fights copies of the hunter and his quarry (ids -1 and -2) `n` times (a default count when none is given) with the
 // engine's own personal combat and gives the share won and the share in which the hunter fell; while it runs no skill
 // can rise (turnContext._pcSimulating). The plan hands it to the movement pass with the turn's context.
 // Each takes the turn's context (src/engine/turn/context.ts) first; their lines keep resolveTurn's indent (plan
@@ -52,7 +53,8 @@ export function botHuntersDuelForecastFoughtOnCopiesOfBothHeroes(
   try {
     let win = 0,
       felled = 0;
-    const rounds = (n ?? 0) || 20;
+    const rounds =
+      (n ?? 0) || THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.duel.theFightsFoughtOnCopiesToForecastADuelWhenNoCountIsAsked;
     for (let i = 0; i < rounds; i++) {
       const a = aCopyMadeThroughJson(hunter),
         b = aCopyMadeThroughJson(quarry);
@@ -88,6 +90,8 @@ export function botRealmsPlanTheTurnConcessionsMovementMusterEconomyActionsSprin
   turnContext: TurnContext,
 ) {
   const { G, _botPlayerIdx, reckoningCalls } = turnContext;
+  // the bots' record of their choices opens for the turn, where a page asks for it (the order hygiene closes it)
+  theBotsRecordOpensForThePageThatAsks(G);
   // Phase 3 (pre) — item 2: any bot realm that has lost its last province concedes before it plans
   // a turn.
   runBotConcessions(G, _botPlayerIdx, turnContext);

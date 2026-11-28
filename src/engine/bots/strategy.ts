@@ -9,7 +9,7 @@ import { isTheRaceTheWildsOrOneOfItsSubRaces } from '../rules-on-plain-values/wh
 import { ARMY_COST_MASTER, ARMY_SPEED_MASTER, botSafeWindow, SKILL_LABELS } from '../army-tables.ts';
 import { marchSpeedBonus, navalSpeedBonus } from '../units/movement.ts';
 import { ALIGNMENTS_P, heroHireWage } from '../rules-on-plain-values/alignments-and-a-wandering-heros-hire-wage.ts';
-import { theFervourOfASide } from '../rules/the-registry-of-alignment-abilities.ts';
+import { THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY } from './the-bots-valuation-of-each-alignment-ability-keyed-by-the-ability.ts';
 import {
   thePriceOfACompanyOfAType,
   theWageOfACompany,
@@ -17,6 +17,7 @@ import {
 import { aCompanyDrawsNoWage } from '../rules-on-plain-values/the-chance-a-practice-alone-raises-a-skill-and-the-price-and-wage-a-druid-or-a-host-leader-cuts.ts';
 import { aRealmsDiscoveriesLetABeastFollowWithoutItsDruid } from '../rules/the-registry-of-discovery-effects.ts';
 import { druIdPenaltyMult } from '../world/tables.ts';
+import { hexDistP } from '../world/map-helpers.ts';
 import { actionSpellsAllowedPerSchoolEachTurn } from '../rules-on-plain-values/spells-each-school-allows-a-turn-and-a-fight.ts';
 import { graveServedOther } from '../heroes/charms-and-neutrals.ts';
 import { UNIT_BASE_STR, unitBaseStrength } from '../rules-on-plain-values/unit-types-and-base-strength.ts';
@@ -47,7 +48,10 @@ import {
   BOT_ASSUMED_SKILLS,
 } from './intel.ts';
 import { BOT_SPECIALIST_SKILLS } from './specialist-skills.ts';
-import { THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION } from './the-weights-of-the-bots-first-version-what-a-unit-of-each-kind-of-result-is-worth.ts';
+import {
+  THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION,
+  theWeightsOfThisKindABotOfThisAlignmentReads,
+} from './the-weights-of-the-bots-first-version-what-a-unit-of-each-kind-of-result-is-worth.ts';
 import type { ABotRealmsLedger, ABotRealmsRoles, ABotRealmsSpending, TheBotLedgersTally } from './intel.ts';
 import type {
   Army,
@@ -60,6 +64,14 @@ import type {
 } from '../../schemas/saved-game-state.ts';
 import { aCopyMadeThroughJson } from '../rules-on-plain-values/a-copy-made-through-json-and-typed-as-its-original.ts';
 import { asItsGuardReadsIt } from '../rules-on-plain-values/a-guarded-value-read-as-it-is-and-a-skill-held-above-nothing.ts';
+
+const theGeneralship = THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.strategyGeneralship;
+const theRoles = THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.strategyRoles;
+const theRecruiting = THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.strategyRecruiting;
+const theMusters = THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.strategyHostsAndMusters;
+const thePractice = THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.strategyPractice;
+const theReach = THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.strategyReach;
+const theLairRating = THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.strategyLairRating;
 
 // Its types (plan P1-10b41): each parameter typed as wide as the body's guards, so each guard stays; the ledger's and
 // the roles' shapes are bots/intel.ts', beside the turn's cache that holds them.
@@ -86,6 +98,7 @@ function theSkillsOfTheGrave(g: Grave): Grave['skills'] {
 }
 import { theNameOfTheSpell } from './the-name-of-a-spell-by-its-slug.ts';
 import { theAlignmentARealmReadsAs } from '../rules-on-plain-values/the-alignment-a-realm-reads-as-its-own-or-the-one-a-realm-of-none-reads-as.ts';
+import { THE_HIT_POINTS_A_HERO_HAS_WHEN_HIS_MAXIMUM_IS_NOT_WRITTEN } from '../rules-on-plain-values/the-orders-a-hero-gives-in-a-season-and-the-hit-points-he-has-when-his-maximum-is-not-written.ts';
 
 // ══ BOT STRATEGY (Sept 2026 batch) — shared helpers ════
 // Design (BOT_PLAYERS_DESIGN §8, v2.4): ONE big field army under the bot's BEST GENERAL is both its
@@ -115,18 +128,6 @@ export function botPassable(G: GameState, pi: number | null, N: Province | null 
     N.terrain !== 'sea' &&
     (N.owner === pi || (N.owner != null && botRelationRaw(G, pi, N.owner) === THE_STATES_TWO_REALMS_STAND_IN.allied))
   );
-}
-// Hex distance with the map's east-west wrap — mirrors generateNewGame's cellDistRC.
-export function botHexDist(
-  G: Pick<GameState, 'world'>,
-  a: Pick<Province, 'col' | 'row'>,
-  b: Pick<Province, 'col' | 'row'>,
-) {
-  const cols = G.world.cols;
-  let dc = Math.abs(a.col - b.col);
-  dc = Math.min(dc, cols - dc);
-  const dr = Math.abs(a.row - b.row);
-  return Math.max(dc, dr, (dc + dr) >> 1);
 }
 export function botHomeId(G: GameState, pi: number) {
   const home = G.players[pi]?.homeProvinceId;
@@ -189,7 +190,7 @@ export function botEmpireDiameter(G: GameState, pi: number) {
   let d = 0;
   for (const [i, a] of own.entries())
     for (const b of own.slice(i + 1)) {
-      const x = botHexDist(G, a, b);
+      const x = hexDistP(a, b, G.world.cols);
       if (x > d) d = x;
     }
   return d;
@@ -202,23 +203,32 @@ export function botGeneralship(c: Character) {
   const s = asItsGuardReadsIt(c.skills) ?? {};
   const a = asItsGuardReadsIt(c.armies) ?? [];
   const n = a.length;
-  // Sept 2026 (review §3): a lord of the column's own blood (+20% kinship, no grudge) and a Necromancy king
-  // over skeletons (×1.5 fanaticism vs ×1.3) are better generals than the raw skills say.
+  // Sept 2026 (review §3): a lord of the column's own blood (kinship, no grudge) and a Necromancy king
+  // over skeletons (fanaticism) are better generals than the raw skills say.
   const kin = n ? a.filter((x) => asItsGuardReadsIt(x) && x.race === c.race).length / n : 0;
   const RIV: Partial<Record<string, string>> = { ...KC_RIVAL_RACE };
   const grudge = n ? a.filter((x) => asItsGuardReadsIt(x) && RIV[x.race] === c.race).length / n : 0;
   const skel = n ? a.filter((x) => asItsGuardReadsIt(x) && x._isSkeletal).length / n : 0;
   return (
-    (Number(s.tactical) || 0) * 4 +
-    (Number(s.march) || 0) * 2 +
+    (Number(s.tactical) || 0) * theGeneralship.whatEachLevelOfTacticalIsWorthInAGeneral +
+    (Number(s.march) || 0) * theGeneralship.whatEachLevelOfMarchIsWorthInAGeneral +
     (Number(s.melee) || 0) +
     (Number(s.archery) || 0) +
-    Math.min(10, n) +
-    (n >= 3 ? 8 : 0) +
-    Math.round(kin * 4 - grudge * 6) +
-    (c.isKing && (Number(s.necromancy) || 0) >= 1 && skel >= 0.5 ? 10 : 0)
+    Math.min(theGeneralship.theMostUnitsThatCountTowardAGeneralsWorth, n) +
+    (n >= theRoles.theUnitsAHeroLeadsFromWhichHisHostKeepsItsOwnCommander
+      ? theGeneralship.theFlatBonusAHostOfThatSizeGivesItsGeneral
+      : 0) +
+    Math.round(
+      kin * theGeneralship.theTimesTheShareOfUnitsOfAGeneralsOwnRaceCountsInHisWorth -
+        grudge * theGeneralship.theTimesTheShareOfUnitsOfARivalRaceCountsAgainstAGeneralsWorth,
+    ) +
+    (c.isKing &&
+    (Number(s.necromancy) || 0) >= theGeneralship.theNecromancyLevelFromWhichAKingLeadingSkeletonsGainsInWorth &&
+    skel >= theGeneralship.theShareOfSkeletonsAKingMustLeadToGainTheNecromancyBonus
+      ? theGeneralship.theWorthAKingOfNecromancyLeadingSkeletonsGainsAsAGeneral
+      : 0)
   );
-} // +8 sticky bonus: handing a host to a marginally better general cost a turn of conquest every time a hero was hired
+} // a sticky bonus: handing a host to a marginally better general cost a turn of conquest every time a hero was hired
 // ROLES — field-army LEADERS (best generals; one per desired field army) vs FEEDERS (everyone
 // else). Desired field armies = 1 + floor(empire diameter / primary reach): once the realm is wider
 // than the main host can cross in a turn, a second host is raised, and so on.
@@ -238,20 +248,28 @@ export function botRoles(G: GameState, pi: number): ABotRealmsRoles {
   if (!chars.length) chars = all;
   const ranked = [...chars].sort((a, b) => botGeneralship(b) - botGeneralship(a));
   const primary = ranked[0] ?? null;
-  const reach = Math.max(1, primary ? botLandReach(primary) || 1 : 3);
-  const holding = chars.filter((c) => (asItsGuardReadsIt(c.armies) ?? []).length >= 3).length; // a split-off second host keeps its own commander
+  const reach = Math.max(
+    1,
+    primary ? botLandReach(primary) || 1 : theRoles.theReachCountedForARealmWithNoGeneralToRankFirst,
+  );
+  const holding = chars.filter(
+    (c) =>
+      (asItsGuardReadsIt(c.armies) ?? []).length >= theRoles.theUnitsAHeroLeadsFromWhichHisHostKeepsItsOwnCommander,
+  ).length; // a split-off second host keeps its own commander
   const heroCount = all.filter((c) => !c.isKing).length;
   const want = Math.max(
     1,
     holding,
     Math.min(ranked.length, 1 + Math.floor(botEmpireDiameter(G, pi) / reach)),
-    heroCount >= 3 && primary?.isKing ? 2 : 1,
-  ); // Sept 2026 (Toby): a HERO general beside a king who leads, once the court has three heroes
+    heroCount >= theRoles.theHeroesBesideTheKingFromWhichAHeroGeneralIsWantedBesideAKingWhoLeads && primary?.isKing
+      ? theRoles.theGeneralsWantedWhenAHeroGeneralIsWantedBesideAKingWhoLeads
+      : 1,
+  ); // Sept 2026 (Toby): a HERO general beside a king who leads, once the court has enough heroes
   const leaders = ranked.slice(0, want).map((c) => c.id);
   // ── ROLE PRIORITY (2026-09-26, Toby item 2/3): General > Slayer > Sage > Explorer > Admiral > Flying
   // General > Defender > Spy > Thief. The first three specialists are filled by botSpecialistRoles from
   // whoever is left; the admiral and the flying general are therefore only wanted once the court has
-  // FOUR non-king heroes (the general's slot may be the king's), and defenders only from the heroes left
+  // enough non-king heroes (the general's slot may be the king's), and defenders only from the heroes left
   // after those. The one exception: a realm whose land frontier is spent wants its admiral at any size.
   const _landSpent = !(asItsGuardReadsIt(G.world.provinces) ?? []).some(
     (p) => asItsGuardReadsIt(p) && p.owner === pi && p.terrain !== 'sea' && botIsEdge(G, pi, p),
@@ -260,7 +278,10 @@ export function botRoles(G: GameState, pi: number): ABotRealmsRoles {
   // _botRole) is a leader whose front is the water — see botSeaStrike / botFieldRecruitTokens.
   {
     const wantAdm =
-      botSeaWorthTaking(G, pi) && ranked.length > want && (heroCount >= 4 || (_landSpent && heroCount >= 2));
+      botSeaWorthTaking(G, pi) &&
+      ranked.length > want &&
+      (heroCount >= theRoles.theHeroesAtCourtFromWhichAnAdmiralIsWanted ||
+        (_landSpent && heroCount >= theRoles.theHeroesAtCourtFromWhichARealmWithNoLandFrontierLeftWantsAnAdmiral));
     let adm: Character | null | undefined = all.find((c) => c._botRole === 'admiral' && c.alive && !c.isKing);
     if (!wantAdm) {
       if (adm) {
@@ -275,9 +296,11 @@ export function botRoles(G: GameState, pi: number): ABotRealmsRoles {
           )
           .sort(
             (a, b) =>
-              (Number(asItsGuardReadsIt(b.skills)?.naval) || 0) * 3 +
+              (Number(asItsGuardReadsIt(b.skills)?.naval) || 0) *
+                theRoles.whatEachLevelOfNavalIsWorthWhenAnAdmiralIsPicked +
               botGeneralship(b) -
-              (Number(asItsGuardReadsIt(a.skills)?.naval) || 0) * 3 -
+              (Number(asItsGuardReadsIt(a.skills)?.naval) || 0) *
+                theRoles.whatEachLevelOfNavalIsWorthWhenAnAdmiralIsPicked -
               botGeneralship(a),
           )[0] ?? null;
     }
@@ -290,14 +313,14 @@ export function botRoles(G: GameState, pi: number): ABotRealmsRoles {
     }
   }
   // FLYING GENERAL (2026-09-26, Toby item 8): one per realm, sticky, once a province of ours raises a humanoid
-  // flyer, another crown has been met (or from turn 5) and five heroes serve. He recruits flyers and the foot
+  // flyer, another crown has been met (or from a set turn) and enough heroes serve. He recruits flyers and the foot
   // they carry and makes lightning strikes over sea and behind the front — botAirStrike.
   {
     const wantSky =
       botFlyerPorts(G, pi).length > 0 &&
       ranked.length > leaders.length &&
-      heroCount >= 5 &&
-      (botHasMetPlayers(G, pi) || (G.turn || 0) >= 5);
+      heroCount >= theRoles.theHeroesAtCourtFromWhichAFlyingGeneralIsWanted &&
+      (botHasMetPlayers(G, pi) || (G.turn || 0) >= theRoles.theTurnFromWhichAFlyingGeneralIsWantedBeforeAnyCrownIsMet);
     let sky: Character | null | undefined = all.find((c) => c._botRole === 'skygeneral' && c.alive && !c.isKing);
     if (!wantSky) {
       if (sky) {
@@ -310,9 +333,11 @@ export function botRoles(G: GameState, pi: number): ABotRealmsRoles {
           .filter((c) => !c.isKing && !leaders.includes(c.id) && c._botRole !== 'defender' && c._botRole !== 'admiral')
           .sort(
             (a, b) =>
-              (Number(asItsGuardReadsIt(b.skills)?.druid) || 0) * 2 +
+              (Number(asItsGuardReadsIt(b.skills)?.druid) || 0) *
+                theRoles.whatEachLevelOfDruidIsWorthWhenAFlyingGeneralIsPicked +
               botGeneralship(b) -
-              (Number(asItsGuardReadsIt(a.skills)?.druid) || 0) * 2 -
+              (Number(asItsGuardReadsIt(a.skills)?.druid) || 0) *
+                theRoles.whatEachLevelOfDruidIsWorthWhenAFlyingGeneralIsPicked -
               botGeneralship(a),
           )[0] ?? null;
     }
@@ -324,28 +349,36 @@ export function botRoles(G: GameState, pi: number): ABotRealmsRoles {
       if (!leaders.includes(sky.id)) leaders.push(sky.id);
     }
   }
-  // DEFENDERS — one per four land provinces (max 3) once another crown has been met (or from turn
-  // 4), and never at the expense of the slayer, the scholar and the scout: only the heroes beyond the
-  // first three free (non-leading) ones may be posted. Existing defenders keep the role; new ones are the
+  // DEFENDERS — one per set number of land provinces (to a limit) once another crown has been met (or from a
+  // set turn), and never at the expense of the slayer, the scholar and the scout: only the heroes beyond the
+  // first free (non-leading) ones may be posted. Existing defenders keep the role; new ones are the
   // best non-leader fighters, preferring anyone already holding a column and steering mages toward
   // companion duty instead.
   const leaderSet = new Set(leaders);
   const freeHeroes = all.filter((c) => !c.isKing && !leaderSet.has(c.id)).length;
   const wantDef = botSafeWindow(G)
     ? 0
-    : botHasMetPlayers(G, pi) || (G.turn || 0) >= 4
-      ? Math.max(0, Math.min(3, Math.floor(botLandCount(G, pi) / 4), freeHeroes - 3))
+    : botHasMetPlayers(G, pi) || (G.turn || 0) >= theRoles.theTurnFromWhichDefendersAreWantedBeforeAnyCrownIsMet
+      ? Math.max(
+          0,
+          Math.min(
+            theRoles.theMostDefendersARealmWants,
+            Math.floor(botLandCount(G, pi) / theRoles.theLandProvincesForEachDefenderARealmWants),
+            freeHeroes - theRoles.theFreeHeroesKeptBackFromDefendersForTheSlayerTheScholarAndTheScout,
+          ),
+        )
       : 0;
   let defenders = sticky.filter((c) => !leaderSet.has(c.id));
   const defScore = (c: Character) => {
     const s = asItsGuardReadsIt(c.skills) ?? {};
     return (
-      (asItsGuardReadsIt(c.armies) ?? []).length * 5 +
-      (Number(s.tactical) || 0) * 3 +
+      (asItsGuardReadsIt(c.armies) ?? []).length * theRoles.whatEachUnitAHeroLeadsAddsToHisWorthAsADefender +
+      (Number(s.tactical) || 0) * theRoles.whatEachLevelOfTacticalAddsToAHeroesWorthAsADefender +
       (Number(s.melee) || 0) +
       (Number(s.archery) || 0) -
-      botMagicScore(c) * 2 -
-      ((Number(s.sage) || 0) + (Number(s.spy) || 0) + (Number(s.thief) || 0) + (Number(s.explorer) || 0)) * 2
+      botMagicScore(c) * theRoles.whatEachPointOfMagicTakesOffAHeroesWorthAsADefender -
+      ((Number(s.sage) || 0) + (Number(s.spy) || 0) + (Number(s.thief) || 0) + (Number(s.explorer) || 0)) *
+        theRoles.whatEachLevelOfSageSpyThiefAndExplorerTakesOffAHeroesWorthAsADefender
     );
   };
   defenders.sort((a, b) => defScore(b) - defScore(a));
@@ -382,10 +415,10 @@ export function botLedger(G: GameState, pi: number): ABotRealmsLedger {
     playersGold = G.players[pi]?.gold;
   const income = botTaxIncome(G, pi);
   // WAR FOOTING: at war (or facing a big enemy host) the bot spends its treasury down and lifts its
-  // sustainable army ceiling toward 100% of income; in peacetime it keeps the tuned cap + a small
+  // sustainable army ceiling toward the whole of its income; in peacetime it keeps the tuned cap + a small
   // chest.
   // What a gold is worth to this bot version: its weights file's (B-06h), the numbers as they were.
-  const W = THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.gold;
+  const W = theWeightsOfThisKindABotOfThisAlignmentReads('gold', G.players[pi]?.alignment);
   const warFooting = botAtWar(G, pi) || botMaxEnemyStack(G, pi) > W.theMostUnitsOfAnEnemyHostThatLeaveTheRealmAtPeace;
   const effCapFrac = warFooting ? W.theShareOfTheIncomeTheWagesMayTakeOnAWarFooting : T.upkeepCapFrac; // Sept 2026 (review II A1): at war the whole income is wages
   const reserve = warFooting
@@ -415,8 +448,7 @@ export function botLedger(G: GameState, pi: number): ABotRealmsLedger {
     budget,
     recruitedByProv: {},
   };
-  // 2026-09-28 (Toby: slayers must always have the gold to hunt rumours): 4g a slayer (two Moderate or four Weak
-  // rumours) is set aside BEFORE any muster can spend it; botRumourAffordable / botSpendRumour draw on it first.
+  // 2026-09-28 (Toby: slayers must always have the gold to hunt rumours): a set sum a slayer (a few rumours) is set aside BEFORE any muster can spend it; botRumourAffordable / botSpendRumour draw on it first.
   {
     const nSl = (asItsGuardReadsIt(G.characters) ?? []).filter(
       (c) => asItsGuardReadsIt(c) && c.alive && c.player === pi && c._botRole === 'slayer',
@@ -462,8 +494,8 @@ export function botLedger(G: GameState, pi: number): ABotRealmsLedger {
     _defs.length && _defUnits < W.theUnitsEachDefenderLeadsAtFullStrength * _defs.length
       ? Math.floor(L.upkeepCap * W.theShareOfTheWageCeilingHeldBackForTheDefenders)
       : 0;
-  // 2026-09-26 (Toby items 1 / 6 / 8): the same for the NAVY and the AIR — while the admiral has fewer than
-  // three hulls, or the flying general fewer than two flyers, a share of the ceiling is held back from every
+  // 2026-09-26 (Toby items 1 / 6 / 8): the same for the NAVY and the AIR — while the admiral has too few
+  // hulls, or the flying general too few flyers, a share of the ceiling is held back from every
   // other muster (the land general musters first and was spending every coin before the fleet got a hull).
   {
     const chars = asItsGuardReadsIt(G.characters) ?? [];
@@ -475,7 +507,7 @@ export function botLedger(G: GameState, pi: number): ABotRealmsLedger {
     L.navReserve = 0;
     L.airReserve = 0; // superseded 2026-09-28 by the separate wage caps below
     // ── NAVY and AIR WAGE CAPS (2026-09-28, Toby): the admiral and the flying general each draw on a wage
-    // ceiling of their OWN, carved out of the realm's ceiling while they serve — 20% for the navy, 15% for
+    // ceiling of their OWN, carved out of the realm's ceiling while they serve — a share for the navy, a share for
     // the air (never less than one unit's wages). Their columns' army wages are billed to their own cap;
     // the land hosts, garrisons and hero wages share what is left. Before this the reserves above only held
     // gold back from OTHER musters, which did nothing once the realm's wages already filled the ceiling —
@@ -503,10 +535,12 @@ export function botLedger(G: GameState, pi: number): ABotRealmsLedger {
   cache.ledger[pi] = L;
   return L;
 }
-export const BOT_NAV_CAP_FRAC = 0.2,
-  BOT_AIR_CAP_FRAC = 0.15,
-  BOT_NAV_CAP_MIN = 4,
-  BOT_AIR_CAP_MIN = 4; // 2026-09-28: see botLedger
+// 2026-09-28: see botLedger. Each is the bots' first version's weights' `gold` (B-17s), by name.
+export const BOT_NAV_CAP_FRAC =
+    THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.gold.theShareOfTheWageCeilingTheAdmiralsFleetMayTake,
+  BOT_AIR_CAP_FRAC = THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.gold.theShareOfTheWageCeilingTheSkyGeneralsHostMayTake,
+  BOT_NAV_CAP_MIN = THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.gold.theLeastWagesTheAdmiralsFleetMayTake,
+  BOT_AIR_CAP_MIN = THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.gold.theLeastWagesTheSkyGeneralsHostMayTake;
 export function botCanAfford(L: ABotRealmsSpending, cost: number) {
   return L.budget >= cost && L.upkeep + cost <= L.upkeepCap;
 }
@@ -514,9 +548,9 @@ export function botSpend(L: ABotRealmsSpending, cost: number) {
   L.budget -= cost;
   L.upkeep += cost;
 }
-// GARRISONS: one cheap unit per province — enough to make an enemy stop and fight, never meant to
+// GARRISONS: a cheap garrison per province — enough to make an enemy stop and fight, never meant to
 // hold. Only once a player is actually on our doorstep (in or beside our land) do valuable
-// provinces get 2 and the capital 3.
+// provinces get more and the capital more still.
 export function botUnderAttack(G: GameState, pi: number) {
   // an enemy host counts only once the realm can see it (in our own land, or in ground we have eyes
   // on beside it) — botSeesChar is the same rule the player's map uses.
@@ -543,15 +577,23 @@ export function botUnderAttack(G: GameState, pi: number) {
 }
 export function botGarrisonTarget(G: GameState, prov: Province | null | undefined, pi: number) {
   if (prov?.owner !== pi || prov.terrain === 'sea') return 0;
-  // Sept 2026 (Toby): garrisons only in Prosperous/Rich land (tax 4+; the capital always), never
-  // more than 2 per province. Defence proper is the DEFENDER heroes (botRoles / botDefenderOrders).
-  // 2026-09-26 (Toby): FEWER GARRISONS, BIGGER FIELD HOST. Only the capital is garrisoned in peace (one unit);
-  // once an enemy host is on the doorstep the capital takes two and a Rich province (tax 7+) one. Everything
+  // Sept 2026 (Toby): garrisons only in Prosperous/Rich land (the capital always), never
+  // more than a few per province. Defence proper is the DEFENDER heroes (botRoles / botDefenderOrders).
+  // 2026-09-26 (Toby): FEWER GARRISONS, BIGGER FIELD HOST. Only the capital is garrisoned in peace (a minimal garrison);
+  // once an enemy host is on the doorstep the capital takes more and a Rich province one. Everything
   // else is held by the defenders and the field army — every levy not sunk into a garrison marches with the general.
   const home = prov.id === botHomeId(G, pi);
   const attacked = botUnderAttack(G, pi);
-  if (home) return attacked ? 2 : botSafeWindow(G) ? 0 : 1; // Safe Start: no peace garrison while no war can come before next turn
-  return attacked && (prov.tax || 0) >= 7 ? 1 : 0;
+  if (home)
+    return attacked
+      ? theRecruiting.theUnitsTheHomeProvinceGarrisonsWhileAnEnemyHostIsNear
+      : botSafeWindow(G)
+        ? 0
+        : theRecruiting.theUnitsTheHomeProvinceGarrisonsInPeace; // Safe Start: no peace garrison while no war can come before next turn
+  return attacked &&
+    (prov.tax || 0) >= theRecruiting.theTaxFromWhichAProvinceCountsAsRichForAGarrisonWhileAnEnemyHostIsNear
+    ? theRecruiting.theUnitsARichProvinceGarrisonsWhileAnEnemyHostIsNear
+    : 0;
 }
 export function botGarrisonType(prov: Province) {
   return ((asItsGuardReadsIt(prov.armyTypes) ?? []).find((x) => /garrison/i.test(x)) ?? '') || null;
@@ -567,7 +609,10 @@ export function botGarrisonOrder(G: GameState, pi: number, prov: Province, L: AB
   if (done[gt]) return null;
   const cost = (ARMY_COST_MASTER[gt] ?? 0) || 1;
   let q = 0;
-  while (q < Math.min(2, tgt - have) && botCanAfford(L, cost)) {
+  while (
+    q < Math.min(theRecruiting.theMostGarrisonUnitsRecruitedInAProvinceInOneSeason, tgt - have) &&
+    botCanAfford(L, cost)
+  ) {
     q++;
     botSpend(L, cost);
   }
@@ -581,7 +626,7 @@ export function botGarrisonOrder(G: GameState, pi: number, prov: Province, L: AB
   };
 }
 // FIELD RECRUITMENT — one Recruit order packing the strongest affordable, sustainable field units
-// this province offers (2 of a type where tax>=10 allows). Navy first when there is a naval reason
+// this province offers (more of a type where the tax allows). Navy first when there is a naval reason
 // here.
 // 2026-09-28 (Toby): troops raised for the ADMIRAL or the FLYING GENERAL are paid from their own wage cap
 // (L.nav / L.air, see botLedger) — the ledger's ceiling is swapped for the pool's while the muster runs.
@@ -631,7 +676,13 @@ export function botFieldRecruitTokensCore(
   if (!prov || !asItsGuardReadsIt(prov.armyTypes) || prov.owner !== pi) return [];
   const done = L.recruitedByProv[prov.id] ?? {};
   L.recruitedByProv[prov.id] = done;
-  const perTypeLimit = L.upkeepCap - L.upkeep >= 12 ? 3 : prov.tax >= 10 || L.budget >= 20 ? 2 : 1; // Sept 2026 (§99): the ledger showed 17g of unused wage ceiling per turn with few holders in recruit provinces — a wide ceiling buys three of a kind
+  const perTypeLimit =
+    L.upkeepCap - L.upkeep >= theRecruiting.theWageCeilingRoomFromWhichAProvinceBuysTheMostOfAKind
+      ? theRecruiting.theMostUnitsOfAKindAProvinceBuysInOneSeason
+      : prov.tax >= theRecruiting.theTaxFromWhichAProvinceBuysTheMiddleNumberOfAKind ||
+          L.budget >= theRecruiting.theBudgetFromWhichARealmBuysTheMiddleNumberOfAKind
+        ? theRecruiting.theMiddleNumberOfUnitsOfAKindAProvinceBuysInOneSeason
+        : theRecruiting.theLeastUnitsOfAKindAProvinceBuysInOneSeason; // Sept 2026 (§99): the ledger showed 17g of unused wage ceiling per turn with few holders in recruit provinces — a wide ceiling buys the most of a kind
   const tokens = [];
   const fleetType = botCoastalFleetType(prov);
   // Sept 2026: a fleet pins a mixed host to the coast (it cannot march overland while leading
@@ -647,9 +698,15 @@ export function botFieldRecruitTokensCore(
     !sky &&
     (adm || botNavalEnemyCoast(G, prov, pi) || (!botIsEdge(G, pi, prov) && botFrontierTarget(G, pi, prov) == null)); // a hull would ground the flying general's column
   // Sept 2026 (Toby): the ADMIRAL raises hulls at his port until every liftable land unit he leads has a berth
-  // (plus one spare), up to a cap that grows with the realm; other hosts buy a single hull for the old reasons.
-  // 2026-09-26 (item 1): the cap starts at three hulls and grows a hull per three land provinces (was 2 + land/4).
-  const hullCap = adm ? Math.min(10, 3 + Math.floor(botLandCount(G, pi) / 3)) : 3;
+  // (plus a spare), up to a cap that grows with the realm; other hosts buy one hull for the old reasons.
+  // 2026-09-26 (item 1): the cap starts at a few hulls and grows a hull per few land provinces.
+  const hullCap = adm
+    ? Math.min(
+        theRecruiting.theMostHullsAnAdmiralsRealmWantsAtMost,
+        theRecruiting.theHullsAnAdmiralsRealmWantsBeforeItsLandGrowsIt +
+          Math.floor(botLandCount(G, pi) / theRecruiting.theLandProvincesForEachHullAnAdmiralsRealmAddsToItsWant),
+      )
+    : theRecruiting.theHullsARealmWithoutAnAdmiralWants;
   if (_navalNeed && !done[fleetType] && botFleetHullCount(G, pi) < hullCap) {
     const cost = (ARMY_COST_MASTER[fleetType] ?? 0) || 3;
     let q = 0;
@@ -659,7 +716,15 @@ export function botFieldRecruitTokensCore(
       myLand = (asItsGuardReadsIt(cmdr.armies) ?? []).filter(
         (a) => asItsGuardReadsIt(a) && botLiftable(a.type) && !BOT_SEA_ALL.has(a.type),
       ).length;
-    const wantHulls = adm ? Math.max(1, Math.min(hullCap - botFleetHullCount(G, pi), myLand + 1 - myHulls)) : 1;
+    const wantHulls = adm
+      ? Math.max(
+          theRecruiting.theLeastHullsAnAdmiralRaisesInOneSeason,
+          Math.min(
+            hullCap - botFleetHullCount(G, pi),
+            myLand + theRecruiting.theSpareHullsAnAdmiralRaisesBeyondOneForEachLiftableUnitHeLeads - myHulls,
+          ),
+        )
+      : theRecruiting.theHullsAHostOtherThanTheAdmiralsBuysInOneSeason;
     while (q < wantHulls && botCanAfford(L, cost)) {
       q++;
       botSpend(L, cost);
@@ -704,7 +769,10 @@ export function botFieldRecruitTokensCore(
     if (ft && !done[ft]) {
       const cost = (ARMY_COST_MASTER[ft] ?? 0) || 4;
       let q = 0;
-      const wantF = Math.max(1, Math.min(perTypeLimit, foot + 1 - flyers));
+      const wantF = Math.max(
+        theRecruiting.theLeastFlyersAFlyingGeneralRaisesInOneSeason,
+        Math.min(perTypeLimit, foot + theRecruiting.theFlyersMoreThanHisFootSoldiersAFlyingGeneralRaises - flyers),
+      );
       while (q < wantF && canAff(cost)) {
         q++;
         botSpend(L, cost);
@@ -785,19 +853,30 @@ export function botHeroCap(G: GameState, pi: number) {
   const pl = (asItsGuardReadsIt(G.players) ?? [])[pi];
   // a realm whose wanderers ask the narrowest wages wants the widest court (P1-19bb8: the bots' weight)
   const theWidestCourtWantsMore = doesARealmOfThisAlignmentHireItsDearestWandererForTheLeast(pl?.alignment)
-    ? THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.alignmentAbility.theHeroesMoreARealmWhoseDearestWandererAsksTheLeastWants
+    ? theWeightsOfThisKindABotOfThisAlignmentReads('alignmentAbility', pl?.alignment)
+        .theHeroesMoreARealmWhoseDearestWandererAsksTheLeastWants
     : 0;
-  return 4 + land + theWidestCourtWantsMore + ((Number(pl?.gold) || 0) > 30 ? 2 : 0);
-} // Sept 2026 (Toby): hire as much as possible   // §94: a fat chest hires two more   // Neutral: wages capped at 3g, so the widest court   // more heroes = more actions (was 2+land/2)
-// 2026-09-28 (Toby, option 1): a SLAYER must be a fighter — Melee or Archery 2+. While the realm has no fighting
-// slayer, a wandering fighter is worth two hops more than any other wanderer (seek / broker choices).
+  return (
+    theRecruiting.theHeroesACourtWantsBeforeItsLandAddsToThem +
+    land +
+    theWidestCourtWantsMore +
+    ((Number(pl?.gold) || 0) > theRecruiting.theGoldFromWhichAFatChestHiresMoreHeroes
+      ? theRecruiting.theHeroesMoreACourtWantsWithAFatChest
+      : 0)
+  );
+} // Sept 2026 (Toby): hire as much as possible   // §94: a fat chest hires more   // Neutral: wages capped, so the widest court   // more heroes = more actions
+// 2026-09-28 (Toby, option 1): a SLAYER must be a fighter — Melee or Archery at a set level. While the realm has no fighting
+// slayer, a wandering fighter is worth more hops than any other wanderer (seek / broker choices).
 // BOT_SLAYER_FIGHTERS_ONLY (option 1, strict): true = only a fighter may hold the slayer role at all. Tested
 // 2026-09-28: 2.5× the clears per slayer, but 60% fewer slayers and −14% lairs cleared overall (the trainee
 // slayers grow into hunters and are the group-practice partners), so it ships OFF; the hiring preference stays on.
 export const BOT_SLAYER_FIGHTERS_ONLY = false;
 export function botIsFighter(h: Character | null | undefined) {
   const s = h?.skills ?? {};
-  return (Number(s.melee) || 0) >= 2 || (Number(s.archery) || 0) >= 2;
+  return (
+    (Number(s.melee) || 0) >= theRecruiting.theMeleeOrArcheryLevelFromWhichAHeroCountsAsAFighter ||
+    (Number(s.archery) || 0) >= theRecruiting.theMeleeOrArcheryLevelFromWhichAHeroCountsAsAFighter
+  );
 }
 export function botNeedsSlayer(G: GameState, pi: number) {
   return !(asItsGuardReadsIt(G.characters) ?? []).some(
@@ -805,7 +884,9 @@ export function botNeedsSlayer(G: GameState, pi: number) {
   );
 }
 export function botHireBias(G: GameState, pi: number, h: Character) {
-  return botIsFighter(h) && botNeedsSlayer(G, pi) ? 2 : 0;
+  return botIsFighter(h) && botNeedsSlayer(G, pi)
+    ? theRecruiting.theWorthOfAFightingWandererToARealmWithNoFightingSlayer
+    : 0;
 }
 export function botHireOrder(G: GameState, pi: number, c: Character, L: ABotRealmsLedger) {
   const hired = L.hired ?? new Set<number>();
@@ -929,7 +1010,9 @@ export function botEnemyChars(G: GameState, prov: Province | null | undefined, p
       botRelationRaw(G, pi, e.player) === THE_STATES_TWO_REALMS_STAND_IN.atWar
     ) {
       force += botEffForce(G, e, undefined);
-      value += e.isKing ? 50 : 15;
+      value += e.isKing
+        ? theMusters.theWorthOfAnEnemyKingInAProvince
+        : theMusters.theWorthOfAnEnemyHeroWhoIsNotAKingInAProvince;
       if (e.isKing) hasKing = true;
       units += (asItsGuardReadsIt(e.armies) ?? []).length;
     }
@@ -956,7 +1039,7 @@ export function botRaiseTargets(G: GameState, pi: number) {
       g,
       loc: g.location,
       val:
-        (g._monarch ? 100 : 0) +
+        (g._monarch ? theMusters.theWorthOfAMonarchsBodyAmongTheFallenToRaise : 0) +
         Object.values(theSkillsOfTheGrave(g)).reduce((a: number, b) => a + (Number(b) || 0), 0),
     }))
     .filter((x) => asItsGuardReadsIt(x.loc) != null)
@@ -978,13 +1061,17 @@ const whatTheBotsCountAsAMarch: ReadonlySet<string> = new Set([
   THE_HERO_ORDERS.forced_march.key,
   THE_HERO_ORDERS.lightning_advance.key,
 ]);
+// Each number is the bots' first version's weights' `springPass` (B-17s), by name.
 export const BOT_P1 = {
-  retreatRatio: 0.75,
-  fleeRatio: 0.5,
-  levyCap: 1.2,
-  levyWages: 8,
-  chestPerHost: 10,
-  chestShare: 0.5,
+  retreatRatio:
+    THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.springPass.theStrengthAgainstTheFoeBelowWhichAHostInContactFallsBack,
+  fleeRatio:
+    THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.springPass.theStrengthAgainstTheFoeBelowWhichAHostWhoseFoeNoFloodPinsFlees,
+  levyCap: THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.springPass.theFactorTheEmergencyLevyRaisesTheWageCeilingBy,
+  levyWages:
+    THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.springPass.theLeastWagesTheEmergencyLevyRaisesTheCeilingAboveWhatTheRealmPays,
+  chestPerHost: THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.springPass.theGoldTheWarChestHoldsForEachHostInContact,
+  chestShare: THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.springPass.theMostShareOfTheFreeTreasuryTheWarChestHolds,
   strike: new Set([
     theNameOfTheSpell('flood'),
     theNameOfTheSpell('plague'),
@@ -1037,7 +1124,7 @@ export function botRecruitableTypes(
   // = the province's race as the engine assigns it), not the raw table value — a Druid-0 king
   // buying Cave Trolls at −60% was throwing gold away.
   const effOf = (t: string) => {
-    const base = (UNIT_BASE_STR[t] ?? 0) || 4;
+    const base = (UNIT_BASE_STR[t] ?? 0) || theMusters.theStrengthAUnitOfNoWrittenStrengthIsRankedBy;
     if (!G || !cmdr) return base;
     const align = theAlignmentARealmReadsAs(
       cmdr.player != null ? (asItsGuardReadsIt(G.players) ?? [])[cmdr.player]?.alignment : undefined,
@@ -1068,7 +1155,7 @@ export function botRecruitableTypes(
     );
     // the fervour a host of this one unit fights at, as the battles weigh it (savage fury's row: an Evil realm's
     // Monster, ×1.25), taken for each unit, not once a host (KD-435; P1-19bb8)
-    m *= theFervourOfASide(align, {
+    m *= THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY['savage-fury'].theRunner(align, {
       isItSeizedByZeal: false,
       isItLedByTheKing: false,
       theForce: [{ type: t }],
@@ -1093,19 +1180,24 @@ export function botRecruitableTypes(
             (t) => asItsGuardReadsIt(t) && !/garrison/i.test(t) && !BOT_NAVAL_TYPES.has(t),
           ) &&
           RIV[(x.race ?? '') || THE_RACE_A_COMPANY_OR_PROVINCE_OF_NO_RACE_READS_AS] !== cmdr.race &&
-          ((botPathLen(G, pi2, prov, x.id, false) ?? 0) || 99) <= 2,
+          ((botPathLen(G, pi2, prov, x.id, false) ?? 0) || 99) <=
+            theMusters.theHopsWithinWhichAProvinceOfKinLetsAGeneralPassOverAGrudgeRaceMuster,
       );
       if (near) return [];
     }
-  } // "when possible": only while kin can be raised within two hops
+  } // "when possible": only while kin can be raised within reach
   const all = (asItsGuardReadsIt(prov.armyTypes) ?? [])
     .filter((t) => asItsGuardReadsIt(t) && !/garrison/i.test(t) && !BOT_NAVAL_TYPES.has(t)) // land field units only (v1)
     .sort((a, b) => effOf(b) - effOf(a)); // strongest FOR THIS COMMANDER first (kinship already in effOf)
-  // Sept 2026 (bot strategy): a speed-1 unit (Mountain Guns, Stone Giants…) pins the whole host to
+  // Sept 2026 (bot strategy): a slow unit (Mountain Guns, Stone Giants…) pins the whole host to
   // one hop a turn, which costs far more conquest than its strength buys. Skip them when anything
   // else exists.
   if (cmdr?._botRole === 'defender') return all; // a posted defender never marches: Mountain Guns are welcome
-  const mobile = all.filter((t) => ((ARMY_SPEED_MASTER[t] ?? 0) || 3) >= 2);
+  const mobile = all.filter(
+    (t) =>
+      ((ARMY_SPEED_MASTER[t] ?? 0) || theMusters.theSpeedAUnitOfNoWrittenSpeedIsTakenToHave) >=
+      theMusters.theLeastSpeedFromWhichAUnitCountsAsMobile,
+  );
   return mobile.length ? mobile : all;
 }
 // The bots' upkeep asks the wage rules where they agree with it (B-06h): a company that draws no wage, and a company's
@@ -1234,7 +1326,7 @@ export function botLandCount(G: GameState, pi: number) {
     (p) => asItsGuardReadsIt(p) && p.owner === pi && p.terrain !== 'sea',
   ).length;
 }
-// DRILL: a commander leading 3+ land/air units practises Tactical in every spare phase (levels the
+// DRILL: a commander leading enough land/air units practises Tactical in every spare phase (levels the
 // skill AND promotes unit quality); a fleet commander drills Naval. Else the phase is a Hold.
 export function botDrillOrder(G: GameState, pi: number, c: Character) {
   const land = (asItsGuardReadsIt(c.armies) ?? []).filter(
@@ -1250,11 +1342,12 @@ export function botDrillOrder(G: GameState, pi: number, c: Character) {
   )
     return { action: 'practice', target: 'druid', extra: '', desc: 'Practice Druid (lead the host cleanly)' };
   // Sept 2026 (Toby): a general who cannot win a duel trains for one — his best of Melee / Archery / a battle
-  // school — until it stands at 3; Tactical drill then resumes. He must be able to fight the duel his host invites.
+  // school — until it stands high enough; Tactical drill then resumes. He must be able to fight the duel his host invites.
   if (
     (asItsGuardReadsIt(c.armies) ?? []).length &&
-    botDuelSkill(c) < 3 &&
-    (Number(asItsGuardReadsIt(c.skills)?.tactical) || 0) >= 2
+    botDuelSkill(c) < thePractice.theBestDuelSkillLevelBelowWhichAGeneralPractisesForADuel &&
+    (Number(asItsGuardReadsIt(c.skills)?.tactical) || 0) >=
+      thePractice.theLevelOfTacticalFromWhichAGeneralWhoCannotWinADuelPractisesForOne
   ) {
     const s = asItsGuardReadsIt(c.skills) ?? {};
     const duelSkills: TheDuelSkillsAndTheirLevels = [
@@ -1273,17 +1366,22 @@ export function botDrillOrder(G: GameState, pi: number, c: Character) {
       desc: 'Practice ' + ((labels[pick] ?? '') || pick) + ' (fit for a duel)',
     };
   }
-  if (land >= 3)
+  if (land >= thePractice.theLandUnitsFromWhichACommanderDrillsTactical)
     return { action: 'practice', target: 'tactical', extra: '', desc: 'Practice Tactical (drill the host)' };
-  if (sea >= 3) return { action: 'practice', target: 'naval', extra: '', desc: 'Practice Naval (drill the fleet)' };
+  if (sea >= thePractice.theSeaUnitsFromWhichACommanderDrillsNaval)
+    return { action: 'practice', target: 'naval', extra: '', desc: 'Practice Naval (drill the fleet)' };
   return null;
 }
 // 2026-09-26 (study): an officer below his role's working level trains THAT skill in every filler phase — an
-// admiral to Naval 3. (The flying general trained Druid 3 while the winged riders were beasts; since 2026-10-11
+// admiral to his working Naval level. (The flying general trained Druid 3 while the winged riders were beasts; since 2026-10-11
 // they are soldiers of their race and need none.) Without this the explore-first filler left admirals at Naval 1.
 export function botRoleTrainSkill(c: Character) {
   const s: Readonly<Partial<Record<string, number>>> = asItsGuardReadsIt(c.skills) ?? {};
-  if (c._botRole === 'admiral' && (Number(s['naval']) || 0) < 3) return 'naval';
+  if (
+    c._botRole === 'admiral' &&
+    (Number(s['naval']) || 0) < thePractice.theLevelOfNavalBelowWhichAnAdmiralPractisesNaval
+  )
+    return 'naval';
   // 2026-09-26 (idea 8): the holder of a craft keeps at it to MASTERY 7 in his filler phases — Sabotage,
   // Grand Heist, Chart the Unknown, Research Breakthrough and the rest are level-7 orders nobody reached.
   const crafts: Readonly<Partial<Record<string, string>>> = {
@@ -1293,7 +1391,12 @@ export function botRoleTrainSkill(c: Character) {
     thief: 'thief',
   };
   const k = crafts[String(c._botRole)];
-  if (k && (Number(s[k]) || 0) >= 5 && (Number(s[k]) || 0) < 7) return k;
+  if (
+    k &&
+    (Number(s[k]) || 0) >= thePractice.theLevelOfACraftFromWhichItsHolderPractisesItOnTowardsMastery &&
+    (Number(s[k]) || 0) < 7
+  )
+    return k;
   return null;
 }
 // CONTACT: until another crown has been met — a non-neutral relation, or any other player's land or
@@ -1323,11 +1426,11 @@ export function botHasMetPlayers(G: GameState, pi: number) {
   metBefore[pi] = met;
   return met;
 }
-// A non-allied player's armed host within 2 hexes of this character — reason for an early watch.
+// A non-allied player's armed host near this character — reason for an early watch.
 export function botNearbyThreat(G: GameState, pi: number, c: Character) {
   const P = G.world.provinces[c.location];
   if (!P) return false;
-  // a host two hexes away sets a watch only if the realm can see it standing there.
+  // a host nearby sets a watch only if the realm can see it standing there.
   return (asItsGuardReadsIt(G.characters) ?? []).some(
     (e) =>
       asItsGuardReadsIt(e) &&
@@ -1339,7 +1442,7 @@ export function botNearbyThreat(G: GameState, pi: number, c: Character) {
       botSeesChar(G, pi, e) &&
       (() => {
         const X = G.world.provinces[e.location];
-        return X && botHexDist(G, P, X) <= 2;
+        return X && hexDistP(P, X, G.world.cols) <= theReach.theHexesWithinWhichAnArmedHostSetsAWatch;
       })(),
   );
 }
@@ -1404,7 +1507,7 @@ export function botPathLen(
   toId: number | null | undefined,
   unarmed?: boolean,
 ) {
-  const d = botPathDirs(G, pi, from, toId, 99, unarmed);
+  const d = botPathDirs(G, pi, from, toId, theReach.theMostHopsAPathIsSearchedAcross, unarmed);
   return d ? d.length : null;
 }
 // FRONTIER — nearest own/allied land province that borders unowned or at-war-enemy land (ties → the one
@@ -1431,7 +1534,12 @@ export function botFrontierTarget(G: GameState, pi: number, P: Province) {
       if (ko === undefined) continue;
       if (ko == null || (ko !== pi && botRelationRaw(G, pi, ko) === THE_STATES_TWO_REALMS_STAND_IN.atWar)) {
         const b = botBelief(G, pi, K);
-        n += 1 + Math.min(3, (Number(b?.tax) || 0) / 3);
+        n +=
+          theReach.theWorthOfAnOpenNeighbourOfAFrontierSearchBeforeItsTaxAdds +
+          Math.min(
+            theReach.theMostThatAnOpenNeighboursTaxAddsToItsWorthInAFrontierSearch,
+            (Number(b?.tax) || 0) / theReach.theTaxThatAddsOnePointToAnOpenNeighboursWorthInAFrontierSearch,
+          );
       }
     }
     return n;
@@ -1440,7 +1548,7 @@ export function botFrontierTarget(G: GameState, pi: number, P: Province) {
   let q: Province[] = [P],
     depth = 0;
   const best: { id: Province['id'] | null; oc: number } = { id: null, oc: 0 };
-  while (q.length && depth < 8) {
+  while (q.length && depth < theReach.theMostHopsTheSearchForAFrontierProvinceGoes) {
     const next: Province[] = [];
     depth++;
     for (const cur of q) {
@@ -1498,7 +1606,7 @@ export function botUpdateIntel(G: GameState, pi: number) {
   });
   [I.generals, I.heroes].forEach((M) => {
     Object.entries(M).forEach(([k, rec]) => {
-      if (turn - rec.turn > 6) delete M[k];
+      if (turn - rec.turn > theReach.theTurnsANoteOnAnEnemyCharacterIsKept) delete M[k];
     });
   });
   // review II A10: allied realms exchange reports — what an ally saw this turn is copied in (never overwriting fresher news)
@@ -1538,7 +1646,7 @@ export function botRumourFor(
 ) {
   const r = f?._rumourOdds?.[String(pi)]; // a realm of no index reads the odds under its key's words, as before
   if (r?.charId !== c.id) return null;
-  if ((G.turn || 0) - r.turn > 3) return null;
+  if ((G.turn || 0) - r.turn > theReach.theTurnsALairsRumourOddsHoldForTheHeroWhoAskedIt) return null;
   if (asItsGuardReadsIt(r.rating) != null && botLairRating(c) < r.rating) return null;
   if (
     BOT_LAIR_REASK_GAIN > 0 &&
@@ -1552,20 +1660,26 @@ export function botRumourFor(
 export function botLairRating(c: Character): number {
   const sk = asItsGuardReadsIt(c.skills) ?? {};
   return (
-    (c.maxHp || 20) +
-    (Number(sk.melee) || 0) * 6 +
-    (Number(sk.tactical) || 0) * 3 +
-    (Number(sk.archery) || 0) * 2 +
-    ((Number(sk.elemental) || 0) + (Number(sk.necromancy) || 0) + (Number(sk.psychic) || 0)) * 4 +
+    (c.maxHp || THE_HIT_POINTS_A_HERO_HAS_WHEN_HIS_MAXIMUM_IS_NOT_WRITTEN) +
+    (Number(sk.melee) || 0) * theLairRating.whatEachLevelOfMeleeAddsToAHeroesLairRating +
+    (Number(sk.tactical) || 0) * theLairRating.whatEachLevelOfTacticalAddsToAHeroesLairRating +
+    (Number(sk.archery) || 0) * theLairRating.whatEachLevelOfArcheryAddsToAHeroesLairRating +
+    ((Number(sk.elemental) || 0) + (Number(sk.necromancy) || 0) + (Number(sk.psychic) || 0)) *
+      theLairRating.whatEachLevelOfElementalNecromancyAndPsychicAddsToAHeroesLairRating +
     (asItsGuardReadsIt(c.items) ?? []).length
   );
 }
-export const BOT_RUMOUR_FUND_PER_SLAYER = 4;
+// The bots' first version's weights' `lair` (B-17s).
+export const BOT_RUMOUR_FUND_PER_SLAYER =
+  THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.lair.theGoldSetAsideForEachSlayersRumours;
 // 2026-09-29 tuning knobs (defaults = previous behaviour): BOT_LAIR_GO_BAND_HI is the rumour band that sends a hero
 // into a Moderate-or-higher lair (BOT_LAIR_GO_BAND stays the Weak one); BOT_LAIR_REASK_GAIN > 0 lets a hero re-ask a
-// lair once his botLairRating has risen that much since he was told (0 = off: he waits out the six turns).
-export const BOT_LAIR_GO_BAND_HI = 90,
-  BOT_LAIR_REASK_GAIN: ATuningKnob = 3; // 2026-09-29 (Toby, study C4): re-ask once his rating has risen 3
+// lair once his botLairRating has risen that much since he was told (0 = off: he waits out the rumour's turns). Both are
+// the bots' first version's weights' `lair` (B-17r).
+export const BOT_LAIR_GO_BAND_HI =
+    THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.lair.theRumourBandThatSendsAHeroIntoAStrongerLair,
+  BOT_LAIR_REASK_GAIN: ATuningKnob =
+    THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.lair.theRiseInHisRatingAfterWhichAHeroAsksALairsRumourAgain; // 2026-09-29 (Toby, study C4): re-ask once his rating has risen enough
 // Admirals and flying generals (bots/missions.ts's NAVAL DOCTRINE and FLYING GENERAL).
 export function botCoastalPorts(G: GameState, pi: number) {
   return (asItsGuardReadsIt(G.world.provinces) ?? []).filter(

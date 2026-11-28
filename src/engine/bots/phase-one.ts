@@ -27,7 +27,6 @@ import {
   botEnemyHostsIn,
   botFieldRecruitTokens,
   botGarrisonOrder,
-  botHexDist,
   botHomeId,
   botInContact,
   botIsTeach,
@@ -42,9 +41,20 @@ import {
 import { skillLevel } from '../titles/perks.ts';
 import { theNameOfTheSpell } from './the-name-of-a-spell-by-its-slug.ts';
 import { asItsGuardReadsIt } from '../rules-on-plain-values/a-guarded-value-read-as-it-is-and-a-skill-held-above-nothing.ts';
+import { hexDistP } from '../world/map-helpers.ts';
 import type { PhaseOrder } from '../../schemas/orders-a-realm-submits.ts';
 import type { ABotRealmsLedger } from './intel.ts';
 import type { Army, Character, GameState, Province } from '../../schemas/saved-game-state.ts';
+import { aPaddingOrder } from './the-bots-record-of-their-choices-per-realm-per-turn-kept-outside-the-save.ts';
+import { THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION } from './the-weights-of-the-bots-first-version-what-a-unit-of-each-kind-of-result-is-worth.ts';
+import {
+  THE_ORDERS_A_HERO_GIVES_IN_A_SEASON,
+  THE_HIT_POINTS_A_HERO_HAS_WHEN_HIS_MAXIMUM_IS_NOT_WRITTEN,
+} from '../rules-on-plain-values/the-orders-a-hero-gives-in-a-season-and-the-hit-points-he-has-when-his-maximum-is-not-written.ts';
+
+const theOrdersAndReach = THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.springPassOrdersAndReach;
+const theUrgencies = THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.springPassUrgency;
+const theSteps = THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.springPassSafeStepAndSecondFront;
 
 // Its types (plan P1-10b42): each parameter typed as wide as the body's guards, so each guard stays.
 /** A phase's order as the pass reads a plan: an order, or a gap the plan holds. */
@@ -124,8 +134,8 @@ const theErrandsThatKeepABotHeroFromAFeintOrASecondFront: readonly string[] = [
 // Stage 'order' (after every other pass):
 //   E. NO SELF-FLOOD — a Flood on ground our own host stands on or marches into is struck out.
 //   P. PINS — every Flood pin (botPins) is written into its caster's Spring.
-//   B–D. REORDER — a stable sort of each plan's pre-move block: strikes (5), musters in contact (4),
-//      guard magic and the watch under threat (3), hire (1), the rest (0).
+//   B–D. REORDER — a stable sort of each plan's pre-move block: strikes first, musters in contact next,
+//      guard magic and the watch under threat after them, then a hire, the rest last (the weights' `springPassUrgency`).
 // Reordering is confined to the orders before the first move (all resolve in the starting province).
 // The pass's tuning, BOT_P1, and its contact tests, botEnemyHostsIn and botInContact, are in bots/strategy.ts.
 export function botOrderDest(G: GameState, cur: Province | null | undefined, o: AnOrderAsThePassReadsIt) {
@@ -152,7 +162,9 @@ export function botIsFiller(o: AnOrderAsThePassReadsIt) {
 // given to one of our Elemental casters standing NEXT to it (never in it) with a casting to spare.
 // The planner treats a pinned province as sea this year — no attack into it, and no longer a "trap"
 // beside a target — so the generals strike the unflooded provinces around it instead.
-export const BOT_PIN_EDGE = 1.2;
+// The bots' first version's weights' `springPass`, `springPassOrdersAndReach`, `springPassUrgency` and `springPassSafeStepAndSecondFront`.
+export const BOT_PIN_EDGE =
+  THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.springPass.theTimesAnEnemyHostsStrengthAtWhichItIsBeatableWhereItStands;
 export function botPins(G: GameState, pi: number) {
   const cache = botTurnCache(G);
   cache.pins ??= {};
@@ -189,7 +201,7 @@ export function botPins(G: GameState, pi: number) {
     }
     const near = hosts.some((h) => {
       const H = G.world.provinces[h.location];
-      return H && botHexDist(G, H, X) <= 2;
+      return H && hexDistP(H, X, G.world.cols) <= theOrdersAndReach.theHopsWithinWhichAHostCountsAsNearAProvince;
     });
     if (!border && !near) return;
     if (best >= s * BOT_PIN_EDGE) return; // beatable where it stands — let it come, or go and break it
@@ -229,15 +241,15 @@ export function botAdj(G: GameState, A: Province | null | undefined, B: Province
 }
 export function botPutSpring(o: AnOrderAsThePassReadsIt[], order: PhaseOrder) {
   let end = o.findIndex((x) => x && BOT_P1.reloc.has(x.action));
-  if (end < 0) end = 5;
+  if (end < 0) end = THE_ORDERS_A_HERO_GIVES_IN_A_SEASON;
   const fi = o.findIndex((x, i) => i < end && botIsFiller(x));
   if (fi >= 0) {
     o.splice(fi, 1);
     o.unshift(order);
     return true;
   }
-  if (botIsFiller(o[4])) {
-    o.splice(4, 1);
+  if (botIsFiller(o[THE_ORDERS_A_HERO_GIVES_IN_A_SEASON - 1])) {
+    o.splice(THE_ORDERS_A_HERO_GIVES_IN_A_SEASON - 1, 1);
     o.unshift(order);
     return true;
   }
@@ -258,11 +270,13 @@ export function botSafeStep(G: GameState, pi: number, P: Province, awayFrom: Pro
       if (K && botEnemyHostsIn(G, pi, K).length) near++;
     }
     const sc =
-      (own ? 10 : 0) +
-      (N.id === botHomeId(G, pi) ? 5 : 0) +
+      (own ? theSteps.theWorthOfAnOwnProvinceAsASafeStep : 0) +
+      (N.id === botHomeId(G, pi) ? theSteps.theWorthOfTheHomeProvinceAsASafeStep : 0) +
       (N.tax || 0) -
-      near * 6 +
-      (awayFrom ? botHexDist(G, N, awayFrom) * 4 : 0);
+      near * theSteps.theWorthLostForEachNeighbourWithAnEnemyHostAsASafeStep +
+      (awayFrom
+        ? hexDistP(N, awayFrom, G.world.cols) * theSteps.theWorthOfEachHopAwayFromAThreatenedProvinceAsASafeStep
+        : 0);
     if (!best || sc > best.sc) best = { N, i, sc };
   }
   return best;
@@ -322,6 +336,8 @@ export function runBotPhaseOne(G: GameState, botIdxSet: ReadonlySet<number> | nu
     const spring = new Set<number>(); // characters whose plans this pass rewrote outright
     const valuable = (P: Province) => P.owner === pi && botIsValuable(G, P, pi);
     const hold = (d?: string): PhaseOrder => ({ action: 'defend', target: '', extra: '', desc: (d ?? '') || 'Hold' });
+    /** A plain hold, a hero's free phase padded (marked in the bots' record of their choices). */
+    const aPaddingHold = () => aPaddingOrder(G, 'hold', hold());
     if (MUSTER) {
       // ── A: triage ──
       mine.forEach((c) => {
@@ -357,7 +373,7 @@ export function runBotPhaseOne(G: GameState, botIdxSet: ReadonlySet<number> | nu
                 );
                 if (ro) out.push(ro);
               }
-              while (out.length < 5) out.push(hold());
+              while (out.length < THE_ORDERS_A_HERO_GIVES_IN_A_SEASON) out.push(aPaddingHold());
               turnOrders[c.id] = out;
               spring.add(c.id);
             }
@@ -391,7 +407,7 @@ export function runBotPhaseOne(G: GameState, botIdxSet: ReadonlySet<number> | nu
         if (!st) return;
         const mv = botMoveOrder(st.i, 'Withdraw to ' + st.N.name + (pinned ? ' behind the flood' : ' (outmatched)'));
         const out: PhaseOrder[] = pinned ? [hold('Stand while the flood rises'), mv] : [mv];
-        while (out.length < 5) out.push(hold());
+        while (out.length < THE_ORDERS_A_HERO_GIVES_IN_A_SEASON) out.push(aPaddingHold());
         turnOrders[c.id] = out;
         spring.add(c.id);
         if (pinned) {
@@ -406,7 +422,7 @@ export function runBotPhaseOne(G: GameState, botIdxSet: ReadonlySet<number> | nu
               desc: 'Flood ' + worst.N.name + ' — strand the enemy host',
             };
             const ko: PhaseOrder[] = [fl, { ...mv, desc: 'Withdraw with ' + c.name }];
-            while (ko.length < 5) ko.push(hold());
+            while (ko.length < THE_ORDERS_A_HERO_GIVES_IN_A_SEASON) ko.push(aPaddingHold());
             turnOrders[k.id] = ko;
             spring.add(k.id);
           } else if (k?.id === c.id) {
@@ -455,7 +471,7 @@ export function runBotPhaseOne(G: GameState, botIdxSet: ReadonlySet<number> | nu
                 extra: String(h.id),
                 desc: 'Hand the column to ' + h.name,
               });
-            while (out.length < 5) out.push(hold());
+            while (out.length < THE_ORDERS_A_HERO_GIVES_IN_A_SEASON) out.push(aPaddingHold());
             turnOrders[x.id] = out;
             spring.add(x.id);
           });
@@ -513,7 +529,7 @@ export function runBotPhaseOne(G: GameState, botIdxSet: ReadonlySet<number> | nu
             desc: 'Cast Invisibility (evacuate: an enemy host is at hand)',
           });
           if (levy) o.unshift(levy);
-          o.length = 5;
+          o.length = THE_ORDERS_A_HERO_GIVES_IN_A_SEASON;
           spring.add(c.id);
           return;
         }
@@ -523,7 +539,7 @@ export function runBotPhaseOne(G: GameState, botIdxSet: ReadonlySet<number> | nu
           ...(levy ? [levy] : []),
           botMoveOrder(st.i, 'Evacuate to ' + st.N.name + ' (an enemy host is at hand)'),
         ];
-        while (out.length < 5) out.push(hold());
+        while (out.length < THE_ORDERS_A_HERO_GIVES_IN_A_SEASON) out.push(aPaddingHold());
         turnOrders[c.id] = out;
         spring.add(c.id);
       });
@@ -533,9 +549,13 @@ export function runBotPhaseOne(G: GameState, botIdxSet: ReadonlySet<number> | nu
         const o = thePlanOf(turnOrders, c.id);
         const P = G.world.provinces[c.location];
         if (P?.owner !== pi || !(asItsGuardReadsIt(P.armyTypes) ?? []).length) return; // only in a province we control — a battle there does not stop it
-        if (!(leaderIds.has(c.id) || theUnitsOf(c).length >= 2)) return;
+        if (!(
+          leaderIds.has(c.id) ||
+          theUnitsOf(c).length >= theOrdersAndReach.theLeastUnitsAHeroLeadsToMusterInContactWhenHeIsNotAGeneral
+        ))
+          return;
         let end = o.findIndex((x) => x && BOT_P1.reloc.has(x.action));
-        if (end < 0) end = 5;
+        if (end < 0) end = THE_ORDERS_A_HERO_GIVES_IN_A_SEASON;
         if (end === 0 && /^(Attack|Assault|Lightning strike)/.test(o[0]?.desc ?? '')) return; // striking first outranks mustering
         if (
           o
@@ -585,7 +605,7 @@ export function runBotPhaseOne(G: GameState, botIdxSet: ReadonlySet<number> | nu
           x.target === theNameOfTheSpell('flood') &&
           entered.has(Number(x.extra))
         )
-          o[i] = hold();
+          o[i] = aPaddingHold();
       });
     });
     // P: every pin is cast in Spring by its caster
@@ -609,7 +629,7 @@ export function runBotPhaseOne(G: GameState, botIdxSet: ReadonlySet<number> | nu
           x.target === theNameOfTheSpell('flood') &&
           Number(x.extra) === Xid
         )
-          o[i] = hold();
+          o[i] = aPaddingHold();
       });
       const lim = botSchoolLimit(Number(asItsGuardReadsIt(k.skills)?.elemental) || 0),
         EL = new Set([
@@ -618,14 +638,14 @@ export function runBotPhaseOne(G: GameState, botIdxSet: ReadonlySet<number> | nu
           theNameOfTheSpell('elemental-summon'),
         ]);
       let n = o.filter((x) => x?.action === THE_HERO_ORDERS.cast_spell.key && EL.has(x.target)).length;
-      for (let i = 4; i >= 0 && n >= lim; i--) {
+      for (let i = THE_ORDERS_A_HERO_GIVES_IN_A_SEASON - 1; i >= 0 && n >= lim; i--) {
         const x = o[i];
         if (
           x?.action === THE_HERO_ORDERS.cast_spell.key &&
           EL.has(x.target) &&
           !(x.target === theNameOfTheSpell('flood') && pins.has(Number(x.extra)))
         ) {
-          o[i] = hold();
+          o[i] = aPaddingHold();
           n--;
         }
       }
@@ -642,7 +662,7 @@ export function runBotPhaseOne(G: GameState, botIdxSet: ReadonlySet<number> | nu
     //   T1 SOFTEN — Plague (humanoid units lose a level) and Illusory Terrain (defenders fight disoriented)
     //      over each attack target, cast in Spring by any caster of ours standing in or next to it with a
     //      casting to spare — before any move, so even a Spring assault meets a weakened garrison.
-    //   T2 FORCED MARCH — a March-7 general with two or more attacks this year makes the march between
+    //   T2 FORCED MARCH — a general with the march to spare and several attacks this year makes the march between
     //      them (or the approach to the first) a Forced March: a 50% chance to slip past a battle that
     //      would otherwise stop him short of his second target.
     //   T3 FEINT — (after the reorder) a general whose first target sits beside an enemy host that would
@@ -734,10 +754,13 @@ export function runBotPhaseOne(G: GameState, botIdxSet: ReadonlySet<number> | nu
           });
         });
         // T2 forced march
-        if (skillLevel(g, 'march') >= 7) {
+        if (skillLevel(g, 'march') >= theOrdersAndReach.theLeastMarchLevelFromWhichAGeneralPlansAForcedMarch) {
           const atk = attacksOf(g);
           const o = thePlanOf(turnOrders, g.id);
-          if (atk.length >= 2 && !o.some((x) => x?.action === THE_HERO_ORDERS.forced_march.key)) {
+          if (
+            atk.length >= theOrdersAndReach.theLeastAttacksAGeneralPlansForAForcedMarchBetweenThem &&
+            !o.some((x) => x?.action === THE_HERO_ORDERS.forced_march.key)
+          ) {
             let j = -1;
             for (let i = theAttackAt(atk, 0).i + 1; i < theAttackAt(atk, atk.length - 1).i; i++) {
               if (o[i]?.action === THE_HERO_ORDERS.move.key) {
@@ -766,7 +789,7 @@ export function runBotPhaseOne(G: GameState, botIdxSet: ReadonlySet<number> | nu
       const contact = botInContact(G, pi, c),
         nearby = contact || botNearbyThreat(G, pi, c);
       let end = o.findIndex((x) => x && BOT_P1.reloc.has(x.action));
-      if (end < 0) end = 5;
+      if (end < 0) end = THE_ORDERS_A_HERO_GIVES_IN_A_SEASON;
       const isEnemyChar = (id: string) => {
         const e = (asItsGuardReadsIt(G.characters) ?? []).find((x) => asItsGuardReadsIt(x) && x.id === Number(id));
         return (
@@ -778,21 +801,28 @@ export function runBotPhaseOne(G: GameState, botIdxSet: ReadonlySet<number> | nu
       const urgency = (x: AnOrderAsThePassReadsIt) => {
         if (!x) return 0;
         const a = x.action;
-        if (a === THE_HERO_ORDERS.cast_spell.key && x.target === theNameOfTheSpell('invisibility')) return 5; // the cloak stays ahead of the strikes it covers
+        if (a === THE_HERO_ORDERS.cast_spell.key && x.target === theNameOfTheSpell('invisibility'))
+          return theUrgencies.theUrgencyOfAnOrderThatMustComeFirst; // the cloak stays ahead of the strikes it covers
         if (a === THE_HERO_ORDERS.cast_spell.key && BOT_P1.strike.has(x.target))
-          return x.target === theNameOfTheSpell('charm') && !isEnemyChar(x.extra) ? 1 : 5; // a wanderer's Charm is a hire
-        if (a === THE_HERO_ORDERS.challenge.key) return 5;
-        if (a === THE_HERO_ORDERS.steal.key && x.target !== 'garrison') return 5;
+          return x.target === theNameOfTheSpell('charm') && !isEnemyChar(x.extra)
+            ? theUrgencies.theUrgencyOfAHire
+            : theUrgencies.theUrgencyOfAnOrderThatMustComeFirst; // a wanderer's Charm is a hire
+        if (a === THE_HERO_ORDERS.challenge.key) return theUrgencies.theUrgencyOfAnOrderThatMustComeFirst;
+        if (a === THE_HERO_ORDERS.steal.key && x.target !== 'garrison')
+          return theUrgencies.theUrgencyOfAnOrderThatMustComeFirst;
         if (contact) {
-          if (a === THE_HERO_ORDERS.recruit.key && !theTargetAsWords(x).includes('to:garrison')) return 4;
+          if (a === THE_HERO_ORDERS.recruit.key && !theTargetAsWords(x).includes('to:garrison'))
+            return theUrgencies.theUrgencyOfAnOrderThatEasesAFightInContact;
           if (
             a === THE_HERO_ORDERS.pickup_army.key ||
             a === THE_ALIGNMENT_ORDERS['harvest-the-field'].key ||
             a === THE_ALIGNMENT_ORDERS['perform-rite'].key
           )
-            return 4;
-          if (a === THE_HERO_ORDERS.leave_army.key && leaderIds.has(Number(x.extra))) return 4;
-          if (a === THE_HERO_ORDERS.cast_spell.key && BOT_P1.gainSpell.has(x.target)) return 4;
+            return theUrgencies.theUrgencyOfAnOrderThatEasesAFightInContact;
+          if (a === THE_HERO_ORDERS.leave_army.key && leaderIds.has(Number(x.extra)))
+            return theUrgencies.theUrgencyOfAnOrderThatEasesAFightInContact;
+          if (a === THE_HERO_ORDERS.cast_spell.key && BOT_P1.gainSpell.has(x.target))
+            return theUrgencies.theUrgencyOfAnOrderThatEasesAFightInContact;
         }
         if (
           a === THE_HERO_ORDERS.recruit.key &&
@@ -800,17 +830,20 @@ export function runBotPhaseOne(G: GameState, botIdxSet: ReadonlySet<number> | nu
           P.owner === pi &&
           (hostsHere.length || hostsAdj)
         )
-          return 4;
+          return theUrgencies.theUrgencyOfAnOrderThatEasesAFightInContact;
         if (nearby) {
-          if (a === THE_HERO_ORDERS.cast_spell.key && BOT_P1.guard.has(x.target)) return 3;
-          if (a === THE_HERO_ORDERS.feigned_retreat.key) return 3;
-          if (a === THE_HERO_ORDERS.defend.key && x.desc === 'Watch') return 3;
+          if (a === THE_HERO_ORDERS.cast_spell.key && BOT_P1.guard.has(x.target))
+            return theUrgencies.theUrgencyOfAnOrderThatGuardsAHeroWithAHostNearby;
+          if (a === THE_HERO_ORDERS.feigned_retreat.key)
+            return theUrgencies.theUrgencyOfAnOrderThatGuardsAHeroWithAHostNearby;
+          if (a === THE_HERO_ORDERS.defend.key && x.desc === 'Watch')
+            return theUrgencies.theUrgencyOfAnOrderThatGuardsAHeroWithAHostNearby;
         }
-        if (a === THE_HERO_ORDERS.hire.key) return 1;
+        if (a === THE_HERO_ORDERS.hire.key) return theUrgencies.theUrgencyOfAHire;
         return 0;
       };
       const block = o.slice(0, end).map((x, i) => ({ x, i, u: urgency(x) }));
-      if (block.some((b) => b.u > 1)) {
+      if (block.some((b) => b.u > theUrgencies.theUrgencyOfAHire)) {
         block.sort((a, b) => b.u - a.u || a.i - b.i);
         block.forEach((b, k) => {
           o[k] = b.x;
@@ -821,7 +854,10 @@ export function runBotPhaseOne(G: GameState, botIdxSet: ReadonlySet<number> | nu
     {
       const T = botTuning(G, pi);
       mine
-        .filter((g) => leaderIds.has(g.id) && theUnitsOf(g).length >= 3)
+        .filter(
+          (g) =>
+            leaderIds.has(g.id) && theUnitsOf(g).length >= theOrdersAndReach.theLeastUnitsAGeneralLeadsToPlanAFeint,
+        )
         .forEach((g) => {
           const S = G.world.provinces[g.location];
           if (!S || S._battleUnresolved) return;
@@ -851,7 +887,9 @@ export function runBotPhaseOne(G: GameState, botIdxSet: ReadonlySet<number> | nu
               !theUnitsOf(h).length &&
               !spring.has(h.id) &&
               !pinCasters.has(h.id) &&
-              (asItsGuardReadsIt(h.hp) ?? (h.maxHp || 20)) >= (h.maxHp || 20) * 0.7 &&
+              (asItsGuardReadsIt(h.hp) ?? (h.maxHp || THE_HIT_POINTS_A_HERO_HAS_WHEN_HIS_MAXIMUM_IS_NOT_WRITTEN)) >=
+                (h.maxHp || THE_HIT_POINTS_A_HERO_HAS_WHEN_HIS_MAXIMUM_IS_NOT_WRITTEN) *
+                  theOrdersAndReach.theShareOfHisMostHitPointsFromWhichAHeroTakesADetachmentFromAGeneral &&
               !(turnOrders[h.id] ?? []).some(
                 (x) => x && theErrandsThatKeepABotHeroFromAFeintOrASecondFront.includes(x.action),
               ),
@@ -899,14 +937,14 @@ export function runBotPhaseOne(G: GameState, botIdxSet: ReadonlySet<number> | nu
           const blow = attacksOf(g)[0];
           if (blow && blow.i <= li) {
             o.splice(li, 1);
-            while (o.length < 5) o.push(hold());
+            while (o.length < THE_ORDERS_A_HERO_GIVES_IN_A_SEASON) o.push(aPaddingHold());
             return;
           } // the feint must go in before the blow falls
           const out: PhaseOrder[] = [];
           while (out.length < li) out.push(hold('Wait for the column'));
           out.push(botMoveOrder(A.i, 'Feint on ' + A.N.name + ' (draw ' + foe.e.name + ' away from ' + t1.name + ')'));
-          while (out.length < 5) out.push(hold('Hold'));
-          turnOrders[hero.id] = out.slice(0, 5);
+          while (out.length < THE_ORDERS_A_HERO_GIVES_IN_A_SEASON) out.push(aPaddingHold());
+          turnOrders[hero.id] = out.slice(0, THE_ORDERS_A_HERO_GIVES_IN_A_SEASON);
           spring.add(hero.id);
           entered.add(A.N.id);
         });
@@ -919,7 +957,12 @@ export function runBotPhaseOne(G: GameState, botIdxSet: ReadonlySet<number> | nu
       const T = botTuning(G, pi),
         taken = new Set(entered);
       mine
-        .filter((g) => leaderIds.has(g.id) && theUnitsOf(g).length >= 4 && !spring.has(g.id))
+        .filter(
+          (g) =>
+            leaderIds.has(g.id) &&
+            theUnitsOf(g).length >= theOrdersAndReach.theLeastUnitsAGeneralLeadsToSendADetachmentToASecondFront &&
+            !spring.has(g.id),
+        )
         .forEach((g) => {
           const o = thePlanOf(turnOrders, g.id);
           const P = G.world.provinces[g.location];
@@ -946,7 +989,9 @@ export function runBotPhaseOne(G: GameState, botIdxSet: ReadonlySet<number> | nu
               !theUnitsOf(h).length &&
               !spring.has(h.id) &&
               !pinCasters.has(h.id) &&
-              (asItsGuardReadsIt(h.hp) ?? (h.maxHp || 20)) >= (h.maxHp || 20) * 0.7 &&
+              (asItsGuardReadsIt(h.hp) ?? (h.maxHp || THE_HIT_POINTS_A_HERO_HAS_WHEN_HIS_MAXIMUM_IS_NOT_WRITTEN)) >=
+                (h.maxHp || THE_HIT_POINTS_A_HERO_HAS_WHEN_HIS_MAXIMUM_IS_NOT_WRITTEN) *
+                  theOrdersAndReach.theShareOfHisMostHitPointsFromWhichAHeroTakesADetachmentFromAGeneral &&
               !(turnOrders[h.id] ?? []).some(
                 (x) => x && theErrandsThatKeepABotHeroFromAFeintOrASecondFront.includes(x.action),
               ),
@@ -969,7 +1014,10 @@ export function runBotPhaseOne(G: GameState, botIdxSet: ReadonlySet<number> | nu
               continue;
             if (N.owner != null && botRelationRaw(G, pi, N.owner) !== THE_STATES_TWO_REALMS_STAND_IN.atWar) continue;
             const d = botTargetDefence(G, pi, N) + botEnemyChars(G, N, pi).force * BOT_DEF_BONUS;
-            const sc = (N.tax || 0) * 2 + (N.owner != null ? 8 : 0) - d / 4;
+            const sc =
+              (N.tax || 0) * theSteps.theWorthOfEachPointOfTaxInChoosingASecondFrontsTarget +
+              (N.owner != null ? theSteps.theWorthOfAProvinceSomeRealmHoldsInChoosingASecondFrontsTarget : 0) -
+              d / theSteps.theNumberByWhichADefenceIsDividedInChoosingASecondFrontsTarget;
             if (!best || sc > best.sc) best = { N, i, d, sc };
           }
           if (!best) return;
@@ -984,7 +1032,12 @@ export function runBotPhaseOne(G: GameState, botIdxSet: ReadonlySet<number> | nu
             give.push(r.a);
             if (botBattleForce(G, hero, give, best.N.terrain, {}) >= best.d * mH) break;
           }
-          if (!give.length || give.length >= theUnitsOf(g).length - 1) return;
+          if (
+            !give.length ||
+            give.length >=
+              theUnitsOf(g).length - theOrdersAndReach.theMostUnitsAGeneralKeepsForASecondFrontsDetachmentToBeRefused
+          )
+            return;
           if (best.d > 0 && botBattleForce(G, hero, give, best.N.terrain, {}) < best.d * mH) return;
           if (t1) {
             const keep = theUnitsOf(g).filter((a) => !give.includes(a));
@@ -1008,13 +1061,17 @@ export function runBotPhaseOne(G: GameState, botIdxSet: ReadonlySet<number> | nu
           const li = o.indexOf(lv);
           const ho = turnOrders[hero.id] ?? [];
           const keepCasts = ho.filter(
-            (x, i) => x?.action === THE_HERO_ORDERS.cast_spell.key && BOT_P1.strike.has(x.target) && i < 3,
+            (x, i) =>
+              x?.action === THE_HERO_ORDERS.cast_spell.key &&
+              BOT_P1.strike.has(x.target) &&
+              i < theOrdersAndReach.theFirstOrdersOfAHeroWhereStrikeCastsAreKeptWhenHeTakesASecondFront,
           );
           const out: AnOrderAsThePassReadsIt[] = [...keepCasts];
           while (out.length < li) out.push(hold('Wait for the column'));
           out.push(botMoveOrder(best.i, (best.d > 0 ? 'Attack ' : 'Advance on ') + best.N.name + ' (second front)'));
-          while (out.length < 5) out.push(hold('Hold ' + best.N.name));
-          turnOrders[hero.id] = out.slice(0, 5);
+          while (out.length < THE_ORDERS_A_HERO_GIVES_IN_A_SEASON)
+            out.push(aPaddingOrder(G, 'hold-the-ground-won', hold('Hold ' + best.N.name)));
+          turnOrders[hero.id] = out.slice(0, THE_ORDERS_A_HERO_GIVES_IN_A_SEASON);
           spring.add(hero.id);
           taken.add(best.N.id);
         });
