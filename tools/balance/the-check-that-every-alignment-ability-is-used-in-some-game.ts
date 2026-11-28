@@ -76,12 +76,6 @@ export const THE_ABILITIES_THE_GAMES_NEED_NOT_SHOW = {
     row: 'KD-531',
     until: "the count reads its use from the battle, where the Druid's penalty is waived",
   },
-  'righteous-defence': {
-    why: 'a stand-in',
-    scenario: 'no scenario yet',
-    row: 'KD-532',
-    until: "the count reads it from the battle's strength record",
-  },
   'home-of-the-wild': {
     why: 'a stand-in',
     scenario: 'no scenario yet',

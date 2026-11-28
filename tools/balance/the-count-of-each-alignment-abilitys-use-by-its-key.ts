@@ -49,16 +49,23 @@ export interface TheWorldAsTheCountReadsIt {
   readonly characters?: readonly AHero[];
   readonly relations?: Readonly<Record<string, string>>;
   readonly world?: {
-    readonly provinces?: readonly { readonly owner?: number | null; readonly battleGraves?: readonly unknown[] }[];
+    /** By id (a province's place in the list is its id). */
+    readonly provinces?: readonly {
+      readonly owner?: number | null;
+      readonly battleGraves?: readonly unknown[];
+      /** The realm whose Terror lies on the province (an Evil victory's, until the next battle there spends it). */
+      readonly _terrorisedBy?: number;
+    }[];
   };
 }
-/** A line of the turn as the count reads it: its kind, its fact, and the realms and heroes it names. */
+/** A line of the turn as the count reads it: its kind, its fact, the realms and heroes it names, and its province. */
 export interface ALineAsTheCountReadsIt {
   readonly kind: LineFact['kind'] | null;
   readonly fact?: LineFact;
   readonly actor: number | null;
   readonly targets: readonly (number | null)[];
   readonly charIds: readonly number[] | null;
+  readonly provinceId?: number | null;
 }
 /** The orders of each realm in a turn, as the telemetry keeps them. */
 export type TheOrdersOfATurn = Readonly<
@@ -73,8 +80,19 @@ export interface ATurnAsTheCountReadsIt {
 }
 
 /** Where a line names the realm whose use it is: its actor, its first or its second target (a battle's lines name the
- *  attacker's realm first and the defender's second), or each realm it names. */
-type WhereALineNamesTheRealm = 'its actor' | 'its first target' | 'its second target' | 'each realm it names';
+ *  attacker's realm first and the defender's second), each realm it names, or each but its actor (a battle's actor is
+ *  its attacker: the defender's realm, whether or not the attacker has one). The Terror doctrine's two lines name no
+ *  realm in their fact: the realm is the one whose Terror lies on the line's province (the saved world's mark), after
+ *  the turn for the line that lays it (if the line names that realm), as the turn begins for the line that spends it;
+ *  else (the mark gone by the turn's end, or laid within the turn) each realm the line names. */
+type WhereALineNamesTheRealm =
+  | 'its actor'
+  | 'its first target'
+  | 'its second target'
+  | 'each realm it names'
+  | 'each realm it names but its actor'
+  | 'the realm whose Terror it lays'
+  | 'the realm whose Terror it spends';
 /** The order keys the count reads: the five alignment orders' own, and a Research. */
 type AnOrderTheCountReads = (typeof THE_ALIGNMENT_ORDERS)[keyof typeof THE_ALIGNMENT_ORDERS]['key'] | 'research';
 
@@ -239,9 +257,13 @@ export const HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED = {
     by: "a line's kind",
     lines: [{ kind: "the consecrated ground of the province weakens the attacker's host", realm: 'its second target' }],
   },
+  // the realm defending its own province: a hero's host, or the province's own defenders
   'righteous-defence': {
-    by: 'not countable yet',
-    why: "its own lines exist (a defending host, or a province's defenders, defend ground held justly) but the count does not read them yet (KD-532)",
+    by: "a line's kind",
+    lines: [
+      { kind: "the defender's host defends ground held justly", realm: 'each realm it names but its actor' },
+      { kind: 'the defenders of a province defend ground held justly', realm: 'each realm it names but its actor' },
+    ],
   },
   'banner-of-fellowship': {
     by: "a line's kind",
@@ -255,7 +277,7 @@ export const HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED = {
   },
   'home-of-the-wild': {
     by: 'not countable yet',
-    why: "the strength ladder's lines may carry it as a fact, to be checked before the count reads it (KD-533)",
+    why: "the strength ladder's units line carries it among a unit's modifiers, but names neither its side nor its realm: only the order of the lines ties it to its side (KD-533)",
   },
   // as savage fury's: an Evil realm against an Evil realm, both counted
   'reign-of-fear': {
@@ -306,6 +328,12 @@ export const HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED = {
     lines: [
       { kind: "an Evil conqueror's forces plunder a province", realm: 'its actor' },
       { kind: 'an Evil conqueror presses the beaten folk into the garrison in chains', realm: 'its actor' },
+      // the Terror doctrine: a decisive victory under it lays Terror, and the next battle there spends it
+      { kind: 'terror radiates from a province after an evil victory', realm: 'the realm whose Terror it lays' },
+      {
+        kind: 'terror lingers in a province and its defenders fight demoralised',
+        realm: 'the realm whose Terror it spends',
+      },
     ],
   },
   'graves-keep-on-undead-land': {
@@ -372,9 +400,21 @@ function add(into: TheUsesOfEachAlignmentAbility, key: AlignmentAbilitySlug, rea
 /** The realms of the world, by seat. */
 const theRealms = (world: TheWorldAsTheCountReadsIt) => world.players.map((_, seat) => seat);
 
+/** The realm whose Terror lies on a line's province in a world (none: no province, or no Terror there). */
+const theRealmWhoseTerrorLiesOnTheLinesProvince = (
+  world: TheWorldAsTheCountReadsIt,
+  line: ALineAsTheCountReadsIt,
+): number | undefined =>
+  typeof line.provinceId === 'number' ? world.world?.provinces?.[line.provinceId]?._terrorisedBy : undefined;
+
 /** The realms a line names in the given place. */
-function theRealmsALineNames(line: ALineAsTheCountReadsIt, where: WhereALineNamesTheRealm): readonly number[] {
+function theRealmsALineNames(
+  line: ALineAsTheCountReadsIt,
+  where: WhereALineNamesTheRealm,
+  turn: ATurnAsTheCountReadsIt,
+): readonly number[] {
   const seat = (v: number | null | undefined): readonly number[] => (typeof v === 'number' ? [v] : []);
+  const eachRealm = [...new Set([...seat(line.actor), ...line.targets.flatMap(seat)])];
   switch (where) {
     case 'its actor':
       return seat(line.actor);
@@ -383,7 +423,17 @@ function theRealmsALineNames(line: ALineAsTheCountReadsIt, where: WhereALineName
     case 'its second target':
       return seat(line.targets[1]);
     case 'each realm it names':
-      return [...new Set([...seat(line.actor), ...line.targets.flatMap(seat)])];
+      return eachRealm;
+    case 'each realm it names but its actor':
+      return eachRealm.filter((realm) => realm !== line.actor);
+    case 'the realm whose Terror it lays': {
+      const theLayer = theRealmWhoseTerrorLiesOnTheLinesProvince(turn.after, line);
+      return theLayer !== undefined && eachRealm.includes(theLayer) ? [theLayer] : eachRealm;
+    }
+    case 'the realm whose Terror it spends': {
+      const theLayer = theRealmWhoseTerrorLiesOnTheLinesProvince(turn.before, line);
+      return theLayer !== undefined ? [theLayer] : eachRealm;
+    }
   }
 }
 
@@ -401,6 +451,7 @@ export interface APlayedTurnAsTheCountTakesIt {
       readonly actor: number | null;
       readonly targets: readonly (number | null)[];
       readonly charIds: readonly number[] | null;
+      readonly provinceId?: number | null;
     };
     readonly fact?: LineFact;
   }[];
@@ -417,6 +468,7 @@ export const theTurnAsTheCountReadsIt = (played: APlayedTurnAsTheCountTakesIt): 
     actor: line.actor,
     targets: line.targets,
     charIds: line.charIds,
+    ...(line.provinceId !== undefined ? { provinceId: line.provinceId } : {}),
   })),
   orders: played.statistics.orders ?? {},
 });
@@ -445,7 +497,8 @@ export function countATurn(turn: ATurnAsTheCountReadsIt, into: TheUsesOfEachAlig
         for (const line of turn.lines)
           for (const { kind, realm: where } of rule.lines)
             if (line.kind === kind)
-              for (const realm of theRealmsALineNames(line, where)) if (ofTheAlignment(realm)) add(into, key, realm);
+              for (const realm of theRealmsALineNames(line, where, turn))
+                if (ofTheAlignment(realm)) add(into, key, realm);
         break;
       case 'an order':
         for (const [realm, theirs] of Object.entries(turn.orders))

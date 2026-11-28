@@ -185,7 +185,7 @@ describe("the abilities' figures, for the realms of each ability's alignment", (
     expect(s['bots: ability used: broker | by alignment: Neutral']).toEqual([0, 2]);
   });
   test('a stand-in has a base of its own, and an ability not countable yet has none', () => {
-    expect(Object.keys(s).filter((k) => k.includes('righteous-defence'))).toEqual([]);
+    expect(Object.keys(s).filter((k) => k.includes('home-of-the-wild'))).toEqual([]);
     const undead = theBotsStatisticsOfTheAbilities([{ realm: 0, alignment: 'Undead', race: 'Human' }], {});
     expect(Object.keys(undead).filter((k) => k.startsWith("bots: an ability's stand-in: "))).not.toEqual([]);
     for (const key of Object.keys(undead)) expect(labelOf(key), key).toBeDefined();
@@ -309,7 +309,7 @@ describe('the balance report', () => {
     ];
     const [lead, least] = theBotsStatisticsInBrief(games);
     expect(lead).toBe(
-      'In the 2 computer-played games, the bots used 2 of the 46 alignment abilities counted by their use; never ' +
+      'In the 2 computer-played games, the bots used 2 of the 47 alignment abilities counted by their use; never ' +
         'used: the neutral mercenary discount (the Neutral realms, in none of the 1 bot games they played).',
     );
     expect(least).toBe("The least used of each alignment's: the Divine realms used consecrate in 1 of 2 games.");

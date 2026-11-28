@@ -2,9 +2,8 @@
 // key.ts, B-17c): each of the 51 keys has one counting rule, and a map that leaves one out isn't the map's type. Each
 // kind of rule counts for the realm it should and only for a realm of its ability's alignment: a line's kind, from the
 // place the line names the realm; an order, from the telemetry's orders; a fact, from what the fact records; the state,
-// from the world after the turn; the set-up, once a realm at the world's making. The battle factors with no line
-// (righteous defence, the home of the wild) are the keys not countable yet. The count over the matrix's 60 games is in
-// the pull request.
+// from the world after the turn; the set-up, once a realm at the world's making. The home of the wild, whose line names
+// no side, is the key not countable yet. The count over the matrix's 60 games is in the pull request.
 // What a played turn hands the count (every-realm.ts's theTurnAsTheCountReadsIt) is read as the count reads it.
 // Level 1 (unit): pure functions on made-up turns; no game is played.
 import { describe, expect, test } from 'vitest';
@@ -85,9 +84,9 @@ describe('the map', () => {
     expect(aMapLessOneKeyIsNotTheMapsType).toBe(false);
     expect(theWholeMapIsTheMapsType).toBe(true);
   });
-  test('two battle factors are not countable yet and three are stand-ins: 46 of the 51 keys count a use', () => {
+  test('one battle factor is not countable yet and three are stand-ins: 47 of the 51 keys count a use', () => {
     expect(Object.keys(HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED)).toHaveLength(51);
-    expect(THE_KEYS_NOT_COUNTABLE_YET).toEqual(['righteous-defence', 'home-of-the-wild']);
+    expect(THE_KEYS_NOT_COUNTABLE_YET).toEqual(['home-of-the-wild']);
     expect(THE_KEYS_COUNTED_BY_A_STAND_IN).toEqual([
       'creatures-follow-without-a-druid',
       'monsters-follow-without-a-druid',
@@ -129,6 +128,10 @@ describe('the map', () => {
       'consecrated-ground-weakens-an-unholy-attacker': [
         "the consecrated ground of the province weakens the attacker's host: its second target",
       ],
+      'righteous-defence': [
+        "the defender's host defends ground held justly: each realm it names but its actor",
+        'the defenders of a province defend ground held justly: each realm it names but its actor',
+      ],
       'banner-of-fellowship': [
         "a contingent joins a hero's assault on a guarded province: its actor",
         'a contingent cannot link up in time against a guarded province: its actor',
@@ -146,6 +149,8 @@ describe('the map', () => {
       'plunder-or-enslave': [
         "an Evil conqueror's forces plunder a province: its actor",
         'an Evil conqueror presses the beaten folk into the garrison in chains: its actor',
+        'terror radiates from a province after an evil victory: the realm whose Terror it lays',
+        'terror lingers in a province and its defenders fight demoralised: the realm whose Terror it spends',
       ],
     });
   });
@@ -175,6 +180,67 @@ describe('each kind of rule', () => {
     expect(theUsesOf('a-pagan-victors-blood-harvest', aTurn({ lines: [asTheDefender] })), 'defending').toEqual({
       5: 1,
     });
+  });
+  test("righteous defence: the Good realm defending, a hero's host or a province's own, never the Good attacker", () => {
+    const kinds = [
+      "the defender's host defends ground held justly",
+      'the defenders of a province defend ground held justly',
+    ] as const;
+    for (const kind of kinds) {
+      const defending = aLine({ kind, actor: 1, targets: [1, 4] });
+      expect(theUsesOf('righteous-defence', aTurn({ lines: [defending] })), `${kind}: the Good defender`).toEqual({
+        4: 1,
+      });
+      // a hero of no realm attacks: the line names the defender's realm alone
+      const byNoRealm = aLine({ kind, actor: null, targets: [4] });
+      expect(theUsesOf('righteous-defence', aTurn({ lines: [byNoRealm] })), `${kind}: no attacking realm`).toEqual({
+        4: 1,
+      });
+    }
+    // a Good attacker against another Good realm's ground: only the defender counts (a world with two Good realms)
+    const twoGood = { ...WORLD, players: WORLD.players.map((p, seat) => (seat === 3 ? { alignment: 'Good' } : p)) };
+    const goodOnGood = aLine({ kind: kinds[0], actor: 3, targets: [3, 4] });
+    expect(
+      theUsesOf('righteous-defence', aTurn({ before: twoGood, after: twoGood, lines: [goodOnGood] })),
+      'the Good defender, not the Good attacker',
+    ).toEqual({ 4: 1 });
+  });
+  test("the Terror doctrine: the realm whose Terror lies on the line's province, else the Evil realms the line names", () => {
+    // realms 1 and 2 both Evil: a battle between them names both
+    const twoEvil = { ...WORLD, players: WORLD.players.map((p, seat) => (seat === 2 ? { alignment: 'Evil' } : p)) };
+    const marked = (by: number | undefined) => ({
+      ...twoEvil,
+      world: { provinces: [{ owner: 0 }, { owner: 0, ...(by === undefined ? {} : { _terrorisedBy: by }) }] },
+    });
+    const radiates = aLine({
+      kind: 'terror radiates from a province after an evil victory',
+      actor: 1,
+      targets: [1, 2],
+      provinceId: 1,
+    });
+    const lays = (after: TheWorldAsTheCountReadsIt) =>
+      theUsesOf('plunder-or-enslave', aTurn({ before: twoEvil, after, lines: [radiates] }));
+    expect(lays(marked(2)), 'the defender won: his Terror lies there after the turn').toEqual({ 2: 1 });
+    expect(lays(marked(1)), 'the attacker won').toEqual({ 1: 1 });
+    expect(lays(marked(undefined)), 'spent within the turn: both Evil realms the line names').toEqual({ 1: 1, 2: 1 });
+    expect(lays(marked(5)), 'a mark of a realm the line does not name: the realms it names').toEqual({ 1: 1, 2: 1 });
+    const lingers = aLine({
+      kind: 'terror lingers in a province and its defenders fight demoralised',
+      actor: 4,
+      targets: [4, 0],
+      provinceId: 1,
+    });
+    const spends = (before: TheWorldAsTheCountReadsIt, line = lingers) =>
+      theUsesOf('plunder-or-enslave', aTurn({ before, after: twoEvil, lines: [line] }));
+    expect(spends(marked(2)), "an Evil realm's Terror, felt in a battle it is not in").toEqual({ 2: 1 });
+    expect(spends(marked(undefined)), 'laid within the turn, in a battle of no Evil realm').toEqual({});
+    const byAnEvilAttacker = aLine({ ...lingers, actor: 1, targets: [1, 0] });
+    expect(spends(marked(undefined), byAnEvilAttacker), 'laid within the turn: the Evil realm it names').toEqual({
+      1: 1,
+    });
+    // the doctrine's other lines still count for the conqueror
+    const plunder = aLine({ kind: "an Evil conqueror's forces plunder a province", actor: 1, targets: [1] });
+    expect(spends(marked(2), plunder), 'the plunder').toEqual({ 1: 1 });
   });
   test("divine grace at the return only, and the Divine rest by its fact's mark", () => {
     const death = aLine({ kind: 'a fallen Divine monarch will rise again on holy ground', actor: 0, targets: [0] });
@@ -308,5 +374,25 @@ describe('what a played turn hands the count (every-realm.ts)', () => {
     countATurn(turn, uses);
     expect(uses.get('war-without-warning-of-an-undead-realm'), 'the fact counted').toEqual({ 2: 1 });
     expect(uses.get('harvest-the-field'), "the statistics' orders counted").toEqual({ 2: 1 });
+  });
+  test("a line's province, when it has one", () => {
+    const fact = {
+      kind: 'terror lingers in a province and its defenders fight demoralised',
+      provName: 'Thornmere',
+      terrorPct: 10,
+      terrorStacks: 1,
+    } as const;
+    const turn = theTurnAsTheCountReadsIt({
+      before: JSON.stringify({ ...WORLD, world: { provinces: [{ owner: 0 }, { owner: 4, _terrorisedBy: 1 }] } }),
+      after: JSON.stringify(WORLD),
+      events: [{ line: { actor: 4, targets: [4, 0], charIds: null, provinceId: 1 }, fact }],
+      statistics: {},
+    });
+    expect(turn.lines, 'the province kept').toEqual([
+      { kind: fact.kind, fact, actor: 4, targets: [4, 0], charIds: null, provinceId: 1 },
+    ]);
+    const uses = noUsesYet();
+    countATurn(turn, uses);
+    expect(uses.get('plunder-or-enslave'), 'the Terror of the realm whose mark lay there').toEqual({ 1: 1 });
   });
 });
