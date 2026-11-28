@@ -467,7 +467,7 @@ export function runBotEconomy(G: GameState, botIdxSet: ReadonlySet<number> | nul
 // +50% each), and a final pass pulls a free hero standing with a trainee into teaching or pairing with him.
 export const BOT_HYG_CRAFT = new Set(['sage', 'explorer', 'spy', 'thief']);
 /** The engine's solo chance at a level, asked of the rule itself: for a level below 0, none, read as a number (`NaN`,
- *  as `undefined * 1.5` and `x >= undefined` read it). */
+ *  as a product with it and `x >= undefined` read it). */
 export function theSoloChanceAt(l: number): number {
   return theBaseChanceAPracticeAloneRaisesASkill(l);
 }
@@ -757,11 +757,7 @@ export function runBotOrderHygiene(G: GameState, botIdxSet: ReadonlySet<number>)
           if (peer || m.id === t.id || !here(m, t, p) || !free(m, p) || lv(m, S) !== tl) continue;
           const k = ord(m, p);
           const own = isPr(k) ? (lv(m, k.target) < 5 ? theSoloChanceAt(lv(m, k.target)) : 0) : 0;
-          if (
-            theSoloChanceAt(tl) * theEconomy.theFactorATraineesSoloChanceIsTakenByToSetItAgainstAPeersWhenPairingThem >=
-            own
-          )
-            peer = m;
+          if (theSoloChanceAt(tl) * 1.5 >= own) peer = m;
         }
         if (peer) {
           thePlanOf(G, peer)[p] = {

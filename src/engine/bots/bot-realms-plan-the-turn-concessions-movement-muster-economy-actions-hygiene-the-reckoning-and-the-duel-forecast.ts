@@ -23,7 +23,7 @@ import type { TurnContext } from '../turn/context.ts';
 // each terrain); the muster (hosts in contact take the war chest first, outmatched ones withdraw); the economy; the
 // idle heroes' actions; the Spring orders; the order hygiene; and a dominant bot king's call of the Reckoning, added
 // to the realms' calls (turnContext.reckoningCalls) that victory reads after the phases.
-// The duel forecast fights copies of the hunter and his quarry (ids -1 and -2) `n` times (20 by default) with the
+// The duel forecast fights copies of the hunter and his quarry (ids -1 and -2) `n` times (a default count when none is given) with the
 // engine's own personal combat and gives the share won and the share in which the hunter fell; while it runs no skill
 // can rise (turnContext._pcSimulating). The plan hands it to the movement pass with the turn's context.
 // Each takes the turn's context (src/engine/turn/context.ts) first; their lines keep resolveTurn's indent (plan

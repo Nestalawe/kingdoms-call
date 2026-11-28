@@ -654,8 +654,8 @@ export function botKnowsGraves(G: GameState, pi: number, provId: number | null |
 }
 // ══ HONEST KNOWLEDGE OF RIVAL CHARACTERS (Sept 2026, Toby / review II A5) ════
 // The engine keeps what a realm's spies learned about a character in p._spiedHeroSkills[id] (skills + turn).
-// A bot reads a rival's skills only from there (eight turns' currency); otherwise it plans against an
-// ASSUMED profile — a Tactical-2 general, a Melee-3/Archery-2 duellist with a school at 2 — as a human
+// A bot reads a rival's skills only from there (for a limited number of turns); otherwise it plans against an
+// ASSUMED profile — a general, a duellist and a school's caster at the weights' defaults — as a human
 // would guess from the report's silence. Spies therefore spy on generals and hunters' marks first.
 // Each number is the bots' first version's weights' `rivalsSkills` (B-17s), by name.
 export const BOT_ASSUMED_SKILLS = {
@@ -676,7 +676,7 @@ export function botKnownSkills(
   if (
     r &&
     (Number(G.turn) || 0) - (Number(r.turn) || 0) <=
-      THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.rivalsSkills.theMostTurnsAgoAnEstimateOfARivalsHeroSkillsStillStands
+      THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.rivalsSkills.theMostTurnsAgoAFigureForARivalsHeroSkillsStaysInUse
   )
     return r.skills ?? {};
   return null;

@@ -334,8 +334,8 @@ const TheWeightsOfARivalsSkillsSchema = z.object({
   theTacticalTheBotsAssumeOfARivalsHeroByDefault: z.number(),
   /** ... and a school's (Elemental). */
   theElementalTheBotsAssumeOfARivalsHeroByDefault: z.number(),
-  /** An estimate of a rival's hero's skills stands for this many turns, then the default is assumed. */
-  theMostTurnsAgoAnEstimateOfARivalsHeroSkillsStillStands: z.number(),
+  /** A figure held for a rival's hero's skills stays in use for this many turns, then the default is assumed. */
+  theMostTurnsAgoAFigureForARivalsHeroSkillsStaysInUse: z.number(),
 });
 
 /** The specialists a realm's court wants, by role: how many of each (botSpecialistRoles, bots/specialists.ts) and how many heroes it keeps free of them. */
@@ -1283,27 +1283,19 @@ const TheWeightsOfATuningOfAnAlignmentSchema = z.object({
   theBiasAddedToARivalsProvinceWhenARealmHoldsTheAbilityThatGainsGoldForEachUnitSlain: z.number(),
 });
 
-/** When a hero's idle phases are spent on a muster and how a practice is paired with a comrade's (runBotEconomy, bots/economy.ts). */
+/** When a hero's idle phases are spent on a muster and how a practice is paired with a comrade's (runBotEconomy and runBotOrderHygiene, bots/economy.ts). */
 const TheWeightsOfEconomyMusterAndPracticeSchema = z.object({
   /** A hero's idle phase is spent on a muster of men only while the budget holds at least this much. */
   theLeastBudgetFromWhichAHeroInAnIdlePhaseMustersMen: z.number(),
   /** From this budget, heroes whose phases are given to training give a phase to a muster of men for the host. */
   theBudgetFromWhichHeroesTrainingPhasesGiveWayToAMuster: z.number(),
   /** A refilled phase scores this to join a comrade who stands at a higher level and teaches the hero (it also words the
-   *  order). */
+   *  order, so the three worths must differ). */
   theWorthOfJoiningAComradeWhoTeachesTheHeroInARefilledPhase: z.number(),
-  /** ... this to teach a comrade at a lower level (it also words the order) ... */
+  /** ... this to teach a comrade at a lower level (it also words the order, so the three worths must differ) ... */
   theWorthOfTeachingAComradeBelowTheHeroInARefilledPhase: z.number(),
-  /** ... and this to train beside a comrade of the hero's own level. */
+  /** ... and this to train beside a comrade of the hero's own level (the three worths must differ). */
   theWorthOfTrainingBesideAComradeOfTheHerosLevelInARefilledPhase: z.number(),
-  /** A trainee's solo chance is multiplied by this and set against a peer's own to decide whether the peer joins him. */
-  theFactorATraineesSoloChanceIsTakenByToSetItAgainstAPeersWhenPairingThem: z.number(),
-});
-
-/** How the bots' realms are named when set up (bots/setup.ts). */
-const TheWeightsOfBotRealmsSetUpSchema = z.object({
-  /** A realm whose name is taken is numbered from this numeral (as a Roman numeral). */
-  theNumeralFromWhichARepeatedRealmNameIsNumbered: z.number(),
 });
 
 /** A bot version's weights: what a unit of each kind of result is worth to it, keyed by the kind, never by the
@@ -1360,7 +1352,6 @@ export const TheWeightsOfABotVersionSchema = z.object({
   springPassSafeStepAndSecondFront: TheWeightsOfSpringPassSafeStepAndSecondFrontSchema,
   tuningOfAnAlignment: TheWeightsOfATuningOfAnAlignmentSchema,
   economyMusterAndPractice: TheWeightsOfEconomyMusterAndPracticeSchema,
-  botRealmsSetUp: TheWeightsOfBotRealmsSetUpSchema,
 });
 /** A bot version's weights, as its weights file holds them: every kind, and in each every name, each a number. */
 export type TheWeightsOfABotVersion = z.infer<typeof TheWeightsOfABotVersionSchema>;

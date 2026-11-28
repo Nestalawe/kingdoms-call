@@ -200,7 +200,7 @@ export const THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION = {
     theArcheryTheBotsAssumeOfARivalsHeroByDefault: 2,
     theTacticalTheBotsAssumeOfARivalsHeroByDefault: 2,
     theElementalTheBotsAssumeOfARivalsHeroByDefault: 2,
-    theMostTurnsAgoAnEstimateOfARivalsHeroSkillsStillStands: 8,
+    theMostTurnsAgoAFigureForARivalsHeroSkillsStaysInUse: 8,
   },
   /** The specialists a realm's court wants, by role: how many of each (botSpecialistRoles, bots/specialists.ts) and how many heroes it keeps free of them. */
   specialistsWanted: {
@@ -711,7 +711,7 @@ export const THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION = {
     theBiasAddedToARivalsProvinceWhenARealmHoldsTheAbilityThatTakesAShareOfTheTaxOnCapture: 3,
     theBiasAddedToARivalsProvinceWhenARealmHoldsTheAbilityThatGainsGoldForEachUnitSlain: 3,
   },
-  /** When a hero's idle phases are spent on a muster and how a practice is paired with a comrade's (runBotEconomy: the
+  /** When a hero's idle phases are spent on a muster and how a practice is paired with a comrade's (runBotEconomy and runBotOrderHygiene: the
    *  filler musters, the practice pairing and its refill, bots/economy.ts). What a practice does is the rules'. */
   economyMusterAndPractice: {
     theLeastBudgetFromWhichAHeroInAnIdlePhaseMustersMen: 2,
@@ -719,10 +719,5 @@ export const THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION = {
     theWorthOfJoiningAComradeWhoTeachesTheHeroInARefilledPhase: 3,
     theWorthOfTeachingAComradeBelowTheHeroInARefilledPhase: 2,
     theWorthOfTrainingBesideAComradeOfTheHerosLevelInARefilledPhase: 1,
-    theFactorATraineesSoloChanceIsTakenByToSetItAgainstAPeersWhenPairingThem: 1.5,
-  },
-  /** How the bots' realms are named when set up (bots/setup.ts). */
-  botRealmsSetUp: {
-    theNumeralFromWhichARepeatedRealmNameIsNumbered: 2,
   },
 } satisfies TheWeightsOfABotVersion;
