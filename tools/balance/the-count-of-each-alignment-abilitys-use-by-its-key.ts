@@ -241,7 +241,7 @@ export const HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED = {
   },
   'righteous-defence': {
     by: 'not countable yet',
-    why: "a battle factor with no line of its own: it shows only in the battle's strength record, which no event keeps",
+    why: "its own lines exist (a defending host, or a province's defenders, defend ground held justly) but the count does not read them yet (KD-532)",
   },
   'banner-of-fellowship': {
     by: "a line's kind",
@@ -255,7 +255,7 @@ export const HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED = {
   },
   'home-of-the-wild': {
     by: 'not countable yet',
-    why: "a battle factor with no line of its own: it shows only in the battle's strength record, which no event keeps",
+    why: "the strength ladder's lines may carry it as a fact, to be checked before the count reads it (KD-533)",
   },
   // as savage fury's: an Evil realm against an Evil realm, both counted
   'reign-of-fear': {
