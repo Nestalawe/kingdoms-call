@@ -682,7 +682,7 @@ const TheWeightsOfAResearchPickAndTheKitASlayerGetsSchema = z.object({
   theMostKitSentToOneComradeInATurn: z.number(),
 });
 
-/** What counts as an allied front, how long an earlier host counts, the margin a host asks of a foe's host and the slayer's ladder of skills (botAllyNear, botRememberedHostAt, botHostMargin, botSlayerTrainSkill, botRumourAffordable, botLairTiers, bots/missions.ts). */
+/** What counts as an allied front, how long an earlier host counts, the margin a host asks of a foe's host and the slayer's ladder of skills (botAllyNear, botHostMargin, botSlayerTrainSkill, botRumourAffordable, botLairTiers, bots/missions.ts). */
 const TheWeightsOfAnAlliedFrontAHostsMarginAndTheSlayersLadderSchema = z.object({
   /** An allied hero leading this many units or more, near a target, makes it part of an allied front. */
   theUnitsAnAlliedHostMustLeadToCountAsAnAlliedFront: z.number(),

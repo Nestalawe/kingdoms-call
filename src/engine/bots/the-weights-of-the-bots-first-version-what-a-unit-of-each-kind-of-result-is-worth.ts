@@ -386,7 +386,7 @@ export const THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION = {
     theWorthOfASlayerAsTheComradeToGetDuellingKit: 5,
     theMostKitSentToOneComradeInATurn: 2,
   },
-  /** What counts as an allied front, how long an earlier host counts, the margin a host asks of a foe's host and the slayer's ladder of skills (botAllyNear, botRememberedHostAt, botHostMargin, botSlayerTrainSkill, botRumourAffordable, botLairTiers, bots/missions.ts). */
+  /** What counts as an allied front, how long an earlier host counts, the margin a host asks of a foe's host and the slayer's ladder of skills (botAllyNear, botHostMargin, botSlayerTrainSkill, botRumourAffordable, botLairTiers, bots/missions.ts). */
   missionsAlliesAndLairs: {
     theUnitsAnAlliedHostMustLeadToCountAsAnAlliedFront: 3,
     theTurnsAnEarlierHostStillCountsAgainstATarget: 3,
