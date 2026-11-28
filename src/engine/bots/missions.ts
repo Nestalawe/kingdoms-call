@@ -328,7 +328,7 @@ export function botInfiltrateTarget(G: GameState, pi: number, c: Character, scho
     botSees(G, pi, X.id)
       ? (asItsGuardReadsIt(X.battleGraves) ?? []).length
       : gravesKnown(X)
-        ? theInfiltration.theGravesCountedForAProvinceWhoseGravesAreKnownOnlyInPart
+        ? theInfiltration.theGravesCountedForAProvinceInPlaceOfAnExactCount
         : 0;
   let best: { readonly P: Province; readonly d: number; readonly sc: number } | null = null;
   for (const X of theProvincesOf(G)) {
@@ -882,7 +882,7 @@ export function botRememberedHostAt(G: GameState, pi: number, provId: number, on
   Object.entries(I.generals).forEach(([k, r]) => {
     if (
       r.provId !== provId ||
-      turn - r.turn > theAlliesAndLairs.theTurnsARecordedHostStillCountsAgainstATarget ||
+      turn - r.turn > theAlliesAndLairs.theTurnsAnEarlierHostStillCountsAgainstATarget ||
       botRelationRaw(G, pi, r.player) !== THE_STATES_TWO_REALMS_STAND_IN.atWar
     )
       return;

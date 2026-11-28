@@ -602,8 +602,8 @@ const TheWeightsOfAHostsMarchSchema = z.object({
 const TheWeightsOfAnInfiltrationAndAConsecrationSchema = z.object({
   /** Unowned ground whose tax is below this counts as holding nothing that could fight for it. */
   theTaxBelowWhichUnownedGroundCountsAsEmpty: z.number(),
-  /** A province whose graves are known only in part counts this many graves toward its worth as a place to conjure. */
-  theGravesCountedForAProvinceWhoseGravesAreKnownOnlyInPart: z.number(),
+  /** A province whose graves are not counted exactly counts this many graves toward its worth as a place to conjure. */
+  theGravesCountedForAProvinceInPlaceOfAnExactCount: z.number(),
   /** Each point of a province's tax adds this to its worth as a place to conjure a host. */
   theWorthOfEachPointOfTaxToAnInfiltrationTarget: z.number(),
   /** Each neighbouring province held by a realm at war with this one adds this to a province's worth as a place to conjure a host. */
@@ -682,12 +682,12 @@ const TheWeightsOfAResearchPickAndTheKitASlayerGetsSchema = z.object({
   theMostKitSentToOneComradeInATurn: z.number(),
 });
 
-/** What counts as an allied front, how long a recorded host counts, the margin a host asks of a foe's host and the slayer's ladder of skills (botAllyNear, botRememberedHostAt, botHostMargin, botSlayerTrainSkill, botRumourAffordable, botLairTiers, bots/missions.ts). */
+/** What counts as an allied front, how long an earlier host counts, the margin a host asks of a foe's host and the slayer's ladder of skills (botAllyNear, botRememberedHostAt, botHostMargin, botSlayerTrainSkill, botRumourAffordable, botLairTiers, bots/missions.ts). */
 const TheWeightsOfAnAlliedFrontAHostsMarginAndTheSlayersLadderSchema = z.object({
   /** An allied hero leading this many units or more, near a target, makes it part of an allied front. */
   theUnitsAnAlliedHostMustLeadToCountAsAnAlliedFront: z.number(),
-  /** A host recorded in a province no more than this many turns ago still counts against it. */
-  theTurnsARecordedHostStillCountsAgainstATarget: z.number(),
+  /** A host placed in a province no more than this many turns ago still counts against it. */
+  theTurnsAnEarlierHostStillCountsAgainstATarget: z.number(),
   /** A host asks no more than this margin of strength of a foe's host. */
   theMostMarginAHostAsksOfAFoesHost: z.number(),
   /** A host asks this margin of strength of a foe's column at or below the margin's threshold. */

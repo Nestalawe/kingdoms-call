@@ -442,7 +442,7 @@ test("specialistsHostsMarch's weights are the numbers bots/specialists.ts wrote 
 test("missionsInfiltration's weights are the numbers bots/missions.ts wrote inline before B-17v, each in its place", () => {
   expect(THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.missionsInfiltration).toEqual({
     theTaxBelowWhichUnownedGroundCountsAsEmpty: 3,
-    theGravesCountedForAProvinceWhoseGravesAreKnownOnlyInPart: 2,
+    theGravesCountedForAProvinceInPlaceOfAnExactCount: 2,
     theWorthOfEachPointOfTaxToAnInfiltrationTarget: 2,
     theWorthOfEachNeighbourAtWarToAnInfiltrationTarget: 4,
     theWorthOfEnemyLandToAnInfiltrationTarget: 10,
@@ -493,7 +493,7 @@ test("missionsResearchAndKit's weights are the numbers bots/missions.ts wrote in
 test("missionsAlliesAndLairs's weights are the numbers bots/missions.ts wrote inline before B-17v, each in its place", () => {
   expect(THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.missionsAlliesAndLairs).toEqual({
     theUnitsAnAlliedHostMustLeadToCountAsAnAlliedFront: 3,
-    theTurnsARecordedHostStillCountsAgainstATarget: 3,
+    theTurnsAnEarlierHostStillCountsAgainstATarget: 3,
     theMostMarginAHostAsksOfAFoesHost: 2,
     theMarginAHostAsksOfAFoesColumnAtOrBelowTheMarginsThreshold: 1.5,
     theMarginEachUnitBeyondTheMarginsThresholdAddsToWhatAHostAsks: 0.05,
