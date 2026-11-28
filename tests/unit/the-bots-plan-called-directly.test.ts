@@ -4521,4 +4521,79 @@ describe("The bots' relations read the content's states (B-06au, B-06av)", () =>
       ),
     ).toEqual(['enemy: 2', 'allied: null', 'neutral: null', 'null: null']);
   });
+  describe("a hunter's numbers, the weights of B-17y, on a foe's hero in the hunter's province", () => {
+    const aQuarry = (fields: Record<string, unknown> = {}) => ({
+      id: 2,
+      player: 1,
+      alive: true,
+      location: 0,
+      skills: {},
+      ...fields,
+    });
+    const aHunter = (fields: Record<string, unknown> = {}) => ({
+      id: 1,
+      player: 0,
+      alive: true,
+      location: 0,
+      skills: { melee: 9 },
+      maxHp: 40,
+      items: [],
+      ...fields,
+    });
+    const G = (hunter: Raw, quarry: Raw) =>
+      aWorld('enemy', { characters: [hunter, quarry], world: { provinces: aRow([0, 1, 0]) } });
+    const huntWith = (hunter: Raw, quarry: Raw, duelSim: unknown) =>
+      fn('botHuntTarget')(G(hunter, quarry), 0, hunter, 3, duelSim) as Raw | null;
+    const aForecast = (win: number, felled: number) => () => ({ win, felled });
+    test('a hunter forecasts the duel over 24 rounds and bets ten a win and twenty a fall, four more on a king', () => {
+      const rounds: unknown[] = [];
+      const hunter = aHunter();
+      const quarry = aQuarry();
+      const best = huntWith(hunter, quarry, (_h: unknown, _q: unknown, n: unknown) => {
+        rounds.push(n);
+        return { win: 0.5, felled: 0.05 };
+      });
+      expect(rounds, 'the rounds asked').toEqual([24]);
+      expect(best?.['bet'], 'a win of one half and a fall of one twentieth').toBeCloseTo(4, 9);
+      const kings = huntWith(aHunter({ isKing: true }), aQuarry({ isKing: true }), aForecast(0.5, 0.05));
+      expect(kings?.['bet'], 'the same against a king').toBeCloseTo(8, 9);
+    });
+    test('a hunter accepts a forecast of at least four wins in ten and at most one fall in ten', () => {
+      const hunter = aHunter();
+      const quarry = aQuarry();
+      expect(huntWith(hunter, quarry, aForecast(0.4, 0.1))?.['e'], 'at both edges').toBeTruthy();
+      expect(huntWith(hunter, quarry, aForecast(0.39, 0)), 'too few wins').toBeNull();
+      expect(huntWith(hunter, quarry, aForecast(0.9, 0.11)), 'too many falls').toBeNull();
+    });
+    test('with no forecast a hunter ranks a quarry ten, a king forty, and asks half as much rating again', () => {
+      const hunter = aHunter({ isKing: true });
+      expect(huntWith(hunter, aQuarry(), null)?.['bet'], 'a hero who is not a king').toBe(10);
+      expect(huntWith(hunter, aQuarry({ isKing: true }), null)?.['bet'], 'a king').toBe(40);
+      const W = G(hunter, aQuarry());
+      const theirs = Number(fn('botDuelRating')(fn('botAssumedChar')(W, 0, aQuarry())));
+      const aHunterRatedAt = (share: number) =>
+        aHunter({ skills: { melee: 3 }, maxHp: Math.round(share * theirs) - 18 });
+      const between = aHunterRatedAt(1.35);
+      const ratio = Number(fn('botDuelRating')(between)) / theirs;
+      expect(ratio > 1.2 && ratio < 1.5, `a rating of ${String(ratio)} times the quarry's`).toBe(true);
+      expect(huntWith(between, aQuarry(), aForecast(0.5, 0)), 'asked with a forecast').not.toBeNull();
+      expect(huntWith(between, aQuarry(), null), 'asked with none').toBeNull();
+      expect(huntWith(aHunterRatedAt(1.1), aQuarry(), aForecast(0.5, 0)), 'below the first margin').toBeNull();
+    });
+    test('a hunter needs Melee or Archery at three', () => {
+      const quarry = aQuarry();
+      expect(
+        huntWith(aHunter({ skills: { melee: 2, archery: 2 }, maxHp: 99 }), quarry, aForecast(0.5, 0)),
+        'two and two',
+      ).toBeNull();
+      expect(
+        huntWith(aHunter({ skills: { archery: 3 }, maxHp: 99 }), quarry, aForecast(0.5, 0)),
+        'Archery three',
+      ).not.toBeNull();
+      expect(
+        huntWith(aHunter({ skills: { melee: 3 }, maxHp: 99 }), quarry, aForecast(0.5, 0)),
+        'Melee three',
+      ).not.toBeNull();
+    });
+  });
 });

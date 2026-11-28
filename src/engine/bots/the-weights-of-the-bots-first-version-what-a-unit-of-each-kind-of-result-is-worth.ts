@@ -725,6 +725,83 @@ export const THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION = {
     theWorthOfTeachingAComradeBelowTheHeroInARefilledPhase: 2,
     theWorthOfTrainingBesideAComradeOfTheHerosLevelInARefilledPhase: 1,
   },
+  /** Which enemy a bot hero's spells are aimed at (botCastPlan, bots/spellcraft.ts). */
+  spellcraftCasts: {
+    theUnitsAnEnemyHeroLeadsFromWhichHeIsTheHostLeaderToCastAStormOn: 2,
+    theWorthOfAnEnemyKingWhenTheEnemyToCastAtIsPicked: 100,
+    theTaxFromWhichAnEnemyProvinceIsWorthAnEarthquake: 4,
+  },
+  /** What each part of a hero adds to his rating as a hunter or a quarry (botDuelRating, bots/spellcraft.ts). */
+  spellcraftDuelRating: {
+    whatEachLevelOfMeleeAddsToAHerosDuelRating: 6,
+    whatEachLevelOfArcheryAddsToAHerosDuelRating: 4,
+    whatEachLevelOfElementalNecromancyAndPsychicAddsToAHerosDuelRating: 4,
+    whatEachItemAHeroCarriesAddsToHisDuelRating: 3,
+  },
+  /** What a province is worth to an unarmed hero raiding it, and what the way to it costs (botRaidTarget, bots/spellcraft.ts). */
+  spellcraftRaids: {
+    theWorthOfAnEnemyKingStandingInAProvinceToRaid: 12,
+    theWorthOfAnEnemyHeroWhoIsNotAKingStandingInAProvinceToRaid: 6,
+    theWorthEachUnitOfAnEnemyHeroAddsToAProvinceToRaid: 2,
+    theLeastWorthOfAProvinceToRaid: 4,
+    theWorthEachHopOfTheWayTakesOffAProvinceToRaid: 2,
+  },
+  /** Which enemy hero a hero hunts, how long the trail of one is followed and what a hunt is worth (botHuntTarget, bots/spellcraft.ts). */
+  spellcraftHunts: {
+    theLevelOfMeleeOrArcheryFromWhichAHeroHuntsEnemyHeroes: 3,
+    theTurnsAnEnemyHerosLastPlacingDrawsAHunterToItsProvince: 2,
+    theMarginOfRatingAHunterNeedsOverAnEnemyHeroToConsiderHim: 1.2,
+    theWorthOfAnEnemyKingAsAQuarry: 40,
+    theWorthOfAnEnemyHeroWhoIsNotAKingAsAQuarry: 10,
+    theWorthEachHopAwayTakesOffAQuarry: 2,
+    theWorthAQuarryFollowedByTrailTakesOffItsRank: 4,
+    theMostQuarriesAHunterForecastsADuelWith: 5,
+    theRoundsAHuntersDuelIsForecastOver: 24,
+    theMostChanceOfBeingFelledAHunterAcceptsInAForecastDuel: 0.1,
+    theLeastChanceOfWinningAHunterAcceptsInAForecastDuel: 0.4,
+    whatAWinningChanceOfOneAddsToAHuntsBet: 10,
+    whatAFelledChanceOfOneTakesOffAHuntsBet: 20,
+    whatAnEnemyKingAddsToAHuntsBet: 4,
+    theMarginOfRatingAHunterNeedsWithoutAForecast: 1.5,
+  },
+  /** Which skill a court trains together and which it needs most (botCrossTrainSkill, bots/spellcraft.ts). */
+  spellcraftCrossTraining: {
+    whatAThinSageSkillAddsToACrossTrainingFocus: 3,
+    whatAThinSpySkillAddsToACrossTrainingFocus: 2,
+    whatAThinThiefSkillAddsToACrossTrainingFocus: 2,
+    whatAThinExplorerSkillAddsToACrossTrainingFocus: 2,
+    theLevelOfACraftAtWhichAHeroHoldsItForTheCourt: 2,
+    theHoldersOfACraftFromWhichTheCourtWantsNoMore: 2,
+  },
+  /** How a hero rates a lair's guardian and the edge he asks over it (botCanBeatGuardian, bots/spellcraft.ts). */
+  spellcraftGuardians: {
+    theLevelOfMeleeOrArcheryBelowWhichAHeroIsNotRatedAgainstAGuardian: 3,
+    theRatingAGuardianOfModeratePowerAdds: 12,
+    theRatingAGuardianOfPowerfulPowerAdds: 28,
+    theRatingAGuardianOfLegendaryPowerAdds: 44,
+    theHitPointsAGuardianOfNoWrittenHitPointsIsRatedAt: 10,
+    theMarginOfRatingAHeroNeedsOverAGuardian: 1.5,
+  },
+  /** When a bot hero rests, how many casts he plans and when he drills or researches in his free phases (runBotActions, bots/spellcraft.ts). */
+  spellcraftFreePhases: {
+    theShareOfHisHitPointsBelowWhichAHeroRestsInHisFreePhases: 0.6,
+    theMostCastsAHeroPlansInATurn: 4,
+    theLandUnitsFromWhichACommanderAlwaysDrillsTheHost: 5,
+    theChanceAScholarWithSageToGrowResearchesInsteadOfPractising: 0.5,
+  },
+  /** What a province is worth as a spy's target, and what the way to it costs (botSpyTarget, bots/spellcraft.ts). */
+  spellcraftSpyTargets: {
+    theMostTurnsSinceASpyLastCalledThatAddToAProvincesWorth: 4,
+    whatEachTurnSinceASpyLastCalledAddsToAProvincesWorth: 2,
+    theWorthEachHopAwayTakesOffAProvinceForASpy: 2,
+    theTurnsAnEnemyGeneralsPlacingCountsForASpy: 3,
+    whatAnEnemyGeneralPlacedInAProvinceAddsToItsWorthForASpy: 5,
+    whatAnEnemyGeneralPlacedInABorderingProvinceAddsToAProvincesWorthForASpy: 2,
+    whatAnEnemyHeroWithUnitsAndNoFigureForHisSkillsAddsToAProvincesWorthForASpy: 4,
+    whatAnEnemyHeroWithNoUnitsAndNoFigureForHisSkillsAddsToAProvincesWorthForASpy: 2,
+    whatARivalsHomeProvinceAddsToItsWorthForASpy: 4,
+    whatAProvinceOfAnEnemyAtWarAddsToItsWorthForASpy: 6,
+  },
 } satisfies TheWeightsOfABotVersion;
 
 /** What each alignment changes in the bots' first version's weights (B-17ac, BOT-W3): its shape is the schema's

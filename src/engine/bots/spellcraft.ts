@@ -63,6 +63,17 @@ import {
   THE_PHASES_OF_A_SEASON,
 } from '../rules-on-plain-values/the-orders-a-hero-gives-in-a-season-and-the-hit-points-he-has-when-his-maximum-is-not-written.ts';
 
+const theCasts = THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.spellcraftCasts;
+const theDuelRating = THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.spellcraftDuelRating;
+const theRaids = THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.spellcraftRaids;
+const theHunts = THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.spellcraftHunts;
+const theCrossTraining = THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.spellcraftCrossTraining;
+const theGuardians = THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.spellcraftGuardians;
+const theFreePhases = THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.spellcraftFreePhases;
+const theSpyTargets = THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.spellcraftSpyTargets;
+const theLairRating = THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.strategyLairRating;
+const thePractice = THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.strategyPractice;
+
 // Its types (plan P1-10b43): each parameter typed as wide as the body's guards, so each guard stays.
 /** A phase's order as the passes read a plan: an order, or a gap the plan holds. */
 type AnOrderAsThePassesReadIt = PhaseOrder | null | undefined;
@@ -207,7 +218,7 @@ export function botCastPlan(
     Object.values(asItsGuardReadsIt(e.skills) ?? {}).reduce((a: number, b) => a + (Number(b) || 0), 0);
   // ── OFFENCE: enemies standing WITH the caster ──
   const armyLeader = [...hereEnemies]
-    .filter((e) => theUnitsOf(e).length >= 2)
+    .filter((e) => theUnitsOf(e).length >= theCasts.theUnitsAnEnemyHeroLeadsFromWhichHeIsTheHostLeaderToCastAStormOn)
     .sort((a, b) => theUnitsOf(b).length - theUnitsOf(a).length)[0];
   if (armyLeader)
     push(
@@ -217,7 +228,10 @@ export function botCastPlan(
       'Cast Telekinetic Storm on ' + armyLeader.name,
     );
   const juiciest = [...hereEnemies].sort(
-    (a, b) => (b.isKing ? 100 : 0) + skillTotal(b) - ((a.isKing ? 100 : 0) + skillTotal(a)),
+    (a, b) =>
+      (b.isKing ? theCasts.theWorthOfAnEnemyKingWhenTheEnemyToCastAtIsPicked : 0) +
+      skillTotal(b) -
+      ((a.isKing ? theCasts.theWorthOfAnEnemyKingWhenTheEnemyToCastAtIsPicked : 0) + skillTotal(a)),
   )[0];
   // 2026-09-29 (Toby): CURSE THE GENERAL — every skill halved for the rest of the turn, Tactical included, so a
   // host whose commander is cursed in Spring fights the rest of the year at a fraction of its battle multiplier.
@@ -251,7 +265,7 @@ export function botCastPlan(
   const plagueT = withArmies.find((N) => theMarksOn(N)._flood) ?? withArmies[0];
   if (plagueT) push('necromancy', theNameOfTheSpell('plague'), plagueT.id, 'Cast Plague on ' + plagueT.name);
   const rich = [...enemyProvs].sort((a, b) => (b.tax || 0) - (a.tax || 0))[0];
-  if (rich && (rich.tax || 0) >= 4)
+  if (rich && (rich.tax || 0) >= theCasts.theTaxFromWhichAnEnemyProvinceIsWorthAnEarthquake)
     push('elemental', theNameOfTheSpell('earthquake'), rich.id, 'Cast Earthquake on ' + rich.name);
   // ── CHARM: a wandering hero here is a free hire; a lone enemy hero can be turned for the turn ──
   const wanderer = charsIn(prov).find(
@@ -406,11 +420,11 @@ export function botDuelRating(c: Character) {
   const hp = asItsGuardReadsIt(c.hp) ?? (c.maxHp || THE_HIT_POINTS_A_HERO_HAS_WHEN_HIS_MAXIMUM_IS_NOT_WRITTEN);
   return (
     hp +
-    (Number(s.melee) || 0) * 6 +
-    (Number(s.archery) || 0) * 4 +
-    bm * 4 +
+    (Number(s.melee) || 0) * theDuelRating.whatEachLevelOfMeleeAddsToAHerosDuelRating +
+    (Number(s.archery) || 0) * theDuelRating.whatEachLevelOfArcheryAddsToAHerosDuelRating +
+    bm * theDuelRating.whatEachLevelOfElementalNecromancyAndPsychicAddsToAHerosDuelRating +
     tb +
-    (asItsGuardReadsIt(c.items) ?? []).length * 3
+    (asItsGuardReadsIt(c.items) ?? []).length * theDuelRating.whatEachItemAHeroCarriesAddsToHisDuelRating
   );
 }
 // Nearest at-war enemy province worth raiding (rich, or holding enemy characters/armies) within
@@ -431,11 +445,21 @@ export function botRaidTarget(
     if (b?.owner == null || b.owner === pi || botRelationRaw(G, pi, b.owner) !== THE_STATES_TWO_REALMS_STAND_IN.atWar)
       return;
     const chars = botVisibleCharsIn(G, pi, P).filter((x) => x.player === b.owner);
-    const value = (b.tax || 0) + chars.reduce((s, e) => s + (e.isKing ? 12 : 6) + theUnitsOf(e).length * 2, 0);
-    if (value < 4) return;
+    const value =
+      (b.tax || 0) +
+      chars.reduce(
+        (s, e) =>
+          s +
+          (e.isKing
+            ? theRaids.theWorthOfAnEnemyKingStandingInAProvinceToRaid
+            : theRaids.theWorthOfAnEnemyHeroWhoIsNotAKingStandingInAProvinceToRaid) +
+          theUnitsOf(e).length * theRaids.theWorthEachUnitOfAnEnemyHeroAddsToAProvinceToRaid,
+        0,
+      );
+    if (value < theRaids.theLeastWorthOfAProvinceToRaid) return;
     const d = botPathLenAny(G, from, P.id, maxD);
     if (d == null) return;
-    const sc = value - d * 2;
+    const sc = value - d * theRaids.theWorthEachHopOfTheWayTakesOffAProvinceToRaid;
     if (!best || sc > best.sc) best = { P, d, sc };
   });
   return best;
@@ -502,7 +526,10 @@ export function botHuntTarget(
   duelSim:
     ((hunter: Character, quarry: Character, rounds: number) => ADuelsForecast | null | undefined) | null | undefined,
 ) {
-  if (!(Number(asItsGuardReadsIt(c.skills)?.melee) >= 3 || Number(asItsGuardReadsIt(c.skills)?.archery) >= 3))
+  if (!(
+    Number(asItsGuardReadsIt(c.skills)?.melee) >= theHunts.theLevelOfMeleeOrArcheryFromWhichAHeroHuntsEnemyHeroes ||
+    Number(asItsGuardReadsIt(c.skills)?.archery) >= theHunts.theLevelOfMeleeOrArcheryFromWhichAHeroHuntsEnemyHeroes
+  ))
     return null;
   const mine = botDuelRating(c);
   const from = G.world.provinces[c.location];
@@ -520,16 +547,25 @@ export function botHuntTarget(
     // a quarry must be one this realm can SEE right now — the same rule that builds a human's
     // Encounter Character dropdown (enemyCharVisibleTo). Bots were hunting heroes across the map by
     // reading their true position out of the game state.
-    // Sept 2026 (Toby: track down enemy heroes): a hero seen unarmed within the last two turns is stalked to the
-    // province he was last seen in even when out of sight now — the hunter walks there and lies in wait.
+    // Sept 2026 (Toby: track down enemy heroes): an unarmed hero placed lately (the hunts' weight of turns) is
+    // stalked to the province of that placing — the hunter walks there and lies in wait.
     const seen = botSeesChar(G, pi, e);
     const sighting = I.heroes[e.id];
-    const mem = !seen && sighting && (G.turn || 0) - sighting.turn <= 2 ? sighting : null;
+    const mem =
+      !seen &&
+      sighting &&
+      (G.turn || 0) - sighting.turn <= theHunts.theTurnsAnEnemyHerosLastPlacingDrawsAHunterToItsProvince
+        ? sighting
+        : null;
     if (!seen && !mem) return;
     if (mem && (theUnitsOf(e).length > 0 || mem.provId === from.id)) return;
     if (e.isKing && !c.isKing) return;
     if (theHerosInvisibilityHidesHimNow(e, G.turn)) return;
-    if (mine < botDuelRating(botAssumedChar(G, pi, e)) * 1.2) return; // cheap pre-filter, on known skills only
+    if (
+      mine <
+      botDuelRating(botAssumedChar(G, pi, e)) * theHunts.theMarginOfRatingAHunterNeedsOverAnEnemyHeroToConsiderHim
+    )
+      return; // cheap pre-filter, on the assumed skills only
     const loc = mem ? mem.provId : e.location; // mem is null for a quarry in sight, and there for one out of it
     const d = botPathLenAny(G, from, loc, maxD);
     if (d == null) return;
@@ -539,25 +575,35 @@ export function botHuntTarget(
       loc,
       mem: !!mem,
       sc:
-        (e.isKing ? 40 : 10) +
+        (e.isKing ? theHunts.theWorthOfAnEnemyKingAsAQuarry : theHunts.theWorthOfAnEnemyHeroWhoIsNotAKingAsAQuarry) +
         Object.values(asItsGuardReadsIt(e.skills) ?? {}).reduce((a: number, b) => a + (Number(b) || 0), 0) -
-        d * 2 -
-        (mem ? 4 : 0),
+        d * theHunts.theWorthEachHopAwayTakesOffAQuarry -
+        (mem ? theHunts.theWorthAQuarryFollowedByTrailTakesOffItsRank : 0),
     });
   });
   cands.sort((a, b) => b.sc - a.sc);
   // Forecast the top few on the engine's duel model and take the best bet: a kill is the prize, a
-  // quarry that flees costs nothing, being felled is what we refuse (<=20%). Without a forecaster
+  // quarry that flees costs nothing, being felled is what we refuse (a weight). Without a forecaster
   // (module-level callers) fall back to a stiff rating margin.
   let best: AQuarry | null = null;
-  for (const cand of cands.slice(0, 5)) {
+  for (const cand of cands.slice(0, theHunts.theMostQuarriesAHunterForecastsADuelWith)) {
     if (typeof duelSim === 'function') {
-      const f = duelSim(c, botAssumedChar(G, pi, cand.e), 24);
-      if (!f || f.felled > 0.1 || f.win < 0.4) continue;
-      cand.forecast = f; // Sept 2026 (review II A3): a tenth, not a fifth
-      cand.bet = f.win * 10 - f.felled * 20 + (cand.e.isKing ? 4 : 0) - cand.d;
+      const f = duelSim(c, botAssumedChar(G, pi, cand.e), theHunts.theRoundsAHuntersDuelIsForecastOver);
+      if (
+        !f ||
+        f.felled > theHunts.theMostChanceOfBeingFelledAHunterAcceptsInAForecastDuel ||
+        f.win < theHunts.theLeastChanceOfWinningAHunterAcceptsInAForecastDuel
+      )
+        continue;
+      cand.forecast = f; // Sept 2026 (review II A3): a low weight, not a high one
+      cand.bet =
+        f.win * theHunts.whatAWinningChanceOfOneAddsToAHuntsBet -
+        f.felled * theHunts.whatAFelledChanceOfOneTakesOffAHuntsBet +
+        (cand.e.isKing ? theHunts.whatAnEnemyKingAddsToAHuntsBet : 0) -
+        cand.d;
     } else {
-      if (mine < botDuelRating(botAssumedChar(G, pi, cand.e)) * 1.5) continue;
+      if (mine < botDuelRating(botAssumedChar(G, pi, cand.e)) * theHunts.theMarginOfRatingAHunterNeedsWithoutAForecast)
+        continue;
       cand.bet = cand.sc;
     }
     if (!best || cand.bet > Number(best.bet)) best = cand; // a quarry kept holds its bet
@@ -618,16 +664,24 @@ export function botCrossTrainSkill(G: GameState, c: Character, pi: number) {
   let bestSkill: string | null = null,
     bestLvl = 0;
   // Sept 2026 (Toby): the realm's thin craft skills (Sage first, then Spy / Thief / Explorer) outrank a
-  // strong fighting mentor while fewer than two characters hold them at 2+, so a court cross-trains
+  // strong fighting mentor while too few characters hold them (both counts are weights), so a court cross-trains
   // Sage rather than converging on Melee every year. Deterministic from realm state, so every member
   // of the cluster still picks the same focus.
-  const NEED_SKILLS: Readonly<Record<string, number>> = { sage: 3, spy: 2, thief: 2, explorer: 2 };
+  const NEED_SKILLS: Readonly<Record<string, number>> = {
+    sage: theCrossTraining.whatAThinSageSkillAddsToACrossTrainingFocus,
+    spy: theCrossTraining.whatAThinSpySkillAddsToACrossTrainingFocus,
+    thief: theCrossTraining.whatAThinThiefSkillAddsToACrossTrainingFocus,
+    explorer: theCrossTraining.whatAThinExplorerSkillAddsToACrossTrainingFocus,
+  };
   const need: Partial<Record<string, number | undefined>> = {};
   Object.keys(NEED_SKILLS).forEach((k) => {
     const n = theCharactersOf(G).filter(
-      (x) => x?.alive && x.player === pi && (Number(theSkillsByName(x)[k]) || 0) >= 2,
+      (x) =>
+        x?.alive &&
+        x.player === pi &&
+        (Number(theSkillsByName(x)[k]) || 0) >= theCrossTraining.theLevelOfACraftAtWhichAHeroHoldsItForTheCourt,
     ).length;
-    need[k] = n < 2 ? NEED_SKILLS[k] : 0;
+    need[k] = n < theCrossTraining.theHoldersOfACraftFromWhichTheCourtWantsNoMore ? NEED_SKILLS[k] : 0;
   });
   for (const sk of SKILLS) {
     let mx = 0,
@@ -874,7 +928,7 @@ export function botTitleFocusSkill(c: Character, titles: readonly string[] | nul
 // its gold hoard and Monster-Bane merit and toughens the hero — but a hero can DIE, so bots need a
 // real winnability gate (prior sessions staged Search for exactly this reason). botCanBeatGuardian
 // rates the hero (max HP + combat skills) against the guardian (HP + a power-tier surcharge) and
-// demands a clear 1.5× edge. This encodes "know the difficulty of lairs" and ties to item 1: as a
+// demands a clear edge (a weight). This encodes "know the difficulty of lairs" and ties to item 1: as a
 // hero cross- trains up, ever-tougher guardians come within reach. botBeatableLair returns the
 // richest beatable, uncleared, non-ritual lair standing in the hero's own province.
 export function botCanBeatGuardian(
@@ -893,25 +947,29 @@ export function botCanBeatGuardian(
     return Number(r?.band) >= 101;
   } // no guardian → trivially clearable
   const sk = asItsGuardReadsIt(c.skills) ?? {};
-  // don't send heroes into lairs until they're real fighters: require melee 3 OR archery 3 before
-  // attempting ANY guardian. (Softer combat-skill≥1 was letting fresh heroes die.)
-  if ((Number(sk.melee) || 0) < 3 && (Number(sk.archery) || 0) < 3) return false;
+  // don't send heroes into lairs until they're real fighters: require a level of Melee OR Archery (a weight)
+  // before attempting ANY guardian. (Softer combat-skill≥1 was letting fresh heroes die.)
+  if (
+    (Number(sk.melee) || 0) < theGuardians.theLevelOfMeleeOrArcheryBelowWhichAHeroIsNotRatedAgainstAGuardian &&
+    (Number(sk.archery) || 0) < theGuardians.theLevelOfMeleeOrArcheryBelowWhichAHeroIsNotRatedAgainstAGuardian
+  )
+    return false;
   const battleMagic = (Number(sk.elemental) || 0) + (Number(sk.necromancy) || 0) + (Number(sk.psychic) || 0); // can also blast the monster in the encounter
   const POWER: Readonly<Partial<Record<string, number>>> = {
     '': 0,
     Weak: 0,
-    Moderate: 12,
-    Powerful: 28,
-    Legendary: 44,
+    Moderate: theGuardians.theRatingAGuardianOfModeratePowerAdds,
+    Powerful: theGuardians.theRatingAGuardianOfPowerfulPowerAdds,
+    Legendary: theGuardians.theRatingAGuardianOfLegendaryPowerAdds,
   }; // skills on the 1–9 ladder + passives — demand more of a bot hero
-  const monRating = (m.hp || 10) + (POWER[m.power] ?? 0);
+  const monRating = (m.hp || theGuardians.theHitPointsAGuardianOfNoWrittenHitPointsIsRatedAt) + (POWER[m.power] ?? 0);
   const charRating =
     (c.maxHp || THE_HIT_POINTS_A_HERO_HAS_WHEN_HIS_MAXIMUM_IS_NOT_WRITTEN) +
-    (Number(sk.melee) || 0) * 6 +
-    (Number(sk.tactical) || 0) * 3 +
-    (Number(sk.archery) || 0) * 2 +
-    battleMagic * 4;
-  return charRating >= monRating * 1.5; // conservative — demand a clear edge (deaths are permanent)
+    (Number(sk.melee) || 0) * theLairRating.whatEachLevelOfMeleeAddsToAHeroesLairRating +
+    (Number(sk.tactical) || 0) * theLairRating.whatEachLevelOfTacticalAddsToAHeroesLairRating +
+    (Number(sk.archery) || 0) * theLairRating.whatEachLevelOfArcheryAddsToAHeroesLairRating +
+    battleMagic * theLairRating.whatEachLevelOfElementalNecromancyAndPsychicAddsToAHeroesLairRating;
+  return charRating >= monRating * theGuardians.theMarginOfRatingAHeroNeedsOverAGuardian; // conservative — demand a clear edge (deaths are permanent)
 }
 export function botBeatableLair(G: GameState, c: Character) {
   return botBeatableLairIn(G, c, G.world.provinces[c.location]);
@@ -985,26 +1043,29 @@ export function runBotActions(G: GameState, botIdxSet: ReadonlySet<number> | nul
       .forEach((c) => {
         const maxHp = c.maxHp || THE_HIT_POINTS_A_HERO_HAS_WHEN_HIS_MAXIMUM_IS_NOT_WRITTEN,
           hp = asItsGuardReadsIt(c.hp) ?? maxHp;
-        if (hp < maxHp * 0.6) {
+        if (hp < maxHp * theFreePhases.theShareOfHisHitPointsBelowWhichAHeroRestsInHisFreePhases) {
           fill(c.id, { action: 'rest', target: '', extra: '', desc: 'Rest & heal' });
           return;
         }
-        // a commander of a host (5+ land/air units) always drills it: Practice Tactical raises the
-        // skill AND promotes unit quality (and at Tactical 5 still drills). 3-4 units: drill too
+        // a commander of a host (enough land/air units) always drills it: Practice Tactical raises the
+        // skill AND promotes unit quality (and at Tactical 5 still drills). fewer units: drill too
         // unless the co-located cross-training group is converging on a different skill (mentor gains
         // are guaranteed).
         const _landUnits = theUnitsWithGapsOf(c).filter(
           (a) => a != null && !BOT_SEA_ALL.has(a.type) && !a._isSkeletal,
         ).length;
         const _drillPick =
-          _landUnits >= 5
+          _landUnits >= theFreePhases.theLandUnitsFromWhichACommanderAlwaysDrillsTheHost
             ? 'tactical'
-            : _landUnits >= 3 && (Number(asItsGuardReadsIt(c.skills)?.tactical) || 0) < 5
+            : _landUnits >= thePractice.theLandUnitsFromWhichACommanderDrillsTactical &&
+                (Number(asItsGuardReadsIt(c.skills)?.tactical) || 0) < 5
               ? 'tactical'
               : null;
         // Action-phase spells: the full ordered cast plan (offence, buffs, defence, resurrection,
         // economy) fills the free phases; whatever remains is practice / research / exploration.
-        const _castPlan = botCastPlan(G, pi, c, G.world.provinces[c.location], { max: 4 });
+        const _castPlan = botCastPlan(G, pi, c, G.world.provinces[c.location], {
+          max: theFreePhases.theMostCastsAHeroPlansInATurn,
+        });
         const castOrder = _castPlan[0] ?? null;
         const OFFENSIVE_CAST = new Set([
           theNameOfTheSpell('curse'),
@@ -1017,10 +1078,14 @@ export function runBotActions(G: GameState, botIdxSet: ReadonlySet<number> | nul
         ]);
         // Sept 2026: discoveries now come from the Research order, not Practice Sage. A bot scholar
         // (Sage 1+) whose pick is Sage researches instead — always once Sage is maxed at 5, otherwise
-        // half the time, so the skill still grows.
+        // at a weight's chance, so the skill still grows.
         const botSageOrResearch = (sk: string | null | undefined): PhaseOrder => {
           const sg = Number(asItsGuardReadsIt(c.skills)?.sage) || 0;
-          if (sk === 'sage' && sg >= 1 && (sg >= 5 || kcRng() < 0.5))
+          if (
+            sk === 'sage' &&
+            sg >= 1 &&
+            (sg >= 5 || kcRng() < theFreePhases.theChanceAScholarWithSageToGrowResearchesInsteadOfPractising)
+          )
             return { action: 'research', target: '', extra: '', desc: 'Research' };
           return sk
             ? { action: 'practice', target: sk, extra: '', desc: 'Practice ' + theLabelOf(sk) }
@@ -1030,7 +1095,7 @@ export function runBotActions(G: GameState, botIdxSet: ReadonlySet<number> | nul
         // practice — Practice is the last resort, not the default (a host's commander still drills it).
         const _here = G.world.provinces[c.location];
         const _exploreHere =
-          _landUnits < 3 &&
+          _landUnits < thePractice.theLandUnitsFromWhichACommanderDrillsTactical &&
           !botRoleTrainSkill(c) &&
           _here &&
           _here.terrain !== 'sea' &&
@@ -1041,7 +1106,8 @@ export function runBotActions(G: GameState, botIdxSet: ReadonlySet<number> | nul
         const practiceTail = () => {
           if (_exploreHere) return { ..._exploreHere };
           const sk =
-            ((_landUnits >= 5 ? 'tactical' : null) ?? '') ||
+            ((_landUnits >= theFreePhases.theLandUnitsFromWhichACommanderAlwaysDrillsTheHost ? 'tactical' : null) ??
+              '') ||
             (botRoleTrainSkill(c) ?? '') ||
             (botCrossTrainSkill(G, c, pi) ?? '') ||
             (_drillPick ?? '') ||
@@ -1064,8 +1130,8 @@ export function runBotActions(G: GameState, botIdxSet: ReadonlySet<number> | nul
           );
           return;
         }
-        // the commander of a HOST (5+ land/air units) drills it every spare phase.
-        if (_landUnits >= 5) {
+        // the commander of a HOST (enough land/air units) drills it every spare phase.
+        if (_landUnits >= theFreePhases.theLandUnitsFromWhichACommanderAlwaysDrillsTheHost) {
           fill(c.id, { action: 'practice', target: 'tactical', extra: '', desc: 'Practice Tactical (drill the host)' });
           return;
         }
@@ -1143,19 +1209,25 @@ export function botSpyTarget(
     if (d == null) return;
     const b = botBelief(G, pi, X);
     const home = (asItsGuardReadsIt(G.players) ?? [])[bo]?.homeProvinceId === X.id;
-    const staleness = Math.min(4, (G.turn || 0) - (Number(memo[X.id]) || -99));
+    const staleness = Math.min(
+      theSpyTargets.theMostTurnsSinceASpyLastCalledThatAddToAProvincesWorth,
+      (G.turn || 0) - (Number(memo[X.id]) || -99),
+    );
     let gen = 0;
     {
       const I = botEnemyIntel(G, pi);
       Object.values(I.generals).forEach((r) => {
-        if (botRelationRaw(G, pi, r.player) !== THE_STATES_TWO_REALMS_STAND_IN.atWar || (G.turn || 0) - r.turn > 3)
+        if (
+          botRelationRaw(G, pi, r.player) !== THE_STATES_TWO_REALMS_STAND_IN.atWar ||
+          (G.turn || 0) - r.turn > theSpyTargets.theTurnsAnEnemyGeneralsPlacingCountsForASpy
+        )
           return;
-        if (r.provId === X.id) gen += 5;
+        if (r.provId === X.id) gen += theSpyTargets.whatAnEnemyGeneralPlacedInAProvinceAddsToItsWorthForASpy;
         else
           for (let i = 0; i < 6; i++) {
             const N = botNeighbourProv(G, X, i);
             if (N?.id === r.provId) {
-              gen += 2;
+              gen += theSpyTargets.whatAnEnemyGeneralPlacedInABorderingProvinceAddsToAProvincesWorthForASpy;
               break;
             }
           }
@@ -1164,14 +1236,19 @@ export function botSpyTarget(
     let unknown = 0;
     const inSight: readonly (Character | null | undefined)[] = botVisibleCharsIn(G, pi, X);
     inSight.forEach((e) => {
-      if (e?.player != null && e.player !== pi && botSkillsUnknown(G, pi, e)) unknown += theUnitsOf(e).length ? 4 : 2;
+      if (e?.player != null && e.player !== pi && botSkillsUnknown(G, pi, e))
+        unknown += theUnitsOf(e).length
+          ? theSpyTargets.whatAnEnemyHeroWithUnitsAndNoFigureForHisSkillsAddsToAProvincesWorthForASpy
+          : theSpyTargets.whatAnEnemyHeroWithNoUnitsAndNoFigureForHisSkillsAddsToAProvincesWorthForASpy;
     });
     const sc =
       (Number(b?.tax) || 0) +
-      (home ? 4 : 0) +
-      (botRelationRaw(G, pi, bo) === THE_STATES_TWO_REALMS_STAND_IN.atWar ? 6 : 0) +
-      staleness * 2 -
-      d * 2 +
+      (home ? theSpyTargets.whatARivalsHomeProvinceAddsToItsWorthForASpy : 0) +
+      (botRelationRaw(G, pi, bo) === THE_STATES_TWO_REALMS_STAND_IN.atWar
+        ? theSpyTargets.whatAProvinceOfAnEnemyAtWarAddsToItsWorthForASpy
+        : 0) +
+      staleness * theSpyTargets.whatEachTurnSinceASpyLastCalledAddsToAProvincesWorth -
+      d * theSpyTargets.theWorthEachHopAwayTakesOffAProvinceForASpy +
       gen +
       unknown; // Sept 2026: scout where the enemy's hosts were last seen; learn the skills of whoever stands there
     if (!best || sc > best.sc) best = { X, d, sc };
@@ -1218,12 +1295,16 @@ export function botPracticeFallback(
     botPracticeSkill(c);
   if (!sk) return null;
   const sg = Number(asItsGuardReadsIt(c.skills)?.sage) || 0;
-  if (sk === 'sage' && sg >= 1 && (sg >= 5 || kcRng() < 0.5))
+  if (
+    sk === 'sage' &&
+    sg >= 1 &&
+    (sg >= 5 || kcRng() < theFreePhases.theChanceAScholarWithSageToGrowResearchesInsteadOfPractising)
+  )
     return { action: 'research', target: '', extra: '', desc: 'Research' };
   return { action: 'practice', target: sk, extra: '', desc: 'Practice ' + theLabelOf(sk) };
 }
 // Fill a 5-phase order list. Toby 2026-09-10: a Defend watch is set EARLY (phase 0) and only when
-// it is needed — other crowns met and a hostile host within 2 hexes — so the general answers an
+// it is needed — other crowns met and a hostile host within reach — so the general answers an
 // incursion at the top of the year and still marches to his attacks afterwards (the engine drops a
 // watch the moment a later phase holds a Move). A general with no moves keeps the watch all turn.
 // Before this a Defend was tacked on AFTER the moves, and reacting to a neighbour's skirmish

@@ -1298,6 +1298,144 @@ const TheWeightsOfEconomyMusterAndPracticeSchema = z.object({
   theWorthOfTrainingBesideAComradeOfTheHerosLevelInARefilledPhase: z.number(),
 });
 
+/** Which enemy a bot hero's spells are aimed at (botCastPlan, bots/spellcraft.ts). */
+const TheWeightsOfSpellcraftCastsSchema = z.object({
+  /** An enemy hero in the caster's province who leads this many units or more can be the host leader a Telekinetic Storm is cast on. */
+  theUnitsAnEnemyHeroLeadsFromWhichHeIsTheHostLeaderToCastAStormOn: z.number(),
+  /** An enemy king in the caster's province counts this much more than any other enemy hero when the one to cast Psychic Blast on is ranked, before the levels of his skills. */
+  theWorthOfAnEnemyKingWhenTheEnemyToCastAtIsPicked: z.number(),
+  /** An Earthquake is cast on the richest enemy province in reach only if its tax is at least this much. */
+  theTaxFromWhichAnEnemyProvinceIsWorthAnEarthquake: z.number(),
+});
+
+/** What each part of a hero adds to his rating as a hunter or a quarry (botDuelRating, bots/spellcraft.ts). */
+const TheWeightsOfSpellcraftDuelRatingSchema = z.object({
+  /** Each level of Melee adds this to a hero's rating in a duel, beside his hit points. */
+  whatEachLevelOfMeleeAddsToAHerosDuelRating: z.number(),
+  /** Each level of Archery adds this to a hero's rating in a duel. */
+  whatEachLevelOfArcheryAddsToAHerosDuelRating: z.number(),
+  /** Each level of Elemental, Necromancy and Psychic taken together adds this to a hero's rating in a duel. */
+  whatEachLevelOfElementalNecromancyAndPsychicAddsToAHerosDuelRating: z.number(),
+  /** Each item a hero carries adds this to his rating in a duel. */
+  whatEachItemAHeroCarriesAddsToHisDuelRating: z.number(),
+});
+
+/** What a province is worth to an unarmed hero raiding it, and what the way to it costs (botRaidTarget, bots/spellcraft.ts). */
+const TheWeightsOfSpellcraftRaidsSchema = z.object({
+  /** An enemy king standing in a province adds this to its worth as a raid, beside its tax. */
+  theWorthOfAnEnemyKingStandingInAProvinceToRaid: z.number(),
+  /** Each enemy character standing in a province who is not a king adds this to its worth as a raid. */
+  theWorthOfAnEnemyHeroWhoIsNotAKingStandingInAProvinceToRaid: z.number(),
+  /** Each unit an enemy character leads in a province adds this to its worth as a raid. */
+  theWorthEachUnitOfAnEnemyHeroAddsToAProvinceToRaid: z.number(),
+  /** A province worth less than this as a raid is not raided. */
+  theLeastWorthOfAProvinceToRaid: z.number(),
+  /** Each hop between the raider and a province takes this off its score as a raid. */
+  theWorthEachHopOfTheWayTakesOffAProvinceToRaid: z.number(),
+});
+
+/** Which enemy hero a hero hunts, how long the trail of one is followed and what a hunt is worth (botHuntTarget, bots/spellcraft.ts). */
+const TheWeightsOfSpellcraftHuntsSchema = z.object({
+  /** A hero hunts enemy heroes only once his Melee or his Archery is at this level or more. */
+  theLevelOfMeleeOrArcheryFromWhichAHeroHuntsEnemyHeroes: z.number(),
+  /** An unarmed enemy hero out of the hunter's reach today is followed to the province of his last placing while it is no older than this many turns. */
+  theTurnsAnEnemyHerosLastPlacingDrawsAHunterToItsProvince: z.number(),
+  /** A hunter whose rating is less than this multiple of an enemy hero's does not consider him. */
+  theMarginOfRatingAHunterNeedsOverAnEnemyHeroToConsiderHim: z.number(),
+  /** An enemy king counts this much when the quarries of a hunter are ranked, before his skills. */
+  theWorthOfAnEnemyKingAsAQuarry: z.number(),
+  /** An enemy hero who is not a king counts this much when the quarries of a hunter are ranked, before his skills. */
+  theWorthOfAnEnemyHeroWhoIsNotAKingAsAQuarry: z.number(),
+  /** Each hop between the hunter and a quarry takes this off its rank. */
+  theWorthEachHopAwayTakesOffAQuarry: z.number(),
+  /** A quarry the hunter follows by his trail has this taken off its rank. */
+  theWorthAQuarryFollowedByTrailTakesOffItsRank: z.number(),
+  /** A hunter forecasts a duel with the best ranked quarries, up to this many. */
+  theMostQuarriesAHunterForecastsADuelWith: z.number(),
+  /** A duel with a quarry is forecast over this many rounds. */
+  theRoundsAHuntersDuelIsForecastOver: z.number(),
+  /** A hunter turns down a quarry whose forecast has the hunter felled more often than this. */
+  theMostChanceOfBeingFelledAHunterAcceptsInAForecastDuel: z.number(),
+  /** A hunter turns down a quarry whose forecast has the hunter winning less often than this. */
+  theLeastChanceOfWinningAHunterAcceptsInAForecastDuel: z.number(),
+  /** The forecast chance of winning, as a share of one, is multiplied by this in a hunt's bet. */
+  whatAWinningChanceOfOneAddsToAHuntsBet: z.number(),
+  /** The forecast chance of being felled, as a share of one, is multiplied by this and taken off a hunt's bet. */
+  whatAFelledChanceOfOneTakesOffAHuntsBet: z.number(),
+  /** A quarry who is a king adds this to a hunt's bet. */
+  whatAnEnemyKingAddsToAHuntsBet: z.number(),
+  /** With no duel forecast to ask, a hunter hunts a quarry only if his rating is at least this multiple of the quarry's. */
+  theMarginOfRatingAHunterNeedsWithoutAForecast: z.number(),
+});
+
+/** Which skill a court trains together and which it needs most (botCrossTrainSkill, bots/spellcraft.ts). */
+const TheWeightsOfSpellcraftCrossTrainingSchema = z.object({
+  /** While the court has too few holders of Sage, it adds this to Sage's score when the skill to train together is picked. */
+  whatAThinSageSkillAddsToACrossTrainingFocus: z.number(),
+  /** While the court has too few holders of Spy, it adds this to Spy's score when the skill to train together is picked. */
+  whatAThinSpySkillAddsToACrossTrainingFocus: z.number(),
+  /** While the court has too few holders of Thief, it adds this to Thief's score when the skill to train together is picked. */
+  whatAThinThiefSkillAddsToACrossTrainingFocus: z.number(),
+  /** While the court has too few holders of Explorer, it adds this to Explorer's score when the skill to train together is picked. */
+  whatAThinExplorerSkillAddsToACrossTrainingFocus: z.number(),
+  /** A hero holds a craft for the court at this level or more. */
+  theLevelOfACraftAtWhichAHeroHoldsItForTheCourt: z.number(),
+  /** A court with this many holders of a craft, at the level that counts, adds nothing to its score when the skill to train together is picked. */
+  theHoldersOfACraftFromWhichTheCourtWantsNoMore: z.number(),
+});
+
+/** How a hero rates a lair's guardian and the edge he asks over it (botCanBeatGuardian, bots/spellcraft.ts). */
+const TheWeightsOfSpellcraftGuardiansSchema = z.object({
+  /** A hero whose Melee and Archery are both below this level is not rated against a guardian at all: he is taken not to beat him. */
+  theLevelOfMeleeOrArcheryBelowWhichAHeroIsNotRatedAgainstAGuardian: z.number(),
+  /** A guardian of Moderate power adds this to his hit points when he is rated. */
+  theRatingAGuardianOfModeratePowerAdds: z.number(),
+  /** A guardian of Powerful power adds this to his hit points when he is rated. */
+  theRatingAGuardianOfPowerfulPowerAdds: z.number(),
+  /** A guardian of Legendary power adds this to his hit points when he is rated. */
+  theRatingAGuardianOfLegendaryPowerAdds: z.number(),
+  /** A guardian with no hit points written is rated as if he had this many. */
+  theHitPointsAGuardianOfNoWrittenHitPointsIsRatedAt: z.number(),
+  /** A hero is taken to beat a guardian only if his rating is at least this multiple of the guardian's. */
+  theMarginOfRatingAHeroNeedsOverAGuardian: z.number(),
+});
+
+/** When a bot hero rests, how many casts he plans and when he drills or researches in his free phases (runBotActions, bots/spellcraft.ts). */
+const TheWeightsOfSpellcraftFreePhasesSchema = z.object({
+  /** A hero with less than this share of his hit points rests in all his free phases. */
+  theShareOfHisHitPointsBelowWhichAHeroRestsInHisFreePhases: z.number(),
+  /** A hero plans at most this many casts when he fills his free phases with spells. */
+  theMostCastsAHeroPlansInATurn: z.number(),
+  /** A commander leading this many land or air units or more always drills Tactical in his free phases. */
+  theLandUnitsFromWhichACommanderAlwaysDrillsTheHost: z.number(),
+  /** A scholar whose pick is Sage and whose Sage is below the top level researches instead with this chance. */
+  theChanceAScholarWithSageToGrowResearchesInsteadOfPractising: z.number(),
+});
+
+/** What a province is worth as a spy's target, and what the way to it costs (botSpyTarget, bots/spellcraft.ts). */
+const TheWeightsOfSpellcraftSpyTargetsSchema = z.object({
+  /** The turns since a spy last called at a province add to its worth, up to this many turns. */
+  theMostTurnsSinceASpyLastCalledThatAddToAProvincesWorth: z.number(),
+  /** Each turn since a spy last called at a province, up to the most that count, adds this to its worth for a spy. */
+  whatEachTurnSinceASpyLastCalledAddsToAProvincesWorth: z.number(),
+  /** Each hop between the spy and a province takes this off its worth for a spy. */
+  theWorthEachHopAwayTakesOffAProvinceForASpy: z.number(),
+  /** An enemy general at war adds to the worth of the province of his placing only while it is no older than this many turns. */
+  theTurnsAnEnemyGeneralsPlacingCountsForASpy: z.number(),
+  /** An enemy general at war placed in a province adds this to its worth for a spy. */
+  whatAnEnemyGeneralPlacedInAProvinceAddsToItsWorthForASpy: z.number(),
+  /** An enemy general at war placed in a province next to it adds this to its worth for a spy. */
+  whatAnEnemyGeneralPlacedInABorderingProvinceAddsToAProvincesWorthForASpy: z.number(),
+  /** Each enemy hero leading units, with no figure for his skills, standing in a province adds this to its worth for a spy. */
+  whatAnEnemyHeroWithUnitsAndNoFigureForHisSkillsAddsToAProvincesWorthForASpy: z.number(),
+  /** Each enemy hero leading no units, with no figure for his skills, standing in a province adds this to its worth for a spy. */
+  whatAnEnemyHeroWithNoUnitsAndNoFigureForHisSkillsAddsToAProvincesWorthForASpy: z.number(),
+  /** A province that is a rival's home adds this to its worth for a spy. */
+  whatARivalsHomeProvinceAddsToItsWorthForASpy: z.number(),
+  /** A province whose owner is at war with the realm adds this to its worth for a spy. */
+  whatAProvinceOfAnEnemyAtWarAddsToItsWorthForASpy: z.number(),
+});
+
 /** A bot version's weights: what a unit of each kind of result is worth to it, keyed by the kind, never by the
  *  effect. */
 export const TheWeightsOfABotVersionSchema = z.object({
@@ -1352,6 +1490,14 @@ export const TheWeightsOfABotVersionSchema = z.object({
   springPassSafeStepAndSecondFront: TheWeightsOfSpringPassSafeStepAndSecondFrontSchema,
   tuningOfAnAlignment: TheWeightsOfATuningOfAnAlignmentSchema,
   economyMusterAndPractice: TheWeightsOfEconomyMusterAndPracticeSchema,
+  spellcraftCasts: TheWeightsOfSpellcraftCastsSchema,
+  spellcraftDuelRating: TheWeightsOfSpellcraftDuelRatingSchema,
+  spellcraftRaids: TheWeightsOfSpellcraftRaidsSchema,
+  spellcraftHunts: TheWeightsOfSpellcraftHuntsSchema,
+  spellcraftCrossTraining: TheWeightsOfSpellcraftCrossTrainingSchema,
+  spellcraftGuardians: TheWeightsOfSpellcraftGuardiansSchema,
+  spellcraftFreePhases: TheWeightsOfSpellcraftFreePhasesSchema,
+  spellcraftSpyTargets: TheWeightsOfSpellcraftSpyTargetsSchema,
 });
 /** A bot version's weights, as its weights file holds them: every kind, and in each every name, each a number. */
 export type TheWeightsOfABotVersion = z.infer<typeof TheWeightsOfABotVersionSchema>;
