@@ -346,7 +346,7 @@ export const THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION = {
   /** What draws a conjurer to a province to raise a host in and a king to a province to consecrate (botProvUndefended, botInfiltrateTarget, botConsecrateTarget, bots/missions.ts). */
   missionsInfiltration: {
     theTaxBelowWhichUnownedGroundCountsAsEmpty: 3,
-    theGravesCountedForAProvinceWhoseGravesAreKnownOnlyInPart: 2,
+    theGravesCountedForAProvinceInPlaceOfAnExactCount: 2,
     theWorthOfEachPointOfTaxToAnInfiltrationTarget: 2,
     theWorthOfEachNeighbourAtWarToAnInfiltrationTarget: 4,
     theWorthOfEnemyLandToAnInfiltrationTarget: 10,
@@ -388,10 +388,10 @@ export const THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION = {
     theWorthOfASlayerAsTheComradeToGetDuellingKit: 5,
     theMostKitSentToOneComradeInATurn: 2,
   },
-  /** What counts as an allied front, how long a recorded host counts, the margin a host asks of a foe's host and the slayer's ladder of skills (botAllyNear, botRememberedHostAt, botHostMargin, botSlayerTrainSkill, botRumourAffordable, botLairTiers, bots/missions.ts). */
+  /** What counts as an allied front, how long an earlier host counts, the margin a host asks of a foe's host and the slayer's ladder of skills (botAllyNear, botHostMargin, botSlayerTrainSkill, botRumourAffordable, botLairTiers, bots/missions.ts). */
   missionsAlliesAndLairs: {
     theUnitsAnAlliedHostMustLeadToCountAsAnAlliedFront: 3,
-    theTurnsARecordedHostStillCountsAgainstATarget: 3,
+    theTurnsAnEarlierHostStillCountsAgainstATarget: 3,
     theMostMarginAHostAsksOfAFoesHost: 2,
     theMarginAHostAsksOfAFoesColumnAtOrBelowTheMarginsThreshold: 1.5,
     theMarginEachUnitBeyondTheMarginsThresholdAddsToWhatAHostAsks: 0.05,
