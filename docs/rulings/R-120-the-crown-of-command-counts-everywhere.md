@@ -10,7 +10,7 @@ it: the battle's Druid check (how well a commander leads beasts and other races'
 card, and the spells he may cast. A hero beside the wearer leads his units as if his Druid were a level higher, as his
 army card already showed. The Crown is counted where its wearer stands when each thing happens: if the wearer has left
 the province before the battle or the cast, the hero gets no benefit from it then, extra casts included. The battle's
-Druid check reads a commander's Druid as every rule counts it, still counted to 5 there.
+Druid check reads a commander's Druid as every rule counts it, halved whole under a battle's Curse ([R-159](R-159-a-curse-in-battle-halves-a-master-druids-whole-druid.md)).
 
 The question was: a hero beside the Crown's wearer has his Druid mastery and army card counting the Crown, but in
 battle his beasts fought as if it weren't there, and the order form offered fewer casts than the turn allowed. Option
