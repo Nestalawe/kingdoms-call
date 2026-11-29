@@ -840,3 +840,35 @@ export const THE_EFFECTS_EVERY_COPY_IN_PLAY_TAKES_FROM_ITS_ROW: readonly MagicIt
   'army-bonus',
   'home-defence-bonus',
 ];
+
+/** An effect a true copy of a row carried in an older build: the effect's fields as the copy holds them. */
+export interface AnOlderEffectATrueCopyOfARowCarried {
+  readonly stat: string;
+  readonly bonus?: number;
+  readonly pc?: { readonly ward: string; readonly pct: number };
+}
+
+/** The older effects a true copy of a row on THE_EFFECTS_EVERY_COPY_IN_PLAY_TAKES_FROM_ITS_ROW has carried, by the
+ *  row's name: a copy found by its name takes its row's effect and words (migrateItemTiers) only when its own effect
+ *  is its row's today or one listed here. A row not listed has had one effect in every build. A copy carrying any
+ *  other effect is another item's power under a look-alike name (from 11 to 24 September 2026 the top-up pass made
+ *  its names from other items), and is left as it was dealt. Each shape's dates are the builds that dealt it. */
+export const THE_OLDER_EFFECTS_THE_TRUE_COPIES_OF_A_ROW_HAVE_CARRIED: Readonly<
+  Partial<Record<string, readonly AnOlderEffectATrueCopyOfARowCarried[]>>
+> = {
+  // the second wind, from 25 September to 27 November 2026 (then the shrug-off, R-153)
+  'Ring of the Unbroken Pulse': [{ stat: 'pc', pc: { ward: 'secondWind', pct: 15 } }],
+  'Great Helm of the Deathless': [{ stat: 'pc', pc: { ward: 'secondWind', pct: 20 } }],
+  // +3 from 4 to 12 July 2026, +2 from 16 July to 11 September 2026 (then +4, R-148)
+  'Battle Standard': [
+    { stat: 'armyBonus', bonus: 3 },
+    { stat: 'armyBonus', bonus: 2 },
+  ],
+  // +3 from 1 to 21 August 2026, +5 from 22 August to 11 September 2026 (then +6, R-148)
+  'Standard of the Nine Legions': [
+    { stat: 'armyBonus', bonus: 3 },
+    { stat: 'armyBonus', bonus: 5 },
+  ],
+  // the older power's name, from 4 July to 11 September 2026 (then promoteAll, R-191)
+  "Philosopher's Stone": [{ stat: 'massPromote', bonus: 1 }],
+};

@@ -5,7 +5,10 @@ import {
   THE_TEMPER_A_HERO_OF_NO_TEMPER_FIGHTS_WITH,
   _VARIANT_BANK,
 } from '../../content/kingdoms-call-data.ts';
-import { THE_EFFECTS_EVERY_COPY_IN_PLAY_TAKES_FROM_ITS_ROW } from '../../content/magic-item-effects-their-names-numbers-and-words.ts';
+import {
+  THE_EFFECTS_EVERY_COPY_IN_PLAY_TAKES_FROM_ITS_ROW,
+  THE_OLDER_EFFECTS_THE_TRUE_COPIES_OF_A_ROW_HAVE_CARRIED,
+} from '../../content/magic-item-effects-their-names-numbers-and-words.ts';
 import { SKILL_LABELS } from '../army-tables.ts';
 import { theEffectsAnItemCarries } from '../rules-on-plain-values/the-effects-a-held-item-carries.ts';
 import { HOARD_CATEGORIES } from './hoard-categories.ts';
@@ -518,6 +521,30 @@ export const _VARIANT_EPITHETS = [
   });
 })();
 
+/** Two effects alike: the same fields, each of the same value (a nested field's compared the same way), in any order. */
+function theSameEffect(one: unknown, other: unknown): boolean {
+  if (one === other) return true;
+  if (typeof one !== 'object' || typeof other !== 'object' || one === null || other === null) return false;
+  const ones = Object.entries(one);
+  const others = new Map<string, unknown>(Object.entries(other));
+  return (
+    ones.length === others.size &&
+    ones.every(([field, value]) => others.has(field) && theSameEffect(value, others.get(field)))
+  );
+}
+
+/** A true copy of its row: its own effect is its row's today, or one THE_OLDER_EFFECTS_THE_TRUE_COPIES_OF_A_ROW_HAVE_CARRIED
+ *  names for the row. Another effect is another item's power under a look-alike name (the top-up pass made its names
+ *  from other items from 11 to 24 September 2026). */
+function aTrueCopyOfItsRow(copy: AnItemAsTheUpgradeReadsIt, row: AnItemOfTheTreasury) {
+  return (
+    theSameEffect(copy.effect, row.effect) ||
+    (THE_OLDER_EFFECTS_THE_TRUE_COPIES_OF_A_ROW_HAVE_CARRIED[row.name] ?? []).some((older) =>
+      theSameEffect(copy.effect, older),
+    )
+  );
+}
+
 // Items already sitting in a save carry whatever tier they were given when they were rolled.
 // Re-stamp them from the master table by name on load, so a relic won three turns ago still scores
 // as legendary and a Weak find still reads as Weak. Runs in the save's upgrade at the head of every
@@ -534,20 +561,24 @@ export function migrateItemTiers(gs: TheStateAsTheItemsTiersUpgradeReadsIt | nul
   const fix = (it: AnItemAsTheUpgradeReadsIt | null | undefined) => {
     if (!it?.name) return;
     const m = byName.get(it.name) ?? byName.get(_ITEM_ALT_BASE[it.name]);
-    if (m) {
+    // R-153, R-143, R-149, R-191, R-148, R-150: a copy of an item whose row carries an effect
+    // THE_EFFECTS_EVERY_COPY_IN_PLAY_TAKES_FROM_ITS_ROW names (the Ring, the Helm, a second-wind item, the Crown of
+    // Command, the lancer's, legion's, bowman's, engineer's and siege items, the Philosopher's Stone, the banners and
+    // so an older relic standard, the home-defence items) takes its row's effect and words, whenever it was made: found
+    // by its name, so a Stone dealt before 12 September 2026, whose older power nothing reads, too (an old ritual
+    // site's `lairItems`, in older saves only and not in the schema, isn't walked). Only a true copy of its row: one
+    // carrying another item's power under a look-alike name keeps its effect, words and tier as it was dealt.
+    const takesItsRowsEffect =
+      m && theEffectsAnItemCarries(m).some((slug) => THE_EFFECTS_EVERY_COPY_IN_PLAY_TAKES_FROM_ITS_ROW.includes(slug));
+    const anotherItemsPowerUnderItsName = m && takesItsRowsEffect && !aTrueCopyOfItsRow(it, m);
+    if (m && !anotherItemsPowerUnderItsName) {
       if (it.tier !== m.tier) it.tier = m.tier;
-      // R-153, R-143, R-149, R-191, R-148, R-150: a copy of an item whose row carries an effect
-      // THE_EFFECTS_EVERY_COPY_IN_PLAY_TAKES_FROM_ITS_ROW names (the Ring, the Helm, a second-wind item, the Crown of
-      // Command, the lancer's, legion's, bowman's, engineer's and siege items, the Philosopher's Stone, the banners and
-      // so an older relic standard, the home-defence items) takes its row's effect and words, whenever it was made: found by its name, so a
-      // Stone dealt before 12 September 2026, whose older power nothing reads, too (an old ritual site's `lairItems`,
-      // in older saves only and not in the schema, isn't walked)
-      if (theEffectsAnItemCarries(m).some((slug) => THE_EFFECTS_EVERY_COPY_IN_PLAY_TAKES_FROM_ITS_ROW.includes(slug))) {
+      if (takesItsRowsEffect) {
         if (m.effect) it.effect = { ...m.effect, ...(m.effect.pc ? { pc: { ...m.effect.pc } } : {}) }; // the copy's own, as a minted one's
         if (typeof m.desc === 'string') it.desc = m.desc;
         if (typeof m.lore === 'string') it.lore = m.lore;
       }
-    } else if (!isLegendaryItem(it) && ((it.tier ?? 0) || 1) < itemTierFloor(it)) it.tier = itemTierFloor(it);
+    } else if (!m && !isLegendaryItem(it) && ((it.tier ?? 0) || 1) < itemTierFloor(it)) it.tier = itemTierFloor(it);
     // 2026-10-13 (item 7, Toby): an item rolled before the descriptions named their school with a
     // capital ("casts Charm (Psychic Magic)") carries the old lower-case copy; mend it in place.
     if (typeof it.desc === 'string')
