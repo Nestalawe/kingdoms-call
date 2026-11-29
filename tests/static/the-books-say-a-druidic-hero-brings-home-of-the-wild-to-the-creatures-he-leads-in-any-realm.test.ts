@@ -24,10 +24,19 @@ const THE_JOIN_FORM = 'ui/player/briefing-and-submit.ts';
 /** The words every place says, as a reader sees them. */
 const THE_HEROS_PART = 'the Creatures a Druidic hero leads in any realm';
 
+/** The markup dropped, again until none is left (a tag a first pass would leave behind is dropped too). */
+function withoutItsTags(html: string): string {
+  let text = html;
+  for (let before = ''; before !== text;) {
+    before = text;
+    text = text.replace(/<[^>]*>/g, '');
+  }
+  return text;
+}
+
 /** The words a reader sees: the markup and the join form's bold marks dropped, the spaces made one. */
 const asAReaderSeesIt = (text: string): string =>
-  text
-    .replace(/<[^>]*>/g, '')
+  withoutItsTags(text)
     .split('**')
     .join('')
     .replace(/&mdash;/g, '—')
