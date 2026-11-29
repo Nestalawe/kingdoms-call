@@ -8850,8 +8850,8 @@ export const ALL_MAGIC_ITEMS_P = [
   },
   {
     name: 'Coif of the Ledger-Keeper',
-    desc: 'Tax income +3% (capped with all bonus tax at 5% of base).',
-    lore: "Worn by the reeve who counted every sheaf twice. Tax income +3%, under the realm's ceiling on bonus gold.",
+    desc: "+3g collected each tax season (item tax gold is capped at 5% of your realm's base tax income)",
+    lore: "Worn by the reeve who counted every sheaf twice. +3 gold collected each tax season, under the realm's ceiling on bonus gold.",
     effect: { stat: 'taxBonus', bonus: 3 },
     slot: 'helm',
     tier: 1,
@@ -9002,8 +9002,8 @@ export const ALL_MAGIC_ITEMS_P = [
   },
   {
     name: 'Ring of the Assessor',
-    desc: 'Tax income +3% (capped with all bonus tax at 5% of base).',
-    lore: "Nothing in the realm is worth quite what its owner says, and the ring knows it. Tax income +3%, under the realm's ceiling on bonus gold.",
+    desc: "+3g collected each tax season (item tax gold is capped at 5% of your realm's base tax income)",
+    lore: "Nothing in the realm is worth quite what its owner says, and the ring knows it. +3 gold collected each tax season, under the realm's ceiling on bonus gold.",
     effect: { stat: 'taxBonus', bonus: 3 },
     slot: 'ring',
     tier: 1,
@@ -9125,8 +9125,8 @@ export const ALL_MAGIC_ITEMS_P = [
   },
   {
     name: 'Tally-Sticks of the Reeve',
-    desc: 'Tax income +3% (capped with all bonus tax at 5% of base).',
-    lore: "Notched hazel; nobody has ever successfully argued with them. Tax income +3%, under the realm's ceiling on bonus gold.",
+    desc: "+3g collected each tax season (item tax gold is capped at 5% of your realm's base tax income)",
+    lore: "Notched hazel; nobody has ever successfully argued with them. +3 gold collected each tax season, under the realm's ceiling on bonus gold.",
     effect: { stat: 'taxBonus', bonus: 3 },
     tier: 1,
   },
