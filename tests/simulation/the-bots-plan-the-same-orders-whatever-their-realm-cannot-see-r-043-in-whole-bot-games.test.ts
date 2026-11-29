@@ -89,6 +89,8 @@ interface WhatTheRealmSees {
   unseenNow: ReadonlySet<number>;
   /** Whether its report may show other realms' treasuries (the titles' standings, once public). */
   mayReadTreasuries: boolean;
+  /** The Titles card's race as its view of a world shows it (each title's holder's merit as a share), as text. */
+  theTitlesRaceItSeesIn: (G: State) => string;
   /** The heroes whose skills it learnt by spying (its memory). */
   heroesItSpiedOn: ReadonlySet<number>;
   /** The heroes it sees now (on its map, beside its own, by Clairvoyance). */
@@ -287,14 +289,17 @@ const VARIATIONS: readonly AVariation[] = [
     name: 'B-17i (2)',
     row: 'B-17i',
     at: ['plan'],
+    // every skill of a rival hero not spied on raised but his Spy, which the sight rule reads (as the view does); a
+    // realm-turn whose Titles card's race the change moves is skipped (the race shows a holder's merit as a share)
     apply: ({ G }, s) => {
+      const theRaceBefore = s.theTitlesRaceItSeesIn(G);
       let any = false;
       for (const c of G.characters)
         if (c.alive && c.player != null && c.player !== s.realm && c.skills && !s.heroesItSpiedOn.has(c.id)) {
-          c.skills = Object.fromEntries(Object.entries(c.skills).map(([k, v]) => [k, v + 4]));
+          c.skills = Object.fromEntries(Object.entries(c.skills).map(([k, v]) => [k, k === 'spy' ? v : v + 4]));
           any = true;
         }
-      return any;
+      return any && s.theTitlesRaceItSeesIn(G) === theRaceBefore;
     },
   },
   {
@@ -460,6 +465,7 @@ describe("R-043: a bot plans the same orders whatever its realm can't see", () =
           dark,
           unseenNow,
           mayReadTreasuries: v.titles.public,
+          theTitlesRaceItSeesIn: (state) => JSON.stringify(theView(state).titles.race),
           heroesItSpiedOn: new Set(Object.keys(G.players[r]?.['_spiedHeroSkills'] ?? {}).map(Number)),
           heroesItSeesNow: now,
           heroesItKnows: known,
