@@ -62,6 +62,9 @@
 // then the same for the missions, the specialists, the spellcraft and the first phase (B-06av): an ally's host near, a
 // foe's host by the home, a step to safety, a raid's target, a lair's candidates, a roam, a general remembered by a spy
 // and by a mage (the casts stood in), and a hunter's quarry.
+// Last, a rival realm's gold and discoveries as the bot's realm knows them (B-17i1, R-043): a Thief's Grand Heist weighs
+// a treasury only from the Vaultkeeper's board, a rival host weighs the same whatever his realm's discoveries, a spy
+// goes for any enemy capital in reach; and the forecast fights a rival quarry whose realm holds none.
 import fc from 'fast-check';
 import { describe, expect, test, vi, type MockInstance } from 'vitest';
 import {
