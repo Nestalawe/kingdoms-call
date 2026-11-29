@@ -823,8 +823,9 @@ export type MagicItemEffectSlug = keyof typeof MAGIC_ITEM_EFFECTS_THE_REGISTRY_H
  *  (R-143); the items that lift a kind of company name every unit the battle lifts, and the siege items say the
  *  defenders' fortifications are halved (R-149); the Philosopher's Stone says the skeletal companies are left out, and
  *  one dealt before 12 September 2026 takes the power Use Item works (R-191); an older Standard of the Nine Legions
- *  (+5) gives +6 and an older Battle Standard (+2) +4, and says so (R-148: the ordinary banners' rows are as they were
- *  dealt, so their copies take what they carry). */
+ *  (+5, or +3 before late August 2026) gives +6 and an older Battle Standard (+2, or +3 before 15 July 2026) +4, and
+ *  says so (R-148: the ordinary banners' effect and desc are as they were dealt, so their copies keep what they carry;
+ *  an early Banner of the Free Companies takes the lore it lacked). */
 export const THE_EFFECTS_EVERY_COPY_IN_PLAY_TAKES_FROM_ITS_ROW: readonly MagicItemEffectSlug[] = [
   'a-killing-blow-shrugged-off',
   'second-wind',
