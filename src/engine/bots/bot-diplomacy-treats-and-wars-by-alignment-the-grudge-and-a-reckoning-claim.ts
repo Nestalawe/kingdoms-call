@@ -4,7 +4,7 @@ import {
 } from '../../content/the-relations-between-two-realms-the-three-states-a-pair-stands-in-and-the-treat-declaration.ts';
 import { THE_DIPLOMACY_LADDER } from '../../content/the-diplomacy-ladder-a-mutual-treats-step-a-wars-step-the-overtures-kind-and-the-small-games-alliance-limit.ts';
 import { safeStartLocked } from '../army-tables.ts';
-import { botAlignFriendly } from './intel.ts';
+import { botAlignFriendly, theBotsKeepTheRelationsAsTheTurnBegan } from './intel.ts';
 import { BOT_WAR, botOwnPower, botRivalPower, botWarAssess } from './war.ts';
 import { areAllied, areEnemies, realmHasMet, relationBetween } from '../realms/relations-and-captures.ts';
 import { asItsGuardReadsIt } from '../rules-on-plain-values/a-guarded-value-read-as-it-is-and-a-skill-held-above-nothing.ts';
@@ -46,6 +46,9 @@ export function botDiplomacyTreatsAndWarsByAlignmentTheGrudgeAndAReckoningClaim(
     diploDeclarations[from] = its;
     return its;
   };
+  // the relations as the turn began, kept for the bots' plan (the first call runs before a war without warning is put
+  // in force: its victim learns of it only from its report at the turn's end, B-17h2)
+  theBotsKeepTheRelationsAsTheTurnBegan(turnContext);
   if (safeStartLocked(G, G.turn)) return; // SAFE START: bots make no Treat or declaration before Turn SAFE_START_TURN either
   // ── BOT DIPLOMACY — ALIGNMENT DECIDES ────
   //

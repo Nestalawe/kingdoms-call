@@ -114,6 +114,8 @@ const theBotsSpecialists = await import('../../src/engine/bots/specialists.ts');
 const theBotsSpellcraft = await import('../../src/engine/bots/spellcraft.ts');
 const theBotsStrategy = await import('../../src/engine/bots/strategy.ts');
 const theBotsWar = await import('../../src/engine/bots/war.ts');
+const theBotsDiplomacy =
+  await import('../../src/engine/bots/bot-diplomacy-treats-and-wars-by-alignment-the-grudge-and-a-reckoning-claim.ts');
 const theAlignments =
   await import('../../src/engine/rules-on-plain-values/alignments-and-a-wandering-heros-hire-wage.ts');
 const theTurn = await import('../../src/engine/run-turn.ts');
@@ -307,6 +309,8 @@ const THE_ENGINES_FUNCTIONS_CALLED_BY_NAME = {
   botWarAssess: theBotsWar.botWarAssess,
   botWarBook: theBotsWar.botWarBook,
   botWarPrize: theBotsWar.botWarPrize,
+  botDiplomacyTreatsAndWarsByAlignmentTheGrudgeAndAReckoningClaim:
+    theBotsDiplomacy.botDiplomacyTreatsAndWarsByAlignmentTheGrudgeAndAReckoningClaim,
   emit: theEvents.emit,
   resolveTurn: theTurn.resolveTurn,
 };
@@ -1342,6 +1346,34 @@ describe('The intel and the setup on what no matrix game hands them', () => {
     };
     const seesChar = fn('botSeesChar');
     expect([seesChar(G, 0, rival(2)), seesChar(G, 0, rival(1))]).toEqual([false, true]);
+  });
+  test("a war declared without warning on a bot this turn isn't in its plan's reads until the next turn; the declarer's own war is (B-17h2, R-043)", () => {
+    // Realm 1 (Evil) declares war on realm 0 (a bot) with this turn's orders; the bots' first diplomacy call runs, then
+    // the war is put in force before the plan (the relation set to war, as the turn does). Realm 0 learns of it only
+    // from its report at the turn's end, so its plan reads the pair as the turn began; realm 1 knows its own war.
+    const relations: Record<string, string> = { '0-1': THE_STATES_TWO_REALMS_STAND_IN.neutral };
+    const G = {
+      turn: 5,
+      world: { cols: 1, rows: 1, provinces: [{ id: 0, row: 0, col: 0, owner: 0, terrain: 'plains', tax: 3 }] },
+      players: [{ alignment: 'Good' }, { alignment: 'Evil' }],
+      characters: [],
+      relations,
+    };
+    const diploDeclarations: Raw = { 1: { 0: THE_STATES_TWO_REALMS_STAND_IN.atWar } };
+    const tc = { G, diploDeclarations, _botPlayerIdx: new Set<number>(), _botEncounteredAtStart: {} };
+    const diplomacy = fn('botDiplomacyTreatsAndWarsByAlignmentTheGrudgeAndAReckoningClaim');
+    diplomacy(tc);
+    relations['0-1'] = THE_STATES_TWO_REALMS_STAND_IN.atWar;
+    diplomacy(tc); // the second call, after the phases, keeps the first's
+    const relation = fn('botRelationRaw');
+    expect([relation(G, 0, 1), relation(G, 1, 0), fn('botHasMetPlayers')(G, 0)]).toEqual([
+      THE_STATES_TWO_REALMS_STAND_IN.neutral,
+      THE_STATES_TWO_REALMS_STAND_IN.atWar,
+      false,
+    ]);
+    // the next turn's plan reads the war, from the report of the turn it was declared in
+    G.turn = 6;
+    expect(relation(G, 0, 1)).toBe(THE_STATES_TWO_REALMS_STAND_IN.atWar);
   });
   test("a realm's own ground and its memory with no units listed, a walked province with no guard or defenders listed, a spy's report with no turn", () => {
     const G = {

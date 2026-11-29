@@ -166,6 +166,24 @@ const theRelationsOfTwoOtherRealmsTurned = ({ G }: Context, s: WhatTheRealmSees)
   }
   return any;
 };
+/** The bots' keeper of the relations as the turn began (its first diplomacy call's), from the engine's fresh modules
+ *  (set by the test). */
+const theEngines: { keepTheRelationsAsTheTurnBegan?: (tc: Context) => void } = {};
+/** A war without warning on realm `r` from each other realm not at war with it, as the turn makes one: the relations
+ *  kept as the turn began (the bots' first diplomacy call), then the declaration and the pair set to war (none:
+ *  false). */
+const aWarWithoutWarningOnTheRealm = (tc: Context, s: WhatTheRealmSees) => {
+  theEngines.keepTheRelationsAsTheTurnBegan?.(tc);
+  let any = false;
+  tc.G.players.forEach((p, j) => {
+    const key = `${String(Math.min(s.realm, j))}-${String(Math.max(s.realm, j))}`;
+    if (j === s.realm || p.eliminated || tc.G.relations[key] === 'enemy') return;
+    tc.diploDeclarations[j] = { ...tc.diploDeclarations[j], [s.realm]: THE_DIPLOMACY_LADDER.aWarIsDeclaredAs };
+    tc.G.relations[key] = THE_DIPLOMACY_LADDER.aWarMovesThePairTo;
+    any = true;
+  });
+  return any;
+};
 /** The heroes the B-17g variation moves, by realm (set by its stage). */
 const theHeroesStaged = new Map<number, number[]>();
 
@@ -253,6 +271,7 @@ const VARIATIONS: readonly AVariation[] = [
     },
     apply: (tc, s) => theDeclarationsOfTheOtherRealms(tc, s, true, 'treat'),
   },
+  { name: 'B-17h (4)', row: 'B-17h', at: ['plan'], apply: aWarWithoutWarningOnTheRealm },
   {
     name: 'B-17i (1)',
     row: 'B-17i',
@@ -384,6 +403,8 @@ describe("R-043: a bot plans the same orders whatever its realm can't see", () =
       const theDiplomacy =
         await import('../../src/engine/bots/bot-diplomacy-treats-and-wars-by-alignment-the-grudge-and-a-reckoning-claim.ts');
       const { generateBotSetups } = await import('../../src/engine/bots/setup.ts');
+      const { theBotsKeepTheRelationsAsTheTurnBegan } = await import('../../src/engine/bots/intel.ts');
+      theEngines.keepTheRelationsAsTheTurnBegan = theBotsKeepTheRelationsAsTheTurnBegan;
       const { generateNewGame } = await import('../../src/engine/world/generate.ts');
       const plan =
         thePlan.botRealmsPlanTheTurnConcessionsMovementMusterEconomyActionsSpringOrdersHygieneAndTheReckoning;

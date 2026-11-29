@@ -1,6 +1,10 @@
 import { theMiddleOfTheGarrisonBand } from '../rules-on-plain-values/the-garrison-band-a-neutral-provinces-tax-deals-its-defenders-in.ts';
 import { THE_STATES_TWO_REALMS_STAND_IN } from '../../content/the-relations-between-two-realms-the-three-states-a-pair-stands-in-and-the-treat-declaration.ts';
-import { theStateThePairsEntryHolds } from '../rules-on-plain-values/how-two-realms-stand-the-key-of-the-pair-and-the-state-its-entry-holds.ts';
+import { THE_DIPLOMACY_LADDER } from '../../content/the-diplomacy-ladder-a-mutual-treats-step-a-wars-step-the-overtures-kind-and-the-small-games-alliance-limit.ts';
+import {
+  relKeyOf,
+  theStateThePairsEntryHolds,
+} from '../rules-on-plain-values/how-two-realms-stand-the-key-of-the-pair-and-the-state-its-entry-holds.ts';
 import {
   KC_A_COMMANDERS_TACTICAL_AND_NAVAL_IN_A_BATTLE,
   KC_HEX_DIRS,
@@ -984,13 +988,62 @@ export function botNoteLand(G: GameState, pi: number) {
   p._botLandPrev = land;
   p._botLandSeenTurn = G.turn;
 }
+// ── THE RELATIONS AS THE TURN BEGAN (B-17h2, R-043) ────
+// A war without warning (an Evil or Undead realm's) is put in force before the bots plan, but its victim learns of it
+// only at the turn's end, from its report. So the bots' first diplomacy call, which runs before that war is put in
+// force, keeps the relations as they stood when the turn began, with the turn's declarations (kept in memory, keyed
+// by the game state like the bots' intel, never saved); botRelationRaw reads a pair from them, but where the realm
+// asking (its first realm) declared war on the other this turn: it knows its own war.
+const theRelationsAsTheTurnBegan = new WeakMap<
+  object,
+  {
+    readonly turn: number;
+    readonly relations: Readonly<Partial<Record<string, string>>>;
+    readonly declarationsOfTheTurn: Readonly<Partial<Record<number, Readonly<Partial<Record<string, string>>>>>>;
+  }
+>();
+/** Keeps the relations as they stand now as the turn's start for the bots' reads (once a turn: a later call keeps
+ *  the first). */
+export function theBotsKeepTheRelationsAsTheTurnBegan(turnContext: {
+  readonly G: Pick<GameState, 'relations' | 'turn'>;
+  readonly diploDeclarations: Readonly<Partial<Record<number, Readonly<Partial<Record<string, string>>>>>>;
+}) {
+  const { G, diploDeclarations } = turnContext;
+  if (theRelationsAsTheTurnBegan.get(G)?.turn === G.turn) return;
+  theRelationsAsTheTurnBegan.set(G, {
+    turn: G.turn,
+    relations: { ...(asItsGuardReadsIt(G.relations) ?? {}) },
+    declarationsOfTheTurn: diploDeclarations,
+  });
+}
+/** The relations as realm `pi` knows them: those kept as the turn began, but the pairs its own wars of the turn moved,
+ *  as they stand now (none kept this turn: as they stand now). */
+export function botTheRelationsAsTheRealmKnowsThem(
+  G: Pick<GameState, 'relations'> & { readonly turn?: number | undefined },
+  pi: number,
+): Readonly<Partial<Record<string, string>>> {
+  const now: Readonly<Partial<Record<string, string>>> = asItsGuardReadsIt(G.relations) ?? {};
+  const kept = theRelationsAsTheTurnBegan.get(G);
+  if (!kept || kept.turn !== G.turn) return now;
+  const asItKnowsThem = { ...kept.relations };
+  for (const [b, declared] of Object.entries(kept.declarationsOfTheTurn[pi] ?? {}))
+    if (declared === THE_DIPLOMACY_LADDER.aWarIsDeclaredAs) {
+      const key = relKeyOf(pi, Number(b));
+      asItKnowsThem[key] = now[key];
+    }
+  return asItKnowsThem;
+}
 export function botRelationRaw(
-  G: Pick<GameState, 'relations'>,
+  G: Pick<GameState, 'relations'> & { readonly turn?: number | undefined },
   a: number | null | undefined,
   b: number | null | undefined,
 ) {
   if (a == null || b == null || a === b) return THE_STATES_TWO_REALMS_STAND_IN.neutral;
-  return theStateThePairsEntryHolds(asItsGuardReadsIt(G.relations), a, b);
+  const now = theStateThePairsEntryHolds(asItsGuardReadsIt(G.relations), a, b);
+  const kept = theRelationsAsTheTurnBegan.get(G);
+  if (!kept || kept.turn !== G.turn) return now;
+  if (kept.declarationsOfTheTurn[a]?.[String(b)] === THE_DIPLOMACY_LADDER.aWarIsDeclaredAs) return now;
+  return theStateThePairsEntryHolds(kept.relations, a, b);
 }
 // ── PERSONAL-COMBAT PROVINCE MARKER ────
 // _hadBattleThisTurn drives the map's RED crossed swords and is for ARMY battles only. A personal
