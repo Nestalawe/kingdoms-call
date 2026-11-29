@@ -819,6 +819,26 @@ describe('a hero held by a charm, or new to the realm this turn, is refused the 
     },
   );
 
+  // R-181: a wanderer swayed into the realm by a charm this turn gives no mastery order and no mastery spell in the turn
+  // of the charm, as for a hero hired that turn; from the next turn he is an ordinary hero (the case below the next).
+  test.each([...MASTERIES.map((m) => [m, o(m)] as const), ...MASTERY_SPELLS.map((s) => [s, castOf(s)] as const)])(
+    '%s by a wanderer swayed into the realm by a charm this turn: refused as for a hero who joined this turn, not spent',
+    (_, ord) => {
+      const b = fresh();
+      const c = swayed(b);
+      const calls = standIn(() => {
+        dispatch(b, c, ord, 1);
+      });
+      expect({ calls, told: textOf(b, c), spent: c['_masteryOrderUsed'] }).toEqual({
+        calls: [],
+        told: [
+          `${c.name} has only just joined the realm — a mastery must wait until next turn. The order comes to nothing.`,
+        ],
+        spent: undefined,
+      });
+    },
+  );
+
   test.each(MASTERY_SPELLS)('%s by a hero seized by a charm: refused as his other masteries are', (spell) => {
     const b = fresh();
     const c = seized(b);

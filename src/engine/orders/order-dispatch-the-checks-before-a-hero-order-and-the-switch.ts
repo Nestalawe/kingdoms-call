@@ -281,9 +281,10 @@ export function processOrder(
   // ── CHARMED ENEMY HERO ── an enemy hero whose command has been seized for the turn will march
   // and fight under your banner, but an enchantment is not an oath: they will not break up their
   // own lord's companies, perform another realm's alignment rites, or spend their own hard-won
-  // mastery for a stranger. A WANDERING hero Charmed into permanent service is not restricted —
-  // they have genuinely joined the realm and act as any other hero of it. This sits ABOVE the
-  // once-per-turn charge below so a refused mastery order is not also spent.
+  // mastery for a stranger. A WANDERING hero Charmed into permanent service has joined the realm:
+  // he gives no mastery in the turn of the charm (R-181, the check below), and from the next turn
+  // acts as any other hero of it. This sits ABOVE the once-per-turn charge below so a refused
+  // mastery order is not also spent.
   // a mastery order, or a Cast Spell of a mastery spell (the list the order form leaves off a hero whose levels his realm
   // can't see: rules-on-plain-values/spells-the-order-form-offers-each-school-aim-and-mastery-level.ts), by its row
   const aMastery =
@@ -309,9 +310,9 @@ export function processOrder(
 
   // ── A HERO WHO JOINED THE REALM THIS TURN ── (R-048) his levels are not his realm's to see until he has joined, and
   // the order form offers him no mastery order and no mastery spell; from the next turn he is an ordinary hero. Above
-  // the once-per-turn charge, so a refused mastery is not also spent. A wanderer swayed by a charm this turn is not this
-  // rule's (the rulebook: he "keeps every order"); one seized from an enemy is refused above.
-  if (c.hiredInPhase != null && c.hiredInPhase >= 0 && !isCharmedNow(G, c) && aMastery) {
+  // the once-per-turn charge, so a refused mastery is not also spent. A wanderer swayed into the realm by a charm this
+  // turn is refused the same (R-181); one seized from an enemy is refused above.
+  if (c.hiredInPhase != null && c.hiredInPhase >= 0 && aMastery) {
     emit(turnContext, {
       type: 'system',
       fact: { kind: 'a hero who joined the realm this turn has no mastery to give yet', heroName: c.name, action },

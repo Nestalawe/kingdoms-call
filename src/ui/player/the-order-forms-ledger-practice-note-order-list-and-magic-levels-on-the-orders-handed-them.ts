@@ -368,7 +368,8 @@ export function theOrdersTheFormOffersAHero(
     // oath — they will not disband companies that are not theirs, perform your realm's alignment
     // rites, or spend their own mastery for you. The engine refuses these orders at resolution too
     // (see the _charmTempControl guard in processOrder); this keeps them off the form. A WANDERING
-    // hero charmed into permanent service has genuinely joined the realm and is unrestricted.
+    // hero charmed into permanent service has joined the realm: only the mastery gate above holds
+    // him in the turn of the charm (R-181), and the turn refuses a mastery from him that turn too.
     if (c?._charmEnemy && (itsMastery || itsRow || a === 'Disband Army')) return false;
     return true;
   }).sort((a, b) => _actionRank(a) - _actionRank(b));
