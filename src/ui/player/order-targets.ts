@@ -86,6 +86,7 @@ import {
   rawMagicLvl,
   rawSkillLvl,
   skillsUnseenP,
+  theHireListsWordsForAHerosPriceAndWage,
   type AHeroAsTheOrderFormReadsHim,
 } from './the-order-forms-ledger-practice-note-order-list-and-magic-levels-on-the-orders-handed-them.ts';
 import type { TheReportAsTheMapDrawsIt } from './map.ts';
@@ -1334,7 +1335,7 @@ export function buildTargetField(c: AHeroAsTheTargetFieldsReadHim, ph: number, s
         .map((h) => {
           const w = heroHireWageOfP(h, report);
           if (w == null) return '';
-          return kcHtml`<option value="hire:${h.id}" ${target === 'hire:' + String(h.id) ? 'selected' : ''}>🤝 Hire remotely: ${h.name} (${h.race}/${h.alignment}) in ${h.locationName} — ${heroFameTextP(h)} — ${w}g/turn</option>`;
+          return kcHtml`<option value="hire:${h.id}" ${target === 'hire:' + String(h.id) ? 'selected' : ''}>🤝 Hire remotely: ${h.name} (${h.race}/${h.alignment}) in ${h.locationName} — ${heroFameTextP(h)} — ${theHireListsWordsForAHerosPriceAndWage(h, w, report)}</option>`;
         })
         .filter(Boolean);
       const spyOpts = (report.worldMeta?.provinces ?? [])
@@ -1728,7 +1729,7 @@ export function buildTargetField(c: AHeroAsTheTargetFieldsReadHim, ph: number, s
         const costNote =
           (d <= 1 ? '(kindred outlook' : `(${String(d)} steps from ${kAlign}`) +
           (_prem ? `, +${String(_prem)}g for proven skill)` : d <= 1 ? ' — base rate)' : ')');
-        return kcHtml`<option value="${h.id}" ${isTheSavedChoice(target, h.id) ? 'selected' : ''}>${h.name} (${h.race}/${h.alignment}) — best: ${topSkill} — ${wage}g/turn ${costNote}</option>`;
+        return kcHtml`<option value="${h.id}" ${isTheSavedChoice(target, h.id) ? 'selected' : ''}>${h.name} (${h.race}/${h.alignment}) — best: ${topSkill} — ${theHireListsWordsForAHerosPriceAndWage(h, wage, report)} ${costNote}</option>`;
       });
       // never let the browser silently pre-select the FIRST hero. If the saved target is not one of
       // the heroes listed here (e.g. an earlier-phase move was changed and this character's

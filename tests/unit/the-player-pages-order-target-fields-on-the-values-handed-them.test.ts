@@ -11,6 +11,9 @@ import {
   theShareOfAProvinceAnExploreOrderMaps,
 } from '../../src/shared/the-engines-rules-the-player-portal-shares.ts';
 import { theQualitiesARealmsDiscoveriesMayRaiseACallToArmsAt } from '../../src/engine/rules/the-registry-of-discovery-effects.ts';
+import { theCutsAndCeilingsARealmsHeroWageDiscoveriesMakeAndTheirRoom } from '../../src/engine/rules/the-registry-of-discovery-effects.ts';
+import { discHeroWage, taxBonusCap } from '../../src/engine/discoveries.ts';
+import { KC_ALIGNMENTS } from '../../src/content/kingdoms-call-data.ts';
 import { THE_ALIGNMENT_A_REALM_OF_NONE_READS_AS } from '../../src/content/alignment-abilities-their-keys-names-numbers-and-words.ts';
 
 type TheFile = typeof import('../../src/ui/player/order-targets.ts');
@@ -413,6 +416,65 @@ describe('order-targets.ts: the target field', () => {
     );
     expect(hireField({}), 'a realm of no alignment').toBe(asTheRow);
     expect(hireField({ alignment: '' }), 'a realm of an empty alignment').toBe(asTheRow);
+  });
+  test("under Granaries the hire list and the Broker's hire choices say a hero's price and his wage after it (R-175)", () => {
+    // Lady Wren's Neutral realm holds Granaries (sd17), its base tax 40g; Brother Ash asks 3g to hire. The report hands
+    // the form the cuts the turn's own rule gives the realm, and the wage the turn charges is Early Winter's
+    // (discHeroWage), both read from the code the turn runs, never written out here.
+    stage('');
+    const theRealm = { discoveries: [{ id: 'sd17' }] };
+    const theCap = taxBonusCap(40);
+    const theReportsCuts = theCutsAndCeilingsARealmsHeroWageDiscoveriesMakeAndTheirRoom(
+      theRealm,
+      KC_ALIGNMENTS,
+      new Map(),
+      theCap,
+    );
+    const thePrice = 3;
+    const theWage = discHeroWage(theRealm, { alignment: 'Evil' }, thePrice, new Map(), theCap);
+    expect(theWage, 'Granaries cuts his wage').toBeLessThan(thePrice);
+    const theFields = (cuts: typeof theReportsCuts | null) => {
+      const king = { isKing: true };
+      g['currentReport'] = {
+        characters: [hero(king)],
+        kingdom: {
+          alignment: 'Neutral',
+          ...(cuts
+            ? {
+                theHeroWageDiscoveriesCutsAndTheirRoom: cuts.theCuts,
+                theHeroWageDiscoveriesCeilingsAndTheirRoom: cuts.theCeilings,
+              }
+            : {}),
+        },
+        provinceOrderData: {
+          7: {
+            availableHeroes: [
+              {
+                id: 21,
+                name: 'Brother Ash',
+                race: 'Human',
+                alignment: 'Evil',
+                locationName: 'Ashmere',
+                skills: {},
+                hireWage: thePrice,
+              },
+            ],
+          },
+        },
+      };
+      return [words(field({}, 'Hire Hero')), words(field(king, 'Broker'))];
+    };
+    const [theHireList, theBroker] = theFields(theReportsCuts);
+    const theFigures = `${String(thePrice)}g, then ${String(theWage)}g a turn`;
+    expect(theHireList).toContain(`Brother Ash (Human/Evil) — best: `);
+    expect(theHireList).toContain(` — ${theFigures} (`);
+    expect(theBroker).toContain(`Hire remotely: Brother Ash (Human/Evil) in Ashmere — `);
+    expect(theBroker).toContain(` — ${theFigures}`);
+    // without Granaries (a report that gives no cuts) the price is his wage, as before
+    for (const theWords of theFields(null)) {
+      expect(theWords).toContain(` — ${String(thePrice)}g/turn`);
+      expect(theWords).not.toContain(' a turn');
+    }
   });
   test("the Research forecast adds the Neutral scholars' points for a Neutral realm alone, its words as they were (B-06bs)", () => {
     stage('');
