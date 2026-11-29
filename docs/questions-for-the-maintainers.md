@@ -79,3 +79,17 @@ battle, so it rolls as built.
 Lady Wren's harbour garrison of two Whale Cohorts may sink one of Sir Aldric's Galleons as he attacks.
 
 *Touches:* R-163, R-164
+
+## 182. While a flooded forest lies parted, is it ordinary land for a retreat, or parted ground taken only as a last resort?
+
+Found on 2026-11-30 (#909). *Unlocks:* where a beaten army falls back when a parted flooded province and ordinary land
+are both open. R-084 lifts the Flood's effects there, but doesn't say whether Part Sea's last-resort rule still holds.
+
+1. **Last resort (as built).** Parted ground, like a parted sea: taken only when no ordinary land is open.
+2. **Ordinary land.** The dry wood is as good a retreat as any friendly province.
+
+*Assessment:* (1): the smaller change, and consistent with Part Sea's other ground; either is one line in the retreat's
+choice, and no matrix game meets it. *Example:* Lord Bram's host, beaten beside the dry Elder Wood and a friendly
+farmland, falls back to the farmland with (1), and to either, by their worth, with (2).
+
+*Touches:* R-084

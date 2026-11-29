@@ -10,3 +10,6 @@ A retreating army never falls back into a flooded province, and onto parted sea 
 While Part Sea lays a flooded province dry, the Flood's effects lift with the water: a beaten army may retreat there,
 and the bots see dry land. The turn's end gives the province back as it was. The Elder Wood is flooded in spring and
 parted in summer; Lord Bram's host, beaten next door, may fall back into the dry wood.
+
+**Open:** whether a parted flooded province is parted ground for a retreat, taken only as a last resort (as built), or
+ordinary land: question 182.
