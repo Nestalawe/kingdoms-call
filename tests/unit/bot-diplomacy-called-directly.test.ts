@@ -2,34 +2,35 @@
 // modules (since P1-14m; the bare vm before) on the middle of a bot world
 // (lib/the-middle-of-a-bot-world-in-a-turn-on-the-engines-modules.ts). First the cases
 // scenario/bot-diplomacy-in-a-whole-turn plays through a whole turn (lib/bot-diplomacy-cases.ts), here played through
-// the function alone, twice, the way resolveTurn calls the function (the phases between aside); then where resolveTurn
-// calls the function, and the rivals handed (each bot's, as met when the turn began); then, with the helpers it calls
-// stood in (each by a recorder for the test's length, vi.spyOn on its module), what it hands them; then what a whole
-// turn can't stage: a declaration from a seat that is not a realm's, a grudge against a seat the game lacks, a gap in
-// the realms' list, a bot's rivals missing from the context, realms of no creed and a claim, a game with no turn
+// the function alone, then the grudge's record, the way resolveTurn calls them (the phases between aside); then where
+// resolveTurn calls them, and the rivals handed (each bot's, as met when the turn began); then, with the helpers it
+// calls stood in (each by a recorder for the test's length, vi.spyOn on its module), what it hands them; then what a
+// whole turn can't stage: a declaration from a seat that is not a realm's, a grudge against a seat the game lacks, a
+// gap in the realms' list, a bot's rivals missing from the context, realms of no creed and a claim, a game with no turn
 // counter. Properties (fast-check): only bots' declarations are written, each a Treat or a war, never toward itself, a
 // realm not met when the turn began, a realm that has conceded or has neither king nor land; never war on a foe or a
 // Treat to an ally; a Treat to a realm held in a grudge only under a truce; every human realm's war on a bot it has met
-// remembered once, after the grudges held; under Safe Start nothing at all. Level 1: one function, called with the
-// context resolveTurn hands it.
+// remembered once, by the grudge's record, after the grudges held; under Safe Start nothing at all. Level 1: one
+// function, called with the context resolveTurn hands it.
 //
 // In full, what it checks (tests/every-test-its-level-and-what-it-checks.md gives it one line):
-// `botDiplomacyTreatsAndWarsByAlignmentTheGrudgeAndAReckoningClaim` (P1-08l1), called directly, twice, with the context
-// `resolveTurn` hands it (the phases between aside): the whole-turn cases through the function alone (but those about
-// the second declarations after the phases); `resolveTurn` calling it twice with its context, between the research
-// choices and war without warning and between the stages after the phases and diplomacy; the rivals it is handed each
-// bot realm's as met when the turn began (a copy, made before the merge, kept for the turn; no human realm's); with its
-// helpers stood in by recorders (vi.spyOn on each one's module: the calls from other files), what it hands them (Safe
-// Start asked of the game and the turn played, first; the relations through the context, creeds, strengths and the
-// assessment from the state; a peace offered only by that rival's overture to that bot, last turn); then what a whole
-// turn can't stage: a declaration from a seat that is not a realm's whole number, war on a bot seat the save lacks, a
-// gap in the realms' list, a bot's rivals missing from the context, the rivals read from the context not the realm's
-// record, realms of no creed and a claim, a claim naming no one, a game with no turn counter (a truce dated 0), a
-// truce's date kept and renewed, no line written; a game of no realms' or characters' list, a seat's declarations of
-// none, a truce dated 0 holding (P1-10b44). Properties (fast-check): only bots' declarations are written, each a Treat
-// or a war, toward a realm met when the turn began that stands in the game, never itself; never war on a foe or a Treat
-// to an ally; a Treat to a realm held in a grudge only under a truce; every human realm's war on a bot it has met
-// remembered once, after the grudges held; under Safe Start nothing at all. Planted faults: in the PR (P1-08l1)
+// `botDiplomacyTreatsAndWarsByAlignmentTheGrudgeAndAReckoningClaim` (P1-08l1), called directly with the context
+// `resolveTurn` hands it, then the grudge's record (the phases between aside): the whole-turn cases through them alone
+// (but those about what the phases leave); `resolveTurn` calling it once with its context, between the research choices
+// and war without warning, and the grudge's record between the stages after the phases and diplomacy; the rivals it is
+// handed each bot realm's as met when the turn began (a copy, made before the merge, kept for the turn; no human
+// realm's); with its helpers stood in by recorders (vi.spyOn on each one's module: the calls from other files), what it
+// hands them (Safe Start asked of the game and the turn played, first; the relations through the context, creeds,
+// strengths and the assessment from the state; a peace offered only by that rival's overture to that bot, last turn);
+// then what a whole turn can't stage: a declaration from a seat that is not a realm's whole number, war on a bot seat
+// the save lacks, a gap in the realms' list, a bot's rivals missing from the context, the rivals read from the context
+// not the realm's record, realms of no creed and a claim, a claim naming no one, a game with no turn counter (a truce
+// dated 0), a truce's date kept and renewed, no line written; a game of no realms' or characters' list, a seat's
+// declarations of none, a truce dated 0 holding (P1-10b44). Properties (fast-check): only bots' declarations are
+// written, each a Treat or a war, toward a realm met when the turn began that stands in the game, never itself; never
+// war on a foe or a Treat to an ally; a Treat to a realm held in a grudge when the bot declared only under a truce;
+// every human realm's war on a bot it has met remembered once, after the grudges held; under Safe Start nothing at all.
+// Planted faults: in the PR (P1-08l1)
 import fc from 'fast-check';
 import { describe, expect, test, vi, type MockInstance } from 'vitest';
 import {
