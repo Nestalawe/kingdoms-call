@@ -52,6 +52,7 @@ const theBlurb = (unit: string) => {
   return blurb;
 };
 const IN_WORDS: Readonly<Record<number, string>> = { 1: 'one', 2: 'two', 3: 'three', 4: 'four' };
+const IN_WORDS_A_SHARE: Readonly<Record<number, string>> = { 0.5: 'half', 0.25: 'a quarter' };
 
 describe('the riders that take a flank in forest and jungle', () => {
   const everyUnit = [...new Set(Object.values(KC_UNIT_CLASS).flat())];
@@ -71,7 +72,8 @@ describe('the riders that take a flank in forest and jungle', () => {
   ])('%s names every other rider that takes it, and calls none the one cavalry', (_, unit, text) => {
     expect(text()).not.toMatch(/the one cavalry that takes a flank in forest/);
     expect(text()).not.toMatch(/the one cavalry, with/);
-    for (const rider of theRiders) if (rider !== unit) expect(text()).toContain(rider);
+    const theOthers = theRiders.filter((rider) => rider !== unit);
+    expect(theOthers.filter((rider) => !text().includes(rider))).toEqual([]);
   });
   test("the Elven race's blurb calls the Stag Riders no one cavalry", () => {
     const elven = THE_RACE_BLURBS.split('\n').find((l) => l.includes('**Elven:**')) ?? '';
@@ -85,7 +87,7 @@ describe('the Flyers row', () => {
   const { theFewestFlyersTheCapAllows, aFlyerBeyondTheCap } = KC_THE_BATTLE_LINES_FACTORS_AND_LIMITS;
   test('flyers fight at full strength up to the enemy front, flank riders and flyers, never fewer than the cap', () => {
     expect(row).toContain(
-      `full strength up to the number of the enemy's front, flank riders and flyers counted together (never fewer than ${IN_WORDS[theFewestFlyersTheCapAllows] ?? ''}), ${aFlyerBeyondTheCap === 0.5 ? 'half' : String(aFlyerBeyondTheCap)} beyond it`,
+      `full strength up to the number of the enemy's front, flank riders and flyers counted together (never fewer than ${IN_WORDS[theFewestFlyersTheCapAllows] ?? ''}), ${IN_WORDS_A_SHARE[aFlyerBeyondTheCap] ?? ''} beyond it`,
     );
     expect(row).not.toContain("the size of the enemy's line");
   });
