@@ -7,8 +7,8 @@
 //   Great Bears        Maul (×1.15 facing foot) · Thick Hide (pre-battle volleys against them do half)
 //   Stone Giants       Boulder Wall (cavalry facing them fights at no better than ×0.75) · Boulder Barrage (unchanged)
 //   Unicorn Herd       Purity (×1.25 facing Monsters and skeletons; breaks a Spear Hedge or Boulder Wall, 2026-10-12)
-//                      · Through the Glades (the one cavalry, with the Stag Riders, that takes the flank in forest and
-//                      jungle)
+//                      · Through the Glades (with the Stag Riders, one of the two cavalry that take the flank in forest
+//                      and jungle)
 //   Mammoth Host       Trample (×1.15 facing foot) · Stampede (unchanged)
 //   Great Turtles      Shell Wall (immune to pre-battle volleys, as the Ironclads)
 //   Cave Trolls        Regenerating Hide (a 30% chance to shrug off a death roll after a lost battle) · Hurled Rubble

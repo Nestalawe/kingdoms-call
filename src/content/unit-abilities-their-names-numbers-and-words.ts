@@ -525,7 +525,7 @@ export const UNIT_ABILITIES = {
   'Shadow Archers':
     'Marksmen — ×1.25 shooting archers from the second line, and they pick the best target anywhere along the enemy front. Loosed From Cover — cannot be targeted by enemy volleys (unless Eagle Riders fly with the shooters).',
   'Stag Riders':
-    'Through the Trees — the one cavalry that takes a flank in forest and jungle. Forest Runners — ×1.1 in forest and no penalty in jungle (see the roster).',
+    'Through the Trees — with the Unicorn Herd, one of the two cavalry that take a flank in forest and jungle. Forest Runners — ×1.1 in forest and no penalty in jungle (see the roster).',
   'Eagle Riders':
     'Stoop on the Horses — on open ground they may hold a flank slot no rider fills, and fight cavalry at ×1.25. Eyes of the Forest — while they fly with your shooters, an enemy Ambush is spoiled and Shadow Archers can be shot at.',
   'Elven Garrison':
@@ -592,7 +592,7 @@ export const UNIT_ABILITIES = {
   'Great Bears':
     'Maul — ×1.15 facing foot. Thick Hide — pre-battle volleys against them do half. At home in forest and mountain (terrain ×1.1), poor in the desert; move 3.',
   'Unicorn Herd':
-    'Purity — ×1.25 facing Monsters and skeletons, and it breaks a Spear Hedge or a Boulder Wall (no ×0.75 cap). Through the Glades — the one cavalry, with the Stag Riders, that takes a flank in forest and jungle. At home on the plain and in the forest (terrain ×1.1).',
+    'Purity — ×1.25 facing Monsters and skeletons, and it breaks a Spear Hedge or a Boulder Wall (no ×0.75 cap). Through the Glades — with the Stag Riders, one of the two cavalry that take a flank in forest and jungle. At home on the plain and in the forest (terrain ×1.1).',
   'Mammoth Host':
     'Trample — ×1.15 facing foot. Stampede: a pre-battle strike across the whole enemy line (2–4 each). At home on the open plain (terrain ×1.1), ill at ease under trees; slow.',
   'Great Turtles':

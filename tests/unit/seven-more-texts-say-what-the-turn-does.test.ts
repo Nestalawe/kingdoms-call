@@ -64,14 +64,14 @@ describe('the riders that take a flank in forest and jungle', () => {
     expect([...theRiders].sort()).toEqual(['Stag Riders', 'Unicorn Herd']);
   });
   test.each([
-    ["the Stag Riders' blurb", () => theBlurb('Stag Riders')],
-    ["the Stag Riders' roster row", () => theRow('Stag Riders')],
-    ["the Unicorn Herd's blurb", () => theBlurb('Unicorn Herd')],
-    ["the Unicorn Herd's roster row", () => theRow('Unicorn Herd')],
-  ])('%s names every other rider that takes it, and calls none the one cavalry', (_, text) => {
+    ["the Stag Riders' blurb", 'Stag Riders', () => theBlurb('Stag Riders')],
+    ["the Stag Riders' roster row", 'Stag Riders', () => theRow('Stag Riders')],
+    ["the Unicorn Herd's blurb", 'Unicorn Herd', () => theBlurb('Unicorn Herd')],
+    ["the Unicorn Herd's roster row", 'Unicorn Herd', () => theRow('Unicorn Herd')],
+  ])('%s names every other rider that takes it, and calls none the one cavalry', (_, unit, text) => {
     expect(text()).not.toMatch(/the one cavalry that takes a flank in forest/);
     expect(text()).not.toMatch(/the one cavalry, with/);
-    for (const rider of theRiders) expect(text()).toContain(rider);
+    for (const rider of theRiders) if (rider !== unit) expect(text()).toContain(rider);
   });
   test("the Elven race's blurb calls the Stag Riders no one cavalry", () => {
     const elven = THE_RACE_BLURBS.split('\n').find((l) => l.includes('**Elven:**')) ?? '';
