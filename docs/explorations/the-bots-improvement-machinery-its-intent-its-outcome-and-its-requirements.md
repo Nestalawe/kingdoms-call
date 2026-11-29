@@ -67,7 +67,9 @@ BOT-V is the foundation under all four: one door through which a bot, the script
 ## 2. Its state
 
 The requirements are agreed: a maintainer answered their questions (below): ten on 2026-11-20, the rest on
-2026-11-28 and 2026-11-29. Nothing is built. The delivery plan is [B-17's group](../backlog/the-b-17-group-the-bots-improvement-machinery.md#b-17-the-bots-improvement-machinery),
+2026-11-28 and 2026-11-29. Built: the bots' statistics, the ability count by key and the ability check, R-043's
+test, the weights file under its schema with every bot file's judgement numbers in it (but the Call to Arms's tax,
+B-17aq), and the weights by alignment. Left: Run B, B-17o and the rest. The delivery plan is [B-17's group](../backlog/the-b-17-group-the-bots-improvement-machinery.md#b-17-the-bots-improvement-machinery),
 whose heading holds the plan's decisions on order. When the last part is built, this file goes, and the architecture
 docs say what is true ([the explorations](README.md)).
 
