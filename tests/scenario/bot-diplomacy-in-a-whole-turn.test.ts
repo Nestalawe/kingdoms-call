@@ -26,19 +26,19 @@
 // war already; peace (a Treat) only at war and without a grudge; told whether that rival offered peace last turn
 // (R-043: never by this turn's Treat, nor by a bot's for the bot weighed after it); an ally of any creed kept, not
 // weighed; an Evil bot's war standing at once. The Aggressive setting: war on every human realm met (of the bot's
-// creed, an ally: the alliance broken), not on one at war already, bots treated as ever, a claim and a grudge's truce not weighed. A claim to the throne: war on
-// the claimant (ally or not, not when at war already), a Treat to everyone else of any creed but an ally or a human
-// held in a grudge; a bot allied to the claimant and of his creed keeps faith; the claimant's own diplomacy ordinary;
-// no claim when his king is not living; realm 0's claim; two bots against a human claimant. The truce: at five times
-// the bot's strength a truce dated this turn and a Treat, a little under none; held above twice, kept while allied with
-// nothing declared, ended at twice (an alliance broken, at peace no Treat); a grudge against another creed weighed; a
-// strength of nothing read as one; only a rival held in a grudge weighed; weighed again after the phases. Who declares:
-// nothing under Safe Start, from the turn it ends; a human realm's declarations never written; a conceded bot, one with
-// neither king nor land, and a fallen king's realm with no land declare nothing and are not declared on; land or a king
-// enough; only realms met when the turn began, in the order met, not itself or a realm the game lacks; every bot for
-// itself; none without bots. The two declarations: alike, the second from the rivals met when the turn began, a war
-// standing from the first phase weighed again. Level 2: the bots declare twice in a turn, around the phases, and only a
-// whole turn plays both as the game does
+// creed, an ally: the alliance broken), not on one at war already, bots treated as ever, a claim and a grudge's truce
+// not weighed. A claim to the throne: war on the claimant (ally or not, not when at war already), a Treat to everyone
+// else of any creed but an ally or a human held in a grudge; a bot allied to the claimant and of his creed keeps faith;
+// the claimant's own diplomacy ordinary; no claim when his king is not living; realm 0's claim; two bots against a
+// human claimant. The truce: at five times the bot's strength a truce dated this turn and a Treat, a little under none;
+// held above twice, kept while allied with nothing declared, ended at twice (an alliance broken, at peace no Treat); a
+// grudge against another creed weighed; a strength of nothing read as one; only a rival held in a grudge weighed;
+// weighed again after the phases. Who declares: nothing under Safe Start, from the turn it ends; a human realm's
+// declarations never written; a conceded bot, one with neither king nor land, and a fallen king's realm with no land
+// declare nothing and are not declared on; land or a king enough; only realms met when the turn began, in the order
+// met, not itself or a realm the game lacks; every bot for itself; none without bots. The two declarations: alike, the
+// second from the rivals met when the turn began, a war standing from the first phase weighed again. Level 2: the bots
+// declare twice in a turn, around the phases, and only a whole turn plays both as the game does
 import { describe, expect, test } from 'vitest';
 import { BOT_DIPLOMACY_CASES, playCase, stageCase } from '../lib/bot-diplomacy-cases.ts';
 import {

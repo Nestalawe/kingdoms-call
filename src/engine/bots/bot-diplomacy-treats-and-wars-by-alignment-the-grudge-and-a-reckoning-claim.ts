@@ -189,8 +189,8 @@ export function botDiplomacyTreatsAndWarsByAlignmentTheGrudgeAndAReckoningClaim(
       // other wars, temper — not automatic on contact.
       if (areAllied(turnContext, idx, rival)) return;
       // R-043 (B-17h1): the peace offered is the one the bot's realm report lists, an overture of peace from that rival
-      // received last turn and unanswered ("proposed this last turn"), never a Treat sent with this turn's orders (a
-      // human's, or another bot's in this same pass), which a player in its seat learns of only next turn.
+      // received last turn and unanswered (the Diplomacy card's "Offered peace last turn"), never a Treat sent with this
+      // turn's orders (a human's, or another bot's in this same pass), which a player in its seat learns of next turn.
       const _wa = botWarAssess(G, idx, rival, {
         offeredPeace: (players[idx]?._overturesIn ?? []).some(
           (o) => o.from === rival && o.kind === THE_DIPLOMACY_LADDER.theOverturesKinds.ofPeace,

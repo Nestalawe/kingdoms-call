@@ -252,8 +252,8 @@ export const truce = (b: Board, pi: number, rival: number, since: number) => {
   const r = realm(b, pi);
   r['_botGrudgeTruce'] = { ...(r['_botGrudgeTruce'] ?? {}), [rival]: since };
 };
-/** Realm `pi` was sent an overture of `kind` by realm `from` last turn, unanswered: on its record, where its turn report
- *  reads it ("proposed this last turn"). */
+/** Realm `pi` was sent an overture of `kind` by realm `from` last turn, unanswered: on its record, where its turn
+ *  report reads it (the Diplomacy card's "Offered peace last turn"). */
 export const overtureLastTurn = (b: Board, pi: number, from: number, kind: 'peace' | 'alliance') => {
   const r = realm(b, pi);
   r['_overturesIn'] = [...((r['_overturesIn'] as { from: number; kind: string }[] | undefined) ?? []), { from, kind }];
