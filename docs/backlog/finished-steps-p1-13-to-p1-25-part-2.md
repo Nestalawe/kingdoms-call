@@ -40,3 +40,4 @@ P1-23's rows from P1-23g on; its first rows, and the ids dropped, are in [part 1
 - P1-23w: #864 Thirty item texts name the units the battle lifts (R-149): the siege items say the walls are halved; a running game's copy takes them
 - P1-23bj: #898 A Philosopher's Stone already in play takes its row's words and power at the turn's start (R-191): one dealt before 12 September 2026 can be worked again
 - P1-23bk: #899 The older relic standards take their rows' strength and words at the turn's start (R-148): an older Standard of the Nine Legions gives +6, an older Battle Standard +4
+- P1-23x: #900 The home-defence items' texts say what the battle does (R-150): +25% to the host's position at the realm's capital alone, not a quality tier; a running game's copy takes them (it folds in the defect of their texts promising a quality tier)
