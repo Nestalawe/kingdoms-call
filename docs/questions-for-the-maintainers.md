@@ -93,3 +93,17 @@ choice, and no matrix game meets it. *Example:* Lord Bram's host, beaten beside 
 farmland, falls back to the farmland with (1), and to either, by their worth, with (2).
 
 *Touches:* R-084
+
+## 183. Does R-175's "price, then wage" cover every discovery that cuts a hero's wage, or Granaries only?
+
+Found on 2026-11-30 (#915). *Unlocks:* which realms see "3g, then 2g a turn" in the hire list. R-175 names Granaries;
+the turn cuts a hero's wage for Inspiring Leadership, Loyal Retainers and Mercenary Contracts too.
+
+1. **Every hero-wage discovery (as built).** The list gives the wage the turn charges, whichever discovery cuts it.
+2. **Granaries only.** The other discoveries' heroes stay at "2g/turn", though the turn charges less.
+
+*Assessment:* (1): the list then says what the turn does for every realm, and it is the same rule the turn charges.
+*Example:* Lady Wren's Neutral realm holds Mercenary Contracts; hiring a Neutral hero at 2g, she sees "2g, then 1g a
+turn" with (1), and "2g/turn" with (2).
+
+*Touches:* R-175
