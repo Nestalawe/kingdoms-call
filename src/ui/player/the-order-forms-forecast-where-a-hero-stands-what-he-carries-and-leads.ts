@@ -1139,7 +1139,8 @@ function theCompaniesAPhasesOrdersAddToEachGarrison(
             .map((t) => t.trim())
             .filter(Boolean)
             .forEach((val) => {
-              const i = pool.findIndex((a) => a.type === val || a.unitName === val);
+              // (by its type or its name, as the turn takes it: R-170)
+              const i = theCompanyANameOfAHandOverOrADisbandTakes(pool, val);
               if (i >= 0) units.push(...pool.splice(i, 1));
             });
         }
