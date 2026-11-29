@@ -702,7 +702,7 @@ export function botSkillsFor(
 // battles do ("strength: a realm's discoveries let a beast follow without its Druid", and "… weight the lines behind
 // the front"), handed the commander's realm (none for a realmless commander).
 // B-17i1 (R-043): weighed by another realm (`viewerPi`), a rival commander's realm counts as holding no discoveries:
-// no report tells a realm another's discoveries but the Loremaster's board and a Spy's theft.
+// no report tells a realm another's discoveries, but the Loremaster's board and a Spy's theft; the bots count none.
 /** The commander's realm as the discoveries' runners read it, as the viewer knows it: his own realm's, or any realm's
  *  when no viewer is named; none for a rival's or a realmless commander. */
 function theCommandersRealmAsTheViewerKnowsItsDiscoveries(
@@ -730,7 +730,7 @@ export function botEffForce(
   G: TheStateAsTheEstimatesReadIt,
   c: ACommanderAsTheEstimatesReadHim | null | undefined,
   armies: TheUnitsAsTheEstimatesWeighThem,
-  viewerPi?: number | null,
+  viewerPi: number | null | undefined,
 ) {
   if (!c) return botForceStrength(armies);
   const align = theAlignmentARealmReadsAs(c.player != null ? (G.players ?? [])[c.player]?.alignment : undefined);

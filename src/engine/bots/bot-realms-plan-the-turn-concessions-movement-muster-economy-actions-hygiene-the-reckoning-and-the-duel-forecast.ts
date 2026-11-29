@@ -41,8 +41,9 @@ function aCopysId(id: number): CharacterId {
   return id;
 }
 /** The turn's context as the hunter's realm knows his quarry's (R-043, B-17i1): the quarry's realm holding no
- *  discoveries, for no report tells a realm another's. A shallow copy of the context, its world and its list of realms,
- *  made only when a rival quarry's realm holds any; else the context itself. */
+ *  discoveries (no report tells a realm another's discoveries, but the Loremaster's board and a Spy's theft; the bots
+ *  count none). A shallow copy of the context, its world and its list of realms, made only when a rival quarry's realm
+ *  holds any; else the context itself. */
 function theContextAsTheHuntersRealmKnowsTheQuarrysRealm(
   turnContext: TurnContext,
   hunter: Character,
