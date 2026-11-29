@@ -20,9 +20,9 @@
 // nobody); a mastery spell worked last turn; an item's cast that leaves the Wailing Phylactery unspent; which refusals
 // spend no slot; what the turn's end takes back, seen mid-turn (Part Sea's plain and its mark, a battle there on the
 // plain's row, a flooded forest parted with the Flood lifted (R-084), a Flood's, the five elementals by the die, a
-// Clairvoyance replaced, Illusory Terrain by the dice,
-// Oratory, Curse, phantoms, Invisibility, a Veil); Resurrect's guards and the orders a realm wrote for the raised hero (the caster's own card first, after the
-// cast only, Defend for the rest); Charm's (the orders, his watch dropped, his movement, the marks of an enemy seized,
+// Clairvoyance replaced, Illusory Terrain by the dice, Oratory, Curse, phantoms, Invisibility, a Veil); Resurrect's
+// guards and the orders a realm wrote for the raised hero (the caster's own card first, after the cast only, Defend for
+// the rest); Charm's (the orders, his watch dropped, his movement, the marks of an enemy seized,
 // the resistance capped at 95); the helper that was nested in `processOrder` (`charmBacklash`, handed why as a record
 // since P1-12d9, with the duel stood in: no roll for a hero gone or fallen, 50 and 51, Flee on either side, combat
 // tactics only, the HP and their floor, a wanderer's HP, the kill credited, one who can't be killed, who is told); the
@@ -563,8 +563,12 @@ describe("Cast Spell, called directly: the spells' marks before the turn's end",
       undefined,
       { orig: 'forest', turn: b.G.turn, blockFleetsFromPhase: 2 },
     ]);
-    // the retreat's choice made certain: the dry wood is the only ground beside the battle
+    // the retreat's choice: the dry wood alone is a way out; beside ordinary land it is parted ground, taken only as a
+    // last resort (as built; question 182)
+    const farmland = ring1(b, 1);
+    farmland.terrain = 'plain';
     expect(preferDryGround([wood]).map((p) => p.id)).toEqual([wood.id]);
+    expect(preferDryGround([wood, farmland]).map((p) => p.id)).toEqual([farmland.id]);
   });
 
   test.each([
