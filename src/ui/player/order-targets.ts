@@ -26,6 +26,7 @@ import {
   aBloodOfferingMayTakeTheCompany,
   theCompaniesABloodOfferingGivesAndRaises,
   theAlignmentARealmReadsAs,
+  theCompaniesTheNamesOfAHandOverOrADisbandTake,
 } from '../../shared/the-engines-rules-the-player-portal-shares.ts';
 import { KC_HEX_DIRS } from '../../content/kingdoms-call-data.ts';
 import { ALIGNMENT_ABILITIES } from '../../content/alignment-abilities-their-keys-names-numbers-and-words.ts';
@@ -1869,11 +1870,12 @@ export function buildTargetField(c: AHeroAsTheTargetFieldsReadHim, ph: number, s
         </div>
         <select id="po-extra-${c.id}-${ph}" style="margin-top:4px" onchange="setTimeout(refreshAllMoveModeNotes,0)">${recipOpts}</select>`;
       }
-      const checkboxes = baseArmies.map((a) => {
+      const ticks = theBoxesAHandOverOrADisbandTicks(baseArmies, savedTgts);
+      const checkboxes = baseArmies.map((a, i) => {
         const val = (a.unitName ?? '') || a.type;
-        const chk = savedTgts.includes(val) || savedTgts.includes('all') ? 'checked' : '';
+        const chk = ticks.has(i) ? 'checked' : '';
         return kcHtml`<label style="display:flex;align-items:center;gap:6px;padding:2px 4px;font-size:.8rem;cursor:pointer">
-          <input type="checkbox" value="${val}" ${chk} onchange="updateLeaveTarget(${kcArg(String(c.id))},${kcArg(ph)})" style="width:auto;margin:0">
+          <input type="checkbox" value="${val}" data-kind="${a.type}" data-name="${a.unitName ?? ''}" ${chk} onchange="updateLeaveTarget(${kcArg(String(c.id))},${kcArg(ph)})" style="width:auto;margin:0">
           ${armyLabel(a)}
         </label>`;
       });
@@ -1908,11 +1910,12 @@ export function buildTargetField(c: AHeroAsTheTargetFieldsReadHim, ph: number, s
       if (armies.length === 0)
         return kcHtml`<input id="po-target-${c.id}-${ph}" type="text" value="" placeholder="No armies to disband" disabled>`;
       const savedTgts = theWordsToSplit(itOrElse(target, '')).split(',').filter(Boolean);
-      const checkboxes = armies.map((a) => {
+      const ticks = theBoxesAHandOverOrADisbandTicks(armies, savedTgts);
+      const checkboxes = armies.map((a, i) => {
         const val = (a.unitName ?? '') || a.type;
-        const chk = savedTgts.includes(val) || savedTgts.includes('all') ? 'checked' : '';
+        const chk = ticks.has(i) ? 'checked' : '';
         return kcHtml`<label style="display:flex;align-items:center;gap:6px;padding:2px 4px;font-size:.8rem;cursor:pointer">
-          <input type="checkbox" value="${val}" ${chk} onchange="updateLeaveTarget(${kcArg(String(c.id))},${kcArg(ph)})" style="width:auto;margin:0">
+          <input type="checkbox" value="${val}" data-kind="${a.type}" data-name="${a.unitName ?? ''}" ${chk} onchange="updateLeaveTarget(${kcArg(String(c.id))},${kcArg(ph)})" style="width:auto;margin:0">
           ${armyLabel(a)}
         </label>`;
       });
@@ -1977,7 +1980,34 @@ export function updateLeaveTarget(charId: unknown, ph: unknown): void {
     .map((cb) => cb.value);
   const hidden = document.getElementById(`po-target-${String(charId)}-${String(ph)}`);
   if (hidden instanceof HTMLInputElement) hidden.value = checked.join(',');
+  // a hand-over's or a Disband's boxes (each carries its company's kind and name) then tick the companies the turn
+  // moves on those names (R-170): ticking a nameless company of a kind ticks the first company of that kind
+  const boxes = [...wrap.querySelectorAll('input[type=checkbox][data-kind]')].filter(
+    (cb) => cb instanceof HTMLInputElement,
+  );
+  if (boxes.length) {
+    const ticks = theBoxesAHandOverOrADisbandTicks(
+      boxes.map((cb) => {
+        const name = cb.getAttribute('data-name');
+        return { type: cb.getAttribute('data-kind'), unitName: name === '' ? null : name };
+      }),
+      checked,
+    );
+    boxes.forEach((cb, i) => {
+      cb.checked = ticks.has(i);
+    });
+  }
   setTimeout(refreshAllMoveModeNotes, 0); // the host a later move sets out with has changed
+}
+// The boxes of a hand-over's or a Disband's companies (`column`, as he leads them at the phase) its names tick: the
+// companies the turn moves, the first company of each name or kind (R-170: the turn's own rule); "all" ticks every box.
+function theBoxesAHandOverOrADisbandTicks(
+  column: readonly { readonly type?: string | null | undefined; readonly unitName?: string | null | undefined }[],
+  names: readonly string[],
+): ReadonlySet<number> {
+  const theNames = names.map((n) => n.trim()).filter(Boolean);
+  if (theNames.includes('all')) return new Set(column.map((_, i) => i));
+  return new Set(theCompaniesTheNamesOfAHandOverOrADisbandTake(column, theNames));
 }
 export function leaveToggleAll(charId: unknown, ph: unknown, checked: unknown): void {
   const wrap = document.querySelector(`#po-target-${String(charId)}-${String(ph)}`)?.parentElement;

@@ -79,6 +79,40 @@ export function theItemsASendItemOrderHandsOver(
   return { places: uniq, theMithrilSuitStays };
 }
 
+/** A company as a hand-over's or a Disband's name for it reads it: its kind, and its own name if it has one. */
+export interface ACompanyAsAHandOverNamesIt {
+  readonly type?: string | null | undefined;
+  readonly unitName?: string | null | undefined;
+}
+
+/** The place in a column of the company one name of a hand-over (Leave/Transfer) or a Disband takes: the first whose
+ *  kind or own name is that name, or -1 for none (R-170). The order form ticks the company this finds. */
+export function theCompanyANameOfAHandOverOrADisbandTakes(
+  column: readonly ACompanyAsAHandOverNamesIt[],
+  name: string,
+): number {
+  return column.findIndex((a) => a.type === name || a.unitName === name);
+}
+
+/** The places in a column of the companies a hand-over's or a Disband's names take, each name in turn from the
+ *  companies the names before it have left (theCompanyANameOfAHandOverOrADisbandTakes), in the order they are taken
+ *  (R-170). */
+export function theCompaniesTheNamesOfAHandOverOrADisbandTake(
+  column: readonly ACompanyAsAHandOverNamesIt[],
+  names: readonly string[],
+): readonly number[] {
+  const left = column.map((company, place) => ({ company, place }));
+  const taken: number[] = [];
+  names.forEach((name) => {
+    const i = theCompanyANameOfAHandOverOrADisbandTakes(
+      left.map((x) => x.company),
+      name,
+    );
+    if (i >= 0) taken.push(...left.splice(i, 1).map((x) => x.place));
+  });
+  return taken;
+}
+
 /** A hand-over's recipient as the risen dead judge him: his own alignment, and his realm's. */
 export interface AHandOversRecipientAsTheRisenDeadJudgeHim {
   readonly alignment: string | null | undefined;

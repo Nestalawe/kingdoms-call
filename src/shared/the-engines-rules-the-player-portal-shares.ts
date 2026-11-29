@@ -118,6 +118,8 @@ export {
 export {
   anItemIsTheMithrilSuitGrantedToItsWearer,
   theCompaniesALeaderTakesUpToHisBeastCommandsRoom,
+  theCompaniesTheNamesOfAHandOverOrADisbandTake,
+  theCompanyANameOfAHandOverOrADisbandTakes,
   theGarrisonPlacesAPickUpTakes,
   theItemsASendItemOrderHandsOver,
   theRisenDeadFollowAHandOverTo,

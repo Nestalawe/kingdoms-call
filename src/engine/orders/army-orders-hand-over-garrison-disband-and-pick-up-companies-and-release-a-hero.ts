@@ -9,6 +9,7 @@ import {
   theCompaniesALeaderTakesUpToHisBeastCommandsRoom,
   theGarrisonPlacesAPickUpTakes,
   theRisenDeadFollowAHandOverTo,
+  theCompanyANameOfAHandOverOrADisbandTakes,
   whereAHandOversRisenDeadGo,
 } from '../rules-on-plain-values/the-items-a-send-item-hands-over-and-the-companies-a-hand-over-or-a-pick-up-moves.ts';
 import { theWageOfAHeroInService } from '../rules-on-plain-values/alignments-and-a-wandering-heros-hire-wage.ts';
@@ -137,7 +138,7 @@ export function resolveLeaveOrTransferArmyOrder(
         removed.push(...c.armies);
         c.armies = [];
       } else {
-        const idx = c.armies.findIndex((a) => a.type === t || a.unitName === t);
+        const idx = theCompanyANameOfAHandOverOrADisbandTakes(c.armies, t);
         if (idx >= 0) removed.push(...c.armies.splice(idx, 1));
       }
     });
@@ -433,7 +434,7 @@ export function resolveDisbandArmyOrder(
       .map((t) => t.trim())
       .filter(Boolean);
     targets.forEach((t) => {
-      const idx = c.armies.findIndex((a) => a.type === t || a.unitName === t);
+      const idx = theCompanyANameOfAHandOverOrADisbandTakes(c.armies, t);
       if (idx >= 0) disbanding.push(...c.armies.splice(idx, 1));
     });
   }

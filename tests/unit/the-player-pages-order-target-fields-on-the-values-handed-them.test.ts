@@ -446,6 +446,48 @@ describe('order-targets.ts: the target field', () => {
     expect(words(m)).toContain('Pikes (Veteran Pikes, 4g)');
     expect(String(m)).toContain('value="merc:3"');
   });
+  test('a hand-over or a Disband that names a kind of company ticks the company the turn moves: the first of that name or kind (R-170)', () => {
+    // Ser Vell leads the Veteran "Iron Company" (Men-at-Arms) and a new Green company of Men-at-Arms with no name of its
+    // own, whose box carries its kind. A saved "Men-at-Arms" moves the first company whose name or kind matches: the
+    // Iron Company. Twice, it moves both. The box ticked is the company the turn moves.
+    const armies = [
+      { type: 'Men-at-Arms', quality: 'Veteran', unitName: 'Iron Company' },
+      { type: 'Men-at-Arms', quality: 'Green' },
+    ];
+    g['currentReport'] = { characters: [hero({ armies })] };
+    stage('');
+    const ticked = (action: string, target: string) => {
+      const box = page.createElement('template');
+      box.innerHTML = String(field({ armies }, action, { target }));
+      return [...box.content.querySelectorAll('input[type=checkbox]:not([value=all])')].map(
+        (b) => `${b.getAttribute('value') ?? ''}${b.hasAttribute('checked') ? '+' : ''}`,
+      );
+    };
+    expect({
+      handedOver: ticked('Leave/Transfer Army', 'Men-at-Arms'),
+      disbanded: ticked('Disband Army', 'Men-at-Arms'),
+      twice: ticked('Leave/Transfer Army', 'Men-at-Arms,Men-at-Arms'),
+      byName: ticked('Disband Army', 'Iron Company'),
+    }).toEqual({
+      handedOver: ['Iron Company+', 'Men-at-Arms'],
+      disbanded: ['Iron Company+', 'Men-at-Arms'],
+      twice: ['Iron Company+', 'Men-at-Arms+'],
+      byName: ['Iron Company+', 'Men-at-Arms'],
+    });
+    // ticking the nameless company's box on the form ticks the Iron Company, the one the turn moves on "Men-at-Arms"
+    stage(String(field({ armies }, 'Leave/Transfer Army', { target: '' })));
+    const boxes = [...page.querySelectorAll('#here input[type=checkbox]:not([value=all])')].filter(
+      (b) => b instanceof HTMLInputElement,
+    );
+    const theNameless = boxes[1];
+    if (theNameless) theNameless.checked = true;
+    vi.useFakeTimers();
+    T.updateLeaveTarget('h1', 0);
+    expect({
+      ticked: boxes.map((b) => `${b.value}${b.checked ? '+' : ''}`),
+      saved: (page.getElementById('po-target-h1-0') as HTMLInputElement | null)?.value,
+    }).toEqual({ ticked: ['Iron Company+', 'Men-at-Arms'], saved: 'Men-at-Arms' });
+  });
   test('the Cast Spell rows of a school he practises this turn say so', () => {
     stage(
       '<select id="po-action-h1-0"><option value="Practice Skill" selected>p</option></select><input id="po-target-h1-0" value="white">',
