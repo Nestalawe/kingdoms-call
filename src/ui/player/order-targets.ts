@@ -293,7 +293,8 @@ export function exploreQueuedBefore(charId: unknown, ph: number, provId: number 
 // Explore order resolves. Since P1-11e13 (R-128) the forecast asks the turn's own rules (src/shared/): 10%, 5% a level
 // of his Explorer as it counts (to 5), the share his worn items add (his card's, every Traveller's Cloak by its effect;
 // a report older than the field gives none: a forecast limit), and at March 6 or more 2% a company he leads (those he
-// leads as the turn begins: question 61); and sailing into a sea next to `provId` at Naval 6 leading ships, the 5% of
+// leads as he marches in, after the earlier phases' orders and this phase's recruits and hand-overs: the Move note's
+// column, as the turn counts them: R-169); and sailing into a sea next to `provId` at Naval 6 leading ships, the 5% of
 // each coast beside it the voyage charts. Returns 0 if they do not move in during `upTo` phases.
 export function exploreMoveGainBefore(
   c: AHeroAsTheTargetFieldsReadHim,
@@ -318,7 +319,7 @@ export function exploreMoveGainBefore(
         Math.min(5, effSkillP(c, 'explorer')),
         typeof worn === 'number' ? worn : 0,
         Number(c.skills?.['march']) >= 6,
-        (c.armies ?? []).length,
+        projectedMoveHost(c.id, p).armies.length,
       );
       continue;
     }

@@ -6,7 +6,10 @@
 // reach each one.
 import { afterEach, beforeAll, describe, expect, test, vi } from 'vitest';
 import { bootJsdom } from '../lib/boot.ts';
-import { theShareOfAProvinceAnExploreOrderMaps } from '../../src/shared/the-engines-rules-the-player-portal-shares.ts';
+import {
+  theShareOfAProvinceAMarchIntoItMaps,
+  theShareOfAProvinceAnExploreOrderMaps,
+} from '../../src/shared/the-engines-rules-the-player-portal-shares.ts';
 import { THE_ALIGNMENT_A_REALM_OF_NONE_READS_AS } from '../../src/content/alignment-abilities-their-keys-names-numbers-and-words.ts';
 
 type TheFile = typeof import('../../src/ui/player/order-targets.ts');
@@ -86,6 +89,53 @@ describe('order-targets.ts: the explore forecast', () => {
     );
     g['currentReport'] = { characters: [hero()] };
     expect(words(T.exploreProjectionNote(hero(), 0))).toContain('Explores Ashmere — its ground is still unknown');
+  });
+  test("the note counts March 6's share on the companies he leads as he marches in: a comrade's hand-over in that phase too (R-169)", () => {
+    // Ser Vell (March 6) leads 2 companies in Ashmere; in the first phase Ser Ally hands him her 3 and he marches into
+    // Brackfen (the turn resolves the hand-over before the march), and in the second he explores it. The turn counts the
+    // 5 he marches in with, not the 2 he led as the turn began: the figure is the turn's own rule's.
+    const company = (unitName: string) => ({ type: 'Spearmen', quality: 'Average', unitName });
+    const vell = hero({
+      id: 1,
+      locationId: 1,
+      effectiveSpeed: 2,
+      effectiveSeaSpeed: 0,
+      skills: { march: 6 },
+      armies: [company('First Spears'), company('Second Spears')],
+    });
+    const ally = hero({
+      id: 2,
+      name: 'Ser Ally',
+      locationId: 1,
+      effectiveSpeed: 2,
+      effectiveSeaSpeed: 0,
+      armies: [company('Ally Spears 1'), company('Ally Spears 2'), company('Ally Spears 3')],
+    });
+    const provinces = [0, 1, 2, 3].map((id) => ({
+      id,
+      row: 0,
+      col: id,
+      name: ['Westholm', 'Ashmere', 'Brackfen', 'Eastholm'][id],
+      terrain: 'plains',
+      owner: 0,
+      explored: 0,
+    }));
+    g['currentReport'] = {
+      playerIndex: 0,
+      kingdom: { alignment: 'Good' },
+      worldMeta: { cols: 4, rows: 1, provinces },
+      ownedProvinces: provinces.map((p) => ({ id: p.id })),
+      provinceOrderData: { 2: { terrain: 'plains', explored: 0 } },
+      characters: [vell, ally],
+    };
+    stage(`<input id="po-action-1-0" value="Move"><input id="po-target-1-0" value="prov:2">
+      <input id="po-action-1-1" value="Explore">
+      <input id="po-action-2-0" value="Leave/Transfer Army"><input id="po-target-2-0" value="all">
+      <input id="po-extra-2-0" value="1">`);
+    const marchingIn = theShareOfAProvinceAMarchIntoItMaps(0, 0, true, 5);
+    expect(marchingIn).not.toBe(theShareOfAProvinceAMarchIntoItMaps(0, 0, true, 2));
+    expect(T.exploreMoveGainBefore(vell, 1, 2)).toBe(marchingIn);
+    expect(words(T.exploreProjectionNote(vell, 1))).toContain(`+${String(marchingIn)}% from marching in`);
   });
 });
 
