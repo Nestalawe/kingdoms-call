@@ -1323,6 +1323,26 @@ describe('The intel and the setup on what no matrix game hands them', () => {
     fn('markProvinceCombat')(prov, null);
     expect(json(prov)).toBe('{"_combatPlayersThisTurn":[]}');
   });
+  test("a rival hero cloaked last turn is out of the bot's sight as its realm's report left him; one cloaked the turn before is seen (B-17g, R-043)", () => {
+    // The bots plan turn 3 from the save made at the end of turn 2: an Invisibility cast in turn 2 is stamped 2 there
+    // (the reports raise it to 3 only after the save), and the realm's report of turn 2 doesn't list him.
+    const rival = (invisTurn: number) => ({
+      id: 10 + invisTurn,
+      player: 1,
+      alive: true,
+      location: 0,
+      _invisTurn: invisTurn,
+      armies: [],
+    });
+    const G = {
+      turn: 3,
+      world: { cols: 1, rows: 1, provinces: [{ id: 0, row: 0, col: 0, owner: 0, terrain: 'plains', tax: 3 }] },
+      players: [{}, {}],
+      characters: [{ id: 1, player: 0, alive: true, location: 0, armies: [] }, rival(2), rival(1)],
+    };
+    const seesChar = fn('botSeesChar');
+    expect([seesChar(G, 0, rival(2)), seesChar(G, 0, rival(1))]).toEqual([false, true]);
+  });
   test("a realm's own ground and its memory with no units listed, a walked province with no guard or defenders listed, a spy's report with no turn", () => {
     const G = {
       turn: 3,

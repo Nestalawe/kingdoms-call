@@ -37,6 +37,7 @@ import {
   theSightContextOfARealm,
 } from '../sight/the-provinces-a-realm-has-in-sight-now-and-those-it-has-visited.ts';
 import { asItsGuardReadsIt } from '../rules-on-plain-values/a-guarded-value-read-as-it-is-and-a-skill-held-above-nothing.ts';
+import { theHerosInvisibilityHidesHimNow } from '../rules-on-plain-values/whether-a-heros-invisibility-hides-him-now.ts';
 import type { Character, GameState, Province } from '../../schemas/saved-game-state.ts';
 import type { TheWeightsOfABotVersion } from '../../schemas/the-weights-of-a-bot-version-each-kind-of-result-and-the-names-of-its-weights.ts';
 import type { ArmyInABattle } from '../army-tables.ts';
@@ -554,10 +555,13 @@ export function botScouted(G: GameState, pi: number, provId: number | null | und
 export function botKnows(G: GameState, pi: number, provId: number | null | undefined) {
   return provId != null && botIntel(G, pi).known.has(provId);
 }
-// One rule for "can this realm see that character", shared with the human report.
+// One rule for "can this realm see that character", shared with the human report, read as the realm's last report
+// read it (R-043). The bots plan from the save, made before the reports raise an Invisibility cast in the turn just
+// played to the report's turn: so a hero cloaked last turn is hidden here as the report hides him.
 export function botSeesChar(G: GameState, pi: number, c: Character | null | undefined) {
   if (!c?.alive) return false;
   if (c.player === pi) return true;
+  if (theHerosInvisibilityHidesHimNow(c, G.turn - 1)) return false;
   try {
     return enemyCharVisibleTo(G, pi, c, botIntel(G, pi).ctx);
   } catch {

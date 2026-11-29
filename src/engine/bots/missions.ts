@@ -1,7 +1,4 @@
-import {
-  invisibilityWouldHideTheHeroNow,
-  theHerosInvisibilityHidesHimNow,
-} from '../rules-on-plain-values/whether-a-heros-invisibility-hides-him-now.ts';
+import { invisibilityWouldHideTheHeroNow } from '../rules-on-plain-values/whether-a-heros-invisibility-hides-him-now.ts';
 import { THE_STATES_TWO_REALMS_STAND_IN } from '../../content/the-relations-between-two-realms-the-three-states-a-pair-stands-in-and-the-treat-declaration.ts';
 import { THE_HERO_ORDERS } from '../../content/the-hero-orders-their-keys-the-names-the-turn-reads-them-by-and-their-tiers.ts';
 import {
@@ -1656,7 +1653,6 @@ export function botMasteryPre(
           e.player !== pi &&
           !theUnitsWithGapsOf(e).length &&
           botRelationRaw(G, pi, e.player) === THE_STATES_TWO_REALMS_STAND_IN.atWar &&
-          !theHerosInvisibilityHidesHimNow(e, G.turn) &&
           (!e.isKing || c.isKing),
       )
       .sort((a, b) => (b.isKing ? 1 : 0) - (a.isKing ? 1 : 0))[0];
