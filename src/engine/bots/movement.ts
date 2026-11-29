@@ -799,8 +799,9 @@ export function runBotMovement(
                 }
               }
             }
-            // SPY: the nearest at-war enemy capital within reach — go and rifle its archives. Which discoveries a
-            // capital holds no report tells his realm (R-043, B-17i1), so any enemy capital will do.
+            // SPY: the nearest at-war enemy capital within reach — go and rifle its archives. No report tells a realm
+            // another's discoveries, but the Loremaster's board and a Spy's theft; the bots count none (R-043, B-17i1), so
+            // any enemy capital will do.
             if ((Number(theSkillsOf(c).spy) || 0) >= theUnarmed.theLeastSpyLevelFromWhichAHeroGoesToSpyOnACapital) {
               let bestK: { hid: number; d: number; name: string } | null = null;
               for (const [j, pl] of theRealmsOf(G).entries()) {

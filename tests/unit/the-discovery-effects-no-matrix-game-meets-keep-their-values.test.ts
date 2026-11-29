@@ -1656,7 +1656,7 @@ describe("the bots' strength estimates, with Dragon Taming and Flanking Tactics 
 
   test('an Elder Dragon follows a Druid-0 commander whose realm tames it at full strength, and at a shortfall of 5 without', () => {
     const estimates = (G: object, c: object): unknown[] => [
-      botEffForce(G, c, aDragon),
+      botEffForce(G, c, aDragon, null),
       botBattleForce(G, c, aDragon, 'plains', {}),
       botDruidShortfall(G, c, aDragon),
       botRecruitableTypes(
