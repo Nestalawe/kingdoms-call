@@ -6873,8 +6873,8 @@ export const ALL_MAGIC_ITEMS_P = [
   },
   {
     name: 'Scroll of Terror',
-    desc: 'Combat use: a living foe must steel their nerve or flee; the fearless are shaken (-15% to hit) instead.',
-    lore: 'A nameless dread pours off the page. Used once per personal combat: a living foe must steel their nerve or flee; the fearless are merely shaken, at -15% to hit.',
+    desc: 'Combat use: half the time the foe flees; if not, or if it never flees (a guardian), it fights on shaken (-15% to hit).',
+    lore: 'A nameless dread pours off the page. Used once per personal combat: half the time the foe flees; if not, or if it never flees (a guardian), it fights on shaken, at -15% to hit.',
     effect: { stat: 'combatUse', use: 'terror', hitPen: 15, bonus: 0 },
     tier: 1,
   },
@@ -8702,8 +8702,8 @@ export const ALL_MAGIC_ITEMS_P = [
   },
   {
     name: 'Wailing Horn',
-    desc: 'Combat use: a living foe must hold their nerve or flee; the fearless fight on shaken (-20% to hit).',
-    lore: 'One long note that sounds like something losing. The foe flees, or fights on at -20% to hit.',
+    desc: 'Combat use: half the time the foe flees; if not, or if it never flees (a guardian), it fights on shaken (-20% to hit).',
+    lore: 'One long note that sounds like something losing: half the time the foe flees; if not, or if it never flees (a guardian), it fights on shaken, at -20% to hit.',
     effect: { stat: 'combatUse', use: 'terror', hitPen: 20, bonus: 0 },
     tier: 2,
   },

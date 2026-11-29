@@ -716,8 +716,8 @@ export const MAGIC_ITEM_EFFECTS_THE_REGISTRY_HOLDS = {
     numbers: {},
     theWorthOfItInTheTreasury: { aPointTakenIsWorth: 2.5 },
   },
-  // A foe who may flee does so on this chance (the fight's draw); else he is shaken, a penalty to hit. Neither item in
-  // play states the chance (question 26, R-154, not yet built; KD-090).
+  // A foe who may flee does so on this chance (the fight's draw); else he is shaken, a penalty to hit. Each item's texts
+  // state the chance as "half the time" (R-154).
   'combat-item-terrifies': {
     name: 'Scroll of Terror',
     carriedAs: { use: 'terror' },
@@ -828,7 +828,8 @@ export type MagicItemEffectSlug = keyof typeof MAGIC_ITEM_EFFECTS_THE_REGISTRY_H
  *  an early Banner of the Free Companies takes the lore it lacked); the home-defence items say ×1.25 at the realm's
  *  capital alone (R-150); the Shield-Wall Rune and the items like it say the host stands, beaten by neutral guards
  *  (R-151); the tax items say the gold they add each tax season (R-152: a copy with an older bonus, a Ring of Wealth
- *  at +2 or an Imperial Regalia at +5 dealt before 22 August 2026, keeps its own bonus and words). */
+ *  at +2 or an Imperial Regalia at +5 dealt before 22 August 2026, keeps its own bonus and words); the Scroll of
+ *  Terror and the Wailing Horn say the foe flees half the time (R-154). */
 export const THE_EFFECTS_EVERY_COPY_IN_PLAY_TAKES_FROM_ITS_ROW: readonly MagicItemEffectSlug[] = [
   'a-killing-blow-shrugged-off',
   'second-wind',
@@ -843,6 +844,7 @@ export const THE_EFFECTS_EVERY_COPY_IN_PLAY_TAKES_FROM_ITS_ROW: readonly MagicIt
   'home-defence-bonus',
   'shield-wall-rune',
   'tax-bonus',
+  'combat-item-terrifies',
 ];
 
 /** An effect a true copy of a row carried in an older build: the effect's fields as the copy holds them. */
