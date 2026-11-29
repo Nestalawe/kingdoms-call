@@ -49,8 +49,8 @@
 //   at full strength by a Druid-0 commander whose realm holds Dragon Taming, and at a Druid shortfall of 5 without it,
 //   with no realm or no list of realms; a host's lines behind the front weighted with Flanking Tactics, for a commander
 //   of a realm that holds it only. (Messenger Birds is made sure by the code: nothing reads the set it widens.)
-//   Since the mutation session of 2026-11-01: a bot sizing up a rival's host counts the rival's realm's Dragon Taming
-//   and Flanking Tactics, never its own.
+//   A bot sizing up a rival's host counts neither the rival's realm's Dragon Taming and Flanking Tactics nor its own
+//   (B-17i1, R-043); the rival's realm counts its own.
 // Level 1 (unit): the runner on a staged realm, and combatVsNPC, recordBattleGraves, the to-hit chances,
 // pcCharCombatant, extraSkillBonuses and awardHpRoll called directly (on a world the engine makes from a fixed seed, or
 // a staged realm), no turn played; whether the line is written is decided before any die is drawn (a seeded stream
@@ -1694,7 +1694,7 @@ describe("the bots' strength estimates, with Dragon Taming and Flanking Tactics 
       expect(botBattleForce(G, { ...flanking.theCommander, player: null }, aHost, 'plains', {})).toBeCloseTo(72, 9);
   });
 
-  test("a bot weighs a rival's host with the rival's realm's Dragon Taming and Flanking Tactics, never its own", () => {
+  test("a bot weighs a rival's host without the rival's realm's Dragon Taming and Flanking Tactics, and never with its own; the rival weighs his own with them (B-17i1, R-043)", () => {
     /** Realm 0, the bot that looks, and realm 1, its rival, each holding the discoveries given. */
     const twoRealms = (theBots: readonly string[], theRivals: readonly string[]) => ({
       players: [theBots, theRivals].map((ids) => ({
@@ -1706,19 +1706,20 @@ describe("the bots' strength estimates, with Dragon Taming and Flanking Tactics 
       world: { provinces: [] },
     });
     const theRivalsCommander = { id: 'rival', player: 1, race: 'Human', skills: {}, armies: [] };
-    const asTheBotSeesIt = (G: object, armies: Parameters<typeof botBattleForce>[2]): number =>
-      botBattleForce(G, theRivalsCommander, armies, 'plains', { viewerPi: 0 });
+    const asSeenBy = (viewerPi: number, G: object, armies: Parameters<typeof botBattleForce>[2]): number =>
+      botBattleForce(G, theRivalsCommander, armies, 'plains', { viewerPi });
     for (const [id, armies] of [
       ['sd40', aDragon],
       ['sd09', aHost],
     ] as const) {
-      const neither = asTheBotSeesIt(twoRealms([], []), armies);
-      // the bot's own discovery leaves the rival's host as it is
-      expect(asTheBotSeesIt(twoRealms([id], []), armies)).toBe(neither);
-      // the rival's discovery is counted, whether the bot holds it or not
-      const theRivals = asTheBotSeesIt(twoRealms([], [id]), armies);
-      expect(theRivals).toBeGreaterThan(neither);
-      expect(asTheBotSeesIt(twoRealms([id], [id]), armies)).toBe(theRivals);
+      const neither = asSeenBy(0, twoRealms([], []), armies);
+      // neither the bot's own discovery nor the rival's changes the rival's host as the bot weighs it: no report tells
+      // a realm another's discoveries
+      expect(asSeenBy(0, twoRealms([id], []), armies)).toBe(neither);
+      expect(asSeenBy(0, twoRealms([], [id]), armies)).toBe(neither);
+      expect(asSeenBy(0, twoRealms([id], [id]), armies)).toBe(neither);
+      // the rival's own realm weighs its host with its discovery
+      expect(asSeenBy(1, twoRealms([], [id]), armies)).toBeGreaterThan(asSeenBy(1, twoRealms([], []), armies));
     }
   });
 });

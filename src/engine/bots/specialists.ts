@@ -91,6 +91,7 @@ import {
 import { botPins } from './phase-one.ts';
 import { computeStandings } from '../titles/reckoning.ts';
 import { TITLES_PUBLIC_FROM_TURN } from '../titles/perks.ts';
+import { THE_TITLE_WHOSE_BOARD_TELLS_ITS_HOLDER_EACH_RIVALS_TREASURY } from '../rules/the-imperial-titles/the-boards-of-the-titles-that-read-each-rival-realm-and-the-facts-their-lines-record.ts';
 import { theNameOfTheSpell } from './the-name-of-a-spell-by-its-slug.ts';
 import { isTheRaceOneOfTheWildsSubRaces } from '../rules-on-plain-values/whether-a-race-is-the-wilds-or-one-of-its-sub-races.ts';
 import { asItsGuardReadsIt } from '../rules-on-plain-values/a-guarded-value-read-as-it-is-and-a-skill-held-above-nothing.ts';
@@ -824,7 +825,7 @@ function aRivalsTreasuryAsTheVaultkeepersHolderIsToldIt(
 /** The seat of the Vaultkeeper's holder, while the titles are public (as the board reads it); else none. */
 function theVaultkeepersHolderWhileTheTitlesArePublic(G: GameState): number | null {
   if (!((G.turn || 1) >= TITLES_PUBLIC_FROM_TURN || !!G.gameOver)) return null;
-  return computeStandings(G).titles['vault']?.playerIndex ?? null;
+  return computeStandings(G).titles[THE_TITLE_WHOSE_BOARD_TELLS_ITS_HOLDER_EACH_RIVALS_TREASURY]?.playerIndex ?? null;
 }
 export function botThiefOrders(G: GameState, pi: number, c: Character, pre: readonly AnOrderAsThePassesReadIt[]) {
   const P = G.world.provinces[c.location];
