@@ -7,8 +7,8 @@
 
 At sea, the turn refuses a hand-over that would leave either column without the ships to carry it, and sends
 back what a column's ships can't carry; the order form shows the same. Example: Lady Wren's fleet is at sea with one
-longship, and she takes up three companies from a comrade's column; the form shows only what her ship can carry
-coming aboard.
+longship, and she picks up three companies from the garrison; the form shows only what her ship can carry coming
+aboard.
 
 The question was: the form shows a column overfilling its ships. Option 1: "the form follows the turn".
 
