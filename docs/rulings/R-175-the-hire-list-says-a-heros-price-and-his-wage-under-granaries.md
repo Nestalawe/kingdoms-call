@@ -9,6 +9,9 @@ For a realm that holds Granaries, the hire list (and the Broker's hire choices) 
 hire and what he costs a turn after: "3g, then 2g a turn". Example: Lady Wren's realm holds Granaries; Sir Aldric's pay
 is 3g, which she pays to hire him, and the turn then charges 2g a turn while Granaries' saving lasts.
 
+**Open:** whether the words follow every discovery that cuts or caps a hero's wage, as built, or Granaries only
+(question 183).
+
 The question was: the hire list and the ledger say different things. Option 1: "the hire list says both".
 
 In the maintainer's words: "(1)"
