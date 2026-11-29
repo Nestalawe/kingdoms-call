@@ -23,14 +23,15 @@
 // hands them (Safe Start asked of the game and the turn played, first; the relations through the context, creeds,
 // strengths and the assessment from the state; a peace offered only by that rival's overture to that bot, last turn);
 // then what a whole turn can't stage: a declaration from a seat that is not a realm's whole number, war on a bot seat
-// the save lacks, a war found after the merge under Safe Start (no grudge, but once it ends), a gap in the realms' list, a bot's rivals missing from the context, the rivals read from the context
-// not the realm's record, realms of no creed and a claim, a claim naming no one, a game with no turn counter (a truce
-// dated 0), a truce's date kept and renewed, no line written; a game of no realms' or characters' list, a seat's
-// declarations of none, a truce dated 0 holding (P1-10b44). Properties (fast-check): only bots' declarations are
-// written, each a Treat or a war, toward a realm met when the turn began that stands in the game, never itself; never
-// war on a foe or a Treat to an ally; a Treat to a realm held in a grudge when the bot declared only under a truce;
-// every human realm's war on a bot it has met remembered once, after the grudges held; under Safe Start nothing at all.
-// Planted faults: in the PRs (P1-08l1; B-17h3, the grudge's record)
+// the save lacks, a war found after the merge under Safe Start (no grudge, but once it ends), a gap in the realms'
+// list, a bot's rivals missing from the context, the rivals read from the context not the realm's record, realms of no
+// creed and a claim, a claim naming no one, a game with no turn counter (a truce dated 0), a truce's date kept and
+// renewed, no line written; a game of no realms' or characters' list, a seat's declarations of none, a truce dated 0
+// holding (P1-10b44). Properties (fast-check): only bots' declarations are written, each a Treat or a war, toward a
+// realm met when the turn began that stands in the game, never itself; never war on a foe or a Treat to an ally; a
+// Treat to a realm held in a grudge when the bot declared only under a truce; every human realm's war on a bot it has
+// met remembered once, after the grudges held; under Safe Start nothing at all. Planted faults: in the PRs (P1-08l1;
+// B-17h3, the grudge's record)
 import fc from 'fast-check';
 import { describe, expect, test, vi, type MockInstance } from 'vitest';
 import {

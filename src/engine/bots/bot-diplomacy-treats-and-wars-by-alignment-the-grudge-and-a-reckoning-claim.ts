@@ -193,7 +193,7 @@ export function botDiplomacyTreatsAndWarsByAlignmentTheGrudgeAndAReckoningClaim(
 // learns of the war from the Chronicle at the turn's end, as a player in its seat would (R-043; a maintainer's answer
 // of 30 November). It does nothing while Safe Start holds.
 export function theBotsRememberEachHumanRealmsWarOnThemOnceTheyHaveDeclared(
-  turnContext: Pick<TurnContext, 'G' | 'diploDeclarations' | '_botPlayerIdx' | '_botEncounteredAtStart'>,
+  turnContext: Pick<TurnContext, 'G' | 'diploDeclarations' | '_botPlayerIdx'>,
 ) {
   const { G, diploDeclarations, _botPlayerIdx } = turnContext;
   const players: readonly (GameState['players'][number] | null | undefined)[] = asItsGuardReadsIt(G.players) ?? [];
