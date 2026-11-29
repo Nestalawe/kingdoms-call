@@ -6,7 +6,7 @@
 // it once the new turn's first part has moved the counter on (no phase current, every line filed after the phases), but
 // for those only a whole turn can stage; then, with the helpers it calls stood in (each by a recorder for the test's
 // length, vi.spyOn on its module), what it hands them and when; then what the whole turn can't stage: the dice of each
-// company, grave, band and wanderer in turn, a fallen hero at home, heroes with no maximum or no HP, a body whose
+// company, grave, band and wanderer in turn, a fallen hero at home, heroes with no HP, a body whose
 // record is gone or whose grave has no place, a Divine king with nowhere to return, a living hero with a stale grave of
 // the turn before, the save's repair counts, provinces and heroes the map doesn't place, provinces' lists wrong or
 // missing. Properties (fast-check): the War Academy drills exactly the companies at home it may and whose die falls
@@ -26,7 +26,7 @@
 // companies to drill, before); the gardens summed per wounded hero, the king's effects for the king; the Embalmers
 // asked only on held ground; the holy ground measured from the body (or the hero) and spent from the realm's list. Then
 // what a whole turn can't stage: each company's, grave's, band's and wanderer's die in turn; a nameless company; a
-// fallen hero at home; heroes with no maximum or no HP, or past it; a captain standing nowhere; a province no realm
+// fallen hero at home; heroes with no HP, or past their maximum; a captain standing nowhere; a province no realm
 // mapped or of no terrain, its list of visitors kept; no graveyard, a grave whose hero is gone or that records no turn,
 // a hero of 1 HP; a world with no roll of heroes; a hero at home with no companies list; a body measured from its
 // grave; a king with no ground left, or no longer marked king; a living hero with a stale grave of the turn before
@@ -509,11 +509,11 @@ describe('The new turn’s second part: what only a direct call can stage', () =
     expect(texts(b)).toEqual([noDrill(seatOf(b, 0)), drilled(unit('B', 'Men-at-Arms'), seatOf(b, 1), 'Veteran')]);
   });
 
-  test('the gardens mend a hero with no maximum as one of 20; never a hero with no HP, a fallen one, nor one at or past his maximum', () => {
+  test('the gardens mend a wounded hero up to his maximum of 20; never a hero with no HP, a fallen one, nor one at or past his maximum', () => {
     const b = fresh();
     knows(b, 0, 'sd65');
     const noMax = wounded(standing(b, 0, b.X), 10);
-    delete (noMax as Partial<Character>).maxHp;
+    noMax.maxHp = 20; // a hero always has a maximum (R-194)
     const noHp = standing(b, 0, b.X);
     delete (noHp as Partial<Character>).hp;
     const dead = wounded(standing(b, 0, b.X), 5);
@@ -713,14 +713,6 @@ describe('The new turn’s second part: what only a direct call can stage', () =
       Reflect.deleteProperty(table, 'test-keeper');
     }
     expect(gravesIn(home(b))).toBe(0);
-  });
-
-  test('a wanderer with no maximum HP keeps the HP he has', () => {
-    const b = fresh();
-    const w = wounded(wanderer(b, NO_TITLE_SKILLS), 7);
-    delete (w as Partial<Character>).maxHp;
-    after(b);
-    expect(w.hp).toBe(7);
   });
 
   test('a province with no graves, or an empty list, rolls nothing', () => {

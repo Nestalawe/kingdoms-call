@@ -1383,9 +1383,8 @@ describe("a bot's Search on a save missing his HP", () => {
     }).map((x) => x.fn);
   test.each([
     ['no HP recorded: at full health', undefined, 20, ['resolveSearchLairOrder']],
-    ['no maximum recorded: out of 20 (12 is 60%)', 12, undefined, ['resolveSearchLairOrder']],
-    ['no maximum recorded: out of 20 (11 is below 60%)', 11, undefined, ['resolveRestOrder']],
-    ['neither recorded: at full health', undefined, undefined, ['resolveSearchLairOrder']],
+    ['a maximum of 20 (12 is 60%)', 12, 20, ['resolveSearchLairOrder']],
+    ['a maximum of 20 (11 is below 60%)', 11, 20, ['resolveRestOrder']],
   ] as const)('%s', (_, hp, maxHp, want) => {
     const b = fresh();
     const c = at(b);
@@ -1396,7 +1395,7 @@ describe("a bot's Search on a save missing his HP", () => {
   test('talk heard at the lower band, his HP read the same way', () => {
     const b = fresh();
     const c = at(b);
-    Object.assign(c, { hp: undefined, maxHp: undefined });
+    Object.assign(c, { hp: undefined, maxHp: 20 });
     b.X['features'] = [{ name: 'Den', cleared: true, _rumourOdds: { 0: { charId: c.id, turn: b.G.turn, band: 2 } } }];
     expect(goesIn(b, c, { _botIfRumour: 3, _botIfRumourLow: 2 })).toEqual(['resolveSearchLairOrder']);
     Object.assign(c, { hp: 19 });

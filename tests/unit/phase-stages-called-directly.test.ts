@@ -411,11 +411,11 @@ describe('Herbal Lore, as the phase opens', () => {
     expect(textOf(b).filter((t) => t.startsWith('🌿'))).toEqual([]);
   });
 
-  test('a hero with no maximum recorded counts 20 as his maximum', () => {
+  test('a hero whose maximum is 20 is dressed up to 20', () => {
     const b = fresh();
     herbalist(b);
     const h = woundedNow(b, 18, 20, 30);
-    delete (h as Partial<Character>).maxHp;
+    h.maxHp = 20; // a hero always has a maximum (R-194)
     startOnly(b, 0);
     expect(h.hp).toBe(20);
     expect(textOf(b)).toContain(herbalLore(h, 12, 2, 20, 20));
