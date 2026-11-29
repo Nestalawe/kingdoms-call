@@ -166,3 +166,4 @@ built early as Run A's overflow. Its open rows are in [the backlog](the-b-17-gro
 - B-23: #850 The maintainers' answers of 27 November go into their rulings (questions 159 to 164), the questions leave their file, and the top becomes the next queue
 - B-24: #866 The maintainers' answers of 28 November go into their rulings (questions 79, 80 and 167 to 177), the questions leave their file, and five rows to build join the backlog
 - B-25: #867 A question for the maintainers takes a shorter shape: one line an option with its impact, then one line each for the assessment, the example and the rulings it touches
+- B-26: #894 The maintainer's answers of 29 November go into their homes (question 178 becomes R-194, the bots' requirements take A14, A15 and A1's shares), three rows join the backlog, and B-17's merged rows finish
