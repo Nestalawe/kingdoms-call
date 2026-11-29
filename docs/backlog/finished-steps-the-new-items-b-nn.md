@@ -126,8 +126,9 @@ The other finished steps: [Phase 0, and P1-01 to P1-10](finished-steps-phase-0-a
 
 ## B-17: the bots' improvement machinery
 
-A group still open: its finished rows are Run A's (B-17a to f, l, m, q, r, s) and Run C's B-17n, p, t to ac and ao,
-built early as Run A's overflow. Its open rows are in [the backlog](the-b-17-group-the-bots-improvement-machinery.md#b-17-the-bots-improvement-machinery).
+A group still open: its finished rows are Run A's (B-17a to f, l, m, q, r, s), Run C's B-17n, p, t to ac and ao,
+built early as Run A's overflow, B-17ap, B-17ar, and Run B's parts as they finish. Its open rows are in
+[the backlog](the-b-17-group-the-bots-improvement-machinery.md#b-17-the-bots-improvement-machinery).
 
 - B-17a: #868 B-17's rows join the backlog, and the requirements take the maintainer's answers of 28 November
 - B-17b: #869 The bots keep a record of their choices, per realm and turn, outside the save
@@ -154,6 +155,7 @@ built early as Run A's overflow. Its open rows are in [the backlog](the-b-17-gro
 - B-17ac: #891 The bots' weights can differ by alignment; each alignment's copy is today's
 - The fix Run A found on the way, its known-defect row deleted: #892 The ability count reads the Terror doctrine's lines and righteous defence's own
 - B-17y: #893 The bots' inline judgement numbers in spellcraft.ts move into the weights file
+- B-17ap: #896 The ability count counts only an order that takes effect
 - B-17ar: #921 Run B's plan: the bots read only what their realm sees (its rows in parts, the answers of 30 November in their homes, KD-565 to KD-570)
 
 ## The other new items
