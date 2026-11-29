@@ -856,9 +856,10 @@ export interface AnOlderEffectATrueCopyOfARowCarried {
 
 /** The older effects a true copy of a row on THE_EFFECTS_EVERY_COPY_IN_PLAY_TAKES_FROM_ITS_ROW has carried, by the
  *  row's name: a copy found by its name takes its row's effect and words (migrateItemTiers) only when its own effect
- *  is its row's today or one listed here. A row not listed has had one effect in every build. A copy carrying any
- *  other effect is another item's power under a look-alike name (from 11 to 24 September 2026 the top-up pass made
- *  its names from other items), and is left as it was dealt. Each shape's dates are the builds that dealt it. */
+ *  is its row's today or one listed here. A row not listed has had one effect in every build, or (tax-bonus, R-152)
+ *  its older copies keep their own bonus. A copy carrying any other effect is another item's power under a look-alike
+ *  name (from 11 to 24 September 2026 the top-up pass made its names from other items), and is left as it was dealt.
+ *  Each shape's dates are the builds that dealt it. */
 export const THE_OLDER_EFFECTS_THE_TRUE_COPIES_OF_A_ROW_HAVE_CARRIED: Readonly<
   Partial<Record<string, readonly AnOlderEffectATrueCopyOfARowCarried[]>>
 > = {
