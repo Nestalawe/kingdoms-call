@@ -4677,8 +4677,13 @@ describe("A rival realm's gold and discoveries, as the bot's realm knows them (B
   });
   /** The Grand Heist's target of a Thief at 7 of realm 0 in the middle of three provinces, between the capitals of
    *  realms 1 (west) and 2 (east), each a step away, the two treasuries as given; realm 0's own as given. */
-  const theHeistsTarget = (gold: readonly [number, number, number], encountered: readonly number[] = [1, 2]) => {
+  const theHeistsTarget = (
+    gold: readonly [number, number, number],
+    encountered: readonly number[] = [1, 2],
+    turn = 6,
+  ) => {
     const G = aWorld({
+      turn,
       players: [
         { gold: gold[0], alignment: 'Good', _encountered: [...encountered] },
         { gold: gold[1], homeProvinceId: 0 },
@@ -4701,6 +4706,9 @@ describe("A rival realm's gold and discoveries, as the bot's realm knows them (B
   test("a Thief's realm that holds the Vaultkeeper is told each met rival's treasury: his Grand Heist goes to the richer", () => {
     expect(theHeistsTarget([5000, 100, 900]), 'the eastern rival the richer').toBe('Grand Heist — Hold2');
     expect(theHeistsTarget([5000, 100, 900], [1]), 'the eastern rival not met').toBe('Grand Heist — Hold0');
+    expect(theHeistsTarget([5000, 100, 900], [1, 2], 4), 'at turn 4, before the titles are public').toBe(
+      'Grand Heist — Hold0',
+    );
   });
 
   const aCommander = (player: number) => ({ id: 5, player, race: 'Human', skills: {}, armies: [], items: [] });
