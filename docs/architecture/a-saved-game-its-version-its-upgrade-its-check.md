@@ -168,10 +168,10 @@ games.
   (brute strength's, R-137).
 - **Items:** `migrateItemTiers` re-stamps every item's tier, and the effect and words of the items whose effect
   `THE_EFFECTS_EVERY_COPY_IN_PLAY_TAKES_FROM_ITS_ROW` names, each by its ruling (R-143, R-148, R-149, R-150, R-153,
-  R-191). It finds a copy's row by its name, so it re-stamps only a true copy: one whose own effect is its row's today,
-  or an older one `THE_OLDER_EFFECTS_THE_TRUE_COPIES_OF_A_ROW_HAVE_CARRIED` names (content, with each shape's dates). A
-  copy carrying another item's power under a look-alike name (dealt from 11 to 24 September 2026, when the top-up pass
-  made its names from other items) keeps its effect, words and tier. Any
+  R-191). It finds a copy's row by its name, so it re-stamps those only for a true copy: one whose own effect is its
+  row's today, or an older one `THE_OLDER_EFFECTS_THE_TRUE_COPIES_OF_A_ROW_HAVE_CARRIED` names (content, with each
+  shape's dates). A copy carrying another item's power under a look-alike name (dealt from 11 to 24 September 2026,
+  when the top-up pass made its names from other items) keeps its effect and words; its tier is re-stamped. Any
   other item's effect stays as it was when awarded, so changing an effect doesn't reach items players already hold. Whether it
   should is a design decision for the maintainers: raise it as a ruling, don't decide it in code.
   The items' registry reads each held copy's own key and numbers, and its content rows hold only the numbers the code

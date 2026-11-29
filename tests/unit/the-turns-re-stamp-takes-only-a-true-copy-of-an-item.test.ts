@@ -2,9 +2,9 @@
 // THE_EFFECTS_EVERY_COPY_IN_PLAY_TAKES_FROM_ITS_ROW names takes its row's effect and words only when its own effect is
 // one that row's true copies have carried (today's, or an older one its row's table names). From 11 to 24 September 2026
 // the top-up pass made its look-alike names from other items, so a copy dealt then under one of those names can carry
-// another item's power; such a copy is left exactly as it was dealt. Each copy is staged as a lair dealt it, read from
-// the build of its day: the foreign copies from 2ab8e6f0 (24 September 2026, the last build of that window), each true
-// older copy from the last build that dealt its shape.
+// another item's power; such a copy keeps its effect and words (its tier is re-stamped by name, as every item's is).
+// Each copy is staged as a lair dealt it, read from the build of its day: the foreign copies from 2ab8e6f0
+// (24 September 2026, the last build of that window), each true older copy from the last build that dealt its shape.
 //
 // Level 1 (unit): migrateItemTiers, the save's upgrade pass that re-stamps the items by name at the head of every turn
 // (src/engine/saves/upgrade-a-saved-game-and-check-it.ts), called on a staged state holding each copy in a hero's items
@@ -127,7 +127,7 @@ const aStateHolding = (copy: ADealtCopy, where: (typeof THE_PLACES)[number]) =>
     ? { characters: [{ items: [copy] }] }
     : { world: { provinces: [{ features: [{ hoardItems: [copy] }] }] } };
 
-describe('a copy carrying another item’s power is left as it was dealt', () => {
+describe('a copy carrying another item’s power keeps its effect and words', () => {
   test.for(THE_COPIES_WITH_ANOTHER_ITEMS_POWER.map((copy) => copy.name))(
     "%s: its name's row is on the re-stamp list, and its power is another (the case has something to leave)",
     (name) => {
@@ -142,13 +142,13 @@ describe('a copy carrying another item’s power is left as it was dealt', () =>
   );
   for (const where of THE_PLACES) {
     test.for(THE_COPIES_WITH_ANOTHER_ITEMS_POWER.map((copy) => copy.name))(
-      `%s, in ${where}: the turn's start leaves its effect, desc, lore and tier as they were`,
+      `%s, in ${where}: the turn's start leaves its effect, desc and lore as they were, and gives it its name's tier`,
       (name) => {
         const dealt = THE_COPIES_WITH_ANOTHER_ITEMS_POWER.find((c) => c.name === name);
         const copy = structuredClone(dealt);
         if (!copy) throw new Error(`no copy of ${name}`);
         migrateItemTiers(aStateHolding(copy, where));
-        expect(copy, `${name} in ${where}`).toEqual(dealt);
+        expect(copy, `${name} in ${where}`).toEqual({ ...dealt, tier: theRow(name).tier });
       },
     );
   }

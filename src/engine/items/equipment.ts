@@ -546,9 +546,9 @@ function aTrueCopyOfItsRow(copy: AnItemAsTheUpgradeReadsIt, row: AnItemOfTheTrea
 }
 
 // Items already sitting in a save carry whatever tier they were given when they were rolled.
-// Re-stamp them from the master table by name on load, so a relic won three turns ago still scores
-// as legendary and a Weak find still reads as Weak. Runs in the save's upgrade at the head of every
-// turn (engine/saves/upgrade-a-saved-game-and-check-it.ts, plan P1-15a).
+// Re-stamp them from the master table by name on load (and a true copy's effect and words, for the effects the
+// list names), so a relic won three turns ago still scores as legendary and a Weak find still reads as Weak. Runs in
+// the save's upgrade at the head of every turn (engine/saves/upgrade-a-saved-game-and-check-it.ts, plan P1-15a).
 export function migrateItemTiers(gs: TheStateAsTheItemsTiersUpgradeReadsIt | null | undefined) {
   if (!gs) return;
   // a name that may be missing is looked up as Map.get does: no item is filed under it
@@ -567,18 +567,19 @@ export function migrateItemTiers(gs: TheStateAsTheItemsTiersUpgradeReadsIt | nul
     // so an older relic standard, the home-defence items) takes its row's effect and words, whenever it was made: found
     // by its name, so a Stone dealt before 12 September 2026, whose older power nothing reads, too (an old ritual
     // site's `lairItems`, in older saves only and not in the schema, isn't walked). Only a true copy of its row: one
-    // carrying another item's power under a look-alike name keeps its effect, words and tier as it was dealt.
-    const takesItsRowsEffect =
-      m && theEffectsAnItemCarries(m).some((slug) => THE_EFFECTS_EVERY_COPY_IN_PLAY_TAKES_FROM_ITS_ROW.includes(slug));
-    const anotherItemsPowerUnderItsName = m && takesItsRowsEffect && !aTrueCopyOfItsRow(it, m);
-    if (m && !anotherItemsPowerUnderItsName) {
+    // carrying another item's power under a look-alike name keeps its effect and words (its tier is re-stamped by name,
+    // as every item's is).
+    if (m) {
       if (it.tier !== m.tier) it.tier = m.tier;
-      if (takesItsRowsEffect) {
+      const takesItsRowsEffect = theEffectsAnItemCarries(m).some((slug) =>
+        THE_EFFECTS_EVERY_COPY_IN_PLAY_TAKES_FROM_ITS_ROW.includes(slug),
+      );
+      if (takesItsRowsEffect && aTrueCopyOfItsRow(it, m)) {
         if (m.effect) it.effect = { ...m.effect, ...(m.effect.pc ? { pc: { ...m.effect.pc } } : {}) }; // the copy's own, as a minted one's
         if (typeof m.desc === 'string') it.desc = m.desc;
         if (typeof m.lore === 'string') it.lore = m.lore;
       }
-    } else if (!m && !isLegendaryItem(it) && ((it.tier ?? 0) || 1) < itemTierFloor(it)) it.tier = itemTierFloor(it);
+    } else if (!isLegendaryItem(it) && ((it.tier ?? 0) || 1) < itemTierFloor(it)) it.tier = itemTierFloor(it);
     // 2026-10-13 (item 7, Toby): an item rolled before the descriptions named their school with a
     // capital ("casts Charm (Psychic Magic)") carries the old lower-case copy; mend it in place.
     if (typeof it.desc === 'string')
