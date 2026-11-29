@@ -71,7 +71,7 @@ B-17 is a group ([its heading and its rows](the-b-17-group-the-bots-improvement-
 It comes before the rest of the rulings, as a maintainer placed it on 28 November: the count's fix, B-17ap (done,
 #896), then its Run B, which runs overnight, as a maintainer answered on 30 November; its Runs C and D after the
 rulings. Each row, and why it is there, is in its file:
-1. B-17h2, B-17i2, B-17j1, B-17j2, B-17j3, B-17k1, B-17k2, B-17k3 (Run B, [B-17's file](the-b-17-group-the-bots-improvement-machinery.md#run-b-the-bots-read-only-what-their-realm-sees))
+1. B-17h2, B-17j1, B-17j2, B-17j3, B-17k1, B-17k2, B-17k3 (Run B, [B-17's file](the-b-17-group-the-bots-improvement-machinery.md#run-b-the-bots-read-only-what-their-realm-sees))
 
 ### 2. The first rulings and known defects
 
