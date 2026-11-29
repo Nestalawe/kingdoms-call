@@ -10,6 +10,7 @@ import {
   theShareOfAProvinceAMarchIntoItMaps,
   theShareOfAProvinceAnExploreOrderMaps,
 } from '../../src/shared/the-engines-rules-the-player-portal-shares.ts';
+import { theQualitiesARealmsDiscoveriesMayRaiseACallToArmsAt } from '../../src/engine/rules/the-registry-of-discovery-effects.ts';
 import { THE_ALIGNMENT_A_REALM_OF_NONE_READS_AS } from '../../src/content/alignment-abilities-their-keys-names-numbers-and-words.ts';
 
 type TheFile = typeof import('../../src/ui/player/order-targets.ts');
@@ -325,6 +326,34 @@ describe('order-targets.ts: the target field', () => {
       ownedProvinces: [prov(2, 'Primal'), prov(3, 'Primal:Wolf')],
     };
     expect(placeholderOf(field(king, 'Call to Arms'))).toBe('No owned humanoid provinces to raise');
+  });
+  test("the Call to Arms note names Muster Rolls' chance of an Average company, as the turn rolls it (R-173)", () => {
+    // the report hands the field the qualities the turn's own rule gives the realm's discoveries (Muster Rolls: ag05)
+    stage('');
+    const king = { isKing: true };
+    const theNote = (theQualities: unknown) => {
+      g['currentReport'] = {
+        characters: [hero(king)],
+        kingdom: { alignment: 'Good' },
+        ownedProvinces: [{ id: 1, name: 'Ashford', race: 'Human', terrain: 'plains' }],
+        theQualitiesACallToArmsMayRaiseItsCompanyTo: theQualities,
+      };
+      return words(field(king, 'Call to Arms'));
+    };
+    const [theMusterRolls] = theQualitiesARealmsDiscoveriesMayRaiseACallToArmsAt({ discoveries: [{ id: 'ag05' }] });
+    const thePercent = `${String(Math.round((theMusterRolls?.theChance ?? 0) * 100))}%`;
+    expect(thePercent).toBe('40%');
+    const withMusterRolls = theNote([theMusterRolls]);
+    expect(withMusterRolls).toContain(`Ashford — raises a Green or ${String(theMusterRolls?.theQuality)} `);
+    expect(withMusterRolls).toContain(
+      `Free garrison unit of the province's native type: ${String(theMusterRolls?.theQuality)} ${thePercent} of the time, otherwise Green.`,
+    );
+    for (const without of [[], undefined]) {
+      const theWords = theNote(without);
+      expect(theWords).toContain('Ashford — raises a Green ');
+      expect(theWords).toContain("Free Green garrison unit of the province's native type.");
+      expect(theWords).not.toContain('of the time');
+    }
   });
   test("the Perform Rite field: no site, and a saved offering's marks", () => {
     stage('');

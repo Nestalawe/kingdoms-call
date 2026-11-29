@@ -85,6 +85,7 @@ import {
   theCutsARealmsUpkeepDiscoveriesMakeAndTheirRoom,
   theCutsAndCeilingsARealmsHeroWageDiscoveriesMakeAndTheirRoom,
   theEffectsARealmsDiscoveriesStrengthenAUnitWith,
+  theQualitiesARealmsDiscoveriesMayRaiseACallToArmsAt,
 } from '../engine/rules/the-registry-of-discovery-effects.ts';
 import {
   theGoldARealmsAlignmentCutsFromAMercenaryBandsPrice,
@@ -1622,6 +1623,9 @@ export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheR
         brokerSpy: THE_ALIGNMENT_ORDERS.broker.theNumbers.thePriceOfWordFromAProvince.value,
       };
     })(),
+    // R-173: the qualities a Call to Arms may raise its company to, each with its chance, as the turn rolls them
+    // (resolveCallToArmsOrder asks the same rule): the order form's Call to Arms note names them (Muster Rolls' 40%)
+    theQualitiesACallToArmsMayRaiseItsCompanyTo: theQualitiesARealmsDiscoveriesMayRaiseACallToArmsAt(player),
     lastTurnLog: [{ type: 'system', text: `Turn ${String(view.turn)} begins. ${player.name} stands ready.` }],
   };
   if (itsLines) withWhatItsLinesShow(report, view, itsLines);

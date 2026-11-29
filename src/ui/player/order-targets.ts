@@ -154,6 +154,12 @@ interface AHeroTheEncounterFieldLists {
 export interface TheReportAsTheTargetFieldsReadIt extends TheReportAsTheMapDrawsIt {
   readonly characters?: readonly AHeroAsTheTargetFieldsReadHim[] | null | undefined;
   readonly exploreDiscMult?: Readonly<Partial<Record<string, number | null>>> | null | undefined;
+  /** R-173: the qualities a Call to Arms may raise its company to, each with its chance (the report's, from the turn's
+   *  rule). */
+  readonly theQualitiesACallToArmsMayRaiseItsCompanyTo?:
+    | readonly ({ readonly theChance?: number | undefined; readonly theQuality?: unknown } | null | undefined)[]
+    | null
+    | undefined;
   readonly discoveries?:
     readonly ({ readonly id?: unknown; readonly desc?: string | undefined } | null | undefined)[] | null | undefined;
   readonly encounterTargets?: readonly AHeroTheEncounterFieldLists[] | null | undefined;
@@ -1293,6 +1299,15 @@ export function buildTargetField(c: AHeroAsTheTargetFieldsReadHim, ph: number, s
       if (!aHeroMayGiveTheAlignmentOrderAsKingOrNot(theAlignmentOrdersRow('Call to Arms'), c.isKing))
         return kcHtml`<input id="po-target-${c.id}-${ph}" type="text" value="" placeholder="Only the KING's voice carries the Call" disabled>`;
       const theGrade = theRowsNumber(theAlignmentOrdersRow('Call to Arms'), 'theGradeMustered'); // its row's: the grade a company mustered has
+      // R-173: the grades the realm's discoveries may raise it to, each with its chance, as the turn rolls them (the
+      // report's, from the turn's rule: Muster Rolls' Average 40% of the time)
+      const theRaisedGrades = (report.theQualitiesACallToArmsMayRaiseItsCompanyTo ?? []).flatMap((q) =>
+        typeof q?.theQuality === 'string' ? [{ theQuality: q.theQuality, theChance: q.theChance ?? 1 }] : [],
+      );
+      const theGradesNamed = [theGrade, ...theRaisedGrades.map((q) => q.theQuality)].join(' or ');
+      const theGradesNote = theRaisedGrades.length
+        ? `Free garrison unit of the province's native type: ${theRaisedGrades.map((q) => `${q.theQuality} ${String(Math.round(q.theChance * 100))}% of the time`).join(', else ')}, otherwise ${String(theGrade)}.`
+        : `Free ${String(theGrade)} garrison unit of the province's native type.`;
       const human = (report.ownedProvinces ?? []).filter(
         (p) => p.terrain !== 'sea' && !isTheRaceTheWildsOrOneOfItsSubRaces(p.race),
       );
@@ -1302,10 +1317,10 @@ export function buildTargetField(c: AHeroAsTheTargetFieldsReadHim, ph: number, s
       // P1-11e26, R-131)
       const ctaOpts = human.map(
         (p) =>
-          kcHtml`<option value="${p.id}" ${isTheSavedChoice(target, p.id) ? 'selected' : ''}>${p.name} — raises a ${theGrade} ${theCompanyACallToArmsMusters(p).type}</option>`,
+          kcHtml`<option value="${p.id}" ${isTheSavedChoice(target, p.id) ? 'selected' : ''}>${p.name} — raises a ${theGradesNamed} ${theCompanyACallToArmsMusters(p).type}</option>`,
       );
       return kcHtml`<select id="po-target-${c.id}-${ph}">${ctaOpts}</select>
-        <div style="font-size:.68rem;color:var(--stone);margin-top:2px">Free ${theGrade} garrison unit of the province's native type. The king need not be present — the province just has to be yours when the order resolves. Once per turn.</div>`;
+        <div style="font-size:.68rem;color:var(--stone);margin-top:2px">${theGradesNote} The king need not be present — the province just has to be yours when the order resolves. Once per turn.</div>`;
     }
     // ── NEUTRAL: BROKER ──
     case 'Broker': {
