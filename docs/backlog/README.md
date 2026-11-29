@@ -65,21 +65,20 @@ T6, the types finished, is done: its two groups, P1-16 and P1-17, are in
 B-01 (the rulings audit) and P1-21x are in the finished lists. B-17's Run A is done: its rows are in
 [the finished list](finished-steps-the-new-items-b-nn.md#b-17-the-bots-improvement-machinery).
 
-### 1. B-17: KD-498, the count's fix, then Run B
+### 1. B-17: the count's fix, then Run B
 
 B-17 is a group ([its heading and its rows](the-b-17-group-the-bots-improvement-machinery.md#b-17-the-bots-improvement-machinery)).
-It comes before the rest of the rulings, as a maintainer placed it on 28 November: KD-498 right after its Run A, then
-its Run B, which waits for a day with a maintainer (⏸); its Runs C and D after the rulings. The count's fix, B-17ap,
-sits between KD-498 and Run B. Each row, and why it is there, is in its file:
-1. KD-498 ([Later's first group](the-later-group-what-serves-a-later-outcome-or-waits.md#the-rulings-and-the-known-defects-after-the-rebuild))
-2. B-17ap ([B-17's file](the-b-17-group-the-bots-improvement-machinery.md#before-run-b-the-count-counts-only-an-order-that-takes-effect))
-3. B-17g, B-17h, B-17i, B-17j, B-17k (Run B, ⏸, [B-17's file](the-b-17-group-the-bots-improvement-machinery.md#run-b-the-bots-read-only-what-their-realm-sees))
+It comes before the rest of the rulings, as a maintainer placed it on 28 November: the count's fix, B-17ap, then its
+Run B, which waits for a day with a maintainer (⏸); its Runs C and D after the rulings. Each row, and why it is there,
+is in its file:
+1. B-17ap ([B-17's file](the-b-17-group-the-bots-improvement-machinery.md#before-run-b-the-count-counts-only-an-order-that-takes-effect))
+2. B-17g, B-17h, B-17i, B-17j, B-17k (Run B, ⏸, [B-17's file](the-b-17-group-the-bots-improvement-machinery.md#run-b-the-bots-read-only-what-their-realm-sees))
 
 ### 2. The first rulings and known defects
 
 The rebuild's tranches are done, so the rulings and the known defects come next by the default order:
 [Later's first group](the-later-group-what-serves-a-later-outcome-or-waits.md#the-rulings-and-the-known-defects-after-the-rebuild)
-in its order (KD-498 is in group 1), then [the rulings to build](the-rulings-decided-not-built.md) in their file's
+in its order, then [the rulings to build](the-rulings-decided-not-built.md) in their file's
 order. The rows on what a realm sees (KD-049, P1-23j, P1-23h, P1-23i, P1-23ag, P1-23bd, P1-23bg) wait for a
 maintainer's day, so they are not in this list. Each row, and why it is there, is in its file:
 1. P1-23bj
