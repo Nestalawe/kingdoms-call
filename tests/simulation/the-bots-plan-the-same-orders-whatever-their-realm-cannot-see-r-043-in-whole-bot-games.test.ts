@@ -166,6 +166,20 @@ const theRelationsOfTwoOtherRealmsTurned = ({ G }: Context, s: WhatTheRealmSees)
   }
   return any;
 };
+/** A war without warning on the realm from each other realm not at war with it, as the turn makes one: the
+ *  declaration, and the pair set to war before the plan (none: false). The realm's report tells it of the war only at
+ *  the turn's end. */
+const aWarWithoutWarningOnTheRealm = (tc: Context, s: WhatTheRealmSees) => {
+  let any = false;
+  tc.G.players.forEach((p, j) => {
+    const key = `${String(Math.min(s.realm, j))}-${String(Math.max(s.realm, j))}`;
+    if (j === s.realm || p.eliminated || tc.G.relations[key] === 'enemy') return;
+    tc.diploDeclarations[j] = { ...tc.diploDeclarations[j], [s.realm]: THE_DIPLOMACY_LADDER.aWarIsDeclaredAs };
+    tc.G.relations[key] = THE_DIPLOMACY_LADDER.aWarMovesThePairTo;
+    any = true;
+  });
+  return any;
+};
 /** The heroes the B-17g variation moves, by realm (set by its stage). */
 const theHeroesStaged = new Map<number, number[]>();
 
@@ -253,6 +267,7 @@ const VARIATIONS: readonly AVariation[] = [
     },
     apply: (tc, s) => theDeclarationsOfTheOtherRealms(tc, s, true, 'treat'),
   },
+  { name: 'B-17h (4)', row: 'B-17h', at: ['plan'], apply: aWarWithoutWarningOnTheRealm },
   {
     name: 'B-17i (1)',
     row: 'B-17i',
