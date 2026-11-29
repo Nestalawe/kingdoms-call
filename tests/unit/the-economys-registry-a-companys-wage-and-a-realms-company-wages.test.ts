@@ -4,7 +4,7 @@
 // company to company and paid once a whole gold builds up (to within 1e-9), 1 at the least (a company the floor bites
 // neither banks nor spends a half gold), and one that took none pays its wage and leaves the carry alone; under its
 // leader: a beast a Druid halves pays half, rounded down, 1 at the least; under the Host-Leader: a gold less for each
-// company he saves on, the wages never below nothing, the gold saved no more than the wages. Each old line is written
+// company he leads, none of them below 1g (R-172), the gold saved no more than the wages. Each old line is written
 // here as it was, and the runner is compared with it, the carry company by company over every host of up to four
 // companies of 1g to 8g.
 // Level 1 (unit): the runners are functions on plain values; a static test can't run them, and Early Winter's cases
@@ -93,19 +93,25 @@ test("a company's wage under its leader: a beast a Druid halves pays half, round
   expect(theWageOfACompanyUnderItsLeader({ theWage: 1, itIsABeastADruidHalves: true })).toBe(1);
 });
 
-test("a realm's company wages under its Host-Leader: a gold less for each company he saves on, never below nothing", () => {
+test("a realm's company wages under its Host-Leader: a gold less for each company he leads, none below 1g (R-172)", () => {
+  const theRuleAsR172Says = (wages: number, led: readonly number[]) => {
+    const theGoldHeCuts = led.reduce((s, w) => s + Math.min(1, Math.max(0, w - 1)), 0);
+    return { theGoldSaved: Math.min(wages, theGoldHeCuts), theWagesLeft: Math.max(0, wages - theGoldHeCuts) };
+  };
   for (const wages of WAGES)
-    for (let led = 0; led <= 12; led++)
+    for (const led of [[], [1], [2], [1, 1, 1], [1, 2, 3], [5, 5, 5, 5], [0, 4]])
       expect(
-        theCompanyWagesUnderTheHostLeader({ theCompanyWages: wages, theCompaniesHeSavesOn: led }),
-        `${String(wages)}g, ${String(led)} companies`,
-      ).toEqual({ theGoldSaved: Math.min(wages, led), theWagesLeft: Math.max(0, wages - led) });
-  expect(theCompanyWagesUnderTheHostLeader({ theCompanyWages: 10, theCompaniesHeSavesOn: 3 })).toEqual({
+        theCompanyWagesUnderTheHostLeader({ theCompanyWages: wages, theWagesOfTheCompaniesHeSavesOn: led }),
+        `${String(wages)}g, companies of ${led.join(', ')}g`,
+      ).toEqual(theRuleAsR172Says(wages, led));
+  expect(
+    theCompanyWagesUnderTheHostLeader({ theCompanyWages: 10, theWagesOfTheCompaniesHeSavesOn: [3, 3, 3] }),
+  ).toEqual({
     theGoldSaved: 3,
     theWagesLeft: 7,
   });
-  expect(theCompanyWagesUnderTheHostLeader({ theCompanyWages: 2, theCompaniesHeSavesOn: 5 })).toEqual({
-    theGoldSaved: 2,
-    theWagesLeft: 0,
+  expect(theCompanyWagesUnderTheHostLeader({ theCompanyWages: 2, theWagesOfTheCompaniesHeSavesOn: [1, 1] })).toEqual({
+    theGoldSaved: 0,
+    theWagesLeft: 2,
   });
 });

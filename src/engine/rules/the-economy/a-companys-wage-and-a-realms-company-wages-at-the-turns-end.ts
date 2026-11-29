@@ -58,8 +58,8 @@ export const A_COMPANYS_WAGE_UNDER_ITS_LEADER = {
 } satisfies Partial<Record<TheEconomysRuleSlug, TheTurnsEndsStages["a company's wage under its leader"]>>;
 
 /** "turnEnd: a realm's company wages under its Host-Leader": his row's gold less for each company he leads that draws
- *  a wage, the wages never below nothing (theHostLeadersCut, which the order form's ledger reads too). */
+ *  a wage, none of them below 1g (R-172), the wages never below nothing (theHostLeadersCut, which the order form's ledger reads too). */
 export const A_REALMS_COMPANY_WAGES_UNDER_ITS_HOST_LEADER = {
   'the-host-leaders-cut-of-his-companies-wages': (facts) =>
-    theHostLeadersCut(facts.theCompanyWages, facts.theCompaniesHeSavesOn),
+    theHostLeadersCut(facts.theCompanyWages, facts.theWagesOfTheCompaniesHeSavesOn),
 } satisfies Partial<Record<TheEconomysRuleSlug, TheTurnsEndsStages["a realm's company wages under its Host-Leader"]>>;

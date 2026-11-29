@@ -400,7 +400,7 @@ export function heroHireWageOfP(
 // nothing, and Hunting Rumours pays per lair actually heard of.
 // Since P1-11e29 (R-134), a company's price and wage follow the turn's cuts (src/shared/): a Druid 6 recruiter pays
 // half for a beast; a beast in the column of a Druid 6 leader, or of a realm whose Druidic Wonder stands, pays half
-// wages; and a company in the Host-Leader's column pays 1g less, where the report names him (his minorHeld: the titles
+// wages; and a company in the Host-Leader's column pays 1g less (never below 1g, R-172), where the report names him (his minorHeld: the titles
 // public). Where a company musters is the turn's (whereTheCompaniesAHerosRecruitRaisesMusterOnTheseOrders). Since
 // P1-11e30, the upkeep and hero-wage discoveries' cuts (Supply Depots, Granaries, Inspiring Leadership…) are each shared
 // under the room the report gives it, a company or hero at a time, as Early Winter shares them; an older report's are
@@ -510,7 +510,7 @@ export function theTreasuryLedgerOnTheseOrders(
               w = wageOf(type);
               if (halved) w = Math.max(0, theWageABeastPaysUnderADruid(raw) - Math.max(0, raw - w));
             }
-            return joinsTheColumn && heIsTheHostLeader ? theHostLeadersCut(w, 1).theWagesLeft : w;
+            return joinsTheColumn && heIsTheHostLeader ? theHostLeadersCut(w, [w]).theWagesLeft : w;
           };
           const intoTheColumn = (type: string, unitName?: string) =>
             musters.toTheColumn.some((u) => u.type === type && (unitName == null || u.unitName === unitName));

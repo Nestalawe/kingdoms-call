@@ -29,7 +29,7 @@ import {
   aCompanyDrawsNoWage,
   aCompanyIsABeastADruidHalves,
   aLeadersBeastsPayHalfWages,
-  theCompaniesTheHostLeaderSavesOn,
+  theWagesOfTheCompaniesTheHostLeaderSavesOn,
 } from '../engine/rules-on-plain-values/the-chance-a-practice-alone-raises-a-skill-and-the-price-and-wage-a-druid-or-a-host-leader-cuts.ts';
 import { neutralTradeGold } from '../engine/grand-design.ts';
 import { twoATurn } from '../engine/world/tables.ts';
@@ -1183,16 +1183,21 @@ export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheR
   }); // DRUID L6 + GRAND DESIGN Druidic (report mirror)
   const _upkAccR = new Map();
   let _discUpkeepR = 0; // `upkeep` discoveries (mirrors the collector)
+  const _theWageEachPaysR = new Map<AUnitAsTheReportReadsIt, number>(); // the Host-Leader's cut reads it (R-172)
   let armyWages = [...allArmiesForWages, ...garrisonArmiesForWages].reduce((s: number, a: AUnitAsTheReportReadsIt) => {
-    if (aCompanyDrawsNoWage(a)) return s;
-    /* Wild Hunt beasts serve the old gods, not a paymaster */ if (a._isSkeletal) return s + theWageOfACompany(a);
-    /* skeletons are a flat 1g everywhere */ let w = thePriceOfACompanyOfAType(a.type);
+    if (aCompanyDrawsNoWage(a)) return s; /* Wild Hunt beasts serve the old gods, not a paymaster */
+    if (a._isSkeletal) {
+      /* skeletons are a flat 1g everywhere */ _theWageEachPaysR.set(a, theWageOfACompany(a));
+      return s + theWageOfACompany(a);
+    }
+    let w = thePriceOfACompanyOfAType(a.type);
     w = theWageOfACompanyUnderItsLeader({ theWage: w, itIsABeastADruidHalves: _druidHalfWageR.has(a) }); // the collector's runner since B-06d
     {
       const _w0 = w;
       w = discUpkeepWage(player, a, w, _upkAccR, _taxCapR);
       _discUpkeepR += _w0 - w;
     }
+    _theWageEachPaysR.set(a, w);
     return s + w;
   }, 0);
   // each upkeep discovery's cut on a unit of each type and its room left under its cap, once the roster's wages above
@@ -1204,14 +1209,20 @@ export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheR
     _taxCapR,
   );
   // 2026-09-09. The forecast skipped three PERSISTENT discounts the collector applies — the
-  // Host-Leader minor title (−1g per unit he leads, floor 0 on the total), Granaries sd17 (−1g per
+  // Host-Leader minor title (−1g per unit he leads, none below 1g: R-172), Granaries sd17 (−1g per
   // hero) and every heritage/creed `heroWage` discovery (−Ng per hero), all with the collector's
   // max(1,…) floor. The only wage effect still left out on purpose is the same-turn Orc war-spoils
   // half-wage (depends on a battle not yet fought). Keep in step with ~17220.
   let hostLeaderG = 0;
   if (_hostLeaderChar) {
-    const led = theCompaniesTheHostLeaderSavesOn(asItsGuardReadsIt(_hostLeaderChar.armies) ?? []);
-    const theCut = theCompanyWagesUnderTheHostLeader({ theCompanyWages: armyWages, theCompaniesHeSavesOn: led }); // the collector's runner since B-06d
+    const led = theWagesOfTheCompaniesTheHostLeaderSavesOn(
+      asItsGuardReadsIt(_hostLeaderChar.armies) ?? [],
+      (a) => _theWageEachPaysR.get(a) ?? 0,
+    );
+    const theCut = theCompanyWagesUnderTheHostLeader({
+      theCompanyWages: armyWages,
+      theWagesOfTheCompaniesHeSavesOn: led,
+    }); // the collector's runner since B-06d
     hostLeaderG = theCut.theGoldSaved;
     armyWages = theCut.theWagesLeft;
   }

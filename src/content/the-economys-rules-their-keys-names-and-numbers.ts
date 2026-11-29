@@ -57,11 +57,11 @@ export const THE_ECONOMYS_RULES = {
     theNumbers: { theShareOfThePriceAndTheWage: 0.5, theLeastWage: 1 },
   },
   // ── A realm's company wages under its Host-Leader ──
-  // the realm's greatest general: a gold less for each company he leads that draws a wage, the wages never below
-  // nothing
+  // the realm's greatest general: a gold less for each company he leads that draws a wage, but none of them below the
+  // least wage, 1g (R-172: "army wages −1 per unit (min 1)")
   'the-host-leaders-cut-of-his-companies-wages': {
     name: 'The Host-Leader',
-    theNumbers: { theGoldOnEachCompany: 1 },
+    theNumbers: { theGoldOnEachCompany: 1, theLeastWageOfACompany: 1 },
   },
   // ── A company's ranks in the line to disband unpaid (B-06e: a realm that can't pay its wages disbands its
   // companies in the line these ranks give, rank by rank in this order, a die each company drew breaking a tie) ──

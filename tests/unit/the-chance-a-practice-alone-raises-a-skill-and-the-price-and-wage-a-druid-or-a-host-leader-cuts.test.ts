@@ -18,7 +18,7 @@ import {
   aSkillAtThisLevelIsPractisedNoFurther,
   theBaseChanceAPracticeAloneRaisesASkill,
   theChanceAHeroPractisingAloneRaisesHisSkill,
-  theCompaniesTheHostLeaderSavesOn,
+  theWagesOfTheCompaniesTheHostLeaderSavesOn,
   theHostLeadersCut,
   thePerseveranceOfAHeroWhoFailedPracticesThisTurn,
   thePriceADruidPaysForABeast,
@@ -100,22 +100,32 @@ describe("the wages' cuts that read no registry", () => {
     expect(aCompanyDrawsNoWage({ _wildHuntUntilTurn: 12 })).toBe(true);
     expect(aCompanyDrawsNoWage({ _wildHuntUntilTurn: null })).toBe(false);
   });
-  test('the Host-Leader saves on the companies he leads that draw a wage', () => {
-    expect(theCompaniesTheHostLeaderSavesOn([])).toBe(0);
+  test('the Host-Leader saves on the companies he leads that draw a wage, each at the wage it pays', () => {
+    expect(theWagesOfTheCompaniesTheHostLeaderSavesOn([], () => 3)).toEqual([]);
     expect(
-      theCompaniesTheHostLeaderSavesOn([
-        {},
-        { _temporary: true },
-        { _wildHuntUntilTurn: 9 },
-        { _wildHuntUntilTurn: null },
-        { _temporary: false },
-      ]),
-    ).toBe(3);
+      theWagesOfTheCompaniesTheHostLeaderSavesOn(
+        [
+          { w: 3 },
+          { w: 4, _temporary: true },
+          { w: 5, _wildHuntUntilTurn: 9 },
+          { w: 1, _wildHuntUntilTurn: null },
+          { w: 2, _temporary: false },
+        ],
+        (c) => c.w,
+      ),
+    ).toEqual([3, 1, 2]);
   });
-  test("the Host-Leader's cut: 1g a company, no more than the wages, the wages never below 0", () => {
-    expect(theHostLeadersCut(10, 3)).toEqual({ theGoldSaved: 3, theWagesLeft: 7 });
-    expect(theHostLeadersCut(4, 4)).toEqual({ theGoldSaved: 4, theWagesLeft: 0 });
-    expect(theHostLeadersCut(2, 5)).toEqual({ theGoldSaved: 2, theWagesLeft: 0 });
-    expect(theHostLeadersCut(0, 0)).toEqual({ theGoldSaved: 0, theWagesLeft: 0 });
+  test("the Host-Leader's cut (R-172): 1g off each company he leads, but a company never pays less than 1g", () => {
+    expect(theHostLeadersCut(10, [3, 3, 4])).toEqual({ theGoldSaved: 3, theWagesLeft: 7 });
+    expect(theHostLeadersCut(8, [2, 2, 2, 2])).toEqual({ theGoldSaved: 4, theWagesLeft: 4 });
+    // a skeleton (1g) still pays 1g; a 2g company pays 1g
+    expect(theHostLeadersCut(3, [1, 2])).toEqual({ theGoldSaved: 1, theWagesLeft: 2 });
+    expect(theHostLeadersCut(4, [1, 1, 1, 1])).toEqual({ theGoldSaved: 0, theWagesLeft: 4 });
+    // a company a discovery or a Druid has brought down to 1g (or to nothing) is cut no further
+    expect(theHostLeadersCut(1, [0, 1])).toEqual({ theGoldSaved: 0, theWagesLeft: 1 });
+    expect(theHostLeadersCut(0, [])).toEqual({ theGoldSaved: 0, theWagesLeft: 0 });
+    // the order form's ledger asks it of one new company in his column
+    expect(theHostLeadersCut(1, [1]).theWagesLeft).toBe(1);
+    expect(theHostLeadersCut(3, [3]).theWagesLeft).toBe(2);
   });
 });

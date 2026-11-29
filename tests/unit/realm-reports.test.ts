@@ -737,7 +737,7 @@ describe("one realm's report on a world staged for it", () => {
   });
 
   // B-06d: the forecast asks the collector's runner for the Host-Leader's cut, a line no matrix game may reach
-  test('the Host-Leader in the forecast: a gold less for each company he leads that draws a wage, once titles are public', () => {
+  test('the Host-Leader in the forecast: a gold less for each company he leads that draws a wage, none below 1g (R-172), once titles are public', () => {
     const theWages = (heLeads: Hero['armies'], heHoldsIt: boolean) => {
       const S = world();
       delete realmOf(S, 0)._lastWages;
@@ -755,6 +755,11 @@ describe("one realm's report on a world staged for it", () => {
     expect(theWages(three, true)).toEqual([without - 3, 3]);
     expect(theWages(three.slice(0, 1), true)).toEqual([without - 8 - 1, 1]);
     expect(theWages(three, false)).toEqual([without, 0]);
+    // a skeleton (1g) he leads still pays 1g (R-172)
+    const bones = { type: 'Shieldwall Levies', quality: 'Average', _isSkeletal: true };
+    const [withBones = 0] = theWages([...three, bones], false);
+    expect(withBones).toBe(without + 1);
+    expect(theWages([...three, bones], true)).toEqual([withBones - 3, 3]);
   });
   // B-06m: which title cuts the wages is the minor titles' registry's; the report keeps its own holders and its check
   // of the titles being public

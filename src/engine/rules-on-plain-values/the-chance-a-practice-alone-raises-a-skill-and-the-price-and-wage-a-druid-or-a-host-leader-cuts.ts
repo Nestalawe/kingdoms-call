@@ -7,7 +7,7 @@
 // (src/engine/orders/recruit-and-hire-orders-…ts); and the wages Early Winter charges after each cut that reads no
 // registry (src/engine/turn/early-winter-…ts, and the report's forecast of them in src/views/turn-report.ts): the
 // companies that draw none, a beast's half wage under a Druid 6 leader or a Druidic Wonder, and the Host-Leader's 1g a
-// company he leads. The upkeep discoveries' cut reads the discoveries' registry, so it stays engine side
+// company he leads, none below 1g (R-172). The upkeep discoveries' cut reads the discoveries' registry, so it stays engine side
 // (discUpkeepWage). Since B-06d the Druid's and the Host-Leader's numbers are their rows in the economy's rules
 // (src/content/the-economys-rules-their-keys-names-and-numbers.ts), and Early Winter and the forecast ask these through
 // the economy's registry; the order form's ledger and the army card ask them here.
@@ -110,20 +110,36 @@ export function aCompanyDrawsNoWage(theCompany: ACompanyAsTheWagesReadIt): boole
   return Boolean(theCompany._temporary) || theCompany._wildHuntUntilTurn != null;
 }
 
-/** The companies the Host-Leader saves 1g on: those he leads that draw a wage. */
-export function theCompaniesTheHostLeaderSavesOn(theCompaniesHeLeads: readonly ACompanyAsTheWagesReadIt[]): number {
-  return theCompaniesHeLeads.filter((a) => !aCompanyDrawsNoWage(a)).length;
+/** The wages of the companies the Host-Leader saves on: those he leads that draw a wage, each at the wage it pays
+ *  after its own cuts (the caller's). */
+export function theWagesOfTheCompaniesTheHostLeaderSavesOn<TheCompany extends ACompanyAsTheWagesReadIt>(
+  theCompaniesHeLeads: readonly TheCompany[],
+  theWageItPays: (theCompany: TheCompany) => number,
+): number[] {
+  return theCompaniesHeLeads.filter((a) => !aCompanyDrawsNoWage(a)).map(theWageItPays);
 }
 
-/** The Host-Leader's cut of a realm's company wages: his row's 1g a company he saves on, the wages never below 0. */
+/** The Host-Leader's cut of a realm's company wages: his row's 1g off each company he saves on, but none of them
+ *  below his row's least wage (1g, R-172), the wages never below 0. */
 export interface TheHostLeadersCut {
   readonly theGoldSaved: number;
   readonly theWagesLeft: number;
 }
-/** The Host-Leader's cut: the gold saved (his row's gold on each company, no more than the wages) and the wages
- *  left. */
-export function theHostLeadersCut(theCompanyWages: number, theCompaniesHeSavesOn: number): TheHostLeadersCut {
-  const theGoldHeCuts = theCompaniesHeSavesOn * THE_HOST_LEADERS_CUT.theGoldOnEachCompany;
+/** The Host-Leader's cut: the gold saved (his row's gold on each company, as far as it pays more than the least
+ *  wage, no more than the wages) and the wages left. */
+export function theHostLeadersCut(
+  theCompanyWages: number,
+  theWagesOfTheCompaniesHeSavesOn: readonly number[],
+): TheHostLeadersCut {
+  const theGoldHeCuts = theWagesOfTheCompaniesHeSavesOn.reduce(
+    (theGold, theWage) =>
+      theGold +
+      Math.min(
+        THE_HOST_LEADERS_CUT.theGoldOnEachCompany,
+        Math.max(0, theWage - THE_HOST_LEADERS_CUT.theLeastWageOfACompany),
+      ),
+    0,
+  );
   return {
     theGoldSaved: Math.min(theCompanyWages, theGoldHeCuts),
     theWagesLeft: Math.max(0, theCompanyWages - theGoldHeCuts),
