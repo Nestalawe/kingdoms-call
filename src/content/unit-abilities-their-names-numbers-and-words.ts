@@ -516,7 +516,7 @@ export const UNIT_ABILITIES = {
   'Noble Griffons':
     'Dive on the Bowmen — the enemy’s strongest second-line archer fights ×0.75. Screech Dive — a diving pre-battle strike scatters one enemy unit (2–4), one chance in two whatever the commander’s Druid.',
   'Human Garrison':
-    'Hold the Gate — defending, never hit from the side when the enemy line wraps its end. Town Watch — counts as Levies for Shieldwall and for anchoring the line.',
+    'Hold the Gate — defending, never hit from the side when the enemy line wraps its end. Town Watch — counts as Levies for Shieldwall; like every garrison, it anchors the line.',
   'Galleon Fleet': 'Broadside — fires in the pre-battle archery phase during sea battles.',
   'Forest Wardens':
     'Woodland Skirmish — ×1.15 in forest and jungle, whatever they face. Ambush — in forest or jungle, the side facing them gets no archery phase at all (unless Eagle Riders fly with it). Works attacking or defending, and against province defenders as well as another realm.',
