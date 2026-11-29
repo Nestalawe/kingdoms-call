@@ -822,7 +822,9 @@ export type MagicItemEffectSlug = keyof typeof MAGIC_ITEM_EFFECTS_THE_REGISTRY_H
  *  killing blow, and the second-wind items say the 30% (R-153); the Crown of Command says your realm's characters
  *  (R-143); the items that lift a kind of company name every unit the battle lifts, and the siege items say the
  *  defenders' fortifications are halved (R-149); the Philosopher's Stone says the skeletal companies are left out, and
- *  one dealt before 12 September 2026 takes the power Use Item works (R-191). */
+ *  one dealt before 12 September 2026 takes the power Use Item works (R-191); an older Standard of the Nine Legions
+ *  (+5) gives +6 and an older Battle Standard (+2) +4, and says so (R-148: the ordinary banners' rows are as they were
+ *  dealt, so their copies take what they carry). */
 export const THE_EFFECTS_EVERY_COPY_IN_PLAY_TAKES_FROM_ITS_ROW: readonly MagicItemEffectSlug[] = [
   'a-killing-blow-shrugged-off',
   'second-wind',
@@ -833,4 +835,5 @@ export const THE_EFFECTS_EVERY_COPY_IN_PLAY_TAKES_FROM_ITS_ROW: readonly MagicIt
   'heavy-bonus',
   'siege-bonus',
   'philosophers-stone',
+  'army-bonus',
 ];

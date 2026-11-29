@@ -167,8 +167,8 @@ games.
   wounded guardian to its new full HP. A perk's words alone are re-stamped by a pass of their own, no stats touched
   (brute strength's, R-137).
 - **Items:** `migrateItemTiers` re-stamps every item's tier, and the effect and words of the items whose effect
-  `THE_EFFECTS_EVERY_COPY_IN_PLAY_TAKES_FROM_ITS_ROW` names, each by its ruling (R-143, R-149, R-153, R-191). Any other
-  item's effect stays as it was when awarded, so changing an effect doesn't reach items players already hold. Whether it
+  `THE_EFFECTS_EVERY_COPY_IN_PLAY_TAKES_FROM_ITS_ROW` names, each by its ruling (R-143, R-148, R-149, R-153, R-191). Any
+  other item's effect stays as it was when awarded, so changing an effect doesn't reach items players already hold. Whether it
   should is a design decision for the maintainers: raise it as a ruling, don't decide it in code.
   The items' registry reads each held copy's own key and numbers, and its content rows hold only the numbers the code
   wrote inline, so a held copy acts, fights and is weighed (its role, its tier's floor) by what it carries.

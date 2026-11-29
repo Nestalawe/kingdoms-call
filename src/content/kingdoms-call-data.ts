@@ -6262,6 +6262,9 @@ export const ALL_MAGIC_ITEMS_P = [
     tier: 1,
   },
   // ── Army bonuses (general) ──
+  // (dropped at load by _retierAndBalanceItems: the relic's own entry, in LEGENDARY_ITEMS_P, is the one in play; a copy
+  // dealt before 12 September 2026 carries this entry's strength and words, and takes the relic's at the turn's
+  // start: R-148)
   {
     name: 'Battle Standard',
     desc: 'All armies led: strength +2 each',
@@ -7416,6 +7419,9 @@ export const ALL_MAGIC_ITEMS_P = [
     effect: { stat: 'taxBonus', bonus: 10 },
     tier: 3,
   },
+  // (dropped at load by _retierAndBalanceItems: the relic's own entry, in LEGENDARY_ITEMS_P, is the one in play; a copy
+  // dealt before 12 September 2026 carries this entry's strength and words, and takes the relic's at the turn's
+  // start: R-148)
   {
     name: 'Standard of the Nine Legions',
     desc: 'The war-banner under which the Empire was won. All armies you lead: strength +5 each.',
