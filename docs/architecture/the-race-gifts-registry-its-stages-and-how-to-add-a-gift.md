@@ -34,7 +34,7 @@ row in `src/content/the-race-gifts-their-keys-races-and-numbers.ts` and one entr
 | `fate`: **a race's gift flags a province its realm wins a battle in** | Raiders' Muster (an Orcish province) | both battles, on the win: against a province's defenders the attacker's realm, between heroes the winner's. The turn's end musters the Goblin Horde (the Orc Garrison's unit ability) |
 | `fate`: **a race's gift gives a company the spoils of a battle won attacking** | the War-spoils (an Orcish company) | `markOrcAttackWin`, which stamps the company with the turn (nothing for a realm whose race holds none, nor a phantom); Early Winter, whose half wage reads the stamp (the economy's row halves it) |
 
-Home of the Wild, also a step of `armStr`, is the alignment abilities' (question 79 is open on it).
+Home of the Wild, also a step of `armStr`, is the alignment abilities' ([R-193](../rulings/R-193-home-of-the-wild-follows-the-realms-creed-or-the-commanders.md)).
 
 **The heroes and the companies** (B-06af, `race-gifts/the-race-gifts-on-heroes-and-companies.ts`):
 

@@ -120,7 +120,7 @@ export function everyNeutralProvinceGetsItsGuardHeroAndGarrethHisProvince({
         alignment: wAlign,
         temper: _dealTemper(),
         hp: THE_NEUTRAL_HEROES.theHpOneIsMadeWith,
-        maxHp: 0,
+        maxHp: THE_NEUTRAL_HEROES.theHpOneIsMadeWith,
         skills: hSkills,
         aptitude: {},
         // Neutral heroes carry the province's neutral armies
@@ -137,7 +137,6 @@ export function everyNeutralProvinceGetsItsGuardHeroAndGarrethHisProvince({
         // runTurn's scope and are NOT reachable from generateNewGame — calling them here throws a
         // ReferenceError and world generation dies. NPC plans are built lazily at combat time.
       };
-      h.maxHp = h.hp;
       ABILITIES_P.forEach((ab) => {
         h.aptitude[ab] = rP(THE_NEUTRAL_HEROES.eachAptitude.theLeast, THE_NEUTRAL_HEROES.eachAptitude.theMost);
       });

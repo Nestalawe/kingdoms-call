@@ -115,7 +115,7 @@ today's hooks (Decision C: no "hero's fate" hook). Each runner gives the first a
 | `turnStart`: **a realm's alignment raises its fallen on holy ground** | Divine grace | the turn's start (7d), for each grave: one full turn in death and half health; a monarch's death, 7a-bis and the succession (7b) ask only whether it gives one (the waiting king's gate, which decides whether the heir's draws run) |
 | `orderOutcome`: **a realm's alignment raises a rest's heal** | the Divine Rest | `resolveRestOrder`, when Medical Arts doesn't heal in full; `Math.ceil(heal × 1.5)`; the line's "Divine" is "not null" |
 | `fate`: **a realm's alignment claims gold for each foe destroyed** | Pagan's Blood Harvest | `bloodHarvest`, both battles' victories; its 1g, before the discoveries add theirs |
-| `fate`: **a realm's alignment conquers by a doctrine** | Evil's plunder or enslave | `applyEvilConquest` (11 sites): `50 / 100` of the tax, a Green unit, 3 turns; both battles' Terror after a decisive victory ask whether it gives one |
+| `fate`: **a realm's alignment conquers by a doctrine** | Evil's plunder or enslave | `applyEvilConquest` (11 sites): `50 / 100` of the tax, a Green unit, this turn and the next 3; both battles' Terror after a decisive victory ask whether it gives one |
 
 **The graves and the undead** (P1-19ax2, `alignment-abilities/the-graves-and-the-undead-of-a-realms-alignment.ts`):
 

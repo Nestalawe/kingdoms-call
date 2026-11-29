@@ -175,7 +175,7 @@ export const CharacterSchema = z.object({
   alignment: z.string(),
   temper: z.string(),
   hp: z.number(),
-  maxHp: z.number(),
+  maxHp: z.number().positive(),
   skills: SkillLevelsSchema,
   // every skill, each hero rolls them all at birth
   aptitude: SkillLevelsSchema.required(),
@@ -692,7 +692,7 @@ export const GraveSchema = z.object({
   alignment: z.string(),
   temper: z.string(),
   skills: SkillLevelsSchema,
-  maxHp: z.number(),
+  maxHp: z.number().positive(),
   isKing: z.boolean(),
   killedOnTurn: z.number(),
   location: ProvinceIdSchema,

@@ -520,7 +520,7 @@ export function eachHomeTailoredAndItsKingAndHeroesMade({
         alignment: heroAlign,
         temper: TEMPERS_P[Math.floor(kcRng() * A_KING_AND_HIS_HEROES.theTempersAHeroIsDealtFrom)],
         hp: A_KING_AND_HIS_HEROES.theHpTheyAreMadeWith,
-        maxHp: 0,
+        maxHp: A_KING_AND_HIS_HEROES.theHpTheyAreMadeWith,
         skills: hSkills,
         aptitude: {},
         armies: [],
@@ -533,7 +533,6 @@ export function eachHomeTailoredAndItsKingAndHeroesMade({
         locationName: best.name,
         startingHero: true, // informational only — wage follows the standard skill formula
       };
-      hero.maxHp = hero.hp;
       ABILITIES_P.forEach((ab) => {
         hero.aptitude[ab] = rP(A_KING_AND_HIS_HEROES.eachAptitude.theLeast, A_KING_AND_HIS_HEROES.eachAptitude.theMost);
       });

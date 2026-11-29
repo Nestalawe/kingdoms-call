@@ -854,7 +854,8 @@ export function injectCharmOrders(charId: unknown, ph: number, heroId: unknown, 
     armies: [],
     items: [],
     pay: (wanderer.pay ?? 0) || 1,
-    // only a seized ENEMY hero is restricted; a charmed wanderer joins freely.
+    // only a seized ENEMY hero refuses Disband Army and a creed's order; a charmed wanderer joins, and gives no mastery
+    // in the turn of the charm (R-181), as for a hero hired that turn.
     _charmEnemy: isEnemy,
     // the realm of the lord a seized enemy hero still serves: his Cast Spell field offers none of its heroes as the mark
     // of a hostile spell (the engine refuses it); a charmed wanderer serves none.

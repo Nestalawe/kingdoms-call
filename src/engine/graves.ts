@@ -285,7 +285,7 @@ export function recordHeroGrave(
     alignment: hero.alignment,
     temper: hero.temper,
     skills: { ...hero.skills },
-    maxHp: hero.maxHp || 20,
+    maxHp: hero.maxHp,
     isKing: !!hero.isKing, // was never stored, so every `g.isKing` reader (the report's
     // visibleDeadHeroes among them) silently read undefined and no fallen
     // king was ever marked as one. The Hierophant's new reading needs it.

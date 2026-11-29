@@ -745,7 +745,7 @@ export function handleHeroDeath(
         grec.isKing = true;
         grec._monarch = true;
         grec.skills = { ...deadChar.skills };
-        grec.maxHp = deadChar.maxHp || 15;
+        grec.maxHp = deadChar.maxHp;
         const restId = monarchRestProvId(G, deadChar.player);
         grec.location = restId ?? deadChar.location;
       }

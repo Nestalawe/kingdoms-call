@@ -83,7 +83,7 @@ function aHeroAndAWorld(k: number): [Hero, World] {
   const hero: Hero = {
     player: at(4, 1),
     isKing: at(3, 2) === 0,
-    maxHp: at(5, 3) === 0 ? 0 : at(60, 4),
+    maxHp: 1 + at(60, 4), // a hero always has a maximum above 0 (R-194)
     merits: at(9, 5),
     ...(at(7, 6) === 0 ? {} : { skills }),
     ...(at(4, 7) === 0 ? {} : { tm: at(5, 8) === 0 ? {} : { duelKills: at(6, 9) } }),
@@ -120,7 +120,7 @@ test('each kind of measure reads its own figure: a skill, his hit points, his ki
   const hero: Hero = {
     player: 1,
     isKing: true,
-    maxHp: 0,
+    maxHp: 20,
     merits: 4,
     skills: { melee: 12, druid: 3, white: 6, necromancy: 2 },
     tm: { duelKills: 2 },
@@ -167,7 +167,7 @@ test('the awarding: the highest living hero of a realm, the first found on a tie
     player,
     alive: true,
     isKing: false,
-    maxHp: 0,
+    maxHp: 20,
     merits: 0,
     skills: {},
     ...more,
@@ -193,7 +193,7 @@ test('the awarding: the highest living hero of a realm, the first found on a tie
   expect(holders['swift']?.charId, 'the highest').toBe(2);
   expect(holders['champion']?.charId, 'a tie at 3: the first found').toBe(1);
   expect(holders['castellan']?.charId, 'the king alone').toBe(2);
-  expect(holders['colossus']?.charId, 'every hero at the 20 written for none: the first found').toBe(1);
+  expect(holders['colossus']?.charId, 'every hero at 20: the first found').toBe(1);
   expect(
     Object.keys(holders),
     'a title no hero measures above 0 is vacant, and the holders are in the rows order',

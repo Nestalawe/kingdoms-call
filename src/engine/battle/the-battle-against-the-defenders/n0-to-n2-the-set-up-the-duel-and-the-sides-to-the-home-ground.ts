@@ -57,7 +57,7 @@ import type { TurnContext } from '../../turn/context.ts';
 import type { ArmyInABattle, HeroInABattle, ProvinceInABattle } from '../../army-tables.ts';
 
 /** A unit in the battle against a province's defenders: a unit in a battle, and the marks only this battle writes: a
- *  defending hull a whale cohort sinks before a shot is fired, and a defender who falls though his side holds the
+ *  hull a whale cohort sinks before the lines join (either side's, R-163), and a defender who falls though his side holds the
  *  ground (each cleared before the battle returns, or the unit spliced out). */
 export type AUnitInTheBattleAgainstTheDefenders = ArmyInABattle & { _sunk?: boolean; _defDied?: boolean };
 /** An item as the War Drum's test reads it: its flag, if it has one (only the War Drum does). */

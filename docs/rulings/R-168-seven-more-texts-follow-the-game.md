@@ -1,9 +1,9 @@
 # R-168: Seven more texts say what the turn does
 
 - **Decided:** 2026-11-15, a maintainer
-- **Status:** Decided, not built
+- **Status:** Confirmed
 - **Source:** Question 60: seven more texts say otherwise than the turn: which is right? Answer: option 1, the words follow the game.
-- **Enforced by:** no test yet
+- **Enforced by:** [`seven-more-texts-say-what-the-turn-does`](../../tests/unit/seven-more-texts-say-what-the-turn-does.test.ts)
 
 Seven texts say what the turn does; nothing changes in play:
 - the Stag Riders are not the one cavalry that takes a flank in forest and jungle: the Unicorn Herd does too;
@@ -15,8 +15,6 @@ Seven texts say what the turn does; nothing changes in play:
 - a successful Grand Heist trains Thief too;
 - a hired hero's wage after a skill rise keeps his hire's alignment part and adds the skill premium (Wenna, hired at
   5g, still pays 5g at 16 levels).
-
-**Note:** Decided, not yet built.
 
 The question was: seven more texts say otherwise than the turn. Option 1: "the words follow the game".
 

@@ -11,7 +11,7 @@
 // - each side's units from its force drawn up for battle, phantoms left out; a force with no units gives no total;
 // - each company's type found on its side's force: its own where its line names its type and the force lists it, else
 //   that of the force's company of its name (a company named by its name alone), else "unit"; an empty type "unit";
-// - a whale cohort's breach counted against the side whose hull sinks, with the hull's type;
+// - a whale cohort's breach counted against the side whose hull sinks, with the hull's type (the guards' too, R-163);
 // - a beaten guard's companies: one that loses heart demoted, one that disbands disbanded, the others not counted;
 // - question 37's ruled form (R-127, Toby 2026-11-05: the tally follows the battle): a company that rises again by its
 //   Regenerating Hide not lost, and a company cut down with no escape, its line naming it by its name alone, credited
@@ -415,6 +415,19 @@ describe("a battle's losses tally is written from the facts of its lines", () =>
         theAttackersList('Aldric'),
       ]),
     ).toBe('⚰ Losses — **Aldric**: no units lost · **defender**: 1 of 1 unit lost (Galleon Fleet).');
+    // against a province's defenders, the guards' cohort: the attacker's hull, its type on his force (R-163)
+    expect(
+      theTallyOf([
+        aForce('Aldric', 'attacker', [['Galleon Fleet', 'the Swan']]),
+        aForce('Gorbash', 'defender', [['Whale Cohort', 'Pod']]),
+        {
+          kind: "a guards' whale cohort sinks an attacking ship before the lines join",
+          targetUnitName: 'the Swan',
+          targetUnitType: 'Galleon Fleet',
+        },
+        theAttackersList('Aldric'),
+      ]),
+    ).toBe('⚰ Losses — **Aldric**: 1 of 1 unit lost (Galleon Fleet).');
   });
 
   test("a beaten guard's companies: one that loses heart is demoted, one that disbands disbanded, the others not counted", () => {

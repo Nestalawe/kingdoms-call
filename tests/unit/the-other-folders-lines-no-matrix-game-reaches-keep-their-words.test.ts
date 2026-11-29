@@ -159,7 +159,7 @@ describe("the other folders' lines no matrix game reaches keep their words", () 
     };
     test('the beaten folk pressed into the garrison in chains', () => {
       expect(conquer({ race: 'Human', armyTypes: ['Free Lances'] })).toEqual([
-        '⛓ Enslavement: Thorn presses the beaten folk of Wendmeadow into service — a Green Free Lances joins the garrison in chains, but the province seethes (−1 tax for 3 turns).',
+        '⛓ Enslavement: Thorn presses the beaten folk of Wendmeadow into service — a Green Free Lances joins the garrison in chains, but the province seethes (1g less tax this turn and the next 3).',
       ]);
     });
     test('no humanoid folk to press: the forces plunder instead', () => {

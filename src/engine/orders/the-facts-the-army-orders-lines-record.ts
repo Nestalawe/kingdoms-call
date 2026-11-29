@@ -111,6 +111,11 @@ export type TheFactOfTheArmyOrdersLine =
       landMovePoints: number;
       seaMovePoints: number;
     }
+  | {
+      kind: 'a hero cannot take up the garrison of a province his realm does not hold';
+      heroName: string;
+      provinceName: string;
+    }
   | { kind: 'a hero finds no garrison companies to take up'; heroName: string; provinceName: string }
   | { kind: 'a hero takes command of the whole garrison'; heroName: string; companies: number; provinceName: string }
   | { kind: 'mercenaries are not taken up with a Pick Up order'; heroName: string }
@@ -187,6 +192,7 @@ export const THE_AUDIENCE_OF_EACH_KIND_OF_THE_ARMY_ORDERS_LINE: Readonly<
   'risen dead cannot be disbanded as mercenaries': "its event's",
   'a hero disbands a company into a mercenary band': "its event's",
   'a hero who disbanded every company travels light': "its event's",
+  'a hero cannot take up the garrison of a province his realm does not hold': "its event's",
   'a hero finds no garrison companies to take up': "its event's",
   'a hero takes command of the whole garrison': "its event's",
   'mercenaries are not taken up with a Pick Up order': "its event's",

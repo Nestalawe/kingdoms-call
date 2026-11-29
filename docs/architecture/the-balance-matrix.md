@@ -88,10 +88,11 @@ takes about 40 s on 14 cores (20 s for the page's games, 17 s for every realm's 
   rule a key (`satisfies Record<AlignmentAbilitySlug, …>`: a new ability with no rule doesn't compile): a line's kind
   (from where the line names the realm: a battle's lines name the attacker's realm first, the defender's second; the
   Terror doctrine's two lines, whose fact names no realm, from the saved world's Terror mark on the line's province), an
-  order (the telemetry's), a fact, the state after the turn, or once at the set-up. A use is an act or the ability's
-  own effect; three are typed stand-ins (what the world holds where the ability could act: the risen dead held, beasts
-  led without the Druid), not uses. Only a realm of the ability's alignment counts (an Undead hero in a duel: his own).
-  It reads kinds, facts, orders and state, never words (BOT-S6). One is "not countable yet": the home of the wild (its
+  order that takes effect (each line its order writes when it does, for its actor's realm: a line the turn writes when
+  it refuses the order is no use, A14), a fact, the state after the turn, or once at the set-up. A use is an act or the
+  ability's own effect; three are typed stand-ins (what the world holds where the ability could act: the risen dead
+  held, beasts led without the Druid), not uses. Only a realm of the ability's alignment counts (an Undead hero in a
+  duel: his own). It reads kinds, facts and state, never words (BOT-S6). One is "not countable yet": the home of the wild (its
   strength line names no side: KD-533). The counts ride on each game's result (`abilityUses`);
   the bots' statistics (below) take them into the baselines.
 - **The bots' statistics** (B-17d, BOT-S1 and S2: [below](#the-bots-statistics-by-alignment-and-race)): each bot

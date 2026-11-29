@@ -47,10 +47,7 @@ import type { ABotRealmsLedger } from './intel.ts';
 import type { Army, Character, GameState, Province } from '../../schemas/saved-game-state.ts';
 import { aPaddingOrder } from './the-bots-record-of-their-choices-per-realm-per-turn-kept-outside-the-save.ts';
 import { THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION } from './the-weights-of-the-bots-first-version-what-a-unit-of-each-kind-of-result-is-worth.ts';
-import {
-  THE_ORDERS_A_HERO_GIVES_IN_A_SEASON,
-  THE_HIT_POINTS_A_HERO_HAS_WHEN_HIS_MAXIMUM_IS_NOT_WRITTEN,
-} from '../rules-on-plain-values/the-orders-a-hero-gives-in-a-season-and-the-hit-points-he-has-when-his-maximum-is-not-written.ts';
+import { THE_ORDERS_A_HERO_GIVES_IN_A_SEASON } from '../rules-on-plain-values/the-orders-a-hero-gives-in-a-season-and-the-hit-points-he-has-when-his-maximum-is-not-written.ts';
 
 const theOrdersAndReach = THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.springPassOrdersAndReach;
 const theUrgencies = THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.springPassUrgency;
@@ -887,9 +884,8 @@ export function runBotPhaseOne(G: GameState, botIdxSet: ReadonlySet<number> | nu
               !theUnitsOf(h).length &&
               !spring.has(h.id) &&
               !pinCasters.has(h.id) &&
-              (asItsGuardReadsIt(h.hp) ?? (h.maxHp || THE_HIT_POINTS_A_HERO_HAS_WHEN_HIS_MAXIMUM_IS_NOT_WRITTEN)) >=
-                (h.maxHp || THE_HIT_POINTS_A_HERO_HAS_WHEN_HIS_MAXIMUM_IS_NOT_WRITTEN) *
-                  theOrdersAndReach.theShareOfHisMostHitPointsFromWhichAHeroTakesADetachmentFromAGeneral &&
+              (asItsGuardReadsIt(h.hp) ?? h.maxHp) >=
+                h.maxHp * theOrdersAndReach.theShareOfHisMostHitPointsFromWhichAHeroTakesADetachmentFromAGeneral &&
               !(turnOrders[h.id] ?? []).some(
                 (x) => x && theErrandsThatKeepABotHeroFromAFeintOrASecondFront.includes(x.action),
               ),
@@ -989,9 +985,8 @@ export function runBotPhaseOne(G: GameState, botIdxSet: ReadonlySet<number> | nu
               !theUnitsOf(h).length &&
               !spring.has(h.id) &&
               !pinCasters.has(h.id) &&
-              (asItsGuardReadsIt(h.hp) ?? (h.maxHp || THE_HIT_POINTS_A_HERO_HAS_WHEN_HIS_MAXIMUM_IS_NOT_WRITTEN)) >=
-                (h.maxHp || THE_HIT_POINTS_A_HERO_HAS_WHEN_HIS_MAXIMUM_IS_NOT_WRITTEN) *
-                  theOrdersAndReach.theShareOfHisMostHitPointsFromWhichAHeroTakesADetachmentFromAGeneral &&
+              (asItsGuardReadsIt(h.hp) ?? h.maxHp) >=
+                h.maxHp * theOrdersAndReach.theShareOfHisMostHitPointsFromWhichAHeroTakesADetachmentFromAGeneral &&
               !(turnOrders[h.id] ?? []).some(
                 (x) => x && theErrandsThatKeepABotHeroFromAFeintOrASecondFront.includes(x.action),
               ),

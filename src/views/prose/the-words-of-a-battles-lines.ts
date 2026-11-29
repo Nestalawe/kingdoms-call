@@ -1076,7 +1076,7 @@ export function theWordsOfABattlesLine(fact: TheFactOfABattlesLine): string {
     case "a unit's target is already softened as far as arrows allow":
       return `  ${String(fact.shooterName)} → ${String(fact.targetUnitName)}: already softened as far as arrows allow.`;
     case "a side's whale cohort sinks an enemy ship":
-      return `🌊 A ${String(fact.sideName)} whale cohort breaches beneath the ${String(fact.targetUnitName)} and rolls her over — she goes down with all hands before a shot is fired.`;
+      return `🌊 A ${String(fact.sideName)} whale cohort breaches beneath the ${String(fact.targetUnitName)} and rolls her over — she goes down with all hands before the lines join.`;
     case "the terrain's effect on each side":
       return `📊 Terrain (${fact.terrain}): ${[
         fact.unitsTheTerrainMarksOfTheAttacker
@@ -1223,7 +1223,9 @@ export function theWordsOfABattlesLine(fact: TheFactOfABattlesLine): string {
     case "a unit's power hits one unit of the other side":
       return `  ${fact.powerName} hits ${fact.struckUnitName}: −${String(fact.damage)} strength this battle.`;
     case 'a whale cohort sinks a defending ship before a shot is fired':
-      return `🌊 A whale cohort breaches beneath the ${fact.targetUnitName} and rolls her over — she goes down before a shot is fired.`;
+      return `🌊 A whale cohort breaches beneath the ${fact.targetUnitName} and rolls her over — she goes down before the lines join.`;
+    case "a guards' whale cohort sinks an attacking ship before the lines join":
+      return `🌊 A whale cohort of the guards breaches beneath the ${fact.targetUnitName} and rolls her over — she goes down before the lines join.`;
     case "the attacker's archery volley begins":
       return `🏹 **Pre-battle Archery Phase** — ${String(fact.missileUnitCount)} ranged unit${fact.missileUnitCount !== 1 ? 's' : ''}${fact.doubleVolleys ? ' (Quiver of the Hawk: double volleys)' : ''}${fact.oneMoreShot ? ' (Quiver of Many Arrows: +1 shot)' : ''}`;
     case 'a unit fires at its target and the shot glances off':
@@ -1305,7 +1307,7 @@ export function theWordsOfABattlesLine(fact: TheFactOfABattlesLine): string {
     case "the attacker's corsairs take his beaten force back to the ships":
       return `⛵ ${theLabelOfASide(fact.cName)}'s corsairs stand off the shore with boats ready — the beaten force pulls back to the ships in good order rather than being cut down.`;
     case "the attacker's shield-wall holds and the infantry stand their ground":
-      return `${theLabelOfASide(fact.cName)}'s Shield-Wall holds — the infantry refuse to retreat and stand their ground, come what may.`;
+      return `${theLabelOfASide(fact.cName)}'s Shield-Wall holds — the whole host refuses to retreat and stands its ground, come what may.`;
     case 'the attacker has nowhere to retreat and takes further losses':
       return `${theLabelOfASide(fact.cName)}'s forces have nowhere to retreat — they rally desperately but take heavy additional losses!`;
     case "the attacker's forces retreat to a province":

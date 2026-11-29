@@ -15,8 +15,8 @@
 // (src/engine/rules-on-plain-values/the-order-the-heroes-act-in-a-phase-and-who-must-act-first.ts), and the phase's
 // stages read it through that file (src/engine/turn/phase-stages-…).
 // The checks before an order runs read a row's fields (B-06an: processOrder, src/engine/orders/order-dispatch-…): a
-// mastery order (charged once a turn, and refused to a hero who joined the realm this turn, R-048), a Cast Spell (of a
-// mastery spell, a mastery), what a hero seized by a charm refuses, and the battle lock's orders.
+// mastery order (charged once a turn, and refused to a hero who joined the realm this turn, R-048 and R-181), a Cast
+// Spell (of a mastery spell, a mastery), what a hero seized by a charm refuses, and the battle lock's orders.
 import { THE_ALIGNMENT_ORDERS } from './alignment-abilities-their-keys-names-numbers-and-words.ts';
 import { THE_MASTERY_ORDERS } from './mastery-orders-their-keys-names-skills-and-levels.ts';
 
@@ -31,7 +31,7 @@ export interface AHeroOrder {
   /** The kind a saved name reads as, where it is no kind of its own (Pursue's row only). */
   readonly readsAs?: string;
   /** A mastery order (THE_MASTERY_ORDERS' rows): given at most once a turn, and by no hero who joined the realm this
-   *  turn (R-048) or is seized by a charm. */
+   *  turn (hired, R-048, or swayed by a charm, R-181) or is seized by a charm. */
   readonly aMasteryOrder?: true;
   /** A Cast Spell: a cast of a mastery spell is a mastery, refused as one to a hero who joined the realm this turn or
    *  is seized by a charm (not charged once a turn here: the cast's own rule). */

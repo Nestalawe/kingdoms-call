@@ -659,9 +659,9 @@ export function resolveRestOrder(turnContext: TurnContext, c: Character, prov: P
   // Medical Arts: a single Rest fully restores HP (the discoveries' registry's since plan P1-19ad: "orderOutcome: a
   // realm's discoveries heal a resting hero in full")
   const _medArts = aRealmsDiscoveriesHealARestingHeroInFull(hisRealm);
-  const baseHeal = Math.max(1, Math.ceil((c.maxHp || 20) * REST_HEAL_PCT)); // 30% of maximum HP (was 2–5)
+  const baseHeal = Math.max(1, Math.ceil(c.maxHp * REST_HEAL_PCT)); // 30% of maximum HP (was 2–5)
   let heal = _medArts
-    ? Math.max(0, (c.maxHp || 20) - c.hp)
+    ? Math.max(0, c.maxHp - c.hp)
     : theFactorHisRealmsAlignmentRaisesItBy !== null
       ? Math.ceil(baseHeal * theFactorHisRealmsAlignmentRaisesItBy)
       : baseHeal;
@@ -673,8 +673,8 @@ export function resolveRestOrder(turnContext: TurnContext, c: Character, prov: P
     theGround: prov.terrain,
   }); // rest discoveries (the discoveries' registry's since plan P1-19ad: "orderOutcome: a realm's discoveries add to a
   // rest's heal"; the home is a question, asked only by an effect for the home, on the realm's ground, as before)
-  heal += theHealTheRestersItemsAdd({ hisMaximumHp: c.maxHp || 20 }, activeItems(c)); // Iron Heart Talisman: +10% of max HP recovered (the items' registry, plan P1-19o)
-  c.hp = Math.min(c.maxHp || 20, c.hp + heal);
+  heal += theHealTheRestersItemsAdd({ hisMaximumHp: c.maxHp }, activeItems(c)); // Iron Heart Talisman: +10% of max HP recovered (the items' registry, plan P1-19o)
+  c.hp = Math.min(c.maxHp, c.hp + heal);
   emit(turnContext, {
     type: 'system',
     fact: {

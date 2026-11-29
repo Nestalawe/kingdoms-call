@@ -3421,6 +3421,26 @@ export const FLOOD_CASES: CastSpellOrderCase[] = [
       };
     },
   },
+  {
+    name: "Part Sea on a forest flooded earlier this turn lays it dry, and the turn's end gives back the forest (R-084)",
+    wholeTurnOnly: true,
+    stage(b) {
+      const wood = ring1(b, 0);
+      wood.terrain = 'forest';
+      const s = mage(b, { white: 1, elemental: 1 }, cast('Flood', wood.id), cast('Part Sea', wood.id));
+      return { ...s, there: wood };
+    },
+    check(o, s) {
+      return {
+        got: {
+          flooded: says(o, `calls up the deluge — ${b0(s).name} vanishes`),
+          parted: says(o, `the waters of ${b0(s).name} draw back`),
+          after: province(o, b0(s)).terrain,
+        },
+        want: { flooded: true, parted: true, after: 'forest' },
+      };
+    },
+  },
 ];
 const summoned = (o: Outcome, s: Staged, name: string, type: string) =>
   says(

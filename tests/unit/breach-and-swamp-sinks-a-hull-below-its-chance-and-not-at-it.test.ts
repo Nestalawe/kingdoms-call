@@ -6,12 +6,14 @@
 //   the blurb gives, and not when it falls at 25%. Its second die picks the hull among those afloat. It draws no die
 //   when no hull is afloat (a second cohort, once the one hull is sunk), and a unit without the ability draws none. The
 //   battle's other dice come from a seeded stream; the dice of Breach and Swamp are fed in order (kcRng.use), from the
-//   moment Flak Screen has run (applyFlakScreen, stood in by vi.spyOn, which calls the real one) to the next step of the
-//   battle (terrainNoteList in combatVsChar, eyesOfTheForestLine in combatVsNPC), and counted. Since P1-12d35 each
-//   sinking's fact holds the hull's type, and between two hosts the side whose hull sinks (the attacker's cohort sinks
-//   the defender's hull, the defender's cohort the attacker's): the losses tally counts the hull there. Against the
-//   defenders, the hull sunk takes no part in the battle: a lone hull sunk leaves the province swept into, with no one
-//   left to stand (plan P1-10b24: no matrix game sinks a defender's last hull). Between two hosts (plan P1-10b25: no
+//   moment both sides' Flak Screens have run (applyFlakScreen, stood in by vi.spyOn, which calls the real one) to the
+//   terrain's notes (terrainNoteList), and counted: in both battles at one moment (R-163), after both sides' volleys.
+//   Every side's cohorts roll (R-163): the guards' sink the attacker's hulls too, as the defender's do between two
+//   hosts. Each sinking's fact holds the hull's type, and the side whose hull sinks (the attacker's cohort sinks the
+//   defender's hull, the defender's cohort the attacker's; against the defenders the kind says it): the losses tally
+//   counts the hull there. Against the defenders, the hull sunk takes no part in the battle: a lone hull sunk leaves
+//   the province swept into, with no one left to stand (plan P1-10b24: no matrix game sinks a defender's last hull);
+//   the attacker's hull sunk leaves his host, graved once, and is counted among his losses. Between two hosts (plan P1-10b25: no
 //   matrix game sinks a hull there), the hull sunk leaves the host before the battle: it is graved once, where it sank,
 //   not again among the battle's dead; and its grave is its own realm's, so an Elven realm's sunk galley flees home
 //   (the Homeward Song, its die under 45% at sea) rather than leave a grave.
@@ -122,12 +124,16 @@ interface WhatTheBattleShows {
   readonly kinds: readonly string[];
   readonly sunk: readonly string[];
   readonly drawn: number;
-  /** Each sinking line's side whose hull sinks (between two hosts; against the defenders the kind says the
-   *  defender's) and the hull's type, as its fact holds them (plan P1-12d35: the losses tally counts them). */
-  readonly sinkings: readonly { readonly theSideWhoseShipSinks?: string; readonly targetUnitType: string }[];
+  /** Each sinking line's side whose hull sinks (between two hosts its fact holds it; against the defenders its kind
+   *  says it) and the hull's type, as its fact holds it (plan P1-12d35: the losses tally counts them). */
+  readonly sinkings: readonly { readonly theSideWhoseShipSinks: string; readonly targetUnitType: string }[];
   /** The names of the companies graved in the sea province, and of those that fled home, with their realm. */
   readonly graved: readonly string[];
   readonly fledHome: readonly { readonly realm: number; readonly unitName: string }[];
+  /** The names of the attacker's companies once the battle is done, and (against the defenders) the losses the battle
+   *  hands back for him. */
+  readonly theAttackersCompaniesAfter: readonly string[];
+  readonly atkLost?: number;
 }
 
 /** A battle at sea between `attackers` and `defenders`: two kings' hosts (combatVsChar), or a king's host against the
@@ -140,6 +146,8 @@ function aBattleAtSea(
   dice: readonly number[],
   /** Between two hosts, the side whose realm is Elven (its companies too). */
   elven?: 'the attacker' | 'the defender',
+  /** Against the defenders: the attacker comes on by a Lightning Advance this turn. */
+  lightningAdvance?: boolean,
 ): WhatTheBattleShows {
   const G = JSON.parse(THE_WORLD) as World;
   const tc = addTheFieldsResolveTurnAdds(createTurnContext(G, [], 3), { KC_SEASONS, isBotRow });
@@ -156,6 +164,7 @@ function aBattleAtSea(
     sea.characters.push(c.id);
   };
   atk['_attackedFrom'] = atk.location;
+  if (lightningAdvance) atk['_lightningAdvanceTurn'] = (G as unknown as { turn: number }).turn;
   moveToTheSea(atk);
   for (const [realm, side] of [
     [0, 'the attacker'],
@@ -166,9 +175,10 @@ function aBattleAtSea(
   }
   atk.armies = attackers.map((type) => (elven === 'the attacker' ? anElvenRealmsCompany : aCompany)(type));
 
-  // Flak Screen runs once for each side between two hosts (the attacker's, then the defender's), then each side's
-  // volley, then Breach and Swamp; against the defenders, the attacker's Flak Screen, then Breach and Swamp.
-  const theFlakScreensBefore = battle === 'between two hosts' ? 2 : 1;
+  // Flak Screen runs once for each side in both battles (the attacker's, then the defender's), and Breach and Swamp
+  // after both (R-163: between two hosts after both sides' volleys; against the defenders after the defenders' volley
+  // and their units' strikes too).
+  const theFlakScreensBefore = 2;
   const stream = kcRngStream(7);
   let flakScreens = 0;
   /** The dice fed since Flak Screen ran (none before), and how many were drawn by the battle's next step. */
@@ -178,26 +188,18 @@ function aBattleAtSea(
     realFlakScreen(...args);
     if (++flakScreens === theFlakScreensBefore) count.fed = 0;
   });
-  // The battle's next step after Breach and Swamp: the terrain's notes between two hosts (whose volley, before it,
-  // asks eyesOfTheForestLine too); Eyes of the Forest's line against the defenders.
-  const theNextStep = () => {
-    if (count.fed !== null && count.drawn === null) count.drawn = count.fed;
-  };
+  // The battle's next step after Breach and Swamp, in both battles: the terrain's notes.
   const realTerrainNotes = reportLines.terrainNoteList;
   vi.spyOn(reportLines, 'terrainNoteList').mockImplementation((...args) => {
-    if (battle === 'between two hosts') theNextStep();
+    if (count.fed !== null && count.drawn === null) count.drawn = count.fed;
     return realTerrainNotes(...args);
-  });
-  const realEyes = strength.eyesOfTheForestLine;
-  vi.spyOn(strength, 'eyesOfTheForestLine').mockImplementation((...args) => {
-    if (battle === 'against the defenders') theNextStep();
-    return realEyes(...args);
   });
   const was = kcRng.use(() => {
     if (count.fed === null || count.drawn !== null) return stream();
     return dice[count.fed++] ?? stream();
   });
   let narrative: NarrativeLine[];
+  let atkLost: number | undefined;
   try {
     if (battle === 'between two hosts') {
       moveToTheSea(def);
@@ -210,11 +212,12 @@ function aBattleAtSea(
     } else {
       sea.owner = null;
       sea.neutralDefenders = defenders.map(aCompany);
-      narrative = (
-        combatVsNPC(...([tc, atk, sea, null] as unknown as Parameters<typeof combatVsNPC>)) as {
-          narrative: NarrativeLine[];
-        }
-      ).narrative;
+      const fought = combatVsNPC(...([tc, atk, sea, null] as unknown as Parameters<typeof combatVsNPC>)) as {
+        narrative: NarrativeLine[];
+        atkLost: number;
+      };
+      narrative = fought.narrative;
+      atkLost = fought.atkLost;
     }
   } finally {
     kcRng.use(was);
@@ -223,6 +226,7 @@ function aBattleAtSea(
   const SINKS = new Set([
     "a side's whale cohort sinks an enemy ship",
     'a whale cohort sinks a defending ship before a shot is fired',
+    "a guards' whale cohort sinks an attacking ship before the lines join",
   ]);
   return {
     kinds: lines.map((l) => l.kind),
@@ -232,7 +236,9 @@ function aBattleAtSea(
       if (l.kind === "a side's whale cohort sinks an enemy ship")
         return [{ theSideWhoseShipSinks: l.theSideWhoseShipSinks, targetUnitType: l.targetUnitType }];
       if (l.kind === 'a whale cohort sinks a defending ship before a shot is fired')
-        return [{ targetUnitType: l.targetUnitType }];
+        return [{ theSideWhoseShipSinks: 'defender', targetUnitType: l.targetUnitType }];
+      if (l.kind === "a guards' whale cohort sinks an attacking ship before the lines join")
+        return [{ theSideWhoseShipSinks: 'attacker', targetUnitType: l.targetUnitType }];
       return [];
     }),
     graved: (sea.battleGraves ?? []).map((g) => g.unitName),
@@ -240,6 +246,8 @@ function aBattleAtSea(
       realm: e.player,
       unitName: String(e.unit.unitName),
     })),
+    theAttackersCompaniesAfter: atk.armies.map((a) => a.unitName),
+    ...(atkLost === undefined ? {} : { atkLost }),
   };
 }
 
@@ -269,13 +277,9 @@ describe.for(['between two hosts', 'against the defenders'] as const)('Breach an
     expect(shown.drawn).toBe(2);
   });
 
-  test("the sinking's fact holds the hull's type, and between two hosts the side whose hull sinks: the defender's", () => {
+  test("the sinking's fact holds the hull's type and the side whose hull sinks: the defender's", () => {
     const shown = aBattleAtSea(battle, ['Whale Cohort'], ['Orcish Longships'], [JUST_UNDER, 0]);
-    expect(shown.sinkings).toEqual([
-      battle === 'between two hosts'
-        ? { theSideWhoseShipSinks: 'defender', targetUnitType: 'Orcish Longships' }
-        : { targetUnitType: 'Orcish Longships' },
-    ]);
+    expect(shown.sinkings).toEqual([{ theSideWhoseShipSinks: 'defender', targetUnitType: 'Orcish Longships' }]);
   });
 
   test('a unit without the ability draws no die and sinks nothing', () => {
@@ -285,16 +289,101 @@ describe.for(['between two hosts', 'against the defenders'] as const)('Breach an
   });
 });
 
-describe("Breach and Swamp, the defender's cohort in a battle between two hosts", () => {
-  test("it sinks the attacker's hull: the fact names the attacker's side and the hull's type", () => {
-    const shown = aBattleAtSea('between two hosts', ['Dwarf Ironclads'], ['Whale Cohort'], [JUST_UNDER, 0]);
-    expect(shown.sunk).toEqual([expect.stringMatching(/^Dwarf Ironclads #/)]);
+describe.for(['between two hosts', 'against the defenders'] as const)(
+  "Breach and Swamp, the defender's cohort in a battle %s (R-163)",
+  (battle) => {
+    test("it sinks the attacker's hull: the fact names the attacker's side and the hull's type", () => {
+      const shown = aBattleAtSea(battle, ['Dwarf Ironclads'], ['Whale Cohort'], [JUST_UNDER, 0]);
+      expect(shown.sunk).toEqual([expect.stringMatching(/^Dwarf Ironclads #/)]);
+      expect(shown.sinkings).toEqual([{ theSideWhoseShipSinks: 'attacker', targetUnitType: 'Dwarf Ironclads' }]);
+      expect(shown.drawn).toBe(2);
+    });
+
+    test('a first die at 25% does not: one die, and no hull is sunk', () => {
+      const shown = aBattleAtSea(battle, ['Dwarf Ironclads'], ['Whale Cohort'], [BREACH_AND_SWAMPS_CHANCE, 0]);
+      expect(shown.sunk).toEqual([]);
+      expect(shown.drawn).toBe(1);
+    });
+
+    // (a cohort swims under its own power, so it is a hull too: each die 0 picks the first afloat, the ship)
+    test("each side's cohort rolls, the attacker's first: each sinks the other side's ship", () => {
+      const shown = aBattleAtSea(
+        battle,
+        ['Orcish Longships', 'Whale Cohort'],
+        ['Dwarf Ironclads', 'Whale Cohort'],
+        [JUST_UNDER, 0, JUST_UNDER, 0],
+      );
+      expect(shown.sinkings).toEqual([
+        { theSideWhoseShipSinks: 'defender', targetUnitType: 'Dwarf Ironclads' },
+        { theSideWhoseShipSinks: 'attacker', targetUnitType: 'Orcish Longships' },
+      ]);
+      expect(shown.drawn).toBe(4);
+    });
+  },
+);
+
+describe.for(['between two hosts', 'against the defenders'] as const)(
+  "Breach and Swamp in a battle %s: every cohort rolls after both sides' volleys (R-163)",
+  (battle) => {
+    test("each side's bowmen loose their volley, then each side's cohort sinks the other side's ship", () => {
+      // every die from both Flak Screens on is 0: each volley's target, then each cohort's chance and its hull
+      const shown = aBattleAtSea(
+        battle,
+        ['Galleon Fleet', 'Yeoman Longbows', 'Whale Cohort'],
+        ['Dwarf Ironclads', 'Yeoman Longbows', 'Whale Cohort'],
+        Array.from({ length: 40 }, () => 0),
+      );
+      const volleys = shown.kinds.flatMap((kind, i) => (kind.includes('archery volley begins') ? [i] : []));
+      const sinkings = shown.kinds.flatMap((kind, i) => (kind.includes('whale cohort sinks') ? [i] : []));
+      expect(volleys).toHaveLength(2);
+      expect(shown.sinkings).toEqual([
+        { theSideWhoseShipSinks: 'defender', targetUnitType: 'Dwarf Ironclads' },
+        { theSideWhoseShipSinks: 'attacker', targetUnitType: 'Galleon Fleet' },
+      ]);
+      const lastShot = Math.max(
+        ...shown.kinds.flatMap((kind, i) =>
+          kind.includes('volley') || kind.includes('fires at its target') ? [i] : [],
+        ),
+      );
+      expect(Math.min(...sinkings)).toBeGreaterThan(lastShot);
+    });
+  },
+);
+
+describe('Breach and Swamp against the defenders, under a Lightning Advance (R-163)', () => {
+  test("the guards' cohort still rolls: it sinks the attacker's hull, as a defending hero's does", () => {
+    const shown = aBattleAtSea(
+      'against the defenders',
+      ['Dwarf Ironclads'],
+      ['Whale Cohort'],
+      [JUST_UNDER, 0],
+      undefined,
+      true,
+    );
+    expect(shown.kinds).toContain("the attacker's lightning advance catches the defenders unready");
     expect(shown.sinkings).toEqual([{ theSideWhoseShipSinks: 'attacker', targetUnitType: 'Dwarf Ironclads' }]);
+    expect(shown.drawn).toBe(2);
+  });
+});
+
+describe("Breach and Swamp against the defenders: the attacker's hull the guards' cohort sinks leaves his host (R-163)", () => {
+  test('it is graved once, where it sank, is no longer his, and is counted among his losses', () => {
+    const shown = aBattleAtSea(
+      'against the defenders',
+      ['Dwarf Ironclads', 'Dwarf Ironclads'],
+      ['Whale Cohort'],
+      [JUST_UNDER, 0],
+    );
+    const [sunk] = shown.sunk;
+    if (sunk === undefined) throw new Error('no hull sunk');
+    expect(shown.graved.filter((name) => name === sunk)).toEqual([sunk]);
+    expect(shown.theAttackersCompaniesAfter).not.toContain(sunk);
+    expect(shown.atkLost).toBeGreaterThanOrEqual(1);
   });
 });
 
 describe('Breach and Swamp against the defenders: the hull sunk takes no part in the battle', () => {
-  test('a lone hull sunk before a shot is fired leaves no defender: the province is swept into, with no one to stand', () => {
+  test('a lone hull sunk before the lines join leaves no defender: the province is swept into, with no one to stand', () => {
     const shown = aBattleAtSea('against the defenders', ['Whale Cohort'], ['Orcish Longships'], [JUST_UNDER, 0]);
     expect(shown.sunk).toEqual([expect.stringMatching(/^Orcish Longships #/)]);
     expect(shown.kinds).toContain('every defending unit was lost before the lines closed');

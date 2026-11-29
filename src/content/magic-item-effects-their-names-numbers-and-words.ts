@@ -236,8 +236,8 @@ export const MAGIC_ITEM_EFFECTS_THE_REGISTRY_HOLDS = {
   // ── The commanders' items at the defenders' fortifications (strength, in both battles, after the province's and the
   // realm's own bonuses), in this order: the defender's, then the attacker's (the siege halves what home defence
   // added). ──
-  // The defenders' position fights ×1.25 when they defend their founding home and the bearer leads them. Its items'
-  // texts say "+1 quality tier" or "+1 level", and some "your own provinces" (question 22, R-150, not yet built; KD-260).
+  // The defenders' position fights ×1.25 when they defend their founding home and the bearer leads them, as each of its
+  // items says: at the realm's capital alone (R-150).
   'home-defence-bonus': {
     name: 'Banner of the Realm',
     carriedAs: { stat: 'homeDefBonus' },
@@ -268,8 +268,8 @@ export const MAGIC_ITEM_EFFECTS_THE_REGISTRY_HOLDS = {
     carriedAs: { itemName: 'War-Horn of the Plains' },
     numbers: {},
   },
-  // The force he leads never retreats from a lost battle against neutral guards: it stands. Its items' texts say
-  // "Shieldwall Levies" or "Infantry"; between heroes it does nothing (question 23, R-151, not yet built; KD-012).
+  // The force he leads never retreats from a lost battle against neutral guards: it stands. Between heroes it does
+  // nothing. Its items' texts say so (R-151).
   'shield-wall-rune': {
     name: 'Shield-Wall Rune',
     carriedAs: { stat: 'infStay' },
@@ -277,8 +277,8 @@ export const MAGIC_ITEM_EFFECTS_THE_REGISTRY_HOLDS = {
   },
   // ── A hero's items in the realm's tax (turnEnd, in Early Winter): flat gold, then gold for each province the realm
   // holds; together capped by the realm's ceiling on bonus gold (capItemTaxGold, in src/engine/discoveries.ts). ──
-  // Each copy adds its own `effect.bonus` in gold (the copy's number, not content's: no number here). Four of its items
-  // say "Tax income +3%" and give 3 gold (question 24, R-152, not yet built; KD-093).
+  // Each copy adds its own `effect.bonus` in gold (the copy's number, not content's: no number here), and its texts
+  // say "+Ng collected each tax season" (R-152).
   'tax-bonus': {
     name: 'Ring of Wealth',
     carriedAs: { stat: 'taxBonus' },
@@ -716,8 +716,8 @@ export const MAGIC_ITEM_EFFECTS_THE_REGISTRY_HOLDS = {
     numbers: {},
     theWorthOfItInTheTreasury: { aPointTakenIsWorth: 2.5 },
   },
-  // A foe who may flee does so on this chance (the fight's draw); else he is shaken, a penalty to hit. Neither item in
-  // play states the chance (question 26, R-154, not yet built; KD-090).
+  // A foe who may flee does so on this chance (the fight's draw); else he is shaken, a penalty to hit. Each item's texts
+  // state the chance as "half the time" (R-154).
   'combat-item-terrifies': {
     name: 'Scroll of Terror',
     carriedAs: { use: 'terror' },
@@ -821,7 +821,15 @@ export type MagicItemEffectSlug = keyof typeof MAGIC_ITEM_EFFECTS_THE_REGISTRY_H
  *  of each turn (migrateItemTiers): the Ring of the Unbroken Pulse and the Great Helm of the Deathless shrug off a
  *  killing blow, and the second-wind items say the 30% (R-153); the Crown of Command says your realm's characters
  *  (R-143); the items that lift a kind of company name every unit the battle lifts, and the siege items say the
- *  defenders' fortifications are halved (R-149). */
+ *  defenders' fortifications are halved (R-149); the Philosopher's Stone says the skeletal companies are left out, and
+ *  one dealt before 12 September 2026 takes the power Use Item works (R-191); an older Standard of the Nine Legions
+ *  (+5, or +3 before late August 2026) gives +6 and an older Battle Standard (+2, or +3 before 15 July 2026) +4, and
+ *  says so (R-148: the ordinary banners' effect and desc are as they were dealt, so their copies keep what they carry;
+ *  an early Banner of the Free Companies takes the lore it lacked); the home-defence items say ×1.25 at the realm's
+ *  capital alone (R-150); the Shield-Wall Rune and the items like it say the host stands, beaten by neutral guards
+ *  (R-151); the tax items say the gold they add each tax season (R-152: a copy with an older bonus, a Ring of Wealth
+ *  at +2 or an Imperial Regalia at +5 dealt before 22 August 2026, keeps its own bonus and words); the Scroll of
+ *  Terror and the Wailing Horn say the foe flees half the time (R-154). */
 export const THE_EFFECTS_EVERY_COPY_IN_PLAY_TAKES_FROM_ITS_ROW: readonly MagicItemEffectSlug[] = [
   'a-killing-blow-shrugged-off',
   'second-wind',
@@ -831,4 +839,43 @@ export const THE_EFFECTS_EVERY_COPY_IN_PLAY_TAKES_FROM_ITS_ROW: readonly MagicIt
   'archer-bonus',
   'heavy-bonus',
   'siege-bonus',
+  'philosophers-stone',
+  'army-bonus',
+  'home-defence-bonus',
+  'shield-wall-rune',
+  'tax-bonus',
+  'combat-item-terrifies',
 ];
+
+/** An effect a true copy of a row carried in an older build: the effect's fields as the copy holds them. */
+export interface AnOlderEffectATrueCopyOfARowCarried {
+  readonly stat: string;
+  readonly bonus?: number;
+  readonly pc?: { readonly ward: string; readonly pct: number };
+}
+
+/** The older effects a true copy of a row on THE_EFFECTS_EVERY_COPY_IN_PLAY_TAKES_FROM_ITS_ROW has carried, by the
+ *  row's name: a copy found by its name takes its row's effect and words (migrateItemTiers) only when its own effect
+ *  is its row's today or one listed here. A row not listed has had one effect in every build, or (tax-bonus, R-152)
+ *  its older copies keep their own bonus. A copy carrying any other effect is another item's power under a look-alike
+ *  name (from 11 to 24 September 2026 the top-up pass made its names from other items), and is left as it was dealt.
+ *  Each shape's dates are the builds that dealt it. */
+export const THE_OLDER_EFFECTS_THE_TRUE_COPIES_OF_A_ROW_HAVE_CARRIED: Readonly<
+  Partial<Record<string, readonly AnOlderEffectATrueCopyOfARowCarried[]>>
+> = {
+  // the second wind, from 25 September to 27 November 2026 (then the shrug-off, R-153)
+  'Ring of the Unbroken Pulse': [{ stat: 'pc', pc: { ward: 'secondWind', pct: 15 } }],
+  'Great Helm of the Deathless': [{ stat: 'pc', pc: { ward: 'secondWind', pct: 20 } }],
+  // +3 from 4 to 12 July 2026, +2 from 16 July to 11 September 2026 (then +4, R-148)
+  'Battle Standard': [
+    { stat: 'armyBonus', bonus: 3 },
+    { stat: 'armyBonus', bonus: 2 },
+  ],
+  // +3 from 1 to 21 August 2026, +5 from 22 August to 11 September 2026 (then +6, R-148)
+  'Standard of the Nine Legions': [
+    { stat: 'armyBonus', bonus: 3 },
+    { stat: 'armyBonus', bonus: 5 },
+  ],
+  // the older power's name, from 4 July to 11 September 2026 (then promoteAll, R-191)
+  "Philosopher's Stone": [{ stat: 'massPromote', bonus: 1 }],
+};

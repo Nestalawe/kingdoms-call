@@ -378,7 +378,7 @@ export function afterThePhasesStandOffsTheDeadGravesCouriersMassHealingCowardsAn
           t.player === healer.player ||
           (t.player != null && relOfReport(G, healer.player, t.player) === THE_STATES_TWO_REALMS_STAND_IN.allied);
         if (!friendly) return;
-        const max = t.maxHp || 20;
+        const max = t.maxHp;
         if ((asItsGuardReadsIt(t.hp) ?? max) < max) {
           const _before = asItsGuardReadsIt(t.hp) ?? max;
           t.hp = Math.min(max, _before + Math.max(1, Math.ceil(max * MASS_HEALING_PCT)));

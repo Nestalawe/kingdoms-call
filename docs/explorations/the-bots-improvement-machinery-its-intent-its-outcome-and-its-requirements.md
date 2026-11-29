@@ -125,7 +125,8 @@ traded off in the delivery plan.
 can answer "does the Undead bot raise its dead, how often, and does it waste orders?" from one report.
 
 - **BOT-S1 (must).** For each realm in each game: orders given by kind; each alignment ability used, by its key in the
-  alignment abilities' registry (a use as A14 says); orders the order hygiene dropped as unworkable, by reason; heroes
+  alignment abilities' registry (a use as A14 says; how the count reads one: [the balance matrix's topic
+  file](../architecture/the-balance-matrix.md)); orders the order hygiene dropped as unworkable, by reason; heroes
   left on Defend with nothing else to do; gold unspent at each turn's end; casts left unused.
 - **BOT-S2 (must).** Summed per alignment and per race across the run, each figure with the noise rule.
   Built by B-17d: how to read it is in [the balance matrix's topic file](../architecture/the-balance-matrix.md#the-bots-statistics-by-alignment-and-race).

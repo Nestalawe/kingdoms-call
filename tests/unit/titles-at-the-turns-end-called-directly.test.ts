@@ -1112,7 +1112,7 @@ const plainHero = (id: number, player: number | null, extra: Raw = {}) => ({
   isKing: false,
   race: 'Human',
   alignment: 'Good',
-  maxHp: 0,
+  maxHp: 20,
   merits: 0,
   skills: {},
   ...extra,

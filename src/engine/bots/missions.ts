@@ -96,7 +96,6 @@ import { aPaddingOrder } from './the-bots-record-of-their-choices-per-realm-per-
 import { THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION } from './the-weights-of-the-bots-first-version-what-a-unit-of-each-kind-of-result-is-worth.ts';
 import {
   THE_ORDERS_A_HERO_GIVES_IN_A_SEASON,
-  THE_HIT_POINTS_A_HERO_HAS_WHEN_HIS_MAXIMUM_IS_NOT_WRITTEN,
   THE_PHASES_OF_A_SEASON,
 } from '../rules-on-plain-values/the-orders-a-hero-gives-in-a-season-and-the-hit-points-he-has-when-his-maximum-is-not-written.ts';
 
@@ -1151,7 +1150,7 @@ export function botLairPlan(
     lad.retryAt = T.k(T.cur) + BOT_LAIR_RETRY_EXTRA;
     T = botLairTiers(c);
   }
-  const mhp0 = c.maxHp || THE_HIT_POINTS_A_HERO_HAS_WHEN_HIS_MAXIMUM_IS_NOT_WRITTEN,
+  const mhp0 = c.maxHp,
     hp0 = asItsGuardReadsIt(c.hp) ?? mhp0;
   // option 3: a WEAK lair on a middling rumour ("the odds favour you") when he stands at full health
   const weakRisk = (x: ALairCandidate) =>
@@ -1164,7 +1163,7 @@ export function botLairPlan(
     T.up != null && x.grade === T.up && !x.rumour && !told(x.f) && L && botRumourAffordable(G, pi, L, x.price);
   if (!cands.some(searchable) && !cands.some(askable)) return null;
   // rest first when hurt: up to the health bar, a share of his hit points a phase
-  const mhp = c.maxHp || THE_HIT_POINTS_A_HERO_HAS_WHEN_HIS_MAXIMUM_IS_NOT_WRITTEN,
+  const mhp = c.maxHp,
     hp = asItsGuardReadsIt(c.hp) ?? mhp;
   const per = Math.max(1, Math.ceil(mhp * 0.3));
   const restN = hp < mhp * BOT_LAIR_MIN_HP ? Math.ceil((mhp * BOT_LAIR_MIN_HP - hp) / per) : 0;
@@ -1702,8 +1701,8 @@ export const BOT_DUEL_WITHOUT_A_FORECAST = {
   felledOtherwise: THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.duel.theChanceOfFallingCountedWithNoForecastByAnyOther,
 };
 export function botDuelStance(G: GameState, pi: number, c: Character, duelSim: ADuelForecaster | null | undefined) {
-  const hp = asItsGuardReadsIt(c.hp) ?? (c.maxHp || THE_HIT_POINTS_A_HERO_HAS_WHEN_HIS_MAXIMUM_IS_NOT_WRITTEN),
-    mhp = c.maxHp || THE_HIT_POINTS_A_HERO_HAS_WHEN_HIS_MAXIMUM_IS_NOT_WRITTEN;
+  const hp = asItsGuardReadsIt(c.hp) ?? c.maxHp,
+    mhp = c.maxHp;
   const d = botDuelSkill(c);
   if (
     d < theDuels.theDuellingSkillBelowWhichAHeroRefusesEveryDuel ||
@@ -1962,9 +1961,8 @@ export function botRunSlayerSchool(G: GameState, pi: number, roles: ABotRealmsRo
       !c.isKing &&
       !roles.leaders.includes(c.id) &&
       !theUnitsWithGapsOf(c).length &&
-      (asItsGuardReadsIt(c.hp) ?? (c.maxHp || THE_HIT_POINTS_A_HERO_HAS_WHEN_HIS_MAXIMUM_IS_NOT_WRITTEN)) >=
-        (c.maxHp || THE_HIT_POINTS_A_HERO_HAS_WHEN_HIS_MAXIMUM_IS_NOT_WRITTEN) *
-          theSlayerSchool.theShareOfHitPointsASlayerWhoLeadsNoUnitsMustHoldToBeTaught,
+      (asItsGuardReadsIt(c.hp) ?? c.maxHp) >=
+        c.maxHp * theSlayerSchool.theShareOfHitPointsASlayerWhoLeadsNoUnitsMustHoldToBeTaught,
   );
   slayers.forEach((sl) => {
     const so = orders[sl.id] ?? [];

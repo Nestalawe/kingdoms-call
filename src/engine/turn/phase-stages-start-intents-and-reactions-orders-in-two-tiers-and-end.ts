@@ -87,12 +87,12 @@ export function startPhaseHealingSnapshotsAndStalledBattles(turnContext: TurnCon
     const hpNow = asItsGuardReadsIt(c.hp);
     const hpAtStart = c._hpAtPhaseStart;
     const _herbalShare =
-      c.alive && c.player != null && hpNow != null && hpAtStart != null && hpNow < hpAtStart && hpNow < (c.maxHp || 20)
+      c.alive && c.player != null && hpNow != null && hpAtStart != null && hpNow < hpAtStart && hpNow < c.maxHp
         ? theShareARealmsDiscoveriesDressAFightersWoundsBy(G.players[c.player])
         : null;
     if (_herbalShare !== null && hpNow != null && hpAtStart != null) {
       const _dmg = hpAtStart - hpNow;
-      const _heal = Math.min(Math.max(1, Math.round(_dmg * _herbalShare)), (c.maxHp || 20) - hpNow);
+      const _heal = Math.min(Math.max(1, Math.round(_dmg * _herbalShare)), c.maxHp - hpNow);
       if (_heal > 0) {
         c.hp = hpNow + _heal;
         // filed under the CHARACTER for THIS phase. It is the first line of the phase, before any
@@ -105,7 +105,7 @@ export function startPhaseHealingSnapshotsAndStalledBattles(turnContext: TurnCon
             damage: _dmg,
             healed: _heal,
             hp: c.hp,
-            maxHp: c.maxHp || 20,
+            maxHp: c.maxHp,
           },
           audience: { actor: c.player, realms: [c.player] },
           hero: c.id,

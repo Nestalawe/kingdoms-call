@@ -22,7 +22,8 @@ export type AHeroAsTheCastMarksHim = Omit<HeroInABattle, 'armies'> & {
 /** A province as the Cast Spell order marks it: a province, and the marks of Part Sea and Flood, which the new turn
  *  takes back. */
 export type AProvinceAsTheCastMarksIt = Province & {
-  /** Part Sea's waters drawn back: the terrain it had, the turn, and the phase from which no fleet sails there. */
+  /** Part Sea's waters drawn back: the terrain the turn's end gives back (the sea, or the land a Flood found), the
+   *  turn, and the phase from which no fleet sails there. */
   _partSea?: { orig: string; turn: number; blockFleetsFromPhase: number };
   /** A Flood: the terrain it had, and the turn. */
   _flood?: { orig: string; turn: number };
@@ -121,7 +122,7 @@ export interface TheNamesAnActionSpellIsHanded {
 /** What a fizzled cast is handed: the names a fizzled Charm's backlash reads. */
 export type TheNamesAFizzledCastIsHanded = Pick<
   TheNamesAnActionSpellIsHanded,
-  'turnContext' | 'G' | 'c' | 'extra' | 'prov'
+  'turnContext' | 'G' | 'c' | 'extraId' | 'prov'
 >;
 /** An action spell's work, found by its slug: it returns false where the cast ends here (no skill gain) and true where
  *  the spell is worked; a fizzled cast of some spells does one thing more first. */

@@ -1067,6 +1067,12 @@ export type TheFactOfOneOfABattlesSentences =
       targetUnitType: string;
     }
   | {
+      kind: "a guards' whale cohort sinks an attacking ship before the lines join";
+      targetUnitName: string;
+      /** The sunk hull's type (the losses tally counts it, the attacker's: R-163). */
+      targetUnitType: string;
+    }
+  | {
       kind: "the attacker's archery volley begins";
       missileUnitCount: number;
       doubleVolleys: boolean;
@@ -1563,6 +1569,7 @@ export const THE_AUDIENCE_OF_EACH_KIND_OF_A_BATTLES_LINE: Readonly<
   "a unit's power hits every defending unit": "the fight's",
   "a unit's power hits one unit of the other side": "the fight's",
   'a whale cohort sinks a defending ship before a shot is fired': "the fight's",
+  "a guards' whale cohort sinks an attacking ship before the lines join": "the fight's",
   "the attacker's archery volley begins": "the fight's",
   'a unit fires at its target and the shot glances off': "the fight's",
   'a unit fires at its target and weakens it': "the fight's",
@@ -1783,6 +1790,7 @@ export const THE_TIER_OF_EACH_KIND_OF_A_BATTLES_LINE: Readonly<
   "a unit's power hits every defending unit": 'd',
   "a unit's power hits one unit of the other side": 'd',
   'a whale cohort sinks a defending ship before a shot is fired': 'k',
+  "a guards' whale cohort sinks an attacking ship before the lines join": 'k',
   "the attacker's archery volley begins": 'd',
   'a unit fires at its target and the shot glances off': 'd',
   'a unit fires at its target and weakens it': 'd',

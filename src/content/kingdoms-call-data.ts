@@ -340,7 +340,7 @@ export const MASTERY_UNLOCKS = {
     6: 'Creature and Monster units you lead cost half to recruit and draw half wages.',
     7: 'New order — Awaken Grove: raise a temporary Creature host from a forest or jungle you hold.',
     8: 'Creature and Monster units you lead fight one experience tier higher in every battle.',
-    9: "New order — Wild Calling: turn a whole wild (Creature or Monster) province's defenders to your side.",
+    9: "New order — Wild Calling: each wild (Creature or Monster) unit in the province you stand in that doesn't serve you (a hero's host only if he serves no realm or his realm is at war with yours) turns to your side on an even chance, as many as your Druid has room to lead.",
   },
   explorer: {
     6: 'On entering a province you automatically spot one random undiscovered lair.',
@@ -6262,6 +6262,9 @@ export const ALL_MAGIC_ITEMS_P = [
     tier: 1,
   },
   // ── Army bonuses (general) ──
+  // (dropped at load by _retierAndBalanceItems: the relic's own entry, in LEGENDARY_ITEMS_P, is the one in play; a copy
+  // dealt from 15 July to 11 September 2026 carries this entry's strength and words (one dealt before 15 July, +3), and
+  // takes the relic's at the turn's start: R-148)
   {
     name: 'Battle Standard',
     desc: 'All armies led: strength +2 each',
@@ -6271,8 +6274,8 @@ export const ALL_MAGIC_ITEMS_P = [
   },
   {
     name: 'Banner of the Realm',
-    desc: 'All armies led: +1 quality tier when defending home province',
-    lore: 'A banner bearing the old arms of the crown; folk fight like lions beneath it on their own soil. Every army you lead fights one quality tier higher when defending your home province.',
+    desc: "All armies led: +25% to your host's position when defending your realm's capital",
+    lore: "A banner bearing the old arms of the crown; folk fight like lions beneath it at their king's own seat. Defending your realm's capital, the host you lead holds its position +25% stronger.",
     effect: { stat: 'homeDefBonus', bonus: 1 },
     tier: 2,
   },
@@ -6301,8 +6304,8 @@ export const ALL_MAGIC_ITEMS_P = [
   },
   {
     name: 'Shield-Wall Rune',
-    desc: 'Shieldwall Levies you lead never retreat from a losing battle (stay and fight)',
-    lore: 'A rune of the unbroken line painted on the innermost shield. Shieldwall Levies you lead never retreat from a losing battle; they stay and fight.',
+    desc: 'Beaten by neutral guards, the host you lead stands its ground.',
+    lore: "A rune of the unbroken line painted on the innermost shield. Beaten by neutral guards, the host you lead stands its ground; against another realm's host it falls back as any host does.",
     effect: { stat: 'infStay', bonus: 1 },
     tier: 1,
   },
@@ -6870,8 +6873,8 @@ export const ALL_MAGIC_ITEMS_P = [
   },
   {
     name: 'Scroll of Terror',
-    desc: 'Combat use: a living foe must steel their nerve or flee; the fearless are shaken (-15% to hit) instead.',
-    lore: 'A nameless dread pours off the page. Used once per personal combat: a living foe must steel their nerve or flee; the fearless are merely shaken, at -15% to hit.',
+    desc: 'Combat use: half the time the foe flees; if not, or if it never flees (a guardian), it fights on shaken (-15% to hit).',
+    lore: 'A nameless dread pours off the page. Used once per personal combat: half the time the foe flees; if not, or if it never flees (a guardian), it fights on shaken, at -15% to hit.',
     effect: { stat: 'combatUse', use: 'terror', hitPen: 15, bonus: 0 },
     tier: 1,
   },
@@ -7186,8 +7189,8 @@ export const ALL_MAGIC_ITEMS_P = [
   },
   {
     name: 'Shield of the Innocent',
-    desc: '[Good characters only] All armies led: +1 quality tier when defending a home province.',
-    lore: 'The folk fight the harder knowing who they shield. Good characters only: every army you lead fights one quality tier higher when defending a home province; inert in any other hand.',
+    desc: "[Good characters only] All armies led: +25% to your host's position when defending your realm's capital.",
+    lore: "The folk fight the harder knowing who they shield. Good characters only: defending your realm's capital, the host you lead holds its position +25% stronger; inert in any other hand.",
     alignment: 'Good',
     effect: { stat: 'homeDefBonus', bonus: 1 },
     slot: 'shield',
@@ -7416,6 +7419,9 @@ export const ALL_MAGIC_ITEMS_P = [
     effect: { stat: 'taxBonus', bonus: 10 },
     tier: 3,
   },
+  // (dropped at load by _retierAndBalanceItems: the relic's own entry, in LEGENDARY_ITEMS_P, is the one in play; a copy
+  // dealt from late August to 11 September 2026 carries this entry's strength and words (one dealt before, +3), and
+  // takes the relic's at the turn's start: R-148)
   {
     name: 'Standard of the Nine Legions',
     desc: 'The war-banner under which the Empire was won. All armies you lead: strength +5 each.',
@@ -8696,8 +8702,8 @@ export const ALL_MAGIC_ITEMS_P = [
   },
   {
     name: 'Wailing Horn',
-    desc: 'Combat use: a living foe must hold their nerve or flee; the fearless fight on shaken (-20% to hit).',
-    lore: 'One long note that sounds like something losing. The foe flees, or fights on at -20% to hit.',
+    desc: 'Combat use: half the time the foe flees; if not, or if it never flees (a guardian), it fights on shaken (-20% to hit).',
+    lore: 'One long note that sounds like something losing: half the time the foe flees; if not, or if it never flees (a guardian), it fights on shaken, at -20% to hit.',
     effect: { stat: 'combatUse', use: 'terror', hitPen: 20, bonus: 0 },
     tier: 2,
   },
@@ -8844,8 +8850,8 @@ export const ALL_MAGIC_ITEMS_P = [
   },
   {
     name: 'Coif of the Ledger-Keeper',
-    desc: 'Tax income +3% (capped with all bonus tax at 5% of base).',
-    lore: "Worn by the reeve who counted every sheaf twice. Tax income +3%, under the realm's ceiling on bonus gold.",
+    desc: "+3g collected each tax season (item tax gold is capped at 5% of your realm's base tax income)",
+    lore: "Worn by the reeve who counted every sheaf twice. +3 gold collected each tax season, under the realm's ceiling on bonus gold.",
     effect: { stat: 'taxBonus', bonus: 3 },
     slot: 'helm',
     tier: 1,
@@ -8892,8 +8898,8 @@ export const ALL_MAGIC_ITEMS_P = [
   },
   {
     name: 'Mantle of the Marches',
-    desc: 'Armies you lead in your own provinces fight +1 level.',
-    lore: 'Sewn from the border-flags of a realm that never lost a hearth. In your own provinces the armies you lead fight as if a level stronger.',
+    desc: "Defending your realm's capital, the host you lead holds its position +25% stronger.",
+    lore: "Sewn from the border-flags of a realm that never lost a hearth. Defending your realm's capital, the host you lead holds its position +25% stronger.",
     effect: { stat: 'homeDefBonus', bonus: 1 },
     slot: 'cloak',
     tier: 1,
@@ -8916,8 +8922,8 @@ export const ALL_MAGIC_ITEMS_P = [
   },
   {
     name: 'Cloak of the Shieldwall',
-    desc: 'Infantry you lead never break ranks.',
-    lore: 'Cut short so it never fouls a shield-arm. The foot you lead hold their line to the last.',
+    desc: 'Beaten by neutral guards, the host you lead stands its ground.',
+    lore: "Cut short so it never fouls a shield-arm. Beaten by neutral guards, the host you lead stands its ground; against another realm's host it falls back as any host does.",
     effect: { stat: 'infStay', bonus: 1 },
     slot: 'cloak',
     tier: 1,
@@ -8972,8 +8978,8 @@ export const ALL_MAGIC_ITEMS_P = [
   },
   {
     name: 'Band of the Home Guard',
-    desc: 'Armies you lead in your own provinces fight +1 level.',
-    lore: 'Given to the captain who stayed when the others rode out. In your own provinces the armies you lead fight as if a level stronger.',
+    desc: "Defending your realm's capital, the host you lead holds its position +25% stronger.",
+    lore: "Given to the captain who stayed when the others rode out. Defending your realm's capital, the host you lead holds its position +25% stronger.",
     effect: { stat: 'homeDefBonus', bonus: 1 },
     slot: 'ring',
     tier: 1,
@@ -8996,8 +9002,8 @@ export const ALL_MAGIC_ITEMS_P = [
   },
   {
     name: 'Ring of the Assessor',
-    desc: 'Tax income +3% (capped with all bonus tax at 5% of base).',
-    lore: "Nothing in the realm is worth quite what its owner says, and the ring knows it. Tax income +3%, under the realm's ceiling on bonus gold.",
+    desc: "+3g collected each tax season (item tax gold is capped at 5% of your realm's base tax income)",
+    lore: "Nothing in the realm is worth quite what its owner says, and the ring knows it. +3 gold collected each tax season, under the realm's ceiling on bonus gold.",
     effect: { stat: 'taxBonus', bonus: 3 },
     slot: 'ring',
     tier: 1,
@@ -9098,8 +9104,8 @@ export const ALL_MAGIC_ITEMS_P = [
   },
   {
     name: 'Standard of the Home Levy',
-    desc: 'Armies you lead in your own provinces fight +1 level.',
-    lore: 'Patched by a hundred hands who all had somewhere to defend. In your own provinces the armies you lead fight as if a level stronger.',
+    desc: "Defending your realm's capital, the host you lead holds its position +25% stronger.",
+    lore: "Patched by a hundred hands who all had somewhere to defend. Defending your realm's capital, the host you lead holds its position +25% stronger.",
     effect: { stat: 'homeDefBonus', bonus: 1 },
     tier: 1,
   },
@@ -9119,8 +9125,8 @@ export const ALL_MAGIC_ITEMS_P = [
   },
   {
     name: 'Tally-Sticks of the Reeve',
-    desc: 'Tax income +3% (capped with all bonus tax at 5% of base).',
-    lore: "Notched hazel; nobody has ever successfully argued with them. Tax income +3%, under the realm's ceiling on bonus gold.",
+    desc: "+3g collected each tax season (item tax gold is capped at 5% of your realm's base tax income)",
+    lore: "Notched hazel; nobody has ever successfully argued with them. +3 gold collected each tax season, under the realm's ceiling on bonus gold.",
     effect: { stat: 'taxBonus', bonus: 3 },
     tier: 1,
   },
@@ -12874,7 +12880,7 @@ export const SAGE_DISCOVERIES_P = [
     name: 'Admiralty',
     category: 'Human Heritage',
     race: 'Human',
-    desc: "Galleon Fleets of your realm cost 1g less upkeep each turn (never below 1g a unit), saving at most 5% of your realm's base tax income a turn in all.",
+    desc: "Galleon Fleets of your realm, and its old Corsair Fleets, cost 1g less upkeep each turn (never below 1g a unit), saving at most 5% of your realm's base tax income a turn in all.",
     effect: { kind: 'upkeep', delta: -1, types: ['Galleon Fleet', 'Corsair Fleet'], max: 1 },
   },
   {

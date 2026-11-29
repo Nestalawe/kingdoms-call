@@ -30,7 +30,7 @@ this (`tests/static/the-backlog-tracks-each-item-one-way.test.ts`).
   own. Its heading, under "The groups" of its file, says what it delivers and holds its decisions in force; its rows
   sit wherever the order puts them. A step with work of its own beside its rows gives that work a lettered row.
 - **Folded in:** a known defect that is the same fault as another row is no row of its own. That row's What names it
-  ("Folds in KD-012"), so the id still leads somewhere.
+  ("Folds in KD-145"), so the id still leads somewhere.
 - **Rescoping:** when a row has delivered part of what it says, the id keeps what was delivered, and goes to the
   finished list; the rest is a new row, with a new id.
 - **What:** what the row delivers. A row that must wait for another says so at its end ("After P1-16q").
@@ -65,29 +65,22 @@ T6, the types finished, is done: its two groups, P1-16 and P1-17, are in
 B-01 (the rulings audit) and P1-21x are in the finished lists. B-17's Run A is done: its rows are in
 [the finished list](finished-steps-the-new-items-b-nn.md#b-17-the-bots-improvement-machinery).
 
-### 1. B-17: KD-498, the count's fix, then Run B
+### 1. B-17: the count's fix, then Run B
 
 B-17 is a group ([its heading and its rows](the-b-17-group-the-bots-improvement-machinery.md#b-17-the-bots-improvement-machinery)).
-It comes before the rest of the rulings, as a maintainer placed it on 28 November: KD-498 right after its Run A, then
-its Run B, which waits for a day with a maintainer (⏸); its Runs C and D after the rulings. The count's fix, B-17ap,
-sits between KD-498 and Run B. Each row, and why it is there, is in its file:
-1. KD-498 ([Later's first group](the-later-group-what-serves-a-later-outcome-or-waits.md#the-rulings-and-the-known-defects-after-the-rebuild))
-2. B-17ap ([B-17's file](the-b-17-group-the-bots-improvement-machinery.md#before-run-b-the-count-counts-only-an-order-that-takes-effect))
-3. B-17g, B-17h, B-17i, B-17j, B-17k (Run B, ⏸, [B-17's file](the-b-17-group-the-bots-improvement-machinery.md#run-b-the-bots-read-only-what-their-realm-sees))
+It comes before the rest of the rulings, as a maintainer placed it on 28 November: the count's fix, B-17ap, then its
+Run B, which waits for a day with a maintainer (⏸); its Runs C and D after the rulings. Each row, and why it is there,
+is in its file:
+1. B-17ap ([B-17's file](the-b-17-group-the-bots-improvement-machinery.md#before-run-b-the-count-counts-only-an-order-that-takes-effect))
+2. B-17g, B-17h, B-17i, B-17j, B-17k (Run B, ⏸, [B-17's file](the-b-17-group-the-bots-improvement-machinery.md#run-b-the-bots-read-only-what-their-realm-sees))
 
 ### 2. The first rulings and known defects
 
 The rebuild's tranches are done, so the rulings and the known defects come next by the default order:
 [Later's first group](the-later-group-what-serves-a-later-outcome-or-waits.md#the-rulings-and-the-known-defects-after-the-rebuild)
-in its order (KD-498 is in group 1), then [the rulings to build](the-rulings-decided-not-built.md) in their file's
+in its order, then [the rulings to build](the-rulings-decided-not-built.md) in their file's
 order. The rows on what a realm sees (KD-049, P1-23j, P1-23h, P1-23i, P1-23ag, P1-23bd, P1-23bg) wait for a
-maintainer's day, so they are not in this list. Each row, and why it is there, is in its file:
-1. P1-23bj
-2. P1-23bk
-3. P1-23x
-4. P1-23y
-5. P1-23z
-6. P1-23aa
+maintainer's day, so they are not in this list. Nothing is listed here: the next rows come from Later's first group, then the rulings to build, in their files' order.
 
 ## Not yet assessed
 
@@ -98,7 +91,7 @@ file, with the next id not yet used; the pull request that fixes a defect delete
 - [The battles](known-defects-the-battles.md)
 - The turn's rules, the orders, the items and the save: [part 1](known-defects-the-rules-of-the-turn-the-orders-and-the-save-part-1.md), [part 2](known-defects-the-rules-of-the-turn-the-orders-and-the-save-part-2.md)
 - The words players read: the books, the texts and the lines: [part 1](known-defects-the-words-players-read-part-1.md), [part 2](known-defects-the-words-players-read-part-2.md), [part 3](known-defects-the-words-players-read-part-3.md)
-- [The player portal and the GM page](known-defects-the-player-portal-and-the-gm-page.md)
+- The player portal and the GM page: [part 1](known-defects-the-player-portal-and-the-gm-page.md), [part 2](known-defects-the-player-portal-and-the-gm-page-part-2.md)
 - The bots: [part 1](known-defects-the-bots.md), [part 2](known-defects-the-bots-part-2.md)
 - Dead code, and conditions that never change a value: [part 1](known-defects-dead-code-and-conditions-that-never-change-a-value-part-1.md), [part 2](known-defects-dead-code-and-conditions-that-never-change-a-value-part-2.md), [part 3](known-defects-dead-code-and-conditions-that-never-change-a-value-part-3.md)
 - The tests, and checks that can't fail: [part 1](known-defects-the-tests-and-checks-that-cannot-fail-part-1.md), [part 2](known-defects-the-tests-and-checks-that-cannot-fail-part-2.md)

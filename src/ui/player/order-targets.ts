@@ -26,6 +26,7 @@ import {
   aBloodOfferingMayTakeTheCompany,
   theCompaniesABloodOfferingGivesAndRaises,
   theAlignmentARealmReadsAs,
+  theCompaniesTheNamesOfAHandOverOrADisbandTake,
 } from '../../shared/the-engines-rules-the-player-portal-shares.ts';
 import { KC_HEX_DIRS } from '../../content/kingdoms-call-data.ts';
 import { ALIGNMENT_ABILITIES } from '../../content/alignment-abilities-their-keys-names-numbers-and-words.ts';
@@ -59,6 +60,7 @@ import {
 import { capitalise, armyLabel } from './skills-and-projections.ts';
 import { heroFameTextP, realmOptStyleP } from './map-symbols.ts';
 import {
+  aPickUpTakesTheGarrisonOf,
   effSkillP,
   inWords,
   PO_SEA_TYPES,
@@ -85,6 +87,7 @@ import {
   rawMagicLvl,
   rawSkillLvl,
   skillsUnseenP,
+  theHireListsWordsForAHerosPriceAndWage,
   type AHeroAsTheOrderFormReadsHim,
 } from './the-order-forms-ledger-practice-note-order-list-and-magic-levels-on-the-orders-handed-them.ts';
 import type { TheReportAsTheMapDrawsIt } from './map.ts';
@@ -153,6 +156,12 @@ interface AHeroTheEncounterFieldLists {
 export interface TheReportAsTheTargetFieldsReadIt extends TheReportAsTheMapDrawsIt {
   readonly characters?: readonly AHeroAsTheTargetFieldsReadHim[] | null | undefined;
   readonly exploreDiscMult?: Readonly<Partial<Record<string, number | null>>> | null | undefined;
+  /** R-173: the qualities a Call to Arms may raise its company to, each with its chance (the report's, from the turn's
+   *  rule). */
+  readonly theQualitiesACallToArmsMayRaiseItsCompanyTo?:
+    | readonly ({ readonly theChance?: number | undefined; readonly theQuality?: unknown } | null | undefined)[]
+    | null
+    | undefined;
   readonly discoveries?:
     readonly ({ readonly id?: unknown; readonly desc?: string | undefined } | null | undefined)[] | null | undefined;
   readonly encounterTargets?: readonly AHeroTheEncounterFieldLists[] | null | undefined;
@@ -293,8 +302,11 @@ export function exploreQueuedBefore(charId: unknown, ph: number, provId: number 
 // Explore order resolves. Since P1-11e13 (R-128) the forecast asks the turn's own rules (src/shared/): 10%, 5% a level
 // of his Explorer as it counts (to 5), the share his worn items add (his card's, every Traveller's Cloak by its effect;
 // a report older than the field gives none: a forecast limit), and at March 6 or more 2% a company he leads (those he
-// leads as the turn begins: question 61); and sailing into a sea next to `provId` at Naval 6 leading ships, the 5% of
-// each coast beside it the voyage charts. Returns 0 if they do not move in during `upTo` phases.
+// leads as he marches in, after the earlier phases' orders and this phase's recruits and hand-overs: the Move note's
+// column, as the turn counts them: R-169; its earlier phases' guesses, such as the graves a Skeletal Armies is expected
+// to raise, and not the summons the Move note names as uncounted: a forecast limit); and sailing into a sea next to
+// `provId` at Naval 6 leading ships, the 5% of each coast beside it the voyage charts. Returns 0 if they do not move in
+// during `upTo` phases.
 export function exploreMoveGainBefore(
   c: AHeroAsTheTargetFieldsReadHim,
   upToPhaseExclusive: number,
@@ -318,7 +330,7 @@ export function exploreMoveGainBefore(
         Math.min(5, effSkillP(c, 'explorer')),
         typeof worn === 'number' ? worn : 0,
         Number(c.skills?.['march']) >= 6,
-        (c.armies ?? []).length,
+        projectedMoveHost(c.id, p).armies.length,
       );
       continue;
     }
@@ -1289,6 +1301,15 @@ export function buildTargetField(c: AHeroAsTheTargetFieldsReadHim, ph: number, s
       if (!aHeroMayGiveTheAlignmentOrderAsKingOrNot(theAlignmentOrdersRow('Call to Arms'), c.isKing))
         return kcHtml`<input id="po-target-${c.id}-${ph}" type="text" value="" placeholder="Only the KING's voice carries the Call" disabled>`;
       const theGrade = theRowsNumber(theAlignmentOrdersRow('Call to Arms'), 'theGradeMustered'); // its row's: the grade a company mustered has
+      // R-173: the grades the realm's discoveries may raise it to, each with its chance, as the turn rolls them (the
+      // report's, from the turn's rule: Muster Rolls' Average 40% of the time)
+      const theRaisedGrades = (report.theQualitiesACallToArmsMayRaiseItsCompanyTo ?? []).flatMap((q) =>
+        typeof q?.theQuality === 'string' ? [{ theQuality: q.theQuality, theChance: q.theChance ?? 1 }] : [],
+      );
+      const theGradesNamed = [theGrade, ...theRaisedGrades.map((q) => q.theQuality)].join(' or ');
+      const theGradesNote = theRaisedGrades.length
+        ? `Free garrison unit of the province's native type: ${theRaisedGrades.map((q) => `${q.theQuality} ${String(Math.round(q.theChance * 100))}% of the time`).join(', else ')}, otherwise ${String(theGrade)}.`
+        : `Free ${String(theGrade)} garrison unit of the province's native type.`;
       const human = (report.ownedProvinces ?? []).filter(
         (p) => p.terrain !== 'sea' && !isTheRaceTheWildsOrOneOfItsSubRaces(p.race),
       );
@@ -1298,10 +1319,10 @@ export function buildTargetField(c: AHeroAsTheTargetFieldsReadHim, ph: number, s
       // P1-11e26, R-131)
       const ctaOpts = human.map(
         (p) =>
-          kcHtml`<option value="${p.id}" ${isTheSavedChoice(target, p.id) ? 'selected' : ''}>${p.name} — raises a ${theGrade} ${theCompanyACallToArmsMusters(p).type}</option>`,
+          kcHtml`<option value="${p.id}" ${isTheSavedChoice(target, p.id) ? 'selected' : ''}>${p.name} — raises a ${theGradesNamed} ${theCompanyACallToArmsMusters(p).type}</option>`,
       );
       return kcHtml`<select id="po-target-${c.id}-${ph}">${ctaOpts}</select>
-        <div style="font-size:.68rem;color:var(--stone);margin-top:2px">Free ${theGrade} garrison unit of the province's native type. The king need not be present — the province just has to be yours when the order resolves. Once per turn.</div>`;
+        <div style="font-size:.68rem;color:var(--stone);margin-top:2px">${theGradesNote} The king need not be present — the province just has to be yours when the order resolves. Once per turn.</div>`;
     }
     // ── NEUTRAL: BROKER ──
     case 'Broker': {
@@ -1315,7 +1336,7 @@ export function buildTargetField(c: AHeroAsTheTargetFieldsReadHim, ph: number, s
         .map((h) => {
           const w = heroHireWageOfP(h, report);
           if (w == null) return '';
-          return kcHtml`<option value="hire:${h.id}" ${target === 'hire:' + String(h.id) ? 'selected' : ''}>🤝 Hire remotely: ${h.name} (${h.race}/${h.alignment}) in ${h.locationName} — ${heroFameTextP(h)} — ${w}g/turn</option>`;
+          return kcHtml`<option value="hire:${h.id}" ${target === 'hire:' + String(h.id) ? 'selected' : ''}>🤝 Hire remotely: ${h.name} (${h.race}/${h.alignment}) in ${h.locationName} — ${heroFameTextP(h)} — ${theHireListsWordsForAHerosPriceAndWage(h, w, report)}</option>`;
         })
         .filter(Boolean);
       const spyOpts = (report.worldMeta?.provinces ?? [])
@@ -1709,7 +1730,7 @@ export function buildTargetField(c: AHeroAsTheTargetFieldsReadHim, ph: number, s
         const costNote =
           (d <= 1 ? '(kindred outlook' : `(${String(d)} steps from ${kAlign}`) +
           (_prem ? `, +${String(_prem)}g for proven skill)` : d <= 1 ? ' — base rate)' : ')');
-        return kcHtml`<option value="${h.id}" ${isTheSavedChoice(target, h.id) ? 'selected' : ''}>${h.name} (${h.race}/${h.alignment}) — best: ${topSkill} — ${wage}g/turn ${costNote}</option>`;
+        return kcHtml`<option value="${h.id}" ${isTheSavedChoice(target, h.id) ? 'selected' : ''}>${h.name} (${h.race}/${h.alignment}) — best: ${topSkill} — ${theHireListsWordsForAHerosPriceAndWage(h, wage, report)} ${costNote}</option>`;
       });
       // never let the browser silently pre-select the FIRST hero. If the saved target is not one of
       // the heroes listed here (e.g. an earlier-phase move was changed and this character's
@@ -1868,11 +1889,12 @@ export function buildTargetField(c: AHeroAsTheTargetFieldsReadHim, ph: number, s
         </div>
         <select id="po-extra-${c.id}-${ph}" style="margin-top:4px" onchange="setTimeout(refreshAllMoveModeNotes,0)">${recipOpts}</select>`;
       }
-      const checkboxes = baseArmies.map((a) => {
+      const ticks = theBoxesAHandOverOrADisbandTicks(baseArmies, savedTgts);
+      const checkboxes = baseArmies.map((a, i) => {
         const val = (a.unitName ?? '') || a.type;
-        const chk = savedTgts.includes(val) || savedTgts.includes('all') ? 'checked' : '';
+        const chk = ticks.has(i) ? 'checked' : '';
         return kcHtml`<label style="display:flex;align-items:center;gap:6px;padding:2px 4px;font-size:.8rem;cursor:pointer">
-          <input type="checkbox" value="${val}" ${chk} onchange="updateLeaveTarget(${kcArg(String(c.id))},${kcArg(ph)})" style="width:auto;margin:0">
+          <input type="checkbox" value="${val}" data-kind="${a.type}" data-name="${a.unitName ?? ''}" ${chk} onchange="updateLeaveTarget(${kcArg(String(c.id))},${kcArg(ph)})" style="width:auto;margin:0">
           ${armyLabel(a)}
         </label>`;
       });
@@ -1907,11 +1929,12 @@ export function buildTargetField(c: AHeroAsTheTargetFieldsReadHim, ph: number, s
       if (armies.length === 0)
         return kcHtml`<input id="po-target-${c.id}-${ph}" type="text" value="" placeholder="No armies to disband" disabled>`;
       const savedTgts = theWordsToSplit(itOrElse(target, '')).split(',').filter(Boolean);
-      const checkboxes = armies.map((a) => {
+      const ticks = theBoxesAHandOverOrADisbandTicks(armies, savedTgts);
+      const checkboxes = armies.map((a, i) => {
         const val = (a.unitName ?? '') || a.type;
-        const chk = savedTgts.includes(val) || savedTgts.includes('all') ? 'checked' : '';
+        const chk = ticks.has(i) ? 'checked' : '';
         return kcHtml`<label style="display:flex;align-items:center;gap:6px;padding:2px 4px;font-size:.8rem;cursor:pointer">
-          <input type="checkbox" value="${val}" ${chk} onchange="updateLeaveTarget(${kcArg(String(c.id))},${kcArg(ph)})" style="width:auto;margin:0">
+          <input type="checkbox" value="${val}" data-kind="${a.type}" data-name="${a.unitName ?? ''}" ${chk} onchange="updateLeaveTarget(${kcArg(String(c.id))},${kcArg(ph)})" style="width:auto;margin:0">
           ${armyLabel(a)}
         </label>`;
       });
@@ -1937,6 +1960,9 @@ export function buildTargetField(c: AHeroAsTheTargetFieldsReadHim, ph: number, s
       const loc2 = predictedLocation(c.id, ph);
       // the garrison as it will stand at THIS phase — armies left to the garrison in an earlier
       // phase (or by another of your characters in this very phase) are now offered for pick-up.
+      // R-180: only the garrison of a province his realm holds, as the turn takes up none other
+      if (loc2 && !aPickUpTakesTheGarrisonOf(report, loc2.id))
+        return kcHtml`<input id="po-target-${c.id}-${ph}" type="text" value="" placeholder="Pick Up Army takes only the garrison of a province your realm holds, and your realm does not hold ${loc2.name}" disabled>`;
       const garrArr = loc2 ? projectedGarrison(loc2.id, ph, true, c.id) : [];
       if (garrArr.length === 0)
         return kcHtml`<input id="po-target-${c.id}-${ph}" type="text" value="" placeholder="No garrison armies here to pick up (hire mercenaries via Recruit Armies)" disabled>`;
@@ -1976,7 +2002,34 @@ export function updateLeaveTarget(charId: unknown, ph: unknown): void {
     .map((cb) => cb.value);
   const hidden = document.getElementById(`po-target-${String(charId)}-${String(ph)}`);
   if (hidden instanceof HTMLInputElement) hidden.value = checked.join(',');
+  // a hand-over's or a Disband's boxes (each carries its company's kind and name) then tick the companies the turn
+  // moves on those names (R-170): ticking a nameless company of a kind ticks the first company of that kind
+  const boxes = [...wrap.querySelectorAll('input[type=checkbox][data-kind]')].filter(
+    (cb) => cb instanceof HTMLInputElement,
+  );
+  if (boxes.length) {
+    const ticks = theBoxesAHandOverOrADisbandTicks(
+      boxes.map((cb) => {
+        const name = cb.getAttribute('data-name');
+        return { type: cb.getAttribute('data-kind'), unitName: name === '' ? null : name };
+      }),
+      checked,
+    );
+    boxes.forEach((cb, i) => {
+      cb.checked = ticks.has(i);
+    });
+  }
   setTimeout(refreshAllMoveModeNotes, 0); // the host a later move sets out with has changed
+}
+// The boxes of a hand-over's or a Disband's companies (`column`, as he leads them at the phase) its names tick: the
+// companies the turn moves, the first company of each name or kind (R-170: the turn's own rule); "all" ticks every box.
+function theBoxesAHandOverOrADisbandTicks(
+  column: readonly { readonly type?: string | null | undefined; readonly unitName?: string | null | undefined }[],
+  names: readonly string[],
+): ReadonlySet<number> {
+  const theNames = names.map((n) => n.trim()).filter(Boolean);
+  if (theNames.includes('all')) return new Set(column.map((_, i) => i));
+  return new Set(theCompaniesTheNamesOfAHandOverOrADisbandTake(column, theNames));
 }
 export function leaveToggleAll(charId: unknown, ph: unknown, checked: unknown): void {
   const wrap = document.querySelector(`#po-target-${String(charId)}-${String(ph)}`)?.parentElement;

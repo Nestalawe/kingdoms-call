@@ -116,8 +116,12 @@ export {
   theStepAColumnTakesTowardAFarProvince,
 } from '../engine/rules-on-plain-values/the-first-step-of-a-shortest-route-a-column-may-take.ts';
 export {
+  aHandOverOnOpenWaterIsRefusedOnTheAccountOf,
   anItemIsTheMithrilSuitGrantedToItsWearer,
+  theCompaniesALeaderTakesAboardOnOpenWater,
   theCompaniesALeaderTakesUpToHisBeastCommandsRoom,
+  theCompaniesTheNamesOfAHandOverOrADisbandTake,
+  theCompanyANameOfAHandOverOrADisbandTakes,
   theGarrisonPlacesAPickUpTakes,
   theItemsASendItemOrderHandsOver,
   theRisenDeadFollowAHandOverTo,

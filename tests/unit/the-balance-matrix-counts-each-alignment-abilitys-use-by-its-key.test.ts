@@ -1,13 +1,15 @@
 // The count of each alignment ability's use by its key (tools/balance/the-count-of-each-alignment-abilitys-use-by-its-
 // key.ts, B-17c): each of the 51 keys has one counting rule, and a map that leaves one out isn't the map's type. Each
 // kind of rule counts for the realm it should and only for a realm of its ability's alignment: a line's kind, from the
-// place the line names the realm; an order, from the telemetry's orders; a fact, from what the fact records; the state,
+// place the line names the realm; an order that takes effect, from the lines it writes when it does (each refusal of
+// each order is no use: A14); a fact, from what the fact records; the state,
 // from the world after the turn; the set-up, once a realm at the world's making. The home of the wild, whose line names
 // no side, is the key not countable yet. The count over the matrix's 60 games is in the pull request.
 // What a played turn hands the count (every-realm.ts's theTurnAsTheCountReadsIt) is read as the count reads it.
 // Level 1 (unit): pure functions on made-up turns; no game is played.
 import { describe, expect, test } from 'vitest';
 import type { AlignmentAbilitySlug } from '../../src/content/alignment-abilities-their-keys-names-numbers-and-words.ts';
+import type { LineFact } from '../../src/engine/turn/events-and-their-audiences.ts';
 import {
   countATurn,
   countTheSetUp,
@@ -70,7 +72,6 @@ const aTurn = (turn: Partial<ATurnAsTheCountReadsIt>): ATurnAsTheCountReadsIt =>
   before: WORLD,
   after: WORLD,
   lines: [],
-  orders: {},
   ...turn,
 });
 const theUsesOf = (key: AlignmentAbilitySlug, turn: ATurnAsTheCountReadsIt) => {
@@ -299,16 +300,73 @@ describe('each kind of rule', () => {
       0: 1,
     });
   });
-  test('an order: each phase a hero of the realm gives it', () => {
-    const orders = {
-      0: { chars: { 10: { ph: [{ a: 'consecrate' }, { a: 'move' }, { a: 'consecrate' }] } } },
-      1: { chars: { 11: { ph: [{ a: 'consecrate' }] } } },
-    };
-    expect(theUsesOf('consecrate', aTurn({ orders })), 'a Divine realm consecrates twice').toEqual({ 0: 2 });
+  test('an order that takes effect: each line it writes when it does, for the realm of its actor, of the alignment', () => {
+    const consecrates = (actor: number, provinceName: string) =>
+      aLine({
+        kind: 'a king consecrates a province',
+        fact: { kind: 'a king consecrates a province', heroName: 'Aldric', provinceName, consecrated: 2, limit: 3 },
+        actor,
+        targets: [actor],
+      });
+    expect(
+      theUsesOf('consecrate', aTurn({ lines: [consecrates(0, 'Thornmere'), consecrates(0, 'Ashfen')] })),
+      'a Divine realm consecrates twice',
+    ).toEqual({ 0: 2 });
+    expect(theUsesOf('consecrate', aTurn({ lines: [consecrates(1, 'Thornmere')] })), 'an Evil realm: none').toEqual({});
   });
-  test("an order by a hero with the skill: the scholars' Research by a Sage", () => {
-    const orders = { 3: { chars: { 13: { ph: [{ a: 'research' }] }, 14: { ph: [{ a: 'research' }] } } } };
-    expect(theUsesOf('neutral-scholars', aTurn({ orders })), 'Sage 2, not Sage 0').toEqual({ 3: 1 });
+  test("an order that takes effect: a hire's two lines (the king's and the hired hero's own) are one use", () => {
+    const hires = (heroName: string) =>
+      aLine({
+        kind: "a wandering hero accepts the realm's terms by courier",
+        fact: {
+          kind: "a wandering hero accepts the realm's terms by courier",
+          heroName,
+          race: 'Human',
+          alignment: 'Neutral',
+          provinceName: 'Thornmere',
+          realmName: 'Greyhold',
+          wage: 20,
+          seasonName: 'Summer',
+        },
+        actor: 3,
+        targets: [3],
+      });
+    expect(
+      theUsesOf('broker', aTurn({ lines: [hires('Wenna'), hires('Wenna'), hires('Corran'), hires('Corran')] })),
+      'two heroes hired, each line twice',
+    ).toEqual({ 3: 2 });
+  });
+  test("an order that takes effect: the scholars' Research, each roll and each find in a hidden field", () => {
+    const rolls = aLine({
+      kind: "a Sage's discovery roll",
+      fact: {
+        kind: "a Sage's discovery roll",
+        field: '',
+        chance: 20,
+        sageLevel: 2,
+        neutralBonus: 10,
+        earlierFailures: 0,
+        perseverance: 1,
+        roll: 55,
+      },
+      actor: 3,
+      targets: [3],
+    });
+    const finds = aLine({
+      kind: 'an unlooked-for discovery in a hidden field',
+      fact: {
+        kind: 'an unlooked-for discovery in a hidden field',
+        heroName: 'Quill',
+        discoveryName: 'Starlore',
+        discoveryCategory: 'Special',
+        discoveryDescription: '',
+      },
+      actor: 3,
+      targets: [3],
+    });
+    expect(theUsesOf('neutral-scholars', aTurn({ lines: [rolls, rolls, finds] })), 'two rolls and a find').toEqual({
+      3: 3,
+    });
   });
   test('a fact: the realm that declares war without warning, and the gold a tax line names', () => {
     const war = aLine({
@@ -385,8 +443,163 @@ describe('each kind of rule', () => {
   });
 });
 
+// Each refusal of each order the count reads (A14, a maintainer, 29 November: only an order that takes effect is a
+// use), its fact as the engine writes it, beside a line of the same order taking effect: the refusal counts for none,
+// the order taking effect once.
+const A_REALM_OF_EACH_ORDER = {
+  consecrate: 0,
+  'call-to-arms': 4,
+  broker: 3,
+  'harvest-the-field': 2,
+  'perform-rite': 5,
+  'neutral-scholars': 3,
+} as const;
+type AnOrdersKey = keyof typeof A_REALM_OF_EACH_ORDER;
+const EACH_ORDER_TAKING_EFFECT: Readonly<Record<AnOrdersKey, LineFact>> = {
+  consecrate: {
+    kind: 'a king consecrates a province',
+    heroName: 'Aldric',
+    provinceName: 'Thornmere',
+    consecrated: 2,
+    limit: 3,
+  },
+  'call-to-arms': {
+    kind: 'the folk answer a Call to Arms',
+    provinceName: 'Ashfen',
+    quality: 'Green',
+    unitType: 'Shieldwall Levies',
+  },
+  broker: { kind: 'the brokers buy word from a province', heroName: 'Corran', provinceName: 'Thornmere' },
+  'harvest-the-field': {
+    kind: 'the corpse-carters raise a skeletal company',
+    heroName: 'Sallow',
+    provinceName: 'Ashfen',
+    unitName: 'Grey Spears (Skeletal)',
+    quality: 'Regular',
+    cost: 10,
+  },
+  'perform-rite': {
+    kind: 'a hero makes a Blood Offering',
+    heroName: 'Hrolf',
+    siteName: 'the Old Stones',
+    offered: ['Grey Spears'],
+    count: 1,
+    empowered: [{ name: 'Red Axes', quality: 'Veteran' }],
+  },
+  'neutral-scholars': {
+    kind: "a Sage's discovery roll",
+    field: '',
+    chance: 20,
+    sageLevel: 2,
+    neutralBonus: 10,
+    earlierFailures: 0,
+    perseverance: 1,
+    roll: 55,
+  },
+};
+const EACH_REFUSAL: readonly (readonly [AnOrdersKey, LineFact])[] = [
+  ['consecrate', { kind: 'only the king can consecrate ground', heroName: 'Aldric' }],
+  ['consecrate', { kind: 'the gods answer a consecration only from a Divine crown', heroName: 'Aldric' }],
+  ['consecrate', { kind: 'only a province of the realm can be consecrated', heroName: 'Aldric' }],
+  ['consecrate', { kind: 'the home marches were anointed at the coronation', heroName: 'Aldric' }],
+  ['consecrate', { kind: 'the province is already consecrated', provinceName: 'Thornmere' }],
+  [
+    'consecrate',
+    {
+      kind: 'two consecrated provinces may not lie side by side',
+      heroName: 'Aldric',
+      provinceName: 'Thornmere',
+      neighbourName: 'Ashfen',
+    },
+  ],
+  ['consecrate', { kind: 'consecration flows from the White arts', heroName: 'Aldric' }],
+  [
+    'consecrate',
+    {
+      kind: 'the White faith can sustain no more consecrated provinces',
+      heroName: 'Aldric',
+      limit: 1,
+      consecratedNames: ['Ashfen'],
+      provinceName: 'Thornmere',
+    },
+  ],
+  ['call-to-arms', { kind: "only a Good realm's folk answer a Call to Arms", heroName: 'Dunstan' }],
+  ['call-to-arms', { kind: "only the king's voice carries the Call to Arms", heroName: 'Dunstan' }],
+  ['call-to-arms', { kind: 'the realm has already answered a Call to Arms this turn', heroName: 'Dunstan' }],
+  ['call-to-arms', { kind: 'a Call to Arms must name a province of the realm', heroName: 'Dunstan' }],
+  [
+    'call-to-arms',
+    { kind: 'only the folk of settled land answer a Call to Arms', heroName: 'Dunstan', provinceName: 'the Grey Sea' },
+  ],
+  ['broker', { kind: 'only a Neutral crown keeps brokers', heroName: 'Corran' }],
+  ['broker', { kind: "only the king commands the realm's brokers", heroName: 'Corran' }],
+  ['broker', { kind: 'the brokers find no such hero within reach', heroName: 'Corran' }],
+  ['broker', { kind: 'a hero just released from service hears no offers this turn', heroName: 'Wenna' }],
+  ['broker', { kind: 'a hero will not treat with the brokers across the alignment gulf', heroName: 'Wenna' }],
+  ['broker', { kind: 'a king cannot afford a brokered hero', heroName: 'Corran', wantedName: 'Wenna', wage: 40 }],
+  ['broker', { kind: 'the brokers reach only provinces the realm has seen', heroName: 'Corran' }],
+  ['broker', { kind: 'the treasury cannot pay for brokered word', heroName: 'Corran' }],
+  ['broker', { kind: 'a Broker order names no target', heroName: 'Corran' }],
+  ['harvest-the-field', { kind: 'only Undead realms keep corpse-carters', heroName: 'Sallow' }],
+  ['harvest-the-field', { kind: 'no battlefield dead lie here to raise', heroName: 'Sallow', provinceName: 'Ashfen' }],
+  ['harvest-the-field', { kind: 'the treasury cannot pay the corpse-carters', heroName: 'Sallow', cost: 10 }],
+  ['perform-rite', { kind: 'a hero who does not keep the old faith cannot perform rites', heroName: 'Hrolf' }],
+  ['perform-rite', { kind: 'a hero finds no ritual site for a rite', heroName: 'Hrolf', provinceName: 'Ashfen' }],
+  [
+    'perform-rite',
+    {
+      kind: 'the stones have already answered a rite this turn',
+      heroName: 'Hrolf',
+      siteName: 'the Old Stones',
+      provinceName: 'Ashfen',
+    },
+  ],
+  [
+    'perform-rite',
+    {
+      kind: 'nothing wild answers the Wild Hunt',
+      heroName: 'Hrolf',
+      siteName: 'the Old Stones',
+      provinceName: 'Ashfen',
+    },
+  ],
+  ['perform-rite', { kind: 'a hero cannot afford the Wild Hunt offerings', heroName: 'Hrolf', price: 30 }],
+  ['perform-rite', { kind: 'a hero makes no Blood Offering', heroName: 'Hrolf' }],
+  ['neutral-scholars', { kind: 'a hero without Sage learning cannot research', heroName: 'Dunne' }],
+  [
+    'neutral-scholars',
+    { kind: 'every field of discovery is spent and nothing is left to research', heroName: 'Quill', field: 'Arcane' },
+  ],
+];
+const theLineOf = (key: AnOrdersKey, fact: LineFact) =>
+  aLine({ kind: fact.kind, fact, actor: A_REALM_OF_EACH_ORDER[key], targets: [A_REALM_OF_EACH_ORDER[key]] });
+
+describe('a refused order is no use (A14)', () => {
+  test.for(EACH_REFUSAL.map(([key, refusal]) => [key, refusal.kind, refusal] as const))(
+    '%s: "%s" counts for none, and the order taking effect once',
+    ([key, , refusal]) => {
+      const realm = A_REALM_OF_EACH_ORDER[key];
+      const taking = EACH_ORDER_TAKING_EFFECT[key];
+      expect(theUsesOf(key, aTurn({ lines: [theLineOf(key, refusal)] })), `${key}: "${refusal.kind}" alone`).toEqual(
+        {},
+      );
+      expect(
+        theUsesOf(key, aTurn({ lines: [theLineOf(key, refusal), theLineOf(key, taking)] })),
+        `${key}: "${refusal.kind}" beside "${taking.kind}"`,
+      ).toEqual({ [realm]: 1 });
+    },
+  );
+  test("each order's refusals, as its rule names them: each read by a case above", () => {
+    for (const key of Object.keys(A_REALM_OF_EACH_ORDER).filter((k): k is AnOrdersKey => k in A_REALM_OF_EACH_ORDER)) {
+      expect(HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED[key].isRefusedIn, `${key}'s refusals`).toEqual(
+        EACH_REFUSAL.filter(([k]) => k === key).map(([, fact]) => fact.kind),
+      );
+    }
+  });
+});
+
 describe('what a played turn hands the count (every-realm.ts)', () => {
-  test("its worlds, each line's kind from its fact and the realms it names, and the statistics' orders", () => {
+  test("its worlds, and each line's kind from its fact and the realms it names", () => {
     const fact = {
       kind: 'an Evil or Undead realm declares war without warning',
       declarer: { realmName: 'Ashmarch', seat: 2 },
@@ -400,7 +613,6 @@ describe('what a played turn hands the count (every-realm.ts)', () => {
         { line: { actor: null, targets: [2, 0], charIds: null }, fact },
         { line: { actor: 1, targets: [1], charIds: [11] } },
       ],
-      statistics: { orders: { 2: { chars: { 12: { ph: [{ a: 'harvest_field' }] } } } } },
     });
     expect(turn.before, 'the world before').toEqual(WORLD);
     expect(turn.after.relations, 'the world after').toEqual({ '0-2': 'enemy' });
@@ -411,7 +623,6 @@ describe('what a played turn hands the count (every-realm.ts)', () => {
     const uses = noUsesYet();
     countATurn(turn, uses);
     expect(uses.get('war-without-warning-of-an-undead-realm'), 'the fact counted').toEqual({ 2: 1 });
-    expect(uses.get('harvest-the-field'), "the statistics' orders counted").toEqual({ 2: 1 });
   });
   test("a line's province, when it has one", () => {
     const fact = {
@@ -424,7 +635,6 @@ describe('what a played turn hands the count (every-realm.ts)', () => {
       before: JSON.stringify({ ...WORLD, world: { provinces: [{ owner: 0 }, { owner: 4, _terrorisedBy: 1 }] } }),
       after: JSON.stringify(WORLD),
       events: [{ line: { actor: 4, targets: [4, 0], charIds: null, provinceId: 1 }, fact }],
-      statistics: {},
     });
     expect(turn.lines, 'the province kept').toEqual([
       { kind: fact.kind, fact, actor: 4, targets: [4, 0], charIds: null, provinceId: 1 },

@@ -16,7 +16,7 @@
 // P1-16b, which typed the file, a target field that isn't words, the province's name, Naval 8's hulls, a Recruit's boxes
 // trimmed, a same-phase hand-over by name, an earlier Skeletal Armies' graves and a Blood Offering's company by name
 // (each red on a fault planted in the line it reads); since P1-19ba1 the beasts an earlier Rite of the Wild Hunt binds,
-// at its row's grade; and theOrdersTheFormHolds (the page's side) reading each field, a Recruit's boxes and the form's declarations, a field the
+// at its row's grade; since P1-23ax a hand-over and a Pick Up out on open water (R-171); and theOrdersTheFormHolds (the page's side) reading each field, a Recruit's boxes and the form's declarations, a field the
 // form doesn't show absent.
 import { afterEach, describe, expect, test } from 'vitest';
 import {
@@ -415,6 +415,24 @@ describe('what the later phases read of the earlier ones, on the orders handed i
   });
 });
 
+describe('a Pick Up of a garrison in a province the realm does not hold, as the turn refuses it (R-180)', () => {
+  // Brin stands in Province 1, where the Town Watch is on garrison. Held by another realm, his Pick Up takes none of it:
+  // he leads nothing more, and the Watch stays in the garrison the later phases see
+  test('he leads none of it, and the garrison keeps it', () => {
+    const report = aReport();
+    report.ownedProvinces = report.ownedProvinces.filter((p) => p.id !== 1);
+    const orders = ordersOf({ 2: [{ action: 'Pick Up Army', target: 'all' }] });
+    expect({
+      leads: names(
+        whatAHeroLeadsAsAPhaseBegins(
+          ...([report, orders, 2, 1] as unknown as Parameters<typeof whatAHeroLeadsAsAPhaseBegins>),
+        ),
+      ),
+      garrison: names(whatAGarrisonHoldsAsAPhaseBegins(report, orders, 1, 1, false, undefined)),
+    }).toEqual({ leads: [], garrison: ['Town Watch'] });
+  });
+});
+
 describe("the page's snapshot of the orders its form holds", () => {
   const theDocument: unknown = Reflect.get(globalThis, 'document');
   afterEach(() => {
@@ -450,5 +468,79 @@ describe("the page's snapshot of the orders its form holds", () => {
     expect(orders.byHero['2']?.[3]).toEqual({ extra: '1' });
     expect(orders.byHero['2']?.[0]).toEqual({});
     expect(orders.byHero['1']).toHaveLength(6);
+  });
+});
+
+describe('a hand-over and a Pick Up out on open water, as the turn does them (R-171)', () => {
+  /** The staged report with province 1 open sea, where both heroes stand: Aldo leads the Galleon Fleet "Sea Wolf" and
+   *  the Spearmen "First Spears" (one berth, one company of foot aboard: full); Brin leads the Galleon Fleet "Grey Gull"
+   *  (one berth, empty) where `brinHasAShip`, else nothing; the sea's garrison holds two companies of Spearmen. */
+  function aReportAtSea({ brinHasAShip = true } = {}) {
+    const report = aReport();
+    const sea = report.worldMeta.provinces.find((p) => p.id === 1);
+    if (sea) sea.terrain = 'sea';
+    const [aldo, brin] = report.characters;
+    if (aldo) aldo.armies = [{ type: 'Galleon Fleet', quality: 'Average', unitName: 'Sea Wolf' }, ...aldo.armies];
+    aldo?.armies.splice(2);
+    if (brin && brinHasAShip) brin.armies = [{ type: 'Galleon Fleet', quality: 'Average', unitName: 'Grey Gull' }];
+    report.provinceOrderData = {
+      1: {
+        garrisonArmies: [
+          { type: 'Spearmen', quality: 'Average', unitName: 'Harbour Spears' },
+          { type: 'Spearmen', quality: 'Average', unitName: 'Quay Spears' },
+        ],
+      },
+    };
+    return report;
+  }
+  const leads = (report: unknown, orders: unknown, heroId: number, upTo: number) =>
+    names(
+      whatAHeroLeadsAsAPhaseBegins(
+        ...([report, orders, heroId, upTo] as unknown as Parameters<typeof whatAHeroLeadsAsAPhaseBegins>),
+      ),
+    );
+  test("a hand-over that would leave the giver's column without ships to carry it is refused: both columns stay", () => {
+    const orders = ordersOf({ 1: [{ action: 'Leave/Transfer Army', target: 'Sea Wolf', extra: '2' }] });
+    expect(leads(aReportAtSea(), orders, 1, 1)).toEqual(['Sea Wolf', 'First Spears']);
+    expect(leads(aReportAtSea(), orders, 2, 1)).toEqual(['Grey Gull']);
+    const toTheSea = ordersOf({ 1: [{ action: 'Leave/Transfer Army', target: 'Sea Wolf', extra: '-1' }] });
+    expect(leads(aReportAtSea(), toTheSea, 1, 1)).toEqual(['Sea Wolf', 'First Spears']);
+    expect(names(whatAGarrisonHoldsAsAPhaseBegins(aReportAtSea(), toTheSea, 1, 1, false, undefined))).toEqual([
+      'Harbour Spears',
+      'Quay Spears',
+    ]);
+  });
+  test("a hand-over the recipient's ships could not carry is refused; one they can carry goes", () => {
+    const orders = ordersOf({ 1: [{ action: 'Leave/Transfer Army', target: 'First Spears', extra: '2' }] });
+    expect(leads(aReportAtSea({ brinHasAShip: false }), orders, 1, 1)).toEqual(['Sea Wolf', 'First Spears']);
+    expect(leads(aReportAtSea({ brinHasAShip: false }), orders, 2, 1)).toEqual([]);
+    expect(leads(aReportAtSea(), orders, 1, 1)).toEqual(['Sea Wolf']);
+    expect(leads(aReportAtSea(), orders, 2, 1)).toEqual(['Grey Gull', 'First Spears']);
+  });
+  test('the Move note counts no hand-over of the same phase the marching column could not carry', () => {
+    const orders = ordersOf({
+      1: [{ action: 'Move', target: 'prov:2' }],
+      2: [{ action: 'Leave/Transfer Army', target: 'Grey Gull', extra: '1' }],
+    });
+    const column: unknown = theColumnAHeroMarchesWithInAPhase(aReportAtSea(), orders, 1, 0);
+    const armies = typeof column === 'object' && column !== null && 'armies' in column ? column.armies : null;
+    // Brin would be left with nothing: his hand-over of his only ship leaves no column to carry, so it goes
+    expect(names(armies)).toEqual(['Sea Wolf', 'First Spears', 'Grey Gull']);
+    const refused = ordersOf({
+      1: [{ action: 'Move', target: 'prov:2' }],
+      2: [{ action: 'Leave/Transfer Army', target: 'Deck Spears', extra: '1' }],
+    });
+    const report = aReportAtSea();
+    report.characters[1]?.armies.push({ type: 'Spearmen', quality: 'Average', unitName: 'Deck Spears' });
+    const column2: unknown = theColumnAHeroMarchesWithInAPhase(report, refused, 1, 0);
+    const armies2 = typeof column2 === 'object' && column2 !== null && 'armies' in column2 ? column2.armies : null;
+    expect(names(armies2)).toEqual(['Sea Wolf', 'First Spears']);
+  });
+  test("a Pick Up at sea takes aboard only what the leader's ships can carry; the rest stay in the garrison", () => {
+    const orders = ordersOf({ 2: [{ action: 'Pick Up Army', target: 'all' }] });
+    expect(leads(aReportAtSea(), orders, 2, 1)).toEqual(['Grey Gull', 'Quay Spears']);
+    expect(names(whatAGarrisonHoldsAsAPhaseBegins(aReportAtSea(), orders, 1, 1, false, undefined))).toEqual([
+      'Harbour Spears',
+    ]);
   });
 });

@@ -84,6 +84,8 @@ export function theWordsOfTheArmyOrdersLine(fact: TheFactOfTheArmyOrdersLine): s
       return `${fact.heroName} disbands ${fact.unitName || fact.unitType} (${fact.quality}) — they become a mercenary band in ${fact.provinceName}.`;
     case 'a hero who disbanded every company travels light':
       return `${fact.heroName} has disbanded all armies — now travelling light (land ${String(fact.landMovePoints)}, sea ${String(fact.seaMovePoints)} move points).`;
+    case 'a hero cannot take up the garrison of a province his realm does not hold':
+      return `${fact.heroName} cannot pick up the garrison of ${fact.provinceName} — your realm does not hold this province, and Pick Up Army takes only the garrison of a province your realm holds.`;
     case 'a hero finds no garrison companies to take up':
       return `${fact.heroName} finds no garrison armies in ${fact.provinceName} to pick up.`;
     case 'a hero takes command of the whole garrison':

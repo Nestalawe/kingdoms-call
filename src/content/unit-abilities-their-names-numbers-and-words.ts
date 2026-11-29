@@ -516,16 +516,16 @@ export const UNIT_ABILITIES = {
   'Noble Griffons':
     'Dive on the Bowmen — the enemy’s strongest second-line archer fights ×0.75. Screech Dive — a diving pre-battle strike scatters one enemy unit (2–4), one chance in two whatever the commander’s Druid.',
   'Human Garrison':
-    'Hold the Gate — defending, never hit from the side when the enemy line wraps its end. Town Watch — counts as Levies for Shieldwall and for anchoring the line.',
+    'Hold the Gate — defending, never hit from the side when the enemy line wraps its end. Town Watch — counts as Levies for Shieldwall; like every garrison, it anchors the line.',
   'Galleon Fleet': 'Broadside — fires in the pre-battle archery phase during sea battles.',
   'Forest Wardens':
-    'Woodland Skirmish — ×1.15 in forest and jungle, whatever they face. Ambush — in forest or jungle, the side facing them gets no archery phase at all (unless Eagle Riders fly with it). Works attacking or defending, and against province defenders as well as another realm.',
+    'Woodland Skirmish — ×1.15 in forest and jungle against the unit they meet, whatever it is; a Warden with nobody opposite gains nothing. Ambush — in forest or jungle, the side facing them gets no archery phase at all (unless Eagle Riders fly with it). Works attacking or defending, and against province defenders as well as another realm.',
   'Elven Bowmen':
     'Volley at the Charge — ×1.25 shooting cavalry from the second line. Woodland Volley — double volley damage in forest and jungle.',
   'Shadow Archers':
     'Marksmen — ×1.25 shooting archers from the second line, and they pick the best target anywhere along the enemy front. Loosed From Cover — cannot be targeted by enemy volleys (unless Eagle Riders fly with the shooters).',
   'Stag Riders':
-    'Through the Trees — the one cavalry that takes a flank in forest and jungle. Forest Runners — ×1.1 in forest and no penalty in jungle (see the roster).',
+    'Through the Trees — with the Unicorn Herd, one of the two cavalry that take a flank in forest and jungle. Forest Runners — ×1.1 in forest and no penalty in jungle (see the roster).',
   'Eagle Riders':
     'Stoop on the Horses — on open ground they may hold a flank slot no rider fills, and fight cavalry at ×1.25. Eyes of the Forest — while they fly with your shooters, an enemy Ambush is spoiled and Shadow Archers can be shot at.',
   'Elven Garrison':
@@ -592,7 +592,7 @@ export const UNIT_ABILITIES = {
   'Great Bears':
     'Maul — ×1.15 facing foot. Thick Hide — pre-battle volleys against them do half. At home in forest and mountain (terrain ×1.1), poor in the desert; move 3.',
   'Unicorn Herd':
-    'Purity — ×1.25 facing Monsters and skeletons, and it breaks a Spear Hedge or a Boulder Wall (no ×0.75 cap). Through the Glades — the one cavalry, with the Stag Riders, that takes a flank in forest and jungle. At home on the plain and in the forest (terrain ×1.1).',
+    'Purity — ×1.25 facing Monsters and skeletons, and it breaks a Spear Hedge or a Boulder Wall (no ×0.75 cap). Through the Glades — with the Stag Riders, one of the two cavalry that take a flank in forest and jungle. At home on the plain and in the forest (terrain ×1.1).',
   'Mammoth Host':
     'Trample — ×1.15 facing foot. Stampede: a pre-battle strike across the whole enemy line (2–4 each). At home on the open plain (terrain ×1.1), ill at ease under trees; slow.',
   'Great Turtles':

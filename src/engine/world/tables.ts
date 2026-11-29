@@ -1,4 +1,5 @@
 import {
+  KC_A_CURSED_COMMANDERS_SKILL_IN_A_BATTLE,
   KC_HUMANOID_RACES,
   KC_TEMPERS,
   KC_THE_GOLD_A_LAIRS_HOARD_HOLDS_BY_ITS_GUARDIANS_POWER,
@@ -292,6 +293,21 @@ export function theBeastCommandAsALineTellsIt(
 ): ABeastCommandAsALineTellsIt {
   return { commanderName: c.name, druid: Number(effSkillOf(c, 'druid', chars ?? [])) | 0 };
 }
+/** A commander's Druid as a battle counts it, in its Druid check and his Druid mastery alike: his Druid as every rule
+ *  counts it (effStat's level: his training, his items, a Curse spell's halving and a Crown of Command's aura beside
+ *  him; R-120, R-121), none where Psychic Blast (battle magic) or his fall in the duel (R-161) has negated it for the
+ *  battle, and his whole Druid halved, rounded down, where a Curse cast in the battle withered it (R-159). `chars` are
+ *  the heroes beside whom it is read (the state's, as effStat reads them). */
+export function theDruidACommanderLeadsWithInABattle(
+  heroChar: ACommanderAsTheDruidCheckReadsHim,
+  chars: TheHeroesAsASkillIsReadBesideThem,
+): number {
+  if (heroChar._druidNegated) return 0;
+  const druid = Number(effSkillOf(heroChar, 'druid', chars)) || 0;
+  return heroChar._curseHalveStat === 'druid'
+    ? Math.floor(druid / KC_A_CURSED_COMMANDERS_SKILL_IN_A_BATTLE.theNumberItIsDividedBy)
+    : druid;
+}
 export function druIdPenaltyMult(
   heroChar: ACommanderAsTheDruidCheckReadsHim,
   army: AUnitAsTheDruidCheckReadsIt,
@@ -319,13 +335,9 @@ export function druIdPenaltyMult(
   const required = druidLevelALeaderNeeds(armyType, playerAlignment, heroChar.alignment, tamed);
   if (required === 0) return 1.0;
 
-  // His Druid as every rule counts it (effStat's level: his training, his items, a Curse spell's halving and a Crown of
-  // Command's aura beside him; R-120, R-121), counted to 5 here: a battle's Curse below halves what the check counts
-  // (question 50, R-159). `chars` are the heroes beside whom it is read (the state's, as effStat reads them). Psychic
-  // Blast (battle magic), or slain in the duel (R-161): this commander's Druid skill has been negated for the battle.
-  let rawDruid = heroChar._druidNegated ? 0 : Math.min(5, Number(effSkillOf(heroChar, 'druid', chars)) || 0);
-  // Curse (battle magic): if Druid is the commander's cursed ability, it is halved for the battle.
-  if (heroChar._curseHalveStat === 'druid') rawDruid = Math.floor(rawDruid / 2);
+  // His Druid as the battle counts it, as his Druid mastery does (theDruidACommanderLeadsWithInABattle: a battle's
+  // Curse halves his whole Druid, R-159).
+  const rawDruid = theDruidACommanderLeadsWithInABattle(heroChar, chars);
   // Same-race troops are led as if the commander had at least Druid 1 for that race
   // (but a negated commander loses even that — their bond is severed).
   const herodruid = druidALeaderBringsToAUnit(rawDruid, sameRace && !heroChar._druidNegated);

@@ -537,13 +537,12 @@ describe('After the phases: what only a direct call can stage', () => {
     expect('_maxHpMigration' in b.G).toBe(false);
   });
 
-  test('Mass Healing reads an unknown HP as whole, and an unknown maximum as 20', () => {
+  test('Mass Healing reads an unknown HP as whole, and heals a hero up to his maximum of 20', () => {
     const b = fresh();
     const healer = at(b, { white: 6 });
     const whole = at(b);
     (whole as Record<string, unknown>)['hp'] = null;
-    const noMax = wounded(at(b), 4);
-    (noMax as Record<string, unknown>)['maxHp'] = undefined;
+    const noMax = wounded(at(b), 4); // his maximum 20, as every hero has one (R-194)
     standIn(b, ['syncAllMaxHp'], () => after(b));
     expect(texts(b).filter((t) => t.includes('Mass Healing'))).toEqual([mends(healer, noMax, 10, 14, 20)]);
     expect(whole.hp).toBe(null);

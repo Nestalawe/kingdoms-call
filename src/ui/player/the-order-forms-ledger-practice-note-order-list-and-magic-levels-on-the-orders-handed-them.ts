@@ -368,7 +368,8 @@ export function theOrdersTheFormOffersAHero(
     // oath — they will not disband companies that are not theirs, perform your realm's alignment
     // rites, or spend their own mastery for you. The engine refuses these orders at resolution too
     // (see the _charmTempControl guard in processOrder); this keeps them off the form. A WANDERING
-    // hero charmed into permanent service has genuinely joined the realm and is unrestricted.
+    // hero charmed into permanent service has joined the realm: only the mastery gate above holds
+    // him in the turn of the charm (R-181), and the turn refuses a mastery from him that turn too.
     if (c?._charmEnemy && (itsMastery || itsRow || a === 'Disband Army')) return false;
     return true;
   }).sort((a, b) => _actionRank(a) - _actionRank(b));
@@ -386,6 +387,54 @@ export function heroHireWageOfP(
   if (h && Object.prototype.hasOwnProperty.call(h, 'hireWage')) return h.hireWage;
   // (a hero's alignment that isn't words, or none, is no alignment the table holds, as '' is: the same price)
   return heroHireWage(theAlignmentARealmReadsAs(report?.kingdom?.alignment), h?.alignment ?? '');
+}
+
+/** The realm's part of the report, as the hero-wage cuts below read it. */
+type TheRealmAsTheHeroWageCutsReadIt = NonNullable<TheReportAsTheOrderFormReadsIt['kingdom']>;
+/** Each hero-wage discovery's cut on a hero of `alignment`, under the room the report gives it (R-134, P1-11e30). */
+function theHeroWageCutsTheReportGivesOn(k: TheRealmAsTheHeroWageCutsReadIt, alignment: string | null | undefined) {
+  return (k.theHeroWageDiscoveriesCutsAndTheirRoom ?? []).map(
+    (x): [ACutTheReportGives, { theGold: number; itsOwnCeiling: number | undefined } | null] => {
+      const theCuts = x.theGoldItCutsFromAHeroOfEachAlignment ?? {};
+      const g = theCuts[String(alignment)];
+      return [x, g == null ? null : { theGold: g, itsOwnCeiling: x.theRoomLeftUnderItsCap ?? undefined }];
+    },
+  );
+}
+/** Each hero-wage discovery's ceiling, under the room the report gives it (R-134, P1-11e30). */
+function theHeroWageCeilingsTheReportGives(k: TheRealmAsTheHeroWageCutsReadIt) {
+  return (k.theHeroWageDiscoveriesCeilingsAndTheirRoom ?? []).map(
+    (x): [ACutTheReportGives, { theWagesCeiling: number; itsOwnCeiling: number | undefined }] => [
+      x,
+      { theWagesCeiling: x.theWagesCeiling, itsOwnCeiling: x.theRoomLeftUnderItsCap ?? undefined },
+    ],
+  );
+}
+
+// R-175: what a hero for hire costs a turn once hired, after his realm's hero-wage discoveries (Granaries…), as the
+// turn's Early Winter charges it: the cuts and ceilings the report gives, each under its room, for this hero alone.
+export function theWageAHeroForHireDrawsATurnOnceHired(
+  h: AHeroForHire,
+  thePrice: number,
+  report: TheReportAsTheOrderFormReadsIt | null | undefined,
+): number {
+  const k = report?.kingdom ?? {};
+  const theirSavings = new Map<unknown, number>();
+  return aHerosWageAfterTheCutsAndTheCeilings(
+    (x) => aWageAfterEachCut(theHeroWageCutsTheReportGivesOn(k, h.alignment), x, theirSavings, null),
+    (x) => aWageUnderEachCeiling(theHeroWageCeilingsTheReportGives(k), x, theirSavings, null),
+    thePrice,
+  );
+}
+// R-175: the hire list's words for a hero's price and his wage: "3g, then 2g a turn" where his wage after it is less,
+// else "3g/turn" as before (the price is his wage).
+export function theHireListsWordsForAHerosPriceAndWage(
+  h: AHeroForHire,
+  thePrice: number,
+  report: TheReportAsTheOrderFormReadsIt | null | undefined,
+): string {
+  const theWage = theWageAHeroForHireDrawsATurnOnceHired(h, thePrice, report);
+  return theWage === thePrice ? `${String(thePrice)}g/turn` : `${String(thePrice)}g, then ${String(theWage)}g a turn`;
 }
 
 // ── TREASURY LEDGER (2026-09-23, Toby item 6; from orders-form.ts) ────
@@ -438,20 +487,8 @@ export function theTreasuryLedgerOnTheseOrders(
       return [x, g == null ? null : { theGold: g, itsOwnCeiling: itsRoom(x) }];
     });
   };
-  const theHeroWageCutsOn = (alignment: string | null | undefined) =>
-    (k.theHeroWageDiscoveriesCutsAndTheirRoom ?? []).map(
-      (x): [ACutTheReportGives, { theGold: number; itsOwnCeiling: number | undefined } | null] => {
-        const theCuts = x.theGoldItCutsFromAHeroOfEachAlignment ?? {};
-        const g = theCuts[String(alignment)];
-        return [x, g == null ? null : { theGold: g, itsOwnCeiling: itsRoom(x) }];
-      },
-    );
-  const theHeroWageCeilings = (k.theHeroWageDiscoveriesCeilingsAndTheirRoom ?? []).map(
-    (x): [ACutTheReportGives, { theWagesCeiling: number; itsOwnCeiling: number | undefined }] => [
-      x,
-      { theWagesCeiling: x.theWagesCeiling, itsOwnCeiling: itsRoom(x) },
-    ],
-  );
+  const theHeroWageCutsOn = (alignment: string | null | undefined) => theHeroWageCutsTheReportGivesOn(k, alignment);
+  const theHeroWageCeilings = theHeroWageCeilingsTheReportGives(k);
   const hireHero = (hidHanded: unknown) => {
     const hid = inWords(hidHanded);
     if (!/^\d+$/.test(hid) || hired.has(hid)) return;

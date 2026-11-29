@@ -1,7 +1,7 @@
 # The backlog: B-17, the bots' improvement machinery
 
 Part of [the backlog](README.md), in the same columns ([how to read a row](README.md#how-to-read-a-row)): B-17's
-group heading and its rows. B-17ap and Run B's rows are in [the top's group 1](README.md#1-b-17-kd-498-the-counts-fix-then-run-b);
+group heading and its rows. B-17ap and Run B's rows are in [the top's group 1](README.md#1-b-17-the-counts-fix-then-run-b);
 the rows after the rulings belong to Later's [ground for the redesign](the-later-group-what-serves-a-later-outcome-or-waits.md#the-ground-for-the-redesign).
 
 ## The groups
@@ -16,7 +16,7 @@ redesign. Its plan (27 November) is in B-17a's pull request, #868; its decisions
 28 November:
 - **The order:** Run A (B-17a to f, l, m, q, r, s) is done, and Run C's B-17n, p, t to ac and ao were built early
   as its overflow; their rows are in [the finished list](finished-steps-the-new-items-b-nn.md#b-17-the-bots-improvement-machinery).
-  Next KD-498, then B-17ap, before the rest of the rulings; then Run B (B-17g to k) by day with a maintainer; Run C's
+  Next B-17ap, before the rest of the rulings; then Run B (B-17g to k) by day with a maintainer; Run C's
   rest (B-17o, aq) and Run D (B-17ad to ai, aj, ak) after the rulings.
 - **Each alignment ability's bot valuation lives in the bots,** in one table keyed by the ability (BOT-V5): content
   holds rules only.
@@ -27,7 +27,8 @@ redesign. Its plan (27 November) is in B-17a's pull request, #868; its decisions
   BOT-S's figures.
 - **The league seats an older bot by its weights file first,** then the base commit's bots packaged on their own: a
   trial first, and B-17ad stops if it can't run.
-- **KD-498 is fixed right after Run A,** so Run A's figures show the bots' spells on themselves starting to work.
+- **A spell cast with no hero named is aimed at its caster** from #895, right after Run A, so Run A's figures show
+  the bots' spells on themselves starting to work.
 
 Its known defects, each keeping its id and its row in the bots' known defects
 ([part 1](known-defects-the-bots.md), [part 2](known-defects-the-bots-part-2.md)):
@@ -43,16 +44,16 @@ waits for B-07's tool that reads players' games as totals only.
 
 | Id | What | Impact | Outcome | Size | Maintainer ✓ | Status | PR | Why here |
 |---|---|---|---|---|---|---|---|---|
-| B-17ap | The ability count stops counting the lines where the turn refuses an order (for example "a Call to Arms must name a province of the realm", "only the folk of settled land answer a Call to Arms", the brokers' reach refusals, "the stones have already answered a rite this turn"): only an order that takes effect is a use ([A14](../explorations/the-bots-improvement-machinery-its-intent-its-outcome-and-its-requirements.md#3-the-questions-and-their-answers)). A tool; it changes the statistics' columns only, as #892 did, so it is not `refactor-only` | The maintainers: an ability's use counts what happened in the game, not what a bot tried; the competence bar (B-17ag) and Run B's figures read real uses | The ground for the redesign | Small | – | ⬜ | | After KD-498, before Run B: KD-498 is harm in live play; the count is right before Run B's fixes and the bar read it |
+| B-17ap | The ability count counts only an order that takes effect, and no line where the turn refuses one (for example "a Call to Arms must name a province of the realm", "only the folk of settled land answer a Call to Arms", the brokers' reach refusals, "the stones have already answered a rite this turn"): only an order that takes effect is a use ([A14](../explorations/the-bots-improvement-machinery-its-intent-its-outcome-and-its-requirements.md#3-the-questions-and-their-answers)). A tool; it changes the statistics' columns only, as #892 did, so it is not `refactor-only` | The maintainers: an ability's use counts what happened in the game, not what a bot tried; the competence bar (B-17ag) and Run B's figures read real uses | The ground for the redesign | Small | – | 🟦 | #896 | Before Run B, after #895 (a spell cast with no hero named lands on its caster): the count is right before Run B's fixes and the bar read it |
 
 ## Run B: the bots read only what their realm sees
 
-Each row waits for a day with a maintainer (⏸), after KD-498. Each changes how the bots play: its own pull request,
+Each row waits for a day with a maintainer (⏸), after B-17ap. Each changes how the bots play: its own pull request,
 with its balance report and BOT-S's figures, and its entry in B-17f's list emptied.
 
 | Id | What | Impact | Outcome | Size | Maintainer ✓ | Status | PR | Why here |
 |---|---|---|---|---|---|---|---|---|
-| B-17g | The bots read only what their realm sees: whom they see when they plan. A fix; waits for a day with a maintainer | The maintainers: the bots keep R-043 on this read; the balance baselines move | The ground for the redesign | Small | ✓ | ⏸ | | After KD-498: a maintainer placed Run B by day on 28 November; B-17f proves it |
+| B-17g | The bots read only what their realm sees: whom they see when they plan. A fix; waits for a day with a maintainer | The maintainers: the bots keep R-043 on this read; the balance baselines move | The ground for the redesign | Small | ✓ | ⏸ | | After B-17ap: a maintainer placed Run B by day on 28 November; B-17f proves it |
 | B-17h | The bots read only what their realm sees: the offers of the same turn. A fix; waits for a day with a maintainer | The same, for this read | The ground for the redesign | Small | ✓ | ⏸ | | After B-17g, one read a row |
 | B-17i | The bots read only what their realm sees: a rival's gold, skills and discoveries. A fix; waits for a day with a maintainer | The same, for this read | The ground for the redesign | Small | ✓ | ⏸ | | After B-17h |
 | B-17j | The bots read only what their realm sees: the map as the realm knows it, for the paths (may split). A fix; waits for a day with a maintainer | The same, for this read | The ground for the redesign | Medium | ✓ | ⏸ | | After B-17i |

@@ -2,7 +2,10 @@ import { isTheRaceTheWildsOrOneOfItsSubRaces } from '../rules-on-plain-values/wh
 import { THE_HERO_ORDERS } from '../../content/the-hero-orders-their-keys-the-names-the-turn-reads-them-by-and-their-tiers.ts';
 import { theAlignmentARealmReadsAs } from '../rules-on-plain-values/the-alignment-a-realm-reads-as-its-own-or-the-one-a-realm-of-none-reads-as.ts';
 import { KC_GRAND_DESIGNS, PRIMAL_ARMY_DEFS_P } from '../../content/kingdoms-call-data.ts';
-import { THE_MASTERY_ORDERS } from '../../content/mastery-orders-their-keys-names-skills-and-levels.ts';
+import {
+  THE_CHANCE_IN_A_HUNDRED_EACH_BEAST_ANSWERS_A_WILD_CALLING,
+  THE_MASTERY_ORDERS,
+} from '../../content/mastery-orders-their-keys-names-skills-and-levels.ts';
 import {
   CREATURE_ARMIES,
   MONSTER_ARMIES,
@@ -143,8 +146,8 @@ export function resolveWildCallingOrder(
   const primalDefs: Readonly<Partial<Record<string, object>>> = PRIMAL_ARMY_DEFS_P;
   // ── WILD CALLING ── every primal creature or monster in this province that does not
   // already serve you — a neutral primal host, an enemy commander's beasts, or unled garrison
-  // beasts — has a 50% chance to defect and fall in behind the caller. Humanoid troops,
-  // fleets, machines and the walking dead are deaf to it.
+  // beasts — defects on THE_CHANCE_IN_A_HUNDRED_EACH_BEAST_ANSWERS_A_WILD_CALLING (an even chance) and falls in
+  // behind the caller. Humanoid troops, fleets, machines and the walking dead are deaf to it.
   if (skillLevel(c, 'druid') < THE_MASTERY_ORDERS.wild_calling.level) {
     emit(turnContext, {
       type: 'system',
@@ -172,7 +175,7 @@ export function resolveWildCallingOrder(
       if (!_wcIsBeast(u)) continue;
       _wcCalled++;
       if (_wcWon.filter(beastCommandCount).length >= _wcRoom) continue;
-      if (d100() <= 50) {
+      if (d100() <= THE_CHANCE_IN_A_HUNDRED_EACH_BEAST_ANSWERS_A_WILD_CALLING) {
         _wcWon.push(Object.assign({}, theOneTakenOut(arr, i), { _pacified: true }));
         // named once however many of its beasts answer (the same garrison, or a hero of the same name)
         if (from && !_wcHeard.some((h) => theSamePlaceAsNamed(h, from))) _wcHeard.push(from);

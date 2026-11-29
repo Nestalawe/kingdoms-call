@@ -2,7 +2,8 @@
 // orders' Leave/Transfer and Pick Up, so the order form's forecast of what a hero will hold can ask the same rules):
 // the places in his pack a Send Item hands over (highest first) and the Mithril suit that stays; whether risen dead
 // follow a hand-over, and where they go if not; which companies a leader takes under his beast command's room; the
-// places in a garrison a Pick Up takes ("all" and "g:N", the last first).
+// places in a garrison a Pick Up takes ("all" and "g:N", the last first); the companies a hand-over's or a Disband's
+// names take (R-170); out on open water, a hand-over refused and the companies a Pick Up takes aboard (R-171).
 //
 // Level 1 (unit): the functions of
 // src/engine/rules-on-plain-values/the-items-a-send-item-hands-over-and-the-companies-a-hand-over-or-a-pick-up-moves.ts
@@ -12,8 +13,12 @@
 import { describe, expect, test } from 'vitest';
 import { unitAsItsRealmSeesIt } from '../../src/engine/rules-on-plain-values/beasts-a-hero-may-lead-and-the-druid-each-unit-needs.ts';
 import {
+  aHandOverOnOpenWaterIsRefusedOnTheAccountOf,
   anItemIsTheMithrilSuitGrantedToItsWearer,
+  theCompaniesALeaderTakesAboardOnOpenWater,
   theCompaniesALeaderTakesUpToHisBeastCommandsRoom,
+  theCompaniesTheNamesOfAHandOverOrADisbandTake,
+  theCompanyANameOfAHandOverOrADisbandTakes,
   theGarrisonPlacesAPickUpTakes,
   theItemsASendItemOrderHandsOver,
   theRisenDeadFollowAHandOverTo,
@@ -233,5 +238,58 @@ describe('the places in a garrison a Pick Up takes', () => {
     expect(theGarrisonPlacesAPickUpTakes('g:0', 0)).toEqual([]);
     expect(theGarrisonPlacesAPickUpTakes('g:-1,g:x,1,merc:0,g:1:2', 3)).toEqual([]);
     expect(theGarrisonPlacesAPickUpTakes('g:0,2', 3)).toEqual([0]);
+  });
+});
+describe('the companies the names of a hand-over or a Disband take (R-170)', () => {
+  const column = [
+    { type: 'Men-at-Arms', unitName: 'Iron Company' },
+    { type: 'Men-at-Arms' },
+    { type: 'Archers', unitName: 'Men-at-Arms' },
+  ];
+  test('a name takes the first company whose kind or own name it is, or none', () => {
+    expect([
+      theCompanyANameOfAHandOverOrADisbandTakes(column, 'Men-at-Arms'),
+      theCompanyANameOfAHandOverOrADisbandTakes(column, 'Archers'),
+      theCompanyANameOfAHandOverOrADisbandTakes(column, 'Pikes'),
+    ]).toEqual([0, 2, -1]);
+  });
+  test('each name in turn from the companies the names before it left, their places in the order taken', () => {
+    expect([
+      theCompaniesTheNamesOfAHandOverOrADisbandTake(column, ['Men-at-Arms', 'Men-at-Arms', 'Men-at-Arms']),
+      theCompaniesTheNamesOfAHandOverOrADisbandTake(column, ['Archers', 'Iron Company', 'Iron Company', 'Pikes']),
+    ]).toEqual([
+      [0, 1, 2],
+      [2, 0],
+    ]);
+  });
+});
+describe('a hand-over and a Pick Up out on open water (R-171)', () => {
+  const fleet = { type: 'Galleon Fleet', unitName: 'Sea Wolf' };
+  const spears = { type: 'Spearmen', unitName: 'First Spears' };
+  const pikes = { type: 'Spearmen', unitName: 'Long Pikes' };
+  const column = (companies: { type: string; unitName: string }[], hullsCarryDouble = false) => ({
+    companies,
+    hullsCarryDouble,
+  });
+  test("refused on the giver's account when his column left can't put to sea, else the recipient's, else not", () => {
+    expect([
+      aHandOverOnOpenWaterIsRefusedOnTheAccountOf(column([spears]), column([fleet])),
+      aHandOverOnOpenWaterIsRefusedOnTheAccountOf(column([spears]), null),
+      aHandOverOnOpenWaterIsRefusedOnTheAccountOf(column([fleet]), column([spears])),
+      aHandOverOnOpenWaterIsRefusedOnTheAccountOf(column([fleet]), column([fleet, spears])),
+      aHandOverOnOpenWaterIsRefusedOnTheAccountOf(column([]), column([fleet, spears, pikes])),
+      aHandOverOnOpenWaterIsRefusedOnTheAccountOf(column([]), column([fleet, spears, pikes], true)),
+    ]).toEqual(['the giver', 'the giver', 'the recipient', null, 'the recipient', null]);
+  });
+  test('a Pick Up takes aboard each company in its order while his column can still put to sea; the rest go back', () => {
+    expect(theCompaniesALeaderTakesAboardOnOpenWater(column([fleet]), [spears, pikes])).toEqual({
+      aboard: [spears],
+      back: [pikes],
+    });
+    expect(theCompaniesALeaderTakesAboardOnOpenWater(column([fleet], true), [spears, pikes])).toEqual({
+      aboard: [spears, pikes],
+      back: [],
+    });
+    expect(theCompaniesALeaderTakesAboardOnOpenWater(column([spears]), [pikes])).toEqual({ aboard: [], back: [pikes] });
   });
 });

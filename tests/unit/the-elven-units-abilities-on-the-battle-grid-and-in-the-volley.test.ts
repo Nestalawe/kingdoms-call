@@ -1,11 +1,11 @@
 // The Elven units' abilities on the battle grid, and in the volley before the battle (2026-10-11, Toby, the unit
 // abilities, R-095; plan P1-14l, the old `abilities-elven` script): each a matchup and one more.
-//   Forest Wardens   Woodland Skirmish (×1.15 in forest and jungle, facing anyone) · Ambush (unchanged, but see Eyes of
+//   Forest Wardens   Woodland Skirmish (×1.15 in forest and jungle, on the unit met) · Ambush (unchanged, but see Eyes of
 //                    the Forest)
 //   Elven Bowmen     Volley at the Charge (×1.25 shooting cavalry from the second line) · Woodland Volley (unchanged)
 //   Shadow Archers   Marksmen (×1.25 shooting archers, and they pick the best target along the enemy front) · Loosed
 //                    From Cover (unchanged)
-//   Stag Riders      Through the Trees (the one cavalry that takes a flank in forest and jungle) · Forest Runners (the
+//   Stag Riders      Through the Trees (with the Unicorn Herd, a flank in forest and jungle) · Forest Runners (the
 //                    terrain table, tests/unit/the-engines-tables-give-each-army-unit-as-the-roster-…)
 //   Eagle Riders     Stoop on the Horses (may hold a flank slot on open ground; ×1.25 facing cavalry) · Eyes of the
 //                    Forest (while they fly with the shooters, an enemy Ambush is spoiled and Shadow Archers can be

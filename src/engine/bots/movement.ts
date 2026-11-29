@@ -114,10 +114,7 @@ import {
   aCopyOfAnOrderKeepingItsPaddingKind,
   aPaddingOrder,
 } from './the-bots-record-of-their-choices-per-realm-per-turn-kept-outside-the-save.ts';
-import {
-  THE_ORDERS_A_HERO_GIVES_IN_A_SEASON,
-  THE_HIT_POINTS_A_HERO_HAS_WHEN_HIS_MAXIMUM_IS_NOT_WRITTEN,
-} from '../rules-on-plain-values/the-orders-a-hero-gives-in-a-season-and-the-hit-points-he-has-when-his-maximum-is-not-written.ts';
+import { THE_ORDERS_A_HERO_GIVES_IN_A_SEASON } from '../rules-on-plain-values/the-orders-a-hero-gives-in-a-season-and-the-hit-points-he-has-when-his-maximum-is-not-written.ts';
 
 import { THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION } from './the-weights-of-the-bots-first-version-what-a-unit-of-each-kind-of-result-is-worth.ts';
 
@@ -185,7 +182,7 @@ function theSkillsOf(c: Character): TheSkillsByName {
 }
 /** A hero's hit points, where the code reads them as if they may be missing (his most, else 20). */
 function theHitPointsOf(c: Character): number {
-  return asItsGuardReadsIt(c.hp) ?? (c.maxHp || THE_HIT_POINTS_A_HERO_HAS_WHEN_HIS_MAXIMUM_IS_NOT_WRITTEN);
+  return asItsGuardReadsIt(c.hp) ?? c.maxHp;
 }
 /** A move along a path botPathDirs found, whose steps may hold a gap: a gap reads no way, as `BOT_HEX_DIRS[undefined]`
  *  did (`-1` names none either). */
@@ -232,12 +229,7 @@ export function botResurrectErrands(
       if (assigned.has(c.id) || c._isHeir || (Number(theSkillsOf(c).white) || 0) < 1) continue;
       if (roles.leaders.includes(c.id) && theUnitsWithGapsOf(c).length) continue; // a general with a host keeps to the war
       const hp = theHitPointsOf(c);
-      if (
-        hp <
-        (c.maxHp || THE_HIT_POINTS_A_HERO_HAS_WHEN_HIS_MAXIMUM_IS_NOT_WRITTEN) *
-          theFallen.theShareOfHisMostHitPointsAMageMustHaveToWalkToRaiseTheFallen
-      )
-        continue;
+      if (hp < c.maxHp * theFallen.theShareOfHisMostHitPointsAMageMustHaveToWalkToRaiseTheFallen) continue;
       const P = G.world.provinces[c.location];
       if (!P) continue;
       const path =
@@ -369,7 +361,7 @@ export function runBotMovement(
       // Sept 2026 (review R10): a king in poor health with no host on the doorstep rests the year out.
       if (c.isKing && !homeThreat && !botUnderAttack(G, pi)) {
         const _khp = theHitPointsOf(c),
-          _kmhp = c.maxHp || THE_HIT_POINTS_A_HERO_HAS_WHEN_HIS_MAXIMUM_IS_NOT_WRITTEN;
+          _kmhp = c.maxHp;
         if (_khp < _kmhp * thePreparations.theShareOfHisMostHitPointsBelowWhichAKingWithNoThreatRestsTheSeasonOut) {
           const o = [...pre];
           while (o.length < THE_ORDERS_A_HERO_GIVES_IN_A_SEASON)
@@ -551,7 +543,7 @@ export function runBotMovement(
       // raise a host; a feeder with nothing to do here walks to a free muster province. ──
       if (!armed) {
         const hp = theHitPointsOf(c),
-          mhp = c.maxHp || THE_HIT_POINTS_A_HERO_HAS_WHEN_HIS_MAXIMUM_IS_NOT_WRITTEN;
+          mhp = c.maxHp;
         // ── SEEK A WANDERER first — a new hero outranks a
         // turn of escort duty; the recruit becomes the next companion. ──
         let bestH: { h: Character; d: number; de: number } | null = null;

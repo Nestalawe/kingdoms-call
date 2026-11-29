@@ -819,6 +819,26 @@ describe('a hero held by a charm, or new to the realm this turn, is refused the 
     },
   );
 
+  // R-181: a wanderer swayed into the realm by a charm this turn gives no mastery order and no mastery spell in the turn
+  // of the charm, as for a hero hired that turn; from the next turn he is an ordinary hero (the case below the next).
+  test.each([...MASTERIES.map((m) => [m, o(m)] as const), ...MASTERY_SPELLS.map((s) => [s, castOf(s)] as const)])(
+    '%s by a wanderer swayed into the realm by a charm this turn: refused as for a hero who joined this turn, not spent',
+    (_, ord) => {
+      const b = fresh();
+      const c = swayed(b);
+      const calls = standIn(() => {
+        dispatch(b, c, ord, 1);
+      });
+      expect({ calls, told: textOf(b, c), spent: c['_masteryOrderUsed'] }).toEqual({
+        calls: [],
+        told: [
+          `${c.name} has only just joined the realm — a mastery must wait until next turn. The order comes to nothing.`,
+        ],
+        spent: undefined,
+      });
+    },
+  );
+
   test.each(MASTERY_SPELLS)('%s by a hero seized by a charm: refused as his other masteries are', (spell) => {
     const b = fresh();
     const c = seized(b);
@@ -1363,9 +1383,8 @@ describe("a bot's Search on a save missing his HP", () => {
     }).map((x) => x.fn);
   test.each([
     ['no HP recorded: at full health', undefined, 20, ['resolveSearchLairOrder']],
-    ['no maximum recorded: out of 20 (12 is 60%)', 12, undefined, ['resolveSearchLairOrder']],
-    ['no maximum recorded: out of 20 (11 is below 60%)', 11, undefined, ['resolveRestOrder']],
-    ['neither recorded: at full health', undefined, undefined, ['resolveSearchLairOrder']],
+    ['a maximum of 20 (12 is 60%)', 12, 20, ['resolveSearchLairOrder']],
+    ['a maximum of 20 (11 is below 60%)', 11, 20, ['resolveRestOrder']],
   ] as const)('%s', (_, hp, maxHp, want) => {
     const b = fresh();
     const c = at(b);
@@ -1376,7 +1395,7 @@ describe("a bot's Search on a save missing his HP", () => {
   test('talk heard at the lower band, his HP read the same way', () => {
     const b = fresh();
     const c = at(b);
-    Object.assign(c, { hp: undefined, maxHp: undefined });
+    Object.assign(c, { hp: undefined, maxHp: 20 });
     b.X['features'] = [{ name: 'Den', cleared: true, _rumourOdds: { 0: { charId: c.id, turn: b.G.turn, band: 2 } } }];
     expect(goesIn(b, c, { _botIfRumour: 3, _botIfRumourLow: 2 })).toEqual(['resolveSearchLairOrder']);
     Object.assign(c, { hp: 19 });

@@ -59,7 +59,6 @@ import {
 } from './the-bots-record-of-their-choices-per-realm-per-turn-kept-outside-the-save.ts';
 import {
   THE_ORDERS_A_HERO_GIVES_IN_A_SEASON,
-  THE_HIT_POINTS_A_HERO_HAS_WHEN_HIS_MAXIMUM_IS_NOT_WRITTEN,
   THE_PHASES_OF_A_SEASON,
 } from '../rules-on-plain-values/the-orders-a-hero-gives-in-a-season-and-the-hit-points-he-has-when-his-maximum-is-not-written.ts';
 
@@ -417,7 +416,7 @@ export function botDuelRating(c: Character) {
   const tb = Object.hasOwn(THE_DUEL_WORTH_OF_A_HERO_BY_HIS_TEMPER, t)
     ? (THE_DUEL_WORTH_OF_A_HERO_BY_HIS_TEMPER[t] ?? 0)
     : 0;
-  const hp = asItsGuardReadsIt(c.hp) ?? (c.maxHp || THE_HIT_POINTS_A_HERO_HAS_WHEN_HIS_MAXIMUM_IS_NOT_WRITTEN);
+  const hp = asItsGuardReadsIt(c.hp) ?? c.maxHp;
   return (
     hp +
     (Number(s.melee) || 0) * theDuelRating.whatEachLevelOfMeleeAddsToAHerosDuelRating +
@@ -964,7 +963,7 @@ export function botCanBeatGuardian(
   }; // skills on the 1–9 ladder + passives — demand more of a bot hero
   const monRating = (m.hp || theGuardians.theHitPointsAGuardianOfNoWrittenHitPointsIsRatedAt) + (POWER[m.power] ?? 0);
   const charRating =
-    (c.maxHp || THE_HIT_POINTS_A_HERO_HAS_WHEN_HIS_MAXIMUM_IS_NOT_WRITTEN) +
+    c.maxHp +
     (Number(sk.melee) || 0) * theLairRating.whatEachLevelOfMeleeAddsToAHeroesLairRating +
     (Number(sk.tactical) || 0) * theLairRating.whatEachLevelOfTacticalAddsToAHeroesLairRating +
     (Number(sk.archery) || 0) * theLairRating.whatEachLevelOfArcheryAddsToAHeroesLairRating +
@@ -1041,7 +1040,7 @@ export function runBotActions(G: GameState, botIdxSet: ReadonlySet<number> | nul
     theCharactersOf(G)
       .filter((c): c is Character => c != null && c.alive && c.player === pi && !c._isHeir && isFillable(c))
       .forEach((c) => {
-        const maxHp = c.maxHp || THE_HIT_POINTS_A_HERO_HAS_WHEN_HIS_MAXIMUM_IS_NOT_WRITTEN,
+        const maxHp = c.maxHp,
           hp = asItsGuardReadsIt(c.hp) ?? maxHp;
         if (hp < maxHp * theFreePhases.theShareOfHisHitPointsBelowWhichAHeroRestsInHisFreePhases) {
           fill(c.id, { action: 'rest', target: '', extra: '', desc: 'Rest & heal' });

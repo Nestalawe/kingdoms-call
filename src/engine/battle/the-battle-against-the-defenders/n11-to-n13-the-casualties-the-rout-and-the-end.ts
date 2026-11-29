@@ -593,7 +593,7 @@ export function theCasualtiesTheRoutAndTheEndOfTheBattleAgainstTheDefenders(
       } else if (_seaEscape && !infStay) {
         narrate(narrative, { kind: "the attacker's corsairs take his beaten force back to the ships", cName: atkSide });
       } else {
-        // Routed in place — no retreat available (or Shield-Wall Rune: the line will not break)
+        // Routed in place — no retreat available (or the Shield-Wall Rune: the whole host stands, R-151)
         narrate(
           narrative,
           infStay
@@ -737,9 +737,9 @@ export function theCasualtiesTheRoutAndTheEndOfTheBattleAgainstTheDefenders(
   // report casualties so a fight against an enemy realm's GARRISON can pay Grand Marshal / Sea
   // Lord merit too. `armies` / `defenders` still hold the fallen (the branches above rebuild
   // c.armies with a filter rather than mutating these).
-  const _telAtkLost = armies.filter(
-      (a: AUnitInTheBattleAgainstTheDefenders | null | undefined) => a && a._died && !a._phantom,
-    ).length,
+  const _telAtkLost =
+      armies.filter((a: AUnitInTheBattleAgainstTheDefenders | null | undefined) => a && a._died && !a._phantom).length +
+      theBattlesState._npcAtkSunkLost,
     _telDefLost =
       defenders.filter((a: AUnitInTheBattleAgainstTheDefenders | null | undefined) => a && a._died && !a._phantom)
         .length +

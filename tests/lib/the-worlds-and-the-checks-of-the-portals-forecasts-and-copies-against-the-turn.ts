@@ -1458,7 +1458,7 @@ export const THE_MARCHES_A_SEARCH_LAIR_FOLLOWS = [
 export type AKindOfMarch = (typeof THE_MARCHES_THE_FORECAST_GETS_RIGHT)[number];
 /** An order of a phase, as the page's fields hold it and the turn reads it. */
 interface AnOrder {
-  readonly action: 'Move' | 'Forced March';
+  readonly action: 'Move' | 'Forced March' | 'Disband Army';
   readonly target: string;
 }
 /** What a staged march changes of realm 0 toward realm 1, whose province is next door (P1-11e10): its creed, the two
@@ -1489,10 +1489,12 @@ export interface AStagedMarch {
 }
 /** The kinds of staged march into a province whose share the march maps is read, each one the forecast and the turn
  *  agree on: since P1-11e13 (R-128) a cloak of another name (the share the report gives of his worn
- *  items) and the coast Naval 6 charts beside a sea sailed into, and an Explorer trained past 5 (both count 5). */
+ *  items) and the coast Naval 6 charts beside a sea sailed into, and an Explorer trained past 5 (both count 5); since
+ *  P1-23av (R-169) March 6's share on the companies he leads as he marches in, after his earlier orders. */
 export const THE_MARCHES_IN_THE_FORECAST_GETS_RIGHT = [
   'a Travelworn Drape worn',
   'March 6, leading two companies',
+  'March 6, leading three companies and disbanding one before he marches in',
   'March 0, leading two companies',
   'March 5, leading two companies',
   'Explorer 7 trained',
@@ -1745,9 +1747,16 @@ export function marchingWorld(): { world: World; marches: AStagedMarch[]; marche
     return [{ ...copyOf(it), id: 62_000, equipped: true }];
   };
   const into = (p: Obj) => [move(`prov:${id(p)}`)];
-  const marchesIn: [TheMarchInKind, Obj, Obj][] = [
+  const marchesIn: [TheMarchInKind, Obj, Obj, AnOrder[]?][] = [
     ['a Travelworn Drape worn', { items: worn('Travelworn Drape') }, first],
     ['March 6, leading two companies', { skills: { march: 6 }, armies: [...men(), ...men()] }, first],
+    // (R-169: a company disbanded in the first phase, the march in the second; the turn counts the two he still leads)
+    [
+      'March 6, leading three companies and disbanding one before he marches in',
+      { skills: { march: 6 }, armies: [...men(), ...men(), ...men()] },
+      first,
+      [{ action: 'Disband Army', target: 'Men-at-Arms' }, ...into(first)],
+    ],
     ['March 0, leading two companies', { armies: [...men(), ...men()] }, first],
     ['March 5, leading two companies', { skills: { march: 5 }, armies: [...men(), ...men()] }, first],
     ['Explorer 7 trained', { skills: { explorer: 7 } }, first],
@@ -1757,10 +1766,10 @@ export function marchingWorld(): { world: World; marches: AStagedMarch[]; marche
       open,
     ],
   ];
-  const sailed: AStagedMarchIn[] = marchesIn.map(([kind, fields, to]) => ({
+  const sailed: AStagedMarchIn[] = marchesIn.map(([kind, fields, to, orders]) => ({
     kind,
     heroId: hero({ location: start['id'], ...fields })['id'],
-    orders: into(to),
+    orders: orders ?? into(to),
     mapped: to['id'],
   }));
   // the coast beside the sea he sails into (Naval 6's charting): the province the share is read of, not the one entered;

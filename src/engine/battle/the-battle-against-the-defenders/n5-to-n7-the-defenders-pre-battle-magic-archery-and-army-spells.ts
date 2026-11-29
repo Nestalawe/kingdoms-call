@@ -1,14 +1,18 @@
 // The battle against a province's defenders (combatVsNPC, src/engine/battle/battles-against-province-defenders.ts), its
 // third stage, B-06bb: the defenders' pre-battle phases, their commander's magic, then the attacker's units' army
 // spells, moved here from N3 to strike once both sides' battle spells have taken effect (R-162), and so after his
-// archery, Flak and Breach (N4: R-162) (the battle proof's N5), their archery with the Lightning Advance line and their Flak Screen (N6), and their units' army spells (N7), moved here as they
-// were, the same statements in the same order. combatVsNPC calls it where they stood, after the attacker's pre-battle
-// phases (n3-to-n4-…), and hands it what the set-up and those phases returned, as they are. It returns nothing: it
-// changes only the objects it is handed (the two hosts, the commanders, the narrative), and declares no value a later
-// stage reads, so the battle's state (its type and table in n3-to-n4-…) gains no field. The battle proof
+// archery and Flak (N4: R-162) (the battle proof's N5), their archery with the Lightning Advance line and their Flak
+// Screen (N6), their units' army spells (N7), then Breach and Swamp for both sides at N7's end, after both volleys and
+// strikes (R-163). combatVsNPC calls it where they stood, after the attacker's pre-battle phases (n3-to-n4-…), and
+// hands it what the set-up and those phases returned, as they are. It returns nothing: it changes the objects it is
+// handed (the two hosts, the commanders, the province's list, the narrative) and the battle's state (its type and table
+// in n3-to-n4-…): Breach and Swamp writes `_npcSunkLost` and `_npcAtkSunkLost` there. The battle proof
 // (tools/proof/README.md, section 8) finds N5's, N6's and N7's anchors in this file; nothing above N5's draws a die.
 import { SPELL_DEFS_P } from '../../../content/kingdoms-call-data.ts';
 import { kcRng } from '../../rng.ts';
+import { theHullAUnitSinksBeforeTheBattle } from '../../rules/the-registry-of-content-effects.ts';
+import { SEA_TYPES } from '../../rules-on-plain-values/units-that-fly-sail-or-can-be-carried-through-the-air.ts';
+import { recordBattleGraves } from '../../graves.ts';
 import {
   whatABattleSpellDoesBeforeTheBattle,
   whatAUnitsStrikeMayDoBeforeTheBattle,
@@ -73,7 +77,7 @@ export function theDefendersPreBattlePhasesInTheBattleAgainstTheDefenders(
     MISSILE_ARMIES,
     skillLabels,
   } = theSetUp;
-  const { BATTLE_MAGIC_SPELLS } = theAttackersPhases;
+  const { BATTLE_MAGIC_SPELLS, theBattlesState } = theAttackersPhases;
   // ════
   // DEFENDER PRE-BATTLE PHASES — neutral guard heroes and their armies fight back with magic,
   // army spells, and missile fire (reduces ATTACKER strength)
@@ -491,4 +495,66 @@ export function theDefendersPreBattlePhasesInTheBattleAgainstTheDefenders(
       });
     }
   });
+
+  // PRIMAL — Breach and Swamp (N7's end): every side's whale cohorts roll the other side's hulls over, the attacker's
+  // first, then the guards', after both sides' volleys and strikes and before the lines join, as between heroes
+  // (R-163). The rule registry's "fate: a hull is sunk before the battle" picks the hull, with the dice it is handed
+  // (plan P1-19i). A hull sunk is spliced out of its side's list and counted into its side's losses (the battle's state).
+  armies.forEach((a: AUnitInTheBattleAgainstTheDefenders | null | undefined) => {
+    if (!a) return;
+    const hulls = defenders.filter(
+      (d: AUnitInTheBattleAgainstTheDefenders | null | undefined) => d && SEA_TYPES.has(d.type) && !d._sunk,
+    );
+    const at = theHullAUnitSinksBeforeTheBattle({ unitType: a.type, theEnemyHullsAfloat: hulls, theDice: kcRng });
+    if (at === null) return;
+    const t = hulls[at];
+    if (!t) throw new TypeError('a hull sunk that is not afloat'); // (the registry picks one of the hulls handed)
+    t._sunk = true;
+    narrate(narrative, {
+      kind: 'a whale cohort sinks a defending ship before a shot is fired',
+      targetUnitName: t.unitName || t.type,
+      targetUnitType: t.type,
+    });
+  });
+  defenders.forEach((d: AUnitInTheBattleAgainstTheDefenders | null | undefined) => {
+    if (!d) return;
+    const hulls = armies.filter(
+      (a: AUnitInTheBattleAgainstTheDefenders | null | undefined) => a && SEA_TYPES.has(a.type) && !a._sunk,
+    );
+    const at = theHullAUnitSinksBeforeTheBattle({ unitType: d.type, theEnemyHullsAfloat: hulls, theDice: kcRng });
+    if (at === null) return;
+    const t = hulls[at];
+    if (!t) throw new TypeError('a hull sunk that is not afloat'); // (the registry picks one of the hulls handed)
+    t._sunk = true;
+    narrate(narrative, {
+      kind: "a guards' whale cohort sinks an attacking ship before the lines join",
+      targetUnitName: t.unitName || t.type,
+      targetUnitType: t.type,
+    });
+  });
+  if (defenders.some((a) => a._sunk)) {
+    const lost = defenders.filter((a) => a._sunk);
+    theBattlesState._npcSunkLost += lost.filter(
+      (a: AUnitInTheBattleAgainstTheDefenders | null | undefined) => a && !a._phantom,
+    ).length; // 2026-09-23d: spliced out below, so counted here for defLost
+    recordBattleGraves(turnContext, prov, lost);
+    // (a gap in the list has thrown in the test above, so each is a unit here)
+    for (let i = defenders.length - 1; i >= 0; i--) if (defenders[i]?._sunk) defenders.splice(i, 1);
+    if (defHero)
+      defHero.armies = (asItsGuardReadsIt(defHero.armies) ?? []).filter(
+        (a: AUnitInTheBattleAgainstTheDefenders) => !a._sunk,
+      );
+    prov.neutralDefenders = (asItsGuardReadsIt(prov.neutralDefenders) ?? []).filter(
+      (a: AUnitInTheBattleAgainstTheDefenders) => !a._sunk,
+    );
+  }
+  if (armies.some((a) => a._sunk)) {
+    const lost = armies.filter((a) => a._sunk);
+    theBattlesState._npcAtkSunkLost += lost.filter(
+      (a: AUnitInTheBattleAgainstTheDefenders | null | undefined) => a && !a._phantom,
+    ).length; // spliced out below, so counted here for atkLost
+    recordBattleGraves(turnContext, prov, lost, c.player); // the attacker's Elven hull may escape home
+    // (`armies` is his host's own list, c.armies: spliced in place, it leaves his host)
+    for (let i = armies.length - 1; i >= 0; i--) if (armies[i]?._sunk) armies.splice(i, 1);
+  }
 }

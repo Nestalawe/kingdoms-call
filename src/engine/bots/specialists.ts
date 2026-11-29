@@ -97,10 +97,7 @@ import type { PhaseOrder } from '../../schemas/orders-a-realm-submits.ts';
 import type { Army, Character, GameState, Item, Province, ProvinceFeature } from '../../schemas/saved-game-state.ts';
 import type { ABotRealmsLedger, TheBotsSpecialistRoles } from './intel.ts';
 import { aPaddingOrder } from './the-bots-record-of-their-choices-per-realm-per-turn-kept-outside-the-save.ts';
-import {
-  THE_ORDERS_A_HERO_GIVES_IN_A_SEASON,
-  THE_HIT_POINTS_A_HERO_HAS_WHEN_HIS_MAXIMUM_IS_NOT_WRITTEN,
-} from '../rules-on-plain-values/the-orders-a-hero-gives-in-a-season-and-the-hit-points-he-has-when-his-maximum-is-not-written.ts';
+import { THE_ORDERS_A_HERO_GIVES_IN_A_SEASON } from '../rules-on-plain-values/the-orders-a-hero-gives-in-a-season-and-the-hit-points-he-has-when-his-maximum-is-not-written.ts';
 
 // Its types (plan P1-10b46): each parameter typed as wide as the body's guards, so each guard stays.
 /** A phase's order as the passes read a plan: an order, or a gap the plan holds. */
@@ -337,8 +334,7 @@ export function botSpecialistRoles(
       return (
         (Number(s.melee) || 0) * theAptitudes.theWorthOfEachLevelOfMeleeForASlayer +
         (Number(s.archery) || 0) * theAptitudes.theWorthOfEachLevelOfArcheryForASlayer +
-        (c.maxHp || THE_HIT_POINTS_A_HERO_HAS_WHEN_HIS_MAXIMUM_IS_NOT_WRITTEN) *
-          theAptitudes.theWorthOfEachHitPointForASlayer +
+        c.maxHp * theAptitudes.theWorthOfEachHitPointForASlayer +
         (c._botRole === role ? theAptitudes.theWorthOfHoldingARoleAlready : 0) +
         ((Number(s.elemental) || 0) + (Number(s.necromancy) || 0) + (Number(s.psychic) || 0) + (Number(s.white) || 0)) *
           theAptitudes.theWorthOfEachLevelOfADuellingSchoolForASlayer

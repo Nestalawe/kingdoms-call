@@ -6,7 +6,14 @@
 // reach each one.
 import { afterEach, beforeAll, describe, expect, test, vi } from 'vitest';
 import { bootJsdom } from '../lib/boot.ts';
-import { theShareOfAProvinceAnExploreOrderMaps } from '../../src/shared/the-engines-rules-the-player-portal-shares.ts';
+import {
+  theShareOfAProvinceAMarchIntoItMaps,
+  theShareOfAProvinceAnExploreOrderMaps,
+} from '../../src/shared/the-engines-rules-the-player-portal-shares.ts';
+import { theQualitiesARealmsDiscoveriesMayRaiseACallToArmsAt } from '../../src/engine/rules/the-registry-of-discovery-effects.ts';
+import { theCutsAndCeilingsARealmsHeroWageDiscoveriesMakeAndTheirRoom } from '../../src/engine/rules/the-registry-of-discovery-effects.ts';
+import { discHeroWage, taxBonusCap } from '../../src/engine/discoveries.ts';
+import { KC_ALIGNMENTS } from '../../src/content/kingdoms-call-data.ts';
 import { THE_ALIGNMENT_A_REALM_OF_NONE_READS_AS } from '../../src/content/alignment-abilities-their-keys-names-numbers-and-words.ts';
 
 type TheFile = typeof import('../../src/ui/player/order-targets.ts');
@@ -86,6 +93,53 @@ describe('order-targets.ts: the explore forecast', () => {
     );
     g['currentReport'] = { characters: [hero()] };
     expect(words(T.exploreProjectionNote(hero(), 0))).toContain('Explores Ashmere — its ground is still unknown');
+  });
+  test("the note counts March 6's share on the companies he leads as he marches in: a comrade's hand-over in that phase too (R-169)", () => {
+    // Ser Vell (March 6) leads 2 companies in Ashmere; in the first phase Ser Ally hands him her 3 and he marches into
+    // Brackfen (the turn resolves the hand-over before the march), and in the second he explores it. The turn counts the
+    // 5 he marches in with, not the 2 he led as the turn began: the figure is the turn's own rule's.
+    const company = (unitName: string) => ({ type: 'Spearmen', quality: 'Average', unitName });
+    const vell = hero({
+      id: 1,
+      locationId: 1,
+      effectiveSpeed: 2,
+      effectiveSeaSpeed: 0,
+      skills: { march: 6 },
+      armies: [company('First Spears'), company('Second Spears')],
+    });
+    const ally = hero({
+      id: 2,
+      name: 'Ser Ally',
+      locationId: 1,
+      effectiveSpeed: 2,
+      effectiveSeaSpeed: 0,
+      armies: [company('Ally Spears 1'), company('Ally Spears 2'), company('Ally Spears 3')],
+    });
+    const provinces = [0, 1, 2, 3].map((id) => ({
+      id,
+      row: 0,
+      col: id,
+      name: ['Westholm', 'Ashmere', 'Brackfen', 'Eastholm'][id],
+      terrain: 'plains',
+      owner: 0,
+      explored: 0,
+    }));
+    g['currentReport'] = {
+      playerIndex: 0,
+      kingdom: { alignment: 'Good' },
+      worldMeta: { cols: 4, rows: 1, provinces },
+      ownedProvinces: provinces.map((p) => ({ id: p.id })),
+      provinceOrderData: { 2: { terrain: 'plains', explored: 0 } },
+      characters: [vell, ally],
+    };
+    stage(`<input id="po-action-1-0" value="Move"><input id="po-target-1-0" value="prov:2">
+      <input id="po-action-1-1" value="Explore">
+      <input id="po-action-2-0" value="Leave/Transfer Army"><input id="po-target-2-0" value="all">
+      <input id="po-extra-2-0" value="1">`);
+    const marchingIn = theShareOfAProvinceAMarchIntoItMaps(0, 0, true, 5);
+    expect(marchingIn).not.toBe(theShareOfAProvinceAMarchIntoItMaps(0, 0, true, 2));
+    expect(T.exploreMoveGainBefore(vell, 1, 2)).toBe(marchingIn);
+    expect(words(T.exploreProjectionNote(vell, 1))).toContain(`+${String(marchingIn)}% from marching in`);
   });
 });
 
@@ -276,6 +330,34 @@ describe('order-targets.ts: the target field', () => {
     };
     expect(placeholderOf(field(king, 'Call to Arms'))).toBe('No owned humanoid provinces to raise');
   });
+  test("the Call to Arms note names Muster Rolls' chance of an Average company, as the turn rolls it (R-173)", () => {
+    // the report hands the field the qualities the turn's own rule gives the realm's discoveries (Muster Rolls: ag05)
+    stage('');
+    const king = { isKing: true };
+    const theNote = (theQualities: unknown) => {
+      g['currentReport'] = {
+        characters: [hero(king)],
+        kingdom: { alignment: 'Good' },
+        ownedProvinces: [{ id: 1, name: 'Ashford', race: 'Human', terrain: 'plains' }],
+        theQualitiesACallToArmsMayRaiseItsCompanyTo: theQualities,
+      };
+      return words(field(king, 'Call to Arms'));
+    };
+    const [theMusterRolls] = theQualitiesARealmsDiscoveriesMayRaiseACallToArmsAt({ discoveries: [{ id: 'ag05' }] });
+    const thePercent = `${String(Math.round((theMusterRolls?.theChance ?? 0) * 100))}%`;
+    expect(thePercent).toBe('40%');
+    const withMusterRolls = theNote([theMusterRolls]);
+    expect(withMusterRolls).toContain(`Ashford — raises a Green or ${String(theMusterRolls?.theQuality)} `);
+    expect(withMusterRolls).toContain(
+      `Free garrison unit of the province's native type: ${String(theMusterRolls?.theQuality)} ${thePercent} of the time, otherwise Green.`,
+    );
+    for (const without of [[], undefined]) {
+      const theWords = theNote(without);
+      expect(theWords).toContain('Ashford — raises a Green ');
+      expect(theWords).toContain("Free Green garrison unit of the province's native type.");
+      expect(theWords).not.toContain('of the time');
+    }
+  });
   test("the Perform Rite field: no site, and a saved offering's marks", () => {
     stage('');
     g['currentReport'] = {
@@ -334,6 +416,65 @@ describe('order-targets.ts: the target field', () => {
     );
     expect(hireField({}), 'a realm of no alignment').toBe(asTheRow);
     expect(hireField({ alignment: '' }), 'a realm of an empty alignment').toBe(asTheRow);
+  });
+  test("under Granaries the hire list and the Broker's hire choices say a hero's price and his wage after it (R-175)", () => {
+    // Lady Wren's Neutral realm holds Granaries (sd17), its base tax 40g; Brother Ash asks 3g to hire. The report hands
+    // the form the cuts the turn's own rule gives the realm, and the wage the turn charges is Early Winter's
+    // (discHeroWage), both read from the code the turn runs, never written out here.
+    stage('');
+    const theRealm = { discoveries: [{ id: 'sd17' }] };
+    const theCap = taxBonusCap(40);
+    const theReportsCuts = theCutsAndCeilingsARealmsHeroWageDiscoveriesMakeAndTheirRoom(
+      theRealm,
+      KC_ALIGNMENTS,
+      new Map(),
+      theCap,
+    );
+    const thePrice = 3;
+    const theWage = discHeroWage(theRealm, { alignment: 'Evil' }, thePrice, new Map(), theCap);
+    expect(theWage, 'Granaries cuts his wage').toBeLessThan(thePrice);
+    const theFields = (cuts: typeof theReportsCuts | null) => {
+      const king = { isKing: true };
+      g['currentReport'] = {
+        characters: [hero(king)],
+        kingdom: {
+          alignment: 'Neutral',
+          ...(cuts
+            ? {
+                theHeroWageDiscoveriesCutsAndTheirRoom: cuts.theCuts,
+                theHeroWageDiscoveriesCeilingsAndTheirRoom: cuts.theCeilings,
+              }
+            : {}),
+        },
+        provinceOrderData: {
+          7: {
+            availableHeroes: [
+              {
+                id: 21,
+                name: 'Brother Ash',
+                race: 'Human',
+                alignment: 'Evil',
+                locationName: 'Ashmere',
+                skills: {},
+                hireWage: thePrice,
+              },
+            ],
+          },
+        },
+      };
+      return [words(field({}, 'Hire Hero')), words(field(king, 'Broker'))];
+    };
+    const [theHireList, theBroker] = theFields(theReportsCuts);
+    const theFigures = `${String(thePrice)}g, then ${String(theWage)}g a turn`;
+    expect(theHireList).toContain(`Brother Ash (Human/Evil) — best: `);
+    expect(theHireList).toContain(` — ${theFigures} (`);
+    expect(theBroker).toContain(`Hire remotely: Brother Ash (Human/Evil) in Ashmere — `);
+    expect(theBroker).toContain(` — ${theFigures}`);
+    // without Granaries (a report that gives no cuts) the price is his wage, as before
+    for (const theWords of theFields(null)) {
+      expect(theWords).toContain(` — ${String(thePrice)}g/turn`);
+      expect(theWords).not.toContain(' a turn');
+    }
   });
   test("the Research forecast adds the Neutral scholars' points for a Neutral realm alone, its words as they were (B-06bs)", () => {
     stage('');
@@ -395,6 +536,84 @@ describe('order-targets.ts: the target field', () => {
     const m = field({}, 'Recruit Armies');
     expect(words(m)).toContain('Pikes (Veteran Pikes, 4g)');
     expect(String(m)).toContain('value="merc:3"');
+  });
+  test('the Pick Up field lists the garrison only of a province the realm holds (R-180)', () => {
+    // Ser Vell stands in Ashmere, where two companies stand on garrison. Held by his realm, the form offers both; held
+    // by another realm, it offers none and says why, as the turn refuses the order there
+    const theField = (owner: number) => {
+      const provinces = [{ id: 7, row: 0, col: 0, name: 'Ashmere', terrain: 'plains', owner }];
+      g['currentReport'] = {
+        playerIndex: 0,
+        characters: [hero()],
+        worldMeta: { cols: 1, rows: 1, provinces },
+        ownedProvinces: provinces.filter((p) => p.owner === 0).map((p) => ({ id: p.id })),
+        provinceOrderData: {
+          7: {
+            garrisonArmies: [
+              { type: 'Militia', quality: 'Average', unitName: 'Town Watch' },
+              { type: 'Spearmen', quality: 'Average', unitName: 'Gate Spears' },
+            ],
+          },
+        },
+      };
+      stage('');
+      const v = field({}, 'Pick Up Army', { target: '' });
+      const box = page.createElement('template');
+      box.innerHTML = String(v);
+      return {
+        boxes: [...box.content.querySelectorAll('input[type=checkbox]:not([value=all])')].map((b) =>
+          b.getAttribute('value'),
+        ),
+        says: placeholderOf(v),
+      };
+    };
+    expect(theField(0)).toEqual({ boxes: ['g:0', 'g:1'], says: '' });
+    expect(theField(1)).toEqual({
+      boxes: [],
+      says: 'Pick Up Army takes only the garrison of a province your realm holds, and your realm does not hold Ashmere',
+    });
+  });
+  test('a hand-over or a Disband that names a kind of company ticks the company the turn moves: the first of that name or kind (R-170)', () => {
+    // Ser Vell leads the Veteran "Iron Company" (Men-at-Arms) and a new Green company of Men-at-Arms with no name of its
+    // own, whose box carries its kind. A saved "Men-at-Arms" moves the first company whose name or kind matches: the
+    // Iron Company. Twice, it moves both. The box ticked is the company the turn moves.
+    const armies = [
+      { type: 'Men-at-Arms', quality: 'Veteran', unitName: 'Iron Company' },
+      { type: 'Men-at-Arms', quality: 'Green' },
+    ];
+    g['currentReport'] = { characters: [hero({ armies })] };
+    stage('');
+    const ticked = (action: string, target: string) => {
+      const box = page.createElement('template');
+      box.innerHTML = String(field({ armies }, action, { target }));
+      return [...box.content.querySelectorAll('input[type=checkbox]:not([value=all])')].map(
+        (b) => `${b.getAttribute('value') ?? ''}${b.hasAttribute('checked') ? '+' : ''}`,
+      );
+    };
+    expect({
+      handedOver: ticked('Leave/Transfer Army', 'Men-at-Arms'),
+      disbanded: ticked('Disband Army', 'Men-at-Arms'),
+      twice: ticked('Leave/Transfer Army', 'Men-at-Arms,Men-at-Arms'),
+      byName: ticked('Disband Army', 'Iron Company'),
+    }).toEqual({
+      handedOver: ['Iron Company+', 'Men-at-Arms'],
+      disbanded: ['Iron Company+', 'Men-at-Arms'],
+      twice: ['Iron Company+', 'Men-at-Arms+'],
+      byName: ['Iron Company+', 'Men-at-Arms'],
+    });
+    // ticking the nameless company's box on the form ticks the Iron Company, the one the turn moves on "Men-at-Arms"
+    stage(String(field({ armies }, 'Leave/Transfer Army', { target: '' })));
+    const boxes = [...page.querySelectorAll('#here input[type=checkbox]:not([value=all])')].filter(
+      (b) => b instanceof HTMLInputElement,
+    );
+    const theNameless = boxes[1];
+    if (theNameless) theNameless.checked = true;
+    vi.useFakeTimers();
+    T.updateLeaveTarget('h1', 0);
+    expect({
+      ticked: boxes.map((b) => `${b.value}${b.checked ? '+' : ''}`),
+      saved: (page.getElementById('po-target-h1-0') as HTMLInputElement | null)?.value,
+    }).toEqual({ ticked: ['Iron Company+', 'Men-at-Arms'], saved: 'Men-at-Arms' });
   });
   test('the Cast Spell rows of a school he practises this turn say so', () => {
     stage(

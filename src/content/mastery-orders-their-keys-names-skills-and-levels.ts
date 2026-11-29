@@ -47,3 +47,7 @@ export const THE_MASTERY_ORDERS = {
   chart_unknown: { key: 'chart_unknown', name: 'Chart the Unknown', skill: 'explorer', level: 7 },
   discover_ruin: { key: 'discover_ruin', name: 'Discover Lost Ruin', skill: 'explorer', level: 9 },
 } as const satisfies Readonly<Record<string, AMasteryOrder>>;
+
+/** The chance in a hundred that each wild beast a Wild Calling reaches answers it (an even chance), while the caller's
+ *  Druid has room to lead it: resolveWildCallingOrder rolls it, and the Druid 9 mastery line (MASTERY_UNLOCKS) says it. */
+export const THE_CHANCE_IN_A_HUNDRED_EACH_BEAST_ANSWERS_A_WILD_CALLING = 50;
