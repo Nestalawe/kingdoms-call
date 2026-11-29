@@ -36,7 +36,11 @@
 // realm's hero. Planted faults: in the PR (P1-08j7)
 // Since P1-23e (R-119): a Curse and a Charm at another realm's hero whose Invisibility holds are refused before the
 // roll, with a line naming no one (the cases); a realm that watches him by Clairvoyance still works its spell on him.
-// An Oratory refusal at another realm's hero named by a pre-order reference names him as R-119 has an order name him.
+// An Oratory at another realm's hero named by a pre-order reference is refused before the roll where his Invisibility
+// holds, and its refusal names him where it doesn't. The spell's mark is read once, for a charmed hero's refusal, the
+// check before the roll and the spell: a mark that names no hero finds none, so Oratory and Phantasmal Armies land on
+// their caster, never on the game's first hero (id 0); a mark of 0 still names him, and province 0; a hero named by a
+// pre-order reference standing elsewhere is refused before the roll.
 import fc from 'fast-check';
 import { describe, expect, test, vi } from 'vitest';
 import { CAST_SPELL_ORDER_CASES, LANDS, stageCase, type CastSpellOrderCase } from '../lib/cast-spell-order-cases.ts';
@@ -170,6 +174,14 @@ const at = (b: Board, skills: Record<string, number> = {}, s: Partial<HeroSpec> 
   hero(b, { player: 0, at: b.X, skills: { melee: 2, tactical: 2, march: 1, ...skills }, ...s });
 const rival = (b: Board, s: Partial<HeroSpec> = {}, skills: Record<string, number> = {}) =>
   at(b, skills, { player: 1, ...s });
+/** The game's first hero (id 0), stood as `at` stands a hero: the id a world's first hero has. */
+const theGamesFirstHero = (b: Board, skills: Record<string, number> = {}, s: Partial<HeroSpec> = {}) => {
+  const h = at(b, skills, s);
+  const where = must(b.G.world.provinces[h.location], 'where he stands');
+  where.characters = where.characters.map((id) => (id === h.id ? 0 : id));
+  h.id = 0;
+  return h;
+};
 const o = (action: string, target: string | number = '', extra: string | number = ''): Order => ({
   action,
   target: String(target),
@@ -335,6 +347,16 @@ describe('Cast Spell, called directly: the casting', () => {
     expect(lord.skills).toEqual({ melee: 1, tactical: 2, march: 1 });
   });
 
+  test("a charmed hero won't turn hostile magic on his lord's hero who is the game's first (id 0), named by his id", () => {
+    const b = fresh();
+    const lord = theGamesFirstHero(b, { melee: 1 }, { player: 1 });
+    const h = at(b, { psychic: 2 });
+    Object.assign(h, { _charmTempControl: true, _charmOriginalPlayer: 1 });
+    const order = rolls([], () => casts(b, h, 'Psychic Blast', '0'));
+    expect(textOf(b, h)).toContain(`${h.name} lets the Psychic Blast die on their lips`);
+    expect([!!order._castNotWorked, lord.skills]).toEqual([true, { melee: 1, tactical: 2, march: 1 }]);
+  });
+
   test("a charmed hero may still turn other spells on his lord's people, and hostile ones on another realm's", () => {
     const b = fresh();
     const h = at(b, { psychic: 4 });
@@ -359,8 +381,9 @@ describe('Cast Spell, called directly: the casting', () => {
     }
   });
 
-  // An Oratory refusal at another realm's hero named by a pre-order reference names him as R-119 has an order name him.
-  test("an Oratory refusal names the realm's own crown or none", () => {
+  // An Oratory at another realm's hero named by a pre-order reference: where his Invisibility holds, refused before the
+  // roll by R-119's check, with a line naming no one; else its refusal names him.
+  test("an Oratory at another realm's hero named by a pre-order reference finds no one where he is hidden, else names him", () => {
     const refusal = (hidden: boolean, watched: boolean) => {
       const b = fresh();
       const h = at(b, { psychic: 1 }, { player: 1 });
@@ -369,13 +392,13 @@ describe('Cast Spell, called directly: the casting', () => {
       if (watched) realm(b, 1)['_clairCharThisTurn'] = m.id;
       rolls([1], () => casts(b, h, 'Oratory', `charm_${String(m.id)}_via_${String(h.id)}_ph0`));
       const line = must(
-        linesOf(b, h).find((l) => l.text.includes('Oratory can only stir')),
+        linesOf(b, h).find((l) => l.text.includes('Oratory can only stir') || l.text.includes('finds no one')),
         'the refusal',
       ).text;
-      return line.includes(m.name) ? 'names him' : line.replace(h.name, 'Brann');
+      return line.includes(m.name) ? 'names him' : line.replaceAll(h.name, 'Brann');
     };
     expect(refusal(true, false)).toBe(
-      "Brann's Oratory can only stir their own realm's troops — the one it was aimed at serves another crown.",
+      'Brann looks for the one Oratory was to be worked upon, and finds no one; it is never worked, and costs Brann nothing.',
     );
     expect(refusal(true, true)).toBe('names him');
     expect(refusal(false, false)).toBe('names him');
@@ -386,6 +409,56 @@ describe('Cast Spell, called directly: the casting', () => {
     const h = at(b, { psychic: 1 });
     rolls([1], () => casts(b, h, 'Oratory', `hired_99999_via_${String(h.id)}_ph0`));
     expect(textOf(b, h)).toContain(`lifts their own troops`);
+  });
+
+  // A mark that names no hero finds none, so the spells that read it as the caster himself land on him; the game's
+  // first hero (id 0) is found only where the mark names him.
+  test("an Oratory that names no hero stirs the caster's own troops, not the game's first hero of another realm", () => {
+    const b = fresh();
+    const king = theGamesFirstHero(b, {}, { king: true, troops: 2 });
+    const h = rival(b, { troops: 2 }, { psychic: 1 });
+    const order = rolls([1], () => casts(b, h, 'Oratory', ''));
+    expect(textOf(b, h)).toContain(
+      `${h.name}'s stirring Oratory lifts their own troops — every army travelling with ${h.name} fights one quality level higher this turn.`,
+    );
+    expect([h['_oratoryBoost'], king['_oratoryBoost'], !!order._castNotWorked]).toEqual([1, undefined, false]);
+  });
+
+  test("in the realm of the game's first hero, a spell that names no hero lands on its caster, not on him", () => {
+    const b = fresh();
+    const beside = theGamesFirstHero(b, {}, { troops: 2 });
+    const h = at(b, { psychic: 1 }, { troops: 2 });
+    rolls([1], () => casts(b, h, 'Oratory', ''));
+    expect
+      .soft([h['_oratoryBoost'], beside['_oratoryBoost']], 'Oratory: the caster, then hero 0 beside him')
+      .toEqual([1, undefined]);
+    const b2 = fresh();
+    const away = theGamesFirstHero(b2, {}, { at: ring1(b2, 0), troops: 2 });
+    const m = at(b2, { illusory: 1 }, { troops: 10 });
+    rolls([1], () => casts(b2, m, 'Phantasmal Armies', ''));
+    expect(textOf(b2, m)).not.toContain('beyond its reach');
+    expect(
+      [(m['_phantoms'] as Unit[] | undefined)?.length, away['_phantoms']],
+      'Phantasmal Armies: the caster, then hero 0 away',
+    ).toEqual([1, undefined]);
+  });
+
+  test('a province mark of 0 still names province 0, the first of the map, from a province beside it', () => {
+    const b = fresh();
+    const first = must(b.G.world.provinces[0], 'province 0');
+    const beside = must(b.nbrs(first)[0], 'a neighbour of province 0');
+    const h = at(b, { elemental: 1 }, { at: beside });
+    rolls([1], () => casts(b, h, 'Earthquake', '0'));
+    expect([first.id, first['_earthquakeNoTax'], beside['_earthquakeNoTax']]).toEqual([0, b.G.turn, undefined]);
+  });
+
+  test("a hero of his realm named by a pre-order reference and standing elsewhere is refused before the roll, as R-119's check has it", () => {
+    const b = fresh();
+    const h = at(b, { psychic: 1 }, { troops: 2 });
+    const f = at(b, {}, { at: ring1(b, 0), troops: 2 });
+    const order = rolls([1], () => casts(b, h, 'Oratory', `hired_${String(f.id)}_via_${String(h.id)}_ph0`));
+    expect(textOf(b, h)).toContain(`${h.name} looks for ${f.name} to work Oratory upon, and finds them gone`);
+    expect([!!order._castNotWorked, h['_oratoryBoost'], f['_oratoryBoost']]).toEqual([true, undefined, undefined]);
   });
 
   test('a mastery spell worked last turn may be worked again this turn', () => {
@@ -1156,13 +1229,13 @@ describe('Cast Spell, called directly: the details', () => {
     expect(textOf(b, h)).toContain('no fallen hero you know of lies in');
   });
 
-  test('Charm aimed by a pre-order reference at a hero standing elsewhere finds nobody here', () => {
+  test('Charm aimed by a pre-order reference at a hero standing elsewhere finds him gone before the roll', () => {
     const b = fresh();
     const w = at(b, {}, { player: null, at: ring1(b, 0) });
     const h = at(b, { psychic: 2 });
-    rolls([1], () => casts(b, h, 'Charm', `charm_${String(w.id)}_via_${String(h.id)}_ph0`));
-    expect(textOf(b, h)).toContain(`Charm: no valid target hero stands in ${b.X.name} this phase.`);
-    expect(w.player).toBe(null);
+    const order = rolls([1], () => casts(b, h, 'Charm', `charm_${String(w.id)}_via_${String(h.id)}_ph0`));
+    expect(textOf(b, h)).toContain(`${h.name} looks for ${w.name} to work Charm upon, and finds them gone`);
+    expect([w.player, !!order._castNotWorked]).toEqual([null, true]);
   });
 
   test("Charm: last turn's immunity is cleared even when the Charm is then resisted", () => {

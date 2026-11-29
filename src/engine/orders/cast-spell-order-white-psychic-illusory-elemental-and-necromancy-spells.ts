@@ -55,6 +55,15 @@ import type {
 // the spell's slug in a typed table (plan P1-19z); the Charm's backlash is there too, with the psychic spells. The order
 // takes the turn's context first (src/engine/turn/context.ts), then the values processOrder worked out before it that it
 // reads, in the order processOrder declares them.
+/** The id of the hero a spell's mark names: the hero a pre-order reference names (a hero hired, raised or
+ *  charmed this turn; -1 for one nobody knows), else the id the mark spells out; -1 for a mark that names no hero (an
+ *  empty one), so a spell that reads no mark as the caster himself lands on him, never on the game's first hero (id 0). */
+function theIdOfTheHeroASpellsMarkNames(G: TheStateAsTheCastReadsIt, extra: string | null | undefined): number {
+  if (isPreOrderRef(extra)) return (orderCharRef(G, extra) ?? { id: -1 }).id;
+  const theIdItSpellsOut = parseInt(String(extra));
+  return Number.isInteger(theIdItSpellsOut) ? theIdItSpellsOut : -1;
+}
+
 // Cast Spell: the casting limits, the cast chance and its roll, then the spell, school by school (a spell item's Use Item arrives here as a cast).
 export function resolveCastSpellOrder(
   turnContext: TurnContext,
@@ -73,6 +82,8 @@ export function resolveCastSpellOrder(
   if (!servesARealm(c)) throw new TypeError('a hero who serves no realm casts a spell');
   // the spells' rows by any name (the key "undefined" for none, as JavaScript reads it)
   const spellDefs: Readonly<Partial<Record<string, ASpellAsTheCastReadsIt>>> = SPELL_DEFS_P;
+  // the hero the spell's mark names, read once: for a charmed hero's refusal, the check before the roll and the spell
+  const extraId = theIdOfTheHeroASpellsMarkNames(G, extra);
   // target = spell name, extra = target province id or character id (if needed)
   const spellName = _itemCast ? _itemCast.spell : target;
   const spellDef = spellDefs[String(spellName)];
@@ -100,7 +111,7 @@ export function resolveCastSpellOrder(
   // rule as Encounter) — refused BEFORE the cast is even attempted, so it costs no casting
   // slot. Other realms' heroes: as normal. Which spells: the spells' registry (plan P1-19y).
   if (c._charmTempControl && c._charmOriginalPlayer != null && aCharmedHeroWillNotTurnThisSpellOnHisLord(spellName)) {
-    const _lordChar = G.characters.find((ch) => ch.alive && ch.id === (parseInt(String(extra)) || -1));
+    const _lordChar = G.characters.find((ch) => ch.alive && ch.id === extraId);
     if (_lordChar?.player === c._charmOriginalPlayer) {
       emit(turnContext, {
         type: 'system',
@@ -266,12 +277,9 @@ export function resolveCastSpellOrder(
   // they aimed at has left the province — most often a general on Defend who rode out to a
   // threatened neighbour at the top of the phase, before any order resolved.
   if (theMarkOfThisSpellMustStandInTheProvince(spellName)) {
-    const _tid = parseInt(String(extra));
-    const _t = Number.isInteger(_tid)
-      ? (asItsGuardReadsIt<readonly (AHeroAsTheCastMarksHim | null | undefined)[]>(G.characters) ?? []).find(
-          (ch) => ch?.alive && ch.id === _tid,
-        )
-      : null;
+    const _t = (asItsGuardReadsIt<readonly (AHeroAsTheCastMarksHim | null | undefined)[]>(G.characters) ?? []).find(
+      (ch) => ch?.alive && ch.id === extraId,
+    );
     // R-119: a mark whose Invisibility holds is found by no other realm's spell: refused before the roll, as a mark
     // gone from the province is, with a line that names no one (nor where he stands)
     if (_t && isHiddenByInvisibilityFrom(turnContext, _t, c.player)) {
@@ -380,10 +388,10 @@ export function resolveCastSpellOrder(
   if (school === 'necromancy') TM(c).darkCasts = (TM(c).darkCasts || 0) + 1; // TITLE MERIT: Deathpriest
   // Resolve spell effect
   const fn = spellDef.fn;
-  // a pre-order hero named as the target of a friendly spell resolves to their real id; a
-  // synthetic id used to parse as NaN → 0 and aimed the spell at character 0 (2026-09-23).
-  const extraId = isPreOrderRef(extra) ? (orderCharRef(G, extra) ?? { id: -1 }).id : parseInt(String(extra)) || 0;
-  const targetProv = extraId >= 0 && G.world.provinces[extraId] ? G.world.provinces[extraId] : prov;
+  // the province a spell's mark names; a mark that names none still finds province 0 (KD-547)
+  const theProvincesId = isPreOrderRef(extra) ? extraId : parseInt(String(extra)) || 0;
+  const targetProv =
+    theProvincesId >= 0 && G.world.provinces[theProvincesId] ? G.world.provinces[theProvincesId] : prov;
   const targetChar = G.characters.find((ch) => ch.alive && ch.id === extraId);
   // THIEF L9 Vanish: a vanished character cannot be reached by ANY hostile spell for the rest
   // of the turn.
