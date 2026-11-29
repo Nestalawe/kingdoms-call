@@ -8,9 +8,10 @@
 Home of the Wild gives Creature companies ×1.5 in forest and jungle when their realm is Druidic, or when the hero who
 leads them is. Example: Sir Bram, a Druidic hero hired by a Good realm, leads Great Bears in the Elder Wood; they fight
 ×1.5, as they would under a Druidic king. A garrison with no hero has only its realm's creed
-([R-164](R-164-a-garrison-with-no-hero-fights-with-its-realms-rules.md)). The battle does this today.
+([R-164](R-164-a-garrison-with-no-hero-fights-with-its-realms-rules.md)). The battle does this today for a hero's host; the
+garrison's part comes with R-164.
 
 **Note:** The rulebook, the intro, the report and the join form say that a Druidic hero brings it to the Creatures
-he leads, in any realm. The garrison's part is R-164's, built with it.
+he leads, in any realm.
 
 In the maintainers' words: "(1)"
