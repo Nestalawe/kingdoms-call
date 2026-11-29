@@ -10,7 +10,8 @@
 // - resolveStalledBattles, staged: nothing to resume; a contest between realms now at peace lapses; a veiled host
 //   suspends it; a lone host secures unowned or enemy ground but never an ally's; an enemy garrison still to be beaten;
 //   two warring hosts fight once each, the invader spending a point; a neutral guard pressed again, and an attacker
-//   repelled by it who retreats or is pinned.
+//   repelled by it who retreats or is pinned. On a third realm's land the winner, either side, leaves it to its owner
+//   (R-165, the battle stood in).
 // - resolveUnitGainInProvince, staged: nothing to settle; an ally's or a neutral realm's province is not taken; empty
 //   ground is taken at once (and remembered when it was a realm's); a host a Defend general would answer waits for
 //   the Defend step, once; an enemy garrison is stormed; a leaderless neutral garrison fights on.
@@ -627,10 +628,8 @@ describe('war fronts and enemy stand-offs', () => {
     resolveWarFronts(b.tc, 0);
     const text = allText(b);
     expect(text).toMatch(/⚔ War has come to .* have stood on the same ground since the season opened/);
-    expect([c._foughtStalledBattlePhase, d._foughtStalledBattlePhase]).toEqual([0, 0]);
-    // Not checked: who holds the province afterwards. resolveWarFronts' comment says it stays with its owner, but the
-    // stalled-battle sweep it calls gives it to the winner when no enemy of his is left, even an ally's or a neutral
-    // realm's province (found in P1-08i3, parked: its own PR).
+    // whoever wins, the province stays with its owner (R-165)
+    expect([c._foughtStalledBattlePhase, d._foughtStalledBattlePhase, b.X.owner]).toEqual([0, 0, 2]);
   });
 });
 
@@ -1223,6 +1222,31 @@ describe('a stalled battle, in the lines no game reaches (resolveStalledBattles,
     });
     resolveStalledBattles(b.tc, PH);
     expect([b.X.owner, b.X['_evilConqTurn']]).toEqual([0, b.G.turn]);
+  });
+  // R-165: Varn (realm 1) and Lady Wren (realm 0) are at war; their hosts fight on Highmere, Queen Isolde's (realm 2:
+  // Wren's ally, at peace with Varn). Whoever wins, and the loser's host is gone, Highmere stays Isolde's, as a lone
+  // survivor there already leaves it.
+  test.each([
+    ['Varn wins', 1],
+    ['Lady Wren wins', 0],
+  ])("on a third realm's land the winner of the stand-off leaves the province to its owner (%s)", (_who, winner) => {
+    const b = fresh();
+    b.own(b.X, 2);
+    const wren = hero(b, { player: 0, at: b.X, troops: 6, quality: 'Elite', land: 2 });
+    const varn = hero(b, { player: 1, at: b.X, troops: 1, quality: 'Green', land: 2 });
+    b.X._battleUnresolved = true;
+    // Wren's is the stronger host, so she attacks: she wins when Wren is the winner
+    aBattle(winner === 0, (...a: unknown[]) => {
+      (a[winner === 0 ? 2 : 1] as Character).armies = [];
+    });
+    resolveStalledBattles(b.tc, PH);
+    expect([
+      b.X.owner,
+      b.G.players[2]?.provinces.includes(b.X.id),
+      b.G.players[winner]?.provinces.includes(b.X.id),
+      (winner === 0 ? varn : wren).armies.length,
+      allText(b).includes(`secures ${b.X.name}`),
+    ]).toEqual([2, true, false, 0, false]);
   });
 });
 

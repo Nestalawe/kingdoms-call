@@ -36,6 +36,19 @@ import type { AFactNotForOneRealmAlone } from '../turn/events-and-their-audience
 // side is destroyed or manages to break away. Covers neutral-guard and player-vs-player battles
 // alike. Provinces are flagged with _battleUnresolved by the combat code above.
 
+/**
+ * Whether a realm's host left alone on a contested province may take it: ground nobody owns, its own, or its enemy's.
+ * An ally's or a neutral realm's province stays with its owner, whoever won there (R-165): the lone survivor and the
+ * winner of a stalled battle both ask this.
+ */
+function aHostLeftAloneThereMayTakeTheProvince(
+  turnContext: TurnContext,
+  realm: number | null,
+  prov: ProvinceInABattle,
+) {
+  return prov.owner == null || prov.owner === realm || areEnemies(turnContext, realm, prov.owner);
+}
+
 export function resolveStalledBattles(
   turnContext: TurnContext,
   ph: number,
@@ -518,7 +531,11 @@ export function resolveStalledBattles(
           phase: ph,
           province: prov.id,
         });
-      } else if (!enemyStillHere && prov.owner !== winner.player) {
+      } else if (
+        !enemyStillHere &&
+        prov.owner !== winner.player &&
+        aHostLeftAloneThereMayTakeTheProvince(turnContext, winner.player, prov)
+      ) {
         G.players.forEach((p, pi) => {
           if (pi !== winner.player) {
             const i = p.provinces.indexOf(prov.id);
@@ -570,7 +587,7 @@ export function resolveStalledBattles(
     if (!lone) throw new TypeError("Cannot read properties of undefined (reading 'player')"); // (a force is here)
     // a lone survivor may only take ground from an ENEMY (or no one): an ally's or a neutral
     // realm's province is not his to seize, and an enemy's standing garrison must still be beaten
-    if (prov.owner != null && prov.owner !== lone.player && !areEnemies(turnContext, lone.player, prov.owner)) return;
+    if (!aHostLeftAloneThereMayTakeTheProvince(turnContext, lone.player, prov)) return;
     if (
       prov.owner != null &&
       prov.owner !== lone.player &&
