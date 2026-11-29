@@ -307,7 +307,7 @@ export const ALIGNMENT_ABILITIES = {
     },
   },
   // a Druidic realm's Home of the Wild: its Creature units fight at a factor in forest and jungle, each rounded; a
-  // Druidic commander brings it to any realm's Creatures he leads (P1-19au2)
+  // Druidic commander brings it to any realm's Creatures he leads (P1-19au2; R-193)
   'home-of-the-wild': {
     howItIsUsed: 'always on',
     alignment: 'Druidic',
@@ -315,10 +315,10 @@ export const ALIGNMENT_ABILITIES = {
       theStrengthOfACreature: {
         value: 1.5,
         writtenAs: 'as a multiplier',
-        inItsCreedsSection: 'Home of the Wild: in forest and jungle your Creature armies fight at {N}',
-        inTheIntrosTable: 'Creatures fight {N} in forest and jungle',
-        inTheReportsSummary: 'your Creature armies fight at {N} strength',
-        inTheJoinForm: 'Creature armies fight at {N} in forest and jungle',
+        inItsCreedsSection: 'Home of the Wild: in forest and jungle your Creature armies fight at {N}, and so do the Creatures a Druidic hero leads in any realm',
+        inTheIntrosTable: 'Creatures fight {N} in forest and jungle, and so do the Creatures a Druidic hero leads in any realm',
+        inTheReportsSummary: 'your Creature armies fight at {N} strength, and so do the Creatures a Druidic hero leads in any realm',
+        inTheJoinForm: 'Creature armies fight at {N} in forest and jungle, and so do the Creatures a Druidic hero leads in any realm',
       },
     },
   },
