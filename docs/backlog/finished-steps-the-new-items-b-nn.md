@@ -161,7 +161,7 @@ built early as Run A's overflow, B-17ap, B-17ar, and Run B's parts as they finis
 - B-17h1: #924 The bots plan their treaties from their own realm's report (a peace offered with this turn's orders waits for next turn's report)
 - B-17h3: #925 A bot's grudge begins the turn after a king declares war on it (and the bots declare once a turn, not again after the phases)
 - B-17i1: #926 The bots weigh a rival's gold and discoveries from their own realm's report (a treasury only from the Vaultkeeper's board, and no rival realm's discoveries)
-- B-17i2: #PRNUM The bots judge a rival's heroes from their own realm's report (his skills as spied or assumed, at full health with no temper and the automatic plan, his Druid and items only as spied, and no standings before turn 5)
+- B-17i2: #927 The bots judge a rival's heroes from their own realm's report (his skills as spied or assumed, at full health with no temper and the automatic plan, his Druid and items only as spied, and no standings before turn 5)
 
 ## The other new items
 
