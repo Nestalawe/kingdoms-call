@@ -52,7 +52,8 @@ turn's start gave such a copy its name's power and words; the fix stops that, bu
 3. **Restore, and tell the realm in its report** which item changed back, and to what.
 
 *Assessment:* (1): such a copy can only be in a game begun before 25 September, and each now does what its name and
-words say; (2) gives back the power the realm had, but changes a hero's item a second time, and (3) also names it. *Example:* Sir Aldric's Riveted Mail stopped the first blow each fight; since 28 November
-it gives the second wind, and its words say so.
+words say; (2) gives back the power the realm had, but changes a hero's item a second time, and (3) also names it.
+*Example:* Sir Aldric's Riveted Mail stopped the first blow each fight; since 28 November it gives the second wind,
+and its words say so.
 
 *Touches:* R-153, R-149
