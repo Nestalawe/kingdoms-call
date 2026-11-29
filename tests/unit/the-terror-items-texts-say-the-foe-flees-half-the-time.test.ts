@@ -85,7 +85,7 @@ describe("each terror item's texts say how often the foe flees, and the shaken f
  *  and Melee 2. */
 function aFoe(who: 'a hero' | 'a guardian'): AFighterInAPersonalCombat {
   const guardian = pcMonsterCombatant({ name: 'Made-up Mole', hp: 20, melee: 2 });
-  return (who === 'a hero' ? { ...guardian, neverFlees: false } : guardian);
+  return who === 'a hero' ? { ...guardian, neverFlees: false } : guardian;
 }
 
 /** The item used on the foe, the die pinned at `r`: whether he fled, and his penalty to hit. */
