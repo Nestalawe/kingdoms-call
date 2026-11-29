@@ -1,6 +1,7 @@
-// ── The orders a hero gives in a season, and the hit points he has when his maximum is not written ────
-// Two plain numbers the bots (and the engine's own code) write as bare literals. One home each, in a leaf module
-// (it imports nothing), so the engine and the bots can both import them.
+// ── The orders a hero gives in a season ────
+// A plain number the bots (and the engine's own code) write as a bare literal. (The hit points a hero had when no
+// maximum was written on him went with R-194: a hero always has his maximum; the file keeps its name.) One home, in a leaf
+// module (it imports nothing), so the engine and the bots can both import it.
 
 /** A hero gives five orders a season, one a phase: the length of every order list, and the phases a plan fills. */
 export const THE_ORDERS_A_HERO_GIVES_IN_A_SEASON = 5;
@@ -10,7 +11,3 @@ export const THE_PHASES_OF_A_SEASON: readonly number[] = Array.from(
   { length: THE_ORDERS_A_HERO_GIVES_IN_A_SEASON },
   (_, phase) => phase,
 );
-
-/** The hit points a hero has when no maximum is written on him (`maxHp` missing or 0): 20 is the bots' and the
- *  engine's fallback today, pending question 178 (a new hero starts at 15). */
-export const THE_HIT_POINTS_A_HERO_HAS_WHEN_HIS_MAXIMUM_IS_NOT_WRITTEN = 20;

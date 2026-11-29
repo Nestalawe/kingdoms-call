@@ -61,7 +61,7 @@ interface AHeroAsTheTelemetryReadsHim {
   readonly killedThisTurn?: boolean | undefined;
   readonly location?: number | null | undefined;
   readonly hp?: number | undefined;
-  readonly maxHp?: number | undefined;
+  readonly maxHp: number;
   readonly skills?: Readonly<Partial<Record<string, number>>> | null | undefined;
   readonly armies?: readonly (AUnitAsTheSnapshotReadsIt | null | undefined)[] | null | undefined;
   readonly items?: readonly ({ readonly name: string } | null | undefined)[] | null | undefined;

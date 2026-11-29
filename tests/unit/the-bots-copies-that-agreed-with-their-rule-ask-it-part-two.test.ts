@@ -1,8 +1,9 @@
-// B-17m: the bots' copies of the Defend zone, the default hit points and the season's five orders, which agreed with
-// their rules, ask the rule or one named number. The Defend zone (`botZoneOf`) is the set the rule `inDefendZone` gives
-// a hero holding the post in a province: the old copy's six steps (`botNeighbourProv`) are the oracle. The two numbers
-// are pinned where the engine's own code writes them. (The infiltration's reach and a neutral province's defence by tax
-// are in the tests of their own: the reach stays, a copy that differs; the tax guess is in the battle estimate's.)
+// B-17m: the bots' copies of the Defend zone and the season's five orders, which agreed with their rules, ask the
+// rule or one named number (the default of 20 hit points they had went with R-194: a hero always has his maximum).
+// The Defend zone (`botZoneOf`) is the set the rule `inDefendZone` gives a hero holding the post in a province: the old
+// copy's six steps (`botNeighbourProv`) are the oracle. The number is pinned where the engine's own code writes it.
+// (The infiltration's reach and a neutral province's defence by tax are in the tests of their own: the reach stays, a
+// copy that differs; the tax guess is in the battle estimate's.)
 //
 // Level 1 (unit): `botZoneOf` called on a synthetic map of two widths, each input pinned (the map's columns, rows and
 // provinces; no dice, no world generation): it holds under any KC_SEED.
@@ -10,10 +11,7 @@ import '../lib/the-whole-engine.ts';
 import { describe, expect, test } from 'vitest';
 import { botNeighbourProv } from '../../src/engine/bots/intel.ts';
 import { botZoneOf } from '../../src/engine/bots/specialists.ts';
-import {
-  THE_ORDERS_A_HERO_GIVES_IN_A_SEASON,
-  THE_HIT_POINTS_A_HERO_HAS_WHEN_HIS_MAXIMUM_IS_NOT_WRITTEN,
-} from '../../src/engine/rules-on-plain-values/the-orders-a-hero-gives-in-a-season-and-the-hit-points-he-has-when-his-maximum-is-not-written.ts';
+import { THE_ORDERS_A_HERO_GIVES_IN_A_SEASON } from '../../src/engine/rules-on-plain-values/the-orders-a-hero-gives-in-a-season-and-the-hit-points-he-has-when-his-maximum-is-not-written.ts';
 import type { GameState, Province } from '../../src/schemas/saved-game-state.ts';
 
 const aMap = (cols: number, rows: number) => {
@@ -64,9 +62,8 @@ describe('the Defend zone the bots plan on is the rule’s: the province and the
   });
 });
 
-describe('the two numbers the bots wrote as bare literals have one name each', () => {
-  test('a season holds five orders and a hero without a written maximum has twenty hit points', () => {
+describe('the number the bots wrote as a bare literal has one name', () => {
+  test('a season holds five orders', () => {
     expect(THE_ORDERS_A_HERO_GIVES_IN_A_SEASON).toBe(5);
-    expect(THE_HIT_POINTS_A_HERO_HAS_WHEN_HIS_MAXIMUM_IS_NOT_WRITTEN).toBe(20);
   });
 });

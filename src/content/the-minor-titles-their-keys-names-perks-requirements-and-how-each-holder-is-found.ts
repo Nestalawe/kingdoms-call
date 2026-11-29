@@ -19,8 +19,8 @@ export type AMinorTitlesArmyPerk = 'naturalist or beastmaster' | 'cavalier' | 'i
 export type HowTheHolderOfAMinorTitleIsFound =
   /** his trained level of the skill (0 to 9) */
   | { readonly theMeasure: 'his level of a skill'; readonly theSkill: string }
-  /** his maximum hit points, or these if none is written */
-  | { readonly theMeasure: 'his maximum hit points'; readonly theHitPointsOfAHeroWithNoneWritten: number }
+  /** his maximum hit points (a hero always has one: R-194) */
+  | { readonly theMeasure: 'his maximum hit points' }
   /** the heroes of other realms he has killed (his `duelKills`) */
   | { readonly theMeasure: 'the heroes of other realms he has killed' }
   /** the merits he has earned in play */
@@ -143,7 +143,7 @@ export const MINOR_TITLES = [
     name: 'The Colossus',
     perk: '+2 HP recovered when resting',
     req: 'Highest maximum HP.',
-    howTheHolderIsFound: { theMeasure: 'his maximum hit points', theHitPointsOfAHeroWithNoneWritten: 20 },
+    howTheHolderIsFound: { theMeasure: 'his maximum hit points' },
     theHitPointsItsHolderRecoversMoreWhenResting: 2,
   },
   {

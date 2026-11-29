@@ -128,7 +128,7 @@ export function newTurnWarAcademyInformantsDivineResurrectionGravesMercenariesWa
     if (!doARealmsDiscoveriesHealTheWounded(G.players[pi])) return;
     (asItsGuardReadsIt(G.characters) ?? []).forEach((c: Character | null | undefined) => {
       if (!c || !c.alive || c.player !== pi || asItsGuardReadsIt(c.hp) == null) return;
-      const mx = c.maxHp || 20;
+      const mx = c.maxHp;
       if (c.hp >= mx) return;
       const _rg = theHpARealmsDiscoveriesHealAWoundedHeroBy(G.players[pi], {
         isHeTheKing: Boolean(asItsGuardReadsIt(c.isKing)),
@@ -389,7 +389,7 @@ export function newTurnWarAcademyInformantsDivineResurrectionGravesMercenariesWa
   (asItsGuardReadsIt(G.characters) ?? [])
     .filter((c) => c.player === null && c.alive && !c._isNeutralGuard)
     .forEach((c) => {
-      c.hp = c.maxHp || c.hp;
+      c.hp = c.maxHp;
     });
   // (Per-turn battle flags are cleared AFTER the report loop — see below — so buildTurnReport and the
   // hadBattle map-marker derivation can still read which provinces saw fighting this turn.)

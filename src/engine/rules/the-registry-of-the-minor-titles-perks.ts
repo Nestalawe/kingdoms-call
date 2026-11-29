@@ -362,7 +362,7 @@ export function theMeasureAHeroIsHeldToForAMinorTitle(
     case 'his level of a skill':
       return theTrainedLevelOfASkill(c.skills?.[how.theSkill]);
     case 'his maximum hit points':
-      return c.maxHp || how.theHitPointsOfAHeroWithNoneWritten;
+      return c.maxHp;
     case 'the heroes of other realms he has killed':
       return Number(c.tm?.duelKills) || 0;
     case 'the merits he has earned':

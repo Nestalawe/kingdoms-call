@@ -163,7 +163,7 @@ export function workResurrect({ turnContext, G, c, ph, extra, prov, player }: Th
   // Revive — at full health, WITHOUT any possessions carried in life.
   deadHero.alive = true;
   TM(c).holyCasts += 1; // TITLE MERIT: Hierophant
-  deadHero.hp = deadHero.maxHp || 20;
+  deadHero.hp = deadHero.maxHp;
   deadHero.location = c.location;
   deadHero.killedThisTurn = false;
   deadHero._justDefeated = false;

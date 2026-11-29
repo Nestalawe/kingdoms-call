@@ -149,7 +149,7 @@ export function processOrder(
     action === THE_HERO_ORDERS.search.key &&
     o._botMinHp &&
     c.player != null &&
-    (asItsGuardReadsIt(c.hp) ?? (c.maxHp || 20)) < (c.maxHp || 20) * o._botMinHp
+    (asItsGuardReadsIt(c.hp) ?? c.maxHp) < c.maxHp * o._botMinHp
   ) {
     emit(turnContext, {
       type: 'explore',
@@ -167,7 +167,7 @@ export function processOrder(
     const _pv = G.world.provinces[c.location];
     const _f = _pv && (asItsGuardReadsIt(_pv.features) ?? [])[parseInt(o.target)];
     const _r = _f?._rumourOdds?.[c.player];
-    const _hpR = (asItsGuardReadsIt(c.hp) ?? (c.maxHp || 20)) / (c.maxHp || 20);
+    const _hpR = (asItsGuardReadsIt(c.hp) ?? c.maxHp) / c.maxHp;
     const _ok = !!(
       _r?.charId === c.id &&
       _r.turn === G.turn &&
