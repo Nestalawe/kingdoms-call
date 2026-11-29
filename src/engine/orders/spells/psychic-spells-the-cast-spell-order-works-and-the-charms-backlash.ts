@@ -1020,8 +1020,8 @@ export function workDominate({ turnContext, G, c, ph, prov, targetChar }: TheNam
 }
 /** What a fizzled Charm does (the Charm's row of the table): it may bring its intended victim down on the caster;
  *  moved as it was from resolveCastSpellOrder (plan P1-19z). */
-export function whenCharmFizzles({ turnContext, c, extra, G, prov }: TheNamesAFizzledCastIsHanded): void {
-  const _ct = G.characters.find((ch) => ch.alive && ch.id === (parseInt(String(extra)) || -1));
+export function whenCharmFizzles({ turnContext, c, extraId, G, prov }: TheNamesAFizzledCastIsHanded): void {
+  const _ct = G.characters.find((ch) => ch.alive && ch.id === extraId);
   if (_ct && _ct.player !== c.player && !_ct.isKing)
     charmBacklash(turnContext, prov, c, _ct, { kind: 'the Charm fizzled' });
 }
