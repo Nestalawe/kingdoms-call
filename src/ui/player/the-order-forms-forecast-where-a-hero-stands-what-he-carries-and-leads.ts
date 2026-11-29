@@ -1228,7 +1228,8 @@ function theCompaniesAPhasesOrdersAddToEachGarrison(
 }
 /** Whether a Pick Up takes up the garrison of the province `provId`: only where the report shows the realm holds it,
  *  as the turn takes it only in a province the hero's realm holds (R-180; the engine's
- *  aHeroMayGarrisonOrTakeUpTheGarrisonOf). */
+ *  aHeroMayGarrisonOrTakeUpTheGarrisonOf). It reads who holds the province from the report, so a province taken or lost
+ *  earlier in the same turn is judged as it stood at the turn's start. */
 export function aPickUpTakesTheGarrisonOf(report: TheReportAsTheFormsForecastsReadIt, provId: unknown): boolean {
   return (report.ownedProvinces ?? []).some((p) => p.id === provId);
 }
