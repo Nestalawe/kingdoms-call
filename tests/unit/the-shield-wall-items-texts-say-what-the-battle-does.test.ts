@@ -5,7 +5,7 @@
 // may retreat" (theBeatenForceMayRetreatByTheCommandersItems, read only by the battle against neutral guards), so an
 // item that gains or loses the effect is read here too. The battle's line says the whole host stands. A copy already in
 // a running game takes its row's words at the turn's start (the path R-153 built, its list of effects now naming the
-// rune's); a September Travelworn Surcoat, made then from another cloak, keeps its own (KD-551's true-copy rule).
+// rune's); a September Travelworn Surcoat, made then from another cloak, keeps its own (the true-copy rule, #902).
 //
 // Level 1 (unit): the battle's runner on plain values, the items in play, the line's words from its fact, then
 // migrateItemTiers, the save's upgrade pass that re-stamps the items by name at the head of every turn

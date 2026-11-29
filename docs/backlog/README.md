@@ -30,7 +30,7 @@ this (`tests/static/the-backlog-tracks-each-item-one-way.test.ts`).
   own. Its heading, under "The groups" of its file, says what it delivers and holds its decisions in force; its rows
   sit wherever the order puts them. A step with work of its own beside its rows gives that work a lettered row.
 - **Folded in:** a known defect that is the same fault as another row is no row of its own. That row's What names it
-  ("Folds in KD-012"), so the id still leads somewhere.
+  ("Folds in KD-145"), so the id still leads somewhere.
 - **Rescoping:** when a row has delivered part of what it says, the id keeps what was delivered, and goes to the
   finished list; the rest is a new row, with a new id.
 - **What:** what the row delivers. A row that must wait for another says so at its end ("After P1-16q").
@@ -81,9 +81,8 @@ The rebuild's tranches are done, so the rulings and the known defects come next 
 in its order, then [the rulings to build](the-rulings-decided-not-built.md) in their file's
 order. The rows on what a realm sees (KD-049, P1-23j, P1-23h, P1-23i, P1-23ag, P1-23bd, P1-23bg) wait for a
 maintainer's day, so they are not in this list. Each row, and why it is there, is in its file:
-1. P1-23y
-2. P1-23z
-3. P1-23aa
+1. P1-23z
+2. P1-23aa
 
 ## Not yet assessed
 

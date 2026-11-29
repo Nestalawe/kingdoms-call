@@ -12,7 +12,6 @@ test checks that each such ruling has its row
 | Id | What | Impact | Outcome | Size | Maintainer ✓ | Status | PR | Why here |
 |---|---|---|---|---|---|---|---|---|
 | P1-23i | [R-141](../rulings/R-141-illusory-terrain-fools-the-intelligence-report-and-the-order-forms-too.md): Illusory Terrain fools the intelligence report and the order forms too. Folds in KD-145. | Players: the spell's false land shows everywhere the map shows it | Phase 1 | Small | ✓ | ⬜ | | |
-| P1-23y | [R-151](../rulings/R-151-the-shield-wall-runes-text-says-what-the-battle-does.md): the Shield-Wall Rune's texts. Folds in KD-012. | Players: the texts say what the battle does; nothing changes in play | Phase 1 | Small | ✓ | ⬜ | | |
 | P1-23z | [R-152](../rulings/R-152-the-plus-three-tax-items-say-three-gold-each-tax-season.md): the four tax items' texts. Folds in KD-093. | Players: the texts say +3 gold each tax season; nothing changes in play | Phase 1 | Small | ✓ | ⬜ | | |
 | P1-23aa | [R-154](../rulings/R-154-the-terror-items-say-the-foe-flees-half-the-time.md): the terror items' texts. Folds in KD-090. | Players: the texts say the foe flees half the time; nothing changes in play | Phase 1 | Small | ✓ | ⬜ | | |
 | P1-23ab | [R-139](../rulings/R-139-the-rulebooks-footers-say-when-their-rules-last-changed.md): each rulebook's footer says when its rules last changed, from the history; touches `.github/` and needs staging. Folds in KD-123. | Players: each rulebook says when its rules last changed | Phase 1 | Medium | ✓ | ⬜ | | |
