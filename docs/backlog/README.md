@@ -72,7 +72,7 @@ It comes before the rest of the rulings, as a maintainer placed it on 28 Novembe
 Run B, which runs overnight (run34), as a maintainer answered on 30 November; its Runs C and D after the rulings. Each row, and why it is there,
 is in its file:
 1. B-17ap ([B-17's file](the-b-17-group-the-bots-improvement-machinery.md#before-run-b-the-count-counts-only-an-order-that-takes-effect))
-2. B-17g, B-17h1, B-17h2, B-17h3, B-17i1, B-17i2, B-17j1, B-17j2, B-17j3, B-17k1, B-17k2, B-17k3 (Run B, [B-17's file](the-b-17-group-the-bots-improvement-machinery.md#run-b-the-bots-read-only-what-their-realm-sees))
+2. B-17h1, B-17h2, B-17h3, B-17i1, B-17i2, B-17j1, B-17j2, B-17j3, B-17k1, B-17k2, B-17k3 (Run B, [B-17's file](the-b-17-group-the-bots-improvement-machinery.md#run-b-the-bots-read-only-what-their-realm-sees))
 
 ### 2. The first rulings and known defects
 

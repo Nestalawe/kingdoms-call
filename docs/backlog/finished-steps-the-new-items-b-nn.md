@@ -155,6 +155,7 @@ built early as Run A's overflow. Its open rows are in [the backlog](the-b-17-gro
 - The fix Run A found on the way, its known-defect row deleted: #892 The ability count reads the Terror doctrine's lines and righteous defence's own
 - B-17y: #893 The bots' inline judgement numbers in spellcraft.ts move into the weights file
 - B-17ar: #921 Run B's plan: the bots read only what their realm sees (its rows in parts, the answers of 30 November in their homes, KD-565 to KD-570)
+- B-17g: #922 The bots plan whom to face from their own realm's report (a hero cloaked last turn is out of their plan)
 
 ## The other new items
 
