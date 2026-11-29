@@ -12880,7 +12880,7 @@ export const SAGE_DISCOVERIES_P = [
     name: 'Admiralty',
     category: 'Human Heritage',
     race: 'Human',
-    desc: "Galleon Fleets of your realm cost 1g less upkeep each turn (never below 1g a unit), saving at most 5% of your realm's base tax income a turn in all.",
+    desc: "Galleon Fleets of your realm, and its old Corsair Fleets, cost 1g less upkeep each turn (never below 1g a unit), saving at most 5% of your realm's base tax income a turn in all.",
     effect: { kind: 'upkeep', delta: -1, types: ['Galleon Fleet', 'Corsair Fleet'], max: 1 },
   },
   {
