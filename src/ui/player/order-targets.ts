@@ -295,8 +295,10 @@ export function exploreQueuedBefore(charId: unknown, ph: number, provId: number 
 // of his Explorer as it counts (to 5), the share his worn items add (his card's, every Traveller's Cloak by its effect;
 // a report older than the field gives none: a forecast limit), and at March 6 or more 2% a company he leads (those he
 // leads as he marches in, after the earlier phases' orders and this phase's recruits and hand-overs: the Move note's
-// column, as the turn counts them: R-169); and sailing into a sea next to `provId` at Naval 6 leading ships, the 5% of
-// each coast beside it the voyage charts. Returns 0 if they do not move in during `upTo` phases.
+// column, as the turn counts them: R-169; its earlier phases' guesses, such as the graves a Skeletal Armies is expected
+// to raise, and not the summons the Move note names as uncounted: a forecast limit); and sailing into a sea next to
+// `provId` at Naval 6 leading ships, the 5% of each coast beside it the voyage charts. Returns 0 if they do not move in
+// during `upTo` phases.
 export function exploreMoveGainBefore(
   c: AHeroAsTheTargetFieldsReadHim,
   upToPhaseExclusive: number,
