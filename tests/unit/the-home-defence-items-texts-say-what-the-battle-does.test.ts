@@ -11,7 +11,7 @@
 // on a staged state holding old copies (each base item as it was dealt before P1-23x: its effect, desc, lore and tier
 // in play) in a hero's items and a lair's hoard. Not lower: the runner, the rows and the pass are the rule, the texts
 // and the re-stamp. No dice. The battle itself, at the capital and elsewhere, is
-// the-battles-items-no-matrix-game-carries-keep-their-values.test.ts.
+// tests/scenario/the-battles-items-no-matrix-game-carries-keep-their-values.test.ts.
 import '../lib/the-whole-engine.ts';
 import { describe, expect, test } from 'vitest';
 import { ALL_MAGIC_ITEMS_P } from '../../src/content/kingdoms-call-data.ts';
