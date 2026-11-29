@@ -11,8 +11,8 @@
 // - A hired hero's wage after a skill rise keeps his hire's alignment part and adds the skill premium.
 //
 // Level 1 (unit): the battle's runners and the wage's formula on plain values, the content's rows, the rulebooks (their
-// text as jsdom reads it), the player page's race blurbs and the Grand Heist resolver's source read as text. Not lower: the figures are the
-// runners' and the formula's, not a table's. No dice.
+// text as jsdom reads it), the player page's race blurbs and the Grand Heist resolver's source read as text. Not
+// lower: the figures are the runners' and the formula's, not a table's. No dice.
 import '../lib/the-whole-engine.ts';
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
