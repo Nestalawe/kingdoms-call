@@ -829,6 +829,18 @@ describe('Pick Up Army, called directly', () => {
     },
   );
 
+  test('“all” with no garrison in a province another realm holds is told the refusal, not that he finds none (R-180)', () => {
+    const b = fresh();
+    b.own(b.X, 1);
+    const h = at(b, { king: true });
+    b.X.garrisonArmies = [];
+    play(b, h, o('pickup_army', 'all'));
+    expect({ told: textOf(b, h), led: names(h.armies) }).toEqual({
+      told: `${h.name} cannot pick up the garrison of ${b.X.name} — your realm does not hold this province, and Pick Up Army takes only the garrison of a province your realm holds.`,
+      led: [],
+    });
+  });
+
   test('in a province no realm holds, the garrison stays too (R-180)', () => {
     const b = fresh();
     b.X.owner = null;
