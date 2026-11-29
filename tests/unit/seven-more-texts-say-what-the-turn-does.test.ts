@@ -6,7 +6,8 @@
 //   never fewer than the battle's least cap (two), half beyond it; as the battle-lines chapter says.
 // - Every garrison stands in the line as infantry, so each anchors it: the Town Watch isn't what anchors it.
 // - Woodland Skirmish acts only on the unit the Wardens meet: a Warden with nobody opposite gains nothing.
-// - Wild Calling: each beast answers on the even chance the order rolls, up to the caller's Druid room.
+// - Wild Calling: each beast answers on the even chance the order rolls, up to the caller's Druid room; a hero's
+//   beasts only from a realm at war with the caller's (or a hero of no realm).
 // - A successful Grand Heist trains Thief, and a failed one is a small chance, as the order's resolver does.
 // - A hired hero's wage after a skill rise keeps his hire's alignment part and adds the skill premium.
 //
@@ -19,6 +20,7 @@ import { createRequire } from 'node:module';
 import path from 'node:path';
 import { describe, expect, test } from 'vitest';
 import {
+  KC_A_HEROS_WAGE_IN_SERVICE,
   KC_THE_BATTLE_LINES_FACTORS_AND_LIMITS,
   KC_UNIT_CLASS,
   MASTERY_UNLOCKS,
@@ -131,10 +133,20 @@ describe('Woodland Skirmish', () => {
 });
 
 describe('Wild Calling', () => {
-  test("the Druid 9 line gives each beast the order's chance, up to the caller's Druid room", () => {
+  const resolver = read('src/engine/orders/realm-works-orders-consecration-muster-broker-the-wild-and-grand-design.ts')
+    .split('export function resolveWildCallingOrder')[1]
+    ?.split('\nexport function ')[0];
+  test("the order rolls the named chance, and takes a hero's beasts only from a realm at war with the caller", () => {
     expect(THE_CHANCE_IN_A_HUNDRED_EACH_BEAST_ANSWERS_A_WILD_CALLING).toBe(50);
+    expect(resolver).toContain('d100() <= THE_CHANCE_IN_A_HUNDRED_EACH_BEAST_ANSWERS_A_WILD_CALLING');
+    expect(resolver).toContain('_wcSift(prov.neutralDefenders, null)');
+    expect(resolver).toContain('if (o.player === c.player) return;');
+    expect(resolver).toContain('if (o.player != null && !areEnemies(turnContext, c.player, o.player)) return;');
+  });
+  test("the Druid 9 line says whose beasts answer, on the order's chance, up to the caller's Druid room", () => {
     const line = MASTERY_UNLOCKS.druid[9];
-    expect(line).toContain('each wild (Creature or Monster) unit');
+    expect(line).toContain("each wild (Creature or Monster) unit in the province you stand in that doesn't serve you");
+    expect(line).toContain("a hero's host only if he serves no realm or his realm is at war with yours");
     expect(line).toContain('an even chance');
     expect(line).toContain('as many as your Druid has room to lead');
     expect(line).not.toContain('a whole wild');
@@ -174,7 +186,10 @@ describe("a hired hero's wage after a skill rise", () => {
     );
     expect(text).toContain("a hired hero's keeps the alignment part of his hire price and adds the skill premium");
   });
-  test('the introduction says a hired hero adds his alignment part', () => {
-    expect(words(THE_INTRO)).toContain('a hired hero also keeps the alignment part of his hire price');
+  test('the introduction gives the sum the turn gives: the alignment part, plus the table less its first gold', () => {
+    const { theGoldTheSkillPremiumTakesOff } = KC_A_HEROS_WAGE_IN_SERVICE;
+    expect(words(THE_INTRO)).toContain(
+      `a hired hero pays the alignment part of his hire price plus the table's figure less ${IN_WORDS[theGoldTheSkillPremiumTakesOff] ?? ''} gold (hired at ${String(hired)}g with 16 levels, he pays ${String(theAlignmentPart)} + ${String(theTables)} − ${String(theGoldTheSkillPremiumTakesOff)} = ${String(atSixteen)}g)`,
+    );
   });
 });

@@ -340,7 +340,7 @@ export const MASTERY_UNLOCKS = {
     6: 'Creature and Monster units you lead cost half to recruit and draw half wages.',
     7: 'New order — Awaken Grove: raise a temporary Creature host from a forest or jungle you hold.',
     8: 'Creature and Monster units you lead fight one experience tier higher in every battle.',
-    9: 'New order — Wild Calling: each wild (Creature or Monster) unit in the province you stand in that serves another turns to your side on an even chance, as many as your Druid has room to lead.',
+    9: "New order — Wild Calling: each wild (Creature or Monster) unit in the province you stand in that doesn't serve you (a hero's host only if he serves no realm or his realm is at war with yours) turns to your side on an even chance, as many as your Druid has room to lead.",
   },
   explorer: {
     6: 'On entering a province you automatically spot one random undiscovered lair.',

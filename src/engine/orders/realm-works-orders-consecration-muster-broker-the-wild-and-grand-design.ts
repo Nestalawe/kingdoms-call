@@ -146,8 +146,8 @@ export function resolveWildCallingOrder(
   const primalDefs: Readonly<Partial<Record<string, object>>> = PRIMAL_ARMY_DEFS_P;
   // ── WILD CALLING ── every primal creature or monster in this province that does not
   // already serve you — a neutral primal host, an enemy commander's beasts, or unled garrison
-  // beasts — has a 50% chance to defect and fall in behind the caller. Humanoid troops,
-  // fleets, machines and the walking dead are deaf to it.
+  // beasts — defects on THE_CHANCE_IN_A_HUNDRED_EACH_BEAST_ANSWERS_A_WILD_CALLING (an even chance) and falls in
+  // behind the caller. Humanoid troops, fleets, machines and the walking dead are deaf to it.
   if (skillLevel(c, 'druid') < THE_MASTERY_ORDERS.wild_calling.level) {
     emit(turnContext, {
       type: 'system',
