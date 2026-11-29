@@ -3,7 +3,7 @@
 - **Decided:** 2026-11-27, a maintainer
 - **Status:** Confirmed
 - **Source:** A maintainer's answer to #847's review, 27 November: the Stone's text says the undead (skeletal
-  companies) are not promoted, as the game does. Question 168 (2026-11-27): does a Philosopher's Stone already found take the Stone's new words, and its power too? Answer: option 3, the words and the power, re-stamped, as the Ring's and the Helm's are; the maintainers' answer of 28 November. Built in #897.
+  companies) are not promoted, as the game does. Question 168 (2026-11-27): does a Philosopher's Stone already found take the Stone's new words, and its power too? Answer: option 3, the words and the power, re-stamped, as the Ring's and the Helm's are; the maintainers' answer of 28 November. Built in #898.
 - **Enforced by:** [`the-philosophers-stones-text-says-the-skeletal-companies-are-left-out`](../../tests/unit/the-philosophers-stones-text-says-the-skeletal-companies-are-left-out.test.ts), [`every-copy-of-the-philosophers-stone-takes-its-rows-power-and-words`](../../tests/unit/every-copy-of-the-philosophers-stone-takes-its-rows-power-and-words.test.ts), [`item-and-army-orders-in-a-whole-turn`](../../tests/scenario/item-and-army-orders-in-a-whole-turn.test.ts) (an old Stone worked the turn it is re-stamped)
 
 Worked with a Use Item order, the Philosopher's Stone raises every company of its realm one quality tier, led or in a
