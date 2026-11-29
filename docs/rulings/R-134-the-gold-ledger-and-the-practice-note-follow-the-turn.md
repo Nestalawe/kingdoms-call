@@ -8,8 +8,8 @@
 The note under a Practice Skill order quotes the chance the turn rolls when a hero practises alone, by the turn's own
 rule: the base chance for the level he holds, plus his realm's practice discoveries, and ×1.5 for a Human of a Human
 realm (the note says so). At level 5 or more the note says no roll is made: practice raises a skill only to level 5.
-The treasury ledger counts gold as the turn spends it: the Host-Leader's 1g off each company in his column where the
-report names him (his titles shown, once the titles are public), a Druid 6 recruiter's half price for a beast, half
+The treasury ledger counts gold as the turn spends it: the Host-Leader's 1g off each company in his column (never
+below 1g, [R-172](R-172-a-company-under-the-host-leader-still-pays-at-least-1-gold.md)) where the report names him (his titles shown, once the titles are public), a Druid 6 recruiter's half price for a beast, half
 wages for a beast in the column of a Druid 6 leader or of a realm whose Druidic Wonder stands, the upkeep discoveries
 (Supply Depots) under their shared cap, and the hero-wage discoveries (Granaries, Inspiring Leadership) on a hero hired.
 Each new company or hero draws on the room the report gives each discovery, one at a time, as the turn's wages do. Before the titles are public the report doesn't name the Host-Leader, so the ledger
@@ -26,5 +26,3 @@ where the turn makes no roll; the ledger left out the Host-Leader, Druid 6 and t
 ledger and the note follow the turn". Option 2 (not taken): the turn follows them.
 
 In the maintainer's words: "(1)"
-
-**Note:** Once [R-172](R-172-a-company-under-the-host-leader-still-pays-at-least-1-gold.md) is built, a company the Host-Leader leads still pays at least 1g, on the ledger too.
