@@ -80,13 +80,17 @@ function theTaxDaysOfTheCut(province: Obj): number[] {
 
 const RULEBOOK = fs.readFileSync(path.join(ROOT, 'src', 'kingdoms-call-rules.html'), 'utf8');
 const ORDERS_FORM = fs.readFileSync(path.join(ROOT, 'src', 'ui', 'player', 'orders-form.ts'), 'utf8');
-const asAReaderSeesIt = (html: string): string =>
-  html
-    .replace(/<[^>]*>/g, '')
-    .split('**')
-    .join('')
-    .replace(/\s+/g, ' ')
-    .trim();
+/** The markup dropped, again until none is left (a tag a first pass would leave behind is dropped too). */
+function withoutItsTags(html: string): string {
+  let text = html;
+  for (let before = ''; before !== text;) {
+    before = text;
+    text = text.replace(/<[^>]*>/g, '');
+  }
+  return text;
+}
+/** The words a reader sees: the markup and the join form's bold marks dropped, the spaces made one. */
+const asAReaderSeesIt = (html: string): string => withoutItsTags(html).split('**').join('').replace(/\s+/g, ' ').trim();
 /** The part of a text from the first `from` to the first `to` after it, or nothing. */
 function thePartOf(text: string, from: string, to: string): string {
   const start = text.indexOf(from);
