@@ -13,8 +13,8 @@
 // counts (R-120, R-121): beside his king wearing the Crown of Command (in no matrix game), a Druid 3 commander's Cave
 // Trolls fight at full strength; with the Crown elsewhere, or its wearer gone by the battle's phase (Toby's proviso: a
 // cast then counts without it too), a level short; under a Curse spell (his Druid 4 halved to 2), two levels short,
-// ×0.6; and the corner question 50 (R-159) keeps: a battle's Curse halves a Druid 8 commander's Druid after the check
-// stops it at 5, his Titan Warbeasts ×0.4.
+// ×0.6; and a battle's Curse halves a Druid 8 commander's whole Druid, as his Druid mastery does (R-159): his Druid 4,
+// his Titan Warbeasts ×0.8.
 // Level 1 (unit): armStr called directly on the engine's modules (plan P1-14a), with no turn played; no die is drawn.
 // The matrix meets none of the five, so no lower level and no game sees them (P1-19's scoping: the Standard +3 and the
 // Spyglass +1 planted change 0 of 60 games). The items are the content's copies, after the engine's load-time pass.
@@ -93,7 +93,7 @@ describe("the commander's items no matrix game carries", () => {
 // ── The battle's Druid check counts a commander's Druid as every rule does (R-120, R-121) ──
 // A commander of realm 0 (Elves; Neutral), standing in province 5, beside his realm's other heroes as the state holds
 // them. His Druid is the level the mastery, the army card and a cast count (effStat): a Crown of Command worn by a hero
-// of his realm in his province adds 1, a Curse spell on him takes off what it halved; still counted to 5 for the check.
+// of his realm in his province adds 1, a Curse spell on him takes off what it halved; a battle's Curse halves it whole.
 // The Crown is read where its wearer stands when the battle is fought (Toby's proviso to question 13).
 /** A hero of realm 0, an Elf (no unit here is of his race), in province 5, of Druid `druid`. */
 const commander = (druid: number, more: object = {}): HeroInABattle =>
@@ -174,10 +174,9 @@ describe("the battle's Druid check counts a commander's Druid as every rule does
     expect(line?.shortfalls.map((s) => s.unitType)).toEqual(['Cave Trolls']);
     expect(line?.shortfalls[0]?.penalty).toBeCloseTo(0.6, 9);
   });
-  test("a battle's Curse on a Druid 8 commander's Druid: counted to 5, then halved to 2, his Titan Warbeasts ×0.4 (question 50 keeps it)", () => {
-    // The mastery halves his whole Druid (8 to 4); the check stops it at 5 first. Toby hasn't ruled on the corner, so
-    // the check keeps today's figure.
+  test("a battle's Curse on a Druid 8 commander's Druid: his whole Druid halved to 4, his Titan Warbeasts ×0.8 (R-159)", () => {
+    // The check halves his whole Druid (8 to 4), as the mastery does: it doesn't stop it at 5 first.
     const c = commander(8, { _curseHalveStat: 'druid' });
-    expect(theDruidMultiplier(aTurnWith([c]), c, 'Titan Warbeasts')).toBeCloseTo(0.4, 9);
+    expect(theDruidMultiplier(aTurnWith([c]), c, 'Titan Warbeasts')).toBeCloseTo(0.8, 9);
   });
 });

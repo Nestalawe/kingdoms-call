@@ -31,7 +31,7 @@ import {
   theStepsTheGiftsOfItsRealmsRaceMakeOnACompany,
   type ARaceGiftThatStrengthensACompany,
 } from '../rules/the-registry-of-the-race-gifts.ts';
-import { druIdPenaltyMult } from '../world/tables.ts';
+import { druIdPenaltyMult, theDruidACommanderLeadsWithInABattle } from '../world/tables.ts';
 import {
   druidLevelTheMasteryCounts,
   druidMasteryGainOver,
@@ -314,10 +314,8 @@ export function druidMasteryGain(
 ) {
   const none = { gain: 0, lvl: 0, min: 0 };
   if (!heroChar || !army || !theDruidMasteryLiftsAUnitOfThisType(army.type, army._isSkeletal)) return none;
-  let lvl = heroChar._druidNegated ? 0 : effStat(turnContext, heroChar, 'druid') || 0;
-  if (heroChar._curseHalveStat === 'druid')
-    lvl = Math.floor(lvl / KC_A_CURSED_COMMANDERS_SKILL_IN_A_BATTLE.theNumberItIsDividedBy);
-  lvl = druidLevelTheMasteryCounts(lvl);
+  // his Druid as the battle counts it, as its Druid check does (R-159)
+  const lvl = druidLevelTheMasteryCounts(theDruidACommanderLeadsWithInABattle(heroChar, turnContext.G.characters));
   const waived =
     druidNeedWaivedByAlignment(army.type, playerAlignment, heroChar.alignment) ||
     dragonTamed(turnContext, heroChar, army);
@@ -590,7 +588,8 @@ export function armStr(
   // realm's (or personally Druidic commander's) Creatures, or sd40 Dragon Taming's winged beasts —
   // the minimum is 0, so every level counts (still capped at +100%). A neutral guard's native
   // command is NOT a waiver: his minimum stays the table level. Psychic Blast (Druid negated) and
-  // Curse (Druid halved) cut it exactly as they cut the shortfall check.
+  // Curse (his whole Druid halved) cut it exactly as they cut the shortfall check: both read
+  // theDruidACommanderLeadsWithInABattle (R-159).
   {
     const _dm = druidMasteryGain(turnContext, heroChar, army, playerAlignment);
     if (_dm.gain > 0) {
