@@ -29,7 +29,7 @@ const theKinds = (Object.keys(THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION) satisfies s
 );
 
 test("every alignment, and a realm of none, reads in every kind the first version's own weights", () => {
-  expect(theKinds.length, 'the kinds read').toBe(51);
+  expect(theKinds.length, 'the kinds read').toBe(59);
   for (const alignment of [...KC_ALIGNMENTS, '', null, undefined]) {
     for (const kind of theKinds) {
       expect(theWeightsOfThisKindABotOfThisAlignmentReads(kind, alignment), `${String(alignment)}'s ${kind}`).toEqual(

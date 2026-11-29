@@ -21,7 +21,7 @@
 // and an allied front's, a host's margin and the slayer's ladder (bots/missions.ts, part 1), and B-17w's: a lair plan's
 // and the hunting gate's, a fleet's and an airborne column's strikes, a mastery challenge's and a duel stance's, a
 // leaderless host's and a slayer's lessons (bots/missions.ts, part 2), and B-17x's: a general's worth, the roles' posts
-// and the recruiting and the court's size (bots/strategy.ts, part 1), and B-17ao's: a muster's worths, a hero's practice, the bots' reach and a lair's rating (bots/strategy.ts, part 2), and B-17z's: a fallen hero's raising, a companion's, a split's and a muster's, a hero's preparations, a column's reach and an unarmed hero's roles (bots/movement.ts), and B-17aa's: a war's powers, bar and assaults (bots/war.ts) and the Spring pass's orders, urgencies, safe step and second front (bots/phase-one.ts), and B-17ab's: an alignment's overlay of the tuning (bots/intel.ts), a muster's and a practice pairing's (bots/economy.ts), and the names added to a duel's and a rival's hero's skills' (bots/intel.ts, the plan), each in its place: a
+// and the recruiting and the court's size (bots/strategy.ts, part 1), and B-17ao's: a muster's worths, a hero's practice, the bots' reach and a lair's rating (bots/strategy.ts, part 2), and B-17z's: a fallen hero's raising, a companion's, a split's and a muster's, a hero's preparations, a column's reach and an unarmed hero's roles (bots/movement.ts), and B-17aa's: a war's powers, bar and assaults (bots/war.ts) and the Spring pass's orders, urgencies, safe step and second front (bots/phase-one.ts), and B-17ab's: an alignment's overlay of the tuning (bots/intel.ts), a muster's and a practice pairing's (bots/economy.ts), and the names added to a duel's and a rival's hero's skills' (bots/intel.ts, the plan), and B-17y's: a cast's aims, a duel's rating, a raid's and a hunt's worths, a court's cross-training, a guardian's rating, a free phase's choices and a spy's targets (bots/spellcraft.ts), each in its place: a
 // change of one is a change of the bots' play (the balance matrix), never a refactor.
 //
 // Level 1 (unit): the weights module and its schema are imported, its numbers read and parsed; its types are the
@@ -95,7 +95,7 @@ test("the schema's strict version refuses, in every kind, each name missing, eac
     const withOneMoreName = { ...theWeights, [kind]: { ...names, aWeightTheSchemaDoesNotName: 1 } };
     expect(theIssues(withOneMoreName), `${kind} with one more name`).toEqual([`${kind}: unrecognized_keys`]);
   }
-  expect(theNamesChecked, 'the names checked, every kind').toBe(526);
+  expect(theNamesChecked, 'the names checked, every kind').toBe(579);
 });
 
 test("a gold's weights are the numbers botLedger wrote before T7 and the fleets' caps before B-17s, each in its place", () => {
@@ -876,5 +876,98 @@ test("economyMusterAndPractice's weights are the numbers bots/economy.ts wrote i
     theWorthOfJoiningAComradeWhoTeachesTheHeroInARefilledPhase: 3,
     theWorthOfTeachingAComradeBelowTheHeroInARefilledPhase: 2,
     theWorthOfTrainingBesideAComradeOfTheHerosLevelInARefilledPhase: 1,
+  });
+});
+
+test("spellcraftCasts's weights are the numbers bots/spellcraft.ts wrote inline before B-17y, each in its place", () => {
+  expect(THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.spellcraftCasts).toEqual({
+    theUnitsAnEnemyHeroLeadsFromWhichHeIsTheHostLeaderToCastAStormOn: 2,
+    theWorthOfAnEnemyKingWhenTheEnemyToCastAtIsPicked: 100,
+    theTaxFromWhichAnEnemyProvinceIsWorthAnEarthquake: 4,
+  });
+});
+
+test("spellcraftDuelRating's weights are the numbers bots/spellcraft.ts wrote inline before B-17y, each in its place", () => {
+  expect(THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.spellcraftDuelRating).toEqual({
+    whatEachLevelOfMeleeAddsToAHerosDuelRating: 6,
+    whatEachLevelOfArcheryAddsToAHerosDuelRating: 4,
+    whatEachLevelOfElementalNecromancyAndPsychicAddsToAHerosDuelRating: 4,
+    whatEachItemAHeroCarriesAddsToHisDuelRating: 3,
+  });
+});
+
+test("spellcraftRaids's weights are the numbers bots/spellcraft.ts wrote inline before B-17y, each in its place", () => {
+  expect(THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.spellcraftRaids).toEqual({
+    theWorthOfAnEnemyKingStandingInAProvinceToRaid: 12,
+    theWorthOfAnEnemyHeroWhoIsNotAKingStandingInAProvinceToRaid: 6,
+    theWorthEachUnitOfAnEnemyHeroAddsToAProvinceToRaid: 2,
+    theLeastWorthOfAProvinceToRaid: 4,
+    theWorthEachHopOfTheWayTakesOffAProvinceToRaid: 2,
+  });
+});
+
+test("spellcraftHunts's weights are the numbers bots/spellcraft.ts wrote inline before B-17y, each in its place", () => {
+  expect(THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.spellcraftHunts).toEqual({
+    theLevelOfMeleeOrArcheryFromWhichAHeroHuntsEnemyHeroes: 3,
+    theTurnsAnEnemyHerosLastPlacingDrawsAHunterToItsProvince: 2,
+    theMarginOfRatingAHunterNeedsOverAnEnemyHeroToConsiderHim: 1.2,
+    theWorthOfAnEnemyKingAsAQuarry: 40,
+    theWorthOfAnEnemyHeroWhoIsNotAKingAsAQuarry: 10,
+    theWorthEachHopAwayTakesOffAQuarry: 2,
+    theWorthAQuarryFollowedByTrailTakesOffItsRank: 4,
+    theMostQuarriesAHunterForecastsADuelWith: 5,
+    theRoundsAHuntersDuelIsForecastOver: 24,
+    theMostChanceOfBeingFelledAHunterAcceptsInAForecastDuel: 0.1,
+    theLeastChanceOfWinningAHunterAcceptsInAForecastDuel: 0.4,
+    whatAWinningChanceOfOneAddsToAHuntsBet: 10,
+    whatAFelledChanceOfOneTakesOffAHuntsBet: 20,
+    whatAnEnemyKingAddsToAHuntsBet: 4,
+    theMarginOfRatingAHunterNeedsWithoutAForecast: 1.5,
+  });
+});
+
+test("spellcraftCrossTraining's weights are the numbers bots/spellcraft.ts wrote inline before B-17y, each in its place", () => {
+  expect(THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.spellcraftCrossTraining).toEqual({
+    whatAThinSageSkillAddsToACrossTrainingFocus: 3,
+    whatAThinSpySkillAddsToACrossTrainingFocus: 2,
+    whatAThinThiefSkillAddsToACrossTrainingFocus: 2,
+    whatAThinExplorerSkillAddsToACrossTrainingFocus: 2,
+    theLevelOfACraftAtWhichAHeroHoldsItForTheCourt: 2,
+    theHoldersOfACraftFromWhichTheCourtWantsNoMore: 2,
+  });
+});
+
+test("spellcraftGuardians's weights are the numbers bots/spellcraft.ts wrote inline before B-17y, each in its place", () => {
+  expect(THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.spellcraftGuardians).toEqual({
+    theRumourBandFromWhichAHeroIsTakenToBeatAGuardianOnARumour: 101,
+    theLevelOfMeleeOrArcheryBelowWhichAHeroIsNotRatedAgainstAGuardian: 3,
+    theRatingAGuardianOfModeratePowerAdds: 12,
+    theRatingAGuardianOfPowerfulPowerAdds: 28,
+    theRatingAGuardianOfLegendaryPowerAdds: 44,
+    theHitPointsAGuardianOfNoWrittenHitPointsIsRatedAt: 10,
+    theMarginOfRatingAHeroNeedsOverAGuardian: 1.5,
+  });
+});
+
+test("spellcraftFreePhases's weights are the numbers bots/spellcraft.ts wrote inline before B-17y, each in its place", () => {
+  expect(THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.spellcraftFreePhases).toEqual({
+    theShareOfHisHitPointsBelowWhichAHeroRestsInHisFreePhases: 0.6,
+    theLandUnitsFromWhichACommanderAlwaysDrillsTheHost: 5,
+    theChanceAScholarWithSageToGrowResearchesInsteadOfPractising: 0.5,
+  });
+});
+
+test("spellcraftSpyTargets's weights are the numbers bots/spellcraft.ts wrote inline before B-17y, each in its place", () => {
+  expect(THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.spellcraftSpyTargets).toEqual({
+    theMostTurnsSinceASpyLastCalledThatAddToAProvincesWorth: 4,
+    whatEachTurnSinceASpyLastCalledAddsToAProvincesWorth: 2,
+    theWorthEachHopAwayTakesOffAProvinceForASpy: 2,
+    theTurnsAnEnemyGeneralsPlacingCountsForASpy: 3,
+    whatAnEnemyGeneralPlacedInAProvinceAddsToItsWorthForASpy: 5,
+    whatAnEnemyGeneralPlacedInABorderingProvinceAddsToAProvincesWorthForASpy: 2,
+    whatAnEnemyHeroWithUnitsAndNoFigureForHisSkillsAddsToAProvincesWorthForASpy: 4,
+    whatAnEnemyHeroWithNoUnitsAndNoFigureForHisSkillsAddsToAProvincesWorthForASpy: 2,
+    whatARivalsHomeProvinceAddsToItsWorthForASpy: 4,
+    whatAProvinceOfAnEnemyAtWarAddsToItsWorthForASpy: 6,
   });
 });
