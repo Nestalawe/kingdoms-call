@@ -474,16 +474,18 @@ export const USE_ITEM_ORDER_CASES: ItemAndArmyOrderCase[] = [
     },
   },
   {
-    // R-191: a Stone dealt before 12 September 2026 carries the older power (`massPromote`) and words; the turn's start
+    // R-191: a Stone dealt before 12 September 2026 carries the older power (`massPromote`), words and tier (exactly as
+    // the data file dealt it then, b0d972a3^); the turn's start
     // (the save's upgrade, before any order) gives it its row's, so the same turn's Use Item works it
-    name: 'Use Item: a Philosopher’s Stone dealt before 12 September takes its row’s power at the turn’s start, and is worked',
+    name: 'Use Item: a Philosopher’s Stone dealt before 12 September 2026 takes its row’s power at the turn’s start, and is worked',
     wholeTurnOnly: true,
     stage(b) {
       const old: Item = {
         ...item(b, STONE),
         effect: { stat: 'massPromote', bonus: 1 },
         desc: 'Once per game: instantly promote all armies one quality tier',
-        lore: 'Small, dull and warm, and worth more than any province. Once in the whole game, every army of your realm is promoted one experience level on the instant.',
+        lore: "The alchemists' great prize: it turns raw levies into seasoned soldiers as surely as lead into gold. A LEGENDARY relic, usable once per game: instantly promote all your armies one quality tier.",
+        tier: 3,
       };
       // Necromancy holds the dead together at the turn's end, so the turn's end still shows the company left Green
       const h = leads(holding(king(b, { skills: { melee: 2, tactical: 2, march: 1, spy: 0, necromancy: 1 } }), old), [
