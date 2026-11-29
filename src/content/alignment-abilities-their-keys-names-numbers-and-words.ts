@@ -315,10 +315,14 @@ export const ALIGNMENT_ABILITIES = {
       theStrengthOfACreature: {
         value: 1.5,
         writtenAs: 'as a multiplier',
-        inItsCreedsSection: 'Home of the Wild: in forest and jungle your Creature armies fight at {N}, and so do the Creatures a Druidic hero leads in any realm',
-        inTheIntrosTable: 'Creatures fight {N} in forest and jungle, and so do the Creatures a Druidic hero leads in any realm',
-        inTheReportsSummary: 'your Creature armies fight at {N} strength, and so do the Creatures a Druidic hero leads in any realm',
-        inTheJoinForm: 'Creature armies fight at {N} in forest and jungle, and so do the Creatures a Druidic hero leads in any realm',
+        inItsCreedsSection:
+          'Home of the Wild: in forest and jungle your Creature armies fight at {N}, and so do the Creatures a Druidic hero leads in any realm',
+        inTheIntrosTable:
+          'Creatures fight {N} in forest and jungle, and so do the Creatures a Druidic hero leads in any realm',
+        inTheReportsSummary:
+          'your Creature armies fight at {N} strength, and so do the Creatures a Druidic hero leads in any realm',
+        inTheJoinForm:
+          'Creature armies fight at {N} in forest and jungle, and so do the Creatures a Druidic hero leads in any realm',
       },
     },
   },
