@@ -4,6 +4,7 @@ import { runBotMovement } from './movement.ts';
 import { runBotEconomy, runBotOrderHygiene, theBotsRecordOpensForThePageThatAsks } from './economy.ts';
 import { runBotActions } from './spellcraft.ts';
 import { runBotPhaseOne } from './phase-one.ts';
+import { botTheWorldWithTheRelationsTheRealmKnows } from './intel.ts';
 import { runBotReckoning } from '../titles/reckoning.ts';
 import { seaPenalty, terrainMod } from '../battle/terrain-and-unit-strength.ts';
 import { autoEncounterPlan, pcCharCombatant } from '../personal-combat/speed-encounter-plans-and-combatants.ts';
@@ -113,6 +114,13 @@ export function botRealmsPlanTheTurnConcessionsMovementMusterEconomyActionsSprin
   // dead hires, skeletons handed to the living) and refill those phases, training together where possible.
   runBotOrderHygiene(G, _botPlayerIdx);
 
-  // Phase 5 — a dominant bot king Calls the Reckoning (adds itself to the calls processed below).
-  runBotReckoning(G, _botPlayerIdx, reckoningCalls);
+  // Phase 5 — a dominant bot king Calls the Reckoning (adds itself to the calls processed below). Its allies are those
+  // its realm knows (a war declared on it without warning this turn: not yet, B-17h2): where they differ from the
+  // relations as they stand now, each realm asks on the world with its own.
+  const theWorldsAsEachKnowsIt = [..._botPlayerIdx].map((pi) => botTheWorldWithTheRelationsTheRealmKnows(G, pi));
+  if (theWorldsAsEachKnowsIt.every((world) => world === G)) runBotReckoning(G, _botPlayerIdx, reckoningCalls);
+  else
+    [..._botPlayerIdx].forEach((pi, i) => {
+      runBotReckoning(theWorldsAsEachKnowsIt[i] ?? G, new Set([pi]), reckoningCalls);
+    });
 }

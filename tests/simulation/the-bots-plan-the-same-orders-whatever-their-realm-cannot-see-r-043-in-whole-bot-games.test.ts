@@ -404,7 +404,11 @@ describe("R-043: a bot plans the same orders whatever its realm can't see", () =
         await import('../../src/engine/bots/bot-diplomacy-treats-and-wars-by-alignment-the-grudge-and-a-reckoning-claim.ts');
       const { generateBotSetups } = await import('../../src/engine/bots/setup.ts');
       const { theBotsKeepTheRelationsAsTheTurnBegan } = await import('../../src/engine/bots/intel.ts');
-      theEngines.keepTheRelationsAsTheTurnBegan = theBotsKeepTheRelationsAsTheTurnBegan;
+      theEngines.keepTheRelationsAsTheTurnBegan = (tc) => {
+        theBotsKeepTheRelationsAsTheTurnBegan(
+          tc as unknown as Parameters<typeof theBotsKeepTheRelationsAsTheTurnBegan>[0],
+        );
+      };
       const { generateNewGame } = await import('../../src/engine/world/generate.ts');
       const plan =
         thePlan.botRealmsPlanTheTurnConcessionsMovementMusterEconomyActionsSpringOrdersHygieneAndTheReckoning;
