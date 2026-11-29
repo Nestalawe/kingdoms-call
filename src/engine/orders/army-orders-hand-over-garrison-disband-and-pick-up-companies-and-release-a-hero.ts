@@ -9,6 +9,7 @@ import {
   aHandOverOnOpenWaterIsRefusedOnTheAccountOf,
   theCompaniesALeaderTakesAboardOnOpenWater,
   theCompaniesALeaderTakesUpToHisBeastCommandsRoom,
+  aHeroMayGarrisonOrTakeUpTheGarrisonOf,
   theGarrisonPlacesAPickUpTakes,
   theRisenDeadFollowAHandOverTo,
   theCompanyANameOfAHandOverOrADisbandTakes,
@@ -108,7 +109,7 @@ export function resolveLeaveOrTransferArmyOrder(
     }
   } else {
     // Garrison: only allowed in a province the player actually controls.
-    if (prov.owner !== c.player) {
+    if (!aHeroMayGarrisonOrTakeUpTheGarrisonOf(prov.owner, c.player)) {
       emit(turnContext, {
         type: 'system',
         fact: {
@@ -543,8 +544,27 @@ export function resolvePickUpArmyOrder(
   theProvinceIsHanded(prov);
   const _pickBefore = (asItsGuardReadsIt(c.armies) ?? []).slice();
   let _pickSrc = null; // for the at-sea capacity check below
+  // R-180: a garrison is taken up only in a province his own realm holds, as Leave/Transfer Army garrisons only there
+  // (a comrade's company, by an old order, is no garrison)
+  const theGarrisonIsNotHisRealms = (): boolean => {
+    if (aHeroMayGarrisonOrTakeUpTheGarrisonOf(prov.owner, c.player)) return false;
+    emit(turnContext, {
+      type: 'system',
+      fact: {
+        kind: 'a hero cannot take up the garrison of a province his realm does not hold',
+        heroName: c.name,
+        provinceName: prov.name,
+      },
+      audience: { actor: c.player, realms: [c.player] },
+      hero: THE_HERO_WHOSE_ORDER_IS_RESOLVING,
+      phase: THE_PHASE_THE_LINE_IS_WRITTEN_IN,
+      province: prov.id,
+    });
+    return true;
+  };
   if (((target ?? '') || '').toString().trim().toLowerCase() === 'all') {
     // Pick up ALL unled (garrison) armies in the province.
+    if (theGarrisonIsNotHisRealms()) return;
     const garr = asItsGuardReadsIt(prov.garrisonArmies) ?? [];
     if (garr.length === 0) {
       emit(turnContext, {
@@ -596,6 +616,7 @@ export function resolvePickUpArmyOrder(
     return;
   } else if (/(^|,)\s*g:\d+/i.test(String((target ?? '') || ''))) {
     // pick up a SELECTION of unled garrison units by index (the form's "g:0,g:2"), the highest first.
+    if (theGarrisonIsNotHisRealms()) return;
     const garr = asItsGuardReadsIt(prov.garrisonArmies) ?? [];
     const uniq = theGarrisonPlacesAPickUpTakes(target, garr.length);
     if (uniq.length === 0) {
@@ -679,6 +700,7 @@ export function resolvePickUpArmyOrder(
         province: prov.id,
       });
     } else {
+      if (theGarrisonIsNotHisRealms()) return;
       const army = (asItsGuardReadsIt(prov.garrisonArmies) ?? []).pop();
       if (!army) {
         emit(turnContext, {

@@ -167,6 +167,16 @@ export function theCompaniesALeaderTakesUpToHisBeastCommandsRoom<TheCompany>(
   return { taken, left };
 }
 
+/** Whether a hero of the realm `hisRealm` may leave companies in a province's garrison, or take them up from it: only
+ *  where his own realm holds the province (`provinceOwner`, none where no realm holds it). Leave/Transfer Army and
+ *  Pick Up Army ask this one rule (R-180). */
+export function aHeroMayGarrisonOrTakeUpTheGarrisonOf(
+  provinceOwner: number | null | undefined,
+  hisRealm: number | null | undefined,
+): boolean {
+  return provinceOwner != null && provinceOwner === hisRealm;
+}
+
 /** The places in a province's garrison a Pick Up order takes its companies from, in the order he takes them up: the
  *  last first. "all" takes every company; else each `g:N` token names a place in the garrison, once (a place out of
  *  range names none). */

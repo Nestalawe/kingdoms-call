@@ -810,6 +810,43 @@ describe('Disband Army, called directly', () => {
 
 // ── Pick Up Army ────────────────────────────────────────────────────────────────────────────────────────────────
 describe('Pick Up Army, called directly', () => {
+  // R-180: Pick Up Army takes only a garrison of a province his own realm holds, as Leave/Transfer Army garrisons
+  // only there (each of the garrison's forms: "all", a choice of places, an old "-1"); a comrade's company is no
+  // garrison, so the rule doesn't touch it
+  test.each(['all', 'g:0,g:1', '-1'])(
+    '“%s” in a province another realm holds is refused, and the garrison stays (R-180)',
+    (target) => {
+      const b = fresh();
+      b.own(b.X, 1);
+      const h = at(b, { king: true });
+      b.X.garrisonArmies = companies(2, 'Shieldwall Levies', 'Average', 'Theirs');
+      play(b, h, o('pickup_army', target));
+      expect({ told: textOf(b, h), led: names(h.armies), left: names(b.X.garrisonArmies) }).toEqual({
+        told: `${h.name} cannot pick up the garrison of ${b.X.name} — your realm does not hold this province, and Pick Up Army takes only the garrison of a province your realm holds.`,
+        led: [],
+        left: ['Theirs c0', 'Theirs c1'],
+      });
+    },
+  );
+
+  test('in a province no realm holds, the garrison stays too (R-180)', () => {
+    const b = fresh();
+    b.X.owner = null;
+    const h = at(b, { king: true });
+    b.X.garrisonArmies = companies(1, 'Shieldwall Levies', 'Average', 'Theirs');
+    play(b, h, o('pickup_army', 'all'));
+    expect({ led: names(h.armies), left: names(b.X.garrisonArmies) }).toEqual({ led: [], left: ['Theirs c0'] });
+  });
+
+  test('a comrade’s company is no garrison: taken in a province another realm holds (R-180)', () => {
+    const b = fresh();
+    b.own(b.X, 1);
+    const h = at(b, { king: true });
+    const comrade = at(b, { troops: 1 });
+    play(b, h, o('pickup_army', place(b, comrade)));
+    expect({ led: h.armies.length, his: comrade.armies.length }).toEqual({ led: 1, his: 0 });
+  });
+
   test('“all” takes the garrison’s companies from the last to the first', () => {
     const b = fresh();
     const h = at(b, { king: true });
