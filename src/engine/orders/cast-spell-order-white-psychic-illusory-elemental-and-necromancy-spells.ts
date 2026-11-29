@@ -82,7 +82,8 @@ export function resolveCastSpellOrder(
   if (!servesARealm(c)) throw new TypeError('a hero who serves no realm casts a spell');
   // the spells' rows by any name (the key "undefined" for none, as JavaScript reads it)
   const spellDefs: Readonly<Partial<Record<string, ASpellAsTheCastReadsIt>>> = SPELL_DEFS_P;
-  // the hero the spell's mark names, read once: for a charmed hero's refusal, the check before the roll and the spell
+  // the hero the spell's mark names, read once: for a charmed hero's refusal, the check before the roll, the spell
+  // and a fizzled Charm's backlash
   const extraId = theIdOfTheHeroASpellsMarkNames(G, extra);
   // target = spell name, extra = target province id or character id (if needed)
   const spellName = _itemCast ? _itemCast.spell : target;
@@ -378,7 +379,7 @@ export function resolveCastSpellOrder(
     });
     if (!_itemCast) trySkillGain(turnContext, c, school, SKILLGAIN_COMMON); // batch item 11: a failed attempt is a small chance to learn (an item's cast teaches nothing when it fails)
     // a fizzled Charm may bring its intended victim down on the caster.
-    theWorkOfTheActionSpell(spellDef.fn)?.whenItFizzles?.({ turnContext, G, c, extra, prov });
+    theWorkOfTheActionSpell(spellDef.fn)?.whenItFizzles?.({ turnContext, G, c, extraId, prov });
     return;
   }
 

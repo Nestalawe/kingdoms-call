@@ -121,7 +121,7 @@ export interface TheNamesAnActionSpellIsHanded {
 /** What a fizzled cast is handed: the names a fizzled Charm's backlash reads. */
 export type TheNamesAFizzledCastIsHanded = Pick<
   TheNamesAnActionSpellIsHanded,
-  'turnContext' | 'G' | 'c' | 'extra' | 'prov'
+  'turnContext' | 'G' | 'c' | 'extraId' | 'prov'
 >;
 /** An action spell's work, found by its slug: it returns false where the cast ends here (no skill gain) and true where
  *  the spell is worked; a fizzled cast of some spells does one thing more first. */

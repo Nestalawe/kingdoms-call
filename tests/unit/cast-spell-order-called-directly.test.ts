@@ -38,7 +38,7 @@
 // roll, with a line naming no one (the cases); a realm that watches him by Clairvoyance still works its spell on him.
 // An Oratory at another realm's hero named by a pre-order reference is refused before the roll where his Invisibility
 // holds, and its refusal names him where it doesn't. The spell's mark is read once, for a charmed hero's refusal, the
-// check before the roll and the spell: a mark that names no hero finds none, so Oratory and Phantasmal Armies land on
+// check before the roll, the spell and a fizzled Charm's backlash: a mark that names no hero finds none, so Oratory and Phantasmal Armies land on
 // their caster, never on the game's first hero (id 0); a mark of 0 still names him, and province 0; a hero named by a
 // pre-order reference standing elsewhere is refused before the roll.
 import fc from 'fast-check';
@@ -832,6 +832,24 @@ describe('a failed Charm brings the hero down on the caster (charmBacklash), cal
     );
     expect(b.X['_combatPlayersThisTurn'] ?? []).toEqual(fights ? [0, 1] : []);
   });
+  // The fizzled Charm reads the mark as the cast does, once: the game's first hero (id 0), named by his id, and a hero
+  // named by a pre-order reference may each round on the caster.
+  test("a fizzled Charm at the game's first hero (id 0), or at a hero named by a pre-order reference, brings the backlash", () => {
+    const fizzled = (mark: (t: Character, caster: Character) => string, first: boolean) => {
+      const b = fresh();
+      const t = first ? theGamesFirstHero(b, {}, { player: 1 }) : rival(b);
+      const caster = at(b, { psychic: 2 });
+      rolls([100, 51], () => casts(b, caster, 'Charm', mark(t, caster)));
+      return allText(b).includes(
+        `📊 Charm backlash — ${t.name} may turn on ${caster.name} (the spell fizzled): 50% [roll 51 ✗]`,
+      );
+    };
+    expect(
+      [fizzled(() => '0', true), fizzled((t, caster) => `charm_${String(t.id)}_via_${String(caster.id)}_ph0`, false)],
+      'by id 0, then by a pre-order reference',
+    ).toEqual([true, true]);
+  });
+
   test('either side leading with Flee: no fight, and the one slipping away is named', () => {
     for (const who of ['caster', 't'] as const) {
       const b = fresh();
