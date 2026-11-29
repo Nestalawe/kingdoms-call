@@ -453,7 +453,7 @@ export const ALIGNMENT_ABILITIES = {
     },
   },
   // an Evil hero's conquest doctrine, set on his orders: Terror plunders a share of the province's tax (and a decisive
-  // victory under it lays Terror), Enslave presses a free garrison unit and the province pays less tax for some turns
+  // victory under it lays Terror), Enslave presses a free garrison unit and the province pays less tax this turn and the next 3
   'plunder-or-enslave': {
     howItIsUsed: 'always on',
     alignment: 'Evil',
@@ -471,7 +471,7 @@ export const ALIGNMENT_ABILITIES = {
       theTurnsTheEnslavedProvincePaysLess: {
         value: 3,
         writtenAs: 'as it is',
-        inItsCreedsSection: '1g less tax for {N} turns',
+        inItsCreedsSection: '1g less tax this turn and the next {N}',
       },
     },
   },

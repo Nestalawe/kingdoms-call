@@ -1024,7 +1024,7 @@ export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheR
     _sdRecords = 0;
   let _rawTaxBase = 0;
   // 2026-09-09. The box is a NEXT-turn projection and had drifted from the collector: it ignored
-  // the Enslave resentment (-1 tax for 3 turns, persistent) and every heritage / creed `tax` and
+  // the Enslave resentment (1g less tax this turn and the next 3, persistent) and every heritage / creed `tax` and
   // `interest` discovery. Any base difference shifts the floor(base x 20%) Neutral bonus by a gold
   // too. All of those are persistent, so they belong in the forecast; the deliberate omissions are
   // still only the SAME-TURN transients (Bless, Consecrate, Earthquake no-tax, Sabotage). Keep this

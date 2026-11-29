@@ -383,7 +383,7 @@ test('planted, a "3g" in each of the page\'s texts, or a number or a name in a r
 // The words of the turn's rule the Evil and Pagan texts state (the intro's Evil row too: it restates the plunder), and
 // the words they said before, which none may (R-136, question 46 (d) and (f)): an Evil hero conquers by the
 // doctrine on his orders, Terror plundering 50% of the province's tax and Enslave pressing a free Green garrison unit,
-// the province paying 1g less tax for 3 turns, as the order form and the turn's line say (src/engine/realms/relations-
+// the province paying 1g less tax this turn and the next 3, as the order form and the turn's line say (src/engine/realms/relations-
 // and-captures.ts, applyEvilConquest; the tax in src/engine/turn/early-winter-…ts, which counts the turn of the conquest
 // too: question 68, R-176); the Wild Hunt binds two of a province's creatures, as Veterans until the end of the following
 // turn (its row's numbers, above).
@@ -391,7 +391,12 @@ const THE_EVIL_BONUS_LINES = stringsOf(THE_REPORTS_SUMMARIES).filter((s) =>
   s.includes('<strong>Evil bonuses</strong>'),
 );
 const THE_JOIN_FORMS_PAGAN = TEXTS.theJoinFormsStrings.filter((s) => s.includes('**Pagan:**'));
-const THE_EVIL_DOCTRINE = ['Terror plunders 50%', 'Enslave', 'free Green garrison unit', '1g less tax for 3 turns'];
+const THE_EVIL_DOCTRINE = [
+  'Terror plunders 50%',
+  'Enslave',
+  'free Green garrison unit',
+  '1g less tax this turn and the next 3',
+];
 const WHAT_THE_EVIL_TEXTS_SAID = [
   'instant 50% loot',
   'your forces immediately plunder 50%',

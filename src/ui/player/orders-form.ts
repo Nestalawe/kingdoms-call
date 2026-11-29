@@ -570,7 +570,7 @@ export function buildOrdersForm(
             </div>
             <select id="ep-evilmode-${c.id}" style="font-size:.8rem;width:100%">
               <option value="terror" ${thisOrThat(theDraftsField(savedEP, 'evilMode'), 'terror') === 'terror' ? 'selected' : ''}>Terror — plunder 50% of the province's tax; decisive wins spread Terror (−10% to the next defenders)</option>
-              <option value="enslave" ${thisOrThat(theDraftsField(savedEP, 'evilMode'), 'terror') === 'enslave' ? 'selected' : ''}>Enslave — no plunder; a free Green native garrison unit is pressed into service, but the province pays −1 tax for 3 turns (humanoid provinces only)</option>
+              <option value="enslave" ${thisOrThat(theDraftsField(savedEP, 'evilMode'), 'terror') === 'enslave' ? 'selected' : ''}>Enslave — no plunder; a free Green native garrison unit is pressed into service, but the province pays 1g less tax this turn and the next 3 (humanoid provinces only)</option>
             </select>
           </div>`
               : ''
