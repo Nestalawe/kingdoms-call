@@ -16,7 +16,7 @@ redesign. Its plan (27 November) is in B-17a's pull request, #868; its decisions
 28 November:
 - **The order:** Run A (B-17a to f, l, m, q, r, s) is done, and Run C's B-17n, p, t to ac and ao were built early
   as its overflow; their rows are in [the finished list](finished-steps-the-new-items-b-nn.md#b-17-the-bots-improvement-machinery).
-  Next B-17ap, before the rest of the rulings; then Run B (B-17g to k) by day with a maintainer; Run C's
+  Next B-17ap, before the rest of the rulings; then Run B (B-17g to B-17k3), which runs overnight (run34), as a maintainer answered on 30 November; Run C's
   rest (B-17o, aq) and Run D (B-17ad to ai, aj, ak) after the rulings.
 - **Each alignment ability's bot valuation lives in the bots,** in one table keyed by the ability (BOT-V5): content
   holds rules only.
@@ -32,9 +32,9 @@ redesign. Its plan (27 November) is in B-17a's pull request, #868; its decisions
 
 Its known defects, each keeping its id and its row in the bots' known defects
 ([part 1](known-defects-the-bots.md), [part 2](known-defects-the-bots-part-2.md)):
-- the bots' copies of a rule that agree with it, made to ask the rule by B-17l and B-17m (the move reaches, KD-519, and the infiltration's reach, KD-523, differ and go with the copies below; the engine's own copies of two numbers are KD-534);
-- the copies that differ from their rule, each a fix with its balance report after Run B, by impact: KD-165, KD-171, KD-519, KD-523,
-  KD-173 (with KD-458 and KD-459), KD-175, KD-432, KD-433, KD-434, KD-435, KD-447, KD-448, KD-462, KD-463, KD-465,
+- the bots' copies of a rule that agree with it, made to ask the rule by B-17l and B-17m (the move reaches, KD-519, and the infiltration's reach, KD-523, folded into KD-519, differ and go with the copies below); KD-175 (two more copies of the hex step) and KD-534 (the engine's own copies of two numbers, the hit points R-194's) agree with their rule too, each a `refactor-only` row outside Run B;
+- the copies that differ from their rule, each a fix with its balance report after Run B, by impact: KD-165, KD-171, KD-519 (with KD-523),
+  KD-173 (with KD-458 and KD-459), KD-432, KD-433, KD-434, KD-435, KD-447, KD-448, KD-462, KD-463, KD-465,
   KD-466 and KD-477.
 
 No rows yet: BOT-V1's rows (the bot's input becomes its realm's view, pass by pass) are scoped after Run B, and BOT-P
@@ -48,16 +48,24 @@ waits for B-07's tool that reads players' games as totals only.
 
 ## Run B: the bots read only what their realm sees
 
-Each row waits for a day with a maintainer (⏸), after B-17ap. Each changes how the bots play: its own pull request,
-with its balance report and BOT-S's figures, and its entry in B-17f's list emptied.
+Run B runs overnight (run34), as a maintainer answered on 30 November, after B-17ap. Each row changes how the bots
+play: its own pull request, with its balance report and BOT-S's figures; a row that ends a read empties its entry in
+B-17f's list.
 
 | Id | What | Impact | Outcome | Size | Maintainer ✓ | Status | PR | Why here |
 |---|---|---|---|---|---|---|---|---|
-| B-17g | The bots read only what their realm sees: whom they see when they plan. A fix; waits for a day with a maintainer | The maintainers: the bots keep R-043 on this read; the balance baselines move | The ground for the redesign | Small | ✓ | ⏸ | | After B-17ap: a maintainer placed Run B by day on 28 November; B-17f proves it |
-| B-17h | The bots read only what their realm sees: the offers of the same turn. A fix; waits for a day with a maintainer | The same, for this read | The ground for the redesign | Small | ✓ | ⏸ | | After B-17g, one read a row |
-| B-17i | The bots read only what their realm sees: a rival's gold, skills and discoveries. A fix; waits for a day with a maintainer | The same, for this read | The ground for the redesign | Small | ✓ | ⏸ | | After B-17h |
-| B-17j | The bots read only what their realm sees: the map as the realm knows it, for the paths (may split). A fix; waits for a day with a maintainer | The same, for this read | The ground for the redesign | Medium | ✓ | ⏸ | | After B-17i |
-| B-17k | The bots read only what their realm sees: what they remember of a hero, and the relations of two other realms. A fix; waits for a day with a maintainer | The same, for this read; B-17f's list empty | The ground for the redesign | Small | ✓ | ⏸ | | After B-17j, Run B's last row; then the folded-in copies by impact |
+| B-17g | The bots read only what their realm sees (part 1 of 1), "The bots plan whom to face from their own realm's report": they plan from the saved game, where a hero cloaked by Invisibility last turn still shows; instead, from the heroes their realm's report lists | The maintainers: the bots keep R-043 on this read; the balance baselines move | The ground for the redesign | Small | ✓ | ⬜ | | After B-17ap and B-17ar (this plan into the backlog); B-17f proves it |
+| B-17h1 | The same (part 1 of 3), "The bots plan their treaties from their own realm's report": a Treat sent this turn, a player's or another bot's earlier in the same pass, is in the declarations when the bots weigh their diplomacy, so a bot answers it at once; instead, the offers its report lists as proposed last turn | The same, for this read | The ground for the redesign | Small | ✓ | ⬜ | | After B-17g |
+| B-17h2 | The same (part 2 of 3), "The bots plan their turn from their realm's diplomacy as it stood when the turn began": a war without warning declared this turn already reads as war when its victim's bots plan; instead, the relations as the turn began, with the bot's own declarations | The same, for this read | The ground for the redesign | Small | ✓ | ⬜ | | After B-17h1 |
+| B-17h3 | The same (part 3 of 3), "A bot's grudge begins the turn after a king declares war on it": the grudge is recorded from this turn's declarations, and a second diplomacy call after the phases weighs this turn's news. As a maintainer answered on 30 November: the grudge from the next turn, when the realm's Chronicle reports the war, and one diplomacy call a turn, before the season's orders (KD-167 goes). One engine line moves: when the grudge is recorded | The same, for this read; B-17f's entry for B-17h empty | The ground for the redesign | Small | ✓ | ⬜ | | After B-17h2 |
+| B-17i1 | The same (part 1 of 2), "The bots weigh a rival's gold and discoveries from their own realm's report": a bot thief weighs the Grand Heist by a rival's true treasury, and the battle sums, the forecast and the spy raid count a rival realm's discoveries; instead, a treasury only from the Vaultkeeper's board, for its holder, and no rival's discoveries | The same, for this read | The ground for the redesign | Small | ✓ | ⬜ | | After B-17h3 |
+| B-17i2 | The same (part 2 of 2), "The bots judge a rival's heroes from their own realm's report": they read a rival hero's live skills, hit points, temper, battle plan, Druid and items, and every holder's merit for the titles; instead, their spies' latest word while it holds, else an ordinary hero at full health, and the titles' race from turn 5 | The same, for this read; B-17f's entry for B-17i empty | The ground for the redesign | Small | ✓ | ⬜ | | After B-17i1 |
+| B-17j1 | The same (part 1 of 3), "The bots plan their routes on their own realm's map": their routes read the land or sea and the holder of provinces their realm has never mapped; instead, the realm's map: what it sees now, else what it last saw, else unknown | The same, for this read | The ground for the redesign | Medium | ✓ | ⬜ | | After B-17i2 |
+| B-17j2 | The same (part 2 of 3), "The bots weigh a province by their own realm's map": a far province, a second front and a war's prize, weighed by the realm's map, its holder as the report last gave it | The same, for this read | The ground for the redesign | Small | ✓ | ⬜ | | After B-17j1 |
+| B-17j3 | The same (part 3 of 3), "The bots choose where to march from their own realm's map": a host's next province and a fleet's or flying column's target, only among the provinces the realm's map shows; a never-mapped province beside its land still counts as open frontier | The same, for this read; B-17f's entry for B-17j empty | The ground for the redesign | Small | ✓ | ⬜ | | After B-17j2 |
+| B-17k1 | The same (part 1 of 3), "The bots plan from their realm's last report of a rival hero": they read a remembered hero's present state (alive or not, where, his host, his hit points, his cloak) and a death out of sight; instead, the realm's notes for six turns, its record of the dead and its Diplomacy card | The same, for this read | The ground for the redesign | Small | ✓ | ⬜ | | After B-17j3 |
+| B-17k2 | The same (part 2 of 3), "The bots plan their wars and treaties from their own realm's diplomacy": they read the alliances and wars of two other realms; as a maintainer answered on 30 November, they take no account of them (no player is told them) | The same, for this read; B-17f's list empty | The ground for the redesign | Small | ✓ | ⬜ | | After B-17k1 |
+| B-17k3 | The same (part 3 of 3), "Each bot plans from its own realm's notes": each bot copies its allies' notes on a common foe and hears their battles; as a maintainer answered on 30 November, allies don't pool their notes: each plans from its own heroes' reports | The same, for this read | The ground for the redesign | Small | ✓ | ⬜ | | After B-17k2, Run B's last row; then the folded-in copies by impact |
 
 ## After the rulings: Runs C and D, and the work by hand
 
