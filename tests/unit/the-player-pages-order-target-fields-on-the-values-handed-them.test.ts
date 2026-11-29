@@ -537,6 +537,42 @@ describe('order-targets.ts: the target field', () => {
     expect(words(m)).toContain('Pikes (Veteran Pikes, 4g)');
     expect(String(m)).toContain('value="merc:3"');
   });
+  test('the Pick Up field lists the garrison only of a province the realm holds (R-180)', () => {
+    // Ser Vell stands in Ashmere, where two companies stand on garrison. Held by his realm, the form offers both; held
+    // by another realm, it offers none and says why, as the turn refuses the order there
+    const theField = (owner: number) => {
+      const provinces = [{ id: 7, row: 0, col: 0, name: 'Ashmere', terrain: 'plains', owner }];
+      g['currentReport'] = {
+        playerIndex: 0,
+        characters: [hero()],
+        worldMeta: { cols: 1, rows: 1, provinces },
+        ownedProvinces: provinces.filter((p) => p.owner === 0).map((p) => ({ id: p.id })),
+        provinceOrderData: {
+          7: {
+            garrisonArmies: [
+              { type: 'Militia', quality: 'Average', unitName: 'Town Watch' },
+              { type: 'Spearmen', quality: 'Average', unitName: 'Gate Spears' },
+            ],
+          },
+        },
+      };
+      stage('');
+      const v = field({}, 'Pick Up Army', { target: '' });
+      const box = page.createElement('template');
+      box.innerHTML = String(v);
+      return {
+        boxes: [...box.content.querySelectorAll('input[type=checkbox]:not([value=all])')].map((b) =>
+          b.getAttribute('value'),
+        ),
+        says: placeholderOf(v),
+      };
+    };
+    expect(theField(0)).toEqual({ boxes: ['g:0', 'g:1'], says: '' });
+    expect(theField(1)).toEqual({
+      boxes: [],
+      says: 'Pick Up Army takes only the garrison of a province your realm holds, and your realm does not hold Ashmere',
+    });
+  });
   test('a hand-over or a Disband that names a kind of company ticks the company the turn moves: the first of that name or kind (R-170)', () => {
     // Ser Vell leads the Veteran "Iron Company" (Men-at-Arms) and a new Green company of Men-at-Arms with no name of its
     // own, whose box carries its kind. A saved "Men-at-Arms" moves the first company whose name or kind matches: the

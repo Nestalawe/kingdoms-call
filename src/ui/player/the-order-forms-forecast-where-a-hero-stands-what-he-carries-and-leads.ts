@@ -1226,6 +1226,12 @@ function theCompaniesAPhasesOrdersAddToEachGarrison(
     });
   return added;
 }
+/** Whether a Pick Up takes up the garrison of the province `provId`: only where the report shows the realm holds it,
+ *  as the turn takes it only in a province the hero's realm holds (R-180; the engine's
+ *  aHeroMayGarrisonOrTakeUpTheGarrisonOf). */
+export function aPickUpTakesTheGarrisonOf(report: TheReportAsTheFormsForecastsReadIt, provId: unknown): boolean {
+  return (report.ownedProvinces ?? []).some((p) => p.id === provId);
+}
 // The garrison of the province `provId` as the phase begins (from `garrisons`, the replay's, or the report), with what
 // the phase's orders add to it (`added`) but those of the hero `excludeCharId`.
 function theGarrisonAPickUpOfThePhaseSees(
@@ -1274,7 +1280,7 @@ function theGarrisonsAfterAPhase(
       const act = theFieldOrNoWords(theOrderField(orders, 'action', o.id, ph)?.value);
       if (act !== 'Pick Up Army') return;
       const loc = whereAHeroStandsAfterTheOrdersBefore(report, orders, o.id, ph);
-      if (!loc) return;
+      if (!loc || !aPickUpTakesTheGarrisonOf(report, loc.id)) return;
       const tgt = theFieldOrNoWords(theOrderField(orders, 'target', o.id, ph)?.value);
       // the places the turn takes ("all", or each `g:N`), the last first (R-129, P1-11e19)
       const garr = garrisonOf(loc.id);
@@ -1394,7 +1400,11 @@ function theCompaniesAHeroMovesAsHeActs(
   } else if (prevAction === 'Pick Up Army') {
     const led = columnOf(char);
     const ploc = whereAHeroStandsAfterTheOrdersBefore(report, orders, charId, prevPh);
-    const pgarr = ploc ? theGarrisonAPickUpOfThePhaseSees(report, garrisons, added, ploc.id, charId) : []; // garrison as it stands at THAT phase
+    // the garrison as it stands at THAT phase, where his realm holds the province (R-180)
+    const pgarr =
+      ploc && aPickUpTakesTheGarrisonOf(report, ploc.id)
+        ? theGarrisonAPickUpOfThePhaseSees(report, garrisons, added, ploc.id, charId)
+        : [];
     // the places the turn takes, the last first, and the beasts past his beast command back to the garrison
     // (its target, `|| ''`: words, or a value String reads as the rule's toString does; each place one of the garrison's)
     const takenUp = theGarrisonPlacesAPickUpTakes(String(prevTarget), pgarr.length).map((i) =>

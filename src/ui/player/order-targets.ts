@@ -60,6 +60,7 @@ import {
 import { capitalise, armyLabel } from './skills-and-projections.ts';
 import { heroFameTextP, realmOptStyleP } from './map-symbols.ts';
 import {
+  aPickUpTakesTheGarrisonOf,
   effSkillP,
   inWords,
   PO_SEA_TYPES,
@@ -1959,6 +1960,9 @@ export function buildTargetField(c: AHeroAsTheTargetFieldsReadHim, ph: number, s
       const loc2 = predictedLocation(c.id, ph);
       // the garrison as it will stand at THIS phase — armies left to the garrison in an earlier
       // phase (or by another of your characters in this very phase) are now offered for pick-up.
+      // R-180: only the garrison of a province his realm holds, as the turn takes up none other
+      if (loc2 && !aPickUpTakesTheGarrisonOf(report, loc2.id))
+        return kcHtml`<input id="po-target-${c.id}-${ph}" type="text" value="" placeholder="Pick Up Army takes only the garrison of a province your realm holds, and your realm does not hold ${loc2.name}" disabled>`;
       const garrArr = loc2 ? projectedGarrison(loc2.id, ph, true, c.id) : [];
       if (garrArr.length === 0)
         return kcHtml`<input id="po-target-${c.id}-${ph}" type="text" value="" placeholder="No garrison armies here to pick up (hire mercenaries via Recruit Armies)" disabled>`;

@@ -415,6 +415,24 @@ describe('what the later phases read of the earlier ones, on the orders handed i
   });
 });
 
+describe('a Pick Up of a garrison in a province the realm does not hold, as the turn refuses it (R-180)', () => {
+  // Brin stands in Province 1, where the Town Watch is on garrison. Held by another realm, his Pick Up takes none of it:
+  // he leads nothing more, and the Watch stays in the garrison the later phases see
+  test('he leads none of it, and the garrison keeps it', () => {
+    const report = aReport();
+    report.ownedProvinces = report.ownedProvinces.filter((p) => p.id !== 1);
+    const orders = ordersOf({ 2: [{ action: 'Pick Up Army', target: 'all' }] });
+    expect({
+      leads: names(
+        whatAHeroLeadsAsAPhaseBegins(
+          ...([report, orders, 2, 1] as unknown as Parameters<typeof whatAHeroLeadsAsAPhaseBegins>),
+        ),
+      ),
+      garrison: names(whatAGarrisonHoldsAsAPhaseBegins(report, orders, 1, 1, false, undefined)),
+    }).toEqual({ leads: [], garrison: ['Town Watch'] });
+  });
+});
+
 describe("the page's snapshot of the orders its form holds", () => {
   const theDocument: unknown = Reflect.get(globalThis, 'document');
   afterEach(() => {
