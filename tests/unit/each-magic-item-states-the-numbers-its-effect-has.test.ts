@@ -53,7 +53,7 @@ const ROWS_WITH_NO_NUMBER: Partial<Record<MagicItemEffectSlug, string>> = {
   'strike-chance-bonus': "the percentage points each copy carries itself (its effect's bonus)",
   'strike-chance-field': 'the percentage points each copy carries itself (its primalStrike)',
   'war-horn-of-the-plains': "a pursuit on any ground (Ride Them Down's share is the unit ability's)",
-  'shield-wall-rune': 'a refusal to retreat',
+  'shield-wall-rune': 'a refusal to retreat, beaten by neutral guards (R-151)',
   'army-bonus': "the strength each copy carries itself (its effect's bonus; of two banners, the stronger: R-148)",
   'tax-bonus': "the gold each copy carries itself (its effect's bonus)",
   'crystal-orb': 'a Spy order without a roll (and no item in play carries it)',

@@ -268,8 +268,8 @@ export const MAGIC_ITEM_EFFECTS_THE_REGISTRY_HOLDS = {
     carriedAs: { itemName: 'War-Horn of the Plains' },
     numbers: {},
   },
-  // The force he leads never retreats from a lost battle against neutral guards: it stands. Its items' texts say
-  // "Shieldwall Levies" or "Infantry"; between heroes it does nothing (question 23, R-151, not yet built; KD-012).
+  // The force he leads never retreats from a lost battle against neutral guards: it stands. Between heroes it does
+  // nothing. Its items' texts say so (R-151).
   'shield-wall-rune': {
     name: 'Shield-Wall Rune',
     carriedAs: { stat: 'infStay' },
@@ -826,7 +826,8 @@ export type MagicItemEffectSlug = keyof typeof MAGIC_ITEM_EFFECTS_THE_REGISTRY_H
  *  (+5, or +3 before late August 2026) gives +6 and an older Battle Standard (+2, or +3 before 15 July 2026) +4, and
  *  says so (R-148: the ordinary banners' effect and desc are as they were dealt, so their copies keep what they carry;
  *  an early Banner of the Free Companies takes the lore it lacked); the home-defence items say ×1.25 at the realm's
- *  capital alone (R-150). */
+ *  capital alone (R-150); the Shield-Wall Rune and the items like it say the host stands, beaten by neutral guards
+ *  (R-151). */
 export const THE_EFFECTS_EVERY_COPY_IN_PLAY_TAKES_FROM_ITS_ROW: readonly MagicItemEffectSlug[] = [
   'a-killing-blow-shrugged-off',
   'second-wind',
@@ -839,6 +840,7 @@ export const THE_EFFECTS_EVERY_COPY_IN_PLAY_TAKES_FROM_ITS_ROW: readonly MagicIt
   'philosophers-stone',
   'army-bonus',
   'home-defence-bonus',
+  'shield-wall-rune',
 ];
 
 /** An effect a true copy of a row carried in an older build: the effect's fields as the copy holds them. */

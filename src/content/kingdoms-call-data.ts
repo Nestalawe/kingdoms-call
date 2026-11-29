@@ -6304,8 +6304,8 @@ export const ALL_MAGIC_ITEMS_P = [
   },
   {
     name: 'Shield-Wall Rune',
-    desc: 'Shieldwall Levies you lead never retreat from a losing battle (stay and fight)',
-    lore: 'A rune of the unbroken line painted on the innermost shield. Shieldwall Levies you lead never retreat from a losing battle; they stay and fight.',
+    desc: 'Beaten by neutral guards, the host you lead stands its ground.',
+    lore: "A rune of the unbroken line painted on the innermost shield. Beaten by neutral guards, the host you lead stands its ground; against another realm's host it falls back as any host does.",
     effect: { stat: 'infStay', bonus: 1 },
     tier: 1,
   },
@@ -8922,8 +8922,8 @@ export const ALL_MAGIC_ITEMS_P = [
   },
   {
     name: 'Cloak of the Shieldwall',
-    desc: 'Infantry you lead never break ranks.',
-    lore: 'Cut short so it never fouls a shield-arm. The foot you lead hold their line to the last.',
+    desc: 'Beaten by neutral guards, the host you lead stands its ground.',
+    lore: "Cut short so it never fouls a shield-arm. Beaten by neutral guards, the host you lead stands its ground; against another realm's host it falls back as any host does.",
     effect: { stat: 'infStay', bonus: 1 },
     slot: 'cloak',
     tier: 1,

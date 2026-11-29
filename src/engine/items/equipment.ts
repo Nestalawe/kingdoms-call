@@ -561,14 +561,14 @@ export function migrateItemTiers(gs: TheStateAsTheItemsTiersUpgradeReadsIt | nul
   const fix = (it: AnItemAsTheUpgradeReadsIt | null | undefined) => {
     if (!it?.name) return;
     const m = byName.get(it.name) ?? byName.get(_ITEM_ALT_BASE[it.name]);
-    // R-153, R-143, R-149, R-191, R-148, R-150: a copy of an item whose row carries an effect
+    // R-153, R-143, R-149, R-191, R-148, R-150, R-151: a copy of an item whose row carries an effect
     // THE_EFFECTS_EVERY_COPY_IN_PLAY_TAKES_FROM_ITS_ROW names (the Ring, the Helm, a second-wind item, the Crown of
     // Command, the lancer's, legion's, bowman's, engineer's and siege items, the Philosopher's Stone, the banners and
-    // so an older relic standard, the home-defence items) takes its row's effect and words, whenever it was made: found
-    // by its name, so a Stone dealt before 12 September 2026, whose older power nothing reads, too (an old ritual
-    // site's `lairItems`, in older saves only and not in the schema, isn't walked). Only a true copy of its row: one
-    // carrying another item's power under a look-alike name keeps its effect and words (its tier is re-stamped by name,
-    // as every item's is).
+    // so an older relic standard, the home-defence items, the shield-wall items) takes its row's effect and words,
+    // whenever it was made: found by its name, so a Stone dealt before 12 September 2026, whose older power nothing
+    // reads, too (an old ritual site's `lairItems`, in older saves only and not in the schema, isn't walked). Only a
+    // true copy of its row: one carrying another item's power under a look-alike name keeps its effect and words (its
+    // tier is re-stamped by name, as every item's is).
     if (m) {
       if (it.tier !== m.tier) it.tier = m.tier;
       const takesItsRowsEffect = theEffectsAnItemCarries(m).some((slug) =>
