@@ -713,6 +713,19 @@ function theCommandersRealmAsTheViewerKnowsItsDiscoveries(
   if (c?.player == null || (viewerPi != null && c.player !== viewerPi)) return null;
   return (G.players ?? [])[c.player];
 }
+// B-17i2 (R-043): weighed by another realm, a rival commander leads with his skills as the viewer's spies last told
+// them (else the assumed profile) and his items only when spied: no report shows a rival hero's Druid or his things.
+/** A commander as the viewer knows him: his own realm's (or anyone's, with no viewer named) as he is; a rival's with
+ *  the skills `botSkillsFor` gives, and no items unless the viewer's spies told it his skills. */
+function aCommanderAsTheViewerKnowsHim<C extends ACommanderAsTheEstimatesReadHim>(
+  G: TheStateAsTheEstimatesReadIt,
+  c: C,
+  viewerPi: number | null | undefined,
+): C {
+  if (viewerPi == null || c.player == null || c.player === viewerPi) return c;
+  const k = botKnownSkills(G, viewerPi, c);
+  return { ...c, skills: { ...(k ?? BOT_ASSUMED_SKILLS) }, items: k ? c.items : [] };
+}
 export function botEffForce(
   G: TheStateAsTheEstimatesReadIt,
   c: ACommanderAsTheEstimatesReadHim | null | undefined,
@@ -722,12 +735,13 @@ export function botEffForce(
   if (!c) return botForceStrength(armies);
   const align = theAlignmentARealmReadsAs(c.player != null ? (G.players ?? [])[c.player]?.alignment : undefined);
   const theRealm = theCommandersRealmAsTheViewerKnowsItsDiscoveries(G, c, viewerPi);
+  const asKnown = aCommanderAsTheViewerKnowsHim(G, c, viewerPi);
   return (armies ?? c.armies ?? []).reduce((s, a) => {
     if (!a) return s;
     let m: number;
     try {
       m = druIdPenaltyMult(
-        c,
+        asKnown,
         a,
         align,
         aRealmsDiscoveriesLetABeastFollowWithoutItsDruid(theRealm, { theUnitsType: a.type }),
@@ -875,7 +889,7 @@ export function botBattleForce(
       if (c) {
         try {
           m = druIdPenaltyMult(
-            c,
+            aCommanderAsTheViewerKnowsHim(G, c, viewerPi),
             a,
             align,
             aRealmsDiscoveriesLetABeastFollowWithoutItsDruid(theRealm, { theUnitsType: a.type }),

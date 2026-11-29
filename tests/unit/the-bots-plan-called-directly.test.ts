@@ -65,6 +65,9 @@
 // Last, a rival realm's gold and discoveries as the bot's realm knows them (B-17i1, R-043): a Thief's Grand Heist weighs
 // a treasury only from the Vaultkeeper's board, a rival host weighs the same whatever his realm's discoveries, a spy
 // goes for any enemy capital in reach; and the forecast fights a rival quarry whose realm holds none.
+// Then a rival's heroes as the bot's realm knows them (B-17i2, R-043): a Curse's target and a quarry's rank from the
+// spied or assumed skills, the assumed copy at full health with no temper or plan, a rival commander's Druid unseen,
+// and no standings before the titles are public.
 import fc from 'fast-check';
 import { describe, expect, test, vi, type MockInstance } from 'vitest';
 import {
@@ -1870,7 +1873,7 @@ describe("The strategy's helpers on what no matrix game hands them (P1-10b41)", 
         () => fn('botAssumedChar')({ players: [{}] }, 0, { id: 3, player: 1, items: [{ name: 'a ring' }] }),
       ]),
     ).toBe(
-      '[false,false,true,false,true,0,0,1,0,12,0,0,0,0,{"force":0,"value":0,"hasKing":false,"units":0},{"force":0,"value":50,"hasKing":true,"units":0},[],false,false,[],[{"g":{"id":5,"player":0,"location":3,"skills":{"melee":2}},"loc":3,"val":2},{"g":{"id":4,"player":0,"location":2},"loc":2,"val":0}],false,{"generals":{},"heroes":{}},{"generals":{},"heroes":{}},{"generals":{"7":{"turn":3,"player":2,"units":2}},"heroes":{}},{"id":3,"player":1,"items":[],"skills":{"melee":3,"archery":2,"tactical":2,"elemental":2}}]',
+      '[false,false,true,false,true,0,0,1,0,12,0,0,0,0,{"force":0,"value":0,"hasKing":false,"units":0},{"force":0,"value":50,"hasKing":true,"units":0},[],false,false,[],[{"g":{"id":5,"player":0,"location":3,"skills":{"melee":2}},"loc":3,"val":2},{"g":{"id":4,"player":0,"location":2},"loc":2,"val":0}],false,{"generals":{},"heroes":{}},{"generals":{},"heroes":{}},{"generals":{"7":{"turn":3,"player":2,"units":2}},"heroes":{}},{"id":3,"player":1,"items":[],"skills":{"melee":3,"archery":2,"tactical":2,"elemental":2},"maxHp":20,"hp":20,"temper":""}]',
     );
   });
   test('the musters, a garrison, a hire and the kinds a province raises, with lists and fields missing', () => {
@@ -3463,7 +3466,7 @@ describe('The specialists on what no matrix game hands them (P1-10b46)', () => {
         () => fn('botSpecialistRoles')(G([hero({ isKing: true }), hero({ id: 2, _botRole: 'spy' })]), 0, new Set([2])),
       ]),
     ).toBe(
-      '[{"byId":{"2":"slayer","3":"scholar"},"want":{"slayer":1,"scout":1,"scholar":2,"spy":1,"thief":1,"mage":1},"filled":{"slayer":1,"scholar":1}},[{"id":1,"name":"Wren","player":0,"alive":true,"location":0,"maxHp":20,"skills":{},"_botRole2":"slayer"},{"id":2,"name":"Tamsin","player":0,"alive":true,"location":0,"maxHp":20,"skills":{"sage":3},"encounterPlan":{"tactics":[],"_botTactics":false},"_botRole2":"scholar","_botRole":"slayer"},{"id":3,"name":"Odo","player":0,"alive":true,"location":0,"maxHp":20,"skills":{"thief":4},"_botRole":"scholar","_botRole2":"thief"}],{"byId":{"2":"slayer","3":"scholar"},"want":{"slayer":1,"scout":1,"scholar":2,"spy":1,"thief":1,"mage":1},"filled":{"slayer":1,"scholar":1}},null,{"byId":{},"want":{"slayer":2,"scout":0,"scholar":1,"spy":1,"thief":1,"mage":1},"filled":{}},{"byId":{},"want":{"slayer":2,"scout":1,"scholar":1,"spy":1,"thief":1,"mage":1},"filled":{}}]',
+      '[{"byId":{"2":"slayer","3":"scholar"},"want":{"slayer":2,"scout":1,"scholar":2,"spy":1,"thief":1,"mage":1},"filled":{"slayer":1,"scholar":1}},[{"id":1,"name":"Wren","player":0,"alive":true,"location":0,"maxHp":20,"skills":{},"_botRole2":"slayer"},{"id":2,"name":"Tamsin","player":0,"alive":true,"location":0,"maxHp":20,"skills":{"sage":3},"encounterPlan":{"tactics":[],"_botTactics":false},"_botRole2":"scholar","_botRole":"slayer"},{"id":3,"name":"Odo","player":0,"alive":true,"location":0,"maxHp":20,"skills":{"thief":4},"_botRole":"scholar","_botRole2":"thief"}],{"byId":{"2":"slayer","3":"scholar"},"want":{"slayer":2,"scout":1,"scholar":2,"spy":1,"thief":1,"mage":1},"filled":{"slayer":1,"scholar":1}},null,{"byId":{},"want":{"slayer":2,"scout":0,"scholar":1,"spy":1,"thief":1,"mage":1},"filled":{}},{"byId":{},"want":{"slayer":2,"scout":1,"scholar":1,"spy":1,"thief":1,"mage":1},"filled":{}}]',
     );
   });
   test('the training: a skill of no label, no reason given, a scholar whose king is out of reach', () => {
@@ -4610,10 +4613,10 @@ describe("The bots' relations read the content's states (B-06au, B-06av)", () =>
       expect(huntWith(hunter, quarry, aForecast(0.39, 0)), 'too few wins').toBeNull();
       expect(huntWith(hunter, quarry, aForecast(0.9, 0.11)), 'too many falls').toBeNull();
     });
-    test('with no forecast a hunter ranks a quarry ten, a king forty, and asks half as much rating again', () => {
+    test('with no forecast a hunter ranks an unspied quarry ten, a king forty, each with the assumed skills (nine), and asks half as much rating again', () => {
       const hunter = aHunter({ isKing: true });
-      expect(huntWith(hunter, aQuarry(), null)?.['bet'], 'a hero who is not a king').toBe(10);
-      expect(huntWith(hunter, aQuarry({ isKing: true }), null)?.['bet'], 'a king').toBe(40);
+      expect(huntWith(hunter, aQuarry(), null)?.['bet'], 'a hero who is not a king').toBe(19);
+      expect(huntWith(hunter, aQuarry({ isKing: true }), null)?.['bet'], 'a king').toBe(49);
       const W = G(hunter, aQuarry());
       const theirs = Number(fn('botDuelRating')(fn('botAssumedChar')(W, 0, aQuarry())));
       const aHunterRatedAt = (share: number) =>
@@ -4759,5 +4762,118 @@ describe("A rival realm's gold and discoveries, as the bot's realm knows them (B
     };
     expect(theSpysPlan([]), 'a capital holding nothing').toContain('Spy on Hollin');
     expect(theSpysPlan(['sd09']), 'a capital holding a discovery').toContain('Spy on Hollin');
+  });
+});
+
+describe("A rival's heroes, as the bot's realm knows them (B-17i2, R-043)", () => {
+  /** A world of two realms at war, the bot's realm 0 and realm 1, and the lists named; its map a row of three. */
+  const aWorld = (lists: Record<string, unknown> = {}): Raw => ({
+    turn: 6,
+    relations: { '0-1': 'enemy' },
+    players: [{ gold: 40, alignment: 'Good' }, {}],
+    turnOrders: {},
+    world: {
+      cols: 3,
+      rows: 1,
+      provinces: [0, 1, 2].map((i) => ({
+        id: i,
+        row: 0,
+        col: i,
+        owner: i === 2 ? 1 : 0,
+        terrain: 'plains',
+        name: `Hold${String(i)}`,
+        tax: 1,
+      })),
+    },
+    ...lists,
+  });
+  const hero = (fields: Record<string, unknown> = {}) => ({
+    id: 1,
+    name: 'Wren',
+    player: 0,
+    alive: true,
+    location: 0,
+    maxHp: 20,
+    hp: 20,
+    skills: {},
+    ...fields,
+  });
+
+  test("a mage's Curse goes to the same one of two unspied rival heroes beside him whichever holds the skills", () => {
+    const theCursed = (ashs: Record<string, number>, brams: Record<string, number>) => {
+      const G = aWorld({
+        characters: [
+          hero({ id: 1, skills: { necromancy: 1 } }),
+          hero({ id: 2, name: 'Ash', player: 1, skills: ashs }),
+          hero({ id: 3, name: 'Bram', player: 1, skills: brams }),
+        ],
+      });
+      const theProvince = (G['world'] as { provinces: readonly Raw[] }).provinces[0];
+      const plan = fn('botCastPlan')(G, 0, (G['characters'] as readonly Raw[])[0], theProvince, null) as readonly Raw[];
+      return plan.map((o) => o['desc']).find((d) => String(d).startsWith('Cast Curse'));
+    };
+    expect(theCursed({ melee: 9 }, { melee: 1 }), 'Ash the stronger').toBe(theCursed({ melee: 1 }, { melee: 9 }));
+  });
+
+  test("a hunter ranks an unspied quarry by the assumed skills, not his own: a hero's worth and nine", () => {
+    const hunter = hero({ id: 1, skills: { melee: 9 }, maxHp: 40, hp: 40, items: [] });
+    const quarry = hero({ id: 2, name: 'Ash', player: 1, skills: { melee: 5, archery: 5 } });
+    const G = aWorld({ characters: [hunter, quarry] });
+    const best = fn('botHuntTarget')(G, 0, hunter, 3, null) as Raw | null;
+    expect(best?.['sc'], 'ten for a hero who is not a king, and the assumed 3 + 2 + 2 + 2').toBe(19);
+  });
+
+  test("the assumed copy of an unspied rival is at full health, the bots' twenty, with no fight plan and no temper", () => {
+    const rival = hero({
+      id: 2,
+      name: 'Ash',
+      player: 1,
+      hp: 3,
+      maxHp: 40,
+      temper: 'Brave',
+      encounterPlan: { tactics: ['ME', 'FL'], notes: '' },
+    });
+    const copy = fn('botAssumedChar')(aWorld({ characters: [rival] }), 0, rival) as Raw;
+    expect(
+      [copy['hp'], copy['maxHp'], copy['encounterPlan'], copy['temper']],
+      'his hit points, his most, his plan, his temper',
+    ).toEqual([20, 20, undefined, '']);
+    expect(rival.hp, 'the hero himself is left as he is').toBe(3);
+  });
+
+  test("an unspied rival commander's host weighs the same whatever his Druid; one of the bot's own realm weighs his", () => {
+    const aHost = [{ type: 'Elder Dragons', race: 'Primal', quality: 'Average' }];
+    const aCommander = (player: number, druid: number) => ({
+      id: 5,
+      player,
+      race: 'Human',
+      skills: { druid },
+      armies: [],
+      items: [],
+    });
+    const G = { turn: 6, players: [{ alignment: 'Good' }, { alignment: 'Good' }], characters: [] };
+    const both = (c: unknown, viewer: number) => [
+      fn('botEffForce')(G, c, aHost, viewer),
+      fn('botBattleForce')(G, c, aHost, 'plains', { viewerPi: viewer }),
+    ];
+    expect(both(aCommander(1, 5), 0), "a rival's, seen by realm 0").toEqual(both(aCommander(1, 0), 0));
+    expect(both(aCommander(0, 5), 0), "realm 0's own").not.toEqual(both(aCommander(0, 0), 0));
+  });
+
+  test("before the standings are public (turn 3), a bot's titles to train for stay the same whatever a rival's merit", () => {
+    const thePicks = (rivalsNaval: number) =>
+      fn('botTargetTitles')(
+        aWorld({
+          turn: 3,
+          players: [{}, {}],
+          characters: [
+            null,
+            hero({ id: 1, skills: { naval: 3 } }),
+            hero({ id: 2, name: 'Ash', player: 1, skills: { naval: rivalsNaval } }),
+          ],
+        }),
+        0,
+      );
+    expect(thePicks(4), "a rival's Naval of 4").toEqual(thePicks(9));
   });
 });

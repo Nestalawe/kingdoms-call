@@ -1715,15 +1715,20 @@ export function botLiftable(t: string) {
     BOT_CAVALRY_TYPES.has(t)
   );
 }
-// A clone of a rival with only the skills we know (for the duel forecast).
+// A clone of a rival with only what we know of him (for the duel forecast): the skills as spied (else the assumed
+// profile), his items only when spied. B-17i2 (R-043): no report shows a rival hero's hit points, his temper or his
+// fight plan, so the copy is at full health (the bots' assumed figure), of no temper, and fights the automatic plan.
 export function botAssumedChar(G: GameState, pi: number, e: Character) {
+  if (e.player === pi || e.player == null) return e; // our own; a wanderer is hired on sight of his skills
   const k = botKnownSkills(G, pi, e);
-  if (k === (asItsGuardReadsIt(e.skills) ?? {}) || e.player === pi) return e;
   const c = aCopyMadeThroughJson(e);
   c.skills = k ? { ...k } : { ...BOT_ASSUMED_SKILLS };
   if (!k) {
     c.items = [];
   }
+  c.hp = c.maxHp = THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.rivalsSkills.theHitPointsTheBotsAssumeOfARivalsHero;
+  c.temper = '';
+  delete c.encounterPlan;
   return c;
 }
 export function botSkillsUnknown(G: GameState, pi: number, e: Character) {

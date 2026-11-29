@@ -336,6 +336,8 @@ const TheWeightsOfARivalsSkillsSchema = z.object({
   theElementalTheBotsAssumeOfARivalsHeroByDefault: z.number(),
   /** A figure held for a rival's hero's skills stays in use for this many turns, then the default is assumed. */
   theMostTurnsAgoAFigureForARivalsHeroSkillsStaysInUse: z.number(),
+  /** The hit points, and the most, of the bots' copy of a rival's hero (botAssumedChar, bots/strategy.ts). */
+  theHitPointsTheBotsAssumeOfARivalsHero: z.number(),
 });
 
 /** The specialists a realm's court wants, by role: how many of each (botSpecialistRoles, bots/specialists.ts) and how many heroes it keeps free of them. */

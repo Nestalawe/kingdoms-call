@@ -95,7 +95,7 @@ test("the schema's strict version refuses, in every kind, each name missing, eac
     const withOneMoreName = { ...theWeights, [kind]: { ...names, aWeightTheSchemaDoesNotName: 1 } };
     expect(theIssues(withOneMoreName), `${kind} with one more name`).toEqual([`${kind}: unrecognized_keys`]);
   }
-  expect(theNamesChecked, 'the names checked, every kind').toBe(579);
+  expect(theNamesChecked, 'the names checked, every kind').toBe(580);
 });
 
 test("a gold's weights are the numbers botLedger wrote before T7 and the fleets' caps before B-17s, each in its place", () => {
@@ -275,13 +275,14 @@ test("the Spring pass's weights are the numbers BOT_P1 and BOT_PIN_EDGE wrote be
   });
 });
 
-test("a rival's hero's assumed skills' weights are the numbers BOT_ASSUMED_SKILLS wrote before B-17s, each in its place", () => {
+test("a rival's hero's assumed skills' weights are the numbers BOT_ASSUMED_SKILLS wrote before B-17s, each in its place, and his hit points B-17i2's twenty", () => {
   expect(THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.rivalsSkills).toEqual({
     theMeleeTheBotsAssumeOfARivalsHeroByDefault: 3,
     theArcheryTheBotsAssumeOfARivalsHeroByDefault: 2,
     theTacticalTheBotsAssumeOfARivalsHeroByDefault: 2,
     theElementalTheBotsAssumeOfARivalsHeroByDefault: 2,
     theMostTurnsAgoAFigureForARivalsHeroSkillsStaysInUse: 8,
+    theHitPointsTheBotsAssumeOfARivalsHero: 20,
   });
 });
 

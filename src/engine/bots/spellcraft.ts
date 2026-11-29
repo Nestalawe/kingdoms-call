@@ -23,6 +23,7 @@ import {
   botTurnCache,
   botVisibleCharsIn,
   botBelievedOwner,
+  botSkillsFor,
 } from './intel.ts';
 import { BOT_SCHOOLS } from './schools.ts';
 import {
@@ -31,6 +32,7 @@ import {
 } from './the-weights-of-the-bots-first-version-what-a-unit-of-each-kind-of-result-is-worth.ts';
 import { botPins } from './phase-one.ts';
 import { _charTitleMerit, computeStandings } from '../titles/reckoning.ts';
+import { TITLES_PUBLIC_FROM_TURN } from '../titles/perks.ts';
 import {
   botAssumedChar,
   botDefenceNeed,
@@ -212,8 +214,9 @@ export function botCastPlan(
   }
   const enemyProvs = near.filter((N) => N.owner != null && enemyRel(N.owner) && N.terrain !== 'sea');
   const armiesIn = (N: Province) => botEnemyDefence(G, N, N.owner, pi); // judged on what this realm can see
+  // B-17i2 (R-043): a rival hero's skills as this realm's spies last told them, else the assumed profile
   const skillTotal = (e: Character) =>
-    Object.values(asItsGuardReadsIt(e.skills) ?? {}).reduce((a: number, b) => a + (Number(b) || 0), 0);
+    Object.values(botSkillsFor(G, pi, e)).reduce((a: number, b) => a + (Number(b) || 0), 0);
   // ── OFFENCE: enemies standing WITH the caster ──
   const armyLeader = [...hereEnemies]
     .filter((e) => theUnitsOf(e).length >= theCasts.theUnitsAnEnemyHeroLeadsFromWhichHeIsTheHostLeaderToCastAStormOn)
@@ -573,7 +576,7 @@ export function botHuntTarget(
       mem: !!mem,
       sc:
         (e.isKing ? theHunts.theWorthOfAnEnemyKingAsAQuarry : theHunts.theWorthOfAnEnemyHeroWhoIsNotAKingAsAQuarry) +
-        Object.values(asItsGuardReadsIt(e.skills) ?? {}).reduce((a: number, b) => a + (Number(b) || 0), 0) -
+        Object.values(botSkillsFor(G, pi, e)).reduce((a: number, b) => a + (Number(b) || 0), 0) - // as spied, or assumed
         d * theHunts.theWorthEachHopAwayTakesOffAQuarry -
         (mem ? theHunts.theWorthAQuarryFollowedByTrailTakesOffItsRank : 0),
     });
@@ -828,6 +831,10 @@ export function botTargetTitles(G: GameState, pi: number): string[] {
   const held = cache.titles[pi];
   if (held) return held;
   try {
+    // B-17i2 (R-043): the standings (every holder's merit) are public from TITLES_PUBLIC_FROM_TURN, or once the game
+    // is over, as the Titles card shows them; before, the skill-based choice below
+    if (!((G.turn || 1) >= TITLES_PUBLIC_FROM_TURN || !!G.gameOver))
+      throw new Error('the standings are not public yet');
     const st = asItsGuardReadsIt(computeStandings(G).titles) ?? {};
     const mine = theCharactersOf(G).filter((c): c is Character => c != null && c.alive && c.player === pi);
     const picks: [string, number][] = [];
