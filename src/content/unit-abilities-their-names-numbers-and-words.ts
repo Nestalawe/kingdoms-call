@@ -519,7 +519,7 @@ export const UNIT_ABILITIES = {
     'Hold the Gate — defending, never hit from the side when the enemy line wraps its end. Town Watch — counts as Levies for Shieldwall; like every garrison, it anchors the line.',
   'Galleon Fleet': 'Broadside — fires in the pre-battle archery phase during sea battles.',
   'Forest Wardens':
-    'Woodland Skirmish — ×1.15 in forest and jungle, whatever they face. Ambush — in forest or jungle, the side facing them gets no archery phase at all (unless Eagle Riders fly with it). Works attacking or defending, and against province defenders as well as another realm.',
+    'Woodland Skirmish — ×1.15 in forest and jungle against the unit they meet, whatever it is; a Warden with nobody opposite gains nothing. Ambush — in forest or jungle, the side facing them gets no archery phase at all (unless Eagle Riders fly with it). Works attacking or defending, and against province defenders as well as another realm.',
   'Elven Bowmen':
     'Volley at the Charge — ×1.25 shooting cavalry from the second line. Woodland Volley — double volley damage in forest and jungle.',
   'Shadow Archers':

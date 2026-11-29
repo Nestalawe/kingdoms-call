@@ -1,6 +1,6 @@
 // The Elven units' abilities on the battle grid, and in the volley before the battle (2026-10-11, Toby, the unit
 // abilities, R-095; plan P1-14l, the old `abilities-elven` script): each a matchup and one more.
-//   Forest Wardens   Woodland Skirmish (×1.15 in forest and jungle, facing anyone) · Ambush (unchanged, but see Eyes of
+//   Forest Wardens   Woodland Skirmish (×1.15 in forest and jungle, on the unit met) · Ambush (unchanged, but see Eyes of
 //                    the Forest)
 //   Elven Bowmen     Volley at the Charge (×1.25 shooting cavalry from the second line) · Woodland Volley (unchanged)
 //   Shadow Archers   Marksmen (×1.25 shooting archers, and they pick the best target along the enemy front) · Loosed
