@@ -16,6 +16,7 @@ environment reviewers and Actions minutes, with no other vendor and no extra cos
 | **What players wrote** | King and realm names; the text of a pasted battle report | Supabase | **Keep out of git** | Chosen by real people; it ties a person to a game |
 | **Weaknesses not yet fixed** | How one works | Outside this repository | **Yes, until fixed** | Otherwise a public how-to |
 | The structure and the access rules | `supabase/schemas/`, `supabase/migrations/`, the pgTAP tests | Git | **No: published** | Security must not rest on hidden rules; public rules get reviewed |
+| A defect in what a realm sees | A bot or a report that reads another realm's hidden state | Git (a `KD-` row) | No: a defect like any other, said plainly | It is the game's logic, not a person's data; a running game's own state stays private (above) |
 | The engine, the content, the docs, the tests | `src/`, `tests/`, `docs/` | Git | No | The engine is downloaded by every player's browser anyway |
 | Totals | The Hall of Fame, statistics | Supabase, the docs | No | A total identifies nobody |
 
