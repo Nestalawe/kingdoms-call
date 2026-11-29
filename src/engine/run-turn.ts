@@ -10,7 +10,10 @@ import { seedUsedHeroNames } from './names.ts';
 import { ensureAllLairHoards } from './items/lair-items.ts';
 import { d100, seedUsedArmyNames } from './dice-and-army-names.ts';
 import { asItsGuardReadsIt } from './rules-on-plain-values/a-guarded-value-read-as-it-is-and-a-skill-held-above-nothing.ts';
-import { botDiplomacyTreatsAndWarsByAlignmentTheGrudgeAndAReckoningClaim } from './bots/bot-diplomacy-treats-and-wars-by-alignment-the-grudge-and-a-reckoning-claim.ts';
+import {
+  botDiplomacyTreatsAndWarsByAlignmentTheGrudgeAndAReckoningClaim,
+  theBotsRememberEachHumanRealmsWarOnThemOnceTheyHaveDeclared,
+} from './bots/bot-diplomacy-treats-and-wars-by-alignment-the-grudge-and-a-reckoning-claim.ts';
 import { botRealmsPlanTheTurnConcessionsMovementMusterEconomyActionsSpringOrdersHygieneAndTheReckoning } from './bots/bot-realms-plan-the-turn-concessions-movement-muster-economy-actions-hygiene-the-reckoning-and-the-duel-forecast.ts';
 import { perkTier, snapshotHeldItems } from './titles/perks.ts';
 import { telRealmSnapshot } from './turn/log-line-helpers.ts';
@@ -216,7 +219,9 @@ export function resolveTurn(
 
     afterThePhasesStandOffsTheDeadGravesCouriersMassHealingCowardsAndLocationNames(turnContext);
 
-    botDiplomacyTreatsAndWarsByAlignmentTheGrudgeAndAReckoningClaim(turnContext); // bots declare BEFORE the phases now (see the pre-phase pass); a no-op here for any late-identified rival
+    // The bots declared once, before the first phase. A human realm's war on a bot is remembered now, after the bots'
+    // declarations, so the grudge holds from the next turn, when the bot's realm reads the war in its Chronicle (R-043).
+    theBotsRememberEachHumanRealmsWarOnThemOnceTheyHaveDeclared(turnContext);
 
     diplomacyResolutionOverturesPeaceAlliancesWarAndWarFrontWarnings(turnContext);
 

@@ -36,6 +36,7 @@ import {
   BOT_DIPLOMACY,
   BOT_DIPLOMACY_CASES,
   LANDS,
+  THE_GRUDGES_RECORD,
   claim,
   conceded,
   creed,
@@ -91,6 +92,11 @@ const theRelations = await import('../../src/engine/realms/relations-and-capture
 const theBotsWar = await import('../../src/engine/bots/war.ts');
 const botDiplomacy = (tc: unknown) => {
   (theBotsDiplomacy.botDiplomacyTreatsAndWarsByAlignmentTheGrudgeAndAReckoningClaim as (t: unknown) => void)(tc);
+};
+/** The bots' declarations, then the grudge's record, as resolveTurn calls them (B-17h3). */
+const theBotsDeclareThenRememberTheGrudges = (tc: unknown) => {
+  botDiplomacy(tc);
+  (theBotsDiplomacy.theBotsRememberEachHumanRealmsWarOnThemOnceTheyHaveDeclared as (t: unknown) => void)(tc);
 };
 const json = (v: unknown): unknown => JSON.parse(JSON.stringify(v ?? null));
 
@@ -170,6 +176,14 @@ const THE_FUNCTIONS_STOOD_IN = {
       BOT_DIPLOMACY,
       theBotsDiplomacy.botDiplomacyTreatsAndWarsByAlignmentTheGrudgeAndAReckoningClaim,
       vi.spyOn(theBotsDiplomacy, 'botDiplomacyTreatsAndWarsByAlignmentTheGrudgeAndAReckoningClaim'),
+      calls,
+      instead,
+    ),
+  [THE_GRUDGES_RECORD]: (calls: Call[], instead?: Fn) =>
+    recordEachCall(
+      THE_GRUDGES_RECORD,
+      theBotsDiplomacy.theBotsRememberEachHumanRealmsWarOnThemOnceTheyHaveDeclared,
+      vi.spyOn(theBotsDiplomacy, 'theBotsRememberEachHumanRealmsWarOnThemOnceTheyHaveDeclared'),
       calls,
       instead,
     ),
@@ -261,7 +275,7 @@ const playWith = (b: Board, s: Staged) => {
 };
 
 describe('Where resolveTurn calls it', () => {
-  test('twice, with the turn’s context: between the research choices and war without warning, and between the stages after the phases and diplomacy', () => {
+  test('once, with the turn’s context, between the research choices and war without warning; the grudge’s record between the stages after the phases and diplomacy', () => {
     const b = board(engine, world, 0);
     const s = stageCase(b, { ...NOTHING, stage: () => ({ bots: [1] }) });
     const names: AFunctionStoodIn[] = [
@@ -271,6 +285,7 @@ describe('Where resolveTurn calls it', () => {
       WAR_WITHOUT_WARNING,
       FIRST_PHASE,
       AFTER_THE_PHASES,
+      THE_GRUDGES_RECORD,
       DIPLOMACY,
     ];
     const calls = standIn(names, () => {
@@ -284,10 +299,10 @@ describe('Where resolveTurn calls it', () => {
       WAR_WITHOUT_WARNING,
       FIRST_PHASE,
       AFTER_THE_PHASES,
-      BOT_DIPLOMACY,
+      THE_GRUDGES_RECORD,
       DIPLOMACY,
     ]);
-    const mine = calls.filter((c) => c.fn === BOT_DIPLOMACY);
+    const mine = calls.filter((c) => c.fn === BOT_DIPLOMACY || c.fn === THE_GRUDGES_RECORD);
     const tc = must(calls[0], 'the merge').args[0];
     expect(mine.map((c) => c.args.length)).toEqual([1, 1]);
     expect(mine.every((c) => c.args[0] === tc)).toBe(true);
@@ -326,7 +341,7 @@ describe('Where resolveTurn calls it', () => {
         },
       },
     );
-    expect(seen).toEqual([{ 1: [2, 0], 2: [0] }, [{ 1: [2, 0], 2: [0] }, false], [{ 1: [2, 0], 2: [0] }, false]]);
+    expect(seen).toEqual([{ 1: [2, 0], 2: [0] }, [{ 1: [2, 0], 2: [0] }, false]]);
   });
   test('a human realm’s rivals are not among them', () => {
     const b = board(engine, world, 0);
@@ -339,7 +354,7 @@ describe('Where resolveTurn calls it', () => {
       },
       { [BOT_DIPLOMACY]: (tc: unknown) => seen.push(Object.keys((tc as Raw)['_botEncounteredAtStart'] as Raw)) },
     );
-    expect(seen).toEqual([['2'], ['2']]);
+    expect(seen).toEqual([['2']]);
   });
 });
 
@@ -428,19 +443,19 @@ describe('What a whole turn can’t stage', () => {
     const { b, tc } = fresh(() => ({ bots: [1] }));
     (tc['diploDeclarations'] as Raw)['x'] = { 1: 'enemy' };
     (tc['diploDeclarations'] as Raw)['0.5'] = { 1: 'enemy' };
-    botDiplomacy(tc);
+    theBotsDeclareThenRememberTheGrudges(tc);
     expect(realm(b, 1)['botGrudges']).toBeUndefined();
   });
   test('a declaration of war on a bot seat the save lacks records nothing', () => {
     const { b, tc } = fresh(() => ({ bots: [1, 5] }));
     (tc['diploDeclarations'] as Raw)['0'] = { 5: 'enemy' };
-    botDiplomacy(tc);
+    theBotsDeclareThenRememberTheGrudges(tc);
     expect(b.G.players.map((p) => (p as Raw)['botGrudges'] ?? null)).toEqual([null, null, null]);
   });
   test('a declaration of war on a human realm records no grudge, even from another human realm', () => {
     const { b, tc } = fresh(() => ({ bots: [1] }));
     (tc['diploDeclarations'] as Raw)['0'] = { 2: 'enemy' };
-    botDiplomacy(tc);
+    theBotsDeclareThenRememberTheGrudges(tc);
     expect(realm(b, 2)['botGrudges']).toBeUndefined();
   });
   test('a bot seat the save lacks declares nothing and stops nothing', () => {
@@ -563,7 +578,7 @@ describe('What a whole turn can’t stage', () => {
   // P1-10b44: what the typed function's guards meet, each pinned from the base
   const outcome = (tc: Raw) => {
     try {
-      botDiplomacy(tc);
+      theBotsDeclareThenRememberTheGrudges(tc);
       return declarations(tc);
     } catch (e) {
       return `throws ${String(e).split(':')[0] ?? ''}`;
@@ -672,7 +687,8 @@ const stageWorld = (w: WorldSpec) =>
     );
     return { bots, sends };
   });
-/** Plays the function once on `w`, its strengths and assessments stood in as the world says; what it wrote. */
+/** Plays the function once on `w`, then the grudge's record, as resolveTurn does, its strengths and assessments stood in
+ *  as the world says; what they wrote. */
 const playWorld = (w: WorldSpec) => {
   const { b, tc, s } = stageWorld(w);
   const before = declarations(tc);
@@ -685,7 +701,7 @@ const playWorld = (w: WorldSpec) => {
   standIn(
     ['botOwnPower', 'botRivalPower', 'botWarAssess'],
     () => {
-      botDiplomacy(tc);
+      theBotsDeclareThenRememberTheGrudges(tc);
     },
     {
       botOwnPower: (_g, pi) => must(w.realms[pi as number], 'realm').own,
@@ -752,12 +768,12 @@ describe('Properties', () => {
       { seed: SEED, numRuns: 400 },
     );
   });
-  test('a Treat to a realm the bot holds a grudge against only while a truce holds', () => {
+  test('a Treat to a realm the bot held a grudge against when it declared only while a truce holds', () => {
     fc.assert(
       fc.property(worldSpec, (w) => {
         const r = playWorld(w);
         const wrong = written(r).filter(([pi, x, v]) => {
-          const held = ((realm(r.b, pi)['botGrudges'] as number[] | undefined) ?? []).includes(x);
+          const held = ((r.grudgesBefore[pi] as number[] | null) ?? []).includes(x);
           return v === 'treat' && held && r.truces[pi]?.[String(x)] == null;
         });
         expect(wrong).toEqual([]);

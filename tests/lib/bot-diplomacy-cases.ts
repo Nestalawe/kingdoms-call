@@ -1,22 +1,23 @@
 // The bots' diplomacy (plan P1-08l1, lifted out of resolveTurn): each bot realm writes its declarations for the turn
 // into the realms' declarations, as a human realm's arrive with its orders: a Treat or war on each rival it had met when
-// the turn began. First a human realm's war on a bot it has met is remembered for good (the grudge, on the bot's own
-// record). Then, for each bot, in order: Safe Start (nothing); a conceded bot, or one with neither king nor land (nothing); for each
+// the turn began. For each bot, in order: Safe Start (nothing); a conceded bot, or one with neither king nor land (nothing); for each
 // rival, one that has conceded or has neither king nor land is passed over; under the Aggressive setting, war on every
 // human realm; when a rival's king holds a claim to the throne, war on the claimant and a Treat to everyone else (but a
 // bot allied to the claimant and of his creed keeps faith); a grudge bends only when the human is five times the bot's
 // strength (a truce, Treats until it is two times or less again; then an alliance is broken); a rival of the bot's creed
 // or one step from it is offered a Treat until allied (never by a grudge, nor at peace while it is allied to one of the
 // bot's foes); an ally is kept; anyone else is weighed (`botWarAssess`: war, or peace with a foe).
-// resolveTurn makes the declarations twice: before the first phase (between the research choices and war without
-// warning) and after the phases, just before diplomacy is resolved.
+// resolveTurn makes the declarations once a turn, before the first phase (between the research choices and war without
+// warning). A human realm's war on a bot it has met is remembered for good (the grudge, on the bot's own record) after
+// the phases, just before diplomacy is resolved, so it holds from the next turn, when the bot's realm reads the war in
+// its Chronicle (R-043; a maintainer's answer of 30 November).
 // Staged on the middle of a bot world (either board: lib/the-board-a-case-is-staged-on-either-way.ts), as P1-08k8's
 // cases are: plain realms of the Divine creed, each holding only its seat with a living king there, every realm having
 // met every other, realms 0 and 1 at war, 0 and 2 allied, 1 and 2 at peace, Safe Start over, each realm a player's but
 // those the case makes bots'. scenario/bot-diplomacy-in-a-whole-turn.test.ts plays each through a whole turn
 // (resolveTurn) and reads the realms' declarations at two moments: once the bots have declared before the first phase
 // (`early`) and just before diplomacy is resolved (`late`); unit/bot-diplomacy-called-directly.test.ts calls the
-// function once, as resolveTurn calls it first. Where the bots' strength reckoning or war assessment decides
+// function, then the grudge's record, as resolveTurn calls them. Where the bots' strength reckoning or war assessment decides
 // (src/engine/bots/war.ts, not part of this function), a case stands it in for the turn's length by a fixed answer
 // (`instead`), recording what it is handed. Every outcome is certain: every case fixes the dice for the whole turn
 // (LANDS).
@@ -63,8 +64,8 @@ export interface Outcome {
   early: Declarations;
   /** Each realm's grudges then (the realms its record holds a grudge against), by realm. */
   grudgesEarly: (number[] | null)[];
-  /** The realms' declarations just before diplomacy is resolved, after the phases (called directly: after the second
-   *  call). */
+  /** The realms' declarations just before diplomacy is resolved, after the phases (called directly: after the
+   *  grudge's record). */
   late: Declarations;
   /** The world after the turn (or after the call). */
   world: World;
@@ -77,7 +78,7 @@ export interface Outcome {
 }
 export interface BotDiplomacyCase {
   name: string;
-  /** Plays only in a whole turn: what the case reads is the second declarations, after the phases. */
+  /** Plays only in a whole turn: what the case reads is what the phases leave, before diplomacy is resolved. */
   wholeTurnOnly?: boolean;
   stage(b: Board): Staged;
   /** What the case found, and what it should have found: the same keys. */
@@ -193,9 +194,11 @@ export const eachBotRealmsRivalsMetAsTheTurnBegan = (b: Board, tc: Raw) => {
   });
   tc['_botEncounteredAtStart'] = b.parsedInTheEnginesRealm(JSON.stringify(m));
 };
-/** Calls the function on `b`, staged as `s` and readied as `ready` readies it, twice, as resolveTurn calls it (with
- *  nothing between: the phases and the stages around them aside), with every die fixed; the declarations are read after
- *  each call. */
+/** The grudge's record, as P1-08l1's file names it (B-17h3). */
+export const THE_GRUDGES_RECORD = 'theBotsRememberEachHumanRealmsWarOnThemOnceTheyHaveDeclared';
+/** Calls the function on `b`, staged as `s` and readied as `ready` readies it, then the grudge's record, as resolveTurn
+ *  calls them (with nothing between: the phases and the stages around them aside), with every die fixed; the
+ *  declarations are read after each call. */
 export const directCase = (b: Board, _c: BotDiplomacyCase, s: Staged): Outcome => {
   const tc = ready(b, s);
   let when: Call['when'] = 'early';
@@ -204,16 +207,16 @@ export const directCase = (b: Board, _c: BotDiplomacyCase, s: Staged): Outcome =
     s.instead,
     () => when,
     (calls) => {
-      const call = () => {
+      const call = (fn: typeof BOT_DIPLOMACY | typeof THE_GRUDGES_RECORD) => {
         withCaseDice(b, LANDS, () => {
-          (b.theEnginesFunctionOrTable(BOT_DIPLOMACY) as (t: Raw) => void)(tc);
+          (b.theEnginesFunctionOrTable(fn) as (t: Raw) => void)(tc);
         });
       };
-      call();
+      call(BOT_DIPLOMACY);
       const early = json(tc['diploDeclarations']) as Declarations;
       const grudgesEarly = grudgesOf(b.G);
       when = 'late';
-      call();
+      call(THE_GRUDGES_RECORD);
       return {
         early,
         grudgesEarly,
@@ -312,11 +315,15 @@ export const assessments = (o: Outcome, when: Call['when'] = 'early') =>
 // ── 1. The grudge: a human realm's war on a bot, remembered ───────────────────────────────────────────────────────
 export const GRUDGE_CASES: BotDiplomacyCase[] = [
   {
-    name: 'a human realm that declares war on a bot is remembered on the bot’s record before the first phase, and kept',
+    name: 'a human realm that declares war on a bot is remembered on the bot’s record once the bots have declared, for the next turn, and kept',
     stage: () => ({ bots: [1], sends: { 2: { diplomacy: { 1: 'enemy' } } } }),
     check: (o) => ({
-      got: { early: o.grudgesEarly[1], after: grudgesAfter(o, 1), others: [o.grudgesEarly[0], o.grudgesEarly[2]] },
-      want: { early: [2], after: [2], others: [null, null] },
+      got: {
+        early: o.grudgesEarly[1],
+        after: grudgesAfter(o, 1),
+        others: [grudgesAfter(o, 0), grudgesAfter(o, 2)],
+      },
+      want: { early: null, after: [2], others: [null, null] },
     }),
   },
   {
@@ -376,14 +383,25 @@ export const GRUDGE_CASES: BotDiplomacyCase[] = [
     check: (o) => ({ got: { grudges: grudgesAfter(o, 1) }, want: { grudges: [2] } }),
   },
   {
-    name: 'a grudge stops the bot offering a Treat it would otherwise offer, from the very turn war is declared',
+    name: 'a grudge stops the bot offering a Treat it would otherwise offer from the turn after war is declared: that turn its Treat still goes',
     stage: (b) => {
       relate(b, { '0-1': 'enemy' });
       return { bots: [1], sends: { 2: { diplomacy: { 1: 'enemy' } } } };
     },
     check: (o) => ({
-      got: { early: declared(o.early, 1), late: declared(o.late, 1) },
-      want: { early: { 0: 'treat' }, late: { 0: 'treat' } },
+      got: { early: declared(o.early, 1), late: declared(o.late, 1), after: grudgesAfter(o, 1) },
+      want: { early: { 0: 'treat', 2: 'treat' }, late: { 0: 'treat', 2: 'treat' }, after: [2] },
+    }),
+  },
+  {
+    name: 'a human king’s war on a bot ally declared this turn: no grudge before the bot declares, so it keeps faith this turn; the grudge is on its record for the next',
+    stage: (b) => {
+      relate(b, { '0-1': 'enemy', '1-2': 'allied' });
+      return { bots: [1], sends: { 2: { diplomacy: { 1: 'enemy' } } } };
+    },
+    check: (o) => ({
+      got: { early: o.grudgesEarly[1], declared: declared(o.early, 1)['2'] ?? null, after: grudgesAfter(o, 1) },
+      want: { early: null, declared: null, after: [2] },
     }),
   },
   {
@@ -976,7 +994,7 @@ export const TRUCE_CASES: BotDiplomacyCase[] = [
     }),
   },
   {
-    name: 'after the phases the truce is weighed again, on the strength as the phases left it',
+    name: 'the truce is weighed once a turn, before the first phase: not again on the strength as the phases left it',
     wholeTurnOnly: true,
     stage: (b) => {
       turnIs(b, 4);
@@ -990,7 +1008,7 @@ export const TRUCE_CASES: BotDiplomacyCase[] = [
         late: declared(o.late, 1)['2'] ?? null,
         truce: trucesAfter(o, 1),
       },
-      want: { early: null, late: 'treat', truce: { 2: 4 } },
+      want: { early: null, late: null, truce: {} },
     }),
   },
 ];
@@ -1163,10 +1181,10 @@ export const WHO_CASES: BotDiplomacyCase[] = [
   },
 ];
 
-// ── 8. The two declarations ───────────────────────────────────────────────────────────────────────────────────────
+// ── 8. One declaration a turn ─────────────────────────────────────────────────────────────────────────────────────
 export const TWICE_CASES: BotDiplomacyCase[] = [
   {
-    name: 'the bots declare before the first phase, and again just before diplomacy is resolved, alike',
+    name: 'the bots declare once, before the first phase: their declarations stand till diplomacy is resolved, nothing weighed again',
     wholeTurnOnly: true,
     stage: (b) => {
       relate(b, {});
@@ -1182,12 +1200,12 @@ export const TWICE_CASES: BotDiplomacyCase[] = [
       want: {
         early: { 0: 'treat', 2: 'enemy' },
         late: { 0: 'treat', 2: 'enemy' },
-        assessed: [[[1, 2, false]], [[1, 2, false]]],
+        assessed: [[[1, 2, false]], []],
       },
     }),
   },
   {
-    name: 'the second declarations read the rivals met when the turn began',
+    name: 'a rival met during the turn is not declared on or weighed till the next turn',
     wholeTurnOnly: true,
     stage: (b) => {
       relate(b, {});
@@ -1201,7 +1219,7 @@ export const TWICE_CASES: BotDiplomacyCase[] = [
     }),
   },
   {
-    name: 'a war that stands from the first phase is not declared again after the phases',
+    name: 'an Evil bot’s war stands from the first phase, and nothing is weighed after the phases',
     wholeTurnOnly: true,
     stage: (b) => {
       relate(b, {});
@@ -1214,7 +1232,7 @@ export const TWICE_CASES: BotDiplomacyCase[] = [
         late: assessments(o, 'late').map((a) => a[1]),
         after: relationAfter(o, 0, 1),
       },
-      want: { early: 'enemy', late: [0, 2], after: 'enemy' },
+      want: { early: 'enemy', late: [], after: 'enemy' },
     }),
   },
 ];
@@ -1228,5 +1246,5 @@ export const BOT_DIPLOMACY_CASES: [string, BotDiplomacyCase[]][] = [
   ['a claim to the throne', CLAIM_CASES],
   ['the truce', TRUCE_CASES],
   ['who declares, and to whom', WHO_CASES],
-  ['the two declarations', TWICE_CASES],
+  ['one declaration a turn', TWICE_CASES],
 ];

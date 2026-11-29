@@ -162,6 +162,7 @@ async function theModulesThatDefineWhatACaseReads() {
     diplomacyResolutionOverturesPeaceAlliancesWarAndWarFrontWarnings: diplomacyAndVictory,
     victoryTheReckoningEliminationConcessionAndTheAnnouncement: diplomacyAndVictory,
     botDiplomacyTreatsAndWarsByAlignmentTheGrudgeAndAReckoningClaim: botDiplomacy,
+    theBotsRememberEachHumanRealmsWarOnThemOnceTheyHaveDeclared: botDiplomacy,
     botWarAssess: botWar,
     botOwnPower: botWar,
     botRivalPower: botWar,
