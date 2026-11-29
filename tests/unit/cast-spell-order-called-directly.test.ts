@@ -19,7 +19,8 @@
 // 5); a charmed hero's refusal and what it allows; a mark named by a pre-order reference (hired, raised, charmed;
 // nobody); a mastery spell worked last turn; an item's cast that leaves the Wailing Phylactery unspent; which refusals
 // spend no slot; what the turn's end takes back, seen mid-turn (Part Sea's plain and its mark, a battle there on the
-// plain's row, a Flood's, the five elementals by the die, a Clairvoyance replaced, Illusory Terrain by the dice,
+// plain's row, a flooded forest parted with the Flood lifted (R-084), a Flood's, the five elementals by the die, a
+// Clairvoyance replaced, Illusory Terrain by the dice,
 // Oratory, Curse, phantoms, Invisibility, a Veil); Resurrect's guards and the orders a realm wrote for the raised hero (the caster's own card first, after the
 // cast only, Defend for the rest); Charm's (the orders, his watch dropped, his movement, the marks of an enemy seized,
 // the resistance capped at 95); the helper that was nested in `processOrder` (`charmBacklash`, handed why as a record
@@ -91,6 +92,7 @@ const { theStatisticsOfTheTurn: theStatisticsTheViewsBuild } =
   await import('../../src/views/the-statistics-of-the-turn.ts');
 const { SPELL_DEFS_P } = await import('../../src/content/kingdoms-call-data.ts');
 const { terrainMod } = await import('../../src/engine/battle/terrain-and-unit-strength.ts');
+const { preferDryGround } = await import('../../src/engine/units/sea-lift-stranding-and-retreats.ts');
 // (the modules a stand-in is put on: charmBacklash calls the duel and the kill's credit from another file, and
 // Dominate the hosts gained, so a vi.spyOn on each reaches those calls: docs/traps.md)
 const theDuels = await import('../../src/engine/personal-combat/duels-and-character-encounters.ts');
@@ -545,6 +547,24 @@ describe("Cast Spell, called directly: the spells' marks before the turn's end",
       casts(b, h, 'Flood', p.id, 2);
     });
     expect([p.terrain, p['_partSea'], p['_flood']]).toEqual(['sea', undefined, { orig: 'forest', turn: b.G.turn }]);
+  });
+
+  test("Part Sea on a forest flooded in spring lifts the Flood with the water (R-084): a beaten host next door may fall back onto the dry wood, and the turn's end gives back the forest", () => {
+    const b = fresh();
+    const wood = ring1(b, 0);
+    wood.terrain = 'forest';
+    const h = at(b, { white: 1, elemental: 1 });
+    rolls([1, 1], () => {
+      casts(b, h, 'Flood', wood.id, 0);
+      casts(b, h, 'Part Sea', wood.id, 1);
+    });
+    expect([wood.terrain, wood['_flood'], wood['_partSea']]).toEqual([
+      'plain',
+      undefined,
+      { orig: 'forest', turn: b.G.turn, blockFleetsFromPhase: 2 },
+    ]);
+    // the retreat's choice made certain: the dry wood is the only ground beside the battle
+    expect(preferDryGround([wood]).map((p) => p.id)).toEqual([wood.id]);
   });
 
   test.each([

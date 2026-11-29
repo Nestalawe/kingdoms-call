@@ -315,8 +315,12 @@ export function workPartSea({ turnContext, G, c, ph, targetProv }: TheNamesAnAct
   if (blessWardNegates(turnContext, targetProv, c, 'Part Sea')) return false; // Q2: a warded province can turn aside an enemy Part Sea too
   if (targetProv.terrain === 'sea') {
     // Part the waters: open sea OR a flooded land province becomes dry plains for the rest
-    // of the turn.
-    targetProv._partSea = { orig: targetProv.terrain, turn: G.turn, blockFleetsFromPhase: ph + 1 };
+    // of the turn. On a flooded province the Flood's effects lift with the water (R-084): its mark goes, so a beaten
+    // army may fall back there and the bots read dry land, and the parting keeps the land the Flood found, which the
+    // turn's end gives back.
+    const whatTheTurnsEndGivesBack = targetProv._flood?.orig ?? targetProv.terrain;
+    delete targetProv._flood;
+    targetProv._partSea = { orig: whatTheTurnsEndGivesBack, turn: G.turn, blockFleetsFromPhase: ph + 1 };
     targetProv.terrain = 'plain'; // the plain's key in every terrain table (TERRAIN_MODS)
     emit(turnContext, {
       type: 'explore',

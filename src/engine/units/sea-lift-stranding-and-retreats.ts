@@ -377,7 +377,8 @@ export function retreatOptions(
 }
 // 2026-10-09 (Toby item 10): a beaten force NEVER falls back into a FLOODED province. It may fall
 // back onto a sea province PARTED into dry ground, but only when no province of ordinary land is open
-// to it. (Open sea stays open to a fleet: that is not magic ground.)
+// to it. (Open sea stays open to a fleet: that is not magic ground.) A flooded province parted again carries
+// no Flood mark (R-084: the parting lifts it), so it is parted ground here.
 export function preferDryGround<P extends AProvinceAsARetreatReadsIt>(
   list: readonly (P | null | undefined)[] | null | undefined,
 ): P[] {
