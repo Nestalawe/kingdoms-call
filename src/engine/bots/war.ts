@@ -107,8 +107,8 @@ function theTargetedProvince(G: GameState, id: number): Province {
 //     bar rises: conquest of a rival waits until the easy land is gone.
 //   6 NO DOGPILE — no new war while an existing one is going badly (we are weaker than that foe).
 //   7 SUE FOR PEACE — at war for minWarTurns+ and badly outmatched, or losing the battles against
-//     them, the bot offers peace; it accepts a peace the rival offers this turn only when it is
-//     not winning.
+//     them, the bot offers peace; it accepts a peace the rival offered last turn (an overture its
+//     realm's report lists) only when it is not winning.
 //   8 PERSONALITY — the king's Temper moves the bar (each temper's own amount: the bots' weights' `temper`),
 //     with a small fixed per-realm lean; a new war is kept minWarTurns before peace is weighed, and a new peace
 //     peaceCooldown turns before war is weighed again.

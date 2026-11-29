@@ -252,6 +252,12 @@ export const truce = (b: Board, pi: number, rival: number, since: number) => {
   const r = realm(b, pi);
   r['_botGrudgeTruce'] = { ...(r['_botGrudgeTruce'] ?? {}), [rival]: since };
 };
+/** Realm `pi` was sent an overture of `kind` by realm `from` last turn, unanswered: on its record, where its turn report
+ *  reads it ("proposed this last turn"). */
+export const overtureLastTurn = (b: Board, pi: number, from: number, kind: 'peace' | 'alliance') => {
+  const r = realm(b, pi);
+  r['_overturesIn'] = [...((r['_overturesIn'] as { from: number; kind: string }[] | undefined) ?? []), { from, kind }];
+};
 /** Realm `pi` has conceded the game, on an earlier turn. */
 export const conceded = (b: Board, pi: number) => {
   Object.assign(realm(b, pi), { conceded: true, concededTurn: b.G.turn - 1 });
@@ -574,12 +580,14 @@ export const ASSESSMENT_CASES: BotDiplomacyCase[] = [
     check: (o) => ({ got: { toTwo: declared(o.early, 1)['2'] ?? null }, want: { toTwo: null } }),
   },
   {
-    name: 'the assessment is told whether the rival offered peace this turn',
+    name: 'the assessment is told whether the rival offered peace last turn (an overture of an alliance is none)',
     stage: (b) => {
       relate(b, { '1-2': 'enemy', '0-1': 'enemy' });
       creed(b, 0, 'Evil');
       creed(b, 2, 'Pagan');
-      return { bots: [1], instead: assessed(null), sends: { 2: { diplomacy: { 1: 'treat' } } } };
+      overtureLastTurn(b, 1, 0, 'alliance');
+      overtureLastTurn(b, 1, 2, 'peace');
+      return { bots: [1], instead: assessed(null) };
     },
     check: (o) => ({
       got: { assessed: assessments(o) },
@@ -587,6 +595,25 @@ export const ASSESSMENT_CASES: BotDiplomacyCase[] = [
         assessed: [
           [1, 0, false],
           [1, 2, true],
+        ],
+      },
+    }),
+  },
+  {
+    name: 'a peace offered with this turn’s orders isn’t weighed; one received last turn is',
+    stage: (b) => {
+      relate(b, { '1-2': 'enemy', '0-1': 'enemy' });
+      creed(b, 0, 'Evil');
+      creed(b, 2, 'Pagan');
+      overtureLastTurn(b, 1, 0, 'peace');
+      return { bots: [1], instead: assessed(null), sends: { 2: { diplomacy: { 1: 'treat' } } } };
+    },
+    check: (o) => ({
+      got: { assessed: assessments(o) },
+      want: {
+        assessed: [
+          [1, 0, true],
+          [1, 2, false],
         ],
       },
     }),
@@ -604,7 +631,7 @@ export const ASSESSMENT_CASES: BotDiplomacyCase[] = [
     }),
   },
   {
-    name: 'a bot’s Treat this turn is a peace offered to the next bot weighed after it (bots in realm order)',
+    name: 'a bot’s Treat this turn is no peace offered to the next bot weighed after it (it reads it on next turn’s report)',
     stage: (b) => {
       relate(b, { '1-2': 'enemy', '0-1': 'enemy', '0-2': 'enemy' });
       creed(b, 2, 'Undead');
@@ -616,7 +643,7 @@ export const ASSESSMENT_CASES: BotDiplomacyCase[] = [
       want: {
         assessed: [
           [0, 1, false],
-          [1, 0, true],
+          [1, 0, false],
           [1, 2, false],
         ],
       },

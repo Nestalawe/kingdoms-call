@@ -23,10 +23,10 @@
 // declared. Alignment: a Treat to a rival of the bot's creed or one step from it, at peace or at war, never to an ally,
 // nor at peace to a realm allied to one of its foes (at war still); never weighed for war; two bots each to the other
 // (no alliance in a game of three). The war assessment for a rival two or more steps away: war if judged so and not at
-// war already; peace (a Treat) only at war and without a grudge; told whether that rival offered peace this turn, a
-// bot's Treat a peace for the bot weighed after it; an ally of any creed kept, not weighed; an Evil bot's war standing
-// at once. The Aggressive setting: war on every human realm met (of the bot's creed, an ally: the alliance broken), not
-// on one at war already, bots treated as ever, a claim and a grudge's truce not weighed. A claim to the throne: war on
+// war already; peace (a Treat) only at war and without a grudge; told whether that rival offered peace last turn
+// (R-043: never by this turn's Treat, nor by a bot's for the bot weighed after it); an ally of any creed kept, not
+// weighed; an Evil bot's war standing at once. The Aggressive setting: war on every human realm met (of the bot's
+// creed, an ally: the alliance broken), not on one at war already, bots treated as ever, a claim and a grudge's truce not weighed. A claim to the throne: war on
 // the claimant (ally or not, not when at war already), a Treat to everyone else of any creed but an ally or a human
 // held in a grudge; a bot allied to the claimant and of his creed keeps faith; the claimant's own diplomacy ordinary;
 // no claim when his king is not living; realm 0's claim; two bots against a human claimant. The truce: at five times

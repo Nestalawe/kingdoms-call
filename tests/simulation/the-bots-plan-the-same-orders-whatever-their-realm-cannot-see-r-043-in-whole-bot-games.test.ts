@@ -232,6 +232,28 @@ const VARIATIONS: readonly AVariation[] = [
     apply: (tc, s) => theDeclarationsOfTheOtherRealms(tc, s, false, THE_DIPLOMACY_LADDER.aWarIsDeclaredAs),
   },
   {
+    // B-17h (1) on wars old enough for the bot to weigh peace: each of the realm's wars staged as six turns old in its
+    // own war book, then a Treat this turn from each realm at war with it (its report lists last turn's overtures)
+    name: 'B-17h (3)',
+    row: 'B-17h',
+    at: ['diplomacy'],
+    stage: ({ G }, s) => {
+      const me = G.players[s.realm] as Record<string, unknown> | undefined;
+      const books = (me?.['_botWar'] ?? {}) as Record<string, { since?: number; peaceAt?: number }>;
+      const foes = G.players.flatMap((p, j) =>
+        j !== s.realm &&
+        !p.eliminated &&
+        G.relations[`${String(Math.min(s.realm, j))}-${String(Math.max(s.realm, j))}`] === 'enemy'
+          ? [j]
+          : [],
+      );
+      for (const j of foes) books[String(j)] = { ...books[String(j)], since: G.turn - 6 };
+      if (me && foes.length > 0) me['_botWar'] = books;
+      return foes.length > 0;
+    },
+    apply: (tc, s) => theDeclarationsOfTheOtherRealms(tc, s, true, 'treat'),
+  },
+  {
     name: 'B-17i (1)',
     row: 'B-17i',
     at: ['plan'],

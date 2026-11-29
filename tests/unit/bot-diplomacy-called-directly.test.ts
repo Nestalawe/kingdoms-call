@@ -21,15 +21,15 @@
 // bot realm's as met when the turn began (a copy, made before the merge, kept for the turn; no human realm's); with its
 // helpers stood in by recorders (vi.spyOn on each one's module: the calls from other files), what it hands them (Safe
 // Start asked of the game and the turn played, first; the relations through the context, creeds, strengths and the
-// assessment from the state; a peace offered only by that rival's Treat to that bot); then what a whole turn can't
-// stage: a declaration from a seat that is not a realm's whole number, war on a bot seat the save lacks, a gap in the
-// realms' list, a bot's rivals missing from the context, the rivals read from the context not the realm's record,
-// realms of no creed and a claim, a claim naming no one, a game with no turn counter (a truce dated 0), a truce's date
-// kept and renewed, no line written; a game of no realms' or characters' list, a seat's declarations of none, a truce
-// dated 0 holding (P1-10b44). Properties (fast-check): only bots' declarations are written, each a Treat or a war,
-// toward a realm met when the turn began that stands in the game, never itself; never war on a foe or a Treat to an
-// ally; a Treat to a realm held in a grudge only under a truce; every human realm's war on a bot it has met remembered
-// once, after the grudges held; under Safe Start nothing at all. Planted faults: in the PR (P1-08l1)
+// assessment from the state; a peace offered only by that rival's overture to that bot, last turn); then what a whole
+// turn can't stage: a declaration from a seat that is not a realm's whole number, war on a bot seat the save lacks, a
+// gap in the realms' list, a bot's rivals missing from the context, the rivals read from the context not the realm's
+// record, realms of no creed and a claim, a claim naming no one, a game with no turn counter (a truce dated 0), a
+// truce's date kept and renewed, no line written; a game of no realms' or characters' list, a seat's declarations of
+// none, a truce dated 0 holding (P1-10b44). Properties (fast-check): only bots' declarations are written, each a Treat
+// or a war, toward a realm met when the turn began that stands in the game, never itself; never war on a foe or a Treat
+// to an ally; a Treat to a realm held in a grudge only under a truce; every human realm's war on a bot it has met
+// remembered once, after the grudges held; under Safe Start nothing at all. Planted faults: in the PR (P1-08l1)
 import fc from 'fast-check';
 import { describe, expect, test, vi, type MockInstance } from 'vitest';
 import {
@@ -43,6 +43,7 @@ import {
   directCase,
   grudge,
   landless,
+  overtureLastTurn,
   ready,
   realm,
   relate,
@@ -383,12 +384,14 @@ describe('What it hands the helpers it calls', () => {
       [1, 2, { offeredPeace: false }],
     ]);
   });
-  test('the assessment is told a peace was offered only by a Treat from that rival to that bot', () => {
+  test('the assessment is told a peace was offered only by an overture of peace from that rival to that bot, last turn', () => {
     const { tc } = fresh((bb) => {
       relate(bb, { '0-1': 'enemy', '1-2': 'enemy' });
       creed(bb, 0, 'Evil');
       creed(bb, 2, 'Evil');
-      return { bots: [1], sends: { 0: { diplomacy: { 2: 'treat' } }, 2: { diplomacy: { 1: 'treat' } } } };
+      overtureLastTurn(bb, 2, 0, 'peace');
+      overtureLastTurn(bb, 1, 2, 'peace');
+      return { bots: [1] };
     });
     const calls = standIn(
       ['botWarAssess'],

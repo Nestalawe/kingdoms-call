@@ -188,8 +188,13 @@ export function botDiplomacyTreatsAndWarsByAlignmentTheGrudgeAndAReckoningClaim(
       // a JUDGEMENT (botWarAssess) — strength, a prize on the border, opportunity, expansion first,
       // other wars, temper — not automatic on contact.
       if (areAllied(turnContext, idx, rival)) return;
+      // R-043 (B-17h1): the peace offered is the one the bot's realm report lists, an overture of peace from that rival
+      // received last turn and unanswered ("proposed this last turn"), never a Treat sent with this turn's orders (a
+      // human's, or another bot's in this same pass), which a player in its seat learns of only next turn.
       const _wa = botWarAssess(G, idx, rival, {
-        offeredPeace: diploDeclarations[rival]?.[idx] === THE_TREAT_DECLARATION,
+        offeredPeace: (players[idx]?._overturesIn ?? []).some(
+          (o) => o.from === rival && o.kind === THE_DIPLOMACY_LADDER.theOverturesKinds.ofPeace,
+        ),
       });
       if (_wa.decision === 'war' && !areEnemies(turnContext, idx, rival))
         theDeclarationsOf(idx)[rival] = THE_DIPLOMACY_LADDER.aWarIsDeclaredAs;
