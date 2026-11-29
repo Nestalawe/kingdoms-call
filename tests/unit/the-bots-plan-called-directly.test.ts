@@ -1530,7 +1530,7 @@ describe("The strategy's helpers on what no matrix game hands them (P1-10b41)", 
         () => fn('botGeneralship')({ race: 'Human', armies: [null, { race: 'Orcish' }] }),
         () => fn('botMagicScore')({}),
         () => fn('botDuelSkill')({}),
-        () => fn('botLairRating')({}),
+        () => fn('botLairRating')({ maxHp: 20 }),
         () => fn('botPracticeSkill')({}),
         () => fn('botPracticeSkill')({ skills: { melee: 5, tactical: 5 } }),
         () => fn('botRoleTrainSkill')({ _botRole: 'admiral' }),
@@ -2554,8 +2554,8 @@ describe('The spellcraft on what no matrix game hands it (P1-10b43)', () => {
       results([
         () => fn('botOffensiveMagic')({}),
         () => fn('botOffensiveMagic')({ skills: { elemental: 1, psychic: 2 } }),
-        () => fn('botDuelRating')({}),
-        () => fn('botDuelRating')({ maxHp: 0, temper: 'Berserk', items: [{}], skills: { melee: 1 } }),
+        () => fn('botDuelRating')({ maxHp: 20 }),
+        () => fn('botDuelRating')({ maxHp: 20, temper: 'Berserk', items: [{}], skills: { melee: 1 } }),
         () => fn('botDuelRating')({ hp: 0, maxHp: 30, temper: 'Brave' }),
         () => fn('botTitleFocusSkill')({ skills: { naval: 2 } }, null),
         () =>
@@ -2576,7 +2576,7 @@ describe('The spellcraft on what no matrix game hands it (P1-10b43)', () => {
         at({ skills: { melee: 2, archery: 2 }, maxHp: 99 }, { hp: 1 }),
         at({ skills: { archery: 3 }, maxHp: 99 }, { hp: 1 }),
         at({ skills: { melee: 3 }, maxHp: 0 }, { hp: 0, power: 'Strange' }),
-        at({ skills: { melee: 3 }, maxHp: 0 }, { hp: 25, power: '' }),
+        at({ skills: { melee: 3 }, maxHp: 20 }, { hp: 25, power: '' }),
         at({ skills: { melee: 3 }, maxHp: 15 }, { hp: 0, power: 'Moderate' }),
         at({ skills: { melee: 3, tactical: 1, archery: 1, elemental: 1 }, maxHp: 21 }, { hp: 20, power: 'Moderate' }),
         at({ skills: { melee: 3, tactical: 1, archery: 1, elemental: 1 }, maxHp: 20 }, { hp: 20, power: 'Moderate' }),
@@ -2666,7 +2666,7 @@ describe('The spellcraft on what no matrix game hands it (P1-10b43)', () => {
               world: { provinces: [P0, P1] },
               relations: { '0-1': 'enemy' },
               players: [{ _botIntel: { generals: {}, heroes: { 5: { turn: 0, provId: 1, units: 0 } } } }, {}],
-              characters: [{ id: 5, player: 1, alive: true, location: 1 }],
+              characters: [{ id: 5, player: 1, alive: true, location: 1, maxHp: 20 }],
             }),
             0,
             { id: 1, player: 0, skills: { melee: 3 }, location: 0, maxHp: 40 },
@@ -2757,7 +2757,10 @@ describe('The spellcraft on what no matrix game hands it (P1-10b43)', () => {
           ),
         () =>
           play(
-            aWorld({ world: { provinces: [P0] }, characters: [{ id: 1, player: 0, alive: true, location: 0, hp: 5 }] }),
+            aWorld({
+              world: { provinces: [P0] },
+              characters: [{ id: 1, player: 0, alive: true, location: 0, hp: 5, maxHp: 20 }],
+            }),
           ),
         () =>
           play(
@@ -3244,7 +3247,7 @@ describe('The missions on what no matrix game hands them (P1-10b45)', () => {
       '[{"1":[{"action":"practice","target":"melee","extra":"","desc":"Practice Melee (teach undefined)"},{"action":"practice","target":"melee","extra":"","desc":"Practice Melee (teach undefined)"},{"action":"practice","target":"melee","extra":"","desc":"Practice Melee (teach undefined)"},{"action":"practice","target":"melee","extra":"","desc":"Practice Melee (teach undefined)"},{"action":"practice","target":"archery","extra":"","desc":"Practice Archery (teach undefined)"}],"2":[{"action":"practice","target":"melee","extra":"","desc":"Practice Melee (taught by undefined)"},{"action":"practice","target":"melee","extra":"","desc":"Practice Melee (taught by undefined)"},{"action":"practice","target":"melee","extra":"","desc":"Practice Melee (taught by undefined)"},{"action":"practice","target":"melee","extra":"","desc":"Practice Melee (taught by undefined)"},{"action":"practice","target":"archery","extra":"","desc":"Practice Archery (taught by undefined)"}]},{"1":[{"action":"practice","target":"melee","extra":"","desc":"Practice Melee (teach undefined)"},{"action":"practice","target":"melee","extra":"","desc":"Practice Melee (teach undefined)"},{"action":"practice","target":"melee","extra":"","desc":"Practice Melee (teach undefined)"},{"action":"practice","target":"melee","extra":"","desc":"Practice Melee (teach undefined)"},{"action":"practice","target":"archery","extra":"","desc":"Practice Archery (teach undefined)"}],"2":[{"action":"practice","target":"melee","extra":"","desc":"Practice Melee (taught by undefined)"},{"action":"practice","target":"melee","extra":"","desc":"Practice Melee (taught by undefined)"},{"action":"practice","target":"melee","extra":"","desc":"Practice Melee (taught by undefined)"},{"action":"practice","target":"melee","extra":"","desc":"Practice Melee (taught by undefined)"},{"action":"practice","target":"archery","extra":"","desc":"Practice Archery (taught by undefined)"}],"4":[{"action":"recruit","target":"Militia,to:1","extra":"","desc":"Raise Militia (for undefined\'s host)"},{"action":"recruit","target":"Militia,to:1","extra":"","desc":"Raise Militia (for undefined\'s host)"},{"action":"recruit","target":"Militia,to:1","extra":"","desc":"Raise Militia (for undefined\'s host)"},{"action":"recruit","target":"Militia,to:1","extra":"","desc":"Raise Militia (for undefined\'s host)"},{"action":"recruit","target":"Militia,to:1","extra":"","desc":"Raise Militia (for undefined\'s host)"}]},{"1":[{"action":"move","target":"1","extra":"","desc":"March"},{"action":"move","target":"1","extra":"","desc":"March"},{"action":"move","target":"1","extra":"","desc":"March"},{"action":"move","target":"1","extra":"","desc":"March"},{"action":"move","target":"1","extra":"","desc":"March"}],"2":[{"action":"move","target":"dir:W","extra":"","desc":"Join undefined for training"},{"action":"practice","target":"melee","extra":"","desc":"Practice Melee (slayer)"},{"action":"practice","target":"melee","extra":"","desc":"Practice Melee (slayer)"},{"action":"practice","target":"melee","extra":"","desc":"Practice Melee (slayer)"},{"action":"practice","target":"melee","extra":"","desc":"Practice Melee (slayer)"}]},[0,0,0,0,0],true]',
     );
   });
-  test('the missions’ lists read missing, a hunt by a hero of no health recorded, and the school’s other teachers', () => {
+  test('the missions’ lists read missing, a hunt by a hero of a maximum of 20, and the school’s other teachers', () => {
     const king = {
       id: 1,
       player: 0,
@@ -3311,7 +3314,7 @@ describe('The missions on what no matrix game hands them (P1-10b45)', () => {
         () => school([{ ...king, skills: undefined, location: 9 }, slayer()], {}),
         () => school([king, slayer()], { 1: [drill, drill, drill, drill, drill] }),
         () => school([king, slayer({ skills: undefined })], {}),
-        () => school([king, slayer({ maxHp: undefined })], {}),
+        () => school([king, slayer({ maxHp: 20 })], {}),
         () => school([king, slayer({ skills: {} })], { 1: [move, move, move, move, move] }),
         () => school([{ ...king, location: 9 }, slayer()], {}),
         () => {
@@ -3709,7 +3712,7 @@ describe('The march on what no matrix game hands it (P1-10b47)', () => {
   /** A row of provinces west to east, each named and owned as listed. */
   const aRow = (fields: readonly Record<string, unknown>[]) =>
     fields.map((f, i) => aProvince({ id: i, col: i, name: `Hold${String(i)}`, ...f }));
-  test('the raising of the fallen: a mage of no health recorded or of none at most, one off the map', () => {
+  test('the raising of the fallen: a mage of no health recorded or of little, one off the map', () => {
     const lands = aRow([{}, {}, {}, {}]);
     const grave = { id: 7, name: 'Bram', player: 0, location: 2, skills: { melee: 2 } };
     const G = (characters: unknown[]) =>
@@ -3727,8 +3730,8 @@ describe('The march on what no matrix game hands it (P1-10b47)', () => {
     };
     expect(
       results([
-        () => asked([hero({ skills: { white: 2 }, maxHp: 0 })]),
-        () => asked([hero({ skills: { white: 2 }, hp: 4, maxHp: 0 })]),
+        () => asked([hero({ skills: { white: 2 } })]),
+        () => asked([hero({ skills: { white: 2 }, hp: 4 })]),
         () =>
           asked([
             hero({ skills: { white: 1 }, location: 9 }),
@@ -4527,6 +4530,7 @@ describe("The bots' relations read the content's states (B-06au, B-06av)", () =>
       player: 1,
       alive: true,
       location: 0,
+      maxHp: 20,
       skills: {},
       ...fields,
     });
