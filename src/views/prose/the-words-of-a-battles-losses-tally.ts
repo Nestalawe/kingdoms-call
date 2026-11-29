@@ -228,6 +228,12 @@ export function theWordsOfABattlesLossesTally(facts: readonly (LineFact | undefi
       );
       continue;
     }
+    if (fact.kind === "a guards' whale cohort sinks an attacking ship before the lines join") {
+      theSide('attacker').lost.push(
+        theTypeOnItsSidesForce(theSunkHull(fact.targetUnitName, fact.targetUnitType), 'attacker'),
+      );
+      continue;
+    }
     if (fact.kind === "the attacker's casualties begin" || fact.kind === "the defender's casualties begin") {
       theListItFollows = fact.kind === "the attacker's casualties begin" ? 'attacker' : 'defender';
       theSide(theListItFollows);

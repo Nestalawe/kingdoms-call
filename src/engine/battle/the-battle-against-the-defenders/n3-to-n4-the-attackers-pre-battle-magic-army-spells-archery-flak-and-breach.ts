@@ -1,6 +1,7 @@
 // The battle against a province's defenders (combatVsNPC, src/engine/battle/battles-against-province-defenders.ts), its
-// second stage, B-06ba: the attacker's pre-battle phases, his magic (the battle proof's N3), then his archery, Flak and
-// Breach (N4), moved here as they were, the same statements in the same order. His units' army spells strike in N5,
+// second stage, B-06ba: the attacker's pre-battle phases, his magic (the battle proof's N3), then his Flak and archery
+// (N4), moved here as they were, the same statements in the same order; Breach and Swamp is in n5-to-n7 (after both
+// sides' volleys, R-163; this file keeps its name). His units' army spells strike in N5,
 // after their commander's battle spell (R-162), so after his archery here. combatVsNPC
 // calls it where they stood, after the set-up (n0-to-n2-…), and hands it what the set-up returned, as it is. It returns
 // what the later stages read: the battle spells' names, the defenders' commander's Tactical (final once N3 is done)
@@ -8,8 +9,8 @@
 // anchors in this file; nothing above N3's draws a die.
 //
 // The battle's state, shared by its five stages (B-06az to B-06bd), each a file of this folder, called in order from
-// combatVsNPC. It is the type below and lives here, the file of the first stage that writes it (Breach's sunk hulls,
-// N4), made where its lets were declared and handed back to combatVsNPC, which hands it on.
+// combatVsNPC. It is the type below and lives here, the file of the stage that makes it, made where its lets were
+// declared and handed back to combatVsNPC, which hands it on.
 //
 // What a stage hands on: each value a later stage reads and no stage writes after it is handed on as a value, returned
 // by its stage in one object, which combatVsNPC hands on as it is and each later stage takes under the same names (the
@@ -27,7 +28,8 @@
 // | `defBonus` | n0-to-n2 (N2) | n8-to-n10 (N8) |
 // | `navalSkillAtk` | n0-to-n2 (N2); n8-to-n10 (N8: its own, a Curse halves it) | n8-to-n10 (N8) |
 // | `defTactLvl` | n3-to-n4 (N3) | n3-to-n4 (N3), n8-to-n10 (N8) |
-// | `_npcSunkLost` (the state) | n3-to-n4 (N4: Breach and Swamp's hulls) | n11-to-n13 (N13: the defenders' losses handed back) |
+// | `_npcSunkLost` (the state) | n3-to-n4 (N4, declared), n5-to-n7 (N7: Breach and Swamp's hulls) | n11-to-n13 (N13: the defenders' losses handed back) |
+// | `_npcAtkSunkLost` (the state) | n3-to-n4 (N4, declared), n5-to-n7 (N7: the guards' cohorts' hulls, R-163) | n11-to-n13 (N13: the attacker's losses handed back) |
 // | `_npcDefWinLost` (the state) | n3-to-n4 (N4, declared), n11-to-n13 (N12: a winning garrison's dead) | n11-to-n13 (N13) |
 // | `lineWidth` | n8-to-n10 (N8, twice: the front, the scout) | n8-to-n10 (N8, N10) |
 // | `navalSkillDef` | n8-to-n10 (N8) | n8-to-n10 (N8) |
@@ -40,14 +42,12 @@
 // share (the narrative, the two hosts, the province, the commanders) are handed on as they are, never copied.
 import { KC_A_SPELLS_CAST_CHANCE_THE_RISE_EACH_SCHOOL_LEVEL_GIVES_AND_THE_MOST } from '../../../content/kingdoms-call-data.ts';
 import { kcRng } from '../../rng.ts';
-import { theHullAUnitSinksBeforeTheBattle } from '../../rules/the-registry-of-content-effects.ts';
 import {
   theStrongestUnitsAHerosItemsLetHisFireballStrike,
   theVolleysTheCommandersItemsLoose,
 } from '../../rules/the-registry-of-magic-item-effects.ts';
 import { whatABattleSpellDoesBeforeTheBattle } from '../../rules/the-registry-of-spell-effects.ts';
 import { BATTLE_MAGIC_SPELL_NAMES } from '../../army-tables.ts';
-import { SEA_TYPES } from '../../rules-on-plain-values/units-that-fly-sail-or-can-be-carried-through-the-air.ts';
 import {
   abilityMissileUnits,
   applyFlakScreen,
@@ -58,7 +58,6 @@ import {
 } from '../strength.ts';
 import { unitBaseStrength } from '../../rules-on-plain-values/unit-types-and-base-strength.ts';
 import { shuffleP } from '../fortune.ts';
-import { recordBattleGraves } from '../../graves.ts';
 import { activeItems } from '../../items/equipment.ts';
 import { d100 } from '../../dice-and-army-names.ts';
 import { dispFloor } from '../../rules-on-plain-values/a-number-shown-to-a-player-rounded-down.ts';
@@ -99,9 +98,12 @@ function theCommanderTheSpellStrikesIsThere(hero: HeroInABattle | null): asserts
 /** The battle's state: the lets of the battle against a province's defenders that a stage writes after another has
  *  read them, shared by reference (the table above), read and written through it. */
 export interface TheStateTheStagesOfTheBattleAgainstTheDefendersShare {
-  /** The defenders' hulls Breach and Swamp sink before a shot is fired (N4): spliced out of their list, so counted here
+  /** The defenders' hulls Breach and Swamp sink before the lines join (N7): spliced out of their list, so counted here
    *  into the defenders' losses the battle hands back (N13). */
   _npcSunkLost: number;
+  /** The attacker's hulls the guards' Whale Cohorts sink before the lines join (N7, R-163): spliced out of his host, so
+   *  counted here into his losses the battle hands back (N13). */
+  _npcAtkSunkLost: number;
   /** The defenders a winning garrison loses (N12), cleared before the battle returns, so counted here likewise. */
   _npcDefWinLost: number;
 }
@@ -111,8 +113,8 @@ export type WhatTheSetUpOfTheBattleAgainstTheDefendersHandsOn = ReturnType<
   typeof theSetUpTheDuelAndTheSidesOfTheBattleAgainstTheDefenders
 >;
 
-/** The second stage of the battle against a province's defenders: the attacker's pre-battle magic, then his archery,
- *  Flak and Breach. It returns what the later stages read, and the battle's state, made here. */
+/** The second stage of the battle against a province's defenders: the attacker's pre-battle magic, then his Flak and
+ *  archery. It returns what the later stages read, and the battle's state, made here. */
 export function theAttackersPreBattlePhasesInTheBattleAgainstTheDefenders(
   turnContext: TurnContext,
   c: HeroInABattle,
@@ -357,46 +359,15 @@ export function theAttackersPreBattlePhasesInTheBattleAgainstTheDefenders(
   const hasQuiver = _itemVolleys.theLines.includes('each missile unit looses two volleys instead of one');
   const _manyArrows = _itemVolleys.theLines.includes('each missile unit looses one more shot'); // one extra shot per missile unit
   applyFlakScreen(armies, defenders, { heroName: c.name, leaderless: false }, narrative);
-  // PRIMAL — Breach and Swamp: whale cohorts roll a hull over before a shot is fired. The rule registry's
-  // "fate: a hull is sunk before the battle" picks the hull, with the dice it is handed (plan P1-19i).
-  // 2026-09-23d: defenders lost OUTSIDE the `_died` flag — hulls sunk here (spliced out of the list)
-  // and units a WINNING garrison loses (`_defDied`, cleared before return) — are counted into
-  // these so the returned defLost is the true figure (it pays merit when the attacker wins).
-  const theBattlesState: TheStateTheStagesOfTheBattleAgainstTheDefendersShare = { _npcSunkLost: 0, _npcDefWinLost: 0 };
-  (function () {
-    armies.forEach((a: AUnitInTheBattleAgainstTheDefenders | null | undefined) => {
-      if (!a) return;
-      const hulls = defenders.filter(
-        (d: AUnitInTheBattleAgainstTheDefenders | null | undefined) => d && SEA_TYPES.has(d.type) && !d._sunk,
-      );
-      const at = theHullAUnitSinksBeforeTheBattle({ unitType: a.type, theEnemyHullsAfloat: hulls, theDice: kcRng });
-      if (at === null) return;
-      const t = hulls[at];
-      if (!t) throw new TypeError('a hull sunk that is not afloat'); // (the registry picks one of the hulls handed)
-      t._sunk = true;
-      narrate(narrative, {
-        kind: 'a whale cohort sinks a defending ship before a shot is fired',
-        targetUnitName: t.unitName || t.type,
-        targetUnitType: t.type,
-      });
-    });
-    if (defenders.some((a) => a._sunk)) {
-      const lost = defenders.filter((a) => a._sunk);
-      theBattlesState._npcSunkLost += lost.filter(
-        (a: AUnitInTheBattleAgainstTheDefenders | null | undefined) => a && !a._phantom,
-      ).length; // 2026-09-23d: spliced out below, so counted here for defLost
-      recordBattleGraves(turnContext, prov, lost);
-      // (a gap in the list has thrown in the test above, so each is a unit here)
-      for (let i = defenders.length - 1; i >= 0; i--) if (defenders[i]?._sunk) defenders.splice(i, 1);
-      if (defHero)
-        defHero.armies = (asItsGuardReadsIt(defHero.armies) ?? []).filter(
-          (a: AUnitInTheBattleAgainstTheDefenders) => !a._sunk,
-        );
-      prov.neutralDefenders = (asItsGuardReadsIt(prov.neutralDefenders) ?? []).filter(
-        (a: AUnitInTheBattleAgainstTheDefenders) => !a._sunk,
-      );
-    }
-  })();
+  // The defenders' units a WINNING garrison loses (`_defDied`, cleared before return) and the hulls Breach and Swamp
+  // sinks (spliced out of the list, after both sides' volleys: n5-to-n7, R-163) are lost OUTSIDE the `_died` flag
+  // (2026-09-23d): counted into these, so the returned losses are the true figures (the defenders' pays merit when the
+  // attacker wins).
+  const theBattlesState: TheStateTheStagesOfTheBattleAgainstTheDefendersShare = {
+    _npcSunkLost: 0,
+    _npcDefWinLost: 0,
+    _npcAtkSunkLost: 0,
+  };
   {
     const _eyes = eyesOfTheForestLine(defenders, prov.terrain, armies, atkSide);
     if (_eyes) narrate(narrative, _eyes);
