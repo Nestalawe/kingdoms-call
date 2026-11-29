@@ -108,10 +108,13 @@ interface ALineAnOrderWritesWhenItTakesEffect {
 }
 interface CountedByAnOrderThatTakesEffect {
   readonly by: 'an order that takes effect';
+  /** The order whose lines these are: it names the rule's order, and countATurn doesn't read it (the lines alone say
+   *  that an order took effect). */
   readonly order: AnOrderTheCountReads;
   /** The lines it writes when it takes effect: each a use, for the realm of its actor. */
   readonly takesEffectIn: readonly ALineAnOrderWritesWhenItTakesEffect[];
-  /** The lines the turn writes when it refuses it, each order once: no use (each read by a unit case). */
+  /** The lines the turn writes when it refuses it, each order once: no use. countATurn doesn't read them (a refusal is
+   *  of no kind it counts); the tests do, a unit case for each and the static test against its resolver. */
   readonly isRefusedIn: readonly LineFact['kind'][];
 }
 interface CountedByAFact {

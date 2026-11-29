@@ -4,6 +4,8 @@
 // refuses it. Here each order's resolver is read: every kind of line it writes is one of the two, or a line written
 // beside them (a warning after the order takes effect, a turn to another field before the roll, the roll's outcome).
 // A refusal or an effect added to the engine and not to the count fails here first.
+// Its limit: it reads only the `kind:` literals in each resolver's own body, so a line written by a helper it calls, or
+// by the dispatcher before the resolver runs, is unseen (none is today: the six resolvers and the registry's dispatch).
 //
 // Level 0 (static): the resolvers' syntax trees; nothing runs. A unit case couldn't see a kind the count doesn't name.
 import fs from 'node:fs';
