@@ -48,7 +48,8 @@ export interface Outcome {
 export interface ItemAndArmyOrderCase {
   name: string;
   /** Plays only in a whole turn: processOrder refuses the order before the order's own function runs (a hero held by
-   *  an enchantment), or the turn's end tells it (a courier's parcel arriving). */
+   *  an enchantment), the turn's end tells it (a courier's parcel arriving), or the turn's start re-stamps an item
+   *  first (an old Philosopher's Stone). */
   wholeTurnOnly?: boolean;
   stage(b: Board): Staged;
   /** What the case found after the orders, and what it should have found: the same keys. */
@@ -469,6 +470,37 @@ export const USE_ITEM_ORDER_CASES: ItemAndArmyOrderCase[] = [
       return {
         got: { told: says(o, 'and 1 army unit advance one quality tier (1 marching under your commanders).') },
         want: { told: true },
+      };
+    },
+  },
+  {
+    // R-191: a Stone dealt before 12 September 2026 carries the older power (`massPromote`) and words; the turn's start
+    // (the save's upgrade, before any order) gives it its row's, so the same turn's Use Item works it
+    name: 'Use Item: a Philosopher’s Stone dealt before 12 September takes its row’s power at the turn’s start, and is worked',
+    wholeTurnOnly: true,
+    stage(b) {
+      const old: Item = {
+        ...item(b, STONE),
+        effect: { stat: 'massPromote', bonus: 1 },
+        desc: 'Once per game: instantly promote all armies one quality tier',
+        lore: 'Small, dull and warm, and worth more than any province. Once in the whole game, every army of your realm is promoted one experience level on the instant.',
+      };
+      // Necromancy holds the dead together at the turn's end, so the turn's end still shows the company left Green
+      const h = leads(holding(king(b, { skills: { melee: 2, tactical: 2, march: 1, spy: 0, necromancy: 1 } }), old), [
+        ...companies(1, 'Men-at-Arms', 'Green'),
+        { ...skeletal(), quality: 'Green' },
+      ]);
+      return { hero: h, orders: [one(h, order('use_item', STONE))] };
+    },
+    check(o, { hero: h }) {
+      return {
+        got: {
+          passive: says(o, `The ${STONE} is a passive item`),
+          told: says(o, 'and 1 army unit advance one quality tier (1 marching under your commanders).'),
+          led: qualities(char(o, h).armies),
+          pack: pack(o, h),
+        },
+        want: { passive: false, told: true, led: ['Average Men-at-Arms c0', 'Green Bone Levy'], pack: [] },
       };
     },
   },
