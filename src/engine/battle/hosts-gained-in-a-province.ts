@@ -2,7 +2,7 @@ import { KC_A_BEATEN_GUARDS_SURVIVORS_CHANCES } from '../../content/kingdoms-cal
 import { kcRng } from '../rng.ts';
 import { theLineByWhichABeatenUnitHoldsItsTier } from '../rules/the-registry-of-content-effects.ts';
 import type { AUnitOfAForce } from '../rules/the-registry-of-content-effects.ts';
-import { demoteOrDisband } from '../army-tables.ts';
+import { demoteOrDisband, theMarkOfADroppedDisbandedUnitWiped } from '../army-tables.ts';
 import { SEA_TYPES } from '../rules-on-plain-values/units-that-fly-sail-or-can-be-carried-through-the-air.ts';
 import { recordBattleGraves } from '../graves.ts';
 import { markOrcAttackWin } from '../units/drill-and-spoils.ts';
@@ -800,6 +800,8 @@ export function erodeGuardSurvivors(
       }
       const _q0 = a.quality;
       if (demoteOrDisband(a)) {
+        // dropped here (it is not kept), so its mark goes: the province's list may hold it still (KD-021)
+        theMarkOfADroppedDisbandedUnitWiped(a);
         tellASurvivingUnitsFate({
           kind: "a beaten guard's surviving unit's fate",
           fate: 'has had enough and disbands',

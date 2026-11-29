@@ -217,7 +217,10 @@ describe('a beaten guard’s survivors (erodeGuardSurvivors)', () => {
             );
             expect(kept).toEqual(surv.filter((_, i) => fate[i] === 'demoted' || fate[i] === 'held'));
             expect(b.G.mercenaries?.length).toBe(fate.filter((f) => f === 'fled').length);
-            expect(surv.map((a) => !!a._disbanded)).toEqual(fate.map((f) => f === 'disbanded'));
+            // a disbanded company is told so, and keeps no mark: the guard drops it, and the province's list that may
+            // still hold it reaches the save (KD-021)
+            expect(lines.map((l) => l.includes('disbands'))).toEqual(fate.map((f) => f === 'disbanded'));
+            expect(surv.some((a) => '_disbanded' in a)).toBe(false);
             expect(
               surv.map((a, i) => QUALITY_TIERS.indexOf(a.quality) - QUALITY_TIERS.indexOf(must(ss[i], 's').quality)),
             ).toEqual(fate.map((f) => (f === 'demoted' ? -1 : 0)));

@@ -172,6 +172,12 @@ export function demoteOrDisband(a: ArmyInABattle | null | undefined): boolean {
   return true;
 }
 
+/** A disbanded unit's mark wiped, once the force that held it has dropped it: a copy of the force (a province's own
+ *  list of its guard's companies) may still hold the unit, and the mark must not reach the save (KD-021). */
+export function theMarkOfADroppedDisbandedUnitWiped(a: ArmyInABattle): void {
+  delete a._disbanded;
+}
+
 // ── SKILLS ────
 // The level training stops counting at (5), the highest a skill can reach (9) and the skills whose bonuses stack past 5:
 // a rule on plain values since plan P1-11e32, beside the level a hero's skill counts at.
