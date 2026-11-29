@@ -68,7 +68,7 @@ D-02, D-04, D-10 and D-13: [the decisions](../decisions/README.md#the-sites-deci
 
 B-17, the bots' improvement machinery, is a group: its rows after the rulings (its Runs C and D, and the work by
 hand) are in [B-17's file](the-b-17-group-the-bots-improvement-machinery.md#after-the-rulings-runs-c-and-d-and-the-work-by-hand),
-and its Run A and Run B in [the top](README.md#1-b-17s-run-a-the-bots-statistics).
+and B-17ap and its Run B in [the top](README.md#1-b-17-kd-498-the-counts-fix-then-run-b).
 
 ## Phase 4: turns run by a server
 
