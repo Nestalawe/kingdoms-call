@@ -7,8 +7,8 @@
 
 The Ring of the Assessor, the Coif of the Ledger-Keeper, the Tally-Sticks of the Reeve and the Plain
 Wedding-Band say "+3g collected each tax season", which is what the turn gives (within the cap on bonus tax,
-[R-050](R-050-bonus-tax-gold-cap.md)), whatever the realm's income. Every tax item's texts say the gold it adds. Nothing
-changes in play. A copy already in a running game takes its row's words at the turn's start.
+[R-050](R-050-bonus-tax-gold-cap.md)), whatever the realm's income. Nothing changes
+in play. A copy already in a running game takes its row's words at the turn's start.
 
 The question was: four tax items say +3% and give 3 gold. Option 1: "the texts say what the turn does".
 

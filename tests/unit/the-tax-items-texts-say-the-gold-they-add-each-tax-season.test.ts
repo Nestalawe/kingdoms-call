@@ -1,11 +1,11 @@
-// The tax items' texts say the gold the turn gives (R-152): each item that adds to the realm's tax in Early Winter
-// says "+Ng collected each tax season" in its desc and "+N gold" in its lore, N read from the tax code's own runner of
-// "a hero's items add to the realm's tax" (A_HEROS_ITEMS_ADD_TO_THE_REALMS_TAX, which reads the copy's own bonus), and
-// none says "Tax income +N%". Before P1-23z four of them (the Ring of the Assessor, the Coif of the Ledger-Keeper, the
-// Tally-Sticks of the Reeve and the Plain Wedding-Band) said "Tax income +3%" and gave 3 gold. A copy already in a
-// running game takes its row's words at the turn's start (the path R-153 built, its list of effects now naming the tax
-// items'); a September Plain Wedding-Band, made then from the Siege Master's Ring, keeps its own (the true-copy rule,
-// #902).
+// The tax items' texts say the gold the turn gives (R-152, which names four of them; this checks every tax item):
+// each item that adds to the realm's tax in Early Winter says "+Ng collected each tax season" in its desc and
+// "+N gold" in its lore, N read from the tax code's own runner of "a hero's items add to the realm's tax"
+// (A_HEROS_ITEMS_ADD_TO_THE_REALMS_TAX, which reads the copy's own bonus), and none says "Tax income +N%". Before
+// P1-23z four of them (the Ring of the Assessor, the Coif of the Ledger-Keeper, the Tally-Sticks of the Reeve and the
+// Plain Wedding-Band) said "Tax income +3%" and gave 3 gold. A copy already in a running game takes its row's words at
+// the turn's start (the path R-153 built, its list of effects now naming the tax items'); a September Plain
+// Wedding-Band, made then from the Siege Master's Ring, keeps its own (the true-copy rule, #902).
 //
 // Level 1 (unit): the tax runner and the rows on plain values, then migrateItemTiers, the save's upgrade pass that
 // re-stamps the items by name at the head of every turn (src/engine/saves/upgrade-a-saved-game-and-check-it.ts), on a
@@ -55,7 +55,7 @@ describe("each tax item's texts say the gold it gives each tax season", () => {
   });
 });
 
-/** Each of the four as a copy dealt before P1-23y carried it (its effect, desc and lore; its slot and tier in play). */
+/** Each of the four as a copy dealt before P1-23z carried it (its effect, desc and lore; its slot and tier in play). */
 const OLD_DESC = 'Tax income +3% (capped with all bonus tax at 5% of base).';
 const THE_OLD_COPIES = [
   {
@@ -143,7 +143,7 @@ describe('an old copy of each of the four', () => {
         });
       },
     );
-    test(`a September Plain Wedding-Band, in ${where}: keeps the siege ring's effect and words, its tier by name`, () => {
+    test(`a September Plain Wedding-Band, in ${where}: keeps the siege ring's effect and words`, () => {
       const copy = structuredClone(A_SEPTEMBER_WEDDING_BAND);
       migrateItemTiers(aStateHolding(copy, where));
       expect({ effect: copy.effect, desc: copy.desc, lore: copy.lore, tier: copy.tier }).toEqual({
