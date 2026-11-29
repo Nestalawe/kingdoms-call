@@ -146,6 +146,8 @@ function aBattleAtSea(
   dice: readonly number[],
   /** Between two hosts, the side whose realm is Elven (its companies too). */
   elven?: 'the attacker' | 'the defender',
+  /** Against the defenders: the attacker comes on by a Lightning Advance this turn. */
+  lightningAdvance?: boolean,
 ): WhatTheBattleShows {
   const G = JSON.parse(THE_WORLD) as World;
   const tc = addTheFieldsResolveTurnAdds(createTurnContext(G, [], 3), { KC_SEASONS, isBotRow });
@@ -162,6 +164,7 @@ function aBattleAtSea(
     sea.characters.push(c.id);
   };
   atk['_attackedFrom'] = atk.location;
+  if (lightningAdvance) atk['_lightningAdvanceTurn'] = (G as unknown as { turn: number }).turn;
   moveToTheSea(atk);
   for (const [realm, side] of [
     [0, 'the attacker'],
@@ -318,6 +321,50 @@ describe.for(['between two hosts', 'against the defenders'] as const)(
     });
   },
 );
+
+describe.for(['between two hosts', 'against the defenders'] as const)(
+  "Breach and Swamp in a battle %s: every cohort rolls after both sides' volleys (R-163)",
+  (battle) => {
+    test("each side's bowmen loose their volley, then each side's cohort sinks the other side's ship", () => {
+      // every die from both Flak Screens on is 0: each volley's target, then each cohort's chance and its hull
+      const shown = aBattleAtSea(
+        battle,
+        ['Galleon Fleet', 'Yeoman Longbows', 'Whale Cohort'],
+        ['Dwarf Ironclads', 'Yeoman Longbows', 'Whale Cohort'],
+        Array.from({ length: 40 }, () => 0),
+      );
+      const volleys = shown.kinds.flatMap((kind, i) => (kind.includes('archery volley begins') ? [i] : []));
+      const sinkings = shown.kinds.flatMap((kind, i) => (kind.includes('whale cohort sinks') ? [i] : []));
+      expect(volleys).toHaveLength(2);
+      expect(shown.sinkings).toEqual([
+        { theSideWhoseShipSinks: 'defender', targetUnitType: 'Dwarf Ironclads' },
+        { theSideWhoseShipSinks: 'attacker', targetUnitType: 'Galleon Fleet' },
+      ]);
+      const lastShot = Math.max(
+        ...shown.kinds.flatMap((kind, i) =>
+          kind.includes('volley') || kind.includes('fires at its target') ? [i] : [],
+        ),
+      );
+      expect(Math.min(...sinkings)).toBeGreaterThan(lastShot);
+    });
+  },
+);
+
+describe('Breach and Swamp against the defenders, under a Lightning Advance (R-163)', () => {
+  test("the guards' cohort still rolls: it sinks the attacker's hull, as a defending hero's does", () => {
+    const shown = aBattleAtSea(
+      'against the defenders',
+      ['Dwarf Ironclads'],
+      ['Whale Cohort'],
+      [JUST_UNDER, 0],
+      undefined,
+      true,
+    );
+    expect(shown.kinds).toContain("the attacker's lightning advance catches the defenders unready");
+    expect(shown.sinkings).toEqual([{ theSideWhoseShipSinks: 'attacker', targetUnitType: 'Dwarf Ironclads' }]);
+    expect(shown.drawn).toBe(2);
+  });
+});
 
 describe("Breach and Swamp against the defenders: the attacker's hull the guards' cohort sinks leaves his host (R-163)", () => {
   test('it is graved once, where it sank, is no longer his, and is counted among his losses', () => {
