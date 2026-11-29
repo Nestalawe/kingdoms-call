@@ -1,5 +1,10 @@
-import { KC_HEX_DIRS, KC_UNIT_CLASS } from '../../content/kingdoms-call-data.ts';
 import {
+  KC_A_COMMANDERS_MARCH_AND_NAVAL_MASTERY_ON_THE_GROUND_AND_AT_SEA,
+  KC_HEX_DIRS,
+  KC_UNIT_CLASS,
+} from '../../content/kingdoms-call-data.ts';
+import {
+  aHandOverOnOpenWaterIsRefusedOnTheAccountOf,
   aColumnIsTurnedBackAtANeutralRealmsBorder,
   aColumnLeadingShipsMayNotStepFromLandToLand,
   aMercenaryBandIsNotHiredIntoAFullColumn,
@@ -9,12 +14,14 @@ import {
   seaLiftOfAColumn,
   takesHalfAHullAboard,
   theAlignmentOrdersByTheNameTheFormWrites,
+  theCompaniesALeaderTakesAboardOnOpenWater,
   theCompaniesALeaderTakesUpToHisBeastCommandsRoom,
   theFirstStepOfAShortestRouteAColumnMayTake,
   theGarrisonPlacesAPickUpTakes,
   theHeroesWhoMustActFirstInAPhase,
   theHexNextToAProvinceInADirection,
   theItemsASendItemOrderHandsOver,
+  theMasteryTierATrainedLevelGives,
   theMovePoolAStepSpends,
   theOrderTheHeroesActInAPhase,
   theRisenDeadFollowAHandOverTo,
@@ -442,6 +449,54 @@ function whatAComradeTakesOfAHandOver(
     asTheReportShowsIt,
   );
 }
+// ── A HAND-OVER AND A PICK UP OUT ON OPEN WATER (R-171) ────
+// Whether the hero `card` stands on open water as the phase `ph` begins: a sea on the report's map (a flood or a parted
+// sea this turn: a forecast limit).
+function heStandsOnOpenWater(
+  report: TheReportAsTheFormsForecastsReadIt,
+  orders: TheOrdersAsTheFormsForecastsReadThem,
+  card: AHeroAsTheFormsForecastsReadHim,
+  ph: number,
+): boolean {
+  const loc = whereAHeroStandsAfterTheOrdersBefore(report, orders, card.id, ph);
+  const prov = loc ? (report.worldMeta?.provinces ?? []).find((p) => p.id === loc.id) : undefined;
+  return prov?.terrain === 'sea';
+}
+// The column `companies` of the hero `card` as the sea lift reads it: his hulls carry double from his Naval mastery's
+// tier, as the turn counts it (hisHullsCarryDoubleByHisNavalMastery), on his level as the report gives it.
+function hisColumnOnOpenWater(
+  card: AHeroAsTheFormsForecastsReadHim,
+  companies: readonly ACompanyAsTheFormCarriesIt[],
+): { readonly companies: readonly ACompanyAsTheFormCarriesIt[]; readonly hullsCarryDouble: boolean } {
+  return {
+    companies,
+    hullsCarryDouble:
+      theMasteryTierATrainedLevelGives(Number(card.skills?.['naval']) || 0) >=
+      KC_A_COMMANDERS_MARCH_AND_NAVAL_MASTERY_ON_THE_GROUND_AND_AT_SEA.theMasteryTierOfNavalThatWaivesTheSeasPenaltyAndDoublesHisBerths,
+  };
+}
+// Whether the turn refuses, out on open water, the hand-over of `handed` by the hero `giver` (his column left behind:
+// `left`) to the hero `recipient` (leading `column`), or to the garrison (no recipient): the turn's own rule
+// (aHandOverOnOpenWaterIsRefusedOnTheAccountOf), asked where the giver stands as the phase `ph` begins.
+function aHandOverTheTurnRefusesOnOpenWater(
+  report: TheReportAsTheFormsForecastsReadIt,
+  orders: TheOrdersAsTheFormsForecastsReadThem,
+  giver: AHeroAsTheFormsForecastsReadHim,
+  ph: number,
+  left: readonly ACompanyAsTheFormCarriesIt[],
+  recipient: AHeroAsTheFormsForecastsReadHim | null | undefined,
+  column: readonly ACompanyAsTheFormCarriesIt[] | null | undefined,
+  handed: readonly ACompanyAsTheFormCarriesIt[],
+): boolean {
+  if (!heStandsOnOpenWater(report, orders, giver, ph)) return false;
+  return (
+    aHandOverOnOpenWaterIsRefusedOnTheAccountOf(
+      hisColumnOnOpenWater(giver, left),
+      recipient ? hisColumnOnOpenWater(recipient, [...(column ?? []), ...handed]) : null,
+      takesHalfAHullAboardOrIsYetToBeRaised,
+    ) !== null
+  );
+}
 
 // ── A MARCH THE TURN REFUSES (R-128, plan P1-11e10) ────
 // The turn turns a march back before it takes a step, and the hero stays where he is for his later orders (and his
@@ -800,6 +855,9 @@ export function theColumnAHeroMarchesWithInAPhase(
             if (i >= 0) got.push(...pool.splice(i, 1));
           });
         }
+        // out on open water the turn refuses a hand-over either column's ships couldn't carry (R-171)
+        const oLeft = oArm.filter((x) => !got.includes(x));
+        if (aHandOverTheTurnRefusesOnOpenWater(report, orders, o, ph, oLeft, ch, out.armies, got)) return;
         // what he takes of them as the turn hands them over (R-129, P1-11e19): risen dead, his beast command
         got = whatAComradeTakesOfAHandOver(report, ch, out.armies, got).taken;
       }
@@ -1144,6 +1202,9 @@ function theCompaniesAPhasesOrdersAddToEachGarrison(
               if (i >= 0) units.push(...pool.splice(i, 1));
             });
         }
+        // out on open water the turn refuses a leave that leaves his column without the ships to carry it (R-171)
+        const left = led.filter((a) => !units.includes(a));
+        if (aHandOverTheTurnRefusesOnOpenWater(report, orders, o, ph, left, null, null, units)) return;
       } else {
         const wrap = theRecruitBoxesOf(orders, o.id, ph);
         if (!wrap) return;
@@ -1344,11 +1405,20 @@ function theCompaniesAHeroMovesAsHeActs(
       theRoomHisBeastCommandLeaves(char, led),
       asTheReportShowsIt,
     );
-    taken.forEach((a) => led.push(a));
-    // (a company is taken up only where he stands: `left` holds none where `ploc` is none)
-    if (left.length && ploc) goBack.set(ploc.id, [...(goBack.get(ploc.id) ?? []), ...left]);
+    // out on open water he takes aboard only what his ships can carry, the rest back to the garrison (R-171)
+    const { aboard, back } = heStandsOnOpenWater(report, orders, char, prevPh)
+      ? theCompaniesALeaderTakesAboardOnOpenWater(
+          hisColumnOnOpenWater(char, led),
+          taken,
+          takesHalfAHullAboardOrIsYetToBeRaised,
+        )
+      : { aboard: taken, back: [] };
+    aboard.forEach((a) => led.push(a));
+    // (a company is taken up only where he stands: `left` and `back` hold none where `ploc` is none)
+    if ((left.length || back.length) && ploc) goBack.set(ploc.id, [...(goBack.get(ploc.id) ?? []), ...left, ...back]);
   } else if (prevAction === 'Leave/Transfer Army' || prevAction === 'Disband Army') {
     const led = columnOf(char);
+    const ledBefore = led.slice();
     let removed: ACompanyAsTheFormCarriesIt[] = [];
     if (prevTarget === 'all') removed = led.splice(0, led.length);
     else
@@ -1369,6 +1439,15 @@ function theCompaniesAHeroMovesAsHeActs(
         ? (report.characters ?? []).find((x) => String(x.id) === inWords(extra))
         : null;
     const comrades = recipient ? columns.get(recipient) : undefined;
+    // out on open water the turn refuses a hand-over either column's ships couldn't carry: both stay as they were (R-171)
+    if (
+      prevAction === 'Leave/Transfer Army' &&
+      removed.length &&
+      aHandOverTheTurnRefusesOnOpenWater(report, orders, char, prevPh, led, recipient, comrades, removed)
+    ) {
+      led.splice(0, led.length, ...ledBefore);
+      return;
+    }
     if (recipient && comrades) {
       const { taken, left } = whatAComradeTakesOfAHandOver(report, recipient, comrades, removed);
       taken.forEach((a) => comrades.push(a));

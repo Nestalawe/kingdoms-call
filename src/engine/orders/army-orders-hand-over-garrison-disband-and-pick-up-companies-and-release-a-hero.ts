@@ -6,6 +6,8 @@ import {
 import { beastCommandRoom, theBeastCommandAsALineTellsIt } from '../world/tables.ts';
 import { unitAsItsRealmSeesIt } from '../rules-on-plain-values/beasts-a-hero-may-lead-and-the-druid-each-unit-needs.ts';
 import {
+  aHandOverOnOpenWaterIsRefusedOnTheAccountOf,
+  theCompaniesALeaderTakesAboardOnOpenWater,
   theCompaniesALeaderTakesUpToHisBeastCommandsRoom,
   theGarrisonPlacesAPickUpTakes,
   theRisenDeadFollowAHandOverTo,
@@ -21,8 +23,8 @@ import {
   THE_PHASE_THE_LINE_IS_WRITTEN_IN,
 } from '../turn/events-and-their-audiences.ts';
 import { newMercId } from '../turn/mercenary-ids-and-battle-records.ts';
-import { isOpenSea, seaLiftShortfall } from '../units/sea-lift-stranding-and-retreats.ts';
-import { refreshMovePool } from '../units/movement-pools.ts';
+import { isOpenSea } from '../units/sea-lift-stranding-and-retreats.ts';
+import { hisHullsCarryDoubleByHisNavalMastery, refreshMovePool } from '../units/movement-pools.ts';
 import { theUnitsAsTheLineNamesThem } from '../battle/the-facts-a-battles-lines-record.ts';
 import { theProvinceIsHanded } from './recruit-and-hire-orders-companies-mercenaries-and-heroes.ts';
 import { theOneTakenOut } from './spells/what-an-action-spell-of-the-cast-spell-order-is-handed.ts';
@@ -154,13 +156,22 @@ export function resolveLeaveOrTransferArmyOrder(
     return;
   }
   // 2026-09-23c (Toby): on open water nobody may be left unshipped — refuse a transfer that
-  // leaves the giver's remaining column, or the recipient's, with too few hulls to carry it.
+  // leaves the giver's remaining column, or the recipient's, with too few hulls to carry it (the rule the order form
+  // asks too: R-171).
   if (isOpenSea(prov)) {
-    const _gShort = seaLiftShortfall(asItsGuardReadsIt(c.armies) ?? [], c) > 0;
-    const _rShort = recip2
-      ? seaLiftShortfall((asItsGuardReadsIt(recip2.armies) ?? []).concat(removed), recip2) > 0
-      : false;
-    if (_gShort || _rShort) {
+    const refusedOnTheAccountOf = aHandOverOnOpenWaterIsRefusedOnTheAccountOf(
+      {
+        companies: asItsGuardReadsIt(c.armies) ?? [],
+        hullsCarryDouble: hisHullsCarryDoubleByHisNavalMastery(c),
+      },
+      recip2
+        ? {
+            companies: (asItsGuardReadsIt(recip2.armies) ?? []).concat(removed),
+            hullsCarryDouble: hisHullsCarryDoubleByHisNavalMastery(recip2),
+          }
+        : null,
+    );
+    if (refusedOnTheAccountOf) {
       c.armies = _leaveOrig;
       emit(turnContext, {
         type: 'system',
@@ -171,7 +182,7 @@ export function resolveLeaveOrTransferArmyOrder(
           recipientName: recip2 ? recip2.name : null,
           provinceName: prov.name,
           why:
-            _gShort || !recip2
+            refusedOnTheAccountOf === 'the giver' || !recip2
               ? { kind: "the giver's remaining ships would be too few to carry his column" }
               : { kind: "the recipient's ships could not carry the companies", recipientName: recip2.name },
         },
@@ -728,16 +739,15 @@ export function resolvePickUpArmyOrder(
     }
   }
   // 2026-09-23c (Toby): at sea a character takes aboard only what his ships (and flyers) can
-  // carry — units taken in order while they fit; the rest go back where they came from.
-  if (isOpenSea(prov) && seaLiftShortfall(asItsGuardReadsIt(c.armies) ?? [], c) > 0) {
-    const _new = (asItsGuardReadsIt(c.armies) ?? []).filter((a) => !_pickBefore.includes(a)),
-      _keep = _pickBefore.slice(),
-      _back: Army[] = [];
-    _new.forEach((a) => {
-      if (seaLiftShortfall(_keep.concat([a]), c) === 0) _keep.push(a);
-      else _back.push(a);
-    });
-    c.armies = _keep;
+  // carry — units taken in order while they fit; the rest go back where they came from (the rule the order form asks
+  // too: R-171).
+  if (isOpenSea(prov)) {
+    const _new = (asItsGuardReadsIt(c.armies) ?? []).filter((a) => !_pickBefore.includes(a));
+    const { aboard, back: _back } = theCompaniesALeaderTakesAboardOnOpenWater(
+      { companies: _pickBefore, hullsCarryDouble: hisHullsCarryDoubleByHisNavalMastery(c) },
+      _new,
+    );
+    c.armies = _pickBefore.concat(aboard);
     if (_back.length) {
       if (_pickSrc) _pickSrc.armies = (asItsGuardReadsIt(_pickSrc.armies) ?? []).concat(_back);
       else prov.garrisonArmies = (asItsGuardReadsIt(prov.garrisonArmies) ?? []).concat(_back);
