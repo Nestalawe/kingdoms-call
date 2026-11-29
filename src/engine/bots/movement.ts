@@ -799,13 +799,12 @@ export function runBotMovement(
                 }
               }
             }
-            // SPY: an at-war enemy capital holding discoveries we lack, within reach — go and rifle its archives.
+            // SPY: the nearest at-war enemy capital within reach — go and rifle its archives. Which discoveries a
+            // capital holds no report tells his realm (R-043, B-17i1), so any enemy capital will do.
             if ((Number(theSkillsOf(c).spy) || 0) >= theUnarmed.theLeastSpyLevelFromWhichAHeroGoesToSpyOnACapital) {
-              const mine = new Set((G.players[pi]?.discoveries ?? []).map((d) => d.id));
               let bestK: { hid: number; d: number; name: string } | null = null;
               for (const [j, pl] of theRealmsOf(G).entries()) {
                 if (!pl || j === pi || botRelationRaw(G, pi, j) !== THE_STATES_TWO_REALMS_STAND_IN.atWar) continue;
-                if (!(pl.discoveries ?? []).some((d) => !mine.has(d.id))) continue;
                 const hid = pl.homeProvinceId;
                 const H = G.world.provinces[hid];
                 if (H?.owner !== j) continue;

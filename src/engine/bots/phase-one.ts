@@ -871,7 +871,7 @@ export function runBotPhaseOne(G: GameState, botIdxSet: ReadonlySet<number> | nu
             if (!X || X.id === S.id || X.terrain === 'sea' || theFloodOn(X) || pins.has(X.id)) continue;
             for (const e of botEnemyHostsIn(G, pi, X)) {
               if (X.owner !== e.player) continue;
-              const f = botEffForce(G, e, undefined);
+              const f = botEffForce(G, e, undefined, pi);
               if (!foe || f > foe.f) foe = { X, e, f };
             }
           }

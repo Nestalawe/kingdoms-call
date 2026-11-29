@@ -701,14 +701,27 @@ export function botSkillsFor(
 // all honoured via druIdPenaltyMult). Since plan P1-19ah the bots ask the discoveries' registry's runners, as the
 // battles do ("strength: a realm's discoveries let a beast follow without its Druid", and "… weight the lines behind
 // the front"), handed the commander's realm (none for a realmless commander).
+// B-17i1 (R-043): weighed by another realm (`viewerPi`), a rival commander's realm counts as holding no discoveries:
+// no report tells a realm another's discoveries but the Loremaster's board and a Spy's theft.
+/** The commander's realm as the discoveries' runners read it, as the viewer knows it: his own realm's, or any realm's
+ *  when no viewer is named; none for a rival's or a realmless commander. */
+function theCommandersRealmAsTheViewerKnowsItsDiscoveries(
+  G: TheStateAsTheEstimatesReadIt,
+  c: ACommanderAsTheEstimatesReadHim | null | undefined,
+  viewerPi: number | null | undefined,
+) {
+  if (c?.player == null || (viewerPi != null && c.player !== viewerPi)) return null;
+  return (G.players ?? [])[c.player];
+}
 export function botEffForce(
   G: TheStateAsTheEstimatesReadIt,
   c: ACommanderAsTheEstimatesReadHim | null | undefined,
   armies: TheUnitsAsTheEstimatesWeighThem,
+  viewerPi?: number | null,
 ) {
   if (!c) return botForceStrength(armies);
   const align = theAlignmentARealmReadsAs(c.player != null ? (G.players ?? [])[c.player]?.alignment : undefined);
-  const theRealm = c.player != null ? (G.players ?? [])[c.player] : null;
+  const theRealm = theCommandersRealmAsTheViewerKnowsItsDiscoveries(G, c, viewerPi);
   return (armies ?? c.armies ?? []).reduce((s, a) => {
     if (!a) return s;
     let m: number;
@@ -828,10 +841,10 @@ export function botBattleForce(
   armies = armies ?? c?.armies ?? [];
   if (!armies.length) return 0;
   const align = theAlignmentARealmReadsAs(c?.player != null ? (G.players ?? [])[c.player]?.alignment : undefined);
-  const theRealm = c?.player != null ? (G.players ?? [])[c.player] : null;
+  const viewerPi = opts.viewerPi;
+  const theRealm = theCommandersRealmAsTheViewerKnowsItsDiscoveries(G, c, viewerPi);
   const flank = doARealmsDiscoveriesWeightTheLinesBehindTheFront(theRealm);
   const width = battleFrontWidth(terrain);
-  const viewerPi = opts.viewerPi;
   const csk =
     c && viewerPi != null && c.player != null && c.player !== viewerPi
       ? botSkillsFor(G, viewerPi, c)

@@ -673,6 +673,24 @@ describe('The forecast: what it hands the helpers', () => {
       [{ tactics: ['ME', 'AR'], notes: '', _auto: true }, false],
     ]);
   });
+  test("a rival quarry's copy fights in a world where his realm holds no discoveries, the hunter's realm its own (B-17i1, R-043)", () => {
+    const { tc } = fresh(() => ({ bots: [1] }));
+    const theRealms = (tc['G'] as Raw)['players'] as Raw[];
+    const held = (id: string) => [{ id, name: id, category: 'Military', desc: '', turnDiscovered: 1 }];
+    must(theRealms[0], 'realm 0')['discoveries'] = held('sd09');
+    must(theRealms[1], 'realm 1')['discoveries'] = held('sd40');
+    const [calls] = scripted(tc, hero(1, { player: 1 }), hero(2, { player: 0 }), 1, [['A', 5]]);
+    const theDiscoveriesEachHelperSaw = calls.map((c) => {
+      const theirs = ((c.args[0] as Raw)['G'] as Raw)['players'] as Raw[];
+      return [c.fn, json([theirs[0]?.['discoveries'], theirs[1]?.['discoveries']])];
+    });
+    expect(theDiscoveriesEachHelperSaw).toEqual(
+      ['autoEncounterPlan', 'autoEncounterPlan', 'pcCharCombatant', 'pcCharCombatant', 'resolvePersonalCombat'].map(
+        (f) => [f, json([[], held('sd40')])],
+      ),
+    );
+    expect(json(theRealms[0]?.['discoveries']), "the quarry's realm's own list, untouched").toEqual(json(held('sd09')));
+  });
   test('a quarry who carries a plan with tactics keeps it; the hunter never does', () => {
     const { tc } = fresh(() => ({ bots: [1] }));
     const own = { tactics: ['AR', 'FL'], notes: 'mine' };
@@ -4619,5 +4637,116 @@ describe("The bots' relations read the content's states (B-06au, B-06av)", () =>
         'Melee three',
       ).not.toBeNull();
     });
+  });
+});
+
+describe("A rival realm's gold and discoveries, as the bot's realm knows them (B-17i1, R-043)", () => {
+  /** A world of three realms, the bot's realm 0 at war with both others, and the lists named; its map a row. */
+  const aWorld = (lists: Record<string, unknown> = {}): Raw => ({
+    turn: 6,
+    relations: { '0-1': 'enemy', '0-2': 'enemy' },
+    players: [{ gold: 40, alignment: 'Good' }, {}, {}],
+    turnOrders: {},
+    ...lists,
+    world: { cols: 3, rows: 1, ...(lists['world'] ?? {}) },
+  });
+  const aRow = (fields: readonly Record<string, unknown>[]) =>
+    fields.map((f, i) => ({
+      id: i,
+      row: 0,
+      col: i,
+      owner: 0,
+      terrain: 'plains',
+      name: `Hold${String(i)}`,
+      tax: 1,
+      ...f,
+    }));
+  const hero = (fields: Record<string, unknown> = {}) => ({
+    id: 1,
+    name: 'Wren',
+    player: 0,
+    alive: true,
+    location: 1,
+    maxHp: 20,
+    hp: 20,
+    skills: {},
+    ...fields,
+  });
+  /** The Grand Heist's target of a Thief at 7 of realm 0 in the middle of three provinces, between the capitals of
+   *  realms 1 (west) and 2 (east), each a step away, the two treasuries as given; realm 0's own as given. */
+  const theHeistsTarget = (gold: readonly [number, number, number], encountered: readonly number[] = [1, 2]) => {
+    const G = aWorld({
+      players: [
+        { gold: gold[0], alignment: 'Good', _encountered: [...encountered] },
+        { gold: gold[1], homeProvinceId: 0 },
+        { gold: gold[2], homeProvinceId: 2 },
+      ],
+      characters: [
+        hero({ skills: { thief: 7 } }),
+        hero({ id: 2, name: 'Corwin', player: 1, isKing: true, location: 0 }),
+        hero({ id: 3, name: 'Edda', player: 2, isKing: true, location: 2 }),
+      ],
+      world: { provinces: aRow([{ owner: 1 }, {}, { owner: 2 }]) },
+    });
+    const plan = fn('botThiefOrders')(G, 0, hero({ skills: { thief: 7 } }), []) as readonly (Raw | null)[];
+    return plan.find((o) => o?.['action'] === 'grand_heist')?.['desc'];
+  };
+  test("a Thief's Grand Heist at turn 6 goes to the same capital whichever rival holds the gold, when his realm does not hold the Vaultkeeper", () => {
+    expect(theHeistsTarget([40, 900, 100]), 'the western rival the richer').toBe('Grand Heist — Hold0');
+    expect(theHeistsTarget([40, 100, 900]), 'the eastern rival the richer').toBe('Grand Heist — Hold0');
+  });
+  test("a Thief's realm that holds the Vaultkeeper is told each met rival's treasury: his Grand Heist goes to the richer", () => {
+    expect(theHeistsTarget([5000, 100, 900]), 'the eastern rival the richer').toBe('Grand Heist — Hold2');
+    expect(theHeistsTarget([5000, 100, 900], [1]), 'the eastern rival not met').toBe('Grand Heist — Hold0');
+  });
+
+  const aCommander = (player: number) => ({ id: 5, player, race: 'Human', skills: {}, armies: [], items: [] });
+  const aHost = [
+    { type: 'Elder Dragons', race: 'Primal', quality: 'Average' },
+    ...Array.from({ length: 12 }, () => ({ type: 'Militia', quality: 'Average', race: 'Human' })),
+  ];
+  /** A world in which realm 1 holds Dragon Taming and Flanking Tactics, or nothing. */
+  const realmsHolding = (discoveries: readonly string[]) => ({
+    turn: 6,
+    players: [
+      { alignment: 'Good', race: 'Human', discoveries: [] },
+      { alignment: 'Good', race: 'Human', discoveries: discoveries.map((id) => ({ id })) },
+    ],
+    characters: [],
+  });
+  test("a rival commander's host weighs the same whatever his realm's discoveries; one of the bot's own realm weighs his", () => {
+    const withThem = realmsHolding(['sd40', 'sd09']);
+    const without = realmsHolding([]);
+    const both = (G: unknown, c: unknown, viewer: number) => [
+      fn('botEffForce')(G, c, aHost, viewer),
+      fn('botBattleForce')(G, c, aHost, 'plains', { viewerPi: viewer }),
+    ];
+    expect(both(withThem, aCommander(1), 0), "a rival's, seen by realm 0").toEqual(both(without, aCommander(1), 0));
+    expect(both(withThem, aCommander(1), 1), "realm 1's own").not.toEqual(both(without, aCommander(1), 1));
+  });
+
+  test('a spy at war goes for the enemy capital in reach whatever its discoveries', () => {
+    const theSpysPlan = (discoveries: readonly string[]) => {
+      const G = aWorld({
+        players: [
+          { gold: 40, alignment: 'Good', discoveries: [] },
+          { homeProvinceId: 2, name: 'Hollin', discoveries: discoveries.map((id) => ({ id })) },
+          {},
+        ],
+        relations: { '0-1': 'enemy' },
+        characters: [
+          hero({ id: 1, location: 0, isKing: true }),
+          hero({ id: 2, name: 'Ash', skills: { spy: 3 } }),
+          hero({ id: 3, name: 'Corwin', player: 1, isKing: true, location: 2 }),
+          hero({ id: 4, name: 'Bram', location: 0, skills: { tactical: 4, melee: 4 } }),
+          hero({ id: 5, name: 'Cara', location: 0, skills: { tactical: 4, melee: 4 } }),
+        ],
+        world: { provinces: aRow([{}, {}, { owner: 1 }]) },
+      });
+      fn('runBotMovement')(G, new Set([0]), {});
+      return ((G['turnOrders'] as Record<number, readonly (Raw | null)[]>)[2] ?? []).map((o) => o?.['desc']);
+    };
+    expect(theSpysPlan([]), 'a capital holding nothing').toContain('Spy on Hollin');
+    expect(theSpysPlan(['sd09']), 'a capital holding a discovery').toContain('Spy on Hollin');
   });
 });

@@ -40,6 +40,20 @@ function aCopysId(id: number): CharacterId {
   if (!isAHerosIdAsTheSaveChecksIt(id)) throw new TypeError(`a copy's id ${String(id)} is no hero's id`);
   return id;
 }
+/** The turn's context as the hunter's realm knows his quarry's (R-043, B-17i1): the quarry's realm holding no
+ *  discoveries, for no report tells a realm another's. A shallow copy of the context, its world and its list of realms,
+ *  made only when a rival quarry's realm holds any; else the context itself. */
+function theContextAsTheHuntersRealmKnowsTheQuarrysRealm(
+  turnContext: TurnContext,
+  hunter: Character,
+  quarry: Character,
+): TurnContext {
+  const { G } = turnContext;
+  const theirs = quarry.player;
+  if (theirs == null || theirs === hunter.player || !(G.players[theirs]?.discoveries ?? []).length) return turnContext;
+  const players = G.players.map((pl, i) => (i === theirs ? { ...pl, discoveries: [] } : pl));
+  return { ...turnContext, G: { ...G, players } };
+}
 export function botHuntersDuelForecastFoughtOnCopiesOfBothHeroes(
   turnContext: TurnContext,
   hunter: Character,
@@ -51,6 +65,7 @@ export function botHuntersDuelForecastFoughtOnCopiesOfBothHeroes(
   const _prevSim = turnContext._pcSimulating;
   turnContext._pcSimulating = true;
   try {
+    const theContext = theContextAsTheHuntersRealmKnowsTheQuarrysRealm(turnContext, hunter, quarry);
     let win = 0,
       felled = 0;
     const rounds =
@@ -62,19 +77,19 @@ export function botHuntersDuelForecastFoughtOnCopiesOfBothHeroes(
       b.id = aCopysId(-2);
       delete a._sgLog;
       delete b._sgLog;
-      a.encounterPlan = { tactics: autoEncounterPlan(turnContext, a), notes: '', _auto: true };
+      a.encounterPlan = { tactics: autoEncounterPlan(theContext, a), notes: '', _auto: true };
       if (!(b.encounterPlan && Array.isArray(b.encounterPlan.tactics) && b.encounterPlan.tactics.length > 0))
-        b.encounterPlan = { tactics: autoEncounterPlan(turnContext, b), notes: '', _auto: true };
+        b.encounterPlan = { tactics: autoEncounterPlan(theContext, b), notes: '', _auto: true };
       const COMBAT_ONLY = COMBAT_ONLY_TACTICS;
       const filt = (pl: readonly string[] | undefined) =>
         (pl ?? ['ME']).filter((t) => COMBAT_ONLY.has((t.split(':')[0] ?? '').toUpperCase()));
-      const A = pcCharCombatant(turnContext, a),
-        B = pcCharCombatant(turnContext, b);
+      const A = pcCharCombatant(theContext, a),
+        B = pcCharCombatant(theContext, b);
       A.tactics = filt(a.encounterPlan.tactics);
       B.tactics = filt(b.encounterPlan.tactics);
       if (!A.tactics.length) A.tactics = ['ME'];
       if (!B.tactics.length) B.tactics = ['ME'];
-      const res = resolvePersonalCombat(turnContext, A, B, { maxRounds: 20 });
+      const res = resolvePersonalCombat(theContext, A, B, { maxRounds: 20 });
       if (res.winner === A) win++;
       if (res.aHp <= 0 && res.winner !== A) felled++;
     }

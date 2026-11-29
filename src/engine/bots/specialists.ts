@@ -89,6 +89,8 @@ import {
   botTargetTitles,
 } from './spellcraft.ts';
 import { botPins } from './phase-one.ts';
+import { computeStandings } from '../titles/reckoning.ts';
+import { TITLES_PUBLIC_FROM_TURN } from '../titles/perks.ts';
 import { theNameOfTheSpell } from './the-name-of-a-spell-by-its-slug.ts';
 import { isTheRaceOneOfTheWildsSubRaces } from '../rules-on-plain-values/whether-a-race-is-the-wilds-or-one-of-its-sub-races.ts';
 import { asItsGuardReadsIt } from '../rules-on-plain-values/a-guarded-value-read-as-it-is-and-a-skill-held-above-nothing.ts';
@@ -806,17 +808,40 @@ export function botStealTarget(G: GameState, pi: number, c: Character, maxD: num
   }
   return best;
 }
+/** A rival's treasury as the bot's realm is told it (R-043): the Vaultkeeper's board tells its holder each rival's
+ *  treasury once the titles are public, for the realms his crown has met; no other realm is told any. The board is
+ *  written last in the turn, and no step from it to the bots' plan moves a realm's gold, so the treasury now is the one
+ *  the board gave. `theHolder` is the Vaultkeeper's holder's seat, worked out once by the caller (null for none). */
+function aRivalsTreasuryAsTheVaultkeepersHolderIsToldIt(
+  G: GameState,
+  pi: number,
+  rival: number,
+  theHolder: number | null,
+): number {
+  if (theHolder !== pi || !(G.players[pi]?._encountered ?? []).includes(rival)) return 0;
+  return Number(G.players[rival]?.gold) || 0;
+}
+/** The seat of the Vaultkeeper's holder, while the titles are public (as the board reads it); else none. */
+function theVaultkeepersHolderWhileTheTitlesArePublic(G: GameState): number | null {
+  if (!((G.turn || 1) >= TITLES_PUBLIC_FROM_TURN || !!G.gameOver)) return null;
+  return computeStandings(G).titles['vault']?.playerIndex ?? null;
+}
 export function botThiefOrders(G: GameState, pi: number, c: Character, pre: readonly AnOrderAsThePassesReadIt[]) {
   const P = G.world.provinces[c.location];
   const theTheft = THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.specialistsTheft;
-  // 2026-09-26 (idea 7): GRAND HEIST — a master Thief at war walks (cloaked) into the richest seen enemy capital or
-  // Rich province in reach and breaks into its vaults; the attempt is once a turn.
+  // 2026-09-26 (idea 7): GRAND HEIST — a master Thief at war walks (cloaked) into the best enemy capital or Rich
+  // province in reach and breaks into its vaults; the attempt is once a turn. A vault weighs its treasury only where
+  // the Vaultkeeper's board tells his realm the treasury (B-17i1).
   if (
     (Number(theSkillsOf(c).thief) || 0) >= theTheft.theThiefSkillFromWhichAThiefAtWarBreaksIntoAVault &&
     botAtWar(G, pi) &&
     P
   ) {
     let best: { readonly X: Province; readonly d: number; readonly sc: number } | null = null;
+    // the rivals' treasuries only as the Vaultkeeper's board tells them (R-043): a realm that doesn't hold it knows none
+    const theVaultkeeper = (G.players[pi]?._encountered ?? []).length
+      ? theVaultkeepersHolderWhileTheTitlesArePublic(G)
+      : null;
     for (const X of theProvincesOf(G)) {
       if (!X || X.terrain === 'sea' || !botKnows(G, pi, X.id)) continue;
       const bo = botBelievedOwner(G, pi, X);
@@ -831,7 +856,8 @@ export function botThiefOrders(G: GameState, pi: number, c: Character, pre: read
           ? theTheft.whatAGuardedVaultTakesOffAThievesTarget
           : 0;
       const sc =
-        (Number(theRealmsOf(G)[bo]?.gold) || 0) / theTheft.theGoldThatMakesAPointOfAVaultsWorthToAThief +
+        aRivalsTreasuryAsTheVaultkeepersHolderIsToldIt(G, pi, bo, theVaultkeeper) /
+          theTheft.theGoldThatMakesAPointOfAVaultsWorthToAThief +
         (home ? theTheft.theWorthOfARivalCapitalAsAVaultToAThief : 0) -
         guarded -
         d * theTheft.whatEachStepAwayTakesOffAThievesTarget;
@@ -1636,7 +1662,7 @@ export function botHostsBesideATargetThatRideToItsDefence(
     if (!K || K.id === fromId || pins.has(K.id)) continue;
     for (const e of botVisibleCharsIn(G, pi, K)) {
       if (e.player !== N.owner || !theUnitsWithGapsOf(e).length) continue;
-      force += botEffForce(G, e, undefined);
+      force += botEffForce(G, e, undefined, pi);
       units += theUnitsWithGapsOf(e).length;
     }
     const r = botRememberedHostAt(G, pi, K.id, N.owner); // the owner's alone: another realm's host does not ride in
@@ -1689,7 +1715,7 @@ export function botScanTargets(
         e.player !== pi &&
         botRelationRaw(G, pi, e.player) === THE_STATES_TWO_REALMS_STAND_IN.atWar
       )
-        enemyForceInN += botEffForce(G, e, undefined);
+        enemyForceInN += botEffForce(G, e, undefined, pi);
     }
     if (enemyForceInN > maxThreat) {
       maxThreat = enemyForceInN;

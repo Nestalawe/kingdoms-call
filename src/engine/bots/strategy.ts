@@ -943,7 +943,7 @@ export function botEnemyDefence(
           .map((id) => (asItsGuardReadsIt(G.characters) ?? []).find((x) => asItsGuardReadsIt(x) && x.id === id))
           .filter(Boolean);
   pool.forEach((c) => {
-    if (c && c.alive && c.player === ownerPi) s += botEffForce(G, c, undefined);
+    if (c && c.alive && c.player === ownerPi) s += botEffForce(G, c, undefined, viewerPi);
   });
   (asItsGuardReadsIt(prov.garrisonArmies) ?? []).forEach((a) => {
     s += unitBaseStrength(a);
@@ -1008,7 +1008,7 @@ export function botEnemyChars(G: GameState, prov: Province | null | undefined, p
       e.player !== pi &&
       botRelationRaw(G, pi, e.player) === THE_STATES_TWO_REALMS_STAND_IN.atWar
     ) {
-      force += botEffForce(G, e, undefined);
+      force += botEffForce(G, e, undefined, pi);
       value += e.isKing
         ? theMusters.theWorthOfAnEnemyKingInAProvince
         : theMusters.theWorthOfAnEnemyHeroWhoIsNotAKingInAProvince;
