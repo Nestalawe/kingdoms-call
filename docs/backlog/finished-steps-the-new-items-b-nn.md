@@ -124,6 +124,37 @@ The other finished steps: [Phase 0, and P1-01 to P1-10](finished-steps-phase-0-a
 - B-06bz: #816 The battle rules written outside the battles' folder read their numbers from content's rows
 - The fix Run 1 found on the way, its known-defect row deleted: #720 The registry compile test: a test and a program for each registry, every planted copy and expected error as it was
 
+## B-17: the bots' improvement machinery
+
+A group still open: its finished rows are Run A's (B-17a to f, l, m, q, r, s) and Run C's B-17n, p, t to ac and ao,
+built early as Run A's overflow. Its open rows are in [the backlog](the-b-17-group-the-bots-improvement-machinery.md#b-17-the-bots-improvement-machinery).
+
+- B-17a: #868 B-17's rows join the backlog, and the requirements take the maintainer's answers of 28 November
+- B-17b: #869 The bots keep a record of their choices, per realm and turn, outside the save
+- B-17c: #871 The matrix counts each alignment ability's use by its key
+- B-17d: #872 The bots' statistics report, by realm, alignment and race, under the noise rule
+- B-17e: #873 A matrix run fails when an alignment ability is used in none of its games
+- B-17f: #874 R-043's test: a bot plans the same orders whatever its realm cannot see
+- B-17l: #875 The bots' copies of the move reaches, flying and the hex distance ask their rule
+- B-17m: #876 The bots' copies of the Defend zone, the hit points, the five orders and a neutral province's defence ask their rule
+- B-17q: #877 The bots' weights file has a schema, and each kind's names are typed
+- B-17r: #878 The bots' named tables move into the weights file (part 1)
+- B-17s: #879 The bots' named tables move into the weights file (part 2)
+- B-17n: #880 The typed orders the player portal sends move to where the engine can use them
+- B-17p: #881 Each alignment ability's bot valuation sits in one table keyed by the ability, checked for all 51
+- B-17t: #882 The bots' inline judgement numbers in specialists.ts (part 1) move into the weights file
+- B-17u: #883 The bots' inline judgement numbers in specialists.ts (part 2) move into the weights file
+- B-17v: #884 The bots' inline judgement numbers in missions.ts (part 1) move into the weights file
+- B-17w: #885 The bots' inline judgement numbers in missions.ts (part 2) move into the weights file
+- B-17x: #886 The bots' inline judgement numbers in strategy.ts move into the weights file
+- B-17ao: #887 The bots' inline judgement numbers in strategy.ts (part 2) move into the weights file
+- B-17z: #888 The bots' inline judgement numbers in movement.ts move into the weights file
+- B-17aa: #889 The bots' inline judgement numbers in war.ts and phase-one.ts move into the weights file
+- B-17ab: #890 The bots' inline judgement numbers in intel.ts, economy.ts, setup.ts and the plan move into the weights file
+- B-17ac: #891 The bots' weights can differ by alignment; each alignment's copy is today's
+- The fix Run A found on the way, its known-defect row deleted: #892 The ability count reads the Terror doctrine's lines and righteous defence's own
+- B-17y: #893 The bots' inline judgement numbers in spellcraft.ts move into the weights file
+
 ## The other new items
 
 - B-13: #638 A runner for planted faults, several at a time
@@ -135,3 +166,4 @@ The other finished steps: [Phase 0, and P1-01 to P1-10](finished-steps-phase-0-a
 - B-23: #850 The maintainers' answers of 27 November go into their rulings (questions 159 to 164), the questions leave their file, and the top becomes the next queue
 - B-24: #866 The maintainers' answers of 28 November go into their rulings (questions 79, 80 and 167 to 177), the questions leave their file, and five rows to build join the backlog
 - B-25: #867 A question for the maintainers takes a shorter shape: one line an option with its impact, then one line each for the assessment, the example and the rulings it touches
+- B-26: #894 The maintainer's answers of 29 November go into their homes (question 178 becomes R-194, the bots' requirements take A14, A15 and A1's shares), three rows join the backlog, and B-17's merged rows finish

@@ -67,7 +67,9 @@ BOT-V is the foundation under all four: one door through which a bot, the script
 ## 2. Its state
 
 The requirements are agreed: a maintainer answered their questions (below): ten on 2026-11-20, the rest on
-2026-11-28. Nothing is built. The delivery plan is [B-17's group](../backlog/the-b-17-group-the-bots-improvement-machinery.md#b-17-the-bots-improvement-machinery),
+2026-11-28 and 2026-11-29. Built: the bots' statistics, the ability count by key and the ability check, R-043's
+test, the weights file under its schema with every bot file's judgement numbers in it (but the Call to Arms's tax,
+B-17aq), and the weights by alignment. Left: Run B, B-17o and the rest. The delivery plan is [B-17's group](../backlog/the-b-17-group-the-bots-improvement-machinery.md#b-17-the-bots-improvement-machinery),
 whose heading holds the plan's decisions on order. When the last part is built, this file goes, and the architecture
 docs say what is true ([the explorations](README.md)).
 
@@ -75,7 +77,7 @@ docs say what is true ([the explorations](README.md)).
 
 | | The question | The answer (a maintainer; 2026-11-20 unless the row says otherwise) |
 |---|---|---|
-| A1 | The competence bar for each alignment | Each ability used in a set share of the games where it is available, and no alignment's win share more than a set margin below the average; the figures set after BOT-S's first run |
+| A1 | The competence bar for each alignment | Each ability used in a set share of the games where it is available, and no alignment's win share more than a set margin below the average; the margin set after BOT-S's first run. The shares: the main orders used in at least half the games where they are available, and the battle-time abilities (Divine grace, savage fury, reign of fear, the deathless march, the Banner of Fellowship) in at least a tenth (a maintainer, 2026-11-29) |
 | A2 | An ability too rare to come up in the matrix's games | A named scenario may stand in, but the goal is bots that make the normal set of games show every ability |
 | A3 | Where "which bot plays which realm" is kept | Only in the league's set-up: the league judges a bot's change, nothing is kept in the saved game |
 | A4 | Where each alignment's flavour is written, and who writes it | A design document discusses the flavour of each alignment (BOT-D). Claude drafts each alignment's flavour from the rulebooks, the creed texts and the alignment rows, and the owner corrects it; it is needed before B-17an (a maintainer, 2026-11-28) |
@@ -88,6 +90,8 @@ docs say what is true ([the explorations](README.md)).
 | A11 | Where these requirements live | Here, with the delivery plan in the backlog (B-17's group); each part's how-to goes into `docs/architecture/` as it is built |
 | A12 | Where each alignment ability's bot valuation lives | In the bots, in one table keyed by the ability, not in the ability's row of the content (BOT-V5) (a maintainer, 2026-11-28) |
 | A13 | The abilities the matrix's games don't show used | Three exceptions, written in BOT-S3 (a maintainer, 2026-11-28) |
+| A14 | What counts as a use of an ability | An act or the ability's own effect taking place: only an order that takes effect counts, and an order the turn refuses is not a use. The Terror doctrine counts both the victory that lays it and each battle that spends it (BOT-S1) (a maintainer, 2026-11-29) |
+| A15 | Which bot version a game plays | Every game reads the newest version's weights, so a game saves no bot version: the simplest, with less state to keep (BOT-L1) (a maintainer, 2026-11-29) |
 
 ## 4. The rules it changes
 
@@ -121,8 +125,8 @@ traded off in the delivery plan.
 can answer "does the Undead bot raise its dead, how often, and does it waste orders?" from one report.
 
 - **BOT-S1 (must).** For each realm in each game: orders given by kind; each alignment ability used, by its key in the
-  alignment abilities' registry; orders the order hygiene dropped as unworkable, by reason; heroes left on Defend with
-  nothing else to do; gold unspent at each turn's end; casts left unused.
+  alignment abilities' registry (a use as A14 says); orders the order hygiene dropped as unworkable, by reason; heroes
+  left on Defend with nothing else to do; gold unspent at each turn's end; casts left unused.
 - **BOT-S2 (must).** Summed per alignment and per race across the run, each figure with the noise rule.
   Built by B-17d: how to read it is in [the balance matrix's topic file](../architecture/the-balance-matrix.md#the-bots-statistics-by-alignment-and-race).
 - **BOT-S3 (must).** Every alignment ability is used in at least one of the matrix's games; a missing one fails the run
@@ -211,14 +215,14 @@ each aim, "clearly better", "within the noise" or "worse", with how sure it is.
 
 - **BOT-L1 (must).** In the league, each realm can play a named bot version: the bot on `main`, the branch's bot, or a
   weights file. It is set in the league's set-up only; the saved game doesn't change and live games play the one
-  current bot (A3).
+  current bot (A3, A15).
 - **BOT-L2 (must).** A league tool in `tools/` plays the old and the new bot against each other, rotating seats, races
   and alignments so each version plays each alignment in each seat equally often.
 - **BOT-L3 (must).** It reports, per version and per alignment: win share, score at the Reckoning, survival to turns 10
   and 20, and BOT-S's figures; the same seeds play for both versions, and the noise rule judges each difference.
 - **BOT-L4 (must).** The competence bar (A1): a version passes when each alignment uses each available ability in the
-  set share of games, and no alignment's win share is more than the set margin below the average. A maintainer sets
-  the figures after BOT-S's first run.
+  set share of games, and no alignment's win share is more than the set margin below the average. The shares are A1's;
+  a maintainer sets the margin after BOT-S's first run.
 - **BOT-L5 (must).** Deterministic: the same inputs give the same answer, every run and on every machine.
 - **BOT-L6 (must).** Both "normal" and "hostile" bots play; a version must meet the bar in both (A8).
 - **BOT-L7 (should).** A quick mode (fewer games) to try an idea, and a full mode for the pull request.

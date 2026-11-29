@@ -62,16 +62,17 @@ T6, the types finished, is done: its two groups, P1-16 and P1-17, are in
 [the finished list](finished-steps-p1-13-to-p1-25.md). T7, the rules pulled out, is done: its group, B-06, is in
 [the finished list](finished-steps-the-new-items-b-nn.md#b-06-t7-the-rules-pulled-out). The tranches "Phase 1's rest",
 "The reports' audience in one place" and "The check after the rules pulled out" are done too: P1-11z, B-16, B-18, B-19,
-B-01 (the rulings audit) and P1-21x are in the finished lists.
+B-01 (the rulings audit) and P1-21x are in the finished lists. B-17's Run A is done: its rows are in
+[the finished list](finished-steps-the-new-items-b-nn.md#b-17-the-bots-improvement-machinery).
 
-### 1. B-17's Run A: the bots' statistics
+### 1. B-17: KD-498, the count's fix, then Run B
 
 B-17 is a group ([its heading and its rows](the-b-17-group-the-bots-improvement-machinery.md#b-17-the-bots-improvement-machinery)).
-It comes before the rest of the rulings, as a maintainer placed it on 28 November: its Run A first, then KD-498, then
-its Run B, which waits for a day with a maintainer (⏸); its Runs C and D after the rulings. Each row, and why it is
-there, is in its file:
-1. B-17a, B-17b, B-17c, B-17d, B-17e, B-17f, B-17l, B-17m, B-17q, B-17r, B-17s (Run A, [B-17's file](the-b-17-group-the-bots-improvement-machinery.md#run-a-the-bots-statistics-then-the-copies-and-the-weights-first-rows))
-2. KD-498 ([Later's first group](the-later-group-what-serves-a-later-outcome-or-waits.md#the-rulings-and-the-known-defects-after-the-rebuild))
+It comes before the rest of the rulings, as a maintainer placed it on 28 November: KD-498 right after its Run A, then
+its Run B, which waits for a day with a maintainer (⏸); its Runs C and D after the rulings. The count's fix, B-17ap,
+sits between KD-498 and Run B. Each row, and why it is there, is in its file:
+1. KD-498 ([Later's first group](the-later-group-what-serves-a-later-outcome-or-waits.md#the-rulings-and-the-known-defects-after-the-rebuild))
+2. B-17ap ([B-17's file](the-b-17-group-the-bots-improvement-machinery.md#before-run-b-the-count-counts-only-an-order-that-takes-effect))
 3. B-17g, B-17h, B-17i, B-17j, B-17k (Run B, ⏸, [B-17's file](the-b-17-group-the-bots-improvement-machinery.md#run-b-the-bots-read-only-what-their-realm-sees))
 
 ### 2. The first rulings and known defects
