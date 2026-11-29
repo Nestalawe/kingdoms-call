@@ -53,3 +53,29 @@ the items already rewritten.
 Aldric's Riveted Mail stopped the first blow; since 28 November it gives the second wind, and says so.
 
 *Touches:* R-153, R-149
+
+## 180. Whale Cohorts roll at one moment in both battles: after both sides' volleys, or before the attacker's?
+
+Found on 2026-11-29 (#907). *Unlocks:* R-163's moment. R-163 says one moment, not which.
+
+1. **After both sides' volleys (as built),** as between heroes: a hull the archers shot may then sink.
+2. **Before the attacker's volley,** the guards' old moment: between heroes too, the whales strike before any arrow.
+
+*Assessment:* (1): it moves only the guards' battle, and the matrix's fleets meet it there. *Example:* Sir Aldric's
+bowmen shoot at a guards' galley; with (1) his whales may then sink her, with (2) she sinks first and they shoot at
+another.
+
+*Touches:* R-163, R-162
+
+## 181. Does R-163 cover a realm's garrison fought with no hero, its whales sinking an attacker's ships?
+
+Found on 2026-11-29 (#907). *Unlocks:* whether a garrison's whales roll. A garrison with no hero fights the guards'
+battle, so it rolls as built.
+
+1. **Yes, a garrison's whales too (as built).** Every side's whales, a realm's garrison included.
+2. **Guards only.** A garrison's whales never sink an attacker's ships.
+
+*Assessment:* (1): "every side" reads so, and it matches R-164 (a garrison fights with its realm's rules). *Example:*
+Lady Wren's harbour garrison of two Whale Cohorts may sink one of Sir Aldric's Galleons as he attacks.
+
+*Touches:* R-163, R-164

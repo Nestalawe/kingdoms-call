@@ -1,11 +1,12 @@
 // The battle against a province's defenders (combatVsNPC, src/engine/battle/battles-against-province-defenders.ts), its
 // third stage, B-06bb: the defenders' pre-battle phases, their commander's magic, then the attacker's units' army
 // spells, moved here from N3 to strike once both sides' battle spells have taken effect (R-162), and so after his
-// archery, Flak and Breach (N4: R-162) (the battle proof's N5), their archery with the Lightning Advance line and their Flak Screen (N6), and their units' army spells (N7), moved here as they
-// were, the same statements in the same order. combatVsNPC calls it where they stood, after the attacker's pre-battle
-// phases (n3-to-n4-…), and hands it what the set-up and those phases returned, as they are. It returns nothing: it
-// changes only the objects it is handed (the two hosts, the commanders, the narrative), and declares no value a later
-// stage reads, so the battle's state (its type and table in n3-to-n4-…) gains no field. The battle proof
+// archery and Flak (N4: R-162) (the battle proof's N5), their archery with the Lightning Advance line and their Flak
+// Screen (N6), their units' army spells (N7), then Breach and Swamp for both sides at N7's end, after both volleys and
+// strikes (R-163). combatVsNPC calls it where they stood, after the attacker's pre-battle phases (n3-to-n4-…), and
+// hands it what the set-up and those phases returned, as they are. It returns nothing: it changes the objects it is
+// handed (the two hosts, the commanders, the province's list, the narrative) and the battle's state (its type and table
+// in n3-to-n4-…): Breach and Swamp writes `_npcSunkLost` and `_npcAtkSunkLost` there. The battle proof
 // (tools/proof/README.md, section 8) finds N5's, N6's and N7's anchors in this file; nothing above N5's draws a die.
 import { SPELL_DEFS_P } from '../../../content/kingdoms-call-data.ts';
 import { kcRng } from '../../rng.ts';
