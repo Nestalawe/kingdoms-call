@@ -91,8 +91,9 @@ The rule says what, the bot says how much, as for
   through its **ways of training towards a title**, in the order it weighs them: a title won by battles on land
   (`theBattlesItsDeedsCount: 'on land'`) and one won by slaying guardians (its deeds), each by the fighting skills; the
   magic schools' title, by the schools; and a title of a skill it trains towards (Sage, Naval, Spy, Explorer), by that
-  skill. With no title worth chasing in the standings, a realm chases the worthiest of these by its court's levels
-  (`botTargetTitles`), and each hero trains the skill the first of its chosen titles gives him (`botTitleFocusSkill`).
+  skill. With no title worth chasing in the standings, or before they are public (turn 5: R-043), a realm chases the
+  worthiest of these by its court's levels (`botTargetTitles`), and each hero trains the skill the first of its chosen
+  titles gives him (`botTitleFocusSkill`).
   A chased title wants one more specialist of the role whose work earns its row's deeds
   (`THE_DEEDS_OF_A_TITLE_EACH_SPECIALISTS_WORK_EARNS`, `botSpecialistRoles`). The bots' cast limit asks this
   registry's `orderValidity` runner for the Warlock's cast (`botCastLimit`).
