@@ -138,9 +138,9 @@ export function resolveTurn(
 
     // ── BOT DIPLOMACY (Phase 2) — turn-start snapshot ── Snapshot each bot's identified-rivals set
     // (_encountered, driven by fog-of-war) as it stands at the START of the turn. A bot then declares
-    // war (below, just before diplomacy resolution) on the same cadence a human would: it reacts to
-    // what it knew going into the turn, the declaration is applied at end of turn, and war stands
-    // next turn — reusing the existing human war tempo. (The bot realms, by their slot rows: the context's
+    // (below, once, before the first phase) on the same cadence a human would: it reacts to what it knew
+    // going into the turn, the declaration is applied at end of turn, and war stands next turn (an Evil or
+    // Undead bot's war without warning at once). (The bot realms, by their slot rows: the context's
     // _botPlayerIdx.)
     const { _botPlayerIdx, _botEncounteredAtStart } = turnContext;
     everyRealmStampedBotOrHumanFromTheBotSlotRows(turnContext);
