@@ -10,11 +10,12 @@
 // - A successful Grand Heist trains Thief, and a failed one is a small chance, as the order's resolver does.
 // - A hired hero's wage after a skill rise keeps his hire's alignment part and adds the skill premium.
 //
-// Level 1 (unit): the battle's runners and the wage's formula on plain values, the content's rows, the rulebooks and
-// the player page's race blurbs read as text, and the Grand Heist resolver's source. Not lower: the figures are the
+// Level 1 (unit): the battle's runners and the wage's formula on plain values, the content's rows, the rulebooks (their
+// text as jsdom reads it), the player page's race blurbs and the Grand Heist resolver's source read as text. Not lower: the figures are the
 // runners' and the formula's, not a table's. No dice.
 import '../lib/the-whole-engine.ts';
 import fs from 'node:fs';
+import { createRequire } from 'node:module';
 import path from 'node:path';
 import { describe, expect, test } from 'vitest';
 import {
@@ -36,7 +37,15 @@ import {
 
 const ROOT = path.resolve(import.meta.dirname, '../..');
 const read = (file: string) => fs.readFileSync(path.join(ROOT, file), 'utf8');
-const words = (html: string) => html.replace(/<[^>]*>/g, '').replace(/\s+/g, ' ');
+/** The part of jsdom this test uses (jsdom ships no types, and @types/jsdom isn't installed). */
+interface TheJsdomPackageAsThisTestUsesIt {
+  JSDOM: new (html: string) => { window: { document: Document } };
+}
+// `as`: require() gives no type, and jsdom ships none; the type is the part of jsdom used here.
+const { JSDOM } = createRequire(import.meta.url)('jsdom') as TheJsdomPackageAsThisTestUsesIt;
+/** A piece of a rulebook as a reader reads it: its text, as jsdom's document gives it, the white space run together. */
+const words = (html: string) =>
+  new JSDOM(`<!doctype html><body>${html}`).window.document.body.textContent.replace(/\s+/g, ' ');
 const THE_RULEBOOK = read('src/kingdoms-call-rules.html');
 const THE_INTRO = read('src/kingdoms-call-rules-intro.html');
 const THE_RACE_BLURBS = read('src/ui/player/briefing-and-submit.ts');
