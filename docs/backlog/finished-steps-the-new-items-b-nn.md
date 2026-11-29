@@ -159,6 +159,7 @@ built early as Run A's overflow, B-17ap, B-17ar, and Run B's parts as they finis
 - B-17ar: #921 Run B's plan: the bots read only what their realm sees (its rows in parts, the answers of 30 November in their homes, KD-565 to KD-570)
 - B-17g: #922 The bots plan whom to face from their own realm's report (a hero cloaked last turn is out of their plan)
 - B-17h1: #924 The bots plan their treaties from their own realm's report (a peace offered with this turn's orders waits for next turn's report)
+- B-17h2: #PRNUM The bots plan their turn from their realm's diplomacy as it stood when the turn began (a war declared on them without warning waits for their report)
 
 ## The other new items
 
