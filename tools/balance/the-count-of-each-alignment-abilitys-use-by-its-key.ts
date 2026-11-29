@@ -5,7 +5,8 @@
 // - by a line's kind: each line of one of its kinds, for the realm the line names in a given place (the Terror
 //   doctrine's two lines, whose fact names no realm: the realm whose Terror mark the saved world holds on the line's
 //   province, see WhereALineNamesTheRealm);
-// - by an order: each phase a hero of the realm gives the order (the telemetry's orders, `orders[realm].chars[id].ph[].a`);
+// - by an order that takes effect: each line its order writes when it does, for the realm of its actor (a line the
+//   turn writes when it refuses the order is of another kind, and is no use: A14, a maintainer, 29 November);
 // - by a fact: what a line's fact records (a gold sum, the realm that declared, the heroes who fought);
 // - from the state: the ability's effect as the saved world shows it at the turn's end, or how it moved over the turn;
 // - a stand-in from the state: what the world holds where the ability could act (companies held, beasts led), not its
@@ -14,8 +15,8 @@
 // - not countable yet: the events and the state don't show its use (the reason given).
 // A use is an act or the ability's own effect taking place (the run's decision, 28 November). Only the realms of the
 // ability's alignment count (the undead hero in a duel: his own alignment). The count reads the
-// kinds, the facts, the orders and the state, never the words players read (BOT-S6), and it changes nothing: every-
-// realm.ts gathers it beside each game's reports, outside the baselines (the statistics report is B-17d's).
+// kinds, the facts and the state, never the words players read (BOT-S6), and it changes nothing: every-realm.ts
+// gathers it beside each game's reports, outside the baselines (the statistics report is B-17d's).
 import {
   ALIGNMENT_ABILITIES,
   THE_ALIGNMENT_ORDERS,
@@ -69,16 +70,11 @@ export interface ALineAsTheCountReadsIt {
   readonly charIds: readonly number[] | null;
   readonly provinceId?: number | null;
 }
-/** The orders of each realm in a turn, as the telemetry keeps them. */
-export type TheOrdersOfATurn = Readonly<
-  Record<string, { readonly chars?: Readonly<Record<string, { readonly ph?: readonly { readonly a?: string }[] }>> }>
->;
-/** What one turn gives the count: the world before and after it, its lines, and its orders. */
+/** What one turn gives the count: the world before and after it, and its lines. */
 export interface ATurnAsTheCountReadsIt {
   readonly before: TheWorldAsTheCountReadsIt;
   readonly after: TheWorldAsTheCountReadsIt;
   readonly lines: readonly ALineAsTheCountReadsIt[];
-  readonly orders: TheOrdersOfATurn;
 }
 
 /** Where a line names the realm whose use it is: its actor, its first or its second target (a battle's lines name the
@@ -96,18 +92,27 @@ type WhereALineNamesTheRealm =
   | 'each realm it names but its actor'
   | 'the realm whose Terror it lays'
   | 'the realm whose Terror it spends';
-/** The order keys the count reads: the five alignment orders' own, and a Research. */
+/** The orders whose lines the count reads: the five alignment orders, and a Research. */
 type AnOrderTheCountReads = (typeof THE_ALIGNMENT_ORDERS)[keyof typeof THE_ALIGNMENT_ORDERS]['key'] | 'research';
 
 interface CountedByALinesKind {
   readonly by: "a line's kind";
   readonly lines: readonly { readonly kind: LineFact['kind']; readonly realm: WhereALineNamesTheRealm }[];
 }
-interface CountedByAnOrder {
-  readonly by: 'an order';
+/** A line an order writes when it takes effect. */
+interface ALineAnOrderWritesWhenItTakesEffect {
+  readonly kind: LineFact['kind'];
+  /** The line is written twice for one use (the king's line and the hired hero's own): one use for each hero its fact
+   *  names. */
+  readonly oneUseForEachHeroItNames?: true;
+}
+interface CountedByAnOrderThatTakesEffect {
+  readonly by: 'an order that takes effect';
   readonly order: AnOrderTheCountReads;
-  /** Only an order given by a hero with at least a level of this skill (the scholars: Sage). */
-  readonly byAHeroWithTheSkill?: 'sage';
+  /** The lines it writes when it takes effect: each a use, for the realm of its actor. */
+  readonly takesEffectIn: readonly ALineAnOrderWritesWhenItTakesEffect[];
+  /** The lines the turn writes when it refuses it, each order once: no use (each read by a unit case). */
+  readonly isRefusedIn: readonly LineFact['kind'][];
 }
 interface CountedByAFact {
   readonly by: 'a fact';
@@ -141,7 +146,7 @@ interface NotCountableYet {
 /** How an ability's use is counted. */
 export type HowAnAbilitysUseIsCounted =
   | CountedByALinesKind
-  | CountedByAnOrder
+  | CountedByAnOrderThatTakesEffect
   | CountedByAFact
   | CountedFromTheState
   | AStandInFromTheState
@@ -309,7 +314,16 @@ export const HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED = {
     holds: theBeastsLedWithoutTheDruid(MONSTER_ARMIES),
     why: "the Monsters its heroes lead with less Druid than they need; its use is the Druid's penalty waived in a battle, which no event keeps",
   },
-  'neutral-scholars': { by: 'an order', order: 'research', byAHeroWithTheSkill: 'sage' },
+  // each Research rolled, which the scholars' bonus raises (a Sage's roll, or the hidden field's find that stands in for it)
+  'neutral-scholars': {
+    by: 'an order that takes effect',
+    order: 'research',
+    takesEffectIn: [{ kind: "a Sage's discovery roll" }, { kind: 'an unlooked-for discovery in a hidden field' }],
+    isRefusedIn: [
+      'a hero without Sage learning cannot research',
+      'every field of discovery is spent and nothing is left to research',
+    ],
+  },
   'divine-grace': {
     by: "a line's kind",
     lines: [
@@ -377,11 +391,75 @@ export const HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED = {
   'a-druidic-wanderer-knows-the-druids-craft': { by: 'the set-up', what: "the Druidic wanderers' Druid skill" },
   'one-divine-realm-a-game': { by: 'the set-up', what: 'one Divine realm in the game' },
   'one-undead-realm-a-game': { by: 'the set-up', what: 'one Undead realm in the game' },
-  consecrate: { by: 'an order', order: THE_ALIGNMENT_ORDERS.consecrate.key },
-  'call-to-arms': { by: 'an order', order: THE_ALIGNMENT_ORDERS['call-to-arms'].key },
-  broker: { by: 'an order', order: THE_ALIGNMENT_ORDERS.broker.key },
-  'harvest-the-field': { by: 'an order', order: THE_ALIGNMENT_ORDERS['harvest-the-field'].key },
-  'perform-rite': { by: 'an order', order: THE_ALIGNMENT_ORDERS['perform-rite'].key },
+  consecrate: {
+    by: 'an order that takes effect',
+    order: THE_ALIGNMENT_ORDERS.consecrate.key,
+    takesEffectIn: [{ kind: 'a king consecrates a province' }],
+    isRefusedIn: [
+      'only the king can consecrate ground',
+      'the gods answer a consecration only from a Divine crown',
+      'only a province of the realm can be consecrated',
+      'the home marches were anointed at the coronation',
+      'the province is already consecrated',
+      'two consecrated provinces may not lie side by side',
+      'consecration flows from the White arts',
+      'the White faith can sustain no more consecrated provinces',
+    ],
+  },
+  'call-to-arms': {
+    by: 'an order that takes effect',
+    order: THE_ALIGNMENT_ORDERS['call-to-arms'].key,
+    takesEffectIn: [{ kind: 'the folk answer a Call to Arms' }],
+    isRefusedIn: [
+      "only a Good realm's folk answer a Call to Arms",
+      "only the king's voice carries the Call to Arms",
+      'the realm has already answered a Call to Arms this turn',
+      'a Call to Arms must name a province of the realm',
+      'only the folk of settled land answer a Call to Arms',
+    ],
+  },
+  broker: {
+    by: 'an order that takes effect',
+    order: THE_ALIGNMENT_ORDERS.broker.key,
+    takesEffectIn: [
+      { kind: "a wandering hero accepts the realm's terms by courier", oneUseForEachHeroItNames: true },
+      { kind: 'the brokers buy word from a province' },
+    ],
+    isRefusedIn: [
+      'only a Neutral crown keeps brokers',
+      "only the king commands the realm's brokers",
+      'the brokers find no such hero within reach',
+      'a hero just released from service hears no offers this turn',
+      'a hero will not treat with the brokers across the alignment gulf',
+      'a king cannot afford a brokered hero',
+      'the brokers reach only provinces the realm has seen',
+      'the treasury cannot pay for brokered word',
+      'a Broker order names no target',
+    ],
+  },
+  'harvest-the-field': {
+    by: 'an order that takes effect',
+    order: THE_ALIGNMENT_ORDERS['harvest-the-field'].key,
+    takesEffectIn: [{ kind: 'the corpse-carters raise a skeletal company' }],
+    isRefusedIn: [
+      'only Undead realms keep corpse-carters',
+      'no battlefield dead lie here to raise',
+      'the treasury cannot pay the corpse-carters',
+    ],
+  },
+  'perform-rite': {
+    by: 'an order that takes effect',
+    order: THE_ALIGNMENT_ORDERS['perform-rite'].key,
+    takesEffectIn: [{ kind: 'a hero performs the Rite of the Wild Hunt' }, { kind: 'a hero makes a Blood Offering' }],
+    isRefusedIn: [
+      'a hero who does not keep the old faith cannot perform rites',
+      'a hero finds no ritual site for a rite',
+      'the stones have already answered a rite this turn',
+      'nothing wild answers the Wild Hunt',
+      'a hero cannot afford the Wild Hunt offerings',
+      'a hero makes no Blood Offering',
+    ],
+  },
 } as const satisfies Record<AlignmentAbilitySlug, HowAnAbilitysUseIsCounted>;
 
 /** Each key's uses in a game, by realm. */
@@ -467,8 +545,8 @@ function theRealmsALineNames(
 export const theWorldAsTheCountReadsIt = (json: string): TheWorldAsTheCountReadsIt =>
   JSON.parse(json) as TheWorldAsTheCountReadsIt;
 
-/** What a played turn hands the count (every-realm.ts): the saved world before and after it, as JSON; perception's
- *  events, each line with its fact; and the turn's statistics, its orders among them. */
+/** What a played turn hands the count (every-realm.ts): the saved world before and after it, as JSON, and
+ *  perception's events, each line with its fact. */
 export interface APlayedTurnAsTheCountTakesIt {
   readonly before: string;
   readonly after: string;
@@ -481,7 +559,6 @@ export interface APlayedTurnAsTheCountTakesIt {
     };
     readonly fact?: LineFact;
   }[];
-  readonly statistics: { readonly orders?: TheOrdersOfATurn };
 }
 
 /** A played turn as the count reads it: each line's kind from its fact (a line written with its words has none). */
@@ -496,7 +573,6 @@ export const theTurnAsTheCountReadsIt = (played: APlayedTurnAsTheCountTakesIt): 
     charIds: line.charIds,
     ...(line.provinceId !== undefined ? { provinceId: line.provinceId } : {}),
   })),
-  orders: played.statistics.orders ?? {},
 });
 
 /** Counts the uses at the world's making: each set-up ability, once for each realm of its alignment. */
@@ -508,9 +584,11 @@ export function countTheSetUp(world: TheWorldAsTheCountReadsIt, into: TheUsesOfE
   }
 }
 
-/** A hero's level in a skill as the turn begins (0: none, or no such hero). */
-const theSkillOf = (turn: ATurnAsTheCountReadsIt, id: number, skill: string): number =>
-  (turn.before.characters ?? []).find((c) => c.id === id)?.skills?.[skill] ?? 0;
+/** The hero a line's fact names (none: a fact without one). */
+const theHeroALinesFactNames = (line: ALineAsTheCountReadsIt): string | undefined =>
+  line.fact !== undefined && 'heroName' in line.fact && typeof line.fact.heroName === 'string'
+    ? line.fact.heroName
+    : undefined;
 
 /** Counts one turn's uses of every ability, by realm (a stand-in's figure too). */
 export function countATurn(turn: ATurnAsTheCountReadsIt, into: TheUsesOfEachAlignmentAbility): void {
@@ -526,13 +604,18 @@ export function countATurn(turn: ATurnAsTheCountReadsIt, into: TheUsesOfEachAlig
               for (const realm of theRealmsALineNames(line, where, turn))
                 if (ofTheAlignment(realm)) add(into, key, realm);
         break;
-      case 'an order':
-        for (const [realm, theirs] of Object.entries(turn.orders))
-          if (ofTheAlignment(Number(realm)))
-            for (const [id, hero] of Object.entries(theirs.chars ?? {}))
-              if (rule.byAHeroWithTheSkill === undefined || theSkillOf(turn, Number(id), rule.byAHeroWithTheSkill) > 0)
-                add(into, key, Number(realm), (hero.ph ?? []).filter((p) => p.a === rule.order).length);
+      case 'an order that takes effect': {
+        const theHeroesCounted = new Set<string>();
+        for (const line of turn.lines)
+          for (const { kind, oneUseForEachHeroItNames } of rule.takesEffectIn)
+            if (line.kind === kind && line.actor !== null && ofTheAlignment(line.actor)) {
+              const theHero = `${kind}: ${String(line.actor)}: ${theHeroALinesFactNames(line) ?? ''}`;
+              if (oneUseForEachHeroItNames && theHeroesCounted.has(theHero)) continue;
+              theHeroesCounted.add(theHero);
+              add(into, key, line.actor);
+            }
         break;
+      }
       case 'a fact':
         for (const line of turn.lines)
           if (line.kind === rule.kind)

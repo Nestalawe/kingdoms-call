@@ -76,7 +76,6 @@ export function playEveryRealm(spec: GameSpec, src?: string): ReportsResult {
         before: stateBefore,
         after: state,
         events: played.perception?.events ?? [],
-        statistics: played.collected,
       }),
       abilityUses,
     );
