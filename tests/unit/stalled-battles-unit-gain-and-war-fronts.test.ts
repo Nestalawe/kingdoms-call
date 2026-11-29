@@ -10,8 +10,8 @@
 // - resolveStalledBattles, staged: nothing to resume; a contest between realms now at peace lapses; a veiled host
 //   suspends it; a lone host secures unowned or enemy ground but never an ally's; an enemy garrison still to be beaten;
 //   two warring hosts fight once each, the invader spending a point; a neutral guard pressed again, and an attacker
-//   repelled by it who retreats or is pinned. On a third realm's land the winner, either side, leaves it to its owner
-//   (R-165, the battle stood in).
+//   repelled by it who retreats or is pinned. On a third realm's land the winner, either side, leaves it to its owner,
+//   unless he is at war with it (R-165, the battle stood in).
 // - resolveUnitGainInProvince, staged: nothing to settle; an ally's or a neutral realm's province is not taken; empty
 //   ground is taken at once (and remembered when it was a realm's); a host a Defend general would answer waits for
 //   the Defend step, once; an enemy garrison is stormed; a leaderless neutral garrison fights on.
@@ -1247,6 +1247,28 @@ describe('a stalled battle, in the lines no game reaches (resolveStalledBattles,
       (winner === 0 ? varn : wren).armies.length,
       allText(b).includes(`secures ${b.X.name}`),
     ]).toEqual([2, true, false, 0, false]);
+  });
+  // R-165 keeps the province for a third realm at war with neither (the lone survivor's rule, the war fronts' note): had
+  // Isolde been at war with Varn, his win takes Highmere, as a lone host of his left there would.
+  test("on a third realm's land at war with the winner, the winner of the stand-off takes it (Varn wins)", () => {
+    const b = fresh();
+    b.G.relations['1-2'] = 'enemy';
+    b.own(b.X, 2);
+    const wren = hero(b, { player: 0, at: b.X, troops: 6, quality: 'Elite', land: 2 });
+    hero(b, { player: 1, at: b.X, troops: 1, quality: 'Green', land: 2 });
+    b.X._battleUnresolved = true;
+    // Wren's is the stronger host, so she attacks, and loses
+    aBattle(false, (...a: unknown[]) => {
+      (a[1] as Character).armies = [];
+    });
+    resolveStalledBattles(b.tc, PH);
+    expect([
+      b.X.owner,
+      b.G.players[2]?.provinces.includes(b.X.id),
+      b.G.players[1]?.provinces.includes(b.X.id),
+      wren.armies.length,
+      allText(b).includes(`secures ${b.X.name}`),
+    ]).toEqual([1, false, true, 0, true]);
   });
 });
 
