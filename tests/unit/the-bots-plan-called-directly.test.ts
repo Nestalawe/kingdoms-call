@@ -2575,7 +2575,7 @@ describe('The spellcraft on what no matrix game hands it (P1-10b43)', () => {
         at({ id: 1 }, { hp: 10, power: 'Weak' }, G, 0, { _rumourOdds: { 0: { charId: 1, turn: 3, band: 100 } } }),
         at({ skills: { melee: 2, archery: 2 }, maxHp: 99 }, { hp: 1 }),
         at({ skills: { archery: 3 }, maxHp: 99 }, { hp: 1 }),
-        at({ skills: { melee: 3 }, maxHp: 0 }, { hp: 0, power: 'Strange' }),
+        at({ skills: { melee: 3 }, maxHp: 20 }, { hp: 0, power: 'Strange' }),
         at({ skills: { melee: 3 }, maxHp: 20 }, { hp: 25, power: '' }),
         at({ skills: { melee: 3 }, maxHp: 15 }, { hp: 0, power: 'Moderate' }),
         at({ skills: { melee: 3, tactical: 1, archery: 1, elemental: 1 }, maxHp: 21 }, { hp: 20, power: 'Moderate' }),
