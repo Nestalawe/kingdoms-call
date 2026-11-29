@@ -19,8 +19,7 @@
 // copy carries itself, but the terror's chance, bane's double, the Lock-Pick's steal and the Warbringer Gauntlets' blow
 // (plan P1-19s); the kinds of item the treasury weighs as a whole, whose worth no text states (plan P1-19t)) are listed, so a number added to one is checked.
 // The known gaps are listed by name, each with its known defect's id, and checked to be still gaps (so the exception
-// leaves with the fix): no home-defence item states its ×1.25 (question 22:
-// KD-260); neither terror item says a foe flees half the time (question
+// leaves with the fix): neither terror item says a foe flees half the time (question
 // 26: KD-090); the Mirror Shard says its illusions are "harder to disbelieve", not that the chance is halved (KD-087).
 // The units an item reaches: the-commanders-items-texts-name-every-unit-the-battle-lifts.test.ts (R-149).
 // Level 1 (unit), not static: the items in play exist only after the engine's load-time pass (src/engine/items/
@@ -37,23 +36,9 @@ import { theEffectsAnItemCarries } from '../../src/engine/rules-on-plain-values/
 import { MITHRIL_ARMOUR } from '../../src/engine/heroes/fame-and-consecration.ts';
 
 /** The items whose texts don't state their effect's number yet, by the row's slug, each with its known defect's id. */
-const HOME_DEFENCE_WORDS = 'KD-260 (question 22, R-150, not yet built)';
 const TERROR_WORDS = 'KD-090 (question 26, R-154, not yet built)';
 const MIRROR_SHARD_WORDS = 'KD-087';
 const KNOWN_GAPS: Partial<Record<MagicItemEffectSlug, Readonly<Record<string, string>>>> = {
-  'home-defence-bonus': {
-    'Banner of the Realm': HOME_DEFENCE_WORDS,
-    'Shield of the Innocent': HOME_DEFENCE_WORDS,
-    'Mantle of the Marches': HOME_DEFENCE_WORDS,
-    'Band of the Home Guard': HOME_DEFENCE_WORDS,
-    'Standard of the Home Levy': HOME_DEFENCE_WORDS,
-    'Ensign of the Hearth': HOME_DEFENCE_WORDS,
-    'Aegis of the Hearth': HOME_DEFENCE_WORDS,
-    'Banded Shield': HOME_DEFENCE_WORDS,
-    'Banded Targe': HOME_DEFENCE_WORDS,
-    'Travelworn Robe': HOME_DEFENCE_WORDS,
-    'Plain Round': HOME_DEFENCE_WORDS,
-  },
   'combat-item-terrifies': { 'Scroll of Terror': TERROR_WORDS, 'Wailing Horn': TERROR_WORDS },
   'mirror-shard': { 'Mirror Shard': MIRROR_SHARD_WORDS },
 };

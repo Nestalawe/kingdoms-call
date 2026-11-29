@@ -236,8 +236,8 @@ export const MAGIC_ITEM_EFFECTS_THE_REGISTRY_HOLDS = {
   // ── The commanders' items at the defenders' fortifications (strength, in both battles, after the province's and the
   // realm's own bonuses), in this order: the defender's, then the attacker's (the siege halves what home defence
   // added). ──
-  // The defenders' position fights ×1.25 when they defend their founding home and the bearer leads them. Its items'
-  // texts say "+1 quality tier" or "+1 level", and some "your own provinces" (question 22, R-150, not yet built; KD-260).
+  // The defenders' position fights ×1.25 when they defend their founding home and the bearer leads them, as each of its
+  // items says: at the realm's capital alone (R-150).
   'home-defence-bonus': {
     name: 'Banner of the Realm',
     carriedAs: { stat: 'homeDefBonus' },
@@ -824,7 +824,7 @@ export type MagicItemEffectSlug = keyof typeof MAGIC_ITEM_EFFECTS_THE_REGISTRY_H
  *  defenders' fortifications are halved (R-149); the Philosopher's Stone says the skeletal companies are left out, and
  *  one dealt before 12 September 2026 takes the power Use Item works (R-191); an older Standard of the Nine Legions
  *  (+5) gives +6 and an older Battle Standard (+2) +4, and says so (R-148: the ordinary banners' rows are as they were
- *  dealt, so their copies take what they carry). */
+ *  dealt, so their copies take what they carry); the home-defence items say ×1.25 at the realm's capital alone (R-150). */
 export const THE_EFFECTS_EVERY_COPY_IN_PLAY_TAKES_FROM_ITS_ROW: readonly MagicItemEffectSlug[] = [
   'a-killing-blow-shrugged-off',
   'second-wind',
@@ -836,4 +836,5 @@ export const THE_EFFECTS_EVERY_COPY_IN_PLAY_TAKES_FROM_ITS_ROW: readonly MagicIt
   'siege-bonus',
   'philosophers-stone',
   'army-bonus',
+  'home-defence-bonus',
 ];
