@@ -1305,7 +1305,7 @@ export function theWordsOfABattlesLine(fact: TheFactOfABattlesLine): string {
     case "the attacker's corsairs take his beaten force back to the ships":
       return `⛵ ${theLabelOfASide(fact.cName)}'s corsairs stand off the shore with boats ready — the beaten force pulls back to the ships in good order rather than being cut down.`;
     case "the attacker's shield-wall holds and the infantry stand their ground":
-      return `${theLabelOfASide(fact.cName)}'s Shield-Wall holds — the infantry refuse to retreat and stand their ground, come what may.`;
+      return `${theLabelOfASide(fact.cName)}'s Shield-Wall holds — the whole host refuses to retreat and stands its ground, come what may.`;
     case 'the attacker has nowhere to retreat and takes further losses':
       return `${theLabelOfASide(fact.cName)}'s forces have nowhere to retreat — they rally desperately but take heavy additional losses!`;
     case "the attacker's forces retreat to a province":

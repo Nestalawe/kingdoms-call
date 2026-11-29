@@ -17,6 +17,7 @@ import { describe, expect, test } from 'vitest';
 import { ALL_MAGIC_ITEMS_P } from '../../src/content/kingdoms-call-data.ts';
 import { migrateItemTiers } from '../../src/engine/items/equipment.ts';
 import { theBeatenForceMayRetreatByTheCommandersItems } from '../../src/engine/rules/the-registry-of-magic-item-effects.ts';
+import { theWordsOf } from '../../src/views/prose/the-words-of-each-line.ts';
 
 /** The items in play whose bearer's beaten host the battle against neutral guards holds on the field. */
 const THE_SHIELD_WALL_ITEMS = ALL_MAGIC_ITEMS_P.filter((item) => !theBeatenForceMayRetreatByTheCommandersItems([item]));
@@ -53,6 +54,17 @@ describe("each shield-wall item's texts say what the battle does", () => {
   test('the lore says another realm’s host is fought as any', () => {
     for (const item of THE_SHIELD_WALL_ITEMS)
       expect(item.lore, `${item.name}'s lore`).toMatch(/against another realm's host it falls back as any host does/);
+  });
+});
+
+describe("the battle's line says the whole host stands", () => {
+  test('a beaten bearer’s line', () => {
+    expect(
+      theWordsOf({
+        kind: "the attacker's shield-wall holds and the infantry stand their ground",
+        cName: { heroName: 'Aldric', leaderless: false },
+      }),
+    ).toBe("Aldric's Shield-Wall holds — the whole host refuses to retreat and stands its ground, come what may.");
   });
 });
 

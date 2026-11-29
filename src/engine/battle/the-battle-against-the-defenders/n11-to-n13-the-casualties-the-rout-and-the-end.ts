@@ -593,7 +593,7 @@ export function theCasualtiesTheRoutAndTheEndOfTheBattleAgainstTheDefenders(
       } else if (_seaEscape && !infStay) {
         narrate(narrative, { kind: "the attacker's corsairs take his beaten force back to the ships", cName: atkSide });
       } else {
-        // Routed in place — no retreat available (or Shield-Wall Rune: the line will not break)
+        // Routed in place — no retreat available (or the Shield-Wall Rune: the whole host stands, R-151)
         narrate(
           narrative,
           infStay
