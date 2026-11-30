@@ -70,8 +70,16 @@ B-01 (the rulings audit) and P1-21x are in the finished lists. B-17's Run A is d
 B-17 is a group ([its heading and its rows](the-b-17-group-the-bots-improvement-machinery.md#b-17-the-bots-improvement-machinery)).
 It comes before the rest of the rulings, as a maintainer placed it on 28 November: the count's fix, B-17ap (done,
 #896), then its Run B, which runs overnight, as a maintainer answered on 30 November; its Runs C and D after the
-rulings. Each row, and why it is there, is in its file:
-1. B-17h2, B-17j2, B-17j3 (Run B, [B-17's file](the-b-17-group-the-bots-improvement-machinery.md#run-b-the-bots-read-only-what-their-realm-sees))
+rulings. The maintainers' answers of 1 December place Run B's rest with the known defects its play meets. A known
+defect keeps its row in its file. Each row, and why it is there, is in its file:
+1. KD-100 ([the words players read, part 2](known-defects-the-words-players-read-part-2.md))
+2. B-17j3 ([B-17's file](the-b-17-group-the-bots-improvement-machinery.md#run-b-the-bots-read-only-what-their-realm-sees))
+3. KD-569 ([the bots, part 2](known-defects-the-bots-part-2.md))
+4. KD-466 ([the bots, part 2](known-defects-the-bots-part-2.md))
+5. B-17au, B-17j2, B-17h2 ([B-17's file](the-b-17-group-the-bots-improvement-machinery.md#run-b-the-bots-read-only-what-their-realm-sees))
+6. KD-165 ([the bots, part 1](known-defects-the-bots.md))
+7. KD-519 ([the bots, part 2](known-defects-the-bots-part-2.md))
+8. B-17av ([B-17's file](the-b-17-group-the-bots-improvement-machinery.md#run-b-the-bots-read-only-what-their-realm-sees))
 
 ### 2. The first rulings and known defects
 

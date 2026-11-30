@@ -29,6 +29,11 @@ redesign. Its plan (27 November) is in B-17a's pull request, #868; its decisions
   trial first, and B-17ad stops if it can't run.
 - **A spell cast with no hero named is aimed at its caster** from #895, right after Run A, so Run A's figures show
   the bots' spells on themselves starting to work.
+- **A betrayed computer realm** bears its grudge from the next turn and never offers the betrayer a treaty again; it
+  goes to war over the betrayal only if its own war assessment says so (as built, #925; a maintainer's answer of
+  1 December).
+- **A rival hero the bots know nothing of** counts as 20 hit points in their duel forecasts (as built, #927): the
+  bots' judgement, not a rule (a maintainer's answer of 1 December).
 
 Its known defects, each keeping its id and its row in the bots' known defects
 ([part 1](known-defects-the-bots.md), [part 2](known-defects-the-bots-part-2.md)):
@@ -36,9 +41,8 @@ Its known defects, each keeping its id and its row in the bots' known defects
   reaches, KD-519, and the infiltration's reach, KD-523, folded into KD-519, differ and go with the copies below);
   KD-175 (two more copies of the hex step) and KD-534 (the engine's own copies of the five orders a season) agree with
   their rule too, each a `refactor-only` row outside Run B;
-- the copies that differ from their rule, each a fix with its balance report after Run B, by impact: KD-165, KD-519 (with KD-523),
-  KD-432, KD-433, KD-465,
-  KD-466 and KD-477.
+- the copies that differ from their rule, each a fix with its balance report: KD-466, KD-165 and KD-519 (with
+  KD-523) in the top's group 1, with Run B; KD-432, KD-433, KD-465 and KD-477 after it.
 
 No rows yet: BOT-V1's rows (the bot's input becomes its realm's view, pass by pass) are scoped after Run B, and BOT-P
 waits for B-07's tool that reads players' games as totals only.
@@ -47,13 +51,16 @@ waits for B-07's tool that reads players' games as totals only.
 
 Run B runs overnight, as a maintainer answered on 30 November, after #896. Each row changes how the bots
 play: its own pull request, with its balance report and BOT-S's figures; a row that ends a read empties its entry in
-B-17f's list.
+B-17f's list. B-17au, a tool row, changes no game. The maintainers' answers of 1 December place each row in
+[the top's group 1](README.md#1-b-17-the-counts-fix-then-run-b).
 
 | Id | What | Impact | Outcome | Size | Maintainer ✓ | Status | PR | Why here |
 |---|---|---|---|---|---|---|---|---|
-| B-17h2 | The bots read only what their realm sees (B-17h's part 2 of 3), "The bots plan their turn from their realm's diplomacy as it stood when the turn began": when a rival breaks the peace this turn without warning, its victim plans as if it already knew; instead, a bot plans from its relations at the start of the turn, plus its own declarations. It waits for a maintainer's answer to [question 184](../questions-for-the-maintainers.md) (its play reaches KD-483); until it is fixed, B-17f's list keeps B-17h (its variation B-17h (4)). When it resumes, it adds back to that variation its keeper of the relations as the turn began | The maintainers: the bots keep R-043 on this read; the balance baselines move | The ground for the redesign | Small | ✓ | ⬜ | | After B-17h1 |
-| B-17j2 | The same (part 2 of 3), "The bots weigh a province by their own realm's map": a far province, a second front and a war's prize, weighed by the realm's map, its holder as the report last gave it. It waits for a maintainer's answer to [question 185](../questions-for-the-maintainers.md): its reshaped play leaves set B with an ability the ability check needs used in no game | The same, for this read | The ground for the redesign | Small | ✓ | ⬜ | | After B-17j1 |
-| B-17j3 | The same (part 3 of 3), "The bots choose where to march from their own realm's map": a host's next province and a fleet's or flying column's target, only among the provinces the realm's map shows; a never-mapped province beside its land still counts as open frontier. It waits for a maintainer's answer to [question 186](../questions-for-the-maintainers.md) (its play reaches KD-100) | The same, for this read; B-17f's entry for B-17j empty | The ground for the redesign | Small | ✓ | ⬜ | | After B-17j2 |
+| B-17j3 | The bots read only what their realm sees (B-17j's part 3 of 3), "The bots choose where to march from their own realm's map": a host's next province and a fleet's or flying column's target, only among the provinces the realm's map shows; a never-mapped province beside its land still counts as open frontier. After KD-100: its play meets KD-100 in a matrix game | The maintainers: the bots keep R-043 on this read; the balance baselines move; B-17f's entry for B-17j empty | The ground for the redesign | Small | ✓ | ⬜ | | After KD-100: a maintainer's answer of 1 December fixes KD-100 first |
+| B-17au | A required named scenario for each alignment ability the matrix's games show in only one or two games, so the ability check no longer hangs on the games' luck: a maintainer's answer of 1 December lets the check's list take this new kind of entry. A tool | The maintainers: a row that reshapes play is no longer stopped because a rare ability's one game changed; unblocks B-17j2 | The ground for the redesign | Medium | ✓ (the harness) | ⬜ | | After KD-466: a maintainer's answer of 1 December puts it before B-17j2 |
+| B-17j2 | The bots read only what their realm sees (B-17j's part 2 of 3), "The bots weigh a province by their own realm's map": a far province, a second front and a war's prize, weighed by the realm's map, its holder as the report last gave it. After B-17au: its reshaped play leaves set B with a rare ability in no game, which B-17au's scenario covers | The maintainers: the bots keep R-043 on this read; the balance baselines move | The ground for the redesign | Small | ✓ | ⬜ | | After B-17au: a maintainer's answer of 1 December adds the scenario first |
+| B-17h2 | The bots read only what their realm sees (B-17h's part 2 of 3), "The bots plan their turn from their realm's diplomacy as it stood when the turn began": when a rival breaks the peace this turn without warning, its victim plans as if it already knew; instead, a bot plans from its relations at the start of the turn, plus its own declarations. Its play leads an Orcish Undead realm into KD-483, so the ability check names KD-483 as its one known exception until KD-483 is fixed (a maintainer's answer of 1 December). Until it is built, B-17f's list keeps B-17h (its variation B-17h (4)); it adds back to that variation its keeper of the relations as the turn began | The maintainers: the bots keep R-043 on this read; the balance baselines move | The ground for the redesign | Small | ✓ | ⬜ | | After B-17j2: a maintainer's answer of 1 December lets it go ahead with KD-483 as the check's exception |
+| B-17av | A computer realm that holds the Loremaster weighs a met rival by the discoveries its board shows, as the bots weigh a rival by the gold the Vaultkeeper's board shows (a maintainer's answer of 1 December) | Players: a computer realm holding the title plans as a player holding it could; the balance baselines move | The ground for the redesign | Small | ✓ | ⬜ | | After KD-519: a later bots row, as a maintainer's answer of 1 December asked |
 
 ## After the rulings: Runs C and D, and the work by hand
 
