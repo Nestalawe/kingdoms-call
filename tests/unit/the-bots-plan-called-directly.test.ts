@@ -4381,6 +4381,28 @@ describe("The bots' relations read the content's states (B-06au, B-06av)", () =>
       'realm 1 defending',
     ).toEqual(['enemy: false', 'allied: false', 'neutral: false', 'null: false']);
   });
+  test('a battle the realm fought, on either side, is heard, and one between two other realms on a field it sees (B-17k3)', () => {
+    const news = (a: number, d: number, p: number | null = null) => ({ a, d, p, w: true, t: 3 });
+    const ALL_HEARD = ['enemy: true', 'allied: true', 'neutral: true', 'null: true'];
+    expect(
+      byState((s) => fn('botHeardBattle')(aWorld(s), 0, news(0, 1))),
+      'the realm attacking',
+    ).toEqual(ALL_HEARD);
+    expect(
+      byState((s) => fn('botHeardBattle')(aWorld(s), 0, news(1, 0))),
+      'the realm defending',
+    ).toEqual(ALL_HEARD);
+    // realm 0's hero stands in Hold2, realm 2's ground, where realms 1 and 2 fight
+    const theFieldInSight = (s: string | null) =>
+      aWorld(s, {
+        world: { provinces: aRow([0, 1, 2]) },
+        characters: [{ id: 1, alive: true, player: 0, location: 2 }],
+      });
+    expect(
+      byState((s) => fn('botHeardBattle')(theFieldInSight(s), 0, news(1, 2, 2))),
+      'a field in sight',
+    ).toEqual(ALL_HEARD);
+  });
   test("a province on the edge borders a foe's ground or ground no realm holds, and not an ally's or a Neutral's", () => {
     const G = (s: string | null) => aWorld(s, { world: { provinces: aRow([0, 1, 0]) } });
     expect(
