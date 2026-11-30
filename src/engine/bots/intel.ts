@@ -858,27 +858,34 @@ export function botRaceTerrainMult(
 // mirror, Wild Ferocity, was retired 2026-10-13), Undead skeletal fanaticism ×1.5 under the king / ×1.3 under
 // a hero, Good +10% defending its own land. Zeal itself is a roll and is left out, as before. Each factor is the
 // rule's, asked of the realm's alignment (P1-19bb8): the fervour that needs no roll, as the battles weigh it (savage
-// fury's and skeletal fervour's rows, the strongest counting), and Righteous Defence's (its row). The bot's own
-// conditions stay: no commander, no factor (a Good garrison's, KD-462); Righteous Defence on any defence, not only of
-// a province the realm owns (KD-434).
+// fury's and skeletal fervour's rows, the strongest counting; none with no commander), and Righteous Defence's (its
+// row) where both battles give it: to the realm defending a province it owns, a garrison too.
+// `defendingItsOwnProvince`: the host defends a province of `theRealm` (the commander's; a garrison's, its owner).
 export function botFervourMult(
   G: TheStateAsTheEstimatesReadIt,
   c: ACommanderAsTheEstimatesReadHim | null | undefined,
   armies: readonly (AUnitAsTheEstimatesWeighIt | null | undefined)[],
-  defending: boolean | null | undefined,
+  defendingItsOwnProvince: boolean | null | undefined,
+  theRealm: number | null | undefined = c?.player,
 ) {
-  if (c?.player == null) return 1;
-  const align = theAlignmentARealmReadsAs((G.players ?? [])[c.player]?.alignment);
   let m = 1;
-  m = Math.max(
-    m,
-    THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY['savage-fury'].theRunner(align, {
-      isItSeizedByZeal: false,
-      isItLedByTheKing: Boolean(c.isKing),
-      theForce: armies.flatMap((a) => (a ? [a] : [])),
-    }).theFactor,
-  );
-  if (defending) m *= THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY['righteous-defence'].theRunner(align) ?? 1;
+  if (c?.player != null)
+    m = Math.max(
+      m,
+      THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY['savage-fury'].theRunner(
+        theAlignmentARealmReadsAs((G.players ?? [])[c.player]?.alignment),
+        {
+          isItSeizedByZeal: false,
+          isItLedByTheKing: Boolean(c.isKing),
+          theForce: armies.flatMap((a) => (a ? [a] : [])),
+        },
+      ).theFactor,
+    );
+  if (defendingItsOwnProvince && theRealm != null)
+    m *=
+      THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY['righteous-defence'].theRunner(
+        theAlignmentARealmReadsAs((G.players ?? [])[theRealm]?.alignment),
+      ) ?? 1;
   return m;
 }
 // Its return type written for a typed caller (plan P1-10b32: drill-and-spoils.ts' bestNeutralMix): every path returns
@@ -893,12 +900,18 @@ export function botBattleForce(
         readonly defending?: boolean | undefined;
         readonly viewerPi?: number | null | undefined;
         readonly ownerPi?: number | null | undefined;
+        /** The realm that owns the province the host defends (none: unowned, or not given) */
+        readonly theOwnerOfTheProvinceItDefends?: number | null | undefined;
       }
     | null
     | undefined,
 ): number {
   opts = opts ?? {};
   const defending = !!opts.defending;
+  // the realm the host fights for (a garrison's: its owner's), and so whether it defends its own province
+  const theDefendingRealm = c ? c.player : opts.ownerPi;
+  const defendingItsOwnProvince =
+    defending && theDefendingRealm != null && opts.theOwnerOfTheProvinceItDefends === theDefendingRealm;
   armies = armies ?? c?.armies ?? [];
   if (!armies.length) return 0;
   const align = theAlignmentARealmReadsAs(c?.player != null ? (G.players ?? [])[c.player]?.alignment : undefined);
@@ -954,7 +967,7 @@ export function botBattleForce(
     }); // flyers take Tactical (2026-09-23c); `a` so the grid can place by type
   return (
     battleLineTotal(rows, width, flank, { terrain, tac: Number(csk.tactical) || 0 }) *
-    botFervourMult(G, c, armies, defending)
+    botFervourMult(G, c, armies, defendingItsOwnProvince, theDefendingRealm)
   );
 }
 // What an assault on province N is really up against: the standing defenders on N's own terrain
@@ -975,11 +988,17 @@ export function botTargetDefence(G: GameState, pi: number, N: Province | null | 
       : botBattleForce(G, null, asItsGuardReadsIt(N.neutralDefenders) ?? [], N.terrain, { defending: true });
   } else {
     seen.forEach((x) => {
-      if (x.player === N.owner) s += botBattleForce(G, x, x.armies, N.terrain, { defending: true, viewerPi: pi });
+      if (x.player === N.owner)
+        s += botBattleForce(G, x, x.armies, N.terrain, {
+          defending: true,
+          viewerPi: pi,
+          theOwnerOfTheProvinceItDefends: N.owner,
+        });
     });
     s += botBattleForce(G, null, asItsGuardReadsIt(N.garrisonArmies) ?? [], N.terrain, {
       defending: true,
       ownerPi: N.owner,
+      theOwnerOfTheProvinceItDefends: N.owner,
     });
   }
   return s * BOT_DEF_BONUS;

@@ -1,7 +1,8 @@
 // The bots' worth of the alignment abilities asks the rules' factors and the first version's weights (plan P1-19bb8,
 // the bots' worth hook's third kind), each with the bot's own conditions and numbers as they were: a host's fervour in
-// the bots' estimates (botFervourMult: savage fury's and skeletal fervour's factors, the strongest counting, and
-// Righteous Defence's on any defence; none with no commander), a recruit's worth (botRecruitableTypes' effOf: savage
+// the bots' estimates (botFervourMult: savage fury's and skeletal fervour's factors, the strongest counting, none with
+// no commander; and Righteous Defence's as both battles give it, to a realm defending its own province, its garrison
+// too, by botTargetDefence and botBattleForce on a bot world), a recruit's worth (botRecruitableTypes' effOf: savage
 // fury's factor for each Monster unit of an Evil realm), the court's size (botHeroCap: one hero more for the realm whose
 // dearest wanderer asks the least, a Neutral realm), the scholars wanted (botSpecialistRoles: one more for a realm whose
 // alignment adds to research) and the Sage level a scholar researches from (botScholarOrders, botRoleWork and
@@ -9,13 +10,17 @@
 // court and the scholars read as it is, not as Neutral. No matrix game shows which creed reads which factor or weight:
 // the balance games hold the bots' plans only as a whole.
 //
-// Level 1 (unit): the bots' functions called directly with small synthetic states. Not lower: a static test can't run
-// them, and the factors and the levels are what they hand on.
+// Level 1 (unit): the bots' functions called directly with small synthetic states, and Righteous Defence's on the
+// middle of a bot world (tests/lib/the-middle-of-a-bot-world-on-the-engines-modules.ts). Not lower: a static test can't
+// run them, and the factors and the levels are what they hand on.
 import { describe, expect, test } from 'vitest';
-import { botFervourMult } from '../../src/engine/bots/intel.ts';
+import { BOT_DEF_BONUS, botBattleForce, botFervourMult, botTargetDefence } from '../../src/engine/bots/intel.ts';
+import { aBotBoard } from '../lib/the-middle-of-a-bot-world-on-the-engines-modules.ts';
 import { botHeroCap, botRecruitableTypes } from '../../src/engine/bots/strategy.ts';
 import { botRoleReady, botRoleWork, botScholarOrders, botSpecialistRoles } from '../../src/engine/bots/specialists.ts';
 import type { Character, GameState } from '../../src/schemas/saved-game-state.ts';
+
+const SEED = Number(process.env['KC_SEED']) >>> 0 || 1;
 
 /** The seven creeds, in the ladder's order, and a realm of none's empty alignment. */
 const CREEDS = ['Divine', 'Good', 'Druidic', 'Neutral', 'Pagan', 'Evil', 'Undead', ''] as const;
@@ -46,14 +51,15 @@ const byCreed = (answer: (alignment: string) => string) =>
 describe("botFervourMult: the rules' factors, with the bot's own conditions", () => {
   /** A Monster (Cave Trolls) and a skeletal company. */
   const aMonsterAndTheDead = [{ type: 'Cave Trolls' }, { type: 'Shieldwall Levies', _isSkeletal: true }];
-  /** A host's fervour under a commander of realm 0 (none: a commander of no realm), by the creed given. */
+  /** A host's fervour under a commander of realm 0 (none: a commander of no realm), by the creed given, defending
+   *  realm 0's own province or not. */
   const theFervour = (
     alignment: string,
     commander: { readonly player: number | null; readonly isKing: boolean },
     host: readonly (object | null)[],
-    defending: boolean,
-  ) => botFervourMult(aRealm(alignment), commander, host as Parameters<typeof botFervourMult>[2], defending);
-  test('a king defending with a Monster and the dead; a hero attacking with them; a hero defending with levies; a host with a gap; a garrison of no commander', () => {
+    onItsOwnProvince: boolean,
+  ) => botFervourMult(aRealm(alignment), commander, host as Parameters<typeof botFervourMult>[2], onItsOwnProvince, 0);
+  test("a king defending his realm's province with a Monster and the dead; a hero attacking with them; a hero defending his realm's province with levies; a host with a gap; realm 0's garrison of no commander on its own province", () => {
     const theFactors = byCreed((creed) =>
       [
         theFervour(creed, { player: 0, isKing: true }, aMonsterAndTheDead, true),
@@ -64,9 +70,55 @@ describe("botFervourMult: the rules' factors, with the bot's own conditions", ()
       ].join(' '),
     );
     expect(theFactors).toBe(
-      'Divine: 1 1 1 1 1; Good: 1.1 1 1.1 1 1; Druidic: 1 1 1 1 1; Neutral: 1 1 1 1 1; Pagan: 1 1 1 1 1; ' +
+      'Divine: 1 1 1 1 1; Good: 1.1 1 1.1 1 1.1; Druidic: 1 1 1 1 1; Neutral: 1 1 1 1 1; Pagan: 1 1 1 1 1; ' +
         'Evil: 1.25 1.25 1 1.25 1; Undead: 1.5 1.3 1 1 1; none: 1 1 1 1 1',
     );
+  });
+});
+
+describe("Righteous Defence in the bots' estimates: as both battles count it, on a province the defending realm owns, garrisons too", () => {
+  /** Realm 1, Human and of the alignment given: a garrison of two companies holds Ashwick (realm 1's, where realm 0's king
+   *  stands, so in his sight); a host of realm 1's stands in realm 2's province beside
+   *  it, and another in Fenmoor, realm 1's too. Returns, as realm 0 weighs them, each defence as the share of the same companies attacking: the
+   *  garrison's (botTargetDefence of Ashwick, past the defender's edge), the host's on the other realm's province, the
+   *  host's on its own. */
+  const theShareADefenceAdds = (alignment: string) => {
+    const b = aBotBoard(SEED);
+    b.own(b.X, 0);
+    const ashwick = b.must(b.ring1[0], 'neighbour');
+    const anotherRealms = b.must(
+      b.ring1.find((p) => p !== ashwick && b.nbrs(ashwick).includes(p)),
+      'province beside both',
+    );
+    const fenmoor = b.must(b.ring2[0], 'a province farther out');
+    b.own(ashwick, 1);
+    b.own(fenmoor, 1);
+    b.own(anotherRealms, 2);
+    b.hero({ player: 0, at: ashwick, king: true });
+    Object.assign(b.must(b.G.players[1], 'realm 1'), { alignment, race: 'Human' });
+    const theGarrison = [
+      { type: 'Men-at-Arms', quality: 'Regular', race: 'Human', unitName: 'Watch of the Gate' },
+      { type: 'Men-at-Arms', quality: 'Regular', race: 'Human', unitName: 'Watch of the Wall' },
+    ];
+    ashwick.garrisonArmies = theGarrison;
+    const onAnotherRealmsGround = b.hero({ player: 1, at: anotherRealms, troops: 3 });
+    const onItsOwnGround = b.hero({ player: 1, at: fenmoor, troops: 3 });
+    const G = b.state();
+    const attacking = (c: typeof onItsOwnGround | null) =>
+      botBattleForce(G, c, c ? null : theGarrison, 'plain', { defending: false, viewerPi: 0, ownerPi: 1 });
+    const aHostDefending = (c: typeof onItsOwnGround, theOwner: number) =>
+      botBattleForce(G, c, null, 'plain', { defending: true, viewerPi: 0, theOwnerOfTheProvinceItDefends: theOwner });
+    return [
+      botTargetDefence(G, 0, b.must(G.world.provinces[ashwick.id], 'Ashwick')) / (attacking(null) * BOT_DEF_BONUS),
+      aHostDefending(onAnotherRealmsGround, 2) / attacking(onAnotherRealmsGround),
+      aHostDefending(onItsOwnGround, 1) / attacking(onItsOwnGround),
+    ]
+      .map((f) => f.toFixed(2))
+      .join(' ');
+  };
+  test("a Good realm's garrison of its own province, its host on another realm's province, its host on its own", () => {
+    expect(theShareADefenceAdds('Good')).toBe('1.10 1.00 1.10');
+    expect(theShareADefenceAdds('Divine')).toBe('1.00 1.00 1.00');
   });
 });
 

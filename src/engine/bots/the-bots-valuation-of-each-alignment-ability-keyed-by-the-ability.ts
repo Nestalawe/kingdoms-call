@@ -78,7 +78,8 @@ export const THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY = {
   'righteous-defence': {
     how: "asked of the rule's runner, weighed by its kind",
     theRunner: theFactorARealmsAlignmentStrengthensItsDefenceOfItsOwnGroundBy,
-    whereTheBotsWeighIt: "botFervourMult (intel.ts): a defending host's strength in the estimates",
+    whereTheBotsWeighIt:
+      "botFervourMult (intel.ts): a host's or a garrison's strength defending its realm's own province",
   },
   'banner-of-fellowship': {
     how: "asked of the rule's runner, weighed by its kind",

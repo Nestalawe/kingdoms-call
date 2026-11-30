@@ -352,7 +352,11 @@ export function runBotPhaseOne(G: GameState, botIdxSet: ReadonlySet<number> | nu
           let foe = onEnemy ? botTargetDefence(G, pi, P) : 0;
           if (!onEnemy)
             here.forEach((e) => {
-              foe += botBattleForce(G, e, null, P.terrain, { defending: true, viewerPi: pi });
+              foe += botBattleForce(G, e, null, P.terrain, {
+                defending: true,
+                viewerPi: pi,
+                theOwnerOfTheProvinceItDefends: P.owner,
+              });
             });
           if (foe > 0 && mineStr < foe * BOT_P1.retreatRatio) {
             const st = botSafeStep(G, pi, P, null);
@@ -389,6 +393,7 @@ export function runBotPhaseOne(G: GameState, botIdxSet: ReadonlySet<number> | nu
             ? botBattleForce(G, null, asItsGuardReadsIt(P.garrisonArmies) ?? [], P.terrain, {
                 defending: true,
                 ownerPi: pi,
+                theOwnerOfTheProvinceItDefends: P.owner,
               })
             : 0;
         const ratio = (mineStr + gar) / worst.f;
