@@ -299,7 +299,7 @@ describe('the known list', () => {
       cuts,
       cuts,
       'A garrison company can keep `_died` in the save',
-      'A garrison company can keep `_fromGarrison` in the save',
+      'A save written before a march that fought no battle stopped tagging the garrison may hold the tag: nothing reads it',
       'A hero slain and raised in the same turn keeps who slew him in the save',
     ]);
     for (const k of THE_KNOWN_LEAKS_A_TURN_STILL_RUNS_ON) {

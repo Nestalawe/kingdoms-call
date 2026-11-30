@@ -26,6 +26,8 @@
 // Since P1-21h, a friend who joined the assault on a guarded province is told whether he himself fell there, when
 // only he falls and when only the column's hero does; and a hero on Defend beside the beaten defender of a rival's
 // province loses his watch, and his realm is told.
+// Since the rally mark's fix, a column that slips in on a Forced March or comes veiled, past a defender with a garrison
+// and a fallen comrade's leaderless host, leaves none of them marked as rallied: each company one the save may hold.
 import { describe, expect, test, vi } from 'vitest';
 import {
   board,
@@ -383,7 +385,7 @@ describe('what a battle on arrival leaves', () => {
     });
     expect(textOf(b, A)).not.toContain('Battle for');
   });
-  // KD-100: a defender's garrison and a fallen comrade's leaderless host rally to his line before the battle, and the
+  // A defender's garrison and a fallen comrade's leaderless host rally to his line before the battle, and the
   // battle's end wipes their marks; a column that slips in on a Forced March, or under the Veil, fights no battle.
   test.each([
     ['slips in on a Forced March', true, false],

@@ -6,10 +6,11 @@
 // the `[Save check]` line, and the message says it too). resolveTurn still checks and tells (the balance matrix fails a
 // game on any place), so the tests' staged worlds, which aren't whole saves, still play.
 // The known list holds the Parked leaks of a battle's marks, each a field a turn of today's build can still save (none
-// reported live): a garrison company's dead mark; a garrison company's rally tag; a hero slain with no host and raised
-// the same turn. And a garrison company's strength cuts, which a save written before the new turn wiped them may hold:
-// the save's next turn wipes them. Each entry names its Parked entry, and each leak's fix removes its entry. Not the balance matrix's list
-// (tools/balance/a-game-fails-on-the-save-check.ts), which lets no leak through.
+// reported live): a garrison company's dead mark; a hero slain with no host and raised the same turn. And the marks a
+// save written before their fix may hold: a garrison company's strength cuts, which the save's next turn wipes; a
+// garrison company's rally tag, which a march that slipped in or came veiled left, and which nothing reads.
+// Each entry names its Parked entry or the older saves, and each leak's fix removes its entry or names the older
+// saves. Not the balance matrix's list (tools/balance/a-game-fails-on-the-save-check.ts), which lets no leak through.
 // Its dice: the upgrade renames an old world's lairs from the dice (a world without _lairNamesV3); on the copy it draws
 // from dice of its own, lent for the check and given back, so the page's dice, and the seed the shell then draws for
 // the turn, are as without the check.
@@ -28,6 +29,8 @@ export interface AKnownPlaceTheSaveCheckFinds {
 const A_GARRISON_COMPANYS = String.raw`^world\.provinces\.\d+\.garrisonArmies\.\d+: a field this build doesn't know, `;
 const AN_OLDER_SAVES_STRENGTH_CUTS =
   "A save written before the new turn wiped a garrison's battle marks may hold them: its next turn wipes them";
+const AN_OLDER_SAVES_RALLY_TAG =
+  'A save written before a march that fought no battle stopped tagging the garrison may hold the tag: nothing reads it';
 
 /** The known places: a turn runs on a save holding one, and the GM is told. Each fix removes its entry. */
 export const THE_KNOWN_LEAKS_A_TURN_STILL_RUNS_ON: readonly AKnownPlaceTheSaveCheckFinds[] = [
@@ -42,7 +45,7 @@ export const THE_KNOWN_LEAKS_A_TURN_STILL_RUNS_ON: readonly AKnownPlaceTheSaveCh
   { place: new RegExp(A_GARRISON_COMPANYS + '_died$'), parked: 'A garrison company can keep `_died` in the save' },
   {
     place: new RegExp(A_GARRISON_COMPANYS + '_fromGarrison$'),
-    parked: 'A garrison company can keep `_fromGarrison` in the save',
+    parked: AN_OLDER_SAVES_RALLY_TAG,
   },
   {
     place: /^characters\.\d+: a field this build doesn't know, _slainBy$/,

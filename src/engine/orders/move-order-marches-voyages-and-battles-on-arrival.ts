@@ -1331,7 +1331,7 @@ export function resolveMoveOrder(
       // They are pooled onto combinedDef so they share the battle line, terrain, tactics and
       // casualties. Their origin is tracked so survivors can be returned to the right place
       // (garrison vs. leaderless host) afterwards: the marks are written just before the battle (below), once it is sure
-      // to be fought, so a column that slips in or comes veiled leaves none (KD-100).
+      // to be fought, so a column that slips in or comes veiled leaves none.
       const _garrisonHere: AUnitAsTheMarchMarksIt[] = [...(asItsGuardReadsIt(toProv.garrisonArmies) ?? [])];
       const _leaderlessHosts = (asItsGuardReadsIt(G.characters) ?? []).filter(
         (dc) =>

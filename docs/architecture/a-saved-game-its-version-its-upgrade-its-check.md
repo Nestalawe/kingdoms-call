@@ -102,8 +102,8 @@ the turn reads it.
   saved game holds 1 thing this build of Kingdoms Call doesn't know, so the turn did not run." and names each place (at
   most ten, then a count; `src/views/prose/what-the-saves-check-found-in-words.ts`). The known list
   (`THE_KNOWN_LEAKS_A_TURN_STILL_RUNS_ON`) holds the known leaks of a battle's marks (a garrison company's
-  `_tempStrReduction`, `_archeryRed`, `_died` and `_fromGarrison`; a hero's `_slainBy`), each naming its known defect;
-  each leak's fix removes its entry. On a known place the turn runs, and, as before the stop, its end tells the GM in
+  `_tempStrReduction`, `_archeryRed`, `_died` and `_fromGarrison`; a hero's `_slainBy`), each naming its known defect
+  or, once fixed, the older saves that may still hold it; each leak's fix removes its entry or names the older saves. On a known place the turn runs, and, as before the stop, its end tells the GM in
   one line of the GM's log, which no realm reads (`[Save check] The saved game holds 1 thing …, and the turn ran on it
   as it was. …`); `resolveTurn` returns the list, and the shell's message says the same, and shows it again once the
   page has refreshed the game. `resolveTurn` itself still checks and tells, never stops: the tests' staged worlds aren't
