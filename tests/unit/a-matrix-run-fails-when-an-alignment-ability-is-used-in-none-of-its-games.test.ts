@@ -84,7 +84,8 @@ describe('the ability check', () => {
   test('"cannot act" passes unused; it fails if a game shows it used, or if its rule no longer holds it back', () => {
     const used = aGameUsing([...EVERY_ONE_BUT_THE_LIST, 'zeal-of-an-undead-realm']);
     expect(theAbilitiesTheGamesFailOn([used])).toEqual([
-      'zeal of an undead realm (of the Undead realms) is listed as "cannot act", but was used in 1 of the 1 games (of all 1, bot and scripted) its realms played: it leaves the list',
+      // its realm is Human: beyond KD-483's exception
+      'zeal of an undead realm (of the Undead realms) is listed as "cannot act", but was used in 1 of the 1 games (of all 1, bot and scripted) its realms played, beyond its known exception (KD-483: an Orcish Undead realm\'s War Chants): it leaves the list',
     ]);
     const itActsNow: Partial<Record<AlignmentAbilitySlug, WhyTheGamesNeedNotShowAnAbility>> = {
       ...THE_ABILITIES_THE_GAMES_NEED_NOT_SHOW,
@@ -95,6 +96,30 @@ describe('the ability check', () => {
     ]);
     // today's rule holds it back: an Undead realm's zeal is 0%
     expect(THE_ABILITIES_THE_GAMES_NEED_NOT_SHOW['zeal-of-an-undead-realm'].stillHolds()).toBe(true);
+  });
+
+  test("\"cannot act\"'s known exception (KD-483): an Orcish Undead realm's zeal passes, any other Undead realm's fails", () => {
+    // War Chants (an Orcish heritage) adds its share to the Undead creed's 0%: the one way an Undead realm's host can
+    // fight in zeal, so its use by an Orcish Undead realm is the exception, and by any other race is not
+    const zeal: AlignmentAbilitySlug = 'zeal-of-an-undead-realm';
+    const aGameWhereAnUndeadRealmOf = (race: string, zealous: number): { stats: Stats } => {
+      const realms = [...REALMS.filter((r) => r.alignment !== 'Undead'), { realm: 90, alignment: 'Undead', race }];
+      const uses: Partial<Record<AlignmentAbilitySlug, Record<number, number>>> = {};
+      for (const key of EVERY_ONE_BUT_THE_LIST) {
+        const seat = seatOf(key);
+        uses[key] = { [seat?.alignment === 'Undead' ? 90 : (seat?.realm ?? -1)]: 1 };
+      }
+      uses[zeal] = { 90: zealous };
+      return { stats: theBotsStatisticsOfTheAbilities(realms, uses) };
+    };
+    expect(theAbilitiesTheGamesFailOn([aGameWhereAnUndeadRealmOf('Orcish', 2)])).toEqual([]);
+    expect(
+      theAbilitiesTheGamesFailOn([aGameWhereAnUndeadRealmOf('Orcish', 2), aGameWhereAnUndeadRealmOf('Elven', 1)]),
+    ).toEqual([
+      'zeal of an undead realm (of the Undead realms) is listed as "cannot act", but was used in 1 of the 2 games (of all 2, bot and scripted) its realms played, beyond its known exception (KD-483: an Orcish Undead realm\'s War Chants): it leaves the list',
+    ]);
+    // the exception holds while War Chants is the one share of zeal an Undead realm can hold, and only an Orcish one
+    expect(THE_ABILITIES_THE_GAMES_NEED_NOT_SHOW[zeal].knownException.stillTheOnlyWay()).toBe(true);
   });
 
   test('an ability counted by no use, or unused, and not on the list, fails', () => {

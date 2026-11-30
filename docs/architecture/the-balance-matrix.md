@@ -223,7 +223,9 @@ BOT-S3): after the games, a run fails if an alignment ability is used in none of
 of its alignment; a set-up ability when the world is made with it), naming it, unless it is on the check's list
 (`THE_ABILITIES_THE_GAMES_NEED_NOT_SHOW`): a stand-in, with its backlog row and its named scenario ("no scenario yet"
 for the three stand-ins from the state and the one not countable yet), or "cannot act" (an Undead realm's zeal, 0%:
-the maintainer's line is its reason, and the check fails if the number changes). One of these seen used in a game
+the maintainer's line is its reason, and the check fails if the number changes; its one known exception, KD-483's
+War Chants, passes the zeal of Orcish Undead realms, while War Chants is the only share of zeal an Undead realm can
+hold, until KD-483 is fixed: a maintainer's answer of 1 December). One of these seen used in a game
 fails the run too, so it leaves the list: these only shrink, meant to empty (A2), and its test holds them to their six
 entries: three by the maintainers' answer of 28 November (BOT-S3, A13: the set-up, which needs no entry, the
 mercenary discount and the zeal), four ("no scenario yet") by the run's tooling choice, a question for a maintainer.
