@@ -29,8 +29,6 @@ export interface AKnownPlaceTheSaveCheckFinds {
 const A_GARRISON_COMPANYS = String.raw`^world\.provinces\.\d+\.garrisonArmies\.\d+: a field this build doesn't know, `;
 const AN_OLDER_SAVES_STRENGTH_CUTS =
   "A save written before the new turn wiped a garrison's battle marks may hold them: its next turn wipes them";
-const AN_OLDER_SAVES_RALLY_TAG =
-  'A save written before a march that fought no battle stopped tagging the garrison may hold the tag: nothing reads it';
 
 /** The known places: a turn runs on a save holding one, and the GM is told. Each fix removes its entry. */
 export const THE_KNOWN_LEAKS_A_TURN_STILL_RUNS_ON: readonly AKnownPlaceTheSaveCheckFinds[] = [
@@ -45,7 +43,8 @@ export const THE_KNOWN_LEAKS_A_TURN_STILL_RUNS_ON: readonly AKnownPlaceTheSaveCh
   { place: new RegExp(A_GARRISON_COMPANYS + '_died$'), parked: 'A garrison company can keep `_died` in the save' },
   {
     place: new RegExp(A_GARRISON_COMPANYS + '_fromGarrison$'),
-    parked: AN_OLDER_SAVES_RALLY_TAG,
+    parked:
+      'A save written before a march that fought no battle stopped tagging the garrison may hold the tag: nothing reads it',
   },
   {
     place: /^characters\.\d+: a field this build doesn't know, _slainBy$/,
