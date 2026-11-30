@@ -1,12 +1,9 @@
-import {
-  THE_STATES_TWO_REALMS_STAND_IN,
-  THE_TREAT_DECLARATION,
-} from '../../content/the-relations-between-two-realms-the-three-states-a-pair-stands-in-and-the-treat-declaration.ts';
+import { THE_TREAT_DECLARATION } from '../../content/the-relations-between-two-realms-the-three-states-a-pair-stands-in-and-the-treat-declaration.ts';
 import { THE_DIPLOMACY_LADDER } from '../../content/the-diplomacy-ladder-a-mutual-treats-step-a-wars-step-the-overtures-kind-and-the-small-games-alliance-limit.ts';
 import { safeStartLocked } from '../army-tables.ts';
 import { botAlignFriendly } from './intel.ts';
 import { BOT_WAR, botOwnPower, botRivalPower, botWarAssess } from './war.ts';
-import { areAllied, areEnemies, realmHasMet, relationBetween } from '../realms/relations-and-captures.ts';
+import { areAllied, areEnemies, realmHasMet } from '../realms/relations-and-captures.ts';
 import { asItsGuardReadsIt } from '../rules-on-plain-values/a-guarded-value-read-as-it-is-and-a-skill-held-above-nothing.ts';
 import type { TurnContext } from '../turn/context.ts';
 import type { Character, GameState } from '../../schemas/saved-game-state.ts';
@@ -152,18 +149,11 @@ export function botDiplomacyTreatsAndWarsByAlignmentTheGrudgeAndAReckoningClaim(
           return;
         } // the grudge remembered
       }
-      // 2026-09-29b (Toby): a bot never ALLIES with a realm that is allied to any of its enemies
-      // (alliances are known to all). Peace (Enemy→Neutral) is still possible.
-      const _alliedToMyFoe = players.some(
-        (q, k) => q && k !== idx && k !== rival && areEnemies(turnContext, idx, k) && areAllied(turnContext, rival, k),
-      );
+      // R-043 (B-17k2, the maintainers' answer of 30 November): the bot weighs a Treat by its own realm's relation with
+      // the rival, as its Diplomacy card shows it, and takes no account of the rival's alliances with other realms,
+      // which no realm is told of.
       if (botAlignFriendly(G, idx, rival)) {
-        if (
-          !_grudge &&
-          !areAllied(turnContext, idx, rival) &&
-          !(_alliedToMyFoe && relationBetween(turnContext, idx, rival) === THE_STATES_TWO_REALMS_STAND_IN.neutral)
-        )
-          theDeclarationsOf(idx)[rival] = THE_TREAT_DECLARATION;
+        if (!_grudge && !areAllied(turnContext, idx, rival)) theDeclarationsOf(idx)[rival] = THE_TREAT_DECLARATION;
         return;
       }
       // 2026-09-29 (Toby): an ally of any alignment is kept faith with; otherwise war and peace are

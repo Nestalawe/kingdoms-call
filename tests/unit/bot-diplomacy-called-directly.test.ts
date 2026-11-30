@@ -618,7 +618,8 @@ describe('What a whole turn can’t stage', () => {
   test('a seat whose declarations are none records no grudge', () => {
     const { b, tc } = fresh(() => ({ bots: [1] }));
     (tc['diploDeclarations'] as Raw)['0'] = null;
-    expect(outcome(tc)).toEqual({ 0: null, 1: { 0: 'treat' }, 2: {} });
+    // the bot's Treat to realm 2 too, whatever 2's alliance with its foe (R-043, B-17k2)
+    expect(outcome(tc)).toEqual({ 0: null, 1: { 0: 'treat', 2: 'treat' }, 2: {} });
     expect(realm(b, 1)['botGrudges']).toBeUndefined();
   });
   test('a truce dated turn 0 still holds: the bot treats with the realm it holds a grudge against', () => {

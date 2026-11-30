@@ -57,8 +57,9 @@
 // cloak already cast, the king teaching in his host's drill, a Challenge the mastery pass hands a hero (stood in), and
 // a companion casting for his general's attack and following his march (the assaults stood in).
 // Then the bots' relations on the content's states (B-06au), each state and a pair with no entry: an ally's ground
-// passable, an ally's battle heard, a common foe, a province on the edge, the biggest foe's host in sight, a war judged
-// for peace and a Neutral pair for war, a third realm's alliances and wars weighed, and a crown met (a blank: KD-469);
+// passable, an ally's battle heard, a province on the edge, the biggest foe's host in sight, a war judged for peace and
+// a Neutral pair for war, a third realm's wars weighed but not the rival's relations with others, and a crown met (a
+// blank: KD-469);
 // then the same for the missions, the specialists, the spellcraft and the first phase (B-06av): an ally's host near, a
 // foe's host by the home, a step to safety, a raid's target, a lair's candidates, a roam, a general remembered by a spy
 // and by a mage (the casts stood in), and a hunter's quarry.
@@ -165,7 +166,6 @@ const THE_ENGINES_FUNCTIONS_CALLED_BY_NAME = {
   botKnownSkills: theBotsIntel.botKnownSkills,
   botKnowsGraves: theBotsIntel.botKnowsGraves,
   botMarginFor: theBotsIntel.botMarginFor,
-  botMutualFoe: theBotsIntel.botMutualFoe,
   botNeighbourProv: theBotsIntel.botNeighbourProv,
   botNoteLand: theBotsIntel.botNoteLand,
   botRaceTerrainMult: theBotsIntel.botRaceTerrainMult,
@@ -1335,11 +1335,10 @@ describe('The intel and the setup on what no matrix game hands them', () => {
       fn('botStallTurns')(G, 0),
       fn('botMarginFor')(G, 0, { isKing: true }, { kingAttackMargin: 2, heroAttackMargin: 1 }),
       fn('botAlignOf')(G, 0),
-      fn('botMutualFoe')(G, 0, 1),
       fn('botConceded')(G, 0),
       fn('botRelationRaw')(G, 0, 1),
       fn('botNoteLand')(G, 0),
-    ]).toEqual([[], [], null, {}, 0, 0, 0, 1, 1, 0, 2, 'Neutral', false, false, 'neutral', undefined]);
+    ]).toEqual([[], [], null, {}, 0, 0, 0, 1, 1, 0, 2, 'Neutral', false, 'neutral', undefined]);
     // a hero of none, a fallen one, and one standing where the world lists no province (the sight's read throws: the
     // intel's own sight answers)
     const seesChar = fn('botSeesChar');
@@ -4376,16 +4375,6 @@ describe("The bots' relations read the content's states (B-06au, B-06av)", () =>
       'the ally defending',
     ).toEqual(['enemy: false', 'allied: true', 'neutral: false', 'null: false']);
   });
-  test('a common foe is an ally’s enemy, and no other realm', () => {
-    const G = (ally: string, foe: string) => aWorld(ally, { relations: { '1-2': foe } });
-    expect(
-      EACH.flatMap((a) =>
-        EACH.map((b) => `${String(a)}/${String(b)}: ${String(fn('botMutualFoe')(G(a ?? '', b ?? ''), 0, 2))}`),
-      ),
-    ).toEqual(
-      EACH.flatMap((a) => EACH.map((b) => `${String(a)}/${String(b)}: ${String(a === allied && b === atWar)}`)),
-    );
-  });
   test("a province on the edge borders a foe's ground or ground no realm holds, and not an ally's or a Neutral's", () => {
     const G = (s: string | null) => aWorld(s, { world: { provinces: aRow([0, 1, 0]) } });
     expect(
@@ -4446,7 +4435,7 @@ describe("The bots' relations read the content's states (B-06au, B-06av)", () =>
       'null: "war"',
     ]);
   });
-  test("a third realm's alliances weigh on the war, and its wars burden the bot", () => {
+  test("a third realm's wars burden the bot, and the rival is weighed alone, whatever his relations with others (R-043)", () => {
     const myHost = {
       id: 1,
       alive: true,
@@ -4464,24 +4453,17 @@ describe("The bots' relations read the content's states (B-06au, B-06av)", () =>
       const r = fn('botWarAssess')(G(withMe, withThem), 0, 1, null) as Raw;
       return `${String(withMe)}/${String(withThem)}: ${String(r['ratio'])} ${JSON.stringify(r['opp'])}`;
     };
-    expect(EACH.flatMap((a) => EACH.map((b) => weigh(a, b)))).toEqual([
-      'enemy/enemy: 1.9166666666666667 []',
-      'enemy/allied: 1.1979166666666667 []',
-      'enemy/neutral: 1.9166666666666667 []',
-      'enemy/null: 1.9166666666666667 []',
-      'allied/enemy: 2.766666666666667 ["ally at war with them"]',
-      'allied/allied: 2.766666666666667 []',
-      'allied/neutral: 2.766666666666667 []',
-      'allied/null: 2.766666666666667 []',
-      'neutral/enemy: 2.1666666666666665 []',
-      'neutral/allied: 1.3541666666666667 []',
-      'neutral/neutral: 2.1666666666666665 []',
-      'neutral/null: 2.1666666666666665 []',
-      'null/enemy: 2.1666666666666665 []',
-      'null/allied: 1.3541666666666667 []',
-      'null/neutral: 2.1666666666666665 []',
-      'null/null: 2.1666666666666665 []',
-    ]);
+    // the bot's own relation with the third realm counts; the rival's alliance or war with it is not on the bot's
+    // Diplomacy card (the maintainers' answer of 30 November), so it changes neither the ratio nor the opportunities
+    const ofItsOwn: Record<string, string> = {
+      enemy: '1.9166666666666667 []',
+      allied: '2.766666666666667 []',
+      neutral: '2.1666666666666665 []',
+      null: '2.1666666666666665 []',
+    };
+    expect(EACH.flatMap((a) => EACH.map((b) => weigh(a, b)))).toEqual(
+      EACH.flatMap((a) => EACH.map((b) => `${String(a)}/${String(b)}: ${ofItsOwn[String(a)] ?? ''}`)),
+    );
   });
   test('a realm has met another crown by a pair of realms not Neutral, a blank entry among them (KD-469)', () => {
     const met = (entry: string | null) => fn('botHasMetPlayers')(aWorld(entry), 0);

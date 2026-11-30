@@ -21,8 +21,8 @@
 // a bot, a war on a bot the realm has not met, or under Safe Start; one on a bot the realm has met though the bot has
 // not met it; not written twice, after those held, in realm order; a record not a list made one; a grudge stops a Treat
 // from the turn after war is declared (that turn a bot ally keeps faith). Alignment: a Treat to a rival of the bot's
-// creed or one step from it, at peace or at war, never to an ally, nor at peace to a realm allied to one of its foes
-// (at war still); never weighed for war; two bots each to the other (no alliance in a game of three). The war
+// creed or one step from it, at peace or at war, never to an ally, whatever the rival's alliances with
+// other realms (R-043); never weighed for war; two bots each to the other (no alliance in a game of three). The war
 // assessment for a rival two or more steps away: war if judged so and not at war already; peace (a Treat) only at war
 // and without a grudge; told whether that rival offered peace last turn (R-043: never by this turn's Treat, nor by a
 // bot's for the bot weighed after it); an ally of any creed kept, not weighed; an Evil bot's war standing at once. The

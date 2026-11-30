@@ -1096,21 +1096,6 @@ export function botAlignOf(G: Pick<GameState, 'players'>, pi: number) {
 export function botAlignFriendly(G: Pick<GameState, 'players'>, a: number, b: number) {
   return alignDistP(botAlignOf(G, a), botAlignOf(G, b)) <= BOT_ALLY_ALIGN_DIST;
 }
-// A rival one of OUR allies is also at war with. Concentrating on the common foe is what an
-// alliance is for — it biases target selection, it does not change who we are at war with.
-export function botMutualFoe(G: Pick<GameState, 'players' | 'relations'>, pi: number, j: number | null | undefined) {
-  if (j == null || j === pi) return false;
-  const pls = asItsGuardReadsIt(G.players) ?? [];
-  for (let a = 0; a < pls.length; a++) {
-    if (a === pi || a === j || !pls[a]) continue;
-    if (
-      botRelationRaw(G, pi, a) === THE_STATES_TWO_REALMS_STAND_IN.allied &&
-      botRelationRaw(G, a, j) === THE_STATES_TWO_REALMS_STAND_IN.atWar
-    )
-      return true;
-  }
-  return false;
-}
 export function botConceded(
   G: {
     readonly players?:

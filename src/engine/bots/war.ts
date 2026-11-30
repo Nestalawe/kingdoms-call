@@ -96,13 +96,12 @@ function theTargetedProvince(G: GameState, id: number): Province {
 // few turns, the land and wealth it has seen the rival hold, the heroes it has met) — never the true
 // state of an unseen realm:
 //   1 STRENGTH — our side (plus allies, minus half of any other war we are fighting) against theirs
-//     (plus their allies), needing a margin (BOT_WAR.base) that alignment, temper and opportunity
-//     move. Numbers: see BOT_WAR below.
+//     alone (their alliances with other realms are not on our Diplomacy card, R-043), needing a margin
+//     (BOT_WAR.base) that alignment, temper and opportunity move. Numbers: see BOT_WAR below.
 //   2 A PRIZE — one of their land provinces on (or one beyond) our border that one of our hosts can
 //     take; without one, war only on a markedly bigger margin.
-//   3 OPPORTUNITY — each lowers the bar (capped): they lost a battle we know of lately, an ally of
-//     ours is already at war with them, their field host was seen far from home, their capital stands
-//     empty in our sight. (Not their crown passing to an heir: only the realm itself is told, R-043.)
+//   3 OPPORTUNITY — each lowers the bar (capped): they lost a battle we know of lately, their field
+//     host was seen far from home, their capital stands empty in our sight. (Not their crown passing to an heir: only the realm itself is told, R-043.)
 //   5 EXPAND FIRST — while free neutral land still borders ours (and we are not stalled on it), the
 //     bar rises: conquest of a rival waits until the easy land is gone.
 //   6 NO DOGPILE — no new war while an existing one is going badly (we are weaker than that foe).
@@ -328,15 +327,15 @@ export function botWarAssess(
   const book = botWarBook(G, pi, j),
     rel = botRelationRaw(G, pi, j);
   // 1 + 6: the two sides
+  const theirs = botRivalPower(G, pi, j);
   let mine = botOwnPower(G, pi),
-    theirs = botRivalPower(G, pi, j),
     losingElsewhere = false;
   for (const [k, q] of pls.entries()) {
     if (!q || k === pi || k === j || q.conceded || q._eliminated) continue;
-    const rpk = botRelationRaw(G, pi, k),
-      rjk = botRelationRaw(G, j, k);
+    // R-043 (B-17k2): only the bot's own relations count; the rival's alliances and wars with other realms are not
+    // on its realm's Diplomacy card, so the rival is weighed by his own strength
+    const rpk = botRelationRaw(G, pi, k);
     if (rpk === THE_STATES_TWO_REALMS_STAND_IN.allied) mine += BOT_WAR.allyWeight * botRivalPower(G, pi, k);
-    else if (rjk === THE_STATES_TWO_REALMS_STAND_IN.allied) theirs += BOT_WAR.allyWeight * botRivalPower(G, pi, k); // alliances are known to all
     if (rpk === THE_STATES_TWO_REALMS_STAND_IN.atWar) {
       const pk = botRivalPower(G, pi, k);
       mine -= BOT_WAR.burden * pk;
@@ -353,17 +352,6 @@ export function botWarAssess(
       botHeardBattle(G, pi, x),
   );
   if (news.some((x) => (x.a === j && !x.w) || (x.d === j && x.w))) opp.push('lost a battle');
-  if (
-    pls.some(
-      (q, k) =>
-        q &&
-        k !== pi &&
-        k !== j &&
-        botRelationRaw(G, pi, k) === THE_STATES_TWO_REALMS_STAND_IN.allied &&
-        botRelationRaw(G, k, j) === THE_STATES_TWO_REALMS_STAND_IN.atWar,
-    )
-  )
-    opp.push('ally at war with them');
   const home = pls[j]?.homeProvinceId,
     H = home != null ? G.world.provinces[home] : null;
   if (H && botKnows(G, pi, H.id)) {

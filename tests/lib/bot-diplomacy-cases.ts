@@ -5,8 +5,8 @@
 // human realm; when a rival's king holds a claim to the throne, war on the claimant and a Treat to everyone else (but a
 // bot allied to the claimant and of his creed keeps faith); a grudge bends only when the human is five times the bot's
 // strength (a truce, Treats until it is two times or less again; then an alliance is broken); a rival of the bot's creed
-// or one step from it is offered a Treat until allied (never by a grudge, nor at peace while it is allied to one of the
-// bot's foes); an ally is kept; anyone else is weighed (`botWarAssess`: war, or peace with a foe).
+// or one step from it is offered a Treat until allied (never by a grudge; whatever its alliances with other realms,
+// which the bot's realm is not told of, R-043); an ally is kept; anyone else is weighed (`botWarAssess`: war, or peace with a foe).
 // resolveTurn makes the declarations once a turn, before the first phase (between the research choices and war without
 // warning). A human realm's war on a bot it has met is remembered for good (the grudge, on the bot's own record) after
 // the phases, just before diplomacy is resolved, so it holds from the next turn, when the bot's realm reads the war in
@@ -475,12 +475,13 @@ export const ALIGNMENT_CASES: BotDiplomacyCase[] = [
     check: (o) => ({ got: { early: declared(o.early, 1), late: declared(o.late, 1) }, want: { early: {}, late: {} } }),
   },
   {
-    name: 'a bot offers no Treat to a realm at peace with it that is allied to one of its foes',
+    // R-043 (the maintainers' answer of 30 November): a third realm's alliance is not on the bot's Diplomacy card
+    name: 'a bot offers a Treat to a realm at peace with it whatever that realm’s alliance with one of its foes',
     stage: () => ({ bots: [1] }),
-    check: (o) => ({ got: { early: declared(o.early, 1) }, want: { early: { 0: 'treat' } } }),
+    check: (o) => ({ got: { early: declared(o.early, 1) }, want: { early: { 0: 'treat', 2: 'treat' } } }),
   },
   {
-    name: 'a bot still offers peace to a realm at war with it that is allied to one of its foes',
+    name: 'a bot offers peace to a realm at war with it whatever that realm’s alliance with one of its foes',
     stage: (b) => {
       relate(b, { '0-1': 'enemy', '0-2': 'allied', '1-2': 'enemy' });
       return { bots: [1] };

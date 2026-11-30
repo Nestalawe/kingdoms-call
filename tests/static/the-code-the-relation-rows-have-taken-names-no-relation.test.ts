@@ -107,7 +107,6 @@ const TAKEN: readonly (readonly [file: string, fn: string, row: string])[] = [
   [WAR, 'botWarAssess', "B-06au, allies, wars and Neutral: the content's states"],
   [WAR, 'botPlanAssaults', "B-06au, a foe's host: the content's state"],
   [WAR, 'isPinnedOrNeeded', "B-06au, a foe's ground: the content's state"],
-  ['src/engine/bots/intel.ts', 'botMutualFoe', "B-06au, an ally at war: the content's states"],
   [
     BOT_DIPLOMACY,
     'botDiplomacyTreatsAndWarsByAlignmentTheGrudgeAndAReckoningClaim',

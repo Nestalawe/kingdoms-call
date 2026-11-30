@@ -17,7 +17,6 @@ import {
   botKnows,
   botKnowsGraves,
   botMarginFor,
-  botMutualFoe,
   botNeighbourProv,
   botRelationRaw,
   botSees,
@@ -1793,7 +1792,6 @@ export function botScanTargets(
       terrainEdge +
       (ec.units > 0 ? T.rivalBias : 0) +
       trap +
-      (enemyTarget && botMutualFoe(G, pi, N.owner) ? T.rivalBias : 0) +
       (enemyTarget && botAllyNear(G, pi, N)
         ? T.rivalBias / theMarch.theNumberTheRivalBiasIsDividedByWhenAnAllyIsNearATarget
         : 0); // Sept 2026 (R7): press the front an ally is already on
@@ -1954,7 +1952,6 @@ export function botDistantStrike(
             depth * theMarch.whatEachStepOfMarchingTakesOffAStrikesTarget +
             terrainEdge +
             (ec.units > 0 ? T.rivalBias : 0) +
-            (enemyTarget && botMutualFoe(G, pi, X.owner) ? T.rivalBias : 0) +
             (enemyTarget && botAllyNear(G, pi, X)
               ? T.rivalBias / theMarch.theNumberTheRivalBiasIsDividedByWhenAnAllyIsNearATarget
               : 0);

@@ -1413,7 +1413,7 @@ export function botHasMetPlayers(G: GameState, pi: number) {
   let met = false;
   const rel = asItsGuardReadsIt(G.relations) ?? {};
   for (const k of Object.keys(rel)) {
-    if (rel[k] !== THE_STATES_TWO_REALMS_STAND_IN.neutral && k.split('-').map(Number).includes(pi)) {
+    if (k.split('-').map(Number).includes(pi) && rel[k] !== THE_STATES_TWO_REALMS_STAND_IN.neutral) {
       met = true;
       break;
     }
