@@ -1731,8 +1731,8 @@ export function botLiftable(t: string) {
 // A clone of a rival with only what we know of him (for the duel forecast): the skills as spied (else the assumed
 // profile), his items only when spied. B-17i2 (R-043): no report shows a rival hero's hit points, his temper or his
 // fight plan, so the copy is at full health (the bots' assumed figure), of no temper, and fights the automatic plan.
-// B-17k1 (R-043): a rival out of sight is where the realm's note last placed him, with no host unless he led one then,
-// and alive to the realm (his death unseen).
+// B-17k1 (R-043): a rival out of sight is where the realm's note last placed him, alive to the realm (his death
+// unseen), and leads no companies in the copy (the note gives only their count and strength, which no duel reads).
 export function botAssumedChar(G: GameState, pi: number, e: Character) {
   if (e.player === pi || e.player == null) return e; // our own; a wanderer is hired on sight of his skills
   const k = botKnownSkills(G, pi, e);
@@ -1750,8 +1750,8 @@ export function botAssumedChar(G: GameState, pi: number, e: Character) {
     if (theNote) {
       const theProvinceNoted = G.world.provinces[theNote.provId];
       if (theProvinceNoted) c.location = theProvinceNoted.id;
-      if (!theNote.units) c.armies = [];
     }
+    c.armies = [];
     c.alive = true;
   }
   return c;

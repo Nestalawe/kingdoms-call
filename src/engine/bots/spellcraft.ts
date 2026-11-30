@@ -548,7 +548,7 @@ export function botHuntTarget(
   theCharactersOf(G).forEach((e) => {
     if (!(
       e &&
-      (e.alive || (I.heroes[e.id] != null && !theRealmHasWordThatTheHeroFell(G, pi, e.id))) && // R-043 (B-17k1)
+      !theRealmHasWordThatTheHeroFell(G, pi, e.id) && // fallen only as the realm has word (R-043, B-17k1)
       e.player != null &&
       e.player !== pi &&
       botRelationRaw(G, pi, e.player) === THE_STATES_TWO_REALMS_STAND_IN.atWar

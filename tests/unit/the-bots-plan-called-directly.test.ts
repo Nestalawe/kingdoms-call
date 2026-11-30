@@ -72,8 +72,9 @@
 // Then the routes on the bot's realm's own map (B-17j1, R-043): an unarmed route and an armed one through an ally's
 // land cross no province the realm has never seen, and cross one it remembers.
 // Then a rival hero as the bot's realm last saw him (B-17k1, R-043): its note on a general killed unseen stands until it
-// has word of his death; a hex, a shadow, a hunt, a duel's stance and the assumed copy go by the note's place and host;
-// a bot is at war with a realm whose king fell unseen until it is beaten; a rival's new heir is no opening for a war.
+// has word of his death (his grave in the graveyard: one back from the dead is alive to it again); a hex, a shadow, a
+// hunt, a duel's stance, a remembered host and the assumed copy go by the note; a bot is at war with a realm whose king
+// fell unseen until it is beaten; a rival's new heir is no opening for a war.
 import fc from 'fast-check';
 import { describe, expect, test, vi, type MockInstance } from 'vitest';
 import {
@@ -196,6 +197,7 @@ const THE_ENGINES_FUNCTIONS_CALLED_BY_NAME = {
   botOrphanHostOrders: theBotsMissions.botOrphanHostOrders,
   botPickupOrder: theBotsMissions.botPickupOrder,
   botProvUndefended: theBotsMissions.botProvUndefended,
+  botRememberedHostAt: theBotsMissions.botRememberedHostAt,
   botRitePre: theBotsMissions.botRitePre,
   botRunSlayerSchool: theBotsMissions.botRunSlayerSchool,
   botSeaStrike: theBotsMissions.botSeaStrike,
@@ -1875,11 +1877,11 @@ describe("The strategy's helpers on what no matrix game hands them (P1-10b41)", 
             },
             0,
           ),
-        // a rival out of sight, as alive to the realm (his death unseen: R-043, B-17k1)
+        // a rival out of sight, as alive to the realm (his death unseen) and leading no companies (R-043, B-17k1)
         () => fn('botAssumedChar')({ players: [{}] }, 0, { id: 3, player: 1, items: [{ name: 'a ring' }] }),
       ]),
     ).toBe(
-      '[false,false,true,false,true,0,0,1,0,12,0,0,0,0,{"force":0,"value":0,"hasKing":false,"units":0},{"force":0,"value":50,"hasKing":true,"units":0},[],false,false,[],[{"g":{"id":5,"player":0,"location":3,"skills":{"melee":2}},"loc":3,"val":2},{"g":{"id":4,"player":0,"location":2},"loc":2,"val":0}],false,{"generals":{},"heroes":{}},{"generals":{},"heroes":{}},{"generals":{"7":{"turn":3,"player":2,"units":2}},"heroes":{}},{"id":3,"player":1,"items":[],"skills":{"melee":3,"archery":2,"tactical":2,"elemental":2},"maxHp":20,"hp":20,"temper":"","alive":true}]',
+      '[false,false,true,false,true,0,0,1,0,12,0,0,0,0,{"force":0,"value":0,"hasKing":false,"units":0},{"force":0,"value":50,"hasKing":true,"units":0},[],false,false,[],[{"g":{"id":5,"player":0,"location":3,"skills":{"melee":2}},"loc":3,"val":2},{"g":{"id":4,"player":0,"location":2},"loc":2,"val":0}],false,{"generals":{},"heroes":{}},{"generals":{},"heroes":{}},{"generals":{"7":{"turn":3,"player":2,"units":2}},"heroes":{}},{"id":3,"player":1,"items":[],"skills":{"melee":3,"archery":2,"tactical":2,"elemental":2},"maxHp":20,"hp":20,"temper":"","armies":[],"alive":true}]',
     );
   });
   test('the musters, a garrison, a hire and the kinds a province raises, with lists and fields missing', () => {
@@ -4982,11 +4984,14 @@ describe("A rival hero as the bot's realm last saw him (B-17k1, R-043)", () => {
   ];
   const units = (n: number) =>
     Array.from({ length: n }, () => ({ type: 'Militia', quality: 'Average', race: 'Human' }));
+  /** The graves of the heroes named, in the graveyard (realm 1's, where hero 2 was killed). */
+  const theGravesOf = (ids: readonly number[]) => ids.map((id) => ({ id, player: 1, location: 5, name: 'Ash' }));
 
   test('a note on a general killed out of the realm sight stands until the realm has word of his death', () => {
     const theNotesAfter = (knownDeadHeroIds: number[]) => {
       const G = aWorld({
         players: theRealmsNoting(aNote(5, 3), knownDeadHeroIds),
+        heroGraveyard: theGravesOf(knownDeadHeroIds),
         characters: [hero(), hero({ id: 2, name: 'Ash', player: 1, alive: false, location: 5, armies: [] })],
       });
       fn('botUpdateIntel')(G, 0);
@@ -5021,6 +5026,7 @@ describe("A rival hero as the bot's realm last saw him (B-17k1, R-043)", () => {
         fn('botSpyOrders')(
           aWorld({
             players: theRealmsNoting(aNote(2, 3), knownDeadHeroIds),
+            heroGraveyard: theGravesOf(knownDeadHeroIds),
             characters: [spy, hero({ id: 2, name: 'Ash', player: 1, alive, location: 5, armies: units(3) })],
           }),
           0,
@@ -5030,6 +5036,53 @@ describe("A rival hero as the bot's realm last saw him (B-17k1, R-043)", () => {
       );
     expect(theOrders(false), 'killed unseen').toBe(theOrders(true));
     expect(theOrders(false, [2]), 'killed, and the realm has word').not.toBe(theOrders(true));
+  });
+
+  test("a general back from the dead (his id on the realm's known dead, his grave gone) is still hexed and shadowed", () => {
+    const aGeneral = hero({ id: 2, name: 'Ash', player: 1, location: 5, armies: units(3) });
+    const theWorld = (graves: unknown[]) =>
+      aWorld({ players: theRealmsNoting(aNote(2, 3), [2]), characters: [hero(), aGeneral], heroGraveyard: graves });
+    const mage = hero({ skills: { necromancy: 2 } });
+    const theHexesAt = (graves: unknown[]) => {
+      const G = theWorld(graves);
+      (G['characters'] as Raw[])[0] = mage;
+      const casts = vi.spyOn(theBotsSpellcraft, 'botCastPlan').mockReturnValue([]);
+      try {
+        fn('botMageOrders')(G, 0, mage, []);
+        return casts.mock.calls.filter((c) => (c[3] as Raw | null)?.['id'] === 2).length;
+      } finally {
+        casts.mockRestore();
+      }
+    };
+    const spy = hero({ skills: { spy: 3 } });
+    const theShadow = (graves: unknown[]) => {
+      const G = theWorld(graves);
+      (G['characters'] as Raw[])[0] = spy;
+      return JSON.stringify(fn('botSpyOrders')(G, 0, spy, []));
+    };
+    const aGrave = theGravesOf([2]);
+    expect([theHexesAt([]), theHexesAt(aGrave)], 'back (no grave), and still in his grave').toEqual([1, 0]);
+    expect(theShadow([]), 'back: shadowed as a general never fallen').toBe(
+      JSON.stringify(
+        fn('botSpyOrders')(aWorld({ players: theRealmsNoting(aNote(2, 3)), characters: [spy, aGeneral] }), 0, spy, []),
+      ),
+    );
+  });
+
+  test('a host noted beside a target, its general killed out of sight, counts against it until the realm has word', () => {
+    const theHostAt = (alive: boolean, knownDeadHeroIds: number[], graves: unknown[] = []) =>
+      fn('botRememberedHostAt')(
+        aWorld({
+          players: theRealmsNoting(aNote(2, 3), knownDeadHeroIds),
+          characters: [hero(), hero({ id: 2, name: 'Ash', player: 1, alive, location: 5, armies: [] })],
+          heroGraveyard: graves,
+        }),
+        0,
+        2,
+      );
+    const aGrave = theGravesOf([2]);
+    expect(theHostAt(false, []), 'killed unseen').toEqual(theHostAt(true, []));
+    expect(theHostAt(false, [2], aGrave), 'killed, and the realm has word').toEqual({ units: 0, strength: 0 });
   });
 
   test("a duel's stance weighs a general beside by the host the note gives him, not the host he leads now", () => {
@@ -5054,6 +5107,7 @@ describe("A rival hero as the bot's realm last saw him (B-17k1, R-043)", () => {
       const best = fn('botHuntTarget')(
         aWorld({
           players: theRealmsNoting(aNote(2, 0), knownDeadHeroIds),
+          heroGraveyard: theGravesOf(knownDeadHeroIds),
           characters: [hunter, hero({ id: 2, name: 'Ash', player: 1, location: 5, armies: [], ...fields })],
         }),
         0,
@@ -5069,10 +5123,12 @@ describe("A rival hero as the bot's realm last saw him (B-17k1, R-043)", () => {
     expect(theQuarry({ alive: false }, [2]), 'killed, and the realm has word').toBeNull();
   });
 
-  test('the assumed copy of a rival out of sight stands where the note placed him, alive, his host only if he led one', () => {
+  test('the assumed copy of a rival out of sight stands where the note placed him, alive, leading no companies', () => {
     const rival = hero({ id: 2, name: 'Ash', player: 1, alive: false, location: 5, armies: units(3) });
     const copy = fn('botAssumedChar')(aWorld({ players: theRealmsNoting(aNote(2, 0)) }), 0, rival) as Raw;
     expect([copy['location'], copy['alive'], copy['armies']], 'his place, his life, his host').toEqual([2, true, []]);
+    const aGeneralsCopy = fn('botAssumedChar')(aWorld({ players: theRealmsNoting(aNote(1, 3)) }), 0, rival) as Raw;
+    expect(aGeneralsCopy['armies'], 'noted with a host: its companies are not in the note').toEqual([]);
     expect([rival.location, rival.alive], 'the hero himself is left as he is').toEqual([5, false]);
   });
 

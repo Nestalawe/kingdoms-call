@@ -555,11 +555,16 @@ export function botScouted(G: GameState, pi: number, provId: number | null | und
 export function botKnows(G: GameState, pi: number, provId: number | null | undefined) {
   return provId != null && botIntel(G, pi).known.has(provId);
 }
-/** Whether the realm has word that this hero has fallen (R-043, B-17k1): his id among its known dead, the deaths its
- *  heroes witnessed and the graves on its ground (the view's dead it knows of). A hero who died out of its sight is
- *  still alive to it, and its note on him stands until it learns of his death or the note grows too old. */
+/** Whether the realm has word that this hero has fallen (R-043, B-17k1), as its report's dead it knows of give it: his
+ *  id among its known dead (the deaths its heroes witnessed, the graves on its ground) while his grave still lies in
+ *  the graveyard. A hero back from the dead keeps his id on that list, but his grave is gone and the report no longer
+ *  shows him dead. A hero who died out of its sight is still alive to it, and its note on him stands until it learns of
+ *  his death or the note grows too old. */
 export function theRealmHasWordThatTheHeroFell(G: GameState, pi: number, heroId: number) {
-  return (asItsGuardReadsIt(G.players)?.[pi]?.knownDeadHeroIds ?? []).includes(heroId);
+  return (
+    (asItsGuardReadsIt(G.players)?.[pi]?.knownDeadHeroIds ?? []).includes(heroId) &&
+    (asItsGuardReadsIt(G.heroGraveyard) ?? []).some((g) => asItsGuardReadsIt(g)?.id === heroId)
+  );
 }
 // One rule for "can this realm see that character", shared with the human report, read as the realm's last report
 // read it (R-043). The bots plan from the save, made before the reports raise an Invisibility cast in the turn just
