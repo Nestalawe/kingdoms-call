@@ -143,8 +143,9 @@ function theTallyOf(L: ABotRealmsLedger): TheBotLedgersTally {
 // automatically each turn ~line 11672), so there is no "tax" order — expanding already grows a
 // bot's income.
 //
-// SOLVENCY BY CONSTRUCTION: a unit's recruit cost is ALSO its per-turn upkeep/wage (see the note
-// above ARMY_COST_MASTER). So recruitment is gated on BOTH an upfront gold reserve AND an upkeep
+// SOLVENCY BY CONSTRUCTION: the chest pays a recruit's price (the Recruit Armies order's, which the realm's discoveries
+// and a Druid 6 recruiter's half for a beast can cut), and the upkeep ceiling counts its wage before its cuts (as
+// botUpkeep counts it). So recruitment is gated on BOTH an upfront gold reserve AND an upkeep
 // cap (total wages kept ≤ 90% of the bot's tax income). This ties army size to economic base — a
 // bot recruits more only as it expands — and prevents a wage spiral that would bankrupt it.
 // The economy's helpers (BOT_NAVAL_TYPES, botRecruitableTypes, botUpkeep, botTaxIncome, botAtWar, botMaxEnemyStack and
