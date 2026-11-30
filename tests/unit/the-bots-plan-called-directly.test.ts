@@ -4830,7 +4830,7 @@ describe("A rival's heroes, as the bot's realm knows them (B-17i2, R-043)", () =
       player: 1,
       hp: 3,
       maxHp: 40,
-      temper: 'Brave',
+      temper: 'Cautious',
       encounterPlan: { tactics: ['ME', 'FL'], notes: '' },
     });
     const copy = fn('botAssumedChar')(aWorld({ characters: [rival] }), 0, rival) as Raw;
