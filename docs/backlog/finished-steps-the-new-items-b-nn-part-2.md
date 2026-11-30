@@ -11,4 +11,4 @@ row, with the pull request that built it and that pull request's own title. Open
 B-17's rows from B-17au on; its first rows are in
 [part 1](finished-steps-the-new-items-b-nn.md#b-17-the-bots-improvement-machinery).
 
-- B-17au: #PRNUM A required scenario for each alignment ability the test games show only rarely
+- B-17au: #946 A required scenario for each alignment ability the test games show only rarely
