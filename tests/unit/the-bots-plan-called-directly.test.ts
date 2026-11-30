@@ -68,6 +68,8 @@
 // Then a rival's heroes as the bot's realm knows them (B-17i2, R-043): a Curse's target and a quarry's rank from the
 // spied or assumed skills, the assumed copy at full health with no temper or plan, a rival commander's Druid unseen,
 // and no standings before the titles are public.
+// Then the routes on the bot's realm's own map (B-17j1, R-043): an unarmed route and an armed one through an ally's
+// land cross no province the realm has never seen, and cross one it remembers.
 import fc from 'fast-check';
 import { describe, expect, test, vi, type MockInstance } from 'vitest';
 import {
