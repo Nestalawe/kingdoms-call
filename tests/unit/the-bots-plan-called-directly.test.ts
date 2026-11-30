@@ -2916,15 +2916,18 @@ describe("The bots plan their routes on their own realm's map (B-17j1, R-043)", 
   test('an unarmed route does not cross a province the realm has never seen, and crosses one it remembers', () => {
     const blank = aRowOfFour([0, null, null, null]);
     expect(fn('botPathAny')(blank, 0, theFirst(blank), 3, 5), 'the third never seen').toBeNull();
+    expect(fn('botPathDirs')(blank, 0, theFirst(blank), 3, 5, true), 'the same, a hero unarmed').toBeNull();
     const remembered = aRowOfFour([0, null, null, null], {
       _provMemory: { 2: { terrain: 'plains', owner: null, tax: 1, armyTypes: [] } },
     });
     expect(fn('botPathAny')(remembered, 0, theFirst(remembered), 3, 5), 'the third remembered').toHaveLength(3);
+    expect(fn('botPathDirs')(remembered, 0, theFirst(remembered), 3, 5, true), 'a hero unarmed').toHaveLength(3);
   });
-  test("an armed route does not cross an ally's province the realm has never seen, and crosses one it remembers", () => {
+  test("an armed route does not cross an ally's province the realm has never seen, and crosses one it remembers as the ally's", () => {
     const blank = aRowOfFour([0, 1, 1, null]);
     expect(fn('botPathDirs')(blank, 0, theFirst(blank), 3, 5), 'the third never seen').toBeNull();
-    const remembered = aRowOfFour([0, 1, 1, null], {
+    // remembered as the ally's (no one holds it now): crossed as the realm last saw it
+    const remembered = aRowOfFour([0, 1, null, null], {
       _provMemory: { 2: { terrain: 'plains', owner: 1, tax: 1, armyTypes: [] } },
     });
     expect(fn('botPathDirs')(remembered, 0, theFirst(remembered), 3, 5), 'the third remembered').toHaveLength(3);
