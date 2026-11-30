@@ -5629,7 +5629,7 @@ describe('A Divine or Undead bot with Diplomatic Protocols hires across the ban,
   });
 });
 
-describe("An Undead king leading any skeletal company ranks as the general his host's fervour makes him (KD-463)", () => {
+describe("An Undead king leading any skeletal company ranks as the general his host's fervour makes him", () => {
   /** Three companies of the hero's own race (Human), the first skeletal where asked. */
   const aHost = (skeletal: number): Raw[] =>
     [0, 1, 2].map((i) => ({
