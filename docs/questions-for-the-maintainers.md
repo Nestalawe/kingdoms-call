@@ -117,7 +117,7 @@ with War Chants to fight with zeal (KD-483), and the ability check, which says U
 2. **The check names KD-483 as its one known exception** until it is fixed. B-17h2 goes ahead now.
 3. **Undead zeal leaves the check's list.** Nothing guards the rule any more.
 
-*Assessment:* (1) if the answer is quick, else (2). *Example:* the Undead Orcs of Grimholt hold War Chants; their
+*Assessment:* (1) if the answer is quick, else (2). *Example:* the Undead Orcs of Duskhollow hold War Chants; their
 column meets a rival a turn earlier, and that battle is fought at ×1.3.
 
 *Touches:* R-030, R-043
