@@ -837,46 +837,46 @@ export function botTargetTitles(G: GameState, pi: number): string[] {
   cache.titles ??= {};
   const held = cache.titles[pi];
   if (held) return held;
-  try {
-    // B-17i2 (R-043): the standings (every holder's merit) are public from TITLES_PUBLIC_FROM_TURN, or once the game
-    // is over, as the Titles card shows them; before, the skill-based choice below
-    if (!((G.turn || 1) >= TITLES_PUBLIC_FROM_TURN || !!G.gameOver))
-      throw new Error('the standings are not public yet');
-    const st = asItsGuardReadsIt(computeStandings(G).titles) ?? {};
-    const mine = theCharactersOf(G).filter((c): c is Character => c != null && c.alive && c.player === pi);
-    const picks: [string, number][] = [];
-    TITLE_DEFS.forEach((t) => {
-      if (t.kingdomLevel) return;
-      const h = st[t.key];
-      if (!h) return;
-      if (h.playerIndex === pi) {
-        picks.push([t.key, W.theWorthOfATitleTheRealmHolds]);
-        return;
-      }
-      let best = 0;
-      mine.forEach((c) => {
-        try {
-          const merits: Readonly<Partial<Record<string, number>>> = _charTitleMerit(c);
-          const m = Number(merits[t.key]) || 0;
-          if (m > best) best = m;
-        } catch {
-          // a hero whose merit can't be counted counts for none
+  // B-17i2 (R-043): the standings (every holder's merit) are public from TITLES_PUBLIC_FROM_TURN, or once the game is
+  // over, as the Titles card shows them; before, the skill-based choice below
+  if ((G.turn || 1) >= TITLES_PUBLIC_FROM_TURN || !!G.gameOver) {
+    try {
+      const st = asItsGuardReadsIt(computeStandings(G).titles) ?? {};
+      const mine = theCharactersOf(G).filter((c): c is Character => c != null && c.alive && c.player === pi);
+      const picks: [string, number][] = [];
+      TITLE_DEFS.forEach((t) => {
+        if (t.kingdomLevel) return;
+        const h = st[t.key];
+        if (!h) return;
+        if (h.playerIndex === pi) {
+          picks.push([t.key, W.theWorthOfATitleTheRealmHolds]);
+          return;
         }
+        let best = 0;
+        mine.forEach((c) => {
+          try {
+            const merits: Readonly<Partial<Record<string, number>>> = _charTitleMerit(c);
+            const m = Number(merits[t.key]) || 0;
+            if (m > best) best = m;
+          } catch {
+            // a hero whose merit can't be counted counts for none
+          }
+        });
+        const ratio = h.merit > 0 ? best / h.merit : best > 0 ? 1 : 0;
+        if (ratio >= W.theShareOfItsHoldersMeritThatMakesATitleWorthChasing) picks.push([t.key, ratio]);
       });
-      const ratio = h.merit > 0 ? best / h.merit : best > 0 ? 1 : 0;
-      if (ratio >= W.theShareOfItsHoldersMeritThatMakesATitleWorthChasing) picks.push([t.key, ratio]);
-    });
-    if (picks.length) {
-      const out = picks
-        .sort((a, b) => b[1] - a[1])
-        .slice(0, W.theMostTitlesARealmChases)
-        .map((x) => x[0]);
-      cache.titles[pi] = out;
-      p._botTitles = out;
-      return out;
+      if (picks.length) {
+        const out = picks
+          .sort((a, b) => b[1] - a[1])
+          .slice(0, W.theMostTitlesARealmChases)
+          .map((x) => x[0]);
+        cache.titles[pi] = out;
+        p._botTitles = out;
+        return out;
+      }
+    } catch {
+      // standings that can't be counted leave the skill-based choice below
     }
-  } catch {
-    // standings that can't be counted leave the skill-based choice below
   }
   if (p._botTitles) {
     cache.titles[pi] = p._botTitles;

@@ -206,8 +206,9 @@ export const THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION = {
     theTacticalTheBotsAssumeOfARivalsHeroByDefault: 2,
     theElementalTheBotsAssumeOfARivalsHeroByDefault: 2,
     theMostTurnsAgoAFigureForARivalsHeroSkillsStaysInUse: 8,
-    /** B-17i2 (R-043): no report shows a rival hero's hit points; the bots' copy of him is at full health, at the
-     *  figure a hero's most was taken as when none was written (removed by R-194). */
+    /** B-17i2 (R-043): no report shows a rival hero's hit points, so the bots' copy of him is at full health at this
+     *  figure, the bots' judgement: above the 15 a fresh hero is made with, so that a bot does not count on an unknown
+     *  rival being fresh (the figure a hero's most was taken as when none was written, before R-194 removed it). */
     theHitPointsTheBotsAssumeOfARivalsHero: 20,
   },
   /** The specialists a realm's court wants, by role: how many of each (botSpecialistRoles, bots/specialists.ts) and how many heroes it keeps free of them. */
