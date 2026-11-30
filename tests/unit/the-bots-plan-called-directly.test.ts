@@ -80,8 +80,8 @@
 // one Psychic spell, two when he holds the Warlock or wears an item that raises his Psychic to 3; the march to raise
 // the fallen and the necromancer's march to the battlefield dead cast once at level 1, twice for the Warlock. Then a
 // Divine bot's king consecrates as the Consecrate order allows (Holy Sites' one more at White 3, a sea province of his
-// realm; not beside his home or a consecrated province), and an Undead bot budgets Harvest the Field at the
-// Corpse-Carters' price.
+// realm, his target only where he stands; not beside his home, the founding home even once lost, or a consecrated
+// province), and an Undead bot budgets Harvest the Field at the Corpse-Carters' price.
 import fc from 'fast-check';
 import { describe, expect, test, vi, type MockInstance } from 'vitest';
 import {
@@ -189,6 +189,7 @@ const THE_ENGINES_FUNCTIONS_CALLED_BY_NAME = {
   botAirStrike: theBotsMissions.botAirStrike,
   botAllyNear: theBotsMissions.botAllyNear,
   botConsecrateOK: theBotsMissions.botConsecrateOK,
+  botConsecrateTarget: theBotsMissions.botConsecrateTarget,
   botDuelStance: theBotsMissions.botDuelStance,
   botInfiltrateSchool: theBotsMissions.botInfiltrateSchool,
   botInfiltrateTarget: theBotsMissions.botInfiltrateTarget,
@@ -5381,6 +5382,36 @@ describe('A Divine bot consecrates as the Consecrate order allows him, and an Un
     const besideHome = aDivineRealm({});
     const theProvinces = besideHome.G['world'] as { readonly provinces: readonly Raw[] };
     expect(mayHeConsecrate({ ...besideHome, theProvince: theProvinces.provinces[10] }, 3)).toBe(false);
+  });
+
+  test("his realm's founding home lost: the home marches are the founding home's, as the turn reads them", () => {
+    const theHomeLost = aDivineRealm({}, (p) =>
+      p['id'] === 0 ? { ...p, owner: 1 } : p['id'] === 5 ? { ...p, tax: 9 } : p,
+    );
+    const theProvinces = theHomeLost.G['world'] as { readonly provinces: readonly Raw[] };
+    const mayHeHere = (id: number) => mayHeConsecrate({ ...theHomeLost, theProvince: theProvinces.provinces[id] }, 3);
+    expect([mayHeHere(1), mayHeHere(4)], 'beside the founding home; beside his richest province').toEqual([
+      false,
+      true,
+    ]);
+  });
+
+  /** Where the king walks to consecrate (within five steps): his realm's row, a sea province of it at 8 (tax 1). */
+  const theTarget = (theKingsProvince: number) => {
+    const theWorld = aDivineRealm({ consecratedProvIds: [6] }, (p) =>
+      p['id'] === 8 ? { ...p, terrain: 'sea', tax: 1 } : p,
+    );
+    const theKing = { ...theWorld.theKing, location: theKingsProvince, skills: { white: 3 } };
+    const theAnswer = fn('botConsecrateTarget')(theWorld.G, 0, theKing, 5) as { X: Raw; d: number } | null;
+    return theAnswer ? { theProvince: theAnswer.X['id'], theSteps: theAnswer.d } : null;
+  };
+
+  test('a sea province of his realm one step away: not his target (a land column cannot march into the sea), so 4', () => {
+    expect(theTarget(7)).toEqual({ theProvince: 4, theSteps: 3 });
+  });
+
+  test('a sea province of his realm where he stands: his target, no step to take', () => {
+    expect(theTarget(8)).toEqual({ theProvince: 8, theSteps: 0 });
   });
 
   /** An Undead realm's necromancer in a province of his realm that holds a battle's graves, with the ledger given. */

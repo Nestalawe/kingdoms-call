@@ -422,13 +422,15 @@ export function botConsecrateOK(G: GameState, pi: number, c: Character, X: Provi
     }).refused === null
   );
 }
-// The richest consecratable owned province within `maxD` hops of the king (through own land). {X,d} or null.
+// The richest consecratable owned province within `maxD` hops of the king through his realm's land, or the sea province
+// he stands in (a land column can't march into the sea, so a sea province is a target only where he is). {X,d} or null.
 export function botConsecrateTarget(G: GameState, pi: number, c: Character, maxD: number) {
   const P = G.world.provinces[c.location];
   if (!P) return null;
   let best: { readonly X: Province; readonly d: number; readonly sc: number } | null = null;
   for (const X of theProvincesOf(G)) {
     if (!X || !botConsecrateOK(G, pi, c, X)) continue;
+    if (X.terrain === 'sea' && X.id !== P.id) continue;
     const d = X.id === P.id ? 0 : botPathLen(G, pi, P, X.id, false);
     if (d == null || d > maxD) continue;
     const sc =
