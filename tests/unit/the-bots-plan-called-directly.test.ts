@@ -1898,7 +1898,7 @@ describe("The strategy's helpers on what no matrix game hands them (P1-10b41)", 
       results([
         () => fn('botGarrisonType')({}),
         () => {
-          // a garrison of a type the table doesn't price: the order charges 2g, its wage 2g (KD-447: the bot read 1g)
+          // a garrison of a type the table doesn't price: the order charges 2g, as its wage
           const prov = aProvince({ armyTypes: ['Strange Garrison'] });
           const L = aLedger();
           return [
@@ -2014,10 +2014,10 @@ describe("The strategy's helpers on what no matrix game hands them (P1-10b41)", 
       '[null,[{"action":"recruit","target":"Strange Garrison|1,to:garrison","extra":"","desc":"Garrison undefined (1)"},{"budget":38,"upkeep":2,"upkeepCap":40,"recruitedByProv":{"0":{"Strange Garrison":1}}}],{"id":1,"location":0},{"action":"recruit","target":"Shieldwall Levies|,Archers","extra":"","desc":"Recruit 2 units"},{"action":"recruit","target":"Shieldwall Levies|2,to:4","extra":"","desc":"Recruit 2 units"},[["Galleon Fleet|1","Strange Levies|3","Shieldwall Levies|3"],{"budget":25,"upkeep":15,"upkeepCap":40,"recruitedByProv":{"0":{"Galleon Fleet":1,"Strange Levies":1,"Shieldwall Levies":1}}}],[["Galleon Fleet|1","Shieldwall Levies|1"],{"budget":35,"upkeep":5,"upkeepCap":40,"recruitedByProv":{"0":{"Galleon Fleet":1,"Shieldwall Levies":1}},"diag":{"calls":1,"tokens":1}}],[["Eagle Riders|1","Shieldwall Levies|1"],{"budget":34,"upkeep":6,"upkeepCap":40,"recruitedByProv":{"0":{"Eagle Riders":1,"Shieldwall Levies":1}}}],[[],{"budget":0,"upkeep":0,"upkeepCap":40,"recruitedByProv":{"0":{}}}],[[],{"budget":40,"upkeep":0,"upkeepCap":0,"recruitedByProv":{"0":{}}}],[["Galleon Fleet|1"],{"budget":37,"upkeep":3,"upkeepCap":40,"recruitedByProv":{"0":{"Galleon Fleet":1}}}],[],[{"action":"hire","target":"2","extra":"","desc":"Hire undefined"},{"budget":38,"upkeep":2,"upkeepCap":40,"recruitedByProv":{},"hired":{}}],[],["Mountain Guns","Strange Levies"],["Shieldwall Levies"],["Shieldwall Levies"],null,{"action":"practice","target":"druid","extra":"","desc":"Practice Druid (lead the host cleanly)"}]',
     );
   });
-  // KD-447: a bot's recruit costs it the price the Recruit Armies order charges (its realm's discoveries, and a Druid 6
-  // recruiter's half for a beast), and the wage the company then draws; on the base it priced each at the table's
-  // price, so it bought fewer than its chest allowed. Each case: the recruit tokens, then the chest and the upkeep left.
-  test("a bot's recruits cost it the order's price and the company's wage (KD-447)", () => {
+  // A bot's recruit costs it the price the Recruit Armies order charges (its realm's discoveries, and a Druid 6
+  // recruiter's half for a beast), and the wage the company then draws; at the table's price it would buy fewer than
+  // its chest allows. Each case: the recruit tokens, then the chest and the upkeep left.
+  test("a bot's recruits cost it the order's price and the company's wage", () => {
     const muster = (
       realm: Record<string, unknown>,
       armyTypes: string[],

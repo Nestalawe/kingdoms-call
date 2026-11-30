@@ -275,7 +275,7 @@ export function realmRecruitCost(
 }
 /** The price the Recruit Armies order charges for one company of a type: the type's price, cut by the realm's
  *  discoveries (realmRecruitCost), then halved (rounded down) for a beast when the hero who gives the order holds
- *  Druid 6. The order charges it, and the bots plan their recruits with it (KD-447). */
+ *  Druid 6. The order charges it, and the bots plan their recruits with it. */
 export function thePriceTheRecruitOrderChargesForACompany(
   theRealm: ARealmAsTheDiscoveriesReadIt | null | undefined,
   theRecruiter: Parameters<typeof perkTier>[0],

@@ -534,7 +534,7 @@ export const BOT_NAV_CAP_FRAC =
   BOT_AIR_CAP_FRAC = THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.gold.theShareOfTheWageCeilingTheSkyGeneralsHostMayTake,
   BOT_NAV_CAP_MIN = THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.gold.theLeastWagesTheAdmiralsFleetMayTake,
   BOT_AIR_CAP_MIN = THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.gold.theLeastWagesTheSkyGeneralsHostMayTake;
-// A recruit's price comes out of the chest and its wage onto the upkeep (KD-447: the price the Recruit Armies order
+// A recruit's price comes out of the chest and its wage onto the upkeep (the price the Recruit Armies order
 // charges, thePriceTheRecruitOrderChargesForACompany, can be less than the wage; a hero's hire is one sum for both).
 export function botCanAfford(L: ABotRealmsSpending, thePrice: number, theWage: number = thePrice) {
   return L.budget >= thePrice && L.upkeep + theWage <= L.upkeepCap;
