@@ -16,6 +16,11 @@ import { ARMY_SPEED_MASTER, SKILL_LABELS } from '../army-tables.ts';
 import { unitBaseStrength } from '../rules-on-plain-values/unit-types-and-base-strength.ts';
 import { heroHireWage } from '../rules-on-plain-values/alignments-and-a-wandering-heros-hire-wage.ts';
 import { wildHuntPrice } from '../items/tiers-and-hoards.ts';
+import { whyAKingMayNotConsecrateAProvince } from '../rules-on-plain-values/the-company-a-call-to-arms-musters-a-blood-offerings-companies-and-a-consecrations-checks.ts';
+import { theConsecrationsAKingMayHold } from '../heroes/fame-and-consecration.ts';
+import { theCorpseCartersPriceForARealm } from '../realms/the-corpse-carters-price-for-a-realm.ts';
+import { homeProvinceIdFor } from '../grand-design.ts';
+import { getNeighborsP } from '../world/map-helpers.ts';
 import { consecratedIds } from '../world/the-marks-on-a-province-consecrated-ground-terror-and-enslave.ts';
 import { getFlyCapability } from '../rules-on-plain-values/units-that-fly-sail-or-can-be-carried-through-the-air.ts';
 import { itemSlot, itemUsableBy } from '../rules-on-plain-values/items-slots-races-and-who-may-use-them.ts';
@@ -391,32 +396,31 @@ export function botInfiltrateOrders(
 // Until now no bot ever used its alignment's signature order. Each helper returns a pre-order (or null)
 // for the character standing in `P`, spending through the turn ledger where gold is involved. One
 // signature pre-order per character per turn; the engine's own once-per-turn rules still apply.
+/** May the bot's king consecrate X, the province he would stand in? The Consecrate order's own checks
+ *  (whyAKingMayNotConsecrateAProvince) on the facts the turn hands them: his realm's province, out of its home marches,
+ *  not consecrated already and beside no consecrated province, and fewer held than his White and his realm's
+ *  discoveries allow (theConsecrationsAKingMayHold: Holy Sites' +1). Every fact is his own realm's. */
 export function botConsecrateOK(G: GameState, pi: number, c: Character, X: Province | null | undefined) {
   const pl = theRealmsOf(G)[pi];
-  // a realm of Consecrate's creed (its row, P1-19bb7)
-  if (
-    !aRealmOfThisCreedMayGiveTheAlignmentOrder(THE_ALIGNMENT_ORDERS.consecrate, pl?.alignment) ||
-    !c.isKing ||
-    X?.owner !== pi ||
-    X.terrain === 'sea'
-  )
+  // a realm of Consecrate's creed (its row, P1-19bb7), and its king
+  if (!X || !aRealmOfThisCreedMayGiveTheAlignmentOrder(THE_ALIGNMENT_ORDERS.consecrate, pl?.alignment) || !c.isKing)
     return false;
-  const home = botHomeId(G, pi);
-  if (X.id === home) return false;
-  const H = home != null ? G.world.provinces[home] : null;
-  if (H) {
-    for (let i = 0; i < 6; i++) {
-      const N = botNeighbourProv(G, H, i);
-      if (N?.id === X.id) return false;
-    }
-  }
-  const list = consecratedIds(pl);
-  if (list.includes(X.id)) return false;
-  for (let i = 0; i < 6; i++) {
-    const N = botNeighbourProv(G, X, i);
-    if (N && list.includes(N.id)) return false;
-  }
-  return list.length < (Number(asItsGuardReadsIt(c.skills)?.white) || 0);
+  const theProvincesBeside = (p: Province) =>
+    getNeighborsP(p, G.world.cols, G.world.rows, G.world.provinces).map((x) => x.id);
+  return (
+    whyAKingMayNotConsecrateAProvince({
+      theProvinceId: X.id,
+      itIsHisRealms: X.owner === pi,
+      theHomeMarches: () => {
+        const theHomeId = homeProvinceIdFor(G, pi);
+        const theHome = theHomeId != null ? G.world.provinces[theHomeId] : null;
+        return { theHomeId, theProvincesBesideIt: theHome ? theProvincesBeside(theHome) : [] };
+      },
+      theConsecrated: () => consecratedIds(pl),
+      theProvincesBesideIt: () => theProvincesBeside(X),
+      theConsecrationsHeMayHold: () => theConsecrationsAKingMayHold(c, pl),
+    }).refused === null
+  );
 }
 // The richest consecratable owned province within `maxD` hops of the king (through own land). {X,d} or null.
 export function botConsecrateTarget(G: GameState, pi: number, c: Character, maxD: number) {
@@ -481,10 +485,10 @@ export function botSignaturePre(
   }
   // Druidic and Evil: no signature order since 2026-10-12 (Toby item 22: Awaken the Wild and Call from the Pit removed).
   if (aRealmOfThisCreedMayGiveTheAlignmentOrder(THE_ALIGNMENT_ORDERS['harvest-the-field'], pl.alignment)) {
-    // HARVEST THE FIELD: raise a grave for 2g (a necromancer keeps it)
+    // HARVEST THE FIELD: raise a grave at the corpse-carters' price (a necromancer keeps it)
     if ((Number(sk.necromancy) || 0) < 1 || !botSees(G, pi, P.id) || !(asItsGuardReadsIt(P.battleGraves) ?? []).length)
       return null;
-    const thePrice = THE_ALIGNMENT_ORDERS['harvest-the-field'].theNumbers.thePrice.value;
+    const thePrice = theCorpseCartersPriceForARealm(pl); // the order's price: its row's, less Corpse-Carters' cut
     if (L.budget < thePrice) return null;
     L.budget -= thePrice;
     L.upkeep += 1;

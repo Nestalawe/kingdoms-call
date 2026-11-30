@@ -5274,3 +5274,91 @@ describe("A rival hero as the bot's realm last saw him (B-17k1, R-043)", () => {
     expect(theOpenings(5), 'crowned last turn').toEqual(theOpenings(undefined));
   });
 });
+
+// ── A Divine bot's Consecration and an Undead bot's Harvest, as their orders allow them (KD-173, KD-458, KD-459) ───────
+describe('A Divine bot consecrates as the Consecrate order allows him, and an Undead bot pays the Harvest price (KD-173)', () => {
+  /** One row of eleven provinces, all realm 0's: its home is 0 (beside it 1 and 10), and its Divine king stands in 8. */
+  const aDivineRealm = (theRealm: Record<string, unknown>, theProvinces: (p: Raw) => Raw = (p) => p) => {
+    const theProvinces_: Raw[] = Array.from({ length: 11 }, (_, i) =>
+      theProvinces({ id: i, row: 0, col: i, owner: 0, terrain: 'plains', name: `Vale ${String(i)}`, tax: 2 }),
+    );
+    const theKing: Raw = { id: 1, name: 'Aldric', player: 0, alive: true, isKing: true, location: 8, skills: {} };
+    const G: Raw = {
+      turn: 6,
+      relations: {},
+      players: [{ gold: 20, alignment: 'Divine', homeProvinceId: 0, consecratedProvIds: [], ...theRealm }],
+      turnOrders: {},
+      world: { cols: 11, rows: 1, provinces: theProvinces_ },
+      characters: [theKing],
+    };
+    return { G, theKing, theProvince: theProvinces_[8] };
+  };
+  const mayHeConsecrate = (theWorld: ReturnType<typeof aDivineRealm>, white: number) =>
+    fn('botConsecrateOK')(theWorld.G, 0, { ...theWorld.theKing, skills: { white } }, theWorld.theProvince);
+  const holySites = [{ id: 'ad03' }];
+
+  test('White 3, three consecrated: as many as his White allows, so no fourth', () => {
+    expect(mayHeConsecrate(aDivineRealm({ consecratedProvIds: [2, 4, 6] }), 3)).toBe(false);
+  });
+
+  test('White 3, three consecrated and Holy Sites (+1 at White 3): a fourth', () => {
+    expect(mayHeConsecrate(aDivineRealm({ consecratedProvIds: [2, 4, 6], discoveries: holySites }), 3)).toBe(true);
+  });
+
+  test('White 2 and Holy Sites (needs White 3): two consecrated, so no third', () => {
+    expect(mayHeConsecrate(aDivineRealm({ consecratedProvIds: [2, 4], discoveries: holySites }), 2)).toBe(false);
+  });
+
+  test('a sea province of his realm: the order refuses none, so he may consecrate it', () => {
+    const atSea = aDivineRealm({}, (p) => (p['id'] === 8 ? { ...p, terrain: 'sea' } : p));
+    expect(mayHeConsecrate(atSea, 1)).toBe(true);
+  });
+
+  test('beside a consecrated province, or beside his home: refused, as the order refuses it', () => {
+    expect(mayHeConsecrate(aDivineRealm({ consecratedProvIds: [7] }), 3)).toBe(false);
+    const besideHome = aDivineRealm({});
+    const theProvinces = besideHome.G['world'] as { readonly provinces: readonly Raw[] };
+    expect(mayHeConsecrate({ ...besideHome, theProvince: theProvinces.provinces[10] }, 3)).toBe(false);
+  });
+
+  /** An Undead realm's necromancer in a province of his realm that holds a battle's graves, with the ledger given. */
+  const aHarvest = (theRealm: Record<string, unknown>, theBudget: number) => {
+    const theProvince: Raw = {
+      id: 0,
+      row: 0,
+      col: 0,
+      owner: 0,
+      terrain: 'plains',
+      name: 'Barrowmere',
+      tax: 2,
+      battleGraves: [{ type: 'Footmen', turn: 5 }],
+    };
+    const theNecromancer: Raw = {
+      id: 1,
+      name: 'Morvane',
+      player: 0,
+      alive: true,
+      location: 0,
+      skills: { necromancy: 1 },
+    };
+    const G: Raw = {
+      turn: 6,
+      relations: {},
+      players: [{ gold: 20, alignment: 'Undead', homeProvinceId: 0, ...theRealm }],
+      turnOrders: {},
+      world: { cols: 1, rows: 1, provinces: [theProvince] },
+      characters: [theNecromancer],
+    };
+    const theLedger: Raw = { budget: theBudget, upkeep: 0 };
+    const theOrder = fn('botSignaturePre')(G, 0, theNecromancer, theProvince, theLedger) as Raw | null;
+    return { theOrder: theOrder?.['action'] ?? null, theBudgetLeft: theLedger['budget'] };
+  };
+
+  test("Harvest the Field at its row's price (2g): 1g in the ledger is not enough", () => {
+    expect(aHarvest({}, 1)).toEqual({ theOrder: null, theBudgetLeft: 1 });
+  });
+
+  test('Corpse-Carters (2g less): the harvest costs nothing, so 1g is enough and stays in the ledger', () => {
+    expect(aHarvest({ discoveries: [{ id: 'az06' }] }, 1)).toEqual({ theOrder: 'harvest_field', theBudgetLeft: 1 });
+  });
+});
