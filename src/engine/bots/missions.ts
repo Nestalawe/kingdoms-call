@@ -52,6 +52,7 @@ import {
   botTargetDefence,
   botTurnCache,
   botVisibleCharsIn,
+  botMapAsKnown,
 } from './intel.ts';
 import { botSeaCap } from './war.ts';
 import {
@@ -1661,15 +1662,20 @@ export function botMasteryPre(
       const N = botNeighbourProv(G, P, i);
       if (N) cand.push(N);
     }
+    // the waters and their holder as the realm's own map gives them (R-043)
+    const theMap = botMapAsKnown(G, pi);
     const sea = cand
-      .filter(
-        (N) =>
-          N.terrain === 'sea' &&
-          N.owner != null &&
-          N.owner !== pi &&
-          botRelationRaw(G, pi, N.owner) === THE_STATES_TWO_REALMS_STAND_IN.atWar &&
-          N._blockadeTurn !== G.turn,
-      )
+      .filter((N) => {
+        const shown = theMap[N.id];
+        const holder = shown?.owner;
+        return (
+          shown?.terrain === 'sea' &&
+          holder != null &&
+          holder !== pi &&
+          botRelationRaw(G, pi, holder) === THE_STATES_TWO_REALMS_STAND_IN.atWar &&
+          N._blockadeTurn !== G.turn
+        );
+      })
       .sort((a, b) => (b.tax || 0) - (a.tax || 0))[0];
     if (sea) return { action: 'blockade', target: String(sea.id), extra: '', desc: 'Blockade ' + sea.name };
   }
@@ -2064,17 +2070,19 @@ export function botRunSlayerSchool(G: GameState, pi: number, roles: ABotRealmsRo
         if (X == null) continue;
         if (!(free[p0] || helper[p0])) continue;
         const PX = G.world.provinces[X];
-        if (!PX || PX.terrain === 'sea') continue;
+        // its land and holder as the realm's own map gives them (R-043)
+        const shownPX = botMapAsKnown(G, pi)[X];
+        if (!PX || shownPX?.terrain == null || shownPX.terrain === 'sea') continue;
         // our own ground; or ground the KING's march takes this year — the slayer follows him there and arrives
         // a phase after the king, never into the fight (an enemy province is never on an unarmed path anyway)
         const arrive = locs.indexOf(X);
-        if (PX.owner !== pi && !(m.isKing && (PX.owner == null || PX.owner === pi))) continue;
+        if (shownPX.owner !== pi && !(m.isKing && (shownPX.owner == null || shownPX.owner === pi))) continue;
         const path =
           X === Ps.id
             ? []
             : botPathDirs(G, pi, Ps, X, Math.min(p0, theSlayerSchool.theMostStepsASlayerWalksToALesson), true);
         if (!path || path.length > p0 || path.length > theSlayerSchool.theMostStepsASlayerWalksToALesson) continue; // lessons within a few hops — a slayer is not drawn off to the front
-        if (PX.owner !== pi && X !== Ps.id && path.length < arrive + 1) continue;
+        if (shownPX.owner !== pi && X !== Ps.id && path.length < arrive + 1) continue;
         const lv: Partial<Record<string, number>> = { ...asItsGuardReadsIt(sl.skills) };
         const plan: ALesson[] = [];
         for (let q = path.length; q < THE_ORDERS_A_HERO_GIVES_IN_A_SEASON; q++) {
@@ -2135,8 +2143,10 @@ export function botRunSlayerSchool(G: GameState, pi: number, roles: ABotRealmsRo
           if (N) kEnd = N;
         }
       }
-      if (!kEnd || kEnd.terrain === 'sea' || kEnd.id === sl.location) return;
-      if (!(kEnd.owner === pi || kEnd.owner == null)) return;
+      // where the king will stand: its land and holder as the realm's own map gives them (R-043)
+      const shownKEnd = kEnd ? botMapAsKnown(G, pi)[kEnd.id] : undefined;
+      if (!kEnd || shownKEnd?.terrain == null || shownKEnd.terrain === 'sea' || kEnd.id === sl.location) return;
+      if (!(shownKEnd.owner === pi || shownKEnd.owner == null)) return;
       const path = botPathDirs(
         G,
         pi,
@@ -2147,7 +2157,7 @@ export function botRunSlayerSchool(G: GameState, pi: number, roles: ABotRealmsRo
       );
       if (!path?.length || path.length > THE_ORDERS_A_HERO_GIVES_IN_A_SEASON) return;
       const kArr = !kl.includes(kEnd.id) ? THE_ORDERS_A_HERO_GIVES_IN_A_SEASON : kl.indexOf(kEnd.id);
-      if (kEnd.owner !== pi && path.length < Math.min(THE_ORDERS_A_HERO_GIVES_IN_A_SEASON, kArr + 1)) return;
+      if (shownKEnd.owner !== pi && path.length < Math.min(THE_ORDERS_A_HERO_GIVES_IN_A_SEASON, kArr + 1)) return;
       const solo = botSlayerTrainSkill(sl);
       const out: PhaseOrder[] = path.map((d) => aMoveOrderOnThePath(d, 'Join ' + king.name + ' for training'));
       while (out.length < THE_ORDERS_A_HERO_GIVES_IN_A_SEASON)
