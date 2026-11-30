@@ -1018,7 +1018,7 @@ export function theShareARealmsDiscoveriesMapAroundAnExplorer(
 }
 
 /** The runner of "orderValidity: a realm's discoveries waive the hiring ban" (resolveHireHeroOrder, resolveBrokerOrder,
- *  the Charm, and playerView's wages for the report): whether any of the hiring realm's effects waives it. */
+ *  the Charm, playerView's wages for the report, and the bots' hires): whether any of the hiring realm's effects waives it. */
 export function doARealmsDiscoveriesWaiveTheHiringBan(
   theRealm: ARealmAsTheDiscoveriesReadIt | null | undefined,
 ): boolean {

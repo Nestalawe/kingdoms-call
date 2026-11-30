@@ -129,7 +129,7 @@ effects are in `src/engine/rules/discoveries/`, a file per group of stages.
 **The recruits and the realm's works** (P1-19ae, `discoveries/a-realms-discoveries-in-its-recruits-and-its-works.ts`):
 
 - `orderValidity`'s **a realm's discoveries waive the hiring ban** (Diplomatic Protocols, `alignmentHire`): yes or no.
-  Asked by the Hire Hero order, the Broker, the Charm, and `playerView` for the wages the report quotes: one rule.
+  Asked by the Hire Hero order, the Broker, the Charm, `playerView` for the wages the report quotes, and the bots' hires: one rule.
 - `orderOutcome`'s **… add to the consecrations a crown may hold** (`consecrate`; Consecrate): handed the consecrator's
   White skill. It returns its `cap` if he has the White its row needs (a row's 0, or none, is read as 1, as before).
 - **… raise a call to arms' quality** (Muster Rolls, `ctaQuality`): the quality and its chance, as the row writes them.
