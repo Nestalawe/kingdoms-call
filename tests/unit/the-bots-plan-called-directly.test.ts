@@ -74,7 +74,8 @@
 // Then a rival hero as the bot's realm last saw him (B-17k1, R-043): its note on a general killed unseen stands until it
 // has word of his death (his grave in the graveyard: one back from the dead is alive to it again); a hex, a shadow, a
 // hunt, a duel's stance, a remembered host and the assumed copy go by the note; a bot is at war with a realm whose king
-// fell unseen until it is beaten; a rival's new heir is no opening for a war.
+// fell unseen until it is beaten; a rival's new heir is no opening for a war; an ally's note on a common foe is not
+// copied into its own (B-17k3).
 import fc from 'fast-check';
 import { describe, expect, test, vi, type MockInstance } from 'vitest';
 import {

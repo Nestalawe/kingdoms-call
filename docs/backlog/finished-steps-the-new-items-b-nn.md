@@ -165,6 +165,7 @@ built early as Run A's overflow, B-17ap, B-17ar, and Run B's parts as they finis
 - B-17j1: #928 The bots plan their routes on their own realm's map (a province the realm has never seen is not crossed; one it remembers, as it last saw it)
 - B-17k1: #929 The bots plan from their realm's last report of a rival hero (where it last placed him and his host then; fallen once it has word; a rival beaten by its mark)
 - B-17k2: #930 The bots plan their wars and treaties from their own realm's diplomacy (no account of two other realms' alliances and wars, as a maintainer answered on 30 November)
+- B-17k3: #931 Each bot plans from its own realm's notes (an ally's notes on a common foe are not copied in, and an ally's battles out of its sight are not heard, as a maintainer answered on 30 November)
 
 ## The other new items
 
