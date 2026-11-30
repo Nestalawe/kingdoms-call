@@ -167,6 +167,7 @@ built early as Run A's overflow, B-17ap, B-17ar, and Run B's parts as they finis
 - B-17k2: #930 The bots plan their wars and treaties from their own realm's diplomacy (no account of two other realms' alliances and wars, as a maintainer answered on 30 November)
 - B-17k3: #931 Each bot plans from its own realm's notes (an ally's notes on a realm it is at war with are not copied in, and an ally's battles out of its own sight are not heard, as a maintainer answered on 30 November)
 - B-17at: #940 The answers of 1 December into their homes (R-195; B-17au and B-17av; the rows they unblock placed)
+- B-17j3: #942 The bots choose where to march from their own realm's map (a never-mapped province is no target)
 
 ## The other new items
 
