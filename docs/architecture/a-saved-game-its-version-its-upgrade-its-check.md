@@ -103,12 +103,13 @@ the turn reads it.
   most ten, then a count; `src/views/prose/what-the-saves-check-found-in-words.ts`). The known list
   (`THE_KNOWN_LEAKS_A_TURN_STILL_RUNS_ON`) holds the known leaks of a battle's marks (a garrison company's
   `_tempStrReduction`, `_archeryRed`, `_died` and `_fromGarrison`; a hero's `_slainBy`), each naming its known defect
-  or, once fixed, the older saves that may still hold it; each leak's fix removes its entry or names the older saves. On a known place the turn runs, and, as before the stop, its end tells the GM in
-  one line of the GM's log, which no realm reads (`[Save check] The saved game holds 1 thing …, and the turn ran on it
-  as it was. …`); `resolveTurn` returns the list, and the shell's message says the same, and shows it again once the
-  page has refreshed the game. `resolveTurn` itself still checks and tells, never stops: the tests' staged worlds aren't
-  whole saves, and the balance matrix fails a game on any place (its own list lets no leak through) and on a turn the
-  stop refuses. A special's damaging `dmg` range with no `dmgW`, which version 2 leaves, stops the turn, as do the old shapes no step
+  or, once fixed, the older saves that may still hold it; each leak's fix removes its entry or names the older saves. On
+  a known place the turn runs, and, as before the stop, its end tells the GM in one line of the GM's log, which no realm
+  reads (`[Save check] The saved game holds 1 thing …, and the turn ran on it as it was. …`); `resolveTurn` returns the
+  list, and the shell's message says the same, and shows it again once the page has refreshed the game. `resolveTurn`
+  itself still checks and tells, never stops: the tests' staged worlds aren't whole saves, and the balance matrix fails
+  a game on any place (its own list lets no leak through) and on a turn the stop refuses. A special's damaging `dmg`
+  range with no `dmgW`, which version 2 leaves, stops the turn, as do the old shapes no step
   can mend (a hero's `_speedBonus`, an item's `_spent`, a claim with no `thrPct`, a grave's `armies`): since P1-15f9 no
   reader of the turn reads them. A save that
   isn't a game in play (no provinces, no realms, no list of heroes: the new game's settings before Turn 0) is refused
