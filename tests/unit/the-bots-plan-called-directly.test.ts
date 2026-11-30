@@ -77,7 +77,9 @@
 // fell unseen until it is beaten; a rival's new heir is no opening for a war; an ally's note on a common foe is not
 // copied into its own (B-17k3).
 // Then a bot caster's casts in a school as the Cast Spell order counts them (R-123): a Psychic 1 caster plans
-// one Psychic spell, two when he holds the Warlock or wears an item that raises his Psychic to 3.
+// one Psychic spell, two when he holds the Warlock or wears an item that raises his Psychic to 3. Then a Divine bot's
+// king consecrates as the Consecrate order allows (Holy Sites' one more at White 3, a sea province of his realm; not
+// beside his home or a consecrated province), and an Undead bot budgets Harvest the Field at the Corpse-Carters' price.
 import fc from 'fast-check';
 import { describe, expect, test, vi, type MockInstance } from 'vitest';
 import {
@@ -5275,8 +5277,8 @@ describe("A rival hero as the bot's realm last saw him (B-17k1, R-043)", () => {
   });
 });
 
-// ── A Divine bot's Consecration and an Undead bot's Harvest, as their orders allow them (KD-173, KD-458, KD-459) ───────
-describe('A Divine bot consecrates as the Consecrate order allows him, and an Undead bot pays the Harvest price (KD-173)', () => {
+// ── A Divine bot's Consecration and an Undead bot's Harvest, as their orders allow them ─────────────────────────────
+describe('A Divine bot consecrates as the Consecrate order allows him, and an Undead bot pays the Harvest price', () => {
   /** One row of eleven provinces, all realm 0's: its home is 0 (beside it 1 and 10), and its Divine king stands in 8. */
   const aDivineRealm = (theRealm: Record<string, unknown>, theProvinces: (p: Raw) => Raw = (p) => p) => {
     const theProvinces_: Raw[] = Array.from({ length: 11 }, (_, i) =>
