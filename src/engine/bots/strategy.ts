@@ -55,15 +55,7 @@ import {
   theWeightsOfThisKindABotOfThisAlignmentReads,
 } from './the-weights-of-the-bots-first-version-what-a-unit-of-each-kind-of-result-is-worth.ts';
 import type { ABotRealmsLedger, ABotRealmsRoles, ABotRealmsSpending, TheBotLedgersTally } from './intel.ts';
-import type {
-  Army,
-  BotIntelHero,
-  Character,
-  GameState,
-  Grave,
-  Province,
-  ProvinceFeature,
-} from '../../schemas/saved-game-state.ts';
+import type { Army, Character, GameState, Grave, Province, ProvinceFeature } from '../../schemas/saved-game-state.ts';
 import { aCopyMadeThroughJson } from '../rules-on-plain-values/a-copy-made-through-json-and-typed-as-its-original.ts';
 import { asItsGuardReadsIt } from '../rules-on-plain-values/a-guarded-value-read-as-it-is-and-a-skill-held-above-nothing.ts';
 
@@ -90,11 +82,6 @@ type TheDuelSkillsAndTheirLevels = [
   readonly [string, number],
 ];
 /** A fallen hero's skills, as the raising totals them (a `{}` for none keeps `Object.values` typed). */
-/** What an ally's records of rival heroes are copied into (botUpdateIntel): by kind, ours and theirs. */
-type TheRecordsAnAllyShares = [
-  readonly [string, Partial<Record<string, BotIntelHero>>, Partial<Record<string, BotIntelHero>> | undefined],
-  readonly [string, Partial<Record<string, BotIntelHero>>, Partial<Record<string, BotIntelHero>> | undefined],
-];
 function theSkillsOfTheGrave(g: Grave): Grave['skills'] {
   return asItsGuardReadsIt(g.skills) ?? {};
 }
@@ -1621,29 +1608,7 @@ export function botUpdateIntel(G: GameState, pi: number) {
       if (turn - rec.turn > theReach.theTurnsANoteOnAnEnemyCharacterIsKept) delete M[k];
     });
   });
-  // review II A10: allied realms exchange reports — what an ally saw this turn is copied in (never overwriting fresher news)
-  (asItsGuardReadsIt(G.players) ?? []).forEach((a, j) => {
-    if (
-      j === pi ||
-      !asItsGuardReadsIt(a) ||
-      !a._botIntel ||
-      botRelationRaw(G, pi, j) !== THE_STATES_TWO_REALMS_STAND_IN.allied
-    )
-      return;
-    const theRecords: TheRecordsAnAllyShares = [
-      ['generals', I.generals, a._botIntel.generals],
-      ['heroes', I.heroes, a._botIntel.heroes],
-    ];
-    theRecords.forEach(([, mine, theirs]) => {
-      const told = theirs ?? {};
-      Object.keys(told).forEach((k) => {
-        const r = told[k];
-        if (!r || r.player === pi || botRelationRaw(G, pi, r.player) !== THE_STATES_TWO_REALMS_STAND_IN.atWar) return;
-        const had = mine[k];
-        if (!had || had.turn < r.turn) mine[k] = { ...r };
-      });
-    });
-  });
+  // R-043 (B-17k3): the notes are the realm's own; an ally's notes on a common foe are not copied in
   return I;
 }
 export function botEnemyIntel(G: GameState, pi: number) {

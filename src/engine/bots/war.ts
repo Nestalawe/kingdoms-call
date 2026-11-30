@@ -174,14 +174,10 @@ export function noteRealmBattle(
   H._battleNews = kept;
   kept.push({ t, p: provId, a: atk, d: def, w: won ? 1 : 0, al: Number(atkLost) || 0, dl: Number(defLost) || 0 });
 }
-// News of a battle reaches realm pi if it or an ally fought in it, or it can see the field.
+// News of a battle reaches realm pi if it fought in it, or it can see the field (R-043, B-17k3: an ally's battle out
+// of its sight is not its news).
 export function botHeardBattle(G: GameState, pi: number, x: ABattlesNews) {
   if (x.a === pi || x.d === pi) return true;
-  if (
-    botRelationRaw(G, pi, x.a) === THE_STATES_TWO_REALMS_STAND_IN.allied ||
-    botRelationRaw(G, pi, x.d) === THE_STATES_TWO_REALMS_STAND_IN.allied
-  )
-    return true;
   return x.p != null && botSees(G, pi, x.p);
 }
 export function botOwnPower(G: GameState, pi: number) {

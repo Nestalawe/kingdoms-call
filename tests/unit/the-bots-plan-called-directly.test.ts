@@ -1862,6 +1862,7 @@ describe("The strategy's helpers on what no matrix game hands them (P1-10b41)", 
         () => fn('botHasMetPlayers')({ turn: 2 }, 0),
         () => fn('botEnemyIntel')({}, 0),
         () => fn('botUpdateIntel')({ turn: 4, players: [{}] }, 0),
+        // an ally's note on a common foe's general is not copied into the realm's own notes (R-043, B-17k3)
         () =>
           fn('botUpdateIntel')(
             {
@@ -1881,7 +1882,7 @@ describe("The strategy's helpers on what no matrix game hands them (P1-10b41)", 
         () => fn('botAssumedChar')({ players: [{}] }, 0, { id: 3, player: 1, items: [{ name: 'a ring' }] }),
       ]),
     ).toBe(
-      '[false,false,true,false,true,0,0,1,0,12,0,0,0,0,{"force":0,"value":0,"hasKing":false,"units":0},{"force":0,"value":50,"hasKing":true,"units":0},[],false,false,[],[{"g":{"id":5,"player":0,"location":3,"skills":{"melee":2}},"loc":3,"val":2},{"g":{"id":4,"player":0,"location":2},"loc":2,"val":0}],false,{"generals":{},"heroes":{}},{"generals":{},"heroes":{}},{"generals":{"7":{"turn":3,"player":2,"units":2}},"heroes":{}},{"id":3,"player":1,"items":[],"skills":{"melee":3,"archery":2,"tactical":2,"elemental":2},"maxHp":20,"hp":20,"temper":"","armies":[],"alive":true}]',
+      '[false,false,true,false,true,0,0,1,0,12,0,0,0,0,{"force":0,"value":0,"hasKing":false,"units":0},{"force":0,"value":50,"hasKing":true,"units":0},[],false,false,[],[{"g":{"id":5,"player":0,"location":3,"skills":{"melee":2}},"loc":3,"val":2},{"g":{"id":4,"player":0,"location":2},"loc":2,"val":0}],false,{"generals":{},"heroes":{}},{"generals":{},"heroes":{}},{"generals":{},"heroes":{}},{"id":3,"player":1,"items":[],"skills":{"melee":3,"archery":2,"tactical":2,"elemental":2},"maxHp":20,"hp":20,"temper":"","armies":[],"alive":true}]',
     );
   });
   test('the musters, a garrison, a hire and the kinds a province raises, with lists and fields missing', () => {
@@ -4364,18 +4365,18 @@ describe("The bots' relations read the content's states (B-06au, B-06av)", () =>
       'null: false',
     ]);
   });
-  test('a battle an ally fought is heard, on either side, and a battle of a realm at war or at peace is not', () => {
+  test("a battle between two other realms out of the realm's sight is not heard, whether an ally fought in it or not (R-043, B-17k3)", () => {
     const news = (a: number, d: number) => ({ a, d, p: null, w: true, t: 3 });
     expect(byState((s) => fn('botHeardBattle')(aWorld(s), 0, news(1, 2)))).toEqual([
       'enemy: false',
-      'allied: true',
+      'allied: false',
       'neutral: false',
       'null: false',
     ]);
     expect(
       byState((s) => fn('botHeardBattle')(aWorld(s), 0, news(2, 1))),
-      'the ally defending',
-    ).toEqual(['enemy: false', 'allied: true', 'neutral: false', 'null: false']);
+      'realm 1 defending',
+    ).toEqual(['enemy: false', 'allied: false', 'neutral: false', 'null: false']);
   });
   test("a province on the edge borders a foe's ground or ground no realm holds, and not an ally's or a Neutral's", () => {
     const G = (s: string | null) => aWorld(s, { world: { provinces: aRow([0, 1, 0]) } });
@@ -4999,6 +5000,30 @@ describe("A rival hero as the bot's realm last saw him (B-17k1, R-043)", () => {
     };
     expect(theNotesAfter([]), 'no word of his death').toEqual(['2']);
     expect(theNotesAfter([2]), 'word of it').toEqual([]);
+  });
+
+  test("an allied realm's note on a common foe is not copied into the bot's own notes (R-043, B-17k3)", () => {
+    // realm 2, allied to the bot and at war with realm 1 too, placed realm 1's general in Hold5, out of the bot's sight
+    const theBotsNotesAfter = (theAllysNotes: Raw) => {
+      const G = aWorld({
+        relations: { '0-1': 'enemy', '0-2': 'allied', '1-2': 'enemy' },
+        players: [
+          { gold: 40, alignment: 'Good' },
+          { alignment: 'Evil' },
+          { alignment: 'Good', _botIntel: theAllysNotes },
+        ],
+        characters: [hero(), hero({ id: 2, name: 'Ash', player: 1, location: 5, armies: units(3) })],
+      });
+      fn('botUpdateIntel')(G, 0);
+      const theBots = (G['players'] as Raw[])[0]?.['_botIntel'] as Raw;
+      return [theBots['generals'], theBots['heroes']];
+    };
+    const noNotes = [{}, {}];
+    expect(theBotsNotesAfter({ generals: {}, heroes: {} }), 'the ally has no note').toEqual(noNotes);
+    expect(theBotsNotesAfter({ generals: { 2: aNote(5, 3) }, heroes: {} }), "the ally's note on him").toEqual(noNotes);
+    expect(theBotsNotesAfter({ generals: {}, heroes: { 2: aNote(5, 0) } }), "the ally's note on him unarmed").toEqual(
+      noNotes,
+    );
   });
 
   test('a mage goes to hex a general where the note placed him, though he has moved on out of sight', () => {
