@@ -11,9 +11,10 @@ each outcome is in [the goal and the road](../the-goal-and-the-road.md). The lis
    and the rows that serve a later outcome, or wait ([B-17's](the-b-17-group-the-bots-improvement-machinery.md) among them).
 4. [**Not yet assessed**](#not-yet-assessed): rows whose impact no one has described yet.
 
-Finished items are a record, in five files: [Phase 0, and P1-01 to P1-10](finished-steps-phase-0-and-p1-01-to-p1-10.md),
+Finished items are a record, in six files: [Phase 0, and P1-01 to P1-10](finished-steps-phase-0-and-p1-01-to-p1-10.md),
 [P1-11 and P1-12](finished-steps-p1-11-and-p1-12.md), P1-13 to P1-25 ([part 1](finished-steps-p1-13-to-p1-25.md),
-[part 2](finished-steps-p1-13-to-p1-25-part-2.md)) and [the new items (B-NN)](finished-steps-the-new-items-b-nn.md).
+[part 2](finished-steps-p1-13-to-p1-25-part-2.md)) and the new items (B-NN: [part 1](finished-steps-the-new-items-b-nn.md),
+[part 2](finished-steps-the-new-items-b-nn-part-2.md)).
 
 ## How to read a row
 
@@ -72,7 +73,7 @@ It comes before the rest of the rulings, as a maintainer placed it on 28 Novembe
 #896), then its Run B, which runs overnight, as a maintainer answered on 30 November; its Runs C and D after the
 rulings. The maintainers' answers of 1 December place Run B's rest with the known defects its play meets. A known
 defect keeps its row in its file. Each row, and why it is there, is in its file:
-1. B-17au, B-17j2, B-17h2 ([B-17's file](the-b-17-group-the-bots-improvement-machinery.md#run-b-the-bots-read-only-what-their-realm-sees))
+1. B-17j2, B-17h2 ([B-17's file](the-b-17-group-the-bots-improvement-machinery.md#run-b-the-bots-read-only-what-their-realm-sees))
 2. KD-165 ([the bots, part 1](known-defects-the-bots.md))
 3. KD-519 ([the bots, part 2](known-defects-the-bots-part-2.md))
 4. B-17av ([B-17's file](the-b-17-group-the-bots-improvement-machinery.md#run-b-the-bots-read-only-what-their-realm-sees))

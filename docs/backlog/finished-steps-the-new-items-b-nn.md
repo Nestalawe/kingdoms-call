@@ -127,7 +127,8 @@ The other finished steps: [Phase 0, and P1-01 to P1-10](finished-steps-phase-0-a
 ## B-17: the bots' improvement machinery
 
 A group still open: its finished rows are Run A's (B-17a to f, l, m, q, r, s), Run C's B-17n, p, t to ac and ao,
-built early as Run A's overflow, B-17ap, B-17ar, and Run B's parts as they finish. Its open rows are in
+built early as Run A's overflow, B-17ap, B-17ar, and Run B's parts. Its rows from B-17au on are in
+[part 2](finished-steps-the-new-items-b-nn-part-2.md#b-17-continued); its open rows in
 [the backlog](the-b-17-group-the-bots-improvement-machinery.md#b-17-the-bots-improvement-machinery).
 
 - B-17a: #868 B-17's rows join the backlog, and the requirements take the maintainer's answers of 28 November

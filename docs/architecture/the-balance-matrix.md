@@ -154,7 +154,7 @@ takes about 40 s on 14 cores (20 s for the page's games, 17 s for every realm's 
   A scenario may also **require** figures (`requires`, P1-15e2b): each in every run or in some run. Such a scenario is
   played by every `npm run balance` too, before the games (once with `--update`), on this site only, with every core,
   and prints one line: its runs, its seconds, and "every requirement met" or each requirement missed with how many runs
-  showed it; a miss, or a run that fails (it couldn't be staged, or the page reported an error), fails the run. Two
+  showed it; a miss, or a run that fails (it couldn't be staged, or the page reported an error), fails the run. Four
   are required today (about 3 s each); the rest are played by hand.
   - `a-chase-held-by-an-unresolved-battle` (required, 20 runs): an enemy king with 12 Elite Heavy Infantry besieges a
     province held by two hosts of one Green Light Infantry each, in a ring of the hunter's realm's provinces; the
@@ -169,6 +169,12 @@ takes about 40 s on 14 cores (20 s for the page's games, 17 s for every realm's 
     2g), and hires it (Recruit Armies) in Spring; no die is rolled. At the full price he couldn't, so the hire is the
     discount used, counted by the line's kind as the matrix's count reads it. Required: in every run. It stands in
     for the discount in the ability check (below) until the bots hire mercenary bands (KD-528);
+  - `an-undead-king-fights-a-duel-before-a-battle` (required, 20 runs; B-17au): an Undead king who challenges marches
+    on an enemy hero who accepts, 4 Veteran Heavy Infantry each; the duel's line comes before any die. Required: an
+    Undead hero in a duel, in every run;
+  - `a-beaten-skeletal-host-with-no-road-out-stands-its-ground` (required, 20 runs; B-17au): an Undead hero with 10
+    Green skeletal Shieldwall Levies, no ground of his realm's beside him, is attacked by 12 Elite Heavy Infantry (more
+    than four times the stronger: it checks its own staging). Required: the deathless march, in every run;
   - `battle`: 6 Elite Yeoman Longbows (a Human realm) attack 6 Average Dwarven Guard (a Dwarven realm) in the hills,
     plain commanders on both sides, measured on the first clash: attacker win %, units lost on each side;
   - `lair`: a young hero (Melee 2, 20 HP, no items) searches the Weak lair in their home: cleared, fled, killed;
@@ -215,11 +221,14 @@ BOT-S3): after the games, a run fails if an alignment ability is used in none of
 of its alignment; a set-up ability when the world is made with it), naming it, unless it is on the check's list
 (`THE_ABILITIES_THE_GAMES_NEED_NOT_SHOW`): a stand-in, with its backlog row and its named scenario ("no scenario yet"
 for the three stand-ins from the state and the one not countable yet), or "cannot act" (an Undead realm's zeal, 0%:
-the maintainer's line is its reason, and the check fails if the number changes). An entry seen used in a game fails
-the run too, so it leaves the list: the list only shrinks, meant to empty (A2), and its test holds it to its six
+the maintainer's line is its reason, and the check fails if the number changes). One of these seen used in a game
+fails the run too, so it leaves the list: these only shrink, meant to empty (A2), and its test holds them to their six
 entries: three by the maintainers' answer of 28 November (BOT-S3, A13: the set-up, which needs no entry, the
 mercenary discount and the zeal), four ("no scenario yet") by the run's tooling choice, a question for a maintainer.
-A stand-in's scenario must be a required one that requires the ability's own use in every run, or the run fails. Not with `--only`, nor with
+A stand-in's scenario must be a required one that requires the ability's own use in every run, or the run fails.
+**"Shown by its scenario"** (B-17au, a maintainer's answer of 1 December): an ability the games show in only one or two
+games, with its required scenario, held to the same; it passes whether or not the games show it, names no row, and
+stays. Not with `--only`, nor with
 `KC_SITE` (it reads the vm half's count). The bots' section names each entry under "what isn't measured yet".
 
 The bots' group as a whole is added or retired when no game of one side has any of it: no game differs by it, and the

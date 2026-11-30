@@ -500,7 +500,7 @@ function theAbilityCheck(games: readonly GameResult[], withTheVmHalf: boolean): 
   console.log(
     fails.length
       ? `The ability check failed: an alignment ability is used in none of the games, or its entry on the list no longer holds:\n  ${fails.join('\n  ')}`
-      : 'The ability check: every alignment ability is used in some game, or is on its list (a stand-in, or cannot act).',
+      : 'The ability check: every alignment ability is used in some game, or is on its list (a stand-in, shown by its scenario, or cannot act).',
   );
   return fails.length > 0;
 }
