@@ -1,4 +1,4 @@
-// A realm's view when its bots plan shows what its report showed (R-043; KD-569): the provinces its spies saw last
+// A realm's view when its bots plan shows what its report showed (R-043): the provinces its spies saw last
 // turn, their neighbours, and the hero its Clairvoyance watched, though the turn's start has moved the spied provinces
 // to last turn's list and cleared the Clairvoyance by then; a province it never saw stays out of view. The view R-043's
 // test reads (tests/simulation/the-bots-plan-the-same-orders-whatever-their-realm-cannot-see-r-043-in-whole-bot-games
