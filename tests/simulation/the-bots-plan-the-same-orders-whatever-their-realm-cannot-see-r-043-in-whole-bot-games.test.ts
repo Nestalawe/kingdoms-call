@@ -331,6 +331,21 @@ const VARIATIONS: readonly AVariation[] = [
       return any;
     },
   },
+  {
+    name: 'B-17j (3)',
+    row: 'B-17j',
+    at: ['plan'],
+    // each province out of sight now and never seen: its land made sea, its sea made land
+    apply: ({ G }, s) => {
+      let any = false;
+      for (const p of G.world.provinces)
+        if (s.dark.has(p.id)) {
+          p.terrain = p.terrain === 'sea' ? 'plain' : 'sea';
+          any = true;
+        }
+      return any;
+    },
+  },
   { name: 'B-17k (1)', row: 'B-17k', at: ['diplomacy'], apply: theRelationsOfTwoOtherRealmsTurned },
   { name: 'B-17k (2)', row: 'B-17k', at: ['plan'], apply: theRelationsOfTwoOtherRealmsTurned },
   {
