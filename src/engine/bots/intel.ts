@@ -1,6 +1,11 @@
 import { theMiddleOfTheGarrisonBand } from '../rules-on-plain-values/the-garrison-band-a-neutral-provinces-tax-deals-its-defenders-in.ts';
 import { THE_STATES_TWO_REALMS_STAND_IN } from '../../content/the-relations-between-two-realms-the-three-states-a-pair-stands-in-and-the-treat-declaration.ts';
-import { theStateThePairsEntryHolds } from '../rules-on-plain-values/how-two-realms-stand-the-key-of-the-pair-and-the-state-its-entry-holds.ts';
+import { doesAnAlignmentDeclareWarWithoutWarning } from '../rules-on-plain-values/the-creeds-that-war-without-warning-break-an-alliance-into-war-and-conquer-by-a-doctrine.ts';
+import { THE_DIPLOMACY_LADDER } from '../../content/the-diplomacy-ladder-a-mutual-treats-step-a-wars-step-the-overtures-kind-and-the-small-games-alliance-limit.ts';
+import {
+  relKeyOf,
+  theStateThePairsEntryHolds,
+} from '../rules-on-plain-values/how-two-realms-stand-the-key-of-the-pair-and-the-state-its-entry-holds.ts';
 import {
   KC_A_COMMANDERS_TACTICAL_AND_NAVAL_IN_A_BATTLE,
   KC_HEX_DIRS,
@@ -573,7 +578,7 @@ export function botSeesChar(G: GameState, pi: number, c: Character | null | unde
   if (c.player === pi) return true;
   if (theHerosInvisibilityHidesHimNow(c, G.turn - 1)) return false;
   try {
-    return enemyCharVisibleTo(G, pi, c, botIntel(G, pi).ctx);
+    return enemyCharVisibleTo(botTheWorldWithTheRelationsTheRealmKnows(G, pi), pi, c, botIntel(G, pi).ctx);
   } catch {
     return botSees(G, pi, c.location);
   }
@@ -1090,13 +1095,102 @@ export function botNoteLand(G: GameState, pi: number) {
   p._botLandPrev = land;
   p._botLandSeenTurn = G.turn;
 }
+// ── THE RELATIONS AS THE TURN BEGAN (B-17h2, R-043) ────
+// A war without warning (an Evil or Undead realm's) is put in force before the bots plan, but its victim learns of it
+// only at the turn's end, from its report. So the bots' first diplomacy call, which runs before that war is put in
+// force, keeps the relations as they stood when the turn began, with the turn's declarations (kept in memory, keyed
+// by the game state like the bots' intel, never saved); botRelationRaw reads a pair from them, but where the realm
+// asking (its first realm) is of a creed that wars without warning and declared war on the other this turn: it knows
+// its own war is in force.
+const theRelationsAsTheTurnBegan = new WeakMap<
+  object,
+  {
+    readonly turn: number;
+    readonly relations: Readonly<Partial<Record<string, string>>>;
+    readonly declarationsOfTheTurn: Readonly<Partial<Record<number, Readonly<Partial<Record<string, string>>>>>>;
+    readonly theRealmsWhoWarWithoutWarning: ReadonlySet<number>;
+  }
+>();
+/** Whether realm `a`'s own war on `b`, declared this turn, is in force as the plan runs (its creed wars without
+ *  warning), as the turn's start kept it. */
+function itsOwnWarOfTheTurnIsInForce(
+  kept: NonNullable<ReturnType<typeof theRelationsAsTheTurnBegan.get>>,
+  a: number,
+  b: number,
+) {
+  return (
+    kept.theRealmsWhoWarWithoutWarning.has(a) &&
+    kept.declarationsOfTheTurn[a]?.[String(b)] === THE_DIPLOMACY_LADDER.aWarIsDeclaredAs
+  );
+}
+/** Keeps the relations as they stand now as the turn's start for the bots' reads (once a turn: a later call keeps
+ *  the first). */
+export function theBotsKeepTheRelationsAsTheTurnBegan(turnContext: {
+  readonly G: Pick<GameState, 'relations' | 'turn'> & {
+    readonly players?: readonly ({ readonly alignment?: string | undefined } | null | undefined)[] | undefined;
+  };
+  readonly diploDeclarations: Readonly<Partial<Record<number, Readonly<Partial<Record<string, string>>>>>>;
+}) {
+  const { G, diploDeclarations } = turnContext;
+  if (theRelationsAsTheTurnBegan.get(G)?.turn === G.turn) return;
+  theRelationsAsTheTurnBegan.set(G, {
+    turn: G.turn,
+    relations: { ...(asItsGuardReadsIt(G.relations) ?? {}) },
+    declarationsOfTheTurn: diploDeclarations,
+    theRealmsWhoWarWithoutWarning: new Set(
+      (asItsGuardReadsIt(G.players) ?? []).flatMap((p, i) =>
+        p && doesAnAlignmentDeclareWarWithoutWarning(p.alignment) ? [i] : [],
+      ),
+    ),
+  });
+}
+/** The relations as realm `pi` knows them: those kept as the turn began, but the pairs its own wars of the turn put in
+ *  force at once, as they stand now (none kept this turn: as they stand now). */
+export function botTheRelationsAsTheRealmKnowsThem(
+  G: Pick<GameState, 'relations'> & { readonly turn?: number | undefined },
+  pi: number,
+): Readonly<Partial<Record<string, string>>> {
+  const now: Readonly<Partial<Record<string, string>>> = asItsGuardReadsIt(G.relations) ?? {};
+  const kept = theRelationsAsTheTurnBegan.get(G);
+  if (!kept || kept.turn !== G.turn) return now;
+  const asItKnowsThem = { ...kept.relations };
+  for (const b of Object.keys(kept.declarationsOfTheTurn[pi] ?? {}))
+    if (itsOwnWarOfTheTurnIsInForce(kept, pi, Number(b))) {
+      const key = relKeyOf(pi, Number(b));
+      asItKnowsThem[key] = now[key];
+    }
+  return asItKnowsThem;
+}
+/** The world with its relations as realm `pi` knows them, for a rule the bots ask that reads the relations (the sight
+ *  of a hero, the Reckoning's call): the world itself when they are as they stand now. */
+export function botTheWorldWithTheRelationsTheRealmKnows<TheWorld extends Pick<GameState, 'relations'>>(
+  G: TheWorld & { readonly turn?: number | undefined },
+  pi: number,
+): TheWorld {
+  const kept = theRelationsAsTheTurnBegan.get(G);
+  if (!kept || kept.turn !== G.turn) return G;
+  const now: Readonly<Partial<Record<string, string>>> = asItsGuardReadsIt(G.relations) ?? {};
+  const keys = new Set([...Object.keys(kept.relations), ...Object.keys(now)]);
+  if ([...keys].every((k) => kept.relations[k] === now[k])) return G; // nothing moved since the turn began
+  const known = botTheRelationsAsTheRealmKnowsThem(G, pi);
+  const relations: Record<string, string> = {};
+  for (const k of keys) {
+    const state = known[k];
+    if (state != null) relations[k] = state;
+  }
+  return { ...G, relations };
+}
 export function botRelationRaw(
-  G: Pick<GameState, 'relations'>,
+  G: Pick<GameState, 'relations'> & { readonly turn?: number | undefined },
   a: number | null | undefined,
   b: number | null | undefined,
 ) {
   if (a == null || b == null || a === b) return THE_STATES_TWO_REALMS_STAND_IN.neutral;
-  return theStateThePairsEntryHolds(asItsGuardReadsIt(G.relations), a, b);
+  const now = theStateThePairsEntryHolds(asItsGuardReadsIt(G.relations), a, b);
+  const kept = theRelationsAsTheTurnBegan.get(G);
+  if (!kept || kept.turn !== G.turn) return now;
+  if (itsOwnWarOfTheTurnIsInForce(kept, a, b)) return now;
+  return theStateThePairsEntryHolds(kept.relations, a, b);
 }
 // ── PERSONAL-COMBAT PROVINCE MARKER ────
 // _hadBattleThisTurn drives the map's RED crossed swords and is for ARMY battles only. A personal

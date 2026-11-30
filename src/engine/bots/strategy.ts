@@ -39,6 +39,7 @@ import {
   botNeighbourProv,
   theStrengthOfACompanyAfterItsKinTheGroundAndItsRaceGiftsAsTheBotsWeighIt,
   botRelationRaw,
+  botTheRelationsAsTheRealmKnowsThem,
   botSees,
   botSeesChar,
   theRealmHasWordThatTheHeroFell,
@@ -1449,7 +1450,8 @@ export function botHasMetPlayers(G: GameState, pi: number) {
   const known = metBefore[pi];
   if (known != null) return known;
   let met = false;
-  const rel = asItsGuardReadsIt(G.relations) ?? {};
+  // the relations as the realm knows them (a war declared on it without warning this turn: not yet, B-17h2)
+  const rel = botTheRelationsAsTheRealmKnowsThem(G, pi);
   for (const k of Object.keys(rel)) {
     if (k.split('-').map(Number).includes(pi) && rel[k] !== THE_STATES_TWO_REALMS_STAND_IN.neutral) {
       met = true;

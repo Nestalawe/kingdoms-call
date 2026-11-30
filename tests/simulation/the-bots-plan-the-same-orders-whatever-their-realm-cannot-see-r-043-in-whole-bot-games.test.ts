@@ -176,10 +176,14 @@ const theRelationsOfTwoOtherRealmsTurned = ({ G }: Context, s: WhatTheRealmSees)
   }
   return any;
 };
-/** A war without warning on the realm from each other realm not at war with it, as the turn makes one: the
- *  declaration, and the pair set to war before the plan (none: false). The realm's report tells it of the war only at
- *  the turn's end. */
+/** The bots' keeper of the relations as the turn began (its first diplomacy call's), from the engine's fresh modules
+ *  (set by the test). */
+const theEngines: { keepTheRelationsAsTheTurnBegan?: (tc: Context) => void } = {};
+/** A war without warning on the realm from each other realm not at war with it, as the turn makes one: the relations
+ *  kept as the turn began (the bots' first diplomacy call), then the declaration and the pair set to war before the
+ *  plan (none: false). The realm's report tells it of the war only at the turn's end. */
 const aWarWithoutWarningOnTheRealm = (tc: Context, s: WhatTheRealmSees) => {
+  theEngines.keepTheRelationsAsTheTurnBegan?.(tc);
   let any = false;
   tc.G.players.forEach((p, j) => {
     const key = `${String(Math.min(s.realm, j))}-${String(Math.max(s.realm, j))}`;
@@ -430,6 +434,12 @@ describe("R-043: a bot plans the same orders whatever its realm can't see", () =
       const theDiplomacy =
         await import('../../src/engine/bots/bot-diplomacy-treats-and-wars-by-alignment-the-grudge-and-a-reckoning-claim.ts');
       const { generateBotSetups } = await import('../../src/engine/bots/setup.ts');
+      const { theBotsKeepTheRelationsAsTheTurnBegan } = await import('../../src/engine/bots/intel.ts');
+      theEngines.keepTheRelationsAsTheTurnBegan = (tc) => {
+        theBotsKeepTheRelationsAsTheTurnBegan(
+          tc as unknown as Parameters<typeof theBotsKeepTheRelationsAsTheTurnBegan>[0],
+        );
+      };
       const { generateNewGame } = await import('../../src/engine/world/generate.ts');
       const plan =
         thePlan.botRealmsPlanTheTurnConcessionsMovementMusterEconomyActionsSpringOrdersHygieneAndTheReckoning;
