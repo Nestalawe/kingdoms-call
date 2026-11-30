@@ -24,6 +24,8 @@ const ROWS = 5;
 const ITS_HOME = 0;
 /** The province realm 0's spies saw last turn. */
 const SPIED_LAST_TURN = 15;
+/** The six provinces next to it: two in row 1, two beside it in row 2, two in row 3. */
+const THE_PROVINCES_NEXT_TO_IT = [8, 9, 14, 16, 20, 21];
 /** Where realm 1's hero stands whom realm 0's Clairvoyance watched last turn. */
 const WATCHED_HEROS_PROVINCE = 27;
 const WATCHED_HERO = 3;
@@ -125,9 +127,8 @@ describe("a realm's view when its bots plan shows what its report showed of its 
     expect(at(SPIED_LAST_TURN)?.seen.spied, 'the province its spies saw last turn').toBe(true);
     expect(
       view.provinces.filter((p) => p.seen.nextToSpied).map((p) => p.id),
-      'the provinces next to it, as the report showed them',
-    ).toEqual([...view.sight.nextToSpied].sort((a, b) => a - b));
-    expect(view.sight.nextToSpied.size, 'some provinces next to it').toBeGreaterThan(0);
+      'the provinces next to it (row 2 of the map, column 3), as the report showed them',
+    ).toEqual(THE_PROVINCES_NEXT_TO_IT);
     expect(
       Object.values(at(NEVER_SEEN)?.seen ?? { missing: true }).some(Boolean),
       'a province it never saw stays out of view',
