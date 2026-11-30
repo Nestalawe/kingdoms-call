@@ -555,6 +555,12 @@ export function botScouted(G: GameState, pi: number, provId: number | null | und
 export function botKnows(G: GameState, pi: number, provId: number | null | undefined) {
   return provId != null && botIntel(G, pi).known.has(provId);
 }
+/** Whether the realm has word that this hero has fallen (R-043, B-17k1): his id among its known dead, the deaths its
+ *  heroes witnessed and the graves on its ground (the view's dead it knows of). A hero who died out of its sight is
+ *  still alive to it, and its note on him stands until it learns of his death or the note grows too old. */
+export function theRealmHasWordThatTheHeroFell(G: GameState, pi: number, heroId: number) {
+  return (asItsGuardReadsIt(G.players)?.[pi]?.knownDeadHeroIds ?? []).includes(heroId);
+}
 // One rule for "can this realm see that character", shared with the human report, read as the realm's last report
 // read it (R-043). The bots plan from the save, made before the reports raise an Invisibility cast in the turn just
 // played to the report's turn: so a hero cloaked last turn is hidden here as the report hides him.

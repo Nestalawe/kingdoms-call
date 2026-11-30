@@ -39,6 +39,7 @@ import {
   BOT_DIPLOMACY_CASES,
   LANDS,
   THE_GRUDGES_RECORD,
+  beaten,
   claim,
   conceded,
   creed,
@@ -689,6 +690,7 @@ const stageWorld = (w: WorldSpec) =>
       if (r.conceded) conceded(bb, pi);
       if (r.crownless) crownless(bb, pi);
       if (r.landless) landless(bb, pi);
+      if (r.crownless && r.landless) beaten(bb, pi); // as the last turn's end leaves such a realm (R-043, B-17k1)
     });
     if (w.claimBy >= 0) claim(bb, w.claimBy, [w.claimBy], bb.G.turn + 2, 50);
     const bots = w.realms.flatMap((r, pi) => (r.bot ? [pi] : []));

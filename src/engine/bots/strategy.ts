@@ -37,6 +37,7 @@ import {
   botRelationRaw,
   botSees,
   botSeesChar,
+  theRealmHasWordThatTheHeroFell,
   botTuning,
   botTurnCache,
   botVisibleCharsIn,
@@ -1242,16 +1243,14 @@ export function botTaxIncome(G: GameState, pi: number): number {
   return inc;
 }
 // ── ECONOMY helpers for the 2026-08 batch ────
-// is this bot AT WAR (any at-war relation with a live player)? At-war bots spend their treasury
+// is this bot AT WAR (any at-war relation with a realm not yet beaten)? At-war bots spend their treasury
 // down and raise their sustainable army ceiling to build for the fight.
 export function botAtWar(G: GameState, pi: number) {
   return (asItsGuardReadsIt(G.players) ?? []).some(
     (p, j) =>
       j !== pi &&
       asItsGuardReadsIt(p) &&
-      (asItsGuardReadsIt(G.characters) ?? []).some(
-        (c) => asItsGuardReadsIt(c) && c.alive && c.isKing && c.player === j,
-      ) &&
+      !p._eliminated && // a beaten realm, as its Diplomacy card says (R-043, B-17k1); not its king's life, unseen
       botRelationRaw(G, pi, j) === THE_STATES_TWO_REALMS_STAND_IN.atWar,
   );
 }
@@ -1591,8 +1590,11 @@ export function botUpdateIntel(G: GameState, pi: number) {
   (asItsGuardReadsIt(G.characters) ?? []).forEach((e) => {
     if (!(asItsGuardReadsIt(e) && e.player != null && e.player !== pi)) return;
     if (!e.alive) {
-      delete I.generals[e.id];
-      delete I.heroes[e.id];
+      // R-043 (B-17k1): a note stands until the realm has word of his death (else it lapses with its age)
+      if (theRealmHasWordThatTheHeroFell(G, pi, e.id)) {
+        delete I.generals[e.id];
+        delete I.heroes[e.id];
+      }
       return;
     }
     if (!botSeesChar(G, pi, e)) return;
@@ -1729,6 +1731,8 @@ export function botLiftable(t: string) {
 // A clone of a rival with only what we know of him (for the duel forecast): the skills as spied (else the assumed
 // profile), his items only when spied. B-17i2 (R-043): no report shows a rival hero's hit points, his temper or his
 // fight plan, so the copy is at full health (the bots' assumed figure), of no temper, and fights the automatic plan.
+// B-17k1 (R-043): a rival out of sight is where the realm's note last placed him, with no host unless he led one then,
+// and alive to the realm (his death unseen).
 export function botAssumedChar(G: GameState, pi: number, e: Character) {
   if (e.player === pi || e.player == null) return e; // our own; a wanderer is hired on sight of his skills
   const k = botKnownSkills(G, pi, e);
@@ -1740,6 +1744,16 @@ export function botAssumedChar(G: GameState, pi: number, e: Character) {
   c.hp = c.maxHp = THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.rivalsSkills.theHitPointsTheBotsAssumeOfARivalsHero;
   c.temper = '';
   delete c.encounterPlan;
+  if (!botSeesChar(G, pi, e)) {
+    const I = botEnemyIntel(G, pi);
+    const theNote = I.generals[e.id] ?? I.heroes[e.id];
+    if (theNote) {
+      const theProvinceNoted = G.world.provinces[theNote.provId];
+      if (theProvinceNoted) c.location = theProvinceNoted.id;
+      if (!theNote.units) c.armies = [];
+    }
+    c.alive = true;
+  }
   return c;
 }
 export function botSkillsUnknown(G: GameState, pi: number, e: Character) {

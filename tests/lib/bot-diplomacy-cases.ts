@@ -1,7 +1,7 @@
 // The bots' diplomacy (plan P1-08l1, lifted out of resolveTurn): each bot realm writes its declarations for the turn
 // into the realms' declarations, as a human realm's arrive with its orders: a Treat or war on each rival it had met when
 // the turn began. For each bot, in order: Safe Start (nothing); a conceded bot, or one with neither king nor land (nothing); for each
-// rival, one that has conceded or has neither king nor land is passed over; under the Aggressive setting, war on every
+// rival, one that has conceded or is beaten (its Diplomacy card's mark, R-043) is passed over; under the Aggressive setting, war on every
 // human realm; when a rival's king holds a claim to the throne, war on the claimant and a Treat to everyone else (but a
 // bot allied to the claimant and of his creed keeps faith); a grudge bends only when the human is five times the bot's
 // strength (a truce, Treats until it is two times or less again; then an alliance is broken); a rival of the bot's creed
@@ -269,6 +269,12 @@ export const conceded = (b: Board, pi: number) => {
  *  him before the turn's end). */
 export const crownless = (b: Board, pi: number) => {
   kingOf(b, pi).isKing = false;
+};
+/** Realm `pi` is beaten: with neither king nor land, the last turn's end marked it so (the succession's step, the
+ *  Diplomacy card shows it to every realm that has met it). The bots pass over a beaten realm by that mark alone
+ *  (R-043, B-17k1). */
+export const beaten = (b: Board, pi: number) => {
+  realm(b, pi)['_eliminated'] = true;
 };
 /** Strength stood in for the turn's length: the bot's own (`own`) and what it believes of a rival (`rival`, by realm,
  *  or one figure for all), each a figure or, by which declarations it is called for, two (`[early, late]`). */
@@ -1100,6 +1106,7 @@ export const WHO_CASES: BotDiplomacyCase[] = [
       relate(b, {});
       kingOf(b, 2).alive = false;
       landless(b, 2);
+      beaten(b, 2);
       return { bots: [0, 2] };
     },
     check: (o) => ({
@@ -1113,6 +1120,7 @@ export const WHO_CASES: BotDiplomacyCase[] = [
       relate(b, {});
       crownless(b, 2);
       landless(b, 2);
+      beaten(b, 2);
       landless(b, 0);
       return { bots: [1] };
     },

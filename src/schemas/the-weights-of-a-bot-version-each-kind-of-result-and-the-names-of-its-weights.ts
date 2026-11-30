@@ -1188,8 +1188,6 @@ const TheWeightsOfWarBarAndPrizeSchema = z.object({
   theLeastPrizeHopsFromWhichAProvinceTwoAwayFromTheBorderCounts: z.number(),
   /** A battle a rival lost at most this many turns ago counts as an opportunity against it. */
   theMostTurnsAgoABattleLostByARivalCountsAsAnOpportunity: z.number(),
-  /** A rival's king crowned at most this many turns ago counts as an opportunity against it. */
-  theMostTurnsAgoARivalsKingWasCrownedForItToCountAsAnOpportunity: z.number(),
   /** A rival's host placed far from its capital at most this many turns ago counts as an opportunity against it. */
   theMostTurnsAgoAHostOfARivalWasPlacedFarFromHomeForItToCountAsAnOpportunity: z.number(),
   /** Each step of alignment distance beyond this many steps takes the farStep off the bar for war. */

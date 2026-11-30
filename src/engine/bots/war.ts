@@ -100,9 +100,9 @@ function theTargetedProvince(G: GameState, id: number): Province {
 //     move. Numbers: see BOT_WAR below.
 //   2 A PRIZE — one of their land provinces on (or one beyond) our border that one of our hosts can
 //     take; without one, war only on a markedly bigger margin.
-//   3 OPPORTUNITY — each lowers the bar (capped): they lost a battle we know of lately, their crown
-//     passed to an heir lately, an ally of ours is already at war with them, their field host was
-//     seen far from home, their capital stands empty in our sight.
+//   3 OPPORTUNITY — each lowers the bar (capped): they lost a battle we know of lately, an ally of
+//     ours is already at war with them, their field host was seen far from home, their capital stands
+//     empty in our sight. (Not their crown passing to an heir: only the realm itself is told, R-043.)
 //   5 EXPAND FIRST — while free neutral land still borders ours (and we are not stalled on it), the
 //     bar rises: conquest of a rival waits until the easy land is gone.
 //   6 NO DOGPILE — no new war while an existing one is going badly (we are weaker than that foe).
@@ -353,17 +353,6 @@ export function botWarAssess(
       botHeardBattle(G, pi, x),
   );
   if (news.some((x) => (x.a === j && !x.w) || (x.d === j && x.w))) opp.push('lost a battle');
-  if (
-    theCharactersOf(G).some(
-      (c) =>
-        c?.alive &&
-        c.isKing &&
-        c.player === j &&
-        c._crownedTurn != null &&
-        turn - c._crownedTurn <= theBarAndPrize.theMostTurnsAgoARivalsKingWasCrownedForItToCountAsAnOpportunity,
-    )
-  )
-    opp.push('new heir');
   if (
     pls.some(
       (q, k) =>

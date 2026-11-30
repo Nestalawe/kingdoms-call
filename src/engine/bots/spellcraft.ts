@@ -20,6 +20,7 @@ import {
   botScouted,
   botSees,
   botSeesChar,
+  theRealmHasWordThatTheHeroFell,
   botTurnCache,
   botVisibleCharsIn,
   botBelievedOwner,
@@ -546,7 +547,8 @@ export function botHuntTarget(
   const I = botEnemyIntel(G, pi);
   theCharactersOf(G).forEach((e) => {
     if (!(
-      e?.alive &&
+      e &&
+      (e.alive || (I.heroes[e.id] != null && !theRealmHasWordThatTheHeroFell(G, pi, e.id))) && // R-043 (B-17k1)
       e.player != null &&
       e.player !== pi &&
       botRelationRaw(G, pi, e.player) === THE_STATES_TWO_REALMS_STAND_IN.atWar
@@ -566,7 +568,7 @@ export function botHuntTarget(
         ? sighting
         : null;
     if (!seen && !mem) return;
-    if (mem && (theUnitsOf(e).length > 0 || mem.provId === from.id)) return;
+    if (mem?.provId === from.id) return; // the note's hero led no host (an armed one is a general's note)
     if (e.isKing && !c.isKing) return;
     if (
       mine <

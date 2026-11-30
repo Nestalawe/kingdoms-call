@@ -22,6 +22,7 @@ import {
   botRelationRaw,
   botSees,
   botSeesChar,
+  theRealmHasWordThatTheHeroFell,
   botTargetDefence,
   botTurnCache,
   botVisibleCharsIn,
@@ -696,7 +697,7 @@ export function botSpyOrders(G: GameState, pi: number, c: Character, pre: readon
     for (const [k, r] of Object.entries(I.generals)) {
       if ((G.turn || 0) - r.turn > theWork.theTurnsAGeneralMayBeShadowedAfterHisLastPlacing) continue;
       const e = theCharactersOf(G).find((x) => x?.id === +k);
-      if (!e || !e.alive || !botSkillsUnknown(G, pi, e)) continue;
+      if (!e || theRealmHasWordThatTheHeroFell(G, pi, e.id) || !botSkillsUnknown(G, pi, e)) continue; // dead as its realm knows (R-043)
       if (botRelationRaw(G, pi, r.player) === THE_STATES_TWO_REALMS_STAND_IN.allied) continue;
       if (r.provId === c.location) continue;
       const X = theProvinceAt(G, r.provId);
@@ -1200,8 +1201,11 @@ export function botMageOrders(G: GameState, pi: number, c: Character, pre: reado
         botRelationRaw(G, pi, r.player) !== THE_STATES_TWO_REALMS_STAND_IN.atWar
       )
         continue;
-      const e = theCharactersOf(G).find((x) => x?.id === +k && x.alive);
-      if (e?.location !== r.provId) continue;
+      // R-043 (B-17k1): he stands where the note placed him unless the realm sees him elsewhere, and lives unless it
+      // has word of his death
+      const e = theCharactersOf(G).find((x) => x?.id === +k);
+      if (!e || theRealmHasWordThatTheHeroFell(G, pi, e.id)) continue;
+      if (botSeesChar(G, pi, e) && e.location !== r.provId) continue;
       const X = theProvinceAt(G, r.provId);
       if (!X) continue;
       const d = X.id === P.id ? 0 : botPathLenAny(G, pi, P, X.id, theMage.theProvincesAwayAMageGoesToHexAGeneral);

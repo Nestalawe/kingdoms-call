@@ -108,7 +108,7 @@ export function botDiplomacyTreatsAndWarsByAlignmentTheGrudgeAndAReckoningClaim(
       if (rival == null || rival === idx) return;
       if (!players[rival]) return;
       if (_conceded(rival)) return; // a realm that has quit is not worth a declaration
-      if (!_kingAliveIdx.has(rival) && !_hasLand(rival)) return; // skip already-defeated realms
+      if (players[rival]._eliminated) return; // skip a beaten realm, as the Diplomacy card shows it (R-043, B-17k1)
       // 2026-09-26b (Toby item 10): AGGRESSIVE bot diplomacy (chosen at game creation) — every bot
       // is at war with every HUMAN realm it has met and never offers one a Treat, whatever the
       // alignment wheel or a Reckoning claim says. Bot-to-bot diplomacy is unchanged.

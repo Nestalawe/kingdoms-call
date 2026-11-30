@@ -95,7 +95,7 @@ test("the schema's strict version refuses, in every kind, each name missing, eac
     const withOneMoreName = { ...theWeights, [kind]: { ...names, aWeightTheSchemaDoesNotName: 1 } };
     expect(theIssues(withOneMoreName), `${kind} with one more name`).toEqual([`${kind}: unrecognized_keys`]);
   }
-  expect(theNamesChecked, 'the names checked, every kind').toBe(580);
+  expect(theNamesChecked, 'the names checked, every kind').toBe(579);
 });
 
 test("a gold's weights are the numbers botLedger wrote before T7 and the fleets' caps before B-17s, each in its place", () => {
@@ -807,7 +807,6 @@ test("warBarAndPrize's weights are the numbers bots/war.ts wrote inline before B
     theMarginUsedWhenARealmsAttackMarginIsNotSet: 1.2,
     theLeastPrizeHopsFromWhichAProvinceTwoAwayFromTheBorderCounts: 2,
     theMostTurnsAgoABattleLostByARivalCountsAsAnOpportunity: 3,
-    theMostTurnsAgoARivalsKingWasCrownedForItToCountAsAnOpportunity: 4,
     theMostTurnsAgoAHostOfARivalWasPlacedFarFromHomeForItToCountAsAnOpportunity: 2,
     theAlignmentDistanceBeyondWhichEachStepTakesOffTheBar: 2,
     theMixOfARealmsPlaceInItsFixedLeanTowardsWar: 37,

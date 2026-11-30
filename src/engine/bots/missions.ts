@@ -41,6 +41,7 @@ import {
   botRelationRaw,
   botSees,
   botSeesChar,
+  theRealmHasWordThatTheHeroFell,
   botTargetDefence,
   botTurnCache,
   botVisibleCharsIn,
@@ -889,7 +890,7 @@ export function botRememberedHostAt(G: GameState, pi: number, provId: number, on
       return;
     if (onlyOf != null && r.player !== onlyOf) return;
     const e = theCharactersOf(G).find((x) => x?.id === +k);
-    if (!e?.alive) return;
+    if (!e || theRealmHasWordThatTheHeroFell(G, pi, e.id)) return; // dead only as the realm knows (R-043, B-17k1)
     if (botSeesChar(G, pi, e)) return; // visible hosts are counted by the scorer itself
     units += r.units;
     strength += r.strength;
@@ -1718,16 +1719,21 @@ export function botDuelStance(G: GameState, pi: number, c: Character, duelSim: A
   let win: number | null = null,
     felled = 0;
   for (const e of theCharactersOf(G)) {
+    if (!e) continue;
+    const seen = botSeesChar(G, pi, e);
+    const r = I.generals[e.id];
+    // R-043 (B-17k1): a general in sight by his host; one out of it by the realm's note (a host then, no word of his death)
+    const aGeneralAsTheRealmKnowsHim = seen
+      ? theUnitsWithGapsOf(e).length > 0
+      : r != null && r.units > 0 && !theRealmHasWordThatTheHeroFell(G, pi, e.id);
     if (!(
-      e?.alive &&
+      aGeneralAsTheRealmKnowsHim &&
       e.player != null &&
       e.player !== pi &&
-      theUnitsWithGapsOf(e).length &&
       botRelationRaw(G, pi, e.player) === THE_STATES_TWO_REALMS_STAND_IN.atWar
     ))
       continue;
-    const r = I.generals[e.id];
-    const loc = botSeesChar(G, pi, e)
+    const loc = seen
       ? e.location
       : r && (G.turn || 0) - r.turn <= theDuels.theTurnsAnEnemyGeneralsPlacingStillCountsAsNear
         ? r.provId

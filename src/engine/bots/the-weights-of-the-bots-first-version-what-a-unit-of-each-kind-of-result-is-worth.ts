@@ -668,7 +668,6 @@ export const THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION = {
     theMarginUsedWhenARealmsAttackMarginIsNotSet: 1.2,
     theLeastPrizeHopsFromWhichAProvinceTwoAwayFromTheBorderCounts: 2,
     theMostTurnsAgoABattleLostByARivalCountsAsAnOpportunity: 3,
-    theMostTurnsAgoARivalsKingWasCrownedForItToCountAsAnOpportunity: 4,
     theMostTurnsAgoAHostOfARivalWasPlacedFarFromHomeForItToCountAsAnOpportunity: 2,
     theAlignmentDistanceBeyondWhichEachStepTakesOffTheBar: 2,
     theMixOfARealmsPlaceInItsFixedLeanTowardsWar: 37,
