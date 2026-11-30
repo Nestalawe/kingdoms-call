@@ -619,14 +619,14 @@ export function botRoamOrders(G: GameState, pi: number, c: Character, pre: reado
     const bo = botBelievedOwner(G, pi, X);
     if (bo != null && bo !== pi && botRelationRaw(G, pi, bo) !== THE_STATES_TWO_REALMS_STAND_IN.allied) continue;
     if ((asItsGuardReadsIt(X.visitedBy) ?? []).includes(pi)) continue;
-    const d = botPathLenAny(G, P, X.id, theWork.theProvincesAwayARoamingHeroLooksForNewGround);
+    const d = botPathLenAny(G, pi, P, X.id, theWork.theProvincesAwayARoamingHeroLooksForNewGround);
     if (d == null) continue;
     const sc =
       (X.tax || 0) - d * theWork.whatEachStepAwayTakesOffARoamsTarget + (theFeaturesWithGapsOf(X).length ? 1 : 0);
     if (!best || sc > best.sc) best = { X, d, sc };
   }
   if (!best) return botScoutOrders(G, pi, c, pre);
-  const path = botPathAny(G, P, best.X.id, theWork.theProvincesAwayARoamingHeroLooksForNewGround) ?? [];
+  const path = botPathAny(G, pi, P, best.X.id, theWork.theProvincesAwayARoamingHeroLooksForNewGround) ?? [];
   if (path.length !== best.d || pre.length + path.length >= THE_ORDERS_A_HERO_GIVES_IN_A_SEASON)
     return botScoutOrders(G, pi, c, pre);
   const to = best.X;
@@ -701,7 +701,7 @@ export function botSpyOrders(G: GameState, pi: number, c: Character, pre: readon
       if (r.provId === c.location) continue;
       const X = theProvinceAt(G, r.provId);
       if (!X) continue;
-      const d = botPathLenAny(G, P, X.id, theWork.theProvincesAwayASpyShadowsAGeneral);
+      const d = botPathLenAny(G, pi, P, X.id, theWork.theProvincesAwayASpyShadowsAGeneral);
       if (d == null || d + pre.length > THE_ORDERS_A_HERO_GIVES_IN_A_SEASON - 2) continue;
       const sc =
         r.units * theWork.theWorthOfEachUnitAGeneralToShadowLeads +
@@ -713,7 +713,7 @@ export function botSpyOrders(G: GameState, pi: number, c: Character, pre: readon
       if (!best || sc > best.sc) best = { e, X, d, sc };
     }
     if (best) {
-      const path = botPathAny(G, P, best.X.id, theWork.theProvincesAwayASpyShadowsAGeneral) ?? [];
+      const path = botPathAny(G, pi, P, best.X.id, theWork.theProvincesAwayASpyShadowsAGeneral) ?? [];
       if (path.length === best.d) {
         const shadowed = best.e;
         const out = [
@@ -731,7 +731,7 @@ export function botSpyOrders(G: GameState, pi: number, c: Character, pre: readon
   }
   const t = botSpyTarget(G, pi, c, theWork.theProvincesAwayASpyLooksForANewTarget);
   if (!t) return null;
-  const path = t.d > 0 ? (botPathAny(G, P, t.X.id, theWork.theProvincesAwayASpyLooksForANewTarget) ?? []) : [];
+  const path = t.d > 0 ? (botPathAny(G, pi, P, t.X.id, theWork.theProvincesAwayASpyLooksForANewTarget) ?? []) : [];
   if (t.d > 0 && path.length !== t.d) return null;
   if (pre.length + path.length >= THE_ORDERS_A_HERO_GIVES_IN_A_SEASON) return null;
   const p = theRealmsOf(G)[pi];
@@ -787,7 +787,7 @@ export function botStealTarget(G: GameState, pi: number, c: Character, maxD: num
     (botRelationRaw(G, pi, j) === THE_STATES_TWO_REALMS_STAND_IN.atWar || !botAlignFriendly(G, pi, j));
   for (const e of theCharactersOf(G)) {
     if (!(e && e.alive && e.player != null && hostile(e.player) && botSeesChar(G, pi, e))) continue;
-    const d = e.location === from.id ? 0 : botPathLenAny(G, from, e.location, maxD);
+    const d = e.location === from.id ? 0 : botPathLenAny(G, pi, from, e.location, maxD);
     if (d == null) continue;
     const sc =
       (e.isKing ? theTheft.theWorthOfARivalKingAsAThievesMark : theTheft.theWorthOfARivalHeroAsAThievesMark) +
@@ -800,7 +800,7 @@ export function botStealTarget(G: GameState, pi: number, c: Character, maxD: num
   for (const X of theProvincesOf(G)) {
     if (!X || X.terrain === 'sea' || !botSees(G, pi, X.id)) continue;
     if (!hostile(X.owner) || !(asItsGuardReadsIt(X.garrisonArmies) ?? []).length) continue;
-    const d = X.id === from.id ? 0 : botPathLenAny(G, from, X.id, maxD);
+    const d = X.id === from.id ? 0 : botPathLenAny(G, pi, from, X.id, maxD);
     if (d == null) continue;
     const sc =
       Math.min(theTheft.theMostGarrisonsThatAddToAThievesTarget, (asItsGuardReadsIt(X.garrisonArmies) ?? []).length) -
@@ -850,7 +850,8 @@ export function botThiefOrders(G: GameState, pi: number, c: Character, pre: read
       const home = theRealmsOf(G)[bo]?.homeProvinceId === X.id;
       const b = botBelief(G, pi, X);
       if (!home && (Number(b?.tax) || 0) < GRAND_HEIST_RICH_TAX) continue;
-      const d = X.id === P.id ? 0 : botPathLenAny(G, P, X.id, theTheft.theProvincesAwayAThiefLooksForAVaultToBreakInto);
+      const d =
+        X.id === P.id ? 0 : botPathLenAny(G, pi, P, X.id, theTheft.theProvincesAwayAThiefLooksForAVaultToBreakInto);
       if (d == null) continue;
       const guarded =
         (asItsGuardReadsIt(X.garrisonArmies) ?? []).length > 0 && botSees(G, pi, X.id)
@@ -867,7 +868,9 @@ export function botThiefOrders(G: GameState, pi: number, c: Character, pre: read
     if (best) {
       const vaults = best.X;
       const path =
-        best.d > 0 ? (botPathAny(G, P, best.X.id, theTheft.theProvincesAwayAThiefLooksForAVaultToBreakInto) ?? []) : [];
+        best.d > 0
+          ? (botPathAny(G, pi, P, best.X.id, theTheft.theProvincesAwayAThiefLooksForAVaultToBreakInto) ?? [])
+          : [];
       let pre2 = botCloakPre(G, pi, c, pre, best.X);
       if (pre2.length + path.length >= THE_ORDERS_A_HERO_GIVES_IN_A_SEASON) pre2 = pre;
       if (path.length === best.d && pre2.length + path.length < THE_ORDERS_A_HERO_GIVES_IN_A_SEASON) {
@@ -932,7 +935,7 @@ export function botThiefOrders(G: GameState, pi: number, c: Character, pre: read
   }
   const t = botStealTarget(G, pi, c, theTheft.theProvincesAwayAThiefLooksForAMarkToRob);
   if (!t) return null;
-  const path = t.d > 0 ? (botPathAny(G, P, t.provId, theTheft.theProvincesAwayAThiefLooksForAMarkToRob) ?? []) : [];
+  const path = t.d > 0 ? (botPathAny(G, pi, P, t.provId, theTheft.theProvincesAwayAThiefLooksForAMarkToRob) ?? []) : [];
   if (t.d > 0 && path.length !== t.d) return null;
   if (pre.length + path.length >= THE_ORDERS_A_HERO_GIVES_IN_A_SEASON) return null;
   const X = G.world.provinces[t.provId];
@@ -1161,14 +1164,14 @@ export function botMageOrders(G: GameState, pi: number, c: Character, pre: reado
         const d =
           h.location === c.location
             ? 0
-            : botPathLenAny(G, P, h.location, theMage.theProvincesAwayAMageLooksForAWandererToCharm);
+            : botPathLenAny(G, pi, P, h.location, theMage.theProvincesAwayAMageLooksForAWandererToCharm);
         if (d == null) continue;
         if (!bestW || d < bestW.d) bestW = { h, d };
       }
     if (bestW && pre.length + bestW.d < THE_ORDERS_A_HERO_GIVES_IN_A_SEASON) {
       const path =
         bestW.d > 0
-          ? (botPathAny(G, P, bestW.h.location, theMage.theProvincesAwayAMageLooksForAWandererToCharm) ?? [])
+          ? (botPathAny(G, pi, P, bestW.h.location, theMage.theProvincesAwayAMageLooksForAWandererToCharm) ?? [])
           : [];
       if (path.length === bestW.d) {
         const wanderer = bestW.h;
@@ -1201,7 +1204,7 @@ export function botMageOrders(G: GameState, pi: number, c: Character, pre: reado
       if (e?.location !== r.provId) continue;
       const X = theProvinceAt(G, r.provId);
       if (!X) continue;
-      const d = X.id === P.id ? 0 : botPathLenAny(G, P, X.id, theMage.theProvincesAwayAMageGoesToHexAGeneral);
+      const d = X.id === P.id ? 0 : botPathLenAny(G, pi, P, X.id, theMage.theProvincesAwayAMageGoesToHexAGeneral);
       if (d == null || pre.length + d >= THE_ORDERS_A_HERO_GIVES_IN_A_SEASON - 1) continue;
       const sc =
         r.units * theMage.theWorthOfEachUnitAGeneralToHexLeads +
@@ -1211,7 +1214,7 @@ export function botMageOrders(G: GameState, pi: number, c: Character, pre: reado
     }
     if (bestG) {
       const path =
-        bestG.d > 0 ? (botPathAny(G, P, bestG.X.id, theMage.theProvincesAwayAMageGoesToHexAGeneral) ?? []) : [];
+        bestG.d > 0 ? (botPathAny(G, pi, P, bestG.X.id, theMage.theProvincesAwayAMageGoesToHexAGeneral) ?? []) : [];
       if (path.length === bestG.d) {
         const hexes = botCastPlan(G, pi, c, bestG.X, { max: theMage.theMostCastsAMageGivesToHexAGeneral }).filter((o) =>
           [
@@ -1256,12 +1259,12 @@ export function botMageOrders(G: GameState, pi: number, c: Character, pre: reado
     for (const X of theProvincesOf(G)) {
       if (!X || X.id === P.id || X.terrain === 'sea' || !botKnowsGraves(G, pi, X.id)) continue;
       if (X.owner != null && X.owner !== pi) continue;
-      const d = botPathLenAny(G, P, X.id, theMage.theProvincesAwayANecromancerGoesToBattlefieldDead);
+      const d = botPathLenAny(G, pi, P, X.id, theMage.theProvincesAwayANecromancerGoesToBattlefieldDead);
       if (d == null || pre.length + d >= THE_ORDERS_A_HERO_GIVES_IN_A_SEASON) continue;
       if (!bestX || d < bestX.d) bestX = { X, d };
     }
     if (bestX) {
-      const path = botPathAny(G, P, bestX.X.id, theMage.theProvincesAwayANecromancerGoesToBattlefieldDead) ?? [];
+      const path = botPathAny(G, pi, P, bestX.X.id, theMage.theProvincesAwayANecromancerGoesToBattlefieldDead) ?? [];
       if (path.length === bestX.d) {
         const graves = bestX.X;
         const out = [...pre, ...path.map((d) => botMoveOrder(d, 'To the battlefield dead of ' + graves.name))];
@@ -1328,12 +1331,12 @@ export function botMageOrders(G: GameState, pi: number, c: Character, pre: reado
       l.location !== c.location
     ))
       continue;
-    const d = botPathLenAny(G, P, l.location, theMage.theProvincesAwayAMageGoesToJoinAGeneral);
+    const d = botPathLenAny(G, pi, P, l.location, theMage.theProvincesAwayAMageGoesToJoinAGeneral);
     if (d == null) continue;
     if (!best || d < best.d) best = { l, d };
   }
   if (best && pre.length + best.d < THE_ORDERS_A_HERO_GIVES_IN_A_SEASON) {
-    const path = botPathAny(G, P, best.l.location, theMage.theProvincesAwayAMageGoesToJoinAGeneral) ?? [];
+    const path = botPathAny(G, pi, P, best.l.location, theMage.theProvincesAwayAMageGoesToJoinAGeneral) ?? [];
     if (path.length === best.d) {
       const general = best.l;
       const out = [...pre, ...path.map((d) => botMoveOrder(d, 'Join ' + general.name + ' as his caster'))];

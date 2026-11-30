@@ -46,6 +46,7 @@ import {
   botBattleForce,
   botKnownSkills,
   BOT_ASSUMED_SKILLS,
+  botMapAsKnown,
 } from './intel.ts';
 import { BOT_SPECIALIST_SKILLS } from './specialist-skills.ts';
 import {
@@ -120,12 +121,16 @@ export function botIsBotPlayer(
   const p = (G.players ?? [])[j];
   return !!(p && ((p._isBot ?? false) || p.isBot));
 }
-// Land a column may march through freely: our own, or an ally's (free passage).
+// Land a column may march through freely: our own, or an ally's (free passage), as the realm's map shows it (R-043):
+// land it has never seen is not passable.
 export function botPassable(G: GameState, pi: number | null, N: Province | null | undefined) {
+  if (!N) return false;
+  const k = pi == null ? N : botMapAsKnown(G, pi)[N.id];
   return (
-    !!N &&
-    N.terrain !== 'sea' &&
-    (N.owner === pi || (N.owner != null && botRelationRaw(G, pi, N.owner) === THE_STATES_TWO_REALMS_STAND_IN.allied))
+    !!k &&
+    k.terrain != null &&
+    k.terrain !== 'sea' &&
+    (k.owner === pi || (k.owner != null && botRelationRaw(G, pi, k.owner) === THE_STATES_TWO_REALMS_STAND_IN.allied))
   );
 }
 export function botHomeId(G: GameState, pi: number) {
@@ -1467,8 +1472,14 @@ export function botPathDirs(
   prev[from.id] = null;
   const dirOf: Partial<Record<number, number>> = {};
   const q: Province[] = [from];
-  const passable = (N: Province) =>
-    botPassable(G, pi, N) || (unarmed && asItsGuardReadsIt(N) && N.terrain !== 'sea' && N.owner == null);
+  // an unarmed hero also crosses land no one holds, as the realm's map shows it (R-043)
+  const theMap = pi == null ? null : botMapAsKnown(G, pi);
+  const passable = (N: Province) => {
+    if (botPassable(G, pi, N)) return true;
+    if (!unarmed || !asItsGuardReadsIt(N)) return false;
+    const k = theMap ? theMap[N.id] : N;
+    return k?.terrain != null && k.terrain !== 'sea' && k.owner == null;
+  };
   while (q.length) {
     const cur = q.shift();
     if (cur === undefined) break; // the loop's test has made sure of one

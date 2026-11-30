@@ -390,7 +390,7 @@ export function botWarAssess(
           return false;
         const P = G.world.provinces[r.provId];
         if (!P) return false;
-        const d = botPathLenAny(G, P, H.id, BOT_WAR.farFromHome);
+        const d = botPathLenAny(G, pi, P, H.id, BOT_WAR.farFromHome);
         return d == null || d >= BOT_WAR.farFromHome;
       })
     )

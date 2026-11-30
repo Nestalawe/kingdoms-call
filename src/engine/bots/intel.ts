@@ -605,6 +605,40 @@ export function botBelief(G: GameState, pi: number, prov: Province | null | unde
     };
   return null;
 }
+// The map as the realm's own report draws it (R-043), for the bots' routes: each province's land or sea and its holder.
+// Live where the realm sees it now or it lies at its border; the snapshot its memory keeps where it remembers it; a
+// province it has visited and keeps no snapshot of, live (its order forms give the land, its map the holder). Never
+// seen: `terrain` null and `owner` undefined, a blank the routes don't cross. Built once a realm a turn, as botIntel is.
+// The land is the true one: Illusory Terrain fools only the map's "now" tiers today (R-141; the bots follow in P1-23i).
+export interface AProvinceOnTheRealmsMap {
+  readonly terrain: string | null;
+  /** The holder as the map shows it: null for land no one holds, undefined where never seen. */
+  readonly owner: number | null | undefined;
+}
+const theRealmsMapsThisTurn = new WeakMap<
+  object,
+  { readonly turn: number; readonly by: Partial<Record<number, readonly (AProvinceOnTheRealmsMap | undefined)[]>> }
+>();
+export function botMapAsKnown(G: GameState, pi: number): readonly (AProvinceOnTheRealmsMap | undefined)[] {
+  let per = theRealmsMapsThisTurn.get(G);
+  if (per?.turn !== G.turn) {
+    per = { turn: G.turn, by: {} };
+    theRealmsMapsThisTurn.set(G, per);
+  }
+  const drawnAlready = per.by[pi];
+  if (drawnAlready) return drawnAlready;
+  const I = botIntel(G, pi);
+  const map: (AProvinceOnTheRealmsMap | undefined)[] = [];
+  for (const p of asItsGuardReadsIt(G.world.provinces) ?? []) {
+    if (!asItsGuardReadsIt(p)) continue;
+    const m = I.mem[p.id];
+    if (I.sight.has(p.id) || I.border.has(p.id) || (I.visited.has(p.id) && !m))
+      map[p.id] = { terrain: p.terrain, owner: p.owner };
+    else map[p.id] = m ? { terrain: m.terrain, owner: m.owner } : { terrain: null, owner: undefined };
+  }
+  per.by[pi] = map;
+  return map;
+}
 // Owner as believed (live if scouted, else last seen). `undefined` = never seen this ground.
 export function botBelievedOwner(G: GameState, pi: number, prov: Province | null | undefined) {
   const b = botBelief(G, pi, prov);

@@ -292,6 +292,7 @@ const THE_ENGINES_FUNCTIONS_CALLED_BY_NAME = {
   botNearbyThreat: theBotsStrategy.botNearbyThreat,
   botNeedsSlayer: theBotsStrategy.botNeedsSlayer,
   botPassable: theBotsStrategy.botPassable,
+  botPathDirs: theBotsStrategy.botPathDirs,
   botPracticeSkill: theBotsStrategy.botPracticeSkill,
   botRaiseTargets: theBotsStrategy.botRaiseTargets,
   botRecruitCmdr: theBotsStrategy.botRecruitCmdr,
@@ -2686,13 +2687,13 @@ describe('The spellcraft on what no matrix game hands it (P1-10b43)', () => {
             }),
             { id: 1, location: 0 },
           ),
-        () => fn('botPathAny')(G, P0, 1, 3),
-        () => fn('botPathAny')(G, P0, 0, 3),
-        () => fn('botPathAny')(G, null, 1, 3),
-        () => fn('botPathAny')(G, P0, null, 3),
-        () => fn('botPathAny')(G, P0, 1, 0),
-        () => fn('botPathLenAny')(G, P0, 1, 3),
-        () => fn('botPathLenAny')(G, P0, 7, 3),
+        () => fn('botPathAny')(G, 0, P0, 1, 3),
+        () => fn('botPathAny')(G, 0, P0, 0, 3),
+        () => fn('botPathAny')(G, 0, null, 1, 3),
+        () => fn('botPathAny')(G, 0, P0, null, 3),
+        () => fn('botPathAny')(G, 0, P0, 1, 0),
+        () => fn('botPathLenAny')(G, 0, P0, 1, 3),
+        () => fn('botPathLenAny')(G, 0, P0, 7, 3),
         () => fn('botHuntTarget')(G, 0, { skills: {}, location: 0 }, 3, null),
         () => fn('botHuntTarget')(G, 0, { skills: { melee: 3 }, location: 9 }, 3, null),
         () =>
@@ -2884,6 +2885,49 @@ describe('The spellcraft on what no matrix game hands it (P1-10b43)', () => {
   });
 });
 
+// ── The bots plan their routes on their own realm's map (B-17j1, R-043) ─────────────────────────────────────────────
+// A route crosses only what the realm's report draws: a province it has never seen is a blank, not crossed, whatever
+// lies there; one it remembers is crossed as its memory has it.
+describe("The bots plan their routes on their own realm's map (B-17j1, R-043)", () => {
+  /** A row of four provinces held as named, on a map wide enough not to close the row into a ring; realm 0's hero
+   * stands in the first, so it sees the first and the second. */
+  const aRowOfFour = (owners: readonly (number | null)[], realm0: Record<string, unknown> = {}): Raw => ({
+    turn: 3,
+    players: [realm0, {}],
+    relations: { '0-1': THE_STATES_TWO_REALMS_STAND_IN.allied },
+    characters: [{ id: 1, name: 'Edric', alive: true, player: 0, location: 0, skills: {}, armies: [] }],
+    world: {
+      cols: 8,
+      rows: 1,
+      provinces: owners.map((owner, i) => ({
+        id: i,
+        row: 0,
+        col: i,
+        owner,
+        terrain: 'plains',
+        name: `Hold${String(i)}`,
+        tax: 1,
+      })),
+    },
+  });
+  const theFirst = (G: Raw) => (G['world'] as { provinces: readonly unknown[] }).provinces[0];
+  test('an unarmed route does not cross a province the realm has never seen, and crosses one it remembers', () => {
+    const blank = aRowOfFour([0, null, null, null]);
+    expect(fn('botPathAny')(blank, 0, theFirst(blank), 3, 5), 'the third never seen').toBeNull();
+    const remembered = aRowOfFour([0, null, null, null], {
+      _provMemory: { 2: { terrain: 'plains', owner: null, tax: 1, armyTypes: [] } },
+    });
+    expect(fn('botPathAny')(remembered, 0, theFirst(remembered), 3, 5), 'the third remembered').toHaveLength(3);
+  });
+  test("an armed route does not cross an ally's province the realm has never seen, and crosses one it remembers", () => {
+    const blank = aRowOfFour([0, 1, 1, null]);
+    expect(fn('botPathDirs')(blank, 0, theFirst(blank), 3, 5), 'the third never seen').toBeNull();
+    const remembered = aRowOfFour([0, 1, 1, null], {
+      _provMemory: { 2: { terrain: 'plains', owner: 1, tax: 1, armyTypes: [] } },
+    });
+    expect(fn('botPathDirs')(remembered, 0, theFirst(remembered), 3, 5), 'the third remembered').toHaveLength(3);
+  });
+});
 describe("The war's reckoning and the assaults on what no matrix game hands them (P1-10b44)", () => {
   /** A world of two realms, at war, and the lists named, each other list missing; its map 2 by 1. */
   const aWorld = (lists: Record<string, unknown> = {}) => ({
@@ -4294,8 +4338,14 @@ describe("The bots' relations read the content's states (B-06au, B-06av)", () =>
   const byState = (f: (state: string | null) => unknown) => EACH.map((s) => `${String(s)}: ${JSON.stringify(f(s))}`);
 
   test("an ally's ground is passable, and no other realm's", () => {
+    // the ground on realm 0's map (its hero stands there): the realm's map is what the routes read (R-043, B-17j1)
     const theirGround = aProvince({ owner: 1 });
-    expect(byState((s) => fn('botPassable')(aWorld(s), 0, theirGround))).toEqual([
+    const onItsMap = (s: string | null) =>
+      aWorld(s, {
+        world: { provinces: [theirGround] },
+        characters: [{ id: 1, alive: true, player: 0, location: theirGround.id }],
+      });
+    expect(byState((s) => fn('botPassable')(onItsMap(s), 0, theirGround))).toEqual([
       'enemy: false',
       'allied: true',
       'neutral: false',

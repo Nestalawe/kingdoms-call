@@ -342,7 +342,7 @@ export function botInfiltrateTarget(G: GameState, pi: number, c: Character, scho
     if (b.owner != null && !enemyLand) continue; // never an ally's or a at-peace crown's land
     if (school === 'necromancy' && !gravesKnown(X)) continue; // no dead here that this realm knows of
     if (!botProvUndefended(G, X, pi)) continue;
-    const d = X.id === from.id ? 0 : botPathLenAny(G, from, X.id, range);
+    const d = X.id === from.id ? 0 : botPathLenAny(G, pi, from, X.id, range);
     if (d == null) continue;
     let depth = 0;
     for (let i = 0; i < 6; i++) {
@@ -375,7 +375,7 @@ export function botInfiltrateOrders(
   const tgt = botInfiltrateTarget(G, pi, c, school, range);
   if (!tgt) return null;
   const spell = school === 'necromancy' ? theNameOfTheSpell('skeletal-armies') : theNameOfTheSpell('elemental-summon');
-  const path = tgt.d > 0 ? (botPathAny(G, P, tgt.P.id, range) ?? []) : [];
+  const path = tgt.d > 0 ? (botPathAny(G, pi, P, tgt.P.id, range) ?? []) : [];
   if (tgt.d > 0 && path.length !== tgt.d) return null; // could not reconstruct the walk
   if (pre.length + path.length >= THE_ORDERS_A_HERO_GIVES_IN_A_SEASON) return null; // no phase left to cast in
   const mv = path.map((d) => botMoveOrder(d, 'Infiltrate ' + tgt.P.name));

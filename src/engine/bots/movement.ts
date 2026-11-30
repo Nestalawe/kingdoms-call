@@ -330,6 +330,7 @@ export function runBotMovement(
                 ? 0
                 : botPathLenAny(
                     G,
+                    pi,
                     G.world.provinces[h.location],
                     l.location,
                     theCompanions.theMostHopsASpareHeroIsSearchedForAsAGeneralsCompanion,
@@ -559,14 +560,14 @@ export function runBotMovement(
             if (h.location === c.location || heroClaimed.has(h.id)) continue;
             // seekers walk through neutral country too (an unarmed character is never engaged by a
             // guard), up to the whole of an unarmed character's reach.
-            const d = botPathLenAny(G, P, h.location, theUnarmed.theMostHopsAnUnarmedHeroSearchesForAWanderer);
+            const d = botPathLenAny(G, pi, P, h.location, theUnarmed.theMostHopsAnUnarmedHeroSearchesForAWanderer);
             if (d == null) continue;
             const de = d - botHireBias(G, pi, h);
             if (!bestH || de < bestH.de) bestH = { h, d, de };
           }
         if (bestH && maxHops > 0) {
           const wanderer = bestH.h;
-          const path = botPathAny(G, P, wanderer.location, theUnarmed.theMostHopsAnUnarmedHeroSearchesForAWanderer);
+          const path = botPathAny(G, pi, P, wanderer.location, theUnarmed.theMostHopsAnUnarmedHeroSearchesForAWanderer);
           if (path?.length === bestH.d) {
             heroClaimed.add(wanderer.id);
             const mv = path.map((d) => aMoveOrderOnThePath(d, 'Seek ' + wanderer.name));
@@ -698,7 +699,7 @@ export function runBotMovement(
             return;
           } else {
             const path = (
-              botPathAny(G, P, gen.location, theCompanions.theMostHopsACompanionWalksToJoinHisGeneral) ?? []
+              botPathAny(G, pi, P, gen.location, theCompanions.theMostHopsACompanionWalksToJoinHisGeneral) ?? []
             )
               .slice(0, Math.max(0, THE_ORDERS_A_HERO_GIVES_IN_A_SEASON - pre.length))
               .map((d) => aMoveOrderOnThePath(d, 'Join ' + gen.name));
@@ -726,10 +727,9 @@ export function runBotMovement(
                 ? botHuntTarget(G, pi, c, theUnarmed.theMostHopsAHunterSearchesForAQuarry, hooks.duelSim)
                 : null;
             if (hunt?.mem) {
-              const path = (botPathAny(G, P, hunt.loc, theUnarmed.theMostHopsAHunterSearchesForAQuarry) ?? []).slice(
-                0,
-                Math.max(0, THE_ORDERS_A_HERO_GIVES_IN_A_SEASON - 1 - pre.length),
-              );
+              const path = (
+                botPathAny(G, pi, P, hunt.loc, theUnarmed.theMostHopsAHunterSearchesForAQuarry) ?? []
+              ).slice(0, Math.max(0, THE_ORDERS_A_HERO_GIVES_IN_A_SEASON - 1 - pre.length));
               if (path.length) {
                 const o = [...pre, ...path.map((d) => aMoveOrderOnThePath(d, 'Stalk ' + hunt.e.name))];
                 while (o.length < THE_ORDERS_A_HERO_GIVES_IN_A_SEASON)
@@ -760,7 +760,7 @@ export function runBotMovement(
             if (botOffensiveMagic(c) >= 1) {
               const raid = botRaidTarget(G, pi, P, theUnarmed.theMostHopsARaiderSearchesForALandToRaid);
               if (raid) {
-                const path = botPathAny(G, P, raid.P.id, theUnarmed.theMostHopsARaiderSearchesForALandToRaid) ?? [];
+                const path = botPathAny(G, pi, P, raid.P.id, theUnarmed.theMostHopsARaiderSearchesForALandToRaid) ?? [];
                 const mv = path
                   .slice(0, Math.max(0, THE_ORDERS_A_HERO_GIVES_IN_A_SEASON - 1 - pre.length))
                   .map((d) => aMoveOrderOnThePath(d, 'Raid ' + raid.P.name));
@@ -809,13 +809,15 @@ export function runBotMovement(
                 const hid = pl.homeProvinceId;
                 const H = G.world.provinces[hid];
                 if (H?.owner !== j) continue;
-                const d = botPathLenAny(G, P, hid, theUnarmed.theMostHopsASpySearchesForACapitalToSpyOn);
+                const d = botPathLenAny(G, pi, P, hid, theUnarmed.theMostHopsASpySearchesForACapitalToSpyOn);
                 if (d == null) continue;
                 if (!bestK || d < bestK.d) bestK = { hid, d, name: pl.name };
               }
               if (bestK) {
                 const capitalsRealm = bestK.name;
-                const path = (botPathAny(G, P, bestK.hid, theUnarmed.theMostHopsASpySearchesForACapitalToSpyOn) ?? [])
+                const path = (
+                  botPathAny(G, pi, P, bestK.hid, theUnarmed.theMostHopsASpySearchesForACapitalToSpyOn) ?? []
+                )
                   .slice(0, Math.max(0, THE_ORDERS_A_HERO_GIVES_IN_A_SEASON - 1 - pre.length))
                   .map((d) => aMoveOrderOnThePath(d, 'Infiltrate ' + capitalsRealm));
                 const spy = { action: 'spy', target: '', extra: '', desc: 'Spy on ' + bestK.name };

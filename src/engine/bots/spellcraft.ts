@@ -24,6 +24,7 @@ import {
   botVisibleCharsIn,
   botBelievedOwner,
   botSkillsFor,
+  botMapAsKnown,
 } from './intel.ts';
 import { BOT_SCHOOLS } from './schools.ts';
 import {
@@ -458,16 +459,18 @@ export function botRaidTarget(
         0,
       );
     if (value < theRaids.theLeastWorthOfAProvinceToRaid) return;
-    const d = botPathLenAny(G, from, P.id, maxD);
+    const d = botPathLenAny(G, pi, from, P.id, maxD);
     if (d == null) return;
     const sc = value - d * theRaids.theWorthEachHopOfTheWayTakesOffAProvinceToRaid;
     if (!best || sc > best.sc) best = { P, d, sc };
   });
   return best;
 }
-// BFS over ALL land provinces (an unarmed character's world), capped at maxD.
+// BFS over ALL land provinces (an unarmed character's world), capped at maxD, on the realm's own map (R-043): a
+// province it has never seen is not crossed (the destination may be one).
 export function botPathAny(
   G: GameState,
+  pi: number,
   from: Province | null | undefined,
   toId: number | null | undefined,
   maxD: number,
@@ -477,6 +480,7 @@ export function botPathAny(
   const prev: Partial<Record<number, number | null>> = {};
   prev[from.id] = null;
   const dirOf: Partial<Record<number, number>> = {};
+  const theMap = botMapAsKnown(G, pi);
   let q: Province[] = [from],
     depth = 0;
   while (q.length && depth < maxD) {
@@ -486,7 +490,9 @@ export function botPathAny(
     for (const cur of q) {
       for (let i = 0; i < 6; i++) {
         const N = botNeighbourProv(G, cur, i);
-        if (!N || prev[N.id] !== undefined || N.terrain === 'sea') continue;
+        if (!N || prev[N.id] !== undefined) continue;
+        const land = theMap[N.id]?.terrain;
+        if (land === 'sea' || (N.id !== toId && land == null)) continue;
         prev[N.id] = cur.id;
         dirOf[N.id] = i;
         if (N.id === toId) {
@@ -511,11 +517,12 @@ export function botPathAny(
 }
 export function botPathLenAny(
   G: GameState,
+  pi: number,
   from: Province | null | undefined,
   toId: number | null | undefined,
   maxD: number,
 ) {
-  const p = botPathAny(G, from, toId, maxD);
+  const p = botPathAny(G, pi, from, toId, maxD);
   return p ? p.length : null;
 }
 // A beatable enemy hero (not a king unless the hunter is one) within `maxD` hops, or null.
@@ -567,7 +574,7 @@ export function botHuntTarget(
     )
       return; // cheap pre-filter, on the assumed skills only
     const loc = mem ? mem.provId : e.location; // mem is null for a quarry in sight, and there for one out of it
-    const d = botPathLenAny(G, from, loc, maxD);
+    const d = botPathLenAny(G, pi, from, loc, maxD);
     if (d == null) return;
     cands.push({
       e,
@@ -1209,7 +1216,7 @@ export function botSpyTarget(
     if (!X || X.terrain === 'sea' || !botKnows(G, pi, X.id)) return;
     const bo = botBelievedOwner(G, pi, X);
     if (bo == null || bo === pi || botRelationRaw(G, pi, bo) === THE_STATES_TWO_REALMS_STAND_IN.allied) return;
-    const d = X.id === from.id ? 0 : botPathLenAny(G, from, X.id, maxD);
+    const d = X.id === from.id ? 0 : botPathLenAny(G, pi, from, X.id, maxD);
     if (d == null) return;
     const b = botBelief(G, pi, X);
     const home = (asItsGuardReadsIt(G.players) ?? [])[bo]?.homeProvinceId === X.id;
