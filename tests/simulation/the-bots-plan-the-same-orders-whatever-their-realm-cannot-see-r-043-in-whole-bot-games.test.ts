@@ -5,7 +5,8 @@
 // declarations, its heroes' orders and fight plans, its Reckoning call and its concession must come out the same.
 // The game itself plays on as it would without the test (the copies are thrown away, their dice drawn apart).
 // What the realm may see is playerView (src/views/what-each-realm-may-see-of-the-world.ts): the view as the realm's
-// report would read it. Out of sight now: a province none of its sight rules shows now (it may remember it), and a hero
+// report would read it, its spies' work (the provinces they saw, the hero its Clairvoyance watched) as the report showed
+// it: tests/lib/the-world-as-a-realms-report-was-built-from-its-spies-and-clairvoyance.ts. Out of sight now: a province none of its sight rules shows now (it may remember it), and a hero
 // of another realm standing there whom it neither sees nor remembers.
 // The passes covered: the bots' diplomacy (called once a turn, before the phases), then every pass of the plan in its
 // order (the concessions, the movement, the muster, the economy, the actions, Spring's orders, the order hygiene and
@@ -21,6 +22,11 @@
 import { describe, expect, test, vi } from 'vitest';
 import { aStagedTurnOnTheEnginesModules, type World } from '../lib/a-staged-turn-on-the-engines-modules.ts';
 import { timeLimitForTheWork } from '../lib/time-limits.ts';
+import {
+  theWorldWithARealmsSpiesAsItsReportShowed,
+  whatEachRealmsSpiesShowedAtTheTurnsEnd,
+  type WhatItsSpiesShowed,
+} from '../lib/the-world-as-a-realms-report-was-built-from-its-spies-and-clairvoyance.ts';
 import { THE_DIPLOMACY_LADDER } from '../../src/content/the-diplomacy-ladder-a-mutual-treats-step-a-wars-step-the-overtures-kind-and-the-small-games-alliance-limit.ts';
 
 const GAMES = 3;
@@ -437,10 +443,13 @@ describe("R-043: a bot plans the same orders whatever its realm can't see", () =
         }
         return whatTheRealmPlanned(copy, r);
       };
+      /** Each realm's spies' work as its last report showed it (read before each turn plays). */
+      let whatTheSpiesShowedAtLastTurnsEnd: WhatItsSpiesShowed[] = [];
       /** What realm `r` may see of `G`: its view of the world as its last report read it. */
       const whatItSees = (G: State, r: number): WhatTheRealmSees => {
         const theView = (state: State) => playerView(structuredClone(state) as never, r);
-        const asItsReportRead = structuredClone(G);
+        // its spies' work as its report showed it: the turn's start moves last turn's aside before the plan runs
+        const asItsReportRead = theWorldWithARealmsSpiesAsItsReportShowed(G, r, whatTheSpiesShowedAtLastTurnsEnd[r]);
         for (const c of asItsReportRead.characters)
           if (c.alive && c._invisTurn === G.turn - 1) {
             c._invisTurn = G.turn;
@@ -555,7 +564,10 @@ describe("R-043: a bot plans the same orders whatever its realm can't see", () =
             turn_report: JSON.stringify({ isBot: true }),
           }));
           let state = JSON.stringify(made);
-          for (let t = 1; t <= TURNS; t++) state = JSON.stringify(sc.play(state, rows).S2);
+          for (let t = 1; t <= TURNS; t++) {
+            whatTheSpiesShowedAtLastTurnsEnd = whatEachRealmsSpiesShowedAtTheTurnsEnd(JSON.parse(state) as State);
+            state = JSON.stringify(sc.play(state, rows).S2);
+          }
         }
       } finally {
         warn.mockRestore();
