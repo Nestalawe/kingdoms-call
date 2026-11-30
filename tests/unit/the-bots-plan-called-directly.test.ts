@@ -150,7 +150,7 @@ const { BOT_SKILL_BUILD, _usedBotKingdomNames } = theBotsSetUp;
 /** Each function of the engine's a test here calls by its name, the export of the module that defines it. */
 const THE_ENGINES_FUNCTIONS_CALLED_BY_NAME = {
   alignDistP: theAlignments.alignDistP,
-  botCastLimit: theBotsEconomy.botCastLimit,
+  botCastLimit: theBotsStrategy.botCastLimit,
   botDrillUseful: theBotsEconomy.botDrillUseful,
   runBotEconomy: theBotsEconomy.runBotEconomy,
   runBotOrderHygiene: theBotsEconomy.runBotOrderHygiene,
@@ -4922,6 +4922,63 @@ describe("A rival's heroes, as the bot's realm knows them (B-17i2, R-043)", () =
         0,
       );
     expect(thePicks(4), "a rival's Naval of 4").toEqual(thePicks(9));
+  });
+});
+
+// ── A bot caster's casts in a school, as the Cast Spell order counts them (KD-171, R-123) ─────────────────────────────
+describe("A bot caster plans the casts the Cast Spell order allows him (KD-171): his items' levels, the Warlock's cast", () => {
+  /** One province of the bot's realm 0, its caster (Psychic 1) about to fight there, and a wandering hero beside him to
+   *  Charm: his two Psychic spells this turn are Charm and Oratory, the order of his plan. */
+  const thePsychicCasts = (fields: Record<string, unknown>, lists: Record<string, unknown> = {}) => {
+    const theCaster: Raw = {
+      id: 1,
+      name: 'Wren',
+      player: 0,
+      alive: true,
+      location: 0,
+      maxHp: 20,
+      hp: 20,
+      skills: { psychic: 1 },
+      ...fields,
+    };
+    const theWanderer: Raw = {
+      id: 2,
+      name: 'Ash',
+      player: null,
+      alive: true,
+      location: 0,
+      maxHp: 20,
+      hp: 20,
+      skills: {},
+    };
+    const theProvince: Raw = { id: 0, row: 0, col: 0, owner: 0, terrain: 'plains', name: 'Hollin', tax: 1 };
+    const G: Raw = {
+      turn: 6,
+      relations: {},
+      players: [{ gold: 40, alignment: 'Good' }],
+      turnOrders: {},
+      world: { cols: 1, rows: 1, provinces: [theProvince] },
+      characters: [theCaster, theWanderer],
+      ...lists,
+    };
+    const plan = fn('botCastPlan')(G, 0, theCaster, theProvince, { fighting: theCaster }) as readonly Raw[];
+    return plan.filter((o) => ['Charm Ash', 'Oratory for Wren'].includes(String(o['desc']))).map((o) => o['desc']);
+  };
+
+  test('Psychic 1, no title and no item: one Psychic spell, Charm', () => {
+    expect(thePsychicCasts({})).toEqual(['Charm Ash']);
+  });
+
+  test("the Warlock, Psychic 1: his best school's extra cast, so Charm and Oratory", () => {
+    expect(thePsychicCasts({}, { _minorHolders: { warlock: { charId: 1 } } })).toEqual([
+      'Charm Ash',
+      'Oratory for Wren',
+    ]);
+  });
+
+  test("Psychic 1 and a Mind's Eye Amulet (+2): Psychic 3 as the order counts it, so Charm and Oratory", () => {
+    const theAmulet = { name: "Mind's Eye Amulet", effect: { stat: 'psychic', bonus: 2 }, tier: 2, equipped: true };
+    expect(thePsychicCasts({ items: [theAmulet] })).toEqual(['Charm Ash', 'Oratory for Wren']);
   });
 });
 

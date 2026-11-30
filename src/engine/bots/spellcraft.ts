@@ -48,7 +48,7 @@ import {
   botRaiseTargets,
   botRoleTrainSkill,
   botRumourFor,
-  botSchoolLimit,
+  botCastLimit,
   botSkillsUnknown,
 } from './strategy.ts';
 import { theNameOfTheSpell } from './the-name-of-a-spell-by-its-slug.ts';
@@ -179,7 +179,7 @@ function theOrderOfThePlan(plan: readonly PhaseOrder[], k: number): PhaseOrder {
 // aimed Curse / Psychic Blast at ADJACENT enemies, which the engine rejects — a wasted phase every
 // time.) Offence first when an enemy is in reach, then buffs for a host about to fight, then
 // economy.
-// botSchoolLimit (the per-school cap on casts each turn) is in bots/strategy.ts.
+// botCastLimit (the casts a hero may make in a school this turn, the Cast Spell order's rule) is in bots/strategy.ts.
 export function botCastPlan(
   G: GameState,
   pi: number,
@@ -194,7 +194,7 @@ export function botCastPlan(
   const used: Partial<Record<string, number>> = {};
   if (!prov) return out;
   const lvl = (s: string) => Number(sk[s]) || 0;
-  const can = (s: string) => lvl(s) >= 1 && (used[s] ?? 0) < botSchoolLimit(lvl(s));
+  const can = (s: string) => lvl(s) >= 1 && (used[s] ?? 0) < botCastLimit(G, c, s);
   const push = (school: string, spell: string, extra: string | number | null | undefined, desc: string) => {
     if (out.length >= max || !can(school)) return false;
     used[school] = (used[school] ?? 0) + 1;

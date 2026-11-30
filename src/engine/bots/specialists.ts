@@ -61,7 +61,7 @@ import {
   botPracticeSkill,
   botRecruitOrder,
   botRoles,
-  botSchoolLimit,
+  botCastLimit,
   botSkillsUnknown,
 } from './strategy.ts';
 import { BOT_SCHOOLS } from './schools.ts';
@@ -1271,7 +1271,7 @@ export function botMageOrders(G: GameState, pi: number, c: Character, pre: reado
       if (path.length === bestX.d) {
         const graves = bestX.X;
         const out = [...pre, ...path.map((d) => botMoveOrder(d, 'To the battlefield dead of ' + graves.name))];
-        const lim = botSchoolLimit(Number(sk.necromancy) || 0);
+        const lim = botCastLimit(G, c, 'necromancy');
         for (let i = 0; i < lim && out.length < THE_ORDERS_A_HERO_GIVES_IN_A_SEASON; i++)
           out.push({
             action: 'cast_spell',

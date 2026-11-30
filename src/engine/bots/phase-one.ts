@@ -36,7 +36,7 @@ import {
   botNearbyThreat,
   botRecruitOrder,
   botRoles,
-  botSchoolLimit,
+  botCastLimit,
 } from './strategy.ts';
 import { skillLevel } from '../titles/perks.ts';
 import { theNameOfTheSpell } from './the-name-of-a-spell-by-its-slug.ts';
@@ -210,12 +210,7 @@ export function botPins(G: GameState, pi: number) {
     const cs = casters
       .filter((c) => {
         const P = G.world.provinces[c.location];
-        return (
-          P &&
-          P.id !== X.id &&
-          botAdj(G, P, X) &&
-          (used.get(c.id) ?? 0) < botSchoolLimit(Number(asItsGuardReadsIt(c.skills)?.elemental) || 0)
-        );
+        return P && P.id !== X.id && botAdj(G, P, X) && (used.get(c.id) ?? 0) < botCastLimit(G, c, 'elemental');
       })
       .sort((a, b) => (theUnitsOf(a).length ? 1 : 0) - (theUnitsOf(b).length ? 1 : 0))[0]; // an unarmed mage before a general
     if (cs) {
@@ -628,7 +623,7 @@ export function runBotPhaseOne(G: GameState, botIdxSet: ReadonlySet<number> | nu
         )
           o[i] = aPaddingHold();
       });
-      const lim = botSchoolLimit(Number(asItsGuardReadsIt(k.skills)?.elemental) || 0),
+      const lim = botCastLimit(G, k, 'elemental'),
         EL = new Set([
           theNameOfTheSpell('flood'),
           theNameOfTheSpell('earthquake'),
@@ -724,7 +719,7 @@ export function runBotPhaseOne(G: GameState, botIdxSet: ReadonlySet<number> | nu
                 )
               )
                 return true; // already on it
-              return castsOf(m, school, SCH[school]) < botSchoolLimit(lv);
+              return castsOf(m, school, SCH[school]) < botCastLimit(G, m, school);
             });
             if (!k) return;
             softened.add(spell + ':' + N.id);

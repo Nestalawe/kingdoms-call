@@ -12,20 +12,23 @@
 import { beforeAll, expect, test, vi } from 'vitest';
 import { aStagedTurnOnTheEnginesModules } from '../lib/a-staged-turn-on-the-engines-modules.ts';
 import type * as TheBotsEconomy from '../../src/engine/bots/economy.ts';
+import type * as TheBotsStrategy from '../../src/engine/bots/strategy.ts';
 
 const SEED = Number(process.env['KC_SEED']) >>> 0 || 1;
 
-type GameState = Parameters<typeof TheBotsEconomy.botCastLimit>[0];
-type Character = Parameters<typeof TheBotsEconomy.botCastLimit>[1];
+type GameState = Parameters<typeof TheBotsStrategy.botCastLimit>[0];
+type Character = Parameters<typeof TheBotsStrategy.botCastLimit>[1];
 
 let G: GameState;
 let bot: Character;
 let economy: typeof TheBotsEconomy;
+let strategy: typeof TheBotsStrategy;
 
 beforeAll(async () => {
   const sc = await aStagedTurnOnTheEnginesModules({ seed: SEED });
   // the same fresh module the world was made with
   economy = await import('../../src/engine/bots/economy.ts');
+  strategy = await import('../../src/engine/bots/strategy.ts');
   // `as`: the engine's world, as the bots' order check reads it
   G = sc.world({ realms: 2 }).S as unknown as GameState;
   const king = G.characters.find((c) => c.alive && c.player === 1 && c.isKing);
@@ -37,9 +40,9 @@ beforeAll(async () => {
 
 test('botCastLimit counts each earlier practice as a level (Psychic 2: one spell, two after a practice, three after two)', () => {
   expect([
-    economy.botCastLimit(G, bot, 'psychic'),
-    economy.botCastLimit(G, bot, 'psychic', 1),
-    economy.botCastLimit(G, bot, 'psychic', 2),
+    strategy.botCastLimit(G, bot, 'psychic'),
+    strategy.botCastLimit(G, bot, 'psychic', 1),
+    strategy.botCastLimit(G, bot, 'psychic', 2),
   ]).toEqual([1, 2, 3]);
 });
 

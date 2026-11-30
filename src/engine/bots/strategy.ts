@@ -18,7 +18,10 @@ import { aCompanyDrawsNoWage } from '../rules-on-plain-values/the-chance-a-pract
 import { aRealmsDiscoveriesLetABeastFollowWithoutItsDruid } from '../rules/the-registry-of-discovery-effects.ts';
 import { druIdPenaltyMult } from '../world/tables.ts';
 import { hexDistP } from '../world/map-helpers.ts';
-import { actionSpellsAllowedPerSchoolEachTurn } from '../rules-on-plain-values/spells-each-school-allows-a-turn-and-a-fight.ts';
+import { actionSpellsAHeroMayCastInASchoolEachTurnWithTheCastsHisTitlesAdd } from '../rules-on-plain-values/spells-each-school-allows-a-turn-and-a-fight.ts';
+import { effSkillOf } from '../heroes/skills-and-hp.ts';
+import { skillLevel } from '../titles/perks.ts';
+import { theCastsAHerosTitlesAddInHisBestSchool } from '../rules/the-registry-of-the-minor-titles-perks.ts';
 import { graveServedOther } from '../heroes/charms-and-neutrals.ts';
 import { UNIT_BASE_STR, unitBaseStrength } from '../rules-on-plain-values/unit-types-and-base-strength.ts';
 import {
@@ -1037,9 +1040,27 @@ export function botRaiseTargets(G: GameState, pi: number) {
     .filter((x) => asItsGuardReadsIt(x.loc) != null)
     .sort((a, b) => b.val - a.val);
 }
-// ── Spellcraft: the engine's per-school cap on casts each turn (bots/spellcraft.ts) ──
-export function botSchoolLimit(lvl: number) {
-  return actionSpellsAllowedPerSchoolEachTurn(lvl);
+// ── Spellcraft: the casts a bot hero may make in a school this turn, the Cast Spell order's rule (R-123) ──
+// `practised`: Practice orders on this school earlier in the turn. Like the player's order form
+// (item 16, 2026-10-13), the limit assumes each one succeeds (+1 a time, training stops at 5).
+export function botCastLimit(G: GameState, c: Character, school: string, practised?: number) {
+  const raw = skillLevel(c, school),
+    pr = Number(practised) || 0;
+  const l = Number(
+    effSkillOf(
+      pr && raw < 5 ? { ...c, skills: { ...c.skills, [school]: Math.min(5, raw + pr) } } : c,
+      school,
+      asItsGuardReadsIt(G.characters) ?? [],
+    ),
+  ); // a hero's figure, a number (effSkillOf gives none only for no hero)
+  // the casts his minor titles add in his best school as he stands before the practice (the Warlock's): the Cast Spell
+  // order's rule (R-123), its casts the minor titles' registry's, by the holders worked out at the turn's start
+  return actionSpellsAHeroMayCastInASchoolEachTurnWithTheCastsHisTitlesAdd(
+    c,
+    school,
+    l,
+    theCastsAHerosTitlesAddInHisBestSchool((theTitle) => G._minorHolders?.[theTitle]?.charId === c.id),
+  );
 }
 // ── The phase-one pass's tuning, and whether a host is in contact (bots/phase-one.ts says the pass) ──
 /** What the bots count as a march, where the Spring pass's block of orders before a march ends (B-06as: the orders'

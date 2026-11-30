@@ -51,7 +51,7 @@ import {
   botRaiseTargets,
   botRecruitOrder,
   botRoles,
-  botSchoolLimit,
+  botCastLimit,
   botSeaReach,
   botSpend,
   botUnderAttack,
@@ -244,10 +244,7 @@ export function botResurrectErrands(
       .slice(0, THE_ORDERS_A_HERO_GIVES_IN_A_SEASON)
       .forEach((d) => mv.push(aMoveOrderOnThePath(d, 'To raise ' + g.name)));
     if (best.path.length <= THE_ORDERS_A_HERO_GIVES_IN_A_SEASON - 1) {
-      const casts = Math.min(
-        botSchoolLimit(Number(theSkillsOf(c).white) || 0),
-        THE_ORDERS_A_HERO_GIVES_IN_A_SEASON - mv.length,
-      );
+      const casts = Math.min(botCastLimit(G, c, 'white'), THE_ORDERS_A_HERO_GIVES_IN_A_SEASON - mv.length);
       for (let i = 0; i < casts; i++)
         mv.push({
           action: 'cast_spell',
