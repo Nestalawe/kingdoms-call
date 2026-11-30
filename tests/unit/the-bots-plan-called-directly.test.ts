@@ -76,7 +76,7 @@
 // hunt, a duel's stance, a remembered host and the assumed copy go by the note; a bot is at war with a realm whose king
 // fell unseen until it is beaten; a rival's new heir is no opening for a war; an ally's note on a common foe is not
 // copied into its own (B-17k3).
-// Then a bot caster's casts in a school as the Cast Spell order counts them (KD-171, R-123): a Psychic 1 caster plans
+// Then a bot caster's casts in a school as the Cast Spell order counts them (R-123): a Psychic 1 caster plans
 // one Psychic spell, two when he holds the Warlock or wears an item that raises his Psychic to 3.
 import fc from 'fast-check';
 import { describe, expect, test, vi, type MockInstance } from 'vitest';
@@ -4927,8 +4927,8 @@ describe("A rival's heroes, as the bot's realm knows them (B-17i2, R-043)", () =
   });
 });
 
-// ── A bot caster's casts in a school, as the Cast Spell order counts them (KD-171, R-123) ─────────────────────────────
-describe("A bot caster plans the casts the Cast Spell order allows him (KD-171): his items' levels, the Warlock's cast", () => {
+// ── A bot caster's casts in a school, as the Cast Spell order counts them (R-123) ─────────────────────────────
+describe("A bot caster plans the casts the Cast Spell order allows him (R-123): his items' levels, the Warlock's cast", () => {
   /** One province of the bot's realm 0, its caster (Psychic 1) about to fight there, and a wandering hero beside him to
    *  Charm: his two Psychic spells this turn are Charm and Oratory, the order of his plan. */
   const thePsychicCasts = (fields: Record<string, unknown>, lists: Record<string, unknown> = {}) => {
