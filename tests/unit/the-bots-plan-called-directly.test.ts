@@ -81,7 +81,9 @@
 // the fallen and the necromancer's march to the battlefield dead cast once at level 1, twice for the Warlock. Then a
 // Divine bot's king consecrates as the Consecrate order allows (Holy Sites' one more at White 3, a sea province of his
 // realm, his target only where he stands; not beside his home, the founding home even once lost, or a consecrated
-// province), and an Undead bot budgets Harvest the Field at the Corpse-Carters' price.
+// province), and an Undead bot budgets Harvest the Field at the Corpse-Carters' price. Then a Divine or Undead bot
+// with Diplomatic Protocols hires a wanderer from the far end of the ladder, as the Hire Hero order allows: beside him,
+// kept by the order check, walked to by an unarmed king and ridden to by an idle host; without it, none of these.
 import fc from 'fast-check';
 import { describe, expect, test, vi, type MockInstance } from 'vitest';
 import {
@@ -5600,7 +5602,7 @@ describe('A Divine or Undead bot with Diplomatic Protocols hires across the ban,
     };
     const [divine, divineWithIt, undead, undeadWithIt] = theFourRealms(theSeekersPlan);
     expect([divineWithIt, undeadWithIt]).toEqual(['move|dir:E, hire|5', 'move|dir:E, hire|5']);
-    expect([divine, undead], 'without it, no seeking').not.toContain('move|dir:E, hire|5');
+    expect([divine, undead], 'without it, the king plans nothing').toEqual(['', '']);
   });
 
   test('a host with nothing to attack rides to a wanderer across the ban and hires her (runBotMovement) only with it', () => {
