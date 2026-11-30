@@ -4,20 +4,28 @@
 // (the-check-that-every-alignment-ability-is-used-in-some-game.ts) lists it as shown by this scenario, by its name, so
 // the check no longer hangs on the games' luck for it (a maintainer's answer of 1 December).
 //
-// The scene: two Human realms at war, realm 0 Undead, realm 1 Neutral. Realm 0's hero, with 10 Green skeletal
-// Shieldwall Levies (risen dead, as an Undead king's first company is made), holds a province of realm 0's with no
-// province of realm 0's beside it. Realm 1's king, with 12 Elite Heavy Infantry, stands in the province beside it and
-// marches on him in Spring. No items; Melee 1, Tactical 1 for both; both duel stances "refuse"; every other hero of
-// the two realms unarmed.
+// The scene: two Human realms at war, realm 0 Undead, realm 1 Neutral, neither with a discovery. Realm 0's hero, with
+// 20 Green skeletal Shieldwall Levies (risen dead, as an Undead king's first company is made), holds a province of plain
+// of realm 0's with no province of realm 0's beside it. Realm 1's king, with 20 Elite Men-at-Arms (foot, of his own
+// race), stands in the province beside it and marches on him in Spring. No items; Melee 1, Tactical 1 for both; both
+// duel stances "refuse"; every other hero of the two realms unarmed.
 //
-// Why it can't miss (src/engine/battle/the-battle-between-heroes/h8-to-h10-the-casualties-the-rout-and-the-end.ts):
-// the fortune of battle moves the edge by at most four times, so an attacker more than four times the stronger always
-// wins (here about five times: the front's width holds the levies' strength down); with no duel no commander dies
-// before the battle; a beaten host falls back only onto its own realm's or an ally's ground beside it, and here there
-// is none, so a beaten host of risen dead alone stands its ground in a deathless march. The one die that could still
-// make a run miss is the casualties, which would have to take all ten companies (each dies at most at the worst band's
-// chance, 60%, and the pursuits'); the runs' seeds are fixed (1 to 20). The staging checks the attacker is more than
-// four times the stronger, so a change to the battle's sums shows as "could not stage", never as luck.
+// Why it can't miss (src/engine/battle/the-battle-between-heroes/h8-to-h10-the-casualties-the-rout-and-the-end.ts,
+// src/engine/battle/fates.ts):
+// - The attack wins. The ground is pinned (plain) and neither realm has a discovery, so each company's strength is the
+//   same in every run: the Men-at-Arms' host about 7.2 times the levies' (the king's kinship, the levies' fanaticism and their holder's position
+//   counted). Only the front's width is rolled, and both sides line up the same 20 companies on the same front, so the
+//   ratio holds whatever the front; the one other die, the Neutral realm's zeal, can only raise it (an Undead realm's
+//   zeal is 0%). The fortune of battle moves the edge by at most four times, so the attack always wins. The staging
+//   checks the attack is more than four to one, so a change to the battle's sums shows as "could not stage", never as
+//   luck.
+// - With no duel, no commander dies before the battle. A beaten host falls back only onto its own realm's or an ally's
+//   ground beside it, and here there is none, so a beaten host of risen dead alone stands its ground in a deathless
+//   march, if one company is left.
+// - The bound: a beaten skeletal company only rolls to die (it is never demoted or disbanded), at most at the worst
+//   band's chance, 60% (the opening clash: no carried-over round; no discovery; Tactical 1; foot winners, so no pursuit
+//   adds to it). All 20 die in a run with a chance of at most 0.6^20, about 4 in 100,000, so a set of 20 runs misses
+//   with a chance under 1 in 1,000, whatever the seeds. Over seeds 1 to 400, no run missed.
 import { order, plan, type Turn } from '../../lib/scenario.ts';
 import { THE_RACE_THE_RISEN_DEAD_ARE_MADE_AS } from '../../../src/content/alignment-abilities-their-keys-names-numbers-and-words.ts';
 import {
@@ -97,8 +105,10 @@ const scenario: Scenario = {
         );
         const start = field ? land(field)[0] : undefined;
         if (!field || !start) throw new Error('could not stage: no unowned land province away from realm 0');
+        field.terrain = 'plain';
         own(S, field, 0);
         own(S, start, 1);
+        for (const realm of S.players) realm.discoveries = [];
         // Everyone else unarmed: no other host can join a fight or start one.
         for (const c of S.characters) if (c.player != null) c.armies = [];
         const king = S.characters.find((c) => c.alive && c.player === 1 && c.isKing);
@@ -111,8 +121,8 @@ const scenario: Scenario = {
           h.skills = { melee: 1, tactical: 1 };
           h.encounterPlan = { tactics: [], duelStance: 'refuse' };
         }
-        king.armies = companies('Heavy Infantry', 'Elite', 12, 'Human');
-        holder.armies = companies('Shieldwall Levies', 'Green', 10, THE_RACE_THE_RISEN_DEAD_ARE_MADE_AS).map((u) => ({
+        king.armies = companies('Men-at-Arms', 'Elite', 20, 'Human');
+        holder.armies = companies('Shieldwall Levies', 'Green', 20, THE_RACE_THE_RISEN_DEAD_ARE_MADE_AS).map((u) => ({
           ...u,
           _isSkeletal: true,
         }));

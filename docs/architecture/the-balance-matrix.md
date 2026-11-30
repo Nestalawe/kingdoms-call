@@ -172,9 +172,11 @@ takes about 40 s on 14 cores (20 s for the page's games, 17 s for every realm's 
   - `an-undead-king-fights-a-duel-before-a-battle` (required, 20 runs; B-17au): an Undead king who challenges marches
     on an enemy hero who accepts, 4 Veteran Heavy Infantry each; the duel's line comes before any die. Required: an
     Undead hero in a duel, in every run;
-  - `a-beaten-skeletal-host-with-no-road-out-stands-its-ground` (required, 20 runs; B-17au): an Undead hero with 10
-    Green skeletal Shieldwall Levies, no ground of his realm's beside him, is attacked by 12 Elite Heavy Infantry (more
-    than four times the stronger: it checks its own staging). Required: the deathless march, in every run;
+  - `a-beaten-skeletal-host-with-no-road-out-stands-its-ground` (required, 20 runs; B-17au): an Undead hero with 20
+    Green skeletal Shieldwall Levies, on plain with no ground of his realm's beside him and no discovery on either side,
+    is attacked by 20 Elite Men-at-Arms, about 7.2 times the stronger on any front (it checks its own staging). A beaten
+    skeletal company only rolls to die, at most 60%, so all 20 fall with a chance of at most 0.6^20 a run. Required: the
+    deathless march, in every run;
   - `battle`: 6 Elite Yeoman Longbows (a Human realm) attack 6 Average Dwarven Guard (a Dwarven realm) in the hills,
     plain commanders on both sides, measured on the first clash: attacker win %, units lost on each side;
   - `lair`: a young hero (Melee 2, 20 HP, no items) searches the Weak lair in their home: cleared, fled, killed;
