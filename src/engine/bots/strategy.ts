@@ -1608,7 +1608,7 @@ export function botUpdateIntel(G: GameState, pi: number) {
       if (turn - rec.turn > theReach.theTurnsANoteOnAnEnemyCharacterIsKept) delete M[k];
     });
   });
-  // R-043 (B-17k3): the notes are the realm's own; an ally's notes on a common foe are not copied in
+  // R-043 (B-17k3): the notes are the realm's own; an ally's notes on a realm it is at war with are not copied in
   return I;
 }
 export function botEnemyIntel(G: GameState, pi: number) {
