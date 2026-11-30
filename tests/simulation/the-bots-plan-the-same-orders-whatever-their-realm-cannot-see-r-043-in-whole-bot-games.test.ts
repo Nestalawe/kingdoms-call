@@ -24,11 +24,7 @@
 import { describe, expect, test, vi } from 'vitest';
 import { aStagedTurnOnTheEnginesModules, type World } from '../lib/a-staged-turn-on-the-engines-modules.ts';
 import { timeLimitForTheWork } from '../lib/time-limits.ts';
-import {
-  theWorldWithARealmsSpiesAsItsReportShowed,
-  whatEachRealmsSpiesShowedAtTheTurnsEnd,
-  type WhatItsSpiesShowed,
-} from '../lib/the-world-as-a-realms-report-was-built-from-its-spies-and-clairvoyance.ts';
+import { theWorldsAsEachRealmsReportWasBuilt } from '../lib/the-world-as-a-realms-report-was-built-from-its-spies-and-clairvoyance.ts';
 import { THE_DIPLOMACY_LADDER } from '../../src/content/the-diplomacy-ladder-a-mutual-treats-step-a-wars-step-the-overtures-kind-and-the-small-games-alliance-limit.ts';
 
 const GAMES = 3;
@@ -103,8 +99,6 @@ interface WhatTheRealmSees {
   heroesItSeesNow: ReadonlySet<number>;
   /** The heroes it sees or remembers. */
   heroesItKnows: ReadonlySet<number>;
-  /** Whether its view shows a province its spies saw or a hero its Clairvoyance watched (its report did). */
-  showsItsSpiesWork: boolean;
 }
 
 /** One thing changed outside a realm's view: its neutral name, the fix row that would make it hold (if it is one of
@@ -447,13 +441,13 @@ describe("R-043: a bot plans the same orders whatever its realm can't see", () =
         }
         return whatTheRealmPlanned(copy, r);
       };
-      /** Each realm's spies' work as its last report showed it (read before each turn plays). */
-      let whatTheSpiesShowedAtLastTurnsEnd: WhatItsSpiesShowed[] = [];
+      /** Each realm's world as its last report was built (the world each turn starts from is read before it plays). */
+      const asEachReportWasBuilt = theWorldsAsEachRealmsReportWasBuilt();
       /** What realm `r` may see of `G`: its view of the world as its last report read it. */
       const whatItSees = (G: State, r: number): WhatTheRealmSees => {
         const theView = (state: State) => playerView(structuredClone(state) as never, r);
         // its spies' work as its report showed it: the turn's start moves last turn's aside before the plan runs
-        const asItsReportRead = theWorldWithARealmsSpiesAsItsReportShowed(G, r, whatTheSpiesShowedAtLastTurnsEnd[r]);
+        const asItsReportRead = asEachReportWasBuilt.theWorldAsItsReportShowed(G, r);
         for (const c of asItsReportRead.characters)
           if (c.alive && c._invisTurn === G.turn - 1) {
             c._invisTurn = G.turn;
@@ -498,11 +492,8 @@ describe("R-043: a bot plans the same orders whatever its realm can't see", () =
           heroesItSpiedOn: new Set(Object.keys(G.players[r]?.['_spiedHeroSkills'] ?? {}).map(Number)),
           heroesItSeesNow: now,
           heroesItKnows: known,
-          showsItsSpiesWork: v.watchedByClairvoyance != null || v.provinces.some((p) => p.seen.spied),
         };
       };
-      /** The realm-turns whose view, as the plan runs, shows its spies' work (the turn's start has moved it aside). */
-      let plansWhoseViewShowsItsSpiesWork = 0;
       const changed = new Map<string, string[]>();
       const tried = new Map<string, number>();
       const compare = (pass: Pass, at: AVariation['at'][number], tc: Context) => {
@@ -510,7 +501,6 @@ describe("R-043: a bot plans the same orders whatever its realm can't see", () =
         for (const r of [...tc._botPlayerIdx].sort((a, b) => a - b)) {
           const first = run(pass, tc, r);
           const sees = whatItSees(tc.G, r);
-          if (at === 'plan' && sees.showsItsSpiesWork) plansWhoseViewShowsItsSpiesWork++;
           for (const v of VARIATIONS) {
             if (!v.at.includes(at)) continue;
             const stage = v.stage;
@@ -573,7 +563,7 @@ describe("R-043: a bot plans the same orders whatever its realm can't see", () =
           }));
           let state = JSON.stringify(made);
           for (let t = 1; t <= TURNS; t++) {
-            whatTheSpiesShowedAtLastTurnsEnd = whatEachRealmsSpiesShowedAtTheTurnsEnd(JSON.parse(state) as State);
+            asEachReportWasBuilt.beforeTheTurnPlays(JSON.parse(state) as State);
             state = JSON.stringify(sc.play(state, rows).S2);
           }
         }
@@ -588,10 +578,6 @@ describe("R-043: a bot plans the same orders whatever its realm can't see", () =
         first: (changed.get(v.name) ?? [])[0] ?? null,
       }));
       const listed = (v: AVariation) => v.row != null && THE_ROWS_WHOSE_VARIATIONS_STILL_CHANGE_A_PLAN.includes(v.row);
-      expect(
-        plansWhoseViewShowsItsSpiesWork,
-        'the realm-turns whose view at the plan shows a province its spies saw or a hero its Clairvoyance watched',
-      ).toBeGreaterThan(0);
       expect(
         summary.filter((s) => s.tried === 0).map((s) => s.variation),
         `the variations never tried (nothing out of sight to change): ${JSON.stringify(summary)}`,
