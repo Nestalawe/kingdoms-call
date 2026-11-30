@@ -70,6 +70,9 @@
 // and no standings before the titles are public.
 // Then the routes on the bot's realm's own map (B-17j1, R-043): an unarmed route and an armed one through an ally's
 // land cross no province the realm has never seen, and cross one it remembers.
+// Then a rival hero as the bot's realm last saw him (B-17k1, R-043): its note on a general killed unseen stands until it
+// has word of his death; a hex, a shadow, a hunt, a duel's stance and the assumed copy go by the note's place and host;
+// a bot is at war with a realm whose king fell unseen until it is beaten; a rival's new heir is no opening for a war.
 import fc from 'fast-check';
 import { describe, expect, test, vi, type MockInstance } from 'vitest';
 import {

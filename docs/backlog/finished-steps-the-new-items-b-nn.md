@@ -163,6 +163,7 @@ built early as Run A's overflow, B-17ap, B-17ar, and Run B's parts as they finis
 - B-17i1: #926 The bots weigh a rival's gold and discoveries from their own realm's report (a treasury only from the Vaultkeeper's board, and no rival realm's discoveries)
 - B-17i2: #927 The bots judge a rival's heroes from their own realm's report (his skills as spied or assumed, at full health with no temper and the automatic plan, his Druid and items only as spied, and no standings before turn 5)
 - B-17j1: #928 The bots plan their routes on their own realm's map (a province the realm has never seen is not crossed; one it remembers, as it last saw it)
+- B-17k1: #929 The bots plan from their realm's last report of a rival hero (where it last placed him and his host then; fallen once it has word; a rival beaten by its mark)
 
 ## The other new items
 
