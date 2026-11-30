@@ -2,9 +2,9 @@
 // the bots' worth hook's third kind), each with the bot's own conditions and numbers as they were: a host's fervour in
 // the bots' estimates (botFervourMult: savage fury's and skeletal fervour's factors, the strongest counting, none with
 // no commander; and Righteous Defence's as both battles give it, to a realm defending its own province, its garrison
-// too, by botTargetDefence and botBattleForce on a bot world), a recruit's worth (botRecruitableTypes' effOf: savage
-// fury's factor for each Monster unit of an Evil realm), the court's size (botHeroCap: one hero more for the realm whose
-// dearest wanderer asks the least, a Neutral realm), the scholars wanted (botSpecialistRoles: one more for a realm whose
+// too, by botTargetDefence and botBattleForce on a bot world), a recruit's worth (botRecruitableTypes' effOf: the
+// savage fury a unit adds to its commander's host, once a host), the court's size (botHeroCap: one hero more for the
+// realm whose dearest wanderer asks the least, a Neutral realm), the scholars wanted (botSpecialistRoles: one more for a realm whose
 // alignment adds to research) and the Sage level a scholar researches from (botScholarOrders, botRoleWork and
 // botRoleReady: 1 for that realm, 2 for any other). By creed, and for a realm of none (its alignment empty), which the
 // court and the scholars read as it is, not as Neutral. No matrix game shows which creed reads which factor or weight:
@@ -122,21 +122,29 @@ describe("Righteous Defence in the bots' estimates: as both battles count it, on
   });
 });
 
-describe("botRecruitableTypes' effOf: savage fury's factor for each Monster unit of an Evil realm", () => {
-  test('a Druid-5 Human commander ranks Crimson Rocs (15), Stone Giants (13) and Cave Trolls (11, a Monster); an Evil one puts the Trolls (×1.25) above the Giants', () => {
-    const theRanks = byCreed((creed) => {
+describe("botRecruitableTypes' effOf: savage fury once a host, as the battles count it", () => {
+  /** How a Druid-5 Human commander of realm 0, leading the companies given, ranks a province's Crimson Rocs (15),
+   *  Stone Giants (13) and Cave Trolls (11, a Monster), by the creed given. */
+  const theRanks = (host: readonly object[]) =>
+    byCreed((creed) => {
       const aProvince = { id: 2, race: 'Human', armyTypes: ['Cave Trolls', 'Stone Giants', 'Crimson Rocs'] };
-      const aCommander = { player: 0, race: 'Human', skills: { druid: 5 }, armies: [] };
+      const aCommander = { player: 0, race: 'Human', skills: { druid: 5 }, armies: host };
       return botRecruitableTypes(
         aProvince as Parameters<typeof botRecruitableTypes>[0],
         aRealm(creed),
         aCommander as unknown as Character,
       ).join(', ');
     });
-    const theOthers = 'Crimson Rocs, Stone Giants, Cave Trolls';
-    expect(theRanks).toBe(
+  const theOthers = 'Crimson Rocs, Stone Giants, Cave Trolls';
+  test('a commander leading no Monster: an Evil one puts the Trolls (their fury lifts them ×1.25) above the Giants', () => {
+    expect(theRanks([])).toBe(
       `Divine: ${theOthers}; Good: ${theOthers}; Druidic: ${theOthers}; Neutral: ${theOthers}; Pagan: ${theOthers}; ` +
         `Evil: Crimson Rocs, Cave Trolls, Stone Giants; Undead: ${theOthers}; none: ${theOthers}`,
+    );
+  });
+  test('a commander already leading Cave Trolls: his host fights in savage fury already, so more Trolls add none, and an Evil one ranks as the others do', () => {
+    expect(theRanks([{ type: 'Cave Trolls', quality: 'Regular', race: 'Human' }])).toBe(
+      CREEDS.map((creed) => `${creed || 'none'}: ${theOthers}`).join('; '),
     );
   });
 });

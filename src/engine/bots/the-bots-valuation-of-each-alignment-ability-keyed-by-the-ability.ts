@@ -65,7 +65,7 @@ export const THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY = {
     how: "asked of the rule's runner, weighed by its kind",
     theRunner: theFervourOfASide,
     whereTheBotsWeighIt:
-      "botFervourMult (intel.ts): a host's strength in the estimates; botRecruitableTypes (strategy.ts): a recruit's worth",
+      "botFervourMult (intel.ts): a host's strength in the estimates; botRecruitableTypes (strategy.ts): the fury a recruit adds to his commander's host, once a host",
   },
   // the same runner as savage fury's: both places that ask it read savage fury's entry
   'skeletal-fervour': {
