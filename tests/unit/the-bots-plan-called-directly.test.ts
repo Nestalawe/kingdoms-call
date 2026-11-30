@@ -76,6 +76,8 @@
 // hunt, a duel's stance, a remembered host and the assumed copy go by the note; a bot is at war with a realm whose king
 // fell unseen until it is beaten; a rival's new heir is no opening for a war; an ally's note on a common foe is not
 // copied into its own (B-17k3).
+// Then a bot caster's casts in a school as the Cast Spell order counts them (KD-171, R-123): a Psychic 1 caster plans
+// one Psychic spell, two when he holds the Warlock or wears an item that raises his Psychic to 3.
 import fc from 'fast-check';
 import { describe, expect, test, vi, type MockInstance } from 'vitest';
 import {
