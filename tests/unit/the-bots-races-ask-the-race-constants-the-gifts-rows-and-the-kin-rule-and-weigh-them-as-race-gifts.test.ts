@@ -99,6 +99,8 @@ describe("a company's strength after its kin, the ground and its race gifts, as 
                 for (const druid of DRUIDS) {
                   if (druid === 10 && BEASTS.has(theCompany.type)) continue;
                   const company = { ...theCompany, race: u, unitName: 'the Test Company' };
+                  // the bots' estimate reads no name: the company as an estimate weighs it
+                  const theCompanyAsTheBotsWeighIt = { ...theCompany, race: u };
                   // a leader of the race given and the Druid given, with no items or perks; his realm's is `o`
                   const leader = { id: 1, player: 0, race: l, skills: { druid }, items: [] };
                   const theBattles = armStr(
@@ -113,7 +115,7 @@ describe("a company's strength after its kin, the ground and its race gifts, as 
                   const theBots = theStrengthOfACompanyAfterItsKinTheGroundAndItsRaceGiftsAsTheBotsWeighIt(
                     theBotsWorld(o),
                     leader,
-                    company,
+                    theCompanyAsTheBotsWeighIt,
                     unitBaseStrength(company),
                     druIdPenaltyMult(leader, company, 'Neutral', false, []),
                     terrain,
