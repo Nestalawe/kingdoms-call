@@ -364,11 +364,14 @@ const VARIATIONS: readonly AVariation[] = [
     name: 'B-17k (4)',
     row: 'B-17k',
     at: ['plan'],
+    // a hero it remembers, killed out of its sight; a realm-turn whose Titles card's race the death moves is skipped
+    // (the race shows every realm a holder's merit as a share, so the death is not hidden from it there)
     apply: ({ G }, s) => {
+      const theRaceBefore = s.theTitlesRaceItSeesIn(G);
       const c = aHeroItRemembers(G, s);
       if (!c) return false;
       c.alive = false;
-      return true;
+      return s.theTitlesRaceItSeesIn(G) === theRaceBefore;
     },
   },
 ];
