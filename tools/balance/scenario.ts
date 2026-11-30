@@ -120,7 +120,7 @@ export interface Province {
 }
 export interface World {
   world: { cols: number; rows: number; provinces: Province[] };
-  players: { provinces?: number[]; homeProvinceId?: number; gold?: number }[];
+  players: { provinces?: number[]; homeProvinceId?: number; gold?: number; discoveries?: unknown[] }[];
   characters: Hero[];
   relations?: Record<string, string>;
   mercenaries?: Band[];

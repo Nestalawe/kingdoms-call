@@ -131,17 +131,16 @@ export const THE_SCENARIOS_THE_STAND_INS_NAME: readonly AStandInsScenarioByItsKe
     return e?.why === 'a stand-in' && e.scenario !== 'no scenario yet' ? [{ key, scenario: e.scenario }] : [];
   },
 );
+/** The list, read entry by entry (its `satisfies` makes the assignment safe). */
+const theListAsItsEntriesAreTyped: Partial<Record<AlignmentAbilitySlug, WhyTheGamesNeedNotShowAnAbility>> =
+  THE_ABILITIES_THE_GAMES_NEED_NOT_SHOW;
 /** The named scenarios the list's "shown by its scenario" entries name, each with its ability: run.ts fails a run if
  *  one isn't a required scenario that requires the ability's own use in every run, as for a stand-in's. */
-export const THE_SCENARIOS_THAT_SHOW_THE_ABILITIES_THE_GAMES_SHOW_RARELY: readonly {
-  readonly key: AlignmentAbilitySlug;
-  readonly scenario: AScenarioThatShowsARareAbility;
-}[] = THE_ABILITY_KEYS.flatMap((key) => {
-  const e: WhyTheGamesNeedNotShowAnAbility | undefined = (
-    THE_ABILITIES_THE_GAMES_NEED_NOT_SHOW as Partial<Record<AlignmentAbilitySlug, WhyTheGamesNeedNotShowAnAbility>>
-  )[key];
-  return e?.why === 'shown by its scenario' ? [{ key, scenario: e.scenario }] : [];
-});
+export const THE_SCENARIOS_THAT_SHOW_THE_ABILITIES_THE_GAMES_SHOW_RARELY: readonly AnAbilityAndTheScenarioThatShowsIt[] =
+  THE_ABILITY_KEYS.flatMap((key) => {
+    const e = theListAsItsEntriesAreTyped[key];
+    return e?.why === 'shown by its scenario' ? [{ key, scenario: e.scenario }] : [];
+  });
 
 /** What a stand-in's scenario (or a "shown by its scenario" entry's) lacks, or null: it must be there and require the
  *  ability's own figure (its use, under the bots' statistics' base) in every run. `found`: the scenario, if it is
