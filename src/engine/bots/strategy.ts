@@ -1556,10 +1556,9 @@ export function botPathLen(
   const d = botPathDirs(G, pi, from, toId, theReach.theMostHopsAPathIsSearchedAcross, unarmed);
   return d ? d.length : null;
 }
-// FRONTIER — nearest own/allied land province that borders unowned or at-war-enemy land (ties → the one
-// with the most such neighbours). null if `P` is itself on the edge or nothing is reachable.
-// Read off the realm's map (R-043): a province beside a blank (land the realm has never seen) is on the edge too,
-// country still to explore, whoever holds it.
+// THE EDGE — whether a province borders open country, read off the realm's map (R-043): unowned land, an at-war
+// enemy's land, or a blank (a province the realm has never mapped: country still to explore, whoever holds it). Sea is
+// no edge.
 export function botIsEdge(G: GameState, pi: number, prov: Province) {
   const theMap = botMapAsKnown(G, pi);
   for (let i = 0; i < 6; i++) {
@@ -1574,10 +1573,15 @@ export function botIsEdge(G: GameState, pi: number, prov: Province) {
   }
   return false;
 }
+// FRONTIER — the nearest own or allied land province (through ground botPassable allows) with open neighbours
+// (unowned or at-war enemy land; ties → the one whose open neighbours are worth most). null if `P` is itself on the edge
+// (botIsEdge) or nothing is reachable.
 export function botFrontierTarget(G: GameState, pi: number, P: Province) {
   if (botIsEdge(G, pi, P)) return null;
   // counted on BELIEVED ownership — staging through an ally's land can look two hops past our own
-  // border, and unmapped ground is not counted as open country.
+  // border. A neighbour the realm has never mapped has no believed holder, so it isn't counted here: the search
+  // heads only for provinces with mapped open neighbours, though a host standing beside a blank is already on the
+  // edge (botIsEdge, above) and doesn't search.
   const openCount = (prov: Province) => {
     let n = 0;
     for (let j = 0; j < 6; j++) {
