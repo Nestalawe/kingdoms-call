@@ -50,7 +50,7 @@ export function theSpellsMoreAMinorTitlesRowLetsItsHolderCastInHisBestSchool(the
 /** Action spells of one school a hero may cast in a turn (R-123): actionSpellsAllowedPerSchoolEachTurn at his
  *  effective level in it, and the casts his minor titles add if it is his best school (his trained level in it is his
  *  highest in any school: each school tied for it counts). The Cast Spell order hands the casts the minor titles'
- *  registry gives (the Warlock's row: one), and the bots' order check too (botCastLimit, since B-06r); the order form
+ *  registry gives (the Warlock's row: one), and the bots' order check and spell plans too (botCastLimit); the order form
  *  says whether he holds the Warlock (actionSpellsAHeroMayCastInASchoolEachTurn). */
 export function actionSpellsAHeroMayCastInASchoolEachTurnWithTheCastsHisTitlesAdd(
   hero: AHeroAsTheWarlocksRuleReadsHim | null | undefined,

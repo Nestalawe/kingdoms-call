@@ -145,7 +145,7 @@ battle is a stage of `strength`, beside the commander's items.
   discoveries' factor and the rounding down (`resolveExploreOrder`). The casting limit and the share mapped stay rules
   on plain values: the order hands them what the registry gives
   (`actionSpellsAHeroMayCastInASchoolEachTurnWithTheCastsHisTitlesAdd`,
-  `theShareOfAProvinceAnExploreOrderMapsByHisTitlesFactor`), and the bots' order check the casts too (`botCastLimit`);
+  `theShareOfAProvinceAnExploreOrderMapsByHisTitlesFactor`), and the bots' order check and spell plans the casts too (`botCastLimit`);
   the order form still says whether he holds the Warlock or the Trailblazer, and the rule reads the one row that names
   the number.
 - `turnEnd`, two stages, each entry naming the rule of the

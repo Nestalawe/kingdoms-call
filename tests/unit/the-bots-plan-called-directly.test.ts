@@ -77,9 +77,11 @@
 // fell unseen until it is beaten; a rival's new heir is no opening for a war; an ally's note on a common foe is not
 // copied into its own (B-17k3).
 // Then a bot caster's casts in a school as the Cast Spell order counts them (R-123): a Psychic 1 caster plans
-// one Psychic spell, two when he holds the Warlock or wears an item that raises his Psychic to 3. Then a Divine bot's
-// king consecrates as the Consecrate order allows (Holy Sites' one more at White 3, a sea province of his realm; not
-// beside his home or a consecrated province), and an Undead bot budgets Harvest the Field at the Corpse-Carters' price.
+// one Psychic spell, two when he holds the Warlock or wears an item that raises his Psychic to 3; the march to raise
+// the fallen and the necromancer's march to the battlefield dead cast once at level 1, twice for the Warlock. Then a
+// Divine bot's king consecrates as the Consecrate order allows (Holy Sites' one more at White 3, a sea province of his
+// realm; not beside his home or a consecrated province), and an Undead bot budgets Harvest the Field at the
+// Corpse-Carters' price.
 import fc from 'fast-check';
 import { describe, expect, test, vi, type MockInstance } from 'vitest';
 import {
@@ -5005,6 +5007,64 @@ describe("A bot caster plans the casts the Cast Spell order allows him (R-123): 
   test("Psychic 1 and a Mind's Eye Amulet (+2): Psychic 3 as the order counts it, so Charm and Oratory", () => {
     const theAmulet = { name: "Mind's Eye Amulet", effect: { stat: 'psychic', bonus: 2 }, tier: 2, equipped: true };
     expect(thePsychicCasts({ items: [theAmulet] })).toEqual(['Charm Ash', 'Oratory for Wren']);
+  });
+
+  /** A row of provinces of the bot's realm 0, its one mage (id 1) at the first with the skills named, and the lists
+   *  named; the Warlock his when `warlock`. */
+  const aRealmWithAMage = (skills: Record<string, number>, warlock: boolean, lists: Record<string, unknown> = {}) => {
+    const theMage: Raw = { id: 1, name: 'Wren', player: 0, alive: true, location: 0, maxHp: 20, hp: 20, skills };
+    const G: Raw = {
+      turn: 6,
+      relations: {},
+      players: [{ gold: 40, alignment: 'Good' }],
+      turnOrders: {},
+      world: {
+        cols: 2,
+        rows: 1,
+        provinces: [0, 1].map((i) => ({
+          id: i,
+          row: 0,
+          col: i,
+          owner: 0,
+          terrain: 'plains',
+          name: `Hold${String(i)}`,
+        })),
+      },
+      characters: [theMage],
+      ...(warlock ? { _minorHolders: { warlock: { charId: 1 } } } : {}),
+      ...lists,
+    };
+    return { G, theMage };
+  };
+  const theCastsIn = (orders: unknown, desc: string) =>
+    ((orders ?? []) as readonly (Raw | null)[]).filter((o) => o?.['desc'] === desc).length;
+
+  test('the march to raise the fallen: a White 1 mage casts Resurrect once on the body beside him, the Warlock twice', () => {
+    const theResurrects = (warlock: boolean) => {
+      const { G, theMage } = aRealmWithAMage({ white: 1 }, warlock, {
+        heroGraveyard: [{ id: 7, name: 'Bram', player: 0, location: 0, skills: { melee: 2 } }],
+        players: [{ gold: 40, alignment: 'Good', knownDeadHeroIds: [7] }],
+      });
+      fn('botResurrectErrands')(G, 0, [theMage], { leaders: [], defenders: [] }, new Set());
+      return theCastsIn((G['turnOrders'] as Record<number, unknown>)[1], 'Resurrect Bram');
+    };
+    expect([theResurrects(false), theResurrects(true)]).toEqual([1, 2]);
+  });
+
+  test("the necromancer's march to the battlefield dead: a Necromancy 1 mage casts Skeletal Armies once, the Warlock twice", () => {
+    const theRaisings = (warlock: boolean) => {
+      const { G, theMage } = aRealmWithAMage({ necromancy: 1 }, warlock, {
+        players: [{ gold: 40, alignment: 'Good', _graveIntel: { 1: { turn: 5 } } }],
+      });
+      // no spell to cast where he stands, so he goes to the dead
+      const casts = vi.spyOn(theBotsSpellcraft, 'botCastPlan').mockReturnValue([]);
+      try {
+        return theCastsIn(fn('botMageOrders')(G, 0, theMage, []), 'Cast Skeletal Armies');
+      } finally {
+        casts.mockRestore();
+      }
+    };
+    expect([theRaisings(false), theRaisings(true)]).toEqual([1, 2]);
   });
 });
 
