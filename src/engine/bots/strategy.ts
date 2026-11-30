@@ -1155,9 +1155,8 @@ export function botRecruitableTypes(
     } catch {
       m = 1;
     }
-    // Sept 2026: kinship / grudge for THIS commander, and the unconditional fervour an Evil (Monster) realm
-    // gets from the unit — an Orc lord buying human levies at −20% was paying full price. (The Druidic
-    // ×1.25, Wild Ferocity, was retired 2026-10-13.)
+    // Sept 2026: kinship / grudge for THIS commander (the fury the unit adds to his host: below) — an Orc lord
+    // buying human levies at −20% was paying full price. (The Druidic ×1.25, Wild Ferocity, was retired 2026-10-13.)
     m *= botRaceTerrainMult(
       G,
       cmdr,

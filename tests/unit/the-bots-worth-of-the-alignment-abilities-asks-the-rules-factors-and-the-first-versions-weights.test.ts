@@ -5,11 +5,11 @@
 // garrison too: botTargetDefence and botBattleForce, and the Spring pass's choice to fall back, runBotPhaseOne, on a
 // bot world), a recruit's worth (botRecruitableTypes' effOf: the savage fury a unit adds to its commander's host, once
 // a host, as the battles count it), the court's size (botHeroCap: one hero more for the realm whose dearest wanderer
-// asks the least, a Neutral realm), the scholars wanted (botSpecialistRoles: one more for a realm whose alignment adds to
-// research) and the Sage level a scholar researches from (botScholarOrders, botRoleWork and botRoleReady: 1 for that
-// realm, 2 for any other). By creed, and for a realm of none (its alignment empty), which the court and the scholars
-// read as it is, not as Neutral. No matrix game shows which creed reads which factor or weight: the balance games hold
-// the bots' plans only as a whole.
+// asks the least, a Neutral realm), the scholars wanted (botSpecialistRoles: one more for a realm whose alignment adds
+// to research) and the Sage level a scholar researches from (botScholarOrders, botRoleWork and botRoleReady: 1 for
+// that realm, 2 for any other). By creed, and for a realm of none (its alignment empty), which the court and the
+// scholars read as it is, not as Neutral. No matrix game shows which creed reads which factor or weight: the balance
+// games hold the bots' plans only as a whole.
 //
 // Level 1 (unit): the bots' functions called directly with small synthetic states, and Righteous Defence's on the
 // middle of a bot world (tests/lib/the-middle-of-a-bot-world-on-the-engines-modules.ts). Not lower: a static test can't
