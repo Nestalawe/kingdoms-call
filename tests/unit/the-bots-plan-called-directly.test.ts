@@ -70,6 +70,8 @@
 // and no standings before the titles are public.
 // Then the routes on the bot's realm's own map (B-17j1, R-043): an unarmed route and an armed one through an ally's
 // land cross no province the realm has never seen, and cross one it remembers.
+// Then a province weighed on the bot's realm's own map (B-17j2, R-043): a scout's target, a war's prize, a host's far
+// strike, a slayer's lessons and a spy's enemy capital, each a province the realm remembers as it last saw it.
 import fc from 'fast-check';
 import { describe, expect, test, vi, type MockInstance } from 'vitest';
 import {
@@ -2931,6 +2933,129 @@ describe("The bots plan their routes on their own realm's map (B-17j1, R-043)", 
       _provMemory: { 2: { terrain: 'plains', owner: 1, tax: 1, armyTypes: [] } },
     });
     expect(fn('botPathDirs')(remembered, 0, theFirst(remembered), 3, 5), 'the third remembered').toHaveLength(3);
+  });
+});
+
+// ── The bots weigh a province by their own realm's map (B-17j2, R-043) ───────────────────────────────────────────────
+// A province the realm only remembers is weighed by its land and its holder as the realm last saw them, whatever lies
+// there now: one flooded since is still land, one taken since is still its old holder's.
+describe("The bots weigh a province by their own realm's map (B-17j2, R-043)", () => {
+  /** A row of provinces on a map wide enough not to close the row into a ring, each no one's plains unless named;
+   *  realm 0 the bot's, at war with realm 1 and allied to realm 2; realm 0's own fields and the characters as given. */
+  const aRow = (
+    lands: readonly Raw[],
+    realm0: Raw = {},
+    characters: readonly Raw[] = [],
+    rivals: readonly Raw[] = [],
+  ): Raw => ({
+    turn: 6,
+    players: [{ gold: 40, alignment: 'Good', race: 'Human', ...realm0 }, rivals[0] ?? {}, rivals[1] ?? {}],
+    relations: { '0-1': THE_STATES_TWO_REALMS_STAND_IN.atWar, '0-2': THE_STATES_TWO_REALMS_STAND_IN.allied },
+    turnOrders: {},
+    characters: [...characters],
+    world: {
+      cols: 8,
+      rows: 1,
+      provinces: lands.map((f, i) => ({
+        id: i,
+        row: 0,
+        col: i,
+        owner: null,
+        terrain: 'plains',
+        name: `Hold${String(i)}`,
+        tax: 1,
+        ...f,
+      })),
+    },
+  });
+  const aHero = (fields: Raw = {}): Raw => ({
+    id: 1,
+    name: 'Wren',
+    player: 0,
+    alive: true,
+    location: 0,
+    maxHp: 20,
+    hp: 20,
+    skills: {},
+    armies: [],
+    ...fields,
+  });
+  const militia = (n: number) =>
+    Array.from({ length: n }, () => ({ type: 'Militia', quality: 'Average', race: 'Human' }));
+  /** Realm 0's memory of the third province: plains, held as given. */
+  const theThirdRemembered = (owner: number | null): Raw => ({
+    _provMemory: { 2: { terrain: 'plains', owner, tax: 1, armyTypes: [] } },
+  });
+  const theProvinces = (G: Raw) => (G['world'] as { provinces: readonly unknown[] }).provinces;
+  test('a scout goes to a province flooded since his realm last saw it, as the land it remembers', () => {
+    // realm 0 holds the first, the second it has mapped whole; the third, remembered as plains, lies under a flood now
+    const G = aRow(
+      [
+        { owner: 0, exploredBy: { 0: 100 } },
+        { exploredBy: { 0: 100 } },
+        { terrain: 'sea', _flood: { orig: 'plains' } },
+      ],
+      theThirdRemembered(null),
+    );
+    expect((fn('botScoutTarget')(G, 0, aHero(), 4) as { X: Raw } | null)?.X['id']).toBe(2);
+  });
+  test("a war's prize is a rival's province beyond the border flooded since, as the land the realm remembers", () => {
+    const G = aRow(
+      [{ owner: 0 }, {}, { owner: 1, terrain: 'sea', _flood: { orig: 'plains' } }],
+      theThirdRemembered(1),
+      [aHero({ armies: militia(12) })],
+    );
+    expect(fn('botWarPrize')(G, 0, 1)).toBe(true);
+  });
+  test("a host strikes at a province remembered as an enemy's, though an ally holds it now", () => {
+    // the second is the ally's, at realm 0's border; the third, beyond it, realm 0 last saw held by its enemy
+    const G = aRow([{ owner: 0 }, { owner: 2 }, { owner: 2 }], theThirdRemembered(1), [aHero({ armies: militia(6) })]);
+    const T = { kingAttackMargin: 1.2, heroAttackMargin: 1.2, taxScoreWeight: 1, rivalBias: 2 };
+    const strike = fn('botDistantStrike')(G, 0, aHero({ armies: militia(6) }), theProvinces(G)[0], 1000, T, 2) as {
+      stageId: number;
+    } | null;
+    expect(strike?.stageId, "staged in the ally's province at the border").toBe(1);
+  });
+  test("a slayer goes for his lessons where his king's march ends, remembered as no one's, though an enemy holds it now", () => {
+    // the king, a province ahead of his slayer, marches two provinces east, to the fourth, which realm 0 last saw held
+    // by no one; realm 1 holds it now
+    const move = (to: number) => ({ action: 'move', target: String(to), extra: '', desc: 'March' });
+    const hold = { action: 'defend', target: '', extra: '', desc: 'Hold' };
+    const G: Raw = {
+      ...aRow(
+        [{ owner: 0 }, { owner: 0 }, {}, { owner: 1 }],
+        { _provMemory: { 3: { terrain: 'plains', owner: null, tax: 1, armyTypes: [] } } },
+        [
+          aHero({ isKing: true, location: 1, skills: { melee: 6, archery: 4 } }),
+          aHero({ id: 2, name: 'Ash', _botRole: 'slayer', skills: { melee: 1 } }),
+        ],
+      ),
+      turnOrders: { 1: [move(2), move(3), hold, hold, hold] },
+    };
+    fn('botRunSlayerSchool')(G, 0, { leaders: [] });
+    expect(((G['turnOrders'] as Record<number, readonly (Raw | null)[]>)[2] ?? []).map((o) => o?.['desc'])).toContain(
+      'To Wren for training',
+    );
+  });
+  test('a spy goes for an enemy capital his realm last saw held by the enemy, though another realm holds it now', () => {
+    // realm 1's capital is the fourth, two beyond realm 0's land: remembered as realm 1's, held by realm 2 now; realm
+    // 1's king stands in the sixth, its land
+    const G = aRow(
+      [{ owner: 0 }, { owner: 0 }, {}, { owner: 2 }, {}, { owner: 1 }],
+      { _provMemory: { 3: { terrain: 'plains', owner: 1, tax: 1, armyTypes: [] } } },
+      [
+        aHero({ id: 1, isKing: true }),
+        aHero({ id: 2, name: 'Ash', location: 1, skills: { spy: 3 } }),
+        aHero({ id: 4, name: 'Bram', skills: { tactical: 4, melee: 4 } }),
+        aHero({ id: 5, name: 'Cara', skills: { tactical: 4, melee: 4 } }),
+        aHero({ id: 3, name: 'Corwin', player: 1, isKing: true, location: 5 }),
+      ],
+      [{ homeProvinceId: 3, name: 'Hollin' }],
+    );
+    fn('runBotMovement')(G, new Set([0]), {});
+    expect(((G['turnOrders'] as Record<number, readonly (Raw | null)[]>)[2] ?? []).map((o) => o?.['desc'])).toContain(
+      'Spy on Hollin',
+    );
   });
 });
 describe("The war's reckoning and the assaults on what no matrix game hands them (P1-10b44)", () => {

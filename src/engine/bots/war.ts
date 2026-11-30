@@ -25,6 +25,7 @@ import {
   botTargetDefence,
   botTuning,
   botVisibleCharsIn,
+  botMapAsKnown,
 } from './intel.ts';
 import { botCanBeatGuardian, botFillOrders, botPathLenAny } from './spellcraft.ts';
 import { THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION } from './the-weights-of-the-bots-first-version-what-a-unit-of-each-kind-of-result-is-worth.ts';
@@ -278,13 +279,19 @@ export function botWarPrize(G: GameState, pi: number, j: number) {
     T.kingAttackMargin || theBarAndPrize.theMarginUsedWhenARealmsAttackMarginIsNotSet,
     T.heroAttackMargin || theBarAndPrize.theMarginUsedWhenARealmsAttackMarginIsNotSet,
   );
+  // each province's land and holder as the realm's own map gives them (R-043)
+  const theMap = botMapAsKnown(G, pi);
   return theProvincesOf(G).some((X) => {
-    if (!X || X.terrain === 'sea' || !botKnows(G, pi, X.id) || botBelievedOwner(G, pi, X) !== j) return false;
+    if (!X || !botKnows(G, pi, X.id) || botBelievedOwner(G, pi, X) !== j) return false;
+    const theLand = theMap[X.id]?.terrain;
+    if (theLand == null || theLand === 'sea') return false;
     // on our border — or, with a long enough prize reach, one province beyond it
     let border = false;
     for (let i = 0; i < 6 && !border; i++) {
       const N = botNeighbourProv(G, X, i);
-      if (!N || N.terrain === 'sea') continue;
+      if (!N) continue;
+      const itsLand = theMap[N.id]?.terrain;
+      if (itsLand == null || itsLand === 'sea') continue;
       if (N.owner === pi) {
         border = true;
         break;
@@ -292,7 +299,7 @@ export function botWarPrize(G: GameState, pi: number, j: number) {
       if (BOT_WAR.prizeHops >= theBarAndPrize.theLeastPrizeHopsFromWhichAProvinceTwoAwayFromTheBorderCounts)
         for (let k = 0; k < 6; k++) {
           const M = botNeighbourProv(G, N, k);
-          if (M?.owner === pi && M.terrain !== 'sea') {
+          if (M?.owner === pi && theMap[M.id]?.terrain !== 'sea') {
             border = true;
             break;
           }
@@ -300,7 +307,7 @@ export function botWarPrize(G: GameState, pi: number, j: number) {
     }
     if (!border) return false;
     const def = botTargetDefence(G, pi, X);
-    return hosts.some((c) => botBattleForce(G, c, null, X.terrain, { viewerPi: pi }) >= def * margin);
+    return hosts.some((c) => botBattleForce(G, c, null, theLand, { viewerPi: pi }) >= def * margin);
   });
 }
 // Free neutral land still on our border (and we are not stalled against it)?

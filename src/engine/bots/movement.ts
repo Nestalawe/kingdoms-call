@@ -21,6 +21,7 @@ import {
   botTuning,
   botTurnCache,
   botVisibleCharsIn,
+  botMapAsKnown,
 } from './intel.ts';
 import { botLairDir, botPlanAssaults, botSeaCap } from './war.ts';
 import {
@@ -807,8 +808,8 @@ export function runBotMovement(
               for (const [j, pl] of theRealmsOf(G).entries()) {
                 if (!pl || j === pi || botRelationRaw(G, pi, j) !== THE_STATES_TWO_REALMS_STAND_IN.atWar) continue;
                 const hid = pl.homeProvinceId;
-                const H = G.world.provinces[hid];
-                if (H?.owner !== j) continue;
+                // still the rival's, as the realm's own map shows its holder (R-043)
+                if (botMapAsKnown(G, pi)[hid]?.owner !== j) continue;
                 const d = botPathLenAny(G, pi, P, hid, theUnarmed.theMostHopsASpySearchesForACapitalToSpyOn);
                 if (d == null) continue;
                 if (!bestK || d < bestK.d) bestK = { hid, d, name: pl.name };

@@ -25,6 +25,7 @@ import {
   botTargetDefence,
   botTurnCache,
   botVisibleCharsIn,
+  botMapAsKnown,
 } from './intel.ts';
 import { botIsLoadedFleet, botSeaCap } from './war.ts';
 import { BOT_SPECIALIST_SKILLS } from './specialist-skills.ts';
@@ -571,13 +572,16 @@ export function botScoutTarget(G: GameState, pi: number, c: Character, maxD: num
   const from = G.world.provinces[c.location];
   if (!from) return null;
   let best: { readonly X: Province; readonly d: number; readonly sc: number } | null = null;
+  // land or sea as the realm's own map gives it (R-043): a province flooded since the realm last saw it is still land
+  const theMap = botMapAsKnown(G, pi);
   for (const X of theProvincesOf(G)) {
-    if (!X || X.terrain === 'sea') continue;
+    if (!X) continue;
     if (X.owner !== pi) {
       if (!botKnows(G, pi, X.id)) continue;
       const bo = botBelievedOwner(G, pi, X);
       if (bo != null) continue;
     }
+    if (theMap[X.id]?.terrain === 'sea') continue;
     const mapped = Number(X.exploredBy?.[pi]) || 0;
     if (mapped >= 100) continue;
     const d = X.id === from.id ? 0 : botPathLen(G, pi, from, X.id, true);
@@ -1897,6 +1901,9 @@ export function botDistantStrike(
   const plainStr = botBattleForce(G, c, null, 'plain', undefined);
   const k = plainStr > 0 ? myStr / plainStr : 1;
   const strIn = (t: string) => botBattleForce(G, c, null, t, undefined) * k;
+  // A target beyond the staging province is weighed by the realm's own map (R-043): its land and its holder as the
+  // report last gave them, so a province that changed hands since the realm last saw it is weighed as it was then.
+  const theMap = botMapAsKnown(G, pi);
   const seen = new Set([P.id]);
   let q = [P],
     depth = 0,
@@ -1914,15 +1921,17 @@ export function botDistantStrike(
         let sc: number | null = null;
         for (let j = 0; j < 6; j++) {
           const X = botNeighbourProv(G, N, j);
-          if (!X || X.terrain === 'sea' || X.owner === pi) continue;
           // a staging province may be an ALLY's, whose far side is two hops past our own border and
           // may never have been seen. Unmapped ground is not a target.
-          if (!botKnows(G, pi, X.id)) continue;
-          if (X.owner != null && botRelationRaw(G, pi, X.owner) !== THE_STATES_TWO_REALMS_STAND_IN.atWar) continue;
+          if (!X || !botKnows(G, pi, X.id)) continue;
+          const theLand = theMap[X.id]?.terrain ?? null,
+            theHolder = theMap[X.id]?.owner ?? null;
+          if (theLand == null || theLand === 'sea' || theHolder === pi) continue;
+          if (theHolder != null && botRelationRaw(G, pi, theHolder) !== THE_STATES_TWO_REALMS_STAND_IN.atWar) continue;
           const ec = botEnemyChars(G, X, pi);
           let tStr: number,
             enemyTarget = false;
-          if (X.owner == null) tStr = botTargetDefence(G, pi, X) + ec.force * BOT_DEF_BONUS;
+          if (theHolder == null) tStr = botTargetDefence(G, pi, X) + ec.force * BOT_DEF_BONUS;
           else {
             tStr = botTargetDefence(G, pi, X);
             enemyTarget = true;
@@ -1935,10 +1944,10 @@ export function botDistantStrike(
           tStr += ride.force * BOT_DEF_BONUS; // 2026-11: the owner's hosts beside it ride in
           let effMargin = ec.hasKing ? margin * theMarch.theShareOfTheMarginAHostFacesWhenTheFoeHasAKing : margin;
           effMargin = botHostMargin(effMargin, ec.units + rem.units + ride.units);
-          if (tStr > 0 && strIn(X.terrain) < tStr * effMargin) continue;
+          if (tStr > 0 && strIn(theLand) < tStr * effMargin) continue;
           const terrainEdge =
             plainStr > 0
-              ? (strIn(X.terrain) / (plainStr * k) - 1) *
+              ? (strIn(theLand) / (plainStr * k) - 1) *
                 theMarch.theWorthOfTheShareByWhichATargetsGroundRaisesAHostsForce
               : 0;
           const v =
@@ -1950,7 +1959,7 @@ export function botDistantStrike(
             depth * theMarch.whatEachStepOfMarchingTakesOffAStrikesTarget +
             terrainEdge +
             (ec.units > 0 ? T.rivalBias : 0) +
-            (enemyTarget && botMutualFoe(G, pi, X.owner) ? T.rivalBias : 0) +
+            (enemyTarget && botMutualFoe(G, pi, theHolder) ? T.rivalBias : 0) +
             (enemyTarget && botAllyNear(G, pi, X)
               ? T.rivalBias / theMarch.theNumberTheRivalBiasIsDividedByWhenAnAllyIsNearATarget
               : 0);
