@@ -605,10 +605,12 @@ export function botBelief(G: GameState, pi: number, prov: Province | null | unde
     };
   return null;
 }
-// The map as the realm's own report draws it (R-043), for the bots' routes: each province's land or sea and its holder.
-// Live where the realm sees it now or it lies at its border; the snapshot its memory keeps where it remembers it; a
-// province it has visited and keeps no snapshot of, live (its order forms give the land, its map the holder). Never
-// seen: `terrain` null and `owner` undefined, a blank the routes don't cross. Built once a realm a turn, as botIntel is.
+// The map as the realm's own view gives it (R-043), for the bots' routes: each province's land or sea and its holder.
+// Live where the realm sees it now or it lies at its border (beside the realm's land the report shows it live; beside
+// only a hero of its, the report draws it from memory, the same unless its holder changed after the last snapshot);
+// the snapshot its memory keeps where it remembers it; a province it has visited and keeps no snapshot of, live (its
+// order forms give the land, and the view gives its holder). Never seen: `terrain` null and `owner` undefined, a blank
+// the routes don't cross. Built once a realm a turn, as botIntel is.
 // The land is the true one: Illusory Terrain fools only the map's "now" tiers today (R-141; the bots follow in P1-23i).
 export interface AProvinceOnTheRealmsMap {
   readonly terrain: string | null;
