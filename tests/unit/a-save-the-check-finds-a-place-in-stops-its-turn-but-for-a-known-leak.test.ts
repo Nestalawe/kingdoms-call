@@ -10,7 +10,8 @@
 //   never its value; the copy leaves the loaded save as it was; resolveTurn itself still runs and tells (the matrix
 //   fails a game on it), the GM's log holding one line, which no realm's report holds;
 // - with a known leak (a battle's cut left on a garrison company) the turn runs and is told;
-// - the known list: each entry anchored and naming its Parked entry, each letting exactly its place through;
+// - the known list: each entry anchored and naming its Parked entry or the older saves, each letting exactly its place
+//   through;
 // - the check on a copy draws none of the page's dice, an old world's lairs' renaming included;
 // - the check never replaces the save; each kind is named without its value; at most ten places, then a count, in the
 //   words of the told turn and of the stopped one;
@@ -33,10 +34,10 @@
 // its value, and leaves the loaded save (text or object) as it was; `resolveTurn` itself still runs, its GM log holding
 // one `[Save check]` line (to no realm, at the turn's end), no realm's report (bots' too) holding any of it, and hands
 // the shell the list; a known leak (`_tempStrReduction` on a garrison company) is let through and told; each known
-// entry is anchored, names its Parked entry and lets exactly its place through (not the field on a hero's company, nor
-// another field on a garrison company); the check on an old world without `_lairNamesV3` leaves the page's next draw
-// as it was; a field of a later build is kept by the upgrade and in the save the turn writes (the check is not the
-// save); a field of the wrong kind holding a text, a missing field and a key that isn't a field's name (shown as "(a
+// entry is anchored, names its Parked entry or the older saves that may hold it, and lets exactly its place through
+// (not the field on a hero's company, nor another field on a garrison company); the check on an old world without
+// `_lairNamesV3` leaves the page's next draw as it was; a field of a later build is kept by the upgrade and in the
+// save the turn writes (the check is not the save); a field of the wrong kind holding a text, a missing field and a key that isn't a field's name (shown as "(a
 // key)") are named without their values; twelve places: all found, ten named and two counted, as told and as stopped;
 // a special's damaging range with no weight stops the turn; a hero's `_speedBonus`, an item's `_spent`, a claim with no
 // `thrPct` and a grave's `armies` stop the turn, each named (P1-15f9 dropped their readers); a save that isn't a game in play is refused by the upgrade
@@ -285,7 +286,7 @@ describe('the stop: a place not on the known list stops the turn, before anythin
 describe('the known list', () => {
   const onTheList = (place: string) => THE_KNOWN_LEAKS_A_TURN_STILL_RUNS_ON.some((k) => k.place.test(place));
 
-  test("the Parked leaks of a battle's marks, each anchored at both ends and naming its Parked entry", () => {
+  test("the Parked leaks of a battle's marks, each anchored at both ends and naming its Parked entry, or the older saves that may hold it", () => {
     expect(THE_KNOWN_LEAKS_A_TURN_STILL_RUNS_ON.map((k) => /, (\w+)\$$/.exec(k.place.source)?.[1])).toEqual([
       '_tempStrReduction',
       '_archeryRed',

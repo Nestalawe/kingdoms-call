@@ -20,7 +20,8 @@ import { kcRng, kcRngStream } from '../rng.ts';
 import { refuseASaveThatIsNotAGameInPlay, upgradeGameState } from './upgrade-a-saved-game-and-check-it.ts';
 
 /** A place the check may find that lets the turn run, until its fix lands: `place` matches one whole place as the
- *  check names it (`<path>: <kind>`), narrowly (one path's form and one kind); `parked`, the Parked entry that fixes it. */
+ *  check names it (`<path>: <kind>`), narrowly (one path's form and one kind); `parked`, the Parked entry that fixes
+ *  it, or the older saves that may hold it. */
 export interface AKnownPlaceTheSaveCheckFinds {
   place: RegExp;
   parked: string;
@@ -30,7 +31,8 @@ const A_GARRISON_COMPANYS = String.raw`^world\.provinces\.\d+\.garrisonArmies\.\
 const AN_OLDER_SAVES_STRENGTH_CUTS =
   "A save written before the new turn wiped a garrison's battle marks may hold them: its next turn wipes them";
 
-/** The known places: a turn runs on a save holding one, and the GM is told. Each fix removes its entry. */
+/** The known places: a turn runs on a save holding one, and the GM is told. Each fix removes its entry, or names the
+ *  older saves that may hold it. */
 export const THE_KNOWN_LEAKS_A_TURN_STILL_RUNS_ON: readonly AKnownPlaceTheSaveCheckFinds[] = [
   {
     place: new RegExp(A_GARRISON_COMPANYS + '_tempStrReduction$'),
