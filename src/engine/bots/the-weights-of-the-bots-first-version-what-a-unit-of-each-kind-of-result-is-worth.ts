@@ -495,8 +495,6 @@ export const THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION = {
     theFlatBonusAHostOfThatSizeGivesItsGeneral: 8,
     theTimesTheShareOfUnitsOfAGeneralsOwnRaceCountsInHisWorth: 4,
     theTimesTheShareOfUnitsOfARivalRaceCountsAgainstAGeneralsWorth: 6,
-    theNecromancyLevelFromWhichAKingLeadingSkeletonsGainsInWorth: 1,
-    theShareOfSkeletonsAKingMustLeadToGainTheNecromancyBonus: 0.5,
     theWorthAKingOfNecromancyLeadingSkeletonsGainsAsAGeneral: 10,
   },
   /** Who leads a realm's hosts and who is posted as admiral, flying general or defender (botRoles, bots/strategy.ts). */

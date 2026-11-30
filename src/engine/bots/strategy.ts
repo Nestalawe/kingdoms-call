@@ -195,16 +195,26 @@ export function botEmpireDiameter(G: GameState, pi: number) {
 // March
 // (reach), then personal combat; the units already under command add a little so the current holder of
 // the host is not displaced by a marginally better tactician every turn.
-export function botGeneralship(c: Character) {
+export function botGeneralship(c: Character, theRealmsAlignment: string | null | undefined) {
   const s = asItsGuardReadsIt(c.skills) ?? {};
   const a = asItsGuardReadsIt(c.armies) ?? [];
   const n = a.length;
-  // Sept 2026 (review §3): a lord of the column's own blood (kinship, no grudge) and a Necromancy king
-  // over skeletons (fanaticism) are better generals than the raw skills say.
+  // Sept 2026 (review §3): a lord of the column's own blood (kinship, no grudge) and a king whose host fights harder
+  // under him than under anyone else are better generals than the raw skills say.
   const kin = n ? a.filter((x) => asItsGuardReadsIt(x) && x.race === c.race).length / n : 0;
   const RIV: Partial<Record<string, string>> = { ...KC_RIVAL_RACE };
   const grudge = n ? a.filter((x) => asItsGuardReadsIt(x) && RIV[x.race] === c.race).length / n : 0;
-  const skel = n ? a.filter((x) => asItsGuardReadsIt(x) && x._isSkeletal).length / n : 0;
+  // The fervour the battles give his host (asked of their runner: skeletal fervour lifts an Undead realm's host with
+  // any skeletal company in it, more under the king than under any other commander). The bots' choice: the king gains
+  // the worth when his host's fervour is greater under him; a hero gains nothing, as the lesser factor lifts the host
+  // whichever other commander leads it.
+  const theHost = a.flatMap((x) => (asItsGuardReadsIt(x) ? [x] : []));
+  const theFervourOfHisHost = (isItLedByTheKing: boolean) =>
+    THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY['skeletal-fervour'].theRunner(theRealmsAlignment, {
+      isItSeizedByZeal: false,
+      isItLedByTheKing,
+      theForce: theHost,
+    }).theFactor;
   return (
     (Number(s.tactical) || 0) * theGeneralship.whatEachLevelOfTacticalIsWorthInAGeneral +
     (Number(s.march) || 0) * theGeneralship.whatEachLevelOfMarchIsWorthInAGeneral +
@@ -218,9 +228,7 @@ export function botGeneralship(c: Character) {
       kin * theGeneralship.theTimesTheShareOfUnitsOfAGeneralsOwnRaceCountsInHisWorth -
         grudge * theGeneralship.theTimesTheShareOfUnitsOfARivalRaceCountsAgainstAGeneralsWorth,
     ) +
-    (c.isKing &&
-    (Number(s.necromancy) || 0) >= theGeneralship.theNecromancyLevelFromWhichAKingLeadingSkeletonsGainsInWorth &&
-    skel >= theGeneralship.theShareOfSkeletonsAKingMustLeadToGainTheNecromancyBonus
+    (c.isKing && theFervourOfHisHost(true) > theFervourOfHisHost(false)
       ? theGeneralship.theWorthAKingOfNecromancyLeadingSkeletonsGainsAsAGeneral
       : 0)
   );
@@ -242,7 +250,8 @@ export function botRoles(G: GameState, pi: number): ABotRealmsRoles {
   const sticky = all.filter((c) => c._botRole === 'defender' && !c.isKing);
   let chars = all.filter((c) => !sticky.includes(c));
   if (!chars.length) chars = all;
-  const ranked = [...chars].sort((a, b) => botGeneralship(b) - botGeneralship(a));
+  const theAlignment = theAlignmentARealmReadsAs(G.players[pi]?.alignment);
+  const ranked = [...chars].sort((a, b) => botGeneralship(b, theAlignment) - botGeneralship(a, theAlignment));
   const primary = ranked[0] ?? null;
   const reach = Math.max(
     1,
@@ -294,10 +303,10 @@ export function botRoles(G: GameState, pi: number): ABotRealmsRoles {
             (a, b) =>
               (Number(asItsGuardReadsIt(b.skills)?.naval) || 0) *
                 theRoles.whatEachLevelOfNavalIsWorthWhenAnAdmiralIsPicked +
-              botGeneralship(b) -
+              botGeneralship(b, theAlignment) -
               (Number(asItsGuardReadsIt(a.skills)?.naval) || 0) *
                 theRoles.whatEachLevelOfNavalIsWorthWhenAnAdmiralIsPicked -
-              botGeneralship(a),
+              botGeneralship(a, theAlignment),
           )[0] ?? null;
     }
     all.forEach((c) => {
@@ -331,10 +340,10 @@ export function botRoles(G: GameState, pi: number): ABotRealmsRoles {
             (a, b) =>
               (Number(asItsGuardReadsIt(b.skills)?.druid) || 0) *
                 theRoles.whatEachLevelOfDruidIsWorthWhenAFlyingGeneralIsPicked +
-              botGeneralship(b) -
+              botGeneralship(b, theAlignment) -
               (Number(asItsGuardReadsIt(a.skills)?.druid) || 0) *
                 theRoles.whatEachLevelOfDruidIsWorthWhenAFlyingGeneralIsPicked -
-              botGeneralship(a),
+              botGeneralship(a, theAlignment),
           )[0] ?? null;
     }
     all.forEach((c) => {

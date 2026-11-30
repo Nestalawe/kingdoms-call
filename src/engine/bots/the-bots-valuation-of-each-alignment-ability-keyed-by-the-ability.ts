@@ -72,7 +72,8 @@ export const THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY = {
     how: "asked of the rule's runner, weighed by its kind",
     theRunner: theFervourOfASide,
     whereTheBotsWeighIt:
-      "botFervourMult (intel.ts): a host's strength in the estimates, the strongest fervour counting",
+      "botFervourMult (intel.ts): a host's strength in the estimates, the strongest fervour counting; botGeneralship " +
+      "(strategy.ts): a king ranks higher as a general when his host's fervour is greater under him",
   },
   'consecrated-ground-weakens-an-unholy-attacker': NOT_VALUED_YET,
   'righteous-defence': {

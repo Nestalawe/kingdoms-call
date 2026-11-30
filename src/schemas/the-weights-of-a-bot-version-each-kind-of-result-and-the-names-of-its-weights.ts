@@ -870,11 +870,7 @@ const TheWeightsOfStrategyGeneralshipSchema = z.object({
   theTimesTheShareOfUnitsOfAGeneralsOwnRaceCountsInHisWorth: z.number(),
   /** The share of his units who are of a race that rivals a general's own counts this many times against his worth. */
   theTimesTheShareOfUnitsOfARivalRaceCountsAgainstAGeneralsWorth: z.number(),
-  /** A king with Necromancy at this level or more, leading enough skeletons, gains the bonus of the weight after the next as a general. */
-  theNecromancyLevelFromWhichAKingLeadingSkeletonsGainsInWorth: z.number(),
-  /** A king of Necromancy gains the bonus of the next weight when at least this share of his units are skeletons. */
-  theShareOfSkeletonsAKingMustLeadToGainTheNecromancyBonus: z.number(),
-  /** A king of Necromancy leading enough skeletons gains this much worth as a general. */
+  /** A king whose host's fervour is greater under him than under any other commander (skeletal fervour: an Undead realm's host with any skeletal company) gains this much worth as a general. */
   theWorthAKingOfNecromancyLeadingSkeletonsGainsAsAGeneral: z.number(),
 });
 
