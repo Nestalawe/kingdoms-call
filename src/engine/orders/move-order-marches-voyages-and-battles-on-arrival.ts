@@ -1330,11 +1330,9 @@ export function resolveMoveOrder(
       // whose army fought on; his troops rally to the living commander.
       // They are pooled onto combinedDef so they share the battle line, terrain, tactics and
       // casualties. Their origin is tracked so survivors can be returned to the right place
-      // (garrison vs. leaderless host) afterwards.
+      // (garrison vs. leaderless host) afterwards: the marks are written just before the battle (below), once it is sure
+      // to be fought, so a column that slips in or comes veiled leaves none (KD-100).
       const _garrisonHere: AUnitAsTheMarchMarksIt[] = [...(asItsGuardReadsIt(toProv.garrisonArmies) ?? [])];
-      _garrisonHere.forEach((a) => {
-        a._fromGarrison = true;
-      });
       const _leaderlessHosts = (asItsGuardReadsIt(G.characters) ?? []).filter(
         (dc) =>
           !dc.alive &&
@@ -1343,11 +1341,6 @@ export function resolveMoveOrder(
           dc.location === toProv.id &&
           (asItsGuardReadsIt(dc.armies) ?? []).length > 0,
       );
-      _leaderlessHosts.forEach((dc) => {
-        dc.armies.forEach((a: AUnitAsTheMarchMarksIt) => {
-          a._fromLeaderless = dc.id;
-        });
-      });
       const _rallied = [..._garrisonHere, ..._leaderlessHosts.flatMap((dc) => dc.armies)];
       if (_rallied.length > 0) {
         // say how many units rally and what they are — "(1)" read as a bare number.
@@ -1416,6 +1409,15 @@ export function resolveMoveOrder(
         });
         return;
       } // MARCH L7 slip
+      // The battle is fought: the rallied troops carry their origin into it, and its end below wipes the marks.
+      _garrisonHere.forEach((a) => {
+        a._fromGarrison = true;
+      });
+      _leaderlessHosts.forEach((dc) => {
+        dc.armies.forEach((a: AUnitAsTheMarchMarksIt) => {
+          a._fromLeaderless = dc.id;
+        });
+      });
       turnContext._companiesSentOverland = []; // what this battle's beaten fleet sends overland (navalSplitRetreat)
       const battle = combatVsChar(turnContext, combinedAtk, combinedDef, toProv);
       const theBattleAsItsGuardsReadIt = asItsGuardReadsIt(battle); // read unguarded below too
