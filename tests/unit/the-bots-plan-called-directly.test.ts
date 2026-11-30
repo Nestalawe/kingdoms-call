@@ -5500,3 +5500,131 @@ describe('A Divine bot consecrates as the Consecrate order allows him, and an Un
     expect(aHarvest({ discoveries: [{ id: 'az06' }] }, 1)).toEqual({ theOrder: 'harvest_field', theBudgetLeft: 1 });
   });
 });
+
+// ── KD-448: Diplomatic Protocols waives the hiring ban for a bot, as the Hire Hero order waives it ─────────────────────
+describe('A Divine or Undead bot with Diplomatic Protocols hires across the ban, as the Hire Hero order allows (KD-448)', () => {
+  /** Diplomatic Protocols, the discovery that waives the ban between Divine and Undead (sd31). */
+  const diplomaticProtocols = [{ id: 'sd31' }];
+  /** A row of three provinces, all realm 0's, its realm of the alignment and discoveries given with 40g; at its west
+   *  end its heroes named, and a wanderer of the far end of the ladder (Orla, of no skills) where named. */
+  const aRealm = (
+    alignment: string,
+    discoveries: readonly Raw[],
+    court: readonly Raw[],
+    theWanderersAlignment: string,
+    whereTheWandererStands: number,
+  ): Raw => ({
+    turn: 3,
+    relations: {},
+    players: [{ gold: 40, alignment, homeProvinceId: 0, discoveries }],
+    turnOrders: {},
+    world: {
+      cols: 3,
+      rows: 1,
+      provinces: [0, 1, 2].map((i) => ({
+        id: i,
+        row: 0,
+        col: i,
+        owner: 0,
+        terrain: 'plains',
+        name: `Vale ${String(i)}`,
+        tax: 2,
+      })),
+    },
+    characters: [
+      ...court,
+      {
+        id: 5,
+        name: 'Orla',
+        player: null,
+        alive: true,
+        location: whereTheWandererStands,
+        alignment: theWanderersAlignment,
+        skills: {},
+      },
+    ],
+  });
+  const aHero = (fields: Raw = {}): Raw => ({
+    id: 1,
+    name: 'Wren',
+    player: 0,
+    alive: true,
+    location: 0,
+    maxHp: 20,
+    hp: 20,
+    skills: {},
+    ...fields,
+  });
+  const theKing = aHero({ id: 2, name: 'Aldric', isKing: true });
+  /** Each phase of a plan as `action|target`, a gap as `-`. */
+  const asWords = (plan: unknown) =>
+    ((plan ?? []) as readonly (Raw | null)[]).map((o) => (o ? `${String(o['action'])}|${String(o['target'])}` : '-'));
+  /** The cases of a Divine realm and an Undead wanderer, and of an Undead realm and a Divine one: without the discovery,
+   *  then with it. */
+  const theFourRealms = <T>(f: (alignment: string, discoveries: readonly Raw[], theWanderers: string) => T): T[] => [
+    f('Divine', [], 'Undead'),
+    f('Divine', diplomaticProtocols, 'Undead'),
+    f('Undead', [], 'Divine'),
+    f('Undead', diplomaticProtocols, 'Divine'),
+  ];
+
+  test("the Hire Hero order planned beside the wanderer (botHireOrder): refused without it; with it, at the order's 5g", () => {
+    const theHire = (alignment: string, discoveries: readonly Raw[], theWanderers: string) => {
+      const G = aRealm(alignment, discoveries, [aHero()], theWanderers, 0);
+      const L: Raw = { budget: 40, upkeep: 0, upkeepCap: 40, income: 0, warFooting: false, recruitedByProv: {} };
+      const order = fn('botHireOrder')(G, 0, aHero(), L) as Raw | null;
+      const theAction = typeof order?.['action'] === 'string' ? order['action'] : 'none';
+      return `${theAction} ${String(40 - Number(L['budget']))}g`;
+    };
+    expect(theFourRealms(theHire)).toEqual(['none 0g', 'hire 5g', 'none 0g', 'hire 5g']);
+  });
+
+  test('the order hygiene (runBotOrderHygiene) keeps a planned hire across the ban with it, at 5g in the chest', () => {
+    const theHireKept = (alignment: string, discoveries: readonly Raw[], theWanderers: string) => {
+      const G = aRealm(alignment, discoveries, [aHero()], theWanderers, 0);
+      (G['players'] as Raw[])[0] = { ...(G['players'] as Raw[])[0], gold: 5 };
+      G['turnOrders'] = { 1: [{ action: 'hire', target: '5', extra: '', desc: 'Hire Orla' }, null, null, null, null] };
+      fn('runBotOrderHygiene')(G, new Set([0]));
+      return asWords((G['turnOrders'] as Record<number, unknown>)[1])[0];
+    };
+    expect(theFourRealms(theHireKept).map((w) => w?.split('|')[0])).toEqual(['practice', 'hire', 'practice', 'hire']);
+  });
+
+  test('an unarmed king walks to a wanderer across the ban and hires her (runBotMovement) only with it', () => {
+    const theSeekersPlan = (alignment: string, discoveries: readonly Raw[], theWanderers: string) => {
+      const G = aRealm(alignment, discoveries, [theKing], theWanderers, 1);
+      fn('runBotMovement')(G, new Set([0]), {});
+      return asWords((G['turnOrders'] as Record<number, unknown>)[2])
+        .slice(0, 2)
+        .join(', ');
+    };
+    const [divine, divineWithIt, undead, undeadWithIt] = theFourRealms(theSeekersPlan);
+    expect([divineWithIt, undeadWithIt]).toEqual(['move|dir:E, hire|5', 'move|dir:E, hire|5']);
+    expect([divine, undead], 'without it, no seeking').not.toContain('move|dir:E, hire|5');
+  });
+
+  test('a host with nothing to attack rides to a wanderer across the ban and hires her (runBotMovement) only with it', () => {
+    const theHostsPlan = (alignment: string, discoveries: readonly Raw[], theWanderers: string) => {
+      const theHost = Array.from({ length: 4 }, () => ({ type: 'Militia', quality: 'Average', race: 'Human' }));
+      const G = aRealm(
+        alignment,
+        discoveries,
+        [aHero({ armies: theHost, skills: { tactical: 3 } }), theKing],
+        theWanderers,
+        2,
+      );
+      fn('runBotMovement')(G, new Set([0]), {});
+      const [first, second] = ((G['turnOrders'] as Record<number, readonly (Raw | null)[]>)[1] ?? []).map((o) =>
+        String(o?.['action']),
+      );
+      return `${String(first)}, ${String(second)}`;
+    };
+    // (the map of three wraps: Orla's province is one hop west of the host's)
+    expect(theFourRealms(theHostsPlan)).toEqual([
+      'practice, practice',
+      'move, hire',
+      'practice, practice',
+      'move, hire',
+    ]);
+  });
+});

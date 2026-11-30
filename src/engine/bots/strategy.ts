@@ -13,7 +13,10 @@ import { ALIGNMENTS_P, heroHireWage } from '../rules-on-plain-values/alignments-
 import { THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY } from './the-bots-valuation-of-each-alignment-ability-keyed-by-the-ability.ts';
 import { theWageOfACompany } from '../rules-on-plain-values/the-price-of-a-company-of-a-type-and-the-wage-a-company-draws-before-its-cuts.ts';
 import { aCompanyDrawsNoWage } from '../rules-on-plain-values/the-chance-a-practice-alone-raises-a-skill-and-the-price-and-wage-a-druid-or-a-host-leader-cuts.ts';
-import { aRealmsDiscoveriesLetABeastFollowWithoutItsDruid } from '../rules/the-registry-of-discovery-effects.ts';
+import {
+  aRealmsDiscoveriesLetABeastFollowWithoutItsDruid,
+  doARealmsDiscoveriesWaiveTheHiringBan,
+} from '../rules/the-registry-of-discovery-effects.ts';
 import { druIdPenaltyMult } from '../world/tables.ts';
 import { hexDistP } from '../world/map-helpers.ts';
 import { actionSpellsAHeroMayCastInASchoolEachTurnWithTheCastsHisTitlesAdd } from '../rules-on-plain-values/spells-each-school-allows-a-turn-and-a-fight.ts';
@@ -897,6 +900,8 @@ export function botHireBias(G: GameState, pi: number, h: Character) {
 export function botHireOrder(G: GameState, pi: number, c: Character, L: ABotRealmsLedger) {
   const hired = L.hired ?? new Set<number>();
   L.hired = hired; // one claimant per wanderer per turn
+  // the Hire Hero order's waiver of the ban between Divine and Undead (Diplomatic Protocols), asked as the order asks it
+  const theBanWaived = doARealmsDiscoveriesWaiveTheHiringBan(G.players[pi]);
   // botSeesChar — a hero standing beside our own character is normally plainly visible, but one who
   // moved in unspotted, is Invisible or wears a Cloak of Many Faces is not, and the human's Hire
   // list would not offer them either.
@@ -910,7 +915,7 @@ export function botHireOrder(G: GameState, pi: number, c: Character, L: ABotReal
       !h._justDefeated &&
       !hired.has(h.id) &&
       botSeesChar(G, pi, h) &&
-      heroHireWage(theAlignmentARealmReadsAs(G.players[pi]?.alignment), h.alignment, false, h) != null,
+      heroHireWage(theAlignmentARealmReadsAs(G.players[pi]?.alignment), h.alignment, theBanWaived, h) != null,
   );
   if (!hh) return null;
   // Self-play finding: an uncapped court (15 heroes, no army) ate the whole wage budget. Cap heroes
@@ -919,7 +924,7 @@ export function botHireOrder(G: GameState, pi: number, c: Character, L: ABotReal
     (x) => asItsGuardReadsIt(x) && x.alive && x.player === pi && !x.isKing && !x._isHeir,
   ).length;
   if (heroes >= botHeroCap(G, pi)) return null;
-  const wage = heroHireWage(theAlignmentARealmReadsAs(G.players[pi]?.alignment), hh.alignment, false, hh);
+  const wage = heroHireWage(theAlignmentARealmReadsAs(G.players[pi]?.alignment), hh.alignment, theBanWaived, hh);
   // a hero's wage (1–3g) is paid from the chest and no longer competes with troops for the upkeep
   // cap — bots try to hire at least one wanderer every turn they can reach one.
   if (wage == null || L.budget < wage) return null;

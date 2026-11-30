@@ -3,6 +3,7 @@ import { KC_UNIT_CLASS, SPELL_DEFS_P } from '../../content/kingdoms-call-data.ts
 import { SKILL_LABELS } from '../army-tables.ts';
 import { theBaseChanceAPracticeAloneRaisesASkill } from '../rules-on-plain-values/the-chance-a-practice-alone-raises-a-skill-and-the-price-and-wage-a-druid-or-a-host-leader-cuts.ts';
 import { heroHireWage } from '../rules-on-plain-values/alignments-and-a-wandering-heros-hire-wage.ts';
+import { doARealmsDiscoveriesWaiveTheHiringBan } from '../rules/the-registry-of-discovery-effects.ts';
 import { UNIT_DRILL_BASE } from '../units/drill-and-spoils.ts';
 import { BOT_HEX_DIRS, BOT_SEA_ALL, botNeighbourProv } from './intel.ts';
 import { BOT_SPECIALIST_SKILLS } from './specialist-skills.ts';
@@ -581,7 +582,12 @@ export function runBotOrderHygiene(G: GameState, botIdxSet: ReadonlySet<number>)
           bump('hireElsewhere');
           return;
         }
-        const w = heroHireWage(theAlignmentARealmReadsAs(P.alignment), h.alignment, false, h);
+        const w = heroHireWage(
+          theAlignmentARealmReadsAs(P.alignment),
+          h.alignment,
+          doARealmsDiscoveriesWaiveTheHiringBan(P),
+          h,
+        );
         if (w == null || gold < w) {
           dead.push([c, p]);
           bump('hireUnaffordable');

@@ -15,6 +15,7 @@ import { aRealmOfThisCreedMayGiveTheAlignmentOrder } from '../rules-on-plain-val
 import { ARMY_SPEED_MASTER, SKILL_LABELS } from '../army-tables.ts';
 import { unitBaseStrength } from '../rules-on-plain-values/unit-types-and-base-strength.ts';
 import { heroHireWage } from '../rules-on-plain-values/alignments-and-a-wandering-heros-hire-wage.ts';
+import { doARealmsDiscoveriesWaiveTheHiringBan } from '../rules/the-registry-of-discovery-effects.ts';
 import { wildHuntPrice } from '../items/tiers-and-hoards.ts';
 import { whyAKingMayNotConsecrateAProvince } from '../rules-on-plain-values/the-company-a-call-to-arms-musters-a-blood-offerings-companies-and-a-consecrations-checks.ts';
 import { theConsecrationsAKingMayHold } from '../heroes/fame-and-consecration.ts';
@@ -514,7 +515,7 @@ export function botSignaturePre(
         if (h.location === c.location) continue; // a plain Hire does that
         const X = G.world.provinces[h.location];
         if (!X || !(X.owner === pi || (asItsGuardReadsIt(X.visitedBy) ?? []).includes(pi))) continue; // the engine's own Broker visibility
-        const w = heroHireWage(pl.alignment, h.alignment, false, h);
+        const w = heroHireWage(pl.alignment, h.alignment, doARealmsDiscoveriesWaiveTheHiringBan(pl), h);
         if (w == null || L.budget < w) continue;
         const itsSkills: Character['skills'] = asItsGuardReadsIt(h.skills) ?? {};
         const v =

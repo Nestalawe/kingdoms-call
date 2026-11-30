@@ -5,6 +5,7 @@ import { THE_ALIGNMENT_ORDERS } from '../../content/alignment-abilities-their-ke
 import { unitBaseStrength } from '../rules-on-plain-values/unit-types-and-base-strength.ts';
 import { getFlyCapability } from '../rules-on-plain-values/units-that-fly-sail-or-can-be-carried-through-the-air.ts';
 import { heroHireWage } from '../rules-on-plain-values/alignments-and-a-wandering-heros-hire-wage.ts';
+import { doARealmsDiscoveriesWaiveTheHiringBan } from '../rules/the-registry-of-discovery-effects.ts';
 import {
   BOT_AERIAL_TYPES,
   BOT_CARRIER_TYPES,
@@ -549,11 +550,13 @@ export function runBotMovement(
         // (owned ground, a character of ours standing there, or a Spy this turn; never a hero who
         // moved in unspotted or is cloaked), so a bot now only chases wanderers it has actually
         // seen.
+        // the Hire Hero order's waiver of the ban between Divine and Undead (Diplomatic Protocols), as the order asks it
+        const theBanWaived = doARealmsDiscoveriesWaiveTheHiringBan(G.players[pi]);
         if (_heroesNow < botHeroCap(G, pi))
           for (const h of theCharactersOf(G)) {
             if (!(h?.alive && h.player === null && !h._isNeutralGuard && !h._justDefeated)) continue;
             if (!botSeesChar(G, pi, h)) continue;
-            if (heroHireWage(theAlignmentOf(G, pi), h.alignment, false, h) == null) continue;
+            if (heroHireWage(theAlignmentOf(G, pi), h.alignment, theBanWaived, h) == null) continue;
             if (h.location === c.location || heroClaimed.has(h.id)) continue;
             // seekers walk through neutral country too (an unarmed character is never engaged by a
             // guard), up to the whole of an unarmed character's reach.
@@ -1332,6 +1335,8 @@ export function runBotMovement(
         const heroesNow = theCharactersOf(G).filter(
           (x) => x?.alive && x.player === pi && !x.isKing && !x._isHeir,
         ).length;
+        // the Hire Hero order's waiver of the ban between Divine and Undead (Diplomatic Protocols), as the order asks it
+        const theBanWaived = doARealmsDiscoveriesWaiveTheHiringBan(G.players[pi]);
         let bestH: { h: Character; d: number; de: number } | null = null;
         if (heroesNow < botHeroCap(G, pi))
           for (const h of theCharactersOf(G)) {
@@ -1345,7 +1350,7 @@ export function runBotMovement(
               h.location !== c.location
             ))
               continue;
-            if (heroHireWage(theAlignmentOf(G, pi), h.alignment, false, h) == null) continue;
+            if (heroHireWage(theAlignmentOf(G, pi), h.alignment, theBanWaived, h) == null) continue;
             const d = botPathLen(G, pi, P, h.location, false);
             if (d == null || d > maxHops - 1) continue;
             const de = d - botHireBias(G, pi, h);
@@ -1353,7 +1358,7 @@ export function runBotMovement(
           }
         if (bestH) {
           const wanderer = bestH.h;
-          const wage = heroHireWage(theAlignmentOf(G, pi), wanderer.alignment, false, wanderer);
+          const wage = heroHireWage(theAlignmentOf(G, pi), wanderer.alignment, theBanWaived, wanderer);
           const path = botPathDirs(G, pi, P, wanderer.location, maxHops - 1, false) ?? [];
           if (path.length === bestH.d && wage != null && L.budget >= wage) {
             heroClaimed.add(wanderer.id);
