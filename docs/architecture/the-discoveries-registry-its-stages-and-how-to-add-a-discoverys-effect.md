@@ -136,9 +136,10 @@ effects are in `src/engine/rules/discoveries/`, a file per group of stages.
   The runner lists them; the Call to Arms order rolls each chance in turn and takes the first quality, as before.
 - **… cut the corpse-carters' cost** (`harvestCost`) and **… cut a company's price** (`merc`, handed the band's type):
   the gold each adds (a cut is less than 0). The runners add them, for the order and for the report's prices.
-- **… cut a unit's price** (`recruitCost`; `realmRecruitCost`, which the report asks, and the order and the bots' recruits through `thePriceTheRecruitOrderChargesForACompany`): handed the unit's
-  type and the price so far. Each effect that reaches the unit adds its gold, then multiplies by its factor and rounds
-  up; the runner hands each the price the one before left, in the order they are found.
+- **… cut a unit's price** (`recruitCost`; `realmRecruitCost`, which the report asks, and the order and the bots'
+  recruits through `thePriceTheRecruitOrderChargesForACompany`): handed the unit's type and the price so far. Each
+  effect that reaches the unit adds its gold, then multiplies by its factor and rounds up; the runner hands each the
+  price the one before left, in the order they are found.
 - **… raise a recruit's quality** (`recruitQ`; `discRecruitQChance`, at most 1) and **… add to a Bless** (Rites of
   Plenty, `bless`): the runners add the shares; the Recruit order rolls as before.
 
