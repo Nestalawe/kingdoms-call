@@ -3063,6 +3063,60 @@ describe("The bots choose where to march from their own realm's map (B-17j3, R-0
       false,
     );
   });
+  /** A row of four provinces, each as named (land or sea, holder, tax, who visited it), realm 0's hero with the
+   *  companies named in the first (its own land), so the realm sees the first and the second, and the third and the
+   *  fourth are blank unless visited. The strikes' weights as their own cases stage them. */
+  const aRowForAStrike = (
+    cells: readonly Readonly<Record<string, unknown>>[],
+    armies: readonly unknown[],
+    realm0: Record<string, unknown> = {},
+  ): Raw => ({
+    turn: 3,
+    players: [realm0, {}],
+    relations: { '0-1': THE_STATES_TWO_REALMS_STAND_IN.allied },
+    characters: [{ id: 1, name: 'Edric', alive: true, player: 0, location: 0, skills: {}, armies }],
+    world: {
+      cols: 8,
+      rows: 1,
+      provinces: cells.map((cell, i) => ({ id: i, row: 0, col: i, name: `Hold${String(i)}`, ...cell })),
+    },
+  });
+  const theStrikesWeights = { kingAttackMargin: 1.2, heroAttackMargin: 1.2, taxScoreWeight: 2, rivalBias: 1 };
+  /** The province a strike makes for, or null for none. */
+  const theStrikesTarget = (strike: 'botSeaStrike' | 'botAirStrike', G: Raw) => {
+    const result = fn(strike)(G, 0, theHost(G), theProvince(G, 0), 1000, theStrikesWeights, 3) as {
+      N: { id: number };
+    } | null;
+    return result ? result.N.id : null;
+  };
+  const aCompanyOf = (type: string) => ({ type, quality: 'Average', race: 'Elven' });
+  const aFleet = [aCompanyOf('Elven Galleys'), aCompanyOf('Elven Galleys')];
+  const ourLand = { terrain: 'plains', owner: 0, tax: 1 };
+  const openWater = (tax: number) => ({ terrain: 'sea', owner: null, tax });
+  test('a fleet makes for no sea its realm has never mapped', () => {
+    const richBlank = aRowForAStrike([ourLand, openWater(1), openWater(5), openWater(1)], aFleet);
+    expect(theStrikesTarget('botSeaStrike', richBlank), 'the rich third never seen').toBe(1);
+  });
+  test("a fleet sails through no sea its realm has never mapped (an ally's) to a rich one beyond", () => {
+    const beyondABlank = aRowForAStrike(
+      [ourLand, openWater(1), { terrain: 'sea', owner: 1, tax: 0 }, { ...openWater(5), visitedBy: [0] }],
+      aFleet,
+    );
+    expect(theStrikesTarget('botSeaStrike', beyondABlank), 'the rich fourth visited, beyond the blank third').toBe(1);
+  });
+  const flyers = [aCompanyOf('Eagle Riders'), aCompanyOf('Eagle Riders')];
+  const richLand = { terrain: 'plains', owner: null, tax: 5 };
+  test('a flying column makes for no province its realm has never mapped', () => {
+    const richBlank = aRowForAStrike([ourLand, openWater(1), richLand, openWater(1)], flyers);
+    expect(theStrikesTarget('botAirStrike', richBlank), 'the rich third never seen').toBe(1);
+  });
+  test("a flying column flies over no province its realm has never mapped (an ally's) to a rich one beyond", () => {
+    const beyondABlank = aRowForAStrike(
+      [ourLand, openWater(1), { terrain: 'plains', owner: 1, tax: 0 }, { ...richLand, visitedBy: [0] }],
+      flyers,
+    );
+    expect(theStrikesTarget('botAirStrike', beyondABlank), 'the rich fourth visited, beyond the blank third').toBe(1);
+  });
 });
 describe("The war's reckoning and the assaults on what no matrix game hands them (P1-10b44)", () => {
   /** A world of two realms, at war, and the lists named, each other list missing; its map 2 by 1. */
