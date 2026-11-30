@@ -52,8 +52,8 @@ export interface Staged extends BeforeStaged {
   /** Helpers stood in for the turn's length, each by a fixed answer. */
   instead?: Instead;
 }
-/** One call of a stood-in helper: which, the bots' declarations it came from (the first or the second), and what it
- *  was handed, the state aside. */
+/** One call of a stood-in helper: which, the moment it came from (`early`: the bots' one diplomacy call; `late`: the
+ *  grudge's record, just before diplomacy is resolved), and what it was handed, the state aside. */
 export interface Call {
   fn: Helper;
   when: 'early' | 'late';
@@ -163,7 +163,7 @@ export const playCase = (b: Board, _c: BotDiplomacyCase, s: Staged): Outcome => 
         return {
           early: must(seen.early, 'the first declarations'),
           grudgesEarly: must(seen.grudgesEarly, 'the grudges'),
-          late: must(seen.late, 'the second declarations'),
+          late: must(seen.late, 'the declarations just before diplomacy is resolved'),
           world: JSON.parse(r.state) as World,
           calls,
           all: r.log,

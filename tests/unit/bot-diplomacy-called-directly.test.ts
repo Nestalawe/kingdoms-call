@@ -117,7 +117,8 @@ const fresh = (more: (b: Board) => Staged) => {
 };
 const declarations = (tc: Raw) => json(tc['diploDeclarations']) as Declarations;
 
-/** The cases a direct call can stage, by part (those about the second declarations after the phases need a turn). */
+/** The cases a direct call can stage, by part (those that read what the phases leave, before diplomacy is resolved,
+ *  need a turn). */
 const DIRECT_CASES = BOT_DIPLOMACY_CASES.map(
   ([part, cases]) => [part, cases.filter((c) => !c.wholeTurnOnly)] as const,
 ).filter(([, cases]) => cases.length > 0);

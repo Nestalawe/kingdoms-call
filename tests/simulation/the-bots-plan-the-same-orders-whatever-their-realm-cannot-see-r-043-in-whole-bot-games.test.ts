@@ -7,11 +7,9 @@
 // What the realm may see is playerView (src/views/what-each-realm-may-see-of-the-world.ts): the view as the realm's
 // report would read it. Out of sight now: a province none of its sight rules shows now (it may remember it), and a hero
 // of another realm standing there whom it neither sees nor remembers.
-// The passes covered: the bots' diplomacy (its first call, before the phases), then every pass of the plan in its
+// The passes covered: the bots' diplomacy (called once a turn, before the phases), then every pass of the plan in its
 // order (the concessions, the movement, the muster, the economy, the actions, Spring's orders, the order hygiene and
-// the Reckoning's call); each general variation is made before both. Each copy has that realm as its only bot. The
-// diplomacy's second call (after the phases) is not compared: the bots declare before the phases, and the code calls
-// the second a no-op but for a rival first met during the phases.
+// the Reckoning's call); each general variation is made before both. Each copy has that realm as its only bot.
 // The known list (THE_ROWS_WHOSE_VARIATIONS_STILL_CHANGE_A_PLAN): the variations that still change a plan today, each
 // under the row that fixes it (B-17g to k). A listed row's variations must still change some plan (once its fix makes
 // them hold, its row empties the entry); every other variation must change none. The list only shrinks: a static case
