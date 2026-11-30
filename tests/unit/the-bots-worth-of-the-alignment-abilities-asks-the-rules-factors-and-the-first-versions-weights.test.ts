@@ -1,21 +1,23 @@
 // The bots' worth of the alignment abilities asks the rules' factors and the first version's weights (plan P1-19bb8,
-// the bots' worth hook's third kind), each with the bot's own conditions and numbers as they were: a host's fervour in
-// the bots' estimates (botFervourMult: savage fury's and skeletal fervour's factors, the strongest counting, none with
-// no commander; and Righteous Defence's as both battles give it, to a realm defending its own province, its garrison
-// too, by botTargetDefence and botBattleForce on a bot world), a recruit's worth (botRecruitableTypes' effOf: the
-// savage fury a unit adds to its commander's host, once a host), the court's size (botHeroCap: one hero more for the
-// realm whose dearest wanderer asks the least, a Neutral realm), the scholars wanted (botSpecialistRoles: one more for a realm whose
-// alignment adds to research) and the Sage level a scholar researches from (botScholarOrders, botRoleWork and
-// botRoleReady: 1 for that realm, 2 for any other). By creed, and for a realm of none (its alignment empty), which the
-// court and the scholars read as it is, not as Neutral. No matrix game shows which creed reads which factor or weight:
-// the balance games hold the bots' plans only as a whole.
+// the bots' worth hook's third kind): a host's fervour in the bots' estimates (botFervourMult: savage fury's and
+// skeletal fervour's factors, the strongest counting, with the bot's own condition of none with no commander; and
+// Righteous Defence's under the rule's condition, as both battles give it, to a realm defending its own province, its
+// garrison too: botTargetDefence and botBattleForce, and the Spring pass's choice to fall back, runBotPhaseOne, on a
+// bot world), a recruit's worth (botRecruitableTypes' effOf: the savage fury a unit adds to its commander's host, once
+// a host, as the battles count it), the court's size (botHeroCap: one hero more for the realm whose dearest wanderer
+// asks the least, a Neutral realm), the scholars wanted (botSpecialistRoles: one more for a realm whose alignment adds to
+// research) and the Sage level a scholar researches from (botScholarOrders, botRoleWork and botRoleReady: 1 for that
+// realm, 2 for any other). By creed, and for a realm of none (its alignment empty), which the court and the scholars
+// read as it is, not as Neutral. No matrix game shows which creed reads which factor or weight: the balance games hold
+// the bots' plans only as a whole.
 //
 // Level 1 (unit): the bots' functions called directly with small synthetic states, and Righteous Defence's on the
 // middle of a bot world (tests/lib/the-middle-of-a-bot-world-on-the-engines-modules.ts). Not lower: a static test can't
-// run them, and the factors and the levels are what they hand on.
+// run them, and the factors, the levels and the hero's choice are what they hand on.
 import { describe, expect, test } from 'vitest';
 import { BOT_DEF_BONUS, botBattleForce, botFervourMult, botTargetDefence } from '../../src/engine/bots/intel.ts';
 import { aBotBoard } from '../lib/the-middle-of-a-bot-world-on-the-engines-modules.ts';
+import { runBotPhaseOne } from '../../src/engine/bots/phase-one.ts';
 import { botHeroCap, botRecruitableTypes } from '../../src/engine/bots/strategy.ts';
 import { botRoleReady, botRoleWork, botScholarOrders, botSpecialistRoles } from '../../src/engine/bots/specialists.ts';
 import type { Character, GameState } from '../../src/schemas/saved-game-state.ts';
@@ -119,6 +121,73 @@ describe("Righteous Defence in the bots' estimates: as both battles count it, on
   test("a Good realm's garrison of its own province, its host on another realm's province, its host on its own", () => {
     expect(theShareADefenceAdds('Good')).toBe('1.10 1.00 1.10');
     expect(theShareADefenceAdds('Divine')).toBe('1.00 1.00 1.00');
+  });
+});
+
+describe("Righteous Defence in the bots' Spring pass: a Good bot's garrison on its own province counts it when its hero weighs falling back", () => {
+  /** Realm 0, Human and of the alignment given, holds the middle province (tax 1, not its home), its home farther out
+   *  and a province beside it to fall back to; its hero stands in the middle province with one company of Men-at-Arms
+   *  beside a garrison of six. Realm 1's host of twelve companies (at war) stands next door, in a province of realm 0's (so in its sight). Weighed without Righteous
+   *  Defence, the hero and the garrison stand at 0.48 of the host, below the 0.5 at which a host no flood pins flees;
+   *  with it, at 0.52. Returns the hero's first order after the Spring pass (runBotPhaseOne, muster). */
+  const theHerosFirstOrder = (alignment: string) => {
+    const b = aBotBoard(SEED);
+    b.G.turn = 10;
+    const me = b.must(b.G.players[0], 'realm 0');
+    Object.assign(me, { alignment, race: 'Human', gold: 0 });
+    Object.assign(b.must(b.G.players[1], 'realm 1'), { race: 'Human' });
+    const home = b.must(b.ring2[0], 'home');
+    const refuge = b.must(b.ring1[3], 'refuge');
+    me['homeProvinceId'] = home.id;
+    b.own(home, 0);
+    b.own(b.X, 0);
+    b.own(refuge, 0);
+    b.X.tax = 1;
+    b.X.garrisonArmies = Array.from({ length: 6 }, (_, k) => ({
+      type: 'Men-at-Arms',
+      quality: 'Regular',
+      race: 'Human',
+      unitName: `Watch of the Ford ${String(k + 1)}`,
+    }));
+    const hero = b.hero({ player: 0, at: b.X, troops: 1 });
+    const next = b.must(b.ring1[0], 'neighbour');
+    b.own(next, 0);
+    b.hero({ player: 1, at: next, troops: 12 });
+    b.G.turnOrders[String(hero.id)] = [null, null, null, null, null];
+    runBotPhaseOne(b.state(), new Set([0]), 'muster');
+    const first: unknown = (b.G.turnOrders[String(hero.id)] ?? [])[0];
+    return first != null && typeof first === 'object' && 'action' in first ? String(first.action) : 'none';
+  };
+  test("a Good realm's hero holds; a Neutral realm's falls back", () => {
+    expect(theHerosFirstOrder('Good')).toBe('none');
+    expect(theHerosFirstOrder('Neutral')).toBe('move');
+  });
+  /** Realm 0's hero (Neutral, four companies) shares its middle province (not its home) with realm 1's host of five
+   *  companies (at war), realm 1 of the alignment given. Weighed as the battle fights it (no Righteous Defence on
+   *  another realm's ground) the hero stands at 0.8 of the host, above the 0.75 below which a host in contact falls
+   *  back; with Righteous Defence, at 0.73. Returns the hero's first order after the Spring pass. */
+  const theHerosFirstOrderBesideAnEnemyHost = (alignment: string) => {
+    const b = aBotBoard(SEED);
+    b.G.turn = 10;
+    const me = b.must(b.G.players[0], 'realm 0');
+    Object.assign(me, { alignment: 'Neutral', race: 'Human', gold: 0 });
+    Object.assign(b.must(b.G.players[1], 'realm 1'), { alignment, race: 'Human' });
+    const home = b.must(b.ring2[0], 'home');
+    me['homeProvinceId'] = home.id;
+    b.own(home, 0);
+    b.own(b.X, 0);
+    b.own(b.must(b.ring1[3], 'refuge'), 0);
+    b.X.tax = 1;
+    const hero = b.hero({ player: 0, at: b.X, troops: 4 });
+    b.hero({ player: 1, at: b.X, troops: 5 });
+    b.G.turnOrders[String(hero.id)] = [null, null, null, null, null];
+    runBotPhaseOne(b.state(), new Set([0]), 'muster');
+    const first: unknown = (b.G.turnOrders[String(hero.id)] ?? [])[0];
+    return first != null && typeof first === 'object' && 'action' in first ? String(first.action) : 'none';
+  };
+  test("a Good realm's host in the bot's province is weighed without Righteous Defence: the bot's hero holds, as against a Neutral one", () => {
+    expect(theHerosFirstOrderBesideAnEnemyHost('Good')).toBe('none');
+    expect(theHerosFirstOrderBesideAnEnemyHost('Neutral')).toBe('none');
   });
 });
 
