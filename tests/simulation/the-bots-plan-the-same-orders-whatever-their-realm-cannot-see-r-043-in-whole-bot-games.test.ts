@@ -38,9 +38,9 @@ type AFixRow = 'B-17g' | 'B-17h' | 'B-17i' | 'B-17j' | 'B-17k';
 const THE_FIX_ROWS: readonly AFixRow[] = ['B-17g', 'B-17h', 'B-17i', 'B-17j', 'B-17k'];
 
 /** The known list: the rows whose variations still change a bot's plan today. Each fix row empties its own entry. */
-const THE_ROWS_WHOSE_VARIATIONS_STILL_CHANGE_A_PLAN: readonly AFixRow[] = ['B-17h', 'B-17j', 'B-17k'];
+const THE_ROWS_WHOSE_VARIATIONS_STILL_CHANGE_A_PLAN: readonly AFixRow[] = ['B-17h', 'B-17j'];
 /** The known list's length: each fix row lowers it with its entry, so an entry once removed can't come back. */
-const THE_KNOWN_LISTS_LENGTH = 3;
+const THE_KNOWN_LISTS_LENGTH = 2;
 
 type Raw = Record<string, unknown>;
 interface Hero extends Raw {
