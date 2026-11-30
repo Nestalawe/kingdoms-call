@@ -23,7 +23,6 @@ import {
   botTuning,
   botTurnCache,
   botVisibleCharsIn,
-  botMapAsKnown,
 } from './intel.ts';
 import { botLairDir, botPlanAssaults, botSeaCap } from './war.ts';
 import {

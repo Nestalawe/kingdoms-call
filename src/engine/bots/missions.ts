@@ -52,7 +52,6 @@ import {
   botTargetDefence,
   botTurnCache,
   botVisibleCharsIn,
-  botMapAsKnown,
 } from './intel.ts';
 import { botSeaCap } from './war.ts';
 import {

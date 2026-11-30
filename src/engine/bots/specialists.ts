@@ -26,7 +26,6 @@ import {
   botTargetDefence,
   botTurnCache,
   botVisibleCharsIn,
-  botMapAsKnown,
 } from './intel.ts';
 import { botIsLoadedFleet, botSeaCap } from './war.ts';
 import { BOT_SPECIALIST_SKILLS } from './specialist-skills.ts';
