@@ -16,6 +16,7 @@ import {
   botForceStrength,
   botKnows,
   botKnowsGraves,
+  botMapAsKnown,
   botMarginFor,
   botNeighbourProv,
   botRelationRaw,
@@ -1654,6 +1655,7 @@ export function botHomeThreat(G: GameState, pi: number) {
 // THE HOSTS BESIDE A TARGET THAT RIDE TO ITS DEFENCE (bot improvements, 2026-11): a general on Defend rides into a neighbouring province of his realm when it is
 // attacked, so the hosts of N's owner the realm can see (or saw lately) beside N count in N's defence, as players count
 // them. A host pinned by our flood cannot ride; one standing in `fromId` (where we attack from) is fought there.
+// N's owner is its holder on the realm's map (R-043): the hosts of the realm the report last gave it to.
 export function botHostsBesideATargetThatRideToItsDefence(
   G: GameState,
   pi: number,
@@ -1663,16 +1665,17 @@ export function botHostsBesideATargetThatRideToItsDefence(
 ): { force: number; units: number } {
   let force = 0,
     units = 0;
-  if (N.owner == null || N.owner === pi) return { force, units };
+  const owner = botMapAsKnown(G, pi)[N.id]?.owner;
+  if (owner == null || owner === pi) return { force, units };
   for (let j = 0; j < 6; j++) {
     const K = botNeighbourProv(G, N, j);
     if (!K || K.id === fromId || pins.has(K.id)) continue;
     for (const e of botVisibleCharsIn(G, pi, K)) {
-      if (e.player !== N.owner || !theUnitsWithGapsOf(e).length) continue;
+      if (e.player !== owner || !theUnitsWithGapsOf(e).length) continue;
       force += botEffForce(G, e, undefined, pi);
       units += theUnitsWithGapsOf(e).length;
     }
-    const r = botRememberedHostAt(G, pi, K.id, N.owner); // the owner's alone: another realm's host does not ride in
+    const r = botRememberedHostAt(G, pi, K.id, owner); // the owner's alone: another realm's host does not ride in
     force += r.strength;
     units += r.units;
   }
@@ -1683,11 +1686,15 @@ interface AScansBest {
   readonly dirIdx: number;
   readonly score: number;
   readonly N: Province;
+  /** The province's land as the realm's map shows it. */
+  readonly terrain: string;
   readonly targetStr: number;
 }
 // TARGET SCAN — from province P with a column of strength myStr: the best winnable adjacent target
 // (attack an at-war enemy province, take unowned land, hunt enemy leaders, put to sea), the strongest
 // at-war enemy host on the doorstep, and the neighbouring valuable province most in need of help.
+// Each province is read off the realm's map (R-043): its land and holder as the report last gave them; a province
+// the realm has never seen is no target.
 export function botScanTargets(
   G: GameState,
   pi: number,
@@ -1710,6 +1717,7 @@ export function botScanTargets(
     maxThreat = 0,
     threatDir = -1;
   const _pins = botPins(G, pi);
+  const theMap = botMapAsKnown(G, pi);
   for (let i = 0; i < 6; i++) {
     const N = botNeighbourProv(G, P, i);
     if (!N) continue;
@@ -1729,24 +1737,28 @@ export function botScanTargets(
       threatDir = i;
     }
     if (visited?.has(N.id)) continue;
+    const onTheMap = theMap[N.id];
+    if (onTheMap?.terrain == null) continue; // never seen: a blank on the realm's map is no target
+    const terrain = onTheMap.terrain,
+      owner = onTheMap.owner;
     if (_pins.has(N.id)) continue; // 2026-09-29: flooded this Spring by our own mage — sea all year
-    if (N.terrain === 'sea' && botSeaCap(c.armies) === 'land') continue; // no shipping — can't put to sea
-    if (N.terrain !== 'sea' && botFleetOnly(c.armies)) continue; // 2026-09-28: bare hulls cannot step ashore
-    if (N.owner === pi) {
+    if (terrain === 'sea' && botSeaCap(c.armies) === 'land') continue; // no shipping — can't put to sea
+    if (terrain !== 'sea' && botFleetOnly(c.armies)) continue; // 2026-09-28: bare hulls cannot step ashore
+    if (owner === pi) {
       if (botIsValuable(G, N, pi)) {
         const need = botDefenceNeed(G, N, pi);
         if (need > 0 && (!reinforce || need > reinforce.need)) reinforce = { dirIdx: i, need };
       }
       continue;
     }
-    if (N.owner != null && botRelationRaw(G, pi, N.owner) === THE_STATES_TWO_REALMS_STAND_IN.allied) continue; // an ally's land is not a target
+    if (owner != null && botRelationRaw(G, pi, owner) === THE_STATES_TWO_REALMS_STAND_IN.allied) continue; // an ally's land is not a target
     let targetStr: number,
       enemyTarget = false;
     const ec = botEnemyChars(G, N, pi);
-    if (N.owner == null) {
+    if (owner == null) {
       targetStr = botTargetDefence(G, pi, N) + ec.force * BOT_DEF_BONUS;
     } else {
-      if (botRelationRaw(G, pi, N.owner) !== THE_STATES_TWO_REALMS_STAND_IN.atWar) continue;
+      if (botRelationRaw(G, pi, owner) !== THE_STATES_TWO_REALMS_STAND_IN.atWar) continue;
       targetStr = botTargetDefence(G, pi, N);
       enemyTarget = true;
     }
@@ -1758,10 +1770,10 @@ export function botScanTargets(
     targetStr += ride.force * BOT_DEF_BONUS; // 2026-11: the owner's hosts beside it ride in
     let effMargin = ec.hasKing ? margin * theMarch.theShareOfTheMarginAHostFacesWhenTheFoeHasAKing : margin;
     effMargin = botHostMargin(effMargin, ec.units + rem.units + ride.units); // 1.5–2× against a general
-    if (targetStr > 0 && strIn(N.terrain) < targetStr * effMargin) continue;
+    if (targetStr > 0 && strIn(terrain) < targetStr * effMargin) continue;
     const terrainEdge =
       plainStr > 0
-        ? (strIn(N.terrain) / (plainStr * k) - 1) * theMarch.theWorthOfTheShareByWhichATargetsGroundRaisesAHostsForce
+        ? (strIn(terrain) / (plainStr * k) - 1) * theMarch.theWorthOfTheShareByWhichATargetsGroundRaisesAHostsForce
         : 0; // fight where OUR troops stand tallest
     // a winnable enemy HOST is the prize — the bigger the stack we can smash, the better.
     // 2026-09-12: an ally's enemy is the enemy to press — a shared front ends the war sooner.
@@ -1770,14 +1782,11 @@ export function botScanTargets(
     if (enemyTarget) {
       for (let j = 0; j < 6; j++) {
         const K = botNeighbourProv(G, N, j);
-        if (!K || K.terrain === 'sea' || K.id === P.id || _pins.has(K.id)) continue;
+        if (!K || theMap[K.id]?.terrain === 'sea' || K.id === P.id || _pins.has(K.id)) continue;
         const kc = botEnemyChars(G, K, pi);
         /* a pinned host cannot come to its neighbour's aid */ const kr = botRememberedHostAt(G, pi, K.id);
         const f = kc.force + kr.strength;
-        if (
-          f > 0 &&
-          strIn(N.terrain) < f * theMarch.theTimesAHostBesideATargetsStrengthTheColumnMustReachToAvoidATrap
-        ) {
+        if (f > 0 && strIn(terrain) < f * theMarch.theTimesAHostBesideATargetsStrengthTheColumnMustReachToAvoidATrap) {
           trap = -theMarch.whatATargetBesideAnUnbeatableHostTakesOffItsScore;
           break;
         }
@@ -1795,17 +1804,18 @@ export function botScanTargets(
       (enemyTarget && botAllyNear(G, pi, N)
         ? T.rivalBias / theMarch.theNumberTheRivalBiasIsDividedByWhenAnAllyIsNearATarget
         : 0); // Sept 2026 (R7): press the front an ally is already on
-    if (N.terrain === 'sea') {
+    if (terrain === 'sea') {
       score -= c._botRole === 'admiral' ? 0 : theMarch.whatSeaTakesOffATargetsScoreForAHostThatIsNotAnAdmirals; // sea is the ADMIRAL's front; others claim it only when land is exhausted
       if (botIsLoadedFleet(c.armies))
         for (let j = 0; j < 6; j++) {
           const K = botNeighbourProv(G, N, j);
+          const shore = K ? theMap[K.id] : undefined;
           if (
-            K &&
-            K.terrain !== 'sea' &&
-            K.owner != null &&
-            K.owner !== pi &&
-            botRelationRaw(G, pi, K.owner) === THE_STATES_TWO_REALMS_STAND_IN.atWar
+            shore?.terrain != null &&
+            shore.terrain !== 'sea' &&
+            shore.owner != null &&
+            shore.owner !== pi &&
+            botRelationRaw(G, pi, shore.owner) === THE_STATES_TWO_REALMS_STAND_IN.atWar
           ) {
             score +=
               theMarch.theWorthOfASeaTargetBesideAnEnemyShoreToALoadedFleet +
@@ -1814,7 +1824,7 @@ export function botScanTargets(
           }
         }
     }
-    if (!best || score > best.score) best = { dirIdx: i, score, N, targetStr };
+    if (!best || score > best.score) best = { dirIdx: i, score, N, terrain, targetStr };
   }
   return { best, reinforce, maxThreat, threatDir };
 }

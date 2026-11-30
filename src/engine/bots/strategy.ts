@@ -1558,11 +1558,18 @@ export function botPathLen(
 }
 // FRONTIER — nearest own/allied land province that borders unowned or at-war-enemy land (ties → the one
 // with the most such neighbours). null if `P` is itself on the edge or nothing is reachable.
+// Read off the realm's map (R-043): a province beside a blank (land the realm has never seen) is on the edge too,
+// country still to explore, whoever holds it.
 export function botIsEdge(G: GameState, pi: number, prov: Province) {
+  const theMap = botMapAsKnown(G, pi);
   for (let i = 0; i < 6; i++) {
     const N = botNeighbourProv(G, prov, i);
-    if (!N || N.terrain === 'sea') continue;
-    if (N.owner == null || (N.owner !== pi && botRelationRaw(G, pi, N.owner) === THE_STATES_TWO_REALMS_STAND_IN.atWar))
+    if (!N) continue;
+    const onTheMap = theMap[N.id];
+    if (onTheMap?.terrain == null) return true;
+    if (onTheMap.terrain === 'sea') continue;
+    const holder = onTheMap.owner;
+    if (holder == null || (holder !== pi && botRelationRaw(G, pi, holder) === THE_STATES_TWO_REALMS_STAND_IN.atWar))
       return true;
   }
   return false;
@@ -1575,7 +1582,7 @@ export function botFrontierTarget(G: GameState, pi: number, P: Province) {
     let n = 0;
     for (let j = 0; j < 6; j++) {
       const K = botNeighbourProv(G, prov, j);
-      if (!K || K.terrain === 'sea') continue;
+      if (!K || botMapAsKnown(G, pi)[K.id]?.terrain === 'sea') continue;
       const ko = botBelievedOwner(G, pi, K);
       if (ko === undefined) continue;
       if (ko == null || (ko !== pi && botRelationRaw(G, pi, ko) === THE_STATES_TWO_REALMS_STAND_IN.atWar)) {

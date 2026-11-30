@@ -242,6 +242,7 @@ const THE_ENGINES_FUNCTIONS_CALLED_BY_NAME = {
   botRoleReady: theBotsSpecialists.botRoleReady,
   botRoleTrain: theBotsSpecialists.botRoleTrain,
   botRoleWork: theBotsSpecialists.botRoleWork,
+  botScanTargets: theBotsSpecialists.botScanTargets,
   botScholarOrders: theBotsSpecialists.botScholarOrders,
   botScoutTarget: theBotsSpecialists.botScoutTarget,
   botSpecialistOf: theBotsSpecialists.botSpecialistOf,
@@ -2994,6 +2995,75 @@ describe("The bots plan their routes on their own realm's map (B-17j1, R-043)", 
     expect(fn('botPathDirs')(remembered, 0, theFirst(remembered), 3, 5), 'the third remembered').toHaveLength(3);
   });
 });
+
+// ── The bots choose where to march from their own realm's map (B-17j3, R-043) ──────────────────────────────────────
+// A host's next province is chosen among what the realm's report draws: a province it has never seen is no target,
+// and a blank beside the ground it stands on is an open edge (country still to explore), whoever holds it.
+describe("The bots choose where to march from their own realm's map (B-17j3, R-043)", () => {
+  /** A row of four provinces held as named, realm 1 an ally; realm 0's host of four companies stands in the first,
+   *  so the realm sees the first and the second, and the third and the fourth are blank unless remembered. */
+  const aRowOfFour = (owners: readonly (number | null)[], realm0: Record<string, unknown> = {}): Raw => ({
+    turn: 3,
+    players: [realm0, {}],
+    relations: { '0-1': THE_STATES_TWO_REALMS_STAND_IN.allied },
+    characters: [
+      {
+        id: 1,
+        name: 'Edric',
+        alive: true,
+        player: 0,
+        location: 0,
+        skills: {},
+        armies: Array.from({ length: 4 }, () => ({ type: 'Militia', quality: 'Average', race: 'Human' })),
+      },
+    ],
+    world: {
+      cols: 8,
+      rows: 1,
+      provinces: owners.map((owner, i) => ({
+        id: i,
+        row: 0,
+        col: i,
+        owner,
+        terrain: 'plains',
+        name: `Hold${String(i)}`,
+        tax: 1,
+      })),
+    },
+  });
+  const theProvince = (G: Raw, id: number) => (G['world'] as { provinces: readonly unknown[] }).provinces[id];
+  const theHost = (G: Raw) => (G['characters'] as readonly unknown[])[0];
+  /** The province a host scanning from the second (where its march has brought it) picks, or null for none. */
+  const theScansTarget = (G: Raw) => {
+    const scan = fn('botScanTargets')(
+      G,
+      0,
+      theHost(G),
+      theProvince(G, 1),
+      fn('botBattleForce')(G, theHost(G), null, 'plain', undefined),
+      fn('botTuning')(G, 0),
+      new Set([1]),
+    ) as { best: { N: { id: number } } | null };
+    return scan.best ? scan.best.N.id : null;
+  };
+  test('a host picks no province its realm has never seen, and picks one it remembers', () => {
+    expect(theScansTarget(aRowOfFour([0, null, null, null])), 'the third never seen').toBeNull();
+    const remembered = aRowOfFour([0, null, null, null], {
+      _provMemory: { 2: { terrain: 'plains', owner: null, tax: 1, armyTypes: [] } },
+    });
+    expect(theScansTarget(remembered), 'the third remembered').toBe(2);
+  });
+  test("a province beside a blank is on the edge, and one beside an ally's province the realm remembers is not", () => {
+    const blank = aRowOfFour([0, 1, 1, null]);
+    expect(fn('botIsEdge')(blank, 0, theProvince(blank, 1)), 'the third never seen').toBe(true);
+    const remembered = aRowOfFour([0, 1, 1, null], {
+      _provMemory: { 2: { terrain: 'plains', owner: 1, tax: 1, armyTypes: [] } },
+    });
+    expect(fn('botIsEdge')(remembered, 0, theProvince(remembered, 1)), "the third remembered as the ally's").toBe(
+      false,
+    );
+  });
+});
 describe("The war's reckoning and the assaults on what no matrix game hands them (P1-10b44)", () => {
   /** A world of two realms, at war, and the lists named, each other list missing; its map 2 by 1. */
   const aWorld = (lists: Record<string, unknown> = {}) => ({
@@ -4346,6 +4416,44 @@ describe("The bots' other passes read the hero orders' rows (B-06at)", () => {
     } finally {
       assaults.mockRestore();
       casts.mockRestore();
+    }
+  });
+  test("the movement: a companion follows his general's march only into ground his realm's map shows (B-17j3, R-043)", () => {
+    // The general's plan (the assaults', stood in): an advance east into land no one holds, then two steps on into an
+    // ally's land the realm has never seen (its map: the first two provinces only). The companion stops at the blank.
+    const assaults = vi
+      .spyOn(theBotsWar, 'botPlanAssaults')
+      .mockImplementation((G: Raw, _pi: number, _chars: unknown, assigned: Set<number>) => {
+        (G['turnOrders'] as Record<number, unknown>)[1] = [
+          order(THE_HERO_ORDERS.move.key, 'dir:E', 'Advance'),
+          order(THE_HERO_ORDERS.move.key, 'dir:E', 'Advance'),
+          order(THE_HERO_ORDERS.move.key, 'dir:E', 'Advance'),
+          null,
+          null,
+        ];
+        assigned.add(1);
+      });
+    try {
+      const G = aWorld({
+        relations: { '0-1': 'enemy', '0-2': THE_STATES_TWO_REALMS_STAND_IN.allied },
+        players: [{ gold: 40, alignment: 'Good' }, {}, {}],
+        characters: [
+          hero({ name: 'Gerd', armies: garrison(4), skills: { tactical: 3 } }),
+          hero({ id: 2, name: 'Mira', skills: { white: 2 } }),
+          hero({ id: 3, name: 'Aldric', isKing: true }),
+          hero({ id: 4, name: 'Tamsin' }),
+        ],
+        world: { cols: 8, provinces: aRow([{}, { owner: null }, { owner: 2 }, { owner: 2 }]) },
+      });
+      fn('runBotMovement')(G, new Set([0]), {});
+      expect(assaults, 'the assaults asked').toHaveBeenCalled();
+      const plan = asWords((G['turnOrders'] as Record<number, unknown>)[2]);
+      expect(
+        plan.filter((o) => o === 'move|dir:E'),
+        "the companion's steps",
+      ).toHaveLength(1);
+    } finally {
+      assaults.mockRestore();
     }
   });
   test('the cloak: a hero already casting Invisibility casts no second one', () => {

@@ -14,6 +14,7 @@ import {
   botBattleForce,
   botConceded,
   botForceStrength,
+  botMapAsKnown,
   botNeighbourProv,
   botNoteLand,
   botRelationRaw,
@@ -659,7 +660,8 @@ export function runBotMovement(
               .filter((o, i) => o.extra !== String(gen.id) || pre.length + i < firstMovePh); // Sept 2026: a Flood would strand OUR assault too
             // Follow the general's path one phase behind, only into ground that is ours / allied,
             // land he simply walks into, or his first assault when the battle model gives him a clear
-            // edge.
+            // edge. Each step is read off the realm's map (R-043): a later step only into ground the map
+            // shows as ours or an ally's (botPassable), never into a blank or onto the sea.
             const follow: PhaseOrder[] = [];
             let cur = P;
             for (const o of lo) {
@@ -669,14 +671,14 @@ export function runBotMovement(
                 const d = BOT_HEX_DIRS.indexOf(o.target.slice(4));
                 N = botNeighbourProv(G, cur, d);
               } else N = G.world.provinces[+o.target];
-              if (!N || N.terrain === 'sea') break;
+              const theLand = N ? botMapAsKnown(G, pi)[N.id]?.terrain : null;
+              if (!N || theLand == null || theLand === 'sea') break;
               const safe =
-                N.owner === pi ||
-                (N.owner != null && botRelationRaw(G, pi, N.owner) === THE_STATES_TWO_REALMS_STAND_IN.allied) ||
+                botPassable(G, pi, N) ||
                 (follow.length === 0 && (asItsGuardReadsIt(o.desc) ?? '').startsWith('Advance')) ||
                 (follow.length === 0 &&
                   /^(Attack|Assault)/.test(o.desc || '') &&
-                  botBattleForce(G, gen, null, N.terrain, undefined) >=
+                  botBattleForce(G, gen, null, theLand, undefined) >=
                     theCompanions.theMultipleOfAProvincesDefenceAGeneralsAssaultMustHaveForHisCompanionToFollowIt *
                       botTargetDefence(G, pi, N));
               if (!safe) break;
@@ -1191,7 +1193,7 @@ export function runBotMovement(
       if (c._botRole === 'admiral' && theUnitsWithGapsOf(c).some((a) => a != null && BOT_CARRIER_TYPES.has(a.type))) {
         const ss = seaHops > 0 ? botSeaStrike(G, pi, c, P, myStr, T, seaHops) : null;
         if (ss?.moves.length) {
-          const mo = botMasteryPre(G, pi, c, P, { fightAhead: ss.N.terrain !== 'sea', fromSea: true });
+          const mo = botMasteryPre(G, pi, c, P, { fightAhead: ss.terrain !== 'sea', fromSea: true });
           const pre2 =
             mo && pre.length <= thePreparations.theMostOrdersAHeroHasPlannedForAMasteryOrderToBeAddedBeforeAFight
               ? [...pre, mo]
@@ -1199,7 +1201,7 @@ export function runBotMovement(
           theTurnsOrders(G)[c.id] = botFillOrders(G, pi, c, pre2, ss.moves);
           return;
         }
-        if (!(best?.N.terrain === 'sea')) {
+        if (!(best?.terrain === 'sea')) {
           theTurnsOrders(G)[c.id] = botFillOrders(G, pi, c, pre, []);
           return;
         }
@@ -1221,7 +1223,7 @@ export function runBotMovement(
       };
       if (
         best &&
-        best.N.terrain !== 'sea' &&
+        best.terrain !== 'sea' &&
         P.terrain !== 'sea' &&
         shedFleet() &&
         pre.length >= THE_ORDERS_A_HERO_GIVES_IN_A_SEASON
@@ -1380,7 +1382,7 @@ export function runBotMovement(
             ? botSeaStrike(G, pi, c, P, myStr, T, Math.max(maxHops, seaHops))
             : null;
         if (ss?.moves.length) {
-          const mo = botMasteryPre(G, pi, c, P, { fightAhead: ss.N.terrain !== 'sea', fromSea: true });
+          const mo = botMasteryPre(G, pi, c, P, { fightAhead: ss.terrain !== 'sea', fromSea: true });
           const pre2 =
             mo && pre.length <= thePreparations.theMostOrdersAHeroHasPlannedForAMasteryOrderToBeAddedBeforeAFight
               ? [...pre, mo]
