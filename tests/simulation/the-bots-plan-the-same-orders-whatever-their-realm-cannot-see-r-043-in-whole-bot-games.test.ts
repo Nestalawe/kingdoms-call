@@ -6,8 +6,10 @@
 // The game itself plays on as it would without the test (the copies are thrown away, their dice drawn apart).
 // What the realm may see is playerView (src/views/what-each-realm-may-see-of-the-world.ts): the view as the realm's
 // report would read it, its spies' work (the provinces they saw, the hero its Clairvoyance watched) as the report showed
-// it: tests/lib/the-world-as-a-realms-report-was-built-from-its-spies-and-clairvoyance.ts. Out of sight now: a province none of its sight rules shows now (it may remember it), and a hero
-// of another realm standing there whom it neither sees nor remembers.
+// it, by the helper in tests/lib/the-world-as-a-realms-report-was-built-from-its-spies-and-clairvoyance.ts). The view is
+// read without the turn's lines (playerView's third argument), so a province the report shows only through them counts
+// as out of view: stricter than R-043, never looser (KD-579). Out of sight now: a province none of its sight rules shows
+// now (it may remember it), and a hero of another realm standing there whom it neither sees nor remembers.
 // The passes covered: the bots' diplomacy (called once a turn, before the phases), then every pass of the plan in its
 // order (the concessions, the movement, the muster, the economy, the actions, Spring's orders, the order hygiene and
 // the Reckoning's call); each general variation is made before both. Each copy has that realm as its only bot.
@@ -101,6 +103,8 @@ interface WhatTheRealmSees {
   heroesItSeesNow: ReadonlySet<number>;
   /** The heroes it sees or remembers. */
   heroesItKnows: ReadonlySet<number>;
+  /** Whether its view shows a province its spies saw or a hero its Clairvoyance watched (its report did). */
+  showsItsSpiesWork: boolean;
 }
 
 /** One thing changed outside a realm's view: its neutral name, the fix row that would make it hold (if it is one of
@@ -494,8 +498,11 @@ describe("R-043: a bot plans the same orders whatever its realm can't see", () =
           heroesItSpiedOn: new Set(Object.keys(G.players[r]?.['_spiedHeroSkills'] ?? {}).map(Number)),
           heroesItSeesNow: now,
           heroesItKnows: known,
+          showsItsSpiesWork: v.watchedByClairvoyance != null || v.provinces.some((p) => p.seen.spied),
         };
       };
+      /** The realm-turns whose view, as the plan runs, shows its spies' work (the turn's start has moved it aside). */
+      let plansWhoseViewShowsItsSpiesWork = 0;
       const changed = new Map<string, string[]>();
       const tried = new Map<string, number>();
       const compare = (pass: Pass, at: AVariation['at'][number], tc: Context) => {
@@ -503,6 +510,7 @@ describe("R-043: a bot plans the same orders whatever its realm can't see", () =
         for (const r of [...tc._botPlayerIdx].sort((a, b) => a - b)) {
           const first = run(pass, tc, r);
           const sees = whatItSees(tc.G, r);
+          if (at === 'plan' && sees.showsItsSpiesWork) plansWhoseViewShowsItsSpiesWork++;
           for (const v of VARIATIONS) {
             if (!v.at.includes(at)) continue;
             const stage = v.stage;
@@ -580,6 +588,10 @@ describe("R-043: a bot plans the same orders whatever its realm can't see", () =
         first: (changed.get(v.name) ?? [])[0] ?? null,
       }));
       const listed = (v: AVariation) => v.row != null && THE_ROWS_WHOSE_VARIATIONS_STILL_CHANGE_A_PLAN.includes(v.row);
+      expect(
+        plansWhoseViewShowsItsSpiesWork,
+        'the realm-turns whose view at the plan shows a province its spies saw or a hero its Clairvoyance watched',
+      ).toBeGreaterThan(0);
       expect(
         summary.filter((s) => s.tried === 0).map((s) => s.variation),
         `the variations never tried (nothing out of sight to change): ${JSON.stringify(summary)}`,
