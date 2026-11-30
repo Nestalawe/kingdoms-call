@@ -29,9 +29,10 @@ redesign. Its plan (27 November) is in B-17a's pull request, #868; its decisions
   trial first, and B-17ad stops if it can't run.
 - **A spell cast with no hero named is aimed at its caster** from #895, right after Run A, so Run A's figures show
   the bots' spells on themselves starting to work.
-- **A betrayed computer realm** bears its grudge from the next turn and never offers the betrayer a treaty again; it
-  goes to war over the betrayal only if its own war assessment says so (as built, #925; a maintainer's answer of
-  1 December).
+- **A computer realm a human realm declares war on** bears a grudge against that realm from the next turn: it offers
+  it no treaty again unless that realm grows far stronger than it, when it treats to survive until the gap narrows
+  (the grudge's truce), and it goes to war on it only if its own war assessment says so (as built, #925;
+  a maintainer's answer of 1 December).
 - **A rival hero the bots know nothing of** counts as 20 hit points in their duel forecasts (as built, #927): the
   bots' judgement, not a rule (a maintainer's answer of 1 December).
 
