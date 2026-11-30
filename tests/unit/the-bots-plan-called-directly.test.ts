@@ -1898,6 +1898,7 @@ describe("The strategy's helpers on what no matrix game hands them (P1-10b41)", 
       results([
         () => fn('botGarrisonType')({}),
         () => {
+          // a garrison of a type the table doesn't price: the order charges 2g, its wage 2g (KD-447: the bot read 1g)
           const prov = aProvince({ armyTypes: ['Strange Garrison'] });
           const L = aLedger();
           return [
@@ -2010,7 +2011,51 @@ describe("The strategy's helpers on what no matrix game hands them (P1-10b41)", 
           }),
       ]),
     ).toBe(
-      '[null,[{"action":"recruit","target":"Strange Garrison|1,to:garrison","extra":"","desc":"Garrison undefined (1)"},{"budget":39,"upkeep":1,"upkeepCap":40,"recruitedByProv":{"0":{"Strange Garrison":1}}}],{"id":1,"location":0},{"action":"recruit","target":"Shieldwall Levies|,Archers","extra":"","desc":"Recruit 2 units"},{"action":"recruit","target":"Shieldwall Levies|2,to:4","extra":"","desc":"Recruit 2 units"},[["Galleon Fleet|1","Strange Levies|3","Shieldwall Levies|3"],{"budget":25,"upkeep":15,"upkeepCap":40,"recruitedByProv":{"0":{"Galleon Fleet":1,"Strange Levies":1,"Shieldwall Levies":1}}}],[["Galleon Fleet|1","Shieldwall Levies|1"],{"budget":35,"upkeep":5,"upkeepCap":40,"recruitedByProv":{"0":{"Galleon Fleet":1,"Shieldwall Levies":1}},"diag":{"calls":1,"tokens":1}}],[["Eagle Riders|1","Shieldwall Levies|1"],{"budget":34,"upkeep":6,"upkeepCap":40,"recruitedByProv":{"0":{"Eagle Riders":1,"Shieldwall Levies":1}}}],[[],{"budget":0,"upkeep":0,"upkeepCap":40,"recruitedByProv":{"0":{}}}],[[],{"budget":40,"upkeep":0,"upkeepCap":0,"recruitedByProv":{"0":{}}}],[["Galleon Fleet|1"],{"budget":37,"upkeep":3,"upkeepCap":40,"recruitedByProv":{"0":{"Galleon Fleet":1}}}],[],[{"action":"hire","target":"2","extra":"","desc":"Hire undefined"},{"budget":38,"upkeep":2,"upkeepCap":40,"recruitedByProv":{},"hired":{}}],[],["Mountain Guns","Strange Levies"],["Shieldwall Levies"],["Shieldwall Levies"],null,{"action":"practice","target":"druid","extra":"","desc":"Practice Druid (lead the host cleanly)"}]',
+      '[null,[{"action":"recruit","target":"Strange Garrison|1,to:garrison","extra":"","desc":"Garrison undefined (1)"},{"budget":38,"upkeep":2,"upkeepCap":40,"recruitedByProv":{"0":{"Strange Garrison":1}}}],{"id":1,"location":0},{"action":"recruit","target":"Shieldwall Levies|,Archers","extra":"","desc":"Recruit 2 units"},{"action":"recruit","target":"Shieldwall Levies|2,to:4","extra":"","desc":"Recruit 2 units"},[["Galleon Fleet|1","Strange Levies|3","Shieldwall Levies|3"],{"budget":25,"upkeep":15,"upkeepCap":40,"recruitedByProv":{"0":{"Galleon Fleet":1,"Strange Levies":1,"Shieldwall Levies":1}}}],[["Galleon Fleet|1","Shieldwall Levies|1"],{"budget":35,"upkeep":5,"upkeepCap":40,"recruitedByProv":{"0":{"Galleon Fleet":1,"Shieldwall Levies":1}},"diag":{"calls":1,"tokens":1}}],[["Eagle Riders|1","Shieldwall Levies|1"],{"budget":34,"upkeep":6,"upkeepCap":40,"recruitedByProv":{"0":{"Eagle Riders":1,"Shieldwall Levies":1}}}],[[],{"budget":0,"upkeep":0,"upkeepCap":40,"recruitedByProv":{"0":{}}}],[[],{"budget":40,"upkeep":0,"upkeepCap":0,"recruitedByProv":{"0":{}}}],[["Galleon Fleet|1"],{"budget":37,"upkeep":3,"upkeepCap":40,"recruitedByProv":{"0":{"Galleon Fleet":1}}}],[],[{"action":"hire","target":"2","extra":"","desc":"Hire undefined"},{"budget":38,"upkeep":2,"upkeepCap":40,"recruitedByProv":{},"hired":{}}],[],["Mountain Guns","Strange Levies"],["Shieldwall Levies"],["Shieldwall Levies"],null,{"action":"practice","target":"druid","extra":"","desc":"Practice Druid (lead the host cleanly)"}]',
+    );
+  });
+  // KD-447: a bot's recruit costs it the price the Recruit Armies order charges (its realm's discoveries, and a Druid 6
+  // recruiter's half for a beast), and the wage the company then draws; on the base it priced each at the table's
+  // price, so it bought fewer than its chest allowed. Each case: the recruit tokens, then the chest and the upkeep left.
+  test("a bot's recruits cost it the order's price and the company's wage (KD-447)", () => {
+    const muster = (
+      realm: Record<string, unknown>,
+      armyTypes: string[],
+      c: Record<string, unknown>,
+      budget: number,
+    ) => {
+      const prov = aProvince({ armyTypes });
+      const L = aLedger({ budget, upkeepCap: 99 });
+      const recruiter = { id: 1, player: 0, alive: true, location: 0, race: 'Human', ...c };
+      const G = aWorld({ world: { provinces: [prov] }, characters: [recruiter], players: [realm] });
+      return [fn('botFieldRecruitTokensCore')(G, 0, recruiter, prov, L), L.budget, L.upkeep];
+    };
+    const yeomanMusters = { race: 'Human', alignment: 'Good', discoveries: [{ id: 'rh02' }] };
+    expect(
+      results([
+        // a host's field recruits: Yeoman Musters cuts a Shieldwall Levies from 2g to 1g; its wage stays 2g
+        () => muster(yeomanMusters, ['Shieldwall Levies'], {}, 3),
+        // the admiral's hulls: Shipbuilding cuts a Galleon Fleet from 3g to 2g; its wage stays 3g
+        () => muster({ discoveries: [{ id: 'sd16' }] }, ['Galleon Fleet'], { _botRole: 'admiral' }, 4),
+        // the flying general's flyers: Recruiting Sergeants cuts Eagle Riders from 4g to 2g
+        () =>
+          muster({ alignment: 'Good', discoveries: [{ id: 'ag07' }] }, ['Eagle Riders'], { _botRole: 'skygeneral' }, 4),
+        // the foot the flying general's flyers carry: Yeoman Musters again
+        () =>
+          muster(
+            yeomanMusters,
+            ['Shieldwall Levies'],
+            {
+              _botRole: 'skygeneral',
+              armies: [{ type: 'Eagle Riders' }, { type: 'Eagle Riders' }, { type: 'Eagle Riders' }],
+            },
+            2,
+          ),
+        // a Druid 6 recruiter pays half for a beast: Great Bears; his wage stays the table's
+        () => muster({}, ['Great Bears'], { skills: { druid: 6 } }, 4),
+      ]),
+    ).toBe(
+      '[[["Shieldwall Levies|3"],0,6],[["Galleon Fleet|1"],2,3],[["Eagle Riders|1"],2,4],[["Shieldwall Levies|2"],0,4],[["Great Bears|2"],0,8]]',
     );
   });
   test("a hero seen beside the realm's own, a court of many heroes, a host of the grudge race, a frontier and the tables' fallbacks", () => {

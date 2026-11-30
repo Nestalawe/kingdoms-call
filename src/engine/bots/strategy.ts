@@ -6,14 +6,12 @@ import {
 } from '../../content/kingdoms-call-data.ts';
 import { THE_HERO_ORDERS } from '../../content/the-hero-orders-their-keys-the-names-the-turn-reads-them-by-and-their-tiers.ts';
 import { isTheRaceTheWildsOrOneOfItsSubRaces } from '../rules-on-plain-values/whether-a-race-is-the-wilds-or-one-of-its-sub-races.ts';
-import { ARMY_COST_MASTER, ARMY_SPEED_MASTER, botSafeWindow, SKILL_LABELS } from '../army-tables.ts';
+import { ARMY_SPEED_MASTER, botSafeWindow, SKILL_LABELS } from '../army-tables.ts';
+import { thePriceTheRecruitOrderChargesForACompany } from '../discoveries.ts';
 import { marchSpeedBonus, navalSpeedBonus } from '../units/movement.ts';
 import { ALIGNMENTS_P, heroHireWage } from '../rules-on-plain-values/alignments-and-a-wandering-heros-hire-wage.ts';
 import { THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY } from './the-bots-valuation-of-each-alignment-ability-keyed-by-the-ability.ts';
-import {
-  thePriceOfACompanyOfAType,
-  theWageOfACompany,
-} from '../rules-on-plain-values/the-price-of-a-company-of-a-type-and-the-wage-a-company-draws-before-its-cuts.ts';
+import { theWageOfACompany } from '../rules-on-plain-values/the-price-of-a-company-of-a-type-and-the-wage-a-company-draws-before-its-cuts.ts';
 import { aCompanyDrawsNoWage } from '../rules-on-plain-values/the-chance-a-practice-alone-raises-a-skill-and-the-price-and-wage-a-druid-or-a-host-leader-cuts.ts';
 import { aRealmsDiscoveriesLetABeastFollowWithoutItsDruid } from '../rules/the-registry-of-discovery-effects.ts';
 import { druIdPenaltyMult } from '../world/tables.ts';
@@ -536,12 +534,23 @@ export const BOT_NAV_CAP_FRAC =
   BOT_AIR_CAP_FRAC = THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.gold.theShareOfTheWageCeilingTheSkyGeneralsHostMayTake,
   BOT_NAV_CAP_MIN = THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.gold.theLeastWagesTheAdmiralsFleetMayTake,
   BOT_AIR_CAP_MIN = THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.gold.theLeastWagesTheSkyGeneralsHostMayTake;
-export function botCanAfford(L: ABotRealmsSpending, cost: number) {
-  return L.budget >= cost && L.upkeep + cost <= L.upkeepCap;
+// A recruit's price comes out of the chest and its wage onto the upkeep (KD-447: the price the Recruit Armies order
+// charges, thePriceTheRecruitOrderChargesForACompany, can be less than the wage; a hero's hire is one sum for both).
+export function botCanAfford(L: ABotRealmsSpending, thePrice: number, theWage: number = thePrice) {
+  return L.budget >= thePrice && L.upkeep + theWage <= L.upkeepCap;
 }
-export function botSpend(L: ABotRealmsSpending, cost: number) {
-  L.budget -= cost;
-  L.upkeep += cost;
+export function botSpend(L: ABotRealmsSpending, thePrice: number, theWage: number = thePrice) {
+  L.budget -= thePrice;
+  L.upkeep += theWage;
+}
+/** What a bot's recruit of a type costs it: the price the Recruit Armies order charges (the realm's discoveries, and
+ *  a Druid 6 recruiter's half for a beast), and the wage the company then draws before its cuts (as botUpkeep counts
+ *  it). The recruiter is the hero who gives the order. */
+function botRecruitPriceAndWage(G: GameState, pi: number, theRecruiter: Character | null, theType: string) {
+  return {
+    thePrice: thePriceTheRecruitOrderChargesForACompany(G.players[pi], theRecruiter, theType),
+    theWage: theWageOfACompany({ type: theType }),
+  };
 }
 // GARRISONS: a cheap garrison per province — enough to make an enemy stop and fight, never meant to
 // hold. Only once a player is actually on our doorstep (in or beside our land) do valuable
@@ -602,14 +611,15 @@ export function botGarrisonOrder(G: GameState, pi: number, prov: Province, L: AB
   const done = L.recruitedByProv[prov.id] ?? {};
   L.recruitedByProv[prov.id] = done;
   if (done[gt]) return null;
-  const cost = (ARMY_COST_MASTER[gt] ?? 0) || 1;
+  // no garrison type is a beast, so the order's Druid half never reaches a garrison: no recruiter is asked
+  const { thePrice, theWage } = botRecruitPriceAndWage(G, pi, null, gt);
   let q = 0;
   while (
     q < Math.min(theRecruiting.theMostGarrisonUnitsRecruitedInAProvinceInOneSeason, tgt - have) &&
-    botCanAfford(L, cost)
+    botCanAfford(L, thePrice, theWage)
   ) {
     q++;
-    botSpend(L, cost);
+    botSpend(L, thePrice, theWage);
   }
   if (!q) return null;
   done[gt] = 1;
@@ -703,7 +713,7 @@ export function botFieldRecruitTokensCore(
       )
     : theRecruiting.theHullsARealmWithoutAnAdmiralWants;
   if (_navalNeed && !done[fleetType] && botFleetHullCount(G, pi) < hullCap) {
-    const cost = (ARMY_COST_MASTER[fleetType] ?? 0) || 3;
+    const { thePrice, theWage } = botRecruitPriceAndWage(G, pi, c, fleetType);
     let q = 0;
     const myHulls = (asItsGuardReadsIt(cmdr.armies) ?? []).filter(
         (a) => asItsGuardReadsIt(a) && BOT_CARRIER_TYPES.has(a.type),
@@ -720,9 +730,9 @@ export function botFieldRecruitTokensCore(
           ),
         )
       : theRecruiting.theHullsAHostOtherThanTheAdmiralsBuysInOneSeason;
-    while (q < wantHulls && botCanAfford(L, cost)) {
+    while (q < wantHulls && botCanAfford(L, thePrice, theWage)) {
       q++;
-      botSpend(L, cost);
+      botSpend(L, thePrice, theWage);
     }
     if (q > 0) {
       tokens.push(`${fleetType}|${String(q)}`);
@@ -735,7 +745,8 @@ export function botFieldRecruitTokensCore(
       : (c._botRole === 'defender' ? 0 : Number(L.defReserve) || 0) +
         (Number(L.navReserve) || 0) +
         (Number(L.airReserve) || 0); // the defenders' share (see botLedger); the navy / air pay from their own caps
-  const canAff = (cost: number) => botCanAfford(L, cost) && L.upkeep + cost <= L.upkeepCap - hold;
+  const canAff = (thePrice: number, theWage: number = thePrice) =>
+    botCanAfford(L, thePrice, theWage) && L.upkeep + theWage <= L.upkeepCap - hold;
   // the admiral fills his berths with the most effective LIFTABLE units the port raises, never more than the hulls carry
   let berths = adm
     ? (asItsGuardReadsIt(cmdr.armies) ?? []).filter((a) => asItsGuardReadsIt(a) && BOT_CARRIER_TYPES.has(a.type))
@@ -762,15 +773,15 @@ export function botFieldRecruitTokensCore(
     let flyers = have.filter((a) => asItsGuardReadsIt(a) && BOT_FLYING_TYPES.has(a.type)).length,
       foot = have.filter((a) => asItsGuardReadsIt(a) && botLiftable(a.type) && !BOT_SEA_ALL.has(a.type)).length;
     if (ft && !done[ft]) {
-      const cost = (ARMY_COST_MASTER[ft] ?? 0) || 4;
+      const { thePrice, theWage } = botRecruitPriceAndWage(G, pi, c, ft);
       let q = 0;
       const wantF = Math.max(
         theRecruiting.theLeastFlyersAFlyingGeneralRaisesInOneSeason,
         Math.min(perTypeLimit, foot + theRecruiting.theFlyersMoreThanHisFootSoldiersAFlyingGeneralRaises - flyers),
       );
-      while (q < wantF && canAff(cost)) {
+      while (q < wantF && canAff(thePrice, theWage)) {
         q++;
-        botSpend(L, cost);
+        botSpend(L, thePrice, theWage);
         flyers++;
       }
       if (q > 0) {
@@ -783,11 +794,11 @@ export function botFieldRecruitTokensCore(
       if (done[t] || BOT_FLYING_TYPES.has(t) || !botLiftable(t) || BOT_SEA_ALL.has(t)) continue;
       if (foot >= flyers) break;
       if (!canAff(1)) break;
-      const cost = thePriceOfACompanyOfAType(t);
+      const { thePrice, theWage } = botRecruitPriceAndWage(G, pi, c, t);
       let q = 0;
-      while (q < perTypeLimit && foot < flyers && canAff(cost)) {
+      while (q < perTypeLimit && foot < flyers && canAff(thePrice, theWage)) {
         q++;
-        botSpend(L, cost);
+        botSpend(L, thePrice, theWage);
         foot++;
       }
       if (q > 0) {
@@ -806,11 +817,11 @@ export function botFieldRecruitTokensCore(
       break;
     }
     if (adm && (!botLiftable(t) || berths <= 0)) continue;
-    const cost = thePriceOfACompanyOfAType(t);
+    const { thePrice, theWage } = botRecruitPriceAndWage(G, pi, c, t);
     let q = 0;
-    while (q < perTypeLimit && canAff(cost) && (!adm || berths > 0)) {
+    while (q < perTypeLimit && canAff(thePrice, theWage) && (!adm || berths > 0)) {
       q++;
-      botSpend(L, cost);
+      botSpend(L, thePrice, theWage);
       if (adm) berths--;
     }
     if (q > 0) {
