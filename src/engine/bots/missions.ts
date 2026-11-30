@@ -44,7 +44,7 @@ import {
   botMapAsKnown,
   botMarginFor,
   botNeighbourProv,
-  botRaceTerrainMult,
+  theStrengthOfACompanyAfterItsKinTheGroundAndItsRaceGiftsAsTheBotsWeighIt,
   botRelationRaw,
   botSees,
   botSeesChar,
@@ -1818,7 +1818,17 @@ export function botPickupOrder(G: GameState, pi: number, c: Character, prov: Pro
   const swept = cache.swept ?? new Set();
   cache.swept = swept;
   if (swept.has(prov.id)) return null;
-  const val = (a: Army) => unitBaseStrength(a) * botRaceTerrainMult(G, c, a, null, false, pi);
+  const val = (a: Army) =>
+    theStrengthOfACompanyAfterItsKinTheGroundAndItsRaceGiftsAsTheBotsWeighIt(
+      G,
+      c,
+      a,
+      unitBaseStrength(a),
+      1,
+      null,
+      false,
+      pi,
+    );
   const ranked = garr.map((a, i) => ({ i, v: a ? val(a) : -1 })).sort((x, y) => y.v - x.v);
   const take = ranked
     .slice(0, garr.length - keep)

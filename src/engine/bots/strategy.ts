@@ -37,7 +37,7 @@ import {
   botForceStrength,
   botGuessDefence,
   botNeighbourProv,
-  botRaceTerrainMult,
+  theStrengthOfACompanyAfterItsKinTheGroundAndItsRaceGiftsAsTheBotsWeighIt,
   botRelationRaw,
   botSees,
   botSeesChar,
@@ -1182,10 +1182,12 @@ export function botRecruitableTypes(
     }
     // Sept 2026: kinship / grudge for THIS commander (the fury the unit adds to his host: below) — an Orc lord
     // buying human levies at −20% was paying full price. (The Druidic ×1.25, Wild Ferocity, was retired 2026-10-13.)
-    m *= botRaceTerrainMult(
+    const theCompanysStrength = theStrengthOfACompanyAfterItsKinTheGroundAndItsRaceGiftsAsTheBotsWeighIt(
       G,
       cmdr,
       { type: t, race: (prov.race ?? '') || THE_RACE_A_COMPANY_OR_PROVINCE_OF_NO_RACE_READS_AS },
+      base,
+      m,
       null,
       false,
       cmdr.player,
@@ -1201,8 +1203,7 @@ export function botRecruitableTypes(
         isItLedByTheKing: cmdr.isKing,
         theForce,
       }).theFactor;
-    m *= theFervourOf([...theHostHeLeads, { type: t }]) / theFervourOf(theHostHeLeads);
-    return base * m;
+    return (theCompanysStrength * theFervourOf([...theHostHeLeads, { type: t }])) / theFervourOf(theHostHeLeads);
   };
   // Sept 2026 (Toby): a general raises troops of his own blood and the king's (+20% kinship each) and never
   // troops of the grudge race (Elf↔Dwarf, Human↔Orc: −20% under him) while any other muster is possible — a
