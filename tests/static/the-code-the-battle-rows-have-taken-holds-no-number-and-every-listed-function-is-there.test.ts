@@ -37,7 +37,7 @@ const TOP = '(top)';
 const TAKEN: readonly (readonly [file: string, fn: string, row: string])[] = [
   [
     'src/engine/bots/intel.ts',
-    'botRaceTerrainMult',
+    'theStrengthOfACompanyAfterItsKinTheGroundAndItsRaceGiftsAsTheBotsWeighIt',
     "B-06ah, the kin's factors from the kin rule's content, the gifts' from their rows",
   ],
   [

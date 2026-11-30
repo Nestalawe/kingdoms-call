@@ -37,8 +37,7 @@ Its known defects, each keeping its id and its row in the bots' known defects
   KD-175 (two more copies of the hex step) and KD-534 (the engine's own copies of the five orders a season) agree with
   their rule too, each a `refactor-only` row outside Run B;
 - the copies that differ from their rule, each a fix with its balance report after Run B, by impact: KD-165, KD-519 (with KD-523),
-  KD-432, KD-433, KD-465,
-  KD-466 and KD-477.
+  KD-432, KD-433, KD-465 and KD-477.
 
 No rows yet: BOT-V1's rows (the bot's input becomes its realm's view, pass by pass) are scoped after Run B, and BOT-P
 waits for B-07's tool that reads players' games as totals only.

@@ -4,11 +4,9 @@ import { theStateThePairsEntryHolds } from '../rules-on-plain-values/how-two-rea
 import {
   KC_A_COMMANDERS_TACTICAL_AND_NAVAL_IN_A_BATTLE,
   KC_HEX_DIRS,
-  KC_RIVAL_RACE,
   KC_THE_DEFENDERS_EDGE_AND_A_REALMS_HOME_GROUND_IN_A_BATTLE,
   KC_THE_STRENGTH_A_DRUID_SHORTFALL_LEAVES_A_UNIT,
   KC_UNIT_CLASS,
-  THE_FACTORS_OF_THE_KIN_RULE,
 } from '../../content/kingdoms-call-data.ts';
 import {
   doesARealmsRaceTakeTheSpoilsOfABattleWonAttacking,
@@ -20,6 +18,7 @@ import {
 } from './the-weights-of-the-bots-first-version-what-a-unit-of-each-kind-of-result-is-worth.ts';
 import { battleFrontWidth, battleLineTotal } from '../battle/lines.ts';
 import { unitBaseStrength } from '../rules-on-plain-values/unit-types-and-base-strength.ts';
+import { theStrengthAUnitsKinAndARivalKinsLeaderLeaveIt } from '../rules-on-plain-values/the-strength-a-units-kin-and-a-rival-kins-leader-leave-it.ts';
 import { druIdPenaltyMult } from '../world/tables.ts';
 import {
   aRealmsDiscoveriesLetABeastFollowWithoutItsDruid,
@@ -811,48 +810,53 @@ export function botEffForce(
 // Sept 2026 (bot strategy review §3): the per-unit race/terrain arithmetic the engine applies in armStr,
 // mirrored for the estimate — kinship (+20% king's race, +20% leader's race), the old grudges (−20%),
 // unit terrain modifiers and the sea penalty, Elven Woodland Mastery (×1.5 in forest/jungle) and Dwarven
-// Bulwark (×1.5 defending). All public: races, terrain and the rulebook's numbers. The kin's factors are the kin
-// rule's (content's THE_FACTORS_OF_THE_KIN_RULE) and the gifts' are their rows', asked of the race gifts' runner of
-// the owner's race (B-06ah); the bot multiplies each unrounded, where the battle rounds each step (KD-466).
-export function botRaceTerrainMult(
+// Bulwark (×1.5 defending). All public: races, terrain and the rulebook's numbers. Each step is the battle's, rounded
+// as armStr rounds it: the kin rule itself (theStrengthAUnitsKinAndARivalKinsLeaderLeaveIt, each factor
+// rounded), the ground's figure the turn hands in (rounded down), then each gift's row of the owner's race, asked of
+// the race gifts' runner (B-06ah), rounded. Before them, the commander's Druid shortfall (druIdPenaltyMult's factor,
+// handed in) rounded down where it weakens the company, as armStr does.
+export function theStrengthOfACompanyAfterItsKinTheGroundAndItsRaceGiftsAsTheBotsWeighIt(
   G: TheStateAsTheEstimatesReadIt & object,
   c: ACommanderAsTheEstimatesReadHim | null | undefined,
   a: AUnitAsTheEstimatesWeighIt,
+  theStrengthBeforeThem: number,
+  theDruidShortfallsFactor: number,
   terrain: string | null | undefined,
   defending: boolean | null | undefined,
   ownerPi: number | null | undefined,
 ) {
-  let m = 1;
+  const theStrengthAfterTheDruidShortfall =
+    theDruidShortfallsFactor < 1 ? Math.floor(theStrengthBeforeThem * theDruidShortfallsFactor) : theStrengthBeforeThem;
   const uRace = (a.race ?? '') || null;
   const oPi = ownerPi ?? c?.player ?? null;
   const oRace = oPi != null ? ((G.players ?? [])[oPi]?.race ?? '') || null : null;
   const lRace = (c?.race ?? '') || null;
-  if (uRace) {
-    if (oRace && uRace === oRace) m *= THE_FACTORS_OF_THE_KIN_RULE.aUnitOfItsKingsRace;
-    if (lRace && uRace === lRace) m *= THE_FACTORS_OF_THE_KIN_RULE.aUnitLedByACommanderOfItsRace;
-    const RIV: Readonly<Partial<Record<string, string>>> = { ...KC_RIVAL_RACE };
-    if (lRace && RIV[uRace] === lRace) m *= THE_FACTORS_OF_THE_KIN_RULE.aUnitLedByACommanderOfItsRivalKin;
-  }
+  let str = theStrengthAUnitsKinAndARivalKinsLeaderLeaveIt(
+    theStrengthAfterTheDruidShortfall,
+    uRace,
+    oRace,
+    lRace,
+  ).strength;
   // terrainMod / seaPenalty are runTurn-LOCAL (the scope trap): runTurn hands them in through hooks.terrainMult
   if (terrain) {
     const tf = botTurnCache(G).terrainMult;
     if (typeof tf === 'function') {
       try {
-        m *= Number(tf(a.type, terrain));
+        str = Math.floor(str * Number(tf(a.type, terrain)));
       } catch {
-        // a figure that fails leaves the unit's multiplier as it is
+        // a figure that fails leaves the company's strength as it is
       }
     }
   }
   // the race gifts of the owner's race that strengthen the unit (Woodland Mastery's, then the Bulwark's), each its
-  // row's factor: defending where `defending` is, attacking where it is false, no side where it isn't given
+  // row's factor, rounded: defending where `defending` is, attacking where it is false, no side where it isn't given
   for (const theStep of theStepsTheGiftsOfItsRealmsRaceMakeOnACompany(oRace, {
     theCompanysRace: uRace,
     theTerrain: terrain,
     itsSide: defending ? 'defending' : defending === false ? 'attacking' : null,
   }))
-    m *= theStep.theFactor;
-  return m;
+    str = Math.round(str * theStep.theFactor);
+  return str;
 }
 // Whole-force multipliers the rulebook promises without a roll: Evil ×1.25 with any Monster (the Druidic
 // mirror, Wild Ferocity, was retired 2026-10-13), Undead skeletal fanaticism ×1.5 under the king / ×1.3 under
@@ -962,8 +966,17 @@ export function botBattleForce(
       const fly = BOT_AERIAL_TYPES.has(a.type),
         sea = BOT_SEA_ALL.has(a.type);
       // Tactical / Naval folded in before battleLineTotal sorts — same reason as the NPC defender.
-      m *= botRaceTerrainMult(G, c, a, terrain, defending, opts.ownerPi);
-      return { a, base: unitBaseStrength(a) * m * (sea ? nav : tac), fly, sea };
+      const theCompanysStrength = theStrengthOfACompanyAfterItsKinTheGroundAndItsRaceGiftsAsTheBotsWeighIt(
+        G,
+        c,
+        a,
+        unitBaseStrength(a),
+        m,
+        terrain,
+        defending,
+        opts.ownerPi,
+      );
+      return { a, base: theCompanysStrength * (sea ? nav : tac), fly, sea };
     }); // flyers take Tactical (2026-09-23c); `a` so the grid can place by type
   return (
     battleLineTotal(rows, width, flank, { terrain, tac: Number(csk.tactical) || 0 }) *

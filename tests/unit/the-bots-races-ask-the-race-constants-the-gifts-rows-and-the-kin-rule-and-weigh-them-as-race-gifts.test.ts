@@ -1,9 +1,10 @@
 // The bots' races ask the race constants, the gifts' rows and the kin rule, and weigh them as race gifts (B-06ah, T7,
 // the rules pulled out: the races' family), each with the bot's own figures as they were: botTuning's race overlay
 // (the Bulwark's: both attack margins +0.1; the War-spoils': both −0.05 and the wage cap +0.05, never above the whole),
-// by the gift the realm's race holds, from the first version's raceGift weights; botRaceTerrainMult's kin (the kin
-// rule's factors, content's) and its gifts (Woodland Mastery's and the Bulwark's rows), multiplied unrounded, against
-// the test it wrote inline over every race, ground and side; a recruit's province of no race read as content's race
+// by the gift the realm's race holds, from the first version's raceGift weights; a company's strength after its kin,
+// the ground and its race gifts as the bots weigh it, against armStr's over every race, ground, side and a few
+// companies, and botBattleForce's figure for a Dwarven king's Guard (they replace a case that pinned the bots' unrounded
+// product); a recruit's province of no race read as content's race
 // (botRecruitableTypes: the Druid's check of its own race, the old grudge's); no Call to Arms in a province of the
 // wild's race (botSignaturePre); a sea's kind by the poor seas' race tags and the wild's sub-races (botSeaStrike); a
 // scout's wild province (botScoutTarget). No matrix game shows which race reads which: the balance games hold the
@@ -11,8 +12,19 @@
 //
 // Level 1 (unit): the bots' functions called directly with small synthetic states. Not lower: a static test can't run
 // them, and the weights, the figures and the targets are what they hand on.
+import '../lib/the-whole-engine.ts';
 import { describe, expect, test } from 'vitest';
-import { botRaceTerrainMult, botTuning } from '../../src/engine/bots/intel.ts';
+import {
+  botBattleForce,
+  botTuning,
+  botTurnCache,
+  theStrengthOfACompanyAfterItsKinTheGroundAndItsRaceGiftsAsTheBotsWeighIt,
+} from '../../src/engine/bots/intel.ts';
+import { armStr, seaPenalty, terrainMod } from '../../src/engine/battle/terrain-and-unit-strength.ts';
+import { druIdPenaltyMult } from '../../src/engine/world/tables.ts';
+import { unitBaseStrength } from '../../src/engine/rules-on-plain-values/unit-types-and-base-strength.ts';
+import type { ArmyInABattle, HeroInABattle } from '../../src/engine/army-tables.ts';
+import type { TurnContext } from '../../src/engine/turn/context.ts';
 import { botSeaStrike, botSignaturePre } from '../../src/engine/bots/missions.ts';
 import { botScoutTarget } from '../../src/engine/bots/specialists.ts';
 import { botRecruitableTypes } from '../../src/engine/bots/strategy.ts';
@@ -41,89 +53,85 @@ describe("botTuning: a race's overlay, by the gift its row gives", () => {
   });
 });
 
-describe("botRaceTerrainMult: the kin rule's factors and the gifts' rows, unrounded (KD-466)", () => {
-  /** The figure as the bot wrote it before B-06ah, its numbers and its races written in. */
-  const asTheBotWroteIt = (
-    uRace: string | null,
-    oRace: string | null,
-    lRace: string | null,
-    terrain: string | null,
-    defending: boolean | null,
-  ) => {
-    let m = 1;
-    const RIV: Partial<Record<string, string>> = {
-      Elven: 'Dwarven',
-      Dwarven: 'Elven',
-      Human: 'Orcish',
-      Orcish: 'Human',
+describe("a company's strength after its kin, the ground and its race gifts, as the bots weigh it: the battle's steps, each rounded as armStr rounds it", () => {
+  /** The turn the battle's figure is asked in: one realm of the race given, Neutral, holding no discovery. */
+  const aTurn = (theRealmsRace: string | undefined) =>
+    // `as`: a turn made of the few fields armStr reads for an unled company's steps, as it reads them
+    ({
+      G: { turn: 1, players: [{ alignment: 'Neutral', race: theRealmsRace, discoveries: [] }], characters: [] },
+    }) as unknown as TurnContext;
+  /** The bots' world for the same realm, the turn's ground figure handed in as the turn hands it (hooks.terrainMult). */
+  const theBotsWorld = (theRealmsRace: string | undefined) => {
+    const G = {
+      turn: 1,
+      players: [{ alignment: 'Neutral', race: theRealmsRace, discoveries: [] }],
+      characters: [],
     };
-    if (uRace) {
-      if (oRace && uRace === oRace) m *= 1.2;
-      if (lRace && uRace === lRace) m *= 1.2;
-      if (lRace && RIV[uRace] === lRace) m *= 0.8;
-    }
-    if (uRace === 'Elven' && oRace === 'Elven' && (terrain === 'forest' || terrain === 'jungle')) m *= 1.5;
-    if (uRace === 'Dwarven' && oRace === 'Dwarven' && defending) m *= 1.5;
-    return m;
+    // `as`: the bots' world made of the few fields the estimate reads, as it reads them
+    const W = G as unknown as GameState;
+    botTurnCache(W).terrainMult = (t: string, tr: string) => terrainMod(t, tr) * seaPenalty(t, tr);
+    return W;
   };
-  /** A race given as the bot read it: an empty one as none. */
-  const aRaceOrNone = (race: string | undefined) => (race === undefined || race === '' ? null : race);
-  const TERRAINS = [null, 'forest', 'jungle', 'plains', 'mountain'];
+  const TERRAINS = [null, 'forest', 'jungle', 'plain', 'desert', 'mountain', 'sea'];
   const SIDES = [true, false, null];
-  test('over every race of the unit, its realm and its leader, every ground and side, the figure is the one the bot wrote', () => {
+  const COMPANIES = [
+    { type: 'Free Lances', quality: 'Green' },
+    { type: 'Dwarven Guard', quality: 'Average' },
+    { type: 'Elven Bowmen', quality: 'Veteran' },
+    { type: 'Shieldwall Levies', quality: 'Elite' },
+    { type: 'Cave Trolls', quality: 'Green' },
+    { type: 'Crimson Rocs', quality: 'Average' },
+  ];
+  /** The beasts: a Druid short of theirs weakens them; neither has an ability of its own in the battle's ladder. */
+  const BEASTS = new Set(['Cave Trolls', 'Crimson Rocs']);
+  /** His Druid: 10 (no shortfall), or 0 (a beast's shortfall, rounded down first); a Druid of 10 lifts a beast's
+   *  quality (his mastery), which this step doesn't weigh, so a beast is led at 0 only. */
+  const DRUIDS = [10, 0];
+  test("over every race of the company, its realm and its leader, every ground, side and company, the bots' figure is armStr's", () => {
     const differ: string[] = [];
     let compared = 0;
     for (const u of RACES)
       for (const o of RACES)
         for (const l of RACES)
           for (const terrain of TERRAINS)
-            for (const defending of SIDES) {
-              // `as`: a world of one realm and the turn, with no terrain figure handed in
-              const G = { turn: 1, players: [{ race: o }] } as unknown as GameState;
-              const figure = botRaceTerrainMult(
-                G,
-                { player: 0, race: l },
-                { type: 'Free Lances', race: u },
-                terrain,
-                defending,
-                0,
-              );
-              const expected = asTheBotWroteIt(aRaceOrNone(u), aRaceOrNone(o), aRaceOrNone(l), terrain, defending);
-              compared++;
-              if (figure !== expected) differ.push([u, o, l, terrain, defending, figure].map(String).join(' '));
-            }
+            for (const defending of SIDES)
+              for (const theCompany of COMPANIES)
+                for (const druid of DRUIDS) {
+                  if (druid === 10 && BEASTS.has(theCompany.type)) continue;
+                  const company = { ...theCompany, race: u, unitName: 'the Test Company' };
+                  // a leader of the race given and the Druid given, with no items or perks; his realm's is `o`
+                  const leader = { id: 1, player: 0, race: l, skills: { druid }, items: [] };
+                  const theBattles = armStr(
+                    aTurn(o),
+                    // `as`: a company and a leader as the battle's ladder hands them
+                    company as unknown as ArmyInABattle,
+                    leader as unknown as HeroInABattle,
+                    'Neutral',
+                    terrain,
+                    { ownerRace: o, isAttacker: defending == null ? null : !defending, force: [] },
+                  );
+                  const theBots = theStrengthOfACompanyAfterItsKinTheGroundAndItsRaceGiftsAsTheBotsWeighIt(
+                    theBotsWorld(o),
+                    leader,
+                    company,
+                    unitBaseStrength(company),
+                    druIdPenaltyMult(leader, company, 'Neutral', false, []),
+                    terrain,
+                    defending,
+                    0,
+                  );
+                  compared++;
+                  if (theBots !== theBattles)
+                    differ.push(
+                      [u, o, l, terrain, defending, company.type, druid, theBots, theBattles].map(String).join(' '),
+                    );
+                }
     expect(differ, `the figures that differ of ${String(compared)}`).toEqual([]);
   });
-  test('an Elven company of an Elven realm led by an elf in the forest: ×1.2 ×1.2 ×1.5; a Dwarven one defending under an elf: ×1.2 ×0.8 ×1.5', () => {
-    // `as`: worlds of one realm and the turn
-    const elves = { turn: 1, players: [{ race: 'Elven' }] } as unknown as GameState;
-    const dwarves = { turn: 1, players: [{ race: 'Dwarven' }] } as unknown as GameState;
-    expect([
-      botRaceTerrainMult(
-        elves,
-        { player: 0, race: 'Elven' },
-        { type: 'Elven Bowmen', race: 'Elven' },
-        'forest',
-        false,
-        0,
-      ),
-      botRaceTerrainMult(
-        dwarves,
-        { player: 0, race: 'Elven' },
-        { type: 'Dwarven Guard', race: 'Dwarven' },
-        'plains',
-        true,
-        0,
-      ),
-      botRaceTerrainMult(
-        dwarves,
-        { player: 0, race: 'Elven' },
-        { type: 'Dwarven Guard', race: 'Dwarven' },
-        'plains',
-        false,
-        0,
-      ),
-    ]).toEqual([1.2 * 1.2 * 1.5, 1.2 * 0.8 * 1.5, 1.2 * 0.8]);
+  test("botBattleForce: a Dwarven Guard of strength 6 led by its Dwarven king, defending the plain, is 11, as the battle has it (kin 7 then 8, the ground's 7, the Bulwark's 11), not 11.664", () => {
+    const theKing = { id: 1, player: 0, race: 'Dwarven', isKing: true, skills: {}, items: [] };
+    const company = { type: 'Dwarven Guard', quality: 'Green', race: 'Dwarven' };
+    expect(botBattleForce(theBotsWorld('Dwarven'), theKing, [company], 'plain', { defending: true })).toBe(11);
   });
 });
 

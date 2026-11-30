@@ -235,7 +235,7 @@ const TAKEN: readonly (readonly [file: string, fn: string, row: string])[] = [
   ],
   [
     'src/engine/bots/intel.ts',
-    'botRaceTerrainMult',
+    'theStrengthOfACompanyAfterItsKinTheGroundAndItsRaceGiftsAsTheBotsWeighIt',
     "B-06ah, Woodland Mastery and the Bulwark in the bots' estimate, from the race gifts' runner",
   ],
   [

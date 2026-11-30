@@ -178,7 +178,8 @@ const THE_ENGINES_FUNCTIONS_CALLED_BY_NAME = {
   botMarginFor: theBotsIntel.botMarginFor,
   botNeighbourProv: theBotsIntel.botNeighbourProv,
   botNoteLand: theBotsIntel.botNoteLand,
-  botRaceTerrainMult: theBotsIntel.botRaceTerrainMult,
+  theStrengthOfACompanyAfterItsKinTheGroundAndItsRaceGiftsAsTheBotsWeighIt:
+    theBotsIntel.theStrengthOfACompanyAfterItsKinTheGroundAndItsRaceGiftsAsTheBotsWeighIt,
   botRelationRaw: theBotsIntel.botRelationRaw,
   botSeesChar: theBotsIntel.botSeesChar,
   botStallTurns: theBotsIntel.botStallTurns,
@@ -1343,7 +1344,16 @@ describe('The intel and the setup on what no matrix game hands them', () => {
       fn('botBattleForce')(G, c, null, 'plains', null),
       fn('botDruidShortfall')(G, c, null),
       fn('botFervourMult')(G, c, [], false),
-      fn('botRaceTerrainMult')(G, null, { type: 'Free Lances' }, null, false, null),
+      fn('theStrengthOfACompanyAfterItsKinTheGroundAndItsRaceGiftsAsTheBotsWeighIt')(
+        G,
+        null,
+        { type: 'Free Lances' },
+        1,
+        1,
+        null,
+        false,
+        null,
+      ),
       fn('botStallTurns')(G, 0),
       fn('botMarginFor')(G, 0, { isKing: true }, { kingAttackMargin: 2, heroAttackMargin: 1 }),
       fn('botAlignOf')(G, 0),
@@ -1514,19 +1524,19 @@ describe('The intel and the setup on what no matrix game hands them', () => {
     };
     const plain = { players: [{ alignment: 'Good', race: 'Human', discoveries: [] }], characters: [], turn: -2 };
     expect(fn('botBattleForce')(plain, c, [aStrangeDragon], 'plains', {})).toBeCloseTo(38, 9);
-    // the engine's terrain figure, handed in by the turn: a figure that fails leaves the unit's multiplier as it is
-    const terrainMult = fn('botRaceTerrainMult');
+    // the engine's terrain figure, handed in by the turn: a figure that fails leaves the company's strength as it is
+    const theStrength = fn('theStrengthOfACompanyAfterItsKinTheGroundAndItsRaceGiftsAsTheBotsWeighIt');
     const withAFigure = (figure: Fn) => {
       const W = { turn: 1 };
       (fn('botTurnCache')(W) as Record<string, unknown>)['terrainMult'] = figure;
-      return terrainMult(W, null, { type: 'Free Lances' }, 'forest', false, null);
+      return theStrength(W, null, { type: 'Free Lances' }, 6, 1, 'forest', false, null);
     };
     expect([
       withAFigure(() => 2),
       withAFigure(() => {
         throw new Error('no figure');
       }),
-    ]).toEqual([2, 1]);
+    ]).toEqual([12, 6]);
   });
 });
 

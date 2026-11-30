@@ -53,9 +53,10 @@ The rule says what, the bot says how much, as for
 and [of an alignment ability](the-alignment-abilities-registry-its-stages-and-how-to-add-an-ability.md#the-bots-worth-of-an-alignment-ability)
 (B-06ah). The bots name no race: they ask the rows and content's race constants.
 
-- **What the rules say:** a company's strength in the bots' estimates (`botRaceTerrainMult`) takes the kin rule's
-  factors (content's `THE_FACTORS_OF_THE_KIN_RULE`, which `theStrengthAUnitsKinAndARivalKinsLeaderLeaveIt` reads too)
-  and the steps of the strength stage's runner for the owner's race, each multiplied unrounded (KD-466). Their tuning
+- **What the rules say:** a company's strength in the bots' estimates
+  (`theStrengthOfACompanyAfterItsKinTheGroundAndItsRaceGiftsAsTheBotsWeighIt`) asks the kin rule
+  (`theStrengthAUnitsKinAndARivalKinsLeaderLeaveIt`), the ground's figure and the steps of the strength stage's runner
+  for the owner's race, each rounded as `armStr` rounds it. Their tuning
   (`botTuning`) asks the runners whether a company of the realm's race defends at a gift's factor on any ground (the
   Bulwark) or the realm takes the spoils of a battle won attacking (the War-spoils): one overlay at most. A province of
   no race reads as `THE_RACE_A_COMPANY_OR_PROVINCE_OF_NO_RACE_READS_AS`, and the wild's race is asked of
