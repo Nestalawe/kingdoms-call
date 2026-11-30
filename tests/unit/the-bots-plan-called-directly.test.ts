@@ -5501,8 +5501,8 @@ describe('A Divine bot consecrates as the Consecrate order allows him, and an Un
   });
 });
 
-// ── KD-448: Diplomatic Protocols waives the hiring ban for a bot, as the Hire Hero order waives it ─────────────────────
-describe('A Divine or Undead bot with Diplomatic Protocols hires across the ban, as the Hire Hero order allows (KD-448)', () => {
+// ── Diplomatic Protocols waives the hiring ban for a bot, as the Hire Hero order waives it ────────────────────────────
+describe('A Divine or Undead bot with Diplomatic Protocols hires across the ban, as the Hire Hero order allows', () => {
   /** Diplomatic Protocols, the discovery that waives the ban between Divine and Undead (sd31). */
   const diplomaticProtocols = [{ id: 'sd31' }];
   /** A row of three provinces, all realm 0's, its realm of the alignment and discoveries given with 40g; at its west
