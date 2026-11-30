@@ -101,7 +101,8 @@ function theTargetedProvince(G: GameState, id: number): Province {
 //   2 A PRIZE — one of their land provinces on (or one beyond) our border that one of our hosts can
 //     take; without one, war only on a markedly bigger margin.
 //   3 OPPORTUNITY — each lowers the bar (capped): they lost a battle we know of lately, their field
-//     host was seen far from home, their capital stands empty in our sight. (Not their crown passing to an heir: only the realm itself is told, R-043.)
+//     host was seen far from home, their capital stands empty in our sight. (Not their crown passing
+//     to an heir: only the realm itself is told, R-043.)
 //   5 EXPAND FIRST — while free neutral land still borders ours (and we are not stalled on it), the
 //     bar rises: conquest of a rival waits until the easy land is gone.
 //   6 NO DOGPILE — no new war while an existing one is going badly (we are weaker than that foe).
