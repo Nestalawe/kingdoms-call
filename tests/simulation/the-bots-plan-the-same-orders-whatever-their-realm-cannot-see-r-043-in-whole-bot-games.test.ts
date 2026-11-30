@@ -310,7 +310,7 @@ const VARIATIONS: readonly AVariation[] = [
       let any = false;
       for (const p of G.world.provinces)
         if (s.dark.has(p.id) && p.terrain !== 'sea') {
-          p.terrain = 'mountains';
+          p.terrain = 'mountain';
           any = true;
         }
       return any;
