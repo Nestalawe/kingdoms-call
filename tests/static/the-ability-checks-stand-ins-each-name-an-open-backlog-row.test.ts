@@ -1,6 +1,8 @@
 // The ability check's stand-ins each name an open backlog row (B-17e, BOT-S3: each stand-in is listed by name with
 // its backlog row, and the list is meant to empty, A2). Without it, a stand-in could name a row that was never written,
-// or one already deleted, and stay on the list with nothing to empty it.
+// or one already deleted, and stay on the list with nothing to empty it. A "shown by its scenario" entry (B-17au) names
+// no row, and none is read for it: no row empties it, as it is the guard against the games' luck; "cannot act" names
+// none either.
 // Level 0 (static): it reads the check's list and the backlog's files; nothing of the game runs.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -16,7 +18,7 @@ test("each stand-in's row is an open row of the backlog, and names the check's l
     .flatMap((f) => fs.readFileSync(path.join(BACKLOG, f), 'utf8').split('\n'))
     .filter((l) => l.startsWith('| KD-'));
   const missing = Object.entries(THE_ABILITIES_THE_GAMES_NEED_NOT_SHOW).flatMap(([key, e]) => {
-    if (!('row' in e)) return [];
+    if (e.why !== 'a stand-in') return [];
     const row = rows.find((l) => l.startsWith(`| ${e.row} |`));
     return row?.includes('stand-in list') ? [] : [`${key}: ${e.row}`];
   });

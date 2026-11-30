@@ -90,6 +90,8 @@ export interface Hero {
   player: number | null;
   alive: boolean;
   isKing?: boolean;
+  /** The hero's own alignment (a king's is his realm's). */
+  alignment?: string;
   location: number;
   locationName?: string;
   armies?: Unit[];

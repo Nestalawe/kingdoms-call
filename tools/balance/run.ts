@@ -1,9 +1,10 @@
 // npm run balance: play the balance matrix (plan P1-02) and compare it with the committed baseline, game by game. It
 // fails if any game differs, if a game fails, or if a scripted case never happens. First it plays every named scenario
-// that requires figures (P1-15e2b: scenario.ts's `requires`; today a-chase-held-by-an-unresolved-battle and
-// a-neutral-realm-hires-a-mercenary-band-at-its-discount), on this site or KC_SITE's, and fails if one misses a
-// requirement: it stages a case the games meet only by luck or never, so the games no longer have to
-// (CASES_A_REQUIRED_SCENARIO_GIVES, and the ability check's stand-ins). Not with --only, nor when a scenario is named.
+// that requires figures (P1-15e2b: scenario.ts's `requires`; today a-chase-held-by-an-unresolved-battle and each
+// scenario the ability check's list names), on this site or KC_SITE's, and fails if one misses a requirement: it
+// stages a case the games meet only by luck or never, so the games no longer have to (CASES_A_REQUIRED_SCENARIO_GIVES,
+// the ability check's stand-ins and the abilities it lists as shown by their scenario). Not with --only, nor when a
+// scenario is named.
 // It fails too if an alignment ability is used in none of the set's games and isn't on the ability check's list
 // (B-17e: the-check-that-every-alignment-ability-is-used-in-some-game.ts); not with --only, nor with KC_SITE.
 // npm run balance:update: play set A and set B and rewrite both baselines (tests/balance/baseline/), in the PR that
@@ -63,6 +64,7 @@ import { scenarioFile, scenarioNames, whatAScenariosRunsMissed, type Scenario } 
 import { buildSite, forkPool } from './sides.ts';
 import {
   theAbilitiesTheGamesFailOn,
+  THE_SCENARIOS_THAT_SHOW_THE_ABILITIES_THE_GAMES_SHOW_RARELY,
   THE_SCENARIOS_THE_STAND_INS_NAME,
   whatAStandInsScenarioLacks,
 } from './the-check-that-every-alignment-ability-is-used-in-some-game.ts';
@@ -177,7 +179,10 @@ async function playTheRequiredScenarios(jobs: number): Promise<RequiredScenarios
       lines.push(`The scenario "${name}" is to give a scripted case, but it isn't there or requires nothing.`);
       failed = true;
     }
-  for (const standIn of THE_SCENARIOS_THE_STAND_INS_NAME) {
+  for (const standIn of [
+    ...THE_SCENARIOS_THE_STAND_INS_NAME,
+    ...THE_SCENARIOS_THAT_SHOW_THE_ABILITIES_THE_GAMES_SHOW_RARELY,
+  ]) {
     const lacks = whatAStandInsScenarioLacks(standIn, required.find((s) => s.name === standIn.scenario)?.scenario);
     if (lacks) {
       lines.push(lacks);
