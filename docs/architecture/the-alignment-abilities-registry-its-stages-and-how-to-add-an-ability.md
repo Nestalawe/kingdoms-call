@@ -231,14 +231,15 @@ and [of a title](the-minor-titles-registry-its-hook-points-and-how-to-add-a-perk
   fury's and skeletal fervour's rows, the strongest counting) and, where both battles give it (a realm defending a
   province it owns, a garrison too), Righteous Defence's factor
   (`theFactorARealmsAlignmentStrengthensItsDefenceOfItsOwnGroundBy`); a recruit's worth (`effOf`, in
-  `botRecruitableTypes`) is `theFervourOfASide` of a host of that one unit. The court's size (`botHeroCap`) asks the
+  `botRecruitableTypes`) takes the fervour the unit adds to its commander's host (`theFervourOfASide` with the unit
+  over without): savage fury once a host. The court's size (`botHeroCap`) asks the
   hire wage (`heroHireWage`) which realm's dearest wanderer asks the least (the ladder's middle, Neutral); the scholars
   ask `whatARealmsAlignmentAddsToResearch` whether the realm's alignment adds to a Research (the Neutral scholars).
 - **What the bot says:** the `alignmentAbility` kind of the first version's weights: the heroes more such a court
   wants, the scholars more such a realm wants, and the Sage level its scholar researches from (any other realm's from
   the next). A point of strength is a point: the factors are the rules' own, with no weight.
-- **The bot's own conditions stay**, each a `KD-` row: savage fury for each Monster recruit (KD-435), the court's
-  "capped at 3g" (KD-464); the estimate leaves out four battle rules (KD-465).
+- **The bot's own conditions stay**, each a `KD-` row: the court's "capped at 3g" (KD-464); the estimate leaves out
+  four battle rules (KD-465).
 
 ## The tests
 
