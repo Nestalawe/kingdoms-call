@@ -232,7 +232,8 @@ and [of a title](the-minor-titles-registry-its-hook-points-and-how-to-add-a-perk
   province it owns, a garrison too), Righteous Defence's factor
   (`theFactorARealmsAlignmentStrengthensItsDefenceOfItsOwnGroundBy`); a recruit's worth (`effOf`, in
   `botRecruitableTypes`) takes the fervour the unit adds to its commander's host (`theFervourOfASide` with the unit
-  over without): savage fury once a host. The court's size (`botHeroCap`) asks the
+  over without): savage fury once a host. The generalship score (`botGeneralship`) gives a king the worth when his
+  host's `theFervourOfASide` is greater led by him than by another. The court's size (`botHeroCap`) asks the
   hire wage (`heroHireWage`) which realm's dearest wanderer asks the least (the ladder's middle, Neutral); the scholars
   ask `whatARealmsAlignmentAddsToResearch` whether the realm's alignment adds to a Research (the Neutral scholars).
 - **What the bot says:** the `alignmentAbility` kind of the first version's weights: the heroes more such a court

@@ -5661,4 +5661,26 @@ describe("An Undead king leading any skeletal company ranks as the general his h
   test("an Undead realm's hero (not its king) with skeletal companies gains nothing: the ×1.3 lifts the host whichever other commander leads it", () => {
     expect(whatTheSkeletonsAdd(false, 3, 3, 'Undead')).toBe(0);
   });
+  test("the realm's ranking of its generals (botRoles) hands the score the realm's alignment: the Undead king of Necromancy 0 with one skeletal company (Tactical 2: 15, and 10 for the fervour) leads before a hero of Tactical 3 (19)", () => {
+    const G = {
+      turn: 3,
+      relations: {},
+      turnOrders: {},
+      players: [{ alignment: 'Undead', homeProvinceId: 0 }],
+      world: { cols: 2, rows: 1, provinces: [{ id: 0, row: 0, col: 0, owner: 0, terrain: 'plains', name: 'Vale' }] },
+      characters: [
+        { id: 1, player: 0, alive: true, location: 0, name: 'Mordrin', ...aHero(true, 0, aHost(1)) },
+        {
+          id: 2,
+          player: 0,
+          alive: true,
+          location: 0,
+          name: 'Orla',
+          ...aHero(false, 0, aHost(0)),
+          skills: { tactical: 3 },
+        },
+      ],
+    };
+    expect((fn('botRoles')(G, 0) as { primaryId: number | null }).primaryId).toBe(1);
+  });
 });
