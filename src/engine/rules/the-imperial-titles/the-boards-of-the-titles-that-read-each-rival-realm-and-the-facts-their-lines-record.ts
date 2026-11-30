@@ -87,6 +87,9 @@ export type TheFactOfALineOfABoardOfRivalRealms =
 
 type TheTurnsEndsStages = TheStagesOfEachHookPoint['turnEnd'];
 
+/** The Imperial Title whose board tells its holder each met rival's treasury (the Vaultkeeper's, below): the bots ask
+ *  it, as a player reads his board (B-17i1, R-043). */
+export const THE_TITLE_WHOSE_BOARD_TELLS_ITS_HOLDER_EACH_RIVALS_TREASURY: AnImperialTitlesSlug = 'vault';
 /** "turnEnd: the board an Imperial Title of the realm shows its holder": the Throne's and the Vaultkeeper's. */
 export const THE_BOARD_AN_IMPERIAL_TITLE_OF_THE_REALM_SHOWS_ITS_HOLDER = {
   // THE THRONE — each rival's share of the world tax base. Uses the SAME denominator as the

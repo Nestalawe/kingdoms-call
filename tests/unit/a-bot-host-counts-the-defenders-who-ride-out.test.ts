@@ -4,7 +4,9 @@
 // host of the owner's that the bot can see (or saw lately) beside the target counts in its defence, as if it rides in,
 // and raises the margin the bot demands as any defending host does (bot improvements, 2026-11). A host the bot only
 // remembers counts the same way, and only if it is the owner's: a third realm's host beside the target does not ride to
-// its defence (Theo's review).
+// its defence (Theo's review). The target's score takes no account of whether the bot's ally (realm 2) is at war with
+// the target's owner: that war is between two other realms, not on the bot's Diplomacy card (R-043, the maintainers'
+// answer of 30 November).
 // Level 1 (unit): botScanTargets called directly on the engine's modules, on the middle of a bot world
 // (tests/lib/the-middle-of-a-bot-world-on-the-engines-modules.ts). A lower level can't hold the hosts and the ground
 // between them.
@@ -19,10 +21,11 @@ const SEED = Number(process.env['KC_SEED']) >>> 0 || 1;
  *  held by one garrison company; the rest of the ring is poor unowned land. With `besideIt`, a host of realm 1's
  *  stands in a province next to both (realm 0's, so in sight). With `remembered`, a host of eight companies of that
  *  realm (1, the owner, or 2, also at war with realm 0) stands there out of sight, seen there this turn and remembered.
- *  Returns the province the bot attacks. */
-function stage(besideIt: number | null, remembered?: 1 | 2) {
+ *  With `allyAtWar`, realm 2 (the bot's ally) is at war with realm 1. Returns the province the bot attacks, and its score. */
+function stage(besideIt: number | null, remembered?: 1 | 2, allyAtWar = false) {
   const b = aBotBoard(SEED);
   b.G.turn = 10;
+  if (allyAtWar) b.G.relations['1-2'] = 'enemy';
   b.own(b.X, 0);
   b.ring1.forEach((p) => {
     p.tax = 1;
@@ -75,7 +78,7 @@ function stage(besideIt: number | null, remembered?: 1 | 2) {
     botTuning(G, 0),
     new Set([P.id]),
   );
-  return { attacks: r.best?.N.id ?? null, target: target.id };
+  return { attacks: r.best?.N.id ?? null, score: r.best?.score ?? null, target: target.id };
 }
 
 describe('a bot host beside a rich enemy province held by one company', () => {
@@ -98,5 +101,11 @@ describe('a bot host beside a rich enemy province held by one company', () => {
   test('still attacks it when the host beside it is too small to turn the battle', () => {
     const r = stage(1);
     expect(r.attacks).toBe(r.target);
+  });
+  test('scores it the same whether or not its ally is at war with the owner, a war between two other realms', () => {
+    const atPeace = stage(null),
+      atWar = stage(null, undefined, true);
+    expect(atWar.attacks).toBe(atWar.target);
+    expect(atWar.score).toBe(atPeace.score);
   });
 });

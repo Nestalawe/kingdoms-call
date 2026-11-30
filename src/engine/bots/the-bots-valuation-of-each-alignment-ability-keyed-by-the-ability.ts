@@ -65,20 +65,22 @@ export const THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY = {
     how: "asked of the rule's runner, weighed by its kind",
     theRunner: theFervourOfASide,
     whereTheBotsWeighIt:
-      "botFervourMult (intel.ts): a host's strength in the estimates; botRecruitableTypes (strategy.ts): a recruit's worth",
+      "botFervourMult (intel.ts): a host's strength in the estimates; botRecruitableTypes (strategy.ts): the fury a recruit adds to his commander's host, once a host",
   },
   // the same runner as savage fury's: both places that ask it read savage fury's entry
   'skeletal-fervour': {
     how: "asked of the rule's runner, weighed by its kind",
     theRunner: theFervourOfASide,
     whereTheBotsWeighIt:
-      "botFervourMult (intel.ts): a host's strength in the estimates, the strongest fervour counting",
+      "botFervourMult (intel.ts): a host's strength in the estimates, the strongest fervour counting; botGeneralship " +
+      "(strategy.ts): a king ranks higher as a general when his host's fervour is greater under him",
   },
   'consecrated-ground-weakens-an-unholy-attacker': NOT_VALUED_YET,
   'righteous-defence': {
     how: "asked of the rule's runner, weighed by its kind",
     theRunner: theFactorARealmsAlignmentStrengthensItsDefenceOfItsOwnGroundBy,
-    whereTheBotsWeighIt: "botFervourMult (intel.ts): a defending host's strength in the estimates",
+    whereTheBotsWeighIt:
+      "botFervourMult (intel.ts): a host's or a garrison's strength defending its realm's own province",
   },
   'banner-of-fellowship': {
     how: "asked of the rule's runner, weighed by its kind",

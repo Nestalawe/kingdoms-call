@@ -9,7 +9,7 @@
 //
 // Level 1 (unit): the bots' functions are called on small worlds made here; a lower level can't run them.
 import { expect, test } from 'vitest';
-import { botCastLimit } from '../../src/engine/bots/economy.ts';
+import { botCastLimit } from '../../src/engine/bots/strategy.ts';
 import { botTurnCache } from '../../src/engine/bots/intel.ts';
 import { botSpecialistRoles } from '../../src/engine/bots/specialists.ts';
 import { botTargetTitles, botTitleFocusSkill } from '../../src/engine/bots/spellcraft.ts';

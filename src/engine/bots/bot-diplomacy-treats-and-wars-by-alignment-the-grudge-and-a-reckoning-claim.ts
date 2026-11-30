@@ -1,12 +1,9 @@
-import {
-  THE_STATES_TWO_REALMS_STAND_IN,
-  THE_TREAT_DECLARATION,
-} from '../../content/the-relations-between-two-realms-the-three-states-a-pair-stands-in-and-the-treat-declaration.ts';
+import { THE_TREAT_DECLARATION } from '../../content/the-relations-between-two-realms-the-three-states-a-pair-stands-in-and-the-treat-declaration.ts';
 import { THE_DIPLOMACY_LADDER } from '../../content/the-diplomacy-ladder-a-mutual-treats-step-a-wars-step-the-overtures-kind-and-the-small-games-alliance-limit.ts';
 import { safeStartLocked } from '../army-tables.ts';
 import { botAlignFriendly } from './intel.ts';
 import { BOT_WAR, botOwnPower, botRivalPower, botWarAssess } from './war.ts';
-import { areAllied, areEnemies, realmHasMet, relationBetween } from '../realms/relations-and-captures.ts';
+import { areAllied, areEnemies, realmHasMet } from '../realms/relations-and-captures.ts';
 import { asItsGuardReadsIt } from '../rules-on-plain-values/a-guarded-value-read-as-it-is-and-a-skill-held-above-nothing.ts';
 import type { TurnContext } from '../turn/context.ts';
 import type { Character, GameState } from '../../schemas/saved-game-state.ts';
@@ -26,11 +23,11 @@ function theBotsOwnRecord(
 // resolveTurn) ──────────────────────────────────────────────────────────────────────────────────────────────────────
 // Each bot realm writes its declarations for the turn into the realms' declarations (turnContext.diploDeclarations),
 // as a human realm's arrive with its orders: a Treat or war on each rival it had met when the turn began
-// (turnContext._botEncounteredAtStart). Before that, a human realm's declaration of war on a bot is remembered for good
-// (the grudge, kept on the bot's own record). The rules, in order, are in the comment at the top of the function.
-// resolveTurn calls it twice: before the first phase, between the research choices and war without warning, so an Evil
-// or Undead bot's war is in force this very turn; and again after the phases, just before diplomacy is resolved, on the
-// world as the phases left it (the same rivals: those met when the turn began). It does nothing while Safe Start holds.
+// (turnContext._botEncounteredAtStart). The rules, in order, are in the comment at the top of the function. resolveTurn
+// calls it once a turn, before the first phase, between the research choices and war without warning, so an Evil or
+// Undead bot's war is in force this very turn (a maintainer's answer of 30 November: one call a turn). It does nothing
+// while Safe Start holds. A human realm's war on a bot is remembered (the grudge) after it, by
+// theBotsRememberEachHumanRealmsWarOnThemOnceTheyHaveDeclared, below.
 // It takes the turn's context (src/engine/turn/context.ts) and nothing else; its lines keep resolveTurn's indent (plan
 // P1-08's Decisions).
 export function botDiplomacyTreatsAndWarsByAlignmentTheGrudgeAndAReckoningClaim(
@@ -78,27 +75,9 @@ export function botDiplomacyTreatsAndWarsByAlignmentTheGrudgeAndAReckoningClaim(
   // alignments sit one step apart, not when the field is uniting to deny a Reckoning claim. Since a
   // pact can only be sealed by a MUTUAL treat, refusing to offer is enough to make an alliance (or
   // even a return to peace) impossible. Stored on the bot's own player record so it survives the
-  // save, and recorded from the raw declarations before they are resolved, so the grudge is already
-  // in force on the very turn war is declared: but only from a war the resolution would read (on a bot
-  // the realm has met).
-  Object.keys(diploDeclarations).forEach((k) => {
-    const from = Number(k);
-    if (!Number.isInteger(from) || _botPlayerIdx.has(from)) return; // human declarations only
-    const decl = diploDeclarations[from] ?? {};
-    Object.keys(decl).forEach((k2) => {
-      const to = Number(k2);
-      if (
-        decl[k2] !== THE_DIPLOMACY_LADDER.aWarIsDeclaredAs ||
-        !_botPlayerIdx.has(to) ||
-        !realmHasMet(turnContext, from, to)
-      )
-        return;
-      const bp = players[to];
-      if (!bp) return;
-      if (!Array.isArray(bp.botGrudges)) bp.botGrudges = [];
-      if (!bp.botGrudges.includes(from)) bp.botGrudges.push(from);
-    });
-  });
+  // save. It is recorded once the bots have declared, just before diplomacy is resolved
+  // (theBotsRememberEachHumanRealmsWarOnThemOnceTheyHaveDeclared, below), so it holds from the next turn, when the
+  // bot's realm reads the war in its Chronicle (R-043; a maintainer's answer of 30 November).
   const _grudgeAgainst = (botIdx: number, rival: number) => (players[botIdx]?.botGrudges ?? []).includes(rival);
 
   const _kingAliveIdx = new Set<number | null>(
@@ -126,7 +105,7 @@ export function botDiplomacyTreatsAndWarsByAlignmentTheGrudgeAndAReckoningClaim(
       if (rival == null || rival === idx) return;
       if (!players[rival]) return;
       if (_conceded(rival)) return; // a realm that has quit is not worth a declaration
-      if (!_kingAliveIdx.has(rival) && !_hasLand(rival)) return; // skip already-defeated realms
+      if (players[rival]._eliminated) return; // skip a beaten realm, as the Diplomacy card shows it (R-043, B-17k1)
       // 2026-09-26b (Toby item 10): AGGRESSIVE bot diplomacy (chosen at game creation) — every bot
       // is at war with every HUMAN realm it has met and never offers one a Treat, whatever the
       // alignment wheel or a Reckoning claim says. Bot-to-bot diplomacy is unchanged.
@@ -170,31 +149,61 @@ export function botDiplomacyTreatsAndWarsByAlignmentTheGrudgeAndAReckoningClaim(
           return;
         } // the grudge remembered
       }
-      // 2026-09-29b (Toby): a bot never ALLIES with a realm that is allied to any of its enemies
-      // (alliances are known to all). Peace (Enemy→Neutral) is still possible.
-      const _alliedToMyFoe = players.some(
-        (q, k) => q && k !== idx && k !== rival && areEnemies(turnContext, idx, k) && areAllied(turnContext, rival, k),
-      );
+      // R-043 (B-17k2, the maintainers' answer of 30 November): the bot weighs a Treat by its own realm's relation with
+      // the rival, as its Diplomacy card shows it, and takes no account of the rival's alliances with other realms:
+      // an alliance is told only to the two realms in it.
       if (botAlignFriendly(G, idx, rival)) {
-        if (
-          !_grudge &&
-          !areAllied(turnContext, idx, rival) &&
-          !(_alliedToMyFoe && relationBetween(turnContext, idx, rival) === THE_STATES_TWO_REALMS_STAND_IN.neutral)
-        )
-          theDeclarationsOf(idx)[rival] = THE_TREAT_DECLARATION;
+        if (!_grudge && !areAllied(turnContext, idx, rival)) theDeclarationsOf(idx)[rival] = THE_TREAT_DECLARATION;
         return;
       }
       // 2026-09-29 (Toby): an ally of any alignment is kept faith with; otherwise war and peace are
       // a JUDGEMENT (botWarAssess) — strength, a prize on the border, opportunity, expansion first,
       // other wars, temper — not automatic on contact.
       if (areAllied(turnContext, idx, rival)) return;
+      // R-043 (B-17h1): the peace offered is the one the bot's realm report lists, an overture of peace from that rival
+      // received last turn and unanswered (the Diplomacy card's "Offered peace last turn"), never a Treat sent with this
+      // turn's orders (a human's, or another bot's in this same pass), which a player in its seat learns of next turn.
       const _wa = botWarAssess(G, idx, rival, {
-        offeredPeace: diploDeclarations[rival]?.[idx] === THE_TREAT_DECLARATION,
+        offeredPeace: (players[idx]?._overturesIn ?? []).some(
+          (o) => o.from === rival && o.kind === THE_DIPLOMACY_LADDER.theOverturesKinds.ofPeace,
+        ),
       });
       if (_wa.decision === 'war' && !areEnemies(turnContext, idx, rival))
         theDeclarationsOf(idx)[rival] = THE_DIPLOMACY_LADDER.aWarIsDeclaredAs;
       else if (_wa.decision === 'peace' && !_grudge && areEnemies(turnContext, idx, rival))
         theDeclarationsOf(idx)[rival] = THE_TREAT_DECLARATION;
+    });
+  });
+}
+
+// ── THE GRUDGE, RECORDED ────
+// A human realm's declaration of war on a bot it has met (the war the resolution reads) is remembered on the bot's own
+// record (botGrudges), once, after the grudges it holds already, in realm order. resolveTurn calls it once the bots have
+// declared, just before diplomacy is resolved, so the bot's declarations of this turn are made without it: its realm
+// learns of the war from the Chronicle at the turn's end, as a player in its seat would (R-043; a maintainer's answer
+// of 30 November). It does nothing while Safe Start holds.
+export function theBotsRememberEachHumanRealmsWarOnThemOnceTheyHaveDeclared(
+  turnContext: Pick<TurnContext, 'G' | 'diploDeclarations' | '_botPlayerIdx'>,
+) {
+  const { G, diploDeclarations, _botPlayerIdx } = turnContext;
+  const players: readonly (GameState['players'][number] | null | undefined)[] = asItsGuardReadsIt(G.players) ?? [];
+  if (safeStartLocked(G, G.turn)) return; // SAFE START: no war is declared before Turn SAFE_START_TURN
+  Object.keys(diploDeclarations).forEach((k) => {
+    const from = Number(k);
+    if (!Number.isInteger(from) || _botPlayerIdx.has(from)) return; // human declarations only
+    const decl = diploDeclarations[from] ?? {};
+    Object.keys(decl).forEach((k2) => {
+      const to = Number(k2);
+      if (
+        decl[k2] !== THE_DIPLOMACY_LADDER.aWarIsDeclaredAs ||
+        !_botPlayerIdx.has(to) ||
+        !realmHasMet(turnContext, from, to)
+      )
+        return;
+      const bp = players[to];
+      if (!bp) return;
+      if (!Array.isArray(bp.botGrudges)) bp.botGrudges = [];
+      if (!bp.botGrudges.includes(from)) bp.botGrudges.push(from);
     });
   });
 }

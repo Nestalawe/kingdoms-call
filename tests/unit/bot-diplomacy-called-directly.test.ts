@@ -2,40 +2,44 @@
 // modules (since P1-14m; the bare vm before) on the middle of a bot world
 // (lib/the-middle-of-a-bot-world-in-a-turn-on-the-engines-modules.ts). First the cases
 // scenario/bot-diplomacy-in-a-whole-turn plays through a whole turn (lib/bot-diplomacy-cases.ts), here played through
-// the function alone, twice, the way resolveTurn calls the function (the phases between aside); then where resolveTurn
-// calls the function, and the rivals handed (each bot's, as met when the turn began); then, with the helpers it calls
-// stood in (each by a recorder for the test's length, vi.spyOn on its module), what it hands them; then what a whole
-// turn can't stage: a declaration from a seat that is not a realm's, a grudge against a seat the game lacks, a gap in
-// the realms' list, a bot's rivals missing from the context, realms of no creed and a claim, a game with no turn
+// the function alone, then the grudge's record, the way resolveTurn calls them (the phases between aside); then where
+// resolveTurn calls them, and the rivals handed (each bot's, as met when the turn began); then, with the helpers it
+// calls stood in (each by a recorder for the test's length, vi.spyOn on its module), what it hands them; then what a
+// whole turn can't stage: a declaration from a seat that is not a realm's, a grudge against a seat the game lacks, a
+// gap in the realms' list, a bot's rivals missing from the context, realms of no creed and a claim, a game with no turn
 // counter. Properties (fast-check): only bots' declarations are written, each a Treat or a war, never toward itself, a
 // realm not met when the turn began, a realm that has conceded or has neither king nor land; never war on a foe or a
 // Treat to an ally; a Treat to a realm held in a grudge only under a truce; every human realm's war on a bot it has met
-// remembered once, after the grudges held; under Safe Start nothing at all. Level 1: one function, called with the
-// context resolveTurn hands it.
+// remembered once, by the grudge's record, after the grudges held; under Safe Start nothing at all. Level 1: one
+// function, called with the context resolveTurn hands it.
 //
 // In full, what it checks (tests/every-test-its-level-and-what-it-checks.md gives it one line):
-// `botDiplomacyTreatsAndWarsByAlignmentTheGrudgeAndAReckoningClaim` (P1-08l1), called directly, twice, with the context
-// `resolveTurn` hands it (the phases between aside): the whole-turn cases through the function alone (but those about
-// the second declarations after the phases); `resolveTurn` calling it twice with its context, between the research
-// choices and war without warning and between the stages after the phases and diplomacy; the rivals it is handed each
-// bot realm's as met when the turn began (a copy, made before the merge, kept for the turn; no human realm's); with its
-// helpers stood in by recorders (vi.spyOn on each one's module: the calls from other files), what it hands them (Safe
-// Start asked of the game and the turn played, first; the relations through the context, creeds, strengths and the
-// assessment from the state; a peace offered only by that rival's Treat to that bot); then what a whole turn can't
-// stage: a declaration from a seat that is not a realm's whole number, war on a bot seat the save lacks, a gap in the
-// realms' list, a bot's rivals missing from the context, the rivals read from the context not the realm's record,
-// realms of no creed and a claim, a claim naming no one, a game with no turn counter (a truce dated 0), a truce's date
-// kept and renewed, no line written; a game of no realms' or characters' list, a seat's declarations of none, a truce
-// dated 0 holding (P1-10b44). Properties (fast-check): only bots' declarations are written, each a Treat or a war,
-// toward a realm met when the turn began that stands in the game, never itself; never war on a foe or a Treat to an
-// ally; a Treat to a realm held in a grudge only under a truce; every human realm's war on a bot it has met remembered
-// once, after the grudges held; under Safe Start nothing at all. Planted faults: in the PR (P1-08l1)
+// `botDiplomacyTreatsAndWarsByAlignmentTheGrudgeAndAReckoningClaim` (P1-08l1), called directly with the context
+// `resolveTurn` hands it, then the grudge's record (the phases between aside): the whole-turn cases through them alone
+// (but those about what the phases leave); `resolveTurn` calling it once with its context, between the research choices
+// and war without warning, and the grudge's record between the stages after the phases and diplomacy; the rivals it is
+// handed each bot realm's as met when the turn began (a copy, made before the merge, kept for the turn; no human
+// realm's); with its helpers stood in by recorders (vi.spyOn on each one's module: the calls from other files), what it
+// hands them (Safe Start asked of the game and the turn played, first; the relations through the context, creeds,
+// strengths and the assessment from the state; a peace offered only by that rival's overture to that bot, last turn);
+// then what a whole turn can't stage: a declaration from a seat that is not a realm's whole number, war on a bot seat
+// the save lacks, a war found after the merge under Safe Start (no grudge, but once it ends), a gap in the realms'
+// list, a bot's rivals missing from the context, the rivals read from the context not the realm's record, realms of no
+// creed and a claim, a claim naming no one, a game with no turn counter (a truce dated 0), a truce's date kept and
+// renewed, no line written; a game of no realms' or characters' list, a seat's declarations of none, a truce dated 0
+// holding (P1-10b44). Properties (fast-check): only bots' declarations are written, each a Treat or a war, toward a
+// realm met when the turn began that stands in the game, never itself; never war on a foe or a Treat to an ally; a
+// Treat to a realm held in a grudge when the bot declared only under a truce; every human realm's war on a bot it has
+// met remembered once, after the grudges held; under Safe Start nothing at all. Planted faults: in the PRs (P1-08l1;
+// B-17h3, the grudge's record)
 import fc from 'fast-check';
 import { describe, expect, test, vi, type MockInstance } from 'vitest';
 import {
   BOT_DIPLOMACY,
   BOT_DIPLOMACY_CASES,
   LANDS,
+  THE_GRUDGES_RECORD,
+  beaten,
   claim,
   conceded,
   creed,
@@ -43,6 +47,7 @@ import {
   directCase,
   grudge,
   landless,
+  overtureLastTurn,
   ready,
   realm,
   relate,
@@ -91,6 +96,11 @@ const theBotsWar = await import('../../src/engine/bots/war.ts');
 const botDiplomacy = (tc: unknown) => {
   (theBotsDiplomacy.botDiplomacyTreatsAndWarsByAlignmentTheGrudgeAndAReckoningClaim as (t: unknown) => void)(tc);
 };
+/** The bots' declarations, then the grudge's record, as resolveTurn calls them (B-17h3). */
+const theBotsDeclareThenRememberTheGrudges = (tc: unknown) => {
+  botDiplomacy(tc);
+  (theBotsDiplomacy.theBotsRememberEachHumanRealmsWarOnThemOnceTheyHaveDeclared as (t: unknown) => void)(tc);
+};
 const json = (v: unknown): unknown => JSON.parse(JSON.stringify(v ?? null));
 
 const NOTHING: BotDiplomacyCase = {
@@ -107,7 +117,8 @@ const fresh = (more: (b: Board) => Staged) => {
 };
 const declarations = (tc: Raw) => json(tc['diploDeclarations']) as Declarations;
 
-/** The cases a direct call can stage, by part (those about the second declarations after the phases need a turn). */
+/** The cases a direct call can stage, by part (those that read what the phases leave, before diplomacy is resolved,
+ *  need a turn). */
 const DIRECT_CASES = BOT_DIPLOMACY_CASES.map(
   ([part, cases]) => [part, cases.filter((c) => !c.wholeTurnOnly)] as const,
 ).filter(([, cases]) => cases.length > 0);
@@ -169,6 +180,14 @@ const THE_FUNCTIONS_STOOD_IN = {
       BOT_DIPLOMACY,
       theBotsDiplomacy.botDiplomacyTreatsAndWarsByAlignmentTheGrudgeAndAReckoningClaim,
       vi.spyOn(theBotsDiplomacy, 'botDiplomacyTreatsAndWarsByAlignmentTheGrudgeAndAReckoningClaim'),
+      calls,
+      instead,
+    ),
+  [THE_GRUDGES_RECORD]: (calls: Call[], instead?: Fn) =>
+    recordEachCall(
+      THE_GRUDGES_RECORD,
+      theBotsDiplomacy.theBotsRememberEachHumanRealmsWarOnThemOnceTheyHaveDeclared,
+      vi.spyOn(theBotsDiplomacy, 'theBotsRememberEachHumanRealmsWarOnThemOnceTheyHaveDeclared'),
       calls,
       instead,
     ),
@@ -260,7 +279,7 @@ const playWith = (b: Board, s: Staged) => {
 };
 
 describe('Where resolveTurn calls it', () => {
-  test('twice, with the turn’s context: between the research choices and war without warning, and between the stages after the phases and diplomacy', () => {
+  test('once, with the turn’s context, between the research choices and war without warning; the grudge’s record between the stages after the phases and diplomacy', () => {
     const b = board(engine, world, 0);
     const s = stageCase(b, { ...NOTHING, stage: () => ({ bots: [1] }) });
     const names: AFunctionStoodIn[] = [
@@ -270,6 +289,7 @@ describe('Where resolveTurn calls it', () => {
       WAR_WITHOUT_WARNING,
       FIRST_PHASE,
       AFTER_THE_PHASES,
+      THE_GRUDGES_RECORD,
       DIPLOMACY,
     ];
     const calls = standIn(names, () => {
@@ -283,10 +303,10 @@ describe('Where resolveTurn calls it', () => {
       WAR_WITHOUT_WARNING,
       FIRST_PHASE,
       AFTER_THE_PHASES,
-      BOT_DIPLOMACY,
+      THE_GRUDGES_RECORD,
       DIPLOMACY,
     ]);
-    const mine = calls.filter((c) => c.fn === BOT_DIPLOMACY);
+    const mine = calls.filter((c) => c.fn === BOT_DIPLOMACY || c.fn === THE_GRUDGES_RECORD);
     const tc = must(calls[0], 'the merge').args[0];
     expect(mine.map((c) => c.args.length)).toEqual([1, 1]);
     expect(mine.every((c) => c.args[0] === tc)).toBe(true);
@@ -325,7 +345,7 @@ describe('Where resolveTurn calls it', () => {
         },
       },
     );
-    expect(seen).toEqual([{ 1: [2, 0], 2: [0] }, [{ 1: [2, 0], 2: [0] }, false], [{ 1: [2, 0], 2: [0] }, false]]);
+    expect(seen).toEqual([{ 1: [2, 0], 2: [0] }, [{ 1: [2, 0], 2: [0] }, false]]);
   });
   test('a human realm’s rivals are not among them', () => {
     const b = board(engine, world, 0);
@@ -338,7 +358,7 @@ describe('Where resolveTurn calls it', () => {
       },
       { [BOT_DIPLOMACY]: (tc: unknown) => seen.push(Object.keys((tc as Raw)['_botEncounteredAtStart'] as Raw)) },
     );
-    expect(seen).toEqual([['2'], ['2']]);
+    expect(seen).toEqual([['2']]);
   });
 });
 
@@ -383,12 +403,14 @@ describe('What it hands the helpers it calls', () => {
       [1, 2, { offeredPeace: false }],
     ]);
   });
-  test('the assessment is told a peace was offered only by a Treat from that rival to that bot', () => {
+  test('the assessment is told a peace was offered only by an overture of peace from that rival to that bot, last turn', () => {
     const { tc } = fresh((bb) => {
       relate(bb, { '0-1': 'enemy', '1-2': 'enemy' });
       creed(bb, 0, 'Evil');
       creed(bb, 2, 'Evil');
-      return { bots: [1], sends: { 0: { diplomacy: { 2: 'treat' } }, 2: { diplomacy: { 1: 'treat' } } } };
+      overtureLastTurn(bb, 2, 0, 'peace');
+      overtureLastTurn(bb, 1, 2, 'peace');
+      return { bots: [1] };
     });
     const calls = standIn(
       ['botWarAssess'],
@@ -425,20 +447,32 @@ describe('What a whole turn can’t stage', () => {
     const { b, tc } = fresh(() => ({ bots: [1] }));
     (tc['diploDeclarations'] as Raw)['x'] = { 1: 'enemy' };
     (tc['diploDeclarations'] as Raw)['0.5'] = { 1: 'enemy' };
-    botDiplomacy(tc);
+    theBotsDeclareThenRememberTheGrudges(tc);
     expect(realm(b, 1)['botGrudges']).toBeUndefined();
   });
   test('a declaration of war on a bot seat the save lacks records nothing', () => {
     const { b, tc } = fresh(() => ({ bots: [1, 5] }));
     (tc['diploDeclarations'] as Raw)['0'] = { 5: 'enemy' };
-    botDiplomacy(tc);
+    theBotsDeclareThenRememberTheGrudges(tc);
     expect(b.G.players.map((p) => (p as Raw)['botGrudges'] ?? null)).toEqual([null, null, null]);
   });
   test('a declaration of war on a human realm records no grudge, even from another human realm', () => {
     const { b, tc } = fresh(() => ({ bots: [1] }));
     (tc['diploDeclarations'] as Raw)['0'] = { 2: 'enemy' };
-    botDiplomacy(tc);
+    theBotsDeclareThenRememberTheGrudges(tc);
     expect(realm(b, 2)['botGrudges']).toBeUndefined();
+  });
+  test('under Safe Start a war on a bot found in the declarations after the merge leaves no grudge; once it ends, one', () => {
+    const grudgesFrom = (locked: boolean) => {
+      const { b, tc } = fresh((bb) => {
+        if (locked) safeStart(bb);
+        return { bots: [1] };
+      });
+      (tc['diploDeclarations'] as Raw)['2'] = { 1: 'enemy' };
+      theBotsDeclareThenRememberTheGrudges(tc);
+      return realm(b, 1)['botGrudges'] ?? null;
+    };
+    expect([grudgesFrom(true), grudgesFrom(false)]).toEqual([null, [2]]);
   });
   test('a bot seat the save lacks declares nothing and stops nothing', () => {
     const { tc } = fresh((bb) => {
@@ -560,7 +594,7 @@ describe('What a whole turn can’t stage', () => {
   // P1-10b44: what the typed function's guards meet, each pinned from the base
   const outcome = (tc: Raw) => {
     try {
-      botDiplomacy(tc);
+      theBotsDeclareThenRememberTheGrudges(tc);
       return declarations(tc);
     } catch (e) {
       return `throws ${String(e).split(':')[0] ?? ''}`;
@@ -585,7 +619,8 @@ describe('What a whole turn can’t stage', () => {
   test('a seat whose declarations are none records no grudge', () => {
     const { b, tc } = fresh(() => ({ bots: [1] }));
     (tc['diploDeclarations'] as Raw)['0'] = null;
-    expect(outcome(tc)).toEqual({ 0: null, 1: { 0: 'treat' }, 2: {} });
+    // the bot's Treat to realm 2 too, whatever 2's alliance with its foe (R-043, B-17k2)
+    expect(outcome(tc)).toEqual({ 0: null, 1: { 0: 'treat', 2: 'treat' }, 2: {} });
     expect(realm(b, 1)['botGrudges']).toBeUndefined();
   });
   test('a truce dated turn 0 still holds: the bot treats with the realm it holds a grudge against', () => {
@@ -657,6 +692,7 @@ const stageWorld = (w: WorldSpec) =>
       if (r.conceded) conceded(bb, pi);
       if (r.crownless) crownless(bb, pi);
       if (r.landless) landless(bb, pi);
+      if (r.crownless && r.landless) beaten(bb, pi); // as the last turn's end leaves such a realm (R-043, B-17k1)
     });
     if (w.claimBy >= 0) claim(bb, w.claimBy, [w.claimBy], bb.G.turn + 2, 50);
     const bots = w.realms.flatMap((r, pi) => (r.bot ? [pi] : []));
@@ -669,7 +705,8 @@ const stageWorld = (w: WorldSpec) =>
     );
     return { bots, sends };
   });
-/** Plays the function once on `w`, its strengths and assessments stood in as the world says; what it wrote. */
+/** Plays the function once on `w`, then the grudge's record, as resolveTurn does, its strengths and assessments stood in
+ *  as the world says; what they wrote. */
 const playWorld = (w: WorldSpec) => {
   const { b, tc, s } = stageWorld(w);
   const before = declarations(tc);
@@ -682,7 +719,7 @@ const playWorld = (w: WorldSpec) => {
   standIn(
     ['botOwnPower', 'botRivalPower', 'botWarAssess'],
     () => {
-      botDiplomacy(tc);
+      theBotsDeclareThenRememberTheGrudges(tc);
     },
     {
       botOwnPower: (_g, pi) => must(w.realms[pi as number], 'realm').own,
@@ -749,12 +786,12 @@ describe('Properties', () => {
       { seed: SEED, numRuns: 400 },
     );
   });
-  test('a Treat to a realm the bot holds a grudge against only while a truce holds', () => {
+  test('a Treat to a realm the bot held a grudge against when it declared only while a truce holds', () => {
     fc.assert(
       fc.property(worldSpec, (w) => {
         const r = playWorld(w);
         const wrong = written(r).filter(([pi, x, v]) => {
-          const held = ((realm(r.b, pi)['botGrudges'] as number[] | undefined) ?? []).includes(x);
+          const held = ((r.grudgesBefore[pi] as number[] | null) ?? []).includes(x);
           return v === 'treat' && held && r.truces[pi]?.[String(x)] == null;
         });
         expect(wrong).toEqual([]);

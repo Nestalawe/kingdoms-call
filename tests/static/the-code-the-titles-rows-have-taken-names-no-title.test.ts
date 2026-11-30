@@ -200,7 +200,7 @@ const TAKEN: readonly (readonly [file: string, fn: string, row: string])[] = [
     "B-06r, a chased title's specialist, the role whose work earns its row's deeds",
   ],
   [
-    'src/engine/bots/economy.ts',
+    'src/engine/bots/strategy.ts',
     'botCastLimit',
     "B-06r, the Warlock's cast (read by his holders' key before), to the minor titles' registry (orderValidity)",
   ],

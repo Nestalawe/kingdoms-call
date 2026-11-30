@@ -126,8 +126,9 @@ The other finished steps: [Phase 0, and P1-01 to P1-10](finished-steps-phase-0-a
 
 ## B-17: the bots' improvement machinery
 
-A group still open: its finished rows are Run A's (B-17a to f, l, m, q, r, s) and Run C's B-17n, p, t to ac and ao,
-built early as Run A's overflow. Its open rows are in [the backlog](the-b-17-group-the-bots-improvement-machinery.md#b-17-the-bots-improvement-machinery).
+A group still open: its finished rows are Run A's (B-17a to f, l, m, q, r, s), Run C's B-17n, p, t to ac and ao,
+built early as Run A's overflow, B-17ap, B-17ar, and Run B's parts as they finish. Its open rows are in
+[the backlog](the-b-17-group-the-bots-improvement-machinery.md#b-17-the-bots-improvement-machinery).
 
 - B-17a: #868 B-17's rows join the backlog, and the requirements take the maintainer's answers of 28 November
 - B-17b: #869 The bots keep a record of their choices, per realm and turn, outside the save
@@ -154,6 +155,17 @@ built early as Run A's overflow. Its open rows are in [the backlog](the-b-17-gro
 - B-17ac: #891 The bots' weights can differ by alignment; each alignment's copy is today's
 - The fix Run A found on the way, its known-defect row deleted: #892 The ability count reads the Terror doctrine's lines and righteous defence's own
 - B-17y: #893 The bots' inline judgement numbers in spellcraft.ts move into the weights file
+- B-17ap: #896 The ability count counts only an order that takes effect
+- B-17ar: #921 Run B's plan: the bots read only what their realm sees (its rows in parts, the answers of 30 November in their homes, KD-565 to KD-570)
+- B-17g: #922 The bots plan whom to face from their own realm's report (a hero cloaked last turn is out of their plan)
+- B-17h1: #924 The bots plan their treaties from their own realm's report (a peace offered with this turn's orders waits for next turn's report)
+- B-17h3: #925 A bot's grudge begins the turn after a king declares war on it (and the bots declare once a turn, not again after the phases)
+- B-17i1: #926 The bots weigh a rival's gold and discoveries from their own realm's report (a treasury only from the Vaultkeeper's board, and no rival realm's discoveries)
+- B-17i2: #927 The bots judge a rival's heroes from their own realm's report (his skills as spied or assumed, at full health with no temper and the automatic plan, his Druid and items only as spied, and no standings before turn 5)
+- B-17j1: #928 The bots plan their routes on their own realm's map (a province the realm has never seen is not crossed; one it remembers, as it last saw it)
+- B-17k1: #929 The bots plan from their realm's last report of a rival hero (where it last placed him and his host then; fallen once it has word; a rival beaten by its mark)
+- B-17k2: #930 The bots plan their wars and treaties from their own realm's diplomacy (no account of two other realms' alliances and wars, as a maintainer answered on 30 November)
+- B-17k3: #931 Each bot plans from its own realm's notes (an ally's notes on a realm it is at war with are not copied in, and an ally's battles out of its own sight are not heard, as a maintainer answered on 30 November)
 
 ## The other new items
 

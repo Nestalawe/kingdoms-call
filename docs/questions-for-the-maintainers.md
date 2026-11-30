@@ -107,3 +107,111 @@ the turn cuts a hero's wage for Inspiring Leadership, Loyal Retainers and Mercen
 turn" with (1), and "2g/turn" with (2).
 
 *Touches:* R-175
+
+## 184. The bots' diplomacy row (B-17h2) leads an Orcish Undead realm into KD-483: fix KD-483 first, or excuse it?
+
+Found on 2026-11-30 (building B-17h2). *Unlocks:* B-17h2. In one matrix game its play leads an Orcish Undead realm
+with War Chants to fight with zeal (KD-483), and the ability check, which says Undead zeal never happens, fails.
+
+1. **Fix KD-483 first.** A maintainer says whether R-030 or War Chants gives way; then B-17h2. Right, but slower.
+2. **The check names KD-483 as its one known exception** until it is fixed. B-17h2 goes ahead now.
+3. **Undead zeal leaves the check's list.** Nothing guards the rule any more.
+
+*Assessment:* (1) if the answer is quick, else (2). *Example:* the Undead Orcs of Duskhollow hold War Chants; their
+column meets a rival a turn earlier, and that battle is fought at ×1.3.
+
+*Touches:* R-030, R-043
+
+## 185. A row that reshapes play leaves a rare ability in no game, and the check stops it: add a scenario for it?
+
+Found on 2026-11-30 (building B-17j2). *Unlocks:* B-17j2. Its play changes all 60 games, and in set B "an undead
+hero is undead in personal combat" is then met in no game (1 of 31 before). Nothing about the ability changed.
+
+1. **B-17j2 waits (as built).** Any reshaping row can meet this luck.
+2. **A named scenario for each ability met in only one or two games,** so the check no longer hangs on the matrix's
+   luck; then B-17j2. The check's list only shrinks, so this needs a maintainer's word.
+
+*Assessment:* (2): it makes the check sure, not lucky. *Example:* Lord Hollin's undead champion duels a hero in a
+fixed scenario every run, whatever the matrix's games do.
+
+*Touches:* none
+
+## 186. The bots' marching row (B-17j3) meets KD-100 in a matrix game: fix KD-100 now, or wait for Phase 1's end?
+
+Found on 2026-11-30 (building B-17j3). *Unlocks:* B-17j3, and KD-165 and KD-519 behind it. In one game a garrison
+company keeps a battle's `_fromGarrison` mark in the save, and the save check stops the matrix. KD-100's fix waits
+for Phase 1's end (P1-04b).
+
+1. **KD-100 fixed now,** as its own row with a scenario first; then B-17j3. Lifts the wait for this one fault.
+2. **B-17j3 waits for Phase 1's end (as built).**
+
+*Assessment:* (1): any game can meet KD-100, and live games show it to the GM. *Example:* after a siege at Barrowmere,
+a company that rallied from the garrison keeps its mark, and the GM sees a save-check line.
+
+*Touches:* none
+
+## 187. A betrayed Evil or Undead computer realm: should it go to war over the betrayal?
+
+Found on 2026-11-30 (#925). *Unlocks:* a bots row, or none. The bot now holds its grudge from the next turn; by then
+the pair is Neutral (R-044), so the betrayal itself no longer starts a war (before: war the same turn).
+
+1. **Keep it (as built).** It never offers the betrayer a treaty again; war only if its war assessment says so.
+2. **A later bots row** lets it declare war on the betrayer from the next turn.
+
+*Assessment:* (1), unless the betrayal should be answered. *Example:* the Ashen Throne's ally breaks with it in turn 9;
+in turn 10 it bears the grudge, and marches only if the war seems worth it.
+
+*Touches:* R-044, R-043
+
+## 188. A rival hero the bots know nothing of: 20 hit points, or a fresh hero's 15?
+
+Found on 2026-11-30 (#927). *Unlocks:* one figure in the bots' duel forecasts. A hero is made with 15.
+
+1. **20 (as built).** The bots plan a little more warily against an unknown hero.
+2. **15.** The bots plan as if he were fresh.
+
+*Assessment:* (2): a fresh hero's figure; either is the bots' judgement, not a rule. *Example:* Lady Vessa
+meets an unknown rival hero; she forecasts the duel as if he had 15 hit points.
+
+*Touches:* R-194, R-043
+
+## 189. Should a computer realm that holds the Loremaster count a met rival's discoveries?
+
+Found on 2026-11-30 (#926). *Unlocks:* a bots row, or none. The Loremaster's board shows its holder each met rival's
+discoveries, as the Vaultkeeper's shows their gold, and the bots count the gold.
+
+1. **No (as built).** No computer realm counts a rival's discoveries.
+2. **Yes, a later bots row.** Its holder weighs a rival by the discoveries the board shows.
+
+*Assessment:* (2) in a later bots row: a player holding the title knows it. *Example:* Mordrin holds the
+Loremaster and sees Solmere's four discoveries; with (2) his bots weigh Solmere's armies by them.
+
+*Touches:* R-003, R-043
+
+## 190. May a realm consecrate a sea province it holds?
+
+Found on 2026-11-30 (#933). *Unlocks:* whether holy ground can lie at sea. The Consecrate order refuses no sea
+province of the realm, and a computer king now consecrates one where he stands; the rulebook says "a province you
+hold".
+
+1. **Yes (as built).** The order allows it, and the bots follow the order.
+2. **No.** A rule change: the order refuses a sea province.
+
+*Assessment:* (1): the rulebook's words allow it, and no report changes. *Example:* the Divine king of Solmere, on his
+fleet in the Pale Strait his realm holds, consecrates the strait.
+
+*Touches:* R-045
+
+## 191. The bots' battle-estimate row (KD-466) meets KD-569 in R-043's test: fix the test first, or wait?
+
+Found on 2026-12-01 (building KD-466). *Unlocks:* KD-466. In 1 of 300 plans, a computer admiral watches against a hero
+his spy saw last turn, which R-043 allows; R-043's test changes that hero and counts the change, because its view of
+the realm drops last turn's spied provinces (KD-569). Counting them: 0 of 300.
+
+1. **KD-569 fixed first,** a test-only row; then KD-466.
+2. **KD-466 waits.**
+
+*Assessment:* (1): the test is stricter than the ruling. *Example:* Lord Bram's spy saw a rival hero in the Grey Fen
+last turn; his admiral may still guard against him this turn.
+
+*Touches:* R-043

@@ -1,7 +1,4 @@
-import {
-  invisibilityWouldHideTheHeroNow,
-  theHerosInvisibilityHidesHimNow,
-} from '../rules-on-plain-values/whether-a-heros-invisibility-hides-him-now.ts';
+import { invisibilityWouldHideTheHeroNow } from '../rules-on-plain-values/whether-a-heros-invisibility-hides-him-now.ts';
 import { THE_STATES_TWO_REALMS_STAND_IN } from '../../content/the-relations-between-two-realms-the-three-states-a-pair-stands-in-and-the-treat-declaration.ts';
 import { THE_HERO_ORDERS } from '../../content/the-hero-orders-their-keys-the-names-the-turn-reads-them-by-and-their-tiers.ts';
 import {
@@ -18,7 +15,13 @@ import { aRealmOfThisCreedMayGiveTheAlignmentOrder } from '../rules-on-plain-val
 import { ARMY_SPEED_MASTER, SKILL_LABELS } from '../army-tables.ts';
 import { unitBaseStrength } from '../rules-on-plain-values/unit-types-and-base-strength.ts';
 import { heroHireWage } from '../rules-on-plain-values/alignments-and-a-wandering-heros-hire-wage.ts';
+import { doARealmsDiscoveriesWaiveTheHiringBan } from '../rules/the-registry-of-discovery-effects.ts';
 import { wildHuntPrice } from '../items/tiers-and-hoards.ts';
+import { whyAKingMayNotConsecrateAProvince } from '../rules-on-plain-values/the-company-a-call-to-arms-musters-a-blood-offerings-companies-and-a-consecrations-checks.ts';
+import { theConsecrationsAKingMayHold } from '../heroes/fame-and-consecration.ts';
+import { theCorpseCartersPriceForARealm } from '../realms/the-corpse-carters-price-for-a-realm.ts';
+import { homeProvinceIdFor } from '../grand-design.ts';
+import { getNeighborsP } from '../world/map-helpers.ts';
 import { consecratedIds } from '../world/the-marks-on-a-province-consecrated-ground-terror-and-enslave.ts';
 import { getFlyCapability } from '../rules-on-plain-values/units-that-fly-sail-or-can-be-carried-through-the-air.ts';
 import { itemSlot, itemUsableBy } from '../rules-on-plain-values/items-slots-races-and-who-may-use-them.ts';
@@ -44,6 +47,7 @@ import {
   botRelationRaw,
   botSees,
   botSeesChar,
+  theRealmHasWordThatTheHeroFell,
   botTargetDefence,
   botTurnCache,
   botVisibleCharsIn,
@@ -345,7 +349,7 @@ export function botInfiltrateTarget(G: GameState, pi: number, c: Character, scho
     if (b.owner != null && !enemyLand) continue; // never an ally's or a at-peace crown's land
     if (school === 'necromancy' && !gravesKnown(X)) continue; // no dead here that this realm knows of
     if (!botProvUndefended(G, X, pi)) continue;
-    const d = X.id === from.id ? 0 : botPathLenAny(G, from, X.id, range);
+    const d = X.id === from.id ? 0 : botPathLenAny(G, pi, from, X.id, range);
     if (d == null) continue;
     let depth = 0;
     for (let i = 0; i < 6; i++) {
@@ -378,7 +382,7 @@ export function botInfiltrateOrders(
   const tgt = botInfiltrateTarget(G, pi, c, school, range);
   if (!tgt) return null;
   const spell = school === 'necromancy' ? theNameOfTheSpell('skeletal-armies') : theNameOfTheSpell('elemental-summon');
-  const path = tgt.d > 0 ? (botPathAny(G, P, tgt.P.id, range) ?? []) : [];
+  const path = tgt.d > 0 ? (botPathAny(G, pi, P, tgt.P.id, range) ?? []) : [];
   if (tgt.d > 0 && path.length !== tgt.d) return null; // could not reconstruct the walk
   if (pre.length + path.length >= THE_ORDERS_A_HERO_GIVES_IN_A_SEASON) return null; // no phase left to cast in
   const mv = path.map((d) => botMoveOrder(d, 'Infiltrate ' + tgt.P.name));
@@ -393,40 +397,41 @@ export function botInfiltrateOrders(
 // Until now no bot ever used its alignment's signature order. Each helper returns a pre-order (or null)
 // for the character standing in `P`, spending through the turn ledger where gold is involved. One
 // signature pre-order per character per turn; the engine's own once-per-turn rules still apply.
+/** May the bot's king consecrate X, the province he would stand in? The Consecrate order's own checks
+ *  (whyAKingMayNotConsecrateAProvince) on the facts the turn hands them: his realm's province, out of its home marches,
+ *  not consecrated already and beside no consecrated province, and fewer held than his White and his realm's
+ *  discoveries allow (theConsecrationsAKingMayHold: Holy Sites' +1). Every fact is his own realm's. */
 export function botConsecrateOK(G: GameState, pi: number, c: Character, X: Province | null | undefined) {
   const pl = theRealmsOf(G)[pi];
-  // a realm of Consecrate's creed (its row, P1-19bb7)
-  if (
-    !aRealmOfThisCreedMayGiveTheAlignmentOrder(THE_ALIGNMENT_ORDERS.consecrate, pl?.alignment) ||
-    !c.isKing ||
-    X?.owner !== pi ||
-    X.terrain === 'sea'
-  )
+  // a realm of Consecrate's creed (its row, P1-19bb7), and its king
+  if (!X || !aRealmOfThisCreedMayGiveTheAlignmentOrder(THE_ALIGNMENT_ORDERS.consecrate, pl?.alignment) || !c.isKing)
     return false;
-  const home = botHomeId(G, pi);
-  if (X.id === home) return false;
-  const H = home != null ? G.world.provinces[home] : null;
-  if (H) {
-    for (let i = 0; i < 6; i++) {
-      const N = botNeighbourProv(G, H, i);
-      if (N?.id === X.id) return false;
-    }
-  }
-  const list = consecratedIds(pl);
-  if (list.includes(X.id)) return false;
-  for (let i = 0; i < 6; i++) {
-    const N = botNeighbourProv(G, X, i);
-    if (N && list.includes(N.id)) return false;
-  }
-  return list.length < (Number(asItsGuardReadsIt(c.skills)?.white) || 0);
+  const theProvincesBeside = (p: Province) =>
+    getNeighborsP(p, G.world.cols, G.world.rows, G.world.provinces).map((x) => x.id);
+  return (
+    whyAKingMayNotConsecrateAProvince({
+      theProvinceId: X.id,
+      itIsHisRealms: X.owner === pi,
+      theHomeMarches: () => {
+        const theHomeId = homeProvinceIdFor(G, pi);
+        const theHome = theHomeId != null ? G.world.provinces[theHomeId] : null;
+        return { theHomeId, theProvincesBesideIt: theHome ? theProvincesBeside(theHome) : [] };
+      },
+      theConsecrated: () => consecratedIds(pl),
+      theProvincesBesideIt: () => theProvincesBeside(X),
+      theConsecrationsHeMayHold: () => theConsecrationsAKingMayHold(c, pl),
+    }).refused === null
+  );
 }
-// The richest consecratable owned province within `maxD` hops of the king (through own land). {X,d} or null.
+// The richest consecratable owned province within `maxD` hops of the king through his realm's land, or the sea province
+// he stands in (a land column can't march into the sea, so a sea province is a target only where he is). {X,d} or null.
 export function botConsecrateTarget(G: GameState, pi: number, c: Character, maxD: number) {
   const P = G.world.provinces[c.location];
   if (!P) return null;
   let best: { readonly X: Province; readonly d: number; readonly sc: number } | null = null;
   for (const X of theProvincesOf(G)) {
     if (!X || !botConsecrateOK(G, pi, c, X)) continue;
+    if (X.terrain === 'sea' && X.id !== P.id) continue;
     const d = X.id === P.id ? 0 : botPathLen(G, pi, P, X.id, false);
     if (d == null || d > maxD) continue;
     const sc =
@@ -483,10 +488,10 @@ export function botSignaturePre(
   }
   // Druidic and Evil: no signature order since 2026-10-12 (Toby item 22: Awaken the Wild and Call from the Pit removed).
   if (aRealmOfThisCreedMayGiveTheAlignmentOrder(THE_ALIGNMENT_ORDERS['harvest-the-field'], pl.alignment)) {
-    // HARVEST THE FIELD: raise a grave for 2g (a necromancer keeps it)
+    // HARVEST THE FIELD: raise a grave at the corpse-carters' price (a necromancer keeps it)
     if ((Number(sk.necromancy) || 0) < 1 || !botSees(G, pi, P.id) || !(asItsGuardReadsIt(P.battleGraves) ?? []).length)
       return null;
-    const thePrice = THE_ALIGNMENT_ORDERS['harvest-the-field'].theNumbers.thePrice.value;
+    const thePrice = theCorpseCartersPriceForARealm(pl); // the order's price: its row's, less Corpse-Carters' cut
     if (L.budget < thePrice) return null;
     L.budget -= thePrice;
     L.upkeep += 1;
@@ -510,7 +515,7 @@ export function botSignaturePre(
         if (h.location === c.location) continue; // a plain Hire does that
         const X = G.world.provinces[h.location];
         if (!X || !(X.owner === pi || (asItsGuardReadsIt(X.visitedBy) ?? []).includes(pi))) continue; // the engine's own Broker visibility
-        const w = heroHireWage(pl.alignment, h.alignment, false, h);
+        const w = heroHireWage(pl.alignment, h.alignment, doARealmsDiscoveriesWaiveTheHiringBan(pl), h);
         if (w == null || L.budget < w) continue;
         const itsSkills: Character['skills'] = asItsGuardReadsIt(h.skills) ?? {};
         const v =
@@ -892,7 +897,7 @@ export function botRememberedHostAt(G: GameState, pi: number, provId: number, on
       return;
     if (onlyOf != null && r.player !== onlyOf) return;
     const e = theCharactersOf(G).find((x) => x?.id === +k);
-    if (!e?.alive) return;
+    if (!e || theRealmHasWordThatTheHeroFell(G, pi, e.id)) return; // dead only as the realm knows (R-043, B-17k1)
     if (botSeesChar(G, pi, e)) return; // visible hosts are counted by the scorer itself
     units += r.units;
     strength += r.strength;
@@ -1656,7 +1661,6 @@ export function botMasteryPre(
           e.player !== pi &&
           !theUnitsWithGapsOf(e).length &&
           botRelationRaw(G, pi, e.player) === THE_STATES_TWO_REALMS_STAND_IN.atWar &&
-          !theHerosInvisibilityHidesHimNow(e, G.turn) &&
           (!e.isKing || c.isKing),
       )
       .sort((a, b) => (b.isKing ? 1 : 0) - (a.isKing ? 1 : 0))[0];
@@ -1722,16 +1726,21 @@ export function botDuelStance(G: GameState, pi: number, c: Character, duelSim: A
   let win: number | null = null,
     felled = 0;
   for (const e of theCharactersOf(G)) {
+    if (!e) continue;
+    const seen = botSeesChar(G, pi, e);
+    const r = I.generals[e.id];
+    // R-043 (B-17k1): a general in sight by his host; one out of it by the realm's note (a host then, no word of his death)
+    const aGeneralAsTheRealmKnowsHim = seen
+      ? theUnitsWithGapsOf(e).length > 0
+      : r != null && r.units > 0 && !theRealmHasWordThatTheHeroFell(G, pi, e.id);
     if (!(
-      e?.alive &&
+      aGeneralAsTheRealmKnowsHim &&
       e.player != null &&
       e.player !== pi &&
-      theUnitsWithGapsOf(e).length &&
       botRelationRaw(G, pi, e.player) === THE_STATES_TWO_REALMS_STAND_IN.atWar
     ))
       continue;
-    const r = I.generals[e.id];
-    const loc = botSeesChar(G, pi, e)
+    const loc = seen
       ? e.location
       : r && (G.turn || 0) - r.turn <= theDuels.theTurnsAnEnemyGeneralsPlacingStillCountsAsNear
         ? r.provId

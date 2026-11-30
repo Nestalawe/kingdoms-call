@@ -206,6 +206,10 @@ export const THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION = {
     theTacticalTheBotsAssumeOfARivalsHeroByDefault: 2,
     theElementalTheBotsAssumeOfARivalsHeroByDefault: 2,
     theMostTurnsAgoAFigureForARivalsHeroSkillsStaysInUse: 8,
+    /** B-17i2 (R-043): no report shows a rival hero's hit points, so the bots' copy of him is at full health at this
+     *  figure, the bots' judgement: above the 15 a fresh hero is made with, so that a bot does not count on an unknown
+     *  rival being fresh (the figure a hero's most was taken as when none was written, before R-194 removed it). */
+    theHitPointsTheBotsAssumeOfARivalsHero: 20,
   },
   /** The specialists a realm's court wants, by role: how many of each (botSpecialistRoles, bots/specialists.ts) and how many heroes it keeps free of them. */
   specialistsWanted: {
@@ -491,8 +495,6 @@ export const THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION = {
     theFlatBonusAHostOfThatSizeGivesItsGeneral: 8,
     theTimesTheShareOfUnitsOfAGeneralsOwnRaceCountsInHisWorth: 4,
     theTimesTheShareOfUnitsOfARivalRaceCountsAgainstAGeneralsWorth: 6,
-    theNecromancyLevelFromWhichAKingLeadingSkeletonsGainsInWorth: 1,
-    theShareOfSkeletonsAKingMustLeadToGainTheNecromancyBonus: 0.5,
     theWorthAKingOfNecromancyLeadingSkeletonsGainsAsAGeneral: 10,
   },
   /** Who leads a realm's hosts and who is posted as admiral, flying general or defender (botRoles, bots/strategy.ts). */
@@ -664,7 +666,6 @@ export const THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION = {
     theMarginUsedWhenARealmsAttackMarginIsNotSet: 1.2,
     theLeastPrizeHopsFromWhichAProvinceTwoAwayFromTheBorderCounts: 2,
     theMostTurnsAgoABattleLostByARivalCountsAsAnOpportunity: 3,
-    theMostTurnsAgoARivalsKingWasCrownedForItToCountAsAnOpportunity: 4,
     theMostTurnsAgoAHostOfARivalWasPlacedFarFromHomeForItToCountAsAnOpportunity: 2,
     theAlignmentDistanceBeyondWhichEachStepTakesOffTheBar: 2,
     theMixOfARealmsPlaceInItsFixedLeanTowardsWar: 37,

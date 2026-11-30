@@ -23,6 +23,12 @@ import {
   type AUnitAsTheDiscoveriesReadIt,
 } from './rules-on-plain-values/units-a-discoverys-effect-reaches-by-type-class-race-and-quality.ts';
 import { aHerosWageAfterTheCutsAndTheCeilings } from './rules-on-plain-values/a-wage-after-each-cut-and-ceiling-a-realms-discoveries-make.ts';
+import {
+  aCompanyIsABeastADruidHalves,
+  thePriceADruidPaysForABeast,
+} from './rules-on-plain-values/the-chance-a-practice-alone-raises-a-skill-and-the-price-and-wage-a-druid-or-a-host-leader-cuts.ts';
+import { thePriceOfACompanyOfAType } from './rules-on-plain-values/the-price-of-a-company-of-a-type-and-the-wage-a-company-draws-before-its-cuts.ts';
+import { perkTier } from './titles/perks.ts';
 import { gdActiveFor, homeFounderOf } from './grand-design.ts';
 import { getNeighborsP } from './world/map-helpers.ts';
 import type { TurnContext } from './turn/context.ts';
@@ -266,6 +272,19 @@ export function realmRecruitCost(
   // registry's since plan P1-19ae: "orderOutcome: a realm's discoveries cut a unit's price")
   const c = theUnitsPriceARealmsDiscoveriesLeave(pl, { theUnitsType: armyType }, Number(baseCost) || 2);
   return Math.max(1, c);
+}
+/** The price the Recruit Armies order charges for one company of a type: the type's price, cut by the realm's
+ *  discoveries (realmRecruitCost), then halved (rounded down) for a beast when the hero who gives the order holds
+ *  Druid 6. The order charges it, and the bots plan their recruits with it. */
+export function thePriceTheRecruitOrderChargesForACompany(
+  theRealm: ARealmAsTheDiscoveriesReadIt | null | undefined,
+  theRecruiter: Parameters<typeof perkTier>[0],
+  theType: string,
+): number {
+  const thePrice = realmRecruitCost(theRealm, theType, thePriceOfACompanyOfAType(theType));
+  return perkTier(theRecruiter, 'druid') > 0 && aCompanyIsABeastADruidHalves(theType)
+    ? thePriceADruidPaysForABeast(thePrice)
+    : thePrice;
 }
 
 // Spells available in encounters as CA tactic (subset of above)

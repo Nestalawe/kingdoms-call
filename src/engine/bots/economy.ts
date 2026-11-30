@@ -3,12 +3,13 @@ import { KC_UNIT_CLASS, SPELL_DEFS_P } from '../../content/kingdoms-call-data.ts
 import { SKILL_LABELS } from '../army-tables.ts';
 import { theBaseChanceAPracticeAloneRaisesASkill } from '../rules-on-plain-values/the-chance-a-practice-alone-raises-a-skill-and-the-price-and-wage-a-druid-or-a-host-leader-cuts.ts';
 import { heroHireWage } from '../rules-on-plain-values/alignments-and-a-wandering-heros-hire-wage.ts';
-import { effSkillOf } from '../heroes/skills-and-hp.ts';
+import { doARealmsDiscoveriesWaiveTheHiringBan } from '../rules/the-registry-of-discovery-effects.ts';
 import { UNIT_DRILL_BASE } from '../units/drill-and-spoils.ts';
 import { BOT_HEX_DIRS, BOT_SEA_ALL, botNeighbourProv } from './intel.ts';
 import { BOT_SPECIALIST_SKILLS } from './specialist-skills.ts';
 import {
   BOT_SPECIALIST_ROLES,
+  botCastLimit,
   botFieldRecruitTokens,
   botGarrisonOrder,
   botHireOrder,
@@ -21,9 +22,6 @@ import {
 } from './strategy.ts';
 import { BOT_SCHOOLS } from './schools.ts';
 import { botOrderLocs, botPickupOrder } from './missions.ts';
-import { skillLevel } from '../titles/perks.ts';
-import { actionSpellsAHeroMayCastInASchoolEachTurnWithTheCastsHisTitlesAdd } from '../rules-on-plain-values/spells-each-school-allows-a-turn-and-a-fight.ts';
-import { theCastsAHerosTitlesAddInHisBestSchool } from '../rules/the-registry-of-the-minor-titles-perks.ts';
 import { botPracticeFallback } from './spellcraft.ts';
 import { theNameOfTheSpell } from './the-name-of-a-spell-by-its-slug.ts';
 import { asItsGuardReadsIt } from '../rules-on-plain-values/a-guarded-value-read-as-it-is-and-a-skill-held-above-nothing.ts';
@@ -146,8 +144,9 @@ function theTallyOf(L: ABotRealmsLedger): TheBotLedgersTally {
 // automatically each turn ~line 11672), so there is no "tax" order — expanding already grows a
 // bot's income.
 //
-// SOLVENCY BY CONSTRUCTION: a unit's recruit cost is ALSO its per-turn upkeep/wage (see the note
-// above ARMY_COST_MASTER). So recruitment is gated on BOTH an upfront gold reserve AND an upkeep
+// SOLVENCY BY CONSTRUCTION: the chest pays a recruit's price (the Recruit Armies order's, which the realm's discoveries
+// and a Druid 6 recruiter's half for a beast can cut), and the upkeep ceiling counts its wage before its cuts (as
+// botUpkeep counts it). So recruitment is gated on BOTH an upfront gold reserve AND an upkeep
 // cap (total wages kept ≤ 90% of the bot's tax income). This ties army size to economic base — a
 // bot recruits more only as it expands — and prevents a wage spiral that would bankrupt it.
 // The economy's helpers (BOT_NAVAL_TYPES, botRecruitableTypes, botUpkeep, botTaxIncome, botAtWar, botMaxEnemyStack and
@@ -484,27 +483,6 @@ export function botDrillUseful(c: Character, S: string) {
       (S === 'naval' ? sea.has(a.type) : !sea.has(a.type)),
   );
 }
-// `practised`: Practice orders on this school earlier in the turn. Like the player's order form
-// (item 16, 2026-10-13), the limit assumes each one succeeds (+1 a time, training stops at 5).
-export function botCastLimit(G: GameState, c: Character, school: string, practised?: number) {
-  const raw = skillLevel(c, school),
-    pr = Number(practised) || 0;
-  const l = Number(
-    effSkillOf(
-      pr && raw < 5 ? { ...c, skills: { ...c.skills, [school]: Math.min(5, raw + pr) } } : c,
-      school,
-      asItsGuardReadsIt(G.characters) ?? [],
-    ),
-  ); // a hero's figure, a number (effSkillOf gives none only for no hero)
-  // the casts his minor titles add in his best school as he stands before the practice (the Warlock's): the Cast Spell
-  // order's rule (R-123), its casts the minor titles' registry's, by the holders worked out at the turn's start
-  return actionSpellsAHeroMayCastInASchoolEachTurnWithTheCastsHisTitlesAdd(
-    c,
-    school,
-    l,
-    theCastsAHerosTitlesAddInHisBestSchool((theTitle) => G._minorHolders?.[theTitle]?.charId === c.id),
-  );
-}
 export function runBotOrderHygiene(G: GameState, botIdxSet: ReadonlySet<number>) {
   const tally = typeof window !== 'undefined' && window.__botHyg ? window.__botHyg : null;
   botIdxSet.forEach((pi) => {
@@ -605,7 +583,12 @@ export function runBotOrderHygiene(G: GameState, botIdxSet: ReadonlySet<number>)
           bump('hireElsewhere');
           return;
         }
-        const w = heroHireWage(theAlignmentARealmReadsAs(P.alignment), h.alignment, false, h);
+        const w = heroHireWage(
+          theAlignmentARealmReadsAs(P.alignment),
+          h.alignment,
+          doARealmsDiscoveriesWaiveTheHiringBan(P),
+          h,
+        );
         if (w == null || gold < w) {
           dead.push([c, p]);
           bump('hireUnaffordable');

@@ -147,7 +147,10 @@ export function diplomacyResolutionOverturesPeaceAlliancesWarAndWarFrontWarnings
           if (_tp && !_mutual)
             (_tp._overturesIn ??= []).push({
               from,
-              kind: cur === THE_DIPLOMACY_LADDER.anOvertureIsOfPeaceWhenThePairIs ? 'peace' : 'alliance',
+              kind:
+                cur === THE_DIPLOMACY_LADDER.anOvertureIsOfPeaceWhenThePairIs
+                  ? THE_DIPLOMACY_LADDER.theOverturesKinds.ofPeace
+                  : THE_DIPLOMACY_LADDER.theOverturesKinds.ofAnAlliance,
             }); // still awaiting an answer
           emit(turnContext, {
             type: 'system',

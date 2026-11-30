@@ -336,6 +336,8 @@ const TheWeightsOfARivalsSkillsSchema = z.object({
   theElementalTheBotsAssumeOfARivalsHeroByDefault: z.number(),
   /** A figure held for a rival's hero's skills stays in use for this many turns, then the default is assumed. */
   theMostTurnsAgoAFigureForARivalsHeroSkillsStaysInUse: z.number(),
+  /** The hit points, and the most, of the bots' copy of a rival's hero (botAssumedChar, bots/strategy.ts). */
+  theHitPointsTheBotsAssumeOfARivalsHero: z.number(),
 });
 
 /** The specialists a realm's court wants, by role: how many of each (botSpecialistRoles, bots/specialists.ts) and how many heroes it keeps free of them. */
@@ -868,11 +870,7 @@ const TheWeightsOfStrategyGeneralshipSchema = z.object({
   theTimesTheShareOfUnitsOfAGeneralsOwnRaceCountsInHisWorth: z.number(),
   /** The share of his units who are of a race that rivals a general's own counts this many times against his worth. */
   theTimesTheShareOfUnitsOfARivalRaceCountsAgainstAGeneralsWorth: z.number(),
-  /** A king with Necromancy at this level or more, leading enough skeletons, gains the bonus of the weight after the next as a general. */
-  theNecromancyLevelFromWhichAKingLeadingSkeletonsGainsInWorth: z.number(),
-  /** A king of Necromancy gains the bonus of the next weight when at least this share of his units are skeletons. */
-  theShareOfSkeletonsAKingMustLeadToGainTheNecromancyBonus: z.number(),
-  /** A king of Necromancy leading enough skeletons gains this much worth as a general. */
+  /** A king whose host's fervour is greater under him than under any other commander (skeletal fervour: an Undead realm's host with any skeletal company) gains this much worth as a general. */
   theWorthAKingOfNecromancyLeadingSkeletonsGainsAsAGeneral: z.number(),
 });
 
@@ -1186,8 +1184,6 @@ const TheWeightsOfWarBarAndPrizeSchema = z.object({
   theLeastPrizeHopsFromWhichAProvinceTwoAwayFromTheBorderCounts: z.number(),
   /** A battle a rival lost at most this many turns ago counts as an opportunity against it. */
   theMostTurnsAgoABattleLostByARivalCountsAsAnOpportunity: z.number(),
-  /** A rival's king crowned at most this many turns ago counts as an opportunity against it. */
-  theMostTurnsAgoARivalsKingWasCrownedForItToCountAsAnOpportunity: z.number(),
   /** A rival's host placed far from its capital at most this many turns ago counts as an opportunity against it. */
   theMostTurnsAgoAHostOfARivalWasPlacedFarFromHomeForItToCountAsAnOpportunity: z.number(),
   /** Each step of alignment distance beyond this many steps takes the farStep off the bar for war. */

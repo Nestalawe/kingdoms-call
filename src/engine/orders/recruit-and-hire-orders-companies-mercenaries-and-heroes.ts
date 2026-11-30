@@ -29,20 +29,16 @@ import {
   heroHireWage,
   heroSkillWage,
 } from '../rules-on-plain-values/alignments-and-a-wandering-heros-hire-wage.ts';
-import {
-  aCompanyIsABeastADruidHalves,
-  thePriceADruidPaysForABeast,
-} from '../rules-on-plain-values/the-chance-a-practice-alone-raises-a-skill-and-the-price-and-wage-a-druid-or-a-host-leader-cuts.ts';
 import { grantMithrilTo } from '../personal-combat/helpers.ts';
 import { armyUnitName } from '../dice-and-army-names.ts';
-import { TM, creditBeastUnit, perkTier } from '../titles/perks.ts';
+import { TM, creditBeastUnit } from '../titles/perks.ts';
 import { orderCharRef } from '../heroes/charms-and-neutrals.ts';
 import {
   applyPendingSynthPlan,
   discRecruitQChance,
   theWonderServesTheRealm,
   isGarrisonUnitType,
-  realmRecruitCost,
+  thePriceTheRecruitOrderChargesForACompany,
 } from '../discoveries.ts';
 import {
   doARealmsDiscoveriesWaiveTheHiringBan,
@@ -442,10 +438,8 @@ export function resolveRecruitArmiesOrder(
     const limit = getRecruitLimit(turnContext, armyType, prov, c.player);
     const alreadyDone = Number(recruitedThisTurn[`${String(prov.id)}:${armyType}`]) || 0;
     const actualQty = Math.min(qty, limit - alreadyDone);
-    let _unitCost = realmRecruitCost(G.players[c.player], armyType, thePriceOfACompanyOfAType(armyType)); // sd16 + recruitCost discoveries
-    if (perkTier(c, 'druid') > 0 && aCompanyIsABeastADruidHalves(armyType))
-      _unitCost = thePriceADruidPaysForABeast(_unitCost); // DRUID L6: creatures/monsters cost half (rounded down)
-    const unitCost = _unitCost;
+    // sd16 + the recruitCost discoveries, then DRUID L6: creatures/monsters cost half (rounded down)
+    const unitCost = thePriceTheRecruitOrderChargesForACompany(G.players[c.player], c, armyType);
     const cost = actualQty * unitCost;
     if ((player.gold || 0) < totalCost + cost) {
       blocked.push({ kind: 'the treasury cannot pay for the unit', type: armyType, cost });

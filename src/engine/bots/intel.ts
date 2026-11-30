@@ -37,6 +37,7 @@ import {
   theSightContextOfARealm,
 } from '../sight/the-provinces-a-realm-has-in-sight-now-and-those-it-has-visited.ts';
 import { asItsGuardReadsIt } from '../rules-on-plain-values/a-guarded-value-read-as-it-is-and-a-skill-held-above-nothing.ts';
+import { theHerosInvisibilityHidesHimNow } from '../rules-on-plain-values/whether-a-heros-invisibility-hides-him-now.ts';
 import type { Character, GameState, Province } from '../../schemas/saved-game-state.ts';
 import type { TheWeightsOfABotVersion } from '../../schemas/the-weights-of-a-bot-version-each-kind-of-result-and-the-names-of-its-weights.ts';
 import type { ArmyInABattle } from '../army-tables.ts';
@@ -554,10 +555,24 @@ export function botScouted(G: GameState, pi: number, provId: number | null | und
 export function botKnows(G: GameState, pi: number, provId: number | null | undefined) {
   return provId != null && botIntel(G, pi).known.has(provId);
 }
-// One rule for "can this realm see that character", shared with the human report.
+/** Whether the realm has word that this hero has fallen (R-043, B-17k1), as its report's dead it knows of give it: his
+ *  id among its known dead (the deaths its heroes witnessed, the graves on its ground) while his grave still lies in
+ *  the graveyard. A hero back from the dead keeps his id on that list, but his grave is gone and the report no longer
+ *  shows him dead. A hero who died out of its sight is still alive to it, and its note on him stands until it learns of
+ *  his death or the note grows too old. */
+export function theRealmHasWordThatTheHeroFell(G: GameState, pi: number, heroId: number) {
+  return (
+    (asItsGuardReadsIt(G.players)?.[pi]?.knownDeadHeroIds ?? []).includes(heroId) &&
+    (asItsGuardReadsIt(G.heroGraveyard) ?? []).some((g) => asItsGuardReadsIt(g)?.id === heroId)
+  );
+}
+// One rule for "can this realm see that character", shared with the human report, read as the realm's last report
+// read it (R-043). The bots plan from the save, made before the reports raise an Invisibility cast in the turn just
+// played to the report's turn: so a hero cloaked last turn is hidden here as the report hides him.
 export function botSeesChar(G: GameState, pi: number, c: Character | null | undefined) {
   if (!c?.alive) return false;
   if (c.player === pi) return true;
+  if (theHerosInvisibilityHidesHimNow(c, G.turn - 1)) return false;
   try {
     return enemyCharVisibleTo(G, pi, c, botIntel(G, pi).ctx);
   } catch {
@@ -600,6 +615,42 @@ export function botBelief(G: GameState, pi: number, prov: Province | null | unde
       live: false,
     };
   return null;
+}
+// The map as the realm's own view gives it (R-043), for the bots' routes: each province's land or sea and its holder.
+// Live where the realm sees it now or it lies at its border (beside the realm's land the report shows it live; beside
+// only a hero of its, the report draws it from memory, the same unless its holder changed after the last snapshot);
+// the snapshot its memory keeps where it remembers it; a province it has visited and keeps no snapshot of, live (its
+// order forms give the land, and the view gives its holder). Never seen: `terrain` null and `owner` undefined, a blank
+// the routes don't cross. Built once a realm a turn, as botIntel is.
+// The land is the true one: Illusory Terrain fools only the map's "now" tiers today (R-141; the bots follow in P1-23i).
+export interface AProvinceOnTheRealmsMap {
+  readonly terrain: string | null;
+  /** The holder as the map shows it: null for land no one holds, undefined where never seen. */
+  readonly owner: number | null | undefined;
+}
+const theRealmsMapsThisTurn = new WeakMap<
+  object,
+  { readonly turn: number; readonly by: Partial<Record<number, readonly (AProvinceOnTheRealmsMap | undefined)[]>> }
+>();
+export function botMapAsKnown(G: GameState, pi: number): readonly (AProvinceOnTheRealmsMap | undefined)[] {
+  let per = theRealmsMapsThisTurn.get(G);
+  if (per?.turn !== G.turn) {
+    per = { turn: G.turn, by: {} };
+    theRealmsMapsThisTurn.set(G, per);
+  }
+  const drawnAlready = per.by[pi];
+  if (drawnAlready) return drawnAlready;
+  const I = botIntel(G, pi);
+  const map: (AProvinceOnTheRealmsMap | undefined)[] = [];
+  for (const p of asItsGuardReadsIt(G.world.provinces) ?? []) {
+    if (!asItsGuardReadsIt(p)) continue;
+    const m = I.mem[p.id];
+    if (I.sight.has(p.id) || I.border.has(p.id) || (I.visited.has(p.id) && !m))
+      map[p.id] = { terrain: p.terrain, owner: p.owner };
+    else map[p.id] = m ? { terrain: m.terrain, owner: m.owner } : { terrain: null, owner: undefined };
+  }
+  per.by[pi] = map;
+  return map;
 }
 // Owner as believed (live if scouted, else last seen). `undefined` = never seen this ground.
 export function botBelievedOwner(G: GameState, pi: number, prov: Province | null | undefined) {
@@ -697,20 +748,47 @@ export function botSkillsFor(
 // all honoured via druIdPenaltyMult). Since plan P1-19ah the bots ask the discoveries' registry's runners, as the
 // battles do ("strength: a realm's discoveries let a beast follow without its Druid", and "… weight the lines behind
 // the front"), handed the commander's realm (none for a realmless commander).
+// B-17i1 (R-043): weighed by another realm (`viewerPi`), a rival commander's realm counts as holding no discoveries:
+// no report tells a realm another's discoveries, but the Loremaster's board and a Spy's theft; the bots count none.
+/** The commander's realm as the discoveries' runners read it, as the viewer knows it: his own realm's, or any realm's
+ *  when no viewer is named; none for a rival's or a realmless commander. */
+function theCommandersRealmAsTheViewerKnowsItsDiscoveries(
+  G: TheStateAsTheEstimatesReadIt,
+  c: ACommanderAsTheEstimatesReadHim | null | undefined,
+  viewerPi: number | null | undefined,
+) {
+  if (c?.player == null || (viewerPi != null && c.player !== viewerPi)) return null;
+  return (G.players ?? [])[c.player];
+}
+// B-17i2 (R-043): weighed by another realm, a rival commander leads with his skills as the viewer's spies last told
+// them (else the assumed profile) and his items only when spied: no report shows a rival hero's Druid or his things.
+/** A commander as the viewer knows him: his own realm's (or anyone's, with no viewer named) as he is; a rival's with
+ *  the skills `botSkillsFor` gives, and no items unless the viewer's spies told it his skills. */
+function aCommanderAsTheViewerKnowsHim<C extends ACommanderAsTheEstimatesReadHim>(
+  G: TheStateAsTheEstimatesReadIt,
+  c: C,
+  viewerPi: number | null | undefined,
+): C {
+  if (viewerPi == null || c.player == null || c.player === viewerPi) return c;
+  const k = botKnownSkills(G, viewerPi, c);
+  return { ...c, skills: { ...(k ?? BOT_ASSUMED_SKILLS) }, items: k ? c.items : [] };
+}
 export function botEffForce(
   G: TheStateAsTheEstimatesReadIt,
   c: ACommanderAsTheEstimatesReadHim | null | undefined,
   armies: TheUnitsAsTheEstimatesWeighThem,
+  viewerPi: number | null | undefined,
 ) {
   if (!c) return botForceStrength(armies);
   const align = theAlignmentARealmReadsAs(c.player != null ? (G.players ?? [])[c.player]?.alignment : undefined);
-  const theRealm = c.player != null ? (G.players ?? [])[c.player] : null;
+  const theRealm = theCommandersRealmAsTheViewerKnowsItsDiscoveries(G, c, viewerPi);
+  const asKnown = aCommanderAsTheViewerKnowsHim(G, c, viewerPi);
   return (armies ?? c.armies ?? []).reduce((s, a) => {
     if (!a) return s;
     let m: number;
     try {
       m = druIdPenaltyMult(
-        c,
+        asKnown,
         a,
         align,
         aRealmsDiscoveriesLetABeastFollowWithoutItsDruid(theRealm, { theUnitsType: a.type }),
@@ -780,27 +858,34 @@ export function botRaceTerrainMult(
 // mirror, Wild Ferocity, was retired 2026-10-13), Undead skeletal fanaticism ×1.5 under the king / ×1.3 under
 // a hero, Good +10% defending its own land. Zeal itself is a roll and is left out, as before. Each factor is the
 // rule's, asked of the realm's alignment (P1-19bb8): the fervour that needs no roll, as the battles weigh it (savage
-// fury's and skeletal fervour's rows, the strongest counting), and Righteous Defence's (its row). The bot's own
-// conditions stay: no commander, no factor (a Good garrison's, KD-462); Righteous Defence on any defence, not only of
-// a province the realm owns (KD-434).
+// fury's and skeletal fervour's rows, the strongest counting; none with no commander), and Righteous Defence's (its
+// row) where both battles give it: to the realm defending a province it owns, a garrison too.
+// `defendingItsOwnProvince`: the host defends a province of `theRealm` (the commander's; a garrison's, its owner).
 export function botFervourMult(
   G: TheStateAsTheEstimatesReadIt,
   c: ACommanderAsTheEstimatesReadHim | null | undefined,
   armies: readonly (AUnitAsTheEstimatesWeighIt | null | undefined)[],
-  defending: boolean | null | undefined,
+  defendingItsOwnProvince: boolean | null | undefined,
+  theRealm: number | null | undefined = c?.player,
 ) {
-  if (c?.player == null) return 1;
-  const align = theAlignmentARealmReadsAs((G.players ?? [])[c.player]?.alignment);
   let m = 1;
-  m = Math.max(
-    m,
-    THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY['savage-fury'].theRunner(align, {
-      isItSeizedByZeal: false,
-      isItLedByTheKing: Boolean(c.isKing),
-      theForce: armies.flatMap((a) => (a ? [a] : [])),
-    }).theFactor,
-  );
-  if (defending) m *= THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY['righteous-defence'].theRunner(align) ?? 1;
+  if (c?.player != null)
+    m = Math.max(
+      m,
+      THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY['savage-fury'].theRunner(
+        theAlignmentARealmReadsAs((G.players ?? [])[c.player]?.alignment),
+        {
+          isItSeizedByZeal: false,
+          isItLedByTheKing: Boolean(c.isKing),
+          theForce: armies.flatMap((a) => (a ? [a] : [])),
+        },
+      ).theFactor,
+    );
+  if (defendingItsOwnProvince && theRealm != null)
+    m *=
+      THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY['righteous-defence'].theRunner(
+        theAlignmentARealmReadsAs((G.players ?? [])[theRealm]?.alignment),
+      ) ?? 1;
   return m;
 }
 // Its return type written for a typed caller (plan P1-10b32: drill-and-spoils.ts' bestNeutralMix): every path returns
@@ -815,19 +900,25 @@ export function botBattleForce(
         readonly defending?: boolean | undefined;
         readonly viewerPi?: number | null | undefined;
         readonly ownerPi?: number | null | undefined;
+        /** The realm that owns the province the host defends (none: unowned, or not given) */
+        readonly theOwnerOfTheProvinceItDefends?: number | null | undefined;
       }
     | null
     | undefined,
 ): number {
   opts = opts ?? {};
   const defending = !!opts.defending;
+  // the realm the host fights for (a garrison's: its owner's), and so whether it defends its own province
+  const theDefendingRealm = c ? c.player : opts.ownerPi;
+  const defendingItsOwnProvince =
+    defending && theDefendingRealm != null && opts.theOwnerOfTheProvinceItDefends === theDefendingRealm;
   armies = armies ?? c?.armies ?? [];
   if (!armies.length) return 0;
   const align = theAlignmentARealmReadsAs(c?.player != null ? (G.players ?? [])[c.player]?.alignment : undefined);
-  const theRealm = c?.player != null ? (G.players ?? [])[c.player] : null;
+  const viewerPi = opts.viewerPi;
+  const theRealm = theCommandersRealmAsTheViewerKnowsItsDiscoveries(G, c, viewerPi);
   const flank = doARealmsDiscoveriesWeightTheLinesBehindTheFront(theRealm);
   const width = battleFrontWidth(terrain);
-  const viewerPi = opts.viewerPi;
   const csk =
     c && viewerPi != null && c.player != null && c.player !== viewerPi
       ? botSkillsFor(G, viewerPi, c)
@@ -858,7 +949,7 @@ export function botBattleForce(
       if (c) {
         try {
           m = druIdPenaltyMult(
-            c,
+            aCommanderAsTheViewerKnowsHim(G, c, viewerPi),
             a,
             align,
             aRealmsDiscoveriesLetABeastFollowWithoutItsDruid(theRealm, { theUnitsType: a.type }),
@@ -876,7 +967,7 @@ export function botBattleForce(
     }); // flyers take Tactical (2026-09-23c); `a` so the grid can place by type
   return (
     battleLineTotal(rows, width, flank, { terrain, tac: Number(csk.tactical) || 0 }) *
-    botFervourMult(G, c, armies, defending)
+    botFervourMult(G, c, armies, defendingItsOwnProvince, theDefendingRealm)
   );
 }
 // What an assault on province N is really up against: the standing defenders on N's own terrain
@@ -897,11 +988,17 @@ export function botTargetDefence(G: GameState, pi: number, N: Province | null | 
       : botBattleForce(G, null, asItsGuardReadsIt(N.neutralDefenders) ?? [], N.terrain, { defending: true });
   } else {
     seen.forEach((x) => {
-      if (x.player === N.owner) s += botBattleForce(G, x, x.armies, N.terrain, { defending: true, viewerPi: pi });
+      if (x.player === N.owner)
+        s += botBattleForce(G, x, x.armies, N.terrain, {
+          defending: true,
+          viewerPi: pi,
+          theOwnerOfTheProvinceItDefends: N.owner,
+        });
     });
     s += botBattleForce(G, null, asItsGuardReadsIt(N.garrisonArmies) ?? [], N.terrain, {
       defending: true,
       ownerPi: N.owner,
+      theOwnerOfTheProvinceItDefends: N.owner,
     });
   }
   return s * BOT_DEF_BONUS;
@@ -1022,21 +1119,6 @@ export function botAlignOf(G: Pick<GameState, 'players'>, pi: number) {
 }
 export function botAlignFriendly(G: Pick<GameState, 'players'>, a: number, b: number) {
   return alignDistP(botAlignOf(G, a), botAlignOf(G, b)) <= BOT_ALLY_ALIGN_DIST;
-}
-// A rival one of OUR allies is also at war with. Concentrating on the common foe is what an
-// alliance is for — it biases target selection, it does not change who we are at war with.
-export function botMutualFoe(G: Pick<GameState, 'players' | 'relations'>, pi: number, j: number | null | undefined) {
-  if (j == null || j === pi) return false;
-  const pls = asItsGuardReadsIt(G.players) ?? [];
-  for (let a = 0; a < pls.length; a++) {
-    if (a === pi || a === j || !pls[a]) continue;
-    if (
-      botRelationRaw(G, pi, a) === THE_STATES_TWO_REALMS_STAND_IN.allied &&
-      botRelationRaw(G, a, j) === THE_STATES_TWO_REALMS_STAND_IN.atWar
-    )
-      return true;
-  }
-  return false;
 }
 export function botConceded(
   G: {

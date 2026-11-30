@@ -1,4 +1,3 @@
-import { theHerosInvisibilityHidesHimNow } from '../rules-on-plain-values/whether-a-heros-invisibility-hides-him-now.ts';
 import { THE_STATES_TWO_REALMS_STAND_IN } from '../../content/the-relations-between-two-realms-the-three-states-a-pair-stands-in-and-the-treat-declaration.ts';
 import { THE_HERO_ORDERS } from '../../content/the-hero-orders-their-keys-the-names-the-turn-reads-them-by-and-their-tiers.ts';
 import { TITLE_DEFS } from '../../content/kingdoms-call-data.ts';
@@ -21,9 +20,12 @@ import {
   botScouted,
   botSees,
   botSeesChar,
+  theRealmHasWordThatTheHeroFell,
   botTurnCache,
   botVisibleCharsIn,
   botBelievedOwner,
+  botSkillsFor,
+  botMapAsKnown,
 } from './intel.ts';
 import { BOT_SCHOOLS } from './schools.ts';
 import {
@@ -32,6 +34,7 @@ import {
 } from './the-weights-of-the-bots-first-version-what-a-unit-of-each-kind-of-result-is-worth.ts';
 import { botPins } from './phase-one.ts';
 import { _charTitleMerit, computeStandings } from '../titles/reckoning.ts';
+import { TITLES_PUBLIC_FROM_TURN } from '../titles/perks.ts';
 import {
   botAssumedChar,
   botDefenceNeed,
@@ -45,7 +48,7 @@ import {
   botRaiseTargets,
   botRoleTrainSkill,
   botRumourFor,
-  botSchoolLimit,
+  botCastLimit,
   botSkillsUnknown,
 } from './strategy.ts';
 import { theNameOfTheSpell } from './the-name-of-a-spell-by-its-slug.ts';
@@ -176,7 +179,7 @@ function theOrderOfThePlan(plan: readonly PhaseOrder[], k: number): PhaseOrder {
 // aimed Curse / Psychic Blast at ADJACENT enemies, which the engine rejects — a wasted phase every
 // time.) Offence first when an enemy is in reach, then buffs for a host about to fight, then
 // economy.
-// botSchoolLimit (the per-school cap on casts each turn) is in bots/strategy.ts.
+// botCastLimit (the casts a hero may make in a school this turn, the Cast Spell order's rule) is in bots/strategy.ts.
 export function botCastPlan(
   G: GameState,
   pi: number,
@@ -191,7 +194,7 @@ export function botCastPlan(
   const used: Partial<Record<string, number>> = {};
   if (!prov) return out;
   const lvl = (s: string) => Number(sk[s]) || 0;
-  const can = (s: string) => lvl(s) >= 1 && (used[s] ?? 0) < botSchoolLimit(lvl(s));
+  const can = (s: string) => lvl(s) >= 1 && (used[s] ?? 0) < botCastLimit(G, c, s);
   const push = (school: string, spell: string, extra: string | number | null | undefined, desc: string) => {
     if (out.length >= max || !can(school)) return false;
     used[school] = (used[school] ?? 0) + 1;
@@ -213,8 +216,9 @@ export function botCastPlan(
   }
   const enemyProvs = near.filter((N) => N.owner != null && enemyRel(N.owner) && N.terrain !== 'sea');
   const armiesIn = (N: Province) => botEnemyDefence(G, N, N.owner, pi); // judged on what this realm can see
+  // B-17i2 (R-043): a rival hero's skills as this realm's spies last told them, else the assumed profile
   const skillTotal = (e: Character) =>
-    Object.values(asItsGuardReadsIt(e.skills) ?? {}).reduce((a: number, b) => a + (Number(b) || 0), 0);
+    Object.values(botSkillsFor(G, pi, e)).reduce((a: number, b) => a + (Number(b) || 0), 0);
   // ── OFFENCE: enemies standing WITH the caster ──
   const armyLeader = [...hereEnemies]
     .filter((e) => theUnitsOf(e).length >= theCasts.theUnitsAnEnemyHeroLeadsFromWhichHeIsTheHostLeaderToCastAStormOn)
@@ -456,16 +460,18 @@ export function botRaidTarget(
         0,
       );
     if (value < theRaids.theLeastWorthOfAProvinceToRaid) return;
-    const d = botPathLenAny(G, from, P.id, maxD);
+    const d = botPathLenAny(G, pi, from, P.id, maxD);
     if (d == null) return;
     const sc = value - d * theRaids.theWorthEachHopOfTheWayTakesOffAProvinceToRaid;
     if (!best || sc > best.sc) best = { P, d, sc };
   });
   return best;
 }
-// BFS over ALL land provinces (an unarmed character's world), capped at maxD.
+// BFS over ALL land provinces (an unarmed character's world), capped at maxD, on the realm's own map (R-043): a
+// province it has never seen is not crossed (the destination may be one).
 export function botPathAny(
   G: GameState,
+  pi: number,
   from: Province | null | undefined,
   toId: number | null | undefined,
   maxD: number,
@@ -475,6 +481,7 @@ export function botPathAny(
   const prev: Partial<Record<number, number | null>> = {};
   prev[from.id] = null;
   const dirOf: Partial<Record<number, number>> = {};
+  const theMap = botMapAsKnown(G, pi);
   let q: Province[] = [from],
     depth = 0;
   while (q.length && depth < maxD) {
@@ -484,7 +491,9 @@ export function botPathAny(
     for (const cur of q) {
       for (let i = 0; i < 6; i++) {
         const N = botNeighbourProv(G, cur, i);
-        if (!N || prev[N.id] !== undefined || N.terrain === 'sea') continue;
+        if (!N || prev[N.id] !== undefined) continue;
+        const land = theMap[N.id]?.terrain;
+        if (land === 'sea' || (N.id !== toId && land == null)) continue;
         prev[N.id] = cur.id;
         dirOf[N.id] = i;
         if (N.id === toId) {
@@ -509,11 +518,12 @@ export function botPathAny(
 }
 export function botPathLenAny(
   G: GameState,
+  pi: number,
   from: Province | null | undefined,
   toId: number | null | undefined,
   maxD: number,
 ) {
-  const p = botPathAny(G, from, toId, maxD);
+  const p = botPathAny(G, pi, from, toId, maxD);
   return p ? p.length : null;
 }
 // A beatable enemy hero (not a king unless the hunter is one) within `maxD` hops, or null.
@@ -537,7 +547,8 @@ export function botHuntTarget(
   const I = botEnemyIntel(G, pi);
   theCharactersOf(G).forEach((e) => {
     if (!(
-      e?.alive &&
+      e &&
+      !theRealmHasWordThatTheHeroFell(G, pi, e.id) && // fallen only as the realm has word (R-043, B-17k1)
       e.player != null &&
       e.player !== pi &&
       botRelationRaw(G, pi, e.player) === THE_STATES_TWO_REALMS_STAND_IN.atWar
@@ -557,16 +568,15 @@ export function botHuntTarget(
         ? sighting
         : null;
     if (!seen && !mem) return;
-    if (mem && (theUnitsOf(e).length > 0 || mem.provId === from.id)) return;
+    if (mem?.provId === from.id) return; // the note's hero led no host (an armed one is a general's note)
     if (e.isKing && !c.isKing) return;
-    if (theHerosInvisibilityHidesHimNow(e, G.turn)) return;
     if (
       mine <
       botDuelRating(botAssumedChar(G, pi, e)) * theHunts.theMarginOfRatingAHunterNeedsOverAnEnemyHeroToConsiderHim
     )
       return; // cheap pre-filter, on the assumed skills only
     const loc = mem ? mem.provId : e.location; // mem is null for a quarry in sight, and there for one out of it
-    const d = botPathLenAny(G, from, loc, maxD);
+    const d = botPathLenAny(G, pi, from, loc, maxD);
     if (d == null) return;
     cands.push({
       e,
@@ -575,7 +585,7 @@ export function botHuntTarget(
       mem: !!mem,
       sc:
         (e.isKing ? theHunts.theWorthOfAnEnemyKingAsAQuarry : theHunts.theWorthOfAnEnemyHeroWhoIsNotAKingAsAQuarry) +
-        Object.values(asItsGuardReadsIt(e.skills) ?? {}).reduce((a: number, b) => a + (Number(b) || 0), 0) -
+        Object.values(botSkillsFor(G, pi, e)).reduce((a: number, b) => a + (Number(b) || 0), 0) - // as spied, or assumed
         d * theHunts.theWorthEachHopAwayTakesOffAQuarry -
         (mem ? theHunts.theWorthAQuarryFollowedByTrailTakesOffItsRank : 0),
     });
@@ -829,42 +839,46 @@ export function botTargetTitles(G: GameState, pi: number): string[] {
   cache.titles ??= {};
   const held = cache.titles[pi];
   if (held) return held;
-  try {
-    const st = asItsGuardReadsIt(computeStandings(G).titles) ?? {};
-    const mine = theCharactersOf(G).filter((c): c is Character => c != null && c.alive && c.player === pi);
-    const picks: [string, number][] = [];
-    TITLE_DEFS.forEach((t) => {
-      if (t.kingdomLevel) return;
-      const h = st[t.key];
-      if (!h) return;
-      if (h.playerIndex === pi) {
-        picks.push([t.key, W.theWorthOfATitleTheRealmHolds]);
-        return;
-      }
-      let best = 0;
-      mine.forEach((c) => {
-        try {
-          const merits: Readonly<Partial<Record<string, number>>> = _charTitleMerit(c);
-          const m = Number(merits[t.key]) || 0;
-          if (m > best) best = m;
-        } catch {
-          // a hero whose merit can't be counted counts for none
+  // B-17i2 (R-043): the standings (every holder's merit) are public from TITLES_PUBLIC_FROM_TURN, or once the game is
+  // over, as the Titles card shows them; before, the skill-based choice below
+  if ((G.turn || 1) >= TITLES_PUBLIC_FROM_TURN || !!G.gameOver) {
+    try {
+      const st = asItsGuardReadsIt(computeStandings(G).titles) ?? {};
+      const mine = theCharactersOf(G).filter((c): c is Character => c != null && c.alive && c.player === pi);
+      const picks: [string, number][] = [];
+      TITLE_DEFS.forEach((t) => {
+        if (t.kingdomLevel) return;
+        const h = st[t.key];
+        if (!h) return;
+        if (h.playerIndex === pi) {
+          picks.push([t.key, W.theWorthOfATitleTheRealmHolds]);
+          return;
         }
+        let best = 0;
+        mine.forEach((c) => {
+          try {
+            const merits: Readonly<Partial<Record<string, number>>> = _charTitleMerit(c);
+            const m = Number(merits[t.key]) || 0;
+            if (m > best) best = m;
+          } catch {
+            // a hero whose merit can't be counted counts for none
+          }
+        });
+        const ratio = h.merit > 0 ? best / h.merit : best > 0 ? 1 : 0;
+        if (ratio >= W.theShareOfItsHoldersMeritThatMakesATitleWorthChasing) picks.push([t.key, ratio]);
       });
-      const ratio = h.merit > 0 ? best / h.merit : best > 0 ? 1 : 0;
-      if (ratio >= W.theShareOfItsHoldersMeritThatMakesATitleWorthChasing) picks.push([t.key, ratio]);
-    });
-    if (picks.length) {
-      const out = picks
-        .sort((a, b) => b[1] - a[1])
-        .slice(0, W.theMostTitlesARealmChases)
-        .map((x) => x[0]);
-      cache.titles[pi] = out;
-      p._botTitles = out;
-      return out;
+      if (picks.length) {
+        const out = picks
+          .sort((a, b) => b[1] - a[1])
+          .slice(0, W.theMostTitlesARealmChases)
+          .map((x) => x[0]);
+        cache.titles[pi] = out;
+        p._botTitles = out;
+        return out;
+      }
+    } catch {
+      // standings that can't be counted leave the skill-based choice below
     }
-  } catch {
-    // standings that can't be counted leave the skill-based choice below
   }
   if (p._botTitles) {
     cache.titles[pi] = p._botTitles;
@@ -1204,7 +1218,7 @@ export function botSpyTarget(
     if (!X || X.terrain === 'sea' || !botKnows(G, pi, X.id)) return;
     const bo = botBelievedOwner(G, pi, X);
     if (bo == null || bo === pi || botRelationRaw(G, pi, bo) === THE_STATES_TWO_REALMS_STAND_IN.allied) return;
-    const d = X.id === from.id ? 0 : botPathLenAny(G, from, X.id, maxD);
+    const d = X.id === from.id ? 0 : botPathLenAny(G, pi, from, X.id, maxD);
     if (d == null) return;
     const b = botBelief(G, pi, X);
     const home = (asItsGuardReadsIt(G.players) ?? [])[bo]?.homeProvinceId === X.id;

@@ -13,12 +13,13 @@
 import { beforeAll, expect, test, vi } from 'vitest';
 import { aStagedTurnOnTheEnginesModules } from '../lib/a-staged-turn-on-the-engines-modules.ts';
 import type * as TheBotsEconomy from '../../src/engine/bots/economy.ts';
+import type * as TheBotsStrategy from '../../src/engine/bots/strategy.ts';
 import type * as TheBotsRecord from '../../src/engine/bots/the-bots-record-of-their-choices-per-realm-per-turn-kept-outside-the-save.ts';
 
 const SEED = Number(process.env['KC_SEED']) >>> 0 || 1;
 
-type GameState = Parameters<typeof TheBotsEconomy.botCastLimit>[0];
-type Character = Parameters<typeof TheBotsEconomy.botCastLimit>[1];
+type GameState = Parameters<typeof TheBotsStrategy.botCastLimit>[0];
+type Character = Parameters<typeof TheBotsStrategy.botCastLimit>[1];
 type TheRecord = TheBotsRecord.TheBotsRecordOfARealmsTurn;
 
 let G: GameState;

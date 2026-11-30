@@ -57,11 +57,33 @@
 // cloak already cast, the king teaching in his host's drill, a Challenge the mastery pass hands a hero (stood in), and
 // a companion casting for his general's attack and following his march (the assaults stood in).
 // Then the bots' relations on the content's states (B-06au), each state and a pair with no entry: an ally's ground
-// passable, an ally's battle heard, a common foe, a province on the edge, the biggest foe's host in sight, a war judged
-// for peace and a Neutral pair for war, a third realm's alliances and wars weighed, and a crown met (a blank: KD-469);
+// passable, an ally's battle heard, a province on the edge, the biggest foe's host in sight, a war judged for peace and
+// a Neutral pair for war, a third realm's wars weighed but not the rival's relations with others, and a crown met (a
+// blank: KD-469);
 // then the same for the missions, the specialists, the spellcraft and the first phase (B-06av): an ally's host near, a
 // foe's host by the home, a step to safety, a raid's target, a lair's candidates, a roam, a general remembered by a spy
 // and by a mage (the casts stood in), and a hunter's quarry.
+// Last, a rival realm's gold and discoveries as the bot's realm knows them (B-17i1, R-043): a Thief's Grand Heist weighs
+// a treasury only from the Vaultkeeper's board, a rival host weighs the same whatever his realm's discoveries, a spy
+// goes for any enemy capital in reach; and the forecast fights a rival quarry whose realm holds none.
+// Then a rival's heroes as the bot's realm knows them (B-17i2, R-043): a Curse's target and a quarry's rank from the
+// spied or assumed skills, the assumed copy at full health with no temper or plan, a rival commander's Druid unseen,
+// and no standings before the titles are public.
+// Then the routes on the bot's realm's own map (B-17j1, R-043): an unarmed route and an armed one through an ally's
+// land cross no province the realm has never seen, and cross one it remembers.
+// Then a rival hero as the bot's realm last saw him (B-17k1, R-043): its note on a general killed unseen stands until it
+// has word of his death (his grave in the graveyard: one back from the dead is alive to it again); a hex, a shadow, a
+// hunt, a duel's stance, a remembered host and the assumed copy go by the note; a bot is at war with a realm whose king
+// fell unseen until it is beaten; a rival's new heir is no opening for a war; an ally's note on a common foe is not
+// copied into its own (B-17k3).
+// Then a bot caster's casts in a school as the Cast Spell order counts them (R-123): a Psychic 1 caster plans
+// one Psychic spell, two when he holds the Warlock or wears an item that raises his Psychic to 3; the march to raise
+// the fallen and the necromancer's march to the battlefield dead cast once at level 1, twice for the Warlock. Then a
+// Divine bot's king consecrates as the Consecrate order allows (Holy Sites' one more at White 3, a sea province of his
+// realm, his target only where he stands; not beside his home, the founding home even once lost, or a consecrated
+// province), and an Undead bot budgets Harvest the Field at the Corpse-Carters' price. Then a Divine or Undead bot
+// with Diplomatic Protocols hires a wanderer from the far end of the ladder, as the Hire Hero order allows: beside him,
+// kept by the order check, walked to by an unarmed king and ridden to by an idle host; without it, none of these.
 import fc from 'fast-check';
 import { describe, expect, test, vi, type MockInstance } from 'vitest';
 import {
@@ -136,7 +158,7 @@ const { BOT_SKILL_BUILD, _usedBotKingdomNames } = theBotsSetUp;
 /** Each function of the engine's a test here calls by its name, the export of the module that defines it. */
 const THE_ENGINES_FUNCTIONS_CALLED_BY_NAME = {
   alignDistP: theAlignments.alignDistP,
-  botCastLimit: theBotsEconomy.botCastLimit,
+  botCastLimit: theBotsStrategy.botCastLimit,
   botDrillUseful: theBotsEconomy.botDrillUseful,
   runBotEconomy: theBotsEconomy.runBotEconomy,
   runBotOrderHygiene: theBotsEconomy.runBotOrderHygiene,
@@ -154,7 +176,6 @@ const THE_ENGINES_FUNCTIONS_CALLED_BY_NAME = {
   botKnownSkills: theBotsIntel.botKnownSkills,
   botKnowsGraves: theBotsIntel.botKnowsGraves,
   botMarginFor: theBotsIntel.botMarginFor,
-  botMutualFoe: theBotsIntel.botMutualFoe,
   botNeighbourProv: theBotsIntel.botNeighbourProv,
   botNoteLand: theBotsIntel.botNoteLand,
   botRaceTerrainMult: theBotsIntel.botRaceTerrainMult,
@@ -170,6 +191,7 @@ const THE_ENGINES_FUNCTIONS_CALLED_BY_NAME = {
   botAirStrike: theBotsMissions.botAirStrike,
   botAllyNear: theBotsMissions.botAllyNear,
   botConsecrateOK: theBotsMissions.botConsecrateOK,
+  botConsecrateTarget: theBotsMissions.botConsecrateTarget,
   botDuelStance: theBotsMissions.botDuelStance,
   botInfiltrateSchool: theBotsMissions.botInfiltrateSchool,
   botInfiltrateTarget: theBotsMissions.botInfiltrateTarget,
@@ -185,6 +207,7 @@ const THE_ENGINES_FUNCTIONS_CALLED_BY_NAME = {
   botOrphanHostOrders: theBotsMissions.botOrphanHostOrders,
   botPickupOrder: theBotsMissions.botPickupOrder,
   botProvUndefended: theBotsMissions.botProvUndefended,
+  botRememberedHostAt: theBotsMissions.botRememberedHostAt,
   botRitePre: theBotsMissions.botRitePre,
   botRunSlayerSchool: theBotsMissions.botRunSlayerSchool,
   botSeaStrike: theBotsMissions.botSeaStrike,
@@ -286,6 +309,7 @@ const THE_ENGINES_FUNCTIONS_CALLED_BY_NAME = {
   botNearbyThreat: theBotsStrategy.botNearbyThreat,
   botNeedsSlayer: theBotsStrategy.botNeedsSlayer,
   botPassable: theBotsStrategy.botPassable,
+  botPathDirs: theBotsStrategy.botPathDirs,
   botPracticeSkill: theBotsStrategy.botPracticeSkill,
   botRaiseTargets: theBotsStrategy.botRaiseTargets,
   botRecruitCmdr: theBotsStrategy.botRecruitCmdr,
@@ -672,6 +696,24 @@ describe('The forecast: what it hands the helpers', () => {
       [{ tactics: ['ME', 'AR'], notes: '', _auto: true }, false],
       [{ tactics: ['ME', 'AR'], notes: '', _auto: true }, false],
     ]);
+  });
+  test("a rival quarry's copy fights in a world where his realm holds no discoveries, the hunter's realm its own (B-17i1, R-043)", () => {
+    const { tc } = fresh(() => ({ bots: [1] }));
+    const theRealms = (tc['G'] as Raw)['players'] as Raw[];
+    const held = (id: string) => [{ id, name: id, category: 'Military', desc: '', turnDiscovered: 1 }];
+    must(theRealms[0], 'realm 0')['discoveries'] = held('sd09');
+    must(theRealms[1], 'realm 1')['discoveries'] = held('sd40');
+    const [calls] = scripted(tc, hero(1, { player: 1 }), hero(2, { player: 0 }), 1, [['A', 5]]);
+    const theDiscoveriesEachHelperSaw = calls.map((c) => {
+      const theirs = ((c.args[0] as Raw)['G'] as Raw)['players'] as Raw[];
+      return [c.fn, json([theirs[0]?.['discoveries'], theirs[1]?.['discoveries']])];
+    });
+    expect(theDiscoveriesEachHelperSaw).toEqual(
+      ['autoEncounterPlan', 'autoEncounterPlan', 'pcCharCombatant', 'pcCharCombatant', 'resolvePersonalCombat'].map(
+        (f) => [f, json([[], held('sd40')])],
+      ),
+    );
+    expect(json(theRealms[0]?.['discoveries']), "the quarry's realm's own list, untouched").toEqual(json(held('sd09')));
   });
   test('a quarry who carries a plan with tactics keeps it; the hunter never does', () => {
     const { tc } = fresh(() => ({ bots: [1] }));
@@ -1305,11 +1347,10 @@ describe('The intel and the setup on what no matrix game hands them', () => {
       fn('botStallTurns')(G, 0),
       fn('botMarginFor')(G, 0, { isKing: true }, { kingAttackMargin: 2, heroAttackMargin: 1 }),
       fn('botAlignOf')(G, 0),
-      fn('botMutualFoe')(G, 0, 1),
       fn('botConceded')(G, 0),
       fn('botRelationRaw')(G, 0, 1),
       fn('botNoteLand')(G, 0),
-    ]).toEqual([[], [], null, {}, 0, 0, 0, 1, 1, 0, 2, 'Neutral', false, false, 'neutral', undefined]);
+    ]).toEqual([[], [], null, {}, 0, 0, 0, 1, 1, 0, 2, 'Neutral', false, 'neutral', undefined]);
     // a hero of none, a fallen one, and one standing where the world lists no province (the sight's read throws: the
     // intel's own sight answers)
     const seesChar = fn('botSeesChar');
@@ -1322,6 +1363,26 @@ describe('The intel and the setup on what no matrix game hands them', () => {
     const prov = {};
     fn('markProvinceCombat')(prov, null);
     expect(json(prov)).toBe('{"_combatPlayersThisTurn":[]}');
+  });
+  test("a rival hero cloaked last turn is out of the bot's sight as its realm's report left him; one cloaked the turn before is seen (B-17g, R-043)", () => {
+    // The bots plan turn 3 from the save made at the end of turn 2: an Invisibility cast in turn 2 is stamped 2 there
+    // (the reports raise it to 3 only after the save), and the realm's report of turn 2 doesn't list him.
+    const rival = (invisTurn: number) => ({
+      id: 10 + invisTurn,
+      player: 1,
+      alive: true,
+      location: 0,
+      _invisTurn: invisTurn,
+      armies: [],
+    });
+    const G = {
+      turn: 3,
+      world: { cols: 1, rows: 1, provinces: [{ id: 0, row: 0, col: 0, owner: 0, terrain: 'plains', tax: 3 }] },
+      players: [{}, {}],
+      characters: [{ id: 1, player: 0, alive: true, location: 0, armies: [] }, rival(2), rival(1)],
+    };
+    const seesChar = fn('botSeesChar');
+    expect([seesChar(G, 0, rival(2)), seesChar(G, 0, rival(1))]).toEqual([false, true]);
   });
   test("a realm's own ground and its memory with no units listed, a walked province with no guard or defenders listed, a spy's report with no turn", () => {
     const G = {
@@ -1811,6 +1872,7 @@ describe("The strategy's helpers on what no matrix game hands them (P1-10b41)", 
         () => fn('botHasMetPlayers')({ turn: 2 }, 0),
         () => fn('botEnemyIntel')({}, 0),
         () => fn('botUpdateIntel')({ turn: 4, players: [{}] }, 0),
+        // an ally's note on a common foe's general is not copied into the realm's own notes (R-043, B-17k3)
         () =>
           fn('botUpdateIntel')(
             {
@@ -1826,10 +1888,11 @@ describe("The strategy's helpers on what no matrix game hands them (P1-10b41)", 
             },
             0,
           ),
+        // a rival out of sight, as alive to the realm (his death unseen) and leading no companies (R-043, B-17k1)
         () => fn('botAssumedChar')({ players: [{}] }, 0, { id: 3, player: 1, items: [{ name: 'a ring' }] }),
       ]),
     ).toBe(
-      '[false,false,true,false,true,0,0,1,0,12,0,0,0,0,{"force":0,"value":0,"hasKing":false,"units":0},{"force":0,"value":50,"hasKing":true,"units":0},[],false,false,[],[{"g":{"id":5,"player":0,"location":3,"skills":{"melee":2}},"loc":3,"val":2},{"g":{"id":4,"player":0,"location":2},"loc":2,"val":0}],false,{"generals":{},"heroes":{}},{"generals":{},"heroes":{}},{"generals":{"7":{"turn":3,"player":2,"units":2}},"heroes":{}},{"id":3,"player":1,"items":[],"skills":{"melee":3,"archery":2,"tactical":2,"elemental":2}}]',
+      '[false,false,true,false,true,0,0,1,0,12,0,0,0,0,{"force":0,"value":0,"hasKing":false,"units":0},{"force":0,"value":50,"hasKing":true,"units":0},[],false,false,[],[{"g":{"id":5,"player":0,"location":3,"skills":{"melee":2}},"loc":3,"val":2},{"g":{"id":4,"player":0,"location":2},"loc":2,"val":0}],false,{"generals":{},"heroes":{}},{"generals":{},"heroes":{}},{"generals":{},"heroes":{}},{"id":3,"player":1,"items":[],"skills":{"melee":3,"archery":2,"tactical":2,"elemental":2},"maxHp":20,"hp":20,"temper":"","armies":[],"alive":true}]',
     );
   });
   test('the musters, a garrison, a hire and the kinds a province raises, with lists and fields missing', () => {
@@ -1837,6 +1900,7 @@ describe("The strategy's helpers on what no matrix game hands them (P1-10b41)", 
       results([
         () => fn('botGarrisonType')({}),
         () => {
+          // a garrison of a type the table doesn't price: the order charges 2g, as its wage
           const prov = aProvince({ armyTypes: ['Strange Garrison'] });
           const L = aLedger();
           return [
@@ -1949,7 +2013,51 @@ describe("The strategy's helpers on what no matrix game hands them (P1-10b41)", 
           }),
       ]),
     ).toBe(
-      '[null,[{"action":"recruit","target":"Strange Garrison|1,to:garrison","extra":"","desc":"Garrison undefined (1)"},{"budget":39,"upkeep":1,"upkeepCap":40,"recruitedByProv":{"0":{"Strange Garrison":1}}}],{"id":1,"location":0},{"action":"recruit","target":"Shieldwall Levies|,Archers","extra":"","desc":"Recruit 2 units"},{"action":"recruit","target":"Shieldwall Levies|2,to:4","extra":"","desc":"Recruit 2 units"},[["Galleon Fleet|1","Strange Levies|3","Shieldwall Levies|3"],{"budget":25,"upkeep":15,"upkeepCap":40,"recruitedByProv":{"0":{"Galleon Fleet":1,"Strange Levies":1,"Shieldwall Levies":1}}}],[["Galleon Fleet|1","Shieldwall Levies|1"],{"budget":35,"upkeep":5,"upkeepCap":40,"recruitedByProv":{"0":{"Galleon Fleet":1,"Shieldwall Levies":1}},"diag":{"calls":1,"tokens":1}}],[["Eagle Riders|1","Shieldwall Levies|1"],{"budget":34,"upkeep":6,"upkeepCap":40,"recruitedByProv":{"0":{"Eagle Riders":1,"Shieldwall Levies":1}}}],[[],{"budget":0,"upkeep":0,"upkeepCap":40,"recruitedByProv":{"0":{}}}],[[],{"budget":40,"upkeep":0,"upkeepCap":0,"recruitedByProv":{"0":{}}}],[["Galleon Fleet|1"],{"budget":37,"upkeep":3,"upkeepCap":40,"recruitedByProv":{"0":{"Galleon Fleet":1}}}],[],[{"action":"hire","target":"2","extra":"","desc":"Hire undefined"},{"budget":38,"upkeep":2,"upkeepCap":40,"recruitedByProv":{},"hired":{}}],[],["Mountain Guns","Strange Levies"],["Shieldwall Levies"],["Shieldwall Levies"],null,{"action":"practice","target":"druid","extra":"","desc":"Practice Druid (lead the host cleanly)"}]',
+      '[null,[{"action":"recruit","target":"Strange Garrison|1,to:garrison","extra":"","desc":"Garrison undefined (1)"},{"budget":38,"upkeep":2,"upkeepCap":40,"recruitedByProv":{"0":{"Strange Garrison":1}}}],{"id":1,"location":0},{"action":"recruit","target":"Shieldwall Levies|,Archers","extra":"","desc":"Recruit 2 units"},{"action":"recruit","target":"Shieldwall Levies|2,to:4","extra":"","desc":"Recruit 2 units"},[["Galleon Fleet|1","Strange Levies|3","Shieldwall Levies|3"],{"budget":25,"upkeep":15,"upkeepCap":40,"recruitedByProv":{"0":{"Galleon Fleet":1,"Strange Levies":1,"Shieldwall Levies":1}}}],[["Galleon Fleet|1","Shieldwall Levies|1"],{"budget":35,"upkeep":5,"upkeepCap":40,"recruitedByProv":{"0":{"Galleon Fleet":1,"Shieldwall Levies":1}},"diag":{"calls":1,"tokens":1}}],[["Eagle Riders|1","Shieldwall Levies|1"],{"budget":34,"upkeep":6,"upkeepCap":40,"recruitedByProv":{"0":{"Eagle Riders":1,"Shieldwall Levies":1}}}],[[],{"budget":0,"upkeep":0,"upkeepCap":40,"recruitedByProv":{"0":{}}}],[[],{"budget":40,"upkeep":0,"upkeepCap":0,"recruitedByProv":{"0":{}}}],[["Galleon Fleet|1"],{"budget":37,"upkeep":3,"upkeepCap":40,"recruitedByProv":{"0":{"Galleon Fleet":1}}}],[],[{"action":"hire","target":"2","extra":"","desc":"Hire undefined"},{"budget":38,"upkeep":2,"upkeepCap":40,"recruitedByProv":{},"hired":{}}],[],["Mountain Guns","Strange Levies"],["Shieldwall Levies"],["Shieldwall Levies"],null,{"action":"practice","target":"druid","extra":"","desc":"Practice Druid (lead the host cleanly)"}]',
+    );
+  });
+  // A bot's recruit costs it the price the Recruit Armies order charges (its realm's discoveries, and a Druid 6
+  // recruiter's half for a beast), and the wage the company then draws; at the table's price it would buy fewer than
+  // its chest allows. Each case: the recruit tokens, then the chest and the upkeep left.
+  test("a bot's recruits cost it the order's price and the company's wage", () => {
+    const muster = (
+      realm: Record<string, unknown>,
+      armyTypes: string[],
+      c: Record<string, unknown>,
+      budget: number,
+    ) => {
+      const prov = aProvince({ armyTypes });
+      const L = aLedger({ budget, upkeepCap: 99 });
+      const recruiter = { id: 1, player: 0, alive: true, location: 0, race: 'Human', ...c };
+      const G = aWorld({ world: { provinces: [prov] }, characters: [recruiter], players: [realm] });
+      return [fn('botFieldRecruitTokensCore')(G, 0, recruiter, prov, L), L.budget, L.upkeep];
+    };
+    const yeomanMusters = { race: 'Human', alignment: 'Good', discoveries: [{ id: 'rh02' }] };
+    expect(
+      results([
+        // a host's field recruits: Yeoman Musters cuts a Shieldwall Levies from 2g to 1g; its wage stays 2g
+        () => muster(yeomanMusters, ['Shieldwall Levies'], {}, 3),
+        // the admiral's hulls: Shipbuilding cuts a Galleon Fleet from 3g to 2g; its wage stays 3g
+        () => muster({ discoveries: [{ id: 'sd16' }] }, ['Galleon Fleet'], { _botRole: 'admiral' }, 4),
+        // the flying general's flyers: Recruiting Sergeants cuts Eagle Riders from 4g to 2g
+        () =>
+          muster({ alignment: 'Good', discoveries: [{ id: 'ag07' }] }, ['Eagle Riders'], { _botRole: 'skygeneral' }, 4),
+        // the foot the flying general's flyers carry: Yeoman Musters again
+        () =>
+          muster(
+            yeomanMusters,
+            ['Shieldwall Levies'],
+            {
+              _botRole: 'skygeneral',
+              armies: [{ type: 'Eagle Riders' }, { type: 'Eagle Riders' }, { type: 'Eagle Riders' }],
+            },
+            2,
+          ),
+        // a Druid 6 recruiter pays half for a beast: Great Bears; his wage stays the table's
+        () => muster({}, ['Great Bears'], { skills: { druid: 6 } }, 4),
+      ]),
+    ).toBe(
+      '[[["Shieldwall Levies|3"],0,6],[["Galleon Fleet|1"],2,3],[["Eagle Riders|1"],2,4],[["Shieldwall Levies|2"],0,4],[["Great Bears|2"],0,8]]',
     );
   });
   test("a hero seen beside the realm's own, a court of many heroes, a host of the grudge race, a frontier and the tables' fallbacks", () => {
@@ -2642,13 +2750,13 @@ describe('The spellcraft on what no matrix game hands it (P1-10b43)', () => {
             }),
             { id: 1, location: 0 },
           ),
-        () => fn('botPathAny')(G, P0, 1, 3),
-        () => fn('botPathAny')(G, P0, 0, 3),
-        () => fn('botPathAny')(G, null, 1, 3),
-        () => fn('botPathAny')(G, P0, null, 3),
-        () => fn('botPathAny')(G, P0, 1, 0),
-        () => fn('botPathLenAny')(G, P0, 1, 3),
-        () => fn('botPathLenAny')(G, P0, 7, 3),
+        () => fn('botPathAny')(G, 0, P0, 1, 3),
+        () => fn('botPathAny')(G, 0, P0, 0, 3),
+        () => fn('botPathAny')(G, 0, null, 1, 3),
+        () => fn('botPathAny')(G, 0, P0, null, 3),
+        () => fn('botPathAny')(G, 0, P0, 1, 0),
+        () => fn('botPathLenAny')(G, 0, P0, 1, 3),
+        () => fn('botPathLenAny')(G, 0, P0, 7, 3),
         () => fn('botHuntTarget')(G, 0, { skills: {}, location: 0 }, 3, null),
         () => fn('botHuntTarget')(G, 0, { skills: { melee: 3 }, location: 9 }, 3, null),
         () =>
@@ -2840,6 +2948,52 @@ describe('The spellcraft on what no matrix game hands it (P1-10b43)', () => {
   });
 });
 
+// ── The bots plan their routes on their own realm's map (B-17j1, R-043) ─────────────────────────────────────────────
+// A route crosses only what the realm's report draws: a province it has never seen is a blank, not crossed, whatever
+// lies there; one it remembers is crossed as its memory has it.
+describe("The bots plan their routes on their own realm's map (B-17j1, R-043)", () => {
+  /** A row of four provinces held as named, on a map wide enough not to close the row into a ring; realm 0's hero
+   * stands in the first, so it sees the first and the second. */
+  const aRowOfFour = (owners: readonly (number | null)[], realm0: Record<string, unknown> = {}): Raw => ({
+    turn: 3,
+    players: [realm0, {}],
+    relations: { '0-1': THE_STATES_TWO_REALMS_STAND_IN.allied },
+    characters: [{ id: 1, name: 'Edric', alive: true, player: 0, location: 0, skills: {}, armies: [] }],
+    world: {
+      cols: 8,
+      rows: 1,
+      provinces: owners.map((owner, i) => ({
+        id: i,
+        row: 0,
+        col: i,
+        owner,
+        terrain: 'plains',
+        name: `Hold${String(i)}`,
+        tax: 1,
+      })),
+    },
+  });
+  const theFirst = (G: Raw) => (G['world'] as { provinces: readonly unknown[] }).provinces[0];
+  test('an unarmed route does not cross a province the realm has never seen, and crosses one it remembers', () => {
+    const blank = aRowOfFour([0, null, null, null]);
+    expect(fn('botPathAny')(blank, 0, theFirst(blank), 3, 5), 'the third never seen').toBeNull();
+    expect(fn('botPathDirs')(blank, 0, theFirst(blank), 3, 5, true), 'the same, a hero unarmed').toBeNull();
+    const remembered = aRowOfFour([0, null, null, null], {
+      _provMemory: { 2: { terrain: 'plains', owner: null, tax: 1, armyTypes: [] } },
+    });
+    expect(fn('botPathAny')(remembered, 0, theFirst(remembered), 3, 5), 'the third remembered').toHaveLength(3);
+    expect(fn('botPathDirs')(remembered, 0, theFirst(remembered), 3, 5, true), 'a hero unarmed').toHaveLength(3);
+  });
+  test("an armed route does not cross an ally's province the realm has never seen, and crosses one it remembers as the ally's", () => {
+    const blank = aRowOfFour([0, 1, 1, null]);
+    expect(fn('botPathDirs')(blank, 0, theFirst(blank), 3, 5), 'the third never seen').toBeNull();
+    // remembered as the ally's (no one holds it now): crossed as the realm last saw it
+    const remembered = aRowOfFour([0, 1, null, null], {
+      _provMemory: { 2: { terrain: 'plains', owner: 1, tax: 1, armyTypes: [] } },
+    });
+    expect(fn('botPathDirs')(remembered, 0, theFirst(remembered), 3, 5), 'the third remembered').toHaveLength(3);
+  });
+});
 describe("The war's reckoning and the assaults on what no matrix game hands them (P1-10b44)", () => {
   /** A world of two realms, at war, and the lists named, each other list missing; its map 2 by 1. */
   const aWorld = (lists: Record<string, unknown> = {}) => ({
@@ -3133,6 +3287,7 @@ describe('The missions on what no matrix game hands them (P1-10b45)', () => {
         () => fn('botSpareBerths')({ armies: [null] }),
         () => fn('botMasteryPre')(G, 0, { ...c, skills: undefined }, aProvince(), null),
         () => fn('botMasteryPre')(G, 0, c, aProvince(), { fightAhead: true }),
+        // at war with realm 1, not beaten: a challenge, its king in the world or not (R-043, B-17k1)
         () => fn('botMasteryPre')(G, 0, c, aProvince(), { duelSim }),
         () =>
           fn('botMasteryPre')(
@@ -3169,7 +3324,7 @@ describe('The missions on what no matrix game hands them (P1-10b45)', () => {
         () => fn('botOrphanHostOrders')(G, 0, c, []),
       ]),
     ).toBe(
-      '[true,false,null,0,0,null,{"action":"lightning_advance","target":"","extra":"","desc":"Lightning Advance"},null,{"action":"challenge","target":"2","extra":"","desc":"Challenge undefined"},{"P":{"id":1,"row":0,"col":1,"owner":null,"terrain":"plains","name":"Ashford","tax":1},"d":1,"sc":-1},"refuse",null,null]',
+      '[true,false,null,0,0,null,{"action":"lightning_advance","target":"","extra":"","desc":"Lightning Advance"},{"action":"challenge","target":"2","extra":"","desc":"Challenge undefined"},{"action":"challenge","target":"2","extra":"","desc":"Challenge undefined"},{"P":{"id":1,"row":0,"col":1,"owner":null,"terrain":"plains","name":"Ashford","tax":1},"d":1,"sc":-1},"refuse",null,null]',
     );
   });
   test('a strike by sea or air over unowned water of no defenders listed', () => {
@@ -3409,6 +3564,7 @@ describe('The specialists on what no matrix game hands them (P1-10b46)', () => {
     const h3 = hero({ id: 3, name: 'Odo', skills: { thief: 4 }, _botRole: 'thief' });
     const court = [h1, h2, h3];
     const world = G(court);
+    // at war with realm 1, not beaten, whatever its king: two spies wanted (R-043, B-17k1)
     expect(
       results([
         () => fn('botSpecialistRoles')(world, 0),
@@ -3422,7 +3578,7 @@ describe('The specialists on what no matrix game hands them (P1-10b46)', () => {
         () => fn('botSpecialistRoles')(G([hero({ isKing: true }), hero({ id: 2, _botRole: 'spy' })]), 0, new Set([2])),
       ]),
     ).toBe(
-      '[{"byId":{"2":"slayer","3":"scholar"},"want":{"slayer":1,"scout":1,"scholar":2,"spy":1,"thief":1,"mage":1},"filled":{"slayer":1,"scholar":1}},[{"id":1,"name":"Wren","player":0,"alive":true,"location":0,"maxHp":20,"skills":{},"_botRole2":"slayer"},{"id":2,"name":"Tamsin","player":0,"alive":true,"location":0,"maxHp":20,"skills":{"sage":3},"encounterPlan":{"tactics":[],"_botTactics":false},"_botRole2":"scholar","_botRole":"slayer"},{"id":3,"name":"Odo","player":0,"alive":true,"location":0,"maxHp":20,"skills":{"thief":4},"_botRole":"scholar","_botRole2":"thief"}],{"byId":{"2":"slayer","3":"scholar"},"want":{"slayer":1,"scout":1,"scholar":2,"spy":1,"thief":1,"mage":1},"filled":{"slayer":1,"scholar":1}},null,{"byId":{},"want":{"slayer":2,"scout":0,"scholar":1,"spy":1,"thief":1,"mage":1},"filled":{}},{"byId":{},"want":{"slayer":2,"scout":1,"scholar":1,"spy":1,"thief":1,"mage":1},"filled":{}}]',
+      '[{"byId":{"2":"slayer","3":"scholar"},"want":{"slayer":2,"scout":1,"scholar":2,"spy":2,"thief":1,"mage":1},"filled":{"slayer":1,"scholar":1}},[{"id":1,"name":"Wren","player":0,"alive":true,"location":0,"maxHp":20,"skills":{},"_botRole2":"slayer"},{"id":2,"name":"Tamsin","player":0,"alive":true,"location":0,"maxHp":20,"skills":{"sage":3},"encounterPlan":{"tactics":[],"_botTactics":false},"_botRole2":"scholar","_botRole":"slayer"},{"id":3,"name":"Odo","player":0,"alive":true,"location":0,"maxHp":20,"skills":{"thief":4},"_botRole":"scholar","_botRole2":"thief"}],{"byId":{"2":"slayer","3":"scholar"},"want":{"slayer":2,"scout":1,"scholar":2,"spy":2,"thief":1,"mage":1},"filled":{"slayer":1,"scholar":1}},null,{"byId":{},"want":{"slayer":2,"scout":0,"scholar":1,"spy":2,"thief":1,"mage":1},"filled":{}},{"byId":{},"want":{"slayer":2,"scout":1,"scholar":1,"spy":2,"thief":1,"mage":1},"filled":{}}]',
     );
   });
   test('the training: a skill of no label, no reason given, a scholar whose king is out of reach', () => {
@@ -4250,36 +4406,54 @@ describe("The bots' relations read the content's states (B-06au, B-06av)", () =>
   const byState = (f: (state: string | null) => unknown) => EACH.map((s) => `${String(s)}: ${JSON.stringify(f(s))}`);
 
   test("an ally's ground is passable, and no other realm's", () => {
+    // the ground on realm 0's map (its hero stands there): the realm's map is what the routes read (R-043, B-17j1)
     const theirGround = aProvince({ owner: 1 });
-    expect(byState((s) => fn('botPassable')(aWorld(s), 0, theirGround))).toEqual([
+    const onItsMap = (s: string | null) =>
+      aWorld(s, {
+        world: { provinces: [theirGround] },
+        characters: [{ id: 1, alive: true, player: 0, location: theirGround.id }],
+      });
+    expect(byState((s) => fn('botPassable')(onItsMap(s), 0, theirGround))).toEqual([
       'enemy: false',
       'allied: true',
       'neutral: false',
       'null: false',
     ]);
   });
-  test('a battle an ally fought is heard, on either side, and a battle of a realm at war or at peace is not', () => {
+  test("a battle between two other realms out of the realm's sight is not heard, whether an ally fought in it or not (R-043, B-17k3)", () => {
     const news = (a: number, d: number) => ({ a, d, p: null, w: true, t: 3 });
     expect(byState((s) => fn('botHeardBattle')(aWorld(s), 0, news(1, 2)))).toEqual([
       'enemy: false',
-      'allied: true',
+      'allied: false',
       'neutral: false',
       'null: false',
     ]);
     expect(
       byState((s) => fn('botHeardBattle')(aWorld(s), 0, news(2, 1))),
-      'the ally defending',
-    ).toEqual(['enemy: false', 'allied: true', 'neutral: false', 'null: false']);
+      'realm 1 defending',
+    ).toEqual(['enemy: false', 'allied: false', 'neutral: false', 'null: false']);
   });
-  test('a common foe is an ally’s enemy, and no other realm', () => {
-    const G = (ally: string, foe: string) => aWorld(ally, { relations: { '1-2': foe } });
+  test('a battle the realm fought, on either side, is heard, and one between two other realms on a field it sees (B-17k3)', () => {
+    const news = (a: number, d: number, p: number | null = null) => ({ a, d, p, w: true, t: 3 });
+    const ALL_HEARD = ['enemy: true', 'allied: true', 'neutral: true', 'null: true'];
     expect(
-      EACH.flatMap((a) =>
-        EACH.map((b) => `${String(a)}/${String(b)}: ${String(fn('botMutualFoe')(G(a ?? '', b ?? ''), 0, 2))}`),
-      ),
-    ).toEqual(
-      EACH.flatMap((a) => EACH.map((b) => `${String(a)}/${String(b)}: ${String(a === allied && b === atWar)}`)),
-    );
+      byState((s) => fn('botHeardBattle')(aWorld(s), 0, news(0, 1))),
+      'the realm attacking',
+    ).toEqual(ALL_HEARD);
+    expect(
+      byState((s) => fn('botHeardBattle')(aWorld(s), 0, news(1, 0))),
+      'the realm defending',
+    ).toEqual(ALL_HEARD);
+    // realm 0's hero stands in Hold2, realm 2's ground, where realms 1 and 2 fight
+    const theFieldInSight = (s: string | null) =>
+      aWorld(s, {
+        world: { provinces: aRow([0, 1, 2]) },
+        characters: [{ id: 1, alive: true, player: 0, location: 2 }],
+      });
+    expect(
+      byState((s) => fn('botHeardBattle')(theFieldInSight(s), 0, news(1, 2, 2))),
+      'a field in sight',
+    ).toEqual(ALL_HEARD);
   });
   test("a province on the edge borders a foe's ground or ground no realm holds, and not an ally's or a Neutral's", () => {
     const G = (s: string | null) => aWorld(s, { world: { provinces: aRow([0, 1, 0]) } });
@@ -4341,7 +4515,7 @@ describe("The bots' relations read the content's states (B-06au, B-06av)", () =>
       'null: "war"',
     ]);
   });
-  test("a third realm's alliances weigh on the war, and its wars burden the bot", () => {
+  test("a third realm's wars burden the bot, and the rival is weighed alone, whatever his relations with others (R-043)", () => {
     const myHost = {
       id: 1,
       alive: true,
@@ -4359,24 +4533,17 @@ describe("The bots' relations read the content's states (B-06au, B-06av)", () =>
       const r = fn('botWarAssess')(G(withMe, withThem), 0, 1, null) as Raw;
       return `${String(withMe)}/${String(withThem)}: ${String(r['ratio'])} ${JSON.stringify(r['opp'])}`;
     };
-    expect(EACH.flatMap((a) => EACH.map((b) => weigh(a, b)))).toEqual([
-      'enemy/enemy: 1.9166666666666667 []',
-      'enemy/allied: 1.1979166666666667 []',
-      'enemy/neutral: 1.9166666666666667 []',
-      'enemy/null: 1.9166666666666667 []',
-      'allied/enemy: 2.766666666666667 ["ally at war with them"]',
-      'allied/allied: 2.766666666666667 []',
-      'allied/neutral: 2.766666666666667 []',
-      'allied/null: 2.766666666666667 []',
-      'neutral/enemy: 2.1666666666666665 []',
-      'neutral/allied: 1.3541666666666667 []',
-      'neutral/neutral: 2.1666666666666665 []',
-      'neutral/null: 2.1666666666666665 []',
-      'null/enemy: 2.1666666666666665 []',
-      'null/allied: 1.3541666666666667 []',
-      'null/neutral: 2.1666666666666665 []',
-      'null/null: 2.1666666666666665 []',
-    ]);
+    // the bot's own relation with the third realm counts; the rival's alliance or war with it is not on the bot's
+    // Diplomacy card (the maintainers' answer of 30 November), so it changes neither the ratio nor the opportunities
+    const ofItsOwn: Record<string, string> = {
+      enemy: '1.9166666666666667 []',
+      allied: '2.766666666666667 []',
+      neutral: '2.1666666666666665 []',
+      null: '2.1666666666666665 []',
+    };
+    expect(EACH.flatMap((a) => EACH.map((b) => weigh(a, b)))).toEqual(
+      EACH.flatMap((a) => EACH.map((b) => `${String(a)}/${String(b)}: ${ofItsOwn[String(a)] ?? ''}`)),
+    );
   });
   test('a realm has met another crown by a pair of realms not Neutral, a blank entry among them (KD-469)', () => {
     const met = (entry: string | null) => fn('botHasMetPlayers')(aWorld(entry), 0);
@@ -4569,10 +4736,10 @@ describe("The bots' relations read the content's states (B-06au, B-06av)", () =>
       expect(huntWith(hunter, quarry, aForecast(0.39, 0)), 'too few wins').toBeNull();
       expect(huntWith(hunter, quarry, aForecast(0.9, 0.11)), 'too many falls').toBeNull();
     });
-    test('with no forecast a hunter ranks a quarry ten, a king forty, and asks half as much rating again', () => {
+    test('with no forecast a hunter ranks an unspied quarry ten, a king forty, each with the assumed skills (nine), and asks half as much rating again', () => {
       const hunter = aHunter({ isKing: true });
-      expect(huntWith(hunter, aQuarry(), null)?.['bet'], 'a hero who is not a king').toBe(10);
-      expect(huntWith(hunter, aQuarry({ isKing: true }), null)?.['bet'], 'a king').toBe(40);
+      expect(huntWith(hunter, aQuarry(), null)?.['bet'], 'a hero who is not a king').toBe(19);
+      expect(huntWith(hunter, aQuarry({ isKing: true }), null)?.['bet'], 'a king').toBe(49);
       const W = G(hunter, aQuarry());
       const theirs = Number(fn('botDuelRating')(fn('botAssumedChar')(W, 0, aQuarry())));
       const aHunterRatedAt = (share: number) =>
@@ -4599,5 +4766,921 @@ describe("The bots' relations read the content's states (B-06au, B-06av)", () =>
         'Melee three',
       ).not.toBeNull();
     });
+  });
+});
+
+describe("A rival realm's gold and discoveries, as the bot's realm knows them (B-17i1, R-043)", () => {
+  /** A world of three realms, the bot's realm 0 at war with both others, and the lists named; its map a row. */
+  const aWorld = (lists: Record<string, unknown> = {}): Raw => ({
+    turn: 6,
+    relations: { '0-1': 'enemy', '0-2': 'enemy' },
+    players: [{ gold: 40, alignment: 'Good' }, {}, {}],
+    turnOrders: {},
+    ...lists,
+    world: { cols: 3, rows: 1, ...(lists['world'] ?? {}) },
+  });
+  const aRow = (fields: readonly Record<string, unknown>[]) =>
+    fields.map((f, i) => ({
+      id: i,
+      row: 0,
+      col: i,
+      owner: 0,
+      terrain: 'plains',
+      name: `Hold${String(i)}`,
+      tax: 1,
+      ...f,
+    }));
+  const hero = (fields: Record<string, unknown> = {}) => ({
+    id: 1,
+    name: 'Wren',
+    player: 0,
+    alive: true,
+    location: 1,
+    maxHp: 20,
+    hp: 20,
+    skills: {},
+    ...fields,
+  });
+  /** The Grand Heist's target of a Thief at 7 of realm 0 in the middle of three provinces, between the capitals of
+   *  realms 1 (west) and 2 (east), each a step away, the two treasuries as given; realm 0's own as given. */
+  const theHeistsTarget = (
+    gold: readonly [number, number, number],
+    encountered: readonly number[] = [1, 2],
+    turn = 6,
+  ) => {
+    const G = aWorld({
+      turn,
+      players: [
+        { gold: gold[0], alignment: 'Good', _encountered: [...encountered] },
+        { gold: gold[1], homeProvinceId: 0 },
+        { gold: gold[2], homeProvinceId: 2 },
+      ],
+      characters: [
+        hero({ skills: { thief: 7 } }),
+        hero({ id: 2, name: 'Corwin', player: 1, isKing: true, location: 0 }),
+        hero({ id: 3, name: 'Edda', player: 2, isKing: true, location: 2 }),
+      ],
+      world: { provinces: aRow([{ owner: 1 }, {}, { owner: 2 }]) },
+    });
+    const plan = fn('botThiefOrders')(G, 0, hero({ skills: { thief: 7 } }), []) as readonly (Raw | null)[];
+    return plan.find((o) => o?.['action'] === 'grand_heist')?.['desc'];
+  };
+  test("a Thief's Grand Heist at turn 6 goes to the same capital whichever rival holds the gold, when his realm does not hold the Vaultkeeper", () => {
+    expect(theHeistsTarget([40, 900, 100]), 'the western rival the richer').toBe('Grand Heist — Hold0');
+    expect(theHeistsTarget([40, 100, 900]), 'the eastern rival the richer').toBe('Grand Heist — Hold0');
+  });
+  test("a Thief's realm that holds the Vaultkeeper is told each met rival's treasury: his Grand Heist goes to the richer", () => {
+    expect(theHeistsTarget([5000, 100, 900]), 'the eastern rival the richer').toBe('Grand Heist — Hold2');
+    expect(theHeistsTarget([5000, 100, 900], [1]), 'the eastern rival not met').toBe('Grand Heist — Hold0');
+    expect(theHeistsTarget([5000, 100, 900], [1, 2], 4), 'at turn 4, before the titles are public').toBe(
+      'Grand Heist — Hold0',
+    );
+  });
+
+  const aCommander = (player: number) => ({ id: 5, player, race: 'Human', skills: {}, armies: [], items: [] });
+  const aHost = [
+    { type: 'Elder Dragons', race: 'Primal', quality: 'Average' },
+    ...Array.from({ length: 12 }, () => ({ type: 'Militia', quality: 'Average', race: 'Human' })),
+  ];
+  /** A world in which realm 1 holds Dragon Taming and Flanking Tactics, or nothing. */
+  const realmsHolding = (discoveries: readonly string[]) => ({
+    turn: 6,
+    players: [
+      { alignment: 'Good', race: 'Human', discoveries: [] },
+      { alignment: 'Good', race: 'Human', discoveries: discoveries.map((id) => ({ id })) },
+    ],
+    characters: [],
+  });
+  test("a rival commander's host weighs the same whatever his realm's discoveries; one of the bot's own realm weighs his", () => {
+    const withThem = realmsHolding(['sd40', 'sd09']);
+    const without = realmsHolding([]);
+    const both = (G: unknown, c: unknown, viewer: number) => [
+      fn('botEffForce')(G, c, aHost, viewer),
+      fn('botBattleForce')(G, c, aHost, 'plains', { viewerPi: viewer }),
+    ];
+    expect(both(withThem, aCommander(1), 0), "a rival's, seen by realm 0").toEqual(both(without, aCommander(1), 0));
+    expect(both(withThem, aCommander(1), 1), "realm 1's own").not.toEqual(both(without, aCommander(1), 1));
+  });
+
+  test('a spy at war goes for the enemy capital in reach whatever its discoveries', () => {
+    const theSpysPlan = (discoveries: readonly string[]) => {
+      const G = aWorld({
+        players: [
+          { gold: 40, alignment: 'Good', discoveries: [] },
+          { homeProvinceId: 2, name: 'Hollin', discoveries: discoveries.map((id) => ({ id })) },
+          {},
+        ],
+        relations: { '0-1': 'enemy' },
+        characters: [
+          hero({ id: 1, location: 0, isKing: true }),
+          hero({ id: 2, name: 'Ash', skills: { spy: 3 } }),
+          hero({ id: 3, name: 'Corwin', player: 1, isKing: true, location: 2 }),
+          hero({ id: 4, name: 'Bram', location: 0, skills: { tactical: 4, melee: 4 } }),
+          hero({ id: 5, name: 'Cara', location: 0, skills: { tactical: 4, melee: 4 } }),
+        ],
+        world: { provinces: aRow([{}, {}, { owner: 1 }]) },
+      });
+      fn('runBotMovement')(G, new Set([0]), {});
+      return ((G['turnOrders'] as Record<number, readonly (Raw | null)[]>)[2] ?? []).map((o) => o?.['desc']);
+    };
+    expect(theSpysPlan([]), 'a capital holding nothing').toContain('Spy on Hollin');
+    expect(theSpysPlan(['sd09']), 'a capital holding a discovery').toContain('Spy on Hollin');
+  });
+});
+
+describe("A rival's heroes, as the bot's realm knows them (B-17i2, R-043)", () => {
+  /** A world of two realms at war, the bot's realm 0 and realm 1, and the lists named; its map a row of three. */
+  const aWorld = (lists: Record<string, unknown> = {}): Raw => ({
+    turn: 6,
+    relations: { '0-1': 'enemy' },
+    players: [{ gold: 40, alignment: 'Good' }, {}],
+    turnOrders: {},
+    world: {
+      cols: 3,
+      rows: 1,
+      provinces: [0, 1, 2].map((i) => ({
+        id: i,
+        row: 0,
+        col: i,
+        owner: i === 2 ? 1 : 0,
+        terrain: 'plains',
+        name: `Hold${String(i)}`,
+        tax: 1,
+      })),
+    },
+    ...lists,
+  });
+  const hero = (fields: Record<string, unknown> = {}) => ({
+    id: 1,
+    name: 'Wren',
+    player: 0,
+    alive: true,
+    location: 0,
+    maxHp: 20,
+    hp: 20,
+    skills: {},
+    ...fields,
+  });
+
+  test("a mage's Curse goes to the same one of two unspied rival heroes beside him whichever holds the skills", () => {
+    const theCursed = (ashs: Record<string, number>, brams: Record<string, number>) => {
+      const G = aWorld({
+        characters: [
+          hero({ id: 1, skills: { necromancy: 1 } }),
+          hero({ id: 2, name: 'Ash', player: 1, skills: ashs }),
+          hero({ id: 3, name: 'Bram', player: 1, skills: brams }),
+        ],
+      });
+      const theProvince = (G['world'] as { provinces: readonly Raw[] }).provinces[0];
+      const plan = fn('botCastPlan')(G, 0, (G['characters'] as readonly Raw[])[0], theProvince, null) as readonly Raw[];
+      return plan.map((o) => o['desc']).find((d) => String(d).startsWith('Cast Curse'));
+    };
+    expect(theCursed({ melee: 9 }, { melee: 1 }), 'Ash the stronger').toBe(theCursed({ melee: 1 }, { melee: 9 }));
+  });
+
+  test("a hunter ranks an unspied quarry by the assumed skills, not his own: a hero's worth and nine", () => {
+    const hunter = hero({ id: 1, skills: { melee: 9 }, maxHp: 40, hp: 40, items: [] });
+    const quarry = hero({ id: 2, name: 'Ash', player: 1, skills: { melee: 5, archery: 5 } });
+    const G = aWorld({ characters: [hunter, quarry] });
+    const best = fn('botHuntTarget')(G, 0, hunter, 3, null) as Raw | null;
+    expect(best?.['sc'], 'ten for a hero who is not a king, and the assumed 3 + 2 + 2 + 2').toBe(19);
+  });
+
+  test("the assumed copy of an unspied rival is at full health, the bots' twenty, with no fight plan and no temper", () => {
+    const rival = hero({
+      id: 2,
+      name: 'Ash',
+      player: 1,
+      hp: 3,
+      maxHp: 40,
+      temper: 'Cautious',
+      encounterPlan: { tactics: ['ME', 'FL'], notes: '' },
+    });
+    const copy = fn('botAssumedChar')(aWorld({ characters: [rival] }), 0, rival) as Raw;
+    expect(
+      [copy['hp'], copy['maxHp'], copy['encounterPlan'], copy['temper']],
+      'his hit points, his most, his plan, his temper',
+    ).toEqual([20, 20, undefined, '']);
+    expect(rival.hp, 'the hero himself is left as he is').toBe(3);
+  });
+
+  test("an unspied rival commander's host weighs the same whatever his Druid; one of the bot's own realm weighs his", () => {
+    const aHost = [{ type: 'Elder Dragons', race: 'Primal', quality: 'Average' }];
+    const aCommander = (player: number, druid: number) => ({
+      id: 5,
+      player,
+      race: 'Human',
+      skills: { druid },
+      armies: [],
+      items: [],
+    });
+    const G = { turn: 6, players: [{ alignment: 'Good' }, { alignment: 'Good' }], characters: [] };
+    const both = (c: unknown, viewer: number) => [
+      fn('botEffForce')(G, c, aHost, viewer),
+      fn('botBattleForce')(G, c, aHost, 'plains', { viewerPi: viewer }),
+    ];
+    expect(both(aCommander(1, 5), 0), "a rival's, seen by realm 0").toEqual(both(aCommander(1, 0), 0));
+    expect(both(aCommander(0, 5), 0), "realm 0's own").not.toEqual(both(aCommander(0, 0), 0));
+  });
+
+  test("before the standings are public (turn 3), a bot's titles to train for stay the same whatever a rival's merit", () => {
+    const thePicks = (rivalsNaval: number) =>
+      fn('botTargetTitles')(
+        aWorld({
+          turn: 3,
+          players: [{}, {}],
+          characters: [
+            null,
+            hero({ id: 1, skills: { naval: 3 } }),
+            hero({ id: 2, name: 'Ash', player: 1, skills: { naval: rivalsNaval } }),
+          ],
+        }),
+        0,
+      );
+    expect(thePicks(4), "a rival's Naval of 4").toEqual(thePicks(9));
+  });
+});
+
+// ── A bot caster's casts in a school, as the Cast Spell order counts them (R-123) ─────────────────────────────
+describe("A bot caster plans the casts the Cast Spell order allows him (R-123): his items' levels, the Warlock's cast", () => {
+  /** One province of the bot's realm 0, its caster (Psychic 1) about to fight there, and a wandering hero beside him to
+   *  Charm: his two Psychic spells this turn are Charm and Oratory, the order of his plan. */
+  const thePsychicCasts = (fields: Record<string, unknown>, lists: Record<string, unknown> = {}) => {
+    const theCaster: Raw = {
+      id: 1,
+      name: 'Wren',
+      player: 0,
+      alive: true,
+      location: 0,
+      maxHp: 20,
+      hp: 20,
+      skills: { psychic: 1 },
+      ...fields,
+    };
+    const theWanderer: Raw = {
+      id: 2,
+      name: 'Ash',
+      player: null,
+      alive: true,
+      location: 0,
+      maxHp: 20,
+      hp: 20,
+      skills: {},
+    };
+    const theProvince: Raw = { id: 0, row: 0, col: 0, owner: 0, terrain: 'plains', name: 'Hollin', tax: 1 };
+    const G: Raw = {
+      turn: 6,
+      relations: {},
+      players: [{ gold: 40, alignment: 'Good' }],
+      turnOrders: {},
+      world: { cols: 1, rows: 1, provinces: [theProvince] },
+      characters: [theCaster, theWanderer],
+      ...lists,
+    };
+    const plan = fn('botCastPlan')(G, 0, theCaster, theProvince, { fighting: theCaster }) as readonly Raw[];
+    return plan.filter((o) => ['Charm Ash', 'Oratory for Wren'].includes(String(o['desc']))).map((o) => o['desc']);
+  };
+
+  test('Psychic 1, no title and no item: one Psychic spell, Charm', () => {
+    expect(thePsychicCasts({})).toEqual(['Charm Ash']);
+  });
+
+  test("the Warlock, Psychic 1: his best school's extra cast, so Charm and Oratory", () => {
+    expect(thePsychicCasts({}, { _minorHolders: { warlock: { charId: 1 } } })).toEqual([
+      'Charm Ash',
+      'Oratory for Wren',
+    ]);
+  });
+
+  test("Psychic 1 and a Mind's Eye Amulet (+2): Psychic 3 as the order counts it, so Charm and Oratory", () => {
+    const theAmulet = { name: "Mind's Eye Amulet", effect: { stat: 'psychic', bonus: 2 }, tier: 2, equipped: true };
+    expect(thePsychicCasts({ items: [theAmulet] })).toEqual(['Charm Ash', 'Oratory for Wren']);
+  });
+
+  /** A row of provinces of the bot's realm 0, its one mage (id 1) at the first with the skills named, and the lists
+   *  named; the Warlock his when `warlock`. */
+  const aRealmWithAMage = (skills: Record<string, number>, warlock: boolean, lists: Record<string, unknown> = {}) => {
+    const theMage: Raw = { id: 1, name: 'Wren', player: 0, alive: true, location: 0, maxHp: 20, hp: 20, skills };
+    const G: Raw = {
+      turn: 6,
+      relations: {},
+      players: [{ gold: 40, alignment: 'Good' }],
+      turnOrders: {},
+      world: {
+        cols: 2,
+        rows: 1,
+        provinces: [0, 1].map((i) => ({
+          id: i,
+          row: 0,
+          col: i,
+          owner: 0,
+          terrain: 'plains',
+          name: `Hold${String(i)}`,
+        })),
+      },
+      characters: [theMage],
+      ...(warlock ? { _minorHolders: { warlock: { charId: 1 } } } : {}),
+      ...lists,
+    };
+    return { G, theMage };
+  };
+  const theCastsIn = (orders: unknown, desc: string) =>
+    ((orders ?? []) as readonly (Raw | null)[]).filter((o) => o?.['desc'] === desc).length;
+
+  test('the march to raise the fallen: a White 1 mage casts Resurrect once on the body beside him, the Warlock twice', () => {
+    const theResurrects = (warlock: boolean) => {
+      const { G, theMage } = aRealmWithAMage({ white: 1 }, warlock, {
+        heroGraveyard: [{ id: 7, name: 'Bram', player: 0, location: 0, skills: { melee: 2 } }],
+        players: [{ gold: 40, alignment: 'Good', knownDeadHeroIds: [7] }],
+      });
+      fn('botResurrectErrands')(G, 0, [theMage], { leaders: [], defenders: [] }, new Set());
+      return theCastsIn((G['turnOrders'] as Record<number, unknown>)[1], 'Resurrect Bram');
+    };
+    expect([theResurrects(false), theResurrects(true)]).toEqual([1, 2]);
+  });
+
+  test("the necromancer's march to the battlefield dead: a Necromancy 1 mage casts Skeletal Armies once, the Warlock twice", () => {
+    const theRaisings = (warlock: boolean) => {
+      const { G, theMage } = aRealmWithAMage({ necromancy: 1 }, warlock, {
+        players: [{ gold: 40, alignment: 'Good', _graveIntel: { 1: { turn: 5 } } }],
+      });
+      // no spell to cast where he stands, so he goes to the dead
+      const casts = vi.spyOn(theBotsSpellcraft, 'botCastPlan').mockReturnValue([]);
+      try {
+        return theCastsIn(fn('botMageOrders')(G, 0, theMage, []), 'Cast Skeletal Armies');
+      } finally {
+        casts.mockRestore();
+      }
+    };
+    expect([theRaisings(false), theRaisings(true)]).toEqual([1, 2]);
+  });
+});
+
+// ── A rival hero as the bot's realm last saw him (B-17k1, R-043) ─────────────────────────────────────────────────────
+// A hero out of the realm's sight is planned against from its note on him (where he was last placed, the host he led
+// then), and counted fallen only once the realm has word of his death; a rival realm is beaten by its mark alone.
+describe("A rival hero as the bot's realm last saw him (B-17k1, R-043)", () => {
+  /** Realm 0 (the bot, its land the west end) at war with realm 1 (the east end), on a row of six provinces; the
+   *  middle two are ground realm 0 has walked but holds no eyes on. */
+  const aWorld = (lists: Record<string, unknown> = {}): Raw => ({
+    turn: 6,
+    relations: { '0-1': 'enemy' },
+    players: [{ gold: 40, alignment: 'Good' }, { alignment: 'Evil' }],
+    turnOrders: {},
+    world: {
+      cols: 6,
+      rows: 1,
+      provinces: [0, 1, 2, 3, 4, 5].map((i) => ({
+        id: i,
+        row: 0,
+        col: i,
+        owner: i === 0 ? 0 : i >= 4 ? 1 : null,
+        terrain: 'plains',
+        name: `Hold${String(i)}`,
+        tax: 1,
+        ...(i === 1 || i === 2 ? { visitedBy: [0] } : {}),
+      })),
+    },
+    ...lists,
+  });
+  const hero = (fields: Record<string, unknown> = {}) => ({
+    id: 1,
+    name: 'Wren',
+    player: 0,
+    alive: true,
+    location: 0,
+    maxHp: 20,
+    hp: 20,
+    skills: {},
+    ...fields,
+  });
+  /** Realm 0's note on realm 1's hero 2: placed in province `provId` last turn, leading `units` companies. */
+  const aNote = (provId: number, units: number) => ({
+    turn: 5,
+    provId,
+    units,
+    strength: units * 4,
+    name: 'Ash',
+    player: 1,
+    isKing: false,
+    skillsKnown: false,
+  });
+  const theRealmsNoting = (note: Raw, knownDeadHeroIds: number[] = []) => [
+    {
+      gold: 40,
+      alignment: 'Good',
+      knownDeadHeroIds,
+      _botIntel:
+        Number(note['units']) > 0 ? { generals: { 2: note }, heroes: {} } : { generals: {}, heroes: { 2: note } },
+    },
+    { alignment: 'Evil' },
+  ];
+  const units = (n: number) =>
+    Array.from({ length: n }, () => ({ type: 'Militia', quality: 'Average', race: 'Human' }));
+  /** The graves of the heroes named, in the graveyard (realm 1's, where hero 2 was killed). */
+  const theGravesOf = (ids: readonly number[]) => ids.map((id) => ({ id, player: 1, location: 5, name: 'Ash' }));
+
+  test('a note on a general killed out of the realm sight stands until the realm has word of his death', () => {
+    const theNotesAfter = (knownDeadHeroIds: number[]) => {
+      const G = aWorld({
+        players: theRealmsNoting(aNote(5, 3), knownDeadHeroIds),
+        heroGraveyard: theGravesOf(knownDeadHeroIds),
+        characters: [hero(), hero({ id: 2, name: 'Ash', player: 1, alive: false, location: 5, armies: [] })],
+      });
+      fn('botUpdateIntel')(G, 0);
+      return Object.keys(((G['players'] as Raw[])[0]?.['_botIntel'] as Raw)['generals'] as Raw);
+    };
+    expect(theNotesAfter([]), 'no word of his death').toEqual(['2']);
+    expect(theNotesAfter([2]), 'word of it').toEqual([]);
+  });
+
+  test("an allied realm's note on a common foe is not copied into the bot's own notes (R-043, B-17k3)", () => {
+    // realm 2, allied to the bot and at war with realm 1 too, placed realm 1's general in Hold5, out of the bot's sight
+    const theBotsNotesAfter = (theAllysNotes: Raw) => {
+      const G = aWorld({
+        relations: { '0-1': 'enemy', '0-2': 'allied', '1-2': 'enemy' },
+        players: [
+          { gold: 40, alignment: 'Good' },
+          { alignment: 'Evil' },
+          { alignment: 'Good', _botIntel: theAllysNotes },
+        ],
+        characters: [hero(), hero({ id: 2, name: 'Ash', player: 1, location: 5, armies: units(3) })],
+      });
+      fn('botUpdateIntel')(G, 0);
+      const theBots = (G['players'] as Raw[])[0]?.['_botIntel'] as Raw;
+      return [theBots['generals'], theBots['heroes']];
+    };
+    const noNotes = [{}, {}];
+    expect(theBotsNotesAfter({ generals: {}, heroes: {} }), 'the ally has no note').toEqual(noNotes);
+    expect(theBotsNotesAfter({ generals: { 2: aNote(5, 3) }, heroes: {} }), "the ally's note on him").toEqual(noNotes);
+    expect(theBotsNotesAfter({ generals: {}, heroes: { 2: aNote(5, 0) } }), "the ally's note on him unarmed").toEqual(
+      noNotes,
+    );
+  });
+
+  test('a mage goes to hex a general where the note placed him, though he has moved on out of sight', () => {
+    const mage = hero({ skills: { necromancy: 2 } });
+    const theCastsAt = (whereHeIs: number) => {
+      const G = aWorld({
+        players: theRealmsNoting(aNote(2, 3)),
+        characters: [mage, hero({ id: 2, name: 'Ash', player: 1, location: whereHeIs, armies: units(3) })],
+      });
+      const casts = vi.spyOn(theBotsSpellcraft, 'botCastPlan').mockReturnValue([]);
+      try {
+        fn('botMageOrders')(G, 0, mage, []);
+        return casts.mock.calls.filter((c) => (c[3] as Raw | null)?.['id'] === 2).length;
+      } finally {
+        casts.mockRestore();
+      }
+    };
+    expect(theCastsAt(5), 'moved two provinces east, out of sight').toBe(theCastsAt(2));
+  });
+
+  test('a spy still shadows a general killed out of the realm sight, and not one it has word fell', () => {
+    const spy = hero({ skills: { spy: 3 } });
+    const theOrders = (alive: boolean, knownDeadHeroIds: number[] = []) =>
+      JSON.stringify(
+        fn('botSpyOrders')(
+          aWorld({
+            players: theRealmsNoting(aNote(2, 3), knownDeadHeroIds),
+            heroGraveyard: theGravesOf(knownDeadHeroIds),
+            characters: [spy, hero({ id: 2, name: 'Ash', player: 1, alive, location: 5, armies: units(3) })],
+          }),
+          0,
+          spy,
+          [],
+        ),
+      );
+    expect(theOrders(false), 'killed unseen').toBe(theOrders(true));
+    expect(theOrders(false, [2]), 'killed, and the realm has word').not.toBe(theOrders(true));
+  });
+
+  test("a general back from the dead (his id on the realm's known dead, his grave gone) is still hexed and shadowed", () => {
+    const aGeneral = hero({ id: 2, name: 'Ash', player: 1, location: 5, armies: units(3) });
+    const theWorld = (graves: unknown[]) =>
+      aWorld({ players: theRealmsNoting(aNote(2, 3), [2]), characters: [hero(), aGeneral], heroGraveyard: graves });
+    const mage = hero({ skills: { necromancy: 2 } });
+    const theHexesAt = (graves: unknown[]) => {
+      const G = theWorld(graves);
+      (G['characters'] as Raw[])[0] = mage;
+      const casts = vi.spyOn(theBotsSpellcraft, 'botCastPlan').mockReturnValue([]);
+      try {
+        fn('botMageOrders')(G, 0, mage, []);
+        return casts.mock.calls.filter((c) => (c[3] as Raw | null)?.['id'] === 2).length;
+      } finally {
+        casts.mockRestore();
+      }
+    };
+    const spy = hero({ skills: { spy: 3 } });
+    const theShadow = (graves: unknown[]) => {
+      const G = theWorld(graves);
+      (G['characters'] as Raw[])[0] = spy;
+      return JSON.stringify(fn('botSpyOrders')(G, 0, spy, []));
+    };
+    const aGrave = theGravesOf([2]);
+    expect([theHexesAt([]), theHexesAt(aGrave)], 'back (no grave), and still in his grave').toEqual([1, 0]);
+    expect(theShadow([]), 'back: shadowed as a general never fallen').toBe(
+      JSON.stringify(
+        fn('botSpyOrders')(aWorld({ players: theRealmsNoting(aNote(2, 3)), characters: [spy, aGeneral] }), 0, spy, []),
+      ),
+    );
+  });
+
+  test('a host noted beside a target, its general killed out of sight, counts against it until the realm has word', () => {
+    const theHostAt = (alive: boolean, knownDeadHeroIds: number[], graves: unknown[] = []) =>
+      fn('botRememberedHostAt')(
+        aWorld({
+          players: theRealmsNoting(aNote(2, 3), knownDeadHeroIds),
+          characters: [hero(), hero({ id: 2, name: 'Ash', player: 1, alive, location: 5, armies: [] })],
+          heroGraveyard: graves,
+        }),
+        0,
+        2,
+      );
+    const aGrave = theGravesOf([2]);
+    expect(theHostAt(false, []), 'killed unseen').toEqual(theHostAt(true, []));
+    expect(theHostAt(false, [2], aGrave), 'killed, and the realm has word').toEqual({ units: 0, strength: 0 });
+  });
+
+  test("a duel's stance weighs a general beside by the host the note gives him, not the host he leads now", () => {
+    const c = hero({ skills: { melee: 6 } });
+    const duelSim = () => ({ win: 0.1, felled: 0.9 });
+    const theStance = (hisUnitsNow: number) =>
+      fn('botDuelStance')(
+        aWorld({
+          players: theRealmsNoting(aNote(1, 3)),
+          characters: [c, hero({ id: 2, name: 'Ash', player: 1, location: 5, armies: units(hisUnitsNow) })],
+        }),
+        0,
+        c,
+        duelSim,
+      );
+    expect(theStance(0), 'his host lost out of sight').toBe(theStance(3));
+  });
+
+  test('a hunter stalks an unarmed hero to where the note placed him, whatever host he leads now or whether he lives', () => {
+    const hunter = hero({ skills: { melee: 9 }, maxHp: 40, hp: 40, items: [] });
+    const theQuarry = (fields: Record<string, unknown>, knownDeadHeroIds: number[] = []) => {
+      const best = fn('botHuntTarget')(
+        aWorld({
+          players: theRealmsNoting(aNote(2, 0), knownDeadHeroIds),
+          heroGraveyard: theGravesOf(knownDeadHeroIds),
+          characters: [hunter, hero({ id: 2, name: 'Ash', player: 1, location: 5, armies: [], ...fields })],
+        }),
+        0,
+        hunter,
+        4,
+        null,
+      ) as Raw | null;
+      return best ? [(best['e'] as Raw)['id'], best['loc']] : null;
+    };
+    expect(theQuarry({}), 'as noted').toEqual([2, 2]);
+    expect(theQuarry({ armies: units(3) }), 'a host raised out of sight').toEqual([2, 2]);
+    expect(theQuarry({ alive: false }), 'killed out of sight').toEqual([2, 2]);
+    expect(theQuarry({ alive: false }, [2]), 'killed, and the realm has word').toBeNull();
+  });
+
+  test('the assumed copy of a rival out of sight stands where the note placed him, alive, leading no companies', () => {
+    const rival = hero({ id: 2, name: 'Ash', player: 1, alive: false, location: 5, armies: units(3) });
+    const copy = fn('botAssumedChar')(aWorld({ players: theRealmsNoting(aNote(2, 0)) }), 0, rival) as Raw;
+    expect([copy['location'], copy['alive'], copy['armies']], 'his place, his life, his host').toEqual([2, true, []]);
+    const aGeneralsCopy = fn('botAssumedChar')(aWorld({ players: theRealmsNoting(aNote(1, 3)) }), 0, rival) as Raw;
+    expect(aGeneralsCopy['armies'], 'noted with a host: its companies are not in the note').toEqual([]);
+    expect([rival.location, rival.alive], 'the hero himself is left as he is').toEqual([5, false]);
+  });
+
+  test('a bot is at war with a rival whose king has fallen out of its sight, until the realm is beaten', () => {
+    const atWar = (kingAlive: boolean, beaten: boolean) =>
+      fn('botAtWar')(
+        aWorld({
+          players: [{ alignment: 'Good' }, { alignment: 'Evil', ...(beaten ? { _eliminated: true } : {}) }],
+          characters: [hero({ isKing: true }), hero({ id: 2, player: 1, isKing: true, alive: kingAlive, location: 5 })],
+        }),
+        0,
+      );
+    expect([atWar(true, false), atWar(false, false), atWar(false, true)], 'king alive, fallen, beaten').toEqual([
+      true,
+      true,
+      false,
+    ]);
+  });
+
+  test("a rival's king crowned last turn is no opening for a war (only his own realm is told)", () => {
+    const theOpenings = (crownedTurn: number | undefined) =>
+      (
+        fn('botWarAssess')(
+          aWorld({
+            relations: {},
+            characters: [
+              hero({ isKing: true }),
+              hero({ id: 2, player: 1, isKing: true, location: 5, _crownedTurn: crownedTurn }),
+            ],
+          }),
+          0,
+          1,
+          null,
+        ) as Raw
+      )['opp'];
+    expect(theOpenings(5), 'crowned last turn').toEqual(theOpenings(undefined));
+  });
+});
+
+// ── A Divine bot's Consecration and an Undead bot's Harvest, as their orders allow them ─────────────────────────────
+describe('A Divine bot consecrates as the Consecrate order allows him, and an Undead bot pays the Harvest price', () => {
+  /** One row of eleven provinces, all realm 0's: its home is 0 (beside it 1 and 10), and its Divine king stands in 8. */
+  const aDivineRealm = (theRealm: Record<string, unknown>, theProvinces: (p: Raw) => Raw = (p) => p) => {
+    const theProvinces_: Raw[] = Array.from({ length: 11 }, (_, i) =>
+      theProvinces({ id: i, row: 0, col: i, owner: 0, terrain: 'plains', name: `Vale ${String(i)}`, tax: 2 }),
+    );
+    const theKing: Raw = { id: 1, name: 'Aldric', player: 0, alive: true, isKing: true, location: 8, skills: {} };
+    const G: Raw = {
+      turn: 6,
+      relations: {},
+      players: [{ gold: 20, alignment: 'Divine', homeProvinceId: 0, consecratedProvIds: [], ...theRealm }],
+      turnOrders: {},
+      world: { cols: 11, rows: 1, provinces: theProvinces_ },
+      characters: [theKing],
+    };
+    return { G, theKing, theProvince: theProvinces_[8] };
+  };
+  const mayHeConsecrate = (theWorld: ReturnType<typeof aDivineRealm>, white: number) =>
+    fn('botConsecrateOK')(theWorld.G, 0, { ...theWorld.theKing, skills: { white } }, theWorld.theProvince);
+  const holySites = [{ id: 'ad03' }];
+
+  test('White 3, three consecrated: as many as his White allows, so no fourth', () => {
+    expect(mayHeConsecrate(aDivineRealm({ consecratedProvIds: [2, 4, 6] }), 3)).toBe(false);
+  });
+
+  test('White 3, three consecrated and Holy Sites (+1 at White 3): a fourth', () => {
+    expect(mayHeConsecrate(aDivineRealm({ consecratedProvIds: [2, 4, 6], discoveries: holySites }), 3)).toBe(true);
+  });
+
+  test('White 2 and Holy Sites (needs White 3): two consecrated, so no third', () => {
+    expect(mayHeConsecrate(aDivineRealm({ consecratedProvIds: [2, 4], discoveries: holySites }), 2)).toBe(false);
+  });
+
+  test('a sea province of his realm: the order refuses none, so he may consecrate it', () => {
+    const atSea = aDivineRealm({}, (p) => (p['id'] === 8 ? { ...p, terrain: 'sea' } : p));
+    expect(mayHeConsecrate(atSea, 1)).toBe(true);
+  });
+
+  test('beside a consecrated province, or beside his home: refused, as the order refuses it', () => {
+    expect(mayHeConsecrate(aDivineRealm({ consecratedProvIds: [7] }), 3)).toBe(false);
+    const besideHome = aDivineRealm({});
+    const theProvinces = besideHome.G['world'] as { readonly provinces: readonly Raw[] };
+    expect(mayHeConsecrate({ ...besideHome, theProvince: theProvinces.provinces[10] }, 3)).toBe(false);
+  });
+
+  test("his realm's founding home lost: the home marches are the founding home's, as the turn reads them", () => {
+    const theHomeLost = aDivineRealm({}, (p) =>
+      p['id'] === 0 ? { ...p, owner: 1 } : p['id'] === 5 ? { ...p, tax: 9 } : p,
+    );
+    const theProvinces = theHomeLost.G['world'] as { readonly provinces: readonly Raw[] };
+    const mayHeHere = (id: number) => mayHeConsecrate({ ...theHomeLost, theProvince: theProvinces.provinces[id] }, 3);
+    expect([mayHeHere(1), mayHeHere(4)], 'beside the founding home; beside his richest province').toEqual([
+      false,
+      true,
+    ]);
+  });
+
+  /** Where the king walks to consecrate (within five steps): his realm's row, a sea province of it at 8 (tax 1). */
+  const theTarget = (theKingsProvince: number) => {
+    const theWorld = aDivineRealm({ consecratedProvIds: [6] }, (p) =>
+      p['id'] === 8 ? { ...p, terrain: 'sea', tax: 1 } : p,
+    );
+    const theKing = { ...theWorld.theKing, location: theKingsProvince, skills: { white: 3 } };
+    const theAnswer = fn('botConsecrateTarget')(theWorld.G, 0, theKing, 5) as { X: Raw; d: number } | null;
+    return theAnswer ? { theProvince: theAnswer.X['id'], theSteps: theAnswer.d } : null;
+  };
+
+  test('a sea province of his realm one step away: not his target (a land column cannot march into the sea), so 4', () => {
+    expect(theTarget(7)).toEqual({ theProvince: 4, theSteps: 3 });
+  });
+
+  test('a sea province of his realm where he stands: his target, no step to take', () => {
+    expect(theTarget(8)).toEqual({ theProvince: 8, theSteps: 0 });
+  });
+
+  /** An Undead realm's necromancer in a province of his realm that holds a battle's graves, with the ledger given. */
+  const aHarvest = (theRealm: Record<string, unknown>, theBudget: number) => {
+    const theProvince: Raw = {
+      id: 0,
+      row: 0,
+      col: 0,
+      owner: 0,
+      terrain: 'plains',
+      name: 'Barrowmere',
+      tax: 2,
+      battleGraves: [{ type: 'Footmen', turn: 5 }],
+    };
+    const theNecromancer: Raw = {
+      id: 1,
+      name: 'Morvane',
+      player: 0,
+      alive: true,
+      location: 0,
+      skills: { necromancy: 1 },
+    };
+    const G: Raw = {
+      turn: 6,
+      relations: {},
+      players: [{ gold: 20, alignment: 'Undead', homeProvinceId: 0, ...theRealm }],
+      turnOrders: {},
+      world: { cols: 1, rows: 1, provinces: [theProvince] },
+      characters: [theNecromancer],
+    };
+    const theLedger: Raw = { budget: theBudget, upkeep: 0 };
+    const theOrder = fn('botSignaturePre')(G, 0, theNecromancer, theProvince, theLedger) as Raw | null;
+    return { theOrder: theOrder?.['action'] ?? null, theBudgetLeft: theLedger['budget'] };
+  };
+
+  test("Harvest the Field at its row's price (2g): 1g in the ledger is not enough", () => {
+    expect(aHarvest({}, 1)).toEqual({ theOrder: null, theBudgetLeft: 1 });
+  });
+
+  test('Corpse-Carters (2g less): the harvest costs nothing, so 1g is enough and stays in the ledger', () => {
+    expect(aHarvest({ discoveries: [{ id: 'az06' }] }, 1)).toEqual({ theOrder: 'harvest_field', theBudgetLeft: 1 });
+  });
+});
+
+// ── Diplomatic Protocols waives the hiring ban for a bot, as the Hire Hero order waives it ────────────────────────────
+describe('A Divine or Undead bot with Diplomatic Protocols hires across the ban, as the Hire Hero order allows', () => {
+  /** Diplomatic Protocols, the discovery that waives the ban between Divine and Undead (sd31). */
+  const diplomaticProtocols = [{ id: 'sd31' }];
+  /** A row of three provinces, all realm 0's, its realm of the alignment and discoveries given with 40g; at its west
+   *  end its heroes named, and a wanderer of the far end of the ladder (Orla, of no skills) where named. */
+  const aRealm = (
+    alignment: string,
+    discoveries: readonly Raw[],
+    court: readonly Raw[],
+    theWanderersAlignment: string,
+    whereTheWandererStands: number,
+  ): Raw => ({
+    turn: 3,
+    relations: {},
+    players: [{ gold: 40, alignment, homeProvinceId: 0, discoveries }],
+    turnOrders: {},
+    world: {
+      cols: 3,
+      rows: 1,
+      provinces: [0, 1, 2].map((i) => ({
+        id: i,
+        row: 0,
+        col: i,
+        owner: 0,
+        terrain: 'plains',
+        name: `Vale ${String(i)}`,
+        tax: 2,
+      })),
+    },
+    characters: [
+      ...court,
+      {
+        id: 5,
+        name: 'Orla',
+        player: null,
+        alive: true,
+        location: whereTheWandererStands,
+        alignment: theWanderersAlignment,
+        skills: {},
+      },
+    ],
+  });
+  const aHero = (fields: Raw = {}): Raw => ({
+    id: 1,
+    name: 'Wren',
+    player: 0,
+    alive: true,
+    location: 0,
+    maxHp: 20,
+    hp: 20,
+    skills: {},
+    ...fields,
+  });
+  const theKing = aHero({ id: 2, name: 'Aldric', isKing: true });
+  /** Each phase of a plan as `action|target`, a gap as `-`. */
+  const asWords = (plan: unknown) =>
+    ((plan ?? []) as readonly (Raw | null)[]).map((o) => (o ? `${String(o['action'])}|${String(o['target'])}` : '-'));
+  /** The cases of a Divine realm and an Undead wanderer, and of an Undead realm and a Divine one: without the discovery,
+   *  then with it. */
+  const theFourRealms = <T>(f: (alignment: string, discoveries: readonly Raw[], theWanderers: string) => T): T[] => [
+    f('Divine', [], 'Undead'),
+    f('Divine', diplomaticProtocols, 'Undead'),
+    f('Undead', [], 'Divine'),
+    f('Undead', diplomaticProtocols, 'Divine'),
+  ];
+
+  test("the Hire Hero order planned beside the wanderer (botHireOrder): refused without it; with it, at the order's 5g", () => {
+    const theHire = (alignment: string, discoveries: readonly Raw[], theWanderers: string) => {
+      const G = aRealm(alignment, discoveries, [aHero()], theWanderers, 0);
+      const L: Raw = { budget: 40, upkeep: 0, upkeepCap: 40, income: 0, warFooting: false, recruitedByProv: {} };
+      const order = fn('botHireOrder')(G, 0, aHero(), L) as Raw | null;
+      const theAction = typeof order?.['action'] === 'string' ? order['action'] : 'none';
+      return `${theAction} ${String(40 - Number(L['budget']))}g`;
+    };
+    expect(theFourRealms(theHire)).toEqual(['none 0g', 'hire 5g', 'none 0g', 'hire 5g']);
+  });
+
+  test('the order hygiene (runBotOrderHygiene) keeps a planned hire across the ban with it, at 5g in the chest', () => {
+    const theHireKept = (alignment: string, discoveries: readonly Raw[], theWanderers: string) => {
+      const G = aRealm(alignment, discoveries, [aHero()], theWanderers, 0);
+      (G['players'] as Raw[])[0] = { ...(G['players'] as Raw[])[0], gold: 5 };
+      G['turnOrders'] = { 1: [{ action: 'hire', target: '5', extra: '', desc: 'Hire Orla' }, null, null, null, null] };
+      fn('runBotOrderHygiene')(G, new Set([0]));
+      return asWords((G['turnOrders'] as Record<number, unknown>)[1])[0];
+    };
+    expect(theFourRealms(theHireKept).map((w) => w?.split('|')[0])).toEqual(['practice', 'hire', 'practice', 'hire']);
+  });
+
+  test('an unarmed king walks to a wanderer across the ban and hires her (runBotMovement) only with it', () => {
+    const theSeekersPlan = (alignment: string, discoveries: readonly Raw[], theWanderers: string) => {
+      const G = aRealm(alignment, discoveries, [theKing], theWanderers, 1);
+      fn('runBotMovement')(G, new Set([0]), {});
+      return asWords((G['turnOrders'] as Record<number, unknown>)[2])
+        .slice(0, 2)
+        .join(', ');
+    };
+    const [divine, divineWithIt, undead, undeadWithIt] = theFourRealms(theSeekersPlan);
+    expect([divineWithIt, undeadWithIt]).toEqual(['move|dir:E, hire|5', 'move|dir:E, hire|5']);
+    expect([divine, undead], 'without it, the king plans nothing').toEqual(['', '']);
+  });
+
+  test('a host with nothing to attack rides to a wanderer across the ban and hires her (runBotMovement) only with it', () => {
+    const theHostsPlan = (alignment: string, discoveries: readonly Raw[], theWanderers: string) => {
+      const theHost = Array.from({ length: 4 }, () => ({ type: 'Militia', quality: 'Average', race: 'Human' }));
+      const G = aRealm(
+        alignment,
+        discoveries,
+        [aHero({ armies: theHost, skills: { tactical: 3 } }), theKing],
+        theWanderers,
+        2,
+      );
+      fn('runBotMovement')(G, new Set([0]), {});
+      const [first, second] = ((G['turnOrders'] as Record<number, readonly (Raw | null)[]>)[1] ?? []).map((o) =>
+        String(o?.['action']),
+      );
+      return `${String(first)}, ${String(second)}`;
+    };
+    // (the map of three wraps: Orla's province is one hop west of the host's)
+    expect(theFourRealms(theHostsPlan)).toEqual([
+      'practice, practice',
+      'move, hire',
+      'practice, practice',
+      'move, hire',
+    ]);
+  });
+});
+
+describe("An Undead king leading any skeletal company ranks as the general his host's fervour makes him", () => {
+  /** Three companies of the hero's own race (Human), the first skeletal where asked. */
+  const aHost = (skeletal: number): Raw[] =>
+    [0, 1, 2].map((i) => ({
+      type: 'Shieldwall Levies',
+      race: 'Human',
+      ...(i < skeletal ? { _isSkeletal: true } : {}),
+    }));
+  /** A hero of Tactical 2, his Necromancy as given, leading the host given. */
+  const aHero = (isKing: boolean, necromancy: number, armies: readonly Raw[]): Raw => ({
+    race: 'Human',
+    isKing,
+    skills: { tactical: 2, necromancy },
+    armies,
+  });
+  /** What one skeletal company (and two) adds to a general's worth over the same host with none, in a realm of the
+   *  alignment given. */
+  const whatTheSkeletonsAdd = (isKing: boolean, necromancy: number, skeletal: number, alignment: string): number =>
+    Number(fn('botGeneralship')(aHero(isKing, necromancy, aHost(skeletal)), alignment)) -
+    Number(fn('botGeneralship')(aHero(isKing, necromancy, aHost(0)), alignment));
+
+  test("an Undead king of Necromancy 0 with one skeletal company of three: skeletal fervour lifts his host ×1.5 under him and ×1.3 under another, so he gains the general's worth for it (10)", () => {
+    expect(whatTheSkeletonsAdd(true, 0, 1, 'Undead')).toBe(10);
+  });
+  test('a king of Necromancy 1 with two skeletal companies of three in an Evil realm: skeletal fervour is an Undead realm’s, so he gains nothing', () => {
+    expect(whatTheSkeletonsAdd(true, 1, 2, 'Evil')).toBe(0);
+  });
+  test("an Undead realm's hero (not its king) with skeletal companies gains nothing: the ×1.3 lifts the host whichever other commander leads it", () => {
+    expect(whatTheSkeletonsAdd(false, 3, 3, 'Undead')).toBe(0);
+  });
+  test("the realm's ranking of its generals (botRoles) hands the score the realm's alignment: the Undead king of Necromancy 0 with one skeletal company (Tactical 2: 15, and 10 for the fervour) leads before a hero of Tactical 3 (19)", () => {
+    const G = {
+      turn: 3,
+      relations: {},
+      turnOrders: {},
+      players: [{ alignment: 'Undead', homeProvinceId: 0 }],
+      world: { cols: 2, rows: 1, provinces: [{ id: 0, row: 0, col: 0, owner: 0, terrain: 'plains', name: 'Vale' }] },
+      characters: [
+        { id: 1, player: 0, alive: true, location: 0, name: 'Mordrin', ...aHero(true, 0, aHost(1)) },
+        {
+          id: 2,
+          player: 0,
+          alive: true,
+          location: 0,
+          name: 'Orla',
+          ...aHero(false, 0, aHost(0)),
+          skills: { tactical: 3 },
+        },
+      ],
+    };
+    expect((fn('botRoles')(G, 0) as { primaryId: number | null }).primaryId).toBe(1);
   });
 });

@@ -7,11 +7,9 @@
 // What the realm may see is playerView (src/views/what-each-realm-may-see-of-the-world.ts): the view as the realm's
 // report would read it. Out of sight now: a province none of its sight rules shows now (it may remember it), and a hero
 // of another realm standing there whom it neither sees nor remembers.
-// The passes covered: the bots' diplomacy (its first call, before the phases), then every pass of the plan in its
+// The passes covered: the bots' diplomacy (called once a turn, before the phases), then every pass of the plan in its
 // order (the concessions, the movement, the muster, the economy, the actions, Spring's orders, the order hygiene and
-// the Reckoning's call); each general variation is made before both. Each copy has that realm as its only bot. The
-// diplomacy's second call (after the phases) is not compared: the bots declare before the phases, and the code calls
-// the second a no-op but for a rival first met during the phases.
+// the Reckoning's call); each general variation is made before both. Each copy has that realm as its only bot.
 // The known list (THE_ROWS_WHOSE_VARIATIONS_STILL_CHANGE_A_PLAN): the variations that still change a plan today, each
 // under the row that fixes it (B-17g to k). A listed row's variations must still change some plan (once its fix makes
 // them hold, its row empties the entry); every other variation must change none. The list only shrinks: a static case
@@ -38,9 +36,9 @@ type AFixRow = 'B-17g' | 'B-17h' | 'B-17i' | 'B-17j' | 'B-17k';
 const THE_FIX_ROWS: readonly AFixRow[] = ['B-17g', 'B-17h', 'B-17i', 'B-17j', 'B-17k'];
 
 /** The known list: the rows whose variations still change a bot's plan today. Each fix row empties its own entry. */
-const THE_ROWS_WHOSE_VARIATIONS_STILL_CHANGE_A_PLAN: readonly AFixRow[] = ['B-17g', 'B-17h', 'B-17i', 'B-17j', 'B-17k'];
+const THE_ROWS_WHOSE_VARIATIONS_STILL_CHANGE_A_PLAN: readonly AFixRow[] = ['B-17h', 'B-17j'];
 /** The known list's length: each fix row lowers it with its entry, so an entry once removed can't come back. */
-const THE_KNOWN_LISTS_LENGTH = 5;
+const THE_KNOWN_LISTS_LENGTH = 2;
 
 type Raw = Record<string, unknown>;
 interface Hero extends Raw {
@@ -89,6 +87,8 @@ interface WhatTheRealmSees {
   unseenNow: ReadonlySet<number>;
   /** Whether its report may show other realms' treasuries (the titles' standings, once public). */
   mayReadTreasuries: boolean;
+  /** The Titles card's race as its view of a world shows it (each title's holder's merit as a share), as text. */
+  theTitlesRaceItSeesIn: (G: State) => string;
   /** The heroes whose skills it learnt by spying (its memory). */
   heroesItSpiedOn: ReadonlySet<number>;
   /** The heroes it sees now (on its map, beside its own, by Clairvoyance). */
@@ -166,6 +166,20 @@ const theRelationsOfTwoOtherRealmsTurned = ({ G }: Context, s: WhatTheRealmSees)
   }
   return any;
 };
+/** A war without warning on the realm from each other realm not at war with it, as the turn makes one: the
+ *  declaration, and the pair set to war before the plan (none: false). The realm's report tells it of the war only at
+ *  the turn's end. */
+const aWarWithoutWarningOnTheRealm = (tc: Context, s: WhatTheRealmSees) => {
+  let any = false;
+  tc.G.players.forEach((p, j) => {
+    const key = `${String(Math.min(s.realm, j))}-${String(Math.max(s.realm, j))}`;
+    if (j === s.realm || p.eliminated || tc.G.relations[key] === 'enemy') return;
+    tc.diploDeclarations[j] = { ...tc.diploDeclarations[j], [s.realm]: THE_DIPLOMACY_LADDER.aWarIsDeclaredAs };
+    tc.G.relations[key] = THE_DIPLOMACY_LADDER.aWarMovesThePairTo;
+    any = true;
+  });
+  return any;
+};
 /** The heroes the B-17g variation moves, by realm (set by its stage). */
 const theHeroesStaged = new Map<number, number[]>();
 
@@ -232,6 +246,29 @@ const VARIATIONS: readonly AVariation[] = [
     apply: (tc, s) => theDeclarationsOfTheOtherRealms(tc, s, false, THE_DIPLOMACY_LADDER.aWarIsDeclaredAs),
   },
   {
+    // B-17h (1) on wars old enough for the bot to weigh peace: each of the realm's wars staged as six turns old in its
+    // own war book, then a Treat this turn from each realm at war with it (its report lists last turn's overtures)
+    name: 'B-17h (3)',
+    row: 'B-17h',
+    at: ['diplomacy'],
+    stage: ({ G }, s) => {
+      const me = G.players[s.realm] as Record<string, unknown> | undefined;
+      const books = (me?.['_botWar'] ?? {}) as Record<string, { since?: number; peaceAt?: number }>;
+      const foes = G.players.flatMap((p, j) =>
+        j !== s.realm &&
+        !p.eliminated &&
+        G.relations[`${String(Math.min(s.realm, j))}-${String(Math.max(s.realm, j))}`] === 'enemy'
+          ? [j]
+          : [],
+      );
+      for (const j of foes) books[String(j)] = { ...books[String(j)], since: G.turn - 6 };
+      if (me && foes.length > 0) me['_botWar'] = books;
+      return foes.length > 0;
+    },
+    apply: (tc, s) => theDeclarationsOfTheOtherRealms(tc, s, true, 'treat'),
+  },
+  { name: 'B-17h (4)', row: 'B-17h', at: ['plan'], apply: aWarWithoutWarningOnTheRealm },
+  {
     name: 'B-17i (1)',
     row: 'B-17i',
     at: ['plan'],
@@ -250,14 +287,17 @@ const VARIATIONS: readonly AVariation[] = [
     name: 'B-17i (2)',
     row: 'B-17i',
     at: ['plan'],
+    // every skill of a rival hero not spied on raised but his Spy, which the sight rule reads (as the view does); a
+    // realm-turn whose Titles card's race the change moves is skipped (the race shows a holder's merit as a share)
     apply: ({ G }, s) => {
+      const theRaceBefore = s.theTitlesRaceItSeesIn(G);
       let any = false;
       for (const c of G.characters)
         if (c.alive && c.player != null && c.player !== s.realm && c.skills && !s.heroesItSpiedOn.has(c.id)) {
-          c.skills = Object.fromEntries(Object.entries(c.skills).map(([k, v]) => [k, v + 4]));
+          c.skills = Object.fromEntries(Object.entries(c.skills).map(([k, v]) => [k, k === 'spy' ? v : v + 4]));
           any = true;
         }
-      return any;
+      return any && s.theTitlesRaceItSeesIn(G) === theRaceBefore;
     },
   },
   {
@@ -268,7 +308,7 @@ const VARIATIONS: readonly AVariation[] = [
       let any = false;
       for (const p of G.world.provinces)
         if (s.dark.has(p.id) && p.terrain !== 'sea') {
-          p.terrain = 'mountains';
+          p.terrain = 'mountain';
           any = true;
         }
       return any;
@@ -284,6 +324,21 @@ const VARIATIONS: readonly AVariation[] = [
       for (const p of G.world.provinces)
         if (s.dark.has(p.id) && p.terrain !== 'sea') {
           p.owner = j < 0 ? null : j;
+          any = true;
+        }
+      return any;
+    },
+  },
+  {
+    name: 'B-17j (3)',
+    row: 'B-17j',
+    at: ['plan'],
+    // each province out of sight now and never seen: its land made sea, its sea made land
+    apply: ({ G }, s) => {
+      let any = false;
+      for (const p of G.world.provinces)
+        if (s.dark.has(p.id)) {
+          p.terrain = p.terrain === 'sea' ? 'plain' : 'sea';
           any = true;
         }
       return any;
@@ -307,11 +362,14 @@ const VARIATIONS: readonly AVariation[] = [
     name: 'B-17k (4)',
     row: 'B-17k',
     at: ['plan'],
+    // a hero it remembers, killed out of its sight; a realm-turn whose Titles card's race the death moves is skipped
+    // (the race shows every realm a holder's merit as a share, so the death is not hidden from it there)
     apply: ({ G }, s) => {
+      const theRaceBefore = s.theTitlesRaceItSeesIn(G);
       const c = aHeroItRemembers(G, s);
       if (!c) return false;
       c.alive = false;
-      return true;
+      return s.theTitlesRaceItSeesIn(G) === theRaceBefore;
     },
   },
 ];
@@ -423,6 +481,7 @@ describe("R-043: a bot plans the same orders whatever its realm can't see", () =
           dark,
           unseenNow,
           mayReadTreasuries: v.titles.public,
+          theTitlesRaceItSeesIn: (state) => JSON.stringify(theView(state).titles.race),
           heroesItSpiedOn: new Set(Object.keys(G.players[r]?.['_spiedHeroSkills'] ?? {}).map(Number)),
           heroesItSeesNow: now,
           heroesItKnows: known,

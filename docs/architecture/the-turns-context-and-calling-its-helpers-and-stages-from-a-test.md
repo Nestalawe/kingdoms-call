@@ -34,8 +34,8 @@ Search a name to find its file. In order:
      goes home, then the taxes, the wages (and what a realm that can't pay loses), Raiders' Muster and the garrison
      drill;
    - then `syncAllMaxHp`.
-5. **After the phases:** `afterThePhasesStandOffsTheDeadGravesCouriersMassHealingCowardsAndLocationNames`, then the
-   bots' diplomacy again (for a rival met late).
+5. **After the phases:** `afterThePhasesStandOffsTheDeadGravesCouriersMassHealingCowardsAndLocationNames`, then
+   `theBotsRememberEachHumanRealmsWarOnThemOnceTheyHaveDeclared` (a human realm's war on a bot, kept as its grudge).
 6. **Diplomacy and victory:** `diplomacyResolutionOverturesPeaceAlliancesWarAndWarFrontWarnings`, then
    `victoryTheReckoningEliminationConcessionAndTheAnnouncement`.
 7. **The new turn, in two parts:**
@@ -151,8 +151,7 @@ A helper lifted out of `resolveTurn` that reads the turn's state takes `turnCont
   with a bot's seat holding no player, so the merge writes nothing for it, then the stages before the plan). P1-08l1's
   bots' diplomacy (`botDiplomacyTreatsAndWarsByAlignmentTheGrudgeAndAReckoningClaim`, in `engine/bots/`) takes the
   context alone and reads each bot realm's rivals from `turnContext._botEncounteredAtStart`: a copy of each bot's record
-  of whom it had met, made when the turn began, before the merge, and read by both of its calls (before the first phase
-  and after the phases). A test that calls it makes that copy as `resolveTurn` does (`ready` in
+  of whom it had met, made when the turn began, before the merge, and read by its one call (before the first phase). A test that calls it makes that copy as `resolveTurn` does (`ready` in
   `tests/lib/bot-diplomacy-cases.ts`); changing a realm's `_encountered` afterwards changes nothing. The loop is the
   stages' calls, the intents between the first two. A test that calls a stage does what the loop does first: it sets
   `turnContext._currentPhase`, and the log's context is clear (`{charId:null, phase:null}`) between phases, so a line

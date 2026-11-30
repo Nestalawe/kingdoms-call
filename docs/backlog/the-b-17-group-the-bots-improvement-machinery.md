@@ -1,7 +1,7 @@
 # The backlog: B-17, the bots' improvement machinery
 
 Part of [the backlog](README.md), in the same columns ([how to read a row](README.md#how-to-read-a-row)): B-17's
-group heading and its rows. B-17ap and Run B's rows are in [the top's group 1](README.md#1-b-17-the-counts-fix-then-run-b);
+group heading and its rows. Run B's rows are in [the top's group 1](README.md#1-b-17-the-counts-fix-then-run-b);
 the rows after the rulings belong to Later's [ground for the redesign](the-later-group-what-serves-a-later-outcome-or-waits.md#the-ground-for-the-redesign).
 
 ## The groups
@@ -16,8 +16,8 @@ redesign. Its plan (27 November) is in B-17a's pull request, #868; its decisions
 28 November:
 - **The order:** Run A (B-17a to f, l, m, q, r, s) is done, and Run C's B-17n, p, t to ac and ao were built early
   as its overflow; their rows are in [the finished list](finished-steps-the-new-items-b-nn.md#b-17-the-bots-improvement-machinery).
-  Next B-17ap, before the rest of the rulings; then Run B (B-17g to k) by day with a maintainer; Run C's
-  rest (B-17o, aq) and Run D (B-17ad to ai, aj, ak) after the rulings.
+  B-17ap is done too (#896). Next, before the rest of the rulings, Run B (B-17g to B-17k3): it runs overnight, as a
+  maintainer answered on 30 November. Run C's rest (B-17o, aq) and Run D (B-17ad to ai, aj, ak) after the rulings.
 - **Each alignment ability's bot valuation lives in the bots,** in one table keyed by the ability (BOT-V5): content
   holds rules only.
 - **BOT-S3's exceptions:** a set-up ability counts as used when the world is made with it; the Neutral mercenary
@@ -32,32 +32,28 @@ redesign. Its plan (27 November) is in B-17a's pull request, #868; its decisions
 
 Its known defects, each keeping its id and its row in the bots' known defects
 ([part 1](known-defects-the-bots.md), [part 2](known-defects-the-bots-part-2.md)):
-- the bots' copies of a rule that agree with it, made to ask the rule by B-17l and B-17m (the move reaches, KD-519, and the infiltration's reach, KD-523, differ and go with the copies below; the engine's own copies of two numbers are KD-534);
-- the copies that differ from their rule, each a fix with its balance report after Run B, by impact: KD-165, KD-171, KD-519, KD-523,
-  KD-173 (with KD-458 and KD-459), KD-175, KD-432, KD-433, KD-434, KD-435, KD-447, KD-448, KD-462, KD-463, KD-465,
+- the bots' copies of a rule that agree with it, made to ask the rule by B-17l and B-17m (the move
+  reaches, KD-519, and the infiltration's reach, KD-523, folded into KD-519, differ and go with the copies below);
+  KD-175 (two more copies of the hex step) and KD-534 (the engine's own copies of the five orders a season) agree with
+  their rule too, each a `refactor-only` row outside Run B;
+- the copies that differ from their rule, each a fix with its balance report after Run B, by impact: KD-165, KD-519 (with KD-523),
+  KD-432, KD-433, KD-465,
   KD-466 and KD-477.
 
 No rows yet: BOT-V1's rows (the bot's input becomes its realm's view, pass by pass) are scoped after Run B, and BOT-P
 waits for B-07's tool that reads players' games as totals only.
 
-## Before Run B: the count counts only an order that takes effect
-
-| Id | What | Impact | Outcome | Size | Maintainer ✓ | Status | PR | Why here |
-|---|---|---|---|---|---|---|---|---|
-| B-17ap | The ability count counts only an order that takes effect, and no line where the turn refuses one (for example "a Call to Arms must name a province of the realm", "only the folk of settled land answer a Call to Arms", the brokers' reach refusals, "the stones have already answered a rite this turn"): only an order that takes effect is a use ([A14](../explorations/the-bots-improvement-machinery-its-intent-its-outcome-and-its-requirements.md#3-the-questions-and-their-answers)). A tool; it changes the statistics' columns only, as #892 did, so it is not `refactor-only` | The maintainers: an ability's use counts what happened in the game, not what a bot tried; the competence bar (B-17ag) and Run B's figures read real uses | The ground for the redesign | Small | – | 🟦 | #896 | Before Run B, after #895 (a spell cast with no hero named lands on its caster): the count is right before Run B's fixes and the bar read it |
-
 ## Run B: the bots read only what their realm sees
 
-Each row waits for a day with a maintainer (⏸), after B-17ap. Each changes how the bots play: its own pull request,
-with its balance report and BOT-S's figures, and its entry in B-17f's list emptied.
+Run B runs overnight, as a maintainer answered on 30 November, after #896. Each row changes how the bots
+play: its own pull request, with its balance report and BOT-S's figures; a row that ends a read empties its entry in
+B-17f's list.
 
 | Id | What | Impact | Outcome | Size | Maintainer ✓ | Status | PR | Why here |
 |---|---|---|---|---|---|---|---|---|
-| B-17g | The bots read only what their realm sees: whom they see when they plan. A fix; waits for a day with a maintainer | The maintainers: the bots keep R-043 on this read; the balance baselines move | The ground for the redesign | Small | ✓ | ⏸ | | After B-17ap: a maintainer placed Run B by day on 28 November; B-17f proves it |
-| B-17h | The bots read only what their realm sees: the offers of the same turn. A fix; waits for a day with a maintainer | The same, for this read | The ground for the redesign | Small | ✓ | ⏸ | | After B-17g, one read a row |
-| B-17i | The bots read only what their realm sees: a rival's gold, skills and discoveries. A fix; waits for a day with a maintainer | The same, for this read | The ground for the redesign | Small | ✓ | ⏸ | | After B-17h |
-| B-17j | The bots read only what their realm sees: the map as the realm knows it, for the paths (may split). A fix; waits for a day with a maintainer | The same, for this read | The ground for the redesign | Medium | ✓ | ⏸ | | After B-17i |
-| B-17k | The bots read only what their realm sees: what they remember of a hero, and the relations of two other realms. A fix; waits for a day with a maintainer | The same, for this read; B-17f's list empty | The ground for the redesign | Small | ✓ | ⏸ | | After B-17j, Run B's last row; then the folded-in copies by impact |
+| B-17h2 | The bots read only what their realm sees (B-17h's part 2 of 3), "The bots plan their turn from their realm's diplomacy as it stood when the turn began": when a rival breaks the peace this turn without warning, its victim plans as if it already knew; instead, a bot plans from its relations at the start of the turn, plus its own declarations. It waits for a maintainer's answer to [question 184](../questions-for-the-maintainers.md) (its play reaches KD-483); until it is fixed, B-17f's list keeps B-17h (its variation B-17h (4)). When it resumes, it adds back to that variation its keeper of the relations as the turn began | The maintainers: the bots keep R-043 on this read; the balance baselines move | The ground for the redesign | Small | ✓ | ⬜ | | After B-17h1 |
+| B-17j2 | The same (part 2 of 3), "The bots weigh a province by their own realm's map": a far province, a second front and a war's prize, weighed by the realm's map, its holder as the report last gave it. It waits for a maintainer's answer to [question 185](../questions-for-the-maintainers.md): its reshaped play leaves set B with an ability the ability check needs used in no game | The same, for this read | The ground for the redesign | Small | ✓ | ⬜ | | After B-17j1 |
+| B-17j3 | The same (part 3 of 3), "The bots choose where to march from their own realm's map": a host's next province and a fleet's or flying column's target, only among the provinces the realm's map shows; a never-mapped province beside its land still counts as open frontier. It waits for a maintainer's answer to [question 186](../questions-for-the-maintainers.md) (its play reaches KD-100) | The same, for this read; B-17f's entry for B-17j empty | The ground for the redesign | Small | ✓ | ⬜ | | After B-17j2 |
 
 ## After the rulings: Runs C and D, and the work by hand
 

@@ -74,7 +74,11 @@ describe('the strength estimates: a realm of none gets no Druid waiver nor fervo
     const c = { player: 0, race: 'Human', skills: {}, armies: [] };
     const each = (type: string) => {
       const beasts = [{ type, race: 'Primal', quality: 'Average' }];
-      return [botEffForce(G, c, beasts), botBattleForce(G, c, beasts, 'plains', {}), botDruidShortfall(G, c, beasts)];
+      return [
+        botEffForce(G, c, beasts, null),
+        botBattleForce(G, c, beasts, 'plains', {}),
+        botDruidShortfall(G, c, beasts),
+      ];
     };
     const aProvince = { id: 1, race: 'Human', armyTypes: ['Shieldwall Levies', 'Elder Dragons'] };
     return {

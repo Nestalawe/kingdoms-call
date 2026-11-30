@@ -8,8 +8,8 @@
 // and the realm it is sent to has met its sender (R-078). In a small game no alliance can be forged: a Treat between
 // two Neutral realms is dropped, and allies who both send one stay as they are. The three states are the relations'
 // content (src/content/the-relations-between-two-realms-the-three-states-a-pair-stands-in-and-the-treat-declaration.ts).
-// Read by diplomacy's resolution, the war without warning, the merge of the realms' declarations and the report's
-// Diplomacy card (whether alliances are allowed).
+// Read by diplomacy's resolution, the war without warning, the merge of the realms' declarations, the report's
+// Diplomacy card (whether alliances are allowed) and the bots' diplomacy (an overture of peace received last turn).
 import { THE_STATES_TWO_REALMS_STAND_IN } from './the-relations-between-two-realms-the-three-states-a-pair-stands-in-and-the-treat-declaration.ts';
 
 const { atWar, allied, neutral } = THE_STATES_TWO_REALMS_STAND_IN;
@@ -30,6 +30,9 @@ export const THE_DIPLOMACY_LADDER = {
   aMutualTreatMovesThePair: { fromWar: neutral, fromNeutral: allied, fromAnAllianceOrAnyOther: allied },
   /** The state of the pair in which an overture is one of peace; in any other, it is one of an alliance. */
   anOvertureIsOfPeaceWhenThePairIs: atWar,
+  /** The kinds an unanswered overture is kept as on the record of the realm it was sent to, for its next turn's report
+   *  (the Diplomacy card's "Offered peace last turn"); the bots' diplomacy reads the same record. */
+  theOverturesKinds: { ofPeace: 'peace', ofAnAlliance: 'alliance' },
   /** The small game: in a game of this many realms or fewer, no alliance can be forged. */
   theMostRealmsInAGameThatForgesNoAlliance: 3,
 } as const;

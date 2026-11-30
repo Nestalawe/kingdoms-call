@@ -6,19 +6,23 @@ import {
 } from '../../content/kingdoms-call-data.ts';
 import { THE_HERO_ORDERS } from '../../content/the-hero-orders-their-keys-the-names-the-turn-reads-them-by-and-their-tiers.ts';
 import { isTheRaceTheWildsOrOneOfItsSubRaces } from '../rules-on-plain-values/whether-a-race-is-the-wilds-or-one-of-its-sub-races.ts';
-import { ARMY_COST_MASTER, ARMY_SPEED_MASTER, botSafeWindow, SKILL_LABELS } from '../army-tables.ts';
+import { ARMY_SPEED_MASTER, botSafeWindow, SKILL_LABELS } from '../army-tables.ts';
+import { thePriceTheRecruitOrderChargesForACompany } from '../discoveries.ts';
 import { marchSpeedBonus, navalSpeedBonus } from '../units/movement.ts';
 import { ALIGNMENTS_P, heroHireWage } from '../rules-on-plain-values/alignments-and-a-wandering-heros-hire-wage.ts';
 import { THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY } from './the-bots-valuation-of-each-alignment-ability-keyed-by-the-ability.ts';
-import {
-  thePriceOfACompanyOfAType,
-  theWageOfACompany,
-} from '../rules-on-plain-values/the-price-of-a-company-of-a-type-and-the-wage-a-company-draws-before-its-cuts.ts';
+import { theWageOfACompany } from '../rules-on-plain-values/the-price-of-a-company-of-a-type-and-the-wage-a-company-draws-before-its-cuts.ts';
 import { aCompanyDrawsNoWage } from '../rules-on-plain-values/the-chance-a-practice-alone-raises-a-skill-and-the-price-and-wage-a-druid-or-a-host-leader-cuts.ts';
-import { aRealmsDiscoveriesLetABeastFollowWithoutItsDruid } from '../rules/the-registry-of-discovery-effects.ts';
+import {
+  aRealmsDiscoveriesLetABeastFollowWithoutItsDruid,
+  doARealmsDiscoveriesWaiveTheHiringBan,
+} from '../rules/the-registry-of-discovery-effects.ts';
 import { druIdPenaltyMult } from '../world/tables.ts';
 import { hexDistP } from '../world/map-helpers.ts';
-import { actionSpellsAllowedPerSchoolEachTurn } from '../rules-on-plain-values/spells-each-school-allows-a-turn-and-a-fight.ts';
+import { actionSpellsAHeroMayCastInASchoolEachTurnWithTheCastsHisTitlesAdd } from '../rules-on-plain-values/spells-each-school-allows-a-turn-and-a-fight.ts';
+import { effSkillOf } from '../heroes/skills-and-hp.ts';
+import { skillLevel } from '../titles/perks.ts';
+import { theCastsAHerosTitlesAddInHisBestSchool } from '../rules/the-registry-of-the-minor-titles-perks.ts';
 import { graveServedOther } from '../heroes/charms-and-neutrals.ts';
 import { UNIT_BASE_STR, unitBaseStrength } from '../rules-on-plain-values/unit-types-and-base-strength.ts';
 import {
@@ -37,6 +41,7 @@ import {
   botRelationRaw,
   botSees,
   botSeesChar,
+  theRealmHasWordThatTheHeroFell,
   botTuning,
   botTurnCache,
   botVisibleCharsIn,
@@ -46,6 +51,7 @@ import {
   botBattleForce,
   botKnownSkills,
   BOT_ASSUMED_SKILLS,
+  botMapAsKnown,
 } from './intel.ts';
 import { BOT_SPECIALIST_SKILLS } from './specialist-skills.ts';
 import {
@@ -53,15 +59,7 @@ import {
   theWeightsOfThisKindABotOfThisAlignmentReads,
 } from './the-weights-of-the-bots-first-version-what-a-unit-of-each-kind-of-result-is-worth.ts';
 import type { ABotRealmsLedger, ABotRealmsRoles, ABotRealmsSpending, TheBotLedgersTally } from './intel.ts';
-import type {
-  Army,
-  BotIntelHero,
-  Character,
-  GameState,
-  Grave,
-  Province,
-  ProvinceFeature,
-} from '../../schemas/saved-game-state.ts';
+import type { Army, Character, GameState, Grave, Province, ProvinceFeature } from '../../schemas/saved-game-state.ts';
 import { aCopyMadeThroughJson } from '../rules-on-plain-values/a-copy-made-through-json-and-typed-as-its-original.ts';
 import { asItsGuardReadsIt } from '../rules-on-plain-values/a-guarded-value-read-as-it-is-and-a-skill-held-above-nothing.ts';
 
@@ -88,11 +86,6 @@ type TheDuelSkillsAndTheirLevels = [
   readonly [string, number],
 ];
 /** A fallen hero's skills, as the raising totals them (a `{}` for none keeps `Object.values` typed). */
-/** What an ally's records of rival heroes are copied into (botUpdateIntel): by kind, ours and theirs. */
-type TheRecordsAnAllyShares = [
-  readonly [string, Partial<Record<string, BotIntelHero>>, Partial<Record<string, BotIntelHero>> | undefined],
-  readonly [string, Partial<Record<string, BotIntelHero>>, Partial<Record<string, BotIntelHero>> | undefined],
-];
 function theSkillsOfTheGrave(g: Grave): Grave['skills'] {
   return asItsGuardReadsIt(g.skills) ?? {};
 }
@@ -120,12 +113,16 @@ export function botIsBotPlayer(
   const p = (G.players ?? [])[j];
   return !!(p && ((p._isBot ?? false) || p.isBot));
 }
-// Land a column may march through freely: our own, or an ally's (free passage).
+// Land a column may march through freely: our own, or an ally's (free passage), as the realm's map shows it (R-043):
+// land it has never seen is not passable.
 export function botPassable(G: GameState, pi: number | null, N: Province | null | undefined) {
+  if (!N) return false;
+  const k = pi == null ? N : botMapAsKnown(G, pi)[N.id];
   return (
-    !!N &&
-    N.terrain !== 'sea' &&
-    (N.owner === pi || (N.owner != null && botRelationRaw(G, pi, N.owner) === THE_STATES_TWO_REALMS_STAND_IN.allied))
+    !!k &&
+    k.terrain != null &&
+    k.terrain !== 'sea' &&
+    (k.owner === pi || (k.owner != null && botRelationRaw(G, pi, k.owner) === THE_STATES_TWO_REALMS_STAND_IN.allied))
   );
 }
 export function botHomeId(G: GameState, pi: number) {
@@ -198,16 +195,26 @@ export function botEmpireDiameter(G: GameState, pi: number) {
 // March
 // (reach), then personal combat; the units already under command add a little so the current holder of
 // the host is not displaced by a marginally better tactician every turn.
-export function botGeneralship(c: Character) {
+export function botGeneralship(c: Character, theRealmsAlignment: string | null | undefined) {
   const s = asItsGuardReadsIt(c.skills) ?? {};
   const a = asItsGuardReadsIt(c.armies) ?? [];
   const n = a.length;
-  // Sept 2026 (review §3): a lord of the column's own blood (kinship, no grudge) and a Necromancy king
-  // over skeletons (fanaticism) are better generals than the raw skills say.
+  // Sept 2026 (review §3): a lord of the column's own blood (kinship, no grudge) and a king whose host fights harder
+  // under him than under anyone else are better generals than the raw skills say.
   const kin = n ? a.filter((x) => asItsGuardReadsIt(x) && x.race === c.race).length / n : 0;
   const RIV: Partial<Record<string, string>> = { ...KC_RIVAL_RACE };
   const grudge = n ? a.filter((x) => asItsGuardReadsIt(x) && RIV[x.race] === c.race).length / n : 0;
-  const skel = n ? a.filter((x) => asItsGuardReadsIt(x) && x._isSkeletal).length / n : 0;
+  // The fervour the battles give his host (asked of their runner: skeletal fervour lifts an Undead realm's host with
+  // any skeletal company in it, more under the king than under any other commander). The bots' choice: the king gains
+  // the worth when his host's fervour is greater under him; a hero gains nothing, as the lesser factor lifts the host
+  // whichever other commander leads it.
+  const theHost = a.flatMap((x) => (asItsGuardReadsIt(x) ? [x] : []));
+  const theFervourOfHisHost = (isItLedByTheKing: boolean) =>
+    THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY['skeletal-fervour'].theRunner(theRealmsAlignment, {
+      isItSeizedByZeal: false,
+      isItLedByTheKing,
+      theForce: theHost,
+    }).theFactor;
   return (
     (Number(s.tactical) || 0) * theGeneralship.whatEachLevelOfTacticalIsWorthInAGeneral +
     (Number(s.march) || 0) * theGeneralship.whatEachLevelOfMarchIsWorthInAGeneral +
@@ -221,9 +228,7 @@ export function botGeneralship(c: Character) {
       kin * theGeneralship.theTimesTheShareOfUnitsOfAGeneralsOwnRaceCountsInHisWorth -
         grudge * theGeneralship.theTimesTheShareOfUnitsOfARivalRaceCountsAgainstAGeneralsWorth,
     ) +
-    (c.isKing &&
-    (Number(s.necromancy) || 0) >= theGeneralship.theNecromancyLevelFromWhichAKingLeadingSkeletonsGainsInWorth &&
-    skel >= theGeneralship.theShareOfSkeletonsAKingMustLeadToGainTheNecromancyBonus
+    (c.isKing && theFervourOfHisHost(true) > theFervourOfHisHost(false)
       ? theGeneralship.theWorthAKingOfNecromancyLeadingSkeletonsGainsAsAGeneral
       : 0)
   );
@@ -245,7 +250,8 @@ export function botRoles(G: GameState, pi: number): ABotRealmsRoles {
   const sticky = all.filter((c) => c._botRole === 'defender' && !c.isKing);
   let chars = all.filter((c) => !sticky.includes(c));
   if (!chars.length) chars = all;
-  const ranked = [...chars].sort((a, b) => botGeneralship(b) - botGeneralship(a));
+  const theAlignment = theAlignmentARealmReadsAs(G.players[pi]?.alignment);
+  const ranked = [...chars].sort((a, b) => botGeneralship(b, theAlignment) - botGeneralship(a, theAlignment));
   const primary = ranked[0] ?? null;
   const reach = Math.max(
     1,
@@ -297,10 +303,10 @@ export function botRoles(G: GameState, pi: number): ABotRealmsRoles {
             (a, b) =>
               (Number(asItsGuardReadsIt(b.skills)?.naval) || 0) *
                 theRoles.whatEachLevelOfNavalIsWorthWhenAnAdmiralIsPicked +
-              botGeneralship(b) -
+              botGeneralship(b, theAlignment) -
               (Number(asItsGuardReadsIt(a.skills)?.naval) || 0) *
                 theRoles.whatEachLevelOfNavalIsWorthWhenAnAdmiralIsPicked -
-              botGeneralship(a),
+              botGeneralship(a, theAlignment),
           )[0] ?? null;
     }
     all.forEach((c) => {
@@ -334,10 +340,10 @@ export function botRoles(G: GameState, pi: number): ABotRealmsRoles {
             (a, b) =>
               (Number(asItsGuardReadsIt(b.skills)?.druid) || 0) *
                 theRoles.whatEachLevelOfDruidIsWorthWhenAFlyingGeneralIsPicked +
-              botGeneralship(b) -
+              botGeneralship(b, theAlignment) -
               (Number(asItsGuardReadsIt(a.skills)?.druid) || 0) *
                 theRoles.whatEachLevelOfDruidIsWorthWhenAFlyingGeneralIsPicked -
-              botGeneralship(a),
+              botGeneralship(a, theAlignment),
           )[0] ?? null;
     }
     all.forEach((c) => {
@@ -540,12 +546,23 @@ export const BOT_NAV_CAP_FRAC =
   BOT_AIR_CAP_FRAC = THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.gold.theShareOfTheWageCeilingTheSkyGeneralsHostMayTake,
   BOT_NAV_CAP_MIN = THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.gold.theLeastWagesTheAdmiralsFleetMayTake,
   BOT_AIR_CAP_MIN = THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.gold.theLeastWagesTheSkyGeneralsHostMayTake;
-export function botCanAfford(L: ABotRealmsSpending, cost: number) {
-  return L.budget >= cost && L.upkeep + cost <= L.upkeepCap;
+// A recruit's price comes out of the chest and its wage onto the upkeep (the price the Recruit Armies order
+// charges, thePriceTheRecruitOrderChargesForACompany, can be less than the wage; a hero's hire is one sum for both).
+export function botCanAfford(L: ABotRealmsSpending, thePrice: number, theWage: number = thePrice) {
+  return L.budget >= thePrice && L.upkeep + theWage <= L.upkeepCap;
 }
-export function botSpend(L: ABotRealmsSpending, cost: number) {
-  L.budget -= cost;
-  L.upkeep += cost;
+export function botSpend(L: ABotRealmsSpending, thePrice: number, theWage: number = thePrice) {
+  L.budget -= thePrice;
+  L.upkeep += theWage;
+}
+/** What a bot's recruit of a type costs it: the price the Recruit Armies order charges (the realm's discoveries, and
+ *  a Druid 6 recruiter's half for a beast), and the wage the company then draws before its cuts (as botUpkeep counts
+ *  it). The recruiter is the hero who gives the order. */
+function botRecruitPriceAndWage(G: GameState, pi: number, theRecruiter: Character | null, theType: string) {
+  return {
+    thePrice: thePriceTheRecruitOrderChargesForACompany(G.players[pi], theRecruiter, theType),
+    theWage: theWageOfACompany({ type: theType }),
+  };
 }
 // GARRISONS: a cheap garrison per province — enough to make an enemy stop and fight, never meant to
 // hold. Only once a player is actually on our doorstep (in or beside our land) do valuable
@@ -606,14 +623,15 @@ export function botGarrisonOrder(G: GameState, pi: number, prov: Province, L: AB
   const done = L.recruitedByProv[prov.id] ?? {};
   L.recruitedByProv[prov.id] = done;
   if (done[gt]) return null;
-  const cost = (ARMY_COST_MASTER[gt] ?? 0) || 1;
+  // no garrison type is a beast, so the order's Druid half never reaches a garrison: no recruiter is asked
+  const { thePrice, theWage } = botRecruitPriceAndWage(G, pi, null, gt);
   let q = 0;
   while (
     q < Math.min(theRecruiting.theMostGarrisonUnitsRecruitedInAProvinceInOneSeason, tgt - have) &&
-    botCanAfford(L, cost)
+    botCanAfford(L, thePrice, theWage)
   ) {
     q++;
-    botSpend(L, cost);
+    botSpend(L, thePrice, theWage);
   }
   if (!q) return null;
   done[gt] = 1;
@@ -707,7 +725,7 @@ export function botFieldRecruitTokensCore(
       )
     : theRecruiting.theHullsARealmWithoutAnAdmiralWants;
   if (_navalNeed && !done[fleetType] && botFleetHullCount(G, pi) < hullCap) {
-    const cost = (ARMY_COST_MASTER[fleetType] ?? 0) || 3;
+    const { thePrice, theWage } = botRecruitPriceAndWage(G, pi, c, fleetType);
     let q = 0;
     const myHulls = (asItsGuardReadsIt(cmdr.armies) ?? []).filter(
         (a) => asItsGuardReadsIt(a) && BOT_CARRIER_TYPES.has(a.type),
@@ -724,9 +742,9 @@ export function botFieldRecruitTokensCore(
           ),
         )
       : theRecruiting.theHullsAHostOtherThanTheAdmiralsBuysInOneSeason;
-    while (q < wantHulls && botCanAfford(L, cost)) {
+    while (q < wantHulls && botCanAfford(L, thePrice, theWage)) {
       q++;
-      botSpend(L, cost);
+      botSpend(L, thePrice, theWage);
     }
     if (q > 0) {
       tokens.push(`${fleetType}|${String(q)}`);
@@ -739,7 +757,8 @@ export function botFieldRecruitTokensCore(
       : (c._botRole === 'defender' ? 0 : Number(L.defReserve) || 0) +
         (Number(L.navReserve) || 0) +
         (Number(L.airReserve) || 0); // the defenders' share (see botLedger); the navy / air pay from their own caps
-  const canAff = (cost: number) => botCanAfford(L, cost) && L.upkeep + cost <= L.upkeepCap - hold;
+  const canAff = (thePrice: number, theWage: number = thePrice) =>
+    botCanAfford(L, thePrice, theWage) && L.upkeep + theWage <= L.upkeepCap - hold;
   // the admiral fills his berths with the most effective LIFTABLE units the port raises, never more than the hulls carry
   let berths = adm
     ? (asItsGuardReadsIt(cmdr.armies) ?? []).filter((a) => asItsGuardReadsIt(a) && BOT_CARRIER_TYPES.has(a.type))
@@ -766,15 +785,15 @@ export function botFieldRecruitTokensCore(
     let flyers = have.filter((a) => asItsGuardReadsIt(a) && BOT_FLYING_TYPES.has(a.type)).length,
       foot = have.filter((a) => asItsGuardReadsIt(a) && botLiftable(a.type) && !BOT_SEA_ALL.has(a.type)).length;
     if (ft && !done[ft]) {
-      const cost = (ARMY_COST_MASTER[ft] ?? 0) || 4;
+      const { thePrice, theWage } = botRecruitPriceAndWage(G, pi, c, ft);
       let q = 0;
       const wantF = Math.max(
         theRecruiting.theLeastFlyersAFlyingGeneralRaisesInOneSeason,
         Math.min(perTypeLimit, foot + theRecruiting.theFlyersMoreThanHisFootSoldiersAFlyingGeneralRaises - flyers),
       );
-      while (q < wantF && canAff(cost)) {
+      while (q < wantF && canAff(thePrice, theWage)) {
         q++;
-        botSpend(L, cost);
+        botSpend(L, thePrice, theWage);
         flyers++;
       }
       if (q > 0) {
@@ -787,11 +806,11 @@ export function botFieldRecruitTokensCore(
       if (done[t] || BOT_FLYING_TYPES.has(t) || !botLiftable(t) || BOT_SEA_ALL.has(t)) continue;
       if (foot >= flyers) break;
       if (!canAff(1)) break;
-      const cost = thePriceOfACompanyOfAType(t);
+      const { thePrice, theWage } = botRecruitPriceAndWage(G, pi, c, t);
       let q = 0;
-      while (q < perTypeLimit && foot < flyers && canAff(cost)) {
+      while (q < perTypeLimit && foot < flyers && canAff(thePrice, theWage)) {
         q++;
-        botSpend(L, cost);
+        botSpend(L, thePrice, theWage);
         foot++;
       }
       if (q > 0) {
@@ -810,11 +829,11 @@ export function botFieldRecruitTokensCore(
       break;
     }
     if (adm && (!botLiftable(t) || berths <= 0)) continue;
-    const cost = thePriceOfACompanyOfAType(t);
+    const { thePrice, theWage } = botRecruitPriceAndWage(G, pi, c, t);
     let q = 0;
-    while (q < perTypeLimit && canAff(cost) && (!adm || berths > 0)) {
+    while (q < perTypeLimit && canAff(thePrice, theWage) && (!adm || berths > 0)) {
       q++;
-      botSpend(L, cost);
+      botSpend(L, thePrice, theWage);
       if (adm) berths--;
     }
     if (q > 0) {
@@ -890,6 +909,8 @@ export function botHireBias(G: GameState, pi: number, h: Character) {
 export function botHireOrder(G: GameState, pi: number, c: Character, L: ABotRealmsLedger) {
   const hired = L.hired ?? new Set<number>();
   L.hired = hired; // one claimant per wanderer per turn
+  // the Hire Hero order's waiver of the ban between Divine and Undead (Diplomatic Protocols), asked as the order asks it
+  const theBanWaived = doARealmsDiscoveriesWaiveTheHiringBan(G.players[pi]);
   // botSeesChar — a hero standing beside our own character is normally plainly visible, but one who
   // moved in unspotted, is Invisible or wears a Cloak of Many Faces is not, and the human's Hire
   // list would not offer them either.
@@ -903,7 +924,7 @@ export function botHireOrder(G: GameState, pi: number, c: Character, L: ABotReal
       !h._justDefeated &&
       !hired.has(h.id) &&
       botSeesChar(G, pi, h) &&
-      heroHireWage(theAlignmentARealmReadsAs(G.players[pi]?.alignment), h.alignment, false, h) != null,
+      heroHireWage(theAlignmentARealmReadsAs(G.players[pi]?.alignment), h.alignment, theBanWaived, h) != null,
   );
   if (!hh) return null;
   // Self-play finding: an uncapped court (15 heroes, no army) ate the whole wage budget. Cap heroes
@@ -912,7 +933,7 @@ export function botHireOrder(G: GameState, pi: number, c: Character, L: ABotReal
     (x) => asItsGuardReadsIt(x) && x.alive && x.player === pi && !x.isKing && !x._isHeir,
   ).length;
   if (heroes >= botHeroCap(G, pi)) return null;
-  const wage = heroHireWage(theAlignmentARealmReadsAs(G.players[pi]?.alignment), hh.alignment, false, hh);
+  const wage = heroHireWage(theAlignmentARealmReadsAs(G.players[pi]?.alignment), hh.alignment, theBanWaived, hh);
   // a hero's wage (1–3g) is paid from the chest and no longer competes with troops for the upkeep
   // cap — bots try to hire at least one wanderer every turn they can reach one.
   if (wage == null || L.budget < wage) return null;
@@ -943,7 +964,7 @@ export function botEnemyDefence(
           .map((id) => (asItsGuardReadsIt(G.characters) ?? []).find((x) => asItsGuardReadsIt(x) && x.id === id))
           .filter(Boolean);
   pool.forEach((c) => {
-    if (c && c.alive && c.player === ownerPi) s += botEffForce(G, c, undefined);
+    if (c && c.alive && c.player === ownerPi) s += botEffForce(G, c, undefined, viewerPi);
   });
   (asItsGuardReadsIt(prov.garrisonArmies) ?? []).forEach((a) => {
     s += unitBaseStrength(a);
@@ -1008,7 +1029,7 @@ export function botEnemyChars(G: GameState, prov: Province | null | undefined, p
       e.player !== pi &&
       botRelationRaw(G, pi, e.player) === THE_STATES_TWO_REALMS_STAND_IN.atWar
     ) {
-      force += botEffForce(G, e, undefined);
+      force += botEffForce(G, e, undefined, pi);
       value += e.isKing
         ? theMusters.theWorthOfAnEnemyKingInAProvince
         : theMusters.theWorthOfAnEnemyHeroWhoIsNotAKingInAProvince;
@@ -1044,9 +1065,27 @@ export function botRaiseTargets(G: GameState, pi: number) {
     .filter((x) => asItsGuardReadsIt(x.loc) != null)
     .sort((a, b) => b.val - a.val);
 }
-// ── Spellcraft: the engine's per-school cap on casts each turn (bots/spellcraft.ts) ──
-export function botSchoolLimit(lvl: number) {
-  return actionSpellsAllowedPerSchoolEachTurn(lvl);
+// ── Spellcraft: the casts a bot hero may make in a school this turn, the Cast Spell order's rule (R-123) ──
+// `practised`: Practice orders on this school earlier in the turn. Like the player's order form
+// (item 16, 2026-10-13), the limit assumes each one succeeds (+1 a time, training stops at 5).
+export function botCastLimit(G: GameState, c: Character, school: string, practised?: number) {
+  const raw = skillLevel(c, school),
+    pr = Number(practised) || 0;
+  const l = Number(
+    effSkillOf(
+      pr && raw < 5 ? { ...c, skills: { ...c.skills, [school]: Math.min(5, raw + pr) } } : c,
+      school,
+      asItsGuardReadsIt(G.characters) ?? [],
+    ),
+  ); // a hero's figure, a number (effSkillOf gives none only for no hero)
+  // the casts his minor titles add in his best school as he stands before the practice (the Warlock's): the Cast Spell
+  // order's rule (R-123), its casts the minor titles' registry's, by the holders worked out at the turn's start
+  return actionSpellsAHeroMayCastInASchoolEachTurnWithTheCastsHisTitlesAdd(
+    c,
+    school,
+    l,
+    theCastsAHerosTitlesAddInHisBestSchool((theTitle) => G._minorHolders?.[theTitle]?.charId === c.id),
+  );
 }
 // ── The phase-one pass's tuning, and whether a host is in contact (bots/phase-one.ts says the pass) ──
 /** What the bots count as a march, where the Spring pass's block of orders before a march ends (B-06as: the orders'
@@ -1141,9 +1180,8 @@ export function botRecruitableTypes(
     } catch {
       m = 1;
     }
-    // Sept 2026: kinship / grudge for THIS commander, and the unconditional fervour an Evil (Monster) realm
-    // gets from the unit — an Orc lord buying human levies at −20% was paying full price. (The Druidic
-    // ×1.25, Wild Ferocity, was retired 2026-10-13.)
+    // Sept 2026: kinship / grudge for THIS commander (the fury the unit adds to his host: below) — an Orc lord
+    // buying human levies at −20% was paying full price. (The Druidic ×1.25, Wild Ferocity, was retired 2026-10-13.)
     m *= botRaceTerrainMult(
       G,
       cmdr,
@@ -1152,13 +1190,18 @@ export function botRecruitableTypes(
       false,
       cmdr.player,
     );
-    // the fervour a host of this one unit fights at, as the battles weigh it (savage fury's row: an Evil realm's
-    // Monster, ×1.25), taken for each unit, not once a host (KD-435; P1-19bb8)
-    m *= THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY['savage-fury'].theRunner(align, {
-      isItSeizedByZeal: false,
-      isItLedByTheKing: false,
-      theForce: [{ type: t }],
-    }).theFactor;
+    // the fervour the unit adds to its commander's host, as the battles weigh it once a host (savage fury's row: an
+    // Evil host with any Monster in it, ×1.25; P1-19bb8): the host's fervour with the unit over its fervour without.
+    // The bots' default: the host is the companies he leads as he musters, and the factor lifts the unit's own
+    // strength, not the whole host's. A host already in fury gains none from another Monster.
+    const theHostHeLeads = (asItsGuardReadsIt(cmdr.armies) ?? []).flatMap((a) => (asItsGuardReadsIt(a) ? [a] : []));
+    const theFervourOf = (theForce: readonly { readonly type: string }[]) =>
+      THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY['savage-fury'].theRunner(align, {
+        isItSeizedByZeal: false,
+        isItLedByTheKing: cmdr.isKing,
+        theForce,
+      }).theFactor;
+    m *= theFervourOf([...theHostHeLeads, { type: t }]) / theFervourOf(theHostHeLeads);
     return base * m;
   };
   // Sept 2026 (Toby): a general raises troops of his own blood and the king's (+20% kinship each) and never
@@ -1237,16 +1280,14 @@ export function botTaxIncome(G: GameState, pi: number): number {
   return inc;
 }
 // ── ECONOMY helpers for the 2026-08 batch ────
-// is this bot AT WAR (any at-war relation with a live player)? At-war bots spend their treasury
+// is this bot AT WAR (any at-war relation with a realm not yet beaten)? At-war bots spend their treasury
 // down and raise their sustainable army ceiling to build for the fight.
 export function botAtWar(G: GameState, pi: number) {
   return (asItsGuardReadsIt(G.players) ?? []).some(
     (p, j) =>
       j !== pi &&
       asItsGuardReadsIt(p) &&
-      (asItsGuardReadsIt(G.characters) ?? []).some(
-        (c) => asItsGuardReadsIt(c) && c.alive && c.isKing && c.player === j,
-      ) &&
+      !p._eliminated && // a beaten realm, as its Diplomacy card says (R-043, B-17k1); not its king's life, unseen
       botRelationRaw(G, pi, j) === THE_STATES_TWO_REALMS_STAND_IN.atWar,
   );
 }
@@ -1409,7 +1450,7 @@ export function botHasMetPlayers(G: GameState, pi: number) {
   let met = false;
   const rel = asItsGuardReadsIt(G.relations) ?? {};
   for (const k of Object.keys(rel)) {
-    if (rel[k] !== THE_STATES_TWO_REALMS_STAND_IN.neutral && k.split('-').map(Number).includes(pi)) {
+    if (k.split('-').map(Number).includes(pi) && rel[k] !== THE_STATES_TWO_REALMS_STAND_IN.neutral) {
       met = true;
       break;
     }
@@ -1467,8 +1508,14 @@ export function botPathDirs(
   prev[from.id] = null;
   const dirOf: Partial<Record<number, number>> = {};
   const q: Province[] = [from];
-  const passable = (N: Province) =>
-    botPassable(G, pi, N) || (unarmed && asItsGuardReadsIt(N) && N.terrain !== 'sea' && N.owner == null);
+  // an unarmed hero also crosses land no one holds, as the realm's map shows it (R-043)
+  const theMap = pi == null ? null : botMapAsKnown(G, pi);
+  const passable = (N: Province) => {
+    if (botPassable(G, pi, N)) return true;
+    if (!unarmed || !asItsGuardReadsIt(N)) return false;
+    const k = theMap ? theMap[N.id] : N;
+    return k?.terrain != null && k.terrain !== 'sea' && k.owner == null;
+  };
   while (q.length) {
     const cur = q.shift();
     if (cur === undefined) break; // the loop's test has made sure of one
@@ -1580,8 +1627,11 @@ export function botUpdateIntel(G: GameState, pi: number) {
   (asItsGuardReadsIt(G.characters) ?? []).forEach((e) => {
     if (!(asItsGuardReadsIt(e) && e.player != null && e.player !== pi)) return;
     if (!e.alive) {
-      delete I.generals[e.id];
-      delete I.heroes[e.id];
+      // R-043 (B-17k1): a note stands until the realm has word of his death (else it lapses with its age)
+      if (theRealmHasWordThatTheHeroFell(G, pi, e.id)) {
+        delete I.generals[e.id];
+        delete I.heroes[e.id];
+      }
       return;
     }
     if (!botSeesChar(G, pi, e)) return;
@@ -1608,29 +1658,7 @@ export function botUpdateIntel(G: GameState, pi: number) {
       if (turn - rec.turn > theReach.theTurnsANoteOnAnEnemyCharacterIsKept) delete M[k];
     });
   });
-  // review II A10: allied realms exchange reports — what an ally saw this turn is copied in (never overwriting fresher news)
-  (asItsGuardReadsIt(G.players) ?? []).forEach((a, j) => {
-    if (
-      j === pi ||
-      !asItsGuardReadsIt(a) ||
-      !a._botIntel ||
-      botRelationRaw(G, pi, j) !== THE_STATES_TWO_REALMS_STAND_IN.allied
-    )
-      return;
-    const theRecords: TheRecordsAnAllyShares = [
-      ['generals', I.generals, a._botIntel.generals],
-      ['heroes', I.heroes, a._botIntel.heroes],
-    ];
-    theRecords.forEach(([, mine, theirs]) => {
-      const told = theirs ?? {};
-      Object.keys(told).forEach((k) => {
-        const r = told[k];
-        if (!r || r.player === pi || botRelationRaw(G, pi, r.player) !== THE_STATES_TWO_REALMS_STAND_IN.atWar) return;
-        const had = mine[k];
-        if (!had || had.turn < r.turn) mine[k] = { ...r };
-      });
-    });
-  });
+  // R-043 (B-17k3): the notes are the realm's own; an ally's notes on a realm it is at war with are not copied in
   return I;
 }
 export function botEnemyIntel(G: GameState, pi: number) {
@@ -1715,14 +1743,31 @@ export function botLiftable(t: string) {
     BOT_CAVALRY_TYPES.has(t)
   );
 }
-// A clone of a rival with only the skills we know (for the duel forecast).
+// A clone of a rival with only what we know of him (for the duel forecast): the skills as spied (else the assumed
+// profile), his items only when spied. B-17i2 (R-043): no report shows a rival hero's hit points, his temper or his
+// fight plan, so the copy is at full health (the bots' assumed figure), of no temper, and fights the automatic plan.
+// B-17k1 (R-043): a rival out of sight is where the realm's note last placed him, alive to the realm (his death
+// unseen), and leads no companies in the copy (the note gives only their count and strength, which no duel reads).
 export function botAssumedChar(G: GameState, pi: number, e: Character) {
+  if (e.player === pi || e.player == null) return e; // our own; a wanderer is hired on sight of his skills
   const k = botKnownSkills(G, pi, e);
-  if (k === (asItsGuardReadsIt(e.skills) ?? {}) || e.player === pi) return e;
   const c = aCopyMadeThroughJson(e);
   c.skills = k ? { ...k } : { ...BOT_ASSUMED_SKILLS };
   if (!k) {
     c.items = [];
+  }
+  c.hp = c.maxHp = THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.rivalsSkills.theHitPointsTheBotsAssumeOfARivalsHero;
+  c.temper = '';
+  delete c.encounterPlan;
+  if (!botSeesChar(G, pi, e)) {
+    const I = botEnemyIntel(G, pi);
+    const theNote = I.generals[e.id] ?? I.heroes[e.id];
+    if (theNote) {
+      const theProvinceNoted = G.world.provinces[theNote.provId];
+      if (theProvinceNoted) c.location = theProvinceNoted.id;
+    }
+    c.armies = [];
+    c.alive = true;
   }
   return c;
 }

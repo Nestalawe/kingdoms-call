@@ -102,12 +102,11 @@ const TAKEN: readonly (readonly [file: string, fn: string, row: string])[] = [
   [STRATEGY, 'botIsEdge', "B-06au, a foe's ground: the content's state"],
   [STRATEGY, 'openCount', "B-06au, a foe's ground: the content's state"],
   [STRATEGY, 'botUpdateIntel', "B-06au, an ally's intel and a foe's hero: the content's states"],
-  [WAR, 'botHeardBattle', "B-06au, an ally's battle: the content's state"],
+  [WAR, 'botHeardBattle', 'B-06au; reads no relation since B-17k3'],
   [WAR, 'botWarBook', "B-06au, at war: the content's state"],
   [WAR, 'botWarAssess', "B-06au, allies, wars and Neutral: the content's states"],
   [WAR, 'botPlanAssaults', "B-06au, a foe's host: the content's state"],
   [WAR, 'isPinnedOrNeeded', "B-06au, a foe's ground: the content's state"],
-  ['src/engine/bots/intel.ts', 'botMutualFoe', "B-06au, an ally at war: the content's states"],
   [
     BOT_DIPLOMACY,
     'botDiplomacyTreatsAndWarsByAlignmentTheGrudgeAndAReckoningClaim',

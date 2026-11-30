@@ -107,6 +107,7 @@ export const THE_ENGINES_FUNCTIONS_AND_TABLES_A_CASE_READS = [
   'victoryTheReckoningEliminationConcessionAndTheAnnouncement',
   // the bots: their declarations and their helpers, their plan and its passes
   'botDiplomacyTreatsAndWarsByAlignmentTheGrudgeAndAReckoningClaim',
+  'theBotsRememberEachHumanRealmsWarOnThemOnceTheyHaveDeclared',
   'botWarAssess',
   'botOwnPower',
   'botRivalPower',

@@ -45,7 +45,7 @@ The tools that measure *change* are strong; nothing yet measures whether a bot i
 | What exists | What it gives | The gap |
 |---|---|---|
 | The bots (`src/engine/bots/`, about 11,500 lines), run inside the turn | Every bot realm plans its turn | They write orders straight into the saved game and read the whole state; R-043 has no test |
-| Copies of rules inside the bots | Predictions of outcomes | The copies drift: KD-165, KD-171, KD-173 |
+| Copies of rules inside the bots | Predictions of outcomes | The copies drift: KD-165 |
 | Judgement as inline numbers | | Few are named, and nothing can tune a number with no name |
 | One bot for every realm, "normal" or "hostile" | | No way to seat an old and a new bot in one game |
 | [The balance matrix](../architecture/the-balance-matrix.md) and its noise rule (`tools/balance/paired.ts`) | "Did this change anything, beyond the noise?" | Not "is the bot better?" |

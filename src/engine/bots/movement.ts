@@ -1,13 +1,11 @@
-import {
-  invisibilityWouldHideTheHeroNow,
-  theHerosInvisibilityHidesHimNow,
-} from '../rules-on-plain-values/whether-a-heros-invisibility-hides-him-now.ts';
+import { invisibilityWouldHideTheHeroNow } from '../rules-on-plain-values/whether-a-heros-invisibility-hides-him-now.ts';
 import { THE_STATES_TWO_REALMS_STAND_IN } from '../../content/the-relations-between-two-realms-the-three-states-a-pair-stands-in-and-the-treat-declaration.ts';
 import { THE_HERO_ORDERS } from '../../content/the-hero-orders-their-keys-the-names-the-turn-reads-them-by-and-their-tiers.ts';
 import { THE_ALIGNMENT_ORDERS } from '../../content/alignment-abilities-their-keys-names-numbers-and-words.ts';
 import { unitBaseStrength } from '../rules-on-plain-values/unit-types-and-base-strength.ts';
 import { getFlyCapability } from '../rules-on-plain-values/units-that-fly-sail-or-can-be-carried-through-the-air.ts';
 import { heroHireWage } from '../rules-on-plain-values/alignments-and-a-wandering-heros-hire-wage.ts';
+import { doARealmsDiscoveriesWaiveTheHiringBan } from '../rules/the-registry-of-discovery-effects.ts';
 import {
   BOT_AERIAL_TYPES,
   BOT_CARRIER_TYPES,
@@ -54,7 +52,7 @@ import {
   botRaiseTargets,
   botRecruitOrder,
   botRoles,
-  botSchoolLimit,
+  botCastLimit,
   botSeaReach,
   botSpend,
   botUnderAttack,
@@ -247,10 +245,7 @@ export function botResurrectErrands(
       .slice(0, THE_ORDERS_A_HERO_GIVES_IN_A_SEASON)
       .forEach((d) => mv.push(aMoveOrderOnThePath(d, 'To raise ' + g.name)));
     if (best.path.length <= THE_ORDERS_A_HERO_GIVES_IN_A_SEASON - 1) {
-      const casts = Math.min(
-        botSchoolLimit(Number(theSkillsOf(c).white) || 0),
-        THE_ORDERS_A_HERO_GIVES_IN_A_SEASON - mv.length,
-      );
+      const casts = Math.min(botCastLimit(G, c, 'white'), THE_ORDERS_A_HERO_GIVES_IN_A_SEASON - mv.length);
       for (let i = 0; i < casts; i++)
         mv.push({
           action: 'cast_spell',
@@ -333,6 +328,7 @@ export function runBotMovement(
                 ? 0
                 : botPathLenAny(
                     G,
+                    pi,
                     G.world.provinces[h.location],
                     l.location,
                     theCompanions.theMostHopsASpareHeroIsSearchedForAsAGeneralsCompanion,
@@ -554,22 +550,24 @@ export function runBotMovement(
         // (owned ground, a character of ours standing there, or a Spy this turn; never a hero who
         // moved in unspotted or is cloaked), so a bot now only chases wanderers it has actually
         // seen.
+        // the Hire Hero order's waiver of the ban between Divine and Undead (Diplomatic Protocols), as the order asks it
+        const theBanWaived = doARealmsDiscoveriesWaiveTheHiringBan(G.players[pi]);
         if (_heroesNow < botHeroCap(G, pi))
           for (const h of theCharactersOf(G)) {
             if (!(h?.alive && h.player === null && !h._isNeutralGuard && !h._justDefeated)) continue;
             if (!botSeesChar(G, pi, h)) continue;
-            if (heroHireWage(theAlignmentOf(G, pi), h.alignment, false, h) == null) continue;
+            if (heroHireWage(theAlignmentOf(G, pi), h.alignment, theBanWaived, h) == null) continue;
             if (h.location === c.location || heroClaimed.has(h.id)) continue;
             // seekers walk through neutral country too (an unarmed character is never engaged by a
             // guard), up to the whole of an unarmed character's reach.
-            const d = botPathLenAny(G, P, h.location, theUnarmed.theMostHopsAnUnarmedHeroSearchesForAWanderer);
+            const d = botPathLenAny(G, pi, P, h.location, theUnarmed.theMostHopsAnUnarmedHeroSearchesForAWanderer);
             if (d == null) continue;
             const de = d - botHireBias(G, pi, h);
             if (!bestH || de < bestH.de) bestH = { h, d, de };
           }
         if (bestH && maxHops > 0) {
           const wanderer = bestH.h;
-          const path = botPathAny(G, P, wanderer.location, theUnarmed.theMostHopsAnUnarmedHeroSearchesForAWanderer);
+          const path = botPathAny(G, pi, P, wanderer.location, theUnarmed.theMostHopsAnUnarmedHeroSearchesForAWanderer);
           if (path?.length === bestH.d) {
             heroClaimed.add(wanderer.id);
             const mv = path.map((d) => aMoveOrderOnThePath(d, 'Seek ' + wanderer.name));
@@ -701,7 +699,7 @@ export function runBotMovement(
             return;
           } else {
             const path = (
-              botPathAny(G, P, gen.location, theCompanions.theMostHopsACompanionWalksToJoinHisGeneral) ?? []
+              botPathAny(G, pi, P, gen.location, theCompanions.theMostHopsACompanionWalksToJoinHisGeneral) ?? []
             )
               .slice(0, Math.max(0, THE_ORDERS_A_HERO_GIVES_IN_A_SEASON - pre.length))
               .map((d) => aMoveOrderOnThePath(d, 'Join ' + gen.name));
@@ -729,10 +727,9 @@ export function runBotMovement(
                 ? botHuntTarget(G, pi, c, theUnarmed.theMostHopsAHunterSearchesForAQuarry, hooks.duelSim)
                 : null;
             if (hunt?.mem) {
-              const path = (botPathAny(G, P, hunt.loc, theUnarmed.theMostHopsAHunterSearchesForAQuarry) ?? []).slice(
-                0,
-                Math.max(0, THE_ORDERS_A_HERO_GIVES_IN_A_SEASON - 1 - pre.length),
-              );
+              const path = (
+                botPathAny(G, pi, P, hunt.loc, theUnarmed.theMostHopsAHunterSearchesForAQuarry) ?? []
+              ).slice(0, Math.max(0, THE_ORDERS_A_HERO_GIVES_IN_A_SEASON - 1 - pre.length));
               if (path.length) {
                 const o = [...pre, ...path.map((d) => aMoveOrderOnThePath(d, 'Stalk ' + hunt.e.name))];
                 while (o.length < THE_ORDERS_A_HERO_GIVES_IN_A_SEASON)
@@ -763,7 +760,7 @@ export function runBotMovement(
             if (botOffensiveMagic(c) >= 1) {
               const raid = botRaidTarget(G, pi, P, theUnarmed.theMostHopsARaiderSearchesForALandToRaid);
               if (raid) {
-                const path = botPathAny(G, P, raid.P.id, theUnarmed.theMostHopsARaiderSearchesForALandToRaid) ?? [];
+                const path = botPathAny(G, pi, P, raid.P.id, theUnarmed.theMostHopsARaiderSearchesForALandToRaid) ?? [];
                 const mv = path
                   .slice(0, Math.max(0, THE_ORDERS_A_HERO_GIVES_IN_A_SEASON - 1 - pre.length))
                   .map((d) => aMoveOrderOnThePath(d, 'Raid ' + raid.P.name));
@@ -802,23 +799,25 @@ export function runBotMovement(
                 }
               }
             }
-            // SPY: an at-war enemy capital holding discoveries we lack, within reach — go and rifle its archives.
+            // SPY: the nearest at-war enemy capital within reach — go and rifle its archives. No report tells a realm
+            // another's discoveries, but the Loremaster's board and a Spy's theft; the bots count none (R-043, B-17i1), so
+            // any enemy capital will do.
             if ((Number(theSkillsOf(c).spy) || 0) >= theUnarmed.theLeastSpyLevelFromWhichAHeroGoesToSpyOnACapital) {
-              const mine = new Set((G.players[pi]?.discoveries ?? []).map((d) => d.id));
               let bestK: { hid: number; d: number; name: string } | null = null;
               for (const [j, pl] of theRealmsOf(G).entries()) {
                 if (!pl || j === pi || botRelationRaw(G, pi, j) !== THE_STATES_TWO_REALMS_STAND_IN.atWar) continue;
-                if (!(pl.discoveries ?? []).some((d) => !mine.has(d.id))) continue;
                 const hid = pl.homeProvinceId;
                 const H = G.world.provinces[hid];
                 if (H?.owner !== j) continue;
-                const d = botPathLenAny(G, P, hid, theUnarmed.theMostHopsASpySearchesForACapitalToSpyOn);
+                const d = botPathLenAny(G, pi, P, hid, theUnarmed.theMostHopsASpySearchesForACapitalToSpyOn);
                 if (d == null) continue;
                 if (!bestK || d < bestK.d) bestK = { hid, d, name: pl.name };
               }
               if (bestK) {
                 const capitalsRealm = bestK.name;
-                const path = (botPathAny(G, P, bestK.hid, theUnarmed.theMostHopsASpySearchesForACapitalToSpyOn) ?? [])
+                const path = (
+                  botPathAny(G, pi, P, bestK.hid, theUnarmed.theMostHopsASpySearchesForACapitalToSpyOn) ?? []
+                )
                   .slice(0, Math.max(0, THE_ORDERS_A_HERO_GIVES_IN_A_SEASON - 1 - pre.length))
                   .map((d) => aMoveOrderOnThePath(d, 'Infiltrate ' + capitalsRealm));
                 const spy = { action: 'spy', target: '', extra: '', desc: 'Spy on ' + bestK.name };
@@ -864,8 +863,7 @@ export function runBotMovement(
               e.player !== pi &&
               !e.isKing &&
               !theUnitsWithGapsOf(e).length &&
-              botRelationRaw(G, pi, e.player) === THE_STATES_TWO_REALMS_STAND_IN.atWar &&
-              !theHerosInvisibilityHidesHimNow(e, G.turn),
+              botRelationRaw(G, pi, e.player) === THE_STATES_TWO_REALMS_STAND_IN.atWar,
           );
           if (sneak) {
             const f = hooks.duelSim(
@@ -1337,6 +1335,8 @@ export function runBotMovement(
         const heroesNow = theCharactersOf(G).filter(
           (x) => x?.alive && x.player === pi && !x.isKing && !x._isHeir,
         ).length;
+        // the Hire Hero order's waiver of the ban between Divine and Undead (Diplomatic Protocols), as the order asks it
+        const theBanWaived = doARealmsDiscoveriesWaiveTheHiringBan(G.players[pi]);
         let bestH: { h: Character; d: number; de: number } | null = null;
         if (heroesNow < botHeroCap(G, pi))
           for (const h of theCharactersOf(G)) {
@@ -1350,7 +1350,7 @@ export function runBotMovement(
               h.location !== c.location
             ))
               continue;
-            if (heroHireWage(theAlignmentOf(G, pi), h.alignment, false, h) == null) continue;
+            if (heroHireWage(theAlignmentOf(G, pi), h.alignment, theBanWaived, h) == null) continue;
             const d = botPathLen(G, pi, P, h.location, false);
             if (d == null || d > maxHops - 1) continue;
             const de = d - botHireBias(G, pi, h);
@@ -1358,7 +1358,7 @@ export function runBotMovement(
           }
         if (bestH) {
           const wanderer = bestH.h;
-          const wage = heroHireWage(theAlignmentOf(G, pi), wanderer.alignment, false, wanderer);
+          const wage = heroHireWage(theAlignmentOf(G, pi), wanderer.alignment, theBanWaived, wanderer);
           const path = botPathDirs(G, pi, P, wanderer.location, maxHops - 1, false) ?? [];
           if (path.length === bestH.d && wage != null && L.budget >= wage) {
             heroClaimed.add(wanderer.id);

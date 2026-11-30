@@ -129,16 +129,17 @@ effects are in `src/engine/rules/discoveries/`, a file per group of stages.
 **The recruits and the realm's works** (P1-19ae, `discoveries/a-realms-discoveries-in-its-recruits-and-its-works.ts`):
 
 - `orderValidity`'s **a realm's discoveries waive the hiring ban** (Diplomatic Protocols, `alignmentHire`): yes or no.
-  Asked by the Hire Hero order, the Broker, the Charm, and `playerView` for the wages the report quotes: one rule.
+  Asked by the Hire Hero order, the Broker, the Charm, `playerView` for the wages the report quotes, and the bots' hires: one rule.
 - `orderOutcome`'s **… add to the consecrations a crown may hold** (`consecrate`; Consecrate): handed the consecrator's
   White skill. It returns its `cap` if he has the White its row needs (a row's 0, or none, is read as 1, as before).
 - **… raise a call to arms' quality** (Muster Rolls, `ctaQuality`): the quality and its chance, as the row writes them.
   The runner lists them; the Call to Arms order rolls each chance in turn and takes the first quality, as before.
 - **… cut the corpse-carters' cost** (`harvestCost`) and **… cut a company's price** (`merc`, handed the band's type):
   the gold each adds (a cut is less than 0). The runners add them, for the order and for the report's prices.
-- **… cut a unit's price** (`recruitCost`; `realmRecruitCost`, which the order and the report ask): handed the unit's
-  type and the price so far. Each effect that reaches the unit adds its gold, then multiplies by its factor and rounds
-  up; the runner hands each the price the one before left, in the order they are found.
+- **… cut a unit's price** (`recruitCost`; `realmRecruitCost`, which the report asks, and the order and the bots'
+  recruits through `thePriceTheRecruitOrderChargesForACompany`): handed the unit's type and the price so far. Each
+  effect that reaches the unit adds its gold, then multiplies by its factor and rounds up; the runner hands each the
+  price the one before left, in the order they are found.
 - **… raise a recruit's quality** (`recruitQ`; `discRecruitQChance`, at most 1) and **… add to a Bless** (Rites of
   Plenty, `bless`): the runners add the shares; the Recruit order rolls as before.
 
@@ -184,7 +185,8 @@ effects are in `src/engine/rules/discoveries/`, a file per group of stages.
 `extendedIntel`; `playerEvents`, building a realm's report): yes or no. Nothing reads the set it widens, so it does
 nothing: it is retired ([R-140](../rulings/R-140-messenger-birds-is-retired.md)), its row marked `retired`, which
 `discEligible` refuses, so no realm is offered it. The bots' strength estimates (`botEffForce`, `botBattleForce`, `botDruidShortfall`,
-`botRecruitableTypes`) ask the battles' runners for Dragon Taming and Flanking Tactics, handed the commander's realm.
+`botRecruitableTypes`) ask the battles' runners for Dragon Taming and Flanking Tactics, handed the commander's realm when it is the bot's own
+(or no viewer is named); a rival's, none (B-17i1, R-043).
 
 ## How it is checked
 

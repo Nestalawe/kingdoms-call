@@ -96,19 +96,19 @@ function theTargetedProvince(G: GameState, id: number): Province {
 // few turns, the land and wealth it has seen the rival hold, the heroes it has met) — never the true
 // state of an unseen realm:
 //   1 STRENGTH — our side (plus allies, minus half of any other war we are fighting) against theirs
-//     (plus their allies), needing a margin (BOT_WAR.base) that alignment, temper and opportunity
-//     move. Numbers: see BOT_WAR below.
+//     alone (their alliances with other realms are not on our Diplomacy card, R-043), needing a margin
+//     (BOT_WAR.base) that alignment, temper and opportunity move. Numbers: see BOT_WAR below.
 //   2 A PRIZE — one of their land provinces on (or one beyond) our border that one of our hosts can
 //     take; without one, war only on a markedly bigger margin.
-//   3 OPPORTUNITY — each lowers the bar (capped): they lost a battle we know of lately, their crown
-//     passed to an heir lately, an ally of ours is already at war with them, their field host was
-//     seen far from home, their capital stands empty in our sight.
+//   3 OPPORTUNITY — each lowers the bar (capped): they lost a battle we know of lately, their field
+//     host was seen far from home, their capital stands empty in our sight. (Not their crown passing
+//     to an heir: only the realm itself is told, R-043.)
 //   5 EXPAND FIRST — while free neutral land still borders ours (and we are not stalled on it), the
 //     bar rises: conquest of a rival waits until the easy land is gone.
 //   6 NO DOGPILE — no new war while an existing one is going badly (we are weaker than that foe).
 //   7 SUE FOR PEACE — at war for minWarTurns+ and badly outmatched, or losing the battles against
-//     them, the bot offers peace; it accepts a peace the rival offers this turn only when it is
-//     not winning.
+//     them, the bot offers peace; it accepts a peace the rival offered last turn (an overture its
+//     realm's report lists) only when it is not winning.
 //   8 PERSONALITY — the king's Temper moves the bar (each temper's own amount: the bots' weights' `temper`),
 //     with a small fixed per-realm lean; a new war is kept minWarTurns before peace is weighed, and a new peace
 //     peaceCooldown turns before war is weighed again.
@@ -174,14 +174,10 @@ export function noteRealmBattle(
   H._battleNews = kept;
   kept.push({ t, p: provId, a: atk, d: def, w: won ? 1 : 0, al: Number(atkLost) || 0, dl: Number(defLost) || 0 });
 }
-// News of a battle reaches realm pi if it or an ally fought in it, or it can see the field.
+// News of a battle reaches realm pi if it fought in it, or it can see the field (R-043, B-17k3: an ally's battle out
+// of its sight is not its news).
 export function botHeardBattle(G: GameState, pi: number, x: ABattlesNews) {
   if (x.a === pi || x.d === pi) return true;
-  if (
-    botRelationRaw(G, pi, x.a) === THE_STATES_TWO_REALMS_STAND_IN.allied ||
-    botRelationRaw(G, pi, x.d) === THE_STATES_TWO_REALMS_STAND_IN.allied
-  )
-    return true;
   return x.p != null && botSees(G, pi, x.p);
 }
 export function botOwnPower(G: GameState, pi: number) {
@@ -328,15 +324,15 @@ export function botWarAssess(
   const book = botWarBook(G, pi, j),
     rel = botRelationRaw(G, pi, j);
   // 1 + 6: the two sides
+  const theirs = botRivalPower(G, pi, j);
   let mine = botOwnPower(G, pi),
-    theirs = botRivalPower(G, pi, j),
     losingElsewhere = false;
   for (const [k, q] of pls.entries()) {
     if (!q || k === pi || k === j || q.conceded || q._eliminated) continue;
-    const rpk = botRelationRaw(G, pi, k),
-      rjk = botRelationRaw(G, j, k);
+    // R-043 (B-17k2): only the bot's own relations count; the rival's alliances and wars with other realms are not
+    // on its realm's Diplomacy card, so the rival is weighed by his own strength
+    const rpk = botRelationRaw(G, pi, k);
     if (rpk === THE_STATES_TWO_REALMS_STAND_IN.allied) mine += BOT_WAR.allyWeight * botRivalPower(G, pi, k);
-    else if (rjk === THE_STATES_TWO_REALMS_STAND_IN.allied) theirs += BOT_WAR.allyWeight * botRivalPower(G, pi, k); // alliances are known to all
     if (rpk === THE_STATES_TWO_REALMS_STAND_IN.atWar) {
       const pk = botRivalPower(G, pi, k);
       mine -= BOT_WAR.burden * pk;
@@ -353,28 +349,6 @@ export function botWarAssess(
       botHeardBattle(G, pi, x),
   );
   if (news.some((x) => (x.a === j && !x.w) || (x.d === j && x.w))) opp.push('lost a battle');
-  if (
-    theCharactersOf(G).some(
-      (c) =>
-        c?.alive &&
-        c.isKing &&
-        c.player === j &&
-        c._crownedTurn != null &&
-        turn - c._crownedTurn <= theBarAndPrize.theMostTurnsAgoARivalsKingWasCrownedForItToCountAsAnOpportunity,
-    )
-  )
-    opp.push('new heir');
-  if (
-    pls.some(
-      (q, k) =>
-        q &&
-        k !== pi &&
-        k !== j &&
-        botRelationRaw(G, pi, k) === THE_STATES_TWO_REALMS_STAND_IN.allied &&
-        botRelationRaw(G, k, j) === THE_STATES_TWO_REALMS_STAND_IN.atWar,
-    )
-  )
-    opp.push('ally at war with them');
   const home = pls[j]?.homeProvinceId,
     H = home != null ? G.world.provinces[home] : null;
   if (H && botKnows(G, pi, H.id)) {
@@ -390,7 +364,7 @@ export function botWarAssess(
           return false;
         const P = G.world.provinces[r.provId];
         if (!P) return false;
-        const d = botPathLenAny(G, P, H.id, BOT_WAR.farFromHome);
+        const d = botPathLenAny(G, pi, P, H.id, BOT_WAR.farFromHome);
         return d == null || d >= BOT_WAR.farFromHome;
       })
     )
