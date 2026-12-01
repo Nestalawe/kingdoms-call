@@ -68,9 +68,9 @@ takes about 40 s on 14 cores (20 s for the page's games, 17 s for every realm's 
 - **The noise rule** (`tools/balance/paired.ts`): the two runs paired by seed, each statistic's change with its 95%
   and 99% ranges from resampling whole games 2,000 times (fixed resampling seed): "clear change", "possible change",
   "within the noise" or "too few to tell". The overall answer looks only at the bot games' headline statistics, with
-  the bar raised for their number. `balance/baseline/noise.json` is the same matrix on other seeds, set B. That the
-  rule calls unrelated games with the same rules "no meaningful change" in the bot games is checked on made-up games
-  with a known difference (`unit/balance-paired.test.ts`), never on the committed ones, whose answer hangs on luck.
+  the bar raised for their number. `balance/baseline/noise.json` is the same matrix on other seeds, set B. On made-up
+  unrelated games (`unit/balance-paired.test.ts`) the rule must call a zero or tiny difference no change, find a real
+  one, and measure their spread as it is worked out by hand; never on the committed games, whose answer hangs on luck.
 - **Every realm's report** (`tools/balance/every-realm.ts`, P1-12a1; P1-12's Decision 1): the matrix hashes only the
   scripted realm's report, so a bot realm's report, and so most of what perception does, was never compared. The second
   half plays the same games again in the engine's bare `vm` (`lib/engine.ts`, one worker process per core), each the
