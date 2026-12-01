@@ -1,8 +1,8 @@
 // The committed baselines (tests/balance/baseline/) and the game-by-game comparison with them.
 // - matrix.json: set A on main, every game's per-turn hashes, results, report sections, scripted cases and statistics.
 //   An engine change is compared with it; `npm run balance:update` rewrites it in the PR that changes play.
-// - noise.json: set B (other seeds), its statistics only. Set A against set B is what chance alone does: the noise rule
-//   must call it "no meaningful change" (tests/unit/balance-noise.test.ts).
+// - noise.json: set B (other seeds), its statistics only. Set A against set B is what chance alone does; that the noise
+//   rule calls such games "no meaningful change" is checked on made-up games (tests/unit/balance-paired.test.ts).
 // - reports.json: every realm's report (every-realm.ts, P1-12a1), sets A and B: each game's reports per turn and realm,
 //   and its report sections over the game.
 // Statistics are kept as one list of names and, per game, one [sum, count] per name (null where the game lacks it),
