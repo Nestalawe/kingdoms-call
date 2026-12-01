@@ -73,8 +73,7 @@ It comes before the rest of the rulings, as a maintainer placed it on 28 Novembe
 #896), then its Run B, which runs overnight, as a maintainer answered on 30 November; its Runs C and D after the
 rulings. The maintainers' answers of 1 December place Run B's rest with the known defects its play meets. A known
 defect keeps its row in its file. Each row, and why it is there, is in its file:
-1. KD-519 ([the bots, part 2](known-defects-the-bots-part-2.md))
-2. B-17av ([B-17's file](the-b-17-group-the-bots-improvement-machinery.md#run-b-the-bots-read-only-what-their-realm-sees))
+1. B-17av ([B-17's file](the-b-17-group-the-bots-improvement-machinery.md#run-b-the-bots-read-only-what-their-realm-sees))
 
 ### 2. The first rulings and known defects
 

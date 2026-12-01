@@ -150,7 +150,7 @@ export function botHomeId(G: GameState, pi: number) {
 // orders (a hop an order). The bots can't call computeMovePoolMax itself: its file sits on an import cycle with
 // bots/war.ts, so the facts are read from the world here, as botCastLimit reads a caster's. `recruits`: the companies
 // he is about to recruit this turn, which join his column and set its pace with it, as the turn's refreshMovePool
-// lowers his pool when they join (KD-519).
+// lowers his pool when they join (#950).
 function theHopsABotsColumnMayMakeInASeason(G: GameState, c: Character, recruits?: readonly Army[] | null) {
   const companies = [...(asItsGuardReadsIt(c.armies) ?? []), ...(recruits ?? [])].filter(
     (a) => asItsGuardReadsIt(a) && !a._phantom,

@@ -39,11 +39,11 @@ redesign. Its plan (27 November) is in B-17a's pull request, #868; its decisions
 Its known defects, each keeping its id and its row in the bots' known defects
 ([part 1](known-defects-the-bots.md), [part 2](known-defects-the-bots-part-2.md)):
 - the bots' copies of a rule that agree with it, made to ask the rule by B-17l and B-17m (the move
-  reaches, KD-519, and the infiltration's reach, KD-523, folded into KD-519, differ and go with the copies below);
+  reaches and the infiltration's reach differed, and are fixed by #950);
   KD-175 (two more copies of the hex step) and KD-534 (the engine's own copies of the five orders a season) agree with
   their rule too, each a `refactor-only` row outside Run B;
-- the copies that differ from their rule, each a fix with its balance report: KD-519 (with KD-523) in the top's
-  group 1, with Run B (the bots' sea lift is fixed by #949); KD-432, KD-433, KD-465 and KD-477 after it.
+- the copies that differ from their rule, each a fix with its balance report: the bots' sea lift (fixed by #949) and
+  their marches' reach (fixed by #950) with Run B; KD-432, KD-433, KD-465 and KD-477 after it.
 
 No rows yet: BOT-V1's rows (the bot's input becomes its realm's view, pass by pass) are scoped after Run B, and BOT-P
 waits for B-07's tool that reads players' games as totals only.
@@ -57,7 +57,7 @@ B-17f's list. The maintainers' answers of 1 December place each row in
 
 | Id | What | Impact | Outcome | Size | Maintainer ✓ | Status | PR | Why here |
 |---|---|---|---|---|---|---|---|---|
-| B-17av | A computer realm that holds the Loremaster weighs a met rival by the discoveries its board shows, as the bots weigh a rival by the gold the Vaultkeeper's board shows (a maintainer's answer of 1 December) | Players: a computer realm holding the title plans as a player holding it could; the balance baselines move | The ground for the redesign | Small | ✓ | ⬜ | | After KD-519: a later bots row, as a maintainer's answer of 1 December asked |
+| B-17av | A computer realm that holds the Loremaster weighs a met rival by the discoveries its board shows, as the bots weigh a rival by the gold the Vaultkeeper's board shows (a maintainer's answer of 1 December) | Players: a computer realm holding the title plans as a player holding it could; the balance baselines move | The ground for the redesign | Small | ✓ | ⬜ | | After the bots' marches' reach (fixed by #950): a later bots row, as a maintainer's answer of 1 December asked |
 
 ## After the rulings: Runs C and D, and the work by hand
 

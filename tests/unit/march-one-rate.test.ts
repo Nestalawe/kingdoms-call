@@ -132,7 +132,7 @@ test('the bots plan with the same ladder', () => {
   );
 });
 
-test("the bots' reaches are the move pools the turn works out, capped at the season's five orders (KD-519)", () => {
+test("the bots' reaches are the move pools the turn works out, capped at the season's five orders (#950)", () => {
   // realm 0 holds Road Network; the hero of id 'tst' holds the Swift and the Sea-Wolf, once each
   const G = tc.G as unknown as {
     players: { discoveries?: unknown[] | undefined }[];

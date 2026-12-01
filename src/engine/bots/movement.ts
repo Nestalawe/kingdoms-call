@@ -508,7 +508,7 @@ export function runBotMovement(
           }
         }
       }
-      // the companies he is about to recruit join his column and set its pace with it (KD-519), as the Recruit order
+      // the companies he is about to recruit join his column and set its pace with it (#950), as the Recruit order
       // raises them here: of the province's race, Average (whether one rises to Veteran is the dice's)
       const recruits: Army[] = recruitTypes.map((type) => ({
         type,

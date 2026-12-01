@@ -150,8 +150,8 @@ makes of that gold from its version's weights file.
   `BOT_PIN_EDGE`, `phase-one.ts`) and the skills assumed of a rival's hero the twelfth (`BOT_ASSUMED_SKILLS`, `intel.ts`). The
   gold's names hold the fleets' caps too (`BOT_NAV_CAP_*`, `BOT_AIR_CAP_*`). Every named table of the bots now reads
   the file, but for the hex grid's offsets (`BOT_OFF_EVEN`, `BOT_OFF_ODD`: a rule's values), a lair's grades
-  (`BOT_LAIR_GRADE`: their order), the unread first entries of `BOT_LAIR_STRONG_ITEMS` and `BOT_LAIR_STRONG_SKILL`
-  (placeholders) and the infiltration's reach (`BOT_INFILTRATE_RANGE`: KD-523).
+  (`BOT_LAIR_GRADE`: their order) and the unread first entries of `BOT_LAIR_STRONG_ITEMS` and `BOT_LAIR_STRONG_SKILL`
+  (placeholders).
 - **Weights by alignment** (B-17ac, BOT-W3): `THE_OVERLAY_OF_EACH_ALIGNMENT_ON_THE_BOTS_FIRST_VERSIONS_WEIGHTS`, in the
   same file, holds an overlay for each alignment: for any kind, any of its names, a number that takes the version's
   place for a realm of that alignment (its shape the schema's `TheOverlayOfAnAlignmentOnABotVersionsWeightsSchema`).

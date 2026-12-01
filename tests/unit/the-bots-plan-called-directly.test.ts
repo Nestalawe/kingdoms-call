@@ -1700,7 +1700,7 @@ describe("The strategy's helpers on what no matrix game hands them (P1-10b41)", 
         () => fn('botHomeId')(aWorld({ players: [] }), 0),
         () => fn('botLandReach')(aWorld(), {}, null),
         () => fn('botLandReach')(aWorld(), { skills: {} }, [{ type: 'Shieldwall Levies' }, { type: 'Strange Levies' }]),
-        // a hero with no column takes passage at the move pools' 5 (KD-519: the copy gave him no sea reach)
+        // a hero with no column takes passage at the move pools' 5 (#950: the copy gave him no sea reach)
         () => fn('botSeaReach')(aWorld(), {}),
         () => fn('botSeaReach')(aWorld(), { armies: [{ type: 'Galleon Fleet' }, null], skills: {} }),
         () => fn('botSeaReach')(aWorld(), { armies: [{ type: 'Whale Cohort' }] }),
@@ -3405,7 +3405,7 @@ describe("The bots weigh a province by their own realm's map (B-17j2, R-043)", (
     );
   });
 });
-describe('The bots plan their marches with the move pools the turn counts (KD-519)', () => {
+describe('The bots plan their marches with the move pools the turn counts (#950)', () => {
   const company = (type: string, fields: Record<string, unknown> = {}) => ({ type, quality: 'Average', ...fields });
   /** A hero of no realm leading `armies`, his skills as given, alone in a world whose minor titles `held` he holds. */
   const aHeroAndHisWorld = (armies: unknown[], skills: Record<string, number>, held: string[] = []) => {
