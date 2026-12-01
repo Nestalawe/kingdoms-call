@@ -5,8 +5,11 @@
 // declarations, its heroes' orders and fight plans, its Reckoning call and its concession must come out the same.
 // The game itself plays on as it would without the test (the copies are thrown away, their dice drawn apart).
 // What the realm may see is playerView (src/views/what-each-realm-may-see-of-the-world.ts): the view as the realm's
-// report would read it. Out of sight now: a province none of its sight rules shows now (it may remember it), and a hero
-// of another realm standing there whom it neither sees nor remembers.
+// report would read it, its spies' work (the provinces they saw, the hero its Clairvoyance watched) as the report showed
+// it, by the helper in tests/lib/the-world-as-a-realms-report-was-built-from-its-spies-and-clairvoyance.ts). The view is
+// read without the turn's lines (playerView's third argument), so a province the report shows only through them counts
+// as out of view: stricter than R-043, never looser (KD-579). Out of sight now: a province none of its sight rules shows
+// now (it may remember it), and a hero of another realm standing there whom it neither sees nor remembers.
 // The passes covered: the bots' diplomacy (called once a turn, before the phases), then every pass of the plan in its
 // order (the concessions, the movement, the muster, the economy, the actions, Spring's orders, the order hygiene and
 // the Reckoning's call); each general variation is made before both. Each copy has that realm as its only bot.
@@ -21,6 +24,7 @@
 import { describe, expect, test, vi } from 'vitest';
 import { aStagedTurnOnTheEnginesModules, type World } from '../lib/a-staged-turn-on-the-engines-modules.ts';
 import { timeLimitForTheWork } from '../lib/time-limits.ts';
+import { theWorldsAsEachRealmsReportWasBuilt } from '../lib/the-world-as-a-realms-report-was-built-from-its-spies-and-clairvoyance.ts';
 import { THE_DIPLOMACY_LADDER } from '../../src/content/the-diplomacy-ladder-a-mutual-treats-step-a-wars-step-the-overtures-kind-and-the-small-games-alliance-limit.ts';
 
 const GAMES = 3;
@@ -36,9 +40,9 @@ type AFixRow = 'B-17g' | 'B-17h' | 'B-17i' | 'B-17j' | 'B-17k';
 const THE_FIX_ROWS: readonly AFixRow[] = ['B-17g', 'B-17h', 'B-17i', 'B-17j', 'B-17k'];
 
 /** The known list: the rows whose variations still change a bot's plan today. Each fix row empties its own entry. */
-const THE_ROWS_WHOSE_VARIATIONS_STILL_CHANGE_A_PLAN: readonly AFixRow[] = ['B-17h', 'B-17j'];
+const THE_ROWS_WHOSE_VARIATIONS_STILL_CHANGE_A_PLAN: readonly AFixRow[] = [];
 /** The known list's length: each fix row lowers it with its entry, so an entry once removed can't come back. */
-const THE_KNOWN_LISTS_LENGTH = 2;
+const THE_KNOWN_LISTS_LENGTH = 0;
 
 type Raw = Record<string, unknown>;
 interface Hero extends Raw {
@@ -166,10 +170,14 @@ const theRelationsOfTwoOtherRealmsTurned = ({ G }: Context, s: WhatTheRealmSees)
   }
   return any;
 };
-/** A war without warning on the realm from each other realm not at war with it, as the turn makes one: the
- *  declaration, and the pair set to war before the plan (none: false). The realm's report tells it of the war only at
- *  the turn's end. */
+/** The bots' keeper of the relations as the turn began (the bots' diplomacy call's), from the engine's fresh modules
+ *  (set by the test). */
+const theEngines: { keepTheRelationsAsTheTurnBegan?: (tc: Context) => void } = {};
+/** A war without warning on the realm from each other realm not at war with it, as the turn makes one: the relations
+ *  kept as the turn began (the bots' diplomacy call), then the declaration and the pair set to war before the
+ *  plan (none: false). The realm's report tells it of the war only at the turn's end. */
 const aWarWithoutWarningOnTheRealm = (tc: Context, s: WhatTheRealmSees) => {
+  theEngines.keepTheRelationsAsTheTurnBegan?.(tc);
   let any = false;
   tc.G.players.forEach((p, j) => {
     const key = `${String(Math.min(s.realm, j))}-${String(Math.max(s.realm, j))}`;
@@ -420,6 +428,12 @@ describe("R-043: a bot plans the same orders whatever its realm can't see", () =
       const theDiplomacy =
         await import('../../src/engine/bots/bot-diplomacy-treats-and-wars-by-alignment-the-grudge-and-a-reckoning-claim.ts');
       const { generateBotSetups } = await import('../../src/engine/bots/setup.ts');
+      const { theBotsKeepTheRelationsAsTheTurnBegan } = await import('../../src/engine/bots/intel.ts');
+      theEngines.keepTheRelationsAsTheTurnBegan = (tc) => {
+        theBotsKeepTheRelationsAsTheTurnBegan(
+          tc as unknown as Parameters<typeof theBotsKeepTheRelationsAsTheTurnBegan>[0],
+        );
+      };
       const { generateNewGame } = await import('../../src/engine/world/generate.ts');
       const plan =
         thePlan.botRealmsPlanTheTurnConcessionsMovementMusterEconomyActionsSpringOrdersHygieneAndTheReckoning;
@@ -437,10 +451,13 @@ describe("R-043: a bot plans the same orders whatever its realm can't see", () =
         }
         return whatTheRealmPlanned(copy, r);
       };
+      /** Each realm's world as its last report was built (the world each turn starts from is read before it plays). */
+      const asEachReportWasBuilt = theWorldsAsEachRealmsReportWasBuilt();
       /** What realm `r` may see of `G`: its view of the world as its last report read it. */
       const whatItSees = (G: State, r: number): WhatTheRealmSees => {
         const theView = (state: State) => playerView(structuredClone(state) as never, r);
-        const asItsReportRead = structuredClone(G);
+        // its spies' work as its report showed it: the turn's start moves last turn's aside before the plan runs
+        const asItsReportRead = asEachReportWasBuilt.theWorldAsItsReportShowed(G, r);
         for (const c of asItsReportRead.characters)
           if (c.alive && c._invisTurn === G.turn - 1) {
             c._invisTurn = G.turn;
@@ -555,7 +572,10 @@ describe("R-043: a bot plans the same orders whatever its realm can't see", () =
             turn_report: JSON.stringify({ isBot: true }),
           }));
           let state = JSON.stringify(made);
-          for (let t = 1; t <= TURNS; t++) state = JSON.stringify(sc.play(state, rows).S2);
+          for (let t = 1; t <= TURNS; t++) {
+            asEachReportWasBuilt.beforeTheTurnPlays(JSON.parse(state) as State);
+            state = JSON.stringify(sc.play(state, rows).S2);
+          }
         }
       } finally {
         warn.mockRestore();

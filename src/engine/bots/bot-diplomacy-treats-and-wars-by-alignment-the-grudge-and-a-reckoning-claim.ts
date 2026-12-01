@@ -1,10 +1,11 @@
 import { THE_TREAT_DECLARATION } from '../../content/the-relations-between-two-realms-the-three-states-a-pair-stands-in-and-the-treat-declaration.ts';
 import { THE_DIPLOMACY_LADDER } from '../../content/the-diplomacy-ladder-a-mutual-treats-step-a-wars-step-the-overtures-kind-and-the-small-games-alliance-limit.ts';
 import { safeStartLocked } from '../army-tables.ts';
-import { botAlignFriendly } from './intel.ts';
+import { botAlignFriendly, theBotsKeepTheRelationsAsTheTurnBegan } from './intel.ts';
 import { BOT_WAR, botOwnPower, botRivalPower, botWarAssess } from './war.ts';
 import { areAllied, areEnemies, realmHasMet } from '../realms/relations-and-captures.ts';
 import { asItsGuardReadsIt } from '../rules-on-plain-values/a-guarded-value-read-as-it-is-and-a-skill-held-above-nothing.ts';
+import { theBotsKeepWhatTheLoremastersBoardListedAtTheTurnsEnd } from './bot-realms-plan-the-turn-concessions-movement-muster-economy-actions-hygiene-the-reckoning-and-the-duel-forecast.ts';
 import type { TurnContext } from '../turn/context.ts';
 import type { Character, GameState } from '../../schemas/saved-game-state.ts';
 
@@ -31,7 +32,9 @@ function theBotsOwnRecord(
 // It takes the turn's context (src/engine/turn/context.ts) and nothing else; its lines keep resolveTurn's indent (plan
 // P1-08's Decisions).
 export function botDiplomacyTreatsAndWarsByAlignmentTheGrudgeAndAReckoningClaim(
-  turnContext: Pick<TurnContext, 'G' | 'diploDeclarations' | '_botPlayerIdx' | '_botEncounteredAtStart'>,
+  turnContext: Pick<TurnContext, 'G' | 'diploDeclarations' | '_botPlayerIdx' | '_botEncounteredAtStart'> & {
+    readonly turnLog?: TurnContext['turnLog'] | undefined;
+  },
 ) {
   const { G, diploDeclarations, _botPlayerIdx, _botEncounteredAtStart } = turnContext;
   // the realms and the characters, where the code tests each list for a gap
@@ -43,6 +46,11 @@ export function botDiplomacyTreatsAndWarsByAlignmentTheGrudgeAndAReckoningClaim(
     diploDeclarations[from] = its;
     return its;
   };
+  // the relations as the turn began, kept for the bots' plan (the bots' diplomacy call runs before a war without
+  // warning is put in force: its victim learns of it only from its report at the turn's end, B-17h2)
+  theBotsKeepTheRelationsAsTheTurnBegan(turnContext);
+  // what the Loremaster's board listed as the last turn ended, kept before any bot sizes up a rival (B-17av, R-043)
+  theBotsKeepWhatTheLoremastersBoardListedAtTheTurnsEnd(turnContext);
   if (safeStartLocked(G, G.turn)) return; // SAFE START: bots make no Treat or declaration before Turn SAFE_START_TURN either
   // ── BOT DIPLOMACY — ALIGNMENT DECIDES ────
   //

@@ -90,6 +90,8 @@ export interface Hero {
   player: number | null;
   alive: boolean;
   isKing?: boolean;
+  /** The hero's own alignment (a king's is his realm's). */
+  alignment?: string;
   location: number;
   locationName?: string;
   armies?: Unit[];
@@ -118,7 +120,7 @@ export interface Province {
 }
 export interface World {
   world: { cols: number; rows: number; provinces: Province[] };
-  players: { provinces?: number[]; homeProvinceId?: number; gold?: number }[];
+  players: { provinces?: number[]; homeProvinceId?: number; gold?: number; discoveries?: unknown[] }[];
   characters: Hero[];
   relations?: Record<string, string>;
   mercenaries?: Band[];

@@ -56,8 +56,8 @@ export const THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION = {
   },
   /** What a gift of a realm's race gives it: its tuning's margins and wage cap (botTuning, bots/intel.ts). What each
    *  gift does is its row's, asked through the race gifts' runners (a company of the realm's race defending at a
-   *  gift's factor, the spoils of a battle won attacking); a company's strength in the estimates (botRaceTerrainMult)
-   *  is the rows' factors themselves, and the kin rule's, weighed at a point of strength a point. */
+   *  gift's factor, the spoils of a battle won attacking); a company's strength in the estimates is the battle's own
+   *  steps (the kin rule's and the rows' factors, each rounded), weighed at a point of strength a point. */
   raceGift: {
     theKingsAttackMarginARealmWhoseCompaniesDefendAtAGiftsFactorOnAnyGroundAdds: 0.1,
     theHerosAttackMarginARealmWhoseCompaniesDefendAtAGiftsFactorOnAnyGroundAdds: 0.1,

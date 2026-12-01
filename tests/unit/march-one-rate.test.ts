@@ -47,8 +47,8 @@ const computeMovePoolMax = thePools.computeMovePoolMax as unknown as (t: typeof 
 const theMovement = await import('../../src/engine/units/movement.ts');
 const navalSpeedBonus = theMovement.navalSpeedBonus as unknown as (baseSpeed: number, level: number) => number;
 const theBotsStrategy = await import('../../src/engine/bots/strategy.ts');
-const botLandReach = theBotsStrategy.botLandReach as unknown as (c: object) => number;
-const botSeaReach = theBotsStrategy.botSeaReach as unknown as (c: object) => number;
+const botLandReach = theBotsStrategy.botLandReach as unknown as (G: object, c: object) => number;
+const botSeaReach = theBotsStrategy.botSeaReach as unknown as (G: object, c: object) => number;
 const { ARMY_SPEED_MASTER } = await import('../../src/engine/army-tables.ts');
 const theTurnReport = await import('../../src/views/turn-report.ts');
 const buildTurnReport = theTurnReport.buildTurnReport as unknown as (view: unknown) => {
@@ -119,9 +119,57 @@ test("the turn report (what the orders form shows): each unit's move rate at Mar
 });
 
 test('the bots plan with the same ladder', () => {
-  expect(botLandReach({ armies: [{ type: 'Free Lances' }], skills: { march: 1 } }), 'Free Lances at March 1').toBe(4);
-  expect(botLandReach({ armies: [{ type: 'Shieldwall Levies' }], skills: { march: 5 } }), 'Levies at March 5').toBe(5);
-  expect(botSeaReach({ armies: [{ type: 'Galleon Fleet' }], skills: { naval: 1 } }), 'Galleons at Naval 1').toBe(3);
+  expect(
+    botLandReach(tc.G, { armies: [{ type: 'Free Lances' }], skills: { march: 1 } }),
+    'Free Lances at March 1',
+  ).toBe(4);
+  expect(
+    botLandReach(tc.G, { armies: [{ type: 'Shieldwall Levies' }], skills: { march: 5 } }),
+    'Levies at March 5',
+  ).toBe(5);
+  expect(botSeaReach(tc.G, { armies: [{ type: 'Galleon Fleet' }], skills: { naval: 1 } }), 'Galleons at Naval 1').toBe(
+    3,
+  );
+});
+
+test("the bots' reaches are the move pools the turn works out, capped at the season's five orders (#950)", () => {
+  // realm 0 holds Road Network; the hero of id 'tst' holds the Swift and the Sea-Wolf, once each
+  const G = tc.G as unknown as {
+    players: { discoveries?: unknown[] | undefined }[];
+    _minorHolders?: Record<string, { charId: unknown } | undefined> | undefined;
+  };
+  const before = { discoveries: G.players[0]?.discoveries, holders: G._minorHolders };
+  const ofRealm0 = (h: ReturnType<typeof hero>) => ({ ...h, player: 0 });
+  const columns = [
+    hero(['Shieldwall Levies'], { march: 3 }),
+    ofRealm0(hero(['Shieldwall Levies'], { march: 2 })),
+    ofRealm0(hero(['Free Lances', 'Shieldwall Levies'], { march: 1 })),
+    hero(['Eagle Riders', 'Shieldwall Levies'], {}),
+    hero(['Galleon Fleet'], { naval: 2 }),
+    hero(['Galleon Fleet', 'Shieldwall Levies'], { naval: 4, march: 4 }),
+    hero([], {}),
+  ];
+  const both = () =>
+    columns.map((c) => {
+      const pools = computeMovePoolMax(tc, c);
+      return {
+        theTurns: [Math.min(5, pools.land), Math.min(5, pools.sea)],
+        theBots: [botLandReach(tc.G, c), botSeaReach(tc.G, c)],
+      };
+    });
+  try {
+    const r0 = G.players[0];
+    if (r0) r0.discoveries = [{ id: 'sd13' }];
+    const withNoTitle = both();
+    G._minorHolders = { ...(G._minorHolders ?? {}), swift: { charId: 'tst' }, seawolf: { charId: 'tst' } };
+    const withTheTitles = both();
+    for (const { theTurns, theBots } of [...withNoTitle, ...withTheTitles]) expect(theBots).toEqual(theTurns);
+    expect(withTheTitles.map((x) => x.theBots)).not.toEqual(withNoTitle.map((x) => x.theBots));
+  } finally {
+    const r0 = G.players[0];
+    if (r0) r0.discoveries = before.discoveries;
+    G._minorHolders = before.holders;
+  }
 });
 
 test('no page still quotes the fast-column ladder, and the rulebook example uses the one rate', () => {

@@ -4,10 +4,19 @@ import { runBotMovement } from './movement.ts';
 import { runBotEconomy, runBotOrderHygiene, theBotsRecordOpensForThePageThatAsks } from './economy.ts';
 import { runBotActions } from './spellcraft.ts';
 import { runBotPhaseOne } from './phase-one.ts';
-import { runBotReckoning } from '../titles/reckoning.ts';
+import {
+  aRealmAsTheViewerKnowsItsDiscoveries,
+  botTheWorldWithTheRelationsTheRealmKnows,
+  theBotsKeepWhatTheLoremastersBoardListed,
+  theBotsKeptTheLoremastersBoardThisTurn,
+} from './intel.ts';
+import { computeStandings, runBotReckoning } from '../titles/reckoning.ts';
+import { TITLES_PUBLIC_FROM_TURN } from '../titles/perks.ts';
+import { THE_TITLE_WHOSE_BOARD_TELLS_ITS_HOLDER_EACH_RIVALS_DISCOVERIES } from '../rules/the-imperial-titles/the-boards-of-the-titles-that-read-each-realms-heroes-lore-the-fallen-and-the-spies-and-the-facts-their-lines-record.ts';
 import { seaPenalty, terrainMod } from '../battle/terrain-and-unit-strength.ts';
 import { autoEncounterPlan, pcCharCombatant } from '../personal-combat/speed-encounter-plans-and-combatants.ts';
 import { resolvePersonalCombat } from '../personal-combat/resolve-personal-combat.ts';
+import { asItsGuardReadsIt } from '../rules-on-plain-values/a-guarded-value-read-as-it-is-and-a-skill-held-above-nothing.ts';
 import { aCopyMadeThroughJson } from '../rules-on-plain-values/a-copy-made-through-json-and-typed-as-its-original.ts';
 import { THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION } from './the-weights-of-the-bots-first-version-what-a-unit-of-each-kind-of-result-is-worth.ts';
 import type { CharacterId } from '../../schemas/ids-of-provinces-heroes-and-realms.ts';
@@ -40,10 +49,11 @@ function aCopysId(id: number): CharacterId {
   if (!isAHerosIdAsTheSaveChecksIt(id)) throw new TypeError(`a copy's id ${String(id)} is no hero's id`);
   return id;
 }
-/** The turn's context as the hunter's realm knows his quarry's (R-043, B-17i1): the quarry's realm holding no
- *  discoveries (no report tells a realm another's discoveries, but the Loremaster's board and a Spy's theft; the bots
- *  count none). A shallow copy of the context, its world and its list of realms, made only when a rival quarry's realm
- *  holds any; else the context itself. */
+/** The turn's context as the hunter's realm knows his quarry's (R-043, B-17i1, B-17av): the quarry's realm holding the
+ *  discoveries the hunter's realm knows of it (aRealmAsTheViewerKnowsItsDiscoveries: those the Loremaster's board
+ *  listed, when the hunter's realm holds it; else none). A shallow copy of the context, its world and its list of
+ *  realms, made only when what the hunter's realm knows differs from what the quarry's realm holds; else the context
+ *  itself. */
 function theContextAsTheHuntersRealmKnowsTheQuarrysRealm(
   turnContext: TurnContext,
   hunter: Character,
@@ -51,9 +61,61 @@ function theContextAsTheHuntersRealmKnowsTheQuarrysRealm(
 ): TurnContext {
   const { G } = turnContext;
   const theirs = quarry.player;
-  if (theirs == null || theirs === hunter.player || !(G.players[theirs]?.discoveries ?? []).length) return turnContext;
-  const players = G.players.map((pl, i) => (i === theirs ? { ...pl, discoveries: [] } : pl));
+  if (theirs == null || theirs === hunter.player) return turnContext;
+  const held = G.players[theirs]?.discoveries ?? [];
+  if (!held.length) return turnContext;
+  // a realmless hunter knows none (the helper reads a missing viewer as "anyone's")
+  const known =
+    hunter.player == null ? [] : (aRealmAsTheViewerKnowsItsDiscoveries(G, theirs, hunter.player)?.discoveries ?? []);
+  if (known.length === held.length) return turnContext;
+  const knownIds = new Set(known.map((d) => d?.id));
+  const players = G.players.map((pl, i) =>
+    i === theirs ? { ...pl, discoveries: held.filter((d) => knownIds.has(d.id)) } : pl,
+  );
   return { ...turnContext, G: { ...G, players } };
+}
+/** Keeps what the Loremaster's board listed as the last turn ended (B-17av, R-043), for the bots' reads this turn:
+ *  its holder (none before the titles are public) and each realm his crown has met, with the discoveries it held. The
+ *  board was written before the leads each realm's scholars pursued as this turn began (`a realm pursues one of the
+ *  leads its scholars found last turn`), so the world it read is the world now without them: the holder is worked out
+ *  from it, and no realm's list names them. Run once a turn (the first keep stands): as the bots' diplomacy call
+ *  begins, after the turn's start has settled the leads and before any bot sizes up a rival; the plan asks again, for
+ *  a plan run alone. Its limit: the holder is worked out from the world as it stands now, with only the leads pursued
+ *  taken back (the board itself is not saved). */
+export function theBotsKeepWhatTheLoremastersBoardListedAtTheTurnsEnd(
+  turnContext: Pick<TurnContext, 'G'> & { readonly turnLog?: TurnContext['turnLog'] | undefined },
+) {
+  const { G, turnLog } = turnContext;
+  if (theBotsKeptTheLoremastersBoardThisTurn(G)) return;
+  const theLeadsPursuedThisTurn = new Map<number, Set<string>>();
+  for (const line of turnLog ?? []) {
+    const theRealmsSeat = line.actor;
+    const fact: { readonly kind: string; readonly discoveryName?: unknown } | null | undefined = line.fact;
+    if (fact?.kind !== 'a realm pursues one of the leads its scholars found last turn' || theRealmsSeat == null)
+      continue;
+    const theirs = theLeadsPursuedThisTurn.get(theRealmsSeat) ?? new Set<string>();
+    theLeadsPursuedThisTurn.set(theRealmsSeat, theirs);
+    theirs.add(String(fact.discoveryName));
+  }
+  // (a staged world may hold no list of realms: then no board, and no realm is read)
+  const players = [...(asItsGuardReadsIt(G.players) ?? [])];
+  for (const [seat, names] of theLeadsPursuedThisTurn) {
+    const pl = players[seat];
+    if (pl) players[seat] = { ...pl, discoveries: (pl.discoveries ?? []).filter((d) => !names.has(d.name)) };
+  }
+  const theWorldTheBoardRead = { ...G, players };
+  const thePublic = (G.turn || 1) >= TITLES_PUBLIC_FROM_TURN || !!G.gameOver;
+  const theHolder = thePublic
+    ? (computeStandings(theWorldTheBoardRead).titles[THE_TITLE_WHOSE_BOARD_TELLS_ITS_HOLDER_EACH_RIVALS_DISCOVERIES]
+        ?.playerIndex ?? null)
+    : null;
+  const theDiscoveriesOfEachMetRival = new Map<number, ReadonlySet<string>>();
+  if (theHolder != null)
+    for (const seat of players[theHolder]?._encountered ?? []) {
+      if (seat === theHolder) continue;
+      theDiscoveriesOfEachMetRival.set(seat, new Set((players[seat]?.discoveries ?? []).map((d) => d.id)));
+    }
+  theBotsKeepWhatTheLoremastersBoardListed(G, theHolder, theDiscoveriesOfEachMetRival);
 }
 export function botHuntersDuelForecastFoughtOnCopiesOfBothHeroes(
   turnContext: TurnContext,
@@ -111,6 +173,7 @@ export function botRealmsPlanTheTurnConcessionsMovementMusterEconomyActionsSprin
   // Phase 3 (pre) — item 2: any bot realm that has lost its last province concedes before it plans
   // a turn.
   runBotConcessions(G, _botPlayerIdx, turnContext);
+  theBotsKeepWhatTheLoremastersBoardListedAtTheTurnsEnd(turnContext);
   runBotMovement(G, _botPlayerIdx, {
     duelSim: (...a) => botHuntersDuelForecastFoughtOnCopiesOfBothHeroes(turnContext, ...a),
     terrainMult: (t, tr) => terrainMod(t, tr) * seaPenalty(t, tr),
@@ -129,6 +192,13 @@ export function botRealmsPlanTheTurnConcessionsMovementMusterEconomyActionsSprin
   // dead hires, skeletons handed to the living) and refill those phases, training together where possible.
   runBotOrderHygiene(G, _botPlayerIdx);
 
-  // Phase 5 — a dominant bot king Calls the Reckoning (adds itself to the calls processed below).
-  runBotReckoning(G, _botPlayerIdx, reckoningCalls);
+  // Phase 5 — a dominant bot king Calls the Reckoning (adds itself to the calls processed below). Its allies are those
+  // its realm knows (a war declared on it without warning this turn: not yet, B-17h2): where they differ from the
+  // relations as they stand now, each realm asks on the world with its own.
+  const theWorldsAsEachKnowsIt = [..._botPlayerIdx].map((pi) => botTheWorldWithTheRelationsTheRealmKnows(G, pi));
+  if (theWorldsAsEachKnowsIt.every((world) => world === G)) runBotReckoning(G, _botPlayerIdx, reckoningCalls);
+  else
+    [..._botPlayerIdx].forEach((pi, i) => {
+      runBotReckoning(theWorldsAsEachKnowsIt[i] ?? G, new Set([pi]), reckoningCalls);
+    });
 }

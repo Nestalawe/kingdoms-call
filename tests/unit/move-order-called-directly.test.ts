@@ -26,6 +26,8 @@
 // Since P1-21h, a friend who joined the assault on a guarded province is told whether he himself fell there, when
 // only he falls and when only the column's hero does; and a hero on Defend beside the beaten defender of a rival's
 // province loses his watch, and his realm is told.
+// Since the rally mark's fix, a column that slips in on a Forced March or comes veiled, past a defender with a garrison
+// and a fallen comrade's leaderless host, leaves none of them marked as rallied: each company one the save may hold.
 import { describe, expect, test, vi } from 'vitest';
 import {
   board,
@@ -43,6 +45,7 @@ import {
   withDice,
 } from '../lib/the-middle-of-a-bot-world-in-a-turn-on-the-engines-modules.ts';
 import { MOVE_ORDER_CASES } from '../lib/move-order-cases.ts';
+import { strictIssues } from '../lib/strict-schema.ts';
 
 const engine = await loadTheEngineOnItsModules({ seed: Number(process.env['KC_SEED']) >>> 0 || 1 });
 quietEngineLog(engine);
@@ -57,6 +60,7 @@ const provOf = theProvOfAsItsModuleExportsIt as unknown as Fn;
 const { setMovePool: theSetMovePoolAsItsModuleExportsIt } = await import('../../src/engine/units/movement-pools.ts');
 const setMovePool = theSetMovePoolAsItsModuleExportsIt as unknown as Fn;
 const theIntents = await import('../../src/engine/turn/phase-intents-and-dependency-ordering.ts');
+const { ArmySchema } = await import('../../src/schemas/saved-game-state.ts');
 
 const units = (n: number, type: string, quality = 'Regular'): Unit[] =>
   Array.from({ length: n }, (_, k) => ({ type, quality, race: 'Human', unitName: `${type} d${String(k)}` }));
@@ -381,6 +385,39 @@ describe('what a battle on arrival leaves', () => {
     });
     expect(textOf(b, A)).not.toContain('Battle for');
   });
+  // A defender's garrison and a fallen comrade's leaderless host rally to his line before the battle, and the
+  // battle's end wipes their marks; a column that slips in on a Forced March, or under the Veil, fights no battle.
+  test.each([
+    ['slips in on a Forced March', true, false],
+    ['comes in under the Veil', false, true],
+  ] as const)(
+    'a column that %s fights no battle: the garrison and the leaderless host that would have rallied keep no mark, and each company is one the save may hold',
+    (_, fmSlip, veiled) => {
+      const b = board(engine, world, 0);
+      const to = ring1(b, 0);
+      b.own(to, 1);
+      b.own(beyond(b, to), 1);
+      to.garrisonArmies = units(2, 'Men-at-Arms', 'Green');
+      hero(b, { player: 1, at: to, troops: 1, quality: 'Green' });
+      const F = hero(b, { player: 1, at: to, troops: 2 });
+      Object.assign(F, { alive: false, _leaderlessHost: true });
+      const A = column(b, 0, b.X);
+      if (veiled) Object.assign(A, { _veilTurn: b.G.turn, _veilCastPhase: 0 });
+      startTheTurn(b);
+      // every die low: the Forced March slips past the battle (a die under 0.5)
+      withDice(engine, [0.1], () => {
+        move(b, A, to.id, { fmSlip });
+      });
+      const rallied = [...to.garrisonArmies, ...F.armies];
+      expect({
+        battle: textOf(b, A).includes(`Battle for ${to.name}`),
+        at: A.location,
+        rallied: rallied.length,
+        marked: rallied.filter(marked).map((u) => u.unitName),
+        notInTheSave: rallied.flatMap((u) => strictIssues(ArmySchema, u)),
+      }).toEqual({ battle: false, at: to.id, rallied: 4, marked: [], notInTheSave: [] });
+    },
+  );
   test('a leaderless neutral garrison still fights: beaten, it yields the province, or rallies and contests it', () => {
     const b = board(engine, world, 0);
     const to = ring1(b, 0);

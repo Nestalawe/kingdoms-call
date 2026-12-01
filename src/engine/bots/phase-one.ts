@@ -19,6 +19,7 @@ import {
   botTuning,
   botTurnCache,
   botVisibleCharsIn,
+  botMapAsKnown,
 } from './intel.ts';
 import {
   BOT_P1,
@@ -994,26 +995,32 @@ export function runBotPhaseOne(G: GameState, botIdxSet: ReadonlySet<number> | nu
           if (!hero) return;
           const mH = botMarginFor(G, pi, hero, T),
             mG = botMarginFor(G, pi, g, T);
-          let best: { N: Province; i: number; d: number; sc: number } | null = null;
+          let best: { N: Province; i: number; d: number; terrain: string; sc: number } | null = null;
+          // each neighbour's land and holder as the realm's own map gives them (R-043)
+          const theMap = botMapAsKnown(G, pi);
           for (let i = 0; i < 6; i++) {
             const N = botNeighbourProv(G, P, i);
+            const shown = N ? theMap[N.id] : undefined;
+            const terrain = shown?.terrain;
+            const holder = shown?.owner;
             if (
               !N ||
-              N.terrain === 'sea' ||
+              terrain == null ||
+              terrain === 'sea' ||
               theFloodOn(N) ||
-              N.owner === pi ||
+              holder === pi ||
               taken.has(N.id) ||
               pins.has(N.id) ||
               N.id === t1?.id
             )
               continue;
-            if (N.owner != null && botRelationRaw(G, pi, N.owner) !== THE_STATES_TWO_REALMS_STAND_IN.atWar) continue;
+            if (holder != null && botRelationRaw(G, pi, holder) !== THE_STATES_TWO_REALMS_STAND_IN.atWar) continue;
             const d = botTargetDefence(G, pi, N) + botEnemyChars(G, N, pi).force * BOT_DEF_BONUS;
             const sc =
               (N.tax || 0) * theSteps.theWorthOfEachPointOfTaxInChoosingASecondFrontsTarget +
-              (N.owner != null ? theSteps.theWorthOfAProvinceSomeRealmHoldsInChoosingASecondFrontsTarget : 0) -
+              (holder != null ? theSteps.theWorthOfAProvinceSomeRealmHoldsInChoosingASecondFrontsTarget : 0) -
               d / theSteps.theNumberByWhichADefenceIsDividedInChoosingASecondFrontsTarget;
-            if (!best || sc > best.sc) best = { N, i, d, sc };
+            if (!best || sc > best.sc) best = { N, i, d, terrain, sc };
           }
           if (!best) return;
           // weakest units first until the detachment would take N
@@ -1025,7 +1032,7 @@ export function runBotPhaseOne(G: GameState, botIdxSet: ReadonlySet<number> | nu
           for (const r of ranked) {
             if (best.d <= 0 && give.length >= 1) break;
             give.push(r.a);
-            if (botBattleForce(G, hero, give, best.N.terrain, {}) >= best.d * mH) break;
+            if (botBattleForce(G, hero, give, best.terrain, {}) >= best.d * mH) break;
           }
           if (
             !give.length ||
@@ -1033,7 +1040,7 @@ export function runBotPhaseOne(G: GameState, botIdxSet: ReadonlySet<number> | nu
               theUnitsOf(g).length - theOrdersAndReach.theMostUnitsAGeneralKeepsForASecondFrontsDetachmentToBeRefused
           )
             return;
-          if (best.d > 0 && botBattleForce(G, hero, give, best.N.terrain, {}) < best.d * mH) return;
+          if (best.d > 0 && botBattleForce(G, hero, give, best.terrain, {}) < best.d * mH) return;
           if (t1) {
             const keep = theUnitsOf(g).filter((a) => !give.includes(a));
             if (botBattleForce(G, g, keep, t1.terrain, {}) < botTargetDefence(G, pi, t1) * mG) return;

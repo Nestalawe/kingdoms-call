@@ -1,7 +1,7 @@
 // The ability check (B-17e, BOT-S3: tools/balance/the-check-that-every-alignment-ability-is-used-in-some-game.ts):
 // after a run, every alignment ability is used in some game, or is on the list (a stand-in with its row, or "cannot
-// act" with its reason); a missing one fails the run, naming it; an entry seen used fails too, so the list only
-// shrinks. The made-up games' figures go through B-17d's sums (theBotsStatisticsOfTheAbilities), as the run's do.
+// act" with its reason, or "shown by its scenario"); a missing one fails the run, naming it; a stand-in or "cannot act"
+// seen used fails too, so those only shrink, while "shown by its scenario" stays whatever the games show. The made-up games' figures go through B-17d's sums (theBotsStatisticsOfTheAbilities), as the run's do.
 // Level 1 (unit): the check is a pure function of the run's statistics; the matrix plays it only as a whole (its proof
 // is the planted run in the pull request), and can't show each case. Every input is pinned: no seed reaches it.
 import { describe, expect, test } from 'vitest';
@@ -20,6 +20,7 @@ import {
 } from '../../tools/balance/the-bots-statistics-by-realm-summed-by-alignment-and-race.ts';
 import {
   THE_ABILITIES_THE_GAMES_NEED_NOT_SHOW,
+  THE_SCENARIOS_THAT_SHOW_THE_ABILITIES_THE_GAMES_SHOW_RARELY,
   THE_SCENARIOS_THE_STAND_INS_NAME,
   theAbilitiesTheGamesFailOn,
   whatAStandInsScenarioLacks,
@@ -83,7 +84,8 @@ describe('the ability check', () => {
   test('"cannot act" passes unused; it fails if a game shows it used, or if its rule no longer holds it back', () => {
     const used = aGameUsing([...EVERY_ONE_BUT_THE_LIST, 'zeal-of-an-undead-realm']);
     expect(theAbilitiesTheGamesFailOn([used])).toEqual([
-      'zeal of an undead realm (of the Undead realms) is listed as "cannot act", but was used in 1 of the 1 games (of all 1, bot and scripted) its realms played: it leaves the list',
+      // its realm is Human: beyond KD-483's exception
+      'zeal of an undead realm (of the Undead realms) is listed as "cannot act", but was used in 1 of the 1 games (of all 1, bot and scripted) its realms played, beyond its known exception (KD-483: an Orcish Undead realm\'s War Chants): it leaves the list',
     ]);
     const itActsNow: Partial<Record<AlignmentAbilitySlug, WhyTheGamesNeedNotShowAnAbility>> = {
       ...THE_ABILITIES_THE_GAMES_NEED_NOT_SHOW,
@@ -96,6 +98,30 @@ describe('the ability check', () => {
     expect(THE_ABILITIES_THE_GAMES_NEED_NOT_SHOW['zeal-of-an-undead-realm'].stillHolds()).toBe(true);
   });
 
+  test("\"cannot act\"'s known exception (KD-483): an Orcish Undead realm's zeal passes, any other Undead realm's fails", () => {
+    // War Chants (an Orcish heritage) adds its share to the Undead creed's 0%: the one way an Undead realm's host can
+    // fight in zeal, so its use by an Orcish Undead realm is the exception, and by any other race is not
+    const zeal: AlignmentAbilitySlug = 'zeal-of-an-undead-realm';
+    const aGameWhereAnUndeadRealmOf = (race: string, zealous: number): { stats: Stats } => {
+      const realms = [...REALMS.filter((r) => r.alignment !== 'Undead'), { realm: 90, alignment: 'Undead', race }];
+      const uses: Partial<Record<AlignmentAbilitySlug, Record<number, number>>> = {};
+      for (const key of EVERY_ONE_BUT_THE_LIST) {
+        const seat = seatOf(key);
+        uses[key] = { [seat?.alignment === 'Undead' ? 90 : (seat?.realm ?? -1)]: 1 };
+      }
+      uses[zeal] = { 90: zealous };
+      return { stats: theBotsStatisticsOfTheAbilities(realms, uses) };
+    };
+    expect(theAbilitiesTheGamesFailOn([aGameWhereAnUndeadRealmOf('Orcish', 2)])).toEqual([]);
+    expect(
+      theAbilitiesTheGamesFailOn([aGameWhereAnUndeadRealmOf('Orcish', 2), aGameWhereAnUndeadRealmOf('Elven', 1)]),
+    ).toEqual([
+      'zeal of an undead realm (of the Undead realms) is listed as "cannot act", but was used in 1 of the 2 games (of all 2, bot and scripted) its realms played, beyond its known exception (KD-483: an Orcish Undead realm\'s War Chants): it leaves the list',
+    ]);
+    // the exception holds while War Chants is the one share of zeal an Undead realm can hold, and only an Orcish one
+    expect(THE_ABILITIES_THE_GAMES_NEED_NOT_SHOW[zeal].knownException.stillTheOnlyWay()).toBe(true);
+  });
+
   test('an ability counted by no use, or unused, and not on the list, fails', () => {
     const shorter = Object.fromEntries(
       Object.entries(THE_ABILITIES_THE_GAMES_NEED_NOT_SHOW).filter(
@@ -106,6 +132,19 @@ describe('the ability check', () => {
       'home of the wild (of the Druidic realms) is counted by no use (not countable yet), and is not on the stand-in list',
       'the neutral mercenary discount (of the Neutral realms) was used in none of the 1 games (of all 1, bot and scripted) its realms played',
     ]);
+  });
+
+  test('an ability "shown by its scenario" passes with no game showing it, and stays on the list when one does', () => {
+    const key = 'an-undead-hero-is-undead-in-personal-combat';
+    const shownByItsScenario: Partial<Record<AlignmentAbilitySlug, WhyTheGamesNeedNotShowAnAbility>> = {
+      ...THE_ABILITIES_THE_GAMES_NEED_NOT_SHOW,
+      [key]: { why: 'shown by its scenario', scenario: 'an-undead-king-fights-a-duel-before-a-battle' },
+    };
+    const others = without(key);
+    expect(theAbilitiesTheGamesFailOn([aGameUsing(others)], shownByItsScenario)).toEqual([]);
+    expect(theAbilitiesTheGamesFailOn([aGameUsing([...others, key]), aGameUsing(others)], shownByItsScenario)).toEqual(
+      [],
+    );
   });
 
   test('a game where no realm of an alignment plays shows none of its abilities used', () => {
@@ -121,7 +160,7 @@ describe('the ability check', () => {
 });
 
 describe("the check's list", () => {
-  test('only shrinks: it holds no more than its six entries (three by the answer of 28 November, four a tooling choice)', () => {
+  test('its stand-ins and "cannot act" only shrink: no more than their six (three by the answer of 28 November, four a tooling choice)', () => {
     // by the maintainers' answer (BOT-S3, A13): the mercenary discount's scenario and the Undead zeal (the set-up
     // abilities need no entry); by the run's tooling choice, put to a maintainer: the four with no scenario yet
     const THE_SIX = [
@@ -132,15 +171,32 @@ describe("the check's list", () => {
       'monsters-follow-without-a-druid',
       'home-of-the-wild',
     ];
-    const extra = Object.keys(THE_ABILITIES_THE_GAMES_NEED_NOT_SHOW).filter((k) => !THE_SIX.includes(k));
+    const extra = Object.entries(THE_ABILITIES_THE_GAMES_NEED_NOT_SHOW)
+      .filter(([k, e]) => e.why !== 'shown by its scenario' && !THE_SIX.includes(k))
+      .map(([k]) => k);
     expect(extra, `entries added to the list: ${extra.join(', ')}`).toEqual([]);
+  });
+
+  test('"shown by its scenario": each ability the games showed in only one or two games (a maintainer\'s answer of 1 December)', () => {
+    // B-17au: the deathless march (set B's base: 2 of 36 games), and an Undead hero in a duel, which B-17j2's play
+    // left in none of set B's games
+    expect(THE_SCENARIOS_THAT_SHOW_THE_ABILITIES_THE_GAMES_SHOW_RARELY).toEqual([
+      { key: 'the-deathless-march', scenario: 'a-beaten-skeletal-host-with-no-road-out-stands-its-ground' },
+      {
+        key: 'an-undead-hero-is-undead-in-personal-combat',
+        scenario: 'an-undead-king-fights-a-duel-before-a-battle',
+      },
+    ]);
   });
 
   test("each named scenario it names is there and requires its ability's own use in every run", async () => {
     expect(THE_SCENARIOS_THE_STAND_INS_NAME).toEqual([
       { key: 'the-neutral-mercenary-discount', scenario: 'a-neutral-realm-hires-a-mercenary-band-at-its-discount' },
     ]);
-    for (const standIn of THE_SCENARIOS_THE_STAND_INS_NAME) {
+    for (const standIn of [
+      ...THE_SCENARIOS_THE_STAND_INS_NAME,
+      ...THE_SCENARIOS_THAT_SHOW_THE_ABILITIES_THE_GAMES_SHOW_RARELY,
+    ]) {
       const s = ((await import(scenarioFile(standIn.scenario))) as { default: Scenario }).default;
       expect(whatAStandInsScenarioLacks(standIn, s), standIn.scenario).toBeNull();
     }
@@ -165,6 +221,21 @@ describe("the check's list", () => {
     expect(whatAStandInsScenarioLacks(standIn, {})).toBe(lacks);
   });
 
+  test('a "shown by its scenario" entry\'s scenario that is missing, or requires another figure, fails', () => {
+    const shown = {
+      key: 'the-deathless-march',
+      scenario: 'a-beaten-skeletal-host-with-no-road-out-stands-its-ground',
+    } as const;
+    const own = `${ABILITY_USED}the-deathless-march`;
+    expect(whatAStandInsScenarioLacks(shown, { requires: [{ figure: own, in: 'every run' }] })).toBeNull();
+    expect(whatAStandInsScenarioLacks(shown, undefined)).toBe(
+      'The scenario "a-beaten-skeletal-host-with-no-road-out-stands-its-ground" is to show the deathless march used, but it isn\'t there.',
+    );
+    expect(whatAStandInsScenarioLacks(shown, { requires: [{ figure: 'chases: caught', in: 'every run' }] })).toBe(
+      'The scenario "a-beaten-skeletal-host-with-no-road-out-stands-its-ground" is to show the deathless march used, but doesn\'t require "bots: ability used: the-deathless-march" in every run.',
+    );
+  });
+
   test("the report's 'what isn't measured yet' names every entry, the stand-ins first, each with its row", () => {
     const lines = whatIsNotMeasuredYet();
     expect(lines).toHaveLength(Object.keys(THE_ABILITIES_THE_GAMES_NEED_NOT_SHOW).length);
@@ -173,6 +244,9 @@ describe("the check's list", () => {
     );
     expect(lines).toContain(
       'the neutral mercenary discount: shown by the scenario "a-neutral-realm-hires-a-mercenary-band-at-its-discount", until the bots hire mercenary bands (KD-528)',
+    );
+    expect(lines).toContain(
+      'the deathless march: shown by the scenario "a-beaten-skeletal-host-with-no-road-out-stands-its-ground" in every run, whatever the games show',
     );
     expect(lines.at(-1)).toMatch(/^zeal of an undead realm: cannot act, an Undead realm's zeal is 0%/);
   });

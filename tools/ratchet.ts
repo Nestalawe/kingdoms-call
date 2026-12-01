@@ -1257,7 +1257,7 @@ export const countsPersonalCombatNumbers = (file: string): boolean =>
  *  the defence bonus they assume and their Druid shortfall. */
 export const THE_BATTLES_FUNCTIONS_IN_THE_BOTS: readonly (readonly [file: string, fn: string])[] = [
   ['src/engine/bots/intel.ts', 'botBattleForce'],
-  ['src/engine/bots/intel.ts', 'botRaceTerrainMult'],
+  ['src/engine/bots/intel.ts', 'theStrengthOfACompanyAfterItsKinTheGroundAndItsRaceGiftsAsTheBotsWeighIt'],
   ['src/engine/bots/intel.ts', 'botGuessDefence'],
   ['src/engine/bots/intel.ts', 'botMarginFor'],
   ['src/engine/bots/intel.ts', 'BOT_DEF_BONUS'],

@@ -12,7 +12,7 @@ import {
 } from '../rules-on-plain-values/whether-a-race-is-the-wilds-or-one-of-its-sub-races.ts';
 import { THE_ALIGNMENT_ORDERS } from '../../content/alignment-abilities-their-keys-names-numbers-and-words.ts';
 import { aRealmOfThisCreedMayGiveTheAlignmentOrder } from '../rules-on-plain-values/the-alignment-orders-the-names-the-form-writes-and-who-may-give-each.ts';
-import { ARMY_SPEED_MASTER, SKILL_LABELS } from '../army-tables.ts';
+import { SKILL_LABELS } from '../army-tables.ts';
 import { unitBaseStrength } from '../rules-on-plain-values/unit-types-and-base-strength.ts';
 import { heroHireWage } from '../rules-on-plain-values/alignments-and-a-wandering-heros-hire-wage.ts';
 import { doARealmsDiscoveriesWaiveTheHiringBan } from '../rules/the-registry-of-discovery-effects.ts';
@@ -31,7 +31,6 @@ import { thePowerAnItemWorksWhenUsed } from '../rules/the-registry-of-magic-item
 import { effSkillOf } from '../heroes/skills-and-hp.ts';
 import { RUMOUR_COST_BY_POWER, isMithril } from '../personal-combat/helpers.ts';
 import {
-  BOT_AERIAL_TYPES,
   BOT_CARRIER_TYPES,
   BOT_DEF_BONUS,
   BOT_HEX_DIRS,
@@ -41,9 +40,10 @@ import {
   botBelievedOwner,
   botKnows,
   botKnowsGraves,
+  botMapAsKnown,
   botMarginFor,
   botNeighbourProv,
-  botRaceTerrainMult,
+  theStrengthOfACompanyAfterItsKinTheGroundAndItsRaceGiftsAsTheBotsWeighIt,
   botRelationRaw,
   botSees,
   botSeesChar,
@@ -52,7 +52,7 @@ import {
   botTurnCache,
   botVisibleCharsIn,
 } from './intel.ts';
-import { botSeaCap } from './war.ts';
+import { getSeaCapability } from '../units/movement-pools.ts';
 import {
   BOT_LAIR_GO_BAND_HI,
   BOT_LAIR_REASK_GAIN,
@@ -151,6 +151,8 @@ function aMoveOrderOnThePath(d: number | undefined, desc: string) {
 /** The best target a sea strike has found: its province, score and hops, a fight there, a rendezvous with a general. */
 interface ASeaTarget {
   readonly N: Province;
+  /** Its land as the realm's map shows it. */
+  readonly terrain: string;
   readonly sc: number;
   readonly d: number;
   readonly fight: boolean;
@@ -159,6 +161,8 @@ interface ASeaTarget {
 /** The best target an air strike has found: its province, score and hops, and a fight there. */
 interface AnAirTarget {
   readonly N: Province;
+  /** Its land as the realm's map shows it. */
+  readonly terrain: string;
   readonly sc: number;
   readonly d: number;
   readonly fight: boolean;
@@ -291,7 +295,6 @@ const theStrikes = THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.missionsStrikes;
 const theDuels = THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.missionsDuels;
 const theOrphanedHost = THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.missionsOrphanedHost;
 const theSlayerSchool = THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.missionsSlayerSchool;
-export const BOT_INFILTRATE_RANGE = 5; // an unarmed character's full walking reach
 export function botInfiltrateSchool(c: Character) {
   const s: Character['skills'] = asItsGuardReadsIt(c.skills) ?? {};
   const nec = Number(s.necromancy) || 0,
@@ -1301,16 +1304,8 @@ export function botSlayerHasLairsToGrowInto(G: GameState, pi: number, c: Charact
 // an at-war coast across the water). Fleets are still bought for ordinary hosts only for the old reasons.
 // botCoastalPorts and botSeaWorthTaking (does the realm want an admiral?) are in bots/strategy.ts.
 // ── FLYING GENERAL (2026-09-26, Toby item 8) ── the owned provinces that raise a humanoid flyer (the
-// only units that both fly AND carry a foot soldier), and the reach of an airborne column: the slowest
-// self-flying unit sets the pace, March never speeds flight (mirrors computeMovePoolMax's FLYING CARRY).
-// botFlyerType and botFlyerPorts are in bots/strategy.ts; botAirReach, the column's reach, is below.
-export function botAirReach(c: Character) {
-  const speeds: Readonly<Partial<Record<string, number>>> = ARMY_SPEED_MASTER;
-  const sp = theUnitsWithGapsOf(c)
-    .filter((a): a is Army => Boolean(a && BOT_AERIAL_TYPES.has(a.type)))
-    .map((a) => (speeds[a.type] ?? 0) || 3);
-  return sp.length ? Math.max(0, Math.min(5, Math.min(...sp))) : 0;
-}
+// only units that both fly AND carry a foot soldier): botFlyerType and botFlyerPorts are in bots/strategy.ts. An
+// airborne column's reach is its land pool (botLandReach, the turn's: its slowest self-flying unit's pace).
 // Nearest of `list` (owned land provinces) by path length; {X,d} or null. Unarmed walks through any land.
 export function botNearestOf(
   G: GameState,
@@ -1339,6 +1334,15 @@ export function botSpareBerths(c: Character | null | undefined) {
   );
 } // berths: a turtle's Island Back offers two
 // botLiftable (a land unit a fleet can carry) is in bots/strategy.ts.
+// Whether the column a bot's hero leads can put to sea: 'all' (empty, or only flyers and sea units), 'sea' (its hulls
+// and flyers carry every land unit) or 'land'. The turn's own answer (getSeaCapability, under its leader): a Great
+// Turtle's two berths, a Naval 8 leader's hulls carrying double, and no berth for an illusion.
+export function botSeaCap(
+  armies: Parameters<typeof getSeaCapability>[0],
+  itsLeader: Parameters<typeof getSeaCapability>[1],
+) {
+  return getSeaCapability(armies, itsLeader);
+}
 // BFS over sea hexes from `P` (a coast or a sea hex): the best landing — an enemy or unowned land province
 // beside the water that this column can beat — or an unowned sea hex to claim. Returns {moves,N} or null.
 // 2026-09-26 (Toby item 6): SEA TARGETS ARE NOW STRENGTH-GATED — before this an admiral would sail into a
@@ -1356,7 +1360,7 @@ export function botSeaStrike(
   T: TheWeightsAStrikeReads,
   maxHops: number,
 ) {
-  if (maxHops <= 0 || botSeaCap(c.armies) === 'land') return null;
+  if (maxHops <= 0 || botSeaCap(c.armies, c) === 'land') return null;
   const margin = botMarginFor(G, pi, c, T);
   const plainStr = botBattleForce(G, c, null, 'plain', undefined);
   const k = plainStr > 0 ? myStr / plainStr : 1;
@@ -1369,13 +1373,19 @@ export function botSeaStrike(
   let q = [P],
     depth = 0;
   const top: { best: ASeaTarget | null } = { best: null };
+  // Each water and coast is read off the realm's map (R-043): its land and holder as the report last gave them; the
+  // fleet neither sails through nor makes for a province the realm has never seen.
+  const theMap = botMapAsKnown(G, pi);
   const consider = (N: Province | null | undefined, d: number) => {
     if (!N || N.id === P.id) return;
+    const onTheMap = theMap[N.id];
+    if (onTheMap?.terrain == null) return;
+    const terrain = onTheMap.terrain;
     let sc: number | null = null,
       fight = false,
       rv = false;
-    if (N.terrain === 'sea') {
-      if (N.owner == null && botKnows(G, pi, N.id)) {
+    if (terrain === 'sea') {
+      if (onTheMap.owner === null) {
         const tStr = botTargetDefence(G, pi, N);
         if (tStr > 0 && strIn('sea') < tStr * margin) return;
         const kind = KC_THE_POOR_SEAS_BEASTS_DEALT_TURN_ABOUT_WITH_THEIR_RACE_TAGS.some(
@@ -1397,7 +1407,7 @@ export function botSeaStrike(
         fight = tStr > 0;
       }
     } else {
-      const bo = N.owner;
+      const bo = onTheMap.owner;
       // rendezvous: an owned coast where a general with liftable foot soldiers stands, when the hulls have room
       if (bo === pi) {
         if (spare >= 1) {
@@ -1426,7 +1436,6 @@ export function botSeaStrike(
       } else {
         if (botFleetOnly(c.armies)) return; // 2026-09-28: bare hulls cannot land — they claim and clear water
         if (bo != null && botRelationRaw(G, pi, bo) !== THE_STATES_TWO_REALMS_STAND_IN.atWar) return;
-        if (!botKnows(G, pi, N.id)) return;
         const ec = botEnemyChars(G, N, pi);
         let tStr = botTargetDefence(G, pi, N) + (bo == null ? ec.force * BOT_DEF_BONUS : 0);
         const rem = bo != null ? botRememberedHostAt(G, pi, N.id) : { units: 0, strength: 0 };
@@ -1435,7 +1444,7 @@ export function botSeaStrike(
           ec.hasKing ? margin * theStrikes.theShareOfAMarginAHostAsksWhenItsFoeHoldsAKing : margin,
           ec.units + rem.units,
         );
-        if (tStr > 0 && strIn(N.terrain) < tStr * eff * theStrikes.theMarginAnAmphibiousAssaultAsksBeyondALandAssault)
+        if (tStr > 0 && strIn(terrain) < tStr * eff * theStrikes.theMarginAnAmphibiousAssaultAsksBeyondALandAssault)
           return; // an amphibious assault asks a little more
         fight = tStr > 0;
         sc =
@@ -1447,7 +1456,7 @@ export function botSeaStrike(
           d * theStrikes.whatEachStepOfSailingTakesOffAFleetsLandingCoast;
       }
     }
-    if (sc != null && (!top.best || sc > top.best.sc)) top.best = { N, sc, d, fight, rv };
+    if (sc != null && (!top.best || sc > top.best.sc)) top.best = { N, terrain, sc, d, fight, rv };
   };
   while (q.length && depth < maxHops) {
     const next: Province[] = [];
@@ -1456,15 +1465,18 @@ export function botSeaStrike(
       for (let i = 0; i < 6; i++) {
         const N = botNeighbourProv(G, cur, i);
         if (!N || prev[N.id] !== undefined) continue;
-        if (N.terrain === 'sea') {
+        const onTheMap = theMap[N.id];
+        if (onTheMap?.terrain == null) continue; // a blank on the realm's map: not sailed through
+        if (onTheMap.terrain === 'sea') {
           prev[N.id] = cur.id;
           dirOf[N.id] = i;
           consider(N, depth);
           // sail ON through waters that will not stop the fleet: ours, an ally's, or unowned and undefended (a guarded sea may be the target, never the road)
+          const holder = onTheMap.owner;
           if (
-            N.owner === pi ||
-            (N.owner != null && botRelationRaw(G, pi, N.owner) === THE_STATES_TWO_REALMS_STAND_IN.allied) ||
-            (N.owner == null && !(asItsGuardReadsIt(N.neutralDefenders) ?? []).length)
+            holder === pi ||
+            (holder != null && botRelationRaw(G, pi, holder) === THE_STATES_TWO_REALMS_STAND_IN.allied) ||
+            (holder === null && !(asItsGuardReadsIt(N.neutralDefenders) ?? []).length)
           )
             next.push(N);
         } else {
@@ -1486,16 +1498,16 @@ export function botSeaStrike(
         ? best.rv
           ? 'Rendezvous with the general'
           : best.fight
-            ? best.N.terrain === 'sea'
+            ? best.terrain === 'sea'
               ? 'Clear the waters'
               : 'Assault from the sea'
-            : best.N.terrain === 'sea'
+            : best.terrain === 'sea'
               ? 'Claim the sea'
               : 'Land'
         : 'Sail',
     ),
   );
-  return { moves, N: best.N };
+  return { moves, N: best.N, terrain: best.terrain };
 }
 // ── AIR STRIKE (2026-09-26, Toby item 8) ── the FLYING GENERAL's planner. An airborne column (humanoid
 // flyers carrying every foot soldier) crosses sea and land alike, so the BFS passes over open sea, its
@@ -1516,10 +1528,13 @@ export function botAirStrike(
   const plainStr = botBattleForce(G, c, null, 'plain', undefined);
   const k = plainStr > 0 ? myStr / plainStr : 1;
   const strIn = (t: string) => botBattleForce(G, c, null, t, undefined) * k;
+  // Each province is read off the realm's map (R-043): its land and holder as the report last gave them; the column
+  // neither flies over nor makes for a province the realm has never seen.
+  const theMap = botMapAsKnown(G, pi);
   const touchesOurs = (N: Province) => {
     for (let j = 0; j < 6; j++) {
       const K = botNeighbourProv(G, N, j);
-      if (K?.owner === pi) return true;
+      if (K && theMap[K.id]?.owner === pi) return true;
     }
     return false;
   };
@@ -1529,10 +1544,9 @@ export function botAirStrike(
   let q = [P],
     depth = 0;
   const top: { best: AnAirTarget | null } = { best: null };
-  const winnable = (N: Province) => {
-    const bo = N.owner;
+  const winnable = (N: Province, terrain: string) => {
+    const bo = theMap[N.id]?.owner;
     if (bo === pi || (bo != null && botRelationRaw(G, pi, bo) !== THE_STATES_TWO_REALMS_STAND_IN.atWar)) return null;
-    if (!botKnows(G, pi, N.id)) return null;
     const ec = botEnemyChars(G, N, pi);
     let tStr = botTargetDefence(G, pi, N) + (bo == null ? ec.force * BOT_DEF_BONUS : 0);
     const rem = bo != null ? botRememberedHostAt(G, pi, N.id) : { units: 0, strength: 0 };
@@ -1541,19 +1555,21 @@ export function botAirStrike(
       ec.hasKing ? margin * theStrikes.theShareOfAMarginAHostAsksWhenItsFoeHoldsAKing : margin,
       ec.units + rem.units,
     );
-    if (tStr > 0 && strIn(N.terrain) < tStr * eff) return null;
+    if (tStr > 0 && strIn(terrain) < tStr * eff) return null;
     return { tStr, ec, bo };
   };
   const consider = (N: Province | null | undefined, d: number) => {
     if (!N || N.id === P.id) return;
-    const w = winnable(N);
+    const terrain = theMap[N.id]?.terrain;
+    if (terrain == null) return;
+    const w = winnable(N, terrain);
     if (!w) return;
     const enemy = w.bo != null;
     const rear = enemy && !touchesOurs(N);
     const sc =
       (N.tax || 0) *
         T.taxScoreWeight *
-        (N.terrain === 'sea'
+        (terrain === 'sea'
           ? theStrikes.theTimesATaxPointCountsWhenAnAirborneColumnChoosesASeaTarget
           : theStrikes.theTimesATaxPointCountsWhenAnAirborneColumnChoosesALandTarget) -
       w.tStr +
@@ -1562,14 +1578,18 @@ export function botAirStrike(
       w.ec.value +
       w.ec.units * theStrikes.theWorthOfEachUnitOfAFoesHostInAStrikesTarget -
       d * theStrikes.whatEachStepOfFlyingTakesOffAnAirborneColumnsTarget;
-    if (!top.best || sc > top.best.sc) top.best = { N, sc, d, fight: w.tStr > 0 };
+    if (!top.best || sc > top.best.sc) top.best = { N, terrain, sc, d, fight: w.tStr > 0 };
   };
-  const passable = (N: Province) =>
-    N.terrain === 'sea'
-      ? N.owner == null
+  const passable = (N: Province) => {
+    const onTheMap = theMap[N.id];
+    if (onTheMap?.terrain == null) return false;
+    const holder = onTheMap.owner;
+    return onTheMap.terrain === 'sea'
+      ? holder == null
         ? !(asItsGuardReadsIt(N.neutralDefenders) ?? []).length
-        : N.owner === pi || botRelationRaw(G, pi, N.owner) === THE_STATES_TWO_REALMS_STAND_IN.allied
-      : N.owner === pi || (N.owner != null && botRelationRaw(G, pi, N.owner) === THE_STATES_TWO_REALMS_STAND_IN.allied);
+        : holder === pi || botRelationRaw(G, pi, holder) === THE_STATES_TWO_REALMS_STAND_IN.allied
+      : holder === pi || (holder != null && botRelationRaw(G, pi, holder) === THE_STATES_TWO_REALMS_STAND_IN.allied);
+  };
   while (q.length && depth < maxHops) {
     const next: Province[] = [];
     depth++;
@@ -1594,13 +1614,13 @@ export function botAirStrike(
       i === dirs.length - 1
         ? best.fight
           ? 'Lightning strike'
-          : best.N.terrain === 'sea'
+          : best.terrain === 'sea'
             ? 'Claim the sea'
             : 'Seize'
         : 'Fly',
     ),
   );
-  return { moves, N: best.N };
+  return { moves, N: best.N, terrain: best.terrain };
 }
 // HONEST KNOWLEDGE OF RIVAL CHARACTERS: the rule, BOT_ASSUMED_SKILLS, botKnownSkills and botSkillsFor are in bots/intel.ts;
 // botAssumedChar and botSkillsUnknown, which read them, in bots/strategy.ts.
@@ -1640,15 +1660,20 @@ export function botMasteryPre(
       const N = botNeighbourProv(G, P, i);
       if (N) cand.push(N);
     }
+    // the waters and their holder as the realm's own map gives them (R-043)
+    const theMap = botMapAsKnown(G, pi);
     const sea = cand
-      .filter(
-        (N) =>
-          N.terrain === 'sea' &&
-          N.owner != null &&
-          N.owner !== pi &&
-          botRelationRaw(G, pi, N.owner) === THE_STATES_TWO_REALMS_STAND_IN.atWar &&
-          N._blockadeTurn !== G.turn,
-      )
+      .filter((N) => {
+        const shown = theMap[N.id];
+        const holder = shown?.owner;
+        return (
+          shown?.terrain === 'sea' &&
+          holder != null &&
+          holder !== pi &&
+          botRelationRaw(G, pi, holder) === THE_STATES_TWO_REALMS_STAND_IN.atWar &&
+          N._blockadeTurn !== G.turn
+        );
+      })
       .sort((a, b) => (b.tax || 0) - (a.tax || 0))[0];
     if (sea) return { action: 'blockade', target: String(sea.id), extra: '', desc: 'Blockade ' + sea.name };
   }
@@ -1797,7 +1822,17 @@ export function botPickupOrder(G: GameState, pi: number, c: Character, prov: Pro
   const swept = cache.swept ?? new Set();
   cache.swept = swept;
   if (swept.has(prov.id)) return null;
-  const val = (a: Army) => unitBaseStrength(a) * botRaceTerrainMult(G, c, a, null, false, pi);
+  const val = (a: Army) =>
+    theStrengthOfACompanyAfterItsKinTheGroundAndItsRaceGiftsAsTheBotsWeighIt(
+      G,
+      c,
+      a,
+      unitBaseStrength(a),
+      1,
+      null,
+      false,
+      pi,
+    );
   const ranked = garr.map((a, i) => ({ i, v: a ? val(a) : -1 })).sort((x, y) => y.v - x.v);
   const take = ranked
     .slice(0, garr.length - keep)
@@ -2033,17 +2068,19 @@ export function botRunSlayerSchool(G: GameState, pi: number, roles: ABotRealmsRo
         if (X == null) continue;
         if (!(free[p0] || helper[p0])) continue;
         const PX = G.world.provinces[X];
-        if (!PX || PX.terrain === 'sea') continue;
+        // its land and holder as the realm's own map gives them (R-043)
+        const shownPX = botMapAsKnown(G, pi)[X];
+        if (!PX || shownPX?.terrain == null || shownPX.terrain === 'sea') continue;
         // our own ground; or ground the KING's march takes this year — the slayer follows him there and arrives
         // a phase after the king, never into the fight (an enemy province is never on an unarmed path anyway)
         const arrive = locs.indexOf(X);
-        if (PX.owner !== pi && !(m.isKing && (PX.owner == null || PX.owner === pi))) continue;
+        if (shownPX.owner !== pi && !(m.isKing && (shownPX.owner == null || shownPX.owner === pi))) continue;
         const path =
           X === Ps.id
             ? []
             : botPathDirs(G, pi, Ps, X, Math.min(p0, theSlayerSchool.theMostStepsASlayerWalksToALesson), true);
         if (!path || path.length > p0 || path.length > theSlayerSchool.theMostStepsASlayerWalksToALesson) continue; // lessons within a few hops — a slayer is not drawn off to the front
-        if (PX.owner !== pi && X !== Ps.id && path.length < arrive + 1) continue;
+        if (shownPX.owner !== pi && X !== Ps.id && path.length < arrive + 1) continue;
         const lv: Partial<Record<string, number>> = { ...asItsGuardReadsIt(sl.skills) };
         const plan: ALesson[] = [];
         for (let q = path.length; q < THE_ORDERS_A_HERO_GIVES_IN_A_SEASON; q++) {
@@ -2104,8 +2141,10 @@ export function botRunSlayerSchool(G: GameState, pi: number, roles: ABotRealmsRo
           if (N) kEnd = N;
         }
       }
-      if (!kEnd || kEnd.terrain === 'sea' || kEnd.id === sl.location) return;
-      if (!(kEnd.owner === pi || kEnd.owner == null)) return;
+      // where the king will stand: its land and holder as the realm's own map gives them (R-043)
+      const shownKEnd = kEnd ? botMapAsKnown(G, pi)[kEnd.id] : undefined;
+      if (!kEnd || shownKEnd?.terrain == null || shownKEnd.terrain === 'sea' || kEnd.id === sl.location) return;
+      if (!(shownKEnd.owner === pi || shownKEnd.owner == null)) return;
       const path = botPathDirs(
         G,
         pi,
@@ -2116,7 +2155,7 @@ export function botRunSlayerSchool(G: GameState, pi: number, roles: ABotRealmsRo
       );
       if (!path?.length || path.length > THE_ORDERS_A_HERO_GIVES_IN_A_SEASON) return;
       const kArr = !kl.includes(kEnd.id) ? THE_ORDERS_A_HERO_GIVES_IN_A_SEASON : kl.indexOf(kEnd.id);
-      if (kEnd.owner !== pi && path.length < Math.min(THE_ORDERS_A_HERO_GIVES_IN_A_SEASON, kArr + 1)) return;
+      if (shownKEnd.owner !== pi && path.length < Math.min(THE_ORDERS_A_HERO_GIVES_IN_A_SEASON, kArr + 1)) return;
       const solo = botSlayerTrainSkill(sl);
       const out: PhaseOrder[] = path.map((d) => aMoveOrderOnThePath(d, 'Join ' + king.name + ' for training'));
       while (out.length < THE_ORDERS_A_HERO_GIVES_IN_A_SEASON)

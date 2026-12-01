@@ -1,12 +1,14 @@
 import { invisibilityWouldHideTheHeroNow } from '../rules-on-plain-values/whether-a-heros-invisibility-hides-him-now.ts';
 import { THE_STATES_TWO_REALMS_STAND_IN } from '../../content/the-relations-between-two-realms-the-three-states-a-pair-stands-in-and-the-treat-declaration.ts';
 import { THE_HERO_ORDERS } from '../../content/the-hero-orders-their-keys-the-names-the-turn-reads-them-by-and-their-tiers.ts';
+import { THE_RACE_A_COMPANY_OR_PROVINCE_OF_NO_RACE_READS_AS } from '../../content/kingdoms-call-data.ts';
 import { THE_ALIGNMENT_ORDERS } from '../../content/alignment-abilities-their-keys-names-numbers-and-words.ts';
 import { unitBaseStrength } from '../rules-on-plain-values/unit-types-and-base-strength.ts';
 import { getFlyCapability } from '../rules-on-plain-values/units-that-fly-sail-or-can-be-carried-through-the-air.ts';
 import { heroHireWage } from '../rules-on-plain-values/alignments-and-a-wandering-heros-hire-wage.ts';
 import { doARealmsDiscoveriesWaiveTheHiringBan } from '../rules/the-registry-of-discovery-effects.ts';
 import {
+  aRealmAsTheViewerKnowsItsDiscoveries,
   BOT_AERIAL_TYPES,
   BOT_CARRIER_TYPES,
   BOT_HEX_DIRS,
@@ -14,6 +16,7 @@ import {
   botBattleForce,
   botConceded,
   botForceStrength,
+  botMapAsKnown,
   botNeighbourProv,
   botNoteLand,
   botRelationRaw,
@@ -23,7 +26,7 @@ import {
   botTurnCache,
   botVisibleCharsIn,
 } from './intel.ts';
-import { botLairDir, botPlanAssaults, botSeaCap } from './war.ts';
+import { botLairDir, botPlanAssaults } from './war.ts';
 import {
   BOT_FLYING_TYPES,
   BOT_NAVAL_TYPES,
@@ -71,8 +74,6 @@ import {
   botZoneOf,
 } from './specialists.ts';
 import {
-  BOT_INFILTRATE_RANGE,
-  botAirReach,
   botAirStrike,
   botConsecrateTarget,
   botInfiltrateOrders,
@@ -85,6 +86,7 @@ import {
   botOrphanHostOrders,
   botRitePre,
   botRunSlayerSchool,
+  botSeaCap,
   botSeaStrike,
   botSetDuelStances,
   botSignaturePre,
@@ -391,7 +393,7 @@ export function runBotMovement(
             c,
             pre,
             _infSchool,
-            armed ? theColumns.theMostHopsACasterLeadingSkeletonsStepsToAnUndefendedProvince : BOT_INFILTRATE_RANGE,
+            armed ? theColumns.theMostHopsACasterLeadingSkeletonsStepsToAnUndefendedProvince : botLandReach(G, c),
           );
           if (_inf) {
             theTurnsOrders(G)[c.id] = _inf;
@@ -507,10 +509,15 @@ export function runBotMovement(
           }
         }
       }
-      const reach = Math.min(
-        theColumns.theMostHopsAnyHeroIsPlannedToMarchInASeason,
-        armed ? botLandReach(c, recruitTypes) : 5,
-      );
+      // the companies he is about to recruit join his column and set its pace with it (#950), as the Recruit order
+      // raises them here: of the province's race, Average (whether one rises to Veteran is the dice's)
+      const recruits: Army[] = recruitTypes.map((type) => ({
+        type,
+        quality: 'Average',
+        race: (P.race ?? '') || THE_RACE_A_COMPANY_OR_PROVINCE_OF_NO_RACE_READS_AS,
+        unitName: '',
+      }));
+      const reach = Math.min(theColumns.theMostHopsAnyHeroIsPlannedToMarchInASeason, botLandReach(G, c, recruits));
       if (
         P.owner === pi &&
         THE_ORDERS_A_HERO_GIVES_IN_A_SEASON - pre.length - 1 >=
@@ -523,12 +530,12 @@ export function runBotMovement(
       const maxHops = Math.max(0, Math.min(reach, THE_ORDERS_A_HERO_GIVES_IN_A_SEASON - pre.length));
       // 2026-09-28: the hops a SEA-GOING column may sail — its ships set the pace, not the foot they carry.
       const seaHops =
-        armed && botSeaCap(c.armies) !== 'land'
+        armed && botSeaCap(c.armies, c) !== 'land'
           ? Math.max(
               0,
               Math.min(
                 theColumns.theMostHopsASeaGoingColumnSailsInASeason,
-                botSeaReach(c) || reach,
+                botSeaReach(G, c) || reach,
                 THE_ORDERS_A_HERO_GIVES_IN_A_SEASON - pre.length,
               ),
             )
@@ -659,7 +666,8 @@ export function runBotMovement(
               .filter((o, i) => o.extra !== String(gen.id) || pre.length + i < firstMovePh); // Sept 2026: a Flood would strand OUR assault too
             // Follow the general's path one phase behind, only into ground that is ours / allied,
             // land he simply walks into, or his first assault when the battle model gives him a clear
-            // edge.
+            // edge. Each step is read off the realm's map (R-043): a later step only into ground the map
+            // shows as ours or an ally's (botPassable), never into a blank or onto the sea.
             const follow: PhaseOrder[] = [];
             let cur = P;
             for (const o of lo) {
@@ -669,14 +677,14 @@ export function runBotMovement(
                 const d = BOT_HEX_DIRS.indexOf(o.target.slice(4));
                 N = botNeighbourProv(G, cur, d);
               } else N = G.world.provinces[+o.target];
-              if (!N || N.terrain === 'sea') break;
+              const theLand = N ? botMapAsKnown(G, pi)[N.id]?.terrain : null;
+              if (!N || theLand == null || theLand === 'sea') break;
               const safe =
-                N.owner === pi ||
-                (N.owner != null && botRelationRaw(G, pi, N.owner) === THE_STATES_TWO_REALMS_STAND_IN.allied) ||
+                botPassable(G, pi, N) ||
                 (follow.length === 0 && (asItsGuardReadsIt(o.desc) ?? '').startsWith('Advance')) ||
                 (follow.length === 0 &&
                   /^(Attack|Assault)/.test(o.desc || '') &&
-                  botBattleForce(G, gen, null, N.terrain, undefined) >=
+                  botBattleForce(G, gen, null, theLand, undefined) >=
                     theCompanions.theMultipleOfAProvincesDefenceAGeneralsAssaultMustHaveForHisCompanionToFollowIt *
                       botTargetDefence(G, pi, N));
               if (!safe) break;
@@ -800,15 +808,20 @@ export function runBotMovement(
               }
             }
             // SPY: the nearest at-war enemy capital within reach — go and rifle its archives. No report tells a realm
-            // another's discoveries, but the Loremaster's board and a Spy's theft; the bots count none (R-043, B-17i1), so
-            // any enemy capital will do.
+            // another's discoveries, but the Loremaster's board and a Spy's theft (R-043, B-17i1, B-17av): a realm that
+            // holds the Loremaster passes over a capital whose realm the board lists with nothing his realm lacks; for
+            // any other, any enemy capital will do.
             if ((Number(theSkillsOf(c).spy) || 0) >= theUnarmed.theLeastSpyLevelFromWhichAHeroGoesToSpyOnACapital) {
+              const mine = new Set((G.players[pi]?.discoveries ?? []).map((d) => d.id));
               let bestK: { hid: number; d: number; name: string } | null = null;
               for (const [j, pl] of theRealmsOf(G).entries()) {
                 if (!pl || j === pi || botRelationRaw(G, pi, j) !== THE_STATES_TWO_REALMS_STAND_IN.atWar) continue;
+                const theirsAsKnown = aRealmAsTheViewerKnowsItsDiscoveries(G, j, pi);
+                if (theirsAsKnown && !(theirsAsKnown.discoveries ?? []).some((d) => d != null && !mine.has(d.id)))
+                  continue;
                 const hid = pl.homeProvinceId;
-                const H = G.world.provinces[hid];
-                if (H?.owner !== j) continue;
+                // still the rival's, as the realm's own map shows its holder (R-043)
+                if (botMapAsKnown(G, pi)[hid]?.owner !== j) continue;
                 const d = botPathLenAny(G, pi, P, hid, theUnarmed.theMostHopsASpySearchesForACapitalToSpyOn);
                 if (d == null) continue;
                 if (!bestK || d < bestK.d) bestK = { hid, d, name: pl.name };
@@ -1123,7 +1136,7 @@ export function runBotMovement(
             T,
             Math.max(
               theColumns.theLeastHopsAnAirStrikeIsPlannedAcross,
-              Math.min(5, botAirReach(c), THE_ORDERS_A_HERO_GIVES_IN_A_SEASON - pre.length),
+              Math.min(botLandReach(G, c), THE_ORDERS_A_HERO_GIVES_IN_A_SEASON - pre.length),
             ),
           );
           if (as?.moves.length) {
@@ -1191,7 +1204,7 @@ export function runBotMovement(
       if (c._botRole === 'admiral' && theUnitsWithGapsOf(c).some((a) => a != null && BOT_CARRIER_TYPES.has(a.type))) {
         const ss = seaHops > 0 ? botSeaStrike(G, pi, c, P, myStr, T, seaHops) : null;
         if (ss?.moves.length) {
-          const mo = botMasteryPre(G, pi, c, P, { fightAhead: ss.N.terrain !== 'sea', fromSea: true });
+          const mo = botMasteryPre(G, pi, c, P, { fightAhead: ss.terrain !== 'sea', fromSea: true });
           const pre2 =
             mo && pre.length <= thePreparations.theMostOrdersAHeroHasPlannedForAMasteryOrderToBeAddedBeforeAFight
               ? [...pre, mo]
@@ -1199,7 +1212,7 @@ export function runBotMovement(
           theTurnsOrders(G)[c.id] = botFillOrders(G, pi, c, pre2, ss.moves);
           return;
         }
-        if (!(best?.N.terrain === 'sea')) {
+        if (!(best?.terrain === 'sea')) {
           theTurnsOrders(G)[c.id] = botFillOrders(G, pi, c, pre, []);
           return;
         }
@@ -1221,7 +1234,7 @@ export function runBotMovement(
       };
       if (
         best &&
-        best.N.terrain !== 'sea' &&
+        best.terrain !== 'sea' &&
         P.terrain !== 'sea' &&
         shedFleet() &&
         pre.length >= THE_ORDERS_A_HERO_GIVES_IN_A_SEASON
@@ -1376,11 +1389,11 @@ export function runBotMovement(
       // Sept 2026 (Toby: naval): a sea-capable host with no land target sails — claim the sea, land on an enemy coast.
       {
         const ss =
-          c._botRole === 'admiral' || botSeaCap(c.armies) !== 'land'
+          c._botRole === 'admiral' || botSeaCap(c.armies, c) !== 'land'
             ? botSeaStrike(G, pi, c, P, myStr, T, Math.max(maxHops, seaHops))
             : null;
         if (ss?.moves.length) {
-          const mo = botMasteryPre(G, pi, c, P, { fightAhead: ss.N.terrain !== 'sea', fromSea: true });
+          const mo = botMasteryPre(G, pi, c, P, { fightAhead: ss.terrain !== 'sea', fromSea: true });
           const pre2 =
             mo && pre.length <= thePreparations.theMostOrdersAHeroHasPlannedForAMasteryOrderToBeAddedBeforeAFight
               ? [...pre, mo]

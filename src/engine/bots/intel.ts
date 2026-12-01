@@ -1,14 +1,17 @@
 import { theMiddleOfTheGarrisonBand } from '../rules-on-plain-values/the-garrison-band-a-neutral-provinces-tax-deals-its-defenders-in.ts';
 import { THE_STATES_TWO_REALMS_STAND_IN } from '../../content/the-relations-between-two-realms-the-three-states-a-pair-stands-in-and-the-treat-declaration.ts';
-import { theStateThePairsEntryHolds } from '../rules-on-plain-values/how-two-realms-stand-the-key-of-the-pair-and-the-state-its-entry-holds.ts';
+import { doesAnAlignmentDeclareWarWithoutWarning } from '../rules-on-plain-values/the-creeds-that-war-without-warning-break-an-alliance-into-war-and-conquer-by-a-doctrine.ts';
+import { THE_DIPLOMACY_LADDER } from '../../content/the-diplomacy-ladder-a-mutual-treats-step-a-wars-step-the-overtures-kind-and-the-small-games-alliance-limit.ts';
+import {
+  relKeyOf,
+  theStateThePairsEntryHolds,
+} from '../rules-on-plain-values/how-two-realms-stand-the-key-of-the-pair-and-the-state-its-entry-holds.ts';
 import {
   KC_A_COMMANDERS_TACTICAL_AND_NAVAL_IN_A_BATTLE,
   KC_HEX_DIRS,
-  KC_RIVAL_RACE,
   KC_THE_DEFENDERS_EDGE_AND_A_REALMS_HOME_GROUND_IN_A_BATTLE,
   KC_THE_STRENGTH_A_DRUID_SHORTFALL_LEAVES_A_UNIT,
   KC_UNIT_CLASS,
-  THE_FACTORS_OF_THE_KIN_RULE,
 } from '../../content/kingdoms-call-data.ts';
 import {
   doesARealmsRaceTakeTheSpoilsOfABattleWonAttacking,
@@ -20,6 +23,7 @@ import {
 } from './the-weights-of-the-bots-first-version-what-a-unit-of-each-kind-of-result-is-worth.ts';
 import { battleFrontWidth, battleLineTotal } from '../battle/lines.ts';
 import { unitBaseStrength } from '../rules-on-plain-values/unit-types-and-base-strength.ts';
+import { theStrengthAUnitsKinAndARivalKinsLeaderLeaveIt } from '../rules-on-plain-values/the-strength-a-units-kin-and-a-rival-kins-leader-leave-it.ts';
 import { druIdPenaltyMult } from '../world/tables.ts';
 import {
   aRealmsDiscoveriesLetABeastFollowWithoutItsDruid,
@@ -454,6 +458,64 @@ export function botTurnCache(G: object & { readonly turn?: number | undefined })
   return o;
 }
 
+// ── THE LOREMASTER'S BOARD, AS THE BOTS READ IT (B-17av, R-043) ────
+// No report tells a realm another realm's discoveries, but the Loremaster's board (and a Spy's theft): written as the
+// last turn ended, for its holder's realm alone, it lists every discovery each realm his crown has met holds. The bots
+// keep what it listed once a turn, as their diplomacy call begins (theBotsKeepWhatTheLoremastersBoardListedAtTheTurnsEnd,
+// in the bots' plan of the turn, which asks the standings; the plan asks it too, for a plan run alone), in memory keyed
+// by the game state like the bots' intel, never saved.
+/** What the Loremaster's board listed as the last turn ended: its holder's seat (none: no board), and each met rival's
+ *  discoveries' ids by its seat. */
+interface WhatTheLoremastersBoardListed {
+  readonly turn: number | undefined;
+  readonly theHolder: number | null;
+  readonly theDiscoveriesOfEachMetRival: ReadonlyMap<number, ReadonlySet<string>>;
+  /** Each rival realm as its discoveries read it, cut to the board's list (made once a turn, when first asked). */
+  readonly theRivalsAsTheBoardListedThem: Map<number, ARealmAsTheEstimatesReadIt>;
+}
+const theLoremastersBoardThisTurn = new WeakMap<object, WhatTheLoremastersBoardListed>();
+/** Keeps what the Loremaster's board listed as the last turn ended, for this turn's plan. */
+export function theBotsKeepWhatTheLoremastersBoardListed(
+  G: object & { readonly turn?: number | undefined },
+  theHolder: number | null,
+  theDiscoveriesOfEachMetRival: ReadonlyMap<number, ReadonlySet<string>>,
+) {
+  theLoremastersBoardThisTurn.set(G, {
+    turn: G.turn,
+    theHolder,
+    theDiscoveriesOfEachMetRival,
+    theRivalsAsTheBoardListedThem: new Map(),
+  });
+}
+/** Whether the bots kept what the Loremaster's board listed this turn already (the first keep stands). */
+export function theBotsKeptTheLoremastersBoardThisTurn(G: object & { readonly turn?: number | undefined }) {
+  return theLoremastersBoardThisTurn.get(G)?.turn === G.turn;
+}
+/** A realm as the viewer's realm knows its discoveries (R-043): its own realm (or any, with no viewer named) as it
+ *  is; a rival with only the discoveries the viewer's Loremaster's board listed of it, when the viewer's realm holds
+ *  the board and its crown has met him; none otherwise (no realm, or no list kept this turn). */
+export function aRealmAsTheViewerKnowsItsDiscoveries(
+  G: TheStateAsTheEstimatesReadIt & object,
+  seat: number,
+  viewerPi: number | null | undefined,
+): ARealmAsTheEstimatesReadIt | null {
+  const theRealm = (G.players ?? [])[seat];
+  if (!theRealm) return null;
+  if (viewerPi == null || seat === viewerPi) return theRealm;
+  const kept = theLoremastersBoardThisTurn.get(G);
+  if (!kept || kept.turn !== G.turn || kept.theHolder !== viewerPi) return null;
+  const listed = kept.theDiscoveriesOfEachMetRival.get(seat);
+  if (!listed) return null;
+  const madeAlready = kept.theRivalsAsTheBoardListedThem.get(seat);
+  if (madeAlready) return madeAlready;
+  const asListed = {
+    ...theRealm,
+    discoveries: (theRealm.discoveries ?? []).filter((d) => d != null && listed.has(d.id)),
+  };
+  kept.theRivalsAsTheBoardListedThem.set(seat, asListed);
+  return asListed;
+}
+
 // ══ BOT INTEL — WHAT A BOT REALM IS ALLOWED TO KNOW ════
 // Bots plan straight off the live game state, which made them omniscient: a bot would march five
 // hops across unmapped country to hire a wandering hero standing in a HUMAN'S province no bot had
@@ -574,7 +636,7 @@ export function botSeesChar(G: GameState, pi: number, c: Character | null | unde
   if (c.player === pi) return true;
   if (theHerosInvisibilityHidesHimNow(c, G.turn - 1)) return false;
   try {
-    return enemyCharVisibleTo(G, pi, c, botIntel(G, pi).ctx);
+    return enemyCharVisibleTo(botTheWorldWithTheRelationsTheRealmKnows(G, pi), pi, c, botIntel(G, pi).ctx);
   } catch {
     return botSees(G, pi, c.location);
   }
@@ -748,17 +810,18 @@ export function botSkillsFor(
 // all honoured via druIdPenaltyMult). Since plan P1-19ah the bots ask the discoveries' registry's runners, as the
 // battles do ("strength: a realm's discoveries let a beast follow without its Druid", and "… weight the lines behind
 // the front"), handed the commander's realm (none for a realmless commander).
-// B-17i1 (R-043): weighed by another realm (`viewerPi`), a rival commander's realm counts as holding no discoveries:
-// no report tells a realm another's discoveries, but the Loremaster's board and a Spy's theft; the bots count none.
+// B-17i1, B-17av (R-043): weighed by another realm (`viewerPi`), a rival commander's realm counts as holding the
+// discoveries the viewer's realm knows of it: those the Loremaster's board listed, when the viewer's realm holds it
+// (aRealmAsTheViewerKnowsItsDiscoveries, above); else none.
 /** The commander's realm as the discoveries' runners read it, as the viewer knows it: his own realm's, or any realm's
- *  when no viewer is named; none for a rival's or a realmless commander. */
+ *  when no viewer is named; a rival's as the viewer's Loremaster's board listed it; none for a realmless commander. */
 function theCommandersRealmAsTheViewerKnowsItsDiscoveries(
   G: TheStateAsTheEstimatesReadIt,
   c: ACommanderAsTheEstimatesReadHim | null | undefined,
   viewerPi: number | null | undefined,
 ) {
-  if (c?.player == null || (viewerPi != null && c.player !== viewerPi)) return null;
-  return (G.players ?? [])[c.player];
+  if (c?.player == null) return null;
+  return aRealmAsTheViewerKnowsItsDiscoveries(G, c.player, viewerPi);
 }
 // B-17i2 (R-043): weighed by another realm, a rival commander leads with his skills as the viewer's spies last told
 // them (else the assumed profile) and his items only when spied: no report shows a rival hero's Druid or his things.
@@ -811,48 +874,53 @@ export function botEffForce(
 // Sept 2026 (bot strategy review §3): the per-unit race/terrain arithmetic the engine applies in armStr,
 // mirrored for the estimate — kinship (+20% king's race, +20% leader's race), the old grudges (−20%),
 // unit terrain modifiers and the sea penalty, Elven Woodland Mastery (×1.5 in forest/jungle) and Dwarven
-// Bulwark (×1.5 defending). All public: races, terrain and the rulebook's numbers. The kin's factors are the kin
-// rule's (content's THE_FACTORS_OF_THE_KIN_RULE) and the gifts' are their rows', asked of the race gifts' runner of
-// the owner's race (B-06ah); the bot multiplies each unrounded, where the battle rounds each step (KD-466).
-export function botRaceTerrainMult(
+// Bulwark (×1.5 defending). All public: races, terrain and the rulebook's numbers. Each step is the battle's, rounded
+// as armStr rounds it: the kin rule itself (theStrengthAUnitsKinAndARivalKinsLeaderLeaveIt, each factor
+// rounded), the ground's figure the turn hands in (rounded down), then each gift's row of the owner's race, asked of
+// the race gifts' runner (B-06ah), rounded. Before them, the commander's Druid shortfall (druIdPenaltyMult's factor,
+// handed in) rounded down where it weakens the company, as armStr does.
+export function theStrengthOfACompanyAfterItsKinTheGroundAndItsRaceGiftsAsTheBotsWeighIt(
   G: TheStateAsTheEstimatesReadIt & object,
   c: ACommanderAsTheEstimatesReadHim | null | undefined,
   a: AUnitAsTheEstimatesWeighIt,
+  theStrengthBeforeThem: number,
+  theDruidShortfallsFactor: number,
   terrain: string | null | undefined,
   defending: boolean | null | undefined,
   ownerPi: number | null | undefined,
 ) {
-  let m = 1;
+  const theStrengthAfterTheDruidShortfall =
+    theDruidShortfallsFactor < 1 ? Math.floor(theStrengthBeforeThem * theDruidShortfallsFactor) : theStrengthBeforeThem;
   const uRace = (a.race ?? '') || null;
   const oPi = ownerPi ?? c?.player ?? null;
   const oRace = oPi != null ? ((G.players ?? [])[oPi]?.race ?? '') || null : null;
   const lRace = (c?.race ?? '') || null;
-  if (uRace) {
-    if (oRace && uRace === oRace) m *= THE_FACTORS_OF_THE_KIN_RULE.aUnitOfItsKingsRace;
-    if (lRace && uRace === lRace) m *= THE_FACTORS_OF_THE_KIN_RULE.aUnitLedByACommanderOfItsRace;
-    const RIV: Readonly<Partial<Record<string, string>>> = { ...KC_RIVAL_RACE };
-    if (lRace && RIV[uRace] === lRace) m *= THE_FACTORS_OF_THE_KIN_RULE.aUnitLedByACommanderOfItsRivalKin;
-  }
+  let str = theStrengthAUnitsKinAndARivalKinsLeaderLeaveIt(
+    theStrengthAfterTheDruidShortfall,
+    uRace,
+    oRace,
+    lRace,
+  ).strength;
   // terrainMod / seaPenalty are runTurn-LOCAL (the scope trap): runTurn hands them in through hooks.terrainMult
   if (terrain) {
     const tf = botTurnCache(G).terrainMult;
     if (typeof tf === 'function') {
       try {
-        m *= Number(tf(a.type, terrain));
+        str = Math.floor(str * Number(tf(a.type, terrain)));
       } catch {
-        // a figure that fails leaves the unit's multiplier as it is
+        // a figure that fails leaves the company's strength as it is
       }
     }
   }
   // the race gifts of the owner's race that strengthen the unit (Woodland Mastery's, then the Bulwark's), each its
-  // row's factor: defending where `defending` is, attacking where it is false, no side where it isn't given
+  // row's factor, rounded: defending where `defending` is, attacking where it is false, no side where it isn't given
   for (const theStep of theStepsTheGiftsOfItsRealmsRaceMakeOnACompany(oRace, {
     theCompanysRace: uRace,
     theTerrain: terrain,
     itsSide: defending ? 'defending' : defending === false ? 'attacking' : null,
   }))
-    m *= theStep.theFactor;
-  return m;
+    str = Math.round(str * theStep.theFactor);
+  return str;
 }
 // Whole-force multipliers the rulebook promises without a roll: Evil ×1.25 with any Monster (the Druidic
 // mirror, Wild Ferocity, was retired 2026-10-13), Undead skeletal fanaticism ×1.5 under the king / ×1.3 under
@@ -962,8 +1030,17 @@ export function botBattleForce(
       const fly = BOT_AERIAL_TYPES.has(a.type),
         sea = BOT_SEA_ALL.has(a.type);
       // Tactical / Naval folded in before battleLineTotal sorts — same reason as the NPC defender.
-      m *= botRaceTerrainMult(G, c, a, terrain, defending, opts.ownerPi);
-      return { a, base: unitBaseStrength(a) * m * (sea ? nav : tac), fly, sea };
+      const theCompanysStrength = theStrengthOfACompanyAfterItsKinTheGroundAndItsRaceGiftsAsTheBotsWeighIt(
+        G,
+        c,
+        a,
+        unitBaseStrength(a),
+        m,
+        terrain,
+        defending,
+        opts.ownerPi,
+      );
+      return { a, base: theCompanysStrength * (sea ? nav : tac), fly, sea };
     }); // flyers take Tactical (2026-09-23c); `a` so the grid can place by type
   return (
     battleLineTotal(rows, width, flank, { terrain, tac: Number(csk.tactical) || 0 }) *
@@ -1077,13 +1154,102 @@ export function botNoteLand(G: GameState, pi: number) {
   p._botLandPrev = land;
   p._botLandSeenTurn = G.turn;
 }
+// ── THE RELATIONS AS THE TURN BEGAN (B-17h2, R-043) ────
+// A war without warning (an Evil or Undead realm's) is put in force before the bots plan, but its victim learns of it
+// only at the turn's end, from its report. So the bots' diplomacy call, which runs before that war is put in
+// force, keeps the relations as they stood when the turn began, with the turn's declarations (kept in memory, keyed
+// by the game state like the bots' intel, never saved); botRelationRaw reads a pair from them, but where the realm
+// asking (its first realm) is of a creed that wars without warning and declared war on the other this turn: it knows
+// its own war is in force.
+const theRelationsAsTheTurnBegan = new WeakMap<
+  object,
+  {
+    readonly turn: number;
+    readonly relations: Readonly<Partial<Record<string, string>>>;
+    readonly declarationsOfTheTurn: Readonly<Partial<Record<number, Readonly<Partial<Record<string, string>>>>>>;
+    readonly theRealmsWhoWarWithoutWarning: ReadonlySet<number>;
+  }
+>();
+/** Whether realm `a`'s own war on `b`, declared this turn, is in force as the plan runs (its creed wars without
+ *  warning), as the turn's start kept it. */
+function itsOwnWarOfTheTurnIsInForce(
+  kept: NonNullable<ReturnType<typeof theRelationsAsTheTurnBegan.get>>,
+  a: number,
+  b: number,
+) {
+  return (
+    kept.theRealmsWhoWarWithoutWarning.has(a) &&
+    kept.declarationsOfTheTurn[a]?.[String(b)] === THE_DIPLOMACY_LADDER.aWarIsDeclaredAs
+  );
+}
+/** Keeps the relations as they stand now as the turn's start for the bots' reads, once a turn: if the same turn's
+ *  state is seen a second time, after the war without warning has acted, the first keep stands. */
+export function theBotsKeepTheRelationsAsTheTurnBegan(turnContext: {
+  readonly G: Pick<GameState, 'relations' | 'turn'> & {
+    readonly players?: readonly ({ readonly alignment?: string | undefined } | null | undefined)[] | undefined;
+  };
+  readonly diploDeclarations: Readonly<Partial<Record<number, Readonly<Partial<Record<string, string>>>>>>;
+}) {
+  const { G, diploDeclarations } = turnContext;
+  if (theRelationsAsTheTurnBegan.get(G)?.turn === G.turn) return;
+  theRelationsAsTheTurnBegan.set(G, {
+    turn: G.turn,
+    relations: { ...(asItsGuardReadsIt(G.relations) ?? {}) },
+    declarationsOfTheTurn: diploDeclarations,
+    theRealmsWhoWarWithoutWarning: new Set(
+      (asItsGuardReadsIt(G.players) ?? []).flatMap((p, i) =>
+        p && doesAnAlignmentDeclareWarWithoutWarning(p.alignment) ? [i] : [],
+      ),
+    ),
+  });
+}
+/** The relations as realm `pi` knows them: those kept as the turn began, but the pairs its own wars of the turn put in
+ *  force at once, as they stand now (none kept this turn: as they stand now). */
+export function botTheRelationsAsTheRealmKnowsThem(
+  G: Pick<GameState, 'relations'> & { readonly turn?: number | undefined },
+  pi: number,
+): Readonly<Partial<Record<string, string>>> {
+  const now: Readonly<Partial<Record<string, string>>> = asItsGuardReadsIt(G.relations) ?? {};
+  const kept = theRelationsAsTheTurnBegan.get(G);
+  if (!kept || kept.turn !== G.turn) return now;
+  const asItKnowsThem = { ...kept.relations };
+  for (const b of Object.keys(kept.declarationsOfTheTurn[pi] ?? {}))
+    if (itsOwnWarOfTheTurnIsInForce(kept, pi, Number(b))) {
+      const key = relKeyOf(pi, Number(b));
+      asItKnowsThem[key] = now[key];
+    }
+  return asItKnowsThem;
+}
+/** The world with its relations as realm `pi` knows them, for a rule the bots ask that reads the relations (the sight
+ *  of a hero, the Reckoning's call): the world itself when they are as they stand now. */
+export function botTheWorldWithTheRelationsTheRealmKnows<TheWorld extends Pick<GameState, 'relations'>>(
+  G: TheWorld & { readonly turn?: number | undefined },
+  pi: number,
+): TheWorld {
+  const kept = theRelationsAsTheTurnBegan.get(G);
+  if (!kept || kept.turn !== G.turn) return G;
+  const now: Readonly<Partial<Record<string, string>>> = asItsGuardReadsIt(G.relations) ?? {};
+  const keys = new Set([...Object.keys(kept.relations), ...Object.keys(now)]);
+  if ([...keys].every((k) => kept.relations[k] === now[k])) return G; // nothing moved since the turn began
+  const known = botTheRelationsAsTheRealmKnowsThem(G, pi);
+  const relations: Record<string, string> = {};
+  for (const k of keys) {
+    const state = known[k];
+    if (state != null) relations[k] = state;
+  }
+  return { ...G, relations };
+}
 export function botRelationRaw(
-  G: Pick<GameState, 'relations'>,
+  G: Pick<GameState, 'relations'> & { readonly turn?: number | undefined },
   a: number | null | undefined,
   b: number | null | undefined,
 ) {
   if (a == null || b == null || a === b) return THE_STATES_TWO_REALMS_STAND_IN.neutral;
-  return theStateThePairsEntryHolds(asItsGuardReadsIt(G.relations), a, b);
+  const now = theStateThePairsEntryHolds(asItsGuardReadsIt(G.relations), a, b);
+  const kept = theRelationsAsTheTurnBegan.get(G);
+  if (!kept || kept.turn !== G.turn) return now;
+  if (itsOwnWarOfTheTurnIsInForce(kept, a, b)) return now;
+  return theStateThePairsEntryHolds(kept.relations, a, b);
 }
 // ── PERSONAL-COMBAT PROVINCE MARKER ────
 // _hadBattleThisTurn drives the map's RED crossed swords and is for ARMY battles only. A personal

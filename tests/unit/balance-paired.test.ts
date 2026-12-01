@@ -5,7 +5,9 @@
 // In full, what it checks (tests/every-test-its-level-and-what-it-checks.md gives it one line):
 // The noise rule on made-up per-game figures with known answers: identical runs, a shift in every game (clear), in one
 // game of 40 (noise), in a quarter of them (clear, ranges hold it), too few cases, a fixed resampling seed; the overall
-// answer ignores slices and raises its bar with the number of statistics. TypeScript, in `unit/`
+// answer ignores slices and raises its bar with the number of statistics, calls set A against set B (unrelated games,
+// the same rules) no meaningful change, measures their spread as worked out by hand, and still finds a real change
+// through their noise. TypeScript, in `unit/`
 import { describe, expect, test } from 'vitest';
 import { chanceOf, compareRuns, meaningfulChanges, MIN_CASES, type Change } from '../../tools/balance/paired.ts';
 import type { Stats } from '../../tools/balance/stats.ts';
@@ -109,6 +111,78 @@ describe('the overall answer', () => {
     const thirty = Array.from({ length: 30 }, (_, i) => change('s' + String(i), i ? 0 : 3.4));
     expect(meaningfulChanges(thirty)).toEqual([]);
     expect(meaningfulChanges([...thirty.slice(1), change('s0', 3.7)])).toHaveLength(1);
+  });
+
+  // Set A against set B in the matrix: two runs whose games are unrelated (every game differs from the one
+  // it is paired with) and whose rules are the same. Made up here, so the answer never hangs on the committed games'
+  // luck: 48 games (the bot games' number, which the bar is set for), 30 headline statistics, each game's figures
+  // spread widely; set B holds set A's own games paired out of order, the difference between the runs being known.
+  const statistics = Array.from({ length: 30 }, (_, s) => 'statistic ' + String(s));
+  const setA: Stats[] = Array.from({ length: 48 }, (_, i) =>
+    Object.fromEntries(
+      statistics.map((key, s): [string, [number, number]] => {
+        const count = 6 + ((i * 5 + s * 3) % 9);
+        return [key, [(i * 7 + s * 11) % (count + 1), count]];
+      }),
+    ),
+  );
+  const pairedOutOfOrder = (games: Stats[]) => games.map((_, i) => games[(i + 17) % games.length] ?? {});
+  const withMore = (games: Stats[], more: (i: number) => number): Stats[] =>
+    games.map((g, i) =>
+      Object.fromEntries(
+        Object.entries(g).map(([key, [sum, count]]): [string, [number, number]] => [key, [sum + more(i), count]]),
+      ),
+    );
+
+  test('set A against set B, unrelated games and no difference in the rules: no meaningful change', () => {
+    const setB = pairedOutOfOrder(setA);
+    for (const [i, g] of setA.entries()) expect(setB[i], String(i)).not.toEqual(g);
+    // the same games, so the same figure: nothing changed, however differently each pair played
+    const changes = compareRuns(setA, setB);
+    expect(changes.map((c) => c.diff)).toEqual(statistics.map(() => 0));
+    expect(meaningfulChanges(changes)).toEqual([]);
+    // and one game of 48 a case more in every statistic: a change chance alone could make, still none
+    const changesByOne = compareRuns(
+      setA,
+      withMore(setB, (i) => (i === 5 ? 1 : 0)),
+    );
+    for (const c of changesByOne) {
+      expect(c.diff, c.key).toBeGreaterThan(0);
+      expect(c.verdict, c.key).toBe('within the noise');
+    }
+    expect(meaningfulChanges(changesByOne)).toEqual([]);
+  });
+
+  test("set A against set B, unrelated games: the rule's spread is the one worked out for unpaired games", () => {
+    // How far chance alone moves a figure between unrelated games, worked out by hand: each game's share of the
+    // difference, e = (head's sum − f·head's count) − (base's sum − f·base's count), and the spread √Σ(e − ē)² / Σcount.
+    // The rule's spread from resampling (diff / z) must match it to a tenth: a rule that thinks unrelated games
+    // closer than they are calls chance a change, one that thinks them further
+    // apart misses real changes. Resampling 2,000 times lands within 4% of it here.
+    const head = withMore(pairedOutOfOrder(setA), (i) => (i === 5 ? 1 : 0));
+    for (const c of compareRuns(setA, head)) {
+      const sumAndCount = (g: Stats | undefined): [number, number] => g?.[c.key] ?? [0, 0];
+      const e = setA.map((g, i) => {
+        const [hs, hc] = sumAndCount(head[i]);
+        const [bs, bc] = sumAndCount(g);
+        return hs - c.base * hc - (bs - c.base * bc);
+      });
+      const mean = e.reduce((t, x) => t + x, 0) / e.length;
+      const count = setA.reduce((t, g) => t + sumAndCount(g)[1], 0);
+      const workedOut = Math.sqrt(e.reduce((t, x) => t + (x - mean) ** 2, 0)) / count;
+      expect(c.diff / c.z / workedOut, c.key).toBeGreaterThan(0.9);
+      expect(c.diff / c.z / workedOut, c.key).toBeLessThan(1.1);
+    }
+  });
+
+  test('set A against set B, unrelated games and every game four cases more: a meaningful change in each', () => {
+    // the rule still finds a real change through the noise of unpaired games (each about 4.7 standard errors or more,
+    // the bar for 30 being about 3.6)
+    const changes = compareRuns(
+      setA,
+      withMore(pairedOutOfOrder(setA), () => 4),
+    );
+    expect(meaningfulChanges(changes).map((c) => c.key)).toEqual([...statistics].sort());
   });
 
   test('chance of a move this big, either way', () => {

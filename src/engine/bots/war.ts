@@ -1,13 +1,11 @@
 import { THE_STATES_TWO_REALMS_STAND_IN } from '../../content/the-relations-between-two-realms-the-three-states-a-pair-stands-in-and-the-treat-declaration.ts';
 import { KC_UNIT_CLASS } from '../../content/kingdoms-call-data.ts';
-import { getFlyCapability } from '../rules-on-plain-values/units-that-fly-sail-or-can-be-carried-through-the-air.ts';
 import { unitBaseStrength } from '../rules-on-plain-values/unit-types-and-base-strength.ts';
 import { alignDistP } from '../rules-on-plain-values/alignments-and-a-wandering-heros-hire-wage.ts';
 import { doesAnAlignmentDeclareWarWithoutWarning } from '../rules-on-plain-values/the-creeds-that-war-without-warning-break-an-alliance-into-war-and-conquer-by-a-doctrine.ts';
 import {
   BOT_AERIAL_TYPES,
   BOT_CARRIER_TYPES,
-  BOT_MONSTER_ARMIES,
   BOT_SEA_ALL,
   botAlignOf,
   botBattleForce,
@@ -25,17 +23,11 @@ import {
   botTargetDefence,
   botTuning,
   botVisibleCharsIn,
+  botMapAsKnown,
 } from './intel.ts';
 import { botCanBeatGuardian, botFillOrders, botPathLenAny } from './spellcraft.ts';
 import { THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION } from './the-weights-of-the-bots-first-version-what-a-unit-of-each-kind-of-result-is-worth.ts';
-import {
-  BOT_CAVALRY_TYPES,
-  BOT_CREATURE_ARMIES,
-  BOT_FLYING_TYPES,
-  botDefenceNeed,
-  botEnemyIntel,
-  botIsValuable,
-} from './strategy.ts';
+import { botDefenceNeed, botEnemyIntel, botIsValuable } from './strategy.ts';
 import { asItsGuardReadsIt } from '../rules-on-plain-values/a-guarded-value-read-as-it-is-and-a-skill-held-above-nothing.ts';
 import type { PhaseOrder } from '../../schemas/orders-a-realm-submits.ts';
 import type { Army, BotIntelHero, Character, GameState, Province } from '../../schemas/saved-game-state.ts';
@@ -274,13 +266,19 @@ export function botWarPrize(G: GameState, pi: number, j: number) {
     T.kingAttackMargin || theBarAndPrize.theMarginUsedWhenARealmsAttackMarginIsNotSet,
     T.heroAttackMargin || theBarAndPrize.theMarginUsedWhenARealmsAttackMarginIsNotSet,
   );
+  // each province's land and holder as the realm's own map gives them (R-043)
+  const theMap = botMapAsKnown(G, pi);
   return theProvincesOf(G).some((X) => {
-    if (!X || X.terrain === 'sea' || !botKnows(G, pi, X.id) || botBelievedOwner(G, pi, X) !== j) return false;
+    if (!X || !botKnows(G, pi, X.id) || botBelievedOwner(G, pi, X) !== j) return false;
+    const theLand = theMap[X.id]?.terrain;
+    if (theLand == null || theLand === 'sea') return false;
     // on our border — or, with a long enough prize reach, one province beyond it
     let border = false;
     for (let i = 0; i < 6 && !border; i++) {
       const N = botNeighbourProv(G, X, i);
-      if (!N || N.terrain === 'sea') continue;
+      if (!N) continue;
+      const itsLand = theMap[N.id]?.terrain;
+      if (itsLand == null || itsLand === 'sea') continue;
       if (N.owner === pi) {
         border = true;
         break;
@@ -288,7 +286,7 @@ export function botWarPrize(G: GameState, pi: number, j: number) {
       if (BOT_WAR.prizeHops >= theBarAndPrize.theLeastPrizeHopsFromWhichAProvinceTwoAwayFromTheBorderCounts)
         for (let k = 0; k < 6; k++) {
           const M = botNeighbourProv(G, N, k);
-          if (M?.owner === pi && M.terrain !== 'sea') {
+          if (M?.owner === pi && theMap[M.id]?.terrain !== 'sea') {
             border = true;
             break;
           }
@@ -296,7 +294,7 @@ export function botWarPrize(G: GameState, pi: number, j: number) {
     }
     if (!border) return false;
     const def = botTargetDefence(G, pi, X);
-    return hosts.some((c) => botBattleForce(G, c, null, X.terrain, { viewerPi: pi }) >= def * margin);
+    return hosts.some((c) => botBattleForce(G, c, null, theLand, { viewerPi: pi }) >= def * margin);
   });
 }
 // Free neutral land still on our border (and we are not stalled against it)?
@@ -549,44 +547,7 @@ export function botPlanAssaults(G: GameState, pi: number, chars: readonly Charac
 // (a king's death triggers succession and can swing the game). hasKing also earns a slimmer attack
 // margin — bots take a little more risk to land an assassination.
 // ── NAVAL ────
-// Module-level mirrors of the engine's sea taxonomy + getSeaCapability, so the bot movement/economy
-// passes (which live at module scope, above runTurn) can reason about fleets. Kept in sync with the
-// in-engine sets around the FLYING_TYPES/CARRIER_TYPES block.
-// The carrier, primal-sea, aerial and all-sea sets, and BOT_MONSTER_ARMIES, are in bots/intel.ts.
-// BOT_FLYING_TYPES, BOT_CREATURE_ARMIES and BOT_CAVALRY_TYPES are in bots/strategy.ts.
-export const BOT_LIGHT_ARMIES = new Set(KC_UNIT_CLASS.lightFoot); // mirrors LIGHT_ARMIES in getSeaCapability
-// 'all' (empty / only flyers-or-sea), 'sea' (fleets carry every land unit aboard), or 'land' (not
-// enough hulls to put to sea). Mirrors getSeaCapability exactly.
-export function botSeaCap(armies: TheUnitsAsTheNavalChecksReadThem) {
-  armies = armies ?? [];
-  if (armies.length === 0) return 'all';
-  const landArmies = armies.filter((a): a is Army => !!a && !BOT_AERIAL_TYPES.has(a.type) && !BOT_SEA_ALL.has(a.type));
-  const hulls = armies.filter((a) => a && BOT_CARRIER_TYPES.has(a.type)).length;
-  if (landArmies.length === 0) return 'all';
-  if (getFlyCapability(armies)) return 'sea'; // airborne column crosses sea
-  // mirrors getSeaCapability's pooled hull+flyer lift exactly.
-  const capOf = (a: Army) => (BOT_LIGHT_ARMIES.has(a.type) ? 0.5 : 1);
-  const liftableB = (a: Army) =>
-    !(
-      BOT_SEA_ALL.has(a.type) ||
-      BOT_AERIAL_TYPES.has(a.type) ||
-      BOT_CREATURE_ARMIES.has(a.type) ||
-      BOT_MONSTER_ARMIES.has(a.type) ||
-      BOT_CAVALRY_TYPES.has(a.type)
-    );
-  let room = hulls - landArmies.filter((a) => !liftableB(a)).reduce((s, a) => s + capOf(a), 0);
-  if (room < 0) return 'land';
-  let byAir = 0;
-  landArmies
-    .filter(liftableB)
-    .sort((a, b) => capOf(a) - capOf(b))
-    .forEach((a) => {
-      const c = capOf(a);
-      if (room >= c) room -= c;
-      else byAir++;
-    });
-  return byAir <= armies.filter((a) => a && BOT_FLYING_TYPES.has(a.type)).length ? 'sea' : 'land';
-}
+export const BOT_LIGHT_ARMIES = new Set(KC_UNIT_CLASS.lightFoot); // the light foot (seaLiftShortfall reads it, until KD-580)
 // A force carrying land troops it can ferry (has fleets AND land armies) — the invasion package.
 export function botIsLoadedFleet(armies: TheUnitsAsTheNavalChecksReadThem) {
   armies = armies ?? [];

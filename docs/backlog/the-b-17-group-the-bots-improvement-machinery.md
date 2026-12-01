@@ -29,16 +29,21 @@ redesign. Its plan (27 November) is in B-17a's pull request, #868; its decisions
   trial first, and B-17ad stops if it can't run.
 - **A spell cast with no hero named is aimed at its caster** from #895, right after Run A, so Run A's figures show
   the bots' spells on themselves starting to work.
+- **A computer realm a human realm declares war on** bears a grudge against that realm from the next turn: it offers
+  it no treaty again unless that realm grows far stronger than it, when it treats to survive until the gap narrows
+  (the grudge's truce), and it goes to war on it only if its own war assessment says so (as built, #925;
+  a maintainer's answer of 1 December).
+- **A rival hero the bots know nothing of** counts as 20 hit points in their duel forecasts (as built, #927): the
+  bots' judgement, not a rule (a maintainer's answer of 1 December).
 
 Its known defects, each keeping its id and its row in the bots' known defects
 ([part 1](known-defects-the-bots.md), [part 2](known-defects-the-bots-part-2.md)):
 - the bots' copies of a rule that agree with it, made to ask the rule by B-17l and B-17m (the move
-  reaches, KD-519, and the infiltration's reach, KD-523, folded into KD-519, differ and go with the copies below);
+  reaches and the infiltration's reach differed, and are fixed by #950);
   KD-175 (two more copies of the hex step) and KD-534 (the engine's own copies of the five orders a season) agree with
   their rule too, each a `refactor-only` row outside Run B;
-- the copies that differ from their rule, each a fix with its balance report after Run B, by impact: KD-165, KD-519 (with KD-523),
-  KD-432, KD-433, KD-465,
-  KD-466 and KD-477.
+- the copies that differ from their rule, each a fix with its balance report: the bots' sea lift (fixed by #949) and
+  their marches' reach (fixed by #950) with Run B; KD-432, KD-433, KD-465 and KD-477 after it.
 
 No rows yet: BOT-V1's rows (the bot's input becomes its realm's view, pass by pass) are scoped after Run B, and BOT-P
 waits for B-07's tool that reads players' games as totals only.
@@ -47,13 +52,10 @@ waits for B-07's tool that reads players' games as totals only.
 
 Run B runs overnight, as a maintainer answered on 30 November, after #896. Each row changes how the bots
 play: its own pull request, with its balance report and BOT-S's figures; a row that ends a read empties its entry in
-B-17f's list.
+B-17f's list. The maintainers' answers of 1 December place each row in
+[the top's group 1](README.md#1-b-17-the-counts-fix-then-run-b).
 
-| Id | What | Impact | Outcome | Size | Maintainer ✓ | Status | PR | Why here |
-|---|---|---|---|---|---|---|---|---|
-| B-17h2 | The bots read only what their realm sees (B-17h's part 2 of 3), "The bots plan their turn from their realm's diplomacy as it stood when the turn began": when a rival breaks the peace this turn without warning, its victim plans as if it already knew; instead, a bot plans from its relations at the start of the turn, plus its own declarations. It waits for a maintainer's answer to [question 184](../questions-for-the-maintainers.md) (its play reaches KD-483); until it is fixed, B-17f's list keeps B-17h (its variation B-17h (4)). When it resumes, it adds back to that variation its keeper of the relations as the turn began | The maintainers: the bots keep R-043 on this read; the balance baselines move | The ground for the redesign | Small | ✓ | ⬜ | | After B-17h1 |
-| B-17j2 | The same (part 2 of 3), "The bots weigh a province by their own realm's map": a far province, a second front and a war's prize, weighed by the realm's map, its holder as the report last gave it. It waits for a maintainer's answer to [question 185](../questions-for-the-maintainers.md): its reshaped play leaves set B with an ability the ability check needs used in no game | The same, for this read | The ground for the redesign | Small | ✓ | ⬜ | | After B-17j1 |
-| B-17j3 | The same (part 3 of 3), "The bots choose where to march from their own realm's map": a host's next province and a fleet's or flying column's target, only among the provinces the realm's map shows; a never-mapped province beside its land still counts as open frontier. It waits for a maintainer's answer to [question 186](../questions-for-the-maintainers.md) (its play reaches KD-100) | The same, for this read; B-17f's entry for B-17j empty | The ground for the redesign | Small | ✓ | ⬜ | | After B-17j2 |
+No open rows: Run B's rows are in [the finished list](finished-steps-the-new-items-b-nn-part-2.md#b-17-continued).
 
 ## After the rulings: Runs C and D, and the work by hand
 

@@ -7,4 +7,4 @@
 
 A bot plans from what a human in its seat would know: what its characters see, what it remembers seeing (six turns), a rival's skills only from spying (eight turns) or else an assumed ordinary profile, and lair odds from the same rumour bands a player reads. It never reads hidden state.
 
-**Note:** Enforced in part. The test's known list names the rows (B-17g to k) whose fixes make it hold in full; each row empties its entry.
+**Note:** The test's known list is empty: rows B-17g to k each fixed their read, the last being B-17h2. Reads the test doesn't vary stay open as known defects in the bots' files ([part 1](../backlog/known-defects-the-bots.md), [part 2](../backlog/known-defects-the-bots-part-2.md)): KD-565, KD-566 and KD-567. KD-570 is a read the bots miss, and KD-579 is where the test is stricter than this ruling.

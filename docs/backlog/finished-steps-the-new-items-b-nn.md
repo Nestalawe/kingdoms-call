@@ -127,7 +127,8 @@ The other finished steps: [Phase 0, and P1-01 to P1-10](finished-steps-phase-0-a
 ## B-17: the bots' improvement machinery
 
 A group still open: its finished rows are Run A's (B-17a to f, l, m, q, r, s), Run C's B-17n, p, t to ac and ao,
-built early as Run A's overflow, B-17ap, B-17ar, and Run B's parts as they finish. Its open rows are in
+built early as Run A's overflow, B-17ap, B-17ar, and Run B's parts. Its rows from B-17au on are in
+[part 2](finished-steps-the-new-items-b-nn-part-2.md#b-17-continued); its open rows in
 [the backlog](the-b-17-group-the-bots-improvement-machinery.md#b-17-the-bots-improvement-machinery).
 
 - B-17a: #868 B-17's rows join the backlog, and the requirements take the maintainer's answers of 28 November
@@ -166,6 +167,8 @@ built early as Run A's overflow, B-17ap, B-17ar, and Run B's parts as they finis
 - B-17k1: #929 The bots plan from their realm's last report of a rival hero (where it last placed him and his host then; fallen once it has word; a rival beaten by its mark)
 - B-17k2: #930 The bots plan their wars and treaties from their own realm's diplomacy (no account of two other realms' alliances and wars, as a maintainer answered on 30 November)
 - B-17k3: #931 Each bot plans from its own realm's notes (an ally's notes on a realm it is at war with are not copied in, and an ally's battles out of its own sight are not heard, as a maintainer answered on 30 November)
+- B-17at: #940 The answers of 1 December into their homes (R-195; B-17au and B-17av; the rows they unblock placed)
+- B-17j3: #943 The bots choose where to march from their own realm's map (a never-mapped province is no target)
 
 ## The other new items
 

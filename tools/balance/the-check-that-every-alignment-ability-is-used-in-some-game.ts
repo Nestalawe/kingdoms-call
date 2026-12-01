@@ -9,12 +9,19 @@
 //   scenario that shows it used (a required scenario: run.ts plays it with every run, and it fails the run if it
 //   misses). An entry seen used in the games fails the run too, so it leaves the list: the list only shrinks;
 // - "cannot act": an ability whose rule holds it back, with the maintainer's line as its reason, and the check that
-//   it still does (a change to its number fails the run).
+//   it still does (a change to its number fails the run); with, while its backlog row is open, a known exception: the
+//   one way round the rule, a share of the realms of one race, whose uses pass (KD-483's: a maintainer's answer of
+//   1 December);
+// - "shown by its scenario": an ability the games show in only one or two games, with the required named scenario that
+//   shows it used in every run (a maintainer's answer of 1 December). It passes whether or not the games show it: it is
+//   the guard against their luck, so it names no backlog row and stays on the list when a game shows it.
 // It only reads: no game plays differently for it (BOT-S5).
 import {
   ALIGNMENT_ABILITIES,
   type AlignmentAbilitySlug,
 } from '../../src/content/alignment-abilities-their-keys-names-numbers-and-words.ts';
+import { KC_HUMANOID_RACES, SAGE_DISCOVERIES_P } from '../../src/content/kingdoms-call-data.ts';
+import { discEligible } from '../../src/engine/discoveries.ts';
 import { anAbilityInWords } from './labels.ts';
 import { valueOf, type Stats } from './stats.ts';
 import {
@@ -26,6 +33,11 @@ import { HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED } from './the-count-of-each-
 
 /** The named scenarios a stand-in names (tests/balance/scenarios/), each a required one. */
 export type AStandInsScenario = 'a-neutral-realm-hires-a-mercenary-band-at-its-discount';
+
+/** The named scenarios that show an ability the games show only rarely (tests/balance/scenarios/), each a required
+ *  one. */
+export type AScenarioThatShowsARareAbility =
+  'a-beaten-skeletal-host-with-no-road-out-stands-its-ground' | 'an-undead-king-fights-a-duel-before-a-battle';
 
 /** Why the matrix's games need not show an ability used. */
 export type WhyTheGamesNeedNotShowAnAbility =
@@ -44,7 +56,34 @@ export type WhyTheGamesNeedNotShowAnAbility =
       readonly reason: string;
       /** Whether its rule still holds it back. */
       readonly stillHolds: () => boolean;
+      /** The one way round its rule, while its backlog row is open: its uses by realms of `race` pass. */
+      readonly knownException?: TheKnownExceptionToARuleThatHoldsAnAbilityBack;
+    }
+  | {
+      readonly why: 'shown by its scenario';
+      /** The required named scenario that shows it used in every run. */
+      readonly scenario: AScenarioThatShowsARareAbility;
     };
+
+/** A use of a "cannot act" ability that its rule doesn't hold back yet, named by its open backlog row. */
+export interface TheKnownExceptionToARuleThatHoldsAnAbilityBack {
+  /** Its backlog row, whose fix empties it. */
+  readonly row: `KD-${number}`;
+  /** What it is, in game terms. */
+  readonly what: string;
+  /** The race of the realms whose uses it explains (the ability's figure for that race). */
+  readonly race: (typeof KC_HUMANOID_RACES)[number];
+  /** Whether it is still the only way round the rule (else the race's uses could hide another). */
+  readonly stillTheOnlyWay: () => boolean;
+}
+
+/** The discoveries that add to a side's chance of zeal which an Undead realm of `race` may hold, by id. */
+const theZealAnUndeadRealmsDiscoveriesMayAdd = (race: string): string[] =>
+  SAGE_DISCOVERIES_P.filter(
+    (d) =>
+      [d.effect, 'effect2' in d ? d.effect2 : undefined].some((e) => e?.kind === 'fanatic') &&
+      discEligible(d, { race, alignment: 'Undead' }),
+  ).map((d) => d.id);
 
 /** An Undead realm's chance of zeal, as content holds it (a number: a change to it is what the check is for). */
 const theChanceOfAnUndeadRealmsZeal: number =
@@ -82,11 +121,29 @@ export const THE_ABILITIES_THE_GAMES_NEED_NOT_SHOW = {
     row: 'KD-533',
     until: "the strength ladder's units line names its side, and the count reads it there",
   },
+  'the-deathless-march': {
+    why: 'shown by its scenario',
+    scenario: 'a-beaten-skeletal-host-with-no-road-out-stands-its-ground',
+  },
+  'an-undead-hero-is-undead-in-personal-combat': {
+    why: 'shown by its scenario',
+    scenario: 'an-undead-king-fights-a-duel-before-a-battle',
+  },
   'zeal-of-an-undead-realm': {
     why: 'cannot act',
     reason:
       'an Undead realm\'s zeal is 0%, so it never rolls ("listed as cannot act", BOT-S3, a maintainer, 28 November)',
     stillHolds: () => theChanceOfAnUndeadRealmsZeal === 0,
+    // KD-483 (a maintainer's answer of 1 December): War Chants, an Orcish heritage, adds its share when attacking
+    knownException: {
+      row: 'KD-483',
+      what: "an Orcish Undead realm's War Chants",
+      race: 'Orcish',
+      stillTheOnlyWay: () =>
+        KC_HUMANOID_RACES.every(
+          (race) => theZealAnUndeadRealmsDiscoveriesMayAdd(race).join() === (race === 'Orcish' ? 'ro07' : ''),
+        ),
+    },
   },
 } as const satisfies Partial<Record<AlignmentAbilitySlug, WhyTheGamesNeedNotShowAnAbility>>;
 
@@ -94,6 +151,11 @@ export const THE_ABILITIES_THE_GAMES_NEED_NOT_SHOW = {
 export interface AStandInsScenarioByItsKey {
   readonly key: AlignmentAbilitySlug;
   readonly scenario: AStandInsScenario;
+}
+/** An entry of the list and the named scenario it names: a stand-in's, or a "shown by its scenario" entry's. */
+export interface AnAbilityAndTheScenarioThatShowsIt {
+  readonly key: AlignmentAbilitySlug;
+  readonly scenario: AStandInsScenario | AScenarioThatShowsARareAbility;
 }
 /** The named scenarios the list's stand-ins name, each with its ability: run.ts fails a run if one isn't a required
  *  scenario that requires the ability's own use. */
@@ -105,11 +167,22 @@ export const THE_SCENARIOS_THE_STAND_INS_NAME: readonly AStandInsScenarioByItsKe
     return e?.why === 'a stand-in' && e.scenario !== 'no scenario yet' ? [{ key, scenario: e.scenario }] : [];
   },
 );
+/** The list, read entry by entry (its `satisfies` makes the assignment safe). */
+const theListAsItsEntriesAreTyped: Partial<Record<AlignmentAbilitySlug, WhyTheGamesNeedNotShowAnAbility>> =
+  THE_ABILITIES_THE_GAMES_NEED_NOT_SHOW;
+/** The named scenarios the list's "shown by its scenario" entries name, each with its ability: run.ts fails a run if
+ *  one isn't a required scenario that requires the ability's own use in every run, as for a stand-in's. */
+export const THE_SCENARIOS_THAT_SHOW_THE_ABILITIES_THE_GAMES_SHOW_RARELY: readonly AnAbilityAndTheScenarioThatShowsIt[] =
+  THE_ABILITY_KEYS.flatMap((key) => {
+    const e = theListAsItsEntriesAreTyped[key];
+    return e?.why === 'shown by its scenario' ? [{ key, scenario: e.scenario }] : [];
+  });
 
-/** What a stand-in's scenario lacks, or null: it must be there and require the ability's own figure (its use, under
- *  the bots' statistics' base) in every run. `found`: the scenario, if it is there. */
+/** What a stand-in's scenario (or a "shown by its scenario" entry's) lacks, or null: it must be there and require the
+ *  ability's own figure (its use, under the bots' statistics' base) in every run. `found`: the scenario, if it is
+ *  there. */
 export function whatAStandInsScenarioLacks(
-  standIn: AStandInsScenarioByItsKey,
+  standIn: AnAbilityAndTheScenarioThatShowsIt,
   found: { readonly requires?: readonly { readonly figure: string; readonly in: string }[] } | undefined,
 ): string | null {
   const figure = ABILITY_USED + standIn.key;
@@ -125,18 +198,20 @@ const named = (key: AlignmentAbilitySlug): string =>
   `${anAbilityInWords(key)} (of the ${ALIGNMENT_ABILITIES[key].alignment} realms)`;
 
 /** In how many of `games` the bot realms of the ability's alignment played, and used it (0 for an ability counted by
- *  no use: a stand-in from the state, or not countable yet). */
+ *  no use: a stand-in from the state, or not countable yet), leaving out the uses of the realms of `butRace`. */
 function theGamesItWasUsedIn(
   games: readonly { stats: Stats }[],
   key: AlignmentAbilitySlug,
+  butRace?: string,
 ): { played: number; used: number } {
   const base = theBaseOfAnAbilitysFigure(key);
   const slice = `${base ?? ''} | by alignment: ${ALIGNMENT_ABILITIES[key].alignment}`;
   let [played, used] = [0, 0];
   for (const g of games) {
     const [sum, count] = valueOf(g.stats, slice);
+    const [explained] = butRace === undefined ? [0] : valueOf(g.stats, `${base ?? ''} | by race: ${butRace}`);
     if (count > 0) played++;
-    if (sum > 0 && base?.startsWith(ABILITY_USED)) used++;
+    if (sum - explained > 0 && base?.startsWith(ABILITY_USED)) used++;
   }
   return { played, used };
 }
@@ -148,14 +223,23 @@ export function theAbilitiesTheGamesFailOn(
   list: Partial<Record<AlignmentAbilitySlug, WhyTheGamesNeedNotShowAnAbility>> = THE_ABILITIES_THE_GAMES_NEED_NOT_SHOW,
 ): string[] {
   return THE_ABILITY_KEYS.flatMap((key) => {
-    const { played, used } = theGamesItWasUsedIn(games, key);
+    const entry = list[key];
+    const exception = entry?.why === 'cannot act' ? entry.knownException : undefined;
+    const { played, used } = theGamesItWasUsedIn(games, key, exception?.race);
     const ofAll = `(of all ${String(games.length)}, bot and scripted)`;
     const inGames = `in ${String(used)} of the ${String(played)} games ${ofAll} its realms played`;
-    const entry = list[key];
+    if (entry?.why === 'shown by its scenario') return [];
     if (entry?.why === 'cannot act') {
       if (!entry.stillHolds())
         return [`${named(key)} is listed as "cannot act" (${entry.reason}), but its rule no longer holds it back`];
-      return used ? [`${named(key)} is listed as "cannot act", but was used ${inGames}: it leaves the list`] : [];
+      if (exception && !exception.stillTheOnlyWay())
+        return [
+          `${named(key)} is listed as "cannot act" with its known exception (${exception.row}: ${exception.what}), but that is no longer the only way round its rule`,
+        ];
+      const beyond = exception ? `, beyond its known exception (${exception.row}: ${exception.what})` : '';
+      return used
+        ? [`${named(key)} is listed as "cannot act", but was used ${inGames}${beyond}: it leaves the list`]
+        : [];
     }
     if (entry) return used ? [`${named(key)} was used ${inGames}: it leaves the stand-in list (${entry.row})`] : [];
     const how = HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED[key].by;
@@ -165,7 +249,8 @@ export function theAbilitiesTheGamesFailOn(
   });
 }
 
-/** What isn't measured yet, in game terms: each entry of `list`, the stand-ins first. */
+/** What isn't measured yet, in game terms: each entry of `list`, the stand-ins first, then those shown by their
+ *  scenario, then "cannot act". */
 export function whatIsNotMeasuredYet(
   list: Partial<Record<AlignmentAbilitySlug, WhyTheGamesNeedNotShowAnAbility>> = THE_ABILITIES_THE_GAMES_NEED_NOT_SHOW,
 ): string[] {
@@ -182,7 +267,16 @@ export function whatIsNotMeasuredYet(
         : [],
     ),
     ...entries.flatMap(({ key, e }) =>
-      e.why === 'cannot act' ? [`${anAbilityInWords(key)}: cannot act, ${e.reason}`] : [],
+      e.why === 'shown by its scenario'
+        ? [`${anAbilityInWords(key)}: shown by the scenario "${e.scenario}" in every run, whatever the games show`]
+        : [],
+    ),
+    ...entries.flatMap(({ key, e }) =>
+      e.why === 'cannot act'
+        ? [
+            `${anAbilityInWords(key)}: cannot act, ${e.reason}${e.knownException ? `, but for its known exception, ${e.knownException.what} (${e.knownException.row})` : ''}`,
+          ]
+        : [],
     ),
   ];
 }

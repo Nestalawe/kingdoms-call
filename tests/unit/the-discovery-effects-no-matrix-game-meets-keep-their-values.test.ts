@@ -50,7 +50,7 @@
 //   with no realm or no list of realms; a host's lines behind the front weighted with Flanking Tactics, for a commander
 //   of a realm that holds it only. (Messenger Birds is made sure by the code: nothing reads the set it widens.)
 //   A bot sizing up a rival's host counts neither the rival's realm's Dragon Taming and Flanking Tactics nor its own
-//   (B-17i1, R-043); the rival's realm counts its own.
+//   (B-17i1, R-043), unless his realm holds the Loremaster (B-17av); the rival's realm counts its own.
 // Level 1 (unit): the runner on a staged realm, and combatVsNPC, recordBattleGraves, the to-hit chances,
 // pcCharCombatant, extraSkillBonuses and awardHpRoll called directly (on a world the engine makes from a fixed seed, or
 // a staged realm), no turn played; whether the line is written is decided before any die is drawn (a seeded stream
@@ -1671,7 +1671,8 @@ describe("the bots' strength estimates, with Dragon Taming and Flanking Tactics 
     const without = estimates(untamed.G, untamed.theCommander);
     expect(without.slice(2)).toEqual([5, ['Shieldwall Levies', 'Elder Dragons']]);
     expect(without[0]).toBeCloseTo(3.8, 9);
-    expect(without[1]).toBeCloseTo(3.8, 9);
+    // the battle estimate rounds the shortfall down, as the battle does (3.8 to 3)
+    expect(without[1]).toBe(3);
     // a commander of no realm, and a world with no list of realms, hold no discovery
     for (const [G, c] of [
       [tamed.G, { ...tamed.theCommander, player: null }],
@@ -1680,18 +1681,19 @@ describe("the bots' strength estimates, with Dragon Taming and Flanking Tactics 
       const none = estimates(G, c);
       expect(none.slice(2)).toEqual([5, ['Shieldwall Levies', 'Elder Dragons']]);
       expect(none[0]).toBeCloseTo(3.8, 9);
-      expect(none[1]).toBeCloseTo(3.8, 9);
+      expect(none[1]).toBe(3);
     }
   });
 
   test("Flanking Tactics weights a host's lines behind the front, for a commander of a realm that holds it only", () => {
     const flanking = aRealmHolding(['sd09']);
     const plain = aRealmHolding([]);
-    expect(botBattleForce(flanking.G, flanking.theCommander, aHost, 'plains', {})).toBeCloseTo(87.12, 9);
-    expect(botBattleForce(plain.G, plain.theCommander, aHost, 'plains', {})).toBeCloseTo(86.4, 9);
-    // a commander of no realm: no flank, and no kinship with a king's folk
+    // each company 8, its kin rounded as the battle rounds it: 10, then 12
+    expect(botBattleForce(flanking.G, flanking.theCommander, aHost, 'plains', {})).toBeCloseTo(90.75, 9);
+    expect(botBattleForce(plain.G, plain.theCommander, aHost, 'plains', {})).toBeCloseTo(90, 9);
+    // a commander of no realm: no flank, and no kinship with a king's folk (his own kin only: 10)
     for (const G of [flanking.G, plain.G])
-      expect(botBattleForce(G, { ...flanking.theCommander, player: null }, aHost, 'plains', {})).toBeCloseTo(72, 9);
+      expect(botBattleForce(G, { ...flanking.theCommander, player: null }, aHost, 'plains', {})).toBeCloseTo(75, 9);
   });
 
   test("a bot weighs a rival's host without the rival's realm's Dragon Taming and Flanking Tactics, and never with its own; the rival weighs his own with them (B-17i1, R-043)", () => {
