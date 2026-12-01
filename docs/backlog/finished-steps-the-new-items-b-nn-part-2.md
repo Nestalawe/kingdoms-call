@@ -13,4 +13,4 @@ B-17's rows from B-17au on; its first rows are in
 
 - B-17au: #946 A required scenario for each alignment ability the test games show only rarely
 - B-17j2: #947 The bots weigh a province by their own realm's map (a scout's target, a war's prize, a far strike, a slayer's lessons and a spy's capital, as the realm last saw them)
-- B-17h2: #PRNUM The bots plan their turn from their realm's diplomacy as it stood when the turn began
+- B-17h2: #948 The bots plan their turn from their realm's diplomacy as it stood when the turn began
