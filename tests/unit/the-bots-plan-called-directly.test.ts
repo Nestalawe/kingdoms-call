@@ -65,7 +65,9 @@
 // and by a mage (the casts stood in), and a hunter's quarry.
 // Last, a rival realm's gold and discoveries as the bot's realm knows them (B-17i1, R-043): a Thief's Grand Heist weighs
 // a treasury only from the Vaultkeeper's board, a rival host weighs the same whatever his realm's discoveries, a spy
-// goes for any enemy capital in reach; and the forecast fights a rival quarry whose realm holds none.
+// goes for any enemy capital in reach; and the forecast fights a rival quarry whose realm holds none. Unless the bot's
+// realm holds the Loremaster (B-17av): then a met rival's host weighs the discoveries its board listed (not a lead
+// pursued after it), and his spy passes over a capital whose realm the board lists with nothing his realm lacks.
 // Then a rival's heroes as the bot's realm knows them (B-17i2, R-043): a Curse's target and a quarry's rank from the
 // spied or assumed skills, the assumed copy at full health with no temper or plan, a rival commander's Druid unseen,
 // and no standings before the titles are public.
@@ -721,6 +723,28 @@ describe('The forecast: what it hands the helpers', () => {
       ),
     );
     expect(json(theRealms[0]?.['discoveries']), "the quarry's realm's own list, untouched").toEqual(json(held('sd09')));
+  });
+  test('a hunter whose realm holds the Loremaster fights a met quarry whose realm holds the discoveries its board listed (B-17av, R-043)', () => {
+    const { tc } = fresh(() => ({ bots: [1] }));
+    const G = tc['G'] as Raw;
+    const theRealms = G['players'] as Raw[];
+    const held = (id: string) => [{ id, name: id, category: 'Military', desc: '', turnDiscovered: 1 }];
+    must(theRealms[0], 'realm 0')['discoveries'] = held('sd09');
+    must(theRealms[1], 'realm 1')['discoveries'] = held('sd40');
+    G['turn'] = 6;
+    // realm 1's Sage, the world's foremost, makes it the Loremaster's; its crown has met realm 0
+    G['characters'] = [
+      ...(G['characters'] as Raw[]),
+      { ...hero(99, { player: 1, alive: true }), skills: { sage: 50 } },
+    ];
+    must(theRealms[1], 'realm 1')['_encountered'] = [0];
+    (theBotsPlan.theBotsKeepWhatTheLoremastersBoardListedAtTheTurnsEnd as unknown as Fn)({ G, turnLog: [] });
+    const [calls] = scripted(tc, hero(1, { player: 1 }), hero(2, { player: 0 }), 1, [['A', 5]]);
+    const theDiscoveriesEachHelperSaw = calls.map((c) => {
+      const theirs = ((c.args[0] as Raw)['G'] as Raw)['players'] as Raw[];
+      return json(theirs[0]?.['discoveries']);
+    });
+    expect(theDiscoveriesEachHelperSaw).toEqual(calls.map(() => json(held('sd09'))));
   });
   test('a quarry who carries a plan with tactics keeps it; the hunter never does', () => {
     const { tc } = fresh(() => ({ bots: [1] }));
