@@ -27,7 +27,7 @@ import {
   botTurnCache,
   botVisibleCharsIn,
 } from './intel.ts';
-import { botIsLoadedFleet, botSeaCap } from './war.ts';
+import { botIsLoadedFleet } from './war.ts';
 import { BOT_SPECIALIST_SKILLS } from './specialist-skills.ts';
 import {
   THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION,
@@ -74,6 +74,7 @@ import {
   botMasteryPre,
   botPickupOrder,
   botRememberedHostAt,
+  botSeaCap,
   botSlayerHasLairsToGrowInto,
   botSlayerTrainSkill,
 } from './missions.ts';
@@ -1745,7 +1746,7 @@ export function botScanTargets(
     const terrain = onTheMap.terrain,
       owner = onTheMap.owner;
     if (_pins.has(N.id)) continue; // 2026-09-29: flooded this Spring by our own mage — sea all year
-    if (terrain === 'sea' && botSeaCap(c.armies) === 'land') continue; // no shipping — can't put to sea
+    if (terrain === 'sea' && botSeaCap(c.armies, c) === 'land') continue; // no shipping — can't put to sea
     if (terrain !== 'sea' && botFleetOnly(c.armies)) continue; // 2026-09-28: bare hulls cannot step ashore
     if (owner === pi) {
       if (botIsValuable(G, N, pi)) {

@@ -333,7 +333,7 @@ const THE_ENGINES_FUNCTIONS_CALLED_BY_NAME = {
   botOwnPower: theBotsWar.botOwnPower,
   botPlanAssaults: theBotsWar.botPlanAssaults,
   botRivalPower: theBotsWar.botRivalPower,
-  botSeaCap: theBotsWar.botSeaCap,
+  botSeaCap: theBotsMissions.botSeaCap,
   botWarAssess: theBotsWar.botWarAssess,
   botWarBook: theBotsWar.botWarBook,
   botWarPrize: theBotsWar.botWarPrize,
@@ -3332,6 +3332,26 @@ describe("The war's reckoning and the assaults on what no matrix game hands them
         () => fn('botIsLoadedFleet')([null]),
       ]),
     ).toBe('["all","all",false,false]');
+  });
+  test("a bot's sea lift is the turn's: a Great Turtle's two berths, a Naval 8 admiral's doubled hulls, no illusion aboard (KD-165)", () => {
+    const company = (type: string, fields: Record<string, unknown> = {}) => ({ type, quality: 'Average', ...fields });
+    const twoLances = [company('Gilded Lances'), company('Gilded Lances')];
+    const aCaptain = { skills: { naval: 7 } };
+    const anAdmiral = { skills: { naval: 8 } };
+    expect({
+      aTurtleCarriesTwo: fn('botSeaCap')([company('Great Turtles'), ...twoLances], aCaptain),
+      aGalleonCarriesOneUnderACaptain: fn('botSeaCap')([company('Galleon Fleet'), ...twoLances], aCaptain),
+      aGalleonCarriesTwoUnderAnAdmiral: fn('botSeaCap')([company('Galleon Fleet'), ...twoLances], anAdmiral),
+      anIllusionTakesNoBerth: fn('botSeaCap')(
+        [company('Galleon Fleet'), company('Gilded Lances'), company('Gilded Lances', { _phantom: true })],
+        aCaptain,
+      ),
+    }).toEqual({
+      aTurtleCarriesTwo: 'sea',
+      aGalleonCarriesOneUnderACaptain: 'land',
+      aGalleonCarriesTwoUnderAnAdmiral: 'sea',
+      anIllusionTakesNoBerth: 'sea',
+    });
   });
   test("a realm's strength, a rival's and its war book on a world lacking its lists, its intel or its turn", () => {
     const heroOfNoUnits = { id: 1, alive: true, player: 0, location: 0 };

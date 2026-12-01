@@ -53,7 +53,7 @@ import {
   botTurnCache,
   botVisibleCharsIn,
 } from './intel.ts';
-import { botSeaCap } from './war.ts';
+import { getSeaCapability } from '../units/movement-pools.ts';
 import {
   BOT_LAIR_GO_BAND_HI,
   BOT_LAIR_REASK_GAIN,
@@ -1344,6 +1344,15 @@ export function botSpareBerths(c: Character | null | undefined) {
   );
 } // berths: a turtle's Island Back offers two
 // botLiftable (a land unit a fleet can carry) is in bots/strategy.ts.
+// Whether the column a bot's hero leads can put to sea: 'all' (empty, or only flyers and sea units), 'sea' (its hulls
+// and flyers carry every land unit) or 'land'. The turn's own answer (getSeaCapability, under its leader): a Great
+// Turtle's two berths, a Naval 8 leader's hulls carrying double, and no berth for an illusion.
+export function botSeaCap(
+  armies: Parameters<typeof getSeaCapability>[0],
+  itsLeader: Parameters<typeof getSeaCapability>[1],
+) {
+  return getSeaCapability(armies, itsLeader);
+}
 // BFS over sea hexes from `P` (a coast or a sea hex): the best landing — an enemy or unowned land province
 // beside the water that this column can beat — or an unowned sea hex to claim. Returns {moves,N} or null.
 // 2026-09-26 (Toby item 6): SEA TARGETS ARE NOW STRENGTH-GATED — before this an admiral would sail into a
@@ -1361,7 +1370,7 @@ export function botSeaStrike(
   T: TheWeightsAStrikeReads,
   maxHops: number,
 ) {
-  if (maxHops <= 0 || botSeaCap(c.armies) === 'land') return null;
+  if (maxHops <= 0 || botSeaCap(c.armies, c) === 'land') return null;
   const margin = botMarginFor(G, pi, c, T);
   const plainStr = botBattleForce(G, c, null, 'plain', undefined);
   const k = plainStr > 0 ? myStr / plainStr : 1;

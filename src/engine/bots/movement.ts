@@ -24,7 +24,7 @@ import {
   botTurnCache,
   botVisibleCharsIn,
 } from './intel.ts';
-import { botLairDir, botPlanAssaults, botSeaCap } from './war.ts';
+import { botLairDir, botPlanAssaults } from './war.ts';
 import {
   BOT_FLYING_TYPES,
   BOT_NAVAL_TYPES,
@@ -86,6 +86,7 @@ import {
   botOrphanHostOrders,
   botRitePre,
   botRunSlayerSchool,
+  botSeaCap,
   botSeaStrike,
   botSetDuelStances,
   botSignaturePre,
@@ -524,7 +525,7 @@ export function runBotMovement(
       const maxHops = Math.max(0, Math.min(reach, THE_ORDERS_A_HERO_GIVES_IN_A_SEASON - pre.length));
       // 2026-09-28: the hops a SEA-GOING column may sail — its ships set the pace, not the foot they carry.
       const seaHops =
-        armed && botSeaCap(c.armies) !== 'land'
+        armed && botSeaCap(c.armies, c) !== 'land'
           ? Math.max(
               0,
               Math.min(
@@ -1378,7 +1379,7 @@ export function runBotMovement(
       // Sept 2026 (Toby: naval): a sea-capable host with no land target sails — claim the sea, land on an enemy coast.
       {
         const ss =
-          c._botRole === 'admiral' || botSeaCap(c.armies) !== 'land'
+          c._botRole === 'admiral' || botSeaCap(c.armies, c) !== 'land'
             ? botSeaStrike(G, pi, c, P, myStr, T, Math.max(maxHops, seaHops))
             : null;
         if (ss?.moves.length) {
