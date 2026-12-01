@@ -170,11 +170,11 @@ const theRelationsOfTwoOtherRealmsTurned = ({ G }: Context, s: WhatTheRealmSees)
   }
   return any;
 };
-/** The bots' keeper of the relations as the turn began (its first diplomacy call's), from the engine's fresh modules
+/** The bots' keeper of the relations as the turn began (the bots' diplomacy call's), from the engine's fresh modules
  *  (set by the test). */
 const theEngines: { keepTheRelationsAsTheTurnBegan?: (tc: Context) => void } = {};
 /** A war without warning on the realm from each other realm not at war with it, as the turn makes one: the relations
- *  kept as the turn began (the bots' first diplomacy call), then the declaration and the pair set to war before the
+ *  kept as the turn began (the bots' diplomacy call), then the declaration and the pair set to war before the
  *  plan (none: false). The realm's report tells it of the war only at the turn's end. */
 const aWarWithoutWarningOnTheRealm = (tc: Context, s: WhatTheRealmSees) => {
   theEngines.keepTheRelationsAsTheTurnBegan?.(tc);
