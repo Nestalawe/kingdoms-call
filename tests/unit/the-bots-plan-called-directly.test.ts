@@ -1403,7 +1403,7 @@ describe('The intel and the setup on what no matrix game hands them', () => {
   });
   test("a war declared without warning on a bot this turn isn't in its plan's reads until the next turn; the declarer's own war is (B-17h2, R-043)", () => {
     // Realm 1 (Evil) declares war on realms 0 and 2 (bots) with this turn's orders, and realm 2 (Good) on realm 1; the
-    // bots' first diplomacy call runs, then the Evil war is put in force before the plan (each pair set to war, as the
+    // bots' diplomacy call runs, then the Evil war is put in force before the plan (each pair set to war, as the
     // turn does). Realms 0 and 2 learn of it only from their report at the turn's end, so their plans read the pairs as
     // the turn began (realm 2's own war, of a creed that warns, isn't in force yet); realm 1 knows its own war.
     const relations: Record<string, string> = {
@@ -1424,7 +1424,7 @@ describe('The intel and the setup on what no matrix game hands them', () => {
     diplomacy(tc);
     relations['0-1'] = war;
     relations['1-2'] = war;
-    diplomacy(tc); // the second call, after the phases, keeps the first's
+    diplomacy(tc); // the same turn's state seen again: the first keep stands
     const relation = fn('botRelationRaw');
     expect([
       relation(G, 0, 1),
@@ -1436,6 +1436,72 @@ describe('The intel and the setup on what no matrix game hands them', () => {
     // the next turn's plan reads the war, from the report of the turn it was declared in
     G.turn = 6;
     expect([relation(G, 0, 1), relation(G, 2, 1)]).toEqual([war, war]);
+  });
+  test("a rival's heroes lurking in a bot's own province are seen as at the turn's start, though the rival's war without warning has acted since (B-17h2, R-043)", () => {
+    // Realm 1 (Evil) declares war on realm 0 (a bot) without warning; the bots' diplomacy call keeps the relations, then
+    // the pair is set to war. Twenty of realm 1's heroes (Spy 5, no troops) stand in realm 0's own province, with none
+    // of realm 0's heroes there: at peace, a rival's hero on its ground is seen; at war, each would face the spotting
+    // roll (Spy 5 against the 25% floor), and most would slip by. Realm 0 learns of the war only from its report, so
+    // its plan sees all twenty.
+    const war = THE_STATES_TWO_REALMS_STAND_IN.atWar;
+    const relations: Record<string, string> = { '0-1': THE_STATES_TWO_REALMS_STAND_IN.neutral };
+    const lurkers = Array.from({ length: 20 }, (_, i) => ({
+      id: 10 + i,
+      player: 1,
+      alive: true,
+      location: 0,
+      armies: [],
+      skills: { spy: 5 },
+    }));
+    const G = {
+      turn: 5,
+      world: { cols: 1, rows: 1, provinces: [{ id: 0, row: 0, col: 0, owner: 0, terrain: 'plains', tax: 3 }] },
+      players: [{ alignment: 'Good' }, { alignment: 'Evil' }],
+      characters: lurkers,
+      relations,
+    };
+    const tc = {
+      G,
+      diploDeclarations: { 1: { 0: war } },
+      _botPlayerIdx: new Set<number>(),
+      _botEncounteredAtStart: {},
+    };
+    fn('botDiplomacyTreatsAndWarsByAlignmentTheGrudgeAndAReckoningClaim')(tc);
+    relations['0-1'] = war;
+    const seesChar = fn('botSeesChar');
+    expect(lurkers.filter((c) => seesChar(G, 0, c) !== true).map((c) => c.id)).toEqual([]);
+  });
+  test("the plan's Reckoning counts in a bot's bloc an ally of the turn's start whom a war without warning broke this turn (B-17h2, R-043)", () => {
+    // Realm 1 (a bot, Good) is allied with realm 0 (Evil) as the turn begins; realm 0 breaks the alliance into war
+    // without warning. The bots' diplomacy call keeps the relations, then the pair is set to war before the plan. Realm
+    // 1 learns of the war only from its report, so the Reckoning's call weighs its bloc with realm 0 in it; realm 2 (a
+    // bot) has no ally either way.
+    const war = THE_STATES_TWO_REALMS_STAND_IN.atWar;
+    const { tc } = fresh(() => ({ bots: [1, 2] }));
+    const G = tc['G'] as { relations: Record<string, string>; players: Raw[]; turn: number };
+    G.turn += 1; // a turn the staging's own diplomacy call hasn't kept
+    G.players.forEach((p, i) => {
+      p['alignment'] = i === 0 ? 'Evil' : 'Good';
+    });
+    G.relations = { '0-1': THE_STATES_TWO_REALMS_STAND_IN.allied };
+    tc['diploDeclarations'] = { 0: { 1: war } };
+    fn('botDiplomacyTreatsAndWarsByAlignmentTheGrudgeAndAReckoningClaim')(tc);
+    G.relations['0-1'] = war;
+    const blocs: [number, number[]][] = [];
+    standIn(PASSES, () => plan(tc), {
+      ...QUIET,
+      runBotReckoning: (world: unknown, set: unknown) => {
+        for (const pi of set as Set<number>)
+          blocs.push([
+            pi,
+            [...theReckoning.alliedBloc(world as Parameters<typeof theReckoning.alliedBloc>[0], pi)].sort(),
+          ]);
+      },
+    });
+    expect(blocs).toEqual([
+      [1, [0, 1]],
+      [2, [2]],
+    ]);
   });
   test("a realm's own ground and its memory with no units listed, a walked province with no guard or defenders listed, a spy's report with no turn", () => {
     const G = {

@@ -43,8 +43,8 @@ export function botDiplomacyTreatsAndWarsByAlignmentTheGrudgeAndAReckoningClaim(
     diploDeclarations[from] = its;
     return its;
   };
-  // the relations as the turn began, kept for the bots' plan (the first call runs before a war without warning is put
-  // in force: its victim learns of it only from its report at the turn's end, B-17h2)
+  // the relations as the turn began, kept for the bots' plan (the bots' diplomacy call runs before a war without
+  // warning is put in force: its victim learns of it only from its report at the turn's end, B-17h2)
   theBotsKeepTheRelationsAsTheTurnBegan(turnContext);
   if (safeStartLocked(G, G.turn)) return; // SAFE START: bots make no Treat or declaration before Turn SAFE_START_TURN either
   // ── BOT DIPLOMACY — ALIGNMENT DECIDES ────

@@ -1097,7 +1097,7 @@ export function botNoteLand(G: GameState, pi: number) {
 }
 // ── THE RELATIONS AS THE TURN BEGAN (B-17h2, R-043) ────
 // A war without warning (an Evil or Undead realm's) is put in force before the bots plan, but its victim learns of it
-// only at the turn's end, from its report. So the bots' first diplomacy call, which runs before that war is put in
+// only at the turn's end, from its report. So the bots' diplomacy call, which runs before that war is put in
 // force, keeps the relations as they stood when the turn began, with the turn's declarations (kept in memory, keyed
 // by the game state like the bots' intel, never saved); botRelationRaw reads a pair from them, but where the realm
 // asking (its first realm) is of a creed that wars without warning and declared war on the other this turn: it knows
@@ -1123,8 +1123,8 @@ function itsOwnWarOfTheTurnIsInForce(
     kept.declarationsOfTheTurn[a]?.[String(b)] === THE_DIPLOMACY_LADDER.aWarIsDeclaredAs
   );
 }
-/** Keeps the relations as they stand now as the turn's start for the bots' reads (once a turn: a later call keeps
- *  the first). */
+/** Keeps the relations as they stand now as the turn's start for the bots' reads, once a turn: if the same turn's
+ *  state is seen a second time, after the war without warning has acted, the first keep stands. */
 export function theBotsKeepTheRelationsAsTheTurnBegan(turnContext: {
   readonly G: Pick<GameState, 'relations' | 'turn'> & {
     readonly players?: readonly ({ readonly alignment?: string | undefined } | null | undefined)[] | undefined;
