@@ -192,7 +192,6 @@ const THE_ENGINES_FUNCTIONS_CALLED_BY_NAME = {
   botTurnCache: theBotsIntel.botTurnCache,
   botVisibleCharsIn: theBotsIntel.botVisibleCharsIn,
   markProvinceCombat: theBotsIntel.markProvinceCombat,
-  botAirReach: theBotsMissions.botAirReach,
   botAirStrike: theBotsMissions.botAirStrike,
   botAllyNear: theBotsMissions.botAllyNear,
   botConsecrateOK: theBotsMissions.botConsecrateOK,
@@ -1699,11 +1698,12 @@ describe("The strategy's helpers on what no matrix game hands them (P1-10b41)", 
             0,
           ),
         () => fn('botHomeId')(aWorld({ players: [] }), 0),
-        () => fn('botLandReach')({}, null),
-        () => fn('botLandReach')({ skills: {} }, ['Shieldwall Levies', 'Strange Levies']),
-        () => fn('botSeaReach')({}),
-        () => fn('botSeaReach')({ armies: [{ type: 'Galleon Fleet' }, null], skills: {} }),
-        () => fn('botSeaReach')({ armies: [{ type: 'Whale Cohort' }] }),
+        () => fn('botLandReach')(aWorld(), {}, null),
+        () => fn('botLandReach')(aWorld(), { skills: {} }, [{ type: 'Shieldwall Levies' }, { type: 'Strange Levies' }]),
+        // a hero with no column takes passage at the move pools' 5 (KD-519: the copy gave him no sea reach)
+        () => fn('botSeaReach')(aWorld(), {}),
+        () => fn('botSeaReach')(aWorld(), { armies: [{ type: 'Galleon Fleet' }, null], skills: {} }),
+        () => fn('botSeaReach')(aWorld(), { armies: [{ type: 'Whale Cohort' }] }),
         () => fn('botFleetOnly')(null),
         () => fn('botEmpireDiameter')({ world: { cols: 2 } }, 0),
         () => fn('botGeneralship')({}),
@@ -1721,7 +1721,7 @@ describe("The strategy's helpers on what no matrix game hands them (P1-10b41)", 
         () => fn('botMoveOrder')(9),
       ]),
     ).toBe(
-      '[false,true,true,false,true,{"leaders":[],"defenders":[],"primaryId":null,"reach":3,"want":1},{"income":0,"warFooting":false,"upkeepCap":0,"upkeep":0,"budget":-3,"recruitedByProv":{},"rumourFund":0,"warChest":0,"diag":{"gold":0,"income":0,"reserve":3,"budget0":-3,"upkeep0":0,"cap":0,"calls":0,"noTypes":0,"noKin":0,"capStop":0,"budgetStop":0,"tokens":0,"holdersIdle":0,"holdersInRecruit":0,"navCap":0,"airCap":0},"defReserve":0,"navReserve":0,"airReserve":0,"nav":null,"air":null},1,"throws TypeError",5,2,0,3,5,false,0,0,-1,0,0,20,"melee","march","naval","spy",false,false,true,{"action":"move","target":"dir:undefined","extra":"","desc":"Advance"}]',
+      '[false,true,true,false,true,{"leaders":[],"defenders":[],"primaryId":null,"reach":3,"want":1},{"income":0,"warFooting":false,"upkeepCap":0,"upkeep":0,"budget":-3,"recruitedByProv":{},"rumourFund":0,"warChest":0,"diag":{"gold":0,"income":0,"reserve":3,"budget0":-3,"upkeep0":0,"cap":0,"calls":0,"noTypes":0,"noKin":0,"capStop":0,"budgetStop":0,"tokens":0,"holdersIdle":0,"holdersInRecruit":0,"navCap":0,"airCap":0},"defReserve":0,"navReserve":0,"airReserve":0,"nav":null,"air":null},1,"throws TypeError",5,2,5,3,5,false,0,0,-1,0,0,20,"melee","march","naval","spy",false,false,true,{"action":"move","target":"dir:undefined","extra":"","desc":"Advance"}]',
     );
   });
   test("a realm's roles, its ledger and its upkeep, its defenders and its admiral, with heroes holding no list", () => {
@@ -3405,6 +3405,51 @@ describe("The bots weigh a province by their own realm's map (B-17j2, R-043)", (
     );
   });
 });
+describe('The bots plan their marches with the move pools the turn counts (KD-519)', () => {
+  const company = (type: string, fields: Record<string, unknown> = {}) => ({ type, quality: 'Average', ...fields });
+  /** A hero of no realm leading `armies`, his skills as given, alone in a world whose minor titles `held` he holds. */
+  const aHeroAndHisWorld = (armies: unknown[], skills: Record<string, number>, held: string[] = []) => {
+    const hero = { id: 7, alive: true, location: 0, skills, armies };
+    const _minorHolders = Object.fromEntries(held.map((slug) => [slug, { charId: hero.id }]));
+    return { hero, G: { characters: [hero], players: [], _minorHolders } };
+  };
+  const landReach = (armies: unknown[], skills: Record<string, number>, held: string[] = []) => {
+    const { hero, G } = aHeroAndHisWorld(armies, skills, held);
+    return fn('botLandReach')(G, hero);
+  };
+  test("a column's reach is its move pool, capped at the season's orders: the Swift's and the Sea-Wolf's points, no illusion setting the pace, a lifted host flying", () => {
+    const sea = (armies: unknown[], skills: Record<string, number>, held: string[] = []) => {
+      const { hero, G } = aHeroAndHisWorld(armies, skills, held);
+      return fn('botSeaReach')(G, hero);
+    };
+    expect({
+      leviesAtMarch3: landReach([company('Shieldwall Levies')], { march: 3 }),
+      leviesAtMarch3UnderTheSwift: landReach([company('Shieldwall Levies')], { march: 3 }, ['swift']),
+      lancesWithAnIllusionOfLevies: landReach(
+        [company('Free Lances'), company('Shieldwall Levies', { _phantom: true })],
+        {},
+      ),
+      leviesLiftedByEagles: landReach([company('Eagle Riders'), company('Shieldwall Levies')], {}),
+      lancesUnderTheSwiftStillFive: landReach([company('Free Lances')], { march: 5 }, ['swift']),
+      galleonsAtNaval1: sea([company('Galleon Fleet')], { naval: 1 }),
+      galleonsAtNaval1UnderTheSeaWolf: sea([company('Galleon Fleet')], { naval: 1 }, ['seawolf']),
+      eaglesAlone: landReach([company('Eagle Riders')], {}),
+    }).toEqual({
+      leviesAtMarch3: 3,
+      leviesAtMarch3UnderTheSwift: 4,
+      lancesWithAnIllusionOfLevies: 4,
+      leviesLiftedByEagles: 5,
+      lancesUnderTheSwiftStillFive: 5,
+      galleonsAtNaval1: 3,
+      galleonsAtNaval1UnderTheSeaWolf: 4,
+      eaglesAlone: 5,
+    });
+  });
+  test('the companies a bot is about to recruit set the pace with the column it leads', () => {
+    const { hero, G } = aHeroAndHisWorld([company('Free Lances')], { march: 3 }, ['swift']);
+    expect([fn('botLandReach')(G, hero), fn('botLandReach')(G, hero, [company('Shieldwall Levies')])]).toEqual([5, 4]);
+  });
+});
 describe("The war's reckoning and the assaults on what no matrix game hands them (P1-10b44)", () => {
   /** A world of two realms, at war, and the lists named, each other list missing; its map 2 by 1. */
   const aWorld = (lists: Record<string, unknown> = {}) => ({
@@ -3769,7 +3814,7 @@ describe('The missions on what no matrix game hands them (P1-10b45)', () => {
       results([
         () => fn('botSeaStrike')(G(admiral), 0, admiral, P0, 10, T, 3),
         () => fn('botAirStrike')(G(flyer), 0, flyer, P0, 10, T, 3),
-        () => fn('botAirReach')(flyer),
+        () => fn('botLandReach')(G(flyer), flyer),
       ]),
     ).toBe('[null,null,5]');
   });

@@ -1523,7 +1523,7 @@ export function botDefenderOrders(
   if (post && post.d > 0) {
     const reach = Math.min(
       theDefenders.theMostStepsADefenderWalksToHisPostInASeason,
-      armed ? botLandReach(c) || 1 : THE_ORDERS_A_HERO_GIVES_IN_A_SEASON, // botLandReach's own 5 for a hero with no troops
+      armed ? botLandReach(G, c) || 1 : THE_ORDERS_A_HERO_GIVES_IN_A_SEASON, // the walk of a hero with no troops: the season's orders
     );
     const path =
       botPathDirs(

@@ -9,6 +9,9 @@ import { isTheRaceTheWildsOrOneOfItsSubRaces } from '../rules-on-plain-values/wh
 import { ARMY_SPEED_MASTER, botSafeWindow, SKILL_LABELS } from '../army-tables.ts';
 import { thePriceTheRecruitOrderChargesForACompany } from '../discoveries.ts';
 import { marchSpeedBonus, navalSpeedBonus } from '../units/movement.ts';
+import { theMovePoolsOfAColumn } from '../rules-on-plain-values/the-move-pools-a-column-marches-and-sails-by-and-the-pool-a-step-spends.ts';
+import { whatARealmsDiscoveriesAddToAMarch } from '../rules/the-registry-of-discovery-effects.ts';
+import { THE_ORDERS_A_HERO_GIVES_IN_A_SEASON } from '../rules-on-plain-values/the-orders-a-hero-gives-in-a-season-and-the-hit-points-he-has-when-his-maximum-is-not-written.ts';
 import { ALIGNMENTS_P, heroHireWage } from '../rules-on-plain-values/alignments-and-a-wandering-heros-hire-wage.ts';
 import { THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY } from './the-bots-valuation-of-each-alignment-ability-keyed-by-the-ability.ts';
 import { theWageOfACompany } from '../rules-on-plain-values/the-price-of-a-company-of-a-type-and-the-wage-a-company-draws-before-its-cuts.ts';
@@ -22,7 +25,11 @@ import { hexDistP } from '../world/map-helpers.ts';
 import { actionSpellsAHeroMayCastInASchoolEachTurnWithTheCastsHisTitlesAdd } from '../rules-on-plain-values/spells-each-school-allows-a-turn-and-a-fight.ts';
 import { effSkillOf } from '../heroes/skills-and-hp.ts';
 import { skillLevel } from '../titles/perks.ts';
-import { theCastsAHerosTitlesAddInHisBestSchool } from '../rules/the-registry-of-the-minor-titles-perks.ts';
+import {
+  theCastsAHerosTitlesAddInHisBestSchool,
+  theMovePointsAHerosTitlesAddToHisPool,
+} from '../rules/the-registry-of-the-minor-titles-perks.ts';
+import type { AMinorTitlesSlug } from '../../content/the-minor-titles-their-keys-names-perks-requirements-and-how-each-holder-is-found.ts';
 import { graveServedOther } from '../heroes/charms-and-neutrals.ts';
 import { UNIT_BASE_STR, unitBaseStrength } from '../rules-on-plain-values/unit-types-and-base-strength.ts';
 import {
@@ -137,43 +144,46 @@ export function botHomeId(G: GameState, pi: number) {
   }
   return best ? best.id : null;
 }
-// Hops per turn this column can march over land (mirror of computeMovePoolMax's land branch on base
-// stats — flyers ignore March; an unarmed character walks 5). `extraTypes` lets a planner include
-// units it is about to recruit this turn.
-export function botLandReach(c: Character, extraTypes?: readonly string[] | null) {
-  const types = (asItsGuardReadsIt(c.armies) ?? [])
-    .filter((a) => asItsGuardReadsIt(a) && !BOT_SEA_ALL.has(a.type))
-    .map((a) => a.type)
-    .concat(extraTypes ?? []);
-  if (!types.length) return (asItsGuardReadsIt(c.armies) ?? []).length ? 0 : 5;
-  const ml = Math.min(Number(asItsGuardReadsIt(c.skills)?.march) || 0, 5);
-  let mn = 99;
-  types.forEach((t) => {
-    const base = (ARMY_SPEED_MASTER[t] ?? 0) || 3;
-    const sp = BOT_AERIAL_TYPES.has(t) ? base : base + Number(marchSpeedBonus(ml));
-    if (sp < mn) mn = sp;
+// The hops a column a bot's hero leads may make in a season, by land and at sea: its move pools by the turn's rule
+// (theMovePoolsOfAColumn), handed what computeMovePoolMax hands it (his March and Naval as they count, his realm's
+// discoveries, the move points his minor titles add, no illusion setting the pace), each capped at the season's
+// orders (a hop an order). The bots can't call computeMovePoolMax itself: its file sits on an import cycle with
+// bots/war.ts, so the facts are read from the world here, as botCastLimit reads a caster's. `recruits`: the companies
+// he is about to recruit this turn, which join his column and set its pace with it, as the turn's refreshMovePool
+// lowers his pool when they join (KD-519).
+function theHopsABotsColumnMayMakeInASeason(G: GameState, c: Character, recruits?: readonly Army[] | null) {
+  const companies = [...(asItsGuardReadsIt(c.armies) ?? []), ...(recruits ?? [])].filter(
+    (a) => asItsGuardReadsIt(a) && !a._phantom,
+  ); // illusions set no pace
+  const heroes = asItsGuardReadsIt(G.characters) ?? [];
+  const hisSkill = (theSkill: string) => Number(effSkillOf(c, theSkill, heroes)) || 0;
+  const hisRealm = c.player != null ? G.players[c.player] : null;
+  // the titles he holds, by the holders worked out at the turn's start (a hero of no id holds none)
+  const heHoldsTheTitle = (theTitle: AMinorTitlesSlug) =>
+    asItsGuardReadsIt(c.id) != null && G._minorHolders?.[theTitle]?.charId === c.id;
+  const pools = theMovePoolsOfAColumn({
+    companies,
+    theSpeedOfEachType: ARMY_SPEED_MASTER,
+    whatHisMarchAddsOnLand: Number(marchSpeedBonus(hisSkill('march'))),
+    whatHisNavalAddsToAShipOfTheSpeed: (base) => Number(navalSpeedBonus(base, hisSkill('naval'))),
+    whatHisRealmsDiscoveriesAddTo: hisRealm ? (a) => whatARealmsDiscoveriesAddToAMarch(hisRealm, { theUnit: a }) : null,
+    theMovePointsHisTitlesAddOnLand: theMovePointsAHerosTitlesAddToHisPool('land', heHoldsTheTitle),
+    theMovePointsHisTitlesAddAtSea: theMovePointsAHerosTitlesAddToHisPool('sea', heHoldsTheTitle),
   });
-  return Math.max(0, Math.min(5, mn));
+  return {
+    land: Math.min(THE_ORDERS_A_HERO_GIVES_IN_A_SEASON, pools.land),
+    sea: Math.min(THE_ORDERS_A_HERO_GIVES_IN_A_SEASON, pools.sea),
+  };
 }
-// 2026-09-28 (Toby: bots never take the sea): a FLEET'S reach — the slowest ship sets the pace, Naval
-// speeds it (mirrors computeMovePoolMax's sea pool). Before this a hulls-only column read botLandReach = 0
-// and every admiral who had bought his fleet held in harbour for the rest of the game.
-export function botSeaReach(c: Character) {
-  const sh = (asItsGuardReadsIt(c.armies) ?? []).filter((a) => asItsGuardReadsIt(a) && BOT_SEA_ALL.has(a.type));
-  if (!sh.length) return 0;
-  const nl = Math.min(Number(asItsGuardReadsIt(c.skills)?.naval) || 0, 5);
-  return Math.max(
-    0,
-    Math.min(
-      5,
-      Math.min(
-        ...sh.map((a) => {
-          const b = (ARMY_SPEED_MASTER[a.type] ?? 0) || 3;
-          return b + Number(navalSpeedBonus(b, nl));
-        }),
-      ),
-    ),
-  );
+/** The hops a bot's hero's column may march over land in a season (an airborne column's, its flyers' pace), with the
+ *  companies he is about to recruit. */
+export function botLandReach(G: GameState, c: Character, recruits?: readonly Army[] | null) {
+  return theHopsABotsColumnMayMakeInASeason(G, c, recruits).land;
+}
+/** The hops a bot's hero's column may sail in a season: its slowest ship's pace, as his Naval speeds it (2026-09-28,
+ *  Toby: bots never took the sea; a hulls-only column read no land reach and held in harbour). */
+export function botSeaReach(G: GameState, c: Character) {
+  return theHopsABotsColumnMayMakeInASeason(G, c).sea;
 }
 // a column of ships only (nothing that can step ashore) — it may claim or clear water, never land.
 export function botFleetOnly(armies: readonly (Army | null | undefined)[] | null | undefined) {
@@ -256,7 +266,7 @@ export function botRoles(G: GameState, pi: number): ABotRealmsRoles {
   const primary = ranked[0] ?? null;
   const reach = Math.max(
     1,
-    primary ? botLandReach(primary) || 1 : theRoles.theReachCountedForARealmWithNoGeneralToRankFirst,
+    primary ? botLandReach(G, primary) || 1 : theRoles.theReachCountedForARealmWithNoGeneralToRankFirst,
   );
   const holding = chars.filter(
     (c) =>

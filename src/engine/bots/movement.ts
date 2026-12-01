@@ -1,6 +1,7 @@
 import { invisibilityWouldHideTheHeroNow } from '../rules-on-plain-values/whether-a-heros-invisibility-hides-him-now.ts';
 import { THE_STATES_TWO_REALMS_STAND_IN } from '../../content/the-relations-between-two-realms-the-three-states-a-pair-stands-in-and-the-treat-declaration.ts';
 import { THE_HERO_ORDERS } from '../../content/the-hero-orders-their-keys-the-names-the-turn-reads-them-by-and-their-tiers.ts';
+import { THE_RACE_A_COMPANY_OR_PROVINCE_OF_NO_RACE_READS_AS } from '../../content/kingdoms-call-data.ts';
 import { THE_ALIGNMENT_ORDERS } from '../../content/alignment-abilities-their-keys-names-numbers-and-words.ts';
 import { unitBaseStrength } from '../rules-on-plain-values/unit-types-and-base-strength.ts';
 import { getFlyCapability } from '../rules-on-plain-values/units-that-fly-sail-or-can-be-carried-through-the-air.ts';
@@ -72,8 +73,6 @@ import {
   botZoneOf,
 } from './specialists.ts';
 import {
-  BOT_INFILTRATE_RANGE,
-  botAirReach,
   botAirStrike,
   botConsecrateTarget,
   botInfiltrateOrders,
@@ -393,7 +392,7 @@ export function runBotMovement(
             c,
             pre,
             _infSchool,
-            armed ? theColumns.theMostHopsACasterLeadingSkeletonsStepsToAnUndefendedProvince : BOT_INFILTRATE_RANGE,
+            armed ? theColumns.theMostHopsACasterLeadingSkeletonsStepsToAnUndefendedProvince : botLandReach(G, c),
           );
           if (_inf) {
             theTurnsOrders(G)[c.id] = _inf;
@@ -509,10 +508,15 @@ export function runBotMovement(
           }
         }
       }
-      const reach = Math.min(
-        theColumns.theMostHopsAnyHeroIsPlannedToMarchInASeason,
-        armed ? botLandReach(c, recruitTypes) : 5,
-      );
+      // the companies he is about to recruit join his column and set its pace with it (KD-519), as the Recruit order
+      // raises them here: of the province's race, Average (whether one rises to Veteran is the dice's)
+      const recruits: Army[] = recruitTypes.map((type) => ({
+        type,
+        quality: 'Average',
+        race: (P.race ?? '') || THE_RACE_A_COMPANY_OR_PROVINCE_OF_NO_RACE_READS_AS,
+        unitName: '',
+      }));
+      const reach = Math.min(theColumns.theMostHopsAnyHeroIsPlannedToMarchInASeason, botLandReach(G, c, recruits));
       if (
         P.owner === pi &&
         THE_ORDERS_A_HERO_GIVES_IN_A_SEASON - pre.length - 1 >=
@@ -530,7 +534,7 @@ export function runBotMovement(
               0,
               Math.min(
                 theColumns.theMostHopsASeaGoingColumnSailsInASeason,
-                botSeaReach(c) || reach,
+                botSeaReach(G, c) || reach,
                 THE_ORDERS_A_HERO_GIVES_IN_A_SEASON - pre.length,
               ),
             )
@@ -1126,7 +1130,7 @@ export function runBotMovement(
             T,
             Math.max(
               theColumns.theLeastHopsAnAirStrikeIsPlannedAcross,
-              Math.min(5, botAirReach(c), THE_ORDERS_A_HERO_GIVES_IN_A_SEASON - pre.length),
+              Math.min(botLandReach(G, c), THE_ORDERS_A_HERO_GIVES_IN_A_SEASON - pre.length),
             ),
           );
           if (as?.moves.length) {

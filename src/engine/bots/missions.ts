@@ -12,7 +12,7 @@ import {
 } from '../rules-on-plain-values/whether-a-race-is-the-wilds-or-one-of-its-sub-races.ts';
 import { THE_ALIGNMENT_ORDERS } from '../../content/alignment-abilities-their-keys-names-numbers-and-words.ts';
 import { aRealmOfThisCreedMayGiveTheAlignmentOrder } from '../rules-on-plain-values/the-alignment-orders-the-names-the-form-writes-and-who-may-give-each.ts';
-import { ARMY_SPEED_MASTER, SKILL_LABELS } from '../army-tables.ts';
+import { SKILL_LABELS } from '../army-tables.ts';
 import { unitBaseStrength } from '../rules-on-plain-values/unit-types-and-base-strength.ts';
 import { heroHireWage } from '../rules-on-plain-values/alignments-and-a-wandering-heros-hire-wage.ts';
 import { doARealmsDiscoveriesWaiveTheHiringBan } from '../rules/the-registry-of-discovery-effects.ts';
@@ -31,7 +31,6 @@ import { thePowerAnItemWorksWhenUsed } from '../rules/the-registry-of-magic-item
 import { effSkillOf } from '../heroes/skills-and-hp.ts';
 import { RUMOUR_COST_BY_POWER, isMithril } from '../personal-combat/helpers.ts';
 import {
-  BOT_AERIAL_TYPES,
   BOT_CARRIER_TYPES,
   BOT_DEF_BONUS,
   BOT_HEX_DIRS,
@@ -296,7 +295,6 @@ const theStrikes = THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.missionsStrikes;
 const theDuels = THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.missionsDuels;
 const theOrphanedHost = THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.missionsOrphanedHost;
 const theSlayerSchool = THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.missionsSlayerSchool;
-export const BOT_INFILTRATE_RANGE = 5; // an unarmed character's full walking reach
 export function botInfiltrateSchool(c: Character) {
   const s: Character['skills'] = asItsGuardReadsIt(c.skills) ?? {};
   const nec = Number(s.necromancy) || 0,
@@ -1306,16 +1304,8 @@ export function botSlayerHasLairsToGrowInto(G: GameState, pi: number, c: Charact
 // an at-war coast across the water). Fleets are still bought for ordinary hosts only for the old reasons.
 // botCoastalPorts and botSeaWorthTaking (does the realm want an admiral?) are in bots/strategy.ts.
 // ── FLYING GENERAL (2026-09-26, Toby item 8) ── the owned provinces that raise a humanoid flyer (the
-// only units that both fly AND carry a foot soldier), and the reach of an airborne column: the slowest
-// self-flying unit sets the pace, March never speeds flight (mirrors computeMovePoolMax's FLYING CARRY).
-// botFlyerType and botFlyerPorts are in bots/strategy.ts; botAirReach, the column's reach, is below.
-export function botAirReach(c: Character) {
-  const speeds: Readonly<Partial<Record<string, number>>> = ARMY_SPEED_MASTER;
-  const sp = theUnitsWithGapsOf(c)
-    .filter((a): a is Army => Boolean(a && BOT_AERIAL_TYPES.has(a.type)))
-    .map((a) => (speeds[a.type] ?? 0) || 3);
-  return sp.length ? Math.max(0, Math.min(5, Math.min(...sp))) : 0;
-}
+// only units that both fly AND carry a foot soldier): botFlyerType and botFlyerPorts are in bots/strategy.ts. An
+// airborne column's reach is its land pool (botLandReach, the turn's: its slowest self-flying unit's pace).
 // Nearest of `list` (owned land provinces) by path length; {X,d} or null. Unarmed walks through any land.
 export function botNearestOf(
   G: GameState,
