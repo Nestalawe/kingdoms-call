@@ -67,9 +67,12 @@ BOT-V is the foundation under all four: one door through which a bot, the script
 ## 2. Its state
 
 The requirements are agreed: a maintainer answered their questions (below): ten on 2026-11-20, the rest on
-2026-11-28 and 2026-11-29. Built: the bots' statistics, the ability count by key and the ability check, R-043's
+2026-11-28 and 2026-11-29, and the competence bar's margin, its list and the league's place on 2026-12-02. Built: the bots' statistics, the ability count by key and the ability check, R-043's
 test, the weights file under its schema with every bot file's judgement numbers in it (but the Call to Arms's tax,
-B-17aq), and the weights by alignment. Left: Run B, B-17o and the rest. The delivery plan is [B-17's group](../backlog/the-b-17-group-the-bots-improvement-machinery.md#b-17-the-bots-improvement-machinery),
+B-17aq), the weights by alignment, and Run B (the bots read only what their realm sees, as far as R-043's test
+varies it). Left: Runs C and D (a weights file a seat, the league, its report, the competence bar, the tuning tool and
+the loop proven once; then the door and Claude's tools), next in the backlog; then BOT-V1 as a tranche of its own,
+BOT-D and BOT-P. The delivery plan is [B-17's group](../backlog/the-b-17-group-the-bots-improvement-machinery.md#b-17-the-bots-improvement-machinery),
 whose heading holds the plan's decisions on order. When the last part is built, this file goes, and the architecture
 docs say what is true ([the explorations](README.md)).
 
@@ -77,7 +80,7 @@ docs say what is true ([the explorations](README.md)).
 
 | | The question | The answer (a maintainer; 2026-11-20 unless the row says otherwise) |
 |---|---|---|
-| A1 | The competence bar for each alignment | Each ability used in a set share of the games where it is available, and no alignment's win share more than a set margin below the average; the margin set after BOT-S's first run. The shares: the main orders used in at least half the games where they are available, and the battle-time abilities (Divine grace, savage fury, reign of fear, the deathless march, the Banner of Fellowship) in at least a tenth (a maintainer, 2026-11-29) |
+| A1 | The competence bar for each alignment | Each ability used in a set share of the games where it is available, and no alignment's win share more than a set margin below the average. The margin: 10 points below the average of the seven alignments' win shares, failed only when the full league is clearly (99%) sure of it; the quick league reports it but doesn't judge (a maintainer, 2026-12-02). The shares: the main orders used in at least half the games where they are available, and the battle-time abilities (Divine grace, savage fury, reign of fear, the deathless march, the Banner of Fellowship) in at least a tenth (a maintainer, 2026-11-29) |
 | A2 | An ability too rare to come up in the matrix's games | A named scenario may stand in, but the goal is bots that make the normal set of games show every ability |
 | A3 | Where "which bot plays which realm" is kept | Only in the league's set-up: the league judges a bot's change, nothing is kept in the saved game |
 | A4 | Where each alignment's flavour is written, and who writes it | A design document discusses the flavour of each alignment (BOT-D). Claude drafts each alignment's flavour from the rulebooks, the creed texts and the alignment rows, and the owner corrects it; it is needed before B-17an (a maintainer, 2026-11-28) |
@@ -203,7 +206,10 @@ league report.
 - **BOT-W4 (should).** A tuning tool searches the weights, judged by the league against the aims in order (A9), with a
   fixed search seed. It runs locally only, never in CI.
 - **BOT-W5 (must).** A tuned weights file is accepted only if it meets BOT-L4's bar for every alignment, against both
-  the bot it replaces and the recorded outside opponents (the scripted realm and BOT-C's recordings).
+  the bot it replaces and the recorded outside opponents (the scripted realm and BOT-C's recordings). A figure today's
+  bots already miss is listed with its known-defect row; a listed figure passes unless it is clearly worse than in the
+  bot it replaces, a new miss fails, and a figure that now passes leaves the list in the same pull request, so the
+  list only shrinks (a maintainer, 2026-12-02).
 - **BOT-W6 (must).** It arrives as an ordinary pull request with its league report, its balance report and a summary in
   game terms of what changed in how the bots play.
 
@@ -222,11 +228,15 @@ each aim, "clearly better", "within the noise" or "worse", with how sure it is.
 - **BOT-L3 (must).** It reports, per version and per alignment: win share, score at the Reckoning, survival to turns 10
   and 20, and BOT-S's figures; the same seeds play for both versions, and the noise rule judges each difference.
 - **BOT-L4 (must).** The competence bar (A1): a version passes when each alignment uses each available ability in the
-  set share of games, and no alignment's win share is more than the set margin below the average. The shares are A1's;
-  a maintainer sets the margin after BOT-S's first run.
+  set share of games, and no alignment's win share is more than the set margin below the average. The shares and the
+  margin are A1's: 10 points below the average of the seven alignments' win shares, a version and a mode apart. A
+  version fails the margin only when the full league is 99% sure; the quick league reports the bar, and the full
+  league judges it (a maintainer, 2026-12-02).
 - **BOT-L5 (must).** Deterministic: the same inputs give the same answer, every run and on every machine.
 - **BOT-L6 (must).** Both "normal" and "hostile" bots play; a version must meet the bar in both (A8).
-- **BOT-L7 (should).** A quick mode (fewer games) to try an idea, and a full mode for the pull request.
+- **BOT-L7 (should).** A quick mode (fewer games) to try an idea, and a full mode for the pull request. Both run
+  locally (a run or a maintainer), never in CI; a pull request that changes the bots carries the league's summary
+  (a maintainer, 2026-12-02).
 - **BOT-L8 (should).** The scripted realm and Claude's recordings (BOT-C5) can take seats, so a bot is never judged only
   against copies of itself.
 
@@ -289,8 +299,9 @@ per alignment, the shares of the bots' orders with players', naming no player, r
 - **BOT-X4 (must).** Live games change only when a bot change's backlog rows are delivered (A7), with playtester notes.
 - **BOT-X5 (must).** One concern a pull request: a move of bot code is `refactor-only`; a change in how the bots play is
   its own pull request, with its league report and "What changes in play".
-- **BOT-X6 (should).** The quick league answers in under 5 minutes on 14 cores, the full one in under 30; BOT-S adds no
-  more than a tenth to a matrix run.
+- **BOT-X6 (should).** The quick league answers in under 5 minutes on 14 cores, the full one in under 30, both on a
+  maintainer's machine, since the league never runs in CI (BOT-L7; a maintainer, 2026-12-02); BOT-S adds no more than
+  a tenth to a matrix run.
 - **BOT-X7 (must).** Every report a maintainer reads leads with its answer in game terms, then the figures.
 
 ### Out of scope
