@@ -3164,6 +3164,52 @@ describe("The bots choose where to march from their own realm's map (B-17j3, R-0
     ) as { best: { N: { id: number } } | null };
     return scan.best ? scan.best.N.id : null;
   };
+  test("a host weighs the sea beside it with its own leader's lift: two Gilded Lances on one galleon sail under Naval 8 only", () => {
+    const beside = (naval: number): Raw => ({
+      turn: 3,
+      players: [{}],
+      relations: {},
+      characters: [
+        {
+          id: 1,
+          name: 'Edric',
+          alive: true,
+          player: 0,
+          location: 0,
+          skills: { naval },
+          armies: ['Galleon Fleet', 'Gilded Lances', 'Gilded Lances'].map((type) => ({
+            type,
+            quality: 'Average',
+            race: 'Human',
+          })),
+        },
+      ],
+      world: {
+        cols: 2,
+        rows: 1,
+        provinces: [
+          { id: 0, row: 0, col: 0, owner: 0, terrain: 'plains', name: 'Hold0', tax: 1 },
+          { id: 1, row: 0, col: 1, owner: null, terrain: 'sea', name: 'Grey Water', tax: 1 },
+        ],
+      },
+    });
+    const theTarget = (G: Raw) => {
+      const scan = fn('botScanTargets')(
+        G,
+        0,
+        theHost(G),
+        theProvince(G, 0),
+        fn('botBattleForce')(G, theHost(G), null, 'plain', undefined),
+        fn('botTuning')(G, 0),
+        new Set([0]),
+      ) as { best: { N: { id: number } } | null };
+      return scan.best ? scan.best.N.id : null;
+    };
+    expect({ underACaptain: theTarget(beside(7)), underAnAdmiral: theTarget(beside(8)) }).toEqual({
+      underACaptain: null,
+      underAnAdmiral: 1,
+    });
+  });
   test('a host picks no province its realm has never seen, and picks one it remembers', () => {
     expect(theScansTarget(aRowOfFour([0, null, null, null])), 'the third never seen').toBeNull();
     const remembered = aRowOfFour([0, null, null, null], {

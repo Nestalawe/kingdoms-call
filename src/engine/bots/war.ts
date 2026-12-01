@@ -547,9 +547,7 @@ export function botPlanAssaults(G: GameState, pi: number, chars: readonly Charac
 // (a king's death triggers succession and can swing the game). hasKing also earns a slimmer attack
 // margin — bots take a little more risk to land an assassination.
 // ── NAVAL ────
-// The carrier, primal-sea, aerial and all-sea sets, and BOT_MONSTER_ARMIES, are in bots/intel.ts.
-// BOT_FLYING_TYPES, BOT_CREATURE_ARMIES and BOT_CAVALRY_TYPES are in bots/strategy.ts.
-export const BOT_LIGHT_ARMIES = new Set(KC_UNIT_CLASS.lightFoot); // the light foot (seaLiftShortfall reads it)
+export const BOT_LIGHT_ARMIES = new Set(KC_UNIT_CLASS.lightFoot); // the light foot (seaLiftShortfall reads it, until KD-580)
 // A force carrying land troops it can ferry (has fleets AND land armies) — the invasion package.
 export function botIsLoadedFleet(armies: TheUnitsAsTheNavalChecksReadThem) {
   armies = armies ?? [];
