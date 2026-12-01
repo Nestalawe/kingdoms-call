@@ -460,9 +460,10 @@ export function botTurnCache(G: object & { readonly turn?: number | undefined })
 
 // ── THE LOREMASTER'S BOARD, AS THE BOTS READ IT (B-17av, R-043) ────
 // No report tells a realm another realm's discoveries, but the Loremaster's board (and a Spy's theft): written as the
-// last turn ended, for its holder's realm alone, it lists every discovery each realm his crown has met holds. The bots'
-// plan keeps what it listed once a turn, before the bots plan (theBotsKeepWhatTheLoremastersBoardListed, in the bots'
-// plan of the turn, which asks the standings), in memory keyed by the game state like the bots' intel, never saved.
+// last turn ended, for its holder's realm alone, it lists every discovery each realm his crown has met holds. The bots
+// keep what it listed once a turn, as their diplomacy call begins (theBotsKeepWhatTheLoremastersBoardListedAtTheTurnsEnd,
+// in the bots' plan of the turn, which asks the standings; the plan asks it too, for a plan run alone), in memory keyed
+// by the game state like the bots' intel, never saved.
 /** What the Loremaster's board listed as the last turn ended: its holder's seat (none: no board), and each met rival's
  *  discoveries' ids by its seat. */
 interface WhatTheLoremastersBoardListed {
@@ -485,6 +486,10 @@ export function theBotsKeepWhatTheLoremastersBoardListed(
     theDiscoveriesOfEachMetRival,
     theRivalsAsTheBoardListedThem: new Map(),
   });
+}
+/** Whether the bots kept what the Loremaster's board listed this turn already (the first keep stands). */
+export function theBotsKeptTheLoremastersBoardThisTurn(G: object & { readonly turn?: number | undefined }) {
+  return theLoremastersBoardThisTurn.get(G)?.turn === G.turn;
 }
 /** A realm as the viewer's realm knows its discoveries (R-043): its own realm (or any, with no viewer named) as it
  *  is; a rival with only the discoveries the viewer's Loremaster's board listed of it, when the viewer's realm holds

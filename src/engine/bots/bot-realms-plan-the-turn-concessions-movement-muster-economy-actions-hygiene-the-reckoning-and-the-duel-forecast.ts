@@ -8,6 +8,7 @@ import {
   aRealmAsTheViewerKnowsItsDiscoveries,
   botTheWorldWithTheRelationsTheRealmKnows,
   theBotsKeepWhatTheLoremastersBoardListed,
+  theBotsKeptTheLoremastersBoardThisTurn,
 } from './intel.ts';
 import { computeStandings, runBotReckoning } from '../titles/reckoning.ts';
 import { TITLES_PUBLIC_FROM_TURN } from '../titles/perks.ts';
@@ -62,7 +63,9 @@ function theContextAsTheHuntersRealmKnowsTheQuarrysRealm(
   if (theirs == null || theirs === hunter.player) return turnContext;
   const held = G.players[theirs]?.discoveries ?? [];
   if (!held.length) return turnContext;
-  const known = aRealmAsTheViewerKnowsItsDiscoveries(G, theirs, hunter.player)?.discoveries ?? [];
+  // a realmless hunter knows none (the helper reads a missing viewer as "anyone's")
+  const known =
+    hunter.player == null ? [] : (aRealmAsTheViewerKnowsItsDiscoveries(G, theirs, hunter.player)?.discoveries ?? []);
   if (known.length === held.length) return turnContext;
   const knownIds = new Set(known.map((d) => d?.id));
   const players = G.players.map((pl, i) =>
@@ -74,11 +77,17 @@ function theContextAsTheHuntersRealmKnowsTheQuarrysRealm(
  *  its holder (none before the titles are public) and each realm his crown has met, with the discoveries it held. The
  *  board was written before the leads each realm's scholars pursued as this turn began (`a realm pursues one of the
  *  leads its scholars found last turn`), so the world it read is the world now without them: the holder is worked out
- *  from it, and no realm's list names them. */
-export function theBotsKeepWhatTheLoremastersBoardListedAtTheTurnsEnd(turnContext: Pick<TurnContext, 'G' | 'turnLog'>) {
+ *  from it, and no realm's list names them. Run once a turn (the first keep stands): as the bots' diplomacy call
+ *  begins, after the turn's start has settled the leads and before any bot sizes up a rival; the plan asks again, for
+ *  a plan run alone. Its limit: the holder is worked out from the world as it stands now, with only the leads pursued
+ *  taken back (the board itself is not saved). */
+export function theBotsKeepWhatTheLoremastersBoardListedAtTheTurnsEnd(
+  turnContext: Pick<TurnContext, 'G'> & { readonly turnLog?: TurnContext['turnLog'] | undefined },
+) {
   const { G, turnLog } = turnContext;
+  if (theBotsKeptTheLoremastersBoardThisTurn(G)) return;
   const theLeadsPursuedThisTurn = new Map<number, Set<string>>();
-  for (const line of turnLog) {
+  for (const line of turnLog ?? []) {
     const theRealmsSeat = line.actor;
     const fact: { readonly kind: string; readonly discoveryName?: unknown } | null | undefined = line.fact;
     if (fact?.kind !== 'a realm pursues one of the leads its scholars found last turn' || theRealmsSeat == null)

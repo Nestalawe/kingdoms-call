@@ -5521,6 +5521,41 @@ describe("A rival realm's discoveries, as the Loremaster's board tells its holde
       'the lead left out',
     ).toEqual(theFirstOnly);
   });
+  test("a third realm holds the board and has met both: realm 0 counts none of realm 1's discoveries", () => {
+    const G = aWorld({ discoveries: theTwo, theLoremasters: 1 });
+    const theRealms = G['players'] as Raw[];
+    G['players'] = [...theRealms, { alignment: 'Good', race: 'Human', discoveries: [], _encountered: [0, 1] }];
+    G['characters'] = [
+      ...(G['characters'] as Raw[]).map((c) => ({ ...c, skills: { sage: 1 } })),
+      { ...aSage(13, 2, 5), location: 1 },
+    ];
+    const N = aWorld({ discoveries: [], theLoremasters: 1 });
+    N['players'] = [
+      ...(N['players'] as Raw[]),
+      { alignment: 'Good', race: 'Human', discoveries: [], _encountered: [0, 1] },
+    ];
+    N['characters'] = [
+      ...(N['characters'] as Raw[]).map((c) => ({ ...c, skills: { sage: 1 } })),
+      { ...aSage(13, 2, 5), location: 1 },
+    ];
+    expect(asRealm0WeighsIt(G), 'realm 2 holds it').toEqual(asRealm0WeighsIt(N));
+  });
+  test("the bots' diplomacy keeps the board before it sizes up a rival: a holder's war judgement counts a met rival's discoveries", () => {
+    const theRivalsPower = (discoveries: readonly Raw[]) => {
+      const G = aWorld({ discoveries, theLoremasters: 0 });
+      // realm 1's host stands in realm 0's middle province, in sight
+      G['characters'] = [...(G['characters'] as Raw[]), { ...aCommander, alive: true, location: 1, armies: aHost }];
+      fn('botDiplomacyTreatsAndWarsByAlignmentTheGrudgeAndAReckoningClaim')({
+        G,
+        diploDeclarations: {},
+        _botPlayerIdx: new Set([0]),
+        _botEncounteredAtStart: {},
+        turnLog: [],
+      });
+      return fn('botRivalPower')(G, 0, 1);
+    };
+    expect(theRivalsPower(theTwo), 'Dragon Taming and Flanking Tactics counted').not.toEqual(theRivalsPower([]));
+  });
   test("the Loremaster's realm's spy passes over an enemy capital whose board lists nothing his realm lacks", () => {
     const theSpysPlan = (o: Parameters<typeof aWorld>[0]) => {
       const G = aWorld(o);

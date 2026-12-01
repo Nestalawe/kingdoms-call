@@ -186,7 +186,8 @@ effects are in `src/engine/rules/discoveries/`, a file per group of stages.
 nothing: it is retired ([R-140](../rulings/R-140-messenger-birds-is-retired.md)), its row marked `retired`, which
 `discEligible` refuses, so no realm is offered it. The bots' strength estimates (`botEffForce`, `botBattleForce`, `botDruidShortfall`,
 `botRecruitableTypes`) ask the battles' runners for Dragon Taming and Flanking Tactics, handed the commander's realm when it is the bot's own
-(or no viewer is named); a rival's, none (B-17i1, R-043).
+(or no viewer is named); a rival's only when the bot's realm holds the Loremaster and its crown has met him, cut to the
+discoveries the board listed (B-17av), else none (B-17i1, R-043).
 
 ## How it is checked
 

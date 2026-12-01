@@ -50,7 +50,7 @@
 //   with no realm or no list of realms; a host's lines behind the front weighted with Flanking Tactics, for a commander
 //   of a realm that holds it only. (Messenger Birds is made sure by the code: nothing reads the set it widens.)
 //   A bot sizing up a rival's host counts neither the rival's realm's Dragon Taming and Flanking Tactics nor its own
-//   (B-17i1, R-043); the rival's realm counts its own.
+//   (B-17i1, R-043), unless his realm holds the Loremaster (B-17av); the rival's realm counts its own.
 // Level 1 (unit): the runner on a staged realm, and combatVsNPC, recordBattleGraves, the to-hit chances,
 // pcCharCombatant, extraSkillBonuses and awardHpRoll called directly (on a world the engine makes from a fixed seed, or
 // a staged realm), no turn played; whether the line is written is decided before any die is drawn (a seeded stream
