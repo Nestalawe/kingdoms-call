@@ -1,17 +1,18 @@
 // The schemas of src/schemas/ against a real game (plan P1-10a1): the balance matrix's game scripted-05, played with
-// the engine's modules imported directly (no vm), its new game and the state after each of its 20 turns, and the orders
+// the engine's modules imported directly (no vm), its new game and the state after each of its turns, and the orders
 // its scripted realm sent each turn, each parsed strictly (tests/lib/strict-schema.ts: an unnamed key fails too). Then
 // three planted faults in a staged copy of a state (a field of the wrong kind, an unnamed key, a missing field) and
 // two in a payload, each refused where it was planted. Level 1 (unit): one game's states parsed, about 1 s; a static
-// test can't play a game, and a whole-game simulation isn't needed to read 21 states. The same parse over every game
-// of both matrix sets (2,687 states) is the proof in P1-10a1's PR.
+// test can't play a game, and a whole-game simulation isn't needed to read one game's states. The same parse over
+// every game of both matrix sets (2,687 states) is the proof in P1-10a1's PR.
 //
 // The types are checked too (by the compiler, which type-checks the tests): the branded ids keep a hero's id from
 // being passed as a province's.
 //
 // In full, what it checks (tests/every-test-its-level-and-what-it-checks.md gives it one line):
 // The schemas of `src/schemas/` (P1-10a1) against a real game: the balance matrix's `scripted-05`, played with the
-// engine's modules imported directly (no `vm`), its new game and the state after each of its 20 turns, and the orders
+// engine's modules imported directly (no `vm`), its new game and the state after each of its turns to its end (its game
+// over, or the last turn; some state with a hero leading companies, an item held and a title's holder), and the orders
 // its scripted realm sent each turn, each parsed strictly (`lib/strict-schema.ts`: every object `z.strictObject`, so a
 // key the schemas don't name fails too), and a payload with every field the merge reads, as the player portal writes
 // it. Planted faults in staged copies are refused where they are: a field of the wrong kind (the name repairs as text,
@@ -71,9 +72,21 @@ const played = playScripted05();
 const last = (): Obj => copyOf(played.states[played.states.length - 1] ?? {});
 
 describe("scripted-05's saved states and orders parse strictly", () => {
-  test('the game is the new world and each of its turns', () => {
-    expect(played.states.length).toBeGreaterThan(MAX_TURNS / 2);
+  test('the game is the new world and each of its turns, played to its end (its game over, or the last turn)', () => {
+    // its length is the game's own (KD-583): a play change may end it sooner, and a floor on it would rest on luck
+    expect(Boolean(played.states.at(-1)?.['gameOver']) || played.states.length === MAX_TURNS + 1).toBe(true);
     expect(played.orders.length).toBe(played.states.length - 1);
+  });
+  test("some state holds the late game's shapes the parse must meet: a hero leading companies, an item held, a title's holder", () => {
+    const heroesOf = (state: Obj) => (state['characters'] as readonly (Obj | null)[] | undefined) ?? [];
+    const aListHeld = (v: unknown) => Array.isArray(v) && v.length > 0;
+    const holdersOf = (state: Obj) =>
+      Object.values((state['_minorHolders'] as Record<string, Obj | null> | undefined) ?? {});
+    expect({
+      aHeroLeadingCompanies: played.states.some((s) => heroesOf(s).some((c) => aListHeld(c?.['armies']))),
+      anItemHeld: played.states.some((s) => heroesOf(s).some((c) => aListHeld(c?.['items']))),
+      aTitlesHolder: played.states.some((s) => holdersOf(s).some((h) => h?.['charId'] != null)),
+    }).toEqual({ aHeroLeadingCompanies: true, anItemHeld: true, aTitlesHolder: true });
   });
 
   test.for(played.states.map((s, i) => [i, s] as const))(
