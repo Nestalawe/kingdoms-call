@@ -173,6 +173,9 @@ const strongestChar = (G: TheWorld, pi: number, naval: boolean) => {
   return best > 0 ? bc : null;
 };
 
+/** The Imperial Title whose board tells its holder's realm each met rival's discoveries (the Loremaster's, below): the
+ *  bots ask it, as a player reads his board (B-17av, R-043). */
+export const THE_TITLE_WHOSE_BOARD_TELLS_ITS_HOLDER_EACH_RIVALS_DISCOVERIES: AnImperialTitlesSlug = 'lore';
 /** "turnEnd: the board a hero's Imperial Title shows of each realm's heroes and lore": the Grand Marshal's, the Sea
  *  Lord's, the Monster-Bane's, the Loremaster's and the Archmage's. */
 export const THE_BOARD_A_HEROS_IMPERIAL_TITLE_SHOWS_OF_EACH_REALMS_HEROES_AND_LORE = {

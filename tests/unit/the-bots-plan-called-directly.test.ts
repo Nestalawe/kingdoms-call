@@ -5402,6 +5402,139 @@ describe("A rival realm's gold and discoveries, as the bot's realm knows them (B
   });
 });
 
+describe("A rival realm's discoveries, as the Loremaster's board tells its holder's realm (B-17av, R-043)", () => {
+  /** Dragon Taming (a flying beast at full strength without a Druid) and Flanking Tactics (the rear lines stronger). */
+  const dragonTaming = { id: 'sd40', name: 'Dragon Taming', category: 'Military', desc: '', turnDiscovered: 3 };
+  const theTwo = [
+    dragonTaming,
+    { id: 'sd09', name: 'Flanking Tactics', category: 'Military', desc: '', turnDiscovered: 3 },
+  ];
+  const aSage = (id: number, player: number, sage: number) => ({
+    id,
+    name: `Sage${String(id)}`,
+    player,
+    alive: true,
+    location: player === 0 ? 0 : 2,
+    maxHp: 20,
+    hp: 20,
+    skills: { sage },
+  });
+  /** Realms 0 and 1 at war, realm 1 holding the discoveries given; the Loremaster realm 0's (its Sage at 5 against
+   *  realm 1's at 1) or realm 1's (the other way); realm 0's crown met realm 1 or not; at the turn given. */
+  const aWorld = (o: {
+    readonly discoveries: readonly Raw[];
+    readonly theLoremasters: 0 | 1;
+    readonly met?: boolean;
+    readonly turn?: number;
+  }): Raw => ({
+    turn: o.turn ?? 6,
+    relations: { '0-1': 'enemy' },
+    players: [
+      { gold: 40, alignment: 'Good', race: 'Human', discoveries: [], _encountered: o.met === false ? [] : [1] },
+      { alignment: 'Good', race: 'Human', homeProvinceId: 2, name: 'Hollin', discoveries: [...o.discoveries] },
+    ],
+    characters: [aSage(11, 0, o.theLoremasters === 0 ? 5 : 1), aSage(12, 1, o.theLoremasters === 1 ? 5 : 1)],
+    turnOrders: {},
+    world: {
+      cols: 3,
+      rows: 1,
+      provinces: [0, 1, 2].map((i) => ({
+        id: i,
+        row: 0,
+        col: i,
+        owner: i === 2 ? 1 : 0,
+        terrain: 'plains',
+        name: `Hold${String(i)}`,
+        tax: 1,
+      })),
+    },
+  });
+  /** The bots' plan keeps what the board listed as the last turn ended, with the turn's lines so far. */
+  const keep = (G: Raw, turnLog: readonly Raw[] = []) =>
+    (theBotsPlan.theBotsKeepWhatTheLoremastersBoardListedAtTheTurnsEnd as unknown as Fn)({ G, turnLog });
+  const aCommander = { id: 5, player: 1, race: 'Human', skills: {}, armies: [], items: [] };
+  const aHost = [
+    { type: 'Elder Dragons', race: 'Primal', quality: 'Average' },
+    ...Array.from({ length: 12 }, () => ({ type: 'Militia', quality: 'Average', race: 'Human' })),
+  ];
+  /** Realm 1's host as realm 0 weighs it: its strength and its battle strength. */
+  const asRealm0WeighsIt = (G: Raw, turnLog: readonly Raw[] = []) => {
+    keep(G, turnLog);
+    return [
+      fn('botEffForce')(G, aCommander, aHost, 0),
+      fn('botBattleForce')(G, aCommander, aHost, 'plains', { viewerPi: 0 }),
+    ];
+  };
+  const withNone = () => asRealm0WeighsIt(aWorld({ discoveries: [], theLoremasters: 0 }));
+  test("a realm that holds the Loremaster weighs a met rival's host with the discoveries its board lists", () => {
+    const withThem = asRealm0WeighsIt(aWorld({ discoveries: theTwo, theLoremasters: 0 }));
+    expect(withThem, 'Dragon Taming and Flanking Tactics counted').not.toEqual(withNone());
+  });
+  test('a realm that does not hold it, a rival its crown has not met, and the turns before the titles are public: none counted', () => {
+    expect(asRealm0WeighsIt(aWorld({ discoveries: theTwo, theLoremasters: 1 })), 'realm 1 holds it').toEqual(
+      withNone(),
+    );
+    expect(asRealm0WeighsIt(aWorld({ discoveries: theTwo, theLoremasters: 0, met: false })), 'not met').toEqual(
+      withNone(),
+    );
+    expect(asRealm0WeighsIt(aWorld({ discoveries: theTwo, theLoremasters: 0, turn: 4 })), 'at turn 4').toEqual(
+      withNone(),
+    );
+  });
+  test('a lead a rival pursued as this turn began came after the board: it is not counted', () => {
+    const theLead = {
+      actor: 1,
+      fact: {
+        kind: 'a realm pursues one of the leads its scholars found last turn',
+        discoveryName: 'Flanking Tactics',
+      },
+    };
+    const both = asRealm0WeighsIt(aWorld({ discoveries: theTwo, theLoremasters: 0 }));
+    const theFirstOnly = asRealm0WeighsIt(aWorld({ discoveries: [dragonTaming], theLoremasters: 0 }));
+    expect(theFirstOnly, 'Flanking Tactics weighs').not.toEqual(both);
+    expect(
+      asRealm0WeighsIt(aWorld({ discoveries: theTwo, theLoremasters: 0 }), [theLead]),
+      'the lead left out',
+    ).toEqual(theFirstOnly);
+  });
+  test("the Loremaster's realm's spy passes over an enemy capital whose board lists nothing his realm lacks", () => {
+    const theSpysPlan = (o: Parameters<typeof aWorld>[0]) => {
+      const G = aWorld(o);
+      const theRealms = G['players'] as Raw[];
+      must(theRealms[0], 'realm 0')['discoveries'] = [dragonTaming];
+      G['characters'] = [
+        ...(G['characters'] as Raw[]),
+        { id: 1, name: 'Wren', player: 0, alive: true, location: 0, maxHp: 20, hp: 20, skills: {}, isKing: true },
+        { id: 2, name: 'Ash', player: 0, alive: true, location: 1, maxHp: 20, hp: 20, skills: { spy: 3 } },
+        { id: 3, name: 'Corwin', player: 1, alive: true, location: 2, maxHp: 20, hp: 20, skills: {}, isKing: true },
+        ...[4, 5].map((id) => ({
+          id,
+          name: `Guard${String(id)}`,
+          player: 0,
+          alive: true,
+          location: 0,
+          maxHp: 20,
+          hp: 20,
+          skills: { tactical: 4, melee: 4 },
+        })),
+      ];
+      keep(G);
+      fn('runBotMovement')(G, new Set([0]), {});
+      return ((G['turnOrders'] as Record<number, readonly (Raw | null)[]>)[2] ?? []).map((o) => o?.['desc']);
+    };
+    expect(theSpysPlan({ discoveries: [dragonTaming], theLoremasters: 0 }), 'only what realm 0 holds').not.toContain(
+      'Spy on Hollin',
+    );
+    expect(theSpysPlan({ discoveries: theTwo, theLoremasters: 0 }), 'one realm 0 lacks').toContain('Spy on Hollin');
+    expect(theSpysPlan({ discoveries: [dragonTaming], theLoremasters: 1 }), 'realm 1 holds the board').toContain(
+      'Spy on Hollin',
+    );
+    expect(theSpysPlan({ discoveries: [dragonTaming], theLoremasters: 0, met: false }), 'not met').toContain(
+      'Spy on Hollin',
+    );
+  });
+});
+
 describe("A rival's heroes, as the bot's realm knows them (B-17i2, R-043)", () => {
   /** A world of two realms at war, the bot's realm 0 and realm 1, and the lists named; its map a row of three. */
   const aWorld = (lists: Record<string, unknown> = {}): Raw => ({

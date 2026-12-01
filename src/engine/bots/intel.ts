@@ -458,6 +458,59 @@ export function botTurnCache(G: object & { readonly turn?: number | undefined })
   return o;
 }
 
+// ── THE LOREMASTER'S BOARD, AS THE BOTS READ IT (B-17av, R-043) ────
+// No report tells a realm another realm's discoveries, but the Loremaster's board (and a Spy's theft): written as the
+// last turn ended, for its holder's realm alone, it lists every discovery each realm his crown has met holds. The bots'
+// plan keeps what it listed once a turn, before the bots plan (theBotsKeepWhatTheLoremastersBoardListed, in the bots'
+// plan of the turn, which asks the standings), in memory keyed by the game state like the bots' intel, never saved.
+/** What the Loremaster's board listed as the last turn ended: its holder's seat (none: no board), and each met rival's
+ *  discoveries' ids by its seat. */
+interface WhatTheLoremastersBoardListed {
+  readonly turn: number | undefined;
+  readonly theHolder: number | null;
+  readonly theDiscoveriesOfEachMetRival: ReadonlyMap<number, ReadonlySet<string>>;
+  /** Each rival realm as its discoveries read it, cut to the board's list (made once a turn, when first asked). */
+  readonly theRivalsAsTheBoardListedThem: Map<number, ARealmAsTheEstimatesReadIt>;
+}
+const theLoremastersBoardThisTurn = new WeakMap<object, WhatTheLoremastersBoardListed>();
+/** Keeps what the Loremaster's board listed as the last turn ended, for this turn's plan. */
+export function theBotsKeepWhatTheLoremastersBoardListed(
+  G: object & { readonly turn?: number | undefined },
+  theHolder: number | null,
+  theDiscoveriesOfEachMetRival: ReadonlyMap<number, ReadonlySet<string>>,
+) {
+  theLoremastersBoardThisTurn.set(G, {
+    turn: G.turn,
+    theHolder,
+    theDiscoveriesOfEachMetRival,
+    theRivalsAsTheBoardListedThem: new Map(),
+  });
+}
+/** A realm as the viewer's realm knows its discoveries (R-043): its own realm (or any, with no viewer named) as it
+ *  is; a rival with only the discoveries the viewer's Loremaster's board listed of it, when the viewer's realm holds
+ *  the board and its crown has met him; none otherwise (no realm, or no list kept this turn). */
+export function aRealmAsTheViewerKnowsItsDiscoveries(
+  G: TheStateAsTheEstimatesReadIt & object,
+  seat: number,
+  viewerPi: number | null | undefined,
+): ARealmAsTheEstimatesReadIt | null {
+  const theRealm = (G.players ?? [])[seat];
+  if (!theRealm) return null;
+  if (viewerPi == null || seat === viewerPi) return theRealm;
+  const kept = theLoremastersBoardThisTurn.get(G);
+  if (!kept || kept.turn !== G.turn || kept.theHolder !== viewerPi) return null;
+  const listed = kept.theDiscoveriesOfEachMetRival.get(seat);
+  if (!listed) return null;
+  const madeAlready = kept.theRivalsAsTheBoardListedThem.get(seat);
+  if (madeAlready) return madeAlready;
+  const asListed = {
+    ...theRealm,
+    discoveries: (theRealm.discoveries ?? []).filter((d) => d != null && listed.has(d.id)),
+  };
+  kept.theRivalsAsTheBoardListedThem.set(seat, asListed);
+  return asListed;
+}
+
 // ══ BOT INTEL — WHAT A BOT REALM IS ALLOWED TO KNOW ════
 // Bots plan straight off the live game state, which made them omniscient: a bot would march five
 // hops across unmapped country to hire a wandering hero standing in a HUMAN'S province no bot had
@@ -752,17 +805,18 @@ export function botSkillsFor(
 // all honoured via druIdPenaltyMult). Since plan P1-19ah the bots ask the discoveries' registry's runners, as the
 // battles do ("strength: a realm's discoveries let a beast follow without its Druid", and "… weight the lines behind
 // the front"), handed the commander's realm (none for a realmless commander).
-// B-17i1 (R-043): weighed by another realm (`viewerPi`), a rival commander's realm counts as holding no discoveries:
-// no report tells a realm another's discoveries, but the Loremaster's board and a Spy's theft; the bots count none.
+// B-17i1, B-17av (R-043): weighed by another realm (`viewerPi`), a rival commander's realm counts as holding the
+// discoveries the viewer's realm knows of it: those the Loremaster's board listed, when the viewer's realm holds it
+// (aRealmAsTheViewerKnowsItsDiscoveries, above); else none.
 /** The commander's realm as the discoveries' runners read it, as the viewer knows it: his own realm's, or any realm's
- *  when no viewer is named; none for a rival's or a realmless commander. */
+ *  when no viewer is named; a rival's as the viewer's Loremaster's board listed it; none for a realmless commander. */
 function theCommandersRealmAsTheViewerKnowsItsDiscoveries(
   G: TheStateAsTheEstimatesReadIt,
   c: ACommanderAsTheEstimatesReadHim | null | undefined,
   viewerPi: number | null | undefined,
 ) {
-  if (c?.player == null || (viewerPi != null && c.player !== viewerPi)) return null;
-  return (G.players ?? [])[c.player];
+  if (c?.player == null) return null;
+  return aRealmAsTheViewerKnowsItsDiscoveries(G, c.player, viewerPi);
 }
 // B-17i2 (R-043): weighed by another realm, a rival commander leads with his skills as the viewer's spies last told
 // them (else the assumed profile) and his items only when spied: no report shows a rival hero's Druid or his things.

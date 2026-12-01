@@ -8,6 +8,7 @@ import { getFlyCapability } from '../rules-on-plain-values/units-that-fly-sail-o
 import { heroHireWage } from '../rules-on-plain-values/alignments-and-a-wandering-heros-hire-wage.ts';
 import { doARealmsDiscoveriesWaiveTheHiringBan } from '../rules/the-registry-of-discovery-effects.ts';
 import {
+  aRealmAsTheViewerKnowsItsDiscoveries,
   BOT_AERIAL_TYPES,
   BOT_CARRIER_TYPES,
   BOT_HEX_DIRS,
@@ -807,12 +808,17 @@ export function runBotMovement(
               }
             }
             // SPY: the nearest at-war enemy capital within reach — go and rifle its archives. No report tells a realm
-            // another's discoveries, but the Loremaster's board and a Spy's theft; the bots count none (R-043, B-17i1), so
-            // any enemy capital will do.
+            // another's discoveries, but the Loremaster's board and a Spy's theft (R-043, B-17i1, B-17av): a realm that
+            // holds the Loremaster passes over a capital whose realm the board lists with nothing his realm lacks; for
+            // any other, any enemy capital will do.
             if ((Number(theSkillsOf(c).spy) || 0) >= theUnarmed.theLeastSpyLevelFromWhichAHeroGoesToSpyOnACapital) {
+              const mine = new Set((G.players[pi]?.discoveries ?? []).map((d) => d.id));
               let bestK: { hid: number; d: number; name: string } | null = null;
               for (const [j, pl] of theRealmsOf(G).entries()) {
                 if (!pl || j === pi || botRelationRaw(G, pi, j) !== THE_STATES_TWO_REALMS_STAND_IN.atWar) continue;
+                const theirsAsKnown = aRealmAsTheViewerKnowsItsDiscoveries(G, j, pi);
+                if (theirsAsKnown && !(theirsAsKnown.discoveries ?? []).some((d) => d != null && !mine.has(d.id)))
+                  continue;
                 const hid = pl.homeProvinceId;
                 // still the rival's, as the realm's own map shows its holder (R-043)
                 if (botMapAsKnown(G, pi)[hid]?.owner !== j) continue;
