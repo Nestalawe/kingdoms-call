@@ -72,8 +72,8 @@ B-17 is a group ([its heading and its rows](the-b-17-group-the-bots-improvement-
 It comes before the rest of the rulings, as a maintainer placed it on 28 November: the count's fix, B-17ap (done,
 #896), then its Run B, which runs overnight, as a maintainer answered on 30 November; its Runs C and D after the
 rulings. The maintainers' answers of 1 December place Run B's rest with the known defects its play meets. A known
-defect keeps its row in its file. Each row, and why it is there, is in its file:
-1. B-17av ([B-17's file](the-b-17-group-the-bots-improvement-machinery.md#run-b-the-bots-read-only-what-their-realm-sees))
+defect keeps its row in its file. Run B has no open row: its rows are in
+[the finished list](finished-steps-the-new-items-b-nn-part-2.md#b-17-continued).
 
 ### 2. The first rulings and known defects
 

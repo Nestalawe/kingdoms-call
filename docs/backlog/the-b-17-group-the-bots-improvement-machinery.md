@@ -55,9 +55,7 @@ play: its own pull request, with its balance report and BOT-S's figures; a row t
 B-17f's list. The maintainers' answers of 1 December place each row in
 [the top's group 1](README.md#1-b-17-the-counts-fix-then-run-b).
 
-| Id | What | Impact | Outcome | Size | Maintainer ✓ | Status | PR | Why here |
-|---|---|---|---|---|---|---|---|---|
-| B-17av | A computer realm that holds the Loremaster weighs a met rival by the discoveries its board shows, as the bots weigh a rival by the gold the Vaultkeeper's board shows (a maintainer's answer of 1 December) | Players: a computer realm holding the title plans as a player holding it could; the balance baselines move | The ground for the redesign | Small | ✓ | ⬜ | | After the bots' marches' reach (fixed by #950): a later bots row, as a maintainer's answer of 1 December asked |
+No open rows: Run B's rows are in [the finished list](finished-steps-the-new-items-b-nn-part-2.md#b-17-continued).
 
 ## After the rulings: Runs C and D, and the work by hand
 
