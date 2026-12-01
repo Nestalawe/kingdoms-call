@@ -16,6 +16,7 @@ import { THE_TITLE_WHOSE_BOARD_TELLS_ITS_HOLDER_EACH_RIVALS_DISCOVERIES } from '
 import { seaPenalty, terrainMod } from '../battle/terrain-and-unit-strength.ts';
 import { autoEncounterPlan, pcCharCombatant } from '../personal-combat/speed-encounter-plans-and-combatants.ts';
 import { resolvePersonalCombat } from '../personal-combat/resolve-personal-combat.ts';
+import { asItsGuardReadsIt } from '../rules-on-plain-values/a-guarded-value-read-as-it-is-and-a-skill-held-above-nothing.ts';
 import { aCopyMadeThroughJson } from '../rules-on-plain-values/a-copy-made-through-json-and-typed-as-its-original.ts';
 import { THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION } from './the-weights-of-the-bots-first-version-what-a-unit-of-each-kind-of-result-is-worth.ts';
 import type { CharacterId } from '../../schemas/ids-of-provinces-heroes-and-realms.ts';
@@ -96,7 +97,8 @@ export function theBotsKeepWhatTheLoremastersBoardListedAtTheTurnsEnd(
     theLeadsPursuedThisTurn.set(theRealmsSeat, theirs);
     theirs.add(String(fact.discoveryName));
   }
-  const players = G.players.map((pl) => pl);
+  // (a staged world may hold no list of realms: then no board, and no realm is read)
+  const players = [...(asItsGuardReadsIt(G.players) ?? [])];
   for (const [seat, names] of theLeadsPursuedThisTurn) {
     const pl = players[seat];
     if (pl) players[seat] = { ...pl, discoveries: (pl.discoveries ?? []).filter((d) => !names.has(d.name)) };
@@ -109,7 +111,7 @@ export function theBotsKeepWhatTheLoremastersBoardListedAtTheTurnsEnd(
     : null;
   const theDiscoveriesOfEachMetRival = new Map<number, ReadonlySet<string>>();
   if (theHolder != null)
-    for (const seat of G.players[theHolder]?._encountered ?? []) {
+    for (const seat of players[theHolder]?._encountered ?? []) {
       if (seat === theHolder) continue;
       theDiscoveriesOfEachMetRival.set(seat, new Set((players[seat]?.discoveries ?? []).map((d) => d.id)));
     }
