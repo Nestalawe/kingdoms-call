@@ -126,9 +126,11 @@ describe('the overall answer', () => {
     ),
   );
   const pairedOutOfOrder = (games: Stats[]) => games.map((_, i) => games[(i + 17) % games.length] ?? {});
-  const withMore = (games: Stats[], more: (i: number) => number) =>
+  const withMore = (games: Stats[], more: (i: number) => number): Stats[] =>
     games.map((g, i) =>
-      Object.fromEntries(Object.entries(g).map(([key, [sum, count]]) => [key, [sum + more(i), count]])),
+      Object.fromEntries(
+        Object.entries(g).map(([key, [sum, count]]): [string, [number, number]] => [key, [sum + more(i), count]]),
+      ),
     );
 
   test('set A against set B, unrelated games and no difference in the rules: no meaningful change', () => {
