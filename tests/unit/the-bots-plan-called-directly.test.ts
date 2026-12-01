@@ -3333,7 +3333,7 @@ describe("The war's reckoning and the assaults on what no matrix game hands them
       ]),
     ).toBe('["all","all",false,false]');
   });
-  test("a bot's sea lift is the turn's: a Great Turtle's two berths, a Naval 8 admiral's doubled hulls, no illusion aboard (KD-165)", () => {
+  test("a bot's sea lift is the turn's: a Great Turtle's two berths, a Naval 8 admiral's doubled hulls, no illusion aboard", () => {
     const company = (type: string, fields: Record<string, unknown> = {}) => ({ type, quality: 'Average', ...fields });
     const twoLances = [company('Gilded Lances'), company('Gilded Lances')];
     const aCaptain = { skills: { naval: 7 } };
