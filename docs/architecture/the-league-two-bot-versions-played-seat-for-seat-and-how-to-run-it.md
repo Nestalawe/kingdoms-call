@@ -108,6 +108,35 @@ maintainers' figures, in normal and in hostile games apart. The figures, their d
   reports it (its slices are too thin). `npm run league -- --from league.json` writes the report and the bar of a
   league already played, and plays no game.
 
+## The tuning tool: a better weights file proposed
+
+The tuning tool (B-17ah; BOT-W4, A9) searches the weights a run names, from a fixed seed, and proposes the best
+weights file it finds, with its league's report. It runs locally only, like the league.
+
+```sh
+npm run tune -- --weights missionsSignatureOrders.theTaxBelowWhichAProvinceOtherThanTheCapitalIsPassedOverForACallToArms,tuningOfAnAlignment.theFactorTheAssaultMarginIsTakenByWhenARealmHoldsTheAbilityThatAddsToUnifying --seed 1 --candidates 8 --out /tmp/tuned
+```
+
+- **The weights:** `--weights` takes a comma-separated list. `kind.name` is a weight of the version's own file;
+  `Good:kind.name` is one in the Good realms' overlay, and only on the eight kinds an overlay reaches (KD-594: the tool
+  refuses any other). Each weight is searched between half and one and a half times its value today (`--spread 0.3`
+  for 0.7 to 1.3), or in the range written after it (`kind.name=0..2`): a weight at 0 today needs one.
+- **The candidates:** `--candidates K` are drawn from `--seed N`: each weight anywhere in its range, a whole number
+  where today's value and the range's ends are whole, else to four decimals. The same seed draws the same candidates.
+- **The judging:** each candidate plays the quick league against today's weights (`--today newest`, or a version's
+  file); the best `--finalists F` (2 by default) play the full league (`--rounds N`), and the best of them is proposed.
+- **The aims in order (A9):** the competence bar first (a candidate that fails it ranks below every one that holds it,
+  whatever it wins; in the quick league, what the full league would fail), then the win share, then still in the game
+  at turn 20, then the Reckoning's score, each the candidate's mean over every realm it played less today's. The first
+  that differs decides.
+- **What it writes,** into `--out DIR`: `proposed-weights.json` (a version's file `npm run league` reads), its full
+  league (`league.json`, which `npm run league -- --from` reports again), the league's report with the bar
+  (`league-report.md`, the search's table first, and `league-report.json`), and `the-search.json` (each candidate's
+  values and standing in both leagues). The same options write the same files, byte for byte.
+- **The time:** a quick league takes about 0.7 minutes here and a full league about 15, so 8 candidates and 2
+  finalists take about 35 minutes. The proposal is only a proposal: the full league's answer and its bar say whether
+  it is better than today's bots.
+
 ## The files and the tests
 
 - `tools/balance/the-league-an-old-and-a-new-bot-version-played-seat-for-seat.ts`: the deals, the seats, one game's
@@ -127,3 +156,11 @@ maintainers' figures, in normal and in hostile games apart. The figures, their d
   whole games through the league's loop on the engine's modules, not the vm (so no test reaches the vm's loader): the
   newest weights against themselves even on every figure; a version planted clearly worse reported worse. It also
   covers the matrix's seats on the league's path.
+- `tools/balance/the-tuning-tool-a-seeded-search-of-the-weights-judged-by-the-league-the-aims-in-order.ts`: the
+  search over any way of playing a league; `tools/balance/tune-run.ts` the command, which plays the leagues in the vm
+  (`playTheLeaguesGamesInTheVm` in `league-run.ts`).
+- `tests/unit/the-tuning-tool-draws-the-same-candidates-from-one-seed-and-ranks-them-by-the-aims-in-order.test.ts`: the
+  weights named, the candidates drawn and the ranking, with no game played.
+- `tests/simulation/the-tuning-tool-started-twice-from-one-seed-writes-the-same-files-byte-for-byte.test.ts`: a tiny
+  search (two candidates, one deal, four turns) on the engine's modules (`lib/a-league-game-played-on-the-engines-modules.ts`,
+  the league's acceptance's too), started twice: the same files.

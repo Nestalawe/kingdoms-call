@@ -72,8 +72,8 @@ statistics, the ability count by key and the ability check, R-043's test, the we
 bot file's judgement numbers in it, the weights by alignment, Run B (the bots read only what their realm sees, as
 far as R-043's test varies it), each bot realm reading its weights through its seat, the league's set-up
 seating a weights file a bot realm, each bot realm's results in the matrix (its win, score, land held and each
-ability used at all, by mode), and the league with its report and the competence bar ([how to run it](../architecture/the-league-two-bot-versions-played-seat-for-seat-and-how-to-run-it.md)). Left: Runs C and D (the
-tuning tool and the loop proven once; then the door and Claude's tools), next in the backlog; then BOT-V1 as a
+ability used at all, by mode), the league with its report and the competence bar, and the tuning tool ([how to run them](../architecture/the-league-two-bot-versions-played-seat-for-seat-and-how-to-run-it.md)). Left: Runs C and D (the
+loop proven once; then the door and Claude's tools), next in the backlog; then BOT-V1 as a
 tranche of its own, BOT-D and BOT-P. The delivery plan is [B-17's
 group](../backlog/the-b-17-group-the-bots-improvement-machinery.md#b-17-the-bots-improvement-machinery), whose heading
 holds the plan's decisions on order. When the last part is built, this file goes, and the architecture docs say what is
@@ -207,7 +207,7 @@ league report.
 - **BOT-W2 (must).** Moving a number into the weights file is `refactor-only`: every seeded game stays the same.
 - **BOT-W3 (should).** Weights can differ by alignment, so each alignment's flavour (aim 2) is set in data.
 - **BOT-W4 (should).** A tuning tool searches the weights, judged by the league against the aims in order (A9), with a
-  fixed search seed. It runs locally only, never in CI.
+  fixed search seed. It runs locally only, never in CI. Built (B-17ah): `npm run tune`.
 - **BOT-W5 (must).** A tuned weights file is accepted only if it meets BOT-L4's bar for every alignment, against both
   the bot it replaces and the recorded outside opponents (the scripted realm and BOT-C's recordings). A figure today's
   bots already miss is listed with its known-defect row; a listed figure passes unless it is clearly worse than in the
