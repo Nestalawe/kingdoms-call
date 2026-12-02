@@ -8,7 +8,8 @@
 // It fails too if an alignment ability is used in none of the set's games and isn't on the ability check's list
 // (B-17e: the-check-that-every-alignment-ability-is-used-in-some-game.ts); not with --only, nor with KC_SITE.
 // npm run balance:update: play set A and set B and rewrite both baselines (tests/balance/baseline/), in the PR that
-// changes play.
+// changes play; then replay the committed recording of a played game (RECORDING, B-17ak2) and rewrite the hash it ends
+// on, which moves with play as the baselines do (Claude's tools: claude-turn --replay <file> --update).
 //
 // Options (after `--`): --set B (play the noise set and compare its statistics), --jobs N (games side by side; default
 // one per core), --only id,id (some games; no baseline check of the scripted cases), --out FILE (also write this run
@@ -304,7 +305,30 @@ async function main(): Promise<number> {
     if (judged === 'a game failed') return 1;
     failed = judged || failed;
   }
+  // The vm half reads src/, not KC_SITE's copy: so does the replay.
+  if (values.update && !only && !process.env['KC_SITE']) failed = theRecordingsHashRewritten() || failed;
   return failed ? 1 : 0;
+}
+
+/** The committed recording of a played game (B-17ak2), which tests/unit/engine-purity.test.ts replays to its hash. */
+const RECORDING = path.join(
+  import.meta.dirname,
+  '../../tests/balance/recordings/scripted-05-six-turns-of-the-scripted-realm-a-stand-in.json',
+);
+
+/** RECORDING replayed and its hash rewritten, in a process of its own (the replay plays in the engine's vm). True if
+ *  it fails. */
+function theRecordingsHashRewritten(): boolean {
+  const claudeTurn = path.join(import.meta.dirname, '../claudes-turns/claude-turn.ts');
+  try {
+    execFileSync(process.execPath, ['--import', 'tsx', claudeTurn, '--replay', RECORDING, '--update'], {
+      stdio: 'inherit',
+    });
+    return false;
+  } catch {
+    console.log(`The replay of ${path.relative(process.cwd(), RECORDING)} failed: its hash is not rewritten.`);
+    return true;
+  }
 }
 
 const slowest = (results: GameResult[]) => (Math.max(...results.map((r) => r.ms)) / 1000).toFixed(1);

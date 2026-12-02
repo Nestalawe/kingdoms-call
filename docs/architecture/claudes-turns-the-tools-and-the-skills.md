@@ -3,8 +3,8 @@
 The tools that let Claude (or a person) read and play a realm's turn in a seeded, made-up game, outside the site: the
 bots' improvement machinery's "Claude's turns" part (BOT-C1 to C8, in
 [its requirements](../explorations/the-bots-improvement-machinery-its-intent-its-outcome-and-its-requirements.md)).
-Each tool gets a section here as it is built. Built today: a realm's turn shown, and an orders file checked and
-played.
+Each tool gets a section here as it is built. Built today: a realm's turn shown, an orders file checked and played,
+and a played game recorded and replayed.
 
 **What every tool here keeps to.** It sees only what the realm sees (R-043): its output folder holds the realm's
 report, its view, the orders its form offers, a digest and the orders the realm itself gave, never the saved game, which stays in the tool's memory. It
@@ -104,3 +104,46 @@ played, as the portal would have sent them).
   booted form's `judge`; the turn is played by the replay's `aReplayedGame(...).playTheTurn(choices)`. Its test is a
   page test on a staged report, one planted fault of each kind
   (`tests/page/claudes-orders-file-refused-where-the-booted-form-would-refuse-it-the-rest-kept.test.ts`).
+
+## A played game: recorded turn by turn, and replayed exactly
+
+```
+npm run claude-turn -- --game scripted-05 --realm 0 --turn 5 --record /tmp/game.json --out /tmp/turn-5
+npm run claude-turn -- --game scripted-05 --realm 0 --turn 5 --orders /tmp/orders.json --record /tmp/game.json --out /tmp/turn-6
+npm run claude-turn -- --replay /tmp/game.json
+```
+
+`--record <file>` keeps the game of the realm a person plays (realm 0 of a scripted game) in one file, from turn 1 to
+the last turn played. Without `--orders` (the first line) it holds turns 1 to 4, the matrix's scripted orders; with
+`--orders` (the second line) turn 5 joins them, played on the orders file. A file that is there already must hold
+turns 1 to T - 1 of the same game, seed and realm: the replay sends its orders for those turns, and turn T is added.
+So a game is played a turn at a time, each command one turn further on.
+
+**What a recording holds** (JSON, one line a turn, so a diff shows the turns that changed):
+
+- the game's id in the matrix, its seed, the realm, and the engine's commit it was made on (said too when `src/` had
+  edits not committed);
+- for each turn: the orders the turn played, as the player portal sends them (`sent`); the choices they were built
+  from, an orders file with each hero's name beside his id (`chose`); and one line saying why (`reason`: the orders
+  file's own `reason` field, or, for a turn the matrix's scripted realm gave, which heroes it ordered and whom it
+  hunts);
+- the saved game's hash after the last turn (`savedGameHash`: its play and its words apart, as the balance matrix
+  hashes a save). The saved game itself is never written (R-043).
+
+**`--replay <file>`** makes the game again from its seed, sends the recorded orders for each turn as they were sent,
+lets the bots play as they do, and says whether it ends on the recorded hash (on the same engine it does, with nobody
+choosing). A recorded hero whose name is not his name in the replayed game is reported as a misfit: in a game that has
+drifted, his id may be another man's. `--update` rewrites the hash.
+
+- **The committed recording** (`tests/balance/recordings/scripted-05-six-turns-of-the-scripted-realm-a-stand-in.json`,
+  12.7 KB) is six turns of `scripted-05`, the scripted realm's orders, a stand-in until a game Claude plays by hand
+  (B-17am) replaces it. A case in `tests/unit/engine-purity.test.ts` replays it to its hash, and checks that with turn
+  3's orders taken out the replay ends on another hash, so the replay is sending the recorded orders, not the
+  scripted ones. It was made on a Mac; CI replays it on Linux, so the replay is the same on two machines.
+- **The hash moves with play.** An engine change that changes any seeded game changes the replay's end too, as it
+  changes the matrix's baselines: `npm run balance:update` rewrites it with them (it runs `--replay` on the committed
+  recording with `--update`), and the PR commits it. The orders are never rewritten.
+- **Its time here:** about 0.8 s to replay the six turns; 3 s for a command that records and boots the form.
+- **Its code:** the recording and its replay are
+  `a-played-game-recorded-turn-by-turn-and-replayed-exactly.ts`; the turns it keeps come from the replay's
+  `aReplayedGame`, which takes a recording's turns as its fourth argument.

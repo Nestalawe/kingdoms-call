@@ -21,7 +21,7 @@
 // (the orders file's `reason`; the matrix's scripted orders for the turns nobody gave), then the saved game's hash. A
 // file that is there already is a recording of turns 1 to T - 1: the replay sends its orders, and turn T joins it.
 // --replay plays a recording again from its seed and says whether it ends on its hash; --update rewrites the hash
-// (npm run balance:update runs it on the committed recording, RECORDING below).
+// (npm run balance:update runs it on the committed recording: tools/balance/run.ts's RECORDING).
 // Nothing else: the replay's saved state stays in memory (R-043). Local only: no database, no network, no CI job.
 // The how-to: docs/architecture/claudes-turns-the-tools-and-the-skills.md.
 import { execFileSync } from 'node:child_process';
