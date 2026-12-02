@@ -95,7 +95,7 @@ test("the schema's strict version refuses, in every kind, each name missing, eac
     const withOneMoreName = { ...theWeights, [kind]: { ...names, aWeightTheSchemaDoesNotName: 1 } };
     expect(theIssues(withOneMoreName), `${kind} with one more name`).toEqual([`${kind}: unrecognized_keys`]);
   }
-  expect(theNamesChecked, 'the names checked, every kind').toBe(577);
+  expect(theNamesChecked, 'the names checked, every kind').toBe(578);
 });
 
 test("a gold's weights are the numbers botLedger wrote before T7 and the fleets' caps before B-17s, each in its place", () => {
@@ -462,6 +462,7 @@ test("missionsInfiltration's weights are the numbers bots/missions.ts wrote inli
 
 test("missionsSignatureOrders's weights are the numbers bots/missions.ts wrote inline before B-17v, each in its place", () => {
   expect(THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.missionsSignatureOrders).toEqual({
+    theTaxBelowWhichAProvinceOtherThanTheCapitalIsPassedOverForACallToArms: 4,
     theGarrisonsThatTurnACallToArmsAway: 2,
     theWorthOfAFrontierProvinceToACallToArms: 4,
     theWorthOfTheCapitalToACallToArms: 2,

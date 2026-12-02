@@ -367,6 +367,7 @@ export const THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION = {
   },
   /** Where a Call to Arms goes, what a Broker's hire weighs and when a host makes a Blood Offering (botSignaturePre, botRitePre, bots/missions.ts). */
   missionsSignatureOrders: {
+    theTaxBelowWhichAProvinceOtherThanTheCapitalIsPassedOverForACallToArms: 4,
     theGarrisonsThatTurnACallToArmsAway: 2,
     theWorthOfAFrontierProvinceToACallToArms: 4,
     theWorthOfTheCapitalToACallToArms: 2,

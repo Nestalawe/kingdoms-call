@@ -470,7 +470,12 @@ export function botSignaturePre(
     for (const X of theProvincesOf(G)) {
       if (X?.owner !== pi || X.terrain === 'sea') continue;
       if (isTheRaceTheWildsOrOneOfItsSubRaces(asItsGuardReadsIt(X.race))) continue; // the engine falls back to GARRISON_BY_RACE_CTA
-      if ((X.tax || 0) < 4 && X.id !== botHomeId(G, pi)) continue; // Toby's garrison rule: Prosperous+ land (and the capital) only
+      // the bots' choice within the rule (the engine's Call to Arms sets no tax limit): rich land and the capital only
+      if (
+        (X.tax || 0) < theSignatureOrders.theTaxBelowWhichAProvinceOtherThanTheCapitalIsPassedOverForACallToArms &&
+        X.id !== botHomeId(G, pi)
+      )
+        continue;
       const g = (asItsGuardReadsIt(X.garrisonArmies) ?? []).length;
       if (g >= theSignatureOrders.theGarrisonsThatTurnACallToArmsAway) continue;
       const sc =

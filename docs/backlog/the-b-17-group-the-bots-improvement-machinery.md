@@ -67,13 +67,12 @@ figures. Its rows are in [the finished list](finished-steps-the-new-items-b-nn-p
 ## Runs C and D, and the work by hand: next, before the rulings
 
 [The top's group 1](README.md#1-b-17-runs-c-and-d), as a maintainer placed them on 2 December. Run C's rows come first,
-in one overnight run; KD-585 comes second, after B-17aq, and keeps its row in
+in one overnight run; KD-585 comes first, and keeps its row in
 [the bots' known defects](known-defects-the-bots-part-2.md). Run D's rows follow in a run by day, then B-17al and
 B-17am by hand.
 
 | Id | What | Impact | Outcome | Size | Maintainer ✓ | Status | PR | Why here |
 |---|---|---|---|---|---|---|---|---|
-| B-17aq | The bots' Call to Arms threshold becomes a weight: in `src/engine/bots/missions.ts` the bots send a Call to Arms only to land with tax 4 or more, or to their capital. The engine's Call to Arms has no tax rule (any land the realm owns that isn't sea or the Wilds answers), and no ruling sets one, so the 4 is the bots' judgement within the rule: a weight. The comment that calls it the maintainer's garrison rule is wrong, and goes in the same row. `refactor-only` | The maintainers: the threshold can be tuned with the other weights; no comment calls a judgement a rule | The ground for the redesign | Small | – | ⬜ | | Run C's first: B-17v and B-17w left it, read as a rule; the tuning (B-17ah) needs it as a weight |
 | B-17ad1 | Each computer realm reads the weights its seat plays: every weight a bot reads comes through one slot, set in each pass's loop over the bot realms and read live (an object's property, never a copy taken when the module loads). No seats yet, so every game reads the one weights file. `refactor-only`. After KD-585 | The maintainers: a realm can play a weights file of its own; unblocks B-17ad2 | The ground for the redesign | Small | – | ⬜ | | After KD-585: a realm's own weights must change no rule another realm reads |
 | B-17ad2 | The league's set-up seats a weights file per realm (BOT-L1, A3): the turn takes it as an optional input, parsed by the weights' schema and never saved; a matrix game names its seats. A live game passes none and reads the newest weights (A15). A tool | The maintainers: an older bot's weights can sit beside a newer one's; unblocks the league | The ground for the redesign | Small | – | ⬜ | | After B-17ad1 |
 | B-17ax | The matrix records each bot realm's result: won or not (a game not ended by turn 30 has no winner), its score at the Reckoning, its standing at turns 10 and 20, and each ability used or not, split by normal and hostile bots. A tool: new figures, no game plays differently | The maintainers: each alignment's win share, which the competence bar needs | The ground for the redesign | Small | – | ⬜ | | After B-17ad2: the league's report reads these figures |
