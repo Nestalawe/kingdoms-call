@@ -246,9 +246,11 @@ does, so every bot realm plays the newest weights. A `GameSpec`'s `seats` (`matr
 `weights` (the whole file, `TheWeightsOfABotVersionSchema`) and, if any, its `overlays` (each alignment's, by the
 overlay's schema), as plain data. The vm half (`every-realm.ts`) hands them to each turn's `resolveTurn`; the page half
 (`play.ts`) puts them on the GM page under `THE_NAME_THE_LEAGUE_HANDS_THE_PAGE_THE_SEATS_UNDER`
-(`src/ui/gm/the-name-the-league-hands-the-page-the-seats-under.ts`), and the turn's shell hands them on. `resolveTurn`
-refuses seats that don't fit their schemas before it reads the save; given seats, a bot realm that plans with none
-stops the turn. A read outside any realm's plan (the hunting rumours' lair rating, KD-585's open part) takes the
+(`src/ui/gm/the-name-the-league-hands-the-page-the-seats-under.ts`), and the turn's shell hands them on, as plain data
+only. Before it reads the save, `resolveTurn` refuses a seat whose file lacks a weight, holds a name the newest weights
+file lacks or a number that isn't finite, or whose overlay isn't under an alignment's name. So an older weights file
+that no longer fits the newest version's names is refused: the league compares files that fit the version it runs, and
+filling in or carrying over an older file is B-17ad3's. Given seats, a bot realm that plans with none stops the turn. A read outside any realm's plan (the hunting rumours' lair rating, KD-585's open part) takes the
 newest weights; so does the game's set-up (the league deals the alignments itself). Nothing is saved (A3); a live game
 hands no seats (A15).
 

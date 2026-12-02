@@ -76,6 +76,45 @@ describe('the seats the league hands a turn, read by their schemas', () => {
     );
   });
 
+  test.each([
+    [
+      'a kind no version has',
+      () => ({ ...aWeightsFile(), aKindNoVersionHas: {} }),
+      /"aKindNoVersionHas" is not a kind/,
+    ],
+    [
+      'a number that is not finite',
+      () => ({ ...aWeightsFile(), war: { ...aWeightsFile()['war'], theLowestTheBarForWarFalls: Infinity } }),
+      /war.theLowestTheBarForWarFalls is not a number/,
+    ],
+  ])('a weights file with %s is refused', (_what, weights, why) => {
+    expect(() => theSeatsOfTheBotRealmsFromWhatTheLeagueHands({ 1: { weights: weights() } })).toThrow(why);
+  });
+
+  test.each([
+    [
+      'a kind no version has',
+      { aKindNoVersionHas: {} },
+      /overlay for Good doesn't fit the schema: "aKindNoVersionHas"/,
+    ],
+    ['a name the newest file lacks', { war: { aWeightNoVersionHas: 1 } }, /war.aWeightNoVersionHas is not a weight/],
+    ['a kind that is not an object of weights', { war: 0.5 }, /war is not an object of its weights/],
+  ])('an overlay with %s is refused', (_what, overlay, why) => {
+    expect(() =>
+      theSeatsOfTheBotRealmsFromWhatTheLeagueHands({ 1: { weights: aWeightsFile(), overlays: { Good: overlay } } }),
+    ).toThrow(why);
+  });
+
+  test('an overlay under a name that is not an alignment, or a realm’s index with a leading zero, is refused', () => {
+    expect(() =>
+      theSeatsOfTheBotRealmsFromWhatTheLeagueHands({ 1: { weights: aWeightsFile(), overlays: { Goood: {} } } }),
+    ).toThrow(/realm 1's overlays name "Goood", not an alignment/);
+    expect(() => theSeatsOfTheBotRealmsFromWhatTheLeagueHands({ '01': { weights: aWeightsFile() } })).toThrow(
+      /"01", not a realm's index/,
+    );
+    expect([...theSeatsOfTheBotRealmsFromWhatTheLeagueHands({ 0: { weights: aWeightsFile() } }).keys()]).toEqual([0]);
+  });
+
   test('resolveTurn refuses seats that don’t fit before it reads the save', () => {
     expect(() => resolveTurn('not a saved game', [], 1, 1, { 1: { weights: {} } })).toThrow(/realm 1's weights/);
   });

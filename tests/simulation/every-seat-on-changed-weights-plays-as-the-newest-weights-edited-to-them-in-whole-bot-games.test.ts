@@ -1,10 +1,11 @@
 // Every seat on changed weights plays as the newest weights edited to them, in whole bot games (B-17ad2, BOT-L1): a
 // few seeded all-bot games, played three ways from the same seed on fresh modules: unchanged; every bot realm seated
 // (resolveTurn's seats, as the league hands them) on a weights file with every number changed; and no seats, with the
-// newest weights file itself edited to those numbers. The seated games and the edited games are the same, turn by turn,
-// and both differ from the unchanged ones: every weight a bot realm reads while it plans is its seat's, and no read
-// that changes play escapes the seat (a read outside it would take the unchanged newest weights in the seated games
-// only). A seated turn that leaves one bot realm with no seat stops.
+// newest weights file itself edited to those numbers. The seated games and the edited games are the same, turn by turn:
+// every weight a bot realm reads while it plans is its seat's, and no read that changes play escapes the seat (a read
+// outside it would take the unchanged newest weights in the seated games only). That both differ from the unchanged
+// games only guards against a test that passes for nothing (changes no game shows). A seated turn that leaves one bot
+// realm with no seat stops.
 // Level 3 (simulation): whether any read escapes the seat shows only in what the bots happen to do over whole games;
 // the seat module's own cases are unit/a-turn-the-league-seats-checks-each-seats-weights-and-stops-when-a-bot-realm-
 // that-plans-has-none.test.ts and B-17ad1's. On the engine's modules (lib/a-staged-turn-on-the-engines-modules.ts's
