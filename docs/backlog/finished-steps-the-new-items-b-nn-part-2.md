@@ -24,3 +24,4 @@ B-17's rows from B-17au on; its first rows are in
 - B-17af: #961 The league's report: better, no different or worse
 - B-17ag: #962 The competence bar: each alignment's bots held to the maintainers' figures
 - B-17ah: #963 The tuning tool: a better weights file proposed with its league report
+- B-17ay: #964 The Good computer realms' weights, tuned and judged by the league: no different, so unchanged
