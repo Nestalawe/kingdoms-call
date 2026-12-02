@@ -21,3 +21,4 @@ B-17's rows from B-17au on; its first rows are in
 - B-17ad2: #958 The league's set-up can seat a weights file per computer realm
 - B-17ax: #959 The test games record each computer realm's win, score and survival
 - B-17ae: #960 The league: an old and a new bot version played seat for seat
+- B-17af: #961 The league's report: better, no different or worse
