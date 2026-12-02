@@ -64,7 +64,7 @@ const gameByGame = (games: Stats[], key: string): OneStatisticGameByGame => {
   return { sums, counts };
 };
 
-const figure = ({ sums, counts }: OneStatisticGameByGame, pick: number[]): number => {
+const figure = ({ sums, counts }: OneStatisticGameByGame, pick: readonly number[]): number => {
   let sum = 0;
   let count = 0;
   for (const i of pick) {
@@ -77,26 +77,25 @@ const figure = ({ sums, counts }: OneStatisticGameByGame, pick: number[]): numbe
 
 const quantile = (sorted: number[], q: number): number => sorted[Math.round(q * (sorted.length - 1))] ?? NaN;
 
-/** The resampled sets of games (RESAMPLES of them, n games each, drawn with replacement), the same on every call. */
-function resamples(n: number): number[][] {
+/** The resampled sets of games (RESAMPLES of them, n games each, drawn with replacement), the same on every call: drawn
+ *  once a size and kept, since every figure of a run resamples the same games (the competence bar's dozens of ranges
+ *  drew them again each time). Read only. */
+const theResamplesBySize = new Map<number, readonly (readonly number[])[]>();
+function resamples(n: number): readonly (readonly number[])[] {
+  const kept = theResamplesBySize.get(n);
+  if (kept) return kept;
   const rnd = seeded(RESAMPLE_SEED);
   const all = [...Array(n).keys()];
-  return Array.from({ length: RESAMPLES }, () => all.map(() => Math.floor(rnd() * n)));
+  const drawn = Array.from({ length: RESAMPLES }, () => all.map(() => Math.floor(rnd() * n)));
+  theResamplesBySize.set(n, drawn);
+  return drawn;
 }
 
 /** One run's figure for `key` over its games, with the 95% range of the figure itself from resampling the games, and
  *  the cases behind it: how sure one side's figure is, apart from any comparison (a named scenario quotes both). */
 export function figureRange(games: Stats[], key: string): { value: number; range95: [number, number]; cases: number } {
-  const theStatistic = gameByGame(games, key);
-  const values = resamples(games.length)
-    .map((p) => figure(theStatistic, p))
-    .filter((v) => Number.isFinite(v))
-    .sort((x, y) => x - y);
-  return {
-    value: figure(theStatistic, [...games.keys()]),
-    range95: [quantile(values, 0.025), quantile(values, 0.975)],
-    cases: games.reduce((t, g) => t + valueOf(g, key)[1], 0),
-  };
+  const { value, range, cases } = theRangeOfAFigure(games, key, 0.95);
+  return { value, range95: range, cases };
 }
 
 /** The change from the base's figure `b` to the head's `hd`, judged from the resampled changes `diffs`. */
@@ -151,7 +150,7 @@ export function compareTheMeanOfStatistics(base: Stats[], head: Stats[], keys: r
   const all = [...Array(base.length).keys()];
   const ofTheBase = keys.map((k) => gameByGame(base, k));
   const ofTheHead = keys.map((k) => gameByGame(head, k));
-  const theMean = (of: OneStatisticGameByGame[], pick: number[]): number => {
+  const theMean = (of: OneStatisticGameByGame[], pick: readonly number[]): number => {
     const figures = of.map((s) => figure(s, pick)).filter((v) => Number.isFinite(v));
     return figures.length ? figures.reduce((t, v) => t + v, 0) / figures.length : NaN;
   };
@@ -177,7 +176,7 @@ export function theRangeOfAFigureLessTheMeanOfFigures(
   if (!cases) return { value: NaN, range: [NaN, NaN], cases };
   const one = gameByGame(games, key);
   const all = keys.map((k) => gameByGame(games, k));
-  const lessTheMean = (pick: number[]): number => {
+  const lessTheMean = (pick: readonly number[]): number => {
     const figures = all.map((s) => figure(s, pick)).filter((v) => Number.isFinite(v));
     return figures.length ? figure(one, pick) - figures.reduce((t, v) => t + v, 0) / figures.length : NaN;
   };
@@ -193,14 +192,13 @@ export function theRangeOfAFigureLessTheMeanOfFigures(
 }
 
 /** One run's figure for `key` with its range at `sure` (0.99: the middle 99% of the resampled figures) from resampling
- *  the games (B-17ba: an ability's share of its alignment's games, in one version's games, against its bar). */
+ *  the games (figureRange's at 95%; B-17ba: an ability's share of its alignment's games against its bar, at 99%). */
 export function theRangeOfAFigure(
   games: Stats[],
   key: string,
   sure: number,
 ): { value: number; range: [number, number]; cases: number } {
   const cases = theCasesOf(games, key);
-  if (!cases) return { value: NaN, range: [NaN, NaN], cases };
   const one = gameByGame(games, key);
   const values = resamples(games.length)
     .map((pick) => figure(one, pick))

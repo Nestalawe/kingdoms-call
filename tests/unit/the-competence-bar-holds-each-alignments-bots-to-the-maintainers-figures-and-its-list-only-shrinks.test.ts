@@ -41,7 +41,7 @@ import {
   eachVersionsFiguresByDeal,
   theLeaguesReport,
 } from '../../tools/balance/the-leagues-report-each-figure-judged-better-no-different-or-worse.ts';
-import { theRangeOfAFigureLessTheMeanOfFigures } from '../../tools/balance/paired.ts';
+import { theRangeOfAFigure, theRangeOfAFigureLessTheMeanOfFigures } from '../../tools/balance/paired.ts';
 import {
   ABILITY_USED_AT_ALL,
   THE_ABILITY_KEYS,
@@ -159,8 +159,9 @@ describe('the competence bar', () => {
     expect(aShareAgainstItsBar({ range: [0.38, 0.49], cases: 100 }, 0.5)).toBe('fails');
     expect(aShareAgainstItsBar({ range: [0.38, 0.5], cases: 100 }, 0.5)).toBe('passes');
     expect(aShareAgainstItsBar({ range: [0.5, 0.6], cases: 100 }, 0.5)).toBe('passes');
-    expect(aListedFigureLeavesTheList([0.5, 0.6], 0.5)).toBe(true);
-    expect(aListedFigureLeavesTheList([0.49, 0.6], 0.5)).toBe(false);
+    expect(aListedFigureLeavesTheList({ range: [0.5, 0.6], cases: 100 }, 0.5)).toBe(true);
+    expect(aListedFigureLeavesTheList({ range: [0.49, 0.6], cases: 100 }, 0.5)).toBe(false);
+    expect(aListedFigureLeavesTheList({ range: [0.6, 0.7], cases: 5 }, 0.5)).toBe(false);
     expect(aShareAgainstItsBar({ range: [0, 0.01], cases: 5 }, 0.1)).toBe('too few to tell');
   });
 
@@ -178,6 +179,23 @@ describe('the competence bar', () => {
     const broker = at49.abilities.find((a) => a.ability === 'broker' && a.mode === 'normal');
     expect(broker?.range[0]).toBeLessThan(0.49);
     expect(broker?.range[1]).toBeGreaterThanOrEqual(0.5);
+  });
+
+  test("a main order whose share's 95% range lies below a half but whose 99% range reaches it passes: the bar reads the figures' 99%", () => {
+    // in 34 of the 100 normal games (17 deals of 50): the 95% range about 22 to 48 in 100, the 99% about 18 to 52
+    const bar = theBarOf({ old: {}, new: { broker: inNormalGames(34) } });
+    const broker = bar.abilities.find((a) => a.ability === 'broker' && a.mode === 'normal');
+    const byDeal = eachVersionsFiguresByDeal(theMadeUpLeague({ old: {}, new: { broker: inNormalGames(34) } })).new;
+    const at95 = theRangeOfAFigure(
+      byDeal,
+      `${ABILITY_USED_AT_ALL}broker | by alignment and mode: Neutral, normal`,
+      0.95,
+    );
+    expect(at95.range[1]).toBeLessThan(0.5);
+    expect(broker?.range[0]).toBeLessThan(at95.range[0]);
+    expect(broker?.range[1]).toBeGreaterThanOrEqual(0.5);
+    expect(broker?.judgement).toBe('passes');
+    expect(bar.failures).toEqual([]);
   });
 
   test("a battle-time ability whose share's whole 99% range lies below a tenth fails; one in 9 of 100 passes", () => {
@@ -283,7 +301,9 @@ describe('the competence bar', () => {
   test('an ability below its bar in hostile games only fails there, and its normal games pass', () => {
     const bar = theBarOf({ old: {}, new: { 'savage-fury': (j, mode) => mode === 'normal' || j < 2 } });
     expect(bar.failures).toEqual([
-      expect.stringMatching(/^savage fury \(the Evil bots, hostile games\): used in 2 of 100 games.*below its bar/),
+      expect.stringMatching(
+        /^savage fury \(the Evil bots, hostile games\): used in 2 of 100 games.*: clearly below its bar\.$/,
+      ),
     ]);
   });
 });
