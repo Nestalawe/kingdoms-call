@@ -144,12 +144,11 @@ npm run tune -- --weights missionsSignatureOrders.theTaxBelowWhichAProvinceOther
 - **The time:** a quick league takes about 0.7 minutes here and a full league about 15, so 8 candidates and 2
   finalists take about 35 minutes. The proposal is only a proposal: the full league's answer and its bar say whether
   it is better than today's bots.
-- **When a proposal lands** (a maintainer's answer of 2 December): only when the full league's answer against today's
-  weights is "better", no alignment's figure is worse and the bar holds; a "mixed" or "no different" answer leaves the
-  weights file as it is. The first search (B-17ay: the Good realms' Call to Arms threshold and Banner assault factor,
-  seed 20261202, 36 minutes) proposed 5 and 1.3384; the full league judged it "no different", so it did not land. Its
-  two finalists had won 8 more Good games in 100 than today's bots in the quick league, and none more in the full: rank
-  by the quick league, judge by the full.
+- **When a proposal lands:** when the full league's answer against today's weights is "better" and the bar holds (a
+  maintainer's answer of 2 December; the requirement is
+  [BOT-W5](../explorations/the-bots-improvement-machinery-its-intent-its-outcome-and-its-requirements.md#bot-w-the-bots-judgement-as-weights-and-tuning)).
+  The quick league orders the candidates; only the full league calls a result: its 112 games misread a win share by
+  several points.
 
 ## The files and the tests
 

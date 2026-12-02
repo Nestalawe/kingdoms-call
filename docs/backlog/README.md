@@ -70,10 +70,10 @@ B-01 (the rulings audit) and P1-21x are in the finished lists. B-17's Run A is d
 
 B-17 is a group ([its heading and its rows](the-b-17-group-the-bots-improvement-machinery.md#b-17-the-bots-improvement-machinery)).
 Its Run B is done too: its rows are in [the finished list](finished-steps-the-new-items-b-nn-part-2.md#b-17-continued).
-Its Runs C and D come next, in [B-17's file](the-b-17-group-the-bots-improvement-machinery.md#runs-c-and-d-and-the-work-by-hand-next-before-the-rulings)
-in this order: KD-585, B-17ax, B-17ae, B-17af, B-17ag, B-17ah and B-17ay (one overnight run,
-the loop), then B-17o2, B-17aj, B-17ak1, B-17ak2 and B-17ai (a run by day), then B-17al and B-17am by hand
-with a maintainer. KD-585 keeps its row in [the bots' known defects](known-defects-the-bots-part-2.md).
+Its Run C (the loop) is done, but KD-585's open part, which waits on a maintainer's answer and keeps its row in
+[the bots' known defects](known-defects-the-bots-part-2.md). Run D comes next, in [B-17's file](the-b-17-group-the-bots-improvement-machinery.md#runs-c-and-d-and-the-work-by-hand-next-before-the-rulings),
+in this order: B-17o2, B-17aj, B-17ak1, B-17ak2 and B-17ai (a run by day), then B-17al and B-17am by hand
+with a maintainer.
 
 **Why here** (a maintainer's answer of 2 December): the machinery is finished end to end before the rulings and the
 known defects, so that a bot change gets a verdict on the same seeds before the bots are changed further. The known
