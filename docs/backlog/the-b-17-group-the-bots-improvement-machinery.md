@@ -19,7 +19,7 @@ redesign. Its plan (27 November) is in B-17a's pull request, #868; its decisions
   B-17ap is done too (#896), and so is Run B (B-17g to B-17k3, overnight, as a maintainer answered on 30 November).
   Next, before the rulings and the known defects, Runs C and D, until the machinery works end to end: the known
   defects wait, and a row that meets one reports it, unless it can't be built without it (a maintainer's answer of
-  2 December). Runs C and D are two runs: one overnight (B-17aq, KD-585, B-17ad1 to B-17ay, the loop), then one by
+  2 December). Runs C and D are two runs: one overnight (KD-585, B-17ad1 to B-17ay, the loop), then one by
   day (B-17o1 to B-17ai, the door and the outside opponents); B-17al and B-17am are done by hand in a session with a
   maintainer; BOT-D and B-17an come after the tranche (a maintainer's answer of 2 December).
 - **Each alignment ability's bot valuation lives in the bots,** in one table keyed by the ability (BOT-V5): content
