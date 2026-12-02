@@ -9,7 +9,6 @@
 // values only (src/engine/rules-on-plain-values/).
 import { asItsGuardReadsIt } from './a-guarded-value-read-as-it-is-and-a-skill-held-above-nothing.ts';
 
-/** What each level of a fighting skill adds to a hero's rating against a lair, as the hunting rumours save it. */
 /** A hero as the rating reads him: his most hit points, his skills and the items he carries. */
 export interface AHeroAsTheLairRatingReadsHim {
   readonly maxHp: number;
@@ -24,6 +23,7 @@ export interface AHeroAsTheLairRatingReadsHim {
   readonly items?: readonly unknown[] | null;
 }
 
+/** What each level of a fighting skill adds to a hero's rating against a lair, as the hunting rumours save it. */
 export const WHAT_EACH_LEVEL_OF_A_SKILL_ADDS_TO_A_HEROS_RATING_AGAINST_A_LAIR = {
   melee: 6,
   tactical: 3,

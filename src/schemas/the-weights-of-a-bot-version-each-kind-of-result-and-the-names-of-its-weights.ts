@@ -1022,13 +1022,14 @@ const TheWeightsOfStrategyReachSchema = z.object({
 
 /** What each of a hero's skills adds to his rating against a guardian, as the bots judge it (botCanBeatGuardian, bots/spellcraft.ts); the rating the hunting rumours save is the rule's own (a maintainer's answer of 3 December). */
 const TheWeightsOfStrategyLairRatingSchema = z.object({
-  /** Each level of Melee adds this to a hero's rating against a lair. */
+  /** Each level of Melee adds this to a hero's rating against a guardian, as the bots judge it. */
   whatEachLevelOfMeleeAddsToAHeroesLairRating: z.number(),
-  /** Each level of Tactical adds this to a hero's rating against a lair. */
+  /** Each level of Tactical adds this to a hero's rating against a guardian, as the bots judge it. */
   whatEachLevelOfTacticalAddsToAHeroesLairRating: z.number(),
-  /** Each level of Archery adds this to a hero's rating against a lair. */
+  /** Each level of Archery adds this to a hero's rating against a guardian, as the bots judge it. */
   whatEachLevelOfArcheryAddsToAHeroesLairRating: z.number(),
-  /** Each level of Elemental, Necromancy and Psychic taken together adds this to a hero's rating against a lair. */
+  /** Each level of Elemental, Necromancy and Psychic taken together adds this to a hero's rating against a guardian,
+   *  as the bots judge it. */
   whatEachLevelOfElementalNecromancyAndPsychicAddsToAHeroesLairRating: z.number(),
 });
 
