@@ -69,8 +69,9 @@ BOT-V is the foundation under all four: one door through which a bot, the script
 The requirements are agreed: a maintainer answered their questions (below): ten on 2026-11-20, the rest on 2026-11-28
 and 2026-11-29, and the competence bar's margin, its list and the league's place on 2026-12-02. Built: the bots'
 statistics, the ability count by key and the ability check, R-043's test, the weights file under its schema with every
-bot file's judgement numbers in it, the weights by alignment, and Run B (the bots read only what their realm sees, as
-far as R-043's test varies it). Left: Runs C and D (a weights file a seat, the league, its report, the competence bar,
+bot file's judgement numbers in it, the weights by alignment, Run B (the bots read only what their realm sees, as
+far as R-043's test varies it), and each bot realm reading its weights through its seat (no seats set yet). Left:
+Runs C and D (the league's set-up seating a weights file a realm, the league, its report, the competence bar,
 the tuning tool and the loop proven once; then the door and Claude's tools), next in the backlog; then BOT-V1 as a
 tranche of its own, BOT-D and BOT-P. The delivery plan is [B-17's
 group](../backlog/the-b-17-group-the-bots-improvement-machinery.md#b-17-the-bots-improvement-machinery), whose heading

@@ -17,3 +17,4 @@ B-17's rows from B-17au on; its first rows are in
 - B-17av: #951 A computer realm that holds the Loremaster weighs a met rival by the discoveries it sees
 - B-17aw: #953 B-17's Runs C and D come next, before the rulings; the machinery's answers into their homes
 - B-17aq: #954 The bots' Call to Arms threshold becomes a weight
+- B-17ad1: #957 Each computer realm reads the weights its seat plays
