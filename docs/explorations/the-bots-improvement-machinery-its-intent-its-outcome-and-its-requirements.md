@@ -72,7 +72,7 @@ statistics, the ability count by key and the ability check, R-043's test, the we
 bot file's judgement numbers in it, the weights by alignment, Run B (the bots read only what their realm sees, as
 far as R-043's test varies it), each bot realm reading its weights through its seat, the league's set-up
 seating a weights file a bot realm, each bot realm's results in the matrix (its win, score, land held and each
-ability used at all, by mode), and the league ([how to run it](../architecture/the-league-two-bot-versions-played-seat-for-seat-and-how-to-run-it.md)). Left: Runs C and D (the league's report, the competence bar,
+ability used at all, by mode), and the league with its report ([how to run it](../architecture/the-league-two-bot-versions-played-seat-for-seat-and-how-to-run-it.md)). Left: Runs C and D (the competence bar,
 the tuning tool and the loop proven once; then the door and Claude's tools), next in the backlog; then BOT-V1 as a
 tranche of its own, BOT-D and BOT-P. The delivery plan is [B-17's
 group](../backlog/the-b-17-group-the-bots-improvement-machinery.md#b-17-the-bots-improvement-machinery), whose heading

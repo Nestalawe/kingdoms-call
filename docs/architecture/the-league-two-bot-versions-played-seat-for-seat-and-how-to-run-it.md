@@ -65,14 +65,38 @@ at all) and the count of each ability's use, each by alignment, by race and by a
 of the version (`| every realm`). A game in the vm writes no telemetry rows, so each turn's rows are built from its
 saved state (`theRowsOfAStateAsTheResultsReadThem`).
 
-The league gives figures, not a verdict: judging them under the noise rule is the league's report's (B-17af). One
-alignment's win share needs about 2,000 games to show 5 points; the quick league shows about 9 points overall.
+## The report: better, no different or worse
+
+Beside its file the league writes its report (B-17af; BOT-L3): `league-report.md` for a pull request, and the same as
+`league-report.json`, for `--out league.json`. The console prints the report's answer.
+
+- **The figures:** for each version, alignment and mode (both modes together, normal, hostile), the win share, the
+  Reckoning's score, still in the game and holding land at turns 10 and 20, and each ability's figures (used at all,
+  its uses, its stand-in). For the results, also the seven alignments' average, a version and a mode apart: each
+  alignment counts alike, however many realms it had.
+- **The judgement:** the noise rule (`compareRuns` in `tools/balance/paired.ts`), paired deal by deal: a deal's two
+  games share their seed, so each deal gives each version one sum, and the resampling draws whole deals. More is
+  better in every figure, so a change whose 99% range leaves out zero is "clearly better" or "worse"; anything less is
+  "within the noise"; too few cases, "too few to tell". "How sure" gives the range that leaves out zero and how often
+  chance alone would move the figure that far.
+- **The answer, first:** from the headline figures only (each alignment's win share and Reckoning's score, and their
+  averages, both modes together), each held to a bar raised for their number, as the balance check's overall answer
+  is: "better", "worse", "better on some figures, worse on others", or "no different". Then a line an alignment in
+  game terms ("the new Good bots win 14 games in 100, the old 9: clearly better"), each with the share of its games no
+  one won, then every figure in a table.
+
+A version against itself is "no different", every figure exactly 0. One alignment's win share needs about 2,000 games
+to show 5 points; the quick league shows about 9 points overall: judge a change on the full league.
 
 ## The files and the tests
 
 - `tools/balance/the-league-an-old-and-a-new-bot-version-played-seat-for-seat.ts`: the deals, the seats, one game's
   loop over any engine (`playALeagueGame`), and the sums. It doesn't load the vm.
 - `tools/balance/league-run.ts` (the command) and `tools/balance/league-worker.ts` (one game in the vm).
+- `tools/balance/the-leagues-report-each-figure-judged-better-no-different-or-worse.ts`: the report, from the
+  league's results; `compareTheMeanOfStatistics` in `paired.ts` judges the alignments' average.
+- `tests/unit/the-leagues-report-judges-each-figure-clearly-better-within-the-noise-or-worse-its-answer-first.test.ts`:
+  the report on made-up results with a known answer.
 - `tests/unit/the-leagues-deals-rotate-every-seat-alignment-race-and-mode-each-played-twice-mirrored.test.ts`: the deals
   and the sums, with no game played.
 - `tests/simulation/the-league-of-a-bot-version-against-itself-is-even-and-a-seat-planted-worse-is-reported-worse.test.ts`:
