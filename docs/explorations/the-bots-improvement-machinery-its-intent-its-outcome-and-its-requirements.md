@@ -67,7 +67,8 @@ BOT-V is the foundation under all four: one door through which a bot, the script
 ## 2. Its state
 
 The requirements are agreed: a maintainer answered their questions (below): ten on 2026-11-20, the rest on 2026-11-28
-and 2026-11-29, and the competence bar's margin, its list and the league's place on 2026-12-02. Built: the bots'
+and 2026-11-29, the competence bar's margin, its list and the league's place on 2026-12-02, and how the bar judges each share, a
+win share on its list and the hunting rumours' saved rating on 2026-12-03. Built: the bots'
 statistics, the ability count by key and the ability check, R-043's test, the weights file under its schema with every
 bot file's judgement numbers in it, the weights by alignment, Run B (the bots read only what their realm sees, as
 far as R-043's test varies it), each bot realm reading its weights through its seat, the league's set-up
@@ -76,7 +77,7 @@ ability used at all, by mode), the league with its report and the competence bar
 The loop has run once, end to end (B-17ay): a search of the Good realms' weights, judged "no different" by the full
 league, so no weights changed. The door is built: the merge takes each realm's orders through one step (B-17o1), and
 the computer realms' orders go through it, with the bots' extension for what the form can't say (B-17o2). Left: the
-rest of Run D (Claude's tools), next in the backlog; then BOT-V1 as a
+answers of 2026-12-03 (KD-585's last part, then B-17ba) and the rest of Run D (Claude's tools), next in the backlog; then BOT-V1 as a
 tranche of its own, BOT-D and BOT-P. The delivery plan is [B-17's
 group](../backlog/the-b-17-group-the-bots-improvement-machinery.md#b-17-the-bots-improvement-machinery), whose heading
 holds the plan's decisions on order. When the last part is built, this file goes, and the architecture docs say what is
@@ -86,7 +87,7 @@ true ([the explorations](README.md)).
 
 | | The question | The answer (a maintainer; 2026-11-20 unless the row says otherwise) |
 |---|---|---|
-| A1 | The competence bar for each alignment | Each ability used in a set share of the games where it is available, and no alignment's win share more than a set margin below the average. The margin: 10 points below the average of the seven alignments' win shares, failed only when the full league is clearly (99%) sure of it; the quick league reports it but doesn't judge (a maintainer, 2026-12-02). The shares: the main orders used in at least half the games where they are available, and the battle-time abilities (Divine grace, savage fury, reign of fear, the deathless march, the Banner of Fellowship) in at least a tenth (a maintainer, 2026-11-29). Built: the league's report ends with the bar (B-17ag) |
+| A1 | The competence bar for each alignment | Each ability used in a set share of the games where it is available, and no alignment's win share more than a set margin below the average. The margin: 10 points below the average of the seven alignments' win shares, failed only when the full league is clearly (99%) sure of it; the quick league reports it but doesn't judge (a maintainer, 2026-12-02). A win share too low may be listed with its known-defect row, as an ability's share is (a maintainer, 2026-12-03). The shares: the main orders used in at least half the games where they are available, and the battle-time abilities (Divine grace, savage fury, reign of fear, the deathless march, the Banner of Fellowship) in at least a tenth (a maintainer, 2026-11-29). A share fails only when the full league is 99% sure it lies below its bar (a maintainer, 2026-12-03). Built: the league's report ends with the bar (B-17ag) |
 | A2 | An ability too rare to come up in the matrix's games | A named scenario may stand in, but the goal is bots that make the normal set of games show every ability |
 | A3 | Where "which bot plays which realm" is kept | Only in the league's set-up: the league judges a bot's change, nothing is kept in the saved game |
 | A4 | Where each alignment's flavour is written, and who writes it | A design document discusses the flavour of each alignment (BOT-D). Claude drafts each alignment's flavour from the rulebooks, the creed texts and the alignment rows, and the owner corrects it; it is needed before B-17an (a maintainer, 2026-11-28) |
@@ -206,7 +207,8 @@ league report.
 
 - **BOT-W1 (must).** Each of the bots' judgement numbers (thresholds, priorities, margins of risk) becomes a named,
   typed and documented weight in one weights file a bot version, checked by a schema. A number that is a rule's value
-  is not a weight: it comes from the content (BOT-V4).
+  is not a weight: it comes from the content (BOT-V4). No field the game saves is worked out from a weights file: the
+  hunting rumours save a lair rating from the order's own numbers (a maintainer, 2026-12-03; KD-585's row builds it).
 - **BOT-W2 (must).** Moving a number into the weights file is `refactor-only`: every seeded game stays the same.
 - **BOT-W3 (should).** Weights can differ by alignment, so each alignment's flavour (aim 2) is set in data.
 - **BOT-W4 (should).** A tuning tool searches the weights, judged by the league against the aims in order (A9), with a
@@ -215,7 +217,8 @@ league report.
   the bot it replaces and the recorded outside opponents (the scripted realm and BOT-C's recordings). A figure today's
   bots already miss is listed with its known-defect row; a listed figure passes unless it is clearly worse than in the
   bot it replaces, a new miss fails, and a figure that now passes leaves the list in the same pull request, so the
-  list only shrinks (a maintainer, 2026-12-02).
+  list only shrinks (a maintainer, 2026-12-02). An alignment's win share may be listed too; a listed figure leaves the
+  list only when the league is 99% sure it meets its bar (for a win share: within the margin) (a maintainer, 2026-12-03).
 - **BOT-W6 (must).** It arrives as an ordinary pull request with its league report, its balance report and a summary in
   game terms of what changed in how the bots play.
 
@@ -237,7 +240,9 @@ each aim, "clearly better", "within the noise" or "worse", with how sure it is.
   set share of games, and no alignment's win share is more than the set margin below the average. The shares and the
   margin are A1's: 10 points below the average of the seven alignments' win shares, a version and a mode apart. A
   version fails the margin only when the full league is 99% sure; the quick league reports the bar, and the full
-  league judges it (a maintainer, 2026-12-02). Built (B-17ag): the figures today's bots miss are listed with their rows.
+  league judges it (a maintainer, 2026-12-02). An ability's share is judged the same way: it fails only when the full
+  league is 99% sure it lies below its bar (a maintainer, 2026-12-03). Built (B-17ag): the figures today's bots miss are
+  listed with their rows; each share judged "clearly", and a listed win share, are B-17ba's.
 - **BOT-L5 (must).** Deterministic: the same inputs give the same answer, every run and on every machine.
 - **BOT-L6 (must).** Both "normal" and "hostile" bots play; a version must meet the bar in both (A8).
 - **BOT-L7 (should).** A quick mode (fewer games) to try an idea, and a full mode for the pull request. Both run

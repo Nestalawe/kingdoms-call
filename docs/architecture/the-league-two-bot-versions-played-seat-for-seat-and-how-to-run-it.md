@@ -100,11 +100,15 @@ maintainers' figures, in normal and in hostile games apart. The figures, their d
   100, bots that win 8 in 100 fail only if the league is that sure they would not reach 9.
 - **The abilities:** each main order (the five alignment orders) used in at least half the games its alignment plays,
   each battle-time ability (Divine grace, savage fury, reign of fear, the deathless march, the Banner of Fellowship) in
-  at least a tenth, as a plain share (question 193); every ability, the set-up ones among them, used in some game or on
-  the ability check's list.
+  at least a tenth; every ability, the set-up ones among them, used in some game or on the ability check's list. Today
+  each share is judged plain: 49 games in 100 fail a main order's half. B-17ba changes it, by a maintainer's answer of
+  3 December: a share fails only when its whole 99% range lies below its bar.
 - **The list that only shrinks:** a figure today's bots miss is listed with its backlog row (Perform Rite, KD-587, and
   the deathless march, KD-588, in both modes). A listed figure passes unless the new version is clearly worse on it
-  than the one it replaces; one that meets its bar fails until it leaves the list; any other miss fails.
+  than the one it replaces; one that meets its bar fails until it leaves the list; any other miss fails. Today only an
+  ability's share is listed. B-17ba changes this too, by the same answers: an alignment's win share may be listed with
+  its row, and a listed figure leaves the list only when its whole 99% range meets its bar (for a win share, within
+  the margin).
 - **Who judges:** the full league judges the bar, and exits 1 when the new version fails it; the quick league only
   reports it (its slices are too thin). `npm run league -- --from league.json` writes the report and the bar of a
   league already played, and plays no game.
