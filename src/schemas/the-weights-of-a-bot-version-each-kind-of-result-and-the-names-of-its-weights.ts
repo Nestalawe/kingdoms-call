@@ -630,7 +630,7 @@ const TheWeightsOfAnInfiltrationAndAConsecrationSchema = z.object({
 
 /** Where a Call to Arms goes, what a Broker's hire weighs and when a host makes a Blood Offering (botSignaturePre, botRitePre, bots/missions.ts). */
 const TheWeightsOfTheSignatureOrdersSchema = z.object({
-  /** A province other than the capital whose tax is below this is passed over for a Call to Arms (the engine's order sets no tax limit: this is the bots' choice). */
+  /** A Call to Arms raises its garrison only in the capital or in a province that pays at least this much tax; poorer land is skipped. The rule itself allows any province, so the limit is a bot's judgement, not the engine's. */
   theTaxBelowWhichAProvinceOtherThanTheCapitalIsPassedOverForACallToArms: z.number(),
   /** A province already holding this many garrison companies or more is passed over for a Call to Arms. */
   theGarrisonsThatTurnACallToArmsAway: z.number(),
