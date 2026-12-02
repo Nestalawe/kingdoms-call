@@ -109,7 +109,7 @@ function theTargetedProvince(G: GameState, id: number): Province {
 // decided before this is consulted (botDiplomacyTreatsAndWarsByAlignmentTheGrudgeAndAReckoningClaim).
 // Tuning 2026-09-29b (Toby: "I still want bloody games") — chosen over 32 fuzz games of 6 bots × 20 turns
 // against the old war-on-contact rule: realm battles ≈ the same (38 vs 38 a game), realms eliminated
-// 17 vs 12, ~7 standing wars a game at mid-game. Each number is a weight of the bots' first version, by name: `war`, `warPowers`, `warBarAndPrize` and `warAssaults`.
+// 17 vs 12, ~7 standing wars a game at mid-game. Each number is a weight of the seat in play, by name: `war`, `warPowers`, `warBarAndPrize` and `warAssaults`.
 const thePowers = THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.warPowers;
 const theBarAndPrize = THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.warBarAndPrize;
 const theAssaults = THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.warAssaults;
@@ -166,7 +166,7 @@ export const BOT_WAR = {
   get farFromHome() {
     return THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.war.theProvincesFromItsCapitalAtWhichARivalsHostIsFarFromHome;
   },
-  // what the king's temper adds to the bar, by the temper's name: the bots' first version's weights' `temper`
+  // what the king's temper adds to the bar, by the temper's name: the weights of the seat in play, `temper`
   temper: {
     get Berserk() {
       return THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.temper.whatABerserkKingAddsToTheBarForWar;

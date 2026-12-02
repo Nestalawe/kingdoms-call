@@ -1839,7 +1839,7 @@ export function botScanTargets(
 // CHAINED HOPS — continue a march from a predicted position: attack the next winnable neighbour,
 // else walk toward the frontier. Strength is discounted for each fight fought (losses) and each
 // extra hop that fights demands a stiffer margin; at most three (BOT_MAX_FIGHTS) per turn are chained.
-// The bots' first version's weights' `tuning` (B-17s).
+// The weights of the seat in play, `tuning` (B-17s).
 export const BOT_MAX_FIGHTS = (): number =>
   THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.tuning.theFightsAHostChainsInATurnBeforeItTakesOnlyUnguardedGround;
 export function botChainHops(

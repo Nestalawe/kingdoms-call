@@ -2,9 +2,9 @@
 // 1 seated on planted weights (the newest numbers, each read counted), the bots' passes over realm 1 read the planted
 // weights, the same passes over realms 0 and 2 (no seat) never do, and a read outside any realm's plan reads the newest.
 // (That a game seated on the newest weights plays as an unseated one is the PR's proof: every seeded game the same.)
-// Can't see: the passes this board gives no weight to read (the order hygiene weighs only a phase it refills beside a
-// comrade; the concessions and the Reckoning read none here) and those that need a turn's context (the diplomacy, the
-// research picks): each wraps its loop the same way, and set A with every realm's report the same is their proof.
+// The diplomacy's, the research picks' and the order hygiene's loops are shown the same way on their own staging
+// (unit/bot-diplomacy-called-directly, before-the-first-phase-called-directly and the-bots-plan-called-directly);
+// the concessions and the Reckoning read no weight today.
 // Level 1 (unit): the passes called directly on a staged middle of a bot world (lib/the-middle-of-a-bot-world-on-the-
 // engines-modules.ts), with no turn's context: a whole game would test where the seats come from (B-17ad2), not that
 // each pass reads the seat of the realm it plans.
@@ -14,6 +14,8 @@ import { runBotEconomy } from '../../src/engine/bots/economy.ts';
 import { runBotMovement } from '../../src/engine/bots/movement.ts';
 import { runBotPhaseOne } from '../../src/engine/bots/phase-one.ts';
 import { runBotActions } from '../../src/engine/bots/spellcraft.ts';
+import * as theSeatsModule from '../../src/engine/bots/the-weights-each-bot-realms-seat-plays-read-live-the-newest-when-no-seat-is-set.ts';
+import { theNewestWeightsCounted as theNewestWeightsCountedFrom } from '../lib/the-newest-weights-of-the-bots-each-name-read-counted.ts';
 import {
   THE_NEWEST_WEIGHTS_OF_THE_BOTS,
   THE_WEIGHTS_OF_THE_SEAT_IN_PLAY,
@@ -27,21 +29,7 @@ import type { GameState } from '../../src/schemas/saved-game-state.ts';
 const SEED = Number(process.env['KC_SEED']) >>> 0 || 1;
 
 /** The newest weights, each kind behind a counter of the names read in it. */
-function theNewestWeightsCounted() {
-  const reads = { count: 0 };
-  const weights: TheWeightsOfABotVersion = { ...THE_NEWEST_WEIGHTS_OF_THE_BOTS.weights };
-  for (const kind of Object.keys(weights))
-    Object.defineProperty(weights, kind, {
-      enumerable: true,
-      value: new Proxy(Reflect.get(THE_NEWEST_WEIGHTS_OF_THE_BOTS.weights, kind), {
-        get(target: object, name): unknown {
-          reads.count++;
-          return Reflect.get(target, name);
-        },
-      }),
-    });
-  return { reads, seat: { weights, overlays: THE_NEWEST_WEIGHTS_OF_THE_BOTS.overlays } };
-}
+const theNewestWeightsCounted = () => theNewestWeightsCountedFrom(theSeatsModule);
 
 /** A bot world where each realm holds land and a king with a host beside a rival's province. */
 function stage(): GameState {

@@ -163,7 +163,7 @@ export function botIsFiller(o: AnOrderAsThePassReadsIt) {
 // given to one of our Elemental casters standing NEXT to it (never in it) with a casting to spare.
 // The planner treats a pinned province as sea this year — no attack into it, and no longer a "trap"
 // beside a target — so the generals strike the unflooded provinces around it instead.
-// The bots' first version's weights' `springPass`, `springPassOrdersAndReach`, `springPassUrgency` and `springPassSafeStepAndSecondFront`.
+// The weights of the seat in play, `springPass`, `springPassOrdersAndReach`, `springPassUrgency` and `springPassSafeStepAndSecondFront`.
 export const BOT_PIN_EDGE = (): number =>
   THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.springPass.theTimesAnEnemyHostsStrengthAtWhichItIsBeatableWhereItStands;
 export function botPins(G: GameState, pi: number) {

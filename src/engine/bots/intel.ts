@@ -314,7 +314,7 @@ export const REALM_COLOURS: readonly string[] = [
 ];
 export const REALM_COLOUR_FALLBACK = '#c8b48c'; // an 11th seat should never happen; parchment-tan if it does
 
-// Each number is the bots' first version's weights' `tuning` (B-17r), by name.
+// Each number is the weights of the seat in play, `tuning` (B-17r), by name.
 export const BOT_TUNING = {
   get kingAttackMargin() {
     return THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.tuning.theStrengthRatioAKingsAttackWants;
@@ -405,7 +405,7 @@ export function botTuning(
     T.rivalBias += theOverlays.theBiasAddedToARivalsProvinceWhenARealmHoldsTheAbilityThatGainsGoldForEachUnitSlain; // Blood Harvest: gold per unit slain
   }
   // The race's overlay, keyed by the gift the realm's race holds (its row, as the rule's runner asks it), not by the
-  // race's name (B-06ah); the bot's numbers are the first version's raceGift weights, as they were. Each gift is of
+  // race's name (B-06ah); the bot's numbers are the seat in play's raceGift weights, as they were. Each gift is of
   // one race, so at most one overlay applies, as the races' `case`s did, in their order.
   const W = theWeightsOfThisKindARealmOfThisAlignmentReadsInTheSeatInPlay('raceGift', pl.alignment);
   if (
@@ -798,7 +798,7 @@ export function botKnowsGraves(G: GameState, pi: number, provId: number | null |
 // A bot reads a rival's skills only from there (for a limited number of turns); otherwise it plans against an
 // ASSUMED profile — a general, a duellist and a school's caster at the weights' defaults — as a human
 // would guess from the report's silence. Spies therefore spy on generals and hunters' marks first.
-// Each number is the bots' first version's weights' `rivalsSkills` (B-17s), by name.
+// Each number is the weights of the seat in play, `rivalsSkills` (B-17s), by name.
 export const BOT_ASSUMED_SKILLS = {
   get melee() {
     return THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.rivalsSkills.theMeleeTheBotsAssumeOfARivalsHeroByDefault;
@@ -1313,7 +1313,7 @@ export function markProvinceCombat(
 // every turn until the pact is sealed. TWO steps or more => war. That is the whole rule: the old
 // war-on-contact default and the anti-runaway coalition no longer override it (see
 // botDiplomacyTreatsAndWarsByAlignmentTheGrudgeAndAReckoningClaim, src/engine/bots/bot-diplomacy-treats-and-wars-by-alignment-the-grudge-and-a-reckoning-claim.ts).
-// The bots' first version's weights' `war` (B-17s).
+// The weights of the seat in play, `war` (B-17s).
 export const BOT_ALLY_ALIGN_DIST = (): number =>
   THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.war.theStepsOfAlignmentWithinWhichARealmCourtsAnotherRatherThanFightsIt;
 export function botAlignOf(G: Pick<GameState, 'players'>, pi: number) {

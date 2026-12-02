@@ -118,6 +118,7 @@ import {
   type Board,
   type Character,
 } from '../lib/the-middle-of-a-bot-world-in-a-turn-on-the-engines-modules.ts';
+import { theNewestWeightsCounted } from '../lib/the-newest-weights-of-the-bots-each-name-read-counted.ts';
 
 const engine = await loadTheEngineOnItsModules({ seed: Number(process.env['KC_SEED']) >>> 0 || 1 });
 quietEngineLog(engine);
@@ -131,6 +132,8 @@ const theBotsPlan =
 const beforeTheFirstPhase =
   await import('../../src/engine/turn/before-the-first-phase-war-without-warning-research-choices-messages-move-pools-and-default-defend.ts');
 const theBotsEconomy = await import('../../src/engine/bots/economy.ts');
+const theSeats =
+  await import('../../src/engine/bots/the-weights-each-bot-realms-seat-plays-read-live-the-newest-when-no-seat-is-set.ts');
 const theBotsIntel = await import('../../src/engine/bots/intel.ts');
 const theBotsMissions = await import('../../src/engine/bots/missions.ts');
 const theBotsMovement = await import('../../src/engine/bots/movement.ts');
@@ -4540,6 +4543,20 @@ describe('The economy and the order hygiene on what no matrix game hands them (P
     ).toBe(
       '[[{"1":[{"action":"cast_spell","target":"Nothing","extra":"","desc":"cast_spell"},null,null,null,null]},{}],[{"1":[{"action":"practice","target":"melee","extra":"","desc":"Practice Melee"},null,null,null,null]},{"hireGone":1}],[{"1":[{"action":"practice","target":"melee","extra":"","desc":"Practice Melee"},null,null,null,null]},{"hireGone":1}],[{"1":[{"action":"practice","target":"melee","extra":"","desc":"Practice Melee"},null,null,null,null]},{"hireElsewhere":1}],[{"1":[{"action":"leave_army","target":"Militia,Archers","extra":"2","desc":"Hand column (the living only)"},null,null,null,null],"2":[null,null,null,null,null]},{"handoverTrimmed":1}],[{"1":[{"action":"practice","target":"march","extra":"","desc":"Practice March"},null,null,null,null]},{"practiceCapped":1}],[{"1":[{"action":"practice","target":"oddcraft","extra":"","desc":"Practice oddcraft"},null,null,null,null],"2":[{"action":"practice","target":"oddcraft","extra":""},null,null,null,null]},{"practiceCapped":1}],[{"1":[{"action":"practice","target":"tactical","extra":"","desc":"Practice Tactical (drill the host)"},null,null,null,null]},{"practiceCapped":1}],[{"1":[{"action":"defend","target":"","extra":"","desc":"Hold"},null,null,null,null]},{"practiceCapped":1}],[{"1":[{"action":"practice","target":"melee","extra":"","desc":"practice"}]},{}],[{"1":[{"action":"practice","target":"melee","extra":"","desc":"practice"}]},{}]]',
     );
+  });
+  test('the hygiene reads the weights its realm’s seat plays (B-17ad1): realm 0 seated on counted weights, read as it refills a phase beside a comrade; with only realm 1 seated, never', () => {
+    const theReadsWhenSeated = (pi: number) => {
+      const { reads, seat } = theNewestWeightsCounted(theSeats);
+      theSeats.whileTheseSeatsArePlayed(new Map([[pi, seat]]), () =>
+        hygiene([hero({ skills: { melee: 5, archery: 2 } }), hero({ id: 2, name: 'Oswin', skills: { archery: 1 } })], {
+          1: [order('practice', 'melee'), null, null, null, null],
+          2: [order('practice', 'archery'), null, null, null, null],
+        }),
+      );
+      return reads.count;
+    };
+    expect(theReadsWhenSeated(1), 'reads of realm 1’s seat while realm 0 is cleaned up').toBe(0);
+    expect(theReadsWhenSeated(0), 'reads of realm 0’s seat while realm 0 is cleaned up').toBeGreaterThan(0);
   });
   test('the drill and the cast limit: a unit of no known quality, a hero of no units, a world of no characters', () => {
     expect(
