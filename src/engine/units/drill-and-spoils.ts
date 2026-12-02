@@ -1,4 +1,4 @@
-import { KC_UNIT_CLASS, THE_RACE_A_COMPANY_OR_PROVINCE_OF_NO_RACE_READS_AS } from '../../content/kingdoms-call-data.ts';
+import { THE_RACE_A_COMPANY_OR_PROVINCE_OF_NO_RACE_READS_AS } from '../../content/kingdoms-call-data.ts';
 import { kcRng } from '../rng.ts';
 import {
   doesACompanyTakeItsRealmsSpoilsOfABattleWonAttacking,
@@ -160,7 +160,8 @@ function theStrengthOfAHostWithNoCommanderAndNoRealmOnTheBattleGrid(
   armies: readonly { readonly type: string; readonly quality?: string | undefined; readonly race: string | null }[],
   terrain: string,
 ): number {
-  const rows = armies.map((a) => ({ a, base: unitBaseStrength(a), fly: KC_UNIT_CLASS.aerial.includes(a.type) }));
+  // (each row holds its company, so the grid places it by its type)
+  const rows = armies.map((a) => ({ a, base: unitBaseStrength(a) }));
   return battleLineTotal(rows, battleFrontWidth(terrain), doARealmsDiscoveriesWeightTheLinesBehindTheFront(null), {
     terrain,
     tac: 0,

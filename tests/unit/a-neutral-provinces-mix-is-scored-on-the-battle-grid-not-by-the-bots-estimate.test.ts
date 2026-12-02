@@ -3,9 +3,10 @@
 // item 13 of 13 October 2026); it scored each mix with the bots' battle estimate (botBattleForce), so a weight the
 // bots' estimate reads on that path would have changed how every world is made. It now scores a mix with the strength
 // of a host with no commander and no realm on the battle grid, and never calls the bots' estimate (asserted on a
-// counting stand-in for it); and over every three neighbouring land unit types, every ground, three races and two
-// deals of qualities it picks the very mix the bots' estimate picked (the estimate, called as the world's making
-// called it, is the reference), so no world is made differently.
+// counting stand-in for it); and over every three neighbouring land unit types, every ground, three races and three
+// deals of qualities (one of more companies than the widest land front holds, so lines stand behind it) it picks the
+// very mix the bots' estimate picked (the estimate, called as the world's making called it, is the reference), so no
+// world is made differently.
 //
 // Level 1 (unit): bestNeutralMix called directly on plain values, the bots' module a vi.mock stand-in that counts the
 // estimate's calls and hands each to the real one. Not lower: a static test can't run the score, and the question is
@@ -73,6 +74,8 @@ const theRaces = [null, 'Elven', 'Orcish'];
 const theDeals = [
   ['Average', 'Veteran', 'Green'],
   ['Elite', 'Crack'],
+  // more companies than the widest land front (8), so lines stand behind it
+  ['Green', 'Average', 'Veteran', 'Crack', 'Elite', 'Average', 'Green', 'Veteran', 'Average'],
 ];
 
 describe("a neutral province's mix (bestNeutralMix)", () => {
