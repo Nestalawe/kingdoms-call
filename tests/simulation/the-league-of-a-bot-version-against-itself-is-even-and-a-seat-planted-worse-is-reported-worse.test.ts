@@ -11,28 +11,24 @@
 // It is also the cover of B-17ad2's seats on the league's path: each turn hands resolveTurn the seats, a version a realm.
 // Level 3 (simulation): whether a version against itself is even, and a worse one worse, shows only on played games; the
 // deals and the sums alone are unit/the-leagues-deals-rotate-every-seat-alignment-race-and-mode-each-played-twice-
-// mirrored.test.ts's. On the engine's modules (lib/a-staged-turn-on-the-engines-modules.ts's play), not the vm the tool
+// mirrored.test.ts's. On the engine's modules (lib/a-league-game-played-on-the-engines-modules.ts), not the vm the tool
 // plays in, so no test reaches the vm's loader. Its worlds are made on the modules without the page's draw before the
 // world (PAGE_DRAWS_AS_IT_LOADS) that the tool's vm makes, so they are not the tool's games for the same deal: the
 // answers here don't hang on which games they are. The seeds are the league's, not the run's KC_SEED; the plant is far
 // past any tuning (it wins 1 of 21 realm-games where the newest weights win 12, and scores about a third as much).
-import { describe, expect, test, vi } from 'vitest';
-import { aStagedTurnOnTheEnginesModules } from '../lib/a-staged-turn-on-the-engines-modules.ts';
-import { setupsOf } from '../lib/matrix-game.ts';
+import { describe, expect, test } from 'vitest';
+import { aLeagueGamePlayedOnTheEnginesModules } from '../lib/a-league-game-played-on-the-engines-modules.ts';
 import { timeLimitForTheWork } from '../lib/time-limits.ts';
-import { MAP_SIZES, type GameSpec } from '../../tools/balance/matrix.ts';
 import {
   THE_RECKONINGS_SCORE,
   WON_THE_GAME,
 } from '../../tools/balance/the-bots-statistics-by-realm-summed-by-alignment-and-race.ts';
 import {
-  playALeagueGame,
   theLeaguesFigures,
   theLeaguesGames,
   type ABotVersionsWeights,
   type ALeagueGame,
   type ALeagueGamesResult,
-  type AnEngineALeagueGameIsPlayedOn,
   EVERY_REALM,
 } from '../../tools/balance/the-league-an-old-and-a-new-bot-version-played-seat-for-seat.ts';
 
@@ -46,39 +42,8 @@ const THE_HOSTILE_DEALS_OF_THREE_REALMS = theLeaguesGames('quick').filter(
 );
 
 /** Plays `game` through the league's loop on fresh engine modules seeded with the game's seed. */
-async function played(game: ALeagueGame, versions: { old: ABotVersionsWeights; new: ABotVersionsWeights }) {
-  const sc = await aStagedTurnOnTheEnginesModules({ seed: game.seed });
-  sc.recordTheEvents();
-  const { generateNewGame } = await import('../../src/engine/world/generate.ts');
-  const engine: AnEngineALeagueGameIsPlayedOn = {
-    newWorld(spec: GameSpec) {
-      const setups = setupsOf(spec).map((realm) => ({
-        ...realm,
-        race: realm.race ?? 'Human',
-        alignment: realm.alignment ?? 'Neutral',
-      }));
-      const size = MAP_SIZES[spec.realms];
-      if (!size) throw new Error(`no map for ${String(spec.realms)} realms`);
-      const world = generateNewGame(setups, size, 0, { seaPct: spec.seaPct });
-      return JSON.stringify(
-        Object.assign(world, {
-          turnMode: { mode: 'manual', time: '20:00', everyDays: 1, nextDeadlineAt: null, turnRanAt: null },
-          botDifficulty: 'hard',
-          botDiplomacy: spec.diplomacy,
-        }),
-      );
-    },
-    play: (state, rows, seats) => sc.play(state, rows, seats),
-  };
-  const log = vi.spyOn(console, 'log').mockImplementation(() => undefined);
-  const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
-  try {
-    return playALeagueGame(engine, game, versions);
-  } finally {
-    log.mockRestore();
-    warn.mockRestore();
-  }
-}
+const played = (game: ALeagueGame, versions: { old: ABotVersionsWeights; new: ABotVersionsWeights }) =>
+  aLeagueGamePlayedOnTheEnginesModules(game, versions);
 
 /** The newest weights file, as a plain file the league reads. */
 async function theNewestWeights(): Promise<ABotVersionsWeights> {

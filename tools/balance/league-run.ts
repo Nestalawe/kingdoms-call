@@ -45,6 +45,7 @@ import {
   theLeaguesGamesInBrief,
   type ABotVersion,
   type ABotVersionsWeights,
+  type ALeagueGame,
   type ALeagueGamesResult,
   type TheLeaguesSize,
 } from './the-league-an-old-and-a-new-bot-version-played-seat-for-seat.ts';
@@ -107,6 +108,38 @@ function theResultsInLines(results: readonly ALeagueGamesResult[]): string[] {
 /** The report's file beside the league's: `league.json` gives `league-report` (.md and .json). */
 const theReportsFileBeside = (out: string): string => `${out.replace(/\.json$/, '')}-report`;
 
+/** Plays the league's `games` in the engine's vm, `jobs` at a time (one worker a core by default), each realm on its
+ *  version, to their end or `turns` turns: the results in the games' order, or the games that failed. The engine's
+ *  bundle is built once a process, for every worker (the tuning tool plays many leagues). */
+export async function playTheLeaguesGamesInTheVm(
+  games: readonly ALeagueGame[],
+  versions: Readonly<Record<ABotVersion, ABotVersionsWeights>>,
+  turns: number = MAX_TURNS,
+  jobs: number = os.availableParallelism(),
+): Promise<{ ok: true; results: ALeagueGamesResult[] } | { ok: false; errors: string[] }> {
+  process.env['KC_ENGINE_BUNDLE'] ??= execFileSync(
+    process.execPath,
+    [
+      '--disable-warning=MODULE_TYPELESS_PACKAGE_JSON',
+      path.join(import.meta.dirname, '..', '..', 'tests', 'lib', 'engine.ts'),
+      '--bundle-for-the-run',
+    ],
+    { encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'] },
+  );
+  // the biggest maps first, so the last games to finish are short ones
+  const queue: ALeagueJob[] = [...games]
+    .sort((a, b) => b.realms - a.realms)
+    .map((game) => ({ game, versions: { old: versions.old, new: versions.new }, turns }));
+  const done = new Map<string, ALeagueGamesResult>();
+  const errors: string[] = [];
+  for (const r of await forkPool<ALeagueReply>(WORKER, queue, jobs)) {
+    if (r.ok) done.set(r.result.id, r.result);
+    else errors.push(`${r.id}: ${r.error}`);
+  }
+  if (errors.length) return { ok: false, errors };
+  return { ok: true, results: games.flatMap((g) => done.get(g.id) ?? []) };
+}
+
 async function main(): Promise<number> {
   const { values } = parseArgs({
     options: {
@@ -147,32 +180,14 @@ async function main(): Promise<number> {
     new: theVersionFrom(values.new),
   };
   const games = theLeaguesGames(size, rounds);
-  process.env['KC_ENGINE_BUNDLE'] = execFileSync(
-    process.execPath,
-    [
-      '--disable-warning=MODULE_TYPELESS_PACKAGE_JSON',
-      path.join(import.meta.dirname, '..', '..', 'tests', 'lib', 'engine.ts'),
-      '--bundle-for-the-run',
-    ],
-    { encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'] },
-  );
   const t0 = performance.now();
-  // the biggest maps first, so the last games to finish are short ones
-  const queue: ALeagueJob[] = [...games]
-    .sort((a, b) => b.realms - a.realms)
-    .map((game) => ({ game, versions, turns: MAX_TURNS }));
-  const done = new Map<string, ALeagueGamesResult>();
-  const errors: string[] = [];
-  for (const r of await forkPool<ALeagueReply>(WORKER, queue, jobs)) {
-    if (r.ok) done.set(r.result.id, r.result);
-    else errors.push(`${r.id}: ${r.error}`);
-  }
+  const played = await playTheLeaguesGamesInTheVm(games, versions, MAX_TURNS, jobs);
   const minutes = (performance.now() - t0) / 60_000;
-  if (errors.length) {
-    console.log(`${String(errors.length)} league game(s) failed:\n${errors.join('\n')}`);
+  if (!played.ok) {
+    console.log(`${String(played.errors.length)} league game(s) failed:\n${played.errors.join('\n')}`);
     return 1;
   }
-  const results = games.flatMap((g) => done.get(g.id) ?? []);
+  const results = played.results;
   const brief = theLeaguesGamesInBrief(results);
   const out = {
     league: { size, rounds: size === 'full' ? rounds : 1, old: values.old, new: values.new, turns: MAX_TURNS },

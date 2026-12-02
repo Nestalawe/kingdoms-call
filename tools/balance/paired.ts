@@ -35,8 +35,8 @@ export interface Change {
   verdict: Verdict;
 }
 
-/** mulberry32: a small seeded generator, so the verdict repeats. */
-function seeded(seed: number): () => number {
+/** mulberry32: a small seeded generator, so the verdict repeats (and the tuning tool's search). */
+export function seeded(seed: number): () => number {
   let a = seed >>> 0;
   return () => {
     a = (a + 0x6d2b79f5) >>> 0;
