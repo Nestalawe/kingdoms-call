@@ -3,10 +3,11 @@
 The tools that let Claude (or a person) read and play a realm's turn in a seeded, made-up game, outside the site: the
 bots' improvement machinery's "Claude's turns" part (BOT-C1 to C8, in
 [its requirements](../explorations/the-bots-improvement-machinery-its-intent-its-outcome-and-its-requirements.md)).
-Each tool gets a section here as it is built. Built today: the first, which shows a realm's turn.
+Each tool gets a section here as it is built. Built today: a realm's turn shown, and an orders file checked and
+played.
 
 **What every tool here keeps to.** It sees only what the realm sees (R-043): its output folder holds the realm's
-report, its view, the orders its form offers and a digest, never the saved game, which stays in the tool's memory. It
+report, its view, the orders its form offers, a digest and the orders the realm itself gave, never the saved game, which stays in the tool's memory. It
 plays only the balance matrix's seeded games, with made-up names, and reads no database, no Supabase and no network
 (BOT-C6; a static test reads its files for it). It runs only by hand, on a maintainer's or a session's machine: no CI
 job runs it.
@@ -49,3 +50,57 @@ plays it (`tools/balance/every-realm.ts`), up to turn 8, and writes what realm 2
   test at the lowest level that can hold it ([the list of tests](../../tests/every-test-its-level-and-what-it-checks.md),
   "claudes-turn"); the replay's is a case in `tests/unit/engine-purity.test.ts`, which already plays a game in the vm:
   a bot realm's report hashes as the matrix's every-realm baseline holds it.
+
+## An orders file: checked as the form would check it, then played
+
+```
+npm run claude-turn -- --game scripted-05 --realm 0 --turn 5 --orders /tmp/orders.json --out /tmp/turn-6
+```
+
+The same command, given the orders a realm chose for turn 5, checks them, plays turn 5 and writes what the realm
+reads for turn 6. Only the realm a person plays takes an orders file: realm 0 of a scripted game (`scripted-00` to
+`scripted-11`). The other realms are bots, and play as the bots do.
+
+**The orders file** is JSON: what the realm chose in the form (the shape `WhatTheRealmChose`, in
+`src/schemas/what-a-realm-chooses-in-the-orders-form-and-the-parts-of-the-saved-state-the-form-reads.ts`), plus each
+hero's name beside his id, as the writer read it in the report:
+
+```json
+{ "names": { "1": "Brannoc the Grey" },
+  "orders": { "1": [{ "action": "Move", "target": "prov:4" }, { "action": "Explore", "target": "" }, null, null, null] },
+  "plans": {}, "heirPoints": {}, "discoveryChoices": {}, "diplomacy": {} }
+```
+
+Each phase holds an order by its name in the form, with the value of its target field (as `offered.json` lists them),
+or `null` for a phase left at "— Choose —". The file is parsed strictly: a misspelt field stops the tool.
+
+**What is refused**, each with its reason in the game's words (`refused.json`, and on the screen):
+
+- a hero who is not one of the realm's, or who has fallen: all his orders, his plan and an heir's points;
+- a hero whose name in the file is not his name in the report: the same. In a game that has drifted from the one the
+  orders were written for, hero 7 can be another man, and his orders are not played on him;
+- one phase's order that is not in the hero's order list in that phase, or whose target the form does not offer
+  there. The form judges it (the booted player portal, as for `offered.json`: no copy of its rules), phase by phase,
+  each order given as a player gives it after the phases before it, so a target is judged from where the earlier
+  orders take the hero. That phase alone is refused, and reads "— Choose —": the turn plays it as Defend.
+
+Everything else is played. The tool builds the orders the player portal would send from the choices left
+(`theOrdersThePlayerPortalSends`, the copy of the form the matrix's scripted realm uses, held to the portal by its page
+test), checks them against the shape a realm's orders must have (`OrdersARealmSubmitsSchema`), and sends them through
+the realm's slot row as the matrix sends its scripted orders. The turn's own checks of a realm's orders still run
+after.
+
+**What it writes:** turn 6's `report.json`, `view.json`, `offered.json` and `sheet.md`, as above, and beside them
+`refused.json` (each refusal: the hero, the phase or none, the order, and why) and `sent.json` (the orders the turn
+played, as the portal would have sent them).
+
+- **Not checked here:** the declarations, the research picks, the plans' fields and an heir's points are sent as the
+  file gives them; the turn checks them as it checks any realm's (`src/engine/turn/set-up-the-turns-start-repairs-and-the-merge-of-the-realms-orders.ts`).
+  A target the player types in (a rite's words, an army to pick up) is taken as typed, as the form takes it.
+- **Its time here:** about 3 s in all for `scripted-05`, turn 5: the replay under 1 s, the form and the turn under 2 s.
+  An orders file of three heroes, one of them sent to a province that isn't on his list, played with the one refusal:
+  `Move "prov:99999" is not a choice the form offers Zorath the Black in Late Summer`.
+- **Its code:** the check is `an-orders-file-checked-as-the-player-portals-form-would.ts`; the form's verdicts are the
+  booted form's `judge`; the turn is played by the replay's `aReplayedGame(...).playTheTurn(choices)`. Its test is a
+  page test on a staged report, one planted fault of each kind
+  (`tests/page/claudes-orders-file-refused-where-the-booted-form-would-refuse-it-the-rest-kept.test.ts`).
