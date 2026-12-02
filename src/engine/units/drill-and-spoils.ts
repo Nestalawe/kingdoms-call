@@ -4,12 +4,10 @@ import {
   doesACompanyTakeItsRealmsSpoilsOfABattleWonAttacking,
   doesARealmsRaceTakeTheSpoilsOfABattleWonAttacking,
   theFactorTheGiftsOfItsRealmsRaceQuickenACompanysDrillBy,
-  theStepsTheGiftsOfItsRealmsRaceMakeOnACompany,
 } from '../rules/the-registry-of-the-race-gifts.ts';
 import { doARealmsDiscoveriesWeightTheLinesBehindTheFront } from '../rules/the-registry-of-discovery-effects.ts';
 import { battleFrontWidth, battleLineTotal } from '../battle/lines.ts';
 import { unitBaseStrength } from '../rules-on-plain-values/unit-types-and-base-strength.ts';
-import { theStrengthAUnitsKinAndARivalKinsLeaderLeaveIt } from '../rules-on-plain-values/the-strength-a-units-kin-and-a-rival-kins-leader-leave-it.ts';
 import { SEA_TYPES_GEN } from '../world/tables.ts';
 import { armyUnitName } from '../dice-and-army-names.ts';
 import { narrate } from '../turn/events-and-their-audiences.ts';
@@ -154,25 +152,15 @@ export function resyncNeutralDefenders(
 
 /** The strength of a host with no commander and no realm on the battle grid, as the world's making weighs a neutral
  *  province's mix (KD-585: the rule's own score, never the bots' estimate or their weights): each company's base
- *  strength and quality, after its kin and the gifts of its realm's race (with no realm or leader, none), placed on
- *  the grid of the ground's front (archers behind the line, riders on the flanks, spare companies behind), no realm's
- *  discoveries weighting its lines. The bots' estimate (botBattleForce, bots/intel.ts) gives the same for a host with
+ *  strength and quality (with no realm or leader, its kin and a race's gifts add nothing), placed on the grid of the
+ *  ground's front (archers behind the line, riders on the flanks, spare companies behind), no realm's discoveries
+ *  weighting its lines. The bots' estimate (botBattleForce, bots/intel.ts) gives the same for a host with
  *  no commander and no owner. */
 function theStrengthOfAHostWithNoCommanderAndNoRealmOnTheBattleGrid(
   armies: readonly { readonly type: string; readonly quality?: string | undefined; readonly race: string | null }[],
   terrain: string,
 ): number {
-  const rows = armies.map((a) => {
-    const theCompanysRace = (a.race ?? '') || null;
-    let str = theStrengthAUnitsKinAndARivalKinsLeaderLeaveIt(unitBaseStrength(a), theCompanysRace, null, null).strength;
-    for (const theStep of theStepsTheGiftsOfItsRealmsRaceMakeOnACompany(null, {
-      theCompanysRace,
-      theTerrain: terrain,
-      itsSide: 'defending',
-    }))
-      str = Math.round(str * theStep.theFactor);
-    return { a, base: str, fly: KC_UNIT_CLASS.aerial.includes(a.type) };
-  });
+  const rows = armies.map((a) => ({ a, base: unitBaseStrength(a), fly: KC_UNIT_CLASS.aerial.includes(a.type) }));
   return battleLineTotal(rows, battleFrontWidth(terrain), doARealmsDiscoveriesWeightTheLinesBehindTheFront(null), {
     terrain,
     tac: 0,
