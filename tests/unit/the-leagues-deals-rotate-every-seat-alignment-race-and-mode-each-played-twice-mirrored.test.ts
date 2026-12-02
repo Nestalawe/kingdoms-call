@@ -7,9 +7,10 @@
 // game is played. Whether a version against itself comes out exactly even on real games is the simulation test's
 // (simulation/the-league-of-a-bot-version-against-itself-is-even-and-a-seat-planted-worse-is-reported-worse.test.ts).
 import { describe, expect, test } from 'vitest';
-import { ALIGNMENTS } from '../../tools/balance/matrix.ts';
+import { ALIGNMENTS, type TheSeatsOfAGamesBotRealms } from '../../tools/balance/matrix.ts';
 import {
   EVERY_REALM,
+  playALeagueGame,
   THE_LEAGUES_MODES,
   THE_LEAGUES_RUNGS,
   theLeaguesFigures,
@@ -19,6 +20,7 @@ import {
   type ABotVersion,
   type ALeagueGame,
   type ALeagueGamesResult,
+  type AnEngineALeagueGameIsPlayedOn,
   withTheSliceOfEveryRealm,
 } from '../../tools/balance/the-league-an-old-and-a-new-bot-version-played-seat-for-seat.ts';
 
@@ -141,6 +143,18 @@ describe('the sums', () => {
     expect(theLeaguesGamesInBrief(results)).toEqual({ games: 2, ended: 1, wonBy: { old: 1, new: 0 } });
   });
 
+  test('the games won are counted by the version of the realm that won, old or new, and an unended game by neither', () => {
+    // as dealt the realms play old, new, old; mirrored new, old, new
+    const results = [
+      aResult('d1', 'as dealt', { old: {}, new: {} }, 1),
+      aResult('d1', 'mirrored', { old: {}, new: {} }, 1),
+      aResult('d2', 'as dealt', { old: {}, new: {} }, 2),
+      aResult('d2', 'mirrored', { old: {}, new: {} }, 0),
+      aResult('d3', 'as dealt', { old: {}, new: {} }, null),
+    ];
+    expect(theLeaguesGamesInBrief(results)).toEqual({ games: 5, ended: 4, wonBy: { old: 2, new: 2 } });
+  });
+
   test('a figure one version has no realm for has no difference', () => {
     const f = 'bots: ability used at all: consecrate | by alignment: Divine';
     expect(theLeaguesFigures([aResult('d1', 'as dealt', { old: { [f]: [1, 1] }, new: {} }, null)])).toEqual([
@@ -171,5 +185,98 @@ describe('the sums', () => {
         [`${won} | by alignment and mode: Good, normal`]: [1, 2],
       }),
     ).toMatchObject({ [`${won} | ${EVERY_REALM}`]: [1, 3] });
+  });
+});
+
+/** A made-up engine for the league's first deal (three realms: Divine old, Good new, Druidic old, as dealt): a game of
+ *  two turns. Each turn the Divine realm's defenders fight with zeal; the Good realm holds only sea; at the second
+ *  turn's end the Good realm wins the Reckoning. It keeps the seats each turn is handed. */
+function aMadeUpEngine(): { engine: AnEngineALeagueGameIsPlayedOn; seatsHanded: TheSeatsOfAGamesBotRealms[] } {
+  const seatsHanded: TheSeatsOfAGamesBotRealms[] = [];
+  const realms = [{ alignment: 'Divine' }, { alignment: 'Good' }, { alignment: 'Druidic' }];
+  const world = {
+    provinces: [
+      { owner: 0, terrain: 'plain' },
+      { owner: 1, terrain: 'sea' },
+      { owner: 2, terrain: 'forest' },
+    ],
+  };
+  const characters = [0, 1, 2].map((player) => ({ player, alive: true }));
+  const engine: AnEngineALeagueGameIsPlayedOn = {
+    newWorld: () => JSON.stringify({ turn: 1, players: realms, world, characters }),
+    play(state, _rows, seats) {
+      seatsHanded.push(seats);
+      const { turn } = JSON.parse(state) as { turn: number };
+      const gameOver =
+        turn === 2
+          ? {
+              turn,
+              byReckoning: true,
+              winner: 1,
+              standings: [
+                { index: 1, score: 9 },
+                { index: 0, score: 5 },
+                { index: 2, score: 3 },
+              ],
+            }
+          : undefined;
+      return {
+        S2: { turn: turn + 1, players: realms, world, characters, ...(gameOver ? { gameOver } : {}) },
+        perception: {
+          events: [
+            {
+              line: { actor: 1, targets: [1, 0], charIds: null },
+              fact: {
+                kind: "the defender's forces fight with fanatical zeal",
+                defName: { heroName: 'Aldric', leaderless: false },
+              },
+            },
+          ],
+        },
+      };
+    },
+  };
+  return { engine, seatsHanded };
+}
+
+describe('a league game, on a made-up engine', () => {
+  const [asDealt] = theLeaguesGames('quick');
+  if (!asDealt) throw new Error('the quick league has no games');
+  const old = { weights: { a: 1 } };
+  const theNew = { weights: { a: 2 } };
+
+  test('each turn is handed the seats, each realm its version’s weights, until the game ends', () => {
+    const { engine, seatsHanded } = aMadeUpEngine();
+    const r = playALeagueGame(engine, asDealt, { old, new: theNew });
+    expect([r.turns, r.ended, r.winner]).toEqual([2, true, 1]);
+    expect(seatsHanded).toEqual([
+      { 0: old, 1: theNew, 2: old },
+      { 0: old, 1: theNew, 2: old },
+    ]);
+  });
+
+  test('each version’s results come from the rows of each turn’s state and the last state’s end', () => {
+    const r = playALeagueGame(aMadeUpEngine().engine, asDealt, { old, new: theNew });
+    expect(r.stats.old).toMatchObject({
+      [`bots: won the game | ${EVERY_REALM}`]: [0, 2],
+      [`bots: the Reckoning's score | ${EVERY_REALM}`]: [8, 2],
+      [`bots: still in the game at turn 10 | ${EVERY_REALM}`]: [2, 2],
+      [`bots: holds land at turn 20 | ${EVERY_REALM}`]: [2, 2],
+    });
+    expect(r.stats.new).toMatchObject({
+      [`bots: won the game | ${EVERY_REALM}`]: [1, 1],
+      'bots: won the game | by alignment: Good': [1, 1],
+      [`bots: the Reckoning's score | ${EVERY_REALM}`]: [9, 1],
+      [`bots: still in the game at turn 10 | ${EVERY_REALM}`]: [1, 1],
+      // its one province is sea
+      [`bots: holds land at turn 10 | ${EVERY_REALM}`]: [0, 1],
+    });
+  });
+
+  test('each ability’s use is counted from each turn’s events, under the version of the realm that used it', () => {
+    const r = playALeagueGame(aMadeUpEngine().engine, asDealt, { old, new: theNew });
+    // the Divine realm (old) fought with zeal in both turns
+    expect(r.stats.old['bots: ability used: zeal-of-a-divine-realm | by alignment: Divine']).toEqual([2, 1]);
+    expect(r.stats.new['bots: ability used: zeal-of-a-divine-realm | by alignment: Divine']).toBeUndefined();
   });
 });

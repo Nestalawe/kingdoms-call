@@ -110,7 +110,11 @@ async function main(): Promise<number> {
     return 1;
   }
   const size: TheLeaguesSize = values.full ? 'full' : 'quick';
-  const rounds = Number(values.rounds) || THE_FULL_LEAGUES_ROUNDS;
+  const rounds = values.rounds === undefined ? THE_FULL_LEAGUES_ROUNDS : Number(values.rounds);
+  if (!Number.isInteger(rounds) || rounds < 1) {
+    console.log(`--rounds takes a whole number of rounds, 1 or more, not "${values.rounds ?? ''}".`);
+    return 1;
+  }
   const jobs = Number(values.jobs) || os.availableParallelism();
   const versions: Record<ABotVersion, ABotVersionsWeights> = {
     old: theVersionFrom(values.old),
