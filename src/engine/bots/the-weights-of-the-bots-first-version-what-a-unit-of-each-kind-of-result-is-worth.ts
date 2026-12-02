@@ -575,7 +575,7 @@ export const THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION = {
     theTurnsANoteOnAnEnemyCharacterIsKept: 6,
     theTurnsALairsRumourOddsHoldForTheHeroWhoAskedIt: 3,
   },
-  /** What each of a hero's skills adds to his rating against a lair (botLairRating, bots/strategy.ts; botCanBeatGuardian, bots/spellcraft.ts). */
+  /** What each of a hero's skills adds to his rating against a guardian, as the bots judge it (botCanBeatGuardian, bots/spellcraft.ts); the rating the hunting rumours save is the rule's own (KD-585). */
   strategyLairRating: {
     whatEachLevelOfMeleeAddsToAHeroesLairRating: 6,
     whatEachLevelOfTacticalAddsToAHeroesLairRating: 3,

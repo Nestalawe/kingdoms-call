@@ -55,7 +55,7 @@ import {
   theSitesFoundAsTheLineNamesThem,
 } from './the-facts-the-explore-and-search-orders-lines-record.ts';
 import { reportHeroFall } from '../heroes/hero-death-and-leaderless-hosts.ts';
-import { botLairRating } from '../bots/strategy.ts';
+import { aHerosRatingAgainstALairAsTheHuntingRumoursSaveIt } from '../rules-on-plain-values/a-heros-rating-against-a-lair-the-hunting-rumours-save-beside-the-odds-he-was-told.ts';
 import { asItsGuardReadsIt } from '../rules-on-plain-values/a-guarded-value-read-as-it-is-and-a-skill-held-above-nothing.ts';
 import { servesARealm, theOneThePickFell } from './spells/what-an-action-spell-of-the-cast-spell-order-is-handed.ts';
 import { theProvinceIsHanded, theRealmIsHanded } from './recruit-and-hire-orders-companies-mercenaries-and-heroes.ts';
@@ -426,7 +426,7 @@ export function resolveHuntingRumoursOrder(
           turn: G.turn,
           charId: c.id,
           band: theBand.max,
-          rating: botLairRating(c),
+          rating: aHerosRatingAgainstALairAsTheHuntingRumoursSaveIt(c),
         };
       }
       if (odds) {

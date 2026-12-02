@@ -71,7 +71,6 @@ import {
   botIsEdge,
   botIsLeader,
   botIsTeach,
-  botLairRating,
   botLiftable,
   botMoveOrder,
   botNearbyThreat,
@@ -80,6 +79,7 @@ import {
   botRumourFor,
   botSpend,
 } from './strategy.ts';
+import { aHerosRatingAgainstALairAsTheHuntingRumoursSaveIt } from '../rules-on-plain-values/a-heros-rating-against-a-lair-the-hunting-rumours-save-beside-the-odds-he-was-told.ts';
 import { BOT_SCHOOLS } from './schools.ts';
 import { botDuelRating, botFillOrders, botPathAny, botPathLenAny, botSpyTarget } from './spellcraft.ts';
 import { isCharmedNow } from '../heroes/charms-and-neutrals.ts';
@@ -934,7 +934,8 @@ export function botHostMargin(base: number, hostUnits: number) {
 // (80%+) sends him in. A rumour by another hero, or older than three turns, or bought before the hero
 // gained a level, is stale. Lairs are taken weakest grade first.
 export const BOT_LAIR_GRADE = { '': 0, Weak: 0, Moderate: 1, Powerful: 2, Legendary: 3 };
-// botRumourFor (a hero's rumour of a lair, while it holds) and botLairRating are in bots/strategy.ts.
+// botRumourFor (a hero's rumour of a lair, while it holds) is in bots/strategy.ts; the rating the rumour saves is the
+// rule's (rules-on-plain-values/a-heros-rating-against-a-lair-the-hunting-rumours-save-beside-the-odds-he-was-told.ts).
 // Candidate lairs for this hero: {X,li,f,grade,d,rumour}. `maxD` hops through own/allied/unowned ground.
 export function botLairCandidates(G: GameState, pi: number, c: Character, maxD: number) {
   const from = G.world.provinces[c.location];
@@ -1134,7 +1135,7 @@ export function botLairPlan(
   if (!P) return null;
   const cands = botLairCandidates(G, pi, c, BOT_LAIR_REACH()).filter((x) => x.f.monster);
   if (!cands.length) return null; // option 5: six hops
-  const rating = botLairRating(c);
+  const rating = aHerosRatingAgainstALairAsTheHuntingRumoursSaveIt(c);
   const lad = c._botLadder ?? {};
   c._botLadder = lad;
   const told = (f: ProvinceFeature) => {

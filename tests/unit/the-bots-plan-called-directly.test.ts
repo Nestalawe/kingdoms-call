@@ -309,7 +309,6 @@ const THE_ENGINES_FUNCTIONS_CALLED_BY_NAME = {
   botIsEdge: theBotsStrategy.botIsEdge,
   botIsFighter: theBotsStrategy.botIsFighter,
   botIsTeach: theBotsStrategy.botIsTeach,
-  botLairRating: theBotsStrategy.botLairRating,
   botLandCount: theBotsStrategy.botLandCount,
   botLandReach: theBotsStrategy.botLandReach,
   botLedger: theBotsStrategy.botLedger,
@@ -1737,7 +1736,6 @@ describe("The strategy's helpers on what no matrix game hands them (P1-10b41)", 
         () => fn('botGeneralship')({ race: 'Human', armies: [null, { race: 'Orcish' }] }),
         () => fn('botMagicScore')({}),
         () => fn('botDuelSkill')({}),
-        () => fn('botLairRating')({ maxHp: 20 }),
         () => fn('botPracticeSkill')({}),
         () => fn('botPracticeSkill')({ skills: { melee: 5, tactical: 5 } }),
         () => fn('botRoleTrainSkill')({ _botRole: 'admiral' }),
@@ -1748,7 +1746,7 @@ describe("The strategy's helpers on what no matrix game hands them (P1-10b41)", 
         () => fn('botMoveOrder')(9),
       ]),
     ).toBe(
-      '[false,true,true,false,true,{"leaders":[],"defenders":[],"primaryId":null,"reach":3,"want":1},{"income":0,"warFooting":false,"upkeepCap":0,"upkeep":0,"budget":-3,"recruitedByProv":{},"rumourFund":0,"warChest":0,"diag":{"gold":0,"income":0,"reserve":3,"budget0":-3,"upkeep0":0,"cap":0,"calls":0,"noTypes":0,"noKin":0,"capStop":0,"budgetStop":0,"tokens":0,"holdersIdle":0,"holdersInRecruit":0,"navCap":0,"airCap":0},"defReserve":0,"navReserve":0,"airReserve":0,"nav":null,"air":null},1,"throws TypeError",5,2,5,3,5,false,0,0,-1,0,0,20,"melee","march","naval","spy",false,false,true,{"action":"move","target":"dir:undefined","extra":"","desc":"Advance"}]',
+      '[false,true,true,false,true,{"leaders":[],"defenders":[],"primaryId":null,"reach":3,"want":1},{"income":0,"warFooting":false,"upkeepCap":0,"upkeep":0,"budget":-3,"recruitedByProv":{},"rumourFund":0,"warChest":0,"diag":{"gold":0,"income":0,"reserve":3,"budget0":-3,"upkeep0":0,"cap":0,"calls":0,"noTypes":0,"noKin":0,"capStop":0,"budgetStop":0,"tokens":0,"holdersIdle":0,"holdersInRecruit":0,"navCap":0,"airCap":0},"defReserve":0,"navReserve":0,"airReserve":0,"nav":null,"air":null},1,"throws TypeError",5,2,5,3,5,false,0,0,-1,0,0,"melee","march","naval","spy",false,false,true,{"action":"move","target":"dir:undefined","extra":"","desc":"Advance"}]',
     );
   });
   test("a realm's roles, its ledger and its upkeep, its defenders and its admiral, with heroes holding no list", () => {
