@@ -9,8 +9,9 @@ export const MAP_SIZES: Record<number, { cols: number; rows: number }> = {
   5: { cols: 12, rows: 7 },
   6: { cols: 15, rows: 7 },
 };
-const RACES = ['Human', 'Elven', 'Dwarven', 'Orcish'];
-const ALIGNMENTS = ['Divine', 'Good', 'Druidic', 'Neutral', 'Pagan', 'Evil', 'Undead'];
+/** The races and the alignments the matrix and the league deal, in the order their rotations turn. */
+export const RACES = ['Human', 'Elven', 'Dwarven', 'Orcish'];
+export const ALIGNMENTS = ['Divine', 'Good', 'Druidic', 'Neutral', 'Pagan', 'Evil', 'Undead'];
 /** Games stop here if the Reckoning hasn't ended them: 94–96% have ended by then (P1-02, Decisions). */
 export const MAX_TURNS = 30;
 /** The page's clock at the start of every game. */
@@ -42,7 +43,8 @@ export type TheSeatsOfAGamesBotRealms = Readonly<
   Record<number, { readonly weights: unknown; readonly overlays?: unknown }>
 >;
 
-const rotate = (list: string[], k: number) => list.map((_, j) => list[(j + k) % list.length] ?? '');
+/** `list` turned `k` places: the j-th realm takes the entry (j + k) places on. */
+export const rotate = (list: readonly string[], k: number) => list.map((_, j) => list[(j + k) % list.length] ?? '');
 const pad = (n: number) => String(n).padStart(2, '0');
 
 /** The 60 games of one seed set, bot games first. */

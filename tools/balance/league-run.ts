@@ -1,0 +1,174 @@
+// npm run league -- --old FILE --new FILE [--quick | --full] [--rounds N] [--jobs N] --out FILE: the league (B-17ae,
+// the-league-an-old-and-a-new-bot-version-played-seat-for-seat.ts): two versions of the bots, each a weights file, play
+// the league's deals seat for seat in the engine's vm, one worker a core (league-worker.ts), and the league writes each
+// game's figures by version and each figure summed by version to FILE (JSON). The same files and options give the same
+// FILE, byte for byte: nothing in it hangs on the clock or on the order the workers finish. It prints the minutes taken.
+//
+// A version's file is JSON: {"weights": <every kind and every name of the newest weights file, each a number>,
+// "overlays": {<alignment>: <any kinds and names, each a number>}} ("overlays" may be left out). `newest` instead of a
+// file plays the newest weights and overlays (src/engine/bots/the-weights-of-the-bots-first-version-…ts). A file that
+// doesn't fit the newest version's schema is refused before any game is played (a maintainer's answer of 2 December:
+// versions are weights files only; an older file that no longer fits is refused).
+//
+// --quick (the default): 112 games; --full: 448 games a round, 5 rounds (--rounds N for more). Local only (a
+// maintainer's answer of 2 December): no CI job runs it. It reads this checkout's src/ (the engine's bundle is built
+// once, for every worker, as the matrix's vm half builds it).
+import { execFileSync } from 'node:child_process';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { parseArgs } from 'node:util';
+import { z } from 'zod';
+import { KC_ALIGNMENTS } from '../../src/content/kingdoms-call-data.ts';
+import {
+  THE_OVERLAY_OF_EACH_ALIGNMENT_ON_THE_BOTS_FIRST_VERSIONS_WEIGHTS,
+  THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION,
+} from '../../src/engine/bots/the-weights-of-the-bots-first-version-what-a-unit-of-each-kind-of-result-is-worth.ts';
+import {
+  TheOverlayOfAnAlignmentOnABotVersionsWeightsSchema,
+  TheWeightsOfABotVersionSchema,
+} from '../../src/schemas/the-weights-of-a-bot-version-each-kind-of-result-and-the-names-of-its-weights.ts';
+import { MAX_TURNS } from './matrix.ts';
+import { forkPool } from './sides.ts';
+import {
+  EVERY_REALM,
+  THE_FULL_LEAGUES_ROUNDS,
+  theLeaguesFigures,
+  theLeaguesGames,
+  theLeaguesGamesInBrief,
+  type ABotVersion,
+  type ABotVersionsWeights,
+  type ALeagueGamesResult,
+  type TheLeaguesSize,
+} from './the-league-an-old-and-a-new-bot-version-played-seat-for-seat.ts';
+import type { ALeagueJob, ALeagueReply } from './league-worker.ts';
+import {
+  isAnAbilitysFigure,
+  isOneOfTheBotsResults,
+} from './the-bots-statistics-by-realm-summed-by-alignment-and-race.ts';
+
+const WORKER = path.join(import.meta.dirname, 'league-worker.ts');
+
+/** A version's file as the league reads it: the weights file, and what each alignment changes in it. */
+const AVersionsFileSchema = z.object({
+  weights: TheWeightsOfABotVersionSchema.strict(),
+  overlays: z.partialRecord(z.enum(KC_ALIGNMENTS), TheOverlayOfAnAlignmentOnABotVersionsWeightsSchema).optional(),
+});
+
+/** The version named: `newest`, or a file read and checked against the newest version's schema. The file's own
+ *  objects are handed on, so the turn's own check of the seats sees just what the file holds. */
+export function theVersionFrom(named: string): ABotVersionsWeights {
+  if (named === 'newest')
+    return {
+      weights: THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION,
+      overlays: THE_OVERLAY_OF_EACH_ALIGNMENT_ON_THE_BOTS_FIRST_VERSIONS_WEIGHTS,
+    };
+  const held: unknown = JSON.parse(fs.readFileSync(named, 'utf8'));
+  const checked = AVersionsFileSchema.safeParse(held);
+  if (!checked.success)
+    throw new Error(
+      `${named} doesn't fit the newest version's weights: ${checked.error.issues
+        .slice(0, 5)
+        .map((issue) => `${issue.path.join('.')}: ${issue.message}`)
+        .join('; ')}`,
+    );
+  const file = held as { weights: unknown; overlays?: unknown };
+  return file.overlays === undefined ? { weights: file.weights } : { weights: file.weights, overlays: file.overlays };
+}
+
+/** The results lines of every realm a version played (B-17ax's), for the console. */
+function theResultsInLines(results: readonly ALeagueGamesResult[]): string[] {
+  return theLeaguesFigures(results)
+    .filter(
+      (f) => f.figure.endsWith(` | ${EVERY_REALM}`) && isOneOfTheBotsResults(f.figure) && !isAnAbilitysFigure(f.figure),
+    )
+    .map((f) => {
+      const mean = ([sum, count]: [number, number]) => (count ? (sum / count).toFixed(3) : '-');
+      const base = f.figure.slice(0, -` | ${EVERY_REALM}`.length);
+      return `  ${base}: old ${mean(f.old)}, new ${mean(f.new)} (${f.difference == null ? '-' : (f.difference >= 0 ? '+' : '') + f.difference.toFixed(3)})`;
+    });
+}
+
+async function main(): Promise<number> {
+  const { values } = parseArgs({
+    options: {
+      old: { type: 'string' },
+      new: { type: 'string' },
+      quick: { type: 'boolean', default: false },
+      full: { type: 'boolean', default: false },
+      rounds: { type: 'string' },
+      jobs: { type: 'string' },
+      out: { type: 'string' },
+    },
+  });
+  if (!values.old || !values.new || !values.out) {
+    console.log('npm run league -- --old FILE --new FILE [--quick | --full] [--rounds N] [--jobs N] --out FILE');
+    return 1;
+  }
+  if (values.quick && values.full) {
+    console.log('--quick or --full, not both.');
+    return 1;
+  }
+  const size: TheLeaguesSize = values.full ? 'full' : 'quick';
+  const rounds = Number(values.rounds) || THE_FULL_LEAGUES_ROUNDS;
+  const jobs = Number(values.jobs) || os.availableParallelism();
+  const versions: Record<ABotVersion, ABotVersionsWeights> = {
+    old: theVersionFrom(values.old),
+    new: theVersionFrom(values.new),
+  };
+  const games = theLeaguesGames(size, rounds);
+  process.env['KC_ENGINE_BUNDLE'] = execFileSync(
+    process.execPath,
+    [
+      '--disable-warning=MODULE_TYPELESS_PACKAGE_JSON',
+      path.join(import.meta.dirname, '..', '..', 'tests', 'lib', 'engine.ts'),
+      '--bundle-for-the-run',
+    ],
+    { encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'] },
+  );
+  const t0 = performance.now();
+  // the biggest maps first, so the last games to finish are short ones
+  const queue: ALeagueJob[] = [...games]
+    .sort((a, b) => b.realms - a.realms)
+    .map((game) => ({ game, versions, turns: MAX_TURNS }));
+  const done = new Map<string, ALeagueGamesResult>();
+  const errors: string[] = [];
+  for (const r of await forkPool<ALeagueReply>(WORKER, queue, jobs)) {
+    if (r.ok) done.set(r.result.id, r.result);
+    else errors.push(`${r.id}: ${r.error}`);
+  }
+  const minutes = (performance.now() - t0) / 60_000;
+  if (errors.length) {
+    console.log(`${String(errors.length)} league game(s) failed:\n${errors.join('\n')}`);
+    return 1;
+  }
+  const results = games.flatMap((g) => done.get(g.id) ?? []);
+  const brief = theLeaguesGamesInBrief(results);
+  const out = {
+    league: { size, rounds: size === 'full' ? rounds : 1, old: values.old, new: values.new, turns: MAX_TURNS },
+    games: brief,
+    figures: theLeaguesFigures(results),
+    eachGame: results,
+  };
+  fs.writeFileSync(values.out, JSON.stringify(out, null, 1) + '\n');
+  console.log(
+    [
+      `The league (${size}): ${String(results.length)} games in ${minutes.toFixed(1)} min, ${String(Math.min(jobs, games.length))} at a time; old ${values.old}, new ${values.new}.`,
+      `${String(brief.ended)} games ended (${String(results.length - brief.ended)} reached turn ${String(MAX_TURNS)} with no winner); won by old ${String(brief.wonBy.old)}, by new ${String(brief.wonBy.new)}.`,
+      `Each realm's results, the mean by version (new less old):`,
+      ...theResultsInLines(results),
+      `Every figure by version, and each game: ${values.out}`,
+    ].join('\n'),
+  );
+  return 0;
+}
+
+if (path.resolve(process.argv[1] ?? '') === import.meta.filename) {
+  main().then(
+    (code) => (process.exitCode = code),
+    (e: unknown) => {
+      console.error(e);
+      process.exitCode = 1;
+    },
+  );
+}
