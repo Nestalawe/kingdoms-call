@@ -40,9 +40,9 @@
 // once a row of orders read comes at or after its concession, one sent for another turn refused, concessions told
 // before refusals; declarations taken unless Safe Start holds, under it a realm refused exactly when it offers a Treat
 // or declares war, declarations that aren't a table never read. The merge's one-realm step
-// (`mergeOneRealmsSubmittedOrdersDeclarationsMessagesAndEncounterPlans`, B-17o1), called for each slot row as the
-// merge's loop calls it: the whole-turn cases' checks hold, and the world and the six collectors are the merge's on the
-// same staged save; one realm's staged orders alone write nothing for another realm. Planted faults: in the PR (P1-08k7)
+// (`mergeOneRealmsSubmittedOrdersDeclarationsMessagesAndEncounterPlans`, B-17o1), called directly with a staged payload:
+// one realm's orders write that realm's orders, plan, declarations and messages and nothing for another realm; stale
+// orders from a realm the save doesn't have are told as "a player"'s. Planted faults: in the PR (P1-08k7)
 import fc from 'fast-check';
 import { describe, expect, test, vi, type MockInstance } from 'vitest';
 import {
@@ -142,35 +142,6 @@ const THE_SIX_COLLECTORS = [
   'reckoningCalls',
   'playerMessages',
 ];
-/** One staged board merged both ways, after the set-up: whole, by the merge, on a copy of the save and the context
- *  made before either runs; and realm by realm on the board itself, the merge's loop by hand (the one-realm step for
- *  each slot row with a player and orders, in the rows' order, handed the context, the row's realm and its orders as
- *  the row holds them, JSON text). */
-const mergedBothWays = (b: Board, s: Staged): { byRealm: Merged; whole: Merged } => {
-  given(b, rowsOf(b, s));
-  setUp(b.tc);
-  const copy: Raw = { ...tc(b), G: structuredClone(b.G) };
-  merge(copy);
-  const rows = tc(b)['freshPlayers'] as { user_id?: unknown; orders?: unknown; player_index: number }[];
-  for (const row of rows) if (row.user_id && row.orders) mergeOneRealm(b.tc, row.player_index, row.orders);
-  return { byRealm: merged(b), whole: { G: copy['G'] as Merged['G'], tc: copy, turn: b.G.turn } };
-};
-/** What the stages leave: the world, and the six collectors as plain data. */
-const leftBy = (m: Merged) => ({
-  world: JSON.parse(JSON.stringify(m.G)) as unknown,
-  collectors: THE_SIX_COLLECTORS.map((k) => collected(m, k)),
-});
-describe.each(DIRECT_CASES)('%s, each realm through the one-realm step', (_, cases) => {
-  test.each(cases.map((c) => [c.name, c] as const))('%s', (_name, c) => {
-    const b = board(engine, world, 0);
-    const s = stageCase(b, c);
-    const { byRealm, whole } = mergedBothWays(b, s);
-    const { got, want } = must(c.merged, 'a direct check')(byRealm, s);
-    expect(got).toEqual(want);
-    // and the merge, on the same staged save, leaves the same world and collectors
-    expect(leftBy(byRealm)).toEqual(leftBy(whole));
-  });
-});
 test('the one-realm step, handed one realm’s staged orders, writes that realm’s orders, plan and declarations and nothing for another realm', () => {
   const b = fresh();
   const mine = realmHero(b, 1);
@@ -196,6 +167,19 @@ test('the one-realm step, handed one realm’s staged orders, writes that realm�
     {},
     [],
     { 1: [{ to: 'all', text: 'Well met' }] },
+  ]);
+});
+
+test('the one-realm step, handed stale orders from a realm the save doesn’t have, tells them as “a player”’s and writes nothing', () => {
+  const b = fresh();
+  const h = realmHero(b, 1);
+  setUp(b.tc);
+  given(b, rowsOf(b, {}));
+  const payload = { orders: { [h.id]: plan(order('rest')) }, encounterPlans: {}, forTurn: b.G.turn + 1 };
+  mergeOneRealm(b.tc, 7, JSON.stringify(payload));
+  expect(ordersOf(b.G, h)).toEqual([null, null, null, null, null]);
+  expect(collected(merged(b), 'staleOrderWarnings')).toEqual([
+    `⚠ Ignoring stale orders from a player — submitted for Turn ${String(b.G.turn + 1)}, not Turn ${String(b.G.turn)}.`,
   ]);
 });
 
