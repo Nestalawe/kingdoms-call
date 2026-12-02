@@ -100,7 +100,8 @@ maintainers' figures, in normal and in hostile games apart. The figures, their d
   100, bots that win 8 in 100 fail only if the league is that sure they would not reach 9.
 - **The abilities:** each main order (the five alignment orders) used in at least half the games its alignment plays,
   each battle-time ability (Divine grace, savage fury, reign of fear, the deathless march, the Banner of Fellowship) in
-  at least a tenth; every ability, the set-up ones among them, used in some game or on the ability check's list.
+  at least a tenth, as a plain share (question 193); every ability, the set-up ones among them, used in some game or on
+  the ability check's list.
 - **The list that only shrinks:** a figure today's bots miss is listed with its backlog row (Perform Rite, KD-587, and
   the deathless march, KD-588, in both modes). A listed figure passes unless the new version is clearly worse on it
   than the one it replaces; one that meets its bar fails until it leaves the list; any other miss fails.

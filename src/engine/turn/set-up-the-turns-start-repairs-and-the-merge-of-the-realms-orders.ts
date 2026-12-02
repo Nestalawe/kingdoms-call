@@ -34,9 +34,11 @@ import { THE_DIPLOMACY_LADDER } from '../../content/the-diplomacy-ladder-a-mutua
 //      doctrine from their lists; the rest set aside, and the GM told); an heir's skills only as his crowned skills plus
 //      at most his points.
 // But for the first, each takes the turn's context (src/engine/turn/context.ts) and nothing else: the merge makes the
-// collectors afresh each turn, joins them to the context and fills them (staleOrderWarnings, diploDeclarations,
-// safeStartRefused, discoveryChoicePicks, reckoningCalls, playerMessages), which later stages and the bots read there
-// (they were declared in resolveTurn until plan P1-08l2). The bodies keep resolveTurn's indent (plan P1-08's Decisions).
+// collectors afresh each turn, joins them to the context (staleOrderWarnings, diploDeclarations, safeStartRefused,
+// discoveryChoicePicks, reckoningCalls, playerMessages), which later stages and the bots read there (they were declared
+// in resolveTurn until plan P1-08l2), then hands each realm that sent orders to its one-realm step (B-17o1), which takes
+// three: the turn's context, the realm's index (its slot row's player index) and the orders its row holds, and fills
+// the collectors. The first three bodies keep resolveTurn's indent (plan P1-08's Decisions).
 
 /** The save as the swords' clearing reads it, as it is read (its world, its provinces' list or a province may be
  *  missing: the body's guards). */
@@ -343,10 +345,11 @@ export function mergeTheRealmsSubmittedOrdersDeclarationsMessagesAndEncounterPla
 }
 
 /** One realm's submitted orders merged into the turn, as the merge's loop hands them (B-17o1): `realmIndex` is the
- *  realm's place in the save's list of realms (its slot row's player index), `payload` the orders its row holds (JSON text, or parsed). It writes
- *  into the six collectors the merge made on `turnContext` (the stale lines, declarations, Safe Start's refusals,
- *  research picks, Reckoning calls and messages), and into the save: the heroes' orders and plans, the orders and plans
- *  held for a hero to be hired, raised or charmed, an heir's choices, a concession and the order of heroes. */
+ *  realm's place in the save's list of realms (its slot row's player index), `payload` the orders its row holds (JSON
+ *  text, or parsed). It writes into the six collectors the merge made on `turnContext` (the stale lines, declarations,
+ *  Safe Start's refusals, research picks, Reckoning calls and messages), and into the save: the heroes' orders and
+ *  plans, the orders and plans held for a hero to be hired, raised or charmed, an heir's choices, a concession and the
+ *  order of heroes. */
 export function mergeOneRealmsSubmittedOrdersDeclarationsMessagesAndEncounterPlans(
   turnContext: TurnContext,
   realmIndex: number,
