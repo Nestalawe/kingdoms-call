@@ -34,9 +34,11 @@ const APlanSetSchema = z
     evilMode: z.string().exactOptional(),
   })
   .strict();
-/** An orders file: what the realm chose in the form, and each ordered hero's name as the writer read it. */
+/** An orders file: what the realm chose in the form, and each ordered hero's name as the writer read it; and, for a
+ *  recording (B-17ak2), a line saying why. */
 export const AnOrdersFileSchema = z
   .object({
+    reason: z.string().exactOptional(),
     names: z.record(z.string(), z.string()),
     orders: z.record(z.string(), z.array(z.union([AnOrderPickedSchema, z.null()])).max(5)),
     plans: z.record(z.string(), APlanSetSchema),

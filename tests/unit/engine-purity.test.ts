@@ -19,6 +19,11 @@
 //   the reports; and a write to a table and a new global, which the check of the globals sees.
 // - Claude's turn tool (B-17aj) replays the same game in the vm: a bot realm's report for a turn hashes as every
 //   realm's baseline (tests/balance/baseline/reports.json) holds it, beside the view it was built from.
+// - A committed recording (B-17ak2: tests/balance/recordings/, six turns of scripted-05's realm 0, the scripted realm's
+//   orders as a stand-in for a game Claude plays) replays to the hash it ends on, with nobody choosing; with one turn's
+//   orders taken out the replay ends elsewhere, so the replay sends the recorded orders, not the scripted ones. The
+//   hash moves with play: `npm run balance:update` rewrites it with the baselines (`claude-turn --replay <file>
+//   --update`). CI replays on Linux a recording made on a Mac.
 // Level 1 (unit): the engine alone, with no page. It plays a whole game, world generation included, so that as much of
 // the engine runs as a game reaches.
 //
@@ -53,6 +58,10 @@ import {
   aRealmsTurnReplayed,
   theGameToReplay,
 } from '../../tools/claudes-turns/a-realms-turn-replayed-from-its-seed-in-the-engines-vm.ts';
+import {
+  theRecordingIn,
+  theRecordingReplayed,
+} from '../../tools/claudes-turns/a-played-game-recorded-turn-by-turn-and-replayed-exactly.ts';
 import { engineEntryFiles } from '../../tools/pages.ts';
 import { loadEngine } from '../lib/engine.ts';
 import { GAME, newWorld, PAGE_DRAWS_AS_IT_LOADS, slotRows, stampedAsTheShellSaves } from '../lib/matrix-game.ts';
@@ -344,5 +353,22 @@ describe('Claude’s turn tool replays the matrix’s own game (B-17aj)', () => 
     expect(read.isBot).toBe(true);
     expect(read.view['realm']).toBe(1);
     expect(read.view['turn']).toBe(read.report['turnNumber']);
+  });
+});
+
+describe('a recorded game replays exactly (B-17ak2)', () => {
+  const file = path.join(ROOT, 'tests/balance/recordings/scripted-05-six-turns-of-the-scripted-realm-a-stand-in.json');
+  test('the committed recording ends on its hash; without one turn’s orders it ends elsewhere', () => {
+    const recording = theRecordingIn(file);
+    const replayed = theRecordingReplayed(recording);
+    expect(replayed.misfits).toEqual([]);
+    expect(replayed.savedGameHash, 'npm run balance:update rewrites it when play changes').toBe(
+      recording.savedGameHash,
+    );
+    const [one, two, three, ...rest] = recording.turns;
+    if (!one || !two || !three) throw new Error('the recording holds fewer than three turns');
+    const sent = { ...(three.sent as Record<string, unknown>), orders: {} };
+    const dropped = theRecordingReplayed({ ...recording, turns: [one, two, { ...three, sent }, ...rest] });
+    expect(dropped.savedGameHash).not.toBe(recording.savedGameHash);
   });
 });

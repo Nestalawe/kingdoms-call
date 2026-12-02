@@ -1,5 +1,6 @@
-// npm run claude-turn -- --game <matrix id> [--seed N] --realm N --turn T [--orders <file>] --out <folder>
-// (B-17aj, BOT-C1, BOT-C6; --orders: B-17ak1, BOT-C2)
+// npm run claude-turn -- --game <matrix id> [--seed N] --realm N --turn T [--orders <file>] [--record <file>] --out <folder>
+// npm run claude-turn -- --replay <recording> [--update]
+// (B-17aj, BOT-C1, BOT-C6; --orders: B-17ak1, BOT-C2; --record and --replay: B-17ak2, BOT-C5)
 //
 // Shows a realm's turn as the realm reads it, for a person or Claude: a balance matrix game (its id; --seed gives the
 // same set-up other dice) replayed from its seed in the engine's vm, no page, up to the turn before T; then, in the
@@ -15,11 +16,25 @@
 // the folder then holds turn T+1's files (the same five, the realm's view after the turn), and beside them:
 //   refused.json  each refusal: the hero, the phase (none: all his orders), the order, and why
 //   sent.json     the orders as the player portal would have sent them, which the turn played
+// With --record (realm 0 of a scripted game): the game is recorded turn by turn in that file, from turn 1 to the last
+// turn played (T with --orders, else T - 1): each turn's orders as sent, the choices, each hero's name, and a line why
+// (the orders file's `reason`; the matrix's scripted orders for the turns nobody gave), then the saved game's hash. A
+// file that is there already is a recording of turns 1 to T - 1: the replay sends its orders, and turn T joins it.
+// --replay plays a recording again from its seed and says whether it ends on its hash; --update rewrites the hash
+// (npm run balance:update runs it on the committed recording, RECORDING below).
 // Nothing else: the replay's saved state stays in memory (R-043). Local only: no database, no network, no CI job.
 // The how-to: docs/architecture/claudes-turns-the-tools-and-the-skills.md.
+import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
+import {
+  aRecording,
+  theRecordingAsText,
+  theRecordingIn,
+  theRecordingReplayed,
+  type ARecording,
+} from './a-played-game-recorded-turn-by-turn-and-replayed-exactly.ts';
 import { aReplayedGame, theGameToReplay } from './a-realms-turn-replayed-from-its-seed-in-the-engines-vm.ts';
 import { AnOrdersFileSchema, theOrdersFileChecked } from './an-orders-file-checked-as-the-player-portals-form-would.ts';
 import { theBootedOrderForm } from './the-orders-the-booted-form-offers-a-realms-heroes.ts';
@@ -32,13 +47,47 @@ const { values } = parseArgs({
     realm: { type: 'string' },
     turn: { type: 'string' },
     orders: { type: 'string' },
+    record: { type: 'string' },
+    replay: { type: 'string' },
+    update: { type: 'boolean', default: false },
     out: { type: 'string' },
   },
 });
-const { game, seed, realm, turn, orders, out } = values;
+const { game, seed, realm, turn, orders, record, replay, update, out } = values;
+
+/** The engine's commit this checkout is on, and whether src/ has edits not committed. */
+function theEnginesCommit(): string {
+  const git = (...args: string[]) => execFileSync('git', args, { encoding: 'utf8' }).trim();
+  const commit = git('rev-parse', '--short=12', 'HEAD');
+  return git('status', '--porcelain', '--', 'src') ? `${commit} with edits to src/ not committed` : commit;
+}
+
+/** --replay: the recording played again; with --update its hash rewritten. 0 when it ends on its hash (or is
+ *  rewritten), 1 when not. */
+function replayed(file: string, rewrite: boolean): number {
+  const recording = theRecordingIn(file);
+  const { savedGameHash, misfits, ms } = theRecordingReplayed(recording);
+  const turns = `${recording.game} (seed ${String(recording.seed)}), realm ${String(recording.realm)}, turns 1 to ${String(recording.turns.length)}`;
+  console.log(`${file}: ${turns} replayed in ${(ms / 1000).toFixed(1)} s`);
+  for (const m of misfits) console.log(`  a misfit: ${m}`);
+  if (savedGameHash === recording.savedGameHash) {
+    console.log(`  the same end: ${savedGameHash}`);
+    return 0;
+  }
+  if (rewrite) {
+    fs.writeFileSync(file, theRecordingAsText({ ...recording, savedGameHash }));
+    console.log(`  its hash rewritten: ${recording.savedGameHash} -> ${savedGameHash}`);
+    return 0;
+  }
+  console.log(`  a different end: the recording says ${recording.savedGameHash}, the replay ${savedGameHash}`);
+  return 1;
+}
+
+if (replay) process.exit(replayed(replay, update));
 if (!game || realm === undefined || turn === undefined || !out) {
   console.error(
-    'usage: npm run claude-turn -- --game <matrix id> [--seed N] --realm N --turn T [--orders <file>] --out <folder>',
+    'usage: npm run claude-turn -- --game <matrix id> [--seed N] --realm N --turn T [--orders <file>] [--record <file>] --out <folder>\n' +
+      '       npm run claude-turn -- --replay <recording> [--update]',
   );
   process.exit(2);
 }
@@ -49,21 +98,40 @@ async function main(asked: {
   realm: string;
   turn: string;
   orders: string | undefined;
+  record: string | undefined;
   out: string;
 }) {
-  const { game, seed, realm, turn, orders, out } = asked;
+  const { game, seed, realm, turn, orders, record, out } = asked;
   const t0 = performance.now();
   const spec = theGameToReplay(game, seed === undefined ? undefined : Number(seed));
   const file = orders === undefined ? null : AnOrdersFileSchema.parse(JSON.parse(fs.readFileSync(orders, 'utf8')));
-  const replayed = aReplayedGame(spec, Number(realm), Number(turn));
+  const before: ARecording | null = record && fs.existsSync(record) ? theRecordingIn(record) : null;
+  if (before && (before.game !== spec.id || before.seed !== spec.seed || before.realm !== Number(realm)))
+    throw new Error(
+      `${String(record)} records ${before.game} (seed ${String(before.seed)}), realm ${String(before.realm)}: not this game`,
+    );
+  if (before && before.turns.length !== Number(turn) - 1)
+    throw new Error(
+      `${String(record)} holds turns 1 to ${String(before.turns.length)}: the next is --turn ${String(before.turns.length + 1)}`,
+    );
+  const replayed = aReplayedGame(spec, Number(realm), Number(turn), before?.turns);
+  if (record && replayed.read.isBot)
+    throw new Error(`realm ${realm} of ${spec.id} is a bot's: only realm 0 of a scripted game is recorded`);
+  for (const m of replayed.misfits) console.log(`a misfit in ${record ?? ''}: ${m}`);
+  const turns = [...replayed.played];
+  let savedGameHash = replayed.savedGameHash;
   const t1 = performance.now();
   const form = await theBootedOrderForm();
   let read = replayed.read;
   const after: [string, string][] = [];
   if (file) {
     const { refused, toPlay } = await theOrdersFileChecked(form, read.report, read.turn, file);
-    const { payload, next } = replayed.playTheTurn(toPlay);
+    const played = replayed.playTheTurn(toPlay);
+    const { payload, next } = played;
     read = next;
+    const { reason, ...chose } = file;
+    turns.push({ turn: Number(turn), reason: reason ?? 'given by hand, with no reason written', chose, sent: payload });
+    savedGameHash = played.savedGameHash;
     after.push(['refused.json', JSON.stringify(refused, null, 1)], ['sent.json', JSON.stringify(payload, null, 1)]);
     console.log(`turn ${turn} played; ${String(refused.length)} refused:`);
     for (const r of refused) console.log(`  ${r.why}`);
@@ -94,8 +162,21 @@ async function main(asked: {
     `${spec.id} (seed ${String(spec.seed)}), realm ${String(read.realm)}, turn ${String(read.turn)}: the replay ${s(t1 - t0)} s, the form${file ? ' and the turn' : ''} ${s(t2 - t1)} s`,
   );
   for (const [name, text] of files) console.log(`  ${path.join(out, name)}  ${String(Buffer.byteLength(text))} bytes`);
+  if (record) {
+    const text = theRecordingAsText(
+      aRecording(
+        { game: spec.id, seed: spec.seed, realm: Number(realm), engineCommit: theEnginesCommit() },
+        turns,
+        savedGameHash,
+      ),
+    );
+    fs.writeFileSync(record, text);
+    console.log(
+      `  ${record}  turns 1 to ${String(turns.length)}, ${String(Buffer.byteLength(text))} bytes, ends on ${savedGameHash}`,
+    );
+  }
 }
-main({ game, seed, realm, turn, orders, out }).then(
+main({ game, seed, realm, turn, orders, record, out }).then(
   () => process.exit(0),
   (e: unknown) => {
     console.error(e instanceof Error ? e.message : String(e));
