@@ -17,6 +17,8 @@
 //   (seedUsedHeroNames, seedUsedArmyNames, maxHpPlayers): every table is read-only, and no new global appears.
 // - Each fault planted in the copy turns it red: Date.now(), Math.random(), document and sb, in the resolution and in
 //   the reports; and a write to a table and a new global, which the check of the globals sees.
+// - Claude's turn tool (B-17aj) replays the same game in the vm: a bot realm's report for a turn hashes as every
+//   realm's baseline (tests/balance/baseline/reports.json) holds it, beside the view it was built from.
 // Level 1 (unit): the engine alone, with no page. It plays a whole game, world generation included, so that as much of
 // the engine runs as a game reaches.
 //
@@ -43,10 +45,14 @@ import path from 'node:path';
 import vm from 'node:vm';
 import ts from 'typescript';
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
-import { readBaseline } from '../../tools/balance/baseline.ts';
-import { TURN_COLUMNS, turnHashes } from '../../tools/balance/hash.ts';
+import { readBaseline, readReports } from '../../tools/balance/baseline.ts';
+import { playHash, proseHash, TURN_COLUMNS, turnHashes, withoutStamps } from '../../tools/balance/hash.ts';
 import { MAX_TURNS, SCRIPTED_REALM } from '../../tools/balance/matrix.ts';
 import { ROOT } from '../../tools/build.ts';
+import {
+  aRealmsTurnReplayed,
+  theGameToReplay,
+} from '../../tools/claudes-turns/a-realms-turn-replayed-from-its-seed-in-the-engines-vm.ts';
 import { engineEntryFiles } from '../../tools/pages.ts';
 import { loadEngine } from '../lib/engine.ts';
 import { GAME, newWorld, PAGE_DRAWS_AS_IT_LOADS, slotRows, stampedAsTheShellSaves } from '../lib/matrix-game.ts';
@@ -326,5 +332,17 @@ describe('a fault planted in a copy of src/ turns it red', () => {
     const now = snapshot();
     expect(Object.keys(now).filter((n) => now[n] !== was[n] && !RESEEDED.includes(n))).toEqual(['SKILL_LABELS']);
     expect(globals().filter((n) => !had.has(n))).toEqual(['kcPlanted']);
+  });
+});
+
+describe('Claude’s turn tool replays the matrix’s own game (B-17aj)', () => {
+  test('a bot realm’s report for turn 8 hashes as every realm’s baseline holds the report turn 7 wrote', () => {
+    const read = aRealmsTurnReplayed(theGameToReplay(GAME.id), 1, 8);
+    const kept = readReports('A').find((g) => g.id === GAME.id)?.turns[6];
+    const report = withoutStamps(read.report);
+    expect(kept?.split(' ').find((each) => each.startsWith('1:'))).toBe(`1:${playHash(report)}/${proseHash(report)}`);
+    expect(read.isBot).toBe(true);
+    expect(read.view['realm']).toBe(1);
+    expect(read.view['turn']).toBe(read.report['turnNumber']);
   });
 });
