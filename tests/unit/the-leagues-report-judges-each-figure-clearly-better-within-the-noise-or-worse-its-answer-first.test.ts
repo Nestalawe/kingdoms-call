@@ -4,7 +4,8 @@
 // paired deal by deal; the answer first, in game terms; the share of games with no winner beside every win share.
 // Level 1 (unit): the report is a pure function of the league's results, so made-up results with a known answer pin
 // it; a verdict on real league games hangs on the seeds, so no test asserts one (balance-paired.test.ts's rule). The
-// mean of several statistics judged as one is paired.ts's, pinned here on the same made-up figures.
+// mean of several statistics judged as one is paired.ts's, pinned here on the same made-up figures. And the edges: a
+// change at 95% but not 99%, one past 99% but not the raised bar, an ability's use against its stand-in.
 import { describe, expect, test } from 'vitest';
 import { ALIGNMENTS } from '../../tools/balance/matrix.ts';
 import { compareTheMeanOfStatistics } from '../../tools/balance/paired.ts';
@@ -131,14 +132,72 @@ describe("the league's report", () => {
     expect(markdown.indexOf('The new Good bots')).toBeLessThan(markdown.indexOf('| Figure |'));
   });
 
-  test('a version against itself is "no different": every figure within the noise, exactly 0', () => {
-    const itself = theMadeUpLeague().map((r) => ({ ...r, stats: { old: r.stats.old, new: r.stats.old } }));
+  test('a version against itself is "no different": paired deal by deal, every range is exactly 0', () => {
+    // as a real league plays it: the mirrored game swaps the two versions' figures, so only the deal's sums agree
+    const asDealt = new Map(theMadeUpLeague().map((r) => [r.deal, r.side === 'as dealt' ? r.stats : undefined]));
+    const itself = theMadeUpLeague().map((r) => {
+      const dealt = asDealt.get(r.deal) ?? r.stats;
+      return { ...r, stats: r.side === 'as dealt' ? dealt : { old: dealt.new, new: dealt.old } };
+    });
     const even = theLeaguesReport(itself);
     expect(even.answer).toBe('no different');
-    for (const f of even.figures) {
-      expect(f.judgement).toBe('within the noise');
-      expect(f.difference).toBe(0);
-    }
+    expect(even.figures.filter((f) => f.range99[0] !== 0 || f.range99[1] !== 0 || f.difference !== 0)).toEqual([]);
+    expect(new Set(even.figures.map((f) => f.judgement))).toEqual(new Set(['within the noise']));
     expect(theLeaguesReportInMarkdown(even).split('\n')[0]).toBe("# The league's report: no different");
+  });
+});
+
+/** 40 made-up deals, every alignment's figures the same on both sides but `moved`'s: the new version has it in both
+ *  games of the first `a` deals, the old in both games of the next `b`. */
+function aLeagueWithOneFigureMoved(moved: string, a: number, b: number): ALeagueGamesResult[] {
+  return theMadeUpLeague().map((r, i) => {
+    const d = Math.floor(i / 2);
+    const stats: Record<ABotVersion, Stats> = {
+      old: { ...aVersionsFigures({}, r.mode), [moved]: [d >= a && d < a + b ? 1 : 0, 1] },
+      new: { ...aVersionsFigures({}, r.mode), [moved]: [d < a ? 1 : 0, 1] },
+    };
+    return { ...r, stats };
+  });
+}
+
+describe("the report's edges", () => {
+  const PAGANS_WIN = `${WON} | by alignment: Pagan`;
+
+  test('a change the 95% range calls but the 99% does not is "within the noise", sure at 95% only', () => {
+    const pagan = theFigure(
+      theLeaguesReport(aLeagueWithOneFigureMoved(PAGANS_WIN, 8, 1)).figures,
+      WON,
+      'Pagan',
+      'both modes',
+    );
+    expect(pagan.judgement).toBe('within the noise');
+    expect(pagan.howSure).toMatch(/^sure at 95%, not at 99%: chance alone, 1 in \d+$/);
+  });
+
+  test('a headline figure clearly better at 99% but not past the bar raised for 16 figures leaves the answer "no different"', () => {
+    const report = theLeaguesReport(aLeagueWithOneFigureMoved(PAGANS_WIN, 10, 1));
+    expect(theFigure(report.figures, WON, 'Pagan', 'both modes').judgement).toBe('clearly better');
+    expect(report.headline).toEqual({ figures: 16, tooFewToTell: 0, better: 0, worse: 0 });
+    expect(report.answer).toBe('no different');
+    expect(theLeaguesReportInMarkdown(report)).toContain('None of the 16 headline figures is clearly better or worse');
+  });
+
+  test("an ability's use is judged better or worse; its stand-in, what a realm holds, only more or fewer", () => {
+    const judged = (key: string, a: number, b: number, figure: string, alignment: string) =>
+      theFigure(
+        theLeaguesReport(aLeagueWithOneFigureMoved(`${key} | by alignment: ${alignment}`, a, b)).figures,
+        figure,
+        alignment,
+        'both modes',
+      ).judgement;
+    expect(
+      judged('bots: ability used at all: perform-rite', 20, 0, 'bots: ability used at all: perform-rite', 'Pagan'),
+    ).toBe('clearly better');
+    expect(judged('bots: ability used: perform-rite', 0, 20, 'bots: ability used: perform-rite', 'Pagan')).toBe(
+      'worse',
+    );
+    const STAND_IN = "bots: an ability's stand-in: creatures-follow-without-a-druid";
+    expect(judged(STAND_IN, 20, 0, STAND_IN, 'Druidic')).toBe('more');
+    expect(judged(STAND_IN, 0, 20, STAND_IN, 'Druidic')).toBe('fewer');
   });
 });

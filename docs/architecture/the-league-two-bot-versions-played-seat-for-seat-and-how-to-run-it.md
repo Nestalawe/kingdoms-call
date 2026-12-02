@@ -76,14 +76,15 @@ Beside its file the league writes its report (B-17af; BOT-L3): `league-report.md
   alignment counts alike, however many realms it had.
 - **The judgement:** the noise rule (`compareRuns` in `tools/balance/paired.ts`), paired deal by deal: a deal's two
   games share their seed, so each deal gives each version one sum, and the resampling draws whole deals. More is
-  better in every figure, so a change whose 99% range leaves out zero is "clearly better" or "worse"; anything less is
-  "within the noise"; too few cases, "too few to tell". "How sure" gives the range that leaves out zero and how often
-  chance alone would move the figure that far.
+  better in every figure but a stand-in, so a change whose 99% range leaves out zero is "clearly better" or "worse".
+  A stand-in counts what a realm holds where an ability could act, not a use, so its clear change is only "more" or
+  "fewer". Anything less is "within the noise"; too few cases, "too few to tell". "How sure" gives the range that
+  leaves out zero and how often chance alone would move the figure that far.
 - **The answer, first:** from the headline figures only (each alignment's win share and Reckoning's score, and their
-  averages, both modes together), each held to a bar raised for their number, as the balance check's overall answer
-  is: "better", "worse", "better on some figures, worse on others", or "no different". Then a line an alignment in
-  game terms ("the new Good bots win 14 games in 100, the old 9: clearly better"), each with the share of its games no
-  one won, then every figure in a table.
+  averages, both modes together), each held to a bar raised for the number of them not too few to tell, as the
+  balance check's overall answer is: "better", "worse", "better on some figures, worse on others", or "no different".
+  Then a line an alignment in game terms ("the new Good bots win 14 games in 100, the old 9: clearly better"), each
+  with the share of its games no one won, then every figure in a table.
 
 A version against itself is "no different", every figure exactly 0. One alignment's win share needs about 2,000 games
 to show 5 points; the quick league shows about 9 points overall: judge a change on the full league.

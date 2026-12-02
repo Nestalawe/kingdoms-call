@@ -1,18 +1,20 @@
-// The league's report (B-17af; BOT-L3, L4): the league's results (the-league-an-old-and-a-new-bot-version-played-seat-
+// The league's report (B-17af; BOT-L3): the league's results (the-league-an-old-and-a-new-bot-version-played-seat-
 // for-seat.ts) judged figure by figure. For each version, alignment and mode (both modes together, normal, hostile):
 // the win share, the Reckoning's score, still in the game and still holding land at turns 10 and 20, and BOT-S's
 // figures (each ability used at all, its uses, its stand-in); and for the results, the seven alignments' average, a
 // version and a mode apart (each alignment counts alike, however many realms it had).
 //
 // Each figure is judged by the noise rule (paired.ts), paired deal by deal: a deal's two games share their seed and
-// swap the seats' versions, so each deal gives each version one sum, and the resampling draws whole deals. Every figure
-// the league records is one where more is better for the bots (a win, a score, a realm still standing, an ability
-// used), so a change the 99% range calls clear is "clearly better" upward and "worse" downward; anything less is
-// "within the noise" (how sure says whether the 95% range alone leaves out zero); too few cases is "too few to tell".
+// swap the seats' versions, so each deal gives each version one sum, and the resampling draws whole deals. In every
+// figure but the stand-ins, more is better for the bots (a win, a score, a realm still standing, an ability used), so
+// a change the 99% range calls clear is "clearly better" upward and "worse" downward. A stand-in counts what a realm
+// holds where an ability could act, not a use of it, so its clear change is only "more" or "fewer". Anything less than
+// clear is "within the noise" (how sure says whether the 95% range alone leaves out zero); too few cases is "too few to
+// tell".
 //
 // The answer comes first, in game terms. It rests on the headline figures only (each alignment's win share and the
-// Reckoning's score, and their averages, both modes together), each held to a bar raised for their number, as
-// paired.ts's meaningfulChanges does, so chance alone moves none of them 99 times in 100: "better" (clearly better on
+// Reckoning's score, and their averages, both modes together), each held to a bar raised for their number (those not
+// "too few to tell"), as paired.ts's meaningfulChanges does, so chance alone moves none of them 99 times in 100: "better" (clearly better on
 // one or more and worse on none), "worse" (the other way round), "better on some figures, worse on others", or "no
 // different". A game not ended by its last turn has no winner, so beside every win share stands the share of its games
 // that no one won. Markdown for a pull request, and the same report as JSON beside it (league-run.ts writes both).
@@ -37,7 +39,7 @@ import {
 } from './the-bots-statistics-by-realm-summed-by-alignment-and-race.ts';
 
 /** A figure's judgement: the new version against the old. */
-export type AJudgement = 'clearly better' | 'within the noise' | 'worse' | 'too few to tell';
+export type AJudgement = 'clearly better' | 'within the noise' | 'worse' | 'too few to tell' | 'more' | 'fewer';
 /** The league's answer, from its headline figures. */
 export type TheLeaguesAnswer = 'better' | 'no different' | 'worse' | 'mixed';
 /** Both modes together, or one. */
@@ -84,8 +86,9 @@ export interface AJudgedFigure {
 
 export interface ALeaguesReport {
   answer: TheLeaguesAnswer;
-  /** How many headline figures there are, and how many are clearly better and worse at the raised bar. */
-  headline: { figures: number; better: number; worse: number };
+  /** How many headline figures there are, how many are too few to tell, and how many are clearly better and worse at
+   *  the bar raised for the others' number. */
+  headline: { figures: number; tooFewToTell: number; better: number; worse: number };
   games: { games: number; deals: number; noWinner: number; turns: number };
   figures: AJudgedFigure[];
 }
@@ -136,8 +139,10 @@ function howSureOf(c: Change): string {
   return `not sure at 95%: ${chance}`;
 }
 
-function theJudgementOf(c: Change): AJudgement {
+function theJudgementOf(figure: string, c: Change): AJudgement {
   if (c.verdict === 'too few to tell') return 'too few to tell';
+  // a stand-in is what a realm holds, not a use: more or fewer, never better or worse
+  if (c.verdict === 'clear change' && figure.startsWith(ABILITY_STAND_IN)) return c.diff > 0 ? 'more' : 'fewer';
   if (c.verdict === 'clear change') return c.diff > 0 ? 'clearly better' : 'worse';
   return 'within the noise';
 }
@@ -158,7 +163,7 @@ export function theLeaguesReport(results: readonly ALeagueGamesResult[]): ALeagu
       range95: c.range95,
       range99: c.range99,
       cases: c.cases,
-      judgement: theJudgementOf(c),
+      judgement: theJudgementOf(figure, c),
       howSure: howSureOf(c),
     };
     if (figure === WON_THE_GAME) f.noWinner = theShareWithNoWinner(results, alignment, mode);
@@ -191,14 +196,15 @@ export function theLeaguesReport(results: readonly ALeagueGamesResult[]): ALeagu
         if (THE_ABILITIES_BASES.some((b) => base.startsWith(b))) judged(base, alignment, mode, c);
       }
   // the bar raised for the headline's number (paired.ts's meaningfulChanges)
-  const bar = 0.01 / Math.max(1, headline.length);
-  const beyond = headline.filter(({ f, c }) => f.judgement !== 'too few to tell' && chanceOf(c.z) < bar);
+  const told = headline.filter(({ f }) => f.judgement !== 'too few to tell');
+  const bar = 0.01 / Math.max(1, told.length);
+  const beyond = told.filter(({ c }) => chanceOf(c.z) < bar);
   const better = beyond.filter(({ f }) => f.judgement === 'clearly better').length;
   const worse = beyond.filter(({ f }) => f.judgement === 'worse').length;
   const answer: TheLeaguesAnswer = better && worse ? 'mixed' : better ? 'better' : worse ? 'worse' : 'no different';
   return {
     answer,
-    headline: { figures: headline.length, better, worse },
+    headline: { figures: headline.length, tooFewToTell: headline.length - told.length, better, worse },
     games: {
       games: results.length,
       deals: byDeal.old.length,
@@ -231,11 +237,12 @@ export function theLeaguesReportInMarkdown(report: ALeaguesReport): string {
   const theHeadlinesCount =
     headline.better || headline.worse
       ? `The new version is clearly better on ${String(headline.better)} of the ${String(headline.figures)} headline figures and worse on ${String(headline.worse)}`
-      : `Every one of the ${String(headline.figures)} headline figures is within the noise`;
+      : `None of the ${String(headline.figures)} headline figures is clearly better or worse`;
+  const tooFew = headline.tooFewToTell ? `; ${String(headline.tooFewToTell)} of them too few to tell` : '';
   lines.push(
     `${theHeadlinesCount} (each alignment's win share and the Reckoning's score, and their average over the seven` +
       ' alignments, both modes together; each held to a bar raised for their number, so chance alone would move none' +
-      ' of them 99 times in 100).',
+      ` of them 99 times in 100${tooFew}).`,
   );
   lines.push('');
   for (const f of report.figures)
@@ -248,7 +255,8 @@ export function theLeaguesReportInMarkdown(report: ALeaguesReport): string {
     '',
     '## Each figure, a version and a mode apart',
     '',
-    'More is better in every figure. The ranges are of the new version less the old, from resampling whole deals.',
+    "More is better in every figure but an ability's stand-in, which counts what a realm holds, not a use: it is only" +
+      ' more or fewer. The ranges are of the new version less the old, from resampling whole deals.',
     '',
     '| Figure | Alignment | Mode | Old | New | New less old | 95% range | Judgement | How sure | No winner |',
     '|---|---|---|---|---|---|---|---|---|---|',
