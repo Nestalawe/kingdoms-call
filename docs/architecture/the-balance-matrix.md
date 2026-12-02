@@ -210,8 +210,8 @@ played, so the abilities' figures are left out of that comparison.
 **Reading it.** `npm run balance` prints its answer after the games; the balance report ends with a section, "The
 bots' choices, by alignment and race", from the branch's bot games: its answer in game terms first (the abilities used
 and those never used, by name, the least used of each alignment, the stand-ins and those not countable yet, then
-each realm's orders, drops, idle phases, unused casts and gold), then three tables in folds (each ability, for its
-alignment's realms; the other figures by alignment; by race), each column with its games. Their change against the
+each realm's orders, drops, idle phases, unused casts and gold), then four tables in folds (each ability, for its
+alignment's realms; the results, below; the other figures by alignment; by race), each column with its games. Their change against the
 base is judged where any slice's is, in "The slices that moved". Its limits:
 - a slice never reaches the overall answer, and none of these is a headline figure;
 - hundreds of slices are judged at the usual bar, so a few look like a change by chance: read a single one as a hint;
@@ -235,9 +235,17 @@ games, with its required scenario, held to the same; it passes whether or not th
 stays. Not with `--only`, nor with
 `KC_SITE` (it reads the vm half's count). The bots' section names each entry under "what isn't measured yet".
 
-The bots' group as a whole is added or retired when no game of one side has any of it: no game differs by it, and the
-report names how many (`theStatisticsOnlyOneSideHas`), so the pull request that added it read "no change". Within the
-group nothing is added or retired: a kind that appears in, or goes from, every game is a change, judged.
+**Each bot realm's results** (B-17ax, for BOT-L3 and A1): `theBotsResultsOfAGame` reads the game's end (`gameOver`'s
+`winner` and `standings`) and the telemetry, which a game in the vm gives too (`scenarioInTheVm`'s `collected`): won
+the game [0/1] (a game not ended by turn 30 has no winner), the Reckoning's score (none if unended), land held at turns
+10 and 20 (at the last turn if sooner); and from the count by key, each ability used at all [0/1] a realm, so two
+realms of one alignment count apart. Each is sliced by alignment, by race and `| by alignment and mode: Divine,
+hostile`. The section's answer gives the win share by alignment and the games no one won.
+
+Two groups, the bots' results and the bots' other figures, are each added or retired as a whole when no game of one
+side has any of it: no game differs by it, and the report names how many (`theStatisticsOnlyOneSideHas`), so the pull
+requests that added them read "no change". Within a group nothing is added or retired: a kind that appears in, or goes
+from, every game is a change, judged.
 
 ## A weights file a seat (B-17ad2)
 

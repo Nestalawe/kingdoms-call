@@ -70,8 +70,9 @@ The requirements are agreed: a maintainer answered their questions (below): ten 
 and 2026-11-29, and the competence bar's margin, its list and the league's place on 2026-12-02. Built: the bots'
 statistics, the ability count by key and the ability check, R-043's test, the weights file under its schema with every
 bot file's judgement numbers in it, the weights by alignment, Run B (the bots read only what their realm sees, as
-far as R-043's test varies it), each bot realm reading its weights through its seat, and the league's set-up
-seating a weights file a bot realm. Left: Runs C and D (the league, its report, the competence bar,
+far as R-043's test varies it), each bot realm reading its weights through its seat, the league's set-up
+seating a weights file a bot realm, and each bot realm's results in the matrix (its win, score, land held and each
+ability used at all, by mode). Left: Runs C and D (the league, its report, the competence bar,
 the tuning tool and the loop proven once; then the door and Claude's tools), next in the backlog; then BOT-V1 as a
 tranche of its own, BOT-D and BOT-P. The delivery plan is [B-17's
 group](../backlog/the-b-17-group-the-bots-improvement-machinery.md#b-17-the-bots-improvement-machinery), whose heading
