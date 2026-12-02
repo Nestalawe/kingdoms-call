@@ -97,7 +97,7 @@ function theResultsInLines(results: readonly ALeagueGamesResult[]): string[] {
 }
 
 /** The report's file beside the league's: `league.json` gives `league-report` (.md and .json). */
-export const theReportsFileBeside = (out: string): string => `${out.replace(/\.json$/, '')}-report`;
+const theReportsFileBeside = (out: string): string => `${out.replace(/\.json$/, '')}-report`;
 
 async function main(): Promise<number> {
   const { values } = parseArgs({

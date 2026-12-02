@@ -149,19 +149,19 @@ export function compareTheMeanOfStatistics(base: Stats[], head: Stats[], keys: r
   if (base.length !== head.length)
     throw new Error(`paired runs differ in size: ${String(base.length)} and ${String(head.length)}`);
   const all = [...Array(base.length).keys()];
-  const [ofTheBase, ofTheHead] = [base, head].map((run) => keys.map((k) => gameByGame(run, k)));
+  const ofTheBase = keys.map((k) => gameByGame(base, k));
+  const ofTheHead = keys.map((k) => gameByGame(head, k));
   const theMean = (of: OneStatisticGameByGame[], pick: number[]): number => {
     const figures = of.map((s) => figure(s, pick)).filter((v) => Number.isFinite(v));
     return figures.length ? figures.reduce((t, v) => t + v, 0) / figures.length : NaN;
   };
-  const [b, hd] = [ofTheBase, ofTheHead].map((of = []) => theMean(of, all));
-  const diffs = resamples(base.length).map((p) => theMean(ofTheHead ?? [], p) - theMean(ofTheBase ?? [], p));
+  const diffs = resamples(base.length).map((p) => theMean(ofTheHead, p) - theMean(ofTheBase, p));
   const cases: [number, number] = [0, 0];
   for (const k of keys) {
     cases[0] += theCasesOf(base, k);
     cases[1] += theCasesOf(head, k);
   }
-  return theChange(key, b ?? NaN, hd ?? NaN, diffs, cases);
+  return theChange(key, theMean(ofTheBase, all), theMean(ofTheHead, all), diffs, cases);
 }
 
 /** erfc(x) for x ≥ 0 (Abramowitz and Stegun 7.1.26: within 1.5e-7). */
