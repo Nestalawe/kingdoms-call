@@ -19,4 +19,4 @@ B-17's rows from B-17au on; its first rows are in
 - B-17aq: #954 The bots' Call to Arms threshold becomes a weight
 - B-17ad1: #957 Each computer realm reads the weights its seat plays
 - B-17ad2: #958 The league's set-up can seat a weights file per computer realm
-- B-17ax: #PRNUM The test games record each computer realm's win, score and survival
+- B-17ax: #959 The test games record each computer realm's win, score and survival
