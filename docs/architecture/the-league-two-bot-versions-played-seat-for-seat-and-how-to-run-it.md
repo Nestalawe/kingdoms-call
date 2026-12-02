@@ -91,27 +91,31 @@ to show 5 points; the quick league shows about 9 points overall: judge a change 
 
 ## The competence bar
 
-The report ends with the competence bar (B-17ag; BOT-L4, A1): the new version's bots of each alignment held to the
-maintainers' figures, in normal and in hostile games apart. The figures, their date and the list are in one file,
-`tools/balance/the-competence-bar-each-alignments-bots-held-to-the-maintainers-figures.ts`.
+The report ends with the competence bar (B-17ag, B-17ba; BOT-L4, A1): the new version's bots of each alignment held to
+the maintainers' figures, in normal and in hostile games apart. Every figure is judged "clearly": it fails only when
+its whole 99% range, from resampling the deals, lies beyond its bar. The figures, their date and the list are in one
+file, `tools/balance/the-competence-bar-each-alignments-bots-held-to-the-maintainers-figures.ts`.
 
 - **The win share:** an alignment fails when its bots win clearly more than 10 points below the seven alignments'
   average: the whole 99% range of the gap, from resampling the deals, lies beyond 10 points. With an average of 19 in
   100, bots that win 8 in 100 fail only if the league is that sure they would not reach 9.
 - **The abilities:** each main order (the five alignment orders) used in at least half the games its alignment plays,
   each battle-time ability (Divine grace, savage fury, reign of fear, the deathless march, the Banner of Fellowship) in
-  at least a tenth; every ability, the set-up ones among them, used in some game or on the ability check's list. Today
-  each share is judged plain: 49 games in 100 fail a main order's half. B-17ba changes it, by a maintainer's answer of
-  3 December: a share fails only when its whole 99% range lies below its bar.
+  at least a tenth; every ability, the set-up ones among them, used in some game or on the ability check's list. A
+  share fails only when its whole 99% range lies below its bar: in 360 games, a main order used in about 170 passes
+  (its range reaches a half), one used in about 140 fails.
 - **The list that only shrinks:** a figure today's bots miss is listed with its backlog row (Perform Rite, KD-587, and
   the deathless march, KD-588, in both modes). A listed figure passes unless the new version is clearly worse on it
-  than the one it replaces; one that meets its bar fails until it leaves the list; any other miss fails. Today only an
-  ability's share is listed. B-17ba changes this too, by the same answers: an alignment's win share may be listed with
-  its row, and a listed figure leaves the list only when its whole 99% range meets its bar (for a win share, within
-  the margin).
+  than the one it replaces; one that clearly meets its bar (its whole 99% range at or above it) fails until it leaves
+  the list; any other clear miss fails. An alignment's win share may be listed too, by mode, with its row; it leaves
+  the list when its gap's whole range lies within the margin. Nothing else is listed today: the Good bots' shortfall
+  (KD-597) passes, not clearly beyond the margin.
+- **How sure:** the bar's tables give each figure's 99% range, and each judgement says whether the figure clearly
+  misses its bar, clearly meets it, or passes with its range reaching it.
 - **Who judges:** the full league judges the bar, and exits 1 when the new version fails it; the quick league only
   reports it (its slices are too thin). `npm run league -- --from league.json` writes the report and the bar of a
-  league already played, and plays no game.
+  league already played, and plays no game; it writes them beside the file it reads (`league-report.md` and `.json`),
+  whatever `--out` says.
 
 ## The tuning tool: a better weights file proposed
 

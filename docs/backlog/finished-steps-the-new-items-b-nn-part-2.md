@@ -28,3 +28,4 @@ B-17's rows from B-17au on; its first rows are in
 - B-17o1: #965 The merge of one realm's orders becomes one step
 - B-17o2: #966 The computer realms' orders go through the player portal's door
 - B-17az: #967 The answers of 3 December into their homes
+- B-17ba: B-17BA-PR The competence bar judges every share "clearly", and a win share may be listed
