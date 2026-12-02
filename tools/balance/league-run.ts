@@ -12,6 +12,10 @@
 //
 // Beside FILE it writes the league's report (B-17af, the-leagues-report-each-figure-judged-better-no-different-or-worse.ts):
 // FILE-report.md for a pull request, its answer first in game terms, and FILE-report.json (FILE's `.json` dropped).
+// The report ends with the competence bar (B-17ag, the-competence-bar-each-alignments-bots-held-to-the-maintainers-
+// figures.ts): the full league judges it, and a full league whose new version fails the bar exits 1; the quick league
+// only reports it. `npm run league -- --from FILE` writes the report and the bar of a league already played (FILE, the
+// league's JSON) beside it, and plays no game.
 //
 // --quick (the default): 112 games; --full: 448 games a round, 5 rounds (--rounds N for more). Local only (a
 // maintainer's answer of 2 December): no CI job runs it. It reads this checkout's src/ (the engine's bundle is built
@@ -49,6 +53,10 @@ import {
   theLeaguesReport,
   theLeaguesReportInMarkdown,
 } from './the-leagues-report-each-figure-judged-better-no-different-or-worse.ts';
+import {
+  theCompetenceBar,
+  theCompetenceBarInMarkdown,
+} from './the-competence-bar-each-alignments-bots-held-to-the-maintainers-figures.ts';
 import {
   isAnAbilitysFigure,
   isOneOfTheBotsResults,
@@ -109,8 +117,16 @@ async function main(): Promise<number> {
       rounds: { type: 'string' },
       jobs: { type: 'string' },
       out: { type: 'string' },
+      from: { type: 'string' },
     },
   });
+  if (values.from) {
+    // the report and the bar of a league already played, from its JSON: no game is played
+    const file = ALeaguesFileSchema.parse(JSON.parse(fs.readFileSync(values.from, 'utf8')));
+    const results = file.eachGame as ALeagueGamesResult[];
+    const { bar } = writeTheReport(results, file.league.size, values.from);
+    return bar.verdict === 'fails' ? 1 : 0;
+  }
   if (!values.old || !values.new || !values.out) {
     console.log('npm run league -- --old FILE --new FILE [--quick | --full] [--rounds N] [--jobs N] --out FILE');
     return 1;
@@ -165,11 +181,7 @@ async function main(): Promise<number> {
     eachGame: results,
   };
   fs.writeFileSync(values.out, JSON.stringify(out, null, 1) + '\n');
-  const report = theLeaguesReport(results);
-  const theReportsFile = theReportsFileBeside(values.out);
-  const markdown = theLeaguesReportInMarkdown(report);
-  fs.writeFileSync(`${theReportsFile}.md`, markdown);
-  fs.writeFileSync(`${theReportsFile}.json`, JSON.stringify(report, null, 1) + '\n');
+  const { theReportsFile, markdown, bar } = writeTheReport(results, size, values.out);
   console.log(
     [
       `The league (${size}): ${String(results.length)} games in ${minutes.toFixed(1)} min, ${String(Math.min(jobs, games.length))} at a time; old ${values.old}, new ${values.new}.`,
@@ -182,8 +194,26 @@ async function main(): Promise<number> {
       `The report, every figure judged by the noise rule: ${theReportsFile}.md (Markdown) and ${theReportsFile}.json.`,
     ].join('\n'),
   );
-  return 0;
+  return bar.verdict === 'fails' ? 1 : 0;
 }
+
+/** The league's report and its competence bar (B-17ag), written beside `out`; the bar's verdict printed. */
+function writeTheReport(results: readonly ALeagueGamesResult[], size: TheLeaguesSize, out: string) {
+  const report = theLeaguesReport(results);
+  const bar = theCompetenceBar(results, report, size);
+  const theReportsFile = theReportsFileBeside(out);
+  const markdown = theLeaguesReportInMarkdown(report) + '\n' + theCompetenceBarInMarkdown(bar);
+  fs.writeFileSync(`${theReportsFile}.md`, markdown);
+  fs.writeFileSync(`${theReportsFile}.json`, JSON.stringify({ ...report, competenceBar: bar }, null, 1) + '\n');
+  console.log([`The competence bar: ${bar.verdict}.`, ...bar.failures.map((x) => `  ${x}`)].join('\n'));
+  return { theReportsFile, markdown, bar };
+}
+
+/** The league's JSON as league-run writes it, read back for its report (--from). */
+const ALeaguesFileSchema = z.object({
+  league: z.object({ size: z.enum(['quick', 'full']) }),
+  eachGame: z.array(z.unknown()),
+});
 
 if (path.resolve(process.argv[1] ?? '') === import.meta.filename) {
   main().then(

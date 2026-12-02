@@ -91,7 +91,7 @@ export interface ALeaguesReport {
 }
 
 /** Each version's figures a deal (its games summed), the deals in the order they come. */
-function eachVersionsFiguresByDeal(results: readonly ALeagueGamesResult[]): Record<ABotVersion, Stats[]> {
+export function eachVersionsFiguresByDeal(results: readonly ALeagueGamesResult[]): Record<ABotVersion, Stats[]> {
   const byDeal = new Map<string, Record<ABotVersion, Stats>>();
   for (const r of results) {
     const deal = byDeal.get(r.deal) ?? { old: {}, new: {} };

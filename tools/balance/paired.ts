@@ -164,6 +164,32 @@ export function compareTheMeanOfStatistics(base: Stats[], head: Stats[], keys: r
   return theChange(key, b ?? NaN, hd ?? NaN, diffs, cases);
 }
 
+/** One run's figure for `key` less the mean of the figures of `keys` (each its own sum over its count; one with no
+ *  cases left out), with its 95% and 99% ranges from resampling the games (B-17ag: an alignment's win share less the
+ *  seven alignments' average, in one version's games). */
+export function theRangeOfAFigureLessTheMeanOfFigures(
+  games: Stats[],
+  key: string,
+  keys: readonly string[],
+): { value: number; range95: [number, number]; range99: [number, number]; cases: number } {
+  const one = gameByGame(games, key);
+  const all = keys.map((k) => gameByGame(games, k));
+  const lessTheMean = (pick: number[]): number => {
+    const figures = all.map((s) => figure(s, pick)).filter((v) => Number.isFinite(v));
+    return figures.length ? figure(one, pick) - figures.reduce((t, v) => t + v, 0) / figures.length : NaN;
+  };
+  const values = resamples(games.length)
+    .map(lessTheMean)
+    .filter((v) => Number.isFinite(v))
+    .sort((x, y) => x - y);
+  return {
+    value: lessTheMean([...games.keys()]),
+    range95: [quantile(values, 0.025), quantile(values, 0.975)],
+    range99: [quantile(values, 0.005), quantile(values, 0.995)],
+    cases: theCasesOf(games, key),
+  };
+}
+
 /** erfc(x) for x ≥ 0 (Abramowitz and Stegun 7.1.26: within 1.5e-7). */
 function erfc(x: number): number {
   const t = 1 / (1 + 0.3275911 * x);
