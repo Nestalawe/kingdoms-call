@@ -93,11 +93,12 @@ export async function newWorldOnFreshEngineModules(seed: number): Promise<string
 }
 
 /** The slot rows of `spec` for a turn, as the shell loads them, as JSON: in a scripted game realm 0 with the scripted
- *  orders it sent, the others bots. JSON, so that a page and a vm each make their own objects from it. */
-export function slotRowsJsonOf(spec: GameSpec, state: string, turn: number): string {
+ *  orders it sent (or `sent`, the orders another hand gave it: Claude's turn tool, B-17ak1), the others bots. JSON,
+ *  so that a page and a vm each make their own objects from it. */
+export function slotRowsJsonOf(spec: GameSpec, state: string, turn: number, sent?: unknown): string {
   const setups = setupsOf(spec);
   const orders = setups.some((s) => !s.isBot)
-    ? JSON.stringify(scriptedOrders(JSON.parse(state) as State, SCRIPTED_REALM, turn).orders)
+    ? JSON.stringify(sent ?? scriptedOrders(JSON.parse(state) as State, SCRIPTED_REALM, turn).orders)
     : null;
   return JSON.stringify(
     setups.map((s) => ({
