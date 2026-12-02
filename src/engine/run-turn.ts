@@ -14,6 +14,7 @@ import {
   botDiplomacyTreatsAndWarsByAlignmentTheGrudgeAndAReckoningClaim,
   theBotsRememberEachHumanRealmsWarOnThemOnceTheyHaveDeclared,
 } from './bots/bot-diplomacy-treats-and-wars-by-alignment-the-grudge-and-a-reckoning-claim.ts';
+import { everyComputerRealmsOrdersThroughThePlayerPortalsDoor } from './bots/the-computer-realms-orders-through-the-player-portals-door.ts';
 import { botRealmsPlanTheTurnConcessionsMovementMusterEconomyActionsSpringOrdersHygieneAndTheReckoning } from './bots/bot-realms-plan-the-turn-concessions-movement-muster-economy-actions-hygiene-the-reckoning-and-the-duel-forecast.ts';
 import { perkTier, snapshotHeldItems } from './titles/perks.ts';
 import { telRealmSnapshot } from './turn/log-line-helpers.ts';
@@ -200,6 +201,8 @@ export function resolveTurn(
     // loss, item transfers and mercy flags land on the clones, never the real records) and fight `n`
     // times.
     botRealmsPlanTheTurnConcessionsMovementMusterEconomyActionsSpringOrdersHygieneAndTheReckoning(turnContext);
+    // B-17o2: each computer realm that hasn't conceded sends what it planned through the player portal's door
+    everyComputerRealmsOrdersThroughThePlayerPortalsDoor(turnContext);
 
     missingOrdersDefaultToDefendTheOrdersRecordAndTheWarFrontsAtTheStart(turnContext);
     for (let ph = 0; ph < 5; ph++) {

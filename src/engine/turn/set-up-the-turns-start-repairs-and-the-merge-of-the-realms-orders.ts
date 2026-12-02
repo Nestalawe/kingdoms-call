@@ -226,9 +226,11 @@ function theTacticsThePlanHolds(sent: readonly unknown[]): { tactics: string[]; 
 // theTacticsThePlanHolds keeps them, the battlecry its first 200 letters (R-183), the stance one of the three and the
 // doctrine one of the two (each else left out, so the hero does as with none); with whether a part was set aside (a
 // tactic, a stance or a doctrine sent but not kept; a battlecry is cut, not set aside). Null when what was sent is no
-// plan.
+// plan. A computer realm's plan (B-17o2) also keeps the bots' marks (each a yes or no), and its fields stay in the order
+// they were sent (as the bots wrote the plan on their hero).
 function encounterPlanAsAPlanHasIt(
   plan: unknown,
+  theBotsMarksKept = false,
 ): { plan: NonNullable<Character['encounterPlan']>; anySetAside: boolean } | null {
   if (!plan || typeof plan !== 'object' || Array.isArray(plan)) return null;
   const sent = itOrAnEmptyObject(plan);
@@ -248,7 +250,32 @@ function encounterPlanAsAPlanHasIt(
   const evilMode = sent['evilMode'];
   if (typeof evilMode === 'string' && THE_CONQUEST_DOCTRINES.includes(evilMode)) kept.evilMode = evilMode;
   else if (evilMode !== undefined && evilMode !== null) anySetAside = true;
-  return { plan: kept, anySetAside };
+  if (!theBotsMarksKept) return { plan: kept, anySetAside };
+  for (const mark of THE_BOTS_MARKS_ON_A_PLAN) {
+    const sentMark = sent[mark];
+    if (typeof sentMark === 'boolean') kept[mark] = sentMark;
+    else if (sentMark !== undefined) anySetAside = true;
+  }
+  const inTheOrderSent: NonNullable<Character['encounterPlan']> = {};
+  for (const k of Object.keys(sent)) if (Object.hasOwn(kept, k)) Reflect.set(inTheOrderSent, k, Reflect.get(kept, k));
+  return { plan: inTheOrderSent, anySetAside };
+}
+/** The bots' marks on a phase's order (B-17o2): a Search's least hit points, and the rumour's bands it waits on. The
+ *  merge keeps them only on a computer realm's orders. */
+export const THE_BOTS_MARKS_ON_AN_ORDER = [
+  '_botMinHp',
+  '_botIfRumour',
+  '_botIfRumourLow',
+  '_botIfRumourLowHp',
+] as const;
+/** The bots' marks on a plan (B-17o2): the duel stance is the bots' own; the tactics are a thief's steal-and-flee. */
+export const THE_BOTS_MARKS_ON_A_PLAN = ['_botStance', '_botTactics'] as const;
+/** A phase's order without the bots' marks (itself when it carries none). */
+function anOrderWithoutTheBotsMarks(o: unknown): unknown {
+  if (!o || typeof o !== 'object' || Array.isArray(o)) return o;
+  if (!THE_BOTS_MARKS_ON_AN_ORDER.some((m) => Object.hasOwn(o, m))) return o;
+  const fields = itOrAnEmptyObject(o);
+  return Object.fromEntries(Object.entries(fields).filter(([k]) => !THE_BOTS_MARKS_ON_AN_ORDER.some((m) => m === k)));
 }
 /** A realm's order of its heroes in its column as it sent it, kept to its own living heroes (by id, as text), each
  *  once, in the order sent. */
@@ -278,6 +305,11 @@ function anOrderInAFormTheGameUses(sent: unknown): boolean {
   if (typeof sent !== 'object' || Array.isArray(sent)) return false;
   const fields = itOrAnEmptyObject(sent);
   return THE_FIELDS_OF_AN_ORDER_READ_AS_TEXT.every((k) => fields[k] === undefined || typeof fields[k] === 'string');
+}
+/** A player's phases without the bots' marks on any order (the list as it was sent when none carries one). */
+function theBotsMarksTakenOff(phases: readonly unknown[]): readonly unknown[] {
+  const without = phases.map(anOrderWithoutTheBotsMarks);
+  return without.every((o, i) => o === phases[i]) ? phases : without;
 }
 /** A hero's phases as his realm sent them, each order not in a form the game uses set aside (its phase left empty, so
  *  he Defends in it), and whether one was. The list as it was sent when every order is in a form the game uses. */
@@ -426,6 +458,9 @@ export function mergeOneRealmsSubmittedOrdersDeclarationsMessagesAndEncounterPla
     return; // skip this player's stale orders entirely
   }
   const realmName = (G.players[realmIndex]?.name ?? '') || 'a player';
+  // A computer realm's orders come through the door after the bots' plan (B-17o2): they keep the bots' marks, and
+  // they make no conceded realm hold (a player's orders do, below; a conceded computer realm sends none).
+  const aComputerRealm = turnContext._botPlayerIdx.has(realmIndex);
   // What the realm sent for heroes not in its service, set aside (the GM is told, once, below).
   const notItsOwn: string[] = [];
   const setAside = (charId: string) => {
@@ -438,7 +473,7 @@ export function mergeOneRealmsSubmittedOrdersDeclarationsMessagesAndEncounterPla
   Object.entries(ordersObj).forEach(([charId, phaseOrders]) => {
     if (charId === 'heroOrder') return; // an array, but not a character's phase orders
     if (!Array.isArray(phaseOrders)) return;
-    const phasesAsSent: readonly unknown[] = phaseOrders;
+    const phasesAsSent: readonly unknown[] = aComputerRealm ? phaseOrders : theBotsMarksTakenOff(phaseOrders);
     const { phases, anySetAside } = thePhasesWithEachOrderInAFormTheGameUses(phasesAsSent);
     const noteTheOrdersSetAsideFor = (heroId: string) => {
       if (anySetAside && !notInAFormTheGameUses.includes(heroId)) notInAFormTheGameUses.push(heroId);
@@ -511,7 +546,7 @@ export function mergeOneRealmsSubmittedOrdersDeclarationsMessagesAndEncounterPla
   });
   // a conceded realm's characters ALWAYS hold — override whatever was submitted.
   theRealmsOf(G).forEach((p, pi) => {
-    if (!p?.conceded) return;
+    if (!p?.conceded || aComputerRealm) return;
     (asItsGuardReadsIt(G.characters) ?? [])
       .filter((c) => c.alive && c.player === pi)
       .forEach((c) => {
@@ -543,7 +578,7 @@ export function mergeOneRealmsSubmittedOrdersDeclarationsMessagesAndEncounterPla
       if (kept.anySetAside) notePlanPartsSetAsideFor(String(heroId));
       return;
     }
-    const kept = encounterPlanAsAPlanHasIt(plan);
+    const kept = encounterPlanAsAPlanHasIt(plan, aComputerRealm);
     if (!kept) return;
     const ch = heroOfTheRealm(G, realmIndex, charId);
     if (!ch) {
