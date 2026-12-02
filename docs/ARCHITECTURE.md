@@ -25,7 +25,7 @@ writes each realm's report. Players only submit orders and read what they're giv
 - **The database** ([its topic file](architecture/the-database-and-what-it-holds.md)): Supabase Postgres, its structure in `supabase/schemas/`, enforcing inside it each rule that stops a player, since there is no server.
 - **The toolchain and the checks** ([its topic file](architecture/the-toolchain-the-checks-and-the-harness.md)): Vitest, Playwright, TypeScript, ESLint and its own rules, dependency-cruiser, knip, Prettier, the hooks, the ratchet, CI and the mutant scorer.
 - **The layers and the module map** ([its topic file](architecture/the-layers-of-src-and-the-module-map-generated-from-its-imports.md)): which folder of `src/` may import which, the known findings, unused code, and the map generated from the imports.
-- **The tests' side** ([how the tests reach the site](architecture/how-the-tests-reach-the-site.md), [the balance matrix](architecture/the-balance-matrix.md)): how a test loads a page, the engine or the site's code, and the matrix that measures an engine change.
+- **The tests' side** ([how the tests reach the site](architecture/how-the-tests-reach-the-site.md), [the balance matrix](architecture/the-balance-matrix.md), [the league](architecture/the-league-two-bot-versions-played-seat-for-seat-and-how-to-run-it.md)): how a test loads a page, the engine or the site's code, the matrix that measures an engine change, and the league that plays two bot versions against each other.
 
 ## The code's guardrails
 
