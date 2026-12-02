@@ -177,8 +177,6 @@ const TheWeightsOfAWarSchema = z.object({
   theShareOfEachOtherFoesStrengthTakenOffTheRealmsOwn: z.number(),
   /** A rival's host counts in the rival's strength for this many turns. */
   theTurnsARivalsHostCountsInItsStrength: z.number(),
-  /** The news of a battle between two realms is kept this many turns. */
-  theTurnsTheNewsOfABattleIsKept: z.number(),
   /** A rival's hosts count at least this much strength for each of its land provinces. */
   theStrengthARivalsHostsCountAtLeastForEachOfItsLandProvinces: z.number(),
   /** A rival's host this many provinces or more from its capital is far from home (an opportunity). */
@@ -334,8 +332,6 @@ const TheWeightsOfARivalsSkillsSchema = z.object({
   theTacticalTheBotsAssumeOfARivalsHeroByDefault: z.number(),
   /** ... and a school's (Elemental). */
   theElementalTheBotsAssumeOfARivalsHeroByDefault: z.number(),
-  /** A figure held for a rival's hero's skills stays in use for this many turns, then the default is assumed. */
-  theMostTurnsAgoAFigureForARivalsHeroSkillsStaysInUse: z.number(),
   /** The hit points, and the most, of the bots' copy of a rival's hero (botAssumedChar, bots/strategy.ts). */
   theHitPointsTheBotsAssumeOfARivalsHero: z.number(),
 });

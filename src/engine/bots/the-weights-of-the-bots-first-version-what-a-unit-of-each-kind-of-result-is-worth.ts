@@ -118,7 +118,6 @@ export const THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION = {
     theShareOfAnAllysStrengthCountedOnItsSide: 0.6,
     theShareOfEachOtherFoesStrengthTakenOffTheRealmsOwn: 0.25,
     theTurnsARivalsHostCountsInItsStrength: 4,
-    theTurnsTheNewsOfABattleIsKept: 4,
     theStrengthARivalsHostsCountAtLeastForEachOfItsLandProvinces: 5,
     theProvincesFromItsCapitalAtWhichARivalsHostIsFarFromHome: 3,
     theTimesTheRealmsStrengthAtWhichAGrudgeYields: 5,
@@ -205,7 +204,6 @@ export const THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION = {
     theArcheryTheBotsAssumeOfARivalsHeroByDefault: 2,
     theTacticalTheBotsAssumeOfARivalsHeroByDefault: 2,
     theElementalTheBotsAssumeOfARivalsHeroByDefault: 2,
-    theMostTurnsAgoAFigureForARivalsHeroSkillsStaysInUse: 8,
     /** B-17i2 (R-043): no report shows a rival hero's hit points, so the bots' copy of him is at full health at this
      *  figure, the bots' judgement: above the 15 a fresh hero is made with, so that a bot does not count on an unknown
      *  rival being fresh (the figure a hero's most was taken as when none was written, before R-194 removed it). */

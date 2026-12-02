@@ -130,7 +130,6 @@ export const BOT_WAR = {
   allyWeight: THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.war.theShareOfAnAllysStrengthCountedOnItsSide,
   burden: THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.war.theShareOfEachOtherFoesStrengthTakenOffTheRealmsOwn,
   knowTurns: THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.war.theTurnsARivalsHostCountsInItsStrength,
-  newsTurns: THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.war.theTurnsTheNewsOfABattleIsKept,
   landUnit: THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.war.theStrengthARivalsHostsCountAtLeastForEachOfItsLandProvinces,
   farFromHome: THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.war.theProvincesFromItsCapitalAtWhichARivalsHostIsFarFromHome,
   // what the king's temper adds to the bar, by the temper's name: the bots' first version's weights' `temper`
@@ -151,6 +150,9 @@ export const BOT_WAR = {
       .theShareOfTheRivalsStrengthBelowWhichARealmWithNoPrizeInReachAcceptsItsPeace,
 }; // accept a rival's peace below these ratios (and below the bar)
 // Battles between two realms, kept a few turns so bots can read recent fortunes (GM creditBattle).
+/** The world keeps the news of a battle between two realms this many turns: the rule (KD-585), which the bots read, not a
+ *  weight of theirs. */
+export const THE_TURNS_THE_WORLD_KEEPS_THE_NEWS_OF_A_BATTLE_BETWEEN_TWO_REALMS = 4;
 export function noteRealmBattle(
   G: GameState,
   provId: number | null,
@@ -162,7 +164,9 @@ export function noteRealmBattle(
 ) {
   const t = G.turn || 0;
   const H = theNewsHolder(G);
-  const kept = (H._battleNews ?? []).filter((x) => x && t - x.t <= BOT_WAR.newsTurns);
+  const kept = (H._battleNews ?? []).filter(
+    (x) => x && t - x.t <= THE_TURNS_THE_WORLD_KEEPS_THE_NEWS_OF_A_BATTLE_BETWEEN_TWO_REALMS,
+  );
   H._battleNews = kept;
   kept.push({ t, p: provId, a: atk, d: def, w: won ? 1 : 0, al: Number(atkLost) || 0, dl: Number(defLost) || 0 });
 }
@@ -402,7 +406,7 @@ export function botWarAssess(
   let wins = 0,
     losses = 0;
   (theNewsHolder(G)._battleNews ?? []).forEach((x) => {
-    if (!x || turn - x.t > BOT_WAR.newsTurns) return;
+    if (!x || turn - x.t > THE_TURNS_THE_WORLD_KEEPS_THE_NEWS_OF_A_BATTLE_BETWEEN_TWO_REALMS) return;
     if (x.a === pi && x.d === j) {
       if (x.w) wins++;
       else losses++;
