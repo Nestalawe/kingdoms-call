@@ -4,7 +4,8 @@
 // each in the quick league against today's weights, the best F (2 by default) in the full league, and writes into DIR
 // the best one's weights file (proposed-weights.json, a version's file `npm run league` reads), its full league
 // (league.json), the league's report with the competence bar (league-report.md and .json) and the search's record
-// (the-search.json). The same options write the same files, byte for byte. It prints the minutes each league took.
+// (the-search.json). The same options write the same files, byte for byte. It prints the minutes each league took, and
+// exits 1 when the proposal fails the competence bar in the full league, as the league does.
 //
 // ENTRIES: a comma-separated list (or --weights more than once): `kind.name` for a weight of the version's own file,
 // `Alignment:kind.name` for one alignment's overlay (only the kinds an overlay reaches: KD-594), each with `=lo..hi` if
@@ -107,7 +108,8 @@ async function main(): Promise<number> {
       `Written to ${path.resolve(out)}: proposed-weights.json, league.json, league-report.md and .json, the-search.json.`,
     ].join('\n'),
   );
-  return 0;
+  // as the league does: a proposal that fails the bar in the full league exits 1
+  return best?.bar === 'fails' ? 1 : 0;
 }
 
 if (path.resolve(process.argv[1] ?? '') === import.meta.filename) {

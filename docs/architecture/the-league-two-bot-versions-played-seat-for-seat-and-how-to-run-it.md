@@ -132,7 +132,8 @@ npm run tune -- --weights missionsSignatureOrders.theTaxBelowWhichAProvinceOther
 - **What it writes,** into `--out DIR`: `proposed-weights.json` (a version's file `npm run league` reads), its full
   league (`league.json`, which `npm run league -- --from` reports again), the league's report with the bar
   (`league-report.md`, the search's table first, and `league-report.json`), and `the-search.json` (each candidate's
-  values and standing in both leagues). The same options write the same files, byte for byte.
+  values and standing in both leagues). The same options write the same files, byte for byte. Like the league, it exits
+  1 when the proposal fails the bar in the full league.
 - **The time:** a quick league takes about 0.7 minutes here and a full league about 15, so 8 candidates and 2
   finalists take about 35 minutes. The proposal is only a proposal: the full league's answer and its bar say whether
   it is better than today's bots.
