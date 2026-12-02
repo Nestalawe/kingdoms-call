@@ -66,9 +66,9 @@ figures. Its rows are in [the finished list](finished-steps-the-new-items-b-nn-p
 
 ## Runs C and D, and the work by hand: next, before the rulings
 
-[The top's group 1](README.md#1-b-17-runs-c-and-d), as a maintainer placed them on 2 December. Run C's rows come first,
-in one overnight run; KD-585 comes first, and keeps its row in
-[the bots' known defects](known-defects-the-bots-part-2.md). Run D's rows follow in a run by day, then B-17al and
+[The top's group 1](README.md#1-b-17-runs-c-and-d), as a maintainer placed them on 2 December. Run C (the loop) is
+done, but KD-585's open part, which waits on a maintainer's answer and keeps its row in
+[the bots' known defects](known-defects-the-bots-part-2.md). Run D's rows come next, in a run by day, then B-17al and
 B-17am by hand.
 
 | Id | What | Impact | Outcome | Size | Maintainer ✓ | Status | PR | Why here |
