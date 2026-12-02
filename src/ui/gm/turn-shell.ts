@@ -219,15 +219,13 @@ export async function runTurn(optsHanded?: WhatTheTurnIsRunWith | null) {
     // draw no dice (P1-12b2). runTurn returns the seed.
     seed = Math.floor(kcRng() * 2 ** 32) || 1;
     // The seats (B-17ad2): only the league's set-up hands the page each bot realm's weights, under
-    // THE_NAME_THE_LEAGUE_HANDS_THE_PAGE_THE_SEATS_UNDER, as a test hands it its database; a live page has none, so its
-    // bots play the newest weights.
-    const resolved = resolveTurn(
-      freshGame.game_state,
-      realmsLoaded,
-      expectedTurnToRun,
-      seed,
-      Reflect.get(globalThis, THE_NAME_THE_LEAGUE_HANDS_THE_PAGE_THE_SEATS_UNDER),
-    );
+    // THE_NAME_THE_LEAGUE_HANDS_THE_PAGE_THE_SEATS_UNDER, as a test hands it its database; a live page has none, so the
+    // shell calls resolveTurn as before and its bots play the newest weights.
+    const theSeats: unknown = Reflect.get(globalThis, THE_NAME_THE_LEAGUE_HANDS_THE_PAGE_THE_SEATS_UNDER);
+    const resolved =
+      theSeats === undefined
+        ? resolveTurn(freshGame.game_state, realmsLoaded, expectedTurnToRun, seed)
+        : resolveTurn(freshGame.game_state, realmsLoaded, expectedTurnToRun, seed, theSeats);
 
     // 9. Save updated game state
     msg.innerHTML = kcHtml`<div class="msg-info">⏳ Saving game state…</div>`;
