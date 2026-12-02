@@ -108,16 +108,19 @@ function theResultsInLines(results: readonly ALeagueGamesResult[]): string[] {
 /** The report's file beside the league's: `league.json` gives `league-report` (.md and .json). */
 const theReportsFileBeside = (out: string): string => `${out.replace(/\.json$/, '')}-report`;
 
+/** The engine's bundle from this checkout's src/, built at the first league a process plays. */
+const theEnginesBundle: { built?: string } = {};
+
 /** Plays the league's `games` in the engine's vm, `jobs` at a time (one worker a core by default), each realm on its
  *  version, to their end or `turns` turns: the results in the games' order, or the games that failed. The engine's
- *  bundle is built once a process, for every worker (the tuning tool plays many leagues). */
+ *  bundle is built from this checkout once a process, for every worker (the tuning tool plays many leagues). */
 export async function playTheLeaguesGamesInTheVm(
   games: readonly ALeagueGame[],
   versions: Readonly<Record<ABotVersion, ABotVersionsWeights>>,
   turns: number = MAX_TURNS,
   jobs: number = os.availableParallelism(),
 ): Promise<{ ok: true; results: ALeagueGamesResult[] } | { ok: false; errors: string[] }> {
-  process.env['KC_ENGINE_BUNDLE'] ??= execFileSync(
+  theEnginesBundle.built ??= execFileSync(
     process.execPath,
     [
       '--disable-warning=MODULE_TYPELESS_PACKAGE_JSON',
@@ -126,6 +129,7 @@ export async function playTheLeaguesGamesInTheVm(
     ],
     { encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'] },
   );
+  process.env['KC_ENGINE_BUNDLE'] = theEnginesBundle.built;
   // the biggest maps first, so the last games to finish are short ones
   const queue: ALeagueJob[] = [...games]
     .sort((a, b) => b.realms - a.realms)

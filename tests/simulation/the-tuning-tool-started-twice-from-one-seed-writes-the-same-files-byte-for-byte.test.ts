@@ -48,6 +48,7 @@ async function aSearchWritten(): Promise<string> {
       today,
     ),
     seed: 11,
+    alignment: 'Good',
     candidates: 2,
     finalists: 1,
     quickGames: THE_FIRST_DEAL,
@@ -82,16 +83,22 @@ test(
     expect(fs.readdirSync(second).sort()).toEqual(names);
     for (const name of names)
       expect(fs.readFileSync(path.join(second, name)).equals(fs.readFileSync(path.join(first, name))), name).toBe(true);
-    // the proposed file is a version's file the league reads, the two named weights moved
+    // the proposed file is a version's file the league reads, each named weight within its range (today's ± half:
+    // the tax threshold 4, a whole number, 2 to 6; the Good realms' factor, 0.9 from the version's own, 0.45 to 1.35)
     const proposed = JSON.parse(fs.readFileSync(path.join(first, 'proposed-weights.json'), 'utf8')) as {
       weights: { missionsSignatureOrders: Record<string, number> };
       overlays: { Good: { tuningOfAnAlignment?: Record<string, number> } };
     };
-    expect(
-      Object.keys(proposed.weights.missionsSignatureOrders).includes(
-        'theTaxBelowWhichAProvinceOtherThanTheCapitalIsPassedOverForACallToArms',
-      ),
-    ).toBe(true);
+    const tax =
+      proposed.weights.missionsSignatureOrders[
+        'theTaxBelowWhichAProvinceOtherThanTheCapitalIsPassedOverForACallToArms'
+      ];
+    const factor =
+      proposed.overlays.Good.tuningOfAnAlignment?.[
+        'theFactorTheAssaultMarginIsTakenByWhenARealmHoldsTheAbilityThatAddsToUnifying'
+      ];
+    expect([Number.isInteger(tax), (tax ?? 0) >= 2 && (tax ?? 0) <= 6]).toEqual([true, true]);
+    expect((factor ?? 0) >= 0.45 && (factor ?? 0) <= 1.35).toBe(true);
     expect(Object.keys(proposed.overlays.Good.tuningOfAnAlignment ?? {})).toEqual([
       'theFactorTheAssaultMarginIsTakenByWhenARealmHoldsTheAbilityThatAddsToUnifying',
     ]);

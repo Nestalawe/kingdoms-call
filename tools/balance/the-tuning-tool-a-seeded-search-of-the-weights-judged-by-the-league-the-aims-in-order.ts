@@ -5,14 +5,19 @@
 //
 // - The weights moved: each entry `kind.name` (the version's own weights) or `Alignment:kind.name` (that alignment's
 //   overlay, on the eight kinds an overlay reaches: KD-594), each in a range: the one the run states (`=lo..hi`), or
-//   today's value less and more THE_SEARCHS_SPREAD of it (to four decimals). A weight at 0 today needs a stated range.
+//   today's value less and more THE_SEARCHS_SPREAD of it (to four decimals; a whole weight's ends taken out to whole
+//   numbers, so it stays whole). A weight at 0 today needs a stated range.
 // - The candidates: drawn from the search's seed (mulberry32, paired.ts's), each weight a step anywhere in its range,
 //   rounded to a whole number where today's value and the range's ends are whole, else to four decimals.
 // - Each candidate's version (today's weights, the named ones moved) plays the quick league against today's; the best
 //   few by the aims (the finalists) play the full league; the best finalist is the proposal.
-// - The aims in order (A9): the competence bar first (B-17ag: in the quick league, what the full league would fail),
-//   then the win share, survival to turn 20 and the Reckoning's score, each the candidate's mean over every realm it
-//   played less today's; the first that differs decides, then the order drawn.
+// - The aims in order (A9: the bar first, strength last), each from the league's report against today's weights:
+//   1. the competence bar (B-17ag; in the quick league, what the full league would fail), a listed figure that now
+//      meets its bar (it leaves the list) not counted against it;
+//   2. the league's answer: a candidate with any headline figure "worse" ranks below every one with none;
+//   3. the win share of the alignment the search aims at (`alignment`), else the seven alignments' average;
+//   4. still in the game at turn 20, then 5. the Reckoning's score, of the same alignment or the average;
+//   then the order drawn. The first that differs decides (decided by the run, 2 December: for a maintainer to undo).
 // - It writes the proposed weights file (a version's file the league reads), its full league, that league's report
 //   with the bar, and the search's record (each candidate's values and standing). The same search writes the same
 //   files, byte for byte: nothing in them hangs on the clock or on the order the games finish.
@@ -26,7 +31,6 @@ import {
   theCompetenceBarInMarkdown,
 } from './the-competence-bar-each-alignments-bots-held-to-the-maintainers-figures.ts';
 import {
-  EVERY_REALM,
   THE_FULL_LEAGUES_ROUNDS,
   theLeaguesFigures,
   theLeaguesGames,
@@ -38,10 +42,13 @@ import {
   type TheLeaguesSize,
 } from './the-league-an-old-and-a-new-bot-version-played-seat-for-seat.ts';
 import {
+  THE_ALIGNMENTS_AVERAGE,
   theLeaguesReport,
   theLeaguesReportInMarkdown,
+  type TheLeaguesAnswer,
 } from './the-leagues-report-each-figure-judged-better-no-different-or-worse.ts';
 import { THE_RECKONINGS_SCORE, WON_THE_GAME } from './the-bots-statistics-by-realm-summed-by-alignment-and-race.ts';
+import { anAbilityInWords } from './labels.ts';
 
 /** How far either side of today's value a weight's range reaches, as a share of it, unless the run states a range. */
 export const THE_SEARCHS_SPREAD = 0.5;
@@ -114,9 +121,10 @@ export function theWeightsASearchMoves(
       if (!(range[0] < range[1])) throw new Error(`"${written}": a range runs from the lower to the higher.`);
     } else {
       if (value === 0) throw new Error(`"${written}" is at 0 today: state its range (${written}=lo..hi).`);
-      const a = value * (1 - spread);
-      const b = value * (1 + spread);
-      range = [toFourDecimals(Math.min(a, b)), toFourDecimals(Math.max(a, b))];
+      const a = Math.min(value * (1 - spread), value * (1 + spread));
+      const b = Math.max(value * (1 - spread), value * (1 + spread));
+      // a whole weight stays whole: its range's ends taken out to whole numbers
+      range = Number.isInteger(value) ? [Math.floor(a), Math.ceil(b)] : [toFourDecimals(a), toFourDecimals(b)];
     }
     const whole = Number.isInteger(value) && Number.isInteger(range[0]) && Number.isInteger(range[1]);
     return {
@@ -184,42 +192,62 @@ export function theVersionOfACandidate(
 /** A candidate's standing in a league against today's weights, on the aims in order. */
 export interface ACandidatesStanding {
   id: string;
-  /** The competence bar: holds or fails (in the quick league, what the full league would fail). */
+  /** The competence bar: holds or fails (in the quick league, what the full league would fail), a listed figure that
+   *  meets its bar not counted against it. */
   bar: 'holds' | 'fails';
-  /** The candidate's mean over every realm it played less today's: wins, still in the game at turn 20, the score. */
+  /** The league's answer, and how many of its headline figures are clearly worse. */
+  answer: TheLeaguesAnswer;
+  headlineWorse: number;
+  /** The alignment the figures below are of, or the seven alignments' average. */
+  of: string;
+  /** The candidate's figure less today's, both modes together: the win share, still in the game at turn 20, the score. */
   winShare: number | null;
   survival: number | null;
   score: number | null;
-  /** What fails the bar, in game terms. */
+  /** What fails the bar, in game terms, every line (the listed figures that leave the list among them). */
   failures: string[];
+  /** The listed figures that now meet their bar: they leave the list, and don't count against the candidate. */
+  leavesTheList: string[];
 }
 
-/** A candidate's standing from its league's results. */
+/** A candidate's standing from its league's results, its figures those of `alignment` (none: the average). */
 export function theStandingOfACandidate(
   id: string,
   results: readonly ALeagueGamesResult[],
   size: TheLeaguesSize,
+  alignment: string | null = null,
 ): ACandidatesStanding {
-  const bar = theCompetenceBar(results, theLeaguesReport(results), size);
-  const figures = theLeaguesFigures(results);
-  const difference = (base: string) => figures.find((f) => f.figure === `${base} | ${EVERY_REALM}`)?.difference ?? null;
+  const report = theLeaguesReport(results);
+  const bar = theCompetenceBar(results, report, size);
+  const of = alignment ?? THE_ALIGNMENTS_AVERAGE;
+  const difference = (base: string) =>
+    report.figures.find((f) => f.figure === base && f.alignment === of && f.mode === 'both modes')?.difference ?? null;
+  const leaving = bar.abilities.filter((a) => a.listed !== undefined && a.judgement === 'passes');
   return {
     id,
-    bar: bar.failures.length === 0 ? 'holds' : 'fails',
+    bar: bar.failures.length - leaving.length === 0 ? 'holds' : 'fails',
+    answer: report.answer,
+    headlineWorse: report.headline.worse,
+    of,
     winShare: difference(WON_THE_GAME),
     survival: difference(SURVIVAL),
     score: difference(THE_RECKONINGS_SCORE),
     failures: bar.failures,
+    leavesTheList: leaving.map(
+      (a) =>
+        `${anAbilityInWords(a.ability)} (the ${a.alignment} bots, ${a.mode} games) meets its bar: ${a.listed ?? ''}`,
+    ),
   };
 }
 
-/** The standings in the aims' order (A9): the bar held first, then the higher win share, survival and score (a figure
- *  with no value last), then the order drawn. */
+/** The standings in the aims' order (A9): the bar held first; then no headline figure worse; then the higher win
+ *  share, survival and score (a figure with no value last); then the order drawn. */
 export function theCandidatesInTheAimsOrder(standings: readonly ACandidatesStanding[]): ACandidatesStanding[] {
   const higherFirst = (a: number | null, b: number | null) => (b ?? -Infinity) - (a ?? -Infinity) || 0;
   return [...standings].sort(
     (a, b) =>
       (a.bar === 'holds' ? 0 : 1) - (b.bar === 'holds' ? 0 : 1) ||
+      (a.headlineWorse ? 1 : 0) - (b.headlineWorse ? 1 : 0) ||
       higherFirst(a.winShare, b.winShare) ||
       higherFirst(a.survival, b.survival) ||
       higherFirst(a.score, b.score) ||
@@ -244,6 +272,8 @@ export interface ASearchOfTheWeights {
   seed: number;
   candidates: number;
   finalists: number;
+  /** The alignment the search aims at: its win share ranks the candidates (none: the seven alignments' average). */
+  alignment?: string | null;
   /** The quick league's games and the full league's (by default the league's own), and the full league's rounds. */
   quickGames?: readonly ALeagueGame[];
   fullGames?: readonly ALeagueGame[];
@@ -273,12 +303,15 @@ export async function searchTheWeights(
   const quickGames = search.quickGames ?? theLeaguesGames('quick');
   const fullGames = search.fullGames ?? theLeaguesGames('full', rounds);
   const told = search.told ?? (() => undefined);
+  const aimedAt = search.alignment ?? null;
+  if (aimedAt !== null && !ALIGNMENTS.includes(aimedAt))
+    throw new Error(`"${aimedAt}" isn't an alignment (${ALIGNMENTS.join(', ')}).`);
   const candidates = theCandidatesOfASearch(search.moves, search.seed, search.candidates);
   const versionOf = (c: ACandidateOfTheSearch) => theVersionOfACandidate(search.today, search.moves, c);
   const quick: ACandidatesStanding[] = [];
   for (const c of candidates) {
     const results = await playALeague(quickGames, { old: search.today, new: versionOf(c) }, turns);
-    const standing = theStandingOfACandidate(c.id, results, 'quick');
+    const standing = theStandingOfACandidate(c.id, results, 'quick', aimedAt);
     quick.push(standing);
     told(`${c.id} (quick league): ${inWords(standing)}`);
   }
@@ -290,7 +323,7 @@ export async function searchTheWeights(
     if (!c) continue;
     const results = await playALeague(fullGames, { old: search.today, new: versionOf(c) }, turns);
     fullResults.set(c.id, results);
-    const standing = theStandingOfACandidate(c.id, results, 'full');
+    const standing = theStandingOfACandidate(c.id, results, 'full', aimedAt);
     full.push(standing);
     told(`${c.id} (full league): ${inWords(standing)}`);
   }
@@ -300,6 +333,7 @@ export async function searchTheWeights(
     'the-search.json': asJson({
       today: search.todayNamed,
       seed: search.seed,
+      aimedAt: aimedAt ?? THE_ALIGNMENTS_AVERAGE,
       moves: search.moves,
       leagues: { quickGames: quickGames.length, fullGames: fullGames.length, turns },
       candidates,
@@ -331,7 +365,7 @@ function theSearchInMarkdown(search: ASearchOfTheWeights, proposed: ACandidateOf
   return [
     '## The tuning tool: the proposed weights',
     '',
-    `From the seed ${String(search.seed)}, ${String(search.candidates)} candidates each played the quick league against today's weights (${search.todayNamed}); the best ${String(search.finalists)} by the aims in order (the competence bar, then the win share, survival and the Reckoning's score) played the full league. The proposal is ${proposed.id}:`,
+    `From the seed ${String(search.seed)}, ${String(search.candidates)} candidates each played the quick league against today's weights (${search.todayNamed}); the best ${String(search.finalists)} by the aims in order (the competence bar; then no headline figure worse; then the win share, still in the game at turn 20 and the Reckoning's score of ${search.alignment ? `the ${search.alignment} bots` : "the alignments' average"}) played the full league. The proposal is ${proposed.id}:`,
     '',
     '| Weight | Today | Range searched | Proposed |',
     '|---|---|---|---|',
@@ -346,7 +380,8 @@ function theSearchInMarkdown(search: ASearchOfTheWeights, proposed: ACandidateOf
 /** A standing in one line, for the console. */
 function inWords(s: ACandidatesStanding): string {
   const signed = (x: number | null) => (x === null ? '-' : `${x >= 0 ? '+' : ''}${x.toFixed(3)}`);
-  return `the bar ${s.bar}; against today's weights, the win share ${signed(s.winShare)}, still in the game at turn 20 ${signed(s.survival)}, the score ${signed(s.score)}`;
+  const leaving = s.leavesTheList.length ? ` (${String(s.leavesTheList.length)} listed figure(s) leave the list)` : '';
+  return `the bar ${s.bar}${leaving}; the league's answer ${s.answer}; against today's weights, ${s.of === THE_ALIGNMENTS_AVERAGE ? "the alignments' average" : `the ${s.of} bots`}: the win share ${signed(s.winShare)}, still in the game at turn 20 ${signed(s.survival)}, the score ${signed(s.score)}`;
 }
 
 /** Writes the search's files into `dir` (made if it isn't there). */

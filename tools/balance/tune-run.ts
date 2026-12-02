@@ -1,11 +1,13 @@
-// npm run tune -- --weights ENTRIES --seed N --candidates K [--finalists F] [--spread S] [--today FILE] [--rounds N]
-// [--jobs N] --out DIR: the tuning tool (B-17ah; BOT-W4, the-tuning-tool-a-seeded-search-of-the-weights-judged-by-the-
+// npm run tune -- --weights ENTRIES --seed N --candidates K [--alignment A] [--finalists F] [--spread S] [--today FILE]
+// [--rounds N] [--jobs N] --out DIR: the tuning tool (B-17ah; BOT-W4, the-tuning-tool-a-seeded-search-of-the-weights-judged-by-the-
 // league-the-aims-in-order.ts). From the seed it draws K candidates around today's values of the weights named, plays
 // each in the quick league against today's weights, the best F (2 by default) in the full league, and writes into DIR
 // the best one's weights file (proposed-weights.json, a version's file `npm run league` reads), its full league
 // (league.json), the league's report with the competence bar (league-report.md and .json) and the search's record
 // (the-search.json). The same options write the same files, byte for byte. It prints the minutes each league took, and
-// exits 1 when the proposal fails the competence bar in the full league, as the league does.
+// exits 1 (its files written) when the proposal fails the competence bar in the full league, as the league does, or
+// the full league's answer on it is "worse". --alignment A ranks the candidates by the A bots' win share (else the
+// seven alignments' average), after the bar and the league's answer.
 //
 // ENTRIES: a comma-separated list (or --weights more than once): `kind.name` for a weight of the version's own file,
 // `Alignment:kind.name` for one alignment's overlay (only the kinds an overlay reaches: KD-594), each with `=lo..hi` if
@@ -25,7 +27,7 @@ import {
 } from './the-tuning-tool-a-seeded-search-of-the-weights-judged-by-the-league-the-aims-in-order.ts';
 
 const USAGE =
-  'npm run tune -- --weights kind.name[,Alignment:kind.name[=lo..hi]] --seed N --candidates K [--finalists F] [--spread S] [--today FILE] [--rounds N] [--jobs N] --out DIR';
+  'npm run tune -- --weights kind.name[,Alignment:kind.name[=lo..hi]] --seed N --candidates K [--alignment A] [--finalists F] [--spread S] [--today FILE] [--rounds N] [--jobs N] --out DIR';
 
 /** A whole number of at least `least`, or none. */
 function aWholeNumber(written: string | undefined, least: number): number | null {
@@ -39,6 +41,7 @@ async function main(): Promise<number> {
       weights: { type: 'string', multiple: true },
       seed: { type: 'string' },
       candidates: { type: 'string' },
+      alignment: { type: 'string' },
       finalists: { type: 'string' },
       spread: { type: 'string' },
       today: { type: 'string', default: 'newest' },
@@ -81,6 +84,7 @@ async function main(): Promise<number> {
       seed,
       candidates,
       finalists,
+      alignment: values.alignment ?? null,
       fullRounds: rounds,
       told: (line) => {
         console.log(`${line} (${((performance.now() - t0) / 60_000).toFixed(1)} min in)`);
@@ -103,13 +107,13 @@ async function main(): Promise<number> {
     [
       `The search: ${String(candidates)} candidates, ${String(Math.min(finalists, candidates))} in the full league, in ${((performance.now() - t0) / 60_000).toFixed(1)} min.`,
       outcome.proposed
-        ? `Proposed: ${outcome.proposed.id} (${moves.map((m) => `${m.entry} ${String(m.today)} → ${String(outcome.proposed?.values[m.entry])}`).join('; ')}); the competence bar ${best?.bar ?? '-'} in the full league.`
+        ? `Proposed: ${outcome.proposed.id} (${moves.map((m) => `${m.entry} ${String(m.today)} → ${String(outcome.proposed?.values[m.entry])}`).join('; ')}); the competence bar ${best?.bar ?? '-'} and the league's answer ${best?.answer ?? '-'} in the full league.`
         : 'No candidate reached the full league.',
       `Written to ${path.resolve(out)}: proposed-weights.json, league.json, league-report.md and .json, the-search.json.`,
     ].join('\n'),
   );
-  // as the league does: a proposal that fails the bar in the full league exits 1
-  return best?.bar === 'fails' ? 1 : 0;
+  // as the league does: a proposal that fails the bar in the full league exits 1, and so does one the league calls worse
+  return best?.bar === 'fails' || best?.answer === 'worse' ? 1 : 0;
 }
 
 if (path.resolve(process.argv[1] ?? '') === import.meta.filename) {
