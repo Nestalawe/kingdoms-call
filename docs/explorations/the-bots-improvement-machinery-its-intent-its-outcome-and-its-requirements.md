@@ -72,8 +72,8 @@ statistics, the ability count by key and the ability check, R-043's test, the we
 bot file's judgement numbers in it, the weights by alignment, Run B (the bots read only what their realm sees, as
 far as R-043's test varies it), each bot realm reading its weights through its seat, the league's set-up
 seating a weights file a bot realm, each bot realm's results in the matrix (its win, score, land held and each
-ability used at all, by mode), and the league with its report ([how to run it](../architecture/the-league-two-bot-versions-played-seat-for-seat-and-how-to-run-it.md)). Left: Runs C and D (the competence bar,
-the tuning tool and the loop proven once; then the door and Claude's tools), next in the backlog; then BOT-V1 as a
+ability used at all, by mode), and the league with its report and the competence bar ([how to run it](../architecture/the-league-two-bot-versions-played-seat-for-seat-and-how-to-run-it.md)). Left: Runs C and D (the
+tuning tool and the loop proven once; then the door and Claude's tools), next in the backlog; then BOT-V1 as a
 tranche of its own, BOT-D and BOT-P. The delivery plan is [B-17's
 group](../backlog/the-b-17-group-the-bots-improvement-machinery.md#b-17-the-bots-improvement-machinery), whose heading
 holds the plan's decisions on order. When the last part is built, this file goes, and the architecture docs say what is
@@ -83,7 +83,7 @@ true ([the explorations](README.md)).
 
 | | The question | The answer (a maintainer; 2026-11-20 unless the row says otherwise) |
 |---|---|---|
-| A1 | The competence bar for each alignment | Each ability used in a set share of the games where it is available, and no alignment's win share more than a set margin below the average. The margin: 10 points below the average of the seven alignments' win shares, failed only when the full league is clearly (99%) sure of it; the quick league reports it but doesn't judge (a maintainer, 2026-12-02). The shares: the main orders used in at least half the games where they are available, and the battle-time abilities (Divine grace, savage fury, reign of fear, the deathless march, the Banner of Fellowship) in at least a tenth (a maintainer, 2026-11-29) |
+| A1 | The competence bar for each alignment | Each ability used in a set share of the games where it is available, and no alignment's win share more than a set margin below the average. The margin: 10 points below the average of the seven alignments' win shares, failed only when the full league is clearly (99%) sure of it; the quick league reports it but doesn't judge (a maintainer, 2026-12-02). The shares: the main orders used in at least half the games where they are available, and the battle-time abilities (Divine grace, savage fury, reign of fear, the deathless march, the Banner of Fellowship) in at least a tenth (a maintainer, 2026-11-29). Built: the league's report ends with the bar (B-17ag) |
 | A2 | An ability too rare to come up in the matrix's games | A named scenario may stand in, but the goal is bots that make the normal set of games show every ability |
 | A3 | Where "which bot plays which realm" is kept | Only in the league's set-up: the league judges a bot's change, nothing is kept in the saved game |
 | A4 | Where each alignment's flavour is written, and who writes it | A design document discusses the flavour of each alignment (BOT-D). Claude drafts each alignment's flavour from the rulebooks, the creed texts and the alignment rows, and the owner corrects it; it is needed before B-17an (a maintainer, 2026-11-28) |
@@ -234,7 +234,7 @@ each aim, "clearly better", "within the noise" or "worse", with how sure it is.
   set share of games, and no alignment's win share is more than the set margin below the average. The shares and the
   margin are A1's: 10 points below the average of the seven alignments' win shares, a version and a mode apart. A
   version fails the margin only when the full league is 99% sure; the quick league reports the bar, and the full
-  league judges it (a maintainer, 2026-12-02).
+  league judges it (a maintainer, 2026-12-02). Built (B-17ag): the figures today's bots miss are listed with their rows.
 - **BOT-L5 (must).** Deterministic: the same inputs give the same answer, every run and on every machine.
 - **BOT-L6 (must).** Both "normal" and "hostile" bots play; a version must meet the bar in both (A8).
 - **BOT-L7 (should).** A quick mode (fewer games) to try an idea, and a full mode for the pull request. Both run

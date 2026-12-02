@@ -88,6 +88,25 @@ Beside its file the league writes its report (B-17af; BOT-L3): `league-report.md
 A version against itself is "no different", every figure exactly 0. One alignment's win share needs about 2,000 games
 to show 5 points; the quick league shows about 9 points overall: judge a change on the full league.
 
+## The competence bar
+
+The report ends with the competence bar (B-17ag; BOT-L4, A1): the new version's bots of each alignment held to the
+maintainers' figures, in normal and in hostile games apart. The figures, their date and the list are in one file,
+`tools/balance/the-competence-bar-each-alignments-bots-held-to-the-maintainers-figures.ts`.
+
+- **The win share:** an alignment fails when its bots win clearly more than 10 points below the seven alignments'
+  average: the whole 99% range of the gap, from resampling the deals, lies beyond 10 points. With an average of 19 in
+  100, bots that win 8 in 100 fail only if the league is that sure they would not reach 9.
+- **The abilities:** each main order (the five alignment orders) used in at least half the games its alignment plays,
+  each battle-time ability (Divine grace, savage fury, reign of fear, the deathless march, the Banner of Fellowship) in
+  at least a tenth; every ability, the set-up ones among them, used in some game or on the ability check's list.
+- **The list that only shrinks:** a figure today's bots miss is listed with its backlog row (Perform Rite, KD-587, and
+  the deathless march, KD-588, in both modes). A listed figure passes unless the new version is clearly worse on it
+  than the one it replaces; one that meets its bar fails until it leaves the list; any other miss fails.
+- **Who judges:** the full league judges the bar, and exits 1 when the new version fails it; the quick league only
+  reports it (its slices are too thin). `npm run league -- --from league.json` writes the report and the bar of a
+  league already played, and plays no game.
+
 ## The files and the tests
 
 - `tools/balance/the-league-an-old-and-a-new-bot-version-played-seat-for-seat.ts`: the deals, the seats, one game's
@@ -97,6 +116,10 @@ to show 5 points; the quick league shows about 9 points overall: judge a change 
   league's results; `compareTheMeanOfStatistics` in `paired.ts` judges the alignments' average.
 - `tests/unit/the-leagues-report-judges-each-figure-clearly-better-within-the-noise-or-worse-its-answer-first.test.ts`:
   the report on made-up results with a known answer.
+- `tools/balance/the-competence-bar-each-alignments-bots-held-to-the-maintainers-figures.ts`: the bar;
+  `theRangeOfAFigureLessTheMeanOfFigures` in `paired.ts` gives a gap's range.
+- `tests/unit/the-competence-bar-holds-each-alignments-bots-to-the-maintainers-figures-and-its-list-only-shrinks.test.ts`:
+  the bar on made-up results.
 - `tests/unit/the-leagues-deals-rotate-every-seat-alignment-race-and-mode-each-played-twice-mirrored.test.ts`: the deals
   and the sums, with no game played.
 - `tests/simulation/the-league-of-a-bot-version-against-itself-is-even-and-a-seat-planted-worse-is-reported-worse.test.ts`:
