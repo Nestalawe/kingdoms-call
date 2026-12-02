@@ -33,7 +33,11 @@ import type {
   ALeagueGamesResult,
   TheLeaguesSize,
 } from '../../tools/balance/the-league-an-old-and-a-new-bot-version-played-seat-for-seat.ts';
-import { theLeaguesReport } from '../../tools/balance/the-leagues-report-each-figure-judged-better-no-different-or-worse.ts';
+import {
+  eachVersionsFiguresByDeal,
+  theLeaguesReport,
+} from '../../tools/balance/the-leagues-report-each-figure-judged-better-no-different-or-worse.ts';
+import { theRangeOfAFigureLessTheMeanOfFigures } from '../../tools/balance/paired.ts';
 import {
   ABILITY_USED_AT_ALL,
   THE_ABILITY_KEYS,
@@ -113,24 +117,6 @@ const inGames = (n: number) => (j: number) => j < n;
 /** Used in the first `n` of the 100 normal games, and in every hostile game. */
 const inNormalGames = (n: number) => (j: number, mode: AMode) => mode === 'hostile' || j < n;
 
-/** A long made-up league's deals in normal games (Stats summed a deal), fixed: in 500 deals of four games, each
- *  alignment but Good wins one game in four, by turns; Good wins game n when (n·373 mod 1,000) < its rate
- *  in 1,000. */
-function aLongLeaguesDeals(goodsRateInAThousand: number): Stats[] {
-  return Array.from({ length: 500 }, (_, d) => {
-    const s: Stats = {};
-    for (const [a, alignment] of ALIGNMENTS.entries()) {
-      let won = 0;
-      for (const g of [0, 1, 2, 3]) {
-        const game = 4 * d + g;
-        won += alignment === 'Good' ? ((game * 373) % 1000 < goodsRateInAThousand ? 1 : 0) : game % 4 === a % 4 ? 1 : 0;
-      }
-      s[`${WON_THE_GAME} | by alignment and mode: ${alignment}, normal`] = [won, 4];
-    }
-    return s;
-  });
-}
-
 describe('the competence bar', () => {
   test("the classes are the registry's: five main orders (the alignment orders), five battle-time, twelve set-up", () => {
     expect([...THE_MAIN_ORDERS].sort()).toEqual(Object.keys(THE_ALIGNMENT_ORDERS).sort());
@@ -204,18 +190,22 @@ describe('the competence bar', () => {
     expect(bar.failures).toHaveLength(1);
   });
 
-  test("a gap whose 95% range lies beyond 10 points but whose 99% range doesn't passes: the bar reads the figures' 99%", () => {
-    // Good wins 12 games in 100 of 2,000, the others 25: a gap of 11.1 points
-    const good = (sure?: number) =>
-      theWinSharesOnTheBar(aLongLeaguesDeals(120), sure === undefined ? undefined : { margin: 0.1, sure }).find(
-        (w) => w.alignment === 'Good' && w.mode === 'normal',
-      );
-    const at95 = good(0.95);
-    const atTheFigures = good();
-    expect(at95?.range[1]).toBeLessThan(-0.1);
-    expect(at95?.judgement).toBe('fails');
-    expect(atTheFigures?.range[1]).toBeGreaterThan(-0.1);
-    expect(atTheFigures?.judgement).toBe('passes');
+  test("a gap whose 95% range lies beyond 10 points but whose 99% range doesn't passes: the bar judges the figures' 99% range", () => {
+    // the judge, on given ranges a point clear of the margin either side: 11 points below, its 95% range 12.4 to 11
+    // below (wholly beyond 10), its 99% range 12.9 to 9 below (reaching inside)
+    const at95 = { range: [-0.124, -0.11], cases: 2000 } as const;
+    const at99 = { range: [-0.129, -0.09], cases: 2000 } as const;
+    expect(aGapAgainstTheMargin(at95)).toBe('fails');
+    expect(aGapAgainstTheMargin(at99)).toBe('passes');
+    // the bar's range is the one at the figures' 99%: exactly the resampled range at that level, on the same deals
+    const results = theMadeUpLeague({ old: {}, new: {} }, { alignment: 'Good', inMode: 'normal' });
+    const byDeal = eachVersionsFiguresByDeal(results).new;
+    const keys = ALIGNMENTS.map((x) => `${WON_THE_GAME} | by alignment and mode: ${x}, normal`);
+    const key = `${WON_THE_GAME} | by alignment and mode: Good, normal`;
+    const good = theWinSharesOnTheBar(byDeal).find((w) => w.alignment === 'Good' && w.mode === 'normal');
+    const atTheFigures = theRangeOfAFigureLessTheMeanOfFigures(byDeal, key, keys, THE_COMPETENCE_BARS_FIGURES.sure);
+    expect(good?.range).toEqual(atTheFigures.range);
+    expect(good?.judgement).toBe(aGapAgainstTheMargin(atTheFigures));
   });
 
   test('hostile games are judged apart: an alignment that never wins in them fails there and passes in normal games', () => {
