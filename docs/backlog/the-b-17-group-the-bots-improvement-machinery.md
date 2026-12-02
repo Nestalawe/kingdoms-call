@@ -72,7 +72,7 @@ figures. Its rows are in [the finished list](finished-steps-the-new-items-b-nn-p
 
 [The top's group 1](README.md#1-b-17-runs-c-and-d), as a maintainer placed them on 2 December. Run C (the loop) is
 done. Run D comes next, in a run by day, in this order (the hunting rumours' lair rating, #968, and the bar's "clearly",
-B-17ba, are done): B-17aj, B-17ak1, B-17ak2 and B-17ai, then KD-595 if the day has room (its row stays in [the tools' known defects](known-defects-the-tools-ci-and-the-harness-part-2.md)).
+#970, are done): B-17aj, B-17ak1, B-17ak2 and B-17ai, then KD-595 if the day has room (its row stays in [the tools' known defects](known-defects-the-tools-ci-and-the-harness-part-2.md)).
 B-17al and B-17am come after, by hand with a maintainer.
 
 | Id | What | Impact | Outcome | Size | Maintainer ✓ | Status | PR | Why here |
