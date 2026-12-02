@@ -1,6 +1,8 @@
 // Claude's turn tool (B-17aj, tools/claudes-turns/) reads no database, no Supabase and no network (BOT-C6): it sees
 // what the realm sees, from a game replayed in memory and the player portal booted on a stand-in client. Each of its
-// files imports nothing from src/db/ or supabase/, no Supabase client, and no network module, and calls no fetch.
+// files imports nothing from src/db/ or supabase/, no Supabase client, and no network module, and calls no fetch. It
+// reads the tool's direct imports only: the helpers it imports from tests/lib/ are the tests' own (boot.ts imports
+// node:http for its static server, which the tool doesn't call).
 // Level 0 (static): reads the tool's files; nothing runs.
 import fs from 'node:fs';
 import path from 'node:path';

@@ -95,9 +95,14 @@ const READ_THE_TARGETS = `(id, namesJson) => {
 }`;
 
 /** The player portal booted once in jsdom, ready to judge reports: `offers(report, turn)` gives each hero the report
- *  lists his orders by name (the form's function) and their targets (the form's fields); `close()` ends it. */
+ *  lists his orders by name (the form's function) and their targets (the form's fields); `alsoAsk` names orders to
+ *  ask of every hero besides (one his list lacks comes back 'not in the form'); `close()` ends it. */
 export async function theBootedOrderForm(): Promise<{
-  offers: (report: Record<string, unknown>, turn: number) => Promise<AHerosOfferedOrders[]>;
+  offers: (
+    report: Record<string, unknown>,
+    turn: number,
+    alsoAsk?: readonly string[],
+  ) => Promise<AHerosOfferedOrders[]>;
   close: () => void;
 }> {
   const errors: string[] = [];
@@ -123,7 +128,11 @@ export async function theBootedOrderForm(): Promise<{
     window.__kcRun=()=>{ for(let r=0;r<20&&window.__kcQ.length;r++){ const q=window.__kcQ.splice(0).sort((x,y)=>x.ms-y.ms||x.id-y.id);
       for(const t of q){ if(typeof t.f==='function') t.f(...t.a); } } };`);
   const readTheTargets = W.eval(READ_THE_TARGETS) as (id: number, namesJson: string) => string;
-  async function offers(report: Record<string, unknown>, turn: number): Promise<AHerosOfferedOrders[]> {
+  async function offers(
+    report: Record<string, unknown>,
+    turn: number,
+    alsoAsk: readonly string[] = [],
+  ): Promise<AHerosOfferedOrders[]> {
     game['turn'] = turn;
     Object.assign(slot, { turn_report: JSON.stringify(report), player_index: report['playerIndex'] ?? 0 });
     errors.length = 0;
@@ -133,7 +142,7 @@ export async function theBootedOrderForm(): Promise<{
       .filter((c) => c['alive'] !== false && typeof c['id'] === 'number')
       .map((c) => {
         const id = Number(c['id']);
-        const names = theOrdersTheFormOffersAHero(report, c);
+        const names = [...theOrdersTheFormOffersAHero(report, c), ...alsoAsk];
         const orders = JSON.parse(readTheTargets(id, JSON.stringify(names))) as AHerosOfferedOrders['orders'];
         return { id, name: typeof c['name'] === 'string' ? c['name'] : '', orders };
       });

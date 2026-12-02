@@ -23,7 +23,7 @@ plays it (`tools/balance/every-realm.ts`), up to turn 8, and writes what realm 2
 
 | File | What it holds |
 |---|---|
-| `sheet.md` | The digest, 15 KB at most: read it first. The realm's treasury, its heroes (where, health, skills, armies), its land, the realms it knows, each hero's orders with how many targets each offers, a bot realm's own orders, then the last turn's lines as far as the room goes |
+| `sheet.md` | The digest, 15 KB at most: read it first. The realm's treasury, its heroes (where, health, skills, armies), its land, the realms it knows, each hero's orders with how many targets each offers, a bot realm's own orders, then the last turn's lines as far as the room goes. Each section has its room and keeps its lines whole; one cut short ends with how many it left out and the file that holds them ("… 9 more heroes in offered.json") |
 | `report.json` | The report the realm reads, as its slot holds it (50 to 400 KB a turn) |
 | `view.json` | What the realm may see of the world: `playerView`'s output (`src/views/what-each-realm-may-see-of-the-world.ts`), from which the report is built. BOT-V1 decides what a bot reads; until it does, this is the view |
 | `offered.json` | Each hero's orders by name, with their targets, as the player portal's form offers them in his first phase |
@@ -40,8 +40,8 @@ plays it (`tools/balance/every-realm.ts`), up to turn 8, and writes what realm 2
   is read here.
 - **How the view is caught:** in the vm, `playerView` is stood in by a wrapper that keeps each realm's view as the
   report's builder asks for it; nothing in the engine changes, and the report and view come from the same turn.
-- **Its time here:** about 1 s to replay a game to its turn, 1 to 2 s to boot the form and read every hero's orders;
-  3 to 4 s in all. A run on `bots-05`, realm 2, turn 9 wrote `report.json` 127 KB, `view.json` 107 KB, `offered.json`
+- **Its time here:** 1 to 2 s to replay a game to its turn; the form 1.4 to 4.2 s, growing with the realm's heroes;
+  3 to 6 s in all (5.3 s for a realm of 18 heroes). A run on `bots-05`, realm 2, turn 9 wrote `report.json` 127 KB, `view.json` 107 KB, `offered.json`
   50 KB, `bot.json` 12 KB and `sheet.md` 15 KB; a quiet turn's sheet is shorter (`scripted-05`, realm 0, turn 12: 4 KB).
 - **Its code** is in `tools/claudes-turns/`: the replay (`a-realms-turn-replayed-from-its-seed-in-the-engines-vm.ts`),
   the booted form (`the-orders-the-booted-form-offers-a-realms-heroes.ts`), the sheet

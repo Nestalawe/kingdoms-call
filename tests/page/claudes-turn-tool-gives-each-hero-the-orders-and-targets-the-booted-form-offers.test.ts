@@ -4,7 +4,9 @@
 // is), the player portal booted once: each hero the report lists gets each order the form's own function names, every
 // one of them in his first phase's order list; Move's targets are the provinces the form lists (each a `prov:` value,
 // the hero's own among them, "stay"); the king's Recruit Armies offers its boxes; an order with no target field is
-// none; and no page error. Then the same form judges a second report (a hero moved): his Move targets follow him.
+// none; no choice is the list's empty "pick one" line; and no page error. An order a hero's list lacks (Steal, for
+// a hero who isn't a thief, and a name no order has), asked of the form, comes back "not in the form". Then the same
+// form judges a second report (a hero moved): his Move targets follow him.
 // Level 4 (page): the targets live only in the form's page code, which builds them as HTML from the report and the
 // orders drafted before (src/ui/player/order-targets.ts); only the booted portal can say what it offers.
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
@@ -72,6 +74,27 @@ describe('each hero gets the orders and targets the booted form offers', () => {
     const king = offered.find((h) => heroesOf(report).find((x) => x['id'] === h.id)?.['isKing'] === true);
     expect(targetsOf(king, 'Recruit Armies')?.kind).toBe('boxes');
     expect(valuesOf(targetsOf(king, 'Recruit Armies')).length).toBeGreaterThan(0);
+  });
+
+  test('no choice is a list’s empty line', () => {
+    const values = offered.flatMap((h) => h.orders.flatMap((o) => valuesOf(o.targets)));
+    expect(values.length).toBeGreaterThan(0);
+    expect(values.filter((v) => v === '')).toEqual([]);
+  });
+
+  test('an order a hero’s list lacks, asked of the form, comes back “not in the form”', async () => {
+    const lacking = offered.filter((h) => !h.orders.some((o) => o.order === 'Steal'));
+    expect(lacking.length, 'a hero without Steal').toBeGreaterThan(0);
+    const asked = await form.offers(report, 1, ['Steal', 'Sing to the Moon']);
+    for (const h of lacking) {
+      const again = asked.find((x) => x.id === h.id);
+      expect(targetsOf(again, 'Steal'), `${h.name}: Steal`).toEqual({ kind: 'not in the form' });
+      expect(targetsOf(again, 'Sing to the Moon'), `${h.name}: a name no order has`).toEqual({
+        kind: 'not in the form',
+      });
+      // what he is offered is as before
+      expect(again?.orders.slice(0, h.orders.length)).toEqual(h.orders);
+    }
   });
 
   test('the same form judges a second report: a hero moved, his Move targets follow him', async () => {
