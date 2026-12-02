@@ -31,4 +31,4 @@ B-17's rows from B-17au on; its first rows are in
 - B-17ba: #970 The competence bar judges every share "clearly", and a win share may be listed
 - B-17aj: #971 A tool shows a realm's turn: its report, its view and the orders its form offers
 - B-17ak1: #972 The tool checks an orders file as the form would, then plays the turn
-- B-17ak2: #PRNUM A played game is recorded and replays exactly
+- B-17ak2: #973 A played game is recorded and replays exactly
