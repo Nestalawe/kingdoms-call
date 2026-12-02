@@ -94,7 +94,9 @@ function aLiveViewOfThisKind<Kind extends keyof TheWeightsOfABotVersion>(
 }
 
 /** The bots' weights as the realm planning now reads them: every kind a live view of the weights in play (an alias of
- *  a kind, `const theX = THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.kind`, stays live; a name read at load does not). */
+ *  a kind, `const theX = THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.kind`, stays live; a name read at load does not). Each view
+ *  goes in through `Object.defineProperty`'s `value`, which TypeScript doesn't check: the object keeps the newest
+ *  file's type, and aLiveViewOfThisKind gives each kind that same type. */
 export const THE_WEIGHTS_OF_THE_SEAT_IN_PLAY: Readonly<TheWeightsOfABotVersion> = (() => {
   const theViews = { ...THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION };
   for (const kind of Object.keys(theViews).filter(isAKindOfWeight))

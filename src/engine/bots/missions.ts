@@ -1038,7 +1038,7 @@ export function botSpendRumour(L: ABotRealmsLedger, price: number) {
 // • He rests before a hunt when hurt (Rest heals 30% a phase), and searches the lairs he can reach in the year,
 //   up to his most; every search after the first carries `_botMinHp`: the engine turns it into a Rest if the
 //   earlier fight left him under that share of his hit points.
-// Each number of the ladder is the bots' first version's weights' `lair` (B-17r), by name.
+// Each number of the ladder is the weights of the seat in play, `lair` (B-17r), by name.
 export const BOT_LAIR_WEAK_BAND = (): number =>
     THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.lair.theRumourBandFromWhichAHeroRisksAWeakLair,
   BOT_LAIR_WEAK_HP = (): number => THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.lair.theShareOfHisHitPointsAHeroRisksAWeakLairWith,
@@ -1724,7 +1724,7 @@ export function botMasteryPre(
 //   CHALLENGE — a real duellist (a high duelling skill, near full health) forecast above the challenge bar against each general seen; a
 //     king also risks no more than its limit of falling. Seeing no general, a hero challenges as before; a king only accepts.
 // botDuelSkill (a character's best duelling skill) is in bots/strategy.ts.
-// Each number of BOT_DUEL and BOT_DUEL_WITHOUT_A_FORECAST is the bots' first version's weights' `duel` (B-17s), by name.
+// Each number of BOT_DUEL and BOT_DUEL_WITHOUT_A_FORECAST is the weights of the seat in play, `duel` (B-17s), by name.
 export const BOT_DUEL = {
   get heroAccept() {
     return THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.duel.theChanceToWinFromWhichAHeroAcceptsADuel;

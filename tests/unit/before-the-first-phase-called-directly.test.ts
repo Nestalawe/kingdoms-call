@@ -78,6 +78,7 @@ import {
 } from '../lib/the-middle-of-a-bot-world-in-a-turn-on-the-engines-modules.ts';
 import type { Board } from '../lib/the-board-a-case-is-staged-on-either-way.ts';
 import { relate, unmet } from '../lib/diplomacy-and-victory-cases.ts';
+import { theNewestWeightsCounted } from '../lib/the-newest-weights-of-the-bots-each-name-read-counted.ts';
 
 const engine = await loadTheEngineOnItsModules({ seed: Number(process.env['KC_SEED']) >>> 0 || 1 });
 quietEngineLog(engine);
@@ -112,6 +113,8 @@ const theLogLineHelpers = await import('../../src/engine/turn/log-line-helpers.t
 const theWarFronts = await import('../../src/engine/battle/war-fronts-and-enemy-stand-offs.ts');
 const theHiddenHeroes = await import('../../src/engine/heroes/effective-skills-and-hidden-heroes.ts');
 const theDiscoveryRegistry = await import('../../src/engine/rules/the-registry-of-discovery-effects.ts');
+const theSeats =
+  await import('../../src/engine/bots/the-weights-each-bot-realms-seat-plays-read-live-the-newest-when-no-seat-is-set.ts');
 const THE_FOUR_STAGES = {
   [RESEARCH]: beforeTheFirstPhase.relationsReadyAndLastTurnsResearchChoicesSettledWithTheBotsOwnPicks,
   [WAR_AND_MESSAGES]: beforeTheFirstPhase.warWithoutWarningTitlesHeldSafeStartAndStaleOrderLinesGmRemovalsAndMessages,
@@ -289,6 +292,22 @@ describe('The research choices: what the first stage calls', () => {
     expect(calls.map((c) => [c.args[0] === b.G, c.args[1], c.args[2]])).toEqual([[true, 2, CHOICE]]);
     expect(JSON.parse(JSON.stringify((tc['discoveryChoicePicks'] as Raw)['2']))).toEqual({ d: 'sd05', a: 'sd03' });
     expect(starting(outcomeOf(b), `💡 ${realm(b, 2).name} pursues`)).toHaveLength(2);
+  });
+
+  test('a bot realm’s pick reads the weights its seat plays (B-17ad1): realm 1 seated on counted weights, read for its pick, never for realm 2’s', () => {
+    const theReadsWhenThePickIs = (pi: number) => {
+      const { reads, seat } = theNewestWeightsCounted(theSeats);
+      const { tc } = fresh((bb) => {
+        choices(bb, pi, ['a', CHOICE]);
+        return { bots: [pi] };
+      });
+      theSeats.whileTheseSeatsArePlayed(new Map([[1, seat]]), () => {
+        run(tc, [RESEARCH]);
+      });
+      return reads.count;
+    };
+    expect(theReadsWhenThePickIs(2), 'reads of realm 1’s seat while realm 2 picks').toBe(0);
+    expect(theReadsWhenThePickIs(1), 'reads of realm 1’s seat while realm 1 picks').toBeGreaterThan(0);
   });
 
   test('a bot realm’s pick is what its scholars favour: the realm pursues it', () => {

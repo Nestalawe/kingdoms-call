@@ -403,7 +403,7 @@ export function botOffensiveMagic(c: Character) {
   const s = asItsGuardReadsIt(c.skills) ?? {};
   return (Number(s.elemental) || 0) + (Number(s.necromancy) || 0) + (Number(s.psychic) || 0);
 }
-/** A hero's worth in a duel by his temper, as the bots' first version weighs it (its weights' `temper`), by the
+/** A hero's worth in a duel by his temper, as the weights of the seat in play weigh it (their `temper`), by the
  *  temper's name: a temper none of these names, or none, adds nothing. */
 const THE_DUEL_WORTH_OF_A_HERO_BY_HIS_TEMPER: Readonly<Partial<Record<string, number>>> = {
   get Berserk() {
@@ -726,7 +726,7 @@ export function botCrossTrainSkill(G: GameState, c: Character, pi: number) {
 // none of these ways reads is chased from the standings alone.
 /** How an Imperial Title's holder is found, as its row writes it. */
 type HowAnImperialTitlesHolderIsFound = AnImperialTitleAsItsRowWritesIt['howTheHolderIsFound'];
-/** The name of one of the bots' first version's weights of a title. */
+/** The name of one of the bots' weights of a title. */
 type AWeightOfATitle = keyof (typeof THE_WEIGHTS_OF_THE_SEAT_IN_PLAY)['title'];
 /** A way the bots train their court towards an Imperial Title, by what the title's row measures. */
 interface AWayTheBotsTrainTowardsAnImperialTitle {

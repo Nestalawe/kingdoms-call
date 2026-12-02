@@ -6,8 +6,10 @@
 // (`export const BOT_X = THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.kind.name`, or `.name` of an alias of a kind): it holds the
 // number it read then, for ever. An alias of a whole kind (`const theX = THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.kind`) is a
 // live view, and a read inside a function or a getter happens when it is called: both are allowed.
-// Can't see: a copy taken into a local inside a function and kept past the realm's plan (none today; the review reads
-// for it).
+// Can't see (none of them is in the code today; the review reads for them): an alias of the whole view (`const W =
+// THE_WEIGHTS_OF_THE_SEAT_IN_PLAY; const n = W.war.x`); the view or a reader imported under another name (`as`);
+// `Object.values(kind)` or another call handed a kind at load; and a copy taken into a local or a lazy cache inside a
+// function and kept beyond the realm's plan.
 // Level 0 (static): the bots files' syntax trees; nothing runs.
 import fs from 'node:fs';
 import path from 'node:path';
