@@ -35,9 +35,9 @@ redesign. Its plan (27 November) is in B-17a's pull request, #868; its decisions
 - **The door comes first as a refactor** (B-17o1, B-17o2): the bots' orders go through it with the bots' own typed
   extension for what the order form can't say, so no game changes. Whether the bots should plan within the form's
   choices is decided later, by the league (B-17o3, B-17o4) (a maintainer's answer of 2 December).
-- **BOT-V1 is a tranche of its own,** scoped once the loop works; KD-585 (four rules that read the bots' weights) is
+- **BOT-V1 is a tranche of its own,** scoped once the loop works; KD-585 (rules that read the bots' weights) is
   fixed in Run C, `refactor-only`, since a tuned weights file mustn't change a rule (a maintainer's answer of
-  2 December).
+  2 December); its last part, the hunting rumours' saved lair rating, waits on a maintainer's answer.
 - **A spell cast with no hero named is aimed at its caster** from #895, right after Run A, so Run A's figures show
   the bots' spells on themselves starting to work.
 - **A computer realm a human realm declares war on** bears a grudge against that realm from the next turn: it offers
