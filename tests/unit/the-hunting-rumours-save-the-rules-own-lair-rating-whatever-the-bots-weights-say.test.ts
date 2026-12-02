@@ -7,8 +7,9 @@
 // saves a rating worked out by the rule's own numbers (the same as the weights held), and the bots' read-back compares
 // the hero's rating now by the same rule. Here the weights in play rate each skill level at 1 (a seat's weights, as a
 // realm planning reads them): the rating saved is still the rule's; a rumour saved with the rule's rating still holds
-// for the same hero, lapses once he has weakened by a point, and lapses once he has grown by the bots' re-ask rise; and
-// a hunter told the odds this turn searches the lair rather than ask again.
+// for the same hero (or one 2 points stronger), and lapses once he has weakened by a point or grown by the bots' re-ask
+// rise (3), both in botRumourFor and in botLairPlan, where a hunter whose rumour holds searches the lair and one whose
+// rumour has lapsed asks again. And the rule's rating called directly, on a hero lacking his skills or his things.
 //
 // Level 1 (unit): the order and the two read-backs called directly, on the engine's modules (the order on the turn's
 // board, lib/the-middle-of-a-bot-world-in-a-turn-on-the-engines-modules.ts; the read-backs on small synthetic worlds),
@@ -174,16 +175,30 @@ describe('the bots read the rating back by the same rule', () => {
     }).toEqual({ theSame: 101, weakenedAPoint: null, grownByTwo: 101, grownByTheReaskRise: null });
   });
 
-  test("botLairPlan: a hunter told the odds this turn, by the rule's rating, searches the lair rather than ask again", () => {
-    const c = aHunter({ _botLairKills: { Weak: 1 } });
-    const den = aDen(c);
-    const theOrders = withTheLairRatingWeightsChanged(() =>
-      botLairPlan(aWorld(c, den), 0, c, [], { budget: 10, upkeep: 0 }),
-    );
-    const theActions = JSON.stringify(theOrders);
-    expect({ searches: theActions.includes('"action":"search"'), asks: theActions.includes('hunt_rumours') }).toEqual({
-      searches: true,
-      asks: false,
+  test('botLairPlan: a hunter told the odds this turn searches the lair; once he weakens a point or grows by the re-ask rise, he asks again', () => {
+    const heard = aHunter({ _botLairKills: { Weak: 1 } });
+    const thePlanOf = (now: ReturnType<typeof aHunter>) => {
+      const den = aDen(heard);
+      const theOrders = withTheLairRatingWeightsChanged(() =>
+        botLairPlan(aWorld(now, den), 0, now, [], { budget: 10, upkeep: 0 }),
+      );
+      const theActions = JSON.stringify(theOrders);
+      return theActions.includes('hunt_rumours')
+        ? 'asks again'
+        : theActions.includes('"action":"search"')
+          ? 'searches'
+          : 'neither';
+    };
+    expect({
+      theSame: thePlanOf(aHunter({ _botLairKills: { Weak: 1 } })),
+      weakenedAPoint: thePlanOf(aHunter({ _botLairKills: { Weak: 1 }, maxHp: 19 })),
+      grownByTwo: thePlanOf(aHunter({ _botLairKills: { Weak: 1 }, maxHp: 22 })),
+      grownByTheReaskRise: thePlanOf(aHunter({ _botLairKills: { Weak: 1 }, maxHp: 23 })),
+    }).toEqual({
+      theSame: 'searches',
+      weakenedAPoint: 'asks again',
+      grownByTwo: 'searches',
+      grownByTheReaskRise: 'asks again',
     });
   });
 });
