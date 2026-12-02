@@ -29,9 +29,10 @@ import {
 } from './intel.ts';
 import { BOT_SCHOOLS } from './schools.ts';
 import {
-  THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION,
-  theWeightsOfThisKindABotOfThisAlignmentReads,
-} from './the-weights-of-the-bots-first-version-what-a-unit-of-each-kind-of-result-is-worth.ts';
+  THE_WEIGHTS_OF_THE_SEAT_IN_PLAY,
+  eachBotRealmPlansInItsSeat,
+  theWeightsOfThisKindARealmOfThisAlignmentReadsInTheSeatInPlay,
+} from './the-weights-each-bot-realms-seat-plays-read-live-the-newest-when-no-seat-is-set.ts';
 import { botPins } from './phase-one.ts';
 import { _charTitleMerit, computeStandings } from '../titles/reckoning.ts';
 import { TITLES_PUBLIC_FROM_TURN } from '../titles/perks.ts';
@@ -65,16 +66,16 @@ import {
   THE_PHASES_OF_A_SEASON,
 } from '../rules-on-plain-values/the-orders-a-hero-gives-in-a-season-and-the-hit-points-he-has-when-his-maximum-is-not-written.ts';
 
-const theCasts = THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.spellcraftCasts;
-const theDuelRating = THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.spellcraftDuelRating;
-const theRaids = THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.spellcraftRaids;
-const theHunts = THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.spellcraftHunts;
-const theCrossTraining = THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.spellcraftCrossTraining;
-const theGuardians = THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.spellcraftGuardians;
-const theFreePhases = THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.spellcraftFreePhases;
-const theSpyTargets = THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.spellcraftSpyTargets;
-const theLairRating = THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.strategyLairRating;
-const thePractice = THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.strategyPractice;
+const theCasts = THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.spellcraftCasts;
+const theDuelRating = THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.spellcraftDuelRating;
+const theRaids = THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.spellcraftRaids;
+const theHunts = THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.spellcraftHunts;
+const theCrossTraining = THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.spellcraftCrossTraining;
+const theGuardians = THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.spellcraftGuardians;
+const theFreePhases = THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.spellcraftFreePhases;
+const theSpyTargets = THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.spellcraftSpyTargets;
+const theLairRating = THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.strategyLairRating;
+const thePractice = THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.strategyPractice;
 
 // Its types (plan P1-10b43): each parameter typed as wide as the body's guards, so each guard stays.
 /** A phase's order as the passes read a plan: an order, or a gap the plan holds. */
@@ -405,10 +406,18 @@ export function botOffensiveMagic(c: Character) {
 /** A hero's worth in a duel by his temper, as the bots' first version weighs it (its weights' `temper`), by the
  *  temper's name: a temper none of these names, or none, adds nothing. */
 const THE_DUEL_WORTH_OF_A_HERO_BY_HIS_TEMPER: Readonly<Partial<Record<string, number>>> = {
-  Berserk: THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.temper.theDuelWorthOfABerserkHero,
-  Brave: THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.temper.theDuelWorthOfABraveHero,
-  Cautious: THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.temper.theDuelWorthOfACautiousHero,
-  Cowardly: THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.temper.theDuelWorthOfACowardlyHero,
+  get Berserk() {
+    return THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.temper.theDuelWorthOfABerserkHero;
+  },
+  get Brave() {
+    return THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.temper.theDuelWorthOfABraveHero;
+  },
+  get Cautious() {
+    return THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.temper.theDuelWorthOfACautiousHero;
+  },
+  get Cowardly() {
+    return THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.temper.theDuelWorthOfACowardlyHero;
+  },
 };
 // Personal-combat rating for hunter/quarry comparisons (mirror of botCanBeatGuardian's character
 // side).
@@ -718,7 +727,7 @@ export function botCrossTrainSkill(G: GameState, c: Character, pi: number) {
 /** How an Imperial Title's holder is found, as its row writes it. */
 type HowAnImperialTitlesHolderIsFound = AnImperialTitleAsItsRowWritesIt['howTheHolderIsFound'];
 /** The name of one of the bots' first version's weights of a title. */
-type AWeightOfATitle = keyof (typeof THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION)['title'];
+type AWeightOfATitle = keyof (typeof THE_WEIGHTS_OF_THE_SEAT_IN_PLAY)['title'];
 /** A way the bots train their court towards an Imperial Title, by what the title's row measures. */
 interface AWayTheBotsTrainTowardsAnImperialTitle {
   /** Whether a title's row measures its holder in the way this one trains towards. */
@@ -834,7 +843,7 @@ export function botTargetTitles(G: GameState, pi: number): string[] {
   // Sept 2026 (review II A6): recomputed every turn from the standings the reports publish — a title we hold is
   // defended, a title whose holder's merit our best character already reaches 60% of is chased; only the
   // skill-based fallback below remains for a realm with no standings yet. Roles read the picks (botSpecialistRoles).
-  const W = theWeightsOfThisKindABotOfThisAlignmentReads('title', p.alignment);
+  const W = theWeightsOfThisKindARealmOfThisAlignmentReadsInTheSeatInPlay('title', p.alignment);
   const cache = botTurnCache(G);
   cache.titles ??= {};
   const held = cache.titles[pi];
@@ -1049,7 +1058,7 @@ export function runBotActions(G: GameState, botIdxSet: ReadonlySet<number> | nul
       THE_PHASES_OF_A_SEASON.map(() => aCopyOfAnOrderKeepingItsPaddingKind(G, order)),
     );
   };
-  botIdxSet.forEach((pi) => {
+  eachBotRealmPlansInItsSeat(botIdxSet, (pi) => {
     if (botConceded(G, pi)) return; // a conceded realm only ever Defends
     theCharactersOf(G)
       .filter((c): c is Character => c != null && c.alive && c.player === pi && !c._isHeir && isFillable(c))

@@ -5,6 +5,7 @@ import { homeProvinceIdFor } from '../grand-design.ts';
 import { RETIRED_DISCOVERY_IDS } from '../heroes/skills-and-hp.ts';
 import { grantMithrilToDwarves } from '../personal-combat/helpers.ts';
 import { botResearchPick } from '../bots/missions.ts';
+import { whileThisRealmsSeatPlays } from '../bots/the-weights-each-bot-realms-seat-plays-read-live-the-newest-when-no-seat-is-set.ts';
 import { TITLES_PUBLIC_FROM_TURN, TITLE_PERKS_ENABLED } from '../titles/perks.ts';
 import { computeMinorTitles, computeStandings } from '../titles/reckoning.ts';
 import { telOrdersFor } from './log-line-helpers.ts';
@@ -106,7 +107,8 @@ export function relationsReadyAndLastTurnsResearchChoicesSettledWithTheBotsOwnPi
       discoveryChoicePicks[pi] = picks;
       // (the bots' pick, which may be none: written through a view of the same record)
       const picksAsWritten: Record<string, unknown> = picks;
-      if (picks[pc.key] == null) picksAsWritten[pc.key] = botResearchPick(G, pi, pc.options);
+      if (picks[pc.key] == null)
+        picksAsWritten[pc.key] = whileThisRealmsSeatPlays(pi, () => botResearchPick(G, pi, pc.options));
     });
   });
   // ── RESEARCH CHOICE: settle last turn's pairs before anything else happens this turn ──

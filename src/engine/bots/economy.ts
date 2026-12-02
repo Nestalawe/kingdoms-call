@@ -44,9 +44,12 @@ import {
   THE_ORDERS_A_HERO_GIVES_IN_A_SEASON,
   THE_PHASES_OF_A_SEASON,
 } from '../rules-on-plain-values/the-orders-a-hero-gives-in-a-season-and-the-hit-points-he-has-when-his-maximum-is-not-written.ts';
-import { THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION } from './the-weights-of-the-bots-first-version-what-a-unit-of-each-kind-of-result-is-worth.ts';
+import {
+  THE_WEIGHTS_OF_THE_SEAT_IN_PLAY,
+  eachBotRealmPlansInItsSeat,
+} from './the-weights-each-bot-realms-seat-plays-read-live-the-newest-when-no-seat-is-set.ts';
 
-const theEconomy = THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.economyMusterAndPractice;
+const theEconomy = THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.economyMusterAndPractice;
 
 // Its types (plan P1-10b48): each parameter typed as wide as the body's guards, so each guard stays.
 declare global {
@@ -154,7 +157,7 @@ function theTallyOf(L: ABotRealmsLedger): TheBotLedgersTally {
 export function runBotEconomy(G: GameState, botIdxSet: ReadonlySet<number> | null | undefined) {
   if (!botIdxSet?.size || !asItsGuardReadsIt(G.world)) return;
   G.turnOrders = asItsGuardReadsIt(G.turnOrders) ?? {};
-  botIdxSet.forEach((pi) => {
+  eachBotRealmPlansInItsSeat(botIdxSet, (pi) => {
     const player = G.players[pi];
     if (!player || player.conceded) return; // conceded realms spend nothing
     const L = botLedger(G, pi),
@@ -485,7 +488,7 @@ export function botDrillUseful(c: Character, S: string) {
 }
 export function runBotOrderHygiene(G: GameState, botIdxSet: ReadonlySet<number>) {
   const tally = typeof window !== 'undefined' && window.__botHyg ? window.__botHyg : null;
-  botIdxSet.forEach((pi) => {
+  eachBotRealmPlansInItsSeat(botIdxSet, (pi) => {
     // each outcome counted in the realm's record of the turn, and in the page's tally
     const bump = (k: AnOrderHygienesOutcome) => {
       theBotsRecordCountsAHygienesOutcome(G, pi, k);

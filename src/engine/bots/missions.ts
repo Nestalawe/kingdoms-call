@@ -97,7 +97,10 @@ import type { PhaseOrder } from '../../schemas/orders-a-realm-submits.ts';
 import type { Army, Character, GameState, Item, Province, ProvinceFeature } from '../../schemas/saved-game-state.ts';
 import type { ABotRealmsLedger, ABotRealmsRoles, ABotRealmsSpending } from './intel.ts';
 import { aPaddingOrder } from './the-bots-record-of-their-choices-per-realm-per-turn-kept-outside-the-save.ts';
-import { THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION } from './the-weights-of-the-bots-first-version-what-a-unit-of-each-kind-of-result-is-worth.ts';
+import {
+  THE_WEIGHTS_OF_THE_SEAT_IN_PLAY,
+  eachBotRealmPlansInItsSeat,
+} from './the-weights-each-bot-realms-seat-plays-read-live-the-newest-when-no-seat-is-set.ts';
 import {
   THE_ORDERS_A_HERO_GIVES_IN_A_SEASON,
   THE_PHASES_OF_A_SEASON,
@@ -286,15 +289,15 @@ function theItemsWithGapsOf(c: Character): readonly (Item | null | undefined)[] 
 // (counted as enemy-owned neighbours: that is the "behind the front line" test), rich ground, and —
 // for a necromancer — graves, less so much per hop of walking. Unowned undefended land is a legal
 // secondary target and needs no war.
-const theInfiltration = THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.missionsInfiltration;
-const theSignatureOrders = THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.missionsSignatureOrders;
-const theResearchAndKit = THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.missionsResearchAndKit;
-const theAlliesAndLairs = THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.missionsAlliesAndLairs;
-const theLairPlan = THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.missionsLairPlan;
-const theStrikes = THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.missionsStrikes;
-const theDuels = THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.missionsDuels;
-const theOrphanedHost = THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.missionsOrphanedHost;
-const theSlayerSchool = THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.missionsSlayerSchool;
+const theInfiltration = THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.missionsInfiltration;
+const theSignatureOrders = THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.missionsSignatureOrders;
+const theResearchAndKit = THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.missionsResearchAndKit;
+const theAlliesAndLairs = THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.missionsAlliesAndLairs;
+const theLairPlan = THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.missionsLairPlan;
+const theStrikes = THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.missionsStrikes;
+const theDuels = THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.missionsDuels;
+const theOrphanedHost = THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.missionsOrphanedHost;
+const theSlayerSchool = THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.missionsSlayerSchool;
 export function botInfiltrateSchool(c: Character) {
   const s: Character['skills'] = asItsGuardReadsIt(c.skills) ?? {};
   const nec = Number(s.necromancy) || 0,
@@ -1036,26 +1039,29 @@ export function botSpendRumour(L: ABotRealmsLedger, price: number) {
 //   up to his most; every search after the first carries `_botMinHp`: the engine turns it into a Rest if the
 //   earlier fight left him under that share of his hit points.
 // Each number of the ladder is the bots' first version's weights' `lair` (B-17r), by name.
-export const BOT_LAIR_WEAK_BAND = THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.lair.theRumourBandFromWhichAHeroRisksAWeakLair,
-  BOT_LAIR_WEAK_HP = THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.lair.theShareOfHisHitPointsAHeroRisksAWeakLairWith,
-  BOT_LAIR_REACH = THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.lair.theProvincesAwayAHeroLooksForALair,
-  BOT_LAIR_MAX_RUMOURS = THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.lair.theMostRumoursAHeroBuysAYear; // 2026-09-28 (options 3, 5)
+export const BOT_LAIR_WEAK_BAND = (): number =>
+    THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.lair.theRumourBandFromWhichAHeroRisksAWeakLair,
+  BOT_LAIR_WEAK_HP = (): number => THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.lair.theShareOfHisHitPointsAHeroRisksAWeakLairWith,
+  BOT_LAIR_REACH = (): number => THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.lair.theProvincesAwayAHeroLooksForALair,
+  BOT_LAIR_MAX_RUMOURS = (): number => THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.lair.theMostRumoursAHeroBuysAYear; // 2026-09-28 (options 3, 5)
 // 2026-09-29 (Toby, study C4): PROMOTE_AT and RETRY_EXTRA lowered — the rumour still decides whether he goes in, so
 // asking sooner costs a few gold, not a life.
 // The tuning knobs BOT_LAIR_GO_BAND_HI and BOT_LAIR_REASK_GAIN are in bots/strategy.ts.
 export function botGoBand(g: number) {
-  return g > 0 ? BOT_LAIR_GO_BAND_HI : BOT_LAIR_GO_BAND;
+  return g > 0 ? BOT_LAIR_GO_BAND_HI() : BOT_LAIR_GO_BAND();
 }
-export const BOT_LAIR_GO_BAND = THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.lair.theRumourBandThatSendsAHeroIntoAWeakLair,
-  BOT_LAIR_OWN_AFTER = THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.lair.theLairsOfAGradeClearedThatMakeItAHerosOwn,
-  BOT_LAIR_PROMOTE_AT =
-    THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.lair.theLairsOfHisOwnGradeClearedBeforeAHeroAsksOfTheGradeAbove,
-  BOT_LAIR_RETRY_EXTRA =
-    THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.lair.theLairsMoreOfHisOwnGradeAHeroClearsAfterAPoorReading,
-  BOT_LAIR_MIN_HP = THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.lair.theShareOfHisHitPointsBelowWhichAHeroRestsBeforeAHunt,
-  BOT_LAIR_NEXT_HP =
-    THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.lair.theShareOfHisHitPointsBelowWhichAHerosNextSearchBecomesARest,
-  BOT_LAIR_MAX_SEARCHES = THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.lair.theMostLairsAHeroSearchesAYear;
+export const BOT_LAIR_GO_BAND = (): number =>
+    THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.lair.theRumourBandThatSendsAHeroIntoAWeakLair,
+  BOT_LAIR_OWN_AFTER = (): number => THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.lair.theLairsOfAGradeClearedThatMakeItAHerosOwn,
+  BOT_LAIR_PROMOTE_AT = (): number =>
+    THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.lair.theLairsOfHisOwnGradeClearedBeforeAHeroAsksOfTheGradeAbove,
+  BOT_LAIR_RETRY_EXTRA = (): number =>
+    THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.lair.theLairsMoreOfHisOwnGradeAHeroClearsAfterAPoorReading,
+  BOT_LAIR_MIN_HP = (): number =>
+    THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.lair.theShareOfHisHitPointsBelowWhichAHeroRestsBeforeAHunt,
+  BOT_LAIR_NEXT_HP = (): number =>
+    THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.lair.theShareOfHisHitPointsBelowWhichAHerosNextSearchBecomesARest,
+  BOT_LAIR_MAX_SEARCHES = (): number => THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.lair.theMostLairsAHeroSearchesAYear;
 export const BOT_LAIR_GN = ['Weak', 'Moderate', 'Powerful', 'Legendary'];
 // 2026-09-29 (Toby): PROMOTION ON STRENGTH as well as kills. A hero who owns his grade and is already
 // kitted or trained for the grade above asks about it without waiting for the kill count: equipped items
@@ -1063,17 +1069,17 @@ export const BOT_LAIR_GN = ['Weak', 'Moderate', 'Powerful', 'Legendary'];
 // items included) at least BOT_LAIR_STRONG_SKILL[g]. Indexed by the grade he would move UP to; each value is the
 // schema's `lair` kind's, named there.
 // The first of each (towards Weak) is never read: no hero moves up to the weakest grade (botLairStrongFor).
-export const BOT_LAIR_STRONG_ITEMS = [
+export const BOT_LAIR_STRONG_ITEMS = (): readonly number[] => [
     0,
-    THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.lair.theItemsAHeroCarriesToAskOfModerateLairsEarly,
-    THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.lair.theItemsAHeroCarriesToAskOfPowerfulLairsEarly,
-    THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.lair.theItemsAHeroCarriesToAskOfLegendaryLairsEarly,
+    THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.lair.theItemsAHeroCarriesToAskOfModerateLairsEarly,
+    THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.lair.theItemsAHeroCarriesToAskOfPowerfulLairsEarly,
+    THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.lair.theItemsAHeroCarriesToAskOfLegendaryLairsEarly,
   ],
-  BOT_LAIR_STRONG_SKILL = [
+  BOT_LAIR_STRONG_SKILL = (): readonly number[] => [
     0,
-    THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.lair.theFightingSkillAHeroHasToAskOfModerateLairsEarly,
-    THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.lair.theFightingSkillAHeroHasToAskOfPowerfulLairsEarly,
-    THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.lair.theFightingSkillAHeroHasToAskOfLegendaryLairsEarly,
+    THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.lair.theFightingSkillAHeroHasToAskOfModerateLairsEarly,
+    THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.lair.theFightingSkillAHeroHasToAskOfPowerfulLairsEarly,
+    THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.lair.theFightingSkillAHeroHasToAskOfLegendaryLairsEarly,
   ]; // 2026-09-29 (Toby, study C4): lowered
 export function botLairStrongFor(c: Character | null | undefined, g: number) {
   if (!c || g < 1 || g > 3) return false;
@@ -1083,19 +1089,19 @@ export function botLairStrongFor(c: Character | null | undefined, g: number) {
       (k) => Number(effSkillOf(c, k, [])) || 0,
     ),
   );
-  return n >= Number(BOT_LAIR_STRONG_ITEMS[g]) || best >= Number(BOT_LAIR_STRONG_SKILL[g]);
+  return n >= Number(BOT_LAIR_STRONG_ITEMS()[g]) || best >= Number(BOT_LAIR_STRONG_SKILL()[g]);
 }
 export function botLairTiers(c: Character) {
   const K: Readonly<Partial<Record<string, number>>> = asItsGuardReadsIt(c._botLairKills) ?? {};
   const k = (g: number) => Number(K[String(BOT_LAIR_GN[g])]) || 0;
   const lad: NonNullable<Character['_botLadder']> = asItsGuardReadsIt(c._botLadder) ?? {};
   let cur = -1;
-  for (let g = 0; g < 4; g++) if (k(g) >= BOT_LAIR_OWN_AFTER) cur = g;
+  for (let g = 0; g < 4; g++) if (k(g) >= BOT_LAIR_OWN_AFTER()) cur = g;
   let up: number | null = null;
   if (cur < 0) up = 0;
   else if (
     cur < 3 &&
-    (k(cur) >= BOT_LAIR_PROMOTE_AT ||
+    (k(cur) >= BOT_LAIR_PROMOTE_AT() ||
       k(cur + 1) >= theAlliesAndLairs.theLairsOfTheGradeAboveClearedThatKeepAHeroAskingAboutIt ||
       botLairStrongFor(c, cur + 1)) &&
     k(cur) >= (Number(lad.retryAt) || 0)
@@ -1126,7 +1132,7 @@ export function botLairPlan(
     return null; // a combat school counts toward the gate (the rumour still decides)
   const P = G.world.provinces[c.location];
   if (!P) return null;
-  const cands = botLairCandidates(G, pi, c, BOT_LAIR_REACH).filter((x) => x.f.monster);
+  const cands = botLairCandidates(G, pi, c, BOT_LAIR_REACH()).filter((x) => x.f.monster);
   if (!cands.length) return null; // option 5: six hops
   const rating = botLairRating(c);
   const lad = c._botLadder ?? {};
@@ -1136,7 +1142,7 @@ export function botLairPlan(
     return r?.charId === c.id &&
       (G.turn || 0) - r.turn <= theLairPlan.theTurnsAnAssessmentOfALairStaysGoodForTheHeroWhoAskedIt &&
       !(asItsGuardReadsIt(r.rating) != null && rating < r.rating) &&
-      !(BOT_LAIR_REASK_GAIN > 0 && asItsGuardReadsIt(r.rating) != null && rating >= r.rating + BOT_LAIR_REASK_GAIN)
+      !(BOT_LAIR_REASK_GAIN() > 0 && asItsGuardReadsIt(r.rating) != null && rating >= r.rating + BOT_LAIR_REASK_GAIN())
       ? r
       : null;
   }; // an assessment still good for him
@@ -1160,18 +1166,18 @@ export function botLairPlan(
     ) &&
     !((Number(lad.retryAt) || 0) > T.k(T.cur))
   ) {
-    lad.retryAt = T.k(T.cur) + BOT_LAIR_RETRY_EXTRA;
+    lad.retryAt = T.k(T.cur) + BOT_LAIR_RETRY_EXTRA();
     T = botLairTiers(c);
   }
   const mhp0 = c.maxHp,
     hp0 = asItsGuardReadsIt(c.hp) ?? mhp0;
   // option 3: a WEAK lair on a middling rumour ("the odds favour you") when he stands at full health
   const weakRisk = (x: ALairCandidate) =>
-    x.grade === 0 && x.rumour !== null && x.rumour.band >= BOT_LAIR_WEAK_BAND && x.rumour.band < BOT_LAIR_GO_BAND;
+    x.grade === 0 && x.rumour !== null && x.rumour.band >= BOT_LAIR_WEAK_BAND() && x.rumour.band < BOT_LAIR_GO_BAND();
   const searchable = (x: ALairCandidate) =>
     (T.cur >= 0 && x.grade <= T.cur) ||
     (x.rumour !== null && x.rumour.band >= botGoBand(x.grade)) ||
-    (weakRisk(x) && hp0 >= mhp0 * BOT_LAIR_WEAK_HP);
+    (weakRisk(x) && hp0 >= mhp0 * BOT_LAIR_WEAK_HP());
   const askable = (x: ALairCandidate) =>
     T.up != null && x.grade === T.up && !x.rumour && !told(x.f) && L && botRumourAffordable(G, pi, L, x.price);
   if (!cands.some(searchable) && !cands.some(askable)) return null;
@@ -1179,7 +1185,7 @@ export function botLairPlan(
   const mhp = c.maxHp,
     hp = asItsGuardReadsIt(c.hp) ?? mhp;
   const per = Math.max(1, Math.ceil(mhp * 0.3));
-  const restN = hp < mhp * BOT_LAIR_MIN_HP ? Math.ceil((mhp * BOT_LAIR_MIN_HP - hp) / per) : 0;
+  const restN = hp < mhp * BOT_LAIR_MIN_HP() ? Math.ceil((mhp * BOT_LAIR_MIN_HP() - hp) / per) : 0;
   const mv: ALairOrder[] = [];
   for (let i = 0; i < restN && pre.length + mv.length < THE_ORDERS_A_HERO_GIVES_IN_A_SEASON; i++)
     mv.push({ action: 'rest', target: '', extra: '', desc: 'Rest before the hunt' });
@@ -1197,7 +1203,7 @@ export function botLairPlan(
   const preferAsk = T.cur >= 0 && T.up != null && T.up > T.cur;
   while (left() > 0) {
     const aopts =
-      asked < BOT_LAIR_MAX_RUMOURS
+      asked < BOT_LAIR_MAX_RUMOURS()
         ? cands
             .filter((x) => !askedProv.has(x.X.id) && askable(x))
             .map((x) => ({ x, d: x.X.id === pos.id ? 0 : botPathLen(G, pi, pos, x.X.id, true) }))
@@ -1207,7 +1213,7 @@ export function botLairPlan(
     const opts =
       preferAsk && asked === 0 && aopts.length
         ? []
-        : searches < BOT_LAIR_MAX_SEARCHES
+        : searches < BOT_LAIR_MAX_SEARCHES()
           ? cands
               .filter((x) => !used.has(theLairsKey(x)) && searchable(x))
               .map((x) => ({ x, d: x.X.id === pos.id ? 0 : botPathLen(G, pi, pos, x.X.id, true) }))
@@ -1243,8 +1249,8 @@ export function botLairPlan(
         desc: 'Search Lair' + (own ? ' (his own grade)' : ''),
         prov: o.x.X.id,
       };
-      if (searches > 0) so._botMinHp = BOT_LAIR_NEXT_HP;
-      if (!own && weakRisk(o.x)) so._botMinHp = BOT_LAIR_WEAK_HP; // a middling-rumour Weak lair only at full health
+      if (searches > 0) so._botMinHp = BOT_LAIR_NEXT_HP();
+      if (!own && weakRisk(o.x)) so._botMinHp = BOT_LAIR_WEAK_HP(); // a middling-rumour Weak lair only at full health
       mv.push(so);
       used.add(theLairsKey(o.x));
       pos = o.x.X;
@@ -1266,7 +1272,7 @@ export function botLairPlan(
       asked++;
       // option 2: SEARCH IN THE SAME YEAR if the talk is good — a conditional order the engine checks against the
       // rumour this hero heard this turn (the top band, or the middling band on a Weak lair at full health); otherwise he rests.
-      if (left() > 0 && searches < BOT_LAIR_MAX_SEARCHES) {
+      if (left() > 0 && searches < BOT_LAIR_MAX_SEARCHES()) {
         const so: ALairOrder = {
           action: 'search',
           target: String(a.x.li),
@@ -1276,12 +1282,12 @@ export function botLairPlan(
           _botIfRumour: botGoBand(a.x.grade),
           _botMinHp:
             searches > 0
-              ? BOT_LAIR_NEXT_HP
+              ? BOT_LAIR_NEXT_HP()
               : theLairPlan.theShareOfAHerosHitPointsHeMustHoldForAFirstSearchOrderedOnAFreshAssessment,
         };
         if (a.x.grade === 0) {
-          so._botIfRumourLow = BOT_LAIR_WEAK_BAND;
-          so._botIfRumourLowHp = BOT_LAIR_WEAK_HP;
+          so._botIfRumourLow = BOT_LAIR_WEAK_BAND();
+          so._botIfRumourLowHp = BOT_LAIR_WEAK_HP();
         }
         mv.push(so);
         used.add(theLairsKey(a.x));
@@ -1720,19 +1726,30 @@ export function botMasteryPre(
 // botDuelSkill (a character's best duelling skill) is in bots/strategy.ts.
 // Each number of BOT_DUEL and BOT_DUEL_WITHOUT_A_FORECAST is the bots' first version's weights' `duel` (B-17s), by name.
 export const BOT_DUEL = {
-  heroAccept: THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.duel.theChanceToWinFromWhichAHeroAcceptsADuel,
-  kingAccept: THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.duel.theChanceToWinFromWhichAKingAcceptsADuel,
-  kingFelled: THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.duel.theMostChanceOfFallingAKingRisksInADuel,
-  challenge: THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.duel.theChanceToWinFromWhichADuellistChallenges,
+  get heroAccept() {
+    return THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.duel.theChanceToWinFromWhichAHeroAcceptsADuel;
+  },
+  get kingAccept() {
+    return THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.duel.theChanceToWinFromWhichAKingAcceptsADuel;
+  },
+  get kingFelled() {
+    return THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.duel.theMostChanceOfFallingAKingRisksInADuel;
+  },
+  get challenge() {
+    return THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.duel.theChanceToWinFromWhichADuellistChallenges;
+  },
 };
 // With no forecaster handed in (the plan always hands one in; a direct call may not), the duelling ratings stand in, as
 // before: a commander rated clearly above his foe counts as likely to win, any other as unlikely. His odds of falling
 // are set either side of the king's limit (BOT_DUEL.kingFelled): only the one rated clearly stronger counts as safe
 // enough for a king to answer.
 export const BOT_DUEL_WITHOUT_A_FORECAST = {
-  felledWhenStronger:
-    THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.duel.theChanceOfFallingCountedWithNoForecastByOneRatedClearlyStronger,
-  felledOtherwise: THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.duel.theChanceOfFallingCountedWithNoForecastByAnyOther,
+  get felledWhenStronger() {
+    return THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.duel.theChanceOfFallingCountedWithNoForecastByOneRatedClearlyStronger;
+  },
+  get felledOtherwise() {
+    return THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.duel.theChanceOfFallingCountedWithNoForecastByAnyOther;
+  },
 };
 export function botDuelStance(G: GameState, pi: number, c: Character, duelSim: ADuelForecaster | null | undefined) {
   const hp = asItsGuardReadsIt(c.hp) ?? c.maxHp,
@@ -1911,7 +1928,7 @@ export function runBotConcessions(
   if (!botIdxSet?.size || !G || !asItsGuardReadsIt(G.world)) return;
   if (!(asItsGuardReadsIt(G.world.provinces) ?? []).length) return; // world not built — never concede on a blank state
   if ((G.turn || 0) < 1) return;
-  botIdxSet.forEach((pi) => {
+  eachBotRealmPlansInItsSeat(botIdxSet, (pi) => {
     const p = theRealmsOf(G)[pi];
     if (!p || p.conceded) return;
     if ((asItsGuardReadsIt(p.provinces) ?? []).length > 0) return;

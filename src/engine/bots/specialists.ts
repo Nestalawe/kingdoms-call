@@ -30,9 +30,9 @@ import {
 import { botIsLoadedFleet } from './war.ts';
 import { BOT_SPECIALIST_SKILLS } from './specialist-skills.ts';
 import {
-  THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION,
-  theWeightsOfThisKindABotOfThisAlignmentReads,
-} from './the-weights-of-the-bots-first-version-what-a-unit-of-each-kind-of-result-is-worth.ts';
+  THE_WEIGHTS_OF_THE_SEAT_IN_PLAY,
+  theWeightsOfThisKindARealmOfThisAlignmentReadsInTheSeatInPlay,
+} from './the-weights-each-bot-realms-seat-plays-read-live-the-newest-when-no-seat-is-set.ts';
 import { THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY } from './the-bots-valuation-of-each-alignment-ability-keyed-by-the-ability.ts';
 import {
   BOT_NAVAL_TYPES,
@@ -176,7 +176,7 @@ export function botMageSchools(c: AHeroOfSkills): [string, string] {
 export function botMageAptitude(c: AHeroOfSkills) {
   const s = theSkillsOf(c);
   const [a, b] = botMageSchools(c);
-  const theWeights = THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.specialistsAptitude;
+  const theWeights = THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.specialistsAptitude;
   return (
     (Number(s[a]) || 0) * theWeights.theWorthOfEachLevelOfAMagesBestSchool +
     (Number(s[b]) || 0) * theWeights.theWorthOfEachLevelOfAMagesSecondSchool
@@ -262,13 +262,16 @@ export function botSpecialistRoles(
   );
   const titles = botTargetTitles(G, pi); // review II A6: a chased title buys a second specialist
   // of the role whose work earns the title's deeds (its row's), as many more as the bots' weights of a title say
-  const theMoreAChasedTitleWants = theWeightsOfThisKindABotOfThisAlignmentReads(
+  const theMoreAChasedTitleWants = theWeightsOfThisKindARealmOfThisAlignmentReadsInTheSeatInPlay(
     'title',
     p?.alignment,
   ).theSpecialistsMoreAChasedTitleWants;
-  const theCourt = theWeightsOfThisKindABotOfThisAlignmentReads('specialistsWanted', p?.alignment);
-  const theAptitudes = theWeightsOfThisKindABotOfThisAlignmentReads('specialistsAptitude', p?.alignment);
-  const theWork = theWeightsOfThisKindABotOfThisAlignmentReads('specialistsWork', p?.alignment);
+  const theCourt = theWeightsOfThisKindARealmOfThisAlignmentReadsInTheSeatInPlay('specialistsWanted', p?.alignment);
+  const theAptitudes = theWeightsOfThisKindARealmOfThisAlignmentReadsInTheSeatInPlay(
+    'specialistsAptitude',
+    p?.alignment,
+  );
+  const theWork = theWeightsOfThisKindARealmOfThisAlignmentReadsInTheSeatInPlay('specialistsWork', p?.alignment);
   const aChasedTitleWantsMore = (theRole: Parameters<typeof aTitleTheRealmChasesCountsTheDeedsOfTheRole>[1]) =>
     aTitleTheRealmChasesCountsTheDeedsOfTheRole(titles, theRole) ? theMoreAChasedTitleWants : 0;
   const want = {
@@ -284,7 +287,7 @@ export function botSpecialistRoles(
     scholar:
       (land >= theCourt.theProvincesFromWhichTheCourtWantsASecondScholar ? theCourt.theScholarsALargerCourtWants : 1) +
       (doesARealmOfThisAlignmentAddToResearch(p?.alignment)
-        ? theWeightsOfThisKindABotOfThisAlignmentReads('alignmentAbility', p?.alignment)
+        ? theWeightsOfThisKindARealmOfThisAlignmentReadsInTheSeatInPlay('alignmentAbility', p?.alignment)
             .theScholarsMoreARealmWhoseAlignmentAddsToResearchWants
         : 0) +
       aChasedTitleWantsMore('scholar'), // Neutral scholars find twice as much   // 2026-09-26 (Toby item 4): a second scholar only in a larger realm — gold and armies come first (12 in the first cut cost a third of the discoveries)
@@ -469,9 +472,8 @@ export function botTrainOrders(
       )
         continue;
       const d = m.location === c.location ? 0 : botPathLen(G, pi, P, m.location, true);
-      if (d == null || d > THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.specialistsWork.theProvincesAwayAMentorMayStand)
-        continue;
-      const sc = ml * THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.specialistsWork.theWorthOfEachLevelOfAMentorsSkill - d;
+      if (d == null || d > THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.specialistsWork.theProvincesAwayAMentorMayStand) continue;
+      const sc = ml * THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.specialistsWork.theWorthOfEachLevelOfAMentorsSkill - d;
       if (!best || sc > best.sc) best = { m, d, sc };
     }
     if (best) {
@@ -505,7 +507,10 @@ function doesARealmOfThisAlignmentAddToResearch(alignment: string | null | undef
 /** The Sage level from which a realm's scholar researches, and below which he trains Sage: the bots' choice, by their
  *  weights (P1-19bb8), the lower for a realm whose alignment adds to a Research with each Sage level. */
 function theSageLevelFromWhichTheRealmsScholarResearches(G: GameState, pi: number): number {
-  const theWeights = theWeightsOfThisKindABotOfThisAlignmentReads('alignmentAbility', theRealmsOf(G)[pi]?.alignment);
+  const theWeights = theWeightsOfThisKindARealmOfThisAlignmentReadsInTheSeatInPlay(
+    'alignmentAbility',
+    theRealmsOf(G)[pi]?.alignment,
+  );
   return doesARealmOfThisAlignmentAddToResearch(theRealmsOf(G)[pi]?.alignment)
     ? theWeights.theSageLevelFromWhichSuchARealmsScholarResearches
     : theWeights.theSageLevelFromWhichAnyOtherRealmsScholarResearches;
@@ -526,7 +531,7 @@ export function botScholarOrders(G: GameState, pi: number, c: Character, pre: re
       !ko.some((x) => x?.action === THE_HERO_ORDERS.move.key)
     ) {
       const P = G.world.provinces[c.location];
-      const theWork = THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.specialistsWork;
+      const theWork = THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.specialistsWork;
       const path = P
         ? (botPathDirs(
             G,
@@ -554,7 +559,7 @@ export function botScholarOrders(G: GameState, pi: number, c: Character, pre: re
   const pr = { action: 'practice', target: 'sage', extra: '', desc: 'Practice Sage (scholar)' };
   // a scholar still short of the Sage level splits the year between Research and practice
   const out = [...pre];
-  const theWork = THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.specialistsWork;
+  const theWork = THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.specialistsWork;
   let k = 0;
   while (out.length < THE_ORDERS_A_HERO_GIVES_IN_A_SEASON) {
     out.push(
@@ -587,7 +592,7 @@ export function botScoutTarget(G: GameState, pi: number, c: Character, maxD: num
     if (mapped >= 100) continue;
     const d = X.id === from.id ? 0 : botPathLen(G, pi, from, X.id, true);
     if (d == null || d > maxD) continue;
-    const theWork = THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.specialistsWork;
+    const theWork = THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.specialistsWork;
     const wild = isTheRaceOneOfTheWildsSubRaces(asItsGuardReadsIt(X.race)) ? theWork.theWorthOfWildGroundToAScout : 0;
     const sc =
       (100 - mapped) / theWork.theUnmappedPointsThatMakeAPointOfAScoutsTargetScore +
@@ -600,7 +605,7 @@ export function botScoutTarget(G: GameState, pi: number, c: Character, maxD: num
 }
 export function botScoutOrders(G: GameState, pi: number, c: Character, pre: readonly AnOrderAsThePassesReadIt[]) {
   const P = G.world.provinces[c.location];
-  const theProvincesAway = THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.specialistsWork.theProvincesAwayAScoutGoes;
+  const theProvincesAway = THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.specialistsWork.theProvincesAwayAScoutGoes;
   const t = botScoutTarget(G, pi, c, theProvincesAway);
   if (!t) return null;
   const path = t.d > 0 ? (botPathDirs(G, pi, P, t.X.id, theProvincesAway, true) ?? []) : [];
@@ -617,7 +622,7 @@ export function botScoutOrders(G: GameState, pi: number, c: Character, pre: read
 export function botRoamOrders(G: GameState, pi: number, c: Character, pre: readonly AnOrderAsThePassesReadIt[]) {
   const P = G.world.provinces[c.location];
   if (!P) return null;
-  const theWork = THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.specialistsWork;
+  const theWork = THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.specialistsWork;
   let best: { readonly X: Province; readonly d: number; readonly sc: number } | null = null;
   for (const X of theProvincesOf(G)) {
     if (!X || X.terrain === 'sea' || X.id === P.id || !botKnows(G, pi, X.id)) continue;
@@ -661,7 +666,7 @@ export function botCloakPre(
 }
 export function botSpyOrders(G: GameState, pi: number, c: Character, pre: readonly AnOrderAsThePassesReadIt[]) {
   const P = G.world.provinces[c.location];
-  const theWork = THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.specialistsWork;
+  const theWork = THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.specialistsWork;
   // Sept 2026 (Toby): learn a rival's skills before anyone decides to fight him — a character standing here whose
   // skills our spies have not reported (generals and kings first) is spied on this phase.
   {
@@ -783,7 +788,7 @@ type AThiefsTarget =
 export function botStealTarget(G: GameState, pi: number, c: Character, maxD: number) {
   const from = G.world.provinces[c.location];
   if (!from) return null;
-  const theTheft = THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.specialistsTheft;
+  const theTheft = THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.specialistsTheft;
   let best: AThiefsTarget | null = null;
   const hostile = (j: number | null | undefined) =>
     j != null &&
@@ -834,7 +839,7 @@ function theVaultkeepersHolderWhileTheTitlesArePublic(G: GameState): number | nu
 }
 export function botThiefOrders(G: GameState, pi: number, c: Character, pre: readonly AnOrderAsThePassesReadIt[]) {
   const P = G.world.provinces[c.location];
-  const theTheft = THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.specialistsTheft;
+  const theTheft = THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.specialistsTheft;
   // 2026-09-26 (idea 7): GRAND HEIST — a master Thief at war walks (cloaked) into the best enemy capital or Rich
   // province in reach and breaks into its vaults; the attempt is once a turn. A vault weighs its treasury only where
   // the Vaultkeeper's board tells his realm the treasury (B-17i1).
@@ -968,7 +973,7 @@ export function botThiefOrders(G: GameState, pi: number, c: Character, pre: read
 export function botLairTarget(G: GameState, pi: number, c: Character, maxD: number) {
   const from = G.world.provinces[c.location];
   if (!from) return null;
-  const theUnarmed = THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.specialistsUnarmedFighters;
+  const theUnarmed = THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.specialistsUnarmedFighters;
   let best: { readonly X: Province; readonly li: number; readonly d: number; readonly sc: number } | null = null;
   const POWER_RANK: Readonly<Partial<Record<string, number>>> = { ...GUARDIAN_POWER_RANK };
   for (const X of theProvincesOf(G)) {
@@ -996,7 +1001,7 @@ function theLairAt(X: Province, li: number): ProvinceFeature {
 export function botLairOrders(G: GameState, pi: number, c: Character, pre: readonly AnOrderAsThePassesReadIt[]) {
   const P = G.world.provinces[c.location];
   const theProvincesAway =
-    THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.specialistsUnarmedFighters.theProvincesAwayAnUnarmedFighterLooksForALair;
+    THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.specialistsUnarmedFighters.theProvincesAwayAnUnarmedFighterLooksForALair;
   const t = botLairTarget(G, pi, c, theProvincesAway);
   if (!t) return null;
   const path = t.d > 0 ? (botPathDirs(G, pi, P, t.X.id, theProvincesAway, true) ?? []) : [];
@@ -1018,7 +1023,7 @@ export function botRoleWork(
   role: string | null | undefined,
   L: ABotRealmsLedger | null | undefined,
 ) {
-  const theRoles = THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.specialistsRoleWork;
+  const theRoles = THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.specialistsRoleWork;
   switch (role) {
     case 'slayer': {
       const lp = botLairPlan(G, pi, c, pre, L);
@@ -1139,7 +1144,7 @@ export function botMageOrders(G: GameState, pi: number, c: Character, pre: reado
   if (!P) return null;
   const [s1, s2] = botMageSchools(c);
   const sk = theSkillsOf(c);
-  const theMage = THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.specialistsMageWork;
+  const theMage = THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.specialistsMageWork;
   const weakSch = (Number(sk[s1]) || 0) <= (Number(sk[s2]) || 0) ? s1 : s2;
   const prac = {
     action: 'practice',
@@ -1385,7 +1390,7 @@ export function botRoleTrain(
       const [s1, s2] = botMageSchools(c);
       const sk = theSkillsOf(c);
       const theFirstSchoolsLevel =
-        THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.specialistsRoleWork.theLevelOfAMagesFirstSchoolBeforeTheTwoRiseTogether;
+        THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.specialistsRoleWork.theLevelOfAMagesFirstSchoolBeforeTheTwoRiseTogether;
       const pick =
         (Number(sk[s1]) || 0) < theFirstSchoolsLevel ? s1 : (Number(sk[s2]) || 0) < (Number(sk[s1]) || 0) ? s2 : s1;
       return botTrainOrders(G, pi, c, pre, pick, 'mage');
@@ -1397,7 +1402,7 @@ export function botRoleTrain(
 // the secondary role waits (the first cut let secondaries starve slayers of Melee: 1.8 average at game end).
 export function botRoleReady(G: GameState, pi: number, c: AHeroOfSkills, role: string | null | undefined) {
   const s = theSkillsOf(c);
-  const theRoles = THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.specialistsRoleWork;
+  const theRoles = THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.specialistsRoleWork;
   switch (role) {
     case 'slayer':
       return (
@@ -1452,7 +1457,7 @@ export function botDefenderPost(G: GameState, pi: number, c: Character, covered:
   const P = G.world.provinces[c.location];
   if (!P) return null;
   const home = botHomeId(G, pi);
-  const theDefenders = THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.specialistsDefenders;
+  const theDefenders = THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.specialistsDefenders;
   const armed = theUnitsWithGapsOf(c).length > 0;
   const owned = theProvincesOf(G).filter((p): p is Province => !!p && p.owner === pi && p.terrain !== 'sea');
   const val = (q: Province) =>
@@ -1516,7 +1521,7 @@ export function botDefenderOrders(
 ) {
   const P = G.world.provinces[c.location];
   if (!P) return null;
-  const theDefenders = THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.specialistsDefenders;
+  const theDefenders = THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.specialistsDefenders;
   const armed = theUnitsWithGapsOf(c).length > 0;
   const out = [...pre];
   let here = P;
@@ -1647,8 +1652,7 @@ export function botHomeThreat(G: GameState, pi: number) {
     if (
       !P ||
       hexDistP(P, H, G.world.cols) >
-        THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.specialistsDefenders
-          .theHexesFromTheCapitalWithinWhichAnEnemyHostIsAHomeThreat
+        THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.specialistsDefenders.theHexesFromTheCapitalWithinWhichAnEnemyHostIsAHomeThreat
     )
       continue;
     const f = botForceStrength(e.armies);
@@ -1709,7 +1713,7 @@ export function botScanTargets(
   visited: ReadonlySet<number> | null | undefined,
 ) {
   const margin = botMarginFor(G, pi, c, T);
-  const theMarch = THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.specialistsHostsMarch;
+  const theMarch = THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.specialistsHostsMarch;
   // `myStr` is the column's plain-ground battle force (possibly discounted for fights already
   // chained this turn); re-project it onto each target's terrain so a mountain front line is read
   // honestly.
@@ -1836,8 +1840,8 @@ export function botScanTargets(
 // else walk toward the frontier. Strength is discounted for each fight fought (losses) and each
 // extra hop that fights demands a stiffer margin; at most three (BOT_MAX_FIGHTS) per turn are chained.
 // The bots' first version's weights' `tuning` (B-17s).
-export const BOT_MAX_FIGHTS =
-  THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.tuning.theFightsAHostChainsInATurnBeforeItTakesOnlyUnguardedGround;
+export const BOT_MAX_FIGHTS = (): number =>
+  THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.tuning.theFightsAHostChainsInATurnBeforeItTakesOnlyUnguardedGround;
 export function botChainHops(
   G: GameState,
   pi: number,
@@ -1850,7 +1854,7 @@ export function botChainHops(
   fights: number | null | undefined,
 ) {
   const moves: PhaseOrder[] = [];
-  const theMarch = THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.specialistsHostsMarch;
+  const theMarch = THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.specialistsHostsMarch;
   let cur = startProv,
     str = myStr,
     fought = Number(fights) || 0;
@@ -1873,7 +1877,7 @@ export function botChainHops(
       if (scan.best.targetStr > 0) {
         str *= theMarch.theShareOfAHostsStrengthLeftAfterAFight;
         fought++;
-        if (fought >= BOT_MAX_FIGHTS) str = 0;
+        if (fought >= BOT_MAX_FIGHTS()) str = 0;
       } // 2026-09-29 (Toby: attack more than one enemy province a year): three fights a year (was two), then only unguarded ground — every hop is used
       continue;
     }
@@ -1909,7 +1913,7 @@ export function botDistantStrike(
   if (maxHops <= 0) return null;
   const _pins = botPins(G, pi);
   const margin = botMarginFor(G, pi, c, T);
-  const theMarch = THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.specialistsHostsMarch;
+  const theMarch = THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.specialistsHostsMarch;
   const plainStr = botBattleForce(G, c, null, 'plain', undefined);
   const k = plainStr > 0 ? myStr / plainStr : 1;
   const strIn = (t: string) => botBattleForce(G, c, null, t, undefined) * k;

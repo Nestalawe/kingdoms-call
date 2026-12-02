@@ -14,6 +14,7 @@ import {
 } from '../rules-on-plain-values/the-merit-a-hero-or-the-figure-a-realm-holds-an-imperial-title-by-as-its-row-measures-it.ts';
 import { _skillItem, activeItems } from '../items/equipment.ts';
 import { botConceded } from '../bots/intel.ts';
+import { eachBotRealmPlansInItsSeat } from '../bots/the-weights-each-bot-realms-seat-plays-read-live-the-newest-when-no-seat-is-set.ts';
 import { theLevelsARealmsDiscoveriesAddToAFightersSkills } from '../rules/the-registry-of-discovery-effects.ts';
 import {
   RECKONING_CALLER_MIN_FRAC,
@@ -436,7 +437,7 @@ export function runBotReckoning(
   if (!botIdxSet?.size || !reckoningCalls) return;
   if (G.reckoning || G.gameOver) return; // a claim is already live / game already decided
   if ((Number(G.turn) || 0) < RECKONING_MIN_TURN) return; // no claim before turn 10
-  botIdxSet.forEach((pi) => {
+  eachBotRealmPlansInItsSeat(botIdxSet, (pi) => {
     if (botConceded(G, pi)) return; // a conceded realm claims nothing
     const kingAlive = (G.characters ?? []).some((c) => c?.alive && c.isKing && c.player === pi);
     if (kingAlive && reckoningCallEligibility(G, pi).ok) reckoningCalls.add(pi); // bloc bar AND the caller's own floor

@@ -183,7 +183,7 @@ export function pickBotAlignmentBalanced(
   for (const a of pool) {
     let cost = 0;
     humanAligns.forEach((ha, h) => {
-      const friendly = alignDistP(a, ha) <= BOT_ALLY_ALIGN_DIST;
+      const friendly = alignDistP(a, ha) <= BOT_ALLY_ALIGN_DIST();
       cost += friendly ? (friends[h] ?? 0) : (foes[h] ?? 0);
     });
     cost += (takenCounts[a] ?? 0) * THE_BOTS_REALMS.theCostOfEachRealmOfAnAlignmentInPlay; // mild preference for an alignment not yet in play
@@ -216,7 +216,7 @@ export function generateBotSetups(
   for (let i = 0; i < count; i++) {
     const alignment = pickBotAlignmentBalanced(takenCounts, humanAligns, friends, foes);
     humanAligns.forEach((ha, h) => {
-      if (alignDistP(alignment, ha) <= BOT_ALLY_ALIGN_DIST) friends[h] = Number(friends[h]) + 1;
+      if (alignDistP(alignment, ha) <= BOT_ALLY_ALIGN_DIST()) friends[h] = Number(friends[h]) + 1;
       else foes[h] = Number(foes[h]) + 1;
     });
     takenCounts[alignment] = (takenCounts[alignment] ?? 0) + 1;

@@ -18,9 +18,9 @@ import {
   theStepsTheGiftsOfItsRealmsRaceMakeOnACompany,
 } from '../rules/the-registry-of-the-race-gifts.ts';
 import {
-  THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION,
-  theWeightsOfThisKindABotOfThisAlignmentReads,
-} from './the-weights-of-the-bots-first-version-what-a-unit-of-each-kind-of-result-is-worth.ts';
+  THE_WEIGHTS_OF_THE_SEAT_IN_PLAY,
+  theWeightsOfThisKindARealmOfThisAlignmentReadsInTheSeatInPlay,
+} from './the-weights-each-bot-realms-seat-plays-read-live-the-newest-when-no-seat-is-set.ts';
 import { battleFrontWidth, battleLineTotal } from '../battle/lines.ts';
 import { unitBaseStrength } from '../rules-on-plain-values/unit-types-and-base-strength.ts';
 import { theStrengthAUnitsKinAndARivalKinsLeaderLeaveIt } from '../rules-on-plain-values/the-strength-a-units-kin-and-a-rival-kins-leader-leave-it.ts';
@@ -316,13 +316,27 @@ export const REALM_COLOUR_FALLBACK = '#c8b48c'; // an 11th seat should never hap
 
 // Each number is the bots' first version's weights' `tuning` (B-17r), by name.
 export const BOT_TUNING = {
-  kingAttackMargin: THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.tuning.theStrengthRatioAKingsAttackWants, // battle-model force ratio a bot KING needs before attacking (≈63% on the fortune curve; kings play safer — a king's death is costly)
-  heroAttackMargin: THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.tuning.theStrengthRatioAHerosAttackWants, // battle-model force ratio a bot HERO needs before attacking (≈58%)
-  assaultMargin: THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.tuning.theStrengthRatioAConcentratedAssaultWants, // combined force ratio needed to launch a concentrated assault (buffers the contingent-unify roll)
-  valuableTax: THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.tuning.theTaxFromWhichAProvinceIsValuableToHold, // tax at/above which a province is "valuable" to hold/reinforce (home capital always is); read here, as no difficulty or realm changes it
-  taxScoreWeight: THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.tuning.whatEachGoldOfATargetProvincesTaxAddsToItsScore, // how strongly a target province's tax pulls target selection
-  goldReserve: THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.tuning.theGoldKeptInHandBeforeAnyRecruiting, // gold kept in hand before any recruiting
-  chestShare: THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.tuning.theShareOfTheFreeTreasuryTheWagesMayLeanOn, // share of the free treasury the upkeep cap may lean on (a chest carries a wage deficit until conquests pay it back)
+  get kingAttackMargin() {
+    return THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.tuning.theStrengthRatioAKingsAttackWants;
+  }, // battle-model force ratio a bot KING needs before attacking (≈63% on the fortune curve; kings play safer — a king's death is costly)
+  get heroAttackMargin() {
+    return THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.tuning.theStrengthRatioAHerosAttackWants;
+  }, // battle-model force ratio a bot HERO needs before attacking (≈58%)
+  get assaultMargin() {
+    return THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.tuning.theStrengthRatioAConcentratedAssaultWants;
+  }, // combined force ratio needed to launch a concentrated assault (buffers the contingent-unify roll)
+  get valuableTax() {
+    return THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.tuning.theTaxFromWhichAProvinceIsValuableToHold;
+  }, // tax at/above which a province is "valuable" to hold/reinforce (home capital always is); read here, as no difficulty or realm changes it
+  get taxScoreWeight() {
+    return THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.tuning.whatEachGoldOfATargetProvincesTaxAddsToItsScore;
+  }, // how strongly a target province's tax pulls target selection
+  get goldReserve() {
+    return THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.tuning.theGoldKeptInHandBeforeAnyRecruiting;
+  }, // gold kept in hand before any recruiting
+  get chestShare() {
+    return THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.tuning.theShareOfTheFreeTreasuryTheWagesMayLeanOn;
+  }, // share of the free treasury the upkeep cap may lean on (a chest carries a wage deficit until conquests pay it back)
 };
 // ── BOT STRENGTH ── 2026-09-26 (Toby item 9): the Easy / Normal / Hard tiers are retired. Every bot realm
 // plays at what was the Hard setting — bolder attack margins, the strongest rival bias, and 97% of income
@@ -330,10 +344,18 @@ export const BOT_TUNING = {
 // 'normal' (G.botDifficulty) finds no row and resolves to it too, and telemetry keeps recording the word it finds.
 export const BOT_DIFFICULTY: { hard: ABotDifficultysWeights } = {
   hard: {
-    attackMarginMult: THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.tuning.theFactorTheBotsStrengthTakesTheAttackMarginsBy,
-    assaultMarginMult: THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.tuning.theFactorTheBotsStrengthTakesTheAssaultMarginBy,
-    rivalBias: THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.tuning.theBiasTowardsARivalsProvinceOverNeutralLandInATargetsScore,
-    upkeepCapFrac: THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.tuning.theShareOfTheIncomeTheWagesMayTakeInPeace,
+    get attackMarginMult() {
+      return THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.tuning.theFactorTheBotsStrengthTakesTheAttackMarginsBy;
+    },
+    get assaultMarginMult() {
+      return THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.tuning.theFactorTheBotsStrengthTakesTheAssaultMarginBy;
+    },
+    get rivalBias() {
+      return THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.tuning.theBiasTowardsARivalsProvinceOverNeutralLandInATargetsScore;
+    },
+    get upkeepCapFrac() {
+      return THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.tuning.theShareOfTheIncomeTheWagesMayTakeInPeace;
+    },
   },
 };
 export const BOT_DIFFICULTY_DEFAULT = 'hard';
@@ -363,7 +385,10 @@ export function botTuning(
   // Each overlay is keyed by the ability the realm's alignment holds (its row, as the rule's runner asks it), not by the
   // creed's name (P1-19bb9); the bot's own numbers as they were. Each row is of one alignment, so at most one overlay
   // applies, as the creeds' `case`s did, in their order.
-  const theOverlays = theWeightsOfThisKindABotOfThisAlignmentReads('tuningOfAnAlignment', pl.alignment);
+  const theOverlays = theWeightsOfThisKindARealmOfThisAlignmentReadsInTheSeatInPlay(
+    'tuningOfAnAlignment',
+    pl.alignment,
+  );
   if (THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY['divine-grace'].theRunner(pl.alignment) !== null) {
     if (consecratedIds(pl).length)
       T.kingAttackMargin *=
@@ -382,7 +407,7 @@ export function botTuning(
   // The race's overlay, keyed by the gift the realm's race holds (its row, as the rule's runner asks it), not by the
   // race's name (B-06ah); the bot's numbers are the first version's raceGift weights, as they were. Each gift is of
   // one race, so at most one overlay applies, as the races' `case`s did, in their order.
-  const W = theWeightsOfThisKindABotOfThisAlignmentReads('raceGift', pl.alignment);
+  const W = theWeightsOfThisKindARealmOfThisAlignmentReadsInTheSeatInPlay('raceGift', pl.alignment);
   if (
     theStepsTheGiftsOfItsRealmsRaceMakeOnACompany(pl.race, {
       theCompanysRace: pl.race,
@@ -727,7 +752,7 @@ export function botBelievedOwner(G: GameState, pi: number, prov: Province | null
 export function botGuessDefence(G: GameState, pi: number, prov: Province | null | undefined) {
   const b = botBelief(G, pi, prov);
   if (!b) return 0;
-  const theWeights = THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.battleStrength;
+  const theWeights = THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.battleStrength;
   const AVG_UNIT = theWeights.theStrengthOfAUnitTheBotsCantSee; // ≈ an average line unit's base strength
   const I = botIntel(G, pi);
   // GROUND THIS REALM HAS WALKED ON. The human report prints an intelligence line for every VISITED
@@ -775,10 +800,18 @@ export function botKnowsGraves(G: GameState, pi: number, provId: number | null |
 // would guess from the report's silence. Spies therefore spy on generals and hunters' marks first.
 // Each number is the bots' first version's weights' `rivalsSkills` (B-17s), by name.
 export const BOT_ASSUMED_SKILLS = {
-  melee: THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.rivalsSkills.theMeleeTheBotsAssumeOfARivalsHeroByDefault,
-  archery: THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.rivalsSkills.theArcheryTheBotsAssumeOfARivalsHeroByDefault,
-  tactical: THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.rivalsSkills.theTacticalTheBotsAssumeOfARivalsHeroByDefault,
-  elemental: THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.rivalsSkills.theElementalTheBotsAssumeOfARivalsHeroByDefault,
+  get melee() {
+    return THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.rivalsSkills.theMeleeTheBotsAssumeOfARivalsHeroByDefault;
+  },
+  get archery() {
+    return THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.rivalsSkills.theArcheryTheBotsAssumeOfARivalsHeroByDefault;
+  },
+  get tactical() {
+    return THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.rivalsSkills.theTacticalTheBotsAssumeOfARivalsHeroByDefault;
+  },
+  get elemental() {
+    return THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.rivalsSkills.theElementalTheBotsAssumeOfARivalsHeroByDefault;
+  },
 };
 /** A realm's spies' figure for a rival's hero's skills stays known this many turns (R-043, R-064: "spied within eight
  *  turns"): the rule (KD-585), which decides what a roll line shows any realm and which the bots read, not a weight of
@@ -999,7 +1032,7 @@ export function botBattleForce(
   // Tactical's rise a level and its most, and Naval's rise, are the battle's rows; the levels the bots weigh are their
   // own (KD-477: his skills alone, each to level 5)
   const theBattlesRows = KC_A_COMMANDERS_TACTICAL_AND_NAVAL_IN_A_BATTLE;
-  const theWeights = THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.battleStrength;
+  const theWeights = THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.battleStrength;
   const tac =
     terrain === 'sea'
       ? 1
@@ -1127,7 +1160,7 @@ export function botMarginFor(
   c: Pick<Character, 'isKing' | 'armies'> | null | undefined,
   T: Pick<TheBotsWeights, 'kingAttackMargin' | 'heroAttackMargin'>,
 ) {
-  const theWeights = THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.battleStrength;
+  const theWeights = THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.battleStrength;
   const base = c?.isKing ? T.kingAttackMargin : T.heroAttackMargin;
   const floor = c?.isKing ? theWeights.theLeastMarginAKingsAttackWants : theWeights.theLeastMarginAHerosAttackWants;
   const mult = Math.max(
@@ -1281,13 +1314,13 @@ export function markProvinceCombat(
 // war-on-contact default and the anti-runaway coalition no longer override it (see
 // botDiplomacyTreatsAndWarsByAlignmentTheGrudgeAndAReckoningClaim, src/engine/bots/bot-diplomacy-treats-and-wars-by-alignment-the-grudge-and-a-reckoning-claim.ts).
 // The bots' first version's weights' `war` (B-17s).
-export const BOT_ALLY_ALIGN_DIST =
-  THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.war.theStepsOfAlignmentWithinWhichARealmCourtsAnotherRatherThanFightsIt;
+export const BOT_ALLY_ALIGN_DIST = (): number =>
+  THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.war.theStepsOfAlignmentWithinWhichARealmCourtsAnotherRatherThanFightsIt;
 export function botAlignOf(G: Pick<GameState, 'players'>, pi: number) {
   return theAlignmentARealmReadsAs((asItsGuardReadsIt(G.players) ?? [])[pi]?.alignment);
 }
 export function botAlignFriendly(G: Pick<GameState, 'players'>, a: number, b: number) {
-  return alignDistP(botAlignOf(G, a), botAlignOf(G, b)) <= BOT_ALLY_ALIGN_DIST;
+  return alignDistP(botAlignOf(G, a), botAlignOf(G, b)) <= BOT_ALLY_ALIGN_DIST();
 }
 export function botConceded(
   G: {

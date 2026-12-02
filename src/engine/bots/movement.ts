@@ -116,14 +116,17 @@ import {
 } from './the-bots-record-of-their-choices-per-realm-per-turn-kept-outside-the-save.ts';
 import { THE_ORDERS_A_HERO_GIVES_IN_A_SEASON } from '../rules-on-plain-values/the-orders-a-hero-gives-in-a-season-and-the-hit-points-he-has-when-his-maximum-is-not-written.ts';
 
-import { THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION } from './the-weights-of-the-bots-first-version-what-a-unit-of-each-kind-of-result-is-worth.ts';
+import {
+  THE_WEIGHTS_OF_THE_SEAT_IN_PLAY,
+  eachBotRealmPlansInItsSeat,
+} from './the-weights-each-bot-realms-seat-plays-read-live-the-newest-when-no-seat-is-set.ts';
 
-const theFallen = THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.movementRaisingTheFallen;
-const theCompanions = THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.movementCompanions;
-const theSplits = THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.movementSplitsAndMusters;
-const thePreparations = THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.movementPreparations;
-const theColumns = THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.movementReachAndStrength;
-const theUnarmed = THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.movementWanderersAndWarRoles;
+const theFallen = THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.movementRaisingTheFallen;
+const theCompanions = THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.movementCompanions;
+const theSplits = THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.movementSplitsAndMusters;
+const thePreparations = THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.movementPreparations;
+const theColumns = THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.movementReachAndStrength;
+const theUnarmed = THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.movementWanderersAndWarRoles;
 
 // Its types (plan P1-10b47): each parameter typed as wide as the body's guards, so each guard stays.
 /** A phase's order as the passes read a plan: an order, or a gap the plan holds. */
@@ -270,7 +273,7 @@ export function runBotMovement(
   if (!botIdxSet?.size || !asItsGuardReadsIt(G.world)) return;
   G.turnOrders = asItsGuardReadsIt(G.turnOrders) ?? {};
   if (typeof hooks.terrainMult === 'function') botTurnCache(G).terrainMult = hooks.terrainMult; // the engine's unit×terrain figure, for botBattleForce
-  botIdxSet.forEach((pi) => {
+  eachBotRealmPlansInItsSeat(botIdxSet, (pi) => {
     if (botConceded(G, pi)) return; // a conceded realm only ever Defends
     const T = botTuning(G, pi); // per-realm overlays (alignment / race)
     botSetDuelStances(G, pi, hooks.duelSim); // Sept 2026 (Toby): duel by judgement, not temper
