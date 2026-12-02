@@ -70,7 +70,7 @@ import {
 //                     in use (kcRng, src/engine/rng.ts), as a test fixes them
 //   seatsOfTheBotRealms
 //                     the league's set-up only (B-17ad2): each bot realm's index and the weights its seat plays (a
-//                     weights file and its alignments' overlays, as plain data, checked by their schemas), in force
+//                     weights file and its alignments' overlays, as plain data, checked to the weights' schema), in force
 //                     while the turn resolves, never saved; given, every bot realm that plans must have one. A live
 //                     game gives none: every bot realm plays the newest weights (A15)
 // Returns {state, log, spyStealthAndInvisibilityStampedForTheReports, whatTheReportsRead,
@@ -98,19 +98,8 @@ export function resolveTurn(
   seed?: number | null,
   seatsOfTheBotRealms?: unknown,
 ) {
-  // ── THE SEATS (B-17ad2) ── checked before anything is read, and set for the turn's resolving only.
+  // ── THE SEATS (B-17ad2) ── checked before anything is read, and set while the turn resolves only.
   const theSeats = theSeatsOfTheBotRealmsFromWhatTheLeagueHands(seatsOfTheBotRealms);
-  return whileTheseSeatsArePlayedAndEveryBotRealmThatPlansHasOne(theSeats, () =>
-    resolveTheTurn(save, freshPlayers, expectedTurnToRun, seed),
-  );
-}
-
-function resolveTheTurn(
-  save: unknown,
-  freshPlayers: TheGamesSlotRow[],
-  expectedTurnToRun: number,
-  seed?: number | null,
-) {
   // ── THE TURN'S DICE (P1-08m, 2026-10-20) ── given a seed, the turn plays on dice of its own: kcRngStream(seed), made
   // once, lent (kcRng.use) for the turn and again for the Spy-stealth step, whose rolls carry on from the turn's. The
   // dice in use before are given back after each, also when it throws, so nothing else the page runs between them (the
@@ -126,7 +115,9 @@ function resolveTheTurn(
       kcRng.use(was);
     }
   };
-  return onTheTurnsDice(() => {
+  const onTheTurnsDiceInItsSeats = <TheResult>(fn: () => TheResult): TheResult =>
+    whileTheseSeatsArePlayedAndEveryBotRealmThatPlansHasOne(theSeats, () => onTheTurnsDice(fn));
+  return onTheTurnsDiceInItsSeats(() => {
     let whatTheSavesUpgradeFound: WhatTheSavesUpgradeFound;
     let G: GameState;
     try {

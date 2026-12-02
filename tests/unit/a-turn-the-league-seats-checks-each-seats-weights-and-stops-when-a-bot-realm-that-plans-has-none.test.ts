@@ -1,6 +1,7 @@
 // A turn the league seats checks each seat's weights and stops when a bot realm that plans has none (B-17ad2, BOT-L1):
-// the seats the league hands resolveTurn are plain data, each realm's weights file read by the version's schema and
-// each alignment's overlay by the overlay's; anything else is refused before the turn reads the save. While such a turn
+// the seats the league hands resolveTurn are plain data, each realm's weights file checked to the version's schema
+// (every kind and name of the newest weights file, which satisfies it, each a number, and no other name) and each
+// alignment's overlay to the overlay's (any of them); anything else is refused before the turn reads the save. While such a turn
 // resolves, a bot realm that plans with no seat stops it (it would play the newest weights unseen); a read outside any
 // realm's plan (the engine's calls into the bots in the middle of a phase) reads the newest and never stops it; with no
 // seats given nothing is strict, as in a live game.
@@ -43,7 +44,7 @@ describe('the seats the league hands a turn, read by their schemas', () => {
     expect(seats.get(3)?.overlays).toEqual({});
   });
 
-  test('a weights file missing a name, or a name not a number, is refused with its realm', () => {
+  test('a weights file missing a name, a name not a number, or a name no version has, is refused with its realm', () => {
     const missing = aWeightsFile();
     delete missing['tuning']?.['theStrengthRatioAKingsAttackWants'];
     expect(() => theSeatsOfTheBotRealmsFromWhatTheLeagueHands({ 2: { weights: missing } })).toThrow(
@@ -52,6 +53,10 @@ describe('the seats the league hands a turn, read by their schemas', () => {
     const words = { ...aWeightsFile(), war: { ...aWeightsFile()['war'], theLowestTheBarForWarFalls: 'low' } };
     expect(() => theSeatsOfTheBotRealmsFromWhatTheLeagueHands({ 0: { weights: words } })).toThrow(/realm 0's weights/);
     expect(() => theSeatsOfTheBotRealmsFromWhatTheLeagueHands({ 0: {} })).toThrow(/realm 0's weights/);
+    const extra = { ...aWeightsFile(), war: { ...aWeightsFile()['war'], aWeightNoVersionHas: 1 } };
+    expect(() => theSeatsOfTheBotRealmsFromWhatTheLeagueHands({ 0: { weights: extra } })).toThrow(
+      /realm 0's weights don't fit the schema: war.aWeightNoVersionHas is not a weight/,
+    );
   });
 
   test('an overlay that is not numbers, a seat not under a realm’s index, or seats not an object, is refused', () => {

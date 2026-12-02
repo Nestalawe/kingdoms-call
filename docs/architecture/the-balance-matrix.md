@@ -239,6 +239,19 @@ The bots' group as a whole is added or retired when no game of one side has any 
 report names how many (`theStatisticsOnlyOneSideHas`), so the pull request that added it read "no change". Within the
 group nothing is added or retired: a kind that appears in, or goes from, every game is a change, judged.
 
+## A weights file a seat (B-17ad2)
+
+A game can seat each bot realm on a weights file of its own (BOT-L1): the league's set-up does (B-17ae); no matrix game
+does, so every bot realm plays the newest weights. A `GameSpec`'s `seats` (`matrix.ts`) give each bot realm's index its
+`weights` (the whole file, `TheWeightsOfABotVersionSchema`) and, if any, its `overlays` (each alignment's, by the
+overlay's schema), as plain data. The vm half (`every-realm.ts`) hands them to each turn's `resolveTurn`; the page half
+(`play.ts`) puts them on the GM page under `THE_NAME_THE_LEAGUE_HANDS_THE_PAGE_THE_SEATS_UNDER`
+(`src/ui/gm/the-name-the-league-hands-the-page-the-seats-under.ts`), and the turn's shell hands them on. `resolveTurn`
+refuses seats that don't fit their schemas before it reads the save; given seats, a bot realm that plans with none
+stops the turn. A read outside any realm's plan (the hunting rumours' lair rating, KD-585's open part) takes the
+newest weights; so does the game's set-up (the league deals the alignments itself). Nothing is saved (A3); a live game
+hands no seats (A15).
+
 ## What the games don't reach, and the proof tools
 
 The matrix sees only the code its games run. A change to a line no game reaches changes no hash, so the run says "no

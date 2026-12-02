@@ -1,17 +1,16 @@
 // ── The weights each bot realm's seat plays, read live: the newest when no seat is set (B-17ad1, BOT-L1, A3, A15) ──
 // Every weight a bot reads goes through this module. Each pass over the bot realms runs each realm's plan with that
 // realm's seat in play (whileThisRealmsSeatPlays); a read outside any realm's plan, or by a realm with no seat, reads
-// the newest weights. Seats are set only around a turn (whileTheseSeatsArePlayed), by the league's set-up (B-17ad2): a
-// live game sets none, so every realm plays the newest weights, and nothing here is saved.
+// the newest weights. Seats are set only around a turn: resolveTurn's seats, which only the league's set-up hands it
+// (B-17ad2; whileTheseSeatsArePlayedAndEveryBotRealmThatPlansHasOne). A live game sets none, so every realm plays the
+// newest weights, and nothing here is saved.
 // The slot is an object's property, never a top-level `let` (docs/traps.md, "Dice come from kcRng()": a `let` a module
 // exports is read stale once the module is loaded into the vm). Read a weight here at the moment it is used: a copy
 // taken when a module loads keeps the newest weights for ever, whatever seat plays
 // (tests/static/the-bots-read-their-weights-only-through-the-seat-in-play-never-a-copy-taken-at-load.test.ts).
-import {
-  TheOverlayOfAnAlignmentOnABotVersionsWeightsSchema,
-  TheWeightsOfABotVersionSchema,
-  type TheOverlayOfAnAlignmentOnABotVersionsWeights,
-  type TheWeightsOfABotVersion,
+import type {
+  TheOverlayOfAnAlignmentOnABotVersionsWeights,
+  TheWeightsOfABotVersion,
 } from '../../schemas/the-weights-of-a-bot-version-each-kind-of-result-and-the-names-of-its-weights.ts';
 import {
   THE_OVERLAY_OF_EACH_ALIGNMENT_ON_THE_BOTS_FIRST_VERSIONS_WEIGHTS,
@@ -144,34 +143,81 @@ export function theWeightsOfThisKindARealmOfThisAlignmentReadsInTheSeatInPlay<
   return theWeightsOfThisKindUnderTheOverlaysOfEachAlignment(weights, overlays, kind, alignment);
 }
 
-function isAnAlignmentsOverlay(handed: unknown): handed is TheOverlayOfAnAlignmentOnABotVersionsWeights {
-  return TheOverlayOfAnAlignmentOnABotVersionsWeightsSchema.safeParse(handed).success;
+/** Whether `handed` is a plain object (not a list, not null). */
+function isAPlainObject(handed: unknown): handed is Record<string, unknown> {
+  return typeof handed === 'object' && handed !== null && !Array.isArray(handed);
 }
 
-/** The seats the league hands a turn (B-17ad2), as plain data: a realm's index → its weights file (`weights`, the
- *  version's schema) and what each alignment changes in it (`overlays`, each by the overlay's schema; none if left
- *  out). Nothing given is no seats. Anything else is refused, with what was wrong. */
+/** What is wrong with `handed` as a weights file (every kind of the newest weights and every name in it, each a finite
+ *  number, and nothing else), or '' if nothing. */
+function whatIsWrongWithAWeightsFile(handed: unknown): string {
+  if (!isAPlainObject(handed)) return 'not an object of each kind and its weights';
+  for (const kind of Object.keys(handed)) if (!isAKindOfWeight(kind)) return `"${kind}" is not a kind of weight`;
+  for (const kind of Object.keys(THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION).filter(isAKindOfWeight)) {
+    const names: unknown = handed[kind];
+    if (!isAPlainObject(names)) return `${kind} is missing`;
+    const theNames = Object.keys(THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION[kind]);
+    for (const name of Object.keys(names)) if (!theNames.includes(name)) return `${kind}.${name} is not a weight`;
+    for (const name of theNames)
+      if (typeof names[name] !== 'number' || !Number.isFinite(names[name])) return `${kind}.${name} is not a number`;
+  }
+  return '';
+}
+
+function isAWeightsFile(handed: unknown): handed is TheWeightsOfABotVersion {
+  return whatIsWrongWithAWeightsFile(handed) === '';
+}
+
+/** What is wrong with `handed` as an alignment's overlay (any kinds of the newest weights, any of their names, each a
+ *  finite number), or '' if nothing. */
+function whatIsWrongWithAnOverlay(handed: unknown): string {
+  if (!isAPlainObject(handed)) return 'not an object of each kind and its weights';
+  for (const [kind, names] of Object.entries(handed)) {
+    if (!isAKindOfWeight(kind)) return `"${kind}" is not a kind of weight`;
+    if (!isAPlainObject(names)) return `${kind} is not an object of its weights`;
+    const theNames = Object.keys(THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION[kind]);
+    for (const [name, n] of Object.entries(names)) {
+      if (!theNames.includes(name)) return `${kind}.${name} is not a weight`;
+      if (typeof n !== 'number' || !Number.isFinite(n)) return `${kind}.${name} is not a number`;
+    }
+  }
+  return '';
+}
+
+function isAnAlignmentsOverlay(handed: unknown): handed is TheOverlayOfAnAlignmentOnABotVersionsWeights {
+  return whatIsWrongWithAnOverlay(handed) === '';
+}
+
+/** The seats the league hands a turn (B-17ad2), as plain data: a realm's index → its weights file (`weights`) and what
+ *  each alignment changes in it (`overlays`; none if left out). Each is checked against the newest weights file, whose
+ *  shape is the version's schema (TheWeightsOfABotVersionSchema: the file satisfies it): a weights file has every
+ *  kind and name, an overlay any of them, each a finite number, and neither a name the newest file lacks. The engine
+ *  doesn't parse with the schema itself: only the save's upgrade imports the schemas for code (dependency-cruiser's
+ *  rule), so Zod stays in the GM page's upgrade. Nothing given is no seats; anything else is refused, with what was
+ *  wrong. */
 export function theSeatsOfTheBotRealmsFromWhatTheLeagueHands(
   handed: unknown,
 ): ReadonlyMap<number, ABotVersionsWeightsAndTheOverlayOfEachAlignment> {
   const seats = new Map<number, ABotVersionsWeightsAndTheOverlayOfEachAlignment>();
   if (handed == null) return seats;
-  if (typeof handed !== 'object' || Array.isArray(handed))
-    throw new Error('the seats must be an object of each bot realm’s index and its weights');
+  if (!isAPlainObject(handed)) throw new Error('the seats must be an object of each bot realm’s index and its weights');
   for (const [realm, seat] of Object.entries(handed)) {
     if (!/^\d+$/.test(realm)) throw new Error(`a seat is given for "${realm}", not a realm's index`);
-    const weights = TheWeightsOfABotVersionSchema.safeParse(Reflect.get(Object(seat), 'weights'));
-    if (!weights.success) throw new Error(`realm ${realm}'s weights don't fit the schema: ${weights.error.message}`);
-    const overlays: Record<string, TheOverlayOfAnAlignmentOnABotVersionsWeights> = {};
-    const handedOverlays: unknown = Reflect.get(Object(seat), 'overlays') ?? {};
-    if (typeof handedOverlays !== 'object' || handedOverlays === null || Array.isArray(handedOverlays))
+    const weights: unknown = isAPlainObject(seat) ? seat['weights'] : undefined;
+    if (!isAWeightsFile(weights))
+      throw new Error(`realm ${realm}'s weights don't fit the schema: ${whatIsWrongWithAWeightsFile(weights)}`);
+    const handedOverlays: unknown = (isAPlainObject(seat) ? seat['overlays'] : undefined) ?? {};
+    if (!isAPlainObject(handedOverlays))
       throw new Error(`realm ${realm}'s overlays must be an object of each alignment and its overlay`);
+    const overlays: Record<string, TheOverlayOfAnAlignmentOnABotVersionsWeights> = {};
     for (const [alignment, overlay] of Object.entries(handedOverlays)) {
       if (!isAnAlignmentsOverlay(overlay))
-        throw new Error(`realm ${realm}'s overlay for ${alignment} doesn't fit the schema`);
+        throw new Error(
+          `realm ${realm}'s overlay for ${alignment} doesn't fit the schema: ${whatIsWrongWithAnOverlay(overlay)}`,
+        );
       overlays[alignment] = overlay;
     }
-    seats.set(Number(realm), { weights: weights.data, overlays });
+    seats.set(Number(realm), { weights, overlays });
   }
   return seats;
 }

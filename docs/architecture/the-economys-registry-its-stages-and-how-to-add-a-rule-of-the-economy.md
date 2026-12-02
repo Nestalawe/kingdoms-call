@@ -166,8 +166,8 @@ makes of that gold from its version's weights file.
   A new weight is read where it is used, never into a module-level constant (a named number is a function, a named
   table a getter): a copy taken at load keeps the newest weights whatever the seat, and
   `tests/static/the-bots-read-their-weights-only-through-the-seat-in-play-never-a-copy-taken-at-load.test.ts` fails on
-  one. The seats are set only around a turn (`whileTheseSeatsArePlayed`), by the league's set-up (B-17ad2); a live game
-  sets none.
+  one. The seats are set only around a turn, from `resolveTurn`'s seats, which only the league's set-up hands it
+  ([the balance matrix](the-balance-matrix.md#a-weights-file-a-seat-b-17ad2)); a live game sets none.
 
 ## The tests
 
