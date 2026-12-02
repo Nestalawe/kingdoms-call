@@ -10,7 +10,7 @@
 // Db the runner hands it: one GM log row more than the telemetry each turn, then the two results tables and the game
 // finished on turn 2. The page saves the made-up version-1 save (tests/fixtures/saves/version-1.json) unchanged, so the
 // runner's checks (the invariants, the save's check) pass on it. The real GM portal would take minutes to finish a
-// game, and its rows can't be known ahead.
+// game, and its rows can't be known ahead. The bots' statistics and results (B-17d, B-17ax) are read from the same game.
 import fs from 'node:fs';
 import path from 'node:path';
 import { expect, test } from 'vitest';
@@ -135,5 +135,18 @@ test(
     expect(stats["bots: gold unspent at a turn's end | by alignment: Neutral"], 'realm 0 alone has turns').toEqual([
       40, 2,
     ]);
+  },
+);
+
+// B-17ax: the runner adds each bot realm's results from the game's end and the telemetry (the made-up save has no
+// `gameOver`, so no realm won; realm 0 holds a province at the last turn, turn 2, the others have no row)
+test(
+  "the bots' results are the game's end and the page's telemetry, summed by alignment",
+  timeLimitForTheWork({ matrixGamesPlayed: 1 }),
+  async () => {
+    const { stats } = await playGame(A_BOT_GAME, aMadeUpGmPage());
+    expect(stats['bots: won the game | by alignment: Neutral'], 'a game not ended has no winner').toEqual([0, 3]);
+    expect(stats['bots: still in the game at turn 10 | by alignment: Neutral'], 'realm 0 alone').toEqual([1, 3]);
+    expect(stats['bots: won the game | by alignment and mode: Neutral, normal'], 'by mode').toEqual([0, 3]);
   },
 );

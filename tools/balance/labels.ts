@@ -9,6 +9,7 @@ import {
   ABILITY_USED,
   ABILITY_USED_AT_ALL,
   HOLDS_LAND_AT_TURN,
+  STILL_IN_THE_GAME_AT_TURN,
   THE_RECKONINGS_SCORE,
   WON_THE_GAME,
   CASTS_LEFT_UNUSED,
@@ -80,7 +81,11 @@ function theBotsBaseLabel(base: string): string | undefined {
   if (base === THE_RECKONINGS_SCORE)
     return "The Reckoning's score on the final standings, per realm of a game that ended";
   const landAt = after(HOLDS_LAND_AT_TURN);
-  if (landAt) return `Realms still holding land at turn ${landAt} (or the game's last turn, if sooner)`;
+  if (landAt)
+    return `Realms still holding land (a province not sea) at turn ${landAt} (or the game's last turn, if sooner)`;
+  const inAt = after(STILL_IN_THE_GAME_AT_TURN);
+  if (inAt)
+    return `Realms still in the game (a province or a living character, not conceded) at turn ${inAt} (or the game's last turn, if sooner)`;
   const used = after(ABILITY_USED);
   if (used) return `Uses of ${anAbilityInWords(used)}, per realm a game`;
   const standIn = after(ABILITY_STAND_IN);

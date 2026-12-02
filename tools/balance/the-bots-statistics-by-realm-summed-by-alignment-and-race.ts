@@ -15,10 +15,11 @@
 // The page half (play.ts) gives the first two, the vm half (every-realm.ts) the third: run.ts joins them by the game's
 // id and the realm's seat. Both halves seat realm i with the game's alignments[i] and races[i] (by index, mod their
 // length: play.ts's setupGame, tests/lib/matrix-game.ts), and run.ts checks the vm's states are the page's.
-// - the game's end and the telemetry (B-17ax, theBotsResultsOfAGame): each realm's win, the Reckoning's score, and its
-//   land at turns 10 and 20; with the count by key, each ability used at all. These are sliced by alignment in each
-//   mode too (normal or hostile bots), and read only what a game in the vm returns as well as the page: the final
-//   state's `gameOver` and the turns' telemetry rows.
+// - the game's end and the telemetry (B-17ax, theBotsResultsOfAGame): each realm's win, the Reckoning's score, and
+//   whether it is still in the game and still holds land at turns 10 and 20; with the count by key, each ability used
+//   at all. These are sliced by alignment in each mode too (normal or hostile bots). The page's telemetry rows give the
+//   realms' ends of turn; a game played in the vm has no such rows, so theRowsOfAStateAsTheResultsReadThem builds them
+//   from each turn's saved state, and the game's end is its last state's `gameOver`.
 // It only reads: no game plays differently for it (BOT-S5), and it reads no words players read (BOT-S6).
 import {
   ALIGNMENT_ABILITIES,
@@ -34,6 +35,7 @@ import type { GameSpec } from './matrix.ts';
 import {
   ABILITY_USED_AT_ALL,
   HOLDS_LAND_AT_TURN,
+  STILL_IN_THE_GAME_AT_TURN,
   WON_THE_GAME,
   type GameOver,
   type Stats,
@@ -54,9 +56,9 @@ export const ROOM_UNDER_THE_CAST_LIMITS = 'bots: room under the cast limits';
 export const GOLD_UNSPENT = "bots: gold unspent at a turn's end";
 export const ABILITY_USED = 'bots: ability used: ';
 export const ABILITY_STAND_IN = "bots: an ability's stand-in: ";
-export { ABILITY_USED_AT_ALL, HOLDS_LAND_AT_TURN, WON_THE_GAME };
+export { ABILITY_USED_AT_ALL, HOLDS_LAND_AT_TURN, STILL_IN_THE_GAME_AT_TURN, WON_THE_GAME };
 export const THE_RECKONINGS_SCORE = "bots: the Reckoning's score";
-/** The turns at which a realm's land is read (a game over sooner: at its last turn). */
+/** The turns at which a realm's place in the game and its land are read (a game over sooner: at its last turn). */
 export const THE_TURNS_LAND_IS_READ_AT = [10, 20] as const;
 
 /** The hygiene's outcomes that drop an order; the others (a hand-over trimmed, a lesson or a pairing added) change it. */
@@ -138,16 +140,50 @@ function slicedWithTheMode(into: Stats, base: string, perRealm: PerRealm, realms
   }
 }
 
-/** A turn's telemetry row as the results read it: the realm and its provinces at the turn's end. */
+/** A turn's telemetry row as the results read it: the realm, and at the turn's end its provinces (land or sea), its
+ *  land, its living characters and whether it conceded. */
 export type ARowAsTheResultsReadIt = Pick<TelemetryRow, 'turn' | 'player_index'> & {
-  post: Pick<TelemetryRow['post'], 'provinces'>;
+  post: Pick<TelemetryRow['post'], 'provinces' | 'land' | 'chars' | 'conceded'>;
 };
+
+/** A saved state as the results read it: each realm's concession, each province's owner and terrain, and each
+ *  character's realm and life. */
+export interface AStateAsTheResultsReadIt {
+  players?: readonly ({ conceded?: boolean | null } | null)[];
+  world?: { provinces?: readonly ({ owner?: number | null; terrain?: string | null } | null)[] };
+  characters?: readonly ({ player?: number | null; alive?: boolean | null } | null)[];
+}
+
+/** One row a realm from a turn's saved state (`turn`: the turn it ends), as the page's telemetry builds its end of
+ *  turn (telRealmSnapshot): the provinces it owns, those of them not sea, its living characters, and whether it
+ *  conceded. For a game played in the vm, which writes no telemetry rows: each turn's state after it is played. */
+export function theRowsOfAStateAsTheResultsReadThem(
+  state: AStateAsTheResultsReadIt,
+  turn: number,
+): ARowAsTheResultsReadIt[] {
+  const provinces = state.world?.provinces ?? [];
+  const characters = state.characters ?? [];
+  return (state.players ?? []).map((realm, i) => {
+    const owned = provinces.filter((p) => p?.owner === i);
+    return {
+      turn,
+      player_index: i,
+      post: {
+        provinces: owned.length,
+        land: owned.filter((p) => p?.terrain !== 'sea').length,
+        chars: characters.filter((c) => c?.player === i && c.alive === true).length,
+        conceded: realm?.conceded === true,
+      },
+    };
+  });
+}
 
 /** Each bot realm's results (B-17ax): won the game [0/1, 1] (a game not ended by turn 30 has no winner, so every realm
  *  lost it); the Reckoning's score on the final standings [score, 1] (none in a game not ended, or for a realm not on
- *  them); and its land at turns 10 and 20 [0/1, 1], from its provinces at that turn's end (a game over sooner: at its
- *  last turn; a realm with no row there holds none). From the final state's `gameOver` and the turns' telemetry, which
- *  a game on the page (play.ts) and one in the vm (scenarioInTheVm's `collected`) both give. */
+ *  them); and at turns 10 and 20 [0/1, 1] each (a game over sooner: at its last turn; a realm with no row there has
+ *  neither): still in the game, by the elimination rule (a province or a living character), and not conceded; and
+ *  still holding land (a province not sea). From the final state's `gameOver` and the turns' rows: the page's
+ *  telemetry (play.ts), or for a game in the vm, theRowsOfAStateAsTheResultsReadThem on each turn's state. */
 export function theBotsResultsOfAGame(
   realms: readonly ABotRealm[],
   telemetry: readonly ARowAsTheResultsReadIt[],
@@ -180,13 +216,22 @@ export function theBotsResultsOfAGame(
   const lastTurn = Math.max(0, ...telemetry.map((row) => row.turn));
   for (const at of THE_TURNS_LAND_IS_READ_AT) {
     const turn = Math.min(at, lastTurn);
-    const holds = new Set(
-      telemetry.filter((row) => row.turn === turn && row.post.provinces > 0).map((row) => row.player_index),
+    const rows = telemetry.filter((row) => row.turn === turn);
+    const realmsThat = (yes: (post: ARowAsTheResultsReadIt['post']) => boolean) =>
+      new Set(rows.filter((row) => yes(row.post)).map((row) => row.player_index));
+    // the elimination rule (the victory's 6f): a province or a living character; a conceded realm no longer counts
+    const inTheGame = realmsThat((post) => (post.provinces > 0 || (post.chars ?? 0) > 0) && post.conceded !== true);
+    const holdsLand = realmsThat((post) => (post.land ?? 0) > 0);
+    slicedWithTheMode(
+      s,
+      `${STILL_IN_THE_GAME_AT_TURN}${String(at)}`,
+      each((r) => [inTheGame.has(r.realm) ? 1 : 0, 1]),
+      realms,
     );
     slicedWithTheMode(
       s,
       `${HOLDS_LAND_AT_TURN}${String(at)}`,
-      each((r) => [holds.has(r.realm) ? 1 : 0, 1]),
+      each((r) => [holdsLand.has(r.realm) ? 1 : 0, 1]),
       realms,
     );
   }
@@ -314,4 +359,6 @@ export const isAnAbilitysFigure = (key: string): boolean =>
 /** One of the bots' results (B-17ax): a group of its own within the bots' statistics, so the report counts it as a
  *  first appearance where the base has none of it (report.ts's theStatisticsOnlyOneSideHas). */
 export const isOneOfTheBotsResults = (key: string): boolean =>
-  [WON_THE_GAME, THE_RECKONINGS_SCORE, HOLDS_LAND_AT_TURN, ABILITY_USED_AT_ALL].some((start) => key.startsWith(start));
+  [WON_THE_GAME, THE_RECKONINGS_SCORE, STILL_IN_THE_GAME_AT_TURN, HOLDS_LAND_AT_TURN, ABILITY_USED_AT_ALL].some(
+    (start) => key.startsWith(start),
+  );

@@ -236,11 +236,13 @@ stays. Not with `--only`, nor with
 `KC_SITE` (it reads the vm half's count). The bots' section names each entry under "what isn't measured yet".
 
 **Each bot realm's results** (B-17ax, for BOT-L3 and A1): `theBotsResultsOfAGame` reads the game's end (`gameOver`'s
-`winner` and `standings`) and the telemetry, which a game in the vm gives too (`scenarioInTheVm`'s `collected`): won
-the game [0/1] (a game not ended by turn 30 has no winner), the Reckoning's score (none if unended), land held at turns
-10 and 20 (at the last turn if sooner); and from the count by key, each ability used at all [0/1] a realm, so two
-realms of one alignment count apart. Each is sliced by alignment, by race and `| by alignment and mode: Divine,
-hostile`. The section's answer gives the win share by alignment and the games no one won.
+`winner` and `standings`) and each turn's rows: won the game [0/1] (a game not ended by turn 30 has no winner), the
+Reckoning's score (none if unended), and at turns 10 and 20 (the last turn if sooner) still in the game, by the
+elimination rule (a province or a living character, not conceded), and still holding land (not sea). From the count by
+key: each ability used at all [0/1] a realm, so two realms of one alignment count apart. Each is sliced by alignment,
+by race and `| by alignment and mode: Divine, hostile`. The page's telemetry gives the rows; a game in the vm writes
+none, so `theRowsOfAStateAsTheResultsReadThem(state, turn)` builds them from each turn's state.
+The section's answer gives the win share by alignment and the games no one won.
 
 Two groups, the bots' results and the bots' other figures, are each added or retired as a whole when no game of one
 side has any of it: no game differs by it, and the report names how many (`theStatisticsOnlyOneSideHas`), so the pull

@@ -45,6 +45,7 @@ import {
   ABILITY_USED,
   ABILITY_USED_AT_ALL,
   HOLDS_LAND_AT_TURN,
+  STILL_IN_THE_GAME_AT_TURN,
   THE_RECKONINGS_SCORE,
   THE_TURNS_LAND_IS_READ_AT,
   WON_THE_GAME,
@@ -117,6 +118,7 @@ const BESIDE_THE_STATE_WORDS: Readonly<Record<BesideTheState, string>> = {
 
 /** The groups a statistic only one side has is counted in, each as a whole: the bots' results (B-17ax), and the
  *  bots' other statistics (B-17d). */
+// The second leaves the results out, so a base with no bots' figures at all counts each result once, not twice.
 const THE_GROUPS_ADDED_OR_RETIRED_AS_A_WHOLE: readonly ((key: string) => boolean)[] = [
   (k) => isOneOfTheBotsResults(k),
   (k) => k.startsWith(THE_BOTS_STATISTICS) && !isOneOfTheBotsResults(k),
@@ -988,8 +990,9 @@ function theBotsResultsInBrief(bots: readonly { stats: Stats }[]): string[] {
   });
   return [
     `Games won, a share of each alignment's bot realms: ${aList(each)}. ${String(unended)} of the ` +
-      `${String(bots.length)} games had no winner (not ended by turn 30). The Reckoning's score, the land held at turns ` +
-      '10 and 20, and each ability used at all, by alignment in each mode: the folded table below.',
+      `${String(bots.length)} games had no winner (not ended by turn 30). The Reckoning's score, whether each realm is ` +
+      'still in the game and holds land at turns 10 and 20, and each ability used at all, by alignment in each mode: ' +
+      'the folded table below.',
   ];
 }
 
@@ -1069,16 +1072,17 @@ function theResultsTable(bots: readonly { stats: Stats }[]): string[] {
       return [
         `| ${a} | ${mode} | ${String(realms)} | ${aShare(won.mean)} | ` +
           `${aFigure(pooled(bots, `${THE_RECKONINGS_SCORE} | ${slice}`).mean)} | ` +
-          THE_TURNS_LAND_IS_READ_AT.map((t) =>
-            aShare(pooled(bots, `${HOLDS_LAND_AT_TURN}${String(t)} | ${slice}`).mean),
-          ).join(' | ') +
+          [STILL_IN_THE_GAME_AT_TURN, HOLDS_LAND_AT_TURN]
+            .flatMap((base) => THE_TURNS_LAND_IS_READ_AT.map((t) => `${base}${String(t)} | ${slice}`))
+            .map((key) => aShare(pooled(bots, key).mean))
+            .join(' | ') +
           ` | ${abilities.length ? abilities.join(', ') : '–'} |`,
       ];
     }),
   );
   return [
-    "| Alignment | Bots | Realms | Won the game | The Reckoning's score (games that ended) | Holds land at turn 10 | Holds land at turn 20 | Each ability used at all (the vm half's), the least used first |",
-    '|---|---|---|---|---|---|---|---|',
+    "| Alignment | Bots | Realms | Won the game | The Reckoning's score (games that ended) | Still in the game at turn 10 | Still in the game at turn 20 | Holds land at turn 10 | Holds land at turn 20 | Each ability used at all (the vm half's), the least used first |",
+    '|---|---|---|---|---|---|---|---|---|---|',
     ...rows,
   ];
 }

@@ -69,6 +69,11 @@ export interface Snapshot {
   str: number;
   titles?: unknown[];
   characters?: { id: number; units?: { t: string }[] }[];
+  /** Its provinces that aren't sea, its living characters, and whether it conceded (telRealmSnapshot's): read by the
+   *  bots' results (B-17ax). */
+  land?: number;
+  chars?: number;
+  conceded?: boolean;
 }
 /** One turn_events row: one realm, one turn. */
 export interface TelemetryRow {
@@ -275,8 +280,14 @@ export function gameStats(g: GameRecord): Stats {
  *  figures are means. */
 export const WON_THE_GAME = 'bots: won the game';
 export const HOLDS_LAND_AT_TURN = 'bots: holds land at turn ';
+export const STILL_IN_THE_GAME_AT_TURN = 'bots: still in the game at turn ';
 export const ABILITY_USED_AT_ALL = 'bots: ability used at all: ';
-export const THE_BOTS_SHARES: readonly string[] = [WON_THE_GAME, HOLDS_LAND_AT_TURN, ABILITY_USED_AT_ALL];
+export const THE_BOTS_SHARES: readonly string[] = [
+  WON_THE_GAME,
+  STILL_IN_THE_GAME_AT_TURN,
+  HOLDS_LAND_AT_TURN,
+  ABILITY_USED_AT_ALL,
+];
 
 /** A share (shown as a percentage), rather than a count per game or a mean. */
 export const isShare = (key: string): boolean =>
