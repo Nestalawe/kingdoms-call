@@ -17,7 +17,8 @@
 // It sends no order of heroes and no heir's choices (a computer realm's heir is a known defect of its own, KD-586), no
 // concession (the bots concede in their plan, a conceded realm sends nothing) and no research picks (the bots pick
 // them at the turn's start, before the door: a later row). The bots' plan runs in each realm's seat; this reads only
-// what the plan wrote, so it needs no seat.
+// what the plan wrote, so it needs no seat. A hero on the engine's auto plan keeps it outside the door, and so does
+// the duel stance the bots set on it in place (`botSetDuelStances`, with its `_botStance` mark).
 import type { TheOrdersAComputerRealmSubmits } from '../../schemas/orders-a-realm-submits.ts';
 import type { Character } from '../../schemas/saved-game-state.ts';
 import type { TurnContext } from '../turn/context.ts';

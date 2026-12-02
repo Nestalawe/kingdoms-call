@@ -268,8 +268,8 @@ export function ensureEncounterPlan(
   if (!ch) return null;
   const stances: readonly (string | undefined)[] = DUEL_STANCES_P; // a stance that may be missing is looked up as it is
   const t = ch.encounterPlan?.tactics;
-  // Auto-plan NEUTRAL characters (NPCs) — and BOT-controlled ones, which never submit a plan
-  // through the portal. Without this a bot commander casts no battle magic and fights duels with
+  // Auto-plan NEUTRAL characters (NPCs) — and BOT-controlled ones with no tactics, whose realm sends no
+  // auto plan through the portal's door (B-17o2). Without this a bot commander casts no battle magic and fights duels with
   // no tactics.
   const isBotCh = ch.player != null && _botPlayerIdx?.has(ch.player);
   if ((ch.player === null || isBotCh) && (!Array.isArray(t) || t.length === 0)) {

@@ -52,7 +52,8 @@ interface ABotRealmsSetup {
 
 // ══ BOT PLAYERS — Phase 1: existence & identity ════
 // GM-controlled bot realms. Phase 1 generates a bot's identity and persists its row; bots do NOT
-// act yet (they submit no orders, so runTurn defaults their characters to Defend). A bot is marked
+// act yet (they had no orders then, so runTurn defaulted their characters to Defend; today they plan each turn and
+// send it through the player portal's door, B-17o2). A bot is marked
 // by an `isBot:true` flag INSIDE its game_players.turn_report JSON — no Supabase column is required
 // (an unknown insert column would be rejected). Bot rows have user_id === null.
 // A game's slot as the turn hands it (any value: a bot's has no user, and its report says so).

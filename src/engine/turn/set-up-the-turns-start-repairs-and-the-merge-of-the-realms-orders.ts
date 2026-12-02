@@ -376,9 +376,10 @@ export function mergeTheRealmsSubmittedOrdersDeclarationsMessagesAndEncounterPla
     });
 }
 
-/** One realm's submitted orders merged into the turn, as the merge's loop hands them (B-17o1): `realmIndex` is the
- *  realm's place in the save's list of realms (its slot row's player index), `payload` the orders its row holds (JSON
- *  text, or parsed). It writes into the six collectors the merge made on `turnContext` (the stale lines, declarations,
+/** One realm's submitted orders merged into the turn, as the merge's loop hands them (B-17o1), and as the computer
+ *  realms' door hands a computer realm's planned turn (B-17o2): `realmIndex` is the realm's place in the save's list of
+ *  realms (its slot row's player index), `payload` the orders its row holds (JSON text, or parsed), or the door's
+ *  payload. It writes into the six collectors the merge made on `turnContext` (the stale lines, declarations,
  *  Safe Start's refusals, research picks, Reckoning calls and messages), and into the save: the heroes' orders and
  *  plans, the orders and plans held for a hero to be hired, raised or charmed, an heir's choices, a concession and the
  *  order of heroes. */
