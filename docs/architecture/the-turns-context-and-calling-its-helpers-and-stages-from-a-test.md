@@ -14,7 +14,10 @@ Search a name to find its file. In order:
    from the slot rows.
 2. **The set-up** (`engine/turn/set-up-…`): `turnStartRepairsAndAFreshSlateOfOrdersForEveryHero` (the save's repairs,
    every hero's orders cleared), then `mergeTheRealmsSubmittedOrdersDeclarationsMessagesAndEncounterPlans` (orders,
-   declarations, research choices, Reckoning calls, messages, concessions, encounter plans and heirs' skills).
+   declarations, research choices, Reckoning calls, messages, concessions, encounter plans and heirs' skills): it makes
+   the six collectors, then hands each slot row with a player and orders to
+   `mergeOneRealmsSubmittedOrdersDeclarationsMessagesAndEncounterPlans(turnContext, realmIndex, payload)`, one realm's
+   orders at a time.
 3. **Before the first phase** (`engine/turn/before-the-first-phase-…`):
    - `relationsReadyAndLastTurnsResearchChoicesSettledWithTheBotsOwnPicks`;
    - the bots' diplomacy, `botDiplomacyTreatsAndWarsByAlignmentTheGrudgeAndAReckoningClaim`;
