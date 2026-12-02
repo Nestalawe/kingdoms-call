@@ -208,7 +208,7 @@ league report.
 - **BOT-W1 (must).** Each of the bots' judgement numbers (thresholds, priorities, margins of risk) becomes a named,
   typed and documented weight in one weights file a bot version, checked by a schema. A number that is a rule's value
   is not a weight: it comes from the content (BOT-V4). No field the game saves is worked out from a weights file: the
-  hunting rumours save a lair rating from the rule's own numbers (a maintainer, 2026-12-03; built by #PRN).
+  hunting rumours save a lair rating from the rule's own numbers (a maintainer, 2026-12-03; built by #968).
 - **BOT-W2 (must).** Moving a number into the weights file is `refactor-only`: every seeded game stays the same.
 - **BOT-W3 (should).** Weights can differ by alignment, so each alignment's flavour (aim 2) is set in data.
 - **BOT-W4 (should).** A tuning tool searches the weights, judged by the league against the aims in order (A9), with a

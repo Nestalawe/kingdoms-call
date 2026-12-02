@@ -37,7 +37,7 @@ redesign. Its plan (27 November) is in B-17a's pull request, #868; its decisions
   extension for what the order form can't say, so no game changes. Whether the bots should plan within the form's
   choices is decided later, by the league (B-17o3, B-17o4) (a maintainer's answer of 2 December).
 - **BOT-V1 is a tranche of its own,** scoped once the loop works; the rules that read the bots' weights are
-  fixed (#956, #PRN), `refactor-only`, since a tuned weights file mustn't change a rule (a maintainer's answer of
+  fixed (#956, #968), `refactor-only`, since a tuned weights file mustn't change a rule (a maintainer's answer of
   2 December); the hunting rumours' saved lair rating is the rule's own (a maintainer's answer of 3 December).
 - **The competence bar judges every share "clearly"** (B-17ba): an ability's share fails only when the full league is
   99% sure it lies below its bar, a listed figure leaves the list only when the league is as sure it meets it, and an
@@ -71,13 +71,13 @@ figures. Its rows are in [the finished list](finished-steps-the-new-items-b-nn-p
 ## Runs C and D, and the work by hand: next, before the rulings
 
 [The top's group 1](README.md#1-b-17-runs-c-and-d), as a maintainer placed them on 2 December. Run C (the loop) is
-done. Run D comes next, in a run by day, in this order (the hunting rumours' lair rating is done, #PRN): B-17ba, B-17aj, B-17ak1,
+done. Run D comes next, in a run by day, in this order (the hunting rumours' lair rating is done, #968): B-17ba, B-17aj, B-17ak1,
 B-17ak2 and B-17ai, then KD-595 if the day has room (its row stays in [the tools' known defects](known-defects-the-tools-ci-and-the-harness-part-2.md)).
 B-17al and B-17am come after, by hand with a maintainer.
 
 | Id | What | Impact | Outcome | Size | Maintainer ✓ | Status | PR | Why here |
 |---|---|---|---|---|---|---|---|---|
-| B-17ba | The competence bar judges every share "clearly" (BOT-L4, BOT-W5): an ability's share fails only when its whole 99% range lies below its bar; a listed figure leaves the list only when its whole range meets its bar; an alignment's win share may be listed with its row (a maintainer's answer of 3 December). A tool | The maintainers: luck no longer moves a figure on or off the bar's list, and the Good realms' shortfall can wait on the list while the loop works on it | The ground for the redesign | Small | ✓ (the judging) | ⬜ | | After the hunting rumours' lair rating (#PRN), Run D's first tool |
+| B-17ba | The competence bar judges every share "clearly" (BOT-L4, BOT-W5): an ability's share fails only when its whole 99% range lies below its bar; a listed figure leaves the list only when its whole range meets its bar; an alignment's win share may be listed with its row (a maintainer's answer of 3 December). A tool | The maintainers: luck no longer moves a figure on or off the bar's list, and the Good realms' shortfall can wait on the list while the loop works on it | The ground for the redesign | Small | ✓ (the judging) | ⬜ | | After the hunting rumours' lair rating (#968), Run D's first tool |
 | B-17aj | The tool for Claude's turns (BOT-C1, C6): a seeded, synthetic game; for a realm and a turn, its report, its view and the orders its form offers. A tool | The maintainers: Claude can read a bot realm's turn; unblocks B-17ak1 | The ground for the redesign | Small | – | ⬜ | | After B-17ba: Claude's tools, needed by B-17ai |
 | B-17ak1 | The tool reads an orders file (BOT-C2): checks it as the order form would, refuses an order with its reason, and plays the turn. A tool | The maintainers: Claude's orders played through the same checks as a player's | The ground for the redesign | Small | – | ⬜ | | After B-17aj |
 | B-17ak2 | The recording (BOT-C5): each turn's orders kept beside the seed; a committed recording replays exactly (its test). A tool | The maintainers: a Claude-played game kept and replayed without Claude | The ground for the redesign | Small | – | ⬜ | | After B-17ak1 |
