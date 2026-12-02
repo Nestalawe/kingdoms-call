@@ -199,13 +199,16 @@ export function scenarioInTheVm(opts: { seed?: number; src?: string } = {}) {
    *  a seed drawn from the engine's dice, resolveTurn, then the Spy-stealth step and the views' buildReports on what
    *  the turn hands over for the reports. Returns the world after the turn, the GM's log, each report by its realm, the
    *  turn's statistics, and (after recordTheEvents) what perception read. */
-  function play(state: World | string, rows: unknown[]) {
+  function play(state: World | string, rows: unknown[], seats?: unknown) {
     const json = typeof state === 'string' ? state : JSON.stringify(state);
     const turn = (JSON.parse(json) as World).turn;
     // the shell's seed: one number from the dice, as a 32-bit integer (0 read as 1)
     const seed = Math.floor((run('kcRng()') as number) * 2 ** 32) || 1;
-    const rowsInVm = (run('(j)=>JSON.parse(j)') as (j: string) => unknown)(JSON.stringify(rows));
-    const resolved = quietly(() => call('resolveTurn', json, rowsInVm, turn, seed) as Resolved);
+    const inTheVm = run('(j)=>JSON.parse(j)') as (j: string) => unknown;
+    const rowsInVm = inTheVm(JSON.stringify(rows));
+    // the league's seats (B-17ad2), the vm's own objects, as the page's are the page's; none: the newest weights
+    const seatsInVm = seats === undefined ? undefined : inTheVm(JSON.stringify(seats));
+    const resolved = quietly(() => call('resolveTurn', json, rowsInVm, turn, seed, seatsInVm) as Resolved);
     const { built, forTheReports } = quietly(() => {
       resolved.spyStealthAndInvisibilityStampedForTheReports();
       const handedOver = resolved.whatTheReportsRead();

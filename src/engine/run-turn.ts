@@ -46,6 +46,10 @@ import {
   diplomacyResolutionOverturesPeaceAlliancesWarAndWarFrontWarnings,
   victoryTheReckoningEliminationConcessionAndTheAnnouncement,
 } from './turn/diplomacy-resolution-and-victory-the-reckoning-elimination-concession-and-the-announcement.ts';
+import {
+  theSeatsOfTheBotRealmsFromWhatTheLeagueHands,
+  whileTheseSeatsArePlayedAndEveryBotRealmThatPlansHasOne,
+} from './bots/the-weights-each-bot-realms-seat-plays-read-live-the-newest-when-no-seat-is-set.ts';
 import { newTurnCounterKingSuccessionSummonsAndSpellsEndAndTheGrandDesigns } from './turn/new-turn-counter-king-succession-summons-and-spells-end-and-the-grand-designs.ts';
 import { newTurnWarAcademyInformantsDivineResurrectionGravesMercenariesWanderersAndTheFinalReconcile } from './turn/new-turn-war-academy-informants-divine-resurrection-graves-mercenaries-wanderers-and-the-final-reconcile.ts';
 import {
@@ -64,6 +68,11 @@ import {
 //   expectedTurnToRun the turn being run (the games row's turn, which the save checks)
 //   seed              the turn's seed, a 32-bit integer (kcRngStream reads 0 as 1); none (the tests' turns): the dice
 //                     in use (kcRng, src/engine/rng.ts), as a test fixes them
+//   seatsOfTheBotRealms
+//                     the league's set-up only (B-17ad2): each bot realm's index and the weights its seat plays (a
+//                     weights file and its alignments' overlays, as plain data, checked by their schemas), in force
+//                     while the turn resolves, never saved; given, every bot realm that plans must have one. A live
+//                     game gives none: every bot realm plays the newest weights (A15)
 // Returns {state, log, spyStealthAndInvisibilityStampedForTheReports, whatTheReportsRead,
 // whereTheSaveDiffersFromThisBuildsSchema}:
 //   state             the world after the turn, as JSON: what the shell saves (with its two turn-mode stamps added)
@@ -83,6 +92,20 @@ import {
 //                     shell's message tells the GM, as the GM's log does
 // The body keeps runTurn's two-space indent and names, so the code anchors in tests/README.md still match.
 export function resolveTurn(
+  save: unknown,
+  freshPlayers: TheGamesSlotRow[],
+  expectedTurnToRun: number,
+  seed?: number | null,
+  seatsOfTheBotRealms?: unknown,
+) {
+  // ── THE SEATS (B-17ad2) ── checked before anything is read, and set for the turn's resolving only.
+  const theSeats = theSeatsOfTheBotRealmsFromWhatTheLeagueHands(seatsOfTheBotRealms);
+  return whileTheseSeatsArePlayedAndEveryBotRealmThatPlansHasOne(theSeats, () =>
+    resolveTheTurn(save, freshPlayers, expectedTurnToRun, seed),
+  );
+}
+
+function resolveTheTurn(
   save: unknown,
   freshPlayers: TheGamesSlotRow[],
   expectedTurnToRun: number,

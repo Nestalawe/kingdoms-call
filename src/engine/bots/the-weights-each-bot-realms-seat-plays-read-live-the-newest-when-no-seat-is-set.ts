@@ -7,9 +7,11 @@
 // exports is read stale once the module is loaded into the vm). Read a weight here at the moment it is used: a copy
 // taken when a module loads keeps the newest weights for ever, whatever seat plays
 // (tests/static/the-bots-read-their-weights-only-through-the-seat-in-play-never-a-copy-taken-at-load.test.ts).
-import type {
-  TheOverlayOfAnAlignmentOnABotVersionsWeights,
-  TheWeightsOfABotVersion,
+import {
+  TheOverlayOfAnAlignmentOnABotVersionsWeightsSchema,
+  TheWeightsOfABotVersionSchema,
+  type TheOverlayOfAnAlignmentOnABotVersionsWeights,
+  type TheWeightsOfABotVersion,
 } from '../../schemas/the-weights-of-a-bot-version-each-kind-of-result-and-the-names-of-its-weights.ts';
 import {
   THE_OVERLAY_OF_EACH_ALIGNMENT_ON_THE_BOTS_FIRST_VERSIONS_WEIGHTS,
@@ -29,11 +31,13 @@ export const THE_NEWEST_WEIGHTS_OF_THE_BOTS: ABotVersionsWeightsAndTheOverlayOfE
   overlays: THE_OVERLAY_OF_EACH_ALIGNMENT_ON_THE_BOTS_FIRST_VERSIONS_WEIGHTS,
 };
 
-/** The seats of this turn (a realm's index → the weights its seat plays) and the weights in play now. */
+/** The seats of this turn (a realm's index → the weights its seat plays), whether every bot realm that plans must have
+ *  one (a turn the league seats), and the weights in play now. */
 const theSlot: {
   seats: ReadonlyMap<number, ABotVersionsWeightsAndTheOverlayOfEachAlignment>;
+  everyRealmThatPlansIsSeated: boolean;
   inPlay: ABotVersionsWeightsAndTheOverlayOfEachAlignment;
-} = { seats: new Map(), inPlay: THE_NEWEST_WEIGHTS_OF_THE_BOTS };
+} = { seats: new Map(), everyRealmThatPlansIsSeated: false, inPlay: THE_NEWEST_WEIGHTS_OF_THE_BOTS };
 
 /** Runs `run` with these seats set (a realm with none plays the newest weights), and sets back the seats before, also
  *  when it throws. */
@@ -41,20 +45,49 @@ export function whileTheseSeatsArePlayed<T>(
   seats: ReadonlyMap<number, ABotVersionsWeightsAndTheOverlayOfEachAlignment>,
   run: () => T,
 ): T {
+  return withTheSlotSetTo(seats, false, run);
+}
+
+/** A turn the league seats (B-17ad2): runs `run` with these seats set, and a bot realm that plans with no seat among
+ *  them stops the turn, rather than play the newest weights unseen. With no seats given, nothing is strict: every realm
+ *  plays the newest weights, as in a live game. The engine's calls into the bots in the middle of a phase plan for no
+ *  realm (the hunting rumours' lair rating reads the newest weights: KD-585's open part): they read the newest, and
+ *  never stop the turn. */
+export function whileTheseSeatsArePlayedAndEveryBotRealmThatPlansHasOne<T>(
+  seats: ReadonlyMap<number, ABotVersionsWeightsAndTheOverlayOfEachAlignment>,
+  run: () => T,
+): T {
+  return withTheSlotSetTo(seats, seats.size > 0, run);
+}
+
+function withTheSlotSetTo<T>(
+  seats: ReadonlyMap<number, ABotVersionsWeightsAndTheOverlayOfEachAlignment>,
+  everyRealmThatPlansIsSeated: boolean,
+  run: () => T,
+): T {
   const theSeatsBefore = theSlot.seats;
+  const theStrictnessBefore = theSlot.everyRealmThatPlansIsSeated;
   theSlot.seats = seats;
+  theSlot.everyRealmThatPlansIsSeated = everyRealmThatPlansIsSeated;
   try {
     return run();
   } finally {
     theSlot.seats = theSeatsBefore;
+    theSlot.everyRealmThatPlansIsSeated = theStrictnessBefore;
   }
 }
 
 /** Runs a realm's `plan` with its seat's weights in play (the newest, if it has no seat), and puts back the weights in
- *  play before, also when it throws. Each pass over the bot realms calls it inside its loop, one realm at a time. */
+ *  play before, also when it throws. Each pass over the bot realms calls it inside its loop, one realm at a time. In a
+ *  turn the league seats, a realm with no seat throws. */
 export function whileThisRealmsSeatPlays<T>(pi: number, plan: () => T): T {
   const theWeightsBefore = theSlot.inPlay;
-  theSlot.inPlay = theSlot.seats.get(pi) ?? THE_NEWEST_WEIGHTS_OF_THE_BOTS;
+  const theSeat = theSlot.seats.get(pi);
+  if (!theSeat && theSlot.everyRealmThatPlansIsSeated)
+    throw new Error(
+      `bot realm ${String(pi)} plans in a turn whose seats are given, but no seat is given for it (seated: ${[...theSlot.seats.keys()].join(', ')})`,
+    );
+  theSlot.inPlay = theSeat ?? THE_NEWEST_WEIGHTS_OF_THE_BOTS;
   try {
     return plan();
   } finally {
@@ -109,4 +142,36 @@ export function theWeightsOfThisKindARealmOfThisAlignmentReadsInTheSeatInPlay<
 >(kind: Kind, alignment: string | null | undefined): TheWeightsOfABotVersion[Kind] {
   const { weights, overlays } = theSlot.inPlay;
   return theWeightsOfThisKindUnderTheOverlaysOfEachAlignment(weights, overlays, kind, alignment);
+}
+
+function isAnAlignmentsOverlay(handed: unknown): handed is TheOverlayOfAnAlignmentOnABotVersionsWeights {
+  return TheOverlayOfAnAlignmentOnABotVersionsWeightsSchema.safeParse(handed).success;
+}
+
+/** The seats the league hands a turn (B-17ad2), as plain data: a realm's index → its weights file (`weights`, the
+ *  version's schema) and what each alignment changes in it (`overlays`, each by the overlay's schema; none if left
+ *  out). Nothing given is no seats. Anything else is refused, with what was wrong. */
+export function theSeatsOfTheBotRealmsFromWhatTheLeagueHands(
+  handed: unknown,
+): ReadonlyMap<number, ABotVersionsWeightsAndTheOverlayOfEachAlignment> {
+  const seats = new Map<number, ABotVersionsWeightsAndTheOverlayOfEachAlignment>();
+  if (handed == null) return seats;
+  if (typeof handed !== 'object' || Array.isArray(handed))
+    throw new Error('the seats must be an object of each bot realm’s index and its weights');
+  for (const [realm, seat] of Object.entries(handed)) {
+    if (!/^\d+$/.test(realm)) throw new Error(`a seat is given for "${realm}", not a realm's index`);
+    const weights = TheWeightsOfABotVersionSchema.safeParse(Reflect.get(Object(seat), 'weights'));
+    if (!weights.success) throw new Error(`realm ${realm}'s weights don't fit the schema: ${weights.error.message}`);
+    const overlays: Record<string, TheOverlayOfAnAlignmentOnABotVersionsWeights> = {};
+    const handedOverlays: unknown = Reflect.get(Object(seat), 'overlays') ?? {};
+    if (typeof handedOverlays !== 'object' || handedOverlays === null || Array.isArray(handedOverlays))
+      throw new Error(`realm ${realm}'s overlays must be an object of each alignment and its overlay`);
+    for (const [alignment, overlay] of Object.entries(handedOverlays)) {
+      if (!isAnAlignmentsOverlay(overlay))
+        throw new Error(`realm ${realm}'s overlay for ${alignment} doesn't fit the schema`);
+      overlays[alignment] = overlay;
+    }
+    seats.set(Number(realm), { weights: weights.data, overlays });
+  }
+  return seats;
 }

@@ -9,6 +9,7 @@ import { metaPatch } from './turn-mode.ts';
 import { writeTurnTelemetry } from './hall-of-fame.ts';
 import { computeNextDeadline } from './turn-mode.ts';
 import { resolveTurn } from '../../engine/run-turn.ts';
+import { THE_NAME_THE_LEAGUE_HANDS_THE_PAGE_THE_SEATS_UNDER } from './the-name-the-league-hands-the-page-the-seats-under.ts';
 import {
   whatTheSavesCheckFoundInWords,
   whyTheSavesCheckStoppedTheTurnInWords,
@@ -217,7 +218,16 @@ export async function runTurn(optsHanded?: WhatTheTurnIsRunWith | null) {
     // await, and nothing else the page runs meanwhile (another game's turn, the watcher) draws from them. The reports
     // draw no dice (P1-12b2). runTurn returns the seed.
     seed = Math.floor(kcRng() * 2 ** 32) || 1;
-    const resolved = resolveTurn(freshGame.game_state, realmsLoaded, expectedTurnToRun, seed);
+    // The seats (B-17ad2): only the league's set-up hands the page each bot realm's weights, under
+    // THE_NAME_THE_LEAGUE_HANDS_THE_PAGE_THE_SEATS_UNDER, as a test hands it its database; a live page has none, so its
+    // bots play the newest weights.
+    const resolved = resolveTurn(
+      freshGame.game_state,
+      realmsLoaded,
+      expectedTurnToRun,
+      seed,
+      Reflect.get(globalThis, THE_NAME_THE_LEAGUE_HANDS_THE_PAGE_THE_SEATS_UNDER),
+    );
 
     // 9. Save updated game state
     msg.innerHTML = kcHtml`<div class="msg-info">⏳ Saving game state…</div>`;

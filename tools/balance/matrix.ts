@@ -31,7 +31,16 @@ export interface GameSpec {
   diplomacy: 'normal' | 'hostile';
   races: string[];
   alignments: string[];
+  /** The league's set-up only (B-17ad2): each bot realm's index and the weights its seat plays (a weights file, and
+   *  what each alignment changes in it), as plain data, handed to each turn's resolveTurn; every bot realm then needs
+   *  one. No matrix game has seats: every bot realm plays the newest weights. */
+  seats?: TheSeatsOfAGamesBotRealms;
 }
+
+/** Each bot realm's index and the weights its seat plays: the version's weights file and its alignments' overlays. */
+export type TheSeatsOfAGamesBotRealms = Readonly<
+  Record<number, { readonly weights: unknown; readonly overlays?: unknown }>
+>;
 
 const rotate = (list: string[], k: number) => list.map((_, j) => list[(j + k) % list.length] ?? '');
 const pad = (n: number) => String(n).padStart(2, '0');

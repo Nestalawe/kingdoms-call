@@ -40,6 +40,7 @@ import {
   type TheKindOfAStoredLine,
 } from './stats.ts';
 import { recordTheWritesAtTheDbsCalls } from './writes.ts';
+import { THE_NAME_THE_LEAGUE_HANDS_THE_PAGE_THE_SEATS_UNDER } from '../../src/ui/gm/the-name-the-league-hands-the-page-the-seats-under.ts';
 import {
   theBotRealmsOfAGame,
   theBotsStatisticsOfThePageHalf,
@@ -118,6 +119,11 @@ function setupGame(W: PageWindow, spec: GameSpec, DB: TheGameMastersTables): voi
   }));
   W['__sz'] = size;
   W['__opt'] = { seaPct: spec.seaPct };
+  // the league's seats (B-17ad2), the page's own objects, where the GM shell reads them; no matrix game has any
+  if (spec.seats)
+    W[THE_NAME_THE_LEAGUE_HANDS_THE_PAGE_THE_SEATS_UNDER] = (W.eval('(j)=>JSON.parse(j)') as (j: string) => unknown)(
+      JSON.stringify(spec.seats),
+    );
   W.eval(`(function(){ const g=generateNewGame(__sp,__sz,0,__opt);
     g.turnMode={mode:'manual',time:'20:00',everyDays:1,nextDeadlineAt:null,turnRanAt:new Date().toISOString()};
     g.botDifficulty='hard'; g.botDiplomacy=${JSON.stringify(spec.diplomacy)}; window.__G=g; })()`);

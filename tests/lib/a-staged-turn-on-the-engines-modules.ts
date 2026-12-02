@@ -190,14 +190,21 @@ export async function aStagedTurnOnTheEnginesModules({ seed }: { seed: number })
    *  turn hands over for the reports. Returns the world
    *  after the turn, the GM's log, each report by its realm, the turn's statistics, and (after recordTheEvents) what
    *  perception read. */
-  function play(state: World | string, rows: unknown[]) {
+  function play(state: World | string, rows: unknown[], seats?: unknown) {
     const json = typeof state === 'string' ? state : JSON.stringify(state);
     const turnNumber = (JSON.parse(json) as World).turn;
     // the shell's seed: one number from the dice, as a 32-bit integer (0 read as 1)
     const turnSeed = Math.floor(kcRng() * 2 ** 32) || 1;
     // (the rows as the test stages them; the turn's return as the test reads it: its log's lines as Line)
     const resolved = quietly(
-      () => resolveTurn(json, plain(rows) as TheGamesSlotRow[], turnNumber, turnSeed) as unknown as Resolved,
+      () =>
+        resolveTurn(
+          json,
+          plain(rows) as TheGamesSlotRow[],
+          turnNumber,
+          turnSeed,
+          seats === undefined ? undefined : plain(seats),
+        ) as unknown as Resolved,
     );
     const { built, forTheReports } = quietly(() => {
       resolved.spyStealthAndInvisibilityStampedForTheReports();
