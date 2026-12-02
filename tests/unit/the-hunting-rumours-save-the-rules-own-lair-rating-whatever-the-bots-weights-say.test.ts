@@ -1,4 +1,4 @@
-// The hunting rumours save the rule's own lair rating, whatever the bots' weights say (KD-585, a maintainer's answer of
+// The hunting rumours save the rule's own lair rating, whatever the bots' weights say (a maintainer's answer of
 // 3 December). When a hero hears the rumours of a lair, the order saves on the lair, for his realm, the odds band he
 // was told and his rating against a lair at that moment (`_rumourOdds`). The bots read that rating back to see whether
 // the rumour still holds for him: it lapses if he has weakened since, or has grown enough to ask again (botRumourFor,

@@ -50,9 +50,8 @@ export function whileTheseSeatsArePlayed<T>(
 
 /** A turn the league seats (B-17ad2): runs `run` with these seats set, and a bot realm that plans with no seat among
  *  them stops the turn, rather than play the newest weights unseen. With no seats given, nothing is strict: every realm
- *  plays the newest weights, as in a live game. The engine's calls into the bots in the middle of a phase plan for no
- *  realm (the hunting rumours' lair rating reads the newest weights: KD-585's open part): they read the newest, and
- *  never stop the turn. */
+ *  plays the newest weights, as in a live game. A call into the bots in the middle of a phase plans for no realm: it
+ *  reads the newest, and never stops the turn. */
 export function whileTheseSeatsArePlayedAndEveryBotRealmThatPlansHasOne<T>(
   seats: ReadonlyMap<number, ABotVersionsWeightsAndTheOverlayOfEachAlignment>,
   run: () => T,

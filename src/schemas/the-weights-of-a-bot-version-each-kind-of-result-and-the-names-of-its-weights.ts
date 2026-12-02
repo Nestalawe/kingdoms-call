@@ -1020,7 +1020,7 @@ const TheWeightsOfStrategyReachSchema = z.object({
   theTurnsALairsRumourOddsHoldForTheHeroWhoAskedIt: z.number(),
 });
 
-/** What each of a hero's skills adds to his rating against a guardian, as the bots judge it (botCanBeatGuardian, bots/spellcraft.ts); the rating the hunting rumours save is the rule's own (KD-585). */
+/** What each of a hero's skills adds to his rating against a guardian, as the bots judge it (botCanBeatGuardian, bots/spellcraft.ts); the rating the hunting rumours save is the rule's own (a maintainer's answer of 3 December). */
 const TheWeightsOfStrategyLairRatingSchema = z.object({
   /** Each level of Melee adds this to a hero's rating against a lair. */
   whatEachLevelOfMeleeAddsToAHeroesLairRating: z.number(),

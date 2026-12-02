@@ -260,8 +260,9 @@ overlay's schema), as plain data. The vm half (`every-realm.ts`) hands them to e
 only. Before it reads the save, `resolveTurn` refuses a seat whose file lacks a weight, holds a name the newest weights
 file lacks or a number that isn't finite, or whose overlay isn't under an alignment's name. So an older weights file
 that no longer fits the newest version's names is refused: the league compares files that fit the version it runs, and
-filling in or carrying over an older file is B-17ad3's. Given seats, a bot realm that plans with none stops the turn. A read outside any realm's plan (the hunting rumours' lair rating, KD-585's open part) takes the
-newest weights; so does the game's set-up (the league deals the alignments itself). Nothing is saved (A3); a live game
+filling in or carrying over an older file is B-17ad3's. Given seats, a bot realm that plans with none stops the turn. A read outside any realm's plan takes the
+newest weights, and so does the game's set-up (the league deals the alignments itself); the lair rating the hunting
+rumours save is the rule's own, never a weight. Nothing is saved (A3); a live game
 hands no seats (A15).
 
 ## What the games don't reach, and the proof tools

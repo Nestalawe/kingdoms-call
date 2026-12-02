@@ -151,7 +151,7 @@ export function resyncNeutralDefenders(
 }
 
 /** The strength of a host with no commander and no realm on the battle grid, as the world's making weighs a neutral
- *  province's mix (KD-585: the rule's own score, never the bots' estimate or their weights): each company's base
+ *  province's mix (#956: the rule's own score, never the bots' estimate or their weights): each company's base
  *  strength and quality (with no realm or leader, its kin and a race's gifts add nothing), placed on the grid of the
  *  ground's front (archers behind the line, riders on the flanks, spare companies behind), no realm's discoveries
  *  weighting its lines. The bots' estimate (botBattleForce, bots/intel.ts) gives the same for a host with

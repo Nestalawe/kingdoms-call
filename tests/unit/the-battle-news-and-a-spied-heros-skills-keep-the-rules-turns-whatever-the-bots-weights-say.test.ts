@@ -1,4 +1,4 @@
-// The world's battle news and a spied hero's skills keep the rule's turns, whatever the bots' weights say (KD-585).
+// The world's battle news and a spied hero's skills keep the rule's turns, whatever the bots' weights say (#956).
 // Two rules read the bots' weights file: how long the world keeps the news of a battle between two realms
 // (noteRealmBattle cuts the saved `_battleNews` list), and how long a realm's spies' figure for a rival hero's skills
 // stays known (botKnownSkills, which skillsKnownTo asks for what a roll line shows any realm, a human's too: R-064's
