@@ -4,16 +4,16 @@
 // stays known (botKnownSkills, which skillsKnownTo asks for what a roll line shows any realm, a human's too: R-064's
 // "spied within eight turns"). A tuned weights file, or one a seat plays, would have changed both for every realm.
 // Here the weights module is a stand-in whose two numbers are changed (the news kept 1 turn, the figure 1 turn): the
-// news of a battle 4 turns old is still kept and one 5 turns old is cut; a hero spied 8 turns ago is still known to the
-// spying realm and one spied 9 turns ago is not. Each rule reads its own number (4 and 8, as before), and the bots
-// read the rule.
+// news of a battle 4 turns old is still kept and one 5 turns old is cut, and the bots' war bar counts a battle lost 4
+// turns ago in its record and not one lost 5 turns ago; a hero spied 8 turns ago is still known to the spying realm
+// and one spied 9 turns ago is not. Each rule reads its own number (4 and 8, as before), and the bots read the rule.
 //
 // Level 1 (unit): the two rules called directly on small synthetic states, the weights module a vi.mock stand-in (the
 // battle news's number was read when the war's module loaded, so only a stand-in made before it loads can change it).
 // Not lower: a static test can't call the rules, and the question is what they answer.
 import { describe, expect, test, vi } from 'vitest';
 import type * as TheWeightsModule from '../../src/engine/bots/the-weights-of-the-bots-first-version-what-a-unit-of-each-kind-of-result-is-worth.ts';
-import { noteRealmBattle } from '../../src/engine/bots/war.ts';
+import { botWarAssess, noteRealmBattle } from '../../src/engine/bots/war.ts';
 import { skillsKnownTo } from '../../src/engine/heroes/effective-skills-and-hidden-heroes.ts';
 import type { GameState } from '../../src/schemas/saved-game-state.ts';
 
@@ -67,6 +67,26 @@ describe('the world keeps the news of a battle between two realms the rule’s 4
       { t: 6, p: 2, a: 1, d: 0, w: 0, al: 0, dl: 0 },
       { t: 10, p: 3, a: 0, d: 1, w: 1, al: 2, dl: 3 },
     ]);
+  });
+});
+
+describe('the bots weigh their record against a rival over the same 4 turns', () => {
+  test('a battle lost 4 turns ago counts in the record and one lost 5 turns ago does not', () => {
+    // a world of the few fields botWarAssess reads: two realms, the first's king in its one province
+    const G = aStateOn(10, {
+      players: [
+        { alignment: 'Neutral', name: '' },
+        { alignment: 'Neutral', name: '' },
+      ],
+      characters: [{ id: 1, alive: true, isKing: true, player: 0, temper: 'Cautious', location: 0, armies: [] }],
+      world: { cols: 2, rows: 1, provinces: [{ id: 0, row: 0, col: 0, owner: 0, terrain: 'plains', name: 'Ashford' }] },
+      _battleNews: [
+        { t: 5, p: 0, a: 0, d: 1, w: 0, al: 0, dl: 0 },
+        { t: 6, p: 0, a: 0, d: 1, w: 0, al: 0, dl: 0 },
+      ],
+    });
+    const theAssessment = botWarAssess(G, 0, 1, null);
+    expect({ wins: theAssessment.wins, losses: theAssessment.losses }).toEqual({ wins: 0, losses: 1 });
   });
 });
 
