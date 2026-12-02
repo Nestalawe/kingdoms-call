@@ -29,4 +29,4 @@ B-17's rows from B-17au on; its first rows are in
 - B-17o2: #966 The computer realms' orders go through the player portal's door
 - B-17az: #967 The answers of 3 December into their homes
 - B-17ba: #970 The competence bar judges every share "clearly", and a win share may be listed
-- B-17aj: #PRNUM A tool shows a realm's turn: its report, its view and the orders its form offers
+- B-17aj: #971 A tool shows a realm's turn: its report, its view and the orders its form offers
