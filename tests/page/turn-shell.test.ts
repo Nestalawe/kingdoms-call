@@ -620,14 +620,16 @@ function firstDifference(a: string, b: string): string {
 // half of what is compared; the other half is the engine alone, on its modules (fresh: vi.resetModules), as the bare vm
 // (tests/lib/engine.ts) was until P1-14m.
 /** The turn of scripted-05's world `world` the page plays from its seed (on `GAME.seed`'s page dice), with the seats
- *  the league hands the page, if any: its output (engineOutput) and its seed. */
-async function thePagesTurn(world: string, seats?: unknown) {
+ *  the league hands the page, if any (or the value `madeOnThePage` makes on the page, in their place):
+ *  its output (engineOutput) and its seed. */
+async function thePagesTurn(world: string, seats?: unknown, madeOnThePage?: (W: PageWindow) => unknown) {
   const t = seat(await boot(GAME.seed), () => ({ world, rows: JSON.parse(slotRowsJson(world, 1)) as Row[] }));
   try {
     if (seats !== undefined)
       t.W[THE_NAME_THE_LEAGUE_HANDS_THE_PAGE_THE_SEATS_UNDER] = (
         t.W.eval('(j)=>JSON.parse(j)') as (j: string) => unknown
       )(JSON.stringify(seats));
+    if (madeOnThePage) t.W[THE_NAME_THE_LEAGUE_HANDS_THE_PAGE_THE_SEATS_UNDER] = madeOnThePage(t.W);
     const result = await t.run();
     expect(result, 'the page saved the turn').toMatchObject({ ok: true, committed: true, turn: 2 });
     const logs = t.world.tables.turn_logs;
@@ -746,6 +748,17 @@ test('with seats handed the page, the page plays the turn the engine plays with 
   expect(firstDifference(page.log, seated.log), "the GM's log").toBe('');
   expect(page.reports, 'each report').toEqual(seated.reports);
   expect(seated.state, 'the seated turn is not the turn with no seats').not.toBe(unseated.state);
+}, 60_000);
+
+// B-17ad2 (the review's): the shell takes the seats only as plain data. Seats held in an object made by a class (its
+// own fields would be refused as seats: a weights file with nothing in it) are no seats: the turn plays as with none.
+test('the shell takes the seats only as plain data: anything else is no seats', async () => {
+  const world = await newWorldOnFreshEngineModules(GAME.seed);
+  const { page: madeByAClass } = await thePagesTurn(world, undefined, (W) =>
+    W.eval('(() => { class Seats { constructor() { this[1] = { weights: {} }; } } return new Seats(); })()'),
+  );
+  const { page: none } = await thePagesTurn(world);
+  expect(firstDifference(madeByAClass.state, none.state), 'the world after the turn').toBe('');
 }, 60_000);
 
 // ── The check of a saved game at load (P1-15d) ────
