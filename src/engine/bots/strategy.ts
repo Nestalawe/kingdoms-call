@@ -1725,8 +1725,8 @@ export const BOT_RUMOUR_FUND_PER_SLAYER = (): number =>
   THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.lair.theGoldSetAsideForEachSlayersRumours;
 // 2026-09-29 tuning knobs (defaults = previous behaviour): BOT_LAIR_GO_BAND_HI is the rumour band that sends a hero
 // into a Moderate-or-higher lair (BOT_LAIR_GO_BAND stays the Weak one); BOT_LAIR_REASK_GAIN > 0 lets a hero re-ask a
-// lair once his rating against a lair (the hunting rumours') has risen that much since he was told (0 = off: he waits out the rumour's turns). Both are
-// the weights of the seat in play, `lair` (B-17r).
+// lair once his rating against a lair (the hunting rumours') has risen that much since he was told (0 = off: he waits
+// out the rumour's turns). Both are the weights of the seat in play, `lair` (B-17r).
 export const BOT_LAIR_GO_BAND_HI = (): number =>
     THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.lair.theRumourBandThatSendsAHeroIntoAStrongerLair,
   BOT_LAIR_REASK_GAIN = (): ATuningKnob =>
