@@ -77,7 +77,8 @@ ability used at all, by mode), the league with its report and the competence bar
 The loop has run once, end to end (B-17ay): a search of the Good realms' weights, judged "no different" by the full
 league, so no weights changed. The door is built: the merge takes each realm's orders through one step (B-17o1), and
 the computer realms' orders go through it, with the bots' extension for what the form can't say (B-17o2). The bar
-judges every figure "clearly", and a win share may wait on its list (B-17ba). Left: the rest of Run D (Claude's
+judges every figure "clearly", and a win share may wait on its list (B-17ba). The first of Claude's tools shows a
+realm's turn: its report, its view and the orders its form offers ([how to run it](../architecture/claudes-turns-the-tools-and-the-skills.md)). Left: the rest of Run D (Claude's
 tools), next in the backlog; then BOT-V1 as a tranche of its own, BOT-D and BOT-P. The delivery plan is [B-17's
 group](../backlog/the-b-17-group-the-bots-improvement-machinery.md#b-17-the-bots-improvement-machinery), whose heading
 holds the plan's decisions on order. When the last part is built, this file goes, and the architecture docs say what is

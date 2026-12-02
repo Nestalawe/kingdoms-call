@@ -71,14 +71,13 @@ figures. Its rows are in [the finished list](finished-steps-the-new-items-b-nn-p
 ## Runs C and D, and the work by hand: next, before the rulings
 
 [The top's group 1](README.md#1-b-17-runs-c-and-d), as a maintainer placed them on 2 December. Run C (the loop) is
-done. Run D comes next, in a run by day, in this order (the hunting rumours' lair rating, #968, and the bar's "clearly",
-#970, are done): B-17aj, B-17ak1, B-17ak2 and B-17ai, then KD-595 if the day has room (its row stays in [the tools' known defects](known-defects-the-tools-ci-and-the-harness-part-2.md)).
+done. Run D comes next, in a run by day, in this order (the hunting rumours' lair rating, #968, the bar's "clearly",
+#970, and the tool that shows a realm's turn, B-17aj, are done): B-17ak1, B-17ak2 and B-17ai, then KD-595 if the day has room (its row stays in [the tools' known defects](known-defects-the-tools-ci-and-the-harness-part-2.md)).
 B-17al and B-17am come after, by hand with a maintainer.
 
 | Id | What | Impact | Outcome | Size | Maintainer ✓ | Status | PR | Why here |
 |---|---|---|---|---|---|---|---|---|
-| B-17aj | The tool for Claude's turns (BOT-C1, C6): a seeded, synthetic game; for a realm and a turn, its report, its view and the orders its form offers. A tool | The maintainers: Claude can read a bot realm's turn; unblocks B-17ak1 | The ground for the redesign | Small | – | ⬜ | | After B-17ba: Claude's tools, needed by B-17ai |
-| B-17ak1 | The tool reads an orders file (BOT-C2): checks it as the order form would, refuses an order with its reason, and plays the turn. A tool | The maintainers: Claude's orders played through the same checks as a player's | The ground for the redesign | Small | – | ⬜ | | After B-17aj |
+| B-17ak1 | The tool reads an orders file (BOT-C2): checks it as the order form would, refuses an order with its reason, and plays the turn. A tool | The maintainers: Claude's orders played through the same checks as a player's | The ground for the redesign | Small | – | ⬜ | | After B-17aj (done) |
 | B-17ak2 | The recording (BOT-C5): each turn's orders kept beside the seed; a committed recording replays exactly (its test). A tool | The maintainers: a Claude-played game kept and replayed without Claude | The ground for the redesign | Small | – | ⬜ | | After B-17ak1 |
 | B-17ai | Outside opponents take seats in the league (BOT-L8): the scripted realm, then Claude's recordings. After B-17ak2 | The maintainers: a bot never judged only against copies of itself | The ground for the redesign | Small | – | ⬜ | | After B-17ak2, Run D's last row: it seats Claude's recordings |
 | B-17al | The skill that reviews the bots' turns (BOT-C3, C8): findings become proposals a maintainer accepts, then rows. By hand, in a session with a maintainer | The maintainers: the bots' poor moves found, each with its game, turn and realm | The ground for the redesign | Small | – | ⬜ | | By hand, after B-17ai: it reads turns through B-17ak1's tool |
