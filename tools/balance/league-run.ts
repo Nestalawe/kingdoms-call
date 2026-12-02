@@ -10,6 +10,9 @@
 // doesn't fit the newest version's schema is refused before any game is played (a maintainer's answer of 2 December:
 // versions are weights files only; an older file that no longer fits is refused).
 //
+// Beside FILE it writes the league's report (B-17af, the-leagues-report-each-figure-judged-better-no-different-or-worse.ts):
+// FILE-report.md for a pull request, its answer first in game terms, and FILE-report.json (FILE's `.json` dropped).
+//
 // --quick (the default): 112 games; --full: 448 games a round, 5 rounds (--rounds N for more). Local only (a
 // maintainer's answer of 2 December): no CI job runs it. It reads this checkout's src/ (the engine's bundle is built
 // once, for every worker, as the matrix's vm half builds it).
@@ -42,6 +45,10 @@ import {
   type TheLeaguesSize,
 } from './the-league-an-old-and-a-new-bot-version-played-seat-for-seat.ts';
 import type { ALeagueJob, ALeagueReply } from './league-worker.ts';
+import {
+  theLeaguesReport,
+  theLeaguesReportInMarkdown,
+} from './the-leagues-report-each-figure-judged-better-no-different-or-worse.ts';
 import {
   isAnAbilitysFigure,
   isOneOfTheBotsResults,
@@ -88,6 +95,9 @@ function theResultsInLines(results: readonly ALeagueGamesResult[]): string[] {
       return `  ${base}: old ${mean(f.old)}, new ${mean(f.new)} (${f.difference == null ? '-' : (f.difference >= 0 ? '+' : '') + f.difference.toFixed(3)})`;
     });
 }
+
+/** The report's file beside the league's: `league.json` gives `league-report` (.md and .json). */
+export const theReportsFileBeside = (out: string): string => `${out.replace(/\.json$/, '')}-report`;
 
 async function main(): Promise<number> {
   const { values } = parseArgs({
@@ -151,6 +161,11 @@ async function main(): Promise<number> {
     eachGame: results,
   };
   fs.writeFileSync(values.out, JSON.stringify(out, null, 1) + '\n');
+  const report = theLeaguesReport(results);
+  const theReportsFile = theReportsFileBeside(values.out);
+  const markdown = theLeaguesReportInMarkdown(report);
+  fs.writeFileSync(`${theReportsFile}.md`, markdown);
+  fs.writeFileSync(`${theReportsFile}.json`, JSON.stringify(report, null, 1) + '\n');
   console.log(
     [
       `The league (${size}): ${String(results.length)} games in ${minutes.toFixed(1)} min, ${String(Math.min(jobs, games.length))} at a time; old ${values.old}, new ${values.new}.`,
@@ -158,6 +173,9 @@ async function main(): Promise<number> {
       `Each realm's results, the mean by version (new less old):`,
       ...theResultsInLines(results),
       `Every figure by version, and each game: ${values.out}`,
+      '',
+      ...markdown.split('\n').slice(0, markdown.split('\n').indexOf('## Each figure, a version and a mode apart')),
+      `The report, every figure judged by the noise rule: ${theReportsFile}.md (Markdown) and ${theReportsFile}.json.`,
     ].join('\n'),
   );
   return 0;
