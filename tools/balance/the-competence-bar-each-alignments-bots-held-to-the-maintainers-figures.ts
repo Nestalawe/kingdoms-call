@@ -8,7 +8,8 @@
 //   plays, and each battle-time ability in at least a tenth ("available" means only that the alignment plays the game);
 //   a share is held to its bar one way only: below it fails;
 // - every ability, the set-up ones (counted as used when the world is made with them) and the 29 always-on ones among
-//   them, used in some game, or on BOT-S3's list (the-check-that-every-alignment-ability-is-used-in-some-game.ts).
+//   them, used in some game, or on BOT-S3's list (the-check-that-every-alignment-ability-is-used-in-some-game.ts);
+//   this check pools both modes, as BOT-S3's does on the matrix.
 // A figure today's bots already miss is on THE_FIGURES_TODAYS_BOTS_MISS, with its backlog row (a maintainer's answer of
 // 2 December: a list that only shrinks): a listed figure passes unless the new version is clearly worse on it than the
 // version it replaces; a listed figure that meets its bar fails until it leaves the list; a figure not listed that
@@ -22,7 +23,7 @@ import {
 import { anAbilityInWords } from './labels.ts';
 import { ALIGNMENTS } from './matrix.ts';
 import { MIN_CASES, theRangeOfAFigureLessTheMeanOfFigures } from './paired.ts';
-import { valueOf } from './stats.ts';
+import { valueOf, type Stats } from './stats.ts';
 import { theAbilitiesTheGamesFailOn } from './the-check-that-every-alignment-ability-is-used-in-some-game.ts';
 import { HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED } from './the-count-of-each-alignment-abilitys-use-by-its-key.ts';
 import type {
@@ -100,11 +101,11 @@ export const THE_FIGURES_TODAYS_BOTS_MISS: readonly AFigureTodaysBotsMiss[] = [
 /** A gap's judgement against the margin: it fails only when its whole range at the bar's level lies beyond. */
 export type AGapsJudgement = 'passes' | 'fails' | 'too few to tell';
 export function aGapAgainstTheMargin(
-  gap: { readonly range99: readonly [number, number]; readonly cases: number },
+  gap: { readonly range: readonly [number, number]; readonly cases: number },
   margin: number = THE_COMPETENCE_BARS_FIGURES.margin,
 ): AGapsJudgement {
-  if (gap.cases < MIN_CASES || !Number.isFinite(gap.range99[1])) return 'too few to tell';
-  return gap.range99[1] < -margin ? 'fails' : 'passes';
+  if (gap.cases < MIN_CASES || !Number.isFinite(gap.range[1])) return 'too few to tell';
+  return gap.range[1] < -margin ? 'fails' : 'passes';
 }
 
 /** A share's judgement against its bar, one way: below it fails. */
@@ -120,7 +121,8 @@ export interface AWinShareOnTheBar {
   share: number;
   average: number;
   gap: number;
-  range99: [number, number];
+  /** The gap's range at the figures' `sure` (99%). */
+  range: [number, number];
   judgement: AGapsJudgement;
 }
 /** One ability's share against its bar, in one mode. */
@@ -151,15 +153,11 @@ export interface TheCompetenceBar {
 const bySliceOf = (alignment: string, mode: AModeOfTheBar) => `by alignment and mode: ${alignment}, ${mode}`;
 const inAHundred = (share: number) => (Number.isFinite(share) ? (share * 100).toFixed(1) : '-');
 
-/** The new version held to the bar, from the league's results and its report. */
-export function theCompetenceBar(
-  results: readonly ALeagueGamesResult[],
-  report: ALeaguesReport,
-  size: TheLeaguesSize,
-  listed: readonly AFigureTodaysBotsMiss[] = THE_FIGURES_TODAYS_BOTS_MISS,
-): TheCompetenceBar {
-  const byDeal = eachVersionsFiguresByDeal(results).new;
-  const failures: string[] = [];
+/** Each alignment's win share against the margin, mode by mode, from one version's games summed deal by deal. */
+export function theWinSharesOnTheBar(
+  byDeal: Stats[],
+  figures: { readonly margin: number; readonly sure: number } = THE_COMPETENCE_BARS_FIGURES,
+): AWinShareOnTheBar[] {
   const winShares: AWinShareOnTheBar[] = [];
   for (const mode of THE_BARS_MODES) {
     const keys = ALIGNMENTS.map((a) => `${WON_THE_GAME} | ${bySliceOf(a, mode)}`);
@@ -176,17 +174,29 @@ export function theCompetenceBar(
     const counted = shares.filter((s) => Number.isFinite(s));
     const average = counted.length ? counted.reduce((t, s) => t + s, 0) / counted.length : NaN;
     ALIGNMENTS.forEach((alignment, i) => {
-      const key = keys[i] ?? '';
-      const r = theRangeOfAFigureLessTheMeanOfFigures(byDeal, key, keys);
-      const judgement = aGapAgainstTheMargin(r);
-      const share = shares[i] ?? NaN;
-      winShares.push({ alignment, mode, share, average, gap: r.value, range99: r.range99, judgement });
-      if (judgement === 'fails')
-        failures.push(
-          `The ${alignment} bots win ${inAHundred(share)} games in 100 in ${mode} games, clearly more than ${String(THE_COMPETENCE_BARS_FIGURES.margin * 100)} points below the alignments' average of ${inAHundred(average)} (the gap's 99% range ${inAHundred(r.range99[0])} to ${inAHundred(r.range99[1])} points).`,
-        );
+      const r = theRangeOfAFigureLessTheMeanOfFigures(byDeal, keys[i] ?? '', keys, figures.sure);
+      const judgement = aGapAgainstTheMargin(r, figures.margin);
+      winShares.push({ alignment, mode, share: shares[i] ?? NaN, average, gap: r.value, range: r.range, judgement });
     });
   }
+  return winShares;
+}
+
+/** The new version held to the bar, from the league's results and its report. */
+export function theCompetenceBar(
+  results: readonly ALeagueGamesResult[],
+  report: ALeaguesReport,
+  size: TheLeaguesSize,
+  listed: readonly AFigureTodaysBotsMiss[] = THE_FIGURES_TODAYS_BOTS_MISS,
+): TheCompetenceBar {
+  const byDeal = eachVersionsFiguresByDeal(results).new;
+  const winShares = theWinSharesOnTheBar(byDeal);
+  const failures: string[] = winShares
+    .filter((w) => w.judgement === 'fails')
+    .map(
+      (w) =>
+        `The ${w.alignment} bots win ${inAHundred(w.share)} games in 100 in ${w.mode} games, clearly more than ${String(THE_COMPETENCE_BARS_FIGURES.margin * 100)} points below the alignments' average of ${inAHundred(w.average)} (the gap's ${String(THE_COMPETENCE_BARS_FIGURES.sure * 100)}% range ${inAHundred(w.range[0])} to ${inAHundred(w.range[1])} points).`,
+    );
   const abilities: AnAbilityOnTheBar[] = [];
   for (const ability of THE_ABILITY_KEYS) {
     const bar = theShareAnAbilityIsHeldTo(ability);
@@ -250,12 +260,12 @@ export function theCompetenceBarInMarkdown(bar: TheCompetenceBar): string {
     );
   else lines.push('Nothing fails.', '');
   lines.push(
-    '| Alignment | Mode | Wins in 100 | Average | Gap | 99% range | Judgement |',
+    `| Alignment | Mode | Wins in 100 | Average | Gap | ${String(f.sure * 100)}% range | Judgement |`,
     '|---|---|---|---|---|---|---|',
   );
   for (const w of bar.winShares)
     lines.push(
-      `| ${w.alignment} | ${w.mode} | ${inAHundred(w.share)} | ${inAHundred(w.average)} | ${inAHundred(w.gap)} | ${inAHundred(w.range99[0])} to ${inAHundred(w.range99[1])} | ${w.judgement} |`,
+      `| ${w.alignment} | ${w.mode} | ${inAHundred(w.share)} | ${inAHundred(w.average)} | ${inAHundred(w.gap)} | ${inAHundred(w.range[0])} to ${inAHundred(w.range[1])} | ${w.judgement} |`,
     );
   lines.push(
     '',
@@ -264,7 +274,7 @@ export function theCompetenceBarInMarkdown(bar: TheCompetenceBar): string {
   );
   for (const a of bar.abilities)
     lines.push(
-      `| ${anAbilityInWords(a.ability)} | ${a.alignment} | ${a.mode} | ${String(a.used)} of ${String(a.played)} | ${String(a.bar * 100)} in 100 | ${a.judgement} | ${a.listed ?? ''}${a.listed && a.clearlyWorse ? ', clearly worse' : ''} |`,
+      `| ${anAbilityInWords(a.ability)} | ${a.alignment} | ${a.mode} | ${String(a.used)} of ${String(a.played)} | ${String(a.bar * 100)} in 100 | ${a.listed && a.judgement === 'fails' ? 'below its bar (listed)' : a.judgement} | ${a.listed ?? ''}${a.listed && a.clearlyWorse ? ', clearly worse' : ''} |`,
     );
   return lines.join('\n') + '\n';
 }
