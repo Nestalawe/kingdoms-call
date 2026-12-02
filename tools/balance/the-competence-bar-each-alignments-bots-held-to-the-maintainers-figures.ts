@@ -1,19 +1,21 @@
-// The competence bar (B-17ag; BOT-L4, A1): the new version's bots of each alignment held to the maintainers' figures
-// (a maintainer's answers of 2 December 2026), read from the league's results and its report. Mode by mode (normal,
-// hostile), for each alignment:
+// The competence bar (B-17ag, B-17ba; BOT-L4, A1): the new version's bots of each alignment held to the maintainers'
+// figures (a maintainer's answers of 2 and 3 December 2026), read from the league's results and its report. Mode by
+// mode (normal, hostile), for each alignment:
 // - its win share: it fails when it is clearly more than THE_MARGIN below the seven alignments' average (the average a
 //   version and a mode apart, each alignment counted alike), "clearly" meaning the gap's whole 99% range, from
 //   resampling the league's deals, lies beyond the margin; a game not ended by its last turn has no winner;
 // - each main order (a king's or a hero's order: THE_ALIGNMENT_ORDERS) used in at least half the games its alignment
 //   plays, and each battle-time ability in at least a tenth ("available" means only that the alignment plays the game);
-//   a share is held to its bar one way only: below it fails;
+//   a share fails only when it is clearly below its bar: its whole 99% range, from resampling the league's deals, lies
+//   below it (a maintainer's answer of 3 December);
 // - every ability, the set-up ones (counted as used when the world is made with them) and the 29 always-on ones among
 //   them, used in some game, or on BOT-S3's list (the-check-that-every-alignment-ability-is-used-in-some-game.ts);
 //   this check pools both modes, as BOT-S3's does on the matrix.
-// A figure today's bots already miss is on THE_FIGURES_TODAYS_BOTS_MISS, with its backlog row (a maintainer's answer of
-// 2 December: a list that only shrinks): a listed figure passes unless the new version is clearly worse on it than the
-// version it replaces; a listed figure that meets its bar fails until it leaves the list; a figure not listed that
-// misses its bar fails.
+// A figure today's bots already miss, an ability's share or an alignment's win share, is on THE_FIGURES_TODAYS_BOTS_MISS,
+// with its backlog row (a maintainer's answers of 2 and 3 December: a list that only shrinks): a listed figure passes
+// unless the new version is clearly worse on it than the version it replaces; a listed figure that clearly meets its
+// bar (its whole 99% range at or above it; a win share's gap within the margin) fails until it leaves the list; a
+// figure not listed that clearly misses its bar fails.
 // The full league judges; the quick league only reports the bar (its slices are too thin to judge: answer 1).
 import {
   ALIGNMENT_ABILITIES,
@@ -22,7 +24,7 @@ import {
 } from '../../src/content/alignment-abilities-their-keys-names-numbers-and-words.ts';
 import { anAbilityInWords } from './labels.ts';
 import { ALIGNMENTS } from './matrix.ts';
-import { MIN_CASES, theRangeOfAFigureLessTheMeanOfFigures } from './paired.ts';
+import { MIN_CASES, theRangeOfAFigure, theRangeOfAFigureLessTheMeanOfFigures } from './paired.ts';
 import { valueOf, type Stats } from './stats.ts';
 import { theAbilitiesTheGamesFailOn } from './the-check-that-every-alignment-ability-is-used-in-some-game.ts';
 import { HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED } from './the-count-of-each-alignment-abilitys-use-by-its-key.ts';
@@ -44,14 +46,14 @@ import {
 export const THE_COMPETENCE_BARS_FIGURES = {
   /** An alignment's win share fails when clearly more than this below the seven alignments' average (10 points). */
   margin: 0.1,
-  /** "Clearly": the gap's range at this level lies wholly beyond the margin. */
+  /** "Clearly": a figure's range at this level lies wholly beyond its bar (a win share's gap, beyond the margin). */
   sure: 0.99,
   /** The share of its alignment's games a main order is used in, at least. */
   aMainOrdersShare: 0.5,
   /** The share of its alignment's games a battle-time ability is used in, at least. */
   aBattleTimeAbilitysShare: 0.1,
-  /** When a maintainer set them. */
-  setOn: '2026-12-02',
+  /** When a maintainer set them (the margin and the shares on 2 December; "clearly" for a share on 3 December). */
+  setOn: '2026-12-03',
 } as const;
 
 /** The modes the bar is judged in, each apart. */
@@ -83,14 +85,16 @@ export function theShareAnAbilityIsHeldTo(key: AlignmentAbilitySlug): number | n
   return null;
 }
 
-/** A figure today's bots miss, listed until its row is fixed. */
-export interface AFigureTodaysBotsMiss {
-  readonly ability: AlignmentAbilitySlug;
+/** A figure today's bots miss, listed until its row is fixed: an ability's share, or an alignment's win share (a
+ *  maintainer's answer of 3 December). */
+export type AFigureTodaysBotsMiss = (
+  { readonly ability: AlignmentAbilitySlug } | { readonly winShareOf: (typeof ALIGNMENTS)[number] }
+) & {
   readonly mode: AModeOfTheBar;
   /** Its backlog row. */
   readonly row: `KD-${number}`;
-}
-/** The figures today's bots miss: a list that only shrinks (a maintainer's answer of 2 December). */
+};
+/** The figures today's bots miss: a list that only shrinks (a maintainer's answers of 2 and 3 December). */
 export const THE_FIGURES_TODAYS_BOTS_MISS: readonly AFigureTodaysBotsMiss[] = [
   { ability: 'perform-rite', mode: 'normal', row: 'KD-587' },
   { ability: 'perform-rite', mode: 'hostile', row: 'KD-587' },
@@ -108,10 +112,19 @@ export function aGapAgainstTheMargin(
   return gap.range[1] < -margin ? 'fails' : 'passes';
 }
 
-/** A share's judgement against its bar, one way: below it fails. */
-export function aShareAgainstItsBar(used: number, played: number, bar: number): AGapsJudgement {
-  if (played < MIN_CASES) return 'too few to tell';
-  return used / played < bar ? 'fails' : 'passes';
+/** A share's judgement against its bar, one way: it fails only when its whole range at the bar's level lies below. */
+export function aShareAgainstItsBar(
+  share: { readonly range: readonly [number, number]; readonly cases: number },
+  bar: number,
+): AGapsJudgement {
+  if (share.cases < MIN_CASES || !Number.isFinite(share.range[1])) return 'too few to tell';
+  return share.range[1] < bar ? 'fails' : 'passes';
+}
+
+/** A listed figure leaves the list only when it clearly meets its bar: its whole range lies at or above it (for a win
+ *  share, its gap's range and the margin below the average: within the margin). */
+export function aListedFigureLeavesTheList(range: readonly [number, number], bar: number): boolean {
+  return Number.isFinite(range[0]) && range[0] >= bar;
 }
 
 /** One alignment's win share against the margin, in one mode. */
@@ -124,6 +137,12 @@ export interface AWinShareOnTheBar {
   /** The gap's range at the figures' `sure` (99%). */
   range: [number, number];
   judgement: AGapsJudgement;
+  /** Its row, if the win share is listed. */
+  listed?: `KD-${number}`;
+  /** The new version clearly worse on it than the old (a listed win share fails so). */
+  clearlyWorse: boolean;
+  /** Its gap's whole range within the margin (a listed win share leaves the list so). */
+  clearlyMeets: boolean;
 }
 /** One ability's share against its bar, in one mode. */
 export interface AnAbilityOnTheBar {
@@ -132,8 +151,12 @@ export interface AnAbilityOnTheBar {
   mode: AModeOfTheBar;
   used: number;
   played: number;
+  /** The share's range at the figures' `sure` (99%). */
+  range: [number, number];
   bar: number;
   judgement: AGapsJudgement;
+  /** Its whole range at or above its bar (a listed figure leaves the list so). */
+  clearlyMeets: boolean;
   /** Its row, if the figure is listed. */
   listed?: `KD-${number}`;
   /** The new version clearly worse on it than the old (a listed figure fails so). */
@@ -176,7 +199,17 @@ export function theWinSharesOnTheBar(
     ALIGNMENTS.forEach((alignment, i) => {
       const r = theRangeOfAFigureLessTheMeanOfFigures(byDeal, keys[i] ?? '', keys, figures.sure);
       const judgement = aGapAgainstTheMargin(r, figures.margin);
-      winShares.push({ alignment, mode, share: shares[i] ?? NaN, average, gap: r.value, range: r.range, judgement });
+      winShares.push({
+        alignment,
+        mode,
+        share: shares[i] ?? NaN,
+        average,
+        gap: r.value,
+        range: r.range,
+        judgement,
+        clearlyWorse: false,
+        clearlyMeets: aListedFigureLeavesTheList(r.range, -figures.margin),
+      });
     });
   }
   return winShares;
@@ -191,12 +224,23 @@ export function theCompetenceBar(
 ): TheCompetenceBar {
   const byDeal = eachVersionsFiguresByDeal(results).new;
   const winShares = theWinSharesOnTheBar(byDeal);
-  const failures: string[] = winShares
-    .filter((w) => w.judgement === 'fails')
-    .map(
-      (w) =>
-        `The ${w.alignment} bots win ${inAHundred(w.share)} games in 100 in ${w.mode} games, clearly more than ${String(THE_COMPETENCE_BARS_FIGURES.margin * 100)} points below the alignments' average of ${inAHundred(w.average)} (the gap's ${String(THE_COMPETENCE_BARS_FIGURES.sure * 100)}% range ${inAHundred(w.range[0])} to ${inAHundred(w.range[1])} points).`,
+  const { margin, sure } = THE_COMPETENCE_BARS_FIGURES;
+  const isWorseOn = (figure: string, alignment: string, mode: AModeOfTheBar) =>
+    report.figures.some(
+      (f) => f.figure === figure && f.alignment === alignment && f.mode === mode && f.judgement === 'worse',
     );
+  const failures: string[] = [];
+  for (const w of winShares) {
+    const row = listed.find((l) => 'winShareOf' in l && l.winShareOf === w.alignment && l.mode === w.mode)?.row;
+    w.clearlyWorse = isWorseOn(WON_THE_GAME, w.alignment, w.mode);
+    if (row) w.listed = row;
+    const inWords = `The ${w.alignment} bots win ${inAHundred(w.share)} games in 100 in ${w.mode} games against the alignments' average of ${inAHundred(w.average)} (the gap's ${String(sure * 100)}% range ${inAHundred(w.range[0])} to ${inAHundred(w.range[1])} points)`;
+    if (row && w.clearlyMeets) failures.push(`${inWords}: clearly within the margin, so it leaves the list (${row}).`);
+    else if (row && w.clearlyWorse)
+      failures.push(`${inWords}: listed (${row}), but clearly worse than the version it replaces.`);
+    else if (!row && w.judgement === 'fails')
+      failures.push(`${inWords}: clearly more than ${String(margin * 100)} points below it.`);
+  }
   const abilities: AnAbilityOnTheBar[] = [];
   for (const ability of THE_ABILITY_KEYS) {
     const bar = theShareAnAbilityIsHeldTo(ability);
@@ -211,23 +255,30 @@ export function theCompetenceBar(
         },
         [0, 0],
       );
-      const judgement = aShareAgainstItsBar(used, played, bar);
-      const row = listed.find((l) => l.ability === ability && l.mode === mode)?.row;
-      const clearlyWorse = report.figures.some(
-        (f) =>
-          f.figure === `${ABILITY_USED_AT_ALL}${ability}` &&
-          f.alignment === alignment &&
-          f.mode === mode &&
-          f.judgement === 'worse',
-      );
-      const one: AnAbilityOnTheBar = { ability, alignment, mode, used, played, bar, judgement, clearlyWorse };
+      const share = theRangeOfAFigure(byDeal, key, sure);
+      const judgement = aShareAgainstItsBar(share, bar);
+      const clearlyMeets = aListedFigureLeavesTheList(share.range, bar);
+      const row = listed.find((l) => 'ability' in l && l.ability === ability && l.mode === mode)?.row;
+      const clearlyWorse = isWorseOn(`${ABILITY_USED_AT_ALL}${ability}`, alignment, mode);
+      const one: AnAbilityOnTheBar = {
+        ability,
+        alignment,
+        mode,
+        used,
+        played,
+        range: share.range,
+        bar,
+        judgement,
+        clearlyMeets,
+        clearlyWorse,
+      };
       if (row) one.listed = row;
       abilities.push(one);
-      const inWords = `${anAbilityInWords(ability)} (the ${alignment} bots, ${mode} games): used in ${String(used)} of ${String(played)} games, its bar ${String(bar * 100)} in 100`;
-      if (row && judgement === 'passes') failures.push(`${inWords}: it meets its bar, so it leaves the list (${row}).`);
+      const inWords = `${anAbilityInWords(ability)} (the ${alignment} bots, ${mode} games): used in ${String(used)} of ${String(played)} games (its ${String(sure * 100)}% range ${inAHundred(share.range[0])} to ${inAHundred(share.range[1])} in 100), its bar ${String(bar * 100)} in 100`;
+      if (row && clearlyMeets) failures.push(`${inWords}: it clearly meets its bar, so it leaves the list (${row}).`);
       else if (row && clearlyWorse)
         failures.push(`${inWords}: listed (${row}), but clearly worse than the version it replaces.`);
-      else if (!row && judgement === 'fails') failures.push(`${inWords}: below its bar.`);
+      else if (!row && judgement === 'fails') failures.push(`${inWords}: clearly below its bar.`);
     }
   }
   // BOT-S3's check, on the new version's games: every ability used in some game, or on its list
@@ -242,13 +293,27 @@ const THE_VERDICTS_WORDS: Record<TheBarsVerdict, string> = {
   'reported only': 'reported only (the quick league: only the full league judges it)',
 };
 
+/** A figure's judgement in words, with how sure: clearly missing its bar, clearly meeting it, or its range reaching it. */
+function aJudgementInWords(
+  x: { readonly judgement: AGapsJudgement; readonly clearlyMeets: boolean; readonly listed?: string },
+  words: { readonly clearlyMisses: string; readonly clearlyMeets: string; readonly reaches: string },
+): string {
+  if (x.judgement === 'too few to tell') return x.judgement;
+  if (x.judgement === 'fails') return x.listed ? `${words.clearlyMisses} (listed)` : words.clearlyMisses;
+  return x.clearlyMeets ? words.clearlyMeets : `passes: its range reaches ${words.reaches}`;
+}
+const theListedColumn = (x: { readonly listed?: string; readonly clearlyWorse: boolean }) =>
+  `${x.listed ?? ''}${x.listed && x.clearlyWorse ? ', clearly worse' : ''}`;
+
 /** The bar as the report's Markdown section. */
 export function theCompetenceBarInMarkdown(bar: TheCompetenceBar): string {
   const f = THE_COMPETENCE_BARS_FIGURES;
   const lines = [
     `## The competence bar: ${THE_VERDICTS_WORDS[bar.verdict]}`,
     '',
-    `The maintainers' figures (set ${f.setOn}), mode by mode: each alignment's bots win not clearly more than ${String(f.margin * 100)} points below the seven alignments' average (the gap's whole ${String(f.sure * 100)}% range beyond it); each main order is used in at least ${String(f.aMainOrdersShare * 100)} in 100 of its alignment's games, each battle-time ability in at least ${String(f.aBattleTimeAbilitysShare * 100)}; every ability is used in some game or is on the ability check's list. A figure today's bots miss is listed with its backlog row until it meets its bar.`,
+    `The maintainers' figures (set ${f.setOn}), mode by mode: each alignment's bots win not clearly more than ${String(f.margin * 100)} points below the seven alignments' average; each main order is used in not clearly fewer than ${String(f.aMainOrdersShare * 100)} in 100 of its alignment's games, each battle-time ability in not clearly fewer than ${String(f.aBattleTimeAbilitysShare * 100)}; every ability is used in some game or is on the ability check's list. A figure today's bots miss, a win share or an ability's share, is listed with its backlog row until it clearly meets its bar.`,
+    '',
+    `How sure each verdict is: "clearly" means the figure's whole ${String(f.sure * 100)}% range, from resampling the league's deals, lies beyond its bar. A figure fails only when its whole range lies below its bar (for a win share, its gap beyond the margin); a figure whose range reaches its bar passes, but a listed one stays listed until its whole range lies at or above the bar (for a win share, within the margin). Each table gives the range.`,
     '',
   ];
   if (bar.failures.length)
@@ -260,21 +325,21 @@ export function theCompetenceBarInMarkdown(bar: TheCompetenceBar): string {
     );
   else lines.push('Nothing fails.', '');
   lines.push(
-    `| Alignment | Mode | Wins in 100 | Average | Gap | ${String(f.sure * 100)}% range | Judgement |`,
-    '|---|---|---|---|---|---|---|',
+    `| Alignment | Mode | Wins in 100 | Average | Gap | ${String(f.sure * 100)}% range | Judgement | Listed |`,
+    '|---|---|---|---|---|---|---|---|',
   );
   for (const w of bar.winShares)
     lines.push(
-      `| ${w.alignment} | ${w.mode} | ${inAHundred(w.share)} | ${inAHundred(w.average)} | ${inAHundred(w.gap)} | ${inAHundred(w.range[0])} to ${inAHundred(w.range[1])} | ${w.judgement} |`,
+      `| ${w.alignment} | ${w.mode} | ${inAHundred(w.share)} | ${inAHundred(w.average)} | ${inAHundred(w.gap)} | ${inAHundred(w.range[0])} to ${inAHundred(w.range[1])} | ${aJudgementInWords(w, { clearlyMisses: 'clearly beyond the margin', clearlyMeets: 'clearly within the margin', reaches: 'the margin' })} | ${theListedColumn(w)} |`,
     );
   lines.push(
     '',
-    '| Ability | Alignment | Mode | Used in | Bar | Judgement | Listed |',
-    '|---|---|---|---|---|---|---|',
+    `| Ability | Alignment | Mode | Used in | In 100 | ${String(f.sure * 100)}% range | Bar | Judgement | Listed |`,
+    '|---|---|---|---|---|---|---|---|---|',
   );
   for (const a of bar.abilities)
     lines.push(
-      `| ${anAbilityInWords(a.ability)} | ${a.alignment} | ${a.mode} | ${String(a.used)} of ${String(a.played)} | ${String(a.bar * 100)} in 100 | ${a.listed && a.judgement === 'fails' ? 'below its bar (listed)' : a.judgement} | ${a.listed ?? ''}${a.listed && a.clearlyWorse ? ', clearly worse' : ''} |`,
+      `| ${anAbilityInWords(a.ability)} | ${a.alignment} | ${a.mode} | ${String(a.used)} of ${String(a.played)} | ${inAHundred(a.used / a.played)} | ${inAHundred(a.range[0])} to ${inAHundred(a.range[1])} | ${String(a.bar * 100)} in 100 | ${aJudgementInWords(a, { clearlyMisses: 'clearly below its bar', clearlyMeets: 'clearly meets it', reaches: 'its bar' })} | ${theListedColumn(a)} |`,
     );
   return lines.join('\n') + '\n';
 }

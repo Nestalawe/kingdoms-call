@@ -192,6 +192,27 @@ export function theRangeOfAFigureLessTheMeanOfFigures(
   };
 }
 
+/** One run's figure for `key` with its range at `sure` (0.99: the middle 99% of the resampled figures) from resampling
+ *  the games (B-17ba: an ability's share of its alignment's games, in one version's games, against its bar). */
+export function theRangeOfAFigure(
+  games: Stats[],
+  key: string,
+  sure: number,
+): { value: number; range: [number, number]; cases: number } {
+  const cases = theCasesOf(games, key);
+  if (!cases) return { value: NaN, range: [NaN, NaN], cases };
+  const one = gameByGame(games, key);
+  const values = resamples(games.length)
+    .map((pick) => figure(one, pick))
+    .filter((v) => Number.isFinite(v))
+    .sort((x, y) => x - y);
+  return {
+    value: figure(one, [...games.keys()]),
+    range: [quantile(values, (1 - sure) / 2), quantile(values, 1 - (1 - sure) / 2)],
+    cases,
+  };
+}
+
 /** erfc(x) for x ≥ 0 (Abramowitz and Stegun 7.1.26: within 1.5e-7). */
 function erfc(x: number): number {
   const t = 1 / (1 + 0.3275911 * x);

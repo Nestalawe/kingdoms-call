@@ -203,7 +203,7 @@ describe('the ranking, the aims in order (A9)', () => {
 
 type AMode = 'normal' | 'hostile';
 /** How a made-up version plays: in how many games of each ten its Good realms win beyond their one in seven, and a
- *  main order it uses in only four games in ten (the bar's half: it fails; no headline figure moves). */
+ *  main order it uses in only one game in ten (clearly below the bar's half: it fails; no headline figure moves). */
 interface AMadeUpVersion {
   goodWinsMoreIn: number;
   rarelyUsed?: AlignmentAbilitySlug;
@@ -216,7 +216,7 @@ const A_MAIN_ORDER = THE_MAIN_ORDERS.find((k) => k !== 'perform-rite') ?? 'perfo
 
 /** One version's figures in game `j` of `mode`: each alignment wins in one game in seven (Good more, as `v` says);
  *  every ability used in every game (the listed ones too, so they leave the list), but BOT-S3's stand-ins and "cannot
- *  act" ones never, and `v.rarelyUsed` in four games in ten. */
+ *  act" ones never, and `v.rarelyUsed` in one game in ten. */
 function aVersionsFigures(j: number, mode: AMode, v: AMadeUpVersion): Stats {
   const s: Stats = {};
   ALIGNMENTS.forEach((alignment, a) => {
@@ -228,7 +228,7 @@ function aVersionsFigures(j: number, mode: AMode, v: AMadeUpVersion): Stats {
     const alignment = ALIGNMENT_ABILITIES[key].alignment;
     const entry = theListByKey[key];
     const shown = entry === undefined || entry.why === 'shown by its scenario';
-    const u = shown && (key !== v.rarelyUsed || j % 10 < 4) ? 1 : 0;
+    const u = shown && (key !== v.rarelyUsed || j % 10 < 1) ? 1 : 0;
     const base = theBaseOfAnAbilitysFigure(key);
     if (base) s[`${base} | by alignment: ${alignment}`] = [u, 1];
     s[`${ABILITY_USED_AT_ALL}${key} | by alignment and mode: ${alignment}, ${mode}`] = [u, 1];
@@ -261,7 +261,7 @@ describe('the search, its leagues stood in for by made-up results', () => {
   const moves = theWeightsASearchMoves([ENTRY], TODAY);
   const drawn = theCandidatesOfASearch(moves, 5, 3);
   /** Each candidate's made-up play, in the quick league and the full: the first fails the bar (a main order used in
-   *  four games in ten) though its Good realms win most; the second wins more than the third in the quick league, the
+   *  one game in ten) though its Good realms win most; the second wins more than the third in the quick league, the
    *  third more in the full. */
   const PLAYS: Record<string, { quick: AMadeUpVersion; full: AMadeUpVersion }> = {
     'candidate-01': {
