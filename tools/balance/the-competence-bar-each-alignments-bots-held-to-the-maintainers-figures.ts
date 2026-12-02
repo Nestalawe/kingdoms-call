@@ -122,9 +122,12 @@ export function aShareAgainstItsBar(
 }
 
 /** A listed figure leaves the list only when it clearly meets its bar: its whole range lies at or above it (for a win
- *  share, its gap's range and the margin below the average: within the margin). */
-export function aListedFigureLeavesTheList(range: readonly [number, number], bar: number): boolean {
-  return Number.isFinite(range[0]) && range[0] >= bar;
+ *  share, its gap's range and the margin below the average: within the margin), on enough cases to tell. */
+export function aListedFigureLeavesTheList(
+  figure: { readonly range: readonly [number, number]; readonly cases: number },
+  bar: number,
+): boolean {
+  return figure.cases >= MIN_CASES && Number.isFinite(figure.range[0]) && figure.range[0] >= bar;
 }
 
 /** One alignment's win share against the margin, in one mode. */
@@ -208,7 +211,7 @@ export function theWinSharesOnTheBar(
         range: r.range,
         judgement,
         clearlyWorse: false,
-        clearlyMeets: aListedFigureLeavesTheList(r.range, -figures.margin),
+        clearlyMeets: aListedFigureLeavesTheList(r, -figures.margin),
       });
     });
   }
@@ -257,7 +260,7 @@ export function theCompetenceBar(
       );
       const share = theRangeOfAFigure(byDeal, key, sure);
       const judgement = aShareAgainstItsBar(share, bar);
-      const clearlyMeets = aListedFigureLeavesTheList(share.range, bar);
+      const clearlyMeets = aListedFigureLeavesTheList(share, bar);
       const row = listed.find((l) => 'ability' in l && l.ability === ability && l.mode === mode)?.row;
       const clearlyWorse = isWorseOn(`${ABILITY_USED_AT_ALL}${ability}`, alignment, mode);
       const one: AnAbilityOnTheBar = {
