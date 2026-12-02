@@ -43,6 +43,12 @@ import { whatIsNotMeasuredYet } from './the-check-that-every-alignment-ability-i
 import {
   ABILITY_STAND_IN,
   ABILITY_USED,
+  ABILITY_USED_AT_ALL,
+  HOLDS_LAND_AT_TURN,
+  STILL_IN_THE_GAME_AT_TURN,
+  THE_RECKONINGS_SCORE,
+  THE_TURNS_LAND_IS_READ_AT,
+  WON_THE_GAME,
   CASTS_LEFT_UNUSED,
   ROOM_UNDER_THE_CAST_LIMITS,
   GOLD_UNSPENT,
@@ -51,6 +57,7 @@ import {
   PHASES_WITH_NOTHING_ELSE_TO_DO,
   THE_ABILITY_KEYS,
   THE_BOTS_STATISTICS,
+  isOneOfTheBotsResults,
   THE_HYGIENES_DROPS,
   theBaseOfAnAbilitysFigure,
 } from './the-bots-statistics-by-realm-summed-by-alignment-and-race.ts';
@@ -109,26 +116,47 @@ const BESIDE_THE_STATE_WORDS: Readonly<Record<BesideTheState, string>> = {
   report: "the scripted realm's report",
 };
 
-/** The bots' statistics some game of `games` has (B-17d's group), each with its slice. */
-const theBotsStatisticsIn = (games: readonly { stats: Stats }[]): Set<string> =>
-  new Set(games.flatMap((g) => Object.keys(g.stats).filter((k) => k.startsWith(THE_BOTS_STATISTICS))));
+/** The groups a statistic only one side has is counted in, each as a whole: the bots' results (B-17ax), and the
+ *  bots' other statistics (B-17d). */
+// The second leaves the results out, so a base with no bots' figures at all counts each result once, not twice.
+const THE_GROUPS_ADDED_OR_RETIRED_AS_A_WHOLE: readonly ((key: string) => boolean)[] = [
+  (k) => isOneOfTheBotsResults(k),
+  (k) => k.startsWith(THE_BOTS_STATISTICS) && !isOneOfTheBotsResults(k),
+];
 
-/** The statistics only one side has: the bots' group (B-17d) as a whole, when no game of one side has any of it, by
- *  base and in figures (with their slices). Each kind within the group is in every game (0 where none: the fixed
- *  lists), so a kind that appears in, or goes from, every game is judged as a change, never added or retired. */
+/** The statistics of group `inIt` some game of `games` has, each with its slice. */
+const theStatisticsIn = (games: readonly { stats: Stats }[], inIt: (key: string) => boolean): Set<string> =>
+  new Set(games.flatMap((g) => Object.keys(g.stats).filter(inIt)));
+
+/** The statistics only one side has, by base and in figures (with their slices): a group (the bots' results, the
+ *  bots' other statistics) when no game of one side has any of it. The bots' results came after the bots' other
+ *  figures, so a base with the one and none of the other counts them as a first appearance, not a change. Each kind
+ *  within a group is in every game (0 where none: the fixed lists), so a kind that appears in, or goes from, every
+ *  game while its group is on both sides is judged as a change, never added or retired. */
 export function theStatisticsOnlyOneSideHas(
   base: readonly { stats: Stats }[],
   head: readonly { stats: Stats }[],
 ): { added: string[]; retired: string[]; figures: { added: number; retired: number } } {
-  const [b, h] = [theBotsStatisticsIn(base), theBotsStatisticsIn(head)];
-  const bases = (keys: Set<string>) => [...new Set([...keys].map(baseOf))].sort();
-  const added = b.size ? [] : bases(h);
-  const retired = h.size ? [] : bases(b);
-  return {
-    added,
-    retired,
-    figures: { added: added.length ? h.size : 0, retired: retired.length ? b.size : 0 },
+  const bases = (keys: Set<string>) => [...new Set([...keys].map(baseOf))];
+  const out: ReturnType<typeof theStatisticsOnlyOneSideHas> = {
+    added: [],
+    retired: [],
+    figures: { added: 0, retired: 0 },
   };
+  for (const inIt of THE_GROUPS_ADDED_OR_RETIRED_AS_A_WHOLE) {
+    const [b, h] = [theStatisticsIn(base, inIt), theStatisticsIn(head, inIt)];
+    if (!b.size) {
+      out.added.push(...bases(h));
+      out.figures.added += h.size;
+    }
+    if (!h.size) {
+      out.retired.push(...bases(b));
+      out.figures.retired += b.size;
+    }
+  }
+  out.added.sort();
+  out.retired.sort();
+  return out;
 }
 
 /** The games that differ in anything, in the branch's order. A game missing on one side counts as played out
@@ -944,6 +972,30 @@ function theAbilities(games: readonly { stats: Stats }[]) {
   });
 }
 
+/** A share in whole percents, or '–' for none. */
+const aShare = (v: number): string => (Number.isFinite(v) ? `${(100 * v).toFixed(0)}%` : '–');
+
+/** The bots' results (B-17ax) in a line: each alignment's win share over its bot realms, beside the games no one won. */
+function theBotsResultsInBrief(bots: readonly { stats: Stats }[]): string[] {
+  if (!bots.some((g) => Object.keys(g.stats).some((k) => k.startsWith(WON_THE_GAME)))) return [];
+  const unended = bots.filter((g) => valueOf(g.stats, 'game: ended')[0] === 0).length;
+  const each = KC_ALIGNMENTS.flatMap((a) => {
+    let [won, realms] = [0, 0];
+    for (const g of bots) {
+      const [s, c] = valueOf(g.stats, `${WON_THE_GAME} | by alignment: ${a}`);
+      won += s;
+      realms += c;
+    }
+    return realms ? [`${a} ${aShare(won / realms)} of ${String(realms)}`] : [];
+  });
+  return [
+    `Games won, a share of each alignment's bot realms: ${aList(each)}. ${String(unended)} of the ` +
+      `${String(bots.length)} games had no winner (not ended by turn 30). The Reckoning's score, whether each realm is ` +
+      'still in the game and holds land at turns 10 and 20, and each ability used at all, by alignment in each mode: ' +
+      'the folded table below.',
+  ];
+}
+
 /** The answer, in game terms, of the bot games among `games`: what the console prints and the section leads with. */
 export function theBotsStatisticsInBrief(games: readonly { id: string; stats: Stats }[]): string[] {
   const bots = games.filter((g) => g.id.startsWith('bots'));
@@ -977,6 +1029,7 @@ export function theBotsStatisticsInBrief(games: readonly { id: string; stats: St
       `${aList(standIns.map((a) => anAbilityInWords(a.key)))}; and ${String(notYet.length)} not countable yet: ` +
       `${aList(notYet.map((a) => anAbilityInWords(a.key)))}.`,
   );
+  out.push(...theBotsResultsInBrief(bots));
   const reasons = THE_HYGIENES_DROPS.map((r) => ({ r, v: overAll(bots, `${ORDERS_THE_HYGIENE_DROPPED}: ${r}`) })).sort(
     (x, y) => y.v - x.v,
   );
@@ -1001,6 +1054,39 @@ export function theBotsStatisticsInBrief(games: readonly { id: string; stats: St
   return out;
 }
 
+/** The bots' results (B-17ax) by alignment in each mode: a row an alignment and mode, with its realms (a count) and
+ *  each ability of its own used at all, the least used first. */
+function theResultsTable(bots: readonly { stats: Stats }[]): string[] {
+  if (!bots.some((g) => Object.keys(g.stats).some((k) => k.startsWith(WON_THE_GAME)))) return [];
+  const rows = KC_ALIGNMENTS.flatMap((a) =>
+    (['normal', 'hostile'] as const).flatMap((mode) => {
+      const slice = `by alignment and mode: ${a}, ${mode}`;
+      const won = pooled(bots, `${WON_THE_GAME} | ${slice}`);
+      const realms = bots.reduce((n, g) => n + valueOf(g.stats, `${WON_THE_GAME} | ${slice}`)[1], 0);
+      if (!realms) return [];
+      const abilities = THE_ABILITY_KEYS.filter((k) => ALIGNMENT_ABILITIES[k].alignment === a)
+        .map((k) => ({ k, v: pooled(bots, `${ABILITY_USED_AT_ALL}${k} | ${slice}`).mean }))
+        .filter((x) => Number.isFinite(x.v))
+        .sort((x, y) => x.v - y.v)
+        .map((x) => `${anAbilityInWords(x.k)} ${aShare(x.v)}`);
+      return [
+        `| ${a} | ${mode} | ${String(realms)} | ${aShare(won.mean)} | ` +
+          `${aFigure(pooled(bots, `${THE_RECKONINGS_SCORE} | ${slice}`).mean)} | ` +
+          [STILL_IN_THE_GAME_AT_TURN, HOLDS_LAND_AT_TURN]
+            .flatMap((base) => THE_TURNS_LAND_IS_READ_AT.map((t) => `${base}${String(t)} | ${slice}`))
+            .map((key) => aShare(pooled(bots, key).mean))
+            .join(' | ') +
+          ` | ${abilities.length ? abilities.join(', ') : '–'} |`,
+      ];
+    }),
+  );
+  return [
+    "| Alignment | Bots | Realms | Won the game | The Reckoning's score (games that ended) | Still in the game at turn 10 | Still in the game at turn 20 | Holds land at turn 10 | Holds land at turn 20 | Each ability used at all (the vm half's), the least used first |",
+    '|---|---|---|---|---|---|---|---|---|---|',
+    ...rows,
+  ];
+}
+
 /** The bots' statistics section of the report: its answer, the limits of the noise rule on it, then the figures. */
 export function theBotsStatisticsSection(head: readonly { id: string; stats: Stats }[]): string[] {
   const brief = theBotsStatisticsInBrief(head);
@@ -1010,7 +1096,13 @@ export function theBotsStatisticsSection(head: readonly { id: string; stats: Sta
     bots.filter((g) => valueOf(g.stats, `${GOLD_UNSPENT} | by ${by}: ${v}`)[1] > 0).length;
   const abilities = theAbilities(bots);
   const bases = [...new Set(bots.flatMap((g) => Object.keys(g.stats).map(baseOf)))]
-    .filter((b) => b.startsWith(THE_BOTS_STATISTICS) && !b.startsWith(ABILITY_USED) && !b.startsWith(ABILITY_STAND_IN))
+    .filter(
+      (b) =>
+        b.startsWith(THE_BOTS_STATISTICS) &&
+        !b.startsWith(ABILITY_USED) &&
+        !b.startsWith(ABILITY_STAND_IN) &&
+        !isOneOfTheBotsResults(b),
+    )
     .sort();
   const byTable = (by: 'alignment' | 'race', values: readonly string[]) => [
     `| Figure, per bot realm | All | ${values.map((v) => `${v} (${String(gamesOf(by, v))} games)`).join(' | ')} |`,
@@ -1045,6 +1137,7 @@ export function theBotsStatisticsSection(head: readonly { id: string; stats: Sta
           `| ${a.alignment} | ${anAbilityInWords(a.key)} | ${a.how} | ${a.how === 'not countable yet' ? '–' : `${String(a.withAny)} of ${String(a.games)}`} | ${aFigure(a.mean)} |`,
       ),
     ]),
+    ...details("Each alignment's results, in each mode (normal or hostile bots)", theResultsTable(bots)),
     ...details('The other figures, by alignment', byTable('alignment', KC_ALIGNMENTS)),
     ...details('The other figures, by race', byTable('race', KC_HUMANOID_RACES)),
   ];

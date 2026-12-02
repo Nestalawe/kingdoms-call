@@ -24,6 +24,8 @@
     "balance": "tsx tools/balance/run.ts",
     "balance:update": "tsx tools/balance/run.ts --update",
     "balance:report": "tsx tools/balance/report-run.ts",
+    "league": "tsx tools/balance/league-run.ts",
+    "tune": "tsx tools/balance/tune-run.ts",
     "mutants": "tsx tools/mutants/run.ts",
     "proof:coverage": "tsx tools/proof/the-matrixs-coverage.ts",
     "proof:unreached": "tsx tools/proof/the-changed-lines-no-game-reaches.ts",

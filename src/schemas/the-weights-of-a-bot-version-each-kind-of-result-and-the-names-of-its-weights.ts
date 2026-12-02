@@ -177,8 +177,6 @@ const TheWeightsOfAWarSchema = z.object({
   theShareOfEachOtherFoesStrengthTakenOffTheRealmsOwn: z.number(),
   /** A rival's host counts in the rival's strength for this many turns. */
   theTurnsARivalsHostCountsInItsStrength: z.number(),
-  /** The news of a battle between two realms is kept this many turns. */
-  theTurnsTheNewsOfABattleIsKept: z.number(),
   /** A rival's hosts count at least this much strength for each of its land provinces. */
   theStrengthARivalsHostsCountAtLeastForEachOfItsLandProvinces: z.number(),
   /** A rival's host this many provinces or more from its capital is far from home (an opportunity). */
@@ -334,8 +332,6 @@ const TheWeightsOfARivalsSkillsSchema = z.object({
   theTacticalTheBotsAssumeOfARivalsHeroByDefault: z.number(),
   /** ... and a school's (Elemental). */
   theElementalTheBotsAssumeOfARivalsHeroByDefault: z.number(),
-  /** A figure held for a rival's hero's skills stays in use for this many turns, then the default is assumed. */
-  theMostTurnsAgoAFigureForARivalsHeroSkillsStaysInUse: z.number(),
   /** The hit points, and the most, of the bots' copy of a rival's hero (botAssumedChar, bots/strategy.ts). */
   theHitPointsTheBotsAssumeOfARivalsHero: z.number(),
 });
@@ -630,6 +626,8 @@ const TheWeightsOfAnInfiltrationAndAConsecrationSchema = z.object({
 
 /** Where a Call to Arms goes, what a Broker's hire weighs and when a host makes a Blood Offering (botSignaturePre, botRitePre, bots/missions.ts). */
 const TheWeightsOfTheSignatureOrdersSchema = z.object({
+  /** A Call to Arms raises its garrison only in the capital or in a province that pays at least this much tax; poorer land is skipped. The rule itself allows any province, so the limit is a bot's judgement, not the engine's. */
+  theTaxBelowWhichAProvinceOtherThanTheCapitalIsPassedOverForACallToArms: z.number(),
   /** A province already holding this many garrison companies or more is passed over for a Call to Arms. */
   theGarrisonsThatTurnACallToArmsAway: z.number(),
   /** A province on the frontier adds this to its worth as the place for a Call to Arms. */

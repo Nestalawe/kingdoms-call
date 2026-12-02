@@ -1,0 +1,108 @@
+// The world's battle news and a spied hero's skills keep the rule's turns, whatever the bots' weights say (KD-585).
+// Two rules read the bots' weights file: how long the world keeps the news of a battle between two realms
+// (noteRealmBattle cuts the saved `_battleNews` list), and how long a realm's spies' figure for a rival hero's skills
+// stays known (botKnownSkills, which skillsKnownTo asks for what a roll line shows any realm, a human's too: R-064's
+// "spied within eight turns"). A tuned weights file, or one a seat plays, would have changed both for every realm.
+// Here the weights module is a stand-in whose two numbers are changed (the news kept 1 turn, the figure 1 turn): the
+// news of a battle 4 turns old is still kept and one 5 turns old is cut, and the bots' war bar counts a battle lost 4
+// turns ago in its record and not one lost 5 turns ago; a hero spied 8 turns ago is still known to the spying realm
+// and one spied 9 turns ago is not. Each rule reads its own number (4 and 8, as before), and the bots read the rule.
+//
+// Level 1 (unit): the two rules called directly on small synthetic states, the weights module a vi.mock stand-in (the
+// battle news's number was read when the war's module loaded, so only a stand-in made before it loads can change it).
+// Not lower: a static test can't call the rules, and the question is what they answer.
+import { describe, expect, test, vi } from 'vitest';
+import type * as TheWeightsModule from '../../src/engine/bots/the-weights-of-the-bots-first-version-what-a-unit-of-each-kind-of-result-is-worth.ts';
+import { botWarAssess, noteRealmBattle } from '../../src/engine/bots/war.ts';
+import { skillsKnownTo } from '../../src/engine/heroes/effective-skills-and-hidden-heroes.ts';
+import type { GameState } from '../../src/schemas/saved-game-state.ts';
+
+// The weights' two numbers as a tuned file might set them: 1 turn each, where the rules say 4 and 8.
+const theChangedTurns = vi.hoisted(() => 1);
+vi.mock(
+  '../../src/engine/bots/the-weights-of-the-bots-first-version-what-a-unit-of-each-kind-of-result-is-worth.ts',
+  async (importOriginal) => {
+    const theModule = await importOriginal<typeof TheWeightsModule>();
+    const theWeights = theModule.THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION;
+    const theChangedWeights = {
+      ...theWeights,
+      war: { ...theWeights.war, theTurnsTheNewsOfABattleIsKept: theChangedTurns },
+      rivalsSkills: {
+        ...theWeights.rivalsSkills,
+        theMostTurnsAgoAFigureForARivalsHeroSkillsStaysInUse: theChangedTurns,
+      },
+    };
+    return {
+      ...theModule,
+      THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION: theChangedWeights,
+      theWeightsOfThisKindABotOfThisAlignmentReads: (
+        kind: Parameters<typeof theModule.theWeightsOfThisKindABotOfThisAlignmentReads>[0],
+        alignment: string | null | undefined,
+      ) =>
+        kind === 'rivalsSkills'
+          ? theChangedWeights.rivalsSkills
+          : theModule.theWeightsOfThisKindABotOfThisAlignmentReads(kind, alignment),
+    };
+  },
+);
+
+/** A state of nothing but a turn, the realms and the world's battle news, as the two rules read it. */
+function aStateOn(turn: number, extra: Record<string, unknown>): GameState {
+  const theState: unknown = { turn, players: [], ...extra };
+  // (the two rules read only these fields)
+  return theState as GameState;
+}
+
+describe('the world keeps the news of a battle between two realms the rule’s 4 turns', () => {
+  test('a battle 4 turns old is kept and one 5 turns old is cut, when the next battle is noted', () => {
+    const G = aStateOn(10, {
+      _battleNews: [
+        { t: 5, p: 1, a: 0, d: 1, w: 1, al: 0, dl: 0 },
+        { t: 6, p: 2, a: 1, d: 0, w: 0, al: 0, dl: 0 },
+      ],
+    });
+    noteRealmBattle(G, 3, 0, 1, true, 2, 3);
+    const theNews: unknown = Reflect.get(G, '_battleNews');
+    expect(theNews).toEqual([
+      { t: 6, p: 2, a: 1, d: 0, w: 0, al: 0, dl: 0 },
+      { t: 10, p: 3, a: 0, d: 1, w: 1, al: 2, dl: 3 },
+    ]);
+  });
+});
+
+describe('the bots weigh their record against a rival over the same 4 turns', () => {
+  test('a battle lost 4 turns ago counts in the record and one lost 5 turns ago does not', () => {
+    // a world of the few fields botWarAssess reads: two realms, the first's king in its one province
+    const G = aStateOn(10, {
+      players: [
+        { alignment: 'Neutral', name: '' },
+        { alignment: 'Neutral', name: '' },
+      ],
+      characters: [{ id: 1, alive: true, isKing: true, player: 0, temper: 'Cautious', location: 0, armies: [] }],
+      world: { cols: 2, rows: 1, provinces: [{ id: 0, row: 0, col: 0, owner: 0, terrain: 'plains', name: 'Ashford' }] },
+      _battleNews: [
+        { t: 5, p: 0, a: 0, d: 1, w: 0, al: 0, dl: 0 },
+        { t: 6, p: 0, a: 0, d: 1, w: 0, al: 0, dl: 0 },
+      ],
+    });
+    const theAssessment = botWarAssess(G, 0, 1, null);
+    expect({ wins: theAssessment.wins, losses: theAssessment.losses }).toEqual({ wins: 0, losses: 1 });
+  });
+});
+
+describe('a spied rival hero’s skills stay known to the spying realm the rule’s 8 turns', () => {
+  const theRivalsHero = { id: 7, player: 1, skills: { spy: 3 } };
+  const theSpyingRealmAfter = (turnsAgo: number) =>
+    aStateOn(20, {
+      players: [
+        { alignment: 'Good', _spiedHeroSkills: { '7': { turn: 20 - turnsAgo, skills: { spy: 3 } } } },
+        { alignment: 'Evil' },
+      ],
+    });
+  test('a hero spied 8 turns ago is known to the realm that spied him', () => {
+    expect(skillsKnownTo({ G: theSpyingRealmAfter(8) }, 0, theRivalsHero)).toBe(true);
+  });
+  test('a hero spied 9 turns ago is no longer known to it', () => {
+    expect(skillsKnownTo({ G: theSpyingRealmAfter(9) }, 0, theRivalsHero)).toBe(false);
+  });
+});

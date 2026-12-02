@@ -1,6 +1,7 @@
 import { THE_TREAT_DECLARATION } from '../../content/the-relations-between-two-realms-the-three-states-a-pair-stands-in-and-the-treat-declaration.ts';
 import { THE_DIPLOMACY_LADDER } from '../../content/the-diplomacy-ladder-a-mutual-treats-step-a-wars-step-the-overtures-kind-and-the-small-games-alliance-limit.ts';
 import { safeStartLocked } from '../army-tables.ts';
+import { eachBotRealmPlansInItsSeat } from './the-weights-each-bot-realms-seat-plays-read-live-the-newest-when-no-seat-is-set.ts';
 import { botAlignFriendly, theBotsKeepTheRelationsAsTheTurnBegan } from './intel.ts';
 import { BOT_WAR, botOwnPower, botRivalPower, botWarAssess } from './war.ts';
 import { areAllied, areEnemies, realmHasMet } from '../realms/relations-and-captures.ts';
@@ -95,7 +96,7 @@ export function botDiplomacyTreatsAndWarsByAlignmentTheGrudgeAndAReckoningClaim(
   const _conceded = (idx: number) => !!players[idx]?.conceded;
   // The claimant, if any — the only thing that can override alignment.
   const claimBy = G.reckoning?.by != null && _kingAliveIdx.has(G.reckoning.by) ? G.reckoning.by : -1;
-  _botPlayerIdx.forEach((idx) => {
+  eachBotRealmPlansInItsSeat(_botPlayerIdx, (idx) => {
     if (_conceded(idx)) return; // a conceded realm makes no declarations
     if (!_kingAliveIdx.has(idx) && !_hasLand(idx)) return;
     // 2026-09-21 (Toby): a bot ALLIED with the claimant AND of the same alignment keeps faith — it

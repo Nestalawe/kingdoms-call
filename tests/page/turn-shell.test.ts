@@ -27,6 +27,8 @@
 // alone (a line of an older turn, with none, as its words), in its colour of six hex digits or the default grey.
 // And a turn run elsewhere meanwhile (P1-21s), on the fake databases: the save matches no row, so the run is
 // discarded and nothing is put back.
+// And the seats (B-17ad2): with each bot realm's seat handed the page by the league's set-up, the page plays the turn
+// the engine alone plays with the same seats, not the one it plays with none.
 // Level 4 (page): these are the GM portal's database calls, made by the turn's shell (runTurn, src/ui/gm/turn-shell.ts)
 // around the engine's resolveTurn; the shell runs only in the booted page, against its database.
 //
@@ -85,6 +87,7 @@ import {
 import type { AGameWithItsRealms, ARealm, Db } from '../../src/db/the-db-interface-and-its-areas.ts';
 import { GAME, newWorldOnFreshEngineModules, slotRowsJson } from '../lib/matrix-game.ts';
 import { plantAtStart, plantedSite } from '../lib/source.ts';
+import { THE_NAME_THE_LEAGUE_HANDS_THE_PAGE_THE_SEATS_UNDER } from '../../src/ui/gm/the-name-the-league-hands-the-page-the-seats-under.ts';
 
 const NOW = '2026-10-01T12:00:00Z';
 const ERROR = { message: 'the database is unreachable' };
@@ -616,17 +619,21 @@ function firstDifference(a: string, b: string): string {
 // Fails on main, where runTurn returns no seed. Level 4 (page): the page's turn, through its shell and database, is
 // half of what is compared; the other half is the engine alone, on its modules (fresh: vi.resetModules), as the bare vm
 // (tests/lib/engine.ts) was until P1-14m.
-test('the page plays the turn the engine plays from the seed the shell returns', async () => {
-  const world = await newWorldOnFreshEngineModules(GAME.seed);
+/** The turn of scripted-05's world `world` the page plays from its seed (on `GAME.seed`'s page dice), with the seats
+ *  the league hands the page, if any (or the value `madeOnThePage` makes on the page, in their place):
+ *  its output (engineOutput) and its seed. */
+async function thePagesTurn(world: string, seats?: unknown, madeOnThePage?: (W: PageWindow) => unknown) {
   const t = seat(await boot(GAME.seed), () => ({ world, rows: JSON.parse(slotRowsJson(world, 1)) as Row[] }));
-  let page;
-  let seed;
   try {
+    if (seats !== undefined)
+      t.W[THE_NAME_THE_LEAGUE_HANDS_THE_PAGE_THE_SEATS_UNDER] = (
+        t.W.eval('(j)=>JSON.parse(j)') as (j: string) => unknown
+      )(JSON.stringify(seats));
+    if (madeOnThePage) t.W[THE_NAME_THE_LEAGUE_HANDS_THE_PAGE_THE_SEATS_UNDER] = madeOnThePage(t.W);
     const result = await t.run();
     expect(result, 'the page saved the turn').toMatchObject({ ok: true, committed: true, turn: 2 });
-    seed = Number(result.seed);
     const logs = t.world.tables.turn_logs;
-    page = engineOutput(
+    const page = engineOutput(
       String(t.game()['game_state']),
       logs.find((l) => l['player_index'] === -1)?.['entries'],
       new Map(
@@ -638,12 +645,16 @@ test('the page plays the turn the engine plays from the seed the shell returns',
           }),
       ),
     );
+    return { page, seed: Number(result.seed) };
   } finally {
     t.W.close();
   }
+}
 
-  // The engine alone, on fresh modules, its dice started from the page's turn seed, on the same world and slot rows.
-  // Its console quiet but for warnings and errors, which are noted, as the page's are.
+/** The same turn played by the engine alone, on fresh modules, its dice started from the page's turn seed `seed`, on
+ *  the same world and slot rows, with the same seats, if any: its output (engineOutput). Its console quiet but for
+ *  warnings and errors, which are noted, as the page's are. */
+async function theEngineAlonesTurn(world: string, seed: number, seats?: unknown) {
   vi.resetModules();
   await import('../lib/the-whole-engine.ts');
   const { kcRng, kcRngStream: theStreamOfASeed } = await import('../../src/engine/rng.ts');
@@ -668,6 +679,8 @@ test('the page plays the turn the engine plays from the seed the shell returns',
     state: string,
     rows: unknown,
     turn: number,
+    seed?: number,
+    seats?: unknown,
   ) => {
     state: string;
     log: unknown;
@@ -678,16 +691,23 @@ test('the page plays the turn the engine plays from the seed the shell returns',
     reports: { gp: Row; report: unknown }[];
     gmLog: unknown;
   };
-  const resolved = resolveTurn(world, JSON.parse(slotRowsJson(world, 1)), 1);
+  const rows: unknown = JSON.parse(slotRowsJson(world, 1));
+  const resolved = seats === undefined ? resolveTurn(world, rows, 1) : resolveTurn(world, rows, 1, undefined, seats);
   resolved.spyStealthAndInvisibilityStampedForTheReports();
   // The GM's log in words, as the views write it for the shell to save (P1-12c3).
   const { reports, gmLog } = buildReports(resolved.whatTheReportsRead());
   for (const spy of theConsoleQuiet) spy.mockRestore();
-  const alone = engineOutput(
+  return engineOutput(
     resolved.state,
     gmLog,
     new Map(reports.map(({ gp, report }) => [gp['player_index'], JSON.stringify(report)])),
   );
+}
+
+test('the page plays the turn the engine plays from the seed the shell returns', async () => {
+  const world = await newWorldOnFreshEngineModules(GAME.seed);
+  const { page, seed } = await thePagesTurn(world);
+  const alone = await theEngineAlonesTurn(world, seed);
 
   expect(
     page.reports.map(([realm]) => realm),
@@ -696,6 +716,49 @@ test('the page plays the turn the engine plays from the seed the shell returns',
   expect(firstDifference(page.state, alone.state), 'the world after the turn').toBe('');
   expect(firstDifference(page.log, alone.log), "the GM's log").toBe('');
   expect(page.reports, 'each report').toEqual(alone.reports);
+}, 60_000);
+
+/** The newest weights file with every number changed: a whole number one more, a share below one a tenth less, any
+ *  other a tenth more (as simulation/every-seat-on-changed-weights-plays-as-the-newest-weights-edited-to-them-…). */
+async function theNewestWeightsWithEveryNumberChanged() {
+  const { THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION } =
+    await import('../../src/engine/bots/the-weights-of-the-bots-first-version-what-a-unit-of-each-kind-of-result-is-worth.ts');
+  const changed = (n: number): number => (Number.isInteger(n) ? n + 1 : n < 1 ? n * 0.9 : n * 1.1);
+  return Object.fromEntries(
+    Object.entries(THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION).map(([kind, names]) => [
+      kind,
+      Object.fromEntries(Object.entries(names).map(([name, n]) => [name, changed(n)])),
+    ]),
+  );
+}
+
+// B-17ad2 (red on its base, whose shell hands resolveTurn no seats): the league's set-up hands the page each bot
+// realm's seat (realms 1 to 3 of scripted-05 on changed weights), and the page plays the turn the engine alone plays
+// with the same seats, which is not the turn it plays with none. Level 4 (page): that the shell hands the seats the
+// page holds to resolveTurn shows only in the booted page; the seats' own checks are unit and simulation tests.
+test('with seats handed the page, the page plays the turn the engine plays with the same seats', async () => {
+  const world = await newWorldOnFreshEngineModules(GAME.seed);
+  const weights = await theNewestWeightsWithEveryNumberChanged();
+  const seats = { 1: { weights }, 2: { weights }, 3: { weights } };
+  const { page, seed } = await thePagesTurn(world, seats);
+  const seated = await theEngineAlonesTurn(world, seed, seats);
+  const unseated = await theEngineAlonesTurn(world, seed);
+
+  expect(firstDifference(page.state, seated.state), 'the world after the turn').toBe('');
+  expect(firstDifference(page.log, seated.log), "the GM's log").toBe('');
+  expect(page.reports, 'each report').toEqual(seated.reports);
+  expect(seated.state, 'the seated turn is not the turn with no seats').not.toBe(unseated.state);
+}, 60_000);
+
+// B-17ad2 (the review's): the shell takes the seats only as plain data. Seats held in an object made by a class (its
+// own fields would be refused as seats: a weights file with nothing in it) are no seats: the turn plays as with none.
+test('the shell takes the seats only as plain data: anything else is no seats', async () => {
+  const world = await newWorldOnFreshEngineModules(GAME.seed);
+  const { page: madeByAClass } = await thePagesTurn(world, undefined, (W) =>
+    W.eval('(() => { class Seats { constructor() { this[1] = { weights: {} }; } } return new Seats(); })()'),
+  );
+  const { page: none } = await thePagesTurn(world);
+  expect(firstDifference(madeByAClass.state, none.state), 'the world after the turn').toBe('');
 }, 60_000);
 
 // ── The check of a saved game at load (P1-15d) ────

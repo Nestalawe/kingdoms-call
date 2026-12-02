@@ -69,6 +69,7 @@ import {
   withCaseDice,
   type Board,
 } from '../lib/the-middle-of-a-bot-world-in-a-turn-on-the-engines-modules.ts';
+import { theNewestWeightsCounted } from '../lib/the-newest-weights-of-the-bots-each-name-read-counted.ts';
 
 const engine = await loadTheEngineOnItsModules({ seed: Number(process.env['KC_SEED']) >>> 0 || 1 });
 quietEngineLog(engine);
@@ -93,6 +94,8 @@ const theArmyTables = await import('../../src/engine/army-tables.ts');
 const theBotsIntel = await import('../../src/engine/bots/intel.ts');
 const theRelations = await import('../../src/engine/realms/relations-and-captures.ts');
 const theBotsWar = await import('../../src/engine/bots/war.ts');
+const theSeats =
+  await import('../../src/engine/bots/the-weights-each-bot-realms-seat-plays-read-live-the-newest-when-no-seat-is-set.ts');
 const botDiplomacy = (tc: unknown) => {
   (theBotsDiplomacy.botDiplomacyTreatsAndWarsByAlignmentTheGrudgeAndAReckoningClaim as (t: unknown) => void)(tc);
 };
@@ -129,6 +132,28 @@ describe.each(DIRECT_CASES)('%s, the function called directly', (_, cases) => {
     const { got, want } = c.check(directCase(b, c, s), s);
     expect(got).toEqual(want);
   });
+});
+
+// ── Each bot realm's seat (B-17ad1): the diplomacy weighs each realm with the weights its seat plays ─────────────
+test('realm 1 seated on counted weights: its diplomacy reads them; the diplomacy of realms 0 and 2 never does', () => {
+  const theReadsWhenTheBotsAre = (bots: number[]) => {
+    const { reads, seat } = theNewestWeightsCounted(theSeats);
+    const c: BotDiplomacyCase = {
+      name: 'every realm weighed, none stood in',
+      stage: (bb) => {
+        relate(bb, {});
+        creed(bb, 2, 'Druidic');
+        return { bots };
+      },
+      check: () => ({ got: {}, want: {} }),
+    };
+    const b = board(engine, world, 0);
+    const s = stageCase(b, c);
+    theSeats.whileTheseSeatsArePlayed(new Map([[1, seat]]), () => directCase(b, c, s));
+    return reads.count;
+  };
+  expect(theReadsWhenTheBotsAre([0, 2]), 'reads of realm 1’s seat while realms 0 and 2 weigh their rivals').toBe(0);
+  expect(theReadsWhenTheBotsAre([1]), 'reads of realm 1’s seat while realm 1 weighs its rivals').toBeGreaterThan(0);
 });
 
 // ── Where resolveTurn calls it, and what it is handed ────────────────────────────────────────────────────────────

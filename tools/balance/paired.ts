@@ -35,8 +35,8 @@ export interface Change {
   verdict: Verdict;
 }
 
-/** mulberry32: a small seeded generator, so the verdict repeats. */
-function seeded(seed: number): () => number {
+/** mulberry32: a small seeded generator, so the verdict repeats (and the tuning tool's search). */
+export function seeded(seed: number): () => number {
   let a = seed >>> 0;
   return () => {
     a = (a + 0x6d2b79f5) >>> 0;
@@ -99,6 +99,31 @@ export function figureRange(games: Stats[], key: string): { value: number; range
   };
 }
 
+/** The change from the base's figure `b` to the head's `hd`, judged from the resampled changes `diffs`. */
+function theChange(key: string, b: number, hd: number, unsortedDiffs: number[], cases: [number, number]): Change {
+  const diffs = unsortedDiffs.filter((d) => Number.isFinite(d)).sort((x, y) => x - y);
+  const range95: [number, number] = [quantile(diffs, 0.025), quantile(diffs, 0.975)];
+  const range99: [number, number] = [quantile(diffs, 0.005), quantile(diffs, 0.995)];
+  const leavesOutZero = ([lo, hi]: [number, number]) => lo > 0 || hi < 0;
+  const verdict: Verdict =
+    Math.min(...cases) < MIN_CASES || diffs.length < RESAMPLES * 0.9
+      ? 'too few to tell'
+      : leavesOutZero(range99)
+        ? 'clear change'
+        : leavesOutZero(range95)
+          ? 'possible change'
+          : 'within the noise';
+  const mean = diffs.reduce((t, d) => t + d, 0) / (diffs.length || 1);
+  const se = Math.sqrt(diffs.reduce((t, d) => t + (d - mean) ** 2, 0) / Math.max(1, diffs.length - 1));
+  const diff = hd - b;
+  // A spread of rounding error only (every game moved alike) counts as none.
+  const z =
+    diff === 0 || !Number.isFinite(diff) ? 0 : se > 1e-9 * Math.abs(diff) ? diff / se : Math.sign(diff) * Infinity;
+  return { key, base: b, head: hd, diff, range95, range99, cases, z, verdict };
+}
+
+const theCasesOf = (games: Stats[], key: string): number => games.reduce((t, g) => t + valueOf(g, key)[1], 0);
+
 /** Every statistic either run has, compared game by game: base[i] and head[i] are the same game (same seed). */
 export function compareRuns(base: Stats[], head: Stats[]): Change[] {
   if (base.length !== head.length)
@@ -109,35 +134,62 @@ export function compareRuns(base: Stats[], head: Stats[]): Change[] {
   // The same resampled games for every statistic.
   const picks = resamples(n);
   return keys.map((key) => {
-    const cases: [number, number] = [0, 1].map((r) =>
-      (r ? head : base).reduce((t, g) => t + valueOf(g, key)[1], 0),
-    ) as [number, number];
+    const cases: [number, number] = [theCasesOf(base, key), theCasesOf(head, key)];
     const [ofTheBase, ofTheHead] = [gameByGame(base, key), gameByGame(head, key)];
-    const b = figure(ofTheBase, all);
-    const hd = figure(ofTheHead, all);
-    const diffs = picks
-      .map((p) => figure(ofTheHead, p) - figure(ofTheBase, p))
-      .filter((d) => Number.isFinite(d))
-      .sort((x, y) => x - y);
-    const range95: [number, number] = [quantile(diffs, 0.025), quantile(diffs, 0.975)];
-    const range99: [number, number] = [quantile(diffs, 0.005), quantile(diffs, 0.995)];
-    const leavesOutZero = ([lo, hi]: [number, number]) => lo > 0 || hi < 0;
-    const verdict: Verdict =
-      Math.min(...cases) < MIN_CASES || diffs.length < RESAMPLES * 0.9
-        ? 'too few to tell'
-        : leavesOutZero(range99)
-          ? 'clear change'
-          : leavesOutZero(range95)
-            ? 'possible change'
-            : 'within the noise';
-    const mean = diffs.reduce((t, d) => t + d, 0) / (diffs.length || 1);
-    const se = Math.sqrt(diffs.reduce((t, d) => t + (d - mean) ** 2, 0) / Math.max(1, diffs.length - 1));
-    const diff = hd - b;
-    // A spread of rounding error only (every game moved alike) counts as none.
-    const z =
-      diff === 0 || !Number.isFinite(diff) ? 0 : se > 1e-9 * Math.abs(diff) ? diff / se : Math.sign(diff) * Infinity;
-    return { key, base: b, head: hd, diff, range95, range99, cases, z, verdict };
+    const diffs = picks.map((p) => figure(ofTheHead, p) - figure(ofTheBase, p));
+    return theChange(key, figure(ofTheBase, all), figure(ofTheHead, all), diffs, cases);
   });
+}
+
+/** The mean of several statistics' figures (each its own sum over its count; one with no cases left out), compared
+ *  game by game as compareRuns compares one statistic, on the same resampled games: the seven alignments' mean of a
+ *  figure, say, where each alignment counts alike however many cases it has. Named `key`; its cases are the
+ *  statistics' cases summed. */
+export function compareTheMeanOfStatistics(base: Stats[], head: Stats[], keys: readonly string[], key: string): Change {
+  if (base.length !== head.length)
+    throw new Error(`paired runs differ in size: ${String(base.length)} and ${String(head.length)}`);
+  const all = [...Array(base.length).keys()];
+  const ofTheBase = keys.map((k) => gameByGame(base, k));
+  const ofTheHead = keys.map((k) => gameByGame(head, k));
+  const theMean = (of: OneStatisticGameByGame[], pick: number[]): number => {
+    const figures = of.map((s) => figure(s, pick)).filter((v) => Number.isFinite(v));
+    return figures.length ? figures.reduce((t, v) => t + v, 0) / figures.length : NaN;
+  };
+  const diffs = resamples(base.length).map((p) => theMean(ofTheHead, p) - theMean(ofTheBase, p));
+  const cases: [number, number] = [0, 0];
+  for (const k of keys) {
+    cases[0] += theCasesOf(base, k);
+    cases[1] += theCasesOf(head, k);
+  }
+  return theChange(key, theMean(ofTheBase, all), theMean(ofTheHead, all), diffs, cases);
+}
+
+/** One run's figure for `key` less the mean of the figures of `keys` (each its own sum over its count; one with no
+ *  cases left out), with its range at `sure` (0.99: the middle 99% of the resampled figures) from resampling the games
+ *  (B-17ag: an alignment's win share less the seven alignments' average, in one version's games). */
+export function theRangeOfAFigureLessTheMeanOfFigures(
+  games: Stats[],
+  key: string,
+  keys: readonly string[],
+  sure: number,
+): { value: number; range: [number, number]; cases: number } {
+  const cases = theCasesOf(games, key);
+  if (!cases) return { value: NaN, range: [NaN, NaN], cases };
+  const one = gameByGame(games, key);
+  const all = keys.map((k) => gameByGame(games, k));
+  const lessTheMean = (pick: number[]): number => {
+    const figures = all.map((s) => figure(s, pick)).filter((v) => Number.isFinite(v));
+    return figures.length ? figure(one, pick) - figures.reduce((t, v) => t + v, 0) / figures.length : NaN;
+  };
+  const values = resamples(games.length)
+    .map(lessTheMean)
+    .filter((v) => Number.isFinite(v))
+    .sort((x, y) => x - y);
+  return {
+    value: lessTheMean([...games.keys()]),
+    range: [quantile(values, (1 - sure) / 2), quantile(values, 1 - (1 - sure) / 2)],
+    cases,
+  };
 }
 
 /** erfc(x) for x ≥ 0 (Abramowitz and Stegun 7.1.26: within 1.5e-7). */

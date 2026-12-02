@@ -34,9 +34,11 @@ import { THE_DIPLOMACY_LADDER } from '../../content/the-diplomacy-ladder-a-mutua
 //      doctrine from their lists; the rest set aside, and the GM told); an heir's skills only as his crowned skills plus
 //      at most his points.
 // But for the first, each takes the turn's context (src/engine/turn/context.ts) and nothing else: the merge makes the
-// collectors afresh each turn, joins them to the context and fills them (staleOrderWarnings, diploDeclarations,
-// safeStartRefused, discoveryChoicePicks, reckoningCalls, playerMessages), which later stages and the bots read there
-// (they were declared in resolveTurn until plan P1-08l2). The bodies keep resolveTurn's indent (plan P1-08's Decisions).
+// collectors afresh each turn, joins them to the context (staleOrderWarnings, diploDeclarations, safeStartRefused,
+// discoveryChoicePicks, reckoningCalls, playerMessages), which later stages and the bots read there (they were declared
+// in resolveTurn until plan P1-08l2), then hands each realm that sent orders to its one-realm step (B-17o1), which takes
+// three: the turn's context, the realm's index (its slot row's player index) and the orders its row holds, and fills
+// the collectors. The first three bodies keep resolveTurn's indent (plan P1-08's Decisions).
 
 /** The save as the swords' clearing reads it, as it is read (its world, its provinces' list or a province may be
  *  missing: the body's guards). */
@@ -226,9 +228,11 @@ function theTacticsThePlanHolds(sent: readonly unknown[]): { tactics: string[]; 
 // theTacticsThePlanHolds keeps them, the battlecry its first 200 letters (R-183), the stance one of the three and the
 // doctrine one of the two (each else left out, so the hero does as with none); with whether a part was set aside (a
 // tactic, a stance or a doctrine sent but not kept; a battlecry is cut, not set aside). Null when what was sent is no
-// plan.
+// plan. A computer realm's plan (B-17o2) also keeps the bots' marks (each a yes or no), and its fields stay in the order
+// they were sent (as the bots wrote the plan on their hero).
 function encounterPlanAsAPlanHasIt(
   plan: unknown,
+  theBotsMarksKept = false,
 ): { plan: NonNullable<Character['encounterPlan']>; anySetAside: boolean } | null {
   if (!plan || typeof plan !== 'object' || Array.isArray(plan)) return null;
   const sent = itOrAnEmptyObject(plan);
@@ -248,7 +252,32 @@ function encounterPlanAsAPlanHasIt(
   const evilMode = sent['evilMode'];
   if (typeof evilMode === 'string' && THE_CONQUEST_DOCTRINES.includes(evilMode)) kept.evilMode = evilMode;
   else if (evilMode !== undefined && evilMode !== null) anySetAside = true;
-  return { plan: kept, anySetAside };
+  if (!theBotsMarksKept) return { plan: kept, anySetAside };
+  for (const mark of THE_BOTS_MARKS_ON_A_PLAN) {
+    const sentMark = sent[mark];
+    if (typeof sentMark === 'boolean') kept[mark] = sentMark;
+    else if (sentMark !== undefined) anySetAside = true;
+  }
+  const inTheOrderSent: NonNullable<Character['encounterPlan']> = {};
+  for (const k of Object.keys(sent)) if (Object.hasOwn(kept, k)) Reflect.set(inTheOrderSent, k, Reflect.get(kept, k));
+  return { plan: inTheOrderSent, anySetAside };
+}
+/** The bots' marks on a phase's order (B-17o2): a Search's least hit points, and the rumour's bands it waits on. The
+ *  merge keeps them only on a computer realm's orders. */
+export const THE_BOTS_MARKS_ON_AN_ORDER = [
+  '_botMinHp',
+  '_botIfRumour',
+  '_botIfRumourLow',
+  '_botIfRumourLowHp',
+] as const;
+/** The bots' marks on a plan (B-17o2): the duel stance is the bots' own; the tactics are a thief's steal-and-flee. */
+export const THE_BOTS_MARKS_ON_A_PLAN = ['_botStance', '_botTactics'] as const;
+/** A phase's order without the bots' marks (itself when it carries none). */
+function anOrderWithoutTheBotsMarks(o: unknown): unknown {
+  if (!o || typeof o !== 'object' || Array.isArray(o)) return o;
+  if (!THE_BOTS_MARKS_ON_AN_ORDER.some((m) => Object.hasOwn(o, m))) return o;
+  const fields = itOrAnEmptyObject(o);
+  return Object.fromEntries(Object.entries(fields).filter(([k]) => !THE_BOTS_MARKS_ON_AN_ORDER.some((m) => m === k)));
 }
 /** A realm's order of its heroes in its column as it sent it, kept to its own living heroes (by id, as text), each
  *  once, in the order sent. */
@@ -278,6 +307,11 @@ function anOrderInAFormTheGameUses(sent: unknown): boolean {
   if (typeof sent !== 'object' || Array.isArray(sent)) return false;
   const fields = itOrAnEmptyObject(sent);
   return THE_FIELDS_OF_AN_ORDER_READ_AS_TEXT.every((k) => fields[k] === undefined || typeof fields[k] === 'string');
+}
+/** A player's phases without the bots' marks on any order (the list as it was sent when none carries one). */
+function theBotsMarksTakenOff(phases: readonly unknown[]): readonly unknown[] {
+  const without = phases.map(anOrderWithoutTheBotsMarks);
+  return without.every((o, i) => o === phases[i]) ? phases : without;
 }
 /** A hero's phases as his realm sent them, each order not in a form the game uses set aside (its phase left empty, so
  *  he Defends in it), and whether one was. The list as it was sent when every order is in a form the game uses. */
@@ -319,268 +353,282 @@ function skillsTheGameHasEachAtAWholeLevel(sent: object): sent is Partial<Record
 }
 
 export function mergeTheRealmsSubmittedOrdersDeclarationsMessagesAndEncounterPlans(turnContext: TurnContext): void {
-  const { freshPlayers, expectedTurnToRun } = turnContext;
-  const G: TheStateAsTheTurnsStartWritesIt = turnContext.G;
+  const { freshPlayers } = turnContext;
   // Encounter plans persist across turns until the player changes them, so we do NOT wipe them here
   // — the new submissions below overwrite only the characters whose orders include a plan. Collect
   // warnings about rejected stale orders (logged once the turn's log is ready)
-  const staleOrderWarnings: string[] = [];
-  turnContext.staleOrderWarnings = staleOrderWarnings;
+  turnContext.staleOrderWarnings = [];
   // Diplomacy declarations submitted this turn, keyed by player index → { targetPlayerIndex: 'treat'|'enemy' }.
   // Recorded here, applied at end of turn (relations change "at the start of the next turn").
-  const diploDeclarations: TurnContext['diploDeclarations'] = {};
-  turnContext.diploDeclarations = diploDeclarations;
-  // (each realm's declarations as it sent them, an object of any fields: written through a view of the same record)
-  const declarationsAsSent: Record<number, unknown> = diploDeclarations;
-  const safeStartRefused: number[] = []; // SAFE START: realms whose declarations were discarded this turn (told privately)
-  turnContext.safeStartRefused = safeStartRefused;
-  const discoveryChoicePicks: TurnContext['discoveryChoicePicks'] = {}; // research choice: player index → {pendingKey: keptDiscoveryId}
-  turnContext.discoveryChoicePicks = discoveryChoicePicks;
-  const picksAsSent: Record<number, unknown> = discoveryChoicePicks; // (as the declarations: as each realm sent them)
+  turnContext.diploDeclarations = {};
+  turnContext.safeStartRefused = []; // SAFE START: realms whose declarations were discarded this turn (told privately)
+  turnContext.discoveryChoicePicks = {}; // research choice: player index → {pendingKey: keptDiscoveryId}
   // Victory: players who Called the Reckoning this turn (king-only, one per realm).
-  const reckoningCalls = new Set<number>();
-  turnContext.reckoningCalls = reckoningCalls;
+  turnContext.reckoningCalls = new Set<number>();
   // player-to-player messages submitted with orders, keyed by sender index → [{to, text}].
   // `to` is an array of recipient player indices, or the string 'all'. Delivered into each
   // recipient's report below (this turn's report, which they read before ordering next turn).
-  const playerMessages: TurnContext['playerMessages'] = {};
-  turnContext.playerMessages = playerMessages;
-  const messagesAsSent: Record<number, unknown> = playerMessages; // (as the declarations: each realm's list as it sent it)
+  turnContext.playerMessages = {};
   freshPlayers
     .filter((p) => p.user_id && p.orders)
     .forEach((gp) => {
-      const raw = theOrdersAsTheRealmSentThem(gp.orders);
-      // Detect new format: {orders:{charId:[phases]}, encounterPlans:{}, forTurn:N} vs old format:
-      // {charId:[phases]}
-      let ordersObj = raw;
-      let epObj: AValueReadByItsFields = {};
-      let kingSkillsObj: AValueReadByItsFields = {};
-      let forTurn: unknown = null;
-      // the player's own arrangement of their heroes in the orders column, sent as an array of
-      // character ids. Stored on the realm so it survives this turn's run and shapes every later
-      // report (buildTurnReport sorts by it). Read BEFORE the format sniff below, because a bare
-      // reorder on an otherwise untouched form is a payload with no meaningful orders in it.
-      const heroOrderSent = raw['heroOrder'];
-      if (Array.isArray(heroOrderSent)) {
-        const itsRealm = G.players[gp.player_index];
-        if (itsRealm) {
-          itsRealm.heroOrder = theRealmsOwnLivingHeroesInTheOrderSent(G, gp.player_index, heroOrderSent);
-        }
-      }
-      if (raw['orders'] !== undefined && raw['encounterPlans'] !== undefined) {
-        ordersObj = itOrAnEmptyObject(raw['orders']);
-        epObj = itOrAnEmptyObject(raw['encounterPlans']);
-        kingSkillsObj = itOrAnEmptyObject(raw['kingSkills']);
-        forTurn = raw['forTurn'] ?? null;
-        // R-192: orders saved for another turn and sent late keep only their order of heroes (read above): their
-        // declarations, research choices, Reckoning call, messages and concession are refused with their orders.
-        const forThisTurn = forTurn === null || forTurn === expectedTurnToRun;
-        // Diplomacy declarations (king-only, one stance per target). Validated at resolution time
-        // against the encountered set; stored raw here.
-        const diplomacySent = raw['diplomacy'];
-        if (forThisTurn && diplomacySent && typeof diplomacySent === 'object') {
-          // SAFE START (2026-09-29): before the orders for Turn SAFE_START_TURN no Treat or war may be
-          // declared — the declarations are discarded and the realm is told why.
-          if (safeStartLocked(G, expectedTurnToRun)) {
-            const stancesSent: readonly unknown[] = Object.values(diplomacySent);
-            if (stancesSent.some((v) => v === THE_TREAT_DECLARATION || v === THE_DIPLOMACY_LADDER.aWarIsDeclaredAs))
-              safeStartRefused.push(gp.player_index);
-          } else declarationsAsSent[gp.player_index] = diplomacySent;
-        }
-        // RESEARCH CHOICE: which of each pending pair to keep ({key: discoveryId}).
-        const choicesSent = raw['discoveryChoices'];
-        if (forThisTurn && choicesSent && typeof choicesSent === 'object') picksAsSent[gp.player_index] = choicesSent;
-        if (forThisTurn && raw['callReckoning'] === true && !G.players[gp.player_index]?.conceded)
-          reckoningCalls.add(gp.player_index);
-        const messagesSent = raw['messages'];
-        if (forThisTurn && Array.isArray(messagesSent)) messagesAsSent[gp.player_index] = messagesSent;
-        // CONCEDE. A realm that concedes is out of the game for good — its characters do nothing but
-        // Defend from now on (enforced below every turn, whatever is submitted).
-        if (forThisTurn && raw['concede'] === true) {
-          const conceding = G.players[gp.player_index];
-          if (conceding && !conceding.conceded) {
-            conceding.conceded = true;
-            conceding.concededTurn = expectedTurnToRun;
-            staleOrderWarnings.push(
-              `\u{1F3F3} ${conceding.name} has CONCEDED the game. Its heroes lay down their ambitions and will only defend what they hold from now on.`,
-            ); // logged (public) once the turn's log exists
-          }
-        }
-      }
-      // CRITICAL: reject orders that were stamped for a different turn (stale submissions)
-      if (forTurn !== null && forTurn !== expectedTurnToRun) {
-        const stampedFor: unknown = forTurn; // (the turn the orders name, as they name it: words, a number or any value)
-        staleOrderWarnings.push(
-          `⚠ Ignoring stale orders from ${(G.players[gp.player_index]?.name ?? '') || 'a player'} — submitted for Turn ${String(stampedFor)}, not Turn ${String(expectedTurnToRun)}.`,
-        );
-        return; // skip this player's stale orders entirely
-      }
-      const realmName = (G.players[gp.player_index]?.name ?? '') || 'a player';
-      // What the realm sent for heroes not in its service, set aside (the GM is told, once, below).
-      const notItsOwn: string[] = [];
-      const setAside = (charId: string) => {
-        if (!notItsOwn.includes(charId)) notItsOwn.push(charId);
-      };
-      // The heroes (by id) with an order not in a form the game uses, set aside (the GM is told, once, below).
-      const notInAFormTheGameUses: string[] = [];
-      // (each hero's phases as the realm sent them, a list of anything: written through a view of the same record)
-      const turnOrdersAsSent: Record<string, unknown> = G.turnOrders;
-      Object.entries(ordersObj).forEach(([charId, phaseOrders]) => {
-        if (charId === 'heroOrder') return; // an array, but not a character's phase orders
-        if (!Array.isArray(phaseOrders)) return;
-        const phasesAsSent: readonly unknown[] = phaseOrders;
-        const { phases, anySetAside } = thePhasesWithEachOrderInAFormTheGameUses(phasesAsSent);
-        const noteTheOrdersSetAsideFor = (heroId: string) => {
-          if (anySetAside && !notInAFormTheGameUses.includes(heroId)) notInAFormTheGameUses.push(heroId);
-        };
-        // Handle synthetic RESURRECTION IDs: 'resurrect_HEROID_via_CASTERID_phPH' A player who orders
-        // Resurrect in phase PH may pre-write orders for the hero they intend to raise, exactly as
-        // they can for a hero they intend to hire. These are held as PENDING and are only written
-        // into turnOrders inside the successful white_resurrect branch — never here. That matters: a
-        // corpse can be targeted by more than one player in the same turn, and writing straight to
-        // G.turnOrders[realHeroId] would let a player who LOST the race to raise a body still puppet
-        // that hero for the rest of the turn. Orders are also scoped to phases AFTER the cast, since
-        // the hero is still dead in every phase up to and including it.
-        const resMatch = /^resurrect_(\d+)_via_(\d+)_ph(\d+)$/.exec(charId);
-        if (resMatch) {
-          G._pendingResurrectOrders ??= [];
-          G._pendingResurrectOrders.push({
-            heroId: parseInt(String(resMatch[1])),
-            casterId: parseInt(String(resMatch[2])),
-            castPhase: parseInt(String(resMatch[3])),
-            player: gp.player_index,
-            orders: phases,
-          });
-          noteTheOrdersSetAsideFor(String(parseInt(String(resMatch[1]))));
-          return;
-        }
-        // Handle synthetic hired hero IDs: 'hired_HEROID_via_CHARID_phPH'.
-        // 2026-09-21: these are now held as PENDING and written into turnOrders only inside the
-        // successful `case 'hire'` branch — never here. Previously they were committed to the REAL
-        // hero's turnOrders at ingestion, before any hire was attempted, so a player who LOST the
-        // race (a rival hired the same wandering hero first, or the offer was refused / unaffordable)
-        // still puppeted that hero for the rest of the turn, under the winner's banner. Resurrect and
-        // Charm were given exactly this protection; hire had the identical exposure and none of it.
-        const hiredMatch = /^hired_(\d+)_via_(.+)_ph(\d+)$/.exec(charId); // the hirer may itself be a synthetic (nested-hire) id
-        if (hiredMatch) {
-          G._pendingHireOrders ??= [];
-          G._pendingHireOrders.push({
-            heroId: parseInt(String(hiredMatch[1])),
-            viaId: String(hiredMatch[2]), // the hiring character's id (or a nested synthetic id)
-            plannedPhase: parseInt(String(hiredMatch[3])),
-            player: gp.player_index,
-            orders: phases,
-          });
-          noteTheOrdersSetAsideFor(String(parseInt(String(hiredMatch[1]))));
-          return;
-        }
-        // Handle synthetic CHARM IDs: 'charm_HEROID_via_CASTERID_phPH'. A player who orders Charm on
-        // a wandering hero may pre-write orders for the hero they intend to sway, exactly as for a
-        // hire or a resurrect. Held as PENDING and only written into turnOrders inside the successful
-        // psychic_charm branch — never here — so a failed cast (or a rival charming the same hero
-        // first) leaves no trace.
-        const charmMatch = /^charm_(\d+)_via_(\d+)_ph(\d+)$/.exec(charId);
-        if (charmMatch) {
-          G._pendingCharmOrders ??= [];
-          G._pendingCharmOrders.push({
-            heroId: parseInt(String(charmMatch[1])),
-            casterId: parseInt(String(charmMatch[2])),
-            castPhase: parseInt(String(charmMatch[3])),
-            player: gp.player_index,
-            orders: phases,
-          });
-          noteTheOrdersSetAsideFor(String(parseInt(String(charmMatch[1]))));
-          return;
-        }
-        if (!heroOfTheRealm(G, gp.player_index, charId)) {
-          setAside(charId);
-          return;
-        }
-        turnOrdersAsSent[charId] = phases;
-        noteTheOrdersSetAsideFor(charId);
-      });
-      // a conceded realm's characters ALWAYS hold — override whatever was submitted.
-      theRealmsOf(G).forEach((p, pi) => {
-        if (!p?.conceded) return;
-        (asItsGuardReadsIt(G.characters) ?? [])
-          .filter((c) => c.alive && c.player === pi)
-          .forEach((c) => {
-            G.turnOrders[c.id] = [0, 1, 2, 3, 4].map(() => ({
-              action: 'defend',
-              target: '',
-              extra: '',
-              desc: 'Hold (conceded)',
-            }));
-          });
-      });
-      // Apply encounter plans to characters. The heroes (by id) whose plan held parts the game doesn't offer, set aside
-      // (the GM is told, once, below).
-      const planPartsSetAside: string[] = [];
-      const notePlanPartsSetAsideFor = (heroId: string) => {
-        if (!planPartsSetAside.includes(heroId)) planPartsSetAside.push(heroId);
-      };
-      Object.entries(epObj).forEach(([charId, plan]) => {
-        const syn = /^(?:hired|resurrect|charm)_(\d+)_via_.+_ph\d+$/.exec(charId); // allow synthetic (nested) caster id
-        if (syn) {
-          // 2026-09-21: a plan on a card for a hero not yet in this realm's service is held until the
-          // hire/raise/charm actually lands (see applyPendingSynthPlan). An encounter plan persists
-          // turn to turn, so writing it here let a rival set a hero's combat stance for good.
-          const kept = encounterPlanAsAPlanHasIt(plan);
-          if (!kept) return;
-          const heroId = parseInt(String(syn[1]));
-          G._pendingSynthPlans ??= [];
-          G._pendingSynthPlans.push({ heroId, player: gp.player_index, plan: kept.plan });
-          if (kept.anySetAside) notePlanPartsSetAsideFor(String(heroId));
-          return;
-        }
-        const kept = encounterPlanAsAPlanHasIt(plan);
-        if (!kept) return;
-        const ch = heroOfTheRealm(G, gp.player_index, charId);
-        if (!ch) {
-          setAside(charId);
-          return;
-        }
-        ch.encounterPlan = kept.plan;
-        if (kept.anySetAside) notePlanPartsSetAsideFor(charId);
-      });
-      // Apply royal-succession skill allocations to a newly-crowned heir, then retire the flags.
-      Object.entries(kingSkillsObj).forEach(([charId, allocSent]) => {
-        if (!allocSent) return;
-        const alloc = itOrAnEmptyObject(allocSent);
-        const ch = heroOfTheRealm(G, gp.player_index, charId);
-        if (!ch) {
-          setAside(charId);
-          return;
-        }
-        if (ch._isHeir) {
-          if (alloc['skills']) {
-            const skills = heirsSkillsWithinHisPoints(ch, alloc['skills']);
-            if (skills) ch.skills = skills;
-            else
-              staleOrderWarnings.push(
-                `⚠ Set aside from ${realmName}'s orders: skills for its heir ${ch.name} that are not his crowned skills plus at most ${String(Number(ch._pendingSkillAllocation) || 0)} points (no more than 2 in one skill); he keeps his crowned skills.`,
-              );
-          }
-          // The player may christen their heir and choose the Temper they were raised with.
-          const nm = String(itOrNoWords(alloc['name'])).trim().slice(0, 40);
-          if (nm) ch.name = nm;
-          const temperSent = alloc['temper'];
-          if (temperSent && typeof temperSent === 'string' && TEMPERS_P.includes(temperSent)) ch.temper = temperSent;
-          delete ch._isHeir;
-          delete ch._pendingSkillAllocation;
-        }
-      });
-      if (notItsOwn.length)
-        staleOrderWarnings.push(
-          `⚠ Set aside from ${realmName}'s orders: what it sent for heroes not in its service (${theHeroesNamedAndTheRestCounted(G, notItsOwn)}).`,
-        ); // logged (to the GM alone) once the turn's log exists
-      if (notInAFormTheGameUses.length)
-        staleOrderWarnings.push(
-          `⚠ Set aside from ${realmName}'s orders: orders not in a form the game uses, for heroes ${notInAFormTheGameUses.join(', ')}; each Defends in that phase instead.`,
-        ); // logged (to the GM alone) once the turn's log exists
-      if (planPartsSetAside.length)
-        staleOrderWarnings.push(
-          `⚠ Set aside from ${realmName}'s orders: parts of encounter plans that are not among what the game offers, for heroes ${planPartsSetAside.join(', ')}; each keeps the rest of his plan.`,
-        ); // logged (to the GM alone) once the turn's log exists
+      mergeOneRealmsSubmittedOrdersDeclarationsMessagesAndEncounterPlans(turnContext, gp.player_index, gp.orders);
     });
+}
+
+/** One realm's submitted orders merged into the turn, as the merge's loop hands them (B-17o1), and as the computer
+ *  realms' door hands a computer realm's planned turn (B-17o2): `realmIndex` is the realm's place in the save's list of
+ *  realms (its slot row's player index), `payload` the orders its row holds (JSON text, or parsed), or the door's
+ *  payload. It writes into the six collectors the merge made on `turnContext` (the stale lines, declarations,
+ *  Safe Start's refusals, research picks, Reckoning calls and messages), and into the save: the heroes' orders and
+ *  plans, the orders and plans held for a hero to be hired, raised or charmed, an heir's choices, a concession and the
+ *  order of heroes. */
+export function mergeOneRealmsSubmittedOrdersDeclarationsMessagesAndEncounterPlans(
+  turnContext: TurnContext,
+  realmIndex: number,
+  payload: unknown,
+): void {
+  const { expectedTurnToRun, staleOrderWarnings, safeStartRefused, reckoningCalls } = turnContext;
+  const G: TheStateAsTheTurnsStartWritesIt = turnContext.G;
+  // (each realm's declarations, research picks and messages as it sent them, an object of any fields: written through
+  // a view of the same record)
+  const declarationsAsSent: Record<number, unknown> = turnContext.diploDeclarations;
+  const picksAsSent: Record<number, unknown> = turnContext.discoveryChoicePicks;
+  const messagesAsSent: Record<number, unknown> = turnContext.playerMessages;
+  const raw = theOrdersAsTheRealmSentThem(payload);
+  // Detect new format: {orders:{charId:[phases]}, encounterPlans:{}, forTurn:N} vs old format:
+  // {charId:[phases]}
+  let ordersObj = raw;
+  let epObj: AValueReadByItsFields = {};
+  let kingSkillsObj: AValueReadByItsFields = {};
+  let forTurn: unknown = null;
+  // the player's own arrangement of their heroes in the orders column, sent as an array of
+  // character ids. Stored on the realm so it survives this turn's run and shapes every later
+  // report (buildTurnReport sorts by it). Read BEFORE the format sniff below, because a bare
+  // reorder on an otherwise untouched form is a payload with no meaningful orders in it.
+  const heroOrderSent = raw['heroOrder'];
+  if (Array.isArray(heroOrderSent)) {
+    const itsRealm = G.players[realmIndex];
+    if (itsRealm) {
+      itsRealm.heroOrder = theRealmsOwnLivingHeroesInTheOrderSent(G, realmIndex, heroOrderSent);
+    }
+  }
+  if (raw['orders'] !== undefined && raw['encounterPlans'] !== undefined) {
+    ordersObj = itOrAnEmptyObject(raw['orders']);
+    epObj = itOrAnEmptyObject(raw['encounterPlans']);
+    kingSkillsObj = itOrAnEmptyObject(raw['kingSkills']);
+    forTurn = raw['forTurn'] ?? null;
+    // R-192: orders saved for another turn and sent late keep only their order of heroes (read above): their
+    // declarations, research choices, Reckoning call, messages and concession are refused with their orders.
+    const forThisTurn = forTurn === null || forTurn === expectedTurnToRun;
+    // Diplomacy declarations (king-only, one stance per target). Validated at resolution time
+    // against the encountered set; stored raw here.
+    const diplomacySent = raw['diplomacy'];
+    if (forThisTurn && diplomacySent && typeof diplomacySent === 'object') {
+      // SAFE START (2026-09-29): before the orders for Turn SAFE_START_TURN no Treat or war may be
+      // declared — the declarations are discarded and the realm is told why.
+      if (safeStartLocked(G, expectedTurnToRun)) {
+        const stancesSent: readonly unknown[] = Object.values(diplomacySent);
+        if (stancesSent.some((v) => v === THE_TREAT_DECLARATION || v === THE_DIPLOMACY_LADDER.aWarIsDeclaredAs))
+          safeStartRefused.push(realmIndex);
+      } else declarationsAsSent[realmIndex] = diplomacySent;
+    }
+    // RESEARCH CHOICE: which of each pending pair to keep ({key: discoveryId}).
+    const choicesSent = raw['discoveryChoices'];
+    if (forThisTurn && choicesSent && typeof choicesSent === 'object') picksAsSent[realmIndex] = choicesSent;
+    if (forThisTurn && raw['callReckoning'] === true && !G.players[realmIndex]?.conceded)
+      reckoningCalls.add(realmIndex);
+    const messagesSent = raw['messages'];
+    if (forThisTurn && Array.isArray(messagesSent)) messagesAsSent[realmIndex] = messagesSent;
+    // CONCEDE. A realm that concedes is out of the game for good — its characters do nothing but
+    // Defend from now on (enforced below every turn, whatever is submitted).
+    if (forThisTurn && raw['concede'] === true) {
+      const conceding = G.players[realmIndex];
+      if (conceding && !conceding.conceded) {
+        conceding.conceded = true;
+        conceding.concededTurn = expectedTurnToRun;
+        staleOrderWarnings.push(
+          `\u{1F3F3} ${conceding.name} has CONCEDED the game. Its heroes lay down their ambitions and will only defend what they hold from now on.`,
+        ); // logged (public) once the turn's log exists
+      }
+    }
+  }
+  // CRITICAL: reject orders that were stamped for a different turn (stale submissions)
+  if (forTurn !== null && forTurn !== expectedTurnToRun) {
+    const stampedFor: unknown = forTurn; // (the turn the orders name, as they name it: words, a number or any value)
+    staleOrderWarnings.push(
+      `⚠ Ignoring stale orders from ${(G.players[realmIndex]?.name ?? '') || 'a player'} — submitted for Turn ${String(stampedFor)}, not Turn ${String(expectedTurnToRun)}.`,
+    );
+    return; // skip this player's stale orders entirely
+  }
+  const realmName = (G.players[realmIndex]?.name ?? '') || 'a player';
+  // A computer realm's orders come through the door after the bots' plan (B-17o2): they keep the bots' marks, and
+  // they make no conceded realm hold (a player's orders do, below; a conceded computer realm sends none).
+  const aComputerRealm = turnContext._botPlayerIdx.has(realmIndex);
+  // What the realm sent for heroes not in its service, set aside (the GM is told, once, below).
+  const notItsOwn: string[] = [];
+  const setAside = (charId: string) => {
+    if (!notItsOwn.includes(charId)) notItsOwn.push(charId);
+  };
+  // The heroes (by id) with an order not in a form the game uses, set aside (the GM is told, once, below).
+  const notInAFormTheGameUses: string[] = [];
+  // (each hero's phases as the realm sent them, a list of anything: written through a view of the same record)
+  const turnOrdersAsSent: Record<string, unknown> = G.turnOrders;
+  Object.entries(ordersObj).forEach(([charId, phaseOrders]) => {
+    if (charId === 'heroOrder') return; // an array, but not a character's phase orders
+    if (!Array.isArray(phaseOrders)) return;
+    const phasesAsSent: readonly unknown[] = aComputerRealm ? phaseOrders : theBotsMarksTakenOff(phaseOrders);
+    const { phases, anySetAside } = thePhasesWithEachOrderInAFormTheGameUses(phasesAsSent);
+    const noteTheOrdersSetAsideFor = (heroId: string) => {
+      if (anySetAside && !notInAFormTheGameUses.includes(heroId)) notInAFormTheGameUses.push(heroId);
+    };
+    // Handle synthetic RESURRECTION IDs: 'resurrect_HEROID_via_CASTERID_phPH' A player who orders
+    // Resurrect in phase PH may pre-write orders for the hero they intend to raise, exactly as
+    // they can for a hero they intend to hire. These are held as PENDING and are only written
+    // into turnOrders inside the successful white_resurrect branch — never here. That matters: a
+    // corpse can be targeted by more than one player in the same turn, and writing straight to
+    // G.turnOrders[realHeroId] would let a player who LOST the race to raise a body still puppet
+    // that hero for the rest of the turn. Orders are also scoped to phases AFTER the cast, since
+    // the hero is still dead in every phase up to and including it.
+    const resMatch = /^resurrect_(\d+)_via_(\d+)_ph(\d+)$/.exec(charId);
+    if (resMatch) {
+      G._pendingResurrectOrders ??= [];
+      G._pendingResurrectOrders.push({
+        heroId: parseInt(String(resMatch[1])),
+        casterId: parseInt(String(resMatch[2])),
+        castPhase: parseInt(String(resMatch[3])),
+        player: realmIndex,
+        orders: phases,
+      });
+      noteTheOrdersSetAsideFor(String(parseInt(String(resMatch[1]))));
+      return;
+    }
+    // Handle synthetic hired hero IDs: 'hired_HEROID_via_CHARID_phPH'.
+    // 2026-09-21: these are now held as PENDING and written into turnOrders only inside the
+    // successful `case 'hire'` branch — never here. Previously they were committed to the REAL
+    // hero's turnOrders at ingestion, before any hire was attempted, so a player who LOST the
+    // race (a rival hired the same wandering hero first, or the offer was refused / unaffordable)
+    // still puppeted that hero for the rest of the turn, under the winner's banner. Resurrect and
+    // Charm were given exactly this protection; hire had the identical exposure and none of it.
+    const hiredMatch = /^hired_(\d+)_via_(.+)_ph(\d+)$/.exec(charId); // the hirer may itself be a synthetic (nested-hire) id
+    if (hiredMatch) {
+      G._pendingHireOrders ??= [];
+      G._pendingHireOrders.push({
+        heroId: parseInt(String(hiredMatch[1])),
+        viaId: String(hiredMatch[2]), // the hiring character's id (or a nested synthetic id)
+        plannedPhase: parseInt(String(hiredMatch[3])),
+        player: realmIndex,
+        orders: phases,
+      });
+      noteTheOrdersSetAsideFor(String(parseInt(String(hiredMatch[1]))));
+      return;
+    }
+    // Handle synthetic CHARM IDs: 'charm_HEROID_via_CASTERID_phPH'. A player who orders Charm on
+    // a wandering hero may pre-write orders for the hero they intend to sway, exactly as for a
+    // hire or a resurrect. Held as PENDING and only written into turnOrders inside the successful
+    // psychic_charm branch — never here — so a failed cast (or a rival charming the same hero
+    // first) leaves no trace.
+    const charmMatch = /^charm_(\d+)_via_(\d+)_ph(\d+)$/.exec(charId);
+    if (charmMatch) {
+      G._pendingCharmOrders ??= [];
+      G._pendingCharmOrders.push({
+        heroId: parseInt(String(charmMatch[1])),
+        casterId: parseInt(String(charmMatch[2])),
+        castPhase: parseInt(String(charmMatch[3])),
+        player: realmIndex,
+        orders: phases,
+      });
+      noteTheOrdersSetAsideFor(String(parseInt(String(charmMatch[1]))));
+      return;
+    }
+    if (!heroOfTheRealm(G, realmIndex, charId)) {
+      setAside(charId);
+      return;
+    }
+    turnOrdersAsSent[charId] = phases;
+    noteTheOrdersSetAsideFor(charId);
+  });
+  // a conceded realm's characters ALWAYS hold — override whatever was submitted.
+  theRealmsOf(G).forEach((p, pi) => {
+    if (!p?.conceded || aComputerRealm) return;
+    (asItsGuardReadsIt(G.characters) ?? [])
+      .filter((c) => c.alive && c.player === pi)
+      .forEach((c) => {
+        G.turnOrders[c.id] = [0, 1, 2, 3, 4].map(() => ({
+          action: 'defend',
+          target: '',
+          extra: '',
+          desc: 'Hold (conceded)',
+        }));
+      });
+  });
+  // Apply encounter plans to characters. The heroes (by id) whose plan held parts the game doesn't offer, set aside
+  // (the GM is told, once, below).
+  const planPartsSetAside: string[] = [];
+  const notePlanPartsSetAsideFor = (heroId: string) => {
+    if (!planPartsSetAside.includes(heroId)) planPartsSetAside.push(heroId);
+  };
+  Object.entries(epObj).forEach(([charId, plan]) => {
+    const syn = /^(?:hired|resurrect|charm)_(\d+)_via_.+_ph\d+$/.exec(charId); // allow synthetic (nested) caster id
+    if (syn) {
+      // 2026-09-21: a plan on a card for a hero not yet in this realm's service is held until the
+      // hire/raise/charm actually lands (see applyPendingSynthPlan). An encounter plan persists
+      // turn to turn, so writing it here let a rival set a hero's combat stance for good.
+      const kept = encounterPlanAsAPlanHasIt(plan);
+      if (!kept) return;
+      const heroId = parseInt(String(syn[1]));
+      G._pendingSynthPlans ??= [];
+      G._pendingSynthPlans.push({ heroId, player: realmIndex, plan: kept.plan });
+      if (kept.anySetAside) notePlanPartsSetAsideFor(String(heroId));
+      return;
+    }
+    const kept = encounterPlanAsAPlanHasIt(plan, aComputerRealm);
+    if (!kept) return;
+    const ch = heroOfTheRealm(G, realmIndex, charId);
+    if (!ch) {
+      setAside(charId);
+      return;
+    }
+    ch.encounterPlan = kept.plan;
+    if (kept.anySetAside) notePlanPartsSetAsideFor(charId);
+  });
+  // Apply royal-succession skill allocations to a newly-crowned heir, then retire the flags.
+  Object.entries(kingSkillsObj).forEach(([charId, allocSent]) => {
+    if (!allocSent) return;
+    const alloc = itOrAnEmptyObject(allocSent);
+    const ch = heroOfTheRealm(G, realmIndex, charId);
+    if (!ch) {
+      setAside(charId);
+      return;
+    }
+    if (ch._isHeir) {
+      if (alloc['skills']) {
+        const skills = heirsSkillsWithinHisPoints(ch, alloc['skills']);
+        if (skills) ch.skills = skills;
+        else
+          staleOrderWarnings.push(
+            `⚠ Set aside from ${realmName}'s orders: skills for its heir ${ch.name} that are not his crowned skills plus at most ${String(Number(ch._pendingSkillAllocation) || 0)} points (no more than 2 in one skill); he keeps his crowned skills.`,
+          );
+      }
+      // The player may christen their heir and choose the Temper they were raised with.
+      const nm = String(itOrNoWords(alloc['name'])).trim().slice(0, 40);
+      if (nm) ch.name = nm;
+      const temperSent = alloc['temper'];
+      if (temperSent && typeof temperSent === 'string' && TEMPERS_P.includes(temperSent)) ch.temper = temperSent;
+      delete ch._isHeir;
+      delete ch._pendingSkillAllocation;
+    }
+  });
+  if (notItsOwn.length)
+    staleOrderWarnings.push(
+      `⚠ Set aside from ${realmName}'s orders: what it sent for heroes not in its service (${theHeroesNamedAndTheRestCounted(G, notItsOwn)}).`,
+    ); // logged (to the GM alone) once the turn's log exists
+  if (notInAFormTheGameUses.length)
+    staleOrderWarnings.push(
+      `⚠ Set aside from ${realmName}'s orders: orders not in a form the game uses, for heroes ${notInAFormTheGameUses.join(', ')}; each Defends in that phase instead.`,
+    ); // logged (to the GM alone) once the turn's log exists
+  if (planPartsSetAside.length)
+    staleOrderWarnings.push(
+      `⚠ Set aside from ${realmName}'s orders: parts of encounter plans that are not among what the game offers, for heroes ${planPartsSetAside.join(', ')}; each keeps the rest of his plan.`,
+    ); // logged (to the GM alone) once the turn's log exists
 }

@@ -117,7 +117,7 @@ makes of that gold from its version's weights file.
   It leaves out what Early Winter's wages add (the Druid's half, the war spoils, the upkeep discoveries, the
   Host-Leader's cut: KD-432), and the bots' tax income (`botTaxIncome`) is the provinces' bare tax (KD-433): no
   stage agrees with either, so each keeps its own code until its fix.
-- **What the bot says:** `THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION`
+- **What the bot says:** the weights file, `THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION`
   (`src/engine/bots/the-weights-of-the-bots-first-version-what-a-unit-of-each-kind-of-result-is-worth.ts`), keyed by
   the kind of result, never by the effect. Its `gold` holds the ledger's numbers, each named for what it weighs: the
   enemy host that puts a realm on a war footing, the share of the income its wages may take then and the chest it
@@ -155,9 +155,19 @@ makes of that gold from its version's weights file.
 - **Weights by alignment** (B-17ac, BOT-W3): `THE_OVERLAY_OF_EACH_ALIGNMENT_ON_THE_BOTS_FIRST_VERSIONS_WEIGHTS`, in the
   same file, holds an overlay for each alignment: for any kind, any of its names, a number that takes the version's
   place for a realm of that alignment (its shape the schema's `TheOverlayOfAnAlignmentOnABotVersionsWeightsSchema`).
-  Every overlay is empty, so every alignment reads the version's numbers. A reader with a realm at hand asks
-  `theWeightsOfThisKindABotOfThisAlignmentReads(kind, alignment)`; a table built at load, or a reader with no realm,
-  reads the version's own. An alignment's own number is a change of the bots' play (the balance matrix).
+  Every overlay is empty, so every alignment reads the version's numbers. An alignment's own number is a change of
+  the bots' play (the balance matrix).
+- **The weights a realm's seat plays** (B-17ad1, BOT-L1): a bot never reads the weights file itself. It reads
+  `THE_WEIGHTS_OF_THE_SEAT_IN_PLAY` (each kind a live view: `const theX = THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.kind` stays
+  live) or, with a realm at hand, `theWeightsOfThisKindARealmOfThisAlignmentReadsInTheSeatInPlay(kind, alignment)`, from
+  `src/engine/bots/the-weights-each-bot-realms-seat-plays-read-live-the-newest-when-no-seat-is-set.ts`. Each pass's loop
+  over the bot realms is `eachBotRealmPlansInItsSeat(realms, plan)` (one realm's call: `whileThisRealmsSeatPlays`), so
+  each realm reads its seat's weights; a read outside a realm's plan, or with no seat set, reads the newest weights.
+  A new weight is read where it is used, never into a module-level constant (a named number is a function, a named
+  table a getter): a copy taken at load keeps the newest weights whatever the seat, and
+  `tests/static/the-bots-read-their-weights-only-through-the-seat-in-play-never-a-copy-taken-at-load.test.ts` fails on
+  one. The seats are set only around a turn, from `resolveTurn`'s seats, which only the league's set-up hands it
+  ([the balance matrix](the-balance-matrix.md#a-weights-file-a-seat-b-17ad2)); a live game sets none.
 
 ## The tests
 

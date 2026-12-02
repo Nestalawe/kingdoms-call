@@ -14,6 +14,7 @@ import {
   botDiplomacyTreatsAndWarsByAlignmentTheGrudgeAndAReckoningClaim,
   theBotsRememberEachHumanRealmsWarOnThemOnceTheyHaveDeclared,
 } from './bots/bot-diplomacy-treats-and-wars-by-alignment-the-grudge-and-a-reckoning-claim.ts';
+import { everyComputerRealmsOrdersThroughThePlayerPortalsDoor } from './bots/the-computer-realms-orders-through-the-player-portals-door.ts';
 import { botRealmsPlanTheTurnConcessionsMovementMusterEconomyActionsSpringOrdersHygieneAndTheReckoning } from './bots/bot-realms-plan-the-turn-concessions-movement-muster-economy-actions-hygiene-the-reckoning-and-the-duel-forecast.ts';
 import { perkTier, snapshotHeldItems } from './titles/perks.ts';
 import { telRealmSnapshot } from './turn/log-line-helpers.ts';
@@ -46,6 +47,10 @@ import {
   diplomacyResolutionOverturesPeaceAlliancesWarAndWarFrontWarnings,
   victoryTheReckoningEliminationConcessionAndTheAnnouncement,
 } from './turn/diplomacy-resolution-and-victory-the-reckoning-elimination-concession-and-the-announcement.ts';
+import {
+  theSeatsOfTheBotRealmsFromWhatTheLeagueHands,
+  whileTheseSeatsArePlayedAndEveryBotRealmThatPlansHasOne,
+} from './bots/the-weights-each-bot-realms-seat-plays-read-live-the-newest-when-no-seat-is-set.ts';
 import { newTurnCounterKingSuccessionSummonsAndSpellsEndAndTheGrandDesigns } from './turn/new-turn-counter-king-succession-summons-and-spells-end-and-the-grand-designs.ts';
 import { newTurnWarAcademyInformantsDivineResurrectionGravesMercenariesWanderersAndTheFinalReconcile } from './turn/new-turn-war-academy-informants-divine-resurrection-graves-mercenaries-wanderers-and-the-final-reconcile.ts';
 import {
@@ -64,6 +69,11 @@ import {
 //   expectedTurnToRun the turn being run (the games row's turn, which the save checks)
 //   seed              the turn's seed, a 32-bit integer (kcRngStream reads 0 as 1); none (the tests' turns): the dice
 //                     in use (kcRng, src/engine/rng.ts), as a test fixes them
+//   seatsOfTheBotRealms
+//                     the league's set-up only (B-17ad2): each bot realm's index and the weights its seat plays (a
+//                     weights file and its alignments' overlays, as plain data, checked to the weights' schema), in force
+//                     while the turn resolves, never saved; given, every bot realm that plans must have one. A live
+//                     game gives none: every bot realm plays the newest weights (A15)
 // Returns {state, log, spyStealthAndInvisibilityStampedForTheReports, whatTheReportsRead,
 // whereTheSaveDiffersFromThisBuildsSchema}:
 //   state             the world after the turn, as JSON: what the shell saves (with its two turn-mode stamps added)
@@ -87,7 +97,10 @@ export function resolveTurn(
   freshPlayers: TheGamesSlotRow[],
   expectedTurnToRun: number,
   seed?: number | null,
+  seatsOfTheBotRealms?: unknown,
 ) {
+  // ── THE SEATS (B-17ad2) ── checked before anything is read, and set while the turn resolves only.
+  const theSeats = theSeatsOfTheBotRealmsFromWhatTheLeagueHands(seatsOfTheBotRealms);
   // ── THE TURN'S DICE (P1-08m, 2026-10-20) ── given a seed, the turn plays on dice of its own: kcRngStream(seed), made
   // once, lent (kcRng.use) for the turn and again for the Spy-stealth step, whose rolls carry on from the turn's. The
   // dice in use before are given back after each, also when it throws, so nothing else the page runs between them (the
@@ -103,7 +116,9 @@ export function resolveTurn(
       kcRng.use(was);
     }
   };
-  return onTheTurnsDice(() => {
+  const onTheTurnsDiceInItsSeats = <TheResult>(fn: () => TheResult): TheResult =>
+    whileTheseSeatsArePlayedAndEveryBotRealmThatPlansHasOne(theSeats, () => onTheTurnsDice(fn));
+  return onTheTurnsDiceInItsSeats(() => {
     let whatTheSavesUpgradeFound: WhatTheSavesUpgradeFound;
     let G: GameState;
     try {
@@ -178,14 +193,16 @@ export function resolveTurn(
     // ── BOT DECISIONS + default-to-Defend ── run here, after every helper const in this block is initialised
     // (the hunters' duel forecast needs autoEncounterPlan / NPC_SPELL_BY_SCHOOL / resolvePersonalCombat).
     // 2c. BOT DECISIONS (Phase 3a) — bots write their own movement orders into G.turnOrders, using
-    // the start-of-turn world state, before the default-to-Defend pass fills the rest. Bots submit no
-    // orders through the portal, so this is where their turn is decided. Movement only for now
+    // the start-of-turn world state, before the default-to-Defend pass fills the rest. This is where
+    // their turn is decided; then each sends it through the player portal's door (B-17o2, below). Movement only for now
     // (expansion); economy/actions/spells and enemy-target/battle AI are staged (3b/3c/4). Sept 2026
     // (hunter tactics): a Monte-Carlo duel forecast for the bot hunters, built on the engine's own
     // personal-combat resolver. Both fighters are deep-cloned with off-roster ids (so skill gains, HP
     // loss, item transfers and mercy flags land on the clones, never the real records) and fight `n`
     // times.
     botRealmsPlanTheTurnConcessionsMovementMusterEconomyActionsSpringOrdersHygieneAndTheReckoning(turnContext);
+    // B-17o2: each computer realm that hasn't conceded sends what it planned through the player portal's door
+    everyComputerRealmsOrdersThroughThePlayerPortalsDoor(turnContext);
 
     missingOrdersDefaultToDefendTheOrdersRecordAndTheWarFrontsAtTheStart(turnContext);
     for (let ph = 0; ph < 5; ph++) {

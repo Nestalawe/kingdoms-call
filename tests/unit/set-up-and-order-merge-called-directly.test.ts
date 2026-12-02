@@ -39,7 +39,10 @@
 // orders, holds none and sets no plan, one for the turn run or with none does, a conceded realm's living heroes hold
 // once a row of orders read comes at or after its concession, one sent for another turn refused, concessions told
 // before refusals; declarations taken unless Safe Start holds, under it a realm refused exactly when it offers a Treat
-// or declares war, declarations that aren't a table never read. Planted faults: in the PR (P1-08k7)
+// or declares war, declarations that aren't a table never read. The merge's one-realm step
+// (`mergeOneRealmsSubmittedOrdersDeclarationsMessagesAndEncounterPlans`, B-17o1), called directly with a staged payload:
+// one realm's orders write that realm's orders, plan, declarations and messages and nothing for another realm; stale
+// orders from a realm the save doesn't have are told as "a player"'s. Planted faults: in the PR (P1-08k7)
 import fc from 'fast-check';
 import { describe, expect, test, vi, type MockInstance } from 'vitest';
 import {
@@ -127,6 +130,57 @@ describe.each(DIRECT_CASES)('%s, the two stages called directly', (_, cases) => 
     const { got, want } = must(c.merged, 'a direct check')(mergeCase(b, s), s);
     expect(got).toEqual(want);
   });
+});
+
+// ── One realm's orders, merged by the step the merge's loop calls (B-17o1) ───────────────────────────────────────
+const mergeOneRealm = theSetUp.mergeOneRealmsSubmittedOrdersDeclarationsMessagesAndEncounterPlans as Fn;
+const THE_SIX_COLLECTORS = [
+  'staleOrderWarnings',
+  'diploDeclarations',
+  'safeStartRefused',
+  'discoveryChoicePicks',
+  'reckoningCalls',
+  'playerMessages',
+];
+test('the one-realm step, handed one realm’s staged orders, writes that realm’s orders, plan and declarations and nothing for another realm', () => {
+  const b = fresh();
+  const mine = realmHero(b, 1);
+  const theirs = realmHero(b, 2);
+  setUp(b.tc);
+  given(b, rowsOf(b, {}));
+  const payload = {
+    orders: { [mine.id]: plan(order('rest')) },
+    encounterPlans: { [mine.id]: { tactics: ['FL'] } },
+    diplomacy: { 2: 'enemy' },
+    messages: [{ to: 'all', text: 'Well met' }],
+    forTurn: b.G.turn,
+  };
+  mergeOneRealm(b.tc, 1, JSON.stringify(payload));
+  expect(ordersOf(b.G, mine)).toEqual(['rest', 'rest', 'rest', 'rest', 'rest']);
+  expect(mine['encounterPlan']).toEqual({ tactics: ['FL'] });
+  expect(ordersOf(b.G, theirs)).toEqual([null, null, null, null, null]);
+  expect(theirs['encounterPlan'] ?? null).toBeNull();
+  expect(THE_SIX_COLLECTORS.map((k) => collected(merged(b), k))).toEqual([
+    [],
+    { 1: { 2: 'enemy' } },
+    [],
+    {},
+    [],
+    { 1: [{ to: 'all', text: 'Well met' }] },
+  ]);
+});
+
+test('the one-realm step, handed stale orders from a realm the save doesn’t have, tells them as “a player”’s and writes nothing', () => {
+  const b = fresh();
+  const h = realmHero(b, 1);
+  setUp(b.tc);
+  given(b, rowsOf(b, {}));
+  const payload = { orders: { [h.id]: plan(order('rest')) }, encounterPlans: {}, forTurn: b.G.turn + 1 };
+  mergeOneRealm(b.tc, 7, JSON.stringify(payload));
+  expect(ordersOf(b.G, h)).toEqual([null, null, null, null, null]);
+  expect(collected(merged(b), 'staleOrderWarnings')).toEqual([
+    `⚠ Ignoring stale orders from a player — submitted for Turn ${String(b.G.turn + 1)}, not Turn ${String(b.G.turn)}.`,
+  ]);
 });
 
 // ── What they call, and where resolveTurn calls them ─────────────────────────────────────────────────────────────

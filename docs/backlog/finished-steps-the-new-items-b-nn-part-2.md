@@ -15,3 +15,15 @@ B-17's rows from B-17au on; its first rows are in
 - B-17j2: #947 The bots weigh a province by their own realm's map (a scout's target, a war's prize, a far strike, a slayer's lessons and a spy's capital, as the realm last saw them)
 - B-17h2: #948 The bots plan their turn from their realm's diplomacy as it stood when the turn began
 - B-17av: #951 A computer realm that holds the Loremaster weighs a met rival by the discoveries it sees
+- B-17aw: #953 B-17's Runs C and D come next, before the rulings; the machinery's answers into their homes
+- B-17aq: #954 The bots' Call to Arms threshold becomes a weight
+- B-17ad1: #957 Each computer realm reads the weights its seat plays
+- B-17ad2: #958 The league's set-up can seat a weights file per computer realm
+- B-17ax: #959 The test games record each computer realm's win, score and survival
+- B-17ae: #960 The league: an old and a new bot version played seat for seat
+- B-17af: #961 The league's report: better, no different or worse
+- B-17ag: #962 The competence bar: each alignment's bots held to the maintainers' figures
+- B-17ah: #963 The tuning tool: a better weights file proposed with its league report
+- B-17ay: #964 The Good computer realms' weights, tuned and judged by the league: no different, so unchanged
+- B-17o1: #965 The merge of one realm's orders becomes one step
+- B-17o2: #966 The computer realms' orders go through the player portal's door

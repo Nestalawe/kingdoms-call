@@ -4,7 +4,7 @@
 // the-realms-orders.ts). The merge reads the ten fields below. The balance matrix's scripted realm sends all ten, as the
 // portal sends them (P1-15e2: tools/balance/the-orders-the-player-portal-sends.ts, held to the portal by a page test),
 // and every payload it sent parses; the six after the first four are optional, as an older page and the merge's reads
-// allow. A bot sends nothing.
+// allow. A computer realm sends the same payload, with the bots' extension (below).
 // The merge also reads an older form (the heroes' orders alone, with no encounterPlans), which no page sends now.
 //
 // Objects are z.object, so a type has exactly the keys named; the tests parse strictly (tests/lib/strict-schema.ts).
@@ -77,3 +77,31 @@ export const OrdersARealmSubmitsSchema = z.object({
   heroOrder: z.array(z.string()).optional(),
 });
 export type OrdersARealmSubmits = z.infer<typeof OrdersARealmSubmitsSchema>;
+
+// ── The orders a computer realm submits (B-17o2): the portal's payload, plus the bots' extension ────
+// A computer realm's planned turn goes through the same merge as a player's (src/engine/bots/the-computer-realms-
+// orders-through-the-player-portals-door.ts makes it). What the order form can't say travels beside it, named, and the
+// merge keeps it only on a computer realm's payload: on a Search, the hit points the hero must keep and the rumour's
+// bands the search waits on; on a plan, that its duel stance is the bots' own judgement (kept by the engine's auto
+// plan) and that its tactics are a thief's steal-and-flee. A computer realm's plan sends only the fields its hero's
+// plan holds (the form always fills all three), and a realm that declared nothing sends no declarations.
+
+/** The bots' marks on a phase's order: a Search's least hit points, and the rumour's band it waits on (and the lower
+ *  band he takes at full health, with the hit points that needs). */
+export const TheBotsMarksOnAnOrderSchema = z.object({
+  _botMinHp: z.number().optional(),
+  _botIfRumour: z.number().optional(),
+  _botIfRumourLow: z.number().optional(),
+  _botIfRumourLowHp: z.number().optional(),
+});
+/** The bots' marks on a plan: the duel stance is the bots' own; the tactics are a thief's steal-and-flee. */
+export const TheBotsMarksOnAPlanSchema = z.object({
+  _botStance: z.boolean().optional(),
+  _botTactics: z.boolean().optional(),
+});
+export const TheOrdersAComputerRealmSubmitsSchema = OrdersARealmSubmitsSchema.extend({
+  orders: z.record(z.string(), z.array(PhaseOrderSchema.extend(TheBotsMarksOnAnOrderSchema.shape))),
+  encounterPlans: z.record(z.string(), EncounterPlanSchema.partial().extend(TheBotsMarksOnAPlanSchema.shape)),
+  diplomacy: z.record(z.string(), z.string()).optional(),
+});
+export type TheOrdersAComputerRealmSubmits = z.infer<typeof TheOrdersAComputerRealmSubmitsSchema>;

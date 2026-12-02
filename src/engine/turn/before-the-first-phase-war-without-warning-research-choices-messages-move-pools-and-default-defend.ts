@@ -5,6 +5,7 @@ import { homeProvinceIdFor } from '../grand-design.ts';
 import { RETIRED_DISCOVERY_IDS } from '../heroes/skills-and-hp.ts';
 import { grantMithrilToDwarves } from '../personal-combat/helpers.ts';
 import { botResearchPick } from '../bots/missions.ts';
+import { whileThisRealmsSeatPlays } from '../bots/the-weights-each-bot-realms-seat-plays-read-live-the-newest-when-no-seat-is-set.ts';
 import { TITLES_PUBLIC_FROM_TURN, TITLE_PERKS_ENABLED } from '../titles/perks.ts';
 import { computeMinorTitles, computeStandings } from '../titles/reckoning.ts';
 import { telOrdersFor } from './log-line-helpers.ts';
@@ -106,7 +107,8 @@ export function relationsReadyAndLastTurnsResearchChoicesSettledWithTheBotsOwnPi
       discoveryChoicePicks[pi] = picks;
       // (the bots' pick, which may be none: written through a view of the same record)
       const picksAsWritten: Record<string, unknown> = picks;
-      if (picks[pc.key] == null) picksAsWritten[pc.key] = botResearchPick(G, pi, pc.options);
+      if (picks[pc.key] == null)
+        picksAsWritten[pc.key] = whileThisRealmsSeatPlays(pi, () => botResearchPick(G, pi, pc.options));
     });
   });
   // ── RESEARCH CHOICE: settle last turn's pairs before anything else happens this turn ──
@@ -227,18 +229,7 @@ export function warWithoutWarningTitlesHeldSafeStartAndStaleOrderLinesGmRemovals
       system: true,
     });
   });
-  if (staleOrderWarnings.length > 0) {
-    staleOrderWarnings.forEach((w) => {
-      emit(turnContext, {
-        type: 'system',
-        fact: { kind: "a line the order merge held until the turn's log was ready", words: w },
-        audience: { actor: -1, realms: [], seen: w.startsWith('\u{1F3F3}') ? 'world' : undefined },
-        hero: THE_HERO_WHOSE_ORDER_IS_RESOLVING,
-        phase: THE_PHASE_THE_LINE_IS_WRITTEN_IN,
-        system: true,
-      });
-    });
-  }
+  theLinesTheOrderMergeHeldLogged(turnContext, staleOrderWarnings);
 
   // ── GM-REMOVED REALMS (2026-09-26, Toby item 4) ── The GM can take a player out of a game at any
   // stage; the realm concedes there and then (in game_state) and its seat at the table is deleted.
@@ -478,6 +469,22 @@ export function movePoolsPerTurnTrackersEspionageResetsAndTheSaveSweepsBeforeThe
         _cap._blessWardPct = 100;
       }
     }
+  });
+}
+
+/** The lines the order merge held until the turn's log was ready, logged in the order held: to the GM alone, but a
+ *  concession's (🏳), which the world sees. Called once the log is ready, and by the computer realms' door (B-17o2) for
+ *  what the merge set aside from their orders. */
+export function theLinesTheOrderMergeHeldLogged(turnContext: TurnContext, lines: readonly string[]): void {
+  lines.forEach((w) => {
+    emit(turnContext, {
+      type: 'system',
+      fact: { kind: "a line the order merge held until the turn's log was ready", words: w },
+      audience: { actor: -1, realms: [], seen: w.startsWith('\u{1F3F3}') ? 'world' : undefined },
+      hero: THE_HERO_WHOSE_ORDER_IS_RESOLVING,
+      phase: THE_PHASE_THE_LINE_IS_WRITTEN_IN,
+      system: true,
+    });
   });
 }
 

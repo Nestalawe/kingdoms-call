@@ -18,7 +18,7 @@ import { autoEncounterPlan, pcCharCombatant } from '../personal-combat/speed-enc
 import { resolvePersonalCombat } from '../personal-combat/resolve-personal-combat.ts';
 import { asItsGuardReadsIt } from '../rules-on-plain-values/a-guarded-value-read-as-it-is-and-a-skill-held-above-nothing.ts';
 import { aCopyMadeThroughJson } from '../rules-on-plain-values/a-copy-made-through-json-and-typed-as-its-original.ts';
-import { THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION } from './the-weights-of-the-bots-first-version-what-a-unit-of-each-kind-of-result-is-worth.ts';
+import { THE_WEIGHTS_OF_THE_SEAT_IN_PLAY } from './the-weights-each-bot-realms-seat-plays-read-live-the-newest-when-no-seat-is-set.ts';
 import type { CharacterId } from '../../schemas/ids-of-provinces-heroes-and-realms.ts';
 import type { Character } from '../../schemas/saved-game-state.ts';
 import type { TurnContext } from '../turn/context.ts';
@@ -132,7 +132,7 @@ export function botHuntersDuelForecastFoughtOnCopiesOfBothHeroes(
     let win = 0,
       felled = 0;
     const rounds =
-      (n ?? 0) || THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.duel.theFightsFoughtOnCopiesToForecastADuelWhenNoCountIsAsked;
+      (n ?? 0) || THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.duel.theFightsFoughtOnCopiesToForecastADuelWhenNoCountIsAsked;
     for (let i = 0; i < rounds; i++) {
       const a = aCopyMadeThroughJson(hunter),
         b = aCopyMadeThroughJson(quarry);

@@ -26,7 +26,7 @@ import {
   botMapAsKnown,
 } from './intel.ts';
 import { botCanBeatGuardian, botFillOrders, botPathLenAny } from './spellcraft.ts';
-import { THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION } from './the-weights-of-the-bots-first-version-what-a-unit-of-each-kind-of-result-is-worth.ts';
+import { THE_WEIGHTS_OF_THE_SEAT_IN_PLAY } from './the-weights-each-bot-realms-seat-plays-read-live-the-newest-when-no-seat-is-set.ts';
 import { botDefenceNeed, botEnemyIntel, botIsValuable } from './strategy.ts';
 import { asItsGuardReadsIt } from '../rules-on-plain-values/a-guarded-value-read-as-it-is-and-a-skill-held-above-nothing.ts';
 import type { PhaseOrder } from '../../schemas/orders-a-realm-submits.ts';
@@ -109,48 +109,105 @@ function theTargetedProvince(G: GameState, id: number): Province {
 // decided before this is consulted (botDiplomacyTreatsAndWarsByAlignmentTheGrudgeAndAReckoningClaim).
 // Tuning 2026-09-29b (Toby: "I still want bloody games") — chosen over 32 fuzz games of 6 bots × 20 turns
 // against the old war-on-contact rule: realm battles ≈ the same (38 vs 38 a game), realms eliminated
-// 17 vs 12, ~7 standing wars a game at mid-game. Each number is a weight of the bots' first version, by name: `war`, `warPowers`, `warBarAndPrize` and `warAssaults`.
-const thePowers = THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.warPowers;
-const theBarAndPrize = THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.warBarAndPrize;
-const theAssaults = THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.warAssaults;
+// 17 vs 12, ~7 standing wars a game at mid-game. Each number is a weight of the seat in play, by name: `war`, `warPowers`, `warBarAndPrize` and `warAssaults`.
+const thePowers = THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.warPowers;
+const theBarAndPrize = THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.warBarAndPrize;
+const theAssaults = THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.warAssaults;
 
 export const BOT_WAR = {
-  base: THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.war.theBarTheRealmsStrengthAgainstARivalsMustClearForWar,
-  floor: THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.war.theLowestTheBarForWarFalls,
-  farStep: THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.war.whatEachStepOfAlignmentBeyondTheSecondTakesOffTheBar,
-  dark: THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.war.whatARealmWhoseAlignmentDeclaresWarWithoutWarningTakesOffTheBar,
-  expand: THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.war.whatARealmStillExpandingIntoFreeLandAddsToTheBar,
-  stallFree: THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.war.theTurnsGainingNoLandAfterWhichARealmNoLongerExpandsFirst,
-  oppStep: THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.war.whatEachOpportunityTakesOffTheBar,
-  oppCap: THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.war.theMostTheOpportunitiesTakeOffTheBar,
-  peaceRatio: THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.war.theShareOfTheRivalsStrengthBelowWhichARealmAtWarSuesForPeace,
-  peaceLosses: THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.war.theBattlesLostLatelyAtWhichARealmAtWarSuesForPeace,
-  minWarTurns: THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.war.theTurnsAWarIsKeptBeforePeaceIsWeighed,
-  peaceCooldown: THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.war.theTurnsAPeaceIsKeptBeforeWarIsWeighedAgain,
-  allyWeight: THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.war.theShareOfAnAllysStrengthCountedOnItsSide,
-  burden: THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.war.theShareOfEachOtherFoesStrengthTakenOffTheRealmsOwn,
-  knowTurns: THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.war.theTurnsARivalsHostCountsInItsStrength,
-  newsTurns: THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.war.theTurnsTheNewsOfABattleIsKept,
-  landUnit: THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.war.theStrengthARivalsHostsCountAtLeastForEachOfItsLandProvinces,
-  farFromHome: THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.war.theProvincesFromItsCapitalAtWhichARivalsHostIsFarFromHome,
-  // what the king's temper adds to the bar, by the temper's name: the bots' first version's weights' `temper`
-  temper: {
-    Berserk: THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.temper.whatABerserkKingAddsToTheBarForWar,
-    Brave: THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.temper.whatABraveKingAddsToTheBarForWar,
-    Cautious: THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.temper.whatACautiousKingAddsToTheBarForWar,
-    Cowardly: THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.temper.whatACowardlyKingAddsToTheBarForWar,
+  get base() {
+    return THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.war.theBarTheRealmsStrengthAgainstARivalsMustClearForWar;
   },
-  grudgeYield: THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.war.theTimesTheRealmsStrengthAtWhichAGrudgeYields,
-  grudgeRecall: THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.war.theTimesTheRealmsStrengthAtWhichAGrudgeComesBack, // a grudge yields when the human is far stronger than we are, and returns when it is less so
-  prizeHops: THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.war.theProvincesFromTheRealmAPrizeMayLie, // a prize may lie on our border or one province beyond it
-  losingRatio: THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.war.theShareOfAFoesStrengthBelowWhichTheRealmStartsNoNewWar, // no new war while any foe is much stronger than our own
-  noPrizeMult: THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.war.theTimesTheBarAWarWithNoPrizeInReachMustClear, // with no prize in reach, war still if the ratio clears the bar by a wider margin
-  acceptRatio: THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.war.theShareOfTheRivalsStrengthBelowWhichARealmAcceptsItsPeace,
-  acceptNoPrize:
-    THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.war
-      .theShareOfTheRivalsStrengthBelowWhichARealmWithNoPrizeInReachAcceptsItsPeace,
+  get floor() {
+    return THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.war.theLowestTheBarForWarFalls;
+  },
+  get farStep() {
+    return THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.war.whatEachStepOfAlignmentBeyondTheSecondTakesOffTheBar;
+  },
+  get dark() {
+    return THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.war.whatARealmWhoseAlignmentDeclaresWarWithoutWarningTakesOffTheBar;
+  },
+  get expand() {
+    return THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.war.whatARealmStillExpandingIntoFreeLandAddsToTheBar;
+  },
+  get stallFree() {
+    return THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.war.theTurnsGainingNoLandAfterWhichARealmNoLongerExpandsFirst;
+  },
+  get oppStep() {
+    return THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.war.whatEachOpportunityTakesOffTheBar;
+  },
+  get oppCap() {
+    return THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.war.theMostTheOpportunitiesTakeOffTheBar;
+  },
+  get peaceRatio() {
+    return THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.war.theShareOfTheRivalsStrengthBelowWhichARealmAtWarSuesForPeace;
+  },
+  get peaceLosses() {
+    return THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.war.theBattlesLostLatelyAtWhichARealmAtWarSuesForPeace;
+  },
+  get minWarTurns() {
+    return THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.war.theTurnsAWarIsKeptBeforePeaceIsWeighed;
+  },
+  get peaceCooldown() {
+    return THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.war.theTurnsAPeaceIsKeptBeforeWarIsWeighedAgain;
+  },
+  get allyWeight() {
+    return THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.war.theShareOfAnAllysStrengthCountedOnItsSide;
+  },
+  get burden() {
+    return THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.war.theShareOfEachOtherFoesStrengthTakenOffTheRealmsOwn;
+  },
+  get knowTurns() {
+    return THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.war.theTurnsARivalsHostCountsInItsStrength;
+  },
+  get landUnit() {
+    return THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.war.theStrengthARivalsHostsCountAtLeastForEachOfItsLandProvinces;
+  },
+  get farFromHome() {
+    return THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.war.theProvincesFromItsCapitalAtWhichARivalsHostIsFarFromHome;
+  },
+  // what the king's temper adds to the bar, by the temper's name: the weights of the seat in play, `temper`
+  temper: {
+    get Berserk() {
+      return THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.temper.whatABerserkKingAddsToTheBarForWar;
+    },
+    get Brave() {
+      return THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.temper.whatABraveKingAddsToTheBarForWar;
+    },
+    get Cautious() {
+      return THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.temper.whatACautiousKingAddsToTheBarForWar;
+    },
+    get Cowardly() {
+      return THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.temper.whatACowardlyKingAddsToTheBarForWar;
+    },
+  },
+  get grudgeYield() {
+    return THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.war.theTimesTheRealmsStrengthAtWhichAGrudgeYields;
+  },
+  get grudgeRecall() {
+    return THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.war.theTimesTheRealmsStrengthAtWhichAGrudgeComesBack;
+  }, // a grudge yields when the human is far stronger than we are, and returns when it is less so
+  get prizeHops() {
+    return THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.war.theProvincesFromTheRealmAPrizeMayLie;
+  }, // a prize may lie on our border or one province beyond it
+  get losingRatio() {
+    return THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.war.theShareOfAFoesStrengthBelowWhichTheRealmStartsNoNewWar;
+  }, // no new war while any foe is much stronger than our own
+  get noPrizeMult() {
+    return THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.war.theTimesTheBarAWarWithNoPrizeInReachMustClear;
+  }, // with no prize in reach, war still if the ratio clears the bar by a wider margin
+  get acceptRatio() {
+    return THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.war.theShareOfTheRivalsStrengthBelowWhichARealmAcceptsItsPeace;
+  },
+  get acceptNoPrize() {
+    return THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.war
+      .theShareOfTheRivalsStrengthBelowWhichARealmWithNoPrizeInReachAcceptsItsPeace;
+  },
 }; // accept a rival's peace below these ratios (and below the bar)
 // Battles between two realms, kept a few turns so bots can read recent fortunes (GM creditBattle).
+/** The world keeps the news of a battle between two realms this many turns: the rule (KD-585), which the bots read, not a
+ *  weight of theirs. */
+export const THE_TURNS_THE_WORLD_KEEPS_THE_NEWS_OF_A_BATTLE_BETWEEN_TWO_REALMS = 4;
 export function noteRealmBattle(
   G: GameState,
   provId: number | null,
@@ -162,7 +219,9 @@ export function noteRealmBattle(
 ) {
   const t = G.turn || 0;
   const H = theNewsHolder(G);
-  const kept = (H._battleNews ?? []).filter((x) => x && t - x.t <= BOT_WAR.newsTurns);
+  const kept = (H._battleNews ?? []).filter(
+    (x) => x && t - x.t <= THE_TURNS_THE_WORLD_KEEPS_THE_NEWS_OF_A_BATTLE_BETWEEN_TWO_REALMS,
+  );
   H._battleNews = kept;
   kept.push({ t, p: provId, a: atk, d: def, w: won ? 1 : 0, al: Number(atkLost) || 0, dl: Number(defLost) || 0 });
 }
@@ -402,7 +461,7 @@ export function botWarAssess(
   let wins = 0,
     losses = 0;
   (theNewsHolder(G)._battleNews ?? []).forEach((x) => {
-    if (!x || turn - x.t > BOT_WAR.newsTurns) return;
+    if (!x || turn - x.t > THE_TURNS_THE_WORLD_KEEPS_THE_NEWS_OF_A_BATTLE_BETWEEN_TWO_REALMS) return;
     if (x.a === pi && x.d === j) {
       if (x.w) wins++;
       else losses++;

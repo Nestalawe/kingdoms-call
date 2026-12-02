@@ -7,6 +7,11 @@ import { baseOf } from './stats.ts';
 import {
   ABILITY_STAND_IN,
   ABILITY_USED,
+  ABILITY_USED_AT_ALL,
+  HOLDS_LAND_AT_TURN,
+  STILL_IN_THE_GAME_AT_TURN,
+  THE_RECKONINGS_SCORE,
+  WON_THE_GAME,
   CASTS_LEFT_UNUSED,
   ROOM_UNDER_THE_CAST_LIMITS,
   GOLD_UNSPENT,
@@ -70,6 +75,17 @@ function theBotsBaseLabel(base: string): string | undefined {
   const after = (start: string) => (base.startsWith(start) ? base.slice(start.length) : null);
   const order = after(ORDERS_GIVEN);
   if (order) return `Orders given of the kind "${order}", per realm a game`;
+  const usedAtAll = after(ABILITY_USED_AT_ALL);
+  if (usedAtAll) return `Realms that used ${anAbilityInWords(usedAtAll)} at all in the game`;
+  if (base === WON_THE_GAME) return 'Realms that won the game (none wins a game not ended by turn 30)';
+  if (base === THE_RECKONINGS_SCORE)
+    return "The Reckoning's score on the final standings, per realm of a game that ended";
+  const landAt = after(HOLDS_LAND_AT_TURN);
+  if (landAt)
+    return `Realms still holding land (a province not sea) at turn ${landAt} (or the game's last turn, if sooner)`;
+  const inAt = after(STILL_IN_THE_GAME_AT_TURN);
+  if (inAt)
+    return `Realms still in the game (a province or a living character, not conceded) at turn ${inAt} (or the game's last turn, if sooner)`;
   const used = after(ABILITY_USED);
   if (used) return `Uses of ${anAbilityInWords(used)}, per realm a game`;
   const standIn = after(ABILITY_STAND_IN);
@@ -139,6 +155,11 @@ const SLICES: Readonly<Record<string, (value: string) => string | undefined>> = 
   // The bots' statistics (B-17d): 'bots: casts left unused | by alignment: Divine'.
   'by alignment': (v) => `of the ${v} realms`,
   'by race': (v) => `of the ${v} realms`,
+  // The bots' results (B-17ax): 'bots: won the game | by alignment and mode: Divine, hostile'.
+  'by alignment and mode': (v) => {
+    const m = /^(.+), (normal|hostile)$/.exec(v);
+    return m ? `of the ${String(m[1])} realms, with ${String(m[2])} bots` : undefined;
+  },
   // 'game: ended | by: the Reckoning': the share of the games that ended, ended this way.
   by: (v) => `by ${v}`,
 };

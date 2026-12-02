@@ -9,6 +9,7 @@ import { metaPatch } from './turn-mode.ts';
 import { writeTurnTelemetry } from './hall-of-fame.ts';
 import { computeNextDeadline } from './turn-mode.ts';
 import { resolveTurn } from '../../engine/run-turn.ts';
+import { THE_NAME_THE_LEAGUE_HANDS_THE_PAGE_THE_SEATS_UNDER } from './the-name-the-league-hands-the-page-the-seats-under.ts';
 import {
   whatTheSavesCheckFoundInWords,
   whyTheSavesCheckStoppedTheTurnInWords,
@@ -37,6 +38,14 @@ interface WhatTheTurnIsRunWith {
 interface TheMessageOfTheRun {
   innerHTML: KcSafeHtml | string;
 }
+/** The seats the page holds, taken only as plain data: an object whose prototype is the plain object's, or none;
+ *  anything else is no seats. */
+function theSeatsAsPlainData(handed: unknown): object | undefined {
+  if (typeof handed !== 'object' || handed === null) return undefined;
+  const itsPrototype: unknown = Object.getPrototypeOf(handed);
+  return itsPrototype === Object.prototype || itsPrototype === null ? handed : undefined;
+}
+
 /** The world as the turn left it, as the shell reads it to save it (parsed from the words resolveTurn hands back). */
 type TheWorldAsTheShellSavesIt = Pick<GameState, 'turn' | 'maxTurns' | 'gameOver'> & {
   readonly maxTurnsHardStop?: unknown;
@@ -217,7 +226,14 @@ export async function runTurn(optsHanded?: WhatTheTurnIsRunWith | null) {
     // await, and nothing else the page runs meanwhile (another game's turn, the watcher) draws from them. The reports
     // draw no dice (P1-12b2). runTurn returns the seed.
     seed = Math.floor(kcRng() * 2 ** 32) || 1;
-    const resolved = resolveTurn(freshGame.game_state, realmsLoaded, expectedTurnToRun, seed);
+    // The seats (B-17ad2): only the league's set-up hands the page each bot realm's weights, under
+    // THE_NAME_THE_LEAGUE_HANDS_THE_PAGE_THE_SEATS_UNDER, as a test hands it its database; a live page has none, so the
+    // shell calls resolveTurn as before and its bots play the newest weights. Only plain data is taken.
+    const theSeats = theSeatsAsPlainData(Reflect.get(globalThis, THE_NAME_THE_LEAGUE_HANDS_THE_PAGE_THE_SEATS_UNDER));
+    const resolved =
+      theSeats === undefined
+        ? resolveTurn(freshGame.game_state, realmsLoaded, expectedTurnToRun, seed)
+        : resolveTurn(freshGame.game_state, realmsLoaded, expectedTurnToRun, seed, theSeats);
 
     // 9. Save updated game state
     msg.innerHTML = kcHtml`<div class="msg-info">⏳ Saving game state…</div>`;

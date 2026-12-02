@@ -54,7 +54,7 @@ export function playEveryRealm(spec: GameSpec, src?: string): ReportsResult {
     const stateBefore = state;
     const before = JSON.parse(state) as SavedState & { turn: number };
     if (before.gameOver) break;
-    const played = sc.play(state, JSON.parse(slotRowsJsonOf(spec, state, before.turn)) as unknown[]);
+    const played = sc.play(state, JSON.parse(slotRowsJsonOf(spec, state, before.turn)) as unknown[], spec.seats);
     state = stampedAsTheShellSaves(JSON.stringify(played.S2));
     const after = JSON.parse(state) as SavedState;
     const realms = Object.keys(played.reports)

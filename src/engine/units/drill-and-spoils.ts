@@ -5,9 +5,11 @@ import {
   doesARealmsRaceTakeTheSpoilsOfABattleWonAttacking,
   theFactorTheGiftsOfItsRealmsRaceQuickenACompanysDrillBy,
 } from '../rules/the-registry-of-the-race-gifts.ts';
+import { doARealmsDiscoveriesWeightTheLinesBehindTheFront } from '../rules/the-registry-of-discovery-effects.ts';
+import { battleFrontWidth, battleLineTotal } from '../battle/lines.ts';
+import { unitBaseStrength } from '../rules-on-plain-values/unit-types-and-base-strength.ts';
 import { SEA_TYPES_GEN } from '../world/tables.ts';
 import { armyUnitName } from '../dice-and-army-names.ts';
-import { botBattleForce } from '../bots/intel.ts';
 import { narrate } from '../turn/events-and-their-audiences.ts';
 import { neutralDefBand } from '../rules-on-plain-values/the-garrison-band-a-neutral-provinces-tax-deals-its-defenders-in.ts';
 import { asItsGuardReadsIt } from '../rules-on-plain-values/a-guarded-value-read-as-it-is-and-a-skill-held-above-nothing.ts';
@@ -148,11 +150,28 @@ export function resyncNeutralDefenders(
   return true;
 }
 
+/** The strength of a host with no commander and no realm on the battle grid, as the world's making weighs a neutral
+ *  province's mix (KD-585: the rule's own score, never the bots' estimate or their weights): each company's base
+ *  strength and quality (with no realm or leader, its kin and a race's gifts add nothing), placed on the grid of the
+ *  ground's front (archers behind the line, riders on the flanks, spare companies behind), no realm's discoveries
+ *  weighting its lines. The bots' estimate (botBattleForce, bots/intel.ts) gives the same for a host with
+ *  no commander and no owner. */
+function theStrengthOfAHostWithNoCommanderAndNoRealmOnTheBattleGrid(
+  armies: readonly { readonly type: string; readonly quality?: string | undefined; readonly race: string | null }[],
+  terrain: string,
+): number {
+  // (each row holds its company, so the grid places it by its type)
+  const rows = armies.map((a) => ({ a, base: unitBaseStrength(a) }));
+  return battleLineTotal(rows, battleFrontWidth(terrain), doARealmsDiscoveriesWeightTheLinesBehindTheFront(null), {
+    terrain,
+    tac: 0,
+  });
+}
 // 2026-10-13 (Toby, item 13): a neutral province's starting army is the MOST EFFECTIVE mix of the
 // units it offers, not a random draw. Every mix of `slots` units (repeats allowed) from the
-// province's own land types (no garrisons, no ships) is scored with botBattleForce — the battle
-// estimate the bots use for a neutral province: each unit's base strength and quality on the battle
-// grid (front width of the terrain, archers behind the line, riders on the flanks, spare units
+// province's own land types (no garrisons, no ships) is scored with the strength of a host with no
+// commander and no realm on the battle grid (above): each unit's base strength and quality on the
+// battle grid (front width of the terrain, archers behind the line, riders on the flanks, spare units
 // behind). Unit-by-terrain multipliers live inside runTurn and are not in the score. `quals` are the
 // slots' qualities, kept as they were dealt. Ties keep the first mix in the province's own type
 // order. Draws no dice. Returns the list of types, one per slot, or null when there is nothing to
@@ -170,14 +189,13 @@ export function bestNeutralMix(
   const theQualities = quals ?? [];
   const n = theQualities.length;
   if (types.length < 2 || !n) return null;
-  const G = { players: [], turn: -1 };
   let best: string[] | null = null,
     bestF = -1;
   const pick: string[] = [];
   const walk = (from: number) => {
     if (pick.length === n) {
       const armies = pick.map((t, i) => ({ type: t, quality: theQualities[i], race }));
-      const f = botBattleForce(G, null, armies, terrain, { defending: true });
+      const f = theStrengthOfAHostWithNoCommanderAndNoRealmOnTheBattleGrid(armies, terrain);
       if (f > bestF + 1e-9) {
         bestF = f;
         best = pick.slice();

@@ -63,21 +63,21 @@ import {
 } from './intel.ts';
 import { BOT_SPECIALIST_SKILLS } from './specialist-skills.ts';
 import {
-  THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION,
-  theWeightsOfThisKindABotOfThisAlignmentReads,
-} from './the-weights-of-the-bots-first-version-what-a-unit-of-each-kind-of-result-is-worth.ts';
+  THE_WEIGHTS_OF_THE_SEAT_IN_PLAY,
+  theWeightsOfThisKindARealmOfThisAlignmentReadsInTheSeatInPlay,
+} from './the-weights-each-bot-realms-seat-plays-read-live-the-newest-when-no-seat-is-set.ts';
 import type { ABotRealmsLedger, ABotRealmsRoles, ABotRealmsSpending, TheBotLedgersTally } from './intel.ts';
 import type { Army, Character, GameState, Grave, Province, ProvinceFeature } from '../../schemas/saved-game-state.ts';
 import { aCopyMadeThroughJson } from '../rules-on-plain-values/a-copy-made-through-json-and-typed-as-its-original.ts';
 import { asItsGuardReadsIt } from '../rules-on-plain-values/a-guarded-value-read-as-it-is-and-a-skill-held-above-nothing.ts';
 
-const theGeneralship = THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.strategyGeneralship;
-const theRoles = THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.strategyRoles;
-const theRecruiting = THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.strategyRecruiting;
-const theMusters = THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.strategyHostsAndMusters;
-const thePractice = THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.strategyPractice;
-const theReach = THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.strategyReach;
-const theLairRating = THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.strategyLairRating;
+const theGeneralship = THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.strategyGeneralship;
+const theRoles = THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.strategyRoles;
+const theRecruiting = THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.strategyRecruiting;
+const theMusters = THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.strategyHostsAndMusters;
+const thePractice = THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.strategyPractice;
+const theReach = THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.strategyReach;
+const theLairRating = THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.strategyLairRating;
 
 // Its types (plan P1-10b41): each parameter typed as wide as the body's guards, so each guard stays; the ledger's and
 // the roles' shapes are bots/intel.ts', beside the turn's cache that holds them.
@@ -434,7 +434,7 @@ export function botLedger(G: GameState, pi: number): ABotRealmsLedger {
   // sustainable army ceiling toward the whole of its income; in peacetime it keeps the tuned cap + a small
   // chest.
   // What a gold is worth to this bot version: its weights file's (B-06h), the numbers as they were.
-  const W = theWeightsOfThisKindABotOfThisAlignmentReads('gold', G.players[pi]?.alignment);
+  const W = theWeightsOfThisKindARealmOfThisAlignmentReadsInTheSeatInPlay('gold', G.players[pi]?.alignment);
   const warFooting = botAtWar(G, pi) || botMaxEnemyStack(G, pi) > W.theMostUnitsOfAnEnemyHostThatLeaveTheRealmAtPeace;
   const effCapFrac = warFooting ? W.theShareOfTheIncomeTheWagesMayTakeOnAWarFooting : T.upkeepCapFrac; // Sept 2026 (review II A1): at war the whole income is wages
   const reserve = warFooting
@@ -469,7 +469,7 @@ export function botLedger(G: GameState, pi: number): ABotRealmsLedger {
     const nSl = (asItsGuardReadsIt(G.characters) ?? []).filter(
       (c) => asItsGuardReadsIt(c) && c.alive && c.player === pi && c._botRole === 'slayer',
     ).length;
-    L.rumourFund = Math.max(0, Math.min(Math.max(0, budget), nSl * BOT_RUMOUR_FUND_PER_SLAYER));
+    L.rumourFund = Math.max(0, Math.min(Math.max(0, budget), nSl * BOT_RUMOUR_FUND_PER_SLAYER()));
     L.budget -= L.rumourFund;
   }
   // 2026-09-29 (Toby): WAR CHEST — for every host of ours in CONTACT (botInContact) 10g is held back, up to
@@ -536,10 +536,10 @@ export function botLedger(G: GameState, pi: number): ABotRealmsLedger {
       );
     const full = L.upkeepCap;
     L.nav = adm
-      ? { cap: Math.max(BOT_NAV_CAP_MIN, Math.floor(full * BOT_NAV_CAP_FRAC)), upkeep: _wage(adm), id: adm.id }
+      ? { cap: Math.max(BOT_NAV_CAP_MIN(), Math.floor(full * BOT_NAV_CAP_FRAC())), upkeep: _wage(adm), id: adm.id }
       : null;
     L.air = sky
-      ? { cap: Math.max(BOT_AIR_CAP_MIN, Math.floor(full * BOT_AIR_CAP_FRAC)), upkeep: _wage(sky), id: sky.id }
+      ? { cap: Math.max(BOT_AIR_CAP_MIN(), Math.floor(full * BOT_AIR_CAP_FRAC())), upkeep: _wage(sky), id: sky.id }
       : null;
     const { nav, air } = L;
     L.upkeepCap = Math.max(0, full - (nav ? nav.cap : 0) - (air ? air.cap : 0));
@@ -551,12 +551,13 @@ export function botLedger(G: GameState, pi: number): ABotRealmsLedger {
   cache.ledger[pi] = L;
   return L;
 }
-// 2026-09-28: see botLedger. Each is the bots' first version's weights' `gold` (B-17s), by name.
-export const BOT_NAV_CAP_FRAC =
-    THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.gold.theShareOfTheWageCeilingTheAdmiralsFleetMayTake,
-  BOT_AIR_CAP_FRAC = THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.gold.theShareOfTheWageCeilingTheSkyGeneralsHostMayTake,
-  BOT_NAV_CAP_MIN = THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.gold.theLeastWagesTheAdmiralsFleetMayTake,
-  BOT_AIR_CAP_MIN = THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.gold.theLeastWagesTheSkyGeneralsHostMayTake;
+// 2026-09-28: see botLedger. Each is the weights of the seat in play, `gold` (B-17s), by name.
+export const BOT_NAV_CAP_FRAC = (): number =>
+    THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.gold.theShareOfTheWageCeilingTheAdmiralsFleetMayTake,
+  BOT_AIR_CAP_FRAC = (): number =>
+    THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.gold.theShareOfTheWageCeilingTheSkyGeneralsHostMayTake,
+  BOT_NAV_CAP_MIN = (): number => THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.gold.theLeastWagesTheAdmiralsFleetMayTake,
+  BOT_AIR_CAP_MIN = (): number => THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.gold.theLeastWagesTheSkyGeneralsHostMayTake;
 // A recruit's price comes out of the chest and its wage onto the upkeep (the price the Recruit Armies order
 // charges, thePriceTheRecruitOrderChargesForACompany, can be less than the wage; a hero's hire is one sum for both).
 export function botCanAfford(L: ABotRealmsSpending, thePrice: number, theWage: number = thePrice) {
@@ -882,7 +883,7 @@ export function botHeroCap(G: GameState, pi: number) {
   const pl = (asItsGuardReadsIt(G.players) ?? [])[pi];
   // a realm whose wanderers ask the narrowest wages wants the widest court (P1-19bb8: the bots' weight)
   const theWidestCourtWantsMore = doesARealmOfThisAlignmentHireItsDearestWandererForTheLeast(pl?.alignment)
-    ? theWeightsOfThisKindABotOfThisAlignmentReads('alignmentAbility', pl?.alignment)
+    ? theWeightsOfThisKindARealmOfThisAlignmentReadsInTheSeatInPlay('alignmentAbility', pl?.alignment)
         .theHeroesMoreARealmWhoseDearestWandererAsksTheLeastWants
     : 0;
   return (
@@ -1110,17 +1111,27 @@ const whatTheBotsCountAsAMarch: ReadonlySet<string> = new Set([
   THE_HERO_ORDERS.forced_march.key,
   THE_HERO_ORDERS.lightning_advance.key,
 ]);
-// Each number is the bots' first version's weights' `springPass` (B-17s), by name.
+// Each number is the weights of the seat in play, `springPass` (B-17s), by name.
 export const BOT_P1 = {
-  retreatRatio:
-    THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.springPass.theStrengthAgainstTheFoeBelowWhichAHostInContactFallsBack,
-  fleeRatio:
-    THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.springPass.theStrengthAgainstTheFoeBelowWhichAHostWhoseFoeNoFloodPinsFlees,
-  levyCap: THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.springPass.theFactorTheEmergencyLevyRaisesTheWageCeilingBy,
-  levyWages:
-    THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.springPass.theLeastWagesTheEmergencyLevyRaisesTheCeilingAboveWhatTheRealmPays,
-  chestPerHost: THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.springPass.theGoldTheWarChestHoldsForEachHostInContact,
-  chestShare: THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.springPass.theMostShareOfTheFreeTreasuryTheWarChestHolds,
+  get retreatRatio() {
+    return THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.springPass.theStrengthAgainstTheFoeBelowWhichAHostInContactFallsBack;
+  },
+  get fleeRatio() {
+    return THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.springPass.theStrengthAgainstTheFoeBelowWhichAHostWhoseFoeNoFloodPinsFlees;
+  },
+  get levyCap() {
+    return THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.springPass.theFactorTheEmergencyLevyRaisesTheWageCeilingBy;
+  },
+  get levyWages() {
+    return THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.springPass
+      .theLeastWagesTheEmergencyLevyRaisesTheCeilingAboveWhatTheRealmPays;
+  },
+  get chestPerHost() {
+    return THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.springPass.theGoldTheWarChestHoldsForEachHostInContact;
+  },
+  get chestShare() {
+    return THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.springPass.theMostShareOfTheFreeTreasuryTheWarChestHolds;
+  },
   strike: new Set([
     theNameOfTheSpell('flood'),
     theNameOfTheSpell('plague'),
@@ -1700,9 +1711,9 @@ export function botRumourFor(
   if ((G.turn || 0) - r.turn > theReach.theTurnsALairsRumourOddsHoldForTheHeroWhoAskedIt) return null;
   if (asItsGuardReadsIt(r.rating) != null && botLairRating(c) < r.rating) return null;
   if (
-    BOT_LAIR_REASK_GAIN > 0 &&
+    BOT_LAIR_REASK_GAIN() > 0 &&
     asItsGuardReadsIt(r.rating) != null &&
-    botLairRating(c) >= r.rating + BOT_LAIR_REASK_GAIN
+    botLairRating(c) >= r.rating + BOT_LAIR_REASK_GAIN()
   )
     return null;
   return r;
@@ -1720,17 +1731,17 @@ export function botLairRating(c: Character): number {
     (asItsGuardReadsIt(c.items) ?? []).length
   );
 }
-// The bots' first version's weights' `lair` (B-17s).
-export const BOT_RUMOUR_FUND_PER_SLAYER =
-  THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.lair.theGoldSetAsideForEachSlayersRumours;
+// The weights of the seat in play, `lair` (B-17s).
+export const BOT_RUMOUR_FUND_PER_SLAYER = (): number =>
+  THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.lair.theGoldSetAsideForEachSlayersRumours;
 // 2026-09-29 tuning knobs (defaults = previous behaviour): BOT_LAIR_GO_BAND_HI is the rumour band that sends a hero
 // into a Moderate-or-higher lair (BOT_LAIR_GO_BAND stays the Weak one); BOT_LAIR_REASK_GAIN > 0 lets a hero re-ask a
 // lair once his botLairRating has risen that much since he was told (0 = off: he waits out the rumour's turns). Both are
-// the bots' first version's weights' `lair` (B-17r).
-export const BOT_LAIR_GO_BAND_HI =
-    THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.lair.theRumourBandThatSendsAHeroIntoAStrongerLair,
-  BOT_LAIR_REASK_GAIN: ATuningKnob =
-    THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.lair.theRiseInHisRatingAfterWhichAHeroAsksALairsRumourAgain; // 2026-09-29 (Toby, study C4): re-ask once his rating has risen enough
+// the weights of the seat in play, `lair` (B-17r).
+export const BOT_LAIR_GO_BAND_HI = (): number =>
+    THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.lair.theRumourBandThatSendsAHeroIntoAStrongerLair,
+  BOT_LAIR_REASK_GAIN = (): ATuningKnob =>
+    THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.lair.theRiseInHisRatingAfterWhichAHeroAsksALairsRumourAgain; // 2026-09-29 (Toby, study C4): re-ask once his rating has risen enough
 // Admirals and flying generals (bots/missions.ts's NAVAL DOCTRINE and FLYING GENERAL).
 export function botCoastalPorts(G: GameState, pi: number) {
   return (asItsGuardReadsIt(G.world.provinces) ?? []).filter(
@@ -1780,7 +1791,7 @@ export function botAssumedChar(G: GameState, pi: number, e: Character) {
   if (!k) {
     c.items = [];
   }
-  c.hp = c.maxHp = THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.rivalsSkills.theHitPointsTheBotsAssumeOfARivalsHero;
+  c.hp = c.maxHp = THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.rivalsSkills.theHitPointsTheBotsAssumeOfARivalsHero;
   c.temper = '';
   delete c.encounterPlan;
   if (!botSeesChar(G, pi, e)) {

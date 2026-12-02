@@ -210,8 +210,8 @@ played, so the abilities' figures are left out of that comparison.
 **Reading it.** `npm run balance` prints its answer after the games; the balance report ends with a section, "The
 bots' choices, by alignment and race", from the branch's bot games: its answer in game terms first (the abilities used
 and those never used, by name, the least used of each alignment, the stand-ins and those not countable yet, then
-each realm's orders, drops, idle phases, unused casts and gold), then three tables in folds (each ability, for its
-alignment's realms; the other figures by alignment; by race), each column with its games. Their change against the
+each realm's orders, drops, idle phases, unused casts and gold), then four tables in folds (each ability, for its
+alignment's realms; the results, below; the other figures by alignment; by race), each column with its games. Their change against the
 base is judged where any slice's is, in "The slices that moved". Its limits:
 - a slice never reaches the overall answer, and none of these is a headline figure;
 - hundreds of slices are judged at the usual bar, so a few look like a change by chance: read a single one as a hint;
@@ -235,9 +235,34 @@ games, with its required scenario, held to the same; it passes whether or not th
 stays. Not with `--only`, nor with
 `KC_SITE` (it reads the vm half's count). The bots' section names each entry under "what isn't measured yet".
 
-The bots' group as a whole is added or retired when no game of one side has any of it: no game differs by it, and the
-report names how many (`theStatisticsOnlyOneSideHas`), so the pull request that added it read "no change". Within the
-group nothing is added or retired: a kind that appears in, or goes from, every game is a change, judged.
+**Each bot realm's results** (B-17ax, for BOT-L3 and A1): `theBotsResultsOfAGame` reads the game's end (`gameOver`'s
+`winner` and `standings`) and each turn's rows: won the game [0/1] (a game not ended by turn 30 has no winner), the
+Reckoning's score (none if unended), and at turns 10 and 20 (the last turn if sooner) still in the game, by the
+elimination rule (a province or a living character, not conceded), and still holding land (not sea). From the count by
+key: each ability used at all [0/1] a realm, so two realms of one alignment count apart. Each is sliced by alignment,
+by race and `| by alignment and mode: Divine, hostile`. The page's telemetry gives the rows; a game in the vm writes
+none, so `theRowsOfAStateAsTheResultsReadThem(state, turn)` builds them from each turn's state.
+The section's answer gives the win share by alignment and the games no one won.
+
+Two groups, the bots' results and the bots' other figures, are each added or retired as a whole when no game of one
+side has any of it: no game differs by it, and the report names how many (`theStatisticsOnlyOneSideHas`), so the pull
+requests that added them read "no change". Within a group nothing is added or retired: a kind that appears in, or goes
+from, every game is a change, judged.
+
+## A weights file a seat (B-17ad2)
+
+A game can seat each bot realm on a weights file of its own (BOT-L1): the league's set-up does (B-17ae); no matrix game
+does, so every bot realm plays the newest weights. A `GameSpec`'s `seats` (`matrix.ts`) give each bot realm's index its
+`weights` (the whole file, `TheWeightsOfABotVersionSchema`) and, if any, its `overlays` (each alignment's, by the
+overlay's schema), as plain data. The vm half (`every-realm.ts`) hands them to each turn's `resolveTurn`; the page half
+(`play.ts`) puts them on the GM page under `THE_NAME_THE_LEAGUE_HANDS_THE_PAGE_THE_SEATS_UNDER`
+(`src/ui/gm/the-name-the-league-hands-the-page-the-seats-under.ts`), and the turn's shell hands them on, as plain data
+only. Before it reads the save, `resolveTurn` refuses a seat whose file lacks a weight, holds a name the newest weights
+file lacks or a number that isn't finite, or whose overlay isn't under an alignment's name. So an older weights file
+that no longer fits the newest version's names is refused: the league compares files that fit the version it runs, and
+filling in or carrying over an older file is B-17ad3's. Given seats, a bot realm that plans with none stops the turn. A read outside any realm's plan (the hunting rumours' lair rating, KD-585's open part) takes the
+newest weights; so does the game's set-up (the league deals the alignments itself). Nothing is saved (A3); a live game
+hands no seats (A15).
 
 ## What the games don't reach, and the proof tools
 

@@ -52,7 +52,8 @@ interface ABotRealmsSetup {
 
 // ══ BOT PLAYERS — Phase 1: existence & identity ════
 // GM-controlled bot realms. Phase 1 generates a bot's identity and persists its row; bots do NOT
-// act yet (they submit no orders, so runTurn defaults their characters to Defend). A bot is marked
+// act yet (they had no orders then, so runTurn defaulted their characters to Defend; today they plan each turn and
+// send it through the player portal's door, B-17o2). A bot is marked
 // by an `isBot:true` flag INSIDE its game_players.turn_report JSON — no Supabase column is required
 // (an unknown insert column would be rejected). Bot rows have user_id === null.
 // A game's slot as the turn hands it (any value: a bot's has no user, and its report says so).
@@ -183,7 +184,7 @@ export function pickBotAlignmentBalanced(
   for (const a of pool) {
     let cost = 0;
     humanAligns.forEach((ha, h) => {
-      const friendly = alignDistP(a, ha) <= BOT_ALLY_ALIGN_DIST;
+      const friendly = alignDistP(a, ha) <= BOT_ALLY_ALIGN_DIST();
       cost += friendly ? (friends[h] ?? 0) : (foes[h] ?? 0);
     });
     cost += (takenCounts[a] ?? 0) * THE_BOTS_REALMS.theCostOfEachRealmOfAnAlignmentInPlay; // mild preference for an alignment not yet in play
@@ -216,7 +217,7 @@ export function generateBotSetups(
   for (let i = 0; i < count; i++) {
     const alignment = pickBotAlignmentBalanced(takenCounts, humanAligns, friends, foes);
     humanAligns.forEach((ha, h) => {
-      if (alignDistP(alignment, ha) <= BOT_ALLY_ALIGN_DIST) friends[h] = Number(friends[h]) + 1;
+      if (alignDistP(alignment, ha) <= BOT_ALLY_ALIGN_DIST()) friends[h] = Number(friends[h]) + 1;
       else foes[h] = Number(foes[h]) + 1;
     });
     takenCounts[alignment] = (takenCounts[alignment] ?? 0) + 1;
