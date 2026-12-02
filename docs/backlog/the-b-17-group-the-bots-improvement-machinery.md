@@ -20,8 +20,8 @@ redesign. Its plan (27 November) is in B-17a's pull request, #868; its decisions
   Next, before the rulings and the known defects, Runs C and D, until the machinery works end to end: the known
   defects wait, and a row that meets one reports it, unless it can't be built without it (a maintainer's answer of
   2 December). Runs C and D are two runs: one overnight (KD-585, B-17ax to B-17ay, the loop), then one by
-  day (B-17o2 to B-17ai, the door and the outside opponents; B-17o1 is done); B-17al and B-17am are done by hand
-  in a session with a maintainer; BOT-D and B-17an come after the tranche (a maintainer's answer of 2 December).
+  day (B-17aj to B-17ai, the outside opponents; the door, B-17o1 and B-17o2, is done); B-17al and B-17am are
+  done by hand in a session with a maintainer; BOT-D and B-17an come after the tranche (a maintainer's answer of 2 December).
 - **Each alignment ability's bot valuation lives in the bots,** in one table keyed by the ability (BOT-V5): content
   holds rules only.
 - **BOT-S3's exceptions:** a set-up ability counts as used when the world is made with it; the Neutral mercenary
@@ -73,7 +73,6 @@ B-17am by hand.
 
 | Id | What | Impact | Outcome | Size | Maintainer ✓ | Status | PR | Why here |
 |---|---|---|---|---|---|---|---|---|
-| B-17o2 | The bots' orders go through the player portal's door (BOT-V2): a typed adapter after the bots' plan, with the bots' own extension for what the order form can't say, so no game changes (a maintainer's answer of 2 December). `refactor-only`. After B-17o1 | The maintainers: one door for a bot's, a player's and Claude's orders | The ground for the redesign | Small | – | ⬜ | | After B-17o1 |
 | B-17aj | The tool for Claude's turns (BOT-C1, C6): a seeded, synthetic game; for a realm and a turn, its report, its view and the orders its form offers. A tool | The maintainers: Claude can read a bot realm's turn; unblocks B-17ak1 | The ground for the redesign | Small | – | ⬜ | | After B-17o2: Claude's tools, needed by B-17ai |
 | B-17ak1 | The tool reads an orders file (BOT-C2): checks it as the order form would, refuses an order with its reason, and plays the turn. A tool | The maintainers: Claude's orders played through the same checks as a player's | The ground for the redesign | Small | – | ⬜ | | After B-17aj |
 | B-17ak2 | The recording (BOT-C5): each turn's orders kept beside the seed; a committed recording replays exactly (its test). A tool | The maintainers: a Claude-played game kept and replayed without Claude | The ground for the redesign | Small | – | ⬜ | | After B-17ak1 |

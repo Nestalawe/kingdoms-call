@@ -25,6 +25,9 @@ Search a name to find its file. In order:
    - `movePoolsPerTurnTrackersEspionageResetsAndTheSaveSweepsBeforeTheBotsPlan`;
    - the bots' plan, between the move pools and the default to Defend:
      `botRealmsPlanTheTurnConcessionsMovementMusterEconomyActionsSpringOrdersHygieneAndTheReckoning` (eight passes);
+   - the door (`engine/bots/the-computer-realms-orders-…`, B-17o2): `everyComputerRealmsOrdersThroughThePlayerPortalsDoor`
+     hands each computer realm's planned turn that hasn't conceded, as the portal's payload with the bots' extension,
+     to the one-realm step, and logs what it sets aside;
    - `missingOrdersDefaultToDefendTheOrdersRecordAndTheWarFrontsAtTheStart` (every empty phase Defend, the record of
      orders, the war fronts at the start).
 4. **The phase loop**, five phases (`engine/turn/phase-stages-…`). The loop keeps the phase, where each hero stood as

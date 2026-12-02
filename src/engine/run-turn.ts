@@ -193,8 +193,8 @@ export function resolveTurn(
     // ── BOT DECISIONS + default-to-Defend ── run here, after every helper const in this block is initialised
     // (the hunters' duel forecast needs autoEncounterPlan / NPC_SPELL_BY_SCHOOL / resolvePersonalCombat).
     // 2c. BOT DECISIONS (Phase 3a) — bots write their own movement orders into G.turnOrders, using
-    // the start-of-turn world state, before the default-to-Defend pass fills the rest. Bots submit no
-    // orders through the portal, so this is where their turn is decided. Movement only for now
+    // the start-of-turn world state, before the default-to-Defend pass fills the rest. This is where
+    // their turn is decided; then each sends it through the player portal's door (B-17o2, below). Movement only for now
     // (expansion); economy/actions/spells and enemy-target/battle AI are staged (3b/3c/4). Sept 2026
     // (hunter tactics): a Monte-Carlo duel forecast for the bot hunters, built on the engine's own
     // personal-combat resolver. Both fighters are deep-cloned with off-roster ids (so skill gains, HP

@@ -4,7 +4,7 @@
 // the-realms-orders.ts). The merge reads the ten fields below. The balance matrix's scripted realm sends all ten, as the
 // portal sends them (P1-15e2: tools/balance/the-orders-the-player-portal-sends.ts, held to the portal by a page test),
 // and every payload it sent parses; the six after the first four are optional, as an older page and the merge's reads
-// allow. A bot sends nothing.
+// allow. A computer realm sends the same payload, with the bots' extension (below).
 // The merge also reads an older form (the heroes' orders alone, with no encounterPlans), which no page sends now.
 //
 // Objects are z.object, so a type has exactly the keys named; the tests parse strictly (tests/lib/strict-schema.ts).

@@ -26,3 +26,4 @@ B-17's rows from B-17au on; its first rows are in
 - B-17ah: #963 The tuning tool: a better weights file proposed with its league report
 - B-17ay: #964 The Good computer realms' weights, tuned and judged by the league: no different, so unchanged
 - B-17o1: #965 The merge of one realm's orders becomes one step
+- B-17o2: #966 The computer realms' orders go through the player portal's door
