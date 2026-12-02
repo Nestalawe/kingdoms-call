@@ -90,6 +90,11 @@ export interface GameOver {
   byReckoning?: boolean;
   byElimination?: boolean;
   byConcession?: boolean;
+  /** The realm the end crowns (the victory's `winner`); none where the end names none. Read only by the bots'
+   *  results (B-17ax). */
+  winner?: number | null;
+  /** Each realm's row on the final standings, by its index: the Reckoning's score (B-17ax). */
+  standings?: readonly { index: number; score: number }[];
 }
 export interface GameRecord {
   telemetry: TelemetryRow[];
@@ -266,6 +271,14 @@ export function gameStats(g: GameRecord): Stats {
   return s;
 }
 
+/** The starts of the bots' results that are each a realm's yes or no [0/1, 1] (B-17ax), so shares; the bots' other
+ *  figures are means. */
+export const WON_THE_GAME = 'bots: won the game';
+export const HOLDS_LAND_AT_TURN = 'bots: holds land at turn ';
+export const ABILITY_USED_AT_ALL = 'bots: ability used at all: ';
+export const THE_BOTS_SHARES: readonly string[] = [WON_THE_GAME, HOLDS_LAND_AT_TURN, ABILITY_USED_AT_ALL];
+
 /** A share (shown as a percentage), rather than a count per game or a mean. */
 export const isShare = (key: string): boolean =>
-  !PER_GAME.has(baseOf(key)) && !/^(realms: |battles: units lost |game: length |bots: )/.test(baseOf(key));
+  THE_BOTS_SHARES.some((start) => baseOf(key).startsWith(start)) ||
+  (!PER_GAME.has(baseOf(key)) && !/^(realms: |battles: units lost |game: length |bots: )/.test(baseOf(key)));

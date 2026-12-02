@@ -43,6 +43,7 @@ import { recordTheWritesAtTheDbsCalls } from './writes.ts';
 import { THE_NAME_THE_LEAGUE_HANDS_THE_PAGE_THE_SEATS_UNDER } from '../../src/ui/gm/the-name-the-league-hands-the-page-the-seats-under.ts';
 import {
   theBotRealmsOfAGame,
+  theBotsResultsOfAGame,
   theBotsStatisticsOfThePageHalf,
 } from './the-bots-statistics-by-realm-summed-by-alignment-and-race.ts';
 import type { TheBotsRecordOfARealmsTurn } from '../../src/engine/bots/the-bots-record-of-their-choices-per-realm-per-turn-kept-outside-the-save.ts';
@@ -288,6 +289,8 @@ export async function playGame(
         ...gameStats({ telemetry, gmLog, unresolved, gameOver: final.gameOver ?? null }),
         // the bots' statistics of the page half (B-17d): the abilities' join the vm half's (run.ts)
         ...theBotsStatisticsOfThePageHalf(theBotRealmsOfAGame(spec), telemetry, botChoices),
+        // each bot realm's win, score and land (B-17ax), from the game's end and the telemetry
+        ...theBotsResultsOfAGame(theBotRealmsOfAGame(spec), telemetry, final.gameOver ?? null),
       },
       botChoices,
       ms: Math.round(performance.now() - t0),

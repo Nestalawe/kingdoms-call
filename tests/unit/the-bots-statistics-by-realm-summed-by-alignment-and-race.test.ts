@@ -67,12 +67,12 @@ const aRecord = (realm: number, over: Partial<TheBotsRecordOfARealmsTurn>): TheB
 });
 
 describe('the bot realms of a game', () => {
-  test('each seat takes its alignment and race by index, and a scripted game leaves out its scripted realm', () => {
+  test("each seat takes its alignment and race by index, and the game's mode, and a scripted game leaves out its scripted realm", () => {
     expect(REALMS).toEqual([
-      { realm: 0, alignment: 'Divine', race: 'Human' },
-      { realm: 1, alignment: 'Neutral', race: 'Elven' },
-      { realm: 2, alignment: 'Divine', race: 'Human' },
-      { realm: 3, alignment: 'Neutral', race: 'Elven' },
+      { realm: 0, alignment: 'Divine', race: 'Human', mode: 'normal' },
+      { realm: 1, alignment: 'Neutral', race: 'Elven', mode: 'normal' },
+      { realm: 2, alignment: 'Divine', race: 'Human', mode: 'normal' },
+      { realm: 3, alignment: 'Neutral', race: 'Elven', mode: 'normal' },
     ]);
     expect(theBotRealmsOfAGame({ ...A_GAME, group: 'scripted' }).map((r) => r.realm)).toEqual([1, 2, 3]);
   });

@@ -15,6 +15,10 @@
 // The page half (play.ts) gives the first two, the vm half (every-realm.ts) the third: run.ts joins them by the game's
 // id and the realm's seat. Both halves seat realm i with the game's alignments[i] and races[i] (by index, mod their
 // length: play.ts's setupGame, tests/lib/matrix-game.ts), and run.ts checks the vm's states are the page's.
+// - the game's end and the telemetry (B-17ax, theBotsResultsOfAGame): each realm's win, the Reckoning's score, and its
+//   land at turns 10 and 20; with the count by key, each ability used at all. These are sliced by alignment in each
+//   mode too (normal or hostile bots), and read only what a game in the vm returns as well as the page: the final
+//   state's `gameOver` and the turns' telemetry rows.
 // It only reads: no game plays differently for it (BOT-S5), and it reads no words players read (BOT-S6).
 import {
   ALIGNMENT_ABILITIES,
@@ -27,7 +31,14 @@ import {
 } from '../../src/engine/bots/the-bots-record-of-their-choices-per-realm-per-turn-kept-outside-the-save.ts';
 import { setupsOf } from '../../tests/lib/matrix-game.ts';
 import type { GameSpec } from './matrix.ts';
-import type { Stats, TelemetryRow } from './stats.ts';
+import {
+  ABILITY_USED_AT_ALL,
+  HOLDS_LAND_AT_TURN,
+  WON_THE_GAME,
+  type GameOver,
+  type Stats,
+  type TelemetryRow,
+} from './stats.ts';
 import {
   HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED,
   type HowAnAbilitysUseIsCounted,
@@ -43,6 +54,10 @@ export const ROOM_UNDER_THE_CAST_LIMITS = 'bots: room under the cast limits';
 export const GOLD_UNSPENT = "bots: gold unspent at a turn's end";
 export const ABILITY_USED = 'bots: ability used: ';
 export const ABILITY_STAND_IN = "bots: an ability's stand-in: ";
+export { ABILITY_USED_AT_ALL, HOLDS_LAND_AT_TURN, WON_THE_GAME };
+export const THE_RECKONINGS_SCORE = "bots: the Reckoning's score";
+/** The turns at which a realm's land is read (a game over sooner: at its last turn). */
+export const THE_TURNS_LAND_IS_READ_AT = [10, 20] as const;
 
 /** The hygiene's outcomes that drop an order; the others (a hand-over trimmed, a lesson or a pairing added) change it. */
 export const THE_HYGIENES_DROPS = [
@@ -56,11 +71,12 @@ export const THE_HYGIENES_DROPS = [
   'practiceCapped',
 ] as const satisfies readonly (keyof TheBotsRecordOfARealmsTurn['hygiene'])[];
 
-/** A bot realm of a game: its seat, alignment and race. */
+/** A bot realm of a game: its seat, alignment and race, and the game's mode (its bots' diplomacy). */
 export interface ABotRealm {
   realm: number;
   alignment: string;
   race: string;
+  mode?: GameSpec['diplomacy'];
 }
 
 /** The bot realms of a game, as both halves seat them (tests/lib/matrix-game.ts's setupsOf: the scripted realm of a
@@ -68,7 +84,7 @@ export interface ABotRealm {
 export function theBotRealmsOfAGame(spec: GameSpec): ABotRealm[] {
   return setupsOf(spec)
     .filter((s) => s.isBot)
-    .map((s) => ({ realm: s.id, alignment: s.alignment ?? '', race: s.race ?? '' }));
+    .map((s) => ({ realm: s.id, alignment: s.alignment ?? '', race: s.race ?? '', mode: spec.diplomacy }));
 }
 
 /** Every kind of order a hero can be given (the hero orders' keys, Pursue's among them): each is a base in every game,
@@ -103,6 +119,78 @@ function sliced(into: Stats, base: string, perRealm: PerRealm, realms: readonly 
       into[key] = v;
     }
   }
+}
+
+/** Each base's [sum, count] per realm, summed by alignment, by race and by alignment in the realm's mode (B-17ax's
+ *  figures only), over `realms`; a realm `perRealm` lacks has none of it ([0, 0]). */
+function slicedWithTheMode(into: Stats, base: string, perRealm: PerRealm, realms: readonly ABotRealm[]): void {
+  for (const r of realms) {
+    const slices = [`by alignment: ${r.alignment}`, `by race: ${r.race}`];
+    if (r.mode) slices.push(`by alignment and mode: ${r.alignment}, ${r.mode}`);
+    const [sum, count] = perRealm.get(r.realm) ?? [0, 0];
+    for (const slice of slices) {
+      const key = `${base} | ${slice}`;
+      const v = into[key] ?? [0, 0];
+      v[0] += sum;
+      v[1] += count;
+      into[key] = v;
+    }
+  }
+}
+
+/** A turn's telemetry row as the results read it: the realm and its provinces at the turn's end. */
+export type ARowAsTheResultsReadIt = Pick<TelemetryRow, 'turn' | 'player_index'> & {
+  post: Pick<TelemetryRow['post'], 'provinces'>;
+};
+
+/** Each bot realm's results (B-17ax): won the game [0/1, 1] (a game not ended by turn 30 has no winner, so every realm
+ *  lost it); the Reckoning's score on the final standings [score, 1] (none in a game not ended, or for a realm not on
+ *  them); and its land at turns 10 and 20 [0/1, 1], from its provinces at that turn's end (a game over sooner: at its
+ *  last turn; a realm with no row there holds none). From the final state's `gameOver` and the turns' telemetry, which
+ *  a game on the page (play.ts) and one in the vm (scenarioInTheVm's `collected`) both give. */
+export function theBotsResultsOfAGame(
+  realms: readonly ABotRealm[],
+  telemetry: readonly ARowAsTheResultsReadIt[],
+  gameOver: GameOver | null,
+): Stats {
+  const s: Stats = {};
+  const each = (f: (r: ABotRealm) => [number, number] | null): PerRealm => {
+    const perRealm: PerRealm = new Map();
+    for (const r of realms) {
+      const v = f(r);
+      if (v) perRealm.set(r.realm, v);
+    }
+    return perRealm;
+  };
+  slicedWithTheMode(
+    s,
+    WON_THE_GAME,
+    each((r) => [gameOver?.winner === r.realm ? 1 : 0, 1]),
+    realms,
+  );
+  slicedWithTheMode(
+    s,
+    THE_RECKONINGS_SCORE,
+    each((r) => {
+      const row = gameOver?.standings?.find((x) => x.index === r.realm);
+      return row ? [row.score, 1] : null;
+    }),
+    realms,
+  );
+  const lastTurn = Math.max(0, ...telemetry.map((row) => row.turn));
+  for (const at of THE_TURNS_LAND_IS_READ_AT) {
+    const turn = Math.min(at, lastTurn);
+    const holds = new Set(
+      telemetry.filter((row) => row.turn === turn && row.post.provinces > 0).map((row) => row.player_index),
+    );
+    slicedWithTheMode(
+      s,
+      `${HOLDS_LAND_AT_TURN}${String(at)}`,
+      each((r) => [holds.has(r.realm) ? 1 : 0, 1]),
+      realms,
+    );
+  }
+  return s;
 }
 
 /** The page half's figures of a game: the orders given, the gold unspent and the bots' record, by alignment and race. */
@@ -193,6 +281,11 @@ export function theBotsStatisticsOfTheAbilities(
     const uses = abilityUses[key] ?? {};
     const perRealm: PerRealm = new Map(ofItsAlignment.map((r) => [r.realm, [uses[r.realm] ?? 0, 1]]));
     sliced(s, base, perRealm, ofItsAlignment);
+    // used at all, a realm (B-17ax): 0 or 1 each, so two realms of one alignment in a game count apart; a stand-in
+    // is no use, so it has none
+    if (base !== ABILITY_USED + key) continue;
+    const usedAtAll: PerRealm = new Map(ofItsAlignment.map((r) => [r.realm, [(uses[r.realm] ?? 0) > 0 ? 1 : 0, 1]]));
+    slicedWithTheMode(s, ABILITY_USED_AT_ALL + key, usedAtAll, ofItsAlignment);
   }
   return s;
 }
@@ -216,4 +309,9 @@ export function withTheAbilitiesJoined<TheGame extends { id: string; stats: Stat
 
 /** A statistic of the abilities (the vm half's): left out of a comparison when the vm half isn't played. */
 export const isAnAbilitysFigure = (key: string): boolean =>
-  key.startsWith(ABILITY_USED) || key.startsWith(ABILITY_STAND_IN);
+  key.startsWith(ABILITY_USED) || key.startsWith(ABILITY_STAND_IN) || key.startsWith(ABILITY_USED_AT_ALL);
+
+/** One of the bots' results (B-17ax): a group of its own within the bots' statistics, so the report counts it as a
+ *  first appearance where the base has none of it (report.ts's theStatisticsOnlyOneSideHas). */
+export const isOneOfTheBotsResults = (key: string): boolean =>
+  [WON_THE_GAME, THE_RECKONINGS_SCORE, HOLDS_LAND_AT_TURN, ABILITY_USED_AT_ALL].some((start) => key.startsWith(start));
