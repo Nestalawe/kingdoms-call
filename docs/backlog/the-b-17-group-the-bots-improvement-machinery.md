@@ -21,8 +21,7 @@ redesign. Its plan (27 November) is in B-17a's pull request, #868; its decisions
   defects wait, and a row that meets one reports it, unless it can't be built without it (a maintainer's answer of
   2 December). Runs C and D are two runs: one overnight (KD-585, B-17ax to B-17ay, the loop), then one by
   day (KD-585's last part, B-17ba, then B-17aj to B-17ai, the outside opponents; the door, B-17o1 and B-17o2, is
-  done); B-17al and B-17am are
-  done by hand in a session with a maintainer; BOT-D and B-17an come after the tranche (a maintainer's answer of 2 December).
+  done); B-17al and B-17am are done by hand in a session with a maintainer; BOT-D and B-17an come after the tranche (a maintainer's answer of 2 December).
 - **Each alignment ability's bot valuation lives in the bots,** in one table keyed by the ability (BOT-V5): content
   holds rules only.
 - **BOT-S3's exceptions:** a set-up ability counts as used when the world is made with it; the Neutral mercenary
@@ -38,11 +37,11 @@ redesign. Its plan (27 November) is in B-17a's pull request, #868; its decisions
   choices is decided later, by the league (B-17o3, B-17o4) (a maintainer's answer of 2 December).
 - **BOT-V1 is a tranche of its own,** scoped once the loop works; KD-585 (rules that read the bots' weights) is
   fixed in Run C, `refactor-only`, since a tuned weights file mustn't change a rule (a maintainer's answer of
-  2 December); its last part, the hunting rumours' saved lair rating, comes from the order's own numbers (a maintainer's answer of
-  3 December).
-- **The competence bar judges every share "clearly"** (B-17ba): an ability's share fails only when the full league is
-  99% sure it lies below its bar, a listed figure leaves the list only when the league is as sure it meets it, and an
-  alignment's win share may be listed with its row, as an ability's share is (a maintainer's answer of 3 December).
+  2 December); its last part, the hunting rumours' saved lair rating, comes from the order's
+  own numbers (a maintainer's answer of 3 December).
+- **How the competence bar judges a share, and a win share on its list:** a maintainer's answer of 3 December, in
+  [the requirements](../explorations/the-bots-improvement-machinery-its-intent-its-outcome-and-its-requirements.md#bot-l-a-bot-per-seat-and-the-league)
+  (A1, BOT-L4, BOT-W5); B-17ba builds it.
 - **A spell cast with no hero named is aimed at its caster** from #895, right after Run A, so Run A's figures show
   the bots' spells on themselves starting to work.
 - **A computer realm a human realm declares war on** bears a grudge against that realm from the next turn: it offers
