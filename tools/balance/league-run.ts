@@ -122,13 +122,25 @@ async function main(): Promise<number> {
   });
   if (values.from) {
     // the report and the bar of a league already played, from its JSON: no game is played
-    const file = ALeaguesFileSchema.parse(JSON.parse(fs.readFileSync(values.from, 'utf8')));
-    const results = file.eachGame as ALeagueGamesResult[];
-    const { bar } = writeTheReport(results, file.league.size, values.from);
+    const checked = ALeaguesFileSchema.safeParse(JSON.parse(fs.readFileSync(values.from, 'utf8')));
+    if (!checked.success) {
+      console.log(
+        `${values.from} isn't a league's file as npm run league writes it: ${checked.error.issues
+          .slice(0, 5)
+          .map((issue) => `${issue.path.join('.')}: ${issue.message}`)
+          .join('; ')}`,
+      );
+      return 1;
+    }
+    const results: ALeagueGamesResult[] = checked.data.eachGame;
+    const { bar } = writeTheReport(results, checked.data.league.size, values.from);
     return bar.verdict === 'fails' ? 1 : 0;
   }
   if (!values.old || !values.new || !values.out) {
-    console.log('npm run league -- --old FILE --new FILE [--quick | --full] [--rounds N] [--jobs N] --out FILE');
+    console.log(
+      'npm run league -- --old FILE --new FILE [--quick | --full] [--rounds N] [--jobs N] --out FILE\n' +
+        'npm run league -- --from FILE (the report and the competence bar of a league already played)',
+    );
     return 1;
   }
   if (values.quick && values.full) {
@@ -210,9 +222,24 @@ function writeTheReport(results: readonly ALeagueGamesResult[], size: TheLeagues
 }
 
 /** The league's JSON as league-run writes it, read back for its report (--from). */
+const AVersionsFiguresSchema = z.record(z.string(), z.tuple([z.number(), z.number()]));
 const ALeaguesFileSchema = z.object({
   league: z.object({ size: z.enum(['quick', 'full']) }),
-  eachGame: z.array(z.unknown()),
+  eachGame: z.array(
+    z.object({
+      id: z.string(),
+      deal: z.string(),
+      side: z.enum(['as dealt', 'mirrored']),
+      seed: z.number(),
+      realms: z.number(),
+      mode: z.enum(['normal', 'hostile']),
+      versions: z.array(z.enum(['old', 'new'])),
+      turns: z.number(),
+      ended: z.boolean(),
+      winner: z.number().nullable(),
+      stats: z.object({ old: AVersionsFiguresSchema, new: AVersionsFiguresSchema }),
+    }),
+  ),
 });
 
 if (path.resolve(process.argv[1] ?? '') === import.meta.filename) {

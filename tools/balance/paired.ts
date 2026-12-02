@@ -165,13 +165,16 @@ export function compareTheMeanOfStatistics(base: Stats[], head: Stats[], keys: r
 }
 
 /** One run's figure for `key` less the mean of the figures of `keys` (each its own sum over its count; one with no
- *  cases left out), with its 95% and 99% ranges from resampling the games (B-17ag: an alignment's win share less the
- *  seven alignments' average, in one version's games). */
+ *  cases left out), with its range at `sure` (0.99: the middle 99% of the resampled figures) from resampling the games
+ *  (B-17ag: an alignment's win share less the seven alignments' average, in one version's games). */
 export function theRangeOfAFigureLessTheMeanOfFigures(
   games: Stats[],
   key: string,
   keys: readonly string[],
-): { value: number; range95: [number, number]; range99: [number, number]; cases: number } {
+  sure: number,
+): { value: number; range: [number, number]; cases: number } {
+  const cases = theCasesOf(games, key);
+  if (!cases) return { value: NaN, range: [NaN, NaN], cases };
   const one = gameByGame(games, key);
   const all = keys.map((k) => gameByGame(games, k));
   const lessTheMean = (pick: number[]): number => {
@@ -184,9 +187,8 @@ export function theRangeOfAFigureLessTheMeanOfFigures(
     .sort((x, y) => x - y);
   return {
     value: lessTheMean([...games.keys()]),
-    range95: [quantile(values, 0.025), quantile(values, 0.975)],
-    range99: [quantile(values, 0.005), quantile(values, 0.995)],
-    cases: theCasesOf(games, key),
+    range: [quantile(values, (1 - sure) / 2), quantile(values, 1 - (1 - sure) / 2)],
+    cases,
   };
 }
 
