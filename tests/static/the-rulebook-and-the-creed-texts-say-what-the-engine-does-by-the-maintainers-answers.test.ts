@@ -198,3 +198,15 @@ test('answer 95, the Naturalist and the Beastmaster: one perk, so a hero who hol
     'The Naturalist and The Beastmaster give one perk between them: a character who holds both leads his Creature and Monster units at +5%, not +10%.',
   );
 });
+
+test("answer 95, the book's line on a wanderer's opening wage: 2g to 4g by alignment, plus his skill premium", () => {
+  const wages = ALIGNMENTS_P.flatMap((theRealms) =>
+    ALIGNMENTS_P.map((theHeros) => heroHireWage(theRealms, theHeros)),
+  ).filter((wage): wage is number => wage !== null);
+  const least = String(Math.min(...wages));
+  const most = String(Math.max(...wages));
+  expect([least, most]).toEqual(['2', '4']);
+  expect(FULL).toContain(
+    `a wandering hero's opening wage is instead the alignment-distance rate of ${least}–${most}g, plus the premium for any skill he has grown,`,
+  );
+});
