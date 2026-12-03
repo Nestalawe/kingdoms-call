@@ -34,7 +34,8 @@ export interface Change {
   z: number;
   /** How often chance alone would move the figure this far, read from the same resampled changes as the verdict: the
    *  smallest share, split between the two tails, whose range leaves out zero. So a "clear change" has 0.01 or less, a
-   *  "possible change" 0.05 or less, and any other 0.01 or more. 0 when no resampled change reaches zero. */
+   *  "possible change" 0.05 or less and from 0.01, and one within the noise 0.05 or more. 0 when no resampled change
+   *  reaches zero. */
   chance: number;
   verdict: Verdict;
 }
@@ -102,8 +103,15 @@ export function figureRange(games: Stats[], key: string): { value: number; range
   return { value, range95: range, cases };
 }
 
-/** The change from the base's figure `b` to the head's `hd`, judged from the resampled changes `diffs`. */
-function theChange(key: string, b: number, hd: number, unsortedDiffs: number[], cases: [number, number]): Change {
+/** The change from the base's figure `b` to the head's `hd`, judged from the resampled changes `diffs` (exported for
+ *  its test: a known split of resampled changes pins the verdict and the chance together). */
+export function theChange(
+  key: string,
+  b: number,
+  hd: number,
+  unsortedDiffs: number[],
+  cases: [number, number],
+): Change {
   const diffs = unsortedDiffs.filter((d) => Number.isFinite(d)).sort((x, y) => x - y);
   const range95: [number, number] = [quantile(diffs, 0.025), quantile(diffs, 0.975)];
   const range99: [number, number] = [quantile(diffs, 0.005), quantile(diffs, 0.995)];

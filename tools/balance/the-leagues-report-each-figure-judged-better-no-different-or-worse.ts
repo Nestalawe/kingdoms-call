@@ -205,7 +205,9 @@ export function theLeaguesReport(results: readonly ALeagueGamesResult[]): ALeagu
         const base = key.slice(0, at);
         if (THE_ABILITIES_BASES.some((b) => base.startsWith(b))) judged(base, alignment, mode, c);
       }
-  // the bar raised for the headline's number (paired.ts's meaningfulChanges)
+  // the bar raised for the headline's number (paired.ts's meaningfulChanges). It stays on the bell curve through the
+  // resampled spread, not the resampled chance: 16 figures put it near 1 in 1,600, which 2,000 resampled leagues would
+  // read as at most one of them reaching zero, a bar hanging on a single resample. The report prints no bar beside it.
   const told = headline.filter(({ f }) => f.judgement !== 'too few to tell');
   const bar = 0.01 / Math.max(1, told.length);
   const beyond = told.filter(({ c }) => chanceOf(c.z) < bar);

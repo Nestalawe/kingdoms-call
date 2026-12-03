@@ -241,13 +241,20 @@ describe('how sure a figure is: one measure, from the resampling that judges it'
     expect(theWordsAndTheOneInN(pagan.howSure).oneIn).toBeGreaterThanOrEqual(100);
   });
 
-  test('every figure of every split of a win share agrees: its words and its chance from the same resampled deals', () => {
+  test('every figure of every split of a win share, up or down, agrees: its words and its chance from the same resampled deals', () => {
     const disagree: string[] = [];
-    for (let a = 0; a <= 12; a++)
-      for (let b = 0; b <= 2; b++)
-        disagree.push(
-          ...theFiguresWhoseTwoMeasuresDisagree(theLeaguesReport(aLeagueWithOneFigureMoved(PAGANS_WIN, a, b)).figures),
-        );
+    // the new version ahead (a deals its own) and, mirrored, the old one ahead (b deals): both tails are read
+    for (let ahead = 0; ahead <= 12; ahead++)
+      for (let behind = 0; behind <= 2; behind++)
+        for (const [a, b] of [
+          [ahead, behind],
+          [behind, ahead],
+        ] as const)
+          disagree.push(
+            ...theFiguresWhoseTwoMeasuresDisagree(
+              theLeaguesReport(aLeagueWithOneFigureMoved(PAGANS_WIN, a, b)).figures,
+            ),
+          );
     expect(disagree).toEqual([]);
   });
 });
