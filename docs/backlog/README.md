@@ -74,8 +74,8 @@ Its Run C (the loop) is done, and so is Run D's work by day ([B-17's file](the-b
 the hunting rumours' lair rating (#968), the bar's "clearly" (#970), Claude's turn tool (B-17aj, B-17ak1 and B-17ak2),
 the league's outside seats (B-17ai), the league report's one measure of how sure (#975), the tools' folders
 (B-17bb), the engine paths narrowed to what the matrix loads (B-17bc), the skill that reviews the computer realms'
-turns (B-17al) and the skill that plays a realm (B-17am). Runs C and D are done end to end: the machinery works. Next:
-BOT-V1's scoping, whose rows aren't written yet.
+turns (B-17al) and the skill that plays a realm (B-17am). Runs C and D are done end to end: the machinery works.
+BOT-V1's scoping comes in Later's ground for the redesign; its rows aren't written yet.
 
 **Why here** (a maintainer's answer of 2 December): the machinery is finished end to end before the rulings and the
 known defects, so that a bot change gets a verdict on the same seeds before the bots are changed further. The known

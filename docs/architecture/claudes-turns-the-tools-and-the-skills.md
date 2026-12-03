@@ -318,5 +318,5 @@ them is private; a recording joins the repository only when a pull request adds 
 **Its proof:** the static case that every npm script the skill names is in `package.json` and every option it passes is
 one `claude-turn.ts` reads, and the links test that each link it holds resolves ([the list of
 tests](../../tests/every-test-its-level-and-what-it-checks.md)). Its acceptance: a fresh session that has only the skill
-and a short note played 6 turns of `scripted-05` in 7.2 minutes, nothing refused, and its recording became the
-committed one.
+and a short note plays 6 turns of `scripted-05`, with nothing refused, and its recording is the committed one (7.2
+minutes, 0.8 to 1.7 a turn).
