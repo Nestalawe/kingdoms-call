@@ -13,4 +13,4 @@ Shell helpers for a maintainer who merges pull requests and watches their deploy
 
 ## How to use it
 
-The first lines of `kc-merge.zsh`.
+No topic file in `docs/architecture/` covers it: the first lines of `kc-merge.zsh` are its how-to.

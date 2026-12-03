@@ -5,12 +5,14 @@
 //
 // In full, what it checks (tests/every-test-its-level-and-what-it-checks.md gives it one line):
 // No two folders of `tools/` import each other, by any chain (a type-only import counts); every folder has its
-// `README.md` and no file but `tools/README.md` is loose at the top of `tools/`; the tools map in `tools/README.md` is
+// `README.md` and no file but `tools/README.md` is loose at the top of `tools/`; each README's "It uses:" and "Used
+// by:" lines link the folders the map gives; the tools map in `tools/README.md` is
 // exactly what dependency-cruiser reads from the imports today, and the test prints the command that rewrites it
 // (`npx tsx tools/the-maps-of-the-imports/the-tools-map.ts --write`). Planted: a graph whose two folders use each other
 // through a third is one group; on a copy of `tools/`, an import from Claude's tools to the league adds that line to
-// the map and makes the two use each other; a folder without its README is named. Red on B-17bb's base: the balance
-// matrix and Claude's tools used each other, and seven tools sat loose. Level 0: dependency-cruiser reads the sources.
+// the map and makes the two use each other, and both folders' READMEs then differ from it; a file loose at the top
+// of `tools/` and a folder without its README are named. Red on B-17bb's base: the balance matrix and Claude's tools
+// used each other, and seven tools sat loose. Level 0: dependency-cruiser reads the sources.
 // TypeScript, in `static/`
 import fs from 'node:fs';
 import os from 'node:os';
@@ -18,6 +20,7 @@ import path from 'node:path';
 import { describe, expect, test } from 'vitest';
 import {
   theFoldersThatUseEachOther,
+  theReadmesThatDifferFromTheMap,
   theToolsGraph,
   theToolsMapBlock,
   theToolsMapBlockIn,
@@ -41,6 +44,14 @@ describe('the tools, one folder each, and the map of which uses which', () => {
   test('every tool has its folder, and every folder its README.md', () => {
     expect(theToolsWithoutAFolderOrAReadme()).toEqual([]);
   });
+
+  test(
+    "each folder's README says what it uses and what uses it, as the map does",
+    timeLimitForTheWork({ toolRuns: 1 }),
+    () => {
+      expect(theReadmesThatDifferFromTheMap(theToolsGraph())).toEqual([]);
+    },
+  );
 
   test(
     'the tools map in tools/README.md is the one read from the imports today',
@@ -83,6 +94,17 @@ describe('the tools, one folder each, and the map of which uses which', () => {
         expect(planted['claudes-turns']).toContain('the-league');
         expect(theToolsMapBlock(planted)).not.toBe(theToolsMapBlock(before));
         expect(theFoldersThatUseEachOther(planted)).toContainEqual(expect.stringMatching(/claudes-turns.*the-league/));
+        // Claude's tools' README doesn't name the league among the tools it uses, so it now differs from the map.
+        expect(theReadmesThatDifferFromTheMap(planted, copy)).toContainEqual(
+          expect.stringMatching(/^tools\/claudes-turns\/README\.md's "It uses:"/),
+        );
+        expect(theReadmesThatDifferFromTheMap(planted, copy)).toContainEqual(
+          expect.stringMatching(/^tools\/the-league\/README\.md's "Used by:"/),
+        );
+        fs.writeFileSync(path.join(copy, 'tools/planted.ts'), 'export const planted = 1;\n');
+        expect(theToolsWithoutAFolderOrAReadme(copy)).toContain(
+          'tools/planted.ts is loose at the top of tools/: give it a folder',
+        );
         fs.rmSync(path.join(copy, 'tools/claudes-turns/README.md'), { force: true });
         expect(theToolsWithoutAFolderOrAReadme(copy)).toContain('tools/claudes-turns/ has no README.md');
       } finally {
