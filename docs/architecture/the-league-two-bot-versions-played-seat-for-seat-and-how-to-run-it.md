@@ -48,6 +48,37 @@ npm run league -- --old newest --new my-weights.json --quick --out /tmp/league.j
 The same files and options give the same output file, byte for byte. The console prints the minutes taken, how many
 games ended and how many each version won, and each version's mean on each realm's results.
 
+## Outside seats: the scripted realm and recorded realms
+
+A league can seat realms that no bot version plays, so a version is judged against more than copies of itself
+(BOT-L8). Add `--outside` once for each:
+
+```sh
+npm run league -- --old newest --new my-weights.json --outside scripted \
+  --outside "recording tests/balance/recordings/scripted-05-six-turns-of-the-scripted-realm-a-stand-in.json" --quick --out /tmp/league.json
+```
+
+A seat is named in one of three ways: a version's file (or `newest`), which only `--old` and `--new` take; `scripted`;
+or `recording <file>`, a game recorded by Claude's tools ([the recording](claudes-turns-the-tools-and-the-skills.md)).
+
+- **`scripted`:** the balance matrix's scripted realm takes realm 0 of every deal; the versions swap on the other realms
+  as usual. It chooses its orders from the whole saved game, not from what its realm can see, so it is a fixed
+  opponent, not a stand-in for a player. The report says this beside its answer.
+- **`recording <file>`:** the league adds one deal: the recording's own game on its own seed, played as dealt and
+  mirrored. The recording plays the realm it holds (realm 0 of a scripted game; any other is refused before a game is
+  played). On turn 1 it sends its orders as recorded: the world comes from the seed alone, so nothing has changed yet.
+  From turn 2, each recorded order goes to the player portal's form, booted once a worker on the realm's report (the
+  same judging as the orders-file check). An order the changed game no longer allows is played as Defend, and counted.
+  A hero who is no longer the realm's, or has fallen, gives no orders; a hero whose id now names another man Defends.
+  After the recording's last turn, every hero of the realm Defends until the game ends. A game stopped there would
+  lose its figures at turns 10 and 20 and its winner. The form adds about 1.5 seconds once a worker and about 0.5
+  seconds a game; it needs `site/` built (`npm run build`).
+- An outside seat holds the same realm in both games of a deal, and no figure counts its realm for either version. A
+  game it wins is won by neither. With one version on both sides, the league still comes out exactly even.
+- Beside the answer, the report gives each recording's share of refused orders ("of its 36 recorded orders the changed
+  game no longer allowed 4 (11 in 100)") and the turns it Defended past its end. A high share means the recording no
+  longer fits the game: its realm mostly Defends, and it says little about the bots.
+
 ## What it writes
 
 The output file (JSON) holds:
@@ -164,6 +195,9 @@ npm run tune -- --weights missionsSignatureOrders.theTaxBelowWhichAProvinceOther
 - `tools/balance/the-league-an-old-and-a-new-bot-version-played-seat-for-seat.ts`: the deals, the seats, one game's
   loop over any engine (`playALeagueGame`), and the sums. It doesn't load the vm.
 - `tools/balance/league-run.ts` (the command) and `tools/balance/league-worker.ts` (one game in the vm).
+- `tools/balance/the-leagues-outside-seats-the-scripted-realm-and-a-recorded-realm.ts`: the seats' names, a recorded
+  turn as the changed game allows it, and the report's lines; its test is
+  `tests/unit/the-leagues-outside-seats-parse-a-recorded-order-no-longer-allowed-plays-as-defend-and-its-share-is-reported.test.ts`.
 - `tools/balance/the-leagues-report-each-figure-judged-better-no-different-or-worse.ts`: the report, from the
   league's results; `compareTheMeanOfStatistics` in `paired.ts` judges the alignments' average.
 - `tests/unit/the-leagues-report-judges-each-figure-clearly-better-within-the-noise-or-worse-its-answer-first.test.ts`:

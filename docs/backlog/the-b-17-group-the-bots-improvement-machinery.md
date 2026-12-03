@@ -20,7 +20,7 @@ redesign. Its plan (27 November) is in B-17a's pull request, #868; its decisions
   Next, before the rulings and the known defects, Runs C and D, until the machinery works end to end: the known
   defects wait, and a row that meets one reports it, unless it can't be built without it (a maintainer's answer of
   2 December). Runs C and D are two runs: one overnight (rules off the bots' weights, B-17ax to B-17ay, the loop),
-  then one by day (B-17aj to B-17ai, the outside opponents; the last rule off the bots' weights, the door, B-17o1 and
+  then one by day (B-17aj to B-17ai, the outside opponents, done; the last rule off the bots' weights, the door, B-17o1 and
   B-17o2, and the bar's "clearly", B-17ba, are done); B-17al and B-17am are done by hand in a session with a
   maintainer; BOT-D and B-17an come after the tranche (a maintainer's answer of 2 December).
 - **Each alignment ability's bot valuation lives in the bots,** in one table keyed by the ability (BOT-V5): content
@@ -73,12 +73,11 @@ figures. Its rows are in [the finished list](finished-steps-the-new-items-b-nn-p
 [The top's group 1](README.md#1-b-17-runs-c-and-d), as a maintainer placed them on 2 December. Run C (the loop) is
 done. Run D comes next, in a run by day, in this order (the hunting rumours' lair rating, #968, the bar's "clearly",
 #970, the tool that shows a realm's turn, B-17aj, its check and play of an orders file, B-17ak1, and its recording,
-B-17ak2, are done): B-17ai, then KD-595 if the day has room (its row stays in [the tools' known defects](known-defects-the-tools-ci-and-the-harness-part-2.md)).
+B-17ak2, and the league's outside seats, B-17ai, are done): KD-595 if the day has room (its row stays in [the tools' known defects](known-defects-the-tools-ci-and-the-harness-part-2.md)).
 B-17al and B-17am come after, by hand with a maintainer.
 
 | Id | What | Impact | Outcome | Size | Maintainer ✓ | Status | PR | Why here |
 |---|---|---|---|---|---|---|---|---|
-| B-17ai | Outside opponents take seats in the league (BOT-L8): the scripted realm, then Claude's recordings. After B-17ak2 | The maintainers: a bot never judged only against copies of itself | The ground for the redesign | Small | – | ⬜ | | After B-17ak2 (done), Run D's last row: it seats Claude's recordings |
 | B-17al | The skill that reviews the bots' turns (BOT-C3, C8): findings become proposals a maintainer accepts, then rows. By hand, in a session with a maintainer | The maintainers: the bots' poor moves found, each with its game, turn and realm | The ground for the redesign | Small | – | ⬜ | | By hand, after B-17ai: it reads turns through B-17ak1's tool |
 | B-17am | The skill that plays a realm (BOT-C4, C7): it states its size first and stops at the maintainer's limit. By hand, in a session with a maintainer | The maintainers: realms played by Claude, recorded for the league | The ground for the redesign | Small | – | ⬜ | | By hand, after B-17al |
 

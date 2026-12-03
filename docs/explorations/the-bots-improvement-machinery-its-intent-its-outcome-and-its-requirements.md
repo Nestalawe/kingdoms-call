@@ -80,8 +80,9 @@ the computer realms' orders go through it, with the bots' extension for what the
 judges every figure "clearly", and a win share may wait on its list (B-17ba). Claude's tools show a realm's
 turn (its report, its view and the orders its form offers), check an orders file as the form would, refusing
 what it would refuse, before playing the turn, and record a played game turn by turn, which replays to the same end
-([how to run them](../architecture/claudes-turns-the-tools-and-the-skills.md)). Left: the rest of Run D (Claude's
-tools), next in the backlog; then BOT-V1 as a tranche of its own, BOT-D and BOT-P. The delivery plan is [B-17's
+([how to run them](../architecture/claudes-turns-the-tools-and-the-skills.md)). The scripted realm and a recording
+can take seats in the league (B-17ai). Left: B-17al and B-17am, by hand with a maintainer; then BOT-V1 as a
+tranche of its own, BOT-D and BOT-P. The delivery plan is [B-17's
 group](../backlog/the-b-17-group-the-bots-improvement-machinery.md#b-17-the-bots-improvement-machinery), whose heading
 holds the plan's decisions on order. When the last part is built, this file goes, and the architecture docs say what is
 true ([the explorations](README.md)).
@@ -222,7 +223,7 @@ league report.
   bot it replaces, a new miss fails, and a figure that now passes leaves the list in the same pull request, so the
   list only shrinks (a maintainer, 2026-12-02). An alignment's win share may be listed too; a listed figure leaves the
   list only when the league is 99% sure it meets its bar (for a win share: within the margin) (a maintainer, 2026-12-03).
-  Built (B-17ag, B-17ba): the list, its rows and its judging; the recorded outside opponents are B-17ai's.
+  Built (B-17ag, B-17ba): the list, its rows and its judging; the outside opponents' seats in the league (B-17ai).
 - **BOT-W6 (must).** It arrives as an ordinary pull request with its league report, its balance report and a summary in
   game terms of what changed in how the bots play.
 
@@ -253,7 +254,7 @@ each aim, "clearly better", "within the noise" or "worse", with how sure it is.
   locally (a run or a maintainer), never in CI; a pull request that changes the bots carries the league's summary
   (a maintainer, 2026-12-02).
 - **BOT-L8 (should).** The scripted realm and Claude's recordings (BOT-C5) can take seats, so a bot is never judged only
-  against copies of itself.
+  against copies of itself. Built (B-17ai): `--outside`; a recorded order the changed game refuses plays as Defend.
 
 *Acceptance:* a bot planted to play one alignment worse is reported "worse" for it; a bot against itself is "within the
 noise" on every figure.
