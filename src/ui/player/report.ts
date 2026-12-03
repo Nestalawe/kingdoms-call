@@ -1137,12 +1137,12 @@ export function renderReportView(report: TheReportAsTheReportScreenReadsIt) {
         f.monsterPower && !f.cleared
           ? kcHtml`<span style="background:${pColor};color:#fff;font-size:.65rem;padding:1px 5px;border-radius:2px;margin-left:4px">${pIcon} ${f.monsterPower}</span>`
           : '';
-      // Ritual sites have no guardian — they are sacred ground usable only by a Pagan realm's
-      // Perform Rite. Show that instead of an empty "Guardian:" line.
+      // Ritual sites have no guardian — they are sacred ground usable only by a realm of Perform Rite's creed (its
+      // row's). Show that instead of an empty "Guardian:" line.
       if (f.ritualSite) {
         return kcHtml`<div class="intel-entry" style="border-left-color:#5a0a9a">
           🌙 <strong>${f.name}</strong>
-          <br><span style="font-size:.78rem;color:#5a0a9a">A sacred site of the old faith — only a Pagan realm may Perform Rites here.</span>
+          <br><span style="font-size:.78rem;color:#5a0a9a">A sacred site of the old faith — only a ${ALIGNMENT_ABILITIES['perform-rite'].alignment} realm may ${ALIGNMENT_ABILITIES['perform-rite'].name}s here.</span>
         </div>`;
       }
       return kcHtml`<div class="intel-entry" style="border-left-color:${f.cleared ? '#888' : f.isOwned ? '#2d7a2d' : '#c8922a'}">

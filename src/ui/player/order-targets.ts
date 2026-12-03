@@ -1388,7 +1388,7 @@ export function buildTargetField(c: AHeroAsTheTargetFieldsReadHim, ph: number, s
           theAlignmentARealmReadsAs(report.kingdom?.alignment),
         )
       )
-        return kcHtml`<input id="po-target-${c.id}-${ph}" type="text" value="" placeholder="Only Pagan realms keep the old rites" disabled>`;
+        return kcHtml`<input id="po-target-${c.id}-${ph}" type="text" value="" placeholder="Only ${ALIGNMENT_ABILITIES['perform-rite'].alignment} realms keep the old rites" disabled>`;
       const loc = predictedLocation(c.id, ph);
       const pd = loc ? report.provinceOrderData?.[String(loc.id)] : null;
       const site = (pd?.features ?? []).find((f) => f.ritualSite);

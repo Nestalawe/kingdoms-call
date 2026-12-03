@@ -384,3 +384,14 @@ test('Consecrate sanctifies the province the king stands in, if his realm holds 
     'Consecrate: your king may sanctify the province he stands in, if your realm holds it, up to his White skill level of them at once',
   );
 });
+
+test("a ritual site's creed is read from Perform Rite's row, in the report's lair card and the order form", () => {
+  const theRite = "ALIGNMENT_ABILITIES['perform-rite']";
+  const card = source(THE_REPORT);
+  expect(card).not.toContain('only a Pagan realm may Perform Rites here');
+  expect(card).toContain(`only a \${${theRite}.alignment} realm may \${${theRite}.name}s here.`);
+  const form = source('src/ui/player/order-targets.ts');
+  expect(form).not.toContain('placeholder="Only Pagan realms keep the old rites"');
+  expect(form).toContain(`placeholder="Only \${${theRite}.alignment} realms keep the old rites"`);
+  expect(ALIGNMENT_ABILITIES['perform-rite'].alignment).toBe('Pagan');
+});
