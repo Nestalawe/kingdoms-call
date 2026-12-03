@@ -157,3 +157,78 @@ longer fits the game, and a new hash would hide it.
 - **Its code:** the recording and its replay are
   `a-played-game-recorded-turn-by-turn-and-replayed-exactly.ts`; the turns it keeps come from the replay's
   `aReplayedGame`, which takes a recording's turns as its fourth argument.
+
+## The skill that reviews the computer realms' turns
+
+[The skill](../../.claude/skills/reviewing-the-computer-realms-turns/SKILL.md) (`/reviewing-the-computer-realms-turns`)
+is the machinery's "find" step (BOT-C3, C6, C7, C8): a maintainer starts it in a Claude Code session, Claude reads
+some computer realms' turns as a player would, and writes down the choices a person would call poor, then turns them
+into proposed bot changes. Nothing calls a Claude API; the tool above shows each turn.
+
+**1. The size first, then the limit (BOT-C7).** Before any turn is read, the session says what it will review: the
+games, the realms and the turns, and the minutes at about 2 to 4 a turn (the tool takes 3 to 6 s; the reading is the
+rest). Example: "`bots-11`, realm 1, turns 3 to 6: 4 turns, 8 to 16 minutes." The maintainer sets the limit, in turns
+or minutes; with no limit, the review doesn't start, and it stops at the limit even with turns left.
+
+**2. The turns, from seeded games only (BOT-C6).** A game is one of the balance matrix's, by its id (set A's seed), or
+the same set-up on other dice with `--seed` (set B's are 1000 higher). The league's deals are not matrix games, so the
+tool can't show them yet. Good turns to sample: a computer realm's early turns (2 to 8), when its land and army are
+made, and a turn just before or after a war or a lost province. For each turn:
+
+```
+npm run claude-turn -- --game bots-11 --realm 1 --turn 4 --out <the review's folder>/bots-11-r1-t4
+```
+
+The session reads `sheet.md` first, then `report.json`, `view.json` and `offered.json` where the sheet leaves a doubt,
+and the orders the computer realm gave that turn: `bot.json`'s `theOrdersItGave` (each hero's five phases, each with a
+line saying why) and `theBotsRecord` (the bots' own record of their choices). It may read the rules as the player
+rulebook gives them (`src/kingdoms-call-rules.html`). It never reads the saved game, the engine's code or the bots'
+code while it judges: the realm's own folder is what a player would have.
+
+**Reading `bot.json`.** Each phase's order in `theOrdersItGave.chars` holds `a` (the order's key: `move`, `recruit`,
+`give_item` and the rest), `t` (its target), `x` (a second target, where the order takes one) and `d` (the bots' line
+saying why). Two need a key:
+
+- **`plans`** holds each hero's plan by his id: the tactics he uses, one a round in turn, in a personal fight (a duel, a
+  lair, an ambush: the player rulebook's "Your encounter plan"; once they are spent he strikes in melee), and the
+  magic he readies for an army battle. `ME` strikes in melee; `FI` fires an arrow (Archery); `FL` tries to flee; `ST`,
+  `TA` and `SC` steal, talk and scout, in a lair only; `CA:<spell>` casts that spell, in a fight or before a battle;
+  `CS:<school>` readies that school for a battle, where the turn casts a spell of it that has a target on the field (in
+  a personal fight it does nothing, and the hero strikes instead). So `CS:white, CA:Holy Symbol, FI, ME, ME` is a
+  battle readied in White magic, then in a fight Holy Symbol, an arrow, and blows. The codes are the turn's own
+  (`COMBAT_ONLY_TACTICS` in `src/engine/army-tables.ts`); the review needs only this list.
+- **`give_item`** (Send Item): `t` is the places of the items in the sender's pack, counted from 0 in the order
+  `view.json` lists his items, joined by commas (`all`: every item). The turn takes an item's id or name there too, but
+  the bots write places. `x` is the hero who receives them, by his id. So `t "1"`, `x "6"` sends the second item in
+  the pack to hero 6.
+
+**3. Each finding (BOT-C3)** has:
+
+- **the choice**: the realm's orders, or a thing it left undone (a hero left idle, an order that
+  can't take effect), turn by turn where it repeats;
+- **why it looks poor**, in game terms: "its two scholars research the same school for four turns after its last spell
+  is learnt, while the realm's land stops growing";
+- **the aim it hurts**, by its name in the
+  [requirements](../explorations/the-bots-improvement-machinery-its-intent-its-outcome-and-its-requirements.md#what-a-better-bot-means):
+  competent with every alignment, plays its alignment's flavour, human-like, or stronger;
+- **how sure**: sure, likely or a hunch, with what would settle it (another seed, a later turn);
+- **where**: the game, its seed, the turn and the realm, and the command that shows it again (the line above).
+
+**4. The proposals (BOT-C8).** The findings become a short list of proposed bot changes: a change to the bots' code, or
+a weights tweak (a number in the bots' weights file, as the tuning tool searches them: [the league and the tuning
+tool](the-league-two-bot-versions-played-seat-for-seat-and-how-to-run-it.md)). Each says the findings it answers,
+what it would change in play, and how the league would judge it: the figure that should move (a win share, an
+ability's use, the land held), on which alignments, and that the competence bar must still pass. The skill stops
+there. A maintainer discusses the proposals; each one accepted becomes a backlog row through the skill
+`ordering-the-backlog`. The review never edits the backlog, the bots or their weights itself.
+
+**Where the findings go:** a folder outside the repository, `~/kc-reviews-of-the-computer-realms/<date>-<game>/`
+unless the maintainer names another: `findings.md` (the size, then each finding, then the proposals) beside the tool's
+folder for each turn. The games are made up, so nothing in them is private, but the repository is not a scratch pad.
+A session that can't write the file (a subagent, say) gives the findings as its answer, in the same order, and the
+maintainer keeps them.
+
+**Its proof:** a static case checks that every npm command the skill names is a script of `package.json`, and the links
+test that every link it holds resolves ([the list of tests](../../tests/every-test-its-level-and-what-it-checks.md)).
+Its real proof was an acceptance run by a fresh session that had only the skill and a short note: a computer realm
+seated on a changed weights file, 6 turns, and the planted fault had to appear among its findings.
