@@ -22,6 +22,7 @@ import {
   theWeightsOfThisKindARealmOfThisAlignmentReadsInTheSeatInPlay,
 } from './the-weights-each-bot-realms-seat-plays-read-live-the-newest-when-no-seat-is-set.ts';
 import { battleFrontWidth, battleLineTotal } from '../battle/lines.ts';
+import { theViewAComputerRealmPlansFrom } from './the-world-a-computer-realm-plans-from-kept-as-the-last-turn-ended.ts';
 import { unitBaseStrength } from '../rules-on-plain-values/unit-types-and-base-strength.ts';
 import { theStrengthAUnitsKinAndARivalKinsLeaderLeaveIt } from '../rules-on-plain-values/the-strength-a-units-kin-and-a-rival-kins-leader-leave-it.ts';
 import { druIdPenaltyMult } from '../world/tables.ts';
@@ -584,15 +585,30 @@ export function botIntel(G: GameState, pi: number): WhatABotRealmKnows {
   const knownAlready = per.by[pi];
   if (knownAlready) return knownAlready;
   const pl = (asItsGuardReadsIt(G.players) ?? [])[pi];
+  // two of the three sets its sight comes from are its view's (B-17bh): the world as the last turn ended, which its
+  // last report was built from; the owned in the map's order, the occupied in its heroes' order. A world no turn kept
+  // aside (a test's staged world) is read as it stands.
+  const view = theViewAComputerRealmPlansFrom(G, pi);
   const owned = new Set<number>(),
     occupied = new Set<number>();
-  (asItsGuardReadsIt(G.world.provinces) ?? []).forEach((p) => {
-    if (asItsGuardReadsIt(p)?.owner === pi) owned.add(p.id);
-  });
-  (asItsGuardReadsIt(G.characters) ?? []).forEach((c) => {
-    if (asItsGuardReadsIt(c)?.alive && c.player === pi && asItsGuardReadsIt(c.location) != null)
-      occupied.add(c.location);
-  });
+  if (view) {
+    view.provinces.forEach((p) => {
+      if (view.sight.owned.has(p.id)) owned.add(p.id);
+    });
+    view.sight.heroThere.forEach((id) => {
+      if (asItsGuardReadsIt(id) != null) occupied.add(id);
+    });
+  } else {
+    (asItsGuardReadsIt(G.world.provinces) ?? []).forEach((p) => {
+      if (asItsGuardReadsIt(p)?.owner === pi) owned.add(p.id);
+    });
+    (asItsGuardReadsIt(G.characters) ?? []).forEach((c) => {
+      if (asItsGuardReadsIt(c)?.alive && c.player === pi && asItsGuardReadsIt(c.location) != null)
+        occupied.add(c.location);
+    });
+  }
+  // spied stays on the saved game: the view's set differs where diplomacy fills this cache before the turn's start moves
+  // last turn's spied set aside (KD-623)
   const spied = new Set(pl?._spiedProvincesLastTurn ?? pl?._spiedProvincesThisTurn ?? []);
   const sources = { owned, heroesThere: occupied, spied };
   const sight = theProvincesInSightNow(sources);

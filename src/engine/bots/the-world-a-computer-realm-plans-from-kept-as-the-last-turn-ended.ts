@@ -1,0 +1,53 @@
+// ── THE WORLD A COMPUTER REALM PLANS FROM, KEPT AS THE LAST TURN ENDED (B-17bh, BOT-V1) ────
+// R-043: a computer realm plans from the world as the last turn ended, which is the world its last report was built
+// from. The turn changes the world before the bots plan (a war declared without warning, the spies' sets moved aside,
+// the Clairvoyance cleared, the orders merged), so the turn keeps a copy of the world as it loaded it (through JSON, as
+// it was saved), before it changes anything, and each computer realm's view (playerView) is worked out from that copy,
+// at most once a turn and realm.
+// The copy is held in memory beside the turn's state and never saved. The view is read without the turn's lines: a
+// province or a battle the realm knew of only from a line of its last report counts as unseen (R-043 says so; only
+// B-17cc, for KD-591, may change it).
+// A world no turn kept aside this turn (a test that calls the bots on a world it staged, often lacking the lists a view
+// reads) has no such view: the bots read it as it stands, as they did before.
+// The turn hands in playerView with the copy: this file can't import it, as the view's file imports the bots' intel
+// (through the titles), which reads this file.
+import type { PlayerView } from '../sight/what-each-realm-may-see-of-the-world.ts';
+import { aCopyMadeThroughJson } from '../rules-on-plain-values/a-copy-made-through-json-and-typed-as-its-original.ts';
+import type { GameState } from '../../schemas/saved-game-state.ts';
+
+/** The copy kept for one turn's state, and each realm's view of it once read. */
+interface TheWorldKeptForATurn {
+  readonly turn: number;
+  readonly world: GameState;
+  readonly theViewOfARealm: (world: GameState, realm: number) => PlayerView;
+  readonly views: Map<number, PlayerView>;
+}
+const theWorldKeptAsTheLastTurnEnded = new WeakMap<object, TheWorldKeptForATurn>();
+
+/** Keeps a copy of the world as it stands now, as the world the computer realms plan from this turn: the turn calls it
+ *  once, as it loads the save, before anything changes it, with playerView. Called again on the same turn's state, the first copy
+ *  stands. */
+export function keepTheWorldTheComputerRealmsPlanFrom(
+  G: GameState,
+  theViewOfARealm: (world: GameState, realm: number) => PlayerView,
+): void {
+  if (theWorldKeptAsTheLastTurnEnded.get(G)?.turn === G.turn) return;
+  theWorldKeptAsTheLastTurnEnded.set(G, {
+    turn: G.turn,
+    world: aCopyMadeThroughJson(G),
+    theViewOfARealm,
+    views: new Map(),
+  });
+}
+
+/** Realm `pi`'s view of the world it plans from: of the copy the turn kept of `G` this turn, worked out once a turn and
+ *  realm, without the turn's lines; null when no turn kept one of `G` this turn. */
+export function theViewAComputerRealmPlansFrom(G: GameState, pi: number): PlayerView | null {
+  const kept = theWorldKeptAsTheLastTurnEnded.get(G);
+  if (kept?.turn !== G.turn) return null;
+  const already = kept.views.get(pi);
+  if (already) return already;
+  const view = kept.theViewOfARealm(kept.world, pi);
+  kept.views.set(pi, view);
+  return view;
+}

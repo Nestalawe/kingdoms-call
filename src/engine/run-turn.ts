@@ -16,6 +16,8 @@ import {
 } from './bots/bot-diplomacy-treats-and-wars-by-alignment-the-grudge-and-a-reckoning-claim.ts';
 import { everyComputerRealmsOrdersThroughThePlayerPortalsDoor } from './bots/the-computer-realms-orders-through-the-player-portals-door.ts';
 import { botRealmsPlanTheTurnConcessionsMovementMusterEconomyActionsSpringOrdersHygieneAndTheReckoning } from './bots/bot-realms-plan-the-turn-concessions-movement-muster-economy-actions-hygiene-the-reckoning-and-the-duel-forecast.ts';
+import { keepTheWorldTheComputerRealmsPlanFrom } from './bots/the-world-a-computer-realm-plans-from-kept-as-the-last-turn-ended.ts';
+import { playerView } from './sight/what-each-realm-may-see-of-the-world.ts';
 import { perkTier, snapshotHeldItems } from './titles/perks.ts';
 import { telRealmSnapshot } from './turn/log-line-helpers.ts';
 import { createTurnContext, type TheGamesSlotRow, type TurnContext } from './turn/context.ts';
@@ -129,6 +131,7 @@ export function resolveTurn(
       seedUsedArmyNames(G);
       seedUsedHeroNames(G);
       whatTheSavesUpgradeFound = upgradeGameState(G); // the save brought up to date (engine/saves/, plan P1-15a)
+      keepTheWorldTheComputerRealmsPlanFrom(G, playerView); // the world as the last turn ended, its reports' world (B-17bh, R-043)
       snapshotHeldItems(G); // remember every pack as it stands NOW, so the report can mark what was gained this turn
       lastTurnsBattleAndDuelSwordsClearedFromTheMap(G); // the save still holds last turn's crossed swords on the map
     } catch (e) {
