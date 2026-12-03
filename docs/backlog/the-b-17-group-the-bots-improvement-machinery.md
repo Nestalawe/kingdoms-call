@@ -71,10 +71,10 @@ figures. Its rows are in [the finished list](finished-steps-the-new-items-b-nn-p
 ## Runs C and D, and the work by hand: next, before the rulings
 
 [The top's group 1](README.md#1-b-17-runs-c-and-d), as a maintainer placed them on 2 December. Run C (the loop) is
-done. Run D comes next, in a run by day, in this order (the hunting rumours' lair rating, #968, the bar's "clearly",
-#970, the tool that shows a realm's turn, B-17aj, its check and play of an orders file, B-17ak1, and its recording,
-B-17ak2, the league's outside seats, B-17ai, and the league report's one measure of how sure are done). B-17al and
-B-17am come after, by hand with a maintainer.
+done, and so is Run D's work by day: the hunting rumours' lair rating (#968), the bar's "clearly" (#970), the tool
+that shows a realm's turn (B-17aj), its check and play of an orders file (B-17ak1), its recording (B-17ak2), the
+league's outside seats (B-17ai) and the league report's one measure of how sure (#975). Left: B-17al and B-17am, by
+hand with a maintainer.
 
 | Id | What | Impact | Outcome | Size | Maintainer ✓ | Status | PR | Why here |
 |---|---|---|---|---|---|---|---|---|

@@ -74,10 +74,10 @@ function isTheRealmsLivingHero(report: Record<string, unknown>, id: string): boo
 
 /** A recorded turn checked against the realm's report on the booted form (`form.judge`, B-17ak1) and played as the
  *  changed game allows: each phase the form refuses is sent as Defend; a hero refused whole (no longer the realm's,
- *  fallen, or his id now another man's) gives no order: one who is still the realm's Defends in every phase, any
- *  other is left out with his plan and an heir's points. The orders the form takes are sent as recorded. A hero
- *  hired, raised or charmed this turn (`hired_…`, `resurrect_…`, `charm_…`) is sent as recorded: the turn's merge
- *  judges his orders when he lands. */
+ *  fallen, or his id now another man's) gives no order: one who is still the realm's Defends in every phase, keeping
+ *  the plan for a fight the recording sent; any other is left out with his plan and an heir's points. The orders the
+ *  form takes are sent as recorded. A hero hired, raised or charmed this turn (`hired_…`, `resurrect_…`, `charm_…`) is
+ *  sent as recorded: the turn's merge judges his orders when he lands. */
 export async function aRecordedTurnAsTheChangedGameAllowsIt(
   form: {
     judge: (
@@ -131,6 +131,52 @@ export function theOrdersPastARecordingsLastTurn(report: Record<string, unknown>
       orders[String(id)] = [DEFEND, DEFEND, DEFEND, DEFEND, DEFEND];
   }
   return { orders, encounterPlans: {}, forTurn: turn, diplomacy: {} };
+}
+
+/** A recorded realm's orders for each turn, given what its realm read after the turn before (no report on turn 1):
+ *  the payload, and what the league reports of the seat when the game is done. */
+export interface ARecordedRealmsOrders {
+  realm: number;
+  ordersFor(turn: number, report: Record<string, unknown> | null): Promise<unknown>;
+  whatItDid(): AnOutsideSeatsGame;
+}
+
+/** What judges a recorded turn: the booted form's `judge` (league-worker.ts boots one a worker, at its first need). */
+type AJudge = Parameters<typeof aRecordedTurnAsTheChangedGameAllowsIt>[0];
+
+/** A recording's realm in one league game, turn by turn: on turn 1 its orders as recorded (the world is made from the
+ *  seed alone, so it is the recorded game's own), and the form isn't asked; from turn 2 each recorded turn as the
+ *  form allows it on the realm's report; past the recording's last turn every hero Defends. It counts the orders
+ *  recorded, those refused and the turns past its last, for the report. */
+export function theRecordedRealmsOrders(
+  recording: { realm: number; turns: readonly ARecordedTurnTheLeaguePlays[] },
+  file: string,
+  theForm: () => Promise<AJudge>,
+): ARecordedRealmsOrders {
+  let orders = 0;
+  let refusedOrders = 0;
+  let turnsPastItsLast = 0;
+  return {
+    realm: recording.realm,
+    async ordersFor(turn, report) {
+      const kept = recording.turns[turn - 1];
+      if (kept && turn === 1) {
+        orders += theOrdersGiven(kept.chose);
+        return kept.sent;
+      }
+      if (!report)
+        throw new Error(`the recorded realm ${String(recording.realm)} has no report for turn ${String(turn)}`);
+      if (!kept) {
+        turnsPastItsLast++;
+        return theOrdersPastARecordingsLastTurn(report, turn);
+      }
+      const played = await aRecordedTurnAsTheChangedGameAllowsIt(await theForm(), report, kept);
+      orders += played.orders;
+      refusedOrders += played.refusedOrders;
+      return played.sent;
+    },
+    whatItDid: () => ({ seat: 'recording', realm: recording.realm, file, orders, refusedOrders, turnsPastItsLast }),
+  };
 }
 
 /** What an outside seat did in one league game: which seat, its realm, and for a recording the orders it gave on the

@@ -16,12 +16,15 @@ import {
   theLeaguesGamesInBrief,
   theSeatsOfALeagueGame,
   withTheScriptedRealmInEveryGame,
+  playALeagueGame,
+  type AnEngineALeagueGameIsPlayedOn,
   type ALeagueGamesResult,
 } from '../../tools/balance/the-league-an-old-and-a-new-bot-version-played-seat-for-seat.ts';
 import {
   aRecordedTurnAsTheChangedGameAllowsIt,
   DEFEND,
   theOrdersPastARecordingsLastTurn,
+  theRecordedRealmsOrders,
   theSeatNamed,
 } from '../../tools/balance/the-leagues-outside-seats-the-scripted-realm-and-a-recorded-realm.ts';
 import {
@@ -108,6 +111,8 @@ const RECORDED: { turn: number; chose: AnOrdersFile; sent: unknown } = {
       '2': [order('Rest'), null, null, null, null],
       '4': [order('Rest'), order('Rest'), null, null, null],
       '7': [order('Explore'), null, null, null, null],
+      // a hero Aldric hires this turn, by the form's card id: the turn's merge judges his orders when he lands
+      hired_9_via_1_ph0: [null, order('Explore'), null, null, null],
     },
     plans: {},
     heirPoints: {},
@@ -120,8 +125,12 @@ const RECORDED: { turn: number; chose: AnOrdersFile; sent: unknown } = {
       '2': [sent('Rest'), DEFEND, DEFEND, DEFEND, DEFEND],
       '4': [sent('Rest'), sent('Rest'), DEFEND, DEFEND, DEFEND],
       '7': [sent('Explore'), DEFEND, DEFEND, DEFEND, DEFEND],
+      hired_9_via_1_ph0: [DEFEND, sent('Explore'), DEFEND, DEFEND, DEFEND],
     },
-    encounterPlans: { '2': { tactics: ['ME'], notes: '', duelStance: 'accept' } },
+    encounterPlans: {
+      '2': { tactics: ['ME'], notes: '', duelStance: 'accept' },
+      '4': { tactics: ['FI'], notes: '', duelStance: 'refuse' },
+    },
     forTurn: 3,
     diplomacy: {},
   },
@@ -148,12 +157,14 @@ describe('a recorded order the changed game no longer allows', () => {
     expect(asked).toEqual(['turn 3: 1']);
     expect(played.sent.orders['1']).toEqual([sent('Move', '12'), DEFEND, DEFEND, DEFEND, DEFEND]);
     // Bertram has fallen, and hero 7 is not the realm's: neither is sent, nor Bertram's plan
-    expect(Object.keys(played.sent.orders).sort()).toEqual(['1', '4']);
-    expect(played.sent.encounterPlans).toEqual({});
-    // hero 4 is now Corwin, not the recorded Dunstan: his id is another man's, so he Defends
+    expect(Object.keys(played.sent.orders).sort()).toEqual(['1', '4', 'hired_9_via_1_ph0']);
+    // hero 4 is now Corwin, not the recorded Dunstan: his id is another man's, so he Defends, keeping the plan sent
     expect(played.sent.orders['4']).toEqual([DEFEND, DEFEND, DEFEND, DEFEND, DEFEND]);
-    // 6 orders recorded: Aldric's Explore, Bertram's Rest, Dunstan's two and Edric's Explore refused
-    expect([played.orders, played.refusedOrders, played.refused.length]).toEqual([6, 5, 4]);
+    expect(played.sent.encounterPlans).toEqual({ '4': { tactics: ['FI'], notes: '', duelStance: 'refuse' } });
+    // the hero hired this turn is neither asked of the form nor refused: his orders go as recorded
+    expect(played.sent.orders['hired_9_via_1_ph0']).toEqual([DEFEND, sent('Explore'), DEFEND, DEFEND, DEFEND]);
+    // 7 orders recorded: Aldric's Explore, Bertram's Rest, Dunstan's two and Edric's Explore refused
+    expect([played.orders, played.refusedOrders, played.refused.length]).toEqual([7, 5, 4]);
     // the recording itself is left as it was
     expect((RECORDED.sent as { orders: Record<string, unknown> }).orders['7']).toBeDefined();
   });
@@ -164,6 +175,83 @@ describe('a recorded order the changed game no longer allows', () => {
       forTurn: 9,
       diplomacy: {},
     });
+  });
+});
+
+/** A stand-in form that takes every order, counting the turns it is asked to judge. */
+function aFormThatTakesEveryOrder() {
+  const judged: number[] = [];
+  const form = {
+    judge: (_r: Record<string, unknown>, turn: number, orders: AnOrdersFile['orders']) => {
+      judged.push(turn);
+      const verdicts: Record<string, TheFormsVerdict[]> = {};
+      for (const id of Object.keys(orders)) verdicts[id] = ['taken', 'taken', 'taken', 'taken', 'taken'];
+      return Promise.resolve(verdicts);
+    },
+  };
+  return { judged, theForm: () => Promise.resolve(form) };
+}
+
+describe("a recording's realm, turn by turn in a league game", () => {
+  const TURN_1 = { ...RECORDED, turn: 1, sent: { ...(RECORDED.sent as object), forTurn: 1 } };
+  const TURN_2 = { ...RECORDED, turn: 2 };
+  test('turn 1 goes as recorded, unjudged; then the form judges each turn; past the last, every hero Defends', async () => {
+    const { judged, theForm } = aFormThatTakesEveryOrder();
+    const realm = theRecordedRealmsOrders({ realm: 0, turns: [TURN_1, TURN_2] }, 'a-game.json', theForm);
+    expect(await realm.ordersFor(1, null)).toBe(TURN_1.sent);
+    expect(judged).toEqual([]);
+    const second = (await realm.ordersFor(2, REPORT)) as { orders: Record<string, unknown> };
+    expect(judged).toEqual([2]);
+    expect(Object.keys(second.orders).sort()).toEqual(['1', '4', 'hired_9_via_1_ph0']);
+    expect(await realm.ordersFor(3, REPORT)).toEqual(theOrdersPastARecordingsLastTurn(REPORT, 3));
+    expect(realm.whatItDid()).toEqual({
+      seat: 'recording',
+      realm: 0,
+      file: 'a-game.json',
+      orders: 14,
+      // the form takes every order here: only the heroes refused whole (Bertram's 1, Dunstan's 2, Edric's 1)
+      refusedOrders: 4,
+      turnsPastItsLast: 1,
+    });
+  });
+  test('from turn 2 a turn with no report for the realm is refused', async () => {
+    const realm = theRecordedRealmsOrders(
+      { realm: 0, turns: [TURN_1, TURN_2] },
+      'a-game.json',
+      aFormThatTakesEveryOrder().theForm,
+    );
+    await expect(realm.ordersFor(2, null)).rejects.toThrow(/no report for turn 2/);
+  });
+  test("the league's loop hands it no report on turn 1, then the report its realm read after each turn", async () => {
+    const [game] = withTheScriptedRealmInEveryGame(theLeaguesGames('quick'));
+    if (!game) throw new Error('no games');
+    const realms = [{ alignment: 'Divine' }, { alignment: 'Good' }, { alignment: 'Druidic' }];
+    const world = { provinces: [0, 1, 2].map((owner) => ({ owner, terrain: 'plain' })) };
+    const characters = [0, 1, 2].map((player) => ({ player, alive: true }));
+    const engine: AnEngineALeagueGameIsPlayedOn = {
+      newWorld: () => JSON.stringify({ turn: 1, players: realms, world, characters }),
+      play(state) {
+        const { turn } = JSON.parse(state) as { turn: number };
+        const gameOver = turn === 3 ? { turn, byReckoning: true, winner: 1, standings: [] } : undefined;
+        return {
+          S2: { turn: turn + 1, players: realms, world, characters, ...(gameOver ? { gameOver } : {}) },
+          reports: { 0: { after: turn }, 1: { after: -turn } },
+        };
+      },
+    };
+    const handed: unknown[] = [];
+    const recorded = {
+      realm: 0,
+      ordersFor: (_turn: number, report: Record<string, unknown> | null) => {
+        handed.push(report);
+        return Promise.resolve({});
+      },
+      whatItDid: () => ({ seat: 'recording' as const, realm: 0 }),
+    };
+    const old = { weights: { a: 1 } };
+    const r = await playALeagueGame(engine, game, { old, new: old }, 30, recorded);
+    expect(r.turns).toBe(3);
+    expect(handed).toEqual([null, { after: 1 }, { after: 2 }]);
   });
 });
 
