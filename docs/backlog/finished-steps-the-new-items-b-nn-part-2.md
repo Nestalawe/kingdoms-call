@@ -39,3 +39,4 @@ B-17's rows from B-17au on; its first rows are in
 - B-17am: #979 A skill that plays a realm from its view, and the first game Claude played, recorded
 - B-17be: #992 The answers of 4 December (morning) into their homes: the Spy odds, the races, BOT-V1's seven answers, the words a turn saves
 - B-17bf: #993 BOT-V1's rows, and the hidden reads its scoping found, into the backlog
+- B-17bg: #995 BOT-V1: the realm's view moves into the engine
