@@ -1,7 +1,7 @@
 // The bots' checks of a province read the realm's view of the world as the last turn ended (B-17bi, R-043): the land,
-// holder, wealth and levies of a province it sees, the provinces it remembers, the features it discovered and the
-// graves it knows of come from the copy of the world the turn kept as it loaded the save, not from the world as the
-// turn's start has left it. Two reads the view can't give yet stay on the world as it stands: the holder of a
+// holder, wealth and levies of a province it sees (and the holder its guess at a visited province's defence weighs),
+// the provinces it remembers, the features it discovered (only those) and the graves it knows of come from the copy
+// of the world the turn kept as it loaded the save, not from the world as the turn's start has left it. Two reads the view can't give yet stay on the world as it stands: the holder of a
 // province beside only a hero of its own (B-17cb) and the true land of a province it sees only on the map (P1-23i).
 // Each case keeps the world, then changes the world as it stands, and asks the checks: an answer from the changed
 // world is a check still reading it.
@@ -10,7 +10,13 @@
 // the checks read a whole world and the realm's view of it.
 import { describe, expect, test } from 'vitest';
 import { aBotBoard } from '../lib/the-middle-of-a-bot-world-on-the-engines-modules.ts';
-import { botBelief, botKnownFeatures, botKnowsGraves, botMapAsKnown } from '../../src/engine/bots/intel.ts';
+import {
+  botBelief,
+  botGuessDefence,
+  botKnownFeatures,
+  botKnowsGraves,
+  botMapAsKnown,
+} from '../../src/engine/bots/intel.ts';
 import { keepTheWorldTheComputerRealmsPlanFrom } from '../../src/engine/bots/the-world-a-computer-realm-plans-from-kept-as-the-last-turn-ended.ts';
 import { playerView } from '../../src/engine/sight/what-each-realm-may-see-of-the-world.ts';
 import { upgradeGameState } from '../../src/engine/saves/upgrade-a-saved-game-and-check-it.ts';
@@ -93,5 +99,35 @@ describe("the bots' province checks read the world as the last turn ended", () =
     const known = botKnownFeatures(G, 0, G.world.provinces[b.X.id]);
     expect(known, 'the shrine itself').toEqual([found]);
     expect(known[0], 'the same record').toBe(G.world.provinces[b.X.id]?.features[1]);
+  });
+
+  test('a feature its view lists but it never discovered: explored to the full, or a ritual site of its own land', () => {
+    const { b, G } = stage();
+    const explored = { name: 'A Mapped Cave', cleared: false, discoveredBy: [] as number[] };
+    const rite = { name: 'A Standing Stone', cleared: false, ritualSite: true, discoveredBy: [] as number[] };
+    b.X['features'] = [explored, rite];
+    b.X['exploredBy'] = { '0': 100 };
+    keepTheWorldTheComputerRealmsPlanFrom(G, playerView);
+    expect(botKnownFeatures(G, 0, G.world.provinces[b.X.id]), 'neither, until it discovers them').toEqual([]);
+  });
+
+  test("a visited province's guess at its defence: the holder as the view shows it (KD-625's guard count aside)", () => {
+    const { b, G, farOff, me } = stage();
+    farOff.tax = 1; // a poor province: the band guesses one or two units, not seven
+    farOff.neutralDefenders = Array.from({ length: 7 }, (_, k) => ({
+      type: 'Men-at-Arms',
+      quality: 'Regular',
+      race: 'Human',
+      unitName: `Fenmoor Watch ${String(k)}`,
+    }));
+    farOff['visitedBy'] = [0];
+    me['_provMemory'] = { [String(farOff.id)]: { turn: 8, terrain: 'plain', owner: null, tax: 1, armyTypes: [] } };
+    b.own(farOff, 1); // held by realm 1 as the last turn ended, though the realm remembers it unheld
+    keepTheWorldTheComputerRealmsPlanFrom(G, playerView);
+    const before = botGuessDefence(G, 0, G.world.provinces[farOff.id]);
+    b.own(farOff, null); // after the last turn ended: unheld, with its seven defenders, but not in the realm's view
+    expect(botGuessDefence(G, 0, G.world.provinces[farOff.id]), 'the guess, from the wealth band still').toBe(before);
+    farOff.neutralDefenders = [];
+    expect(botGuessDefence(G, 0, G.world.provinces[farOff.id]), 'the guess, which counts no defenders').toBe(before);
   });
 });

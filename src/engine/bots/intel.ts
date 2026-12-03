@@ -803,9 +803,10 @@ export function botGuessDefence(G: GameState, pi: number, prov: Province | null 
   // province — "N neutral defenders (composition unknown — Spy this province to reveal)" — and that
   // count is read live every turn. So a bot that has been here knows HOW MANY hold it, never what
   // they are, and prices them at an average unit.
-  // (the guard below stays on the saved game: the view counts the flagged chieftain's armies, this any armed hero of no
-  // realm standing here, so the two can differ; the land and holder above are the view's, through botBelief)
-  if (prov && I.visited.has(prov.id) && (prov.owner == null || prov.owner === b.owner)) {
+  // the holder as it stands is the view's, which gives it for a visited province; the guard's count stays on the saved
+  // game: it takes any armed hero of no realm here, the view only the guard (KD-625, B-17bx)
+  const holderNow = prov && I.visited.has(prov.id) ? theProvinceAsTheRealmSeesItNow(G, pi, prov).owner : undefined;
+  if (prov && I.visited.has(prov.id) && (holderNow == null || holderNow === b.owner)) {
     if (b.owner == null) {
       const guard = (asItsGuardReadsIt(prov.characters) ?? [])
         .map((id) => (asItsGuardReadsIt(G.characters) ?? []).find((x) => asItsGuardReadsIt(x)?.id === id))
