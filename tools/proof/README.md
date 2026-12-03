@@ -341,6 +341,7 @@ which a fresh process hides by design. Those need unit cases.
 - `tests/unit/many-planted-faults-run-several-at-a-time-each-on-its-tests.test.ts`
 - `tests/unit/the-gm-logs-compared-names-each-game-whose-log-differs-and-where.test.ts`
 - `tests/unit/the-two-engines-compared-runs-each-side-in-its-own-process.test.ts`
-- `tests/unit/the-database-call-recorder-writes-each-call-a-page-sends-with-its-steps.test.ts`
+- `tests/unit/the-database-call-recorder-writes-each-call-a-page-sends-with-its-steps.test.ts` (section 5's recorder, a
+  test helper)
 - `tests/unit/the-worlds-making-compared-names-each-case-whose-world-or-dice-by-stage-differ.test.ts`
 - `tests/unit/the-battles-compared-names-each-staged-battle-whose-lines-world-or-dice-by-stage-differ.test.ts`
