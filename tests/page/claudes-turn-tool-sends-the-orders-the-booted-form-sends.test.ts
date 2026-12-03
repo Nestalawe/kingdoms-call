@@ -165,4 +165,24 @@ describe('the tool sends what the booted form sends', () => {
     expect(byTheCopy.kingSkills?.[String(heir.id)]?.pending).toBe(1);
     expect(byTheCopy.encounterPlans[String(captain.id)]?.duelStance).toBe('challenge');
   });
+
+  test('a school, a lead and a declaration the form doesn’t offer: refused, each with its reason; the rest of the plan sent', async () => {
+    const id = String(captain.id);
+    const file: AnOrdersFile = {
+      names: { [id]: captain.name },
+      orders: {},
+      plans: { [id]: { tactics: ['FL', 'ME'], school: 'white', notes: 'Hold the ford!', duelStance: 'accept' } },
+      heirPoints: {},
+      discoveryChoices: { rc0_0_1: 'no such lead' },
+      diplomacy: { '2': 'enemy' },
+    };
+    const checked = await theOrdersFileChecked(form, reportOn(staged), 1, file);
+    expect(checked.refused.map((r) => [r.hero, r.choice, r.why])).toEqual([
+      [id, 'plan', `${captain.name}'s plan: the pre-battle school "white" is not one the form offers him`],
+      ['', 'research lead', 'the research lead "no such lead" for rc0_0_1 is not one the form offers'],
+      ['', 'declaration', 'the declaration "enemy" toward realm 2 is not one the form offers this turn'],
+    ]);
+    const plan = (checked.sent as { encounterPlans: Record<string, Record<string, unknown>> }).encounterPlans[id];
+    expect(plan).toMatchObject({ tactics: ['FL', 'ME'], notes: 'Hold the ford!', duelStance: 'accept' });
+  });
 });

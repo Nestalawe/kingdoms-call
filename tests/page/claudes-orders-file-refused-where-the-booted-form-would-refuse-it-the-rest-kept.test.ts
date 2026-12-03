@@ -7,7 +7,8 @@
 // offered only from where he started (refused), and a province offered from nowhere. A recruit of two units, one box
 // each, is taken. Then the same file with a hero named otherwise than the report names him; and an order in a locked
 // phase and the orders of a hire card no order made, each refused with its reason (a card's name is not checked: the
-// report lists no such hero yet). Every other order is kept to be played, and a refused phase is left at "— Choose —".
+// report lists no such hero yet). The file's declaration, which the form doesn't offer on turn 1, is refused once the
+// form has sent the rest. Every other order is kept to be played, and a refused phase is left at "— Choose —".
 // Level 4 (page): the refusals by order list and target are the form's own verdicts, which only the booted portal can
 // give (its order lists and target fields are page code, src/ui/player/order-targets.ts); the ones a hero's id and
 // name decide are held in the same file, on the same staged report.
@@ -173,6 +174,8 @@ describe('an orders file is refused where the booted form would refuse it, the r
     );
     expect(unoffered.map((r) => [r.phase, r.why])).toEqual([
       [0, `Recruit Armies "No Such Unit|1" is not a choice the form offers ${nameOf(third)} in Spring`],
+      // the file's declaration, which no realm may make on turn 1: the form doesn't take it
+      [undefined, 'the declaration "enemy" toward realm 2 is not one the form offers this turn'],
     ]);
   });
 
@@ -184,7 +187,9 @@ describe('an orders file is refused where the booted form would refuse it, the r
     expect(refusalOf(king, 3)?.why).toMatch(/^Move "prov:\d+" is not a choice the form offers .+ in Fall$/);
     expect(refused.filter((r) => r.hero === idOf(captain)).map((r) => r.phase)).toEqual([2, 3]);
     expect(refused.filter((r) => r.hero === idOf(king)).map((r) => r.phase)).toEqual([1, 3]);
-    expect(refused).toHaveLength(6);
+    // six orders, and the declaration the form doesn't take on turn 1
+    expect(refused.filter((r) => r.choice === undefined)).toHaveLength(6);
+    expect(refused.filter((r) => r.choice === 'declaration')).toHaveLength(1);
   });
 
   test('every other order is kept as given, two units’ recruit among them; a refused phase left at “— Choose —”', () => {

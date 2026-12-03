@@ -100,8 +100,12 @@ matrix sends its scripted orders. The turn's own checks of a realm's orders stil
 `refused.json` (each refusal: the hero, the phase or none, the order, and why) and `sent.json` (the orders the turn
 played: what the booted form sent).
 
-- **Not checked here:** the declarations, the research picks, the plans' fields and an heir's points are given to the
-  form as the file gives them (a choice the form doesn't offer is left as the form had it); the turn checks them as it checks any realm's (`src/engine/turn/set-up-the-turns-start-repairs-and-the-merge-of-the-realms-orders.ts`).
+- **The other choices:** the plans, an heir's points, the research leads and the declarations are given to the form as
+  a player gives them. Each one the form doesn't take is in `refused.json` with its reason (its `choice` says which),
+  and the rest is played as the form sent it: a tactic, school, duel stance or doctrine it doesn't offer the hero, a
+  point past an heir's limits (4 in all, 2 in one skill), a lead or a declaration it doesn't offer that turn (none on
+  turn 1). The turn then checks them as it checks any realm's
+  (`src/engine/turn/set-up-the-turns-start-repairs-and-the-merge-of-the-realms-orders.ts`).
   A target the player types in (a rite's words, an army to pick up) is taken as typed, as the form takes it.
 - **Its time here:** about 3 s in all for `scripted-05`, turn 5: the replay under 1 s, the form and the turn under 2 s.
   An orders file of three heroes, one of them sent to a province that isn't on his list, played with the one refusal:
@@ -110,8 +114,10 @@ played: what the booted form sent).
   booted form's `judge`, and what it sends its `sends`; the turn is played by the replay's
   `aReplayedGame(...).playTheTurn(sent)`. Its tests are page tests on a staged report: one planted fault of each kind
   (`tests/page/claudes-orders-file-refused-where-the-booted-form-would-refuse-it-the-rest-kept.test.ts`), and the
-  orders a copy of the form couldn't send, sent as the form sends them
-  (`tests/page/claudes-turn-tool-sends-the-orders-the-booted-form-sends.test.ts`).
+  orders a copy of the form couldn't send, sent as the form sends them, and the choices the form doesn't take
+  (`tests/page/claudes-turn-tool-sends-the-orders-the-booted-form-sends.test.ts`). The steps that give the form a
+  realm's choices (`theChoicesGivenToTheForm`) are also the ones the matrix's copy of the form is held to the portal
+  by (`tests/page/the-scripted-realm-sends-what-the-player-portal-sends.test.ts`), so every kind of choice is tested.
 
 ## A played game: recorded turn by turn, and replayed exactly
 
