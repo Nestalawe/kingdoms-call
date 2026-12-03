@@ -14,6 +14,8 @@
 //   rounds by default (2,240 games), each on its own seeds.
 // The figures are B-17ax's (each realm's win, the Reckoning's score, still in the game and holding land at turns 10 and
 // 20, each ability used at all) and BOT-S's count of each ability's use, each realm's under its version.
+// An outside seat (B-17ai: the scripted realm, or a recorded realm; the-leagues-outside-seats-the-scripted-realm-and-a-
+// recorded-realm.ts) holds one realm in both games of a deal, the same in each; the versions alternate on the others.
 import { ALIGNMENTS, MAX_TURNS, RACES, rotate, type GameSpec, type TheSeatsOfAGamesBotRealms } from './matrix.ts';
 import type { GameOver, Stats } from './stats.ts';
 import {
@@ -32,9 +34,12 @@ import {
   type APlayedTurnAsTheCountTakesIt,
 } from './the-count-of-each-alignment-abilitys-use-by-its-key.ts';
 import { slotRowsJsonOf, stampedAsTheShellSaves } from '../../tests/lib/matrix-game.ts';
+import type { AnOutsideSeatsGame } from './the-leagues-outside-seats-the-scripted-realm-and-a-recorded-realm.ts';
 
 /** The two versions a league plays: the one a change starts from, and the change. */
 export type ABotVersion = 'old' | 'new';
+/** Who holds a realm of a league game: a version, or an outside seat (B-17ai), whose realm counts for neither. */
+export type ARealmsHolder = ABotVersion | 'outside';
 export const THE_TWO_VERSIONS: readonly ABotVersion[] = ['old', 'new'];
 
 /** How much of the league is played. */
@@ -62,8 +67,11 @@ export interface ALeagueGame extends GameSpec {
   deal: string;
   /** As dealt (even seats old), or mirrored (even seats new). */
   side: 'as dealt' | 'mirrored';
-  /** Each realm's version, by its index. */
-  versions: ABotVersion[];
+  /** Each realm's version, by its index ('outside' for the realm an outside seat holds). */
+  versions: ARealmsHolder[];
+  /** The outside seat, if one holds a realm: the scripted realm (realm 0, the game's group 'scripted'), or a
+   *  recording (its file, read by league-run.ts) in its own game. */
+  outside?: { seat: 'scripted' } | { seat: 'recording'; file: string };
   /** The alignment and race rotations of the deal, and its round (from 1). */
   alignmentRotation: number;
   raceRotation: number;
@@ -72,9 +80,44 @@ export interface ALeagueGame extends GameSpec {
 
 const pad = (n: number, width: number) => String(n).padStart(width, '0');
 
-/** Each realm's version in a game of a deal: as dealt the even seats old, mirrored the even seats new. */
-export function theVersionsOfTheSeats(realms: number, side: ALeagueGame['side']): ABotVersion[] {
-  return Array.from({ length: realms }, (_, i) => ((i % 2 === 0) === (side === 'as dealt') ? 'old' : 'new'));
+/** Each realm's version in a game of a deal: as dealt the even seats old, mirrored the even seats new; the realm an
+ *  outside seat holds, if any, is the same in both. */
+export function theVersionsOfTheSeats(
+  realms: number,
+  side: ALeagueGame['side'],
+  outsideRealm?: number,
+): ARealmsHolder[] {
+  return Array.from({ length: realms }, (_, i) =>
+    i === outsideRealm ? 'outside' : (i % 2 === 0) === (side === 'as dealt') ? 'old' : 'new',
+  );
+}
+
+/** The league's games with the scripted realm holding realm 0 of each (B-17ai): the game's group 'scripted', so the
+ *  matrix's set-up makes realm 0 a player's and its slot sends the scripted orders; the versions on the others. */
+export function withTheScriptedRealmInEveryGame(games: readonly ALeagueGame[]): ALeagueGame[] {
+  return games.map((g) => ({
+    ...g,
+    group: 'scripted',
+    versions: theVersionsOfTheSeats(g.realms, g.side, 0),
+    outside: { seat: 'scripted' },
+  }));
+}
+
+/** The deal of a recording (B-17ai): its own matrix game on its own seed, played as dealt and mirrored, the realm
+ *  it holds the same in both. `n` numbers the recordings of a league from 1. */
+export function theDealOfARecording(spec: GameSpec, realm: number, file: string, n: number): ALeagueGame[] {
+  const deal = `recording-${pad(n, 2)}`;
+  return (['as dealt', 'mirrored'] as const).map((side) => ({
+    ...spec,
+    id: `${deal}${side === 'as dealt' ? 'a' : 'b'}`,
+    deal,
+    side,
+    versions: theVersionsOfTheSeats(spec.realms, side, realm),
+    alignmentRotation: -1,
+    raceRotation: -1,
+    round: 1,
+    outside: { seat: 'recording', file },
+  }));
 }
 
 /** The league's games, in the order they are reported: each deal's game as dealt, then mirrored. `rounds` counts for
@@ -123,9 +166,10 @@ export function theSeatsOfALeagueGame(
   theVersions: Readonly<Record<ABotVersion, ABotVersionsWeights>>,
 ): TheSeatsOfAGamesBotRealms {
   return Object.fromEntries(
-    game.versions.map((version, realm) => {
+    game.versions.flatMap((version, realm) => {
+      if (version === 'outside') return [];
       const { weights, overlays } = theVersions[version];
-      return [realm, overlays === undefined ? { weights } : { weights, overlays }];
+      return [[realm, overlays === undefined ? { weights } : { weights, overlays }]];
     }),
   );
 }
@@ -139,7 +183,19 @@ export interface AnEngineALeagueGameIsPlayedOn {
     state: string,
     rows: unknown[],
     seats: TheSeatsOfAGamesBotRealms,
-  ): { S2: unknown; perception?: { events: APlayedTurnAsTheCountTakesIt['events'] } };
+  ): {
+    S2: unknown;
+    perception?: { events: APlayedTurnAsTheCountTakesIt['events'] };
+    reports?: Record<number, Record<string, unknown>>;
+  };
+}
+
+/** A recorded realm's orders for each turn, given what its realm read after the turn before (no report on turn 1):
+ *  the payload, and what the league reports of the seat when the game is done (B-17ai). */
+export interface ARecordedRealmsOrders {
+  realm: number;
+  ordersFor(turn: number, report: Record<string, unknown> | null): Promise<unknown>;
+  whatItDid(): AnOutsideSeatsGame;
 }
 
 /** What a league game gives: its set-up, how it ended, and each version's figures over the realms it played. */
@@ -150,7 +206,9 @@ export interface ALeagueGamesResult {
   seed: number;
   realms: number;
   mode: GameSpec['diplomacy'];
-  versions: ABotVersion[];
+  versions: ARealmsHolder[];
+  /** What the outside seat did, if one held a realm (B-17ai). */
+  outside?: AnOutsideSeatsGame;
   /** The turns played (to the game's end, or the last turn played). */
   turns: number;
   /** Whether the game ended (a game not ended by its last turn has no winner). */
@@ -177,23 +235,28 @@ export function withTheSliceOfEveryRealm(stats: Stats): Stats {
 }
 
 /** Plays `game` on `engine`, the seats from `theVersions`, to its end or `turns` turns, and returns each version's
- *  figures: B-17ax's results from each turn's state and the last state's end, and the count of each ability's use. */
-export function playALeagueGame(
+ *  figures: B-17ax's results from each turn's state and the last state's end, and the count of each ability's use.
+ *  A recorded realm (`recorded`, B-17ai) sends its orders each turn from what it read after the turn before. */
+export async function playALeagueGame(
   engine: AnEngineALeagueGameIsPlayedOn,
   game: ALeagueGame,
   theVersions: Readonly<Record<ABotVersion, ABotVersionsWeights>>,
   turns = MAX_TURNS,
-): ALeagueGamesResult {
+  recorded?: ARecordedRealmsOrders,
+): Promise<ALeagueGamesResult> {
   const seats = theSeatsOfALeagueGame(game, theVersions);
   let state = engine.newWorld(game);
   const abilityUses = noUsesYet();
   countTheSetUp(theWorldAsTheCountReadsIt(state), abilityUses);
   const rows: ARowAsTheResultsReadIt[] = [];
   let played = 0;
+  let report: Record<string, unknown> | null = null;
   for (let t = 1; t <= turns; t++) {
     const before = JSON.parse(state) as { turn: number; gameOver?: GameOver | null };
     if (before.gameOver) break;
-    const r = engine.play(state, JSON.parse(slotRowsJsonOf(game, state, before.turn)) as unknown[], seats);
+    const sent = recorded ? await recorded.ordersFor(before.turn, report) : undefined;
+    const r = engine.play(state, JSON.parse(slotRowsJsonOf(game, state, before.turn, sent)) as unknown[], seats);
+    if (recorded) report = r.reports?.[recorded.realm] ?? null;
     const after = stampedAsTheShellSaves(JSON.stringify(r.S2));
     countATurn(theTurnAsTheCountReadsIt({ before: state, after, events: r.perception?.events ?? [] }), abilityUses);
     rows.push(...theRowsOfAStateAsTheResultsReadThem(JSON.parse(after) as object, t));
@@ -218,6 +281,7 @@ export function playALeagueGame(
     realms: game.realms,
     mode: game.diplomacy,
     versions: game.versions,
+    ...(recorded ? { outside: recorded.whatItDid() } : game.outside ? { outside: { seat: 'scripted', realm: 0 } } : {}),
     turns: played,
     ended: gameOver != null,
     winner: gameOver?.winner ?? null,
@@ -277,7 +341,7 @@ export function theLeaguesGamesInBrief(results: readonly ALeagueGamesResult[]): 
   const wonBy: Record<ABotVersion, number> = { old: 0, new: 0 };
   for (const r of results) {
     const version = r.winner == null ? undefined : r.versions[r.winner];
-    if (version) wonBy[version]++;
+    if (version && version !== 'outside') wonBy[version]++;
   }
   return { games: results.length, ended: results.filter((r) => r.ended).length, wonBy };
 }

@@ -1,0 +1,218 @@
+// The league's outside seats (B-17ai: tools/balance/the-leagues-outside-seats-the-scripted-realm-and-a-recorded-realm.ts):
+// a seat is named as a bot version (a weights file, or newest), `scripted`, or "recording <file>"; the scripted realm
+// holds realm 0 of every deal and a recording its own game's deal, each the same in both games of a deal while the
+// versions swap on the other realms; a recorded order the changed game no longer allows is played as Defend and
+// counted, and past its last turn the recorded realm Defends; the report gives the share refused beside its answer.
+// Level 1 (unit): each part is a pure function of a staged report, a stand-in form's verdicts and made-up results. The
+// booted form's own verdicts are B-17ak1's tests'; a league with outside seats on real games hangs on the seeds, so no
+// test asserts its verdict (the PR quotes a run).
+import { describe, expect, test } from 'vitest';
+import type { TheFormsVerdict } from '../../tools/claudes-turns/the-orders-the-booted-form-offers-a-realms-heroes.ts';
+import type { AnOrdersFile } from '../../tools/claudes-turns/an-orders-file-checked-as-the-player-portals-form-would.ts';
+import { matrix } from '../../tools/balance/matrix.ts';
+import {
+  theDealOfARecording,
+  theLeaguesGames,
+  theLeaguesGamesInBrief,
+  theSeatsOfALeagueGame,
+  withTheScriptedRealmInEveryGame,
+  type ALeagueGamesResult,
+} from '../../tools/balance/the-league-an-old-and-a-new-bot-version-played-seat-for-seat.ts';
+import {
+  aRecordedTurnAsTheChangedGameAllowsIt,
+  DEFEND,
+  theOrdersPastARecordingsLastTurn,
+  theSeatNamed,
+} from '../../tools/balance/the-leagues-outside-seats-the-scripted-realm-and-a-recorded-realm.ts';
+import {
+  theLeaguesReport,
+  theLeaguesReportInMarkdown,
+} from '../../tools/balance/the-leagues-report-each-figure-judged-better-no-different-or-worse.ts';
+
+describe('a seat of the league is named', () => {
+  test('as a bot version, the scripted realm, or a recording with its file', () => {
+    expect(theSeatNamed('newest')).toEqual({ kind: 'a bot version', named: 'newest' });
+    expect(theSeatNamed('weights/a-tuned-version.json')).toEqual({
+      kind: 'a bot version',
+      named: 'weights/a-tuned-version.json',
+    });
+    expect(theSeatNamed('scripted')).toEqual({ kind: 'scripted' });
+    expect(theSeatNamed('recording tests/balance/recordings/a-game.json')).toEqual({
+      kind: 'recording',
+      file: 'tests/balance/recordings/a-game.json',
+    });
+  });
+  test('a recording with no file, or nothing at all, is refused', () => {
+    expect(() => theSeatNamed('recording')).toThrow(/names its file/);
+    expect(() => theSeatNamed('  ')).toThrow(/a seat is/);
+  });
+});
+
+describe('an outside seat holds its realm in both games of a deal, the versions swapped on the others', () => {
+  test('the scripted realm holds realm 0 of every deal, its game a scripted one', () => {
+    const games = withTheScriptedRealmInEveryGame(theLeaguesGames('quick'));
+    expect(games).toHaveLength(112);
+    for (const g of games) {
+      expect([g.group, g.versions[0], g.outside]).toEqual(['scripted', 'outside', { seat: 'scripted' }]);
+      expect(g.versions.slice(1)).toEqual(
+        g.versions.slice(1).map((_, i) => (((i + 1) % 2 === 0) === (g.side === 'as dealt') ? 'old' : 'new')),
+      );
+    }
+    const [asDealt] = games;
+    if (!asDealt) throw new Error('no games');
+    // no weights are handed for the realm the scripted orders play
+    expect(Object.keys(theSeatsOfALeagueGame(asDealt, { old: { weights: 1 }, new: { weights: 2 } }))).toEqual([
+      '1',
+      '2',
+    ]);
+  });
+  test("a recording's deal is its own game on its own seed, played as dealt and mirrored", () => {
+    const spec = matrix('A').find((g) => g.id === 'scripted-05');
+    if (!spec) throw new Error('no scripted-05');
+    const [a, b] = theDealOfARecording({ ...spec, seed: 1053 }, 0, 'a-game.json', 1);
+    expect([a?.id, b?.id, a?.seed, b?.seed, a?.deal]).toEqual([
+      'recording-01a',
+      'recording-01b',
+      1053,
+      1053,
+      'recording-01',
+    ]);
+    expect(a?.versions).toEqual(['outside', 'new', 'old', 'new']);
+    expect(b?.versions).toEqual(['outside', 'old', 'new', 'old']);
+    expect(a?.outside).toEqual({ seat: 'recording', file: 'a-game.json' });
+  });
+  test('a game an outside seat wins is won by neither version', () => {
+    const won = (winner: number) =>
+      ({ winner, ended: true, versions: ['outside', 'new', 'old'] }) as unknown as ALeagueGamesResult;
+    expect(theLeaguesGamesInBrief([won(0), won(1), won(2)]).wonBy).toEqual({ old: 1, new: 1 });
+  });
+});
+
+// A staged report: the realm has Aldric (alive) and Bertram (fallen); hero 7 was the realm's in the recorded game only.
+const REPORT = {
+  playerIndex: 0,
+  characters: [
+    { id: 1, name: 'Aldric', alive: true },
+    { id: 2, name: 'Bertram', alive: false },
+    { id: 4, name: 'Corwin', alive: true },
+  ],
+};
+const order = (action: string, target = '') => ({ action, target });
+const sent = (action: string, target = '') => ({ action, target, extra: '', desc: action });
+const RECORDED: { turn: number; chose: AnOrdersFile; sent: unknown } = {
+  turn: 3,
+  chose: {
+    names: { '1': 'Aldric', '2': 'Bertram', '4': 'Dunstan', '7': 'Edric' },
+    orders: {
+      '1': [order('Move', '12'), order('Explore'), null, null, null],
+      '2': [order('Rest'), null, null, null, null],
+      '4': [order('Rest'), order('Rest'), null, null, null],
+      '7': [order('Explore'), null, null, null, null],
+    },
+    plans: {},
+    heirPoints: {},
+    discoveryChoices: {},
+    diplomacy: {},
+  },
+  sent: {
+    orders: {
+      '1': [sent('Move', '12'), sent('Explore'), DEFEND, DEFEND, DEFEND],
+      '2': [sent('Rest'), DEFEND, DEFEND, DEFEND, DEFEND],
+      '4': [sent('Rest'), sent('Rest'), DEFEND, DEFEND, DEFEND],
+      '7': [sent('Explore'), DEFEND, DEFEND, DEFEND, DEFEND],
+    },
+    encounterPlans: { '2': { tactics: ['ME'], notes: '', duelStance: 'accept' } },
+    forTurn: 3,
+    diplomacy: {},
+  },
+};
+
+describe('a recorded order the changed game no longer allows', () => {
+  test('is played as Defend, and counted', async () => {
+    const asked: string[] = [];
+    // the stand-in form: Aldric may no longer Explore in his second phase (the Move took him somewhere else)
+    const form = {
+      judge: (_r: Record<string, unknown>, turn: number, orders: AnOrdersFile['orders']) => {
+        asked.push(`turn ${String(turn)}: ${Object.keys(orders).join(',')}`);
+        const verdicts: Record<string, TheFormsVerdict[]> = {};
+        for (const id of Object.keys(orders))
+          verdicts[id] =
+            id === '1'
+              ? ['taken', 'not in his orders', 'taken', 'taken', 'taken']
+              : ['taken', 'taken', 'taken', 'taken', 'taken'];
+        return Promise.resolve(verdicts);
+      },
+    };
+    const played = await aRecordedTurnAsTheChangedGameAllowsIt(form, REPORT, RECORDED);
+    // only the heroes still the realm's, alive and so named are asked of the form
+    expect(asked).toEqual(['turn 3: 1']);
+    expect(played.sent.orders['1']).toEqual([sent('Move', '12'), DEFEND, DEFEND, DEFEND, DEFEND]);
+    // Bertram has fallen, and hero 7 is not the realm's: neither is sent, nor Bertram's plan
+    expect(Object.keys(played.sent.orders).sort()).toEqual(['1', '4']);
+    expect(played.sent.encounterPlans).toEqual({});
+    // hero 4 is now Corwin, not the recorded Dunstan: his id is another man's, so he Defends
+    expect(played.sent.orders['4']).toEqual([DEFEND, DEFEND, DEFEND, DEFEND, DEFEND]);
+    // 6 orders recorded: Aldric's Explore, Bertram's Rest, Dunstan's two and Edric's Explore refused
+    expect([played.orders, played.refusedOrders, played.refused.length]).toEqual([6, 5, 4]);
+    // the recording itself is left as it was
+    expect((RECORDED.sent as { orders: Record<string, unknown> }).orders['7']).toBeDefined();
+  });
+  test('past its last turn the recorded realm Defends with each living hero', () => {
+    expect(theOrdersPastARecordingsLastTurn(REPORT, 9)).toEqual({
+      orders: { '1': Array(5).fill(DEFEND), '4': Array(5).fill(DEFEND) },
+      encounterPlans: {},
+      forTurn: 9,
+      diplomacy: {},
+    });
+  });
+});
+
+describe("the league's report gives each outside seat beside its answer", () => {
+  const aGame = (side: 'as dealt' | 'mirrored', outside: ALeagueGamesResult['outside']): ALeagueGamesResult => ({
+    id: `recording-01${side === 'as dealt' ? 'a' : 'b'}`,
+    deal: 'recording-01',
+    side,
+    seed: 1053,
+    realms: 4,
+    mode: 'normal',
+    versions: ['outside', 'new', 'old', 'new'],
+    ...(outside ? { outside } : {}),
+    turns: 20,
+    ended: false,
+    winner: null,
+    stats: { old: {}, new: {} },
+  });
+  test("a recording's share of orders refused, and the scripted realm's note that it reads the whole game", () => {
+    const results = [
+      aGame('as dealt', {
+        seat: 'recording',
+        realm: 0,
+        file: 'a-game.json',
+        orders: 20,
+        refusedOrders: 3,
+        turnsPastItsLast: 14,
+      }),
+      aGame('mirrored', {
+        seat: 'recording',
+        realm: 0,
+        file: 'a-game.json',
+        orders: 20,
+        refusedOrders: 2,
+        turnsPastItsLast: 14,
+      }),
+      aGame('as dealt', { seat: 'scripted', realm: 0 }),
+    ];
+    const markdown = theLeaguesReportInMarkdown(theLeaguesReport(results));
+    const answer = markdown.slice(0, markdown.indexOf('## Each figure'));
+    expect(answer).toContain(
+      'The recording a-game.json held its realm in 2 games: of its 40 recorded orders the changed game no longer allowed 5 (13 in 100), each played as Defend; past its last turn it Defended for 28 turns.',
+    );
+    expect(answer).toContain(
+      'The scripted realm held realm 0 in 1 games. It reads the whole saved game, not only what its realm may see',
+    );
+  });
+  test('a league with no outside seat says nothing of one', () => {
+    const markdown = theLeaguesReportInMarkdown(theLeaguesReport([aGame('as dealt', undefined)]));
+    expect(markdown).not.toMatch(/recording|scripted realm/);
+  });
+});

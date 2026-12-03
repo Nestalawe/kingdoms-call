@@ -37,6 +37,11 @@ import {
   THE_TURNS_LAND_IS_READ_AT,
   WON_THE_GAME,
 } from './the-bots-statistics-by-realm-summed-by-alignment-and-race.ts';
+import {
+  theOutsideSeatsInLines,
+  theOutsideSeatsOfTheLeague,
+  type AnOutsideSeatInTheLeague,
+} from './the-leagues-outside-seats-the-scripted-realm-and-a-recorded-realm.ts';
 
 /** A figure's judgement: the new version against the old. */
 export type AJudgement = 'clearly better' | 'within the noise' | 'worse' | 'too few to tell' | 'more' | 'fewer';
@@ -90,6 +95,8 @@ export interface ALeaguesReport {
    *  the bar raised for the others' number. */
   headline: { figures: number; tooFewToTell: number; better: number; worse: number };
   games: { games: number; deals: number; noWinner: number; turns: number };
+  /** The outside seats (B-17ai), each summed over its games: a recording's share of orders refused beside the answer. */
+  outsideSeats: AnOutsideSeatInTheLeague[];
   figures: AJudgedFigure[];
 }
 
@@ -211,6 +218,7 @@ export function theLeaguesReport(results: readonly ALeagueGamesResult[]): ALeagu
       noWinner: results.length ? results.filter((r) => !r.ended).length / results.length : NaN,
       turns: MAX_TURNS,
     },
+    outsideSeats: theOutsideSeatsOfTheLeague(results),
     figures,
   };
 }
@@ -252,6 +260,7 @@ export function theLeaguesReportInMarkdown(report: ALeaguesReport): string {
       );
   lines.push(
     `- Of the league's ${String(report.games.games)} games (${String(report.games.deals)} deals, each played twice with the seats' versions swapped), ${inAHundred(report.games.noWinner)} in 100 reached turn ${String(report.games.turns)} with no winner.`,
+    ...theOutsideSeatsInLines(report.outsideSeats),
     '',
     '## Each figure, a version and a mode apart',
     '',

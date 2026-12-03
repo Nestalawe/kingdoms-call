@@ -17,6 +17,12 @@
 // only reports it. `npm run league -- --from FILE` writes the report and the bar of a league already played (FILE, the
 // league's JSON) beside it, and plays no game.
 //
+// --outside SEAT (B-17ai, the-leagues-outside-seats-the-scripted-realm-and-a-recorded-realm.ts; may be given more than
+// once): `scripted` seats the matrix's scripted realm at realm 0 of every deal; "recording FILE" adds a recorded game's
+// own deal, the recording holding its realm, its refused orders played as Defend and their share reported. A recording
+// whose realm is not the scripted game's realm 0 is refused before any game is played. A recording's game needs site/
+// built (npm run build): the player portal's form is booted to judge its orders.
+//
 // --quick (the default): 112 games; --full: 448 games a round, 5 rounds (--rounds N for more). Local only (a
 // maintainer's answer of 2 December): no CI job runs it. It reads this checkout's src/ (the engine's bundle is built
 // once, for every worker, as the matrix's vm half builds it).
@@ -35,14 +41,22 @@ import {
   TheOverlayOfAnAlignmentOnABotVersionsWeightsSchema,
   TheWeightsOfABotVersionSchema,
 } from '../../src/schemas/the-weights-of-a-bot-version-each-kind-of-result-and-the-names-of-its-weights.ts';
-import { MAX_TURNS } from './matrix.ts';
+import { MAX_TURNS, SCRIPTED_REALM } from './matrix.ts';
+import { theRecordingIn } from '../claudes-turns/a-played-game-recorded-turn-by-turn-and-replayed-exactly.ts';
+import { theGameToReplay } from '../claudes-turns/a-realms-turn-replayed-from-its-seed-in-the-engines-vm.ts';
+import {
+  theSeatNamed,
+  type ARecordedTurnTheLeaguePlays,
+} from './the-leagues-outside-seats-the-scripted-realm-and-a-recorded-realm.ts';
 import { forkPool } from './sides.ts';
 import {
   EVERY_REALM,
   THE_FULL_LEAGUES_ROUNDS,
+  theDealOfARecording,
   theLeaguesFigures,
   theLeaguesGames,
   theLeaguesGamesInBrief,
+  withTheScriptedRealmInEveryGame,
   type ABotVersion,
   type ABotVersionsWeights,
   type ALeagueGame,
@@ -73,7 +87,13 @@ const AVersionsFileSchema = z.object({
 
 /** The version named: `newest`, or a file read and checked against the newest version's schema. The file's own
  *  objects are handed on, so the turn's own check of the seats sees just what the file holds. */
-export function theVersionFrom(named: string): ABotVersionsWeights {
+export function theVersionFrom(seat: string): ABotVersionsWeights {
+  const theSeat = theSeatNamed(seat);
+  if (theSeat.kind !== 'a bot version')
+    throw new Error(
+      `--old and --new each take a bot version (a weights file, or newest), not "${seat}": an outside seat is --outside's`,
+    );
+  const { named } = theSeat;
   if (named === 'newest')
     return {
       weights: THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION,
@@ -111,14 +131,19 @@ const theReportsFileBeside = (out: string): string => `${out.replace(/\.json$/, 
 /** The engine's bundle from this checkout's src/, built at the first league a process plays. */
 const theEnginesBundle: { built?: string } = {};
 
+/** A recording as a league seat plays it: the realm it holds and its turns, by its file. */
+export type TheLeaguesRecordings = Readonly<Record<string, { realm: number; turns: ARecordedTurnTheLeaguePlays[] }>>;
+
 /** Plays the league's `games` in the engine's vm, `jobs` at a time (one worker a core by default), each realm on its
  *  version, to their end or `turns` turns: the results in the games' order, or the games that failed. The engine's
- *  bundle is built from this checkout once a process, for every worker (the tuning tool plays many leagues). */
+ *  bundle is built from this checkout once a process, for every worker (the tuning tool plays many leagues). A
+ *  recording's game takes its recording from `recordings`, by its file (B-17ai). */
 export async function playTheLeaguesGamesInTheVm(
   games: readonly ALeagueGame[],
   versions: Readonly<Record<ABotVersion, ABotVersionsWeights>>,
   turns: number = MAX_TURNS,
   jobs: number = os.availableParallelism(),
+  recordings: TheLeaguesRecordings = {},
 ): Promise<{ ok: true; results: ALeagueGamesResult[] } | { ok: false; errors: string[] }> {
   theEnginesBundle.built ??= execFileSync(
     process.execPath,
@@ -133,7 +158,10 @@ export async function playTheLeaguesGamesInTheVm(
   // the biggest maps first, so the last games to finish are short ones
   const queue: ALeagueJob[] = [...games]
     .sort((a, b) => b.realms - a.realms)
-    .map((game) => ({ game, versions: { old: versions.old, new: versions.new }, turns }));
+    .map((game) => {
+      const recording = game.outside?.seat === 'recording' ? recordings[game.outside.file] : undefined;
+      return { game, versions: { old: versions.old, new: versions.new }, turns, ...(recording ? { recording } : {}) };
+    });
   const done = new Map<string, ALeagueGamesResult>();
   const errors: string[] = [];
   for (const r of await forkPool<ALeagueReply>(WORKER, queue, jobs)) {
@@ -155,6 +183,7 @@ async function main(): Promise<number> {
       jobs: { type: 'string' },
       out: { type: 'string' },
       from: { type: 'string' },
+      outside: { type: 'string', multiple: true },
     },
   });
   if (values.from) {
@@ -175,7 +204,7 @@ async function main(): Promise<number> {
   }
   if (!values.old || !values.new || !values.out) {
     console.log(
-      'npm run league -- --old FILE --new FILE [--quick | --full] [--rounds N] [--jobs N] --out FILE\n' +
+      'npm run league -- --old FILE --new FILE [--outside scripted] [--outside "recording FILE"] [--quick | --full] [--rounds N] [--jobs N] --out FILE\n' +
         'npm run league -- --from FILE (the report and the competence bar of a league already played)',
     );
     return 1;
@@ -195,9 +224,29 @@ async function main(): Promise<number> {
     old: theVersionFrom(values.old),
     new: theVersionFrom(values.new),
   };
-  const games = theLeaguesGames(size, rounds);
+  const outside = (values.outside ?? []).map(theSeatNamed);
+  let games = theLeaguesGames(size, rounds);
+  if (outside.some((s) => s.kind === 'scripted')) games = withTheScriptedRealmInEveryGame(games);
+  const recordings: Record<string, { realm: number; turns: ARecordedTurnTheLeaguePlays[] }> = {};
+  for (const seat of outside) {
+    if (seat.kind === 'a bot version') {
+      console.log(`--outside takes scripted or "recording FILE", not a bot version ("${seat.named}").`);
+      return 1;
+    }
+    if (seat.kind !== 'recording' || seat.file in recordings) continue;
+    const recording = theRecordingIn(seat.file);
+    const spec = theGameToReplay(recording.game, recording.seed);
+    if (spec.group !== 'scripted' || recording.realm !== SCRIPTED_REALM) {
+      console.log(
+        `${seat.file} holds realm ${String(recording.realm)} of ${recording.game}: a recording seat holds the realm a person plays, realm 0 of a scripted game.`,
+      );
+      return 1;
+    }
+    recordings[seat.file] = { realm: recording.realm, turns: recording.turns };
+    games = [...games, ...theDealOfARecording(spec, recording.realm, seat.file, Object.keys(recordings).length)];
+  }
   const t0 = performance.now();
-  const played = await playTheLeaguesGamesInTheVm(games, versions, MAX_TURNS, jobs);
+  const played = await playTheLeaguesGamesInTheVm(games, versions, MAX_TURNS, jobs, recordings);
   const minutes = (performance.now() - t0) / 60_000;
   if (!played.ok) {
     console.log(`${String(played.errors.length)} league game(s) failed:\n${played.errors.join('\n')}`);
@@ -206,7 +255,14 @@ async function main(): Promise<number> {
   const results = played.results;
   const brief = theLeaguesGamesInBrief(results);
   const out = {
-    league: { size, rounds: size === 'full' ? rounds : 1, old: values.old, new: values.new, turns: MAX_TURNS },
+    league: {
+      size,
+      rounds: size === 'full' ? rounds : 1,
+      old: values.old,
+      new: values.new,
+      outside: values.outside ?? [],
+      turns: MAX_TURNS,
+    },
     games: brief,
     figures: theLeaguesFigures(results),
     eachGame: results,
@@ -252,7 +308,17 @@ const ALeaguesFileSchema = z.object({
       seed: z.number(),
       realms: z.number(),
       mode: z.enum(['normal', 'hostile']),
-      versions: z.array(z.enum(['old', 'new'])),
+      versions: z.array(z.enum(['old', 'new', 'outside'])),
+      outside: z
+        .object({
+          seat: z.enum(['scripted', 'recording']),
+          realm: z.number(),
+          file: z.string().exactOptional(),
+          orders: z.number().exactOptional(),
+          refusedOrders: z.number().exactOptional(),
+          turnsPastItsLast: z.number().exactOptional(),
+        })
+        .exactOptional(),
       turns: z.number(),
       ended: z.boolean(),
       winner: z.number().nullable(),
