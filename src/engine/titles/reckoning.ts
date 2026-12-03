@@ -433,6 +433,8 @@ export function runBotReckoning(
   G: TheWorldAsTheReckoningReadsIt & { readonly reckoning?: object | null | undefined },
   botIdxSet: ReadonlySet<number> | null | undefined,
   reckoningCalls: Set<number> | null | undefined,
+  // whether the realm may call it, as its own view shows it (B-17bk): null where the turn kept no view
+  mayCallAsItsViewShows: (pi: number) => boolean | null = () => null,
 ) {
   if (!botIdxSet?.size || !reckoningCalls) return;
   if (G.reckoning || G.gameOver) return; // a claim is already live / game already decided
@@ -440,7 +442,7 @@ export function runBotReckoning(
   eachBotRealmPlansInItsSeat(botIdxSet, (pi) => {
     if (botConceded(G, pi)) return; // a conceded realm claims nothing
     const kingAlive = (G.characters ?? []).some((c) => c?.alive && c.isKing && c.player === pi);
-    if (kingAlive && reckoningCallEligibility(G, pi).ok) reckoningCalls.add(pi); // bloc bar AND the caller's own floor
+    if (kingAlive && (mayCallAsItsViewShows(pi) ?? reckoningCallEligibility(G, pi).ok)) reckoningCalls.add(pi); // bloc bar AND the caller's own floor
   });
 }
 
