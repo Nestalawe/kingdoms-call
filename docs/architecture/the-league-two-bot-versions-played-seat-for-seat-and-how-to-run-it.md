@@ -148,8 +148,9 @@ file, `tools/the-league/the-competence-bar-each-alignments-bots-held-to-the-main
   misses its bar, clearly meets it, or passes with its range reaching it.
 - **Who judges:** the full league judges the bar, and exits 1 when the new version fails it; the quick league only
   reports it (its slices are too thin). `npm run league -- --from league.json` writes the report and the bar of a
-  league already played, and plays no game; it writes them beside the file it reads (`league-report.md` and `.json`),
-  whatever `--out` says (KD-598).
+  league already played, and plays no game: beside the file it reads (`league-report.md` and `.json`), or, with
+  `--out again.json`, where a league played with that `--out` puts its own (`again-report.md` and `.json`). It never
+  overwrites a report already kept there: it refuses, and says to give `--out`.
 
 ## The tuning tool: a better weights file proposed
 
