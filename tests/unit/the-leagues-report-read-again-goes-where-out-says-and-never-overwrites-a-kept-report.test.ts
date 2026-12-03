@@ -47,7 +47,7 @@ describe('the report of a league read again', () => {
       const where = whereTheReportOfALeagueReadAgainGoes('/kept/league.json', undefined, kept(theKeptFile));
       expect(where.ok).toBe(false);
       if (where.ok) return;
-      expect(where.refused).toContain('--out');
+      expect(where.refused).toContain('give --out FILE');
       expect(where.refused).toContain('/kept/league-report');
     },
   );
@@ -60,7 +60,7 @@ describe('the report of a league read again', () => {
     );
     expect(where.ok).toBe(false);
     if (where.ok) return;
-    expect(where.refused).toContain('--out');
+    expect(where.refused).toContain('give --out another file');
     expect(where.refused).toContain('/elsewhere/again-report');
   });
 });
