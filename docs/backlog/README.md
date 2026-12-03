@@ -59,35 +59,41 @@ What comes next is the first row of the first group. The top is grouped by tranc
 order; inside a group, the rows' "After" decides the order. The order of work is this list's order, and lives only
 here: each row is placed by [the default order](../ways-of-working/ordering-the-backlog-by-impact.md#3-compare-it-with-its-neighbours)
 of ordering the backlog, and a maintainer validates its place.
-T6, the types finished, is done: its two groups, P1-16 and P1-17, are in
-[the finished list](finished-steps-p1-13-to-p1-25.md). T7, the rules pulled out, is done: its group, B-06, is in
-[the finished list](finished-steps-the-new-items-b-nn.md#b-06-t7-the-rules-pulled-out). The tranches "Phase 1's rest",
-"The reports' audience in one place" and "The check after the rules pulled out" are done too: P1-11z, B-16, B-18, B-19,
-B-01 (the rulings audit) and P1-21x are in the finished lists. B-17's Run A is done: its rows are in
-[the finished list](finished-steps-the-new-items-b-nn.md#b-17-the-bots-improvement-machinery).
+T6 and T7, the rebuild's other tranches, and B-17's Runs A to D are done: their rows are in the finished lists (B-17's
+[part 1](finished-steps-the-new-items-b-nn.md#b-17-the-bots-improvement-machinery) and
+[part 2](finished-steps-the-new-items-b-nn-part-2.md#b-17-continued)). The bots' improvement machinery works end to end.
 
-### 1. B-17: Runs C and D
+### 1. BOT-V1's scoping
 
 B-17 is a group ([its heading and its rows](the-b-17-group-the-bots-improvement-machinery.md#b-17-the-bots-improvement-machinery)).
-Its Run B is done too: its rows are in [the finished list](finished-steps-the-new-items-b-nn-part-2.md#b-17-continued).
-Its Run C (the loop) is done, and so is Run D's work by day ([B-17's file](the-b-17-group-the-bots-improvement-machinery.md#runs-c-and-d-and-the-work-by-hand-next-before-the-rulings)):
-the hunting rumours' lair rating (#968), the bar's "clearly" (#970), Claude's turn tool (B-17aj, B-17ak1 and B-17ak2),
-the league's outside seats (B-17ai), the league report's one measure of how sure (#975), the tools' folders
-(B-17bb), the engine paths narrowed to what the matrix loads (B-17bc), the skill that reviews the computer realms'
-turns (B-17al) and the skill that plays a realm (B-17am). Runs C and D are done end to end: the machinery works.
-BOT-V1's scoping comes in Later's ground for the redesign; its rows aren't written yet.
+BOT-V1 makes the bots' input their realm's view, pass by pass. Its scoping comes first, and changes nothing: a plan,
+what it finds, and questions for the maintainers. It has no row yet: its rows are written in
+[B-17's file](the-b-17-group-the-bots-improvement-machinery.md#after-runs-c-and-d) once the questions are answered.
 
-**Why here** (a maintainer's answer of 2 December): the machinery is finished end to end before the rulings and the
-known defects, so that a bot change gets a verdict on the same seeds before the bots are changed further. The known
-defects wait for it: a row that meets one reports it and goes on, unless it can't be built without it.
+**Why here** (a maintainer's answer of 3 December): BOT-V1 is the next change to how the bots play; scoped first, its
+questions reach the maintainers while the rows below are built.
 
-### 2. The first rulings and known defects
+### 2. The tools' defects found building Runs C and D
 
-After group 1, the rulings and the known defects come by the default order:
+Placed from Not yet assessed by a maintainer's answer of 3 December: before the rulings, so the tools that judge a bot
+change and play a realm are sound when BOT-V1's rows start. Three tests near their time limit are made fast among them,
+with no row of their own.
+
+| Id | What | Impact | Outcome | Size | Maintainer ✓ | Status | PR | Why here |
+|---|---|---|---|---|---|---|---|---|
+| KD-605 | **The sheet of a realm's turn shows a fallen hero with a place and his health, as if he lived** (found 2026-12-03 in B-17am's acceptance; nothing a player notices: Claude's tools only). `theSheetOfARealmsTurn` (`tools/claudes-turns/the-sheet-a-person-or-claude-reads-first-of-a-realms-turn.ts`) writes every hero of the report the same way and adds ", fallen" when he isn't alive. So a hero slain at a guarded province reads "fallen: at <his realm's capital>; hp 15/15", from the fields the report still holds for him. A session can count him among its heroes. Fix: a fallen hero gets a short line with no place, health or armies, tested at level 1 on a staged report. | A session that plays a realm, and the maintainer reading it: a fallen hero no longer reads as one still to command | The ground for the redesign | Small | – | ⬜ | | First: every turn Claude plays starts from this sheet; Small |
+| KD-598 | **`npm run league -- --from` overwrites an earlier report beside its input, whatever `--out` says** (found 2026-12-03 building B-17ba, #970; tooling, nothing a player notices). In `league-run.ts`, `--from FILE` writes `FILE`'s report and bar to `FILE-report.md` and `.json` and ignores `--out`, so reading an old league again replaces the report kept beside it Fix: honour `--out`, or refuse it with `--from` | The maintainers: a kept league report is never lost to a second reading of its games | The ground for the redesign | Small | – | ⬜ | | A lost report is a lost verdict on a bot change; Small |
+| KD-600 | **A weights file the schema accepts can crash the bots' plan** (found 2026-12-03 building B-17ai, in a league run of a made-up weights file). With `theLeastAttacksAGeneralPlansForAForcedMarchBetweenThem` at 1 (the schema takes any number; the newest file holds 2), the forced march step of `runBotPhaseOne` (`bots/phase-one.ts`) reads `theAttackAt(atk, 1)` on a general with one attack, and the turn fails. Every weight halved crashed 22 of the quick league's 112 games. Live games read the newest weights, so they are unaffected. The fix: the schema takes a whole number of 2 or more, or the step reads a second attack only when there is one | The maintainers: a tuned weights file that would break a computer realm's turn is turned away before a league plays it | The ground for the redesign | Small | – | ⬜ | | A tuning that crashes games gives no verdict; Small |
+| KD-601 | **The proof tools and the balance matrix reach each other through a test helper** (found 2026-12-03 by #976's review; tooling, nothing a player notices). `tests/lib/boot.ts` loads the database-call recorder from `tools/proof/every-database-call-a-page-makes.ts` (a type import, and a `require` when `KC_RECORD_DATABASE_CALLS` is set). The matrix and Claude's tools boot their pages through `boot.ts`, and `proof/` uses `balance/`, so the two tools reach each other. The tools map reads only imports inside `tools/`, so its test can't see it. Other helpers in `tests/lib/` import the tools' libraries, and one (used only by tests) the league: one way. Fix: move the recorder into `tests/lib/`, in the PR that decides whether it joins `ENGINE_PATHS` (the harness test's helper walk would ask for it today) | The maintainers: the proof tools and the balance matrix no longer reach each other, so the tools map tells the truth | The ground for the redesign | Small | – | ⬜ | | A move, no game changes; Small, before the larger KD-599 |
+| KD-599 | **The orders tool can't send every order as the form does** (found 2026-12-03 reviewing B-17ak1, #972; tooling, nothing a player notices). The form's copy (`the-orders-the-player-portal-sends.ts`) lacks a Search Lair's province after a Move, Search Feature's, and the hired, raised and charmed heroes' cards: the tool refuses those orders. Fix: send the booted form's own payload | The maintainers: Claude's tools can send every order the order form offers, so a played realm isn't kept from an order | The ground for the redesign | Medium | – | ⬜ | | Last: the largest of the five |
+
+### 3. The first rulings and known defects
+
+After group 2, the rulings and the known defects come by the default order:
 [Later's first group](the-later-group-what-serves-a-later-outcome-or-waits.md#the-rulings-and-the-known-defects-after-the-rebuild)
 in its order, then [the rulings to build](the-rulings-decided-not-built.md) in their file's
 order. The rows on what a realm sees (KD-049, P1-23j, P1-23h, P1-23i, P1-23ag, P1-23bd, P1-23bg) wait for a
-maintainer's day, so they are not in this list. Nothing is listed here: the next rows come from Later's first group, then the rulings to build, in their files' order.
+maintainer's day, so they are not in this list: the next rows are the rulings to build, in their file's order.
 
 ## Not yet assessed
 

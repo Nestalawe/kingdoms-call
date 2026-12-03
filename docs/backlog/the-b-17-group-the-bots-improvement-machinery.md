@@ -1,7 +1,7 @@
 # The backlog: B-17, the bots' improvement machinery
 
 Part of [the backlog](README.md), in the same columns ([how to read a row](README.md#how-to-read-a-row)): B-17's
-group heading and its rows. Runs C and D are [the top's group 1](README.md#1-b-17-runs-c-and-d); the rows after them
+group heading and its rows. BOT-V1's scoping is [the top's group 1](README.md#1-bot-v1s-scoping); the rows after it
 belong to Later's [ground for the redesign](the-later-group-what-serves-a-later-outcome-or-waits.md#the-ground-for-the-redesign).
 
 ## The groups
@@ -16,13 +16,10 @@ redesign. Its plan (27 November) is in B-17a's pull request, #868; its decisions
 28 November unless a line gives its own date:
 - **The order:** Run A (B-17a to f, l, m, q, r, s) is done, and Run C's B-17n, p, t to ac and ao were built early
   as its overflow; their rows are in [the finished list](finished-steps-the-new-items-b-nn.md#b-17-the-bots-improvement-machinery).
-  B-17ap is done too (#896), and so is Run B (B-17g to B-17k3, overnight, as a maintainer answered on 30 November).
-  Next, before the rulings and the known defects, Runs C and D, until the machinery works end to end: the known
-  defects wait, and a row that meets one reports it, unless it can't be built without it (a maintainer's answer of
-  2 December). Runs C and D are two runs: one overnight (rules off the bots' weights, B-17ax to B-17ay, the loop),
-  then one by day (B-17aj to B-17ai, the outside opponents, done; the last rule off the bots' weights, the door, B-17o1 and
-  B-17o2, and the bar's "clearly", B-17ba, are done); B-17al and B-17am are done (both built unattended, as a
-  maintainer asked on the evening of 3 December); BOT-D and B-17an come after the tranche (a maintainer's answer of 2 December).
+  B-17ap (#896), Run B and Runs C and D are done too: the machinery works end to end. Next, BOT-V1's scoping comes
+  before the rulings and the known defects, then the tools' defects found building Runs C and D (a maintainer's
+  answer of 3 December). A row that meets another known defect reports it, unless it can't be built without it (a
+  maintainer's answer of 2 December). BOT-D and B-17an come after the tranche (a maintainer's answer of 2 December).
 - **Each alignment ability's bot valuation lives in the bots,** in one table keyed by the ability (BOT-V5): content
   holds rules only.
 - **BOT-S3's exceptions:** a set-up ability counts as used when the world is made with it; the Neutral mercenary
@@ -41,7 +38,8 @@ redesign. Its plan (27 November) is in B-17a's pull request, #868; its decisions
   2 December); the hunting rumours' saved lair rating is the rule's own (a maintainer's answer of 3 December).
 - **How the competence bar judges a share, and a win share on its list:** a maintainer's answer of 3 December, in
   [the requirements](../explorations/the-bots-improvement-machinery-its-intent-its-outcome-and-its-requirements.md#bot-l-a-bot-per-seat-and-the-league)
-  (A1, BOT-L4, BOT-W5), built by B-17ba.
+  (A1, BOT-L4, BOT-W5), built by B-17ba. The Good realms' win share (KD-597) isn't listed until a league fails it
+  clearly, and the league's answer keeps its raised bar as #975 built it (a maintainer's answers of 3 December).
 - **A spell cast with no hero named is aimed at its caster** from #895, right after Run A, so Run A's figures show
   the bots' spells on themselves starting to work.
 - **A computer realm a human realm declares war on** bears a grudge against that realm from the next turn: it offers
@@ -60,29 +58,28 @@ Its known defects, each keeping its id and its row in the bots' known defects
 - the copies that differ from their rule, each a fix with its balance report: the bots' sea lift (fixed by #949) and
   their marches' reach (fixed by #950) with Run B; KD-432, KD-433, KD-465 and KD-477 after it.
 
-No rows yet: BOT-V1's rows (the bot's input becomes its realm's view, pass by pass) are scoped as their own tranche
-after Runs C and D, and BOT-P waits for B-07's tool that reads players' games as totals only.
+No rows yet: BOT-V1's rows (the bot's input becomes its realm's view, pass by pass) are written once its scoping,
+[the top's group 1](README.md#1-bot-v1s-scoping), has its questions answered, and BOT-P waits for B-07's tool that
+reads players' games as totals only.
 
 ## Run B: the bots read only what their realm sees
 
 Run B is done: each row changed how the bots play, in its own pull request with its balance report and BOT-S's
 figures. Its rows are in [the finished list](finished-steps-the-new-items-b-nn-part-2.md#b-17-continued).
 
-## Runs C and D, and the work by hand: next, before the rulings
+## Runs C and D, and the work by hand
 
-[The top's group 1](README.md#1-b-17-runs-c-and-d), as a maintainer placed them on 2 December. Run C (the loop) is
-done, and so is Run D's work by day: the hunting rumours' lair rating (#968), the bar's "clearly" (#970), the tool
-that shows a realm's turn (B-17aj), its check and play of an orders file (B-17ak1), its recording (B-17ak2), the
-league's outside seats (B-17ai), the league report's one measure of how sure (#975), and each tool in its own folder
-with a README, the matrix and Claude's tools no longer using each other (B-17bb), and the engine paths narrowed to
-what the matrix loads (B-17bc; both a maintainer asked for on the evening of 3 December), and the skill that reviews the
-computer realms' turns (B-17al), and the skill that plays a realm (B-17am). Runs C and D are done end to end, and their
-rows are in [the finished list](finished-steps-the-new-items-b-nn-part-2.md#b-17-continued).
+Done end to end: the loop, the hunting rumours' lair rating (#968), the bar's "clearly" (#970), Claude's turn tools
+(B-17aj, B-17ak1, B-17ak2), the league's outside seats (B-17ai), its one measure of how sure (#975), the tools' own
+folders (B-17bb), the engine paths narrowed to what the matrix loads (B-17bc), and the skills that review the computer
+realms' turns (B-17al) and play a realm (B-17am). Their rows are in
+[the finished list](finished-steps-the-new-items-b-nn-part-2.md#b-17-continued).
 
 ## After Runs C and D
 
 In Later's [ground for the redesign](the-later-group-what-serves-a-later-outcome-or-waits.md#the-ground-for-the-redesign),
-after the tranche, as a maintainer answered on 2 December. BOT-V1's scoping comes first: its rows are not written yet.
+after the tranche, as a maintainer answered on 2 December. BOT-V1's scoping comes first; its rows are not written yet.
+Whether Claude's turn tool should seat a realm's bot by a weights file is asked of the maintainers, not decided.
 
 | Id | What | Impact | Outcome | Size | Maintainer ✓ | Status | PR | Why here |
 |---|---|---|---|---|---|---|---|---|
