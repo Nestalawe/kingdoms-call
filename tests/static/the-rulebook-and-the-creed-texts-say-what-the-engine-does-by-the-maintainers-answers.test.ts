@@ -78,3 +78,21 @@ test("answer 89: the sea's share is the GM's, 35% by default, and a home borders
   );
   expect([fromTheLowerCut.theSeas, fromTheHigherCut.theSeas]).toEqual([3, 4]);
 });
+
+test('answer 90: the Spymaster counts four acts, each only when it finds its mark', () => {
+  // the functions that add to the Spymaster's merit, read from the espionage orders' source
+  const orders = source('src/engine/orders/espionage-orders-spy-steal-sabotage-grand-heist-assassinate-and-vanish.ts');
+  const counted = new Set<string>();
+  let inside = '';
+  for (const line of orders.split('\n')) {
+    const fn = /^export function (\w+)/.exec(line);
+    if (fn?.[1]) inside = fn[1];
+    if (line.includes('TITLE MERIT: Spymaster')) counted.add(inside);
+  }
+  expect([...counted].sort()).toEqual(['resolveAssassinateOrder', 'resolveSabotageOrder', 'resolveSpyOrder']);
+  expect(orders.split('TITLE MERIT: Spymaster').length - 1).toBe(4);
+  expect(FULL).toContain(
+    'one point per successful act of espionage — a province spied out, a rival character read, a sabotage worked, or an assassination that finds its mark. A failed attempt earns nothing, and so does a theft or a heist.',
+  );
+  expect(FULL).not.toContain('or any other covert act that finds its mark');
+});
