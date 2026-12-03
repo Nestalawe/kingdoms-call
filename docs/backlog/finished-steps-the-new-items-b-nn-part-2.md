@@ -42,3 +42,4 @@ B-17's rows from B-17au on; its first rows are in
 - B-17bg: #995 BOT-V1: the realm's view moves into the engine
 - B-17bh: #996 BOT-V1: the view a computer realm plans from
 - B-17bi: #997 BOT-V1: the province checks read the view
+- B-17bj: #PRNUM BOT-V1: the word of a fall and a met realm's relation read the view

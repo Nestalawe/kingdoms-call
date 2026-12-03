@@ -20,7 +20,6 @@ fault, for changed lines that no matrix game runs.
 
 | Id | What | Impact | Outcome | Size | Maintainer ✓ | Status | PR | Why here |
 |---|---|---|---|---|---|---|---|---|
-| B-17bj | Hero and realm checks use the view: which heroes are visible (`botSeesChar`, `botVisibleCharsIn`, which hand back the full hero until B-17bu to B-17bx), `botKnownSkills`, news of a death, the known relations, and the Loremaster's board. After B-17bi | The maintainers: the bots' duplicate of the sight rules disappears | The ground for the redesign | Medium | – | ⬜ | | The move, in order |
 | B-17bk | Switched to the view: the diplomacy file, `runBotConcessions`, the eligibility check in `runBotReckoning`, and the diplomatic helpers of `war.ts`. After B-17bj | The maintainers: no game changes | The ground for the redesign | Medium | – | ⬜ | | The move, in order |
 | B-17bl | Switched to the view: `economy.ts`, and `botLedger` with its helpers. After B-17bk | The maintainers: no game changes | The ground for the redesign | Small | – | ⬜ | | The move, in order |
 | B-17bm | Switched to the view: `runBotActions`, the parts of `botCastPlan` the view can answer, and `botTargetTitles`. After B-17bl | The maintainers: no game changes | The ground for the redesign | Medium | – | ⬜ | | The move, in order |

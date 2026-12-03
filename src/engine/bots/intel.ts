@@ -670,6 +670,13 @@ export function botKnows(G: GameState, pi: number, provId: number | null | undef
  *  shows him dead. A hero who died out of its sight is still alive to it, and its note on him stands until it learns of
  *  his death or the note grows too old. */
 export function theRealmHasWordThatTheHeroFell(G: GameState, pi: number, heroId: number) {
+  // from its view where the turn kept the world aside (B-17bj): its own list of the dead it knows of, and the graves its
+  // view lists (a wider list than this rule asks, so his grave is checked only for one already on its own list)
+  const view = theViewAComputerRealmPlansFrom(G, pi);
+  if (view)
+    return (
+      (view.me.knownDeadHeroIds ?? []).includes(heroId) && view.theDeadItKnowsOf.some((grave) => grave.id === heroId)
+    );
   return (
     (asItsGuardReadsIt(G.players)?.[pi]?.knownDeadHeroIds ?? []).includes(heroId) &&
     (asItsGuardReadsIt(G.heroGraveyard) ?? []).some((g) => asItsGuardReadsIt(g)?.id === heroId)
@@ -678,6 +685,8 @@ export function theRealmHasWordThatTheHeroFell(G: GameState, pi: number, heroId:
 // One rule for "can this realm see that character", shared with the human report, read as the realm's last report
 // read it (R-043). The bots plan from the save, made before the reports raise an Invisibility cast in the turn just
 // played to the report's turn: so a hero cloaked last turn is hidden here as the report hides him.
+// It stays on the saved game (B-17bj): its view sees otherwise in most seeded games, by the spied set (KD-623), last
+// turn's Clairvoyance target still in the kept world (B-17cd) and the stealth stamp the kept world lacks (KD-624).
 export function botSeesChar(G: GameState, pi: number, c: Character | null | undefined) {
   if (!c?.alive) return false;
   if (c.player === pi) return true;
@@ -875,6 +884,7 @@ export function botKnownSkills(
 ): Readonly<Partial<Record<string, number>>> | null {
   if (!e) return null;
   if (e.player === pi || e.player == null) return e.skills ?? {}; // our own; wanderers are hired on sight of their skills
+  // on the saved game (B-17bj): the roll lines ask this rule too, after this turn's spies have reported (B-17bw)
   const p = (G.players ?? [])[pi];
   const r = p?._spiedHeroSkills?.[String(e.id)];
   if (
@@ -1336,6 +1346,12 @@ export function botRelationRaw(
   const kept = theRelationsAsTheTurnBegan.get(G);
   if (!kept || kept.turn !== G.turn) return now;
   if (itsOwnWarOfTheTurnIsInForce(kept, a, b)) return now;
+  // the pair as realm `a`'s view of the world it plans from shows it on its diplomacy card (B-17bj): a realm it has met;
+  // with a realm it hasn't met, whose card shows no relation, the pair stays on the saved game (KD-626)
+  const theView = theViewAComputerRealmPlansFrom(G, a);
+  const theCard = theView?.realms[b];
+  if (theCard && (theView?.me._encountered ?? []).includes(b))
+    return theStateThePairsEntryHolds({ [relKeyOf(a, b)]: theCard.relation ?? undefined }, a, b);
   return theStateThePairsEntryHolds(kept.relations, a, b);
 }
 // ── PERSONAL-COMBAT PROVINCE MARKER ────
