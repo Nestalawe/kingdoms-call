@@ -17,8 +17,9 @@ import path from 'node:path';
 
 /** One glob per entry: "**" matches across folders, "*" within one. Paths as git names them, from the repository's
  *  root. The site is built from src/ by Vite (P1-09d): these are the files the GM portal's page is built from (its
- *  template, its stylesheet, every module its entry imports: tools/the-sites-pages/pages.ts), the scripts the tests load beside it
- *  (public/), and the build. tests/static/harness.test.ts checks they are exactly those. */
+ *  template, its stylesheet, every module its entry imports: tools/the-sites-pages/pages.ts), the scripts the tests
+ *  load beside it (public/), the build, and every module the matrix's entry points load.
+ *  tests/static/harness.test.ts checks they are exactly those, walking the imports from the matrix's entry points. */
 export const ENGINE_PATHS: readonly string[] = [
   // The engine and its content, the GM portal's other code (one bundle: any of it can change a game), and the files
   // the page loads beside its bundle, which the matrix loads too (tests/lib/boot.ts's readPage).
@@ -46,13 +47,12 @@ export const ENGINE_PATHS: readonly string[] = [
   'tsconfig.json',
   // Which files make the GM page: the runner checks each is an engine path (run.ts's pageSources).
   'tools/the-sites-pages/pages.ts',
-  // The matrix itself, its baselines, the named scenarios, the test helpers they boot the page with, and those that
-  // load the engine in its vm for every realm's report (P1-12a1). With it, the library of the games it sets up and
-  // counts, and the league and the tuning tool (in tools/balance/ until B-17bb gave each tool its folder).
+  // The matrix itself, its baselines, the named scenarios, the library of the games it sets up and counts, and the
+  // test helpers it loads: those it boots the page with, and those that load the engine in its vm for every realm's
+  // report (P1-12a1), one by a side-effect import alone. What the matrix loads, and only that (Theo, 3 December
+  // 2026): Claude's tools, the league and the tuning tool are never played in CI, so a change to them plays no matrix.
   'tools/balance/**',
   'tools/the-seeded-games-their-setup-and-their-figures/**',
-  'tools/the-league/**',
-  'tools/the-tuning-tool/**',
   'tests/balance/**',
   'tests/lib/boot.ts',
   'tests/lib/fake-db.ts',
@@ -62,12 +62,7 @@ export const ENGINE_PATHS: readonly string[] = [
   'tests/lib/engine.ts',
   'tests/lib/scenario-in-the-vm.ts',
   'tests/lib/matrix-game.ts',
-  // The parts of Claude's tools the league's outside seats read (B-17ai): a recording, its game replayed, and the
-  // player portal's form booted to judge its orders.
-  'tools/claudes-turns/a-played-game-recorded-turn-by-turn-and-replayed-exactly.ts',
-  'tools/claudes-turns/a-realms-turn-replayed-from-its-seed-in-the-engines-vm.ts',
-  'tools/claudes-turns/an-orders-file-checked-as-the-player-portals-form-would.ts',
-  'tools/claudes-turns/the-orders-the-booted-form-offers-a-realms-heroes.ts',
+  'tests/lib/the-whole-engine.ts',
   // The tools it runs on: a jsdom or Node bump can change the games, so a Dependabot PR plays them (Theo, 2026-10-16).
   'package-lock.json',
   '.nvmrc',
