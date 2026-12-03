@@ -174,3 +174,13 @@ test("answer 95, a fallen hero's title merit: he keeps three quarters of it, eac
     `A character who falls keeps only ${kept}% of his merit toward every Title (each count rounded), so felling a rival's champion can knock his realm out of a Title race.`,
   );
 });
+
+test("answer 95, the Loremaster's copy: one discovery a rival he has met made this turn, drawn at random", () => {
+  const intel = source('src/engine/titles/title-intel-for-each-holder-and-the-titles-won-and-lost-this-turn.ts');
+  expect(intel).toContain('heHasMet: met');
+  expect(intel).toContain('learn[Math.floor(kcRng() * learn.length)]');
+  expect(FULL).toContain(
+    'the Loremaster lists every discovery each rival holds, and his scholars copy one, drawn at random, that a rival you have met made that turn;',
+  );
+  expect(FULL).not.toContain('lets you copy one made that turn');
+});
