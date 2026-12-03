@@ -24,6 +24,11 @@ import {
   heroHireWage,
 } from '../../src/engine/rules-on-plain-values/alignments-and-a-wandering-heros-hire-wage.ts';
 import { THE_FIGURES_OF_A_SPYS_SUCCESS } from '../../src/content/the-sight-rules-numbers-an-armys-size-band-spotting-an-enemy-in-an-owned-province-and-a-spys-success.ts';
+import {
+  doesACapitalOfTheAlignmentOpenBesideCreatures,
+  doesACapitalOfTheAlignmentOpenBesideMonsters,
+  doesACapitalOfTheAlignmentOpenBesideTheRitualStones,
+} from '../../src/engine/rules-on-plain-values/the-world-each-creed-is-made-in-its-wild-country-its-first-skills-and-one-realm-a-game.ts';
 import { ROOT } from '../../tools/building-the-site/build.ts';
 import { readPage } from '../lib/boot.ts';
 
@@ -265,4 +270,15 @@ test('a neutral guard hero stands in every unclaimed land province and every gua
     'Unclaimed provinces are held by a neutral guard — a small garrison, led by a guardian hero, the local chieftain: one stands in every unclaimed land province and in every sea that has a guard.',
   );
   expect(FULL).not.toContain('sometimes led by a guardian hero');
+});
+
+test("the map's line names every creed's starting wild neighbour: the Pagan's, the Druidic's and the Evil's", () => {
+  const theCreeds = ALIGNMENTS_P.filter(
+    (alignment) =>
+      doesACapitalOfTheAlignmentOpenBesideTheRitualStones(alignment) ||
+      doesACapitalOfTheAlignmentOpenBesideCreatures(alignment) ||
+      doesACapitalOfTheAlignmentOpenBesideMonsters(alignment),
+  );
+  expect(theCreeds).toEqual(['Druidic', 'Pagan', 'Evil']);
+  expect(FULL).toContain('(the Pagan, Druidic or Evil starting neighbour, where one is placed)');
 });
