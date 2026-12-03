@@ -7,7 +7,10 @@
 // The first two are taken and sent as the form sends them: the Search Lair names the province the march takes him to,
 // and the hired hero's card carries his order. The Search Feature is refused with the form's own reason: no hero's
 // order list holds it (the target field still reads the old name, but no list offers it); and so is the order of a
-// hire card no order made.
+// hire card no order made. Then, on the world with the third hero staged as an heir with points to spend: his points,
+// a plan (tactics, a battle cry, a duel stance) and a march, sent by the form, equal what the matrix's copy of the form
+// builds from the same choices (the copy its own page test holds to the portal), so the heir's points and the plans
+// reach the payload as a player's do.
 // Level 4 (page): what the form sends is assembled from its DOM (its selects, its hire cards and the province it
 // predicts a hero stands in), so only the booted portal can say it; a lower level would test a copy of the form.
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
@@ -22,6 +25,11 @@ import {
   type ARefusal,
 } from '../../tools/claudes-turns/an-orders-file-checked-as-the-player-portals-form-would.ts';
 import { theBootedOrderForm } from '../../tools/claudes-turns/the-orders-the-booted-form-offers-a-realms-heroes.ts';
+import { theOrdersThePlayerPortalSends } from '../../tools/the-seeded-games-their-setup-and-their-figures/the-orders-the-player-portal-sends.ts';
+import type {
+  StateTheFormReads,
+  WhatTheRealmChose,
+} from '../../src/schemas/what-a-realm-chooses-in-the-orders-form-and-the-parts-of-the-saved-state-the-form-reads.ts';
 
 type Report = Record<string, unknown>;
 const REALM = 1;
@@ -128,5 +136,33 @@ describe('the tool sends what the booted form sends', () => {
     ]);
     expect(ordersSent(String(third.id))?.[0]).toMatchObject({ action: 'Defend' });
     expect(ordersSent(noCard)).toBeUndefined();
+  });
+
+  test('an heir’s points, a plan and a march: sent as the copy of the form the matrix uses sends them', async () => {
+    const withAnHeir = structuredClone(world);
+    const heir = withAnHeir.characters.find((c) => c.id === third.id);
+    if (!heir) throw new Error('no third hero to stage as heir');
+    Object.assign(heir, { _isHeir: true, _pendingSkillAllocation: 4 });
+    const chose: WhatTheRealmChose = {
+      orders: {
+        [String(captain.id)]: [pick('Move', `prov:${String(there)}`), null, null, null, null],
+      },
+      plans: {
+        [String(captain.id)]: {
+          tactics: ['FL', 'ME'],
+          school: '',
+          notes: 'For the Fenmarch!',
+          duelStance: 'challenge',
+        },
+      },
+      heirPoints: { [String(heir.id)]: ['melee', 'melee', 'sage'] },
+      discoveryChoices: {},
+      diplomacy: {},
+    };
+    const byTheForm = await form.sends(reportOn(withAnHeir), 1, chose);
+    const byTheCopy = theOrdersThePlayerPortalSends(withAnHeir as unknown as StateTheFormReads, REALM, 1, chose);
+    expect(byTheForm).toEqual(JSON.parse(JSON.stringify(byTheCopy)));
+    expect(byTheCopy.kingSkills?.[String(heir.id)]?.pending).toBe(1);
+    expect(byTheCopy.encounterPlans[String(captain.id)]?.duelStance).toBe('challenge');
   });
 });

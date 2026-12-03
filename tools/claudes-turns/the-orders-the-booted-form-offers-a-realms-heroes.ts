@@ -242,6 +242,10 @@ export async function theBootedOrderForm(): Promise<{
   const readTheTargets = W.eval(READ_THE_TARGETS) as (id: number, namesJson: string) => string;
   const judgeTheOrders = W.eval(JUDGE_THE_ORDERS) as (id: string, phasesJson: string) => string;
   const giveTheRest = W.eval(GIVE_THE_REST) as (choseJson: string) => void;
+  // an heir's point spent as the form's button spends it (a function in the page, given the hero's id and the skill)
+  const spendAnHeirsPoint = W.eval(
+    'async (id, skill) => { await allocateHeirSkill(id, skill, 1); window.__kcRun(); }',
+  ) as (id: number, skill: string) => Promise<void>;
   /** Opens the report on the form, its fields fresh. */
   async function open(report: Record<string, unknown>, turn: number): Promise<void> {
     game['turn'] = turn;
@@ -270,10 +274,7 @@ export async function theBootedOrderForm(): Promise<{
     await open(report, turn);
     // the heir first: each point saves a draft and builds the form again from it
     for (const [id, points] of Object.entries(chose.heirPoints))
-      for (const k of points)
-        await W.eval(
-          `(async()=>{ await allocateHeirSkill(${JSON.stringify(Number(id))}, ${JSON.stringify(k)}, 1); window.__kcRun(); })()`,
-        );
+      for (const k of points) await spendAnHeirsPoint(Number(id), k);
     for (const [id, phases] of Object.entries(chose.orders)) {
       const verdicts = JSON.parse(judgeTheOrders(id, JSON.stringify(phases))) as TheFormsVerdict[];
       const refused = verdicts.findIndex((v) => v !== 'taken');
