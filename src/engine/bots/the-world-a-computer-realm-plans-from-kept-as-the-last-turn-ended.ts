@@ -47,7 +47,7 @@ export function keepTheWorldTheComputerRealmsPlanFrom(
  *  realm, without the turn's lines; null when no turn kept one of `G` this turn. */
 export function theViewAComputerRealmPlansFrom(G: GameState, pi: number): PlayerView | null {
   const kept = theWorldKeptAsTheLastTurnEnded.get(G);
-  if (kept?.turn !== G.turn) return null;
+  if (!kept || kept.turn !== G.turn) return null; // (none kept: a world with no turn counter too)
   const already = kept.views.get(pi);
   if (already) return already;
   const view = kept.theViewOfARealm(kept.world, pi);
