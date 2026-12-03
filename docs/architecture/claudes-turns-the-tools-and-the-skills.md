@@ -143,9 +143,10 @@ drifted, his id may be another man's. `--update` rewrites the hash, unless there
 longer fits the game, and a new hash would hide it.
 
 - **The committed recording**
-  (`tests/fixtures/the-games-claudes-tools-recorded-turn-by-turn/scripted-05-six-turns-of-the-scripted-realm-a-stand-in.json`,
-  about 12 KB, outside `tests/balance/`, so a new recording alone plays no balance matrix) is six turns of `scripted-05`, the scripted realm's orders, a stand-in until a game Claude plays by hand
-  (B-17am) replaces it. A case in `tests/unit/engine-purity.test.ts` replays it to its hash, and checks that with turn
+  (`tests/fixtures/the-games-claudes-tools-recorded-turn-by-turn/scripted-05-realm-0-turns-2-to-7-played-by-claude-with-the-skill-that-plays-a-realm.json`,
+  16 KB, outside `tests/balance/`, so a new recording alone plays no balance matrix) is seven turns of `scripted-05`'s
+  realm 0: turn 1 the matrix's scripted orders, turns 2 to 7 played by Claude with [the skill that plays a
+  realm](#the-skill-that-plays-a-realm), each with its reason. A case in `tests/unit/engine-purity.test.ts` replays it to its hash, and checks that with turn
   3's orders taken out the replay ends on another hash, so the replay is sending the recorded orders, not the
   scripted ones; that a hero renamed in it is reported as a misfit; and that it is written out again byte for byte. It was made on a Mac; CI replays it on Linux, so the replay is the same on two machines.
 - **The hash moves with play.** An engine change that changes any seeded game changes the replay's end too, as it
@@ -157,3 +158,165 @@ longer fits the game, and a new hash would hide it.
 - **Its code:** the recording and its replay are
   `a-played-game-recorded-turn-by-turn-and-replayed-exactly.ts`; the turns it keeps come from the replay's
   `aReplayedGame`, which takes a recording's turns as its fourth argument.
+
+## The skill that reviews the computer realms' turns
+
+[The skill](../../.claude/skills/reviewing-the-computer-realms-turns/SKILL.md) (`/reviewing-the-computer-realms-turns`)
+is the machinery's "find" step (BOT-C3, C6, C7, C8): a maintainer starts it in a Claude Code session, Claude reads
+some computer realms' turns as a player would, and writes down the choices a person would call poor, then turns them
+into proposed bot changes. Nothing calls a Claude API; the tool above shows each turn.
+
+**1. The size first, then the limit (BOT-C7).** Before any turn is read, the session says what it will review: the
+games, the realms and the turns, and the minutes at about 2 to 4 a turn (the tool takes 3 to 6 s; the reading is the
+rest). Example: "`bots-11`, realm 1, turns 3 to 6: 4 turns, 8 to 16 minutes." The maintainer sets the limit, in turns
+or minutes; with no limit, the review doesn't start, and it stops at the limit even with turns left.
+
+**2. The turns, from seeded games only (BOT-C6).** A game is one of the balance matrix's, by its id (set A's seed), or
+the same set-up on other dice with `--seed` (set B's are 1000 higher). The league's deals are not matrix games, so the
+tool can't show them yet. The computer's realms are every realm of a `bots-NN` game, and realms 1 and up of a
+`scripted-NN` game (its realm 0 plays the matrix's scripted orders, and has no `bot.json`). Good turns to sample: a
+computer realm's early turns (2 to 8), when its land and army are made, and a turn just before or after a war or a lost
+province. For each turn:
+
+```
+npm run claude-turn -- --game bots-11 --realm 1 --turn 4 --out <the review's folder>/bots-11-r1-t4
+```
+
+The session reads `sheet.md` first, then `report.json`, `view.json` and `offered.json` where the sheet leaves a doubt,
+and the orders the computer realm gave that turn: `bot.json`'s `theOrdersItGave` (each hero's five phases, each with a
+line saying why) and `theBotsRecord` (the bots' own record of their choices). It may read the rules as the player
+rulebook gives them (`src/kingdoms-call-rules.html`). It never reads the saved game, the engine's code or the bots'
+code while it judges: the realm's own folder is what a player would have.
+
+**Reading `bot.json`.** Each phase's order in `theOrdersItGave.chars` holds `a` (the order's key: `move`, `recruit`,
+`give_item` and the rest), `t` (its target), `x` (a second target, where the order takes one) and `d` (the bots' line
+saying why). Two need a key:
+
+- **`plans`** holds each hero's plan by his id: the tactics he uses, one a round in turn, in a personal fight (a duel, a
+  lair, an ambush: the player rulebook's "Your encounter plan"; once they are spent he strikes in melee), and the
+  magic he readies for an army battle. `ME` strikes in melee; `FI` fires an arrow (Archery); `FL` tries to flee; `ST`,
+  `TA` and `SC` steal, talk and scout, in a lair only; `CA:<spell>` casts that spell, in a fight or before a battle;
+  `CS:<school>` readies that school for a battle, where the turn casts a spell of it that has a target on the field (in
+  a personal fight it is skipped, and the next tactic runs). So `CS:white, CA:Holy Symbol, FI, ME, ME` is a battle
+  readied in White magic, then in a fight Holy Symbol, an arrow, and blows. The codes are the turn's own: the turn
+  keeps a plan's tactics that `aTacticTheGameOffers` accepts
+  (`src/engine/turn/set-up-the-turns-start-repairs-and-the-merge-of-the-realms-orders.ts`: a duel's actions,
+  `COMBAT_ONLY_TACTICS`, and those only an encounter takes, `THE_ACTIONS_ONLY_AN_ENCOUNTER_TAKES`); the review needs
+  only this list.
+- **`give_item`** (Send Item): `t` is the places of the items in the sender's pack, counted from 0 in the order
+  `view.json` lists his items, joined by commas (`all`: every item). The turn takes an item's id or name there too, but
+  the bots write places. `x` is the hero who receives them, by his id. So `t "1"`, `x "6"` sends the second item in
+  the pack to hero 6.
+
+**3. Each finding (BOT-C3)** has:
+
+- **the choice**: the realm's orders, or a thing it left undone (a hero left idle, an order that
+  can't take effect), turn by turn where it repeats;
+- **why it looks poor**, in game terms: "its two scholars research the same school for four turns after its last spell
+  is learnt, while the realm's land stops growing";
+- **the aim it hurts**, by its name in the
+  [requirements](../explorations/the-bots-improvement-machinery-its-intent-its-outcome-and-its-requirements.md#what-a-better-bot-means):
+  competent with every alignment, plays its alignment's flavour, human-like, or stronger;
+- **how sure**: sure, likely or a hunch, with what would settle it (another seed, a later turn);
+- **where**: the game, its seed, the turn and the realm, and the command that shows it again (the line above).
+
+**4. The proposals (BOT-C8).** The findings become a short list of proposed bot changes: a change to the bots' code, or
+a weights tweak (a number in the bots' weights file, as the tuning tool searches them: [the league and the tuning
+tool](the-league-two-bot-versions-played-seat-for-seat-and-how-to-run-it.md)). Each says the findings it answers,
+what it would change in play, and how the league would judge it: the figure that should move (a win share, an
+ability's use, the land held), on which alignments, and that the competence bar must still pass. The skill stops
+there. A maintainer discusses the proposals; each one accepted becomes a backlog row through the skill
+`ordering-the-backlog`. The review never edits the backlog, the bots or their weights itself.
+
+**Where the findings go:** a folder outside the repository, `~/kc-reviews-of-the-computer-realms/<date>-<game>/`
+unless the maintainer names another: `findings.md` (the size, then each finding, then the proposals) beside the tool's
+folder for each turn. The games are made up, so nothing in them is private, but the repository is not a scratch pad.
+A session that can't write the file (a subagent, say) gives the findings as its answer, in the same order, and the
+maintainer keeps them.
+
+**Its proof:** a static case checks that every npm command the skill names is a script of `package.json`, and the links
+test that every link it holds resolves ([the list of tests](../../tests/every-test-its-level-and-what-it-checks.md)).
+Its real proof is an acceptance: a fresh session with only the skill and a short note reviews 6 turns of a realm whose
+bot was changed in a copy of the tool, and the planted fault must be among its findings.
+
+## The skill that plays a realm
+
+[The skill](../../.claude/skills/playing-a-realm-from-its-view-and-recording-the-game/SKILL.md)
+(`/playing-a-realm-from-its-view-and-recording-the-game`) is the machinery's "play" step (BOT-C4 to C7): a maintainer
+starts it in a Claude Code session, and Claude plays one realm of a seeded game as its player would, from what that
+realm sees, a turn at a time with the tools above. The game is kept as a recording, so the league can seat a realm that
+no bot version plays and the bots weren't tuned against ([outside
+seats](the-league-two-bot-versions-played-seat-for-seat-and-how-to-run-it.md#outside-seats-the-scripted-realm-and-recorded-realms)).
+Nothing calls a Claude API.
+
+**1. The size first, then the limit (BOT-C7).** Before the first turn, the session says what it will play: the game and
+its seed, the realm, the turns, and the minutes as a range, at about 1 to 2 a turn (the tool takes about 3 s; reading
+the turn and writing the orders are the rest). The first game played with the skill took 0.8 to 1.7 minutes a turn, a
+realm of three heroes in `scripted-05`; a realm of many heroes takes longer. Example: "`scripted-05` (seed 1053), realm
+0, turns 2 to 7: 6 turns, 6 to 12 minutes." The maintainer sets the limit, in turns or minutes; with no limit the game
+doesn't start, and it stops at the limit even mid-game.
+
+**2. The realm: realm 0 of a scripted game (BOT-C6).** Only realm 0 of `scripted-00` to `scripted-11` takes an orders
+file and a recording: it is the realm a person plays, and the others are bots. The game is the matrix's, on set A's
+seed, or the same set-up on other dice with `--seed`. Turn 1 is the matrix's scripted orders (its report is made with
+the world, and no turn shows it), so the session plays from turn 2.
+
+**3. Each turn, the same way.**
+
+```
+npm run claude-turn -- --game scripted-05 --realm 0 --turn 2 --record game.json --out t2
+cp game.json trial.json
+npm run claude-turn -- --game scripted-05 --realm 0 --turn 2 --orders o2.json --record trial.json --out t3
+```
+
+The first line runs once: the recording starts with turn 1, and `t2` holds what the realm reads for turn 2. Then, each
+turn:
+
+- **Read the turn:** `sheet.md` first, then `report.json`, `view.json` and `offered.json` where the sheet leaves a
+  doubt.
+- **Write the orders file** ([an orders file](#an-orders-file-checked-as-the-form-would-check-it-then-played), with a
+  `reason` beside `names` at the top):
+
+  ```json
+  { "reason": "Wages outrun the tax: the king clears the lair for its gold, then takes Elenroot; Vorn calls the Hunt.",
+    "names": { "0": "King0", "2": "Vorn the Frost-Kin" },
+    "orders": {
+      "0": [{ "action": "Search Lair", "target": "1" }, { "action": "Move", "target": "prov:3" },
+            { "action": "Defend", "target": "" }, null, null],
+      "2": [{ "action": "Perform Rite", "target": "Wild Hunt" }, { "action": "Rest", "target": "" }, null, null, null] },
+    "plans": {}, "heirPoints": {}, "discoveryChoices": {}, "diplomacy": {} }
+  ```
+
+  Every target is a string: a list's value as `offered.json` gives it (`prov:3`, a lair's number, a skill's key), the
+  Recruit Armies boxes ticked, their values joined by commas (`Forest Wardens|1,Forest Wardens|1` for two), a "typed"
+  target as the player types it (a rite's name), and `""` for an order with no target (Defend, Explore, Rest). `null`
+  leaves a phase at "— Choose —", played as Defend. `offered.json` gives each hero's first phase only: a later phase's
+  targets hang on where the earlier phases leave him (a Move goes to a province next to that one: each province's
+  `neighbours` in `view.json`), and the check judges each phase from there. The `reason` is one or two sentences on why,
+  in game terms (BOT-C4); the recording keeps it as the turn's `reason`, and it lives in the recording only, never in
+  the saved game.
+- **Check and play it into a copy.** The check and the turn are one command, and an order the form refuses is played as
+  "— Choose —", that is Defend: the turn is played and recorded all the same. So the session copies the game to
+  `trial.json` and plays into the copy. When `t3/refused.json` lists a refusal, it fixes the orders file and plays again
+  from a fresh copy; when it lists none, `trial.json` becomes `game.json`, and `t3` is the next turn's folder. (Without
+  `--record`, an orders file plays on the matrix's scripted turns before it, not the session's: it is no check of this
+  game.)
+
+**4. What the session reads (R-043).** The realm's own turn folders, and the rules as the player rulebook gives them
+(`src/kingdoms-call-rules.html`). Never the saved game (the tool keeps it in its memory), the engine's or the bots'
+code, or another realm's turn. R-043's test holds a bot to its realm's view; the session is held by the skill's words,
+and its acceptance checks it.
+
+**5. The end, and what the recording is for (BOT-C5).** `npm run claude-turn -- --replay game.json` plays the game again
+from its seed and says "the same end". The league seats it with `--outside "recording game.json"`: its orders go to the
+form again, turn by turn, and the share the changed game no longer allows is reported beside the answer.
+
+**Where the game goes:** a folder outside the repository, `~/kc-games-claude-played/<date>-<game>/` unless the
+maintainer names another: the recording, the orders files and each turn's folder. The games are made up, so nothing in
+them is private; a recording joins the repository only when a pull request adds it as a fixture, as the committed one.
+
+**Its proof:** the static case that every npm script the skill names is in `package.json` and every option it passes is
+one `claude-turn.ts` reads, and the links test that each link it holds resolves ([the list of
+tests](../../tests/every-test-its-level-and-what-it-checks.md)). Its acceptance: a fresh session that has only the skill
+and a short note plays 6 turns of `scripted-05`, with nothing refused, and its recording is the committed one (7.2
+minutes, 0.8 to 1.7 a turn).

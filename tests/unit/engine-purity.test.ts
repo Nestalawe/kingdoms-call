@@ -19,8 +19,9 @@
 //   the reports; and a write to a table and a new global, which the check of the globals sees.
 // - Claude's turn tool (B-17aj) replays the same game in the vm: a bot realm's report for a turn hashes as every
 //   realm's baseline (tests/balance/baseline/reports.json) holds it, beside the view it was built from.
-// - A committed recording (B-17ak2: tests/fixtures/the-games-claudes-tools-recorded-turn-by-turn/, six turns of
-//   scripted-05's realm 0, the scripted realm's orders as a stand-in for a game Claude plays) replays to the hash it ends on, with nobody choosing; with one turn's
+// - A committed recording (B-17ak2: tests/fixtures/the-games-claudes-tools-recorded-turn-by-turn/, scripted-05's
+//   realm 0, turn 1 the matrix's and turns 2 to 7 played by Claude with its skill, B-17am) replays to the hash it ends
+//   on, with nobody choosing; with one turn's
 //   orders taken out the replay ends elsewhere, so the replay sends the recorded orders, not the scripted ones; with
 //   one hero's recorded name changed it reports that one misfit; and written out again it is the committed file's
 //   text, byte for byte. The
@@ -368,7 +369,7 @@ describe('Claude’s turn tool replays the matrix’s own game (B-17aj)', () => 
 describe('a recorded game replays exactly (B-17ak2)', () => {
   const file = path.join(
     ROOT,
-    'tests/fixtures/the-games-claudes-tools-recorded-turn-by-turn/scripted-05-six-turns-of-the-scripted-realm-a-stand-in.json',
+    'tests/fixtures/the-games-claudes-tools-recorded-turn-by-turn/scripted-05-realm-0-turns-2-to-7-played-by-claude-with-the-skill-that-plays-a-realm.json',
   );
   test('the committed recording ends on its hash; without one turn’s orders it ends elsewhere; a renamed hero is a misfit', () => {
     const recording = theRecordingIn(file);

@@ -21,8 +21,8 @@ redesign. Its plan (27 November) is in B-17a's pull request, #868; its decisions
   defects wait, and a row that meets one reports it, unless it can't be built without it (a maintainer's answer of
   2 December). Runs C and D are two runs: one overnight (rules off the bots' weights, B-17ax to B-17ay, the loop),
   then one by day (B-17aj to B-17ai, the outside opponents, done; the last rule off the bots' weights, the door, B-17o1 and
-  B-17o2, and the bar's "clearly", B-17ba, are done); B-17al and B-17am are done by hand in a session with a
-  maintainer; BOT-D and B-17an come after the tranche (a maintainer's answer of 2 December).
+  B-17o2, and the bar's "clearly", B-17ba, are done); B-17al and B-17am are done (both built unattended, as a
+  maintainer asked on the evening of 3 December); BOT-D and B-17an come after the tranche (a maintainer's answer of 2 December).
 - **Each alignment ability's bot valuation lives in the bots,** in one table keyed by the ability (BOT-V5): content
   holds rules only.
 - **BOT-S3's exceptions:** a set-up ability counts as used when the world is made with it; the Neutral mercenary
@@ -75,13 +75,9 @@ done, and so is Run D's work by day: the hunting rumours' lair rating (#968), th
 that shows a realm's turn (B-17aj), its check and play of an orders file (B-17ak1), its recording (B-17ak2), the
 league's outside seats (B-17ai), the league report's one measure of how sure (#975), and each tool in its own folder
 with a README, the matrix and Claude's tools no longer using each other (B-17bb), and the engine paths narrowed to
-what the matrix loads (B-17bc; both a maintainer asked for on the evening of 3 December). Left: B-17al and B-17am, by
-hand with a maintainer.
-
-| Id | What | Impact | Outcome | Size | Maintainer ✓ | Status | PR | Why here |
-|---|---|---|---|---|---|---|---|---|
-| B-17al | The skill that reviews the bots' turns (BOT-C3, C8): findings become proposals a maintainer accepts, then rows. By hand, in a session with a maintainer | The maintainers: the bots' poor moves found, each with its game, turn and realm | The ground for the redesign | Small | – | ⬜ | | By hand, after B-17ai: it reads turns through B-17ak1's tool |
-| B-17am | The skill that plays a realm (BOT-C4, C7): it states its size first and stops at the maintainer's limit. By hand, in a session with a maintainer | The maintainers: realms played by Claude, recorded for the league | The ground for the redesign | Small | – | ⬜ | | By hand, after B-17al |
+what the matrix loads (B-17bc; both a maintainer asked for on the evening of 3 December), and the skill that reviews the
+computer realms' turns (B-17al), and the skill that plays a realm (B-17am). Runs C and D are done end to end, and their
+rows are in [the finished list](finished-steps-the-new-items-b-nn-part-2.md#b-17-continued).
 
 ## After Runs C and D
 
