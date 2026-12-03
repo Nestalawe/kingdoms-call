@@ -1,4 +1,5 @@
-// B-20: the rulebook and the creed texts say what the engine does, by the maintainers' answers of 22 November (#711).
+// B-20: the rulebook and the creed texts say what the engine does, by the maintainers' answers of 22 November (#711)
+// and 24 November (#756).
 // Each case is one answer: a figure the words give is read from the engine or the content, so a book or a creed text
 // that differs from the game is red.
 //
@@ -296,7 +297,7 @@ test('a neutral guard hero stands in every unclaimed land province and every gua
     ),
   ).toContain(".filter((p) => p.owner === null && (p.terrain !== 'sea' || p.neutralDefenders.length > 0))");
   expect(FULL).toContain(
-    'Unclaimed provinces are held by a neutral guard — a small garrison, led by a guardian hero, the local chieftain: one stands in every unclaimed land province and in every sea that has a guard.',
+    'Unclaimed provinces are held by a neutral guard — a small garrison, led by a guardian hero, the local chieftain: when the world is made, one stands in every unclaimed land province and in every sea that has a guard.',
   );
   expect(FULL).not.toContain('sometimes led by a guardian hero');
 });
@@ -337,7 +338,7 @@ test('"where the map allows": the wild neighbour, the Legendary lair at home, th
   const between = THE_CAPITALS.theLeastHexesBetweenTwoCapitals - 1;
   expect(between).toBe(3);
   expect(FULL).toContain(
-    `the smallest grid on which the capitals can be set at least ${['', 'one', 'two', 'three'][between] ?? ''} neutral provinces apart, and they are set so where the map allows, so no two kings open on each other’s doorstep.`,
+    `the smallest grid on which the capitals can be set at least ${['', 'one', 'two', 'three'][between] ?? ''} neutral provinces apart, and, where the map allows, they are, so no two kings open on each other’s doorstep.`,
   );
   expect(FULL).toContain('(the Pagan, Druidic or Evil starting neighbour, where the map allows one)');
   expect(FULL).toContain('Every home province holds a Weak lair, and, where the map allows, never a Legendary one');
