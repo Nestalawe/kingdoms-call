@@ -227,6 +227,7 @@ export function noteRealmBattle(
 }
 // News of a battle reaches realm pi if it fought in it, or it can see the field (R-043, B-17k3: an ally's battle out
 // of its sight is not its news).
+// It stays on the bots' own battle notes (B-17bk): the view keeps no battles heard of in turns past (B-17cc, KD-591).
 export function botHeardBattle(G: GameState, pi: number, x: ABattlesNews) {
   if (x.a === pi || x.d === pi) return true;
   return x.p != null && botSees(G, pi, x.p);
@@ -270,6 +271,7 @@ export function botRivalPower(G: GameState, pi: number, j: number) {
   Object.entries(theSightingsIn(I.heroes)).forEach(([k, r]) => {
     if (r?.player === j && turn - r.turn <= thePowers.theMostTurnsAgoARivalsHeroCountsTowardsItsPower) seen.add(k);
   });
+  // a rival host in sight is weighed whole, from the world (B-17bk): the view gives only a band for it (B-17bu)
   theCharactersOf(G).forEach((e) => {
     if (!(e?.alive && e.player === j) || seen.has(String(e.id)) || !botSeesChar(G, pi, e)) return;
     seen.add(String(e.id));
