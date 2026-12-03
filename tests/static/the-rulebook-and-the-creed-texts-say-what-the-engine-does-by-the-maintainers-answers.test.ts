@@ -491,3 +491,12 @@ test('a computer realm weighs each war, and its grudge gives way at five times i
     `it offers alliance to realms close to it on the alignment wheel (human or computer), and weighs war with each of the rest — its strength, a prize on its border, its other wars — rather than declaring it on sight. A human king who declares war on one is never offered peace by it again, unless he grows to ${words[Number(yields)] ?? ''} its strength: then it treats for peace, and alliance, to save itself, until he is no more than ${words[Number(comesBack)] ?? ''} its strength again.`,
   );
 });
+
+test('a seized hero refuses a mastery spell too, not only a mastery order', () => {
+  expect(source('src/engine/orders/order-dispatch-the-checks-before-a-hero-order-and-the-switch.ts')).toContain(
+    'theOrdersRow.aCastOfAMasterySpellIsAMastery === true &&',
+  );
+  expect(FULL).toContain(
+    "A seized enemy hero also refuses to disband your armies, to work your realm's signature action, or to use any mastery order or cast any mastery spell — their will is borrowed, not given.",
+  );
+});
