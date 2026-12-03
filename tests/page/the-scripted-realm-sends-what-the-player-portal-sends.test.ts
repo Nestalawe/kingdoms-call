@@ -8,8 +8,9 @@
 // (the Encounter Character list, the Recruit Armies boxes; P1-15e3: the Spy, Search Lair, Hire Hero, Research and
 // Practice Skill fields, a hire's card made by its change and its plan driven as a hero's), the plan through its inputs (each tactic's button, the pre-battle school's picker,
 // the battle cry, the duel stance, an Evil realm's conquest doctrine), the heir's points through allocateHeirSkill, a
-// research lead through its radio button, a declaration through its button. What the portal writes to the realm's row
-// must deep-equal the copy's payload. A choice the form doesn't offer leaves its field empty (or its button disabled),
+// research lead through its radio button, a declaration through its button (the choices given by Claude's turn tool's
+// own theChoicesGivenToTheForm, so the one way the tool gives a realm's choices is held here on every kind; each
+// order the form takes). What the portal writes to the realm's row must deep-equal the copy's payload. A choice the form doesn't offer leaves its field empty (or its button disabled),
 // so the test also proves the copy gives only what the form offers. Each kind of choice the copy makes is asserted to
 // happen at least once.
 //
@@ -52,6 +53,7 @@ import { L79_ORDERS } from '../../src/ui/player/l79-orders.ts';
 import type { GameState } from '../../src/schemas/saved-game-state.ts';
 import { aStagedTurnOnTheEnginesModules } from '../lib/a-staged-turn-on-the-engines-modules.ts';
 import { bootJsdom, readPage, type PageWindow } from '../lib/boot.ts';
+import { theChoicesGivenToTheForm } from '../../tools/claudes-turns/the-orders-the-booted-form-offers-a-realms-heroes.ts';
 import { PAGE_DRAWS_AS_IT_LOADS, setupsOf, slotRowsJsonOf, stampedAsTheShellSaves } from '../lib/matrix-game.ts';
 import {
   MAP_SIZES,
@@ -359,64 +361,21 @@ afterAll(() => {
   W.close();
 });
 
-// Gives the form the realm's choices as a player does, then submits. A function in the page, given the choices (JSON).
-const DRIVE = `async (choseJson) => {
-  const chose = JSON.parse(choseJson);
-  const run = () => window.__kcRun();
-  const byId = (id) => document.getElementById(id);
-  // the heir first: each point saves a draft and rebuilds the form from it
-  for (const [id, points] of Object.entries(chose.heirPoints)) for (const k of points) { await allocateHeirSkill(Number(id), k, 1); run(); }
-  for (const [id, phases] of Object.entries(chose.orders)) phases.forEach((o, ph) => {
-    if (!o) return;
-    const sel = byId('po-action-' + id + '-' + ph);
-    if (!sel) return;
-    sel.value = o.action; onActionChange(id, ph, 99); run();
-    if (o.action === 'Recruit Armies') {
-      const wrap = byId('po-target-wrap-inner-' + id + '-' + ph);
-      const box = [...(wrap ? wrap.querySelectorAll('input[type=checkbox]') : [])].find((b) => b.value === o.target && !b.checked);
-      if (box) box.click();
-    } else {
-      const field = byId('po-target-' + id + '-' + ph);
-      // as a player picks: the value, then the field's own change (a Spy's or Practice Skill's odds, a hire's card)
-      if (field) { field.value = o.target; field.dispatchEvent(new Event('change')); }
-    }
-    run();
-  });
-  for (const [id, p] of Object.entries(chose.plans)) {
-    const tactics = byId('ep-tactics-' + id);
-    if (!tactics) continue;
-    while (tactics.value.split(',').filter(Boolean).length) removeEncounterTactic(id, 0);
-    const buttons = [...tactics.previousElementSibling.querySelectorAll('button')];
-    for (const code of p.tactics) buttons.find((b) => b.textContent.trim() === '+ ' + code)?.click();
-    clearPreSchool(id);
-    if (p.school) {
-      openPreSchoolPicker(id);
-      const picker = byId('ep-school-picker-' + id);
-      [...(picker ? picker.querySelectorAll('button') : [])].find((b) => (b.getAttribute('onclick') || '').includes(JSON.stringify(p.school)))?.click();
-    }
-    byId('ep-notes-' + id).value = p.notes;
-    byId('ep-duel-' + id).value = p.duelStance;
-    const doctrine = byId('ep-evilmode-' + id);
-    if (doctrine && p.evilMode) doctrine.value = p.evilMode;
-  }
-  run();
-  for (const [key, lead] of Object.entries(chose.discoveryChoices))
-    [...document.querySelectorAll('#orders-discovery-choice input[type=radio]')].find((r) => r.name === 'dc-' + key && r.value === lead)?.click();
-  for (const [realm, stance] of Object.entries(chose.diplomacy))
-    [...document.querySelectorAll('#orders-diplomacy button')].find((b) => b.getAttribute('onclick') === 'setDiploChoice(' + realm + ',' + JSON.stringify(stance) + ')')?.click();
-  run();
-  await doSubmitOrders();
-  run();
-}`;
-
 /** What the portal writes to the realm's row for `s`, given the realm's choices through its form. */
 async function whatThePortalSends(s: AState): Promise<unknown> {
   game['turn'] = s.turn;
   Object.assign(slot, { turn_report: JSON.stringify(s.report), orders: null, orders_submitted: false });
   errors.length = 0;
   await W.eval(`(async()=>{ await openReport('gp0'); window.__kcRun(); })()`);
-  await (W.eval(DRIVE) as (j: string) => Promise<void>)(JSON.stringify(choicesOf(s)));
+  // the choices given as a player gives them, by the way Claude's turn tool gives them (one way, for both)
+  const verdicts = await theChoicesGivenToTheForm(W, choicesOf(s));
+  await W.eval(`(async()=>{ await doSubmitOrders(); window.__kcRun(); })()`);
   expect(errors).toEqual([]);
+  expect(
+    Object.values(verdicts)
+      .flat()
+      .filter((v) => v !== 'taken'),
+  ).toEqual([]);
   expect(slot['orders_submitted']).toBe(true);
   return JSON.parse(String(slot['orders']));
 }

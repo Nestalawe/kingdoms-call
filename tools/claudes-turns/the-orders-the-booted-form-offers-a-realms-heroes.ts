@@ -196,6 +196,30 @@ const GIVE_THE_REST = `(choseJson) => {
   window.__kcRun();
 }`;
 
+/** Gives `chose` to the form opened on a report in `W` (the player portal booted in jsdom, its short timers run by
+ *  `window.__kcRun`), as a player gives it: an heir's points first (each saves a draft and builds the form again from
+ *  it), then each hero's orders phase by phase as `judge` gives them (a hire card's after the heroes'), then the plans,
+ *  the research leads and the declarations. Returns each hero's verdict phase by phase; submits nothing. The one way
+ *  the tool's `sends`, and the page test that holds the matrix's copy of the form to the portal, give the form a
+ *  realm's choices. */
+export async function theChoicesGivenToTheForm(
+  W: PageWindow,
+  chose: WhatTheRealmChose,
+): Promise<Record<string, TheFormsVerdict[]>> {
+  const spendAnHeirsPoint = W.eval(
+    'async (id, skill) => { await allocateHeirSkill(id, skill, 1); window.__kcRun(); }',
+  ) as (id: number, skill: string) => Promise<void>;
+  const judgeTheOrders = W.eval(JUDGE_THE_ORDERS) as (id: string, phasesJson: string) => string;
+  const giveTheRest = W.eval(GIVE_THE_REST) as (choseJson: string) => void;
+  for (const [id, points] of Object.entries(chose.heirPoints))
+    for (const k of points) await spendAnHeirsPoint(Number(id), k);
+  const verdicts: Record<string, TheFormsVerdict[]> = {};
+  for (const [id, phases] of Object.entries(chose.orders))
+    verdicts[id] = JSON.parse(judgeTheOrders(id, JSON.stringify(phases))) as TheFormsVerdict[];
+  giveTheRest(JSON.stringify(chose));
+  return verdicts;
+}
+
 /** The player portal booted once in jsdom, ready to judge reports: `offers(report, turn)` gives each hero the report
  *  lists his orders by name (the form's function) and their targets (the form's fields); `alsoAsk` names orders to
  *  ask of every hero besides (one his list lacks comes back 'not in the form'); `judge(report, turn, orders)` gives
@@ -241,11 +265,6 @@ export async function theBootedOrderForm(): Promise<{
       for(const t of q){ if(typeof t.f==='function') t.f(...t.a); } } };`);
   const readTheTargets = W.eval(READ_THE_TARGETS) as (id: number, namesJson: string) => string;
   const judgeTheOrders = W.eval(JUDGE_THE_ORDERS) as (id: string, phasesJson: string) => string;
-  const giveTheRest = W.eval(GIVE_THE_REST) as (choseJson: string) => void;
-  // an heir's point spent as the form's button spends it (a function in the page, given the hero's id and the skill)
-  const spendAnHeirsPoint = W.eval(
-    'async (id, skill) => { await allocateHeirSkill(id, skill, 1); window.__kcRun(); }',
-  ) as (id: number, skill: string) => Promise<void>;
   /** Opens the report on the form, its fields fresh. */
   async function open(report: Record<string, unknown>, turn: number): Promise<void> {
     game['turn'] = turn;
@@ -272,18 +291,13 @@ export async function theBootedOrderForm(): Promise<{
   }
   async function sends(report: Record<string, unknown>, turn: number, chose: WhatTheRealmChose): Promise<unknown> {
     await open(report, turn);
-    // the heir first: each point saves a draft and builds the form again from it
-    for (const [id, points] of Object.entries(chose.heirPoints))
-      for (const k of points) await spendAnHeirsPoint(Number(id), k);
-    for (const [id, phases] of Object.entries(chose.orders)) {
-      const verdicts = JSON.parse(judgeTheOrders(id, JSON.stringify(phases))) as TheFormsVerdict[];
+    for (const [id, verdicts] of Object.entries(await theChoicesGivenToTheForm(W, chose))) {
       const refused = verdicts.findIndex((v) => v !== 'taken');
       if (refused >= 0)
         throw new Error(
           `the form refused hero ${id}'s order in phase ${String(refused + 1)} (${String(verdicts[refused])}): check the orders first`,
         );
     }
-    giveTheRest(JSON.stringify(chose));
     await W.eval(`(async()=>{ await doSubmitOrders(); window.__kcRun(); })()`);
     if (errors.length) throw new Error(`the booted form failed on the orders: ${errors.join('; ')}`);
     if (slot['orders_submitted'] !== true || typeof slot['orders'] !== 'string')

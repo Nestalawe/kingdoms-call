@@ -19,13 +19,18 @@
 //   hired this turn may act) is refused the same way;
 // - the orders of a hero hired, raised or charmed this turn (his card: `hired_…`, `resurrect_…`, `charm_…`) are
 //   judged the same way, after the heroes' (the order that makes the card comes first); a card no order made is
-//   refused phase by phase. His name isn't checked: the report lists no such hero yet.
+//   refused phase by phase. His name isn't checked: the report lists no such hero yet;
+// - after the form has sent them: each plan, heir's point, research lead or declaration the file gives that the form
+//   didn't take (a tactic, school, duel stance or doctrine it doesn't offer the hero, a point past an heir's limits, a
+//   lead or a declaration it doesn't offer this turn), each with its reason. The rest of that choice is played as the
+//   form sent it.
 import { z } from 'zod';
 import type {
   AnOrderPicked,
   WhatTheRealmChose,
 } from '../../src/schemas/what-a-realm-chooses-in-the-orders-form-and-the-parts-of-the-saved-state-the-form-reads.ts';
 import { KC_PHASE_NAMES } from '../../src/content/kingdoms-call-data.ts';
+import { OrdersARealmSubmitsSchema } from '../../src/schemas/orders-a-realm-submits.ts';
 import type { TheFormsVerdict } from './the-orders-the-booted-form-offers-a-realms-heroes.ts';
 
 const AnOrderPickedSchema = z.object({ action: z.string(), target: z.string() }).strict();
@@ -53,12 +58,15 @@ export const AnOrdersFileSchema = z
   .strict();
 export type AnOrdersFile = z.infer<typeof AnOrdersFileSchema>;
 
-/** One order (or one hero's every order) the tool won't play, and why, in the game's words. */
+/** One order (or one hero's every order, or one other choice) the tool won't play, and why, in the game's words. */
 export interface ARefusal {
+  /** The hero's id; '' for a choice of the realm's (a research lead, a declaration). */
   hero: string;
-  /** The phase refused (0 to 4), or none when every order of the hero is. */
+  /** The phase refused (0 to 4), or none when every order of the hero is (or the refusal is of `choice`). */
   phase?: number;
   order?: AnOrderPicked;
+  /** A choice other than an order the form didn't take: the hero's plan, an heir's points, a lead or a declaration. */
+  choice?: 'plan' | 'heir points' | 'research lead' | 'declaration';
   why: string;
 }
 
@@ -135,6 +143,70 @@ export function thePhasesRefused(file: AnOrdersFile, verdicts: Record<string, Th
   return refused;
 }
 
+/** The plans, heir's points, research leads and declarations `given` that the form, given them, didn't send: each a
+ *  refusal with its reason. */
+export function theChoicesTheFormDidntTake(
+  given: WhatTheRealmChose,
+  names: Record<string, string>,
+  sent: unknown,
+): ARefusal[] {
+  const payload = OrdersARealmSubmitsSchema.parse(sent);
+  const refused: ARefusal[] = [];
+  const who = (id: string) => names[id] ?? `hero ${id}`;
+  for (const [id, p] of Object.entries(given.plans)) {
+    const plan = payload.encounterPlans[id];
+    const no = (why: string) => refused.push({ hero: id, choice: 'plan', why: `${who(id)}'s plan: ${why}` });
+    if (!plan) {
+      no('the form has no plan for him');
+      continue;
+    }
+    const tactics = plan.tactics.filter((t) => !t.toUpperCase().startsWith('CS:'));
+    const asked = p.tactics.length ? p.tactics : ['ME'];
+    if (tactics.join(',') !== asked.join(','))
+      no(
+        `the form sends the tactics ${tactics.join(', ')}, not ${asked.join(', ')}: a tactic it doesn't offer him is left out`,
+      );
+    if (p.school && !plan.tactics.includes(`CS:${p.school}`))
+      no(`the pre-battle school "${p.school}" is not one the form offers him`);
+    if (plan.duelStance !== (p.duelStance || 'refuse'))
+      no(`the duel stance "${p.duelStance}" is not one the form offers`);
+    if (plan.notes !== p.notes) no('the battle cry was not taken');
+    if (p.evilMode && plan.evilMode !== p.evilMode)
+      no(`the conquest doctrine "${p.evilMode}" is not one the form offers (only an Evil realm's form has one)`);
+  }
+  for (const [id, points] of Object.entries(given.heirPoints)) {
+    if (!points.length) continue;
+    const heir = payload.kingSkills?.[id];
+    const base: Partial<Record<string, number>> = heir?.base ?? {};
+    const spent = Object.entries(heir?.skills ?? {}).reduce(
+      (t, [k, v]) => t + Math.max(0, (v ?? 0) - (base[k] ?? 0)),
+      0,
+    );
+    if (!heir) refused.push({ hero: id, choice: 'heir points', why: `${who(id)} is not an heir with points to spend` });
+    else if (spent < points.length)
+      refused.push({
+        hero: id,
+        choice: 'heir points',
+        why: `${who(id)}'s points: ${String(spent)} of the ${String(points.length)} given were spent (4 in all, 2 in one skill at most)`,
+      });
+  }
+  for (const [key, lead] of Object.entries(given.discoveryChoices))
+    if (payload.discoveryChoices?.[key] !== lead)
+      refused.push({
+        hero: '',
+        choice: 'research lead',
+        why: `the research lead "${lead}" for ${key} is not one the form offers`,
+      });
+  for (const [realm, stance] of Object.entries(given.diplomacy))
+    if (payload.diplomacy[realm] !== stance)
+      refused.push({
+        hero: '',
+        choice: 'declaration',
+        why: `the declaration "${stance}" toward realm ${realm} is not one the form offers this turn`,
+      });
+  return refused;
+}
+
 /** Checks an orders file against the realm's report on the booted form: the refusals, the choices left to play, and
  *  what the form sends for them (the orders the turn plays). */
 export async function theOrdersFileChecked(
@@ -156,5 +228,6 @@ export async function theOrdersFileChecked(
   const phases = thePhasesRefused(file, await form.judge(report, turn, asked));
   const refused = [...heroes, ...phases];
   const toPlay = theChoicesLeft(file, refused);
-  return { refused, toPlay, sent: await form.sends(report, turn, toPlay) };
+  const sent = await form.sends(report, turn, toPlay);
+  return { refused: [...refused, ...theChoicesTheFormDidntTake(toPlay, file.names, sent)], toPlay, sent };
 }
