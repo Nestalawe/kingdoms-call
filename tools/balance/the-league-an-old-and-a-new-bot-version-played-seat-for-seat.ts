@@ -34,7 +34,10 @@ import {
   type APlayedTurnAsTheCountTakesIt,
 } from './the-count-of-each-alignment-abilitys-use-by-its-key.ts';
 import { slotRowsJsonOf, stampedAsTheShellSaves } from '../../tests/lib/matrix-game.ts';
-import type { AnOutsideSeatsGame } from './the-leagues-outside-seats-the-scripted-realm-and-a-recorded-realm.ts';
+import type {
+  AnOutsideSeatsGame,
+  ARecordedRealmsOrders,
+} from './the-leagues-outside-seats-the-scripted-realm-and-a-recorded-realm.ts';
 
 /** The two versions a league plays: the one a change starts from, and the change. */
 export type ABotVersion = 'old' | 'new';
@@ -188,14 +191,6 @@ export interface AnEngineALeagueGameIsPlayedOn {
     perception?: { events: APlayedTurnAsTheCountTakesIt['events'] };
     reports?: Record<number, Record<string, unknown>>;
   };
-}
-
-/** A recorded realm's orders for each turn, given what its realm read after the turn before (no report on turn 1):
- *  the payload, and what the league reports of the seat when the game is done (B-17ai). */
-export interface ARecordedRealmsOrders {
-  realm: number;
-  ordersFor(turn: number, report: Record<string, unknown> | null): Promise<unknown>;
-  whatItDid(): AnOutsideSeatsGame;
 }
 
 /** What a league game gives: its set-up, how it ended, and each version's figures over the realms it played. */

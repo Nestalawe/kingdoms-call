@@ -69,9 +69,9 @@ or `recording <file>`, a game recorded by Claude's tools ([the recording](claude
   played). On turn 1 it sends its orders as recorded: the world comes from the seed alone, so nothing has changed yet.
   From turn 2, each recorded order goes to the player portal's form, booted once a worker on the realm's report (the
   same judging as the orders-file check). An order the changed game no longer allows is played as Defend, and counted.
-  A hero who is no longer the realm's, or has fallen, gives no orders; a hero whose id now names another man Defends.
-  After the recording's last turn, every hero of the realm Defends until the game ends. A game stopped there would
-  lose its figures at turns 10 and 20 and its winner. The form adds about 1.5 seconds once a worker and about 0.5
+  A hero who is no longer the realm's, or has fallen, gives no orders; a hero whose id now names another man Defends,
+  and keeps the recorded hero's plan for a fight. After the recording's last turn, every hero of the realm Defends
+  until the game ends. A game stopped there would lose its figures at turns 10 and 20 and its winner. The form adds about 1.4 seconds once a worker and about 0.5
   seconds a game; it needs `site/` built (`npm run build`).
 - An outside seat holds the same realm in both games of a deal, and no figure counts its realm for either version. A
   game it wins is won by neither. With one version on both sides, the league still comes out exactly even.
