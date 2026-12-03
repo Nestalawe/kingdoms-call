@@ -36,6 +36,13 @@ redesign. Its plan (27 November) is in B-17a's pull request, #868; its decisions
 - **BOT-V1 is a tranche of its own,** scoped once the loop works; the rules that read the bots' weights are
   fixed (#956, #968), `refactor-only`, since a tuned weights file mustn't change a rule (a maintainer's answer of
   2 December); the hunting rumours' saved lair rating is the rule's own (a maintainer's answer of 3 December).
+- **How BOT-V1 runs** (a maintainer's answers of 4 December; what a computer realm may know is in
+  [R-043](../rulings/R-043-bots-know-what-a-player-knows.md)): the realm's view moves into the engine
+  (`src/engine/sight/`) first, `refactor-only`, so the bots can read it. Each fix that makes the bots read only what
+  their realm sees is its own row, proven by the machinery (its balance report, BOT-S's figures and the quick league
+  against the bots before it); it lands even if the bots play a little worse, and stops for a maintainer only if the
+  competence bar newly fails. Building each realm's lines of the turn from its view (BOT-V8) is a tranche of its own,
+  after BOT-V1.
 - **How the competence bar judges a share, and a win share on its list:** a maintainer's answer of 3 December, in
   [the requirements](../explorations/the-bots-improvement-machinery-its-intent-its-outcome-and-its-requirements.md#bot-l-a-bot-per-seat-and-the-league)
   (A1, BOT-L4, BOT-W5), built by B-17ba. The Good realms' win share (KD-597) isn't listed until a league fails it
