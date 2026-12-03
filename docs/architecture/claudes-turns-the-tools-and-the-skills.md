@@ -82,7 +82,12 @@ or `null` for a phase left at "— Choose —". The file is parsed strictly: a m
 - one phase's order that is not in the hero's order list in that phase, or whose target the form does not offer
   there. The form judges it (the booted player portal, as for `offered.json`: no copy of its rules), phase by phase,
   each order given as a player gives it after the phases before it, so a target is judged from where the earlier
-  orders take the hero. That phase alone is refused, and reads "— Choose —": the turn plays it as Defend.
+  orders take the hero. A Recruit Armies target names its units joined by commas, as the form sends the boxes
+  ticked: one free box a unit. That phase alone is refused, and reads "— Choose —": the turn plays it as Defend. An
+  order in a phase the form locks (before a hero hired this turn may act) is refused the same way;
+- an order the form would take but the tool can't yet send as the form would (KD-599): a Search Feature, a Search
+  Lair after a Move in an earlier phase (the form sends the province the Move takes him to), and the orders of a hero
+  hired, raised or charmed this turn (`hired_…`, `resurrect_…`, `charm_…`).
 
 Everything else is played. The tool builds the orders the player portal would send from the choices left
 (`theOrdersThePlayerPortalSends`, the copy of the form the matrix's scripted realm uses, held to the portal by its page
@@ -92,7 +97,8 @@ after.
 
 **What it writes:** turn 6's `report.json`, `view.json`, `offered.json` and `sheet.md`, as above, and beside them
 `refused.json` (each refusal: the hero, the phase or none, the order, and why) and `sent.json` (the orders the turn
-played, as the portal would have sent them).
+played, as the portal would have sent them: for every order the check lets through, the copy sends what the portal
+does).
 
 - **Not checked here:** the declarations, the research picks, the plans' fields and an heir's points are sent as the
   file gives them; the turn checks them as it checks any realm's (`src/engine/turn/set-up-the-turns-start-repairs-and-the-merge-of-the-realms-orders.ts`).
