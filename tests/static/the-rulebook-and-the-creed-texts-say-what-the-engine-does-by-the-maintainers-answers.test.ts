@@ -373,3 +373,14 @@ test('the Banner of Fellowship: converging columns unite 15 percentage points mo
     `Banner of Fellowship: allied contingents converging on the same battle unify ${points} percentage points more readily`,
   );
 });
+
+test('Consecrate sanctifies the province the king stands in, if his realm holds it', () => {
+  expect(
+    source('src/engine/orders/alignment/consecrate-a-divine-kings-order-to-sanctify-a-province-of-his-realm.ts'),
+  ).toContain('theProvinceIsHanded(prov); // the province he stands in');
+  expect(FULL).toContain('Consecrate (king only): sanctify the province he stands in, if your realm holds it');
+  expect(FULL).toContain('Sanctify the province the king stands in, if you hold it (not your home');
+  expect(theCreedText(THE_REPORT, 'Divine')).toContain(
+    'Consecrate: your king may sanctify the province he stands in, if your realm holds it, up to his White skill level of them at once',
+  );
+});
