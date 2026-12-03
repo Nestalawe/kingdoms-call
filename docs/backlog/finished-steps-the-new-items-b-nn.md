@@ -45,8 +45,8 @@ The other finished steps: [Phase 0, and P1-01 to P1-10](finished-steps-phase-0-a
 - B-06l: #724 Movement and orders: the minor titles' perks on a march and on an order, through the registry
 - B-06m: #725 The turn's end in the minor titles' registry: which titles bring gold beyond the tax and which cut the wages, in Early Winter and the report
 - B-06n: #726 The Imperial Titles' measures in their rows: each hero's merit, the realm's figures, the battles each counts and a fallen hero's share
-- B-06o: #727 The title intelligence's realms' boards as effects of their titles: the Throne's, the Vaultkeeper's, the Cartographer's, the Beastlord's and the Wildwarden's, each moved as it was
-- B-06p: #728 The title intelligence's other boards as effects of their titles: the Grand Marshal's, the Sea Lord's, the Monster-Bane's, the Loremaster's, the Archmage's, the Hierophant's, the Deathpriest's and the Spymaster's, each moved as it was
+- B-06o: #727 The title intelligence's realms' boards as effects of their titles: the Throne's, the Vaultkeeper's, the Cartographer's, the Beastlord's and the Wildwarden's
+- B-06p: #728 The title intelligence's other boards as effects of their titles: the Grand Marshal's, the Sea Lord's, the Monster-Bane's, the Loremaster's, the Archmage's, the Hierophant's, the Deathpriest's and the Spymaster's
 - B-06q: #729 The Reckoning's numbers in one content row, read by the engine and the player portal's titles card; a test holds the rulebook's bar tables to them
 - B-06r: #730 The bots' worth of a title: the titles they chase and the skills they train read each title's row, their numbers in the bots' first version's weights; the knobs no code reads go
 - B-06s: #732 The world's making's proof: the same world and the same dice, stage by stage, against the base
@@ -166,7 +166,7 @@ built early as Run A's overflow, B-17ap, B-17ar, and Run B's parts. Its rows fro
 - B-17j1: #928 The bots plan their routes on their own realm's map (a province the realm has never seen is not crossed; one it remembers, as it last saw it)
 - B-17k1: #929 The bots plan from their realm's last report of a rival hero (where it last placed him and his host then; fallen once it has word; a rival beaten by its mark)
 - B-17k2: #930 The bots plan their wars and treaties from their own realm's diplomacy (no account of two other realms' alliances and wars, as a maintainer answered on 30 November)
-- B-17k3: #931 Each bot plans from its own realm's notes (an ally's notes on a realm it is at war with are not copied in, and an ally's battles out of its own sight are not heard, as a maintainer answered on 30 November)
+- B-17k3: #931 Each bot plans from its own realm's notes (an ally's notes on a realm it is at war with are not copied in, and an ally's battles out of its own sight are not heard)
 - B-17at: #940 The answers of 1 December into their homes (R-195; B-17au and B-17av; the rows they unblock placed)
 - B-17j3: #943 The bots choose where to march from their own realm's map (a never-mapped province is no target)
 
@@ -182,3 +182,4 @@ built early as Run A's overflow, B-17ap, B-17ar, and Run B's parts. Its rows fro
 - B-24: #866 The maintainers' answers of 28 November go into their rulings (questions 79, 80 and 167 to 177), the questions leave their file, and five rows to build join the backlog
 - B-25: #867 A question for the maintainers takes a shorter shape: one line an option with its impact, then one line each for the assessment, the example and the rulings it touches
 - B-26: #894 The maintainer's answers of 29 November go into their homes (question 178 becomes R-194, the bots' requirements take A14, A15 and A1's shares), three rows join the backlog, and B-17's merged rows finish
+- B-21: #991 Control Undead and the Holy Symbol count the same companies as undead (R-197)
