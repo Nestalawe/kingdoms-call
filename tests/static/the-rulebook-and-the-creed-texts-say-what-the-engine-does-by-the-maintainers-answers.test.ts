@@ -232,12 +232,13 @@ test('answer 95, desertion: a 60% roll a hero, the best paid first, and a shortf
   );
 });
 
+// The spell is a mastery's, which the rulebooks hint at but never name (R-114).
 test("answer 95, the tax floor: no land province is worth less than 2, but Cataclysm's leaves it 0 for good", () => {
   expect(source('src/engine/orders/spells/elemental-spells-the-cast-spell-order-works.ts')).toContain(
     'targetProv._taxDestroyed = true;',
   );
   expect(FULL).toContain(
-    'no land province is worth less than 2, but one a Cataclysm has laid waste pays 0 from then on',
+    'no land province is worth less than 2, but one laid waste by the deepest Elemental mastery pays 0 from then on',
   );
   expect(FULL).not.toContain('no land province is ever worth less than 2)');
 });
