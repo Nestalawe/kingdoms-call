@@ -11,6 +11,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { expect, test } from 'vitest';
+import { ALIGNMENT_ABILITIES } from '../../src/content/alignment-abilities-their-keys-names-numbers-and-words.ts';
 import {
   EACH_HOMES_RING_AND_THE_SEAS_FILL,
   THE_SEA_SHARE_THE_GM_PICKS,
@@ -111,4 +112,22 @@ test("answer 91: the Loremaster counts the character's own discoveries, a stolen
     'Highest Sage skill, plus one point per discovery the character makes himself, one he steals from a rival included.',
   );
   expect(FULL).not.toContain('per Sage discovery your realm has made');
+});
+
+test("answer 92: a Divine realm's Rest heals ×1.5, 45% of the maximum, in the report's creed text and the join screen's box", () => {
+  const theRest = /const REST_HEAL_PCT = (0\.\d+);/.exec(
+    source('src/engine/orders/research-and-practice-orders-discoveries-skill-drills-and-rest.ts'),
+  );
+  const base = Math.round(Number(theRest?.[1]) * 100);
+  const factor = ALIGNMENT_ABILITIES['the-divine-rest'].theNumbers.theFactorOfTheHeal.value;
+  const divine = Math.ceil(base * factor);
+  expect([base, factor, divine]).toEqual([30, 1.5, 45]);
+  const report = theCreedText(THE_REPORT, 'Divine');
+  expect(report).toContain(
+    `All heroes recover half as much again when they Rest (${String(divine)}% of maximum HP rather than the usual ${String(base)}%, rounded up).`,
+  );
+  expect(report).not.toContain('twice as much HP');
+  const join = theCreedText(THE_JOIN_SCREEN, 'Divine');
+  expect(join).toContain('Heroes heal half as much again resting.');
+  expect(join).not.toContain('twice as fast');
 });
