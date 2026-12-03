@@ -21,7 +21,9 @@
 //   realm's baseline (tests/balance/baseline/reports.json) holds it, beside the view it was built from.
 // - A committed recording (B-17ak2: tests/balance/recordings/, six turns of scripted-05's realm 0, the scripted realm's
 //   orders as a stand-in for a game Claude plays) replays to the hash it ends on, with nobody choosing; with one turn's
-//   orders taken out the replay ends elsewhere, so the replay sends the recorded orders, not the scripted ones. The
+//   orders taken out the replay ends elsewhere, so the replay sends the recorded orders, not the scripted ones; with
+//   one hero's recorded name changed it reports that one misfit; and written out again it is the committed file's
+//   text, byte for byte. The
 //   hash moves with play: `npm run balance:update` rewrites it with the baselines (`claude-turn --replay <file>
 //   --update`). CI replays on Linux a recording made on a Mac.
 // Level 1 (unit): the engine alone, with no page. It plays a whole game, world generation included, so that as much of
@@ -59,6 +61,7 @@ import {
   theGameToReplay,
 } from '../../tools/claudes-turns/a-realms-turn-replayed-from-its-seed-in-the-engines-vm.ts';
 import {
+  theRecordingAsText,
   theRecordingIn,
   theRecordingReplayed,
 } from '../../tools/claudes-turns/a-played-game-recorded-turn-by-turn-and-replayed-exactly.ts';
@@ -358,8 +361,9 @@ describe('Claude’s turn tool replays the matrix’s own game (B-17aj)', () => 
 
 describe('a recorded game replays exactly (B-17ak2)', () => {
   const file = path.join(ROOT, 'tests/balance/recordings/scripted-05-six-turns-of-the-scripted-realm-a-stand-in.json');
-  test('the committed recording ends on its hash; without one turn’s orders it ends elsewhere', () => {
+  test('the committed recording ends on its hash; without one turn’s orders it ends elsewhere; a renamed hero is a misfit', () => {
     const recording = theRecordingIn(file);
+    expect(theRecordingAsText(recording)).toBe(fs.readFileSync(file, 'utf8'));
     const replayed = theRecordingReplayed(recording);
     expect(replayed.misfits).toEqual([]);
     expect(replayed.savedGameHash, 'npm run balance:update rewrites it when play changes').toBe(
@@ -370,5 +374,10 @@ describe('a recorded game replays exactly (B-17ak2)', () => {
     const sent = { ...(three.sent as Record<string, unknown>), orders: {} };
     const dropped = theRecordingReplayed({ ...recording, turns: [one, two, { ...three, sent }, ...rest] });
     expect(dropped.savedGameHash).not.toBe(recording.savedGameHash);
+    const [id, name] = Object.entries(two.chose.names)[0] ?? [];
+    if (id === undefined || name === undefined) throw new Error('the recording’s turn 2 names no hero');
+    const renamed = { ...two, chose: { ...two.chose, names: { ...two.chose.names, [id]: name + ' the Other' } } };
+    const drifted = theRecordingReplayed({ ...recording, turns: [one, renamed, three, ...rest] });
+    expect(drifted.misfits).toEqual([`turn 2: the recording names hero ${id} ${name} the Other, but he is ${name}`]);
   });
 });

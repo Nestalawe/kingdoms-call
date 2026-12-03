@@ -139,17 +139,19 @@ So a game is played a turn at a time, each command one turn further on.
 **`--replay <file>`** makes the game again from its seed, sends the recorded orders for each turn as they were sent,
 lets the bots play as they do, and says whether it ends on the recorded hash (on the same engine it does, with nobody
 choosing). A recorded hero whose name is not his name in the replayed game is reported as a misfit: in a game that has
-drifted, his id may be another man's. `--update` rewrites the hash.
+drifted, his id may be another man's. `--update` rewrites the hash, unless there is a misfit: then the recording no
+longer fits the game, and a new hash would hide it.
 
 - **The committed recording** (`tests/balance/recordings/scripted-05-six-turns-of-the-scripted-realm-a-stand-in.json`,
-  12.7 KB) is six turns of `scripted-05`, the scripted realm's orders, a stand-in until a game Claude plays by hand
+  about 12 KB) is six turns of `scripted-05`, the scripted realm's orders, a stand-in until a game Claude plays by hand
   (B-17am) replaces it. A case in `tests/unit/engine-purity.test.ts` replays it to its hash, and checks that with turn
   3's orders taken out the replay ends on another hash, so the replay is sending the recorded orders, not the
-  scripted ones. It was made on a Mac; CI replays it on Linux, so the replay is the same on two machines.
+  scripted ones; that a hero renamed in it is reported as a misfit; and that it is written out again byte for byte. It was made on a Mac; CI replays it on Linux, so the replay is the same on two machines.
 - **The hash moves with play.** An engine change that changes any seeded game changes the replay's end too, as it
   changes the matrix's baselines: `npm run balance:update` rewrites it with them (it runs `--replay` on the committed
   recording with `--update`), and the PR commits it. The orders are never rewritten.
-- **Its time here:** about 0.8 s to replay the six turns; 3 s for a command that records and boots the form.
+- **Its time here:** under a second to replay the six turns; a few seconds for a command that records and boots the
+  form.
 - **Its code:** the recording and its replay are
   `a-played-game-recorded-turn-by-turn-and-replayed-exactly.ts`; the turns it keeps come from the replay's
   `aReplayedGame`, which takes a recording's turns as its fourth argument.

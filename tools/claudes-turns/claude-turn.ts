@@ -20,7 +20,8 @@
 // turn played (T with --orders, else T - 1): each turn's orders as sent, the choices, each hero's name, and a line why
 // (the orders file's `reason`; the matrix's scripted orders for the turns nobody gave), then the saved game's hash. A
 // file that is there already is a recording of turns 1 to T - 1: the replay sends its orders, and turn T joins it.
-// --replay plays a recording again from its seed and says whether it ends on its hash; --update rewrites the hash
+// --replay plays a recording again from its seed and says whether it ends on its hash; --update rewrites the hash, but
+// not when a recorded hero's name no longer fits the game (a misfit)
 // (npm run balance:update runs it on the committed recording: tools/balance/run.ts's RECORDING).
 // Nothing else: the replay's saved state stays in memory (R-043). Local only: no database, no network, no CI job.
 // The how-to: docs/architecture/claudes-turns-the-tools-and-the-skills.md.
@@ -73,6 +74,12 @@ function replayed(file: string, rewrite: boolean): number {
   if (savedGameHash === recording.savedGameHash) {
     console.log(`  the same end: ${savedGameHash}`);
     return 0;
+  }
+  if (rewrite && misfits.length) {
+    console.log(
+      `  a different end (${savedGameHash}), and not rewritten: the recording no longer fits the game (the misfits above), so a new hash would hide it`,
+    );
+    return 1;
   }
   if (rewrite) {
     fs.writeFileSync(file, theRecordingAsText({ ...recording, savedGameHash }));
