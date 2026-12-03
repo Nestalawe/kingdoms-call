@@ -362,3 +362,14 @@ test('Terror reaches the province and each one next to it', () => {
     'a Terror effect lingers over the province and each one next to it — any army defending one of them in the next battle fights at −10% strength',
   );
 });
+
+test('the Banner of Fellowship: converging columns unite 15 percentage points more readily, not 15% more', () => {
+  const points = String(ALIGNMENT_ABILITIES['banner-of-fellowship'].theNumbers.thePointsMoreReadily.value);
+  expect(points).toBe('15');
+  expect(FULL).toContain(
+    `Banner of Fellowship: allied contingents converging on the same battle unify ${points} percentage points more readily.`,
+  );
+  expect(theCreedText(THE_REPORT, 'Good')).toContain(
+    `Banner of Fellowship: allied contingents converging on the same battle unify ${points} percentage points more readily`,
+  );
+});

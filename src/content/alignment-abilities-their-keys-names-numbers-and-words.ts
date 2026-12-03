@@ -300,9 +300,10 @@ export const ALIGNMENT_ABILITIES = {
     theNumbers: {
       thePointsMoreReadily: {
         value: 15,
-        writtenAs: 'as a percentage',
-        inItsCreedsSection: 'allied contingents converging on the same battle unify +{N} more readily',
-        inTheReportsSummary: 'allied contingents converging on the same battle unify {N} more readily',
+        writtenAs: 'as it is',
+        inItsCreedsSection: 'allied contingents converging on the same battle unify {N} percentage points more readily',
+        inTheReportsSummary:
+          'allied contingents converging on the same battle unify {N} percentage points more readily',
       },
     },
   },
