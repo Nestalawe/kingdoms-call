@@ -8,7 +8,8 @@
 //   exists (site/ is built first: npm test builds it). Globs and placeholders such as `**`, `<name>` or `NNN` are
 //   skipped.
 // - Every `npm run <script>` (and `npm test`) a skill names, in backticks or in fenced code, is a script of
-//   package.json: a skill tells a session what to run (B-17al).
+//   package.json: a skill tells a session what to run (B-17al); and every option it passes after `npm run <script> --`
+//   is one the script's tool reads with parseArgs (B-17am: the skill that plays a realm names claude-turn's options).
 // - HTML comments (the PR template's hints) and fenced code aren't read, but for a skill's commands. Nothing outside
 //   the repository is fetched.
 // A skill's frontmatter is checked by tests/static/a-skills-frontmatter-holds-only-its-name-and-its-description.test.ts,
@@ -61,9 +62,29 @@ function theHeadingAnchorsOf(text: string): Set<string> {
   return anchors;
 }
 
-const THE_SCRIPTS = Object.keys(
-  (JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8')) as { scripts: Record<string, string> }).scripts,
-);
+const THE_SCRIPTS_COMMANDS = (
+  JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8')) as { scripts: Record<string, string> }
+).scripts;
+const THE_SCRIPTS = Object.keys(THE_SCRIPTS_COMMANDS);
+
+/** Each option a text passes to an npm script, as "<script> --<option>": the words after `npm run <script> --` up to
+ *  the end of its backticks or its line (a fenced line ending in `\` carries on to the next). */
+function theOptionsPassedIn(text: string): string[] {
+  return [...text.replace(/\\\n/g, ' ').matchAll(/\bnpm run ([\w:.-]+) -- ([^`\n]*)/g)].flatMap(([, script, rest]) =>
+    [...(rest ?? '').matchAll(/(?:^|\s)(--[a-z][\w-]*)/g)].map(([, option]) => `${script ?? ''} ${option ?? ''}`),
+  );
+}
+
+/** The options a script's tool takes, by the keys of its `parseArgs({ options: … })`; null when its command runs no
+ *  tool of tools/ or the tool reads no options that way (nothing to check against). */
+function theOptionsTheScriptTakes(script: string): string[] | null {
+  const tool = /\btools\/[\w/.-]+\.ts\b/.exec(THE_SCRIPTS_COMMANDS[script] ?? '')?.[0];
+  const source = tool === undefined ? '' : fs.readFileSync(path.join(ROOT, tool), 'utf8');
+  const start = source.indexOf('parseArgs({');
+  if (start < 0) return null;
+  const [block = ''] = source.slice(start).split(/\n\s*\}\);/);
+  return [...block.matchAll(/^\s*'?([a-z][\w-]*)'?:\s*\{\s*type:/gm)].map(([, option]) => option ?? '');
+}
 
 /** Each npm script a text names (`npm run <script>`, and `npm test` as the script "test"), once each. */
 function theScriptsNamedIn(text: string): string[] {
@@ -141,6 +162,41 @@ describe('every link, anchor and path the guides name is there', () => {
         .map((script) => `${path.relative(ROOT, file)}: npm run ${script}: no such script in package.json`),
     );
     expect(missing).toEqual([]);
+  });
+
+  test('an option passed is read from `npm run <script> -- …`, a fenced line carried on by `\\` included', () => {
+    expect(
+      theOptionsPassedIn(
+        '`npm run claude-turn -- --game scripted-05 --realm 0 --out <folder>` and `npm run check`, then\n' +
+          '```\nnpm run claude-turn -- --turn 2 \\\n  --orders o.json --record game.json\n```\n',
+      ),
+    ).toEqual([
+      'claude-turn --game',
+      'claude-turn --realm',
+      'claude-turn --out',
+      'claude-turn --turn',
+      'claude-turn --orders',
+      'claude-turn --record',
+    ]);
+  });
+
+  test("a script's options are read from its tool's parseArgs, and a tool with none gives none to check", () => {
+    expect(theOptionsTheScriptTakes('claude-turn')).toEqual(expect.arrayContaining(['orders', 'record', 'replay']));
+    expect(theOptionsTheScriptTakes('claude-turn')).not.toContain('play');
+    expect(theOptionsTheScriptTakes('build')).toBeNull();
+  });
+
+  test('every option a skill passes to an npm script is one its tool takes', () => {
+    const unknown = THE_SKILLS.flatMap((file) =>
+      theOptionsPassedIn(fs.readFileSync(file, 'utf8')).flatMap((passed) => {
+        const [script = '', option = ''] = passed.split(' ');
+        const takes = theOptionsTheScriptTakes(script);
+        return takes === null || takes.includes(option.slice(2))
+          ? []
+          : [`${path.relative(ROOT, file)}: npm run ${script} -- ${option}: the tool takes no such option`];
+      }),
+    );
+    expect(unknown).toEqual([]);
   });
 
   test('every relative link reaches a file and a heading, and every backticked path exists', () => {
