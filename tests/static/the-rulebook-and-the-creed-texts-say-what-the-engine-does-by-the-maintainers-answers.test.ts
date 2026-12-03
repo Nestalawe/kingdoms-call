@@ -12,6 +12,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { expect, test } from 'vitest';
 import { ALIGNMENT_ABILITIES } from '../../src/content/alignment-abilities-their-keys-names-numbers-and-words.ts';
+import { THE_ECONOMYS_RULES } from '../../src/content/the-economys-rules-their-keys-names-and-numbers.ts';
 import { KC_THE_SHARE_OF_HIS_TITLE_MERIT_A_FALLEN_HERO_KEEPS } from '../../src/content/kingdoms-call-data.ts';
 import { MINOR_TITLES } from '../../src/content/the-minor-titles-their-keys-names-perks-requirements-and-how-each-holder-is-found.ts';
 import {
@@ -208,5 +209,18 @@ test("answer 95, the book's line on a wanderer's opening wage: 2g to 4g by align
   expect([least, most]).toEqual(['2', '4']);
   expect(FULL).toContain(
     `a wandering hero's opening wage is instead the alignment-distance rate of ${least}–${most}g, plus the premium for any skill he has grown,`,
+  );
+});
+
+test('answer 95, desertion: a 60% roll a hero, the best paid first, and a shortfall left after the last is forgiven', () => {
+  const holds =
+    THE_ECONOMYS_RULES['an-unpaid-hero-deserts-unless-his-loyalty-holds'].theNumbers.theDieHisLoyaltyHoldsAtOrBelow;
+  const deserts = String(Math.round((1 - holds) * 100));
+  expect(deserts).toBe('60');
+  const wages = source('src/engine/turn/early-winter-charms-fade-taxes-wages-raiders-muster-and-garrison-drill.ts');
+  expect(wages).toContain('.sort((a, b) => (b.pay || 0) - (a.pay || 0))');
+  expect(wages).toContain('if (deficit <= 0) return;');
+  expect(FULL).toContain(
+    `If disbanding every unit is still not enough, heroes then desert: while the shortfall lasts, each hero, the best paid first, deserts on a ${deserts}% roll, and his wage comes off the shortfall. Whatever is still owed after the last hero has rolled is forgiven.`,
   );
 });
