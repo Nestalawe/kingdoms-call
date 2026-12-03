@@ -224,3 +224,13 @@ test('answer 95, desertion: a 60% roll a hero, the best paid first, and a shortf
     `If disbanding every unit is still not enough, heroes then desert: while the shortfall lasts, each hero, the best paid first, deserts on a ${deserts}% roll, and his wage comes off the shortfall. Whatever is still owed after the last hero has rolled is forgiven.`,
   );
 });
+
+test("answer 95, the tax floor: no land province is worth less than 2, but Cataclysm's leaves it 0 for good", () => {
+  expect(source('src/engine/orders/spells/elemental-spells-the-cast-spell-order-works.ts')).toContain(
+    'targetProv._taxDestroyed = true;',
+  );
+  expect(FULL).toContain(
+    'no land province is worth less than 2, but one a Cataclysm has laid waste pays 0 from then on',
+  );
+  expect(FULL).not.toContain('no land province is ever worth less than 2)');
+});
