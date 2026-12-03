@@ -478,3 +478,16 @@ test('a war declared on an ally drops the pair to Neutral first, but an Evil or 
     'A declaration of war on an ally first breaks the alliance: the two realms stand Neutral, and a second declaration, on a later turn, brings war. An Evil or Undead crown that breaks an alliance goes straight to war.',
   );
 });
+
+test('a computer realm weighs each war, and its grudge gives way at five times its strength', () => {
+  const weights = source(
+    'src/engine/bots/the-weights-of-the-bots-first-version-what-a-unit-of-each-kind-of-result-is-worth.ts',
+  );
+  const yields = /theTimesTheRealmsStrengthAtWhichAGrudgeYields: (\d+),/.exec(weights)?.[1];
+  const comesBack = /theTimesTheRealmsStrengthAtWhichAGrudgeComesBack: (\d+),/.exec(weights)?.[1];
+  expect([yields, comesBack]).toEqual(['5', '2']);
+  const words = ['', '', 'twice', 'three times', 'four times', 'five times'];
+  expect(FULL).toContain(
+    `it offers alliance to realms close to it on the alignment wheel (human or computer), and weighs war with each of the rest — its strength, a prize on its border, its other wars — rather than declaring it on sight. A human king who declares war on one is never offered peace by it again, unless he grows to ${words[Number(yields)] ?? ''} its strength: then it treats for peace, and alliance, to save itself, until he is no more than ${words[Number(comesBack)] ?? ''} its strength again.`,
+  );
+});
