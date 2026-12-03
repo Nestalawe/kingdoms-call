@@ -127,7 +127,7 @@ with Shadow Couriers, sees 35% today; both options show the turn's 85%.
 
 ## 196. The rulebook's races evened out: "within one province of each other", or "as evenly as the map allows"?
 
-Found on 2026-12-04 (B-20, KD-481). *Unlocks:* B-20's item "the races evened out as R-018 says". The rulebook says the
+Found on 2026-12-04 (B-20, KD-481). *Unlocks:* B-27's item "the races evened out as R-018 says". The rulebook says the
 land is shared "exactly equally" between the four races; R-018 says the neutral races end within one province of each
 other; the world's making misses that in about one world in eight (KD-481), so the words can't promise it as built.
 
