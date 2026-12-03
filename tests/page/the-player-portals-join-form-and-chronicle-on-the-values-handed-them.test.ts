@@ -31,9 +31,10 @@ const theElement = (id: string): HTMLElement => {
 };
 const textOf = (id: string): string => theElement(id).textContent.replace(/\s+/g, ' ').trim();
 const htmlOf = (id: string): string => theElement(id).innerHTML;
-// The page's timers of a second or more, once it has booted: held, not run, so a case moves the clock instead of
-// waiting it out (the join form goes back to the games 2 s or 2.5 s on). Each holds its function and when it falls due.
-let holdingTheLongTimers = false;
+// The page's timers with any delay, once it has booted: held, not run, so a case moves the clock instead of waiting it
+// out (the join form goes back to the games 2 s or 2.5 s on), and a timer set for any time before the clock's mark
+// runs by then. Each holds its function and when it falls due. A held timer can't be cleared (no case here clears one).
+let holdingTheTimers = false;
 let theClock = 0;
 const heldTimers: { readonly due: number; readonly run: () => void }[] = [];
 /** The clock moved `ms` on: each held timer due by then runs, in the order it falls due, then the page's promises
@@ -130,7 +131,7 @@ beforeAll(async () => {
       w['scrollTo'] = () => undefined;
       const setTimeoutOfThePage = w['setTimeout'] as (f: () => void, ms?: number) => number;
       w['setTimeout'] = (f: () => void, ms = 0) => {
-        if (!holdingTheLongTimers || ms < 1000) return setTimeoutOfThePage(f, ms);
+        if (!holdingTheTimers || ms <= 0) return setTimeoutOfThePage(f, ms);
         heldTimers.push({ due: theClock + ms, run: f });
         return 0;
       };
@@ -147,7 +148,7 @@ beforeAll(async () => {
   if (bootErrors !== 'The game is being updated. Try again in a few minutes.')
     throw new Error(`the page booted with other errors: ${bootErrors}`);
   errs.length = 0;
-  holdingTheLongTimers = true;
+  holdingTheTimers = true;
 });
 beforeEach(() => {
   heldTimers.length = 0;
