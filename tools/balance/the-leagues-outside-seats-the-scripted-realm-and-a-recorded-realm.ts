@@ -230,6 +230,6 @@ export function theOutsideSeatsInLines(seats: readonly AnOutsideSeatInTheLeague[
   return seats.map((s) =>
     s.seat === 'scripted'
       ? `- The scripted realm held realm 0 in ${String(s.games)} games. It reads the whole saved game, not only what its realm may see: a fixed opponent, not a model of a player. Its realms count for neither version.`
-      : `- The recording ${s.file ?? ''} held its realm in ${String(s.games)} games: of its ${String(s.orders)} recorded orders the changed game no longer allowed ${String(s.refusedOrders)} (${s.orders ? String(Math.round((100 * s.refusedOrders) / s.orders)) : '-'} in 100), each played as Defend; past its last turn it Defended for ${String(s.turnsPastItsLast)} turns. Its realm counts for neither version.`,
+      : `- The recording ${s.file ?? ''} held its realm in ${String(s.games)} games, playing ${String(s.orders)} recorded orders in all (each game plays them afresh): the changed game no longer allowed ${String(s.refusedOrders)} (${s.orders ? String(Math.round((100 * s.refusedOrders) / s.orders)) : '-'} in 100), each played as Defend; past its last turn it Defended for ${String(s.turnsPastItsLast)} turns. Its realm counts for neither version.`,
   );
 }
