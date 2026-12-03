@@ -12,8 +12,9 @@ type AnEnemyCommanderAsTheSpellChoiceReadsHim = Character & {
   readonly _tacticalHalved?: boolean | undefined;
   readonly _druidNegated?: boolean | undefined;
 };
-/** The enemy's units as the spell's use reads them (or none): each one's type, and whether it is risen dead. */
-type TheEnemysUnitsAsTheSpellChoiceReadsThem = readonly Pick<Army, 'type' | '_isSkeletal'>[] | null | undefined;
+/** The enemy's units as the spell's use reads them (or none): each one's type, its race, and whether it is risen dead. */
+type TheEnemysUnitsAsTheSpellChoiceReadsThem =
+  readonly (Pick<Army, 'type' | '_isSkeletal'> & { readonly race?: string | undefined })[] | null | undefined;
 
 // ── PRE-BATTLE SPELL CHOICE (plan P1-08c: lifted out of resolveTurn) ────
 // Which battle spell a commander casts before the armies meet: one from the school in the Encounter Plan that has
@@ -33,7 +34,7 @@ export const BATTLE_MAGIC_SPELL_SET = new Set(BATTLE_MAGIC_SPELL_NAMES);
 // A battle spell is only worth choosing if the field offers it a valid target/effect: the spells' registry says what
 // each needs (src/engine/rules/spells/battle-magic-cast-before-an-army-battle.ts, plan P1-19u). Handed here: the enemy
 // commander's figures (whether halved or negated this battle already, his Tactical, Druid and Naval) and each enemy
-// unit's type, whether it is risen dead, and whether it is a missile unit.
+// unit's type, its race, whether it is risen dead, and whether it is a missile unit.
 export function battleSpellUseful(
   turnContext: TurnContext,
   spellName: string,
@@ -53,6 +54,7 @@ export function battleSpellUseful(
       : null,
     theEnemysUnits: armies.map((a) => ({
       type: a.type || '',
+      race: a.race,
       isSkeletal: a._isSkeletal ?? false,
       isAMissileUnit: MISSILE_ARMIES_MASTER.has(a.type), // MASTER set — the similarly named MISSILE_ARMIES is combatVsNPC-local (scope trap)
     })),

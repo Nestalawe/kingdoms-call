@@ -169,9 +169,10 @@ export const SPELL_EFFECTS_THE_REGISTRY_HOLDS = {
       aCloakedMarkIsShieldedFromIt: true,
     },
   },
-  // Battle magic: one enemy undead unit, drawn at random, defects to the caster's side. Combat: an undead foe is stunned
-  // for a round a level, the level counted to 5 (the rule every spell shares), unless a stun ward turns it; the living
-  // are beyond its hold. As an order: a charmed hero won't turn it on his lord, and its mark must stand in the province.
+  // Battle magic: one enemy undead unit (the one test Holy Symbol asks too, R-197), drawn at random, defects to the
+  // caster's side. Combat: an undead foe is stunned for a round a level, the level counted to 5 (the rule every spell
+  // shares), unless a stun ward turns it; the living are beyond its hold. As an order: a charmed hero won't turn it on
+  // his lord, and its mark must stand in the province.
   'control-undead': {
     name: 'Control Undead',
     fn: 'necromancy_control',
@@ -179,9 +180,10 @@ export const SPELL_EFFECTS_THE_REGISTRY_HOLDS = {
     combat: {},
     asAnOrder: { aCharmedHeroWillNotTurnItOnHisLord: true, itsMarkMustStandInTheProvince: true },
   },
-  // Battle magic: every enemy undead unit loses a quarter of its base strength (rounded up). Combat: the target's aim is
-  // cut by 8 a level, and it is seared for 6% of its maximum HP (both ×1.5 against the undead and fiends, and the cut
-  // doubled against a guardian weak to White); the caster recovers 10% of his own (of 20 when he has none).
+  // Battle magic: every enemy undead unit (the one test Control Undead asks too, R-197) loses a quarter of its base
+  // strength (rounded up). Combat: the target's aim is cut by 8 a level, and it is seared for 6% of its maximum HP
+  // (both ×1.5 against the undead and fiends, and the cut doubled against a guardian weak to White); the caster
+  // recovers 10% of his own (of 20 when he has none).
   'holy-symbol': {
     name: 'Holy Symbol',
     fn: 'white_holy_symbol',

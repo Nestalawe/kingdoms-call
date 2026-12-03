@@ -5,6 +5,7 @@
 // spells-the-cast-spell-order-works-by-slug.ts finds each by its slug.
 import { KC_QUALITY_UP } from '../../../content/kingdoms-call-data.ts';
 import { THE_RACE_THE_RISEN_DEAD_ARE_MADE_AS } from '../../../content/alignment-abilities-their-keys-names-numbers-and-words.ts';
+import { isACompanyUndeadByItsSkeletalMarkItsRaceOrItsType } from '../../rules-on-plain-values/whether-a-company-is-undead-by-its-skeletal-mark-its-race-or-its-type.ts';
 import { kcRng } from '../../rng.ts';
 import { unitBaseStrength } from '../../rules-on-plain-values/unit-types-and-base-strength.ts';
 import { noteGraveIntel, skeletalRaiseCount, takeBestGrave } from '../../graves.ts';
@@ -152,11 +153,13 @@ export function workControlUndead({
   }
   const undeadIdxs = (asItsGuardReadsIt(targetChar.armies) ?? [])
     .map((a, i) => ({ a, i }))
-    .filter(
-      (x) =>
-        (x.a._isSkeletal ?? false) ||
-        x.a.race === THE_RACE_THE_RISEN_DEAD_ARE_MADE_AS ||
-        /Skelet|Bone|Wraith|Zombie|Ghoul|Lich/i.test(x.a.type || ''),
+    .filter((x) =>
+      // the one test Control Undead and the Holy Symbol both ask (R-197)
+      isACompanyUndeadByItsSkeletalMarkItsRaceOrItsType({
+        type: x.a.type,
+        race: x.a.race,
+        isSkeletal: x.a._isSkeletal ?? false,
+      }),
     );
   if (undeadIdxs.length === 0) {
     emit(turnContext, {

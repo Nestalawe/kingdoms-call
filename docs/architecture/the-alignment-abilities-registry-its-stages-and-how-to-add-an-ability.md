@@ -181,8 +181,9 @@ A new mark is an optional field of the save, with its read, lay and wipe here.
   of none: unit and page cases hold the constant, the bots' reads and the portal's.
 - **The risen dead's race** is `THE_RACE_THE_RISEN_DEAD_ARE_MADE_AS` ('Undead'), a constant beside the rows
   (P1-19bb2): every raising (Harvest the Field, the Necromancy spells, the Iron Throne, an Undead king's skeletal
-  company) makes its units of it, and Control Undead finds the dead by it. It is a unit's race, not an alignment. The
-  label a player reads a guardian's kind by ('Undead' too) is a word for players, its own fact: the content's
+  company) makes its units of it, and the one test of an undead company
+  (`isACompanyUndeadByItsSkeletalMarkItsRaceOrItsType`, R-197), which Control Undead and the Holy Symbol both ask,
+  reads it. It is a unit's race, not an alignment. The label a player reads a guardian's kind by ('Undead' too) is a word for players, its own fact: the content's
   `MONSTER_CAT_LABELS`, which `monsterCatLabel` reads.
 - **Skeletal upkeep** and its disband order are a unit's rule: any realm with skeletons pays it (Necromancy, the Iron
   Throne), not Undead's alone.

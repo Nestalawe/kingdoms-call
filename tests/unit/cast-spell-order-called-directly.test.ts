@@ -1353,6 +1353,16 @@ describe('Cast Spell, called directly: the details', () => {
     expect([m.armies.map((u) => u.unitName), h.armies.map((u) => u.unitName)]).toEqual([['Living c0'], ['Bones c0']]);
   });
 
+  test('Control Undead counts a company undead as the Holy Symbol does: "Undead" in its type is enough (R-197)', () => {
+    const b = fresh();
+    b.own(b.X, 0);
+    const m = rival(b);
+    m.armies = [...companies(1, 'Men-at-Arms', 'Veteran', 'Living'), ...companies(1, 'Undead Host', 'Veteran', 'Host')];
+    const h = at(b, { necromancy: 1 });
+    rolls([1], () => casts(b, h, 'Control Undead', m.id));
+    expect([m.armies.map((u) => u.unitName), h.armies.map((u) => u.unitName)]).toEqual([['Living c0'], ['Host c0']]);
+  });
+
   test("Plague strikes at its caster's level: at Necromancy 2 a company sickens on a die under 20%, not on one of 20%", () => {
     for (const [die, sick] of [
       [0.15, true],

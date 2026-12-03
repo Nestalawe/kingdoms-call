@@ -179,7 +179,8 @@ describe('Psychic Blast and Curse: a mark on the enemy commander', () => {
 });
 
 describe('Control Undead and Holy Symbol: the undead each reads; Spiritwrack: the missile units', () => {
-  // living; risen; of the Undead race; of a type naming the dead (Control Undead's list); "Undead" in its type alone
+  // living; risen; of the Undead race; of a type naming the dead; "Undead" in its type alone: both spells count the
+  // same four (one test, R-197)
   const field = [
     aUnit(12),
     aUnit(10, { isSkeletal: true }),
@@ -211,13 +212,14 @@ describe('Control Undead and Holy Symbol: the undead each reads; Spiritwrack: th
     const cast = aCast(copy, { theEnemysUnits: field });
     expect(whatABattleSpellDoesBeforeTheBattle('Control Undead', cast)).toEqual({
       kind: 'an undead unit drawn at random defects',
-      theUndead: [1, 2, 3],
+      theUndead: [1, 2, 3, 4],
       theLine: turns,
     });
     expect(whatABattleSpellDoesBeforeTheBattle('Holy Symbol', cast)).toEqual({
       kind: 'the undead lose strength',
       theUnitsStruck: [
         { theUnit: 1, theStrengthItLoses: 3 },
+        { theUnit: 2, theStrengthItLoses: 2 },
         { theUnit: 3, theStrengthItLoses: 5 },
         { theUnit: 4, theStrengthItLoses: 2 },
       ],
