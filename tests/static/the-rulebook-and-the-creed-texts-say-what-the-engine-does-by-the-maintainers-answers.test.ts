@@ -143,3 +143,13 @@ test('answer 94 (R-196): Garreth is sure of the skill of the creed he was first 
     true,
   );
 });
+
+test("answer 95: the Grand Marshal and the Sea Lord: the winner gains the loser's losses, the loser is docked his own", () => {
+  const merit = source('src/engine/titles/title-holders-and-battle-merit.ts');
+  expect(merit).toContain('TM(atkChar)[bucket] += defLost;\n    if (defCmdr) TM(defCmdr)[bucket] -= defLost;');
+  expect(merit).toContain('if (defCmdr) TM(defCmdr)[bucket] += atkLost;\n    TM(atkChar)[bucket] -= atkLost;');
+  expect(FULL).toContain(
+    "Highest Tactical skill, plus land-battle merit — the winning commander gains +1 for every unit the loser lost, and the losing commander is docked −1 for each of them; the winner's own losses cost him nothing.",
+  );
+  expect(FULL).not.toContain('−1 for every one of their own lost');
+});
