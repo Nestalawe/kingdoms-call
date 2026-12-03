@@ -293,7 +293,7 @@ describe("the league's report gives each outside seat beside its answer", () => 
     const markdown = theLeaguesReportInMarkdown(theLeaguesReport(results));
     const answer = markdown.slice(0, markdown.indexOf('## Each figure'));
     expect(answer).toContain(
-      'The recording a-game.json held its realm in 2 games: of its 40 recorded orders the changed game no longer allowed 5 (13 in 100), each played as Defend; past its last turn it Defended for 28 turns.',
+      'The recording a-game.json held its realm in 2 games, playing 40 recorded orders in all (each game plays them afresh): the changed game no longer allowed 5 (13 in 100), each played as Defend; past its last turn it Defended for 28 turns.',
     );
     expect(answer).toContain(
       'The scripted realm held realm 0 in 1 games. It reads the whole saved game, not only what its realm may see',

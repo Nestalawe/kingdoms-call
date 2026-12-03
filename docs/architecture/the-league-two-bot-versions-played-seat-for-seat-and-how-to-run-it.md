@@ -75,8 +75,9 @@ or `recording <file>`, a game recorded by Claude's tools ([the recording](claude
   seconds a game; it needs `site/` built (`npm run build`).
 - An outside seat holds the same realm in both games of a deal, and no figure counts its realm for either version. A
   game it wins is won by neither. With one version on both sides, the league still comes out exactly even.
-- Beside the answer, the report gives each recording's share of refused orders ("of its 36 recorded orders the changed
-  game no longer allowed 4 (11 in 100)") and the turns it Defended past its end. A high share means the recording no
+- Beside the answer, the report gives each recording's share of refused orders, summed over its deal's two games: a
+  recording of 18 orders plays 36 in all, and "the changed game no longer allowed 4 (11 in 100)". It also gives the
+  turns it Defended past its end. A high share means the recording no
   longer fits the game: its realm mostly Defends, and it says little about the bots.
 
 ## What it writes
