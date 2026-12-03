@@ -694,8 +694,8 @@ describe("one realm's report on a world staged for it", () => {
     provinces: number,
     titlesPublic = true,
     stage: (S: World) => void = () => undefined,
+    S: World = world(),
   ) => {
-    const S = world();
     stage(S);
     const theWorld = S as unknown as { turn: number };
     theWorld.turn = titlesPublic ? Math.max(theWorld.turn, TITLES_PUBLIC_FROM_TURN) : TITLES_PUBLIC_FROM_TURN - 1;
@@ -711,16 +711,21 @@ describe("one realm's report on a world staged for it", () => {
     return [k['cutpurseG'], k['championG'], k['castellanG'], k['thiefStipend']];
   };
   test("the minor titles' gold in the forecast: the Cutpurse's 2, the Champion of the People's 2, the Castellan's 1 for every 5 provinces (rounded down), for a title its hero holds once titles are public", () => {
-    const S = world();
+    // one world made (a world takes a tenth of a second to make), and a fresh copy of it for each reading
+    const theWorld = JSON.stringify(world());
+    const aCopy = () => JSON.parse(theWorld) as World;
+    const S = aCopy();
     const mine = kingOf(S, 0).id;
     const theirs = kingOf(S, 1).id;
-    expect(theGoldBeyondTheTax({ cutpurse: mine, champion: mine, castellan: mine }, 14)).toEqual([2, 2, 2, 0]);
-    expect(theGoldBeyondTheTax({ cutpurse: mine }, 14)).toEqual([2, 0, 0, 0]);
-    expect(theGoldBeyondTheTax({ champion: mine }, 14)).toEqual([0, 2, 0, 0]);
-    expect(theGoldBeyondTheTax({ castellan: mine }, 4)).toEqual([0, 0, 0, 0]);
-    expect(theGoldBeyondTheTax({ castellan: mine }, 5)).toEqual([0, 0, 1, 0]);
-    expect(theGoldBeyondTheTax({ cutpurse: theirs, champion: theirs, castellan: theirs }, 14)).toEqual([0, 0, 0, 0]);
-    expect(theGoldBeyondTheTax({ cutpurse: mine, champion: mine, castellan: mine }, 14, false)).toEqual([0, 0, 0, 0]);
+    const gold = (held: Readonly<Record<string, number>>, provinces: number, titlesPublic = true) =>
+      theGoldBeyondTheTax(held, provinces, titlesPublic, () => undefined, aCopy());
+    expect(gold({ cutpurse: mine, champion: mine, castellan: mine }, 14)).toEqual([2, 2, 2, 0]);
+    expect(gold({ cutpurse: mine }, 14)).toEqual([2, 0, 0, 0]);
+    expect(gold({ champion: mine }, 14)).toEqual([0, 2, 0, 0]);
+    expect(gold({ castellan: mine }, 4)).toEqual([0, 0, 0, 0]);
+    expect(gold({ castellan: mine }, 5)).toEqual([0, 0, 1, 0]);
+    expect(gold({ cutpurse: theirs, champion: theirs, castellan: theirs }, 14)).toEqual([0, 0, 0, 0]);
+    expect(gold({ cutpurse: mine, champion: mine, castellan: mine }, 14, false)).toEqual([0, 0, 0, 0]);
   });
   test('the Thief network in the forecast: 5 gold for each hero of the realm at Thief 6 or above, none below', () => {
     const atThief = (levels: readonly number[]) => (S: World) => {
