@@ -97,6 +97,7 @@ describe('the overall answer', () => {
     range99: [0, 0],
     cases: [100, 100],
     z,
+    chance: 0,
     verdict: 'clear change',
   });
 

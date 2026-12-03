@@ -32,6 +32,10 @@ export interface Change {
   cases: [number, number];
   /** The change in standard errors (the spread of the resampled changes); 0 when nothing changed. */
   z: number;
+  /** How often chance alone would move the figure this far, read from the same resampled changes as the verdict: the
+   *  smallest share, split between the two tails, whose range leaves out zero. So a "clear change" has 0.01 or less, a
+   *  "possible change" 0.05 or less, and any other 0.01 or more. 0 when no resampled change reaches zero. */
+  chance: number;
   verdict: Verdict;
 }
 
@@ -118,7 +122,19 @@ function theChange(key: string, b: number, hd: number, unsortedDiffs: number[], 
   // A spread of rounding error only (every game moved alike) counts as none.
   const z =
     diff === 0 || !Number.isFinite(diff) ? 0 : se > 1e-9 * Math.abs(diff) ? diff / se : Math.sign(diff) * Infinity;
-  return { key, base: b, head: hd, diff, range95, range99, cases, z, verdict };
+  return { key, base: b, head: hd, diff, range95, range99, cases, z, chance: theChanceAlone(diffs), verdict };
+}
+
+/** The smallest share s whose range, from `quantile`'s s/2 to its 1 − s/2 of the sorted resampled changes, leaves out
+ *  zero. With c of the n changes at zero or below, the low end is above zero once round(s/2 · (n − 1)) reaches c, that
+ *  is once s reaches 2(c − 0.5)/(n − 1); the high end likewise with the changes at zero or above. So the share agrees
+ *  with theChange's verdict at 99% and at 95% exactly (at a tie, it is the verdict's own share). */
+function theChanceAlone(sortedDiffs: readonly number[]): number {
+  const n = sortedDiffs.length;
+  if (n < 2) return 1;
+  const atOrBelow = sortedDiffs.filter((d) => d <= 0).length;
+  const atOrAbove = sortedDiffs.filter((d) => d >= 0).length;
+  return Math.min(1, Math.max(0, (2 * (Math.min(atOrBelow, atOrAbove) - 0.5)) / (n - 1)));
 }
 
 const theCasesOf = (games: Stats[], key: string): number => games.reduce((t, g) => t + valueOf(g, key)[1], 0);

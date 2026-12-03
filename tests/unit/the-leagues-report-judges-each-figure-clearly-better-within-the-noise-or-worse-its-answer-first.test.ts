@@ -5,7 +5,8 @@
 // Level 1 (unit): the report is a pure function of the league's results, so made-up results with a known answer pin
 // it; a verdict on real league games hangs on the seeds, so no test asserts one (balance-paired.test.ts's rule). The
 // mean of several statistics judged as one is paired.ts's, pinned here on the same made-up figures. And the edges: a
-// change at 95% but not 99%, one past 99% but not the raised bar, an ability's use against its stand-in.
+// change at 95% but not 99%, one past 99% but not the raised bar, an ability's use against its stand-in. How sure's words
+// and its chance alone come from the same resampled deals, so they never disagree.
 import { describe, expect, test } from 'vitest';
 import { ALIGNMENTS } from '../../tools/balance/matrix.ts';
 import { compareTheMeanOfStatistics } from '../../tools/balance/paired.ts';
@@ -82,7 +83,8 @@ describe("the league's report", () => {
     const good = theFigure(report.figures, WON, 'Good', 'both modes');
     expect([good.old, good.new]).toEqual([0.1, 0.5]);
     expect(good.judgement).toBe('clearly better');
-    expect(good.howSure).toMatch(/^sure at 99%: chance alone, under 1 in 10,000$/);
+    // none of the 2,000 resampled leagues brings it to zero: the finest the resampling can tell
+    expect(good.howSure).toBe('sure at 99%: chance alone, under 1 in 2,000');
     expect(theFigure(report.figures, WON, 'Evil', 'both modes').judgement).toBe('worse');
   });
 
@@ -199,5 +201,53 @@ describe("the report's edges", () => {
     const STAND_IN = "bots: an ability's stand-in: creatures-follow-without-a-druid";
     expect(judged(STAND_IN, 20, 0, STAND_IN, 'Druidic')).toBe('more');
     expect(judged(STAND_IN, 0, 20, STAND_IN, 'Druidic')).toBe('fewer');
+  });
+});
+
+/** The chance a figure's "how sure" prints, as "1 in N" (Infinity for "under 1 in ..."), and the words before it. */
+function theWordsAndTheOneInN(howSure: string): { words: string; oneIn: number } {
+  const [words = '', chance = ''] = howSure.split(': chance alone, ');
+  const n = /1 in ([\d,]+)$/.exec(chance)?.[1];
+  return { words, oneIn: chance.startsWith('under ') ? Infinity : Number((n ?? 'NaN').replace(/,/g, '')) };
+}
+
+/** Each figure whose words and chance disagree: "sure at 99%" beside a chance over 1 in 100, and so on. */
+function theFiguresWhoseTwoMeasuresDisagree(figures: readonly AJudgedFigure[]): string[] {
+  return figures
+    .filter((f) => f.howSure.includes(': chance alone, '))
+    .filter((f) => {
+      const { words, oneIn } = theWordsAndTheOneInN(f.howSure);
+      if (words === 'sure at 99%') return !(oneIn >= 100);
+      if (words === 'sure at 95%, not at 99%') return !(oneIn >= 20 && oneIn <= 100);
+      return !(oneIn <= 20);
+    })
+    .map((f) => `${f.figure}, ${f.alignment}, ${f.mode}: ${f.howSure}`);
+}
+
+describe('how sure a figure is: one measure, from the resampling that judges it', () => {
+  const PAGANS_WIN = `${WON} | by alignment: Pagan`;
+
+  test('a win share the resampling calls sure at 99% never prints a chance alone over 1 in 100 beside it', () => {
+    // the new Pagan realms win both games of 5 deals in 40, the old none: the 99% range of the resampled deals leaves
+    // out zero, but a normal curve through their spread would put the chance at about 1 in 54
+    const pagan = theFigure(
+      theLeaguesReport(aLeagueWithOneFigureMoved(PAGANS_WIN, 5, 0)).figures,
+      WON,
+      'Pagan',
+      'both modes',
+    );
+    expect(pagan.judgement).toBe('clearly better');
+    expect(theWordsAndTheOneInN(pagan.howSure).words).toBe('sure at 99%');
+    expect(theWordsAndTheOneInN(pagan.howSure).oneIn).toBeGreaterThanOrEqual(100);
+  });
+
+  test('every figure of every split of a win share agrees: its words and its chance from the same resampled deals', () => {
+    const disagree: string[] = [];
+    for (let a = 0; a <= 12; a++)
+      for (let b = 0; b <= 2; b++)
+        disagree.push(
+          ...theFiguresWhoseTwoMeasuresDisagree(theLeaguesReport(aLeagueWithOneFigureMoved(PAGANS_WIN, a, b)).figures),
+        );
+    expect(disagree).toEqual([]);
   });
 });

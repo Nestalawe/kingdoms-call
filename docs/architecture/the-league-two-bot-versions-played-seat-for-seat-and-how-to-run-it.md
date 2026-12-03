@@ -110,7 +110,9 @@ Beside its file the league writes its report (B-17af; BOT-L3): `league-report.md
   better in every figure but a stand-in, so a change whose 99% range leaves out zero is "clearly better" or "worse".
   A stand-in counts what a realm holds where an ability could act, not a use, so its clear change is only "more" or
   "fewer". Anything less is "within the noise"; too few cases, "too few to tell". "How sure" gives the range that
-  leaves out zero and how often chance alone would move the figure that far.
+  leaves out zero and how often chance alone would move the figure that far, read from the same resampled deals, so
+  "sure at 99%" never stands beside a chance over 1 in 100 (none of the 2,000 resampled leagues reaching zero reads
+  "under 1 in 2,000", the finest it can tell).
 - **The answer, first:** from the headline figures only (each alignment's win share and Reckoning's score, and their
   averages, both modes together), each held to a bar raised for the number of them not too few to tell, as the
   balance check's overall answer is: "better", "worse", "better on some figures, worse on others", or "no different".

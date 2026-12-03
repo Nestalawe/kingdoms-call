@@ -19,7 +19,7 @@
 // different". A game not ended by its last turn has no winner, so beside every win share stands the share of its games
 // that no one won. Markdown for a pull request, and the same report as JSON beside it (league-run.ts writes both).
 import { ALIGNMENTS, MAX_TURNS } from './matrix.ts';
-import { chanceOf, compareRuns, compareTheMeanOfStatistics, type Change } from './paired.ts';
+import { chanceOf, compareRuns, compareTheMeanOfStatistics, RESAMPLES, type Change } from './paired.ts';
 import type { Stats } from './stats.ts';
 import {
   THE_TWO_VERSIONS,
@@ -136,11 +136,14 @@ function theShareWithNoWinner(
 
 const inThousands = (n: number) => Math.round(n).toLocaleString('en-US');
 
+// The chance is the resampling's own (paired.ts's Change.chance), from the same resampled deals as the verdict, so
+// "sure at 99%" never stands beside a chance over 1 in 100 (a normal curve through the resampled changes' spread put
+// one at 1 in 84). None of the resampled leagues reaching zero is the finest it can tell: under 1 in 2,000.
 function howSureOf(c: Change): string {
   if (c.diff === 0) return 'the same on both sides';
   if (c.verdict === 'too few to tell') return 'too few cases to tell';
-  const p = chanceOf(c.z);
-  const chance = `chance alone, ${p < 1e-4 ? 'under 1 in 10,000' : `1 in ${inThousands(1 / p)}`}`;
+  const p = c.chance;
+  const chance = `chance alone, ${p === 0 ? `under 1 in ${inThousands(RESAMPLES)}` : `1 in ${inThousands(1 / p)}`}`;
   if (c.verdict === 'clear change') return `sure at 99%: ${chance}`;
   if (c.verdict === 'possible change') return `sure at 95%, not at 99%: ${chance}`;
   return `not sure at 95%: ${chance}`;
