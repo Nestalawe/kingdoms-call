@@ -43,7 +43,7 @@ describe('the engine paths', () => {
     'tests/balance/scenarios/battle.ts',
     'tests/lib/boot.ts',
     'tests/lib/scenario.ts',
-    // loaded by a bare `import '…';` (KD-320)
+    // loaded by a side-effect import alone (a-game-fails-on-the-save-check.ts)
     'tests/lib/the-whole-engine.ts',
     'tools/the-seeded-games-their-setup-and-their-figures/matrix.ts',
     'package-lock.json',
