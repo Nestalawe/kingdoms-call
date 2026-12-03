@@ -85,7 +85,7 @@ describe('the tools, one folder each, and the map of which uses which', () => {
         .map((to) => `tests/lib/${f} → ${to}`),
     );
     expect(reached.length).toBeGreaterThan(0);
-    expect(reached.filter((line) => / → tools\/proof\//.test(line))).toEqual([]);
+    expect(reached.filter((line) => line.includes(' → tools/proof/'))).toEqual([]);
     const theToolsTheHelpersMayImport = [
       'building-the-site',
       'the-league',
