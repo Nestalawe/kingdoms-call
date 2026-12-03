@@ -30,7 +30,8 @@
 // bot host in contact ranks Harvest the Field and Perform Rite, by the order's key, ahead of slower orders (P1-21f).
 // Then the same pass on the hero orders' rows' keys (B-06as): the bots' march set (Lightning Advance in it, KD-468), a
 // filler, each order a host in contact ranks ahead, the errands that keep an unarmed hero beside an enemy host, a march
-// that keeps a hero from the evacuation and the triage, the march a Master of March forces, and a softener's castings.
+// that keeps a hero from the evacuation and the triage, the march a Master of March forces (never with fewer than two
+// attacks, whatever the weights say), and a softener's castings.
 // Then the intel and the setup on what no matrix game hands them (P1-10b40): a game's slot and setup as the GM's page
 // reads them, a realm's name once its pool is used, the alignments' spread beside humans, the weights for any
 // difficulty, and the intel, the guesses and the estimates on a world lacking a list or a field. Then the strategy's
@@ -1037,6 +1038,36 @@ describe("The Spring orders pass reads the hero orders' rows (B-06as)", () => {
         'move|dir:E|Attack the second',
       ],
       ['move|dir:E|Attack the first', 'move|dir:E|Attack the second', 'forced_march|dir:E|March on'],
+    ]);
+  });
+  /** The same Master of March, his realm seated on the newest weights but for the least attacks he plans a Forced
+   *  March between: his first three orders after the Spring stage. */
+  const marchedWithTheLeastAttacksAt = (least: number, first: Raw, second: Raw, third: Raw) => {
+    const { b } = fresh(() => ({ bots: [1] }));
+    const g = standAHero(b, { player: 1, at: b.X, troops: 3, skills: { melee: 2, tactical: 2, march: 7, spy: 0 } });
+    plans(b)[g.id] = [first, second, third, hold(), hold()];
+    const { weights, overlays } = theSeats.THE_NEWEST_WEIGHTS_OF_THE_BOTS;
+    const springPassOrdersAndReach = {
+      ...weights.springPassOrdersAndReach,
+      theLeastAttacksAGeneralPlansForAForcedMarchBetweenThem: least,
+    };
+    theSeats.whileTheseSeatsArePlayed(
+      new Map([[1, { weights: { ...weights, springPassOrdersAndReach }, overlays }]]),
+      () => runBotPhaseOne(b.G, new Set([1]), 'order'),
+    );
+    return actions(b, g.id).slice(0, 3);
+  };
+  test('a Master of March plans a Forced March only between two attacks, whatever the weights file says: with the least at 1, one attack keeps his plan; at 0, no attack keeps it; at 1, two attacks still force the march between them', () => {
+    const attack = (which: string) => anOrder('move', 'dir:E', '', `Attack the ${which}`);
+    const march = anOrder('move', 'dir:E', '', 'March on');
+    expect([
+      marchedWithTheLeastAttacksAt(1, attack('first'), march, march),
+      marchedWithTheLeastAttacksAt(0, march, march, march),
+      marchedWithTheLeastAttacksAt(1, attack('first'), march, attack('second')),
+    ]).toEqual([
+      ['move|dir:E|Attack the first', 'move|dir:E|March on', 'move|dir:E|March on'],
+      ['move|dir:E|March on', 'move|dir:E|March on', 'move|dir:E|March on'],
+      ['move|dir:E|Attack the first', 'forced_march|dir:E|Forced March — March on', 'move|dir:E|Attack the second'],
     ]);
   });
   /** A caster of Illusory Magic beside a general's target, with `casts` already in his plan: whether the Spring stage
