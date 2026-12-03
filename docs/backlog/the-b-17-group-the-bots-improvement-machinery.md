@@ -1,8 +1,8 @@
 # The backlog: B-17, the bots' improvement machinery
 
 Part of [the backlog](README.md), in the same columns ([how to read a row](README.md#how-to-read-a-row)): B-17's
-group heading and its rows. BOT-V1's scoping is [the top's group 1](README.md#1-bot-v1s-scoping); the rows after it
-belong to Later's [ground for the redesign](the-later-group-what-serves-a-later-outcome-or-waits.md#the-ground-for-the-redesign).
+group heading and its rows. BOT-V1 is [the top's group 1](README.md#1-bot-v1-the-move-and-the-fixes), its rows in
+[their own file](the-b-17-group-bot-v1-a-computer-realm-plans-from-its-realms-view.md); the rows after it belong to Later's [ground for the redesign](the-later-group-what-serves-a-later-outcome-or-waits.md#the-ground-for-the-redesign).
 
 ## The groups
 
@@ -16,7 +16,7 @@ redesign. Its plan (27 November) is in B-17a's pull request, #868; its decisions
 28 November unless a line gives its own date:
 - **The order:** Run A (B-17a to f, l, m, q, r, s) is done, and Run C's B-17n, p, t to ac and ao were built early
   as its overflow; their rows are in [the finished list](finished-steps-the-new-items-b-nn.md#b-17-the-bots-improvement-machinery).
-  B-17ap (#896), Run B and Runs C and D are done too: the machinery works end to end. Next, BOT-V1's scoping, then
+  B-17ap (#896), Run B and Runs C and D are done too: the machinery works end to end. Next, BOT-V1 (its scoping done), then
   the tools' defects found building Runs C and D, then the rulings and the known defects (a maintainer's answer of
   3 December). A row that meets another known defect reports it, unless it can't be built without it (a
   maintainer's answer of 2 December). BOT-D and B-17an come after the tranche (a maintainer's answer of 2 December).
@@ -26,7 +26,7 @@ redesign. Its plan (27 November) is in B-17a's pull request, #868; its decisions
   discount stands in a named scenario, with its row, until the bots hire mercenaries; the Undead realm's 0% zeal is
   listed as "cannot act", its reason a maintainer's line.
 - **The bots' reads beyond their realm's view are fixed now, in Run B,** each a fix with its balance report and
-  BOT-S's figures; three found since (KD-590 to KD-592) wait for BOT-V1's scoping.
+  BOT-S's figures; the ones found since (KD-590 to KD-592, KD-612 to KD-622) are BOT-V1's fix rows.
 - **The league seats an older bot by its weights file** (B-17ad2). The base commit's bots, packaged on their own,
   wait until after BOT-V1 and the door (B-17ad3): they run today, but not faithfully seat by seat (a maintainer's
   answer of 2 December).
@@ -58,7 +58,7 @@ redesign. Its plan (27 November) is in B-17a's pull request, #868; its decisions
   bots' judgement, not a rule (a maintainer's answer of 1 December).
 
 Its known defects, each keeping its id and its row in the bots' known defects
-([part 1](known-defects-the-bots.md), [part 2](known-defects-the-bots-part-2.md)):
+([part 1](known-defects-the-bots.md), [part 2](known-defects-the-bots-part-2.md), [part 3](known-defects-the-bots-part-3.md)):
 - the bots' copies of a rule that agree with it, made to ask the rule by B-17l and B-17m (the move
   reaches and the infiltration's reach differed, and are fixed by #950);
   KD-175 (two more copies of the hex step) and KD-534 (the engine's own copies of the five orders a season) agree with
@@ -66,9 +66,9 @@ Its known defects, each keeping its id and its row in the bots' known defects
 - the copies that differ from their rule, each a fix with its balance report: the bots' sea lift (fixed by #949) and
   their marches' reach (fixed by #950) with Run B; KD-432, KD-433, KD-465 and KD-477 after it.
 
-No rows yet: BOT-V1's rows (the bot's input becomes its realm's view, pass by pass) are written once its scoping,
-[the top's group 1](README.md#1-bot-v1s-scoping), has its questions answered, and BOT-P waits for B-07's tool that
-reads players' games as totals only.
+BOT-V1's rows (a computer realm plans from its realm's view: the move, the fixes, the code's shape) are
+[in their own file](the-b-17-group-bot-v1-a-computer-realm-plans-from-its-realms-view.md). BOT-P waits for B-07's tool
+that reads players' games as totals only.
 
 ## Run B: the bots read only what their realm sees
 
@@ -86,8 +86,8 @@ realms' turns (B-17al) and play a realm (B-17am). Their rows are in
 ## After Runs C and D
 
 In Later's [ground for the redesign](the-later-group-what-serves-a-later-outcome-or-waits.md#the-ground-for-the-redesign),
-after the tranche, as a maintainer answered on 2 December. BOT-V1's scoping, [the top's group 1](README.md#1-bot-v1s-scoping),
-comes first; its rows are not written yet.
+after the tranche, as a maintainer answered on 2 December. BOT-V1, [the top's group 1](README.md#1-bot-v1-the-move-and-the-fixes),
+comes first.
 Claude's turn tool takes a `--seat` option: B-28 below (a maintainer's answer of 4 December).
 
 | Id | What | Impact | Outcome | Size | Maintainer ✓ | Status | PR | Why here |

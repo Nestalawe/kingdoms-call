@@ -63,15 +63,18 @@ T6 and T7, the rebuild's other tranches, and B-17's Runs A to D are done: their 
 [part 1](finished-steps-the-new-items-b-nn.md#b-17-the-bots-improvement-machinery) and
 [part 2](finished-steps-the-new-items-b-nn-part-2.md#b-17-continued)). The bots' improvement machinery works end to end.
 
-### 1. BOT-V1's scoping
+### 1. BOT-V1, the move and the fixes
 
 B-17 is a group ([its heading and its rows](the-b-17-group-the-bots-improvement-machinery.md#b-17-the-bots-improvement-machinery)).
-BOT-V1 makes the bots' input their realm's view, pass by pass. Its scoping comes first, and changes nothing: a plan,
-what it finds, and questions for the maintainers. It has no row yet: its rows are written in
-[B-17's file](the-b-17-group-the-bots-improvement-machinery.md#after-runs-c-and-d) once the questions are answered.
+BOT-V1 makes a computer realm plan from its realm's view, pass by pass. Its scoping is done, and the maintainers'
+answers of 4 December settle how it runs. Its 31 rows, B-17bg to B-17ck, are in
+[their own file](the-b-17-group-bot-v1-a-computer-realm-plans-from-its-realms-view.md), in three parts: the move
+(`refactor-only`), the fixes of the reads beyond the view, then the code's shape. The reads it found are KD-590 to
+KD-592 and KD-612 to KD-622.
 
-**Why here** (a maintainer's answer of 3 December): BOT-V1 is the next change to how the bots play; scoped first, its
-questions reach the maintainers while the rows below are built.
+**Why here** (a maintainer's answers of 3 and 4 December): BOT-V1 is the next change to how the bots play. The move
+comes first, because each fix reads the view it brings; the shape comes last, so the bots' code can't reach the saved
+game again.
 
 ### 2. The tools' defects found building Runs C and D
 
@@ -96,7 +99,7 @@ file, with the next id not yet used; the pull request that fixes a defect delete
 - The turn's rules, the orders, the items and the save: [part 1](known-defects-the-rules-of-the-turn-the-orders-and-the-save-part-1.md), [part 2](known-defects-the-rules-of-the-turn-the-orders-and-the-save-part-2.md)
 - The words players read: the books, the texts and the lines: [part 1](known-defects-the-words-players-read-part-1.md), [part 2](known-defects-the-words-players-read-part-2.md), [part 3](known-defects-the-words-players-read-part-3.md)
 - The player portal and the GM page: [part 1](known-defects-the-player-portal-and-the-gm-page.md), [part 2](known-defects-the-player-portal-and-the-gm-page-part-2.md)
-- The bots: [part 1](known-defects-the-bots.md), [part 2](known-defects-the-bots-part-2.md)
+- The bots: [part 1](known-defects-the-bots.md), [part 2](known-defects-the-bots-part-2.md), [part 3](known-defects-the-bots-part-3.md)
 - Dead code, and conditions that never change a value: [part 1](known-defects-dead-code-and-conditions-that-never-change-a-value-part-1.md), [part 2](known-defects-dead-code-and-conditions-that-never-change-a-value-part-2.md), [part 3](known-defects-dead-code-and-conditions-that-never-change-a-value-part-3.md)
 - The tests, and checks that can't fail: [part 1](known-defects-the-tests-and-checks-that-cannot-fail-part-1.md), [part 2](known-defects-the-tests-and-checks-that-cannot-fail-part-2.md)
 - The tools, CI and the harness: [part 1](known-defects-the-tools-ci-and-the-harness-part-1.md), [part 2](known-defects-the-tools-ci-and-the-harness-part-2.md), [part 3](known-defects-the-tools-ci-and-the-harness-part-3.md)
