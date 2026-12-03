@@ -72,7 +72,10 @@ function aClientOnTwoRows(): unknown {
   };
 }
 
-// Each order chosen in the hero's first phase, its target field read, the choice then put back. A function in the
+// Each order chosen in the hero's first phase, its target field read, the choice then put back. A list's choices are
+// its options but the disabled ones and the form's own "pick one" line, which it writes as an empty value framed by
+// dashes ("— Choose target —"); an empty value with other words is a real choice the form sends as it is ("Spy on the
+// province", Research's "Any field of study"). A function in the
 // page, given the hero's id and the order names (JSON); returns each order's targets (JSON).
 const READ_THE_TARGETS = `(id, namesJson) => {
   const byId = (x) => document.getElementById(x);
@@ -87,7 +90,7 @@ const READ_THE_TARGETS = `(id, namesJson) => {
     if (boxes.length) return { order, targets: { kind: 'boxes', choices: boxes.map((b) => ({ value: b.value, label: (b.closest('label')?.textContent ?? '').trim() })) } };
     const field = byId('po-target-' + id + '-0');
     if (field && field.tagName === 'SELECT')
-      return { order, targets: { kind: 'a list', choices: [...field.options].filter((o) => o.value !== '' && !o.disabled).map((o) => ({ value: o.value, label: o.textContent.trim() })) } };
+      return { order, targets: { kind: 'a list', choices: [...field.options].filter((o) => !o.disabled && (o.value !== '' || !/^\u2014.*\u2014$/.test(o.textContent.trim()))).map((o) => ({ value: o.value, label: o.textContent.trim() })) } };
     if (field && field.type !== 'hidden') return { order, targets: { kind: 'typed', field: field.type } };
     return { order, targets: { kind: 'none' } };
   });
