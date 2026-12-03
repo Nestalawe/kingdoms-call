@@ -1,6 +1,6 @@
-// A computer realm plans from its view of the world as the last turn ended (B-17bh, R-043): the turn keeps a copy of
-// the world as it loads it, and the view the bots read when they plan is worked out from that copy: the same view as
-// the one behind the realm's last report, though the turn's start has changed the world by then.
+// A computer realm plans from a copy of the world kept before the turn's start acts (B-17bh, R-043): the view its bots
+// read when they plan is worked out from the world as the turn loaded it, upgraded, not from the world the turn's start
+// has changed by then. (What the copy lacks of the report's world, the Spy-stealth and Shimmer stamps: KD-624.)
 // One staged world, two realms: realm 0 (Neutral) a computer realm, realm 1 (Evil) held by a person. Last turn realm
 // 0's spies saw realm 1's home province and its Clairvoyance watched realm 1's king; this turn realm 1 declares war on
 // realm 0, which an Evil realm's war does without warning, at the turn's start. By the time the bots plan, the turn's
@@ -26,8 +26,8 @@ interface AHeroStaged {
   alive?: boolean;
 }
 
-describe('a computer realm plans from its view of the world as the last turn ended', () => {
-  test("the view its bots read equals the view its last report was built from, though the turn's start has acted", async () => {
+describe("a computer realm plans from a copy of the world kept before the turn's start acts", () => {
+  test("the view its bots read is the loaded world's, though the turn's start has acted", async () => {
     const sc = await aStagedTurnOnTheEnginesModules({ seed: 20261204 });
     const { playerView } = await import('../../src/engine/sight/what-each-realm-may-see-of-the-world.ts');
     const { upgradeGameState } = await import('../../src/engine/saves/upgrade-a-saved-game-and-check-it.ts');
@@ -105,7 +105,7 @@ describe('a computer realm plans from its view of the world as the last turn end
     expect(relationNow, 'the war without warning, in force').toBe(THE_DIPLOMACY_LADDER.aWarIsDeclaredAs);
     expect(spiedNow, 'the spied province, moved aside').toEqual([]);
     expect(watchedNow, 'the Clairvoyance, cleared').toBeNull();
-    // the view its bots read is the one its report was built from
+    // the view its bots read is the loaded world's
     expect(view, "the view realm 0's bots read").toEqual(playerView(theWorldAsItsReportWasBuiltFrom, 0));
     const asSeen = view as ReturnType<typeof playerView>;
     expect(asSeen.sight.spied.has(theProvinceItSpied), 'the province its spies saw').toBe(true);

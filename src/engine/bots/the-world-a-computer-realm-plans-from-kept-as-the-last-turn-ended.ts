@@ -12,6 +12,7 @@
 // The turn hands in playerView with the copy: this file can't import it, as the view's file imports the bots' intel
 // (through the titles), which reads this file.
 import type { PlayerView } from '../sight/what-each-realm-may-see-of-the-world.ts';
+import { anInvisibilityCastInTheTurnJustPlayedCarriedIntoTheReportsTurn } from '../rules-on-plain-values/whether-a-heros-invisibility-hides-him-now.ts';
 import { aCopyMadeThroughJson } from '../rules-on-plain-values/a-copy-made-through-json-and-typed-as-its-original.ts';
 import type { GameState } from '../../schemas/saved-game-state.ts';
 
@@ -24,20 +25,22 @@ interface TheWorldKeptForATurn {
 }
 const theWorldKeptAsTheLastTurnEnded = new WeakMap<object, TheWorldKeptForATurn>();
 
-/** Keeps a copy of the world as it stands now, as the world the computer realms plan from this turn: the turn calls it
- *  once, as it loads the save, before anything changes it, with playerView. Called again on the same turn's state, the first copy
- *  stands. */
+/** Keeps a copy of `theWorld` (the state itself unless given: a test hands the world its report showed) as the world
+ *  the computer realms plan from in `G`'s turn, with playerView: the turn calls it once, as it loads the save, before
+ *  anything changes it. On the copy only, an Invisibility cast in the turn just played is carried into this turn, as
+ *  the report step carries it on the world its reports read. A second copy for one turn's state is refused. */
 export function keepTheWorldTheComputerRealmsPlanFrom(
   G: GameState,
   theViewOfARealm: (world: GameState, realm: number) => PlayerView,
+  theWorld: GameState = G,
 ): void {
-  if (theWorldKeptAsTheLastTurnEnded.get(G)?.turn === G.turn) return;
-  theWorldKeptAsTheLastTurnEnded.set(G, {
-    turn: G.turn,
-    world: aCopyMadeThroughJson(G),
-    theViewOfARealm,
-    views: new Map(),
+  if (theWorldKeptAsTheLastTurnEnded.get(G)?.turn === G.turn)
+    throw new Error(`a copy of turn ${String(G.turn)}'s world is already kept`);
+  const world = aCopyMadeThroughJson(theWorld);
+  world.characters.forEach((c) => {
+    if (c.alive) anInvisibilityCastInTheTurnJustPlayedCarriedIntoTheReportsTurn(c, world.turn);
   });
+  theWorldKeptAsTheLastTurnEnded.set(G, { turn: G.turn, world, theViewOfARealm, views: new Map() });
 }
 
 /** Realm `pi`'s view of the world it plans from: of the copy the turn kept of `G` this turn, worked out once a turn and
