@@ -16,7 +16,7 @@ import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 import type { GameState } from '../../src/schemas/saved-game-state.ts';
 import { aStagedTurnOnTheEnginesModules } from '../lib/a-staged-turn-on-the-engines-modules.ts';
 import { PAGE_DRAWS_AS_IT_LOADS, setupsOf } from '../lib/matrix-game.ts';
-import { MAP_SIZES, matrix } from '../../tools/balance/matrix.ts';
+import { MAP_SIZES, matrix } from '../../tools/the-seeded-games-their-setup-and-their-figures/matrix.ts';
 import {
   theHeroesRefused,
   theOrdersFileChecked,

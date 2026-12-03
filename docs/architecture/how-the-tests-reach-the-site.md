@@ -19,7 +19,7 @@
     list used in order) and `opts.dbCalls` records the page's database calls.
 - **`lib/engine.ts`** loads the engine's bundle in Node, for the tests left on it: `loadEngine({seed})` runs its
   bundle (P1-09d: Vite's build of an entry that re-exports the data file and every file under `src/engine/` and
-  `src/views/`, in the GM page's order, `tools/pages.ts`'s `engineEntryFiles`) in a bare `vm` context with nothing but
+  `src/views/`, in the GM page's order, `tools/the-sites-pages/pages.ts`'s `engineEntryFiles`) in a bare `vm` context with nothing but
   the seed and `console`, and returns the context, where the bundle's top-level names are the globals. It reads
   `src/`, not the built site (`src` names another copy, built again whenever the copy changes). The run builds this
   checkout's bundle once (`setup/global.ts`, into `node_modules/.cache/kc/`, its path in `KC_ENGINE_BUNDLE`); another

@@ -7,8 +7,14 @@
 // modules imported directly, from SETUPS (P1-11a2). Every game of a set, with a report for every realm:
 // tools/balance/every-realm.ts (P1-12a1).
 import vm from 'node:vm';
-import { MAP_SIZES, matrix, SCRIPTED_REALM, START, type GameSpec } from '../../tools/balance/matrix.ts';
-import { scriptedOrders, type State } from '../../tools/balance/scripted.ts';
+import {
+  MAP_SIZES,
+  matrix,
+  SCRIPTED_REALM,
+  START,
+  type GameSpec,
+} from '../../tools/the-seeded-games-their-setup-and-their-figures/matrix.ts';
+import { scriptedOrders, type State } from '../../tools/the-seeded-games-their-setup-and-their-figures/scripted.ts';
 
 const found = matrix('A').find((g) => g.id === 'scripted-05');
 if (!found) throw new Error('the balance matrix has no game scripted-05');

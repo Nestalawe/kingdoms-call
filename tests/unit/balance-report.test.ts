@@ -29,8 +29,8 @@ import path from 'node:path';
 import vm from 'node:vm';
 import { describe, expect, test } from 'vitest';
 import { formatBaseline, parseBaseline, type KeptGame, type ReportsGame } from '../../tools/balance/baseline.ts';
-import { TURN_COLUMNS, type TurnColumn } from '../../tools/balance/hash.ts';
-import { BASE_LABELS, labelOf } from '../../tools/balance/labels.ts';
+import { TURN_COLUMNS, type TurnColumn } from '../../tools/the-seeded-games-their-setup-and-their-figures/hash.ts';
+import { BASE_LABELS, labelOf } from '../../tools/the-seeded-games-their-setup-and-their-figures/labels.ts';
 import type { LogEntry } from '../../tools/balance/play.ts';
 import { CLASSES } from '../../tools/github/balance-comment.ts';
 import {
@@ -47,7 +47,7 @@ import {
   RESHAPE_SHARE,
   theReportsOutputs,
 } from '../../tools/balance/report.ts';
-import { PER_GAME, type Stats } from '../../tools/balance/stats.ts';
+import { PER_GAME, type Stats } from '../../tools/the-seeded-games-their-setup-and-their-figures/stats.ts';
 import { sourceOf } from '../lib/source.ts';
 
 const ROOT = path.resolve(import.meta.dirname, '..', '..');

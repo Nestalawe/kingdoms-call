@@ -27,8 +27,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import ts from 'typescript';
-import { filesUnder, ROOT } from '../../tools/build.ts';
-import { pageModules } from '../../tools/pages.ts';
+import { filesUnder, ROOT } from '../../tools/building-the-site/build.ts';
+import { pageModules } from '../../tools/the-sites-pages/pages.ts';
 
 const SRC = path.join(ROOT, 'src');
 
@@ -89,7 +89,7 @@ const kindOf = (file: string) => (/\.[cm]?ts$/.test(file) ? ts.ScriptKind.TS : t
 const sourceTree = (file: string, src = SRC) =>
   treeOf(file, fs.readFileSync(path.join(src, file), 'utf8'), kindOf(file));
 
-/** The page's modules (tools/pages.ts): the files under src/ its entry imports, directly or not, in the order they run. */
+/** The page's modules (tools/the-sites-pages/pages.ts): the files under src/ its entry imports, directly or not, in the order they run. */
 export function pageModuleFiles(page: ScriptPage, src = SRC): string[] {
   return pageModules(page, src);
 }

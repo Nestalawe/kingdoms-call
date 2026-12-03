@@ -10,7 +10,7 @@ import path from 'node:path';
 import ts from 'typescript';
 import { expect, test } from 'vitest';
 import { KC_TEMPERS } from '../../src/content/kingdoms-call-data.ts';
-import { ROOT } from '../../tools/build.ts';
+import { ROOT } from '../../tools/building-the-site/build.ts';
 
 /** The keys of an object literal, as written (quoted or not). */
 const theKeysOf = (o: ts.ObjectLiteralExpression): string[] =>

@@ -85,7 +85,7 @@ import {
   ARMY_RACE_OF_TYPE,
   DISC_CLS_SETS,
 } from '../../src/engine/rules-on-plain-values/units-a-discoverys-effect-reaches-by-type-class-race-and-quality.ts';
-import { ROOT } from '../../tools/build.ts';
+import { ROOT } from '../../tools/building-the-site/build.ts';
 import { compactDeclaration, entriesOf, initializersOf } from '../lib/source.ts';
 
 const THE_ORDER_FORMS_LISTS =

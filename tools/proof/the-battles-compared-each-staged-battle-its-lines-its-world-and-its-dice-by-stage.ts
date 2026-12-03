@@ -19,7 +19,7 @@ import { execFile } from 'node:child_process';
 import os from 'node:os';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
-import { ROOT } from '../build.ts';
+import { ROOT } from '../building-the-site/build.ts';
 import { aFolderForACopy, copyACommit, linkNodeModules, removeTheCopy, theCommitOf } from './copies-of-the-tree.ts';
 import {
   type ABattleCase,

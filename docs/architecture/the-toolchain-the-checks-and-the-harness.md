@@ -59,12 +59,12 @@ hands each to ESLint's API under the same block, a handler with its page's handl
 The harness runs itself. Claude Code hooks, committed in `.claude/settings.json`, check each edited file
 (`tools/hooks/after-edit.ts`: type check, ESLint, Prettier, about 1 s) and run `npm run check` before an agent may
 finish (`tools/hooks/before-stop.ts`), if its session edited a file of the repository with an edit tool: a conductor,
-or a session that only reads, stops without it. `npm run check` (`tools/check.ts`) runs the import rules over all of `src/`
+or a session that only reads, stops without it. `npm run check` (`tools/checking-the-code/check.ts`) runs the import rules over all of `src/`
 (`npm run lint:arch`) and checks what the branch changes: the
 TypeScript tests that import a changed file (`vitest related`), or every level but page when anything else changed,
 since the test scripts load `site/` (built from `src/`) by file name and `vitest related` can't follow that.
 
-**The ratchet** (`npm run ratchet`, `tools/ratchet.ts`) lets the harness only get stronger. It counts what weakens
+**The ratchet** (`npm run ratchet`, `tools/the-ratchet/ratchet.ts`) lets the harness only get stronger. It counts what weakens
 the harness, or what a step of the backlog is still taking out: switched-off checks, allowlist entries, JavaScript
 files, quarantined tests, tests on the engine's `vm` loader, the engine's checks of content by name outside the [rule registry](the-rule-registry-and-the-one-source-for-shared-rules.md)
 (a family each, the races, tempers, order kinds and relations among them), the rules' numbers in listed functions
@@ -72,7 +72,7 @@ files, quarantined tests, tests on the engine's `vm` loader, the engine's checks
 findings, the import rules' known violations and what knip finds unused. It fails when a count is above its
 baseline, and `tests/static/harness.test.ts` makes `npm test` and CI fail with it.
 When a count falls, lower its baseline in the same pull request (`npm run ratchet -- --update` only ever lowers it);
-never raise one. **Where to look:** `tests/ratchet.json` for each count today, `tools/ratchet.ts` for what each
+never raise one. **Where to look:** `tests/ratchet.json` for each count today, `tools/the-ratchet/ratchet.ts` for what each
 counts, and [the backlog](../backlog/README.md) for the steps that lower them. The docs name a count by its key
 (`vmLoaderTests`, say) and never give its figure, which goes stale the day the count falls
 (`tests/static/no-line-of-the-docs-pairs-a-ratchet-count-with-a-figure.test.ts`).
@@ -82,7 +82,7 @@ missing or weakened, and every harness file is a dangerous path.
 
 The balance matrix (`npm run balance`, `tools/balance/`, P1-02a) measures engine changes: 60 seeded games played in
 the GM portal (48 all-bot, 12 with a realm whose orders the runner chooses and sends as the player portal sends them:
-`tools/balance/scripted.ts`, `tools/balance/the-orders-the-player-portal-sends.ts`, P1-15e2), each game's per-turn hashes and
+`tools/the-seeded-games-their-setup-and-their-figures/scripted.ts`, `tools/the-seeded-games-their-setup-and-their-figures/the-orders-the-player-portal-sends.ts`, P1-15e2), each game's per-turn hashes and
 statistics compared with the committed baseline in `tests/balance/baseline/`, statistics paired by seed against the
 noise of a second seed set. The games play on the typed fake (`tests/lib/fake-db.ts`). One of the hashes is of every
 write the turn sends to the database, recorded at the calls to the page's `Db` (`tools/balance/writes.ts`, P1-02c), so a change to how a turn saves shows even when nothing in play changed. After every turn it checks the **invariants** (`tests/lib/invariants.ts`, P1-04b: no NaN or
@@ -249,7 +249,7 @@ The repository's file map, one row a path; CLAUDE.md links it.
 | `supabase/` | The database: `schemas/` (the desired structure, one file per table with its access rules), `migrations/` (generated from it, then reviewed), `config.toml`, `tests/` (the access-rule tests, pgTAP). How to change it: `supabase/README.md`. `.github/workflows/schema-pull.yml` reads the live structure |
 | `tests/` | `<level>/*.test.ts` (the tests: TypeScript, Vitest; the levels in `setup/the-test-levels.mts`), `browser/*.spec.ts` (browser specs: Playwright Test, Chromium), `setup/` (the run's checks and footer), `lib/boot.ts` (the one way to load a page), `lib/fake-db.ts` (the in-memory fake of the database), `lib/invariants.ts` and `lib/report-leaks.ts` (what must hold after every turn; what no report may show), `fixtures/saves/` (a made-up save of each version, `version-<n>.json`), `quarantine/` (kept, not run) |
 | `vitest.config.mts`, `playwright.config.ts`, `tsconfig.json`, `eslint.config.js`, `.dependency-cruiser.mts`, `knip.ts`, `.prettierrc.json`, `.nvmrc`, `.npmrc`, `.claude/settings.json` | The toolchain: tests by level, browser specs, strict TypeScript, lint (every rule an error; what the rules found when they came in is listed in `eslint-suppressions.json`), the layers and no import cycle (dependency-cruiser; what broke a rule when it came in is listed in `.dependency-cruiser-known-violations.json`), unused code (knip, `npm run knip`), formatting, the exact Node version, the Claude Code hooks |
-| `tools/` | `build.ts` (`npm run build`), `dev.ts` (`npm run dev`), `pages.ts` (which files make each page), `check.ts` (`npm run check`), `hooks/` (the Claude Code hooks), `ratchet.ts` (`npm run ratchet`; baseline `tests/ratchet.json`), `module-map.ts` (the module map in its topic file), `eslint-rules/` (the project's own lint rules, the plugin `kc`), `balance/` (the balance matrix, `npm run balance`; baselines in `tests/balance/baseline/`; its report, `npm run balance:report`; named scenarios in `tests/balance/scenarios/`, `npm run balance -- <scenario>`), `mutants/` (the mutant scorer, `npm run mutants -- <folder>`: does a fault in `src/` turn a check red? Local only, never in CI), `github/` (the script that posts the balance report on a PR), `deploy/` (run by the deploy's and staging's builds before the upload: keeps the files a cached page still names), `saves/` (makes a save fixture from a seeded bot game), `claudes-turns/` (Claude's tools and their recordings, `npm run claude-turn`: [how](claudes-turns-the-tools-and-the-skills.md)), `merging/kc-merge.zsh` (shell helpers to merge PRs and wait for the deploy, sourced by hand: zsh, not TypeScript, since no build runs it; how to load it is in its first lines; `unit/kc-merge-starts-the-codeql-scan-…` runs it in zsh with a fake `gh` and `git`, so CI's unit job and the nightly install zsh) |
+| `tools/` | The tools that build, check and study the game, one folder each with its README: [tools/README.md](../../tools/README.md) says what each is for and which uses which |
 | `.github/workflows/` | `ci.yml` (on every PR, jobs side by side: static checks, each test level (unit and scenario in two halves), the browser specs, the balance matrix in three parts, joined, and its report when an engine path changed, the database; `ci` and `db` are the required checks; `deploy.yml` calls it), `deploy.yml` (on `main`: test, migrate production once the owner approves, then build `site/` in a job that can only read, and publish it to Pages from another), `balance-report.yml` (posts the balance report on a PR once CI finishes, and warns while "What changes in play" is missing), `dangerous-paths.yml` (warns on a PR that changes a dangerous path), `merges-into-main.yml` (red on a PR that would merge into a branch other than `main`, e.g. a stacked PR whose base hasn't merged yet), `overlord.yml` (sets the Overlord account on the live database; run by hand, the owner approves), `nightly.yml` (`npm run test:full` with a random seed every night; blocks nothing) |
 | `.github/dangerous-paths`, `.github/scripts/`, `.github/pull_request_template.md` | The dangerous-paths list; the scripts the workflows run with plain Node, in TypeScript (`dangerous-paths.ts`, the warning's logic, see below; `staging.ts`; `migrations.ts`); the PR template (fill in every section) |
 | `docs/` | Architecture, traps, how to try a change on staging (`staging.md`), the rulings (`rulings/`) |

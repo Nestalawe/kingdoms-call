@@ -3,7 +3,7 @@
 // run's statistics or error. KC_SITE, set by the pool, picks the copy of the site.
 import { pathToFileURL } from 'node:url';
 import { bootScenario } from '../../tests/lib/scenario.ts';
-import { START } from './matrix.ts';
+import { START } from '../the-seeded-games-their-setup-and-their-figures/matrix.ts';
 import { scenarioFile, type Scenario, type ScenarioJob, type ScenarioReply } from './scenario.ts';
 
 const loaded = new Map<string, Promise<Scenario>>();

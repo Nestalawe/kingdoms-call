@@ -48,8 +48,8 @@ The tools that measure *change* are strong; nothing yet measures whether a bot i
 | Copies of rules inside the bots | Predictions of outcomes | The copies drift: the sea lift's (fixed by #949) |
 | Judgement as inline numbers | | Few are named, and nothing can tune a number with no name |
 | One bot for every realm, "normal" or "hostile" | | No way to seat an old and a new bot in one game |
-| [The balance matrix](../architecture/the-balance-matrix.md) and its noise rule (`tools/balance/paired.ts`) | "Did this change anything, beyond the noise?" | Not "is the bot better?" |
-| The scripted realm (`tools/balance/scripted.ts`) | A realm that sends exactly the player portal's orders | It chooses from the whole saved state, not its realm's view |
+| [The balance matrix](../architecture/the-balance-matrix.md) and its noise rule (`tools/the-seeded-games-their-setup-and-their-figures/paired.ts`) | "Did this change anything, beyond the noise?" | Not "is the bot better?" |
+| The scripted realm (`tools/the-seeded-games-their-setup-and-their-figures/scripted.ts`) | A realm that sends exactly the player portal's orders | It chooses from the whole saved state, not its realm's view |
 | Every realm's report (`tools/balance/every-realm.ts`) | A report for every realm every turn | Nothing plays from it yet |
 
 ### The loop
@@ -269,7 +269,7 @@ Claude can each take any seat.
 - **BOT-V1 (must).** A bot's input is its realm's view: what its report and the player portal show, plus what it
   remembers from earlier turns within R-043's limits. Nothing else from the saved game.
 - **BOT-V2 (must).** Its output is the orders and plans the player portal sends, in the typed shape of
-  `tools/balance/the-orders-the-player-portal-sends.ts` (its types in
+  `tools/the-seeded-games-their-setup-and-their-figures/the-orders-the-player-portal-sends.ts` (its types in
   `src/schemas/what-a-realm-chooses-in-the-orders-form-and-the-parts-of-the-saved-state-the-form-reads.ts`, where
   the engine can use them: B-17n), checked as a player's are.
 - **BOT-V3 (must).** A test fails if a bot reads hidden state: the same view with a different army hidden from it gives

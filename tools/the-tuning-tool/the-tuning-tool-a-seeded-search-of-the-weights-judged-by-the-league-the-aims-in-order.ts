@@ -23,13 +23,13 @@
 //   files, byte for byte: nothing in them hangs on the clock or on the order the games finish.
 import fs from 'node:fs';
 import path from 'node:path';
-import { ALIGNMENTS, MAX_TURNS } from './matrix.ts';
-import { seeded } from './paired.ts';
-import { STILL_IN_THE_GAME_AT_TURN } from './stats.ts';
+import { ALIGNMENTS, MAX_TURNS } from '../the-seeded-games-their-setup-and-their-figures/matrix.ts';
+import { seeded } from '../the-seeded-games-their-setup-and-their-figures/paired.ts';
+import { STILL_IN_THE_GAME_AT_TURN } from '../the-seeded-games-their-setup-and-their-figures/stats.ts';
 import {
   theCompetenceBar,
   theCompetenceBarInMarkdown,
-} from './the-competence-bar-each-alignments-bots-held-to-the-maintainers-figures.ts';
+} from '../the-league/the-competence-bar-each-alignments-bots-held-to-the-maintainers-figures.ts';
 import {
   THE_FULL_LEAGUES_ROUNDS,
   theLeaguesFigures,
@@ -40,15 +40,18 @@ import {
   type ALeagueGame,
   type ALeagueGamesResult,
   type TheLeaguesSize,
-} from './the-league-an-old-and-a-new-bot-version-played-seat-for-seat.ts';
+} from '../the-league/the-league-an-old-and-a-new-bot-version-played-seat-for-seat.ts';
 import {
   THE_ALIGNMENTS_AVERAGE,
   theLeaguesReport,
   theLeaguesReportInMarkdown,
   type TheLeaguesAnswer,
-} from './the-leagues-report-each-figure-judged-better-no-different-or-worse.ts';
-import { THE_RECKONINGS_SCORE, WON_THE_GAME } from './the-bots-statistics-by-realm-summed-by-alignment-and-race.ts';
-import { anAbilityInWords } from './labels.ts';
+} from '../the-league/the-leagues-report-each-figure-judged-better-no-different-or-worse.ts';
+import {
+  THE_RECKONINGS_SCORE,
+  WON_THE_GAME,
+} from '../the-seeded-games-their-setup-and-their-figures/the-bots-statistics-by-realm-summed-by-alignment-and-race.ts';
+import { anAbilityInWords } from '../the-seeded-games-their-setup-and-their-figures/labels.ts';
 
 /** How far either side of today's value a weight's range reaches, as a share of it, unless the run states a range. */
 export const THE_SEARCHS_SPREAD = 0.5;

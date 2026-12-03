@@ -18,9 +18,15 @@
 // one or more and worse on none), "worse" (the other way round), "better on some figures, worse on others", or "no
 // different". A game not ended by its last turn has no winner, so beside every win share stands the share of its games
 // that no one won. Markdown for a pull request, and the same report as JSON beside it (league-run.ts writes both).
-import { ALIGNMENTS, MAX_TURNS } from './matrix.ts';
-import { chanceOf, compareRuns, compareTheMeanOfStatistics, RESAMPLES, type Change } from './paired.ts';
-import type { Stats } from './stats.ts';
+import { ALIGNMENTS, MAX_TURNS } from '../the-seeded-games-their-setup-and-their-figures/matrix.ts';
+import {
+  chanceOf,
+  compareRuns,
+  compareTheMeanOfStatistics,
+  RESAMPLES,
+  type Change,
+} from '../the-seeded-games-their-setup-and-their-figures/paired.ts';
+import type { Stats } from '../the-seeded-games-their-setup-and-their-figures/stats.ts';
 import {
   THE_TWO_VERSIONS,
   type ABotVersion,
@@ -36,7 +42,7 @@ import {
   THE_RECKONINGS_SCORE,
   THE_TURNS_LAND_IS_READ_AT,
   WON_THE_GAME,
-} from './the-bots-statistics-by-realm-summed-by-alignment-and-race.ts';
+} from '../the-seeded-games-their-setup-and-their-figures/the-bots-statistics-by-realm-summed-by-alignment-and-race.ts';
 import {
   theOutsideSeatsInLines,
   theOutsideSeatsOfTheLeague,

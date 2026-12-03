@@ -16,8 +16,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import ts from 'typescript';
 import { expect, test } from 'vitest';
-import { ROOT } from '../../tools/build.ts';
-import { SPELL_VOCABULARY } from '../../tools/ratchet.ts';
+import { ROOT } from '../../tools/building-the-site/build.ts';
+import { SPELL_VOCABULARY } from '../../tools/the-ratchet/ratchet.ts';
 
 /** Every string of the text that is a spell's name or `fn`, in the order written, with its line (1-based): a string
  *  anywhere (a list, an order's target, a comparison, a case, a call's argument), a template with no holes too. */

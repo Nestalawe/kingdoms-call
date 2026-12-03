@@ -1,7 +1,7 @@
 // npm run check: the quick check an agent runs before it finishes (the Stop hook runs it too: tools/hooks/).
 // It looks at what this branch changes (against main, plus anything not yet committed) and runs, side by side:
 // the type check (incremental), ESLint (cached) and Prettier on the changed files, the import rules over all of src/
-// (npm run lint:arch, under a second) and the ratchet (tools/ratchet.ts); then the tests. The full suite, page level
+// (npm run lint:arch, under a second) and the ratchet (tools/the-ratchet/ratchet.ts); then the tests. The full suite, page level
 // included, runs in CI.
 //
 // Which tests: `vitest related` finds the Vitest tests that import a changed TypeScript file. It can't see what the
@@ -11,9 +11,9 @@
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
-import { compare, measure, readBaseline } from './ratchet.ts';
+import { compare, measure, readBaseline } from '../the-ratchet/ratchet.ts';
 
-export const ROOT = path.resolve(import.meta.dirname, '..');
+export const ROOT = path.resolve(import.meta.dirname, '..', '..');
 // Git-ignored (inside node_modules/): the type check's and ESLint's caches, the Stop hook's counts.
 export const CACHE = path.join(ROOT, 'node_modules', '.cache', 'kc');
 const BIN = path.join(ROOT, 'node_modules', '.bin');

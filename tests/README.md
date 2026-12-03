@@ -141,11 +141,11 @@ request of its own, never re-run it. Profile a slow test before sizing it (`node
 
 What each runs and counts: [the toolchain](../docs/architecture/the-toolchain-the-checks-and-the-harness.md).
 
-- **The quick check** (`npm run check`, `tools/check.ts`): the type check, ESLint and Prettier on the files this
+- **The quick check** (`npm run check`, `tools/checking-the-code/check.ts`): the type check, ESLint and Prettier on the files this
   branch changes, the import rules over all of `src/`, the ratchet, then the tests; page and the browser specs run in
   CI. A change of types can raise a lint finding in a file it didn't touch, so run `npx eslint .` over the whole
   tree before a push.
-- **The ratchet** (`npm run ratchet`, `tools/ratchet.ts`): no count in `ratchet.json` may rise. When one falls, lower
+- **The ratchet** (`npm run ratchet`, `tools/the-ratchet/ratchet.ts`): no count in `ratchet.json` may rise. When one falls, lower
   it in the same PR (`npm run ratchet -- --update` only lowers). `harness` runs the same comparison, so `npm test`
   fails too.
 - **In CI** (`.github/workflows/ci.yml`) each part runs in its own job; `ci` and `db` are the required checks. A job

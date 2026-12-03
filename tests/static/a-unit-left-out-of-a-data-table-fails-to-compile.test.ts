@@ -19,8 +19,8 @@ import os from 'node:os';
 import path from 'node:path';
 import ts from 'typescript';
 import { afterAll, expect, test } from 'vitest';
-import { ROOT } from '../../tools/build.ts';
-import { DATA_FILE } from '../../tools/pages.ts';
+import { ROOT } from '../../tools/building-the-site/build.ts';
+import { DATA_FILE } from '../../tools/the-sites-pages/pages.ts';
 import { timeLimitForTheWork } from '../lib/time-limits.ts';
 
 const DATA = fs.readFileSync(path.join(ROOT, 'src', DATA_FILE), 'utf8');

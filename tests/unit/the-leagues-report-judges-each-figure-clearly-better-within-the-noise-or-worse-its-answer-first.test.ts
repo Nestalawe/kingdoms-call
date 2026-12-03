@@ -1,4 +1,4 @@
-// The league's report (B-17af: tools/balance/the-leagues-report-each-figure-judged-better-no-different-or-worse.ts):
+// The league's report (B-17af: tools/the-league/the-leagues-report-each-figure-judged-better-no-different-or-worse.ts):
 // each version's figures by alignment and mode (the win share, the Reckoning's score, still in the game and holding
 // land at turns 10 and 20, each ability's use), and the seven alignments' average, each judged by the noise rule
 // paired deal by deal; the answer first, in game terms; the share of games with no winner beside every win share.
@@ -8,19 +8,19 @@
 // change at 95% but not 99%, one past 99% but not the raised bar, an ability's use against its stand-in. How sure's words
 // and its chance alone come from the same resampled deals, so they never disagree.
 import { describe, expect, test } from 'vitest';
-import { ALIGNMENTS } from '../../tools/balance/matrix.ts';
-import { compareTheMeanOfStatistics } from '../../tools/balance/paired.ts';
-import type { Stats } from '../../tools/balance/stats.ts';
+import { ALIGNMENTS } from '../../tools/the-seeded-games-their-setup-and-their-figures/matrix.ts';
+import { compareTheMeanOfStatistics } from '../../tools/the-seeded-games-their-setup-and-their-figures/paired.ts';
+import type { Stats } from '../../tools/the-seeded-games-their-setup-and-their-figures/stats.ts';
 import type {
   ABotVersion,
   ALeagueGamesResult,
-} from '../../tools/balance/the-league-an-old-and-a-new-bot-version-played-seat-for-seat.ts';
+} from '../../tools/the-league/the-league-an-old-and-a-new-bot-version-played-seat-for-seat.ts';
 import {
   THE_ALIGNMENTS_AVERAGE,
   theLeaguesReport,
   theLeaguesReportInMarkdown,
   type AJudgedFigure,
-} from '../../tools/balance/the-leagues-report-each-figure-judged-better-no-different-or-worse.ts';
+} from '../../tools/the-league/the-leagues-report-each-figure-judged-better-no-different-or-worse.ts';
 
 const WON = 'bots: won the game';
 const SCORE = "bots: the Reckoning's score";

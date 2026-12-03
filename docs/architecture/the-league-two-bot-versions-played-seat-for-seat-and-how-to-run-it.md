@@ -106,7 +106,7 @@ Beside its file the league writes its report (B-17af; BOT-L3): `league-report.md
   Reckoning's score, still in the game and holding land at turns 10 and 20, and each ability's figures (used at all,
   its uses, its stand-in). For the results, also the seven alignments' average, a version and a mode apart: each
   alignment counts alike, however many realms it had.
-- **The judgement:** the noise rule (`compareRuns` in `tools/balance/paired.ts`), paired deal by deal: a deal's two
+- **The judgement:** the noise rule (`compareRuns` in `tools/the-seeded-games-their-setup-and-their-figures/paired.ts`), paired deal by deal: a deal's two
   games share their seed, so each deal gives each version one sum, and the resampling draws whole deals. More is
   better in every figure but a stand-in, so a change whose 99% range leaves out zero is "clearly better" or "worse".
   A stand-in counts what a realm holds where an ability could act, not a use, so its clear change is only "more" or
@@ -128,7 +128,7 @@ to show 5 points; the quick league shows about 9 points overall: judge a change 
 The report ends with the competence bar (B-17ag, B-17ba; BOT-L4, A1): the new version's bots of each alignment held to
 the maintainers' figures, in normal and in hostile games apart. Every figure is judged "clearly": it fails only when
 its whole 99% range, from resampling the deals, lies beyond its bar. The figures, their date and the list are in one
-file, `tools/balance/the-competence-bar-each-alignments-bots-held-to-the-maintainers-figures.ts`.
+file, `tools/the-league/the-competence-bar-each-alignments-bots-held-to-the-maintainers-figures.ts`.
 
 - **The win share:** an alignment fails when its bots win clearly more than 10 points below the seven alignments'
   average: the whole 99% range of the gap, from resampling the deals, lies beyond 10 points. With an average of 19 in
@@ -195,17 +195,17 @@ npm run tune -- --weights missionsSignatureOrders.theTaxBelowWhichAProvinceOther
 
 ## The files and the tests
 
-- `tools/balance/the-league-an-old-and-a-new-bot-version-played-seat-for-seat.ts`: the deals, the seats, one game's
+- `tools/the-league/the-league-an-old-and-a-new-bot-version-played-seat-for-seat.ts`: the deals, the seats, one game's
   loop over any engine (`playALeagueGame`), and the sums. It doesn't load the vm.
-- `tools/balance/league-run.ts` (the command) and `tools/balance/league-worker.ts` (one game in the vm).
-- `tools/balance/the-leagues-outside-seats-the-scripted-realm-and-a-recorded-realm.ts`: the seats' names, a recorded
+- `tools/the-league/league-run.ts` (the command) and `tools/the-league/league-worker.ts` (one game in the vm).
+- `tools/the-league/the-leagues-outside-seats-the-scripted-realm-and-a-recorded-realm.ts`: the seats' names, a recorded
   turn as the changed game allows it, and the report's lines; its test is
   `tests/unit/the-leagues-outside-seats-parse-a-recorded-order-no-longer-allowed-plays-as-defend-and-its-share-is-reported.test.ts`.
-- `tools/balance/the-leagues-report-each-figure-judged-better-no-different-or-worse.ts`: the report, from the
+- `tools/the-league/the-leagues-report-each-figure-judged-better-no-different-or-worse.ts`: the report, from the
   league's results; `compareTheMeanOfStatistics` in `paired.ts` judges the alignments' average.
 - `tests/unit/the-leagues-report-judges-each-figure-clearly-better-within-the-noise-or-worse-its-answer-first.test.ts`:
   the report on made-up results with a known answer.
-- `tools/balance/the-competence-bar-each-alignments-bots-held-to-the-maintainers-figures.ts`: the bar;
+- `tools/the-league/the-competence-bar-each-alignments-bots-held-to-the-maintainers-figures.ts`: the bar;
   `theRangeOfAFigureLessTheMeanOfFigures` in `paired.ts` gives a gap's range.
 - `tests/unit/the-competence-bar-holds-each-alignments-bots-to-the-maintainers-figures-and-its-list-only-shrinks.test.ts`:
   the bar on made-up results.
@@ -215,8 +215,8 @@ npm run tune -- --weights missionsSignatureOrders.theTaxBelowWhichAProvinceOther
   whole games through the league's loop on the engine's modules, not the vm (so no test reaches the vm's loader): the
   newest weights against themselves even on every figure; a version planted clearly worse reported worse. It also
   covers the matrix's seats on the league's path.
-- `tools/balance/the-tuning-tool-a-seeded-search-of-the-weights-judged-by-the-league-the-aims-in-order.ts`: the
-  search over any way of playing a league; `tools/balance/tune-run.ts` the command, which plays the leagues in the vm
+- `tools/the-tuning-tool/the-tuning-tool-a-seeded-search-of-the-weights-judged-by-the-league-the-aims-in-order.ts`: the
+  search over any way of playing a league; `tools/the-tuning-tool/tune-run.ts` the command, which plays the leagues in the vm
   (`playTheLeaguesGamesInTheVm` in `league-run.ts`).
 - `tests/unit/the-tuning-tool-draws-the-same-candidates-from-one-seed-and-ranks-them-by-the-aims-in-order.test.ts`: the
   weights named, the candidates drawn and the ranking, with no game played.

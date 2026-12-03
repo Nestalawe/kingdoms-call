@@ -12,7 +12,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import ts from 'typescript';
 import { z } from 'zod';
-import { theStagesTheListHolds } from './the-worlds-makings-stages-read-from-their-list-in-src.ts';
+import { theStagesTheListHolds } from '../the-worlds-makings-stage-list/the-worlds-makings-stages-read-from-their-list-in-src.ts';
 import {
   _ITEM_NAME_ALTS,
   ALL_MAGIC_ITEMS_P,
@@ -26,15 +26,15 @@ import {
   SAGE_DISCOVERIES_P,
   SPELL_DEFS_P,
   TITLE_DEFS,
-} from '../src/content/kingdoms-call-data.ts';
-import { THE_ALIGNMENT_ORDERS } from '../src/content/alignment-abilities-their-keys-names-numbers-and-words.ts';
-import { THE_HERO_ORDERS } from '../src/content/the-hero-orders-their-keys-the-names-the-turn-reads-them-by-and-their-tiers.ts';
+} from '../../src/content/kingdoms-call-data.ts';
+import { THE_ALIGNMENT_ORDERS } from '../../src/content/alignment-abilities-their-keys-names-numbers-and-words.ts';
+import { THE_HERO_ORDERS } from '../../src/content/the-hero-orders-their-keys-the-names-the-turn-reads-them-by-and-their-tiers.ts';
 import {
   THE_STATES_TWO_REALMS_STAND_IN,
   THE_TREAT_DECLARATION,
-} from '../src/content/the-relations-between-two-realms-the-three-states-a-pair-stands-in-and-the-treat-declaration.ts';
+} from '../../src/content/the-relations-between-two-realms-the-three-states-a-pair-stands-in-and-the-treat-declaration.ts';
 
-const ROOT = path.resolve(import.meta.dirname, '..');
+const ROOT = path.resolve(import.meta.dirname, '..', '..');
 export const BASELINE_FILE = path.join(ROOT, 'tests', 'ratchet.json');
 
 export type Counts = Record<string, number>;
@@ -190,7 +190,9 @@ export function unitNameChecksInEngine(codeFiles: readonly (readonly [file: stri
 // has taken, with itemEffectChecksByFunction, at 0 each. The vocabulary is the content's tables as written: the engine's
 // load-time pass (src/engine/items/) rewrites the list of items, and this file never loads the engine.
 if (ALL_MAGIC_ITEMS_P.some((item) => '_score' in item))
-  throw new Error("tools/ratchet.ts reads the items' vocabulary as content writes it: import it before the engine.");
+  throw new Error(
+    "tools/the-ratchet/ratchet.ts reads the items' vocabulary as content writes it: import it before the engine.",
+  );
 const SKILLS: ReadonlySet<string> = new Set(KC_SKILLS);
 /** Every string naming an item's effect key or an item (above). */
 export const ITEM_EFFECT_VOCABULARY: ReadonlySet<string> = new Set([
@@ -836,7 +838,7 @@ export function titleChecksInEngine(codeFiles: readonly (readonly [file: string,
 // pools, the terrains, the beasts, the fleets. Everything a top-level function or table holds counts for it, its nested
 // functions' too, named or not. The family's rows move the lists and the numbers into content's rows, so both counts
 // only fall; a listed function a row moves keeps its entry at its new home, and one a row empties stays at 0 (the
-// stages' functions are read from their list in src/, tools/the-worlds-makings-stages-read-from-their-list-in-src.ts):
+// stages' functions are read from their list in src/, tools/the-worlds-makings-stage-list/the-worlds-makings-stages-read-from-their-list-in-src.ts):
 // tests/static/the-code-the-worlds-making-rows-have-taken-holds-no-number-nor-list-and-every-listed-function-is-there.test.ts
 // holds the functions the rows have taken, and fails on a listed function the code no longer declares.
 /** The world's making's functions and tables, by their file: what the counts above read. */
@@ -1480,7 +1482,8 @@ export function compare(baseline: Counts, now: Counts): { rose: string[]; fell: 
     else if (n < was) fell.push(`${key} fell from ${String(was)} to ${String(n)}.`);
   }
   for (const key of Object.keys(baseline)) {
-    if (!(key in now)) rose.push(`${key} is in tests/ratchet.json but no longer counted (tools/ratchet.ts).`);
+    if (!(key in now))
+      rose.push(`${key} is in tests/ratchet.json but no longer counted (tools/the-ratchet/ratchet.ts).`);
   }
   return { rose, fell };
 }

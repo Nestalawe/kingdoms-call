@@ -12,7 +12,7 @@ import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
-import { ROOT } from '../build.ts';
+import { ROOT } from '../building-the-site/build.ts';
 import { aFolderForACopy, copyACommit, linkNodeModules, removeTheCopy, theCommitOf } from './copies-of-the-tree.ts';
 import type { ASidesRun, ASidesRuns } from './the-two-engines-side.ts';
 import { whereTwoTextsPart } from './where-two-texts-part.ts';

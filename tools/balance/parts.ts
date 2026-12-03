@@ -8,7 +8,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import type { ReportsResult } from './baseline.ts';
-import type { GameSpec, SeedSet } from './matrix.ts';
+import type { GameSpec, SeedSet } from '../the-seeded-games-their-setup-and-their-figures/matrix.ts';
 import type { GameResult } from './play.ts';
 
 /** Part `part` of `of`: `--shard 2/3`. */

@@ -25,7 +25,7 @@ import {
   loadTheEngineOnItsModules,
 } from '../lib/the-middle-of-a-bot-world-in-a-turn-on-the-engines-modules.ts';
 import { timeLimitForTheWork } from '../lib/time-limits.ts';
-import { ROOT } from '../../tools/build.ts';
+import { ROOT } from '../../tools/building-the-site/build.ts';
 
 const typeOf = (engine: vm.Context, name: string) => vm.runInContext(`typeof ${name}`, engine) as string;
 

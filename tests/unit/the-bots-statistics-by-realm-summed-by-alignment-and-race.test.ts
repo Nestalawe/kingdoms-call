@@ -1,4 +1,4 @@
-// The bots' statistics (B-17d, BOT-S1 and S2: tools/balance/the-bots-statistics-by-realm-summed-by-alignment-and-race.ts):
+// The bots' statistics (B-17d, BOT-S1 and S2: tools/the-seeded-games-their-setup-and-their-figures/the-bots-statistics-by-realm-summed-by-alignment-and-race.ts):
 // each bot realm's figures of a game summed by its alignment and by its race, each a [sum, count] statistic the noise
 // rule judges as any slice; the vm half's ability uses joined to the page's games by id and seat (run.ts); and the
 // balance report, which counts a statistic only one side has as no difference and leads its bots' section with its
@@ -8,8 +8,8 @@
 import { describe, expect, test } from 'vitest';
 import type { TheBotsRecordOfARealmsTurn } from '../../src/engine/bots/the-bots-record-of-their-choices-per-realm-per-turn-kept-outside-the-save.ts';
 import { readBaseline, type KeptGame, type ReportsResult } from '../../tools/balance/baseline.ts';
-import { labelOf } from '../../tools/balance/labels.ts';
-import { matrix, type GameSpec } from '../../tools/balance/matrix.ts';
+import { labelOf } from '../../tools/the-seeded-games-their-setup-and-their-figures/labels.ts';
+import { matrix, type GameSpec } from '../../tools/the-seeded-games-their-setup-and-their-figures/matrix.ts';
 import {
   buildReport,
   compareGames,
@@ -18,14 +18,14 @@ import {
   theStatisticsOnlyOneSideHas,
 } from '../../tools/balance/report.ts';
 import { theGamesWithTheBotsStatisticsJoined } from '../../tools/balance/run.ts';
-import { baseOf, type TelemetryRow } from '../../tools/balance/stats.ts';
+import { baseOf, type TelemetryRow } from '../../tools/the-seeded-games-their-setup-and-their-figures/stats.ts';
 import {
   ORDERS_GIVEN,
   THE_KINDS_OF_ORDER,
   theBotRealmsOfAGame,
   theBotsStatisticsOfTheAbilities,
   theBotsStatisticsOfThePageHalf,
-} from '../../tools/balance/the-bots-statistics-by-realm-summed-by-alignment-and-race.ts';
+} from '../../tools/the-seeded-games-their-setup-and-their-figures/the-bots-statistics-by-realm-summed-by-alignment-and-race.ts';
 import type { GameResult } from '../../tools/balance/play.ts';
 
 /** A made-up game of four realms: Divine Humans at seats 0 and 2, Neutral Elves at seats 1 and 3. */

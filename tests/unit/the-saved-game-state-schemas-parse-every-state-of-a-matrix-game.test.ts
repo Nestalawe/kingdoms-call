@@ -33,7 +33,11 @@ import {
 } from '../../src/schemas/ids-of-provinces-heroes-and-realms.ts';
 import { GameStateSchema, type Character, type Province } from '../../src/schemas/saved-game-state.ts';
 import { OrdersARealmSubmitsSchema } from '../../src/schemas/orders-a-realm-submits.ts';
-import { MAP_SIZES, MAX_TURNS, SCRIPTED_REALM } from '../../tools/balance/matrix.ts';
+import {
+  MAP_SIZES,
+  MAX_TURNS,
+  SCRIPTED_REALM,
+} from '../../tools/the-seeded-games-their-setup-and-their-figures/matrix.ts';
 import { GAME, SETUPS, slotRowsJson } from '../lib/matrix-game.ts';
 import { strictIssues } from '../lib/strict-schema.ts';
 

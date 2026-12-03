@@ -26,7 +26,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { ESLint, type Linter } from 'eslint';
 import { describe, expect, test } from 'vitest';
-import { ROOT } from '../../tools/build.ts';
+import { ROOT } from '../../tools/building-the-site/build.ts';
 import { declaredGlobals, globalsLists, SCRIPT_PAGE_NAMES } from '../lib/page-globals.ts';
 import { timeLimitForTheWork } from '../lib/time-limits.ts';
 

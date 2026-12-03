@@ -1,4 +1,4 @@
-// The competence bar (B-17ag: tools/balance/the-competence-bar-each-alignments-bots-held-to-the-maintainers-figures.ts):
+// The competence bar (B-17ag: tools/the-league/the-competence-bar-each-alignments-bots-held-to-the-maintainers-figures.ts):
 // the new version's bots of each alignment held to the maintainers' figures of 2 and 3 December, mode by mode: a win
 // share fails only when clearly (its gap's whole 99% range) more than 10 points below the seven alignments' average; a
 // main order fails only when its share's whole 99% range lies below half its alignment's games, a battle-time ability
@@ -14,12 +14,12 @@ import {
   THE_ALIGNMENT_ORDERS,
   type AlignmentAbilitySlug,
 } from '../../src/content/alignment-abilities-their-keys-names-numbers-and-words.ts';
-import { ALIGNMENTS } from '../../tools/balance/matrix.ts';
-import type { Stats } from '../../tools/balance/stats.ts';
+import { ALIGNMENTS } from '../../tools/the-seeded-games-their-setup-and-their-figures/matrix.ts';
+import type { Stats } from '../../tools/the-seeded-games-their-setup-and-their-figures/stats.ts';
 import {
   THE_ABILITIES_THE_GAMES_NEED_NOT_SHOW,
   type WhyTheGamesNeedNotShowAnAbility,
-} from '../../tools/balance/the-check-that-every-alignment-ability-is-used-in-some-game.ts';
+} from '../../tools/the-seeded-games-their-setup-and-their-figures/the-check-that-every-alignment-ability-is-used-in-some-game.ts';
 import {
   THE_BATTLE_TIME_ABILITIES,
   THE_COMPETENCE_BARS_FIGURES,
@@ -31,23 +31,26 @@ import {
   theCompetenceBar,
   theWinSharesOnTheBar,
   type AFigureTodaysBotsMiss,
-} from '../../tools/balance/the-competence-bar-each-alignments-bots-held-to-the-maintainers-figures.ts';
+} from '../../tools/the-league/the-competence-bar-each-alignments-bots-held-to-the-maintainers-figures.ts';
 import type {
   ABotVersion,
   ALeagueGamesResult,
   TheLeaguesSize,
-} from '../../tools/balance/the-league-an-old-and-a-new-bot-version-played-seat-for-seat.ts';
+} from '../../tools/the-league/the-league-an-old-and-a-new-bot-version-played-seat-for-seat.ts';
 import {
   eachVersionsFiguresByDeal,
   theLeaguesReport,
-} from '../../tools/balance/the-leagues-report-each-figure-judged-better-no-different-or-worse.ts';
-import { theRangeOfAFigure, theRangeOfAFigureLessTheMeanOfFigures } from '../../tools/balance/paired.ts';
+} from '../../tools/the-league/the-leagues-report-each-figure-judged-better-no-different-or-worse.ts';
+import {
+  theRangeOfAFigure,
+  theRangeOfAFigureLessTheMeanOfFigures,
+} from '../../tools/the-seeded-games-their-setup-and-their-figures/paired.ts';
 import {
   ABILITY_USED_AT_ALL,
   THE_ABILITY_KEYS,
   WON_THE_GAME,
   theBaseOfAnAbilitysFigure,
-} from '../../tools/balance/the-bots-statistics-by-realm-summed-by-alignment-and-race.ts';
+} from '../../tools/the-seeded-games-their-setup-and-their-figures/the-bots-statistics-by-realm-summed-by-alignment-and-race.ts';
 const theListByKey: Partial<Record<AlignmentAbilitySlug, WhyTheGamesNeedNotShowAnAbility>> =
   THE_ABILITIES_THE_GAMES_NEED_NOT_SHOW;
 

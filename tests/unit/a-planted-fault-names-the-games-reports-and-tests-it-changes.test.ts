@@ -18,7 +18,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 import { formatBaseline, formatReports, type KeptGame, type ReportsGame } from '../../tools/balance/baseline.ts';
-import { TURN_COLUMNS } from '../../tools/balance/hash.ts';
+import { TURN_COLUMNS } from '../../tools/the-seeded-games-their-setup-and-their-figures/hash.ts';
 import { describeOutcome, notesIn, whatAPlantChanges, whatTheSetChanged } from '../../tools/proof/a-planted-fault.ts';
 import {
   commitTheCopy,

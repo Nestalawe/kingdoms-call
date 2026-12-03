@@ -3,7 +3,7 @@
 // the agent. Under 10 s; most edits take about 1 s. A file outside this repository is left alone.
 import fs from 'node:fs';
 import path from 'node:path';
-import { CACHE, format, lint, report, ROOT, typecheck } from '../check.ts';
+import { CACHE, format, lint, report, ROOT, typecheck } from '../checking-the-code/check.ts';
 import { readInput } from './input.ts';
 
 async function main(): Promise<number> {

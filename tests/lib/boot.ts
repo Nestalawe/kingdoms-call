@@ -130,7 +130,7 @@ export const sitePath = (name: string) => path.join(SITE, name);
 
 // A <script src="…"> naming a plain file beside the page (no "/" or ":"), e.g. kc-config.js.
 const LOCAL_TAG = /<script src="([A-Za-z0-9._-]+\.js)"><\/script>/g;
-// The page's bundle and its stylesheet, as Vite writes their tags (tools/build.ts, P1-09d).
+// The page's bundle and its stylesheet, as Vite writes their tags (tools/building-the-site/build.ts, P1-09d).
 const BUNDLE_TAG = /[ \t]*<script type="module" crossorigin src="\.\/(assets\/[A-Za-z0-9._-]+\.js)"><\/script>\n?/g;
 const STYLE_TAG = /<link rel="stylesheet" crossorigin href="\.\/(assets\/[A-Za-z0-9._-]+\.css)">/g;
 // supabase-js: site/assets/supabase-js-<hash>.js, the npm package's browser build, since P1-17b; site/vendor/supabase-js-

@@ -26,7 +26,7 @@ export interface AGamesRowAsItsSettingsAreRead {
 // a database change"). Now P0-25's: the game screen's switch saves games.block_eliminated_msgs. (Since P0-32e,
 // Master GM mode (P0-32g) has needed the Overlord's rights on every game.)
 export const KC_DB_MIN = '20261015062128';
-// This build: the commit the page was built from, 7 characters, from its kc-build meta (tools/build.ts, plan P1-06).
+// This build: the commit the page was built from, 7 characters, from its kc-build meta (tools/building-the-site/build.ts, plan P1-06).
 // Telemetry rows, Hall of Fame records and the Stats export carry it; "unknown" on a page built without git.
 export const KC_BUILD_STAMP = thisPagesBuild() ?? 'unknown';
 

@@ -11,7 +11,7 @@ import path from 'node:path';
 import vm from 'node:vm';
 import * as prettier from 'prettier';
 import { afterAll, describe, expect, test } from 'vitest';
-import { filesUnder, ROOT } from '../../tools/build.ts';
+import { filesUnder, ROOT } from '../../tools/building-the-site/build.ts';
 import {
   callsTo,
   compactCode,

@@ -23,8 +23,8 @@ import {
   type KeptGame,
   type ReportsGame,
 } from '../balance/baseline.ts';
-import type { SeedSet } from '../balance/matrix.ts';
-import { ROOT } from '../build.ts';
+import type { SeedSet } from '../the-seeded-games-their-setup-and-their-figures/matrix.ts';
+import { ROOT } from '../building-the-site/build.ts';
 import { failedTestsIn } from '../mutants/run.ts';
 import {
   aFolderForACopy,

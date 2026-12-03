@@ -3,7 +3,7 @@
 // rider's key, `'aura'`, as MONSTERS_P writes them), whatever the code does with it (compared, passed to a helper, held
 // in a list or an object, or in a function nested inside). Its effects read a perk's ward or rider as their row writes
 // it, in src/engine/rules/. Each row of the family adds the functions it takes. With them, the ratchet's count of the
-// engine's checks of a guardian's perk outside the registry (tools/ratchet.ts's guardianPerkChecksInEngine, by its
+// engine's checks of a guardian's perk outside the registry (tools/the-ratchet/ratchet.ts's guardianPerkChecksInEngine, by its
 // helper guardianPerkChecksByFunction: a kind compared, switched on or handed to a lookup or the lines' perk finders; a
 // field of the wards a fighter wears, or a ward only a perk sets; a rider read in personal combat), so that count only
 // falls: the helper counts each such check planted, and none in src/engine/rules/ or a page's code.
@@ -18,7 +18,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import ts from 'typescript';
 import { expect, test } from 'vitest';
-import { ROOT } from '../../tools/build.ts';
+import { ROOT } from '../../tools/building-the-site/build.ts';
 import {
   compare,
   GUARDIAN_PERK_VOCABULARY,
@@ -26,7 +26,7 @@ import {
   guardianPerkChecksInEngine,
   readBaseline,
   theCodeFiles,
-} from '../../tools/ratchet.ts';
+} from '../../tools/the-ratchet/ratchet.ts';
 
 /** Each function the guardian perks' registry has taken, by its file, from the row that took it. */
 const TAKEN: readonly (readonly [file: string, fn: string, row: string])[] = [

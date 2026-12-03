@@ -22,12 +22,16 @@ import {
   THE_ALIGNMENT_ORDERS,
   type AlignmentAbilitySlug,
 } from '../../src/content/alignment-abilities-their-keys-names-numbers-and-words.ts';
-import { anAbilityInWords } from './labels.ts';
-import { ALIGNMENTS } from './matrix.ts';
-import { MIN_CASES, theRangeOfAFigure, theRangeOfAFigureLessTheMeanOfFigures } from './paired.ts';
-import { valueOf, type Stats } from './stats.ts';
-import { theAbilitiesTheGamesFailOn } from './the-check-that-every-alignment-ability-is-used-in-some-game.ts';
-import { HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED } from './the-count-of-each-alignment-abilitys-use-by-its-key.ts';
+import { anAbilityInWords } from '../the-seeded-games-their-setup-and-their-figures/labels.ts';
+import { ALIGNMENTS } from '../the-seeded-games-their-setup-and-their-figures/matrix.ts';
+import {
+  MIN_CASES,
+  theRangeOfAFigure,
+  theRangeOfAFigureLessTheMeanOfFigures,
+} from '../the-seeded-games-their-setup-and-their-figures/paired.ts';
+import { valueOf, type Stats } from '../the-seeded-games-their-setup-and-their-figures/stats.ts';
+import { theAbilitiesTheGamesFailOn } from '../the-seeded-games-their-setup-and-their-figures/the-check-that-every-alignment-ability-is-used-in-some-game.ts';
+import { HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED } from '../the-seeded-games-their-setup-and-their-figures/the-count-of-each-alignment-abilitys-use-by-its-key.ts';
 import type {
   ALeagueGamesResult,
   TheLeaguesSize,
@@ -40,7 +44,7 @@ import {
   ABILITY_USED_AT_ALL,
   THE_ABILITY_KEYS,
   WON_THE_GAME,
-} from './the-bots-statistics-by-realm-summed-by-alignment-and-race.ts';
+} from '../the-seeded-games-their-setup-and-their-figures/the-bots-statistics-by-realm-summed-by-alignment-and-race.ts';
 
 /** The maintainers' figures (a maintainer's answers of 2 December 2026: answer 1 and A1). */
 export const THE_COMPETENCE_BARS_FIGURES = {

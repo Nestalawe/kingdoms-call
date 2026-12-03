@@ -17,8 +17,8 @@
 // gives the case is there and requires figures. TypeScript, in `unit/`
 import { describe, expect, test } from 'vitest';
 import type { Turn } from '../lib/scenario.ts';
-import { labelOf } from '../../tools/balance/labels.ts';
-import { figureRange } from '../../tools/balance/paired.ts';
+import { labelOf } from '../../tools/the-seeded-games-their-setup-and-their-figures/labels.ts';
+import { figureRange } from '../../tools/the-seeded-games-their-setup-and-their-figures/paired.ts';
 import { CASES_A_REQUIRED_SCENARIO_GIVES, theScriptedCasesThatNeverHappened } from '../../tools/balance/run.ts';
 import {
   compareScenario,
@@ -32,7 +32,7 @@ import {
   type ScenarioRequirement,
   type World,
 } from '../../tools/balance/scenario.ts';
-import type { Battle, Stats, TelemetryRow } from '../../tools/balance/stats.ts';
+import type { Battle, Stats, TelemetryRow } from '../../tools/the-seeded-games-their-setup-and-their-figures/stats.ts';
 
 // 400 runs of one battle each: the attacker wins every other run.
 const WON = 'battles: attacker won';

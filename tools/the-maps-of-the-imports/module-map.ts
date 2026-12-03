@@ -2,14 +2,15 @@
 // (plan P1-13, Decision 11): which folder of src/ imports which, drawn by dependency-cruiser's Mermaid reporter from
 // the code itself (with .dependency-cruiser.mts's options), one box a folder; GitHub draws the block.
 // tests/static/the-module-map-in-its-topic-file-is-generated-from-the-imports.test.ts fails when the block differs from
-// the code. Rewrite it with:  npx tsx tools/module-map.ts --write
+// the code. Rewrite it with:  npx tsx tools/the-maps-of-the-imports/module-map.ts --write
+// The tools map (the-tools-map.ts, beside it) runs dependency-cruiser the same way, through dependencyCruiser below.
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 
-const ROOT = path.resolve(import.meta.dirname, '..');
+const ROOT = path.resolve(import.meta.dirname, '..', '..');
 export const MODULE_MAP_FILE = 'docs/architecture/the-layers-of-src-and-the-module-map-generated-from-its-imports.md';
-export const REWRITE_COMMAND = 'npx tsx tools/module-map.ts --write';
+export const REWRITE_COMMAND = 'npx tsx tools/the-maps-of-the-imports/module-map.ts --write';
 const START = `<!-- The module map: generated from the imports by ${REWRITE_COMMAND}. Don't edit it by hand. -->`;
 const END = '<!-- End of the module map. -->';
 
@@ -18,11 +19,21 @@ const END = '<!-- End of the module map. -->';
 const FOLDERS =
   '^src/(engine/rules-on-plain-values|engine/rules|engine|views|content|shared|schemas|db|ui/[^/]+|rulebook)/';
 
+/** What dependency-cruiser prints for `args` (the folder to read first, then its options) in the reporter
+ *  `outputType`, run in `root` with .dependency-cruiser.mts's options. */
+export function dependencyCruiser(args: readonly string[], outputType: 'mermaid' | 'json', root = ROOT): string {
+  const bin = path.join(ROOT, 'node_modules', '.bin', 'depcruise');
+  return execFileSync(bin, [...args, '--output-type', outputType], {
+    cwd: root,
+    encoding: 'utf8',
+    maxBuffer: 64 * 1024 * 1024,
+  }).trim();
+}
+
 /** The Mermaid flowchart of src/'s folders and the imports between them, as dependency-cruiser draws it. */
 export function moduleMap(root = ROOT): string {
-  const bin = path.join(ROOT, 'node_modules', '.bin', 'depcruise');
   const args = ['src', '--include-only', '^src/', '--exclude', '\\.d\\.ts$', '--collapse', FOLDERS];
-  return execFileSync(bin, [...args, '--output-type', 'mermaid'], { cwd: root, encoding: 'utf8' }).trim();
+  return dependencyCruiser(args, 'mermaid', root);
 }
 
 /** The block between the two markers, as the module map's topic file holds it (the markers and the fence around it). */

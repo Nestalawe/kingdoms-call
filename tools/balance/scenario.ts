@@ -14,10 +14,16 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import type { Scenario as Page, Turn } from '../../tests/lib/scenario.ts';
-import { label } from './labels.ts';
-import { compareRuns, figureRange, type Verdict } from './paired.ts';
+import { label } from '../the-seeded-games-their-setup-and-their-figures/labels.ts';
+import { compareRuns, figureRange, type Verdict } from '../the-seeded-games-their-setup-and-their-figures/paired.ts';
 import { show, showDiff, showRange } from './report.ts';
-import { gameStats, valueOf, type Battle, type Stats, type TelemetryRow } from './stats.ts';
+import {
+  gameStats,
+  valueOf,
+  type Battle,
+  type Stats,
+  type TelemetryRow,
+} from '../the-seeded-games-their-setup-and-their-figures/stats.ts';
 
 export const SCENARIO_DIR = path.join(import.meta.dirname, '..', '..', 'tests', 'balance', 'scenarios');
 

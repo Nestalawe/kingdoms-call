@@ -1,7 +1,7 @@
 // ── What a realm chooses in the orders form, and the parts of the saved state the form reads (B-17n) ────
 // The typed input of the player portal's payload (OrdersARealmSubmits, orders-a-realm-submits.ts): what a realm picks
 // in the form for one turn, and the parts of the saved state the form is built from. The copy of the form that turns
-// them into the payload is tools/balance/the-orders-the-player-portal-sends.ts, held to the portal by a page test
+// them into the payload is tools/the-seeded-games-their-setup-and-their-figures/the-orders-the-player-portal-sends.ts, held to the portal by a page test
 // (tests/page/the-scripted-realm-sends-what-the-player-portal-sends.test.ts). The types live here, where every layer
 // may import them as types, so the engine and the bots can name the shape a player's orders take (BOT-V2).
 //

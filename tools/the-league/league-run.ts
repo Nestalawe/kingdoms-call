@@ -41,14 +41,14 @@ import {
   TheOverlayOfAnAlignmentOnABotVersionsWeightsSchema,
   TheWeightsOfABotVersionSchema,
 } from '../../src/schemas/the-weights-of-a-bot-version-each-kind-of-result-and-the-names-of-its-weights.ts';
-import { MAX_TURNS, SCRIPTED_REALM } from './matrix.ts';
+import { MAX_TURNS, SCRIPTED_REALM } from '../the-seeded-games-their-setup-and-their-figures/matrix.ts';
 import { theRecordingIn } from '../claudes-turns/a-played-game-recorded-turn-by-turn-and-replayed-exactly.ts';
 import { theGameToReplay } from '../claudes-turns/a-realms-turn-replayed-from-its-seed-in-the-engines-vm.ts';
 import {
   theSeatNamed,
   type ARecordedTurnTheLeaguePlays,
 } from './the-leagues-outside-seats-the-scripted-realm-and-a-recorded-realm.ts';
-import { forkPool } from './sides.ts';
+import { forkPool } from '../the-seeded-games-their-setup-and-their-figures/sides.ts';
 import {
   EVERY_REALM,
   THE_FULL_LEAGUES_ROUNDS,
@@ -75,7 +75,7 @@ import {
 import {
   isAnAbilitysFigure,
   isOneOfTheBotsResults,
-} from './the-bots-statistics-by-realm-summed-by-alignment-and-race.ts';
+} from '../the-seeded-games-their-setup-and-their-figures/the-bots-statistics-by-realm-summed-by-alignment-and-race.ts';
 
 const WORKER = path.join(import.meta.dirname, 'league-worker.ts');
 

@@ -59,7 +59,7 @@ import os from 'node:os';
 import path from 'node:path';
 import ts from 'typescript';
 import { afterAll, expect, test } from 'vitest';
-import { filesUnder, ROOT } from '../../tools/build.ts';
+import { filesUnder, ROOT } from '../../tools/building-the-site/build.ts';
 import { timeLimitForTheWork } from '../lib/time-limits.ts';
 
 const REGISTRY = 'src/engine/rules/the-registry-of-content-effects.ts';

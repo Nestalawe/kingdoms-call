@@ -1,7 +1,7 @@
 // The league's outside seats (B-17ai, BOT-L8): besides the two bot versions it judges, a league may seat a realm no
 // bot version plays, so a version is judged against more than copies of itself. A seat is named in one of three ways:
 // - a bot version: a weights file, or `newest` (league-run.ts's --old and --new take only this kind);
-// - `scripted`: the balance matrix's scripted realm (tools/balance/scripted.ts, `scriptedOrders`) takes realm 0 of
+// - `scripted`: the balance matrix's scripted realm (tools/the-seeded-games-their-setup-and-their-figures/scripted.ts, `scriptedOrders`) takes realm 0 of
 //   every deal. It reads the whole saved game, not only what its realm may see, so it is a fixed opponent, never a
 //   model of a player;
 // - `recording <file>`: a game recorded turn by turn (B-17ak2) takes the realm it holds in its own game (its matrix

@@ -122,11 +122,11 @@ import knipConfig from '../../knip.ts';
 import config from '../../vitest.config.mts';
 import pwConfig from '../../playwright.config.ts';
 import * as dangerous from '../../.github/scripts/dangerous-paths.ts';
-import { CHECK_LEVELS } from '../../tools/check.ts';
+import { CHECK_LEVELS } from '../../tools/checking-the-code/check.ts';
 import { ENGINE_PATHS, isEnginePath } from '../../tools/balance/engine-paths.ts';
 import { pageSources } from '../../tools/balance/run.ts';
-import { filesUnder } from '../../tools/build.ts';
-import { pageNames } from '../../tools/pages.ts';
+import { filesUnder } from '../../tools/building-the-site/build.ts';
+import { pageNames } from '../../tools/the-sites-pages/pages.ts';
 import { decide, STOP_LIMIT } from '../../tools/hooks/before-stop.ts';
 import {
   BASELINE_FILE,
@@ -139,7 +139,7 @@ import {
   readBaseline,
   theCodeFiles,
   unitNameChecksInEngine,
-} from '../../tools/ratchet.ts';
+} from '../../tools/the-ratchet/ratchet.ts';
 import { LEVELS } from '../setup/the-test-levels.mts';
 import { ALLOWANCE_MS, timeLimitForPropertyRuns, timeLimitForTheWork } from '../lib/time-limits.ts';
 import { THE_COVERAGE_RUNS_CEILING_MS } from '../lib/the-coverage-runs-ceiling.mts';
@@ -189,7 +189,7 @@ describe('the compiler', () => {
     for (const f of [
       'tests/static/harness.test.ts',
       'tests/setup/the-test-levels.mts',
-      'tools/check.ts',
+      'tools/checking-the-code/check.ts',
       'tools/hooks/after-edit.ts',
       // the architecture rules' configs (P1-13a)
       '.dependency-cruiser.mts',
@@ -239,14 +239,14 @@ describe('the lint rules', () => {
 
   test.for([
     'tests/static/harness.test.ts',
-    'tools/check.ts',
+    'tools/checking-the-code/check.ts',
     'vitest.config.mts',
     'playwright.config.ts',
     '.dependency-cruiser.mts',
     'knip.ts',
     'tests/browser/x.spec.ts',
     'tests/browser/third-party-requests.spec.ts',
-    'tools/module-map.ts',
+    'tools/the-maps-of-the-imports/module-map.ts',
   ])(
     '%s gets the strict and stylistic type-aware rules, each an error, only the one they disagree on off',
     async (file) => {
@@ -304,23 +304,24 @@ describe('the lint rules', () => {
   // given or not, in src/ as in tests/ and tools/ (ban-ts-comment, as the strict sets set it): planted as the first
   // line of a file of each, it is an error on that line. So no file is left unchecked, and no count of the line is
   // kept (the ratchet's two retired at 0). ESLint builds the program first: over 4 s on CI.
-  test.for(['src/engine/clock.ts', 'src/ui/gm/start.ts', 'tests/lib/time-limits.ts', 'tools/check.ts'])(
-    '%s: a planted ts-nocheck line is an error',
-    timeLimitForTheWork({ typeScriptPrograms: 1 }),
-    async (file) => {
-      for (const line of [
-        '// @ts-' + 'nocheck: planted, with a reason of more than ten letters',
-        '// @ts-' + 'nocheck',
-      ]) {
-        const [result] = await eslint.lintText(line + '\n' + read(file), { filePath: path.join(ROOT, file) });
-        const found = (result?.messages ?? []).filter((m) => m.ruleId === BAN_TS_COMMENT);
-        expect(
-          found.map((m) => `${String(m.line)} ${String(m.severity)}`),
-          line,
-        ).toEqual(['1 2']);
-      }
-    },
-  );
+  test.for([
+    'src/engine/clock.ts',
+    'src/ui/gm/start.ts',
+    'tests/lib/time-limits.ts',
+    'tools/checking-the-code/check.ts',
+  ])('%s: a planted ts-nocheck line is an error', timeLimitForTheWork({ typeScriptPrograms: 1 }), async (file) => {
+    for (const line of [
+      '// @ts-' + 'nocheck: planted, with a reason of more than ten letters',
+      '// @ts-' + 'nocheck',
+    ]) {
+      const [result] = await eslint.lintText(line + '\n' + read(file), { filePath: path.join(ROOT, file) });
+      const found = (result?.messages ?? []).filter((m) => m.ruleId === BAN_TS_COMMENT);
+      expect(
+        found.map((m) => `${String(m.line)} ${String(m.severity)}`),
+        line,
+      ).toEqual(['1 2']);
+    }
+  });
   // A planted finding of a type-aware rule (a `||` that should be `??`: it needs the value's type) is an error in a file
   // of src/. ESLint builds the program first: over 4 s on CI.
   test.for(['src/engine/clock.ts'])(
@@ -797,7 +798,12 @@ describe("ESLint's suppressions", () => {
     expect(readBaseline()['eslintSuppressions']).toBeDefined();
     // Nothing lints with another list, writes to it, or lets a stale entry through.
     const weak = /--suppress|--prune-suppressions|--pass-on-unpruned-suppressions/;
-    for (const f of ['package.json', 'tools/check.ts', 'tools/hooks/after-edit.ts', '.github/workflows/ci.yml'])
+    for (const f of [
+      'package.json',
+      'tools/checking-the-code/check.ts',
+      'tools/hooks/after-edit.ts',
+      '.github/workflows/ci.yml',
+    ])
       expect(read(f), f).not.toMatch(weak);
   });
 
@@ -969,7 +975,7 @@ describe('the test run', () => {
   // P1-05: site/ is build output. Both runners build it from src/ before any test (unless KC_SITE names another copy),
   // so no test opens stale pages.
   test('both runners build site/ from src/ first', () => {
-    expect(pkg.scripts['build']).toMatch(/^node (--disable-warning=\S+ )?tools\/build\.ts$/);
+    expect(pkg.scripts['build']).toMatch(/^node (--disable-warning=\S+ )?tools\/building-the-site\/build\.ts$/);
     const global = read('tests/setup/global.ts');
     expect(global).toContain("execFileSync('npm', ['run', '--silent', 'build']");
     expect(global).toContain("if (!process.env['KC_SITE'])");
@@ -1287,10 +1293,12 @@ describe('the Claude Code hooks', () => {
   });
 
   test('npm run check runs the type check, lint, format, the import rules, ratchet and every level but page', () => {
-    expect(pkg.scripts['check']).toBe('tsx tools/check.ts');
-    expect(read('tools/check.ts')).toMatch(/typecheck\(\), lint\(files\), format\(files\), lintArch\(\), ratchet\(\)/);
-    expect(read('tools/check.ts')).toContain("await run('npm', ['run', '--silent', 'lint:arch'])");
-    expect(read('tools/check.ts')).toContain('await tests(files)');
+    expect(pkg.scripts['check']).toBe('tsx tools/checking-the-code/check.ts');
+    expect(read('tools/checking-the-code/check.ts')).toMatch(
+      /typecheck\(\), lint\(files\), format\(files\), lintArch\(\), ratchet\(\)/,
+    );
+    expect(read('tools/checking-the-code/check.ts')).toContain("await run('npm', ['run', '--silent', 'lint:arch'])");
+    expect(read('tools/checking-the-code/check.ts')).toContain('await tests(files)');
     expect(CHECK_LEVELS).toEqual(['static', 'unit', 'scenario', 'simulation']);
   });
 });
@@ -1676,10 +1684,16 @@ describe('CI', () => {
   });
 
   // The plan's list (P1-02, Decisions; P1-05; P1-09's Decision 17): the files the GM portal's page is built from (its
-  // template, stylesheet and modules: tools/pages.ts), the other pages' templates (src/*.html), what is copied as it is
+  // template, stylesheet and modules: tools/the-sites-pages/pages.ts), the other pages' templates (src/*.html), what is copied as it is
   // (public/), the build and its page list, the balance code and its baselines, the test helpers the balance code
   // imports, and those they import in turn (P1-12a1: the every-realm half loads the engine through tests/lib/), and the
   // tools it runs on (the locked packages, the Node pin).
+  const THE_MATRIXS_FOLDERS = [
+    'balance',
+    'the-seeded-games-their-setup-and-their-figures',
+    'the-league',
+    'the-tuning-tool',
+  ];
   test(
     'the engine paths are the ones the plan lists, and the runner uses the same list',
     timeLimitForTheWork({ everyFileReads: 1 }),
@@ -1702,13 +1716,16 @@ describe('CI', () => {
       expect(src.filter(isEnginePath).sort()).toEqual(
         [...new Set([...page.filter((f) => f.startsWith('src/')), ...templates, ...schemas, ...databaseCode])].sort(),
       );
-      const dir = path.join(ROOT, 'tools', 'balance');
-      const direct = fs
-        .readdirSync(dir)
-        .flatMap((f) => [
-          ...fs.readFileSync(path.join(dir, f), 'utf8').matchAll(/ from '\.\.\/\.\.\/(tests\/lib\/[^']+)'/g),
-        ])
-        .map((m) => m[1] ?? '');
+      // The test helpers the matrix, the games' library, the league and the tuning tool import (one folder,
+      // tools/balance/, until B-17bb gave each tool its folder).
+      const direct = THE_MATRIXS_FOLDERS.flatMap((folder) => {
+        const dir = path.join(ROOT, 'tools', folder);
+        return fs
+          .readdirSync(dir)
+          .flatMap((f) => [
+            ...fs.readFileSync(path.join(dir, f), 'utf8').matchAll(/ from '\.\.\/\.\.\/(tests\/lib\/[^']+)'/g),
+          ]);
+      }).map((m) => m[1] ?? '');
       // and what those import from tests/lib/ in turn (`from './x.ts'`, `require('./x')`), to the end
       const helpers = new Set(direct);
       for (const helper of helpers)
@@ -1725,10 +1742,10 @@ describe('CI', () => {
           ...new Set([
             'src/*.html',
             'public/**',
-            'tools/build.ts',
+            'tools/building-the-site/build.ts',
             'tsconfig.json',
-            'tools/pages.ts',
-            'tools/balance/**',
+            'tools/the-sites-pages/pages.ts',
+            ...THE_MATRIXS_FOLDERS.map((folder) => `tools/${folder}/**`),
             'tests/balance/**',
             ...helpers,
             // the parts of Claude's tools the league's outside seats import (B-17ai)
@@ -2443,11 +2460,11 @@ describe('dangerous paths', () => {
       'tools/github/package.json',
       'tools/hooks/after-edit.ts',
       'tools/hooks/before-stop.ts',
-      'tools/check.ts',
-      'tools/ratchet.ts',
-      'tools/build.ts',
-      'tools/pages.ts',
-      'tools/dev.ts',
+      'tools/checking-the-code/check.ts',
+      'tools/the-ratchet/ratchet.ts',
+      'tools/building-the-site/build.ts',
+      'tools/the-sites-pages/pages.ts',
+      'tools/the-dev-server/dev.ts',
       'tools/deploy/keep-the-previous-deploys-files.ts',
       'tools/deploy/package.json',
       'tests/lib/engine.ts',
@@ -2481,7 +2498,7 @@ describe('the ratchet', () => {
   );
 
   test('npm run ratchet reads tests/ratchet.json', () => {
-    expect(pkg.scripts['ratchet']).toBe('tsx tools/ratchet.ts');
+    expect(pkg.scripts['ratchet']).toBe('tsx tools/the-ratchet/ratchet.ts');
     expect(path.relative(ROOT, BASELINE_FILE)).toBe('tests/ratchet.json');
   });
 

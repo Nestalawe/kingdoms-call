@@ -7,7 +7,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import ts from 'typescript';
 import { describe, expect, test } from 'vitest';
-import { filesUnder, ROOT } from '../../tools/build.ts';
+import { filesUnder, ROOT } from '../../tools/building-the-site/build.ts';
 import { timeLimitForTheWork } from '../lib/time-limits.ts';
 
 const SRC = path.join(ROOT, 'src');

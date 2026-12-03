@@ -1,4 +1,4 @@
-// The league's outside seats (B-17ai: tools/balance/the-leagues-outside-seats-the-scripted-realm-and-a-recorded-realm.ts):
+// The league's outside seats (B-17ai: tools/the-league/the-leagues-outside-seats-the-scripted-realm-and-a-recorded-realm.ts):
 // a seat is named as a bot version (a weights file, or newest), `scripted`, or "recording <file>"; the scripted realm
 // holds realm 0 of every deal and a recording its own game's deal, each the same in both games of a deal while the
 // versions swap on the other realms; a recorded order the changed game no longer allows is played as Defend and
@@ -9,7 +9,7 @@
 import { describe, expect, test } from 'vitest';
 import type { TheFormsVerdict } from '../../tools/claudes-turns/the-orders-the-booted-form-offers-a-realms-heroes.ts';
 import type { AnOrdersFile } from '../../tools/claudes-turns/an-orders-file-checked-as-the-player-portals-form-would.ts';
-import { matrix } from '../../tools/balance/matrix.ts';
+import { matrix } from '../../tools/the-seeded-games-their-setup-and-their-figures/matrix.ts';
 import {
   theDealOfARecording,
   theLeaguesGames,
@@ -19,18 +19,18 @@ import {
   playALeagueGame,
   type AnEngineALeagueGameIsPlayedOn,
   type ALeagueGamesResult,
-} from '../../tools/balance/the-league-an-old-and-a-new-bot-version-played-seat-for-seat.ts';
+} from '../../tools/the-league/the-league-an-old-and-a-new-bot-version-played-seat-for-seat.ts';
 import {
   aRecordedTurnAsTheChangedGameAllowsIt,
   DEFEND,
   theOrdersPastARecordingsLastTurn,
   theRecordedRealmsOrders,
   theSeatNamed,
-} from '../../tools/balance/the-leagues-outside-seats-the-scripted-realm-and-a-recorded-realm.ts';
+} from '../../tools/the-league/the-leagues-outside-seats-the-scripted-realm-and-a-recorded-realm.ts';
 import {
   theLeaguesReport,
   theLeaguesReportInMarkdown,
-} from '../../tools/balance/the-leagues-report-each-figure-judged-better-no-different-or-worse.ts';
+} from '../../tools/the-league/the-leagues-report-each-figure-judged-better-no-different-or-worse.ts';
 
 describe('a seat of the league is named', () => {
   test('as a bot version, the scripted realm, or a recording with its file', () => {

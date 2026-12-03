@@ -16,8 +16,8 @@
 import os from 'node:os';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
-import { playTheLeaguesGamesInTheVm, theVersionFrom } from './league-run.ts';
-import { THE_FULL_LEAGUES_ROUNDS } from './the-league-an-old-and-a-new-bot-version-played-seat-for-seat.ts';
+import { playTheLeaguesGamesInTheVm, theVersionFrom } from '../the-league/league-run.ts';
+import { THE_FULL_LEAGUES_ROUNDS } from '../the-league/the-league-an-old-and-a-new-bot-version-played-seat-for-seat.ts';
 import {
   THE_SEARCHS_FINALISTS,
   THE_SEARCHS_SPREAD,

@@ -54,16 +54,21 @@ tests/the-docs-budgets.json
 tests/static/harness.test.ts
 tests/balance/*.ts
 tools/balance/**
+# The balance matrix's code that moved out of tools/balance/ when each tool got its folder (B-17bb): the library of the
+# games it sets up and counts, the league and the tuning tool.
+tools/the-seeded-games-their-setup-and-their-figures/**
+tools/the-league/**
+tools/the-tuning-tool/**
 tools/mutants/**
 tools/github/**
 tools/hooks/**
-tools/check.*
-tools/build.*
-tools/ratchet.*
+tools/checking-the-code/check.*
+tools/building-the-site/build.*
+tools/the-ratchet/ratchet.*
 # The engine's loader (it bundles the engine for the tests, P1-09d), which files make each page (the build's checks
 # and the balance runner's read it), the dev server (it must never reach the live database), and what the deploy runs
 # beside the build (P1-06b: it decides which files are published).
 tests/lib/engine.ts
-tools/pages.*
-tools/dev.*
+tools/the-sites-pages/pages.*
+tools/the-dev-server/dev.*
 tools/deploy/**

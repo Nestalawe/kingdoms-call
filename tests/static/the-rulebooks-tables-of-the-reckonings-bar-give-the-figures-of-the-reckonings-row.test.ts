@@ -14,7 +14,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { expect, test } from 'vitest';
 import { KC_THE_RECKONINGS_NUMBERS } from '../../src/content/kingdoms-call-data.ts';
-import { ROOT } from '../../tools/build.ts';
+import { ROOT } from '../../tools/building-the-site/build.ts';
 
 const ROW = KC_THE_RECKONINGS_NUMBERS;
 const BOOK = fs.readFileSync(path.join(ROOT, 'src', 'kingdoms-call-rules.html'), 'utf8');

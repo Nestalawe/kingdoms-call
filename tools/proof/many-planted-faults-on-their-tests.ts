@@ -26,7 +26,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
 import { z } from 'zod';
-import { ROOT } from '../build.ts';
+import { ROOT } from '../building-the-site/build.ts';
 import {
   aFolderForACopy,
   commitTheCopy,

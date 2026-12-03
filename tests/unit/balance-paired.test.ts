@@ -1,4 +1,4 @@
-// The noise rule (tools/balance/paired.ts, P1-02a): two runs compared game by game on the same seeds, ranges from
+// The noise rule (tools/the-seeded-games-their-setup-and-their-figures/paired.ts, P1-02a): two runs compared game by game on the same seeds, ranges from
 // resampling whole games with a fixed seed. Made-up per-game figures with a known answer. Level 1 (unit): a pure
 // function.
 //
@@ -16,8 +16,8 @@ import {
   MIN_CASES,
   theChange,
   type Change,
-} from '../../tools/balance/paired.ts';
-import type { Stats } from '../../tools/balance/stats.ts';
+} from '../../tools/the-seeded-games-their-setup-and-their-figures/paired.ts';
+import type { Stats } from '../../tools/the-seeded-games-their-setup-and-their-figures/stats.ts';
 
 // 40 games: 'battles: attacker won' is won/fought with 10 battles a game, won varying 4–8 by game.
 const won = (i: number) => 4 + ((i * 7) % 5);

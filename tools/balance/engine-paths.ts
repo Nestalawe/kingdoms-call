@@ -17,7 +17,7 @@ import path from 'node:path';
 
 /** One glob per entry: "**" matches across folders, "*" within one. Paths as git names them, from the repository's
  *  root. The site is built from src/ by Vite (P1-09d): these are the files the GM portal's page is built from (its
- *  template, its stylesheet, every module its entry imports: tools/pages.ts), the scripts the tests load beside it
+ *  template, its stylesheet, every module its entry imports: tools/the-sites-pages/pages.ts), the scripts the tests load beside it
  *  (public/), and the build. tests/static/harness.test.ts checks they are exactly those. */
 export const ENGINE_PATHS: readonly string[] = [
   // The engine and its content, the GM portal's other code (one bundle: any of it can change a game), and the files
@@ -40,15 +40,19 @@ export const ENGINE_PATHS: readonly string[] = [
   // build.
   'src/*.html',
   'public/**',
-  'tools/build.ts',
+  'tools/building-the-site/build.ts',
   // TypeScript's settings: Vite reads them as it strips the types from src/'s .ts files (P1-09e), and some change the
   // code it writes (useDefineForClassFields, for one).
   'tsconfig.json',
   // Which files make the GM page: the runner checks each is an engine path (run.ts's pageSources).
-  'tools/pages.ts',
+  'tools/the-sites-pages/pages.ts',
   // The matrix itself, its baselines, the named scenarios, the test helpers they boot the page with, and those that
-  // load the engine in its vm for every realm's report (P1-12a1).
+  // load the engine in its vm for every realm's report (P1-12a1). With it, the library of the games it sets up and
+  // counts, and the league and the tuning tool (in tools/balance/ until B-17bb gave each tool its folder).
   'tools/balance/**',
+  'tools/the-seeded-games-their-setup-and-their-figures/**',
+  'tools/the-league/**',
+  'tools/the-tuning-tool/**',
   'tests/balance/**',
   'tests/lib/boot.ts',
   'tests/lib/fake-db.ts',

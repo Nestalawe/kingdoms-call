@@ -5,7 +5,11 @@
 import { vi } from 'vitest';
 import { aStagedTurnOnTheEnginesModules } from './a-staged-turn-on-the-engines-modules.ts';
 import { setupsOf } from './matrix-game.ts';
-import { MAP_SIZES, MAX_TURNS, type GameSpec } from '../../tools/balance/matrix.ts';
+import {
+  MAP_SIZES,
+  MAX_TURNS,
+  type GameSpec,
+} from '../../tools/the-seeded-games-their-setup-and-their-figures/matrix.ts';
 import {
   playALeagueGame,
   type ABotVersion,
@@ -13,7 +17,7 @@ import {
   type ALeagueGame,
   type ALeagueGamesResult,
   type AnEngineALeagueGameIsPlayedOn,
-} from '../../tools/balance/the-league-an-old-and-a-new-bot-version-played-seat-for-seat.ts';
+} from '../../tools/the-league/the-league-an-old-and-a-new-bot-version-played-seat-for-seat.ts';
 
 /** Plays `game` to its end or `turns` turns, each realm on its version's weights, and returns the league's result. */
 export async function aLeagueGamePlayedOnTheEnginesModules(

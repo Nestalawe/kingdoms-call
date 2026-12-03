@@ -1,5 +1,5 @@
 // A newer version of this page (plan P1-06, Decisions 7 to 10): has a deploy since this page loaded changed it?
-// Each page carries its own version in its HTML, written by the build (tools/build.ts): <meta name="kc-build"> (the
+// Each page carries its own version in its HTML, written by the build (tools/building-the-site/build.ts): <meta name="kc-build"> (the
 // commit it was built from) and <meta name="kc-page-version"> (its fingerprint: a hash of the page and the files it
 // names). Each deploy publishes version.json beside the pages: { commit, time, pages: { "<page>.html": fingerprint } }.
 // - A newer version is this page's fingerprint in version.json, when it differs from the page's own. A deploy that

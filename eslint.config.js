@@ -32,7 +32,7 @@
 // Every rule is an error (plan P1-13, Decisions 4 and 13): no rule is at warn. What the rules found when they came in
 // is in eslint-suppressions.json (ESLint's bulk suppressions, per file and rule, with a count), which the command line
 // reads (npm run lint, npm run check, the edit hook): a new finding fails, and so does a suppressed one that no longer
-// occurs until `npx eslint --prune-suppressions` takes it out. tools/ratchet.ts counts the suppressions
+// occurs until `npx eslint --prune-suppressions` takes it out. tools/the-ratchet/ratchet.ts counts the suppressions
 // (eslintSuppressions), so they only fall. Only one rule of the two type-aware sets is off (Decision 6):
 // non-nullable-type-assertion-style asks for `x!` where `as` is written, and no-non-null-assertion forbids `x!`.
 const { defineConfig, globalIgnores } = require('eslint/config');
@@ -145,7 +145,7 @@ const noMathRandom = {
 };
 // The reviewed exceptions to kc/html-is-built-only-through-kc-html (P0-19), each with its reason: the finding of
 // `check` in `file` whose code holds `code` is let through, and one that matches nothing is itself a finding.
-// tools/ratchet.ts counts them (allowlistEntries), so the list only shrinks.
+// tools/the-ratchet/ratchet.ts counts them (allowlistEntries), so the list only shrinks.
 const HTML_EXCEPTIONS = [
   {
     file: 'src/ui/player/map.ts',

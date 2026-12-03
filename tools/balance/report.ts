@@ -34,12 +34,21 @@ import {
   type KeptGame,
   type ReportsGame,
 } from './baseline.ts';
-import { WORD_COLUMNS, type TurnColumn } from './hash.ts';
-import { anAbilityInWords, label, THE_HYGIENES_DROPS_IN_WORDS } from './labels.ts';
-import { compareRuns, meaningfulChanges, type Change, type Verdict } from './paired.ts';
+import { WORD_COLUMNS, type TurnColumn } from '../the-seeded-games-their-setup-and-their-figures/hash.ts';
+import {
+  anAbilityInWords,
+  label,
+  THE_HYGIENES_DROPS_IN_WORDS,
+} from '../the-seeded-games-their-setup-and-their-figures/labels.ts';
+import {
+  compareRuns,
+  meaningfulChanges,
+  type Change,
+  type Verdict,
+} from '../the-seeded-games-their-setup-and-their-figures/paired.ts';
 import type { LogEntry } from './play.ts';
-import { baseOf, isShare, valueOf, type Stats } from './stats.ts';
-import { whatIsNotMeasuredYet } from './the-check-that-every-alignment-ability-is-used-in-some-game.ts';
+import { baseOf, isShare, valueOf, type Stats } from '../the-seeded-games-their-setup-and-their-figures/stats.ts';
+import { whatIsNotMeasuredYet } from '../the-seeded-games-their-setup-and-their-figures/the-check-that-every-alignment-ability-is-used-in-some-game.ts';
 import {
   ABILITY_STAND_IN,
   ABILITY_USED,
@@ -60,10 +69,10 @@ import {
   isOneOfTheBotsResults,
   THE_HYGIENES_DROPS,
   theBaseOfAnAbilitysFigure,
-} from './the-bots-statistics-by-realm-summed-by-alignment-and-race.ts';
+} from '../the-seeded-games-their-setup-and-their-figures/the-bots-statistics-by-realm-summed-by-alignment-and-race.ts';
 import { ALIGNMENT_ABILITIES } from '../../src/content/alignment-abilities-their-keys-names-numbers-and-words.ts';
 import { KC_ALIGNMENTS, KC_HUMANOID_RACES } from '../../src/content/kingdoms-call-data.ts';
-import { HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED } from './the-count-of-each-alignment-abilitys-use-by-its-key.ts';
+import { HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED } from '../the-seeded-games-their-setup-and-their-figures/the-count-of-each-alignment-abilitys-use-by-its-key.ts';
 
 /** At least this share of the games played out differently: a reshape, judged as a whole. */
 export const RESHAPE_SHARE = 0.9;
@@ -785,7 +794,7 @@ function theComparison(r: Report, form: ReportForm): string {
   if (r.statsFromWords.length) {
     out.push(
       `⚠️ Some figures changed though no game played out differently: ${r.statsFromWords.join('; ')}. They read the ` +
-        "log's lines by their kind (tools/balance/stats.ts, THE_KINDS_OF_LINE_THE_CHASE_FIGURES_ARE_READ_FROM): " +
+        "log's lines by their kind (tools/the-seeded-games-their-setup-and-their-figures/stats.ts, THE_KINDS_OF_LINE_THE_CHASE_FIGURES_ARE_READ_FROM): " +
         "update the kinds there with the engine's lines.",
       '',
     );

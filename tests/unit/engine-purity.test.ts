@@ -53,9 +53,15 @@ import vm from 'node:vm';
 import ts from 'typescript';
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 import { readBaseline, readReports } from '../../tools/balance/baseline.ts';
-import { playHash, proseHash, TURN_COLUMNS, turnHashes, withoutStamps } from '../../tools/balance/hash.ts';
-import { MAX_TURNS, SCRIPTED_REALM } from '../../tools/balance/matrix.ts';
-import { ROOT } from '../../tools/build.ts';
+import {
+  playHash,
+  proseHash,
+  TURN_COLUMNS,
+  turnHashes,
+  withoutStamps,
+} from '../../tools/the-seeded-games-their-setup-and-their-figures/hash.ts';
+import { MAX_TURNS, SCRIPTED_REALM } from '../../tools/the-seeded-games-their-setup-and-their-figures/matrix.ts';
+import { ROOT } from '../../tools/building-the-site/build.ts';
 import {
   aRealmsTurnReplayed,
   theGameToReplay,
@@ -65,7 +71,7 @@ import {
   theRecordingIn,
   theRecordingReplayed,
 } from '../../tools/claudes-turns/a-played-game-recorded-turn-by-turn-and-replayed-exactly.ts';
-import { engineEntryFiles } from '../../tools/pages.ts';
+import { engineEntryFiles } from '../../tools/the-sites-pages/pages.ts';
 import { loadEngine } from '../lib/engine.ts';
 import { GAME, newWorld, PAGE_DRAWS_AS_IT_LOADS, slotRows, stampedAsTheShellSaves } from '../lib/matrix-game.ts';
 import { plantBefore } from '../lib/source.ts';
@@ -183,7 +189,7 @@ describe('a whole game, played in the bare vm', () => {
     /** Each turn's new state, as the turn it now stands on. */
     nextTurns: [] as number[],
     logLines: [] as number[],
-    /** Each turn's hashes, as the balance matrix keeps them (tools/balance/hash.ts). */
+    /** Each turn's hashes, as the balance matrix keeps them (tools/the-seeded-games-their-setup-and-their-figures/hash.ts). */
     hashes: [] as string[],
     secondCall: '',
     /** The engine's globals a turn changed, and the turns it changed them in. */

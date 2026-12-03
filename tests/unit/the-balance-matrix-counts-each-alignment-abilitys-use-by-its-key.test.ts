@@ -1,5 +1,5 @@
-// The count of each alignment ability's use by its key (tools/balance/the-count-of-each-alignment-abilitys-use-by-its-
-// key.ts, B-17c): each of the 51 keys has one counting rule, and a map that leaves one out isn't the map's type. Each
+// The count of each alignment ability's use by its key
+// (tools/the-seeded-games-their-setup-and-their-figures/the-count-of-each-alignment-abilitys-use-by-its-key.ts, B-17c): each of the 51 keys has one counting rule, and a map that leaves one out isn't the map's type. Each
 // kind of rule counts for the realm it should and only for a realm of its ability's alignment: a line's kind, from the
 // place the line names the realm; an order that takes effect, from the lines it writes when it does (each refusal of
 // each order is no use: A14); a fact, from what the fact records; the state,
@@ -22,7 +22,7 @@ import {
   type ATurnAsTheCountReadsIt,
   type HowAnAbilitysUseIsCounted,
   type TheWorldAsTheCountReadsIt,
-} from '../../tools/balance/the-count-of-each-alignment-abilitys-use-by-its-key.ts';
+} from '../../tools/the-seeded-games-their-setup-and-their-figures/the-count-of-each-alignment-abilitys-use-by-its-key.ts';
 
 // A map that leaves a key out is not the map's type: this compiles only while that holds.
 type TheMapLessOneKey = Omit<typeof HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED, 'consecrate'>;

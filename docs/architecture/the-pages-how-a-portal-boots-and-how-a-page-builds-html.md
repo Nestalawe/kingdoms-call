@@ -26,7 +26,7 @@ Google Fonts.
 
 The pages load supabase-js from the site itself, not from a CDN, so no outside party can change the code that holds
 players' logins, and a CDN outage can't stop the portals loading. It is the npm package `@supabase/supabase-js`, pinned
-to one exact version in `package.json`'s `dependencies`. The build (`supabaseJsFromItsPackage` in `tools/build.ts`)
+to one exact version in `package.json`'s `dependencies`. The build (`supabaseJsFromItsPackage` in `tools/building-the-site/build.ts`)
 copies its browser build (`dist/umd/supabase.js`) unchanged to `assets/supabase-js-<hash>.js`, its licence beside it
 (`assets/supabase-js-LICENSE-<hash>.txt`), and writes the `<script>` tag where a template has `<!--kc-supabase-js-->`.
 The dev server answers it as `supabase-js.js`. `npm test`'s [supabase-js check](../../tests/static/the-pages-load-supabase-js-from-the-site-itself-pinned-and-byte-for-byte-the-packages.test.ts) fails if the pin isn't exact, the

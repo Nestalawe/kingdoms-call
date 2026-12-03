@@ -34,7 +34,7 @@ import type { AddressInfo } from 'node:net';
 import os from 'node:os';
 import path from 'node:path';
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
-import { filesUnder, ROOT } from '../../tools/build.ts';
+import { filesUnder, ROOT } from '../../tools/building-the-site/build.ts';
 import {
   keep,
   main,
@@ -51,7 +51,7 @@ import { timeLimitGivenAsANumber } from '../lib/time-limits.ts';
 const SCRIPT = path.join(ROOT, 'tools', 'deploy', 'keep-the-previous-deploys-files.ts');
 const SRC = path.join(ROOT, 'src');
 const PUBLIC = path.join(ROOT, 'public');
-const BUILD = path.join(ROOT, 'tools', 'build.ts');
+const BUILD = path.join(ROOT, 'tools', 'building-the-site', 'build.ts');
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'kc-keep-'));
 // Each build is Vite's, one per page: about a second here, up to 6 s on CI's runners with other tests beside it.
 const BUILDS_MS = 60_000;

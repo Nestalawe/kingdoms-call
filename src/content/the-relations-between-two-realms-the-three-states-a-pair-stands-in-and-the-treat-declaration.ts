@@ -5,7 +5,7 @@
 // src/engine/rules-on-plain-values/how-two-realms-stand-the-key-of-the-pair-and-the-state-its-entry-holds.ts, and
 // relationBetween, areEnemies and areAllied beside the captures, src/engine/realms/relations-and-captures.ts), and
 // names a state through these constants. The ratchet's count of the relations the engine names
-// (relationChecksInEngine, tools/ratchet.ts) reads its words from here. The player portal names a state through them
+// (relationChecksInEngine, tools/the-ratchet/ratchet.ts) reads its words from here. The player portal names a state through them
 // too: the map's popup (its name for each state, below) and the Diplomacy card (src/ui/player/map-symbols.ts).
 
 /** The three states two realms stand in, as a save's relations write them. */

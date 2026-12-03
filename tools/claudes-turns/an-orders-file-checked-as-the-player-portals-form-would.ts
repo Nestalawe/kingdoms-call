@@ -17,7 +17,7 @@
 //   turn plays it as Defend, as it does any phase left unchosen); an order in a phase the form locks (before a hero
 //   hired this turn may act) is refused the same way;
 // - an order the form would take but the tool can't yet send as the form would (KD-599: the copy of the form,
-//   tools/balance/the-orders-the-player-portal-sends.ts, doesn't hold it): a Search Feature, a Search Lair after a
+//   tools/the-seeded-games-their-setup-and-their-figures/the-orders-the-player-portal-sends.ts, doesn't hold it): a Search Feature, a Search Lair after a
 //   Move in an earlier phase (the form sends the province the Move takes the hero to), and the orders of a hero
 //   hired, raised or charmed this turn (`hired_…`, `resurrect_…`, `charm_…`), each refused with that reason.
 // A plan named for a hire card (`hired_…`) is left to the form's copy, as the portal sends it.

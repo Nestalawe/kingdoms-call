@@ -17,8 +17,8 @@ import {
   type ScenarioJob,
   type ScenarioReply,
 } from './scenario.ts';
-import { forkPool, withSiteAt } from './sides.ts';
-import type { Stats } from './stats.ts';
+import { forkPool, withSiteAt } from '../the-seeded-games-their-setup-and-their-figures/sides.ts';
+import type { Stats } from '../the-seeded-games-their-setup-and-their-figures/stats.ts';
 
 const WORKER = path.join(import.meta.dirname, 'scenario-worker.ts');
 

@@ -6,7 +6,7 @@
 // assets/<page>-<hash>.js, with no import left (jsdom runs no module script, so tests/lib/boot.ts inlines it as a
 // classic one), and one stylesheet, assets/<page>-<hash>.css. public/ is copied as it is: kc-config.js (staging overwrites it)
 // and kc-staging-footer.js. supabase-js is the pinned npm package's browser build, as it is (plan P1-17b): see
-// supabaseJsFromItsPackage below. The options, in one place for the build and the dev server (tools/dev.ts):
+// supabaseJsFromItsPackage below. The options, in one place for the build and the dev server (tools/the-dev-server/dev.ts):
 // - minify: false: a live error's stack keeps the code's names, and the size is what it was;
 // - target esnext and no module preload: the code is left as written, and nothing is added to the page;
 // - names with a hash of the file's content (assets/<page>-<hash>.js, P1-06b): a change gives the file a new name, an
@@ -30,7 +30,7 @@
 // Vite builds into a new temporary folder; then site/ gets only what changed, each file through a temporary file, and
 // loses what is no longer made. So a test reading site/ while another run builds it never sees half a file.
 //
-//   node tools/build.ts [out]     out: the folder to build into (default: site/ beside src/)
+//   node tools/building-the-site/build.ts [out]     out: the folder to build into (default: site/ beside src/)
 //
 // build(out, src) does the same from another script and waits for it (it runs this file in a child process: Vite's
 // build is asynchronous); buildSite(out, src) is the asynchronous build itself.
@@ -42,7 +42,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { build as viteBuild, createLogger, type InlineConfig, type Logger, type Plugin } from 'vite';
 
-export const ROOT = path.resolve(import.meta.dirname, '..');
+export const ROOT = path.resolve(import.meta.dirname, '..', '..');
 const SITE = path.join(ROOT, 'site');
 const SRC = path.join(ROOT, 'src');
 const PUBLIC = path.join(ROOT, 'public');
@@ -111,7 +111,7 @@ export const supabaseJsFile = (): string =>
   fileURLToPath(import.meta.resolve('@supabase/supabase-js/dist/umd/supabase.js'));
 const supabaseJsLicence = (): string =>
   path.join(path.dirname(fileURLToPath(import.meta.resolve('@supabase/supabase-js/package.json'))), 'LICENSE');
-/** Where the dev server answers supabase-js (tools/dev.ts has no hashed files). */
+/** Where the dev server answers supabase-js (tools/the-dev-server/dev.ts has no hashed files). */
 export const SUPABASE_JS_ON_THE_DEV_SERVER = 'supabase-js.js';
 
 /** A Vite plugin (plan P1-17b): supabase-js from npm, its browser build copied byte for byte. The build emits it as
@@ -155,7 +155,7 @@ export function supabaseJsFromItsPackage(): Plugin {
   };
 }
 
-/** Vite's options for the site, shared by the build (one page at a time) and the dev server (tools/dev.ts). */
+/** Vite's options for the site, shared by the build (one page at a time) and the dev server (tools/the-dev-server/dev.ts). */
 export function siteOptions(src = SRC, pub = PUBLIC): InlineConfig {
   return {
     configFile: false,
@@ -328,7 +328,7 @@ export async function buildSite(
       path.join(temp, VERSION_FILE),
       JSON.stringify({ commit: version.commit, time: version.time, pages: fingerprints }, null, 2) + '\n',
     );
-    // public/dev/ holds the dev server's config (tools/dev.ts), which points at a local database: never published.
+    // public/dev/ holds the dev server's config (tools/the-dev-server/dev.ts), which points at a local database: never published.
     const made = filesUnder(temp).filter((f) => !f.startsWith('dev/'));
     const written: string[] = [];
     for (const name of made) {
@@ -351,7 +351,7 @@ export async function buildSite(
   }
 }
 
-/** buildSite, waited for: it runs this file in a child process (`node tools/build.ts out --src src --public pub`),
+/** buildSite, waited for: it runs this file in a child process (`node tools/building-the-site/build.ts out --src src --public pub`),
  *  with `env` as its environment (KC_BUILD_COMMIT, KC_BUILD_TIME). Throws with Vite's message if the build fails;
  *  passes Vite's warnings on if it doesn't. */
 export function build(out = SITE, src = SRC, pub = PUBLIC, env: NodeJS.ProcessEnv = process.env): BuildResult {

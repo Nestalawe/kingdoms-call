@@ -40,9 +40,9 @@ import {
   type KeptGame,
   type ReportsGame,
 } from '../../tools/balance/baseline.ts';
-import { TURN_COLUMNS } from '../../tools/balance/hash.ts';
-import { matrix } from '../../tools/balance/matrix.ts';
-import { compareRuns } from '../../tools/balance/paired.ts';
+import { TURN_COLUMNS } from '../../tools/the-seeded-games-their-setup-and-their-figures/hash.ts';
+import { matrix } from '../../tools/the-seeded-games-their-setup-and-their-figures/matrix.ts';
+import { compareRuns } from '../../tools/the-seeded-games-their-setup-and-their-figures/paired.ts';
 import { theScriptedCasesThatNeverHappened } from '../../tools/balance/run.ts';
 
 const t = (...cols: string[]) => cols.join(' ');

@@ -2,7 +2,7 @@
 // rules pulled out: Run 3e, sight's part). Each function the family's rows have taken holds no number other than 0 (the
 // sight rules' bands, chances and figures are read from content's rows instead); the two listed functions that hold
 // none from the start are held at 0 from sight's first row. Each row adds what it takes to TAKEN. With them, the
-// ratchet's count of the sight rules' numbers (tools/ratchet.ts's sightNumbersInEngine over the functions
+// ratchet's count of the sight rules' numbers (tools/the-ratchet/ratchet.ts's sightNumbersInEngine over the functions
 // THE_SIGHTS_FUNCTIONS_IN_THE_ENGINE lists, by the economy's helper economyNumbersByFunction), which only falls. A
 // count of listed functions can be lowered by moving a number out of them, so each one listed must still be there: a
 // function a row empties stays in its list at 0, and one a row deletes or renames leaves its list in that row's pull
@@ -12,7 +12,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { expect, test } from 'vitest';
-import { ROOT } from '../../tools/build.ts';
+import { ROOT } from '../../tools/building-the-site/build.ts';
 import {
   compare,
   economyNumbersByFunction,
@@ -20,7 +20,7 @@ import {
   sightNumbersInEngine,
   THE_SIGHTS_FUNCTIONS_IN_THE_ENGINE,
   theCodeFiles,
-} from '../../tools/ratchet.ts';
+} from '../../tools/the-ratchet/ratchet.ts';
 
 /** The sight file most of the listed functions are in. */
 const THE_SIGHT_RULES = 'src/engine/sight/heroes-in-sight-features-discovered-and-army-size-bands.ts';

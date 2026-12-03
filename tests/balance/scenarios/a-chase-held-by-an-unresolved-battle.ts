@@ -32,7 +32,7 @@ import {
   type Scenario,
   type World,
 } from '../../../tools/balance/scenario.ts';
-import type { Stats } from '../../../tools/balance/stats.ts';
+import type { Stats } from '../../../tools/the-seeded-games-their-setup-and-their-figures/stats.ts';
 
 /** The two holds' lines (advancePursuit), and the seasons they're looked for in: Spring and Early Summer. */
 const HELD_ON_THE_CATCH = / the reckoning must wait\./;

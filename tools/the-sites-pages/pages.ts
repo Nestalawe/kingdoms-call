@@ -20,7 +20,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import ts from 'typescript';
 
-export const ROOT = path.resolve(import.meta.dirname, '..');
+export const ROOT = path.resolve(import.meta.dirname, '..', '..');
 export const SRC = path.join(ROOT, 'src');
 
 /** The data file, the engine's tables (plan P1-09, Decision 4). */

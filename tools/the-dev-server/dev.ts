@@ -1,10 +1,10 @@
 // npm run dev (plan P1-09d, its Decision 10): Vite's dev server for the site, talking to the local Supabase only. It
-// serves src/ as tools/build.ts builds it (the same options), but for kc-config.js, which it takes from
-// public/dev/kc-config.js (git-ignored, never published: tools/build.ts leaves public/dev/ out). It refuses to start
+// serves src/ as tools/building-the-site/build.ts builds it (the same options), but for kc-config.js, which it takes from
+// public/dev/kc-config.js (git-ignored, never published: tools/building-the-site/build.ts leaves public/dev/ out). It refuses to start
 // without that file, or with one that names any database but this machine's, and it checks again on every request
 // for kc-config.js: so a dev server can never reach the live database. Its pages' footers say "build dev" (plan
 // P1-06c), with no fingerprint: a page served here never finds a newer version of itself (no version.json). It answers
-// supabase-js from its npm package, as the build publishes it (tools/build.ts, plan P1-17b).
+// supabase-js from its npm package, as the build publishes it (tools/building-the-site/build.ts, plan P1-17b).
 //
 //   npm run dev               the dev server, at the address it prints
 //   npm run dev -- config     writes public/dev/kc-config.js from the local Supabase (npx supabase status: it must be
@@ -14,7 +14,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
 import { createServer, type InlineConfig, type ViteDevServer } from 'vite';
-import { ROOT, siteOptions, supabaseJsFromItsPackage, withVersion } from './build.ts';
+import { ROOT, siteOptions, supabaseJsFromItsPackage, withVersion } from '../building-the-site/build.ts';
 
 /** The dev server's config, served as /kc-config.js. */
 export const DEV_CONFIG = path.join(ROOT, 'public', 'dev', 'kc-config.js');
@@ -54,7 +54,7 @@ export function devConfigText(url: string, key: string): string {
   if (!isLocal(url)) throw new Error(`npm run dev -- config: ${url} isn't this machine's Supabase`);
   return (
     "// Kingdoms Call: the dev server's database, the local Supabase (written by npm run dev -- config; never\n" +
-    '// published or committed: tools/dev.ts).\n' +
+    '// published or committed: tools/the-dev-server/dev.ts).\n' +
     `const KC_CONFIG = Object.freeze({ env: 'local', supabaseUrl: ${JSON.stringify(url)}, supabaseKey: ${JSON.stringify(key)} });\n`
   );
 }

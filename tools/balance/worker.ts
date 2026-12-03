@@ -2,7 +2,7 @@
 // time, each in its own fresh page, and sends back each result or error. A job with `untilTurn` is a replay: the game
 // stops after that turn and keeps its GM log lines (report.ts, where two runs part).
 import { readPage } from '../../tests/lib/boot.ts';
-import type { GameSpec } from './matrix.ts';
+import type { GameSpec } from '../the-seeded-games-their-setup-and-their-figures/matrix.ts';
 import { playGame, type GameResult, type PlayOptions } from './play.ts';
 
 export interface Job extends PlayOptions {

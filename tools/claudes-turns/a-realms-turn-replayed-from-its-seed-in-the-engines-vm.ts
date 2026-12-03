@@ -21,10 +21,10 @@ import {
   stampedAsTheShellSaves,
 } from '../../tests/lib/matrix-game.ts';
 import { scenarioInTheVm } from '../../tests/lib/scenario-in-the-vm.ts';
-import { playHash, proseHash } from '../balance/hash.ts';
-import { matrix, type GameSpec } from '../balance/matrix.ts';
-import { scriptedChoices, type Plan, type State } from '../balance/scripted.ts';
-import { theOrdersThePlayerPortalSends } from '../balance/the-orders-the-player-portal-sends.ts';
+import { playHash, proseHash } from '../the-seeded-games-their-setup-and-their-figures/hash.ts';
+import { matrix, type GameSpec } from '../the-seeded-games-their-setup-and-their-figures/matrix.ts';
+import { scriptedChoices, type Plan, type State } from '../the-seeded-games-their-setup-and-their-figures/scripted.ts';
+import { theOrdersThePlayerPortalSends } from '../the-seeded-games-their-setup-and-their-figures/the-orders-the-player-portal-sends.ts';
 import { OrdersARealmSubmitsSchema, type OrdersARealmSubmits } from '../../src/schemas/orders-a-realm-submits.ts';
 import type {
   StateTheFormReads,
@@ -41,7 +41,7 @@ export interface ARecordedTurn {
   sent: unknown;
 }
 
-/** The saved game's hash, its play and its words apart (tools/balance/hash.ts): a replay that ends on the same hash
+/** The saved game's hash, its play and its words apart (tools/the-seeded-games-their-setup-and-their-figures/hash.ts): a replay that ends on the same hash
  *  ended on the same game. */
 export function theSavedGamesHash(state: string): string {
   const parsed: unknown = JSON.parse(state);

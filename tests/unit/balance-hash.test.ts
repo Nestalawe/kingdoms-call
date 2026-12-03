@@ -1,4 +1,4 @@
-// The balance matrix's hashes (tools/balance/hash.ts, P1-02a): prose is taken out of the play hash and nothing else
+// The balance matrix's hashes (tools/the-seeded-games-their-setup-and-their-figures/hash.ts, P1-02a): prose is taken out of the play hash and nothing else
 // is; words, clock readings and the stand-in database's stamps are handled as the matrix needs. Level 1 (unit): pure
 // functions on small made-up values.
 //
@@ -14,7 +14,7 @@ import {
   TURN_COLUMNS,
   turnHashes,
   withoutStamps,
-} from '../../tools/balance/hash.ts';
+} from '../../tools/the-seeded-games-their-setup-and-their-figures/hash.ts';
 
 // A small state; `edit` changes one field.
 interface Fields {

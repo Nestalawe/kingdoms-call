@@ -4,7 +4,7 @@
 // `case`, a list, a map's value, a literal type, or in a function nested inside). It asks the relation's one reader
 // instead (the player portal's two, the map's popup and the Diplomacy card, content's states and the Treat: the count
 // doesn't read the portal, so TAKEN alone holds them). Each row adds what it takes to TAKEN. With them, the ratchet's
-// count of the relations the engine names outside src/engine/rules/ (tools/ratchet.ts's relationChecksInEngine, by its
+// count of the relations the engine names outside src/engine/rules/ (tools/the-ratchet/ratchet.ts's relationChecksInEngine, by its
 // helper relationChecksByFunction), so that count only falls: the helper counts each relation planted, and none in
 // src/engine/rules/ or a page's code. Its two listed exceptions (a battle's kind and a death's cause, each a
 // `'neutral'` of another sense) are each still in its function, and let only one string through.
@@ -13,7 +13,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { expect, test } from 'vitest';
-import { ROOT } from '../../tools/build.ts';
+import { ROOT } from '../../tools/building-the-site/build.ts';
 import {
   compare,
   readBaseline,
@@ -22,7 +22,7 @@ import {
   relationChecksInEngine,
   THE_RELATION_WORDS_THAT_ARE_NOT_A_RELATION,
   theCodeFiles,
-} from '../../tools/ratchet.ts';
+} from '../../tools/the-ratchet/ratchet.ts';
 import { everyStringIn, TOP } from '../lib/the-strings-a-function-of-the-code-holds.ts';
 
 const THE_HOME = 'src/engine/realms/relations-and-captures.ts';

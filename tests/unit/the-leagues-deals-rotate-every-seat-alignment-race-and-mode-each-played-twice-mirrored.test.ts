@@ -1,4 +1,4 @@
-// The league's deals (B-17ae: tools/balance/the-league-an-old-and-a-new-bot-version-played-seat-for-seat.ts): a deal
+// The league's deals (B-17ae: tools/the-league/the-league-an-old-and-a-new-bot-version-played-seat-for-seat.ts): a deal
 // is a map rung, a mode, an alignment rotation, a race rotation, a sea share and a seed, played twice on its seed, the
 // seats' versions swapped. Over a rung and mode's seven alignment rotations each version plays each alignment in each
 // seat equally often; the quick league is 112 games, the full 448 a round; each seat's weights are its version's. And
@@ -7,7 +7,10 @@
 // game is played. Whether a version against itself comes out exactly even on real games is the simulation test's
 // (simulation/the-league-of-a-bot-version-against-itself-is-even-and-a-seat-planted-worse-is-reported-worse.test.ts).
 import { describe, expect, test } from 'vitest';
-import { ALIGNMENTS, type TheSeatsOfAGamesBotRealms } from '../../tools/balance/matrix.ts';
+import {
+  ALIGNMENTS,
+  type TheSeatsOfAGamesBotRealms,
+} from '../../tools/the-seeded-games-their-setup-and-their-figures/matrix.ts';
 import {
   EVERY_REALM,
   playALeagueGame,
@@ -22,7 +25,7 @@ import {
   type ALeagueGamesResult,
   type AnEngineALeagueGameIsPlayedOn,
   withTheSliceOfEveryRealm,
-} from '../../tools/balance/the-league-an-old-and-a-new-bot-version-played-seat-for-seat.ts';
+} from '../../tools/the-league/the-league-an-old-and-a-new-bot-version-played-seat-for-seat.ts';
 
 /** How many times each (rung, mode, seat, alignment, version) is played in `games`. */
 function theCountsOfEachSeatsAlignmentAndVersion(games: readonly ALeagueGame[]): Map<string, number> {

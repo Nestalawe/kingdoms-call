@@ -3,7 +3,7 @@
 // table the family's rows have taken holds no number other than 0 and 1 and no string in an array literal (the name
 // pools, the beasts, the fleets, the chances and the bands are read from content's rows instead). Each row adds what
 // it takes to TAKEN (the first, B-06t). With them, the ratchet's two counts of the world's
-// making (tools/ratchet.ts's worldMakingNumbersInEngine and worldMakingListsInEngine, by their helper
+// making (tools/the-ratchet/ratchet.ts's worldMakingNumbersInEngine and worldMakingListsInEngine, by their helper
 // worldMakingCountsByFunction), which only fall. A count of listed functions can be lowered by moving a number or a
 // list out of the list, so every function the list names must still be declared: one a row moves keeps its entry at its
 // new home (the row's pull request moves it), and a function a row empties stays in it at 0.
@@ -12,7 +12,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { expect, test } from 'vitest';
-import { ROOT } from '../../tools/build.ts';
+import { ROOT } from '../../tools/building-the-site/build.ts';
 import {
   compare,
   readBaseline,
@@ -21,7 +21,7 @@ import {
   worldMakingCountsByFunction,
   worldMakingListsInEngine,
   worldMakingNumbersInEngine,
-} from '../../tools/ratchet.ts';
+} from '../../tools/the-ratchet/ratchet.ts';
 
 /** The top level of a file: what no function or table holds. */
 const TOP = '(top)';

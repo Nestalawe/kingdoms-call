@@ -16,15 +16,22 @@
 // 20, each ability used at all) and BOT-S's count of each ability's use, each realm's under its version.
 // An outside seat (B-17ai: the scripted realm, or a recorded realm; the-leagues-outside-seats-the-scripted-realm-and-a-
 // recorded-realm.ts) holds one realm in both games of a deal, the same in each; the versions alternate on the others.
-import { ALIGNMENTS, MAX_TURNS, RACES, rotate, type GameSpec, type TheSeatsOfAGamesBotRealms } from './matrix.ts';
-import type { GameOver, Stats } from './stats.ts';
+import {
+  ALIGNMENTS,
+  MAX_TURNS,
+  RACES,
+  rotate,
+  type GameSpec,
+  type TheSeatsOfAGamesBotRealms,
+} from '../the-seeded-games-their-setup-and-their-figures/matrix.ts';
+import type { GameOver, Stats } from '../the-seeded-games-their-setup-and-their-figures/stats.ts';
 import {
   theBotRealmsOfAGame,
   theBotsResultsOfAGame,
   theBotsStatisticsOfTheAbilities,
   theRowsOfAStateAsTheResultsReadThem,
   type ARowAsTheResultsReadIt,
-} from './the-bots-statistics-by-realm-summed-by-alignment-and-race.ts';
+} from '../the-seeded-games-their-setup-and-their-figures/the-bots-statistics-by-realm-summed-by-alignment-and-race.ts';
 import {
   countATurn,
   countTheSetUp,
@@ -32,7 +39,7 @@ import {
   theTurnAsTheCountReadsIt,
   theWorldAsTheCountReadsIt,
   type APlayedTurnAsTheCountTakesIt,
-} from './the-count-of-each-alignment-abilitys-use-by-its-key.ts';
+} from '../the-seeded-games-their-setup-and-their-figures/the-count-of-each-alignment-abilitys-use-by-its-key.ts';
 import { slotRowsJsonOf, stampedAsTheShellSaves } from '../../tests/lib/matrix-game.ts';
 import type {
   AnOutsideSeatsGame,

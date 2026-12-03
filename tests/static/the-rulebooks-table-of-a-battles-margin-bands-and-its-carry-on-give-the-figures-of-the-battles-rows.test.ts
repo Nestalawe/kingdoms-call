@@ -16,7 +16,7 @@ import {
   KC_A_BATTLES_MARGIN_BANDS_AND_EACH_SIDES_CHANCES_IN_THEM as BANDS,
   KC_A_CARRIED_ON_BATTLES_DEATH_CHANCES_BY_ITS_ROUNDS as CARRY_ON,
 } from '../../src/content/kingdoms-call-data.ts';
-import { ROOT } from '../../tools/build.ts';
+import { ROOT } from '../../tools/building-the-site/build.ts';
 
 const BOOK = fs.readFileSync(path.join(ROOT, 'src', 'kingdoms-call-rules.html'), 'utf8');
 /** A cell's or a sentence's words: its tags taken off until none is left, and the book's `&gt;` read as `>`. */

@@ -1,4 +1,4 @@
-// npm run dev's guard (tools/dev.ts, plan P1-09d, its Decision 10): the dev server serves kc-config.js from
+// npm run dev's guard (tools/the-dev-server/dev.ts, plan P1-09d, its Decision 10): the dev server serves kc-config.js from
 // public/dev/kc-config.js, and only one that names this machine's Supabase, so it can never reach the live database.
 // - With no such file, or one that names another database (the live site's own kc-config.js), it refuses to start,
 //   with a one-line message that says what to do.
@@ -14,8 +14,13 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { afterAll, describe, expect, test } from 'vitest';
-import { ROOT, SUPABASE_JS_MARKER, SUPABASE_JS_ON_THE_DEV_SERVER, supabaseJsFile } from '../../tools/build.ts';
-import { devConfigProblem, devConfigText, startDevServer } from '../../tools/dev.ts';
+import {
+  ROOT,
+  SUPABASE_JS_MARKER,
+  SUPABASE_JS_ON_THE_DEV_SERVER,
+  supabaseJsFile,
+} from '../../tools/building-the-site/build.ts';
+import { devConfigProblem, devConfigText, startDevServer } from '../../tools/the-dev-server/dev.ts';
 
 const LIVE = fs.readFileSync(path.join(ROOT, 'public', 'kc-config.js'), 'utf8');
 const LOCAL = devConfigText('http://127.0.0.1:54321', 'sb_publishable_local_example');

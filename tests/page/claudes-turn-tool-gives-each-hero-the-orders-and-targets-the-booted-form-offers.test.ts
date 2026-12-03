@@ -16,7 +16,7 @@ import { CharacterIdSchema } from '../../src/schemas/ids-of-provinces-heroes-and
 import type { GameState } from '../../src/schemas/saved-game-state.ts';
 import { aStagedTurnOnTheEnginesModules } from '../lib/a-staged-turn-on-the-engines-modules.ts';
 import { PAGE_DRAWS_AS_IT_LOADS, setupsOf } from '../lib/matrix-game.ts';
-import { MAP_SIZES, matrix } from '../../tools/balance/matrix.ts';
+import { MAP_SIZES, matrix } from '../../tools/the-seeded-games-their-setup-and-their-figures/matrix.ts';
 import {
   theBootedOrderForm,
   type AHerosOfferedOrders,

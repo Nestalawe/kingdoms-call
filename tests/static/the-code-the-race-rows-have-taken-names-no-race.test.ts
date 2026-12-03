@@ -3,7 +3,7 @@
 // race, `'Human'`; the wild's, `'Primal'` or `'Primal:Wolf'`; a beast's class, `'Creature'`, `'Monster'`), whatever the
 // code does with it (compared, a `case`, a lookup, a list, a map's value, a literal type, or in a function nested
 // inside). It reads the race's row or content's constant instead. Each row adds what it takes to TAKEN. With them, the ratchet's count of the races the engine names outside
-// src/engine/rules/ (tools/ratchet.ts's raceChecksInEngine, by its helper raceChecksByFunction), so that count only
+// src/engine/rules/ (tools/the-ratchet/ratchet.ts's raceChecksInEngine, by its helper raceChecksByFunction), so that count only
 // falls: the helper counts each race planted, and none in src/engine/rules/ or a page's code.
 // Not seen: a race as a property's key (`{ Human: 'plain' }`), inside a unit's name, or in lower case.
 //
@@ -12,7 +12,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { expect, test } from 'vitest';
 import { KC_HUMANOID_RACES } from '../../src/content/kingdoms-call-data.ts';
-import { ROOT } from '../../tools/build.ts';
+import { ROOT } from '../../tools/building-the-site/build.ts';
 import {
   compare,
   namesARace,
@@ -21,7 +21,7 @@ import {
   raceChecksInEngine,
   readBaseline,
   theCodeFiles,
-} from '../../tools/ratchet.ts';
+} from '../../tools/the-ratchet/ratchet.ts';
 import { everyStringIn, TOP } from '../lib/the-strings-a-function-of-the-code-holds.ts';
 
 /** Each function (or a file's top level) the race rows have taken, by its file, from the row that took it: each of the

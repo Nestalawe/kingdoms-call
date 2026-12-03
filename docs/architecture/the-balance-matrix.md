@@ -1,13 +1,14 @@
 # The balance matrix
 
-`npm run balance` (`tools/balance/`, P1-02a) plays 60 seeded games in the GM portal and compares them, game by game,
+`npm run balance` (`tools/balance/`, P1-02a; its games and figures are in
+`tools/the-seeded-games-their-setup-and-their-figures/`, shared with the league and Claude's tools) plays 60 seeded games in the GM portal and compares them, game by game,
 with the committed baseline in `balance/baseline/`. It answers "did this engine change change anything, and how
 much?". Then it plays them again with every realm's report (below). It isn't part of `npm test` or `npm run check`: it
 takes about 40 s on 14 cores (20 s for the page's games, 17 s for every realm's report).
 
-- **The games** (`tools/balance/matrix.ts`): 48 all-bot games (3 to 6 realms, each on its rung of the map ladder ×
+- **The games** (`matrix.ts`): 48 all-bot games (3 to 6 realms, each on its rung of the map ladder ×
   sea 20% or 50% × normal or hostile bots × 3 seeds, races and alignments rotating; up to 30 turns, which almost
-  every game needs to reach the Reckoning) and 12 with a **scripted realm** (`tools/balance/scripted.ts`): one realm
+  every game needs to reach the Reckoning) and 12 with a **scripted realm** (`scripted.ts`): one realm
   held by the runner, which chooses its orders from the saved state each turn, with no randomness, and sends them as
   the player portal sends them: every field of the portal's payload, five orders for every hero its report
   lists, a plan for every living hero, in the form's names, and only what the form offers. It does what bots don't:
@@ -19,7 +20,7 @@ takes about 40 s on 14 cores (20 s for the page's games, 17 s for every realm's 
   level, Search Lair (a Weak lair his realm knows there, with the province it was planned in), Research (Sage 1),
   Practice Skill, Explore or Rest; and once a game, in the orders for turn 6, Release Hero for its first unarmed hero
   if it has three or more. The payload is a typed copy of the portal's
-  (`tools/balance/the-orders-the-player-portal-sends.ts`), held to it by
+  (`the-orders-the-player-portal-sends.ts`), held to it by
   `page/the-scripted-realm-sends-what-the-player-portal-sends.test.ts`. Its report is hashed too: an all-bot game
   writes none. The run fails if Encounter Character never happens in a set's games. A chase held by an unresolved
   battle is still counted in them and printed ("Scripted cases: …"), but the games meet it only by luck (none in
@@ -47,7 +48,7 @@ takes about 40 s on 14 cores (20 s for the page's games, 17 s for every realm's 
   `now`, in manual turn mode, stopping at the Reckoning. Games run side by side, one worker process per core
   (`--jobs N` to change it). The results are identical one game at a time and many side by side, and on a second
   run.
-- **Exact:** per game and turn, 12-character hashes (`tools/balance/hash.ts`) of the saved state without its prose,
+- **Exact:** per game and turn, 12-character hashes (`hash.ts`) of the saved state without its prose,
   the prose on its own, the GM log's structure and its text, the telemetry, the scripted realm's report
   (structure and text apart; per section over the game), and **every write** the turn sends to the database
   (`writes`, P1-02c: `tools/balance/writes.ts`). The games play on the typed fake of the GM's world
@@ -61,11 +62,11 @@ takes about 40 s on 14 cores (20 s for the page's games, 17 s for every realm's 
   inside, and words are left out as in the other play hashes. Recording adds about 1.5–2 s on 14 cores.
   A baseline from before a column was added reads with it not kept: never a difference, and `npm run balance`
   refuses to compare with it.
-- **Statistics** (`tools/balance/stats.ts`), per game, from the telemetry and the GM log: battles (attacker win % by
+- **Statistics** (`stats.ts`), per game, from the telemetry and the GM log: battles (attacker win % by
   kind, terrain and the realm side's leading unit type; units lost), lairs by grade, heroes' deaths by how, spells by
   school, realms at turns 10 and 20 and at the end, items, titles, game length and how it ended, chases (the GM log's
   lines found by the kind each is stored with, not by their words).
-- **The noise rule** (`tools/balance/paired.ts`): the two runs paired by seed, each statistic's change with its 95%
+- **The noise rule** (`paired.ts`): the two runs paired by seed, each statistic's change with its 95%
   and 99% ranges from resampling whole games 2,000 times (fixed resampling seed): "clear change", "possible change",
   "within the noise" or "too few to tell". The overall answer looks only at the bot games' headline statistics, with
   the bar raised for their number. `balance/baseline/noise.json` is the same matrix on other seeds, set B. On made-up
@@ -83,7 +84,7 @@ takes about 40 s on 14 cores (20 s for the page's games, 17 s for every realm's 
   first turn, the realms and the report sections. It reads `src/`, so with `KC_SITE` it isn't played: its fail-first
   proof is a planted copy of the branch. `--out FILE` writes its run beside FILE (`every-realm.json`), and the balance
   report says in one line whether every realm's report is identical to the base branch's.
-- **Each alignment ability's use, counted by its key** (`tools/balance/the-count-of-each-alignment-abilitys-use-by-its-key.ts`,
+- **Each alignment ability's use, counted by its key** (`the-count-of-each-alignment-abilitys-use-by-its-key.ts`,
   B-17c): the every-realm half counts, per realm per game, the uses of each of the 51 alignment abilities, by one typed
   rule a key (`satisfies Record<AlignmentAbilitySlug, …>`: a new ability with no rule doesn't compile): a line's kind
   (from where the line names the realm: a battle's lines name the attacker's realm first, the defender's second; the
@@ -137,7 +138,7 @@ takes about 40 s on 14 cores (20 s for the page's games, 17 s for every realm's 
 
   Then: where the changed games first played out differently (up to 12, replayed on both sides to their first
   differing turn: the base's side on a copy of its site from `git archive`, through `KC_SITE`), the figures that
-  moved, biggest first, each with one fixed label (`tools/balance/labels.ts`), the slices that moved, and how sure
+  moved, biggest first, each with one fixed label (`labels.ts`), the slices that moved, and how sure
   each is. With no report (no engine path changed, or the job stopped first) the posting workflow says so in an
   earlier report's comment, and posts nothing on a pull request that never had one. It also warns (never blocking)
   while a pull request whose report isn't "no change" or "writes only" has no "What changes in play" section. A base
@@ -185,7 +186,7 @@ takes about 40 s on 14 cores (20 s for the page's games, 17 s for every realm's 
 
 ## The bots' statistics, by alignment and race
 
-`tools/balance/the-bots-statistics-by-realm-summed-by-alignment-and-race.ts` (B-17d) gives each game, for each bot realm
+`the-bots-statistics-by-realm-summed-by-alignment-and-race.ts` (B-17d) gives each game, for each bot realm
 (a scripted game's scripted realm is none), these figures, each a statistic in `stats.ts`'s form under a base of its
 own starting `bots: `:
 - from the telemetry: the orders given, by kind (`bots: orders given: move`); the gold left unspent at each turn's end;
@@ -218,7 +219,7 @@ base is judged where any slice's is, in "The slices that moved". Its limits:
 - a figure with under 20 cases in either run is "too few to tell" (a rare ability's: try a scenario);
 - each alignment's figures rest on its own games, about 30 of the 48 bot games.
 
-**The ability check** (`tools/balance/the-check-that-every-alignment-ability-is-used-in-some-game.ts`, B-17e,
+**The ability check** (`the-check-that-every-alignment-ability-is-used-in-some-game.ts`, B-17e,
 BOT-S3): after the games, a run fails if an alignment ability is used in none of the set's games (by the bot realms
 of its alignment; a set-up ability when the world is made with it), naming it, unless it is on the check's list
 (`THE_ABILITIES_THE_GAMES_NEED_NOT_SHOW`): a stand-in, with its backlog row and its named scenario ("no scenario yet"
@@ -296,5 +297,5 @@ one: the folder's other files are other pages' code, and a change to them can't 
 starts importing a shared file (the element helper, the reload banner), add that file to the list in the same pull
 request. Without it, a change to that file alone would skip the balance job, and a change in play could merge unseen.
 `tests/static/harness.test.ts` is red until the engine paths under `src/` are exactly the GM page's sources
-(`tools/pages.ts`), the pages' templates, `src/schemas/` and `src/db/`, and the runner refuses to play a page that
+(`tools/the-sites-pages/pages.ts`), the pages' templates, `src/schemas/` and `src/db/`, and the runner refuses to play a page that
 loads a file not on the list. The file is a dangerous path (`tools/balance/**`), so the pull request names it.

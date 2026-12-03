@@ -1,5 +1,5 @@
 // Each order the ability count reads writes only the lines its rule names (B-17ap; A14, a maintainer, 29 November: only
-// an order that takes effect is a use). The count (tools/balance/the-count-of-each-alignment-abilitys-use-by-its-key.ts)
+// an order that takes effect is a use). The count (tools/the-seeded-games-their-setup-and-their-figures/the-count-of-each-alignment-abilitys-use-by-its-key.ts)
 // counts each such order by the lines it writes when it takes effect, and names the lines the turn writes when it
 // refuses it. Here each order's resolver is read: every kind of line it writes is one of the two, or a line written
 // beside them (a warning after the order takes effect, a turn to another field before the roll, the roll's outcome).
@@ -12,8 +12,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import ts from 'typescript';
 import { expect, test } from 'vitest';
-import { ROOT } from '../../tools/build.ts';
-import { HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED } from '../../tools/balance/the-count-of-each-alignment-abilitys-use-by-its-key.ts';
+import { ROOT } from '../../tools/building-the-site/build.ts';
+import { HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED } from '../../tools/the-seeded-games-their-setup-and-their-figures/the-count-of-each-alignment-abilitys-use-by-its-key.ts';
 
 /** Each order the count reads: its resolver (the file and the function), and the kinds it writes beside its effect
  *  and its refusals, each neither a use nor a refusal. */

@@ -2,13 +2,13 @@
 // (src/engine/world/the-worlds-making/the-stages-in-the-order-they-run.ts, the one home of their order and their
 // names), read from the list's syntax tree, not run: each stage's id, its name in game terms, its function's name and
 // the file the list imports it from. The world proof's stage table (tools/proof/the-worlds-makings-stages.ts) and the
-// world-making counts' list (tools/ratchet.ts) read their stages here, so neither loads the engine (the proof's worker
+// world-making counts' list (tools/the-ratchet/ratchet.ts) read their stages here, so neither loads the engine (the proof's worker
 // loads only its side's src/), and a new stage is one entry in the list. Throws on an entry of another shape.
 import fs from 'node:fs';
 import path from 'node:path';
 import ts from 'typescript';
 
-const ROOT = path.resolve(import.meta.dirname, '..');
+const ROOT = path.resolve(import.meta.dirname, '..', '..');
 
 /** The list's file, from the repository's root, and its constant's name. */
 export const THE_STAGES_LIST = {

@@ -345,9 +345,9 @@ through the upgrade and the turn.
 
 ## A package imported from `src/`
 
-A package `src/` imports (Zod, from `src/schemas/`) is left out of a page's sources by `tools/pages.ts`'s `importsOf`
+A package `src/` imports (Zod, from `src/schemas/`) is left out of a page's sources by `tools/the-sites-pages/pages.ts`'s `importsOf`
 (`package-lock.json`, an engine path, says which version), and a new builder of `src/` takes the Vite plugin
-`packagesFromTheRepository()` (`tools/build.ts`). Checks: `pages-build` (a package's import, planted).
+`packagesFromTheRepository()` (`tools/building-the-site/build.ts`). Checks: `pages-build` (a package's import, planted).
 
 ## A migration waiting for approval holds every deploy
 
