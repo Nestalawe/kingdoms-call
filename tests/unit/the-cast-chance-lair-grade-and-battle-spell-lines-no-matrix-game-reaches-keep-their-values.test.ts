@@ -201,6 +201,14 @@ describe('the battle spell’s use and choice', () => {
       undeadHere({ type: 'Swordsmen', _isSkeletal: true }),
     ]).toEqual([false, false, true]);
   });
+  test('a company of the Undead race, not marked risen, is undead to both spells: the choice hands its race (R-197)', () => {
+    const company = { type: 'Swordsmen', race: 'Undead' };
+    expect([
+      battleSpellUseful(tc, 'Holy Symbol', null, [company]),
+      battleSpellUseful(tc, 'Control Undead', null, [company]),
+      battleSpellUseful(tc, 'Holy Symbol', null, [{ type: 'Swordsmen', race: 'Human' }]),
+    ]).toEqual([true, true, false]);
+  });
   test('no tactics, a gap among them, or a school with no battle spells: no spell', () => {
     const caster = aHero({ elemental: 3, druid: 3 });
     const foes = [{ type: 'Swordsmen' }];
