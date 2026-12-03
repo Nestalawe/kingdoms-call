@@ -16,9 +16,9 @@ redesign. Its plan (27 November) is in B-17a's pull request, #868; its decisions
 28 November unless a line gives its own date:
 - **The order:** Run A (B-17a to f, l, m, q, r, s) is done, and Run C's B-17n, p, t to ac and ao were built early
   as its overflow; their rows are in [the finished list](finished-steps-the-new-items-b-nn.md#b-17-the-bots-improvement-machinery).
-  B-17ap (#896), Run B and Runs C and D are done too: the machinery works end to end. Next, BOT-V1's scoping comes
-  before the rulings and the known defects, then the tools' defects found building Runs C and D (a maintainer's
-  answer of 3 December). A row that meets another known defect reports it, unless it can't be built without it (a
+  B-17ap (#896), Run B and Runs C and D are done too: the machinery works end to end. Next, BOT-V1's scoping, then
+  the tools' defects found building Runs C and D, then the rulings and the known defects (a maintainer's answer of
+  3 December). A row that meets another known defect reports it, unless it can't be built without it (a
   maintainer's answer of 2 December). BOT-D and B-17an come after the tranche (a maintainer's answer of 2 December).
 - **Each alignment ability's bot valuation lives in the bots,** in one table keyed by the ability (BOT-V5): content
   holds rules only.
