@@ -405,3 +405,22 @@ test("Woodland Mastery lifts an Elven realm's Elven companies, not every company
   expect(FULL).toContain("an Elven realm's Elven companies fight ×1.5 in forest and jungle (Woodland Mastery)");
   expect(FULL).toContain("Woodland Mastery (an Elven realm's Elven companies ×1.5 in forest/jungle)");
 });
+
+test("the short rulebook's race table: each gift is for the units or characters of their own race", () => {
+  // each gift's row in content acts for a company or a hero of the realm's own race
+  expect(source('src/content/the-race-gifts-their-keys-races-and-numbers.ts')).toContain(
+    'an Elven company of an Elven realm fights at ×1.5 in forest and jungle',
+  );
+  expect(INTRO).toContain(
+    'Heroes of their own race learn skills 50% faster; units of their own race promote twice as readily. Best cavalry.',
+  );
+  expect(INTRO).toContain(
+    'Units of their own race fight +50% in forest and jungle, and when slain may slip away home. Best archers.',
+  );
+  expect(INTRO).toContain(
+    'Units of their own race fight ×1.5 when defending; every character of their own race wears mithril (−2 to every blow). Heaviest foot.',
+  );
+  expect(INTRO).toContain(
+    'Half wages for units of their own race that win as attackers; characters of their own race start at 18 HP. Cheap, numerous troops.',
+  );
+});
