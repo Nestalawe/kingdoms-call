@@ -5,6 +5,7 @@ import {
   KC_SKILL_LABELS,
   KC_SKILLS,
   KC_THE_WAGE_OF_A_SKELETAL_COMPANY,
+  SAGE_DISCOVERIES_P,
 } from '../../content/kingdoms-call-data.ts';
 import {
   aCompanyIsABeastADruidHalves,
@@ -636,6 +637,17 @@ export function theTreasuryLedgerOnTheseOrders(
   };
 }
 
+/** How much harder Cipher Scripts (sd19) makes a rival's Spy on its realm's land, in percent: its row's share, which the turn
+ *  takes off the spy's chance (R-167). */
+const THE_SHARE_CIPHER_SCRIPTS_TAKES_OFF_A_RIVALS_SPY = Math.round(
+  (SAGE_DISCOVERIES_P.find((d) => d.id === 'sd19')?.effect.pct ?? 0) * 100,
+);
+/** What makes his Spy certain, as the report gives it (`orderChance.spy`: a Master Spy or the Crystal Orb), or null.
+ *  The turn makes a Spy on a hero certain as on a province (R-167). */
+export function whatMakesHisSpyCertain(c: AHeroAsTheOrderFormReadsHim | null | undefined): string | null {
+  const o = c?.orderChance?.spy;
+  return o?.auto ? (o.autoWhy ?? '') || 'your craft' : null;
+}
 // (from order-chances.ts)
 // ── ORDER SUCCESS CHANCE ────
 // Quotes the odds the engine will roll for an order, from the `orderChance` block the GM ships (its
@@ -662,7 +674,7 @@ export function theNoteUnderAnOrderThatQuotesItsChance(
       const o: TheChanceOfAnOrder = oc.spy ?? {};
       if (o.auto)
         return chanceLine(
-          kcHtml`Success is <strong>certain</strong> — ${(o.autoWhy ?? '') || 'your craft'} never fails. Only an enemy's counter-espionage could trouble it.`,
+          kcHtml`Success is <strong>certain</strong> — ${(o.autoWhy ?? '') || 'your craft'} never fails, and no counter-espionage can stop it.`,
           'sure',
         );
       if (!o.level)
@@ -671,7 +683,7 @@ export function theNoteUnderAnOrderThatQuotesItsChance(
           'bad',
         );
       return chanceLine(
-        kcHtml`Success: ${pct(o.chance)} (Spy ${o.level}). A realm with Cipher Scripts is up to 25% harder to spy on.`,
+        kcHtml`Success: ${pct(o.chance)} (Spy ${o.level}). A realm with Cipher Scripts is up to ${THE_SHARE_CIPHER_SCRIPTS_TAKES_OFF_A_RIVALS_SPY}% harder to spy on.`,
       );
     }
     case 'Research': {

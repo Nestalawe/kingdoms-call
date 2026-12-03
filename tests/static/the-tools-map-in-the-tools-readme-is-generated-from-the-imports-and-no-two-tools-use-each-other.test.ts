@@ -13,6 +13,13 @@
 // the map and makes the two use each other, and both folders' READMEs then differ from it; a file loose at the top
 // of `tools/` and a folder without its README are named. Red on B-17bb's base: the balance matrix and Claude's tools
 // used each other, and seven tools sat loose. Level 0: dependency-cruiser reads the sources.
+// The test helpers in `tests/lib/` reach into `tools/` one way only, so they can't join two tools the map keeps apart:
+// read from their import lines (nothing loads), they import only the tools' libraries (the site's build, its pages'
+// list, the seeded games' setup) and the league (whose helper only tests use), never the proof tools. It reads a
+// quoted relative path after `from`, `import`, `import(` and a `require` function; a path built at run time
+// (`path.join`, `new URL(…, import.meta.url)`, `require.resolve`) it doesn't see, and no helper uses one today. Red on
+// #986's base, which moved the database-call recorder into `tests/lib/`: `tests/lib/boot.ts` loaded it from
+// `tools/proof/`, and the matrix boots its pages through boot.ts, while the proof tools use the matrix.
 // TypeScript, in `static/`
 import fs from 'node:fs';
 import os from 'node:os';
@@ -64,6 +71,33 @@ describe('the tools, one folder each, and the map of which uses which', () => {
       );
     },
   );
+
+  test("the test helpers in tests/lib/ import only the tools' libraries and the league, never the proof tools", () => {
+    // Each import line of a helper (`from '…'`, a bare `import '…'`, `import('…')`, and a load through `require` or a
+    // function `createRequire` makes), read as text: nothing loads, so no helper's chain reaches the engine's loader.
+    const helpers = fs
+      .readdirSync(path.join(ROOT, 'tests/lib'), { recursive: true, encoding: 'utf8' })
+      .filter((f) => /\.[cm]?[jt]s$/.test(f))
+      .sort();
+    const anImport = /(?:\bfrom\s*|\bimport\s*\(?\s*|\b\w*[rR]equire\w*\(\s*)['"](\.{1,2}\/[^'"]+)['"]/g;
+    const reached = helpers.flatMap((f) =>
+      [...fs.readFileSync(path.join(ROOT, 'tests/lib', f), 'utf8').matchAll(anImport)]
+        .map((m) => path.relative(ROOT, path.resolve(ROOT, 'tests/lib', path.dirname(f), m[1] ?? '')))
+        .filter((to) => to.startsWith('tools/'))
+        .map((to) => `tests/lib/${f} → ${to}`),
+    );
+    expect(reached.length).toBeGreaterThan(0);
+    expect(reached.filter((line) => line.includes(' → tools/proof/'))).toEqual([]);
+    const theToolsTheHelpersMayImport = [
+      'building-the-site',
+      'the-league',
+      'the-seeded-games-their-setup-and-their-figures',
+      'the-sites-pages',
+    ];
+    expect([...new Set(reached.map((line) => line.split(' → tools/')[1]?.split('/')[0]))].sort()).toEqual(
+      theToolsTheHelpersMayImport,
+    );
+  });
 
   test('two folders that use each other through a third are one group; one way is none', () => {
     expect(theFoldersThatUseEachOther({ a: ['b'], b: ['c'], c: ['a'], d: ['a'] })).toEqual(['a → b → c → a']);

@@ -1215,7 +1215,9 @@ const TheWeightsOfSpringPassOrdersAndReachSchema = z.object({
   theLeastUnitsAHeroLeadsToMusterInContactWhenHeIsNotAGeneral: z.number(),
   /** A general plans a forced march between two attacks only at this level of march or higher. */
   theLeastMarchLevelFromWhichAGeneralPlansAForcedMarch: z.number(),
-  /** A forced march is planned between a general's attacks only when he plans at least this many. */
+  /** A forced march is planned between a general's attacks only when he plans at least this many; below the fewest a
+   *  march lies between (THE_FEWEST_ATTACKS_A_MARCH_LIES_BETWEEN, 2, in bots/phase-one.ts) it counts as that, as one
+   *  attack has no march between. */
   theLeastAttacksAGeneralPlansForAForcedMarchBetweenThem: z.number(),
   /** A general leading at least this many units may plan a feint. */
   theLeastUnitsAGeneralLeadsToPlanAFeint: z.number(),

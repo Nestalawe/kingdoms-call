@@ -1045,6 +1045,8 @@ export type WhatABattleSpellDoes =
 export interface AnEnemyUnitAsTheSpellChoiceReadsIt {
   /** Its type ('' for none). */
   readonly type: string;
+  /** Its race, if it has one. */
+  readonly race?: string | null | undefined;
   /** Whether it is risen dead (skeletal). */
   readonly isSkeletal: boolean;
   /** Whether it is a missile unit (MISSILE_ARMIES_MASTER). */

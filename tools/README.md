@@ -47,7 +47,8 @@ A folder uses another when one of its files imports one of the other's. The list
 is always true; a static test fails when it differs from the code
 (`tests/static/the-tools-map-in-the-tools-readme-is-generated-from-the-imports-and-no-two-tools-use-each-other.test.ts`).
 The test also checks each folder's README lists what it uses and what uses it as the map does. The map reads only
-imports inside `tools/`: it doesn't follow a link through a test helper in `tests/lib/` (KD-601).
+imports inside `tools/`, so the test checks too that the test helpers in `tests/lib/` import the tools one way only:
+the libraries and the league, never the proof tools.
 
 <!-- The tools map: generated from the imports by npx tsx tools/the-maps-of-the-imports/the-tools-map.ts --write. Don't edit it by hand. -->
 

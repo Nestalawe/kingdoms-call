@@ -1,4 +1,5 @@
-// The database-call recorder (tools/proof/every-database-call-a-page-makes.ts; plan P1-17, Decision 12), on a small
+// The database-call recorder (tests/lib/the-database-call-recorder-every-call-a-page-sends-with-its-steps.ts; plan
+// P1-17, Decision 12), on a small
 // stand-in client: without KC_RECORD_DATABASE_CALLS it hands the client back as it is; with it, it writes the client's
 // making, then one line a call to <folder>/<process id>.jsonl: a query (from, rpc) once it is awaited, with every step
 // called on it and their arguments; an auth or channel call when it is made, its steps too; functions as <function>,
@@ -9,7 +10,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, test } from 'vitest';
-import { recordEveryDatabaseCall } from '../../tools/proof/every-database-call-a-page-makes.ts';
+import { recordEveryDatabaseCall } from '../lib/the-database-call-recorder-every-call-a-page-sends-with-its-steps.ts';
 
 interface AStandInQuery extends PromiseLike<{ data: unknown; error: null }> {
   select: (columns: string) => AStandInQuery;

@@ -97,7 +97,7 @@ export async function aRecordedTurnAsTheChangedGameAllowsIt(
     Object.entries(chose.orders).filter(([id]) => !out.has(id) && !/^(hired|resurrect|charm)_/.test(id)),
   );
   const verdicts = await form.judge(report, turn, asked);
-  // only what the form refuses: an order it takes is sent as recorded, so the copy's gaps (KD-599) don't matter here
+  // only what the form refuses: an order it takes is sent as recorded
   const phases = thePhasesRefused(chose, verdicts).filter(
     (r) => r.phase !== undefined && verdicts[r.hero]?.[r.phase] !== 'taken',
   );

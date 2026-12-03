@@ -13,7 +13,7 @@ import {
   SPELL_EFFECTS_THE_REGISTRY_HOLDS as ROWS,
   type SpellSlug,
 } from '../../../content/spell-effects-their-names-numbers-and-words.ts';
-import { THE_RACE_THE_RISEN_DEAD_ARE_MADE_AS } from '../../../content/alignment-abilities-their-keys-names-numbers-and-words.ts';
+import { isACompanyUndeadByItsSkeletalMarkItsRaceOrItsType } from '../../rules-on-plain-values/whether-a-company-is-undead-by-its-skeletal-mark-its-race-or-its-type.ts';
 import type {
   ABattleSpellCastBeforeTheBattle,
   ACopyOfBattleMagic,
@@ -31,12 +31,6 @@ type TheStrength = TheStagesOfEachHookPoint['strength'];
 type TheLinesOfEachCopy = Readonly<Record<ACopyOfBattleMagic, TheLineOfABattleSpell | null>>;
 /** A line each copy writes (every copy writes one). */
 type TheLineOfEachCopy = Readonly<Record<ACopyOfBattleMagic, TheLineOfABattleSpell>>;
-
-/** The undead as Control Undead reads them: risen dead, of the risen dead's race (the content's
- *  THE_RACE_THE_RISEN_DEAD_ARE_MADE_AS), or of a type that names the dead. */
-const AN_UNDEAD_TYPE_CONTROL_UNDEAD_TURNS = /Skelet|Bone|Wraith|Zombie|Ghoul|Lich/i;
-/** The undead as Holy Symbol and the choice of a spell read them: risen dead, or of a type that names the dead. */
-const AN_UNDEAD_TYPE_A_HOLY_SYMBOL_SEARS = /Skelet|Bone|Wraith|Zombie|Ghoul|Lich|Undead/i;
 
 /** Each unit that `strikes`, by its place, with the strength `loses` takes from its base strength. */
 function theUnitsStruck(
@@ -194,14 +188,11 @@ export const A_BATTLE_SPELL_CAST_BEFORE_THE_BATTLE = {
           theSkill: facts.theEnemyCommander.theSkillACurseWithers,
           theLine: "a curse withers the enemy commander's skill",
         },
-  // One enemy undead unit, drawn at random by the resolver among those given, defects to the caster's side.
+  // One enemy undead unit (the one test both spells ask, R-197), drawn at random by the resolver among those given,
+  // defects to the caster's side.
   'control-undead': (facts) => {
     const theUndead = facts.theEnemysUnits.flatMap((unit, i) =>
-      unit.isSkeletal ||
-      unit.race === THE_RACE_THE_RISEN_DEAD_ARE_MADE_AS ||
-      AN_UNDEAD_TYPE_CONTROL_UNDEAD_TURNS.test(unit.type)
-        ? [i]
-        : [],
+      isACompanyUndeadByItsSkeletalMarkItsRaceOrItsType(unit) ? [i] : [],
     );
     if (theUndead.length === 0) return nothingToStrike(CONTROL_UNDEAD_FINDS_NONE, facts);
     return {
@@ -210,11 +201,11 @@ export const A_BATTLE_SPELL_CAST_BEFORE_THE_BATTLE = {
       theLine: CONTROL_UNDEAD_TURNS[facts.theCopy],
     };
   },
-  // Every enemy undead unit loses a quarter of its base strength, rounded up.
+  // Every enemy undead unit (the one test both spells ask, R-197) loses a quarter of its base strength, rounded up.
   'holy-symbol': (facts) => {
     const struck = theUnitsStruck(
       facts.theEnemysUnits,
-      (unit) => unit.isSkeletal || AN_UNDEAD_TYPE_A_HOLY_SYMBOL_SEARS.test(unit.type),
+      isACompanyUndeadByItsSkeletalMarkItsRaceOrItsType,
       (baseStrength) => Math.ceil(baseStrength * A_HOLY_SYMBOLS_SHARE),
     );
     if (struck.length === 0) return nothingToStrike(A_HOLY_SYMBOL_FINDS_NONE, facts);
@@ -236,9 +227,9 @@ export const A_BATTLE_SPELL_CAST_BEFORE_THE_BATTLE = {
   },
 } satisfies Partial<Record<SpellSlug, TheStrength['a battle spell is cast before the battle']>>;
 
-/** Whether the field holds an enemy unit of the undead (as Holy Symbol reads them). */
+/** Whether the field holds an enemy unit of the undead (the one test both spells ask, R-197). */
 const theFieldHoldsTheUndead = (facts: AFieldABattleSpellMayBeCastOn) =>
-  facts.theEnemysUnits.some((unit) => unit.isSkeletal || AN_UNDEAD_TYPE_A_HOLY_SYMBOL_SEARS.test(unit.type));
+  facts.theEnemysUnits.some(isACompanyUndeadByItsSkeletalMarkItsRaceOrItsType);
 /** Whether the field holds an enemy unit. */
 const theFieldHoldsAnEnemyUnit = (facts: AFieldABattleSpellMayBeCastOn) => facts.theEnemysUnits.length > 0;
 

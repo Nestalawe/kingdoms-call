@@ -15,7 +15,7 @@
 // form as the player would give it, each order it would refuse refused with its reason, the rest played as turn T;
 // the folder then holds turn T+1's files (the same five, the realm's view after the turn), and beside them:
 //   refused.json  each refusal: the hero, the phase (none: all his orders), the order, and why
-//   sent.json     the orders as the player portal would have sent them, which the turn played
+//   sent.json     the orders the player portal's booted form sent for the choices left, which the turn played
 // With --record (realm 0 of a scripted game): the game is recorded turn by turn in that file, from turn 1 to the last
 // turn played (T with --orders, else T - 1): each turn's orders as sent, the choices, each hero's name, and a line why
 // (the orders file's `reason`; the matrix's scripted orders for the turns nobody gave), then the saved game's hash. A
@@ -132,8 +132,8 @@ async function main(asked: {
   let read = replayed.read;
   const after: [string, string][] = [];
   if (file) {
-    const { refused, toPlay } = await theOrdersFileChecked(form, read.report, read.turn, file);
-    const played = replayed.playTheTurn(toPlay);
+    const { refused, sent } = await theOrdersFileChecked(form, read.report, read.turn, file);
+    const played = replayed.playTheTurn(sent);
     const { payload, next } = played;
     read = next;
     const { reason, ...chose } = file;

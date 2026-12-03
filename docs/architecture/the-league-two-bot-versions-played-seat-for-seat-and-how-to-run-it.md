@@ -148,8 +148,9 @@ file, `tools/the-league/the-competence-bar-each-alignments-bots-held-to-the-main
   misses its bar, clearly meets it, or passes with its range reaching it.
 - **Who judges:** the full league judges the bar, and exits 1 when the new version fails it; the quick league only
   reports it (its slices are too thin). `npm run league -- --from league.json` writes the report and the bar of a
-  league already played, and plays no game; it writes them beside the file it reads (`league-report.md` and `.json`),
-  whatever `--out` says (KD-598).
+  league already played, and plays no game: beside the file it reads (`league-report.md` and `.json`), or, with
+  `--out again.json`, where a league played with that `--out` puts its own (`again-report.md` and `.json`). It never
+  overwrites a report already kept there: it refuses, and says to give `--out`.
 
 ## The tuning tool: a better weights file proposed
 
@@ -180,7 +181,7 @@ npm run tune -- --weights missionsSignatureOrders.theTaxBelowWhichAProvinceOther
   The first that differs decides. The order after the bar was decided by the run on 2 December, for a maintainer to
   undo.
 - **What it writes,** into `--out DIR`: `proposed-weights.json` (a version's file `npm run league` reads), its full
-  league (`league.json`, which `npm run league -- --from` reports again), the league's report with the bar
+  league (`league.json`, which `npm run league -- --from` reports again with `--out`), the league's report with the bar
   (`league-report.md`, the search's table first, and `league-report.json`), and `the-search.json` (each candidate's
   values and standing in both leagues). The same options write the same files, byte for byte. Like the league, it exits
   1 (its files written) when the proposal fails the bar in the full league, or the full league's answer is "worse".

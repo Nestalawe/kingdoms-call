@@ -14,8 +14,9 @@
 // FILE-report.md for a pull request, its answer first in game terms, and FILE-report.json (FILE's `.json` dropped).
 // The report ends with the competence bar (B-17ag, the-competence-bar-each-alignments-bots-held-to-the-maintainers-
 // figures.ts): the full league judges it, and a full league whose new version fails the bar exits 1; the quick league
-// only reports it. `npm run league -- --from FILE` writes the report and the bar of a league already played (FILE, the
-// league's JSON) beside it, and plays no game.
+// only reports it. `npm run league -- --from FILE [--out OUT]` writes the report and the bar of a league already played
+// (FILE, the league's JSON), and plays no game: where --out OUT puts a played league's report, or beside FILE without
+// --out. It never overwrites a report already kept there: it refuses, naming --out.
 //
 // --outside SEAT (B-17ai, the-leagues-outside-seats-the-scripted-realm-and-a-recorded-realm.ts; may be given more than
 // once): `scripted` seats the matrix's scripted realm at realm 0 of every deal; "recording FILE" adds a recorded game's
@@ -67,6 +68,8 @@ import type { ALeagueJob, ALeagueReply } from './league-worker.ts';
 import {
   theLeaguesReport,
   theLeaguesReportInMarkdown,
+  theReportsFileBeside,
+  whereTheReportOfALeagueReadAgainGoes,
 } from './the-leagues-report-each-figure-judged-better-no-different-or-worse.ts';
 import {
   theCompetenceBar,
@@ -124,9 +127,6 @@ function theResultsInLines(results: readonly ALeagueGamesResult[]): string[] {
       return `  ${base}: old ${mean(f.old)}, new ${mean(f.new)} (${f.difference == null ? '-' : (f.difference >= 0 ? '+' : '') + f.difference.toFixed(3)})`;
     });
 }
-
-/** The report's file beside the league's: `league.json` gives `league-report` (.md and .json). */
-const theReportsFileBeside = (out: string): string => `${out.replace(/\.json$/, '')}-report`;
 
 /** The engine's bundle from this checkout's src/, built at the first league a process plays. */
 const theEnginesBundle: { built?: string } = {};
@@ -188,6 +188,11 @@ async function main(): Promise<number> {
   });
   if (values.from) {
     // the report and the bar of a league already played, from its JSON: no game is played
+    const where = whereTheReportOfALeagueReadAgainGoes(values.from, values.out, fs.existsSync);
+    if (!where.ok) {
+      console.log(where.refused);
+      return 1;
+    }
     const checked = ALeaguesFileSchema.safeParse(JSON.parse(fs.readFileSync(values.from, 'utf8')));
     if (!checked.success) {
       console.log(
@@ -199,13 +204,14 @@ async function main(): Promise<number> {
       return 1;
     }
     const results: ALeagueGamesResult[] = checked.data.eachGame;
-    const { bar } = writeTheReport(results, checked.data.league.size, values.from);
+    const { theReportsFile, bar } = writeTheReport(results, checked.data.league.size, where.theReportsFile);
+    console.log(`The report and the competence bar: ${theReportsFile}.md (Markdown) and ${theReportsFile}.json.`);
     return bar.verdict === 'fails' ? 1 : 0;
   }
   if (!values.old || !values.new || !values.out) {
     console.log(
       'npm run league -- --old FILE --new FILE [--outside scripted] [--outside "recording FILE"] [--quick | --full] [--rounds N] [--jobs N] --out FILE\n' +
-        'npm run league -- --from FILE (the report and the competence bar of a league already played)',
+        'npm run league -- --from FILE [--out FILE] (the report and the competence bar of a league already played)',
     );
     return 1;
   }
@@ -268,7 +274,7 @@ async function main(): Promise<number> {
     eachGame: results,
   };
   fs.writeFileSync(values.out, JSON.stringify(out, null, 1) + '\n');
-  const { theReportsFile, markdown, bar } = writeTheReport(results, size, values.out);
+  const { theReportsFile, markdown, bar } = writeTheReport(results, size, theReportsFileBeside(values.out));
   console.log(
     [
       `The league (${size}): ${String(results.length)} games in ${minutes.toFixed(1)} min, ${String(Math.min(jobs, games.length))} at a time; old ${values.old}, new ${values.new}.`,
@@ -284,11 +290,11 @@ async function main(): Promise<number> {
   return bar.verdict === 'fails' ? 1 : 0;
 }
 
-/** The league's report and its competence bar (B-17ag), written beside `out`; the bar's verdict printed. */
-function writeTheReport(results: readonly ALeagueGamesResult[], size: TheLeaguesSize, out: string) {
+/** The league's report and its competence bar (B-17ag), written to `theReportsFile` (.md and .json); the bar's
+ *  verdict printed. */
+function writeTheReport(results: readonly ALeagueGamesResult[], size: TheLeaguesSize, theReportsFile: string) {
   const report = theLeaguesReport(results);
   const bar = theCompetenceBar(results, report, size);
-  const theReportsFile = theReportsFileBeside(out);
   const markdown = theLeaguesReportInMarkdown(report) + '\n' + theCompetenceBarInMarkdown(bar);
   fs.writeFileSync(`${theReportsFile}.md`, markdown);
   fs.writeFileSync(`${theReportsFile}.json`, JSON.stringify({ ...report, competenceBar: bar }, null, 1) + '\n');

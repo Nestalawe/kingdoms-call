@@ -4,7 +4,9 @@
 // made from what the realm reads only; 15 KB at most however long the turn before's lines run, the lines cut with how
 // many more report.json holds; a section of the bot's orders for a bot realm only. Each section has its room, and one
 // that runs past it (eighteen heroes and more) keeps its lines whole and ends with how many it left out and where to
-// read them; a line past 1,000 bytes is cut on a whole character (never inside one), with '…'.
+// read them; a line past 1,000 bytes is cut on a whole character (never inside one), with '…'. A fallen hero gets one
+// short line: fallen, and where his body lies if the report's fallen list says; never the place and health
+// the report still holds for him, as if he lived.
 // Level 1 (unit): the sheet is a pure function of a report and the offered orders, so a staged report (made-up names)
 // pins it; no game needs to be played.
 import { describe, expect, test } from 'vitest';
@@ -181,6 +183,54 @@ describe('the sheet of a realm’s turn', () => {
     expect(gave.at(-1)).toMatch(/^- … \d+ more heroes in bot\.json$/);
     expect(section('Its heroes').at(-1)).toMatch(/^- … \d+ more heroes in report\.json \(characters\)$/);
     expect(section('The turn before').length, 'the turn before keeps some room').toBeGreaterThan(3);
+  });
+
+  test('a fallen hero gets one short line: fallen, and where his body lies if the report says; no place or health', () => {
+    const turn = aStagedTurn(1);
+    turn.report['characters'] = [
+      {
+        id: 3,
+        name: 'King Aldric',
+        isKing: true,
+        alive: true,
+        hp: 15,
+        maxHp: 15,
+        locationName: 'Mossreach',
+        skills: { melee: 3, sage: 0, tactical: 2 },
+        armies: [{ type: 'Elven Bowmen', quality: 'Crack' }],
+        items: [],
+      },
+      {
+        id: 7,
+        name: 'Brin the Quiet',
+        alive: false,
+        killedThisTurn: true,
+        hp: 12,
+        maxHp: 12,
+        locationName: 'Mossreach',
+        skills: { spy: 2 },
+        armies: [{ type: 'Elven Bowmen', quality: 'Crack' }],
+        items: [{ name: 'a lantern' }],
+      },
+      { id: 9, name: 'Odo Fernsby', isKing: true, alive: false, hp: 10, maxHp: 10, locationName: 'Mossreach' },
+      // a fallen hero the report's fallen list doesn't name: no place
+      { id: 11, name: 'Wenna Marsh', alive: false, hp: 8, maxHp: 8, locationName: 'Mossreach' },
+    ];
+    turn.report['visibleDeadHeroes'] = [
+      { id: 7, name: 'Brin the Quiet', locationName: 'Thornfield', isOwn: true },
+      { id: 9, name: 'Odo Fernsby', locationName: 'unknown', isOwn: true },
+    ];
+    const heroes = theSheetOfARealmsTurn(turn)
+      .split('\n## ')
+      .find((s) => s.startsWith('Its heroes'))
+      ?.split('\n')
+      .filter((l) => l.startsWith('- '));
+    expect(heroes).toEqual([
+      '- 3 King Aldric, king: at Mossreach; hp 15/15; melee 3, tactical 2; armies: Elven Bowmen (Crack); items 0',
+      '- 7 Brin the Quiet, fallen; his body lies at Thornfield',
+      '- 9 Odo Fernsby, king, fallen',
+      '- 11 Wenna Marsh, fallen',
+    ]);
   });
 
   test('a line past 1,000 bytes is cut on a whole character, with an ellipsis', () => {

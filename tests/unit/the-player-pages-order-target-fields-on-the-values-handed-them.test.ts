@@ -730,6 +730,41 @@ describe("order-targets.ts: the checkboxes' hidden fields", () => {
   });
 });
 
+describe('order-targets.ts: a Spy on a hero, its odds as the turn gives them (R-167)', () => {
+  // A rival's hero beside him in Ashmere; the report's Spy figures as buildTurnReport gives them (orderChance.spy: its
+  // `auto` is the turn's certainty, a Master Spy or the Crystal Orb, which resolveSpyOrder reads on a hero as on a
+  // province).
+  const rival = { id: 'h9', name: 'Lady Morn', player: 1, locationId: 7 };
+  const aSpyOnTheRival = (c: Record<string, unknown>) => {
+    const spy = hero(c);
+    g['currentReport'] = { characters: [spy], visibleChars: [spy, rival], kingdom: {} };
+    stage('');
+    return words(T.buildTargetField(spy, 0, { action: 'Spy', target: 'char:h9' }));
+  };
+  test('a Master Spy and a hero with the Crystal Orb are told it is certain, on the choice and in the note', () => {
+    const master = aSpyOnTheRival({
+      skills: { spy: 6 },
+      orderChance: { spy: { auto: true, autoWhy: 'Master Spy', level: 5, chance: 120 } },
+    });
+    expect(master).toContain('Spy on Lady Morn ⚔');
+    expect(master).toContain('certain to learn their skills, items and army');
+    expect(master).toContain('Success is certain — Master Spy never fails');
+    expect(master).not.toMatch(/~\d+%/);
+    const orb = aSpyOnTheRival({
+      skills: {},
+      orderChance: { spy: { auto: true, autoWhy: 'Crystal Orb', level: 0, chance: 20 } },
+    });
+    expect(orb).toContain('Success is certain — Crystal Orb never fails');
+    expect(orb).not.toMatch(/~\d+%/);
+  });
+  test('a hero of Spy 2 with no certainty is given 25% +10% a level, as before', () => {
+    const spy2 = aSpyOnTheRival({ skills: { spy: 2 }, orderChance: { spy: { level: 2, chance: 60 } } });
+    expect(spy2).toContain('~45% to learn their skills, items and army');
+    expect(spy2).toContain('Success: 45%');
+    expect(spy2).not.toContain('certain');
+  });
+});
+
 describe("order-targets.ts: a draft's order read before the form exists (P1-16h1)", () => {
   test('the saved phase as it was saved, and none where the draft holds no hero or no phase', () => {
     stage('');

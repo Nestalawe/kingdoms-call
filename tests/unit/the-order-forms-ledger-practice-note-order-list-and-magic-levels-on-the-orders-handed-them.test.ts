@@ -35,6 +35,7 @@ import {
   orderChanceNote,
   projectedMagicLevels,
 } from '../../src/ui/player/the-orders-the-form-holds-handed-to-its-forecasts.ts';
+import { whatARealmsDiscoveriesCutARivalSpysChanceBy } from '../../src/engine/rules/the-registry-of-discovery-effects.ts';
 
 type AnOrder = Record<string, unknown>;
 /** The field `key` of an answer (a school's level, say), or undefined. */
@@ -275,6 +276,24 @@ describe('the note under an order that quotes its chance', () => {
   test('the Spy note, and none for a hero the report quotes no chance for', () => {
     expect(note(practising, 'Spy', null)).toContain('Success: <strong>47%</strong> (Spy 3).');
     expect(note({ id: 1 }, 'Spy', null)).toBe('');
+  });
+  test("the Spy note gives Cipher Scripts' cut as the turn takes it off a rival's Spy in the realm's land (R-167)", () => {
+    // the turn's own function, for a realm holding Cipher Scripts, on its land away from its home and the coast
+    const theTurnsCut = whatARealmsDiscoveriesCutARivalSpysChanceBy(
+      { discoveries: [{ id: 'sd19' }] },
+      { theGround: 'plain', isItCoastal: () => false, isItTheRealmsHome: () => false },
+    );
+    expect(theTurnsCut).toBeGreaterThan(0);
+    expect(note(practising, 'Spy', null)).toContain(
+      `A realm with Cipher Scripts is up to ${String(Math.round(theTurnsCut * 100))}% harder to spy on.`,
+    );
+  });
+  test('a certain Spy is said to be beyond any counter-espionage, as the turn makes it (R-167)', () => {
+    // resolveSpyOrder: a Master Spy or the Crystal Orb succeeds without a roll, so no cut a rival's discoveries make
+    // can stop him
+    const sure = note({ id: 1, orderChance: { spy: { auto: true, autoWhy: 'Master Spy', level: 5 } } }, 'Spy', null);
+    expect(sure).toContain('Master Spy never fails, and no counter-espionage can stop it.');
+    expect(sure).not.toContain('could trouble it');
   });
 });
 

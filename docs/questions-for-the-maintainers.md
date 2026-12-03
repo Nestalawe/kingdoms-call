@@ -107,3 +107,37 @@ the turn cuts a hero's wage for Inspiring Leadership, Loyal Retainers and Mercen
 turn" with (1), and "2g/turn" with (2).
 
 *Touches:* R-175
+
+## 195. How is the form to give a Spy on a hero the turn's figure, the realm's spying discoveries counted (R-167)?
+
+Found on 2026-12-04 (#989). *Unlocks:* the rest of R-167. The form gives 25% + 10% a level. The turn adds Forgery Arts,
+Shadow Couriers and three creed discoveries that count only on some ground or the coast. The report gives the form a
+Spy on a province's odds, Forgery Arts in them, but nothing for a Spy on a hero.
+
+1. **The report carries each hero's figure.** Every realm's report changes in its data (no game plays differently).
+   One figure can't follow the ground: a creed discovery for forest counts only if he stands in a forest.
+2. **The form adds the shares itself,** from the realm's discoveries and their rows. No report changes, and the
+   form reads the ground of the province where he will spy. The rule is then written in the form too, or moved to
+   the code both share.
+
+*Assessment:* (2): no report changes, and it counts every discovery where he spies. *Example:* Lady Wren's Spy 1 hero,
+with Shadow Couriers, sees 35% today; both options show the turn's 85%.
+
+*Touches:* R-167, R-114
+
+## 196. The rulebook's races evened out: "within one province of each other", or "as evenly as the map allows"?
+
+Found on 2026-12-04 (B-20, KD-481). *Unlocks:* B-27's item "the races evened out as R-018 says". The rulebook says the
+land is shared "exactly equally" between the four races; R-018 says the neutral races end within one province of each
+other; the world's making misses that in about one world in eight (KD-481), so the words can't promise it as built.
+
+1. **The words say "as evenly as the map allows" (no rule change).** The rulebook stops promising what the making
+   sometimes misses; KD-481 stays a defect of R-018 or R-018 is reworded the same way.
+2. **The making always evens them out (a rule change, KD-481's fix).** The words then say "within one province of
+   each other", as R-018 does; it needs its own balance report.
+
+*Assessment:* (1) tonight, as it changes no game; (2) only if an uneven world is felt in play. *Example:* a 4-realm
+world at 35% sea; the neutral Dwarven provinces number 8 and every other race 6. With (1) the book allows it; with (2)
+the making moves two of them.
+
+*Touches:* R-018, KD-481

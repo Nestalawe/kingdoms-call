@@ -1,0 +1,577 @@
+// B-20: the rulebook and the creed texts say what the engine does, by the maintainers' answers of 22 November (#711)
+// and 24 November (#756).
+// Each case is one answer: a figure the words give is read from the engine or the content, so a book or a creed text
+// that differs from the game is red.
+//
+// The creed texts are the alignment's summary in the turn report (src/ui/player/report.ts) and its box on the join
+// screen (src/ui/player/briefing-and-submit.ts); both are string literals, read from their source.
+//
+// Level 0 (static): the rulebook as built (site/), its tags stripped and its white space made single, the creed texts
+// from their source files, and the engine's rules on plain values (they import only the content). Nothing runs. The
+// claims are words, so no lower level holds them.
+import fs from 'node:fs';
+import path from 'node:path';
+import { expect, test } from 'vitest';
+import { ALIGNMENT_ABILITIES } from '../../src/content/alignment-abilities-their-keys-names-numbers-and-words.ts';
+import { THE_ECONOMYS_RULES } from '../../src/content/the-economys-rules-their-keys-names-and-numbers.ts';
+import { KC_THE_SHARE_OF_HIS_TITLE_MERIT_A_FALLEN_HERO_KEEPS } from '../../src/content/kingdoms-call-data.ts';
+import { MINOR_TITLES } from '../../src/content/the-minor-titles-their-keys-names-perks-requirements-and-how-each-holder-is-found.ts';
+import {
+  EACH_HOMES_RING_AND_THE_SEAS_FILL,
+  THE_CAPITALS,
+  THE_SEA_SHARE_THE_GM_PICKS,
+  THE_SEAS_BY_KIND,
+} from '../../src/content/the-worlds-making-its-numbers-by-stage-the-sea-the-capitals-the-taxes-the-lairs-the-seas-the-homes-and-the-heroes.ts';
+import {
+  ALIGNMENTS_P,
+  heroHireWage,
+} from '../../src/engine/rules-on-plain-values/alignments-and-a-wandering-heros-hire-wage.ts';
+import { THE_FIGURES_OF_A_SPYS_SUCCESS } from '../../src/content/the-sight-rules-numbers-an-armys-size-band-spotting-an-enemy-in-an-owned-province-and-a-spys-success.ts';
+import {
+  doesACapitalOfTheAlignmentOpenBesideCreatures,
+  doesACapitalOfTheAlignmentOpenBesideMonsters,
+  doesACapitalOfTheAlignmentOpenBesideTheRitualStones,
+} from '../../src/engine/rules-on-plain-values/the-world-each-creed-is-made-in-its-wild-country-its-first-skills-and-one-realm-a-game.ts';
+import {
+  A_RACES_GIFT_GIVES_A_COMPANY_THE_SPOILS_OF_A_BATTLE_WON_ATTACKING,
+  A_RACES_GIFT_STRENGTHENS_A_COMPANY_OF_ITS_REALM,
+} from '../../src/engine/rules/race-gifts/the-race-gifts-in-a-battle.ts';
+import {
+  A_RACES_GIFT_GIVES_A_FALLEN_COMPANY_ITS_CHANCE_TO_FLEE_HOME,
+  A_RACES_GIFT_QUICKENS_A_COMPANYS_DRILL,
+  A_RACES_GIFT_QUICKENS_A_HEROS_LEARNING,
+  A_RACES_GIFT_SETS_A_HEROS_HIT_POINTS,
+  A_RACES_GIFT_SUITS_A_HERO_OF_ITS_REALM_IN_MITHRIL,
+} from '../../src/engine/rules/race-gifts/the-race-gifts-on-heroes-and-companies.ts';
+import { ROOT } from '../../tools/building-the-site/build.ts';
+import { readPage } from '../lib/boot.ts';
+
+const stripTags = (s: string) => {
+  let t = s;
+  for (;;) {
+    const u = t.replace(/<[^>]*>/g, '');
+    if (u === t) return u;
+    t = u;
+  }
+};
+const INTRO = stripTags(readPage('kingdoms-call-rules-intro.html')).replace(/\s+/g, ' ');
+const FULL = stripTags(readPage('kingdoms-call-rules.html')).replace(/\s+/g, ' ');
+const source = (file: string) => fs.readFileSync(path.join(ROOT, file), 'utf8');
+/** One alignment's creed text, from the line of its source file that starts with the alignment's key. */
+function theCreedText(file: string, alignment: string): string {
+  const lines = source(file).split('\n');
+  const at = lines.findIndex((line) => line.trimStart().startsWith(`${alignment}:`));
+  if (at < 0) throw new Error(`no ${alignment} creed text in ${file}`);
+  // a long literal sits on the line after its key
+  const own = lines[at]?.trim() ?? '';
+  return own.length > `${alignment}:`.length ? own : (lines[at + 1] ?? '');
+}
+/** The home band of lairs, from the grading's code: its Weak and Moderate shares, and Powerful the rest. */
+function theHomeBand(): string {
+  const grading = source('src/engine/chances-and-lair-grades.ts');
+  const share = (grade: string) => {
+    const found = new RegExp(
+      `const k${grade} = Math\\.min\\(n${grade}, Math\\.round\\(near\\.length \\* (0\\.\\d+)\\)\\);`,
+    ).exec(grading);
+    if (!found) throw new Error(`no home band share for ${grade}`);
+    return Math.round(Number(found[1]) * 100);
+  };
+  const weak = share('W');
+  const moderate = share('M');
+  return `${String(weak)}% Weak, ${String(moderate)}% Moderate and ${String(100 - weak - moderate)}% Powerful`;
+}
+const THE_REPORT = 'src/ui/player/report.ts';
+const THE_JOIN_SCREEN = 'src/ui/player/briefing-and-submit.ts';
+
+test('answer 88: the Neutral court asks 2g or 3g by alignment, plus the skill premium every realm pays', () => {
+  const wages = ALIGNMENTS_P.map((alignment) => heroHireWage('Neutral', alignment)).filter(
+    (wage): wage is number => wage !== null,
+  );
+  const least = String(Math.min(...wages));
+  const most = String(Math.max(...wages));
+  expect([least, most]).toEqual(['2', '3']);
+  // the creeds within one step of Neutral ask the least
+  expect(ALIGNMENTS_P.filter((alignment) => String(heroHireWage('Neutral', alignment)) === least)).toEqual([
+    'Druidic',
+    'Neutral',
+    'Pagan',
+  ]);
+  expect(FULL).toContain(
+    `Cheapest court: every wandering hero asks ${least}g or ${most}g a turn for his alignment (${least}g for a Druidic, Neutral or Pagan hero, ${most}g for the rest), plus the skill premium every realm pays for a hero who has grown`,
+  );
+  expect(FULL).not.toContain('costs at most 3g/turn');
+  const report = theCreedText(THE_REPORT, 'Neutral');
+  expect(report).toContain(
+    `EVERY wandering hero asks you only ${least}g or ${most}g a turn for his alignment — the cheapest court in the world — plus the skill premium every realm pays for a hero who has grown`,
+  );
+  expect(report).not.toContain('at most 3g/turn');
+  expect(theCreedText(THE_JOIN_SCREEN, 'Neutral')).toContain(
+    `the cheapest heroes in the world (${least}–${most}g whatever their alignment, plus the premium any realm pays for a skilled hero)`,
+  );
+});
+
+test("answer 89: the sea's share is the GM's, 35% by default, and a home borders more seas in a wetter world", () => {
+  const { theLeast, theMost, theDefault } = THE_SEA_SHARE_THE_GM_PICKS;
+  const { belowBoth, fromTheLowerCut, fromTheHigherCut } = EACH_HOMES_RING_AND_THE_SEAS_FILL.theMostSeaAHomeBorders;
+  expect([theLeast, theMost, theDefault, belowBoth]).toEqual([20, 80, 35, 2]);
+  expect(FULL).toContain(
+    `The GM sets how much of it is sea when the game is made, from ${String(theLeast)}% to ${String(theMost)}% (${String(theDefault)}% unless the GM chooses otherwise)`,
+  );
+  expect(FULL).not.toContain('Roughly 40% of it is sea');
+  expect(FULL).toContain(
+    `No home borders more than two sea provinces (three in a world of ${String(fromTheLowerCut.theSeaShareFrom)}% sea or more, four from ${String(fromTheHigherCut.theSeaShareFrom)}%)`,
+  );
+  expect([fromTheLowerCut.theSeas, fromTheHigherCut.theSeas]).toEqual([3, 4]);
+});
+
+test('answer 90: the Spymaster counts four acts, each only when it finds its mark', () => {
+  // the functions that add to the Spymaster's merit, read from the espionage orders' source
+  const orders = source('src/engine/orders/espionage-orders-spy-steal-sabotage-grand-heist-assassinate-and-vanish.ts');
+  const counted = new Set<string>();
+  let inside = '';
+  const theMerit = 'TM(c).spyActions = (TM(c).spyActions || 0) + 1;';
+  let found = 0;
+  for (const line of orders.split('\n')) {
+    const fn = /^export function (\w+)/.exec(line);
+    if (fn?.[1]) inside = fn[1];
+    if (line.includes(theMerit)) {
+      counted.add(inside);
+      found++;
+    }
+  }
+  expect([...counted].sort()).toEqual(['resolveAssassinateOrder', 'resolveSabotageOrder', 'resolveSpyOrder']);
+  expect(found).toBe(4);
+  expect(FULL).toContain(
+    'one point per successful act of espionage — a province spied out, a rival character read, a sabotage worked, or an assassination that finds its mark. A failed attempt earns nothing, and so does a theft or a heist.',
+  );
+  expect(FULL).not.toContain('or any other covert act that finds its mark');
+});
+
+test("answer 91: the Loremaster counts the character's own discoveries, a stolen one included", () => {
+  // a Research adds one to the researcher's own merit, and a theft adds the content's figure to the thief's
+  expect(source('src/engine/orders/research-and-practice-orders-discoveries-skill-drills-and-rest.ts')).toContain(
+    'TM(c).discoveries += 1;',
+  );
+  expect(source('src/engine/espionage/what-a-spy-learns.ts')).toContain(
+    'TM(c).discoveries += figures.theTitleMeritsDiscoveriesACopiedOneAdds;',
+  );
+  expect(THE_FIGURES_OF_A_SPYS_SUCCESS.theTitleMeritsDiscoveriesACopiedOneAdds).toBe(1);
+  expect(FULL).toContain(
+    'Highest Sage skill, plus one point per discovery the character makes himself, one he steals from a rival included.',
+  );
+  expect(FULL).not.toContain('per Sage discovery your realm has made');
+});
+
+test("answer 92: a Divine realm's Rest heals ×1.5, 45% of the maximum, in the report's creed text and the join screen's box", () => {
+  const theRest = /const REST_HEAL_PCT = (0\.\d+);/.exec(
+    source('src/engine/orders/research-and-practice-orders-discoveries-skill-drills-and-rest.ts'),
+  );
+  const base = Math.round(Number(theRest?.[1]) * 100);
+  const factor = ALIGNMENT_ABILITIES['the-divine-rest'].theNumbers.theFactorOfTheHeal.value;
+  const divine = Math.ceil(base * factor);
+  expect([base, factor, divine]).toEqual([30, 1.5, 45]);
+  const report = theCreedText(THE_REPORT, 'Divine');
+  expect(report).toContain(
+    `All heroes recover half as much again when they Rest (${String(divine)}% of maximum HP rather than the usual ${String(base)}%, rounded up).`,
+  );
+  expect(report).not.toContain('twice as much HP');
+  const join = theCreedText(THE_JOIN_SCREEN, 'Divine');
+  expect(join).toContain('Heroes heal half as much again resting.');
+  expect(join).not.toContain('twice as fast');
+});
+
+test('answer 94 (R-196): Garreth is sure of the skill of the creed he was first dealt, before he is made Neutral', () => {
+  const making = source(
+    'src/engine/world/the-worlds-making/s16-every-neutral-province-gets-its-guard-hero-and-garreth-his-province.ts',
+  );
+  const theSureSkill = making.indexOf('theSkillAWandererOfTheAlignmentIsSureOf(wAlign)');
+  const hisCreed = making.indexOf('if (_isGarreth) wAlign = GARRETH_THE_INDEPENDENT.theCreedHeIsMadeOf;');
+  expect(theSureSkill > 0 && hisCreed > 0, "both lines are in the neutral heroes' making").toBe(true);
+  expect(theSureSkill < hisCreed, 'the sure skill is dealt by the creed drawn, before Garreth is made Neutral').toBe(
+    true,
+  );
+});
+
+test("answer 95: the Grand Marshal and the Sea Lord: the winner gains the loser's losses, the loser is docked his own", () => {
+  const merit = source('src/engine/titles/title-holders-and-battle-merit.ts');
+  expect(merit).toContain('TM(atkChar)[bucket] += defLost;\n    if (defCmdr) TM(defCmdr)[bucket] -= defLost;');
+  expect(merit).toContain('if (defCmdr) TM(defCmdr)[bucket] += atkLost;\n    TM(atkChar)[bucket] -= atkLost;');
+  expect(FULL).toContain(
+    "Highest Tactical skill, plus land-battle merit — the winning commander gains +1 for every unit the loser lost, and the losing commander is docked −1 for each of them; the winner's own losses cost him nothing.",
+  );
+  expect(FULL).not.toContain('−1 for every one of their own lost');
+});
+
+test('answer 95, the Archmage: every item in use that raises a magic school counts, of any tier', () => {
+  const measure = source(
+    'src/engine/rules-on-plain-values/the-merit-a-hero-or-the-figure-a-realm-holds-an-imperial-title-by-as-its-row-measures-it.ts',
+  );
+  expect(measure).toContain("case 'his levels in the magic schools and the items he uses that raise one':");
+  expect(measure).toContain('him.theItemsHeUsesThatRaiseAMagicSchool()');
+  expect(FULL).toContain(
+    'Most total magic-school levels, plus one point for every item in use that raises a magic school, of any tier.',
+  );
+  expect(FULL).not.toContain('plus legendary casting items');
+});
+
+test("answer 95, a fallen hero's title merit: he keeps three quarters of it, each count rounded", () => {
+  const kept = String(Math.round(KC_THE_SHARE_OF_HIS_TITLE_MERIT_A_FALLEN_HERO_KEEPS * 100));
+  expect(kept).toBe('75');
+  expect(FULL).toContain(
+    `A character who falls keeps only ${kept}% of his merit toward every Title (each count rounded), so felling a rival's champion can knock his realm out of a Title race.`,
+  );
+});
+
+test("answer 95, the Loremaster's copy: one discovery a rival he has met made this turn, drawn at random", () => {
+  const intel = source('src/engine/titles/title-intel-for-each-holder-and-the-titles-won-and-lost-this-turn.ts');
+  expect(intel).toContain('heHasMet: met');
+  expect(intel).toContain('learn[Math.floor(kcRng() * learn.length)]');
+  expect(FULL).toContain(
+    'the Loremaster lists every discovery each rival holds, and his scholars copy one, drawn at random, that a rival you have met made that turn;',
+  );
+  expect(FULL).not.toContain('lets you copy one made that turn');
+});
+
+test('answer 95, the Naturalist and the Beastmaster: one perk, so a hero who holds both lifts his beasts once', () => {
+  const theTwo = MINOR_TITLES.filter((t) => t.key === 'naturalist' || t.key === 'beastmaster').map((t) =>
+    'theCompaniesItsHolderLeadsFightStronger' in t ? t.theCompaniesItsHolderLeadsFightStronger : undefined,
+  );
+  expect(theTwo.map((perk) => [perk?.thePerk, perk?.by])).toEqual([
+    ['naturalist or beastmaster', 1.05],
+    ['naturalist or beastmaster', 1.05],
+  ]);
+  expect(FULL).toContain(
+    'The Naturalist and The Beastmaster give one perk between them: a character who holds both leads his Creature and Monster units at +5%, not +10%.',
+  );
+});
+
+test("answer 95, the book's line on a wanderer's opening wage: 2g to 4g by alignment, plus his skill premium", () => {
+  const wages = ALIGNMENTS_P.flatMap((theRealms) =>
+    ALIGNMENTS_P.map((theHeros) => heroHireWage(theRealms, theHeros)),
+  ).filter((wage): wage is number => wage !== null);
+  const least = String(Math.min(...wages));
+  const most = String(Math.max(...wages));
+  expect([least, most]).toEqual(['2', '4']);
+  expect(FULL).toContain(
+    `a wandering hero's opening wage is instead the alignment-distance rate of ${least}–${most}g, plus the premium for any skill he has grown,`,
+  );
+});
+
+test('answer 95, desertion: a 60% roll a hero, the best paid first, and a shortfall left after the last is forgiven', () => {
+  const holds =
+    THE_ECONOMYS_RULES['an-unpaid-hero-deserts-unless-his-loyalty-holds'].theNumbers.theDieHisLoyaltyHoldsAtOrBelow;
+  const deserts = String(Math.round((1 - holds) * 100));
+  expect(deserts).toBe('60');
+  const wages = source('src/engine/turn/early-winter-charms-fade-taxes-wages-raiders-muster-and-garrison-drill.ts');
+  expect(wages).toContain('.sort((a, b) => (b.pay || 0) - (a.pay || 0))');
+  expect(wages).toContain('if (deficit <= 0) return;');
+  expect(FULL).toContain(
+    `If disbanding every unit is still not enough, heroes then desert: while the shortfall lasts, each hero, the best paid first, deserts on a ${deserts}% roll, and his wage comes off the shortfall. Whatever is still owed after the last hero has rolled is forgiven.`,
+  );
+});
+
+// The spell is a mastery's, which the rulebooks hint at but never name (R-114).
+test("answer 95, the tax floor: no land province is worth less than 2, but Cataclysm's leaves it 0 for good", () => {
+  expect(source('src/engine/orders/spells/elemental-spells-the-cast-spell-order-works.ts')).toContain(
+    'targetProv._taxDestroyed = true;',
+  );
+  expect(FULL).toContain(
+    'no land province is worth less than 2, but one laid waste by the deepest Elemental mastery pays 0 from then on',
+  );
+  expect(FULL).not.toContain('no land province is ever worth less than 2)');
+});
+
+// The maintainers' answers of 24 November (Run 3's scoping, #756), each a case below.
+test('ritual sites: only where a Pagan realm plays, in most wild provinces, none from a starting neighbour or the wild-country pass', () => {
+  const making = (stage: string) => source(`src/engine/world/the-worlds-making/${stage}`);
+  expect(making('s03-every-province-made-its-terrain-tax-armies-and-lairs.ts')).toContain(
+    'if (hasPaganPlayer && (isPrimal || kcRng() < RITUAL_SITE_CHANCE_HUMANOID))',
+  );
+  expect(making('s09-each-home-tailored-and-its-king-and-heroes-made.ts')).toContain(
+    'if (_besideTheStones && !cand.features.some((f) => f.ritualSite))',
+  );
+  const pass = fs
+    .readdirSync(path.join(ROOT, 'src/engine/world/the-worlds-making'))
+    .filter((file) => file.startsWith('s10-'));
+  expect(pass).toHaveLength(1);
+  expect(making(pass[0] ?? '')).not.toMatch(/ritual/i);
+  expect(FULL).toContain(
+    "Ritual sites stand only in a world where a Pagan realm plays. There, most wild (Creature or Monster) land provinces hold one, where both rites can be performed: every one made wild when the world is laid out, but none is added to those made wild later to give a Druidic or Evil king his starting neighbour or his wild country near home (a Pagan king's own wild neighbour always holds one);",
+  );
+  expect(FULL).not.toContain('Every wild (Creature or Monster) land province holds a ritual site');
+});
+
+test('a neutral guard hero stands in every unclaimed land province and every guarded sea', () => {
+  expect(
+    source(
+      'src/engine/world/the-worlds-making/s16-every-neutral-province-gets-its-guard-hero-and-garreth-his-province.ts',
+    ),
+  ).toContain(".filter((p) => p.owner === null && (p.terrain !== 'sea' || p.neutralDefenders.length > 0))");
+  expect(FULL).toContain(
+    'Unclaimed provinces are held by a neutral guard — a small garrison, led by a guardian hero, the local chieftain: when the world is made, one stands in every unclaimed land province and in every sea that has a guard.',
+  );
+  expect(FULL).not.toContain('sometimes led by a guardian hero');
+});
+
+test("the map's line names every creed's starting wild neighbour: the Pagan's, the Druidic's and the Evil's", () => {
+  const theCreeds = ALIGNMENTS_P.filter(
+    (alignment) =>
+      doesACapitalOfTheAlignmentOpenBesideTheRitualStones(alignment) ||
+      doesACapitalOfTheAlignmentOpenBesideCreatures(alignment) ||
+      doesACapitalOfTheAlignmentOpenBesideMonsters(alignment),
+  );
+  expect(theCreeds).toEqual(['Druidic', 'Pagan', 'Evil']);
+  expect(FULL).toContain('(the Pagan, Druidic or Evil starting neighbour, where the map allows one)');
+});
+
+test("answer 89 elsewhere: the short rulebook's sea tax, R-018 and the two comments on the seas a home borders", () => {
+  const { thePoorWatersTax, thePrimalSeasTax } = THE_SEAS_BY_KIND;
+  const band = (b: { theLeast: number; theMost: number }) => `${String(b.theLeast)}–${String(b.theMost)}`;
+  // open water's tax, read from the code of S6's last branch (its comment aside)
+  const openWater = /Open water — no armies[^]*?p\.tax = (\d+);/.exec(
+    source('src/engine/world/the-worlds-making/s06-the-seas-by-kind-primal-poor-waters-and-open-water.ts'),
+  )?.[1];
+  expect(openWater).toBe('1');
+  expect(INTRO).toContain(
+    `Owned seas pay too: ${openWater ?? ''} for open water, ${band(thePoorWatersTax)} for whale and shark waters, ${band(thePrimalSeasTax)} for the sea-monsters' waters.`,
+  );
+  const { fromTheLowerCut, fromTheHigherCut } = EACH_HOMES_RING_AND_THE_SEAS_FILL.theMostSeaAHomeBorders;
+  const theMore = `${String(fromTheLowerCut.theSeas)} in a world of ${String(fromTheLowerCut.theSeaShareFrom)}% sea or more, ${String(fromTheHigherCut.theSeas)} from ${String(fromTheHigherCut.theSeaShareFrom)}%`;
+  expect(source('docs/rulings/R-018-world-generation-guarantees.md')).toContain(`at most 2 sea (${theMore})`);
+  expect(source('src/ui/gm/turn-zero.ts')).toContain(`<=2 sea (${theMore})`);
+  expect(
+    source('src/engine/world/the-worlds-making/the-sea-share-the-gm-picks-from-the-least-to-the-most.ts'),
+  ).toContain(`≤2 sea neighbours (${theMore})`);
+});
+
+test('"where the map allows": the wild neighbour, the Legendary lair at home, the home\'s band of lairs and the capitals\' spacing', () => {
+  // the capitals' spacing: 4 hexes, three neutral provinces between
+  const between = THE_CAPITALS.theLeastHexesBetweenTwoCapitals - 1;
+  expect(between).toBe(3);
+  expect(FULL).toContain(
+    `the smallest grid on which the capitals can be set at least ${['', 'one', 'two', 'three'][between] ?? ''} neutral provinces apart, and, where the map allows, they are, so no two kings open on each other’s doorstep.`,
+  );
+  expect(FULL).toContain('(the Pagan, Druidic or Evil starting neighbour, where the map allows one)');
+  expect(FULL).toContain('Every home province holds a Weak lair, and, where the map allows, never a Legendary one');
+  expect(FULL).toContain(
+    `In and immediately around the home provinces the country runs, where the map allows, about ${theHomeBand()}`,
+  );
+  // the Druidic and Evil sections, and the Evil creed text
+  expect(FULL).toContain('You begin beside a Creature province you can lead from turn one, where the map allows,');
+  expect(FULL).toContain('You begin beside a Monster province you can lead from turn one, where the map allows,');
+  expect(theCreedText(THE_REPORT, 'Evil')).toContain(
+    'You begin beside a Monster province you can lead from turn one, where the map allows,',
+  );
+});
+
+test("holy ground's fall: an Undead conqueror's units all rise a level, an Evil one's on 50% each, any other creed's none", () => {
+  const table = /CONSEC_CAPTURE_XP_PCT_BY_ALIGNMENT = \{ Undead: (\d+), Evil: (\d+) \};/.exec(
+    source('src/engine/heroes/fame-and-consecration.ts'),
+  );
+  expect([table?.[1], table?.[2]]).toEqual(['100', '50']);
+  const evil = table?.[2] ?? '';
+  const theWords = `every unit in the conquering column may rise an experience level on the spot: every one does under an Undead crown, each on a ${evil}% chance under an Evil one, and none under any other creed (skeletal and Elite units never rise)`;
+  expect(FULL).toContain(theWords);
+  expect(FULL).not.toContain('every unit in the conquering column has a 50% chance to gain an experience level');
+  expect(theCreedText(THE_REPORT, 'Divine')).toContain(
+    `each unit of the army that takes it may rise an experience level: every one does under an Undead crown, each on a ${evil}% chance under an Evil one, and none under any other creed.`,
+  );
+});
+
+test('Terror is laid only by a victory under the Terror doctrine: an Enslave victory lays none', () => {
+  for (const battle of [
+    'the-battle-between-heroes/h8-to-h10-the-casualties-the-rout-and-the-end.ts',
+    'the-battle-against-the-defenders/n11-to-n13-the-casualties-the-rout-and-the-end.ts',
+  ])
+    expect(source(`src/engine/battle/${battle}`)).toMatch(/\|\| 'terror'\) === 'terror'/);
+  expect(FULL).toContain(
+    'after a decisive (or better) victory won under the Terror doctrine (an Enslave victory lays none),',
+  );
+  expect(theCreedText(THE_REPORT, 'Evil')).toContain(
+    'When your forces win decisively under the Terror doctrine, a Terror effect lingers',
+  );
+  expect(theCreedText(THE_JOIN_SCREEN, 'Evil')).toContain('A crushing win under the Terror doctrine leaves');
+  // the report's guide to the Evil bonuses
+  const theReport = source(THE_REPORT);
+  expect(theReport).not.toContain('On decisive wins: Terror effect');
+  expect(theReport).toContain(
+    'On decisive wins under the Terror doctrine: Terror over the province and its neighbours, and Reign of Fear',
+  );
+});
+
+test('Terror reaches the province and each one next to it', () => {
+  expect(source('src/engine/battle/evil-terror.ts')).toContain(
+    'const targets = [battleProv, ...getNeighborsP(battleProv, G.world.cols, G.world.rows, G.world.provinces)];',
+  );
+  expect(FULL).toContain('the province and every adjacent province are terrorised');
+  expect(theCreedText(THE_REPORT, 'Evil')).toContain(
+    'a Terror effect lingers over the province and each one next to it — any army defending one of them in the next battle fights at −10% strength',
+  );
+});
+
+test('the Banner of Fellowship: converging columns unite 15 percentage points more readily, not 15% more', () => {
+  const points = String(ALIGNMENT_ABILITIES['banner-of-fellowship'].theNumbers.thePointsMoreReadily.value);
+  expect(points).toBe('15');
+  expect(FULL).toContain(
+    `Banner of Fellowship: allied contingents converging on the same battle unify ${points} percentage points more readily.`,
+  );
+  expect(theCreedText(THE_REPORT, 'Good')).toContain(
+    `Banner of Fellowship: allied contingents converging on the same battle unify ${points} percentage points more readily`,
+  );
+});
+
+test('Consecrate sanctifies the province the king stands in, if his realm holds it', () => {
+  // the order's checks hand every hero order the province he stands in, and the registry hands it on to Consecrate
+  expect(source('src/engine/orders/order-dispatch-the-checks-before-a-hero-order-and-the-switch.ts')).toContain(
+    'const prov = provOf(turnContext, c);',
+  );
+  expect(source('src/engine/world/map-helpers.ts')).toMatch(
+    /export function provOf\([^)]*\) \{\n {2}const \{ G \} = turnContext;\n {2}return G\.world\.provinces\[c\.location\];/,
+  );
+  expect(source('src/engine/orders/the-registry-of-the-hero-orders-each-kinds-resolver-keyed-by-its-row.ts')).toContain(
+    'resolveConsecrateOrder(turnContext, c, prov, player);',
+  );
+  expect(FULL).toContain('Consecrate (king only): sanctify the province he stands in, if your realm holds it');
+  expect(FULL).toContain('Sanctify the province the king stands in, if you hold it (not your home');
+  expect(theCreedText(THE_REPORT, 'Divine')).toContain(
+    'Consecrate: your king may sanctify the province he stands in, if your realm holds it, up to his White skill level of them at once',
+  );
+});
+
+test("a ritual site's creed is read from Perform Rite's row, in the report's lair card and the order form", () => {
+  const theRite = "ALIGNMENT_ABILITIES['perform-rite']";
+  const card = source(THE_REPORT);
+  expect(card).not.toContain('only a Pagan realm may Perform Rites here');
+  expect(card).toContain(`only a \${${theRite}.alignment} realm may \${${theRite}.name}s here.`);
+  const form = source('src/ui/player/order-targets.ts');
+  expect(form).not.toContain('placeholder="Only Pagan realms keep the old rites"');
+  expect(form).toContain(`placeholder="Only \${${theRite}.alignment} realms keep the old rites"`);
+  expect(ALIGNMENT_ABILITIES['perform-rite'].alignment).toBe('Pagan');
+});
+
+test("Woodland Mastery lifts an Elven realm's Elven companies, not every company it leads", () => {
+  // the gift's own check, asked of an Elven and a Human company of an Elven realm in a forest
+  const woodland = A_RACES_GIFT_STRENGTHENS_A_COMPANY_OF_ITS_REALM['woodland-mastery'];
+  expect(woodland({ theCompanysRace: 'Elven', theTerrain: 'forest', itsSide: null })).toBe(1.5);
+  expect(woodland({ theCompanysRace: 'Human', theTerrain: 'forest', itsSide: null })).toBeNull();
+  expect(FULL).not.toMatch(/an elven realm's own troops/i);
+  expect(FULL).toContain("Woodland mastery — an Elven realm's Elven companies fight at +50% in forest and jungle");
+  expect(FULL).toContain("an Elven realm's Elven companies fight ×1.5 in forest and jungle (Woodland Mastery)");
+  expect(FULL).toContain("Woodland Mastery (an Elven realm's Elven companies ×1.5 in forest/jungle)");
+});
+
+test("the short rulebook's race table: each gift is for the units or characters of their own race", () => {
+  // each gift's own check, asked of its race and of another: the other gets nothing
+  const aCompany = (race: string) => ({ theCompanysRace: race, theTerrain: 'forest', itsSide: 'defending' as const });
+  const aHero = (race: string) => ({ theHerosRace: race });
+  const gifts: [string, unknown, unknown][] = [
+    [
+      'Human learning',
+      A_RACES_GIFT_QUICKENS_A_HEROS_LEARNING['quick-learners'](aHero('Human')),
+      A_RACES_GIFT_QUICKENS_A_HEROS_LEARNING['quick-learners'](aHero('Elven')),
+    ],
+    [
+      'Human drill',
+      A_RACES_GIFT_QUICKENS_A_COMPANYS_DRILL.drillmasters(aCompany('Human')),
+      A_RACES_GIFT_QUICKENS_A_COMPANYS_DRILL.drillmasters(aCompany('Orcish')),
+    ],
+    [
+      'Elven woods',
+      A_RACES_GIFT_STRENGTHENS_A_COMPANY_OF_ITS_REALM['woodland-mastery'](aCompany('Elven')),
+      A_RACES_GIFT_STRENGTHENS_A_COMPANY_OF_ITS_REALM['woodland-mastery'](aCompany('Dwarven')),
+    ],
+    [
+      'Elven flight',
+      A_RACES_GIFT_GIVES_A_FALLEN_COMPANY_ITS_CHANCE_TO_FLEE_HOME['homeward-flight'](aCompany('Elven')),
+      A_RACES_GIFT_GIVES_A_FALLEN_COMPANY_ITS_CHANCE_TO_FLEE_HOME['homeward-flight'](aCompany('Human')),
+    ],
+    [
+      'Dwarven bulwark',
+      A_RACES_GIFT_STRENGTHENS_A_COMPANY_OF_ITS_REALM.bulwark(aCompany('Dwarven')),
+      A_RACES_GIFT_STRENGTHENS_A_COMPANY_OF_ITS_REALM.bulwark(aCompany('Elven')),
+    ],
+    [
+      'Orcish spoils',
+      A_RACES_GIFT_GIVES_A_COMPANY_THE_SPOILS_OF_A_BATTLE_WON_ATTACKING['war-spoils'](aCompany('Orcish')),
+      A_RACES_GIFT_GIVES_A_COMPANY_THE_SPOILS_OF_A_BATTLE_WON_ATTACKING['war-spoils'](aCompany('Human')),
+    ],
+    [
+      'Orcish hit points',
+      A_RACES_GIFT_SETS_A_HEROS_HIT_POINTS['iron-constitution'](aHero('Orcish')),
+      A_RACES_GIFT_SETS_A_HEROS_HIT_POINTS['iron-constitution'](aHero('Human')),
+    ],
+  ];
+  for (const [gift, ofItsRace, ofAnother] of gifts) {
+    expect(ofItsRace !== null && ofItsRace !== false, `${gift}: its own race has it`).toBe(true);
+    expect(ofAnother === null || ofAnother === false, `${gift}: another race has not`).toBe(true);
+  }
+  expect(A_RACES_GIFT_SUITS_A_HERO_OF_ITS_REALM_IN_MITHRIL['mithril-armour'](aHero('Dwarven'))).toBe(true);
+  expect(A_RACES_GIFT_SUITS_A_HERO_OF_ITS_REALM_IN_MITHRIL['mithril-armour'](aHero('Human'))).toBe(false);
+  expect(INTRO).toContain(
+    'Heroes of their own race learn skills 50% faster; units of their own race promote twice as readily. Best cavalry.',
+  );
+  expect(INTRO).toContain(
+    'Units of their own race fight +50% in forest and jungle, and when slain may slip away home. Best archers.',
+  );
+  expect(INTRO).toContain(
+    'Units of their own race fight ×1.5 when defending; every character of their own race wears mithril (−2 to every blow). Heaviest foot.',
+  );
+  expect(INTRO).toContain(
+    'Half wages for units of their own race that win as attackers; characters of their own race start at 18 HP. Cheap, numerous troops.',
+  );
+});
+
+test("Raiders' Muster: the province must still be an orc realm's at the turn's end", () => {
+  expect(source('src/engine/rules/unit-abilities/a-province-raises-a-unit-at-the-turns-end.ts')).toContain(
+    'facts.theRaceOfTheRealmThatHoldsIt === THE_ORCS',
+  );
+  expect(FULL).toContain(
+    'Raiders’ Muster: an orcish province that sees an orc realm win there gains a Goblin Horde in its garrison at turn’s end, for nothing, if an orc realm still holds it then.',
+  );
+});
+
+test('a war declared on an ally drops the pair to Neutral first, but an Evil or Undead crown goes straight to war (R-044)', () => {
+  const diplomacy = source(
+    'src/engine/turn/diplomacy-resolution-and-victory-the-reckoning-elimination-concession-and-the-announcement.ts',
+  );
+  expect(diplomacy).toContain(': THE_DIPLOMACY_LADDER.anAllianceBrokenMovesThePairTo;');
+  expect(FULL).toContain(
+    'A declaration of war on an ally first breaks the alliance: the two realms stand Neutral, and a second declaration, on a later turn, brings war. An Evil or Undead crown that breaks an alliance goes straight to war.',
+  );
+});
+
+test('a computer realm weighs each war, and its grudge gives way at five times its strength', () => {
+  const weights = source(
+    'src/engine/bots/the-weights-of-the-bots-first-version-what-a-unit-of-each-kind-of-result-is-worth.ts',
+  );
+  const yields = /theTimesTheRealmsStrengthAtWhichAGrudgeYields: (\d+),/.exec(weights)?.[1];
+  const comesBack = /theTimesTheRealmsStrengthAtWhichAGrudgeComesBack: (\d+),/.exec(weights)?.[1];
+  expect([yields, comesBack]).toEqual(['5', '2']);
+  const words = ['', '', 'twice', 'three times', 'four times', 'five times'];
+  expect(FULL).toContain(
+    `it offers alliance to realms close to it on the alignment wheel (human or computer), and weighs war with each of the rest — its strength, a prize on its border, its other wars — rather than declaring it on sight. Under Normal diplomacy too, a human king who declares war on one is never offered peace by it again, unless he grows to ${words[Number(yields)] ?? ''} its strength: then it treats for peace, and alliance, to save itself, until he is no more than ${words[Number(comesBack)] ?? ''} its strength again.`,
+  );
+});
+
+test('a seized hero refuses a mastery spell too, not only a mastery order', () => {
+  expect(source('src/engine/orders/order-dispatch-the-checks-before-a-hero-order-and-the-switch.ts')).toContain(
+    'theOrdersRow.aCastOfAMasterySpellIsAMastery === true &&',
+  );
+  expect(FULL).toContain(
+    "A seized enemy hero also refuses to disband your armies, to work your realm's signature action, or to use any mastery order or cast any mastery spell — their will is borrowed, not given.",
+  );
+});
+
+test("the Broker's words follow the turn (R-190): a hero where the realm holds or has visited, word where it holds, has visited or has explored", () => {
+  const price = String(ALIGNMENT_ABILITIES.broker.theNumbers.thePriceOfWordFromAProvince.value);
+  expect(FULL).toContain(
+    `Broker (king): hire a wandering hero who stands in a province the realm holds or has visited, without leaving the hall, or buy a guaranteed full Spy report on any province the realm holds, has visited or has explored, for ${price}g.`,
+  );
+  expect(FULL).not.toContain('any wandering hero the realm can see');
+  expect(theCreedText(THE_REPORT, 'Neutral')).toContain(
+    `they may hire a wandering hero who stands in a province the realm holds or has visited, without leaving their hall (he serves from wherever he stands), or buy a guaranteed full Spy report on any province the realm holds, has visited or has explored, for ${price}g`,
+  );
+  expect(theCreedText(THE_JOIN_SCREEN, 'Neutral')).toContain(
+    'buy a spy report on any province you hold, have visited or have explored',
+  );
+});

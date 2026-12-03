@@ -8,7 +8,7 @@ first, or is deferred (⏸). A row moves up once it is assessed against its neig
 ## The rulings and the known defects, after the rebuild
 
 They come after the rebuild, as [the default order](../ways-of-working/ordering-the-backlog-by-impact.md#3-compare-it-with-its-neighbours) places them.
-The rebuild's tranches are done; B-17's Runs C and D come first (a maintainer's answer of 2 December), then [the top](README.md#2-the-first-rulings-and-known-defects) lists the first of these rows.
+The rebuild's tranches and B-17's Runs C and D are done; BOT-V1's scoping and the tools' defects come first (a maintainer's answer of 3 December), then [the top](README.md#3-the-first-rulings-and-known-defects) lists the first of these rows.
 The first ordering pass placed these rows by impact. Among rows of equal harm, the harm more games meet goes first,
 then the row that unblocks others, then the smaller row. A known defect was placed only when it is plainly harm in
 live play: its row says players notice it in running games, the turn's result is wrong (not only its words), and its
@@ -17,7 +17,7 @@ fix needs no new ruling. The other rulings to build are in
 
 | Id | What | Impact | Outcome | Size | Maintainer ✓ | Status | PR | Why here |
 |---|---|---|---|---|---|---|---|---|
-| KD-049 | **Counter-spy discoveries never take anything off a Spy** (found 2026-10-19 in P1-08j6, Spy; live, players can notice it). Cipher Scripts, Watchmen and six creed discoveries (`effect.kind:'counterSpy'`) are worked out only from the province the order names (`targetProvForSpy`). But the order form and the bots send no province (`target:''`), so the reduction is always 0. Example: Realm B knows Cipher Scripts ("45% lower success"); Realm A's Spy 1 hero spies on B's province where he stands at 40%, not 0%. Fix: read the province he stands in when the order names none; a change in play, so its own PR with a balance report and playtester notes. A P1-08j6 case pins today's behaviour. | Players: counter-spy discoveries cut a Spy's chance, as their texts say | Phase 1 | Small | – | ⬜ | | Harm in each Spy order against a realm with a counter-spy discovery: eight discoveries take nothing off; Small |
+| KD-049 | **Counter-spy discoveries never take anything off a Spy** (found 2026-10-19 in P1-08j6, Spy; live, players can notice it). Cipher Scripts, Watchmen and six creed discoveries (`effect.kind:'counterSpy'`) are worked out only from the province the order names (`targetProvForSpy`). But the order form and the bots send no province (`target:''`), so the reduction is always 0. Example: Realm B knows Cipher Scripts ("45% lower success"); Realm A's Spy 1 hero spies on B's province where he stands at 40%, not 0%. Fix: read the province he stands in when the order names none; a change in play, so its own PR with a balance report and playtester notes. A P1-08j6 case pins today's behaviour. The order form's Spy note gives Cipher Scripts' 45% (R-167). | Players: counter-spy discoveries cut a Spy's chance, as their texts say | Phase 1 | Small | – | ⬜ | | Harm in each Spy order against a realm with a counter-spy discovery: eight discoveries take nothing off; Small |
 | P1-23j | [R-142](../rulings/R-142-a-declaration-of-war-meets-the-realm-that-declared-it.md): a declaration of war meets the realm that declared it. Folds in KD-040. | Players: a realm at war can write to its foe | Phase 1 | Small | ✓ | ⬜ | | Harm when a realm declares war on one that never met it: the realm declared on can't answer; Small |
 | P1-23h | [R-138](../rulings/R-138-an-onlooker-with-a-hero-there-reads-a-battles-one-line-summary.md): an onlooker with a hero there reads a battle's one-line summary. Folds in KD-238. | Players: a realm with a hero on the spot learns how a battle there ended | Phase 1 | Small | ✓ | ⬜ | | Harm in what a realm learns: an onlooker with a hero there isn't told how the battle ended; Small |
 
@@ -65,10 +65,9 @@ D-02, D-04, D-10 and D-13: [the decisions](../decisions/README.md#the-sites-deci
 | B-07 | The instruments, in `tools/` only: the design matrix and its scorecard (the cost of a game measured first), the tool that reads players' games as totals only, and the page that shows the game as it is. The tool that reads players' games has its database pull request first | The maintainers: each option of a rule scored before it lands | The ground for the redesign | Large | ✓ | ⬜ | | |
 | B-08 | A long-lived playtest site, with its own database, where players try a rule's options; its running cost checked first. A step still to plan, with a database part | Players and the maintainers: options tried in play before one is chosen | The ground for the redesign | Large | ✓ 🔑 | ⬜ | | |
 
-B-17, the bots' improvement machinery, is a group: its Runs C and D, and the work by hand, are
-[the top's group 1](README.md#1-b-17-runs-c-and-d), before the rulings (a maintainer's answer of 2 December). Its rows
-that wait until after them (B-17ad3, B-17o3, B-17o4 and B-17an, with BOT-V1's scoping first) are here, in
-[B-17's file](the-b-17-group-the-bots-improvement-machinery.md#after-runs-c-and-d).
+B-17, the bots' improvement machinery, is a group: BOT-V1's scoping is [the top's group 1](README.md#1-bot-v1s-scoping)
+(a maintainer's answer of 3 December). Its rows still to come after it (B-17ad3, B-17o3, B-17o4 and B-17an) are
+here, in [B-17's file](the-b-17-group-the-bots-improvement-machinery.md#after-runs-c-and-d).
 
 ## Phase 4: turns run by a server
 

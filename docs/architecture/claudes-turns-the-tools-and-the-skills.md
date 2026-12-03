@@ -24,7 +24,7 @@ plays it (`tools/balance/every-realm.ts`), up to turn 8, and writes what realm 2
 
 | File | What it holds |
 |---|---|
-| `sheet.md` | The digest, 15 KB at most: read it first. The realm's treasury, its heroes (where, health, skills, armies), its land, the realms it knows, each hero's orders with how many targets each offers, a bot realm's own orders, then the last turn's lines as far as the room goes. Each section has its room and keeps its lines whole; one cut short ends with how many it left out and the file that holds them ("… 9 more heroes in offered.json") |
+| `sheet.md` | The digest, 15 KB at most: read it first. The realm's treasury, its heroes (where, health, skills, armies; a fallen one only as fallen, and where his body lies if the report says), its land, the realms it knows, each hero's orders with how many targets each offers, a bot realm's own orders, then the last turn's lines as far as the room goes. Each section has its room and keeps its lines whole; one cut short ends with how many it left out and the file that holds them ("… 9 more heroes in offered.json") |
 | `report.json` | The report the realm reads, as its slot holds it (50 to 400 KB a turn) |
 | `view.json` | What the realm may see of the world: `playerView`'s output (`src/views/what-each-realm-may-see-of-the-world.ts`), from which the report is built. BOT-V1 decides what a bot reads; until it does, this is the view |
 | `offered.json` | Each hero's orders by name, with their targets, as the player portal's form offers them in his first phase |
@@ -85,31 +85,39 @@ or `null` for a phase left at "— Choose —". The file is parsed strictly: a m
   orders take the hero. A Recruit Armies target names its units joined by commas, as the form sends the boxes
   ticked: one free box a unit. That phase alone is refused, and reads "— Choose —": the turn plays it as Defend. An
   order in a phase the form locks (before a hero hired this turn may act) is refused the same way;
-- an order the form would take but the tool can't yet send as the form would (KD-599): a Search Feature, a Search
-  Lair after a Move in an earlier phase (the form sends the province the Move takes him to), and the orders of a hero
-  hired, raised or charmed this turn (`hired_…`, `resurrect_…`, `charm_…`).
+- the orders of a hero hired, raised or charmed this turn, under his card's id (`hired_<hero>_via_<hirer>_ph<phase>`,
+  `resurrect_…`, `charm_…`, as the form names it), are judged the same way, once the order that makes the card is
+  given; a card no order made is refused. A card's name is not checked: the report lists no such hero yet.
 
-Everything else is played. The tool builds the orders the player portal would send from the choices left
-(`theOrdersThePlayerPortalSends`, the copy of the form the matrix's scripted realm uses, held to the portal by its page
-test), checks them against the shape a realm's orders must have (`OrdersARealmSubmitsSchema`), and sends them through
-the realm's slot row as the matrix sends its scripted orders. The turn's own checks of a realm's orders still run
-after.
+Everything else is played. The tool gives the choices left to the same booted form, as a player gives them (an heir's
+points, the orders phase by phase, the plans, the research leads, the declarations), submits, and reads back what the
+form wrote to the realm's row: so every order the form takes is sent as the form sends it (a Search Lair after a Move
+names the province the march takes the hero to; a hired hero's card carries his orders). It checks them against the
+shape a realm's orders must have (`OrdersARealmSubmitsSchema`) and sends them through the realm's slot row as the
+matrix sends its scripted orders. The turn's own checks of a realm's orders still run after.
 
 **What it writes:** turn 6's `report.json`, `view.json`, `offered.json` and `sheet.md`, as above, and beside them
 `refused.json` (each refusal: the hero, the phase or none, the order, and why) and `sent.json` (the orders the turn
-played, as the portal would have sent them: for every order the check lets through, the copy sends what the portal
-does).
+played: what the booted form sent).
 
-- **Not checked here:** the declarations, the research picks, the plans' fields and an heir's points are sent as the
-  file gives them; the turn checks them as it checks any realm's (`src/engine/turn/set-up-the-turns-start-repairs-and-the-merge-of-the-realms-orders.ts`).
+- **The other choices:** the plans, an heir's points, the research leads and the declarations are given to the form as
+  a player gives them. Each one the form doesn't take is in `refused.json` with its reason (its `choice` says which),
+  and the rest is played as the form sent it: a tactic, school, duel stance or doctrine it doesn't offer the hero, a
+  point past an heir's limits (4 in all, 2 in one skill), a lead or a declaration it doesn't offer that turn (none on
+  turn 1). The turn then checks them as it checks any realm's
+  (`src/engine/turn/set-up-the-turns-start-repairs-and-the-merge-of-the-realms-orders.ts`).
   A target the player types in (a rite's words, an army to pick up) is taken as typed, as the form takes it.
 - **Its time here:** about 3 s in all for `scripted-05`, turn 5: the replay under 1 s, the form and the turn under 2 s.
   An orders file of three heroes, one of them sent to a province that isn't on his list, played with the one refusal:
   `Move "prov:99999" is not a choice the form offers Zorath the Black in Late Summer`.
 - **Its code:** the check is `an-orders-file-checked-as-the-player-portals-form-would.ts`; the form's verdicts are the
-  booted form's `judge`; the turn is played by the replay's `aReplayedGame(...).playTheTurn(choices)`. Its test is a
-  page test on a staged report, one planted fault of each kind
-  (`tests/page/claudes-orders-file-refused-where-the-booted-form-would-refuse-it-the-rest-kept.test.ts`).
+  booted form's `judge`, and what it sends its `sends`; the turn is played by the replay's
+  `aReplayedGame(...).playTheTurn(sent)`. Its tests are page tests on a staged report: one planted fault of each kind
+  (`tests/page/claudes-orders-file-refused-where-the-booted-form-would-refuse-it-the-rest-kept.test.ts`), and the
+  orders a copy of the form couldn't send, sent as the form sends them, and the choices the form doesn't take
+  (`tests/page/claudes-turn-tool-sends-the-orders-the-booted-form-sends.test.ts`). The steps that give the form a
+  realm's choices (`theChoicesGivenToTheForm`) are also the ones the matrix's copy of the form is held to the portal
+  by (`tests/page/the-scripted-realm-sends-what-the-player-portal-sends.test.ts`), so every kind of choice is tested.
 
 ## A played game: recorded turn by turn, and replayed exactly
 
@@ -292,9 +300,10 @@ turn:
   target as the player types it (a rite's name), and `""` for an order with no target (Defend, Explore, Rest). `null`
   leaves a phase at "— Choose —", played as Defend. `offered.json` gives each hero's first phase only: a later phase's
   targets hang on where the earlier phases leave him (a Move goes to a province next to that one: each province's
-  `neighbours` in `view.json`), and the check judges each phase from there. The `reason` is one or two sentences on why,
-  in game terms (BOT-C4); the recording keeps it as the turn's `reason`, and it lives in the recording only, never in
-  the saved game.
+  `neighbours` in `view.json`), and the check judges each phase from there. A hero hired this turn takes his orders
+  under his card's id, `hired_<hero>_via_<hirer>_ph<phase>`, from the phase after the hire. The `reason` is one or two
+  sentences on why, in game terms (BOT-C4); the recording keeps it as the turn's `reason`, and it lives in the
+  recording only, never in the saved game.
 - **Check and play it into a copy.** The check and the turn are one command, and an order the form refuses is played as
   "— Choose —", that is Defend: the turn is played and recorded all the same. So the session copies the game to
   `trial.json` and plays into the copy. When `t3/refused.json` lists a refusal, it fixes the orders file and plays again

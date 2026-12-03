@@ -17,7 +17,8 @@
 // "too few to tell"), as paired.ts's meaningfulChanges does, so chance alone moves none of them 99 times in 100: "better" (clearly better on
 // one or more and worse on none), "worse" (the other way round), "better on some figures, worse on others", or "no
 // different". A game not ended by its last turn has no winner, so beside every win share stands the share of its games
-// that no one won. Markdown for a pull request, and the same report as JSON beside it (league-run.ts writes both).
+// that no one won. Markdown for a pull request, and the same report as JSON beside it (league-run.ts writes both, where
+// whereTheReportOfALeagueReadAgainGoes says for a league read again).
 import { ALIGNMENTS, MAX_TURNS } from '../the-seeded-games-their-setup-and-their-figures/matrix.ts';
 import {
   chanceOf,
@@ -286,4 +287,28 @@ export function theLeaguesReportInMarkdown(report: ALeaguesReport): string {
       `| ${theFiguresName(f.figure)} | ${f.alignment} | ${f.mode} | ${toThree(f.old)} | ${toThree(f.new)} | ${signed(f.difference)} | ${signed(f.range95[0])} to ${signed(f.range95[1])} | ${f.judgement} | ${f.howSure} | ${f.noWinner === undefined ? '' : `${inAHundred(f.noWinner)} in 100`} |`,
     );
   return lines.join('\n') + '\n';
+}
+
+/** The report's file beside the league's: `league.json` gives `league-report` (.md and .json). */
+export const theReportsFileBeside = (out: string): string => `${out.replace(/\.json$/, '')}-report`;
+
+/** Where the report of a league read again (`--from FILE`) goes: where `--out OUT` would put a played
+ *  league's report, or beside FILE without `--out`. A report already kept there (its .md or its .json) is never
+ *  overwritten: the read is refused, its message naming `--out`. `isKept` says whether a file is
+ *  on the disk already (league-run.ts passes the disk's own). */
+export function whereTheReportOfALeagueReadAgainGoes(
+  from: string,
+  out: string | undefined,
+  isKept: (file: string) => boolean,
+): { ok: true; theReportsFile: string } | { ok: false; refused: string } {
+  const theReportsFile = theReportsFileBeside(out ?? from);
+  const theKeptFile = [`${theReportsFile}.md`, `${theReportsFile}.json`].find(isKept);
+  if (theKeptFile === undefined) return { ok: true, theReportsFile };
+  return {
+    ok: false,
+    refused:
+      out === undefined
+        ? `${theKeptFile} is a report already kept beside ${from}, and a league read again never overwrites one: give --out FILE, and the report goes beside FILE.`
+        : `${theKeptFile} is a report already kept where --out ${out} puts the report, and a league read again never overwrites one: give --out another file.`,
+  };
 }

@@ -217,7 +217,7 @@ describe('the rulebooks after the review: each sentence says what the game does'
   test('Mithril is a gift to the dwarves of a dwarven realm, not a relic', () => {
     expect(RW).not.toContain('A few relics are never found in lairs');
     expect(RW).toContain('every dwarven character of a dwarven realm bears a suit of mithril');
-    expect(IW, "the intro's Dwarven row").toContain('every character of a dwarven realm wears mithril');
+    expect(IW, "the intro's Dwarven row").toContain('every character of their own race wears mithril');
   });
 
   test('Druid for fleets: not every fleet needs it', () => {

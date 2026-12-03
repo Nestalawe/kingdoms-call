@@ -95,9 +95,20 @@ function theRealm(report: Row): string {
   );
 }
 
-/** One line a hero: his id and name, where he stands, his health, his skills above 0, his armies and items. */
+/** One line a hero: his id and name, where he stands, his health, his skills above 0, his armies and items. A fallen
+ *  hero's line is short: his id and name, fallen, and where his body lies if the report's fallen list says (the place
+ *  and health the report still holds for him are the living hero's, not his). */
 function itsHeroes(report: Row): string {
+  const whereTheBodyLies = new Map(
+    rowsOf(report['visibleDeadHeroes']).map((g) => [said(g['id']), said(g['locationName'])] as const),
+  );
   const lines = rowsOf(report['characters']).map((c) => {
+    const king = c['isKing'] === true ? ', king' : '';
+    if (c['alive'] === false) {
+      const where = whereTheBodyLies.get(said(c['id'])) ?? '';
+      const lies = where && where !== 'unknown' ? `; his body lies at ${where}` : '';
+      return `- ${said(c['id'])} ${said(c['name'])}${king}, fallen${lies}`;
+    }
     const skills = Object.entries(rowOf(c['skills']))
       .filter(([, v]) => typeof v === 'number' && v > 0)
       .map(([k, v]) => `${k} ${said(v)}`)
@@ -106,9 +117,7 @@ function itsHeroes(report: Row): string {
       .map((a) => `${said(a['type'])} (${said(a['quality'])})`)
       .join(', ');
     const items = rowsOf(c['items']).length;
-    const king = c['isKing'] === true ? ', king' : '';
-    const fallen = c['alive'] === false ? ', fallen' : '';
-    return `- ${said(c['id'])} ${said(c['name'])}${king}${fallen}: at ${said(c['locationName'])}; hp ${said(c['hp'])}/${said(c['maxHp'])}; ${skills}; armies: ${armies || 'none'}; items ${String(items)}`;
+    return `- ${said(c['id'])} ${said(c['name'])}${king}: at ${said(c['locationName'])}; hp ${said(c['hp'])}/${said(c['maxHp'])}; ${skills}; armies: ${armies || 'none'}; items ${String(items)}`;
   });
   return aSection('## Its heroes', lines, ROOM.heroes, (n) => `${String(n)} more heroes in report.json (characters)`);
 }

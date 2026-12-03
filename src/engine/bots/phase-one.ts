@@ -83,6 +83,9 @@ function thePlanOf(turnOrders: TheTurnsOrdersAsThePassHoldsThem, id: number): An
   if (plan === undefined) throw new TypeError("Cannot read properties of undefined (reading '0')");
   return plan;
 }
+/** The fewest attacks a march can lie between: a weights file's least below it still asks for two, so the
+ *  forced march never reads a second attack that isn't there. */
+const THE_FEWEST_ATTACKS_A_MARCH_LIES_BETWEEN = 2;
 /** One of a host's attacks this year, where a count read just before makes sure of it. */
 function theAttackAt<Attack>(atk: readonly Attack[], n: number): Attack {
   const a = atk[n];
@@ -759,6 +762,7 @@ export function runBotPhaseOne(G: GameState, botIdxSet: ReadonlySet<number> | nu
           const atk = attacksOf(g);
           const o = thePlanOf(turnOrders, g.id);
           if (
+            atk.length >= THE_FEWEST_ATTACKS_A_MARCH_LIES_BETWEEN &&
             atk.length >= theOrdersAndReach.theLeastAttacksAGeneralPlansForAForcedMarchBetweenThem &&
             !o.some((x) => x?.action === THE_HERO_ORDERS.forced_march.key)
           ) {

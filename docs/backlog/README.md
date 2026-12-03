@@ -59,35 +59,32 @@ What comes next is the first row of the first group. The top is grouped by tranc
 order; inside a group, the rows' "After" decides the order. The order of work is this list's order, and lives only
 here: each row is placed by [the default order](../ways-of-working/ordering-the-backlog-by-impact.md#3-compare-it-with-its-neighbours)
 of ordering the backlog, and a maintainer validates its place.
-T6, the types finished, is done: its two groups, P1-16 and P1-17, are in
-[the finished list](finished-steps-p1-13-to-p1-25.md). T7, the rules pulled out, is done: its group, B-06, is in
-[the finished list](finished-steps-the-new-items-b-nn.md#b-06-t7-the-rules-pulled-out). The tranches "Phase 1's rest",
-"The reports' audience in one place" and "The check after the rules pulled out" are done too: P1-11z, B-16, B-18, B-19,
-B-01 (the rulings audit) and P1-21x are in the finished lists. B-17's Run A is done: its rows are in
-[the finished list](finished-steps-the-new-items-b-nn.md#b-17-the-bots-improvement-machinery).
+T6 and T7, the rebuild's other tranches, and B-17's Runs A to D are done: their rows are in the finished lists (B-17's
+[part 1](finished-steps-the-new-items-b-nn.md#b-17-the-bots-improvement-machinery) and
+[part 2](finished-steps-the-new-items-b-nn-part-2.md#b-17-continued)). The bots' improvement machinery works end to end.
 
-### 1. B-17: Runs C and D
+### 1. BOT-V1's scoping
 
 B-17 is a group ([its heading and its rows](the-b-17-group-the-bots-improvement-machinery.md#b-17-the-bots-improvement-machinery)).
-Its Run B is done too: its rows are in [the finished list](finished-steps-the-new-items-b-nn-part-2.md#b-17-continued).
-Its Run C (the loop) is done, and so is Run D's work by day ([B-17's file](the-b-17-group-the-bots-improvement-machinery.md#runs-c-and-d-and-the-work-by-hand-next-before-the-rulings)):
-the hunting rumours' lair rating (#968), the bar's "clearly" (#970), Claude's turn tool (B-17aj, B-17ak1 and B-17ak2),
-the league's outside seats (B-17ai), the league report's one measure of how sure (#975), the tools' folders
-(B-17bb), the engine paths narrowed to what the matrix loads (B-17bc), the skill that reviews the computer realms'
-turns (B-17al) and the skill that plays a realm (B-17am). Runs C and D are done end to end: the machinery works.
-BOT-V1's scoping comes in Later's ground for the redesign; its rows aren't written yet.
+BOT-V1 makes the bots' input their realm's view, pass by pass. Its scoping comes first, and changes nothing: a plan,
+what it finds, and questions for the maintainers. It has no row yet: its rows are written in
+[B-17's file](the-b-17-group-the-bots-improvement-machinery.md#after-runs-c-and-d) once the questions are answered.
 
-**Why here** (a maintainer's answer of 2 December): the machinery is finished end to end before the rulings and the
-known defects, so that a bot change gets a verdict on the same seeds before the bots are changed further. The known
-defects wait for it: a row that meets one reports it and goes on, unless it can't be built without it.
+**Why here** (a maintainer's answer of 3 December): BOT-V1 is the next change to how the bots play; scoped first, its
+questions reach the maintainers while the rows below are built.
 
-### 2. The first rulings and known defects
+### 2. The tools' defects found building Runs C and D
 
-After group 1, the rulings and the known defects come by the default order:
+Placed before the rulings by a maintainer's answer of 3 December, so that the tools that judge a bot change and play a
+realm are sound when BOT-V1's rows start. Each of them is fixed, so the group holds no row.
+
+### 3. The first rulings and known defects
+
+After group 2, the rulings and the known defects come by the default order:
 [Later's first group](the-later-group-what-serves-a-later-outcome-or-waits.md#the-rulings-and-the-known-defects-after-the-rebuild)
 in its order, then [the rulings to build](the-rulings-decided-not-built.md) in their file's
 order. The rows on what a realm sees (KD-049, P1-23j, P1-23h, P1-23i, P1-23ag, P1-23bd, P1-23bg) wait for a
-maintainer's day, so they are not in this list. Nothing is listed here: the next rows come from Later's first group, then the rulings to build, in their files' order.
+maintainer's day, so they are not in this list: the next rows are the rulings to build, in their file's order.
 
 ## Not yet assessed
 

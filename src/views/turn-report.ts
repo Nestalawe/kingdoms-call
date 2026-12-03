@@ -540,7 +540,7 @@ export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheR
           Record<'spy' | 'research' | 'assassinate' | 'steal' | 'grandHeist' | 'practice' | 'blockade', object>
         > = {};
         // SPY — 20% + 20% per level, + Forgery Arts and any spy discoveries. Automatic with a
-        // Crystal Orb or at Spy 6+. An enemy's Cipher Scripts can cut it by up to 25%.
+        // Crystal Orb or at Spy 6+. An enemy's Cipher Scripts can cut it by up to 45% (its row's share).
         out.spy = {
           auto: theSpysItemsMakeHisSpySure(items) || raw('spy') >= 6,
           autoWhy: theSpysItemsMakeHisSpySure(items) ? 'Crystal Orb' : raw('spy') >= 6 ? 'Master Spy' : '',

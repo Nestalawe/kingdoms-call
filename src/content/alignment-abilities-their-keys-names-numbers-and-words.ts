@@ -300,9 +300,10 @@ export const ALIGNMENT_ABILITIES = {
     theNumbers: {
       thePointsMoreReadily: {
         value: 15,
-        writtenAs: 'as a percentage',
-        inItsCreedsSection: 'allied contingents converging on the same battle unify +{N} more readily',
-        inTheReportsSummary: 'allied contingents converging on the same battle unify {N} more readily',
+        writtenAs: 'as it is',
+        inItsCreedsSection: 'allied contingents converging on the same battle unify {N} percentage points more readily',
+        inTheReportsSummary:
+          'allied contingents converging on the same battle unify {N} percentage points more readily',
       },
     },
   },
@@ -615,8 +616,8 @@ export const ALIGNMENT_ABILITIES = {
       thePriceOfWordFromAProvince: {
         value: 2,
         writtenAs: 'as it is',
-        inItsCreedsSection: 'has ever seen for {N}g',
-        inTheReportsSummary: 'has ever seen for {N}g',
+        inItsCreedsSection: 'holds, has visited or has explored, for {N}g',
+        inTheReportsSummary: 'holds, has visited or has explored, for {N}g',
       },
     },
   },
@@ -702,8 +703,9 @@ export const THE_ALIGNMENT_A_REALM_OF_NONE_READS_AS = 'Neutral' satisfies (typeo
 
 /** The race the risen dead are made as (P1-19bb2): each unit raised from the fallen (Harvest the Field, Skeletal
  *  Armies, Raise Wraiths, Death's Dominion, the Iron Throne's rises) and an Undead king's skeletal company is of this
- *  race, and Control Undead finds the dead by it, among a hero's forces and in a battle. A unit's race, not an
- *  alignment: the word is the Undead creed's name, but no rule reads one for the other. */
+ *  race, and the one test of an undead company that Control Undead and the Holy Symbol both ask reads it (R-197),
+ *  among a hero's forces and in a battle. A unit's race, not an alignment: the word is the Undead creed's name, but
+ *  no rule reads one for the other. */
 export const THE_RACE_THE_RISEN_DEAD_ARE_MADE_AS = 'Undead';
 
 /** A Wonder (a Grand Design, P1-19bb3): the alignment whose realms raise it and whom alone it serves. Its name and its

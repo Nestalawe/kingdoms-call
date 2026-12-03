@@ -5,12 +5,17 @@
 // order chosen in the hero's first phase as a player chooses it (its select, then onActionChange), the target field
 // then read: a list's choices, the Recruit Armies boxes, or a field the player types in. Only the first phase is
 // read: a later phase's targets hang on where the earlier phases' orders take the hero (the form's predicted
-// location), so an orders file's check (B-17ak1, `judge`) gives the form each hero's orders phase by phase.
+// location), so an orders file's check (B-17ak1, `judge`) gives the form each hero's orders phase by phase. What the
+// form then sends (`sends`): the orders file's choices given to it as a player gives them, and the payload its
+// own submit writes to the realm's row, read back: the tool keeps no copy of the form's payload.
 //
 // One form is booted once (about 1 s) and judges each report after (about 0.2 s). It needs site/ built
 // (`npm run build`), as the page tests do.
 import { bootJsdom, readPage, type PageWindow } from '../../tests/lib/boot.ts';
-import type { AnOrderPicked } from '../../src/schemas/what-a-realm-chooses-in-the-orders-form-and-the-parts-of-the-saved-state-the-form-reads.ts';
+import type {
+  AnOrderPicked,
+  WhatTheRealmChose,
+} from '../../src/schemas/what-a-realm-chooses-in-the-orders-form-and-the-parts-of-the-saved-state-the-form-reads.ts';
 import { theOrdersTheFormOffersAHero } from '../../src/ui/player/the-order-forms-ledger-practice-note-order-list-and-magic-levels-on-the-orders-handed-them.ts';
 
 /** One choice in an order's target field: the value the form sends, and the words the player reads. */
@@ -35,11 +40,21 @@ export interface AHerosOfferedOrders {
 }
 
 type Row = Record<string, unknown>;
-const slot: Row = { id: 'gp0', game_id: 'G1', user_id: 'u0', player_index: 0, orders: null, turn_report: '{}' };
+const slot: Row = {
+  id: 'gp0',
+  game_id: 'G1',
+  user_id: 'u0',
+  player_index: 0,
+  orders: null,
+  orders_submitted: false,
+  turn_report: '{}',
+};
 const game: Row = { id: 'G1', name: 'A replayed game', gm_user_id: 'gm1', status: 'active', turn: 1, max_turns: 0 };
 const TABLES: Record<string, Row[]> = { games: [game], game_players: [slot] };
 
-/** A stand-in client: reads the two rows by `eq`, answers every other call with nothing, and saves nothing. */
+/** A stand-in client: reads the two rows by `eq`, keeps the orders the form saves or submits on the realm's slot as
+ *  the database's submit_orders does (no checks: the form's own are what count here), and answers every other call
+ *  with nothing. */
 function aClientOnTwoRows(): unknown {
   const query = (table: string) => {
     const where: [string, unknown][] = [];
@@ -61,7 +76,12 @@ function aClientOnTwoRows(): unknown {
   const channel = { on: () => channel, subscribe: () => channel, unsubscribe: () => undefined };
   return {
     from: query,
-    rpc: () => Promise.resolve({ data: null, error: null }),
+    rpc: (fn: string, args: Row) => {
+      // submit_orders: the orders sent (null: kept), and whether they're submitted (null: kept)
+      if (fn === 'submit_orders' && args['p_orders'] !== null) slot['orders'] = args['p_orders'];
+      if (fn === 'submit_orders' && args['p_submitted'] !== null) slot['orders_submitted'] = args['p_submitted'];
+      return Promise.resolve({ data: null, error: null });
+    },
     auth: {
       getSession: () => Promise.resolve({ data: { session }, error: null }),
       getUser: () => Promise.resolve({ data: { user: session.user }, error: null }),
@@ -100,19 +120,24 @@ const READ_THE_TARGETS = `(id, namesJson) => {
 
 /** What the form says of one phase's order, given as a player gives it after the phases before: taken, or refused
  *  because the hero's order list doesn't hold it, or because its target field doesn't offer the target. */
-export type TheFormsVerdict = 'taken' | 'not in his orders' | 'not a target the form offers' | 'a locked phase';
+export type TheFormsVerdict =
+  'taken' | 'not in his orders' | 'not a target the form offers' | 'a locked phase' | 'no card in the form';
 
 // A hero's orders given phase by phase, as a player gives them: each order through its select and onActionChange, its
 // target through its field and the field's change (or the Recruit Armies box ticked), so that each later phase is
 // built on where the earlier ones take him (the form's predicted location). An order the form refuses is put back to
 // "— Choose —" before the next phase, as the turn will read it. A function in the page, given the hero's id and his
-// orders (JSON: five phases, each null or { action, target }); returns each phase's verdict (JSON).
+// orders (JSON: five phases, each null or { action, target }); returns each phase's verdict (JSON). The card of a hero
+// hired, raised or charmed this turn (`hired_…`, `resurrect_…`, `charm_…`) is there only once the order that makes
+// it is given, so a card is judged after the heroes; a card no order made has no phase at all ('no card in the form').
 const JUDGE_THE_ORDERS = `(id, phasesJson) => {
   const byId = (x) => document.getElementById(x);
   const run = () => window.__kcRun();
+  const aCard = /^(hired|resurrect|charm)_/.test(id) && !document.querySelector('[id^="po-action-' + id + '-"]');
   return JSON.stringify(JSON.parse(phasesJson).map((o, ph) => {
     const sel = byId('po-action-' + id + '-' + ph);
     if (!o) return 'taken';
+    if (aCard) return 'no card in the form';
     if (!sel) return 'a locked phase';
     const putBack = (why) => { sel.value = ''; onActionChange(id, ph, 99); run(); return why; };
     sel.value = o.action; onActionChange(id, ph, 99); run();
@@ -140,11 +165,68 @@ const JUDGE_THE_ORDERS = `(id, phasesJson) => {
   }));
 }`;
 
+// The rest of the realm's choices given to the form as a player gives them: each hero's plan (each tactic through its
+// button, the school through its picker, the battle cry, the duel stance, an Evil realm's doctrine), the research
+// leads and the declarations through their buttons. A function in the page, given the choices (JSON).
+const GIVE_THE_REST = `(choseJson) => {
+  const chose = JSON.parse(choseJson);
+  const byId = (x) => document.getElementById(x);
+  for (const [id, p] of Object.entries(chose.plans)) {
+    const tactics = byId('ep-tactics-' + id);
+    if (!tactics) continue;
+    while (tactics.value.split(',').filter(Boolean).length) removeEncounterTactic(id, 0);
+    const buttons = [...tactics.previousElementSibling.querySelectorAll('button')];
+    for (const code of p.tactics) buttons.find((b) => b.textContent.trim() === '+ ' + code)?.click();
+    clearPreSchool(id);
+    if (p.school) {
+      openPreSchoolPicker(id);
+      const picker = byId('ep-school-picker-' + id);
+      [...(picker ? picker.querySelectorAll('button') : [])].find((b) => (b.getAttribute('onclick') || '').includes(JSON.stringify(p.school)))?.click();
+    }
+    const notes = byId('ep-notes-' + id); if (notes) notes.value = p.notes;
+    const duel = byId('ep-duel-' + id); if (duel) duel.value = p.duelStance;
+    const doctrine = byId('ep-evilmode-' + id);
+    if (doctrine && p.evilMode) doctrine.value = p.evilMode;
+  }
+  window.__kcRun();
+  for (const [key, lead] of Object.entries(chose.discoveryChoices))
+    [...document.querySelectorAll('#orders-discovery-choice input[type=radio]')].find((r) => r.name === 'dc-' + key && r.value === lead)?.click();
+  for (const [realm, stance] of Object.entries(chose.diplomacy))
+    [...document.querySelectorAll('#orders-diplomacy button')].find((b) => b.getAttribute('onclick') === 'setDiploChoice(' + realm + ',' + JSON.stringify(stance) + ')')?.click();
+  window.__kcRun();
+}`;
+
+/** Gives `chose` to the form opened on a report in `W` (the player portal booted in jsdom, its short timers run by
+ *  `window.__kcRun`), as a player gives it: an heir's points first (each saves a draft and builds the form again from
+ *  it), then each hero's orders phase by phase as `judge` gives them (a hire card's after the heroes'), then the plans,
+ *  the research leads and the declarations. Returns each hero's verdict phase by phase; submits nothing. The one way
+ *  the tool's `sends`, and the page test that holds the matrix's copy of the form to the portal, give the form a
+ *  realm's choices. */
+export async function theChoicesGivenToTheForm(
+  W: PageWindow,
+  chose: WhatTheRealmChose,
+): Promise<Record<string, TheFormsVerdict[]>> {
+  const spendAnHeirsPoint = W.eval(
+    'async (id, skill) => { await allocateHeirSkill(id, skill, 1); window.__kcRun(); }',
+  ) as (id: number, skill: string) => Promise<void>;
+  const judgeTheOrders = W.eval(JUDGE_THE_ORDERS) as (id: string, phasesJson: string) => string;
+  const giveTheRest = W.eval(GIVE_THE_REST) as (choseJson: string) => void;
+  for (const [id, points] of Object.entries(chose.heirPoints))
+    for (const k of points) await spendAnHeirsPoint(Number(id), k);
+  const verdicts: Record<string, TheFormsVerdict[]> = {};
+  for (const [id, phases] of Object.entries(chose.orders))
+    verdicts[id] = JSON.parse(judgeTheOrders(id, JSON.stringify(phases))) as TheFormsVerdict[];
+  giveTheRest(JSON.stringify(chose));
+  return verdicts;
+}
+
 /** The player portal booted once in jsdom, ready to judge reports: `offers(report, turn)` gives each hero the report
  *  lists his orders by name (the form's function) and their targets (the form's fields); `alsoAsk` names orders to
  *  ask of every hero besides (one his list lacks comes back 'not in the form'); `judge(report, turn, orders)` gives
  *  each hero's orders to the form phase by phase, as a player would, and says of each phase whether the form takes it
- *  (B-17ak1); `close()` ends it. */
+ *  (B-17ak1); `sends(report, turn, chose)` gives the form every choice (an heir's points, then the orders as `judge`
+ *  gives them, then the plans, the research leads and the declarations), submits, and returns what the form wrote to
+ *  the realm's row, refusing to if the form refused any of the orders; `close()` ends it. */
 export async function theBootedOrderForm(): Promise<{
   offers: (
     report: Record<string, unknown>,
@@ -156,6 +238,7 @@ export async function theBootedOrderForm(): Promise<{
     turn: number,
     orders: Record<string, (AnOrderPicked | null)[]>,
   ) => Promise<Record<string, TheFormsVerdict[]>>;
+  sends: (report: Record<string, unknown>, turn: number, chose: WhatTheRealmChose) => Promise<unknown>;
   close: () => void;
 }> {
   const errors: string[] = [];
@@ -185,7 +268,12 @@ export async function theBootedOrderForm(): Promise<{
   /** Opens the report on the form, its fields fresh. */
   async function open(report: Record<string, unknown>, turn: number): Promise<void> {
     game['turn'] = turn;
-    Object.assign(slot, { turn_report: JSON.stringify(report), player_index: report['playerIndex'] ?? 0 });
+    Object.assign(slot, {
+      turn_report: JSON.stringify(report),
+      player_index: report['playerIndex'] ?? 0,
+      orders: null,
+      orders_submitted: false,
+    });
     errors.length = 0;
     await W.eval(`(async()=>{ await openReport('gp0'); window.__kcRun(); })()`);
   }
@@ -200,6 +288,21 @@ export async function theBootedOrderForm(): Promise<{
       verdicts[id] = JSON.parse(judgeTheOrders(id, JSON.stringify(phases))) as TheFormsVerdict[];
     if (errors.length) throw new Error(`the booted form failed on the orders: ${errors.join('; ')}`);
     return verdicts;
+  }
+  async function sends(report: Record<string, unknown>, turn: number, chose: WhatTheRealmChose): Promise<unknown> {
+    await open(report, turn);
+    for (const [id, verdicts] of Object.entries(await theChoicesGivenToTheForm(W, chose))) {
+      const refused = verdicts.findIndex((v) => v !== 'taken');
+      if (refused >= 0)
+        throw new Error(
+          `the form refused hero ${id}'s order in phase ${String(refused + 1)} (${String(verdicts[refused])}): check the orders first`,
+        );
+    }
+    await W.eval(`(async()=>{ await doSubmitOrders(); window.__kcRun(); })()`);
+    if (errors.length) throw new Error(`the booted form failed on the orders: ${errors.join('; ')}`);
+    if (slot['orders_submitted'] !== true || typeof slot['orders'] !== 'string')
+      throw new Error('the booted form submitted no orders');
+    return JSON.parse(slot['orders']) as unknown;
   }
   async function offers(
     report: Record<string, unknown>,
@@ -222,6 +325,7 @@ export async function theBootedOrderForm(): Promise<{
   return {
     offers,
     judge,
+    sends,
     close: () => {
       W.close();
     },

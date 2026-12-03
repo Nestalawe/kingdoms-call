@@ -1,0 +1,70 @@
+// R-167: both rulebooks give the Spy order's odds as the turn rolls them: a Spy on a province at 20% + 20% a Spy
+// level, a Spy on a hero at 25% + 10% a level (held between 5% and 95%), the realm's spying discoveries adding to
+// either. The turn's figures are read from the Spy order's own lines (resolveSpyOrder), so a book that differs from
+// the turn is red. The rulebooks never name the mastery that makes a Spy certain (R-114), and leave Cipher Scripts'
+// cut to its own words (the order form's note gives it).
+//
+// Level 0 (static): the rulebooks as built (site/), their tags stripped and their white space made single, against the
+// engine's source. Nothing runs. The form's and the note's figures are unit tests (R-167's
+// "Enforced by").
+import fs from 'node:fs';
+import path from 'node:path';
+import { expect, test } from 'vitest';
+import { ROOT } from '../../tools/building-the-site/build.ts';
+import { readPage } from '../lib/boot.ts';
+
+const stripTags = (s: string) => {
+  let t = s;
+  for (;;) {
+    const u = t.replace(/<[^>]*>/g, '');
+    if (u === t) return u;
+    t = u;
+  }
+};
+const book = (name: string) => stripTags(readPage(name)).replace(/\s+/g, ' ');
+const FULL = book('kingdoms-call-rules.html');
+const INTRO = book('kingdoms-call-rules-intro.html');
+
+const THE_SPY_ORDER = fs.readFileSync(
+  path.join(ROOT, 'src/engine/orders/espionage-orders-spy-steal-sabotage-grand-heist-assassinate-and-vanish.ts'),
+  'utf8',
+);
+/** A share of one written in the engine ("0.25") as the percent a book gives ("25"). */
+const percent = (share: string | undefined) => String(Math.round(Number(share) * 100));
+/** The turn's base and rise a Spy level, in percent, from the line of resolveSpyOrder that rolls it. */
+function theTurnsFigures(line: RegExp): [string, string] {
+  const found = line.exec(THE_SPY_ORDER);
+  if (!found) throw new Error(`the Spy order's line ${String(line)} is not in the engine`);
+  return [percent(found[1]), percent(found[2])];
+}
+const [onAProvinceBase, onAProvinceRise] = theTurnsFigures(
+  /\((0\.\d+) \+ effStat\(turnContext, c, 'spy'\) \* (0\.\d+) \+ spyBonus - cipherPenalty\) \* 100/,
+);
+const [onAHeroBase, onAHeroRise] = theTurnsFigures(/\((0\.\d+) \+ (0\.\d+) \* _mySpy \+ spyBonus \+/);
+
+test("the turn's figures as this test reads them", () => {
+  expect([onAProvinceBase, onAProvinceRise, onAHeroBase, onAHeroRise]).toEqual(['20', '20', '25', '10']);
+});
+
+test("the full rulebook: a Spy on a province and a Spy on a hero, each at the turn's figure, and the realm's discoveries", () => {
+  // the Spy skill's row
+  expect(FULL).toContain(`A Spy on a province succeeds at ${onAProvinceBase}% + ${onAProvinceRise}% per level`);
+  expect(FULL).toContain(`a Spy on a hero at ${onAHeroBase}% + ${onAHeroRise}% per level (5–95%)`);
+  expect(FULL).toContain("Your realm's spying discoveries add to either. It costs no gold.");
+  // the orders' list
+  expect(FULL).toContain(
+    `On a province, success is ${onAProvinceBase}% + ${onAProvinceRise}% per Spy level; on a hero, ${onAHeroBase}% + ${onAHeroRise}% per Spy level`,
+  );
+  // what a Spy reveals
+  expect(FULL).toContain(
+    `it succeeds at ${onAHeroBase}% + ${onAHeroRise}% per Spy level, and your realm's spying discoveries add to it`,
+  );
+  // no line gives a Spy on a hero the province's figure
+  expect(FULL).not.toContain('Success is 20% + 20% per Spy level');
+});
+
+test("the short rulebook: the Spy skill's row gives both figures", () => {
+  expect(INTRO).toContain(
+    `Spy orders succeed more (on a province ${onAProvinceBase}% + ${onAProvinceRise}% per level, on a hero ${onAHeroBase}% + ${onAHeroRise}%)`,
+  );
+});

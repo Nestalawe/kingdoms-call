@@ -8,7 +8,7 @@ import { THE_SEA_SHARE_THE_GM_PICKS } from '../../../content/the-worlds-making-i
 // measured over 20 worlds per rung it averaged ~33% and ranged 18–50% on the same settings. The
 // share is now EXACT (rounded to a province): the same clustered fill lays out coherent seas, then
 // coasts are grown or shrunk until the count matches. Home cells and their tailored rings are never
-// touched, so every home guarantee (≤2 sea neighbours, a poor and a prosperous land, a sea for a
+// touched, so every home guarantee (≤2 sea neighbours (3 in a world of 60% sea or more, 4 from 70%), a poor and a prosperous land, a sea for a
 // naval king) holds at any share.
 export const SEA_PCT_MIN = THE_SEA_SHARE_THE_GM_PICKS.theLeast,
   SEA_PCT_MAX = THE_SEA_SHARE_THE_GM_PICKS.theMost,

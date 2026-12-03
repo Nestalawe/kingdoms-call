@@ -88,6 +88,7 @@ import {
   rawSkillLvl,
   skillsUnseenP,
   theHireListsWordsForAHerosPriceAndWage,
+  whatMakesHisSpyCertain,
   type AHeroAsTheOrderFormReadsHim,
 } from './the-order-forms-ledger-practice-note-order-list-and-magic-levels-on-the-orders-handed-them.ts';
 import type { TheReportAsTheMapDrawsIt } from './map.ts';
@@ -998,16 +999,18 @@ export function buildTargetField(c: AHeroAsTheTargetFieldsReadHim, ph: number, s
       // 25% +10% per Spy level — so a hired hero's card read "~25%" and gave away that he has no Spy
       // training. Drop the figure until he has joined; the note below carries the formula.
       const _spHide = skillsUnseenP(c);
+      // R-167: a Master Spy or the Crystal Orb makes a Spy on a hero certain, as on a province (the report's own figure)
+      const _spSure = whatMakesHisSpyCertain(c);
       const opts = foes.map(
         (x) =>
-          kcHtml`<option value="char:${x.id}"${realmOptStyleP(x.player, report)} ${target === `char:${String(x.id)}` ? 'selected' : ''}>Spy on ${x.name}${x.isKing ? ' 👑 (king)' : ''}${x.isWandering ? ' (wandering)' : x.player != null ? ` ⚔ (${String(realmNameP(x.player, report))})` : ''}${_spHide ? ' — learns their skills, items and army' : ` — ~${String(charPct)}% to learn their skills, items and army`}</option>`,
+          kcHtml`<option value="char:${x.id}"${realmOptStyleP(x.player, report)} ${target === `char:${String(x.id)}` ? 'selected' : ''}>Spy on ${x.name}${x.isKing ? ' 👑 (king)' : ''}${x.isWandering ? ' (wandering)' : x.player != null ? ` ⚔ (${String(realmNameP(x.player, report))})` : ''}${_spHide ? ' — learns their skills, items and army' : _spSure ? ' — certain to learn their skills, items and army' : ` — ~${String(charPct)}% to learn their skills, items and army`}</option>`,
       );
       return kcHtml`<select id="po-target-${c.id}-${ph}" onchange="rebuildTargetWrap(${kcArg(String(c.id))},${kcArg(ph)})"><option value="" ${!target ? 'selected' : ''}>Spy on the province (${here ? here.name : 'here'})</option>${opts}</select>
         ${
           _spHide
             ? kcHtml`<div style="font-size:.72rem;color:var(--stone);margin-top:3px">Success: 25% +10% per Spy level — ${unseenSuffixP(c)}.</div>`
             : inWords(itOrElse(target, '')).startsWith('char:')
-              ? kcHtml`<div style="font-size:.72rem;color:var(--stone);margin-top:3px">Success: <strong>${charPct}%</strong> (25% +10% per Spy level) — reveals every skill level, magic item and army unit. Win or lose, you may be <strong>caught</strong>: 20% +10% per level of their Spy, −10% per level of yours, +15% in their realm's land, −15% in yours. A caught spy is brought to a personal fight unless the target's Encounter Plan is set to Refuse — put <strong>Flee</strong> at the head of your plan if you would rather not fight.</div>`
+              ? kcHtml`<div style="font-size:.72rem;color:var(--stone);margin-top:3px">${_spSure ? kcHtml`Success is <strong>certain</strong> — ${_spSure} never fails` : kcHtml`Success: <strong>${charPct}%</strong> (25% +10% per Spy level)`} — reveals every skill level, magic item and army unit. Win or lose, you may be <strong>caught</strong>: 20% +10% per level of their Spy, −10% per level of yours, +15% in their realm's land, −15% in yours. A caught spy is brought to a personal fight unless the target's Encounter Plan is set to Refuse — put <strong>Flee</strong> at the head of your plan if you would rather not fight.</div>`
               : orderChanceNote(c, 'Spy', ph)
         }`;
     }
@@ -1385,7 +1388,7 @@ export function buildTargetField(c: AHeroAsTheTargetFieldsReadHim, ph: number, s
           theAlignmentARealmReadsAs(report.kingdom?.alignment),
         )
       )
-        return kcHtml`<input id="po-target-${c.id}-${ph}" type="text" value="" placeholder="Only Pagan realms keep the old rites" disabled>`;
+        return kcHtml`<input id="po-target-${c.id}-${ph}" type="text" value="" placeholder="Only ${ALIGNMENT_ABILITIES['perform-rite'].alignment} realms keep the old rites" disabled>`;
       const loc = predictedLocation(c.id, ph);
       const pd = loc ? report.provinceOrderData?.[String(loc.id)] : null;
       const site = (pd?.features ?? []).find((f) => f.ritualSite);
