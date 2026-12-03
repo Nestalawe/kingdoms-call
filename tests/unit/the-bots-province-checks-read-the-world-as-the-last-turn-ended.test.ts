@@ -42,13 +42,17 @@ describe("the bots' province checks read the world as the last turn ended", () =
     beside.tax = 2;
     beside['armyTypes'] = ['Men-at-Arms'];
     keepTheWorldTheComputerRealmsPlanFrom(G, playerView);
-    b.own(beside, 1); // after the last turn ended: the realm's view still shows it unheld
+    // after the last turn ended: the realm's view still shows the middle its own and the province beside it unheld
+    b.own(b.X, 1);
+    b.own(beside, 1);
     beside.tax = 5;
     beside['armyTypes'] = ['Archers'];
+    beside.terrain = 'hills';
     const belief = botBelief(G, 0, G.world.provinces[beside.id]);
     expect(belief?.owner, 'the holder').toBeNull();
     expect(belief?.tax, 'the wealth').toBe(2);
     expect(belief?.armyTypes, 'the levies').toEqual(['Men-at-Arms']);
+    expect(belief?.terrain, 'the land').toBe('plain');
     expect(botMapAsKnown(G, 0)[beside.id]?.owner, 'the holder on its map').toBeNull();
   });
 
@@ -64,14 +68,15 @@ describe("the bots' province checks read the world as the last turn ended", () =
     expect(botMapAsKnown(G, 0)[outer.id], 'its map').toEqual({ terrain: 'forest', owner: 2 });
   });
 
-  test('a province it remembers, a feature it discovered and the graves it knows of, as the view gives them', () => {
+  test('a province it remembers or visited, a feature it discovered and the graves it knows of, as the view gives them', () => {
     const { b, G, farOff, me } = stage();
     const feature = { name: 'The Old Barrow', cleared: false, discoveredBy: [] as number[] };
     b.X['features'] = [feature];
     keepTheWorldTheComputerRealmsPlanFrom(G, playerView);
-    // after the last turn ended: a memory of the far province, the barrow found and graves learned of
+    // after the last turn ended: a memory of the far province, a visit there, the barrow found and graves learned of
     me['_provMemory'] = { [String(farOff.id)]: { turn: 10, terrain: 'plain', owner: 1, tax: 3, armyTypes: [] } };
     feature.discoveredBy.push(0);
+    farOff['visitedBy'] = [0];
     me['_graveIntel'] = { [String(farOff.id)]: { turn: 10 } };
     expect(botBelief(G, 0, G.world.provinces[farOff.id]), 'the far province, unknown to it').toBeNull();
     expect(botMapAsKnown(G, 0)[farOff.id], 'the far province on its map').toEqual({ terrain: null, owner: undefined });
