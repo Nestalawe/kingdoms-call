@@ -241,6 +241,30 @@ describe('how sure a figure is: one measure, from the resampling that judges it'
     expect(theWordsAndTheOneInN(pagan.howSure).oneIn).toBeGreaterThanOrEqual(100);
   });
 
+  /** The league with only the seven alignments' win shares, both modes together: the moved Pagan share and their
+   *  average are the only figures that differ, so they are the only ones with a chance to agree with or not; every other
+   *  figure is the same on both sides and prints none. A seventh of the resampling, so the sweep is quick under load. */
+  const theWinSharesOnly = (results: readonly ALeagueGamesResult[]): ALeagueGamesResult[] =>
+    results.map((r) => {
+      const only = (s: Stats): Stats =>
+        Object.fromEntries(Object.entries(s).filter(([key]) => key.startsWith(`${WON} | by alignment: `)));
+      return { ...r, stats: { old: only(r.stats.old), new: only(r.stats.new) } };
+    });
+
+  test('the slimmed league judges the moved share and the average as the whole league does', () => {
+    for (const [a, b] of [
+      [5, 0],
+      [0, 5],
+      [8, 1],
+    ] as const) {
+      const whole = theLeaguesReport(aLeagueWithOneFigureMoved(PAGANS_WIN, a, b)).figures;
+      const slim = theLeaguesReport(theWinSharesOnly(aLeagueWithOneFigureMoved(PAGANS_WIN, a, b))).figures;
+      for (const alignment of ['Pagan', THE_ALIGNMENTS_AVERAGE])
+        expect(theFigure(slim, WON, alignment, 'both modes')).toEqual(theFigure(whole, WON, alignment, 'both modes'));
+      expect(theFiguresWhoseTwoMeasuresDisagree(whole)).toEqual([]);
+    }
+  });
+
   test('every figure of every split of a win share, up or down, agrees: its words and its chance from the same resampled deals', () => {
     const disagree: string[] = [];
     // the new version ahead (a deals its own) and, mirrored, the old one ahead (b deals): both tails are read
@@ -252,7 +276,7 @@ describe('how sure a figure is: one measure, from the resampling that judges it'
         ] as const)
           disagree.push(
             ...theFiguresWhoseTwoMeasuresDisagree(
-              theLeaguesReport(aLeagueWithOneFigureMoved(PAGANS_WIN, a, b)).figures,
+              theLeaguesReport(theWinSharesOnly(aLeagueWithOneFigureMoved(PAGANS_WIN, a, b))).figures,
             ),
           );
     expect(disagree).toEqual([]);
