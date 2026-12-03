@@ -39,7 +39,8 @@ redesign. Its plan (27 November) is in B-17a's pull request, #868; its decisions
 - **How the competence bar judges a share, and a win share on its list:** a maintainer's answer of 3 December, in
   [the requirements](../explorations/the-bots-improvement-machinery-its-intent-its-outcome-and-its-requirements.md#bot-l-a-bot-per-seat-and-the-league)
   (A1, BOT-L4, BOT-W5), built by B-17ba. The Good realms' win share (KD-597) isn't listed until a league fails it
-  clearly, and the league's answer keeps its raised bar as #975 built it (a maintainer's answers of 3 December).
+  clearly, and the league's answer keeps its raised bar as #975 built it, with no figure printed beside
+  "under 1 in 2,000" (a maintainer's answers of 3 December).
 - **A spell cast with no hero named is aimed at its caster** from #895, right after Run A, so Run A's figures show
   the bots' spells on themselves starting to work.
 - **A computer realm a human realm declares war on** bears a grudge against that realm from the next turn: it offers
@@ -78,7 +79,8 @@ realms' turns (B-17al) and play a realm (B-17am). Their rows are in
 ## After Runs C and D
 
 In Later's [ground for the redesign](the-later-group-what-serves-a-later-outcome-or-waits.md#the-ground-for-the-redesign),
-after the tranche, as a maintainer answered on 2 December. BOT-V1's scoping comes first; its rows are not written yet.
+after the tranche, as a maintainer answered on 2 December. BOT-V1's scoping, [the top's group 1](README.md#1-bot-v1s-scoping),
+comes first; its rows are not written yet.
 Whether Claude's turn tool should seat a realm's bot by a weights file is asked of the maintainers, not decided.
 
 | Id | What | Impact | Outcome | Size | Maintainer ✓ | Status | PR | Why here |
