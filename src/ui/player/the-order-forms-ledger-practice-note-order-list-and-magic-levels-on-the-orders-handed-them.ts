@@ -637,12 +637,6 @@ export function theTreasuryLedgerOnTheseOrders(
   };
 }
 
-// (from order-chances.ts)
-// ── ORDER SUCCESS CHANCE ────
-// Quotes the odds the engine will roll for an order, from the `orderChance` block the GM ships (its
-// own formulas, computed from the same effective skills the turn resolves with). Where a factor
-// cannot be known at order time — an enemy's counter-espionage, whether a vault is guarded, who
-// ends up practising alongside — the note says so instead of pretending the number is final.
 /** How much harder Cipher Scripts makes a rival's Spy on its realm's land, in percent: its row's share, which the turn
  *  takes off the spy's chance (R-167). */
 const THE_SHARE_CIPHER_SCRIPTS_TAKES_OFF_A_RIVALS_SPY = Math.round(
@@ -654,6 +648,12 @@ export function whatMakesHisSpyCertain(c: AHeroAsTheOrderFormReadsHim | null | u
   const o = c?.orderChance?.spy;
   return o?.auto ? (o.autoWhy ?? '') || 'your craft' : null;
 }
+// (from order-chances.ts)
+// ── ORDER SUCCESS CHANCE ────
+// Quotes the odds the engine will roll for an order, from the `orderChance` block the GM ships (its
+// own formulas, computed from the same effective skills the turn resolves with). Where a factor
+// cannot be known at order time — an enemy's counter-espionage, whether a vault is guarded, who
+// ends up practising alongside — the note says so instead of pretending the number is final.
 export function chanceLine(txt: unknown, tone?: string): KcSafeHtml {
   const col = tone === 'bad' ? 'var(--crimson)' : tone === 'sure' ? '#2d6a2d' : 'var(--forest)';
   return kcHtml`<div style="font-size:.72rem;color:${col};margin-top:2px">🎲 ${txt}</div>`;
