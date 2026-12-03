@@ -73,11 +73,13 @@ figures. Its rows are in [the finished list](finished-steps-the-new-items-b-nn-p
 [The top's group 1](README.md#1-b-17-runs-c-and-d), as a maintainer placed them on 2 December. Run C (the loop) is
 done, and so is Run D's work by day: the hunting rumours' lair rating (#968), the bar's "clearly" (#970), the tool
 that shows a realm's turn (B-17aj), its check and play of an orders file (B-17ak1), its recording (B-17ak2), the
-league's outside seats (B-17ai) and the league report's one measure of how sure (#975). Left: B-17al and B-17am, by
-hand with a maintainer.
+league's outside seats (B-17ai), the league report's one measure of how sure (#975), and each tool in its own folder
+with a README, the matrix and Claude's tools no longer using each other (B-17bb, which a maintainer asked for on the
+evening of 3 December, as he did B-17bc). Left: B-17bc next, then B-17al and B-17am, by hand with a maintainer.
 
 | Id | What | Impact | Outcome | Size | Maintainer ✓ | Status | PR | Why here |
 |---|---|---|---|---|---|---|---|---|
+| B-17bc | The engine paths follow what the matrix loads: Claude's tools, the league and the tuning tool leave the list, so a change to them no longer plays the balance matrix. A tool | The maintainers: a change to a research tool or to Claude's tools gets no balance run it doesn't need | The ground for the redesign | Small | – | ⬜ | | Next, after B-17bb (a maintainer's ask of the evening of 3 December): the tools' folders make the list's lines clear |
 | B-17al | The skill that reviews the bots' turns (BOT-C3, C8): findings become proposals a maintainer accepts, then rows. By hand, in a session with a maintainer | The maintainers: the bots' poor moves found, each with its game, turn and realm | The ground for the redesign | Small | – | ⬜ | | By hand, after B-17ai: it reads turns through B-17ak1's tool |
 | B-17am | The skill that plays a realm (BOT-C4, C7): it states its size first and stops at the maintainer's limit. By hand, in a session with a maintainer | The maintainers: realms played by Claude, recorded for the league | The ground for the redesign | Small | – | ⬜ | | By hand, after B-17al |
 

@@ -72,8 +72,8 @@ B-17 is a group ([its heading and its rows](the-b-17-group-the-bots-improvement-
 Its Run B is done too: its rows are in [the finished list](finished-steps-the-new-items-b-nn-part-2.md#b-17-continued).
 Its Run C (the loop) is done, and so is Run D's work by day ([B-17's file](the-b-17-group-the-bots-improvement-machinery.md#runs-c-and-d-and-the-work-by-hand-next-before-the-rulings)):
 the hunting rumours' lair rating (#968), the bar's "clearly" (#970), Claude's turn tool (B-17aj, B-17ak1 and B-17ak2),
-the league's outside seats (B-17ai) and the league report's one measure of how sure (#975). Left: B-17al and B-17am,
-by hand with a maintainer.
+the league's outside seats (B-17ai), the league report's one measure of how sure (#975) and the tools' folders
+(B-17bb). Left: B-17bc, then B-17al and B-17am by hand with a maintainer.
 
 **Why here** (a maintainer's answer of 2 December): the machinery is finished end to end before the rulings and the
 known defects, so that a bot change gets a verdict on the same seeds before the bots are changed further. The known

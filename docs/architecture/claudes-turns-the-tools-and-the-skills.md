@@ -148,8 +148,9 @@ longer fits the game, and a new hash would hide it.
   3's orders taken out the replay ends on another hash, so the replay is sending the recorded orders, not the
   scripted ones; that a hero renamed in it is reported as a misfit; and that it is written out again byte for byte. It was made on a Mac; CI replays it on Linux, so the replay is the same on two machines.
 - **The hash moves with play.** An engine change that changes any seeded game changes the replay's end too, as it
-  changes the matrix's baselines: `npm run balance:update` rewrites it with them (it runs `--replay` on the committed
-  recording with `--update`), and the PR commits it. The orders are never rewritten.
+  changes the matrix's baselines: `npm run balance:update` rewrites it with them (after the baselines, it runs
+  `npm run claude-turn:update`, `--replay` on the committed recording with `--update`), and the PR commits it. The
+  orders are never rewritten.
 - **Its time here:** under a second to replay the six turns; a few seconds for a command that records and boots the
   form.
 - **Its code:** the recording and its replay are

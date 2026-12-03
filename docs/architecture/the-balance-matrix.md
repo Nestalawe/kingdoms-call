@@ -103,14 +103,14 @@ takes about 40 s on 14 cores (20 s for the page's games, 17 s for every realm's 
 - When a change is meant to change play, or a realm's report, `npm run balance:update` rewrites the baselines (both
   sets, and both sets of `reports.json`); commit them with it.
 - **In CI** (the `balance-part` and `balance` jobs in `ci.yml`, P1-02b; `ci` needs both). Each job's first step,
-  `tools/balance/engine-paths.ts`, runs in plain Node before `npm ci`. It compares the commit with the one before: a
-  pull request's base, or, in `deploy.yml`'s run on `main`, the commit before the push. If no **engine path** changed,
-  the job ends there, in seconds. The engine paths are the GM portal and every script its page loads, the data file,
-  `tools/balance/`, `tests/balance/`, the helpers in `lib/` that the balance code imports, and the tools the matrix
+  `tools/balance/engine-paths.ts`, runs in plain Node before `npm ci`. It compares the commit with a pull request's
+  base, or, in `deploy.yml`'s run on `main`, with the commit before the push. If no **engine path** changed, the job ends
+  there. The engine paths are the GM portal and every script its page loads, the data file, `tools/balance/` with the
+  games' library, the league and the tuning tool, `tests/balance/`, the helpers in `lib/` they import, and the tools the matrix
   runs on (`package-lock.json`, `.nvmrc`: a jsdom or Node bump can change the games). The helpers include those the
   helpers import (the every-realm half loads the engine through `lib/engine.ts`). The runner refuses to
   play if its page loads a file that isn't on the list. Otherwise three `balance-part` jobs side by side each play a
-  third of set A, one game per core, on the page and for every realm's report (`npm run balance -- --shard 2/3 --out
+  third of set A on the page and for every realm's report (`npm run balance -- --shard 2/3 --out
   FILE`; part 1 plays the required scenarios too), and judge nothing; the `balance` job joins them (`--join DIR`,
   `tools/balance/parts.ts`) and judges them as one run, with every check above, so it fails if any game differs from
   the committed baseline: commit the new baseline with a change that is meant to change play. A joined run's `--out`

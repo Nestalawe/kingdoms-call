@@ -100,7 +100,8 @@ perception shows in every realm, not only the scripted one. It isn't part of `np
 CI plays it, in three `balance-part` jobs side by side that the `balance` job joins and judges as one run
 (`tools/balance/parts.ts`), when a pull request or a merge changes an engine path
 (`tools/balance/engine-paths.ts`: the files in `src/` that the GM portal's page is built from, the pages' templates,
-`public/`, the build itself and its page list, the balance code and baselines, the test helpers it boots the page with, and `package-lock.json` and `.nvmrc`, since a jsdom or Node
+`public/`, the build itself and its page list, the balance code (with the games' library, the league and the tuning
+tool) and baselines, the test helpers it boots the page with, and `package-lock.json` and `.nvmrc`, since a jsdom or Node
 bump can change the games), and fails if any game differs from the committed baseline.
 A pull request labelled `refactor-only` fails if it changes the baseline at all. On a pull request the job also
 makes the **balance report** (`tools/balance/report.ts`, P1-03a): the class of change (no change, wording only, writes only, a
