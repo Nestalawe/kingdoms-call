@@ -259,7 +259,7 @@ test('ritual sites: only where a Pagan realm plays, in most wild provinces, none
   expect(pass).toHaveLength(1);
   expect(making(pass[0] ?? '')).not.toMatch(/ritual/i);
   expect(FULL).toContain(
-    "Ritual sites stand only in a world where a Pagan realm plays. There, most wild (Creature or Monster) land provinces hold one, where both rites can be performed: every one made wild when the world is laid out, but none made wild later to give a Druidic or Evil king his starting neighbour or his wild country near home (a Pagan king's own wild neighbour always holds one);",
+    "Ritual sites stand only in a world where a Pagan realm plays. There, most wild (Creature or Monster) land provinces hold one, where both rites can be performed: every one made wild when the world is laid out, but none is added to those made wild later to give a Druidic or Evil king his starting neighbour or his wild country near home (a Pagan king's own wild neighbour always holds one);",
   );
   expect(FULL).not.toContain('Every wild (Creature or Monster) land province holds a ritual site');
 });
