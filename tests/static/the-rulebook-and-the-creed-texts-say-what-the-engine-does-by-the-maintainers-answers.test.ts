@@ -13,6 +13,7 @@ import path from 'node:path';
 import { expect, test } from 'vitest';
 import { ALIGNMENT_ABILITIES } from '../../src/content/alignment-abilities-their-keys-names-numbers-and-words.ts';
 import { KC_THE_SHARE_OF_HIS_TITLE_MERIT_A_FALLEN_HERO_KEEPS } from '../../src/content/kingdoms-call-data.ts';
+import { MINOR_TITLES } from '../../src/content/the-minor-titles-their-keys-names-perks-requirements-and-how-each-holder-is-found.ts';
 import {
   EACH_HOMES_RING_AND_THE_SEAS_FILL,
   THE_SEA_SHARE_THE_GM_PICKS,
@@ -183,4 +184,17 @@ test("answer 95, the Loremaster's copy: one discovery a rival he has met made th
     'the Loremaster lists every discovery each rival holds, and his scholars copy one, drawn at random, that a rival you have met made that turn;',
   );
   expect(FULL).not.toContain('lets you copy one made that turn');
+});
+
+test('answer 95, the Naturalist and the Beastmaster: one perk, so a hero who holds both lifts his beasts once', () => {
+  const theTwo = MINOR_TITLES.filter((t) => t.key === 'naturalist' || t.key === 'beastmaster').map((t) =>
+    'theCompaniesItsHolderLeadsFightStronger' in t ? t.theCompaniesItsHolderLeadsFightStronger : undefined,
+  );
+  expect(theTwo.map((perk) => [perk?.thePerk, perk?.by])).toEqual([
+    ['naturalist or beastmaster', 1.05],
+    ['naturalist or beastmaster', 1.05],
+  ]);
+  expect(FULL).toContain(
+    'The Naturalist and The Beastmaster give one perk between them: a character who holds both leads his Creature and Monster units at +5%, not +10%.',
+  );
 });
