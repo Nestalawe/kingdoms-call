@@ -18,6 +18,7 @@ import { MINOR_TITLES } from '../../src/content/the-minor-titles-their-keys-name
 import {
   EACH_HOMES_RING_AND_THE_SEAS_FILL,
   THE_SEA_SHARE_THE_GM_PICKS,
+  THE_SEAS_BY_KIND,
 } from '../../src/content/the-worlds-making-its-numbers-by-stage-the-sea-the-capitals-the-taxes-the-lairs-the-seas-the-homes-and-the-heroes.ts';
 import {
   ALIGNMENTS_P,
@@ -40,6 +41,7 @@ const stripTags = (s: string) => {
     t = u;
   }
 };
+const INTRO = stripTags(readPage('kingdoms-call-rules-intro.html')).replace(/\s+/g, ' ');
 const FULL = stripTags(readPage('kingdoms-call-rules.html')).replace(/\s+/g, ' ');
 const source = (file: string) => fs.readFileSync(path.join(ROOT, file), 'utf8');
 /** One alignment's creed text, from the line of its source file that starts with the alignment's key. */
@@ -281,4 +283,21 @@ test("the map's line names every creed's starting wild neighbour: the Pagan's, t
   );
   expect(theCreeds).toEqual(['Druidic', 'Pagan', 'Evil']);
   expect(FULL).toContain('(the Pagan, Druidic or Evil starting neighbour, where one is placed)');
+});
+
+test("answer 89 elsewhere: the short rulebook's sea tax, R-018 and the two comments on the seas a home borders", () => {
+  const { thePoorWatersTax, thePrimalSeasTax } = THE_SEAS_BY_KIND;
+  const band = (b: { theLeast: number; theMost: number }) => `${String(b.theLeast)}–${String(b.theMost)}`;
+  expect(
+    source('src/engine/world/the-worlds-making/s06-the-seas-by-kind-primal-poor-waters-and-open-water.ts'),
+  ).toContain('(no armies, tax 1)');
+  expect(INTRO).toContain(
+    `Owned seas pay too: 1 for open water, ${band(thePoorWatersTax)} for whale and shark waters, ${band(thePrimalSeasTax)} for the sea-monsters' waters.`,
+  );
+  const theMore = '3 in a world of 60% sea or more, 4 from 70%';
+  expect(source('docs/rulings/R-018-world-generation-guarantees.md')).toContain(`at most 2 sea (${theMore})`);
+  expect(source('src/ui/gm/turn-zero.ts')).toContain(`<=2 sea (${theMore})`);
+  expect(
+    source('src/engine/world/the-worlds-making/the-sea-share-the-gm-picks-from-the-least-to-the-most.ts'),
+  ).toContain(`≤2 sea neighbours (${theMore})`);
 });

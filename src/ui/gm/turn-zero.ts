@@ -126,7 +126,7 @@ export async function runTurn0() {
   // Every rung is the SMALLEST grid on which generateNewGame's own Phase-1 placement reliably meets
   // its KING_MIN_SPACING=4 floor (>=3 neutral hexes between every pair of capitals) — measured, not
   // guessed: 800 placement runs per grid, every rung at 100%, and 25 full live generations per rung
-  // with every world-gen invariant re-checked (22 legendary lairs, <=2 sea and <=1 primal on a home
+  // with every world-gen invariant re-checked (22 legendary lairs, <=2 sea (3 in a world of 60% sea or more, 4 from 70%) and <=1 primal on a home
   // ring, poor + prosperous + own-race neighbours, naval king's sea). Grids one step smaller were
   // rejected for measured spacing failures, e.g. 8p 16x9 (0.4% of worlds) and 6p 13x8 (0.25%). 9
   // and 10 realms share 16x11 because the floor needs 9 eligible rows (rows-2), so rows<11 cannot
