@@ -72,9 +72,8 @@ takes about 40 s on 14 cores (20 s for the page's games, 17 s for every realm's 
   the bar raised for their number. `balance/baseline/noise.json` is the same matrix on other seeds, set B. On made-up
   unrelated games (`unit/balance-paired.test.ts`) the rule must call a zero or tiny difference no change, find a real
   one, and measure their spread as it is worked out by hand; never on the committed games, whose answer hangs on luck.
-- **Every realm's report** (`tools/balance/every-realm.ts`, P1-12a1; P1-12's Decision 1): the matrix hashes only the
-  scripted realm's report, so a bot realm's report, and so most of what perception does, was never compared. The second
-  half plays the same games again in the engine's bare `vm` (`lib/engine.ts`, one worker process per core), each the
+- **Every realm's report** (`tools/balance/every-realm.ts`, P1-12a1; P1-12's Decision 1): beside the scripted realm's
+  report the page hashes, the second half plays the same games again in the engine's bare `vm` (`lib/engine.ts`, one worker process per core), each the
   matrix's own game (the set-up, seed, scripted orders and the shell's work around a turn: `lib/matrix-game.ts`), with
   a report for every realm every turn, bots' too (`lib/scenario-in-the-vm.ts`'s `reportEveryRealm`: built from copies
   of the slot rows, after the turn is saved). It checks that each turn's saved state hashes as the page's did (the
@@ -107,13 +106,10 @@ takes about 40 s on 14 cores (20 s for the page's games, 17 s for every realm's 
   base, or, in `deploy.yml`'s run on `main`, with the commit before the push. If no **engine path** changed, the job ends
   there. The engine paths are what the matrix loads, and only that (a maintainer's decision of 3 December 2026): the GM
   portal and every script its page loads, the data file, `tools/balance/` with the games' library, `tests/balance/`,
-  the helpers in `lib/` the matrix loads, and the tools it runs on (`package-lock.json`, `.nvmrc`: a jsdom or Node bump
-  can change the games). `tests/static/harness.test.ts` walks the imports from the matrix's entry points (its two
-  commands, the workers they start and the named scenarios), through the libraries and the helpers, a side-effect
-  import too, and is red when a file they load is off the list, or when a tool or helper is on it that the matrix
-  never reaches. The league, the tuning tool and Claude's tools run only by hand, so a change to them alone plays no
-  matrix. The committed recording in `tests/balance/recordings/` is Claude's tools', not the matrix's, but stays an
-  engine path with its folder. The runner refuses to
+  the helpers in `lib/` it loads, and the tools it runs on (`package-lock.json`, `.nvmrc`: a jsdom or Node bump can
+  change the games). `tests/static/harness.test.ts` walks every import from the matrix's commands, workers and
+  scenarios, and is red on a file loaded but off the list, or listed but never reached. A change to the league, the
+  tuning tool or Claude's tools alone plays no matrix. The runner refuses to
   play if its page loads a file that isn't on the list. Otherwise three `balance-part` jobs side by side each play a
   third of set A on the page and for every realm's report (`npm run balance -- --shard 2/3 --out
   FILE`; part 1 plays the required scenarios too), and judge nothing; the `balance` job joins them (`--join DIR`,
@@ -264,9 +260,8 @@ overlay's schema), as plain data. The vm half (`every-realm.ts`) hands them to e
 (`play.ts`) puts them on the GM page under `THE_NAME_THE_LEAGUE_HANDS_THE_PAGE_THE_SEATS_UNDER`
 (`src/ui/gm/the-name-the-league-hands-the-page-the-seats-under.ts`), and the turn's shell hands them on, as plain data
 only. Before it reads the save, `resolveTurn` refuses a seat whose file lacks a weight, holds a name the newest weights
-file lacks or a number that isn't finite, or whose overlay isn't under an alignment's name. So an older weights file
-that no longer fits the newest version's names is refused: the league compares files that fit the version it runs, and
-filling in or carrying over an older file is B-17ad3's. Given seats, a bot realm that plans with none stops the turn. A read outside any realm's plan takes the
+file lacks or a number that isn't finite, or whose overlay isn't under an alignment's name (filling in or carrying
+over an older file is B-17ad3's). Given seats, a bot realm that plans with none stops the turn. A read outside any realm's plan takes the
 newest weights, and so does the game's set-up (the league deals the alignments itself); the lair rating the hunting
 rumours save is the rule's own, never a weight. Nothing is saved (A3); a live game
 hands no seats (A15).
