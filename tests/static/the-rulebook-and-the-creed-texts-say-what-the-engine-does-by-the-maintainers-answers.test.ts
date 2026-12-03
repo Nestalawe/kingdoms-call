@@ -153,3 +153,15 @@ test("answer 95: the Grand Marshal and the Sea Lord: the winner gains the loser'
   );
   expect(FULL).not.toContain('−1 for every one of their own lost');
 });
+
+test('answer 95, the Archmage: every item in use that raises a magic school counts, of any tier', () => {
+  const measure = source(
+    'src/engine/rules-on-plain-values/the-merit-a-hero-or-the-figure-a-realm-holds-an-imperial-title-by-as-its-row-measures-it.ts',
+  );
+  expect(measure).toContain("case 'his levels in the magic schools and the items he uses that raise one':");
+  expect(measure).toContain('him.theItemsHeUsesThatRaiseAMagicSchool()');
+  expect(FULL).toContain(
+    'Most total magic-school levels, plus one point for every item in use that raises a magic school, of any tier.',
+  );
+  expect(FULL).not.toContain('plus legendary casting items');
+});
