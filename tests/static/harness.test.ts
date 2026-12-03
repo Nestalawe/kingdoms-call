@@ -59,8 +59,9 @@
 // `balance-report.yml` posts it without checking out or running the pull request's code (only the default branch's or
 // the base commit's script, with values from the event as environment only); the engine paths are the files in `src/`
 // the GM portal's page is built from and the pages' templates (exactly those), `public/`, the build and its page list,
-// the balance code and baselines, the helpers it imports, `package-lock.json` and `.nvmrc`, and the runner uses the
-// same list and builds first (P1-02b, P1-05); both runners build `site/` before any test, `site/` is git-ignored and
+// the baselines and every module the matrix loads (walked from its entry points, through the libraries and helpers),
+// none that only Claude's tools, the league or the tuning tool use, `package-lock.json` and `.nvmrc`, and the runner
+// uses the same list and builds first (P1-02b, P1-05); both runners build `site/` before any test, `site/` is git-ignored and
 // nothing in it is tracked, every CI job that tests builds before testing, and the deploy and staging build `site/` in
 // a `build` job of their own (P1-05, P1-09d, P1-06a): it installs with `npm ci --ignore-scripts`, builds, keeps the
 // previous deploy's files (P1-06b: `tools/deploy/keep-the-previous-deploys-files.ts`, right after the build and right
