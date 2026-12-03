@@ -131,3 +131,15 @@ test("answer 92: a Divine realm's Rest heals ×1.5, 45% of the maximum, in the r
   expect(join).toContain('Heroes heal half as much again resting.');
   expect(join).not.toContain('twice as fast');
 });
+
+test('answer 94 (R-196): Garreth is sure of the skill of the creed he was first dealt, before he is made Neutral', () => {
+  const making = source(
+    'src/engine/world/the-worlds-making/s16-every-neutral-province-gets-its-guard-hero-and-garreth-his-province.ts',
+  );
+  const theSureSkill = making.indexOf('theSkillAWandererOfTheAlignmentIsSureOf(wAlign)');
+  const hisCreed = making.indexOf('if (_isGarreth) wAlign = GARRETH_THE_INDEPENDENT.theCreedHeIsMadeOf;');
+  expect(theSureSkill > 0 && hisCreed > 0, "both lines are in the neutral heroes' making").toBe(true);
+  expect(theSureSkill < hisCreed, 'the sure skill is dealt by the creed drawn, before Garreth is made Neutral').toBe(
+    true,
+  );
+});
