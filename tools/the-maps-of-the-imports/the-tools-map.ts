@@ -111,6 +111,51 @@ export function theToolsWithoutAFolderOrAReadme(root = ROOT): string[] {
     });
 }
 
+/** The folders a README's line names by their links (`[\`name/\`](../name/README.md)`), from `start` to the next blank
+ *  line, sorted; null when the README has no such line. */
+function theFoldersALineLinks(readme: string, start: string): string[] | null {
+  const at = readme.indexOf(start);
+  if (at < 0) return null;
+  const rest = readme.slice(at + start.length);
+  const line = rest.slice(
+    0,
+    ['\n- ', '\n\n']
+      .map((end) => rest.indexOf(end))
+      .filter((i) => i >= 0)
+      .sort((a, b) => a - b)[0],
+  );
+  return [...line.matchAll(/\[`([\w-]+)\/`\]\(\.\.\/([\w-]+)\/README\.md\)/g)]
+    .filter((m) => m[1] === m[2])
+    .map((m) => m[1] ?? '')
+    .sort();
+}
+
+/** Each folder whose README's "It uses:" or "Used by:" line names other tools than the graph gives it: what a folder
+ *  uses, and the folders that use it. */
+export function theReadmesThatDifferFromTheMap(graph: TheToolsGraph, root = ROOT): string[] {
+  return Object.keys(graph).flatMap((folder) => {
+    const file = path.join(root, 'tools', folder, 'README.md');
+    if (!fs.existsSync(file)) return [];
+    const readme = fs.readFileSync(file, 'utf8');
+    const uses = graph[folder] ?? [];
+    const usedBy = Object.keys(graph)
+      .filter((other) => (graph[other] ?? []).includes(folder))
+      .sort();
+    const problems: string[] = [];
+    const said = theFoldersALineLinks(readme, '- It uses:');
+    if (said?.join() !== uses.join())
+      problems.push(
+        `tools/${folder}/README.md's "It uses:" names ${said?.join(', ') ?? 'no line'}: the map, ${uses.join(', ') || 'none'}`,
+      );
+    const saidBy = theFoldersALineLinks(readme, '- Used by:');
+    if (saidBy?.join() !== usedBy.join())
+      problems.push(
+        `tools/${folder}/README.md's "Used by:" names ${saidBy?.join(', ') ?? 'no line'}: the map, ${usedBy.join(', ') || 'none'}`,
+      );
+    return problems;
+  });
+}
+
 /** The block between the two markers, as tools/README.md holds it: one line a folder, the folders it uses. */
 export function theToolsMapBlock(graph: TheToolsGraph): string {
   const lines = Object.entries(graph).map(([folder, used]) =>

@@ -12,8 +12,7 @@ const pages = pageNames().flatMap((page) => pageEntries(page).modules.map((m) =>
 const config = {
   entry: [
     ...pages,
-    // The files once loose in tools/ and those once in tools/balance/, each in its tool's folder since B-17bb; the
-    // tools map is the module map's new neighbour.
+    // The tools whose every file is an entry: each command, and the libraries that several tools share.
     'tools/building-the-site/*.ts',
     'tools/the-dev-server/*.ts',
     'tools/checking-the-code/*.ts',

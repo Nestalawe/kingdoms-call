@@ -48,7 +48,7 @@ export const ENGINE_PATHS: readonly string[] = [
   'tools/the-sites-pages/pages.ts',
   // The matrix itself, its baselines, the named scenarios, the test helpers they boot the page with, and those that
   // load the engine in its vm for every realm's report (P1-12a1). With it, the library of the games it sets up and
-  // counts, and the league and the tuning tool (in tools/balance/ until B-17bb gave each tool its folder).
+  // counts, and the league and the tuning tool.
   'tools/balance/**',
   'tools/the-seeded-games-their-setup-and-their-figures/**',
   'tools/the-league/**',

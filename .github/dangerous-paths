@@ -54,8 +54,7 @@ tests/the-docs-budgets.json
 tests/static/harness.test.ts
 tests/balance/*.ts
 tools/balance/**
-# The balance matrix's code that moved out of tools/balance/ when each tool got its folder (B-17bb): the library of the
-# games it sets up and counts, the league and the tuning tool.
+# With the balance matrix's code: the library of the games it sets up and counts, the league and the tuning tool.
 tools/the-seeded-games-their-setup-and-their-figures/**
 tools/the-league/**
 tools/the-tuning-tool/**

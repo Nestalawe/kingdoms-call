@@ -1716,8 +1716,7 @@ describe('CI', () => {
       expect(src.filter(isEnginePath).sort()).toEqual(
         [...new Set([...page.filter((f) => f.startsWith('src/')), ...templates, ...schemas, ...databaseCode])].sort(),
       );
-      // The test helpers the matrix, the games' library, the league and the tuning tool import (one folder,
-      // tools/balance/, until B-17bb gave each tool its folder).
+      // The test helpers the matrix, the games' library, the league and the tuning tool import.
       const direct = THE_MATRIXS_FOLDERS.flatMap((folder) => {
         const dir = path.join(ROOT, 'tools', folder);
         return fs
