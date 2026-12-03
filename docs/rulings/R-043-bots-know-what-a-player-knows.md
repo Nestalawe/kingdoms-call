@@ -10,10 +10,12 @@ A bot plans from what a human in its seat would know: what its characters see, w
 What its seat knows when it plans (a maintainer's answers of 2026-12-04; BOT-V1's rows make the bots follow them):
 - **The world it plans from:** the world as the last turn ended, kept aside in memory as the turn begins and never
   saved. It doesn't see what the turn's own start changes: a war declared on it without warning this turn, it learns
-  next turn, as its player would.
+  next turn, as its player would. One thing makes it know a little less than its player: what its realm learned only
+  from a line of the last turn's report (a province a spy's line named, a battle it watched) counts as unseen.
 - **A rival host it sees:** the size band its report gives, plus the companies its spies have shown it.
-- **Races:** only the races its report shows (a company's in a garrison it holds or has visited, a rival hero's once
-  it has seen him). Elsewhere it counts no kin and no race's gift.
+- **Races:** it knows a race only where its report shows one: the companies of a province it holds or has been to,
+  and a rival hero it has seen. A host or a hero whose race its report doesn't show gets no kinship and no racial
+  bonus in its reckoning.
 - **Its memory:** its own choices, and what its reports showed, within the limits above. A maintainer would like the
   bots, ideally, to remember as a player can, who may reread every old report; that waits on what the state it implies
   would cost.
