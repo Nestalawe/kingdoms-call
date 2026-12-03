@@ -4,12 +4,15 @@
 // is), the player portal booted once: each hero the report lists gets each order the form's own function names, every
 // one of them in his first phase's order list; Move's targets are the provinces the form lists (each a `prov:` value,
 // the hero's own among them, "stay"); the king's Recruit Armies offers its boxes; an order with no target field is
-// none; no choice is the list's empty "pick one" line; and no page error. An order a hero's list lacks (Steal, for
+// none; no choice is the list's "— Choose … —" line, but an empty value the form sends as an order is kept (Spy on
+// the province, Research in any field); a made-up wandering hero who will serve, beside the king, is in his Hire Hero
+// list and its "— choose a hero to hire —" line is not; and no page error. An order a hero's list lacks (Steal, for
 // a hero who isn't a thief, and a name no order has), asked of the form, comes back "not in the form". Then the same
 // form judges a second report (a hero moved): his Move targets follow him.
 // Level 4 (page): the targets live only in the form's page code, which builds them as HTML from the report and the
 // orders drafted before (src/ui/player/order-targets.ts); only the booted portal can say what it offers.
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
+import { CharacterIdSchema } from '../../src/schemas/ids-of-provinces-heroes-and-realms.ts';
 import type { GameState } from '../../src/schemas/saved-game-state.ts';
 import { aStagedTurnOnTheEnginesModules } from '../lib/a-staged-turn-on-the-engines-modules.ts';
 import { PAGE_DRAWS_AS_IT_LOADS, setupsOf } from '../lib/matrix-game.ts';
@@ -76,10 +79,22 @@ describe('each hero gets the orders and targets the booted form offers', () => {
     expect(valuesOf(targetsOf(king, 'Recruit Armies')).length).toBeGreaterThan(0);
   });
 
-  test('no choice is a list’s empty line', () => {
-    const values = offered.flatMap((h) => h.orders.flatMap((o) => valuesOf(o.targets)));
-    expect(values.length).toBeGreaterThan(0);
-    expect(values.filter((v) => v === '')).toEqual([]);
+  test('no choice is a list’s “pick one” line, and an empty value the form sends as a choice is kept', () => {
+    const choices = offered.flatMap((h) => h.orders.flatMap((o) => ('choices' in o.targets ? o.targets.choices : [])));
+    expect(choices.length).toBeGreaterThan(0);
+    expect(choices.filter((c) => c.value === '' && /^—.*—$/.test(c.label))).toEqual([]);
+    // Spy on the hero's own province, and Research in any field: each an order the form sends with an empty target
+    const spies = offered.map((h) => targetsOf(h, 'Spy')).filter((t) => t !== undefined);
+    expect(spies.length, 'a hero offered Spy').toBeGreaterThan(0);
+    const emptyLabelOf = (t: (typeof spies)[number]) =>
+      t.kind === 'a list' ? (t.choices.find((c) => c.value === '')?.label ?? '') : '';
+    expect(spies.map(emptyLabelOf).filter((l) => !l.startsWith('Spy on the province'))).toEqual([]);
+    const research = offered.map((h) => targetsOf(h, 'Research')).filter((t) => t !== undefined);
+    expect(research.length, 'a hero offered Research').toBeGreaterThan(0);
+    for (const t of research)
+      expect(t.kind === 'a list' && t.choices.some((c) => c.value === '' && c.label === 'Any field of study')).toBe(
+        true,
+      );
   });
 
   test('an order a hero’s list lacks, asked of the form, comes back “not in the form”', async () => {
@@ -95,6 +110,35 @@ describe('each hero gets the orders and targets the booted form offers', () => {
       // what he is offered is as before
       expect(again?.orders.slice(0, h.orders.length)).toEqual(h.orders);
     }
+  });
+
+  test('a wandering hero who will serve, beside the king: Hire Hero lists him, not its “— choose … —” line', async () => {
+    const staged = structuredClone(world);
+    const king = staged.characters.find((c) => c.alive && c.player === REALM && c.isKing);
+    const like = staged.characters.find((c) => c.alive && c.player === REALM && !c.isKing);
+    if (!king || !like) throw new Error('no king of realm 1, or no other hero of it, to stage a wanderer on');
+    // a wandering hero (no realm's) of the realm's own alignment, so he will serve, made from one of its heroes
+    const wanderer = {
+      ...structuredClone(like),
+      id: CharacterIdSchema.parse(Math.max(...staged.characters.map((c) => c.id)) + 1),
+      name: 'Odo the Drifter',
+      player: null,
+      armies: [],
+      items: [],
+      location: king.location,
+      alignment: staged.players[REALM]?.alignment ?? like.alignment,
+    };
+    staged.characters.push(wanderer);
+    staged.world.provinces[king.location]?.characters.push(wanderer.id);
+    const again = await form.offers(reportOn(staged), 1);
+    const hire = targetsOf(
+      again.find((h) => h.id === king.id),
+      'Hire Hero',
+    );
+    expect(hire?.kind).toBe('a list');
+    const choices = hire && 'choices' in hire ? hire.choices : [];
+    expect(choices.map((c) => c.value)).toContain(String(wanderer.id));
+    expect(choices.filter((c) => /^—.*—$/.test(c.label))).toEqual([]);
   });
 
   test('the same form judges a second report: a hero moved, his Move targets follow him', async () => {
