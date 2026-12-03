@@ -351,6 +351,12 @@ test('Terror is laid only by a victory under the Terror doctrine: an Enslave vic
     'When your forces win decisively under the Terror doctrine, a Terror effect lingers',
   );
   expect(theCreedText(THE_JOIN_SCREEN, 'Evil')).toContain('A crushing win under the Terror doctrine leaves');
+  // the report's guide to the Evil bonuses
+  const theReport = source(THE_REPORT);
+  expect(theReport).not.toContain('On decisive wins: Terror effect');
+  expect(theReport).toContain(
+    'On decisive wins under the Terror doctrine: Terror over the province and its neighbours, and Reign of Fear',
+  );
 });
 
 test('Terror reaches the province and each one next to it', () => {
