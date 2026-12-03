@@ -294,7 +294,7 @@ test('planted, a number, a king mark or a creed in a row alone, or a number in a
   const rite = THE_ALIGNMENT_ORDERS['perform-rite'];
   const aPrice = aRowWithTheNumber;
   expect(whatARowBreaks(aPrice(broker, 'thePriceOfWordFromAProvince', 3), BOOKS)).toEqual([
-    `its creed's section's thePriceOfWordFromAProvince: "has ever seen for 3g"`,
+    `its creed's section's thePriceOfWordFromAProvince: "holds, has visited or has explored, for 3g"`,
   ]);
   expect(whatARowBreaks(aPrice(harvest, 'thePrice', 3), BOOKS)).toEqual([
     `its creed's section's thePrice: "as a Skeletal unit for 3g"`,
@@ -318,9 +318,15 @@ test('planted, a number, a king mark or a creed in a row alone, or a number in a
     expect(page.split(from)).toHaveLength(2);
     return inTheIntro ? { ...BOOKS, intro: page.replace(from, to) } : { ...BOOKS, rulebook: page.replace(from, to) };
   };
-  expect(whatARowBreaks(broker, aBookWith('has ever seen for <strong>2g</strong>', 'has ever seen for 3g'))).toEqual([
-    `its creed's section's thePriceOfWordFromAProvince: "has ever seen for 2g"`,
-  ]);
+  expect(
+    whatARowBreaks(
+      broker,
+      aBookWith(
+        'holds, has visited or has explored, for <strong>2g</strong>',
+        'holds, has visited or has explored, for 3g',
+      ),
+    ),
+  ).toEqual([`its creed's section's thePriceOfWordFromAProvince: "holds, has visited or has explored, for 2g"`]);
   expect(whatARowBreaks(harvest, aBookWith('from a grave for 2 gold', 'from a grave for 3 gold', true))).toEqual([
     `the intro's table's thePrice: "from a grave for 2 gold"`,
   ]);
@@ -345,9 +351,9 @@ test('planted, a "3g" in each of the page\'s texts, or a number or a name in a r
     expect(TEXTS.theJoinFormsStrings.filter((s) => s.includes(from))).toHaveLength(1);
     return { ...TEXTS, theJoinFormsStrings: TEXTS.theJoinFormsStrings.map((s) => s.replace(from, to)) };
   };
-  expect(whatARowBreaksInThePagesTexts(broker, aSummaryWith('Neutral', 'seen for 2g', 'seen for 3g'))).toEqual([
-    `the report's summary's thePriceOfWordFromAProvince: "has ever seen for 2g"`,
-  ]);
+  expect(
+    whatARowBreaksInThePagesTexts(broker, aSummaryWith('Neutral', 'explored, for 2g', 'explored, for 3g')),
+  ).toEqual([`the report's summary's thePriceOfWordFromAProvince: "holds, has visited or has explored, for 2g"`]);
   expect(whatARowBreaksInThePagesTexts(harvest, aSummaryWith('Undead', 'unit for 2g', 'unit for 3g'))).toEqual([
     `the report's summary's thePrice: "as a Skeletal unit for 2g"`,
   ]);
@@ -365,7 +371,7 @@ test('planted, a "3g" in each of the page\'s texts, or a number or a name in a r
     `the join form's description's thePrice: "raises a grave as a soldier for 3g"`,
   ]);
   expect(whatARowBreaksInThePagesTexts(aRowWithTheNumber(broker, 'thePriceOfWordFromAProvince', 3), TEXTS)).toEqual([
-    `the report's summary's thePriceOfWordFromAProvince: "has ever seen for 3g"`,
+    `the report's summary's thePriceOfWordFromAProvince: "holds, has visited or has explored, for 3g"`,
   ]);
   expect(whatARowBreaksInThePagesTexts({ ...broker, name: 'Brokerage' }, TEXTS)).toEqual([
     "the report's summary's name",
@@ -376,7 +382,7 @@ test('planted, a "3g" in each of the page\'s texts, or a number or a name in a r
   ).toEqual([
     'the join form has 0 descriptions of its creed',
     "the report's summary's name",
-    `the report's summary's thePriceOfWordFromAProvince: "has ever seen for 2g"`,
+    `the report's summary's thePriceOfWordFromAProvince: "holds, has visited or has explored, for 2g"`,
   ]);
 });
 

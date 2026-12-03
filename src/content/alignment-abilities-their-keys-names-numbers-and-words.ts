@@ -616,8 +616,8 @@ export const ALIGNMENT_ABILITIES = {
       thePriceOfWordFromAProvince: {
         value: 2,
         writtenAs: 'as it is',
-        inItsCreedsSection: 'has ever seen for {N}g',
-        inTheReportsSummary: 'has ever seen for {N}g',
+        inItsCreedsSection: 'holds, has visited or has explored, for {N}g',
+        inTheReportsSummary: 'holds, has visited or has explored, for {N}g',
       },
     },
   },

@@ -500,3 +500,17 @@ test('a seized hero refuses a mastery spell too, not only a mastery order', () =
     "A seized enemy hero also refuses to disband your armies, to work your realm's signature action, or to use any mastery order or cast any mastery spell — their will is borrowed, not given.",
   );
 });
+
+test("the Broker's words follow the turn (R-190): a hero where the realm holds or has visited, word where it holds, has visited or has explored", () => {
+  const price = String(ALIGNMENT_ABILITIES.broker.theNumbers.thePriceOfWordFromAProvince.value);
+  expect(FULL).toContain(
+    `Broker (king): hire a wandering hero who stands in a province the realm holds or has visited, without leaving the hall, or buy a guaranteed full Spy report on any province the realm holds, has visited or has explored, for ${price}g.`,
+  );
+  expect(FULL).not.toContain('any wandering hero the realm can see');
+  expect(theCreedText(THE_REPORT, 'Neutral')).toContain(
+    `they may hire a wandering hero who stands in a province the realm holds or has visited, without leaving their hall (he serves from wherever he stands), or buy a guaranteed full Spy report on any province the realm holds, has visited or has explored, for ${price}g`,
+  );
+  expect(theCreedText(THE_JOIN_SCREEN, 'Neutral')).toContain(
+    'buy a spy report on any province you hold, have visited or have explored',
+  );
+});
