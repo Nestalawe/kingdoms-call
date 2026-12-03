@@ -12,8 +12,8 @@ gives. Nothing changes in play. Today the form shows 35% there.
 
 **Note:** Decided, not yet built in full. Built: the form makes a Master Spy's or the Crystal Orb's Spy on a hero
 certain, the province Spy note gives Cipher Scripts' 45%, and both rulebooks give each figure (the rulebooks name no
-mastery, R-114). Left: the form's figure for a Spy on a hero leaves out the realm's spying discoveries, as the report
-doesn't give them; question 195 asks how.
+mastery, R-114). Left: the form's figure for a Spy on a hero leaves out the realm's spying discoveries; question 195 asks
+whether the report is to give it, or the form to add them itself.
 
 The question was: the Spy order's odds are written otherwise than the turn. Option 1: "the words follow the game".
 

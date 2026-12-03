@@ -288,6 +288,13 @@ describe('the note under an order that quotes its chance', () => {
       `A realm with Cipher Scripts is up to ${String(Math.round(theTurnsCut * 100))}% harder to spy on.`,
     );
   });
+  test('a certain Spy is said to be beyond any counter-espionage, as the turn makes it (R-167)', () => {
+    // resolveSpyOrder: a Master Spy or the Crystal Orb succeeds without a roll, so no cut a rival's discoveries make
+    // can stop him
+    const sure = note({ id: 1, orderChance: { spy: { auto: true, autoWhy: 'Master Spy', level: 5 } } }, 'Spy', null);
+    expect(sure).toContain('Master Spy never fails, and no counter-espionage can stop it.');
+    expect(sure).not.toContain('could trouble it');
+  });
 });
 
 describe('the orders the form offers a hero', () => {
