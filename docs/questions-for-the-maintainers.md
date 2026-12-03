@@ -108,17 +108,19 @@ turn" with (1), and "2g/turn" with (2).
 
 *Touches:* R-175
 
-## 195. A Spy on a hero: may each hero's figures in the realm's report carry the turn's odds, discoveries counted?
+## 195. How is the form to give a Spy on a hero the turn's figure, the realm's spying discoveries counted (R-167)?
 
-Found on 2026-12-04 (P1-23at, R-167). *Unlocks:* the rest of R-167: the form's figure for a Spy on a hero, the
-realm's spying discoveries counted. The report gives the form the odds of a Spy on a province only, so the form can't
-add Forgery Arts or Shadow Couriers to a Spy on a hero.
+Found on 2026-12-04 (#989). *Unlocks:* the rest of R-167. The form gives 25% + 10% a level. The turn adds Forgery Arts,
+Shadow Couriers and three creed discoveries that count only on some ground or the coast. The report gives the form a
+Spy on a province's odds, Forgery Arts in them, but nothing for a Spy on a hero.
 
-1. **The form gives 25% + 10% a level (as built).** Its figure leaves the discoveries out; no report changes.
-2. **The report gives the form the turn's figure.** The form shows what the turn rolls; each realm's report holds one
-   more number a hero, so the balance check sees every report change (no game plays differently).
+1. **The report carries each hero's figure.** Every realm's report changes in its data (no game plays differently).
+   One figure can't follow the ground: a creed discovery for forest counts only if he stands in a forest.
+2. **The form adds the shares itself,** from the realm's discoveries and their rows. No report changes, and the
+   form reads the ground of the province where he will spy. The rule is then written in the form too, or moved to
+   the code both share.
 
-*Assessment:* (2): it is what R-167 asks, and the cost is one rewrite of the reports' baseline. *Example:* Lady Wren's
-Spy 1 hero, with Shadow Couriers, sees 35% with (1) and the 85% the turn rolls with (2).
+*Assessment:* (2): no report changes, and it counts every discovery where he spies. *Example:* Lady Wren's Spy 1 hero,
+with Shadow Couriers, sees 35% today; both options show the turn's 85%.
 
 *Touches:* R-167, R-114
