@@ -621,12 +621,16 @@ export function botIntel(G: GameState, pi: number): WhatABotRealmKnows {
       if (N && !sight.has(N.id)) border.add(N.id);
     }
   });
+  // the provinces it remembers, those it has visited and its grave lore are its view's (B-17bi): its own record in the
+  // world the last turn ended with; a world no turn kept aside is read as it stands
+  const itsRecord = view ? view.me : pl;
+  const mem = itsRecord?._provMemory ?? {};
   const remembered = new Set<number>();
-  Object.keys(pl?._provMemory ?? {}).forEach((k) => {
+  Object.keys(mem).forEach((k) => {
     const n = +k;
     if (!isNaN(n)) remembered.add(n);
   });
-  const visited = theProvincesARealmHasVisited(G, pi);
+  const visited = view ? new Set(view.sight.visited) : theProvincesARealmHasVisited(G, pi);
   visited.forEach((id) => remembered.add(id));
   const known = new Set([...sight, ...border, ...remembered]);
   const o: WhatABotRealmKnows = {
@@ -639,13 +643,14 @@ export function botIntel(G: GameState, pi: number): WhatABotRealmKnows {
     visited,
     known,
     ctx: theSightContextOfARealm(G, sources),
-    mem: pl?._provMemory ?? {},
-    graves: pl?._graveIntel ?? {},
+    mem,
+    graves: itsRecord?._graveIntel ?? {},
   };
   per.by[pi] = o;
   return o;
 }
-// Live forces in this province are visible to the realm.
+// Live forces in this province are visible to the realm. botSees, botScouted and botKnows read botIntel's sets, its
+// view's but for the spied set, which stays on the saved game (KD-623).
 export function botSees(G: GameState, pi: number, provId: number | null | undefined) {
   return provId != null && botIntel(G, pi).sight.has(provId);
 }
@@ -690,21 +695,42 @@ export function botVisibleCharsIn(G: GameState, pi: number, prov: Province | nul
     (c) => asItsGuardReadsIt(c)?.alive && c.location === prov.id && botSeesChar(G, pi, c),
   );
 }
+/** The province as realm `pi`'s view of the world it plans from shows it (B-17bi), or undefined where no turn kept that
+ *  world aside (a test's staged world). */
+function theProvinceInTheRealmsView(G: GameState, pi: number, provId: number) {
+  const seen = theViewAComputerRealmPlansFrom(G, pi)?.provinces[provId];
+  return seen?.id === provId ? seen : undefined;
+}
+/** A province's land, holder, wealth and levies as realm `pi` sees them now, from its view where the view gives each (the
+ *  world the last turn ended with), else from the world as it stands: the holder of a province beside only a hero of its
+ *  own, which the view gives from memory (B-17cb), and the true land of a province it sees only on the map, where the
+ *  view gives the land as it looks (P1-23i). */
+function theProvinceAsTheRealmSeesItNow(G: GameState, pi: number, prov: Province) {
+  const seen = theProvinceInTheRealmsView(G, pi, prov.id);
+  return {
+    terrain: seen?.terrain ?? prov.terrain,
+    owner: seen?.owner !== undefined ? seen.owner : prov.owner,
+    tax: seen?.tax ?? prov.tax,
+    armyTypes: asItsGuardReadsIt(seen?.armyTypes ?? prov.armyTypes) ?? [],
+  };
+}
 // The province as this realm believes it to be: live when scouted, else the remembered snapshot,
 // else null (never seen — must not be reasoned about).
 export function botBelief(G: GameState, pi: number, prov: Province | null | undefined) {
   if (!prov) return null;
-  if (botScouted(G, pi, prov.id))
+  if (botScouted(G, pi, prov.id)) {
+    const now = theProvinceAsTheRealmSeesItNow(G, pi, prov);
     return {
       id: prov.id,
       row: prov.row,
       col: prov.col,
-      terrain: prov.terrain,
-      owner: prov.owner,
-      tax: prov.tax,
-      armyTypes: asItsGuardReadsIt(prov.armyTypes) ?? [],
+      terrain: now.terrain,
+      owner: now.owner,
+      tax: now.tax,
+      armyTypes: now.armyTypes,
       live: true,
     };
+  }
   const m = botIntel(G, pi).mem[prov.id];
   if (m)
     return {
@@ -748,9 +774,10 @@ export function botMapAsKnown(G: GameState, pi: number): readonly (AProvinceOnTh
   for (const p of asItsGuardReadsIt(G.world.provinces) ?? []) {
     if (!asItsGuardReadsIt(p)) continue;
     const m = I.mem[p.id];
-    if (I.sight.has(p.id) || I.border.has(p.id) || (I.visited.has(p.id) && !m))
-      map[p.id] = { terrain: p.terrain, owner: p.owner };
-    else map[p.id] = m ? { terrain: m.terrain, owner: m.owner } : { terrain: null, owner: undefined };
+    if (I.sight.has(p.id) || I.border.has(p.id) || (I.visited.has(p.id) && !m)) {
+      const now = theProvinceAsTheRealmSeesItNow(G, pi, p);
+      map[p.id] = { terrain: now.terrain, owner: now.owner };
+    } else map[p.id] = m ? { terrain: m.terrain, owner: m.owner } : { terrain: null, owner: undefined };
   }
   per.by[pi] = map;
   return map;
@@ -775,6 +802,8 @@ export function botGuessDefence(G: GameState, pi: number, prov: Province | null 
   // province — "N neutral defenders (composition unknown — Spy this province to reveal)" — and that
   // count is read live every turn. So a bot that has been here knows HOW MANY hold it, never what
   // they are, and prices them at an average unit.
+  // (the guard below stays on the saved game: the view counts the flagged chieftain's armies, this any armed hero of no
+  // realm standing here, so the two can differ; the land and holder above are the view's, through botBelief)
   if (prov && I.visited.has(prov.id) && (prov.owner == null || prov.owner === b.owner)) {
     if (b.owner == null) {
       const guard = (asItsGuardReadsIt(prov.characters) ?? [])
@@ -798,9 +827,13 @@ export function botGuessDefence(G: GameState, pi: number, prov: Province | null 
   );
 }
 // Discovered features only — an undiscovered lair is not on this realm's map at all.
-export function botKnownFeatures(G: unknown, pi: number, prov: Province | null | undefined) {
-  // (`G` is read by nothing: what a realm discovered is on the feature)
-  return (asItsGuardReadsIt(prov?.features) ?? []).filter((f) => asItsGuardReadsIt(f) && featDiscovered(f, pi));
+// The view's own list (B-17bi), kept to those discovered: it also lists those found by exploring and the ritual sites
+// in the realm's own land, which the bots don't read yet (B-17cd). A world no turn kept aside is read as it stands.
+export function botKnownFeatures(G: GameState, pi: number, prov: Province | null | undefined) {
+  const all = asItsGuardReadsIt(prov?.features) ?? [];
+  const seen = prov ? theProvinceInTheRealmsView(G, pi, prov.id) : undefined;
+  if (seen) return seen.features.filter((f) => f.discovered).flatMap((f) => all[f.index] ?? []);
+  return all.filter((f) => asItsGuardReadsIt(f) && featDiscovered(f, pi));
 }
 // Does this realm know battlefield graves lie here? Reads the very record the report's "Graveyards
 // Known" section is built from, so a bot needs a necromancer on the ground exactly as a player
