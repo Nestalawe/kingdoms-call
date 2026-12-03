@@ -330,7 +330,7 @@ test("holy ground's fall: an Undead conqueror's units all rise a level, an Evil 
   );
   expect([table?.[1], table?.[2]]).toEqual(['100', '50']);
   const evil = table?.[2] ?? '';
-  const theWords = `every unit in the conquering column may rise an experience level on the spot: every one does under an Undead crown, each on a ${evil}% chance under an Evil one, and none under any other creed (skeletal units never rise)`;
+  const theWords = `every unit in the conquering column may rise an experience level on the spot: every one does under an Undead crown, each on a ${evil}% chance under an Evil one, and none under any other creed (skeletal and Elite units never rise)`;
   expect(FULL).toContain(theWords);
   expect(FULL).not.toContain('every unit in the conquering column has a 50% chance to gain an experience level');
   expect(theCreedText(THE_REPORT, 'Divine')).toContain(
