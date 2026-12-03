@@ -1,9 +1,9 @@
 // ── THE WORLD A COMPUTER REALM PLANS FROM, KEPT AS THE LAST TURN ENDED (B-17bh, BOT-V1) ────
 // R-043: a computer realm plans from the world as the last turn ended, which is the world its last report was built
-// from. The turn changes the world before the bots plan (a war declared without warning, the spies' sets moved aside,
-// the Clairvoyance cleared, the orders merged), so the turn keeps a copy of the world as it loaded it (through JSON, as
-// it was saved), before it changes anything, and each computer realm's view (playerView) is worked out from that copy,
-// at most once a turn and realm.
+// from. By the time the bots plan, the turn's start has acted (a war declared without warning, the spies' sets moved
+// aside, the Clairvoyance cleared, the orders merged), so the turn keeps a copy of the world as it loaded it (through
+// JSON, as it was saved), before it changes anything, and each computer realm's view (playerView) is worked out from
+// that copy, at most once a turn and realm.
 // The copy is held in memory beside the turn's state and never saved. The view is read without the turn's lines: a
 // province or a battle the realm knew of only from a line of its last report counts as unseen (R-043 says so; only
 // B-17cc, for KD-591, may change it).

@@ -492,6 +492,7 @@ CI's `db` job, not by `npm test`.
 
 ## Scenario (level 2)
 
+- `tests/scenario/a-computer-realm-plans-from-its-view-of-the-world-as-the-last-turn-ended.test.ts` (scenario): B-17bh, R-043: after the turn's start acts (a war without warning, spies and Clairvoyance reset), a bot realm reads the view its last report was built from
 - `tests/scenario/a-defend-order-is-done-once-it-has-brought-its-general-to-battle.test.ts` (scenario): A Defend order is done once its general has fought: no later ride-out without a fresh order, and the battle season's order doesn't set the watch again; a fresh order for a later season does
 - `tests/scenario/a-fleet-ordered-to-a-far-coast-lands-as-it-would-next-door.test.ts` (scenario): R-174: an admiral leading ships alone, ordered to a coast two seas away, sails beside it in Spring and lands in Early Summer, as he lands on a coast next door
 - `tests/scenario/a-general-on-defend-who-leads-ships-never-rides-overland.test.ts` (scenario): A general on Defend whose column has ships never rides overland to a land neighbour, whether the enemy marches in or already stands there; he ends the turn where he began

@@ -1,6 +1,6 @@
 // A computer realm plans from its view of the world as the last turn ended (B-17bh, R-043): the turn keeps a copy of
-// the world as it loads it, and the view the bots read when they plan is worked out from that copy, so it is the view
-// the realm's last report was built from, though the turn's start has changed the world by then.
+// the world as it loads it, and the view the bots read when they plan is worked out from that copy: the same view as
+// the one behind the realm's last report, though the turn's start has changed the world by then.
 // One staged world, two realms: realm 0 (Neutral) a computer realm, realm 1 (Evil) held by a person. Last turn realm
 // 0's spies saw realm 1's home province and its Clairvoyance watched realm 1's king; this turn realm 1 declares war on
 // realm 0, which an Evil realm's war does without warning, at the turn's start. By the time the bots plan, the turn's
