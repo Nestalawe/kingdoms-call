@@ -213,6 +213,8 @@ describe('the sheet of a realm’s turn', () => {
         items: [{ name: 'a lantern' }],
       },
       { id: 9, name: 'Odo Fernsby', isKing: true, alive: false, hp: 10, maxHp: 10, locationName: 'Mossreach' },
+      // a fallen hero the report's fallen list doesn't name: no place
+      { id: 11, name: 'Wenna Marsh', alive: false, hp: 8, maxHp: 8, locationName: 'Mossreach' },
     ];
     turn.report['visibleDeadHeroes'] = [
       { id: 7, name: 'Brin the Quiet', locationName: 'Thornfield', isOwn: true },
@@ -227,6 +229,7 @@ describe('the sheet of a realm’s turn', () => {
       '- 3 King Aldric, king: at Mossreach; hp 15/15; melee 3, tactical 2; armies: Elven Bowmen (Crack); items 0',
       '- 7 Brin the Quiet, fallen; his body lies at Thornfield',
       '- 9 Odo Fernsby, king, fallen',
+      '- 11 Wenna Marsh, fallen',
     ]);
   });
 
