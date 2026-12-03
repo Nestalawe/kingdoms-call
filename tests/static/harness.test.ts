@@ -537,7 +537,9 @@ describe('the lint rules', () => {
 
   // kc/the-views-read-the-turns-log-only-in-the-gate-and-the-words-pass (B-18a): in the views, the turn's lines are read
   // only by the gate that says which lines each realm reads, and by the words pass. It runs, with no options, on every
-  // file of the views but those two, and nowhere else. A planted read is refused exactly there.
+  // file of the views but those two, and on the realm's view (in src/engine/sight/ since B-17bg), and nowhere else. A
+  // planted read is refused exactly there.
+  const THE_REALMS_VIEW = 'src/engine/sight/what-each-realm-may-see-of-the-world.ts';
   const THE_GATE = 'src/views/the-gate-that-says-which-lines-of-the-turn-each-realm-reads-and-how-each-reaches-it.ts';
   const THE_WORDS_PASS = 'src/views/prose/the-words-of-each-line.ts';
   test(
@@ -549,7 +551,8 @@ describe('the lint rules', () => {
         const rules = ((await eslint.calculateConfigForFile(path.join(ROOT, file))) as Linter.Config).rules ?? {};
         const entry = rules['kc/the-views-read-the-turns-log-only-in-the-gate-and-the-words-pass'];
         const options: unknown[] = Array.isArray(entry) ? entry.slice(1) : [];
-        const runs = file.startsWith('src/views/') && file !== THE_GATE && file !== THE_WORDS_PASS;
+        const runs =
+          (file.startsWith('src/views/') || file === THE_REALMS_VIEW) && file !== THE_GATE && file !== THE_WORDS_PASS;
         const expected = runs ? 'in full' : 'off';
         const found =
           level(entry) !== 2 ? 'off' : options.length ? `with options ${JSON.stringify(options)}` : 'in full';
@@ -570,6 +573,7 @@ describe('the lint rules', () => {
       };
       expect(await refused(IN_PLACE_OF.views)).toEqual([2, 2]);
       expect(await refused('src/views/every-realms-report-and-the-lines-each-realm-reads.ts')).toEqual([2, 2]);
+      expect(await refused(THE_REALMS_VIEW)).toEqual([2, 2]);
       expect(await refused(THE_GATE)).toEqual([]);
       expect(await refused(THE_WORDS_PASS)).toEqual([]);
       expect(await refused(IN_PLACE_OF.engine)).toEqual([]);

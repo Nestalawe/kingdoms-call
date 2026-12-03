@@ -53,21 +53,18 @@ const TAKEN: readonly (readonly [file: string, fn: string, row: string])[] = [
 const read = (file: string): string => fs.readFileSync(path.join(ROOT, file), 'utf8');
 const isAnAlignment = (word: string): boolean => ALIGNMENT_VOCABULARY.has(word);
 
-/** The helper of the ratchet's count that reads a file: the portal's, the views' and the shared rules' count; or, for
- *  the realm's view, which B-17bg moved into src/engine/sight/, the engine's (alignmentChecksInEngine), whose helper
- *  counts by the same rule (a name anywhere but a literal type). */
-const theHelperOfTheCountThatReads = (file: string) =>
-  countsAlignmentChecksOutsideTheEngine(file)
-    ? alignmentChecksOutsideTheEngineByFunction
-    : countsUnitNameChecks(file)
-      ? alignmentChecksByFunction
-      : undefined;
+/** The files of TAKEN the engine's count (alignmentChecksInEngine) reads in place of the portal's: the realm's view,
+ *  which B-17bg moved into src/engine/sight/. The portal's count reads every other file of TAKEN. */
+const READ_BY_THE_ENGINES_COUNT: ReadonlySet<string> = new Set([
+  'src/engine/sight/what-each-realm-may-see-of-the-world.ts',
+]);
 
 test.for(TAKEN)('%s: %s names no alignment (%s)', ([file, fn]) => {
   const text = read(file);
-  const helper = theHelperOfTheCountThatReads(file);
-  expect(helper, `${file} is one a count reads`).toBeDefined();
-  const counts = helper?.(file, text) ?? new Map<string, number>();
+  const theEngines = READ_BY_THE_ENGINES_COUNT.has(file);
+  expect(countsAlignmentChecksOutsideTheEngine(file), `${file} is one the portal's count reads`).toBe(!theEngines);
+  expect(countsUnitNameChecks(file), `${file} is one the engine's count reads`).toBe(theEngines);
+  const counts = (theEngines ? alignmentChecksByFunction : alignmentChecksOutsideTheEngineByFunction)(file, text);
   expect(fn === TOP || counts.has(fn), `${file} declares ${fn}`).toBe(true);
   expect(counts.get(fn) ?? 0, `${fn}'s names of an alignment (the ratchet's helper)`).toBe(0);
   expect(everyStringIn(file, text, fn, isAnAlignment), `every string in ${fn} naming an alignment`).toEqual([]);
