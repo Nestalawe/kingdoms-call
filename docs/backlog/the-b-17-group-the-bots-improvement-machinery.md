@@ -21,7 +21,7 @@ redesign. Its plan (27 November) is in B-17a's pull request, #868; its decisions
   defects wait, and a row that meets one reports it, unless it can't be built without it (a maintainer's answer of
   2 December). Runs C and D are two runs: one overnight (rules off the bots' weights, B-17ax to B-17ay, the loop),
   then one by day (B-17aj to B-17ai, the outside opponents, done; the last rule off the bots' weights, the door, B-17o1 and
-  B-17o2, and the bar's "clearly", B-17ba, are done); B-17al is done, and B-17am is left (both built unattended, as a
+  B-17o2, and the bar's "clearly", B-17ba, are done); B-17al and B-17am are done (both built unattended, as a
   maintainer asked on the evening of 3 December); BOT-D and B-17an come after the tranche (a maintainer's answer of 2 December).
 - **Each alignment ability's bot valuation lives in the bots,** in one table keyed by the ability (BOT-V5): content
   holds rules only.
@@ -76,11 +76,8 @@ that shows a realm's turn (B-17aj), its check and play of an orders file (B-17ak
 league's outside seats (B-17ai), the league report's one measure of how sure (#975), and each tool in its own folder
 with a README, the matrix and Claude's tools no longer using each other (B-17bb), and the engine paths narrowed to
 what the matrix loads (B-17bc; both a maintainer asked for on the evening of 3 December), and the skill that reviews the
-computer realms' turns (B-17al). Left: B-17am.
-
-| Id | What | Impact | Outcome | Size | Maintainer ✓ | Status | PR | Why here |
-|---|---|---|---|---|---|---|---|---|
-| B-17am | The skill that plays a realm (BOT-C4, C7): it states its size first and stops at the maintainer's limit. By hand, in a session with a maintainer | The maintainers: realms played by Claude, recorded for the league | The ground for the redesign | Small | – | ⬜ | | By hand, after B-17al |
+computer realms' turns (B-17al), and the skill that plays a realm (B-17am). Runs C and D are done end to end, and their
+rows are in [the finished list](finished-steps-the-new-items-b-nn-part-2.md#b-17-continued).
 
 ## After Runs C and D
 

@@ -85,8 +85,10 @@ can take seats in the league (B-17ai). Each tool has its own folder, and the mat
 each other (B-17bb, [tools/README.md](../../tools/README.md)); a change to the league, the tuning tool or Claude's
 tools no longer plays the balance matrix in CI (B-17bc). A skill reviews the computer realms' turns: it states its
 size first, reads sampled turns of seeded games through the tool, writes each poor choice with its aim, how sure and
-where to replay it, and turns them into proposals a maintainer accepts as backlog rows (B-17al). Left: B-17am; then
-BOT-V1 as a tranche of its own, BOT-D and BOT-P. The delivery plan is [B-17's
+where to replay it, and turns them into proposals a maintainer accepts as backlog rows (B-17al). A skill plays a realm of a
+seeded game from its view, a turn at a time with a reason for each turn's orders, and records the game so it replays
+exactly and the league can seat it (B-17am). Runs C and D are done end to end: the machinery works. Next: BOT-V1 as a
+tranche of its own (its scoping first), BOT-D and BOT-P. The delivery plan is [B-17's
 group](../backlog/the-b-17-group-the-bots-improvement-machinery.md#b-17-the-bots-improvement-machinery), whose heading
 holds the plan's decisions on order. When the last part is built, this file goes, and the architecture docs say what is
 true ([the explorations](README.md)).

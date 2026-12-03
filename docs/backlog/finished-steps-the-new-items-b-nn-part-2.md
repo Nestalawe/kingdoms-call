@@ -36,3 +36,4 @@ B-17's rows from B-17au on; its first rows are in
 - B-17bb: #976 The tools: one folder each with a README, and the balance matrix and Claude's tools untangled
 - B-17bc: #977 The engine paths follow what the balance matrix loads
 - B-17al: #978 A skill that reviews the computer realms' turns and proposes bot changes
+- B-17am: #979 A skill that plays a realm from its view, and the first game Claude played, recorded
