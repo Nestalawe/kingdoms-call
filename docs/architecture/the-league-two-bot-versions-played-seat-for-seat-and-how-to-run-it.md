@@ -181,7 +181,7 @@ npm run tune -- --weights missionsSignatureOrders.theTaxBelowWhichAProvinceOther
   The first that differs decides. The order after the bar was decided by the run on 2 December, for a maintainer to
   undo.
 - **What it writes,** into `--out DIR`: `proposed-weights.json` (a version's file `npm run league` reads), its full
-  league (`league.json`, which `npm run league -- --from` reports again), the league's report with the bar
+  league (`league.json`, which `npm run league -- --from` reports again with `--out`), the league's report with the bar
   (`league-report.md`, the search's table first, and `league-report.json`), and `the-search.json` (each candidate's
   values and standing in both leagues). The same options write the same files, byte for byte. Like the league, it exits
   1 (its files written) when the proposal fails the bar in the full league, or the full league's answer is "worse".
