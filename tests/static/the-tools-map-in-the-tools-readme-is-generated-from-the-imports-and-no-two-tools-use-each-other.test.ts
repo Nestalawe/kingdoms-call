@@ -15,8 +15,10 @@
 // used each other, and seven tools sat loose. Level 0: dependency-cruiser reads the sources.
 // The test helpers in `tests/lib/` reach into `tools/` one way only, so they can't join two tools the map keeps apart:
 // read from their import lines (nothing loads), they import only the tools' libraries (the site's build, its pages'
-// list, the seeded games' setup) and the league (whose helper only tests use), never the proof tools. Red on the base
-// of the pull request that moved the database-call recorder into `tests/lib/`: `tests/lib/boot.ts` loaded it from
+// list, the seeded games' setup) and the league (whose helper only tests use), never the proof tools. It reads a
+// quoted relative path after `from`, `import`, `import(` and a `require` function; a path built at run time
+// (`path.join`, `new URL(…, import.meta.url)`, `require.resolve`) it doesn't see, and no helper uses one today. Red on
+// #986's base, which moved the database-call recorder into `tests/lib/`: `tests/lib/boot.ts` loaded it from
 // `tools/proof/`, and the matrix boots its pages through boot.ts, while the proof tools use the matrix.
 // TypeScript, in `static/`
 import fs from 'node:fs';
