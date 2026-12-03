@@ -234,3 +234,23 @@ test("answer 95, the tax floor: no land province is worth less than 2, but Catac
   );
   expect(FULL).not.toContain('no land province is ever worth less than 2)');
 });
+
+// The maintainers' answers of 24 November (Run 3's scoping, #756), each a case below.
+test('ritual sites: only where a Pagan realm plays, in most wild provinces, none from a starting neighbour or the wild-country pass', () => {
+  const making = (stage: string) => source(`src/engine/world/the-worlds-making/${stage}`);
+  expect(making('s03-every-province-made-its-terrain-tax-armies-and-lairs.ts')).toContain(
+    'if (hasPaganPlayer && (isPrimal || kcRng() < RITUAL_SITE_CHANCE_HUMANOID))',
+  );
+  expect(making('s09-each-home-tailored-and-its-king-and-heroes-made.ts')).toContain(
+    'if (_besideTheStones && !cand.features.some((f) => f.ritualSite))',
+  );
+  const pass = fs
+    .readdirSync(path.join(ROOT, 'src/engine/world/the-worlds-making'))
+    .filter((file) => file.startsWith('s10-'));
+  expect(pass).toHaveLength(1);
+  expect(making(pass[0] ?? '')).not.toMatch(/ritual/i);
+  expect(FULL).toContain(
+    "Ritual sites stand only in a world where a Pagan realm plays. There, most wild (Creature or Monster) land provinces hold one, where both rites can be performed: every one made wild when the world is laid out, but none made wild later to give a Druidic or Evil king his starting neighbour or his wild country near home (a Pagan king's own wild neighbour always holds one);",
+  );
+  expect(FULL).not.toContain('Every wild (Creature or Monster) land province holds a ritual site');
+});
