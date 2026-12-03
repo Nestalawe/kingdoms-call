@@ -126,6 +126,7 @@ import { CHECK_LEVELS } from '../../tools/checking-the-code/check.ts';
 import { ENGINE_PATHS, isEnginePath } from '../../tools/balance/engine-paths.ts';
 import { pageSources } from '../../tools/balance/run.ts';
 import { filesUnder } from '../../tools/building-the-site/build.ts';
+import { dependencyCruiser } from '../../tools/the-maps-of-the-imports/module-map.ts';
 import { pageNames } from '../../tools/the-sites-pages/pages.ts';
 import { decide, STOP_LIMIT } from '../../tools/hooks/before-stop.ts';
 import {
@@ -1683,20 +1684,125 @@ describe('CI', () => {
     }
   });
 
-  // The plan's list (P1-02, Decisions; P1-05; P1-09's Decision 17): the files the GM portal's page is built from (its
-  // template, stylesheet and modules: tools/the-sites-pages/pages.ts), the other pages' templates (src/*.html), what is copied as it is
-  // (public/), the build and its page list, the balance code and its baselines, the test helpers the balance code
-  // imports, and those they import in turn (P1-12a1: the every-realm half loads the engine through tests/lib/), and the
-  // tools it runs on (the locked packages, the Node pin).
-  const THE_MATRIXS_FOLDERS = [
-    'balance',
-    'the-seeded-games-their-setup-and-their-figures',
-    'the-league',
-    'the-tuning-tool',
+  // The plan's list (P1-02, Decisions; P1-05; P1-09's Decision 17), narrowed by Theo's decision of 3 December
+  // (evening) to what the matrix loads: the files the GM portal's page is built from (its template, stylesheet and
+  // modules: tools/the-sites-pages/pages.ts), the other pages' templates (src/*.html), what is copied as it is
+  // (public/), the build and its page list, the modules the matrix's entry points load through every library and test
+  // helper, its baselines and scenarios (tests/balance/), and the tools it runs on (the locked packages, the Node pin).
+  // Claude's tools, the league and the tuning tool are never played in CI: a change to them plays no matrix.
+  //
+  // The matrix's entry points: the two commands (npm run balance, npm run balance:report), the workers they fork, and
+  // the named scenarios, each loaded by its path (scenario.ts's scenarioFile).
+  const THE_MATRIXS_ENTRY_POINTS = [
+    'tools/balance/run.ts',
+    'tools/balance/report-run.ts',
+    'tools/balance/worker.ts',
+    'tools/balance/every-realm-worker.ts',
+    'tools/balance/scenario-worker.ts',
+    'tests/balance/scenarios',
   ];
+  /** Each module the entry points reach, and the modules it imports (`typeOnly`: by an `import type` only, which the
+   *  matrix never loads), read by dependency-cruiser (the module map's runner): a bare `import '…';`, a dynamic
+   *  import and a re-export count as imports too. */
+  type TheMatrixsImports = Map<string, { file: string; typeOnly: boolean }[]>;
+  let theMatrixsImportsRead: TheMatrixsImports | undefined;
+  const theMatrixsImports = (): TheMatrixsImports => {
+    if (theMatrixsImportsRead) return theMatrixsImportsRead;
+    const args = [
+      ...THE_MATRIXS_ENTRY_POINTS,
+      '--include-only',
+      '^(src|tools|tests|public)/',
+      '--exclude',
+      '\\.d\\.ts$',
+    ];
+    const cruised = z
+      .object({
+        modules: z.array(
+          z.object({
+            source: z.string(),
+            dependencies: z.array(z.object({ resolved: z.string(), dependencyTypes: z.array(z.string()) })),
+          }),
+        ),
+      })
+      .parse(JSON.parse(dependencyCruiser(args, 'json')));
+    theMatrixsImportsRead = new Map(
+      cruised.modules.map((m) => [
+        m.source,
+        m.dependencies.map((d) => ({ file: d.resolved, typeOnly: d.dependencyTypes.includes('type-only') })),
+      ]),
+    );
+    return theMatrixsImportsRead;
+  };
+  /** The modules reached from the entry points: those the matrix loads, or (`typesToo`) those any import names. */
+  const reachedFromTheMatrix = (imports: TheMatrixsImports, typesToo: boolean): Set<string> => {
+    const reached = new Set(
+      [...imports.keys()].filter((f) => THE_MATRIXS_ENTRY_POINTS.some((e) => f === e || f.startsWith(e + '/'))),
+    );
+    for (const file of reached)
+      for (const d of imports.get(file) ?? []) if (typesToo || !d.typeOnly) reached.add(d.file);
+    return reached;
+  };
+  const offTheEnginePaths = (imports: TheMatrixsImports): string[] =>
+    [...reachedFromTheMatrix(imports, false)].filter((f) => !isEnginePath(f)).sort();
+
+  test(
+    'every module the balance matrix loads is an engine path, through the libraries and test helpers too',
+    timeLimitForTheWork({ toolRuns: 1 }),
+    () => {
+      const imports = theMatrixsImports();
+      const loaded = reachedFromTheMatrix(imports, false);
+      expect(loaded).toContain('src/engine/run-turn.ts');
+      expect(loaded).toContain('tools/the-seeded-games-their-setup-and-their-figures/matrix.ts');
+      // reached only in turn: the engine's loader, through scenario-in-the-vm.ts
+      expect(loaded).toContain('tests/lib/engine.ts');
+      // a bare side-effect import (a-game-fails-on-the-save-check.ts's `import '../../tests/lib/the-whole-engine.ts';`)
+      expect(loaded).toContain('tests/lib/the-whole-engine.ts');
+      // a file the matrix starts by its path (a worker it forks, the engine's bundle built in its own process) is an
+      // entry point, or reached from one
+      const started = [...loaded]
+        .filter((f) => f.startsWith('tools/'))
+        .flatMap((f) =>
+          [...read(f).matchAll(/path\.join\(import\.meta\.dirname((?:, '[^']+')+)\)/g)].map((m) => [f, m]),
+        )
+        .map(([f, m]) =>
+          path.posix.join(
+            path.posix.dirname(String(f)),
+            ...[...String(m?.[1]).matchAll(/'([^']+)'/g)].map((a) => a[1] ?? ''),
+          ),
+        )
+        .filter((f) => f.endsWith('.ts'));
+      expect(started).toEqual(expect.arrayContaining(['tools/balance/worker.ts', 'tests/lib/engine.ts']));
+      expect(started.filter((f) => !loaded.has(f))).toEqual([]);
+      expect(offTheEnginePaths(imports)).toEqual([]);
+      // Planted: a matrix file that imports a file off the list is caught (and by `import type` only, it isn't).
+      const planted = new Map(imports);
+      planted.set('tools/balance/play.ts', [
+        ...(imports.get('tools/balance/play.ts') ?? []),
+        { file: 'tools/claudes-turns/claude-turn.ts', typeOnly: false },
+        { file: 'tools/the-league/league-run.ts', typeOnly: true },
+      ]);
+      expect(offTheEnginePaths(planted)).toEqual(['tools/claudes-turns/claude-turn.ts']);
+    },
+  );
+
+  test(
+    "no tool or test helper is an engine path that only Claude's tools, the league or the tuning tool use",
+    timeLimitForTheWork({ toolRuns: 1, everyFileReads: 1 }),
+    () => {
+      const named = reachedFromTheMatrix(theMatrixsImports(), true);
+      const code = (dir: string) =>
+        filesUnder(path.join(ROOT, dir))
+          .map((f) => `${dir}/${f}`)
+          .filter((f) => /\.[cm]?[jt]s$/.test(f) && !f.endsWith('.d.ts'));
+      const onTheList = [...code('tools'), ...code('tests/lib')].filter(isEnginePath);
+      expect(onTheList).toContain('tools/balance/run.ts');
+      expect(onTheList.filter((f) => !named.has(f))).toEqual([]);
+    },
+  );
+
   test(
     'the engine paths are the ones the plan lists, and the runner uses the same list',
-    timeLimitForTheWork({ everyFileReads: 1 }),
+    timeLimitForTheWork({ toolRuns: 1, everyFileReads: 1 }),
     () => {
       const page = pageSources();
       expect(page).toContain('src/content/kingdoms-call-data.ts');
@@ -1716,27 +1822,8 @@ describe('CI', () => {
       expect(src.filter(isEnginePath).sort()).toEqual(
         [...new Set([...page.filter((f) => f.startsWith('src/')), ...templates, ...schemas, ...databaseCode])].sort(),
       );
-      // The test helpers the matrix, the games' library, the league and the tuning tool import (one folder,
-      // tools/balance/, until B-17bb gave each tool its folder).
-      const direct = THE_MATRIXS_FOLDERS.flatMap((folder) => {
-        const dir = path.join(ROOT, 'tools', folder);
-        return fs
-          .readdirSync(dir)
-          .flatMap((f) => [
-            ...fs.readFileSync(path.join(dir, f), 'utf8').matchAll(/ from '\.\.\/\.\.\/(tests\/lib\/[^']+)'/g),
-          ]);
-      }).map((m) => m[1] ?? '');
-      // and what those import from tests/lib/ in turn (`from './x.ts'`, `require('./x')`), to the end
-      const helpers = new Set(direct);
-      for (const helper of helpers)
-        for (const m of read(helper).matchAll(/(?: from |require\()'\.\/([^']+)'/g)) {
-          const name = path.posix.join('tests/lib', m[1] ?? '');
-          const file = [name, name + '.js', name + '.ts'].find((f) => fs.existsSync(path.join(ROOT, f)));
-          if (file) helpers.add(file);
-        }
-      // one reached only in turn: the engine's loader, through scenario-in-the-vm.ts
-      expect(direct).not.toContain('tests/lib/engine.ts');
-      expect(helpers).toContain('tests/lib/engine.ts');
+      // the test helpers the matrix loads
+      const helpers = [...reachedFromTheMatrix(theMatrixsImports(), false)].filter((f) => f.startsWith('tests/lib/'));
       expect(ENGINE_PATHS.filter((g) => !g.startsWith('src/') || g === 'src/*.html').sort()).toEqual(
         [
           ...new Set([
@@ -1745,14 +1832,10 @@ describe('CI', () => {
             'tools/building-the-site/build.ts',
             'tsconfig.json',
             'tools/the-sites-pages/pages.ts',
-            ...THE_MATRIXS_FOLDERS.map((folder) => `tools/${folder}/**`),
+            'tools/balance/**',
+            'tools/the-seeded-games-their-setup-and-their-figures/**',
             'tests/balance/**',
             ...helpers,
-            // the parts of Claude's tools the league's outside seats import (B-17ai)
-            'tools/claudes-turns/a-played-game-recorded-turn-by-turn-and-replayed-exactly.ts',
-            'tools/claudes-turns/a-realms-turn-replayed-from-its-seed-in-the-engines-vm.ts',
-            'tools/claudes-turns/an-orders-file-checked-as-the-player-portals-form-would.ts',
-            'tools/claudes-turns/the-orders-the-booted-form-offers-a-realms-heroes.ts',
             'package-lock.json',
             '.nvmrc',
           ]),

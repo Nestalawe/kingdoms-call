@@ -43,6 +43,9 @@ describe('the engine paths', () => {
     'tests/balance/scenarios/battle.ts',
     'tests/lib/boot.ts',
     'tests/lib/scenario.ts',
+    // loaded by a bare `import '…';` (KD-320)
+    'tests/lib/the-whole-engine.ts',
+    'tools/the-seeded-games-their-setup-and-their-figures/matrix.ts',
     'package-lock.json',
     '.nvmrc',
   ])('%s is one', (f) => {
@@ -62,6 +65,12 @@ describe('the engine paths', () => {
     'tests/lib/personal-combat.ts',
     'tests/unit/balance-hash.test.ts',
     'tools/checking-the-code/check.ts',
+    // Claude's tools, the league and the tuning tool: never played in CI (Theo's decision of 3 December, evening)
+    'tools/claudes-turns/claude-turn.ts',
+    'tools/claudes-turns/a-played-game-recorded-turn-by-turn-and-replayed-exactly.ts',
+    'tools/the-league/league-run.ts',
+    'tools/the-league/the-league-an-old-and-a-new-bot-version-played-seat-for-seat.ts',
+    'tools/the-tuning-tool/tune-run.ts',
     '.github/workflows/ci.yml',
     'package.json',
   ])('%s is not', (f) => {
@@ -103,6 +112,15 @@ describe('the decision', () => {
     const d = decide({ base: 'HEAD^1', changed: ['docs/traps.md', 'src/ui/landing/style.css'], refactorOnly: false });
     expect(d).toMatchObject({ play: false, fail: false });
     expect(d.lines.join('\n')).toContain('No engine path changed');
+  });
+
+  test("a change to Claude's tools, the league or the tuning tool only: nothing is played", () => {
+    const changed = [
+      'tools/claudes-turns/an-orders-file-checked-as-the-player-portals-form-would.ts',
+      'tools/the-league/the-leagues-report-each-figure-judged-better-no-different-or-worse.ts',
+      'tools/the-tuning-tool/tune-run.ts',
+    ];
+    expect(decide({ base: 'HEAD^1', changed, refactorOnly: false })).toMatchObject({ play: false, fail: false });
   });
 
   test('an engine path changed: the matrix is played', () => {
