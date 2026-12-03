@@ -232,3 +232,85 @@ maintainer keeps them.
 test that every link it holds resolves ([the list of tests](../../tests/every-test-its-level-and-what-it-checks.md)).
 Its real proof was an acceptance run by a fresh session that had only the skill and a short note: a computer realm
 seated on a changed weights file, 6 turns, and the planted fault had to appear among its findings.
+
+## The skill that plays a realm
+
+[The skill](../../.claude/skills/playing-a-realm-from-its-view-and-recording-the-game/SKILL.md)
+(`/playing-a-realm-from-its-view-and-recording-the-game`) is the machinery's "play" step (BOT-C4 to C7): a maintainer
+starts it in a Claude Code session, and Claude plays one realm of a seeded game as its player would, from what that
+realm sees, a turn at a time with the tools above. The game is kept as a recording, so the league can seat a realm that
+no bot version plays and the bots weren't tuned against ([outside
+seats](the-league-two-bot-versions-played-seat-for-seat-and-how-to-run-it.md#outside-seats-the-scripted-realm-and-recorded-realms)).
+Nothing calls a Claude API.
+
+**1. The size first, then the limit (BOT-C7).** Before the first turn, the session says what it will play: the game and
+its seed, the realm, the turns, and the minutes as a range, at about 1 to 2 a turn (the tool takes about 3 s; reading
+the turn and writing the orders are the rest). The first game played with the skill took 0.8 to 1.7 minutes a turn, a
+realm of three heroes in `scripted-05`; a realm of many heroes takes longer. Example: "`scripted-05` (seed 1053), realm
+0, turns 2 to 7: 6 turns, 6 to 12 minutes." The maintainer sets the limit, in turns or minutes; with no limit the game
+doesn't start, and it stops at the limit even mid-game.
+
+**2. The realm: realm 0 of a scripted game (BOT-C6).** Only realm 0 of `scripted-00` to `scripted-11` takes an orders
+file and a recording: it is the realm a person plays, and the others are bots. The game is the matrix's, on set A's
+seed, or the same set-up on other dice with `--seed`. Turn 1 is the matrix's scripted orders (its report is made with
+the world, and no turn shows it), so the session plays from turn 2.
+
+**3. Each turn, the same way.**
+
+```
+npm run claude-turn -- --game scripted-05 --realm 0 --turn 2 --record game.json --out t2
+cp game.json trial.json
+npm run claude-turn -- --game scripted-05 --realm 0 --turn 2 --orders o2.json --record trial.json --out t3
+```
+
+The first line runs once: the recording starts with turn 1, and `t2` holds what the realm reads for turn 2. Then, each
+turn:
+
+- **Read the turn:** `sheet.md` first, then `report.json`, `view.json` and `offered.json` where the sheet leaves a
+  doubt.
+- **Write the orders file** ([an orders file](#an-orders-file-checked-as-the-form-would-check-it-then-played), with a
+  `reason` beside `names` at the top):
+
+  ```json
+  { "reason": "Wages outrun the tax: the king clears the lair for its gold, then takes Elenroot; Vorn calls the Hunt.",
+    "names": { "0": "King0", "2": "Vorn the Frost-Kin" },
+    "orders": {
+      "0": [{ "action": "Search Lair", "target": "1" }, { "action": "Move", "target": "prov:3" },
+            { "action": "Defend", "target": "" }, null, null],
+      "2": [{ "action": "Perform Rite", "target": "Wild Hunt" }, { "action": "Rest", "target": "" }, null, null, null] },
+    "plans": {}, "heirPoints": {}, "discoveryChoices": {}, "diplomacy": {} }
+  ```
+
+  Every target is a string: a list's value as `offered.json` gives it (`prov:3`, a lair's number, a skill's key), the
+  Recruit Armies boxes ticked, their values joined by commas (`Forest Wardens|1,Forest Wardens|1` for two), a "typed"
+  target as the player types it (a rite's name), and `""` for an order with no target (Defend, Explore, Rest). `null`
+  leaves a phase at "— Choose —", played as Defend. `offered.json` gives each hero's first phase only: a later phase's
+  targets hang on where the earlier phases leave him (a Move goes to a province next to that one: each province's
+  `neighbours` in `view.json`), and the check judges each phase from there. The `reason` is one or two sentences on why,
+  in game terms (BOT-C4); the recording keeps it as the turn's `reason`, and it lives in the recording only, never in
+  the saved game.
+- **Check and play it into a copy.** The check and the turn are one command, and an order the form refuses is played as
+  "— Choose —", that is Defend: the turn is played and recorded all the same. So the session copies the game to
+  `trial.json` and plays into the copy. When `t3/refused.json` lists a refusal, it fixes the orders file and plays again
+  from a fresh copy; when it lists none, `trial.json` becomes `game.json`, and `t3` is the next turn's folder. (Without
+  `--record`, an orders file plays on the matrix's scripted turns before it, not the session's: it is no check of this
+  game.)
+
+**4. What the session reads (R-043).** The realm's own turn folders, and the rules as the player rulebook gives them
+(`src/kingdoms-call-rules.html`). Never the saved game (the tool keeps it in its memory), the engine's or the bots'
+code, or another realm's turn. R-043's test holds a bot to its realm's view; the session is held by the skill's words,
+and its acceptance checks it.
+
+**5. The end, and what the recording is for (BOT-C5).** `npm run claude-turn -- --replay game.json` plays the game again
+from its seed and says "the same end". The league seats it with `--outside "recording game.json"`: its orders go to the
+form again, turn by turn, and the share the changed game no longer allows is reported beside the answer.
+
+**Where the game goes:** a folder outside the repository, `~/kc-games-claude-played/<date>-<game>/` unless the
+maintainer names another: the recording, the orders files and each turn's folder. The games are made up, so nothing in
+them is private; a recording joins the repository only when a pull request adds it as a fixture, as the committed one.
+
+**Its proof:** the static case that every npm script the skill names is in `package.json` and every option it passes is
+one `claude-turn.ts` reads, and the links test that each link it holds resolves ([the list of
+tests](../../tests/every-test-its-level-and-what-it-checks.md)). Its acceptance: a fresh session that has only the skill
+and a short note played 6 turns of `scripted-05` in 7.2 minutes, nothing refused, and its recording became the
+committed one.
