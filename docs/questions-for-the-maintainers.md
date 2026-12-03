@@ -107,20 +107,3 @@ the turn cuts a hero's wage for Inspiring Leadership, Loyal Retainers and Mercen
 turn" with (1), and "2g/turn" with (2).
 
 *Touches:* R-175
-
-## 196. The rulebook's races evened out: "within one province of each other", or "as evenly as the map allows"?
-
-Found on 2026-12-04 (B-20, KD-481). *Unlocks:* B-27's item "the races evened out as R-018 says". The rulebook says the
-land is shared "exactly equally" between the four races; R-018 says the neutral races end within one province of each
-other; the world's making misses that in about one world in eight (KD-481), so the words can't promise it as built.
-
-1. **The words say "as evenly as the map allows" (no rule change).** The rulebook stops promising what the making
-   sometimes misses; KD-481 stays a defect of R-018 or R-018 is reworded the same way.
-2. **The making always evens them out (a rule change, KD-481's fix).** The words then say "within one province of
-   each other", as R-018 does; it needs its own balance report.
-
-*Assessment:* (1) tonight, as it changes no game; (2) only if an uneven world is felt in play. *Example:* a 4-realm
-world at 35% sea; the neutral Dwarven provinces number 8 and every other race 6. With (1) the book allows it; with (2)
-the making moves two of them.
-
-*Touches:* R-018, KD-481
