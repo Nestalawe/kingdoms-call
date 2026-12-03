@@ -427,6 +427,8 @@ describe("R-043: a bot plans the same orders whatever its realm can't see", () =
         await import('../../src/engine/bots/bot-realms-plan-the-turn-concessions-movement-muster-economy-actions-hygiene-the-reckoning-and-the-duel-forecast.ts');
       const theDiplomacy =
         await import('../../src/engine/bots/bot-diplomacy-treats-and-wars-by-alignment-the-grudge-and-a-reckoning-claim.ts');
+      const theKeptWorld =
+        await import('../../src/engine/bots/the-world-a-computer-realm-plans-from-kept-as-the-last-turn-ended.ts');
       const { generateBotSetups } = await import('../../src/engine/bots/setup.ts');
       const { theBotsKeepTheRelationsAsTheTurnBegan } = await import('../../src/engine/bots/intel.ts');
       theEngines.keepTheRelationsAsTheTurnBegan = (tc) => {
@@ -443,6 +445,13 @@ describe("R-043: a bot plans the same orders whatever its realm can't see", () =
         const copy = structuredClone(tc);
         copy._botPlayerIdx = new Set([r]);
         for (const change of changes) if (!change(copy)) return null;
+        // the copy plans from a kept world of its own: the copy, changed, as the realm's report showed it (B-17bh), so a
+        // change reaches the view its bots read
+        theKeptWorld.keepTheWorldTheComputerRealmsPlanFrom(
+          copy.G as never,
+          playerView,
+          asEachReportWasBuilt.theWorldAsItsReportShowed(copy.G, r) as never,
+        );
         const was = kcRng.use(kcRngStream(SEED * 7919 + tc.G.turn * 31 + r));
         try {
           pass(copy);

@@ -568,10 +568,11 @@ export function aRealmAsTheViewerKnowsItsDiscoveries(
 // units), rather than reading the true array. So bots still expand and still fight — they simply
 // plan on belief, and are wrong exactly where a human would be wrong.
 //
-// NOTE ON TIMING: bots plan at order-merge time, so the state they read is the end of LAST turn —
-// the same snapshot the human's turn report was built from. Parity is therefore exact, not
-// approximate. _spiedProvincesThisTurn is cleared earlier in runTurn, so the previous turn's spy
-// set is preserved as _spiedProvincesLastTurn at that reset for this layer to read.
+// NOTE ON TIMING: bots plan after the turn's start has changed the world (a war without warning, the spies'
+// sets moved aside, the Clairvoyance cleared), so the state they read is not the one the report was built
+// from. The owned and occupied sets come from the realm's view of the world the turn kept as it loaded the
+// save (B-17bh). The spied set still reads _spiedProvincesLastTurn, which can be two turns old when the
+// diplomacy fills this cache before the turn's start (KD-623).
 export const _botIntelCache = new WeakMap<
   object,
   { readonly turn: number; readonly by: Partial<Record<number, WhatABotRealmKnows>> }

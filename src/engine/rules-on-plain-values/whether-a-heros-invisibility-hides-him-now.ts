@@ -19,3 +19,22 @@ export function invisibilityWouldHideTheHeroNow(ch: Pick<AHeroAsHisInvisibilityI
 export function theHerosInvisibilityHidesHimNow(ch: AHeroAsHisInvisibilityIsRead, turn: number): boolean {
   return ch._invisTurn === turn && invisibilityWouldHideTheHeroNow(ch);
 }
+
+/** A hero as the reports' turn stamps him: his Invisibility's turn, the companies he leads, and the turn he goes unseen. */
+export interface AHeroAsTheReportsTurnStampsHim {
+  _invisTurn?: number | null | undefined;
+  readonly armies?: readonly unknown[] | null | undefined;
+  _unspottedTurn?: number | null | undefined;
+}
+
+/** An Invisibility cast in the turn just played (stamped before the turn counter advanced) carried into the reports'
+ *  turn, `turn`: re-stamped to it, and the hero unseen in it while the spell hides him (R-158). The report step does it
+ *  on the turn's world; the turn does it on the copy its computer realms plan from (B-17bh), so both see him alike. */
+export function anInvisibilityCastInTheTurnJustPlayedCarriedIntoTheReportsTurn(
+  ch: AHeroAsTheReportsTurnStampsHim,
+  turn: number,
+): void {
+  if (ch._invisTurn !== turn - 1) return;
+  ch._invisTurn = turn;
+  if (theHerosInvisibilityHidesHimNow(ch, turn)) ch._unspottedTurn = turn;
+}
