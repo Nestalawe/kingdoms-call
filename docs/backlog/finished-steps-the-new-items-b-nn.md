@@ -92,7 +92,7 @@ The other finished steps: [Phase 0, and P1-01 to P1-10](finished-steps-phase-0-a
 - B-06av: #779 The bots' relations, 2 of 2: their missions, specialists, spells, movement and first phase ask how two realms stand
 - B-06aw: #780 The battle-by-battle proof: each staged battle gives the same lines, the same world after and the same dice by stage as the base
 - B-06ax: #781 The ground's table in content: each company's strength on each ground (TERRAIN_MODS), copied as it is
-- B-06aw2: #782 The battle proof, its fixes: it compares what a battle writes to the turn, stages a landing and a slain commander as the engine does, and finds each side's stages wherever they move
+- B-06aw2: #782 The battle proof, its fixes: it compares what a battle writes to the turn, stages a landing and a slain commander, and finds each side's stages
 - B-06ay1: #783 The battle's margin bands and carry-on in parameter rows, a static test holding them to the rulebook's table
 - B-06ay2: #784 The battle grid's tables and the battle's single constants in parameter rows
 - B-06az: #785 The battle against a province's defenders split by stage, 1 of 5: the set-up to the sides, and the state the stages share
@@ -122,7 +122,7 @@ The other finished steps: [Phase 0, and P1-01 to P1-10](finished-steps-phase-0-a
 - B-06bx: #814 The views' last creed checks ask the alignments' rows
 - B-06by: #815 The views' hex neighbours ask the engine's neighbour rule
 - B-06bz: #816 The battle rules written outside the battles' folder read their numbers from content's rows
-- The fix Run 1 found on the way, its known-defect row deleted: #720 The registry compile test: a test and a program for each registry, every planted copy and expected error as it was
+- The fix Run 1 found on the way: #720 The registry compile test: a test and a program for each registry
 
 ## B-17: the bots' improvement machinery
 
@@ -162,7 +162,7 @@ built early as Run A's overflow, B-17ap, B-17ar, and Run B's parts. Its rows fro
 - B-17h1: #924 The bots plan their treaties from their own realm's report (a peace offered with this turn's orders waits for next turn's report)
 - B-17h3: #925 A bot's grudge begins the turn after a king declares war on it (and the bots declare once a turn, not again after the phases)
 - B-17i1: #926 The bots weigh a rival's gold and discoveries from their own realm's report (a treasury only from the Vaultkeeper's board, and no rival realm's discoveries)
-- B-17i2: #927 The bots judge a rival's heroes from their own realm's report (his skills as spied or assumed, at full health with no temper and the automatic plan, his Druid and items only as spied, and no standings before turn 5)
+- B-17i2: #927 The bots judge a rival's heroes from their own realm's report (his skills, Druid and items as spied; no standings before turn 5)
 - B-17j1: #928 The bots plan their routes on their own realm's map (a province the realm has never seen is not crossed; one it remembers, as it last saw it)
 - B-17k1: #929 The bots plan from their realm's last report of a rival hero (where it last placed him and his host then; fallen once it has word; a rival beaten by its mark)
 - B-17k2: #930 The bots plan their wars and treaties from their own realm's diplomacy (no account of two other realms' alliances and wars, as a maintainer answered on 30 November)
@@ -178,6 +178,7 @@ built early as Run A's overflow, B-17ap, B-17ar, and Run B's parts. Its rows fro
 - B-16: #700, #701 The three CI scripts in TypeScript; the workflows run them, and the JavaScript goes
 - B-18: #702, #703, #705, #706, #707, #708, #709 The audience gate: one place decides which lines each realm reads; the reports and the leak check ask it
 - B-19: #710 The kind decides its audience: a line for one realm alone compiles only told to that realm
+- B-20: #990 The rulebook and the creed texts say what the game does, by the answers of 22 and 24 November (the rest is B-27)
 - B-23: #850 The maintainers' answers of 27 November go into their rulings (questions 159 to 164), the questions leave their file, and the top becomes the next queue
 - B-24: #866 The maintainers' answers of 28 November go into their rulings (questions 79, 80 and 167 to 177), the questions leave their file, and five rows to build join the backlog
 - B-25: #867 A question for the maintainers takes a shorter shape: one line an option with its impact, then one line each for the assessment, the example and the rulings it touches
