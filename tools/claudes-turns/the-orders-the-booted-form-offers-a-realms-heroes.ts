@@ -97,7 +97,7 @@ const READ_THE_TARGETS = `(id, namesJson) => {
 
 /** What the form says of one phase's order, given as a player gives it after the phases before: taken, or refused
  *  because the hero's order list doesn't hold it, or because its target field doesn't offer the target. */
-export type TheFormsVerdict = 'taken' | 'not in his orders' | 'not a target the form offers';
+export type TheFormsVerdict = 'taken' | 'not in his orders' | 'not a target the form offers' | 'a locked phase';
 
 // A hero's orders given phase by phase, as a player gives them: each order through its select and onActionChange, its
 // target through its field and the field's change (or the Recruit Armies box ticked), so that each later phase is
@@ -109,7 +109,8 @@ const JUDGE_THE_ORDERS = `(id, phasesJson) => {
   const run = () => window.__kcRun();
   return JSON.stringify(JSON.parse(phasesJson).map((o, ph) => {
     const sel = byId('po-action-' + id + '-' + ph);
-    if (!o || !sel) return 'taken';
+    if (!o) return 'taken';
+    if (!sel) return 'a locked phase';
     const putBack = (why) => { sel.value = ''; onActionChange(id, ph, 99); run(); return why; };
     sel.value = o.action; onActionChange(id, ph, 99); run();
     if (sel.value !== o.action) return putBack('not in his orders');
@@ -117,9 +118,14 @@ const JUDGE_THE_ORDERS = `(id, phasesJson) => {
     const boxes = [...(wrap ? wrap.querySelectorAll('input[type=checkbox]') : [])];
     const field = byId('po-target-' + id + '-' + ph);
     if (boxes.length) {
-      const box = boxes.find((b) => b.value === o.target && !b.disabled);
-      if (!box) return putBack('not a target the form offers');
-      if (!box.checked) box.click();
+      // the form sends the boxes ticked, their values joined by commas: one free box a unit
+      const units = o.target.split(',').filter(Boolean);
+      if (!units.length) return putBack('not a target the form offers');
+      for (const unit of units) {
+        const box = boxes.find((b) => b.value === unit && !b.disabled && !b.checked);
+        if (!box) return putBack('not a target the form offers');
+        box.click();
+      }
     } else if (field && field.tagName === 'SELECT') {
       if (![...field.options].some((x) => x.value === o.target && !x.disabled)) return putBack('not a target the form offers');
       field.value = o.target; field.dispatchEvent(new Event('change'));
