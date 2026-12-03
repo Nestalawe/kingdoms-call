@@ -5,13 +5,12 @@
 // him fallen), an order not in a hero's list in its phase, a recruit of a unit the form doesn't offer, and targets
 // judged phase by phase: a march in Early Summer offered only from where his Spring march takes him (taken), one
 // offered only from where he started (refused), and a province offered from nowhere. A recruit of two units, one box
-// each, is taken. Then the same file with a hero named otherwise than the report names him; and the orders the form
-// takes but the tool can't yet send as it would (KD-599: a Search Feature, a Search Lair after a Move, a hired,
-// raised or charmed hero's orders) and an order in a locked phase, each refused with its reason. Every other order
-// is kept to be played, and a refused phase is left at "— Choose —".
+// each, is taken. Then the same file with a hero named otherwise than the report names him; and an order in a locked
+// phase and the orders of a hire card no order made, each refused with its reason (a card's name is not checked: the
+// report lists no such hero yet). Every other order is kept to be played, and a refused phase is left at "— Choose —".
 // Level 4 (page): the refusals by order list and target are the form's own verdicts, which only the booted portal can
 // give (its order lists and target fields are page code, src/ui/player/order-targets.ts); the ones a hero's id and
-// name, or the copy's gaps, decide are held in the same file, on the same staged report.
+// name decide are held in the same file, on the same staged report.
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 import type { GameState } from '../../src/schemas/saved-game-state.ts';
 import { aStagedTurnOnTheEnginesModules } from '../lib/a-staged-turn-on-the-engines-modules.ts';
@@ -196,35 +195,23 @@ describe('an orders file is refused where the booted form would refuse it, the r
     expect(toPlay.diplomacy).toEqual({ '2': 'enemy' });
   });
 
-  test('what the tool can’t yet send as the form would, and a locked phase: refused, each with its reason', () => {
+  test('an order in a locked phase, and a card no order made: refused, each with its reason', () => {
     const id = idOf(captain);
-    const gaps: AnOrdersFile = {
+    const card = `hired_7_via_${id}_ph1`;
+    const given: AnOrdersFile = {
       ...file,
       names: { [id]: nameOf(captain) },
-      orders: {
-        [id]: [
-          pick('Search Lair', '0'),
-          pick('Move', 'prov:1'),
-          pick('Search Lair', '0'),
-          pick('Search Feature', '0'),
-          null,
-        ],
-        [`hired_7_via_${id}_ph1`]: [pick('Defend'), null, null, null, null],
-      },
+      orders: { [id]: [pick('Defend'), null, null, null, null], [card]: [null, null, pick('Defend'), null, null] },
     };
     expect(
-      thePhasesRefused(gaps, { [id]: ['taken', 'taken', 'taken', 'taken', 'taken'] }).map((r) => [r.phase, r.why]),
+      thePhasesRefused(given, {
+        [id]: ['a locked phase', 'taken', 'taken', 'taken', 'taken'],
+        [card]: ['taken', 'taken', 'no card in the form', 'taken', 'taken'],
+      }).map((r) => [r.hero, r.phase, r.why]),
     ).toEqual([
-      [
-        2,
-        `the tool can't yet send this as the form would: ${nameOf(captain)}'s Search Lair in Late Summer, after a Move`,
-      ],
-      [3, `the tool can't yet send this as the form would: ${nameOf(captain)}'s Search Feature in Fall, after a Move`],
+      [id, 0, `${nameOf(captain)} can give no order in Spring: the form locks it`],
+      [card, 2, `hero ${card} has no orders in the form: no order this turn hires, raises or charms him`],
     ]);
-    expect(theHeroesRefused(report, gaps).map((r) => r.why)).toEqual([
-      "the tool can't yet send this as the form would: the orders of a hero hired, raised or charmed this turn",
-    ]);
-    const locked = thePhasesRefused(gaps, { [id]: ['a locked phase', 'taken', 'taken', 'taken', 'taken'] });
-    expect(locked[0]?.why).toBe(`${nameOf(captain)} can give no order in Spring: the form locks it`);
+    expect(theHeroesRefused(report, given)).toEqual([]);
   });
 });

@@ -6,9 +6,9 @@
 // statistics, as the telemetry keeps them) and what the bots wrote of their own choices (B-17b's record): the record
 // opens where a page asks for it (`window.__botChoices`, src/engine/bots/economy.ts), so for that one turn the vm is
 // given a window holding only the list. The report and the view are caught a turn earlier, so neither can depend on it.
-// For the realm a person plays, the asked turn can then be played on an orders file's choices (B-17ak1, BOT-C2), and
-// the next turn's report and view caught the same way. The replay's saved state stays in memory: nothing here returns
-// it, only its hash (R-043, BOT-C6).
+// For the realm a person plays, the asked turn can then be played on the orders the player portal's booted form sent
+// for an orders file's choices (B-17ak1, BOT-C2), and the next turn's report and view caught the same way.
+// The replay's saved state stays in memory: nothing here returns it, only its hash (R-043, BOT-C6).
 // A game is recorded turn by turn (B-17ak2, BOT-C5): for the realm a person plays, each turn's orders as sent, the
 // choices they were sent from with each hero's name, and a line saying why; the matrix's scripted orders are kept the
 // same way for the turns nobody gave. Given a recording, the replay sends its orders for those turns instead of the
@@ -26,10 +26,7 @@ import { matrix, type GameSpec } from '../the-seeded-games-their-setup-and-their
 import { scriptedChoices, type Plan, type State } from '../the-seeded-games-their-setup-and-their-figures/scripted.ts';
 import { theOrdersThePlayerPortalSends } from '../the-seeded-games-their-setup-and-their-figures/the-orders-the-player-portal-sends.ts';
 import { OrdersARealmSubmitsSchema, type OrdersARealmSubmits } from '../../src/schemas/orders-a-realm-submits.ts';
-import type {
-  StateTheFormReads,
-  WhatTheRealmChose,
-} from '../../src/schemas/what-a-realm-chooses-in-the-orders-form-and-the-parts-of-the-saved-state-the-form-reads.ts';
+import type { WhatTheRealmChose } from '../../src/schemas/what-a-realm-chooses-in-the-orders-form-and-the-parts-of-the-saved-state-the-form-reads.ts';
 import type { AnOrdersFile } from './an-orders-file-checked-as-the-player-portals-form-would.ts';
 
 /** One turn of the realm a person plays, as a recording keeps it: the orders the turn played, as the player portal
@@ -107,10 +104,10 @@ export function aRealmsTurnReplayed(spec: GameSpec, realm: number, turn: number)
  *  holds, the scripted orders the rest; `played` is each turn that realm played before `turn`, as a recording keeps it;
  *  `misfits`, each recorded hero whose name is not his name in the replayed game, turn by turn; `savedGameHash`, the
  *  saved game's hash after the last turn played (the replay keeps the game itself to itself);
- *  for the realm a person plays (realm 0 of a scripted game), `playTheTurn(chose)` plays turn `turn` on its choices
- *  (B-17ak1): the payload built from them as the player portal's form builds it (theOrdersThePlayerPortalSends, held
- *  to the portal by its page test), parsed as the payload a realm submits, sent through the realm's slot row as the
- *  matrix's scripted orders are; it returns the payload and what the realm reads for the next turn. Once only. */
+ *  for the realm a person plays (realm 0 of a scripted game), `playTheTurn(sent)` plays turn `turn` on the orders the
+ *  booted form sent (B-17ak1: the form's own payload), parsed as the payload a realm submits, sent through the
+ *  realm's slot row as the matrix's scripted orders are; it returns the payload and what the realm reads for the next
+ *  turn. Once only. */
 export function aReplayedGame(
   spec: GameSpec,
   realm: number,
@@ -121,7 +118,7 @@ export function aReplayedGame(
   played: ARecordedTurn[];
   misfits: string[];
   savedGameHash: string;
-  playTheTurn: (chose: WhatTheRealmChose) => {
+  playTheTurn: (sent: unknown) => {
     payload: OrdersARealmSubmits;
     next: ARealmsTurnAsItReadsIt;
     savedGameHash: string;
@@ -216,7 +213,7 @@ export function aReplayedGame(
     ms: Math.round(performance.now() - t0),
   };
   let turnPlayed = false;
-  const playTheTurn = (chose: WhatTheRealmChose) => {
+  const playTheTurn = (sent: unknown) => {
     if (setup.isBot)
       throw new Error(
         `realm ${String(realm)} of ${spec.id} is a bot's: only realm 0 of a scripted game takes an orders file`,
@@ -224,9 +221,9 @@ export function aReplayedGame(
     if (turnPlayed) throw new Error('the turn is played already');
     turnPlayed = true;
     const t1 = performance.now();
-    const S = JSON.parse(state) as StateTheFormReads & { gameOver?: unknown };
+    const S = JSON.parse(state) as { gameOver?: unknown };
     if (S.gameOver) throw new Error(`${spec.id} ends before turn ${String(turn)}`);
-    const payload = OrdersARealmSubmitsSchema.parse(theOrdersThePlayerPortalSends(S, realm, turn, chose));
+    const payload = OrdersARealmSubmitsSchema.parse(sent);
     const one = playOne(payload);
     if (!one.report || !one.view)
       throw new Error(`no report or view for realm ${String(realm)} after turn ${String(turn)}`);

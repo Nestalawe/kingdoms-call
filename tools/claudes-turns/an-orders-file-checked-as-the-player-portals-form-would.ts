@@ -1,7 +1,8 @@
 // An orders file checked as the player portal's form would check it (B-17ak1, BOT-C2): before a turn is played on
 // the orders Claude (or a person) wrote for a realm, each order is given to the booted form (Claude's tools' fork 1,
 // option 2: nothing here copies the form's rules) and each one the realm could not have given is refused, with its
-// reason in the game's words. The rest are played.
+// reason in the game's words. The rest are given to the form again and submitted, and what the form writes to the
+// realm's row is what the turn plays (the form's own payload, so every order the form takes can be sent).
 //
 // The file is what the realm chose in the form (WhatTheRealmChose: each hero's orders phase by phase, his plan, an
 // heir's points, the research picks, the declarations) and, beside each hero's id, the name the writer read in the
@@ -16,11 +17,9 @@
 //   there, the phases before it given as the file gives them: that phase alone, which then reads "— Choose —" (the
 //   turn plays it as Defend, as it does any phase left unchosen); an order in a phase the form locks (before a hero
 //   hired this turn may act) is refused the same way;
-// - an order the form would take but the tool can't yet send as the form would (KD-599: the copy of the form,
-//   tools/the-seeded-games-their-setup-and-their-figures/the-orders-the-player-portal-sends.ts, doesn't hold it): a Search Feature, a Search Lair after a
-//   Move in an earlier phase (the form sends the province the Move takes the hero to), and the orders of a hero
-//   hired, raised or charmed this turn (`hired_…`, `resurrect_…`, `charm_…`), each refused with that reason.
-// A plan named for a hire card (`hired_…`) is left to the form's copy, as the portal sends it.
+// - the orders of a hero hired, raised or charmed this turn (his card: `hired_…`, `resurrect_…`, `charm_…`) are
+//   judged the same way, after the heroes' (the order that makes the card comes first); a card no order made is
+//   refused phase by phase. His name isn't checked: the report lists no such hero yet.
 import { z } from 'zod';
 import type {
   AnOrderPicked,
@@ -68,8 +67,6 @@ type AReportsHero = Record<string, unknown>;
 
 /** The ids the form gives a hero hired, raised or charmed this turn, before he lands. */
 const A_CARD = /^(hired|resurrect|charm)_/;
-/** The words of a refusal for an order the tool can't yet send as the form would (KD-599). */
-const NOT_YET = "the tool can't yet send this as the form would";
 
 /** The phase's name as the form shows it. */
 const phaseName = (ph: number) => KC_PHASE_NAMES[ph] ?? `phase ${String(ph + 1)}`;
@@ -80,11 +77,7 @@ export function theHeroesRefused(report: Record<string, unknown>, file: AnOrders
   const ids = new Set([...Object.keys(file.orders), ...Object.keys(file.plans), ...Object.keys(file.heirPoints)]);
   const refused: ARefusal[] = [];
   for (const id of ids) {
-    if (A_CARD.test(id)) {
-      if (id in file.orders)
-        refused.push({ hero: id, why: `${NOT_YET}: the orders of a hero hired, raised or charmed this turn` });
-      continue;
-    }
+    if (A_CARD.test(id)) continue;
     const hero = heroes.find((c) => String(c['id']) === id);
     const named = file.names[id];
     const asNamed = named ? `${named} (hero ${id})` : `hero ${id}`;
@@ -134,30 +127,16 @@ export function thePhasesRefused(file: AnOrdersFile, verdicts: Record<string, Th
             ? `${order.action} is not among the orders ${who} may give in ${phaseName(ph)}`
             : verdict === 'a locked phase'
               ? `${who} can give no order in ${phaseName(ph)}: the form locks it`
-              : `${order.action} "${order.target}" is not a choice the form offers ${who} in ${phaseName(ph)}`,
+              : verdict === 'no card in the form'
+                ? `${who} has no orders in the form: no order this turn hires, raises or charms him`
+                : `${order.action} "${order.target}" is not a choice the form offers ${who} in ${phaseName(ph)}`,
       });
     });
-  // the orders the form takes that its copy can't yet send as the form does (KD-599)
-  for (const [id, phases] of Object.entries(verdicts)) {
-    let moved = false;
-    phases.forEach((verdict, ph) => {
-      const order = file.orders[id]?.[ph];
-      if (verdict !== 'taken' || !order) return;
-      const who = file.names[id] ?? `hero ${id}`;
-      if (order.action === 'Search Feature' || (order.action === 'Search Lair' && moved))
-        refused.push({
-          hero: id,
-          phase: ph,
-          order,
-          why: `${NOT_YET}: ${who}'s ${order.action} in ${phaseName(ph)}${moved ? ', after a Move' : ''}`,
-        });
-      if (order.action === 'Move') moved = true;
-    });
-  }
   return refused;
 }
 
-/** Checks an orders file against the realm's report on the booted form: the refusals, and the choices left to play. */
+/** Checks an orders file against the realm's report on the booted form: the refusals, the choices left to play, and
+ *  what the form sends for them (the orders the turn plays). */
 export async function theOrdersFileChecked(
   form: {
     judge: (
@@ -165,15 +144,17 @@ export async function theOrdersFileChecked(
       turn: number,
       orders: Record<string, (AnOrderPicked | null)[]>,
     ) => Promise<Record<string, TheFormsVerdict[]>>;
+    sends: (report: Record<string, unknown>, turn: number, chose: WhatTheRealmChose) => Promise<unknown>;
   },
   report: Record<string, unknown>,
   turn: number,
   file: AnOrdersFile,
-): Promise<{ refused: ARefusal[]; toPlay: WhatTheRealmChose }> {
+): Promise<{ refused: ARefusal[]; toPlay: WhatTheRealmChose; sent: unknown }> {
   const heroes = theHeroesRefused(report, file);
   const out = new Set(heroes.map((r) => r.hero));
-  const asked = Object.fromEntries(Object.entries(file.orders).filter(([id]) => !out.has(id) && !A_CARD.test(id)));
+  const asked = Object.fromEntries(Object.entries(file.orders).filter(([id]) => !out.has(id)));
   const phases = thePhasesRefused(file, await form.judge(report, turn, asked));
   const refused = [...heroes, ...phases];
-  return { refused, toPlay: theChoicesLeft(file, refused) };
+  const toPlay = theChoicesLeft(file, refused);
+  return { refused, toPlay, sent: await form.sends(report, turn, toPlay) };
 }

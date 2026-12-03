@@ -75,13 +75,8 @@ questions reach the maintainers while the rows below are built.
 
 ### 2. The tools' defects found building Runs C and D
 
-Placed from Not yet assessed by a maintainer's answer of 3 December: before the rulings, so the tools that judge a bot
-change and play a realm are sound when BOT-V1's rows start. Three tests near their time limit are made fast among them,
-with no row of their own.
-
-| Id | What | Impact | Outcome | Size | Maintainer ✓ | Status | PR | Why here |
-|---|---|---|---|---|---|---|---|---|
-| KD-599 | **The orders tool can't send every order as the form does** (found 2026-12-03 reviewing B-17ak1, #972; tooling, nothing a player notices). The form's copy (`the-orders-the-player-portal-sends.ts`) lacks a Search Lair's province after a Move, Search Feature's, and the hired, raised and charmed heroes' cards: the tool refuses those orders. Fix: send the booted form's own payload | The maintainers: Claude's tools can send every order the order form offers, so a played realm isn't kept from an order | The ground for the redesign | Medium | – | ⬜ | | Last: the largest of the five |
+Placed before the rulings by a maintainer's answer of 3 December, so that the tools that judge a bot change and play a
+realm are sound when BOT-V1's rows start. Each of them is fixed, so the group holds no row.
 
 ### 3. The first rulings and known defects
 

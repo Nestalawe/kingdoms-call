@@ -85,31 +85,33 @@ or `null` for a phase left at "— Choose —". The file is parsed strictly: a m
   orders take the hero. A Recruit Armies target names its units joined by commas, as the form sends the boxes
   ticked: one free box a unit. That phase alone is refused, and reads "— Choose —": the turn plays it as Defend. An
   order in a phase the form locks (before a hero hired this turn may act) is refused the same way;
-- an order the form would take but the tool can't yet send as the form would (KD-599): a Search Feature, a Search
-  Lair after a Move in an earlier phase (the form sends the province the Move takes him to), and the orders of a hero
-  hired, raised or charmed this turn (`hired_…`, `resurrect_…`, `charm_…`).
+- the orders of a hero hired, raised or charmed this turn, under his card's id (`hired_<hero>_via_<hirer>_ph<phase>`,
+  `resurrect_…`, `charm_…`, as the form names it), are judged the same way, once the order that makes the card is
+  given; a card no order made is refused. A card's name is not checked: the report lists no such hero yet.
 
-Everything else is played. The tool builds the orders the player portal would send from the choices left
-(`theOrdersThePlayerPortalSends`, the copy of the form the matrix's scripted realm uses, held to the portal by its page
-test), checks them against the shape a realm's orders must have (`OrdersARealmSubmitsSchema`), and sends them through
-the realm's slot row as the matrix sends its scripted orders. The turn's own checks of a realm's orders still run
-after.
+Everything else is played. The tool gives the choices left to the same booted form, as a player gives them (an heir's
+points, the orders phase by phase, the plans, the research leads, the declarations), submits, and reads back what the
+form wrote to the realm's row: so every order the form takes is sent as the form sends it (a Search Lair after a Move
+names the province the march takes the hero to; a hired hero's card carries his orders). It checks them against the
+shape a realm's orders must have (`OrdersARealmSubmitsSchema`) and sends them through the realm's slot row as the
+matrix sends its scripted orders. The turn's own checks of a realm's orders still run after.
 
 **What it writes:** turn 6's `report.json`, `view.json`, `offered.json` and `sheet.md`, as above, and beside them
 `refused.json` (each refusal: the hero, the phase or none, the order, and why) and `sent.json` (the orders the turn
-played, as the portal would have sent them: for every order the check lets through, the copy sends what the portal
-does).
+played: what the booted form sent).
 
-- **Not checked here:** the declarations, the research picks, the plans' fields and an heir's points are sent as the
-  file gives them; the turn checks them as it checks any realm's (`src/engine/turn/set-up-the-turns-start-repairs-and-the-merge-of-the-realms-orders.ts`).
+- **Not checked here:** the declarations, the research picks, the plans' fields and an heir's points are given to the
+  form as the file gives them (a choice the form doesn't offer is left as the form had it); the turn checks them as it checks any realm's (`src/engine/turn/set-up-the-turns-start-repairs-and-the-merge-of-the-realms-orders.ts`).
   A target the player types in (a rite's words, an army to pick up) is taken as typed, as the form takes it.
 - **Its time here:** about 3 s in all for `scripted-05`, turn 5: the replay under 1 s, the form and the turn under 2 s.
   An orders file of three heroes, one of them sent to a province that isn't on his list, played with the one refusal:
   `Move "prov:99999" is not a choice the form offers Zorath the Black in Late Summer`.
 - **Its code:** the check is `an-orders-file-checked-as-the-player-portals-form-would.ts`; the form's verdicts are the
-  booted form's `judge`; the turn is played by the replay's `aReplayedGame(...).playTheTurn(choices)`. Its test is a
-  page test on a staged report, one planted fault of each kind
-  (`tests/page/claudes-orders-file-refused-where-the-booted-form-would-refuse-it-the-rest-kept.test.ts`).
+  booted form's `judge`, and what it sends its `sends`; the turn is played by the replay's
+  `aReplayedGame(...).playTheTurn(sent)`. Its tests are page tests on a staged report: one planted fault of each kind
+  (`tests/page/claudes-orders-file-refused-where-the-booted-form-would-refuse-it-the-rest-kept.test.ts`), and the
+  orders a copy of the form couldn't send, sent as the form sends them
+  (`tests/page/claudes-turn-tool-sends-the-orders-the-booted-form-sends.test.ts`).
 
 ## A played game: recorded turn by turn, and replayed exactly
 
@@ -292,9 +294,10 @@ turn:
   target as the player types it (a rite's name), and `""` for an order with no target (Defend, Explore, Rest). `null`
   leaves a phase at "— Choose —", played as Defend. `offered.json` gives each hero's first phase only: a later phase's
   targets hang on where the earlier phases leave him (a Move goes to a province next to that one: each province's
-  `neighbours` in `view.json`), and the check judges each phase from there. The `reason` is one or two sentences on why,
-  in game terms (BOT-C4); the recording keeps it as the turn's `reason`, and it lives in the recording only, never in
-  the saved game.
+  `neighbours` in `view.json`), and the check judges each phase from there. A hero hired this turn takes his orders
+  under his card's id, `hired_<hero>_via_<hirer>_ph<phase>`, from the phase after the hire. The `reason` is one or two
+  sentences on why, in game terms (BOT-C4); the recording keeps it as the turn's `reason`, and it lives in the
+  recording only, never in the saved game.
 - **Check and play it into a copy.** The check and the turn are one command, and an order the form refuses is played as
   "— Choose —", that is Defend: the turn is played and recorded all the same. So the session copies the game to
   `trial.json` and plays into the copy. When `t3/refused.json` lists a refusal, it fixes the orders file and plays again
