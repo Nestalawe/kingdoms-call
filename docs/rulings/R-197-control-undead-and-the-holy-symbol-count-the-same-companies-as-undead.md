@@ -18,6 +18,7 @@ casts Control Undead at Sir Aldous's host, and the priest Brother Hale raises a 
 company of the Undead race that is not marked skeletal is seized by the one and seared by the other; so is a company of
 a kind called "Undead Host".
 
-**Note:** Every undead company the game makes today is both skeletal and of the Undead race, and no kind of company in
-the game names the dead, so in play the spells count exactly the risen companies; the race and the kind's name keep a
-company that is one without the other undead for both.
+**Note:** Every undead company the seeded games meet is both skeletal and of the Undead race, and no kind of company in
+the game names the dead, so there the spells count exactly the risen companies. A company with the race but not the
+mark, or a kind's name but neither, is undead for both: a risen company that flees or is stranded keeps its race and
+loses its mark ([KD-609](../backlog/known-defects-the-battles.md)).
