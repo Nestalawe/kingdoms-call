@@ -19,6 +19,7 @@ import {
   ALIGNMENTS_P,
   heroHireWage,
 } from '../../src/engine/rules-on-plain-values/alignments-and-a-wandering-heros-hire-wage.ts';
+import { THE_FIGURES_OF_A_SPYS_SUCCESS } from '../../src/content/the-sight-rules-numbers-an-armys-size-band-spotting-an-enemy-in-an-owned-province-and-a-spys-success.ts';
 import { ROOT } from '../../tools/building-the-site/build.ts';
 import { readPage } from '../lib/boot.ts';
 
@@ -95,4 +96,19 @@ test('answer 90: the Spymaster counts four acts, each only when it finds its mar
     'one point per successful act of espionage — a province spied out, a rival character read, a sabotage worked, or an assassination that finds its mark. A failed attempt earns nothing, and so does a theft or a heist.',
   );
   expect(FULL).not.toContain('or any other covert act that finds its mark');
+});
+
+test("answer 91: the Loremaster counts the character's own discoveries, a stolen one included", () => {
+  // a Research adds one to the researcher's own merit, and a theft adds the content's figure to the thief's
+  expect(source('src/engine/orders/research-and-practice-orders-discoveries-skill-drills-and-rest.ts')).toContain(
+    'TM(c).discoveries += 1;',
+  );
+  expect(source('src/engine/espionage/what-a-spy-learns.ts')).toContain(
+    'TM(c).discoveries += figures.theTitleMeritsDiscoveriesACopiedOneAdds;',
+  );
+  expect(THE_FIGURES_OF_A_SPYS_SUCCESS.theTitleMeritsDiscoveriesACopiedOneAdds).toBe(1);
+  expect(FULL).toContain(
+    'Highest Sage skill, plus one point per discovery the character makes himself, one he steals from a rival included.',
+  );
+  expect(FULL).not.toContain('per Sage discovery your realm has made');
 });
