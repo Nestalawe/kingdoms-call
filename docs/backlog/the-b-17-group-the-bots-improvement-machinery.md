@@ -66,7 +66,7 @@ Its known defects, each keeping its id and its row in the bots' known defects
 - the copies that differ from their rule, each a fix with its balance report: the bots' sea lift (fixed by #949) and
   their marches' reach (fixed by #950) with Run B; KD-432, KD-433, KD-465 and KD-477 after it.
 
-BOT-V1's rows (a computer realm plans from its realm's view: the move, the fixes, the code's shape) are
+BOT-V1's rows (each computer realm planning from its own view: the move, the fixes, the code's shape) are
 [in their own file](the-b-17-group-bot-v1-a-computer-realm-plans-from-its-realms-view.md). BOT-P waits for B-07's tool
 that reads players' games as totals only.
 

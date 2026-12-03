@@ -1,71 +1,71 @@
-# The backlog: B-17's BOT-V1, a computer realm plans from its realm's view
+# The backlog: B-17's BOT-V1, computer realms that plan from their own realm's view
 
-Part of [the backlog](README.md), in the same columns ([how to read a row](README.md#how-to-read-a-row)): BOT-V1's rows,
-[the top's group 1](README.md#1-bot-v1-the-move-and-the-fixes), in their order. They belong to
-[B-17](the-b-17-group-the-bots-improvement-machinery.md#b-17-the-bots-improvement-machinery), whose decisions bind
-them; what a computer realm may know is [R-043](../rulings/R-043-bots-know-what-a-player-knows.md). The plan is in
-B-17bf's pull request. When it is done, a computer realm plans from what its report and the player portal show, and what
-it remembers within R-043's limits, and nothing else of the saved game (BOT-V1); the code's shape then holds it (BOT-V3).
+Part of [the backlog](README.md), in the same columns ([how to read a row](README.md#how-to-read-a-row)). These are
+BOT-V1's rows, in order: [group 1 of the top](README.md#1-bot-v1-the-move-and-the-fixes). They sit under
+[B-17](the-b-17-group-the-bots-improvement-machinery.md#b-17-the-bots-improvement-machinery), and its decisions apply;
+[R-043](../rulings/R-043-bots-know-what-a-player-knows.md) says what a computer realm may know. B-17bf's pull request
+holds the plan. At the end, a computer realm's plan draws only on its report, the player portal and its memory as R-043
+bounds it (BOT-V1), and the bots' code is built so that it cannot do otherwise (BOT-V3).
 
-No row changes the saved game's shape, the database, or what a player's report shows. Each row is one pull request
-from the row before. Staging is not needed: no game changes in parts 1 and 3, and in part 2 only the computer realms'
-play changes, which the balance report and the league show.
+None of these rows alters the save's shape, the database or any player's report. One pull request a row, each on the
+one before. Staging: each row decides from [docs/staging.md](../staging.md#when-a-change-needs-staging); a maintainer
+may ask for it on B-17bu.
 
 ## Part 1: the move (`refactor-only`)
 
-Every seeded game stays the same: set A, set B, every realm's report, and R-043's whole-game test. Each row moves
-only the reads the view answers the same way; a read the view answers differently stays on the saved game, with a
-comment naming its fix row, and a game that changes stops the row. Proof: tier 0, and tier 1 unit cases for the
-changed lines no matrix game reaches, each red on a planted fault.
+Every seeded game must come out unchanged: set A, set B, each realm's report and R-043's whole-game test. A row
+switches a read to the view only when both give one answer; any other read is left in place with a comment pointing at
+the row that fixes it, and a row whose games differ stops. Proof: tier 0, plus tier 1 unit cases, red on a planted
+fault, for changed lines that no matrix game runs.
 
 | Id | What | Impact | Outcome | Size | Maintainer ✓ | Status | PR | Why here |
 |---|---|---|---|---|---|---|---|---|
-| B-17bg | The realm's view (`playerView`) moves from `src/views/` into the engine (`src/engine/sight/`), and the files that import it follow; the module map is made again, the import rules unchanged (a maintainer's answer of 4 December) | The maintainers: the bots can read the view; no game changes | The ground for the redesign | Small | – | ⬜ | | First: every row reads the view |
-| B-17bh | The view a computer realm plans from: the turn keeps aside, in memory and not in the save, the world as the last turn ended, and reads each computer realm's view of it once a turn, without the turn's lines; `botIntel`'s province sets read it. A unit case: on a staged world (a spied province, a war without warning, a Clairvoyance watch), the view the bots plan from equals the one the realm's last report came from. The PR says that a fact learned only from a line of the last turn counts as unseen, and checks whether KD-579 goes with it. After B-17bg | The maintainers: the bots' one source of what their realm sees | The ground for the redesign | Medium | – | ⬜ | | The view the rest read |
-| B-17bi | The province gates read the view (`botSees`, `botScouted`, `botKnows`, `botBelief`, `botMapAsKnown`, `botGuessDefence`, `botKnownFeatures`, `botKnowsGraves`) where it answers the same; the live owner on the border stays for B-17cb, the true land under an illusion for P1-23i. After B-17bh | The maintainers: one copy of the sight rules for provinces | The ground for the redesign | Medium | – | ⬜ | | The move, in order |
-| B-17bj | The hero and realm gates read the view: who is seen (`botSeesChar`, `botVisibleCharsIn`, still returning the whole hero until B-17bu to B-17bx), `botKnownSkills`, the word of a fall, the relations as known, the Loremaster's board. After B-17bi | The maintainers: the gates' second copy of the sight rules goes | The ground for the redesign | Medium | – | ⬜ | | The move, in order |
-| B-17bk | Diplomacy, the concessions (`runBotConcessions`), the Reckoning's call (`runBotReckoning`) and `war.ts`'s diplomacy helpers read the view. After B-17bj | The maintainers: no game changes | The ground for the redesign | Medium | – | ⬜ | | The move, in order |
-| B-17bl | The economy (`economy.ts`) and the bots' ledger (`botLedger`) read the view. After B-17bk | The maintainers: no game changes | The ground for the redesign | Small | – | ⬜ | | The move, in order |
-| B-17bm | The actions (`runBotActions`, the reads of `botCastPlan` the view gives, `botTargetTitles`) read the view. After B-17bl | The maintainers: no game changes | The ground for the redesign | Medium | – | ⬜ | | The move, in order |
-| B-17bn | The muster and Spring's orders (`phase-one.ts`: `botPins`, `botSafeStep`, Spring's steps) read the view. After B-17bm | The maintainers: no game changes | The ground for the redesign | Medium | – | ⬜ | | The move, in order |
-| B-17bo | Movement's routes, roles and wars (`strategy.ts`'s helpers, `war.ts`'s movement, `movement.ts`) read the view; split in two if it grows. After B-17bn | The maintainers: no game changes | The ground for the redesign | Medium | – | ⬜ | | The move, in order |
-| B-17bp | The specialists read the view, part 1: roles, scouts, spies, thieves and mages (`specialists.ts`). After B-17bo | The maintainers: no game changes | The ground for the redesign | Medium | – | ⬜ | | The move, in order |
-| B-17bq | The specialists, part 2: defenders, strikes, scans, chain hops and the distant strike. After B-17bp | The maintainers: no game changes | The ground for the redesign | Medium | – | ⬜ | | The move, in order |
-| B-17br | The missions read the view, part 1: signature orders, items, consecration, rites and infiltration (`missions.ts`). After B-17bq | The maintainers: no game changes | The ground for the redesign | Medium | – | ⬜ | | The move, in order |
-| B-17bs | The missions, part 2: lairs, sea and air strikes, mastery, duel stances and pick-ups. After B-17br | The maintainers: no game changes | The ground for the redesign | Medium | – | ⬜ | | The move, in order |
-| B-17bt | The dead code and the marks never set when the bots plan leave: KD-621, and KD-620's unreached branch. Proof: tier 0, the compiler and knip. After B-17bs | The maintainers: less code to read | The ground for the redesign | Small | – | ⬜ | | Ends the move |
+| B-17bg | `playerView` leaves `src/views/` for `src/engine/sight/`, its importers updated, the module map rebuilt and the import rules untouched (a maintainer's answer of 4 December) | The maintainers: the view becomes reachable from the bots; games unchanged | The ground for the redesign | Small | – | ⬜ | | First: all later rows use the view |
+| B-17bh | The view the bots use: at the turn's start the world as it stood when the last turn finished is held in memory (never saved), and every computer realm's view of it is built once, with no turn lines; `botIntel`'s sets of provinces switch to it. Unit case: a test world holding a province under a spy, a war declared by surprise and a hero watched by Clairvoyance, where the bots' view must equal the one behind the realm's last report. Its PR notes that a fact known only from a line of last turn is treated as unseen, and whether KD-579 can close. After B-17bg | The maintainers: one source for what a computer realm sees | The ground for the redesign | Medium | – | ⬜ | | The source every later row reads |
+| B-17bi | Province checks use the view (`botSees`, `botScouted`, `botKnows`, `botBelief`, `botMapAsKnown`, `botGuessDefence`, `botKnownFeatures`, `botKnowsGraves`) where it agrees; today's owner along the border waits for B-17cb, and the real terrain beneath an illusion for P1-23i. After B-17bh | The maintainers: provinces' sight decided once | The ground for the redesign | Medium | – | ⬜ | | The move, in order |
+| B-17bj | Hero and realm checks use the view: which heroes are visible (`botSeesChar`, `botVisibleCharsIn`, which hand back the full hero until B-17bu to B-17bx), `botKnownSkills`, news of a death, the known relations, and the Loremaster's board. After B-17bi | The maintainers: the bots' duplicate of the sight rules disappears | The ground for the redesign | Medium | – | ⬜ | | The move, in order |
+| B-17bk | Switched to the view: the diplomacy file, `runBotConcessions`, the eligibility check in `runBotReckoning`, and the diplomatic helpers of `war.ts`. After B-17bj | The maintainers: no game changes | The ground for the redesign | Medium | – | ⬜ | | The move, in order |
+| B-17bl | Switched to the view: `economy.ts`, and `botLedger` with its helpers. After B-17bk | The maintainers: no game changes | The ground for the redesign | Small | – | ⬜ | | The move, in order |
+| B-17bm | Switched to the view: `runBotActions`, the parts of `botCastPlan` the view can answer, and `botTargetTitles`. After B-17bl | The maintainers: no game changes | The ground for the redesign | Medium | – | ⬜ | | The move, in order |
+| B-17bn | Switched to the view: `phase-one.ts` (`botPins`, `botSafeStep` and the Spring steps). After B-17bm | The maintainers: no game changes | The ground for the redesign | Medium | – | ⬜ | | The move, in order |
+| B-17bo | Switched to the view: the routing and role helpers of `strategy.ts`, the marching parts of `war.ts`, and `movement.ts`; two pull requests if too big. After B-17bn | The maintainers: no game changes | The ground for the redesign | Medium | – | ⬜ | | The move, in order |
+| B-17bp | `specialists.ts`, first half, switched to the view: hero roles, scouting, spying, theft and mage work. After B-17bo | The maintainers: no game changes | The ground for the redesign | Medium | – | ⬜ | | The move, in order |
+| B-17bq | `specialists.ts`, second half: defence, strikes, scanning, hops along a chain, and the long-range strike. After B-17bp | The maintainers: no game changes | The ground for the redesign | Medium | – | ⬜ | | The move, in order |
+| B-17br | `missions.ts`, first half, switched to the view: each alignment's own orders, items, consecrating, rites, infiltrating. After B-17bq | The maintainers: no game changes | The ground for the redesign | Medium | – | ⬜ | | The move, in order |
+| B-17bs | `missions.ts`, second half: lair raids, strikes by sea and by air, masteries, stances in a duel, picking things up. After B-17br | The maintainers: no game changes | The ground for the redesign | Medium | – | ⬜ | | The move, in order |
+| B-17bt | Removes the uncalled code and the turn marks that never match at planning time: KD-621, and the unreached branch of KD-620, with the unit tests that call them. Proof: tier 0, the compiler, knip. After B-17bs | The maintainers: less code to keep | The ground for the redesign | Small | – | ⬜ | | Closes the move |
 
 ## Part 2: the fixes
 
-Each changes how the computer realms play, never a rule of the game, and stays its own row (a maintainer's answer of 4
-December). Proof: first a variation of R-043's whole-game test that changes the fact the row fixes where the realm sees
-it only in part, red on its base (it adds no vm game); a unit case; the balance report with "What changes in play"
-predicted; BOT-S's figures; the quick league against the bots before it. It lands even if the bots play a little worse,
-and stops only if the competence bar newly fails. Each has `## For playtesters`.
+These change the computer realms' play, not the rules, one fix a row (a maintainer's answer of 4 December). Proof, in
+order: a new variation in R-043's whole-game test that alters a fact the realm only partly sees, red on its base and
+adding no vm game; a unit case; the balance report, its "What changes in play" written beforehand; BOT-S's figures; and
+the quick league against the previous bots. A small loss in play doesn't stop a row; a competence bar that newly fails
+does. Each carries `## For playtesters`.
 
 | Id | What | Impact | Outcome | Size | Maintainer ✓ | Status | PR | Why here |
 |---|---|---|---|---|---|---|---|---|
-| B-17bu | A seen rival host weighed as the report shows it, part 1, the estimates: one helper gives a seen host as its band, plus the companies the realm's spies showed (a maintainer's answer of 4 December), and `botTargetDefence`, `botEnemyChars`, `botEnemyDefence`, `botDefenceNeed`, `botPins` and the muster ask it. Fixes KD-590 and KD-612's first part. After B-17bt | Players: a computer realm judges a host it sees by its band, as a player does | The ground for the redesign | Medium | – | ⬜ | | The largest read first |
-| B-17bv | Part 2: the bots' notes (`botUpdateIntel`), diplomacy, spells, raids, spies, the home threat and the ride-ins weigh the host as B-17bu does, and `botMaxEnemyStack` reads the band. Fixes KD-612's second part and KD-620's count. Its plan says what "like a player" would make the notes keep, and its cost, and asks before going beyond the realm's own choices and what its reports showed within R-043's limits (a maintainer's answer of 4 December). After B-17bu | Players: a computer realm remembers a host as the band it saw | The ground for the redesign | Medium | – | ⬜ | | After its first part |
-| B-17bw | A rival commander as his realm's spies last showed him, else the assumed profile with no items or marks. Fixes KD-592 and KD-613. After B-17bv | Players: a computer realm judges a rival commander by its spy reports | The ground for the redesign | Small | – | ⬜ | | The fixes, in order |
-| B-17bx | Wanderers and chieftains as the report shows them: a wanderer by his best skill, a chieftain by the assumed profile. Fixes KD-566 and KD-614. After B-17bw | Players: a computer realm judges wanderers and guards as a player can | The ground for the redesign | Small | – | ⬜ | | The fixes, in order |
-| B-17by | The Broker hires only from the wanderers the realm's view lists, by what it shows. Fixes KD-615. After B-17bx | Players: a Neutral computer realm hires only wanderers a player's list would offer | The ground for the redesign | Small | – | ⬜ | | The fixes, in order |
-| B-17bz | Graves only from the realm's grave lore. Fixes KD-616. After B-17by | Players: computer necromancers and infiltrators judge graves as a player can | The ground for the redesign | Small | – | ⬜ | | The fixes, in order |
-| B-17ca | Four reads no report gives each read what the view gives instead. Fixes KD-617. After B-17bz | Players: computer thieves, roamers and the Reckoning's diplomacy decide on what they see | The ground for the redesign | Small | – | ⬜ | | The fixes, in order |
-| B-17cb | What the report shows as last seen is read as last seen: owners, tax, land, a noted hero's realm and crown, the capital and the grave province; split in two if it grows (owners; tax, land and notes). Fixes KD-618 and KD-567. After B-17ca | Players: computer realms act on remembered land as a player would | The ground for the redesign | Medium | – | ⬜ | | The fixes, in order |
-| B-17cc | The battles a realm heard of are those its report showed. Fixes KD-591. If it needs the turn's lines kept in the save, that is a row of its own first, for a maintainer. After B-17cb | Players: computer realms react only to battles they heard of | The ground for the redesign | Medium | – | ⬜ | | The fixes, in order |
-| B-17cd | The bots read all their view shows: a visited province live, revealed features, the ritual sites, the dead seen fall, graves in sight, and Clairvoyance's hero. Fixes KD-622 and KD-570. After B-17cc | Players: computer realms know as much as a player, not less | The ground for the redesign | Medium | – | ⬜ | | The fixes, in order |
-| B-17ce | A rival's race only as the report shows it (a maintainer's answer of 4 December). Fixes KD-619. Then the competence bar on the full league, against the bots before B-17bu. After B-17cd | Players: computer realms weigh a rival's race gifts only where they have seen his race | The ground for the redesign | Small | – | ⬜ | | Ends the fixes |
+| B-17bu | Visible rival hosts, first half (estimates): one helper reports such a host as its band plus whatever companies the realm's spies revealed (a maintainer's answer of 4 December), and `botTargetDefence`, `botEnemyChars`, `botEnemyDefence`, `botDefenceNeed`, `botPins` and the muster call it. Fixes KD-590 and the first half of KD-612. After B-17bh to B-17bj, and the answers A and B (in R-043 and B-17's decisions) | Players: a computer realm sizes up a host it sees from the band, like a player | The ground for the redesign | Medium | – | ⬜ | | The biggest read goes first |
+| B-17bv | Visible rival hosts, second half: what `botUpdateIntel` stores, plus diplomacy, spells, raids, spies, the home threat and the riders coming to a target's aid, all use B-17bu's helper; `botMaxEnemyStack` compares bands. Fixes KD-612's second half and KD-620's threshold. Its PR first sets out what remembering "like a player" would require the notes to hold and what it costs, and asks before going past the realm's own choices and its past reports within R-043 (a maintainer's answer of 4 December). After B-17bu | Players: a computer realm's memory of a host is the band it saw | The ground for the redesign | Medium | – | ⬜ | | Completes B-17bu |
+| B-17bw | A rival commander is taken from his realm's latest spy report on him, or, without one, from the assumed profile, no items or marks. Fixes KD-592 and KD-613. After B-17bv | Players: computer realms judge enemy commanders by spying, as players do | The ground for the redesign | Medium | – | ⬜ | | The fixes, in order |
+| B-17bx | Wanderers by their top skill and chieftains by the assumed profile, matching the report. Fixes KD-566 and KD-614. After B-17bw | Players: computer realms judge wanderers and guards on a player's information | The ground for the redesign | Medium | – | ⬜ | | The fixes, in order |
+| B-17by | The Broker chooses among the wanderers the view lists, on what it shows of them. Fixes KD-615. After B-17bx | Players: a Neutral computer realm hires from the same list a player gets | The ground for the redesign | Small | – | ⬜ | | The fixes, in order |
+| B-17bz | Graves come only from the realm's grave lore. Fixes KD-616. After B-17by | Players: computer necromancers and infiltrators see graves as players do | The ground for the redesign | Small | – | ⬜ | | The fixes, in order |
+| B-17ca | The four facts no report holds are replaced by what the view offers. Fixes KD-617. After B-17bz | Players: computer thieves, roamers and Reckoning diplomacy act on what is visible | The ground for the redesign | Medium | – | ⬜ | | The fixes, in order |
+| B-17cb | Things last seen stay as last seen: owners, tax, terrain, a noted hero's realm and crown, a capital, the grave lore's province; two pull requests if needed (owners first, then the rest). Fixes KD-618 and KD-567. After B-17ca | Players: computer realms act on old knowledge of land as a player must | The ground for the redesign | Medium | – | ⬜ | | The fixes, in order |
+| B-17cc | A realm knows of a battle only if its report told of it. Fixes KD-591. Should the fix need the turn's lines saved, that becomes its own row first, for a maintainer. After B-17cb | Players: computer realms respond only to battles they learned of | The ground for the redesign | Medium | – | ⬜ | | The fixes, in order |
+| B-17cd | The bots take in everything their view holds: visited provinces as they are now, features found by exploring, ritual sites, deaths seen this turn, visible graves, the hero under Clairvoyance. Fixes KD-622 and KD-570. After B-17cc | Players: computer realms know what a player would, no less | The ground for the redesign | Medium | – | ⬜ | | The fixes, in order |
+| B-17ce | A rival's race counts only where the report reveals it (a maintainer's answer of 4 December). Fixes KD-619. Afterwards the full league checks the competence bar against the bots as they were before B-17bu. After B-17cd | Players: computer realms apply a rival's race gifts only once they have seen his race | The ground for the redesign | Small | – | ⬜ | | Closes the fixes |
 
 ## Part 3: the code's shape (`refactor-only`)
 
-Mechanical. Proof: tier 0 and the compiler.
+Mechanical work. Proof: tier 0 and the compiler.
 
 | Id | What | Impact | Outcome | Size | Maintainer ✓ | Status | PR | Why here |
 |---|---|---|---|---|---|---|---|---|
-| B-17cf | The bots' input: one type for what a computer realm may read (the view, its own realm and heroes, its memory) and write (its orders, through the door); the plan's entry takes it. After B-17ce | The maintainers: one place says what a bot may read | The ground for the redesign | Medium | – | ⬜ | | The shape, in order |
-| B-17cg | `strategy.ts` and `intel.ts` take the input, not the saved game. After B-17cf | The maintainers: no game changes | The ground for the redesign | Medium | – | ⬜ | | The shape, in order |
-| B-17ch | `movement.ts`, `war.ts` and `phase-one.ts` take the input. After B-17cg | The maintainers: no game changes | The ground for the redesign | Medium | – | ⬜ | | The shape, in order |
-| B-17ci | `specialists.ts` and `spellcraft.ts` take the input. After B-17ch | The maintainers: no game changes | The ground for the redesign | Medium | – | ⬜ | | The shape, in order |
-| B-17cj | `missions.ts`, `economy.ts` and the diplomacy take the input. After B-17ci | The maintainers: no game changes | The ground for the redesign | Medium | – | ⬜ | | The shape, in order |
-| B-17ck | BOT-V3 by the code's shape: a static test (under `tests/static/`) that no bots' file reads the saved game's type, and only the plan's entry builds the input; red on a planted read. After B-17cj | The maintainers: the bots can't read beyond their view again unseen; B-17ad3 can start | The ground for the redesign | Small | – | ⬜ | | Last: it holds the rest |
+| B-17cf | A single type, the bots' input, holds all a computer realm may read (its view, its realm, its heroes, its memory) and write (orders, via the door); the planning entry point receives it. After B-17ce | The maintainers: one place defines a bot's reach | The ground for the redesign | Medium | – | ⬜ | | The shape, in order |
+| B-17cg | In `strategy.ts` and `intel.ts` the input replaces the saved game. After B-17cf | The maintainers: no game changes | The ground for the redesign | Medium | – | ⬜ | | The shape, in order |
+| B-17ch | In `movement.ts`, `war.ts` and `phase-one.ts` the input replaces the saved game. After B-17cg | The maintainers: no game changes | The ground for the redesign | Medium | – | ⬜ | | The shape, in order |
+| B-17ci | In `specialists.ts` and `spellcraft.ts` the input replaces the saved game. After B-17ch | The maintainers: no game changes | The ground for the redesign | Medium | – | ⬜ | | The shape, in order |
+| B-17cj | In `missions.ts`, `economy.ts` and the diplomacy file the input replaces the saved game. After B-17ci | The maintainers: no game changes | The ground for the redesign | Medium | – | ⬜ | | The shape, in order |
+| B-17ck | BOT-V3 made structural: a test in `tests/static/` fails if a bots' file uses the saved game's type, or if anything but the planning entry point builds the input; it is red on a planted read, and R-043's test passes. After B-17cj | The maintainers: a bot can no longer quietly read past its view; B-17ad3 can begin | The ground for the redesign | Small | – | ⬜ | | Last: it guards the rest |

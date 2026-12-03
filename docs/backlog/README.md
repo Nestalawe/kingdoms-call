@@ -73,8 +73,8 @@ answers of 4 December settle how it runs. Its 31 rows, B-17bg to B-17ck, are in
 KD-592 and KD-612 to KD-622.
 
 **Why here** (a maintainer's answers of 3 and 4 December): BOT-V1 is the next change to how the bots play. The move
-comes first, because each fix reads the view it brings; the shape comes last, so the bots' code can't reach the saved
-game again.
+comes first, because each fix reads the view it brings; the shape comes last, so that the bots' code is
+kept from the save for good.
 
 ### 2. The tools' defects found building Runs C and D
 
