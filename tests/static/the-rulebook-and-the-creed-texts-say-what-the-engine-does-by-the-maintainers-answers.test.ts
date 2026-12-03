@@ -32,6 +32,17 @@ import {
   doesACapitalOfTheAlignmentOpenBesideMonsters,
   doesACapitalOfTheAlignmentOpenBesideTheRitualStones,
 } from '../../src/engine/rules-on-plain-values/the-world-each-creed-is-made-in-its-wild-country-its-first-skills-and-one-realm-a-game.ts';
+import {
+  A_RACES_GIFT_GIVES_A_COMPANY_THE_SPOILS_OF_A_BATTLE_WON_ATTACKING,
+  A_RACES_GIFT_STRENGTHENS_A_COMPANY_OF_ITS_REALM,
+} from '../../src/engine/rules/race-gifts/the-race-gifts-in-a-battle.ts';
+import {
+  A_RACES_GIFT_GIVES_A_FALLEN_COMPANY_ITS_CHANCE_TO_FLEE_HOME,
+  A_RACES_GIFT_QUICKENS_A_COMPANYS_DRILL,
+  A_RACES_GIFT_QUICKENS_A_HEROS_LEARNING,
+  A_RACES_GIFT_SETS_A_HEROS_HIT_POINTS,
+  A_RACES_GIFT_SUITS_A_HERO_OF_ITS_REALM_IN_MITHRIL,
+} from '../../src/engine/rules/race-gifts/the-race-gifts-on-heroes-and-companies.ts';
 import { ROOT } from '../../tools/building-the-site/build.ts';
 import { readPage } from '../lib/boot.ts';
 
@@ -410,9 +421,16 @@ test('the Banner of Fellowship: converging columns unite 15 percentage points mo
 });
 
 test('Consecrate sanctifies the province the king stands in, if his realm holds it', () => {
-  expect(
-    source('src/engine/orders/alignment/consecrate-a-divine-kings-order-to-sanctify-a-province-of-his-realm.ts'),
-  ).toContain('theProvinceIsHanded(prov); // the province he stands in');
+  // the order's checks hand every hero order the province he stands in, and the registry hands it on to Consecrate
+  expect(source('src/engine/orders/order-dispatch-the-checks-before-a-hero-order-and-the-switch.ts')).toContain(
+    'const prov = provOf(turnContext, c);',
+  );
+  expect(source('src/engine/world/map-helpers.ts')).toMatch(
+    /export function provOf\([^)]*\) \{\n {2}const \{ G \} = turnContext;\n {2}return G\.world\.provinces\[c\.location\];/,
+  );
+  expect(source('src/engine/orders/the-registry-of-the-hero-orders-each-kinds-resolver-keyed-by-its-row.ts')).toContain(
+    'resolveConsecrateOrder(turnContext, c, prov, player);',
+  );
   expect(FULL).toContain('Consecrate (king only): sanctify the province he stands in, if your realm holds it');
   expect(FULL).toContain('Sanctify the province the king stands in, if you hold it (not your home');
   expect(theCreedText(THE_REPORT, 'Divine')).toContain(
@@ -432,9 +450,10 @@ test("a ritual site's creed is read from Perform Rite's row, in the report's lai
 });
 
 test("Woodland Mastery lifts an Elven realm's Elven companies, not every company it leads", () => {
-  expect(source('src/engine/battle/terrain-and-unit-strength.ts')).toContain(
-    'ELVEN WOODLAND MASTERY: Elven armies of an Elven realm fight +50% in forest and jungle',
-  );
+  // the gift's own check, asked of an Elven and a Human company of an Elven realm in a forest
+  const woodland = A_RACES_GIFT_STRENGTHENS_A_COMPANY_OF_ITS_REALM['woodland-mastery'];
+  expect(woodland({ theCompanysRace: 'Elven', theTerrain: 'forest', itsSide: null })).toBe(1.5);
+  expect(woodland({ theCompanysRace: 'Human', theTerrain: 'forest', itsSide: null })).toBeNull();
   expect(FULL).not.toMatch(/an elven realm's own troops/i);
   expect(FULL).toContain("Woodland mastery — an Elven realm's Elven companies fight at +50% in forest and jungle");
   expect(FULL).toContain("an Elven realm's Elven companies fight ×1.5 in forest and jungle (Woodland Mastery)");
@@ -442,10 +461,52 @@ test("Woodland Mastery lifts an Elven realm's Elven companies, not every company
 });
 
 test("the short rulebook's race table: each gift is for the units or characters of their own race", () => {
-  // each gift's row in content acts for a company or a hero of the realm's own race
-  expect(source('src/content/the-race-gifts-their-keys-races-and-numbers.ts')).toContain(
-    'an Elven company of an Elven realm fights at ×1.5 in forest and jungle',
-  );
+  // each gift's own check, asked of its race and of another: the other gets nothing
+  const aCompany = (race: string) => ({ theCompanysRace: race, theTerrain: 'forest', itsSide: 'defending' as const });
+  const aHero = (race: string) => ({ theHerosRace: race });
+  const gifts: [string, unknown, unknown][] = [
+    [
+      'Human learning',
+      A_RACES_GIFT_QUICKENS_A_HEROS_LEARNING['quick-learners'](aHero('Human')),
+      A_RACES_GIFT_QUICKENS_A_HEROS_LEARNING['quick-learners'](aHero('Elven')),
+    ],
+    [
+      'Human drill',
+      A_RACES_GIFT_QUICKENS_A_COMPANYS_DRILL.drillmasters(aCompany('Human')),
+      A_RACES_GIFT_QUICKENS_A_COMPANYS_DRILL.drillmasters(aCompany('Orcish')),
+    ],
+    [
+      'Elven woods',
+      A_RACES_GIFT_STRENGTHENS_A_COMPANY_OF_ITS_REALM['woodland-mastery'](aCompany('Elven')),
+      A_RACES_GIFT_STRENGTHENS_A_COMPANY_OF_ITS_REALM['woodland-mastery'](aCompany('Dwarven')),
+    ],
+    [
+      'Elven flight',
+      A_RACES_GIFT_GIVES_A_FALLEN_COMPANY_ITS_CHANCE_TO_FLEE_HOME['homeward-flight'](aCompany('Elven')),
+      A_RACES_GIFT_GIVES_A_FALLEN_COMPANY_ITS_CHANCE_TO_FLEE_HOME['homeward-flight'](aCompany('Human')),
+    ],
+    [
+      'Dwarven bulwark',
+      A_RACES_GIFT_STRENGTHENS_A_COMPANY_OF_ITS_REALM.bulwark(aCompany('Dwarven')),
+      A_RACES_GIFT_STRENGTHENS_A_COMPANY_OF_ITS_REALM.bulwark(aCompany('Elven')),
+    ],
+    [
+      'Orcish spoils',
+      A_RACES_GIFT_GIVES_A_COMPANY_THE_SPOILS_OF_A_BATTLE_WON_ATTACKING['war-spoils'](aCompany('Orcish')),
+      A_RACES_GIFT_GIVES_A_COMPANY_THE_SPOILS_OF_A_BATTLE_WON_ATTACKING['war-spoils'](aCompany('Human')),
+    ],
+    [
+      'Orcish hit points',
+      A_RACES_GIFT_SETS_A_HEROS_HIT_POINTS['iron-constitution'](aHero('Orcish')),
+      A_RACES_GIFT_SETS_A_HEROS_HIT_POINTS['iron-constitution'](aHero('Human')),
+    ],
+  ];
+  for (const [gift, ofItsRace, ofAnother] of gifts) {
+    expect(ofItsRace !== null && ofItsRace !== false, `${gift}: its own race has it`).toBe(true);
+    expect(ofAnother === null || ofAnother === false, `${gift}: another race has not`).toBe(true);
+  }
+  expect(A_RACES_GIFT_SUITS_A_HERO_OF_ITS_REALM_IN_MITHRIL['mithril-armour'](aHero('Dwarven'))).toBe(true);
+  expect(A_RACES_GIFT_SUITS_A_HERO_OF_ITS_REALM_IN_MITHRIL['mithril-armour'](aHero('Human'))).toBe(false);
   expect(INTRO).toContain(
     'Heroes of their own race learn skills 50% faster; units of their own race promote twice as readily. Best cavalry.',
   );
