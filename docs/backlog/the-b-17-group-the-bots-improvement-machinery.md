@@ -40,8 +40,8 @@ redesign. Its plan (27 November) is in B-17a's pull request, #868; its decisions
   [R-043](../rulings/R-043-bots-know-what-a-player-knows.md)): the realm's view moves into the engine
   (`src/engine/sight/`) first, `refactor-only`, so the bots can read it. Each fix that makes the bots read only what
   their realm sees is its own row, proven by the machinery (its balance report, BOT-S's figures and the quick league
-  against the bots before it); it lands even if the bots play a little worse, and stops for a maintainer only if the
-  competence bar newly fails. Building each realm's lines of the turn from its view (BOT-V8) is a tranche of its own,
+  against the bots before it). Weaker play doesn't hold a fix back, since honesty comes before strength; only a
+  competence bar that passed before and fails with the fix stops it for a maintainer. Building each realm's lines of the turn from its view (BOT-V8) is a tranche of its own,
   after BOT-V1.
 - **How the competence bar judges a share, and a win share on its list:** a maintainer's answer of 3 December, in
   [the requirements](../explorations/the-bots-improvement-machinery-its-intent-its-outcome-and-its-requirements.md#bot-l-a-bot-per-seat-and-the-league)

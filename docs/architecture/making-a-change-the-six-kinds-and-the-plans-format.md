@@ -106,7 +106,7 @@ for the maintainers; the rest can be technical.
 - **Prove:** each test fails first; "What changes in play" predicted, then written from the balance report; staging
   when needed.
 - **The words a turn saves:** an item may change the texts a turn saves into the realms' reports (a title card, a
-  Wonder's text) as a words change. Its balance report is then "wording only", and its pull request still gives "What
+  Wonder's text) as a words change. It is labelled "wording only", and its pull request still gives "What
   changes in play", predicted first, and its playtester notes (a maintainer's answer of 4 December 2026).
 
 ### Exploration
