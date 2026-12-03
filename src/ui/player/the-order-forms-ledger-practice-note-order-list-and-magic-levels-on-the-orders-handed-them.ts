@@ -637,10 +637,10 @@ export function theTreasuryLedgerOnTheseOrders(
   };
 }
 
-/** How much harder Cipher Scripts makes a rival's Spy on its realm's land, in percent: its row's share, which the turn
+/** How much harder Cipher Scripts (sd19) makes a rival's Spy on its realm's land, in percent: its row's share, which the turn
  *  takes off the spy's chance (R-167). */
 const THE_SHARE_CIPHER_SCRIPTS_TAKES_OFF_A_RIVALS_SPY = Math.round(
-  (SAGE_DISCOVERIES_P.find((d) => d.name === 'Cipher Scripts')?.effect.pct ?? 0) * 100,
+  (SAGE_DISCOVERIES_P.find((d) => d.id === 'sd19')?.effect.pct ?? 0) * 100,
 );
 /** What makes his Spy certain, as the report gives it (`orderChance.spy`: a Master Spy or the Crystal Orb), or null.
  *  The turn makes a Spy on a hero certain as on a province (R-167). */
@@ -674,7 +674,7 @@ export function theNoteUnderAnOrderThatQuotesItsChance(
       const o: TheChanceOfAnOrder = oc.spy ?? {};
       if (o.auto)
         return chanceLine(
-          kcHtml`Success is <strong>certain</strong> — ${(o.autoWhy ?? '') || 'your craft'} never fails. Only an enemy's counter-espionage could trouble it.`,
+          kcHtml`Success is <strong>certain</strong> — ${(o.autoWhy ?? '') || 'your craft'} never fails, and no counter-espionage can stop it.`,
           'sure',
         );
       if (!o.level)
