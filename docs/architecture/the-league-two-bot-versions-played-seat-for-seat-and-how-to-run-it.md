@@ -55,7 +55,7 @@ A league can seat realms that no bot version plays, so a version is judged again
 
 ```sh
 npm run league -- --old newest --new my-weights.json --outside scripted \
-  --outside "recording tests/balance/recordings/scripted-05-six-turns-of-the-scripted-realm-a-stand-in.json" --quick --out /tmp/league.json
+  --outside "recording tests/fixtures/the-games-claudes-tools-recorded-turn-by-turn/scripted-05-six-turns-of-the-scripted-realm-a-stand-in.json" --quick --out /tmp/league.json
 ```
 
 A seat is named in one of three ways: a version's file (or `newest`), which only `--old` and `--new` take; `scripted`;

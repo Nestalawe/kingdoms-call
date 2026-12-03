@@ -40,9 +40,9 @@ describe('a seat of the league is named', () => {
       named: 'weights/a-tuned-version.json',
     });
     expect(theSeatNamed('scripted')).toEqual({ kind: 'scripted' });
-    expect(theSeatNamed('recording tests/balance/recordings/a-game.json')).toEqual({
+    expect(theSeatNamed('recording tests/fixtures/the-games-claudes-tools-recorded-turn-by-turn/a-game.json')).toEqual({
       kind: 'recording',
-      file: 'tests/balance/recordings/a-game.json',
+      file: 'tests/fixtures/the-games-claudes-tools-recorded-turn-by-turn/a-game.json',
     });
   });
   test('a recording with no file, or nothing at all, is refused', () => {

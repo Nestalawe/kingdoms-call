@@ -142,8 +142,9 @@ choosing). A recorded hero whose name is not his name in the replayed game is re
 drifted, his id may be another man's. `--update` rewrites the hash, unless there is a misfit: then the recording no
 longer fits the game, and a new hash would hide it.
 
-- **The committed recording** (`tests/balance/recordings/scripted-05-six-turns-of-the-scripted-realm-a-stand-in.json`,
-  about 12 KB) is six turns of `scripted-05`, the scripted realm's orders, a stand-in until a game Claude plays by hand
+- **The committed recording**
+  (`tests/fixtures/the-games-claudes-tools-recorded-turn-by-turn/scripted-05-six-turns-of-the-scripted-realm-a-stand-in.json`,
+  about 12 KB, outside `tests/balance/`, so a new recording alone plays no balance matrix) is six turns of `scripted-05`, the scripted realm's orders, a stand-in until a game Claude plays by hand
   (B-17am) replaces it. A case in `tests/unit/engine-purity.test.ts` replays it to its hash, and checks that with turn
   3's orders taken out the replay ends on another hash, so the replay is sending the recorded orders, not the
   scripted ones; that a hero renamed in it is reported as a misfit; and that it is written out again byte for byte. It was made on a Mac; CI replays it on Linux, so the replay is the same on two machines.
