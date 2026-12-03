@@ -12,6 +12,10 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { expect, test } from 'vitest';
 import {
+  EACH_HOMES_RING_AND_THE_SEAS_FILL,
+  THE_SEA_SHARE_THE_GM_PICKS,
+} from '../../src/content/the-worlds-making-its-numbers-by-stage-the-sea-the-capitals-the-taxes-the-lairs-the-seas-the-homes-and-the-heroes.ts';
+import {
   ALIGNMENTS_P,
   heroHireWage,
 } from '../../src/engine/rules-on-plain-values/alignments-and-a-wandering-heros-hire-wage.ts';
@@ -59,4 +63,18 @@ test('answer 88: the Neutral court asks 2g or 3g by alignment, plus the skill pr
   expect(theCreedText(THE_JOIN_SCREEN, 'Neutral')).toContain(
     `the cheapest heroes in the world (${least}–${most}g whatever their alignment, plus the premium any realm pays for a skilled hero)`,
   );
+});
+
+test("answer 89: the sea's share is the GM's, 35% by default, and a home borders more seas in a wetter world", () => {
+  const { theLeast, theMost, theDefault } = THE_SEA_SHARE_THE_GM_PICKS;
+  const { belowBoth, fromTheLowerCut, fromTheHigherCut } = EACH_HOMES_RING_AND_THE_SEAS_FILL.theMostSeaAHomeBorders;
+  expect([theLeast, theMost, theDefault, belowBoth]).toEqual([20, 80, 35, 2]);
+  expect(FULL).toContain(
+    `The GM sets how much of it is sea when the game is made, from ${String(theLeast)}% to ${String(theMost)}% (${String(theDefault)}% unless the GM chooses otherwise)`,
+  );
+  expect(FULL).not.toContain('Roughly 40% of it is sea');
+  expect(FULL).toContain(
+    `No home borders more than two sea provinces (three in a world of ${String(fromTheLowerCut.theSeaShareFrom)}% sea or more, four from ${String(fromTheHigherCut.theSeaShareFrom)}%)`,
+  );
+  expect([fromTheLowerCut.theSeas, fromTheHigherCut.theSeas]).toEqual([3, 4]);
 });
