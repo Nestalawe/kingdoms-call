@@ -352,3 +352,13 @@ test('Terror is laid only by a victory under the Terror doctrine: an Enslave vic
   );
   expect(theCreedText(THE_JOIN_SCREEN, 'Evil')).toContain('A crushing win under the Terror doctrine leaves');
 });
+
+test('Terror reaches the province and each one next to it', () => {
+  expect(source('src/engine/battle/evil-terror.ts')).toContain(
+    'const targets = [battleProv, ...getNeighborsP(battleProv, G.world.cols, G.world.rows, G.world.provinces)];',
+  );
+  expect(FULL).toContain('the province and every adjacent province are terrorised');
+  expect(theCreedText(THE_REPORT, 'Evil')).toContain(
+    'a Terror effect lingers over the province and each one next to it — any army defending one of them in the next battle fights at −10% strength',
+  );
+});
