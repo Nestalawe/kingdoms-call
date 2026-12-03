@@ -424,3 +424,12 @@ test("the short rulebook's race table: each gift is for the units or characters 
     'Half wages for units of their own race that win as attackers; characters of their own race start at 18 HP. Cheap, numerous troops.',
   );
 });
+
+test("Raiders' Muster: the province must still be an orc realm's at the turn's end", () => {
+  expect(source('src/engine/rules/unit-abilities/a-province-raises-a-unit-at-the-turns-end.ts')).toContain(
+    'facts.theRaceOfTheRealmThatHoldsIt === THE_ORCS',
+  );
+  expect(FULL).toContain(
+    'Raiders’ Muster: an orcish province that sees an orc realm win there gains a Goblin Horde in its garrison at turn’s end, for nothing, if an orc realm still holds it then.',
+  );
+});
