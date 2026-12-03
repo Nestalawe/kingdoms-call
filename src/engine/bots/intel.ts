@@ -1346,12 +1346,8 @@ export function botRelationRaw(
   const kept = theRelationsAsTheTurnBegan.get(G);
   if (!kept || kept.turn !== G.turn) return now;
   if (itsOwnWarOfTheTurnIsInForce(kept, a, b)) return now;
-  // the pair as realm `a`'s view of the world it plans from shows it on its diplomacy card (B-17bj): a realm it has met;
-  // with a realm it hasn't met, whose card shows no relation, the pair stays on the saved game (KD-626)
-  const theView = theViewAComputerRealmPlansFrom(G, a);
-  const theCard = theView?.realms[b];
-  if (theCard && (theView?.me._encountered ?? []).includes(b))
-    return theStateThePairsEntryHolds({ [relKeyOf(a, b)]: theCard.relation ?? undefined }, a, b);
+  // stays on the relations kept as the turn began (B-17bj): R-043's whole-game test keeps its varied world after a war
+  // without warning, so a met realm's card would show the war (B-17bk); an unmet realm's card shows none (KD-626)
   return theStateThePairsEntryHolds(kept.relations, a, b);
 }
 // ── PERSONAL-COMBAT PROVINCE MARKER ────
