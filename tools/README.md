@@ -26,8 +26,8 @@ games and the figures read from them, which the matrix, the league and Claude's 
 
 **The bots' research tools.** [`the-league/`](the-league/README.md) plays two versions of the bots seat for seat and
 says which plays better (`npm run league`). [`the-tuning-tool/`](the-tuning-tool/README.md) proposes a better weights
-file for the bots, judged by the league (`npm run tune`). Both run only by hand, never in CI, so a change to them, or to
-Claude's tools, doesn't make CI play the balance matrix: only a change to a file the matrix loads does.
+file for the bots, judged by the league (`npm run tune`). Both run only by hand, never in CI. Which changes make CI
+play the balance matrix: [its topic file](../docs/architecture/the-balance-matrix.md), "In CI".
 
 **Claude's tools.** [`claudes-turns/`](claudes-turns/README.md) shows a realm's turn as that realm sees it, checks and
 plays an orders file as the player portal would, and records and replays a game (`npm run claude-turn`).

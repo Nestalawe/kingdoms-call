@@ -73,16 +73,17 @@ takes about 40 s on 14 cores (20 s for the page's games, 17 s for every realm's 
   unrelated games (`unit/balance-paired.test.ts`) the rule must call a zero or tiny difference no change, find a real
   one, and measure their spread as it is worked out by hand; never on the committed games, whose answer hangs on luck.
 - **Every realm's report** (`tools/balance/every-realm.ts`, P1-12a1; P1-12's Decision 1): beside the scripted realm's
-  report the page hashes, the second half plays the same games again in the engine's bare `vm` (`lib/engine.ts`, one worker process per core), each the
-  matrix's own game (the set-up, seed, scripted orders and the shell's work around a turn: `lib/matrix-game.ts`), with
-  a report for every realm every turn, bots' too (`lib/scenario-in-the-vm.ts`'s `reportEveryRealm`: built from copies
-  of the slot rows, after the turn is saved). It checks that each turn's saved state hashes as the page's did (the
-  turns are untouched), runs the leak checks on every realm's report (the audience check among them, on the turn's
-  events, as their lines keep them in memory: `recordTheEvents`, P1-12b3, B-18b), and hashes each report, play and words apart,
-  against `balance/baseline/reports.json` (both sets: about 5,800 reports a set). A difference names the game, the
-  first turn, the realms and the report sections. It reads `src/`, so with `KC_SITE` it isn't played: its fail-first
-  proof is a planted copy of the branch. `--out FILE` writes its run beside FILE (`every-realm.json`), and the balance
-  report says in one line whether every realm's report is identical to the base branch's.
+  report the page hashes, the second half plays the same games again in the engine's bare `vm` (`lib/engine.ts`, one
+  worker process per core), each the matrix's own game (the set-up, seed, scripted orders and the shell's work around a
+  turn: `lib/matrix-game.ts`), with a report for every realm every turn, bots' too (`lib/scenario-in-the-vm.ts`'s
+  `reportEveryRealm`: built from copies of the slot rows, after the turn is saved). It checks that each turn's saved
+  state hashes as the page's did (the turns are untouched), runs the leak checks on every realm's report (the audience
+  check among them, on the turn's events, as their lines keep them in memory: `recordTheEvents`, P1-12b3, B-18b), and
+  hashes each report, play and words apart, against `balance/baseline/reports.json` (both sets: about 5,800 reports a
+  set). A difference names the game, the first turn, the realms and the report sections. It reads `src/`, so with
+  `KC_SITE` it isn't played: its fail-first proof is a planted copy of the branch. `--out FILE` writes its run beside
+  FILE (`every-realm.json`), and the balance report says in one line whether every realm's report is identical to the
+  base branch's.
 - **Each alignment ability's use, counted by its key** (`the-count-of-each-alignment-abilitys-use-by-its-key.ts`,
   B-17c): the every-realm half counts, per realm per game, the uses of each of the 51 alignment abilities, by one typed
   rule a key (`satisfies Record<AlignmentAbilitySlug, …>`: a new ability with no rule doesn't compile): a line's kind
@@ -260,11 +261,10 @@ overlay's schema), as plain data. The vm half (`every-realm.ts`) hands them to e
 (`play.ts`) puts them on the GM page under `THE_NAME_THE_LEAGUE_HANDS_THE_PAGE_THE_SEATS_UNDER`
 (`src/ui/gm/the-name-the-league-hands-the-page-the-seats-under.ts`), and the turn's shell hands them on, as plain data
 only. Before it reads the save, `resolveTurn` refuses a seat whose file lacks a weight, holds a name the newest weights
-file lacks or a number that isn't finite, or whose overlay isn't under an alignment's name (filling in or carrying
-over an older file is B-17ad3's). Given seats, a bot realm that plans with none stops the turn. A read outside any realm's plan takes the
-newest weights, and so does the game's set-up (the league deals the alignments itself); the lair rating the hunting
-rumours save is the rule's own, never a weight. Nothing is saved (A3); a live game
-hands no seats (A15).
+file lacks or a number that isn't finite, or whose overlay isn't under an alignment's name (filling in or carrying over
+an older file is B-17ad3's). Given seats, a bot realm that plans with none stops the turn. A read outside any realm's
+plan takes the newest weights, and so does the game's set-up (the league deals the alignments itself); the lair rating
+the hunting rumours save is the rule's own, never a weight. Nothing is saved (A3); a live game hands no seats (A15).
 
 ## What the games don't reach, and the proof tools
 

@@ -7,10 +7,11 @@
 // In full, what it checks (tests/every-test-its-level-and-what-it-checks.md gives it one line):
 // The balance job's first step (P1-02b): which files are engine paths (the files under `src/` the GM portal and every
 // script its page loads are built from, and the build (P1-05), the balance code, baselines and named scenarios, the
-// helpers they import, `package-lock.json` and `.nvmrc`; not the other pages or tests); the decision (no engine path:
-// nothing played; refactor-only with a changed baseline: fails at once; nothing to compare with: played); and the step
-// itself in plain Node (no npm imports) on a throwaway git repository: a pull request's merge commit, a renamed file, a
-// push of several commits. TypeScript, in `unit/`
+// helpers they import, `package-lock.json` and `.nvmrc`; not the other pages or tests, nor Claude's tools, the league
+// or the tuning tool); the decision (no engine path: nothing played; a change to Claude's tools, the league or the
+// tuning tool alone: nothing played; refactor-only with a changed baseline: fails at once; nothing to compare with:
+// played); and the step itself in plain Node (no npm imports) on a throwaway git repository: a pull request's merge
+// commit, a renamed file, a push of several commits. TypeScript, in `unit/`
 import { execFileSync, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -67,7 +68,7 @@ describe('the engine paths', () => {
     'tests/lib/personal-combat.ts',
     'tests/unit/balance-hash.test.ts',
     'tools/checking-the-code/check.ts',
-    // Claude's tools, the league and the tuning tool: never played in CI (Theo's decision of 3 December, evening)
+    // Claude's tools, the league and the tuning tool: never played in CI (a maintainer's decision of 3 December)
     'tools/claudes-turns/claude-turn.ts',
     'tools/claudes-turns/a-played-game-recorded-turn-by-turn-and-replayed-exactly.ts',
     'tools/the-league/league-run.ts',

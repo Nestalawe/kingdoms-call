@@ -49,8 +49,9 @@ export const ENGINE_PATHS: readonly string[] = [
   'tools/the-sites-pages/pages.ts',
   // The matrix itself, its baselines, the named scenarios, the library of the games it sets up and counts, and the
   // test helpers it loads: those it boots the page with, and those that load the engine in its vm for every realm's
-  // report (P1-12a1), one by a side-effect import alone. What the matrix loads, and only that (Theo, 3 December
-  // 2026): Claude's tools, the league and the tuning tool are never played in CI, so a change to them plays no matrix.
+  // report (P1-12a1), one by a side-effect import alone. What the matrix loads, and only that (a maintainer's decision,
+  // 3 December 2026): Claude's tools, the league and the tuning tool are never played in CI, so a change to them plays
+  // no matrix.
   'tools/balance/**',
   'tools/the-seeded-games-their-setup-and-their-figures/**',
   'tests/balance/**',

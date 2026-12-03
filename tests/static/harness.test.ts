@@ -61,16 +61,16 @@
 // the GM portal's page is built from and the pages' templates (exactly those), `public/`, the build and its page list,
 // the baselines and every module the matrix loads (walked from its entry points, through the libraries and helpers),
 // none that only Claude's tools, the league or the tuning tool use, `package-lock.json` and `.nvmrc`, and the runner
-// uses the same list and builds first (P1-02b, P1-05); both runners build `site/` before any test, `site/` is git-ignored and
-// nothing in it is tracked, every CI job that tests builds before testing, and the deploy and staging build `site/` in
-// a `build` job of their own (P1-05, P1-09d, P1-06a): it installs with `npm ci --ignore-scripts`, builds, keeps the
-// previous deploy's files (P1-06b: `tools/deploy/keep-the-previous-deploys-files.ts`, right after the build and right
-// before the upload, with no `if`, no `continue-on-error`, no `||`, and `set -euo pipefail`), uploads the artifact (the
-// deploy's kept 30 days), and may only read (no write permission, no environment, no secret); the job that publishes
-// downloads it, the deploy's runs only `deploy-pages`, in the `github-pages` environment, after the build succeeded
-// (its `if` names `!cancelled()` and `needs.build.result == 'success'`: a plain `if` is skipped whenever
-// `migrate-production` is), the deploy's keep step takes as the previous deploy the newest run whose `deploy` job
-// succeeded, and it and `migrate-production` run only on `main` (their `if` holds only with `github.ref ==
+// uses the same list and builds first (P1-02b, P1-05); both runners build `site/` before any test, `site/` is
+// git-ignored and nothing in it is tracked, every CI job that tests builds before testing, and the deploy and staging
+// build `site/` in a `build` job of their own (P1-05, P1-09d, P1-06a): it installs with `npm ci --ignore-scripts`,
+// builds, keeps the previous deploy's files (P1-06b: `tools/deploy/keep-the-previous-deploys-files.ts`, right after the
+// build and right before the upload, with no `if`, no `continue-on-error`, no `||`, and `set -euo pipefail`), uploads
+// the artifact (the deploy's kept 30 days), and may only read (no write permission, no environment, no secret); the job
+// that publishes downloads it, the deploy's runs only `deploy-pages`, in the `github-pages` environment, after the
+// build succeeded (its `if` names `!cancelled()` and `needs.build.result == 'success'`: a plain `if` is skipped
+// whenever `migrate-production` is), the deploy's keep step takes as the previous deploy the newest run whose `deploy`
+// job succeeded, and it and `migrate-production` run only on `main` (their `if` holds only with `github.ref ==
 // 'refs/heads/main'`); no job of any workflow that can write, runs in an environment or reads a secret runs `npm`,
 // `npx` or the build; every install in the deploy's and staging's jobs, and in every job that holds a secret or a
 // token, is `npm ci --ignore-scripts` and no other way; planted copies are caught (an `npm` step or the build in a
@@ -93,12 +93,12 @@
 // `run-turn.ts`) are found and its quiet ones aren't; ESLint's suppressions (P1-13b): the list is the one ESLint's
 // command line reads by default, `npm run lint` is `eslint .`, nothing lints with another list or lets a stale entry
 // through, and on the smallest file the list names, a finding the list lacks fails (exit 1) and an entry the file no
-// longer holds fails (exit 2); no ratchet count has risen, and the ratchet counts the engine's
-// checks of a unit by its type's name outside the rule registry (`unitNameChecksInEngine`, P1-19a: a comparison planted
-// in `src/engine/battle/` raises it by one and fails the ratchet, one in `src/engine/rules/` or a page's code isn't
-// counted), ESLint's suppressions (P1-13b) and `public/`'s two scripts (P1-09e) and the import rules' known violations
-// (the list's entries) and knip's findings (P1-13a); `kc/narrative-lines-go-through-emit` (P1-12a2) runs, in full and
-// with no options, on every file of `src/engine/` and `src/views/` but the events file (since P1-12a4; folder by folder
+// longer holds fails (exit 2); no ratchet count has risen, and the ratchet counts the engine's checks of a unit by its
+// type's name outside the rule registry (`unitNameChecksInEngine`, P1-19a: a comparison planted in `src/engine/battle/`
+// raises it by one and fails the ratchet, one in `src/engine/rules/` or a page's code isn't counted), ESLint's
+// suppressions (P1-13b) and `public/`'s two scripts (P1-09e) and the import rules' known violations (the list's
+// entries) and knip's findings (P1-13a); `kc/narrative-lines-go-through-emit` (P1-12a2) runs, in full and with no
+// options, on every file of `src/engine/` and `src/views/` but the events file (since P1-12a4; folder by folder
 // before), and on no other file: planted lines of each kind (an event without its hero among them, P1-12c2) are refused
 // exactly there; the architecture rules (P1-13a): `npm run lint:arch` runs dependency-cruiser over `src/` with only the
 // known violations let through, from its one config, in CI's static job and in `npm run check`, every rule an error and
@@ -1685,7 +1685,7 @@ describe('CI', () => {
     }
   });
 
-  // The plan's list (P1-02, Decisions; P1-05; P1-09's Decision 17), narrowed by Theo's decision of 3 December
+  // The plan's list (P1-02, Decisions; P1-05; P1-09's Decision 17), narrowed by a maintainer's decision of 3 December
   // (evening) to what the matrix loads: the files the GM portal's page is built from (its template, stylesheet and
   // modules: tools/the-sites-pages/pages.ts), the other pages' templates (src/*.html), what is copied as it is
   // (public/), the build and its page list, the modules the matrix's entry points load through every library and test
