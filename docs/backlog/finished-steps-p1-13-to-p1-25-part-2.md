@@ -60,3 +60,4 @@ P1-23's rows from P1-23g on; its first rows, and the ids dropped, are in [part 1
 - P1-23bf: #918 A wandering hero charmed into service gives no mastery orders or mastery spells in the turn of the charm: the turn refuses them as for a hero hired that turn, and the rulebook says "from the next turn", the old defect of a turn that took the mastery the form hid folded in (R-181)
 - P1-23bn: #919 The Admiralty discovery's text says the old Corsair companies get its upkeep discount too, as the turn gives it (R-147); nothing changes in play
 - P1-23bo: #920 A hero always has a maximum of hit points (R-194): the save refuses a hero or a grave with none, or 0, and the bots' and the engine's fallbacks go; nothing changes in play (a personal combat's shapes: KD-563)
+- P1-23at: #989 The Spy order's odds are written as the turn gives them (R-167, in part); the rest is P1-23bp

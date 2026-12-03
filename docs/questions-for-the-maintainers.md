@@ -108,23 +108,6 @@ turn" with (1), and "2g/turn" with (2).
 
 *Touches:* R-175
 
-## 195. How is the form to give a Spy on a hero the turn's figure, the realm's spying discoveries counted (R-167)?
-
-Found on 2026-12-04 (#989). *Unlocks:* the rest of R-167. The form gives 25% + 10% a level. The turn adds Forgery Arts,
-Shadow Couriers and three creed discoveries that count only on some ground or the coast. The report gives the form a
-Spy on a province's odds, Forgery Arts in them, but nothing for a Spy on a hero.
-
-1. **The report carries each hero's figure.** Every realm's report changes in its data (no game plays differently).
-   One figure can't follow the ground: a creed discovery for forest counts only if he stands in a forest.
-2. **The form adds the shares itself,** from the realm's discoveries and their rows. No report changes, and the
-   form reads the ground of the province where he will spy. The rule is then written in the form too, or moved to
-   the code both share.
-
-*Assessment:* (2): no report changes, and it counts every discovery where he spies. *Example:* Lady Wren's Spy 1 hero,
-with Shadow Couriers, sees 35% today; both options show the turn's 85%.
-
-*Touches:* R-167, R-114
-
 ## 196. The rulebook's races evened out: "within one province of each other", or "as evenly as the map allows"?
 
 Found on 2026-12-04 (B-20, KD-481). *Unlocks:* B-27's item "the races evened out as R-018 says". The rulebook says the
