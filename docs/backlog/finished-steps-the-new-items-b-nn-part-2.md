@@ -33,3 +33,4 @@ B-17's rows from B-17au on; its first rows are in
 - B-17ak1: #972 The tool checks an orders file as the form would, then plays the turn
 - B-17ak2: #973 A played game is recorded and replays exactly
 - B-17ai: #974 The scripted realm and recorded realms take seats in the league
+- B-17bb: #976 The tools: one folder each with a README, and the balance matrix and Claude's tools untangled
