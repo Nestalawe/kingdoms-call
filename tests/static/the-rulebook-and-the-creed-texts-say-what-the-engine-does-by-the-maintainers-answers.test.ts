@@ -1,0 +1,62 @@
+// B-20: the rulebook and the creed texts say what the engine does, by the maintainers' answers of 22 November (#711).
+// Each case is one answer: a figure the words give is read from the engine or the content, so a book or a creed text
+// that differs from the game is red.
+//
+// The creed texts are the alignment's summary in the turn report (src/ui/player/report.ts) and its box on the join
+// screen (src/ui/player/briefing-and-submit.ts); both are string literals, read from their source.
+//
+// Level 0 (static): the rulebook as built (site/), its tags stripped and its white space made single, the creed texts
+// from their source files, and the engine's rules on plain values (they import only the content). Nothing runs. The
+// claims are words, so no lower level holds them.
+import fs from 'node:fs';
+import path from 'node:path';
+import { expect, test } from 'vitest';
+import {
+  ALIGNMENTS_P,
+  heroHireWage,
+} from '../../src/engine/rules-on-plain-values/alignments-and-a-wandering-heros-hire-wage.ts';
+import { ROOT } from '../../tools/building-the-site/build.ts';
+import { readPage } from '../lib/boot.ts';
+
+const stripTags = (s: string) => {
+  let t = s;
+  for (;;) {
+    const u = t.replace(/<[^>]*>/g, '');
+    if (u === t) return u;
+    t = u;
+  }
+};
+const FULL = stripTags(readPage('kingdoms-call-rules.html')).replace(/\s+/g, ' ');
+const source = (file: string) => fs.readFileSync(path.join(ROOT, file), 'utf8');
+/** One alignment's creed text, from the line of its source file that starts with the alignment's key. */
+function theCreedText(file: string, alignment: string): string {
+  const lines = source(file).split('\n');
+  const at = lines.findIndex((line) => line.trimStart().startsWith(`${alignment}:`));
+  if (at < 0) throw new Error(`no ${alignment} creed text in ${file}`);
+  // a long literal sits on the line after its key
+  const own = lines[at]?.trim() ?? '';
+  return own.length > `${alignment}:`.length ? own : (lines[at + 1] ?? '');
+}
+const THE_REPORT = 'src/ui/player/report.ts';
+const THE_JOIN_SCREEN = 'src/ui/player/briefing-and-submit.ts';
+
+test('answer 88: the Neutral court asks 2g or 3g by alignment, plus the skill premium every realm pays', () => {
+  const wages = ALIGNMENTS_P.map((alignment) => heroHireWage('Neutral', alignment)).filter(
+    (wage): wage is number => wage !== null,
+  );
+  const least = String(Math.min(...wages));
+  const most = String(Math.max(...wages));
+  expect([least, most]).toEqual(['2', '3']);
+  expect(FULL).toContain(
+    `Cheapest court: every wandering hero asks ${least}g or ${most}g a turn for his alignment, plus the skill premium every realm pays for a hero who has grown`,
+  );
+  expect(FULL).not.toContain('costs at most 3g/turn');
+  const report = theCreedText(THE_REPORT, 'Neutral');
+  expect(report).toContain(
+    `EVERY wandering hero asks you only ${least}g or ${most}g a turn for his alignment — the cheapest court in the world — plus the skill premium every realm pays for a hero who has grown`,
+  );
+  expect(report).not.toContain('at most 3g/turn');
+  expect(theCreedText(THE_JOIN_SCREEN, 'Neutral')).toContain(
+    `the cheapest heroes in the world (${least}–${most}g whatever their alignment, plus the premium any realm pays for a skilled hero)`,
+  );
+});
