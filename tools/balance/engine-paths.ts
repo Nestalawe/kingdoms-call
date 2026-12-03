@@ -17,8 +17,9 @@ import path from 'node:path';
 
 /** One glob per entry: "**" matches across folders, "*" within one. Paths as git names them, from the repository's
  *  root. The site is built from src/ by Vite (P1-09d): these are the files the GM portal's page is built from (its
- *  template, its stylesheet, every module its entry imports: tools/pages.ts), the scripts the tests load beside it
- *  (public/), and the build. tests/static/harness.test.ts checks they are exactly those. */
+ *  template, its stylesheet, every module its entry imports: tools/the-sites-pages/pages.ts), the scripts the tests
+ *  load beside it (public/), the build, and every module the matrix's entry points load.
+ *  tests/static/harness.test.ts checks they are exactly those, walking the imports from the matrix's entry points. */
 export const ENGINE_PATHS: readonly string[] = [
   // The engine and its content, the GM portal's other code (one bundle: any of it can change a game), and the files
   // the page loads beside its bundle, which the matrix loads too (tests/lib/boot.ts's readPage).
@@ -40,15 +41,19 @@ export const ENGINE_PATHS: readonly string[] = [
   // build.
   'src/*.html',
   'public/**',
-  'tools/build.ts',
+  'tools/building-the-site/build.ts',
   // TypeScript's settings: Vite reads them as it strips the types from src/'s .ts files (P1-09e), and some change the
   // code it writes (useDefineForClassFields, for one).
   'tsconfig.json',
   // Which files make the GM page: the runner checks each is an engine path (run.ts's pageSources).
-  'tools/pages.ts',
-  // The matrix itself, its baselines, the named scenarios, the test helpers they boot the page with, and those that
-  // load the engine in its vm for every realm's report (P1-12a1).
+  'tools/the-sites-pages/pages.ts',
+  // The matrix itself, its baselines, the named scenarios, the library of the games it sets up and counts, and the
+  // test helpers it loads: those it boots the page with, and those that load the engine in its vm for every realm's
+  // report (P1-12a1), one by a side-effect import alone. What the matrix loads, and only that (a maintainer's decision,
+  // 3 December 2026): Claude's tools, the league and the tuning tool are never played in CI, so a change to them plays
+  // no matrix.
   'tools/balance/**',
+  'tools/the-seeded-games-their-setup-and-their-figures/**',
   'tests/balance/**',
   'tests/lib/boot.ts',
   'tests/lib/fake-db.ts',
@@ -58,6 +63,10 @@ export const ENGINE_PATHS: readonly string[] = [
   'tests/lib/engine.ts',
   'tests/lib/scenario-in-the-vm.ts',
   'tests/lib/matrix-game.ts',
+  'tests/lib/the-whole-engine.ts',
+  // The database-call recorder: tests/lib/boot.ts loads it through its createRequire function when
+  // KC_RECORD_DATABASE_CALLS is set (no balance job sets it, but the walk can't tell a guarded load from another).
+  'tools/proof/every-database-call-a-page-makes.ts',
   // The tools it runs on: a jsdom or Node bump can change the games, so a Dependabot PR plays them (Theo, 2026-10-16).
   'package-lock.json',
   '.nvmrc',

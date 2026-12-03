@@ -36,8 +36,8 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import ts from 'typescript';
-import { build, ROOT } from '../../tools/build.ts';
-import { DATA_FILE, importsOf, pageEntries, pageModules } from '../../tools/pages.ts';
+import { build, ROOT } from '../../tools/building-the-site/build.ts';
+import { DATA_FILE, importsOf, pageEntries, pageModules } from '../../tools/the-sites-pages/pages.ts';
 
 export const SRC = path.join(ROOT, 'src');
 
@@ -757,7 +757,7 @@ export function replaceInitializer(code: string, file: string, fn: string, name:
 
 /** A copy of src/ in a new temporary folder, with each file named in `edits` (relative to src/) rewritten by its
  *  function (plantBefore and replaceInitializer are made for it). `loadEngine({ src: dir })` loads it; `build(out, dir)`
- *  (tools/build.ts) builds a site from it. `remove()` deletes the copy. */
+ *  (tools/building-the-site/build.ts) builds a site from it. `remove()` deletes the copy. */
 export function plantedSrc(edits: Record<string, (code: string, file: string) => string>): {
   dir: string;
   remove(): void;
@@ -776,7 +776,7 @@ export function plantedSrc(edits: Record<string, (code: string, file: string) =>
   };
 }
 
-/** A site built (tools/build.ts's build) from a copy of src/ with `edits` made (plantedSrc), in a new temporary folder:
+/** A site built (tools/building-the-site/build.ts's build) from a copy of src/ with `edits` made (plantedSrc), in a new temporary folder:
  *  `readPage(path.join(site.dir, 'kingdoms-call-gm-portal.html'))` boots its page, as a KC_SITE proof does. For a test
  *  that needs a page that fails somewhere it can't be made to fail from outside (a page's own functions can't be
  *  stood in once its files are modules, plan P1-09d). `remove()` deletes the copy and the site. */

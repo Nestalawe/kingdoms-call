@@ -2,7 +2,7 @@
 // sent, one at a time, each in a fresh vm with the engine (every-realm.ts), and sends back each result or error. The
 // engine's bundle is the one run.ts built for the run (KC_ENGINE_BUNDLE, tests/lib/engine.ts).
 import { playEveryRealm } from './every-realm.ts';
-import type { GameSpec } from './matrix.ts';
+import type { GameSpec } from '../the-seeded-games-their-setup-and-their-figures/matrix.ts';
 import type { EveryRealmReply } from './run.ts';
 
 const reply = (r: EveryRealmReply) => process.send?.(r);

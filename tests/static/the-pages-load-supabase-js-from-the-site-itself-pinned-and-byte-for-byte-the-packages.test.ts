@@ -11,7 +11,7 @@
 //   (dist/umd/supabase.js), and one licence beside it, byte for byte the package's, so an edited or swapped copy is
 //   caught (npm checks the package itself against the lock's integrity hash when it installs it).
 // - Every page that creates the database client loads that file by a classic <script src> before its module script
-//   (tools/build.ts writes the tag where the template has <!--kc-supabase-js-->).
+//   (tools/building-the-site/build.ts writes the tag where the template has <!--kc-supabase-js-->).
 // The real-browser side (which requests a page makes) is tests/browser/third-party-requests.spec.ts.
 // static/pages-build.test.ts checks that a fresh build makes one of each file; this test checks the site the other
 // tests open, and the files' bytes.
@@ -24,7 +24,7 @@ import fs from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';
 import { describe, expect, test } from 'vitest';
-import { pageModules, pageNames, ROOT, SRC } from '../../tools/pages.ts';
+import { pageModules, pageNames, ROOT, SRC } from '../../tools/the-sites-pages/pages.ts';
 import { SITE } from '../lib/boot.ts';
 
 const require = createRequire(import.meta.url);

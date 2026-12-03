@@ -9,12 +9,12 @@
 // - Every page whose modules create the database client loads kc-config.js by a classic <script src> in its template
 //   (it runs before the page's module script, P1-09d, wherever the two tags are), and creates no client in an inline
 //   script of its template.
-// Each page's template and modules are named by tools/pages.ts.
+// Each page's template and modules are named by tools/the-sites-pages/pages.ts.
 import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
 import { describe, expect, test } from 'vitest';
-import { pageModules, pageNames, SRC } from '../../tools/pages.ts';
+import { pageModules, pageNames, SRC } from '../../tools/the-sites-pages/pages.ts';
 import { SITE } from '../lib/boot.ts';
 
 const THE_CONFIG = path.join(SITE, 'kc-config.js');

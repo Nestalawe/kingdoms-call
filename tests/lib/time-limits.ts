@@ -23,7 +23,7 @@ const asThisRunGivesIt = (timeout: number): number =>
 
 /** Each piece of work a test may do, and its allowance in milliseconds. */
 export const ALLOWANCE_MS = {
-  /** One build of the site with Vite (tools/build.ts), in the test's process or its own: three took 6.4 s on a runner
+  /** One build of the site with Vite (tools/building-the-site/build.ts), in the test's process or its own: three took 6.4 s on a runner
    *  (#182), about 2 s each. */
   siteBuilds: 10_000,
   /** One TypeScript program built: ts.createProgram, or ESLint's type-aware rules on a file TypeScript checks (ESLint

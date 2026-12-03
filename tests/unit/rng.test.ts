@@ -21,7 +21,7 @@
 import vm from 'node:vm';
 import { describe, expect, test } from 'vitest';
 import { pinnedDate, seededRandom, type KcRng } from '../lib/boot.ts';
-import { importsOf } from '../../tools/pages.ts';
+import { importsOf } from '../../tools/the-sites-pages/pages.ts';
 import { scriptOf } from '../lib/source.ts';
 
 const RNG = scriptOf('engine/rng.ts');

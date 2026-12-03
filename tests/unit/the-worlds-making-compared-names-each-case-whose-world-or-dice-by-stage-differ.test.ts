@@ -15,7 +15,7 @@ import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, test } from 'vitest';
-import { ROOT } from '../../tools/build.ts';
+import { ROOT } from '../../tools/building-the-site/build.ts';
 import {
   compareTheWorlds,
   THE_MAP_SIZES,

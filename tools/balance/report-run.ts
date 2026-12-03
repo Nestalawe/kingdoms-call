@@ -19,7 +19,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
 import { BASELINE_FILE, diffGame, parseBaseline, parseReports, type KeptGame, type ReportsGame } from './baseline.ts';
-import { matrix } from './matrix.ts';
+import { matrix } from '../the-seeded-games-their-setup-and-their-figures/matrix.ts';
 import type { GameResult } from './play.ts';
 import {
   buildReport,
@@ -32,7 +32,7 @@ import {
   type FirstDiff,
 } from './report.ts';
 import { playAll } from './run.ts';
-import { buildSite, withSiteAt } from './sides.ts';
+import { buildSite, withSiteAt } from '../the-seeded-games-their-setup-and-their-figures/sides.ts';
 
 const git = (...args: string[]) => execFileSync('git', args, { encoding: 'utf8', maxBuffer: 64 << 20 });
 

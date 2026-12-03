@@ -1,9 +1,11 @@
-// The competence bar (B-17ag: tools/balance/the-competence-bar-each-alignments-bots-held-to-the-maintainers-figures.ts):
-// the new version's bots of each alignment held to the maintainers' figures of 2 December, mode by mode: a win share
-// fails only when clearly (its gap's whole 99% range) more than 10 points below the seven alignments' average; a main
-// order in under half its alignment's games fails, a battle-time ability in under a tenth; every ability used in some
-// game or on BOT-S3's list; the figures today's bots miss listed until they meet their bar (the list only shrinks); the
-// quick league only reports. Level 1 (unit): the bar is a pure function of the league's results, so made-up results
+// The competence bar (B-17ag: tools/the-league/the-competence-bar-each-alignments-bots-held-to-the-maintainers-figures.ts):
+// the new version's bots of each alignment held to the maintainers' figures of 2 and 3 December, mode by mode: a win
+// share fails only when clearly (its gap's whole 99% range) more than 10 points below the seven alignments' average; a
+// main order fails only when its share's whole 99% range lies below half its alignment's games, a battle-time ability
+// below a tenth; every ability used in some game or on BOT-S3's list; the figures today's bots miss, a win share among
+// them, listed until clearly (their whole 99% range) meeting their bar (the list only shrinks); the quick league only
+// reports. The cases at 49 and 9 in 100 failed before a maintainer's answer of 3 December, which judges a share
+// "clearly" as a win share is (B-17ba). Level 1 (unit): the bar is a pure function of the league's results, so made-up results
 // with a known answer pin it; a verdict on real league games hangs on the seeds (balance-paired.test.ts's rule). The
 // classes' keys are the registry's slugs at level 0 (their `satisfies` and types): the compiler holds them.
 import { describe, expect, test } from 'vitest';
@@ -12,48 +14,54 @@ import {
   THE_ALIGNMENT_ORDERS,
   type AlignmentAbilitySlug,
 } from '../../src/content/alignment-abilities-their-keys-names-numbers-and-words.ts';
-import { ALIGNMENTS } from '../../tools/balance/matrix.ts';
-import type { Stats } from '../../tools/balance/stats.ts';
+import { ALIGNMENTS } from '../../tools/the-seeded-games-their-setup-and-their-figures/matrix.ts';
+import type { Stats } from '../../tools/the-seeded-games-their-setup-and-their-figures/stats.ts';
 import {
   THE_ABILITIES_THE_GAMES_NEED_NOT_SHOW,
   type WhyTheGamesNeedNotShowAnAbility,
-} from '../../tools/balance/the-check-that-every-alignment-ability-is-used-in-some-game.ts';
+} from '../../tools/the-seeded-games-their-setup-and-their-figures/the-check-that-every-alignment-ability-is-used-in-some-game.ts';
 import {
   THE_BATTLE_TIME_ABILITIES,
   THE_COMPETENCE_BARS_FIGURES,
   THE_MAIN_ORDERS,
   THE_SET_UP_ABILITIES,
   aGapAgainstTheMargin,
+  aListedFigureLeavesTheList,
+  aShareAgainstItsBar,
   theCompetenceBar,
   theWinSharesOnTheBar,
   type AFigureTodaysBotsMiss,
-} from '../../tools/balance/the-competence-bar-each-alignments-bots-held-to-the-maintainers-figures.ts';
+} from '../../tools/the-league/the-competence-bar-each-alignments-bots-held-to-the-maintainers-figures.ts';
 import type {
   ABotVersion,
   ALeagueGamesResult,
   TheLeaguesSize,
-} from '../../tools/balance/the-league-an-old-and-a-new-bot-version-played-seat-for-seat.ts';
+} from '../../tools/the-league/the-league-an-old-and-a-new-bot-version-played-seat-for-seat.ts';
 import {
   eachVersionsFiguresByDeal,
   theLeaguesReport,
-} from '../../tools/balance/the-leagues-report-each-figure-judged-better-no-different-or-worse.ts';
-import { theRangeOfAFigureLessTheMeanOfFigures } from '../../tools/balance/paired.ts';
+} from '../../tools/the-league/the-leagues-report-each-figure-judged-better-no-different-or-worse.ts';
+import {
+  theRangeOfAFigure,
+  theRangeOfAFigureLessTheMeanOfFigures,
+} from '../../tools/the-seeded-games-their-setup-and-their-figures/paired.ts';
 import {
   ABILITY_USED_AT_ALL,
   THE_ABILITY_KEYS,
   WON_THE_GAME,
   theBaseOfAnAbilitysFigure,
-} from '../../tools/balance/the-bots-statistics-by-realm-summed-by-alignment-and-race.ts';
+} from '../../tools/the-seeded-games-their-setup-and-their-figures/the-bots-statistics-by-realm-summed-by-alignment-and-race.ts';
 const theListByKey: Partial<Record<AlignmentAbilitySlug, WhyTheGamesNeedNotShowAnAbility>> =
   THE_ABILITIES_THE_GAMES_NEED_NOT_SHOW;
 
 type AMode = 'normal' | 'hostile';
 /** Which games (0 to 99 in each mode) an ability is used in: by default every one. */
 type UsedIn = Partial<Record<AlignmentAbilitySlug, (game: number, mode: AMode) => boolean>>;
-/** An alignment that never wins, in one mode or (no mode named) in both. */
+/** An alignment that never wins, in one mode or (no mode named) in both, but in the games `butIn` names, if any. */
 interface NeverWins {
   alignment: string;
   inMode?: AMode;
+  butIn?: (game: number) => boolean;
 }
 /** BOT-S3's list's stand-ins and "cannot act" abilities: their uses the games don't show. */
 const theListsOnesTheGamesDoNotShow = (k: AlignmentAbilitySlug) => {
@@ -66,7 +74,8 @@ const theListsOnesTheGamesDoNotShow = (k: AlignmentAbilitySlug) => {
 function aVersionsFigures(j: number, mode: AMode, used: UsedIn, neverWins?: NeverWins): Stats {
   const s: Stats = {};
   ALIGNMENTS.forEach((alignment, a) => {
-    const never = alignment === neverWins?.alignment && (neverWins.inMode ?? mode) === mode;
+    const never =
+      alignment === neverWins?.alignment && (neverWins.inMode ?? mode) === mode && !(neverWins.butIn?.(j) ?? false);
     const w = !never && j % ALIGNMENTS.length === a ? 1 : 0;
     s[`${WON_THE_GAME} | by alignment: ${alignment}`] = [w, 1];
     s[`${WON_THE_GAME} | by alignment and mode: ${alignment}, ${mode}`] = [w, 1];
@@ -109,8 +118,12 @@ const theBarOf = (
   listed: readonly AFigureTodaysBotsMiss[] = [],
   size: TheLeaguesSize = 'full',
   neverWins?: NeverWins,
+  /** The old version's alignment that never wins: by default the new one's; `null`, every alignment alike. */
+  oldNeverWins: NeverWins | null | undefined = neverWins,
 ) => {
-  const results = theMadeUpLeague(used, neverWins);
+  const newsResults = theMadeUpLeague(used, neverWins);
+  const oldsResults = theMadeUpLeague(used, oldNeverWins ?? undefined);
+  const results = newsResults.map((r, i) => ({ ...r, stats: { ...r.stats, old: oldsResults[i]?.stats.old ?? {} } }));
   return theCompetenceBar(results, theLeaguesReport(results), size, listed);
 };
 const inGames = (n: number) => (j: number) => j < n;
@@ -145,17 +158,52 @@ describe('the competence bar', () => {
     expect(bar.verdict).toBe('passes');
   });
 
-  test('a main order in 49 of 100 games fails, in 50 passes', () => {
-    expect(theBarOf({ old: {}, new: { broker: inGames(49) } }).failures).toEqual([
-      expect.stringMatching(/^broker \(the Neutral bots, normal games\): used in 49 of 100 games.*below its bar/),
-      expect.stringMatching(/^broker \(the Neutral bots, hostile games\): used in 49 of 100 games.*below its bar/),
-    ]);
-    expect(theBarOf({ old: {}, new: { broker: inGames(50) } }).failures).toEqual([]);
+  test('a share fails only when its whole range lies below its bar, and clearly meets it only when its whole range lies at or above', () => {
+    expect(aShareAgainstItsBar({ range: [0.38, 0.49], cases: 100 }, 0.5)).toBe('fails');
+    expect(aShareAgainstItsBar({ range: [0.38, 0.5], cases: 100 }, 0.5)).toBe('passes');
+    expect(aShareAgainstItsBar({ range: [0.5, 0.6], cases: 100 }, 0.5)).toBe('passes');
+    expect(aListedFigureLeavesTheList({ range: [0.5, 0.6], cases: 100 }, 0.5)).toBe(true);
+    expect(aListedFigureLeavesTheList({ range: [0.49, 0.6], cases: 100 }, 0.5)).toBe(false);
+    expect(aListedFigureLeavesTheList({ range: [0.6, 0.7], cases: 5 }, 0.5)).toBe(false);
+    expect(aShareAgainstItsBar({ range: [0, 0.01], cases: 5 }, 0.1)).toBe('too few to tell');
   });
 
-  test('a battle-time ability in 9 of 100 games fails, in 10 passes', () => {
-    expect(theBarOf({ old: {}, new: { 'savage-fury': inGames(9) } }).verdict).toBe('fails');
-    expect(theBarOf({ old: {}, new: { 'savage-fury': inGames(10) } }).verdict).toBe('passes');
+  test("a main order whose share's whole 99% range lies below a half fails; one in 49 of 100, its range reaching a half, passes", () => {
+    expect(theBarOf({ old: {}, new: { broker: inGames(20) } }).failures).toEqual([
+      expect.stringMatching(
+        /^broker \(the Neutral bots, normal games\): used in 20 of 100 games.*clearly below its bar/,
+      ),
+      expect.stringMatching(
+        /^broker \(the Neutral bots, hostile games\): used in 20 of 100 games.*clearly below its bar/,
+      ),
+    ]);
+    const at49 = theBarOf({ old: {}, new: { broker: inGames(49) } });
+    expect(at49.failures).toEqual([]);
+    const broker = at49.abilities.find((a) => a.ability === 'broker' && a.mode === 'normal');
+    expect(broker?.range[0]).toBeLessThan(0.49);
+    expect(broker?.range[1]).toBeGreaterThanOrEqual(0.5);
+  });
+
+  test("a main order whose share's 95% range lies below a half but whose 99% range reaches it passes: the bar reads the figures' 99%", () => {
+    // in 34 of the 100 normal games (17 deals of 50): the 95% range about 22 to 48 in 100, the 99% about 18 to 52
+    const bar = theBarOf({ old: {}, new: { broker: inNormalGames(34) } });
+    const broker = bar.abilities.find((a) => a.ability === 'broker' && a.mode === 'normal');
+    const byDeal = eachVersionsFiguresByDeal(theMadeUpLeague({ old: {}, new: { broker: inNormalGames(34) } })).new;
+    const at95 = theRangeOfAFigure(
+      byDeal,
+      `${ABILITY_USED_AT_ALL}broker | by alignment and mode: Neutral, normal`,
+      0.95,
+    );
+    expect(at95.range[1]).toBeLessThan(0.5);
+    expect(broker?.range[0]).toBeLessThan(at95.range[0]);
+    expect(broker?.range[1]).toBeGreaterThanOrEqual(0.5);
+    expect(broker?.judgement).toBe('passes');
+    expect(bar.failures).toEqual([]);
+  });
+
+  test("a battle-time ability whose share's whole 99% range lies below a tenth fails; one in 9 of 100 passes", () => {
+    expect(theBarOf({ old: {}, new: { 'savage-fury': inGames(2) } }).verdict).toBe('fails');
+    expect(theBarOf({ old: {}, new: { 'savage-fury': inGames(9) } }).verdict).toBe('passes');
   });
 
   test('a set-up ability counts: used at the set-up it passes, used in no game it fails', () => {
@@ -178,9 +226,46 @@ describe('the competence bar', () => {
     ).toEqual([expect.stringMatching(/listed \(KD-587\), but clearly worse than the version it replaces/)]);
   });
 
-  test('a listed figure that meets its bar fails until it leaves the list', () => {
-    expect(theBarOf({ old: {}, new: { 'perform-rite': inNormalGames(60) } }, rite).failures).toEqual([
-      expect.stringMatching(/it meets its bar, so it leaves the list \(KD-587\)/),
+  test('a listed figure whose 99% range reaches below its bar stays listed and passes; one whose whole range meets it fails until it leaves', () => {
+    const inBoth = (n: number) => ({
+      old: { 'perform-rite': inNormalGames(n) },
+      new: { 'perform-rite': inNormalGames(n) },
+    });
+    expect(theBarOf(inBoth(60), rite).failures).toEqual([]);
+    expect(theBarOf(inBoth(90), rite).failures).toEqual([
+      expect.stringMatching(/it clearly meets its bar, so it leaves the list \(KD-587\)/),
+    ]);
+  });
+
+  const goodsWins: AFigureTodaysBotsMiss[] = [{ winShareOf: 'Good', mode: 'normal', row: 'KD-597' }];
+  const goodNeverWins: NeverWins = { alignment: 'Good', inMode: 'normal' };
+  test('a listed win share passes beyond the margin unless the new version is clearly worse on it', () => {
+    const listed = theBarOf({ old: {}, new: {} }, goodsWins, 'full', goodNeverWins);
+    expect(listed.winShares.find((w) => w.alignment === 'Good' && w.mode === 'normal')).toMatchObject({
+      judgement: 'fails',
+      listed: 'KD-597',
+    });
+    expect(listed.failures).toEqual([]);
+    expect(listed.verdict).toBe('passes');
+    const worse = theBarOf({ old: {}, new: {} }, goodsWins, 'full', goodNeverWins, null);
+    expect(worse.failures).toEqual([
+      expect.stringMatching(
+        /^The Good bots win 0\.0 games in 100 in normal games.*listed \(KD-597\), but clearly worse than the version it replaces/,
+      ),
+    ]);
+  });
+
+  test('a listed win share whose 99% range reaches beyond the margin stays listed; one clearly within it fails until it leaves', () => {
+    const someWins: NeverWins = { ...goodNeverWins, butIn: (j) => j < 30 };
+    const reaching = theBarOf({ old: {}, new: {} }, goodsWins, 'full', someWins);
+    const good = reaching.winShares.find((w) => w.alignment === 'Good' && w.mode === 'normal');
+    expect(good?.range[0]).toBeLessThan(-0.1);
+    expect(good?.range[1]).toBeGreaterThanOrEqual(-0.1);
+    expect(reaching.failures).toEqual([]);
+    expect(theBarOf({ old: {}, new: {} }, goodsWins).failures).toEqual([
+      expect.stringMatching(
+        /^The Good bots win 15\.0 games in 100 in normal games.*clearly within the margin, so it leaves the list \(KD-597\)/,
+      ),
     ]);
   });
 
@@ -217,9 +302,11 @@ describe('the competence bar', () => {
   });
 
   test('an ability below its bar in hostile games only fails there, and its normal games pass', () => {
-    const bar = theBarOf({ old: {}, new: { 'savage-fury': (j, mode) => mode === 'normal' || j < 9 } });
+    const bar = theBarOf({ old: {}, new: { 'savage-fury': (j, mode) => mode === 'normal' || j < 2 } });
     expect(bar.failures).toEqual([
-      expect.stringMatching(/^savage fury \(the Evil bots, hostile games\): used in 9 of 100 games.*below its bar/),
+      expect.stringMatching(
+        /^savage fury \(the Evil bots, hostile games\): used in 2 of 100 games.*: clearly below its bar\.$/,
+      ),
     ]);
   });
 });

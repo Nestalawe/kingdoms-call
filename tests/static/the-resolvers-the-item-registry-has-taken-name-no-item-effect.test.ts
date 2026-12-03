@@ -12,7 +12,7 @@
 // P1-19aj did). Its
 // effects find what an item carries by the key the content's row gives, in src/engine/rules/. Each row of the family
 // adds the functions it takes. With them, the ratchet's count of the engine's checks of an item outside the registry
-// (tools/ratchet.ts's itemEffectChecksInEngine, by its helper itemEffectChecksByFunction: a string of the vocabulary
+// (tools/the-ratchet/ratchet.ts's itemEffectChecksInEngine, by its helper itemEffectChecksByFunction: a string of the vocabulary
 // compared with an item's key or name, switched on, or passed to hasItemBase, has or itemStat), so that count only
 // falls: the helper counts each such check planted, and none in src/engine/rules/ or a page's code.
 //
@@ -35,7 +35,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import ts from 'typescript';
 import { expect, test } from 'vitest';
-import { ROOT } from '../../tools/build.ts';
+import { ROOT } from '../../tools/building-the-site/build.ts';
 import {
   compare,
   ITEM_EFFECT_VOCABULARY,
@@ -43,7 +43,7 @@ import {
   itemEffectChecksInEngine,
   readBaseline,
   theCodeFiles,
-} from '../../tools/ratchet.ts';
+} from '../../tools/the-ratchet/ratchet.ts';
 
 /** Each function the items' registry has taken, by its file, from the row that took it. */
 const TAKEN: readonly (readonly [file: string, fn: string, row: string])[] = [

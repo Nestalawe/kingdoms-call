@@ -3,7 +3,7 @@
 // (`'white_resurrect'`), whatever the code does with it (compared, switched on, passed to a helper, held in a list, or
 // in a function nested inside). Its effects find a spell's row by the name the battle or the order holds, in
 // src/engine/rules/. Each row of the family adds the functions it takes. With them, the ratchet's count of the engine's
-// checks of a spell outside the registry (tools/ratchet.ts's spellChecksInEngine, by its helper spellChecksByFunction:
+// checks of a spell outside the registry (tools/the-ratchet/ratchet.ts's spellChecksInEngine, by its helper spellChecksByFunction:
 // a string of the vocabulary compared, switched on, or passed to has, includes, indexOf or get), so that count only
 // falls: the helper counts each such check planted, and none in src/engine/rules/ or a page's code.
 //
@@ -18,7 +18,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import ts from 'typescript';
 import { expect, test } from 'vitest';
-import { ROOT } from '../../tools/build.ts';
+import { ROOT } from '../../tools/building-the-site/build.ts';
 import {
   compare,
   readBaseline,
@@ -26,7 +26,7 @@ import {
   spellChecksByFunction,
   spellChecksInEngine,
   theCodeFiles,
-} from '../../tools/ratchet.ts';
+} from '../../tools/the-ratchet/ratchet.ts';
 
 /** Each function the spells' registry has taken, by its file, from the row that took it. */
 const TAKEN: readonly (readonly [file: string, fn: string, row: string])[] = [

@@ -1,4 +1,4 @@
-// The ability check (B-17e, BOT-S3: tools/balance/the-check-that-every-alignment-ability-is-used-in-some-game.ts):
+// The ability check (B-17e, BOT-S3: tools/the-seeded-games-their-setup-and-their-figures/the-check-that-every-alignment-ability-is-used-in-some-game.ts):
 // after a run, every alignment ability is used in some game, or is on the list (a stand-in with its row, or "cannot
 // act" with its reason, or "shown by its scenario"); a missing one fails the run, naming it; a stand-in or "cannot act"
 // seen used fails too, so those only shrink, while "shown by its scenario" stays whatever the games show. The made-up games' figures go through B-17d's sums (theBotsStatisticsOfTheAbilities), as the run's do.
@@ -10,14 +10,14 @@ import {
   type AlignmentAbilitySlug,
 } from '../../src/content/alignment-abilities-their-keys-names-numbers-and-words.ts';
 import { scenarioFile, type Scenario } from '../../tools/balance/scenario.ts';
-import type { Stats } from '../../tools/balance/stats.ts';
+import type { Stats } from '../../tools/the-seeded-games-their-setup-and-their-figures/stats.ts';
 import {
   ABILITY_USED,
   THE_ABILITY_KEYS,
   theBaseOfAnAbilitysFigure,
   theBotsStatisticsOfTheAbilities,
   type ABotRealm,
-} from '../../tools/balance/the-bots-statistics-by-realm-summed-by-alignment-and-race.ts';
+} from '../../tools/the-seeded-games-their-setup-and-their-figures/the-bots-statistics-by-realm-summed-by-alignment-and-race.ts';
 import {
   THE_ABILITIES_THE_GAMES_NEED_NOT_SHOW,
   THE_SCENARIOS_THAT_SHOW_THE_ABILITIES_THE_GAMES_SHOW_RARELY,
@@ -26,7 +26,7 @@ import {
   whatAStandInsScenarioLacks,
   whatIsNotMeasuredYet,
   type WhyTheGamesNeedNotShowAnAbility,
-} from '../../tools/balance/the-check-that-every-alignment-ability-is-used-in-some-game.ts';
+} from '../../tools/the-seeded-games-their-setup-and-their-figures/the-check-that-every-alignment-ability-is-used-in-some-game.ts';
 
 /** One bot realm of each alignment, seat by seat. */
 const REALMS: ABotRealm[] = [...new Set(Object.values(ALIGNMENT_ABILITIES).map((a) => a.alignment))].map(

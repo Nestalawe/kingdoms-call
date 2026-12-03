@@ -22,7 +22,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import ts from 'typescript';
 import { expect, test } from 'vitest';
-import { ROOT } from '../../tools/build.ts';
+import { ROOT } from '../../tools/building-the-site/build.ts';
 import { timeLimitForTheWork } from '../lib/time-limits.ts';
 
 const KINDS_FILE = path.join(

@@ -1,5 +1,5 @@
-// The scripted realm's choices (tools/balance/scripted.ts, P1-02a; P1-15e2: in the player portal's terms, sent as the
-// portal sends them, tools/balance/the-orders-the-player-portal-sends.ts), written from a saved state with no
+// The scripted realm's choices (tools/the-seeded-games-their-setup-and-their-figures/scripted.ts, P1-02a; P1-15e2: in the player portal's terms, sent as the
+// portal sends them, tools/the-seeded-games-their-setup-and-their-figures/the-orders-the-player-portal-sends.ts), written from a saved state with no
 // randomness: war on the nearest realm met, the chase after the nearest enemy it sees (Encounter Character), the chase
 // into an unresolved battle, Recruit Armies, the spare heroes' orders (P1-15e3: Spy, Hire Hero and its card, Search
 // Lair, a mastery, Research, Practice Skill, Explore, Rest, Release Hero), a plan for every living hero, an heir's
@@ -34,7 +34,7 @@ import {
   type Character,
   type Province,
   type State,
-} from '../../tools/balance/scripted.ts';
+} from '../../tools/the-seeded-games-their-setup-and-their-figures/scripted.ts';
 
 // One row of 8 provinces (the map wraps east to west). Realm 0 (scripted) holds 0–1, realm 1 holds 3, realm 2 holds 6.
 const province = (id: number, owner: number | null, extra: Partial<Province> = {}): Province => ({

@@ -13,7 +13,7 @@
 import { describe, expect, test } from 'vitest';
 import { DB_VERSION } from '../lib/boot.ts';
 import { aGameMastersWorld, makeAFakeDbHoldingTheGameMastersWorld } from '../lib/fake-db.ts';
-import { playHash } from '../../tools/balance/hash.ts';
+import { playHash } from '../../tools/the-seeded-games-their-setup-and-their-figures/hash.ts';
 import {
   aQueryThatWrites,
   maskArgument,

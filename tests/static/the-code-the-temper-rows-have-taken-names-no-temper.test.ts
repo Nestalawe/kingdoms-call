@@ -3,7 +3,7 @@
 // (`'Berserk'`, `'Brave'`, `'Cautious'`, `'Cowardly'`), whatever the code does with it (compared, a `case`, a list, a
 // map's value, a literal type, or in a function nested inside). It reads the temper's row instead. Each row adds what it
 // takes to TAKEN. With them, the ratchet's count of the tempers the
-// engine names outside src/engine/rules/ (tools/ratchet.ts's temperChecksInEngine, by its helper
+// engine names outside src/engine/rules/ (tools/the-ratchet/ratchet.ts's temperChecksInEngine, by its helper
 // temperChecksByFunction), so that count only falls: the helper counts each temper planted, and none in
 // src/engine/rules/ or a page's code.
 // Not seen: a temper as a property's key (`TEMPER_TRAITS.Brave`), and `'None'`, the guardians' row of no temper.
@@ -13,7 +13,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { expect, test } from 'vitest';
 import { KC_TEMPERS } from '../../src/content/kingdoms-call-data.ts';
-import { ROOT } from '../../tools/build.ts';
+import { ROOT } from '../../tools/building-the-site/build.ts';
 import {
   compare,
   readBaseline,
@@ -21,7 +21,7 @@ import {
   temperChecksByFunction,
   temperChecksInEngine,
   theCodeFiles,
-} from '../../tools/ratchet.ts';
+} from '../../tools/the-ratchet/ratchet.ts';
 import { everyStringIn, TOP } from '../lib/the-strings-a-function-of-the-code-holds.ts';
 
 /** Each function (or a file's top level) the temper rows have taken, by its file, from the row that took it: each of

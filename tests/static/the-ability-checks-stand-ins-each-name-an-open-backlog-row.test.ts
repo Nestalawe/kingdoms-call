@@ -7,7 +7,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { expect, test } from 'vitest';
-import { THE_ABILITIES_THE_GAMES_NEED_NOT_SHOW } from '../../tools/balance/the-check-that-every-alignment-ability-is-used-in-some-game.ts';
+import { THE_ABILITIES_THE_GAMES_NEED_NOT_SHOW } from '../../tools/the-seeded-games-their-setup-and-their-figures/the-check-that-every-alignment-ability-is-used-in-some-game.ts';
 
 const BACKLOG = path.resolve(import.meta.dirname, '..', '..', 'docs', 'backlog');
 

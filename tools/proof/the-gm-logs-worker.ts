@@ -3,9 +3,10 @@
 // realm's report plays them (tools/balance/every-realm.ts: the engine's vm, the scripted realm's orders, the shell's
 // work around each turn), and sends back the game's GM log, as the shell saves it: one line per entry, `t<turn> <the
 // entry as JSON>`. The engine's bundle is the copy's own, built once for the side (KC_ENGINE_BUNDLE).
+import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import type { GameSpec, SeedSet } from '../balance/matrix.ts';
+import type { GameSpec, SeedSet } from '../the-seeded-games-their-setup-and-their-figures/matrix.ts';
 
 /** A game to play: the copy to play it from, the set and the game. */
 export interface GmLogJob {
@@ -30,13 +31,19 @@ interface Harness {
   };
 }
 
+/** Where a copy keeps the matrix's game list: in the seeded games' library since B-17bb, in tools/balance/ before. */
+const THE_MATRIXS_GAME_LIST_PLACES = [
+  'tools/the-seeded-games-their-setup-and-their-figures/matrix.ts',
+  'tools/balance/matrix.ts',
+];
+
 const harnesses = new Map<string, Promise<Harness>>();
 /** The copy's own harness: its matrix's turn limit, its shell's steps, its vm. */
 function harnessOf(side: string): Promise<Harness> {
   const load = async (): Promise<Harness> => {
     const from = (f: string) => import(pathToFileURL(path.join(side, f)).href) as Promise<Record<string, unknown>>;
     const [m, g, s] = await Promise.all([
-      from('tools/balance/matrix.ts'),
+      from(THE_MATRIXS_GAME_LIST_PLACES.find((f) => fs.existsSync(path.join(side, f))) ?? 'tools/balance/matrix.ts'),
       from('tests/lib/matrix-game.ts'),
       from('tests/lib/scenario-in-the-vm.ts'),
     ]);

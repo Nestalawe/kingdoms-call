@@ -1,6 +1,6 @@
 // Each page's database client and its Db (plan P1-17, Decision 3): the four pages' createClient calls are this one
 // function, each page's arguments kept (the Overlord page's own storageKey among them). Only src/db/ reads `supabase`,
-// the client's global (supabase-js's browser build, assets/supabase-js-<hash>.js: tools/build.ts), and ESLint refuses
+// the client's global (supabase-js's browser build, assets/supabase-js-<hash>.js: tools/building-the-site/build.ts), and ESLint refuses
 // it anywhere else (eslint.config.js); dependency-cruiser refuses an import of the package outside src/db/, which
 // imports only its types.
 //

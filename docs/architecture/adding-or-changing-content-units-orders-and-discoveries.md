@@ -42,11 +42,11 @@ rule there, once. Rules are still restated:
   whose engine rule is written inline (P1-11b, P1-19);
 - at order time and again at resolution time in the engine;
 - in the balance matrix's scripted realm: what the player portal sends, `doSubmitOrders`
-  (`src/ui/player/briefing-and-submit.ts`), is copied in `tools/balance/the-orders-the-player-portal-sends.ts`, and
+  (`src/ui/player/briefing-and-submit.ts`), is copied in `tools/the-seeded-games-their-setup-and-their-figures/the-orders-the-player-portal-sends.ts`, and
   which heroes the form lists, the Encounter Character list's sight, what Recruit Armies and the declarations
   offer, and the heroes a spare hero's Spy and Hire Hero list beside him, the lairs his Search Lair lists
   and the masteries the form offers at their level (a copy of `L79_ORDERS`, `src/ui/player/l79-orders.ts`, held
-  equal by `tests/unit/balance-scripted.test.ts`) are read from the saved state in `tools/balance/scripted.ts`. The
+  equal by `tests/unit/balance-scripted.test.ts`) are read from the saved state in `tools/the-seeded-games-their-setup-and-their-figures/scripted.ts`. The
   page test `tests/page/the-scripted-realm-sends-what-the-player-portal-sends.test.ts` holds them to the portal: a change to the
   form's payload or to what it offers turns it red until the copy follows;
 - in the turn-report forecast versus the end-of-turn collector;

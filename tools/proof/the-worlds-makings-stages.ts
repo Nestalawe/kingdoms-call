@@ -10,7 +10,7 @@
 // another's.
 import fs from 'node:fs';
 import path from 'node:path';
-import { theStagesTheListHolds } from '../the-worlds-makings-stages-read-from-their-list-in-src.ts';
+import { theStagesTheListHolds } from '../the-worlds-makings-stage-list/the-worlds-makings-stages-read-from-their-list-in-src.ts';
 
 /** The function the anchors are in, and its file. */
 export const THE_ANCHORED_FUNCTION = { file: 'src/engine/world/generate.ts', fn: 'generateNewGame' } as const;
@@ -48,7 +48,7 @@ const THE_ANCHORS_AN_OLDER_BASE_HOLDS: Readonly<Record<string, string>> = {
 };
 
 /** The stages, in the order generateNewGame makes them: their ids, their names in game terms and their functions read
- *  from their list in src/ (tools/the-worlds-makings-stages-read-from-their-list-in-src.ts), each with its anchor. */
+ *  from their list in src/ (tools/the-worlds-makings-stage-list/the-worlds-makings-stages-read-from-their-list-in-src.ts), each with its anchor. */
 export const THE_WORLDS_MAKINGS_STAGES: readonly AStageOfTheWorldsMaking[] = theStagesTheListHolds().map((s) => {
   const anchor = THE_ANCHORS_AN_OLDER_BASE_HOLDS[s.stage];
   return { stage: s.stage, what: s.inGameTerms, fn: s.fn, ...(anchor === undefined ? {} : { anchor }) };

@@ -40,9 +40,9 @@ import {
   type Scenario,
   type World,
 } from '../../../tools/balance/scenario.ts';
-import type { Stats } from '../../../tools/balance/stats.ts';
-import { ABILITY_USED } from '../../../tools/balance/the-bots-statistics-by-realm-summed-by-alignment-and-race.ts';
-import { HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED } from '../../../tools/balance/the-count-of-each-alignment-abilitys-use-by-its-key.ts';
+import type { Stats } from '../../../tools/the-seeded-games-their-setup-and-their-figures/stats.ts';
+import { ABILITY_USED } from '../../../tools/the-seeded-games-their-setup-and-their-figures/the-bots-statistics-by-realm-summed-by-alignment-and-race.ts';
+import { HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED } from '../../../tools/the-seeded-games-their-setup-and-their-figures/the-count-of-each-alignment-abilitys-use-by-its-key.ts';
 
 /** The figure: the deathless marches the Undead hero's host makes, read as the matrix's count reads the ability's use,
  *  under the base the bots' statistics give its uses (with no slice: the scenario has one Undead realm). */

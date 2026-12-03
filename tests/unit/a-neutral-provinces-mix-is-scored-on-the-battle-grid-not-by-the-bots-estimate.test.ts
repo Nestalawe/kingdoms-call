@@ -1,5 +1,5 @@
 // A neutral province's mix is scored on the battle grid by the world's making's own rule, not by the bots' estimate
-// (KD-585). The world's making fields each neutral province's strongest mix of its own units (bestNeutralMix, Toby's
+// (#956). The world's making fields each neutral province's strongest mix of its own units (bestNeutralMix, Toby's
 // item 13 of 13 October 2026); it scored each mix with the bots' battle estimate (botBattleForce), so a weight the
 // bots' estimate reads on that path would have changed how every world is made. It now scores a mix with the strength
 // of a host with no commander and no realm on the battle grid, and never calls the bots' estimate (asserted on a
@@ -31,7 +31,7 @@ vi.mock('../../src/engine/bots/intel.ts', async (importOriginal) => {
   };
 });
 
-/** The mix the bots' estimate picks, as the world's making picked it before KD-585: every mix of the slots' count
+/** The mix the bots' estimate picks, as the world's making picked it before #956: every mix of the slots' count
  *  from the province's land types (repeats allowed, in the types' order), the first strictly best kept. */
 function theMixTheBotsEstimatePicks(
   armyTypes: readonly string[],

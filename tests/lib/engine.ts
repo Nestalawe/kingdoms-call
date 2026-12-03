@@ -1,7 +1,7 @@
 // The one way to load the engine in Node (plan P1-18c). The engine is the data file and every file under src/engine/ and
-// src/views/ (tools/pages.ts's engineEntryFiles: the GM portal's order). Since its files are modules (P1-09d), Vite
+// src/views/ (tools/the-sites-pages/pages.ts's engineEntryFiles: the GM portal's order). Since its files are modules (P1-09d), Vite
 // bundles them into one script, the engine's bundle (P1-09's Decision 11): an entry that re-exports every file, built
-// with every export kept by its own name and no constant written in where it is read (tools/build.ts's KEEP_THE_CODE),
+// with every export kept by its own name and no constant written in where it is read (tools/building-the-site/build.ts's KEEP_THE_CODE),
 // its closing `export { … };` taken off. It runs in a bare vm context as a classic script, so the files' top-level names
 // are the context's globals, as they were when each file ran there on its own: `vm.runInContext('typeof resolveTurn',
 // engine)`, `engine.f = …` to stand in a top-level function (Rolldown writes each top-level const, let and class as a
@@ -23,8 +23,8 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
-import { KEEP_THE_CODE, packagesFromTheRepository, ROOT } from '../../tools/build.ts';
-import { DATA_FILE, engineEntryFiles } from '../../tools/pages.ts';
+import { KEEP_THE_CODE, packagesFromTheRepository, ROOT } from '../../tools/building-the-site/build.ts';
+import { DATA_FILE, engineEntryFiles } from '../../tools/the-sites-pages/pages.ts';
 
 export { DATA_FILE };
 

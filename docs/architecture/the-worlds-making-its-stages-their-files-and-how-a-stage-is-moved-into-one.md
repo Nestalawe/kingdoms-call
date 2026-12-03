@@ -67,7 +67,7 @@ The world proof's stage table and the counts' list read the new entry by themsel
    ([tools/proof/README.md](../../tools/proof/README.md#7-the-worlds-making-world-by-world)). Its stage table reads
    each stage's function from the list, and keeps the anchors (the line that opened each stage in `generate.ts` before
    the split) for a base from before it.
-2. **The world-making counts' list** (`THE_WORLDS_MAKINGS_FUNCTIONS_AND_TABLES` in `tools/ratchet.ts`) reads the stages'
+2. **The world-making counts' list** (`THE_WORLDS_MAKINGS_FUNCTIONS_AND_TABLES` in `tools/the-ratchet/ratchet.ts`) reads the stages'
    functions from the list; a listed function or table outside it that moves keeps its entry at its new file, so no
    count falls by the move. The static test
    (`tests/static/the-code-the-worlds-making-rows-have-taken-holds-no-number-nor-list-and-every-listed-function-is-there.test.ts`)

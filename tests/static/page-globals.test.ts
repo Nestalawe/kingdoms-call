@@ -28,8 +28,8 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { afterAll, describe, expect, test } from 'vitest';
-import { ROOT } from '../../tools/build.ts';
-import { importsOf } from '../../tools/pages.ts';
+import { ROOT } from '../../tools/building-the-site/build.ts';
+import { importsOf } from '../../tools/the-sites-pages/pages.ts';
 import {
   entryOf,
   globalsFileOf,

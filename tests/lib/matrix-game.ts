@@ -7,8 +7,14 @@
 // modules imported directly, from SETUPS (P1-11a2). Every game of a set, with a report for every realm:
 // tools/balance/every-realm.ts (P1-12a1).
 import vm from 'node:vm';
-import { MAP_SIZES, matrix, SCRIPTED_REALM, START, type GameSpec } from '../../tools/balance/matrix.ts';
-import { scriptedOrders, type State } from '../../tools/balance/scripted.ts';
+import {
+  MAP_SIZES,
+  matrix,
+  SCRIPTED_REALM,
+  START,
+  type GameSpec,
+} from '../../tools/the-seeded-games-their-setup-and-their-figures/matrix.ts';
+import { scriptedOrders, type State } from '../../tools/the-seeded-games-their-setup-and-their-figures/scripted.ts';
 
 const found = matrix('A').find((g) => g.id === 'scripted-05');
 if (!found) throw new Error('the balance matrix has no game scripted-05');
@@ -93,11 +99,12 @@ export async function newWorldOnFreshEngineModules(seed: number): Promise<string
 }
 
 /** The slot rows of `spec` for a turn, as the shell loads them, as JSON: in a scripted game realm 0 with the scripted
- *  orders it sent, the others bots. JSON, so that a page and a vm each make their own objects from it. */
-export function slotRowsJsonOf(spec: GameSpec, state: string, turn: number): string {
+ *  orders it sent (or `sent`, the orders another hand gave it: Claude's turn tool, B-17ak1), the others bots. JSON,
+ *  so that a page and a vm each make their own objects from it. */
+export function slotRowsJsonOf(spec: GameSpec, state: string, turn: number, sent?: unknown): string {
   const setups = setupsOf(spec);
   const orders = setups.some((s) => !s.isBot)
-    ? JSON.stringify(scriptedOrders(JSON.parse(state) as State, SCRIPTED_REALM, turn).orders)
+    ? JSON.stringify(sent ?? scriptedOrders(JSON.parse(state) as State, SCRIPTED_REALM, turn).orders)
     : null;
   return JSON.stringify(
     setups.map((s) => ({

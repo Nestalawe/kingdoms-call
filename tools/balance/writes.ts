@@ -14,7 +14,7 @@
 // row or a report, and, when hashed, the prose and clock readings. JSON held as a string (a row's `game_state` or
 // `turn_report`, or a report handed as a whole argument) is parsed first, so the masking reaches inside it.
 import type { Db } from '../../src/db/the-db-interface-and-its-areas.ts';
-import { withoutStamps } from './hash.ts';
+import { withoutStamps } from '../the-seeded-games-their-setup-and-their-figures/hash.ts';
 
 /** One call to the Db that wrote, as recorded: the area and function called, e.g.
  *  `theTurnAsTheGameMasterRunsIt.saveThisGameWhileOnThisTurnAndAnswerItsId`, and its arguments, masked, in order. */

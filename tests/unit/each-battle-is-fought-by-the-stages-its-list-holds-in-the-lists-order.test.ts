@@ -22,7 +22,7 @@ import {
   THE_BATTLE_AGAINST_THE_DEFENDERS_STAGES_IN_THE_ORDER_THEY_RUN,
   THE_BATTLE_BETWEEN_HEROES_STAGES_IN_THE_ORDER_THEY_RUN,
 } from '../../src/engine/battle/the-stages-of-both-battles-in-the-order-they-run.ts';
-import { ROOT } from '../../tools/build.ts';
+import { ROOT } from '../../tools/building-the-site/build.ts';
 import {
   type ABattle,
   type AStageOfABattleReadFromTheList,

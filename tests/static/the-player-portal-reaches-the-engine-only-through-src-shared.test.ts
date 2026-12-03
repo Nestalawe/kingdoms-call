@@ -40,8 +40,8 @@ import ts from 'typescript';
 import { describe, expect, test } from 'vitest';
 import { THE_ALIGNMENT_ORDERS } from '../../src/content/alignment-abilities-their-keys-names-numbers-and-words.ts';
 import { THE_MASTERY_ORDERS } from '../../src/content/mastery-orders-their-keys-names-skills-and-levels.ts';
-import { filesUnder, ROOT } from '../../tools/build.ts';
-import { pageModules } from '../../tools/pages.ts';
+import { filesUnder, ROOT } from '../../tools/building-the-site/build.ts';
+import { pageModules } from '../../tools/the-sites-pages/pages.ts';
 import { timeLimitForTheWork } from '../lib/time-limits.ts';
 
 const SRC = path.join(ROOT, 'src');

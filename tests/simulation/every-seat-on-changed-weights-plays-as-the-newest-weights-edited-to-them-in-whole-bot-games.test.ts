@@ -10,10 +10,10 @@
 // the seat module's own cases are unit/a-turn-the-league-seats-checks-each-seats-weights-and-stops-when-a-bot-realm-
 // that-plans-has-none.test.ts and B-17ad1's. On the engine's modules (lib/a-staged-turn-on-the-engines-modules.ts's
 // play), not the vm. A property of every game, so it plays on any seed: KC_SEED. Can't see: a read on a path these
-// games never take (each path's read goes through the same live view: B-17ad1's static test). The changed file keeps
-// the lair rating's weights (strategyLairRating) as they are: the hunting rumours' order reads them through the bots'
-// lair rating in the middle of a phase, for no realm's plan, so it reads the newest weights in a seated turn too
-// (KD-585's open part, a maintainer's question); changed, they would move the edited games only. The game set-up reads
+// games never take (each path's read goes through the same live view: B-17ad1's static test). Every kind of weight is
+// changed: the hunting rumours' order, in the middle of a phase for no realm's plan, saves the rule's own lair rating,
+// not the bots' (its unit test: unit/the-hunting-rumours-save-the-rules-own-lair-rating-whatever-the-bots-weights-
+// say.test.ts), so no kind is read outside the seat. The game set-up reads
 // the newest weights in every way here (the league deals each realm's alignment itself): the newest file is edited only
 // once the worlds are made.
 import { describe, expect, test, vi } from 'vitest';
@@ -31,17 +31,12 @@ const changed = (n: number): number => (Number.isInteger(n) ? n + 1 : n < 1 ? n 
 
 type AWeightsFile = Record<string, Record<string, number>>;
 
-/** The kinds left as they are: read outside any realm's plan in a seated turn (KD-585's open part). */
-const READ_OUTSIDE_THE_SEAT = new Set(['strategyLairRating']);
-
-/** Every number of `weights` changed (changed), but the kinds read outside the seat, as a new plain file. */
+/** Every number of `weights` changed (changed), as a new plain file. */
 function everyNumberChanged(weights: AWeightsFile): AWeightsFile {
   return Object.fromEntries(
     Object.entries(weights).map(([kind, names]) => [
       kind,
-      READ_OUTSIDE_THE_SEAT.has(kind)
-        ? names
-        : Object.fromEntries(Object.entries(names).map(([name, n]) => [name, changed(n)])),
+      Object.fromEntries(Object.entries(names).map(([name, n]) => [name, changed(n)])),
     ]),
   );
 }

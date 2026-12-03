@@ -12,7 +12,7 @@ import { kcRng } from '../../src/engine/rng.ts';
 import { recordHeroGrave } from '../../src/engine/graves.ts';
 import { telRealmSnapshot } from '../../src/engine/turn/log-line-helpers.ts';
 import { CharacterSchema, GraveSchema, type Character, type Grave } from '../../src/schemas/saved-game-state.ts';
-import { MAP_SIZES } from '../../tools/balance/matrix.ts';
+import { MAP_SIZES } from '../../tools/the-seeded-games-their-setup-and-their-figures/matrix.ts';
 import { GAME, SETUPS } from '../lib/matrix-game.ts';
 
 const copyOf = <T>(x: T): T => JSON.parse(JSON.stringify(x)) as T;

@@ -1,4 +1,4 @@
-// The ratchet counts a switched-off check in every code file, wherever it is (tools/ratchet.ts's countsFromTheCodeFiles;
+// The ratchet counts a switched-off check in every code file, wherever it is (tools/the-ratchet/ratchet.ts's countsFromTheCodeFiles;
 // plan P1-21, the mutation session of 2026-11-17 over P1-17s2, which retired the count of tests on the old stand-in
 // beside these two). A line that switches lint off (counted as `eslintDisable`) or the compiler off (either of the two
 // comments counted as `tsIgnore`) raises its count by one, in the site's code (`src/`), a tool (`tools/`) and a test
@@ -6,7 +6,7 @@
 // Level 0 (static): the files are handed to the function as made-up [path, text] pairs, so nothing is planted in the
 // tree and no game code runs. The switch-off words are built from parts, so this file doesn't count itself.
 import { describe, expect, test } from 'vitest';
-import { countsFromTheCodeFiles } from '../../tools/ratchet.ts';
+import { countsFromTheCodeFiles } from '../../tools/the-ratchet/ratchet.ts';
 
 const LINT_OFF = '// eslint-' + 'disable-next-line no-console';
 const COMPILER_OFF = '// @ts-' + 'ignore';

@@ -23,7 +23,7 @@ import {
   type AKindOfGuardianPerk,
 } from '../../src/content/guardian-perks-their-kinds-numbers-and-words.ts';
 import { MAGIC_ITEM_EFFECTS_THE_REGISTRY_HOLDS } from '../../src/content/magic-item-effects-their-names-numbers-and-words.ts';
-import { ROOT } from '../../tools/build.ts';
+import { ROOT } from '../../tools/building-the-site/build.ts';
 
 const ROWS: Readonly<Record<string, AKindOfGuardianPerk>> = GUARDIAN_PERKS_THE_REGISTRY_HOLDS;
 const NUMBERS = THE_NUMBERS_THE_CODE_WRITES_FOR_A_GUARDIANS_PERKS;

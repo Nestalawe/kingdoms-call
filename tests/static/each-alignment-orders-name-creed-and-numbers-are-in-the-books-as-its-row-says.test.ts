@@ -34,7 +34,7 @@ import {
   type AnAlignmentAbilityGivenAsAnOrder,
   type TheLadderOfTheAlignments,
 } from '../../src/content/alignment-abilities-their-keys-names-numbers-and-words.ts';
-import { ROOT } from '../../tools/build.ts';
+import { ROOT } from '../../tools/building-the-site/build.ts';
 import { entriesOf, stringsOf } from '../lib/source.ts';
 
 const RULEBOOK = fs.readFileSync(path.join(ROOT, 'src', 'kingdoms-call-rules.html'), 'utf8');

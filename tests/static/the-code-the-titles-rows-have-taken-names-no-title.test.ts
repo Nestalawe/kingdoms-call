@@ -3,7 +3,7 @@
 // Imperial Title or a minor title by its key or its name (`'duelist'`, `'The Duelist'`), whatever the code does with it
 // (compared, a `case`, a lookup, a list, a map's key or value, a literal type, or in a function nested inside). It
 // reads the title's row instead. Each row adds what it takes to TAKEN, which is empty until the first of them
-// (B-06i). With them, the ratchet's count of the titles the engine names outside src/engine/rules/ (tools/ratchet.ts's
+// (B-06i). With them, the ratchet's count of the titles the engine names outside src/engine/rules/ (tools/the-ratchet/ratchet.ts's
 // titleChecksInEngine, by its helper titleChecksByFunction: a title's key or name anywhere but a literal type), so
 // that count only falls: the helper counts each title planted, and none in src/engine/rules/ or a page's code.
 // Not seen: a title read as a property's key (`G._minorHolders?.warlock`), and the six Imperial keys that are another
@@ -15,7 +15,7 @@ import path from 'node:path';
 import ts from 'typescript';
 import { expect, test } from 'vitest';
 import { TITLE_DEFS } from '../../src/content/kingdoms-call-data.ts';
-import { ROOT } from '../../tools/build.ts';
+import { ROOT } from '../../tools/building-the-site/build.ts';
 import {
   compare,
   readBaseline,
@@ -26,7 +26,7 @@ import {
   TITLE_VOCABULARY,
   titleChecksByFunction,
   titleChecksInEngine,
-} from '../../tools/ratchet.ts';
+} from '../../tools/the-ratchet/ratchet.ts';
 
 /** The top level of a file: what no function holds. */
 const TOP = '(top)';

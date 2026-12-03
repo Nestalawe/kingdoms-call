@@ -26,7 +26,7 @@
 // rows written here, so the test lends the turn and the stealth their own dice); the writes are made deep inside the
 // report's helpers, which only a turn reaches with the world they write to.
 import { afterAll, beforeAll, describe, expect, test, vi } from 'vitest';
-import { playHash, proseHash, withoutStamps } from '../../tools/balance/hash.ts';
+import { playHash, proseHash, withoutStamps } from '../../tools/the-seeded-games-their-setup-and-their-figures/hash.ts';
 import {
   aStagedTurnOnTheEnginesModules,
   order,

@@ -1,4 +1,4 @@
-// The site's build (tools/build.ts, plan P1-09d): Vite builds each src/*.html on its own, and public/ is copied as it
+// The site's build (tools/building-the-site/build.ts, plan P1-09d): Vite builds each src/*.html on its own, and public/ is copied as it
 // is. It replaced P1-05's stitch and its two tests (static/build.test.ts, static/engine-files.test.ts). Level 0
 // (static): it builds the site into temporary folders (Vite, a few seconds) and reads what was made; nothing runs.
 // - Every page builds, and the site is exactly: each page, its bundle and its stylesheet (a page with no script has no
@@ -15,12 +15,12 @@
 //   that check, the schemas it reads and Zod, and no other page's holds any; a schema no bundle holds (the orders')
 //   is let through as types. A second value import (planted, in each form, the upgrade's own file too) is refused,
 //   and a type-only one (planted) leaves every bundle without the file it names.
-// - tools/pages.ts names each page's files as Rolldown does, and Rolldown leaves none out (the abilities of a unit no
+// - tools/the-sites-pages/pages.ts names each page's files as Rolldown does, and Rolldown leaves none out (the abilities of a unit no
 //   longer raised, on the player page, was one until R-147 removed them, P1-23o; kc-safe.ts, on the Overlord page,
 //   until its reload banner called it, P1-06d). Its importsOf reads a module's imports that
 //   bring code, and leaves out a type-only one (P1-10a2: engine/turn/context.ts imports the schemas' types), in every
 //   form, and a package's (P1-15d: Zod), whose files aren't under src/ (planted).
-// - The engine's files (tools/pages.ts's engineEntryFiles, which tests/lib/engine.ts bundles) are the data file and
+// - The engine's files (tools/the-sites-pages/pages.ts's engineEntryFiles, which tests/lib/engine.ts bundles) are the data file and
 //   every file under src/engine/ and src/views/, each in the GM page's bundle, in the order the page's entry lists them,
 //   the dice and the clock first.
 // - The build writes only what changed and removes what it no longer makes.
@@ -46,8 +46,15 @@ import {
   ROOT,
   VERSION_FILE,
   type BuildResult,
-} from '../../tools/build.ts';
-import { DATA_FILE, engineEntryFiles, importsOf, pageEntries, pageFiles, pageNames } from '../../tools/pages.ts';
+} from '../../tools/building-the-site/build.ts';
+import {
+  DATA_FILE,
+  engineEntryFiles,
+  importsOf,
+  pageEntries,
+  pageFiles,
+  pageNames,
+} from '../../tools/the-sites-pages/pages.ts';
 import { timeLimitForTheWork } from '../lib/time-limits.ts';
 
 const SRC = path.join(ROOT, 'src');
@@ -309,13 +316,13 @@ describe('every file under src/ is in a page', () => {
       expect(Object.values(r.modules).flat()).toContain('engine/rng.ts');
       expect(Object.values(r.modules).flat()).not.toContain(ORDERS);
       expect(unreached(copy, r)).toEqual([]);
-      // …and tools/pages.ts names it for no page either (P1-10a2: importsOf leaves type-only imports out).
+      // …and tools/the-sites-pages/pages.ts names it for no page either (P1-10a2: importsOf leaves type-only imports out).
       expect(pageNames(copy).flatMap((page) => pageFiles(page, copy))).not.toContain(ORDERS);
     },
   );
 
   test(
-    "tools/pages.ts's importsOf reads the imports that bring code, and not a type-only one (planted)",
+    "tools/the-sites-pages/pages.ts's importsOf reads the imports that bring code, and not a type-only one (planted)",
     timeLimitForTheWork({ everyFileReads: 1 }),
     () => {
       const copy = srcCopy((d) => {
@@ -348,7 +355,7 @@ describe('every file under src/ is in a page', () => {
   );
 
   test.for(pages)(
-    "%s: tools/pages.ts names the files Rolldown's bundle holds",
+    "%s: tools/the-sites-pages/pages.ts names the files Rolldown's bundle holds",
     timeLimitForTheWork({ everyFileReads: 1 }),
     (page) => {
       const theirs = built.modules[page] ?? [];
@@ -437,7 +444,13 @@ describe("each page's version (P1-06c)", () => {
     const out = path.join(home, 'site');
     const run = spawnSync(
       process.execPath,
-      ['--disable-warning=MODULE_TYPELESS_PACKAGE_JSON', path.join(ROOT, 'tools', 'build.ts'), out, '--src', src],
+      [
+        '--disable-warning=MODULE_TYPELESS_PACKAGE_JSON',
+        path.join(ROOT, 'tools', 'building-the-site', 'build.ts'),
+        out,
+        '--src',
+        src,
+      ],
       { cwd: home, env, encoding: 'utf8' },
     );
     if (run.status !== 0) throw new Error(`the build of ${src} failed:\n${run.stderr}`);

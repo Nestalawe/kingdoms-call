@@ -55,9 +55,9 @@ counts as used) and dependencies nothing uses, from the pages' real entries. The
 
 Generated from the imports by dependency-cruiser (one box a folder; an arrow is an import, `import type` included).
 `tests/static/the-module-map-in-its-topic-file-is-generated-from-the-imports.test.ts` fails when it differs from the
-code; rewrite it with `npx tsx tools/module-map.ts --write`.
+code; rewrite it with `npx tsx tools/the-maps-of-the-imports/module-map.ts --write`.
 
-<!-- The module map: generated from the imports by npx tsx tools/module-map.ts --write. Don't edit it by hand. -->
+<!-- The module map: generated from the imports by npx tsx tools/the-maps-of-the-imports/module-map.ts --write. Don't edit it by hand. -->
 
 ```mermaid
 flowchart LR

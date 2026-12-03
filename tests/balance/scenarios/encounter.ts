@@ -5,7 +5,7 @@
 // counts as a case.
 import { order, plan } from '../../lib/scenario.ts';
 import { atWar, heroOf, measure, own, place, type Scenario, type World } from '../../../tools/balance/scenario.ts';
-import type { Stats } from '../../../tools/balance/stats.ts';
+import type { Stats } from '../../../tools/the-seeded-games-their-setup-and-their-figures/stats.ts';
 
 /** [hunter's Spy, quarry's Spy]: by the rule, 70%, 85%, 55% and 70%. */
 const PAIRS: readonly (readonly [number, number])[] = [

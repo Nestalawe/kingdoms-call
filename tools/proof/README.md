@@ -25,6 +25,18 @@ trial on four planted faults (plan P1-16a).
 `--base <ref>` means "where this branch left `<ref>`" (`git merge-base <ref> HEAD`), so a stacked branch names the
 branch it is stacked on. The branch is always the working tree as it is now, uncommitted changes and new files too.
 
+## What it uses, and what uses it
+
+- It uses: [`balance/`](../balance/README.md) (its baselines and games),
+  [`the-seeded-games-their-setup-and-their-figures/`](../the-seeded-games-their-setup-and-their-figures/README.md),
+  [`building-the-site/`](../building-the-site/README.md), [`the-sites-pages/`](../the-sites-pages/README.md),
+  [`the-worlds-makings-stage-list/`](../the-worlds-makings-stage-list/README.md) and [`mutants/`](../mutants/README.md).
+- Used by: no tool. But a test helper, `tests/lib/boot.ts`, loads its database-call recorder
+  (`every-database-call-a-page-makes.ts`), and the matrix boots its pages through that helper (KD-601). The map of
+  which tool uses which is in [tools/README.md](../README.md#which-tool-uses-which).
+
+This file is the proof tools' how-to: each section below is one tool.
+
 ## 1. Which lines the games reach
 
 `npm run proof:coverage` ([the-matrixs-coverage.ts](the-matrixs-coverage.ts)) plays the matrix's 60 games of each set
@@ -233,7 +245,7 @@ naval king, Neutral and Evil. Together they hold every creed, Divine and Undead 
 else `generateNewGame`'s frame, whose line falls between two stages' anchors (the line that opens each stage, found
 once in `src/engine/world/generate.ts`). The bots' realms' draws count apart, as `bots`. **The stages and their functions are read from their list in `src/`**
 (`src/engine/world/the-worlds-making/the-stages-in-the-order-they-run.ts`, by its syntax tree:
-[the-worlds-makings-stages-read-from-their-list-in-src.ts](../the-worlds-makings-stages-read-from-their-list-in-src.ts)),
+[the-worlds-makings-stages-read-from-their-list-in-src.ts](../the-worlds-makings-stage-list/the-worlds-makings-stages-read-from-their-list-in-src.ts)),
 so a new stage needs no edit here; the anchors stay in the table for a base from before the split (B-06v to B-06aa). A
 stage found on a side by neither stops the proof rather than count its dice as another's, and the unit test checks that
 every stage is found in the tree as it is.

@@ -14925,7 +14925,7 @@ export const SPELL_DEFS_P = {
 // own copy and nothing can mutate another's.
 //
 // RULES FOR EDITING:
-//  • Change a rule HERE. Each page's bundle holds this file (tools/build.ts), so it can't be older
+//  • Change a rule HERE. Each page's bundle holds this file (tools/building-the-site/build.ts), so it can't be older
 //    than the page, and nothing needs bumping.
 //  • ORDER MATTERS. Arrays are iterated (random picks, tie-breaks, dropdowns) and object keys are
 //    walked, so every list keeps the exact order it had in the engine. Append; never re-sort.

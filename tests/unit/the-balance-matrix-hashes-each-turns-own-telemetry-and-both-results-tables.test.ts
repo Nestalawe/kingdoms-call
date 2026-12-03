@@ -14,8 +14,12 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { expect, test } from 'vitest';
-import { playHash, TURN_COLUMNS, withoutStamps } from '../../tools/balance/hash.ts';
-import type { GameSpec } from '../../tools/balance/matrix.ts';
+import {
+  playHash,
+  TURN_COLUMNS,
+  withoutStamps,
+} from '../../tools/the-seeded-games-their-setup-and-their-figures/hash.ts';
+import type { GameSpec } from '../../tools/the-seeded-games-their-setup-and-their-figures/matrix.ts';
 import { playGame } from '../../tools/balance/play.ts';
 import { timeLimitForTheWork } from '../lib/time-limits.ts';
 

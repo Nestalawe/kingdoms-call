@@ -185,7 +185,7 @@ export function setAutoTurnStatus(html: KcSafeHtml | string | null | undefined) 
 // LOOP GUARD: sessionStorage remembers "already reloaded for <game>:<turn>", so whatever a server
 // or CDN does with caching, one due turn can cause at most ONE reload. No sessionStorage, a file://
 // page or a failed download of version.json → never reload; the turn runs on the current build.
-// Which GM build is running: the 7-character commit of the page's kc-build meta (tools/build.ts).
+// Which GM build is running: the 7-character commit of the page's kc-build meta (tools/building-the-site/build.ts).
 export function runningBuildStamp() {
   return thisPagesBuild();
 }

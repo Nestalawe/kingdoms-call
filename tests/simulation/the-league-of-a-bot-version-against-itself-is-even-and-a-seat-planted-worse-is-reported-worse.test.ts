@@ -22,7 +22,7 @@ import { timeLimitForTheWork } from '../lib/time-limits.ts';
 import {
   THE_RECKONINGS_SCORE,
   WON_THE_GAME,
-} from '../../tools/balance/the-bots-statistics-by-realm-summed-by-alignment-and-race.ts';
+} from '../../tools/the-seeded-games-their-setup-and-their-figures/the-bots-statistics-by-realm-summed-by-alignment-and-race.ts';
 import {
   theLeaguesFigures,
   theLeaguesGames,
@@ -30,7 +30,7 @@ import {
   type ALeagueGame,
   type ALeagueGamesResult,
   EVERY_REALM,
-} from '../../tools/balance/the-league-an-old-and-a-new-bot-version-played-seat-for-seat.ts';
+} from '../../tools/the-league/the-league-an-old-and-a-new-bot-version-played-seat-for-seat.ts';
 
 /** The results a version planted clearly worse is worse on whatever the seeds: the win and the Reckoning's score. */
 const THE_RESULTS_A_WORSE_VERSION_LOSES = [WON_THE_GAME, THE_RECKONINGS_SCORE];

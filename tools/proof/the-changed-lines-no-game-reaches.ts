@@ -18,7 +18,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
-import { ROOT } from '../build.ts';
+import { ROOT } from '../building-the-site/build.ts';
 import {
   COUNTED,
   DEFAULT_OUT,

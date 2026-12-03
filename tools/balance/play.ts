@@ -27,9 +27,21 @@ import {
   whatTheSaveCheckFindsOnTheLastSave,
   whatTheSaveCheckFoundInATurnsLog,
 } from './a-game-fails-on-the-save-check.ts';
-import { h, reportSectionHashes, turnHashes, withoutStamps, playHash } from './hash.ts';
-import { MAP_SIZES, MAX_TURNS, SCRIPTED_REALM, START, type GameSpec } from './matrix.ts';
-import { scriptedOrders, type Plan, type State } from './scripted.ts';
+import {
+  h,
+  reportSectionHashes,
+  turnHashes,
+  withoutStamps,
+  playHash,
+} from '../the-seeded-games-their-setup-and-their-figures/hash.ts';
+import {
+  MAP_SIZES,
+  MAX_TURNS,
+  SCRIPTED_REALM,
+  START,
+  type GameSpec,
+} from '../the-seeded-games-their-setup-and-their-figures/matrix.ts';
+import { scriptedOrders, type Plan, type State } from '../the-seeded-games-their-setup-and-their-figures/scripted.ts';
 import {
   aStoredLineOfOneOfTheKinds,
   gameStats,
@@ -38,14 +50,14 @@ import {
   type Stats,
   type TelemetryRow,
   type TheKindOfAStoredLine,
-} from './stats.ts';
+} from '../the-seeded-games-their-setup-and-their-figures/stats.ts';
 import { recordTheWritesAtTheDbsCalls } from './writes.ts';
 import { THE_NAME_THE_LEAGUE_HANDS_THE_PAGE_THE_SEATS_UNDER } from '../../src/ui/gm/the-name-the-league-hands-the-page-the-seats-under.ts';
 import {
   theBotRealmsOfAGame,
   theBotsResultsOfAGame,
   theBotsStatisticsOfThePageHalf,
-} from './the-bots-statistics-by-realm-summed-by-alignment-and-race.ts';
+} from '../the-seeded-games-their-setup-and-their-figures/the-bots-statistics-by-realm-summed-by-alignment-and-race.ts';
 import type { TheBotsRecordOfARealmsTurn } from '../../src/engine/bots/the-bots-record-of-their-choices-per-realm-per-turn-kept-outside-the-save.ts';
 
 /** How long the page is given to boot. A fixed wait until a "boot finished" condition is found that doesn't depend on

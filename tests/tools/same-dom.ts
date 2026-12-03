@@ -19,7 +19,7 @@ import { names } from '../lib/hostile.ts';
 
 const [before, after = 'site', ...only] = process.argv.slice(2);
 const STAMP = /v?\d{4}\.\d{2}\.\d{2}-\d{4}/g;
-// A footer's build line (tools/build.ts) reads as the stamp it replaced: "GM Portal · build 3f2a9c1 · …" as "GM Portal v<stamp>".
+// A footer's build line (tools/building-the-site/build.ts) reads as the stamp it replaced: "GM Portal · build 3f2a9c1 · …" as "GM Portal v<stamp>".
 const BUILD_LINE = / · build (?:[0-9a-f]{7}(?: · \d{1,2} [A-Z][a-z]{2} \d{4}, \d{2}:\d{2})?|unknown|dev)/g;
 const unstamped = (text: string): string => text.replace(BUILD_LINE, ' v<stamp>').replace(STAMP, 'v<stamp>');
 

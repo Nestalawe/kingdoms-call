@@ -338,7 +338,7 @@ export interface EventAsEmitted {
   /** The realm its fact names (a line for one realm alone: THE_KINDS_WHOSE_AUDIENCE_IS_ONE_REALMS_ALONE), else null. */
   factsRealm: unknown;
   /** The fact its line records, whole (none: a line written with its words): what the balance matrix counts each
-   *  alignment ability's use by (tools/balance/the-count-of-each-alignment-abilitys-use-by-its-key.ts). */
+   *  alignment ability's use by (tools/the-seeded-games-their-setup-and-their-figures/the-count-of-each-alignment-abilitys-use-by-its-key.ts). */
   fact?: LineFact;
 }
 /** What perception read besides the world: the turn's events, and its sight (resolveTurn's whatTheReportsRead). */

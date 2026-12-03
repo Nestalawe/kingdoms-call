@@ -13,7 +13,7 @@
 // The code is read as JavaScript: a type assertion (`x as T`, `x!`, `x satisfies T`, `<T>x`) counts as the value it
 // wraps, as the test this rule replaced read a module with its types stripped.
 //
-// The option `exceptions` lists the reviewed exceptions (eslint.config.js, HTML_EXCEPTIONS; tools/ratchet.ts counts
+// The option `exceptions` lists the reviewed exceptions (eslint.config.js, HTML_EXCEPTIONS; tools/the-ratchet/ratchet.ts counts
 // them, allowlistEntries), each a { file, check, code, reason }: the finding of that check in that file (relative to
 // the folder ESLint runs in) whose code holds `code` (spaces and line breaks aside, so a reformat doesn't move it) is
 // let through. An exception that matches nothing in its file is itself a finding, so the list can't go stale.

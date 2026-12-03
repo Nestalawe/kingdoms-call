@@ -18,7 +18,7 @@ import { createTurnContext, type TurnContext } from '../../src/engine/turn/conte
 import { applyEvilConquest } from '../../src/engine/realms/relations-and-captures.ts';
 import { theEnslavedProvinceStillPaysLess } from '../../src/engine/world/the-marks-on-a-province-consecrated-ground-terror-and-enslave.ts';
 import { theTurnsLinesInWords } from '../../src/views/prose/the-words-of-each-line.ts';
-import { ROOT } from '../../tools/build.ts';
+import { ROOT } from '../../tools/building-the-site/build.ts';
 import { entriesOf, stringsOf } from '../lib/source.ts';
 
 type Obj = Record<string, unknown>;

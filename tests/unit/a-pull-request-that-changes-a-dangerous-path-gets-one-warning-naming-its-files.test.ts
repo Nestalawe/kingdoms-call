@@ -125,11 +125,11 @@ describe('the real paths file', () => {
       'tests/static/harness.test.ts',
       'tests/balance/matrix.test.ts',
       'tools/hooks/after-edit.ts',
-      'tools/check.ts',
-      'tools/ratchet.ts',
-      'tools/build.ts',
-      'tools/pages.ts',
-      'tools/dev.ts',
+      'tools/checking-the-code/check.ts',
+      'tools/the-ratchet/ratchet.ts',
+      'tools/building-the-site/build.ts',
+      'tools/the-sites-pages/pages.ts',
+      'tools/the-dev-server/dev.ts',
       'tests/lib/engine.ts',
     ])
       expect(isDangerous(f, globs), f).toBe(true);

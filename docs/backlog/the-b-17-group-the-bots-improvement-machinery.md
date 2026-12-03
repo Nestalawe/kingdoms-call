@@ -19,9 +19,10 @@ redesign. Its plan (27 November) is in B-17a's pull request, #868; its decisions
   B-17ap is done too (#896), and so is Run B (B-17g to B-17k3, overnight, as a maintainer answered on 30 November).
   Next, before the rulings and the known defects, Runs C and D, until the machinery works end to end: the known
   defects wait, and a row that meets one reports it, unless it can't be built without it (a maintainer's answer of
-  2 December). Runs C and D are two runs: one overnight (KD-585, B-17ax to B-17ay, the loop), then one by
-  day (B-17aj to B-17ai, the outside opponents; the door, B-17o1 and B-17o2, is done); B-17al and B-17am are
-  done by hand in a session with a maintainer; BOT-D and B-17an come after the tranche (a maintainer's answer of 2 December).
+  2 December). Runs C and D are two runs: one overnight (rules off the bots' weights, B-17ax to B-17ay, the loop),
+  then one by day (B-17aj to B-17ai, the outside opponents, done; the last rule off the bots' weights, the door, B-17o1 and
+  B-17o2, and the bar's "clearly", B-17ba, are done); B-17al and B-17am are done by hand in a session with a
+  maintainer; BOT-D and B-17an come after the tranche (a maintainer's answer of 2 December).
 - **Each alignment ability's bot valuation lives in the bots,** in one table keyed by the ability (BOT-V5): content
   holds rules only.
 - **BOT-S3's exceptions:** a set-up ability counts as used when the world is made with it; the Neutral mercenary
@@ -35,9 +36,12 @@ redesign. Its plan (27 November) is in B-17a's pull request, #868; its decisions
 - **The door comes first as a refactor** (B-17o1, B-17o2): the bots' orders go through it with the bots' own typed
   extension for what the order form can't say, so no game changes. Whether the bots should plan within the form's
   choices is decided later, by the league (B-17o3, B-17o4) (a maintainer's answer of 2 December).
-- **BOT-V1 is a tranche of its own,** scoped once the loop works; KD-585 (rules that read the bots' weights) is
-  fixed in Run C, `refactor-only`, since a tuned weights file mustn't change a rule (a maintainer's answer of
-  2 December); its last part, the hunting rumours' saved lair rating, waits on a maintainer's answer.
+- **BOT-V1 is a tranche of its own,** scoped once the loop works; the rules that read the bots' weights are
+  fixed (#956, #968), `refactor-only`, since a tuned weights file mustn't change a rule (a maintainer's answer of
+  2 December); the hunting rumours' saved lair rating is the rule's own (a maintainer's answer of 3 December).
+- **How the competence bar judges a share, and a win share on its list:** a maintainer's answer of 3 December, in
+  [the requirements](../explorations/the-bots-improvement-machinery-its-intent-its-outcome-and-its-requirements.md#bot-l-a-bot-per-seat-and-the-league)
+  (A1, BOT-L4, BOT-W5), built by B-17ba.
 - **A spell cast with no hero named is aimed at its caster** from #895, right after Run A, so Run A's figures show
   the bots' spells on themselves starting to work.
 - **A computer realm a human realm declares war on** bears a grudge against that realm from the next turn: it offers
@@ -67,16 +71,15 @@ figures. Its rows are in [the finished list](finished-steps-the-new-items-b-nn-p
 ## Runs C and D, and the work by hand: next, before the rulings
 
 [The top's group 1](README.md#1-b-17-runs-c-and-d), as a maintainer placed them on 2 December. Run C (the loop) is
-done, but KD-585's open part, which waits on a maintainer's answer and keeps its row in
-[the bots' known defects](known-defects-the-bots-part-2.md). Run D's rows come next, in a run by day, then B-17al and
-B-17am by hand.
+done, and so is Run D's work by day: the hunting rumours' lair rating (#968), the bar's "clearly" (#970), the tool
+that shows a realm's turn (B-17aj), its check and play of an orders file (B-17ak1), its recording (B-17ak2), the
+league's outside seats (B-17ai), the league report's one measure of how sure (#975), and each tool in its own folder
+with a README, the matrix and Claude's tools no longer using each other (B-17bb), and the engine paths narrowed to
+what the matrix loads (B-17bc; both a maintainer asked for on the evening of 3 December). Left: B-17al and B-17am, by
+hand with a maintainer.
 
 | Id | What | Impact | Outcome | Size | Maintainer ✓ | Status | PR | Why here |
 |---|---|---|---|---|---|---|---|---|
-| B-17aj | The tool for Claude's turns (BOT-C1, C6): a seeded, synthetic game; for a realm and a turn, its report, its view and the orders its form offers. A tool | The maintainers: Claude can read a bot realm's turn; unblocks B-17ak1 | The ground for the redesign | Small | – | ⬜ | | After B-17o2: Claude's tools, needed by B-17ai |
-| B-17ak1 | The tool reads an orders file (BOT-C2): checks it as the order form would, refuses an order with its reason, and plays the turn. A tool | The maintainers: Claude's orders played through the same checks as a player's | The ground for the redesign | Small | – | ⬜ | | After B-17aj |
-| B-17ak2 | The recording (BOT-C5): each turn's orders kept beside the seed; a committed recording replays exactly (its test). A tool | The maintainers: a Claude-played game kept and replayed without Claude | The ground for the redesign | Small | – | ⬜ | | After B-17ak1 |
-| B-17ai | Outside opponents take seats in the league (BOT-L8): the scripted realm, then Claude's recordings. After B-17ak2 | The maintainers: a bot never judged only against copies of itself | The ground for the redesign | Small | – | ⬜ | | After B-17ak2, Run D's last row: it seats Claude's recordings |
 | B-17al | The skill that reviews the bots' turns (BOT-C3, C8): findings become proposals a maintainer accepts, then rows. By hand, in a session with a maintainer | The maintainers: the bots' poor moves found, each with its game, turn and realm | The ground for the redesign | Small | – | ⬜ | | By hand, after B-17ai: it reads turns through B-17ak1's tool |
 | B-17am | The skill that plays a realm (BOT-C4, C7): it states its size first and stops at the maintainer's limit. By hand, in a session with a maintainer | The maintainers: realms played by Claude, recorded for the league | The ground for the redesign | Small | – | ⬜ | | By hand, after B-17al |
 

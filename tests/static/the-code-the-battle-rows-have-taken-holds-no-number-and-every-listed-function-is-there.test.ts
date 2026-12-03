@@ -2,7 +2,7 @@
 // (B-06, T7, the rules pulled out: Runs 3c and 3d, the battles). Each function or table the family's rows have taken
 // holds no number other than 0 and 1 (the battles' factors, bands and tables are read from content's rows instead).
 // Each row adds what it takes to TAKEN (the bots' race row B-06ah took the first). With them, the ratchet's three
-// counts of the battles' numbers (tools/ratchet.ts's battleNumbersInEngine over src/engine/battle/ but its facts' files,
+// counts of the battles' numbers (tools/the-ratchet/ratchet.ts's battleNumbersInEngine over src/engine/battle/ but its facts' files,
 // two files of src/engine/units/ and the battle functions it lists in the engine's other files (B-06bz, each at 0 when
 // it joined), personalCombatNumbersInEngine over src/engine/personal-combat/ but its
 // facts' file, and battleNumbersInTheBots over the bots' battle estimate's listed functions, by their helper
@@ -13,7 +13,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { expect, test } from 'vitest';
-import { ROOT } from '../../tools/build.ts';
+import { ROOT } from '../../tools/building-the-site/build.ts';
 import {
   battleNumbersByFunction,
   battleNumbersInEngine,
@@ -27,7 +27,7 @@ import {
   THE_BATTLES_FUNCTIONS_IN_THE_BOTS,
   THE_BATTLES_FUNCTIONS_OUTSIDE_ITS_FILES,
   theCodeFiles,
-} from '../../tools/ratchet.ts';
+} from '../../tools/the-ratchet/ratchet.ts';
 
 /** The top level of a file: what no function or table holds. */
 const TOP = '(top)';

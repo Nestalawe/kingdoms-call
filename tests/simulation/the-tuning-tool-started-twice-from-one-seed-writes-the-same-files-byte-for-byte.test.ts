@@ -13,13 +13,13 @@ import path from 'node:path';
 import { afterAll, expect, test } from 'vitest';
 import { aLeagueGamePlayedOnTheEnginesModules } from '../lib/a-league-game-played-on-the-engines-modules.ts';
 import { timeLimitForTheWork } from '../lib/time-limits.ts';
-import { theLeaguesGames } from '../../tools/balance/the-league-an-old-and-a-new-bot-version-played-seat-for-seat.ts';
+import { theLeaguesGames } from '../../tools/the-league/the-league-an-old-and-a-new-bot-version-played-seat-for-seat.ts';
 import {
   searchTheWeights,
   theWeightsASearchMoves,
   writeTheSearchsFiles,
   type ASearchOfTheWeights,
-} from '../../tools/balance/the-tuning-tool-a-seeded-search-of-the-weights-judged-by-the-league-the-aims-in-order.ts';
+} from '../../tools/the-tuning-tool/the-tuning-tool-a-seeded-search-of-the-weights-judged-by-the-league-the-aims-in-order.ts';
 
 const THE_FIRST_DEAL = theLeaguesGames('quick').filter((g) => g.deal === 'league-0001');
 const TURNS = 4;

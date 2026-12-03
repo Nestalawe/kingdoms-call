@@ -205,7 +205,7 @@ export const BOT_WAR = {
   },
 }; // accept a rival's peace below these ratios (and below the bar)
 // Battles between two realms, kept a few turns so bots can read recent fortunes (GM creditBattle).
-/** The world keeps the news of a battle between two realms this many turns: the rule (KD-585), which the bots read, not a
+/** The world keeps the news of a battle between two realms this many turns: the rule (#956), which the bots read, not a
  *  weight of theirs. */
 export const THE_TURNS_THE_WORLD_KEEPS_THE_NEWS_OF_A_BATTLE_BETWEEN_TWO_REALMS = 4;
 export function noteRealmBattle(

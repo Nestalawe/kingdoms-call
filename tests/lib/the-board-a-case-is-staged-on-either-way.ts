@@ -11,7 +11,7 @@
 // (`parsedInTheEnginesRealm`, `aSetMadeInTheEnginesRealm`, `aMapMadeInTheEnginesRealm`: on the modules, the test's own
 // realm). A name is the export of the one module that defines it.
 //
-// It imports nothing that reaches tests/lib/engine.ts (tools/ratchet.ts's vmLoaderTests follows every import, types
+// It imports nothing that reaches tests/lib/engine.ts (tools/the-ratchet/ratchet.ts's vmLoaderTests follows every import, types
 // too), so the tests whose case files import only this file and each other stay off the vm.
 import type { TurnContext } from './the-fields-resolve-turn-adds-to-the-turns-context.ts';
 

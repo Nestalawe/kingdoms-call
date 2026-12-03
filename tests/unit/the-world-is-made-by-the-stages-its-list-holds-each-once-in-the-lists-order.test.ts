@@ -4,7 +4,7 @@
 //   entry, each its entry's function's own name, in the list's order, and generate.ts imports none from a stage's file;
 // - generateNewGame calls each of them once, in the list's order (a stage dropped, added or moved fails it);
 // - the list's ids are S0, S1, … in order, and each names a function of its own;
-// - what the tools read from the list's syntax tree (tools/the-worlds-makings-stages-read-from-their-list-in-src.ts:
+// - what the tools read from the list's syntax tree (tools/the-worlds-makings-stage-list/the-worlds-makings-stages-read-from-their-list-in-src.ts:
 //   the world proof's stage table and the world-making counts' list) is the list as it runs, entry by entry;
 // - the checks are red on a planted generate.ts that swaps two stages' calls, drops one, or binds two names swapped.
 // Level 1 (unit): it imports the list to compare its functions' names with generate.ts's text and what the tools read.
@@ -15,11 +15,11 @@ import ts from 'typescript';
 import { expect, test } from 'vitest';
 import '../lib/the-whole-engine.ts';
 import { THE_WORLDS_MAKINGS_STAGES_IN_THE_ORDER_THEY_RUN } from '../../src/engine/world/the-worlds-making/the-stages-in-the-order-they-run.ts';
-import { ROOT } from '../../tools/build.ts';
+import { ROOT } from '../../tools/building-the-site/build.ts';
 import {
   THE_STAGES_LIST,
   theStagesTheListHolds,
-} from '../../tools/the-worlds-makings-stages-read-from-their-list-in-src.ts';
+} from '../../tools/the-worlds-makings-stage-list/the-worlds-makings-stages-read-from-their-list-in-src.ts';
 
 const GENERATE = 'src/engine/world/generate.ts';
 const generateText = fs.readFileSync(path.join(ROOT, GENERATE), 'utf8');

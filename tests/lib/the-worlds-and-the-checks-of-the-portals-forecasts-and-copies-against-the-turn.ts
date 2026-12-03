@@ -128,7 +128,11 @@ import {
 } from '../../src/ui/player/the-order-forms-ledger-practice-note-order-list-and-magic-levels-on-the-orders-handed-them.ts';
 import { L79_ORDERS } from '../../src/ui/player/l79-orders.ts';
 import type { TheOrdersTheFormHolds } from '../../src/ui/player/the-orders-the-form-holds-handed-to-its-forecasts.ts';
-import { MAP_SIZES, MAX_TURNS, SCRIPTED_REALM } from '../../tools/balance/matrix.ts';
+import {
+  MAP_SIZES,
+  MAX_TURNS,
+  SCRIPTED_REALM,
+} from '../../tools/the-seeded-games-their-setup-and-their-figures/matrix.ts';
 import { GAME, SETUPS, slotRowsJson } from './matrix-game.ts';
 import { addTheFieldsResolveTurnAdds } from './the-fields-resolve-turn-adds-to-the-turns-context.ts';
 

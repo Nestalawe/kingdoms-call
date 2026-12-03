@@ -1,7 +1,7 @@
 // The resolvers the rule registry has taken name no unit type (plan P1-19, Decision 7 and Choice 3): each function the
 // registry's rows have taken holds no string naming a unit type of KC_UNIT_TYPE that it compares, looks up by or passes
 // to has, get, includes or indexOf; its effects ask their content rows, by slug, in src/engine/rules/. Each row of
-// P1-19 adds the functions it takes. Counted by syntax tree with the ratchet's helper (tools/ratchet.ts's
+// P1-19 adds the functions it takes. Counted by syntax tree with the ratchet's helper (tools/the-ratchet/ratchet.ts's
 // unitNameChecksByFunction), which also counts the engine's checks outside the registry (unitNameChecksInEngine), so
 // that count only falls. And, beside it (plan P1-19's second slice, Decision 9: P1-19f), each such function holds no
 // string naming a unit type at all, whatever it does with it: a name passed to a helper of the function's own
@@ -26,7 +26,7 @@
 // `applyFlakScreen`, `applyBreachAndSwamp`; P1-19j: `rideThemDownBonus`, `shieldFortHolds`, `combatVsChar`,
 // `combatVsNPC`; P1-19k: `earlyWinterCharmsFadeTaxesWagesRaidersMusterAndGarrisonDrill`, `resolveMoveOrder`) holds no
 // string naming a unit type of `KC_UNIT_TYPE` that it compares, looks up by or passes to `has`, `get`, `includes` or
-// `indexOf`, counted by syntax tree with the ratchet's helper (`tools/ratchet.ts`'s `unitNameChecksByFunction`, which
+// `indexOf`, counted by syntax tree with the ratchet's helper (`tools/the-ratchet/ratchet.ts`'s `unitNameChecksByFunction`, which
 // counts `unitNameChecksInEngine` too); the helper counts each such check planted in a function, and none of the
 // strings that aren't a check or a unit type's name. And, since P1-19f (P1-19's second slice, Decision 9), each holds
 // no string naming a unit type at all, whatever it does with it: a name passed to a helper (`isHalfOrMore(force, 'Warg
@@ -45,8 +45,8 @@ import path from 'node:path';
 import ts from 'typescript';
 import { expect, test } from 'vitest';
 import { KC_UNIT_TYPE } from '../../src/content/kingdoms-call-data.ts';
-import { ROOT } from '../../tools/build.ts';
-import { unitNameChecksByFunction } from '../../tools/ratchet.ts';
+import { ROOT } from '../../tools/building-the-site/build.ts';
+import { unitNameChecksByFunction } from '../../tools/the-ratchet/ratchet.ts';
 
 /** Each function the registry has taken, by its file, from the row that took it. */
 const TAKEN: readonly (readonly [file: string, fn: string, row: string])[] = [

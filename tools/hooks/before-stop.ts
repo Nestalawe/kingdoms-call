@@ -1,5 +1,5 @@
 // Claude Code hook, when the agent is about to finish (.claude/settings.json, Stop): runs npm run check
-// (tools/check.ts). If it fails, the hook exits 2 and Claude Code gives the failures back to the agent, which carries
+// (tools/checking-the-code/check.ts). If it fails, the hook exits 2 and Claude Code gives the failures back to the agent, which carries
 // on. To avoid an endless loop it blocks at most STOP_LIMIT times in a row; then it lets the agent stop and tells the
 // person running the session: "npm run check still fails: tell Theo". CI stays the hard gate.
 //
@@ -17,7 +17,7 @@ import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { z } from 'zod';
-import { CACHE, report, ROOT, runCheck } from '../check.ts';
+import { CACHE, report, ROOT, runCheck } from '../checking-the-code/check.ts';
 import { readInput } from './input.ts';
 
 export const STOP_LIMIT = 3;

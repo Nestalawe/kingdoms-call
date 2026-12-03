@@ -15,7 +15,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import ts from 'typescript';
 import { expect, test } from 'vitest';
-import { ROOT } from '../../tools/build.ts';
+import { ROOT } from '../../tools/building-the-site/build.ts';
 
 const THE_BOTS = 'src/engine/bots';
 const THE_SEATS_MODULE = 'the-weights-each-bot-realms-seat-plays-read-live-the-newest-when-no-seat-is-set.ts';

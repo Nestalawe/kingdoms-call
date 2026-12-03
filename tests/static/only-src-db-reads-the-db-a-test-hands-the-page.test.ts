@@ -9,7 +9,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { ESLint } from 'eslint';
 import { describe, expect, test } from 'vitest';
-import { filesUnder, ROOT } from '../../tools/build.ts';
+import { filesUnder, ROOT } from '../../tools/building-the-site/build.ts';
 import { THE_NAME_A_TEST_HANDS_THE_PAGE_ITS_DB_UNDER } from '../../src/db/the-pages-database-client.ts';
 import { timeLimitForTheWork } from '../lib/time-limits.ts';
 

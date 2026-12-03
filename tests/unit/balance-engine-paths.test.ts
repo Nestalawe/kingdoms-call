@@ -7,10 +7,11 @@
 // In full, what it checks (tests/every-test-its-level-and-what-it-checks.md gives it one line):
 // The balance job's first step (P1-02b): which files are engine paths (the files under `src/` the GM portal and every
 // script its page loads are built from, and the build (P1-05), the balance code, baselines and named scenarios, the
-// helpers they import, `package-lock.json` and `.nvmrc`; not the other pages or tests); the decision (no engine path:
-// nothing played; refactor-only with a changed baseline: fails at once; nothing to compare with: played); and the step
-// itself in plain Node (no npm imports) on a throwaway git repository: a pull request's merge commit, a renamed file, a
-// push of several commits. TypeScript, in `unit/`
+// helpers they import, `package-lock.json` and `.nvmrc`; not the other pages or tests, nor Claude's tools, the league
+// or the tuning tool); the decision (no engine path: nothing played; a change to Claude's tools, the league or the
+// tuning tool alone: nothing played; refactor-only with a changed baseline: fails at once; nothing to compare with:
+// played); and the step itself in plain Node (no npm imports) on a throwaway git repository: a pull request's merge
+// commit, a renamed file, a push of several commits. TypeScript, in `unit/`
 import { execFileSync, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -34,15 +35,20 @@ describe('the engine paths', () => {
     'public/kc-config.js',
     'public/kc-staging-footer.js',
     'public/vendor/supabase-js-2.117.3.min.js',
-    'tools/build.ts',
+    'tools/building-the-site/build.ts',
     'tsconfig.json',
-    'tools/pages.ts',
+    'tools/the-sites-pages/pages.ts',
     'tools/balance/run.ts',
     'tools/balance/engine-paths.ts',
     'tests/balance/baseline/matrix.json',
     'tests/balance/scenarios/battle.ts',
     'tests/lib/boot.ts',
     'tests/lib/scenario.ts',
+    // loaded by a side-effect import alone (a-game-fails-on-the-save-check.ts)
+    'tests/lib/the-whole-engine.ts',
+    'tools/the-seeded-games-their-setup-and-their-figures/matrix.ts',
+    // loaded by tests/lib/boot.ts through its createRequire function
+    'tools/proof/every-database-call-a-page-makes.ts',
     'package-lock.json',
     '.nvmrc',
   ])('%s is one', (f) => {
@@ -61,7 +67,13 @@ describe('the engine paths', () => {
     'docs/ARCHITECTURE.md',
     'tests/lib/personal-combat.ts',
     'tests/unit/balance-hash.test.ts',
-    'tools/check.ts',
+    'tools/checking-the-code/check.ts',
+    // Claude's tools, the league and the tuning tool: never played in CI (a maintainer's decision of 3 December)
+    'tools/claudes-turns/claude-turn.ts',
+    'tools/claudes-turns/a-played-game-recorded-turn-by-turn-and-replayed-exactly.ts',
+    'tools/the-league/league-run.ts',
+    'tools/the-league/the-league-an-old-and-a-new-bot-version-played-seat-for-seat.ts',
+    'tools/the-tuning-tool/tune-run.ts',
     '.github/workflows/ci.yml',
     'package.json',
   ])('%s is not', (f) => {
@@ -103,6 +115,15 @@ describe('the decision', () => {
     const d = decide({ base: 'HEAD^1', changed: ['docs/traps.md', 'src/ui/landing/style.css'], refactorOnly: false });
     expect(d).toMatchObject({ play: false, fail: false });
     expect(d.lines.join('\n')).toContain('No engine path changed');
+  });
+
+  test("a change to Claude's tools, the league or the tuning tool only: nothing is played", () => {
+    const changed = [
+      'tools/claudes-turns/an-orders-file-checked-as-the-player-portals-form-would.ts',
+      'tools/the-league/the-leagues-report-each-figure-judged-better-no-different-or-worse.ts',
+      'tools/the-tuning-tool/tune-run.ts',
+    ];
+    expect(decide({ base: 'HEAD^1', changed, refactorOnly: false })).toMatchObject({ play: false, fail: false });
   });
 
   test('an engine path changed: the matrix is played', () => {

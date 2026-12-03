@@ -1,4 +1,4 @@
-// The noise rule (tools/balance/paired.ts, P1-02a): two runs compared game by game on the same seeds, ranges from
+// The noise rule (tools/the-seeded-games-their-setup-and-their-figures/paired.ts, P1-02a): two runs compared game by game on the same seeds, ranges from
 // resampling whole games with a fixed seed. Made-up per-game figures with a known answer. Level 1 (unit): a pure
 // function.
 //
@@ -9,8 +9,15 @@
 // the same rules) no meaningful change, measures their spread as worked out by hand, and still finds a real change
 // through their noise. TypeScript, in `unit/`
 import { describe, expect, test } from 'vitest';
-import { chanceOf, compareRuns, meaningfulChanges, MIN_CASES, type Change } from '../../tools/balance/paired.ts';
-import type { Stats } from '../../tools/balance/stats.ts';
+import {
+  chanceOf,
+  compareRuns,
+  meaningfulChanges,
+  MIN_CASES,
+  theChange,
+  type Change,
+} from '../../tools/the-seeded-games-their-setup-and-their-figures/paired.ts';
+import type { Stats } from '../../tools/the-seeded-games-their-setup-and-their-figures/stats.ts';
 
 // 40 games: 'battles: attacker won' is won/fought with 10 battles a game, won varying 4–8 by game.
 const won = (i: number) => 4 + ((i * 7) % 5);
@@ -87,6 +94,30 @@ describe('the noise rule, paired by seed', () => {
   });
 });
 
+describe("the chance alone, read from the verdict's own resampled changes", () => {
+  /** `n` resampled changes, `atZero` of them 0 and the rest 0.1 in the direction `sign`. */
+  const aSplit = (atZero: number, n: number, sign: 1 | -1) =>
+    theChange(
+      'x',
+      0,
+      sign * 0.1,
+      Array.from({ length: n }, (_, i) => (i < atZero ? 0 : sign * 0.1)),
+      [100, 100],
+    );
+
+  test('10 of 1,901 at zero: exactly 1 in 100, a clear change upward and, at the tie, a possible one downward', () => {
+    expect([aSplit(10, 1901, 1).chance, aSplit(10, 1901, 1).verdict]).toEqual([0.01, 'clear change']);
+    expect([aSplit(10, 1901, -1).chance, aSplit(10, 1901, -1).verdict]).toEqual([0.01, 'possible change']);
+    expect([aSplit(11, 1901, 1).chance, aSplit(11, 1901, 1).verdict]).toEqual([21 / 1900, 'possible change']);
+  });
+
+  test('none at zero is 0; past 1 in 20 is within the noise; too few changes to read is 1', () => {
+    expect(aSplit(0, 2000, -1).chance).toBe(0);
+    expect([aSplit(51, 2000, 1).chance, aSplit(51, 2000, 1).verdict]).toEqual([101 / 1999, 'within the noise']);
+    expect(theChange('x', 0, 0.1, [0.1], [100, 100]).chance).toBe(1);
+  });
+});
+
 describe('the overall answer', () => {
   const change = (key: string, z: number): Change => ({
     key,
@@ -97,6 +128,7 @@ describe('the overall answer', () => {
     range99: [0, 0],
     cases: [100, 100],
     z,
+    chance: 0,
     verdict: 'clear change',
   });
 

@@ -118,7 +118,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import ts from 'typescript';
 import { expect, test } from 'vitest';
-import { ROOT } from '../../tools/build.ts';
+import { ROOT } from '../../tools/building-the-site/build.ts';
 
 /** Each area whose facts hold no words, by its facts module, from the row that made it so. */
 const AREAS: readonly (readonly [area: string, factsModule: string, row: string])[] = [

@@ -814,7 +814,7 @@ export const BOT_ASSUMED_SKILLS = {
   },
 };
 /** A realm's spies' figure for a rival's hero's skills stays known this many turns (R-043, R-064: "spied within eight
- *  turns"): the rule (KD-585), which decides what a roll line shows any realm and which the bots read, not a weight of
+ *  turns"): the rule (#956), which decides what a roll line shows any realm and which the bots read, not a weight of
  *  theirs. */
 export const THE_MOST_TURNS_AGO_A_REALMS_SPIES_LEARNED_A_RIVAL_HEROS_SKILLS_FOR_THEM_TO_STAY_KNOWN = 8;
 export function botKnownSkills(

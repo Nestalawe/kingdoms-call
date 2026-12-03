@@ -21,9 +21,9 @@ import {
   thePriceOfAMercenaryBand,
 } from '../../../src/engine/rules-on-plain-values/the-price-of-a-company-of-a-type-and-the-wage-a-company-draws-before-its-cuts.ts';
 import { measure, type Hero, type Scenario, type World } from '../../../tools/balance/scenario.ts';
-import type { Stats } from '../../../tools/balance/stats.ts';
-import { ABILITY_USED } from '../../../tools/balance/the-bots-statistics-by-realm-summed-by-alignment-and-race.ts';
-import { HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED } from '../../../tools/balance/the-count-of-each-alignment-abilitys-use-by-its-key.ts';
+import type { Stats } from '../../../tools/the-seeded-games-their-setup-and-their-figures/stats.ts';
+import { ABILITY_USED } from '../../../tools/the-seeded-games-their-setup-and-their-figures/the-bots-statistics-by-realm-summed-by-alignment-and-race.ts';
+import { HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED } from '../../../tools/the-seeded-games-their-setup-and-their-figures/the-count-of-each-alignment-abilitys-use-by-its-key.ts';
 
 /** The figure: the Neutral king's hires of a band, read as the matrix's count reads the discount's use, under the
  *  base the bots' statistics give its uses (with no slice: the scenario has one Neutral realm). */

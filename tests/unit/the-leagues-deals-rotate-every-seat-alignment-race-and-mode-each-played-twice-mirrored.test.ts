@@ -1,4 +1,4 @@
-// The league's deals (B-17ae: tools/balance/the-league-an-old-and-a-new-bot-version-played-seat-for-seat.ts): a deal
+// The league's deals (B-17ae: tools/the-league/the-league-an-old-and-a-new-bot-version-played-seat-for-seat.ts): a deal
 // is a map rung, a mode, an alignment rotation, a race rotation, a sea share and a seed, played twice on its seed, the
 // seats' versions swapped. Over a rung and mode's seven alignment rotations each version plays each alignment in each
 // seat equally often; the quick league is 112 games, the full 448 a round; each seat's weights are its version's. And
@@ -7,7 +7,10 @@
 // game is played. Whether a version against itself comes out exactly even on real games is the simulation test's
 // (simulation/the-league-of-a-bot-version-against-itself-is-even-and-a-seat-planted-worse-is-reported-worse.test.ts).
 import { describe, expect, test } from 'vitest';
-import { ALIGNMENTS, type TheSeatsOfAGamesBotRealms } from '../../tools/balance/matrix.ts';
+import {
+  ALIGNMENTS,
+  type TheSeatsOfAGamesBotRealms,
+} from '../../tools/the-seeded-games-their-setup-and-their-figures/matrix.ts';
 import {
   EVERY_REALM,
   playALeagueGame,
@@ -22,7 +25,7 @@ import {
   type ALeagueGamesResult,
   type AnEngineALeagueGameIsPlayedOn,
   withTheSliceOfEveryRealm,
-} from '../../tools/balance/the-league-an-old-and-a-new-bot-version-played-seat-for-seat.ts';
+} from '../../tools/the-league/the-league-an-old-and-a-new-bot-version-played-seat-for-seat.ts';
 
 /** How many times each (rung, mode, seat, alignment, version) is played in `games`. */
 function theCountsOfEachSeatsAlignmentAndVersion(games: readonly ALeagueGame[]): Map<string, number> {
@@ -245,9 +248,9 @@ describe('a league game, on a made-up engine', () => {
   const old = { weights: { a: 1 } };
   const theNew = { weights: { a: 2 } };
 
-  test('each turn is handed the seats, each realm its version’s weights, until the game ends', () => {
+  test('each turn is handed the seats, each realm its version’s weights, until the game ends', async () => {
     const { engine, seatsHanded } = aMadeUpEngine();
-    const r = playALeagueGame(engine, asDealt, { old, new: theNew });
+    const r = await playALeagueGame(engine, asDealt, { old, new: theNew });
     expect([r.turns, r.ended, r.winner]).toEqual([2, true, 1]);
     expect(seatsHanded).toEqual([
       { 0: old, 1: theNew, 2: old },
@@ -255,8 +258,8 @@ describe('a league game, on a made-up engine', () => {
     ]);
   });
 
-  test('each version’s results come from the rows of each turn’s state and the last state’s end', () => {
-    const r = playALeagueGame(aMadeUpEngine().engine, asDealt, { old, new: theNew });
+  test('each version’s results come from the rows of each turn’s state and the last state’s end', async () => {
+    const r = await playALeagueGame(aMadeUpEngine().engine, asDealt, { old, new: theNew });
     expect(r.stats.old).toMatchObject({
       [`bots: won the game | ${EVERY_REALM}`]: [0, 2],
       [`bots: the Reckoning's score | ${EVERY_REALM}`]: [8, 2],
@@ -273,8 +276,8 @@ describe('a league game, on a made-up engine', () => {
     });
   });
 
-  test('each ability’s use is counted from each turn’s events, under the version of the realm that used it', () => {
-    const r = playALeagueGame(aMadeUpEngine().engine, asDealt, { old, new: theNew });
+  test('each ability’s use is counted from each turn’s events, under the version of the realm that used it', async () => {
+    const r = await playALeagueGame(aMadeUpEngine().engine, asDealt, { old, new: theNew });
     // the Divine realm (old) fought with zeal in both turns
     expect(r.stats.old['bots: ability used: zeal-of-a-divine-realm | by alignment: Divine']).toEqual([2, 1]);
     expect(r.stats.new['bots: ability used: zeal-of-a-divine-realm | by alignment: Divine']).toBeUndefined();

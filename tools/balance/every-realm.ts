@@ -24,15 +24,21 @@ import {
 import type { RealmReport } from '../../tests/lib/report-leaks.ts';
 import { scenarioInTheVm } from '../../tests/lib/scenario-in-the-vm.ts';
 import type { ReportsResult } from './baseline.ts';
-import { h, playHash, proseHash, reportSectionHashes, withoutStamps } from './hash.ts';
-import { MAX_TURNS, type GameSpec } from './matrix.ts';
+import {
+  h,
+  playHash,
+  proseHash,
+  reportSectionHashes,
+  withoutStamps,
+} from '../the-seeded-games-their-setup-and-their-figures/hash.ts';
+import { MAX_TURNS, type GameSpec } from '../the-seeded-games-their-setup-and-their-figures/matrix.ts';
 import {
   countATurn,
   countTheSetUp,
   noUsesYet,
   theTurnAsTheCountReadsIt,
   theWorldAsTheCountReadsIt,
-} from './the-count-of-each-alignment-abilitys-use-by-its-key.ts';
+} from '../the-seeded-games-their-setup-and-their-figures/the-count-of-each-alignment-abilitys-use-by-its-key.ts';
 
 /** Plays `spec` in the engine's vm (from `src`, by default this checkout's src/) with every realm's report, and
  *  returns its hashes and what the leak checks found. */

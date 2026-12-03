@@ -1,6 +1,6 @@
 // The GM-log comparison (tools/proof/the-gm-logs-compared.ts, npm run proof:gm-logs) and its workers
 // (the-gm-logs-worker.ts), on two made-up copies of the repository in a temporary folder, each with a harness of its
-// own under the names the real one has (tools/balance/matrix.ts, tests/lib/matrix-game.ts, scenario-in-the-vm.ts and
+// own under the names the real one has (tools/the-seeded-games-their-setup-and-their-figures/matrix.ts, tests/lib/matrix-game.ts, scenario-in-the-vm.ts and
 // engine.ts): a "game" is two turns of one line each, from the copy's src/; the second copy writes one word otherwise
 // in one game (set A's bots-03).
 // - Every game of both sets is played from each copy, in worker processes, each copy with its own engine's bundle; each
@@ -33,7 +33,7 @@ function aMadeUpCopy(name: string, wordsFor: Record<number, string>): string {
   const files: Record<string, string> = {
     'package.json': '{ "type": "module" }',
     'src/words.json': JSON.stringify(wordsFor),
-    'tools/balance/matrix.ts': 'export const MAX_TURNS = 5;\n',
+    'tools/the-seeded-games-their-setup-and-their-figures/matrix.ts': 'export const MAX_TURNS = 5;\n',
     'tests/lib/matrix-game.ts': `export const PAGE_DRAWS_AS_IT_LOADS = 1;
 export const newWorldOf = (_engine, spec) => JSON.stringify({ turn: 1, id: spec.id });
 export const slotRowsJsonOf = () => '[]';

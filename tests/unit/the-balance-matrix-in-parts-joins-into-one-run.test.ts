@@ -7,7 +7,7 @@
 // Level 1 (unit): pure functions on the matrix's specs and made-up results; no game is played.
 import { describe, expect, test } from 'vitest';
 import type { ReportsResult } from '../../tools/balance/baseline.ts';
-import { matrix } from '../../tools/balance/matrix.ts';
+import { matrix } from '../../tools/the-seeded-games-their-setup-and-their-figures/matrix.ts';
 import { joinParts, parseShard, theShare, type Part } from '../../tools/balance/parts.ts';
 import type { GameResult } from '../../tools/balance/play.ts';
 

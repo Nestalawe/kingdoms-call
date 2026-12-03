@@ -39,7 +39,7 @@ import {
   type SpellSlug,
 } from '../../src/content/spell-effects-their-names-numbers-and-words.ts';
 import { SPELL_HINTS } from '../../src/ui/player/the-hints-the-order-form-shows-below-each-spell.ts';
-import { ROOT } from '../../tools/build.ts';
+import { ROOT } from '../../tools/building-the-site/build.ts';
 
 const SPIRITWRACKS_BLURB = 'KD-086';
 const MIRROR_AND_INVISIBILITY = 'KD-087';

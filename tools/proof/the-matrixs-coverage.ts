@@ -24,11 +24,11 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { parseArgs } from 'node:util';
 import { Report } from 'c8';
-import { KEEP_THE_CODE, packagesFromTheRepository, ROOT } from '../build.ts';
-import { matrix, type SeedSet } from '../balance/matrix.ts';
-import { engineEntryFiles } from '../pages.ts';
+import { KEEP_THE_CODE, packagesFromTheRepository, ROOT } from '../building-the-site/build.ts';
+import { matrix, type SeedSet } from '../the-seeded-games-their-setup-and-their-figures/matrix.ts';
+import { engineEntryFiles } from '../the-sites-pages/pages.ts';
 import type { EveryRealmReply } from '../balance/run.ts';
-import { forkPool } from '../balance/sides.ts';
+import { forkPool } from '../the-seeded-games-their-setup-and-their-figures/sides.ts';
 
 /** The folders whose lines are counted. */
 export const COUNTED = ['src/engine/', 'src/views/'] as const;

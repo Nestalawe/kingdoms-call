@@ -48,6 +48,38 @@ npm run league -- --old newest --new my-weights.json --quick --out /tmp/league.j
 The same files and options give the same output file, byte for byte. The console prints the minutes taken, how many
 games ended and how many each version won, and each version's mean on each realm's results.
 
+## Outside seats: the scripted realm and recorded realms
+
+A league can seat realms that no bot version plays, so a version is judged against more than copies of itself
+(BOT-L8). Add `--outside` once for each:
+
+```sh
+npm run league -- --old newest --new my-weights.json --outside scripted \
+  --outside "recording tests/fixtures/the-games-claudes-tools-recorded-turn-by-turn/scripted-05-six-turns-of-the-scripted-realm-a-stand-in.json" --quick --out /tmp/league.json
+```
+
+A seat is named in one of three ways: a version's file (or `newest`), which only `--old` and `--new` take; `scripted`;
+or `recording <file>`, a game recorded by Claude's tools ([the recording](claudes-turns-the-tools-and-the-skills.md)).
+
+- **`scripted`:** the balance matrix's scripted realm takes realm 0 of every deal; the versions swap on the other realms
+  as usual. It chooses its orders from the whole saved game, not from what its realm can see, so it is a fixed
+  opponent, not a stand-in for a player. The report says this beside its answer.
+- **`recording <file>`:** the league adds one deal: the recording's own game on its own seed, played as dealt and
+  mirrored. The recording plays the realm it holds (realm 0 of a scripted game; any other is refused before a game is
+  played). On turn 1 it sends its orders as recorded: the world comes from the seed alone, so nothing has changed yet.
+  From turn 2, each recorded order goes to the player portal's form, booted once a worker on the realm's report (the
+  same judging as the orders-file check). An order the changed game no longer allows is played as Defend, and counted.
+  A hero who is no longer the realm's, or has fallen, gives no orders; a hero whose id now names another man Defends,
+  and keeps the recorded hero's plan for a fight. After the recording's last turn, every hero of the realm Defends
+  until the game ends. A game stopped there would lose its figures at turns 10 and 20 and its winner. The form adds about 1.4 seconds once a worker and about 0.5
+  seconds a game; it needs `site/` built (`npm run build`).
+- An outside seat holds the same realm in both games of a deal, and no figure counts its realm for either version. A
+  game it wins is won by neither. With one version on both sides, the league still comes out exactly even.
+- Beside the answer, the report gives each recording's share of refused orders, summed over its deal's two games: a
+  recording of 18 orders plays 36 in all, and "the changed game no longer allowed 4 (11 in 100)". It also gives the
+  turns it Defended past its end. A high share means the recording no
+  longer fits the game: its realm mostly Defends, and it says little about the bots.
+
 ## What it writes
 
 The output file (JSON) holds:
@@ -74,12 +106,14 @@ Beside its file the league writes its report (B-17af; BOT-L3): `league-report.md
   Reckoning's score, still in the game and holding land at turns 10 and 20, and each ability's figures (used at all,
   its uses, its stand-in). For the results, also the seven alignments' average, a version and a mode apart: each
   alignment counts alike, however many realms it had.
-- **The judgement:** the noise rule (`compareRuns` in `tools/balance/paired.ts`), paired deal by deal: a deal's two
+- **The judgement:** the noise rule (`compareRuns` in `tools/the-seeded-games-their-setup-and-their-figures/paired.ts`), paired deal by deal: a deal's two
   games share their seed, so each deal gives each version one sum, and the resampling draws whole deals. More is
   better in every figure but a stand-in, so a change whose 99% range leaves out zero is "clearly better" or "worse".
   A stand-in counts what a realm holds where an ability could act, not a use, so its clear change is only "more" or
   "fewer". Anything less is "within the noise"; too few cases, "too few to tell". "How sure" gives the range that
-  leaves out zero and how often chance alone would move the figure that far.
+  leaves out zero and how often chance alone would move the figure that far, read from the same resampled deals, so
+  "sure at 99%" never stands beside a chance over 1 in 100 (none of the 2,000 resampled leagues reaching zero reads
+  "under 1 in 2,000", the finest it can tell).
 - **The answer, first:** from the headline figures only (each alignment's win share and Reckoning's score, and their
   averages, both modes together), each held to a bar raised for the number of them not too few to tell, as the
   balance check's overall answer is: "better", "worse", "better on some figures, worse on others", or "no different".
@@ -91,23 +125,31 @@ to show 5 points; the quick league shows about 9 points overall: judge a change 
 
 ## The competence bar
 
-The report ends with the competence bar (B-17ag; BOT-L4, A1): the new version's bots of each alignment held to the
-maintainers' figures, in normal and in hostile games apart. The figures, their date and the list are in one file,
-`tools/balance/the-competence-bar-each-alignments-bots-held-to-the-maintainers-figures.ts`.
+The report ends with the competence bar (B-17ag, B-17ba; BOT-L4, A1): the new version's bots of each alignment held to
+the maintainers' figures, in normal and in hostile games apart. Every figure is judged "clearly": it fails only when
+its whole 99% range, from resampling the deals, lies beyond its bar. The figures, their date and the list are in one
+file, `tools/the-league/the-competence-bar-each-alignments-bots-held-to-the-maintainers-figures.ts`.
 
 - **The win share:** an alignment fails when its bots win clearly more than 10 points below the seven alignments'
   average: the whole 99% range of the gap, from resampling the deals, lies beyond 10 points. With an average of 19 in
   100, bots that win 8 in 100 fail only if the league is that sure they would not reach 9.
 - **The abilities:** each main order (the five alignment orders) used in at least half the games its alignment plays,
   each battle-time ability (Divine grace, savage fury, reign of fear, the deathless march, the Banner of Fellowship) in
-  at least a tenth, as a plain share (question 193); every ability, the set-up ones among them, used in some game or on
-  the ability check's list.
+  at least a tenth; every ability, the set-up ones among them, used in some game or on the ability check's list. A
+  share fails only when its whole 99% range lies below its bar: in 360 games, a main order used in about 170 passes
+  (its range reaches a half), one used in about 140 fails.
 - **The list that only shrinks:** a figure today's bots miss is listed with its backlog row (Perform Rite, KD-587, and
   the deathless march, KD-588, in both modes). A listed figure passes unless the new version is clearly worse on it
-  than the one it replaces; one that meets its bar fails until it leaves the list; any other miss fails.
+  than the one it replaces; one that clearly meets its bar (its whole 99% range at or above it) fails until it leaves
+  the list; any other clear miss fails. An alignment's win share may be listed too, by mode, with its row; it leaves
+  the list when its gap's whole range lies within the margin. Nothing else is listed today: the Good bots' shortfall
+  (KD-597) passes, not clearly beyond the margin.
+- **How sure:** the bar's tables give each figure's 99% range, and each judgement says whether the figure clearly
+  misses its bar, clearly meets it, or passes with its range reaching it.
 - **Who judges:** the full league judges the bar, and exits 1 when the new version fails it; the quick league only
   reports it (its slices are too thin). `npm run league -- --from league.json` writes the report and the bar of a
-  league already played, and plays no game.
+  league already played, and plays no game; it writes them beside the file it reads (`league-report.md` and `.json`),
+  whatever `--out` says (KD-598).
 
 ## The tuning tool: a better weights file proposed
 
@@ -153,14 +195,17 @@ npm run tune -- --weights missionsSignatureOrders.theTaxBelowWhichAProvinceOther
 
 ## The files and the tests
 
-- `tools/balance/the-league-an-old-and-a-new-bot-version-played-seat-for-seat.ts`: the deals, the seats, one game's
+- `tools/the-league/the-league-an-old-and-a-new-bot-version-played-seat-for-seat.ts`: the deals, the seats, one game's
   loop over any engine (`playALeagueGame`), and the sums. It doesn't load the vm.
-- `tools/balance/league-run.ts` (the command) and `tools/balance/league-worker.ts` (one game in the vm).
-- `tools/balance/the-leagues-report-each-figure-judged-better-no-different-or-worse.ts`: the report, from the
+- `tools/the-league/league-run.ts` (the command) and `tools/the-league/league-worker.ts` (one game in the vm).
+- `tools/the-league/the-leagues-outside-seats-the-scripted-realm-and-a-recorded-realm.ts`: the seats' names, a recorded
+  turn as the changed game allows it, and the report's lines; its test is
+  `tests/unit/the-leagues-outside-seats-parse-a-recorded-order-no-longer-allowed-plays-as-defend-and-its-share-is-reported.test.ts`.
+- `tools/the-league/the-leagues-report-each-figure-judged-better-no-different-or-worse.ts`: the report, from the
   league's results; `compareTheMeanOfStatistics` in `paired.ts` judges the alignments' average.
 - `tests/unit/the-leagues-report-judges-each-figure-clearly-better-within-the-noise-or-worse-its-answer-first.test.ts`:
   the report on made-up results with a known answer.
-- `tools/balance/the-competence-bar-each-alignments-bots-held-to-the-maintainers-figures.ts`: the bar;
+- `tools/the-league/the-competence-bar-each-alignments-bots-held-to-the-maintainers-figures.ts`: the bar;
   `theRangeOfAFigureLessTheMeanOfFigures` in `paired.ts` gives a gap's range.
 - `tests/unit/the-competence-bar-holds-each-alignments-bots-to-the-maintainers-figures-and-its-list-only-shrinks.test.ts`:
   the bar on made-up results.
@@ -170,8 +215,8 @@ npm run tune -- --weights missionsSignatureOrders.theTaxBelowWhichAProvinceOther
   whole games through the league's loop on the engine's modules, not the vm (so no test reaches the vm's loader): the
   newest weights against themselves even on every figure; a version planted clearly worse reported worse. It also
   covers the matrix's seats on the league's path.
-- `tools/balance/the-tuning-tool-a-seeded-search-of-the-weights-judged-by-the-league-the-aims-in-order.ts`: the
-  search over any way of playing a league; `tools/balance/tune-run.ts` the command, which plays the leagues in the vm
+- `tools/the-tuning-tool/the-tuning-tool-a-seeded-search-of-the-weights-judged-by-the-league-the-aims-in-order.ts`: the
+  search over any way of playing a league; `tools/the-tuning-tool/tune-run.ts` the command, which plays the leagues in the vm
   (`playTheLeaguesGamesInTheVm` in `league-run.ts`).
 - `tests/unit/the-tuning-tool-draws-the-same-candidates-from-one-seed-and-ranks-them-by-the-aims-in-order.test.ts`: the
   weights named, the candidates drawn and the ranking, with no game played.

@@ -3,7 +3,7 @@
 // family's rows have taken holds no string naming an alignment (`'Neutral'`, `'Undead'`), whatever the code does with
 // the name (compared, a `case`, a lookup, a list, a map's value, a literal type, or in a function nested inside). It
 // reads the alignment's row or content's constant instead. Each row adds what it takes to TAKEN. With them, the
-// ratchet's count of the alignments the portal, the views and the shared rules name (tools/ratchet.ts's
+// ratchet's count of the alignments the portal, the views and the shared rules name (tools/the-ratchet/ratchet.ts's
 // alignmentChecksOutsideTheEngine, by its helper alignmentChecksOutsideTheEngineByFunction), so that count only falls:
 // the helper counts each alignment planted there, and none in the engine. It lists no string as another word: the map's
 // name for the relation "neutral" is content's (B-06bu), so `_ownerLineP` is taken. Not seen: an alignment's rule
@@ -13,7 +13,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { expect, test } from 'vitest';
-import { ROOT } from '../../tools/build.ts';
+import { ROOT } from '../../tools/building-the-site/build.ts';
 import {
   ALIGNMENT_VOCABULARY,
   alignmentChecksOutsideTheEngine,
@@ -22,7 +22,7 @@ import {
   countsAlignmentChecksOutsideTheEngine,
   readBaseline,
   theCodeFiles,
-} from '../../tools/ratchet.ts';
+} from '../../tools/the-ratchet/ratchet.ts';
 import { everyStringIn, TOP } from '../lib/the-strings-a-function-of-the-code-holds.ts';
 
 /** Each function (or a file's top level) of the portal, the views or the shared rules the alignment rows have taken,

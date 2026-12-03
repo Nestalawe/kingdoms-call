@@ -3,7 +3,7 @@
 // kind (`'unitStr'`), whatever the code does with it (passed to a reader or a helper, compared, held in a list, or in a
 // function nested inside). Its effects find a realm's effects of a kind by its discoveries' ids, in src/engine/rules/.
 // Each row of the family adds the functions it takes. With them, the ratchet's count of the engine's checks of a
-// discovery outside the registry (tools/ratchet.ts's discoveryChecksInEngine, by its helper discoveryChecksByFunction:
+// discovery outside the registry (tools/the-ratchet/ratchet.ts's discoveryChecksInEngine, by its helper discoveryChecksByFunction:
 // an id anywhere but where a reader takes no id, a kind as the kind a reader takes or compared with an effect's `.kind`
 // or `.type`), so that count only falls: the helper counts each such check planted, and none in src/engine/rules/ or a
 // page's code.
@@ -19,7 +19,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import ts from 'typescript';
 import { expect, test } from 'vitest';
-import { ROOT } from '../../tools/build.ts';
+import { ROOT } from '../../tools/building-the-site/build.ts';
 import {
   compare,
   DISCOVERY_EFFECT_KINDS,
@@ -28,7 +28,7 @@ import {
   discoveryChecksInEngine,
   readBaseline,
   theCodeFiles,
-} from '../../tools/ratchet.ts';
+} from '../../tools/the-ratchet/ratchet.ts';
 
 /** The Evil doctrine a victor's plan names (`encounterPlan.evilMode`, 'terror' or 'slaves'): the same word as the kind
  *  of Reign of Terror's effect, but no discovery's (both battles read it as the victor's choice, twice). */

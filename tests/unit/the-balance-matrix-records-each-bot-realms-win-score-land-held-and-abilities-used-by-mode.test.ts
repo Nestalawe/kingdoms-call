@@ -1,4 +1,4 @@
-// The bots' results (B-17ax: tools/balance/the-bots-statistics-by-realm-summed-by-alignment-and-race.ts): each bot
+// The bots' results (B-17ax: tools/the-seeded-games-their-setup-and-their-figures/the-bots-statistics-by-realm-summed-by-alignment-and-race.ts): each bot
 // realm's win, the Reckoning's score, whether it is still in the game (the elimination rule: a province or a living
 // character, and not conceded) and still holds land at turns 10 and 20, and whether it used each ability
 // at all, each a [sum, count] figure a realm, summed by alignment, by race and by alignment in each mode (normal or
@@ -7,8 +7,8 @@
 // returns them; on real games a winner hangs on the seeds' luck, so no matrix game can pin which sum went wrong.
 import { describe, expect, test } from 'vitest';
 import type { KeptGame } from '../../tools/balance/baseline.ts';
-import { labelOf } from '../../tools/balance/labels.ts';
-import type { GameSpec } from '../../tools/balance/matrix.ts';
+import { labelOf } from '../../tools/the-seeded-games-their-setup-and-their-figures/labels.ts';
+import type { GameSpec } from '../../tools/the-seeded-games-their-setup-and-their-figures/matrix.ts';
 import {
   buildReport,
   compareGames,
@@ -16,14 +16,14 @@ import {
   theBotsStatisticsSection,
   theStatisticsOnlyOneSideHas,
 } from '../../tools/balance/report.ts';
-import { isShare, type GameOver } from '../../tools/balance/stats.ts';
+import { isShare, type GameOver } from '../../tools/the-seeded-games-their-setup-and-their-figures/stats.ts';
 import {
   isAnAbilitysFigure,
   theBotRealmsOfAGame,
   theBotsResultsOfAGame,
   theBotsStatisticsOfTheAbilities,
   theRowsOfAStateAsTheResultsReadThem,
-} from '../../tools/balance/the-bots-statistics-by-realm-summed-by-alignment-and-race.ts';
+} from '../../tools/the-seeded-games-their-setup-and-their-figures/the-bots-statistics-by-realm-summed-by-alignment-and-race.ts';
 
 /** A made-up game of four realms with hostile bots: Divine Humans at seats 0 and 2, Neutral Elves at 1 and 3. */
 const A_GAME: GameSpec = {

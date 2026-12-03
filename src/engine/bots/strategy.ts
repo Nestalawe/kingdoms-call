@@ -70,6 +70,7 @@ import type { ABotRealmsLedger, ABotRealmsRoles, ABotRealmsSpending, TheBotLedge
 import type { Army, Character, GameState, Grave, Province, ProvinceFeature } from '../../schemas/saved-game-state.ts';
 import { aCopyMadeThroughJson } from '../rules-on-plain-values/a-copy-made-through-json-and-typed-as-its-original.ts';
 import { asItsGuardReadsIt } from '../rules-on-plain-values/a-guarded-value-read-as-it-is-and-a-skill-held-above-nothing.ts';
+import { aHerosRatingAgainstALairAsTheHuntingRumoursSaveIt } from '../rules-on-plain-values/a-heros-rating-against-a-lair-the-hunting-rumours-save-beside-the-odds-he-was-told.ts';
 
 const theGeneralship = THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.strategyGeneralship;
 const theRoles = THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.strategyRoles;
@@ -77,7 +78,6 @@ const theRecruiting = THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.strategyRecruiting;
 const theMusters = THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.strategyHostsAndMusters;
 const thePractice = THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.strategyPractice;
 const theReach = THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.strategyReach;
-const theLairRating = THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.strategyLairRating;
 
 // Its types (plan P1-10b41): each parameter typed as wide as the body's guards, so each guard stays; the ledger's and
 // the roles' shapes are bots/intel.ts', beside the turn's cache that holds them.
@@ -1709,35 +1709,24 @@ export function botRumourFor(
   const r = f?._rumourOdds?.[String(pi)]; // a realm of no index reads the odds under its key's words, as before
   if (r?.charId !== c.id) return null;
   if ((G.turn || 0) - r.turn > theReach.theTurnsALairsRumourOddsHoldForTheHeroWhoAskedIt) return null;
-  if (asItsGuardReadsIt(r.rating) != null && botLairRating(c) < r.rating) return null;
+  if (asItsGuardReadsIt(r.rating) != null && aHerosRatingAgainstALairAsTheHuntingRumoursSaveIt(c) < r.rating)
+    return null;
   if (
     BOT_LAIR_REASK_GAIN() > 0 &&
     asItsGuardReadsIt(r.rating) != null &&
-    botLairRating(c) >= r.rating + BOT_LAIR_REASK_GAIN()
+    aHerosRatingAgainstALairAsTheHuntingRumoursSaveIt(c) >= r.rating + BOT_LAIR_REASK_GAIN()
   )
     return null;
   return r;
 } // 2026-09-28: stale only if he has WEAKENED since (a level gained no longer voids it)
 // (Its return type is written for a freed caller, Hunting Rumours' note of the odds told; plan P1-10b21.)
-export function botLairRating(c: Character): number {
-  const sk = asItsGuardReadsIt(c.skills) ?? {};
-  return (
-    c.maxHp +
-    (Number(sk.melee) || 0) * theLairRating.whatEachLevelOfMeleeAddsToAHeroesLairRating +
-    (Number(sk.tactical) || 0) * theLairRating.whatEachLevelOfTacticalAddsToAHeroesLairRating +
-    (Number(sk.archery) || 0) * theLairRating.whatEachLevelOfArcheryAddsToAHeroesLairRating +
-    ((Number(sk.elemental) || 0) + (Number(sk.necromancy) || 0) + (Number(sk.psychic) || 0)) *
-      theLairRating.whatEachLevelOfElementalNecromancyAndPsychicAddsToAHeroesLairRating +
-    (asItsGuardReadsIt(c.items) ?? []).length
-  );
-}
 // The weights of the seat in play, `lair` (B-17s).
 export const BOT_RUMOUR_FUND_PER_SLAYER = (): number =>
   THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.lair.theGoldSetAsideForEachSlayersRumours;
 // 2026-09-29 tuning knobs (defaults = previous behaviour): BOT_LAIR_GO_BAND_HI is the rumour band that sends a hero
 // into a Moderate-or-higher lair (BOT_LAIR_GO_BAND stays the Weak one); BOT_LAIR_REASK_GAIN > 0 lets a hero re-ask a
-// lair once his botLairRating has risen that much since he was told (0 = off: he waits out the rumour's turns). Both are
-// the weights of the seat in play, `lair` (B-17r).
+// lair once his rating against a lair (the hunting rumours') has risen that much since he was told (0 = off: he waits
+// out the rumour's turns). Both are the weights of the seat in play, `lair` (B-17r).
 export const BOT_LAIR_GO_BAND_HI = (): number =>
     THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.lair.theRumourBandThatSendsAHeroIntoAStrongerLair,
   BOT_LAIR_REASK_GAIN = (): ATuningKnob =>

@@ -98,7 +98,7 @@ realm's own turn report (`kingdom.conceded`, `kingdom.eliminated`) and the game'
 
 ## Versions
 
-Each page's version is in its HTML, filled in by `tools/build.ts` after Vite:
+Each page's version is in its HTML, filled in by `tools/building-the-site/build.ts` after Vite:
 - **The build line**, in the footer of the four pages that use the database (the GM portal, the player portal, the
   Hall of Fame, the Overlord page), where the template has `<!--kc-build-->`: `build <7-character commit> · <date and
   time, New Zealand>`, e.g. "Kingdoms Call — GM Portal · build 3f2a9c1 · 22 Oct 2026, 10:15". The commit is git's

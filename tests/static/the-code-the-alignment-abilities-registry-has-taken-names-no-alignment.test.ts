@@ -3,7 +3,7 @@
 // abilities.ts) has taken holds no string naming an alignment (`'Neutral'`, `'Undead'`), whatever the code does with it
 // (compared, a `case`, a lookup, a list, a map's key or value, a literal type, or in a function nested inside). It asks
 // the registry's runner, which reads the ability's row, instead. Each row of the family adds what it takes. With them,
-// the ratchet's count of the alignments the engine names outside src/engine/rules/ (tools/ratchet.ts's
+// the ratchet's count of the alignments the engine names outside src/engine/rules/ (tools/the-ratchet/ratchet.ts's
 // alignmentChecksInEngine, by its helper alignmentChecksByFunction: a name anywhere but a literal type), so that count
 // only falls: the helper counts each name planted, and none in src/engine/rules/ or a page's code.
 //
@@ -15,7 +15,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import ts from 'typescript';
 import { expect, test } from 'vitest';
-import { ROOT } from '../../tools/build.ts';
+import { ROOT } from '../../tools/building-the-site/build.ts';
 import {
   ALIGNMENT_VOCABULARY,
   alignmentChecksByFunction,
@@ -23,7 +23,7 @@ import {
   compare,
   readBaseline,
   theCodeFiles,
-} from '../../tools/ratchet.ts';
+} from '../../tools/the-ratchet/ratchet.ts';
 
 /** The top level of a file: what no function holds. */
 const TOP = '(top)';

@@ -5,7 +5,7 @@
 // function nested inside), but the literal types its entry lists as left (none since B-06al, which builds OrderKind
 // from the hero orders' rows).
 // It reads a row's key instead. Each row of the family adds what it takes. With them, the
-// ratchet's count of the keys the engine names outside src/engine/rules/ (tools/ratchet.ts's
+// ratchet's count of the keys the engine names outside src/engine/rules/ (tools/the-ratchet/ratchet.ts's
 // alignmentOrderChecksInEngine, by its helper alignmentOrderChecksByFunction: a key anywhere but a literal type), so that
 // count only falls: the helper counts each key planted, and none in src/engine/rules/ or a page's code.
 //
@@ -20,7 +20,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import ts from 'typescript';
 import { expect, test } from 'vitest';
-import { ROOT } from '../../tools/build.ts';
+import { ROOT } from '../../tools/building-the-site/build.ts';
 import {
   ALIGNMENT_ORDER_VOCABULARY,
   alignmentOrderChecksByFunction,
@@ -28,7 +28,7 @@ import {
   compare,
   readBaseline,
   theCodeFiles,
-} from '../../tools/ratchet.ts';
+} from '../../tools/the-ratchet/ratchet.ts';
 
 /** The top level of a file: what no function holds. */
 const TOP = '(top)';

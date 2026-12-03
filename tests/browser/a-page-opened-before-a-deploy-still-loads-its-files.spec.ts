@@ -42,7 +42,15 @@ function buildOf(name: string, change: (src: string) => void = () => undefined):
   fs.cpSync(path.join(ROOT, 'src'), path.join(home, 'src'), { recursive: true });
   change(path.join(home, 'src'));
   const out = path.join(home, 'site');
-  node(home, path.join(ROOT, 'tools', 'build.ts'), out, '--src', 'src', '--public', path.join(ROOT, 'public'));
+  node(
+    home,
+    path.join(ROOT, 'tools', 'building-the-site', 'build.ts'),
+    out,
+    '--src',
+    'src',
+    '--public',
+    path.join(ROOT, 'public'),
+  );
   return out;
 }
 

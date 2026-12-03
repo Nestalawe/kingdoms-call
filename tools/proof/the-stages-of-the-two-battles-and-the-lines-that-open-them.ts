@@ -22,7 +22,7 @@ import {
   identifierProperty,
   stringProperty,
   unwrapped,
-} from '../the-worlds-makings-stages-read-from-their-list-in-src.ts';
+} from '../the-worlds-makings-stage-list/the-worlds-makings-stages-read-from-their-list-in-src.ts';
 
 /** This tree's root. */
 const ROOT = path.resolve(import.meta.dirname, '../..');

@@ -8,13 +8,15 @@
 // It fails too if an alignment ability is used in none of the set's games and isn't on the ability check's list
 // (B-17e: the-check-that-every-alignment-ability-is-used-in-some-game.ts); not with --only, nor with KC_SITE.
 // npm run balance:update: play set A and set B and rewrite both baselines (tests/balance/baseline/), in the PR that
-// changes play.
+// changes play; package.json then runs npm run claude-turn:update, which replays the committed recording of a played
+// game (B-17ak2) and rewrites the hash it ends on, which moves with play as the baselines do (Claude's tools' own
+// command since B-17bb, so the matrix doesn't use Claude's tools).
 //
 // Options (after `--`): --set B (play the noise set and compare its statistics), --jobs N (games side by side; default
 // one per core), --only id,id (some games; no baseline check of the scripted cases), --out FILE (also write this run
 // in the baseline's form, e.g. to compare two runs). In parts side by side (CI's balance jobs, parts.ts): --shard 2/3
 // --out FILE plays part 2 of 3 of the set's games (part 1 the required scenarios too) and writes them to FILE, judging
-// nothing; then --join DIR judges the parts in DIR as one run, with every check above, and --out as one run writes it. It builds site/ from src/ first (tools/build.ts); KC_SITE plays
+// nothing; then --join DIR judges the parts in DIR as one run, with every check above, and --out as one run writes it. It builds site/ from src/ first (tools/building-the-site/build.ts); KC_SITE plays
 // another copy of the site instead, as it is. A game fails on the save's check (P1-15e1, play.ts): with KC_SITE, its
 // `[Save check]` lines are that copy's and the last save's check is this checkout's.
 // npm run balance -- <scenario> plays a named scenario on the base branch's site and on this one instead (scenario-run.ts;
@@ -34,7 +36,7 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { parseArgs } from 'node:util';
 import { pageFiles, SITE } from '../../tests/lib/boot.ts';
-import { GM_PAGE, pageFiles as pageSourceFiles } from '../pages.ts';
+import { GM_PAGE, pageFiles as pageSourceFiles } from '../the-sites-pages/pages.ts';
 import {
   BASELINE_FILE,
   columnsNotKept,
@@ -54,24 +56,28 @@ import {
   type ReportsResult,
 } from './baseline.ts';
 import { isEnginePath } from './engine-paths.ts';
-import { matrix, type GameSpec, type SeedSet } from './matrix.ts';
-import { compareRuns, meaningfulChanges, type Change } from './paired.ts';
+import { matrix, type GameSpec, type SeedSet } from '../the-seeded-games-their-setup-and-their-figures/matrix.ts';
+import {
+  compareRuns,
+  meaningfulChanges,
+  type Change,
+} from '../the-seeded-games-their-setup-and-their-figures/paired.ts';
 import { joinParts, parseShard, readParts, theShare, writePart, type RequiredScenarios, type Shard } from './parts.ts';
 import { CASE_NAMES, type Cases, type GameResult } from './play.ts';
 import { show, showDiff, showRange, theBotsStatisticsInBrief } from './report.ts';
 import { playRuns, playScenario } from './scenario-run.ts';
 import { scenarioFile, scenarioNames, whatAScenariosRunsMissed, type Scenario } from './scenario.ts';
-import { buildSite, forkPool } from './sides.ts';
+import { buildSite, forkPool } from '../the-seeded-games-their-setup-and-their-figures/sides.ts';
 import {
   theAbilitiesTheGamesFailOn,
   THE_SCENARIOS_THAT_SHOW_THE_ABILITIES_THE_GAMES_SHOW_RARELY,
   THE_SCENARIOS_THE_STAND_INS_NAME,
   whatAStandInsScenarioLacks,
-} from './the-check-that-every-alignment-ability-is-used-in-some-game.ts';
+} from '../the-seeded-games-their-setup-and-their-figures/the-check-that-every-alignment-ability-is-used-in-some-game.ts';
 import {
   isAnAbilitysFigure,
   withTheAbilitiesJoined,
-} from './the-bots-statistics-by-realm-summed-by-alignment-and-race.ts';
+} from '../the-seeded-games-their-setup-and-their-figures/the-bots-statistics-by-realm-summed-by-alignment-and-race.ts';
 import type { Job, Reply } from './worker.ts';
 
 const WORKER = path.join(import.meta.dirname, 'worker.ts');
@@ -230,7 +236,7 @@ export function describeChanges(group: string, changes: Change[]): string[] {
 }
 
 /** The files the matrix's page is built from, as git names them: the GM portal's template, stylesheet and every module
- *  its entry imports (tools/pages.ts), the files beside it that tests/lib/boot.ts's readPage inlines but its bundle
+ *  its entry imports (tools/the-sites-pages/pages.ts), the files beside it that tests/lib/boot.ts's readPage inlines but its bundle
  *  (public/kc-config.js, the staging footer), and the build itself. */
 export const pageSources = (): string[] => [
   ...pageSourceFiles(GM_PAGE).map((f) => 'src/' + f),
@@ -238,7 +244,7 @@ export const pageSources = (): string[] => [
     .map((f) => path.relative(SITE, f).split(path.sep).join('/'))
     .filter((name) => !name.startsWith('assets/') && name !== GM_PAGE)
     .map((name) => 'public/' + name),
-  'tools/build.ts',
+  'tools/building-the-site/build.ts',
 ];
 
 /** The files the matrix's page is built from that aren't engine paths. */

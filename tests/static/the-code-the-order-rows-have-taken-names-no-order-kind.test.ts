@@ -5,7 +5,7 @@
 // row instead. Each row adds what it takes to TAKEN (B-06al the first; B-06ao processOrder, its switch gone for the
 // registry; B-06ap the last outside the bots, so the engine's count is 0; B-06as the bots' Spring pass and their march
 // set; B-06at the rest of the bots, so the bots' count is 0 too). With them, the ratchet's two counts of those checks outside src/engine/rules/, in the engine and in the bots
-// (tools/ratchet.ts's orderKindChecksInEngine and orderKindChecksInTheBots, by their helper
+// (tools/the-ratchet/ratchet.ts's orderKindChecksInEngine and orderKindChecksInTheBots, by their helper
 // orderKindChecksByFunction), so both only fall: the helper counts each check planted, and none of an order written
 // (`action: 'move'`), a line's kind (`type: 'move'`), a skill handed to a call, a mixed list, or a comparison of
 // another sense (a bot's role `'spy'`, a duel's stance `'challenge'`), a name being bound to an order's kind in its
@@ -15,7 +15,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { expect, test } from 'vitest';
-import { ROOT } from '../../tools/build.ts';
+import { ROOT } from '../../tools/building-the-site/build.ts';
 import {
   ALIGNMENT_ORDER_VOCABULARY,
   compare,
@@ -26,7 +26,7 @@ import {
   readBaseline,
   THE_ORDER_KINDS_FILE,
   theCodeFiles,
-} from '../../tools/ratchet.ts';
+} from '../../tools/the-ratchet/ratchet.ts';
 import { THE_HERO_ORDERS } from '../../src/content/the-hero-orders-their-keys-the-names-the-turn-reads-them-by-and-their-tiers.ts';
 
 /** The top level of a file: what no function holds. */

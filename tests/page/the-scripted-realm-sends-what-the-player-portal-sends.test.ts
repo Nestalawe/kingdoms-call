@@ -1,6 +1,7 @@
 // The balance matrix's scripted realm sends what the player portal sends (plan P1-15e2; P1-15e's Decision 2). The
-// scripted realm's orders are built by a typed copy of the portal's payload (tools/balance/the-orders-the-player-portal-
-// sends.ts) from the choices it makes on the saved state (tools/balance/scripted.ts). Here the portal itself is booted
+// scripted realm's orders are built by a typed copy of the portal's payload
+// (tools/the-seeded-games-their-setup-and-their-figures/the-orders-the-player-portal-sends.ts) from the choices it makes
+// on the saved state (tools/the-seeded-games-their-setup-and-their-figures/scripted.ts). Here the portal itself is booted
 // on the realm's turn report for each state of two scripted games of set A (scripted-05, and scripted-06, the one
 // whose scripted realm is Evil), plus one state with what the games don't reach staged on it, and given the same choices
 // through its form: each order through its select and onActionChange, each target through its field and its change
@@ -29,13 +30,13 @@
 // than the world's, a hero at a mastery's level; and, P1-15e3, the spare heroes beside a wandering hero who will serve,
 // beside a rival realm's hero (at peace, and at war on turn 6), by a Weak lair they know with Sage 1 on five turns running, and in the orders for turn
 // 6; and a realm met and at peace on turn 6), 48 states in all, the realm's report opened and the form given the scripted realm's choices
-// (`tools/balance/scripted.ts`) as a player gives them: each order through its select and `onActionChange`, its target
+// (`tools/the-seeded-games-their-setup-and-their-figures/scripted.ts`) as a player gives them: each order through its select and `onActionChange`, its target
 // through its field and its change (the Encounter Character list, the Recruit Armies boxes, the Spy, Search Lair, Hire
 // Hero, Research and Practice Skill fields; a hire's card made by its field's change and its plan driven as a hero's),
 // each tactic through its button, the school through its picker, the battle cry, the duel stance and the doctrine
 // through their inputs, the heir's points through `allocateHeirSkill`, the research lead and the declaration through
 // their buttons; the payload the portal writes deep-equals the copy's
-// (`tools/balance/the-orders-the-player-portal-sends.ts`), with no page error. A choice the form doesn't offer leaves
+// (`tools/the-seeded-games-their-setup-and-their-figures/the-orders-the-player-portal-sends.ts`), with no page error. A choice the form doesn't offer leaves
 // its field empty, so the copy gives only what the form offers. Each kind of choice is asserted to happen at least
 // once. Planted portals (the stance sent as the default: 43 of 43 states red; the doctrine dropped: the 24 of
 // `scripted-06`; the school put first: 42; a fallen hero's orders dropped: the 2 with one) and planted copies (the line
@@ -52,13 +53,18 @@ import type { GameState } from '../../src/schemas/saved-game-state.ts';
 import { aStagedTurnOnTheEnginesModules } from '../lib/a-staged-turn-on-the-engines-modules.ts';
 import { bootJsdom, readPage, type PageWindow } from '../lib/boot.ts';
 import { PAGE_DRAWS_AS_IT_LOADS, setupsOf, slotRowsJsonOf, stampedAsTheShellSaves } from '../lib/matrix-game.ts';
-import { MAP_SIZES, matrix, MAX_TURNS, SCRIPTED_REALM } from '../../tools/balance/matrix.ts';
-import { scriptedChoices, type State } from '../../tools/balance/scripted.ts';
+import {
+  MAP_SIZES,
+  matrix,
+  MAX_TURNS,
+  SCRIPTED_REALM,
+} from '../../tools/the-seeded-games-their-setup-and-their-figures/matrix.ts';
+import { scriptedChoices, type State } from '../../tools/the-seeded-games-their-setup-and-their-figures/scripted.ts';
 import type { WhatTheRealmChose } from '../../src/schemas/what-a-realm-chooses-in-the-orders-form-and-the-parts-of-the-saved-state-the-form-reads.ts';
 import {
   theHeroesTheFormLists,
   theOrdersThePlayerPortalSends,
-} from '../../tools/balance/the-orders-the-player-portal-sends.ts';
+} from '../../tools/the-seeded-games-their-setup-and-their-figures/the-orders-the-player-portal-sends.ts';
 
 /** One state the portal is driven on: the saved state the turn will load, and the realm's report on it. */
 interface AState {

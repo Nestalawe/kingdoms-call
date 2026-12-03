@@ -5,8 +5,8 @@
 // one stage makes to the next (the stages read and make different things, so each call names what its stage reads);
 // tests/unit/the-world-is-made-by-the-stages-its-list-holds-each-once-in-the-lists-order.test.ts fails when the two
 // part (a stage dropped, added or moved). The world proof's stage table (tools/proof/the-worlds-makings-stages.ts) and
-// the world-making counts' list (tools/ratchet.ts) read their stages from this list's text
-// (tools/the-worlds-makings-stages-read-from-their-list-in-src.ts).
+// the world-making counts' list (tools/the-ratchet/ratchet.ts) read their stages from this list's text
+// (tools/the-worlds-makings-stage-list/the-worlds-makings-stages-read-from-their-list-in-src.ts).
 import { theSetUpTheMapsGridAndTheProvincesNames } from './s00-the-set-up-the-maps-grid-and-the-provinces-names.ts';
 import { theCapitalsPlacedAsFarApartAsTheMapAllows } from './s01-the-capitals-placed-as-far-apart-as-the-map-allows.ts';
 import { eachHomesRingTailoredAndTheSeasFillRates } from './s02-each-homes-ring-tailored-and-the-seas-fill-rates.ts';

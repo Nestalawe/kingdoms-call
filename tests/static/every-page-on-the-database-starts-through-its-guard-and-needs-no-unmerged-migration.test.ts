@@ -1,6 +1,6 @@
 // Every page on the database starts through its guard and needs no unmerged migration (P0-34). Moved from the old
 // script tests/db-min.test.js (P1-14z), check for check.
-// Level 0 (static): it reads each page's modules in src/ (tools/pages.ts) and supabase/migrations/; nothing runs. The
+// Level 0 (static): it reads each page's modules in src/ (tools/the-sites-pages/pages.ts) and supabase/migrations/; nothing runs. The
 // guard's own answers are its unit and page tests (the-version-guard-asks-the-db-…, each-page-that-reads-the-database-…);
 // this one reads what each page declares.
 // - Every page whose own code makes its database client (makeThePagesDatabase, src/db/the-pages-database-client.ts)
@@ -12,7 +12,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, test } from 'vitest';
-import { pageModules, pageNames, SRC } from '../../tools/pages.ts';
+import { pageModules, pageNames, SRC } from '../../tools/the-sites-pages/pages.ts';
 import { DB_VERSION } from '../lib/boot.ts';
 
 /** A page's own code: its modules but src/db/'s. */
