@@ -1704,17 +1704,46 @@ describe('CI', () => {
   ];
   /** Each module the entry points reach, and the modules it imports (`typeOnly`: by an `import type` only, which the
    *  matrix never loads), read by dependency-cruiser (the module map's runner): a bare `import '…';`, a dynamic
-   *  import and a re-export count as imports too. */
+   *  import, a re-export and a load through a `createRequire` function count as imports too. */
   type TheMatrixsImports = Map<string, { file: string; typeOnly: boolean }[]>;
   let theMatrixsImportsRead: TheMatrixsImports | undefined;
-  const theMatrixsImports = (): TheMatrixsImports => {
-    if (theMatrixsImportsRead) return theMatrixsImportsRead;
+  const theMatrixsImports = (root = ROOT): TheMatrixsImports => {
+    if (root === ROOT && theMatrixsImportsRead) return theMatrixsImportsRead;
+    // Each function made by `createRequire` (boot.ts's `requireFromHere`) loads a file as `require` would: the walk
+    // follows it, as dependency-cruiser's `exoticRequireStrings` (its options, in a config file of their own).
+    const requireFunctions = [
+      ...new Set(
+        ['src', 'tools', 'tests']
+          .filter((dir) => fs.existsSync(path.join(root, dir)))
+          .flatMap((dir) => filesUnder(path.join(root, dir)).map((f) => `${dir}/${f}`))
+          .filter((f) => /\.[cm]?[jt]s$/.test(f))
+          .flatMap((f) =>
+            [...fs.readFileSync(path.join(root, f), 'utf8').matchAll(/\b(\w+) = createRequire\(/g)].map(
+              (m) => m[1] ?? '',
+            ),
+          ),
+      ),
+    ].sort();
+    const config = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'kc-the-matrixs-imports-')), 'config.json');
+    fs.writeFileSync(
+      config,
+      JSON.stringify({
+        options: {
+          tsPreCompilationDeps: true,
+          tsConfig: { fileName: 'tsconfig.json' },
+          doNotFollow: { path: 'node_modules' },
+          exoticRequireStrings: requireFunctions,
+        },
+      }),
+    );
     const args = [
       ...THE_MATRIXS_ENTRY_POINTS,
       '--include-only',
       '^(src|tools|tests|public)/',
       '--exclude',
       '\\.d\\.ts$',
+      '--config',
+      config,
     ];
     const cruised = z
       .object({
@@ -1725,14 +1754,16 @@ describe('CI', () => {
           }),
         ),
       })
-      .parse(JSON.parse(dependencyCruiser(args, 'json')));
-    theMatrixsImportsRead = new Map(
+      .parse(JSON.parse(dependencyCruiser(args, 'json', root)));
+    fs.rmSync(path.dirname(config), { recursive: true, force: true });
+    const imports: TheMatrixsImports = new Map(
       cruised.modules.map((m) => [
         m.source,
         m.dependencies.map((d) => ({ file: d.resolved, typeOnly: d.dependencyTypes.includes('type-only') })),
       ]),
     );
-    return theMatrixsImportsRead;
+    if (root === ROOT) theMatrixsImportsRead = imports;
+    return imports;
   };
   /** The modules reached from the entry points: those the matrix loads, or (`typesToo`) those any import names. */
   const reachedFromTheMatrix = (imports: TheMatrixsImports, typesToo: boolean): Set<string> => {
@@ -1748,7 +1779,7 @@ describe('CI', () => {
 
   test(
     'every module the balance matrix loads is an engine path, through the libraries and test helpers too',
-    timeLimitForTheWork({ toolRuns: 1 }),
+    timeLimitForTheWork({ toolRuns: 2 }),
     () => {
       const imports = theMatrixsImports();
       const loaded = reachedFromTheMatrix(imports, false);
@@ -1783,6 +1814,28 @@ describe('CI', () => {
         { file: 'tools/the-league/league-run.ts', typeOnly: true },
       ]);
       expect(offTheEnginePaths(planted)).toEqual(['tools/claudes-turns/claude-turn.ts']);
+      // Planted in a small copy of the matrix's shape: a test helper that loads a file off the list through its
+      // `createRequire` function, unguarded, is caught too.
+      const copy = fs.mkdtempSync(path.join(os.tmpdir(), 'kc-the-matrixs-imports-planted-'));
+      try {
+        const plant = (file: string, text: string) => {
+          fs.mkdirSync(path.dirname(path.join(copy, file)), { recursive: true });
+          fs.writeFileSync(path.join(copy, file), text);
+        };
+        plant('tsconfig.json', '{}');
+        for (const entry of THE_MATRIXS_ENTRY_POINTS.filter((e) => e.endsWith('.ts')))
+          plant(entry, "import '../../tests/lib/boot.ts';\n");
+        plant('tests/balance/scenarios/a-scenario.ts', 'export default {};\n');
+        plant(
+          'tests/lib/boot.ts',
+          "import { createRequire } from 'node:module';\nconst requireFromHere = createRequire(import.meta.url);\n" +
+            "requireFromHere('../../tools/claudes-turns/claude-turn.ts');\n",
+        );
+        plant('tools/claudes-turns/claude-turn.ts', 'export {};\n');
+        expect(offTheEnginePaths(theMatrixsImports(copy))).toEqual(['tools/claudes-turns/claude-turn.ts']);
+      } finally {
+        fs.rmSync(copy, { recursive: true, force: true });
+      }
     },
   );
 
@@ -1837,6 +1890,8 @@ describe('CI', () => {
             'tools/the-seeded-games-their-setup-and-their-figures/**',
             'tests/balance/**',
             ...helpers,
+            // the database-call recorder, which boot.ts loads through its createRequire function
+            'tools/proof/every-database-call-a-page-makes.ts',
             'package-lock.json',
             '.nvmrc',
           ]),

@@ -46,6 +46,8 @@ describe('the engine paths', () => {
     // loaded by a side-effect import alone (a-game-fails-on-the-save-check.ts)
     'tests/lib/the-whole-engine.ts',
     'tools/the-seeded-games-their-setup-and-their-figures/matrix.ts',
+    // loaded by tests/lib/boot.ts through its createRequire function
+    'tools/proof/every-database-call-a-page-makes.ts',
     'package-lock.json',
     '.nvmrc',
   ])('%s is one', (f) => {
