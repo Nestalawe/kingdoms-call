@@ -159,7 +159,7 @@ interface AWorld {
 describe('a fallen hero of no temper on the report', () => {
   test('shows the temper a hero of no temper fights with (Brave); one of a temper keeps his', async () => {
     const sc = await aStagedTurnOnTheEnginesModules({ seed: SEED });
-    const { playerView } = await import('../../src/views/what-each-realm-may-see-of-the-world.ts');
+    const { playerView } = await import('../../src/engine/sight/what-each-realm-may-see-of-the-world.ts');
     const { buildTurnReport } = await import('../../src/views/turn-report.ts');
     const { S } = sc.world({ realms: 2, cols: 10, rows: 6, seaPct: 30 });
     const G = S as unknown as AWorld;

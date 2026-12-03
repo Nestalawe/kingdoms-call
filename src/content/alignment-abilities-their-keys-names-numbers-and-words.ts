@@ -732,7 +732,7 @@ export const THE_WONDERS = {
 export type AWondersSlug = keyof typeof THE_WONDERS;
 
 /** A part of a realm's view of the world that only the realms of some creeds read (B-06bx): the view adds it for a
- *  realm of one of the part's creeds, and leaves it out for any other (src/views/what-each-realm-may-see-of-the-
+ *  realm of one of the part's creeds, and leaves it out for any other (src/engine/sight/what-each-realm-may-see-of-the-
  *  world.ts's `doesARealmOfTheAlignmentReadThePart`). */
 export interface APartOfTheViewOnlySomeCreedsRead {
   readonly theCreedsWhoseRealmsReadIt: readonly (typeof KC_ALIGNMENTS)[number][];

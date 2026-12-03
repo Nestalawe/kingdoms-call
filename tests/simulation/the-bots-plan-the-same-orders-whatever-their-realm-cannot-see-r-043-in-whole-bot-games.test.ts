@@ -4,7 +4,7 @@
 // dice for both), then again on a copy with one thing outside its realm's view changed (a variation); the realm's
 // declarations, its heroes' orders and fight plans, its Reckoning call and its concession must come out the same.
 // The game itself plays on as it would without the test (the copies are thrown away, their dice drawn apart).
-// What the realm may see is playerView (src/views/what-each-realm-may-see-of-the-world.ts): the view as the realm's
+// What the realm may see is playerView (src/engine/sight/what-each-realm-may-see-of-the-world.ts): the view as the realm's
 // report would read it, its spies' work (the provinces they saw, the hero its Clairvoyance watched) as the report showed
 // it, by the helper in tests/lib/the-world-as-a-realms-report-was-built-from-its-spies-and-clairvoyance.ts). The view is
 // read without the turn's lines (playerView's third argument), so a province the report shows only through them counts
@@ -420,7 +420,7 @@ describe("R-043: a bot plans the same orders whatever its realm can't see", () =
     async () => {
       const sc = await aStagedTurnOnTheEnginesModules({ seed: SEED });
       const { kcRng, kcRngStream } = await import('../../src/engine/rng.ts');
-      const { playerView } = await import('../../src/views/what-each-realm-may-see-of-the-world.ts');
+      const { playerView } = await import('../../src/engine/sight/what-each-realm-may-see-of-the-world.ts');
       const { theHerosInvisibilityHidesHimNow } =
         await import('../../src/engine/rules-on-plain-values/whether-a-heros-invisibility-hides-him-now.ts');
       const thePlan =

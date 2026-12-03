@@ -898,7 +898,7 @@ describe('Diplomacy and victory: properties', () => {
 // resolution's check of a declaration, by the resolution itself and by the report's Diplomacy card. In a game of three
 // realms no alliance can be forged; in a game of four, one can.
 const { buildTurnReport } = await import('../../src/views/turn-report.ts');
-const { playerView } = await import('../../src/views/what-each-realm-may-see-of-the-world.ts');
+const { playerView } = await import('../../src/engine/sight/what-each-realm-may-see-of-the-world.ts');
 describe("the small game's alliance limit: no alliance in a game of three realms, one in a game of four", () => {
   test.each([
     [3, 'neutral', false],

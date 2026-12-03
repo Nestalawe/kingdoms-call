@@ -26,7 +26,7 @@ plays it (`tools/balance/every-realm.ts`), up to turn 8, and writes what realm 2
 |---|---|
 | `sheet.md` | The digest, 15 KB at most: read it first. The realm's treasury, its heroes (where, health, skills, armies; a fallen one only as fallen, and where his body lies if the report says), its land, the realms it knows, each hero's orders with how many targets each offers, a bot realm's own orders, then the last turn's lines as far as the room goes. Each section has its room and keeps its lines whole; one cut short ends with how many it left out and the file that holds them ("… 9 more heroes in offered.json") |
 | `report.json` | The report the realm reads, as its slot holds it (50 to 400 KB a turn) |
-| `view.json` | What the realm may see of the world: `playerView`'s output (`src/views/what-each-realm-may-see-of-the-world.ts`), from which the report is built. BOT-V1 decides what a bot reads; until it does, this is the view |
+| `view.json` | What the realm may see of the world: `playerView`'s output (`src/engine/sight/what-each-realm-may-see-of-the-world.ts`), from which the report is built. BOT-V1 decides what a bot reads; until it does, this is the view |
 | `offered.json` | Each hero's orders by name, with their targets, as the player portal's form offers them in his first phase |
 | `bot.json` | A bot realm only: the orders it gave on turn 9 (as the turn's statistics keep them) and the bots' record of their choices (B-17b) |
 

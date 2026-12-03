@@ -1,5 +1,5 @@
 // ── THE PROVINCES A REALM HAS IN SIGHT NOW, AND THOSE IT HAS VISITED (B-06bw) ────
-// One sight rule, read by the turn's report (playerView, src/views/what-each-realm-may-see-of-the-world.ts) and by the
+// One sight rule, read by the turn's report (playerView, src/engine/sight/what-each-realm-may-see-of-the-world.ts) and by the
 // bots (botIntel, src/engine/bots/intel.ts): the sets both copies read. Each copy hands in its own three sets
 // (`owned`, `heroesThere`, `spied`). The test that holds the two copies together:
 // tests/unit/the-reports-copy-and-the-bots-copy-of-the-sight-rule-each-give-what-they-gave-before.test.ts.

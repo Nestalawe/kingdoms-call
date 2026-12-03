@@ -6,8 +6,9 @@
 // ratchet's count of the alignments the portal, the views and the shared rules name (tools/the-ratchet/ratchet.ts's
 // alignmentChecksOutsideTheEngine, by its helper alignmentChecksOutsideTheEngineByFunction), so that count only falls:
 // the helper counts each alignment planted there, and none in the engine. It lists no string as another word: the map's
-// name for the relation "neutral" is content's (B-06bu), so `_ownerLineP` is taken. Not seen: an alignment's rule
-// written in prose or in a page's HTML.
+// name for the relation "neutral" is content's (B-06bu), so `_ownerLineP` is taken. The realm's view, taken by B-06br
+// and B-06bx, is in src/engine/sight/ since B-17bg: the engine's count (alignmentChecksInEngine) reads it. Not seen: an
+// alignment's rule written in prose or in a page's HTML.
 //
 // Level 0 (static): the files' syntax trees and content's list of alignments as written; nothing runs.
 import fs from 'node:fs';
@@ -16,10 +17,12 @@ import { expect, test } from 'vitest';
 import { ROOT } from '../../tools/building-the-site/build.ts';
 import {
   ALIGNMENT_VOCABULARY,
+  alignmentChecksByFunction,
   alignmentChecksOutsideTheEngine,
   alignmentChecksOutsideTheEngineByFunction,
   compare,
   countsAlignmentChecksOutsideTheEngine,
+  countsUnitNameChecks,
   readBaseline,
   theCodeFiles,
 } from '../../tools/the-ratchet/ratchet.ts';
@@ -38,22 +41,33 @@ const TAKEN: readonly (readonly [file: string, fn: string, row: string])[] = [
     'B-06br',
   ],
   ['src/views/turn-report.ts', 'buildTurnReport', 'B-06br'],
-  ['src/views/what-each-realm-may-see-of-the-world.ts', 'otherHeroAsSeen', 'B-06br'],
-  ['src/views/what-each-realm-may-see-of-the-world.ts', 'provinceAsSeen', 'B-06br'],
+  ['src/engine/sight/what-each-realm-may-see-of-the-world.ts', 'otherHeroAsSeen', 'B-06br'],
+  ['src/engine/sight/what-each-realm-may-see-of-the-world.ts', 'provinceAsSeen', 'B-06br'],
   ['src/ui/player/order-targets.ts', 'buildTargetField', 'B-06bs'],
   ['src/ui/player/report.ts', 'renderReportView', 'B-06bs'],
   ['src/ui/player/map-symbols.ts', '_ownerLineP', 'B-06bu'],
-  ['src/views/what-each-realm-may-see-of-the-world.ts', 'playerView', 'B-06bx'],
+  ['src/engine/sight/what-each-realm-may-see-of-the-world.ts', 'playerView', 'B-06bx'],
   ['src/views/turn-report.ts', 'theTerrorAnEvilRealmSees', 'B-06bx'],
 ];
 
 const read = (file: string): string => fs.readFileSync(path.join(ROOT, file), 'utf8');
 const isAnAlignment = (word: string): boolean => ALIGNMENT_VOCABULARY.has(word);
 
+/** The helper of the ratchet's count that reads a file: the portal's, the views' and the shared rules' count; or, for
+ *  the realm's view, which B-17bg moved into src/engine/sight/, the engine's (alignmentChecksInEngine), whose helper
+ *  counts by the same rule (a name anywhere but a literal type). */
+const theHelperOfTheCountThatReads = (file: string) =>
+  countsAlignmentChecksOutsideTheEngine(file)
+    ? alignmentChecksOutsideTheEngineByFunction
+    : countsUnitNameChecks(file)
+      ? alignmentChecksByFunction
+      : undefined;
+
 test.for(TAKEN)('%s: %s names no alignment (%s)', ([file, fn]) => {
   const text = read(file);
-  const counts = alignmentChecksOutsideTheEngineByFunction(file, text);
-  expect(countsAlignmentChecksOutsideTheEngine(file), `${file} is one the count reads`).toBe(true);
+  const helper = theHelperOfTheCountThatReads(file);
+  expect(helper, `${file} is one a count reads`).toBeDefined();
+  const counts = helper?.(file, text) ?? new Map<string, number>();
   expect(fn === TOP || counts.has(fn), `${file} declares ${fn}`).toBe(true);
   expect(counts.get(fn) ?? 0, `${fn}'s names of an alignment (the ratchet's helper)`).toBe(0);
   expect(everyStringIn(file, text, fn, isAnAlignment), `every string in ${fn} naming an alignment`).toEqual([]);

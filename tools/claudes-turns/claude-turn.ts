@@ -6,7 +6,7 @@
 // same set-up other dice) replayed from its seed in the engine's vm, no page, up to the turn before T; then, in the
 // output folder:
 //   report.json   the report the realm reads for its orders of turn T
-//   view.json     what it may see of the world (playerView's output, src/views/what-each-realm-may-see-of-the-world.ts;
+//   view.json     what it may see of the world (playerView's output, src/engine/sight/what-each-realm-may-see-of-the-world.ts;
 //                 BOT-V1 may change what a bot reads)
 //   offered.json  each hero's orders by name and their targets, as the player portal's form offers them (booted)
 //   bot.json      a bot realm only: the orders it gave on turn T, and what the bots kept of its choices (B-17b)

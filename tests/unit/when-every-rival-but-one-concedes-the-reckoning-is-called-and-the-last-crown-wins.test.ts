@@ -40,7 +40,7 @@ test('when every rival but one concedes, the Reckoning is called at once and the
   const { victoryTheReckoningEliminationConcessionAndTheAnnouncement: victory } =
     await import('../../src/engine/turn/diplomacy-resolution-and-victory-the-reckoning-elimination-concession-and-the-announcement.ts');
   const { theWordsOf } = await import('../../src/views/prose/the-words-of-each-line.ts');
-  const { playerView } = await import('../../src/views/what-each-realm-may-see-of-the-world.ts');
+  const { playerView } = await import('../../src/engine/sight/what-each-realm-may-see-of-the-world.ts');
   const { buildTurnReport } = await import('../../src/views/turn-report.ts');
   const { S } = sc.world({ realms: 4, cols: 12, rows: 7, seaPct: 35 });
   const G = S as unknown as World;

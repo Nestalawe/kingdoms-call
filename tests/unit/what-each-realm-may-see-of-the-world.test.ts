@@ -1,4 +1,4 @@
-// playerView (src/views/what-each-realm-may-see-of-the-world.ts, plan P1-12b4: P1-12's Decision 11, part 1): what one
+// playerView (src/engine/sight/what-each-realm-may-see-of-the-world.ts, plan P1-12b4: P1-12's Decision 11, part 1): what one
 // realm may see of the world, the province sections of its report read only this. One case for each sight rule the
 // view applies, on a small world made here, so each rule is pinned on its own (the balance matrix's every-realm half
 // checks the report built from the view, whole games, every realm):
@@ -31,7 +31,7 @@
 // sight fault planted in it.
 //
 // In full, what it checks (tests/every-test-its-level-and-what-it-checks.md gives it one line):
-// `playerView` (`src/views/what-each-realm-may-see-of-the-world.ts`, P1-12b4 and P1-12b5, P1-12's Decision 11: what one
+// `playerView` (`src/engine/sight/what-each-realm-may-see-of-the-world.ts`, P1-12b4 and P1-12b5, P1-12's Decision 11: what one
 // realm may see of the world, from which, with the lines it reads, its report is built alone), called on a 6 × 4 world
 // made in the test, on the engine's modules. One case for each sight rule it applies: its own provinces whole (the
 // founding capital, the garrison's race and march); a province once visited as it is now, its owner named only once met
@@ -74,7 +74,7 @@ import {
   type PlayerView,
   type ProvinceAsSeen,
   type WhatItsLinesShow,
-} from '../../src/views/what-each-realm-may-see-of-the-world.ts';
+} from '../../src/engine/sight/what-each-realm-may-see-of-the-world.ts';
 import { buildTurnReport } from '../../src/views/turn-report.ts';
 import { DISC_BY_ID } from '../../src/engine/rules/the-registry-of-discovery-effects.ts';
 

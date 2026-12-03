@@ -15,7 +15,7 @@ import { computeNextDeadline } from './turn-mode.ts';
 import { botConfigFor, generateBotSetups, isBotRow } from '../../engine/bots/setup.ts';
 import { generateNewGame, normSeaPct } from '../../engine/world/generate.ts';
 import { buildTurnReport } from '../../views/turn-report.ts';
-import { playerView } from '../../views/what-each-realm-may-see-of-the-world.ts';
+import { playerView } from '../../engine/sight/what-each-realm-may-see-of-the-world.ts';
 import { runningBuildStamp } from './sign-in.ts';
 import { theGameOpenNow } from './game-detail.ts';
 import { theElementFound } from './game-list.ts';

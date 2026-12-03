@@ -53,7 +53,7 @@ afterAll(restoreLog);
 const { playerEvents: playerEventsAsItsModuleExportsIt } =
   await import('../../src/views/every-realms-report-and-the-lines-each-realm-reads.ts');
 const { playerView: playerViewAsItsModuleExportsIt } =
-  await import('../../src/views/what-each-realm-may-see-of-the-world.ts');
+  await import('../../src/engine/sight/what-each-realm-may-see-of-the-world.ts');
 const { buildTurnReport: buildTurnReportAsItsModuleExportsIt } = await import('../../src/views/turn-report.ts');
 const { TITLES_PUBLIC_FROM_TURN } = await import('../../src/engine/titles/perks.ts');
 const { theWordsOfWhatASpyLearnsLine } = await import('../../src/views/prose/the-words-of-what-a-spy-learns-lines.ts');

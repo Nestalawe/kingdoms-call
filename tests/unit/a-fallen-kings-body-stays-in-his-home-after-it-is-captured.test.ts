@@ -56,7 +56,7 @@ interface Report {
 
 test("a fallen king's body stays in his home after it is captured: the map, the Resurrect list and the bots agree", async () => {
   const sc = await aStagedTurnOnTheEnginesModules({ seed: SEED });
-  const { playerView } = await import('../../src/views/what-each-realm-may-see-of-the-world.ts');
+  const { playerView } = await import('../../src/engine/sight/what-each-realm-may-see-of-the-world.ts');
   const { buildTurnReport } = await import('../../src/views/turn-report.ts');
   const { homeProvinceIdFor } = await import('../../src/engine/grand-design.ts');
   const { botRaiseTargets } = await import('../../src/engine/bots/strategy.ts');

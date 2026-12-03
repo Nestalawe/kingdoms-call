@@ -152,7 +152,7 @@ describe(`the titles of ${String(GAMES)} whole all-bot games of ${String(TURNS)}
   let reportsChecked = 0;
   beforeAll(
     async () => {
-      const { playerView } = await import('../../src/views/what-each-realm-may-see-of-the-world.ts');
+      const { playerView } = await import('../../src/engine/sight/what-each-realm-may-see-of-the-world.ts');
       const { buildTurnReport } = await import('../../src/views/turn-report.ts');
       await playTheGames({ oneRealmOrcish: false }, runs, (S2, where) => {
         S2.players.forEach((_, pi) => {

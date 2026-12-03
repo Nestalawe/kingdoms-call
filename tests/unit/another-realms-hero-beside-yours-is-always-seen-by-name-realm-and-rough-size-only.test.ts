@@ -103,7 +103,7 @@ const army = (n: number): Unit[] =>
  *  so too; and the realm's capital. `report(itsLines?)` builds realm 0's turn data from what it may see. */
 async function stage() {
   const sc = await aStagedTurnOnTheEnginesModules({ seed: SEED });
-  const { playerView } = await import('../../src/views/what-each-realm-may-see-of-the-world.ts');
+  const { playerView } = await import('../../src/engine/sight/what-each-realm-may-see-of-the-world.ts');
   const { buildTurnReport } = await import('../../src/views/turn-report.ts');
   const { enemyCharVisibleTo } =
     await import('../../src/engine/sight/heroes-in-sight-features-discovered-and-army-size-bands.ts');

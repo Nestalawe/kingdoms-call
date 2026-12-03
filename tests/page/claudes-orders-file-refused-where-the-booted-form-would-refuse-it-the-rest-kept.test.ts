@@ -38,7 +38,7 @@ if (!spec || !size) throw new Error('no game scripted-05 in set A');
 await aStagedTurnOnTheEnginesModules({ seed: spec.seed });
 const { kcRng } = await import('../../src/engine/rng.ts');
 const { generateNewGame } = await import('../../src/engine/world/generate.ts');
-const { playerView } = await import('../../src/views/what-each-realm-may-see-of-the-world.ts');
+const { playerView } = await import('../../src/engine/sight/what-each-realm-may-see-of-the-world.ts');
 const { buildTurnReport } = await import('../../src/views/turn-report.ts');
 for (let i = 0; i < PAGE_DRAWS_AS_IT_LOADS; i++) kcRng();
 const world = generateNewGame(setupsOf(spec) as Parameters<typeof generateNewGame>[0], { ...size }, 0, {
