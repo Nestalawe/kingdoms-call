@@ -337,3 +337,18 @@ test("holy ground's fall: an Undead conqueror's units all rise a level, an Evil 
     `each unit of the army that takes it may rise an experience level: every one does under an Undead crown, each on a ${evil}% chance under an Evil one, and none under any other creed.`,
   );
 });
+
+test('Terror is laid only by a victory under the Terror doctrine: an Enslave victory lays none', () => {
+  for (const battle of [
+    'the-battle-between-heroes/h8-to-h10-the-casualties-the-rout-and-the-end.ts',
+    'the-battle-against-the-defenders/n11-to-n13-the-casualties-the-rout-and-the-end.ts',
+  ])
+    expect(source(`src/engine/battle/${battle}`)).toMatch(/\|\| 'terror'\) === 'terror'/);
+  expect(FULL).toContain(
+    'after a decisive (or better) victory won under the Terror doctrine (an Enslave victory lays none),',
+  );
+  expect(theCreedText(THE_REPORT, 'Evil')).toContain(
+    'When your forces win decisively under the Terror doctrine, a Terror effect lingers',
+  );
+  expect(theCreedText(THE_JOIN_SCREEN, 'Evil')).toContain('A crushing win under the Terror doctrine leaves');
+});
