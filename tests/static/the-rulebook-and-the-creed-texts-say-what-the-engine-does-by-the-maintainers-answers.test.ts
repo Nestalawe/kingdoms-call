@@ -395,3 +395,13 @@ test("a ritual site's creed is read from Perform Rite's row, in the report's lai
   expect(form).toContain(`placeholder="Only \${${theRite}.alignment} realms keep the old rites"`);
   expect(ALIGNMENT_ABILITIES['perform-rite'].alignment).toBe('Pagan');
 });
+
+test("Woodland Mastery lifts an Elven realm's Elven companies, not every company it leads", () => {
+  expect(source('src/engine/battle/terrain-and-unit-strength.ts')).toContain(
+    'ELVEN WOODLAND MASTERY: Elven armies of an Elven realm fight +50% in forest and jungle',
+  );
+  expect(FULL).not.toMatch(/an elven realm's own troops/i);
+  expect(FULL).toContain("Woodland mastery — an Elven realm's Elven companies fight at +50% in forest and jungle");
+  expect(FULL).toContain("an Elven realm's Elven companies fight ×1.5 in forest and jungle (Woodland Mastery)");
+  expect(FULL).toContain("Woodland Mastery (an Elven realm's Elven companies ×1.5 in forest/jungle)");
+});
