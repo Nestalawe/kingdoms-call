@@ -468,3 +468,13 @@ test("Raiders' Muster: the province must still be an orc realm's at the turn's e
     'Raiders’ Muster: an orcish province that sees an orc realm win there gains a Goblin Horde in its garrison at turn’s end, for nothing, if an orc realm still holds it then.',
   );
 });
+
+test('a war declared on an ally drops the pair to Neutral first, but an Evil or Undead crown goes straight to war (R-044)', () => {
+  const diplomacy = source(
+    'src/engine/turn/diplomacy-resolution-and-victory-the-reckoning-elimination-concession-and-the-announcement.ts',
+  );
+  expect(diplomacy).toContain(': THE_DIPLOMACY_LADDER.anAllianceBrokenMovesThePairTo;');
+  expect(FULL).toContain(
+    'A declaration of war on an ally first breaks the alliance: the two realms stand Neutral, and a second declaration, on a later turn, brings war. An Evil or Undead crown that breaks an alliance goes straight to war.',
+  );
+});
