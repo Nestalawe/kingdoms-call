@@ -17,6 +17,7 @@ import { KC_THE_SHARE_OF_HIS_TITLE_MERIT_A_FALLEN_HERO_KEEPS } from '../../src/c
 import { MINOR_TITLES } from '../../src/content/the-minor-titles-their-keys-names-perks-requirements-and-how-each-holder-is-found.ts';
 import {
   EACH_HOMES_RING_AND_THE_SEAS_FILL,
+  THE_CAPITALS,
   THE_SEA_SHARE_THE_GM_PICKS,
   THE_SEAS_BY_KIND,
 } from '../../src/content/the-worlds-making-its-numbers-by-stage-the-sea-the-capitals-the-taxes-the-lairs-the-seas-the-homes-and-the-heroes.ts';
@@ -283,7 +284,7 @@ test("the map's line names every creed's starting wild neighbour: the Pagan's, t
       doesACapitalOfTheAlignmentOpenBesideMonsters(alignment),
   );
   expect(theCreeds).toEqual(['Druidic', 'Pagan', 'Evil']);
-  expect(FULL).toContain('(the Pagan, Druidic or Evil starting neighbour, where one is placed)');
+  expect(FULL).toContain('(the Pagan, Druidic or Evil starting neighbour, where the map allows one)');
 });
 
 test("answer 89 elsewhere: the short rulebook's sea tax, R-018 and the two comments on the seas a home borders", () => {
@@ -301,4 +302,24 @@ test("answer 89 elsewhere: the short rulebook's sea tax, R-018 and the two comme
   expect(
     source('src/engine/world/the-worlds-making/the-sea-share-the-gm-picks-from-the-least-to-the-most.ts'),
   ).toContain(`≤2 sea neighbours (${theMore})`);
+});
+
+test('"where the map allows": the wild neighbour, the Legendary lair at home, the home\'s band of lairs and the capitals\' spacing', () => {
+  // the capitals' spacing: 4 hexes, three neutral provinces between
+  const between = THE_CAPITALS.theLeastHexesBetweenTwoCapitals - 1;
+  expect(between).toBe(3);
+  expect(FULL).toContain(
+    `the smallest grid on which the capitals can be set at least ${['', 'one', 'two', 'three'][between] ?? ''} neutral provinces apart, and they are set so where the map allows, so no two kings open on each other’s doorstep.`,
+  );
+  expect(FULL).toContain('(the Pagan, Druidic or Evil starting neighbour, where the map allows one)');
+  expect(FULL).toContain('Every home province holds a Weak lair, and, where the map allows, never a Legendary one');
+  expect(FULL).toContain(
+    'In and immediately around the home provinces the country runs, where the map allows, about 60% Weak, 30% Moderate and 10% Powerful',
+  );
+  // the Druidic and Evil sections, and the Evil creed text
+  expect(FULL).toContain('You begin beside a Creature province you can lead from turn one, where the map allows,');
+  expect(FULL).toContain('You begin beside a Monster province you can lead from turn one, where the map allows,');
+  expect(theCreedText(THE_REPORT, 'Evil')).toContain(
+    'You begin beside a Monster province you can lead from turn one, where the map allows,',
+  );
 });

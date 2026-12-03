@@ -22,6 +22,6 @@ test("the player portal's Druidic and Evil blurbs say the same", timeLimitForThe
   const portal = pageStrings('kingdoms-call-player-portal.html').join('\n');
   expect(portal).toMatch(/Creature province within two provinces of your home/);
   expect(portal).toMatch(
-    /Monster province you can lead from turn one, and there is always at least one within two provinces/,
+    /Monster province you can lead from turn one, where the map allows, and there is always at least one within two provinces/,
   );
 });
