@@ -54,6 +54,20 @@ function theCreedText(file: string, alignment: string): string {
   const own = lines[at]?.trim() ?? '';
   return own.length > `${alignment}:`.length ? own : (lines[at + 1] ?? '');
 }
+/** The home band of lairs, from the grading's code: its Weak and Moderate shares, and Powerful the rest. */
+function theHomeBand(): string {
+  const grading = source('src/engine/chances-and-lair-grades.ts');
+  const share = (grade: string) => {
+    const found = new RegExp(
+      `const k${grade} = Math\\.min\\(n${grade}, Math\\.round\\(near\\.length \\* (0\\.\\d+)\\)\\);`,
+    ).exec(grading);
+    if (!found) throw new Error(`no home band share for ${grade}`);
+    return Math.round(Number(found[1]) * 100);
+  };
+  const weak = share('W');
+  const moderate = share('M');
+  return `${String(weak)}% Weak, ${String(moderate)}% Moderate and ${String(100 - weak - moderate)}% Powerful`;
+}
 const THE_REPORT = 'src/ui/player/report.ts';
 const THE_JOIN_SCREEN = 'src/ui/player/briefing-and-submit.ts';
 
@@ -103,13 +117,18 @@ test('answer 90: the Spymaster counts four acts, each only when it finds its mar
   const orders = source('src/engine/orders/espionage-orders-spy-steal-sabotage-grand-heist-assassinate-and-vanish.ts');
   const counted = new Set<string>();
   let inside = '';
+  const theMerit = 'TM(c).spyActions = (TM(c).spyActions || 0) + 1;';
+  let found = 0;
   for (const line of orders.split('\n')) {
     const fn = /^export function (\w+)/.exec(line);
     if (fn?.[1]) inside = fn[1];
-    if (line.includes('TITLE MERIT: Spymaster')) counted.add(inside);
+    if (line.includes(theMerit)) {
+      counted.add(inside);
+      found++;
+    }
   }
   expect([...counted].sort()).toEqual(['resolveAssassinateOrder', 'resolveSabotageOrder', 'resolveSpyOrder']);
-  expect(orders.split('TITLE MERIT: Spymaster').length - 1).toBe(4);
+  expect(found).toBe(4);
   expect(FULL).toContain(
     'one point per successful act of espionage — a province spied out, a rival character read, a sabotage worked, or an assassination that finds its mark. A failed attempt earns nothing, and so does a theft or a heist.',
   );
@@ -296,13 +315,16 @@ test("the map's line names every creed's starting wild neighbour: the Pagan's, t
 test("answer 89 elsewhere: the short rulebook's sea tax, R-018 and the two comments on the seas a home borders", () => {
   const { thePoorWatersTax, thePrimalSeasTax } = THE_SEAS_BY_KIND;
   const band = (b: { theLeast: number; theMost: number }) => `${String(b.theLeast)}–${String(b.theMost)}`;
-  expect(
+  // open water's tax, read from the code of S6's last branch (its comment aside)
+  const openWater = /Open water — no armies[^]*?p\.tax = (\d+);/.exec(
     source('src/engine/world/the-worlds-making/s06-the-seas-by-kind-primal-poor-waters-and-open-water.ts'),
-  ).toContain('(no armies, tax 1)');
+  )?.[1];
+  expect(openWater).toBe('1');
   expect(INTRO).toContain(
-    `Owned seas pay too: 1 for open water, ${band(thePoorWatersTax)} for whale and shark waters, ${band(thePrimalSeasTax)} for the sea-monsters' waters.`,
+    `Owned seas pay too: ${openWater ?? ''} for open water, ${band(thePoorWatersTax)} for whale and shark waters, ${band(thePrimalSeasTax)} for the sea-monsters' waters.`,
   );
-  const theMore = '3 in a world of 60% sea or more, 4 from 70%';
+  const { fromTheLowerCut, fromTheHigherCut } = EACH_HOMES_RING_AND_THE_SEAS_FILL.theMostSeaAHomeBorders;
+  const theMore = `${String(fromTheLowerCut.theSeas)} in a world of ${String(fromTheLowerCut.theSeaShareFrom)}% sea or more, ${String(fromTheHigherCut.theSeas)} from ${String(fromTheHigherCut.theSeaShareFrom)}%`;
   expect(source('docs/rulings/R-018-world-generation-guarantees.md')).toContain(`at most 2 sea (${theMore})`);
   expect(source('src/ui/gm/turn-zero.ts')).toContain(`<=2 sea (${theMore})`);
   expect(
@@ -320,7 +342,7 @@ test('"where the map allows": the wild neighbour, the Legendary lair at home, th
   expect(FULL).toContain('(the Pagan, Druidic or Evil starting neighbour, where the map allows one)');
   expect(FULL).toContain('Every home province holds a Weak lair, and, where the map allows, never a Legendary one');
   expect(FULL).toContain(
-    'In and immediately around the home provinces the country runs, where the map allows, about 60% Weak, 30% Moderate and 10% Powerful',
+    `In and immediately around the home provinces the country runs, where the map allows, about ${theHomeBand()}`,
   );
   // the Druidic and Evil sections, and the Evil creed text
   expect(FULL).toContain('You begin beside a Creature province you can lead from turn one, where the map allows,');
