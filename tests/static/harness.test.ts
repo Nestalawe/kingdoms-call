@@ -1878,6 +1878,7 @@ describe('CI', () => {
       );
       // the test helpers the matrix loads
       const helpers = [...reachedFromTheMatrix(theMatrixsImports(), false)].filter((f) => f.startsWith('tests/lib/'));
+      expect(helpers).toContain('tests/lib/the-database-call-recorder-every-call-a-page-sends-with-its-steps.ts');
       expect(ENGINE_PATHS.filter((g) => !g.startsWith('src/') || g === 'src/*.html').sort()).toEqual(
         [
           ...new Set([
@@ -1889,9 +1890,9 @@ describe('CI', () => {
             'tools/balance/**',
             'tools/the-seeded-games-their-setup-and-their-figures/**',
             'tests/balance/**',
+            // the test helpers the matrix loads, the database-call recorder too (boot.ts loads it through its
+            // createRequire function)
             ...helpers,
-            // the database-call recorder, which boot.ts loads through its createRequire function
-            'tools/proof/every-database-call-a-page-makes.ts',
             'package-lock.json',
             '.nvmrc',
           ]),

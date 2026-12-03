@@ -1,5 +1,5 @@
 // The database-call recorder, for the proof of P1-17's area rows (plan P1-17, Decision 12; tools/proof/README.md,
-// section 6): with KC_RECORD_DATABASE_CALLS=<folder>, every client a page makes in jsdom (bootJsdom, tests/lib/boot.ts:
+// section 5): with KC_RECORD_DATABASE_CALLS=<folder>, every client a page makes in jsdom (bootJsdom, tests/lib/boot.ts:
 // the page tests, the old page scripts and the screen tours) records every call the page sends it, reads too, with its
 // steps and their arguments, one line a call, appended to <folder>/<process id>.jsonl. A query (from, rpc) is recorded
 // when the page awaits it, with every step called on it by then; any other call (auth.…, channel and its steps) when it

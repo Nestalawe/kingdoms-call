@@ -48,7 +48,7 @@ describe('the engine paths', () => {
     'tests/lib/the-whole-engine.ts',
     'tools/the-seeded-games-their-setup-and-their-figures/matrix.ts',
     // loaded by tests/lib/boot.ts through its createRequire function
-    'tools/proof/every-database-call-a-page-makes.ts',
+    'tests/lib/the-database-call-recorder-every-call-a-page-sends-with-its-steps.ts',
     'package-lock.json',
     '.nvmrc',
   ])('%s is one', (f) => {

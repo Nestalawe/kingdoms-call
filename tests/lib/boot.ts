@@ -29,7 +29,7 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 import type { BrowserContext, Page } from '@playwright/test';
 import type { Db } from '../../src/db/the-db-interface-and-its-areas.ts';
-import type * as TheDatabaseCallRecorder from '../../tools/proof/every-database-call-a-page-makes.ts';
+import type * as TheDatabaseCallRecorder from './the-database-call-recorder-every-call-a-page-sends-with-its-steps.ts';
 
 // jsdom loads only when a page is booted, and the database-call recorder only when asked for: a test that only reads
 // a page doesn't load jsdom.
@@ -261,11 +261,14 @@ export function withDbVersion(
           calls.push('from:' + t);
           return from.call(c, t, ...a);
         };
-      // P1-17's proof: with KC_RECORD_DATABASE_CALLS set, every call recorded (tools/proof/every-database-call-a-page-makes.ts)
+      // P1-17's proof: with KC_RECORD_DATABASE_CALLS set, every call recorded (the database-call recorder, beside this
+      // file)
       return process.env['KC_RECORD_DATABASE_CALLS']
         ? // `as`: require() gives no type; the type is the recorder's own module's.
           (
-            requireFromHere('../../tools/proof/every-database-call-a-page-makes.ts') as typeof TheDatabaseCallRecorder
+            requireFromHere(
+              './the-database-call-recorder-every-call-a-page-sends-with-its-steps.ts',
+            ) as typeof TheDatabaseCallRecorder
           ).recordEveryDatabaseCall(c, args)
         : c;
     },

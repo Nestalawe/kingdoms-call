@@ -31,9 +31,7 @@ branch it is stacked on. The branch is always the working tree as it is now, unc
   [`the-seeded-games-their-setup-and-their-figures/`](../the-seeded-games-their-setup-and-their-figures/README.md),
   [`building-the-site/`](../building-the-site/README.md), [`the-sites-pages/`](../the-sites-pages/README.md),
   [`the-worlds-makings-stage-list/`](../the-worlds-makings-stage-list/README.md) and [`mutants/`](../mutants/README.md).
-- Used by: no tool. But a test helper, `tests/lib/boot.ts`, loads its database-call recorder
-  (`every-database-call-a-page-makes.ts`), and the matrix boots its pages through that helper (KD-601). The map of
-  which tool uses which is in [tools/README.md](../README.md#which-tool-uses-which).
+- Used by: no tool. The map of which tool uses which is in [tools/README.md](../README.md#which-tool-uses-which).
 
 This file is the proof tools' how-to: each section below is one tool.
 
@@ -163,8 +161,10 @@ directly. Return the lines in words, so that a line moving from words to facts c
 ## 5. Every database call a page makes
 
 The proof of P1-17's area rows, which move a page's database calls onto `Db` (plan P1-17, Decision 12).
-[every-database-call-a-page-makes.ts](every-database-call-a-page-makes.ts) wraps each client a page makes in jsdom
-(`tests/lib/boot.ts` loads it only when `KC_RECORD_DATABASE_CALLS` names a folder). Each call goes as one line of JSON
+The database-call recorder, a test helper
+([the-database-call-recorder-every-call-a-page-sends-with-its-steps.ts](../../tests/lib/the-database-call-recorder-every-call-a-page-sends-with-its-steps.ts)),
+wraps each client a page makes in jsdom (`tests/lib/boot.ts` loads it only when `KC_RECORD_DATABASE_CALLS` names a
+folder). Each call goes as one line of JSON
 into `<folder>/<process id>.jsonl`: a query once awaited, with every step and its arguments; any other call when made.
 Times read as `<time>`. A page handed the fake (`tests/lib/fake-db.ts`: the page tests and the screen tours) sends
 its calls to the fake, not to a client, so they aren't recorded. Record the base's site and the branch's, then compare
