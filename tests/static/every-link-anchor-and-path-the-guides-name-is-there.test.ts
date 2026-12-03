@@ -7,7 +7,10 @@
 // - Every `site/…`, `src/…`, `tests/…`, `tools/…`, `docs/…`, `.github/…` or `.claude/…` path written in backticks
 //   exists (site/ is built first: npm test builds it). Globs and placeholders such as `**`, `<name>` or `NNN` are
 //   skipped.
-// - HTML comments (the PR template's hints) and fenced code aren't read. Nothing outside the repository is fetched.
+// - Every `npm run <script>` (and `npm test`) a skill names, in backticks or in fenced code, is a script of
+//   package.json: a skill tells a session what to run (B-17al).
+// - HTML comments (the PR template's hints) and fenced code aren't read, but for a skill's commands. Nothing outside
+//   the repository is fetched.
 // A skill's frontmatter is checked by tests/static/a-skills-frontmatter-holds-only-its-name-and-its-description.test.ts,
 // and how big the docs read first may grow by tests/static/the-docs-an-agent-reads-first-stay-within-their-budgets.test.ts.
 import fs from 'node:fs';
@@ -27,6 +30,7 @@ function markdownFilesUnder(dir: string): string[] {
 const BUDGETS = JSON.parse(fs.readFileSync(path.join(ROOT, 'tests', 'the-docs-budgets.json'), 'utf8')) as {
   skills: { folder: string };
 };
+const THE_SKILLS = markdownFilesUnder(path.join(ROOT, BUDGETS.skills.folder));
 const THE_GUIDES = [
   'CLAUDE.md',
   'README.md',
@@ -35,7 +39,7 @@ const THE_GUIDES = [
   '.github/pull_request_template.md',
 ]
   .map((f) => path.join(ROOT, f))
-  .concat(markdownFilesUnder(path.join(ROOT, 'docs')), markdownFilesUnder(path.join(ROOT, BUDGETS.skills.folder)));
+  .concat(markdownFilesUnder(path.join(ROOT, 'docs')), THE_SKILLS);
 
 /** GitHub's heading anchors: lower case, punctuation dropped, spaces to hyphens, repeats get -1, -2, … */
 function theHeadingAnchorsOf(text: string): Set<string> {
@@ -55,6 +59,18 @@ function theHeadingAnchorsOf(text: string): Set<string> {
     anchors.add(n ? `${base}-${String(n)}` : base);
   }
   return anchors;
+}
+
+const THE_SCRIPTS = Object.keys(
+  (JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8')) as { scripts: Record<string, string> }).scripts,
+);
+
+/** Each npm script a text names (`npm run <script>`, and `npm test` as the script "test"), once each. */
+function theScriptsNamedIn(text: string): string[] {
+  const named = [...text.matchAll(/\bnpm (?:run (?!--)([\w:.-]+)|(test)\b)/g)].map(
+    ([, run, test]) => run ?? test ?? '',
+  );
+  return [...new Set(named)];
 }
 
 const anchorsOfFile = (file: string): Set<string> => theHeadingAnchorsOf(fs.readFileSync(file, 'utf8'));
@@ -108,6 +124,23 @@ describe('every link, anchor and path the guides name is there', () => {
 
   test('a comment that a removal leaves behind and fenced code are not read', () => {
     expect(theProseOf('a <!<!-- x -->-- y --> b\n```\n[gone](nowhere.md)\n```\nc')).toBe('a  b\n\nc');
+  });
+
+  test('a script named is read from `npm run <script>` and `npm test`, never from `npm ci` or `npx`', () => {
+    expect(
+      theScriptsNamedIn(
+        '`npm run claude-turn -- --game bots-05` then `npm test`, `npm ci`, `npx vitest`, npm run check',
+      ),
+    ).toEqual(['claude-turn', 'test', 'check']);
+  });
+
+  test('every npm command a skill names is a script of package.json', () => {
+    const missing = THE_SKILLS.flatMap((file) =>
+      theScriptsNamedIn(fs.readFileSync(file, 'utf8'))
+        .filter((script) => !THE_SCRIPTS.includes(script))
+        .map((script) => `${path.relative(ROOT, file)}: npm run ${script}: no such script in package.json`),
+    );
+    expect(missing).toEqual([]);
   });
 
   test('every relative link reaches a file and a heading, and every backticked path exists', () => {
