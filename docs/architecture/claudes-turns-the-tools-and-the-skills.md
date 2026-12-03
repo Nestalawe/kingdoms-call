@@ -173,8 +173,10 @@ or minutes; with no limit, the review doesn't start, and it stops at the limit e
 
 **2. The turns, from seeded games only (BOT-C6).** A game is one of the balance matrix's, by its id (set A's seed), or
 the same set-up on other dice with `--seed` (set B's are 1000 higher). The league's deals are not matrix games, so the
-tool can't show them yet. Good turns to sample: a computer realm's early turns (2 to 8), when its land and army are
-made, and a turn just before or after a war or a lost province. For each turn:
+tool can't show them yet. The computer's realms are every realm of a `bots-NN` game, and realms 1 and up of a
+`scripted-NN` game (its realm 0 plays the matrix's scripted orders, and has no `bot.json`). Good turns to sample: a
+computer realm's early turns (2 to 8), when its land and army are made, and a turn just before or after a war or a lost
+province. For each turn:
 
 ```
 npm run claude-turn -- --game bots-11 --realm 1 --turn 4 --out <the review's folder>/bots-11-r1-t4
@@ -195,9 +197,12 @@ saying why). Two need a key:
   magic he readies for an army battle. `ME` strikes in melee; `FI` fires an arrow (Archery); `FL` tries to flee; `ST`,
   `TA` and `SC` steal, talk and scout, in a lair only; `CA:<spell>` casts that spell, in a fight or before a battle;
   `CS:<school>` readies that school for a battle, where the turn casts a spell of it that has a target on the field (in
-  a personal fight it does nothing, and the hero strikes instead). So `CS:white, CA:Holy Symbol, FI, ME, ME` is a
-  battle readied in White magic, then in a fight Holy Symbol, an arrow, and blows. The codes are the turn's own
-  (`COMBAT_ONLY_TACTICS` in `src/engine/army-tables.ts`); the review needs only this list.
+  a personal fight it is skipped, and the next tactic runs). So `CS:white, CA:Holy Symbol, FI, ME, ME` is a battle
+  readied in White magic, then in a fight Holy Symbol, an arrow, and blows. The codes are the turn's own: the turn
+  keeps a plan's tactics that `aTacticTheGameOffers` accepts
+  (`src/engine/turn/set-up-the-turns-start-repairs-and-the-merge-of-the-realms-orders.ts`: a duel's actions,
+  `COMBAT_ONLY_TACTICS`, and those only an encounter takes, `THE_ACTIONS_ONLY_AN_ENCOUNTER_TAKES`); the review needs
+  only this list.
 - **`give_item`** (Send Item): `t` is the places of the items in the sender's pack, counted from 0 in the order
   `view.json` lists his items, joined by commas (`all`: every item). The turn takes an item's id or name there too, but
   the bots write places. `x` is the hero who receives them, by his id. So `t "1"`, `x "6"` sends the second item in
@@ -231,8 +236,8 @@ maintainer keeps them.
 
 **Its proof:** a static case checks that every npm command the skill names is a script of `package.json`, and the links
 test that every link it holds resolves ([the list of tests](../../tests/every-test-its-level-and-what-it-checks.md)).
-Its real proof was an acceptance run by a fresh session that had only the skill and a short note: a computer realm
-seated on a changed weights file, 6 turns, and the planted fault had to appear among its findings.
+Its real proof is an acceptance: a fresh session with only the skill and a short note reviews 6 turns of a realm whose
+bot was changed in a copy of the tool, and the planted fault must be among its findings.
 
 ## The skill that plays a realm
 

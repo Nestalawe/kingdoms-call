@@ -147,10 +147,10 @@ describe('every link, anchor and path the guides name is there', () => {
     expect(theProseOf('a <!<!-- x -->-- y --> b\n```\n[gone](nowhere.md)\n```\nc')).toBe('a  b\n\nc');
   });
 
-  test('a script named is read from `npm run <script>` and `npm test`, never from `npm ci` or `npx`', () => {
+  test('a script named is read from `npm run <script>` and `npm test`, never from `npm ci`, `npx` or an option', () => {
     expect(
       theScriptsNamedIn(
-        '`npm run claude-turn -- --game bots-05` then `npm test`, `npm ci`, `npx vitest`, npm run check',
+        '`npm run claude-turn -- --game bots-05` then `npm test`, `npm ci`, `npx vitest`, `npm run --silent check`, npm run check',
       ),
     ).toEqual(['claude-turn', 'test', 'check']);
   });
