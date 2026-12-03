@@ -12,6 +12,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { expect, test } from 'vitest';
 import { ALIGNMENT_ABILITIES } from '../../src/content/alignment-abilities-their-keys-names-numbers-and-words.ts';
+import { KC_THE_SHARE_OF_HIS_TITLE_MERIT_A_FALLEN_HERO_KEEPS } from '../../src/content/kingdoms-call-data.ts';
 import {
   EACH_HOMES_RING_AND_THE_SEAS_FILL,
   THE_SEA_SHARE_THE_GM_PICKS,
@@ -164,4 +165,12 @@ test('answer 95, the Archmage: every item in use that raises a magic school coun
     'Most total magic-school levels, plus one point for every item in use that raises a magic school, of any tier.',
   );
   expect(FULL).not.toContain('plus legendary casting items');
+});
+
+test("answer 95, a fallen hero's title merit: he keeps three quarters of it, each count rounded", () => {
+  const kept = String(Math.round(KC_THE_SHARE_OF_HIS_TITLE_MERIT_A_FALLEN_HERO_KEEPS * 100));
+  expect(kept).toBe('75');
+  expect(FULL).toContain(
+    `A character who falls keeps only ${kept}% of his merit toward every Title (each count rounded), so felling a rival's champion can knock his realm out of a Title race.`,
+  );
 });
