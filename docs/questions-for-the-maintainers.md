@@ -107,3 +107,18 @@ the turn cuts a hero's wage for Inspiring Leadership, Loyal Retainers and Mercen
 turn" with (1), and "2g/turn" with (2).
 
 *Touches:* R-175
+
+## 195. A Spy on a hero: may each hero's figures in the realm's report carry the turn's odds, discoveries counted?
+
+Found on 2026-12-04 (P1-23at, R-167). *Unlocks:* the rest of R-167: the form's figure for a Spy on a hero, the
+realm's spying discoveries counted. The report gives the form the odds of a Spy on a province only, so the form can't
+add Forgery Arts or Shadow Couriers to a Spy on a hero.
+
+1. **The form gives 25% + 10% a level (as built).** Its figure leaves the discoveries out; no report changes.
+2. **The report gives the form the turn's figure.** The form shows what the turn rolls; each realm's report holds one
+   more number a hero, so the balance check sees every report change (no game plays differently).
+
+*Assessment:* (2): it is what R-167 asks, and the cost is one rewrite of the reports' baseline. *Example:* Lady Wren's
+Spy 1 hero, with Shadow Couriers, sees 35% with (1) and the 85% the turn rolls with (2).
+
+*Touches:* R-167, R-114
