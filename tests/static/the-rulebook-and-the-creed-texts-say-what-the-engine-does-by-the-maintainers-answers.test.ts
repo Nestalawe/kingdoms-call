@@ -254,3 +254,15 @@ test('ritual sites: only where a Pagan realm plays, in most wild provinces, none
   );
   expect(FULL).not.toContain('Every wild (Creature or Monster) land province holds a ritual site');
 });
+
+test('a neutral guard hero stands in every unclaimed land province and every guarded sea', () => {
+  expect(
+    source(
+      'src/engine/world/the-worlds-making/s16-every-neutral-province-gets-its-guard-hero-and-garreth-his-province.ts',
+    ),
+  ).toContain(".filter((p) => p.owner === null && (p.terrain !== 'sea' || p.neutralDefenders.length > 0))");
+  expect(FULL).toContain(
+    'Unclaimed provinces are held by a neutral guard — a small garrison, led by a guardian hero, the local chieftain: one stands in every unclaimed land province and in every sea that has a guard.',
+  );
+  expect(FULL).not.toContain('sometimes led by a guardian hero');
+});
