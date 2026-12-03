@@ -31,7 +31,22 @@ const theElement = (id: string): HTMLElement => {
 };
 const textOf = (id: string): string => theElement(id).textContent.replace(/\s+/g, ' ').trim();
 const htmlOf = (id: string): string => theElement(id).innerHTML;
-const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+// The page's timers of a second or more, once it has booted: held, not run, so a case moves the clock instead of
+// waiting it out (the join form goes back to the games 2 s or 2.5 s on). Each holds its function and when it falls due.
+let holdingTheLongTimers = false;
+let theClock = 0;
+const heldTimers: { readonly due: number; readonly run: () => void }[] = [];
+/** The clock moved `ms` on: each held timer due by then runs, in the order it falls due, then the page's promises
+ *  settle. */
+async function theClockMoved(ms: number): Promise<void> {
+  theClock += ms;
+  const due = heldTimers.filter((t) => t.due <= theClock).sort((a, b) => a.due - b.due);
+  for (const t of due) {
+    heldTimers.splice(heldTimers.indexOf(t), 1);
+    t.run();
+  }
+  await new Promise((resolve) => setTimeout(resolve, 0));
+}
 
 type AnAnswer = ADatabaseAnswer<unknown>;
 const ok = (data: unknown): AnAnswer => ({ data, error: null, status: 200 });
@@ -113,6 +128,12 @@ beforeAll(async () => {
       w.console.warn = () => undefined;
       w.console.log = () => undefined;
       w['scrollTo'] = () => undefined;
+      const setTimeoutOfThePage = w['setTimeout'] as (f: () => void, ms?: number) => number;
+      w['setTimeout'] = (f: () => void, ms = 0) => {
+        if (!holdingTheLongTimers || ms < 1000) return setTimeoutOfThePage(f, ms);
+        heldTimers.push({ due: theClock + ms, run: f });
+        return 0;
+      };
       w['ResizeObserver'] = class {
         observe() {
           return undefined;
@@ -126,8 +147,10 @@ beforeAll(async () => {
   if (bootErrors !== 'The game is being updated. Try again in a few minutes.')
     throw new Error(`the page booted with other errors: ${bootErrors}`);
   errs.length = 0;
+  holdingTheLongTimers = true;
 });
 beforeEach(() => {
+  heldTimers.length = 0;
   Object.assign(answers, fresh);
   asked.length = 0;
   stage('currentUser = { id: "U1" }; currentGamePlayer = null; currentReport = null; viewingReport = null;');
@@ -227,7 +250,7 @@ describe('the join form', () => {
     });
     expect(textOf('join-msg')).toBe('You have joined the game! Waiting for the GM to start Turn 0.');
     asked.length = 0;
-    await wait(2100);
+    await theClockMoved(2100);
     expect(theAsked('myRealms').length).toBeGreaterThan(0);
   });
   test('a realm already in the game is told so and sent to its games', async () => {
@@ -238,7 +261,7 @@ describe('the join form', () => {
     expect(textOf('join-msg')).toContain('You have already joined this game');
     expect(theAsked('join')).toEqual([]);
     asked.length = 0;
-    await wait(2600);
+    await theClockMoved(2600);
     expect(theAsked('myRealms')).toEqual([['U1']]);
   });
   test('a private game: one not invited is refused; one invited joins; a state not JSON, or none, reads as public', async () => {
@@ -291,7 +314,7 @@ describe('the join form', () => {
     await call('doJoinGame', 'G2');
     expect(htmlOf('join-msg')).toContain('the realm &lt;is&gt; refused<br><small>If this keeps happening');
     asked.length = 0;
-    await wait(2600);
+    await theClockMoved(2600);
     expect(theAsked('myRealms')).toEqual([]);
     answers['join'] = () => refused('duplicate key violates game_players_one_per_number');
     await call('doJoinGame', 'G2');
@@ -300,12 +323,12 @@ describe('the join form', () => {
     await call('doJoinGame', 'G2');
     expect(textOf('join-msg')).toContain('You have already joined this game');
     asked.length = 0;
-    await wait(2600);
+    await theClockMoved(2600);
     expect(theAsked('myRealms').length).toBeGreaterThan(0);
     answers['join'] = () => refused('violates unique constraint game_players_one_per_user');
     await call('doJoinGame', 'G2');
     expect(textOf('join-msg')).toContain('You have already joined this game');
-  }, 15000); // two of the page's 2.5 s timers waited for
+  });
 });
 
 /** A report the chronicle draws from: its log and its heroes, and the rest the report screen reads, empty. */
