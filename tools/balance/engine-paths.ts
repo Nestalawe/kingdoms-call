@@ -58,6 +58,12 @@ export const ENGINE_PATHS: readonly string[] = [
   'tests/lib/engine.ts',
   'tests/lib/scenario-in-the-vm.ts',
   'tests/lib/matrix-game.ts',
+  // The parts of Claude's tools the league's outside seats read (B-17ai): a recording, its game replayed, and the
+  // player portal's form booted to judge its orders.
+  'tools/claudes-turns/a-played-game-recorded-turn-by-turn-and-replayed-exactly.ts',
+  'tools/claudes-turns/a-realms-turn-replayed-from-its-seed-in-the-engines-vm.ts',
+  'tools/claudes-turns/an-orders-file-checked-as-the-player-portals-form-would.ts',
+  'tools/claudes-turns/the-orders-the-booted-form-offers-a-realms-heroes.ts',
   // The tools it runs on: a jsdom or Node bump can change the games, so a Dependabot PR plays them (Theo, 2026-10-16).
   'package-lock.json',
   '.nvmrc',

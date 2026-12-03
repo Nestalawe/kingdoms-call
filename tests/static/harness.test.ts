@@ -1731,6 +1731,11 @@ describe('CI', () => {
             'tools/balance/**',
             'tests/balance/**',
             ...helpers,
+            // the parts of Claude's tools the league's outside seats import (B-17ai)
+            'tools/claudes-turns/a-played-game-recorded-turn-by-turn-and-replayed-exactly.ts',
+            'tools/claudes-turns/a-realms-turn-replayed-from-its-seed-in-the-engines-vm.ts',
+            'tools/claudes-turns/an-orders-file-checked-as-the-player-portals-form-would.ts',
+            'tools/claudes-turns/the-orders-the-booted-form-offers-a-realms-heroes.ts',
             'package-lock.json',
             '.nvmrc',
           ]),

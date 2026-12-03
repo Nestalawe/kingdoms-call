@@ -47,7 +47,7 @@ export async function aLeagueGamePlayedOnTheEnginesModules(
   const log = vi.spyOn(console, 'log').mockImplementation(() => undefined);
   const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
   try {
-    return playALeagueGame(engine, game, versions, turns);
+    return await playALeagueGame(engine, game, versions, turns);
   } finally {
     log.mockRestore();
     warn.mockRestore();
