@@ -35,3 +35,4 @@ B-17's rows from B-17au on; its first rows are in
 - B-17ai: #974 The scripted realm and recorded realms take seats in the league
 - B-17bb: #976 The tools: one folder each with a README, and the balance matrix and Claude's tools untangled
 - B-17bc: #977 The engine paths follow what the balance matrix loads
+- B-17al: #978 A skill that reviews the computer realms' turns and proposes bot changes
