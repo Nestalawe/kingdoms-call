@@ -64,8 +64,14 @@ test('answer 88: the Neutral court asks 2g or 3g by alignment, plus the skill pr
   const least = String(Math.min(...wages));
   const most = String(Math.max(...wages));
   expect([least, most]).toEqual(['2', '3']);
+  // the creeds within one step of Neutral ask the least
+  expect(ALIGNMENTS_P.filter((alignment) => String(heroHireWage('Neutral', alignment)) === least)).toEqual([
+    'Druidic',
+    'Neutral',
+    'Pagan',
+  ]);
   expect(FULL).toContain(
-    `Cheapest court: every wandering hero asks ${least}g or ${most}g a turn for his alignment, plus the skill premium every realm pays for a hero who has grown`,
+    `Cheapest court: every wandering hero asks ${least}g or ${most}g a turn for his alignment (${least}g for a Druidic, Neutral or Pagan hero, ${most}g for the rest), plus the skill premium every realm pays for a hero who has grown`,
   );
   expect(FULL).not.toContain('costs at most 3g/turn');
   const report = theCreedText(THE_REPORT, 'Neutral');
