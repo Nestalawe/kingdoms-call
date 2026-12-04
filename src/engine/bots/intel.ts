@@ -688,11 +688,12 @@ export function theRealmHasWordThatTheHeroFell(G: GameState, pi: number, heroId:
 type TheViewARealmPlansFrom = NonNullable<ReturnType<typeof theViewAComputerRealmPlansFrom>>;
 /** Where each rival hero its view shows stands, by his id: the heroes it sees by the map's sight rule (`heroesItSees`, the
  *  report's sightings), worked out once a view. */
-const theRivalHeroesAViewShows = new WeakMap<TheViewARealmPlansFrom, ReadonlyMap<unknown, number>>();
-function whereTheViewShowsTheRivalHeroes(view: TheViewARealmPlansFrom): ReadonlyMap<unknown, number> {
+const theRivalHeroesAViewShows = new WeakMap<TheViewARealmPlansFrom, ReadonlyMap<number, number>>();
+function whereTheViewShowsTheRivalHeroes(view: TheViewARealmPlansFrom): ReadonlyMap<number, number> {
   const known = theRivalHeroesAViewShows.get(view);
   if (known) return known;
-  const where = new Map<unknown, number>(view.heroesItSees.map((h) => [h.id, h.location]));
+  const where = new Map<number, number>();
+  for (const h of view.heroesItSees) if (h.id != null) where.set(h.id, h.location);
   theRivalHeroesAViewShows.set(view, where);
   return where;
 }

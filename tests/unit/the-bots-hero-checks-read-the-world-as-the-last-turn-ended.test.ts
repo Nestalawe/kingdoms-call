@@ -25,6 +25,7 @@ import { keepTheWorldTheComputerRealmsPlanFrom } from '../../src/engine/bots/the
 import { playerView } from '../../src/engine/sight/what-each-realm-may-see-of-the-world.ts';
 import { upgradeGameState } from '../../src/engine/saves/upgrade-a-saved-game-and-check-it.ts';
 import { THE_STATES_TWO_REALMS_STAND_IN } from '../../src/content/the-relations-between-two-realms-the-three-states-a-pair-stands-in-and-the-treat-declaration.ts';
+import { THE_TREAT_DECLARATION } from '../../src/content/the-relations-between-two-realms-the-three-states-a-pair-stands-in-and-the-treat-declaration.ts';
 import { THE_DIPLOMACY_LADDER } from '../../src/content/the-diplomacy-ladder-a-mutual-treats-step-a-wars-step-the-overtures-kind-and-the-small-games-alliance-limit.ts';
 import { theViewAComputerRealmPlansFrom } from '../../src/engine/bots/the-world-a-computer-realm-plans-from-kept-as-the-last-turn-ended.ts';
 
@@ -160,6 +161,55 @@ describe("the bots' hero checks read the world as the last turn ended", () => {
       ),
       'cloaked in the saved game',
     ).toBe(false);
+  });
+
+  test('a rival while its declarations of this turn put no war of its own in force: seen from its view', () => {
+    const { b, me } = stage();
+    b.hero({ player: 0, at: b.X });
+    const rival = b.hero({ player: 2, at: b.X });
+    me['alignment'] = 'Good'; // a creed that declares war with warning: its war holds from the next turn
+    const G = b.state();
+    upgradeGameState(G);
+    keepTheWorldTheComputerRealmsPlanFrom(G, playerView);
+    // as the turn begins: a war on his realm, not yet in force, and a treat; then he cloaks himself in the saved game
+    theBotsKeepTheRelationsAsTheTurnBegan({
+      G,
+      diploDeclarations: { 0: { 2: THE_DIPLOMACY_LADDER.aWarIsDeclaredAs, 1: THE_TREAT_DECLARATION } },
+    });
+    rival['_invisTurn'] = G.turn - 1;
+    expect(
+      botSeesChar(
+        G,
+        0,
+        G.characters.find((c) => c.id === rival.id),
+      ),
+      'uncloaked in its view',
+    ).toBe(true);
+  });
+
+  test("a war of its own kept from an earlier turn's start: none in force now, seen from its view", () => {
+    const { b, me } = stage();
+    me['alignment'] = 'Evil';
+    b.hero({ player: 0, at: b.X });
+    const rival = b.hero({ player: 2, at: b.X });
+    const G = b.state();
+    G.turn = 9;
+    theBotsKeepTheRelationsAsTheTurnBegan({
+      G,
+      diploDeclarations: { 0: { 2: THE_DIPLOMACY_LADDER.aWarIsDeclaredAs } },
+    });
+    G.turn = 10; // the same state carried into the next turn, with no keep of its own
+    upgradeGameState(G);
+    keepTheWorldTheComputerRealmsPlanFrom(G, playerView);
+    rival['_invisTurn'] = G.turn - 1;
+    expect(
+      botSeesChar(
+        G,
+        0,
+        G.characters.find((c) => c.id === rival.id),
+      ),
+      'uncloaked in its view',
+    ).toBe(true);
   });
 
   test("the skills its spies told it: as its view's record holds them; the roll lines' rule, as the world stands", () => {
