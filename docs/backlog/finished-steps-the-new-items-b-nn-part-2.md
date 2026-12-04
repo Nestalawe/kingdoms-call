@@ -45,3 +45,4 @@ B-17's rows from B-17au on; its first rows are in
 - B-17bj: #998 BOT-V1: the word of a fall and the spied skills read the view
 - B-17bk: #999 BOT-V1: the diplomacy, a concession and the Reckoning's call read the view
 - B-17bl: #1000 BOT-V1: the ledger, the economy and the war helpers' own reads read the view
+- B-17bm: #1001 BOT-V1: the free-phase actions, the cast plan's own ground and the titles read the view
