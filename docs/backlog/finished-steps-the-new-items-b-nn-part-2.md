@@ -57,3 +57,4 @@ B-17's rows from B-17au on; its first rows are in
 - B-17bs: #1013 BOT-V1: the pick-ups ask the view which land is their realm's
 - B-17bt: #1014 BOT-V1: the bots lose their uncalled code and the checks on marks no plan can meet
 - B-17bu: #1015 BOT-V1: a computer realm weighs a rival host it sees as its report shows it
+- B-17bv: #1016 BOT-V1: the computer realms' notes weigh a seen host as the report shows it; unmet realms; a concession
