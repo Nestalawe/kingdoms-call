@@ -29,6 +29,7 @@ import { describe, expect, test } from 'vitest';
 import { ROOT } from '../../tools/building-the-site/build.ts';
 import { declaredGlobals, globalsLists, SCRIPT_PAGE_NAMES } from '../lib/page-globals.ts';
 import { timeLimitForTheWork } from '../lib/time-limits.ts';
+import { theLintConfigEslintGivesAFile } from '../lib/the-lint-config-eslint-gives-a-file.ts';
 
 const SRC = path.join(ROOT, 'src');
 const TEMPLATES = fs
@@ -128,8 +129,7 @@ describe("the templates' scripts and handlers pass the site's lint rules", () =>
 
   test("a piece gets the block public/'s classic scripts get", async () => {
     const eslint = new ESLint({ cwd: ROOT });
-    const configOf = async (file: string) =>
-      (await eslint.calculateConfigForFile(path.join(ROOT, file))) as Linter.Config;
+    const configOf = (file: string) => theLintConfigEslintGivesAFile(eslint, path.join(ROOT, file));
     const classic = await configOf('public/kc-staging-footer.js');
     const options = classic.languageOptions as { sourceType?: string };
     expect(options.sourceType).toBe('script');
