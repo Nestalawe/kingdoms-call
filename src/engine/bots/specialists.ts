@@ -26,6 +26,7 @@ import {
   botTargetDefence,
   botTurnCache,
   botVisibleCharsIn,
+  theCompaniesOfAHostAsTheRealmSeesThem,
 } from './intel.ts';
 import { botIsLoadedFleet } from './war.ts';
 import { whetherTheRealmHoldsTheProvinceAsItsViewShows as itHolds } from './the-world-a-computer-realm-plans-from-kept-as-the-last-turn-ended.ts';
@@ -1652,7 +1653,7 @@ export function botHomeThreat(G: GameState, pi: number) {
         THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.specialistsDefenders.theHexesFromTheCapitalWithinWhichAnEnemyHostIsAHomeThreat
     )
       continue;
-    const f = botForceStrength(e.armies); // his companies stay on the saved game: the view gives a band (B-17bv)
+    const f = botForceStrength(theCompaniesOfAHostAsTheRealmSeesThem(G, pi, e)); // as its report shows them (B-17bv)
     if (!best || f > best.force) best = { force: f, provId: P.id };
   }
   return best;
@@ -1677,9 +1678,10 @@ export function botHostsBesideATargetThatRideToItsDefence(
     if (!K || K.id === fromId || pins.has(K.id)) continue;
     for (const e of botVisibleCharsIn(G, pi, K)) {
       if (e.player !== owner || !theUnitsWithGapsOf(e).length) continue;
-      // a seen host's companies, their force and count, stay on the saved game: the view gives a band (B-17bv)
-      force += botEffForce(G, e, undefined, pi);
-      units += theUnitsWithGapsOf(e).length;
+      // a seen host's companies, their force and count, as the report shows them (B-17bv)
+      const itsCompanies = theCompaniesOfAHostAsTheRealmSeesThem(G, pi, e);
+      force += botEffForce(G, e, itsCompanies, pi);
+      units += itsCompanies.length;
     }
     const r = botRememberedHostAt(G, pi, K.id, owner); // the owner's alone: another realm's host does not ride in
     force += r.strength;
@@ -1736,7 +1738,7 @@ export function botScanTargets(
         e.player !== pi &&
         botRelationRaw(G, pi, e.player) === THE_STATES_TWO_REALMS_STAND_IN.atWar
       )
-        enemyForceInN += botEffForce(G, e, undefined, pi); // his companies stay on the saved game (B-17bv)
+        enemyForceInN += botEffForce(G, e, theCompaniesOfAHostAsTheRealmSeesThem(G, pi, e), pi); // as its report shows (B-17bv)
     }
     if (enemyForceInN > maxThreat) {
       maxThreat = enemyForceInN;

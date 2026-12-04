@@ -1364,8 +1364,8 @@ export function botAtWar(G: GameState, pi: number) {
 // the biggest army stack (unit count) any at-war enemy is currently leading. Used to decide when to
 // go to a war footing and roughly how big an army to build toward.
 export function botMaxEnemyStack(G: GameState, pi: number) {
-  // the biggest host this realm has EYES ON, not the biggest in the world. A seen host's exact size stays on the world:
-  // the view gives a band (B-17bv, KD-620's count).
+  // the biggest host this realm has EYES ON, not the biggest in the world, as its report shows it: where the report
+  // names only a band, the band's reckoning, so the weight is met by band (B-17bv, R-043)
   let mx = 0;
   (asItsGuardReadsIt(G.characters) ?? []).forEach((c) => {
     if (
@@ -1376,7 +1376,7 @@ export function botMaxEnemyStack(G: GameState, pi: number) {
       botRelationRaw(G, pi, c.player) === THE_STATES_TWO_REALMS_STAND_IN.atWar &&
       botSeesChar(G, pi, c)
     ) {
-      const n = (asItsGuardReadsIt(c.armies) ?? []).length;
+      const n = theCompaniesOfAHostAsTheRealmSeesThem(G, pi, c).length;
       if (n > mx) mx = n;
     }
   });
@@ -1721,15 +1721,16 @@ export function botUpdateIntel(G: GameState, pi: number) {
       return;
     }
     if (!botSeesChar(G, pi, e)) return;
-    // a seen rival's companies, their count and strength, stay on the saved game (B-17bv)
+    // B-17bv (R-043): the note keeps his host as the report showed it, the band's reckoning where it named only a band
+    const itsCompanies = theCompaniesOfAHostAsTheRealmSeesThem(G, pi, e);
     const rec = {
       turn,
       provId: e.location,
-      units: (asItsGuardReadsIt(e.armies) ?? []).length,
+      units: itsCompanies.length,
       name: e.name,
       player: e.player,
       isKing: Boolean(asItsGuardReadsIt(e.isKing)),
-      strength: botBattleForce(G, e, null, 'plain', { viewerPi: pi }),
+      strength: botBattleForce(G, e, itsCompanies, 'plain', { viewerPi: pi }),
       skillsKnown: !botSkillsUnknown(G, pi, e),
     };
     if (rec.units) {

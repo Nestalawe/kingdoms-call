@@ -896,7 +896,7 @@ export function runBotPhaseOne(G: GameState, botIdxSet: ReadonlySet<number> | nu
             if (!X || X.id === S.id || X.terrain === 'sea' || theFloodOn(X) || pins.has(X.id)) continue;
             for (const e of botEnemyHostsIn(G, pi, X)) {
               if (X.owner !== e.player) continue; // a rival's holding, on the saved game (B-17cb)
-              const f = botEffForce(G, e, undefined, pi); // his companies stay on the saved game (B-17bv)
+              const f = botEffForce(G, e, theCompaniesOfAHostAsTheRealmSeesThem(G, pi, e), pi); // as its report shows (B-17bv)
               if (!foe || f > foe.f) foe = { X, e, f };
             }
           }

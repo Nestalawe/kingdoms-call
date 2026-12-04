@@ -25,6 +25,7 @@ import { describe, expect, test, vi } from 'vitest';
 import { aStagedTurnOnTheEnginesModules, type World } from '../lib/a-staged-turn-on-the-engines-modules.ts';
 import { timeLimitForTheWork } from '../lib/time-limits.ts';
 import { theWorldsAsEachRealmsReportWasBuilt } from '../lib/the-world-as-a-realms-report-was-built-from-its-spies-and-clairvoyance.ts';
+import { THE_MOST_UNITS_EACH_BAND_OF_AN_ARMYS_SIZE_NAMES } from '../../src/content/the-sight-rules-numbers-an-armys-size-band-spotting-an-enemy-in-an-owned-province-and-a-spys-success.ts';
 import { THE_DIPLOMACY_LADDER } from '../../src/content/the-diplomacy-ladder-a-mutual-treats-step-a-wars-step-the-overtures-kind-and-the-small-games-alliance-limit.ts';
 
 const GAMES = 3;
@@ -249,6 +250,35 @@ const VARIATIONS: readonly AVariation[] = [
       );
       if (!c?.armies) return false;
       c.armies = c.armies.map((a) => ({ ...a, quality: a['quality'] === 'Elite' ? 'Green' : 'Elite' }));
+      return true;
+    },
+  },
+  {
+    // the same host, by his band alone: one company fewer, or one more where he leads the band's least, so his band
+    // stays the one the report names; every company made Elite, so his strength moves too (B-17bv: the notes and the
+    // reads after the estimates)
+    name: 'the number of companies of a host it sees by his band alone, within the band',
+    at: ['plan'],
+    apply: ({ G }, s) => {
+      const c = G.characters.find(
+        (h) =>
+          h.alive &&
+          h.player != null &&
+          h.player !== s.realm &&
+          (h.armies ?? []).length > 0 &&
+          s.heroesItSeesNow.has(h.id) &&
+          !s.heroesItSpiedOn.has(h.id) &&
+          !s.provincesWhereItsReportShowsAHostsCompanies.has(h.location),
+      );
+      const first = c?.armies?.[0];
+      if (!c?.armies || !first) return false;
+      const n = c.armies.length;
+      const B = THE_MOST_UNITS_EACH_BAND_OF_AN_ARMYS_SIZE_NAMES;
+      const theBandsLeast = [1, B.aSmallEscort + 1, B.aModestBand + 1, B.aSizeableHost + 1, B.aLargeHost + 1]
+        .filter((least) => least <= n)
+        .at(-1);
+      const theHost = n === theBandsLeast ? [...c.armies, { ...first }] : c.armies.slice(0, -1);
+      c.armies = theHost.map((a) => ({ ...a, quality: 'Elite' }));
       return true;
     },
   },

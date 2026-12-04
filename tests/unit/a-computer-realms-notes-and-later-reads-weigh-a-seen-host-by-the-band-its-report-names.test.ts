@@ -1,0 +1,123 @@
+// A computer realm's notes on a rival host it saw, and the reads after the estimates, weigh him as its report gave him
+// (B-17bv, R-043, a maintainer's answer of 4 December): where the report names only the size band of his force, the
+// band's reckoning (theCompaniesOfAHostAsTheRealmSeesThem, B-17bu), never his companies as the world holds them. The
+// reads: botUpdateIntel's note (its count and strength, which botRivalPower, botRememberedHostAt, the spies and the
+// mages read back), botMaxEnemyStack, botRivalPower, botRaidTarget, botHomeThreat and the hosts beside a target that
+// ride to its defence. Each case stands a rival host in sight of three Green companies, then of five Elite: the report
+// names the same band for both, so each read gives the same answer; one that differs still counts his companies.
+// Level 1 (unit): the reads called directly on the engine's modules, on the middle of a bot world
+// (tests/lib/the-middle-of-a-bot-world-on-the-engines-modules.ts). Not lower: they read a whole world and the realm's
+// view of it.
+import { describe, expect, test } from 'vitest';
+import { aBotBoard, type BotBoard } from '../lib/the-middle-of-a-bot-world-on-the-engines-modules.ts';
+import { botEnemyIntel, botMaxEnemyStack, botUpdateIntel } from '../../src/engine/bots/strategy.ts';
+import { botRivalPower } from '../../src/engine/bots/war.ts';
+import { botRaidTarget } from '../../src/engine/bots/spellcraft.ts';
+import { botHomeThreat, botHostsBesideATargetThatRideToItsDefence } from '../../src/engine/bots/specialists.ts';
+import { keepTheWorldTheComputerRealmsPlanFrom } from '../../src/engine/bots/the-world-a-computer-realm-plans-from-kept-as-the-last-turn-ended.ts';
+import { playerView } from '../../src/engine/sight/what-each-realm-may-see-of-the-world.ts';
+import { upgradeGameState } from '../../src/engine/saves/upgrade-a-saved-game-and-check-it.ts';
+import type { GameState } from '../../src/schemas/saved-game-state.ts';
+
+const SEED = Number(process.env['KC_SEED']) >>> 0 || 1;
+/** Two hosts the report names alike (a modest band, reckoned at four companies): three Green, five Elite. */
+const TWO_HOSTS_OF_ONE_BAND = [
+  [3, 'Green'],
+  [5, 'Elite'],
+] as const;
+
+/** A board on turn 12: realm 1's host of `troops` companies of `quality` in the middle province, which realm 1 holds,
+ *  realm 0 at war with it and its unarmed hero there (its eyes), the world kept as the last turn ended. */
+function aRivalHostInSight(troops: number, quality: string, more?: (b: BotBoard) => void) {
+  const b = aBotBoard(SEED);
+  b.G.turn = 12;
+  b.own(b.X, 1);
+  b.hero({ player: 0, at: b.X });
+  const rival = b.hero({ player: 1, at: b.X, troops });
+  rival.armies = rival.armies.map((a) => ({ ...a, quality }));
+  b.X.tax = 2; // the board's own worth of the province, the same for both hosts
+  more?.(b);
+  const G: GameState = b.state();
+  upgradeGameState(G);
+  keepTheWorldTheComputerRealmsPlanFrom(G, playerView);
+  return { b, G, rivalId: rival.id };
+}
+/** The read's answer for each of the two hosts of one band. */
+const forBothHosts = <T>(read: (troops: number, quality: string) => T): T[] =>
+  TWO_HOSTS_OF_ONE_BAND.map(([troops, quality]) => read(troops, quality));
+
+describe("a computer realm's notes and later reads weigh a seen host by the band its report names", () => {
+  test("botUpdateIntel's note keeps the band's reckoning and its strength, not his companies", () => {
+    const [small, large] = forBothHosts((troops, quality) => {
+      const { G, rivalId } = aRivalHostInSight(troops, quality);
+      botUpdateIntel(G, 0);
+      const note = botEnemyIntel(G, 0).generals[rivalId];
+      return { units: note?.units, strength: note?.strength };
+    });
+    expect(small?.units).toBe(4);
+    expect(small?.strength).toBeGreaterThan(0);
+    expect(large).toEqual(small);
+  });
+
+  test('botMaxEnemyStack counts a seen host by the band its report names', () => {
+    expect(forBothHosts((troops, quality) => botMaxEnemyStack(aRivalHostInSight(troops, quality).G, 0))).toEqual([
+      4, 4,
+    ]);
+  });
+
+  test('botMaxEnemyStack counts a host on its own land as he is: there the report shows his companies', () => {
+    const { G } = aRivalHostInSight(5, 'Elite', (b) => {
+      b.own(b.X, 0);
+    });
+    expect(botMaxEnemyStack(G, 0)).toBe(5);
+  });
+
+  test("botRivalPower weighs a rival's host in sight by his band", () => {
+    const [small, large] = forBothHosts((troops, quality) => botRivalPower(aRivalHostInSight(troops, quality).G, 0, 1));
+    expect(small).toBeGreaterThan(0);
+    expect(large).toBe(small);
+  });
+
+  test('botRaidTarget values a province by the companies of the host its report shows there', () => {
+    const [small, large] = forBothHosts((troops, quality) => {
+      const { G, b } = aRivalHostInSight(troops, quality);
+      return botRaidTarget(G, 0, G.world.provinces[b.must(b.ring1[0], 'a province beside the middle').id], 3);
+    });
+    expect(small?.P.id).toBeDefined();
+    expect(large?.sc).toBe(small?.sc);
+  });
+
+  test('botHomeThreat weighs a seen host near its capital by his band', () => {
+    const [small, large] = forBothHosts((troops, quality) => {
+      const { G } = aRivalHostInSight(troops, quality, (b) => {
+        const H = b.must(b.ring1[0], 'a province beside the middle');
+        b.own(H, 0);
+        b.must(b.G.players[0], 'realm 0')['homeProvinceId'] = H.id;
+      });
+      return botHomeThreat(G, 0)?.force;
+    });
+    expect(small).toBeGreaterThan(0);
+    expect(large).toBe(small);
+  });
+
+  test('the hosts beside a target that ride to its defence are weighed and counted by their band', () => {
+    const [small, large] = forBothHosts((troops, quality) => {
+      let target = -1;
+      const { G, b } = aRivalHostInSight(troops, quality, (board) => {
+        const N = board.must(board.ring1[0], 'a province beside the middle');
+        board.own(N, 1);
+        target = N.id;
+      });
+      return botHostsBesideATargetThatRideToItsDefence(
+        G,
+        0,
+        b.must(G.world.provinces[target], 'the target'),
+        -1,
+        new Map(),
+      );
+    });
+    expect(small?.units).toBe(4);
+    expect(small?.force).toBeGreaterThan(0);
+    expect(large).toEqual(small);
+  });
+});

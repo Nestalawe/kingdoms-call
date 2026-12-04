@@ -24,6 +24,7 @@ import {
   botTuning,
   botVisibleCharsIn,
   botMapAsKnown,
+  theCompaniesOfAHostAsTheRealmSeesThem,
 } from './intel.ts';
 import { botCanBeatGuardian, botFillOrders, botPathLenAny } from './spellcraft.ts';
 import { THE_WEIGHTS_OF_THE_SEAT_IN_PLAY } from './the-weights-each-bot-realms-seat-plays-read-live-the-newest-when-no-seat-is-set.ts';
@@ -280,11 +281,12 @@ export function botRivalPower(G: GameState, pi: number, j: number) {
   Object.entries(theSightingsIn(I.heroes)).forEach(([k, r]) => {
     if (r?.player === j && turn - r.turn <= thePowers.theMostTurnsAgoARivalsHeroCountsTowardsItsPower) seen.add(k);
   });
-  // a rival host in sight is weighed whole, from the world (B-17bk): the view gives only a band for it (B-17bv)
+  // a rival host in sight, as the report shows it (B-17bv, R-043): the band's reckoning where it names only a band
   theCharactersOf(G).forEach((e) => {
     if (!(e?.alive && e.player === j) || seen.has(String(e.id)) || !botSeesChar(G, pi, e)) return;
     seen.add(String(e.id));
-    if ((asItsGuardReadsIt(e.armies) ?? []).length) field += botBattleForce(G, e, null, 'plain', { viewerPi: pi });
+    const itsCompanies = theCompaniesOfAHostAsTheRealmSeesThem(G, pi, e);
+    if (itsCompanies.length) field += botBattleForce(G, e, itsCompanies, 'plain', { viewerPi: pi });
   });
   let inc = 0,
     land = 0;
@@ -521,8 +523,8 @@ export function botPlanAssaults(G: GameState, pi: number, chars: readonly Charac
   const T = botTuning(G, pi);
   const ASSAULT_MARGIN = T.assaultMargin; // combined edge needed (buffers the unify roll)
   const isPinnedOrNeeded = (c: Character, P: Province) => {
-    // its own land from its view where the turn kept the world (B-17bo); a garrison's companies stay on the saved game,
-    // as do a seen rival host's (B-17bv)
+    // its own land from its view where the turn kept the world (B-17bo); a garrison's companies stay on the saved game;
+    // a seen rival host as the report shows it (B-17bv)
     if (!(itHolds(G, pi, P) && botIsValuable(G, P, pi))) {
       /* not on valuable ground */
     } else {
@@ -548,7 +550,7 @@ export function botPlanAssaults(G: GameState, pi: number, chars: readonly Charac
             e.player !== pi &&
             botRelationRaw(G, pi, e.player) === THE_STATES_TWO_REALMS_STAND_IN.atWar
           )
-            s += botForceStrength(e.armies);
+            s += botForceStrength(theCompaniesOfAHostAsTheRealmSeesThem(G, pi, e));
         });
         if (s > maxAdj) maxAdj = s;
       }

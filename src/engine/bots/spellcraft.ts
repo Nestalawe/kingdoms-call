@@ -26,6 +26,7 @@ import {
   botBelievedOwner,
   botSkillsFor,
   botMapAsKnown,
+  theCompaniesOfAHostAsTheRealmSeesThem,
 } from './intel.ts';
 import { BOT_SCHOOLS } from './schools.ts';
 import {
@@ -201,7 +202,7 @@ export function botCastPlan(
   // fizzling), and a neighbouring province is only a spell target if the realm has at least scouted
   // it — ownership on the border tier is public, the host standing there is not.
   // which heroes it sees: from its view (B-17cn; last turn's Clairvoyance target and its own war of this turn: B-17cd);
-  // their companies stay on the saved game (B-17bv)
+  // their companies as the report shows them (B-17bv)
   const charsIn = (P: Province) => botVisibleCharsIn(G, pi, P);
   // a province of its own as its view shows it where the turn kept the world aside (B-17bm)
   const view = theViewAComputerRealmPlansFrom(G, pi);
@@ -221,9 +222,10 @@ export function botCastPlan(
   const skillTotal = (e: Character) =>
     Object.values(botSkillsFor(G, pi, e)).reduce((a: number, b) => a + (Number(b) || 0), 0);
   // ── OFFENCE: enemies standing WITH the caster ──
+  const theCompaniesItSees = (e: Character) => theCompaniesOfAHostAsTheRealmSeesThem(G, pi, e).length;
   const armyLeader = [...hereEnemies]
-    .filter((e) => theUnitsOf(e).length >= theCasts.theUnitsAnEnemyHeroLeadsFromWhichHeIsTheHostLeaderToCastAStormOn)
-    .sort((a, b) => theUnitsOf(b).length - theUnitsOf(a).length)[0];
+    .filter((e) => theCompaniesItSees(e) >= theCasts.theUnitsAnEnemyHeroLeadsFromWhichHeIsTheHostLeaderToCastAStormOn)
+    .sort((a, b) => theCompaniesItSees(b) - theCompaniesItSees(a))[0];
   if (armyLeader)
     push(
       'psychic',
@@ -449,7 +451,8 @@ export function botRaidTarget(
           (e.isKing
             ? theRaids.theWorthOfAnEnemyKingStandingInAProvinceToRaid
             : theRaids.theWorthOfAnEnemyHeroWhoIsNotAKingStandingInAProvinceToRaid) +
-          theUnitsOf(e).length * theRaids.theWorthEachUnitOfAnEnemyHeroAddsToAProvinceToRaid,
+          theCompaniesOfAHostAsTheRealmSeesThem(G, pi, e).length *
+            theRaids.theWorthEachUnitOfAnEnemyHeroAddsToAProvinceToRaid, // as its report shows them (B-17bv)
         0,
       );
     if (value < theRaids.theLeastWorthOfAProvinceToRaid) return;
