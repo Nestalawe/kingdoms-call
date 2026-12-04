@@ -75,7 +75,6 @@ const theCrossTraining = THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.spellcraftCrossTraining
 const theGuardians = THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.spellcraftGuardians;
 const theFreePhases = THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.spellcraftFreePhases;
 const theSpyTargets = THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.spellcraftSpyTargets;
-const theLairRating = THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.strategyLairRating;
 const thePractice = THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.strategyPractice;
 
 // Its types (plan P1-10b43): each parameter typed as wide as the body's guards, so each guard stays.
@@ -130,14 +129,6 @@ function theSkillsByName(c: Character): Readonly<Partial<Record<string, number |
   const skills: Readonly<Partial<Record<string, number | undefined>>> = { ...asItsGuardReadsIt(c.skills) };
   return skills;
 }
-/** A province's marks the schema lacks: a Flood (sea for the rest of the year) and the turn of its false terrain. */
-function theMarksOn(P: Province): {
-  readonly terrain: string;
-  readonly _flood?: unknown;
-  readonly _illusoryTurn?: unknown;
-} {
-  return P;
-}
 /** An order's target as words (`String`, as before: a plan another pass wrote may hold its target as a number). */
 function theTargetAsWords(o: { readonly target: unknown }): string {
   return String(o.target);
@@ -172,7 +163,7 @@ function theOrderOfThePlan(plan: readonly PhaseOrder[], k: number): PhaseOrder {
 }
 
 // ══ BOT SPELLCRAFT (Sept 2026 self-play batch) ════
-// Replaces the single-cast botActionCast. botCastPlan builds an ORDERED list of action-phase casts
+// botCastPlan builds an ORDERED list of action-phase casts
 // (up to `max`) from a given standing province, honouring the engine's per-school per-turn cap (1
 // at L1-2, 2 at L3, 3 at L4+) and each spell's real range: character spells (Curse, Psychic Blast,
 // Telekinetic Storm, Charm, Oratory, Phantasmal Armies, Resurrect) need the target IN the caster's
@@ -270,13 +261,10 @@ export function botCastPlan(
     const oursThere = (N: Province) =>
       theCharactersOf(G).some((x) => x?.alive && x.player === pi && x.location === N.id && theUnitsOf(x).length > 0);
     const _pins = botPins(G, pi);
-    const fl = withArmies.find(
-      (N) => !theMarksOn(N)._flood && N.id !== choices.siege && !oursThere(N) && !_pins.has(N.id),
-    );
+    const fl = withArmies.find((N) => N.id !== choices.siege && !oursThere(N) && !_pins.has(N.id));
     if (fl) push('elemental', theNameOfTheSpell('flood'), fl.id, 'Cast Flood on ' + fl.name);
   }
-  // the Flood mark is gone by the time the bots plan (B-17bt removes the read)
-  const plagueT = withArmies.find((N) => theMarksOn(N)._flood) ?? withArmies[0];
+  const plagueT = withArmies[0];
   if (plagueT) push('necromancy', theNameOfTheSpell('plague'), plagueT.id, 'Cast Plague on ' + plagueT.name);
   const rich = [...enemyProvs].sort((a, b) => (b.tax || 0) - (a.tax || 0))[0];
   if (rich && (rich.tax || 0) >= theCasts.theTaxFromWhichAnEnemyProvinceIsWorthAnEarthquake)
@@ -310,21 +298,15 @@ export function botCastPlan(
   if (choices.siege != null) {
     const S = G.world.provinces[choices.siege];
     if (S && near.some((N) => N.id === S.id)) {
-      // this turn's Illusory Terrain mark is never set when the bots plan (B-17bt removes the read)
-      if (theMarksOn(S)._illusoryTurn !== G.turn)
-        push('illusory', theNameOfTheSpell('illusory-terrain'), S.id, 'Illusory Terrain over ' + S.name + ' (siege)');
+      push('illusory', theNameOfTheSpell('illusory-terrain'), S.id, 'Illusory Terrain over ' + S.name + ' (siege)');
       push('necromancy', theNameOfTheSpell('plague'), S.id, 'Plague on ' + S.name + ' (siege)');
     }
   }
   // ── DEFENCE: false terrain over an owned province an enemy host stands beside — and (idea 2) over the
   // caster's own ground the moment a hostile host is seen within two hexes (opts.threat) ──
   if (lvl('illusory') >= 1) {
-    // the Illusory Terrain marks below: as the siege's, B-17bt
     const threatened = near
-      .filter(
-        (N) =>
-          itsOwn(N) && N.terrain !== 'sea' && theMarksOn(N)._illusoryTurn !== G.turn && botDefenceNeed(G, N, pi) > 0,
-      )
+      .filter((N) => itsOwn(N) && N.terrain !== 'sea' && botDefenceNeed(G, N, pi) > 0)
       .sort((a, b) => (b.tax || 0) - (a.tax || 0))[0];
     if (threatened)
       push(
@@ -333,7 +315,7 @@ export function botCastPlan(
         threatened.id,
         'Cast Illusory Terrain on ' + threatened.name,
       );
-    else if (choices.threat && itsOwn(prov) && prov.terrain !== 'sea' && theMarksOn(prov)._illusoryTurn !== G.turn)
+    else if (choices.threat && itsOwn(prov) && prov.terrain !== 'sea')
       push(
         'illusory',
         theNameOfTheSpell('illusory-terrain'),
@@ -350,10 +332,7 @@ export function botCastPlan(
   }
   // ── ECONOMY ──
   if (lvl('white') >= 1) {
-    const own = near
-      // this turn's Bless mark: never set when the bots plan (B-17bt)
-      .filter((N) => itsOwn(N) && N._blessedTurn !== G.turn && N.terrain !== 'sea')
-      .sort((a, b) => (b.tax || 0) - (a.tax || 0))[0];
+    const own = near.filter((N) => itsOwn(N) && N.terrain !== 'sea').sort((a, b) => (b.tax || 0) - (a.tax || 0))[0];
     // Sept 2026: a Divine KING's Bless is +100% (a hero's +80%) — a hero standing with his Divine king leaves it to him
     const kingHere =
       !c.isKing &&
@@ -403,11 +382,6 @@ export function botPlannedAttackTarget(G: GameState, l: Character) {
     cur = N;
   }
   return null;
-}
-// Legacy entry point kept for callers that want a single best cast.
-export function botActionCast(G: GameState, c: Character & { readonly player: number }) {
-  const plan = botCastPlan(G, c.player, c, G.world.provinces[c.location], { max: 1 });
-  return plan[0] ?? null;
 }
 // Which schools make a character a RAIDER (offensive action magic worth carrying into enemy land).
 export function botOffensiveMagic(c: Character) {
@@ -963,49 +937,20 @@ export function botTitleFocusSkill(c: Character, titles: readonly string[] | nul
 // LAIR RAIDING. A lair's guardian is a personal-combat monster ({hp, power}); clearing it yields
 // its gold hoard and Monster-Bane merit and toughens the hero — but a hero can DIE, so bots need a
 // real winnability gate (prior sessions staged Search for exactly this reason). botCanBeatGuardian
-// rates the hero (max HP + combat skills) against the guardian (HP + a power-tier surcharge) and
-// demands a clear edge (a weight). This encodes "know the difficulty of lairs" and ties to item 1: as a
-// hero cross- trains up, ever-tougher guardians come within reach. botBeatableLair returns the
-// richest beatable, uncleared, non-ritual lair standing in the hero's own province.
+// asks for the hunting rumour he bought of his odds, in a band at least as good as a weight sets.
+// botBeatableLair returns the richest beatable, uncleared, non-ritual lair standing in the hero's own province.
 export function botCanBeatGuardian(
   c: Character,
   m: ProvinceFeature['monster'] | undefined,
-  G?: GameState | null,
-  pi?: number | null,
-  f?: ProvinceFeature | null,
+  G: GameState,
+  pi: number | null | undefined,
+  f: ProvinceFeature,
 ) {
-  if (!m) return true;
+  if (!m) return true; // no guardian: trivially clearable
   // Sept 2026 (Toby): a lair is entered on a bought rumour rating the hero in a high enough band (a weight), never on
-  // the old skill heuristic alone. Callers passing the feature get the rumour test; the heuristic below stays
-  // only as the pre-filter for whom to send to buy a rumour.
-  if (G && f) {
-    const r = botRumourFor(G, pi, c, f);
-    return Number(r?.band) >= theGuardians.theRumourBandFromWhichAHeroIsTakenToBeatAGuardianOnARumour;
-  } // no guardian → trivially clearable
-  const sk = asItsGuardReadsIt(c.skills) ?? {};
-  // don't send heroes into lairs until they're real fighters: require a level of Melee OR Archery (a weight)
-  // before attempting ANY guardian. (Softer combat-skill≥1 was letting fresh heroes die.)
-  if (
-    (Number(sk.melee) || 0) < theGuardians.theLevelOfMeleeOrArcheryBelowWhichAHeroIsNotRatedAgainstAGuardian &&
-    (Number(sk.archery) || 0) < theGuardians.theLevelOfMeleeOrArcheryBelowWhichAHeroIsNotRatedAgainstAGuardian
-  )
-    return false;
-  const battleMagic = (Number(sk.elemental) || 0) + (Number(sk.necromancy) || 0) + (Number(sk.psychic) || 0); // can also blast the monster in the encounter
-  const POWER: Readonly<Partial<Record<string, number>>> = {
-    '': 0,
-    Weak: 0,
-    Moderate: theGuardians.theRatingAGuardianOfModeratePowerAdds,
-    Powerful: theGuardians.theRatingAGuardianOfPowerfulPowerAdds,
-    Legendary: theGuardians.theRatingAGuardianOfLegendaryPowerAdds,
-  }; // skills on the 1–9 ladder + passives — demand more of a bot hero
-  const monRating = (m.hp || theGuardians.theHitPointsAGuardianOfNoWrittenHitPointsIsRatedAt) + (POWER[m.power] ?? 0);
-  const charRating =
-    c.maxHp +
-    (Number(sk.melee) || 0) * theLairRating.whatEachLevelOfMeleeAddsToAHeroesLairRating +
-    (Number(sk.tactical) || 0) * theLairRating.whatEachLevelOfTacticalAddsToAHeroesLairRating +
-    (Number(sk.archery) || 0) * theLairRating.whatEachLevelOfArcheryAddsToAHeroesLairRating +
-    battleMagic * theLairRating.whatEachLevelOfElementalNecromancyAndPsychicAddsToAHeroesLairRating;
-  return charRating >= monRating * theGuardians.theMarginOfRatingAHeroNeedsOverAGuardian; // conservative — demand a clear edge (deaths are permanent)
+  // a skill heuristic alone.
+  const r = botRumourFor(G, pi, c, f);
+  return Number(r?.band) >= theGuardians.theRumourBandFromWhichAHeroIsTakenToBeatAGuardianOnARumour;
 }
 export function botBeatableLair(G: GameState, c: Character) {
   return botBeatableLairIn(G, c, G.world.provinces[c.location]);

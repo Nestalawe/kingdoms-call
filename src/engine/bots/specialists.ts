@@ -83,7 +83,6 @@ import {
   botBeatableLairIn,
   botCastPlan,
   botCrossTrainSkill,
-  botFillOrders,
   botPathAny,
   botPathLenAny,
   botPlannedAttackTarget,
@@ -436,10 +435,6 @@ export function botSpecialistRoles(
  *  through a wider view of the hero, the schema untouched). */
 function theSecondRoleWritten(c: { _botRole2?: string | null | undefined }, role: string | null): void {
   c._botRole2 = role;
-}
-export function botSpecialistOf(G: GameState, pi: number, c: Character) {
-  const s = botSpecialistRoles(G, pi);
-  return s.byId[c.id] ?? null;
 }
 // TRAINING RENDEZVOUS — walk to the capital (through any land; unarmed) and practise `skill`.
 export function botTrainOrders(
@@ -1007,21 +1002,6 @@ function theLairAt(X: Province, li: number): ProvinceFeature {
   const f = X.features[li];
   if (f === undefined) throw new TypeError("Cannot read properties of undefined (reading 'monster')");
   return f;
-}
-export function botLairOrders(G: GameState, pi: number, c: Character, pre: readonly AnOrderAsThePassesReadIt[]) {
-  const P = G.world.provinces[c.location];
-  const theProvincesAway =
-    THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.specialistsUnarmedFighters.theProvincesAwayAnUnarmedFighterLooksForALair;
-  const t = botLairTarget(G, pi, c, theProvincesAway);
-  if (!t) return null;
-  const path = t.d > 0 ? (botPathDirs(G, pi, P, t.X.id, theProvincesAway, true) ?? []) : [];
-  if (t.d > 0 && path.length !== t.d) return null;
-  if (pre.length + path.length >= THE_ORDERS_A_HERO_GIVES_IN_A_SEASON) return null;
-  const mv = [
-    ...path.map((d) => aMoveOrderOnThePath(d, 'Seek the lair in ' + t.X.name)),
-    { action: 'search', target: String(t.li), extra: '', desc: 'Search Lair', prov: t.X.id },
-  ];
-  return botFillOrders(G, pi, c, pre, mv);
 }
 // ROLE WORK — the orders a role does when it has real work this year, or null (2026-09-26, Toby: primary role,
 // then the SECONDARY role, then the primary's training — nobody trains while another craft has work to do).

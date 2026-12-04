@@ -727,12 +727,12 @@ export function runBotPhaseOne(G: GameState, botIdxSet: ReadonlySet<number> | nu
           // another's holding stays on the saved game (B-17cb)
           const enemyThere = (N.owner != null && N.owner !== pi) || botEnemyHostsIn(G, pi, N).length;
           if (!enemyThere) return;
-          const softeners: readonly (readonly ['illusory' | 'necromancy', string, boolean])[] = [
-            ['illusory', theNameOfTheSpell('illusory-terrain'), N._illusoryTerrain?.appliedTurn === G.turn],
-            ['necromancy', theNameOfTheSpell('plague'), N._plaguedTurn === G.turn],
+          const softeners: readonly (readonly ['illusory' | 'necromancy', string])[] = [
+            ['illusory', theNameOfTheSpell('illusory-terrain')],
+            ['necromancy', theNameOfTheSpell('plague')],
           ];
-          softeners.forEach(([school, spell, done]) => {
-            if (done || softened.has(spell + ':' + N.id)) return;
+          softeners.forEach(([school, spell]) => {
+            if (softened.has(spell + ':' + N.id)) return;
             const k = mine.find((m) => {
               const P = G.world.provinces[m.location];
               if (!P || !botAdj(G, P, N)) return false;

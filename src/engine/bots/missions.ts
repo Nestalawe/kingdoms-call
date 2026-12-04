@@ -598,7 +598,6 @@ export function botRitePre(
     !fightAhead
   )
     return null;
-  if (P._riteTurn === G.turn) return null; // a mark of the turn being played, never set when the bots plan (B-17bt)
   const features: readonly (ProvinceFeature | null | undefined)[] = asItsGuardReadsIt(P.features) ?? [];
   // its own ground from its view (B-17br); the wild kinds where he stands are in sight, so the view would agree: not
   // moved in this row
@@ -1704,8 +1703,7 @@ export function botMasteryPre(
           shown?.terrain === 'sea' &&
           holder != null &&
           holder !== pi &&
-          botRelationRaw(G, pi, holder) === THE_STATES_TWO_REALMS_STAND_IN.atWar &&
-          N._blockadeTurn !== G.turn // a mark of the turn being played, never set when the bots plan (B-17bt)
+          botRelationRaw(G, pi, holder) === THE_STATES_TWO_REALMS_STAND_IN.atWar
         );
       })
       .sort((a, b) => (b.tax || 0) - (a.tax || 0))[0]; // the waters' live tax (B-17cb)

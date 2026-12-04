@@ -245,7 +245,6 @@ const THE_ENGINES_FUNCTIONS_CALLED_BY_NAME = {
   botDefenderPost: theBotsSpecialists.botDefenderPost,
   botDistantStrike: theBotsSpecialists.botDistantStrike,
   botHomeThreat: theBotsSpecialists.botHomeThreat,
-  botLairOrders: theBotsSpecialists.botLairOrders,
   botLairTarget: theBotsSpecialists.botLairTarget,
   botMageOrders: theBotsSpecialists.botMageOrders,
   botRoamOrders: theBotsSpecialists.botRoamOrders,
@@ -255,13 +254,11 @@ const THE_ENGINES_FUNCTIONS_CALLED_BY_NAME = {
   botScanTargets: theBotsSpecialists.botScanTargets,
   botScholarOrders: theBotsSpecialists.botScholarOrders,
   botScoutTarget: theBotsSpecialists.botScoutTarget,
-  botSpecialistOf: theBotsSpecialists.botSpecialistOf,
   botSpecialistRoles: theBotsSpecialists.botSpecialistRoles,
   botSpyOrders: theBotsSpecialists.botSpyOrders,
   botStealTarget: theBotsSpecialists.botStealTarget,
   botThiefOrders: theBotsSpecialists.botThiefOrders,
   botTrainOrders: theBotsSpecialists.botTrainOrders,
-  botActionCast: theBotsSpellcraft.botActionCast,
   botBeatableLair: theBotsSpellcraft.botBeatableLair,
   botBeatableLairIn: theBotsSpellcraft.botBeatableLairIn,
   botCanBeatGuardian: theBotsSpellcraft.botCanBeatGuardian,
@@ -2774,19 +2771,6 @@ describe('The spellcraft on what no matrix game hands it (P1-10b43)', () => {
         }
       }),
     );
-  test('a single best cast, read by no pass: the first of the plan, or none for a hero of no magic', () => {
-    const { b } = fresh(() => ({ bots: [1] }));
-    const mage = standAHero(b, { player: 1, at: b.X, skills: { psychic: 2 } });
-    const plain = standAHero(b, { player: 1, at: b.X, skills: { melee: 1 } });
-    standAHero(b, { player: 0, at: b.X, troops: 3 });
-    standAHero(b, { player: 0, at: b.X, skills: { melee: NaN } });
-    delete (standAHero(b, { player: 0, at: b.X }) as unknown as Raw)['skills'];
-    const cast = (c: Character) => {
-      const o = fn('botActionCast')(b.G, c) as Raw | null;
-      return o === null ? null : `${String(o['action'])}|${String(o['desc'])}`.replace(/\d{4}/g, '#');
-    };
-    expect(results([() => cast(mage), () => cast(plain)])).toBe('["cast_spell|Cast Telekinetic Storm on Hero #",null]');
-  });
   test("the titles a realm with no standings chases: by its own heroes' skills alone, each school, weapon and craft counted", () => {
     const skills = [
       { white: 3 },
@@ -2851,23 +2835,11 @@ describe('The spellcraft on what no matrix game hands it (P1-10b43)', () => {
           ]),
         () => fn('botTitleFocusSkill')({ skills: { white: 1, illusory: 3 } }, ['arch']),
         at({}, null),
-        at({ maxHp: 99 }, { hp: 1 }),
-        at({ skills: { melee: 2 }, maxHp: 99 }, { hp: 1 }),
         at({ id: 1 }, { hp: 10, power: 'Weak' }, G, null, { _rumourOdds: { null: { charId: 1, turn: 3, band: 200 } } }),
         at({ id: 1 }, { hp: 10, power: 'Weak' }, G, 0, { _rumourOdds: { 0: { charId: 1, turn: 3, band: 101 } } }),
         at({ id: 1 }, { hp: 10, power: 'Weak' }, G, 0, { _rumourOdds: { 0: { charId: 1, turn: 3, band: 100 } } }),
-        at({ skills: { melee: 2, archery: 2 }, maxHp: 99 }, { hp: 1 }),
-        at({ skills: { archery: 3 }, maxHp: 99 }, { hp: 1 }),
-        at({ skills: { melee: 3 }, maxHp: 20 }, { hp: 0, power: 'Strange' }),
-        at({ skills: { melee: 3 }, maxHp: 20 }, { hp: 25, power: '' }),
-        at({ skills: { melee: 3 }, maxHp: 15 }, { hp: 0, power: 'Moderate' }),
-        at({ skills: { melee: 3, tactical: 1, archery: 1, elemental: 1 }, maxHp: 21 }, { hp: 20, power: 'Moderate' }),
-        at({ skills: { melee: 3, tactical: 1, archery: 1, elemental: 1 }, maxHp: 20 }, { hp: 20, power: 'Moderate' }),
-        at({ skills: { melee: 3, necromancy: 1, psychic: 1 }, maxHp: 20 }, { hp: 20, power: 'Moderate' }),
       ]),
-    ).toBe(
-      '[0,3,20,35,4,null,"sage","illusory",true,false,false,true,true,false,false,true,true,true,true,true,false,false]',
-    );
+    ).toBe('[0,3,20,35,4,null,"sage","illusory",true,true,true,false]');
   });
   test('a lair to raid: none for no province or none listed; a gap, a guardian of no power and one of a power no table names', () => {
     const G = aWorld({ characters: [] });
@@ -4105,12 +4077,11 @@ describe('The specialists on what no matrix game hands them (P1-10b46)', () => {
           (world as Record<string, unknown>)['characters'] = [];
           return fn('botSpecialistRoles')(world, 0);
         },
-        () => fn('botSpecialistOf')(G([hero({ isKing: true })]), 0, hero({ id: 9 })),
         () => fn('botSpecialistRoles')(aWorld({ characters: [hero()], world: { cols: 3 } }), 0),
         () => fn('botSpecialistRoles')(G([hero({ isKing: true }), hero({ id: 2, _botRole: 'spy' })]), 0, new Set([2])),
       ]),
     ).toBe(
-      '[{"byId":{"2":"slayer","3":"scholar"},"want":{"slayer":2,"scout":1,"scholar":2,"spy":2,"thief":1,"mage":1},"filled":{"slayer":1,"scholar":1}},[{"id":1,"name":"Wren","player":0,"alive":true,"location":0,"maxHp":20,"skills":{},"_botRole2":"slayer"},{"id":2,"name":"Tamsin","player":0,"alive":true,"location":0,"maxHp":20,"skills":{"sage":3},"encounterPlan":{"tactics":[],"_botTactics":false},"_botRole2":"scholar","_botRole":"slayer"},{"id":3,"name":"Odo","player":0,"alive":true,"location":0,"maxHp":20,"skills":{"thief":4},"_botRole":"scholar","_botRole2":"thief"}],{"byId":{"2":"slayer","3":"scholar"},"want":{"slayer":2,"scout":1,"scholar":2,"spy":2,"thief":1,"mage":1},"filled":{"slayer":1,"scholar":1}},null,{"byId":{},"want":{"slayer":2,"scout":0,"scholar":1,"spy":2,"thief":1,"mage":1},"filled":{}},{"byId":{},"want":{"slayer":2,"scout":1,"scholar":1,"spy":2,"thief":1,"mage":1},"filled":{}}]',
+      '[{"byId":{"2":"slayer","3":"scholar"},"want":{"slayer":2,"scout":1,"scholar":2,"spy":2,"thief":1,"mage":1},"filled":{"slayer":1,"scholar":1}},[{"id":1,"name":"Wren","player":0,"alive":true,"location":0,"maxHp":20,"skills":{},"_botRole2":"slayer"},{"id":2,"name":"Tamsin","player":0,"alive":true,"location":0,"maxHp":20,"skills":{"sage":3},"encounterPlan":{"tactics":[],"_botTactics":false},"_botRole2":"scholar","_botRole":"slayer"},{"id":3,"name":"Odo","player":0,"alive":true,"location":0,"maxHp":20,"skills":{"thief":4},"_botRole":"scholar","_botRole2":"thief"}],{"byId":{"2":"slayer","3":"scholar"},"want":{"slayer":2,"scout":1,"scholar":2,"spy":2,"thief":1,"mage":1},"filled":{"slayer":1,"scholar":1}},{"byId":{},"want":{"slayer":2,"scout":0,"scholar":1,"spy":2,"thief":1,"mage":1},"filled":{}},{"byId":{},"want":{"slayer":2,"scout":1,"scholar":1,"spy":2,"thief":1,"mage":1},"filled":{}}]',
     );
   });
   test('the training: a skill of no label, no reason given, a scholar whose king is out of reach', () => {
@@ -4280,13 +4251,11 @@ describe('The specialists on what no matrix game hands them (P1-10b46)', () => {
       results([
         () => fn('botLairTarget')(G, 0, slayer, 4),
         () => fn('botLairTarget')(G, 0, slayer, 0),
-        () => fn('botLairOrders')(G, 0, slayer, []),
-        () => fn('botLairOrders')(G, 0, slayer, [null, null, null, null, null]),
         () => fn('botLairTarget')(rivals, 0, slayer, 4),
         () => fn('botLairTarget')({ ...G, relations: { '0-1': 'allied' } }, 0, slayer, 0),
       ]),
     ).toBe(
-      '[{"X":{"id":1,"row":0,"col":1,"owner":null,"terrain":"plains","name":"Hold1","tax":1,"features":[null,{"name":"Den","monster":null,"discovered":true,"cleared":false}]},"li":1,"d":1,"sc":-2},null,[{"action":"move","target":"dir:E","extra":"","desc":"Seek the lair in Hold1"},{"action":"search","target":"1","extra":"","desc":"Search Lair","prov":1},{"action":"practice","target":"tactical","extra":"","desc":"Practice Tactical"},{"action":"practice","target":"tactical","extra":"","desc":"Practice Tactical"},{"action":"practice","target":"tactical","extra":"","desc":"Practice Tactical"}],null,null,null]',
+      '[{"X":{"id":1,"row":0,"col":1,"owner":null,"terrain":"plains","name":"Hold1","tax":1,"features":[null,{"name":"Den","monster":null,"discovered":true,"cleared":false}]},"li":1,"d":1,"sc":-2},null,null,null]',
     );
   });
   test('the mage: no school yet, a general reported off the map or at no turn, a blessing on ground of no tax', () => {

@@ -296,7 +296,7 @@ export const THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION = {
     theLevelOfMeleeOrArcheryFromWhichASlayerIsReady: 3,
   },
   /** Where a mage walks to cast and what draws him there (botMageOrders, bots/specialists.ts). */
-  /** Which lair an unarmed fighter goes to, and how far (botLairTarget, botLairOrders, bots/specialists.ts: called only by the plan's tests today). */
+  /** Which lair an unarmed fighter goes to, and how far (botLairTarget, bots/specialists.ts: called only by the plan's tests today; the reach is read by nothing). */
   specialistsUnarmedFighters: {
     theWorthOfEachRankOfAGuardianToALairTarget: 2,
     whatEachStepAwayTakesOffALairTarget: 2,

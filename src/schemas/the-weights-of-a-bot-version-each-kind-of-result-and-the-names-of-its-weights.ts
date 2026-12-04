@@ -530,7 +530,7 @@ const TheWeightsOfAMagesWorkSchema = z.object({
   theMostCastsAMageGivesToBlessAProvince: z.number(),
 });
 
-/** Which lair an unarmed fighter goes to, and how far (botLairTarget, botLairOrders, bots/specialists.ts: called only by the plan's tests today). */
+/** Which lair an unarmed fighter goes to, and how far (botLairTarget, bots/specialists.ts: called only by the plan's tests today; the reach is read by nothing). */
 const TheWeightsOfAnUnarmedFightersLairSchema = z.object({
   /** Each rank of a guardian's power adds this to the worth of its lair as a target for an unarmed fighter. */
   theWorthOfEachRankOfAGuardianToALairTarget: z.number(),
