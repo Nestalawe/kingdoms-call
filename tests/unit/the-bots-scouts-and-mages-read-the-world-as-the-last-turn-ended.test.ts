@@ -9,7 +9,13 @@
 // view of it.
 import { describe, expect, test } from 'vitest';
 import { aBotBoard } from '../lib/the-middle-of-a-bot-world-on-the-engines-modules.ts';
-import { botCloakPre, botScoutTarget, botTrainOrders } from '../../src/engine/bots/specialists.ts';
+import {
+  botCloakPre,
+  botRoleWork,
+  botScoutTarget,
+  botSpecialistRoles,
+  botTrainOrders,
+} from '../../src/engine/bots/specialists.ts';
 import { keepTheWorldTheComputerRealmsPlanFrom } from '../../src/engine/bots/the-world-a-computer-realm-plans-from-kept-as-the-last-turn-ended.ts';
 import { playerView } from '../../src/engine/sight/what-each-realm-may-see-of-the-world.ts';
 import { upgradeGameState } from '../../src/engine/saves/upgrade-a-saved-game-and-check-it.ts';
@@ -88,5 +94,54 @@ describe("the specialists' helpers read a computer realm's own land from the wor
       orders.filter((o) => o?.action === 'move'),
       'no walk home',
     ).toEqual([]);
+  });
+
+  test('the court wants a scout while its view shows land of its own still unmapped', () => {
+    const b = aBotBoard(SEED);
+    b.G.turn = 12;
+    b.G.world.provinces
+      .filter((p) => p.owner === 0)
+      .forEach((p) => {
+        b.own(p, null);
+      });
+    const ours = b.must(b.ring1[0], 'a province beside the middle');
+    b.X['exploredBy'] = { 0: 100 }; // the middle mapped
+    ours['exploredBy'] = {}; // the one beside it not
+    b.own(b.X, 0);
+    b.own(ours, 0);
+    b.hero({ player: 0, at: b.X });
+    const G = b.state();
+    upgradeGameState(G);
+    keepTheWorldTheComputerRealmsPlanFrom(G, playerView);
+    b.own(b.must(G.world.provinces[ours.id], 'the province beside'), null); // lost after the last turn ended
+    const court = botSpecialistRoles(G, 0);
+    expect(court.want['scout'], 'a scout wanted for the unmapped province').toBeGreaterThan(0);
+  });
+
+  test('a master scout charts the unmapped province beside him that its view shows as its own', () => {
+    const b = aBotBoard(SEED);
+    b.G.turn = 12;
+    const ours = b.must(b.ring1[0], 'a province beside the middle');
+    b.ring1.forEach((p) => {
+      b.own(p, 1); // the rest of the ring a rival's
+    });
+    b.X['exploredBy'] = { 0: 100 }; // the middle mapped
+    ours['exploredBy'] = {};
+    b.own(b.X, 0);
+    b.own(ours, 0);
+    const him = b.hero({ player: 0, at: b.X, skills: { explorer: 7, march: 1 } });
+    const G = b.state();
+    upgradeGameState(G);
+    keepTheWorldTheComputerRealmsPlanFrom(G, playerView);
+    b.own(b.must(G.world.provinces[ours.id], 'the province beside'), 1); // taken by the rival after the last turn ended
+    const hero = b.must(
+      G.characters.find((c) => c.id === him.id),
+      'the scout',
+    );
+    const orders = botRoleWork(G, 0, hero, [], 'scout', null) ?? [];
+    expect(
+      orders.some((o) => o?.action === 'chart_unknown' && o.target === String(ours.id)),
+      'he charts the province its view shows as its own',
+    ).toBe(true);
   });
 });
