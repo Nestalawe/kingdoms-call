@@ -21,7 +21,7 @@ fault, for changed lines that no matrix game runs.
 
 | Id | What | Impact | Outcome | Size | Maintainer ✓ | Status | PR | Why here |
 |---|---|---|---|---|---|---|---|---|
-| B-17br | `missions.ts`, first half, switched to the view: each alignment's own orders, items, consecrating, rites, infiltrating. After B-17bq. Also: unit cases for four of B-17bp's moved checks no case guards yet (`botMageOrders`' cloak before a hex, necromancer, White mage and its neighbours) | The maintainers: no game changes | The ground for the redesign | Medium | – | ⬜ | | The move, in order |
+| B-17br | `missions.ts`, first half, switched to the view: each alignment's own orders, items, consecrating, rites, infiltrating. After B-17bq | The maintainers: no game changes | The ground for the redesign | Medium | – | ⬜ | | The move, in order |
 | B-17bs | `missions.ts`, second half: lair raids, strikes by sea and by air, masteries, stances in a duel, picking things up. After B-17br | The maintainers: no game changes | The ground for the redesign | Medium | – | ⬜ | | The move, in order |
 | B-17bt | Removes the uncalled code and the turn marks that never match at planning time: KD-621, and the unreached branch of KD-620, with the unit tests that call them. Proof: tier 0, the compiler, knip. After B-17bs | The maintainers: less code to keep | The ground for the redesign | Small | – | ⬜ | | Closes the move |
 
