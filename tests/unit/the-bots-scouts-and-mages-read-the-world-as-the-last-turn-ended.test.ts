@@ -164,9 +164,7 @@ describe("the specialists' helpers read a computer realm's own land from the wor
     });
     const rich = b.must(b.ring2[0], 'a province two away');
     rich.tax = 1000;
-    b.X['_blessedTurn'] = 12; // where he stands already blessed this turn, so he has nothing to cast there
-    b.own(b.X, 0);
-    b.own(rich, 0);
+    b.own(rich, 0); // he stands on ground no realm holds, with none of his realm's beside him: nothing to bless there
     const him = b.hero({ player: 0, at: b.X, skills: { white: 1, march: 1 } });
     const G = keptThen(b);
     b.own(b.must(G.world.provinces[rich.id], 'the rich province'), null); // lost after the last turn ended
