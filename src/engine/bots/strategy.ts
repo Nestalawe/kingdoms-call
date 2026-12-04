@@ -138,6 +138,7 @@ export function botPassable(G: GameState, pi: number | null, N: Province | null 
   );
 }
 export function botHomeId(G: GameState, pi: number) {
+  // its own land on the saved game: working out its view here first changes play (KD-630)
   const home = G.players[pi]?.homeProvinceId;
   const h = G.world.provinces[home ?? -1]; // a realm of no home reads no province, as `provinces[undefined]` did
   if (h?.owner === pi) return h.id;
@@ -195,6 +196,7 @@ export function botFleetOnly(armies: readonly (Army | null | undefined)[] | null
   return armies.length > 0 && armies.every((a) => a && BOT_SEA_ALL.has(a.type));
 }
 export function botEmpireDiameter(G: GameState, pi: number) {
+  // its own land on the saved game: working out its view here first changes play (KD-630)
   const own = (asItsGuardReadsIt(G.world.provinces) ?? []).filter(
     (p) => asItsGuardReadsIt(p) && p.owner === pi && p.terrain !== 'sea',
   );
@@ -291,6 +293,7 @@ export function botRoles(G: GameState, pi: number): ABotRealmsRoles {
   // whoever is left; the admiral and the flying general are therefore only wanted once the court has
   // enough non-king heroes (the general's slot may be the king's), and defenders only from the heroes left
   // after those. The one exception: a realm whose land frontier is spent wants its admiral at any size.
+  // its own land on the saved game: working out its view here first changes play (KD-630)
   const _landSpent = !(asItsGuardReadsIt(G.world.provinces) ?? []).some(
     (p) => asItsGuardReadsIt(p) && p.owner === pi && p.terrain !== 'sea' && botIsEdge(G, pi, p),
   ); // no owned land borders unowned or enemy land
@@ -606,6 +609,7 @@ export function botUnderAttack(G: GameState, pi: number) {
     if (!botSeesChar(G, pi, e)) return false;
     const P = G.world.provinces[e.location];
     if (!P) return false;
+    // its own land on the saved game: working out its view here first changes play (KD-630)
     if (P.owner === pi) return true;
     for (let i = 0; i < 6; i++) {
       const N = botNeighbourProv(G, P, i);
@@ -615,6 +619,7 @@ export function botUnderAttack(G: GameState, pi: number) {
   });
 }
 export function botGarrisonTarget(G: GameState, prov: Province | null | undefined, pi: number) {
+  // its own land on the saved game: working out its view here first changes play (KD-630)
   if (prov?.owner !== pi || prov.terrain === 'sea') return 0;
   // Sept 2026 (Toby): garrisons only in Prosperous/Rich land (the capital always), never
   // more than a few per province. Defence proper is the DEFENDER heroes (botRoles / botDefenderOrders).
@@ -1761,6 +1766,7 @@ export const BOT_LAIR_GO_BAND_HI = (): number =>
     THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.lair.theRiseInHisRatingAfterWhichAHeroAsksALairsRumourAgain; // 2026-09-29 (Toby, study C4): re-ask once his rating has risen enough
 // Admirals and flying generals (bots/missions.ts's NAVAL DOCTRINE and FLYING GENERAL).
 export function botCoastalPorts(G: GameState, pi: number) {
+  // its own land on the saved game: working out its view here first changes play (KD-630)
   return (asItsGuardReadsIt(G.world.provinces) ?? []).filter(
     (p) => asItsGuardReadsIt(p) && p.owner === pi && p.terrain !== 'sea' && botCoastalFleetType(p),
   );
@@ -1773,7 +1779,7 @@ export function botSeaWorthTaking(G: GameState, pi: number) {
     for (let i = 0; i < 6; i++) {
       const N = botNeighbourProv(G, p, i);
       if (N?.terrain !== 'sea') continue;
-      if (N.owner == null || N.owner !== pi) return true;
+      if (N.owner == null || N.owner !== pi) return true; // its own water on the saved game (KD-630)
     }
     return botNavalEnemyCoast(G, p, pi);
   });
@@ -1782,6 +1788,7 @@ export function botFlyerType(prov: Province | null | undefined) {
   return ((prov?.armyTypes ?? []).find((t) => BOT_FLYING_TYPES.has(t)) ?? '') || null;
 }
 export function botFlyerPorts(G: GameState, pi: number) {
+  // its own land on the saved game: working out its view here first changes play (KD-630)
   return (asItsGuardReadsIt(G.world.provinces) ?? []).filter(
     (p) => asItsGuardReadsIt(p) && p.owner === pi && p.terrain !== 'sea' && botFlyerType(p),
   );
