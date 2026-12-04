@@ -20,4 +20,4 @@ What its seat knows when it plans (a maintainer's answers of 2026-12-04; BOT-V1'
   bots, ideally, to remember as a player can, who may reread every old report; that waits on what the state it implies
   would cost.
 
-**Note:** The test's known list is empty: rows B-17g to k each fixed their read, the last being B-17h2. Reads the test doesn't vary stay open as known defects in the bots' files ([part 1](../backlog/known-defects-the-bots.md), [part 2](../backlog/known-defects-the-bots-part-2.md), [part 3](../backlog/known-defects-the-bots-part-3.md)), among them KD-565. The rest, and the row that fixes each, are listed in [BOT-V1's rows](../backlog/the-b-17-group-bot-v1-a-computer-realm-plans-from-its-realms-view.md).
+**Note:** The test's known list is empty: rows B-17g to k each fixed their read, the last being B-17h2. Reads the test doesn't vary stay open as known defects in [the bots' known defects](../backlog/known-defects-the-bots.md) and the sweeps' files, among them KD-565. The rest, and the row that fixes each, are listed in [BOT-V1's rows](../backlog/the-b-17-group-bot-v1-a-computer-realm-plans-from-its-realms-view.md).
