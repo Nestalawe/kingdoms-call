@@ -20,6 +20,7 @@ import {
   botTurnCache,
   botVisibleCharsIn,
   botMapAsKnown,
+  theCompaniesOfAHostAsTheRealmSeesThem,
 } from './intel.ts';
 import {
   BOT_P1,
@@ -47,6 +48,7 @@ import type { PhaseOrder } from '../../schemas/orders-a-realm-submits.ts';
 import type { ABotRealmsLedger } from './intel.ts';
 import type { Army, Character, GameState, Province } from '../../schemas/saved-game-state.ts';
 import { aPaddingOrder } from './the-bots-record-of-their-choices-per-realm-per-turn-kept-outside-the-save.ts';
+import { whetherTheRealmHoldsTheProvinceAsItsViewShows } from './the-world-a-computer-realm-plans-from-kept-as-the-last-turn-ended.ts';
 import {
   THE_WEIGHTS_OF_THE_SEAT_IN_PLAY,
   eachBotRealmPlansInItsSeat,
@@ -64,7 +66,8 @@ type AnOrderAsThePassReadsIt = PhaseOrder | null | undefined;
 type TheTurnsOrdersAsThePassHoldsThem = Partial<Record<string, AnOrderAsThePassReadsIt[]>>;
 /** A unit as the pass reads it: a summoned one is `_temporary` (a mark the schema lacks). */
 type AUnitAsThePassReadsIt = Army & { readonly _temporary?: boolean };
-/** A province's flood (a mark the schema lacks): a Flooded province is sea for the rest of the year. */
+/** A province's flood (a mark the schema lacks), read on the saved game: the turn's end lifts every Flood before the
+ *  bots plan, so it is never there when they read it (KD-632). */
 function theFloodOn(P: { readonly terrain: string; readonly _flood?: unknown }): boolean {
   return Boolean(P._flood);
 }
@@ -184,20 +187,23 @@ export function botPins(G: GameState, pi: number) {
   if (!casters.length) return pins;
   const hosts = mine.filter((c) => theUnitsOf(c).length);
   const cands: { X: Province; s: number }[] = [];
+  // its own land from its view where the turn kept the world (B-17bn); a seen host as its report shows it (B-17bu); a
+  // province's true land stays on the saved game, which the view gives as an illusion shows it (P1-23i)
+  const itHolds = (P: Province): boolean => whetherTheRealmHoldsTheProvinceAsItsViewShows(G, pi, P);
   (asItsGuardReadsIt(G.world.provinces) ?? []).forEach((X) => {
-    if (!asItsGuardReadsIt(X) || X.terrain === 'sea' || theFloodOn(X) || X.owner === pi || !botSees(G, pi, X.id))
-      return;
+    if (!asItsGuardReadsIt(X) || X.terrain === 'sea' || theFloodOn(X) || itHolds(X) || !botSees(G, pi, X.id)) return;
     const foes = botEnemyHostsIn(G, pi, X);
     if (!foes.length) return;
     if (hosts.some((h) => h.location === X.id)) return;
-    const s = foes.reduce((t, e) => t + botForceStrength(e.armies), 0);
+    const s = foes.reduce((t, e) => t + botForceStrength(theCompaniesOfAHostAsTheRealmSeesThem(G, pi, e)), 0);
     let border = false,
       best = 0;
     for (let i = 0; i < 6; i++) {
       const K = botNeighbourProv(G, X, i);
       if (!K) continue;
-      if (K.owner === pi) border = true;
-      let f = K.owner === pi ? botForceStrength(K.garrisonArmies) : 0;
+      const itsOwn = itHolds(K);
+      if (itsOwn) border = true;
+      let f = itsOwn ? botForceStrength(K.garrisonArmies) : 0;
       hosts.forEach((h) => {
         if (h.location === K.id) f += botForceStrength(h.armies);
       });
@@ -255,11 +261,14 @@ export function botPutSpring(o: AnOrderAsThePassReadsIt[], order: PhaseOrder) {
   return false;
 }
 export function botSafeStep(G: GameState, pi: number, P: Province, awayFrom: Province | null) {
+  // a neighbour's true land stays on the saved game: the view gives it as an illusion shows it (P1-23i)
   let best: { N: Province; i: number; sc: number } | null = null;
   for (let i = 0; i < 6; i++) {
     const N = botNeighbourProv(G, P, i);
     if (!N || N.terrain === 'sea' || theFloodOn(N)) continue;
-    const own = N.owner === pi,
+    // its own land from its view where the turn kept the world (B-17bn); an ally's holding stays on the saved game, as
+    // the view gives a holder beside only its own hero from memory (B-17cb)
+    const own = whetherTheRealmHoldsTheProvinceAsItsViewShows(G, pi, N),
       ally = N.owner != null && botRelationRaw(G, pi, N.owner) === THE_STATES_TWO_REALMS_STAND_IN.allied;
     if (!own && !ally) continue;
     if (botEnemyHostsIn(G, pi, N).length) continue;
@@ -301,7 +310,8 @@ export function botGarrisonLevy(
   P: Province,
   L: ABotRealmsLedger,
 ): PhaseOrder | null {
-  if (P.owner !== pi || !(asItsGuardReadsIt(P.armyTypes) ?? []).length) return null;
+  if (!whetherTheRealmHoldsTheProvinceAsItsViewShows(G, pi, P) || !(asItsGuardReadsIt(P.armyTypes) ?? []).length)
+    return null;
   return botUnderTheEmergencyLevy(L, () => {
     const toks = botFieldRecruitTokens(G, pi, c, P, L).filter((t) => !BOT_SEA_ALL.has(t.split('|')[0] ?? ''));
     const ro = botRecruitOrder(toks, null);
@@ -333,7 +343,11 @@ export function runBotPhaseOne(G: GameState, botIdxSet: ReadonlySet<number> | nu
     const pins = botPins(G, pi),
       pinCasters = new Set(pins.values());
     const spring = new Set<number>(); // characters whose plans this pass rewrote outright
-    const valuable = (P: Province) => P.owner === pi && botIsValuable(G, P, pi);
+    // its own land from its view where the turn kept the world (B-17bn); a rival's holding stays on the saved game, as
+    // the view gives a holder beside only its own hero from memory (B-17cb); so does a province's true land in the
+    // muster's and Spring's steps, which the view gives as an illusion shows it (P1-23i)
+    const itHolds = (P: Province | null | undefined) => whetherTheRealmHoldsTheProvinceAsItsViewShows(G, pi, P);
+    const valuable = (P: Province) => itHolds(P) && botIsValuable(G, P, pi);
     const hold = (d?: string): PhaseOrder => ({ action: 'defend', target: '', extra: '', desc: (d ?? '') || 'Hold' });
     /** A plain hold, a hero's free phase padded (marked in the bots' record of their choices). */
     const aPaddingHold = () => aPaddingOrder(G, 'hold', hold());
@@ -349,6 +363,7 @@ export function runBotPhaseOne(G: GameState, botIdxSet: ReadonlySet<number> | nu
         botVisibleCharsIn(G, pi, P).forEach((x) => {
           if (x.player === pi) mineStr += botBattleForce(G, x, null, P.terrain, {});
         });
+        // a rival's holding stays on the saved game (B-17cb)
         const onEnemy =
             P.owner != null &&
             P.owner !== pi &&
@@ -359,7 +374,8 @@ export function runBotPhaseOne(G: GameState, botIdxSet: ReadonlySet<number> | nu
           let foe = onEnemy ? botTargetDefence(G, pi, P) : 0;
           if (!onEnemy)
             here.forEach((e) => {
-              foe += botBattleForce(G, e, null, P.terrain, {
+              // each seen host as the realm's report shows it (B-17bu), here and next door
+              foe += botBattleForce(G, e, theCompaniesOfAHostAsTheRealmSeesThem(G, pi, e), P.terrain, {
                 defending: true,
                 viewerPi: pi,
                 theOwnerOfTheProvinceItDefends: P.owner,
@@ -369,7 +385,7 @@ export function runBotPhaseOne(G: GameState, botIdxSet: ReadonlySet<number> | nu
             const st = botSafeStep(G, pi, P, null);
             if (st) {
               const out = [botMoveOrder(st.i, 'Withdraw from ' + P.name + ' to ' + st.N.name + ' (outmatched)')];
-              if (st.N.owner === pi) {
+              if (itHolds(st.N)) {
                 const ro = botRecruitOrder(
                   botFieldRecruitTokens(G, pi, c, st.N, L).filter((t) => !BOT_SEA_ALL.has(t.split('|')[0] ?? '')),
                   null,
@@ -389,20 +405,20 @@ export function runBotPhaseOne(G: GameState, botIdxSet: ReadonlySet<number> | nu
           const N = botNeighbourProv(G, P, i);
           if (!N) continue;
           const f = botEnemyHostsIn(G, pi, N).reduce(
-            (t, e) => t + botBattleForce(G, e, null, P.terrain, { viewerPi: pi }),
+            (t, e) =>
+              t + botBattleForce(G, e, theCompaniesOfAHostAsTheRealmSeesThem(G, pi, e), P.terrain, { viewerPi: pi }),
             0,
           );
           if (f > 0 && (!worst || f > worst.f)) worst = { N, f };
         }
         if (!worst) return;
-        const gar =
-          P.owner === pi
-            ? botBattleForce(G, null, asItsGuardReadsIt(P.garrisonArmies) ?? [], P.terrain, {
-                defending: true,
-                ownerPi: pi,
-                theOwnerOfTheProvinceItDefends: P.owner,
-              })
-            : 0;
+        const gar = itHolds(P)
+          ? botBattleForce(G, null, asItsGuardReadsIt(P.garrisonArmies) ?? [], P.terrain, {
+              defending: true,
+              ownerPi: pi,
+              theOwnerOfTheProvinceItDefends: pi,
+            })
+          : 0;
         const ratio = (mineStr + gar) / worst.f;
         if (ratio >= BOT_P1.retreatRatio || valuable(P)) return; // hold the capital and Rich land (muster + pin)
         const pinned = pins.has(worst.N.id);
@@ -454,10 +470,10 @@ export function runBotPhaseOne(G: GameState, botIdxSet: ReadonlySet<number> | nu
             if (x.id === h.id || spring.has(x.id) || !theUnitsOf(x).length || x.location === B.id) return;
             const X = G.world.provinces[x.location];
             if (!X || X.id === B.id || !botAdj(G, X, B) || X._battleUnresolved) return;
-            if (x._botRole === 'defender' && B.owner !== pi) return; // a post leaves only to save our own ground
+            if (x._botRole === 'defender' && !itHolds(B)) return; // a post leaves only to save our own ground
             const o = turnOrders[x.id] ?? [];
             if (o.some((y) => y && BOT_P1.reloc.has(y.action))) return; // already marching
-            if (botInContact(G, pi, x) && X.owner === pi && botEnemyHostsIn(G, pi, X).length) return; // besieged himself
+            if (botInContact(G, pi, x) && itHolds(X) && botEnemyHostsIn(G, pi, X).length) return; // besieged himself
             let d = -1;
             for (let i = 0; i < 6; i++) {
               const N = botNeighbourProv(G, X, i);
@@ -505,11 +521,11 @@ export function runBotPhaseOne(G: GameState, botIdxSet: ReadonlySet<number> | nu
             const N = botNeighbourProv(G, P, i);
             if (N)
               botEnemyHostsIn(G, pi, N).forEach((e) => {
-                f += botForceStrength(e.armies);
+                f += botForceStrength(theCompaniesOfAHostAsTheRealmSeesThem(G, pi, e)); // as its report shows it (B-17bu)
               });
           }
           if (f > 0) {
-            let def = P.owner === pi ? botForceStrength(P.garrisonArmies) : 0;
+            let def = itHolds(P) ? botForceStrength(P.garrisonArmies) : 0;
             botVisibleCharsIn(G, pi, P).forEach((x) => {
               if (x.player === pi) def += botForceStrength(x.armies);
             });
@@ -552,7 +568,7 @@ export function runBotPhaseOne(G: GameState, botIdxSet: ReadonlySet<number> | nu
         if (spring.has(c.id) || !botInContact(G, pi, c)) return;
         const o = thePlanOf(turnOrders, c.id);
         const P = G.world.provinces[c.location];
-        if (P?.owner !== pi || !(asItsGuardReadsIt(P.armyTypes) ?? []).length) return; // only in a province we control — a battle there does not stop it
+        if (!itHolds(P) || !(asItsGuardReadsIt(P.armyTypes) ?? []).length) return; // only in a province we control — a battle there does not stop it
         if (!(
           leaderIds.has(c.id) ||
           theUnitsOf(c).length >= theOrdersAndReach.theLeastUnitsAHeroLeadsToMusterInContactWhenHeIsNotAGeneral
@@ -712,14 +728,15 @@ export function runBotPhaseOne(G: GameState, botIdxSet: ReadonlySet<number> | nu
       .forEach((g) => {
         attacksOf(g).forEach(({ N }) => {
           if (N.terrain === 'sea' || theFloodOn(N) || pins.has(N.id)) return;
+          // another's holding stays on the saved game (B-17cb)
           const enemyThere = (N.owner != null && N.owner !== pi) || botEnemyHostsIn(G, pi, N).length;
           if (!enemyThere) return;
-          const softeners: readonly (readonly ['illusory' | 'necromancy', string, boolean])[] = [
-            ['illusory', theNameOfTheSpell('illusory-terrain'), N._illusoryTerrain?.appliedTurn === G.turn],
-            ['necromancy', theNameOfTheSpell('plague'), N._plaguedTurn === G.turn],
+          const softeners: readonly (readonly ['illusory' | 'necromancy', string])[] = [
+            ['illusory', theNameOfTheSpell('illusory-terrain')],
+            ['necromancy', theNameOfTheSpell('plague')],
           ];
-          softeners.forEach(([school, spell, done]) => {
-            if (done || softened.has(spell + ':' + N.id)) return;
+          softeners.forEach(([school, spell]) => {
+            if (softened.has(spell + ':' + N.id)) return;
             const k = mine.find((m) => {
               const P = G.world.provinces[m.location];
               if (!P || !botAdj(G, P, N)) return false;
@@ -832,7 +849,7 @@ export function runBotPhaseOne(G: GameState, botIdxSet: ReadonlySet<number> | nu
         if (
           a === THE_HERO_ORDERS.recruit.key &&
           theTargetAsWords(x).includes('to:garrison') &&
-          P.owner === pi &&
+          itHolds(P) &&
           (hostsHere.length || hostsAdj)
         )
           return theUrgencies.theUrgencyOfAnOrderThatEasesAFightInContact;
@@ -878,8 +895,8 @@ export function runBotPhaseOne(G: GameState, botIdxSet: ReadonlySet<number> | nu
             const X = botNeighbourProv(G, t1, i);
             if (!X || X.id === S.id || X.terrain === 'sea' || theFloodOn(X) || pins.has(X.id)) continue;
             for (const e of botEnemyHostsIn(G, pi, X)) {
-              if (X.owner !== e.player) continue;
-              const f = botEffForce(G, e, undefined, pi);
+              if (X.owner !== e.player) continue; // a rival's holding, on the saved game (B-17cb)
+              const f = botEffForce(G, e, theCompaniesOfAHostAsTheRealmSeesThem(G, pi, e), pi); // as its report shows (B-17bv)
               if (!foe || f > foe.f) foe = { X, e, f };
             }
           }
@@ -907,7 +924,7 @@ export function runBotPhaseOne(G: GameState, botIdxSet: ReadonlySet<number> | nu
               N.terrain === 'sea' ||
               theFloodOn(N) ||
               N.id === t1.id ||
-              N.owner !== foe.e.player ||
+              N.owner !== foe.e.player || // a rival's holding, on the saved game (B-17cb)
               pins.has(N.id) ||
               entered.has(N.id)
             )

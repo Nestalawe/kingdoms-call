@@ -60,6 +60,7 @@ import {
   botKnownSkills,
   BOT_ASSUMED_SKILLS,
   botMapAsKnown,
+  theCompaniesOfAHostAsTheRealmSeesThem,
 } from './intel.ts';
 import { BOT_SPECIALIST_SKILLS } from './specialist-skills.ts';
 import {
@@ -134,16 +135,23 @@ export function botPassable(G: GameState, pi: number | null, N: Province | null 
     !!k &&
     k.terrain != null &&
     k.terrain !== 'sea' &&
+    // the holder on the realm's map, which keeps a lost province out of sight as its own (KD-630)
     (k.owner === pi || (k.owner != null && botRelationRaw(G, pi, k.owner) === THE_STATES_TWO_REALMS_STAND_IN.allied))
   );
 }
 export function botHomeId(G: GameState, pi: number) {
   const home = G.players[pi]?.homeProvinceId;
   const h = G.world.provinces[home ?? -1]; // a realm of no home reads no province, as `provinces[undefined]` did
-  if (h?.owner === pi) return h.id;
+  // its own land from its view where the turn kept the world (B-17bo)
+  if (whetherTheRealmHoldsTheProvinceAsItsViewShows(G, pi, h)) return h.id;
   let best: Province | null = null;
   for (const x of asItsGuardReadsIt(G.world.provinces) ?? []) {
-    if (asItsGuardReadsIt(x) && x.owner === pi && x.terrain !== 'sea' && (!best || (x.tax || 0) > (best.tax || 0)))
+    if (
+      asItsGuardReadsIt(x) &&
+      whetherTheRealmHoldsTheProvinceAsItsViewShows(G, pi, x) &&
+      x.terrain !== 'sea' &&
+      (!best || (x.tax || 0) > (best.tax || 0))
+    )
       best = x;
   }
   return best ? best.id : null;
@@ -195,8 +203,9 @@ export function botFleetOnly(armies: readonly (Army | null | undefined)[] | null
   return armies.length > 0 && armies.every((a) => a && BOT_SEA_ALL.has(a.type));
 }
 export function botEmpireDiameter(G: GameState, pi: number) {
+  // its own land from its view where the turn kept the world (B-17bo)
   const own = (asItsGuardReadsIt(G.world.provinces) ?? []).filter(
-    (p) => asItsGuardReadsIt(p) && p.owner === pi && p.terrain !== 'sea',
+    (p) => asItsGuardReadsIt(p) && whetherTheRealmHoldsTheProvinceAsItsViewShows(G, pi, p) && p.terrain !== 'sea',
   );
   let d = 0;
   for (const [i, a] of own.entries())
@@ -292,8 +301,12 @@ export function botRoles(G: GameState, pi: number): ABotRealmsRoles {
   // enough non-king heroes (the general's slot may be the king's), and defenders only from the heroes left
   // after those. The one exception: a realm whose land frontier is spent wants its admiral at any size.
   const _landSpent = !(asItsGuardReadsIt(G.world.provinces) ?? []).some(
-    (p) => asItsGuardReadsIt(p) && p.owner === pi && p.terrain !== 'sea' && botIsEdge(G, pi, p),
-  ); // no owned land borders unowned or enemy land
+    (p) =>
+      asItsGuardReadsIt(p) &&
+      whetherTheRealmHoldsTheProvinceAsItsViewShows(G, pi, p) &&
+      p.terrain !== 'sea' &&
+      botIsEdge(G, pi, p),
+  ); // no owned land (its own from its view where the turn kept the world: B-17bo) borders unowned or enemy land
   // ADMIRAL (Sept 2026, Toby): once there is sea worth taking, the best remaining non-king general (sticky via
   // _botRole) is a leader whose front is the water — see botSeaStrike / botFieldRecruitTokens.
   {
@@ -606,16 +619,17 @@ export function botUnderAttack(G: GameState, pi: number) {
     if (!botSeesChar(G, pi, e)) return false;
     const P = G.world.provinces[e.location];
     if (!P) return false;
-    if (P.owner === pi) return true;
+    // its own land from its view where the turn kept the world (B-17bo)
+    if (whetherTheRealmHoldsTheProvinceAsItsViewShows(G, pi, P)) return true;
     for (let i = 0; i < 6; i++) {
-      const N = botNeighbourProv(G, P, i);
-      if (N?.owner === pi) return true;
+      if (whetherTheRealmHoldsTheProvinceAsItsViewShows(G, pi, botNeighbourProv(G, P, i))) return true;
     }
     return false;
   });
 }
 export function botGarrisonTarget(G: GameState, prov: Province | null | undefined, pi: number) {
-  if (prov?.owner !== pi || prov.terrain === 'sea') return 0;
+  // its own land from its view where the turn kept the world (B-17bo)
+  if (!whetherTheRealmHoldsTheProvinceAsItsViewShows(G, pi, prov) || prov.terrain === 'sea') return 0;
   // Sept 2026 (Toby): garrisons only in Prosperous/Rich land (the capital always), never
   // more than a few per province. Defence proper is the DEFENDER heroes (botRoles / botDefenderOrders).
   // 2026-09-26 (Toby): FEWER GARRISONS, BIGGER FIELD HOST. Only the capital is garrisoned in peace (a minimal garrison);
@@ -987,8 +1001,15 @@ export function botEnemyDefence(
       : (asItsGuardReadsIt(prov.characters) ?? [])
           .map((id) => (asItsGuardReadsIt(G.characters) ?? []).find((x) => asItsGuardReadsIt(x) && x.id === id))
           .filter(Boolean);
+  // a seen host as the viewer's report shows it (B-17bu)
   pool.forEach((c) => {
-    if (c && c.alive && c.player === ownerPi) s += botEffForce(G, c, undefined, viewerPi);
+    if (c && c.alive && c.player === ownerPi)
+      s += botEffForce(
+        G,
+        c,
+        viewerPi != null ? theCompaniesOfAHostAsTheRealmSeesThem(G, viewerPi, c) : undefined,
+        viewerPi,
+      );
   });
   (asItsGuardReadsIt(prov.garrisonArmies) ?? []).forEach((a) => {
     s += unitBaseStrength(a);
@@ -1006,7 +1027,8 @@ export function botIsValuable(G: GameState, prov: Province | null | undefined, p
 // minus (its own defenders + garrison). >0 means an enemy on its border could take it as it stands
 // — a candidate to reinforce. 0 means adequately held (or unthreatened).
 export function botDefenceNeed(G: GameState, prov: Province | null | undefined, pi: number) {
-  if (prov?.owner !== pi) return 0;
+  // its own land from its view where the turn kept the world (B-17bn)
+  if (!whetherTheRealmHoldsTheProvinceAsItsViewShows(G, pi, prov)) return 0;
   let threat = 0;
   for (let i = 0; i < 6; i++) {
     const N = botNeighbourProv(G, prov, i);
@@ -1021,7 +1043,7 @@ export function botDefenceNeed(G: GameState, prov: Province | null | undefined, 
         e.player !== pi &&
         botRelationRaw(G, pi, e.player) === THE_STATES_TWO_REALMS_STAND_IN.atWar
       )
-        s += botForceStrength(e.armies);
+        s += botForceStrength(theCompaniesOfAHostAsTheRealmSeesThem(G, pi, e)); // as its report shows it (B-17bu)
     });
     if (s > threat) threat = s;
   }
@@ -1053,12 +1075,14 @@ export function botEnemyChars(G: GameState, prov: Province | null | undefined, p
       e.player !== pi &&
       botRelationRaw(G, pi, e.player) === THE_STATES_TWO_REALMS_STAND_IN.atWar
     ) {
-      force += botEffForce(G, e, undefined, pi);
+      // his host as the realm's report shows it (B-17bu)
+      const itsCompanies = theCompaniesOfAHostAsTheRealmSeesThem(G, pi, e);
+      force += botEffForce(G, e, itsCompanies, pi);
       value += e.isKing
         ? theMusters.theWorthOfAnEnemyKingInAProvince
         : theMusters.theWorthOfAnEnemyHeroWhoIsNotAKingInAProvince;
       if (e.isKing) hasKing = true;
-      units += (asItsGuardReadsIt(e.armies) ?? []).length;
+      units += itsCompanies.length;
     }
   });
   return { force, value, hasKing, units };
@@ -1283,8 +1307,8 @@ export function botRecruitableTypes(
 // cut), as it did before T7 (KD-432); its heroes' wages are their pay as it stands.
 export function botUpkeep(G: GameState, pi: number) {
   let w = 0;
-  // its own heroes and the provinces it holds from its view where the turn kept the world aside (B-17bl); a garrison's
-  // units from the world, as the view shows them only as seen, without what the wage rule reads
+  // its own heroes, and the companies garrisoned in the provinces it holds, from its view where the turn kept the world
+  // aside (B-17bl, B-17bn): its books hold those companies whole, as the wage rule reads them
   const view = theViewAComputerRealmPlansFrom(G, pi);
   const itsHeroes = view ? view.ownHeroes : (asItsGuardReadsIt(G.characters) ?? []);
   itsHeroes.forEach((c) => {
@@ -1296,12 +1320,14 @@ export function botUpkeep(G: GameState, pi: number) {
   });
   // Sept 2026: garrison units draw wages too (the engine bills them alongside field armies) — the
   // solvency guard must see them now that bots garrison every province.
-  (asItsGuardReadsIt(G.world.provinces) ?? []).forEach((p) => {
-    if (asItsGuardReadsIt(p) && whetherTheRealmHoldsTheProvinceAsItsViewShows(G, pi, p))
-      (asItsGuardReadsIt(p.garrisonArmies) ?? []).forEach((a: AUnitAsTheWagesReadIt) => {
-        if (aCompanyDrawsNoWage(a)) return;
-        w += theWageOfACompany(a);
-      });
+  const itsGarrisons: readonly AUnitAsTheWagesReadIt[] = view
+    ? view.books.unitsGarrisonedInTheProvincesItHolds
+    : (asItsGuardReadsIt(G.world.provinces) ?? []).flatMap((p) =>
+        asItsGuardReadsIt(p) && p.owner === pi ? (asItsGuardReadsIt(p.garrisonArmies) ?? []) : [],
+      );
+  itsGarrisons.forEach((a) => {
+    if (aCompanyDrawsNoWage(a)) return;
+    w += theWageOfACompany(a);
   });
   itsHeroes.forEach((c) => {
     if (asItsGuardReadsIt(c) && c.alive && c.player === pi && !c.isKing) w += c.pay || 0;
@@ -1325,7 +1351,8 @@ export function botTaxIncome(G: GameState, pi: number): number {
 // down and raise their sustainable army ceiling to build for the fight.
 export function botAtWar(G: GameState, pi: number) {
   // a met realm's fall from its Diplomacy card where the turn kept the world aside (B-17bl); one it never met has no
-  // card, and stays on the saved game (the pair is KD-626's; once it reads neutral, this read goes)
+  // card, and its pair reads neutral there (B-17bv) unless its own war of the turn on it is in force; its fall stays on
+  // the saved game
   const view = theViewAComputerRealmPlansFrom(G, pi);
   return (asItsGuardReadsIt(G.players) ?? []).some(
     (p, j) =>
@@ -1338,8 +1365,8 @@ export function botAtWar(G: GameState, pi: number) {
 // the biggest army stack (unit count) any at-war enemy is currently leading. Used to decide when to
 // go to a war footing and roughly how big an army to build toward.
 export function botMaxEnemyStack(G: GameState, pi: number) {
-  // the biggest host this realm has EYES ON, not the biggest in the world. A seen host's exact size stays on the world:
-  // the view gives a band (B-17bv, KD-620's count).
+  // the biggest host this realm has EYES ON, not the biggest in the world, as its report shows it: where the report
+  // names only a band, the band's reckoning, so the weight is met by band (B-17bv, R-043)
   let mx = 0;
   (asItsGuardReadsIt(G.characters) ?? []).forEach((c) => {
     if (
@@ -1350,7 +1377,7 @@ export function botMaxEnemyStack(G: GameState, pi: number) {
       botRelationRaw(G, pi, c.player) === THE_STATES_TWO_REALMS_STAND_IN.atWar &&
       botSeesChar(G, pi, c)
     ) {
-      const n = (asItsGuardReadsIt(c.armies) ?? []).length;
+      const n = theCompaniesOfAHostAsTheRealmSeesThem(G, pi, c).length;
       if (n > mx) mx = n;
     }
   });
@@ -1616,7 +1643,7 @@ export function botIsEdge(G: GameState, pi: number, prov: Province) {
     const onTheMap = theMap[N.id];
     if (onTheMap?.terrain == null) return true;
     if (onTheMap.terrain === 'sea') continue;
-    const holder = onTheMap.owner;
+    const holder = onTheMap.owner; // the realm's map, as botPassable reads it (KD-630)
     if (holder == null || (holder !== pi && botRelationRaw(G, pi, holder) === THE_STATES_TWO_REALMS_STAND_IN.atWar))
       return true;
   }
@@ -1695,14 +1722,16 @@ export function botUpdateIntel(G: GameState, pi: number) {
       return;
     }
     if (!botSeesChar(G, pi, e)) return;
+    // B-17bv (R-043): the note keeps his host as the report showed it, the band's reckoning where it named only a band
+    const itsCompanies = theCompaniesOfAHostAsTheRealmSeesThem(G, pi, e);
     const rec = {
       turn,
       provId: e.location,
-      units: (asItsGuardReadsIt(e.armies) ?? []).length,
+      units: itsCompanies.length,
       name: e.name,
       player: e.player,
       isKing: Boolean(asItsGuardReadsIt(e.isKing)),
-      strength: botBattleForce(G, e, null, 'plain', { viewerPi: pi }),
+      strength: botBattleForce(G, e, itsCompanies, 'plain', { viewerPi: pi }),
       skillsKnown: !botSkillsUnknown(G, pi, e),
     };
     if (rec.units) {
@@ -1759,7 +1788,11 @@ export const BOT_LAIR_GO_BAND_HI = (): number =>
 // Admirals and flying generals (bots/missions.ts's NAVAL DOCTRINE and FLYING GENERAL).
 export function botCoastalPorts(G: GameState, pi: number) {
   return (asItsGuardReadsIt(G.world.provinces) ?? []).filter(
-    (p) => asItsGuardReadsIt(p) && p.owner === pi && p.terrain !== 'sea' && botCoastalFleetType(p),
+    (p) =>
+      asItsGuardReadsIt(p) &&
+      whetherTheRealmHoldsTheProvinceAsItsViewShows(G, pi, p) && // its own, from its view (B-17bo)
+      p.terrain !== 'sea' &&
+      botCoastalFleetType(p),
   );
 }
 // 2026-09-26 (Toby item 1/6): ONE port is enough to want an admiral (was two — most realms never got there).
@@ -1770,7 +1803,7 @@ export function botSeaWorthTaking(G: GameState, pi: number) {
     for (let i = 0; i < 6; i++) {
       const N = botNeighbourProv(G, p, i);
       if (N?.terrain !== 'sea') continue;
-      if (N.owner == null || N.owner !== pi) return true;
+      if (!whetherTheRealmHoldsTheProvinceAsItsViewShows(G, pi, N)) return true; // its own water, from its view (B-17bo)
     }
     return botNavalEnemyCoast(G, p, pi);
   });
@@ -1780,7 +1813,11 @@ export function botFlyerType(prov: Province | null | undefined) {
 }
 export function botFlyerPorts(G: GameState, pi: number) {
   return (asItsGuardReadsIt(G.world.provinces) ?? []).filter(
-    (p) => asItsGuardReadsIt(p) && p.owner === pi && p.terrain !== 'sea' && botFlyerType(p),
+    (p) =>
+      asItsGuardReadsIt(p) &&
+      whetherTheRealmHoldsTheProvinceAsItsViewShows(G, pi, p) && // its own, from its view (B-17bo)
+      p.terrain !== 'sea' &&
+      botFlyerType(p),
   );
 }
 export function botLiftable(t: string) {

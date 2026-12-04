@@ -26,8 +26,10 @@ import {
   botTargetDefence,
   botTurnCache,
   botVisibleCharsIn,
+  theCompaniesOfAHostAsTheRealmSeesThem,
 } from './intel.ts';
 import { botIsLoadedFleet } from './war.ts';
+import { whetherTheRealmHoldsTheProvinceAsItsViewShows as itHolds } from './the-world-a-computer-realm-plans-from-kept-as-the-last-turn-ended.ts';
 import { BOT_SPECIALIST_SKILLS } from './specialist-skills.ts';
 import {
   THE_WEIGHTS_OF_THE_SEAT_IN_PLAY,
@@ -82,7 +84,6 @@ import {
   botBeatableLairIn,
   botCastPlan,
   botCrossTrainSkill,
-  botFillOrders,
   botPathAny,
   botPathLenAny,
   botPlannedAttackTarget,
@@ -248,8 +249,9 @@ export function botSpecialistRoles(
     met = botHasMetPlayers(G, pi),
     war = botAtWar(G, pi),
     turn = G.turn || 0;
+  // its own land from its view where the turn kept the world (B-17bp); its land type stays on the saved game (P1-23i)
   const unmapped = theProvincesOf(G).filter(
-    (x) => x?.owner === pi && x.terrain !== 'sea' && (Number(x.exploredBy?.[pi]) || 0) < 100,
+    (x) => itHolds(G, pi, x) && x.terrain !== 'sea' && (Number(x.exploredBy?.[pi]) || 0) < 100,
   ).length;
   const lairs = theProvincesOf(G).reduce(
     (n, x) =>
@@ -435,10 +437,6 @@ export function botSpecialistRoles(
 function theSecondRoleWritten(c: { _botRole2?: string | null | undefined }, role: string | null): void {
   c._botRole2 = role;
 }
-export function botSpecialistOf(G: GameState, pi: number, c: Character) {
-  const s = botSpecialistRoles(G, pi);
-  return s.byId[c.id] ?? null;
-}
 // TRAINING RENDEZVOUS — walk to the capital (through any land; unarmed) and practise `skill`.
 export function botTrainOrders(
   G: GameState,
@@ -481,7 +479,7 @@ export function botTrainOrders(
       why2 = ' with ' + best.m.name;
     }
   }
-  if (dest == null && H?.owner === pi) dest = home;
+  if (dest == null && itHolds(G, pi, H)) dest = home; // its home still its own from its view (B-17bp)
   if (dest != null && P && c.location !== dest) {
     const D = G.world.provinces[dest];
     const path =
@@ -572,6 +570,10 @@ export function botScholarOrders(G: GameState, pi: number, c: Character, pre: re
   }
   return out;
 }
+// the same answer as plain true or false, so that a "no" leaves the province's type as it was (B-17bp)
+function whetherItsViewShowsTheProvinceAsItsOwn(G: GameState, pi: number, X: Province): boolean {
+  return itHolds(G, pi, X);
+}
 // SCOUT — the nearest known land province (ours, or unowned) still short of fully mapped; walk there
 // and Explore for the rest of the year. Wild (Creature/Monster) ground is where lairs lie: +bonus.
 export function botScoutTarget(G: GameState, pi: number, c: Character, maxD: number) {
@@ -582,7 +584,9 @@ export function botScoutTarget(G: GameState, pi: number, c: Character, maxD: num
   const theMap = botMapAsKnown(G, pi);
   for (const X of theProvincesOf(G)) {
     if (!X) continue;
-    if (X.owner !== pi) {
+    // its own land from its view where the turn kept the world (B-17bp), here and in the score below
+    const itsOwn = whetherItsViewShowsTheProvinceAsItsOwn(G, pi, X);
+    if (!itsOwn) {
       if (!botKnows(G, pi, X.id)) continue;
       const bo = botBelievedOwner(G, pi, X);
       if (bo != null) continue;
@@ -597,7 +601,7 @@ export function botScoutTarget(G: GameState, pi: number, c: Character, maxD: num
     const sc =
       (100 - mapped) / theWork.theUnmappedPointsThatMakeAPointOfAScoutsTargetScore +
       wild +
-      (X.owner === pi ? theWork.theWorthOfOwnGroundToAScout : 0) -
+      (itsOwn ? theWork.theWorthOfOwnGroundToAScout : 0) -
       d * theWork.whatEachStepAwayTakesOffAScoutsTarget;
     if (!best || sc > best.sc) best = { X, d, sc };
   }
@@ -658,7 +662,7 @@ export function botCloakPre(
   if ((Number(theSkillsOf(c).illusory) || 0) < 1 || pre.length >= THE_ORDERS_A_HERO_GIVES_IN_A_SEASON - 1) return pre;
   if (pre.some((o) => o?.action === THE_HERO_ORDERS.cast_spell.key && o.target === theNameOfTheSpell('invisibility')))
     return pre;
-  if (destProv?.owner === pi) return pre;
+  if (itHolds(G, pi, destProv)) return pre; // its own land from its view (B-17bp)
   return [
     ...pre,
     { action: 'cast_spell', target: theNameOfTheSpell('invisibility'), extra: '', desc: 'Cast Invisibility' },
@@ -804,11 +808,13 @@ export function botStealTarget(G: GameState, pi: number, c: Character, maxD: num
       theItemsWithGapsOf(e).length * theTheft.theWorthOfEachItemAMarkCarriesToAThief -
       (theUnitsWithGapsOf(e).length ? theTheft.whatALeadingMarkTakesOffAThievesTarget : 0) -
       d * theTheft.whatEachStepAwayTakesOffAThievesTarget +
+      // a rival's capital stays on the saved game: the view names it only where the realm has seen it held (B-17cb)
       (theRealmsOf(G)[e.player]?.homeProvinceId === e.location ? theTheft.theWorthOfARivalCapitalAsAThievesMark : 0); // idea 7: a rival crown's capital is where the purses are
     if (!best || sc > best.sc) best = { kind: 'char', e, provId: e.location, d, sc };
   }
   for (const X of theProvincesOf(G)) {
     if (!X || X.terrain === 'sea' || !botSees(G, pi, X.id)) continue;
+    // in sight, so the view would agree: the holder and garrison are not moved yet (B-17cb's pass over other realms' land)
     if (!hostile(X.owner) || !(asItsGuardReadsIt(X.garrisonArmies) ?? []).length) continue;
     const d = X.id === from.id ? 0 : botPathLenAny(G, pi, from, X.id, maxD);
     if (d == null) continue;
@@ -857,7 +863,7 @@ export function botThiefOrders(G: GameState, pi: number, c: Character, pre: read
       if (!X || X.terrain === 'sea' || !botKnows(G, pi, X.id)) continue;
       const bo = botBelievedOwner(G, pi, X);
       if (bo == null || bo === pi || botRelationRaw(G, pi, bo) !== THE_STATES_TWO_REALMS_STAND_IN.atWar) continue;
-      const home = theRealmsOf(G)[bo]?.homeProvinceId === X.id;
+      const home = theRealmsOf(G)[bo]?.homeProvinceId === X.id; // a rival's capital stays on the saved game (B-17cb)
       const b = botBelief(G, pi, X);
       if (!home && (Number(b?.tax) || 0) < GRAND_HEIST_RICH_TAX) continue;
       const d =
@@ -969,7 +975,7 @@ export function botThiefOrders(G: GameState, pi: number, c: Character, pre: read
   return out;
 }
 // LAIR TRAVEL — a beatable, discovered, uncleared lair in ground that is ours, unowned or an ally's,
-// within reach of an unarmed fighter (botCanBeatGuardian's own floor of Melee or Archery).
+// within reach of an unarmed fighter, and one he has a good enough rumour of his odds for (botBeatableLairIn).
 export function botLairTarget(G: GameState, pi: number, c: Character, maxD: number) {
   const from = G.world.provinces[c.location];
   if (!from) return null;
@@ -997,21 +1003,6 @@ function theLairAt(X: Province, li: number): ProvinceFeature {
   const f = X.features[li];
   if (f === undefined) throw new TypeError("Cannot read properties of undefined (reading 'monster')");
   return f;
-}
-export function botLairOrders(G: GameState, pi: number, c: Character, pre: readonly AnOrderAsThePassesReadIt[]) {
-  const P = G.world.provinces[c.location];
-  const theProvincesAway =
-    THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.specialistsUnarmedFighters.theProvincesAwayAnUnarmedFighterLooksForALair;
-  const t = botLairTarget(G, pi, c, theProvincesAway);
-  if (!t) return null;
-  const path = t.d > 0 ? (botPathDirs(G, pi, P, t.X.id, theProvincesAway, true) ?? []) : [];
-  if (t.d > 0 && path.length !== t.d) return null;
-  if (pre.length + path.length >= THE_ORDERS_A_HERO_GIVES_IN_A_SEASON) return null;
-  const mv = [
-    ...path.map((d) => aMoveOrderOnThePath(d, 'Seek the lair in ' + t.X.name)),
-    { action: 'search', target: String(t.li), extra: '', desc: 'Search Lair', prov: t.X.id },
-  ];
-  return botFillOrders(G, pi, c, pre, mv);
 }
 // ROLE WORK — the orders a role does when it has real work this year, or null (2026-09-26, Toby: primary role,
 // then the SECONDARY role, then the primary's training — nobody trains while another craft has work to do).
@@ -1059,7 +1050,8 @@ export function botRoleWork(
               N &&
               N.terrain !== 'sea' &&
               (Number(N.exploredBy?.[pi]) || 0) < 100 &&
-              (N.owner === pi || N.owner == null),
+              // its own land from its view (B-17bp); land no realm holds, beside him and in sight, not moved yet (B-17cb's pass)
+              (N.owner == null || itHolds(G, pi, N)),
           )
           .sort((a, b) => (Number(a?.exploredBy?.[pi]) || 0) - (Number(b?.exploredBy?.[pi]) || 0))[0];
         if (X) {
@@ -1105,6 +1097,7 @@ export function botRoleWork(
           const b = botBelief(G, pi, X);
           const v =
             (Number(b?.tax) || 0) +
+            // a rival's capital stays on the saved game (B-17cb)
             (theRealmsOf(G)[bo]?.homeProvinceId === X.id ? theRoles.theWorthOfARivalCapitalToSabotage : 0);
           if (!best || v > best.v) best = { X, v };
         }
@@ -1238,7 +1231,7 @@ export function botMageOrders(G: GameState, pi: number, c: Character, pre: reado
         );
         if (hexes.length) {
           let pre2 = pre;
-          if (bestG.X.owner !== pi) pre2 = botCloakPre(G, pi, c, pre, bestG.X);
+          if (!itHolds(G, pi, bestG.X)) pre2 = botCloakPre(G, pi, c, pre, bestG.X); // its own land from its view (B-17bp)
           const general = bestG.e;
           const out = [...pre2, ...path.map((d) => botMoveOrder(d, 'Close on ' + general.name)), ...hexes];
           while (out.length < THE_ORDERS_A_HERO_GIVES_IN_A_SEASON) out.push({ ...prac });
@@ -1271,7 +1264,8 @@ export function botMageOrders(G: GameState, pi: number, c: Character, pre: reado
     let bestX: { readonly X: Province; readonly d: number } | null = null;
     for (const X of theProvincesOf(G)) {
       if (!X || X.id === P.id || X.terrain === 'sea' || !botKnowsGraves(G, pi, X.id)) continue;
-      if (X.owner != null && X.owner !== pi) continue;
+      // its own land from its view (B-17bp); land no realm holds stays on the saved game (B-17cb)
+      if (X.owner != null && !itHolds(G, pi, X)) continue;
       const d = botPathLenAny(G, pi, P, X.id, theMage.theProvincesAwayANecromancerGoesToBattlefieldDead);
       if (d == null || pre.length + d >= THE_ORDERS_A_HERO_GIVES_IN_A_SEASON) continue;
       if (!bestX || d < bestX.d) bestX = { X, d };
@@ -1299,7 +1293,8 @@ export function botMageOrders(G: GameState, pi: number, c: Character, pre: reado
   if ((Number(sk.white) || 0) >= 1) {
     let bestR: { readonly X: Province; readonly d: number; readonly sc: number } | null = null;
     for (const X of theProvincesOf(G)) {
-      if (X?.owner !== pi || X.terrain === 'sea') continue;
+      // its own land from its view (B-17bp), here and beside it; land type and tax stay on the saved game (P1-23i)
+      if (!itHolds(G, pi, X) || X.terrain === 'sea') continue;
       const d = X.id === P.id ? 0 : botPathLen(G, pi, P, X.id, true);
       if (
         d == null ||
@@ -1310,7 +1305,7 @@ export function botMageOrders(G: GameState, pi: number, c: Character, pre: reado
       let v = X.tax || 0;
       for (let i = 0; i < 6; i++) {
         const N = botNeighbourProv(G, X, i);
-        if (N?.owner === pi && N.terrain !== 'sea')
+        if (itHolds(G, pi, N) && N.terrain !== 'sea')
           v = Math.max(
             v,
             (X.tax || 0) + (N.tax || 0) * theMage.theShareOfAnOwnedNeighboursTaxThatAddsToAProvincesBlessingWorth,
@@ -1459,7 +1454,8 @@ export function botDefenderPost(G: GameState, pi: number, c: Character, covered:
   const home = botHomeId(G, pi);
   const theDefenders = THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.specialistsDefenders;
   const armed = theUnitsWithGapsOf(c).length > 0;
-  const owned = theProvincesOf(G).filter((p): p is Province => !!p && p.owner === pi && p.terrain !== 'sea');
+  // its own land from its view (B-17bq); the land type stays on the saved game (P1-23i)
+  const owned = theProvincesOf(G).filter((p): p is Province => !!p && itHolds(G, pi, p) && p.terrain !== 'sea');
   const val = (q: Province) =>
     (q.tax || 0) +
     (q.id === home ? theDefenders.theWorthOfTheCapitalToADefendersPost : 0) +
@@ -1467,7 +1463,7 @@ export function botDefenderPost(G: GameState, pi: number, c: Character, covered:
   const cover = (X: Province) => {
     let sc = 0;
     botZoneOf(G, X).forEach((q) => {
-      if (q.owner === pi && q.terrain !== 'sea' && !covered.has(q.id)) sc += val(q);
+      if (itHolds(G, pi, q) && q.terrain !== 'sea' && !covered.has(q.id)) sc += val(q); // as `owned` above
     });
     return sc;
   };
@@ -1557,8 +1553,9 @@ export function botDefenderOrders(
   ) {
     for (let i = 0; i < 6; i++) {
       const N = botNeighbourProv(G, P, i);
+      // its own land from its view (B-17bq); its own garrison, which the view agrees on, not moved in this row
       if (
-        N?.owner !== pi ||
+        !itHolds(G, pi, N) ||
         N.terrain === 'sea' ||
         (asItsGuardReadsIt(N.garrisonArmies) ?? []).length <=
           theDefenders.theGarrisonUnitsAnOwnedNeighbourMustHoldAboveForADefenderToGatherThem
@@ -1583,7 +1580,8 @@ export function botDefenderOrders(
     const mo = botMasteryPre(G, pi, c, P, { holding: true, threat: botNearbyThreat(G, pi, c) });
     if (mo) out.push(mo);
   } // review II A7: a Tactical-7 defender lays a Feigned Retreat
-  if (here.id === P.id && P.owner === pi && L && out.length < THE_ORDERS_A_HERO_GIVES_IN_A_SEASON) {
+  // its own post from its view (B-17bq)
+  if (here.id === P.id && itHolds(G, pi, P) && L && out.length < THE_ORDERS_A_HERO_GIVES_IN_A_SEASON) {
     const toks = botFieldRecruitTokens(G, pi, c, P, L).filter((t) => !BOT_SEA_ALL.has(t.split('|')[0] ?? ''));
     const ro = botRecruitOrder(toks, null);
     if (ro) out.push(ro);
@@ -1655,7 +1653,7 @@ export function botHomeThreat(G: GameState, pi: number) {
         THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.specialistsDefenders.theHexesFromTheCapitalWithinWhichAnEnemyHostIsAHomeThreat
     )
       continue;
-    const f = botForceStrength(e.armies);
+    const f = botForceStrength(theCompaniesOfAHostAsTheRealmSeesThem(G, pi, e)); // as its report shows them (B-17bv)
     if (!best || f > best.force) best = { force: f, provId: P.id };
   }
   return best;
@@ -1680,8 +1678,10 @@ export function botHostsBesideATargetThatRideToItsDefence(
     if (!K || K.id === fromId || pins.has(K.id)) continue;
     for (const e of botVisibleCharsIn(G, pi, K)) {
       if (e.player !== owner || !theUnitsWithGapsOf(e).length) continue;
-      force += botEffForce(G, e, undefined, pi);
-      units += theUnitsWithGapsOf(e).length;
+      // a seen host's companies, their force and count, as the report shows them (B-17bv)
+      const itsCompanies = theCompaniesOfAHostAsTheRealmSeesThem(G, pi, e);
+      force += botEffForce(G, e, itsCompanies, pi);
+      units += itsCompanies.length;
     }
     const r = botRememberedHostAt(G, pi, K.id, owner); // the owner's alone: another realm's host does not ride in
     force += r.strength;
@@ -1738,7 +1738,7 @@ export function botScanTargets(
         e.player !== pi &&
         botRelationRaw(G, pi, e.player) === THE_STATES_TWO_REALMS_STAND_IN.atWar
       )
-        enemyForceInN += botEffForce(G, e, undefined, pi);
+        enemyForceInN += botEffForce(G, e, theCompaniesOfAHostAsTheRealmSeesThem(G, pi, e), pi); // as its report shows (B-17bv)
     }
     if (enemyForceInN > maxThreat) {
       maxThreat = enemyForceInN;
@@ -1800,6 +1800,7 @@ export function botScanTargets(
         }
       }
     }
+    // the tax is the live one where the report gives a remembered province's as last seen (B-17cb)
     let score =
       (N.tax || 0) * T.taxScoreWeight -
       targetStr +
@@ -1966,6 +1967,7 @@ export function botDistantStrike(
               ? (strIn(theLand) / (plainStr * k) - 1) *
                 theMarch.theWorthOfTheShareByWhichATargetsGroundRaisesAHostsForce
               : 0;
+          // the tax is the live one where the report gives a remembered province's as last seen (B-17cb)
           const v =
             (X.tax || 0) * T.taxScoreWeight -
             tStr +

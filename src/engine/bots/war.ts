@@ -24,6 +24,7 @@ import {
   botTuning,
   botVisibleCharsIn,
   botMapAsKnown,
+  theCompaniesOfAHostAsTheRealmSeesThem,
 } from './intel.ts';
 import { botCanBeatGuardian, botFillOrders, botPathLenAny } from './spellcraft.ts';
 import { THE_WEIGHTS_OF_THE_SEAT_IN_PLAY } from './the-weights-each-bot-realms-seat-plays-read-live-the-newest-when-no-seat-is-set.ts';
@@ -280,11 +281,12 @@ export function botRivalPower(G: GameState, pi: number, j: number) {
   Object.entries(theSightingsIn(I.heroes)).forEach(([k, r]) => {
     if (r?.player === j && turn - r.turn <= thePowers.theMostTurnsAgoARivalsHeroCountsTowardsItsPower) seen.add(k);
   });
-  // a rival host in sight is weighed whole, from the world (B-17bk): the view gives only a band for it (B-17bu)
+  // a rival host in sight, as the report shows it (B-17bv, R-043): the band's reckoning where it names only a band
   theCharactersOf(G).forEach((e) => {
     if (!(e?.alive && e.player === j) || seen.has(String(e.id)) || !botSeesChar(G, pi, e)) return;
     seen.add(String(e.id));
-    if ((asItsGuardReadsIt(e.armies) ?? []).length) field += botBattleForce(G, e, null, 'plain', { viewerPi: pi });
+    const itsCompanies = theCompaniesOfAHostAsTheRealmSeesThem(G, pi, e);
+    if (itsCompanies.length) field += botBattleForce(G, e, itsCompanies, 'plain', { viewerPi: pi });
   });
   let inc = 0,
     land = 0;
@@ -393,8 +395,11 @@ export function botWarAssess(
   const theirs = botRivalPower(G, pi, j);
   let mine = botOwnPower(G, pi),
     losingElsewhere = false;
+  // a third realm's concession as its Diplomacy card shows it (B-17bv, R-043): one ordered this turn is in force on the
+  // world before the bots' diplomacy, on its card only once the turn ends
+  const view = theViewAComputerRealmPlansFrom(G, pi);
   for (const [k, q] of pls.entries()) {
-    if (!q || k === pi || k === j || q.conceded || q._eliminated) continue;
+    if (!q || k === pi || k === j || (view ? view.realms[k]?.conceded : q.conceded) || q._eliminated) continue;
     // R-043 (B-17k2): only the bot's own relations count; the rival's alliances and wars with other realms are not
     // on its realm's Diplomacy card, so the rival is weighed by his own strength
     const rpk = botRelationRaw(G, pi, k);
@@ -521,7 +526,9 @@ export function botPlanAssaults(G: GameState, pi: number, chars: readonly Charac
   const T = botTuning(G, pi);
   const ASSAULT_MARGIN = T.assaultMargin; // combined edge needed (buffers the unify roll)
   const isPinnedOrNeeded = (c: Character, P: Province) => {
-    if (!(P.owner === pi && botIsValuable(G, P, pi))) {
+    // its own land from its view where the turn kept the world (B-17bo); a garrison's companies stay on the saved game;
+    // a seen rival host as the report shows it (B-17bv)
+    if (!(itHolds(G, pi, P) && botIsValuable(G, P, pi))) {
       /* not on valuable ground */
     } else {
       // would P fall if c left?
@@ -546,7 +553,7 @@ export function botPlanAssaults(G: GameState, pi: number, chars: readonly Charac
             e.player !== pi &&
             botRelationRaw(G, pi, e.player) === THE_STATES_TWO_REALMS_STAND_IN.atWar
           )
-            s += botForceStrength(e.armies);
+            s += botForceStrength(theCompaniesOfAHostAsTheRealmSeesThem(G, pi, e));
         });
         if (s > maxAdj) maxAdj = s;
       }
@@ -555,7 +562,7 @@ export function botPlanAssaults(G: GameState, pi: number, chars: readonly Charac
     // needed to reinforce a threatened valuable neighbour?
     for (let i = 0; i < 6; i++) {
       const N = botNeighbourProv(G, P, i);
-      if (N?.owner === pi && botIsValuable(G, N, pi) && botDefenceNeed(G, N, pi) > 0) return true;
+      if (itHolds(G, pi, N) && botIsValuable(G, N, pi) && botDefenceNeed(G, N, pi) > 0) return true;
     }
     return false;
   };
@@ -569,6 +576,8 @@ export function botPlanAssaults(G: GameState, pi: number, chars: readonly Charac
     for (let i = 0; i < 6; i++) {
       const N = botNeighbourProv(G, P, i);
       if (!N || N.terrain === 'sea') continue;
+      // a neighbour's live holder stays on the saved game: the view gives a rival's beside only its own hero from memory
+      // (B-17cb); the own-land half of this test could ask the view, and answers the same either way
       if (N.owner == null || N.owner === pi) continue;
       if (botRelationRaw(G, pi, N.owner) !== THE_STATES_TWO_REALMS_STAND_IN.atWar) continue;
       const here = byTarget[N.id] ?? [];
@@ -633,7 +642,7 @@ export function botLairDir(G: GameState, P: Province, c: Character, pi: number) 
   // generated.
   for (let i = 0; i < 6; i++) {
     const N = botNeighbourProv(G, P, i);
-    if (!N || N.terrain === 'sea' || N.owner !== pi) continue;
+    if (!N || N.terrain === 'sea' || !itHolds(G, pi, N)) continue; // its own land, from its view (B-17bo)
     if (
       botKnownFeatures(G, pi, N).some((f) => !f.cleared && !f.ritualSite && botCanBeatGuardian(c, f.monster, G, pi, f))
     )

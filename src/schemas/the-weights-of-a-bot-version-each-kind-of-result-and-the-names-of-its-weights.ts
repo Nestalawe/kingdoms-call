@@ -530,7 +530,7 @@ const TheWeightsOfAMagesWorkSchema = z.object({
   theMostCastsAMageGivesToBlessAProvince: z.number(),
 });
 
-/** Which lair an unarmed fighter goes to, and how far (botLairTarget, botLairOrders, bots/specialists.ts: called only by the plan's tests today). */
+/** Which lair an unarmed fighter goes to, and how far (botLairTarget, bots/specialists.ts: called only by the plan's tests today; the reach is read by nothing). */
 const TheWeightsOfAnUnarmedFightersLairSchema = z.object({
   /** Each rank of a guardian's power adds this to the worth of its lair as a target for an unarmed fighter. */
   theWorthOfEachRankOfAGuardianToALairTarget: z.number(),
@@ -1020,7 +1020,7 @@ const TheWeightsOfStrategyReachSchema = z.object({
   theTurnsALairsRumourOddsHoldForTheHeroWhoAskedIt: z.number(),
 });
 
-/** What each of a hero's skills adds to his rating against a guardian, as the bots judge it (botCanBeatGuardian, bots/spellcraft.ts); the rating the hunting rumours save is the rule's own (a maintainer's answer of 3 December). */
+/** What each of a hero's skills adds to his rating against a guardian, as the bots once judged it: read by nothing since B-17bt (KD-632); the rating the hunting rumours save is the rule's own (a maintainer's answer of 3 December). */
 const TheWeightsOfStrategyLairRatingSchema = z.object({
   /** Each level of Melee adds this to a hero's rating against a guardian, as the bots judge it. */
   whatEachLevelOfMeleeAddsToAHeroesLairRating: z.number(),
@@ -1381,7 +1381,7 @@ const TheWeightsOfSpellcraftCrossTrainingSchema = z.object({
   theHoldersOfACraftFromWhichTheCourtWantsNoMore: z.number(),
 });
 
-/** How a hero rates a lair's guardian and the edge he asks over it (botCanBeatGuardian, bots/spellcraft.ts). */
+/** Whether a hero is taken to beat a lair's guardian (botCanBeatGuardian, bots/spellcraft.ts): only the rumour band is read; the rest is read by nothing since B-17bt (KD-632). */
 const TheWeightsOfSpellcraftGuardiansSchema = z.object({
   /** A hero is taken to beat a lair's guardian when the rumour of his odds he bought is in this band or above (the bands are Hunting Rumours' own: RUMOUR_ODDS_BANDS). */
   theRumourBandFromWhichAHeroIsTakenToBeatAGuardianOnARumour: z.number(),

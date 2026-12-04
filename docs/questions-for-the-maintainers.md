@@ -108,46 +108,16 @@ turn" with (1), and "2g/turn" with (2).
 
 *Touches:* R-175
 
-## 197. Where do the four hidden reads BOT-V1's move found go: each its own bots fix, or into a fix row already planned?
+## 200. Should a computer realm remember rival hosts as a player's past reports do, or only its latest sighting?
 
-Found on 2026-12-04 (run39, #999 to #1001). *Unlocks:* the backlog's place for KD-623, KD-626, KD-628 and KD-629. The
-computer realms still read, from the saved game: which provinces its spies saw two turns back (KD-623); how two realms
-it never met stand (KD-626); a rival's concession the turn it is ordered (KD-628); its own war declared this turn
-without warning (KD-629).
+Found on 2026-12-05 (#1016). *Unlocks:* how much the bots' notes hold. Each note holds a seen rival hero's latest
+sighting (place, size, strength) for six turns; a player can read every past report.
 
-1. **Leave them as known defects (as built).** The bots keep each read until someone places it.
-2. **Fold each into a BOT-V1 fix row:** KD-623 and KD-629 into B-17cd (the bots read less than the view), KD-626 and
-   KD-628 into B-17bv (the notes and diplomacy). No new rows; those rows grow.
-3. **One bots-fix row each,** after BOT-V1's fixes. Four small rows, each with its own balance report.
+1. **The latest sighting only (as built).** No change to the save.
+2. **The last three sightings.** The bots could see a host marching toward them; a small change to the save's notes.
+3. **Every sighting, as long as the reports last.** The largest change to the save, a few kilobytes a game.
 
-*Assessment:* (2): each sits beside reads those rows already change, so one balance report covers them. *Example:*
-Esterhold's bots still steer around Vellmark's surrender before Vellmark's own report could say it.
+*Assessment:* (1) for now: no seeded game measures what (2) or (3) would gain. *Example:* Lady Orsa's host is seen two
+turns running, each nearer Tarn; with (2) Tarn's computer realm reads her march, with (1) only where she stood last.
 
 *Touches:* R-043
-
-## 198. The Spy-stealth stamp the computer realms' kept copy lacks (KD-624): save it, or leave it with KD-565?
-
-Found on 2026-12-04 (B-17bh's review). *Unlocks:* whether a wanderer who slipped past a realm's report stays out of its
-computer realm's sight.
-
-1. **Leave it (as built).** As the answer of 30 November left KD-565: about twice a game a bot sees such a wanderer.
-2. **Save the stamp** (a new saved field, the save's version bumped). The bots then miss him exactly as the report does.
-
-*Assessment:* (1): the 30 November answer weighed the same gap and kept it; (2) adds a saved field for a rare case.
-*Example:* a wandering archer with Spy 3 slips past Kethran's report, yet Kethran's bots try to hire him.
-
-*Touches:* R-043
-
-## 199. The maintainer's ✓ on P1-23ab and the sight rows: keep it, or drop it under its narrow meaning?
-
-Found on 2026-12-04 (run39's end review). *Unlocks:* the Maintainer column of P1-23ab, P1-23i, P1-23ag, P1-23bd,
-P1-23bg, P1-23j and P1-23h. Since 4 December the ✓ covers only security, the database, CI and deploy, the harness or a
-dangerous path.
-
-1. **Keep the ✓ (as built).** These rows decide what a realm can see of another's: who can see data.
-2. **Drop it.** They change what the turn shows, not who can read the database; they get the ordinary review.
-
-*Assessment:* (1): what a realm sees of another's is near enough to who sees data to want a maintainer's eye.
-*Example:* a sight row that let Esterhold see Vellmark's hidden general would reach every live game.
-
-*Touches:* none

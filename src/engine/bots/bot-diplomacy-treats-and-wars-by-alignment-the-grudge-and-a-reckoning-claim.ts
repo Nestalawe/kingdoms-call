@@ -119,10 +119,10 @@ export function botDiplomacyTreatsAndWarsByAlignmentTheGrudgeAndAReckoningClaim(
     met.forEach((rival) => {
       if (rival == null || rival === idx) return;
       if (!players[rival]) return;
-      // a realm that has quit is not worth a declaration: read on the world, where a concession ordered this turn is
-      // already in force, which its card shows only next turn (KD-628)
-      if (_conceded(rival)) return;
       const asItsCardShowsIt = view?.realms[rival];
+      // a realm that has quit is not worth a declaration, as its Diplomacy card shows it: a concession ordered this turn
+      // is in force on the world before the bots' diplomacy, on its card only next turn (B-17bv, R-043)
+      if (view ? asItsCardShowsIt?.conceded : _conceded(rival)) return;
       // skip a beaten realm, as the Diplomacy card shows it (R-043, B-17k1)
       if (view ? asItsCardShowsIt?.eliminated : players[rival]._eliminated) return;
       // 2026-09-26b (Toby item 10): AGGRESSIVE bot diplomacy (chosen at game creation) — every bot

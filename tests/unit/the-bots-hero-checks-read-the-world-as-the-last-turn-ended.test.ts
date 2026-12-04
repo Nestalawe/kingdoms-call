@@ -1,9 +1,10 @@
 // The bots' checks of a hero read the realm's view of the world as the last turn ended where it answers as they do
-// (B-17bj, R-043): whether it has word that a hero fell, and the skills its spies told it, come from the copy of the
-// world the turn kept as it loaded the save; the roll lines' own rule for those skills reads the world as it stands.
-// How it stands with a realm it has met comes from its Diplomacy card in that view (B-17bk). Two reads stay as they
-// were, each pinned here: which rival heroes it sees (its view sees otherwise: KD-623, B-17cd, KD-624), and how it
-// stands with a realm it never met, kept as the turn began (KD-626).
+// (B-17bj, B-17cn, R-043): whether it has word that a hero fell, the skills its spies told it, and which rival heroes
+// it sees and where, come from the copy of the world the turn kept as it loaded the save; the roll lines' own rule for
+// those skills reads the world as it stands. How it stands with a realm it has met comes from its Diplomacy card in that
+// view (B-17bk); with one it never met, as no card shows it: neutral (B-17bv). Two reads stay as they were, each pinned
+// here: a rival its Clairvoyance watched last turn (B-17cd, KD-570) and any rival while its own war of this turn is in
+// force (B-17cd, KD-629), whom it sees as the saved game has them.
 // Each case keeps the world, then changes the world as it stands, and asks the checks: an answer from the changed world
 // is a check still reading it.
 // Level 1 (unit): the checks called directly on the engine's modules, on the middle of a bot world
@@ -14,6 +15,7 @@ import { aBotBoard } from '../lib/the-middle-of-a-bot-world-on-the-engines-modul
 import {
   botKnownSkills,
   botRelationRaw,
+  botTheRelationsAsTheRealmKnowsThem,
   theSkillsARealmHasEarnedOfAHeroAsTheWorldStands,
   botSeesChar,
   botVisibleCharsIn,
@@ -24,6 +26,9 @@ import { keepTheWorldTheComputerRealmsPlanFrom } from '../../src/engine/bots/the
 import { playerView } from '../../src/engine/sight/what-each-realm-may-see-of-the-world.ts';
 import { upgradeGameState } from '../../src/engine/saves/upgrade-a-saved-game-and-check-it.ts';
 import { THE_STATES_TWO_REALMS_STAND_IN } from '../../src/content/the-relations-between-two-realms-the-three-states-a-pair-stands-in-and-the-treat-declaration.ts';
+import { THE_TREAT_DECLARATION } from '../../src/content/the-relations-between-two-realms-the-three-states-a-pair-stands-in-and-the-treat-declaration.ts';
+import { THE_DIPLOMACY_LADDER } from '../../src/content/the-diplomacy-ladder-a-mutual-treats-step-a-wars-step-the-overtures-kind-and-the-small-games-alliance-limit.ts';
+import { theViewAComputerRealmPlansFrom } from '../../src/engine/bots/the-world-a-computer-realm-plans-from-kept-as-the-last-turn-ended.ts';
 
 const SEED = Number(process.env['KC_SEED']) >>> 0 || 1;
 
@@ -56,26 +61,156 @@ function aGrave(id: number, player: number, at: number) {
 }
 
 describe("the bots' hero checks read the world as the last turn ended", () => {
-  test('a rival hero: seen as the world stands (KD-623, B-17cd, KD-624), and handed back whole', () => {
+  test('a rival hero: seen where its view shows him, and handed back whole', () => {
     const { b, farOff } = stage();
+    const beside = b.must(b.ring1[0], 'a province next to the middle');
+    b.own(beside, 0);
+    b.hero({ player: 0, at: b.X }); // its own hero there: a rival beside him is seen whatever his Spy
     const stays = b.hero({ player: 1, at: b.X, troops: 3 });
+    const movesOn = b.hero({ player: 1, at: b.X, troops: 1 });
+    const cloaked = b.hero({ player: 1, at: b.X });
     const leaves = b.hero({ player: 1, at: b.X });
+    const comesBack = b.hero({ player: 1, at: farOff });
+    const holdsOtherLand = b.hero({ player: 1, at: beside, troops: 2 }); // a host at war in its land, none of its beside
     const G = b.state();
     upgradeGameState(G);
     keepTheWorldTheComputerRealmsPlanFrom(G, playerView);
-    // after the last turn ended: one hero walks out of its sight, another walks into its land
+    // after the last turn ended: heroes walk within, out of and into its sight; one arrives; one cloaks himself
+    movesOn.location = beside.id;
     leaves.location = farOff.id;
+    comesBack.location = b.X.id;
     const arrives = b.hero({ player: 1, at: b.X });
+    cloaked['_invisTurn'] = G.turn - 1;
     const live = (id: number) => G.characters.find((c) => c.id === id);
+    expect(botSeesChar(G, 0, live(stays.id)), 'the hero who stayed where its view shows him').toBe(true);
+    expect(botSeesChar(G, 0, live(cloaked.id)), 'the hero its view shows uncloaked').toBe(true);
+    expect(botSeesChar(G, 0, live(holdsOtherLand.id)), 'the host in its land, beside no hero of its').toBe(true);
+    expect(botSeesChar(G, 0, live(movesOn.id)), 'the hero now on other land of its, not where its view shows him').toBe(
+      false,
+    );
     expect(botSeesChar(G, 0, live(leaves.id)), 'the hero who has left its sight').toBe(false);
-    expect(botSeesChar(G, 0, live(arrives.id)), 'the hero who has come into its land').toBe(true);
+    expect(botSeesChar(G, 0, live(comesBack.id)), 'the hero its view shows out of its sight').toBe(false);
+    expect(botSeesChar(G, 0, live(arrives.id)), 'the hero its view has not').toBe(false);
     const inItsLand = botVisibleCharsIn(G, 0, G.world.provinces[b.X.id]);
     expect(
-      inItsLand.map((c) => c.id),
-      'the heroes standing in its land that it sees',
-    ).toEqual([stays.id, arrives.id]);
-    expect(inItsLand[0], "the world's own record").toBe(live(stays.id));
-    expect(inItsLand[0]?.armies.length, 'his companies, still whole').toBe(3);
+      inItsLand.filter((c) => c.player !== 0).map((c) => c.id),
+      'the rival heroes standing in its land that it sees',
+    ).toEqual([stays.id, cloaked.id]);
+    expect(
+      botVisibleCharsIn(G, 0, G.world.provinces[beside.id]).map((c) => c.id),
+      'on its other land, only the host its view shows there',
+    ).toEqual([holdsOtherLand.id]);
+    const first = inItsLand.find((c) => c.id === stays.id);
+    expect(first, "the world's own record").toBe(live(stays.id));
+    expect(first?.armies.length, 'his companies, still whole').toBe(3);
+  });
+
+  test('a rival its Clairvoyance watched last turn: seen as the saved game has him (B-17cd, KD-570)', () => {
+    const { b, farOff, me } = stage();
+    const watched = b.hero({ player: 1, at: farOff });
+    me['_clairCharThisTurn'] = watched.id;
+    const G = b.state();
+    upgradeGameState(G);
+    keepTheWorldTheComputerRealmsPlanFrom(G, playerView);
+    expect(
+      theViewAComputerRealmPlansFrom(G, 0)?.heroesItSees.map((h) => h.id),
+      'its view draws him, its Clairvoyance target',
+    ).toEqual([watched.id]);
+    me['_clairCharThisTurn'] = null; // the turn's start clears it
+    expect(
+      botSeesChar(
+        G,
+        0,
+        G.characters.find((c) => c.id === watched.id),
+      ),
+      'out of sight in the saved game',
+    ).toBe(false);
+    me['_clairCharThisTurn'] = watched.id;
+    expect(
+      botSeesChar(
+        G,
+        0,
+        G.characters.find((c) => c.id === watched.id),
+      ),
+      'watched in the saved game',
+    ).toBe(true);
+  });
+
+  test('a rival while its own war of this turn is in force: seen as the saved game has him (B-17cd, KD-629)', () => {
+    const { b, me } = stage();
+    me['alignment'] = 'Evil';
+    b.hero({ player: 0, at: b.X });
+    const rival = b.hero({ player: 2, at: b.X });
+    const G = b.state();
+    upgradeGameState(G);
+    keepTheWorldTheComputerRealmsPlanFrom(G, playerView);
+    expect(
+      theViewAComputerRealmPlansFrom(G, 0)?.heroesItSees.map((h) => h.id),
+      'its view draws him beside its hero',
+    ).toEqual([rival.id]);
+    // as the turn begins: it declares war on his realm, in force at once; then he cloaks himself in the saved game
+    theBotsKeepTheRelationsAsTheTurnBegan({
+      G,
+      diploDeclarations: { 0: { 2: THE_DIPLOMACY_LADDER.aWarIsDeclaredAs } },
+    });
+    rival['_invisTurn'] = G.turn - 1;
+    expect(
+      botSeesChar(
+        G,
+        0,
+        G.characters.find((c) => c.id === rival.id),
+      ),
+      'cloaked in the saved game',
+    ).toBe(false);
+  });
+
+  test('a rival while its declarations of this turn put no war of its own in force: seen from its view', () => {
+    const { b, me } = stage();
+    b.hero({ player: 0, at: b.X });
+    const rival = b.hero({ player: 2, at: b.X });
+    me['alignment'] = 'Good'; // a creed that declares war with warning: its war holds from the next turn
+    const G = b.state();
+    upgradeGameState(G);
+    keepTheWorldTheComputerRealmsPlanFrom(G, playerView);
+    // as the turn begins: a war on his realm, not yet in force, and a treat; then he cloaks himself in the saved game
+    theBotsKeepTheRelationsAsTheTurnBegan({
+      G,
+      diploDeclarations: { 0: { 2: THE_DIPLOMACY_LADDER.aWarIsDeclaredAs, 1: THE_TREAT_DECLARATION } },
+    });
+    rival['_invisTurn'] = G.turn - 1;
+    expect(
+      botSeesChar(
+        G,
+        0,
+        G.characters.find((c) => c.id === rival.id),
+      ),
+      'uncloaked in its view',
+    ).toBe(true);
+  });
+
+  test("a war of its own kept from an earlier turn's start: none in force now, seen from its view", () => {
+    const { b, me } = stage();
+    me['alignment'] = 'Evil';
+    b.hero({ player: 0, at: b.X });
+    const rival = b.hero({ player: 2, at: b.X });
+    const G = b.state();
+    G.turn = 9;
+    theBotsKeepTheRelationsAsTheTurnBegan({
+      G,
+      diploDeclarations: { 0: { 2: THE_DIPLOMACY_LADDER.aWarIsDeclaredAs } },
+    });
+    G.turn = 10; // the same state carried into the next turn, with no keep of its own
+    upgradeGameState(G);
+    keepTheWorldTheComputerRealmsPlanFrom(G, playerView);
+    rival['_invisTurn'] = G.turn - 1;
+    expect(
+      botSeesChar(
+        G,
+        0,
+        G.characters.find((c) => c.id === rival.id),
+      ),
+      'uncloaked in its view',
+    ).toBe(true);
   });
 
   test("the skills its spies told it: as its view's record holds them; the roll lines' rule, as the world stands", () => {
@@ -123,7 +258,7 @@ describe("the bots' hero checks read the world as the last turn ended", () => {
     ).toBe(false);
   });
 
-  test('how it stands with a realm: a met one as its card shows (B-17bk), one never met as the turn began (KD-626)', () => {
+  test('how it stands with a realm: a met one as its card shows (B-17bk), one never met as no card shows it, neutral (B-17bv)', () => {
     const { b, me } = stage();
     const { atWar, neutral } = THE_STATES_TWO_REALMS_STAND_IN;
     me['_encountered'] = [1];
@@ -135,7 +270,21 @@ describe("the bots' hero checks read the world as the last turn ended", () => {
     b.G.relations = { '0-2': atWar };
     theBotsKeepTheRelationsAsTheTurnBegan({ G, diploDeclarations: {} });
     expect(botRelationRaw(G, 0, 1), 'the met realm, as its card shows').toBe(atWar);
-    expect(botRelationRaw(G, 0, 2), 'the realm it never met, as the turn began').toBe(atWar);
+    expect(botRelationRaw(G, 0, 2), 'the realm it never met, at war with it as the turn began').toBe(neutral);
     expect(botRelationRaw(G, 0, 3), 'a realm with no entry').toBe(neutral);
+    expect(botTheRelationsAsTheRealmKnowsThem(G, 0), 'the relations it knows, for the rules it asks').toEqual({});
+  });
+
+  test('a realm it never met, before the turn keeps its relations: neutral, and no entry in the relations it knows (B-17bv)', () => {
+    const { b, me } = stage();
+    const { atWar, neutral } = THE_STATES_TWO_REALMS_STAND_IN;
+    me['_encountered'] = [1];
+    b.G.relations = { '0-1': atWar, '0-2': atWar };
+    const G = b.state();
+    upgradeGameState(G);
+    keepTheWorldTheComputerRealmsPlanFrom(G, playerView);
+    expect(botRelationRaw(G, 0, 1), 'the met realm').toBe(atWar);
+    expect(botRelationRaw(G, 0, 2), 'the realm it never met').toBe(neutral);
+    expect(botTheRelationsAsTheRealmKnowsThem(G, 0)).toEqual({ '0-1': atWar });
   });
 });

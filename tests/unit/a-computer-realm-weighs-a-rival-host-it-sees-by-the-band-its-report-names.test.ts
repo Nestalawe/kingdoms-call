@@ -1,0 +1,336 @@
+// A computer realm weighs a host of another realm's hero, or of a hero of no realm, that it sees as its report gives it
+// (B-17bu, R-043, a maintainer's answer of 4 December): the size band of his force; on its own land, and a guard's on
+// ground it has visited, how many companies he leads; his companies themselves only in a province its spies saw last
+// turn, or as its spies saw them when they learned of him lately (theCompaniesOfAHostAsTheRealmSeesThem). The estimates ask it: botEnemyChars, botEnemyDefence, botTargetDefence,
+// botDefenceNeed, botPins, and the muster's triage and evacuation. Each case stands a rival host of three companies in
+// sight, once Green and once Elite: the report names the same band for both, so each estimate gives the same answer; one that
+// differs still weighs his companies as the world holds them.
+// Level 1 (unit): the helpers and the muster called directly on the engine's modules, on the middle of a bot world
+// (tests/lib/the-middle-of-a-bot-world-on-the-engines-modules.ts). Not lower: they read a whole world and the realm's
+// view of it.
+import { describe, expect, test } from 'vitest';
+import { aBotBoard, type BotBoard } from '../lib/the-middle-of-a-bot-world-on-the-engines-modules.ts';
+import {
+  botNeighbourProv,
+  botTargetDefence,
+  theCompaniesOfAHostAsTheRealmSeesThem,
+  theCompaniesTheBandOfAHostOfThisSizeIsReckonedAt,
+} from '../../src/engine/bots/intel.ts';
+import { botDefenceNeed, botEnemyChars, botEnemyDefence, botMoveOrder } from '../../src/engine/bots/strategy.ts';
+import { botPins, runBotPhaseOne } from '../../src/engine/bots/phase-one.ts';
+import { keepTheWorldTheComputerRealmsPlanFrom } from '../../src/engine/bots/the-world-a-computer-realm-plans-from-kept-as-the-last-turn-ended.ts';
+import { playerView } from '../../src/engine/sight/what-each-realm-may-see-of-the-world.ts';
+import { upgradeGameState } from '../../src/engine/saves/upgrade-a-saved-game-and-check-it.ts';
+import type { GameState } from '../../src/schemas/saved-game-state.ts';
+
+const SEED = Number(process.env['KC_SEED']) >>> 0 || 1;
+const A_COMPANY_IT_CANNOT_MAKE_OUT = 'a company the realm has not made out';
+
+interface AStaging {
+  /** The realm that holds the middle province (none: unowned). */
+  holder?: number | null;
+  /** The rival's realm (null: a hero of no realm). */
+  rival?: number | null;
+  /** Realm 0's spies saw the middle province last turn. */
+  provinceSpied?: boolean;
+  /** Realm 0's spies learned of the rival this many turns ago. */
+  heroSpiedTurnsAgo?: number;
+  /** What they saw of his companies then (none: Clairvoyance, which shows no companies). */
+  heroSpiedCompanies?: readonly { type: string; quality: string; unitName: string }[];
+  /** Realm 0 has visited the middle province. */
+  visited?: boolean;
+  /** The rival is the province's neutral guard. */
+  guard?: boolean;
+  /** Realm 0's own hero in the middle, unarmed: its eyes there (false: none). */
+  itsEyes?: boolean;
+  /** Anything else on the board, before the world is kept. */
+  more?: (b: BotBoard) => void;
+}
+/** A board on turn 12: a rival host of three companies of `quality` in the middle province, realm 0 at war with realm
+ *  1, the world kept as the last turn ended. */
+function aRivalHostInSight(quality: string, s: AStaging = {}) {
+  const b = aBotBoard(SEED);
+  b.G.turn = 12;
+  b.own(b.X, s.holder ?? null);
+  if (s.itsEyes !== false) b.hero({ player: 0, at: b.X });
+  const rival = b.hero({ player: s.rival === undefined ? 1 : s.rival, at: b.X, troops: 3 });
+  rival.armies = rival.armies.map((a) => ({ ...a, quality }));
+  const me = b.must(b.G.players[0], 'realm 0');
+  // both realms' alignment and race pinned: two boards of one seed may deal them differently, and each case compares
+  // two boards (Righteous Defence, kinship)
+  for (const realm of b.G.players) Object.assign(realm, { alignment: 'Neutral', race: 'Human' });
+  if (s.provinceSpied) me['_spiedProvincesThisTurn'] = [b.X.id];
+  if (s.heroSpiedTurnsAgo != null)
+    me['_spiedHeroSkills'] = {
+      [rival.id]: {
+        turn: 12 - s.heroSpiedTurnsAgo,
+        skills: { ...rival.skills },
+        ...(s.heroSpiedCompanies ? { armies: s.heroSpiedCompanies } : {}),
+      },
+    };
+  if (s.visited) b.X['visitedBy'] = [0];
+  if (s.guard) rival['_isNeutralGuard'] = true;
+  s.more?.(b);
+  const G: GameState = b.state();
+  upgradeGameState(G);
+  keepTheWorldTheComputerRealmsPlanFrom(G, playerView);
+  const him = b.must(
+    G.characters.find((c) => c.id === rival.id),
+    'the rival',
+  );
+  const X = b.must(G.world.provinces[b.X.id], 'the middle province');
+  return { b, G, him, X };
+}
+const theKindsOf = (units: readonly { type: string; quality?: string | null | undefined }[]) =>
+  units.map((u) => `${u.type} ${String(u.quality)}`);
+
+describe('a computer realm weighs a rival host it sees by the band its report names', () => {
+  test("the band's reckoning: its middle, rounded; a vast host at its least", () => {
+    expect([0, 1, 2, 3, 5, 6, 9, 10, 15, 16, 40].map(theCompaniesTheBandOfAHostOfThisSizeIsReckonedAt)).toEqual([
+      0, 2, 2, 4, 4, 8, 8, 13, 13, 16, 16,
+    ]);
+  });
+
+  test('a rival host it sees where its report names only his band: the companies it reckons, none made out', () => {
+    const { G, him } = aRivalHostInSight('Elite');
+    expect(theKindsOf(theCompaniesOfAHostAsTheRealmSeesThem(G, 0, him))).toEqual(
+      Array.from({ length: 4 }, () => `${A_COMPANY_IT_CANNOT_MAKE_OUT} Average`),
+    );
+  });
+
+  test('a host of a hero of no realm is reckoned by his band too, though his skills are known on sight', () => {
+    const { G, him } = aRivalHostInSight('Elite', { rival: null });
+    expect(theCompaniesOfAHostAsTheRealmSeesThem(G, 0, him)).toHaveLength(4);
+    expect(theKindsOf(theCompaniesOfAHostAsTheRealmSeesThem(G, 0, him))[0]).toContain(A_COMPANY_IT_CANNOT_MAKE_OUT);
+  });
+
+  test('a rival host it sees in a province its spies saw last turn: his companies as they are', () => {
+    const { G, him } = aRivalHostInSight('Elite', { provinceSpied: true });
+    expect(theKindsOf(theCompaniesOfAHostAsTheRealmSeesThem(G, 0, him))).toEqual(
+      Array.from({ length: 3 }, () => 'Men-at-Arms Elite'),
+    );
+  });
+
+  test('a rival host it sees on its own land: as many companies as he leads, none made out', () => {
+    const { G, him } = aRivalHostInSight('Elite', { holder: 0 });
+    expect(theKindsOf(theCompaniesOfAHostAsTheRealmSeesThem(G, 0, him))).toEqual(
+      Array.from({ length: 3 }, () => `${A_COMPANY_IT_CANNOT_MAKE_OUT} Average`),
+    );
+  });
+
+  test("a guard's host on ground it has visited: as many companies as he leads, none made out", () => {
+    const { G, him } = aRivalHostInSight('Elite', { rival: null, guard: true, visited: true });
+    expect(theKindsOf(theCompaniesOfAHostAsTheRealmSeesThem(G, 0, him))).toEqual(
+      Array.from({ length: 3 }, () => `${A_COMPANY_IT_CANNOT_MAKE_OUT} Average`),
+    );
+  });
+
+  test('a wanderer, no guard, on ground it has visited: reckoned by his band', () => {
+    const { G, him } = aRivalHostInSight('Elite', { rival: null, visited: true });
+    expect(theCompaniesOfAHostAsTheRealmSeesThem(G, 0, him)).toHaveLength(4);
+  });
+
+  test('a rival its spies learned of lately: his companies as they saw them then', () => {
+    const { G, him } = aRivalHostInSight('Elite', {
+      heroSpiedTurnsAgo: 2,
+      heroSpiedCompanies: [
+        { type: 'Shieldwall Levies', quality: 'Green', unitName: 'Levies one' },
+        { type: 'Shieldwall Levies', quality: 'Green', unitName: 'Levies two' },
+      ],
+    });
+    expect(theKindsOf(theCompaniesOfAHostAsTheRealmSeesThem(G, 0, him))).toEqual([
+      'Shieldwall Levies Green',
+      'Shieldwall Levies Green',
+    ]);
+  });
+
+  test('a rival its Clairvoyance watched lately, which shows no companies: reckoned by his band', () => {
+    const { G, him } = aRivalHostInSight('Elite', { heroSpiedTurnsAgo: 2 });
+    expect(theCompaniesOfAHostAsTheRealmSeesThem(G, 0, him)).toHaveLength(4);
+  });
+
+  test('a rival its spies learned of too long ago: reckoned by his band again', () => {
+    const { G, him } = aRivalHostInSight('Elite', {
+      heroSpiedTurnsAgo: 11,
+      heroSpiedCompanies: [{ type: 'Shieldwall Levies', quality: 'Green', unitName: 'Levies one' }],
+    });
+    expect(theCompaniesOfAHostAsTheRealmSeesThem(G, 0, him)).toHaveLength(4);
+  });
+
+  test("its own hero's host: his companies as they are", () => {
+    const { G, him } = aRivalHostInSight('Elite', { rival: 0 });
+    expect(theCompaniesOfAHostAsTheRealmSeesThem(G, 0, him)).toHaveLength(3);
+  });
+
+  test('botEnemyChars weighs a rival host in sight by his band', () => {
+    const [green, elite] = (['Green', 'Elite'] as const).map((q) => {
+      const { G, X } = aRivalHostInSight(q);
+      return botEnemyChars(G, X, 0);
+    });
+    expect(green?.units, 'the companies it reckons').toBe(4);
+    expect(green?.force, 'his force').toBeGreaterThan(0);
+    expect(elite?.force, 'his force, Elite as Green').toBe(green?.force);
+  });
+
+  test("botEnemyDefence weighs a rival's host defending his province by his band", () => {
+    const [green, elite] = (['Green', 'Elite'] as const).map((q) => {
+      const { G, X } = aRivalHostInSight(q, { holder: 1 });
+      return botEnemyDefence(G, X, 1, 0);
+    });
+    expect(green).toBeGreaterThan(0);
+    expect(elite).toBe(green);
+  });
+
+  test("botTargetDefence weighs a rival's host defending his province by his band", () => {
+    const [green, elite] = (['Green', 'Elite'] as const).map((q) => {
+      const { G, X } = aRivalHostInSight(q, { holder: 1 });
+      return botTargetDefence(G, 0, X);
+    });
+    expect(green).toBeGreaterThan(0);
+    expect(elite).toBe(green);
+  });
+
+  test("botTargetDefence weighs a guard's host on unowned ground by his band", () => {
+    const [green, elite] = (['Green', 'Elite'] as const).map((q) => {
+      const { G, X } = aRivalHostInSight(q, { rival: null });
+      return botTargetDefence(G, 0, X);
+    });
+    expect(green).toBeGreaterThan(0);
+    expect(elite).toBe(green);
+  });
+
+  test('botDefenceNeed weighs a rival host in sight beside its land by his band', () => {
+    const [green, elite] = (['Green', 'Elite'] as const).map((q) => {
+      let ours = -1;
+      const { G } = aRivalHostInSight(q, {
+        more: (b) => {
+          const P = b.must(b.ring1[0], 'a province beside the middle');
+          b.own(P, 0);
+          ours = P.id;
+        },
+      });
+      return botDefenceNeed(G, G.world.provinces[ours], 0);
+    });
+    expect(green).toBeGreaterThan(0);
+    expect(elite).toBe(green);
+  });
+
+  test("botPins pins a rival host in sight that its host beside can't beat, by his band", () => {
+    // its host of two companies beside (16) beats three Green companies weighed as they are (12, at the edge 14.4), but
+    // not the four the band reckons (32)
+    const pinned = (['Green', 'Elite'] as const).map((q) => {
+      let caster = -1;
+      const { G, X } = aRivalHostInSight(q, {
+        more: (b) => {
+          const K = b.must(b.ring1[0], 'a province beside the middle');
+          caster = b.hero({ player: 0, at: K, skills: { elemental: 1, melee: 1 } }).id;
+          b.hero({ player: 0, at: K, troops: 2 });
+        },
+      });
+      return botPins(G, 0).get(X.id) === caster;
+    });
+    expect(pinned).toEqual([true, true]);
+  });
+
+  test("the muster's evacuation weighs a rival host in sight beside its king by his band", () => {
+    // its host of two companies with the king (16) outweighs three Green companies weighed as they are (12), but not the
+    // four the band reckons (32): the king leaves in Spring
+    const theKingsFirstOrders = (['Green', 'Elite'] as const).map((q) => {
+      const his = { id: -1 };
+      const { G } = aRivalHostInSight(q, {
+        more: (b) => {
+          const P = b.must(b.ring1[0], 'a province beside the middle');
+          his.id = b.hero({ player: 0, at: P, king: true }).id;
+          b.hero({ player: 0, at: P, troops: 2 });
+          const refuge = b.must(
+            b.nbrs(P).find((p) => p.id !== b.X.id && p.terrain !== 'sea'),
+            'a province to withdraw to',
+          );
+          b.own(refuge, 0);
+        },
+      });
+      G.turnOrders[String(his.id)] = [null, null, null, null, null];
+      runBotPhaseOne(G, new Set([0]), 'muster');
+      const hisOrders: readonly unknown[] = G.turnOrders[String(his.id)] ?? [];
+      const first = (hisOrders[0] ?? {}) as { action?: string };
+      return String(first.action);
+    });
+    expect(theKingsFirstOrders[0], 'he leaves in Spring').toBe('move');
+    expect(theKingsFirstOrders[1], 'the same, Elite as Green').toBe(theKingsFirstOrders[0]);
+  });
+
+  test.each([
+    ['standing with its host', 'here'],
+    ['standing next door', 'beside'],
+  ] as const)("the muster's triage weighs a rival host in sight %s by his band", (_where, where) => {
+    const theOrders = (['Green', 'Elite'] as const).map((q) => {
+      const ours = { id: -1 };
+      const { G } = aRivalHostInSight(q, {
+        itsEyes: where === 'beside',
+        more: (b) => {
+          const at = where === 'here' ? b.X : b.must(b.ring1[0], 'a province beside the middle');
+          ours.id = b.hero({ player: 0, at, troops: where === 'here' ? 2 : 1, skills: { melee: 1 } }).id;
+          // a province of its own to withdraw to
+          const refuge = b.must(
+            b.nbrs(at).find((p) => p.id !== b.X.id && p.id !== at.id && p.terrain !== 'sea'),
+            'a province to withdraw to',
+          );
+          b.own(refuge, 0);
+        },
+      });
+      G.turnOrders[String(ours.id)] = [null, null, null, null, null];
+      runBotPhaseOne(G, new Set([0]), 'muster');
+      // its first order's kind and the word its reason starts with (the worlds' names differ from board to board)
+      const itsOrders: readonly unknown[] = G.turnOrders[String(ours.id)] ?? [];
+      const first = (itsOrders[0] ?? {}) as { action?: string; desc?: string };
+      return `${String(first.action)} ${(first.desc ?? '').split(' ')[0] ?? ''}`;
+    });
+    // with it, its host of two holds against the four companies the band reckons (and three Green weighed as they are),
+    // not against three Elite; next door, its host of one withdraws from the four
+    expect(theOrders[0], 'its host stays, or withdraws, as the band says').toBe(
+      where === 'here' ? 'undefined ' : 'move Withdraw',
+    );
+    expect(theOrders[1], 'the same orders, Elite as Green').toBe(theOrders[0]);
+  });
+
+  test("Spring's feint weighs a rival host in sight beside its general's target by his band", () => {
+    // its general (91.8 against the target) needs no feint against the four companies the band reckons beside it (32),
+    // nor against three Green weighed as they are; three Elite (90) would draw a hero away to feint
+    const theFeints = (['Green', 'Elite'] as const).map((q) => {
+      const ours = { general: -1, hero: -1, target: -1, from: -1 };
+      const { b, G } = aRivalHostInSight(q, {
+        holder: 1,
+        more: (b) => {
+          const target = b.must(b.ring1[0], 'a province beside the middle');
+          const from = b.must(
+            b.ring1.find((p) => b.nbrs(target).includes(p)),
+            'a province beside the target and the middle',
+          );
+          const feintOn = b.must(
+            b.ring1.find((p) => p !== target && b.nbrs(from).includes(p) && !b.nbrs(target).includes(p)),
+            'a province of the rival beside where the general stands and the rival host, not the target',
+          );
+          b.own(target, 1);
+          b.own(from, 0);
+          b.own(feintOn, 1);
+          b.hero({ player: 0, at: target }); // its eyes on the target
+          ours.general = b.hero({ player: 0, at: from, troops: 3, skills: { melee: 3, tactical: 4, march: 2 } }).id;
+          ours.hero = b.hero({ player: 0, at: from }).id;
+          ours.target = target.id;
+          ours.from = from.id;
+        },
+      });
+      const from = b.must(G.world.provinces[ours.from], 'where the general stands');
+      let toward = -1;
+      for (let i = 0; i < 6; i++) if (botNeighbourProv(G, from, i)?.id === ours.target) toward = i;
+      Object.assign(G.turnOrders, {
+        [String(ours.general)]: [botMoveOrder(toward, 'Attack'), null, null, null, null],
+        [String(ours.hero)]: [null, null, null, null, null],
+      });
+      runBotPhaseOne(G, new Set([0]), 'spring');
+      return JSON.stringify(G.turnOrders).includes('Feint');
+    });
+    expect(theFeints[0], 'no feint').toBe(false);
+    expect(theFeints[1], 'the same, Elite as Green').toBe(theFeints[0]);
+  });
+});

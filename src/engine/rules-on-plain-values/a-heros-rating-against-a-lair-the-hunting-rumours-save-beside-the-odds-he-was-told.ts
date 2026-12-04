@@ -4,9 +4,9 @@
 // band of odds he was told and this rating of his at that moment. A computer realm reads it back to see whether the
 // rumour still holds for him: it lapses once his rating now falls below it, or rises far enough above it to ask again
 // (botRumourFor, bots/strategy.ts; botLairPlan's check of the odds told, bots/missions.ts). The rating is the rule's,
-// with its own numbers (a maintainer's answer of 3 December): the bots' weights, which a tuned or seated weights file
-// changes, rate a hero only for their own judgement of a guardian (botCanBeatGuardian, bots/spellcraft.ts). Plain
-// values only (src/engine/rules-on-plain-values/).
+// with its own numbers (a maintainer's answer of 3 December): no weight of the bots rates a hero against a guardian;
+// they judge a lair only by the band of odds a rumour told him (botCanBeatGuardian, bots/spellcraft.ts). Plain values
+// only (src/engine/rules-on-plain-values/).
 import { asItsGuardReadsIt } from './a-guarded-value-read-as-it-is-and-a-skill-held-above-nothing.ts';
 
 /** A hero as the rating reads him: his most hit points, his skills and the items he carries. */

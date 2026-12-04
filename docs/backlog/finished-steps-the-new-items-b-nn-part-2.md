@@ -46,3 +46,15 @@ B-17's rows from B-17au on; its first rows are in
 - B-17bk: #999 BOT-V1: the diplomacy, a concession and the Reckoning's call read the view
 - B-17bl: #1000 BOT-V1: the ledger, the economy and the war helpers' own reads read the view
 - B-17bm: #1001 BOT-V1: the free-phase actions, the cast plan's own ground and the titles read the view
+- B-17cl: #1002 The answers of 4 December (afternoon) into their homes: the spied set's fix first, the hidden reads placed
+- B-17cm: #1003 BOT-V1: a computer realm plans from the provinces its spies saw last turn
+- B-17cn: #1005 BOT-V1: the hero gates read the view
+- B-17bn: #1006 BOT-V1: the muster and Spring's orders ask the view which land is their realm's
+- B-17bo: #1009 BOT-V1: movement's routes, roles and wars read the view
+- B-17bp: #1010 BOT-V1: roles, scouts, spies, thieves and mages ask the view which land is their realm's
+- B-17bq: #1011 BOT-V1: the defenders ask the view which land is their realm's
+- B-17br: #1012 BOT-V1: the signature orders, rites and kit ask the view which land is their realm's
+- B-17bs: #1013 BOT-V1: the pick-ups ask the view which land is their realm's
+- B-17bt: #1014 BOT-V1: the bots lose their uncalled code and the checks on marks no plan can meet
+- B-17bu: #1015 BOT-V1: a computer realm weighs a rival host it sees as its report shows it
+- B-17bv: #1016 BOT-V1: the computer realms' notes weigh a seen host as the report shows it; unmet realms; a concession

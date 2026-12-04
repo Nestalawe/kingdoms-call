@@ -296,7 +296,7 @@ export const THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION = {
     theLevelOfMeleeOrArcheryFromWhichASlayerIsReady: 3,
   },
   /** Where a mage walks to cast and what draws him there (botMageOrders, bots/specialists.ts). */
-  /** Which lair an unarmed fighter goes to, and how far (botLairTarget, botLairOrders, bots/specialists.ts: called only by the plan's tests today). */
+  /** Which lair an unarmed fighter goes to, and how far (botLairTarget, bots/specialists.ts: called only by the plan's tests today; the reach is read by nothing). */
   specialistsUnarmedFighters: {
     theWorthOfEachRankOfAGuardianToALairTarget: 2,
     whatEachStepAwayTakesOffALairTarget: 2,
@@ -575,7 +575,7 @@ export const THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION = {
     theTurnsANoteOnAnEnemyCharacterIsKept: 6,
     theTurnsALairsRumourOddsHoldForTheHeroWhoAskedIt: 3,
   },
-  /** What each of a hero's skills adds to his rating against a guardian, as the bots judge it (botCanBeatGuardian, bots/spellcraft.ts); the rating the hunting rumours save is the rule's own (a maintainer's answer of 3 December). */
+  /** What each of a hero's skills adds to his rating against a guardian, as the bots once judged it: read by nothing since B-17bt (KD-632); the rating the hunting rumours save is the rule's own (a maintainer's answer of 3 December). */
   strategyLairRating: {
     whatEachLevelOfMeleeAddsToAHeroesLairRating: 6,
     whatEachLevelOfTacticalAddsToAHeroesLairRating: 3,
@@ -773,7 +773,7 @@ export const THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION = {
     theLevelOfACraftAtWhichAHeroHoldsItForTheCourt: 2,
     theHoldersOfACraftFromWhichTheCourtWantsNoMore: 2,
   },
-  /** How a hero rates a lair's guardian and the edge he asks over it (botCanBeatGuardian, bots/spellcraft.ts). */
+  /** Whether a hero is taken to beat a lair's guardian (botCanBeatGuardian, bots/spellcraft.ts): only the rumour band is read; the rest is read by nothing since B-17bt (KD-632). */
   spellcraftGuardians: {
     theRumourBandFromWhichAHeroIsTakenToBeatAGuardianOnARumour: 101,
     theLevelOfMeleeOrArcheryBelowWhichAHeroIsNotRatedAgainstAGuardian: 3,

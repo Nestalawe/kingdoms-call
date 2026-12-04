@@ -25,6 +25,7 @@ import { describe, expect, test, vi } from 'vitest';
 import { aStagedTurnOnTheEnginesModules, type World } from '../lib/a-staged-turn-on-the-engines-modules.ts';
 import { timeLimitForTheWork } from '../lib/time-limits.ts';
 import { theWorldsAsEachRealmsReportWasBuilt } from '../lib/the-world-as-a-realms-report-was-built-from-its-spies-and-clairvoyance.ts';
+import { THE_MOST_UNITS_EACH_BAND_OF_AN_ARMYS_SIZE_NAMES } from '../../src/content/the-sight-rules-numbers-an-armys-size-band-spotting-an-enemy-in-an-owned-province-and-a-spys-success.ts';
 import { THE_DIPLOMACY_LADDER } from '../../src/content/the-diplomacy-ladder-a-mutual-treats-step-a-wars-step-the-overtures-kind-and-the-small-games-alliance-limit.ts';
 
 const GAMES = 3;
@@ -99,6 +100,8 @@ interface WhatTheRealmSees {
   heroesItSeesNow: ReadonlySet<number>;
   /** The heroes it sees or remembers. */
   heroesItKnows: ReadonlySet<number>;
+  /** The provinces where its report shows a host's companies: those its spies saw last turn. */
+  provincesWhereItsReportShowsAHostsCompanies: ReadonlySet<number>;
 }
 
 /** One thing changed outside a realm's view: its neutral name, the fix row that would make it hold (if it is one of
@@ -214,6 +217,102 @@ const VARIATIONS: readonly AVariation[] = [
       if (!c?.armies) return false;
       c.armies = [...c.armies, ...c.armies.map((a, i) => ({ ...a, id: `${String(a['id'])}-${String(i)}` }))];
       return true;
+    },
+  },
+  {
+    // its own record of the provinces its spies saw two turns ago, which its last report no longer lists (the report
+    // lists last turn's), set to every province it doesn't see now; before the turn's start moves last turn's set into
+    // that record, the bots' diplomacy finds the older set there (B-17cm)
+    name: 'the provinces its spies saw two turns ago, set to those out of its sight now',
+    at: ['diplomacy', 'plan'],
+    apply: ({ G }, s) => {
+      const me = G.players[s.realm];
+      if (!me || s.unseenNow.size === 0) return false;
+      me['_spiedProvincesLastTurn'] = [...s.unseenNow];
+      return true;
+    },
+  },
+  {
+    // a host it sees where its report names only the size of his force, or on its own land only their number (not where
+    // its spies were, nor a hero they learnt of): his companies, as many as they were, each made Elite (Green where
+    // Elite) (B-17bu)
+    name: 'the companies of a host it sees by his band alone, each of another quality',
+    at: ['plan'],
+    apply: ({ G }, s) => {
+      const c = G.characters.find(
+        (h) =>
+          h.alive &&
+          h.player != null &&
+          h.player !== s.realm &&
+          (h.armies ?? []).length > 0 &&
+          s.heroesItSeesNow.has(h.id) &&
+          !s.heroesItSpiedOn.has(h.id) &&
+          !s.provincesWhereItsReportShowsAHostsCompanies.has(h.location),
+      );
+      if (!c?.armies) return false;
+      c.armies = c.armies.map((a) => ({ ...a, quality: a['quality'] === 'Elite' ? 'Green' : 'Elite' }));
+      return true;
+    },
+  },
+  {
+    // the same host, by his band alone: one company fewer, or one more where he leads the band's least, so his band
+    // stays the one the report names; every company made Elite, so his strength moves too (B-17bv: the notes and the
+    // reads after the estimates)
+    name: 'the number of companies of a host it sees by his band alone, within the band',
+    at: ['plan'],
+    apply: ({ G }, s) => {
+      const c = G.characters.find(
+        (h) =>
+          h.alive &&
+          h.player != null &&
+          h.player !== s.realm &&
+          (h.armies ?? []).length > 0 &&
+          s.heroesItSeesNow.has(h.id) &&
+          !s.heroesItSpiedOn.has(h.id) &&
+          !s.provincesWhereItsReportShowsAHostsCompanies.has(h.location),
+      );
+      const first = c?.armies?.[0];
+      if (!c?.armies || !first) return false;
+      const n = c.armies.length;
+      const B = THE_MOST_UNITS_EACH_BAND_OF_AN_ARMYS_SIZE_NAMES;
+      const theBandsLeast = [1, B.aSmallEscort + 1, B.aModestBand + 1, B.aSizeableHost + 1, B.aLargeHost + 1]
+        .filter((least) => least <= n)
+        .at(-1);
+      const theHost = n === theBandsLeast ? [...c.armies, { ...first }] : c.armies.slice(0, -1);
+      c.armies = theHost.map((a) => ({ ...a, quality: 'Elite' }));
+      return true;
+    },
+  },
+  {
+    // how a realm it never met stands with it, which its report shows no card for: each such pair made a war (B-17bv)
+    name: 'how each realm it never met stands with it',
+    at: ['diplomacy', 'plan'],
+    apply: ({ G }, s) => {
+      const met = (G.players[s.realm]?.['_encountered'] ?? []) as readonly number[];
+      let changed = false;
+      G.players.forEach((p, j) => {
+        if (j === s.realm || met.includes(j) || p.eliminated) return;
+        G.relations[`${String(Math.min(s.realm, j))}-${String(Math.max(s.realm, j))}`] = 'enemy';
+        changed = true;
+      });
+      return changed;
+    },
+  },
+  {
+    // a concession its rivals order this turn: in force as the turn's orders merge, before the bots' diplomacy; on
+    // their cards only once the turn ends (B-17bv)
+    name: 'its rivals concede this turn',
+    at: ['diplomacy'],
+    asTheTurnBegins: true,
+    apply: ({ G }, s) => {
+      let changed = false;
+      G.players.forEach((p, j) => {
+        if (j === s.realm || p.eliminated || p['conceded']) return;
+        p['conceded'] = true;
+        p['concededTurn'] = G.turn;
+        changed = true;
+      });
+      return changed;
     },
   },
   {
@@ -521,6 +620,9 @@ describe("R-043: a bot plans the same orders whatever its realm can't see", () =
           heroesItSpiedOn: new Set(Object.keys(G.players[r]?.['_spiedHeroSkills'] ?? {}).map(Number)),
           heroesItSeesNow: now,
           heroesItKnows: known,
+          provincesWhereItsReportShowsAHostsCompanies: new Set(
+            v.provinces.filter((p) => p.seen.spied).map((p) => p.id),
+          ),
         };
       };
       const changed = new Map<string, string[]>();
