@@ -520,6 +520,7 @@ export function theBotsKeptTheLoremastersBoardThisTurn(G: object & { readonly tu
 /** A realm as the viewer's realm knows its discoveries (R-043): its own realm (or any, with no viewer named) as it
  *  is; a rival with only the discoveries the viewer's Loremaster's board listed of it, when the viewer's realm holds
  *  the board and its crown has met him; none otherwise (no realm, or no list kept this turn). */
+// It stays on the board's list kept above (B-17bj): the view holds no such list, which is only in the turn's lines (B-17cc).
 export function aRealmAsTheViewerKnowsItsDiscoveries(
   G: TheStateAsTheEstimatesReadIt & object,
   seat: number,
@@ -685,8 +686,9 @@ export function theRealmHasWordThatTheHeroFell(G: GameState, pi: number, heroId:
 // One rule for "can this realm see that character", shared with the human report, read as the realm's last report
 // read it (R-043). The bots plan from the save, made before the reports raise an Invisibility cast in the turn just
 // played to the report's turn: so a hero cloaked last turn is hidden here as the report hides him.
-// It stays on the saved game (B-17bj): its view sees otherwise in most seeded games, by the spied set (KD-623), last
-// turn's Clairvoyance target still in the kept world (B-17cd) and the stealth stamp the kept world lacks (KD-624).
+// It stays on the saved game (B-17bj): its view sees otherwise in most seeded games, by the spied set (KD-623, no fix
+// row yet), last turn's Clairvoyance target still in the kept world (B-17cd) and the stealth stamp the kept world lacks
+// (KD-624, no fix row yet).
 export function botSeesChar(G: GameState, pi: number, c: Character | null | undefined) {
   if (!c?.alive) return false;
   if (c.player === pi) return true;
@@ -877,23 +879,43 @@ export const BOT_ASSUMED_SKILLS = {
  *  turns"): the rule (#956), which decides what a roll line shows any realm and which the bots read, not a weight of
  *  theirs. */
 export const THE_MOST_TURNS_AGO_A_REALMS_SPIES_LEARNED_A_RIVAL_HEROS_SKILLS_FOR_THEM_TO_STAY_KNOWN = 8;
-export function botKnownSkills(
-  G: Pick<TheStateAsTheEstimatesReadIt, 'players' | 'turn'>,
+/** The skills realm `pi` has earned of a hero, from the realm's own record `itsRecord`: a hero of its own or a wanderer
+ *  (hired on sight of his skills) as he is; a rival's as its spies last told them, within the turns above; else null. */
+function theSkillsARealmHasEarnedOfAHero(
+  itsRecord: NonNullable<TheStateAsTheEstimatesReadIt['players']>[number] | null | undefined,
+  turn: number | undefined,
   pi: number,
   e: AHeroWhoseSkillsAreKnown | null | undefined,
 ): Readonly<Partial<Record<string, number>>> | null {
   if (!e) return null;
   if (e.player === pi || e.player == null) return e.skills ?? {}; // our own; wanderers are hired on sight of their skills
-  // on the saved game (B-17bj): the roll lines ask this rule too, after this turn's spies have reported (B-17bw)
-  const p = (G.players ?? [])[pi];
-  const r = p?._spiedHeroSkills?.[String(e.id)];
+  const r = itsRecord?._spiedHeroSkills?.[String(e.id)];
   if (
     r &&
-    (Number(G.turn) || 0) - (Number(r.turn) || 0) <=
+    (Number(turn) || 0) - (Number(r.turn) || 0) <=
       THE_MOST_TURNS_AGO_A_REALMS_SPIES_LEARNED_A_RIVAL_HEROS_SKILLS_FOR_THEM_TO_STAY_KNOWN
   )
     return r.skills ?? {};
   return null;
+}
+/** The skills realm `pi` has earned of a hero as the world stands: the rule the roll lines ask during the turn, after
+ *  the turn's spies have reported. */
+export function theSkillsARealmHasEarnedOfAHeroAsTheWorldStands(
+  G: Pick<TheStateAsTheEstimatesReadIt, 'players' | 'turn'>,
+  pi: number,
+  e: AHeroWhoseSkillsAreKnown | null | undefined,
+) {
+  return theSkillsARealmHasEarnedOfAHero((G.players ?? [])[pi], G.turn, pi, e);
+}
+/** The skills realm `pi`'s bots know of a hero: from its own record in its view of the world it plans from (B-17bj),
+ *  else (no turn kept the world aside) as the world stands. */
+export function botKnownSkills(
+  G: Pick<TheStateAsTheEstimatesReadIt, 'players' | 'turn'>,
+  pi: number,
+  e: AHeroWhoseSkillsAreKnown | null | undefined,
+): Readonly<Partial<Record<string, number>>> | null {
+  const view = theViewAComputerRealmPlansFrom(G, pi);
+  return theSkillsARealmHasEarnedOfAHero(view ? view.me : (G.players ?? [])[pi], G.turn, pi, e);
 }
 export function botSkillsFor(
   G: Pick<TheStateAsTheEstimatesReadIt, 'players' | 'turn'>,
@@ -1346,8 +1368,8 @@ export function botRelationRaw(
   const kept = theRelationsAsTheTurnBegan.get(G);
   if (!kept || kept.turn !== G.turn) return now;
   if (itsOwnWarOfTheTurnIsInForce(kept, a, b)) return now;
-  // stays on the relations kept as the turn began (B-17bj): R-043's whole-game test keeps its varied world after a war
-  // without warning, so a met realm's card would show the war (B-17bk); an unmet realm's card shows none (KD-626)
+  // stays on the relations kept as the turn began (B-17bj): a met realm's card is left for B-17bk's review fixes to
+  // move; an unmet realm's card shows none (KD-626)
   return theStateThePairsEntryHolds(kept.relations, a, b);
 }
 // ── PERSONAL-COMBAT PROVINCE MARKER ────

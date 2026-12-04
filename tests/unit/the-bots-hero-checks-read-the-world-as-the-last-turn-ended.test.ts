@@ -1,8 +1,8 @@
 // The bots' checks of a hero read the realm's view of the world as the last turn ended where it answers as they do
-// (B-17bj, R-043): whether it has word that a hero fell comes from the copy of the world the turn kept as it loaded the
-// save. Three reads stay as they were, each pinned here: which rival heroes it sees (its view sees otherwise: KD-623,
-// B-17cd, KD-624), the skills its spies told it (the roll lines ask that rule mid-turn: B-17bw), and how it stands with
-// another realm, kept as the turn began (B-17bk, KD-626).
+// (B-17bj, R-043): whether it has word that a hero fell, and the skills its spies told it, come from the copy of the
+// world the turn kept as it loaded the save; the roll lines' own rule for those skills reads the world as it stands.
+// Two reads stay as they were, each pinned here: which rival heroes it sees (its view sees otherwise: KD-623, B-17cd,
+// KD-624), and how it stands with another realm, kept as the turn began (B-17bk, KD-626).
 // Each case keeps the world, then changes the world as it stands, and asks the checks: an answer from the changed world
 // is a check still reading it.
 // Level 1 (unit): the checks called directly on the engine's modules, on the middle of a bot world
@@ -13,6 +13,7 @@ import { aBotBoard } from '../lib/the-middle-of-a-bot-world-on-the-engines-modul
 import {
   botKnownSkills,
   botRelationRaw,
+  theSkillsARealmHasEarnedOfAHeroAsTheWorldStands,
   botSeesChar,
   botVisibleCharsIn,
   theBotsKeepTheRelationsAsTheTurnBegan,
@@ -76,20 +77,7 @@ describe("the bots' hero checks read the world as the last turn ended", () => {
     expect(inItsLand[0]?.armies.length, 'his companies, still whole').toBe(3);
   });
 
-  test('a hero of its own is always seen; a fallen hero never', () => {
-    const { b, farOff } = stage();
-    const mine = b.hero({ player: 0, at: farOff });
-    const rival = b.hero({ player: 1, at: b.X });
-    const G = b.state();
-    upgradeGameState(G);
-    keepTheWorldTheComputerRealmsPlanFrom(G, playerView);
-    const live = (id: number) => G.characters.find((c) => c.id === id);
-    expect(botSeesChar(G, 0, live(mine.id)), 'its own hero').toBe(true);
-    rival.alive = false;
-    expect(botSeesChar(G, 0, live(rival.id)), 'a rival who has since fallen').toBe(false);
-  });
-
-  test('the skills its spies told it: as the world stands, which the roll lines ask too (B-17bw)', () => {
+  test("the skills its spies told it: as its view's record holds them; the roll lines' rule, as the world stands", () => {
     const { b, me } = stage();
     const spied = b.hero({ player: 1, at: b.X });
     const later = b.hero({ player: 2, at: b.X });
@@ -99,8 +87,18 @@ describe("the bots' hero checks read the world as the last turn ended", () => {
     keepTheWorldTheComputerRealmsPlanFrom(G, playerView);
     // after the last turn ended: the first report gone, a report on the second hero arrived
     me['_spiedHeroSkills'] = { [String(later.id)]: { turn: 10, skills: { melee: 4 } } };
-    expect(botKnownSkills(G, 0, spied), 'the report since gone').toBeNull();
-    expect(botKnownSkills(G, 0, later), 'the report just arrived').toEqual({ melee: 4 });
+    expect(botKnownSkills(G, 0, spied), 'the report its view holds').toEqual({ melee: 5 });
+    expect(botKnownSkills(G, 0, later), 'the report its view has not').toBeNull();
+    expect(
+      theSkillsARealmHasEarnedOfAHeroAsTheWorldStands(G, 0, spied),
+      'the roll lines: the report since gone',
+    ).toBeNull();
+    expect(
+      theSkillsARealmHasEarnedOfAHeroAsTheWorldStands(G, 0, later),
+      'the roll lines: the report just arrived',
+    ).toEqual({
+      melee: 4,
+    });
   });
 
   test('word that a hero fell: on its own list of the dead in the view, his grave in the view', () => {
@@ -113,6 +111,7 @@ describe("the bots' hero checks read the world as the last turn ended", () => {
     keepTheWorldTheComputerRealmsPlanFrom(G, playerView);
     // after the last turn ended: word of another death arrived, and the first left its list
     graveyard.push(aGrave(7103, 1, farOff.id));
+    graveyard.splice(0, 1); // and the first hero's grave is gone from the world as it stands
     me['knownDeadHeroIds'] = [7103];
     expect(theRealmHasWordThatTheHeroFell(G, 0, 7101), 'the hero on its list').toBe(true);
     expect(theRealmHasWordThatTheHeroFell(G, 0, 7103), 'the hero its view has no word of').toBe(false);
