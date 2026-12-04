@@ -1,0 +1,110 @@
+// The march (runBotMovement) asks which land a computer realm holds from its view of the world as the last turn ended
+// (B-17bo, R-043). Each case plays the march twice on the same seeded board:
+// once as the turn kept it, once after the saved game has taken all its land from the realm. A realm's orders that
+// differ between the two follow the saved game, not its view.
+// Level 1 (unit): the march called directly on the engine's modules, on the middle of a bot world
+// (tests/lib/the-middle-of-a-bot-world-on-the-engines-modules.ts). Not lower: the march reads a whole world and the
+// realm's view of it.
+import { describe, expect, test } from 'vitest';
+import { aBotBoard } from '../lib/the-middle-of-a-bot-world-on-the-engines-modules.ts';
+import { runBotMovement } from '../../src/engine/bots/movement.ts';
+import { BOT_CARRIER_TYPES } from '../../src/engine/bots/intel.ts';
+import { keepTheWorldTheComputerRealmsPlanFrom } from '../../src/engine/bots/the-world-a-computer-realm-plans-from-kept-as-the-last-turn-ended.ts';
+import { playerView } from '../../src/engine/sight/what-each-realm-may-see-of-the-world.ts';
+import { upgradeGameState } from '../../src/engine/saves/upgrade-a-saved-game-and-check-it.ts';
+import { THE_STATES_TWO_REALMS_STAND_IN } from '../../src/content/the-relations-between-two-realms-the-three-states-a-pair-stands-in-and-the-treat-declaration.ts';
+import { kcRng } from '../../src/engine/rng.ts';
+import { aCopyMadeThroughJson } from '../../src/engine/rules-on-plain-values/a-copy-made-through-json-and-typed-as-its-original.ts';
+import type { GameState } from '../../src/schemas/saved-game-state.ts';
+
+const SEED = Number(process.env['KC_SEED']) >>> 0 || 1;
+type ABoard = ReturnType<typeof aBotBoard>;
+const LEVIES = ['Shieldwall Levies', 'Yeoman Longbows'];
+
+/** Realm 0 (a computer realm) holds only the middle province, its home, and the ring round it; at war with realm 1. */
+function aBoard(): ABoard {
+  const b = aBotBoard(SEED);
+  b.G.turn = 12;
+  b.G.relations = { '0-1': THE_STATES_TWO_REALMS_STAND_IN.atWar };
+  b.G.world.provinces
+    .filter((p) => p.owner === 0)
+    .forEach((p) => {
+      b.own(p, null);
+    });
+  b.own(b.X, 0);
+  b.ring1.forEach((p) => {
+    b.own(p, 0);
+    p['armyTypes'] = [];
+  });
+  b.X['armyTypes'] = [];
+  const realm = b.must(b.G.players[0], 'realm 0');
+  realm['_encountered'] = [1];
+  realm['homeProvinceId'] = b.X.id;
+  realm['gold'] = 400;
+  return b;
+}
+
+/** Realm 0's orders from the march on `G`, after the turn kept its world; with `lost`, the saved game has then taken
+ *  all its land. */
+function theOrders(b: ABoard, G: GameState, lost: boolean, duel: boolean) {
+  keepTheWorldTheComputerRealmsPlanFrom(G, playerView);
+  if (lost)
+    G.world.provinces
+      .filter((p) => p.owner === 0)
+      .forEach((p) => {
+        b.own(p, null);
+      });
+  G.turnOrders = {};
+  kcRng.seed(SEED); // the same dice for both plays
+  runBotMovement(G, new Set([0]), duel ? { duelSim: () => ({ win: 0.95, felled: 0 }) } : {});
+  return JSON.stringify(G.characters.filter((c) => c.player === 0).map((c) => G.turnOrders[String(c.id)] ?? null));
+}
+
+/** Realm 0's orders as the turn kept the world, and once the saved game took its land. */
+function theOrdersBothWays(setUp: (b: ABoard) => void, duel = false) {
+  const b = aBoard();
+  setUp(b);
+  const G = b.state();
+  upgradeGameState(G);
+  const theSame = aCopyMadeThroughJson(G);
+  return { kept: theOrders(b, G, false, duel), lost: theOrders(b, theSame, true, duel) };
+}
+
+describe("the march reads a computer realm's own land from the world as the last turn ended", () => {
+  test('a general musters in his own province before he marches', () => {
+    const both = theOrdersBothWays((b) => {
+      b.X['armyTypes'] = LEVIES;
+      b.hero({ player: 0, at: b.X, troops: 3, skills: { melee: 3, tactical: 4, march: 2, spy: 0 } });
+      const near = b.must(b.ring2[0], 'a province two hops from the middle');
+      b.hero({ player: 0, at: near }); // its own hero there: the rival host is in sight
+      b.hero({ player: 1, at: near, troops: 4 });
+    });
+    expect(both.kept, 'some orders').toContain('action');
+    expect(both.lost, 'the same orders once the saved game took its land').toBe(both.kept);
+  });
+
+  test('a general with nothing to attack marches to recruit in a province of its own', () => {
+    const both = theOrdersBothWays((b) => {
+      b.G.relations = { '0-1': THE_STATES_TWO_REALMS_STAND_IN.atWar, '0-2': THE_STATES_TWO_REALMS_STAND_IN.allied };
+      b.must(b.G.players[0], 'realm 0')['_encountered'] = [1, 2];
+      b.G.world.provinces
+        .filter((p) => p.terrain !== 'sea' && p !== b.X && !b.ring1.includes(p))
+        .forEach((p) => {
+          b.own(p, 2);
+        });
+      b.must(b.ring1[3], 'a province beside the middle')['armyTypes'] = LEVIES;
+      b.hero({ player: 0, at: b.X, troops: 1, skills: { melee: 3, tactical: 4, march: 2, spy: 0 } });
+    });
+    expect(both.kept, 'some orders').toContain('action');
+    expect(both.lost, 'the same orders once the saved game took its land').toBe(both.kept);
+  });
+
+  test('a column in its own land sheds its ships', () => {
+    const both = theOrdersBothWays((b) => {
+      const c = b.hero({ player: 0, at: b.X, troops: 2, skills: { melee: 3, tactical: 4, march: 2, spy: 0 } });
+      c.armies.push({ type: [...BOT_CARRIER_TYPES][0] ?? '', quality: 'Regular', race: 'Human', unitName: 'A Cog' });
+    });
+    expect(both.kept, 'some orders').toContain('action');
+    expect(both.lost, 'the same orders once the saved game took its land').toBe(both.kept);
+  });
+});

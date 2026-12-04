@@ -572,7 +572,7 @@ export function botPlanAssaults(G: GameState, pi: number, chars: readonly Charac
       const N = botNeighbourProv(G, P, i);
       if (!N || N.terrain === 'sea') continue;
       // a neighbour's live holder stays on the saved game: the view gives a rival's beside only its own hero from memory
-      // (B-17cb)
+      // (B-17cb); the own-land half of this test could ask the view, and answers the same either way
       if (N.owner == null || N.owner === pi) continue;
       if (botRelationRaw(G, pi, N.owner) !== THE_STATES_TWO_REALMS_STAND_IN.atWar) continue;
       const here = byTarget[N.id] ?? [];

@@ -825,7 +825,7 @@ export function runBotMovement(
                 const theirsAsKnown = aRealmAsTheViewerKnowsItsDiscoveries(G, j, pi);
                 if (theirsAsKnown && !(theirsAsKnown.discoveries ?? []).some((d) => d != null && !mine.has(d.id)))
                   continue;
-                const hid = pl.homeProvinceId;
+                const hid = pl.homeProvinceId; // a rival's founding capital, on the saved game (B-17cb)
                 // still the rival's, as the realm's own map shows its holder (R-043)
                 if (botMapAsKnown(G, pi)[hid]?.owner !== j) continue;
                 const d = botPathLenAny(G, pi, P, hid, theUnarmed.theMostHopsASpySearchesForACapitalToSpyOn);

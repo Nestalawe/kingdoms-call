@@ -1,0 +1,149 @@
+// The route and role helpers ask which land a computer realm holds from its view of the world as the last turn ended
+// (B-17bo, R-043): its home (botHomeId), how wide its realm is
+// (botEmpireDiameter), whether a rival host stands on or beside its land (botUnderAttack), the garrison its home wants
+// (botGarrisonTarget), its ports for ships and flyers (botCoastalPorts, botFlyerPorts) and whether the sea beside a port
+// is worth taking (botSeaWorthTaking). Each case keeps the world
+// as the turn does, then takes the land from the realm in the world as it stands, and asks again: an answer that
+// follows the change is a read still on the saved game.
+// Level 1 (unit): each helper called directly on the engine's modules, on the middle of a bot world
+// (tests/lib/the-middle-of-a-bot-world-on-the-engines-modules.ts). Not lower: the helpers read a whole world and the
+// realm's view of it.
+import { describe, expect, test } from 'vitest';
+import { aBotBoard } from '../lib/the-middle-of-a-bot-world-on-the-engines-modules.ts';
+import {
+  BOT_FLYING_TYPES,
+  botCoastalPorts,
+  botEmpireDiameter,
+  botFlyerPorts,
+  botGarrisonTarget,
+  botHomeId,
+  botSeaWorthTaking,
+  botUnderAttack,
+} from '../../src/engine/bots/strategy.ts';
+import { BOT_CARRIER_TYPES } from '../../src/engine/bots/intel.ts';
+import { keepTheWorldTheComputerRealmsPlanFrom } from '../../src/engine/bots/the-world-a-computer-realm-plans-from-kept-as-the-last-turn-ended.ts';
+import { playerView } from '../../src/engine/sight/what-each-realm-may-see-of-the-world.ts';
+import { upgradeGameState } from '../../src/engine/saves/upgrade-a-saved-game-and-check-it.ts';
+import { THE_STATES_TWO_REALMS_STAND_IN } from '../../src/content/the-relations-between-two-realms-the-three-states-a-pair-stands-in-and-the-treat-declaration.ts';
+import type { GameState } from '../../src/schemas/saved-game-state.ts';
+
+const SEED = Number(process.env['KC_SEED']) >>> 0 || 1;
+
+/** Realm 0 (a computer realm) holds only the middle province, its home, and one beside it; at war with realm 1, met. */
+function stage() {
+  const b = aBotBoard(SEED);
+  b.G.turn = 12;
+  b.G.relations = { '0-1': THE_STATES_TWO_REALMS_STAND_IN.atWar };
+  const beside = b.must(b.ring1[0], 'a province beside the middle');
+  b.G.world.provinces
+    .filter((p) => p.owner === 0)
+    .forEach((p) => {
+      b.own(p, null);
+    }); // only the land below is its own
+  b.own(b.X, 0);
+  b.own(beside, 0);
+  const realm = b.must(b.G.players[0], 'realm 0');
+  realm['_encountered'] = [1];
+  realm['homeProvinceId'] = b.X.id;
+  return { b, beside };
+}
+
+/** The world as the turn keeps it, then the saved game itself. */
+function keptThen(b: ReturnType<typeof aBotBoard>) {
+  const G = b.state();
+  upgradeGameState(G);
+  keepTheWorldTheComputerRealmsPlanFrom(G, playerView);
+  return G;
+}
+
+/** After the last turn ended: every province realm 0 held, lost. */
+function allItsLandLost(b: ReturnType<typeof aBotBoard>, G: GameState) {
+  G.world.provinces
+    .filter((p) => p.owner === 0)
+    .forEach((p) => {
+      b.own(p, null);
+    });
+}
+
+const theFirst = (types: ReadonlySet<string>) => [...types][0] ?? '';
+
+describe("the route and role helpers read a computer realm's own land from the world as the last turn ended", () => {
+  test('its home is the province its view shows as its own home', () => {
+    const { b } = stage();
+    const G = keptThen(b);
+    b.own(b.must(G.world.provinces[b.X.id], 'the middle province'), null); // its home lost
+    expect(botHomeId(G, 0), 'its home').toBe(b.X.id);
+  });
+
+  test('with no home of its own, its richest province is the one its view shows as its own', () => {
+    const { b, beside } = stage();
+    b.must(b.G.players[0], 'realm 0')['homeProvinceId'] = -1;
+    beside.tax = 3;
+    b.X.tax = 1;
+    const G = keptThen(b);
+    b.own(b.must(G.world.provinces[beside.id], 'the province beside'), null); // the richer one lost
+    expect(botHomeId(G, 0), 'its richest').toBe(beside.id);
+  });
+
+  test('its realm is as wide as the land its view shows as its own', () => {
+    const { b } = stage();
+    const G = keptThen(b);
+    allItsLandLost(b, G);
+    expect(botEmpireDiameter(G, 0), 'how wide').toBe(1);
+  });
+
+  test('a rival host at war on land its view shows as its own is an attack, and its home wants a garrison', () => {
+    const { b, beside } = stage();
+    b.own(beside, null); // its home its only land: no land of its own beside the host
+    b.hero({ player: 0, at: b.X }); // its own hero there: the rival host is in sight
+    b.hero({ player: 1, at: b.X, troops: 3 });
+    const G = keptThen(b);
+    allItsLandLost(b, G);
+    expect(botUnderAttack(G, 0), 'under attack').toBe(true);
+    expect(botGarrisonTarget(G, G.world.provinces[b.X.id], 0), 'its home garrison').toBeGreaterThan(0);
+  });
+
+  test('a rival host at war beside land its view shows as its own is an attack', () => {
+    const { b, beside } = stage();
+    const outside = b.must(
+      b.ring2.find((p) => b.nbrs(beside).includes(p)),
+      'a province beside its land, outside the middle ring',
+    );
+    b.hero({ player: 0, at: outside }); // its own hero there: the rival host is in sight
+    b.hero({ player: 1, at: outside, troops: 3 });
+    const G = keptThen(b);
+    allItsLandLost(b, G);
+    expect(botUnderAttack(G, 0), 'under attack').toBe(true);
+  });
+
+  test('its ports for ships and for flyers are the land its view shows as its own', () => {
+    const { b } = stage();
+    b.X['armyTypes'] = [theFirst(BOT_CARRIER_TYPES), theFirst(BOT_FLYING_TYPES)];
+    const G = keptThen(b);
+    allItsLandLost(b, G);
+    expect(
+      botCoastalPorts(G, 0).map((p) => p.id),
+      'its ports for ships',
+    ).toContain(b.X.id);
+    expect(
+      botFlyerPorts(G, 0).map((p) => p.id),
+      'its ports for flyers',
+    ).toContain(b.X.id);
+  });
+
+  test('the sea beside its only port is not worth taking where its view shows that sea as its own', () => {
+    const { b } = stage();
+    b.X['armyTypes'] = [theFirst(BOT_CARRIER_TYPES)];
+    const sea = b.must(b.ring1[1], 'a province beside the middle');
+    sea.terrain = 'sea';
+    b.own(sea, 0);
+    b.ring1
+      .filter((p) => p !== sea)
+      .forEach((p) => {
+        p.terrain = 'plain';
+      });
+    const G = keptThen(b);
+    b.own(b.must(G.world.provinces[sea.id], 'the sea'), null); // after the last turn ended: the sea lost
+    expect(botSeaWorthTaking(G, 0), 'worth taking').toBe(false);
+  });
+});
