@@ -1191,11 +1191,13 @@ export function botBattleForce(
   );
 }
 // B-17bu (R-043, a maintainer's answer of 4 December): a host of another realm's hero, or of a hero of no realm, that
-// this realm sees, as its report gives it. The report names the size band of his force (armySizeBand); his companies
-// themselves only where it shows them: in a province the realm holds, in one its spies saw last turn, or when its
-// spies learned of him within the turns his skills are known (botKnownSkills). Elsewhere the host counts as the band's
-// middle number of companies it can't make out, each weighed as a unit the tables don't hold (Average): no kind, no
-// race, no beast. The band is of his companies as the world stands (the view gives the band of the same count).
+// this realm sees, as its report gives it. The report names the size band of his force (armySizeBand). His companies
+// themselves it shows in a province its spies saw last turn; a hero its spies learned of within the turns his skills
+// stay known, with the companies they saw then (a Clairvoyance record holds none); on land the realm holds, and for a
+// guard on ground it has visited, only how many there are. A company it can't make out is weighed as a unit the tables
+// don't hold (Average): no kind, no race, no beast; where it has no count, the band's middle number of them. The count
+// and the band are of his companies as the world stands: no step between the world kept as the last turn ended and the
+// plan changes a host's companies, so the view gives the same.
 /** A company of a seen host the realm can't make out: a unit no table holds, of Average quality. */
 const A_COMPANY_THE_REALM_CANNOT_MAKE_OUT: AUnitAnEstimateWeighs = Object.freeze({
   type: 'a company the realm has not made out',
@@ -1225,13 +1227,34 @@ export function theCompaniesOfAHostAsTheRealmSeesThem(
   const armies = (asItsGuardReadsIt(c?.armies) ?? []).filter((a): a is NonNullable<typeof a> => Boolean(a));
   if (!c || c.player === pi || !armies.length) return armies;
   const I = botIntel(G, pi);
-  // a hero of no realm's skills are known on sight (botKnownSkills): his host isn't
-  if (I.owned.has(c.location) || I.spied.has(c.location) || (c.player != null && botKnownSkills(G, pi, c)))
-    return armies;
+  if (I.spied.has(c.location)) return armies;
+  const asTheySawThem = theCompaniesARealmsSpiesSawOfAHero(G, pi, c);
+  if (asTheySawThem) return asTheySawThem;
+  const counted =
+    I.owned.has(c.location) || (c.player == null && Boolean(c._isNeutralGuard) && I.visited.has(c.location));
   return Array.from(
-    { length: theCompaniesTheBandOfAHostOfThisSizeIsReckonedAt(armies.length) },
+    { length: counted ? armies.length : theCompaniesTheBandOfAHostOfThisSizeIsReckonedAt(armies.length) },
     () => A_COMPANY_THE_REALM_CANNOT_MAKE_OUT,
   );
+}
+/** The companies realm `pi`'s spies saw of another realm's hero, from its own record in its view (else as the world
+ *  stands), when they learned of him within the turns his skills stay known; none for a record with no companies (a
+ *  Clairvoyance record), a stale one, or a hero of no realm or of its own. */
+function theCompaniesARealmsSpiesSawOfAHero(
+  G: GameState,
+  pi: number,
+  c: Character,
+): readonly AUnitAsTheEstimatesWeighIt[] | null {
+  if (c.player == null || c.player === pi) return null;
+  const view = theViewAComputerRealmPlansFrom(G, pi);
+  const itsRecord = view ? view.me : G.players[pi];
+  const r = itsRecord?._spiedHeroSkills?.[String(c.id)];
+  if (
+    !r?.armies ||
+    G.turn - r.turn > THE_MOST_TURNS_AGO_A_REALMS_SPIES_LEARNED_A_RIVAL_HEROS_SKILLS_FOR_THEM_TO_STAY_KNOWN
+  )
+    return null;
+  return r.armies.map((a) => ({ type: a.type, quality: a.quality }));
 }
 // What an assault on province N is really up against: the standing defenders on N's own terrain
 // (guard hero's Tactical included), times the engine's ×1.25 fortification bonus: the battle's defender's edge (its row).

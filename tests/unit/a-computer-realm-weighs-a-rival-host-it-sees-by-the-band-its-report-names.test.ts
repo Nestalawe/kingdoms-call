@@ -1,7 +1,7 @@
 // A computer realm weighs a host of another realm's hero, or of a hero of no realm, that it sees as its report gives it
-// (B-17bu, R-043, a maintainer's answer of 4 December): the size band of his force, his companies themselves only on
-// its own land, in a province its spies saw last turn, or when its spies learned of him lately
-// (theCompaniesOfAHostAsTheRealmSeesThem). The estimates ask it: botEnemyChars, botEnemyDefence, botTargetDefence,
+// (B-17bu, R-043, a maintainer's answer of 4 December): the size band of his force; on its own land, and a guard's on
+// ground it has visited, how many companies he leads; his companies themselves only in a province its spies saw last
+// turn, or as its spies saw them when they learned of him lately (theCompaniesOfAHostAsTheRealmSeesThem). The estimates ask it: botEnemyChars, botEnemyDefence, botTargetDefence,
 // botDefenceNeed, botPins, and the muster's triage and evacuation. Each case stands a rival host of three companies in
 // sight, once Green and once Elite: the report names the same band for both, so each estimate gives the same answer; one that
 // differs still weighs his companies as the world holds them.
@@ -34,6 +34,12 @@ interface AStaging {
   provinceSpied?: boolean;
   /** Realm 0's spies learned of the rival this many turns ago. */
   heroSpiedTurnsAgo?: number;
+  /** What they saw of his companies then (none: Clairvoyance, which shows no companies). */
+  heroSpiedCompanies?: readonly { type: string; quality: string; unitName: string }[];
+  /** Realm 0 has visited the middle province. */
+  visited?: boolean;
+  /** The rival is the province's neutral guard. */
+  guard?: boolean;
   /** Realm 0's own hero in the middle, unarmed: its eyes there (false: none). */
   itsEyes?: boolean;
   /** Anything else on the board, before the world is kept. */
@@ -49,9 +55,20 @@ function aRivalHostInSight(quality: string, s: AStaging = {}) {
   const rival = b.hero({ player: s.rival === undefined ? 1 : s.rival, at: b.X, troops: 3 });
   rival.armies = rival.armies.map((a) => ({ ...a, quality }));
   const me = b.must(b.G.players[0], 'realm 0');
+  // both realms' alignment and race pinned: two boards of one seed may deal them differently, and each case compares
+  // two boards (Righteous Defence, kinship)
+  for (const realm of b.G.players) Object.assign(realm, { alignment: 'Neutral', race: 'Human' });
   if (s.provinceSpied) me['_spiedProvincesThisTurn'] = [b.X.id];
   if (s.heroSpiedTurnsAgo != null)
-    me['_spiedHeroSkills'] = { [rival.id]: { turn: 12 - s.heroSpiedTurnsAgo, skills: { ...rival.skills } } };
+    me['_spiedHeroSkills'] = {
+      [rival.id]: {
+        turn: 12 - s.heroSpiedTurnsAgo,
+        skills: { ...rival.skills },
+        ...(s.heroSpiedCompanies ? { armies: s.heroSpiedCompanies } : {}),
+      },
+    };
+  if (s.visited) b.X['visitedBy'] = [0];
+  if (s.guard) rival['_isNeutralGuard'] = true;
   s.more?.(b);
   const G: GameState = b.state();
   upgradeGameState(G);
@@ -86,19 +103,56 @@ describe('a computer realm weighs a rival host it sees by the band its report na
     expect(theKindsOf(theCompaniesOfAHostAsTheRealmSeesThem(G, 0, him))[0]).toContain(A_COMPANY_IT_CANNOT_MAKE_OUT);
   });
 
-  test.each([
-    ['on its own land', { holder: 0 }],
-    ['in a province its spies saw last turn', { provinceSpied: true }],
-    ['once its spies learned of him, within the turns his skills stay known', { heroSpiedTurnsAgo: 2 }],
-  ] as const)('a rival host it sees %s: his companies as they are', (_where, s) => {
-    const { G, him } = aRivalHostInSight('Elite', s);
+  test('a rival host it sees in a province its spies saw last turn: his companies as they are', () => {
+    const { G, him } = aRivalHostInSight('Elite', { provinceSpied: true });
     expect(theKindsOf(theCompaniesOfAHostAsTheRealmSeesThem(G, 0, him))).toEqual(
       Array.from({ length: 3 }, () => 'Men-at-Arms Elite'),
     );
   });
 
+  test('a rival host it sees on its own land: as many companies as he leads, none made out', () => {
+    const { G, him } = aRivalHostInSight('Elite', { holder: 0 });
+    expect(theKindsOf(theCompaniesOfAHostAsTheRealmSeesThem(G, 0, him))).toEqual(
+      Array.from({ length: 3 }, () => `${A_COMPANY_IT_CANNOT_MAKE_OUT} Average`),
+    );
+  });
+
+  test("a guard's host on ground it has visited: as many companies as he leads, none made out", () => {
+    const { G, him } = aRivalHostInSight('Elite', { rival: null, guard: true, visited: true });
+    expect(theKindsOf(theCompaniesOfAHostAsTheRealmSeesThem(G, 0, him))).toEqual(
+      Array.from({ length: 3 }, () => `${A_COMPANY_IT_CANNOT_MAKE_OUT} Average`),
+    );
+  });
+
+  test('a wanderer, no guard, on ground it has visited: reckoned by his band', () => {
+    const { G, him } = aRivalHostInSight('Elite', { rival: null, visited: true });
+    expect(theCompaniesOfAHostAsTheRealmSeesThem(G, 0, him)).toHaveLength(4);
+  });
+
+  test('a rival its spies learned of lately: his companies as they saw them then', () => {
+    const { G, him } = aRivalHostInSight('Elite', {
+      heroSpiedTurnsAgo: 2,
+      heroSpiedCompanies: [
+        { type: 'Shieldwall Levies', quality: 'Green', unitName: 'Levies one' },
+        { type: 'Shieldwall Levies', quality: 'Green', unitName: 'Levies two' },
+      ],
+    });
+    expect(theKindsOf(theCompaniesOfAHostAsTheRealmSeesThem(G, 0, him))).toEqual([
+      'Shieldwall Levies Green',
+      'Shieldwall Levies Green',
+    ]);
+  });
+
+  test('a rival its Clairvoyance watched lately, which shows no companies: reckoned by his band', () => {
+    const { G, him } = aRivalHostInSight('Elite', { heroSpiedTurnsAgo: 2 });
+    expect(theCompaniesOfAHostAsTheRealmSeesThem(G, 0, him)).toHaveLength(4);
+  });
+
   test('a rival its spies learned of too long ago: reckoned by his band again', () => {
-    const { G, him } = aRivalHostInSight('Elite', { heroSpiedTurnsAgo: 11 });
+    const { G, him } = aRivalHostInSight('Elite', {
+      heroSpiedTurnsAgo: 11,
+      heroSpiedCompanies: [{ type: 'Shieldwall Levies', quality: 'Green', unitName: 'Levies one' }],
+    });
     expect(theCompaniesOfAHostAsTheRealmSeesThem(G, 0, him)).toHaveLength(4);
   });
 
@@ -214,7 +268,7 @@ describe('a computer realm weighs a rival host it sees by the band its report na
         itsEyes: where === 'beside',
         more: (b) => {
           const at = where === 'here' ? b.X : b.must(b.ring1[0], 'a province beside the middle');
-          ours.id = b.hero({ player: 0, at, troops: where === 'here' ? 2 : 1 }).id;
+          ours.id = b.hero({ player: 0, at, troops: where === 'here' ? 2 : 1, skills: { melee: 1 } }).id;
           // a province of its own to withdraw to
           const refuge = b.must(
             b.nbrs(at).find((p) => p.id !== b.X.id && p.id !== at.id && p.terrain !== 'sea'),
