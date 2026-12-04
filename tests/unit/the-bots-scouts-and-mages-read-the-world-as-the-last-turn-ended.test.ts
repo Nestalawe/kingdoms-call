@@ -1,6 +1,7 @@
 // The specialists' helpers in specialists.ts ask which land a computer realm holds from its view of the world as the
 // last turn ended (B-17bp, R-043): a scout prefers unmapped ground of its own (botScoutTarget), and a hero with the
-// Illusory school casts Invisibility only on his way into land that isn't his realm's (botCloakPre). Each case keeps
+// Illusory school casts Invisibility only on his way into land that isn't his realm's (botCloakPre), and a hero with
+// no mentor near walks home to train only while home is the realm's own (botTrainOrders). Each case keeps
 // the world as the turn does, then changes who holds the land in the world as it stands, and asks again: an answer
 // that follows the change is a read still on the saved game.
 // Level 1 (unit): the helpers called directly on the engine's modules, on the middle of a bot world
@@ -8,7 +9,7 @@
 // view of it.
 import { describe, expect, test } from 'vitest';
 import { aBotBoard } from '../lib/the-middle-of-a-bot-world-on-the-engines-modules.ts';
-import { botCloakPre, botScoutTarget } from '../../src/engine/bots/specialists.ts';
+import { botCloakPre, botScoutTarget, botTrainOrders } from '../../src/engine/bots/specialists.ts';
 import { keepTheWorldTheComputerRealmsPlanFrom } from '../../src/engine/bots/the-world-a-computer-realm-plans-from-kept-as-the-last-turn-ended.ts';
 import { playerView } from '../../src/engine/sight/what-each-realm-may-see-of-the-world.ts';
 import { upgradeGameState } from '../../src/engine/saves/upgrade-a-saved-game-and-check-it.ts';
@@ -59,5 +60,26 @@ describe("the specialists' helpers read a computer realm's own land from the wor
       'the hero',
     );
     expect(botCloakPre(G, 0, hero, [], there), 'no Invisibility on the way into its own land').toEqual([]);
+  });
+
+  test("a hero with no mentor near doesn't walk home to train while its view shows home as not its own", () => {
+    const b = aBotBoard(SEED);
+    b.G.turn = 12;
+    const home = b.must(b.ring2[0], 'a province two away');
+    b.must(b.G.players[0], 'realm 0')['homeProvinceId'] = home.id;
+    const him = b.hero({ player: 0, at: b.X });
+    const G = b.state();
+    upgradeGameState(G);
+    keepTheWorldTheComputerRealmsPlanFrom(G, playerView); // home held by no realm as the last turn ended
+    b.own(b.must(G.world.provinces[home.id], 'home'), 0); // taken back after it
+    const hero = b.must(
+      G.characters.find((c) => c.id === him.id),
+      'the hero',
+    );
+    const orders = botTrainOrders(G, 0, hero, [], 'melee', 'training');
+    expect(
+      orders.filter((o) => o?.action === 'move'),
+      'no walk home',
+    ).toEqual([]);
   });
 });
