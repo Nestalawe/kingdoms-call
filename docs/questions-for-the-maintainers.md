@@ -107,3 +107,17 @@ the turn cuts a hero's wage for Inspiring Leadership, Loyal Retainers and Mercen
 turn" with (1), and "2g/turn" with (2).
 
 *Touches:* R-175
+
+## 200. Should a computer realm remember rival hosts as a player's past reports do, or only its latest sighting?
+
+Found on 2026-12-05 (#1016). *Unlocks:* how much the bots' notes hold. Each note holds a seen rival hero's latest
+sighting (place, size, strength) for six turns; a player can read every past report.
+
+1. **The latest sighting only (as built).** No change to the save.
+2. **The last three sightings.** The bots could see a host marching toward them; a small change to the save's notes.
+3. **Every sighting, as long as the reports last.** The largest change to the save, a few kilobytes a game.
+
+*Assessment:* (1) for now: no seeded game measures what (2) or (3) would gain. *Example:* Lady Orsa's host is seen two
+turns running, each nearer Tarn; with (2) Tarn's computer realm reads her march, with (1) only where she stood last.
+
+*Touches:* R-043
