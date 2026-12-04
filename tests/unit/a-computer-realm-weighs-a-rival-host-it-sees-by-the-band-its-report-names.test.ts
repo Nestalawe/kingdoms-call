@@ -2,14 +2,14 @@
 // (B-17bu, R-043, a maintainer's answer of 4 December): the size band of his force, his companies themselves only on
 // its own land, in a province its spies saw last turn, or when its spies learned of him lately
 // (theCompaniesOfAHostAsTheRealmSeesThem). The estimates ask it: botEnemyChars, botEnemyDefence, botTargetDefence,
-// botDefenceNeed, botPins and the muster's triage and evacuation. Each case stands a rival host of three companies in sight, once
-// Green and once Elite: the report names the same band for both, so each estimate gives the same answer; one that
+// botDefenceNeed, botPins, and the muster's triage and evacuation. Each case stands a rival host of three companies in
+// sight, once Green and once Elite: the report names the same band for both, so each estimate gives the same answer; one that
 // differs still weighs his companies as the world holds them.
 // Level 1 (unit): the helpers and the muster called directly on the engine's modules, on the middle of a bot world
 // (tests/lib/the-middle-of-a-bot-world-on-the-engines-modules.ts). Not lower: they read a whole world and the realm's
 // view of it.
 import { describe, expect, test } from 'vitest';
-import { aBotBoard, type BotBoard, type Character } from '../lib/the-middle-of-a-bot-world-on-the-engines-modules.ts';
+import { aBotBoard, type BotBoard } from '../lib/the-middle-of-a-bot-world-on-the-engines-modules.ts';
 import {
   botTargetDefence,
   theCompaniesOfAHostAsTheRealmSeesThem,
@@ -181,11 +181,11 @@ describe('a computer realm weighs a rival host it sees by the band its report na
     // its host of two companies with the king (16) outweighs three Green companies weighed as they are (12), but not the
     // four the band reckons (32): the king leaves in Spring
     const theKingsFirstOrders = (['Green', 'Elite'] as const).map((q) => {
-      let king: Character | undefined;
+      const his = { id: -1 };
       const { G } = aRivalHostInSight(q, {
         more: (b) => {
           const P = b.must(b.ring1[0], 'a province beside the middle');
-          king = b.hero({ player: 0, at: P, king: true });
+          his.id = b.hero({ player: 0, at: P, king: true }).id;
           b.hero({ player: 0, at: P, troops: 2 });
           const refuge = b.must(
             b.nbrs(P).find((p) => p.id !== b.X.id && p.terrain !== 'sea'),
@@ -194,9 +194,10 @@ describe('a computer realm weighs a rival host it sees by the band its report na
           b.own(refuge, 0);
         },
       });
-      G.turnOrders[String(king?.id)] = [null, null, null, null, null];
+      G.turnOrders[String(his.id)] = [null, null, null, null, null];
       runBotPhaseOne(G, new Set([0]), 'muster');
-      const first = ((G.turnOrders[String(king?.id)] ?? [])[0] ?? {}) as { action?: string };
+      const hisOrders: readonly unknown[] = G.turnOrders[String(his.id)] ?? [];
+      const first = (hisOrders[0] ?? {}) as { action?: string };
       return String(first.action);
     });
     expect(theKingsFirstOrders[0], 'he leaves in Spring').toBe('move');
@@ -208,12 +209,12 @@ describe('a computer realm weighs a rival host it sees by the band its report na
     ['standing next door', 'beside'],
   ] as const)("the muster's triage weighs a rival host in sight %s by his band", (_where, where) => {
     const theOrders = (['Green', 'Elite'] as const).map((q) => {
-      let ours: Character | undefined;
+      const ours = { id: -1 };
       const { G } = aRivalHostInSight(q, {
         itsEyes: where === 'beside',
         more: (b) => {
           const at = where === 'here' ? b.X : b.must(b.ring1[0], 'a province beside the middle');
-          ours = b.hero({ player: 0, at, troops: where === 'here' ? 2 : 1 });
+          ours.id = b.hero({ player: 0, at, troops: where === 'here' ? 2 : 1 }).id;
           // a province of its own to withdraw to
           const refuge = b.must(
             b.nbrs(at).find((p) => p.id !== b.X.id && p.id !== at.id && p.terrain !== 'sea'),
@@ -222,10 +223,11 @@ describe('a computer realm weighs a rival host it sees by the band its report na
           b.own(refuge, 0);
         },
       });
-      G.turnOrders[String(ours?.id)] = [null, null, null, null, null];
+      G.turnOrders[String(ours.id)] = [null, null, null, null, null];
       runBotPhaseOne(G, new Set([0]), 'muster');
       // its first order's kind and the word its reason starts with (the worlds' names differ from board to board)
-      const first = ((G.turnOrders[String(ours?.id)] ?? [])[0] ?? {}) as { action?: string; desc?: string };
+      const itsOrders: readonly unknown[] = G.turnOrders[String(ours.id)] ?? [];
+      const first = (itsOrders[0] ?? {}) as { action?: string; desc?: string };
       return `${String(first.action)} ${(first.desc ?? '').split(' ')[0] ?? ''}`;
     });
     // with it, its host of two holds against the four companies the band reckons (and three Green weighed as they are),
