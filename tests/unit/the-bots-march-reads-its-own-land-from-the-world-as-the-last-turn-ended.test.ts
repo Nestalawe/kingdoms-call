@@ -1,6 +1,7 @@
 // The march (runBotMovement) asks which land a computer realm holds from its view of the world as the last turn ended
 // (B-17bo, R-043): the muster, the garrison left behind, holding a threatened Rich province, a general's stop to
-// recruit and where he goes to, and the fleet left in harbour. Each case plays the march twice on the same seeded board:
+// recruit and where he goes to, an unarmed hero's walk to raise levies and where to, a fighter running down an unarmed
+// rival, and the fleet left in harbour. Each case plays the march twice on the same seeded board:
 // once as the turn kept it, once after the saved game has taken all its land from the realm. A realm's orders that
 // differ between the two follow the saved game, not its view.
 // Level 1 (unit): the march called directly on the engine's modules, on the middle of a bot world
@@ -162,5 +163,39 @@ describe("the march reads a computer realm's own land from the world as the last
     // the rest of his plan reads other things the saved game changed; the march to muster elsewhere is this check's
     expect(both.kept, 'no march to muster, as kept').not.toContain('March to muster');
     expect(both.lost, 'no march to muster once the saved game took its land').not.toContain('March to muster');
+  });
+
+  test('an unarmed hero in land of its own with no levies walks to raise them in a province of its own', () => {
+    const both = theOrdersBothWays((b) => {
+      b.G.relations = {};
+      b.must(b.ring1[2], 'a province beside the middle')['armyTypes'] = LEVIES;
+      b.hero({ player: 0, at: b.X, troops: 3, skills: { melee: 3, tactical: 4, march: 2, spy: 0 } });
+      b.hero({ player: 0, at: b.X, skills: { melee: 0, tactical: 0, march: 0, spy: 0, elemental: 2 } });
+      b.hero({ player: 0, at: b.X, skills: { melee: 0, tactical: 0, march: 0, spy: 0, elemental: 1 } });
+      const tripper = b.hero({
+        player: 0,
+        at: b.must(b.ring1[0], 'r'),
+        skills: { melee: 0, tactical: 0, march: 0, spy: 0 },
+      });
+      tripper.hp = 10; // wounded: no specialist's work this year
+    });
+    // his own orders (the general's march reads other things the saved game changed)
+    const his = (orders: string): unknown => (JSON.parse(orders) as readonly unknown[])[3];
+    expect(JSON.stringify(his(both.kept)), 'his walk').toContain('March to muster');
+    expect(his(both.lost), 'his orders once the saved game took its land').toEqual(his(both.kept));
+  });
+
+  test('a fighter in a province of its own runs down an unarmed rival there', () => {
+    const both = theOrdersBothWays((b) => {
+      const there = b.must(b.ring1[0], 'r');
+      b.hero({ player: 0, at: b.X, troops: 3, skills: { melee: 3, tactical: 4, march: 2, spy: 0 } });
+      b.hero({ player: 0, at: b.X, skills: { melee: 0, tactical: 0, march: 0, spy: 0, elemental: 2 } });
+      b.hero({ player: 0, at: there, skills: { melee: 4, archery: 0, tactical: 0, march: 0, spy: 0 } });
+      b.hero({ player: 1, at: there });
+    }, true);
+    // his own orders (the general's march reads other things the saved game changed)
+    const his = (orders: string): unknown => (JSON.parse(orders) as readonly unknown[])[2];
+    expect(JSON.stringify(his(both.kept)), 'he runs the rival down').toContain('Run down');
+    expect(his(both.lost), 'his orders once the saved game took its land').toEqual(his(both.kept));
   });
 });
