@@ -60,6 +60,7 @@ import {
   botKnownSkills,
   BOT_ASSUMED_SKILLS,
   botMapAsKnown,
+  theCompaniesOfAHostAsTheRealmSeesThem,
 } from './intel.ts';
 import { BOT_SPECIALIST_SKILLS } from './specialist-skills.ts';
 import {
@@ -1000,8 +1001,15 @@ export function botEnemyDefence(
       : (asItsGuardReadsIt(prov.characters) ?? [])
           .map((id) => (asItsGuardReadsIt(G.characters) ?? []).find((x) => asItsGuardReadsIt(x) && x.id === id))
           .filter(Boolean);
+  // a seen host as the viewer's report shows it (B-17bu)
   pool.forEach((c) => {
-    if (c && c.alive && c.player === ownerPi) s += botEffForce(G, c, undefined, viewerPi);
+    if (c && c.alive && c.player === ownerPi)
+      s += botEffForce(
+        G,
+        c,
+        viewerPi != null ? theCompaniesOfAHostAsTheRealmSeesThem(G, viewerPi, c) : undefined,
+        viewerPi,
+      );
   });
   (asItsGuardReadsIt(prov.garrisonArmies) ?? []).forEach((a) => {
     s += unitBaseStrength(a);
@@ -1035,7 +1043,7 @@ export function botDefenceNeed(G: GameState, prov: Province | null | undefined, 
         e.player !== pi &&
         botRelationRaw(G, pi, e.player) === THE_STATES_TWO_REALMS_STAND_IN.atWar
       )
-        s += botForceStrength(e.armies);
+        s += botForceStrength(theCompaniesOfAHostAsTheRealmSeesThem(G, pi, e)); // as its report shows it (B-17bu)
     });
     if (s > threat) threat = s;
   }
@@ -1067,12 +1075,14 @@ export function botEnemyChars(G: GameState, prov: Province | null | undefined, p
       e.player !== pi &&
       botRelationRaw(G, pi, e.player) === THE_STATES_TWO_REALMS_STAND_IN.atWar
     ) {
-      force += botEffForce(G, e, undefined, pi);
+      // his host as the realm's report shows it (B-17bu)
+      const itsCompanies = theCompaniesOfAHostAsTheRealmSeesThem(G, pi, e);
+      force += botEffForce(G, e, itsCompanies, pi);
       value += e.isKing
         ? theMusters.theWorthOfAnEnemyKingInAProvince
         : theMusters.theWorthOfAnEnemyHeroWhoIsNotAKingInAProvince;
       if (e.isKing) hasKing = true;
-      units += (asItsGuardReadsIt(e.armies) ?? []).length;
+      units += itsCompanies.length;
     }
   });
   return { force, value, hasKing, units };
@@ -1711,7 +1721,7 @@ export function botUpdateIntel(G: GameState, pi: number) {
       return;
     }
     if (!botSeesChar(G, pi, e)) return;
-    // a seen rival's companies, their count and strength, stay on the saved game (B-17bu)
+    // a seen rival's companies, their count and strength, stay on the saved game (B-17bv)
     const rec = {
       turn,
       provId: e.location,

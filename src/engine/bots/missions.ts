@@ -1415,7 +1415,7 @@ export function botSeaStrike(
       rv = false;
     if (terrain === 'sea') {
       if (onTheMap.owner === null) {
-        // the guards' estimate stays on the saved game (B-17bu), the sea's beasts by race (B-17ce), its live tax (B-17cb)
+        // the guards' estimate stays on the saved game (B-17bv), the sea's beasts by race (B-17ce), its live tax (B-17cb)
         const tStr = botTargetDefence(G, pi, N);
         if (tStr > 0 && strIn('sea') < tStr * margin) return;
         const kind = KC_THE_POOR_SEAS_BEASTS_DEALT_TURN_ABOUT_WITH_THEIR_RACE_TAGS.some(
@@ -1466,7 +1466,7 @@ export function botSeaStrike(
       } else {
         if (botFleetOnly(c.armies)) return; // 2026-09-28: bare hulls cannot land — they claim and clear water
         if (bo != null && botRelationRaw(G, pi, bo) !== THE_STATES_TWO_REALMS_STAND_IN.atWar) return;
-        // the coast's defenders, seen and remembered, stay on the saved game (B-17bu); its live tax (B-17cb)
+        // the coast's defenders, seen and remembered, stay on the saved game (B-17bv); its live tax (B-17cb)
         const ec = botEnemyChars(G, N, pi);
         let tStr = botTargetDefence(G, pi, N) + (bo == null ? ec.force * BOT_DEF_BONUS : 0);
         const rem = bo != null ? botRememberedHostAt(G, pi, N.id) : { units: 0, strength: 0 };
@@ -1579,7 +1579,7 @@ export function botAirStrike(
   const winnable = (N: Province, terrain: string) => {
     const bo = theMap[N.id]?.owner;
     if (bo === pi || (bo != null && botRelationRaw(G, pi, bo) !== THE_STATES_TWO_REALMS_STAND_IN.atWar)) return null;
-    // the target's defenders, seen and remembered, stay on the saved game (B-17bu); its live tax below (B-17cb)
+    // the target's defenders, seen and remembered, stay on the saved game (B-17bv); its live tax below (B-17cb)
     const ec = botEnemyChars(G, N, pi);
     let tStr = botTargetDefence(G, pi, N) + (bo == null ? ec.force * BOT_DEF_BONUS : 0);
     const rem = bo != null ? botRememberedHostAt(G, pi, N.id) : { units: 0, strength: 0 };

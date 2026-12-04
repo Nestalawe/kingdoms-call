@@ -1736,7 +1736,7 @@ export function botScanTargets(
         e.player !== pi &&
         botRelationRaw(G, pi, e.player) === THE_STATES_TWO_REALMS_STAND_IN.atWar
       )
-        enemyForceInN += botEffForce(G, e, undefined, pi); // his companies stay on the saved game (B-17bu)
+        enemyForceInN += botEffForce(G, e, undefined, pi); // his companies stay on the saved game (B-17bv)
     }
     if (enemyForceInN > maxThreat) {
       maxThreat = enemyForceInN;

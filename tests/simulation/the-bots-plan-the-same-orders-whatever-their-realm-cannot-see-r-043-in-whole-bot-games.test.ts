@@ -99,6 +99,8 @@ interface WhatTheRealmSees {
   heroesItSeesNow: ReadonlySet<number>;
   /** The heroes it sees or remembers. */
   heroesItKnows: ReadonlySet<number>;
+  /** The provinces where its report shows a host's companies: those it holds, and those its spies saw last turn. */
+  provincesWhereItsReportShowsAHostsCompanies: ReadonlySet<number>;
 }
 
 /** One thing changed outside a realm's view: its neutral name, the fix row that would make it hold (if it is one of
@@ -226,6 +228,27 @@ const VARIATIONS: readonly AVariation[] = [
       const me = G.players[s.realm];
       if (!me || s.unseenNow.size === 0) return false;
       me['_spiedProvincesLastTurn'] = [...s.unseenNow];
+      return true;
+    },
+  },
+  {
+    // a host it sees where its report names only the size of his force (not on its land, nor where its spies were, nor
+    // a hero they learnt of): his companies, as many as they were, each made Elite (Green where Elite) (B-17bu)
+    name: 'the companies of a host it sees by his band alone, each of another quality',
+    at: ['plan'],
+    apply: ({ G }, s) => {
+      const c = G.characters.find(
+        (h) =>
+          h.alive &&
+          h.player != null &&
+          h.player !== s.realm &&
+          (h.armies ?? []).length > 0 &&
+          s.heroesItSeesNow.has(h.id) &&
+          !s.heroesItSpiedOn.has(h.id) &&
+          !s.provincesWhereItsReportShowsAHostsCompanies.has(h.location),
+      );
+      if (!c?.armies) return false;
+      c.armies = c.armies.map((a) => ({ ...a, quality: a['quality'] === 'Elite' ? 'Green' : 'Elite' }));
       return true;
     },
   },
@@ -534,6 +557,9 @@ describe("R-043: a bot plans the same orders whatever its realm can't see", () =
           heroesItSpiedOn: new Set(Object.keys(G.players[r]?.['_spiedHeroSkills'] ?? {}).map(Number)),
           heroesItSeesNow: now,
           heroesItKnows: known,
+          provincesWhereItsReportShowsAHostsCompanies: new Set(
+            v.provinces.filter((p) => p.seen.owned || p.seen.spied).map((p) => p.id),
+          ),
         };
       };
       const changed = new Map<string, string[]>();

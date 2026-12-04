@@ -201,7 +201,7 @@ export function botCastPlan(
   // fizzling), and a neighbouring province is only a spell target if the realm has at least scouted
   // it — ownership on the border tier is public, the host standing there is not.
   // which heroes it sees: from its view (B-17cn; last turn's Clairvoyance target and its own war of this turn: B-17cd);
-  // their companies stay on the saved game (B-17bu)
+  // their companies stay on the saved game (B-17bv)
   const charsIn = (P: Province) => botVisibleCharsIn(G, pi, P);
   // a province of its own as its view shows it where the turn kept the world aside (B-17bm)
   const view = theViewAComputerRealmPlansFrom(G, pi);
@@ -215,7 +215,7 @@ export function botCastPlan(
   // a nearby rival's holding stays on the saved game: the view gives a holder beside only its own hero from memory
   // (B-17cb)
   const enemyProvs = near.filter((N) => N.owner != null && enemyRel(N.owner) && N.terrain !== 'sea');
-  // a rival host's strength by its companies stays on the saved game until B-17bu
+  // a rival host's strength as the realm's report shows it, which botEnemyDefence asks (B-17bu)
   const armiesIn = (N: Province) => botEnemyDefence(G, N, N.owner, pi); // judged on what this realm can see
   // B-17i2 (R-043): a rival hero's skills as this realm's spies last told them, else the assumed profile
   const skillTotal = (e: Character) =>

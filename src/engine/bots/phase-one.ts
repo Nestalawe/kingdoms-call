@@ -20,6 +20,7 @@ import {
   botTurnCache,
   botVisibleCharsIn,
   botMapAsKnown,
+  theCompaniesOfAHostAsTheRealmSeesThem,
 } from './intel.ts';
 import {
   BOT_P1,
@@ -186,15 +187,15 @@ export function botPins(G: GameState, pi: number) {
   if (!casters.length) return pins;
   const hosts = mine.filter((c) => theUnitsOf(c).length);
   const cands: { X: Province; s: number }[] = [];
-  // its own land from its view where the turn kept the world (B-17bn); a seen host's strength by its companies stays on
-  // the saved game (B-17bu), and so does a province's true land, which the view gives as an illusion shows it (P1-23i)
+  // its own land from its view where the turn kept the world (B-17bn); a seen host as its report shows it (B-17bu); a
+  // province's true land stays on the saved game, which the view gives as an illusion shows it (P1-23i)
   const itHolds = (P: Province): boolean => whetherTheRealmHoldsTheProvinceAsItsViewShows(G, pi, P);
   (asItsGuardReadsIt(G.world.provinces) ?? []).forEach((X) => {
     if (!asItsGuardReadsIt(X) || X.terrain === 'sea' || theFloodOn(X) || itHolds(X) || !botSees(G, pi, X.id)) return;
     const foes = botEnemyHostsIn(G, pi, X);
     if (!foes.length) return;
     if (hosts.some((h) => h.location === X.id)) return;
-    const s = foes.reduce((t, e) => t + botForceStrength(e.armies), 0);
+    const s = foes.reduce((t, e) => t + botForceStrength(theCompaniesOfAHostAsTheRealmSeesThem(G, pi, e)), 0);
     let border = false,
       best = 0;
     for (let i = 0; i < 6; i++) {
@@ -373,7 +374,8 @@ export function runBotPhaseOne(G: GameState, botIdxSet: ReadonlySet<number> | nu
           let foe = onEnemy ? botTargetDefence(G, pi, P) : 0;
           if (!onEnemy)
             here.forEach((e) => {
-              foe += botBattleForce(G, e, null, P.terrain, {
+              // each seen host as the realm's report shows it (B-17bu), here and next door
+              foe += botBattleForce(G, e, theCompaniesOfAHostAsTheRealmSeesThem(G, pi, e), P.terrain, {
                 defending: true,
                 viewerPi: pi,
                 theOwnerOfTheProvinceItDefends: P.owner,
@@ -403,7 +405,8 @@ export function runBotPhaseOne(G: GameState, botIdxSet: ReadonlySet<number> | nu
           const N = botNeighbourProv(G, P, i);
           if (!N) continue;
           const f = botEnemyHostsIn(G, pi, N).reduce(
-            (t, e) => t + botBattleForce(G, e, null, P.terrain, { viewerPi: pi }),
+            (t, e) =>
+              t + botBattleForce(G, e, theCompaniesOfAHostAsTheRealmSeesThem(G, pi, e), P.terrain, { viewerPi: pi }),
             0,
           );
           if (f > 0 && (!worst || f > worst.f)) worst = { N, f };

@@ -26,6 +26,7 @@ import { theViewAComputerRealmPlansFrom } from './the-world-a-computer-realm-pla
 import { unitBaseStrength } from '../rules-on-plain-values/unit-types-and-base-strength.ts';
 import { theStrengthAUnitsKinAndARivalKinsLeaderLeaveIt } from '../rules-on-plain-values/the-strength-a-units-kin-and-a-rival-kins-leader-leave-it.ts';
 import { druIdPenaltyMult } from '../world/tables.ts';
+import { THE_MOST_UNITS_EACH_BAND_OF_AN_ARMYS_SIZE_NAMES } from '../../content/the-sight-rules-numbers-an-armys-size-band-spotting-an-enemy-in-an-owned-province-and-a-spys-success.ts';
 import {
   aRealmsDiscoveriesLetABeastFollowWithoutItsDruid,
   doARealmsDiscoveriesWeightTheLinesBehindTheFront,
@@ -722,7 +723,8 @@ export function botSeesChar(G: GameState, pi: number, c: Character | null | unde
   }
 }
 // Every character standing in `prov` that this realm may account for: its own always; another's where botSeesChar sees
-// him, so from its view where the turn kept the world (B-17cn), the whole record still (his companies: B-17bu).
+// him, so from its view where the turn kept the world (B-17cn), the whole record still (his companies: the estimates
+// ask theCompaniesOfAHostAsTheRealmSeesThem, B-17bu; the other reads, B-17bv).
 export function botVisibleCharsIn(G: GameState, pi: number, prov: Province | null | undefined) {
   if (!prov) return [];
   return (asItsGuardReadsIt(G.characters) ?? []).filter(
@@ -1188,6 +1190,49 @@ export function botBattleForce(
     botFervourMult(G, c, armies, defendingItsOwnProvince, theDefendingRealm)
   );
 }
+// B-17bu (R-043, a maintainer's answer of 4 December): a host of another realm's hero, or of a hero of no realm, that
+// this realm sees, as its report gives it. The report names the size band of his force (armySizeBand); his companies
+// themselves only where it shows them: in a province the realm holds, in one its spies saw last turn, or when its
+// spies learned of him within the turns his skills are known (botKnownSkills). Elsewhere the host counts as the band's
+// middle number of companies it can't make out, each weighed as a unit the tables don't hold (Average): no kind, no
+// race, no beast. The band is of his companies as the world stands (the view gives the band of the same count).
+/** A company of a seen host the realm can't make out: a unit no table holds, of Average quality. */
+const A_COMPANY_THE_REALM_CANNOT_MAKE_OUT: AUnitAnEstimateWeighs = Object.freeze({
+  type: 'a company the realm has not made out',
+  quality: 'Average',
+});
+/** The number of companies the realm reckons a host of `n` companies at, from the band its report names: the band's
+ *  middle (rounded), the last band (a vast host, with no most) at its least. */
+export function theCompaniesTheBandOfAHostOfThisSizeIsReckonedAt(n: number): number {
+  const band = THE_MOST_UNITS_EACH_BAND_OF_AN_ARMYS_SIZE_NAMES;
+  const theBands: readonly (readonly [least: number, most: number])[] = [
+    [1, band.aSmallEscort],
+    [band.aSmallEscort + 1, band.aModestBand],
+    [band.aModestBand + 1, band.aSizeableHost],
+    [band.aSizeableHost + 1, band.aLargeHost],
+  ];
+  if (n <= 0) return 0;
+  const itsBand = theBands.find(([, most]) => n <= most);
+  return itsBand ? Math.round((itsBand[0] + itsBand[1]) / 2) : band.aLargeHost + 1;
+}
+/** The companies of a hero's host as realm `pi`'s report shows them: his own (its own hero's, or another's where the
+ *  report shows them), else the band's reckoning in companies it can't make out. */
+export function theCompaniesOfAHostAsTheRealmSeesThem(
+  G: GameState,
+  pi: number,
+  c: Character | null | undefined,
+): readonly AUnitAsTheEstimatesWeighIt[] {
+  const armies = (asItsGuardReadsIt(c?.armies) ?? []).filter((a): a is NonNullable<typeof a> => Boolean(a));
+  if (!c || c.player === pi || !armies.length) return armies;
+  const I = botIntel(G, pi);
+  // a hero of no realm's skills are known on sight (botKnownSkills): his host isn't
+  if (I.owned.has(c.location) || I.spied.has(c.location) || (c.player != null && botKnownSkills(G, pi, c)))
+    return armies;
+  return Array.from(
+    { length: theCompaniesTheBandOfAHostOfThisSizeIsReckonedAt(armies.length) },
+    () => A_COMPANY_THE_REALM_CANNOT_MAKE_OUT,
+  );
+}
 // What an assault on province N is really up against: the standing defenders on N's own terrain
 // (guard hero's Tactical included), times the engine's ×1.25 fortification bonus: the battle's defender's edge (its row).
 export const BOT_DEF_BONUS = KC_THE_DEFENDERS_EDGE_AND_A_REALMS_HOME_GROUND_IN_A_BATTLE.theDefendersEdge;
@@ -1202,12 +1247,15 @@ export function botTargetDefence(G: GameState, pi: number, N: Province | null | 
   let s = 0;
   if (N.owner == null) {
     s = guard
-      ? botBattleForce(G, guard, guard.armies, N.terrain, { defending: true, viewerPi: pi })
+      ? botBattleForce(G, guard, theCompaniesOfAHostAsTheRealmSeesThem(G, pi, guard), N.terrain, {
+          defending: true,
+          viewerPi: pi,
+        })
       : botBattleForce(G, null, asItsGuardReadsIt(N.neutralDefenders) ?? [], N.terrain, { defending: true });
   } else {
     seen.forEach((x) => {
       if (x.player === N.owner)
-        s += botBattleForce(G, x, x.armies, N.terrain, {
+        s += botBattleForce(G, x, theCompaniesOfAHostAsTheRealmSeesThem(G, pi, x), N.terrain, {
           defending: true,
           viewerPi: pi,
           theOwnerOfTheProvinceItDefends: N.owner,

@@ -280,7 +280,7 @@ export function botRivalPower(G: GameState, pi: number, j: number) {
   Object.entries(theSightingsIn(I.heroes)).forEach(([k, r]) => {
     if (r?.player === j && turn - r.turn <= thePowers.theMostTurnsAgoARivalsHeroCountsTowardsItsPower) seen.add(k);
   });
-  // a rival host in sight is weighed whole, from the world (B-17bk): the view gives only a band for it (B-17bu)
+  // a rival host in sight is weighed whole, from the world (B-17bk): the view gives only a band for it (B-17bv)
   theCharactersOf(G).forEach((e) => {
     if (!(e?.alive && e.player === j) || seen.has(String(e.id)) || !botSeesChar(G, pi, e)) return;
     seen.add(String(e.id));
@@ -522,7 +522,7 @@ export function botPlanAssaults(G: GameState, pi: number, chars: readonly Charac
   const ASSAULT_MARGIN = T.assaultMargin; // combined edge needed (buffers the unify roll)
   const isPinnedOrNeeded = (c: Character, P: Province) => {
     // its own land from its view where the turn kept the world (B-17bo); a garrison's companies stay on the saved game,
-    // as do a seen rival host's (B-17bu)
+    // as do a seen rival host's (B-17bv)
     if (!(itHolds(G, pi, P) && botIsValuable(G, P, pi))) {
       /* not on valuable ground */
     } else {
