@@ -220,7 +220,8 @@ export function botCastPlan(
     const N = botNeighbourProv(G, prov, i);
     if (N && botScouted(G, pi, N.id)) near.push(N);
   }
-  // a nearby rival's holding stays on the saved game: the view shows a holder only on its map (B-17bn's line)
+  // a nearby rival's holding stays on the saved game: the view gives a holder beside only its own hero from memory
+  // (B-17cb)
   const enemyProvs = near.filter((N) => N.owner != null && enemyRel(N.owner) && N.terrain !== 'sea');
   // a rival host's strength by its companies stays on the saved game until B-17bu
   const armiesIn = (N: Province) => botEnemyDefence(G, N, N.owner, pi); // judged on what this realm can see

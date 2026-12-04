@@ -196,4 +196,15 @@ describe("a computer realm's ledger and war helpers read the world as the last t
     runBotEconomy(G, new Set([0]));
     expect(JSON.stringify(G.turnOrders[trainee.id]), 'a muster').toContain('(for the host)');
   });
+
+  test('its wage bill counts the companies garrisoned in the provinces its view shows as its own (B-17bn)', () => {
+    const { b } = stage();
+    const G = keptThen(b);
+    const wages = botUpkeep(G, 0);
+    // after the last turn ended: two more companies stand in the middle province's garrison
+    const more = { type: 'Men-at-Arms', quality: 'Regular', race: 'Human', unitName: 'Men-at-Arms' };
+    b.X.garrisonArmies = [...(b.X.garrisonArmies ?? []), { ...more }, { ...more }];
+    expect(botUpkeep(G, 0), 'the wage bill').toBe(wages);
+  });
+
 });

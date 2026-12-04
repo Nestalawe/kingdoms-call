@@ -1006,7 +1006,8 @@ export function botIsValuable(G: GameState, prov: Province | null | undefined, p
 // minus (its own defenders + garrison). >0 means an enemy on its border could take it as it stands
 // — a candidate to reinforce. 0 means adequately held (or unthreatened).
 export function botDefenceNeed(G: GameState, prov: Province | null | undefined, pi: number) {
-  if (prov?.owner !== pi) return 0;
+  // its own land from its view where the turn kept the world (B-17bn)
+  if (!whetherTheRealmHoldsTheProvinceAsItsViewShows(G, pi, prov)) return 0;
   let threat = 0;
   for (let i = 0; i < 6; i++) {
     const N = botNeighbourProv(G, prov, i);
@@ -1283,8 +1284,8 @@ export function botRecruitableTypes(
 // cut), as it did before T7 (KD-432); its heroes' wages are their pay as it stands.
 export function botUpkeep(G: GameState, pi: number) {
   let w = 0;
-  // its own heroes and the provinces it holds from its view where the turn kept the world aside (B-17bl); a garrison's
-  // units from the world, as the view shows them only as seen, without what the wage rule reads
+  // its own heroes, and the companies garrisoned in the provinces it holds, from its view where the turn kept the world
+  // aside (B-17bl, B-17bn): its books hold those companies whole, as the wage rule reads them
   const view = theViewAComputerRealmPlansFrom(G, pi);
   const itsHeroes = view ? view.ownHeroes : (asItsGuardReadsIt(G.characters) ?? []);
   itsHeroes.forEach((c) => {
@@ -1296,12 +1297,14 @@ export function botUpkeep(G: GameState, pi: number) {
   });
   // Sept 2026: garrison units draw wages too (the engine bills them alongside field armies) — the
   // solvency guard must see them now that bots garrison every province.
-  (asItsGuardReadsIt(G.world.provinces) ?? []).forEach((p) => {
-    if (asItsGuardReadsIt(p) && whetherTheRealmHoldsTheProvinceAsItsViewShows(G, pi, p))
-      (asItsGuardReadsIt(p.garrisonArmies) ?? []).forEach((a: AUnitAsTheWagesReadIt) => {
-        if (aCompanyDrawsNoWage(a)) return;
-        w += theWageOfACompany(a);
-      });
+  const itsGarrisons: readonly AUnitAsTheWagesReadIt[] = view
+    ? view.books.unitsGarrisonedInTheProvincesItHolds
+    : (asItsGuardReadsIt(G.world.provinces) ?? []).flatMap((p) =>
+        asItsGuardReadsIt(p) && p.owner === pi ? (asItsGuardReadsIt(p.garrisonArmies) ?? []) : [],
+      );
+  itsGarrisons.forEach((a) => {
+    if (aCompanyDrawsNoWage(a)) return;
+    w += theWageOfACompany(a);
   });
   itsHeroes.forEach((c) => {
     if (asItsGuardReadsIt(c) && c.alive && c.player === pi && !c.isKing) w += c.pay || 0;
