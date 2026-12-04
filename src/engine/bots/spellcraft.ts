@@ -209,6 +209,7 @@ export function botCastPlan(
   // cloaked or unspotted hero is not picked as a target at all, rather than being targeted and
   // fizzling), and a neighbouring province is only a spell target if the realm has at least scouted
   // it — ownership on the border tier is public, the host standing there is not.
+  // stays on the saved game: which heroes it sees (KD-623), and their companies (B-17bu)
   const charsIn = (P: Province) => botVisibleCharsIn(G, pi, P);
   // a province of its own as its view shows it where the turn kept the world aside (B-17bm)
   const view = theViewAComputerRealmPlansFrom(G, pi);
@@ -220,6 +221,7 @@ export function botCastPlan(
     if (N && botScouted(G, pi, N.id)) near.push(N);
   }
   const enemyProvs = near.filter((N) => N.owner != null && enemyRel(N.owner) && N.terrain !== 'sea');
+  // a rival host's strength by its companies stays on the saved game until B-17bu
   const armiesIn = (N: Province) => botEnemyDefence(G, N, N.owner, pi); // judged on what this realm can see
   // B-17i2 (R-043): a rival hero's skills as this realm's spies last told them, else the assumed profile
   const skillTotal = (e: Character) =>
@@ -270,6 +272,7 @@ export function botCastPlan(
     );
     if (fl) push('elemental', theNameOfTheSpell('flood'), fl.id, 'Cast Flood on ' + fl.name);
   }
+  // the Flood mark is gone by the time the bots plan (B-17bt removes the read)
   const plagueT = withArmies.find((N) => theMarksOn(N)._flood) ?? withArmies[0];
   if (plagueT) push('necromancy', theNameOfTheSpell('plague'), plagueT.id, 'Cast Plague on ' + plagueT.name);
   const rich = [...enemyProvs].sort((a, b) => (b.tax || 0) - (a.tax || 0))[0];
@@ -370,6 +373,7 @@ export function botCastPlan(
   // Necromancy to feel them — but the realm's own grave lore is the record, not prov.battleGraves.
   if (
     lvl('necromancy') >= 1 &&
+    // the graves of a province in sight, beyond its grave lore, stay on the saved game until B-17bz
     (botKnowsGraves(G, pi, prov.id) || (botSees(G, pi, prov.id) && (prov.battleGraves ?? []).length > 0))
   )
     push('necromancy', theNameOfTheSpell('skeletal-armies'), '', 'Cast Skeletal Armies');
@@ -1168,6 +1172,7 @@ export function runBotActions(G: GameState, botIdxSet: ReadonlySet<number> | nul
         }
         // raid a beatable lair standing here (hoard + permanent strength) before low-value
         // self-buffs.
+        // the lairs stay on the saved game: only those it found count, and Search takes the province's own index
         const li = botBeatableLair(G, c);
         if (li >= 0) {
           const tail = practiceTail();
