@@ -470,6 +470,8 @@ export function botLedger(G: GameState, pi: number): ABotRealmsLedger {
     budget,
     recruitedByProv: {},
   };
+  // The slayers, the hosts in contact and the defenders below read its heroes as they stand: the roles are set this turn
+  // (botRoles), after the world was kept.
   // 2026-09-28 (Toby: slayers must always have the gold to hunt rumours): a set sum a slayer (a few rumours) is set aside BEFORE any muster can spend it; botRumourAffordable / botSpendRumour draw on it first.
   {
     const nSl = (asItsGuardReadsIt(G.characters) ?? []).filter(
