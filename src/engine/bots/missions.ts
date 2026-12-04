@@ -962,6 +962,8 @@ export function botLairCandidates(G: GameState, pi: number, c: Character, maxD: 
     if (!X || X.terrain === 'sea' || !botKnows(G, pi, X.id)) return;
     const bo = botBelievedOwner(G, pi, X);
     if (bo != null && bo !== pi && botRelationRaw(G, pi, bo) !== THE_STATES_TWO_REALMS_STAND_IN.allied) return;
+    // the land type stays on the saved game (P1-23i); a lair it has found, and whether it is cleared, the view agrees
+    // on: not moved in this row, as the view's list also holds what exploring revealed (B-17cd)
     const features: readonly (ProvinceFeature | null | undefined)[] = asItsGuardReadsIt(X.features) ?? [];
     features.forEach((f, li) => {
       if (!f || f.cleared || f.ritualSite || !featDiscovered(f, pi)) return;
@@ -1347,6 +1349,7 @@ export function botNearestOf(
   for (const X of list ?? []) {
     const d = X.id === P.id ? 0 : botPathLen(G, pi, P, X.id, !!unarmed);
     if (d == null) continue;
+    // its own land's tax: in its report, so the view would agree; not moved in this row
     if (!best || d < best.d || (d === best.d && (X.tax || 0) > (best.X.tax || 0))) best = { X, d };
   }
   return best;
@@ -1413,6 +1416,7 @@ export function botSeaStrike(
       rv = false;
     if (terrain === 'sea') {
       if (onTheMap.owner === null) {
+        // the guards' estimate stays on the saved game (B-17bu), the sea's beasts by race (B-17ce), its live tax (B-17cb)
         const tStr = botTargetDefence(G, pi, N);
         if (tStr > 0 && strIn('sea') < tStr * margin) return;
         const kind = KC_THE_POOR_SEAS_BEASTS_DEALT_TURN_ABOUT_WITH_THEIR_RACE_TAGS.some(
@@ -1463,6 +1467,7 @@ export function botSeaStrike(
       } else {
         if (botFleetOnly(c.armies)) return; // 2026-09-28: bare hulls cannot land — they claim and clear water
         if (bo != null && botRelationRaw(G, pi, bo) !== THE_STATES_TWO_REALMS_STAND_IN.atWar) return;
+        // the coast's defenders, seen and remembered, stay on the saved game (B-17bu); its live tax (B-17cb)
         const ec = botEnemyChars(G, N, pi);
         let tStr = botTargetDefence(G, pi, N) + (bo == null ? ec.force * BOT_DEF_BONUS : 0);
         const rem = bo != null ? botRememberedHostAt(G, pi, N.id) : { units: 0, strength: 0 };
@@ -1499,6 +1504,7 @@ export function botSeaStrike(
           dirOf[N.id] = i;
           consider(N, depth);
           // sail ON through waters that will not stop the fleet: ours, an ally's, or unowned and undefended (a guarded sea may be the target, never the road)
+          // an unowned sea's guards out of sight stay on the saved game (B-17cb)
           const holder = onTheMap.owner;
           if (
             holder === pi ||
@@ -1574,6 +1580,7 @@ export function botAirStrike(
   const winnable = (N: Province, terrain: string) => {
     const bo = theMap[N.id]?.owner;
     if (bo === pi || (bo != null && botRelationRaw(G, pi, bo) !== THE_STATES_TWO_REALMS_STAND_IN.atWar)) return null;
+    // the target's defenders, seen and remembered, stay on the saved game (B-17bu); its live tax below (B-17cb)
     const ec = botEnemyChars(G, N, pi);
     let tStr = botTargetDefence(G, pi, N) + (bo == null ? ec.force * BOT_DEF_BONUS : 0);
     const rem = bo != null ? botRememberedHostAt(G, pi, N.id) : { units: 0, strength: 0 };
@@ -1613,7 +1620,7 @@ export function botAirStrike(
     const holder = onTheMap.owner;
     return onTheMap.terrain === 'sea'
       ? holder == null
-        ? !(asItsGuardReadsIt(N.neutralDefenders) ?? []).length
+        ? !(asItsGuardReadsIt(N.neutralDefenders) ?? []).length // an unowned sea's guards out of sight (B-17cb)
         : holder === pi || botRelationRaw(G, pi, holder) === THE_STATES_TWO_REALMS_STAND_IN.allied
       : holder === pi || (holder != null && botRelationRaw(G, pi, holder) === THE_STATES_TWO_REALMS_STAND_IN.allied);
   };
@@ -1698,13 +1705,15 @@ export function botMasteryPre(
           holder != null &&
           holder !== pi &&
           botRelationRaw(G, pi, holder) === THE_STATES_TWO_REALMS_STAND_IN.atWar &&
-          N._blockadeTurn !== G.turn
+          N._blockadeTurn !== G.turn // a mark of the turn being played, never set when the bots plan (B-17bt)
         );
       })
-      .sort((a, b) => (b.tax || 0) - (a.tax || 0))[0];
+      .sort((a, b) => (b.tax || 0) - (a.tax || 0))[0]; // the waters' live tax (B-17cb)
     if (sea) return { action: 'blockade', target: String(sea.id), extra: '', desc: 'Blockade ' + sea.name };
   }
   if (choices.duelSim && (Number(sk.melee) || 0) >= 7 && botAtWar(G, pi)) {
+    // the foes it sees come from its view (B-17cn); their realm, crown and whether they lead companies the view agrees
+    // on: not moved in this row; the foe's skills and items as the realm assumes them (B-17bw)
     const foe = botVisibleCharsIn(G, pi, P)
       .filter(
         (e) =>
@@ -1793,6 +1802,8 @@ export function botDuelStance(G: GameState, pi: number, c: Character, duelSim: A
     const seen = botSeesChar(G, pi, e);
     const r = I.generals[e.id];
     // R-043 (B-17k1): a general in sight by his host; one out of it by the realm's note (a host then, no word of his death)
+    // who is in sight comes from its view (B-17cn); a seen general's host, realm and place the view agrees on: not moved
+    // in this row; a noted general's live realm stays on the saved game (B-17cb); his skills and items (B-17bw)
     const aGeneralAsTheRealmKnowsHim = seen
       ? theUnitsWithGapsOf(e).length > 0
       : r != null && r.units > 0 && !theRealmHasWordThatTheHeroFell(G, pi, e.id);
@@ -1852,7 +1863,9 @@ export function botSetDuelStances(G: GameState, pi: number, duelSim: ADuelForeca
 // surplus into his column with `pickup_army` target "g:<i>,g:<j>" — the best units for HIM (strength ×
 // kinship/grudge), leaving the two weakest behind as the tripwire. One sweep per province per turn.
 export function botPickupOrder(G: GameState, pi: number, c: Character, prov: Province | null | undefined) {
-  if (prov?.owner !== pi || prov.terrain === 'sea') return null;
+  // its own land from its view (B-17bs); the land type stays on the saved game (P1-23i)
+  if (!itHolds(G, pi, prov) || prov.terrain === 'sea') return null;
+  // its own garrison is in its report, so the view would agree: not moved in this row
   const garr: readonly (Army | null | undefined)[] = asItsGuardReadsIt(prov.garrisonArmies) ?? [];
   const keep = Math.min(2, botGarrisonTarget(G, prov, pi));
   if (garr.length <= keep) return null; // 2026-09-26 (Toby): only the garrison the province is meant to hold stays behind (was always 2) — a fallen commander's host garrisoned here is taken up whole
@@ -1897,7 +1910,9 @@ export function botOrphanHostOrders(G: GameState, pi: number, c: Character, pre:
   cache.orphan = orphan;
   let best: { readonly X: Province; readonly d: number; readonly sc: number; readonly n: number } | null = null;
   for (const X of theProvincesOf(G)) {
-    if (X?.owner !== pi || X.terrain === 'sea' || orphan.has(X.id)) continue;
+    // its own land from its view (B-17bs); the land type stays on the saved game (P1-23i); its own garrison is in its
+    // report, so the view would agree: not moved in this row
+    if (!itHolds(G, pi, X) || X.terrain === 'sea' || orphan.has(X.id)) continue;
     const n = (asItsGuardReadsIt(X.garrisonArmies) ?? []).length - Math.min(2, botGarrisonTarget(G, X, pi));
     if (n < theOrphanedHost.theUnitsBeyondItsGarrisonTargetAProvinceMustHoldToCountAsALeaderlessHost) continue;
     const d = X.id === P.id ? 0 : botPathLen(G, pi, P, X.id, true);
