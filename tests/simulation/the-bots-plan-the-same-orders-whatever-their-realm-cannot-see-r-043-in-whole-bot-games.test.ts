@@ -297,6 +297,22 @@ const VARIATIONS: readonly AVariation[] = [
       return changed;
     },
   },
+  {
+    // a concession its rivals order this turn: in force as the turn's orders merge, before the bots' diplomacy; on
+    // their cards only once the turn ends (B-17bv)
+    name: 'its rivals concede this turn',
+    at: ['diplomacy'],
+    asTheTurnBegins: true,
+    apply: ({ G }, s) => {
+      let changed = false;
+      G.players.forEach((p, j) => {
+        if (j === s.realm || p.eliminated || p['conceded']) return;
+        p['conceded'] = true;
+        p['concededTurn'] = G.turn;
+        changed = true;
+      });
+      return changed;
+    },
   },
   {
     name: 'B-17g (1)',

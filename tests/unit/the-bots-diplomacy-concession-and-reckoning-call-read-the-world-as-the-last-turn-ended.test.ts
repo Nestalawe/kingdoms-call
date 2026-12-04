@@ -1,8 +1,8 @@
 // The bots' diplomacy, their concession and their call of the Reckoning read the realm's view of the world as the last
 // turn ended (B-17bk, R-043): the claim on the board, a rival's fall (its Diplomacy card), the realm's own land, and
 // whether it may call the Reckoning (its Titles card) come from the copy of the world the turn kept as it loaded the
-// save. Two reads stay on the world, each pinned here: a rival's concession, which a concede order puts in force before
-// the bots' diplomacy (KD-628), and the Reckoning's call of a realm whose own war without warning broke an alliance this
+// save, a rival's concession too, which a concede order puts in force before the bots' diplomacy (B-17bv). One read
+// stays on the world, pinned here: the Reckoning's call of a realm whose own war without warning broke an alliance this
 // turn (KD-629). Whether the claimant's king lives stays on the world too (B-17ca, KD-617).
 // Each case keeps the world, then changes the world as it stands, and plays the pass: a choice made from the changed
 // world is a read still on it.
@@ -70,14 +70,26 @@ describe("the bots' diplomacy, concession and Reckoning's call read the world as
     expect(itsDeclarations(G)).toEqual({ 1: WAR, 2: THE_TREAT_DECLARATION });
   });
 
-  test("a rival's concession as the world stands, ordered this turn (KD-628); his fall as its Diplomacy card shows it", () => {
+  test("a rival's concession and his fall as its Diplomacy card shows them (B-17bv), not a concession ordered this turn", () => {
     const { b, realm } = stage();
     const G = b.state();
     upgradeGameState(G);
     keepTheWorldTheComputerRealmsPlanFrom(G, playerView);
-    // after the last turn ended: realm 1's concede order merged this turn, before the bots' diplomacy
+    // after the last turn ended: realm 1's concede order merged this turn, before the bots' diplomacy; its card shows
+    // it only once the turn ends
     realm(1)['conceded'] = true;
-    expect(itsDeclarations(G), 'the concession').toEqual({ 2: THE_TREAT_DECLARATION });
+    expect(itsDeclarations(G), 'a concession ordered this turn').toEqual({
+      1: THE_TREAT_DECLARATION,
+      2: THE_TREAT_DECLARATION,
+    });
+
+    const onItsCard = stage();
+    onItsCard.realm(1)['conceded'] = true;
+    const K = onItsCard.b.state();
+    upgradeGameState(K);
+    keepTheWorldTheComputerRealmsPlanFrom(K, playerView);
+    onItsCard.realm(1)['conceded'] = false;
+    expect(itsDeclarations(K), 'a concession on its card').toEqual({ 2: THE_TREAT_DECLARATION });
 
     const again = stage();
     again.realm(1)['_eliminated'] = true;
