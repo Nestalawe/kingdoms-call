@@ -210,7 +210,7 @@ describe("a computer realm's ledger and war helpers read the world as the last t
     const wages = botUpkeep(G, 0);
     // after the last turn ended: two more companies stand in the middle province's garrison
     const more = { type: 'Men-at-Arms', quality: 'Regular', race: 'Human', unitName: 'Men-at-Arms' };
-    b.X.garrisonArmies = [...(b.X.garrisonArmies ?? []), { ...more }, { ...more }];
+    b.X.garrisonArmies = [...b.X.garrisonArmies, { ...more }, { ...more }];
     expect(botUpkeep(G, 0), 'the wage bill').toBe(wages);
   });
 
@@ -232,6 +232,6 @@ describe("a computer realm's ledger and war helpers read the world as the last t
     // after the last turn ended: the province he marches from lost
     b.own(G.world.provinces[b.X.id] ?? b.X, null);
     runBotEconomy(G, new Set([0]));
-    expect(G.turnOrders[general]?.[0]?.action, 'a muster before he marches').toBe('recruit');
+    expect(JSON.stringify(G.turnOrders[general]?.[0]), 'a muster before he marches').toContain('"action":"recruit"');
   });
 });

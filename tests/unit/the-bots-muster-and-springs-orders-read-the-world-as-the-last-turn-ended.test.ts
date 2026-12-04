@@ -43,8 +43,10 @@ describe("the muster's and Spring's checks of a computer realm's own land read t
     b.hero({ player: 0, at: b.X, troops: 2 });
     const G = keptThen(b);
     // after the last turn ended: the province beside him lost
-    b.own(G.world.provinces[beside.id] ?? beside, null);
-    expect(botSafeStep(G, 0, G.world.provinces[b.X.id] ?? b.X, null)?.N.id, 'the step').toBe(beside.id);
+    b.own(b.must(G.world.provinces[beside.id], 'the province beside'), null);
+    expect(botSafeStep(G, 0, b.must(G.world.provinces[b.X.id], 'the middle province'), null)?.N.id, 'the step').toBe(
+      beside.id,
+    );
   });
 
   test('a hero leaving a province its view shows as its own raises its garrison', () => {
@@ -54,8 +56,12 @@ describe("the muster's and Spring's checks of a computer realm's own land read t
     b.must(b.G.players[0], 'realm 0')['gold'] = 120;
     const G = keptThen(b);
     // after the last turn ended: the province he leaves lost
-    b.own(G.world.provinces[b.X.id] ?? b.X, null);
-    const levy = botGarrisonLevy(G, 0, leaving, G.world.provinces[b.X.id] ?? b.X, botLedger(G, 0));
+    b.own(b.must(G.world.provinces[b.X.id], 'the middle province'), null);
+    const him = b.must(
+      G.characters.find((c) => c.id === leaving.id),
+      'the hero leaving',
+    );
+    const levy = botGarrisonLevy(G, 0, him, b.must(G.world.provinces[b.X.id], 'the middle province'), botLedger(G, 0));
     expect(levy?.desc, 'the levy').toContain('the enemy is at hand');
   });
 
@@ -65,7 +71,10 @@ describe("the muster's and Spring's checks of a computer realm's own land read t
     b.hero({ player: 1, at: beside, troops: 3 });
     const G = keptThen(b);
     // after the last turn ended: the middle province lost
-    b.own(G.world.provinces[b.X.id] ?? b.X, null);
-    expect(botDefenceNeed(G, G.world.provinces[b.X.id] ?? b.X, 0), 'short of defenders').toBeGreaterThan(0);
+    b.own(b.must(G.world.provinces[b.X.id], 'the middle province'), null);
+    expect(
+      botDefenceNeed(G, b.must(G.world.provinces[b.X.id], 'the middle province'), 0),
+      'short of defenders',
+    ).toBeGreaterThan(0);
   });
 });
