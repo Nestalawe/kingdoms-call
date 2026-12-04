@@ -28,6 +28,7 @@ import {
 import { botCanBeatGuardian, botFillOrders, botPathLenAny } from './spellcraft.ts';
 import { THE_WEIGHTS_OF_THE_SEAT_IN_PLAY } from './the-weights-each-bot-realms-seat-plays-read-live-the-newest-when-no-seat-is-set.ts';
 import { botDefenceNeed, botEnemyIntel, botIsValuable } from './strategy.ts';
+import { theViewAComputerRealmPlansFrom } from './the-world-a-computer-realm-plans-from-kept-as-the-last-turn-ended.ts';
 import { asItsGuardReadsIt } from '../rules-on-plain-values/a-guarded-value-read-as-it-is-and-a-skill-held-above-nothing.ts';
 import type { PhaseOrder } from '../../schemas/orders-a-realm-submits.ts';
 import type { Army, BotIntelHero, Character, GameState, Province } from '../../schemas/saved-game-state.ts';
@@ -55,6 +56,18 @@ function theCharactersOf(G: GameState): readonly (Character | null | undefined)[
 /** The world's provinces, where the code tests the list for a gap. */
 function theProvincesOf(G: GameState): readonly (Province | null | undefined)[] {
   return asItsGuardReadsIt(G.world.provinces) ?? [];
+}
+/** Realm `pi`'s own heroes alive, from its view where the turn kept the world aside (B-17bl), in the world's order. */
+function itsOwnHeroesAlive(G: GameState, pi: number): readonly Character[] {
+  const view = theViewAComputerRealmPlansFrom(G, pi);
+  if (view) return view.ownHeroes.filter((c) => c.alive);
+  return theCharactersOf(G).filter((c): c is Character => c != null && c.alive && c.player === pi);
+}
+/** Whether realm `pi` holds province `P`, from its view where the turn kept the world aside (B-17bl). */
+function itHolds(G: GameState, pi: number, P: Province | null | undefined): P is Province {
+  if (P == null) return false;
+  const view = theViewAComputerRealmPlansFrom(G, pi);
+  return view ? view.sight.owned.has(P.id) : P.owner === pi;
 }
 /** The realms, where the code tests the list for a gap. */
 function theRealmsOf(G: GameState): readonly (GameState['players'][number] | null | undefined)[] {
@@ -237,13 +250,12 @@ export function botOwnPower(G: GameState, pi: number) {
     gar = 0,
     heroes = 0,
     inc = 0;
-  theCharactersOf(G).forEach((c) => {
-    if (!(c?.alive && c.player === pi)) return;
+  itsOwnHeroesAlive(G, pi).forEach((c) => {
     heroes++;
     if ((asItsGuardReadsIt(c.armies) ?? []).length) field += botBattleForce(G, c, null, 'plain', { viewerPi: pi });
   });
   theProvincesOf(G).forEach((p) => {
-    if (p?.owner !== pi) return;
+    if (!itHolds(G, pi, p)) return;
     inc += p.tax || 0;
     gar += botForceStrength(p.garrisonArmies);
   });
@@ -318,9 +330,7 @@ export function botWarBook(
 }
 // Is there a province of j's on our border that one of our hosts could take?
 export function botWarPrize(G: GameState, pi: number, j: number) {
-  const hosts = theCharactersOf(G).filter(
-    (c) => c?.alive && c.player === pi && (asItsGuardReadsIt(c.armies) ?? []).length,
-  );
+  const hosts = itsOwnHeroesAlive(G, pi).filter((c) => (asItsGuardReadsIt(c.armies) ?? []).length);
   if (!hosts.length) return false;
   const T = botTuning(G, pi);
   const margin = Math.min(
@@ -340,14 +350,14 @@ export function botWarPrize(G: GameState, pi: number, j: number) {
       if (!N) continue;
       const itsLand = theMap[N.id]?.terrain;
       if (itsLand == null || itsLand === 'sea') continue;
-      if (N.owner === pi) {
+      if (itHolds(G, pi, N)) {
         border = true;
         break;
       }
       if (BOT_WAR.prizeHops >= theBarAndPrize.theLeastPrizeHopsFromWhichAProvinceTwoAwayFromTheBorderCounts)
         for (let k = 0; k < 6; k++) {
           const M = botNeighbourProv(G, N, k);
-          if (M?.owner === pi && theMap[M.id]?.terrain !== 'sea') {
+          if (itHolds(G, pi, M) && theMap[M.id]?.terrain !== 'sea') {
             border = true;
             break;
           }
@@ -362,7 +372,7 @@ export function botWarPrize(G: GameState, pi: number, j: number) {
 export function botStillExpanding(G: GameState, pi: number) {
   if (botStallTurns(G, pi) >= BOT_WAR.stallFree) return false;
   return theProvincesOf(G).some((P) => {
-    if (P?.owner !== pi || P.terrain === 'sea') return false;
+    if (!itHolds(G, pi, P) || P.terrain === 'sea') return false;
     for (let i = 0; i < 6; i++) {
       const N = botNeighbourProv(G, P, i);
       if (!N || N.terrain === 'sea' || !botKnows(G, pi, N.id)) continue;
