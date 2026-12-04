@@ -40,9 +40,10 @@ this (`tests/static/the-backlog-tracks-each-item-one-way.test.ts`).
 - **Size:** Small is one small pull request; Medium is one larger pull request, or two or three small ones; Large is
   a series, often in lettered rows. Sizes compare items; they are not times.
 - **Maintainer ✓:** talk it through with a maintainer before it merges
-  ([D-07](../decisions/README.md#the-sites-decisions-d-01-to-d-13)). It touches security, the database, CI and deploy, or
-  the harness. **🔑** in the same column: part of it needs the owner's admin access (the repository's settings, a
-  production approval, Supabase's live project, or the owner's claude.ai Project). Either maintainer can pick up any
+  ([D-07](../decisions/README.md#the-sites-decisions-d-01-to-d-13)). It touches security, the database, CI and deploy,
+  the harness, or who can see or change data, which includes what one realm can see of another's (a maintainer's
+  answer of 4 December). **🔑** in the same column: part of it needs the owner's admin access (the repository's
+  settings, a production approval, Supabase's live project, or the owner's claude.ai Project). Either maintainer can pick up any
   other item, or start an agent on it. An agent does each item unless the row says otherwise.
 - **Status:** one of three: ⬜ not started · 🟦 in progress · ⏸ waiting or deferred (the What says for what). A row
   whose PR column lists a merged pull request is 🟦 at least. Once every part is merged, the row leaves for a finished
@@ -67,13 +68,14 @@ T6 and T7, the rebuild's other tranches, and B-17's Runs A to D are done: their 
 
 B-17 is a group ([its heading and its rows](the-b-17-group-the-bots-improvement-machinery.md#b-17-the-bots-improvement-machinery)).
 BOT-V1 makes a computer realm plan from its realm's view, pass by pass. Its scoping is done, and the maintainers'
-answers of 4 December settle how it runs. Its 31 rows run B-17bg to B-17ck; those
+answers of 4 December settle how it runs. Its 33 rows run B-17bg to B-17ck, with B-17cm and B-17cn; those
 not yet built are in [their own file](the-b-17-group-bot-v1-a-computer-realm-plans-from-its-realms-view.md), in three
 parts: the move (`refactor-only`), the fixes of the reads beyond the view, then the code's shape. The reads its scoping
 found are KD-590 to KD-592 and KD-612 to KD-622; the move itself found KD-623 to KD-629.
 
-**Why here** (a maintainer's answers of 3 and 4 December): BOT-V1 is the next change to how the bots play. The move
-comes first, because each fix reads the view it brings; the shape comes last, so that the bots' code is
+**Why here** (a maintainer's answers of 3 and 4 December): BOT-V1 is the next change to how the bots play. B-17cm, a
+fix, goes first, because the move's hero reads wait on it. The move comes next, because each other fix reads the view
+it brings; the shape comes last, so that the bots' code is
 kept from the save for good.
 
 ### 2. The tools' defects found building Runs C and D
