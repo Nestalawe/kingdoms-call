@@ -11,11 +11,12 @@
 import { describe, expect, test } from 'vitest';
 import { aBotBoard, type BotBoard } from '../lib/the-middle-of-a-bot-world-on-the-engines-modules.ts';
 import {
+  botNeighbourProv,
   botTargetDefence,
   theCompaniesOfAHostAsTheRealmSeesThem,
   theCompaniesTheBandOfAHostOfThisSizeIsReckonedAt,
 } from '../../src/engine/bots/intel.ts';
-import { botDefenceNeed, botEnemyChars, botEnemyDefence } from '../../src/engine/bots/strategy.ts';
+import { botDefenceNeed, botEnemyChars, botEnemyDefence, botMoveOrder } from '../../src/engine/bots/strategy.ts';
 import { botPins, runBotPhaseOne } from '../../src/engine/bots/phase-one.ts';
 import { keepTheWorldTheComputerRealmsPlanFrom } from '../../src/engine/bots/the-world-a-computer-realm-plans-from-kept-as-the-last-turn-ended.ts';
 import { playerView } from '../../src/engine/sight/what-each-realm-may-see-of-the-world.ts';
@@ -290,5 +291,46 @@ describe('a computer realm weighs a rival host it sees by the band its report na
       where === 'here' ? 'undefined ' : 'move Withdraw',
     );
     expect(theOrders[1], 'the same orders, Elite as Green').toBe(theOrders[0]);
+  });
+
+  test("Spring's feint weighs a rival host in sight beside its general's target by his band", () => {
+    // its general (91.8 against the target) needs no feint against the four companies the band reckons beside it (32),
+    // nor against three Green weighed as they are; three Elite (90) would draw a hero away to feint
+    const theFeints = (['Green', 'Elite'] as const).map((q) => {
+      const ours = { general: -1, hero: -1, target: -1, from: -1 };
+      const { b, G } = aRivalHostInSight(q, {
+        holder: 1,
+        more: (b) => {
+          const target = b.must(b.ring1[0], 'a province beside the middle');
+          const from = b.must(
+            b.ring1.find((p) => b.nbrs(target).includes(p)),
+            'a province beside the target and the middle',
+          );
+          const feintOn = b.must(
+            b.ring1.find((p) => p !== target && b.nbrs(from).includes(p) && !b.nbrs(target).includes(p)),
+            'a province of the rival beside where the general stands and the rival host, not the target',
+          );
+          b.own(target, 1);
+          b.own(from, 0);
+          b.own(feintOn, 1);
+          b.hero({ player: 0, at: target }); // its eyes on the target
+          ours.general = b.hero({ player: 0, at: from, troops: 3, skills: { melee: 3, tactical: 4, march: 2 } }).id;
+          ours.hero = b.hero({ player: 0, at: from }).id;
+          ours.target = target.id;
+          ours.from = from.id;
+        },
+      });
+      const from = b.must(G.world.provinces[ours.from], 'where the general stands');
+      let toward = -1;
+      for (let i = 0; i < 6; i++) if (botNeighbourProv(G, from, i)?.id === ours.target) toward = i;
+      Object.assign(G.turnOrders, {
+        [String(ours.general)]: [botMoveOrder(toward, 'Attack'), null, null, null, null],
+        [String(ours.hero)]: [null, null, null, null, null],
+      });
+      runBotPhaseOne(G, new Set([0]), 'spring');
+      return JSON.stringify(G.turnOrders).includes('Feint');
+    });
+    expect(theFeints[0], 'no feint').toBe(false);
+    expect(theFeints[1], 'the same, Elite as Green').toBe(theFeints[0]);
   });
 });
