@@ -35,6 +35,7 @@ import {
 } from './the-weights-each-bot-realms-seat-plays-read-live-the-newest-when-no-seat-is-set.ts';
 import { botPins } from './phase-one.ts';
 import { _charTitleMerit, computeStandings } from '../titles/reckoning.ts';
+import { theViewAComputerRealmPlansFrom } from './the-world-a-computer-realm-plans-from-kept-as-the-last-turn-ended.ts';
 import { TITLES_PUBLIC_FROM_TURN } from '../titles/perks.ts';
 import {
   botAssumedChar,
@@ -209,6 +210,9 @@ export function botCastPlan(
   // fizzling), and a neighbouring province is only a spell target if the realm has at least scouted
   // it — ownership on the border tier is public, the host standing there is not.
   const charsIn = (P: Province) => botVisibleCharsIn(G, pi, P);
+  // a province of its own as its view shows it where the turn kept the world aside (B-17bm)
+  const view = theViewAComputerRealmPlansFrom(G, pi);
+  const itsOwn = (P: Province) => (view ? view.sight.owned.has(P.id) : P.owner === pi);
   const hereEnemies = charsIn(prov).filter((e) => e.player != null && enemyRel(e.player));
   const near: Province[] = [prov];
   for (let i = 0; i < 6; i++) {
@@ -311,10 +315,7 @@ export function botCastPlan(
     const threatened = near
       .filter(
         (N) =>
-          N.owner === pi &&
-          N.terrain !== 'sea' &&
-          theMarksOn(N)._illusoryTurn !== G.turn &&
-          botDefenceNeed(G, N, pi) > 0,
+          itsOwn(N) && N.terrain !== 'sea' && theMarksOn(N)._illusoryTurn !== G.turn && botDefenceNeed(G, N, pi) > 0,
       )
       .sort((a, b) => (b.tax || 0) - (a.tax || 0))[0];
     if (threatened)
@@ -324,7 +325,7 @@ export function botCastPlan(
         threatened.id,
         'Cast Illusory Terrain on ' + threatened.name,
       );
-    else if (choices.threat && prov.owner === pi && prov.terrain !== 'sea' && theMarksOn(prov)._illusoryTurn !== G.turn)
+    else if (choices.threat && itsOwn(prov) && prov.terrain !== 'sea' && theMarksOn(prov)._illusoryTurn !== G.turn)
       push(
         'illusory',
         theNameOfTheSpell('illusory-terrain'),
@@ -342,7 +343,7 @@ export function botCastPlan(
   // ── ECONOMY ──
   if (lvl('white') >= 1) {
     const own = near
-      .filter((N) => N.owner === pi && N._blessedTurn !== G.turn && N.terrain !== 'sea')
+      .filter((N) => itsOwn(N) && N._blessedTurn !== G.turn && N.terrain !== 'sea')
       .sort((a, b) => (b.tax || 0) - (a.tax || 0))[0];
     // Sept 2026: a Divine KING's Bless is +100% (a hero's +80%) — a hero standing with his Divine king leaves it to him
     const kingHere =
@@ -850,9 +851,11 @@ export function botTargetTitles(G: GameState, pi: number): string[] {
   if (held) return held;
   // B-17i2 (R-043): the standings (every holder's merit) are public from TITLES_PUBLIC_FROM_TURN, or once the game is
   // over, as the Titles card shows them; before, the skill-based choice below
-  if ((G.turn || 1) >= TITLES_PUBLIC_FROM_TURN || !!G.gameOver) {
+  // the standings as its view's Titles card shows them where the turn kept the world aside (B-17bm)
+  const view = theViewAComputerRealmPlansFrom(G, pi);
+  if (view ? view.titles.public : (G.turn || 1) >= TITLES_PUBLIC_FROM_TURN || !!G.gameOver) {
     try {
-      const st = asItsGuardReadsIt(computeStandings(G).titles) ?? {};
+      const st = asItsGuardReadsIt(view ? view.titles.holders : computeStandings(G).titles) ?? {};
       const mine = theCharactersOf(G).filter((c): c is Character => c != null && c.alive && c.player === pi);
       const picks: [string, number][] = [];
       TITLE_DEFS.forEach((t) => {
@@ -1060,6 +1063,9 @@ export function runBotActions(G: GameState, botIdxSet: ReadonlySet<number> | nul
   };
   eachBotRealmPlansInItsSeat(botIdxSet, (pi) => {
     if (botConceded(G, pi)) return; // a conceded realm only ever Defends
+    // the ground under its heroes as its view shows it where the turn kept the world aside (B-17bm); the heroes
+    // themselves as they stand, their orders written this turn
+    const view = theViewAComputerRealmPlansFrom(G, pi);
     theCharactersOf(G)
       .filter((c): c is Character => c != null && c.alive && c.player === pi && !c._isHeir && isFillable(c))
       .forEach((c) => {
@@ -1116,13 +1122,16 @@ export function runBotActions(G: GameState, botIdxSet: ReadonlySet<number> | nul
         // 2026-09-26 (Toby item 1): unmapped ground under a character who is standing still is explored before any
         // practice — Practice is the last resort, not the default (a host's commander still drills it).
         const _here = G.world.provinces[c.location];
+        const _hereAsSeen = view?.provinces[c.location];
         const _exploreHere =
           _landUnits < thePractice.theLandUnitsFromWhichACommanderDrillsTactical &&
           !botRoleTrainSkill(c) &&
           _here &&
           _here.terrain !== 'sea' &&
-          (_here.owner === pi || _here.owner == null) &&
-          (Number(_here.exploredBy?.[pi]) || 0) < 100
+          (view
+            ? view.sight.owned.has(_here.id) || _hereAsSeen?.owner == null
+            : _here.owner === pi || _here.owner == null) &&
+          (Number(view ? _hereAsSeen?.explored : _here.exploredBy?.[pi]) || 0) < 100
             ? { action: 'explore', target: '', extra: '', desc: 'Explore ' + _here.name }
             : null;
         const practiceTail = () => {
