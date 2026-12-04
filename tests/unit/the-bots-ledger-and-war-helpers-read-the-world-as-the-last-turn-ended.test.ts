@@ -2,14 +2,21 @@
 // last turn ended (B-17bl, R-043): its chest and its income (botLedger), whether a met rival has fallen (botAtWar), how
 // many land provinces it holds (botLandCount), its wage bill (botUpkeep), its own strength (botOwnPower), whether it
 // still has free land on its border (botStillExpanding), a rival province on its border as a prize (botWarPrize), and
-// where its economy raises troops (runBotEconomy). Each case keeps the world as the turn does, then changes the world as it stands, and asks
+// where its economy raises troops (runBotEconomy), on a march's spare phase too. Each case keeps the world as the turn does, then changes the world as it stands, and asks
 // again: an answer that follows the change is a read still on the saved game.
 // Level 1 (unit): each helper called directly on the engine's modules, on the middle of a bot world
 // (tests/lib/the-middle-of-a-bot-world-on-the-engines-modules.ts). Not lower: the helpers read a whole world and the
 // realm's view of it.
 import { describe, expect, test } from 'vitest';
 import { aBotBoard } from '../lib/the-middle-of-a-bot-world-on-the-engines-modules.ts';
-import { botAtWar, botLandCount, botLedger, botTaxIncome, botUpkeep } from '../../src/engine/bots/strategy.ts';
+import {
+  botAtWar,
+  botLandCount,
+  botLedger,
+  botRoles,
+  botTaxIncome,
+  botUpkeep,
+} from '../../src/engine/bots/strategy.ts';
 import { botOwnPower, botStillExpanding, botWarPrize } from '../../src/engine/bots/war.ts';
 import { runBotEconomy } from '../../src/engine/bots/economy.ts';
 import { botNeighbourProv } from '../../src/engine/bots/intel.ts';
@@ -207,4 +214,24 @@ describe("a computer realm's ledger and war helpers read the world as the last t
     expect(botUpkeep(G, 0), 'the wage bill').toBe(wages);
   });
 
+  test("a general's spare phase on his march musters men in a province its view shows as its own (B-17bn)", () => {
+    const { b } = stage();
+    b.X['armyTypes'] = ['Shieldwall Levies', 'Yeoman Longbows'];
+    const onward = b.must(b.ring1[0], 'a province');
+    const G = keptThen(b);
+    const general = b.must(botRoles(G, 0).leaders[0], 'its general');
+    const hold = { action: 'defend', target: '', extra: '', desc: 'Hold' };
+    const march = { action: 'move', target: String(onward.id), extra: '', desc: 'March' };
+    const explore = { action: 'explore', target: '', extra: '', desc: 'Explore' };
+    const busy = G.characters.filter((c) => c.player === 0 && c.id !== general); // none idle to spend the chest first
+    Object.assign(
+      G.turnOrders,
+      Object.fromEntries(busy.map((c) => [c.id, [1, 2, 3, 4, 5].map(() => ({ ...explore }))])),
+    );
+    Object.assign(G.turnOrders, { [general]: [hold, march, null, null, null] });
+    // after the last turn ended: the province he marches from lost
+    b.own(G.world.provinces[b.X.id] ?? b.X, null);
+    runBotEconomy(G, new Set([0]));
+    expect(G.turnOrders[general]?.[0]?.action, 'a muster before he marches').toBe('recruit');
+  });
 });
