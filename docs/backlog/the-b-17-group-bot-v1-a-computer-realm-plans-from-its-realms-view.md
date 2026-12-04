@@ -1,8 +1,8 @@
 # The backlog: B-17's BOT-V1, computer realms that plan from their own realm's view
 
 Part of [the backlog](README.md), in the same columns ([how to read a row](README.md#how-to-read-a-row)). These are
-BOT-V1's rows, in order: [group 1 of the top](README.md#1-bot-v1-the-move-and-the-fixes). The move starts at B-17cn,
-whose hero reads stand on B-17cm's fix of the spied set (a maintainer's answer of 4 December). They sit under
+BOT-V1's rows, in order: [group 1 of the top](README.md#1-bot-v1-the-move-and-the-fixes). Its hero reads read the view
+(B-17cn), on B-17cm's fix of the spied set (a maintainer's answer of 4 December). They sit under
 [B-17](the-b-17-group-the-bots-improvement-machinery.md#b-17-the-bots-improvement-machinery), and its decisions apply;
 [R-043](../rulings/R-043-bots-know-what-a-player-knows.md) says what a computer realm may know. B-17bf's pull request
 holds the plan. At the end, a computer realm's plan draws only on its report, the player portal and its memory as R-043
@@ -21,7 +21,6 @@ fault, for changed lines that no matrix game runs.
 
 | Id | What | Impact | Outcome | Size | Maintainer ✓ | Status | PR | Why here |
 |---|---|---|---|---|---|---|---|---|
-| B-17cn | Switched to the view: `botSeesChar` and `botVisibleCharsIn`, where the view answers the same (B-17bj's rest). Last turn's Clairvoyance target (KD-570) and land seen under an illusion (P1-23i) stay on the saved game, each with the row that fixes it. After B-17cm (finished) | The maintainers: no game changes | The ground for the redesign | Small | – | ⬜ | | The move's hero reads, once B-17cm is in |
 | B-17bn | Switched to the view: `phase-one.ts` (`botPins`, `botSafeStep` and the Spring steps). Also: the reads #1000 and #1001 left: a garrison's companies in `botUpkeep`, a unit case for the economy's idle-phase muster, `botCastPlan`'s check of a nearby rival's holding, and `botDefenceNeed`'s own-province check (`botMaxEnemyStack` is B-17bv's). After B-17cn | The maintainers: no game changes | The ground for the redesign | Medium | – | ⬜ | | The move, in order |
 | B-17bo | Switched to the view: the routing and role helpers of `strategy.ts`, the marching parts of `war.ts`, and `movement.ts`; two pull requests if too big. After B-17bn | The maintainers: no game changes | The ground for the redesign | Medium | – | ⬜ | | The move, in order |
 | B-17bp | `specialists.ts`, first half, switched to the view: hero roles, scouting, spying, theft and mage work. After B-17bo | The maintainers: no game changes | The ground for the redesign | Medium | – | ⬜ | | The move, in order |
@@ -49,7 +48,7 @@ does. Each carries `## For playtesters`.
 | B-17ca | The four facts no report holds are replaced by what the view offers. Fixes KD-617. After B-17bz | Players: computer thieves, roamers and Reckoning diplomacy act on what is visible | The ground for the redesign | Medium | – | ⬜ | | The fixes, in order |
 | B-17cb | Things last seen stay as last seen: owners, tax, terrain, a noted hero's realm and crown, a capital, the grave lore's province; two pull requests if needed (owners first, then the rest). Fixes KD-618 and KD-567. After B-17ca | Players: computer realms act on old knowledge of land as a player must | The ground for the redesign | Medium | – | ⬜ | | The fixes, in order |
 | B-17cc | A realm knows of a battle only if its report told of it. Fixes KD-591. Should the fix need the turn's lines saved, that becomes its own row first, for a maintainer. After B-17cb | Players: computer realms respond only to battles they learned of | The ground for the redesign | Medium | – | ⬜ | | The fixes, in order |
-| B-17cd | The bots take in everything their view holds: visited provinces as they are now, features found by exploring, ritual sites, deaths seen this turn, visible graves, the hero under Clairvoyance. Fixes KD-622 and KD-570. Also fixes KD-629 (the realm's own war without warning of this turn laid over its view), placed here by a maintainer's answer of 4 December. B-17cn has moved `botSeesChar` to the view where it answers the same; here last turn's Clairvoyance target leaves the saved game too, and the bots' second copy of the sight rules goes. After B-17cc | Players: computer realms know what a player would, no less | The ground for the redesign | Medium | – | ⬜ | | The fixes, in order |
+| B-17cd | The bots take in everything their view holds: visited provinces as they are now, features found by exploring, ritual sites, deaths seen this turn, visible graves, the hero under Clairvoyance. Fixes KD-622 and KD-570. Also fixes KD-629 (the realm's own war without warning of this turn laid over its view), placed here by a maintainer's answer of 4 December. `botSeesChar` reads the view where it answers the same (B-17cn); here last turn's Clairvoyance target and the realm's own war of this turn leave the saved game too, and the bots' second copy of the sight rules goes. After B-17cc | Players: computer realms know what a player would, no less | The ground for the redesign | Medium | – | ⬜ | | The fixes, in order |
 | B-17ce | A rival's race counts only where the report reveals it (a maintainer's answer of 4 December). Fixes KD-619. Afterwards the full league checks the competence bar against the bots as they were before B-17bu. After B-17cd | Players: computer realms apply a rival's race gifts only once they have seen his race | The ground for the redesign | Small | – | ⬜ | | Closes the fixes |
 
 ## Part 3: the code's shape (`refactor-only`)
