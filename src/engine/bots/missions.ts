@@ -326,8 +326,8 @@ export function botProvUndefended(G: GameState, prov: Province | null | undefine
     const b = botBelief(G, pi, prov);
     return !!b && (b.tax || 0) < theInfiltration.theTaxBelowWhichUnownedGroundCountsAsEmpty && b.owner == null; // only poor, unowned ground is ASSUMED empty
   }
-  // a seen province's garrison, guards and hosts stay on the saved game, where the view gives bands (the hosts B-17bv,
-  // the guards B-17bx; no row names this check's garrison yet)
+  // a province in sight: its garrison, and whether a hero there leads companies, are in the realm's report, so the view
+  // would agree: not moved in this row; its guards stay on the saved game (B-17bx)
   if ((asItsGuardReadsIt(prov.garrisonArmies) ?? []).length > 0) return false;
   if ((asItsGuardReadsIt(prov.neutralDefenders) ?? []).length > 0 || (asItsGuardReadsIt(prov.npcArmies) ?? 0) > 0)
     return false;
