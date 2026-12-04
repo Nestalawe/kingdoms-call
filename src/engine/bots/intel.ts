@@ -1437,10 +1437,12 @@ export function botTheWorldWithTheRelationsTheRealmKnows<TheWorld extends Pick<G
   G: TheWorld & { readonly turn?: number | undefined },
   pi: number,
 ): TheWorld {
+  const kept = theRelationsAsTheTurnBegan.get(G);
+  if (!kept || kept.turn !== G.turn) return G;
   const now: Readonly<Partial<Record<string, string>>> = asItsGuardReadsIt(G.relations) ?? {};
+  const keys = new Set([...Object.keys(kept.relations), ...Object.keys(now)]);
+  if ([...keys].every((k) => kept.relations[k] === now[k])) return G; // nothing moved since the turn began
   const known = botTheRelationsAsTheRealmKnowsThem(G, pi);
-  const keys = new Set([...Object.keys(known), ...Object.keys(now)]);
-  if ([...keys].every((k) => known[k] === now[k])) return G; // the realm knows them as they stand
   const relations: Record<string, string> = {};
   for (const k of keys) {
     const state = known[k];

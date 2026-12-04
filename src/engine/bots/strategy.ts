@@ -1351,7 +1351,7 @@ export function botTaxIncome(G: GameState, pi: number): number {
 // down and raise their sustainable army ceiling to build for the fight.
 export function botAtWar(G: GameState, pi: number) {
   // a met realm's fall from its Diplomacy card where the turn kept the world aside (B-17bl); one it never met has no
-  // card, and stays on the saved game (the pair is KD-626's; once it reads neutral, this read goes)
+  // card, and its pair reads neutral there (B-17bv), so its fall, read on the saved game, never counts
   const view = theViewAComputerRealmPlansFrom(G, pi);
   return (asItsGuardReadsIt(G.players) ?? []).some(
     (p, j) =>

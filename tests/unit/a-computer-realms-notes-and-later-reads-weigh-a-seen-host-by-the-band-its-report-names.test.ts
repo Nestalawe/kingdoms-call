@@ -12,7 +12,7 @@ import { describe, expect, test } from 'vitest';
 import { aBotBoard, type BotBoard } from '../lib/the-middle-of-a-bot-world-on-the-engines-modules.ts';
 import { botEnemyIntel, botMaxEnemyStack, botUpdateIntel } from '../../src/engine/bots/strategy.ts';
 import { botRivalPower } from '../../src/engine/bots/war.ts';
-import { botRaidTarget } from '../../src/engine/bots/spellcraft.ts';
+import { botCastPlan, botRaidTarget } from '../../src/engine/bots/spellcraft.ts';
 import { botHomeThreat, botHostsBesideATargetThatRideToItsDefence } from '../../src/engine/bots/specialists.ts';
 import { keepTheWorldTheComputerRealmsPlanFrom } from '../../src/engine/bots/the-world-a-computer-realm-plans-from-kept-as-the-last-turn-ended.ts';
 import { playerView } from '../../src/engine/sight/what-each-realm-may-see-of-the-world.ts';
@@ -27,7 +27,7 @@ const TWO_HOSTS_OF_ONE_BAND = [
 ] as const;
 
 /** A board on turn 12: realm 1's host of `troops` companies of `quality` in the middle province, which realm 1 holds,
- *  realm 0 at war with it and its unarmed hero there (its eyes), the world kept as the last turn ended. */
+ *  realm 0 at war with it (met) and its unarmed hero there (its eyes), the world kept as the last turn ended. */
 function aRivalHostInSight(troops: number, quality: string, more?: (b: BotBoard) => void) {
   const b = aBotBoard(SEED);
   b.G.turn = 12;
@@ -36,6 +36,7 @@ function aRivalHostInSight(troops: number, quality: string, more?: (b: BotBoard)
   const rival = b.hero({ player: 1, at: b.X, troops });
   rival.armies = rival.armies.map((a) => ({ ...a, quality }));
   b.X.tax = 2; // the board's own worth of the province, the same for both hosts
+  b.must(b.G.players[0], 'realm 0')['_encountered'] = [1, 2]; // it has met the other realms: a card for each
   more?.(b);
   const G: GameState = b.state();
   upgradeGameState(G);
@@ -98,6 +99,22 @@ describe("a computer realm's notes and later reads weigh a seen host by the band
     });
     expect(small).toBeGreaterThan(0);
     expect(large).toBe(small);
+  });
+
+  test("botCastPlan's host leader to storm: a host of one company and one of two, a small escort alike, both led", () => {
+    // the storm takes a host of two companies or more; the report names one and two alike, reckoned at two
+    const stormed = [1, 2].map((troops) => {
+      let caster = -1;
+      const { G, rivalId } = aRivalHostInSight(troops, 'Green', (b) => {
+        caster = b.hero({ player: 0, at: b.X, skills: { psychic: 1 } }).id;
+      });
+      const him = G.characters.find((c) => c.id === caster);
+      if (!him) throw new Error('could not stage: no caster');
+      return botCastPlan(G, 0, him, G.world.provinces[him.location], { max: 4 }).some(
+        (o) => o.extra === String(rivalId) && o.desc.includes('Telekinetic Storm'),
+      );
+    });
+    expect(stormed).toEqual([true, true]);
   });
 
   test('the hosts beside a target that ride to its defence are weighed and counted by their band', () => {

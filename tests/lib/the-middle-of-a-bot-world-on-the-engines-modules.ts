@@ -99,6 +99,11 @@ export function aBotBoard(seed: number) {
   );
   const G = made as World;
   G.relations = { '0-1': 'enemy', '0-2': 'allied', '1-2': 'peace' };
+  // the three realms have met, as their relations say: a card each for the other two (a realm reads one it never met as
+  // neutral, B-17bv)
+  G.players.forEach((p, i) => {
+    p['_encountered'] = G.players.flatMap((_, j) => (j === i ? [] : [j]));
+  });
   G.characters = [];
   G.turnOrders = {};
   G['mercenaries'] = [];
