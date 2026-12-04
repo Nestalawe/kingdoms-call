@@ -404,8 +404,7 @@ const THE_DUEL_WORTH_OF_A_HERO_BY_HIS_TEMPER: Readonly<Partial<Record<string, nu
     return THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.temper.theDuelWorthOfACowardlyHero;
   },
 };
-// Personal-combat rating for hunter/quarry comparisons (mirror of botCanBeatGuardian's character
-// side).
+// Personal-combat rating for hunter/quarry comparisons.
 export function botDuelRating(c: Character) {
   const s = asItsGuardReadsIt(c.skills) ?? {};
   const bm = (Number(s.elemental) || 0) + (Number(s.necromancy) || 0) + (Number(s.psychic) || 0);

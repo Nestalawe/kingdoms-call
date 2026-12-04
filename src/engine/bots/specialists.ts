@@ -974,7 +974,7 @@ export function botThiefOrders(G: GameState, pi: number, c: Character, pre: read
   return out;
 }
 // LAIR TRAVEL — a beatable, discovered, uncleared lair in ground that is ours, unowned or an ally's,
-// within reach of an unarmed fighter (botCanBeatGuardian's own floor of Melee or Archery).
+// within reach of an unarmed fighter, and one he has a good enough rumour of his odds for (botBeatableLairIn).
 export function botLairTarget(G: GameState, pi: number, c: Character, maxD: number) {
   const from = G.world.provinces[c.location];
   if (!from) return null;
