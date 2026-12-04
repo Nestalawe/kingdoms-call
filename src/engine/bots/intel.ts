@@ -723,8 +723,8 @@ export function botSeesChar(G: GameState, pi: number, c: Character | null | unde
   }
 }
 // Every character standing in `prov` that this realm may account for: its own always; another's where botSeesChar sees
-// him, so from its view where the turn kept the world (B-17cn), the whole record still (his companies: the estimates
-// ask theCompaniesOfAHostAsTheRealmSeesThem, B-17bu; the other reads, B-17bv).
+// him, so from its view where the turn kept the world (B-17cn), the whole record still (his companies: each read asks
+// theCompaniesOfAHostAsTheRealmSeesThem, B-17bu and B-17bv).
 export function botVisibleCharsIn(G: GameState, pi: number, prov: Province | null | undefined) {
   if (!prov) return [];
   return (asItsGuardReadsIt(G.characters) ?? []).filter(
@@ -1409,14 +1409,27 @@ export function botTheRelationsAsTheRealmKnowsThem(
 ): Readonly<Partial<Record<string, string>>> {
   const now: Readonly<Partial<Record<string, string>>> = asItsGuardReadsIt(G.relations) ?? {};
   const kept = theRelationsAsTheTurnBegan.get(G);
-  if (!kept || kept.turn !== G.turn) return now;
-  const asItKnowsThem = { ...kept.relations };
-  for (const b of Object.keys(kept.declarationsOfTheTurn[pi] ?? {}))
-    if (itsOwnWarOfTheTurnIsInForce(kept, pi, Number(b))) {
-      const key = relKeyOf(pi, Number(b));
-      asItKnowsThem[key] = now[key];
-    }
-  return asItKnowsThem;
+  const keptThisTurn = kept?.turn === G.turn ? kept : null;
+  const asItKnowsThem: Partial<Record<string, string>> = { ...(keptThisTurn ? keptThisTurn.relations : now) };
+  if (keptThisTurn)
+    for (const b of Object.keys(keptThisTurn.declarationsOfTheTurn[pi] ?? {}))
+      if (itsOwnWarOfTheTurnIsInForce(keptThisTurn, pi, Number(b))) {
+        const key = relKeyOf(pi, Number(b));
+        asItKnowsThem[key] = now[key];
+      }
+  // a realm it never met: no card shows how it stands with it, so no entry, neutral (B-17bv, as botRelationRaw)
+  const view = theViewAComputerRealmPlansFrom(G, pi);
+  if (!view) return asItKnowsThem;
+  const theUnmetPairs = new Set(
+    view.realms.flatMap((_, b) =>
+      b === pi ||
+      view.me._encountered.includes(b) ||
+      (keptThisTurn != null && itsOwnWarOfTheTurnIsInForce(keptThisTurn, pi, b))
+        ? []
+        : [relKeyOf(pi, b)],
+    ),
+  );
+  return Object.fromEntries(Object.entries(asItKnowsThem).filter(([key]) => !theUnmetPairs.has(key)));
 }
 /** The world with its relations as realm `pi` knows them, for a rule the bots ask that reads the relations (the sight
  *  of a hero, the Reckoning's call): the world itself when they are as they stand now. */
@@ -1424,12 +1437,10 @@ export function botTheWorldWithTheRelationsTheRealmKnows<TheWorld extends Pick<G
   G: TheWorld & { readonly turn?: number | undefined },
   pi: number,
 ): TheWorld {
-  const kept = theRelationsAsTheTurnBegan.get(G);
-  if (!kept || kept.turn !== G.turn) return G;
   const now: Readonly<Partial<Record<string, string>>> = asItsGuardReadsIt(G.relations) ?? {};
-  const keys = new Set([...Object.keys(kept.relations), ...Object.keys(now)]);
-  if ([...keys].every((k) => kept.relations[k] === now[k])) return G; // nothing moved since the turn began
   const known = botTheRelationsAsTheRealmKnowsThem(G, pi);
+  const keys = new Set([...Object.keys(known), ...Object.keys(now)]);
+  if ([...keys].every((k) => known[k] === now[k])) return G; // the realm knows them as they stand
   const relations: Record<string, string> = {};
   for (const k of keys) {
     const state = known[k];
@@ -1445,16 +1456,19 @@ export function botRelationRaw(
   if (a == null || b == null || a === b) return THE_STATES_TWO_REALMS_STAND_IN.neutral;
   const now = theStateThePairsEntryHolds(asItsGuardReadsIt(G.relations), a, b);
   const kept = theRelationsAsTheTurnBegan.get(G);
-  if (!kept || kept.turn !== G.turn) return now;
-  if (itsOwnWarOfTheTurnIsInForce(kept, a, b)) return now;
-  // a realm it has met: as its Diplomacy card shows the pair, in its view where the turn kept the world (B-17bk)
+  const keptThisTurn = kept?.turn === G.turn ? kept : null;
+  if (keptThisTurn && itsOwnWarOfTheTurnIsInForce(keptThisTurn, a, b)) return now;
   const view = theViewAComputerRealmPlansFrom(G, a);
-  if (view?.me._encountered.includes(b)) {
+  // one it never met, before the turn's relations are kept too: its report shows no card for it, so the pair reads as a
+  // card leaves it, neutral (B-17bv, R-043)
+  if (view && !view.me._encountered.includes(b)) return THE_STATES_TWO_REALMS_STAND_IN.neutral;
+  if (!keptThisTurn) return now;
+  // a realm it has met: as its Diplomacy card shows the pair, in its view where the turn kept the world (B-17bk)
+  if (view) {
     const relation = view.realms[b]?.relation;
     return typeof relation === 'string' && relation ? relation : THE_STATES_TWO_REALMS_STAND_IN.neutral;
   }
-  // one it never met stays on the relations kept as the turn began: its card shows none (KD-626)
-  return theStateThePairsEntryHolds(kept.relations, a, b);
+  return theStateThePairsEntryHolds(keptThisTurn.relations, a, b);
 }
 // ── PERSONAL-COMBAT PROVINCE MARKER ────
 // _hadBattleThisTurn drives the map's RED crossed swords and is for ARMY battles only. A personal

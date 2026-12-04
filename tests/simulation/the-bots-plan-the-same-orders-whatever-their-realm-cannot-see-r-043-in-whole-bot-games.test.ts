@@ -283,6 +283,22 @@ const VARIATIONS: readonly AVariation[] = [
     },
   },
   {
+    // how a realm it never met stands with it, which its report shows no card for: each such pair made a war (B-17bv)
+    name: 'how each realm it never met stands with it',
+    at: ['diplomacy', 'plan'],
+    apply: ({ G }, s) => {
+      const met = (G.players[s.realm]?.['_encountered'] ?? []) as readonly number[];
+      let changed = false;
+      G.players.forEach((p, j) => {
+        if (j === s.realm || met.includes(j) || p.eliminated) return;
+        G.relations[`${String(Math.min(s.realm, j))}-${String(Math.max(s.realm, j))}`] = 'enemy';
+        changed = true;
+      });
+      return changed;
+    },
+  },
+  },
+  {
     name: 'B-17g (1)',
     row: 'B-17g',
     at: ['plan'],

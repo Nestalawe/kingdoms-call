@@ -65,7 +65,7 @@ describe("a computer realm's notes and later reads weigh a seen host by the band
     ]);
   });
 
-  test('botMaxEnemyStack counts a host on its own land as he is: there the report shows his companies', () => {
+  test('botMaxEnemyStack counts a host on its own land by his number: there the report shows how many he leads', () => {
     const { G } = aRivalHostInSight(5, 'Elite', (b) => {
       b.own(b.X, 0);
     });

@@ -2,9 +2,9 @@
 // (B-17bj, B-17cn, R-043): whether it has word that a hero fell, the skills its spies told it, and which rival heroes
 // it sees and where, come from the copy of the world the turn kept as it loaded the save; the roll lines' own rule for
 // those skills reads the world as it stands. How it stands with a realm it has met comes from its Diplomacy card in that
-// view (B-17bk). Three reads stay as they were, each pinned here: a rival its Clairvoyance watched last turn (B-17cd,
-// KD-570) and any rival while its own war of this turn is in force (B-17cd, KD-629), whom it sees as the saved game
-// has them; and how it stands with a realm it never met, kept as the turn began (KD-626).
+// view (B-17bk); with one it never met, as no card shows it: neutral (B-17bv). Two reads stay as they were, each pinned
+// here: a rival its Clairvoyance watched last turn (B-17cd, KD-570) and any rival while its own war of this turn is in
+// force (B-17cd, KD-629), whom it sees as the saved game has them.
 // Each case keeps the world, then changes the world as it stands, and asks the checks: an answer from the changed world
 // is a check still reading it.
 // Level 1 (unit): the checks called directly on the engine's modules, on the middle of a bot world
@@ -15,6 +15,7 @@ import { aBotBoard } from '../lib/the-middle-of-a-bot-world-on-the-engines-modul
 import {
   botKnownSkills,
   botRelationRaw,
+  botTheRelationsAsTheRealmKnowsThem,
   theSkillsARealmHasEarnedOfAHeroAsTheWorldStands,
   botSeesChar,
   botVisibleCharsIn,
@@ -257,7 +258,7 @@ describe("the bots' hero checks read the world as the last turn ended", () => {
     ).toBe(false);
   });
 
-  test('how it stands with a realm: a met one as its card shows (B-17bk), one never met as the turn began (KD-626)', () => {
+  test('how it stands with a realm: a met one as its card shows (B-17bk), one never met as no card shows it, neutral (B-17bv)', () => {
     const { b, me } = stage();
     const { atWar, neutral } = THE_STATES_TWO_REALMS_STAND_IN;
     me['_encountered'] = [1];
@@ -269,7 +270,21 @@ describe("the bots' hero checks read the world as the last turn ended", () => {
     b.G.relations = { '0-2': atWar };
     theBotsKeepTheRelationsAsTheTurnBegan({ G, diploDeclarations: {} });
     expect(botRelationRaw(G, 0, 1), 'the met realm, as its card shows').toBe(atWar);
-    expect(botRelationRaw(G, 0, 2), 'the realm it never met, as the turn began').toBe(atWar);
+    expect(botRelationRaw(G, 0, 2), 'the realm it never met, at war with it as the turn began').toBe(neutral);
     expect(botRelationRaw(G, 0, 3), 'a realm with no entry').toBe(neutral);
+    expect(botTheRelationsAsTheRealmKnowsThem(G, 0), 'the relations it knows, for the rules it asks').toEqual({});
+  });
+
+  test('a realm it never met, before the turn keeps its relations: neutral, and no entry in the relations it knows (B-17bv)', () => {
+    const { b, me } = stage();
+    const { atWar, neutral } = THE_STATES_TWO_REALMS_STAND_IN;
+    me['_encountered'] = [1];
+    b.G.relations = { '0-1': atWar, '0-2': atWar };
+    const G = b.state();
+    upgradeGameState(G);
+    keepTheWorldTheComputerRealmsPlanFrom(G, playerView);
+    expect(botRelationRaw(G, 0, 1), 'the met realm').toBe(atWar);
+    expect(botRelationRaw(G, 0, 2), 'the realm it never met').toBe(neutral);
+    expect(botTheRelationsAsTheRealmKnowsThem(G, 0)).toEqual({ '0-1': atWar });
   });
 });
