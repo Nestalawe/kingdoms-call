@@ -41,7 +41,7 @@ this (`tests/static/the-backlog-tracks-each-item-one-way.test.ts`).
   a series, often in lettered rows. Sizes compare items; they are not times.
 - **Maintainer ✓:** talk it through with a maintainer before it merges
   ([D-07](../decisions/README.md#the-sites-decisions-d-01-to-d-13)). It touches security, the database, CI and deploy,
-  the harness, or who can see or change data, which includes what one realm can see of another's (a maintainer's
+  the harness, or who can see or change data, which covers how much one realm can see of another's (a maintainer's
   answer of 4 December). **🔑** in the same column: part of it needs the owner's admin access (the repository's
   settings, a production approval, Supabase's live project, or the owner's claude.ai Project). Either maintainer can pick up any
   other item, or start an agent on it. An agent does each item unless the row says otherwise.
@@ -74,7 +74,7 @@ parts: the move (`refactor-only`), the fixes of the reads beyond the view, then 
 found are KD-590 to KD-592 and KD-612 to KD-622; the move itself found KD-623 to KD-629.
 
 **Why here** (a maintainer's answers of 3 and 4 December): BOT-V1 is the next change to how the bots play. B-17cm, a
-fix, goes first, because the move's hero reads wait on it. The move comes next, because each other fix reads the view
+fix, goes first, because the move's hero reads need it. The move comes next, because each other fix reads the view
 it brings; the shape comes last, so that the bots' code is
 kept from the save for good.
 
