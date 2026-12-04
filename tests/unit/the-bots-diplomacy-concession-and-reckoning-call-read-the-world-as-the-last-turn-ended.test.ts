@@ -13,6 +13,7 @@ import { describe, expect, test } from 'vitest';
 import { aBotBoard } from '../lib/the-middle-of-a-bot-world-on-the-engines-modules.ts';
 import { botDiplomacyTreatsAndWarsByAlignmentTheGrudgeAndAReckoningClaim } from '../../src/engine/bots/bot-diplomacy-treats-and-wars-by-alignment-the-grudge-and-a-reckoning-claim.ts';
 import { runBotConcessions } from '../../src/engine/bots/missions.ts';
+import { botWarAssess } from '../../src/engine/bots/war.ts';
 import { botRealmsPlanTheTurnConcessionsMovementMusterEconomyActionsSpringOrdersHygieneAndTheReckoning } from '../../src/engine/bots/bot-realms-plan-the-turn-concessions-movement-muster-economy-actions-hygiene-the-reckoning-and-the-duel-forecast.ts';
 import { keepTheWorldTheComputerRealmsPlanFrom } from '../../src/engine/bots/the-world-a-computer-realm-plans-from-kept-as-the-last-turn-ended.ts';
 import { playerView } from '../../src/engine/sight/what-each-realm-may-see-of-the-world.ts';
@@ -99,6 +100,28 @@ describe("the bots' diplomacy, concession and Reckoning's call read the world as
     again.realm(1)['_eliminated'] = false;
     again.realm(2)['_eliminated'] = true;
     expect(itsDeclarations(H), 'the fall').toEqual({ 2: THE_TREAT_DECLARATION });
+  });
+
+  test("a war's weighing counts an ally's concession as its Diplomacy card shows it, not one ordered this turn (B-17bv)", () => {
+    const { b, realm } = stage();
+    b.G.relations = { '0-2': ALLIED };
+    const G = b.state();
+    upgradeGameState(G);
+    keepTheWorldTheComputerRealmsPlanFrom(G, playerView);
+    const withItsAlly = botWarAssess(G, 0, 1, {}).ratio;
+    // after the last turn ended: its ally's concede order merged this turn, before the bots' diplomacy
+    realm(2)['conceded'] = true;
+    expect(botWarAssess(G, 0, 1, {}).ratio, 'its ally still weighed').toBe(withItsAlly);
+
+    const onItsCard = stage();
+    onItsCard.b.G.relations = { '0-2': ALLIED };
+    const K = onItsCard.b.state();
+    upgradeGameState(K);
+    const before = botWarAssess(K, 0, 1, {}).ratio;
+    onItsCard.realm(2)['conceded'] = true;
+    keepTheWorldTheComputerRealmsPlanFrom(K, playerView);
+    onItsCard.realm(2)['conceded'] = false;
+    expect(botWarAssess(K, 0, 1, {}).ratio, 'its ally, conceded on its card, weighs nothing').toBeLessThan(before);
   });
 
   test('its own land as its view shows it: a realm that held land as the last turn ended does not concede', () => {

@@ -395,8 +395,11 @@ export function botWarAssess(
   const theirs = botRivalPower(G, pi, j);
   let mine = botOwnPower(G, pi),
     losingElsewhere = false;
+  // a third realm's concession as its Diplomacy card shows it (B-17bv, R-043): one ordered this turn is in force on the
+  // world before the bots' diplomacy, on its card only once the turn ends
+  const view = theViewAComputerRealmPlansFrom(G, pi);
   for (const [k, q] of pls.entries()) {
-    if (!q || k === pi || k === j || q.conceded || q._eliminated) continue;
+    if (!q || k === pi || k === j || (view ? view.realms[k]?.conceded : q.conceded) || q._eliminated) continue;
     // R-043 (B-17k2): only the bot's own relations count; the rival's alliances and wars with other realms are not
     // on its realm's Diplomacy card, so the rival is weighed by his own strength
     const rpk = botRelationRaw(G, pi, k);
