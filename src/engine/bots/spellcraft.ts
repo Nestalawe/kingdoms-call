@@ -220,6 +220,7 @@ export function botCastPlan(
     const N = botNeighbourProv(G, prov, i);
     if (N && botScouted(G, pi, N.id)) near.push(N);
   }
+  // a nearby rival's holding stays on the saved game: the view shows a holder only on its map (B-17bn's line)
   const enemyProvs = near.filter((N) => N.owner != null && enemyRel(N.owner) && N.terrain !== 'sea');
   // a rival host's strength by its companies stays on the saved game until B-17bu
   const armiesIn = (N: Province) => botEnemyDefence(G, N, N.owner, pi); // judged on what this realm can see
@@ -307,6 +308,7 @@ export function botCastPlan(
   if (choices.siege != null) {
     const S = G.world.provinces[choices.siege];
     if (S && near.some((N) => N.id === S.id)) {
+      // this turn's Illusory Terrain mark is never set when the bots plan (B-17bt removes the read)
       if (theMarksOn(S)._illusoryTurn !== G.turn)
         push('illusory', theNameOfTheSpell('illusory-terrain'), S.id, 'Illusory Terrain over ' + S.name + ' (siege)');
       push('necromancy', theNameOfTheSpell('plague'), S.id, 'Plague on ' + S.name + ' (siege)');
@@ -315,6 +317,7 @@ export function botCastPlan(
   // ── DEFENCE: false terrain over an owned province an enemy host stands beside — and (idea 2) over the
   // caster's own ground the moment a hostile host is seen within two hexes (opts.threat) ──
   if (lvl('illusory') >= 1) {
+    // the Illusory Terrain marks below: as the siege's, B-17bt
     const threatened = near
       .filter(
         (N) =>
@@ -346,6 +349,7 @@ export function botCastPlan(
   // ── ECONOMY ──
   if (lvl('white') >= 1) {
     const own = near
+      // this turn's Bless mark: never set when the bots plan (B-17bt)
       .filter((N) => itsOwn(N) && N._blessedTurn !== G.turn && N.terrain !== 'sea')
       .sort((a, b) => (b.tax || 0) - (a.tax || 0))[0];
     // Sept 2026: a Divine KING's Bless is +100% (a hero's +80%) — a hero standing with his Divine king leaves it to him
@@ -860,6 +864,7 @@ export function botTargetTitles(G: GameState, pi: number): string[] {
   if (view ? view.titles.public : (G.turn || 1) >= TITLES_PUBLIC_FROM_TURN || !!G.gameOver) {
     try {
       const st = asItsGuardReadsIt(view ? view.titles.holders : computeStandings(G).titles) ?? {};
+      // its own heroes' merit, read as they stand
       const mine = theCharactersOf(G).filter((c): c is Character => c != null && c.alive && c.player === pi);
       const picks: [string, number][] = [];
       TITLE_DEFS.forEach((t) => {
@@ -1132,6 +1137,7 @@ export function runBotActions(G: GameState, botIdxSet: ReadonlySet<number> | nul
           !botRoleTrainSkill(c) &&
           _here &&
           _here.terrain !== 'sea' &&
+          // a province where a hero of its own stands is always seen, so a missing holder there means nobody's
           (view
             ? view.sight.owned.has(_here.id) || _hereAsSeen?.owner == null
             : _here.owner === pi || _here.owner == null) &&

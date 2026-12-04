@@ -14,6 +14,8 @@ import { keepTheWorldTheComputerRealmsPlanFrom } from '../../src/engine/bots/the
 import { playerView } from '../../src/engine/sight/what-each-realm-may-see-of-the-world.ts';
 import { upgradeGameState } from '../../src/engine/saves/upgrade-a-saved-game-and-check-it.ts';
 
+import { THE_STATES_TWO_REALMS_STAND_IN } from '../../src/content/the-relations-between-two-realms-the-three-states-a-pair-stands-in-and-the-treat-declaration.ts';
+
 const SEED = Number(process.env['KC_SEED']) >>> 0 || 1;
 
 /** Realm 0 (a computer realm) holds the middle province and its first ring, its king in the ring; it has met realms 1
@@ -96,7 +98,7 @@ describe("a computer realm's actions, cast plan and titles read the world as the
     expect(plan.map((o) => o.extra)).toContain(String(b.X.id));
   });
 
-  test('an illusionist hides its own ground, as its view shows it, when a host draws near', () => {
+  test('an illusionist told a host draws near hides the ground under him while its view shows it as its own', () => {
     const b = stage();
     const mage = b.hero({ player: 0, at: b.X, skills: { illusory: 1 } });
     const G = keptThen(b);
@@ -105,28 +107,38 @@ describe("a computer realm's actions, cast plan and titles read the world as the
     expect(plan.map((o) => o.extra)).toContain(String(b.X.id));
   });
 
+  test('an illusionist hides a province of its own that a rival host at war stands beside', () => {
+    const b = stage();
+    b.G.relations = { '0-1': THE_STATES_TWO_REALMS_STAND_IN.atWar };
+    // the rival host inside its land, where it sees it
+    b.hero({ player: 1, at: b.must(b.ring1[1], 'a province'), troops: 8 });
+    const mage = b.hero({ player: 0, at: b.X, skills: { illusory: 1 } });
+    const G = keptThen(b);
+    const plan = botCastPlan(G, 0, asSaved(G, mage.id), G.world.provinces[b.X.id], { max: 4 });
+    expect(plan.some((o) => o.desc.startsWith('Cast Illusory Terrain on '))).toBe(true);
+  });
+
   test('the titles it chases come from the standings its view shows', () => {
     const chased = (raise: boolean) => {
       const b = stage();
-      b.hero({ player: 0, at: b.X, skills: { melee: 5, tactical: 5, archery: 5, march: 5 } });
-      const rival = b.hero({
-        player: 1,
-        at: b.must(b.ring2[2], 'a province'),
-        skills: { melee: 6, tactical: 6, archery: 6, march: 6 },
-      });
+      Object.assign(b.hero({ player: 0, at: b.X }), { tm: { monster: 4 } });
+      const rival = b.hero({ player: 1, at: b.must(b.ring2[2], 'a province') });
+      Object.assign(rival, { tm: { monster: 5 } });
       const G = keptThen(b);
-      // after the last turn ended: the rival's hero far ahead in every skill
-      if (raise) {
-        const him = b.must(
-          G.characters.find((c) => c.id === rival.id),
-          'the rival hero',
+      // after the last turn ended: the rival's hero far ahead in beasts slain
+      if (raise)
+        Object.assign(
+          b.must(
+            G.characters.find((c) => c.id === rival.id),
+            'the rival hero',
+          ),
+          { tm: { monster: 50 } },
         );
-        him.skills = { melee: 60, tactical: 60, archery: 60, march: 60 };
-      }
       return botTargetTitles(G, 0);
     };
     const before = chased(false);
-    expect(before.length).toBeGreaterThan(0);
+    // Monster-Bane, which only the standings give (training never chases a title of beasts' deeds)
+    expect(before).toContain('monster');
     expect(chased(true)).toEqual(before);
   });
 
