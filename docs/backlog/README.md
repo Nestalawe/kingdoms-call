@@ -71,10 +71,10 @@ BOT-V1 makes a computer realm plan from its realm's view, pass by pass. Its scop
 answers of 4 December settle how it runs. Its 33 rows run B-17bg to B-17ck, with B-17cm and B-17cn; those
 not yet built are in [their own file](the-b-17-group-bot-v1-a-computer-realm-plans-from-its-realms-view.md), in three
 parts: the move (`refactor-only`), the fixes of the reads beyond the view, then the code's shape. The reads its scoping
-found are KD-590 to KD-592 and KD-612 to KD-622; the move itself found KD-623 to KD-629.
+found are KD-590 to KD-592 and KD-612 to KD-622; the move itself found KD-624 to KD-629, and a spied set two turns old (fixed by #NNNN).
 
-**Why here** (a maintainer's answers of 3 and 4 December): BOT-V1 is the next change to how the bots play. B-17cm, a
-fix, goes first, because the move's hero reads need it. The move comes next, because each other fix reads the view
+**Why here** (a maintainer's answers of 3 and 4 December): BOT-V1 is the next change to how the bots play. Its hero
+reads stand on B-17cm's fix of the spied set, finished. The move comes next, because each other fix reads the view
 it brings; the shape comes last, so that the bots' code is
 kept from the save for good.
 

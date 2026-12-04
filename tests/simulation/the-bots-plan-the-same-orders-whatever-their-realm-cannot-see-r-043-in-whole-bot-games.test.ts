@@ -217,6 +217,19 @@ const VARIATIONS: readonly AVariation[] = [
     },
   },
   {
+    // its own record of the provinces its spies saw two turns ago, which its last report no longer lists (the report
+    // lists last turn's), set to every province it doesn't see now; before the turn's start moves last turn's set into
+    // that record, the bots' diplomacy finds the older set there (B-17cm)
+    name: 'the provinces its spies saw two turns ago, set to those out of its sight now',
+    at: ['diplomacy', 'plan'],
+    apply: ({ G }, s) => {
+      const me = G.players[s.realm];
+      if (!me || s.unseenNow.size === 0) return false;
+      me['_spiedProvincesLastTurn'] = [...s.unseenNow];
+      return true;
+    },
+  },
+  {
     name: 'B-17g (1)',
     row: 'B-17g',
     at: ['plan'],

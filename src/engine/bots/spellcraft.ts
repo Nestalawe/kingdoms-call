@@ -209,7 +209,7 @@ export function botCastPlan(
   // cloaked or unspotted hero is not picked as a target at all, rather than being targeted and
   // fizzling), and a neighbouring province is only a spell target if the realm has at least scouted
   // it — ownership on the border tier is public, the host standing there is not.
-  // stays on the saved game: which heroes it sees (KD-623), and their companies (B-17bu)
+  // stays on the saved game: which heroes it sees (B-17cd, KD-624), and their companies (B-17bu)
   const charsIn = (P: Province) => botVisibleCharsIn(G, pi, P);
   // a province of its own as its view shows it where the turn kept the world aside (B-17bm)
   const view = theViewAComputerRealmPlansFrom(G, pi);

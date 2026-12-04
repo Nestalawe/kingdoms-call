@@ -1,8 +1,8 @@
 # The backlog: B-17's BOT-V1, computer realms that plan from their own realm's view
 
 Part of [the backlog](README.md), in the same columns ([how to read a row](README.md#how-to-read-a-row)). These are
-BOT-V1's rows, in order: [group 1 of the top](README.md#1-bot-v1-the-move-and-the-fixes). B-17cm, a fix, comes first,
-then the move from B-17cn, whose hero reads need it first (a maintainer's answer of 4 December). They sit under
+BOT-V1's rows, in order: [group 1 of the top](README.md#1-bot-v1-the-move-and-the-fixes). The move starts at B-17cn,
+whose hero reads stand on B-17cm's fix of the spied set (a maintainer's answer of 4 December). They sit under
 [B-17](the-b-17-group-the-bots-improvement-machinery.md#b-17-the-bots-improvement-machinery), and its decisions apply;
 [R-043](../rulings/R-043-bots-know-what-a-player-knows.md) says what a computer realm may know. B-17bf's pull request
 holds the plan. At the end, a computer realm's plan draws only on its report, the player portal and its memory as R-043
@@ -21,7 +21,7 @@ fault, for changed lines that no matrix game runs.
 
 | Id | What | Impact | Outcome | Size | Maintainer ✓ | Status | PR | Why here |
 |---|---|---|---|---|---|---|---|---|
-| B-17cn | Switched to the view: `botSeesChar` and `botVisibleCharsIn`, where the view answers the same (B-17bj's rest). Last turn's Clairvoyance target (KD-570) and land seen under an illusion stay on the saved game, each with the row that fixes it. After B-17cm | The maintainers: no game changes | The ground for the redesign | Small | – | ⬜ | | The move's hero reads, once B-17cm is in |
+| B-17cn | Switched to the view: `botSeesChar` and `botVisibleCharsIn`, where the view answers the same (B-17bj's rest). Last turn's Clairvoyance target (KD-570) and land seen under an illusion stay on the saved game, each with the row that fixes it. After B-17cm (finished) | The maintainers: no game changes | The ground for the redesign | Small | – | ⬜ | | The move's hero reads, once B-17cm is in |
 | B-17bn | Switched to the view: `phase-one.ts` (`botPins`, `botSafeStep` and the Spring steps). Also: the reads #1000 and #1001 left: a garrison's companies in `botUpkeep`, a unit case for the economy's idle-phase muster, `botCastPlan`'s check of a nearby rival's holding, and `botDefenceNeed`'s own-province check (`botMaxEnemyStack` is B-17bv's). After B-17cn | The maintainers: no game changes | The ground for the redesign | Medium | – | ⬜ | | The move, in order |
 | B-17bo | Switched to the view: the routing and role helpers of `strategy.ts`, the marching parts of `war.ts`, and `movement.ts`; two pull requests if too big. After B-17bn | The maintainers: no game changes | The ground for the redesign | Medium | – | ⬜ | | The move, in order |
 | B-17bp | `specialists.ts`, first half, switched to the view: hero roles, scouting, spying, theft and mage work. After B-17bo | The maintainers: no game changes | The ground for the redesign | Medium | – | ⬜ | | The move, in order |
@@ -40,7 +40,6 @@ does. Each carries `## For playtesters`.
 
 | Id | What | Impact | Outcome | Size | Maintainer ✓ | Status | PR | Why here |
 |---|---|---|---|---|---|---|---|---|
-| B-17cm | `botIntel` takes the spied set from the realm's view, so a computer realm's spies' provinces are last turn's, the ones its report lists. Fixes KD-623. After B-17bm | Players: the bots no longer act on a spy picture one turn staler than the report's | The ground for the redesign | Small | – | ⬜ | | First of BOT-V1's open rows, since the move's hero reads need it (a maintainer's answer of 4 December) |
 | B-17bu | Visible rival hosts, first half (estimates): one helper reports such a host as its band plus whatever companies the realm's spies revealed (a maintainer's answer of 4 December), and `botTargetDefence`, `botEnemyChars`, `botEnemyDefence`, `botDefenceNeed`, `botPins` and the muster call it. Fixes KD-590 and the first half of KD-612. After B-17bh to B-17bj, and the answers A and B (in R-043 and B-17's decisions) | Players: a computer realm sizes up a host it sees from the band, like a player | The ground for the redesign | Medium | – | ⬜ | | The biggest read goes first |
 | B-17bv | Visible rival hosts, second half: what `botUpdateIntel` stores, plus diplomacy, spells, raids, spies, the home threat and the riders coming to a target's aid, all use B-17bu's helper; `botMaxEnemyStack` compares bands. Fixes KD-612's second half and KD-620's threshold, and, folded in by a maintainer's answer of 4 December, KD-626 (a realm never met read as its card leaves it, neutral) and KD-628 (a concession known once the report shows it). Its PR first sets out what remembering "like a player" would require the notes to hold and what it costs, and asks before going past the realm's own choices and its past reports within R-043 (a maintainer's answer of 4 December). After B-17bu | Players: a computer realm's memory of a host is the band it saw | The ground for the redesign | Medium | – | ⬜ | | Completes B-17bu |
 | B-17bw | A rival commander is taken from his realm's latest spy report on him, or, without one, from the assumed profile, no items or marks. Fixes KD-592 and KD-613. After B-17bv | Players: computer realms judge enemy commanders by spying, as players do | The ground for the redesign | Medium | – | ⬜ | | The fixes, in order |

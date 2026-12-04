@@ -552,7 +552,7 @@ export function aRealmAsTheViewerKnowsItsDiscoveries(
 //
 // This layer gives a bot the SAME four tiers buildTurnReport draws for a human, computed from the
 // very same records the report reads (province ownership, character locations, player._provMemory,
-// player._spiedProvincesLastTurn, visitedBy, _graveIntel, featDiscovered):
+// player._spiedProvincesThisTurn as the last turn ended, visitedBy, _graveIntel, featDiscovered):
 //
 // SIGHT owned · occupied by one of its characters · spied last turn
 // → live truth: enemy characters (through enemyCharVisibleTo, so Invisibility, cloaks
@@ -571,9 +571,8 @@ export function aRealmAsTheViewerKnowsItsDiscoveries(
 //
 // NOTE ON TIMING: bots plan after the turn's start has changed the world (a war without warning, the spies'
 // sets moved aside, the Clairvoyance cleared), so the state they read is not the one the report was built
-// from. The owned and occupied sets come from the realm's view of the world the turn kept as it loaded the
-// save (B-17bh). The spied set still reads _spiedProvincesLastTurn, which can be two turns old when the
-// diplomacy fills this cache before the turn's start (KD-623).
+// from. The owned, occupied and spied sets come from the realm's view of the world the turn kept as it loaded the
+// save (B-17bh, B-17cm), so an answer kept from before the turn's start is the same as one asked after it.
 export const _botIntelCache = new WeakMap<
   object,
   { readonly turn: number; readonly by: Partial<Record<number, WhatABotRealmKnows>> }
@@ -609,9 +608,12 @@ export function botIntel(G: GameState, pi: number): WhatABotRealmKnows {
         occupied.add(c.location);
     });
   }
-  // spied stays on the saved game: the view's set differs where diplomacy fills this cache before the turn's start moves
-  // last turn's spied set aside (KD-623)
-  const spied = new Set(pl?._spiedProvincesLastTurn ?? pl?._spiedProvincesThisTurn ?? []);
+  // the spied set too (B-17cm): the provinces its spies saw last turn, which its last report lists, read from the world
+  // the turn kept before its start moved them aside; the saved game's record of them is two turns old until that move,
+  // and the bots' diplomacy asks before it. A world no turn kept aside reads that record, else this turn's set.
+  const spied = view
+    ? new Set(view.sight.spied)
+    : new Set(pl?._spiedProvincesLastTurn ?? pl?._spiedProvincesThisTurn ?? []);
   const sources = { owned, heroesThere: occupied, spied };
   const sight = theProvincesInSightNow(sources);
   const border = new Set<number>();
@@ -652,7 +654,7 @@ export function botIntel(G: GameState, pi: number): WhatABotRealmKnows {
   return o;
 }
 // Live forces in this province are visible to the realm. botSees, botScouted and botKnows read botIntel's sets, its
-// view's but for the spied set, which stays on the saved game (KD-623).
+// view's (B-17bh, B-17cm).
 export function botSees(G: GameState, pi: number, provId: number | null | undefined) {
   return provId != null && botIntel(G, pi).sight.has(provId);
 }
@@ -686,9 +688,9 @@ export function theRealmHasWordThatTheHeroFell(G: GameState, pi: number, heroId:
 // One rule for "can this realm see that character", shared with the human report, read as the realm's last report
 // read it (R-043). The bots plan from the save, made before the reports raise an Invisibility cast in the turn just
 // played to the report's turn: so a hero cloaked last turn is hidden here as the report hides him.
-// It stays on the saved game (B-17bj): its view sees otherwise in most seeded games, by the spied set (KD-623, no fix
-// row yet), last turn's Clairvoyance target still in the kept world (B-17cd) and the stealth stamp the kept world lacks
-// (KD-624, no fix row yet).
+// It stays on the saved game (B-17bj): its view sees otherwise in most seeded games, by last turn's Clairvoyance target
+// still in the kept world (B-17cd) and the stealth stamp the kept world lacks (KD-624, a known defect a maintainer's
+// answer of 4 December keeps).
 export function botSeesChar(G: GameState, pi: number, c: Character | null | undefined) {
   if (!c?.alive) return false;
   if (c.player === pi) return true;
