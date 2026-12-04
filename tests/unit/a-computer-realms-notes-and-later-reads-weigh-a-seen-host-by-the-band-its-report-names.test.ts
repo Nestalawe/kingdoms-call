@@ -11,7 +11,7 @@
 import { describe, expect, test } from 'vitest';
 import { aBotBoard, type BotBoard } from '../lib/the-middle-of-a-bot-world-on-the-engines-modules.ts';
 import { botEnemyIntel, botMaxEnemyStack, botUpdateIntel } from '../../src/engine/bots/strategy.ts';
-import { botRivalPower } from '../../src/engine/bots/war.ts';
+import { botPlanAssaults, botRivalPower } from '../../src/engine/bots/war.ts';
 import { botCastPlan, botRaidTarget } from '../../src/engine/bots/spellcraft.ts';
 import {
   botHomeThreat,
@@ -137,6 +137,47 @@ describe("a computer realm's notes and later reads weigh a seen host by the band
     });
     expect(small).toBeGreaterThan(0);
     expect(large).toBe(small);
+  });
+
+  test('botPlanAssaults keeps a host at home when the seen host next door matches its garrison by his band', () => {
+    // its home beside the rival host holds two Regular companies: more than three Green weighed as they are (12), not
+    // more than the four the band reckons (32); so its host there stays, and joins no assault beside
+    const joins = forBothHosts((troops, quality) => {
+      const ids = { c: -1, d: -1 };
+      const { G } = aRivalHostInSight(troops, quality, (b) => {
+        const P = b.must(b.ring1[0], 'a province beside the middle');
+        b.own(P, 0);
+        b.must(b.G.players[0], 'realm 0')['homeProvinceId'] = P.id;
+        P.garrisonArmies = [0, 1].map((k) => ({
+          type: 'Men-at-Arms',
+          quality: 'Regular',
+          race: 'Human',
+          unitName: `Men-at-Arms of the home #${String(k)}`,
+        }));
+        const N = b.must(
+          b.nbrs(P).find((q) => q.id !== b.X.id && q.terrain !== 'sea'),
+          'a target beside its home',
+        );
+        b.own(N, 1);
+        N.tax = 9;
+        N.garrisonArmies = [0, 1].map((k) => ({
+          type: 'Men-at-Arms',
+          quality: 'Regular',
+          race: 'Human',
+          unitName: `Men-at-Arms of the target #${String(k)}`,
+        }));
+        const Q = b.must(
+          b.nbrs(N).find((q) => q.id !== P.id && q.id !== b.X.id && !b.nbrs(q).includes(b.X) && q.terrain !== 'sea'),
+          'a province beside the target',
+        );
+        ids.c = b.hero({ player: 0, at: P, troops: 2 }).id;
+        ids.d = b.hero({ player: 0, at: Q, troops: 2 }).id;
+      });
+      const chars = G.characters.filter((x) => x.id === ids.c || x.id === ids.d);
+      botPlanAssaults(G, 0, chars, new Set());
+      return JSON.stringify(G.turnOrders[String(ids.c)] ?? null).includes('Assault');
+    });
+    expect(joins).toEqual([false, false]);
   });
 
   test('the hosts beside a target that ride to its defence are weighed and counted by their band', () => {
