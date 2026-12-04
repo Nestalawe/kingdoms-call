@@ -69,6 +69,7 @@ describe("the bots' hero checks read the world as the last turn ended", () => {
     const cloaked = b.hero({ player: 1, at: b.X });
     const leaves = b.hero({ player: 1, at: b.X });
     const comesBack = b.hero({ player: 1, at: farOff });
+    const holdsOtherLand = b.hero({ player: 1, at: beside, troops: 2 }); // a host at war in its land, none of its beside
     const G = b.state();
     upgradeGameState(G);
     keepTheWorldTheComputerRealmsPlanFrom(G, playerView);
@@ -81,6 +82,7 @@ describe("the bots' hero checks read the world as the last turn ended", () => {
     const live = (id: number) => G.characters.find((c) => c.id === id);
     expect(botSeesChar(G, 0, live(stays.id)), 'the hero who stayed where its view shows him').toBe(true);
     expect(botSeesChar(G, 0, live(cloaked.id)), 'the hero its view shows uncloaked').toBe(true);
+    expect(botSeesChar(G, 0, live(holdsOtherLand.id)), 'the host in its land, beside no hero of its').toBe(true);
     expect(botSeesChar(G, 0, live(movesOn.id)), 'the hero now on other land of its, not where its view shows him').toBe(
       false,
     );
@@ -94,8 +96,8 @@ describe("the bots' hero checks read the world as the last turn ended", () => {
     ).toEqual([stays.id, cloaked.id]);
     expect(
       botVisibleCharsIn(G, 0, G.world.provinces[beside.id]).map((c) => c.id),
-      'none where its view shows none',
-    ).toEqual([]);
+      'on its other land, only the host its view shows there',
+    ).toEqual([holdsOtherLand.id]);
     const first = inItsLand.find((c) => c.id === stays.id);
     expect(first, "the world's own record").toBe(live(stays.id));
     expect(first?.armies.length, 'his companies, still whole').toBe(3);
