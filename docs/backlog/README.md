@@ -6,9 +6,11 @@ each outcome is in [the goal and the road](../the-goal-and-the-road.md). The lis
 1. [**The top, in order**](#the-top-in-order): the next rows, grouped by tranche, each with why it is there.
 2. [**Next**](the-next-group-the-rebuilds-other-rows.md): the rebuild's other rows, to place
    in the top soon.
-3. [**Later**](the-later-group-what-serves-a-later-outcome-or-waits.md): first the rulings and the known defects,
-   with [the rulings to build](the-rulings-decided-not-built.md); then [Phase 1's later rows](the-later-group-phase-1s-later-rows.md),
-   and the rows that serve a later outcome, or wait ([B-17's](the-b-17-group-the-bots-improvement-machinery.md) among them).
+3. [**Later**](the-later-group-what-serves-a-later-outcome-or-waits.md): first the rulings and the known defects
+   ([the defects that change a turn's result](the-later-group-the-known-defects-that-change-a-turns-result.md),
+   [the rulings to build](the-rulings-decided-not-built.md), then the words batch and the sweeps); then
+   [Phase 1's later rows](the-later-group-phase-1s-later-rows.md), and the rows that serve a later outcome, or wait
+   ([B-17's](the-b-17-group-the-bots-improvement-machinery.md) among them).
 4. [**Not yet assessed**](#not-yet-assessed): rows whose impact no one has described yet.
 
 Finished items are a record, in six files: [Phase 0, and P1-01 to P1-10](finished-steps-phase-0-and-p1-01-to-p1-10.md),
@@ -64,19 +66,19 @@ T6 and T7, the rebuild's other tranches, and B-17's Runs A to D are done: their 
 [part 1](finished-steps-the-new-items-b-nn.md#b-17-the-bots-improvement-machinery) and
 [part 2](finished-steps-the-new-items-b-nn-part-2.md#b-17-continued)). The bots' improvement machinery works end to end.
 
-### 1. BOT-V1, the move and the fixes
+### 1. BOT-V1, the fixes and the shape, in one pull request
 
 B-17 is a group ([its heading and its rows](the-b-17-group-the-bots-improvement-machinery.md#b-17-the-bots-improvement-machinery)).
-BOT-V1 makes a computer realm plan from its realm's view, pass by pass. Its scoping is done, and the maintainers'
-answers of 4 December settle how it runs. Its 33 rows run B-17bg to B-17ck, with B-17cm and B-17cn; those
-not yet built are in [their own file](the-b-17-group-bot-v1-a-computer-realm-plans-from-its-realms-view.md), in three
-parts: the move (`refactor-only`), the fixes of the reads beyond the view, then the code's shape. The reads its scoping
-found and still open are KD-591, KD-592, KD-613 to KD-619 and KD-622 (others fixed by #1014, #1015 and #1016); the move itself found KD-624, KD-625, KD-627, KD-629, KD-630, KD-632 and a spied set two turns old (fixed by #1003); B-17bv's changed play reached KD-633.
+BOT-V1 makes a computer realm plan from its realm's view. The move is built; what is left (the fixes of the reads
+beyond the view, and the code's shape) is one pull request led by the compiler, one commit a row, with one proof at
+the end (a maintainer's answer of 5 December): its rows, in their order, are in
+[their own file](the-b-17-group-bot-v1-a-computer-realm-plans-from-its-realms-view.md). The reads still open are
+KD-566, KD-567, KD-570, KD-591, KD-592, KD-613 to KD-619, KD-622, KD-625, KD-629 and KD-630, each fixed by a row; it
+also takes KD-586 (a computer realm's new king left idle).
 
-**Why here** (a maintainer's answers of 3 and 4 December): BOT-V1 is the next change to how the bots play. Its hero
-reads read the view (B-17cn), on B-17cm's fix of the spied set. The move is built, and each other fix reads the view
-it brings: the fixes come next; the shape comes last, so that the bots' code is
-kept from the save for good.
+**Why here** (a maintainer's answers of 3, 4 and 5 December): BOT-V1 is the next change to how the bots play, and
+the work most at hand. It comes before the new alignment abilities, so that their balance reports measure the
+abilities, not a bots fix landing beside them.
 
 ### 2. The tools' defects found building Runs C and D
 
@@ -87,22 +89,22 @@ realm are sound when BOT-V1's rows start. Each of them is fixed, so the group ho
 
 After group 2, the rulings and the known defects come by the default order:
 [Later's first group](the-later-group-what-serves-a-later-outcome-or-waits.md#the-rulings-and-the-known-defects-after-the-rebuild)
-in its order, then [the rulings to build](the-rulings-decided-not-built.md) in their file's
-order. The rows on what a realm sees (KD-049, P1-23j, P1-23h, P1-23i, P1-23ag, P1-23bd, P1-23bg) wait for a
-maintainer's day, so they are not in this list: the next rows are the rulings to build, in their file's order.
+in its order, then [the known defects that change a turn's result](the-later-group-the-known-defects-that-change-a-turns-result.md)
+(a turn that stops first), then [the rulings to build](the-rulings-decided-not-built.md), then the words batch and the
+sweeps ([Later](the-later-group-what-serves-a-later-outcome-or-waits.md#the-words-batch-and-the-sweeps)). The rows on
+what a realm sees (KD-049, P1-23j, P1-23h, P1-23i, P1-23ag, P1-23bd, P1-23bg, and the defects marked ✓) wait for a
+maintainer's day: the next rows are the known defects that change a turn's result.
 
 ## Not yet assessed
 
 Rows whose impact no one has described yet. The known defects start here, as `KD-` rows, in one file an area. Each
-joins the top, Next or Later once its impact is assessed. A new defect gets a `KD-` row here, in its area's
-file, with the next id not yet used; the pull request that fixes a defect deletes its row.
+joins the top, Next or Later once its impact is assessed. A new defect gets a `KD-` row here, in its area's file (a
+new `known-defects-<area>.md` where the area has none left), with the next id not yet used; the pull request that
+fixes a defect deletes its row. The assessment of 5 December placed every row a maintainer could band; those left
+need a ruling first (their questions come next), or are BOT-V1's, or only players' words and screens.
 
 - [The battles](known-defects-the-battles.md)
-- The turn's rules, the orders, the items and the save: [part 1](known-defects-the-rules-of-the-turn-the-orders-and-the-save-part-1.md), [part 2](known-defects-the-rules-of-the-turn-the-orders-and-the-save-part-2.md)
-- The words players read: the books, the texts and the lines: [part 1](known-defects-the-words-players-read-part-1.md), [part 2](known-defects-the-words-players-read-part-2.md), [part 3](known-defects-the-words-players-read-part-3.md)
-- The player portal and the GM page: [part 1](known-defects-the-player-portal-and-the-gm-page.md), [part 2](known-defects-the-player-portal-and-the-gm-page-part-2.md)
-- The bots: [part 1](known-defects-the-bots.md), [part 2](known-defects-the-bots-part-2.md), [part 3](known-defects-the-bots-part-3.md)
-- Dead code, and conditions that never change a value: [part 1](known-defects-dead-code-and-conditions-that-never-change-a-value-part-1.md), [part 2](known-defects-dead-code-and-conditions-that-never-change-a-value-part-2.md), [part 3](known-defects-dead-code-and-conditions-that-never-change-a-value-part-3.md)
-- The tests, and checks that can't fail: [part 1](known-defects-the-tests-and-checks-that-cannot-fail-part-1.md), [part 2](known-defects-the-tests-and-checks-that-cannot-fail-part-2.md)
-- The tools, CI and the harness: [part 1](known-defects-the-tools-ci-and-the-harness-part-1.md), [part 2](known-defects-the-tools-ci-and-the-harness-part-2.md), [part 3](known-defects-the-tools-ci-and-the-harness-part-3.md)
-- [The docs and the comments in the code](known-defects-the-docs-and-the-comments.md)
+- [The turn's rules, the orders, the items and the save](known-defects-the-rules-of-the-turn-the-orders-and-the-save.md)
+- [The words players read: the books, the texts and the lines](known-defects-the-words-players-read.md)
+- [The player portal and the GM page](known-defects-the-player-portal-and-the-gm-page.md)
+- [The bots](known-defects-the-bots.md)

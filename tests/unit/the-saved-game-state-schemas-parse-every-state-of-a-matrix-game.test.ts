@@ -77,7 +77,7 @@ const last = (): Obj => copyOf(played.states[played.states.length - 1] ?? {});
 
 describe("scripted-05's saved states and orders parse strictly", () => {
   test('the game is the new world and each of its turns, played to its end (its game over, or the last turn)', () => {
-    // its length is the game's own (KD-583): a play change may end it sooner, and a floor on it would rest on luck
+    // its length is the game's own (#950): a play change may end it sooner, and a floor on it would rest on luck
     expect(Boolean(played.states.at(-1)?.['gameOver']) || played.states.length === MAX_TURNS + 1).toBe(true);
     expect(played.orders.length).toBe(played.states.length - 1);
   });

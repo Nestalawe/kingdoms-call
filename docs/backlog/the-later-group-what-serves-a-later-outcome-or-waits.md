@@ -8,7 +8,7 @@ first, or is deferred (⏸). A row moves up once it is assessed against its neig
 ## The rulings and the known defects, after the rebuild
 
 They come after the rebuild, as [the default order](../ways-of-working/ordering-the-backlog-by-impact.md#3-compare-it-with-its-neighbours) places them.
-The rebuild's tranches and B-17's Runs C and D are done; BOT-V1 and the tools' defects come first (a maintainer's answer of 3 December), then [the top](README.md#3-the-first-rulings-and-known-defects) lists the first of these rows.
+The rebuild's tranches and B-17's Runs C and D are done; BOT-V1 and the tools' defects come first (a maintainer's answer of 3 December), then [the top](README.md#3-the-first-rulings-and-known-defects) lists the first of these rows. After this group come [the known defects that change a turn's result](the-later-group-the-known-defects-that-change-a-turns-result.md), then [the rulings to build](the-rulings-decided-not-built.md), then [the words batch and the sweeps](#the-words-batch-and-the-sweeps) (the assessment of 5 December, a maintainer's answers).
 The first ordering pass placed these rows by impact. Among rows of equal harm, the harm more games meet goes first,
 then the row that unblocks others, then the smaller row. A known defect was placed only when it is plainly harm in
 live play: its row says players notice it in running games, the turn's result is wrong (not only its words), and its
@@ -20,6 +20,20 @@ fix needs no new ruling. The other rulings to build are in
 | KD-049 | **Counter-spy discoveries never take anything off a Spy** (found 2026-10-19 in P1-08j6, Spy; live, players can notice it). Cipher Scripts, Watchmen and six creed discoveries (`effect.kind:'counterSpy'`) are worked out only from the province the order names (`targetProvForSpy`). But the order form and the bots send no province (`target:''`), so the reduction is always 0. Example: Realm B knows Cipher Scripts ("45% lower success"); Realm A's Spy 1 hero spies on B's province where he stands at 40%, not 0%. Fix: read the province he stands in when the order names none; a change in play, so its own PR with a balance report and playtester notes. A P1-08j6 case pins today's behaviour. The order form's Spy note gives Cipher Scripts' 45% (R-167). | Players: counter-spy discoveries cut a Spy's chance, as their texts say | Phase 1 | Small | – | ⬜ | | Harm in each Spy order against a realm with a counter-spy discovery: eight discoveries take nothing off; Small |
 | P1-23j | [R-142](../rulings/R-142-a-declaration-of-war-meets-the-realm-that-declared-it.md): a declaration of war meets the realm that declared it. Folds in KD-040. | Players: a realm at war can write to its foe | Phase 1 | Small | ✓ | ⬜ | | Harm when a realm declares war on one that never met it: the realm declared on can't answer; Small |
 | P1-23h | [R-138](../rulings/R-138-an-onlooker-with-a-hero-there-reads-a-battles-one-line-summary.md): an onlooker with a hero there reads a battle's one-line summary. Folds in KD-238. | Players: a realm with a hero on the spot learns how a battle there ended | Phase 1 | Small | ✓ | ⬜ | | Harm in what a realm learns: an onlooker with a hero there isn't told how the battle ended; Small |
+
+## The words batch and the sweeps
+
+The assessment of 5 December gathered the known defects a maintainer banded as words players read, or as what only
+the maintainers notice, under five rows; each gathered row stays in its row's files, its Why here naming the row. A
+row is built as one pull request or a few, each deleting the defect rows it fixes.
+
+| Id | What | Impact | Outcome | Size | Maintainer ✓ | Status | PR | Why here |
+|---|---|---|---|---|---|---|---|---|
+| B-34 | The words batch: the 22 known defects in [its file](the-later-group-b-34-the-words-batch.md), where the books, a text or a report's line say other than the game does; one pull request, a words change, its `## For playtesters` | Players: the books and the report's lines say what the game does | Phase 1 | Medium | – | ⬜ | | Words players read, after the turn's results and the rulings to build |
+| B-30 | The dead-code sweep: the 115 known defects in its files ([part 1](the-later-group-b-30-the-dead-code-sweep-part-1.md), [part 2](the-later-group-b-30-the-dead-code-sweep-part-2.md), [part 3](the-later-group-b-30-the-dead-code-sweep-part-3.md), [part 4](the-later-group-b-30-the-dead-code-sweep-part-4.md), [part 5](the-later-group-b-30-the-dead-code-sweep-part-5.md)), dead code and conditions that never change a value; `refactor-only` pull requests, an area each | Maintainers: less code to read, and no branch that can't be reached | Phase 1 | Large | – | ⬜ | | Maintainers only; mechanical, after the words batch |
+| B-31 | The tests-and-tools sweep: the 109 known defects in its files ([part 1](the-later-group-b-31-the-tests-and-tools-sweep-part-1.md), [part 2](the-later-group-b-31-the-tests-and-tools-sweep-part-2.md), [part 3](the-later-group-b-31-the-tests-and-tools-sweep-part-3.md), [part 4](the-later-group-b-31-the-tests-and-tools-sweep-part-4.md), [part 5](the-later-group-b-31-the-tests-and-tools-sweep-part-5.md)), tests and checks that can't fail, the tools, CI and the harness | Maintainers: each check can fail, and the tools say what is true | Phase 1 | Large | ✓ | ⬜ | | Maintainers only; after the dead code, as its checks guard the rest |
+| B-32 | The docs sweep: the 20 known defects in [its file](the-later-group-b-32-the-docs-sweep.md), the docs and the comments in the code | Maintainers and agents: the docs and comments say what the code does | Phase 1 | Medium | – | ⬜ | | Maintainers only; the docs assessment may take it in |
+| B-33 | The other maintainers-only defects: the 85 known defects in its files ([part 1](the-later-group-b-33-the-other-maintainers-only-defects-sweep-part-1.md), [part 2](the-later-group-b-33-the-other-maintainers-only-defects-sweep-part-2.md), [part 3](the-later-group-b-33-the-other-maintainers-only-defects-sweep-part-3.md), [part 4](the-later-group-b-33-the-other-maintainers-only-defects-sweep-part-4.md)), in the bots, the portal, sight and the rest, that no player notices | Maintainers: the code does what it says where no player can tell | Phase 1 | Large | – | ⬜ | | Maintainers only; last |
 
 ## Phase 1's later rows
 
@@ -65,7 +79,7 @@ D-02, D-04, D-10 and D-13: [the decisions](../decisions/README.md#the-sites-deci
 | B-07 | The instruments, in `tools/` only: the design matrix and its scorecard (the cost of a game measured first), the tool that reads players' games as totals only, and the page that shows the game as it is. The tool that reads players' games has its database pull request first | The maintainers: each option of a rule scored before it lands | The ground for the redesign | Large | ✓ | ⬜ | | |
 | B-08 | A long-lived playtest site, with its own database, where players try a rule's options; its running cost checked first. A step still to plan, with a database part | Players and the maintainers: options tried in play before one is chosen | The ground for the redesign | Large | ✓ 🔑 | ⬜ | | |
 
-B-17, the bots' improvement machinery, is a group: BOT-V1 is [the top's group 1](README.md#1-bot-v1-the-move-and-the-fixes)
+B-17, the bots' improvement machinery, is a group: BOT-V1 is [the top's group 1](README.md#1-bot-v1-the-fixes-and-the-shape-in-one-pull-request)
 (a maintainer's answer of 3 December). Its rows still to come after it (B-17ad3, B-17o3, B-17o4 and B-17an) are
 here, in [B-17's file](the-b-17-group-the-bots-improvement-machinery.md#after-runs-c-and-d).
 
