@@ -1,7 +1,9 @@
 // The bots' diplomacy, their concession and their call of the Reckoning read the realm's view of the world as the last
-// turn ended (B-17bk, R-043): the claim on the board, a rival's concession and fall (its Diplomacy card), the realm's
-// own land, and whether it may call the Reckoning (its Titles card) come from the copy of the world the turn kept as it
-// loaded the save. Whether the claimant's king lives stays on the world (B-17ca, KD-617).
+// turn ended (B-17bk, R-043): the claim on the board, a rival's fall (its Diplomacy card), the realm's own land, and
+// whether it may call the Reckoning (its Titles card) come from the copy of the world the turn kept as it loaded the
+// save. Two reads stay on the world, each pinned here: a rival's concession, which a concede order puts in force before
+// the bots' diplomacy (KD-628), and the Reckoning's call of a realm whose own war without warning broke an alliance this
+// turn (KD-629). Whether the claimant's king lives stays on the world too (B-17ca, KD-617).
 // Each case keeps the world, then changes the world as it stands, and plays the pass: a choice made from the changed
 // world is a read still on it.
 // Level 1 (unit): each pass called directly on the engine's modules, on the middle of a bot world
@@ -16,11 +18,15 @@ import { keepTheWorldTheComputerRealmsPlanFrom } from '../../src/engine/bots/the
 import { playerView } from '../../src/engine/sight/what-each-realm-may-see-of-the-world.ts';
 import { upgradeGameState } from '../../src/engine/saves/upgrade-a-saved-game-and-check-it.ts';
 import { createTurnContext } from '../../src/engine/turn/context.ts';
+import { reckoningCallEligibility } from '../../src/engine/titles/reckoning.ts';
+import { theBotsKeepTheRelationsAsTheTurnBegan } from '../../src/engine/bots/intel.ts';
+import { THE_STATES_TWO_REALMS_STAND_IN } from '../../src/content/the-relations-between-two-realms-the-three-states-a-pair-stands-in-and-the-treat-declaration.ts';
 import { THE_TREAT_DECLARATION } from '../../src/content/the-relations-between-two-realms-the-three-states-a-pair-stands-in-and-the-treat-declaration.ts';
 import { THE_DIPLOMACY_LADDER } from '../../src/content/the-diplomacy-ladder-a-mutual-treats-step-a-wars-step-the-overtures-kind-and-the-small-games-alliance-limit.ts';
 
 const SEED = Number(process.env['KC_SEED']) >>> 0 || 1;
 const WAR = THE_DIPLOMACY_LADDER.aWarIsDeclaredAs;
+const { allied: ALLIED, atWar: AT_WAR } = THE_STATES_TWO_REALMS_STAND_IN;
 
 /** Three realms of one creed, each with a king, at peace with one another; realm 0 (a bot) has met the other two. */
 function stage() {
@@ -64,15 +70,13 @@ describe("the bots' diplomacy, concession and Reckoning's call read the world as
     expect(itsDeclarations(G)).toEqual({ 1: WAR, 2: THE_TREAT_DECLARATION });
   });
 
-  test("a rival's concession and fall as its Diplomacy card shows them", () => {
+  test("a rival's concession as the world stands, ordered this turn (KD-628); his fall as its Diplomacy card shows it", () => {
     const { b, realm } = stage();
-    realm(1)['conceded'] = true;
     const G = b.state();
     upgradeGameState(G);
     keepTheWorldTheComputerRealmsPlanFrom(G, playerView);
-    // after the last turn ended: realm 1 no longer conceded, realm 2 conceded
-    realm(1)['conceded'] = false;
-    realm(2)['conceded'] = true;
+    // after the last turn ended: realm 1's concede order merged this turn, before the bots' diplomacy
+    realm(1)['conceded'] = true;
     expect(itsDeclarations(G), 'the concession').toEqual({ 2: THE_TREAT_DECLARATION });
 
     const again = stage();
@@ -118,5 +122,35 @@ describe("the bots' diplomacy, concession and Reckoning's call read the world as
     tc._botPlayerIdx = new Set([0]);
     botRealmsPlanTheTurnConcessionsMovementMusterEconomyActionsSpringOrdersHygieneAndTheReckoning(tc);
     expect([...tc.reckoningCalls]).toEqual([0]);
+  });
+  test('its call of the Reckoning after its own war without warning broke an alliance this turn: asked on its own world (KD-629)', () => {
+    const { b, realm } = stage();
+    realm(0)['alignment'] = 'Evil';
+    realm(2)['alignment'] = 'Evil';
+    const G = b.state();
+    // realm 0 holds 45 in a hundred of the land, its ally realm 2 half, realm 1 the rest: enough with the ally, not alone
+    const land = G.world.provinces.filter((p) => p.terrain !== 'sea');
+    const ours = Math.round(land.length * 0.45);
+    const theAllys = Math.round(land.length * 0.5);
+    land.forEach((p, i) => {
+      b.own(p, i < ours ? 0 : i < ours + theAllys ? 2 : 1);
+    });
+    const kingsHome = b.must(land[0], 'a province of its own');
+    b.must(
+      G.characters.find((c) => c.player === 0 && c.isKing),
+      'its king',
+    ).location = kingsHome.id;
+    G.relations = { '0-2': ALLIED };
+    expect(reckoningCallEligibility(G, 0).ok, 'with its ally').toBe(true);
+    upgradeGameState(G);
+    keepTheWorldTheComputerRealmsPlanFrom(G, playerView);
+    // this turn: realm 0's war without warning on its ally, in force before the plan
+    theBotsKeepTheRelationsAsTheTurnBegan({ G, diploDeclarations: { 0: { 2: WAR } } });
+    G.relations = { '0-2': AT_WAR };
+    expect(reckoningCallEligibility(G, 0).ok, 'alone').toBe(false);
+    const tc = createTurnContext(G, [], G.turn);
+    tc._botPlayerIdx = new Set([0]);
+    botRealmsPlanTheTurnConcessionsMovementMusterEconomyActionsSpringOrdersHygieneAndTheReckoning(tc);
+    expect([...tc.reckoningCalls]).toEqual([]);
   });
 });

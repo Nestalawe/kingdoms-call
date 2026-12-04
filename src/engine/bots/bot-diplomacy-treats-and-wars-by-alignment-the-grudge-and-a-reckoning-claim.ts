@@ -98,8 +98,9 @@ export function botDiplomacyTreatsAndWarsByAlignmentTheGrudgeAndAReckoningClaim(
   eachBotRealmPlansInItsSeat(_botPlayerIdx, (idx) => {
     if (_conceded(idx)) return; // a conceded realm makes no declarations
     if (!_kingAliveIdx.has(idx) && !_hasLand(idx)) return;
-    // from its view where the turn kept the world aside (B-17bk): the claim on the board, and each rival's concession
-    // and fall as its Diplomacy card shows them. Whether the claimant's king lives stays on the world (B-17ca, KD-617).
+    // from its view where the turn kept the world aside (B-17bk): the claim on the board, and each rival's fall as its
+    // Diplomacy card shows it. Whether the claimant's king lives stays on the world (B-17ca, KD-617). The creeds (the
+    // claimant's, and botAlignFriendly's) are not moved yet: a claimant it never met has no creed on its card.
     const view = theViewAComputerRealmPlansFrom(G, idx);
     const claimed = view ? view.reckoning?.by : G.reckoning?.by;
     // The claimant, if any — the only thing that can override alignment.
@@ -118,8 +119,10 @@ export function botDiplomacyTreatsAndWarsByAlignmentTheGrudgeAndAReckoningClaim(
     met.forEach((rival) => {
       if (rival == null || rival === idx) return;
       if (!players[rival]) return;
+      // a realm that has quit is not worth a declaration: read on the world, where a concession ordered this turn is
+      // already in force, which its card shows only next turn (KD-628)
+      if (_conceded(rival)) return;
       const asItsCardShowsIt = view?.realms[rival];
-      if (view ? asItsCardShowsIt?.conceded : _conceded(rival)) return; // a realm that has quit is not worth a declaration
       // skip a beaten realm, as the Diplomacy card shows it (R-043, B-17k1)
       if (view ? asItsCardShowsIt?.eliminated : players[rival]._eliminated) return;
       // 2026-09-26b (Toby item 10): AGGRESSIVE bot diplomacy (chosen at game creation) — every bot

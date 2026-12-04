@@ -408,6 +408,7 @@ export function botWarAssess(
       botHeardBattle(G, pi, x),
   );
   if (news.some((x) => (x.a === j && !x.w) || (x.d === j && x.w))) opp.push('lost a battle');
+  // the rival's capital, read on the world: its report shows a capital it sees, as last seen (B-17cb, KD-618)
   const home = pls[j]?.homeProvinceId,
     H = home != null ? G.world.provinces[home] : null;
   if (H && botKnows(G, pi, H.id)) {

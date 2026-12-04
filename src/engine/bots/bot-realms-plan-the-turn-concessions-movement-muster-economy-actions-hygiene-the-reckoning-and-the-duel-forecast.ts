@@ -203,6 +203,9 @@ export function botRealmsPlanTheTurnConcessionsMovementMusterEconomyActionsSprin
     runBotReckoning(G, _botPlayerIdx, reckoningCalls, mayCallAsItsViewShows);
   else
     [..._botPlayerIdx].forEach((pi, i) => {
-      runBotReckoning(theWorldsAsEachKnowsIt[i] ?? G, new Set([pi]), reckoningCalls, mayCallAsItsViewShows);
+      const itsWorld = theWorldsAsEachKnowsIt[i] ?? G;
+      // a realm whose own war without warning broke an alliance this turn asks the rule on its own world: its view,
+      // kept as the turn loaded, still counts that ally (KD-629)
+      runBotReckoning(itsWorld, new Set([pi]), reckoningCalls, itsWorld === G ? mayCallAsItsViewShows : undefined);
     });
 }
