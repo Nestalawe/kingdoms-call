@@ -1473,7 +1473,8 @@ export function botDefenderPost(G: GameState, pi: number, c: Character, covered:
   const home = botHomeId(G, pi);
   const theDefenders = THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.specialistsDefenders;
   const armed = theUnitsWithGapsOf(c).length > 0;
-  const owned = theProvincesOf(G).filter((p): p is Province => !!p && p.owner === pi && p.terrain !== 'sea');
+  // its own land from its view (B-17bq); the land type and the tax stay on the saved game (P1-23i)
+  const owned = theProvincesOf(G).filter((p): p is Province => !!p && itHolds(G, pi, p) && p.terrain !== 'sea');
   const val = (q: Province) =>
     (q.tax || 0) +
     (q.id === home ? theDefenders.theWorthOfTheCapitalToADefendersPost : 0) +
@@ -1481,7 +1482,7 @@ export function botDefenderPost(G: GameState, pi: number, c: Character, covered:
   const cover = (X: Province) => {
     let sc = 0;
     botZoneOf(G, X).forEach((q) => {
-      if (q.owner === pi && q.terrain !== 'sea' && !covered.has(q.id)) sc += val(q);
+      if (itHolds(G, pi, q) && q.terrain !== 'sea' && !covered.has(q.id)) sc += val(q); // as `owned` above
     });
     return sc;
   };
@@ -1571,8 +1572,10 @@ export function botDefenderOrders(
   ) {
     for (let i = 0; i < 6; i++) {
       const N = botNeighbourProv(G, P, i);
+      // its own land from its view (B-17bq); its own garrison is in its report, so the view would agree: not moved yet
+      // (B-17cb's pass); the land type stays on the saved game (P1-23i)
       if (
-        N?.owner !== pi ||
+        !itHolds(G, pi, N) ||
         N.terrain === 'sea' ||
         (asItsGuardReadsIt(N.garrisonArmies) ?? []).length <=
           theDefenders.theGarrisonUnitsAnOwnedNeighbourMustHoldAboveForADefenderToGatherThem
@@ -1597,7 +1600,8 @@ export function botDefenderOrders(
     const mo = botMasteryPre(G, pi, c, P, { holding: true, threat: botNearbyThreat(G, pi, c) });
     if (mo) out.push(mo);
   } // review II A7: a Tactical-7 defender lays a Feigned Retreat
-  if (here.id === P.id && P.owner === pi && L && out.length < THE_ORDERS_A_HERO_GIVES_IN_A_SEASON) {
+  // its own post from its view (B-17bq)
+  if (here.id === P.id && itHolds(G, pi, P) && L && out.length < THE_ORDERS_A_HERO_GIVES_IN_A_SEASON) {
     const toks = botFieldRecruitTokens(G, pi, c, P, L).filter((t) => !BOT_SEA_ALL.has(t.split('|')[0] ?? ''));
     const ro = botRecruitOrder(toks, null);
     if (ro) out.push(ro);
@@ -1669,7 +1673,7 @@ export function botHomeThreat(G: GameState, pi: number) {
         THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.specialistsDefenders.theHexesFromTheCapitalWithinWhichAnEnemyHostIsAHomeThreat
     )
       continue;
-    const f = botForceStrength(e.armies);
+    const f = botForceStrength(e.armies); // his companies stay on the saved game: the view gives a band (B-17bu)
     if (!best || f > best.force) best = { force: f, provId: P.id };
   }
   return best;
@@ -1694,6 +1698,7 @@ export function botHostsBesideATargetThatRideToItsDefence(
     if (!K || K.id === fromId || pins.has(K.id)) continue;
     for (const e of botVisibleCharsIn(G, pi, K)) {
       if (e.player !== owner || !theUnitsWithGapsOf(e).length) continue;
+      // a seen host's companies, their force and count, stay on the saved game: the view gives a band (B-17bu)
       force += botEffForce(G, e, undefined, pi);
       units += theUnitsWithGapsOf(e).length;
     }
@@ -1752,7 +1757,7 @@ export function botScanTargets(
         e.player !== pi &&
         botRelationRaw(G, pi, e.player) === THE_STATES_TWO_REALMS_STAND_IN.atWar
       )
-        enemyForceInN += botEffForce(G, e, undefined, pi);
+        enemyForceInN += botEffForce(G, e, undefined, pi); // his companies stay on the saved game (B-17bu)
     }
     if (enemyForceInN > maxThreat) {
       maxThreat = enemyForceInN;
@@ -1814,6 +1819,7 @@ export function botScanTargets(
         }
       }
     }
+    // the tax is the live one where the report gives a remembered province's as last seen (B-17cb)
     let score =
       (N.tax || 0) * T.taxScoreWeight -
       targetStr +
@@ -1980,6 +1986,7 @@ export function botDistantStrike(
               ? (strIn(theLand) / (plainStr * k) - 1) *
                 theMarch.theWorthOfTheShareByWhichATargetsGroundRaisesAHostsForce
               : 0;
+          // the tax is the live one where the report gives a remembered province's as last seen (B-17cb)
           const v =
             (X.tax || 0) * T.taxScoreWeight -
             tStr +
