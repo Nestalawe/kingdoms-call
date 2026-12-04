@@ -20,7 +20,6 @@ fault, for changed lines that no matrix game runs.
 
 | Id | What | Impact | Outcome | Size | Maintainer ✓ | Status | PR | Why here |
 |---|---|---|---|---|---|---|---|---|
-| B-17bm | Switched to the view: `runBotActions`, the parts of `botCastPlan` the view can answer, and `botTargetTitles`. After B-17bl | The maintainers: no game changes | The ground for the redesign | Medium | – | ⬜ | | The move, in order |
 | B-17bn | Switched to the view: `phase-one.ts` (`botPins`, `botSafeStep` and the Spring steps). After B-17bm | The maintainers: no game changes | The ground for the redesign | Medium | – | ⬜ | | The move, in order |
 | B-17bo | Switched to the view: the routing and role helpers of `strategy.ts`, the marching parts of `war.ts`, and `movement.ts`; two pull requests if too big. After B-17bn | The maintainers: no game changes | The ground for the redesign | Medium | – | ⬜ | | The move, in order |
 | B-17bp | `specialists.ts`, first half, switched to the view: hero roles, scouting, spying, theft and mage work. After B-17bo | The maintainers: no game changes | The ground for the redesign | Medium | – | ⬜ | | The move, in order |
