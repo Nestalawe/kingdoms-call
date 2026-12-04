@@ -21,7 +21,6 @@ fault, for changed lines that no matrix game runs.
 
 | Id | What | Impact | Outcome | Size | Maintainer ✓ | Status | PR | Why here |
 |---|---|---|---|---|---|---|---|---|
-| B-17bs | `missions.ts`, second half: lair raids, strikes by sea and by air, masteries, stances in a duel, picking things up (`botPickupOrder`, which the defender's gather in `specialists.ts` also asks). After B-17br | The maintainers: no game changes | The ground for the redesign | Medium | – | ⬜ | | The move, in order |
 | B-17bt | Removes the uncalled code and the turn marks that never match at planning time: KD-621, and the unreached branch of KD-620, with the unit tests that call them. Proof: tier 0, the compiler, knip. After B-17bs | The maintainers: less code to keep | The ground for the redesign | Small | – | ⬜ | | Closes the move |
 
 ## Part 2: the fixes

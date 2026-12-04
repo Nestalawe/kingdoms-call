@@ -54,3 +54,4 @@ B-17's rows from B-17au on; its first rows are in
 - B-17bp: #1010 BOT-V1: roles, scouts, spies, thieves and mages ask the view which land is their realm's
 - B-17bq: #1011 BOT-V1: the defenders ask the view which land is their realm's
 - B-17br: #1012 BOT-V1: the signature orders, rites and kit ask the view which land is their realm's
+- B-17bs: #1013 BOT-V1: the pick-ups ask the view which land is their realm's
