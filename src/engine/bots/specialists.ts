@@ -28,6 +28,7 @@ import {
   botVisibleCharsIn,
 } from './intel.ts';
 import { botIsLoadedFleet } from './war.ts';
+import { whetherTheRealmHoldsTheProvinceAsItsViewShows as itHolds } from './the-world-a-computer-realm-plans-from-kept-as-the-last-turn-ended.ts';
 import { BOT_SPECIALIST_SKILLS } from './specialist-skills.ts';
 import {
   THE_WEIGHTS_OF_THE_SEAT_IN_PLAY,
@@ -248,8 +249,9 @@ export function botSpecialistRoles(
     met = botHasMetPlayers(G, pi),
     war = botAtWar(G, pi),
     turn = G.turn || 0;
+  // its own land from its view where the turn kept the world (B-17bp); its land type stays on the saved game (P1-23i)
   const unmapped = theProvincesOf(G).filter(
-    (x) => x?.owner === pi && x.terrain !== 'sea' && (Number(x.exploredBy?.[pi]) || 0) < 100,
+    (x) => itHolds(G, pi, x) && x.terrain !== 'sea' && (Number(x.exploredBy?.[pi]) || 0) < 100,
   ).length;
   const lairs = theProvincesOf(G).reduce(
     (n, x) =>
@@ -481,7 +483,7 @@ export function botTrainOrders(
       why2 = ' with ' + best.m.name;
     }
   }
-  if (dest == null && H?.owner === pi) dest = home;
+  if (dest == null && itHolds(G, pi, H)) dest = home; // its home still its own from its view (B-17bp)
   if (dest != null && P && c.location !== dest) {
     const D = G.world.provinces[dest];
     const path =
@@ -572,6 +574,10 @@ export function botScholarOrders(G: GameState, pi: number, c: Character, pre: re
   }
   return out;
 }
+// the same answer as plain true or false, so that a "no" leaves the province's type as it was (B-17bp)
+function whetherItsViewShowsTheProvinceAsItsOwn(G: GameState, pi: number, X: Province): boolean {
+  return itHolds(G, pi, X);
+}
 // SCOUT — the nearest known land province (ours, or unowned) still short of fully mapped; walk there
 // and Explore for the rest of the year. Wild (Creature/Monster) ground is where lairs lie: +bonus.
 export function botScoutTarget(G: GameState, pi: number, c: Character, maxD: number) {
@@ -582,7 +588,9 @@ export function botScoutTarget(G: GameState, pi: number, c: Character, maxD: num
   const theMap = botMapAsKnown(G, pi);
   for (const X of theProvincesOf(G)) {
     if (!X) continue;
-    if (X.owner !== pi) {
+    // its own land from its view where the turn kept the world (B-17bp), here and in the score below
+    const itsOwn = whetherItsViewShowsTheProvinceAsItsOwn(G, pi, X);
+    if (!itsOwn) {
       if (!botKnows(G, pi, X.id)) continue;
       const bo = botBelievedOwner(G, pi, X);
       if (bo != null) continue;
@@ -597,7 +605,7 @@ export function botScoutTarget(G: GameState, pi: number, c: Character, maxD: num
     const sc =
       (100 - mapped) / theWork.theUnmappedPointsThatMakeAPointOfAScoutsTargetScore +
       wild +
-      (X.owner === pi ? theWork.theWorthOfOwnGroundToAScout : 0) -
+      (itsOwn ? theWork.theWorthOfOwnGroundToAScout : 0) -
       d * theWork.whatEachStepAwayTakesOffAScoutsTarget;
     if (!best || sc > best.sc) best = { X, d, sc };
   }
@@ -658,7 +666,7 @@ export function botCloakPre(
   if ((Number(theSkillsOf(c).illusory) || 0) < 1 || pre.length >= THE_ORDERS_A_HERO_GIVES_IN_A_SEASON - 1) return pre;
   if (pre.some((o) => o?.action === THE_HERO_ORDERS.cast_spell.key && o.target === theNameOfTheSpell('invisibility')))
     return pre;
-  if (destProv?.owner === pi) return pre;
+  if (itHolds(G, pi, destProv)) return pre; // its own land from its view (B-17bp)
   return [
     ...pre,
     { action: 'cast_spell', target: theNameOfTheSpell('invisibility'), extra: '', desc: 'Cast Invisibility' },
@@ -804,11 +812,13 @@ export function botStealTarget(G: GameState, pi: number, c: Character, maxD: num
       theItemsWithGapsOf(e).length * theTheft.theWorthOfEachItemAMarkCarriesToAThief -
       (theUnitsWithGapsOf(e).length ? theTheft.whatALeadingMarkTakesOffAThievesTarget : 0) -
       d * theTheft.whatEachStepAwayTakesOffAThievesTarget +
+      // a rival's capital stays on the saved game: the view names it only where the realm has seen it held (B-17cb)
       (theRealmsOf(G)[e.player]?.homeProvinceId === e.location ? theTheft.theWorthOfARivalCapitalAsAThievesMark : 0); // idea 7: a rival crown's capital is where the purses are
     if (!best || sc > best.sc) best = { kind: 'char', e, provId: e.location, d, sc };
   }
   for (const X of theProvincesOf(G)) {
     if (!X || X.terrain === 'sea' || !botSees(G, pi, X.id)) continue;
+    // a rival's holding and its garrison stay on the saved game: the view has no helper for another realm's land yet (B-17cb)
     if (!hostile(X.owner) || !(asItsGuardReadsIt(X.garrisonArmies) ?? []).length) continue;
     const d = X.id === from.id ? 0 : botPathLenAny(G, pi, from, X.id, maxD);
     if (d == null) continue;
@@ -857,7 +867,7 @@ export function botThiefOrders(G: GameState, pi: number, c: Character, pre: read
       if (!X || X.terrain === 'sea' || !botKnows(G, pi, X.id)) continue;
       const bo = botBelievedOwner(G, pi, X);
       if (bo == null || bo === pi || botRelationRaw(G, pi, bo) !== THE_STATES_TWO_REALMS_STAND_IN.atWar) continue;
-      const home = theRealmsOf(G)[bo]?.homeProvinceId === X.id;
+      const home = theRealmsOf(G)[bo]?.homeProvinceId === X.id; // a rival's capital stays on the saved game (B-17cb)
       const b = botBelief(G, pi, X);
       if (!home && (Number(b?.tax) || 0) < GRAND_HEIST_RICH_TAX) continue;
       const d =
@@ -1059,7 +1069,8 @@ export function botRoleWork(
               N &&
               N.terrain !== 'sea' &&
               (Number(N.exploredBy?.[pi]) || 0) < 100 &&
-              (N.owner === pi || N.owner == null),
+              // its own land from its view (B-17bp); land no realm holds stays on the saved game (B-17cb)
+              (N.owner == null || itHolds(G, pi, N)),
           )
           .sort((a, b) => (Number(a?.exploredBy?.[pi]) || 0) - (Number(b?.exploredBy?.[pi]) || 0))[0];
         if (X) {
@@ -1105,6 +1116,7 @@ export function botRoleWork(
           const b = botBelief(G, pi, X);
           const v =
             (Number(b?.tax) || 0) +
+            // a rival's capital stays on the saved game (B-17cb)
             (theRealmsOf(G)[bo]?.homeProvinceId === X.id ? theRoles.theWorthOfARivalCapitalToSabotage : 0);
           if (!best || v > best.v) best = { X, v };
         }
@@ -1238,7 +1250,7 @@ export function botMageOrders(G: GameState, pi: number, c: Character, pre: reado
         );
         if (hexes.length) {
           let pre2 = pre;
-          if (bestG.X.owner !== pi) pre2 = botCloakPre(G, pi, c, pre, bestG.X);
+          if (!itHolds(G, pi, bestG.X)) pre2 = botCloakPre(G, pi, c, pre, bestG.X); // its own land from its view (B-17bp)
           const general = bestG.e;
           const out = [...pre2, ...path.map((d) => botMoveOrder(d, 'Close on ' + general.name)), ...hexes];
           while (out.length < THE_ORDERS_A_HERO_GIVES_IN_A_SEASON) out.push({ ...prac });
@@ -1271,7 +1283,8 @@ export function botMageOrders(G: GameState, pi: number, c: Character, pre: reado
     let bestX: { readonly X: Province; readonly d: number } | null = null;
     for (const X of theProvincesOf(G)) {
       if (!X || X.id === P.id || X.terrain === 'sea' || !botKnowsGraves(G, pi, X.id)) continue;
-      if (X.owner != null && X.owner !== pi) continue;
+      // its own land from its view (B-17bp); land no realm holds stays on the saved game (B-17cb)
+      if (X.owner != null && !itHolds(G, pi, X)) continue;
       const d = botPathLenAny(G, pi, P, X.id, theMage.theProvincesAwayANecromancerGoesToBattlefieldDead);
       if (d == null || pre.length + d >= THE_ORDERS_A_HERO_GIVES_IN_A_SEASON) continue;
       if (!bestX || d < bestX.d) bestX = { X, d };
@@ -1299,7 +1312,8 @@ export function botMageOrders(G: GameState, pi: number, c: Character, pre: reado
   if ((Number(sk.white) || 0) >= 1) {
     let bestR: { readonly X: Province; readonly d: number; readonly sc: number } | null = null;
     for (const X of theProvincesOf(G)) {
-      if (X?.owner !== pi || X.terrain === 'sea') continue;
+      // its own land from its view (B-17bp), here and beside it; land type and tax stay on the saved game (P1-23i)
+      if (!itHolds(G, pi, X) || X.terrain === 'sea') continue;
       const d = X.id === P.id ? 0 : botPathLen(G, pi, P, X.id, true);
       if (
         d == null ||
@@ -1310,7 +1324,7 @@ export function botMageOrders(G: GameState, pi: number, c: Character, pre: reado
       let v = X.tax || 0;
       for (let i = 0; i < 6; i++) {
         const N = botNeighbourProv(G, X, i);
-        if (N?.owner === pi && N.terrain !== 'sea')
+        if (itHolds(G, pi, N) && N.terrain !== 'sea')
           v = Math.max(
             v,
             (X.tax || 0) + (N.tax || 0) * theMage.theShareOfAnOwnedNeighboursTaxThatAddsToAProvincesBlessingWorth,
