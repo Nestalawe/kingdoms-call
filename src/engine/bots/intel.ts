@@ -1368,8 +1368,13 @@ export function botRelationRaw(
   const kept = theRelationsAsTheTurnBegan.get(G);
   if (!kept || kept.turn !== G.turn) return now;
   if (itsOwnWarOfTheTurnIsInForce(kept, a, b)) return now;
-  // stays on the relations kept as the turn began (B-17bj): a met realm's card is left for B-17bk's review fixes to
-  // move; an unmet realm's card shows none (KD-626)
+  // a realm it has met: as its Diplomacy card shows the pair, in its view where the turn kept the world (B-17bk)
+  const view = theViewAComputerRealmPlansFrom(G, a);
+  if (view?.me._encountered.includes(b)) {
+    const relation = view.realms[b]?.relation;
+    return typeof relation === 'string' && relation ? relation : THE_STATES_TWO_REALMS_STAND_IN.neutral;
+  }
+  // one it never met stays on the relations kept as the turn began: its card shows none (KD-626)
   return theStateThePairsEntryHolds(kept.relations, a, b);
 }
 // ── PERSONAL-COMBAT PROVINCE MARKER ────
