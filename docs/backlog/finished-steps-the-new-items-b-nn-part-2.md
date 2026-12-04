@@ -47,4 +47,4 @@ B-17's rows from B-17au on; its first rows are in
 - B-17bl: #1000 BOT-V1: the ledger, the economy and the war helpers' own reads read the view
 - B-17bm: #1001 BOT-V1: the free-phase actions, the cast plan's own ground and the titles read the view
 - B-17cl: #1002 The answers of 4 December (afternoon) into their homes: the spied set's fix first, the hidden reads placed
-- B-17cm: #NNNN BOT-V1: a computer realm plans from the provinces its spies saw last turn
+- B-17cm: #1003 BOT-V1: a computer realm plans from the provinces its spies saw last turn
