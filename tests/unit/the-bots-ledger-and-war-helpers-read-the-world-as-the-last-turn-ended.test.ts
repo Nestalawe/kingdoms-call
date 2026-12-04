@@ -29,7 +29,7 @@ function stage() {
     p.tax = 3;
   });
   b.hero({ player: 0, at: b.X, king: true });
-  b.hero({ player: 0, at: b.X, units: 3 });
+  b.hero({ player: 0, at: b.X, troops: 3 });
   [1, 2].forEach((pi, k) => b.hero({ player: pi, at: b.must(b.ring2[k], 'a province'), king: true }));
   const realm = (pi: number) => b.must(b.G.players[pi], 'realm ' + String(pi));
   realm(0)['_encountered'] = [1, 2];
