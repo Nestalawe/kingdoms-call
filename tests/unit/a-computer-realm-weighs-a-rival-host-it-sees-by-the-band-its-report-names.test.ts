@@ -2,7 +2,7 @@
 // (B-17bu, R-043, a maintainer's answer of 4 December): the size band of his force, his companies themselves only on
 // its own land, in a province its spies saw last turn, or when its spies learned of him lately
 // (theCompaniesOfAHostAsTheRealmSeesThem). The estimates ask it: botEnemyChars, botEnemyDefence, botTargetDefence,
-// botDefenceNeed, botPins and the muster's triage. Each case stands a rival host of three companies in sight, once
+// botDefenceNeed, botPins and the muster's triage and evacuation. Each case stands a rival host of three companies in sight, once
 // Green and once Elite: the report names the same band for both, so each estimate gives the same answer; one that
 // differs still weighs his companies as the world holds them.
 // Level 1 (unit): the helpers and the muster called directly on the engine's modules, on the middle of a bot world
@@ -177,6 +177,32 @@ describe('a computer realm weighs a rival host it sees by the band its report na
     expect(pinned).toEqual([true, true]);
   });
 
+  test("the muster's evacuation weighs a rival host in sight beside its king by his band", () => {
+    // its host of two companies with the king (16) outweighs three Green companies weighed as they are (12), but not the
+    // four the band reckons (32): the king leaves in Spring
+    const theKingsFirstOrders = (['Green', 'Elite'] as const).map((q) => {
+      let king: Character | undefined;
+      const { G } = aRivalHostInSight(q, {
+        more: (b) => {
+          const P = b.must(b.ring1[0], 'a province beside the middle');
+          king = b.hero({ player: 0, at: P, king: true });
+          b.hero({ player: 0, at: P, troops: 2 });
+          const refuge = b.must(
+            b.nbrs(P).find((p) => p.id !== b.X.id && p.terrain !== 'sea'),
+            'a province to withdraw to',
+          );
+          b.own(refuge, 0);
+        },
+      });
+      G.turnOrders[String(king?.id)] = [null, null, null, null, null];
+      runBotPhaseOne(G, new Set([0]), 'muster');
+      const first = ((G.turnOrders[String(king?.id)] ?? [])[0] ?? {}) as { action?: string };
+      return String(first.action);
+    });
+    expect(theKingsFirstOrders[0], 'he leaves in Spring').toBe('move');
+    expect(theKingsFirstOrders[1], 'the same, Elite as Green').toBe(theKingsFirstOrders[0]);
+  });
+
   test.each([
     ['standing with its host', 'here'],
     ['standing next door', 'beside'],
@@ -187,7 +213,7 @@ describe('a computer realm weighs a rival host it sees by the band its report na
         itsEyes: where === 'beside',
         more: (b) => {
           const at = where === 'here' ? b.X : b.must(b.ring1[0], 'a province beside the middle');
-          ours = b.hero({ player: 0, at, troops: 1 });
+          ours = b.hero({ player: 0, at, troops: where === 'here' ? 2 : 1 });
           // a province of its own to withdraw to
           const refuge = b.must(
             b.nbrs(at).find((p) => p.id !== b.X.id && p.id !== at.id && p.terrain !== 'sea'),
@@ -202,7 +228,11 @@ describe('a computer realm weighs a rival host it sees by the band its report na
       const first = ((G.turnOrders[String(ours?.id)] ?? [])[0] ?? {}) as { action?: string; desc?: string };
       return `${String(first.action)} ${(first.desc ?? '').split(' ')[0] ?? ''}`;
     });
-    expect(theOrders[0], 'it withdraws from the four companies the band reckons').toBe('move Withdraw');
+    // with it, its host of two holds against the four companies the band reckons (and three Green weighed as they are),
+    // not against three Elite; next door, its host of one withdraws from the four
+    expect(theOrders[0], 'its host stays, or withdraws, as the band says').toBe(
+      where === 'here' ? 'undefined ' : 'move Withdraw',
+    );
     expect(theOrders[1], 'the same orders, Elite as Green').toBe(theOrders[0]);
   });
 });
