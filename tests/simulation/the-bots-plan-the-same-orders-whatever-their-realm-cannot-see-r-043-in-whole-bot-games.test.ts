@@ -111,6 +111,9 @@ interface AVariation {
   /** A change made to both copies first (false: nothing to stage), so the variation is the only difference. */
   stage?: (tc: Context, sees: WhatTheRealmSees) => boolean;
   apply: (tc: Context, sees: WhatTheRealmSees) => boolean;
+  /** A change the turn's own start makes (a war without warning): made after the copy's world is kept, as a real turn
+   *  keeps the world before its start acts, so the world the bots plan from doesn't hold it. */
+  asTheTurnBegins?: true;
 }
 
 /** The first hero of another realm, alive, out of sight now, whom it doesn't remember (none: undefined). */
@@ -275,7 +278,7 @@ const VARIATIONS: readonly AVariation[] = [
     },
     apply: (tc, s) => theDeclarationsOfTheOtherRealms(tc, s, true, 'treat'),
   },
-  { name: 'B-17h (4)', row: 'B-17h', at: ['plan'], apply: aWarWithoutWarningOnTheRealm },
+  { name: 'B-17h (4)', row: 'B-17h', at: ['plan'], apply: aWarWithoutWarningOnTheRealm, asTheTurnBegins: true },
   {
     name: 'B-17i (1)',
     row: 'B-17i',
@@ -441,17 +444,24 @@ describe("R-043: a bot plans the same orders whatever its realm can't see", () =
         thePlan.botRealmsPlanTheTurnConcessionsMovementMusterEconomyActionsSpringOrdersHygieneAndTheReckoning;
       const diplomacy = theDiplomacy.botDiplomacyTreatsAndWarsByAlignmentTheGrudgeAndAReckoningClaim;
       type Pass = (tc: Context) => void;
+      /** The changes made after the copy's world is kept (a variation's apply, where it belongs to the turn's start). */
+      const theChangesOfTheTurnsStart = new WeakSet<(copy: Context) => boolean>();
+      const asItsVariationMakesIt = (v: AVariation, change: (copy: Context) => boolean) => {
+        if (v.asTheTurnBegins) theChangesOfTheTurnsStart.add(change);
+        return change;
+      };
       const run = (pass: Pass, tc: Context, r: number, ...changes: ((copy: Context) => boolean)[]): string | null => {
         const copy = structuredClone(tc);
         copy._botPlayerIdx = new Set([r]);
-        for (const change of changes) if (!change(copy)) return null;
+        for (const change of changes) if (!theChangesOfTheTurnsStart.has(change) && !change(copy)) return null;
         // the copy plans from a kept world of its own: the copy, changed, as the realm's report showed it (B-17bh), so a
-        // change reaches the view its bots read
+        // change reaches the view its bots read; a change of the turn's start comes after, as in a real turn
         theKeptWorld.keepTheWorldTheComputerRealmsPlanFrom(
           copy.G as never,
           playerView,
           asEachReportWasBuilt.theWorldAsItsReportShowed(copy.G, r) as never,
         );
+        for (const change of changes) if (theChangesOfTheTurnsStart.has(change) && !change(copy)) return null;
         const was = kcRng.use(kcRngStream(SEED * 7919 + tc.G.turn * 31 + r));
         try {
           pass(copy);
@@ -533,9 +543,14 @@ describe("R-043: a bot plans the same orders whatever its realm can't see", () =
                   tc,
                   r,
                   (copy) => stage(copy, sees),
-                  (copy) => v.apply(copy, seesAfter),
+                  asItsVariationMakesIt(v, (copy) => v.apply(copy, seesAfter)),
                 )
-              : run(pass, tc, r, (copy) => v.apply(copy, sees));
+              : run(
+                  pass,
+                  tc,
+                  r,
+                  asItsVariationMakesIt(v, (copy) => v.apply(copy, sees)),
+                );
             if (again == null || before == null) continue;
             tried.set(v.name, (tried.get(v.name) ?? 0) + 1);
             if (again !== before)
