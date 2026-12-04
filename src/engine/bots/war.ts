@@ -521,7 +521,9 @@ export function botPlanAssaults(G: GameState, pi: number, chars: readonly Charac
   const T = botTuning(G, pi);
   const ASSAULT_MARGIN = T.assaultMargin; // combined edge needed (buffers the unify roll)
   const isPinnedOrNeeded = (c: Character, P: Province) => {
-    if (!(P.owner === pi && botIsValuable(G, P, pi))) {
+    // its own land from its view where the turn kept the world (B-17bo); a garrison's companies stay on the saved game,
+    // as do a seen rival host's (B-17bu)
+    if (!(itHolds(G, pi, P) && botIsValuable(G, P, pi))) {
       /* not on valuable ground */
     } else {
       // would P fall if c left?
@@ -555,7 +557,7 @@ export function botPlanAssaults(G: GameState, pi: number, chars: readonly Charac
     // needed to reinforce a threatened valuable neighbour?
     for (let i = 0; i < 6; i++) {
       const N = botNeighbourProv(G, P, i);
-      if (N?.owner === pi && botIsValuable(G, N, pi) && botDefenceNeed(G, N, pi) > 0) return true;
+      if (itHolds(G, pi, N) && botIsValuable(G, N, pi) && botDefenceNeed(G, N, pi) > 0) return true;
     }
     return false;
   };
@@ -569,6 +571,8 @@ export function botPlanAssaults(G: GameState, pi: number, chars: readonly Charac
     for (let i = 0; i < 6; i++) {
       const N = botNeighbourProv(G, P, i);
       if (!N || N.terrain === 'sea') continue;
+      // a neighbour's live holder stays on the saved game: the view gives a rival's beside only its own hero from memory
+      // (B-17cb)
       if (N.owner == null || N.owner === pi) continue;
       if (botRelationRaw(G, pi, N.owner) !== THE_STATES_TWO_REALMS_STAND_IN.atWar) continue;
       const here = byTarget[N.id] ?? [];
@@ -633,7 +637,7 @@ export function botLairDir(G: GameState, P: Province, c: Character, pi: number) 
   // generated.
   for (let i = 0; i < 6; i++) {
     const N = botNeighbourProv(G, P, i);
-    if (!N || N.terrain === 'sea' || N.owner !== pi) continue;
+    if (!N || N.terrain === 'sea' || !itHolds(G, pi, N)) continue; // its own land, from its view (B-17bo)
     if (
       botKnownFeatures(G, pi, N).some((f) => !f.cleared && !f.ritualSite && botCanBeatGuardian(c, f.monster, G, pi, f))
     )

@@ -105,6 +105,7 @@ import {
   botRaidTarget,
 } from './spellcraft.ts';
 import { theNameOfTheSpell } from './the-name-of-a-spell-by-its-slug.ts';
+import { whetherTheRealmHoldsTheProvinceAsItsViewShows as itHolds } from './the-world-a-computer-realm-plans-from-kept-as-the-last-turn-ended.ts';
 import { asItsGuardReadsIt } from '../rules-on-plain-values/a-guarded-value-read-as-it-is-and-a-skill-held-above-nothing.ts';
 import type { PhaseOrder } from '../../schemas/orders-a-realm-submits.ts';
 import type { Army, Character, GameState, Province } from '../../schemas/saved-game-state.ts';
@@ -502,7 +503,8 @@ export function runBotMovement(
       // ── MUSTER before marching: a leader raises field troops where it stands; anyone leaves a
       // single-unit garrison behind (only when the march still keeps enough hops). ──
       let recruitTypes: string[] = [];
-      if (P.owner === pi) {
+      // its own land from its view where the turn kept the world (B-17bo), here and in the steps below
+      if (itHolds(G, pi, P)) {
         if (isLeader) {
           const toks = botFieldRecruitTokens(G, pi, c, P, L);
           const ro = botRecruitOrder(toks, null);
@@ -522,7 +524,7 @@ export function runBotMovement(
       }));
       const reach = Math.min(theColumns.theMostHopsAnyHeroIsPlannedToMarchInASeason, botLandReach(G, c, recruits));
       if (
-        P.owner === pi &&
+        itHolds(G, pi, P) &&
         THE_ORDERS_A_HERO_GIVES_IN_A_SEASON - pre.length - 1 >=
           theSplits.theLeastPhasesLeftAfterAGarrisonOrderForOneToBeAdded &&
         reach >= theSplits.theLeastReachFromWhichAGarrisonOrderIsAdded
@@ -782,6 +784,7 @@ export function runBotMovement(
                   if (!N) break;
                   dest = N;
                 }
+                // a rival's holding stays on the saved game: the view gives it beside only its own hero from memory (B-17cb)
                 const inEnemy =
                   dest.owner != null &&
                   dest.owner !== pi &&
@@ -863,7 +866,7 @@ export function runBotMovement(
         if (
           !isLeader &&
           !c.isKing &&
-          P.owner === pi &&
+          itHolds(G, pi, P) &&
           botAtWar(G, pi) &&
           hp >= mhp * theUnarmed.theShareOfHisMostHitPointsFromWhichAFighterRunsDownAnUnarmedRival &&
           (Number(theSkillsOf(c).melee) >=
@@ -942,12 +945,12 @@ export function runBotMovement(
             return;
           }
         }
-        if (!isLeader && P.owner === pi && (leaderAt(c.location) || !theArmyTypesOf(P).length)) {
+        if (!isLeader && itHolds(G, pi, P) && (leaderAt(c.location) || !theArmyTypesOf(P).length)) {
           // Find the nearest owned land province with recruitable units and no other friendly
           // character.
           let bestM: { x: Province; sc: number; d: number } | null = null;
           for (const x of theProvincesOf(G)) {
-            if (x?.owner !== pi || x.terrain === 'sea' || x.id === P.id || !theArmyTypesOf(x).length) continue;
+            if (!itHolds(G, pi, x) || x.terrain === 'sea' || x.id === P.id || !theArmyTypesOf(x).length) continue;
             if (all.some((o) => o.id !== c.id && o.location === x.id)) continue;
             const d = botPathLen(G, pi, P, x.id, true);
             if (d == null || d > theSplits.theMostHopsAnUnarmedHeroSearchesForAProvinceToMusterIn) continue;
@@ -1012,7 +1015,7 @@ export function runBotMovement(
       const { best, reinforce, maxThreat, threatDir } = scan;
       // DEFENCE: don't abandon a threatened capital or Rich province if it would fall the moment we leave
       // and our move isn't the counter-attack that destroys that very force.
-      if (P.owner === pi && botIsValuable(G, P, pi) && maxThreat > 0) {
+      if (itHolds(G, pi, P) && botIsValuable(G, P, pi) && maxThreat > 0) {
         let remaining = 0;
         theHeroesStandingIn(P).forEach((id) => {
           if (id === c.id) return;
@@ -1224,7 +1227,7 @@ export function runBotMovement(
       // first
       // (one phase) when the chosen move is land→land. They are picked up again if a naval move is chosen later.
       const shedFleet = () => {
-        if (P.terrain === 'sea' || P.owner !== pi) return false;
+        if (P.terrain === 'sea' || !itHolds(G, pi, P)) return false;
         const hulls = theUnitsWithGapsOf(c).filter((a): a is Army => a != null && BOT_SEA_ALL.has(a.type));
         if (!hulls.length || hulls.length === theUnitsWithGapsOf(c).length) return false;
         pre.push({
@@ -1459,13 +1462,13 @@ export function runBotMovement(
       // troops (a coastal port first when the realm has an admiral to carry him) and musters there. ──
       if (
         isLeader &&
-        !(P.owner === pi && theArmyTypesOf(P).some((t) => t && !/garrison/i.test(t) && !BOT_NAVAL_TYPES.has(t)))
+        !(itHolds(G, pi, P) && theArmyTypesOf(P).some((t) => t && !/garrison/i.test(t) && !BOT_NAVAL_TYPES.has(t)))
       ) {
         const hasAdm = all.some((o) => o._botRole === 'admiral');
         let bestM: { x: Province; sc: number; d: number } | null = null;
         for (const x of theProvincesOf(G)) {
           if (
-            x?.owner !== pi ||
+            !itHolds(G, pi, x) ||
             x.terrain === 'sea' ||
             x.id === P.id ||
             !theArmyTypesOf(x).some((t) => t && !/garrison/i.test(t) && !BOT_NAVAL_TYPES.has(t))
