@@ -21,7 +21,6 @@ fault, for changed lines that no matrix game runs.
 
 | Id | What | Impact | Outcome | Size | Maintainer ✓ | Status | PR | Why here |
 |---|---|---|---|---|---|---|---|---|
-| B-17bo | Switched to the view: the routing and role helpers of `strategy.ts`, the marching parts of `war.ts`, and `movement.ts`; two pull requests if too big. After B-17bn. In progress: `war.ts`'s and `movement.ts`'s own-land checks moved; left: unit cases for them, and `strategy.ts`'s own-land checks, held back by KD-630 | The maintainers: no game changes | The ground for the redesign | Medium | – | ⬜ | | The move, in order |
 | B-17bp | `specialists.ts`, first half, switched to the view: hero roles, scouting, spying, theft and mage work. After B-17bo | The maintainers: no game changes | The ground for the redesign | Medium | – | ⬜ | | The move, in order |
 | B-17bq | `specialists.ts`, second half: defence, strikes, scanning, hops along a chain, and the long-range strike. After B-17bp | The maintainers: no game changes | The ground for the redesign | Medium | – | ⬜ | | The move, in order |
 | B-17br | `missions.ts`, first half, switched to the view: each alignment's own orders, items, consecrating, rites, infiltrating. After B-17bq | The maintainers: no game changes | The ground for the redesign | Medium | – | ⬜ | | The move, in order |

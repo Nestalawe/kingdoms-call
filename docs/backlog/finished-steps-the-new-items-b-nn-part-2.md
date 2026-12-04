@@ -50,3 +50,4 @@ B-17's rows from B-17au on; its first rows are in
 - B-17cm: #1003 BOT-V1: a computer realm plans from the provinces its spies saw last turn
 - B-17cn: #1005 BOT-V1: the hero gates read the view
 - B-17bn: #1006 BOT-V1: the muster and Spring's orders ask the view which land is their realm's
+- B-17bo: #1009 BOT-V1: movement's routes, roles and wars read the view
