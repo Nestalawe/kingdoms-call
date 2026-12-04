@@ -326,7 +326,8 @@ export function botProvUndefended(G: GameState, prov: Province | null | undefine
     const b = botBelief(G, pi, prov);
     return !!b && (b.tax || 0) < theInfiltration.theTaxBelowWhichUnownedGroundCountsAsEmpty && b.owner == null; // only poor, unowned ground is ASSUMED empty
   }
-  // a seen province's garrison, guards and hosts stay on the saved game: the view gives a band (B-17bu)
+  // a seen province's garrison, guards and hosts stay on the saved game, where the view gives bands (the hosts B-17bv,
+  // the guards B-17bx; no row names this check's garrison yet)
   if ((asItsGuardReadsIt(prov.garrisonArmies) ?? []).length > 0) return false;
   if ((asItsGuardReadsIt(prov.neutralDefenders) ?? []).length > 0 || (asItsGuardReadsIt(prov.npcArmies) ?? 0) > 0)
     return false;
@@ -446,7 +447,7 @@ export function botConsecrateTarget(G: GameState, pi: number, c: Character, maxD
     if (X.terrain === 'sea' && X.id !== P.id) continue;
     const d = X.id === P.id ? 0 : botPathLen(G, pi, P, X.id, false);
     if (d == null || d > maxD) continue;
-    const sc = // the tax stays on the saved game (P1-23i)
+    const sc = // its own land's tax: in its report, so the view would agree; not moved in this row
       (X.tax || 0) * theInfiltration.theWorthOfEachPointOfTaxToAConsecrationTarget -
       d * theInfiltration.whatEachStepAwayTakesOffAConsecrationTarget;
     if (!best || sc > best.sc) best = { X, d, sc };
@@ -477,7 +478,8 @@ export function botSignaturePre(
     if (!c.isKing || sig.cta) return null;
     let best: { readonly X: Province; readonly sc: number } | null = null;
     for (const X of theProvincesOf(G)) {
-      // its own land from its view (B-17br); the land type, race, tax and its own garrison stay on the saved game (P1-23i)
+      // its own land from its view (B-17br); the land type stays on the saved game (P1-23i); its own land's race, tax and
+      // garrison are in its report, so the view would agree: not moved in this row
       if (!itHolds(G, pi, X) || X.terrain === 'sea') continue;
       if (isTheRaceTheWildsOrOneOfItsSubRaces(asItsGuardReadsIt(X.race))) continue; // the engine falls back to GARRISON_BY_RACE_CTA
       // the bots' choice within the rule (the engine's Call to Arms sets no tax limit): rich land and the capital only
@@ -599,7 +601,7 @@ export function botRitePre(
   if (P._riteTurn === G.turn) return null; // a mark of the turn being played, never set when the bots plan (B-17bt)
   const features: readonly (ProvinceFeature | null | undefined)[] = asItsGuardReadsIt(P.features) ?? [];
   // its own ground from its view (B-17br); the wild kinds where he stands are in sight, so the view would agree: not
-  // moved yet (B-17cb's pass)
+  // moved in this row
   const site = features.find((f) => f?.ritualSite && (featDiscovered(f, pi) || itHolds(G, pi, P)));
   if (!site) return null;
   const units: readonly (AUnitWithItsTurnsMarks | null | undefined)[] = theUnitsWithGapsOf(c);
@@ -691,8 +693,8 @@ export function botItemPre(G: GameState, pi: number, c: Character, roles: ABotRe
       if (x?.alive && x.player === pi) units += theUnitsWithGapsOf(x).length;
     });
     theProvincesOf(G).forEach((p) => {
-      // its own land from its view (B-17br); its own garrison is in its report, so the view would agree: not moved yet
-      // (B-17cb's pass)
+      // its own land from its view (B-17br); its own garrison is in its report, so the view would agree: not moved in
+      // this row
       if (itHolds(G, pi, p)) units += (asItsGuardReadsIt(p.garrisonArmies) ?? []).length;
     });
     if (units >= theResearchAndKit.theUnitsTheRealmMustHoldForThePhilosophersStoneToBeUsed)
