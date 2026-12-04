@@ -17,6 +17,7 @@ import {
   botFlyerPorts,
   botGarrisonTarget,
   botHomeId,
+  botRoles,
   botSeaWorthTaking,
   botUnderAttack,
 } from '../../src/engine/bots/strategy.ts';
@@ -145,5 +146,24 @@ describe("the route and role helpers read a computer realm's own land from the w
     const G = keptThen(b);
     b.own(b.must(G.world.provinces[sea.id], 'the sea'), null); // after the last turn ended: the sea lost
     expect(botSeaWorthTaking(G, 0), 'worth taking').toBe(false);
+  });
+
+  test('a small court wants no admiral while its view shows land of its own on an open border', () => {
+    const { b, beside } = stage();
+    b.X['armyTypes'] = [theFirst(BOT_CARRIER_TYPES)];
+    b.must(
+      b.ring1.find((p) => p !== beside),
+      'a province beside the middle',
+    ).terrain = 'sea';
+    b.hero({ player: 0, at: b.X, troops: 3, skills: { melee: 3, tactical: 4, march: 2, naval: 0, spy: 0 } });
+    b.hero({ player: 0, at: b.X, skills: { melee: 1, tactical: 0, march: 0, naval: 3, spy: 0 } });
+    b.hero({ player: 0, at: b.X, skills: { melee: 1, tactical: 0, march: 0, naval: 2, spy: 0 } });
+    const G = keptThen(b);
+    allItsLandLost(b, G);
+    botRoles(G, 0);
+    expect(
+      G.characters.filter((c) => c._botRole === 'admiral').map((c) => c.id),
+      'no admiral',
+    ).toEqual([]);
   });
 });
