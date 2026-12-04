@@ -1,5 +1,8 @@
 import { invisibilityWouldHideTheHeroNow } from '../rules-on-plain-values/whether-a-heros-invisibility-hides-him-now.ts';
-import { theViewAComputerRealmPlansFrom } from './the-world-a-computer-realm-plans-from-kept-as-the-last-turn-ended.ts';
+import {
+  theViewAComputerRealmPlansFrom,
+  whetherTheRealmHoldsTheProvinceAsItsViewShows as itHolds,
+} from './the-world-a-computer-realm-plans-from-kept-as-the-last-turn-ended.ts';
 import { THE_STATES_TWO_REALMS_STAND_IN } from '../../content/the-relations-between-two-realms-the-three-states-a-pair-stands-in-and-the-treat-declaration.ts';
 import { THE_HERO_ORDERS } from '../../content/the-hero-orders-their-keys-the-names-the-turn-reads-them-by-and-their-tiers.ts';
 import {
@@ -323,6 +326,7 @@ export function botProvUndefended(G: GameState, prov: Province | null | undefine
     const b = botBelief(G, pi, prov);
     return !!b && (b.tax || 0) < theInfiltration.theTaxBelowWhichUnownedGroundCountsAsEmpty && b.owner == null; // only poor, unowned ground is ASSUMED empty
   }
+  // a seen province's garrison, guards and hosts stay on the saved game: the view gives a band (B-17bu)
   if ((asItsGuardReadsIt(prov.garrisonArmies) ?? []).length > 0) return false;
   if ((asItsGuardReadsIt(prov.neutralDefenders) ?? []).length > 0 || (asItsGuardReadsIt(prov.npcArmies) ?? 0) > 0)
     return false;
@@ -339,6 +343,7 @@ export function botInfiltrateTarget(G: GameState, pi: number, c: Character, scho
   // (_graveIntel — filled only by a necromancer standing on the ground or a Control Undead scan), not
   // from prov.battleGraves, so a bot can no longer smell every corpse in the world.
   const gravesKnown = (X: Province) => botKnowsGraves(G, pi, X.id);
+  // the graves of a province in sight stay on the saved game: the view gives none (B-17bz)
   const graveCount = (X: Province) =>
     botSees(G, pi, X.id)
       ? (asItsGuardReadsIt(X.battleGraves) ?? []).length
@@ -418,7 +423,7 @@ export function botConsecrateOK(G: GameState, pi: number, c: Character, X: Provi
   return (
     whyAKingMayNotConsecrateAProvince({
       theProvinceId: X.id,
-      itIsHisRealms: X.owner === pi,
+      itIsHisRealms: itHolds(G, pi, X), // his realm's ground from its view (B-17br)
       theHomeMarches: () => {
         const theHomeId = homeProvinceIdFor(G, pi);
         const theHome = theHomeId != null ? G.world.provinces[theHomeId] : null;
@@ -441,7 +446,7 @@ export function botConsecrateTarget(G: GameState, pi: number, c: Character, maxD
     if (X.terrain === 'sea' && X.id !== P.id) continue;
     const d = X.id === P.id ? 0 : botPathLen(G, pi, P, X.id, false);
     if (d == null || d > maxD) continue;
-    const sc =
+    const sc = // the tax stays on the saved game (P1-23i)
       (X.tax || 0) * theInfiltration.theWorthOfEachPointOfTaxToAConsecrationTarget -
       d * theInfiltration.whatEachStepAwayTakesOffAConsecrationTarget;
     if (!best || sc > best.sc) best = { X, d, sc };
@@ -472,7 +477,8 @@ export function botSignaturePre(
     if (!c.isKing || sig.cta) return null;
     let best: { readonly X: Province; readonly sc: number } | null = null;
     for (const X of theProvincesOf(G)) {
-      if (X?.owner !== pi || X.terrain === 'sea') continue;
+      // its own land from its view (B-17br); the land type, race, tax and its own garrison stay on the saved game (P1-23i)
+      if (!itHolds(G, pi, X) || X.terrain === 'sea') continue;
       if (isTheRaceTheWildsOrOneOfItsSubRaces(asItsGuardReadsIt(X.race))) continue; // the engine falls back to GARRISON_BY_RACE_CTA
       // the bots' choice within the rule (the engine's Call to Arms sets no tax limit): rich land and the capital only
       if (
@@ -501,6 +507,7 @@ export function botSignaturePre(
   // Druidic and Evil: no signature order since 2026-10-12 (Toby item 22: Awaken the Wild and Call from the Pit removed).
   if (aRealmOfThisCreedMayGiveTheAlignmentOrder(THE_ALIGNMENT_ORDERS['harvest-the-field'], pl.alignment)) {
     // HARVEST THE FIELD: raise a grave at the corpse-carters' price (a necromancer keeps it)
+    // the graves where he stands stay on the saved game: the view gives none (B-17bz)
     if ((Number(sk.necromancy) || 0) < 1 || !botSees(G, pi, P.id) || !(asItsGuardReadsIt(P.battleGraves) ?? []).length)
       return null;
     const thePrice = theCorpseCartersPriceForARealm(pl); // the order's price: its row's, less Corpse-Carters' cut
@@ -526,6 +533,7 @@ export function botSignaturePre(
         if (!(h?.alive && h.player === null && !h._isNeutralGuard && !h._justDefeated && !hired.has(h.id))) continue;
         if (h.location === c.location) continue; // a plain Hire does that
         const X = G.world.provinces[h.location];
+        // the Broker's hire stays on the saved game: wanderers out of sight, and their whole skills (B-17by)
         if (!X || !(X.owner === pi || (asItsGuardReadsIt(X.visitedBy) ?? []).includes(pi))) continue; // the engine's own Broker visibility
         const w = heroHireWage(pl.alignment, h.alignment, doARealmsDiscoveriesWaiveTheHiringBan(pl), h);
         if (w == null || L.budget < w) continue;
@@ -588,9 +596,11 @@ export function botRitePre(
     !fightAhead
   )
     return null;
-  if (P._riteTurn === G.turn) return null;
+  if (P._riteTurn === G.turn) return null; // a mark of the turn being played, never set when the bots plan (B-17bt)
   const features: readonly (ProvinceFeature | null | undefined)[] = asItsGuardReadsIt(P.features) ?? [];
-  const site = features.find((f) => f?.ritualSite && (featDiscovered(f, pi) || P.owner === pi));
+  // its own ground from its view (B-17br); the wild kinds where he stands are in sight, so the view would agree: not
+  // moved yet (B-17cb's pass)
+  const site = features.find((f) => f?.ritualSite && (featDiscovered(f, pi) || itHolds(G, pi, P)));
   if (!site) return null;
   const units: readonly (AUnitWithItsTurnsMarks | null | undefined)[] = theUnitsWithGapsOf(c);
   const army = units.filter((a) => a && !a._temporary && a._wildHuntUntilTurn == null && !a._isSkeletal);
@@ -681,7 +691,9 @@ export function botItemPre(G: GameState, pi: number, c: Character, roles: ABotRe
       if (x?.alive && x.player === pi) units += theUnitsWithGapsOf(x).length;
     });
     theProvincesOf(G).forEach((p) => {
-      if (p?.owner === pi) units += (asItsGuardReadsIt(p.garrisonArmies) ?? []).length;
+      // its own land from its view (B-17br); its own garrison is in its report, so the view would agree: not moved yet
+      // (B-17cb's pass)
+      if (itHolds(G, pi, p)) units += (asItsGuardReadsIt(p.garrisonArmies) ?? []).length;
     });
     if (units >= theResearchAndKit.theUnitsTheRealmMustHoldForThePhilosophersStoneToBeUsed)
       return {
