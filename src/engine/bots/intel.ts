@@ -1324,7 +1324,7 @@ function itsOwnWarOfTheTurnIsInForce(
 }
 /** Whether realm `pi` has a war of its own declared this turn already in force (its creed wars without warning), as the
  *  turn's start kept the declarations. */
-function theRealmHasAWarOfItsOwnInForceThisTurn(G: GameState, pi: number) {
+function theRealmHasAWarOfItsOwnInForceThisTurn(G: object & { readonly turn: number }, pi: number) {
   const kept = theRelationsAsTheTurnBegan.get(G);
   if (kept?.turn !== G.turn) return false;
   return Object.keys(kept.declarationsOfTheTurn[pi] ?? {}).some((b) =>
