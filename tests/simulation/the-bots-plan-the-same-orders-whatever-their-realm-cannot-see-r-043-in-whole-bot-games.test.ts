@@ -8,7 +8,7 @@
 // report would read it, its spies' work (the provinces they saw, the hero its Clairvoyance watched) as the report showed
 // it, by the helper in tests/lib/the-world-as-a-realms-report-was-built-from-its-spies-and-clairvoyance.ts). The view is
 // read without the turn's lines (playerView's third argument), so a province the report shows only through them counts
-// as out of view: stricter than R-043, never looser (KD-579). Out of sight now: a province none of its sight rules shows
+// as out of view, as R-043 says. Out of sight now: a province none of its sight rules shows
 // now (it may remember it), and a hero of another realm standing there whom it neither sees nor remembers.
 // The passes covered: the bots' diplomacy (called once a turn, before the phases), then every pass of the plan in its
 // order (the concessions, the movement, the muster, the economy, the actions, Spring's orders, the order hygiene and
