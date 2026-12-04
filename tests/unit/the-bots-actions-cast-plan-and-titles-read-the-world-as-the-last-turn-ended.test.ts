@@ -51,6 +51,20 @@ function itLosesItsLand(b: ReturnType<typeof aBotBoard>, G: ReturnType<typeof ke
     });
 }
 
+/** Whether a hero's orders this turn explore. */
+function explores(G: ReturnType<typeof keptThen>, id: number) {
+  return (G.turnOrders[String(id)] ?? []).some(
+    (o: unknown) => typeof o === 'object' && o !== null && 'action' in o && o.action === 'explore',
+  );
+}
+
+/** A hero as the saved game holds him. */
+function asSaved(G: ReturnType<typeof keptThen>, id: number) {
+  const c = G.characters.find((x) => x.id === id);
+  if (!c) throw new Error('no hero ' + String(id));
+  return c;
+}
+
 describe("a computer realm's actions, cast plan and titles read the world as the last turn ended", () => {
   test('a hero standing still explores the province under him while its view shows it as its own', () => {
     const b = stage();
@@ -59,7 +73,7 @@ describe("a computer realm's actions, cast plan and titles read the world as the
     // after the last turn ended: the province under him taken by realm 1
     b.own(b.must(G.world.provinces[b.X.id], 'the middle province'), 1);
     runBotActions(G, new Set([0]));
-    expect(G.turnOrders?.[hero.id]?.some((o) => o?.action === 'explore')).toBe(true);
+    expect(explores(G, hero.id)).toBe(true);
   });
 
   test('a hero standing still explores the province under him while its view shows it not yet wholly explored', () => {
@@ -70,7 +84,7 @@ describe("a computer realm's actions, cast plan and titles read the world as the
     const X = b.must(G.world.provinces[b.X.id], 'the middle province');
     X.exploredBy = { ...X.exploredBy, 0: 100 };
     runBotActions(G, new Set([0]));
-    expect(G.turnOrders?.[hero.id]?.some((o) => o?.action === 'explore')).toBe(true);
+    expect(explores(G, hero.id)).toBe(true);
   });
 
   test('a priest blesses the richest province its view shows as its own', () => {
@@ -78,7 +92,7 @@ describe("a computer realm's actions, cast plan and titles read the world as the
     const priest = b.hero({ player: 0, at: b.X, skills: { white: 1 } });
     const G = keptThen(b);
     itLosesItsLand(b, G);
-    const plan = botCastPlan(G, 0, priest, G.world.provinces[b.X.id], { max: 4 });
+    const plan = botCastPlan(G, 0, asSaved(G, priest.id), G.world.provinces[b.X.id], { max: 4 });
     expect(plan.map((o) => o.extra)).toContain(String(b.X.id));
   });
 
@@ -87,7 +101,7 @@ describe("a computer realm's actions, cast plan and titles read the world as the
     const mage = b.hero({ player: 0, at: b.X, skills: { illusory: 1 } });
     const G = keptThen(b);
     itLosesItsLand(b, G);
-    const plan = botCastPlan(G, 0, mage, G.world.provinces[b.X.id], { max: 4, threat: true });
+    const plan = botCastPlan(G, 0, asSaved(G, mage.id), G.world.provinces[b.X.id], { max: 4, threat: true });
     expect(plan.map((o) => o.extra)).toContain(String(b.X.id));
   });
 
@@ -104,7 +118,7 @@ describe("a computer realm's actions, cast plan and titles read the world as the
       // after the last turn ended: the rival's hero far ahead in every skill
       if (raise) {
         const him = b.must(
-          G.characters.find((c) => c?.id === rival.id),
+          G.characters.find((c) => c.id === rival.id),
           'the rival hero',
         );
         him.skills = { melee: 60, tactical: 60, archery: 60, march: 60 };
@@ -114,5 +128,23 @@ describe("a computer realm's actions, cast plan and titles read the world as the
     const before = chased(false);
     expect(before.length).toBeGreaterThan(0);
     expect(chased(true)).toEqual(before);
+  });
+
+  test('the standings stay hidden while its view shows them hidden', () => {
+    const chased = (over: boolean) => {
+      const b = stage();
+      b.G.turn = 2;
+      b.hero({ player: 0, at: b.X, skills: { melee: 5, tactical: 5, archery: 5, march: 5 } });
+      b.hero({
+        player: 1,
+        at: b.must(b.ring2[2], 'a province'),
+        skills: { melee: 6, tactical: 6, archery: 6, march: 6 },
+      });
+      const G = keptThen(b);
+      // after the last turn ended: the game over, which makes the standings public
+      if (over) G.gameOver = { winner: null, turn: 2, standings: [], _announced: false };
+      return botTargetTitles(G, 0);
+    };
+    expect(chased(true)).toEqual(chased(false));
   });
 });
