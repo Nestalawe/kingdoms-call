@@ -19,9 +19,8 @@ switches a read to the view only when both give one answer; any other read is le
 the row that fixes it, and a row whose games differ stops. Proof: tier 0, plus tier 1 unit cases, red on a planted
 fault, for changed lines that no matrix game runs.
 
-| Id | What | Impact | Outcome | Size | Maintainer ✓ | Status | PR | Why here |
-|---|---|---|---|---|---|---|---|---|
-| B-17bt | Removes the uncalled code and the turn marks that never match at planning time: KD-621, and the unreached branch of KD-620, with the unit tests that call them. Proof: tier 0, the compiler, knip. After B-17bs | The maintainers: less code to keep | The ground for the redesign | Small | – | ⬜ | | Closes the move |
+Every row of the move is built: each is in [the finished list](finished-steps-the-new-items-b-nn-part-2.md), B-17bt
+last.
 
 ## Part 2: the fixes
 

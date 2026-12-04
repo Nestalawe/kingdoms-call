@@ -55,3 +55,4 @@ B-17's rows from B-17au on; its first rows are in
 - B-17bq: #1011 BOT-V1: the defenders ask the view which land is their realm's
 - B-17br: #1012 BOT-V1: the signature orders, rites and kit ask the view which land is their realm's
 - B-17bs: #1013 BOT-V1: the pick-ups ask the view which land is their realm's
+- B-17bt: #1014 BOT-V1: the bots lose their uncalled code and the checks on marks no plan can meet
