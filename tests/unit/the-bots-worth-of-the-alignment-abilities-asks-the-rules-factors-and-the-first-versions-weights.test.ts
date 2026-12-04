@@ -127,7 +127,9 @@ describe("Righteous Defence in the bots' estimates: as both battles count it, on
 describe("Righteous Defence in the bots' Spring pass: a Good bot's garrison on its own province counts it when its hero weighs falling back", () => {
   /** Realm 0, Human and of the alignment given, holds the middle province (tax 1, not its home), its home farther out
    *  and a province beside it to fall back to; its hero stands in the middle province with one company of Men-at-Arms
-   *  beside a garrison of six. Realm 1's host of twelve companies (at war) stands next door, in a province of realm 0's (so in its sight). Weighed without Righteous
+   *  beside a garrison of six. Realm 1's host of twelve companies (at war) stands next door, in a province of realm 0's
+   *  that its spies saw last turn (so in its sight, his companies shown: on its own land alone it would count them as
+   *  companies it can't make out, B-17bu). Weighed without Righteous
    *  Defence, the hero and the garrison stand at 0.48 of the host, below the 0.5 at which a host no flood pins flees;
    *  with it, at 0.52. Returns the hero's first order after the Spring pass (runBotPhaseOne, muster). */
   const theHerosFirstOrder = (alignment: string) => {
@@ -153,6 +155,7 @@ describe("Righteous Defence in the bots' Spring pass: a Good bot's garrison on i
     const next = b.must(b.ring1[0], 'neighbour');
     b.own(next, 0);
     b.hero({ player: 1, at: next, troops: 12 });
+    me['_spiedProvincesLastTurn'] = [next.id];
     b.G.turnOrders[String(hero.id)] = [null, null, null, null, null];
     runBotPhaseOne(b.state(), new Set([0]), 'muster');
     const first: unknown = (b.G.turnOrders[String(hero.id)] ?? [])[0];

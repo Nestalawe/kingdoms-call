@@ -100,7 +100,7 @@ interface WhatTheRealmSees {
   heroesItSeesNow: ReadonlySet<number>;
   /** The heroes it sees or remembers. */
   heroesItKnows: ReadonlySet<number>;
-  /** The provinces where its report shows a host's companies: those it holds, and those its spies saw last turn. */
+  /** The provinces where its report shows a host's companies: those its spies saw last turn. */
   provincesWhereItsReportShowsAHostsCompanies: ReadonlySet<number>;
 }
 
@@ -233,8 +233,9 @@ const VARIATIONS: readonly AVariation[] = [
     },
   },
   {
-    // a host it sees where its report names only the size of his force (not on its land, nor where its spies were, nor
-    // a hero they learnt of): his companies, as many as they were, each made Elite (Green where Elite) (B-17bu)
+    // a host it sees where its report names only the size of his force, or on its own land only their number (not where
+    // its spies were, nor a hero they learnt of): his companies, as many as they were, each made Elite (Green where
+    // Elite) (B-17bu)
     name: 'the companies of a host it sees by his band alone, each of another quality',
     at: ['plan'],
     apply: ({ G }, s) => {
@@ -620,7 +621,7 @@ describe("R-043: a bot plans the same orders whatever its realm can't see", () =
           heroesItSeesNow: now,
           heroesItKnows: known,
           provincesWhereItsReportShowsAHostsCompanies: new Set(
-            v.provinces.filter((p) => p.seen.owned || p.seen.spied).map((p) => p.id),
+            v.provinces.filter((p) => p.seen.spied).map((p) => p.id),
           ),
         };
       };
