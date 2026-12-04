@@ -818,7 +818,7 @@ export function botStealTarget(G: GameState, pi: number, c: Character, maxD: num
   }
   for (const X of theProvincesOf(G)) {
     if (!X || X.terrain === 'sea' || !botSees(G, pi, X.id)) continue;
-    // a rival's holding and its garrison stay on the saved game: the view has no helper for another realm's land yet (B-17cb)
+    // in sight, so the view would agree: the holder and garrison are not moved yet (B-17cb's pass over other realms' land)
     if (!hostile(X.owner) || !(asItsGuardReadsIt(X.garrisonArmies) ?? []).length) continue;
     const d = X.id === from.id ? 0 : botPathLenAny(G, pi, from, X.id, maxD);
     if (d == null) continue;
@@ -1069,7 +1069,7 @@ export function botRoleWork(
               N &&
               N.terrain !== 'sea' &&
               (Number(N.exploredBy?.[pi]) || 0) < 100 &&
-              // its own land from its view (B-17bp); land no realm holds stays on the saved game (B-17cb)
+              // its own land from its view (B-17bp); land no realm holds, beside him and in sight, not moved yet (B-17cb's pass)
               (N.owner == null || itHolds(G, pi, N)),
           )
           .sort((a, b) => (Number(a?.exploredBy?.[pi]) || 0) - (Number(b?.exploredBy?.[pi]) || 0))[0];
