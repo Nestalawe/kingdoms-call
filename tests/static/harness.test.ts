@@ -145,6 +145,7 @@ import {
 import { LEVELS } from '../setup/the-test-levels.mts';
 import { ALLOWANCE_MS, timeLimitForPropertyRuns, timeLimitForTheWork } from '../lib/time-limits.ts';
 import { THE_COVERAGE_RUNS_CEILING_MS } from '../lib/the-coverage-runs-ceiling.mts';
+import { theLintConfigEslintGivesAFile } from '../lib/the-lint-config-eslint-gives-a-file.ts';
 
 const ROOT = path.resolve(import.meta.dirname, '..', '..');
 const read = (f: string) => fs.readFileSync(path.join(ROOT, f), 'utf8');
@@ -253,7 +254,7 @@ describe('the lint rules', () => {
     '%s gets the strict and stylistic type-aware rules, each an error, only the one they disagree on off',
     async (file) => {
       expect(await eslint.isPathIgnored(path.join(ROOT, file))).toBe(false);
-      const rules = ((await eslint.calculateConfigForFile(path.join(ROOT, file))) as Linter.Config).rules ?? {};
+      const rules = (await theLintConfigEslintGivesAFile(eslint, path.join(ROOT, file))).rules ?? {};
       expect(notAtError(expected, rules)).toEqual([DISAGREE]);
       expect(level(rules[DISAGREE])).toBe(0);
       expect(level(rules['@typescript-eslint/no-non-null-assertion'])).toBe(2);
@@ -268,9 +269,9 @@ describe('the lint rules', () => {
   const PAGE_FILES = ['src/ui/gm/turn-shell.ts', 'src/ui/player/map.ts', 'src/ui/gm/hall-of-fame.ts'];
   test.for([...ENGINE_FILES, ...PAGE_FILES])('%s gets no-undef, as a module', async (file) => {
     expect(await eslint.isPathIgnored(path.join(ROOT, file))).toBe(false);
-    const config = (await eslint.calculateConfigForFile(path.join(ROOT, file))) as Linter.Config;
+    const config = await theLintConfigEslintGivesAFile(eslint, path.join(ROOT, file));
     expect(level(config.rules?.['no-undef'])).toBe(2);
-    const options = (config.languageOptions ?? {}) as { sourceType?: string; globals?: Record<string, unknown> };
+    const options = config.languageOptions as { sourceType?: string; globals?: Record<string, unknown> };
     expect(options.sourceType).toBe('module');
     const globals = options.globals ?? {};
     const known = (name: string) => name in globals && globals[name] !== 'off';
@@ -348,7 +349,7 @@ describe('the lint rules', () => {
       const wrong: string[] = [];
       for (const file of [...srcFiles, 'src/ui/gm/planted-new-file.ts']) {
         expect(await eslint.isPathIgnored(path.join(ROOT, file)), file).toBe(false);
-        const config = (await eslint.calculateConfigForFile(path.join(ROOT, file))) as Linter.Config;
+        const config = await theLintConfigEslintGivesAFile(eslint, path.join(ROOT, file));
         const rules = config.rules ?? {};
         // globals.d.ts may write `declare var` (TypeScript's form for a global: eslint.config.js); the generated
         // database types keep the generator's forms (eslint.config.js: three style rules off there, plan P1-17c)
@@ -438,7 +439,7 @@ describe('the lint rules', () => {
     async () => {
       const wrong: string[] = [];
       for (const file of srcFiles) {
-        const rules = ((await eslint.calculateConfigForFile(path.join(ROOT, file))) as Linter.Config).rules ?? {};
+        const rules = (await theLintConfigEslintGivesAFile(eslint, path.join(ROOT, file))).rules ?? {};
         const names = restrictedNames(rules['no-restricted-globals']);
         const except = PURITY_EXCEPTIONS[file];
         const expected = PURE_FOLDERS.test(file)
@@ -474,7 +475,7 @@ describe('the lint rules', () => {
       const wrong: string[] = [];
       for (const file of [...srcFiles, ...publicScripts]) {
         expect(await eslint.isPathIgnored(path.join(ROOT, file)), file).toBe(false);
-        const rules = ((await eslint.calculateConfigForFile(path.join(ROOT, file))) as Linter.Config).rules ?? {};
+        const rules = (await theLintConfigEslintGivesAFile(eslint, path.join(ROOT, file))).rules ?? {};
         const dice = file !== 'src/engine/rng.ts';
         if ((level(rules['no-restricted-properties']) === 2) !== dice) wrong.push(`${file}: no-restricted-properties`);
         if ((level(rules['no-restricted-syntax']) === 2) !== dice) wrong.push(`${file}: no-restricted-syntax`);
@@ -496,7 +497,7 @@ describe('the lint rules', () => {
     async () => {
       const wrong: string[] = [];
       for (const file of srcFiles) {
-        const rules = ((await eslint.calculateConfigForFile(path.join(ROOT, file))) as Linter.Config).rules ?? {};
+        const rules = (await theLintConfigEslintGivesAFile(eslint, path.join(ROOT, file))).rules ?? {};
         const entry = rules['kc/narrative-lines-go-through-emit'];
         const options: unknown[] = Array.isArray(entry) ? entry.slice(1) : [];
         const runs = /^src\/(engine|views)\//.test(file) && file !== EVENTS_FILE;
@@ -548,7 +549,7 @@ describe('the lint rules', () => {
     async () => {
       const wrong: string[] = [];
       for (const file of srcFiles) {
-        const rules = ((await eslint.calculateConfigForFile(path.join(ROOT, file))) as Linter.Config).rules ?? {};
+        const rules = (await theLintConfigEslintGivesAFile(eslint, path.join(ROOT, file))).rules ?? {};
         const entry = rules['kc/the-views-read-the-turns-log-only-in-the-gate-and-the-words-pass'];
         const options: unknown[] = Array.isArray(entry) ? entry.slice(1) : [];
         const runs =
@@ -585,7 +586,7 @@ describe('the lint rules', () => {
   // Decision 8): the rule refuses one that matches nothing in its file, but only as it lints that file, so each must
   // name a file of src/ or public/ that ESLint lints, with its reason.
   test('each reviewed exception to the HTML rule names a file ESLint lints, with its reason', async () => {
-    const config = (await eslint.calculateConfigForFile(path.join(ROOT, 'src/ui/gm/start.ts'))) as Linter.Config;
+    const config = await theLintConfigEslintGivesAFile(eslint, path.join(ROOT, 'src/ui/gm/start.ts'));
     const [, options] = z
       .tuple([
         z.literal(2),
@@ -707,8 +708,7 @@ describe('the lint rules', () => {
   });
 
   test('a focused or skipped test is an error', async () => {
-    const rules = ((await eslint.calculateConfigForFile(path.join(ROOT, 'tests/static/x.test.ts'))) as Linter.Config)
-      .rules;
+    const rules = (await theLintConfigEslintGivesAFile(eslint, path.join(ROOT, 'tests/static/x.test.ts'))).rules;
     expect(level(rules?.['vitest/no-focused-tests'])).toBe(2);
     expect(level(rules?.['vitest/no-disabled-tests'])).toBe(2);
   });
@@ -756,7 +756,7 @@ describe('the lint rules', () => {
     ['tests/browser/x.spec.ts', []],
     ['tests/browser/third-party-requests.spec.ts', ['playwright/no-networkidle']],
   ] as const)('%s: a focused or skipped spec, or a fixed wait, is an error', async ([file, allowedOff]) => {
-    const rules = ((await eslint.calculateConfigForFile(path.join(ROOT, file))) as Linter.Config).rules ?? {};
+    const rules = (await theLintConfigEslintGivesAFile(eslint, path.join(ROOT, file))).rules ?? {};
     for (const rule of ['playwright/no-focused-test', 'playwright/no-skipped-test', 'playwright/no-wait-for-timeout']) {
       expect(level(rules[rule]), rule).toBe(2);
     }
@@ -779,7 +779,7 @@ describe('the lint rules', () => {
     const warned: string[] = [];
     for (const file of linted) {
       if (await eslint.isPathIgnored(path.join(ROOT, file))) continue;
-      const rules = ((await eslint.calculateConfigForFile(path.join(ROOT, file))) as Linter.Config).rules ?? {};
+      const rules = (await theLintConfigEslintGivesAFile(eslint, path.join(ROOT, file))).rules ?? {};
       for (const [rule, v] of Object.entries(rules)) if (level(v) === 1) warned.push(`${file}: ${rule}`);
     }
     expect(warned).toEqual([]);
