@@ -67,6 +67,13 @@ describe("the specialists' helpers read a computer realm's own land from the wor
     b.G.turn = 12;
     const home = b.must(b.ring2[0], 'a province two away');
     b.must(b.G.players[0], 'realm 0')['homeProvinceId'] = home.id;
+    // no other land of its own: its home is then the only province botHomeId could name, and botHomeId asks the view
+    // too (B-17bo), so this case now holds through both checks
+    b.G.world.provinces
+      .filter((p) => p.owner === 0)
+      .forEach((p) => {
+        b.own(p, null);
+      });
     const him = b.hero({ player: 0, at: b.X });
     const G = b.state();
     upgradeGameState(G);
