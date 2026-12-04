@@ -67,6 +67,10 @@ import {
   theWeightsOfThisKindARealmOfThisAlignmentReadsInTheSeatInPlay,
 } from './the-weights-each-bot-realms-seat-plays-read-live-the-newest-when-no-seat-is-set.ts';
 import type { ABotRealmsLedger, ABotRealmsRoles, ABotRealmsSpending, TheBotLedgersTally } from './intel.ts';
+import {
+  theViewAComputerRealmPlansFrom,
+  whetherTheRealmHoldsTheProvinceAsItsViewShows,
+} from './the-world-a-computer-realm-plans-from-kept-as-the-last-turn-ended.ts';
 import type { Army, Character, GameState, Grave, Province, ProvinceFeature } from '../../schemas/saved-game-state.ts';
 import { aCopyMadeThroughJson } from '../rules-on-plain-values/a-copy-made-through-json-and-typed-as-its-original.ts';
 import { asItsGuardReadsIt } from '../rules-on-plain-values/a-guarded-value-read-as-it-is-and-a-skill-held-above-nothing.ts';
@@ -427,9 +431,14 @@ export function botLedger(G: GameState, pi: number): ABotRealmsLedger {
   const cache = botTurnCache(G);
   const kept = cache.ledger[pi];
   if (kept) return kept;
+  // its chest from its view where the turn kept the world aside (B-17bl)
+  const view = theViewAComputerRealmPlansFrom(G, pi);
   const T = botTuning(G, pi),
-    playersGold = G.players[pi]?.gold;
-  const income = botTaxIncome(G, pi);
+    playersGold = view ? view.me.gold : G.players[pi]?.gold;
+  // its income from its own provinces' tax as its view shows them where the turn kept the world aside (B-17bl)
+  const income = view
+    ? view.provinces.reduce((inc, p) => (p.seen.owned ? inc + (Number(p.tax) || 0) : inc), 0)
+    : botTaxIncome(G, pi);
   // WAR FOOTING: at war (or facing a big enemy host) the bot spends its treasury down and lifts its
   // sustainable army ceiling toward the whole of its income; in peacetime it keeps the tuned cap + a small
   // chest.
@@ -464,6 +473,8 @@ export function botLedger(G: GameState, pi: number): ABotRealmsLedger {
     budget,
     recruitedByProv: {},
   };
+  // The slayers, the hosts in contact and the defenders below read its heroes as they stand: the roles are set this turn
+  // (botRoles), after the world was kept.
   // 2026-09-28 (Toby: slayers must always have the gold to hunt rumours): a set sum a slayer (a few rumours) is set aside BEFORE any muster can spend it; botRumourAffordable / botSpendRumour draw on it first.
   {
     const nSl = (asItsGuardReadsIt(G.characters) ?? []).filter(
@@ -702,7 +713,8 @@ export function botFieldRecruitTokensCore(
   prov: Province | null | undefined,
   L: ABotRealmsLedger,
 ) {
-  if (!prov || !asItsGuardReadsIt(prov.armyTypes) || prov.owner !== pi) return [];
+  if (!prov || !asItsGuardReadsIt(prov.armyTypes) || !whetherTheRealmHoldsTheProvinceAsItsViewShows(G, pi, prov))
+    return []; // its own, by its view (B-17bl)
   const done = L.recruitedByProv[prov.id] ?? {};
   L.recruitedByProv[prov.id] = done;
   const perTypeLimit =
@@ -1271,7 +1283,11 @@ export function botRecruitableTypes(
 // cut), as it did before T7 (KD-432); its heroes' wages are their pay as it stands.
 export function botUpkeep(G: GameState, pi: number) {
   let w = 0;
-  (asItsGuardReadsIt(G.characters) ?? []).forEach((c) => {
+  // its own heroes and the provinces it holds from its view where the turn kept the world aside (B-17bl); a garrison's
+  // units from the world, as the view shows them only as seen, without what the wage rule reads
+  const view = theViewAComputerRealmPlansFrom(G, pi);
+  const itsHeroes = view ? view.ownHeroes : (asItsGuardReadsIt(G.characters) ?? []);
+  itsHeroes.forEach((c) => {
     if (asItsGuardReadsIt(c) && c.alive && c.player === pi)
       (asItsGuardReadsIt(c.armies) ?? []).forEach((a: AUnitAsTheWagesReadIt) => {
         if (aCompanyDrawsNoWage(a)) return;
@@ -1281,13 +1297,13 @@ export function botUpkeep(G: GameState, pi: number) {
   // Sept 2026: garrison units draw wages too (the engine bills them alongside field armies) — the
   // solvency guard must see them now that bots garrison every province.
   (asItsGuardReadsIt(G.world.provinces) ?? []).forEach((p) => {
-    if (asItsGuardReadsIt(p) && p.owner === pi)
+    if (asItsGuardReadsIt(p) && whetherTheRealmHoldsTheProvinceAsItsViewShows(G, pi, p))
       (asItsGuardReadsIt(p.garrisonArmies) ?? []).forEach((a: AUnitAsTheWagesReadIt) => {
         if (aCompanyDrawsNoWage(a)) return;
         w += theWageOfACompany(a);
       });
   });
-  (asItsGuardReadsIt(G.characters) ?? []).forEach((c) => {
+  itsHeroes.forEach((c) => {
     if (asItsGuardReadsIt(c) && c.alive && c.player === pi && !c.isKing) w += c.pay || 0;
   }); // hero wages are real wages too
   return w;
@@ -1297,6 +1313,8 @@ export function botUpkeep(G: GameState, pi: number) {
 // with it.
 export function botTaxIncome(G: GameState, pi: number): number {
   let inc = 0;
+  // It stays on the saved game: a Spy's line asks it in the turn's middle, of a king's realm (what-a-spy-learns.ts).
+  // botLedger reads its own from its view (B-17bl).
   (asItsGuardReadsIt(G.world.provinces) ?? []).forEach((p) => {
     if (asItsGuardReadsIt(p) && p.owner === pi) inc += p.tax || 0;
   });
@@ -1306,18 +1324,22 @@ export function botTaxIncome(G: GameState, pi: number): number {
 // is this bot AT WAR (any at-war relation with a realm not yet beaten)? At-war bots spend their treasury
 // down and raise their sustainable army ceiling to build for the fight.
 export function botAtWar(G: GameState, pi: number) {
+  // a met realm's fall from its Diplomacy card where the turn kept the world aside (B-17bl); one it never met has no
+  // card, and stays on the saved game (the pair is KD-626's; once it reads neutral, this read goes)
+  const view = theViewAComputerRealmPlansFrom(G, pi);
   return (asItsGuardReadsIt(G.players) ?? []).some(
     (p, j) =>
       j !== pi &&
       asItsGuardReadsIt(p) &&
-      !p._eliminated && // a beaten realm, as its Diplomacy card says (R-043, B-17k1); not its king's life, unseen
+      !(view?.me._encountered.includes(j) ? view.realms[j]?.eliminated : p._eliminated) && // a beaten realm, as its Diplomacy card says (R-043, B-17k1); not its king's life, unseen
       botRelationRaw(G, pi, j) === THE_STATES_TWO_REALMS_STAND_IN.atWar,
   );
 }
 // the biggest army stack (unit count) any at-war enemy is currently leading. Used to decide when to
 // go to a war footing and roughly how big an army to build toward.
 export function botMaxEnemyStack(G: GameState, pi: number) {
-  // the biggest host this realm has EYES ON, not the biggest in the world.
+  // the biggest host this realm has EYES ON, not the biggest in the world. A seen host's exact size stays on the world:
+  // the view gives a band (B-17bv, KD-620's count).
   let mx = 0;
   (asItsGuardReadsIt(G.characters) ?? []).forEach((c) => {
     if (
@@ -1385,6 +1407,9 @@ export function botMagicScore(c: Character) {
   );
 }
 export function botLandCount(G: GameState, pi: number) {
+  // its own land provinces from its view where the turn kept the world aside (B-17bl)
+  const view = theViewAComputerRealmPlansFrom(G, pi);
+  if (view) return view.provinces.filter((p) => p.seen.owned && p.terrain !== 'sea').length;
   return (asItsGuardReadsIt(G.world.provinces) ?? []).filter(
     (p) => asItsGuardReadsIt(p) && p.owner === pi && p.terrain !== 'sea',
   ).length;

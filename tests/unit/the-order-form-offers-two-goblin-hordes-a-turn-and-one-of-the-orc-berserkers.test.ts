@@ -34,7 +34,7 @@ interface TheOrderFormsData {
 
 test('the order form offers two Goblin Hordes a turn there, one Orc Berserkers company, and two garrison units', async () => {
   const sc = await aStagedTurnOnTheEnginesModules({ seed: SEED });
-  const { playerView } = await import('../../src/views/what-each-realm-may-see-of-the-world.ts');
+  const { playerView } = await import('../../src/engine/sight/what-each-realm-may-see-of-the-world.ts');
   const { buildTurnReport } = await import('../../src/views/turn-report.ts');
   const { homeProvinceIdFor } = await import('../../src/engine/grand-design.ts');
   const { S } = sc.world({ cols: 10, rows: 6, seaPct: 10 });

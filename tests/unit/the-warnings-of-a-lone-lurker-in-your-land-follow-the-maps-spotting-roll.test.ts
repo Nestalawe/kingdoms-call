@@ -52,7 +52,7 @@ test('a lone lurker who wins the spotting roll is neither warned of nor sighted;
   const { generateIntrusionNotifications, flushIntrusionNotifications } =
     await import('../../src/engine/turn/intrusion-warnings.ts');
   const { theWordsOf } = await import('../../src/views/prose/the-words-of-each-line.ts');
-  const { playerView } = await import('../../src/views/what-each-realm-may-see-of-the-world.ts');
+  const { playerView } = await import('../../src/engine/sight/what-each-realm-may-see-of-the-world.ts');
   const { buildTurnReport } = await import('../../src/views/turn-report.ts');
   const spotting = await import('../../src/engine/heroes/fame-and-consecration.ts');
   const { S } = sc.world({ realms: 3 });

@@ -390,10 +390,9 @@ export function movePoolsPerTurnTrackersEspionageResetsAndTheSaveSweepsBeforeThe
   // Items 6 & 7 — per-turn spy tracking. Reset the "provinces spied THIS turn" set on every player
   // at the start of resolution (used to gate non-controlled army DETAIL to spied provinces only).
   // _spiedHeroSkills is NOT reset — it persists across turns and is refreshed on each new spy.
-  // 2026-09-17: keep the OUTGOING set as _spiedProvincesLastTurn before clearing it. Bots plan
-  // their orders later in this same runTurn, from the end-of-last-turn state — the same snapshot a
-  // human's turn report was built from — so their intel layer needs last turn's spy results,
-  // exactly as the report that reached the human did. 2026-09-17: THE SPYMASTER'S LEDGER. Every
+  // 2026-09-17: keep the OUTGOING set as _spiedProvincesLastTurn before clearing it, for the bots'
+  // intel layer, which plans later in this runTurn (it can read the set two turns old: KD-623).
+  // 2026-09-17: THE SPYMASTER'S LEDGER. Every
   // successful act of espionage against a province is filed here as {byPi, provId, kind}, cleared
   // with the rest of the espionage scratch each turn. It is the RAW record \u2014 disguise and
   // counter-intelligence rolls do not touch it, because the Spymaster's whole perk is seeing what

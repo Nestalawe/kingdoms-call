@@ -21,21 +21,21 @@
 //
 // It writes nothing and draws no dice (tests/unit/the-reports-are-built-on-a-world-that-cannot-be-written.test.ts).
 // The cases of each sight rule: tests/unit/what-each-realm-may-see-of-the-world.test.ts.
-import { discTaxAdd, realmBaseTax, taxBonusCap, theWonderServesTheRealm } from '../engine/discoveries.ts';
-import { gdActiveFor, homeFounderOf, homeProvinceIdFor, mapCentreColFor } from '../engine/grand-design.ts';
-import { graveIntelFor } from '../engine/graves.ts';
-import { graveServedOther } from '../engine/heroes/charms-and-neutrals.ts';
-import { provinceConsecrated } from '../engine/world/the-marks-on-a-province-consecrated-ground-terror-and-enslave.ts';
-import { activeItems } from '../engine/items/equipment.ts';
-import { theHerosItemsHideHisFace } from '../engine/rules/the-registry-of-magic-item-effects.ts';
-import { monsterCatLabel } from '../engine/rules-on-plain-values/a-guardians-kind-and-the-label-a-player-reads-it-by.ts';
-import { TITLES_PUBLIC_FROM_TURN } from '../engine/titles/perks.ts';
-import { KC_HEX_DIRS } from '../content/kingdoms-call-data.ts';
-import { MINOR_TITLES } from '../content/the-minor-titles-their-keys-names-perks-requirements-and-how-each-holder-is-found.ts';
+import { discTaxAdd, realmBaseTax, taxBonusCap, theWonderServesTheRealm } from '../discoveries.ts';
+import { gdActiveFor, homeFounderOf, homeProvinceIdFor, mapCentreColFor } from '../grand-design.ts';
+import { graveIntelFor } from '../graves.ts';
+import { graveServedOther } from '../heroes/charms-and-neutrals.ts';
+import { provinceConsecrated } from '../world/the-marks-on-a-province-consecrated-ground-terror-and-enslave.ts';
+import { activeItems } from '../items/equipment.ts';
+import { theHerosItemsHideHisFace } from '../rules/the-registry-of-magic-item-effects.ts';
+import { monsterCatLabel } from '../rules-on-plain-values/a-guardians-kind-and-the-label-a-player-reads-it-by.ts';
+import { TITLES_PUBLIC_FROM_TURN } from '../titles/perks.ts';
+import { KC_HEX_DIRS } from '../../content/kingdoms-call-data.ts';
+import { MINOR_TITLES } from '../../content/the-minor-titles-their-keys-names-perks-requirements-and-how-each-holder-is-found.ts';
 import {
   THE_PARTS_OF_THE_VIEW_ONLY_SOME_CREEDS_READ,
   type APartOfTheViewOnlySomeCreedsReadsSlug,
-} from '../content/alignment-abilities-their-keys-names-numbers-and-words.ts';
+} from '../../content/alignment-abilities-their-keys-names-numbers-and-words.ts';
 import {
   computeMinorTitles,
   computeStandings,
@@ -43,26 +43,26 @@ import {
   reckoningBlocShare,
   reckoningCallEligibility,
   titleRaceFor,
-} from '../engine/titles/reckoning.ts';
-import type { ARealmsStanding } from '../engine/titles/reckoning.ts';
-import { topSkillOf } from '../engine/rules-on-plain-values/skills-in-order-and-a-heros-fame-in-words.ts';
-import { heroHireWage } from '../engine/rules-on-plain-values/alignments-and-a-wandering-heros-hire-wage.ts';
-import { theHexNextToAProvinceInADirection } from '../engine/rules-on-plain-values/the-hexes-next-to-a-province-on-a-map-that-wraps-east-to-west.ts';
-import { theAlignmentARealmReadsAs } from '../engine/rules-on-plain-values/the-alignment-a-realm-reads-as-its-own-or-the-one-a-realm-of-none-reads-as.ts';
-import { doARealmsDiscoveriesWaiveTheHiringBan } from '../engine/rules/the-registry-of-discovery-effects.ts';
+} from '../titles/reckoning.ts';
+import type { ARealmsStanding } from '../titles/reckoning.ts';
+import { topSkillOf } from '../rules-on-plain-values/skills-in-order-and-a-heros-fame-in-words.ts';
+import { heroHireWage } from '../rules-on-plain-values/alignments-and-a-wandering-heros-hire-wage.ts';
+import { theHexNextToAProvinceInADirection } from '../rules-on-plain-values/the-hexes-next-to-a-province-on-a-map-that-wraps-east-to-west.ts';
+import { theAlignmentARealmReadsAs } from '../rules-on-plain-values/the-alignment-a-realm-reads-as-its-own-or-the-one-a-realm-of-none-reads-as.ts';
+import { doARealmsDiscoveriesWaiveTheHiringBan } from '../rules/the-registry-of-discovery-effects.ts';
 import {
   armySizeBand,
   encounterUntargetableReason,
   enemyCharVisibleTo,
   featDiscovered,
-} from '../engine/sight/heroes-in-sight-features-discovered-and-army-size-bands.ts';
-import type { SightContext } from '../engine/sight/heroes-in-sight-features-discovered-and-army-size-bands.ts';
+} from './heroes-in-sight-features-discovered-and-army-size-bands.ts';
+import type { SightContext } from './heroes-in-sight-features-discovered-and-army-size-bands.ts';
 import {
   theProvincesARealmHasVisited,
   theProvincesInSightNow,
   theSightContextOfARealm,
-} from '../engine/sight/the-provinces-a-realm-has-in-sight-now-and-those-it-has-visited.ts';
-import { garrisonMoveRate } from '../engine/units/movement.ts';
+} from './the-provinces-a-realm-has-in-sight-now-and-those-it-has-visited.ts';
+import { garrisonMoveRate } from '../units/movement.ts';
 import type {
   Army,
   Character,
@@ -71,7 +71,7 @@ import type {
   MinorTitleHolder,
   Province,
   Realm,
-} from '../schemas/saved-game-state.ts';
+} from '../../schemas/saved-game-state.ts';
 
 /** A record as a saved state may hold it: any field missing or null (an older save). */
 type AsSaved<T> = { readonly [K in keyof T]?: T[K] | null | undefined };

@@ -6,7 +6,7 @@ import { activeItems } from '../items/equipment.ts';
 import { theHerosItemsHideHisFace } from '../rules/the-registry-of-magic-item-effects.ts';
 import { effSkillOf, skillBonusBreakdown } from './skills-and-hp.ts';
 import type { ASourceOfASkillsBonus } from './skills-and-hp.ts';
-import { botKnownSkills } from '../bots/intel.ts';
+import { theSkillsARealmHasEarnedOfAHeroAsTheWorldStands } from '../bots/intel.ts';
 import { skillLevel } from '../titles/perks.ts';
 import type { HeroOfSkills } from '../rules-on-plain-values/alignments-and-a-wandering-heros-hire-wage.ts';
 import type { SkillLevels } from '../../schemas/saved-game-state.ts';
@@ -67,7 +67,7 @@ function aHerosSkillAsItIsCounted(total: number | undefined): number {
 // ── WHAT A VIEWER MAY BE TOLD ABOUT SOMEONE ELSE'S HERO (2026-09-26, Toby) ────────────────
 // Roll lines used to print BOTH sides' skill levels — "Pursuit — Merek (Spy 0) closing on
 // Astrigg (Spy 0)" handed the pursuer's owner a rival hero's Spy level for free, which is
-// exactly what Spy missions and Clairvoyance are supposed to buy. `botKnownSkills` is already
+// exactly what Spy missions and Clairvoyance are supposed to buy. `theSkillsARealmHasEarnedOfAHeroAsTheWorldStands` is
 // the game's single test of whether a realm has earned that knowledge (own hero, a wanderer —
 // hired on sight of their skills — or a hero spied within the last eight turns), so these two
 // helpers route every roll line through it. A viewer who has not earned it simply sees a name.
@@ -77,7 +77,7 @@ export function skillsKnownTo(
   ch: AHeroAsHisSkillIsRead,
 ) {
   const { G } = turnContext;
-  return pi != null && botKnownSkills(G, pi, ch) !== null;
+  return pi != null && theSkillsARealmHasEarnedOfAHeroAsTheWorldStands(G, pi, ch) !== null;
 }
 // The skill as a line shows it to a viewer (plan P1-12d8): its label as the caller names it (null: the skill's own),
 // its slug and the level it counts at, when this viewer may know it; null when they may not, so the fact a Detection

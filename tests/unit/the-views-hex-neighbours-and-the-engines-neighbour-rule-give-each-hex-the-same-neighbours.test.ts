@@ -4,7 +4,7 @@
 // - the engine's rule (getNeighborsP, src/engine/world/map-helpers.ts) gives the neighbours it gave before, in the
 //   compass directions' order;
 // - the bots' copy (botNeighbourProv, src/engine/bots/intel.ts), asked in each of the six directions, gives the same;
-// - the view (playerView, src/views/what-each-realm-may-see-of-the-world.ts) gives the same in each province's
+// - the view (playerView, src/engine/sight/what-each-realm-may-see-of-the-world.ts) gives the same in each province's
 //   `neighbours`, and, for a realm holding only that hex, the same provinces next to its own in each of its two sets
 //   of them (next to a province it owns; next to one it owns or visited).
 // A change to the engine's rule, to the bots' copy or to any of the view's three reads of the neighbours fails a case.
@@ -16,7 +16,7 @@ import '../lib/the-whole-engine.ts';
 import { describe, expect, test } from 'vitest';
 import { botNeighbourProv } from '../../src/engine/bots/intel.ts';
 import { getNeighborsP } from '../../src/engine/world/map-helpers.ts';
-import { playerView } from '../../src/views/what-each-realm-may-see-of-the-world.ts';
+import { playerView } from '../../src/engine/sight/what-each-realm-may-see-of-the-world.ts';
 import type { GameState, Province } from '../../src/schemas/saved-game-state.ts';
 
 const TURN = 6;

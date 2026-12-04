@@ -54,7 +54,7 @@ const theTurnReport = await import('../../src/views/turn-report.ts');
 const buildTurnReport = theTurnReport.buildTurnReport as unknown as (view: unknown) => {
   characters: { id: unknown; armies?: { type: string; moveRate?: unknown }[] }[];
 };
-const theRealmsView = await import('../../src/views/what-each-realm-may-see-of-the-world.ts');
+const theRealmsView = await import('../../src/engine/sight/what-each-realm-may-see-of-the-world.ts');
 const playerView = theRealmsView.playerView as unknown as (state: unknown, realm: number) => unknown;
 
 // A hero with no items, titles or discoveries: his pools are his column's base move plus the ladder.

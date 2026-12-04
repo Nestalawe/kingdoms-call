@@ -37,3 +37,12 @@ B-17's rows from B-17au on; its first rows are in
 - B-17bc: #977 The engine paths follow what the balance matrix loads
 - B-17al: #978 A skill that reviews the computer realms' turns and proposes bot changes
 - B-17am: #979 A skill that plays a realm from its view, and the first game Claude played, recorded
+- B-17be: #992 The answers of 4 December (morning) into their homes: the Spy odds, the races, BOT-V1's seven answers, the words a turn saves
+- B-17bf: #993 BOT-V1's rows, and the hidden reads its scoping found, into the backlog
+- B-17bg: #995 BOT-V1: the realm's view moves into the engine
+- B-17bh: #996 BOT-V1: the view a computer realm plans from
+- B-17bi: #997 BOT-V1: the province checks read the view
+- B-17bj: #998 BOT-V1: the word of a fall and the spied skills read the view
+- B-17bk: #999 BOT-V1: the diplomacy, a concession and the Reckoning's call read the view
+- B-17bl: #1000 BOT-V1: the ledger, the economy and the war helpers' own reads read the view
+- B-17bm: #1001 BOT-V1: the free-phase actions, the cast plan's own ground and the titles read the view

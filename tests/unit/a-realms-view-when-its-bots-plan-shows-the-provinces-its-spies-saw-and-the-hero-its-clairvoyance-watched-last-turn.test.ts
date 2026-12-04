@@ -13,7 +13,7 @@
 // Not lower: what the view shows is worked out from the whole world, after the turn's start has changed it.
 import '../lib/the-whole-engine.ts';
 import { describe, expect, test } from 'vitest';
-import { playerView } from '../../src/views/what-each-realm-may-see-of-the-world.ts';
+import { playerView } from '../../src/engine/sight/what-each-realm-may-see-of-the-world.ts';
 import { movePoolsPerTurnTrackersEspionageResetsAndTheSaveSweepsBeforeTheBotsPlan } from '../../src/engine/turn/before-the-first-phase-war-without-warning-research-choices-messages-move-pools-and-default-defend.ts';
 import type { TurnContext } from '../../src/engine/turn/context.ts';
 import type { GameState } from '../../src/schemas/saved-game-state.ts';

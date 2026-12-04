@@ -1,4 +1,5 @@
 import { COMBAT_ONLY_TACTICS } from '../army-tables.ts';
+import { theViewAComputerRealmPlansFrom } from './the-world-a-computer-realm-plans-from-kept-as-the-last-turn-ended.ts';
 import { runBotConcessions } from './missions.ts';
 import { runBotMovement } from './movement.ts';
 import { runBotEconomy, runBotOrderHygiene, theBotsRecordOpensForThePageThatAsks } from './economy.ts';
@@ -195,10 +196,16 @@ export function botRealmsPlanTheTurnConcessionsMovementMusterEconomyActionsSprin
   // Phase 5 — a dominant bot king Calls the Reckoning (adds itself to the calls processed below). Its allies are those
   // its realm knows (a war declared on it without warning this turn: not yet, B-17h2): where they differ from the
   // relations as they stand now, each realm asks on the world with its own.
+  // Whether it may call it is read from its view where the turn kept the world aside (B-17bk): the Titles card's answer.
+  const mayCallAsItsViewShows = (pi: number) => theViewAComputerRealmPlansFrom(G, pi)?.titles.eligibility.ok ?? null;
   const theWorldsAsEachKnowsIt = [..._botPlayerIdx].map((pi) => botTheWorldWithTheRelationsTheRealmKnows(G, pi));
-  if (theWorldsAsEachKnowsIt.every((world) => world === G)) runBotReckoning(G, _botPlayerIdx, reckoningCalls);
+  if (theWorldsAsEachKnowsIt.every((world) => world === G))
+    runBotReckoning(G, _botPlayerIdx, reckoningCalls, mayCallAsItsViewShows);
   else
     [..._botPlayerIdx].forEach((pi, i) => {
-      runBotReckoning(theWorldsAsEachKnowsIt[i] ?? G, new Set([pi]), reckoningCalls);
+      const itsWorld = theWorldsAsEachKnowsIt[i] ?? G;
+      // a realm whose own war without warning broke an alliance this turn asks the rule on its own world: its view,
+      // kept as the turn loaded, still counts that ally (KD-629)
+      runBotReckoning(itsWorld, new Set([pi]), reckoningCalls, itsWorld === G ? mayCallAsItsViewShows : undefined);
     });
 }

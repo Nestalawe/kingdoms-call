@@ -18,7 +18,8 @@ in `npm run check`, with its rules in `.dependency-cruiser.mts`, every one an er
   plays a bot or a turn step, or holds the save code, the dice or the clock (`orders/`, `battle/`, `personal-combat/`,
   `bots/`, `turn/`, `saves/`, `run-turn.ts`, `rng.ts`, `clock.ts`, `world/generate.ts`) but their facts files; the
   prose, **`views/prose/`**, only itself, the engine's facts files (`the-facts-*.ts`), `engine/rules-on-plain-values/`
-  and `content/`. Both let a type-only import through. **`shared/`** only `shared/`, `views/`,
+  and `content/`. Both let a type-only import through. The realm's view (`playerView`, in `engine/sight/`) keeps the
+  views' rule, and their lint rule on reading the turn's log. **`shared/`** only `shared/`, `views/`,
   `engine/rules-on-plain-values/` and `content/`.
 - **`schemas/`** holds the world's types, the bots' weights' shape, and what a realm chooses in the orders form: any
   folder may import it with `import type` (TypeScript erases it), and none another way but the save's upgrade

@@ -1,5 +1,5 @@
 import { buildTurnReport } from './turn-report.ts';
-import { playerView } from './what-each-realm-may-see-of-the-world.ts';
+import { playerView } from '../engine/sight/what-each-realm-may-see-of-the-world.ts';
 import { doARealmsDiscoveriesWidenTheWarningsItHears } from '../engine/rules/the-registry-of-discovery-effects.ts';
 import { theTurnsLinesInWords } from './prose/the-words-of-each-line.ts';
 import { theStatisticsOfTheTurn } from './the-statistics-of-the-turn.ts';
@@ -325,7 +325,7 @@ export function playerEvents(
 
 // ── EVERY REALM'S REPORT, BUILT AFTER THE SAVE (plan P1-08d: lifted out of resolveTurn; P1-12b3: into the views) ────
 // buildReports builds each realm's report: buildTurnReport's (src/views/turn-report.ts), on what the realm may see of
-// the world (its view: playerView, src/views/what-each-realm-may-see-of-the-world.ts, plan P1-12b4), with the lines it
+// the world (its view: playerView, src/engine/sight/what-each-realm-may-see-of-the-world.ts, plan P1-12b4), with the lines it
 // reads (playerEvents, above), its battle markers, its province intelligence (provinceCharIntelOf, below) and its
 // province events named, each read from the view. It writes nothing to the world or the log
 // (P1-12b2; tests/unit/the-reports-are-built-on-a-world-that-cannot-be-written.test.ts), and draws no dice. The shell

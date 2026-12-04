@@ -80,9 +80,12 @@ const config: IConfiguration = {
     {
       name: 'the-views-import-nothing-that-resolves-orders-battles-fights-bots-or-turn-steps-nor-the-saves-the-dice-or-the-clock',
       comment:
-        "What a realm sees may call the engine's reads of the world, never the code that resolves an order, a battle or a fight, plays a bot or a turn step, or holds the save code, the dice or the clock (plan P1-13, Open choice 1): their facts files and type-only imports are let through. The prose has its own, stricter rule.",
+        "What a realm sees may call the engine's reads of the world, never the code that resolves an order, a battle or a fight, plays a bot or a turn step, or holds the save code, the dice or the clock (plan P1-13, Open choice 1): their facts files and type-only imports are let through. The prose has its own, stricter rule. The realm's view (playerView) is held to it too, in src/engine/sight/ since B-17bg.",
       severity: 'error',
-      from: { path: '^src/views/', pathNot: '^src/views/prose/' },
+      from: {
+        path: ['^src/views/', '^src/engine/sight/what-each-realm-may-see-of-the-world[.]ts$'],
+        pathNot: '^src/views/prose/',
+      },
       to: {
         path: '^src/engine/((orders|battle|personal-combat|bots|turn|saves)/|run-turn[.]ts$|rng[.]ts$|clock[.]ts$|world/generate[.]ts$)',
         pathNot: '^src/engine/[a-z/-]*the-facts-[a-z-]+[.]ts$',

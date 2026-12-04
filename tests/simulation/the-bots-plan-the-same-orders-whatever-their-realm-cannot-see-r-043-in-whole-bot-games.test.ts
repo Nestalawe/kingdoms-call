@@ -4,11 +4,11 @@
 // dice for both), then again on a copy with one thing outside its realm's view changed (a variation); the realm's
 // declarations, its heroes' orders and fight plans, its Reckoning call and its concession must come out the same.
 // The game itself plays on as it would without the test (the copies are thrown away, their dice drawn apart).
-// What the realm may see is playerView (src/views/what-each-realm-may-see-of-the-world.ts): the view as the realm's
+// What the realm may see is playerView (src/engine/sight/what-each-realm-may-see-of-the-world.ts): the view as the realm's
 // report would read it, its spies' work (the provinces they saw, the hero its Clairvoyance watched) as the report showed
 // it, by the helper in tests/lib/the-world-as-a-realms-report-was-built-from-its-spies-and-clairvoyance.ts). The view is
 // read without the turn's lines (playerView's third argument), so a province the report shows only through them counts
-// as out of view: stricter than R-043, never looser (KD-579). Out of sight now: a province none of its sight rules shows
+// as out of view, as R-043 says. Out of sight now: a province none of its sight rules shows
 // now (it may remember it), and a hero of another realm standing there whom it neither sees nor remembers.
 // The passes covered: the bots' diplomacy (called once a turn, before the phases), then every pass of the plan in its
 // order (the concessions, the movement, the muster, the economy, the actions, Spring's orders, the order hygiene and
@@ -111,6 +111,9 @@ interface AVariation {
   /** A change made to both copies first (false: nothing to stage), so the variation is the only difference. */
   stage?: (tc: Context, sees: WhatTheRealmSees) => boolean;
   apply: (tc: Context, sees: WhatTheRealmSees) => boolean;
+  /** A change the turn's own start makes (a war without warning): made after the copy's world is kept, as a real turn
+   *  keeps the world before its start acts, so the world the bots plan from doesn't hold it. */
+  asTheTurnBegins?: true;
 }
 
 /** The first hero of another realm, alive, out of sight now, whom it doesn't remember (none: undefined). */
@@ -275,7 +278,7 @@ const VARIATIONS: readonly AVariation[] = [
     },
     apply: (tc, s) => theDeclarationsOfTheOtherRealms(tc, s, true, 'treat'),
   },
-  { name: 'B-17h (4)', row: 'B-17h', at: ['plan'], apply: aWarWithoutWarningOnTheRealm },
+  { name: 'B-17h (4)', row: 'B-17h', at: ['plan'], apply: aWarWithoutWarningOnTheRealm, asTheTurnBegins: true },
   {
     name: 'B-17i (1)',
     row: 'B-17i',
@@ -420,13 +423,15 @@ describe("R-043: a bot plans the same orders whatever its realm can't see", () =
     async () => {
       const sc = await aStagedTurnOnTheEnginesModules({ seed: SEED });
       const { kcRng, kcRngStream } = await import('../../src/engine/rng.ts');
-      const { playerView } = await import('../../src/views/what-each-realm-may-see-of-the-world.ts');
+      const { playerView } = await import('../../src/engine/sight/what-each-realm-may-see-of-the-world.ts');
       const { theHerosInvisibilityHidesHimNow } =
         await import('../../src/engine/rules-on-plain-values/whether-a-heros-invisibility-hides-him-now.ts');
       const thePlan =
         await import('../../src/engine/bots/bot-realms-plan-the-turn-concessions-movement-muster-economy-actions-hygiene-the-reckoning-and-the-duel-forecast.ts');
       const theDiplomacy =
         await import('../../src/engine/bots/bot-diplomacy-treats-and-wars-by-alignment-the-grudge-and-a-reckoning-claim.ts');
+      const theKeptWorld =
+        await import('../../src/engine/bots/the-world-a-computer-realm-plans-from-kept-as-the-last-turn-ended.ts');
       const { generateBotSetups } = await import('../../src/engine/bots/setup.ts');
       const { theBotsKeepTheRelationsAsTheTurnBegan } = await import('../../src/engine/bots/intel.ts');
       theEngines.keepTheRelationsAsTheTurnBegan = (tc) => {
@@ -439,10 +444,24 @@ describe("R-043: a bot plans the same orders whatever its realm can't see", () =
         thePlan.botRealmsPlanTheTurnConcessionsMovementMusterEconomyActionsSpringOrdersHygieneAndTheReckoning;
       const diplomacy = theDiplomacy.botDiplomacyTreatsAndWarsByAlignmentTheGrudgeAndAReckoningClaim;
       type Pass = (tc: Context) => void;
+      /** The changes made after the copy's world is kept (a variation's apply, where it belongs to the turn's start). */
+      const theChangesOfTheTurnsStart = new WeakSet<(copy: Context) => boolean>();
+      const asItsVariationMakesIt = (v: AVariation, change: (copy: Context) => boolean) => {
+        if (v.asTheTurnBegins) theChangesOfTheTurnsStart.add(change);
+        return change;
+      };
       const run = (pass: Pass, tc: Context, r: number, ...changes: ((copy: Context) => boolean)[]): string | null => {
         const copy = structuredClone(tc);
         copy._botPlayerIdx = new Set([r]);
-        for (const change of changes) if (!change(copy)) return null;
+        for (const change of changes) if (!theChangesOfTheTurnsStart.has(change) && !change(copy)) return null;
+        // the copy plans from a kept world of its own: the copy, changed, as the realm's report showed it (B-17bh), so a
+        // change reaches the view its bots read; a change of the turn's start comes after, as in a real turn
+        theKeptWorld.keepTheWorldTheComputerRealmsPlanFrom(
+          copy.G as never,
+          playerView,
+          asEachReportWasBuilt.theWorldAsItsReportShowed(copy.G, r) as never,
+        );
+        for (const change of changes) if (theChangesOfTheTurnsStart.has(change) && !change(copy)) return null;
         const was = kcRng.use(kcRngStream(SEED * 7919 + tc.G.turn * 31 + r));
         try {
           pass(copy);
@@ -524,9 +543,14 @@ describe("R-043: a bot plans the same orders whatever its realm can't see", () =
                   tc,
                   r,
                   (copy) => stage(copy, sees),
-                  (copy) => v.apply(copy, seesAfter),
+                  asItsVariationMakesIt(v, (copy) => v.apply(copy, seesAfter)),
                 )
-              : run(pass, tc, r, (copy) => v.apply(copy, sees));
+              : run(
+                  pass,
+                  tc,
+                  r,
+                  asItsVariationMakesIt(v, (copy) => v.apply(copy, sees)),
+                );
             if (again == null || before == null) continue;
             tried.set(v.name, (tried.get(v.name) ?? 0) + 1);
             if (again !== before)

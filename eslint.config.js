@@ -166,7 +166,8 @@ const kcRules = {
 // turnLog, calls a log(), or writes a fight's narrative but through the events file's helpers (narrate, narrateTo, …).
 const EVENTS_FILE = 'src/engine/turn/events-and-their-audiences.ts';
 // kc/the-views-read-the-turns-log-only-in-the-gate-and-the-words-pass (B-18a): in the views, the turn's lines are read
-// only by the gate that says which lines each realm reads and how each reaches it, and by the words pass.
+// only by the gate that says which lines each realm reads and how each reaches it, and by the words pass. The realm's
+// view (playerView), in src/engine/sight/ since B-17bg, is held to it too.
 const THE_GATE = 'src/views/the-gate-that-says-which-lines-of-the-turn-each-realm-reads-and-how-each-reaches-it.ts';
 const THE_WORDS_PASS = 'src/views/prose/the-words-of-each-line.ts';
 // A retry, retries or repeats written in a test file's options (below): refused.
@@ -209,7 +210,7 @@ module.exports = defineConfig(
     rules: { 'kc/narrative-lines-go-through-emit': 'error' },
   },
   {
-    files: ['src/views/**/*.ts'],
+    files: ['src/views/**/*.ts', 'src/engine/sight/what-each-realm-may-see-of-the-world.ts'],
     ignores: [THE_GATE, THE_WORDS_PASS],
     rules: { 'kc/the-views-read-the-turns-log-only-in-the-gate-and-the-words-pass': 'error' },
   },

@@ -129,8 +129,8 @@ import type {
   ProvinceAsSeen,
   TerrorAsSeen,
   WandererAsSeen,
-} from './what-each-realm-may-see-of-the-world.ts';
-import { doesARealmOfTheAlignmentReadThePart } from './what-each-realm-may-see-of-the-world.ts';
+} from '../engine/sight/what-each-realm-may-see-of-the-world.ts';
+import { doesARealmOfTheAlignmentReadThePart } from '../engine/sight/what-each-realm-may-see-of-the-world.ts';
 
 /** What the realm's lines of the turn show its report (playerEvents' result, src/views/every-realms-report-and-the-
  *  lines-each-realm-reads.ts): its chronicle, its spy activity, and the province events it reads, each with its
@@ -1634,7 +1634,7 @@ export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheR
 
 // ── THE MAP AND THE PROVINCES (plan P1-12b4: P1-12's Decision 11, part 1) ────
 // The report's sections of the map and the provinces, each built only from what the realm may see of the world: its
-// view (playerView, src/views/what-each-realm-may-see-of-the-world.ts), never the world itself. Each statement is as
+// view (playerView, src/engine/sight/what-each-realm-may-see-of-the-world.ts), never the world itself. Each statement is as
 // it was in buildTurnReport, reading the view's province (and the realm, view.me) where it read the world; the sight
 // rules and the engine's helpers that read the whole world are the view's. view.realm is the realm reading.
 
@@ -2285,7 +2285,7 @@ function withWhatItsLinesShow(
 }
 
 // ── Province character intel (Intelligence → Province Reports) ── (plan P1-12b4: out of buildReports, reading only the
-// realm's view, src/views/what-each-realm-may-see-of-the-world.ts; P1-12b5: here, with the rest of the report)
+// realm's view, src/engine/sight/what-each-realm-may-see-of-the-world.ts; P1-12b5: here, with the rest of the report)
 // For each province the player has visibility into (a character present at end of turn, or a
 // Spy action there this turn), list the characters they can see (own / neutral / enemy) with
 // the NUMBER of army units each leads. Actual unit types/qualities are only revealed for a

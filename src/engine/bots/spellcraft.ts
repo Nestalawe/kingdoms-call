@@ -35,6 +35,7 @@ import {
 } from './the-weights-each-bot-realms-seat-plays-read-live-the-newest-when-no-seat-is-set.ts';
 import { botPins } from './phase-one.ts';
 import { _charTitleMerit, computeStandings } from '../titles/reckoning.ts';
+import { theViewAComputerRealmPlansFrom } from './the-world-a-computer-realm-plans-from-kept-as-the-last-turn-ended.ts';
 import { TITLES_PUBLIC_FROM_TURN } from '../titles/perks.ts';
 import {
   botAssumedChar,
@@ -208,14 +209,20 @@ export function botCastPlan(
   // cloaked or unspotted hero is not picked as a target at all, rather than being targeted and
   // fizzling), and a neighbouring province is only a spell target if the realm has at least scouted
   // it — ownership on the border tier is public, the host standing there is not.
+  // stays on the saved game: which heroes it sees (KD-623), and their companies (B-17bu)
   const charsIn = (P: Province) => botVisibleCharsIn(G, pi, P);
+  // a province of its own as its view shows it where the turn kept the world aside (B-17bm)
+  const view = theViewAComputerRealmPlansFrom(G, pi);
+  const itsOwn = (P: Province) => (view ? view.sight.owned.has(P.id) : P.owner === pi);
   const hereEnemies = charsIn(prov).filter((e) => e.player != null && enemyRel(e.player));
   const near: Province[] = [prov];
   for (let i = 0; i < 6; i++) {
     const N = botNeighbourProv(G, prov, i);
     if (N && botScouted(G, pi, N.id)) near.push(N);
   }
+  // a nearby rival's holding stays on the saved game: the view shows a holder only on its map (B-17bn's line)
   const enemyProvs = near.filter((N) => N.owner != null && enemyRel(N.owner) && N.terrain !== 'sea');
+  // a rival host's strength by its companies stays on the saved game until B-17bu
   const armiesIn = (N: Province) => botEnemyDefence(G, N, N.owner, pi); // judged on what this realm can see
   // B-17i2 (R-043): a rival hero's skills as this realm's spies last told them, else the assumed profile
   const skillTotal = (e: Character) =>
@@ -266,6 +273,7 @@ export function botCastPlan(
     );
     if (fl) push('elemental', theNameOfTheSpell('flood'), fl.id, 'Cast Flood on ' + fl.name);
   }
+  // the Flood mark is gone by the time the bots plan (B-17bt removes the read)
   const plagueT = withArmies.find((N) => theMarksOn(N)._flood) ?? withArmies[0];
   if (plagueT) push('necromancy', theNameOfTheSpell('plague'), plagueT.id, 'Cast Plague on ' + plagueT.name);
   const rich = [...enemyProvs].sort((a, b) => (b.tax || 0) - (a.tax || 0))[0];
@@ -300,6 +308,7 @@ export function botCastPlan(
   if (choices.siege != null) {
     const S = G.world.provinces[choices.siege];
     if (S && near.some((N) => N.id === S.id)) {
+      // this turn's Illusory Terrain mark is never set when the bots plan (B-17bt removes the read)
       if (theMarksOn(S)._illusoryTurn !== G.turn)
         push('illusory', theNameOfTheSpell('illusory-terrain'), S.id, 'Illusory Terrain over ' + S.name + ' (siege)');
       push('necromancy', theNameOfTheSpell('plague'), S.id, 'Plague on ' + S.name + ' (siege)');
@@ -308,13 +317,11 @@ export function botCastPlan(
   // ── DEFENCE: false terrain over an owned province an enemy host stands beside — and (idea 2) over the
   // caster's own ground the moment a hostile host is seen within two hexes (opts.threat) ──
   if (lvl('illusory') >= 1) {
+    // the Illusory Terrain marks below: as the siege's, B-17bt
     const threatened = near
       .filter(
         (N) =>
-          N.owner === pi &&
-          N.terrain !== 'sea' &&
-          theMarksOn(N)._illusoryTurn !== G.turn &&
-          botDefenceNeed(G, N, pi) > 0,
+          itsOwn(N) && N.terrain !== 'sea' && theMarksOn(N)._illusoryTurn !== G.turn && botDefenceNeed(G, N, pi) > 0,
       )
       .sort((a, b) => (b.tax || 0) - (a.tax || 0))[0];
     if (threatened)
@@ -324,7 +331,7 @@ export function botCastPlan(
         threatened.id,
         'Cast Illusory Terrain on ' + threatened.name,
       );
-    else if (choices.threat && prov.owner === pi && prov.terrain !== 'sea' && theMarksOn(prov)._illusoryTurn !== G.turn)
+    else if (choices.threat && itsOwn(prov) && prov.terrain !== 'sea' && theMarksOn(prov)._illusoryTurn !== G.turn)
       push(
         'illusory',
         theNameOfTheSpell('illusory-terrain'),
@@ -342,7 +349,8 @@ export function botCastPlan(
   // ── ECONOMY ──
   if (lvl('white') >= 1) {
     const own = near
-      .filter((N) => N.owner === pi && N._blessedTurn !== G.turn && N.terrain !== 'sea')
+      // this turn's Bless mark: never set when the bots plan (B-17bt)
+      .filter((N) => itsOwn(N) && N._blessedTurn !== G.turn && N.terrain !== 'sea')
       .sort((a, b) => (b.tax || 0) - (a.tax || 0))[0];
     // Sept 2026: a Divine KING's Bless is +100% (a hero's +80%) — a hero standing with his Divine king leaves it to him
     const kingHere =
@@ -369,6 +377,7 @@ export function botCastPlan(
   // Necromancy to feel them — but the realm's own grave lore is the record, not prov.battleGraves.
   if (
     lvl('necromancy') >= 1 &&
+    // the graves of a province in sight, beyond its grave lore, stay on the saved game until B-17bz
     (botKnowsGraves(G, pi, prov.id) || (botSees(G, pi, prov.id) && (prov.battleGraves ?? []).length > 0))
   )
     push('necromancy', theNameOfTheSpell('skeletal-armies'), '', 'Cast Skeletal Armies');
@@ -850,9 +859,12 @@ export function botTargetTitles(G: GameState, pi: number): string[] {
   if (held) return held;
   // B-17i2 (R-043): the standings (every holder's merit) are public from TITLES_PUBLIC_FROM_TURN, or once the game is
   // over, as the Titles card shows them; before, the skill-based choice below
-  if ((G.turn || 1) >= TITLES_PUBLIC_FROM_TURN || !!G.gameOver) {
+  // the standings as its view's Titles card shows them where the turn kept the world aside (B-17bm)
+  const view = theViewAComputerRealmPlansFrom(G, pi);
+  if (view ? view.titles.public : (G.turn || 1) >= TITLES_PUBLIC_FROM_TURN || !!G.gameOver) {
     try {
-      const st = asItsGuardReadsIt(computeStandings(G).titles) ?? {};
+      const st = asItsGuardReadsIt(view ? view.titles.holders : computeStandings(G).titles) ?? {};
+      // its own heroes' merit, read as they stand
       const mine = theCharactersOf(G).filter((c): c is Character => c != null && c.alive && c.player === pi);
       const picks: [string, number][] = [];
       TITLE_DEFS.forEach((t) => {
@@ -1060,6 +1072,9 @@ export function runBotActions(G: GameState, botIdxSet: ReadonlySet<number> | nul
   };
   eachBotRealmPlansInItsSeat(botIdxSet, (pi) => {
     if (botConceded(G, pi)) return; // a conceded realm only ever Defends
+    // the ground under its heroes as its view shows it where the turn kept the world aside (B-17bm); the heroes
+    // themselves as they stand, their orders written this turn
+    const view = theViewAComputerRealmPlansFrom(G, pi);
     theCharactersOf(G)
       .filter((c): c is Character => c != null && c.alive && c.player === pi && !c._isHeir && isFillable(c))
       .forEach((c) => {
@@ -1116,13 +1131,17 @@ export function runBotActions(G: GameState, botIdxSet: ReadonlySet<number> | nul
         // 2026-09-26 (Toby item 1): unmapped ground under a character who is standing still is explored before any
         // practice — Practice is the last resort, not the default (a host's commander still drills it).
         const _here = G.world.provinces[c.location];
+        const _hereAsSeen = view?.provinces[c.location];
         const _exploreHere =
           _landUnits < thePractice.theLandUnitsFromWhichACommanderDrillsTactical &&
           !botRoleTrainSkill(c) &&
           _here &&
           _here.terrain !== 'sea' &&
-          (_here.owner === pi || _here.owner == null) &&
-          (Number(_here.exploredBy?.[pi]) || 0) < 100
+          // a province where a hero of its own stands is always seen, so a missing holder there means nobody's
+          (view
+            ? view.sight.owned.has(_here.id) || _hereAsSeen?.owner == null
+            : _here.owner === pi || _here.owner == null) &&
+          (Number(view ? _hereAsSeen?.explored : _here.exploredBy?.[pi]) || 0) < 100
             ? { action: 'explore', target: '', extra: '', desc: 'Explore ' + _here.name }
             : null;
         const practiceTail = () => {
@@ -1159,6 +1178,7 @@ export function runBotActions(G: GameState, botIdxSet: ReadonlySet<number> | nul
         }
         // raid a beatable lair standing here (hoard + permanent strength) before low-value
         // self-buffs.
+        // the lairs stay on the saved game: only those it found count, and Search takes the province's own index
         const li = botBeatableLair(G, c);
         if (li >= 0) {
           const tail = practiceTail();

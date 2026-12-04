@@ -237,7 +237,7 @@ const TAKEN: readonly (readonly [file: string, fn: string, row: string, nameSome
     "P1-19ae, a realm's discoveries waive the hiring ban",
   ],
   [
-    'src/views/what-each-realm-may-see-of-the-world.ts',
+    'src/engine/sight/what-each-realm-may-see-of-the-world.ts',
     'playerView',
     "P1-19ae, a realm's discoveries waive the hiring ban",
   ],

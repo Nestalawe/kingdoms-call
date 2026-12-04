@@ -495,7 +495,7 @@ export const ORDER_CASES: BotsPlanCase[] = [
       got: { third: o.passes.map((p) => p.third), count: o.passes.map((p) => p.count) },
       want: {
         third: ['the context', 'hooks', 'muster', 'nothing', 'nothing', 'order', 'nothing', 'the calls'],
-        count: [3, 3, 3, 2, 2, 3, 2, 3],
+        count: [3, 3, 3, 2, 2, 3, 2, 4], // the Reckoning's, fourth, its view's answer (B-17bk)
       },
     }),
   },

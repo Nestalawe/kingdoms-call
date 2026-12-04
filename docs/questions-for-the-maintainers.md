@@ -108,36 +108,46 @@ turn" with (1), and "2g/turn" with (2).
 
 *Touches:* R-175
 
-## 195. How is the form to give a Spy on a hero the turn's figure, the realm's spying discoveries counted (R-167)?
+## 197. Where do the four hidden reads BOT-V1's move found go: each its own bots fix, or into a fix row already planned?
 
-Found on 2026-12-04 (#989). *Unlocks:* the rest of R-167. The form gives 25% + 10% a level. The turn adds Forgery Arts,
-Shadow Couriers and three creed discoveries that count only on some ground or the coast. The report gives the form a
-Spy on a province's odds, Forgery Arts in them, but nothing for a Spy on a hero.
+Found on 2026-12-04 (run39, #999 to #1001). *Unlocks:* the backlog's place for KD-623, KD-626, KD-628 and KD-629. The
+computer realms still read, from the saved game: which provinces its spies saw two turns back (KD-623); how two realms
+it never met stand (KD-626); a rival's concession the turn it is ordered (KD-628); its own war declared this turn
+without warning (KD-629).
 
-1. **The report carries each hero's figure.** Every realm's report changes in its data (no game plays differently).
-   One figure can't follow the ground: a creed discovery for forest counts only if he stands in a forest.
-2. **The form adds the shares itself,** from the realm's discoveries and their rows. No report changes, and the
-   form reads the ground of the province where he will spy. The rule is then written in the form too, or moved to
-   the code both share.
+1. **Leave them as known defects (as built).** The bots keep each read until someone places it.
+2. **Fold each into a BOT-V1 fix row:** KD-623 and KD-629 into B-17cd (the bots read less than the view), KD-626 and
+   KD-628 into B-17bv (the notes and diplomacy). No new rows; those rows grow.
+3. **One bots-fix row each,** after BOT-V1's fixes. Four small rows, each with its own balance report.
 
-*Assessment:* (2): no report changes, and it counts every discovery where he spies. *Example:* Lady Wren's Spy 1 hero,
-with Shadow Couriers, sees 35% today; both options show the turn's 85%.
+*Assessment:* (2): each sits beside reads those rows already change, so one balance report covers them. *Example:*
+Esterhold's bots still steer around Vellmark's surrender before Vellmark's own report could say it.
 
-*Touches:* R-167, R-114
+*Touches:* R-043
 
-## 196. The rulebook's races evened out: "within one province of each other", or "as evenly as the map allows"?
+## 198. The Spy-stealth stamp the computer realms' kept copy lacks (KD-624): save it, or leave it with KD-565?
 
-Found on 2026-12-04 (B-20, KD-481). *Unlocks:* B-27's item "the races evened out as R-018 says". The rulebook says the
-land is shared "exactly equally" between the four races; R-018 says the neutral races end within one province of each
-other; the world's making misses that in about one world in eight (KD-481), so the words can't promise it as built.
+Found on 2026-12-04 (B-17bh's review). *Unlocks:* whether a wanderer who slipped past a realm's report stays out of its
+computer realm's sight.
 
-1. **The words say "as evenly as the map allows" (no rule change).** The rulebook stops promising what the making
-   sometimes misses; KD-481 stays a defect of R-018 or R-018 is reworded the same way.
-2. **The making always evens them out (a rule change, KD-481's fix).** The words then say "within one province of
-   each other", as R-018 does; it needs its own balance report.
+1. **Leave it (as built).** As the answer of 30 November left KD-565: about twice a game a bot sees such a wanderer.
+2. **Save the stamp** (a new saved field, the save's version bumped). The bots then miss him exactly as the report does.
 
-*Assessment:* (1) tonight, as it changes no game; (2) only if an uneven world is felt in play. *Example:* a 4-realm
-world at 35% sea; the neutral Dwarven provinces number 8 and every other race 6. With (1) the book allows it; with (2)
-the making moves two of them.
+*Assessment:* (1): the 30 November answer weighed the same gap and kept it; (2) adds a saved field for a rare case.
+*Example:* a wandering archer with Spy 3 slips past Kethran's report, yet Kethran's bots try to hire him.
 
-*Touches:* R-018, KD-481
+*Touches:* R-043
+
+## 199. The maintainer's ✓ on P1-23ab and the sight rows: keep it, or drop it under its narrow meaning?
+
+Found on 2026-12-04 (run39's end review). *Unlocks:* the Maintainer column of P1-23ab, P1-23i, P1-23ag, P1-23bd,
+P1-23bg, P1-23j and P1-23h. Since 4 December the ✓ covers only security, the database, CI and deploy, the harness or a
+dangerous path.
+
+1. **Keep the ✓ (as built).** These rows decide what a realm can see of another's: who can see data.
+2. **Drop it.** They change what the turn shows, not who can read the database; they get the ordinary review.
+
+*Assessment:* (1): what a realm sees of another's is near enough to who sees data to want a maintainer's eye.
+*Example:* a sight row that let Esterhold see Vellmark's hidden general would reach every live game.
+
+*Touches:* none

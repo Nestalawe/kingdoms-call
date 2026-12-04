@@ -86,7 +86,7 @@ async function statesOf(id: string): Promise<{ states: AState[]; reportOn: (stat
   const sc = await aStagedTurnOnTheEnginesModules({ seed: spec.seed });
   const { kcRng } = await import('../../src/engine/rng.ts');
   const { generateNewGame } = await import('../../src/engine/world/generate.ts');
-  const { playerView } = await import('../../src/views/what-each-realm-may-see-of-the-world.ts');
+  const { playerView } = await import('../../src/engine/sight/what-each-realm-may-see-of-the-world.ts');
   const { buildTurnReport } = await import('../../src/views/turn-report.ts');
   const reportOn = (state: State): Report =>
     JSON.parse(

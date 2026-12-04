@@ -111,7 +111,7 @@ import { resolveTurn } from '../../src/engine/run-turn.ts';
 import { buildReports } from '../../src/views/every-realms-report-and-the-lines-each-realm-reads.ts';
 import { kcRng } from '../../src/engine/rng.ts';
 import { buildTurnReport } from '../../src/views/turn-report.ts';
-import { playerView } from '../../src/views/what-each-realm-may-see-of-the-world.ts';
+import { playerView } from '../../src/engine/sight/what-each-realm-may-see-of-the-world.ts';
 import type { GameState, Province } from '../../src/schemas/saved-game-state.ts';
 import {
   theColumnAHeroMarchesWithInAPhase,

@@ -23,7 +23,7 @@ interface World {
 
 test("each realm's report says whether it is extinguished, has conceded, or neither", async () => {
   const sc = await aStagedTurnOnTheEnginesModules({ seed: SEED });
-  const { playerView } = await import('../../src/views/what-each-realm-may-see-of-the-world.ts');
+  const { playerView } = await import('../../src/engine/sight/what-each-realm-may-see-of-the-world.ts');
   const { buildTurnReport } = await import('../../src/views/turn-report.ts');
   const { S } = sc.world({ realms: 3 });
   const G = S as unknown as World;

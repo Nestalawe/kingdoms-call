@@ -41,7 +41,7 @@ interface AReport {
  *  out), says of an Undead wanderer standing in its capital and of three fallen heroes of its own. */
 async function theReportOfARealmOf(alignment: string | undefined) {
   const sc = await aStagedTurnOnTheEnginesModules({ seed: SEED });
-  const { playerView } = await import('../../src/views/what-each-realm-may-see-of-the-world.ts');
+  const { playerView } = await import('../../src/engine/sight/what-each-realm-may-see-of-the-world.ts');
   const { buildTurnReport } = await import('../../src/views/turn-report.ts');
   const { S } = sc.world({ realms: 2 });
   const G = S as unknown as AWorld;

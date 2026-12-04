@@ -3,6 +3,7 @@ import { THE_DIPLOMACY_LADDER } from '../../content/the-diplomacy-ladder-a-mutua
 import { safeStartLocked } from '../army-tables.ts';
 import { eachBotRealmPlansInItsSeat } from './the-weights-each-bot-realms-seat-plays-read-live-the-newest-when-no-seat-is-set.ts';
 import { botAlignFriendly, theBotsKeepTheRelationsAsTheTurnBegan } from './intel.ts';
+import { theViewAComputerRealmPlansFrom } from './the-world-a-computer-realm-plans-from-kept-as-the-last-turn-ended.ts';
 import { BOT_WAR, botOwnPower, botRivalPower, botWarAssess } from './war.ts';
 import { areAllied, areEnemies, realmHasMet } from '../realms/relations-and-captures.ts';
 import { asItsGuardReadsIt } from '../rules-on-plain-values/a-guarded-value-read-as-it-is-and-a-skill-held-above-nothing.ts';
@@ -94,11 +95,16 @@ export function botDiplomacyTreatsAndWarsByAlignmentTheGrudgeAndAReckoningClaim(
   );
   const _hasLand = (idx: number) => (players[idx]?.provinces ?? []).length > 0;
   const _conceded = (idx: number) => !!players[idx]?.conceded;
-  // The claimant, if any — the only thing that can override alignment.
-  const claimBy = G.reckoning?.by != null && _kingAliveIdx.has(G.reckoning.by) ? G.reckoning.by : -1;
   eachBotRealmPlansInItsSeat(_botPlayerIdx, (idx) => {
     if (_conceded(idx)) return; // a conceded realm makes no declarations
     if (!_kingAliveIdx.has(idx) && !_hasLand(idx)) return;
+    // from its view where the turn kept the world aside (B-17bk): the claim on the board, and each rival's fall as its
+    // Diplomacy card shows it. Whether the claimant's king lives stays on the world (B-17ca, KD-617). The creeds (the
+    // claimant's, and botAlignFriendly's) are not moved yet: a claimant it never met has no creed on its card.
+    const view = theViewAComputerRealmPlansFrom(G, idx);
+    const claimed = view ? view.reckoning?.by : G.reckoning?.by;
+    // The claimant, if any — the only thing that can override alignment.
+    const claimBy = claimed != null && _kingAliveIdx.has(claimed) ? claimed : -1;
     // 2026-09-21 (Toby): a bot ALLIED with the claimant AND of the same alignment keeps faith — it
     // neither breaks with him nor joins a coalition against him; it just plays its ordinary
     // alignment diplomacy (so it stays his ally).
@@ -113,8 +119,12 @@ export function botDiplomacyTreatsAndWarsByAlignmentTheGrudgeAndAReckoningClaim(
     met.forEach((rival) => {
       if (rival == null || rival === idx) return;
       if (!players[rival]) return;
-      if (_conceded(rival)) return; // a realm that has quit is not worth a declaration
-      if (players[rival]._eliminated) return; // skip a beaten realm, as the Diplomacy card shows it (R-043, B-17k1)
+      // a realm that has quit is not worth a declaration: read on the world, where a concession ordered this turn is
+      // already in force, which its card shows only next turn (KD-628)
+      if (_conceded(rival)) return;
+      const asItsCardShowsIt = view?.realms[rival];
+      // skip a beaten realm, as the Diplomacy card shows it (R-043, B-17k1)
+      if (view ? asItsCardShowsIt?.eliminated : players[rival]._eliminated) return;
       // 2026-09-26b (Toby item 10): AGGRESSIVE bot diplomacy (chosen at game creation) — every bot
       // is at war with every HUMAN realm it has met and never offers one a Treat, whatever the
       // alignment wheel or a Reckoning claim says. Bot-to-bot diplomacy is unchanged.

@@ -2,7 +2,7 @@
 // read come from one rule in src/engine/sight/; nothing else in either copy changed).
 // One staged world, two realms with made-up names, every input written here; on it, each copy's province sets and
 // heroes are asserted as each gave them on the base, in the order each set holds them:
-// - the report's copy: playerView (src/views/what-each-realm-may-see-of-the-world.ts) for realm 0, its sets, each
+// - the report's copy: playerView (src/engine/sight/what-each-realm-may-see-of-the-world.ts) for realm 0, its sets, each
 //   province's flags, the heroes it lists and the dead it knows of;
 // - the bots' copy: what a bot realm knows (botIntel, src/engine/bots/intel.ts), its sets, the context its hero rule
 //   reads, and the heroes it accounts for.
@@ -14,7 +14,7 @@
 import '../lib/the-whole-engine.ts';
 import { describe, expect, test } from 'vitest';
 import { botIntel, botSeesChar } from '../../src/engine/bots/intel.ts';
-import { playerView } from '../../src/views/what-each-realm-may-see-of-the-world.ts';
+import { playerView } from '../../src/engine/sight/what-each-realm-may-see-of-the-world.ts';
 import type { GameState } from '../../src/schemas/saved-game-state.ts';
 
 const TURN = 6;

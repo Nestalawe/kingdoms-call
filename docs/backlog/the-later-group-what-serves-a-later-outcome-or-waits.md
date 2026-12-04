@@ -8,7 +8,7 @@ first, or is deferred (⏸). A row moves up once it is assessed against its neig
 ## The rulings and the known defects, after the rebuild
 
 They come after the rebuild, as [the default order](../ways-of-working/ordering-the-backlog-by-impact.md#3-compare-it-with-its-neighbours) places them.
-The rebuild's tranches and B-17's Runs C and D are done; BOT-V1's scoping and the tools' defects come first (a maintainer's answer of 3 December), then [the top](README.md#3-the-first-rulings-and-known-defects) lists the first of these rows.
+The rebuild's tranches and B-17's Runs C and D are done; BOT-V1 and the tools' defects come first (a maintainer's answer of 3 December), then [the top](README.md#3-the-first-rulings-and-known-defects) lists the first of these rows.
 The first ordering pass placed these rows by impact. Among rows of equal harm, the harm more games meet goes first,
 then the row that unblocks others, then the smaller row. A known defect was placed only when it is plainly harm in
 live play: its row says players notice it in running games, the turn's result is wrong (not only its words), and its
@@ -65,7 +65,7 @@ D-02, D-04, D-10 and D-13: [the decisions](../decisions/README.md#the-sites-deci
 | B-07 | The instruments, in `tools/` only: the design matrix and its scorecard (the cost of a game measured first), the tool that reads players' games as totals only, and the page that shows the game as it is. The tool that reads players' games has its database pull request first | The maintainers: each option of a rule scored before it lands | The ground for the redesign | Large | ✓ | ⬜ | | |
 | B-08 | A long-lived playtest site, with its own database, where players try a rule's options; its running cost checked first. A step still to plan, with a database part | Players and the maintainers: options tried in play before one is chosen | The ground for the redesign | Large | ✓ 🔑 | ⬜ | | |
 
-B-17, the bots' improvement machinery, is a group: BOT-V1's scoping is [the top's group 1](README.md#1-bot-v1s-scoping)
+B-17, the bots' improvement machinery, is a group: BOT-V1 is [the top's group 1](README.md#1-bot-v1-the-move-and-the-fixes)
 (a maintainer's answer of 3 December). Its rows still to come after it (B-17ad3, B-17o3, B-17o4 and B-17an) are
 here, in [B-17's file](the-b-17-group-the-bots-improvement-machinery.md#after-runs-c-and-d).
 

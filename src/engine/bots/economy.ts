@@ -28,6 +28,7 @@ import { asItsGuardReadsIt } from '../rules-on-plain-values/a-guarded-value-read
 import type { PhaseOrder } from '../../schemas/orders-a-realm-submits.ts';
 import type { Army, Character, GameState, Province } from '../../schemas/saved-game-state.ts';
 import type { ABotRealmsLedger, TheBotLedgersTally } from './intel.ts';
+import { whetherTheRealmHoldsTheProvinceAsItsViewShows } from './the-world-a-computer-realm-plans-from-kept-as-the-last-turn-ended.ts';
 import { theAlignmentARealmReadsAs } from '../rules-on-plain-values/the-alignment-a-realm-reads-as-its-own-or-the-one-a-realm-of-none-reads-as.ts';
 import { theRisenDeadFollowAHandOverTo } from '../rules-on-plain-values/the-items-a-send-item-hands-over-and-the-companies-a-hand-over-or-a-pick-up-moves.ts';
 import {
@@ -162,6 +163,9 @@ export function runBotEconomy(G: GameState, botIdxSet: ReadonlySet<number> | nul
     if (!player || player.conceded) return; // conceded realms spend nothing
     const L = botLedger(G, pi),
       roles = botRoles(G, pi);
+    // whether it holds a province, from its view where the turn kept the world aside (B-17bl)
+    const itHolds = (P: Province | null | undefined): P is Province =>
+      whetherTheRealmHoldsTheProvinceAsItsViewShows(G, pi, P);
     if (
       L.budget < 1 ||
       (L.upkeep >= L.upkeepCap && !(L.nav && L.nav.upkeep < L.nav.cap) && !(L.air && L.air.upkeep < L.air.cap))
@@ -182,11 +186,11 @@ export function runBotEconomy(G: GameState, botIdxSet: ReadonlySet<number> | nul
     theTallyOf(L).holdersIdle = holders.length;
     theTallyOf(L).holdersInRecruit = holders.filter((c) => {
       const p = G.world.provinces[c.location];
-      return p?.owner === pi && theArmyTypesOf(p).some((t) => t && !/garrison/i.test(t));
+      return itHolds(p) && theArmyTypesOf(p).some((t) => t && !/garrison/i.test(t));
     }).length;
     holders.forEach((c) => {
       const prov = G.world.provinces[c.location];
-      if (prov?.owner !== pi) return; // must control the province to raise troops
+      if (!itHolds(prov)) return; // must control the province to raise troops
       const orders: AnOrderAsThePassesReadIt[] = [null, null, null, null, null];
       let ph = 0;
       const hire = botHireOrder(G, pi, c, L);
@@ -293,7 +297,7 @@ export function runBotEconomy(G: GameState, botIdxSet: ReadonlySet<number> | nul
         }
         if (
           filler(x) &&
-          cur.owner === pi &&
+          itHolds(cur) &&
           theArmyTypesOf(cur).length &&
           L.budget >= theEconomy.theLeastBudgetFromWhichAHeroInAnIdlePhaseMustersMen &&
           L.upkeep < L.upkeepCap
@@ -434,7 +438,7 @@ export function runBotEconomy(G: GameState, botIdxSet: ReadonlySet<number> | nul
         if (!training) return; // 2026-09-26: Explore is a filler phase too (the explore-first fallback had closed this muster path)
         if (c._botRole === 'scholar' || c._botRole === 'spy') return; // the court's scholars and spies keep at their books
         const prov = G.world.provinces[c.location];
-        if (prov?.owner !== pi || !theArmyTypesOf(prov).length) return;
+        if (!itHolds(prov) || !theArmyTypesOf(prov).length) return;
         const p = o.findIndex(
           (x) =>
             x &&

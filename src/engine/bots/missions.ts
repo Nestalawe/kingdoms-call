@@ -1,4 +1,5 @@
 import { invisibilityWouldHideTheHeroNow } from '../rules-on-plain-values/whether-a-heros-invisibility-hides-him-now.ts';
+import { theViewAComputerRealmPlansFrom } from './the-world-a-computer-realm-plans-from-kept-as-the-last-turn-ended.ts';
 import { THE_STATES_TWO_REALMS_STAND_IN } from '../../content/the-relations-between-two-realms-the-three-states-a-pair-stands-in-and-the-treat-declaration.ts';
 import { THE_HERO_ORDERS } from '../../content/the-hero-orders-their-keys-the-names-the-turn-reads-them-by-and-their-tiers.ts';
 import {
@@ -1932,7 +1933,10 @@ export function runBotConcessions(
   eachBotRealmPlansInItsSeat(botIdxSet, (pi) => {
     const p = theRealmsOf(G)[pi];
     if (!p || p.conceded) return;
-    if ((asItsGuardReadsIt(p.provinces) ?? []).length > 0) return;
+    // its own provinces from its view where the turn kept the world aside (B-17bk)
+    const view = theViewAComputerRealmPlansFrom(G, pi);
+    if ((view ? (asItsGuardReadsIt(view.me.provinces) ?? []) : (asItsGuardReadsIt(p.provinces) ?? [])).length > 0)
+      return;
     // Belt and braces: the realm's own province list is the engine's record, but cross-check the
     // map so a stale/desynced list can never concede a bot that still holds ground.
     if (theProvincesOf(G).some((pv) => pv?.owner === pi)) return;

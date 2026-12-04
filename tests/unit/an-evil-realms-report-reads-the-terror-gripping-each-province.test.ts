@@ -46,7 +46,7 @@ interface Report {
 
 test("an Evil realm's map, its provinces and its intel read the Terror; a Good realm's report carries none", async () => {
   const sc = await aStagedTurnOnTheEnginesModules({ seed: SEED });
-  const { playerView } = await import('../../src/views/what-each-realm-may-see-of-the-world.ts');
+  const { playerView } = await import('../../src/engine/sight/what-each-realm-may-see-of-the-world.ts');
   const { buildTurnReport } = await import('../../src/views/turn-report.ts');
   const { getNeighborsP } = await import('../../src/engine/world/map-helpers.ts');
   const { S } = sc.world({ realms: 2, alignments: ['Evil', 'Good'] });
