@@ -65,7 +65,8 @@ type AnOrderAsThePassReadsIt = PhaseOrder | null | undefined;
 type TheTurnsOrdersAsThePassHoldsThem = Partial<Record<string, AnOrderAsThePassReadsIt[]>>;
 /** A unit as the pass reads it: a summoned one is `_temporary` (a mark the schema lacks). */
 type AUnitAsThePassReadsIt = Army & { readonly _temporary?: boolean };
-/** A province's flood (a mark the schema lacks): a Flooded province is sea for the rest of the year. */
+/** A province's flood (a mark the schema lacks), read on the saved game: the turn's end lifts every Flood before the
+ *  bots plan, so it is never there when they read it (KD-632). */
 function theFloodOn(P: { readonly terrain: string; readonly _flood?: unknown }): boolean {
   return Boolean(P._flood);
 }
