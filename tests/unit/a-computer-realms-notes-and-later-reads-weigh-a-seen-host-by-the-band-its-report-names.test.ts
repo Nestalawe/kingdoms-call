@@ -13,7 +13,12 @@ import { aBotBoard, type BotBoard } from '../lib/the-middle-of-a-bot-world-on-th
 import { botEnemyIntel, botMaxEnemyStack, botUpdateIntel } from '../../src/engine/bots/strategy.ts';
 import { botRivalPower } from '../../src/engine/bots/war.ts';
 import { botCastPlan, botRaidTarget } from '../../src/engine/bots/spellcraft.ts';
-import { botHomeThreat, botHostsBesideATargetThatRideToItsDefence } from '../../src/engine/bots/specialists.ts';
+import {
+  botHomeThreat,
+  botHostsBesideATargetThatRideToItsDefence,
+  botScanTargets,
+} from '../../src/engine/bots/specialists.ts';
+import { botBattleForce, botTuning } from '../../src/engine/bots/intel.ts';
 import { keepTheWorldTheComputerRealmsPlanFrom } from '../../src/engine/bots/the-world-a-computer-realm-plans-from-kept-as-the-last-turn-ended.ts';
 import { playerView } from '../../src/engine/sight/what-each-realm-may-see-of-the-world.ts';
 import { upgradeGameState } from '../../src/engine/saves/upgrade-a-saved-game-and-check-it.ts';
@@ -115,6 +120,23 @@ describe("a computer realm's notes and later reads weigh a seen host by the band
       );
     });
     expect(stormed).toEqual([true, true]);
+  });
+
+  test("botScanTargets' doorstep threat weighs a seen host next door by his band", () => {
+    const [small, large] = forBothHosts((troops, quality) => {
+      let column = -1;
+      const { G } = aRivalHostInSight(troops, quality, (b) => {
+        column = b.hero({ player: 0, at: b.must(b.ring1[0], 'a province beside the middle'), troops: 2 }).id;
+      });
+      const c = G.characters.find((x) => x.id === column);
+      if (!c) throw new Error('could not stage: no column');
+      const P = G.world.provinces[c.location];
+      if (!P) throw new Error('could not stage: no province under the column');
+      return botScanTargets(G, 0, c, P, botBattleForce(G, c, null, 'plain', undefined), botTuning(G, 0), null)
+        .maxThreat;
+    });
+    expect(small).toBeGreaterThan(0);
+    expect(large).toBe(small);
   });
 
   test('the hosts beside a target that ride to its defence are weighed and counted by their band', () => {
