@@ -1,16 +1,18 @@
 // A computer realm's ledger and its war helpers read its own books, land and heroes from its view of the world as the
 // last turn ended (B-17bl, R-043): its chest and its income (botLedger), whether a met rival has fallen (botAtWar), how
-// many land provinces it holds (botLandCount), its own strength (botOwnPower) and whether it still has free land on its
-// border (botStillExpanding). Each case keeps the world as the turn does, then changes the world as it stands, and asks
+// many land provinces it holds (botLandCount), its wage bill (botUpkeep), its own strength (botOwnPower), whether it
+// still has free land on its border (botStillExpanding), a rival province on its border as a prize (botWarPrize), and
+// where its economy raises troops (runBotEconomy). Each case keeps the world as the turn does, then changes the world as it stands, and asks
 // again: an answer that follows the change is a read still on the saved game.
 // Level 1 (unit): each helper called directly on the engine's modules, on the middle of a bot world
 // (tests/lib/the-middle-of-a-bot-world-on-the-engines-modules.ts). Not lower: the helpers read a whole world and the
 // realm's view of it.
 import { describe, expect, test } from 'vitest';
 import { aBotBoard } from '../lib/the-middle-of-a-bot-world-on-the-engines-modules.ts';
-import { botAtWar, botLandCount, botLedger, botTaxIncome } from '../../src/engine/bots/strategy.ts';
-import { botOwnPower, botStillExpanding } from '../../src/engine/bots/war.ts';
+import { botAtWar, botLandCount, botLedger, botTaxIncome, botUpkeep } from '../../src/engine/bots/strategy.ts';
+import { botOwnPower, botStillExpanding, botWarPrize } from '../../src/engine/bots/war.ts';
 import { runBotEconomy } from '../../src/engine/bots/economy.ts';
+import { botNeighbourProv } from '../../src/engine/bots/intel.ts';
 import { keepTheWorldTheComputerRealmsPlanFrom } from '../../src/engine/bots/the-world-a-computer-realm-plans-from-kept-as-the-last-turn-ended.ts';
 import { playerView } from '../../src/engine/sight/what-each-realm-may-see-of-the-world.ts';
 import { upgradeGameState } from '../../src/engine/saves/upgrade-a-saved-game-and-check-it.ts';
@@ -28,6 +30,7 @@ function stage() {
     b.own(p, 0);
     p.tax = 3;
   });
+  b.X.garrisonArmies = [{ type: 'Men-at-Arms', quality: 'Regular', race: 'Human', unitName: 'Men-at-Arms' }];
   b.hero({ player: 0, at: b.X, king: true });
   b.hero({ player: 0, at: b.X, troops: 3 });
   [1, 2].forEach((pi, k) => b.hero({ player: pi, at: b.must(b.ring2[k], 'a province'), king: true }));
@@ -60,14 +63,19 @@ describe("a computer realm's ledger and war helpers read the world as the last t
     const G = keptThen(b);
     const land = botLandCount(G, 0);
     const income = botTaxIncome(G, 0);
+    const wages = botUpkeep(G, 0);
     expect(land).toBeGreaterThan(0);
     expect(income).toBeGreaterThan(0);
     // after the last turn ended: the chest emptied and the land lost
     realm(0)['gold'] = 0;
     itLosesItsLand(b, G);
+    G.characters.forEach((c) => {
+      if (c.player === 0) c.alive = false;
+    });
     const L = botLedger(G, 0);
     expect(L.diag?.gold, 'the chest').toBe(120);
     expect(L.income, 'the income').toBe(income);
+    expect(botUpkeep(G, 0), 'the wage bill').toBe(wages);
     expect(botLandCount(G, 0), 'its land provinces').toBe(land);
   });
 
@@ -102,6 +110,90 @@ describe("a computer realm's ledger and war helpers read the world as the last t
     // after the last turn ended: the middle province, where its two heroes stand, lost
     b.own(b.X, null);
     runBotEconomy(G, new Set([0]));
-    expect(botLedger(G, 0).diag?.holdersInRecruit).toBe(2);
+    expect(botLedger(G, 0).diag?.holdersInRecruit, 'counted').toBe(2);
+    const theirOrders = G.characters
+      .filter((c) => c.player === 0 && c.location === b.X.id)
+      .flatMap((c) => G.turnOrders[c.id] ?? []);
+    expect(JSON.stringify(theirOrders), 'troops raised').toContain('"action":"recruit"');
+  });
+
+  test("a rival's province beside its land is a prize while its view shows that land its own and its host alive", () => {
+    const { b } = stage();
+    const prize = b.must(b.ring2[0], 'a province');
+    b.own(prize, 1);
+    const G = keptThen(b);
+    expect(botWarPrize(G, 0, 1), 'as kept').toBe(true);
+    // after the last turn ended: its land lost, and its heroes fallen
+    itLosesItsLand(b, G);
+    G.characters.forEach((c) => {
+      if (c.player === 0) c.alive = false;
+    });
+    expect(botWarPrize(G, 0, 1), 'as its view shows').toBe(true);
+  });
+
+  test("a rival's province two away from its land is a prize while its view shows that land its own", () => {
+    const { b } = stage();
+    // its heroes stand in the ring it doesn't hold, so it sees the ring beyond
+    b.ring1.forEach((p) => {
+      b.own(p, null);
+      b.hero({ player: 0, at: p });
+    });
+    const prize = b.must(b.ring2[0], 'a province');
+    b.own(prize, 1);
+    const G = keptThen(b);
+    expect(botWarPrize(G, 0, 1), 'as kept').toBe(true);
+    // after the last turn ended: the middle province lost
+    b.own(G.world.provinces[b.X.id] ?? b.X, null);
+    expect(botWarPrize(G, 0, 1), 'as its view shows').toBe(true);
+  });
+
+  test("a rival's province beside the one province it holds is a prize while its view shows that province its own", () => {
+    const { b } = stage();
+    [b.X, ...b.ring1].forEach((p) => {
+      b.own(p, null);
+    });
+    const G0 = b.state();
+    const held = b.must(b.ring1[0], 'a province');
+    const prize = b.must(
+      [0, 1, 2, 3, 4, 5]
+        .map((d) => botNeighbourProv(G0, held, d))
+        .find((q) => q != null && b.ring2.some((r) => r.id === q.id)),
+      'a province beyond it',
+    );
+    b.own(held, 0);
+    b.own(
+      b.must(
+        b.ring2.find((r) => r.id === prize.id),
+        'the prize',
+      ),
+      1,
+    );
+    b.hero({ player: 0, at: held, troops: 3 });
+    // the prize's other neighbours are sea, so no way round by two steps reaches the province it held
+    [0, 1, 2, 3, 4, 5].forEach((d) => {
+      const q = botNeighbourProv(G0, prize, d);
+      if (q && q.id !== held.id) q.terrain = 'sea';
+    });
+    const G = keptThen(b);
+    expect(botWarPrize(G, 0, 1), 'as kept').toBe(true);
+    // after the last turn ended: the province it held lost
+    b.own(G.world.provinces[held.id] ?? held, null);
+    expect(botWarPrize(G, 0, 1), 'as its view shows').toBe(true);
+  });
+
+  test('its economy turns a training phase into a muster in a province its view shows as its own', () => {
+    const { b } = stage();
+    const where = b.must(b.ring1[0], 'a province');
+    where['armyTypes'] = ['Shieldwall Levies', 'Yeoman Longbows'];
+    const trainee = b.hero({ player: 0, at: where });
+    const practice = { action: 'practice', target: 'melee', extra: '', desc: 'Practice Melee' };
+    const G = keptThen(b);
+    Object.assign(G.turnOrders, {
+      [trainee.id]: [practice, practice, practice, practice, practice].map((o) => ({ ...o })),
+    });
+    // after the last turn ended: the province where he trains lost
+    b.own(G.world.provinces[where.id] ?? where, null);
+    runBotEconomy(G, new Set([0]));
+    expect(JSON.stringify(G.turnOrders[trainee.id]), 'a muster').toContain('(for the host)');
   });
 });
