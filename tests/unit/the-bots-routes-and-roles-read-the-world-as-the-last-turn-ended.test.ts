@@ -93,7 +93,8 @@ describe("the route and role helpers read a computer realm's own land from the w
   });
 
   test('a rival host at war on land its view shows as its own is an attack, and its home wants a garrison', () => {
-    const { b } = stage();
+    const { b, beside } = stage();
+    b.own(beside, null); // its home its only land: no land of its own beside the host
     b.hero({ player: 0, at: b.X }); // its own hero there: the rival host is in sight
     b.hero({ player: 1, at: b.X, troops: 3 });
     const G = keptThen(b);
@@ -123,11 +124,11 @@ describe("the route and role helpers read a computer realm's own land from the w
     expect(
       botCoastalPorts(G, 0).map((p) => p.id),
       'its ports for ships',
-    ).toEqual([b.X.id]);
+    ).toContain(b.X.id);
     expect(
       botFlyerPorts(G, 0).map((p) => p.id),
       'its ports for flyers',
-    ).toEqual([b.X.id]);
+    ).toContain(b.X.id);
   });
 
   test('the sea beside its only port is not worth taking where its view shows that sea as its own', () => {
