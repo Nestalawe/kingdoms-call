@@ -1473,7 +1473,7 @@ export function botDefenderPost(G: GameState, pi: number, c: Character, covered:
   const home = botHomeId(G, pi);
   const theDefenders = THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.specialistsDefenders;
   const armed = theUnitsWithGapsOf(c).length > 0;
-  // its own land from its view (B-17bq); the land type and the tax stay on the saved game (P1-23i)
+  // its own land from its view (B-17bq); the land type stays on the saved game (P1-23i)
   const owned = theProvincesOf(G).filter((p): p is Province => !!p && itHolds(G, pi, p) && p.terrain !== 'sea');
   const val = (q: Province) =>
     (q.tax || 0) +
@@ -1572,8 +1572,7 @@ export function botDefenderOrders(
   ) {
     for (let i = 0; i < 6; i++) {
       const N = botNeighbourProv(G, P, i);
-      // its own land from its view (B-17bq); its own garrison is in its report, so the view would agree: not moved yet
-      // (B-17cb's pass); the land type stays on the saved game (P1-23i)
+      // its own land from its view (B-17bq); its own garrison, which the view agrees on, not moved in this row
       if (
         !itHolds(G, pi, N) ||
         N.terrain === 'sea' ||
@@ -1673,7 +1672,7 @@ export function botHomeThreat(G: GameState, pi: number) {
         THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.specialistsDefenders.theHexesFromTheCapitalWithinWhichAnEnemyHostIsAHomeThreat
     )
       continue;
-    const f = botForceStrength(e.armies); // his companies stay on the saved game: the view gives a band (B-17bu)
+    const f = botForceStrength(e.armies); // his companies stay on the saved game: the view gives a band (B-17bv)
     if (!best || f > best.force) best = { force: f, provId: P.id };
   }
   return best;
@@ -1698,7 +1697,7 @@ export function botHostsBesideATargetThatRideToItsDefence(
     if (!K || K.id === fromId || pins.has(K.id)) continue;
     for (const e of botVisibleCharsIn(G, pi, K)) {
       if (e.player !== owner || !theUnitsWithGapsOf(e).length) continue;
-      // a seen host's companies, their force and count, stay on the saved game: the view gives a band (B-17bu)
+      // a seen host's companies, their force and count, stay on the saved game: the view gives a band (B-17bv)
       force += botEffForce(G, e, undefined, pi);
       units += theUnitsWithGapsOf(e).length;
     }
