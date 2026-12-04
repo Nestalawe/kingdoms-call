@@ -1,14 +1,15 @@
 // The muster and Spring's orders ask which land a computer realm holds from its view of the world as the last turn ended
-// (B-17bn, R-043): the safe step a hero falls back to (botSafeStep) and how short an own province is of defenders
-// (botDefenceNeed). Each case keeps the world as the turn does, then changes the world as it stands, and asks again: an
-// answer that follows the change is a read still on the saved game.
+// (B-17bn, R-043): the safe step a hero falls back to (botSafeStep), the levy a hero leaving raises into its garrison
+// (botGarrisonLevy) and how short an own province is of defenders (botDefenceNeed). Each case keeps the world as the
+// turn does, then changes the world as it stands, and asks again: an answer that follows the change is a read still on
+// the saved game.
 // Level 1 (unit): each helper called directly on the engine's modules, on the middle of a bot world
 // (tests/lib/the-middle-of-a-bot-world-on-the-engines-modules.ts). Not lower: the helpers read a whole world and the
 // realm's view of it.
 import { describe, expect, test } from 'vitest';
 import { aBotBoard } from '../lib/the-middle-of-a-bot-world-on-the-engines-modules.ts';
-import { botSafeStep } from '../../src/engine/bots/phase-one.ts';
-import { botDefenceNeed } from '../../src/engine/bots/strategy.ts';
+import { botGarrisonLevy, botSafeStep } from '../../src/engine/bots/phase-one.ts';
+import { botDefenceNeed, botLedger } from '../../src/engine/bots/strategy.ts';
 import { keepTheWorldTheComputerRealmsPlanFrom } from '../../src/engine/bots/the-world-a-computer-realm-plans-from-kept-as-the-last-turn-ended.ts';
 import { playerView } from '../../src/engine/sight/what-each-realm-may-see-of-the-world.ts';
 import { upgradeGameState } from '../../src/engine/saves/upgrade-a-saved-game-and-check-it.ts';
@@ -44,6 +45,18 @@ describe("the muster's and Spring's checks of a computer realm's own land read t
     // after the last turn ended: the province beside him lost
     b.own(G.world.provinces[beside.id] ?? beside, null);
     expect(botSafeStep(G, 0, G.world.provinces[b.X.id] ?? b.X, null)?.N.id, 'the step').toBe(beside.id);
+  });
+
+  test('a hero leaving a province its view shows as its own raises its garrison', () => {
+    const { b } = stage();
+    b.X['armyTypes'] = ['Shieldwall Levies', 'Yeoman Longbows'];
+    const leaving = b.hero({ player: 0, at: b.X, troops: 2 });
+    b.must(b.G.players[0], 'realm 0')['gold'] = 120;
+    const G = keptThen(b);
+    // after the last turn ended: the province he leaves lost
+    b.own(G.world.provinces[b.X.id] ?? b.X, null);
+    const levy = botGarrisonLevy(G, 0, leaving, G.world.provinces[b.X.id] ?? b.X, botLedger(G, 0));
+    expect(levy?.desc, 'the levy').toContain('the enemy is at hand');
   });
 
   test('an own province with a rival host at war beside it, and none to hold it, is short of defenders', () => {
