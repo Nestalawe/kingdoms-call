@@ -186,7 +186,7 @@ export function botPins(G: GameState, pi: number) {
   const hosts = mine.filter((c) => theUnitsOf(c).length);
   const cands: { X: Province; s: number }[] = [];
   // its own land from its view where the turn kept the world (B-17bn); a seen host's strength by its companies stays on
-  // the saved game (B-17bu)
+  // the saved game (B-17bu), and so does a province's true land, which the view gives as an illusion shows it (P1-23i)
   const itHolds = (P: Province): boolean => whetherTheRealmHoldsTheProvinceAsItsViewShows(G, pi, P);
   (asItsGuardReadsIt(G.world.provinces) ?? []).forEach((X) => {
     if (!asItsGuardReadsIt(X) || X.terrain === 'sea' || theFloodOn(X) || itHolds(X) || !botSees(G, pi, X.id)) return;
@@ -259,6 +259,7 @@ export function botPutSpring(o: AnOrderAsThePassReadsIt[], order: PhaseOrder) {
   return false;
 }
 export function botSafeStep(G: GameState, pi: number, P: Province, awayFrom: Province | null) {
+  // a neighbour's true land stays on the saved game: the view gives it as an illusion shows it (P1-23i)
   let best: { N: Province; i: number; sc: number } | null = null;
   for (let i = 0; i < 6; i++) {
     const N = botNeighbourProv(G, P, i);
@@ -341,7 +342,8 @@ export function runBotPhaseOne(G: GameState, botIdxSet: ReadonlySet<number> | nu
       pinCasters = new Set(pins.values());
     const spring = new Set<number>(); // characters whose plans this pass rewrote outright
     // its own land from its view where the turn kept the world (B-17bn); a rival's holding stays on the saved game, as
-    // the view gives a holder beside only its own hero from memory (B-17cb)
+    // the view gives a holder beside only its own hero from memory (B-17cb); so does a province's true land in the
+    // muster's and Spring's steps, which the view gives as an illusion shows it (P1-23i)
     const itHolds = (P: Province | null | undefined) => whetherTheRealmHoldsTheProvinceAsItsViewShows(G, pi, P);
     const valuable = (P: Province) => itHolds(P) && botIsValuable(G, P, pi);
     const hold = (d?: string): PhaseOrder => ({ action: 'defend', target: '', extra: '', desc: (d ?? '') || 'Hold' });

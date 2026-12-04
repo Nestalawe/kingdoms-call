@@ -1,6 +1,7 @@
 // The muster and Spring's orders ask which land a computer realm holds from its view of the world as the last turn ended
-// (B-17bn, R-043): the safe step a hero falls back to (botSafeStep), the levy a hero leaving raises into its garrison
-// (botGarrisonLevy) and how short an own province is of defenders (botDefenceNeed). Each case keeps the world as the
+// (B-17bn, R-043): the hosts a Flood could pin (botPins), the muster's weighing of a garrison where a host stands, the
+// safe step a hero falls back to (botSafeStep), the levy a hero leaving raises into its garrison (botGarrisonLevy) and
+// how short an own province is of defenders (botDefenceNeed). Each case keeps the world as the
 // turn does, then changes the world as it stands, and asks again: an answer that follows the change is a read still on
 // the saved game.
 // Level 1 (unit): each helper called directly on the engine's modules, on the middle of a bot world
@@ -8,7 +9,7 @@
 // realm's view of it.
 import { describe, expect, test } from 'vitest';
 import { aBotBoard } from '../lib/the-middle-of-a-bot-world-on-the-engines-modules.ts';
-import { botGarrisonLevy, botSafeStep } from '../../src/engine/bots/phase-one.ts';
+import { botGarrisonLevy, botPins, botSafeStep, runBotPhaseOne } from '../../src/engine/bots/phase-one.ts';
 import { botDefenceNeed, botLedger } from '../../src/engine/bots/strategy.ts';
 import { keepTheWorldTheComputerRealmsPlanFrom } from '../../src/engine/bots/the-world-a-computer-realm-plans-from-kept-as-the-last-turn-ended.ts';
 import { playerView } from '../../src/engine/sight/what-each-realm-may-see-of-the-world.ts';
@@ -76,5 +77,50 @@ describe("the muster's and Spring's checks of a computer realm's own land read t
       botDefenceNeed(G, b.must(G.world.provinces[b.X.id], 'the middle province'), 0),
       'short of defenders',
     ).toBeGreaterThan(0);
+  });
+  test('a Flood may pin a rival host on its border, where its view shows the land beside the host as its own', () => {
+    const { b } = stage();
+    const target = b.must(b.ring1[1], 'a province beside the middle');
+    const caster = b.hero({ player: 0, at: b.X, skills: { elemental: 1, melee: 1 } });
+    b.hero({ player: 0, at: target }); // an unarmed hero of its own there: the rival host is in sight
+    b.hero({ player: 1, at: target, troops: 3 });
+    const G = keptThen(b);
+    // after the last turn ended: all its land lost
+    G.world.provinces
+      .filter((p) => p.owner === 0)
+      .forEach((p) => {
+        b.own(p, null);
+      });
+    expect(botPins(G, 0).get(target.id), 'its caster pins the host').toBe(caster.id);
+  });
+
+  test('a Flood never pins a rival host on land its view shows as its own', () => {
+    const { b, beside } = stage();
+    b.hero({ player: 0, at: b.X, skills: { elemental: 1, melee: 1 } });
+    b.hero({ player: 0, at: beside }); // an unarmed hero of its own there: the rival host is in sight
+    b.hero({ player: 1, at: beside, troops: 3 });
+    const G = keptThen(b);
+    // after the last turn ended: the province where the rival host stands lost
+    b.own(b.must(G.world.provinces[beside.id], 'the province beside'), null);
+    expect(botPins(G, 0).has(beside.id), 'no pin on its own land').toBe(false);
+  });
+
+  test('the muster weighs the garrison of a province its view shows as its own: a host there with it holds', () => {
+    const { b } = stage();
+    const other = b.must(b.ring1[1], 'a province beside the middle');
+    b.own(other, 0); // somewhere to step back to
+    b.X.tax = 0;
+    const company = { type: 'Men-at-Arms', quality: 'Regular', race: 'Human', unitName: 'Men-at-Arms' };
+    b.X.garrisonArmies = [1, 2, 3, 4, 5, 6, 7, 8].map(() => ({ ...company }));
+    const host = b.hero({ player: 0, at: b.X, troops: 1 });
+    const enemyAt = b.must(b.ring1[2], 'a province beside the middle');
+    b.hero({ player: 0, at: enemyAt }); // an unarmed hero of its own there: the rival host is in sight
+    b.hero({ player: 1, at: enemyAt, troops: 4 });
+    const G = keptThen(b);
+    Object.assign(G.turnOrders, { [host.id]: [null, null, null, null, null] });
+    // after the last turn ended: the middle province, where the host and the garrison stand, lost
+    b.own(b.must(G.world.provinces[b.X.id], 'the middle province'), null);
+    runBotPhaseOne(G, new Set([0]), 'muster');
+    expect(JSON.stringify(G.turnOrders[host.id]), 'it holds').not.toContain('Withdraw');
   });
 });
