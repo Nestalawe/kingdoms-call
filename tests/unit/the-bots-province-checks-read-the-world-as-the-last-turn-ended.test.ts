@@ -101,6 +101,22 @@ describe("the bots' province checks read the world as the last turn ended", () =
     expect(botMapAsKnown(G, 0)[outer.id]?.owner, 'no holder its report gives').toBeUndefined();
   });
 
+  test('a province it has visited: its holder and wealth as the view gives them now, not as its memory last saw them (B-17cd)', () => {
+    const { b, G, farOff, me } = stage();
+    farOff['visitedBy'] = [0];
+    farOff.tax = 3;
+    b.own(farOff, 1); // held by realm 1 as the last turn ended
+    me['_provMemory'] = { [String(farOff.id)]: { turn: 8, terrain: 'plain', owner: null, tax: 1, armyTypes: [] } };
+    keepTheWorldTheComputerRealmsPlanFrom(G, playerView);
+    const belief = botBelief(G, 0, G.world.provinces[farOff.id]);
+    expect({ owner: belief?.owner, tax: belief?.tax, live: belief?.live }, 'its picture of it').toEqual({
+      owner: 1,
+      tax: 3,
+      live: false,
+    });
+    expect(botMapAsKnown(G, 0)[farOff.id]?.owner, 'its holder on its map').toBe(1);
+  });
+
   test('a province it remembers or visited, a feature it discovered and the graves it knows of, as the view gives them', () => {
     const { b, G, farOff, me } = stage();
     const feature = { name: 'The Old Barrow', cleared: false, discoveredBy: [] as number[] };
