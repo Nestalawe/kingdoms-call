@@ -224,9 +224,8 @@ export function botCastPlan(
     const holder = holderOf(N);
     return holder != null && enemyRel(holder) && N.terrain !== 'sea';
   });
-  // a rival host's strength as the realm's report shows it, which botEnemyDefence asks (B-17bu); the realm whose hosts
-  // it counts in a province in sight stays the saved game's holder until each bots' file reads the input (B-17cg to
-  // B-17cj)
+  // a rival host's strength as the realm's report shows it, which botEnemyDefence asks (B-17bu); it asks the holder only
+  // of a province in sight, where the view and the saved game agree on it (as botTargetDefence does)
   const armiesIn = (N: Province) => botEnemyDefence(G, N, N.owner, pi); // judged on what this realm can see
   // B-17i2 (R-043): a rival hero's skills as this realm's spies last told them, else the assumed profile
   const skillTotal = (e: Character) =>

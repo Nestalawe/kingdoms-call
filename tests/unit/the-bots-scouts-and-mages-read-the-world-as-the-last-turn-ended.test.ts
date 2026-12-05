@@ -724,4 +724,40 @@ describe("a roamer's and a thief's choices read only what the realm's view shows
       'he charts the province its map shows unheld',
     ).toBe(true);
   });
+
+  test('a thief robs the larger of two garrisons as its view lists their companies (B-17cb)', () => {
+    const b = aBotBoard(SEED);
+    b.G.turn = 12;
+    b.G.relations = { '0-1': THE_STATES_TWO_REALMS_STAND_IN.atWar };
+    b.own(b.X, 0);
+    const [larger, smaller] = [b.must(b.ring1[1], 'a province beside'), b.must(b.ring1[2], 'another beside')];
+    const aCompany = (k: number) => ({
+      type: 'Men-at-Arms',
+      quality: 'Average',
+      race: 'Human',
+      unitName: `The Fenmoor Watch ${String(k)}`,
+    });
+    for (const [p, n] of [
+      [larger, 2],
+      [smaller, 1],
+    ] as const) {
+      b.own(p, 1);
+      p.garrisonArmies = Array.from({ length: n }, (_, k) => aCompany(k));
+      b.hero({ player: 0, at: p }); // its eyes there
+    }
+    const thief = b.hero({ player: 0, at: b.X, skills: { thief: 2, march: 1 } });
+    const G = keptThen(b);
+    // after the last turn ended: the larger garrison marched off
+    b.must(G.world.provinces[larger.id], 'the larger').garrisonArmies = [];
+    const target = botStealTarget(
+      G,
+      0,
+      b.must(
+        G.characters.find((c) => c.id === thief.id),
+        'the thief',
+      ),
+      3,
+    );
+    expect(target?.kind === 'garrison' ? target.provId : null, 'the garrison robbed').toBe(larger.id);
+  });
 });

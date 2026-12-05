@@ -198,4 +198,24 @@ describe("a computer realm's actions, cast plan and titles read the world as the
       'the Earthquake',
     ).toEqual([true]);
   });
+
+  test('an elementalist shakes the richer of two rival provinces beside him as its view gives their wealth (B-17cb)', () => {
+    const b = stage();
+    b.G.relations = { '0-1': THE_STATES_TWO_REALMS_STAND_IN.atWar };
+    const [richer, poorer] = [b.must(b.ring1[2], 'a province beside'), b.must(b.ring1[3], 'another beside')];
+    b.own(richer, 1);
+    b.own(poorer, 1);
+    richer.tax = 8;
+    poorer.tax = 5;
+    const mage = b.hero({ player: 0, at: b.X, skills: { elemental: 5 } });
+    const G = keptThen(b);
+    // after the last turn ended: the wealth the other way about
+    b.must(G.world.provinces[richer.id], 'the richer').tax = 5;
+    b.must(G.world.provinces[poorer.id], 'the poorer').tax = 8;
+    const plan = botCastPlan(G, 0, asSaved(G, mage.id), G.world.provinces[b.X.id], { max: 4 });
+    expect(
+      plan.filter((o) => o.desc.startsWith('Cast Earthquake on ')).map((o) => o.extra),
+      'the Earthquake',
+    ).toEqual([String(richer.id)]);
+  });
 });
