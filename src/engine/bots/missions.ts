@@ -60,6 +60,7 @@ import {
   botIntel,
   botTheGravesTheLoreCounted,
   botKnowsOfGravesHere,
+  theCompaniesOfAHostAsTheRealmSeesThem,
 } from './intel.ts';
 import { getSeaCapability } from '../units/movement-pools.ts';
 import {
@@ -921,7 +922,9 @@ export const BOT_ROLE_ITEM_PRIMARY = {
   thief: new Set(['thief']),
 };
 // ALLIED FRONT (review R7): a target within two hexes of an allied realm's field host is worth more — two
-// crowns pressing one border beat two crowns pressing two. Only hosts the bot can see.
+// crowns pressing one border beat two crowns pressing two. Only hosts the bot can see, each counted as its report
+// shows him, as a rival's host is (theCompaniesOfAHostAsTheRealmSeesThem: the band's reckoning where it names only
+// the band, B-17cp).
 export function botAllyNear(G: GameState, pi: number, X: Province | null | undefined) {
   if (!X) return false;
   return theCharactersOf(G).some((e) => {
@@ -929,7 +932,8 @@ export function botAllyNear(G: GameState, pi: number, X: Province | null | undef
       e?.alive &&
       e.player != null &&
       e.player !== pi &&
-      theUnitsWithGapsOf(e).length >= theAlliesAndLairs.theUnitsAnAlliedHostMustLeadToCountAsAnAlliedFront &&
+      theCompaniesOfAHostAsTheRealmSeesThem(G, pi, e).length >=
+        theAlliesAndLairs.theUnitsAnAlliedHostMustLeadToCountAsAnAlliedFront &&
       botRelationRaw(G, pi, e.player) === THE_STATES_TWO_REALMS_STAND_IN.allied &&
       botSeesChar(G, pi, e)
     ))
