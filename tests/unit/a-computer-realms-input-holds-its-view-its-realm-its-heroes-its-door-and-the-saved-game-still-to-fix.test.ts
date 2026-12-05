@@ -1,13 +1,17 @@
 // A computer realm's input (B-17cf, R-043): what one realm may read and write as it plans. It gives its seat, the
 // turn, its own record and its own living heroes as they stand when asked, its door (its own living heroes' orders,
 // by hero, every other hero refused, the turn's orders read when asked), its view of the world its turn kept (none
-// where no turn kept one), and the saved game, kept only for the reads still to fix.
+// where no turn kept one), and the saved game, kept only for the reads still to fix. The inputs the plan hands its passes
+// (B-17cg): one for each computer realm, by seat, in the order of the seats it is given.
 // One staged world, two realms, every input written here; the view stood in by a function that names its realm.
 //
-// Level 1 (unit): theInputAComputerRealmPlansFrom called directly; no turn runs and no die is cast. Not lower: the
+// Level 1 (unit): theInputAComputerRealmPlansFrom and theInputsOfTheComputerRealms called directly; no turn runs and no die is cast. Not lower: the
 // input is the lowest thing that holds these.
 import { describe, expect, test } from 'vitest';
-import { theInputAComputerRealmPlansFrom } from '../../src/engine/bots/the-input-a-computer-realm-plans-from-its-view-its-realm-its-heroes-and-its-door.ts';
+import {
+  theInputAComputerRealmPlansFrom,
+  theInputsOfTheComputerRealms,
+} from '../../src/engine/bots/the-input-a-computer-realm-plans-from-its-view-its-realm-its-heroes-and-its-door.ts';
 import { keepTheWorldTheComputerRealmsPlanFrom } from '../../src/engine/bots/the-world-a-computer-realm-plans-from-kept-as-the-last-turn-ended.ts';
 import type { PlayerView } from '../../src/engine/sight/what-each-realm-may-see-of-the-world.ts';
 import type { GameState } from '../../src/schemas/saved-game-state.ts';
@@ -73,5 +77,18 @@ describe("a computer realm's input", () => {
     };
     keepTheWorldTheComputerRealmsPlanFrom(G, theViewOf);
     expect(theInputAComputerRealmPlansFrom(G, 1).view()).toEqual({ theRealm: 1 });
+  });
+  test("the plan's inputs: one for each computer realm, by seat, in the order given; none for no seats", () => {
+    const G = aStagedWorld();
+    const theInputs = theInputsOfTheComputerRealms(G, new Set([1, 0]));
+    expect([...theInputs.keys()], 'the seats, in the order given').toEqual([1, 0]);
+    expect(
+      [...theInputs].map(([seat, input]) => [input.seat === seat, input.realm() === G.players[seat]]),
+      "each seat's own input",
+    ).toEqual([
+      [true, true],
+      [true, true],
+    ]);
+    expect(theInputsOfTheComputerRealms(G, null).size, 'no seats: no inputs').toBe(0);
   });
 });
