@@ -20,6 +20,7 @@ import { THE_STATES_TWO_REALMS_STAND_IN } from '../../src/content/the-relations-
 import { kcRng } from '../../src/engine/rng.ts';
 import { aCopyMadeThroughJson } from '../../src/engine/rules-on-plain-values/a-copy-made-through-json-and-typed-as-its-original.ts';
 import type { GameState } from '../../src/schemas/saved-game-state.ts';
+import { theInputsOfTheComputerRealms } from '../../src/engine/bots/the-input-a-computer-realm-plans-from-its-view-its-realm-its-heroes-and-its-door.ts';
 
 const SEED = Number(process.env['KC_SEED']) >>> 0 || 1;
 type ABoard = ReturnType<typeof aBotBoard>;
@@ -60,7 +61,10 @@ function theOrders(b: ABoard, G: GameState, lost: boolean, duel: boolean) {
       });
   G.turnOrders = {};
   kcRng.seed(SEED); // the same dice for both plays
-  runBotMovement(G, new Set([0]), duel ? { duelSim: () => ({ win: 0.95, felled: 0 }) } : {});
+  runBotMovement(
+    theInputsOfTheComputerRealms(G, new Set([0])),
+    duel ? { duelSim: () => ({ win: 0.95, felled: 0 }) } : {},
+  );
   return JSON.stringify(G.characters.filter((c) => c.player === 0).map((c) => G.turnOrders[String(c.id)] ?? null));
 }
 
@@ -246,7 +250,7 @@ describe("the march reads a computer realm's own land from the world as the last
       change(world);
       world.turnOrders = {};
       kcRng.seed(SEED); // the same dice for both plays
-      runBotMovement(world, new Set([0]), {});
+      runBotMovement(theInputsOfTheComputerRealms(world, new Set([0])), {});
       // each order's kind and target
       const itsOrders: readonly unknown[] = world.turnOrders[String(him.id)] ?? [];
       return JSON.stringify(

@@ -120,6 +120,7 @@ import {
   type Character,
 } from '../lib/the-middle-of-a-bot-world-in-a-turn-on-the-engines-modules.ts';
 import { theNewestWeightsCounted } from '../lib/the-newest-weights-of-the-bots-each-name-read-counted.ts';
+import { theInputsOfTheComputerRealms } from '../../src/engine/bots/the-input-a-computer-realm-plans-from-its-view-its-realm-its-heroes-and-its-door.ts';
 
 const engine = await loadTheEngineOnItsModules({ seed: Number(process.env['KC_SEED']) >>> 0 || 1 });
 quietEngineLog(engine);
@@ -353,6 +354,9 @@ const THE_ENGINES_FUNCTIONS_CALLED_BY_NAME = {
 };
 const fn = (name: keyof typeof THE_ENGINES_FUNCTIONS_CALLED_BY_NAME) =>
   THE_ENGINES_FUNCTIONS_CALLED_BY_NAME[name] as unknown as Fn;
+/** The inputs a pass is handed (B-17cg), built as the plan builds them, for a world this file stages loosely. */
+const theInputsOf = (G: unknown, bots: Iterable<number> | null | undefined) =>
+  theInputsOfTheComputerRealms(G as Parameters<typeof theInputsOfTheComputerRealms>[0], bots);
 const json = (v: unknown): unknown => JSON.parse(JSON.stringify(v ?? null));
 const plan = (tc: unknown): unknown =>
   (theBotsPlan.botRealmsPlanTheTurnConcessionsMovementMusterEconomyActionsSpringOrdersHygieneAndTheReckoning as Fn)(tc);
@@ -461,6 +465,22 @@ function standIn<T>(
     for (const spy of spies) spy.mockRestore();
   }
 }
+/** What a pass was handed after the world and the bots, or after the computer realms' inputs that stand for both
+ *  (B-17cg to B-17cj). */
+const afterTheWorldAndTheBots = (args: unknown[]) => (args[0] instanceof Map ? args.slice(1) : args.slice(2));
+/** The seats of the computer realms a pass was handed, in order: its set's, or its inputs'. */
+const theSeatsHanded = (args: unknown[]) =>
+  args[0] instanceof Map ? [...(args[0] as Map<number, unknown>).keys()] : [...(args[1] as Set<number>)];
+/** Whether a pass was handed the turn's own world and set of computer realms, or their inputs: by the set's seats in
+ *  its order, each carrying the turn's own world. */
+const handedTheTurnsOwnWorldAndBots = (args: unknown[], tc: Raw) => {
+  if (!(args[0] instanceof Map)) return args[0] === tc['G'] && args[1] === tc['_botPlayerIdx'];
+  const inputs = [...(args[0] as Map<number, Raw>)];
+  return (
+    JSON.stringify(inputs.map(([seat]) => seat)) === JSON.stringify([...(tc['_botPlayerIdx'] as Iterable<number>)]) &&
+    inputs.every(([, input]) => input['theSavedGameForTheReadsStillToFix'] === tc['G'])
+  );
+};
 const nothing = () => undefined;
 const QUIET = Object.fromEntries(PASSES.map((f) => [f, nothing]));
 const playWith = (b: Board, s: Staged) => {
@@ -508,12 +528,12 @@ describe('What the plan hands the passes', () => {
     const { tc } = fresh(() => ({ bots: [1, 2] }));
     const [calls] = standIn(PASSES, () => plan(tc), QUIET);
     expect(calls.map((c) => c.fn)).toEqual(PLAN_ORDER);
-    expect(calls.every((c) => c.args[0] === tc['G'] && c.args[1] === tc['_botPlayerIdx'])).toBe(true);
+    expect(calls.every((c) => handedTheTurnsOwnWorldAndBots(c.args, tc))).toBe(true);
   });
   test('the concessions are handed the turn’s context itself (whose GM’s log they write), and the Reckoning the realms’ calls themselves', () => {
     const { tc } = fresh(() => ({ bots: [1] }));
     const [calls] = standIn(PASSES, () => plan(tc), QUIET);
-    const third = (f: string) => calls.find((c) => c.fn === f)?.args[2];
+    const third = (f: string) => afterTheWorldAndTheBots(calls.find((c) => c.fn === f)?.args ?? [])[0];
     expect(third('runBotConcessions')).toBe(tc);
     expect(third('runBotReckoning')).toBe(tc['reckoningCalls']);
   });
@@ -524,8 +544,8 @@ describe('What the plan hands the passes', () => {
     const lines = (tc['turnLog'] as unknown[]).length;
     standIn(PASSES, () => plan(tc), {
       ...QUIET,
-      runBotConcessions: (_G: unknown, _set: unknown, turnContext: unknown) => {
-        fn('emit')(turnContext, {
+      runBotConcessions: (...args: unknown[]) => {
+        fn('emit')(afterTheWorldAndTheBots(args)[0], {
           type: 'system',
           fact: A_LINE,
           audience: { actor: null, realms: [] },
@@ -542,10 +562,12 @@ describe('What the plan hands the passes', () => {
   test('the duel forecast handed to the movement pass is the top-level one, asked with the turn’s context first and the hunter’s question after it', () => {
     const { tc } = fresh(() => ({ bots: [1] }));
     const [calls] = standIn(PASSES, () => plan(tc), QUIET);
-    const hooks = must(
-      calls.find((c) => c.fn === 'runBotMovement'),
-      'the movement pass',
-    ).args[2] as Raw;
+    const hooks = afterTheWorldAndTheBots(
+      must(
+        calls.find((c) => c.fn === 'runBotMovement'),
+        'the movement pass',
+      ).args,
+    )[0] as Raw;
     // The hook asks the forecast inside the plan's own file, where no stand-in reaches (docs/traps.md): its three helpers
     // are stood in instead (each in another file), and the hook's fights are the forecast's own, asked directly with
     // the turn's context first and the hunter's question after it, call for call: the context each helper is handed,
@@ -574,10 +596,12 @@ describe('What the plan hands the passes', () => {
   test('the strength figure asks the engine’s terrain and sea figures each time, and multiplies them', () => {
     const { tc } = fresh(() => ({ bots: [1] }));
     const [calls] = standIn(PASSES, () => plan(tc), QUIET);
-    const hooks = must(
-      calls.find((c) => c.fn === 'runBotMovement'),
-      'the movement pass',
-    ).args[2] as Raw;
+    const hooks = afterTheWorldAndTheBots(
+      must(
+        calls.find((c) => c.fn === 'runBotMovement'),
+        'the movement pass',
+      ).args,
+    )[0] as Raw;
     const [asked, got] = standIn(
       ['terrainMod', 'seaPenalty'],
       () => (hooks['terrainMult'] as Fn)('Knights', 'forest'),
@@ -889,7 +913,7 @@ describe('The Spring orders pass: what a host in contact does first', () => {
     const h = standAHero(b, { player: 1, at: b.X, troops: 1 });
     const orders = b.G.turnOrders as unknown as Record<number, Raw[]>;
     orders[h.id] = [hold(), hold(), { action: key, target: '', extra: '', desc: '' }, hold(), hold()];
-    runBotPhaseOne(b.G, new Set([1]), 'order');
+    runBotPhaseOne(theInputsOf(b.G, new Set([1])), 'order');
     expect(must(orders[h.id], 'his orders').map((o) => o['action'])).toEqual([
       key,
       'defend',
@@ -944,7 +968,7 @@ describe("The Spring orders pass reads the hero orders' rows (B-06as)", () => {
     const h = standAHero(b, { player: 1, at: b.X, troops: 1 });
     plans(b)[h.id] = [...before, order, ...[hold(), hold(), hold()]].slice(0, 5);
     more(b, h);
-    runBotPhaseOne(b.G, new Set([1]), 'order');
+    runBotPhaseOne(theInputsOf(b.G, new Set([1])), 'order');
     return actions(b, h.id);
   };
   test.for([
@@ -983,7 +1007,7 @@ describe("The Spring orders pass reads the hero orders' rows (B-06as)", () => {
     standAHero(b, { player: 0, at: b.X, troops: 2 });
     const h = standAHero(b, { player: 1, at: b.X });
     plans(b)[h.id] = [hold(), hold(), anOrder('recruit', 'Men-at-Arms|1,to:garrison'), hold(), hold()];
-    runBotPhaseOne(b.G, new Set([1]), 'order');
+    runBotPhaseOne(theInputsOf(b.G, new Set([1])), 'order');
     expect(actions(b, h.id)[0]).toBe('recruit|Men-at-Arms|1,to:garrison|');
   });
   /** An unarmed bot hero beside an enemy host, with a way out to our own ground: his plan after the muster stage. */
@@ -993,7 +1017,7 @@ describe("The Spring orders pass reads the hero orders' rows (B-06as)", () => {
     standAHero(b, { player: 0, at: b.X, troops: 2 });
     const h = standAHero(b, { player: 1, at: b.X });
     plans(b)[h.id] = [first, errand ?? hold(), hold(), hold(), hold()];
-    runBotPhaseOne(b.G, new Set([1]), 'muster');
+    runBotPhaseOne(theInputsOf(b.G, new Set([1])), 'muster');
     return actions(b, h.id)[0];
   };
   test('an unarmed hero beside an enemy host, with no errand there, leaves', () => {
@@ -1015,7 +1039,7 @@ describe("The Spring orders pass reads the hero orders' rows (B-06as)", () => {
     standAHero(b, { player: 0, at: b.X, troops: 12 });
     const h = standAHero(b, { player: 1, at: b.X, troops: 1 });
     plans(b)[h.id] = [first, hold(), hold(), hold(), hold()];
-    runBotPhaseOne(b.G, new Set([1]), 'muster');
+    runBotPhaseOne(theInputsOf(b.G, new Set([1])), 'muster');
     return actions(b, h.id)[0];
   };
   test('an outmatched host withdraws, but not when his first order is a march of his own', () => {
@@ -1029,7 +1053,7 @@ describe("The Spring orders pass reads the hero orders' rows (B-06as)", () => {
     const { b } = fresh(() => ({ bots: [1] }));
     const g = standAHero(b, { player: 1, at: b.X, troops: 3, skills: { melee: 2, tactical: 2, march: 7, spy: 0 } });
     plans(b)[g.id] = [anOrder('move', 'dir:E', '', 'Attack the first'), second, third, hold(), hold()];
-    runBotPhaseOne(b.G, new Set([1]), 'order');
+    runBotPhaseOne(theInputsOf(b.G, new Set([1])), 'order');
     return actions(b, g.id).slice(0, 3);
   };
   test('a Master of March forces the march between his two attacks, and no other once he has a Forced March', () => {
@@ -1058,7 +1082,7 @@ describe("The Spring orders pass reads the hero orders' rows (B-06as)", () => {
     };
     theSeats.whileTheseSeatsArePlayed(
       new Map([[1, { weights: { ...weights, springPassOrdersAndReach }, overlays }]]),
-      () => runBotPhaseOne(b.G, new Set([1]), 'order'),
+      () => runBotPhaseOne(theInputsOf(b.G, new Set([1])), 'order'),
     );
     return actions(b, g.id).slice(0, 3);
   };
@@ -1085,7 +1109,7 @@ describe("The Spring orders pass reads the hero orders' rows (B-06as)", () => {
     plans(b)[g.id] = [anOrder('move', String(N.id), '', 'Attack ' + N.name), hold(), hold(), hold(), hold()];
     const m = standAHero(b, { player: 1, at: b.X, skills: { illusory: 1 } });
     plans(b)[m.id] = [...casts, hold(), hold(), hold(), hold(), hold()].slice(0, 5);
-    runBotPhaseOne(b.G, new Set([1]), 'order');
+    runBotPhaseOne(theInputsOf(b.G, new Set([1])), 'order');
     return actions(b, m.id).some((o) => o.startsWith(`cast_spell|${theNameOfTheSpell('illusory-terrain')}|`));
   };
   test("a caster softens a general's target unless his school's castings this turn are spent", () => {
@@ -1153,8 +1177,8 @@ describe('Properties of the plan and the forecast', () => {
         const { tc } = fresh(() => ({ bots }));
         const [calls] = standIn(PASSES, () => plan(tc), QUIET);
         expect(calls.map((c) => c.fn)).toEqual(PLAN_ORDER);
-        expect(calls.map((c) => [...(c.args[1] as Set<number>)])).toEqual(PLAN_ORDER.map(() => bots));
-        expect(calls.every((c) => c.args[0] === tc['G'] && c.args[1] === tc['_botPlayerIdx'])).toBe(true);
+        expect(calls.map((c) => theSeatsHanded(c.args))).toEqual(PLAN_ORDER.map(() => bots));
+        expect(calls.every((c) => handedTheTurnsOwnWorldAndBots(c.args, tc))).toBe(true);
       }),
       { seed: SEED, numRuns: 20 },
     );
@@ -2513,7 +2537,7 @@ describe('The Spring orders pass on what no matrix game hands it (P1-10b42)', ()
     plans(b)[h.id] = [hold(), hold(), hold(), hold(), hold()];
     plans(b)[x.id] = [hold(), hold(), hold(), hold(), hold()];
     more(b, h, x);
-    runBotPhaseOne(b.G, new Set([1]), 'muster');
+    runBotPhaseOne(theInputsOf(b.G, new Set([1])), 'muster');
     return b.G.characters.filter((c) => c.player === 1).map((c) => words(b, c.id));
   };
   const feint = (more: (b: Board, g: Character, hero: Character) => void = () => undefined) => {
@@ -2553,7 +2577,7 @@ describe('The Spring orders pass on what no matrix game hands it (P1-10b42)', ()
     ];
     plans(b)[hero.id] = [hold(), hold(), hold(), hold(), hold()];
     more(b, g, hero);
-    runBotPhaseOne(b.G, new Set([1]), 'order');
+    runBotPhaseOne(theInputsOf(b.G, new Set([1])), 'order');
     return [words(b, g.id), words(b, hero.id)];
   };
   test('a host locked in battle is joined by an armed hero next door, with no list of units or plan beside him', () => {
@@ -2631,11 +2655,11 @@ describe('The Spring orders pass on what no matrix game hands it (P1-10b42)', ()
     });
     expect(
       results([
-        () => runBotPhaseOne(bare({ world: { cols: 2, rows: 1, provinces: [] } }), null, 'order'),
-        () => runBotPhaseOne(bare({ world: { cols: 2, rows: 1, provinces: [] } }), new Set(), 'order'),
-        () => runBotPhaseOne(bare(), new Set([1]), 'order'),
-        () => runBotPhaseOne(bare({ world: { cols: 2, rows: 1, provinces: [] } }), new Set([1]), 'muster'),
-        () => runBotPhaseOne(bare({ world: { cols: 2, rows: 1, provinces: [] } }), new Set([1]), 'order'),
+        () => runBotPhaseOne(theInputsOf(bare({ world: { cols: 2, rows: 1, provinces: [] } }), null), 'order'),
+        () => runBotPhaseOne(theInputsOf(bare({ world: { cols: 2, rows: 1, provinces: [] } }), new Set()), 'order'),
+        () => runBotPhaseOne(theInputsOf(bare(), new Set([1])), 'order'),
+        () => runBotPhaseOne(theInputsOf(bare({ world: { cols: 2, rows: 1, provinces: [] } }), new Set([1])), 'muster'),
+        () => runBotPhaseOne(theInputsOf(bare({ world: { cols: 2, rows: 1, provinces: [] } }), new Set([1])), 'order'),
         () => fn('botPins')(bare({ world: { cols: 2, rows: 1, provinces: [] } }), 1),
         () =>
           fn('botPins')(
@@ -2695,7 +2719,7 @@ describe('The Spring orders pass on what no matrix game hands it (P1-10b42)', ()
         hold(),
         hold(),
       ];
-      runBotPhaseOne(b.G, new Set([1]), 'order');
+      runBotPhaseOne(theInputsOf(b.G, new Set([1])), 'order');
       return words(b, g.id).slice(0, 3);
     };
     expect([
@@ -2727,7 +2751,7 @@ describe('The Spring orders pass on what no matrix game hands it (P1-10b42)', ()
       hold(),
       hold(),
     ];
-    runBotPhaseOne(b.G, new Set([1]), 'order');
+    runBotPhaseOne(theInputsOf(b.G, new Set([1])), 'order');
     expect(words(b, h.id)).toEqual([
       'recruit|Men-at-Arms|2,to:garrison|Raise the garrison',
       'defend||Hold',
@@ -3437,7 +3461,7 @@ describe("The bots weigh a province by their own realm's map (B-17j2, R-043)", (
       ],
       [{ homeProvinceId: 3, name: 'Hollin' }],
     );
-    fn('runBotMovement')(G, new Set([0]), {});
+    fn('runBotMovement')(theInputsOf(G, new Set([0])), {});
     expect(((G['turnOrders'] as Record<number, readonly (Raw | null)[]>)[2] ?? []).map((o) => o?.['desc'])).toContain(
       'Spy on Hollin',
     );
@@ -4414,7 +4438,7 @@ describe('The march on what no matrix game hands it (P1-10b47)', () => {
     const lands = aRow([{}, { owner: null }, { owner: null }]);
     const march = (lists: Record<string, unknown>, hooks?: unknown): unknown => {
       const world = aWorld({ world: { cols: 3, provinces: lands }, ...lists });
-      fn('runBotMovement')(world, new Set([0]), hooks);
+      fn('runBotMovement')(theInputsOf(world, new Set([0])), hooks);
       return world.turnOrders;
     };
     expect(
@@ -4809,7 +4833,7 @@ describe("The bots' other passes read the hero orders' rows (B-06at)", () => {
         ),
         world: { provinces: aRow([{}, {}, {}]) },
       });
-      fn('runBotMovement')(G, new Set([0]), {});
+      fn('runBotMovement')(theInputsOf(G, new Set([0])), {});
       return { plans: G['turnOrders'] as Record<number, unknown>, asked: mastery.mock.calls.length };
     } finally {
       mastery.mockRestore();
@@ -4854,7 +4878,7 @@ describe("The bots' other passes read the hero orders' rows (B-06at)", () => {
         ],
         world: { provinces: aRow([{}, {}, {}]) },
       });
-      fn('runBotMovement')(G, new Set([0]), {});
+      fn('runBotMovement')(theInputsOf(G, new Set([0])), {});
       expect(assaults, 'the assaults asked').toHaveBeenCalled();
       expect(asWords((G['turnOrders'] as Record<number, unknown>)[2]), "the companion's plan").toEqual([
         'cast_spell|Bless Province',
@@ -4900,7 +4924,7 @@ describe("The bots' other passes read the hero orders' rows (B-06at)", () => {
         ],
         world: { cols: 8, provinces: aRow([{}, { owner: null }, { owner: 2 }, { owner: 2 }]) },
       });
-      fn('runBotMovement')(G, new Set([0]), {});
+      fn('runBotMovement')(theInputsOf(G, new Set([0])), {});
       expect(assaults, 'the assaults asked').toHaveBeenCalled();
       const plan = asWords((G['turnOrders'] as Record<number, unknown>)[2]);
       expect(
@@ -5439,7 +5463,7 @@ describe("A rival realm's gold and discoveries, as the bot's realm knows them (B
         ],
         world: { provinces: aRow([{}, {}, { owner: 1 }]) },
       });
-      fn('runBotMovement')(G, new Set([0]), {});
+      fn('runBotMovement')(theInputsOf(G, new Set([0])), {});
       return ((G['turnOrders'] as Record<number, readonly (Raw | null)[]>)[2] ?? []).map((o) => o?.['desc']);
     };
     expect(theSpysPlan([]), 'a capital holding nothing').toContain('Spy on Hollin');
@@ -5599,7 +5623,7 @@ describe("A rival realm's discoveries, as the Loremaster's board tells its holde
         })),
       ];
       keep(G);
-      fn('runBotMovement')(G, new Set([0]), {});
+      fn('runBotMovement')(theInputsOf(G, new Set([0])), {});
       return ((G['turnOrders'] as Record<number, readonly (Raw | null)[]>)[2] ?? []).map((o) => o?.['desc']);
     };
     expect(theSpysPlan({ discoveries: [dragonTaming], theLoremasters: 0 }), 'only what realm 0 holds').not.toContain(
@@ -6322,7 +6346,7 @@ describe('A Divine or Undead bot with Diplomatic Protocols hires across the ban,
   test('an unarmed king walks to a wanderer across the ban and hires her (runBotMovement) only with it', () => {
     const theSeekersPlan = (alignment: string, discoveries: readonly Raw[], theWanderers: string) => {
       const G = aRealm(alignment, discoveries, [theKing], theWanderers, 1);
-      fn('runBotMovement')(G, new Set([0]), {});
+      fn('runBotMovement')(theInputsOf(G, new Set([0])), {});
       return asWords((G['turnOrders'] as Record<number, unknown>)[2])
         .slice(0, 2)
         .join(', ');
@@ -6342,7 +6366,7 @@ describe('A Divine or Undead bot with Diplomatic Protocols hires across the ban,
         theWanderers,
         2,
       );
-      fn('runBotMovement')(G, new Set([0]), {});
+      fn('runBotMovement')(theInputsOf(G, new Set([0])), {});
       const [first, second] = ((G['turnOrders'] as Record<number, readonly (Raw | null)[]>)[1] ?? []).map((o) =>
         String(o?.['action']),
       );

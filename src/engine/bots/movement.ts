@@ -111,6 +111,7 @@ import { whetherTheRealmHoldsTheProvinceAsItsViewShows as itHolds } from './the-
 import { asItsGuardReadsIt } from '../rules-on-plain-values/a-guarded-value-read-as-it-is-and-a-skill-held-above-nothing.ts';
 import type { PhaseOrder } from '../../schemas/orders-a-realm-submits.ts';
 import type { Army, Character, GameState, Province } from '../../schemas/saved-game-state.ts';
+import type { TheInputsOfTheComputerRealmsBySeat } from './the-input-a-computer-realm-plans-from-its-view-its-realm-its-heroes-and-its-door.ts';
 import type { ABotRealmsRoles } from './intel.ts';
 import { theAlignmentARealmReadsAs } from '../rules-on-plain-values/the-alignment-a-realm-reads-as-its-own-or-the-one-a-realm-of-none-reads-as.ts';
 import {
@@ -268,12 +269,15 @@ export function botResurrectErrands(
   });
 }
 export function runBotMovement(
-  G: GameState,
-  botIdxSet: ReadonlySet<number> | null | undefined,
+  theInputs: TheInputsOfTheComputerRealmsBySeat,
   hooksHanded: TheMarchsHooks | null | undefined,
 ) {
+  // the saved game, for the reads still to fix: this pass's own and its file's helpers', war's and the shared rules'
+  // and records' (B-17ch), strategy's and intel's (B-17cg), specialists' and spellcraft's (B-17ci), missions' (B-17cj)
+  const G = theInputs.values().next().value?.theSavedGameForTheReadsStillToFix;
+  const botIdxSet = new Set(theInputs.keys());
   const hooks = hooksHanded ?? {};
-  if (!botIdxSet?.size || !asItsGuardReadsIt(G.world)) return;
+  if (!G || !botIdxSet.size || !asItsGuardReadsIt(G.world)) return;
   G.turnOrders = asItsGuardReadsIt(G.turnOrders) ?? {};
   if (typeof hooks.terrainMult === 'function') botTurnCache(G).terrainMult = hooks.terrainMult; // the engine's unit×terrain figure, for botBattleForce
   eachBotRealmPlansInItsSeat(botIdxSet, (pi) => {

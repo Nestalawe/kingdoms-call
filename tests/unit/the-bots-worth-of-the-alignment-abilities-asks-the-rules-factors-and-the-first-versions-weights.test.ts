@@ -21,6 +21,7 @@ import { runBotPhaseOne } from '../../src/engine/bots/phase-one.ts';
 import { botHeroCap, botRecruitableTypes } from '../../src/engine/bots/strategy.ts';
 import { botRoleReady, botRoleWork, botScholarOrders, botSpecialistRoles } from '../../src/engine/bots/specialists.ts';
 import type { Character, GameState } from '../../src/schemas/saved-game-state.ts';
+import { theInputsOfTheComputerRealms } from '../../src/engine/bots/the-input-a-computer-realm-plans-from-its-view-its-realm-its-heroes-and-its-door.ts';
 
 const SEED = Number(process.env['KC_SEED']) >>> 0 || 1;
 
@@ -157,7 +158,7 @@ describe("Righteous Defence in the bots' Spring pass: a Good bot's garrison on i
     b.hero({ player: 1, at: next, troops: 12 });
     me['_spiedProvincesLastTurn'] = [next.id];
     b.G.turnOrders[String(hero.id)] = [null, null, null, null, null];
-    runBotPhaseOne(b.state(), new Set([0]), 'muster');
+    runBotPhaseOne(theInputsOfTheComputerRealms(b.state(), new Set([0])), 'muster');
     const first: unknown = (b.G.turnOrders[String(hero.id)] ?? [])[0];
     return first != null && typeof first === 'object' && 'action' in first ? String(first.action) : 'none';
   };
@@ -184,7 +185,7 @@ describe("Righteous Defence in the bots' Spring pass: a Good bot's garrison on i
     const hero = b.hero({ player: 0, at: b.X, troops: 4 });
     b.hero({ player: 1, at: b.X, troops: 5 });
     b.G.turnOrders[String(hero.id)] = [null, null, null, null, null];
-    runBotPhaseOne(b.state(), new Set([0]), 'muster');
+    runBotPhaseOne(theInputsOfTheComputerRealms(b.state(), new Set([0])), 'muster');
     const first: unknown = (b.G.turnOrders[String(hero.id)] ?? [])[0];
     return first != null && typeof first === 'object' && 'action' in first ? String(first.action) : 'none';
   };

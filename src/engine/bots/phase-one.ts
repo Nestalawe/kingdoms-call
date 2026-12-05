@@ -49,6 +49,7 @@ import { hexDistP } from '../world/map-helpers.ts';
 import type { PhaseOrder } from '../../schemas/orders-a-realm-submits.ts';
 import type { ABotRealmsLedger } from './intel.ts';
 import type { Army, Character, GameState, Province } from '../../schemas/saved-game-state.ts';
+import type { TheInputsOfTheComputerRealmsBySeat } from './the-input-a-computer-realm-plans-from-its-view-its-realm-its-heroes-and-its-door.ts';
 import { aPaddingOrder } from './the-bots-record-of-their-choices-per-realm-per-turn-kept-outside-the-save.ts';
 import { whetherTheRealmHoldsTheProvinceAsItsViewShows } from './the-world-a-computer-realm-plans-from-kept-as-the-last-turn-ended.ts';
 import {
@@ -329,9 +330,13 @@ export function botGarrisonLevy(
     return go ? { ...go, desc: go.desc + ' (the enemy is at hand)' } : null;
   });
 }
-export function runBotPhaseOne(G: GameState, botIdxSet: ReadonlySet<number> | null | undefined, stage: string) {
+export function runBotPhaseOne(theInputs: TheInputsOfTheComputerRealmsBySeat, stage: string) {
+  // the saved game, for the reads still to fix: this pass's own and its file's helpers' and the shared rules' and
+  // records' (B-17ch), strategy's and intel's (B-17cg)
+  const G = theInputs.values().next().value?.theSavedGameForTheReadsStillToFix;
+  const botIdxSet = new Set(theInputs.keys());
   const MUSTER = stage === 'muster';
-  if (!botIdxSet?.size || !asItsGuardReadsIt(G.world)) return;
+  if (!G || !botIdxSet.size || !asItsGuardReadsIt(G.world)) return;
   const turnOrders: TheTurnsOrdersAsThePassHoldsThem = G.turnOrders;
   eachBotRealmPlansInItsSeat(botIdxSet, (pi) => {
     if (botConceded(G, pi)) return;

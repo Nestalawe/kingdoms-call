@@ -89,15 +89,18 @@ export interface Staged extends BeforeStaged {
 /** One call of a pass, as recorded: what it was handed. */
 export interface PassCall {
   fn: Pass;
-  /** Whether it was handed the turn's own world (the context's `G`). */
+  /** Whether it was handed the turn's own world (the context's `G`): handed the computer realms' inputs (B-17cg to
+   *  B-17cj), whether each input carries it. */
   world: boolean;
-  /** The bot realms it was handed, in order; and whether they were the context's own set. */
+  /** The bot realms it was handed, in order; and whether they were the context's own set (handed the inputs: whether
+   *  their seats are the set's, in its order, each input its own seat's). */
   bots: number[];
   botsShared: boolean;
-  /** What it was handed third: 'the context' (the turn's, whose GM's log it writes), 'the calls' (the context's Reckoning calls), 'hooks' (the
-   *  movement pass's: see `hooks`), a word, or 'nothing'. */
+  /** What it was handed after the world and the bots (or the inputs that stand for both): 'the context' (the turn's,
+   *  whose GM's log it writes), 'the calls' (the context's Reckoning calls), 'hooks' (the movement pass's: see
+   *  `hooks`), a word, or 'nothing'. */
   third: unknown;
-  /** How many things it was handed. */
+  /** How many things it was handed after the world and the bots (or the inputs). */
   count: number;
 }
 /** One fight of a forecast, as recorded: whether experience was muted then, whether it was handed the turn's context,
@@ -254,21 +257,44 @@ const ask = (b: Board, r: Recorder, G: World, sim: Fn, asks: Ask[]) => {
     });
   }
 };
+/** What a pass was handed, read alike whether it took the world and the bots or the computer realms' inputs by seat
+ *  (B-17cg to B-17cj): the world each was handed, the seats, whether they are the context's own set, and the rest. */
+const handed = (tc: Raw, args: unknown[]) => {
+  if (args[0] instanceof Map) {
+    const inputs = [...(args[0] as Map<number, Raw>)];
+    const seats = inputs.map(([seat]) => seat);
+    return {
+      worlds: inputs.map(([, input]) => input['theSavedGameForTheReadsStillToFix']),
+      bots: seats,
+      shared:
+        JSON.stringify(seats) === JSON.stringify([...(tc['_botPlayerIdx'] as Iterable<number>)]) &&
+        inputs.every(([seat, input]) => input['seat'] === seat),
+      rest: args.slice(1),
+    };
+  }
+  return {
+    worlds: [args[0]],
+    bots: [...((args[1] as Iterable<number> | null) ?? [])],
+    shared: args[1] === tc['_botPlayerIdx'],
+    rest: args.slice(2),
+  };
+};
 /** Wraps each pass for the length of `body`: each call recorded, then called through (or stood in). */
 function recording<T>(b: Board, s: Staged, r: Recorder, body: () => T): T {
   const putBack = PASSES.map((f) =>
     b.standInForTheEnginesFunction(f, (w) => (...args: unknown[]) => {
       const tc = must(r.tc, 'the context');
+      const h = handed(tc, args);
       r.passes.push({
         fn: f,
-        world: args[0] === tc['G'],
-        bots: [...((args[1] as Iterable<number> | null) ?? [])],
-        botsShared: args[1] === tc['_botPlayerIdx'],
-        third: third(r, args[2]),
-        count: args.length,
+        world: h.worlds.every((world) => world === tc['G']),
+        bots: h.bots,
+        botsShared: h.shared,
+        third: third(r, h.rest[0]),
+        count: h.rest.length,
       });
       if (f === 'runBotMovement') {
-        const hooks = (args[2] ?? {}) as Raw;
+        const hooks = (h.rest[0] ?? {}) as Raw;
         r.hooks = {
           keys: Object.keys(hooks),
           forecast: typeof hooks['duelSim'] === 'function',
@@ -276,7 +302,7 @@ function recording<T>(b: Board, s: Staged, r: Recorder, body: () => T): T {
         };
         if (typeof hooks['terrainMult'] === 'function')
           r.strength = strengthOf(b, hooks['terrainMult'] as (t: string, tr: string) => number);
-        if (s.asks?.length) ask(b, r, args[0] as World, hooks['duelSim'] as Fn, s.asks);
+        if (s.asks?.length) ask(b, r, h.worlds[0] as World, hooks['duelSim'] as Fn, s.asks);
       }
       const stood = s.standIn?.[f];
       return stood ? stood(...args) : w(...args);
@@ -495,7 +521,7 @@ export const ORDER_CASES: BotsPlanCase[] = [
       got: { third: o.passes.map((p) => p.third), count: o.passes.map((p) => p.count) },
       want: {
         third: ['the context', 'hooks', 'muster', 'nothing', 'nothing', 'order', 'nothing', 'the calls'],
-        count: [3, 3, 3, 2, 2, 3, 2, 4], // the Reckoning's, fourth, its view's answer (B-17bk)
+        count: [1, 1, 1, 0, 0, 1, 0, 2], // the Reckoning's, second, its view's answer (B-17bk)
       },
     }),
   },

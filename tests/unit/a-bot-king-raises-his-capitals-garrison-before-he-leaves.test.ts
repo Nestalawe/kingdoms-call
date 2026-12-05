@@ -12,6 +12,7 @@
 import { describe, expect, test } from 'vitest';
 import { aBotBoard } from '../lib/the-middle-of-a-bot-world-on-the-engines-modules.ts';
 import { runBotPhaseOne } from '../../src/engine/bots/phase-one.ts';
+import { theInputsOfTheComputerRealms } from '../../src/engine/bots/the-input-a-computer-realm-plans-from-its-view-its-realm-its-heroes-and-its-door.ts';
 
 const SEED = Number(process.env['KC_SEED']) >>> 0 || 1;
 interface Order {
@@ -40,7 +41,7 @@ function stage(o: { capital: boolean; inside?: boolean }): Order[] {
   const king = b.hero({ player: 0, at: b.X, king: true, skills: { melee: 2, tactical: 1 } });
   b.hero({ player: 1, at: o.inside ? b.X : next, troops: 8 });
   G.turnOrders[String(king.id)] = [null, null, null, null, null];
-  runBotPhaseOne(b.state(), new Set([0]), 'muster');
+  runBotPhaseOne(theInputsOfTheComputerRealms(b.state(), new Set([0])), 'muster');
   return (G.turnOrders[String(king.id)] ?? []).map((x) => {
     const r = (x ?? {}) as Partial<Order>;
     return { action: r.action ?? 'none', target: r.target ?? '' };

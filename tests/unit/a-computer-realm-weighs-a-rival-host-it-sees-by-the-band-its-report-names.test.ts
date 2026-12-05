@@ -37,6 +37,7 @@ import {
   whileThisRealmsSeatPlays,
 } from '../../src/engine/bots/the-weights-each-bot-realms-seat-plays-read-live-the-newest-when-no-seat-is-set.ts';
 import type { GameState } from '../../src/schemas/saved-game-state.ts';
+import { theInputsOfTheComputerRealms } from '../../src/engine/bots/the-input-a-computer-realm-plans-from-its-view-its-realm-its-heroes-and-its-door.ts';
 
 const SEED = Number(process.env['KC_SEED']) >>> 0 || 1;
 const A_COMPANY_IT_CANNOT_MAKE_OUT = 'a company the realm has not made out';
@@ -317,7 +318,7 @@ describe('a computer realm weighs a rival host it sees by the band its report na
         },
       });
       G.turnOrders[String(his.id)] = [null, null, null, null, null];
-      runBotPhaseOne(G, new Set([0]), 'muster');
+      runBotPhaseOne(theInputsOfTheComputerRealms(G, new Set([0])), 'muster');
       const hisOrders: readonly unknown[] = G.turnOrders[String(his.id)] ?? [];
       const first = (hisOrders[0] ?? {}) as { action?: string };
       return String(first.action);
@@ -346,7 +347,7 @@ describe('a computer realm weighs a rival host it sees by the band its report na
         },
       });
       G.turnOrders[String(ours.id)] = [null, null, null, null, null];
-      runBotPhaseOne(G, new Set([0]), 'muster');
+      runBotPhaseOne(theInputsOfTheComputerRealms(G, new Set([0])), 'muster');
       // its first order's kind and the word its reason starts with (the worlds' names differ from board to board)
       const itsOrders: readonly unknown[] = G.turnOrders[String(ours.id)] ?? [];
       const first = (itsOrders[0] ?? {}) as { action?: string; desc?: string };
@@ -392,7 +393,7 @@ describe('a computer realm weighs a rival host it sees by the band its report na
         [String(ours.general)]: [botMoveOrder(toward, 'Attack'), null, null, null, null],
         [String(ours.hero)]: [null, null, null, null, null],
       });
-      runBotPhaseOne(G, new Set([0]), 'spring');
+      runBotPhaseOne(theInputsOfTheComputerRealms(G, new Set([0])), 'spring');
       return JSON.stringify(G.turnOrders).includes('Feint');
     });
     expect(theFeints[0], 'no feint').toBe(false);

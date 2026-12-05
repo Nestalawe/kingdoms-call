@@ -177,20 +177,20 @@ export function botRealmsPlanTheTurnConcessionsMovementMusterEconomyActionsSprin
   // a turn.
   runBotConcessions(G, _botPlayerIdx, turnContext);
   theBotsKeepWhatTheLoremastersBoardListedAtTheTurnsEnd(turnContext);
-  runBotMovement(G, _botPlayerIdx, {
+  runBotMovement(theInputs, {
     duelSim: (...a) => botHuntersDuelForecastFoughtOnCopiesOfBothHeroes(turnContext, ...a),
     terrainMult: (t, tr) => terrainMod(t, tr) * seaPenalty(t, tr),
   });
   // Phase 3b — economy: holders (characters not moving) in owned provinces spend the treasury on
   // sustainable reinforcements (and opportunistic hires). Must run AFTER movement so movers are
   // skipped.
-  runBotPhaseOne(G, _botPlayerIdx, 'muster'); // 2026-09-29: hosts in contact claim the chest first (and outmatched war-front hosts withdraw)
+  runBotPhaseOne(theInputs, 'muster'); // 2026-09-29: hosts in contact claim the chest first (and outmatched war-front hosts withdraw)
   runBotEconomy(G, _botPlayerIdx);
   // Phase 3c — character actions: any bot character still idle (didn't move or recruit) trains,
   // heals, or explores instead of sitting on Defend. Must run AFTER movement + economy.
   runBotActions(G, _botPlayerIdx);
   // Phase 3d — PHASE-ONE PASS (2026-09-29): what must happen in Spring, before any enemy can move, goes first.
-  runBotPhaseOne(G, _botPlayerIdx, 'order');
+  runBotPhaseOne(theInputs, 'order');
   // Phase 3e — ORDER HYGIENE (2026-09-29): drop bot orders that cannot work (capped practice, casts past the limit,
   // dead hires, skeletons handed to the living) and refill those phases, training together where possible.
   runBotOrderHygiene(G, _botPlayerIdx);
