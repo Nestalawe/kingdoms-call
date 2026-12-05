@@ -71,6 +71,7 @@ B-17's rows from B-17au on; its first rows are in
 - B-17ce: #1019 BOT-V1: a rival's race counts only where the report reveals it
 - B-17cc: #1019 BOT-V1: a realm knows of a battle only if it fought in it, as its report tells it (KD-637 left: a wanderer fight on its land it wasn't told of)
 - B-17cs: #1020 BOT-V1: a computer realm's new king is crowned free to act, his 4 points unspent (R-208)
+- B-17cd: #1019, #1020 BOT-V1: the bots take in everything their view holds (visited land as it is now, lairs exploring revealed, a visited rival's garrison, the land beside, the sight sets)
 
 ## The new items, continued
 

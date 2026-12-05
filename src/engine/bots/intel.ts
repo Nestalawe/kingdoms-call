@@ -592,7 +592,8 @@ export function aRealmAsTheViewerKnowsItsDiscoveries(
 // NOTE ON TIMING: bots plan after the turn's start has changed the world (a war without warning, the spies'
 // sets moved aside, the Clairvoyance cleared), so the state they read is not the one the report was built
 // from. The owned, occupied and spied sets come from the realm's view of the world the turn kept as it loaded the
-// save (B-17bh, B-17cm), so an answer kept from before the turn's start is the same as one asked after it.
+// save (B-17bh, B-17cm), and the border from its map (B-17cd), so an answer kept from before the turn's start is the
+// same as one asked after it.
 export const _botIntelCache = new WeakMap<
   object,
   { readonly turn: number; readonly by: Partial<Record<number, WhatABotRealmKnows>> }
@@ -636,15 +637,29 @@ export function botIntel(G: GameState, pi: number): WhatABotRealmKnows {
     : new Set(pl?._spiedProvincesLastTurn ?? pl?._spiedProvincesThisTurn ?? []);
   const sources = { owned, heroesThere: occupied, spied };
   const sight = theProvincesInSightNow(sources);
+  // its border from its view too (B-17cd): each province beside one in sight, by the neighbours its map draws, and the
+  // province where the rival its Clairvoyance watched last turn stands, which its map shows as it is now. A world no
+  // turn kept aside: the provinces beside those in sight, as the world lays them out.
   const border = new Set<number>();
-  sight.forEach((id) => {
-    const p = G.world.provinces[id];
-    if (!p) return;
-    for (let i = 0; i < 6; i++) {
-      const N = botNeighbourProv(G, p, i);
-      if (N && !sight.has(N.id)) border.add(N.id);
-    }
-  });
+  if (view) {
+    sight.forEach((id) => {
+      const seen = view.provinces[id];
+      if (seen?.id !== id) return;
+      seen.neighbours.forEach((n) => {
+        if (!sight.has(n)) border.add(n);
+      });
+    });
+    const watchedAt = view.watchedByClairvoyance?.location;
+    if (watchedAt != null && !sight.has(watchedAt)) border.add(watchedAt);
+  } else
+    sight.forEach((id) => {
+      const p = G.world.provinces[id];
+      if (!p) return;
+      for (let i = 0; i < 6; i++) {
+        const N = botNeighbourProv(G, p, i);
+        if (N && !sight.has(N.id)) border.add(N.id);
+      }
+    });
   // the provinces it remembers, those it has visited and its grave lore are its view's (B-17bi): its own record in the
   // world the last turn ended with; a world no turn kept aside is read as it stands
   const itsRecord = view ? view.me : pl;
@@ -666,6 +681,7 @@ export function botIntel(G: GameState, pi: number): WhatABotRealmKnows {
     remembered,
     visited,
     known,
+    // the sight rule's context: read only where no turn kept the world (botSeesChar asks the view where it did)
     ctx: theSightContextOfARealm(G, sources),
     mem,
     graves: itsRecord?._graveIntel ?? {},

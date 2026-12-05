@@ -7,7 +7,7 @@
 // of the world the turn kept as it loaded the save, not from the world as the turn's start has left it. A province beside
 // only a hero of its own: its holder, wealth and levies as its memory last saw them, as the report draws it (B-17cb).
 // A province beside land it holds or has visited: its land, wealth and levies as its order forms give them, its holder
-// as last seen (B-17cd).
+// as last seen (B-17cd). The province where the rival its Clairvoyance watched stands: on its map as it was (B-17cd).
 // One read the view can't give yet stays on the world as it stands: the true land of a province it sees only on the
 // map (P1-23i).
 // A province's guard is counted as the report counts him, only where the realm holds or has visited it, and a guard's
@@ -387,5 +387,23 @@ describe("the bots' province checks read the world as the last turn ended", () =
       owner: undefined,
     });
     expect(botBelief(G, 0, G.world.provinces[neverSeen.id]), 'one never seen before: nothing to reason on').toBeNull();
+  });
+
+  test('the province where the rival its Clairvoyance watched last turn stands: on its map as it was then (B-17cd)', () => {
+    const { b, G, farOff, me } = stage();
+    const watched = b.hero({ player: 1, at: farOff });
+    me['_clairCharThisTurn'] = watched.id;
+    farOff.tax = 5;
+    b.own(farOff, 1);
+    keepTheWorldTheComputerRealmsPlanFrom(G, playerView);
+    me['_clairCharThisTurn'] = null; // the turn's start clears the watch
+    farOff.tax = 8; // after the last turn ended: richer, and taken by realm 2, but not in the realm's view
+    b.own(farOff, 2);
+    const belief = botBelief(G, 0, G.world.provinces[farOff.id]);
+    expect({ owner: belief?.owner, tax: belief?.tax }, 'its holder and wealth, as its map showed them').toEqual({
+      owner: 1,
+      tax: 5,
+    });
+    expect(botMapAsKnown(G, 0)[farOff.id]?.owner, 'its holder on its map').toBe(1);
   });
 });
