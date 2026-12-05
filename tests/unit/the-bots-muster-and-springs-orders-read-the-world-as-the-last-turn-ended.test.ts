@@ -1,6 +1,6 @@
 // The muster and Spring's orders ask which land a computer realm holds from its view of the world as the last turn ended
 // (B-17bn, R-043): the hosts a Flood could pin (botPins), the muster's weighing of a garrison where a host stands, the
-// safe step a hero falls back to (botSafeStep), the levy a hero leaving raises into its garrison (botGarrisonLevy) and
+// safe step a hero falls back to (botSafeStep; an ally's province there as its map shows the holder, B-17cb), the levy a hero leaving raises into its garrison (botGarrisonLevy) and
 // how short an own province is of defenders (botDefenceNeed). Each case keeps the world as the
 // turn does, then changes the world as it stands, and asks again: an answer that follows the change is a read still on
 // the saved game.
@@ -47,6 +47,31 @@ describe("the muster's and Spring's checks of a computer realm's own land read t
     b.own(b.must(G.world.provinces[beside.id], 'the province beside'), null);
     expect(botSafeStep(G, 0, b.must(G.world.provinces[b.X.id], 'the middle province'), null)?.N.id, 'the step').toBe(
       beside.id,
+    );
+  });
+
+  test("a hero falls back into an ally's province beside him as its map shows the holder, not as it stands (B-17cb)", () => {
+    const b = aBotBoard(SEED);
+    b.G.turn = 12;
+    b.G.relations = { '0-2': THE_STATES_TWO_REALMS_STAND_IN.allied };
+    b.must(b.G.players[0], 'realm 0')['_encountered'] = [2];
+    b.G.world.provinces
+      .filter((p) => p.owner === 0)
+      .forEach((p) => {
+        b.own(p, null);
+      });
+    const theAllys = b.must(b.ring1[0], 'a province beside the middle');
+    b.own(theAllys, 2);
+    b.hero({ player: 0, at: b.X, troops: 2 });
+    // its hero saw the province beside him held by its ally as the last turn ended: its memory
+    b.must(b.G.players[0], 'realm 0')['_provMemory'] = {
+      [String(theAllys.id)]: { turn: 11, terrain: 'plain', owner: 2, tax: 1, armyTypes: [] },
+    };
+    const G = keptThen(b);
+    // after the last turn ended: the ally's province lost to no one
+    b.own(b.must(G.world.provinces[theAllys.id], "the ally's province"), null);
+    expect(botSafeStep(G, 0, b.must(G.world.provinces[b.X.id], 'the middle province'), null)?.N.id, 'the step').toBe(
+      theAllys.id,
     );
   });
 

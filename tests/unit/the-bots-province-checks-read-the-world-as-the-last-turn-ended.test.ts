@@ -1,8 +1,10 @@
 // The bots' checks of a province read the realm's view of the world as the last turn ended (B-17bi, R-043): the land,
 // holder, wealth and levies of a province it sees (and the holder its guess at a visited province's defence weighs),
 // the provinces it remembers, the features it discovered (only those) and the graves it knows of come from the copy
-// of the world the turn kept as it loaded the save, not from the world as the turn's start has left it. Two reads the view can't give yet stay on the world as it stands: the holder of a
-// province beside only a hero of its own (B-17cb) and the true land of a province it sees only on the map (P1-23i).
+// of the world the turn kept as it loaded the save, not from the world as the turn's start has left it. A province beside
+// only a hero of its own: its holder, wealth and levies as its memory last saw them, as the report draws it (B-17cb).
+// One read the view can't give yet stays on the world as it stands: the true land of a province it sees only on the
+// map (P1-23i).
 // A province's guard is counted as the report counts him, only where the realm holds or has visited it, and a guard's
 // chieftain weighs in with the assumed profile where it doesn't hold the province (B-17bx). Graves count only as its
 // grave lore records them, never those merely in sight (B-17bz).
@@ -68,16 +70,29 @@ describe("the bots' province checks read the world as the last turn ended", () =
     expect(botMapAsKnown(G, 0)[beside.id]?.owner, 'the holder on its map').toBeNull();
   });
 
-  test('a province beside only a hero of its own: the holder and the land as they stand (B-17cb, P1-23i)', () => {
-    const { b, G, farOff, outer } = stage();
+  test('a province beside only a hero of its own: the holder and wealth as its memory last saw them (B-17cb), the land as it stands (P1-23i)', () => {
+    const { b, G, farOff, outer, me } = stage();
     b.hero({ player: 0, at: farOff });
-    keepTheWorldTheComputerRealmsPlanFrom(G, playerView);
+    outer.tax = 6;
     b.own(outer, 2);
+    // its memory of the province beside: last seen on turn 8, held by realm 1 and poorer
+    me['_provMemory'] = { [String(outer.id)]: { turn: 8, terrain: 'plain', owner: 1, tax: 3, armyTypes: ['Archers'] } };
+    keepTheWorldTheComputerRealmsPlanFrom(G, playerView);
     outer.terrain = 'forest';
     const belief = botBelief(G, 0, G.world.provinces[outer.id]);
-    expect(belief?.owner, 'the holder, read as it stands').toBe(2);
+    expect(belief?.owner, 'the holder, as last seen').toBe(1);
+    expect(belief?.tax, 'the wealth, as last seen').toBe(3);
+    expect(belief?.armyTypes, 'the levies, as last seen').toEqual(['Archers']);
     expect(belief?.terrain, 'the land, read as it stands').toBe('forest');
-    expect(botMapAsKnown(G, 0)[outer.id], 'its map').toEqual({ terrain: 'forest', owner: 2 });
+    expect(botMapAsKnown(G, 0)[outer.id], 'its map').toEqual({ terrain: 'forest', owner: 1 });
+  });
+
+  test('a province beside only a hero of its own, never seen before: no holder on its map (B-17cb)', () => {
+    const { b, G, farOff, outer } = stage();
+    b.hero({ player: 0, at: farOff });
+    b.own(outer, 2);
+    keepTheWorldTheComputerRealmsPlanFrom(G, playerView);
+    expect(botMapAsKnown(G, 0)[outer.id]?.owner, 'no holder its report gives').toBeUndefined();
   });
 
   test('a province it remembers or visited, a feature it discovered and the graves it knows of, as the view gives them', () => {

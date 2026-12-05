@@ -187,6 +187,10 @@ describe("a computer realm's notes and later reads weigh a seen host by the band
         const N = board.must(board.ring1[0], 'a province beside the middle');
         board.own(N, 1);
         target = N.id;
+        // beside only a hero of its own: its holder as its hero last saw it, the memory a turn writes (B-17cb)
+        board.must(board.G.players[0], 'realm 0')['_provMemory'] = {
+          [String(N.id)]: { turn: 11, terrain: 'plain', owner: 1, tax: 1, armyTypes: [] },
+        };
       });
       return botHostsBesideATargetThatRideToItsDefence(
         G,

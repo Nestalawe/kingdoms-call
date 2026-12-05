@@ -128,6 +128,10 @@ describe("a computer realm's ledger and war helpers read the world as the last t
     const { b } = stage();
     const prize = b.must(b.ring2[0], 'a province');
     b.own(prize, 1);
+    // beside only its heroes: its holder as they last saw it, the memory a turn writes (B-17cb)
+    b.must(b.G.players[0], 'realm 0')['_provMemory'] = {
+      [String(prize.id)]: { turn: 11, terrain: 'plain', owner: 1, tax: 1, armyTypes: [] },
+    };
     const G = keptThen(b);
     expect(botWarPrize(G, 0, 1), 'as kept').toBe(true);
     // after the last turn ended: its land lost, and its heroes fallen
@@ -147,6 +151,10 @@ describe("a computer realm's ledger and war helpers read the world as the last t
     });
     const prize = b.must(b.ring2[0], 'a province');
     b.own(prize, 1);
+    // beside only its heroes: its holder as they last saw it, the memory a turn writes (B-17cb)
+    b.must(b.G.players[0], 'realm 0')['_provMemory'] = {
+      [String(prize.id)]: { turn: 11, terrain: 'plain', owner: 1, tax: 1, armyTypes: [] },
+    };
     const G = keptThen(b);
     expect(botWarPrize(G, 0, 1), 'as kept').toBe(true);
     // after the last turn ended: the middle province lost

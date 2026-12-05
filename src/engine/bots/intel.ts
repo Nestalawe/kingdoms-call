@@ -743,17 +743,25 @@ function theProvinceInTheRealmsView(G: GameState, pi: number, provId: number) {
   const seen = theViewAComputerRealmPlansFrom(G, pi)?.provinces[provId];
   return seen?.id === provId ? seen : undefined;
 }
-/** A province's land, holder, wealth and levies as realm `pi` sees them now, from its view where the view gives each (the
- *  world the last turn ended with), else from the world as it stands: the holder of a province beside only a hero of its
- *  own, which the view gives from memory (B-17cb), and the true land of a province it sees only on the map, where the
- *  view gives the land as it looks (P1-23i). */
+/** A province's land, holder, wealth and levies as realm `pi` sees them now, from its view (the world the last turn
+ *  ended with): each as the view gives it, else as its memory last saw it, as the report draws a province beside only a
+ *  hero of its own (B-17cb, KD-618); the holder undefined where neither gives one. The land is the true one where the
+ *  view gives only the land as it looks (P1-23i). Where no turn kept the world, the world as it stands. */
 function theProvinceAsTheRealmSeesItNow(G: GameState, pi: number, prov: Province) {
   const seen = theProvinceInTheRealmsView(G, pi, prov.id);
+  if (!seen)
+    return {
+      terrain: prov.terrain,
+      owner: prov.owner,
+      tax: prov.tax,
+      armyTypes: asItsGuardReadsIt(prov.armyTypes) ?? [],
+    };
+  const lastSeen = seen.remembered;
   return {
-    terrain: seen?.terrain ?? prov.terrain,
-    owner: seen?.owner !== undefined ? seen.owner : prov.owner,
-    tax: seen?.tax ?? prov.tax,
-    armyTypes: asItsGuardReadsIt(seen?.armyTypes ?? prov.armyTypes) ?? [],
+    terrain: seen.terrain ?? prov.terrain,
+    owner: seen.owner !== undefined ? seen.owner : lastSeen?.owner,
+    tax: seen.tax ?? lastSeen?.tax ?? prov.tax,
+    armyTypes: asItsGuardReadsIt(seen.armyTypes ?? lastSeen?.armyTypes ?? prov.armyTypes) ?? [],
   };
 }
 // The province as this realm believes it to be: live when scouted, else the remembered snapshot,
@@ -823,6 +831,16 @@ export function botMapAsKnown(G: GameState, pi: number): readonly (AProvinceOnTh
   }
   per.by[pi] = map;
   return map;
+}
+/** B-17cb (R-043, KD-618): who holds province `prov` as realm `pi`'s map shows it: as its view gives it, else as its
+ *  memory last saw it; undefined where it never saw it. Where no turn kept the world, the holder as it stands. */
+export function botTheHolderAsItsMapShows(
+  G: GameState,
+  pi: number,
+  prov: Pick<Province, 'id' | 'owner'>,
+): number | null | undefined {
+  if (!theViewAComputerRealmPlansFrom(G, pi)) return prov.owner;
+  return botMapAsKnown(G, pi)[prov.id]?.owner;
 }
 // Owner as believed (live if scouted, else last seen). `undefined` = never seen this ground.
 export function botBelievedOwner(G: GameState, pi: number, prov: Province | null | undefined) {

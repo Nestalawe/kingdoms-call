@@ -21,6 +21,7 @@ import {
   botVisibleCharsIn,
   botMapAsKnown,
   theCompaniesOfAHostAsTheRealmSeesThem,
+  botTheHolderAsItsMapShows,
 } from './intel.ts';
 import {
   BOT_P1,
@@ -266,10 +267,11 @@ export function botSafeStep(G: GameState, pi: number, P: Province, awayFrom: Pro
   for (let i = 0; i < 6; i++) {
     const N = botNeighbourProv(G, P, i);
     if (!N || N.terrain === 'sea' || theFloodOn(N)) continue;
-    // its own land from its view where the turn kept the world (B-17bn); an ally's holding stays on the saved game, as
-    // the view gives a holder beside only its own hero from memory (B-17cb)
+    // its own land from its view where the turn kept the world (B-17bn); an ally's holding as its map shows it (its view,
+    // else as last seen: B-17cb)
+    const holder = botTheHolderAsItsMapShows(G, pi, N);
     const own = whetherTheRealmHoldsTheProvinceAsItsViewShows(G, pi, N),
-      ally = N.owner != null && botRelationRaw(G, pi, N.owner) === THE_STATES_TWO_REALMS_STAND_IN.allied;
+      ally = holder != null && botRelationRaw(G, pi, holder) === THE_STATES_TWO_REALMS_STAND_IN.allied;
     if (!own && !ally) continue;
     if (botEnemyHostsIn(G, pi, N).length) continue;
     let near = 0;
