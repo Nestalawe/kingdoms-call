@@ -69,12 +69,13 @@ T6 and T7, the rebuild's other tranches, and B-17's Runs A to D are done: their 
 ### 1. BOT-V1, the fixes and the shape, in one pull request
 
 B-17 is a group ([its heading and its rows](the-b-17-group-the-bots-improvement-machinery.md#b-17-the-bots-improvement-machinery)).
-BOT-V1 makes a computer realm plan from its realm's view. The move is built; what is left (the fixes of the reads
-beyond the view, and the code's shape) is one pull request led by the compiler, one commit a row, with one proof at
-the end (a maintainer's answer of 5 December): its rows, in their order, are in
-[their own file](the-b-17-group-bot-v1-a-computer-realm-plans-from-its-realms-view.md). The reads still open are
-KD-566, KD-567, KD-570, KD-591, KD-592, KD-613 to KD-619, KD-622, KD-625, KD-629 and KD-630, each fixed by a row; it
-also takes KD-586 (a computer realm's new king left idle).
+BOT-V1 makes a computer realm plan from its realm's view. The move is built, and #1019 built the bots' input
+(B-17cf), the check on a realm's own forces (B-17cr) and most fixes, one commit a row, with one proof at the end (a
+maintainer's answer of 5 December). What is left, in
+[its own file](the-b-17-group-bot-v1-a-computer-realm-plans-from-its-realms-view.md): the rest of B-17cb and B-17cd
+(KD-567, KD-618 and KD-622, still open), B-17cs (KD-586, a computer realm's new king left idle; waits on question
+201), the code's shape (B-17cg to B-17cj), then B-17ck. #1019 also found KD-635, KD-636 and KD-637 (not yet
+assessed).
 
 **Why here** (a maintainer's answers of 3, 4 and 5 December): BOT-V1 is the next change to how the bots play, and
 the work most at hand. It comes before the new alignment abilities, so that their balance reports measure the

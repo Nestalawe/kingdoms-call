@@ -8,8 +8,11 @@ import { featDiscovered } from '../sight/heroes-in-sight-features-discovered-and
 import {
   BOT_DEF_BONUS,
   BOT_SEA_ALL,
-  botAlignFriendly,
+  botAlignFriendlyAsItsCardShows,
   botBattleForce,
+  botTheMapShowsTheCapitalOf,
+  botTheHolderAsItsMapShows,
+  botTheWealthItKnowsOf,
   botBelief,
   botBelievedOwner,
   botEffForce,
@@ -27,7 +30,9 @@ import {
   botTurnCache,
   botVisibleCharsIn,
   theCompaniesOfAHostAsTheRealmSeesThem,
+  theItemsTheBotsKnowARivalsHeroCarries,
 } from './intel.ts';
+import { theViewAComputerRealmPlansFrom } from './the-world-a-computer-realm-plans-from-kept-as-the-last-turn-ended.ts';
 import { botIsLoadedFleet } from './war.ts';
 import { whetherTheRealmHoldsTheProvinceAsItsViewShows as itHolds } from './the-world-a-computer-realm-plans-from-kept-as-the-last-turn-ended.ts';
 import { BOT_SPECIALIST_SKILLS } from './specialist-skills.ts';
@@ -627,6 +632,11 @@ export function botRoamOrders(G: GameState, pi: number, c: Character, pre: reado
   const P = G.world.provinces[c.location];
   if (!P) return null;
   const theWork = THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.specialistsWork;
+  // B-17ca (R-043): the features the realm knows of there, as its view lists them (found, or seen by exploring), not
+  // every feature the province holds. Where no turn kept the world, as before.
+  const view = theViewAComputerRealmPlansFrom(G, pi);
+  const theFeaturesItKnowsOf = (X: Province) =>
+    view ? (view.provinces[X.id]?.features ?? []).length : theFeaturesWithGapsOf(X).length;
   let best: { readonly X: Province; readonly d: number; readonly sc: number } | null = null;
   for (const X of theProvincesOf(G)) {
     if (!X || X.terrain === 'sea' || X.id === P.id || !botKnows(G, pi, X.id)) continue;
@@ -636,7 +646,9 @@ export function botRoamOrders(G: GameState, pi: number, c: Character, pre: reado
     const d = botPathLenAny(G, pi, P, X.id, theWork.theProvincesAwayARoamingHeroLooksForNewGround);
     if (d == null) continue;
     const sc =
-      (X.tax || 0) - d * theWork.whatEachStepAwayTakesOffARoamsTarget + (theFeaturesWithGapsOf(X).length ? 1 : 0);
+      botTheWealthItKnowsOf(G, pi, X) -
+      d * theWork.whatEachStepAwayTakesOffARoamsTarget +
+      (theFeaturesItKnowsOf(X) ? 1 : 0);
     if (!best || sc > best.sc) best = { X, d, sc };
   }
   if (!best) return botScoutOrders(G, pi, c, pre);
@@ -794,22 +806,30 @@ export function botStealTarget(G: GameState, pi: number, c: Character, maxD: num
   if (!from) return null;
   const theTheft = THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.specialistsTheft;
   let best: AThiefsTarget | null = null;
+  // B-17ca (R-043): a realm's creed as its Diplomacy card shows it; one it never met shows none, so its creed marks
+  // no hero (war still does)
   const hostile = (j: number | null | undefined) =>
     j != null &&
     j !== pi &&
     botRelationRaw(G, pi, j) !== THE_STATES_TWO_REALMS_STAND_IN.allied &&
-    (botRelationRaw(G, pi, j) === THE_STATES_TWO_REALMS_STAND_IN.atWar || !botAlignFriendly(G, pi, j));
+    (botRelationRaw(G, pi, j) === THE_STATES_TWO_REALMS_STAND_IN.atWar ||
+      botAlignFriendlyAsItsCardShows(G, pi, j) === false);
+  // B-17ca (R-043): a rival's things only as its spies' record of him names them, as the report does; where no turn kept
+  // the world, as before
+  const view = theViewAComputerRealmPlansFrom(G, pi);
+  const theThingsItKnowsHeCarries = (e: Character) =>
+    (view ? theItemsTheBotsKnowARivalsHeroCarries(G, pi, e) : theItemsWithGapsOf(e)).length;
   for (const e of theCharactersOf(G)) {
     if (!(e && e.alive && e.player != null && hostile(e.player) && botSeesChar(G, pi, e))) continue;
     const d = e.location === from.id ? 0 : botPathLenAny(G, pi, from, e.location, maxD);
     if (d == null) continue;
     const sc =
       (e.isKing ? theTheft.theWorthOfARivalKingAsAThievesMark : theTheft.theWorthOfARivalHeroAsAThievesMark) +
-      theItemsWithGapsOf(e).length * theTheft.theWorthOfEachItemAMarkCarriesToAThief -
+      theThingsItKnowsHeCarries(e) * theTheft.theWorthOfEachItemAMarkCarriesToAThief -
       (theUnitsWithGapsOf(e).length ? theTheft.whatALeadingMarkTakesOffAThievesTarget : 0) -
       d * theTheft.whatEachStepAwayTakesOffAThievesTarget +
-      // a rival's capital stays on the saved game: the view names it only where the realm has seen it held (B-17cb)
-      (theRealmsOf(G)[e.player]?.homeProvinceId === e.location ? theTheft.theWorthOfARivalCapitalAsAThievesMark : 0); // idea 7: a rival crown's capital is where the purses are
+      // a rival's capital as its map shows the crown (B-17cb, R-043): seen now, else as last seen
+      (botTheMapShowsTheCapitalOf(G, pi, e.player, e.location) ? theTheft.theWorthOfARivalCapitalAsAThievesMark : 0); // idea 7: a rival crown's capital is where the purses are
     if (!best || sc > best.sc) best = { kind: 'char', e, provId: e.location, d, sc };
   }
   for (const X of theProvincesOf(G)) {
@@ -863,7 +883,7 @@ export function botThiefOrders(G: GameState, pi: number, c: Character, pre: read
       if (!X || X.terrain === 'sea' || !botKnows(G, pi, X.id)) continue;
       const bo = botBelievedOwner(G, pi, X);
       if (bo == null || bo === pi || botRelationRaw(G, pi, bo) !== THE_STATES_TWO_REALMS_STAND_IN.atWar) continue;
-      const home = theRealmsOf(G)[bo]?.homeProvinceId === X.id; // a rival's capital stays on the saved game (B-17cb)
+      const home = botTheMapShowsTheCapitalOf(G, pi, bo, X.id); // a rival's capital as its map shows the crown (B-17cb)
       const b = botBelief(G, pi, X);
       if (!home && (Number(b?.tax) || 0) < GRAND_HEIST_RICH_TAX) continue;
       const d =
@@ -1097,8 +1117,8 @@ export function botRoleWork(
           const b = botBelief(G, pi, X);
           const v =
             (Number(b?.tax) || 0) +
-            // a rival's capital stays on the saved game (B-17cb)
-            (theRealmsOf(G)[bo]?.homeProvinceId === X.id ? theRoles.theWorthOfARivalCapitalToSabotage : 0);
+            // a rival's capital as its map shows the crown, seen now or as last seen (B-17cb)
+            (botTheMapShowsTheCapitalOf(G, pi, bo, X.id) ? theRoles.theWorthOfARivalCapitalToSabotage : 0);
           if (!best || v > best.v) best = { X, v };
         }
         if (best) {
@@ -1264,8 +1284,9 @@ export function botMageOrders(G: GameState, pi: number, c: Character, pre: reado
     let bestX: { readonly X: Province; readonly d: number } | null = null;
     for (const X of theProvincesOf(G)) {
       if (!X || X.id === P.id || X.terrain === 'sea' || !botKnowsGraves(G, pi, X.id)) continue;
-      // its own land from its view (B-17bp); land no realm holds stays on the saved game (B-17cb)
-      if (X.owner != null && !itHolds(G, pi, X)) continue;
+      // its own land from its view (B-17bp); land no realm holds as its map shows the holder, seen now or as last seen
+      // (B-17cb): a holder it never saw is no land it knows to be free
+      if (botTheHolderAsItsMapShows(G, pi, X) !== null && !itHolds(G, pi, X)) continue;
       const d = botPathLenAny(G, pi, P, X.id, theMage.theProvincesAwayANecromancerGoesToBattlefieldDead);
       if (d == null || pre.length + d >= THE_ORDERS_A_HERO_GIVES_IN_A_SEASON) continue;
       if (!bestX || d < bestX.d) bestX = { X, d };
@@ -1800,9 +1821,8 @@ export function botScanTargets(
         }
       }
     }
-    // the tax is the live one where the report gives a remembered province's as last seen (B-17cb)
     let score =
-      (N.tax || 0) * T.taxScoreWeight -
+      botTheWealthItKnowsOf(G, pi, N) * T.taxScoreWeight - // as last seen (B-17cb)
       targetStr +
       (enemyTarget ? T.rivalBias : 0) +
       ec.value +
@@ -1967,9 +1987,9 @@ export function botDistantStrike(
               ? (strIn(theLand) / (plainStr * k) - 1) *
                 theMarch.theWorthOfTheShareByWhichATargetsGroundRaisesAHostsForce
               : 0;
-          // the tax is the live one where the report gives a remembered province's as last seen (B-17cb)
+          // its wealth as the realm's picture of it holds it, seen now or as last seen (B-17cb)
           const v =
-            (X.tax || 0) * T.taxScoreWeight -
+            botTheWealthItKnowsOf(G, pi, X) * T.taxScoreWeight -
             tStr +
             (enemyTarget ? T.rivalBias : 0) +
             ec.value +

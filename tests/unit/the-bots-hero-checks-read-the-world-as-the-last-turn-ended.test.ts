@@ -2,9 +2,14 @@
 // (B-17bj, B-17cn, R-043): whether it has word that a hero fell, the skills its spies told it, and which rival heroes
 // it sees and where, come from the copy of the world the turn kept as it loaded the save; the roll lines' own rule for
 // those skills reads the world as it stands. How it stands with a realm it has met comes from its Diplomacy card in that
-// view (B-17bk); with one it never met, as no card shows it: neutral (B-17bv). Two reads stay as they were, each pinned
-// here: a rival its Clairvoyance watched last turn (B-17cd, KD-570) and any rival while its own war of this turn is in
-// force (B-17cd, KD-629), whom it sees as the saved game has them.
+// view (B-17bk); with one it never met, as no card shows it: neutral (B-17bv). A rival its Clairvoyance watched last
+// turn is seen where its view draws him, though the turn's start cleared the watch (B-17cd); its own war of this turn
+// is laid over its view, and a rival is seen as that view draws him (B-17cd). A rival commander carries the things its spies'
+// record of him names, none without a record, and no companion's aura lifts him (B-17bw). A wanderer is known by his
+// best skill where it sees him, by his whole sheet beside a hero of its own (B-17bx). A Neutral king's Broker chooses
+// among the wanderers its view lists for hire, by the best skill the list shows (B-17by). A best skill seen is read as
+// the middle of the fame band the report tells it in, never its level (B-17bx's review). A hunter and a duel stance
+// weigh a hero out of sight by the realm and crown the realm's note of him gives (B-17cb).
 // Each case keeps the world, then changes the world as it stands, and asks the checks: an answer from the changed world
 // is a check still reading it.
 // Level 1 (unit): the checks called directly on the engine's modules, on the middle of a bot world
@@ -13,6 +18,7 @@
 import { describe, expect, test } from 'vitest';
 import { aBotBoard } from '../lib/the-middle-of-a-bot-world-on-the-engines-modules.ts';
 import {
+  botEffForce,
   botKnownSkills,
   botRelationRaw,
   botTheRelationsAsTheRealmKnowsThem,
@@ -28,6 +34,10 @@ import { upgradeGameState } from '../../src/engine/saves/upgrade-a-saved-game-an
 import { THE_STATES_TWO_REALMS_STAND_IN } from '../../src/content/the-relations-between-two-realms-the-three-states-a-pair-stands-in-and-the-treat-declaration.ts';
 import { THE_TREAT_DECLARATION } from '../../src/content/the-relations-between-two-realms-the-three-states-a-pair-stands-in-and-the-treat-declaration.ts';
 import { THE_DIPLOMACY_LADDER } from '../../src/content/the-diplomacy-ladder-a-mutual-treats-step-a-wars-step-the-overtures-kind-and-the-small-games-alliance-limit.ts';
+import { botAssumedChar, botHireBias } from '../../src/engine/bots/strategy.ts';
+import { ALL_MAGIC_ITEMS_P } from '../../src/content/kingdoms-call-data.ts';
+import { botDuelStance, botSignaturePre } from '../../src/engine/bots/missions.ts';
+import { botHuntTarget } from '../../src/engine/bots/spellcraft.ts';
 import { theViewAComputerRealmPlansFrom } from '../../src/engine/bots/the-world-a-computer-realm-plans-from-kept-as-the-last-turn-ended.ts';
 
 const SEED = Number(process.env['KC_SEED']) >>> 0 || 1;
@@ -105,9 +115,10 @@ describe("the bots' hero checks read the world as the last turn ended", () => {
     expect(first?.armies.length, 'his companies, still whole').toBe(3);
   });
 
-  test('a rival its Clairvoyance watched last turn: seen as the saved game has him (B-17cd, KD-570)', () => {
+  test('a rival its Clairvoyance watched last turn: seen where its view draws him, through his cloak, though the turn cleared the watch (B-17cd)', () => {
     const { b, farOff, me } = stage();
     const watched = b.hero({ player: 1, at: farOff });
+    watched['_invisTurn'] = 9; // cloaked in the turn just played: Clairvoyance sees through it
     me['_clairCharThisTurn'] = watched.id;
     const G = b.state();
     upgradeGameState(G);
@@ -117,26 +128,18 @@ describe("the bots' hero checks read the world as the last turn ended", () => {
       'its view draws him, its Clairvoyance target',
     ).toEqual([watched.id]);
     me['_clairCharThisTurn'] = null; // the turn's start clears it
+    const him = b.must(
+      G.characters.find((c) => c.id === watched.id),
+      'the watched hero',
+    );
+    expect(botSeesChar(G, 0, him), 'seen, as its report drew him').toBe(true);
     expect(
-      botSeesChar(
-        G,
-        0,
-        G.characters.find((c) => c.id === watched.id),
-      ),
-      'out of sight in the saved game',
-    ).toBe(false);
-    me['_clairCharThisTurn'] = watched.id;
-    expect(
-      botSeesChar(
-        G,
-        0,
-        G.characters.find((c) => c.id === watched.id),
-      ),
-      'watched in the saved game',
-    ).toBe(true);
+      botVisibleCharsIn(G, 0, G.world.provinces[farOff.id]).map((c) => c.id),
+      'among the heroes it accounts for where he stands',
+    ).toEqual([watched.id]);
   });
 
-  test('a rival while its own war of this turn is in force: seen as the saved game has him (B-17cd, KD-629)', () => {
+  test('a rival while its own war of this turn is in force: seen from its view, its war laid over it (B-17cd)', () => {
     const { b, me } = stage();
     me['alignment'] = 'Evil';
     b.hero({ player: 0, at: b.X });
@@ -148,20 +151,26 @@ describe("the bots' hero checks read the world as the last turn ended", () => {
       theViewAComputerRealmPlansFrom(G, 0)?.heroesItSees.map((h) => h.id),
       'its view draws him beside its hero',
     ).toEqual([rival.id]);
+    expect(theViewAComputerRealmPlansFrom(G, 0)?.realms[2]?.relation, 'its ally, as the last turn ended').toBe(
+      THE_STATES_TWO_REALMS_STAND_IN.allied,
+    );
     // as the turn begins: it declares war on his realm, in force at once; then he cloaks himself in the saved game
     theBotsKeepTheRelationsAsTheTurnBegan({
       G,
       diploDeclarations: { 0: { 2: THE_DIPLOMACY_LADDER.aWarIsDeclaredAs } },
     });
     rival['_invisTurn'] = G.turn - 1;
+    expect(theViewAComputerRealmPlansFrom(G, 0)?.realms[2]?.relation, 'at war in its view, at once').toBe(
+      THE_STATES_TWO_REALMS_STAND_IN.atWar,
+    );
     expect(
       botSeesChar(
         G,
         0,
         G.characters.find((c) => c.id === rival.id),
       ),
-      'cloaked in the saved game',
-    ).toBe(false);
+      'seen beside its hero, as its view draws him',
+    ).toBe(true);
   });
 
   test('a rival while its declarations of this turn put no war of its own in force: seen from its view', () => {
@@ -237,11 +246,17 @@ describe("the bots' hero checks read the world as the last turn ended", () => {
     });
   });
 
-  test('word that a hero fell: on its own list of the dead in the view, his grave in the view', () => {
+  test('word that a hero fell: every grave its view lists of the dead it knows of (B-17cd)', () => {
     const { b, farOff, me } = stage();
-    const graveyard = [aGrave(7101, 1, farOff.id), aGrave(7102, 0, b.X.id)];
+    const graveyard = [
+      aGrave(7101, 1, farOff.id),
+      aGrave(7102, 0, b.X.id),
+      aGrave(7105, 1, farOff.id), // its heroes saw him die in the turn just played
+      aGrave(7106, 2, b.X.id), // his grave lies on its own land, in its sight
+    ];
     b.G['heroGraveyard'] = graveyard;
     me['knownDeadHeroIds'] = [7101, 7104]; // 7104 rose again: on its list, but his grave is gone
+    me['seenDeadHeroIds'] = [7105];
     const G = b.state();
     upgradeGameState(G);
     keepTheWorldTheComputerRealmsPlanFrom(G, playerView);
@@ -254,8 +269,10 @@ describe("the bots' hero checks read the world as the last turn ended", () => {
     expect(theRealmHasWordThatTheHeroFell(G, 0, 7104), 'the hero back from the dead').toBe(false);
     expect(
       theRealmHasWordThatTheHeroFell(G, 0, 7102),
-      'its own fallen hero, whose grave its view lists but who is not on its list',
-    ).toBe(false);
+      'its own fallen hero, whose grave its view lists though he is not on its list',
+    ).toBe(true);
+    expect(theRealmHasWordThatTheHeroFell(G, 0, 7105), 'a death its heroes saw in the turn just played').toBe(true);
+    expect(theRealmHasWordThatTheHeroFell(G, 0, 7106), 'a grave in its sight').toBe(true);
   });
 
   test('how it stands with a realm: a met one as its card shows (B-17bk), one never met as no card shows it, neutral (B-17bv)', () => {
@@ -286,5 +303,238 @@ describe("the bots' hero checks read the world as the last turn ended", () => {
     expect(botRelationRaw(G, 0, 1), 'the met realm').toBe(atWar);
     expect(botRelationRaw(G, 0, 2), 'the realm it never met').toBe(neutral);
     expect(botTheRelationsAsTheRealmKnowsThem(G, 0)).toEqual({ '0-1': atWar });
+  });
+
+  test("a rival commander: the things its spies' record of him names, no companion's aura (B-17bw)", () => {
+    const { b, me } = stage();
+    const theThing = (name: string) => ({
+      ...b.must(
+        ALL_MAGIC_ITEMS_P.find((it) => it.name === name),
+        name,
+      ),
+      id: 900,
+    });
+    // three rivals at the middle, each leading two companies of Elves: led across his race, Druid 1 or a shortfall
+    const crowned = b.hero({ player: 1, at: b.X, troops: 2 }); // the record names his Crown (an aura, the wearer too)
+    const staved = b.hero({ player: 1, at: b.X, troops: 2 }); // the record names nothing; he has since found a Stave
+    const unspied = b.hero({ player: 1, at: b.X, troops: 2 });
+    const companion = b.hero({ player: 1, at: b.X }); // wears a Crown no record of the others tells of
+    for (const h of [crowned, staved, unspied]) h.armies.forEach((a) => (a.race = 'Elf'));
+    crowned['items'] = [theThing('Stave of the Deep Wood')];
+    staved['items'] = [theThing('Stave of the Deep Wood')];
+    companion['items'] = [theThing('Crown of Command')];
+    me['_spiedHeroSkills'] = {
+      [String(crowned.id)]: { turn: 9, skills: { melee: 2 }, items: ['Crown of Command'] },
+      [String(staved.id)]: { turn: 9, skills: { melee: 2 }, items: [] },
+    };
+    const G = b.state();
+    upgradeGameState(G);
+    keepTheWorldTheComputerRealmsPlanFrom(G, playerView);
+    const asSaved = (h: typeof crowned) =>
+      b.must(
+        G.characters.find((c) => c.id === h.id),
+        'a saved hero',
+      );
+    expect(
+      botAssumedChar(G, 0, asSaved(crowned)).items.map((it) => it.name),
+      "the duel forecast's copy: the things the record names",
+    ).toEqual(['Crown of Command']);
+    expect(botAssumedChar(G, 0, asSaved(unspied)).items, 'no record: nothing').toEqual([]);
+    const led = (h: typeof crowned) => botEffForce(G, h, h.armies, 0);
+    expect(led(unspied), "a companion's Crown: not read").toBeLessThan(led(crowned));
+    expect(led(staved), 'the Stave found since the record: not read').toBeLessThan(led(crowned));
+  });
+
+  test('a wanderer: his best skill where it sees him, his whole sheet beside a hero of its own (B-17bx)', () => {
+    const { b } = stage();
+    const far = b.hero({ player: null, at: b.X, skills: { spy: 5, melee: 2 } }); // in its land, no hero of its beside
+    const beside = b.must(b.ring1[0], 'a province next to the middle');
+    b.own(beside, 0);
+    b.hero({ player: 0, at: beside });
+    const near = b.hero({ player: null, at: beside, skills: { spy: 5, melee: 2 } });
+    const G = b.state();
+    upgradeGameState(G);
+    keepTheWorldTheComputerRealmsPlanFrom(G, playerView);
+    const asSaved = (h: typeof far) =>
+      b.must(
+        G.characters.find((c) => c.id === h.id),
+        'a saved hero',
+      );
+    expect(botKnownSkills(G, 0, far), 'seen: his fame').toEqual({ spy: 5 });
+    expect(botKnownSkills(G, 0, near), 'beside a hero of its own: the Charm card').toEqual({ spy: 5, melee: 2 });
+    expect(botAssumedChar(G, 0, asSaved(far)).skills, "the duel forecast's copy").toEqual({ spy: 5 });
+    expect(botHireBias(G, 0, asSaved(far)), 'his Melee 2, not shown: no fighter').toBe(0);
+  });
+
+  test("a wanderer's best skill as his fame band tells it, read as the band's middle, never the level (B-17bx)", () => {
+    const { b } = stage();
+    const renowned = b.hero({ player: null, at: b.X, skills: { melee: 1 } }); // "renowned for" Melee: read as 2
+    const legendary = b.hero({ player: null, at: b.X, skills: { spy: 4 } }); // "legendary for" Spy: read as 5
+    const heroic = b.hero({ player: null, at: b.X, skills: { sage: 9 } }); // "has a heroic level of" Sage: read as 8
+    const G = b.state();
+    upgradeGameState(G);
+    keepTheWorldTheComputerRealmsPlanFrom(G, playerView);
+    expect(botKnownSkills(G, 0, renowned), 'renowned: the middle of 1 to 3').toEqual({ melee: 2 });
+    expect(botKnownSkills(G, 0, legendary), 'legendary: the middle of 4 to 6').toEqual({ spy: 5 });
+    expect(botKnownSkills(G, 0, heroic), 'heroic: a level above its least').toEqual({ sage: 8 });
+  });
+
+  test("the Broker reads each listed wanderer's best skill as his fame band tells it (B-17bx)", () => {
+    const { b, me } = stage();
+    me['alignment'] = 'Neutral';
+    const king = b.hero({ player: 0, at: b.X, king: true });
+    const beside = b.must(b.ring1[0], 'a province next to the middle');
+    b.own(beside, 0);
+    // both "legendary for" Spy, and of one wage (six skill points each): read alike, the first listed is taken
+    const first = b.hero({ player: null, at: beside, skills: { spy: 4, melee: 2 } });
+    b.hero({ player: null, at: beside, skills: { spy: 6 } });
+    const G = b.state();
+    upgradeGameState(G);
+    keepTheWorldTheComputerRealmsPlanFrom(G, playerView);
+    const theLedger = { budget: 50, upkeep: 0, upkeepCap: 40, income: 0, warFooting: false, recruitedByProv: {} };
+    const order = botSignaturePre(
+      G,
+      0,
+      b.must(
+        G.characters.find((c) => c.id === king.id),
+        'the king',
+      ),
+      G.world.provinces[b.X.id],
+      theLedger,
+    );
+    expect(order?.target, 'Spy 4 and Spy 6 read alike').toBe(`hire:${String(first.id)}`);
+  });
+
+  test('a hunter stalks a hero out of sight by the realm its note of him gives, not the realm he serves now (B-17cb)', () => {
+    const b = aBotBoard(SEED);
+    b.G.turn = 12;
+    b.G.relations = { '0-1': THE_STATES_TWO_REALMS_STAND_IN.atWar, '0-2': THE_STATES_TWO_REALMS_STAND_IN.allied };
+    b.own(b.X, 0);
+    const me = b.must(b.G.players[0], 'realm 0');
+    me['_encountered'] = [1, 2];
+    const hunter = b.hero({ player: 0, at: b.X, skills: { melee: 6, archery: 6, march: 1 } });
+    const there = b.must(b.ring2[0], 'a province two away');
+    // seen there last turn serving realm 1, at war with it; he has since gone over to its ally, realm 2
+    const quarry = b.hero({ player: 2, at: there, skills: { melee: 1 } });
+    me['_botIntel'] = {
+      generals: {},
+      heroes: {
+        [String(quarry.id)]: {
+          turn: 11,
+          provId: there.id,
+          units: 0,
+          name: quarry.name,
+          player: 1,
+          isKing: false,
+          strength: 0,
+          skillsKnown: false,
+        },
+      },
+    };
+    const G = b.state();
+    upgradeGameState(G);
+    keepTheWorldTheComputerRealmsPlanFrom(G, playerView);
+    const target = botHuntTarget(
+      G,
+      0,
+      b.must(
+        G.characters.find((c) => c.id === hunter.id),
+        'the hunter',
+      ),
+      6,
+      null,
+    );
+    expect(target?.e.id, 'the quarry its note names, of a realm at war with it').toBe(quarry.id);
+
+    // and by the crown the note gives: crowned since he was seen, he is still no king to it, so a hero may hunt him
+    const crowned = b.must(
+      G.characters.find((c) => c.id === quarry.id),
+      'the quarry',
+    );
+    Object.assign(crowned, { player: 1, isKing: true });
+    const again = botHuntTarget(
+      G,
+      0,
+      b.must(
+        G.characters.find((c) => c.id === hunter.id),
+        'the hunter',
+      ),
+      6,
+      null,
+    );
+    expect(again?.e.id, 'no king in its note').toBe(quarry.id);
+  });
+
+  test("a hero's duel stance weighs a general out of sight by the realm its note of him gives (B-17cb)", () => {
+    const b = aBotBoard(SEED);
+    b.G.turn = 12;
+    b.G.relations = { '0-1': THE_STATES_TWO_REALMS_STAND_IN.atWar, '0-2': THE_STATES_TWO_REALMS_STAND_IN.allied };
+    b.own(b.X, 0);
+    const me = b.must(b.G.players[0], 'realm 0');
+    me['_encountered'] = [1, 2];
+    const duellist = b.hero({ player: 0, at: b.X, skills: { melee: 4, march: 1 } });
+    const there = b.must(b.ring1[0], 'a province beside the middle');
+    // a general seen there last turn leading realm 1's host, at war with it; he serves its ally, realm 2, now
+    const general = b.hero({ player: 2, at: b.must(b.ring2[0], 'a province two away'), troops: 4 });
+    me['_botIntel'] = {
+      generals: {
+        [String(general.id)]: {
+          turn: 11,
+          provId: there.id,
+          units: 4,
+          name: general.name,
+          player: 1,
+          isKing: false,
+          strength: 20,
+          skillsKnown: false,
+        },
+      },
+      heroes: {},
+    };
+    const G = b.state();
+    upgradeGameState(G);
+    keepTheWorldTheComputerRealmsPlanFrom(G, playerView);
+    const stance = botDuelStance(
+      G,
+      0,
+      b.must(
+        G.characters.find((c) => c.id === duellist.id),
+        'the duellist',
+      ),
+      null,
+    );
+    expect(stance, 'with a general of a realm at war near').not.toBe('challenge');
+  });
+
+  test('the Broker: the wanderers its view lists for hire, by the best skill the list shows (B-17by)', () => {
+    const { b, me } = stage();
+    me['alignment'] = 'Neutral';
+    const king = b.hero({ player: 0, at: b.X, king: true });
+    const beside = b.must(b.ring1[0], 'a province next to the middle');
+    b.own(beside, 0);
+    const famed = b.hero({ player: null, at: beside, skills: { spy: 5 } }); // the list shows Spy 5
+    b.hero({ player: null, at: beside, skills: { spy: 2, melee: 1, archery: 1, march: 2 } }); // six in all, Spy 2 shown
+    const dark = b.must(
+      b.G.world.provinces.find((p) => p.owner !== 0 && !b.nbrs(p).some((q) => q.owner === 0) && p !== b.X),
+      'a province once visited, out of sight now',
+    );
+    dark['visitedBy'] = [0];
+    me['_provMemory'] = { [String(dark.id)]: { turn: 4, terrain: 'plain', owner: null, tax: 1, armyTypes: [] } };
+    b.hero({ player: null, at: dark, skills: { melee: 6, archery: 6 } }); // in the Broker's reach, on no list
+    const G = b.state();
+    upgradeGameState(G);
+    keepTheWorldTheComputerRealmsPlanFrom(G, playerView);
+    const theLedger = { budget: 50, upkeep: 0, upkeepCap: 40, income: 0, warFooting: false, recruitedByProv: {} };
+    const order = botSignaturePre(
+      G,
+      0,
+      b.must(
+        G.characters.find((c) => c.id === king.id),
+        'the king',
+      ),
+      G.world.provinces[b.X.id],
+      theLedger,
+    );
+    expect(order?.target, 'the famed wanderer the list shows').toBe(`hire:${String(famed.id)}`);
   });
 });

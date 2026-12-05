@@ -14,9 +14,28 @@ export const ALL_SKILLS: string[] = KC_SKILLS.slice();
 // ── HERO FAME ── a wandering hero's reputation is described, never numbered: the Hire and Broker
 // dropdowns quote the same words the Intelligence report uses. Module level; buildPlayerReport's
 // own copies delegate here so the two can never drift apart.
-export function skillFameLabelM(level: number | null | undefined): string {
+/** The bands a hero's best skill is told in, from the highest: the least level each starts at, its words, and the
+ *  one level a computer realm reads the band as, where its report shows only the words (B-17bx, R-043): the band's
+ *  middle, as a host's size band is read (B-17bu). The highest band has no top: read a level above its least. */
+const THE_LOWEST_BAND_A_HEROS_FAME_IS_TOLD_IN = { theLeastLevel: 0, words: 'renowned for', theLevelTheBotsReadItAs: 2 };
+const THE_BANDS_A_HEROS_FAME_IS_TOLD_IN: readonly (typeof THE_LOWEST_BAND_A_HEROS_FAME_IS_TOLD_IN)[] = [
+  { theLeastLevel: 7, words: 'has a heroic level of', theLevelTheBotsReadItAs: 8 },
+  { theLeastLevel: 4, words: 'legendary for', theLevelTheBotsReadItAs: 5 },
+  THE_LOWEST_BAND_A_HEROS_FAME_IS_TOLD_IN,
+];
+function theBandAHerosFameIsToldIn(level: number | null | undefined) {
   const l = level || 0;
-  return l >= 7 ? 'has a heroic level of' : l >= 4 ? 'legendary for' : 'renowned for';
+  return (
+    THE_BANDS_A_HEROS_FAME_IS_TOLD_IN.find((band) => l >= band.theLeastLevel) ?? THE_LOWEST_BAND_A_HEROS_FAME_IS_TOLD_IN
+  );
+}
+export function skillFameLabelM(level: number | null | undefined): string {
+  return theBandAHerosFameIsToldIn(level).words;
+}
+/** The one level a computer realm reads a hero's best skill as, from the band its report tells it in (B-17bx): the
+ *  band's middle, never the level itself. */
+export function theLevelTheBotsReadAHerosFameAs(level: number | null | undefined): number {
+  return theBandAHerosFameIsToldIn(level).theLevelTheBotsReadItAs;
 }
 export function topSkillOf(char: HeroWithSkills | null | undefined): { skill: string; level: number } | null {
   const skills = Object.entries((char && char.skills) || {}).filter(([, v]) => v > 0);

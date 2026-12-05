@@ -2460,7 +2460,7 @@ describe("The strategy's helpers on what no matrix game hands them (P1-10b41)", 
         },
       ]),
     ).toBe(
-      '[[0,false,[],{"generals":{},"heroes":{"2":{"turn":3,"provId":0,"units":0,"name":"Ser Vane","player":1,"isKing":false,"strength":0,"skillsKnown":false}}}],8,false,null,null,null,null,4,null,[],[{"g":{"id":4,"player":0,"location":2},"loc":2,"val":0}],null,null,2,1,[[],[],{"budget":40,"upkeep":0,"upkeepCap":40,"recruitedByProv":{"0":{}}},["Shieldwall Levies"]],["Shieldwall Levies","Strange Levies"],["Shieldwall Levies","Strange Levies"],["Elder Dragons","Shieldwall Levies"],["Shieldwall Levies","Elder Dragons"],["Shieldwall Levies","Elder Dragons"],2,[["Strange Levies|1"],{"budget":38,"upkeep":2,"upkeepCap":40,"recruitedByProv":{"0":{"Strange Levies":1}}}],[{"leaders":[1,2],"defenders":[3],"primaryId":1,"reach":5,"want":2},{"income":0,"warFooting":false,"upkeepCap":0,"upkeep":0,"budget":-3,"recruitedByProv":{},"rumourFund":0,"warChest":0,"diag":{"gold":0,"income":0,"reserve":3,"budget0":-3,"upkeep0":0,"cap":0,"calls":0,"noTypes":0,"noKin":0,"capStop":0,"budgetStop":0,"tokens":0,"holdersIdle":0,"holdersInRecruit":0,"navCap":0,"airCap":0},"defReserve":0,"navReserve":0,"airReserve":0,"nav":null,"air":null}],{"leaders":[2,3,4,5,6],"defenders":[],"primaryId":2,"reach":2,"want":5},{"income":0,"warFooting":false,"upkeepCap":12,"upkeep":7,"budget":27,"recruitedByProv":{},"rumourFund":0,"warChest":0,"diag":{"gold":30,"income":0,"reserve":3,"budget0":27,"upkeep0":7,"cap":16,"calls":0,"noTypes":0,"noKin":0,"capStop":0,"budgetStop":0,"tokens":0,"holdersIdle":0,"holdersInRecruit":0,"navCap":4,"airCap":0},"defReserve":0,"navReserve":0,"airReserve":0,"nav":{"cap":4,"upkeep":0,"id":3},"air":null}]',
+      '[[0,false,[],{"generals":{},"heroes":{"2":{"turn":3,"provId":0,"units":0,"name":"Ser Vane","player":1,"isKing":false,"strength":0,"skillsKnown":false}}}],6,false,null,null,null,null,4,null,[],[{"g":{"id":4,"player":0,"location":2},"loc":2,"val":0}],null,null,2,1,[[],[],{"budget":40,"upkeep":0,"upkeepCap":40,"recruitedByProv":{"0":{}}},["Shieldwall Levies"]],["Shieldwall Levies","Strange Levies"],["Shieldwall Levies","Strange Levies"],["Elder Dragons","Shieldwall Levies"],["Shieldwall Levies","Elder Dragons"],["Shieldwall Levies","Elder Dragons"],2,[["Strange Levies|1"],{"budget":38,"upkeep":2,"upkeepCap":40,"recruitedByProv":{"0":{"Strange Levies":1}}}],[{"leaders":[1,2],"defenders":[3],"primaryId":1,"reach":5,"want":2},{"income":0,"warFooting":false,"upkeepCap":0,"upkeep":0,"budget":-3,"recruitedByProv":{},"rumourFund":0,"warChest":0,"diag":{"gold":0,"income":0,"reserve":3,"budget0":-3,"upkeep0":0,"cap":0,"calls":0,"noTypes":0,"noKin":0,"capStop":0,"budgetStop":0,"tokens":0,"holdersIdle":0,"holdersInRecruit":0,"navCap":0,"airCap":0},"defReserve":0,"navReserve":0,"airReserve":0,"nav":null,"air":null}],{"leaders":[2,3,4,5,6],"defenders":[],"primaryId":2,"reach":2,"want":5},{"income":0,"warFooting":false,"upkeepCap":12,"upkeep":7,"budget":27,"recruitedByProv":{},"rumourFund":0,"warChest":0,"diag":{"gold":30,"income":0,"reserve":3,"budget0":27,"upkeep0":7,"cap":16,"calls":0,"noTypes":0,"noKin":0,"capStop":0,"budgetStop":0,"tokens":0,"holdersIdle":0,"holdersInRecruit":0,"navCap":4,"airCap":0},"defReserve":0,"navReserve":0,"airReserve":0,"nav":{"cap":4,"upkeep":0,"id":3},"air":null}]',
     );
   });
   test("the empire's width: each province measured against every other, the next in the list too (P1-21j)", () => {
@@ -2530,7 +2530,9 @@ describe('The Spring orders pass on what no matrix game hands it (P1-10b42)', ()
     b.own(Xf, 0);
     b.own(A, 0);
     b.own(S, 1);
-    const g = standAHero(b, { player: 1, at: S, troops: 5, skills: { melee: 2, tactical: 4, march: 1, spy: 0 } });
+    // a general of four companies: enough for the target, not with the foe's host of fourteen beside it, each a company
+    // the realm can't make out (B-17cq)
+    const g = standAHero(b, { player: 1, at: S, troops: 4, skills: { melee: 2, tactical: 4, march: 1, spy: 0 } });
     const hero = standAHero(b, { player: 1, at: S });
     standAHero(b, { player: 0, at: Xf, troops: 14 });
     plans(b)[standAHero(b, { player: 1, at: Xf }).id] = [hold(), hold(), hold(), hold(), hold()]; // the realm's eyes there
@@ -4975,38 +4977,34 @@ describe("The bots' relations read the content's states (B-06au, B-06av)", () =>
   });
   test("a battle between two other realms out of the realm's sight is not heard, whether an ally fought in it or not (R-043, B-17k3)", () => {
     const news = (a: number, d: number) => ({ a, d, p: null, w: true, t: 3 });
-    expect(byState((s) => fn('botHeardBattle')(aWorld(s), 0, news(1, 2)))).toEqual([
+    expect(byState(() => fn('botHeardBattle')(0, news(1, 2)))).toEqual([
       'enemy: false',
       'allied: false',
       'neutral: false',
       'null: false',
     ]);
     expect(
-      byState((s) => fn('botHeardBattle')(aWorld(s), 0, news(2, 1))),
+      byState(() => fn('botHeardBattle')(0, news(2, 1))),
       'realm 1 defending',
     ).toEqual(['enemy: false', 'allied: false', 'neutral: false', 'null: false']);
   });
-  test('a battle the realm fought, on either side, is heard, and one between two other realms on a field it sees (B-17k3)', () => {
+  test('a battle the realm fought, on either side, is heard; one between two other realms is not, even on a field it sees now (B-17cc)', () => {
     const news = (a: number, d: number, p: number | null = null) => ({ a, d, p, w: true, t: 3 });
     const ALL_HEARD = ['enemy: true', 'allied: true', 'neutral: true', 'null: true'];
     expect(
-      byState((s) => fn('botHeardBattle')(aWorld(s), 0, news(0, 1))),
+      byState(() => fn('botHeardBattle')(0, news(0, 1))),
       'the realm attacking',
     ).toEqual(ALL_HEARD);
     expect(
-      byState((s) => fn('botHeardBattle')(aWorld(s), 0, news(1, 0))),
+      byState(() => fn('botHeardBattle')(0, news(1, 0))),
       'the realm defending',
     ).toEqual(ALL_HEARD);
-    // realm 0's hero stands in Hold2, realm 2's ground, where realms 1 and 2 fight
-    const theFieldInSight = (s: string | null) =>
-      aWorld(s, {
-        world: { provinces: aRow([0, 1, 2]) },
-        characters: [{ id: 1, alive: true, player: 0, location: 2 }],
-      });
+    // realm 0's hero stands in Hold2, realm 2's ground, where realms 1 and 2 fought: its report told the battle's lines
+    // only to the two who fought it, so seeing the field now is no news of the battle
     expect(
-      byState((s) => fn('botHeardBattle')(theFieldInSight(s), 0, news(1, 2, 2))),
-      'a field in sight',
-    ).toEqual(ALL_HEARD);
+      byState(() => fn('botHeardBattle')(0, news(1, 2, 2))),
+      'a field in sight now, a battle it did not fight',
+    ).toEqual(['enemy: false', 'allied: false', 'neutral: false', 'null: false']);
   });
   test("a province on the edge borders a foe's ground or ground no realm holds, and not an ally's or a Neutral's", () => {
     const G = (s: string | null) => aWorld(s, { world: { provinces: aRow([0, 1, 0]) } });

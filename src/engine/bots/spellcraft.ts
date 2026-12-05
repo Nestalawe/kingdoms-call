@@ -14,11 +14,10 @@ import {
   botBelief,
   botConceded,
   botKnows,
-  botKnowsGraves,
+  botKnowsOfGravesHere,
   botNeighbourProv,
   botRelationRaw,
   botScouted,
-  botSees,
   botSeesChar,
   theRealmHasWordThatTheHeroFell,
   botTurnCache,
@@ -101,6 +100,8 @@ interface AQuarry {
   readonly d: number;
   readonly loc: number;
   readonly mem: boolean;
+  /** A king, as the realm knows him: in sight, his crown now; out of it, as its note of him has it (B-17cb). */
+  readonly king: boolean;
   readonly sc: number;
   forecast?: ADuelsForecast;
   bet?: number;
@@ -201,7 +202,8 @@ export function botCastPlan(
   // cloaked or unspotted hero is not picked as a target at all, rather than being targeted and
   // fizzling), and a neighbouring province is only a spell target if the realm has at least scouted
   // it — ownership on the border tier is public, the host standing there is not.
-  // which heroes it sees: from its view (B-17cn; last turn's Clairvoyance target and its own war of this turn: B-17cd);
+  // which heroes it sees: from its view (B-17cn; last turn's Clairvoyance target and its own war of this turn too,
+  // B-17cd);
   // their companies as the report shows them (B-17bv)
   const charsIn = (P: Province) => botVisibleCharsIn(G, pi, P);
   // a province of its own as its view shows it where the turn kept the world aside (B-17bm)
@@ -268,6 +270,7 @@ export function botCastPlan(
   }
   const plagueT = withArmies[0];
   if (plagueT) push('necromancy', theNameOfTheSpell('plague'), plagueT.id, 'Cast Plague on ' + plagueT.name);
+  // the live tax, where the province is beside only a hero of its own: B-17cb reads it as last seen
   const rich = [...enemyProvs].sort((a, b) => (b.tax || 0) - (a.tax || 0))[0];
   if (rich && (rich.tax || 0) >= theCasts.theTaxFromWhichAnEnemyProvinceIsWorthAnEarthquake)
     push('elemental', theNameOfTheSpell('earthquake'), rich.id, 'Cast Earthquake on ' + rich.name);
@@ -358,11 +361,8 @@ export function botCastPlan(
   }
   // Skeletal Armies: the caster is STANDING here, so he feels the dead underfoot if he has the
   // Necromancy to feel them — but the realm's own grave lore is the record, not prov.battleGraves.
-  if (
-    lvl('necromancy') >= 1 &&
-    // the graves of a province in sight, beyond its grave lore, stay on the saved game until B-17bz
-    (botKnowsGraves(G, pi, prov.id) || (botSees(G, pi, prov.id) && (prov.battleGraves ?? []).length > 0))
-  )
+  // B-17bz (R-043): only the graves its lore knows, as the report shows them, not those in sight beyond it
+  if (lvl('necromancy') >= 1 && botKnowsOfGravesHere(G, pi, prov))
     push('necromancy', theNameOfTheSpell('skeletal-armies'), '', 'Cast Skeletal Armies');
   return out;
 }
@@ -542,14 +542,7 @@ export function botHuntTarget(
   const cands: AQuarry[] = [];
   const I = botEnemyIntel(G, pi);
   theCharactersOf(G).forEach((e) => {
-    if (!(
-      e &&
-      !theRealmHasWordThatTheHeroFell(G, pi, e.id) && // fallen only as the realm has word (R-043, B-17k1)
-      e.player != null &&
-      e.player !== pi &&
-      botRelationRaw(G, pi, e.player) === THE_STATES_TWO_REALMS_STAND_IN.atWar
-    ))
-      return;
+    if (!e || theRealmHasWordThatTheHeroFell(G, pi, e.id)) return; // fallen only as the realm has word (R-043, B-17k1)
     // a quarry must be one this realm can SEE right now — the same rule that builds a human's
     // Encounter Character dropdown (enemyCharVisibleTo). Bots were hunting heroes across the map by
     // reading their true position out of the game state.
@@ -564,8 +557,17 @@ export function botHuntTarget(
         ? sighting
         : null;
     if (!seen && !mem) return;
+    // B-17cb (R-043): a quarry out of sight by the realm and crown its note of him gives, as last seen, not as now
+    const hisRealm = seen ? e.player : mem?.player;
+    const king = seen ? e.isKing : !!mem?.isKing;
+    if (!(
+      hisRealm != null &&
+      hisRealm !== pi &&
+      botRelationRaw(G, pi, hisRealm) === THE_STATES_TWO_REALMS_STAND_IN.atWar
+    ))
+      return;
     if (mem?.provId === from.id) return; // the note's hero led no host (an armed one is a general's note)
-    if (e.isKing && !c.isKing) return;
+    if (king && !c.isKing) return;
     if (
       mine <
       botDuelRating(botAssumedChar(G, pi, e)) * theHunts.theMarginOfRatingAHunterNeedsOverAnEnemyHeroToConsiderHim
@@ -579,8 +581,9 @@ export function botHuntTarget(
       d,
       loc,
       mem: !!mem,
+      king,
       sc:
-        (e.isKing ? theHunts.theWorthOfAnEnemyKingAsAQuarry : theHunts.theWorthOfAnEnemyHeroWhoIsNotAKingAsAQuarry) +
+        (king ? theHunts.theWorthOfAnEnemyKingAsAQuarry : theHunts.theWorthOfAnEnemyHeroWhoIsNotAKingAsAQuarry) +
         Object.values(botSkillsFor(G, pi, e)).reduce((a: number, b) => a + (Number(b) || 0), 0) - // as spied, or assumed
         d * theHunts.theWorthEachHopAwayTakesOffAQuarry -
         (mem ? theHunts.theWorthAQuarryFollowedByTrailTakesOffItsRank : 0),
@@ -604,7 +607,7 @@ export function botHuntTarget(
       cand.bet =
         f.win * theHunts.whatAWinningChanceOfOneAddsToAHuntsBet -
         f.felled * theHunts.whatAFelledChanceOfOneTakesOffAHuntsBet +
-        (cand.e.isKing ? theHunts.whatAnEnemyKingAddsToAHuntsBet : 0) -
+        (cand.king ? theHunts.whatAnEnemyKingAddsToAHuntsBet : 0) -
         cand.d;
     } else {
       if (mine < botDuelRating(botAssumedChar(G, pi, cand.e)) * theHunts.theMarginOfRatingAHunterNeedsWithoutAForecast)

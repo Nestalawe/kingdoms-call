@@ -115,12 +115,31 @@ async function statesOf(id: string): Promise<{ states: AState[]; reportOn: (stat
   return { states, reportOn };
 }
 
+/** At least `atLeast` living heroes of the scripted realm besides its king in `S`, staged whatever the game's course: a
+ *  copy of one of its own for each missing (a hero, or else the king, as no king), unarmed and with nothing in hand,
+ *  under a made-up name, standing where the one copied stands. */
+function withSpareHeroesStaged(S: State, atLeast: number, name: string): void {
+  const mine = S.characters.filter((c) => c.alive && c.player === SCRIPTED_REALM);
+  const like = mine.find((c) => !c.isKing) ?? mine[0];
+  if (!like) throw new Error(`${name}: the realm has no hero to copy`);
+  let nextId = Math.max(...S.characters.map((c) => c.id)) + 1;
+  for (let n = mine.filter((c) => !c.isKing).length; n < atLeast; n++) {
+    const copy = structuredClone(like);
+    Object.assign(copy, { id: nextId++, name: `Staged Hero ${String(n)}`, isKing: false, _isHeir: false });
+    Object.assign(copy, { items: [], armies: [] });
+    S.characters.push(copy);
+    const there = S.world.provinces[copy.location];
+    if (there) there.characters = [...(there.characters ?? []), copy.id];
+  }
+}
+
 /** `from` with what the two scripted games don't reach staged on the scripted realm (a research pair only after a
  *  discovery, an heir is crowned only when a king falls, no scripted realm reorders its column, and no scripted hero
  *  reaches a mastery's level): a research pair, an heir with points to spend, the column arranged in another order
  *  than the world's, and its last hero at Tactical 7 (Feigned Retreat); its report built by the views. */
 function withWhatTheGamesDontReachStaged(from: AState, reportOn: (state: State) => Report): AState {
   const S = structuredClone(from.state);
+  withSpareHeroesStaged(S, 1, from.name); // an heir, whatever the game's course
   const mine = S.characters.filter((c) => c.alive && c.player === SCRIPTED_REALM);
   const king = mine.find((c) => c.isKing);
   const heir = mine.find((c) => !c.isKing);
@@ -147,9 +166,10 @@ function withWhatTheGamesDontReachStaged(from: AState, reportOn: (state: State) 
 }
 
 /** States made from `from` on which each of the spare heroes' orders (P1-15e3) is given whatever the games' dice: the
- *  realm at peace (so no hero chases), its heroes but the king unarmed in a province of its own where no one else
- *  stands, and then: a wandering hero beside them who will serve (one hires him, the other spies on him); a rival's
- *  hero beside them (each spies on him); a Weak lair they know there and Sage 1, on five turns running (each order
+ *  realm at peace (so no hero chases), its heroes but the king (two at least: a copy of one of its own for each
+ *  missing) unarmed in a province of its own where no one else stands (anyone there moved out), and then: a
+ *  wandering hero beside them who will serve (a rival's hero made one where none is left; one hires him, the other
+ *  spies on him); a rival's hero beside them (each spies on him); a Weak lair they know there and Sage 1, on five turns running (each order
  *  of the rest in turn: Search Lair, Research, Practice Skill, Explore, Rest); the orders for turn 6 (a release); and
  *  turn 6 again with a realm that holds land met and at peace (the declaration of war, whatever the games' course).
  *  Each report built by the views. */
@@ -166,11 +186,18 @@ function theSpareHeroesOrdersStaged(from: AState, reportOn: (state: State) => Re
     S.turn = turn;
     S.relations = {};
     const realm = S.players[SCRIPTED_REALM];
-    const someoneElseThere = (id: number) =>
-      S.characters.some((c) => c.alive && c.player !== SCRIPTED_REALM && c.location === id);
-    const home = (realm?.provinces ?? []).find((id) => !someoneElseThere(id));
+    const othersIn = (id: number) =>
+      S.characters.filter((c) => c.alive && c.player !== SCRIPTED_REALM && c.location === id);
+    // A province of the realm's own with no one else in it, staged whatever the game's course: the first that's
+    // free, or else its first, with the others standing there moved to another province.
+    const own = realm?.provinces ?? [];
+    const home = own.find((id) => othersIn(id).length === 0) ?? own[0];
+    if (home == null) throw new Error(`${from.name}: the realm holds no province to stage on`);
+    const elsewhere = S.world.provinces.find((p) => p.id !== home && p.terrain !== 'sea');
+    if (!elsewhere) throw new Error(`${from.name}: no other province to move the others to`);
+    for (const c of othersIn(home)) moveTo(S, c, elsewhere.id);
+    withSpareHeroesStaged(S, 2, from.name);
     const spare = S.characters.filter((c) => c.alive && c.player === SCRIPTED_REALM && !c.isKing);
-    if (home == null || spare.length < 2) throw new Error(`${from.name}: no empty province, or fewer than two heroes`);
     for (const c of spare) {
       moveTo(S, c, home);
       c.armies = [];
@@ -186,7 +213,11 @@ function theSpareHeroesOrdersStaged(from: AState, reportOn: (state: State) => Re
   };
   return [
     staged('a wandering hero beside the spare heroes', (S, home) => {
-      const wanderer = S.characters.find((c) => c.alive && c.player === null && !c._isNeutralGuard);
+      // a wanderer, whatever the game's course: where every one has been hired or fallen, a rival's hero made one
+      const wanderer =
+        S.characters.find((c) => c.alive && c.player === null && !c._isNeutralGuard) ??
+        S.characters.find((c) => c.alive && c.player != null && c.player !== SCRIPTED_REALM && !c.isKing);
+      if (wanderer) Object.assign(wanderer, { player: null, _isNeutralGuard: false });
       beside(S, home, wanderer, 'wandering hero');
       // no Spy to slip by with, and of the realm's own alignment: he will serve
       Object.assign(wanderer ?? {}, { skills: { melee: 1 }, alignment, _justDefeated: false });

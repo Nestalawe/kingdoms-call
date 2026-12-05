@@ -1,8 +1,14 @@
 // The bots' checks of a province read the realm's view of the world as the last turn ended (B-17bi, R-043): the land,
 // holder, wealth and levies of a province it sees (and the holder its guess at a visited province's defence weighs),
-// the provinces it remembers, the features it discovered (only those) and the graves it knows of come from the copy
-// of the world the turn kept as it loaded the save, not from the world as the turn's start has left it. Two reads the view can't give yet stay on the world as it stands: the holder of a
-// province beside only a hero of its own (B-17cb) and the true land of a province it sees only on the map (P1-23i).
+// the provinces it remembers, the features its map shows (those it discovered or its exploring revealed, and the ritual sites of its own land:
+// B-17cd) and the graves it knows of come from the copy
+// of the world the turn kept as it loaded the save, not from the world as the turn's start has left it. A province beside
+// only a hero of its own: its holder, wealth and levies as its memory last saw them, as the report draws it (B-17cb).
+// One read the view can't give yet stays on the world as it stands: the true land of a province it sees only on the
+// map (P1-23i).
+// A province's guard is counted as the report counts him, only where the realm holds or has visited it, and a guard's
+// chieftain weighs in with the assumed profile where it doesn't hold the province (B-17bx). Graves count only as its
+// grave lore records them, never those merely in sight (B-17bz).
 // Each case keeps the world, then changes the world as it stands, and asks the checks: an answer from the changed
 // world is a check still reading it.
 // Level 1 (unit): the checks called directly on the engine's modules, on the middle of a bot world
@@ -11,6 +17,7 @@
 import { describe, expect, test } from 'vitest';
 import { aBotBoard } from '../lib/the-middle-of-a-bot-world-on-the-engines-modules.ts';
 import {
+  botBattleForce,
   botBelief,
   botGuessDefence,
   botKnownFeatures,
@@ -18,6 +25,13 @@ import {
   botMapAsKnown,
 } from '../../src/engine/bots/intel.ts';
 import { keepTheWorldTheComputerRealmsPlanFrom } from '../../src/engine/bots/the-world-a-computer-realm-plans-from-kept-as-the-last-turn-ended.ts';
+import {
+  botInfiltrateTarget,
+  botLairCandidates,
+  botProvUndefended,
+  botSignaturePre,
+} from '../../src/engine/bots/missions.ts';
+import { botCastPlan } from '../../src/engine/bots/spellcraft.ts';
 import { playerView } from '../../src/engine/sight/what-each-realm-may-see-of-the-world.ts';
 import { upgradeGameState } from '../../src/engine/saves/upgrade-a-saved-game-and-check-it.ts';
 
@@ -62,16 +76,45 @@ describe("the bots' province checks read the world as the last turn ended", () =
     expect(botMapAsKnown(G, 0)[beside.id]?.owner, 'the holder on its map').toBeNull();
   });
 
-  test('a province beside only a hero of its own: the holder and the land as they stand (B-17cb, P1-23i)', () => {
-    const { b, G, farOff, outer } = stage();
+  test('a province beside only a hero of its own: the holder and wealth as its memory last saw them (B-17cb), the land as it stands (P1-23i)', () => {
+    const { b, G, farOff, outer, me } = stage();
     b.hero({ player: 0, at: farOff });
-    keepTheWorldTheComputerRealmsPlanFrom(G, playerView);
+    outer.tax = 6;
     b.own(outer, 2);
+    // its memory of the province beside: last seen on turn 8, held by realm 1 and poorer
+    me['_provMemory'] = { [String(outer.id)]: { turn: 8, terrain: 'plain', owner: 1, tax: 3, armyTypes: ['Archers'] } };
+    keepTheWorldTheComputerRealmsPlanFrom(G, playerView);
     outer.terrain = 'forest';
     const belief = botBelief(G, 0, G.world.provinces[outer.id]);
-    expect(belief?.owner, 'the holder, read as it stands').toBe(2);
+    expect(belief?.owner, 'the holder, as last seen').toBe(1);
+    expect(belief?.tax, 'the wealth, as last seen').toBe(3);
+    expect(belief?.armyTypes, 'the levies, as last seen').toEqual(['Archers']);
     expect(belief?.terrain, 'the land, read as it stands').toBe('forest');
-    expect(botMapAsKnown(G, 0)[outer.id], 'its map').toEqual({ terrain: 'forest', owner: 2 });
+    expect(botMapAsKnown(G, 0)[outer.id], 'its map').toEqual({ terrain: 'forest', owner: 1 });
+  });
+
+  test('a province beside only a hero of its own, never seen before: no holder on its map (B-17cb)', () => {
+    const { b, G, farOff, outer } = stage();
+    b.hero({ player: 0, at: farOff });
+    b.own(outer, 2);
+    keepTheWorldTheComputerRealmsPlanFrom(G, playerView);
+    expect(botMapAsKnown(G, 0)[outer.id]?.owner, 'no holder its report gives').toBeUndefined();
+  });
+
+  test('a province it has visited: its holder and wealth as the view gives them now, not as its memory last saw them (B-17cd)', () => {
+    const { b, G, farOff, me } = stage();
+    farOff['visitedBy'] = [0];
+    farOff.tax = 3;
+    b.own(farOff, 1); // held by realm 1 as the last turn ended
+    me['_provMemory'] = { [String(farOff.id)]: { turn: 8, terrain: 'plain', owner: null, tax: 1, armyTypes: [] } };
+    keepTheWorldTheComputerRealmsPlanFrom(G, playerView);
+    const belief = botBelief(G, 0, G.world.provinces[farOff.id]);
+    expect({ owner: belief?.owner, tax: belief?.tax, live: belief?.live }, 'its picture of it').toEqual({
+      owner: 1,
+      tax: 3,
+      live: false,
+    });
+    expect(botMapAsKnown(G, 0)[farOff.id]?.owner, 'its holder on its map').toBe(1);
   });
 
   test('a province it remembers or visited, a feature it discovered and the graves it knows of, as the view gives them', () => {
@@ -101,17 +144,29 @@ describe("the bots' province checks read the world as the last turn ended", () =
     expect(known[0], 'the same record').toBe(G.world.provinces[b.X.id]?.features[1]);
   });
 
-  test('a feature its view lists but it never discovered: explored to the full, or a ritual site of its own land', () => {
+  test('a feature its view lists but it never discovered: explored to the full, or a ritual site of its own land (B-17cd)', () => {
     const { b, G } = stage();
     const explored = { name: 'A Mapped Cave', cleared: false, discoveredBy: [] as number[] };
     const rite = { name: 'A Standing Stone', cleared: false, ritualSite: true, discoveredBy: [] as number[] };
     b.X['features'] = [explored, rite];
     b.X['exploredBy'] = { '0': 100 };
+    const hero = b.hero({ player: 0, at: b.X });
     keepTheWorldTheComputerRealmsPlanFrom(G, playerView);
-    expect(botKnownFeatures(G, 0, G.world.provinces[b.X.id]), 'neither, until it discovers them').toEqual([]);
+    expect(botKnownFeatures(G, 0, G.world.provinces[b.X.id]), 'both, as its report lists them').toEqual([
+      explored,
+      rite,
+    ]);
+    const him = b.must(
+      G.characters.find((c) => c.id === hero.id),
+      'its hero',
+    );
+    expect(
+      botLairCandidates(G, 0, him, 4).map((x) => x.f.name),
+      'the cave its exploring revealed, a lair to clear',
+    ).toEqual(['A Mapped Cave']);
   });
 
-  test("a visited province's guess at its defence: the holder as the view shows it (KD-625's guard count aside)", () => {
+  test("a visited province's guess at its defence: the holder as the view shows it", () => {
     const { b, G, farOff, me } = stage();
     farOff.tax = 1; // a poor province: the band guesses one or two units, not seven
     farOff.neutralDefenders = Array.from({ length: 7 }, (_, k) => ({
@@ -129,5 +184,108 @@ describe("the bots' province checks read the world as the last turn ended", () =
     expect(botGuessDefence(G, 0, G.world.provinces[farOff.id]), 'the guess, from the wealth band still').toBe(before);
     farOff.neutralDefenders = [];
     expect(botGuessDefence(G, 0, G.world.provinces[farOff.id]), 'the guess, which counts no defenders').toBe(before);
+  });
+
+  test("a visited province's guard: its own defenders, not an armed wanderer standing there (B-17bx)", () => {
+    const { b, G, farOff, me } = stage();
+    farOff.tax = 1;
+    farOff.neutralDefenders = Array.from({ length: 2 }, (_, k) => ({
+      type: 'Men-at-Arms',
+      quality: 'Regular',
+      race: 'Human',
+      unitName: `Fenmoor Watch ${String(k)}`,
+    }));
+    farOff['visitedBy'] = [0];
+    me['_provMemory'] = { [String(farOff.id)]: { turn: 8, terrain: 'plain', owner: null, tax: 1, armyTypes: [] } };
+    const deserter = b.hero({ player: null, at: farOff, troops: 4 }); // a hero of no realm, not the guard
+    keepTheWorldTheComputerRealmsPlanFrom(G, playerView);
+    const withHim = botGuessDefence(G, 0, G.world.provinces[farOff.id]);
+    farOff.characters = farOff.characters.filter((id) => id !== deserter.id);
+    expect(withHim, 'the deserter: not counted').toBe(botGuessDefence(G, 0, G.world.provinces[farOff.id]));
+  });
+
+  test("a province only spied, never held nor visited: no guard shown, so an infiltrator's check reads none (B-17bx)", () => {
+    const { G, farOff: spied, me } = stage();
+    me['_spiedProvincesThisTurn'] = [spied.id]; // its spies saw it in the turn just ended
+    spied.neutralDefenders = [{ type: 'Men-at-Arms', quality: 'Regular', race: 'Human', unitName: 'Ashford Watch' }];
+    spied['npcArmies'] = 1;
+    keepTheWorldTheComputerRealmsPlanFrom(G, playerView);
+    expect(botProvUndefended(G, G.world.provinces[spied.id], 0), 'its defenders: not in the report').toBe(true);
+  });
+
+  test("a guard's chieftain where it doesn't hold the province: the assumed profile, not his Tactical (B-17bx)", () => {
+    const { b, G, farOff } = stage();
+    farOff['visitedBy'] = [0];
+    const chieftain = b.hero({ player: null, at: farOff, troops: 3, skills: { tactical: 5 } });
+    chieftain['_isNeutralGuard'] = true;
+    keepTheWorldTheComputerRealmsPlanFrom(G, playerView);
+    const asSaved = b.must(
+      G.characters.find((c) => c.id === chieftain.id),
+      'the chieftain',
+    );
+    const weighed = () => botBattleForce(G, asSaved, asSaved.armies, 'plain', { defending: true, viewerPi: 0 });
+    const withHisTactical = weighed();
+    asSaved.skills = { tactical: 0 };
+    expect(withHisTactical, 'his Tactical 5: not read').toBe(weighed());
+  });
+
+  test('graves in sight but not in its grave lore: no Skeletal Armies, no Harvest the Field; with the lore, both (B-17bz)', () => {
+    const { b, G, me } = stage();
+    me['alignment'] = 'Undead';
+    const king = b.hero({ player: 0, at: b.X, king: true, skills: { necromancy: 1 } });
+    b.X['battleGraves'] = [{ type: 'Men-at-Arms', quality: 'Regular', race: 'Human', unitName: 'A fallen company' }];
+    const theLedger = () => ({
+      budget: 50,
+      upkeep: 0,
+      upkeepCap: 40,
+      income: 0,
+      warFooting: false,
+      recruitedByProv: {},
+    });
+    const asked = () => {
+      const k = b.must(
+        G.characters.find((c) => c.id === king.id),
+        'the king',
+      );
+      const here = G.world.provinces[b.X.id];
+      return {
+        cast: botCastPlan(G, 0, k, here, null).some((o) => o.desc === 'Cast Skeletal Armies'),
+        harvest: botSignaturePre(G, 0, k, here, theLedger())?.action ?? null,
+      };
+    };
+    keepTheWorldTheComputerRealmsPlanFrom(G, playerView);
+    expect(asked(), 'no lore: the graves in sight are not read').toEqual({ cast: false, harvest: null });
+    me['_graveIntel'] = { [String(b.X.id)]: { turn: 9, detail: null, detailTurn: null, detailPartial: false } };
+    G.turn = 11; // a new turn, so the world is kept afresh with the lore in it
+    keepTheWorldTheComputerRealmsPlanFrom(G, playerView);
+    expect(asked(), 'its lore of them').toEqual({ cast: true, harvest: 'harvest_field' });
+  });
+
+  test("an infiltrator's choice: graves as its lore counted them, not as they lie in sight now (B-17bz)", () => {
+    const { b, G, me } = stage();
+    const necromancer = b.hero({ player: 0, at: b.X, skills: { necromancy: 2 } });
+    const [few, many] = [b.must(b.ring1[0], 'a province beside'), b.must(b.ring1[1], 'another province beside')];
+    for (const p of [few, many]) {
+      b.own(p, null);
+      p.tax = 2;
+    }
+    const aFallenCompany = { type: 'Men-at-Arms', quality: 'Regular', race: 'Human', unitName: 'A fallen company' };
+    few['battleGraves'] = Array.from({ length: 6 }, () => aFallenCompany); // dug since its lore counted one
+    me['_spiedProvincesThisTurn'] = [few.id, many.id];
+    const theLore = (n: number) => ({
+      turn: 9,
+      detail: [{ k: 'Regular Men-at-Arms', n }],
+      detailTurn: 9,
+      detailPartial: false,
+    });
+    me['_graveIntel'] = { [String(few.id)]: theLore(1), [String(many.id)]: theLore(4) };
+    keepTheWorldTheComputerRealmsPlanFrom(G, playerView);
+    const k = b.must(
+      G.characters.find((c) => c.id === necromancer.id),
+      'the necromancer',
+    );
+    expect(botInfiltrateTarget(G, 0, k, 'necromancy', 4)?.P.id, 'the province its lore counts more dead in').toBe(
+      many.id,
+    );
   });
 });

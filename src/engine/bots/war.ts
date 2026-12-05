@@ -25,6 +25,7 @@ import {
   botVisibleCharsIn,
   botMapAsKnown,
   theCompaniesOfAHostAsTheRealmSeesThem,
+  botTheCapitalOfAsItsMapShows,
 } from './intel.ts';
 import { botCanBeatGuardian, botFillOrders, botPathLenAny } from './spellcraft.ts';
 import { THE_WEIGHTS_OF_THE_SEAT_IN_PLAY } from './the-weights-each-bot-realms-seat-plays-read-live-the-newest-when-no-seat-is-set.ts';
@@ -236,12 +237,13 @@ export function noteRealmBattle(
   H._battleNews = kept;
   kept.push({ t, p: provId, a: atk, d: def, w: won ? 1 : 0, al: Number(atkLost) || 0, dl: Number(defLost) || 0 });
 }
-// News of a battle reaches realm pi if it fought in it, or it can see the field (R-043, B-17k3: an ally's battle out
-// of its sight is not its news).
-// It stays on the bots' own battle notes (B-17bk): the view keeps no battles heard of in turns past (B-17cc, KD-591).
-export function botHeardBattle(G: GameState, pi: number, x: ABattlesNews) {
-  if (x.a === pi || x.d === pi) return true;
-  return x.p != null && botSees(G, pi, x.p);
+// News of a battle reaches realm pi only if it fought in it, attacking or defending (B-17cc, R-043). Its report tells
+// a battle's lines to those who fought it; a realm that only watched one reads it through a line alone (a spy's
+// lingering sight, its Clairvoyance), and R-043 counts what a line alone showed as unseen. Whether the realm sees the
+// field now says nothing of what it read then: an ally's battle, or one between two rivals beside its land, is not its
+// news. The bots' own battle notes (B-17bk) keep a battle it fought for the turns the world keeps the news.
+export function botHeardBattle(pi: number, x: ABattlesNews) {
+  return x.a === pi || x.d === pi;
 }
 export function botOwnPower(G: GameState, pi: number) {
   let field = 0,
@@ -417,11 +419,11 @@ export function botWarAssess(
     (x): x is ABattlesNews =>
       !!x &&
       turn - x.t <= theBarAndPrize.theMostTurnsAgoABattleLostByARivalCountsAsAnOpportunity &&
-      botHeardBattle(G, pi, x),
+      botHeardBattle(pi, x),
   );
   if (news.some((x) => (x.a === j && !x.w) || (x.d === j && x.w))) opp.push('lost a battle');
-  // the rival's capital, read on the world: its report shows a capital it sees, as last seen (B-17cb, KD-618)
-  const home = pls[j]?.homeProvinceId,
+  // the rival's capital as the realm's map shows its crown, seen now or as last seen (B-17cb, R-043)
+  const home = botTheCapitalOfAsItsMapShows(G, pi, j),
     H = home != null ? G.world.provinces[home] : null;
   if (H && botKnows(G, pi, H.id)) {
     const I = botEnemyIntel(G, pi);
@@ -594,6 +596,7 @@ export function botPlanAssaults(G: GameState, pi: number, chars: readonly Charac
         X,
         list,
         def,
+        // the live tax, where the province is beside only a hero of its own: B-17cb reads it as last seen
         score: (X.tax || 0) * theAssaults.theWorthOfAPointOfTaxInRankingATargetForACombinedAssault - def,
       };
     })

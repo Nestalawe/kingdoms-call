@@ -21,6 +21,7 @@ import {
   botVisibleCharsIn,
   botMapAsKnown,
   theCompaniesOfAHostAsTheRealmSeesThem,
+  botTheHolderAsItsMapShows,
 } from './intel.ts';
 import {
   BOT_P1,
@@ -266,10 +267,11 @@ export function botSafeStep(G: GameState, pi: number, P: Province, awayFrom: Pro
   for (let i = 0; i < 6; i++) {
     const N = botNeighbourProv(G, P, i);
     if (!N || N.terrain === 'sea' || theFloodOn(N)) continue;
-    // its own land from its view where the turn kept the world (B-17bn); an ally's holding stays on the saved game, as
-    // the view gives a holder beside only its own hero from memory (B-17cb)
+    // its own land from its view where the turn kept the world (B-17bn); an ally's holding as its map shows it (its view,
+    // else as last seen: B-17cb)
+    const holder = botTheHolderAsItsMapShows(G, pi, N);
     const own = whetherTheRealmHoldsTheProvinceAsItsViewShows(G, pi, N),
-      ally = N.owner != null && botRelationRaw(G, pi, N.owner) === THE_STATES_TWO_REALMS_STAND_IN.allied;
+      ally = holder != null && botRelationRaw(G, pi, holder) === THE_STATES_TWO_REALMS_STAND_IN.allied;
     if (!own && !ally) continue;
     if (botEnemyHostsIn(G, pi, N).length) continue;
     let near = 0;
@@ -280,6 +282,7 @@ export function botSafeStep(G: GameState, pi: number, P: Province, awayFrom: Pro
     const sc =
       (own ? theSteps.theWorthOfAnOwnProvinceAsASafeStep : 0) +
       (N.id === botHomeId(G, pi) ? theSteps.theWorthOfTheHomeProvinceAsASafeStep : 0) +
+      // the live tax, where the step is beside only a hero of its own: B-17cb reads it as last seen
       (N.tax || 0) -
       near * theSteps.theWorthLostForEachNeighbourWithAnEnemyHostAsASafeStep +
       (awayFrom
@@ -363,7 +366,8 @@ export function runBotPhaseOne(G: GameState, botIdxSet: ReadonlySet<number> | nu
         botVisibleCharsIn(G, pi, P).forEach((x) => {
           if (x.player === pi) mineStr += botBattleForce(G, x, null, P.terrain, {});
         });
-        // a rival's holding stays on the saved game (B-17cb)
+        // the holder of the province its own hero stands in, in sight: on the saved game until each bots' file reads the
+        // input (B-17cg to B-17cj)
         const onEnemy =
             P.owner != null &&
             P.owner !== pi &&
@@ -728,8 +732,9 @@ export function runBotPhaseOne(G: GameState, botIdxSet: ReadonlySet<number> | nu
       .forEach((g) => {
         attacksOf(g).forEach(({ N }) => {
           if (N.terrain === 'sea' || theFloodOn(N) || pins.has(N.id)) return;
-          // another's holding stays on the saved game (B-17cb)
-          const enemyThere = (N.owner != null && N.owner !== pi) || botEnemyHostsIn(G, pi, N).length;
+          // another's holding as its map shows the holder, seen now or as last seen (B-17cb)
+          const holder = botTheHolderAsItsMapShows(G, pi, N);
+          const enemyThere = (holder != null && holder !== pi) || botEnemyHostsIn(G, pi, N).length;
           if (!enemyThere) return;
           const softeners: readonly (readonly ['illusory' | 'necromancy', string])[] = [
             ['illusory', theNameOfTheSpell('illusory-terrain')],
@@ -1041,6 +1046,7 @@ export function runBotPhaseOne(G: GameState, botIdxSet: ReadonlySet<number> | nu
             if (holder != null && botRelationRaw(G, pi, holder) !== THE_STATES_TWO_REALMS_STAND_IN.atWar) continue;
             const d = botTargetDefence(G, pi, N) + botEnemyChars(G, N, pi).force * BOT_DEF_BONUS;
             const sc =
+              // the live tax, where the target is beside only a hero of its own: B-17cb reads it as last seen
               (N.tax || 0) * theSteps.theWorthOfEachPointOfTaxInChoosingASecondFrontsTarget +
               (holder != null ? theSteps.theWorthOfAProvinceSomeRealmHoldsInChoosingASecondFrontsTarget : 0) -
               d / theSteps.theNumberByWhichADefenceIsDividedInChoosingASecondFrontsTarget;

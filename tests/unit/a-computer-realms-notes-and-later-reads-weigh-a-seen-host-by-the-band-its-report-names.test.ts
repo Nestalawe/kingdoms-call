@@ -3,7 +3,7 @@
 // band's reckoning (theCompaniesOfAHostAsTheRealmSeesThem, B-17bu), never his companies as the world holds them. The
 // reads: botUpdateIntel's note (its count and strength, which botRivalPower, botRememberedHostAt, the spies and the
 // mages read back), botMaxEnemyStack, botRivalPower, botRaidTarget, botHomeThreat and the hosts beside a target that
-// ride to its defence. Each case stands a rival host in sight of three Green companies, then of five Elite: the report
+// ride to its defence. An ally's host beside a target is counted the same way (botAllyNear, B-17cp). Each case stands a rival host in sight of three Green companies, then of five Elite: the report
 // names the same band for both, so each read gives the same answer; one that differs still counts his companies.
 // Level 1 (unit): the reads called directly on the engine's modules, on the middle of a bot world
 // (tests/lib/the-middle-of-a-bot-world-on-the-engines-modules.ts). Not lower: they read a whole world and the realm's
@@ -19,6 +19,12 @@ import {
   botScanTargets,
 } from '../../src/engine/bots/specialists.ts';
 import { botBattleForce, botTuning } from '../../src/engine/bots/intel.ts';
+import { botAllyNear } from '../../src/engine/bots/missions.ts';
+import {
+  THE_NEWEST_WEIGHTS_OF_THE_BOTS,
+  whileTheseSeatsArePlayed,
+  whileThisRealmsSeatPlays,
+} from '../../src/engine/bots/the-weights-each-bot-realms-seat-plays-read-live-the-newest-when-no-seat-is-set.ts';
 import { keepTheWorldTheComputerRealmsPlanFrom } from '../../src/engine/bots/the-world-a-computer-realm-plans-from-kept-as-the-last-turn-ended.ts';
 import { playerView } from '../../src/engine/sight/what-each-realm-may-see-of-the-world.ts';
 import { upgradeGameState } from '../../src/engine/saves/upgrade-a-saved-game-and-check-it.ts';
@@ -187,6 +193,10 @@ describe("a computer realm's notes and later reads weigh a seen host by the band
         const N = board.must(board.ring1[0], 'a province beside the middle');
         board.own(N, 1);
         target = N.id;
+        // beside only a hero of its own: its holder as its hero last saw it, the memory a turn writes (B-17cb)
+        board.must(board.G.players[0], 'realm 0')['_provMemory'] = {
+          [String(N.id)]: { turn: 11, terrain: 'plain', owner: 1, tax: 1, armyTypes: [] },
+        };
       });
       return botHostsBesideATargetThatRideToItsDefence(
         G,
@@ -199,5 +209,55 @@ describe("a computer realm's notes and later reads weigh a seen host by the band
     expect(small?.units).toBe(4);
     expect(small?.force).toBeGreaterThan(0);
     expect(large).toEqual(small);
+  });
+
+  // The newest weights ask an allied host of three companies, where the band of one to two and the band of three to five
+  // give the same answer as his true count; a seat asking four tells the band's reckoning from his companies.
+  /** Whether realm 0 reads an allied front at the middle, playing a seat whose allied host must lead `least`. */
+  const anAlliedFrontAskingOf = (least: number, G: GameState, at: number) => {
+    const newest = THE_NEWEST_WEIGHTS_OF_THE_BOTS.weights;
+    const seat = {
+      ...THE_NEWEST_WEIGHTS_OF_THE_BOTS,
+      weights: {
+        ...newest,
+        missionsAlliesAndLairs: {
+          ...newest.missionsAlliesAndLairs,
+          theUnitsAnAlliedHostMustLeadToCountAsAnAlliedFront: least,
+        },
+      },
+    };
+    return whileTheseSeatsArePlayed(new Map([[0, seat]]), () =>
+      whileThisRealmsSeatPlays(0, () => botAllyNear(G, 0, G.world.provinces[at])),
+    );
+  };
+  /** Realm 2's host (an ally of realm 0, met) of `troops` companies of `quality` in the middle, which realm 2 holds,
+   *  with realm 0's unarmed hero there (its eyes), the world kept as the last turn ended. */
+  const anAlliedHostInSight = (troops: number, quality: string, itsOwnLand = false) => {
+    const b = aBotBoard(SEED);
+    b.G.turn = 12;
+    b.own(b.X, itsOwnLand ? 0 : 2);
+    b.hero({ player: 0, at: b.X });
+    const ally = b.hero({ player: 2, at: b.X, troops });
+    ally.armies = ally.armies.map((a) => ({ ...a, quality }));
+    b.must(b.G.players[0], 'realm 0')['_encountered'] = [1, 2];
+    const G: GameState = b.state();
+    upgradeGameState(G);
+    keepTheWorldTheComputerRealmsPlanFrom(G, playerView);
+    return { G, at: b.X.id };
+  };
+
+  test("botAllyNear counts an ally's host by the band its report names", () => {
+    expect(
+      forBothHosts((troops, quality) => {
+        const { G, at } = anAlliedHostInSight(troops, quality);
+        return anAlliedFrontAskingOf(4, G, at);
+      }),
+      'three companies and five, a modest band alike, reckoned at four',
+    ).toEqual([true, true]);
+  });
+
+  test("botAllyNear counts an ally's host on its own land by his number: there the report shows how many he leads", () => {
+    const { G, at } = anAlliedHostInSight(3, 'Green', true);
+    expect(anAlliedFrontAskingOf(4, G, at), 'three companies, counted').toBe(false);
   });
 });

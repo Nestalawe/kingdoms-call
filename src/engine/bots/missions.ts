@@ -1,3 +1,4 @@
+import { theLevelTheBotsReadAHerosFameAs } from '../rules-on-plain-values/skills-in-order-and-a-heros-fame-in-words.ts';
 import { invisibilityWouldHideTheHeroNow } from '../rules-on-plain-values/whether-a-heros-invisibility-hides-him-now.ts';
 import {
   theViewAComputerRealmPlansFrom,
@@ -43,6 +44,7 @@ import {
   botBelief,
   botBelievedOwner,
   botKnows,
+  botKnownFeaturesAndTheirPlaces,
   botKnowsGraves,
   botMapAsKnown,
   botMarginFor,
@@ -55,6 +57,12 @@ import {
   botTargetDefence,
   botTurnCache,
   botVisibleCharsIn,
+  botTheGuardsTheReportCounts,
+  botIntel,
+  botTheGravesTheLoreCounted,
+  botKnowsOfGravesHere,
+  theCompaniesOfAHostAsTheRealmSeesThem,
+  botTheRaceOfAProvinceAsItsMapShows,
 } from './intel.ts';
 import { getSeaCapability } from '../units/movement-pools.ts';
 import {
@@ -327,9 +335,15 @@ export function botProvUndefended(G: GameState, prov: Province | null | undefine
     return !!b && (b.tax || 0) < theInfiltration.theTaxBelowWhichUnownedGroundCountsAsEmpty && b.owner == null; // only poor, unowned ground is ASSUMED empty
   }
   // a province in sight: its garrison, and whether a hero there leads companies, are in the realm's report, so the view
-  // would agree: not moved in this row; its guards stay on the saved game (B-17bx)
+  // would agree: not moved. B-17bx: its guard as the report counts him, given only where the realm holds the province or
+  // has visited it; where no turn kept the world, its defenders as they stand
   if ((asItsGuardReadsIt(prov.garrisonArmies) ?? []).length > 0) return false;
-  if ((asItsGuardReadsIt(prov.neutralDefenders) ?? []).length > 0 || (asItsGuardReadsIt(prov.npcArmies) ?? 0) > 0)
+  if (theViewAComputerRealmPlansFrom(G, pi)) {
+    if (botTheGuardsTheReportCounts(G, pi, prov) > 0) return false;
+  } else if (
+    (asItsGuardReadsIt(prov.neutralDefenders) ?? []).length > 0 ||
+    (asItsGuardReadsIt(prov.npcArmies) ?? 0) > 0
+  )
     return false;
   return !botVisibleCharsIn(G, pi, prov).some(
     (e) => e.player !== pi && theUnitsWithGapsOf(e).length > 0 && !e._justDefeated,
@@ -344,13 +358,11 @@ export function botInfiltrateTarget(G: GameState, pi: number, c: Character, scho
   // (_graveIntel — filled only by a necromancer standing on the ground or a Control Undead scan), not
   // from prov.battleGraves, so a bot can no longer smell every corpse in the world.
   const gravesKnown = (X: Province) => botKnowsGraves(G, pi, X.id);
-  // the graves of a province in sight stay on the saved game: the view gives none (B-17bz)
+  // B-17bz (R-043): the graves its lore counted there, in sight or not, as the report lists them; where it only sensed
+  // them, the weights' stand-in for a count
   const graveCount = (X: Province) =>
-    botSees(G, pi, X.id)
-      ? (asItsGuardReadsIt(X.battleGraves) ?? []).length
-      : gravesKnown(X)
-        ? theInfiltration.theGravesCountedForAProvinceInPlaceOfAnExactCount
-        : 0;
+    botTheGravesTheLoreCounted(G, pi, X.id) ??
+    (gravesKnown(X) ? theInfiltration.theGravesCountedForAProvinceInPlaceOfAnExactCount : 0);
   let best: { readonly P: Province; readonly d: number; readonly sc: number } | null = null;
   for (const X of theProvincesOf(G)) {
     if (!X || X.terrain === 'sea') continue;
@@ -454,6 +466,50 @@ export function botConsecrateTarget(G: GameState, pi: number, c: Character, maxD
   }
   return best;
 }
+/** A wanderer the Broker may hire: the hero, his wage to the realm (null: he won't serve it), and the worth of his skills
+ *  as the realm knows them. */
+interface AWandererTheBrokerMayHire {
+  readonly h: Character;
+  readonly w: number | null;
+  readonly shown: number;
+}
+/** B-17by (R-043, R-190): the wanderers realm `pi`'s Broker may choose from, away from king `c`'s province (a plain
+ *  Hire takes those). The Broker reaches any province the realm holds or has visited; it chooses among those its view
+ *  lists for hire there (the portal's list: those it could see as the last turn ended), each by what the list shows:
+ *  his best skill's fame band (read as its middle) and his wage. Where no turn kept the world, every living wanderer in reach, by the sum of his
+ *  skills, as before. */
+function theWanderersTheBrokerMayChooseFrom(G: GameState, pi: number, c: Character): AWandererTheBrokerMayHire[] {
+  const pl = theRealmsOf(G)[pi];
+  if (!pl) return [];
+  const view = theViewAComputerRealmPlansFrom(G, pi);
+  if (view) {
+    const I = botIntel(G, pi);
+    return view.provinces.flatMap((X) =>
+      X.id === c.location || !(I.visited.has(X.id) || itHolds(G, pi, X))
+        ? []
+        : X.wanderersItCouldHire.flatMap((offer) => {
+            const h = theCharactersOf(G).find((x) => x?.id === offer.id);
+            // his best skill as the list tells it, a fame band, read as the band's middle (B-17bx)
+            const shown = offer.topSkill ? theLevelTheBotsReadAHerosFameAs(offer.topSkill.level) : 0;
+            return h ? [{ h, w: offer.hireWage, shown }] : [];
+          }),
+    );
+  }
+  return theCharactersOf(G).flatMap((h) => {
+    if (!(h?.alive && h.player === null && !h._isNeutralGuard && !h._justDefeated)) return [];
+    if (h.location === c.location) return []; // a plain Hire does that
+    const X = G.world.provinces[h.location];
+    if (!X || !(X.owner === pi || (asItsGuardReadsIt(X.visitedBy) ?? []).includes(pi))) return []; // the engine's own Broker visibility
+    const itsSkills: Character['skills'] = asItsGuardReadsIt(h.skills) ?? {};
+    return [
+      {
+        h,
+        w: heroHireWage(pl.alignment, h.alignment, doARealmsDiscoveriesWaiveTheHiringBan(pl), h),
+        shown: Object.values(itsSkills).reduce((a: number, b) => a + (Number(b) || 0), 0),
+      },
+    ];
+  });
+}
 export function botSignaturePre(
   G: GameState,
   pi: number,
@@ -509,9 +565,8 @@ export function botSignaturePre(
   // Druidic and Evil: no signature order since 2026-10-12 (Toby item 22: Awaken the Wild and Call from the Pit removed).
   if (aRealmOfThisCreedMayGiveTheAlignmentOrder(THE_ALIGNMENT_ORDERS['harvest-the-field'], pl.alignment)) {
     // HARVEST THE FIELD: raise a grave at the corpse-carters' price (a necromancer keeps it)
-    // the graves where he stands stay on the saved game: the view gives none (B-17bz)
-    if ((Number(sk.necromancy) || 0) < 1 || !botSees(G, pi, P.id) || !(asItsGuardReadsIt(P.battleGraves) ?? []).length)
-      return null;
+    // B-17bz (R-043): graves where he stands only as the realm's grave lore knows them, as the report does
+    if ((Number(sk.necromancy) || 0) < 1 || !botKnowsOfGravesHere(G, pi, P)) return null;
     const thePrice = theCorpseCartersPriceForARealm(pl); // the order's price: its row's, less Corpse-Carters' cut
     if (L.budget < thePrice) return null;
     L.budget -= thePrice;
@@ -531,19 +586,10 @@ export function botSignaturePre(
     const heroes = theCharactersOf(G).filter((x) => x?.alive && x.player === pi && !x.isKing && !x._isHeir).length;
     if (heroes < botHeroCap(G, pi)) {
       let best: { readonly h: Character; readonly w: number; readonly v: number } | null = null;
-      for (const h of theCharactersOf(G)) {
-        if (!(h?.alive && h.player === null && !h._isNeutralGuard && !h._justDefeated && !hired.has(h.id))) continue;
-        if (h.location === c.location) continue; // a plain Hire does that
-        const X = G.world.provinces[h.location];
-        // the Broker's hire stays on the saved game: wanderers out of sight, and their whole skills (B-17by)
-        if (!X || !(X.owner === pi || (asItsGuardReadsIt(X.visitedBy) ?? []).includes(pi))) continue; // the engine's own Broker visibility
-        const w = heroHireWage(pl.alignment, h.alignment, doARealmsDiscoveriesWaiveTheHiringBan(pl), h);
+      for (const { h, w, shown } of theWanderersTheBrokerMayChooseFrom(G, pi, c)) {
+        if (hired.has(h.id)) continue;
         if (w == null || L.budget < w) continue;
-        const itsSkills: Character['skills'] = asItsGuardReadsIt(h.skills) ?? {};
-        const v =
-          Object.values(itsSkills).reduce((a: number, b) => a + (Number(b) || 0), 0) -
-          w +
-          botHireBias(G, pi, h) * theSignatureOrders.theWorthOfEachPointOfHireBiasToABrokersHire;
+        const v = shown - w + botHireBias(G, pi, h) * theSignatureOrders.theWorthOfEachPointOfHireBiasToABrokersHire;
         if (!best || v > best.v) best = { h, w, v };
       }
       if (best) {
@@ -878,7 +924,9 @@ export const BOT_ROLE_ITEM_PRIMARY = {
   thief: new Set(['thief']),
 };
 // ALLIED FRONT (review R7): a target within two hexes of an allied realm's field host is worth more — two
-// crowns pressing one border beat two crowns pressing two. Only hosts the bot can see.
+// crowns pressing one border beat two crowns pressing two. Only hosts the bot can see, each counted as its report
+// shows him, as a rival's host is (theCompaniesOfAHostAsTheRealmSeesThem: the band's reckoning where it names only
+// the band, B-17cp).
 export function botAllyNear(G: GameState, pi: number, X: Province | null | undefined) {
   if (!X) return false;
   return theCharactersOf(G).some((e) => {
@@ -886,7 +934,8 @@ export function botAllyNear(G: GameState, pi: number, X: Province | null | undef
       e?.alive &&
       e.player != null &&
       e.player !== pi &&
-      theUnitsWithGapsOf(e).length >= theAlliesAndLairs.theUnitsAnAlliedHostMustLeadToCountAsAnAlliedFront &&
+      theCompaniesOfAHostAsTheRealmSeesThem(G, pi, e).length >=
+        theAlliesAndLairs.theUnitsAnAlliedHostMustLeadToCountAsAnAlliedFront &&
       botRelationRaw(G, pi, e.player) === THE_STATES_TWO_REALMS_STAND_IN.allied &&
       botSeesChar(G, pi, e)
     ))
@@ -961,11 +1010,10 @@ export function botLairCandidates(G: GameState, pi: number, c: Character, maxD: 
     if (!X || X.terrain === 'sea' || !botKnows(G, pi, X.id)) return;
     const bo = botBelievedOwner(G, pi, X);
     if (bo != null && bo !== pi && botRelationRaw(G, pi, bo) !== THE_STATES_TWO_REALMS_STAND_IN.allied) return;
-    // the land type stays on the saved game (P1-23i); a lair it has found, and whether it is cleared, the view agrees
-    // on: not moved in this row, as the view's list also holds what exploring revealed (B-17cd)
-    const features: readonly (ProvinceFeature | null | undefined)[] = asItsGuardReadsIt(X.features) ?? [];
-    features.forEach((f, li) => {
-      if (!f || f.cleared || f.ritualSite || !featDiscovered(f, pi)) return;
+    // the land type stays on the saved game (P1-23i); the lairs its map shows, found or revealed by its exploring, as
+    // its view lists them (B-17cd)
+    botKnownFeaturesAndTheirPlaces(G, pi, X).forEach(({ f, li }) => {
+      if (f.cleared || f.ritualSite) return;
       const d = X.id === from.id ? 0 : botPathLen(G, pi, from, X.id, true);
       if (d == null || d > maxD) return;
       const grade = (f.monster?.power ?? '') || (f.tier ?? '');
@@ -1415,14 +1463,16 @@ export function botSeaStrike(
       rv = false;
     if (terrain === 'sea') {
       if (onTheMap.owner === null) {
-        // the guards as the report shows them (B-17bu), the sea's beasts by race (B-17ce), its live tax (B-17cb)
+        // the guards as the report shows them (B-17bu), its live tax (B-17cb); the sea's beasts by the race its map
+        // shows (B-17ce)
         const tStr = botTargetDefence(G, pi, N);
         if (tStr > 0 && strIn('sea') < tStr * margin) return;
+        const itsRace = botTheRaceOfAProvinceAsItsMapShows(G, pi, N);
         const kind = KC_THE_POOR_SEAS_BEASTS_DEALT_TURN_ABOUT_WITH_THEIR_RACE_TAGS.some(
-          (beast) => beast.raceTag === N.race,
+          (beast) => beast.raceTag === itsRace,
         )
           ? 'whale'
-          : isTheRaceOneOfTheWildsSubRaces(N.race)
+          : isTheRaceOneOfTheWildsSubRaces(itsRace)
             ? 'primal'
             : 'open'; // poor waters (whale or shark) score alike
         sc =
@@ -1801,15 +1851,16 @@ export function botDuelStance(G: GameState, pi: number, c: Character, duelSim: A
     const r = I.generals[e.id];
     // R-043 (B-17k1): a general in sight by his host; one out of it by the realm's note (a host then, no word of his death)
     // who is in sight comes from its view (B-17cn); a seen general's host, realm and place the view agrees on: not moved
-    // in this row; a noted general's live realm stays on the saved game (B-17cb); his skills and items (B-17bw)
+    // in this row; a noted general's realm as its note gives it, as last seen (B-17cb); his skills and items (B-17bw)
     const aGeneralAsTheRealmKnowsHim = seen
       ? theUnitsWithGapsOf(e).length > 0
       : r != null && r.units > 0 && !theRealmHasWordThatTheHeroFell(G, pi, e.id);
+    const hisRealm = seen ? e.player : r?.player;
     if (!(
       aGeneralAsTheRealmKnowsHim &&
-      e.player != null &&
-      e.player !== pi &&
-      botRelationRaw(G, pi, e.player) === THE_STATES_TWO_REALMS_STAND_IN.atWar
+      hisRealm != null &&
+      hisRealm !== pi &&
+      botRelationRaw(G, pi, hisRealm) === THE_STATES_TWO_REALMS_STAND_IN.atWar
     ))
       continue;
     const loc = seen

@@ -58,8 +58,10 @@ import {
   botBelief,
   botBattleForce,
   botKnownSkills,
+  theItemsTheBotsKnowARivalsHeroCarries,
   BOT_ASSUMED_SKILLS,
   botMapAsKnown,
+  botTheHolderWithItsOwnLandAsItsViewListsIt,
   theCompaniesOfAHostAsTheRealmSeesThem,
 } from './intel.ts';
 import { BOT_SPECIALIST_SKILLS } from './specialist-skills.ts';
@@ -126,18 +128,14 @@ export function botIsBotPlayer(
   const p = (G.players ?? [])[j];
   return !!(p && ((p._isBot ?? false) || p.isBot));
 }
-// Land a column may march through freely: our own, or an ally's (free passage), as the realm's map shows it (R-043):
-// land it has never seen is not passable.
+// Land a column may march through freely: our own, as the realm's view lists its own provinces, or an ally's (free
+// passage) as the realm's map shows it (R-043, B-17co): land it has never seen is not passable.
 export function botPassable(G: GameState, pi: number | null, N: Province | null | undefined) {
   if (!N) return false;
   const k = pi == null ? N : botMapAsKnown(G, pi)[N.id];
-  return (
-    !!k &&
-    k.terrain != null &&
-    k.terrain !== 'sea' &&
-    // the holder on the realm's map, which keeps a lost province out of sight as its own (KD-630)
-    (k.owner === pi || (k.owner != null && botRelationRaw(G, pi, k.owner) === THE_STATES_TWO_REALMS_STAND_IN.allied))
-  );
+  if (k?.terrain == null || k.terrain === 'sea') return false;
+  const holder = pi == null ? k.owner : botTheHolderWithItsOwnLandAsItsViewListsIt(G, pi, N.id, k.owner);
+  return holder === pi || (holder != null && botRelationRaw(G, pi, holder) === THE_STATES_TWO_REALMS_STAND_IN.allied);
 }
 export function botHomeId(G: GameState, pi: number) {
   const home = G.players[pi]?.homeProvinceId;
@@ -928,10 +926,14 @@ export function botHeroCap(G: GameState, pi: number) {
 // slayers grow into hunters and are the group-practice partners), so it ships OFF; the hiring preference stays on.
 export const BOT_SLAYER_FIGHTERS_ONLY = false;
 export function botIsFighter(h: Character | null | undefined) {
-  const s = h?.skills ?? {};
+  return theSkillsAreAFightersSkills(h?.skills);
+}
+/** Whether a sheet of skills is a fighter's: Melee or Archery at the level from which a hero counts as one. */
+function theSkillsAreAFightersSkills(skills: Readonly<Partial<Record<string, number>>> | null | undefined) {
+  const s = skills ?? {};
   return (
-    (Number(s.melee) || 0) >= theRecruiting.theMeleeOrArcheryLevelFromWhichAHeroCountsAsAFighter ||
-    (Number(s.archery) || 0) >= theRecruiting.theMeleeOrArcheryLevelFromWhichAHeroCountsAsAFighter
+    (Number(s['melee']) || 0) >= theRecruiting.theMeleeOrArcheryLevelFromWhichAHeroCountsAsAFighter ||
+    (Number(s['archery']) || 0) >= theRecruiting.theMeleeOrArcheryLevelFromWhichAHeroCountsAsAFighter
   );
 }
 export function botNeedsSlayer(G: GameState, pi: number) {
@@ -939,8 +941,10 @@ export function botNeedsSlayer(G: GameState, pi: number) {
     (c) => asItsGuardReadsIt(c) && c.alive && c.player === pi && c._botRole === 'slayer' && botIsFighter(c),
   );
 }
+// B-17bx (R-043): a wanderer counts as a fighter by the skills the realm's view shows of him (his best skill, unless he
+// stands beside a hero of its own or its spies told it more); one it knows nothing of, not.
 export function botHireBias(G: GameState, pi: number, h: Character) {
-  return botIsFighter(h) && botNeedsSlayer(G, pi)
+  return theSkillsAreAFightersSkills(botKnownSkills(G, pi, h)) && botNeedsSlayer(G, pi)
     ? theRecruiting.theWorthOfAFightingWandererToARealmWithNoFightingSlayer
     : 0;
 }
@@ -1643,7 +1647,8 @@ export function botIsEdge(G: GameState, pi: number, prov: Province) {
     const onTheMap = theMap[N.id];
     if (onTheMap?.terrain == null) return true;
     if (onTheMap.terrain === 'sea') continue;
-    const holder = onTheMap.owner; // the realm's map, as botPassable reads it (KD-630)
+    // its own land as its view lists it, any other holder as its map shows it, as botPassable reads it (B-17co)
+    const holder = botTheHolderWithItsOwnLandAsItsViewListsIt(G, pi, N.id, onTheMap.owner);
     if (holder == null || (holder !== pi && botRelationRaw(G, pi, holder) === THE_STATES_TWO_REALMS_STAND_IN.atWar))
       return true;
   }
@@ -1830,18 +1835,20 @@ export function botLiftable(t: string) {
   );
 }
 // A clone of a rival with only what we know of him (for the duel forecast): the skills as spied (else the assumed
-// profile), his items only when spied. B-17i2 (R-043): no report shows a rival hero's hit points, his temper or his
-// fight plan, so the copy is at full health (the bots' assumed figure), of no temper, and fights the automatic plan.
+// profile), and the things the spies' record of him names, not those he carries now (B-17bw: none without a record).
+// B-17i2 (R-043): no report shows a rival hero's hit points, his temper or his fight plan, so the copy is at full health
+// (the bots' assumed figure), of no temper, and fights the automatic plan. Nor a curse or a battle mark on him: a saved
+// hero holds none (the turn's end clears them), so the copy bears none.
 // B-17k1 (R-043): a rival out of sight is where the realm's note last placed him, alive to the realm (his death
 // unseen), and leads no companies in the copy (the note gives only their count and strength, which no duel reads).
 export function botAssumedChar(G: GameState, pi: number, e: Character) {
-  if (e.player === pi || e.player == null) return e; // our own; a wanderer is hired on sight of his skills
+  if (e.player === pi) return e; // our own
+  // B-17bx: a hero of no realm as the view shows him; as he is where no turn kept the world
+  if (e.player == null && !theViewAComputerRealmPlansFrom(G, pi)) return e;
   const k = botKnownSkills(G, pi, e);
   const c = aCopyMadeThroughJson(e);
   c.skills = k ? { ...k } : { ...BOT_ASSUMED_SKILLS };
-  if (!k) {
-    c.items = [];
-  }
+  c.items = theItemsTheBotsKnowARivalsHeroCarries(G, pi, e);
   c.hp = c.maxHp = THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.rivalsSkills.theHitPointsTheBotsAssumeOfARivalsHero;
   c.temper = '';
   delete c.encounterPlan;

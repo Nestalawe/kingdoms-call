@@ -3,7 +3,12 @@
 // Illusory school casts Invisibility only on his way into land that isn't his realm's (botCloakPre), and a hero with
 // no mentor near walks home to train only while home is the realm's own (botTrainOrders). In a mage's work
 // (botMageOrders, cases added by B-17bq): the cloak on the way to hex a rival general, the necromancer's battlefield
-// dead, and the White mage's province to bless and the neighbours he weighs. Each case keeps
+// dead, and the White mage's province to bless and the neighbours he weighs. From B-17ca, a roamer weighs only the
+// features its view lists, and a thief weighs a rival's things only as its spies' record names them and a realm's creed
+// only as its Diplomacy card shows it (none for a realm it never met). From B-17cb, a thief's mark, a grand heist and a
+// spy's sabotage weigh a rival's capital by the crown the realm's map shows, now or as last seen, and a roamer a
+// remembered province's wealth as last seen (a host's march and a distant strike too), and a necromancer walks to graves only on land its map shows unheld. Each
+// case keeps
 // the world as the turn does, then changes who holds the land in the world as it stands, and asks again: an answer
 // that follows the change is a read still on the saved game.
 // Level 1 (unit): the helpers called directly on the engine's modules, on the middle of a bot world
@@ -13,12 +18,18 @@ import { describe, expect, test } from 'vitest';
 import { aBotBoard } from '../lib/the-middle-of-a-bot-world-on-the-engines-modules.ts';
 import {
   botCloakPre,
+  botDistantStrike,
   botMageOrders,
+  botRoamOrders,
   botRoleWork,
+  botScanTargets,
   botScoutTarget,
   botSpecialistRoles,
+  botStealTarget,
+  botThiefOrders,
   botTrainOrders,
 } from '../../src/engine/bots/specialists.ts';
+import { botBattleForce, botTheMapShowsTheCapitalOf, botTuning } from '../../src/engine/bots/intel.ts';
 import { keepTheWorldTheComputerRealmsPlanFrom } from '../../src/engine/bots/the-world-a-computer-realm-plans-from-kept-as-the-last-turn-ended.ts';
 import { playerView } from '../../src/engine/sight/what-each-realm-may-see-of-the-world.ts';
 import { upgradeGameState } from '../../src/engine/saves/upgrade-a-saved-game-and-check-it.ts';
@@ -262,5 +273,373 @@ describe("the specialists' helpers read a computer realm's own land from the wor
       orders.some((o) => o?.action === 'cast_spell' && o.target === 'Invisibility'),
       'Invisibility on the way into land its view shows as not its own',
     ).toBe(true);
+  });
+});
+
+describe("a roamer's and a thief's choices read only what the realm's view shows (B-17ca)", () => {
+  test('a roamer weighs only the features its view lists, not one nobody has found', () => {
+    const b = aBotBoard(SEED);
+    b.G.turn = 12;
+    b.own(b.X, 0);
+    [...b.ring1, ...b.ring2].forEach((p) => {
+      p.tax = 0;
+    });
+    const [first, last] = [...b.ring1]
+      .sort((p, q) => p.id - q.id)
+      .filter((_, i, all) => i === 0 || i === all.length - 1);
+    const a = b.must(first, 'a province beside the middle');
+    const z = b.must(last, 'another province beside the middle');
+    a.tax = 40;
+    z.tax = 40;
+    // a lair in the later one that no realm has found, nor seen by exploring: without it, the earlier wins the tie
+    z['exploredBy'] = {};
+    z['features'] = [
+      { name: 'A Hidden Den', cleared: false, discoveredBy: [], monster: { name: 'Wolf', power: 'Weak' } },
+    ];
+    const him = b.hero({ player: 0, at: b.X, skills: { march: 1 } });
+    const G = keptThen(b);
+    const hero = b.must(
+      G.characters.find((c) => c.id === him.id),
+      'the roamer',
+    );
+    const orders = botRoamOrders(G, 0, hero, []) ?? [];
+    expect(orders[0]?.desc, 'the lair nobody found adds nothing').toContain('Roam to ' + a.name);
+  });
+
+  test("a thief weighs a rival's things only as its spies' record names them: none without one", () => {
+    const b = aBotBoard(SEED);
+    b.G.turn = 12;
+    b.own(b.X, 0);
+    b.must(b.G.players[1], 'realm 1')['homeProvinceId'] = b.must(b.ring2[0], 'a province two away').id;
+    const thief = b.hero({ player: 0, at: b.X, skills: { thief: 2, march: 1 } });
+    const plain = b.hero({ player: 1, at: b.X });
+    const laden = b.hero({ player: 1, at: b.X });
+    laden['items'] = [
+      { id: 7001, name: 'Crown of Command' },
+      { id: 7002, name: 'Stave of the Deep Wood' },
+    ];
+    const G = keptThen(b);
+    const target = botStealTarget(
+      G,
+      0,
+      b.must(
+        G.characters.find((c) => c.id === thief.id),
+        'the thief',
+      ),
+      3,
+    );
+    expect(target?.kind === 'char' ? target.e.id : null, 'the first of two alike, not the one carrying more').toBe(
+      plain.id,
+    );
+  });
+
+  test("a thief weighs a realm's creed as its Diplomacy card shows it: none for a realm it never met", () => {
+    const staged = (met: boolean) => {
+      const b = aBotBoard(SEED);
+      b.G.turn = 12;
+      b.G.relations = {};
+      b.own(b.X, 0);
+      b.must(b.G.players[0], 'realm 0')['alignment'] = 'Divine';
+      b.must(b.G.players[2], 'realm 2')['alignment'] = 'Undead';
+      b.must(b.G.players[0], 'realm 0')['_encountered'] = met ? [1, 2] : [1];
+      b.must(b.G.players[2], 'realm 2')['homeProvinceId'] = b.must(b.ring2[0], 'a province two away').id;
+      const thief = b.hero({ player: 0, at: b.X, skills: { thief: 2, march: 1 } });
+      b.hero({ player: 2, at: b.X });
+      const G = keptThen(b);
+      return botStealTarget(
+        G,
+        0,
+        b.must(
+          G.characters.find((c) => c.id === thief.id),
+          'the thief',
+        ),
+        3,
+      );
+    };
+    expect(staged(true)?.kind, 'a met realm of a far creed: his hero is a mark').toBe('char');
+    expect(staged(false), 'a realm it never met: no creed on its card, no mark').toBeNull();
+  });
+
+  test("a thief weighs a rival's capital as his map shows its crown: none on a capital its founder had lost (B-17cb)", () => {
+    const b = aBotBoard(SEED);
+    b.G.turn = 12;
+    b.own(b.X, 0);
+    const [first, second] = [b.must(b.ring1[1], 'a province beside'), b.must(b.ring1[0], 'another province beside')];
+    // realm 1's founding capital, beside the middle, held by realm 2 as the last turn ended: no crown on its map
+    b.must(b.G.players[1], 'realm 1')['homeProvinceId'] = second.id;
+    b.own(second, 2);
+    const thief = b.hero({ player: 0, at: b.X, skills: { thief: 2, march: 1 } });
+    b.hero({ player: 0, at: first }); // its own heroes there: it sees who stands with them
+    b.hero({ player: 0, at: second });
+    const notOnACapital = b.hero({ player: 1, at: first });
+    b.hero({ player: 1, at: second });
+    const G = keptThen(b);
+    const target = botStealTarget(
+      G,
+      0,
+      b.must(
+        G.characters.find((c) => c.id === thief.id),
+        'the thief',
+      ),
+      3,
+    );
+    expect(target?.kind === 'char' ? target.e.id : null, 'the first of two alike: no capital shown').toBe(
+      notOnACapital.id,
+    );
+  });
+
+  test("a thief weighs a rival's capital its map shows crowned (B-17cb)", () => {
+    const b = aBotBoard(SEED);
+    b.G.turn = 12;
+    b.own(b.X, 0);
+    const first = b.must(b.ring1[1], 'a province beside');
+    const capital = b.must(b.ring1[0], 'another province beside');
+    b.must(b.G.players[1], 'realm 1')['homeProvinceId'] = capital.id;
+    b.own(capital, 1);
+    const thief = b.hero({ player: 0, at: b.X, skills: { thief: 2, march: 1 } });
+    b.hero({ player: 0, at: first });
+    b.hero({ player: 0, at: capital });
+    b.hero({ player: 1, at: first });
+    const onTheCapital = b.hero({ player: 1, at: capital });
+    const G = keptThen(b);
+    const thiefNow = b.must(
+      G.characters.find((c) => c.id === thief.id),
+      'the thief',
+    );
+    const target = botStealTarget(G, 0, thiefNow, 3);
+    expect(target?.kind === 'char' ? target.e.id : null, 'the crown on its map now').toBe(onTheCapital.id);
+  });
+
+  test("a rival's capital out of sight is crowned on its map as its memory last saw it, and not where it never saw one (B-17cb)", () => {
+    const b = aBotBoard(SEED);
+    b.G.turn = 12;
+    b.own(b.X, 0);
+    const far = b.must(
+      b.G.world.provinces.find((p) => p.owner !== 0 && !b.nbrs(p).some((q) => q.owner === 0) && p !== b.X),
+      'a province out of sight',
+    );
+    b.must(b.G.players[1], 'realm 1')['homeProvinceId'] = far.id;
+    b.own(far, 1);
+    const me = b.must(b.G.players[0], 'realm 0');
+    me['_provMemory'] = {
+      [String(far.id)]: { turn: 9, terrain: 'plain', owner: 1, tax: 1, armyTypes: [], isHomeCapitalOfOwner: true },
+    };
+    const G = keptThen(b);
+    expect(botTheMapShowsTheCapitalOf(G, 0, 1, far.id), 'as last seen').toBe(true);
+    expect(botTheMapShowsTheCapitalOf(G, 0, 2, far.id), "not another realm's").toBe(false);
+    const never = aBotBoard(SEED);
+    never.G.turn = 12;
+    never.own(never.X, 0);
+    never.must(never.G.players[1], 'realm 1')['homeProvinceId'] = far.id;
+    const H = keptThen(never);
+    expect(botTheMapShowsTheCapitalOf(H, 0, 1, far.id), 'never seen').toBe(false);
+  });
+
+  /** Realm 0 holds the middle; out of its sight, two provinces of realm 1 it remembers, the poorer crowned as realm 1's
+   *  capital in its memory, though the saved game names the richer as realm 1's founding capital. */
+  const twoRememberedProvincesOfARival = () => {
+    const b = aBotBoard(SEED);
+    b.G.turn = 12;
+    b.own(b.X, 0);
+    const outOfSight = (p: (typeof b.G.world.provinces)[number]) =>
+      p.owner !== 0 && p !== b.X && !b.nbrs(p).some((q) => q.owner === 0);
+    const [crowned, richer] = b.ring2.filter(outOfSight);
+    const theCrowned = b.must(crowned, 'a province two away');
+    const theRicher = b.must(richer, 'another province two away');
+    b.own(theCrowned, 1);
+    b.own(theRicher, 1);
+    b.must(b.G.players[1], 'realm 1')['homeProvinceId'] = theRicher.id;
+    const memory = (owner: number, tax: number, isHomeCapitalOfOwner: boolean) => ({
+      turn: 11,
+      terrain: 'plain',
+      owner,
+      tax,
+      armyTypes: [],
+      isHomeCapitalOfOwner,
+    });
+    b.must(b.G.players[0], 'realm 0')['_provMemory'] = {
+      [String(theCrowned.id)]: memory(1, 1, true),
+      [String(theRicher.id)]: memory(1, 3, false),
+    };
+    return { b, theCrowned };
+  };
+
+  test("a thief's grand heist goes to a rival's capital as its memory crowned it, not the saved game's (B-17cb)", () => {
+    const { b, theCrowned } = twoRememberedProvincesOfARival();
+    const thief = b.hero({ player: 0, at: b.X, skills: { thief: 7, march: 1 } });
+    const G = keptThen(b);
+    const orders = botThiefOrders(
+      G,
+      0,
+      b.must(
+        G.characters.find((c) => c.id === thief.id),
+        'the thief',
+      ),
+      [],
+    );
+    expect(
+      (orders ?? []).find((o) => o?.action === 'grand_heist')?.desc,
+      'the heist at the capital its memory crowned',
+    ).toBe('Grand Heist — ' + theCrowned.name);
+  });
+
+  test("a spy's sabotage goes to a rival's capital as its memory crowned it, not the saved game's (B-17cb)", () => {
+    const { b, theCrowned } = twoRememberedProvincesOfARival();
+    const spy = b.hero({ player: 0, at: b.X, skills: { spy: 7, march: 1 } });
+    const G = keptThen(b);
+    const orders = botRoleWork(
+      G,
+      0,
+      b.must(
+        G.characters.find((c) => c.id === spy.id),
+        'the spy',
+      ),
+      [],
+      'spy',
+      null,
+    );
+    expect(
+      (orders ?? []).find((o) => o?.action === 'sabotage')?.target,
+      'the sabotage at the capital its memory crowned',
+    ).toBe(String(theCrowned.id));
+  });
+
+  test('a roamer weighs a province he remembers by its wealth as last seen, not as it is now (B-17cb)', () => {
+    const b = aBotBoard(SEED);
+    b.G.turn = 12;
+    b.own(b.X, 0);
+    [...b.ring1, ...b.ring2].forEach((p) => {
+      p.tax = 0;
+    });
+    const outOfSight = (p: (typeof b.G.world.provinces)[number]) =>
+      p.owner !== 0 && p !== b.X && !b.nbrs(p).some((q) => q.owner === 0);
+    const remembered = b.ring2.filter(outOfSight).sort((p, q) => p.id - q.id);
+    const poorer = b.must(remembered[0], 'a province two away');
+    const richer = b.must(remembered.at(-1), 'another province two away');
+    // as last seen: the later one rich; as it is now, both poor
+    const memory = (tax: number) => ({ turn: 11, terrain: 'plain', owner: null, tax, armyTypes: [] });
+    b.must(b.G.players[0], 'realm 0')['_provMemory'] = {
+      [String(poorer.id)]: memory(0),
+      [String(richer.id)]: memory(30),
+    };
+    const him = b.hero({ player: 0, at: b.X, skills: { march: 1 } });
+    const G = keptThen(b);
+    const hero = b.must(
+      G.characters.find((c) => c.id === him.id),
+      'the roamer',
+    );
+    const orders = botRoamOrders(G, 0, hero, []) ?? [];
+    expect(orders[0]?.desc ?? '', 'toward the richer as last seen').toContain(richer.name);
+  });
+
+  test('a necromancer walks to graves its lore knows only on land its map shows unheld, as last seen (B-17cb)', () => {
+    const walksThere = (lastSeenHolder: number | null) => {
+      const b = aBotBoard(SEED);
+      b.G.turn = 12;
+      b.own(b.X, 0);
+      const outOfSight = (p: (typeof b.G.world.provinces)[number]) =>
+        p.owner !== 0 && p !== b.X && !b.nbrs(p).some((q) => q.owner === 0);
+      const field = b.must(b.ring2.find(outOfSight), 'a province two away');
+      b.own(field, null); // no realm holds it now
+      const me = b.must(b.G.players[0], 'realm 0');
+      me['_graveIntel'] = { [String(field.id)]: { turn: 11 } };
+      me['_provMemory'] = {
+        [String(field.id)]: { turn: 11, terrain: 'plain', owner: lastSeenHolder, tax: 1, armyTypes: [] },
+      };
+      const him = b.hero({ player: 0, at: b.X, skills: { necromancy: 1, march: 1 } });
+      const G = keptThen(b);
+      const hero = b.must(
+        G.characters.find((c) => c.id === him.id),
+        'the necromancer',
+      );
+      return (botMageOrders(G, 0, hero, []) ?? []).some((o) => (o?.desc ?? '').includes(field.name));
+    };
+    expect(walksThere(null), 'unheld as last seen').toBe(true);
+    expect(walksThere(1), "realm 1's as last seen").toBe(false);
+  });
+
+  test("a host's march weighs a province beside it by its wealth as last seen, not as it is now (B-17cb)", () => {
+    const b = aBotBoard(SEED);
+    b.G.turn = 12;
+    // no land of its own near: the column stands alone in the middle, and the provinces beside it are drawn from memory
+    b.G.world.provinces
+      .filter((p) => p.owner === 0)
+      .forEach((p) => {
+        b.own(p, null);
+      });
+    b.ring1.forEach((p) => {
+      p.tax = 0;
+    });
+    const [poorNow, richNow] = [b.must(b.ring1[0], 'a province beside'), b.must(b.ring1[1], 'another beside')];
+    richNow.tax = 6; // rich now, poor when last seen
+    const memory = (tax: number) => ({ turn: 11, terrain: 'plain', owner: null, tax, armyTypes: [] });
+    b.must(b.G.players[0], 'realm 0')['_provMemory'] = Object.fromEntries(
+      b.ring1.map((p) => [String(p.id), memory(p === poorNow ? 6 : 0)]),
+    );
+    const column = b.hero({ player: 0, at: b.X, troops: 12 });
+    const G = keptThen(b);
+    const c = b.must(
+      G.characters.find((x) => x.id === column.id),
+      'the column',
+    );
+    const P = b.must(G.world.provinces[b.X.id], 'the middle');
+    const scan = botScanTargets(G, 0, c, P, botBattleForce(G, c, null, 'plain', undefined), botTuning(G, 0), null);
+    expect(scan.best?.N.id, 'the province rich as last seen').toBe(poorNow.id);
+  });
+
+  test('a distant strike stages beside the province richest as the realm last saw it, not as it is now (B-17cb)', () => {
+    const b = aBotBoard(SEED);
+    b.G.turn = 12;
+    [b.X, ...b.ring1].forEach((p) => {
+      b.own(p, 0);
+    });
+    b.ring2.forEach((p) => {
+      p.tax = 0;
+    });
+    // two provinces beyond its border, far apart: the first rich as the last turn ended, the second rich now
+    const richThen = b.must(b.ring2[0], 'a province two away');
+    const richNow = b.must(
+      b.ring2.find((p) => !b.nbrs(p).some((q) => b.nbrs(richThen).includes(q)) && p !== richThen),
+      'a province two away on the far side',
+    );
+    richThen.tax = 6;
+    const column = b.hero({ player: 0, at: b.X, troops: 12 });
+    const G = keptThen(b);
+    b.must(G.world.provinces[richThen.id], 'the first').tax = 0;
+    b.must(G.world.provinces[richNow.id], 'the second').tax = 6;
+    const c = b.must(
+      G.characters.find((x) => x.id === column.id),
+      'the column',
+    );
+    const P = b.must(G.world.provinces[b.X.id], 'the middle');
+    const strike = botDistantStrike(G, 0, c, P, botBattleForce(G, c, null, 'plain', undefined), botTuning(G, 0), 3);
+    const stage = b.must(G.world.provinces[strike?.stageId ?? -1], 'the staging province');
+    expect(
+      b.nbrs(stage).some((q) => q.id === richThen.id),
+      'beside the province rich as last seen',
+    ).toBe(true);
+  });
+
+  // After the march and the strike: KD-636 (an earlier case changes the march case's answer)
+  test('a necromancer walks to no graves its lore knows on land it never saw: no holder it knows to be none (B-17cb)', () => {
+    const b = aBotBoard(SEED);
+    b.G.turn = 12;
+    b.own(b.X, 0);
+    const outOfSight = (p: (typeof b.G.world.provinces)[number]) =>
+      p.owner !== 0 && p !== b.X && !b.nbrs(p).some((q) => q.owner === 0);
+    const field = b.must(b.ring2.find(outOfSight), 'a province two away');
+    b.own(field, null); // no realm holds it now, but the realm never saw it: only its lore knows of the graves
+    b.must(b.G.players[0], 'realm 0')['_graveIntel'] = { [String(field.id)]: { turn: 11 } };
+    const him = b.hero({ player: 0, at: b.X, skills: { necromancy: 1, march: 1 } });
+    const G = keptThen(b);
+    const hero = b.must(
+      G.characters.find((c) => c.id === him.id),
+      'the necromancer',
+    );
+    const orders = botMageOrders(G, 0, hero, []) ?? [];
+    expect(
+      orders.some((o) => (o?.desc ?? '').includes(field.name)),
+      'a holder it never saw',
+    ).toBe(false);
   });
 });
