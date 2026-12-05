@@ -1808,7 +1808,7 @@ export function botUpdateIntel(input: TheInputAComputerRealmPlansFrom) {
     if (!(asItsGuardReadsIt(e) && e.player != null && e.player !== pi)) return;
     if (!e.alive) {
       // R-043 (B-17k1): a note stands until the realm has word of his death (else it lapses with its age)
-      if (theRealmHasWordThatTheHeroFell(G, pi, e.id)) {
+      if (theRealmHasWordThatTheHeroFell(input, e.id)) {
         delete I.generals[e.id];
         delete I.heroes[e.id];
       }

@@ -1018,7 +1018,7 @@ export function botRememberedHostAt(input: TheInputAComputerRealmPlansFrom, prov
       return;
     if (onlyOf != null && r.player !== onlyOf) return;
     const e = theCharactersOf(G).find((x) => x?.id === +k);
-    if (!e || theRealmHasWordThatTheHeroFell(G, pi, e.id)) return; // dead only as the realm knows (R-043, B-17k1)
+    if (!e || theRealmHasWordThatTheHeroFell(input, e.id)) return; // dead only as the realm knows (R-043, B-17k1)
     if (botSeesChar(G, pi, e)) return; // visible hosts are counted by the scorer itself
     units += r.units;
     strength += r.strength;
@@ -1928,7 +1928,7 @@ export function botDuelStance(
     // in this row; a noted general's realm as its note gives it, as last seen (B-17cb); his skills and items (B-17bw)
     const aGeneralAsTheRealmKnowsHim = seen
       ? theUnitsWithGapsOf(e).length > 0
-      : r != null && r.units > 0 && !theRealmHasWordThatTheHeroFell(G, pi, e.id);
+      : r != null && r.units > 0 && !theRealmHasWordThatTheHeroFell(input, e.id);
     const hisRealm = seen ? e.player : r?.player;
     if (!(
       aGeneralAsTheRealmKnowsHim &&

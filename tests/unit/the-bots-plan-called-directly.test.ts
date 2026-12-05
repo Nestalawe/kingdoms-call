@@ -3755,8 +3755,8 @@ describe("The war's reckoning and the assaults on what no matrix game hands them
     });
     expect(
       results([
-        () => fn('botWarAssess')(aWorld({ characters: [] }), 0, 1, undefined),
-        () => fn('botWarAssess')(G, 0, 1, null),
+        () => fn('botWarAssess')(theInputOf(aWorld({ characters: [] }), 0), 1, undefined),
+        () => fn('botWarAssess')(theInputOf(G, 0), 1, null),
       ]),
     ).toBe(
       '[{"decision":null,"why":"","ratio":0,"thr":0.75,"prize":false,"expanding":false,"opp":[],"losingElsewhere":false,"wins":0,"losses":0},{"decision":null,"why":"","ratio":0.38461538461538464,"thr":0.75,"prize":false,"expanding":false,"opp":["capital unguarded"],"losingElsewhere":false,"wins":0,"losses":0}]',
@@ -5289,7 +5289,7 @@ describe("The bots' relations read the content's states (B-06au, B-06av)", () =>
   });
   test('a war of twenty turns, outmatched, is judged for peace; a Neutral pair is not judged at war', () => {
     const G = (s: string | null) => aWorld(s, { turn: 20, players: [{ _botWar: { 1: { since: 0 } } }, {}, {}] });
-    expect(byState((s) => (fn('botWarAssess')(G(s), 0, 1, null) as Raw)['decision'])).toEqual([
+    expect(byState((s) => (fn('botWarAssess')(theInputOf(G(s), 0), 1, null) as Raw)['decision'])).toEqual([
       'enemy: "peace"',
       'allied: null',
       'neutral: null',
@@ -5306,7 +5306,7 @@ describe("The bots' relations read the content's states (B-06au, B-06av)", () =>
     };
     const G = (s: string | null) =>
       aWorld(s, { characters: [myHost], world: { provinces: [aProvince({ characters: [1] })] } });
-    expect(byState((s) => (fn('botWarAssess')(G(s), 0, 1, null) as Raw)['decision'])).toEqual([
+    expect(byState((s) => (fn('botWarAssess')(theInputOf(G(s), 0), 1, null) as Raw)['decision'])).toEqual([
       'enemy: null',
       'allied: null',
       'neutral: "war"',
@@ -5328,7 +5328,7 @@ describe("The bots' relations read the content's states (B-06au, B-06av)", () =>
         relations: { ...(withMe == null ? {} : { '0-2': withMe }), ...(withThem == null ? {} : { '1-2': withThem }) },
       });
     const weigh = (withMe: string | null, withThem: string | null) => {
-      const r = fn('botWarAssess')(G(withMe, withThem), 0, 1, null) as Raw;
+      const r = fn('botWarAssess')(theInputOf(G(withMe, withThem), 0), 1, null) as Raw;
       return `${String(withMe)}/${String(withThem)}: ${String(r['ratio'])} ${JSON.stringify(r['opp'])}`;
     };
     // the bot's own relation with the third realm counts; the rival's alliance or war with it is not on the bot's
@@ -6358,14 +6358,16 @@ describe("A rival hero as the bot's realm last saw him (B-17k1, R-043)", () => {
     const theOpenings = (crownedTurn: number | undefined) =>
       (
         fn('botWarAssess')(
-          aWorld({
-            relations: {},
-            characters: [
-              hero({ isKing: true }),
-              hero({ id: 2, player: 1, isKing: true, location: 5, _crownedTurn: crownedTurn }),
-            ],
-          }),
-          0,
+          theInputOf(
+            aWorld({
+              relations: {},
+              characters: [
+                hero({ isKing: true }),
+                hero({ id: 2, player: 1, isKing: true, location: 5, _crownedTurn: crownedTurn }),
+              ],
+            }),
+            0,
+          ),
           1,
           null,
         ) as Raw

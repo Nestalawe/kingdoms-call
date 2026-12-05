@@ -680,7 +680,10 @@ export function botKnows(G: GameState, pi: number, provId: number | null | undef
  *  among its known dead while his grave still lies in the graveyard. A hero back from the dead has no grave, so the
  *  report no longer shows him dead. A hero who died out of its sight is still alive to it, and its note on him stands
  *  until it learns of his death or the note grows too old. */
-export function theRealmHasWordThatTheHeroFell(G: GameState, pi: number, heroId: number) {
+export function theRealmHasWordThatTheHeroFell(input: TheInputAComputerRealmPlansFrom, heroId: number) {
+  // the saved game, for the reads still to fix: its own (B-17cg)
+  const G = input.theSavedGameForTheReadsStillToFix;
+  const pi = input.seat;
   const view = theViewAComputerRealmPlansFrom(G, pi);
   if (view) return view.theDeadItKnowsOf.some((grave) => grave.id === heroId);
   return (

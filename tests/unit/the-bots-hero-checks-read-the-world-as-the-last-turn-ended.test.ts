@@ -265,15 +265,28 @@ describe("the bots' hero checks read the world as the last turn ended", () => {
     graveyard.push(aGrave(7103, 1, farOff.id));
     graveyard.splice(0, 1); // and the first hero's grave is gone from the world as it stands
     me['knownDeadHeroIds'] = [7103];
-    expect(theRealmHasWordThatTheHeroFell(G, 0, 7101), 'the hero on its list').toBe(true);
-    expect(theRealmHasWordThatTheHeroFell(G, 0, 7103), 'the hero its view has no word of').toBe(false);
-    expect(theRealmHasWordThatTheHeroFell(G, 0, 7104), 'the hero back from the dead').toBe(false);
+    expect(theRealmHasWordThatTheHeroFell(theInputAComputerRealmPlansFrom(G, 0), 7101), 'the hero on its list').toBe(
+      true,
+    );
     expect(
-      theRealmHasWordThatTheHeroFell(G, 0, 7102),
+      theRealmHasWordThatTheHeroFell(theInputAComputerRealmPlansFrom(G, 0), 7103),
+      'the hero its view has no word of',
+    ).toBe(false);
+    expect(
+      theRealmHasWordThatTheHeroFell(theInputAComputerRealmPlansFrom(G, 0), 7104),
+      'the hero back from the dead',
+    ).toBe(false);
+    expect(
+      theRealmHasWordThatTheHeroFell(theInputAComputerRealmPlansFrom(G, 0), 7102),
       'its own fallen hero, whose grave its view lists though he is not on its list',
     ).toBe(true);
-    expect(theRealmHasWordThatTheHeroFell(G, 0, 7105), 'a death its heroes saw in the turn just played').toBe(true);
-    expect(theRealmHasWordThatTheHeroFell(G, 0, 7106), 'a grave in its sight').toBe(true);
+    expect(
+      theRealmHasWordThatTheHeroFell(theInputAComputerRealmPlansFrom(G, 0), 7105),
+      'a death its heroes saw in the turn just played',
+    ).toBe(true);
+    expect(theRealmHasWordThatTheHeroFell(theInputAComputerRealmPlansFrom(G, 0), 7106), 'a grave in its sight').toBe(
+      true,
+    );
   });
 
   test('how it stands with a realm: a met one as its card shows (B-17bk), one never met as no card shows it, neutral (B-17bv)', () => {

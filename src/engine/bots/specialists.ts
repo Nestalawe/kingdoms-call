@@ -779,7 +779,7 @@ export function botSpyOrders(
     for (const [k, r] of Object.entries(I.generals)) {
       if ((G.turn || 0) - r.turn > theWork.theTurnsAGeneralMayBeShadowedAfterHisLastPlacing) continue;
       const e = theCharactersOf(G).find((x) => x?.id === +k);
-      if (!e || theRealmHasWordThatTheHeroFell(G, pi, e.id) || !botSkillsUnknown(input, e)) continue; // dead as its realm knows (R-043)
+      if (!e || theRealmHasWordThatTheHeroFell(input, e.id) || !botSkillsUnknown(input, e)) continue; // dead as its realm knows (R-043)
       if (botRelationRaw(G, pi, r.player) === THE_STATES_TWO_REALMS_STAND_IN.allied) continue;
       if (r.provId === c.location) continue;
       const X = theProvinceAt(input, r.provId);
@@ -1312,7 +1312,7 @@ export function botMageOrders(
       // R-043 (B-17k1): he stands where the note placed him unless the realm sees him elsewhere, and lives unless it
       // has word of his death
       const e = theCharactersOf(G).find((x) => x?.id === +k);
-      if (!e || theRealmHasWordThatTheHeroFell(G, pi, e.id)) continue;
+      if (!e || theRealmHasWordThatTheHeroFell(input, e.id)) continue;
       if (botSeesChar(G, pi, e) && e.location !== r.provId) continue;
       const X = theProvinceAt(input, r.provId);
       if (!X) continue;

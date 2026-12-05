@@ -356,11 +356,13 @@ export function botStillExpanding(G: GameState, pi: number) {
   });
 }
 export function botWarAssess(
-  G: GameState,
-  pi: number,
+  input: TheInputAComputerRealmPlansFrom,
   j: number,
   opts: { readonly offeredPeace?: boolean | undefined } | null | undefined,
 ) {
+  // the saved game, for the reads still to fix: intel's and strategy's (B-17cg), its own (B-17ch), spellcraft's (B-17ci)
+  const G = input.theSavedGameForTheReadsStillToFix;
+  const pi = input.seat;
   opts = opts ?? {};
   const turn = G.turn || 0,
     pls = theRealmsOf(G);

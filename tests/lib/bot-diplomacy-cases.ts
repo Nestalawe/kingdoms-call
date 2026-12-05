@@ -35,6 +35,7 @@ import {
   type BeforeCase,
   type Staged as BeforeStaged,
 } from './before-the-first-phase-cases.ts';
+import type { TheInputAComputerRealmPlansFrom } from '../../src/engine/bots/the-input-a-computer-realm-plans-from-its-view-its-realm-its-heroes-and-its-door.ts';
 
 export { LANDS, claim, creed, kingOf, landless, realm, relate, safeStart, turnIs, unmet };
 type Raw = Record<string, unknown>;
@@ -92,14 +93,21 @@ const grudgesOf = (G: { players: unknown[] }) =>
     const g = (p as Raw | null)?.['botGrudges'];
     return Array.isArray(g) ? (json(g) as number[]) : null;
   });
+/** Whether `v` is a computer realm's input (B-17cf). */
+const isARealmsInput = (v: unknown): v is TheInputAComputerRealmPlansFrom =>
+  typeof v === 'object' && v !== null && 'seat' in v && 'door' in v;
+/** What a stood-in helper was handed after the state: a helper that takes the realm's input in place of the state and
+ *  the realm's seat (B-17cj) is read as handed that seat, as before. */
+const afterTheState = (args: readonly unknown[]): unknown[] =>
+  isARealmsInput(args[0]) ? [args[0].seat, ...args.slice(1)] : args.slice(1);
 /** Records each call of the helpers stood in by `instead`, tagged with `when()`, for the length of `body`. */
 function standingIn<T>(b: Board, instead: Instead | undefined, when: () => Call['when'], body: (calls: Call[]) => T) {
   const calls: Call[] = [];
   const putBack = (Object.keys(instead ?? {}) as Helper[]).map((f) =>
     b.standInForTheEnginesFunction(f, () => (...args: unknown[]) => {
       const w = when();
-      calls.push({ fn: f, when: w, args: json(args.slice(1)) as unknown[] });
-      return must(instead?.[f], f)(w, ...args.slice(1));
+      calls.push({ fn: f, when: w, args: json(afterTheState(args)) as unknown[] });
+      return must(instead?.[f], f)(w, ...afterTheState(args));
     }),
   );
   try {

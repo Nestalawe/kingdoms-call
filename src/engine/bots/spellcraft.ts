@@ -565,7 +565,7 @@ export function botHuntTarget(
   const cands: AQuarry[] = [];
   const I = botEnemyIntel(G, pi);
   theCharactersOf(G).forEach((e) => {
-    if (!e || theRealmHasWordThatTheHeroFell(G, pi, e.id)) return; // fallen only as the realm has word (R-043, B-17k1)
+    if (!e || theRealmHasWordThatTheHeroFell(input, e.id)) return; // fallen only as the realm has word (R-043, B-17k1)
     // a quarry must be one this realm can SEE right now — the same rule that builds a human's
     // Encounter Character dropdown (enemyCharVisibleTo). Bots were hunting heroes across the map by
     // reading their true position out of the game state.

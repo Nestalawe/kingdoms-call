@@ -26,6 +26,7 @@ import { THE_STATES_TWO_REALMS_STAND_IN } from '../../src/content/the-relations-
 import { THE_TREAT_DECLARATION } from '../../src/content/the-relations-between-two-realms-the-three-states-a-pair-stands-in-and-the-treat-declaration.ts';
 import { THE_DIPLOMACY_LADDER } from '../../src/content/the-diplomacy-ladder-a-mutual-treats-step-a-wars-step-the-overtures-kind-and-the-small-games-alliance-limit.ts';
 import { theInputsOfTheComputerRealms } from '../../src/engine/bots/the-input-a-computer-realm-plans-from-its-view-its-realm-its-heroes-and-its-door.ts';
+import { theInputAComputerRealmPlansFrom } from '../../src/engine/bots/the-input-a-computer-realm-plans-from-its-view-its-realm-its-heroes-and-its-door.ts';
 
 const SEED = Number(process.env['KC_SEED']) >>> 0 || 1;
 const WAR = THE_DIPLOMACY_LADDER.aWarIsDeclaredAs;
@@ -143,20 +144,25 @@ describe("the bots' diplomacy, concession and Reckoning's call read the world as
     const G = b.state();
     upgradeGameState(G);
     keepTheWorldTheComputerRealmsPlanFrom(G, playerView);
-    const withItsAlly = botWarAssess(G, 0, 1, {}).ratio;
+    const withItsAlly = botWarAssess(theInputAComputerRealmPlansFrom(G, 0), 1, {}).ratio;
     // after the last turn ended: its ally's concede order merged this turn, before the bots' diplomacy
     realm(2)['conceded'] = true;
-    expect(botWarAssess(G, 0, 1, {}).ratio, 'its ally still weighed').toBe(withItsAlly);
+    expect(botWarAssess(theInputAComputerRealmPlansFrom(G, 0), 1, {}).ratio, 'its ally still weighed').toBe(
+      withItsAlly,
+    );
 
     const onItsCard = stage();
     onItsCard.b.G.relations = { '0-2': ALLIED };
     const K = onItsCard.b.state();
     upgradeGameState(K);
-    const before = botWarAssess(K, 0, 1, {}).ratio;
+    const before = botWarAssess(theInputAComputerRealmPlansFrom(K, 0), 1, {}).ratio;
     onItsCard.realm(2)['conceded'] = true;
     keepTheWorldTheComputerRealmsPlanFrom(K, playerView);
     onItsCard.realm(2)['conceded'] = false;
-    expect(botWarAssess(K, 0, 1, {}).ratio, 'its ally, conceded on its card, weighs nothing').toBeLessThan(before);
+    expect(
+      botWarAssess(theInputAComputerRealmPlansFrom(K, 0), 1, {}).ratio,
+      'its ally, conceded on its card, weighs nothing',
+    ).toBeLessThan(before);
   });
 
   test("a war's weighing finds a rival's capital by the crown its map shows, not the saved game's record (B-17cb)", () => {
@@ -174,7 +180,9 @@ describe("the bots' diplomacy, concession and Reckoning's call read the world as
     keepTheWorldTheComputerRealmsPlanFrom(G, playerView);
     // the saved game's record of realm 1's founding capital, read now, names another province
     b.must(G.players[1], 'realm 1').homeProvinceId = b.must(b.ring2[3], 'a province two away').id;
-    expect(botWarAssess(G, 0, 1, {}).opp, 'its weighing of realm 1').toContain('capital unguarded');
+    expect(botWarAssess(theInputAComputerRealmPlansFrom(G, 0), 1, {}).opp, 'its weighing of realm 1').toContain(
+      'capital unguarded',
+    );
   });
 
   test('its own land as its view shows it: a realm that held land as the last turn ended does not concede', () => {
