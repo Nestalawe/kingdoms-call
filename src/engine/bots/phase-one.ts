@@ -366,7 +366,8 @@ export function runBotPhaseOne(G: GameState, botIdxSet: ReadonlySet<number> | nu
         botVisibleCharsIn(G, pi, P).forEach((x) => {
           if (x.player === pi) mineStr += botBattleForce(G, x, null, P.terrain, {});
         });
-        // a rival's holding stays on the saved game (B-17cb)
+        // the holder of the province its own hero stands in, in sight: on the saved game until each bots' file reads the
+        // input (B-17cg to B-17cj)
         const onEnemy =
             P.owner != null &&
             P.owner !== pi &&

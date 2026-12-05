@@ -69,7 +69,7 @@ B-17's rows from B-17au on; its first rows are in
 - B-17cp: #1019 BOT-V1: an ally's host counted by its reported size, as a rival's is
 - B-17cq: #1019 BOT-V1: an unseen company has one value, 6, the defence weight's
 - B-17ce: #1019 BOT-V1: a rival's race counts only where the report reveals it
-- B-17cc: #1019 BOT-V1: a realm knows of a battle only if it fought in it, as its report tells it
+- B-17cc: #1019 BOT-V1: a realm knows of a battle only if it fought in it, as its report tells it (KD-637 left: a wanderer fight on its land it wasn't told of)
 
 ## The new items, continued
 
