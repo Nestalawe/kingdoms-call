@@ -251,7 +251,7 @@ describe('a computer realm weighs a rival host it sees by the band its report na
   test("botTargetDefence weighs a rival's host defending his province by his band", () => {
     const [green, elite] = (['Green', 'Elite'] as const).map((q) => {
       const { G, X } = aRivalHostInSight(q, { holder: 1 });
-      return botTargetDefence(G, 0, X);
+      return botTargetDefence(theInputAComputerRealmPlansFrom(G, 0), X);
     });
     expect(green).toBeGreaterThan(0);
     expect(elite).toBe(green);
@@ -260,7 +260,7 @@ describe('a computer realm weighs a rival host it sees by the band its report na
   test("botTargetDefence weighs a guard's host on unowned ground by his band", () => {
     const [green, elite] = (['Green', 'Elite'] as const).map((q) => {
       const { G, X } = aRivalHostInSight(q, { rival: null });
-      return botTargetDefence(G, 0, X);
+      return botTargetDefence(theInputAComputerRealmPlansFrom(G, 0), X);
     });
     expect(green).toBeGreaterThan(0);
     expect(elite).toBe(green);
@@ -463,7 +463,7 @@ describe('a computer realm weighs a rival host it sees by the band its report na
           const rival = world.players[1];
           if (rival) rival.race = itsRace;
         });
-        return botTargetDefence(G, 0, X);
+        return botTargetDefence(theInputAComputerRealmPlansFrom(G, 0), X);
       });
       expect(theDefences[0], 'a defence').toBeGreaterThan(0);
       expect(theDefences, "alike, whatever its realm's race").toEqual(theDefences.map(() => theDefences[0]));

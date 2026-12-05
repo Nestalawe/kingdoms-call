@@ -1467,7 +1467,7 @@ export function botNavalEnemyCoast(input: TheInputAComputerRealmPlansFrom, prov:
     if (N?.terrain !== 'sea') continue;
     for (let j = 0; j < 6; j++) {
       const K = botNeighbourProv(G, N, j);
-      const ko = botBelievedOwner(G, pi, K);
+      const ko = botBelievedOwner(input, K);
       if (
         K &&
         K.terrain !== 'sea' &&
@@ -1753,7 +1753,7 @@ export function botFrontierTarget(input: TheInputAComputerRealmPlansFrom, P: Pro
     for (let j = 0; j < 6; j++) {
       const K = botNeighbourProv(G, prov, j);
       if (!K || botMapAsKnown(G, pi)[K.id]?.terrain === 'sea') continue;
-      const ko = botBelievedOwner(G, pi, K);
+      const ko = botBelievedOwner(input, K);
       if (ko === undefined) continue;
       if (ko == null || (ko !== pi && botRelationRaw(G, pi, ko) === THE_STATES_TWO_REALMS_STAND_IN.atWar)) {
         const b = botBelief(G, pi, K);
@@ -1843,7 +1843,10 @@ export function botUpdateIntel(input: TheInputAComputerRealmPlansFrom) {
   // R-043 (B-17k3): the notes are the realm's own; an ally's notes on a realm it is at war with are not copied in
   return I;
 }
-export function botEnemyIntel(G: GameState, pi: number) {
+export function botEnemyIntel(input: TheInputAComputerRealmPlansFrom) {
+  // the saved game, for the reads still to fix: its own (B-17cg)
+  const G = input.theSavedGameForTheReadsStillToFix;
+  const pi = input.seat;
   const p = (asItsGuardReadsIt(G.players) ?? [])[pi];
   return p?._botIntel ?? { generals: {}, heroes: {} };
 }
@@ -1953,7 +1956,7 @@ export function botAssumedChar(input: TheInputAComputerRealmPlansFrom, e: Charac
   c.temper = '';
   delete c.encounterPlan;
   if (!botSeesChar(G, pi, e)) {
-    const I = botEnemyIntel(G, pi);
+    const I = botEnemyIntel(input);
     const theNote = I.generals[e.id] ?? I.heroes[e.id];
     if (theNote) {
       const theProvinceNoted = G.world.provinces[theNote.provId];

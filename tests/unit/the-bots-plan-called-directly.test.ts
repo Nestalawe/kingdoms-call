@@ -1666,7 +1666,7 @@ describe('The intel and the setup on what no matrix game hands them', () => {
       ]),
     );
     expect(fn('botGuessDefence')(G, 0, G.world.provinces[2])).toBe(0);
-    expect(fn('botTargetDefence')(G, 0, G.world.provinces[0])).toBe(0);
+    expect(fn('botTargetDefence')(theInputOf(G, 0), G.world.provinces[0])).toBe(0);
     expect([
       fn('botKnownSkills')(G, 0, { id: 7, player: 1 }),
       fn('botKnownSkills')(G, 0, { id: 8, player: 1 }),
@@ -1723,7 +1723,7 @@ describe('The intel and the setup on what no matrix game hands them', () => {
         { id: 2, player: null, alive: true, location: 1 },
       ],
     };
-    expect(fn('botTargetDefence')(seen, 0, seen.world.provinces[1])).toBe(0);
+    expect(fn('botTargetDefence')(theInputOf(seen, 0), seen.world.provinces[1])).toBe(0);
     // the land counted on a world that lists no provinces
     const noLand = { turn: 2, world: {}, players: [{}] };
     fn('botNoteLand')(theInputOf(noLand, 0));
@@ -2150,7 +2150,7 @@ describe("The strategy's helpers on what no matrix game hands them (P1-10b41)", 
             ),
           ),
         () => fn('botHasMetPlayers')({ turn: 2 }, 0),
-        () => fn('botEnemyIntel')({}, 0),
+        () => fn('botEnemyIntel')(theInputOf({}, 0)),
         () => fn('botUpdateIntel')(theInputOf({ turn: 4, players: [{}] }, 0)),
         // an ally's note on a common foe's general is not copied into the realm's own notes (R-043, B-17k3)
         () =>
@@ -3062,11 +3062,11 @@ describe('The spellcraft on what no matrix game hands it (P1-10b43)', () => {
             ),
             { id: 1, location: 0 },
           ),
-        () => fn('botPathAny')(G, 0, P0, 1, 3),
-        () => fn('botPathAny')(G, 0, P0, 0, 3),
-        () => fn('botPathAny')(G, 0, null, 1, 3),
-        () => fn('botPathAny')(G, 0, P0, null, 3),
-        () => fn('botPathAny')(G, 0, P0, 1, 0),
+        () => fn('botPathAny')(theInputOf(G, 0), P0, 1, 3),
+        () => fn('botPathAny')(theInputOf(G, 0), P0, 0, 3),
+        () => fn('botPathAny')(theInputOf(G, 0), null, 1, 3),
+        () => fn('botPathAny')(theInputOf(G, 0), P0, null, 3),
+        () => fn('botPathAny')(theInputOf(G, 0), P0, 1, 0),
         () => fn('botPathLenAny')(theInputOf(G, 0), P0, 1, 3),
         () => fn('botPathLenAny')(theInputOf(G, 0), P0, 7, 3),
         () => fn('botHuntTarget')(theInputOf(G, 0), { skills: {}, location: 0 }, 3, null),
@@ -3297,12 +3297,15 @@ describe("The bots plan their routes on their own realm's map (B-17j1, R-043)", 
   const theFirst = (G: Raw) => (G['world'] as { provinces: readonly unknown[] }).provinces[0];
   test('an unarmed route does not cross a province the realm has never seen, and crosses one it remembers', () => {
     const blank = aRowOfFour([0, null, null, null]);
-    expect(fn('botPathAny')(blank, 0, theFirst(blank), 3, 5), 'the third never seen').toBeNull();
+    expect(fn('botPathAny')(theInputOf(blank, 0), theFirst(blank), 3, 5), 'the third never seen').toBeNull();
     expect(fn('botPathDirs')(blank, 0, theFirst(blank), 3, 5, true), 'the same, a hero unarmed').toBeNull();
     const remembered = aRowOfFour([0, null, null, null], {
       _provMemory: { 2: { terrain: 'plains', owner: null, tax: 1, armyTypes: [] } },
     });
-    expect(fn('botPathAny')(remembered, 0, theFirst(remembered), 3, 5), 'the third remembered').toHaveLength(3);
+    expect(
+      fn('botPathAny')(theInputOf(remembered, 0), theFirst(remembered), 3, 5),
+      'the third remembered',
+    ).toHaveLength(3);
     expect(fn('botPathDirs')(remembered, 0, theFirst(remembered), 3, 5, true), 'a hero unarmed').toHaveLength(3);
   });
   test("an armed route does not cross an ally's province the realm has never seen, and crosses one it remembers as the ally's", () => {

@@ -403,7 +403,7 @@ export function runBotPhaseOne(theInputs: TheInputsOfTheComputerRealmsBySeat, st
           here = botEnemyHostsIn(input, P);
         if (onEnemy || here.length) {
           // A1
-          let foe = onEnemy ? botTargetDefence(G, pi, P) : 0;
+          let foe = onEnemy ? botTargetDefence(input, P) : 0;
           if (!onEnemy)
             here.forEach((e) => {
               // each seen host as the realm's report shows it (B-17bu), here and next door
@@ -920,7 +920,7 @@ export function runBotPhaseOne(theInputs: TheInputsOfTheComputerRealmsBySeat, st
           if (!atk.length) return;
           const t1 = theAttackAt(atk, 0).N;
           const mG = botMarginFor(G, pi, g, T),
-            def1 = botTargetDefence(G, pi, t1),
+            def1 = botTargetDefence(input, t1),
             myF = botBattleForce(G, g, null, t1.terrain, {});
           if (myF < def1 * mG) return;
           let foe: { X: Province; e: Character; f: number } | null = null;
@@ -1072,7 +1072,7 @@ export function runBotPhaseOne(theInputs: TheInputsOfTheComputerRealmsBySeat, st
             )
               continue;
             if (holder != null && botRelationRaw(G, pi, holder) !== THE_STATES_TWO_REALMS_STAND_IN.atWar) continue;
-            const d = botTargetDefence(G, pi, N) + botEnemyChars(input, N).force * BOT_DEF_BONUS;
+            const d = botTargetDefence(input, N) + botEnemyChars(input, N).force * BOT_DEF_BONUS;
             const sc =
               // its wealth as the realm's picture of it holds it, seen now or as last seen (B-17cb)
               botTheWealthItKnowsOf(input, N) * theSteps.theWorthOfEachPointOfTaxInChoosingASecondFrontsTarget +
@@ -1101,7 +1101,7 @@ export function runBotPhaseOne(theInputs: TheInputsOfTheComputerRealmsBySeat, st
           if (best.d > 0 && botBattleForce(G, hero, give, best.terrain, {}) < best.d * mH) return;
           if (t1) {
             const keep = theUnitsOf(g).filter((a) => !give.includes(a));
-            if (botBattleForce(G, g, keep, t1.terrain, {}) < botTargetDefence(G, pi, t1) * mG) return;
+            if (botBattleForce(G, g, keep, t1.terrain, {}) < botTargetDefence(input, t1) * mG) return;
           }
           const lv: PhaseOrder = {
             action: 'leave_army',

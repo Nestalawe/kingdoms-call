@@ -64,7 +64,7 @@ describe("a computer realm's notes and later reads weigh a seen host by the band
     const [small, large] = forBothHosts((troops, quality) => {
       const { G, rivalId } = aRivalHostInSight(troops, quality);
       botUpdateIntel(theInputAComputerRealmPlansFrom(G, 0));
-      const note = botEnemyIntel(G, 0).generals[rivalId];
+      const note = botEnemyIntel(theInputAComputerRealmPlansFrom(G, 0)).generals[rivalId];
       return { units: note?.units, strength: note?.strength };
     });
     expect(small?.units).toBe(4);

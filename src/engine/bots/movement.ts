@@ -590,7 +590,7 @@ export function runBotMovement(
           }
         if (bestH && maxHops > 0) {
           const wanderer = bestH.h;
-          const path = botPathAny(G, pi, P, wanderer.location, theUnarmed.theMostHopsAnUnarmedHeroSearchesForAWanderer);
+          const path = botPathAny(input, P, wanderer.location, theUnarmed.theMostHopsAnUnarmedHeroSearchesForAWanderer);
           if (path?.length === bestH.d) {
             heroClaimed.add(wanderer.id);
             const mv = path.map((d) => aMoveOrderOnThePath(d, 'Seek ' + wanderer.name));
@@ -701,7 +701,7 @@ export function runBotMovement(
                   /^(Attack|Assault)/.test(o.desc || '') &&
                   botBattleForce(G, gen, null, theLand, undefined) >=
                     theCompanions.theMultipleOfAProvincesDefenceAGeneralsAssaultMustHaveForHisCompanionToFollowIt *
-                      botTargetDefence(G, pi, N));
+                      botTargetDefence(input, N));
               if (!safe) break;
               follow.push({ ...o, desc: 'Follow ' + gen.name });
               cur = N;
@@ -722,7 +722,7 @@ export function runBotMovement(
             return;
           } else {
             const path = (
-              botPathAny(G, pi, P, gen.location, theCompanions.theMostHopsACompanionWalksToJoinHisGeneral) ?? []
+              botPathAny(input, P, gen.location, theCompanions.theMostHopsACompanionWalksToJoinHisGeneral) ?? []
             )
               .slice(0, Math.max(0, THE_ORDERS_A_HERO_GIVES_IN_A_SEASON - pre.length))
               .map((d) => aMoveOrderOnThePath(d, 'Join ' + gen.name));
@@ -751,7 +751,7 @@ export function runBotMovement(
                 : null;
             if (hunt?.mem) {
               const path = (
-                botPathAny(G, pi, P, hunt.loc, theUnarmed.theMostHopsAHunterSearchesForAQuarry) ?? []
+                botPathAny(input, P, hunt.loc, theUnarmed.theMostHopsAHunterSearchesForAQuarry) ?? []
               ).slice(0, Math.max(0, THE_ORDERS_A_HERO_GIVES_IN_A_SEASON - 1 - pre.length));
               if (path.length) {
                 const o = [...pre, ...path.map((d) => aMoveOrderOnThePath(d, 'Stalk ' + hunt.e.name))];
@@ -782,7 +782,7 @@ export function runBotMovement(
             if (botOffensiveMagic(c) >= 1) {
               const raid = botRaidTarget(input, P, theUnarmed.theMostHopsARaiderSearchesForALandToRaid);
               if (raid) {
-                const path = botPathAny(G, pi, P, raid.P.id, theUnarmed.theMostHopsARaiderSearchesForALandToRaid) ?? [];
+                const path = botPathAny(input, P, raid.P.id, theUnarmed.theMostHopsARaiderSearchesForALandToRaid) ?? [];
                 const mv = path
                   .slice(0, Math.max(0, THE_ORDERS_A_HERO_GIVES_IN_A_SEASON - 1 - pre.length))
                   .map((d) => aMoveOrderOnThePath(d, 'Raid ' + raid.P.name));
@@ -846,7 +846,7 @@ export function runBotMovement(
               if (bestK) {
                 const capitalsRealm = bestK.name;
                 const path = (
-                  botPathAny(G, pi, P, bestK.hid, theUnarmed.theMostHopsASpySearchesForACapitalToSpyOn) ?? []
+                  botPathAny(input, P, bestK.hid, theUnarmed.theMostHopsASpySearchesForACapitalToSpyOn) ?? []
                 )
                   .slice(0, Math.max(0, THE_ORDERS_A_HERO_GIVES_IN_A_SEASON - 1 - pre.length))
                   .map((d) => aMoveOrderOnThePath(d, 'Infiltrate ' + capitalsRealm));

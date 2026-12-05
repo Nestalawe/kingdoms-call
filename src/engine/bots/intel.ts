@@ -671,7 +671,10 @@ export function botScouted(G: GameState, pi: number, provId: number | null | und
   return provId != null && (I.sight.has(provId) || I.border.has(provId));
 }
 // The realm has seen this ground at some point and may reason about it at all.
-export function botKnows(G: GameState, pi: number, provId: number | null | undefined) {
+export function botKnows(input: TheInputAComputerRealmPlansFrom, provId: number | null | undefined) {
+  // the saved game, for the reads still to fix: its own (B-17cg)
+  const G = input.theSavedGameForTheReadsStillToFix;
+  const pi = input.seat;
   return provId != null && botIntel(G, pi).known.has(provId);
 }
 /** Whether the realm has word that this hero has fallen (R-043, B-17k1), as its report's dead it knows of give it:
@@ -934,11 +937,13 @@ export function botTheRaceOfAProvinceAsItsMapShows(
  *  report draws it (the founding capital, held by its founder): on its map now, else as its memory last saw it. Where no
  *  turn kept the world, `j`'s founding capital as the saved game has it. */
 export function botTheMapShowsTheCapitalOf(
-  G: GameState,
-  pi: number,
+  input: TheInputAComputerRealmPlansFrom,
   j: number | null | undefined,
   provId: number | null | undefined,
 ): boolean {
+  // the saved game, for the reads still to fix: its own (B-17cg)
+  const G = input.theSavedGameForTheReadsStillToFix;
+  const pi = input.seat;
   if (j == null || provId == null) return false;
   const view = theViewAComputerRealmPlansFrom(G, pi);
   if (!view) return (asItsGuardReadsIt(G.players) ?? [])[j]?.homeProvinceId === provId;
@@ -956,10 +961,13 @@ export function botTheCapitalOfAsItsMapShows(input: TheInputAComputerRealmPlansF
   const pi = input.seat;
   const view = theViewAComputerRealmPlansFrom(G, pi);
   if (!view) return (asItsGuardReadsIt(G.players) ?? [])[j]?.homeProvinceId ?? null;
-  return view.provinces.find((p) => botTheMapShowsTheCapitalOf(G, pi, j, p.id))?.id ?? null;
+  return view.provinces.find((p) => botTheMapShowsTheCapitalOf(input, j, p.id))?.id ?? null;
 }
 // Owner as believed (live if scouted, else last seen). `undefined` = never seen this ground.
-export function botBelievedOwner(G: GameState, pi: number, prov: Province | null | undefined) {
+export function botBelievedOwner(input: TheInputAComputerRealmPlansFrom, prov: Province | null | undefined) {
+  // the saved game, for the reads still to fix: its own (B-17cg)
+  const G = input.theSavedGameForTheReadsStillToFix;
+  const pi = input.seat;
   const b = botBelief(G, pi, prov);
   return b ? b.owner : undefined;
 }
@@ -1572,7 +1580,10 @@ export const BOT_DEF_BONUS = KC_THE_DEFENDERS_EDGE_AND_A_REALMS_HOME_GROUND_IN_A
 // only counted from GROUND THE REALM CAN SEE INTO. On a province it has merely scouted from across
 // the border — or only remembers — it gets botGuessDefence's wealth-band estimate instead of the
 // true order of battle, which is all a human has to go on there.
-export function botTargetDefence(G: GameState, pi: number, N: Province | null | undefined) {
+export function botTargetDefence(input: TheInputAComputerRealmPlansFrom, N: Province | null | undefined) {
+  // the saved game, for the reads still to fix: its own (B-17cg)
+  const G = input.theSavedGameForTheReadsStillToFix;
+  const pi = input.seat;
   if (!N) return 0;
   if (!botSees(G, pi, N.id)) return botGuessDefence(G, pi, N);
   const seen = botVisibleCharsIn(G, pi, N);

@@ -459,7 +459,7 @@ export function botRaidTarget(
   let best: { P: Province; d: number; sc: number } | null = null;
   theProvincesOf(G).forEach((P) => {
     if (!P || P.terrain === 'sea') return;
-    if (!botKnows(G, pi, P.id)) return;
+    if (!botKnows(input, P.id)) return;
     const b = botBelief(G, pi, P);
     if (b?.owner == null || b.owner === pi || botRelationRaw(G, pi, b.owner) !== THE_STATES_TWO_REALMS_STAND_IN.atWar)
       return;
@@ -487,12 +487,14 @@ export function botRaidTarget(
 // BFS over ALL land provinces (an unarmed character's world), capped at maxD, on the realm's own map (R-043): a
 // province it has never seen is not crossed (the destination may be one).
 export function botPathAny(
-  G: GameState,
-  pi: number,
+  input: TheInputAComputerRealmPlansFrom,
   from: Province | null | undefined,
   toId: number | null | undefined,
   maxD: number,
 ): number[] | null {
+  // the saved game, for the reads still to fix: intel's (B-17cg), its own (B-17ci)
+  const G = input.theSavedGameForTheReadsStillToFix;
+  const pi = input.seat;
   if (!from || toId == null) return null;
   if (from.id === toId) return [];
   const prev: Partial<Record<number, number | null>> = {};
@@ -539,10 +541,7 @@ export function botPathLenAny(
   toId: number | null | undefined,
   maxD: number,
 ) {
-  // the saved game, for the reads still to fix: its own (B-17ci)
-  const G = input.theSavedGameForTheReadsStillToFix;
-  const pi = input.seat;
-  const p = botPathAny(G, pi, from, toId, maxD);
+  const p = botPathAny(input, from, toId, maxD);
   return p ? p.length : null;
 }
 // A beatable enemy hero (not a king unless the hunter is one) within `maxD` hops, or null.
@@ -565,7 +564,7 @@ export function botHuntTarget(
   const from = G.world.provinces[c.location];
   if (!from) return null;
   const cands: AQuarry[] = [];
-  const I = botEnemyIntel(G, pi);
+  const I = botEnemyIntel(input);
   theCharactersOf(G).forEach((e) => {
     if (!e || theRealmHasWordThatTheHeroFell(input, e.id)) return; // fallen only as the realm has word (R-043, B-17k1)
     // a quarry must be one this realm can SEE right now — the same rule that builds a human's
@@ -1243,8 +1242,8 @@ export function botSpyTarget(
   const memo = (asItsGuardReadsIt(G.players) ?? [])[pi]?._botSpyMemo ?? {};
   let best: { X: Province; d: number; sc: number } | null = null;
   theProvincesOf(G).forEach((X) => {
-    if (!X || X.terrain === 'sea' || !botKnows(G, pi, X.id)) return;
-    const bo = botBelievedOwner(G, pi, X);
+    if (!X || X.terrain === 'sea' || !botKnows(input, X.id)) return;
+    const bo = botBelievedOwner(input, X);
     if (bo == null || bo === pi || botRelationRaw(G, pi, bo) === THE_STATES_TWO_REALMS_STAND_IN.allied) return;
     const d = X.id === from.id ? 0 : botPathLenAny(input, from, X.id, maxD);
     if (d == null) return;
@@ -1256,7 +1255,7 @@ export function botSpyTarget(
     );
     let gen = 0;
     {
-      const I = botEnemyIntel(G, pi);
+      const I = botEnemyIntel(input);
       Object.values(I.generals).forEach((r) => {
         if (
           botRelationRaw(G, pi, r.player) !== THE_STATES_TWO_REALMS_STAND_IN.atWar ||

@@ -428,14 +428,16 @@ describe("a roamer's and a thief's choices read only what the realm's view shows
       [String(far.id)]: { turn: 9, terrain: 'plain', owner: 1, tax: 1, armyTypes: [], isHomeCapitalOfOwner: true },
     };
     const G = keptThen(b);
-    expect(botTheMapShowsTheCapitalOf(G, 0, 1, far.id), 'as last seen').toBe(true);
-    expect(botTheMapShowsTheCapitalOf(G, 0, 2, far.id), "not another realm's").toBe(false);
+    expect(botTheMapShowsTheCapitalOf(theInputAComputerRealmPlansFrom(G, 0), 1, far.id), 'as last seen').toBe(true);
+    expect(botTheMapShowsTheCapitalOf(theInputAComputerRealmPlansFrom(G, 0), 2, far.id), "not another realm's").toBe(
+      false,
+    );
     const never = aBotBoard(SEED);
     never.G.turn = 12;
     never.own(never.X, 0);
     never.must(never.G.players[1], 'realm 1')['homeProvinceId'] = far.id;
     const H = keptThen(never);
-    expect(botTheMapShowsTheCapitalOf(H, 0, 1, far.id), 'never seen').toBe(false);
+    expect(botTheMapShowsTheCapitalOf(theInputAComputerRealmPlansFrom(H, 0), 1, far.id), 'never seen').toBe(false);
   });
 
   /** Realm 0 holds the middle; out of its sight, two provinces of realm 1 it remembers, the poorer crowned as realm 1's

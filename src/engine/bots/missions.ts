@@ -337,7 +337,7 @@ export function botProvUndefended(input: TheInputAComputerRealmPlansFrom, prov: 
   const G = input.theSavedGameForTheReadsStillToFix;
   const pi = input.seat;
   if (!prov || prov.terrain === 'sea') return false;
-  if (!botKnows(G, pi, prov.id)) return false; // never seen — not a plan, a guess in the dark
+  if (!botKnows(input, prov.id)) return false; // never seen — not a plan, a guess in the dark
   if (!botSees(G, pi, prov.id)) {
     const b = botBelief(G, pi, prov);
     return !!b && (b.tax || 0) < theInfiltration.theTaxBelowWhichUnownedGroundCountsAsEmpty && b.owner == null; // only poor, unowned ground is ASSUMED empty
@@ -382,7 +382,7 @@ export function botInfiltrateTarget(
   let best: { readonly P: Province; readonly d: number; readonly sc: number } | null = null;
   for (const X of theProvincesOf(G)) {
     if (!X || X.terrain === 'sea') continue;
-    if (!botKnows(G, pi, X.id)) continue; // unmapped country — not a target
+    if (!botKnows(input, X.id)) continue; // unmapped country — not a target
     const b = botBelief(G, pi, X);
     if (!b) continue;
     if (b.owner === pi) continue;
@@ -395,7 +395,7 @@ export function botInfiltrateTarget(
     let depth = 0;
     for (let i = 0; i < 6; i++) {
       const N = botNeighbourProv(G, X, i);
-      const no = botBelievedOwner(G, pi, N);
+      const no = botBelievedOwner(input, N);
       if (N && no != null && no !== pi && botRelationRaw(G, pi, no) === THE_STATES_TWO_REALMS_STAND_IN.atWar) depth++;
     }
     const sc =
@@ -419,13 +419,12 @@ export function botInfiltrateOrders(
 ) {
   // the saved game, for the reads still to fix: spellcraft's (B-17ci), its own (B-17cj)
   const G = input.theSavedGameForTheReadsStillToFix;
-  const pi = input.seat;
   const P = G.world.provinces[c.location];
   if (!P) return null;
   const tgt = botInfiltrateTarget(input, c, school, range);
   if (!tgt) return null;
   const spell = school === 'necromancy' ? theNameOfTheSpell('skeletal-armies') : theNameOfTheSpell('elemental-summon');
-  const path = tgt.d > 0 ? (botPathAny(G, pi, P, tgt.P.id, range) ?? []) : [];
+  const path = tgt.d > 0 ? (botPathAny(input, P, tgt.P.id, range) ?? []) : [];
   if (tgt.d > 0 && path.length !== tgt.d) return null; // could not reconstruct the walk
   if (pre.length + path.length >= THE_ORDERS_A_HERO_GIVES_IN_A_SEASON) return null; // no phase left to cast in
   const mv = path.map((d) => botMoveOrder(d, 'Infiltrate ' + tgt.P.name));
@@ -639,7 +638,7 @@ export function botSignaturePre(
     const thePriceOfWord = THE_ALIGNMENT_ORDERS.broker.theNumbers.thePriceOfWordFromAProvince.value;
     if (L.budget >= thePriceOfWord) {
       const t = botSpyTarget(input, c, 99);
-      if (t && botKnows(G, pi, t.X.id)) {
+      if (t && botKnows(input, t.X.id)) {
         L.budget -= thePriceOfWord;
         sig.broker = 1;
         const memo = pl._botSpyMemo ?? {};
@@ -1005,7 +1004,7 @@ export function botRememberedHostAt(input: TheInputAComputerRealmPlansFrom, prov
   // the saved game, for the reads still to fix: intel's and strategy's (B-17cg), its own (B-17cj)
   const G = input.theSavedGameForTheReadsStillToFix;
   const pi = input.seat;
-  const I = botEnemyIntel(G, pi);
+  const I = botEnemyIntel(input);
   let units = 0,
     strength = 0;
   const turn = G.turn || 0;
@@ -1057,8 +1056,8 @@ export function botLairCandidates(input: TheInputAComputerRealmPlansFrom, c: Cha
   const costs: Readonly<Partial<Record<string, number>>> = RUMOUR_COST_BY_POWER;
   const out: ALairCandidate[] = [];
   theProvincesOf(G).forEach((X) => {
-    if (!X || X.terrain === 'sea' || !botKnows(G, pi, X.id)) return;
-    const bo = botBelievedOwner(G, pi, X);
+    if (!X || X.terrain === 'sea' || !botKnows(input, X.id)) return;
+    const bo = botBelievedOwner(input, X);
     if (bo != null && bo !== pi && botRelationRaw(G, pi, bo) !== THE_STATES_TWO_REALMS_STAND_IN.allied) return;
     // the land type stays on the saved game (P1-23i); the lairs its map shows, found or revealed by its exploring, as
     // its view lists them (B-17cd)
@@ -1524,7 +1523,7 @@ export function botSeaStrike(
       if (onTheMap.owner === null) {
         // the guards as the report shows them (B-17bu); its wealth as the realm's picture of it holds it, seen now or as
         // last seen (B-17cb); the sea's beasts by the race its map shows (B-17ce)
-        const tStr = botTargetDefence(G, pi, N);
+        const tStr = botTargetDefence(input, N);
         if (tStr > 0 && strIn('sea') < tStr * margin) return;
         const itsRace = botTheRaceOfAProvinceAsItsMapShows(input, N);
         const kind = KC_THE_POOR_SEAS_BEASTS_DEALT_TURN_ABOUT_WITH_THEIR_RACE_TAGS.some(
@@ -1578,7 +1577,7 @@ export function botSeaStrike(
         // the coast's defenders, seen and remembered, as the report showed them (B-17bu, B-17bv); its wealth as the
         // realm's picture of it holds it, seen now or as last seen (B-17cb)
         const ec = botEnemyChars(input, N);
-        let tStr = botTargetDefence(G, pi, N) + (bo == null ? ec.force * BOT_DEF_BONUS : 0);
+        let tStr = botTargetDefence(input, N) + (bo == null ? ec.force * BOT_DEF_BONUS : 0);
         const rem = bo != null ? botRememberedHostAt(input, N.id) : { units: 0, strength: 0 };
         tStr += rem.strength * BOT_DEF_BONUS;
         const eff = botHostMargin(
@@ -1695,7 +1694,7 @@ export function botAirStrike(
     if (bo === pi || (bo != null && botRelationRaw(G, pi, bo) !== THE_STATES_TWO_REALMS_STAND_IN.atWar)) return null;
     // the target's defenders, seen and remembered, as the report showed them (B-17bu, B-17bv)
     const ec = botEnemyChars(input, N);
-    let tStr = botTargetDefence(G, pi, N) + (bo == null ? ec.force * BOT_DEF_BONUS : 0);
+    let tStr = botTargetDefence(input, N) + (bo == null ? ec.force * BOT_DEF_BONUS : 0);
     const rem = bo != null ? botRememberedHostAt(input, N.id) : { units: 0, strength: 0 };
     tStr += rem.strength * BOT_DEF_BONUS;
     const eff = botHostMargin(
@@ -1916,7 +1915,7 @@ export function botDuelStance(
       const N = botNeighbourProv(G, P, i);
       if (N) near.push(N);
     }
-  const I = botEnemyIntel(G, pi);
+  const I = botEnemyIntel(input);
   let win: number | null = null,
     felled = 0;
   for (const e of theCharactersOf(G)) {

@@ -113,7 +113,8 @@ describe("Righteous Defence in the bots' estimates: as both battles count it, on
     const aHostDefending = (c: typeof onItsOwnGround, theOwner: number) =>
       botBattleForce(G, c, null, 'plain', { defending: true, viewerPi: 0, theOwnerOfTheProvinceItDefends: theOwner });
     return [
-      botTargetDefence(G, 0, b.must(G.world.provinces[ashwick.id], 'Ashwick')) / (attacking(null) * BOT_DEF_BONUS),
+      botTargetDefence(theInputAComputerRealmPlansFrom(G, 0), b.must(G.world.provinces[ashwick.id], 'Ashwick')) /
+        (attacking(null) * BOT_DEF_BONUS),
       aHostDefending(onAnotherRealmsGround, 2) / attacking(onAnotherRealmsGround),
       aHostDefending(onItsOwnGround, 1) / attacking(onItsOwnGround),
     ]
