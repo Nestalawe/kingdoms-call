@@ -63,6 +63,7 @@ B-17's rows from B-17au on; its first rows are in
 - B-17by: #1019 BOT-V1: the Broker hires from the wanderers its realm's list shows, by what it shows
 - B-17bz: #1019 BOT-V1: graves only from the realm's grave lore
 - B-17ca: #1019 BOT-V1: the four facts no report holds, replaced by what the view offers
+- B-17co: #1019 BOT-V1: marching and the border take the realm's own land from its view's list
 
 ## The new items, continued
 

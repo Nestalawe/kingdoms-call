@@ -848,6 +848,21 @@ export function botTheHolderAsItsMapShows(
   if (!theViewAComputerRealmPlansFrom(G, pi)) return prov.owner;
   return botMapAsKnown(G, pi)[prov.id]?.owner;
 }
+/** B-17co (R-043): who holds province `provId` for a march or a border, given the holder realm `pi`'s map shows
+ *  (`onItsMap`): the realm itself only where its view lists the province among its own, as its report lists them; a
+ *  province its map remembers as its own but its view no longer lists has no holder the realm knows of (open land);
+ *  any other holder as its map shows it. Where no turn kept the world, the holder its map shows. */
+export function botTheHolderWithItsOwnLandAsItsViewListsIt(
+  G: GameState,
+  pi: number,
+  provId: number,
+  onItsMap: number | null | undefined,
+): number | null | undefined {
+  const view = theViewAComputerRealmPlansFrom(G, pi);
+  if (!view) return onItsMap;
+  if (view.sight.owned.has(provId)) return pi;
+  return onItsMap === pi ? null : onItsMap;
+}
 /** B-17cb (R-043, KD-618): whether realm `pi`'s map shows province `provId` as realm `j`'s capital, its crown as the
  *  report draws it (the founding capital, held by its founder): on its map now, else as its memory last saw it. Where no
  *  turn kept the world, `j`'s founding capital as the saved game has it. */

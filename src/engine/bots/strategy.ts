@@ -61,6 +61,7 @@ import {
   theItemsTheBotsKnowARivalsHeroCarries,
   BOT_ASSUMED_SKILLS,
   botMapAsKnown,
+  botTheHolderWithItsOwnLandAsItsViewListsIt,
   theCompaniesOfAHostAsTheRealmSeesThem,
 } from './intel.ts';
 import { BOT_SPECIALIST_SKILLS } from './specialist-skills.ts';
@@ -127,18 +128,14 @@ export function botIsBotPlayer(
   const p = (G.players ?? [])[j];
   return !!(p && ((p._isBot ?? false) || p.isBot));
 }
-// Land a column may march through freely: our own, or an ally's (free passage), as the realm's map shows it (R-043):
-// land it has never seen is not passable.
+// Land a column may march through freely: our own, as the realm's view lists its own provinces, or an ally's (free
+// passage) as the realm's map shows it (R-043, B-17co): land it has never seen is not passable.
 export function botPassable(G: GameState, pi: number | null, N: Province | null | undefined) {
   if (!N) return false;
   const k = pi == null ? N : botMapAsKnown(G, pi)[N.id];
-  return (
-    !!k &&
-    k.terrain != null &&
-    k.terrain !== 'sea' &&
-    // the holder on the realm's map, which keeps a lost province out of sight as its own (KD-630)
-    (k.owner === pi || (k.owner != null && botRelationRaw(G, pi, k.owner) === THE_STATES_TWO_REALMS_STAND_IN.allied))
-  );
+  if (k?.terrain == null || k.terrain === 'sea') return false;
+  const holder = pi == null ? k.owner : botTheHolderWithItsOwnLandAsItsViewListsIt(G, pi, N.id, k.owner);
+  return holder === pi || (holder != null && botRelationRaw(G, pi, holder) === THE_STATES_TWO_REALMS_STAND_IN.allied);
 }
 export function botHomeId(G: GameState, pi: number) {
   const home = G.players[pi]?.homeProvinceId;
@@ -1650,7 +1647,8 @@ export function botIsEdge(G: GameState, pi: number, prov: Province) {
     const onTheMap = theMap[N.id];
     if (onTheMap?.terrain == null) return true;
     if (onTheMap.terrain === 'sea') continue;
-    const holder = onTheMap.owner; // the realm's map, as botPassable reads it (KD-630)
+    // its own land as its view lists it, any other holder as its map shows it, as botPassable reads it (B-17co)
+    const holder = botTheHolderWithItsOwnLandAsItsViewListsIt(G, pi, N.id, onTheMap.owner);
     if (holder == null || (holder !== pi && botRelationRaw(G, pi, holder) === THE_STATES_TWO_REALMS_STAND_IN.atWar))
       return true;
   }

@@ -2,7 +2,9 @@
 // (B-17bo, R-043): its home (botHomeId), how wide its realm is
 // (botEmpireDiameter), whether a rival host stands on or beside its land (botUnderAttack), the garrison its home wants
 // (botGarrisonTarget), its ports for ships and flyers (botCoastalPorts, botFlyerPorts) and whether the sea beside a port
-// is worth taking (botSeaWorthTaking). Each case keeps the world
+// is worth taking (botSeaWorthTaking). Whether land is free to march through (botPassable) and whether a province
+// borders open country (botIsEdge) take the realm's own land from its view's list of its own provinces, never from its
+// map's memory, which can still name it holder of a province it lost (B-17co). Each case keeps the world
 // as the turn does, then takes the land from the realm in the world as it stands, and asks again: an answer that
 // follows the change is a read still on the saved game.
 // Level 1 (unit): each helper called directly on the engine's modules, on the middle of a bot world
@@ -17,6 +19,8 @@ import {
   botFlyerPorts,
   botGarrisonTarget,
   botHomeId,
+  botIsEdge,
+  botPassable,
   botRoles,
   botSeaWorthTaking,
   botUnderAttack,
@@ -165,5 +169,48 @@ describe("the route and role helpers read a computer realm's own land from the w
       G.characters.filter((c) => c._botRole === 'admiral').map((c) => c.id),
       'no admiral',
     ).toEqual([]);
+  });
+});
+
+describe("marching and the border read a computer realm's own land from its view's list, not its map's memory (B-17co)", () => {
+  /** A province out of realm 0's sight whose every neighbour is out of its sight too; it and its neighbours remembered
+   *  as realm 0's own on turn 8, though realm 1 holds them all. */
+  function stageTheLandItLost() {
+    const { b } = stage();
+    const nearX = new Set([b.X, ...b.ring1].map((p) => p.id));
+    const lost = b.must(
+      b.G.world.provinces.find((p) => !nearX.has(p.id) && !b.nbrs(p).some((q) => nearX.has(q.id))),
+      'a province whose neighbours are all out of sight',
+    );
+    const memory: Record<string, unknown> = {};
+    [lost, ...b.nbrs(lost)].forEach((p) => {
+      b.own(p, 1);
+      memory[String(p.id)] = { turn: 8, terrain: 'plain', owner: 0, tax: 2, armyTypes: [] };
+    });
+    b.must(b.G.players[0], 'realm 0')['_provMemory'] = memory;
+    return { b, lost };
+  }
+
+  test('a province its map remembers as its own but its view no longer lists is not free to march through', () => {
+    const { b, lost } = stageTheLandItLost();
+    const G = keptThen(b);
+    expect(botPassable(G, 0, G.world.provinces[lost.id]), 'the lost province, not passable').toBe(false);
+    expect(botPassable(G, 0, G.world.provinces[b.X.id]), 'its own province, as its view lists it').toBe(true);
+  });
+
+  test('a province among land it lost borders open country', () => {
+    const { b, lost } = stageTheLandItLost();
+    const G = keptThen(b);
+    const at = b.must(G.world.provinces[lost.id], 'the lost province');
+    expect(botIsEdge(G, 0, at), 'its lost neighbours are open country').toBe(true);
+  });
+
+  test('where no turn kept the world, the holder its map shows, as before', () => {
+    const { b, lost } = stageTheLandItLost();
+    const G = b.state();
+    upgradeGameState(G);
+    const at = b.must(G.world.provinces[lost.id], 'the lost province');
+    expect(botPassable(G, 0, at), 'passable, as its map shows it').toBe(true);
+    expect(botIsEdge(G, 0, at), 'no edge, as its map shows it').toBe(false);
   });
 });
