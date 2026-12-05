@@ -278,3 +278,4 @@ at once.
 | [R-205](R-205-a-blows-and-an-arrows-damage-in-a-personal-combat.md) | A blow's and an arrow's damage in a personal combat | 2026-12-05 | Confirmed | [`guardian-melee`](../../tests/unit/guardian-melee.test.ts) |
 | [R-206](R-206-a-fights-end-rolls-for-melee-after-any-success.md) | A fight's end rolls for Melee after any success | 2026-12-05 | Confirmed | [`xp-fight-win`](../../tests/unit/xp-fight-win.test.ts) |
 | [R-207](R-207-how-the-slow-skills-are-learned-in-the-field-naval-only-for-a-fleets-leader.md) | How the slow skills are learned in the field: Naval only for a fleet's leader | 2026-12-05 | Confirmed (open question) | [`xp-naval-passenger`](../../tests/unit/xp-naval-passenger.test.ts) |
+| [R-208](R-208-a-computer-realms-new-king-acts-from-his-crowning-his-points-unspent.md) | A computer realm's new king acts from his crowning, his points unspent | 2026-12-05 | Decided, not built | no test yet |

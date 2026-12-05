@@ -39,22 +39,6 @@ the question (for example "2026-11-20: (1)"). Then click **Commit changes**.
 Also open: the one point each ruling marked "(open question)" in [the rulings' index](rulings/README.md) leaves, in its
 "Open" line. For example, [R-082](rulings/R-082-run-them-down.md) leaves open whether +15% is the right figure.
 
-## 201. When a computer realm's king falls, does his heir act at once?
-
-Found on 5 December 2026 (B-17cs, KD-586, #1019). *Unlocks:* B-17cs, then B-17ck.
-
-A player's first orders after a crowning name the heir and clear his mark. A computer realm sends no such orders, so
-its new king stays marked, and idle, for life.
-
-1. **Clear the mark for computer realms only, at the succession.** His 4 points stay unspent.
-2. **As 1, and the bots spend his 4 points.** A slightly stronger computer heir.
-3. **Clear it for every realm, as the row says.** Players lose the heir's naming.
-
-*Assessment:* (1), the smallest change; players see none. *Example:* Ostmark's computer king falls in turn 9; today
-his heir never leaves the capital, under (1) he marches from turn 10.
-
-*Touches:* none.
-
 ## 202. Do last turn's Clairvoyance target and a realm's own war of this turn leave the saved game?
 
 Found on 5 December 2026 (B-17cd, #1019). *Unlocks:* the rest of B-17cd's row, then B-17ck.
