@@ -4,6 +4,7 @@
 // save, a rival's concession too, which a concede order puts in force before the bots' diplomacy (B-17bv). One read
 // stays on the world, pinned here: the Reckoning's call of a realm whose own war without warning broke an alliance this
 // turn (KD-629). Whether the claimant's king lives is as the realm knows it: unless it has word that he fell (B-17ca).
+// A war's weighing finds a rival's capital by the crown the realm's map shows (B-17cb).
 // Each case keeps the world, then changes the world as it stands, and plays the pass: a choice made from the changed
 // world is a read still on it.
 // Level 1 (unit): each pass called directly on the engine's modules, on the middle of a bot world
@@ -155,6 +156,24 @@ describe("the bots' diplomacy, concession and Reckoning's call read the world as
     keepTheWorldTheComputerRealmsPlanFrom(K, playerView);
     onItsCard.realm(2)['conceded'] = false;
     expect(botWarAssess(K, 0, 1, {}).ratio, 'its ally, conceded on its card, weighs nothing').toBeLessThan(before);
+  });
+
+  test("a war's weighing finds a rival's capital by the crown its map shows, not the saved game's record (B-17cb)", () => {
+    const b = aBotBoard(SEED);
+    b.G.turn = 12;
+    b.G.relations = {};
+    b.own(b.X, 0);
+    b.must(b.G.players[0], 'realm 0')['_encountered'] = [1, 2];
+    const capital = b.must(b.ring1[0], 'a province beside the middle');
+    b.own(capital, 1);
+    b.must(b.G.players[1], 'realm 1')['homeProvinceId'] = capital.id;
+    b.hero({ player: 0, at: capital }); // its own hero there: it sees the capital, crowned and unguarded
+    const G = b.state();
+    upgradeGameState(G);
+    keepTheWorldTheComputerRealmsPlanFrom(G, playerView);
+    // the saved game's record of realm 1's founding capital, read now, names another province
+    b.must(G.players[1], 'realm 1').homeProvinceId = b.must(b.ring2[3], 'a province two away').id;
+    expect(botWarAssess(G, 0, 1, {}).opp, 'its weighing of realm 1').toContain('capital unguarded');
   });
 
   test('its own land as its view shows it: a realm that held land as the last turn ended does not concede', () => {

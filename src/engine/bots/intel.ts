@@ -860,6 +860,13 @@ export function botTheMapShowsTheCapitalOf(
   const lastSeen = seen.remembered;
   return !!lastSeen && lastSeen.isHomeCapitalOfOwner && lastSeen.owner === j;
 }
+/** B-17cb (R-043, KD-618): the province realm `pi`'s map shows crowned as realm `j`'s capital (botTheMapShowsTheCapitalOf),
+ *  or null where it shows none. Where no turn kept the world, `j`'s founding capital as the saved game has it. */
+export function botTheCapitalOfAsItsMapShows(G: GameState, pi: number, j: number): number | null {
+  const view = theViewAComputerRealmPlansFrom(G, pi);
+  if (!view) return (asItsGuardReadsIt(G.players) ?? [])[j]?.homeProvinceId ?? null;
+  return view.provinces.find((p) => botTheMapShowsTheCapitalOf(G, pi, j, p.id))?.id ?? null;
+}
 // Owner as believed (live if scouted, else last seen). `undefined` = never seen this ground.
 export function botBelievedOwner(G: GameState, pi: number, prov: Province | null | undefined) {
   const b = botBelief(G, pi, prov);

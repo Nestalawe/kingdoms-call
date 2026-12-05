@@ -25,6 +25,7 @@ import {
   botVisibleCharsIn,
   botMapAsKnown,
   theCompaniesOfAHostAsTheRealmSeesThem,
+  botTheCapitalOfAsItsMapShows,
 } from './intel.ts';
 import { botCanBeatGuardian, botFillOrders, botPathLenAny } from './spellcraft.ts';
 import { THE_WEIGHTS_OF_THE_SEAT_IN_PLAY } from './the-weights-each-bot-realms-seat-plays-read-live-the-newest-when-no-seat-is-set.ts';
@@ -420,8 +421,8 @@ export function botWarAssess(
       botHeardBattle(G, pi, x),
   );
   if (news.some((x) => (x.a === j && !x.w) || (x.d === j && x.w))) opp.push('lost a battle');
-  // the rival's capital, read on the world: its report shows a capital it sees, as last seen (B-17cb, KD-618)
-  const home = pls[j]?.homeProvinceId,
+  // the rival's capital as the realm's map shows its crown, seen now or as last seen (B-17cb, R-043)
+  const home = botTheCapitalOfAsItsMapShows(G, pi, j),
     H = home != null ? G.world.provinces[home] : null;
   if (H && botKnows(G, pi, H.id)) {
     const I = botEnemyIntel(G, pi);
