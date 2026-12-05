@@ -109,6 +109,7 @@ import type { Army, Character, GameState, Item, Province, ProvinceFeature } from
 import type { ABotRealmsLedger, TheBotsSpecialistRoles } from './intel.ts';
 import { aPaddingOrder } from './the-bots-record-of-their-choices-per-realm-per-turn-kept-outside-the-save.ts';
 import { THE_ORDERS_A_HERO_GIVES_IN_A_SEASON } from '../rules-on-plain-values/the-orders-a-hero-gives-in-a-season-and-the-hit-points-he-has-when-his-maximum-is-not-written.ts';
+import type { TheInputAComputerRealmPlansFrom } from './the-input-a-computer-realm-plans-from-its-view-its-realm-its-heroes-and-its-door.ts';
 
 // Its types (plan P1-10b46): each parameter typed as wide as the body's guards, so each guard stays.
 /** A phase's order as the passes read a plan: an order, or a gap the plan holds. */
@@ -240,10 +241,12 @@ export function botTheLairsItsMapShows(G: GameState, pi: number): number {
   );
 }
 export function botSpecialistRoles(
-  G: GameState,
-  pi: number,
+  input: TheInputAComputerRealmPlansFrom,
   excluded?: ReadonlySet<number> | null,
 ): TheBotsSpecialistRoles {
+  // the saved game, for the reads still to fix: intel's and strategy's (B-17cg), its own and spellcraft's (B-17ci)
+  const G = input.theSavedGameForTheReadsStillToFix;
+  const pi = input.seat;
   const cache = botTurnCache(G);
   const spec = cache.spec ?? {};
   cache.spec = spec;
@@ -634,7 +637,14 @@ export function botScoutOrders(G: GameState, pi: number, c: Character, pre: read
 // ROAM (2026-09-26, Toby item 5) — a hero sent out to FIND wandering heroes: the nearest known land
 // province (not an enemy's) that none of the realm's characters has ever stood in, up to a few hops
 // through any land; explore on arrival so the walk maps ground too. Falls back to the scout target.
-export function botRoamOrders(G: GameState, pi: number, c: Character, pre: readonly AnOrderAsThePassesReadIt[]) {
+export function botRoamOrders(
+  input: TheInputAComputerRealmPlansFrom,
+  c: Character,
+  pre: readonly AnOrderAsThePassesReadIt[],
+) {
+  // the saved game, for the reads still to fix: intel's (B-17cg), its own and spellcraft's (B-17ci)
+  const G = input.theSavedGameForTheReadsStillToFix;
+  const pi = input.seat;
   const P = G.world.provinces[c.location];
   if (!P) return null;
   const theWork = THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.specialistsWork;
@@ -1452,13 +1462,15 @@ function theSecondRoleMarked(o: { readonly action: string; _role2?: string }, r2
   o._role2 = r2;
 }
 export function botSpecialistOrders(
-  G: GameState,
-  pi: number,
+  input: TheInputAComputerRealmPlansFrom,
   c: Character,
   pre: readonly AnOrderAsThePassesReadIt[],
   role: string | null | undefined,
   L: ABotRealmsLedger | null | undefined,
 ) {
+  // the saved game, for the reads still to fix: its own (B-17ci)
+  const G = input.theSavedGameForTheReadsStillToFix;
+  const pi = input.seat;
   const w = botRoleWork(G, pi, c, pre, role, L);
   if (w) return w;
   const r2 = c._botRole2;
@@ -1476,7 +1488,10 @@ export function botSpecialistOrders(
 // DEFENDER POST — the owned land province whose Defend zone covers the most owned tax not already
 // covered (`covered`: provinces a field host stands on plus earlier defenders' zones). Sticky: the
 // current post is kept while it scores well against the best. Returns {X,d,sc} or null.
-export function botDefenderPost(G: GameState, pi: number, c: Character, covered: ReadonlySet<number>) {
+export function botDefenderPost(input: TheInputAComputerRealmPlansFrom, c: Character, covered: ReadonlySet<number>) {
+  // the saved game, for the reads still to fix: intel's and strategy's (B-17cg), its own (B-17ci)
+  const G = input.theSavedGameForTheReadsStillToFix;
+  const pi = input.seat;
   const P = G.world.provinces[c.location];
   if (!P) return null;
   const home = botHomeId(G, pi);
@@ -1536,13 +1551,15 @@ function theArmyTypesOf(X: Province): readonly string[] {
 // DEFENDER ORDERS — hire, walk to the post (if not there), ONE Defend, recruit to self at an owned post,
 // then the useful tail: Bless / Illusory Terrain / Resurrect (and Oratory while a hostile host is near), cross-training with anyone standing here, else Tactical drill / the best skill to raise.
 export function botDefenderOrders(
-  G: GameState,
-  pi: number,
+  input: TheInputAComputerRealmPlansFrom,
   c: Character,
   pre: readonly AnOrderAsThePassesReadIt[],
   post: { readonly X: Province; readonly d: number } | null | undefined,
   L: ABotRealmsLedger | null | undefined,
 ) {
+  // the saved game, for the reads still to fix: intel's and strategy's (B-17cg), its own and spellcraft's (B-17ci), missions' (B-17cj)
+  const G = input.theSavedGameForTheReadsStillToFix;
+  const pi = input.seat;
   const P = G.world.provinces[c.location];
   if (!P) return null;
   const theDefenders = THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.specialistsDefenders;
@@ -1658,7 +1675,10 @@ function theWayOnThePath(d: number | undefined): number {
 // botFrontierTarget) in bots/strategy.ts.
 // HOME THREAT — the strongest at-war enemy host standing near the capital (a human
 // massing on the border). {force, provId} or null.
-export function botHomeThreat(G: GameState, pi: number) {
+export function botHomeThreat(input: TheInputAComputerRealmPlansFrom) {
+  // the saved game, for the reads still to fix: intel's and strategy's (B-17cg), its own (B-17ci)
+  const G = input.theSavedGameForTheReadsStillToFix;
+  const pi = input.seat;
   const hid = botHomeId(G, pi);
   const H = hid != null ? G.world.provinces[hid] : null;
   if (!H) return null;
@@ -1930,14 +1950,16 @@ export function botChainHops(
 // remains on arrival — the attack itself and any chained follow-ups. null when nothing winnable
 // exists in reach.
 export function botDistantStrike(
-  G: GameState,
-  pi: number,
+  input: TheInputAComputerRealmPlansFrom,
   c: Character,
   P: Province,
   myStr: number,
   T: TheWeightsAMarchReads,
   maxHops: number,
 ) {
+  // the saved game, for the reads still to fix: intel's and strategy's (B-17cg), phase-one's (B-17ch), its own (B-17ci), missions' (B-17cj)
+  const G = input.theSavedGameForTheReadsStillToFix;
+  const pi = input.seat;
   if (maxHops <= 0) return null;
   const _pins = botPins(G, pi);
   const margin = botMarginFor(G, pi, c, T);

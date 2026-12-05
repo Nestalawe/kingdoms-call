@@ -22,6 +22,7 @@ import { botHeroCap, botRecruitableTypes } from '../../src/engine/bots/strategy.
 import { botRoleReady, botRoleWork, botScholarOrders, botSpecialistRoles } from '../../src/engine/bots/specialists.ts';
 import type { Character, GameState } from '../../src/schemas/saved-game-state.ts';
 import { theInputsOfTheComputerRealms } from '../../src/engine/bots/the-input-a-computer-realm-plans-from-its-view-its-realm-its-heroes-and-its-door.ts';
+import { theInputAComputerRealmPlansFrom } from '../../src/engine/bots/the-input-a-computer-realm-plans-from-its-view-its-realm-its-heroes-and-its-door.ts';
 
 const SEED = Number(process.env['KC_SEED']) >>> 0 || 1;
 
@@ -243,9 +244,13 @@ describe('the scholars: one more for a realm whose alignment adds to research, a
     armies: [],
   });
   test('a Neutral realm wants one scholar more than any other, a realm of none none more', () => {
-    const aDivineRealms = botSpecialistRoles(aRealm('Divine'), 0).want['scholar'] ?? 0;
+    const aDivineRealms = botSpecialistRoles(theInputAComputerRealmPlansFrom(aRealm('Divine'), 0)).want['scholar'] ?? 0;
     expect(
-      byCreed((creed) => String((botSpecialistRoles(aRealm(creed), 0).want['scholar'] ?? 0) - aDivineRealms)),
+      byCreed((creed) =>
+        String(
+          (botSpecialistRoles(theInputAComputerRealmPlansFrom(aRealm(creed), 0)).want['scholar'] ?? 0) - aDivineRealms,
+        ),
+      ),
     ).toBe('Divine: 0; Good: 0; Druidic: 0; Neutral: 1; Pagan: 0; Evil: 0; Undead: 0; none: 0');
   });
   test("a Neutral realm's Sage 1 scholar is ready, researches and has work; any other realm's trains until Sage 2", () => {

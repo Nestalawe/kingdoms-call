@@ -60,7 +60,10 @@ import { THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY } from './the-bots-valuati
 import { asItsGuardReadsIt } from '../rules-on-plain-values/a-guarded-value-read-as-it-is-and-a-skill-held-above-nothing.ts';
 import type { PhaseOrder } from '../../schemas/orders-a-realm-submits.ts';
 import type { Army, Character, GameState, Province, ProvinceFeature } from '../../schemas/saved-game-state.ts';
-import type { TheInputsOfTheComputerRealmsBySeat } from './the-input-a-computer-realm-plans-from-its-view-its-realm-its-heroes-and-its-door.ts';
+import type {
+  TheInputAComputerRealmPlansFrom,
+  TheInputsOfTheComputerRealmsBySeat,
+} from './the-input-a-computer-realm-plans-from-its-view-its-realm-its-heroes-and-its-door.ts';
 import {
   aCopyOfAnOrderKeepingItsPaddingKind,
   aPaddingOrder,
@@ -437,11 +440,13 @@ export function botDuelRating(c: Character) {
 // Nearest at-war enemy province worth raiding (rich, or holding enemy characters/armies) within
 // `maxD` hops for an UNARMED character (who may cross anyone's land). Returns {P, d} or null.
 export function botRaidTarget(
-  G: GameState,
-  pi: number,
+  input: TheInputAComputerRealmPlansFrom,
   from: Province | null | undefined,
   maxD: number,
 ): { P: Province; d: number; sc: number } | null {
+  // the saved game, for the reads still to fix: intel's (B-17cg), its own (B-17ci)
+  const G = input.theSavedGameForTheReadsStillToFix;
+  const pi = input.seat;
   // only ground this realm has seen, valued on the owner and wealth it BELIEVES are there plus
   // whatever characters it can actually see standing in it.
   let best: { P: Province; d: number; sc: number } | null = null;
@@ -533,13 +538,15 @@ export function botPathLenAny(
 }
 // A beatable enemy hero (not a king unless the hunter is one) within `maxD` hops, or null.
 export function botHuntTarget(
-  G: GameState,
-  pi: number,
+  input: TheInputAComputerRealmPlansFrom,
   c: Character,
   maxD: number,
   duelSim:
     ((hunter: Character, quarry: Character, rounds: number) => ADuelsForecast | null | undefined) | null | undefined,
 ) {
+  // the saved game, for the reads still to fix: intel's and strategy's (B-17cg), its own (B-17ci)
+  const G = input.theSavedGameForTheReadsStillToFix;
+  const pi = input.seat;
   if (!(
     Number(asItsGuardReadsIt(c.skills)?.melee) >= theHunts.theLevelOfMeleeOrArcheryFromWhichAHeroHuntsEnemyHeroes ||
     Number(asItsGuardReadsIt(c.skills)?.archery) >= theHunts.theLevelOfMeleeOrArcheryFromWhichAHeroHuntsEnemyHeroes

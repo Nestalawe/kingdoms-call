@@ -94,7 +94,11 @@ describe("a computer realm's notes and later reads weigh a seen host by the band
   test('botRaidTarget values a province by the companies of the host its report shows there', () => {
     const [small, large] = forBothHosts((troops, quality) => {
       const { G, b } = aRivalHostInSight(troops, quality);
-      return botRaidTarget(G, 0, G.world.provinces[b.must(b.ring1[0], 'a province beside the middle').id], 3);
+      return botRaidTarget(
+        theInputAComputerRealmPlansFrom(G, 0),
+        G.world.provinces[b.must(b.ring1[0], 'a province beside the middle').id],
+        3,
+      );
     });
     expect(small?.P.id).toBeDefined();
     expect(large?.sc).toBe(small?.sc);
@@ -107,7 +111,7 @@ describe("a computer realm's notes and later reads weigh a seen host by the band
         b.own(H, 0);
         b.must(b.G.players[0], 'realm 0')['homeProvinceId'] = H.id;
       });
-      return botHomeThreat(G, 0)?.force;
+      return botHomeThreat(theInputAComputerRealmPlansFrom(G, 0))?.force;
     });
     expect(small).toBeGreaterThan(0);
     expect(large).toBe(small);

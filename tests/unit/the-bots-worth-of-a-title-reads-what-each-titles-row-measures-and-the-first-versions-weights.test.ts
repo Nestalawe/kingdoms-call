@@ -14,6 +14,7 @@ import { botTurnCache } from '../../src/engine/bots/intel.ts';
 import { botSpecialistRoles } from '../../src/engine/bots/specialists.ts';
 import { botTargetTitles, botTitleFocusSkill } from '../../src/engine/bots/spellcraft.ts';
 import type { Character, GameState } from '../../src/schemas/saved-game-state.ts';
+import { theInputAComputerRealmPlansFrom } from '../../src/engine/bots/the-input-a-computer-realm-plans-from-its-view-its-realm-its-heroes-and-its-door.ts';
 
 /** A living hero of the realm seated at `player`, of the skills given. */
 const aHero = (id: number, player: number, skills: Readonly<Record<string, number>>, more: object = {}) => ({
@@ -168,7 +169,7 @@ test('a chased title wants one specialist more, of the role whose work earns its
     const G = aWorld([], { world: { cols: 3, rows: 1, provinces: [] } });
     const cache = botTurnCache(G);
     cache.titles = { 0: titles };
-    return botSpecialistRoles(G, 0).want;
+    return botSpecialistRoles(theInputAComputerRealmPlansFrom(G, 0)).want;
   };
   const none = want([]);
   /** The specialists wanted with none chased, and one more of each role named. */

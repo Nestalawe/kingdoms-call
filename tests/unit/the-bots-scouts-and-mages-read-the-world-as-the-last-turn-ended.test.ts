@@ -35,6 +35,7 @@ import { keepTheWorldTheComputerRealmsPlanFrom } from '../../src/engine/bots/the
 import { playerView } from '../../src/engine/sight/what-each-realm-may-see-of-the-world.ts';
 import { upgradeGameState } from '../../src/engine/saves/upgrade-a-saved-game-and-check-it.ts';
 import { THE_STATES_TWO_REALMS_STAND_IN } from '../../src/content/the-relations-between-two-realms-the-three-states-a-pair-stands-in-and-the-treat-declaration.ts';
+import { theInputAComputerRealmPlansFrom } from '../../src/engine/bots/the-input-a-computer-realm-plans-from-its-view-its-realm-its-heroes-and-its-door.ts';
 
 const SEED = Number(process.env['KC_SEED']) >>> 0 || 1;
 
@@ -138,7 +139,7 @@ describe("the specialists' helpers read a computer realm's own land from the wor
     upgradeGameState(G);
     keepTheWorldTheComputerRealmsPlanFrom(G, playerView);
     b.own(b.must(G.world.provinces[ours.id], 'the province beside'), null); // lost after the last turn ended
-    const court = botSpecialistRoles(G, 0);
+    const court = botSpecialistRoles(theInputAComputerRealmPlansFrom(G, 0));
     expect(court.want['scout'], 'a scout wanted for the unmapped province').toBeGreaterThan(0);
   });
 
@@ -304,7 +305,7 @@ describe("a roamer's and a thief's choices read only what the realm's view shows
       G.characters.find((c) => c.id === him.id),
       'the roamer',
     );
-    const orders = botRoamOrders(G, 0, hero, []) ?? [];
+    const orders = botRoamOrders(theInputAComputerRealmPlansFrom(G, 0), hero, []) ?? [];
     expect(orders[0]?.desc, 'the lair nobody found adds nothing').toContain('Roam to ' + a.name);
   });
 
@@ -535,7 +536,7 @@ describe("a roamer's and a thief's choices read only what the realm's view shows
       G.characters.find((c) => c.id === him.id),
       'the roamer',
     );
-    const orders = botRoamOrders(G, 0, hero, []) ?? [];
+    const orders = botRoamOrders(theInputAComputerRealmPlansFrom(G, 0), hero, []) ?? [];
     expect(orders[0]?.desc ?? '', 'toward the richer as last seen').toContain(richer.name);
   });
 
@@ -619,7 +620,14 @@ describe("a roamer's and a thief's choices read only what the realm's view shows
       'the column',
     );
     const P = b.must(G.world.provinces[b.X.id], 'the middle');
-    const strike = botDistantStrike(G, 0, c, P, botBattleForce(G, c, null, 'plain', undefined), botTuning(G, 0), 3);
+    const strike = botDistantStrike(
+      theInputAComputerRealmPlansFrom(G, 0),
+      c,
+      P,
+      botBattleForce(G, c, null, 'plain', undefined),
+      botTuning(G, 0),
+      3,
+    );
     const stage = b.must(G.world.provinces[strike?.stageId ?? -1], 'the staging province');
     expect(
       b.nbrs(stage).some((q) => q.id === richThen.id),

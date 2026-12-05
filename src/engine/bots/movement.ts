@@ -301,7 +301,7 @@ export function runBotMovement(
     const leaders = all.filter((c) => roles.leaders.includes(c.id)).sort((a, b) => _rolePri(a) - _rolePri(b));
     const leaderAt = (provId: number) => leaders.find((l) => l.location === provId) ?? null;
     const homeId = botHomeId(G, pi);
-    const homeThreat = botHomeThreat(G, pi);
+    const homeThreat = botHomeThreat(input);
     const heroClaimed = new Set<number>(); // one seeker per wandering hero
     // ── COMPANIONS: every general leading a host gets an unarmed hero at his side —
     // ideally a mage, who casts offensive / supporting / defensive spells for him in the early phases
@@ -356,7 +356,7 @@ export function runBotMovement(
           if (best) escortOf[best.h.id] = l;
         });
     }
-    const spec = botSpecialistRoles(G, pi, new Set(Object.keys(escortOf).map(Number))); // scholar / scout / spy / thief
+    const spec = botSpecialistRoles(input, new Set(Object.keys(escortOf).map(Number))); // scholar / scout / spy / thief
     // Feeders and unarmed characters are planned after the leaders so a leader's muster claims the
     // province's recruit slots first.
     botResurrectErrands(input, all, roles, assigned); // 2026-09-28 (Toby): white mages raise the realm's fallen first
@@ -418,9 +418,9 @@ export function runBotMovement(
       }
       // ── DEFENDER: hold a post whose watch covers the most unguarded owned land (Sept 2026, Toby). ──
       if (!isLeader && !c.isKing && roles.defenders.includes(c.id)) {
-        const post = botDefenderPost(G, pi, c, defCovered);
+        const post = botDefenderPost(input, c, defCovered);
         if (post) c._botPost = post.X.id;
-        const dO = botDefenderOrders(G, pi, c, pre, post, L);
+        const dO = botDefenderOrders(input, c, pre, post, L);
         if (dO) {
           const at = post?.d === 0 ? post.X : P;
           botZoneOf(G, at).forEach((q) => defCovered.add(q.id));
@@ -609,7 +609,7 @@ export function runBotMovement(
           _heroesNow < theUnarmed.theHeroesBelowWhichACourtSendsItsHeroesOutToFindWanderers &&
           maxHops > 0
         ) {
-          const rm = botRoamOrders(G, pi, c, pre);
+          const rm = botRoamOrders(input, c, pre);
           if (rm) {
             theTurnsOrders(G)[c.id] = rm;
             assigned.add(c.id);
@@ -747,7 +747,7 @@ export function runBotMovement(
             // Hunters also set out only in good health.
             const hunt =
               hp >= mhp * theUnarmed.theShareOfHisMostHitPointsFromWhichAHunterSetsOut
-                ? botHuntTarget(G, pi, c, theUnarmed.theMostHopsAHunterSearchesForAQuarry, hooks.duelSim)
+                ? botHuntTarget(input, c, theUnarmed.theMostHopsAHunterSearchesForAQuarry, hooks.duelSim)
                 : null;
             if (hunt?.mem) {
               const path = (
@@ -781,7 +781,7 @@ export function runBotMovement(
             }
             // RAIDER: walk into enemy land and cast; Invisibility first if the school allows.
             if (botOffensiveMagic(c) >= 1) {
-              const raid = botRaidTarget(G, pi, P, theUnarmed.theMostHopsARaiderSearchesForALandToRaid);
+              const raid = botRaidTarget(input, P, theUnarmed.theMostHopsARaiderSearchesForALandToRaid);
               if (raid) {
                 const path = botPathAny(G, pi, P, raid.P.id, theUnarmed.theMostHopsARaiderSearchesForALandToRaid) ?? [];
                 const mv = path
@@ -936,7 +936,7 @@ export function runBotMovement(
         if (!isLeader && hp >= mhp * theUnarmed.theShareOfHisMostHitPointsFromWhichASpecialistTakesHisOrders) {
           const role = spec.byId[c.id]; // Sept 2026: a non-leading king may be the slayer or the scholar
           if (role) {
-            const so = botSpecialistOrders(G, pi, c, pre, role, L);
+            const so = botSpecialistOrders(input, c, pre, role, L);
             if (so) {
               theTurnsOrders(G)[c.id] = so;
               assigned.add(c.id);
@@ -1343,7 +1343,7 @@ export function runBotMovement(
       // unarmed): look across the whole realm for a winnable province and march on it. Before this
       // a host parked on an edge beside one over-strong guard held for the rest of the game while
       // easier land sat three hops away behind its own borders.
-      const ds = botDistantStrike(G, pi, c, P, myStr, T, maxHops);
+      const ds = botDistantStrike(input, c, P, myStr, T, maxHops);
       if (ds) {
         if (
           ds.moves.some((m) => {

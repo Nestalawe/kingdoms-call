@@ -2949,32 +2949,33 @@ describe('The spellcraft on what no matrix game hands it (P1-10b43)', () => {
         () => fn('botPathAny')(G, 0, P0, 1, 0),
         () => fn('botPathLenAny')(G, 0, P0, 1, 3),
         () => fn('botPathLenAny')(G, 0, P0, 7, 3),
-        () => fn('botHuntTarget')(G, 0, { skills: {}, location: 0 }, 3, null),
-        () => fn('botHuntTarget')(G, 0, { skills: { melee: 3 }, location: 9 }, 3, null),
+        () => fn('botHuntTarget')(theInputOf(G, 0), { skills: {}, location: 0 }, 3, null),
+        () => fn('botHuntTarget')(theInputOf(G, 0), { skills: { melee: 3 }, location: 9 }, 3, null),
         () =>
           fn('botHuntTarget')(
-            aWorld({ world: { provinces: [P0] } }),
-            0,
+            theInputOf(aWorld({ world: { provinces: [P0] } }), 0),
             { skills: { archery: 3 }, location: 0 },
             3,
             null,
           ),
         () =>
           fn('botHuntTarget')(
-            aWorld({
-              turn: 0,
-              world: { provinces: [P0, P1] },
-              relations: { '0-1': 'enemy' },
-              players: [{ _botIntel: { generals: {}, heroes: { 5: { turn: 0, provId: 1, units: 0 } } } }, {}],
-              characters: [{ id: 5, player: 1, alive: true, location: 1, maxHp: 20 }],
-            }),
-            0,
+            theInputOf(
+              aWorld({
+                turn: 0,
+                world: { provinces: [P0, P1] },
+                relations: { '0-1': 'enemy' },
+                players: [{ _botIntel: { generals: {}, heroes: { 5: { turn: 0, provId: 1, units: 0 } } } }, {}],
+                characters: [{ id: 5, player: 1, alive: true, location: 1, maxHp: 20 }],
+              }),
+              0,
+            ),
             { id: 1, player: 0, skills: { melee: 3 }, location: 0, maxHp: 40 },
             3,
             null,
           ),
-        () => fn('botRaidTarget')(aWorld(), 0, P0, 3),
-        () => fn('botRaidTarget')(aWorld({ world: { provinces: [null, P1] } }), 0, P0, 3),
+        () => fn('botRaidTarget')(theInputOf(aWorld(), 0), P0, 3),
+        () => fn('botRaidTarget')(theInputOf(aWorld({ world: { provinces: [null, P1] } }), 0), P0, 3),
       ]),
     ).toBe('[null,null,0,[2],[],null,null,null,1,null,null,null,null,null,null,null]');
   });
@@ -3431,7 +3432,14 @@ describe("The bots weigh a province by their own realm's map (B-17j2, R-043)", (
     // the second is the ally's, at realm 0's border; the third, beyond it, realm 0 last saw held by its enemy
     const G = aRow([{ owner: 0 }, { owner: 2 }, { owner: 2 }], theThirdRemembered(1), [aHero({ armies: militia(6) })]);
     const T = { kingAttackMargin: 1.2, heroAttackMargin: 1.2, taxScoreWeight: 1, rivalBias: 2 };
-    const strike = fn('botDistantStrike')(G, 0, aHero({ armies: militia(6) }), theProvinces(G)[0], 1000, T, 2) as {
+    const strike = fn('botDistantStrike')(
+      theInputOf(G, 0),
+      aHero({ armies: militia(6) }),
+      theProvinces(G)[0],
+      1000,
+      T,
+      2,
+    ) as {
       stageId: number;
     } | null;
     expect(strike?.stageId, "staged in the ally's province at the border").toBe(1);
@@ -4116,14 +4124,18 @@ describe('The specialists on what no matrix game hands them (P1-10b46)', () => {
     // at war with realm 1, not beaten, whatever its king: two spies wanted (R-043, B-17k1)
     expect(
       results([
-        () => fn('botSpecialistRoles')(world, 0),
+        () => fn('botSpecialistRoles')(theInputOf(world, 0)),
         () => court,
         () => {
           (world as Record<string, unknown>)['characters'] = [];
-          return fn('botSpecialistRoles')(world, 0);
+          return fn('botSpecialistRoles')(theInputOf(world, 0));
         },
-        () => fn('botSpecialistRoles')(aWorld({ characters: [hero()], world: { cols: 3 } }), 0),
-        () => fn('botSpecialistRoles')(G([hero({ isKing: true }), hero({ id: 2, _botRole: 'spy' })]), 0, new Set([2])),
+        () => fn('botSpecialistRoles')(theInputOf(aWorld({ characters: [hero()], world: { cols: 3 } }), 0)),
+        () =>
+          fn('botSpecialistRoles')(
+            theInputOf(G([hero({ isKing: true }), hero({ id: 2, _botRole: 'spy' })]), 0),
+            new Set([2]),
+          ),
       ]),
     ).toBe(
       '[{"byId":{"2":"slayer","3":"scholar"},"want":{"slayer":2,"scout":1,"scholar":2,"spy":2,"thief":1,"mage":1},"filled":{"slayer":1,"scholar":1}},[{"id":1,"name":"Wren","player":0,"alive":true,"location":0,"maxHp":20,"skills":{},"_botRole2":"slayer"},{"id":2,"name":"Tamsin","player":0,"alive":true,"location":0,"maxHp":20,"skills":{"sage":3},"encounterPlan":{"tactics":[],"_botTactics":false},"_botRole2":"scholar","_botRole":"slayer"},{"id":3,"name":"Odo","player":0,"alive":true,"location":0,"maxHp":20,"skills":{"thief":4},"_botRole":"scholar","_botRole2":"thief"}],{"byId":{"2":"slayer","3":"scholar"},"want":{"slayer":2,"scout":1,"scholar":2,"spy":2,"thief":1,"mage":1},"filled":{"slayer":1,"scholar":1}},{"byId":{},"want":{"slayer":2,"scout":0,"scholar":1,"spy":2,"thief":1,"mage":1},"filled":{}},{"byId":{},"want":{"slayer":2,"scout":1,"scholar":1,"spy":2,"thief":1,"mage":1},"filled":{}}]',
@@ -4180,8 +4192,8 @@ describe('The specialists on what no matrix game hands them (P1-10b46)', () => {
     expect(
       results([
         () => fn('botScoutTarget')(G, 0, hero(), 4),
-        () => fn('botRoamOrders')(G, 0, hero(), []),
-        () => fn('botRoamOrders')(G, 0, hero(), [null, null]),
+        () => fn('botRoamOrders')(theInputOf(G, 0), hero(), []),
+        () => fn('botRoamOrders')(theInputOf(G, 0), hero(), [null, null]),
         () => fn('botRoleWork')(G, 0, hero({ skills: { explorer: 7 } }), [], 'scout', null),
       ]),
     ).toBe(
@@ -4345,10 +4357,10 @@ describe('The specialists on what no matrix game hands them (P1-10b46)', () => {
     const armed = hero({ armies: units(1) });
     expect(
       results([
-        () => fn('botDefenderPost')(G, 0, hero({ _botPost: 1 }), new Set()),
-        () => fn('botDefenderPost')(G, 0, armed, new Set()),
-        () => fn('botDefenderOrders')(G, 0, hero(), [], { X: lands[0], d: 0 }, null),
-        () => fn('botDefenderOrders')(G, 0, armed, [], { X: lands[1], d: 1 }, null),
+        () => fn('botDefenderPost')(theInputOf(G, 0), hero({ _botPost: 1 }), new Set()),
+        () => fn('botDefenderPost')(theInputOf(G, 0), armed, new Set()),
+        () => fn('botDefenderOrders')(theInputOf(G, 0), hero(), [], { X: lands[0], d: 0 }, null),
+        () => fn('botDefenderOrders')(theInputOf(G, 0), armed, [], { X: lands[1], d: 1 }, null),
       ]),
     ).toBe(
       '[{"X":{"id":0,"row":0,"col":0,"owner":0,"terrain":"plains","name":"Hold0","tax":0,"armyTypes":["Militia"]},"d":0,"sc":14},{"X":{"id":0,"row":0,"col":0,"owner":0,"terrain":"plains","name":"Hold0","tax":0,"armyTypes":["Militia"]},"d":0,"sc":11},[{"action":"defend","target":"","extra":"","desc":"Hold the post"},{"action":"practice","target":"melee","extra":"","desc":"Practice Melee"},{"action":"practice","target":"melee","extra":"","desc":"Practice Melee"},{"action":"practice","target":"melee","extra":"","desc":"Practice Melee"},{"action":"practice","target":"melee","extra":"","desc":"Practice Melee"}],[{"action":"move","target":"dir:E","extra":"","desc":"Take post at Hold1"},{"action":"defend","target":"","extra":"","desc":"Hold the post"},{"action":"practice","target":"melee","extra":"","desc":"Practice Melee"},{"action":"practice","target":"melee","extra":"","desc":"Practice Melee"},{"action":"practice","target":"melee","extra":"","desc":"Practice Melee"}]]',
@@ -4362,9 +4374,11 @@ describe('The specialists on what no matrix game hands them (P1-10b46)', () => {
     expect(
       results([
         () => fn('botChainHops')(G, 0, c, lands[0], 10, T, 2, new Set(), null),
-        () => fn('botDistantStrike')(G, 0, c, lands[0], 10, T, 2),
+        () => fn('botDistantStrike')(theInputOf(G, 0), c, lands[0], 10, T, 2),
         () =>
-          fn('botHomeThreat')(aWorld({ players: [{ homeProvinceId: 0 }, {}], world: { provinces: [aProvince()] } }), 0),
+          fn('botHomeThreat')(
+            theInputOf(aWorld({ players: [{ homeProvinceId: 0 }, {}], world: { provinces: [aProvince()] } }), 0),
+          ),
       ]),
     ).toBe('[[],null,null]');
   });
@@ -5173,7 +5187,7 @@ describe("The bots' relations read the content's states (B-06au, B-06av)", () =>
         players: [{ homeProvinceId: 0 }, {}, {}],
         world: { provinces: aRow([0, 1, 0]) },
       });
-    expect(byState((s) => (fn('botHomeThreat')(G(s), 0) as Raw | null)?.['provId'] ?? null)).toEqual([
+    expect(byState((s) => (fn('botHomeThreat')(theInputOf(G(s), 0)) as Raw | null)?.['provId'] ?? null)).toEqual([
       'enemy: 0',
       'allied: null',
       'neutral: null',
@@ -5197,7 +5211,9 @@ describe("The bots' relations read the content's states (B-06au, B-06av)", () =>
       byState((s) => {
         const W = G(s);
         const from = ((W['world'] as Raw)['provinces'] as readonly Raw[])[0];
-        return ((fn('botRaidTarget')(W, 0, from, 3) as Raw | null)?.['P'] as Raw | undefined)?.['id'] ?? null;
+        return (
+          ((fn('botRaidTarget')(theInputOf(W, 0), from, 3) as Raw | null)?.['P'] as Raw | undefined)?.['id'] ?? null
+        );
       }),
     ).toEqual(['enemy: 1', 'allied: null', 'neutral: null', 'null: null']);
   });
@@ -5221,7 +5237,7 @@ describe("The bots' relations read the content's states (B-06au, B-06av)", () =>
     const G = (s: string | null) => aWorld(s, { characters: [hero], world: { provinces: aRow([0, 1, 1]) } });
     expect(
       byState((s) => {
-        const orders = fn('botRoamOrders')(G(s), 0, hero, []) as readonly { desc?: string }[] | null;
+        const orders = fn('botRoamOrders')(theInputOf(G(s), 0), hero, []) as readonly { desc?: string }[] | null;
         return (orders?.[0]?.desc ?? '').startsWith('Roam to');
       }),
     ).toEqual(['enemy: false', 'allied: true', 'neutral: false', 'null: false']);
@@ -5277,7 +5293,9 @@ describe("The bots' relations read the content's states (B-06au, B-06av)", () =>
     expect(
       byState(
         (s) =>
-          ((fn('botHuntTarget')(G(s), 0, hunter, 3, null) as Raw | null)?.['e'] as Raw | undefined)?.['id'] ?? null,
+          ((fn('botHuntTarget')(theInputOf(G(s), 0), hunter, 3, null) as Raw | null)?.['e'] as Raw | undefined)?.[
+            'id'
+          ] ?? null,
       ),
     ).toEqual(['enemy: 2', 'allied: null', 'neutral: null', 'null: null']);
   });
@@ -5304,7 +5322,7 @@ describe("The bots' relations read the content's states (B-06au, B-06av)", () =>
     const G = (hunter: Raw, quarry: Raw) =>
       aWorld('enemy', { characters: [hunter, quarry], world: { provinces: aRow([0, 1, 0]) } });
     const huntWith = (hunter: Raw, quarry: Raw, duelSim: unknown) =>
-      fn('botHuntTarget')(G(hunter, quarry), 0, hunter, 3, duelSim) as Raw | null;
+      fn('botHuntTarget')(theInputOf(G(hunter, quarry), 0), hunter, 3, duelSim) as Raw | null;
     const aForecast = (win: number, felled: number) => () => ({ win, felled });
     test('a hunter forecasts the duel over 24 rounds and bets ten a win and twenty a fall, four more on a king', () => {
       const rounds: unknown[] = [];
@@ -5700,7 +5718,7 @@ describe("A rival's heroes, as the bot's realm knows them (B-17i2, R-043)", () =
     const hunter = hero({ id: 1, skills: { melee: 9 }, maxHp: 40, hp: 40, items: [] });
     const quarry = hero({ id: 2, name: 'Ash', player: 1, skills: { melee: 5, archery: 5 } });
     const G = aWorld({ characters: [hunter, quarry] });
-    const best = fn('botHuntTarget')(G, 0, hunter, 3, null) as Raw | null;
+    const best = fn('botHuntTarget')(theInputOf(G, 0), hunter, 3, null) as Raw | null;
     expect(best?.['sc'], 'ten for a hero who is not a king, and the assumed 3 + 2 + 2 + 2').toBe(19);
   });
 
@@ -6080,12 +6098,14 @@ describe("A rival hero as the bot's realm last saw him (B-17k1, R-043)", () => {
     const hunter = hero({ skills: { melee: 9 }, maxHp: 40, hp: 40, items: [] });
     const theQuarry = (fields: Record<string, unknown>, knownDeadHeroIds: number[] = []) => {
       const best = fn('botHuntTarget')(
-        aWorld({
-          players: theRealmsNoting(aNote(2, 0), knownDeadHeroIds),
-          heroGraveyard: theGravesOf(knownDeadHeroIds),
-          characters: [hunter, hero({ id: 2, name: 'Ash', player: 1, location: 5, armies: [], ...fields })],
-        }),
-        0,
+        theInputOf(
+          aWorld({
+            players: theRealmsNoting(aNote(2, 0), knownDeadHeroIds),
+            heroGraveyard: theGravesOf(knownDeadHeroIds),
+            characters: [hunter, hero({ id: 2, name: 'Ash', player: 1, location: 5, armies: [], ...fields })],
+          }),
+          0,
+        ),
         hunter,
         4,
         null,
