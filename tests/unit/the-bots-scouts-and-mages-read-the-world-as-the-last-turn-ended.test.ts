@@ -619,4 +619,27 @@ describe("a roamer's and a thief's choices read only what the realm's view shows
       'beside the province rich as last seen',
     ).toBe(true);
   });
+
+  // After the march and the strike: KD-636 (an earlier case changes the march case's answer)
+  test('a necromancer walks to no graves its lore knows on land it never saw: no holder it knows to be none (B-17cb)', () => {
+    const b = aBotBoard(SEED);
+    b.G.turn = 12;
+    b.own(b.X, 0);
+    const outOfSight = (p: (typeof b.G.world.provinces)[number]) =>
+      p.owner !== 0 && p !== b.X && !b.nbrs(p).some((q) => q.owner === 0);
+    const field = b.must(b.ring2.find(outOfSight), 'a province two away');
+    b.own(field, null); // no realm holds it now, but the realm never saw it: only its lore knows of the graves
+    b.must(b.G.players[0], 'realm 0')['_graveIntel'] = { [String(field.id)]: { turn: 11 } };
+    const him = b.hero({ player: 0, at: b.X, skills: { necromancy: 1, march: 1 } });
+    const G = keptThen(b);
+    const hero = b.must(
+      G.characters.find((c) => c.id === him.id),
+      'the necromancer',
+    );
+    const orders = botMageOrders(G, 0, hero, []) ?? [];
+    expect(
+      orders.some((o) => (o?.desc ?? '').includes(field.name)),
+      'a holder it never saw',
+    ).toBe(false);
+  });
 });

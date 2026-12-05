@@ -595,6 +595,7 @@ export function botPlanAssaults(G: GameState, pi: number, chars: readonly Charac
         X,
         list,
         def,
+        // the live tax, where the province is beside only a hero of its own: B-17cb reads it as last seen
         score: (X.tax || 0) * theAssaults.theWorthOfAPointOfTaxInRankingATargetForACombinedAssault - def,
       };
     })

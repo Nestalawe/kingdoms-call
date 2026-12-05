@@ -269,6 +269,7 @@ export function botCastPlan(
   }
   const plagueT = withArmies[0];
   if (plagueT) push('necromancy', theNameOfTheSpell('plague'), plagueT.id, 'Cast Plague on ' + plagueT.name);
+  // the live tax, where the province is beside only a hero of its own: B-17cb reads it as last seen
   const rich = [...enemyProvs].sort((a, b) => (b.tax || 0) - (a.tax || 0))[0];
   if (rich && (rich.tax || 0) >= theCasts.theTaxFromWhichAnEnemyProvinceIsWorthAnEarthquake)
     push('elemental', theNameOfTheSpell('earthquake'), rich.id, 'Cast Earthquake on ' + rich.name);
