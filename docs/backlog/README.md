@@ -109,3 +109,4 @@ need a ruling first (their questions come next), or are BOT-V1's, or only player
 - [The words players read: the books, the texts and the lines](known-defects-the-words-players-read.md)
 - [The player portal and the GM page](known-defects-the-player-portal-and-the-gm-page.md)
 - [The bots](known-defects-the-bots.md)
+- [The tests and the tools](known-defects-the-tests-and-the-tools.md)

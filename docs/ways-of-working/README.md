@@ -7,6 +7,7 @@ link to it.
 
 ## The files
 
+- [The owner's how-to: a computer ready once, then `/making-a-change` every time](the-owners-how-to-getting-a-computer-ready-once-then-making-a-change-every-time.md)
 - [Who does what: the roles, the review by kind, who merges, and the owner's keys](who-does-what-the-roles-the-review-by-kind-and-the-owners-keys.md)
 - [Private data: what is private, and how each kind is handled](private-data-what-is-private-and-how-each-kind-is-handled.md)
 - [Scoping a tranche, and deciding a fork in a run](scoping-a-tranche-and-deciding-a-fork-in-a-run.md)

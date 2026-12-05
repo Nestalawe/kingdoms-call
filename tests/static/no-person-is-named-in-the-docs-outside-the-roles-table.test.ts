@@ -5,12 +5,10 @@
 // Level 0 (static): it reads files and nothing runs.
 // - The people are read from the roles table: the first word of each "Who" cell that gives a GitHub login, and the
 //   login. So the test holds no name itself, and a maintainer added to the table is checked at once.
-// - No line of a Markdown file under docs/ or .github/, of CLAUDE.md or of supabase/README.md names one (any case,
-//   as a whole word), but the roles table's own rows. The site's and the repository's addresses are not names.
+// - No line of a Markdown file under docs/, .github/ or .claude/skills/, of CLAUDE.md or of supabase/README.md names
+//   one (any case, as a whole word), but the roles table's own rows. The site's and the repository's addresses are not
+//   names. A skill is read as a session reads the docs, so it says "a maintainer" or "the owner" too.
 // - No Markdown file under docs/ has a name in its path.
-// - One kind of line is let off: a heading of CLAUDE.md that a skill links to by its anchor. Edits under .claude/ are
-//   refused in an agent's session, so the heading keeps its anchor until the replacement skills folder is in place;
-//   then the let-off finds no link, and the heading fails here until it is renamed.
 // Not checked yet: comments in code and config (`src/`, `tests/`, `tools/`, `.github/workflows/`, `.github/scripts/`,
 // `.github/dependabot.yml`, `.github/dangerous-paths`): their own backlog row.
 import fs from 'node:fs';
@@ -61,24 +59,13 @@ const AN_ADDRESS = new RegExp(
   'gi',
 );
 
-/** GitHub's anchor of a heading: lower case, punctuation dropped, spaces to hyphens (as static/every-link-anchor-and-path-the-guides-name-is-there reads it). */
-const anchorOf = (heading: string): string =>
-  heading
-    .toLowerCase()
-    .replace(/[^\p{L}\p{N}\s_-]/gu, '')
-    .replace(/\s/g, '-');
-
-/** The anchors of CLAUDE.md that a skill links to. */
-const ANCHORS_A_SKILL_LINKS_TO = new Set(
-  markdownUnder(SKILLS).flatMap((f) => [...read(f).matchAll(/CLAUDE\.md#([\w-]+)/g)].map((m) => m[1] ?? '')),
-);
-
-const letOff = (file: string, line: string): boolean => {
-  const heading = /^#{1,6}\s+(.*?)\s*$/.exec(line)?.[1];
-  return file === 'CLAUDE.md' && heading !== undefined && ANCHORS_A_SKILL_LINKS_TO.has(anchorOf(heading));
-};
-
-const SCANNED = ['CLAUDE.md', 'supabase/README.md', ...markdownUnder('docs'), ...markdownUnder('.github')];
+const SCANNED = [
+  'CLAUDE.md',
+  'supabase/README.md',
+  ...markdownUnder('docs'),
+  ...markdownUnder('.github'),
+  ...markdownUnder(SKILLS),
+];
 
 describe('no person is named in the docs outside the roles table', () => {
   test('the roles table is read, with at least two people (a misread table would let every name through)', () => {
@@ -94,7 +81,6 @@ describe('no person is named in the docs outside the roles table', () => {
         .split('\n')
         .flatMap((line, i) => {
           if (file === ROLES_FILE && rows.has(line)) return [];
-          if (letOff(file, line)) return [];
           const names = line.replace(AN_ADDRESS, '').match(A_NAME) ?? [];
           return names.map((n) => `${file}:${String(i + 1)} ${n}`);
         }),
