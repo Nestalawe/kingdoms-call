@@ -225,7 +225,7 @@ describe("botRecruitableTypes' effOf: savage fury once a host, as the battles co
 
 describe('botHeroCap: one hero more for the realm whose dearest wanderer asks the least', () => {
   test('a realm of one land province and 10g wants 5 heroes; a Neutral realm 6; a realm of none 5', () => {
-    expect(byCreed((creed) => String(botHeroCap(aRealm(creed), 0)))).toBe(
+    expect(byCreed((creed) => String(botHeroCap(theInputAComputerRealmPlansFrom(aRealm(creed), 0))))).toBe(
       'Divine: 5; Good: 5; Druidic: 5; Neutral: 6; Pagan: 5; Evil: 5; Undead: 5; none: 5',
     );
   });

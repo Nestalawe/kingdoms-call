@@ -592,8 +592,7 @@ export function botPlanAssaults(
     if (combined < def * ASSAULT_MARGIN) return; // not worth throwing armies at
     free.forEach(({ c }) => {
       theTurnsOrders(G)[c.id] = botFillOrders(
-        G,
-        pi,
+        input,
         c,
         [],
         [{ action: 'move', target: String(X.id), extra: '', desc: 'Assault' }],

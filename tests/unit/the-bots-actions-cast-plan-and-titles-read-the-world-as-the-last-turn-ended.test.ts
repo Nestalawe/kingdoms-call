@@ -17,6 +17,7 @@ import { upgradeGameState } from '../../src/engine/saves/upgrade-a-saved-game-an
 
 import { THE_STATES_TWO_REALMS_STAND_IN } from '../../src/content/the-relations-between-two-realms-the-three-states-a-pair-stands-in-and-the-treat-declaration.ts';
 import { theInputsOfTheComputerRealms } from '../../src/engine/bots/the-input-a-computer-realm-plans-from-its-view-its-realm-its-heroes-and-its-door.ts';
+import { theInputAComputerRealmPlansFrom } from '../../src/engine/bots/the-input-a-computer-realm-plans-from-its-view-its-realm-its-heroes-and-its-door.ts';
 
 const SEED = Number(process.env['KC_SEED']) >>> 0 || 1;
 
@@ -96,7 +97,9 @@ describe("a computer realm's actions, cast plan and titles read the world as the
     const priest = b.hero({ player: 0, at: b.X, skills: { white: 1 } });
     const G = keptThen(b);
     itLosesItsLand(b, G);
-    const plan = botCastPlan(G, 0, asSaved(G, priest.id), G.world.provinces[b.X.id], { max: 4 });
+    const plan = botCastPlan(theInputAComputerRealmPlansFrom(G, 0), asSaved(G, priest.id), G.world.provinces[b.X.id], {
+      max: 4,
+    });
     expect(plan.map((o) => o.extra)).toContain(String(b.X.id));
   });
 
@@ -105,7 +108,10 @@ describe("a computer realm's actions, cast plan and titles read the world as the
     const mage = b.hero({ player: 0, at: b.X, skills: { illusory: 1 } });
     const G = keptThen(b);
     itLosesItsLand(b, G);
-    const plan = botCastPlan(G, 0, asSaved(G, mage.id), G.world.provinces[b.X.id], { max: 4, threat: true });
+    const plan = botCastPlan(theInputAComputerRealmPlansFrom(G, 0), asSaved(G, mage.id), G.world.provinces[b.X.id], {
+      max: 4,
+      threat: true,
+    });
     expect(plan.map((o) => o.extra)).toContain(String(b.X.id));
   });
 
@@ -116,7 +122,9 @@ describe("a computer realm's actions, cast plan and titles read the world as the
     b.hero({ player: 1, at: b.must(b.ring1[1], 'a province'), troops: 8 });
     const mage = b.hero({ player: 0, at: b.X, skills: { illusory: 1 } });
     const G = keptThen(b);
-    const plan = botCastPlan(G, 0, asSaved(G, mage.id), G.world.provinces[b.X.id], { max: 4 });
+    const plan = botCastPlan(theInputAComputerRealmPlansFrom(G, 0), asSaved(G, mage.id), G.world.provinces[b.X.id], {
+      max: 4,
+    });
     expect(plan.some((o) => o.desc.startsWith('Cast Illusory Terrain on '))).toBe(true);
   });
 
@@ -173,7 +181,9 @@ describe("a computer realm's actions, cast plan and titles read the world as the
     const mage = b.hero({ player: 0, at: b.X, skills: { elemental: 5 } });
     const G = keptThen(b);
     after(b.must(G.world.provinces[rival.id], 'the rival province'));
-    return botCastPlan(G, 0, asSaved(G, mage.id), G.world.provinces[b.X.id], { max: 4 })
+    return botCastPlan(theInputAComputerRealmPlansFrom(G, 0), asSaved(G, mage.id), G.world.provinces[b.X.id], {
+      max: 4,
+    })
       .filter((o) => o.desc.startsWith('Cast Earthquake on '))
       .map((o) => o.extra === String(rival.id));
   }
@@ -213,7 +223,9 @@ describe("a computer realm's actions, cast plan and titles read the world as the
     // after the last turn ended: the wealth the other way about
     b.must(G.world.provinces[richer.id], 'the richer').tax = 5;
     b.must(G.world.provinces[poorer.id], 'the poorer').tax = 8;
-    const plan = botCastPlan(G, 0, asSaved(G, mage.id), G.world.provinces[b.X.id], { max: 4 });
+    const plan = botCastPlan(theInputAComputerRealmPlansFrom(G, 0), asSaved(G, mage.id), G.world.provinces[b.X.id], {
+      max: 4,
+    });
     expect(
       plan.filter((o) => o.desc.startsWith('Cast Earthquake on ')).map((o) => o.extra),
       'the Earthquake',

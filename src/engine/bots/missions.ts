@@ -430,7 +430,7 @@ export function botInfiltrateOrders(
   while (pre.length + mv.length + casts.length < THE_ORDERS_A_HERO_GIVES_IN_A_SEASON)
     casts.push({ action: 'cast_spell', target: spell, extra: '', desc: 'Cast ' + spell });
   if (!casts.length) return null;
-  return botFillOrders(G, pi, c, [...pre, ...mv, ...casts], []);
+  return botFillOrders(input, c, [...pre, ...mv, ...casts], []);
 }
 
 // ══ SIGNATURE ACTIONS (Sept 2026, bot strategy review R2) ════
@@ -613,7 +613,7 @@ export function botSignaturePre(
     const hired = L.hired ?? new Set();
     L.hired = hired;
     const heroes = theCharactersOf(G).filter((x) => x?.alive && x.player === pi && !x.isKing && !x._isHeir).length;
-    if (heroes < botHeroCap(G, pi)) {
+    if (heroes < botHeroCap(input)) {
       let best: { readonly h: Character; readonly w: number; readonly v: number } | null = null;
       for (const { h, w, shown } of theWanderersTheBrokerMayChooseFrom(input, c)) {
         if (hired.has(h.id)) continue;
@@ -635,7 +635,7 @@ export function botSignaturePre(
     }
     const thePriceOfWord = THE_ALIGNMENT_ORDERS.broker.theNumbers.thePriceOfWordFromAProvince.value;
     if (L.budget >= thePriceOfWord) {
-      const t = botSpyTarget(G, pi, c, 99);
+      const t = botSpyTarget(input, c, 99);
       if (t && botKnows(G, pi, t.X.id)) {
         L.budget -= thePriceOfWord;
         sig.broker = 1;
@@ -965,7 +965,10 @@ export const BOT_ROLE_ITEM_PRIMARY = {
 // crowns pressing one border beat two crowns pressing two. Only hosts the bot can see, each counted as its report
 // shows him, as a rival's host is (theCompaniesOfAHostAsTheRealmSeesThem: the band's reckoning where it names only
 // the band, B-17cp).
-export function botAllyNear(G: GameState, pi: number, X: Province | null | undefined) {
+export function botAllyNear(input: TheInputAComputerRealmPlansFrom, X: Province | null | undefined) {
+  // the saved game, for the reads still to fix: intel's (B-17cg), its own (B-17cj)
+  const G = input.theSavedGameForTheReadsStillToFix;
+  const pi = input.seat;
   if (!X) return false;
   return theCharactersOf(G).some((e) => {
     if (!(
@@ -1038,7 +1041,10 @@ export const BOT_LAIR_GRADE = { '': 0, Weak: 0, Moderate: 1, Powerful: 2, Legend
 // botRumourFor (a hero's rumour of a lair, while it holds) is in bots/strategy.ts; the rating the rumour saves is the
 // rule's (rules-on-plain-values/a-heros-rating-against-a-lair-the-hunting-rumours-save-beside-the-odds-he-was-told.ts).
 // Candidate lairs for this hero: {X,li,f,grade,d,rumour}. `maxD` hops through own/allied/unowned ground.
-export function botLairCandidates(G: GameState, pi: number, c: Character, maxD: number) {
+export function botLairCandidates(input: TheInputAComputerRealmPlansFrom, c: Character, maxD: number) {
+  // the saved game, for the reads still to fix: intel's and strategy's (B-17cg), its own (B-17cj)
+  const G = input.theSavedGameForTheReadsStillToFix;
+  const pi = input.seat;
   const from = G.world.provinces[c.location];
   if (!from) return [];
   const grades: Readonly<Partial<Record<string, number>>> = BOT_LAIR_GRADE;
@@ -1117,7 +1123,10 @@ export function botSlayerTrainSkill(c: Character) {
 // first) had usually spent to nothing — a slayer with lairs in reach then trained instead of asking, one slayer
 // year in five. Now the rumour goes ahead whenever the treasury itself can pay it with a little to spare.
 // BOT_RUMOUR_FUND_PER_SLAYER (each slayer's share of the rumour fund) is in bots/strategy.ts.
-export function botRumourAffordable(G: GameState, pi: number, L: ABotRealmsLedger, price: number) {
+export function botRumourAffordable(input: TheInputAComputerRealmPlansFrom, L: ABotRealmsLedger, price: number) {
+  // the saved game, for the reads still to fix: its own (B-17cj)
+  const G = input.theSavedGameForTheReadsStillToFix;
+  const pi = input.seat;
   return (
     (Number(L.rumourFund) || 0) >= price ||
     L.budget >= price + theAlliesAndLairs.theGoldAboveARumoursPriceTheMusterBudgetMustHold ||
@@ -1237,7 +1246,7 @@ export function botLairPlan(
     return null; // a combat school counts toward the gate (the rumour still decides)
   const P = G.world.provinces[c.location];
   if (!P) return null;
-  const cands = botLairCandidates(G, pi, c, BOT_LAIR_REACH()).filter((x) => x.f.monster);
+  const cands = botLairCandidates(input, c, BOT_LAIR_REACH()).filter((x) => x.f.monster);
   if (!cands.length) return null; // option 5: six hops
   const rating = aHerosRatingAgainstALairAsTheHuntingRumoursSaveIt(c);
   const lad = c._botLadder ?? {};
@@ -1284,7 +1293,7 @@ export function botLairPlan(
     (x.rumour !== null && x.rumour.band >= botGoBand(x.grade)) ||
     (weakRisk(x) && hp0 >= mhp0 * BOT_LAIR_WEAK_HP());
   const askable = (x: ALairCandidate) =>
-    T.up != null && x.grade === T.up && !x.rumour && !told(x.f) && L && botRumourAffordable(G, pi, L, x.price);
+    T.up != null && x.grade === T.up && !x.rumour && !told(x.f) && L && botRumourAffordable(input, L, x.price);
   if (!cands.some(searchable) && !cands.some(askable)) return null;
   // rest first when hurt: up to the health bar, a share of his hit points a phase
   const mhp = c.maxHp,
@@ -1403,15 +1412,12 @@ export function botLairPlan(
     break;
   }
   if (!searches && !asked) return null;
-  return botFillOrders(G, pi, c, pre, mv);
+  return botFillOrders(input, c, pre, mv);
 }
 // Are there known, uncleared lairs within a slayer's reach that he cannot yet clear? Then training is what
 // makes them clearable — he trains; with NO lair known in reach he explores to find one (2026-09-26, Toby).
 export function botSlayerHasLairsToGrowInto(input: TheInputAComputerRealmPlansFrom, c: Character) {
-  // the saved game, for the reads still to fix: its own (B-17cj)
-  const G = input.theSavedGameForTheReadsStillToFix;
-  const pi = input.seat;
-  return botLairCandidates(G, pi, c, theLairPlan.theStepsFromASlayerWithinWhichALairIsOneHeMayGrowInto).some(
+  return botLairCandidates(input, c, theLairPlan.theStepsFromASlayerWithinWhichALairIsOneHeMayGrowInto).some(
     (k) => k.f.monster,
   );
 }

@@ -128,7 +128,7 @@ describe("a computer realm's notes and later reads weigh a seen host by the band
       });
       const him = G.characters.find((c) => c.id === caster);
       if (!him) throw new Error('could not stage: no caster');
-      return botCastPlan(G, 0, him, G.world.provinces[him.location], { max: 4 }).some(
+      return botCastPlan(theInputAComputerRealmPlansFrom(G, 0), him, G.world.provinces[him.location], { max: 4 }).some(
         (o) => o.extra === String(rivalId) && o.desc.includes('Telekinetic Storm'),
       );
     });
@@ -240,7 +240,7 @@ describe("a computer realm's notes and later reads weigh a seen host by the band
       },
     };
     return whileTheseSeatsArePlayed(new Map([[0, seat]]), () =>
-      whileThisRealmsSeatPlays(0, () => botAllyNear(G, 0, G.world.provinces[at])),
+      whileThisRealmsSeatPlays(0, () => botAllyNear(theInputAComputerRealmPlansFrom(G, 0), G.world.provinces[at])),
     );
   };
   /** Realm 2's host (an ally of realm 0, met) of `troops` companies of `quality` in the middle, which realm 2 holds,

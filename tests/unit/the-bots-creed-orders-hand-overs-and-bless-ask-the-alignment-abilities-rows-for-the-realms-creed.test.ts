@@ -178,7 +178,7 @@ describe("botCastPlan: a hero leaves the Bless to his king where the realm's cre
       const hero = { id: 3, name: 'Wren', player: 0, alive: true, location: 0, skills: { white: 1 } };
       const theHero = hero as unknown as GameState['characters'][number];
       G.characters.push(theHero);
-      const plan = botCastPlan(G, 0, theHero, G.world.provinces[ashford.id], null);
+      const plan = botCastPlan(theInputAComputerRealmPlansFrom(G, 0), theHero, G.world.provinces[ashford.id], null);
       return `${creed} ${plan.some((x) => x.target === 'Bless Province') ? 'blesses' : 'leaves it'}`;
     });
     expect(theBlesses.join(', ')).toBe(

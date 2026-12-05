@@ -207,7 +207,10 @@ function theProvinceOfTheThreat(G: GameState, provId: number): Province {
   return TP;
 }
 /** A realm's alignment, else Neutral (a realm off the list reads as one of none). */
-function theAlignmentOf(G: GameState, pi: number): string {
+function theAlignmentOf(input: TheInputAComputerRealmPlansFrom): string {
+  // the saved game, for the reads still to fix: its own (B-17ch)
+  const G = input.theSavedGameForTheReadsStillToFix;
+  const pi = input.seat;
   return theAlignmentARealmReadsAs(G.players[pi]?.alignment);
 }
 
@@ -268,7 +271,7 @@ export function botResurrectErrands(
           desc: 'Resurrect ' + g.name,
         });
     }
-    theTurnsOrders(G)[c.id] = botFillOrders(G, pi, c, [], mv);
+    theTurnsOrders(G)[c.id] = botFillOrders(input, c, [], mv);
     assigned.add(c.id);
     D.push({ pi, grave: g.id, monarch: !!g._monarch, mage: c.id, hops: best.path.length });
   });
@@ -433,8 +436,7 @@ export function runBotMovement(
         const ld = leaderAt(c.location);
         if (ld) {
           theTurnsOrders(G)[c.id] = botFillOrders(
-            G,
-            pi,
+            input,
             c,
             [...pre, { action: 'leave_army', target: 'all', extra: String(ld.id), desc: 'Hand column to ' + ld.name }],
             [],
@@ -499,8 +501,7 @@ export function runBotMovement(
             });
             const proxy = { ...rcpt, armies: give };
             theTurnsOrders(G)[rcpt.id] = botFillOrders(
-              G,
-              pi,
+              input,
               proxy,
               [aPaddingOrder(G, 'hold', { action: 'defend', target: '', extra: '', desc: 'Hold' })],
               [],
@@ -573,11 +574,11 @@ export function runBotMovement(
         // seen.
         // the Hire Hero order's waiver of the ban between Divine and Undead (Diplomatic Protocols), as the order asks it
         const theBanWaived = doARealmsDiscoveriesWaiveTheHiringBan(G.players[pi]);
-        if (_heroesNow < botHeroCap(G, pi))
+        if (_heroesNow < botHeroCap(input))
           for (const h of theCharactersOf(G)) {
             if (!(h?.alive && h.player === null && !h._isNeutralGuard && !h._justDefeated)) continue;
             if (!botSeesChar(G, pi, h)) continue;
-            if (heroHireWage(theAlignmentOf(G, pi), h.alignment, theBanWaived, h) == null) continue;
+            if (heroHireWage(theAlignmentOf(input), h.alignment, theBanWaived, h) == null) continue;
             if (h.location === c.location || heroClaimed.has(h.id)) continue;
             // seekers walk through neutral country too (an unarmed character is never engaged by a
             // guard), up to the whole of an unarmed character's reach.
@@ -594,7 +595,7 @@ export function runBotMovement(
             const mv = path.map((d) => aMoveOrderOnThePath(d, 'Seek ' + wanderer.name));
             if (pre.length + mv.length < THE_ORDERS_A_HERO_GIVES_IN_A_SEASON)
               mv.push({ action: 'hire', target: String(wanderer.id), extra: '', desc: 'Hire ' + wanderer.name });
-            theTurnsOrders(G)[c.id] = botFillOrders(G, pi, c, pre, mv);
+            theTurnsOrders(G)[c.id] = botFillOrders(input, c, pre, mv);
             return;
           }
         }
@@ -634,8 +635,7 @@ export function runBotMovement(
             const path = botPathDirs(G, pi, P, g.X.id, maxHops, true);
             if (path?.length) {
               theTurnsOrders(G)[c.id] = botFillOrders(
-                G,
-                pi,
+                input,
                 c,
                 pre,
                 path.map((d) =>
@@ -650,7 +650,7 @@ export function runBotMovement(
             }
           }
           if (g?.d === 0) {
-            theTurnsOrders(G)[c.id] = botFillOrders(G, pi, c, pre, []);
+            theTurnsOrders(G)[c.id] = botFillOrders(input, c, pre, []);
             assigned.add(c.id);
             return;
           } // at his muster ground: recruit (pre) and hold
@@ -670,7 +670,7 @@ export function runBotMovement(
             // Casts: offence on enemies standing here, buffs for the general (only while he is
             // still here — the engine resolves a friendly cast before its co-located target's own
             // move), defence, economy.
-            const casts = botCastPlan(G, pi, c, P, {
+            const casts = botCastPlan(input, c, P, {
               max: theCompanions.theMostCastsACompanionPlansForHisGeneralInOneSeason,
               fighting: genAttacks ? gen : null,
               siege: genAttacks ? botPlannedAttackTarget(G, gen) : null,
@@ -716,7 +716,7 @@ export function runBotMovement(
               });
             while (follow.length && lead.length < firstMovePh + 1 && lead.length < THE_ORDERS_A_HERO_GIVES_IN_A_SEASON)
               lead.push(aCopyOfAnOrderKeepingItsPaddingKind(G, lag));
-            theTurnsOrders(G)[c.id] = botFillOrders(G, pi, c, lead, follow);
+            theTurnsOrders(G)[c.id] = botFillOrders(input, c, lead, follow);
             assigned.add(c.id);
             return;
           } else {
@@ -726,7 +726,7 @@ export function runBotMovement(
               .slice(0, Math.max(0, THE_ORDERS_A_HERO_GIVES_IN_A_SEASON - pre.length))
               .map((d) => aMoveOrderOnThePath(d, 'Join ' + gen.name));
             if (path.length) {
-              theTurnsOrders(G)[c.id] = botFillOrders(G, pi, c, pre, path);
+              theTurnsOrders(G)[c.id] = botFillOrders(input, c, pre, path);
               assigned.add(c.id);
               return;
             }
@@ -769,8 +769,7 @@ export function runBotMovement(
               }
             } else if (hunt) {
               theTurnsOrders(G)[c.id] = botFillOrders(
-                G,
-                pi,
+                input,
                 c,
                 [...pre, { action: 'encounter', target: String(hunt.e.id), extra: '', desc: 'Hunt ' + hunt.e.name }],
                 [],
@@ -813,11 +812,11 @@ export function runBotMovement(
                         },
                       ]
                     : [];
-                const casts = botCastPlan(G, pi, c, dest, {
+                const casts = botCastPlan(input, c, dest, {
                   max: THE_ORDERS_A_HERO_GIVES_IN_A_SEASON - pre.length - mv.length - cloak.length,
                 });
                 if (casts.length || mv.length) {
-                  theTurnsOrders(G)[c.id] = botFillOrders(G, pi, c, [...pre, ...cloak, ...mv, ...casts], []);
+                  theTurnsOrders(G)[c.id] = botFillOrders(input, c, [...pre, ...cloak, ...mv, ...casts], []);
                   assigned.add(c.id);
                   return;
                 }
@@ -857,7 +856,7 @@ export function runBotMovement(
                   rest.length < theUnarmed.theMostSpyOrdersASpyGivesOnArrival
                 )
                   rest.push({ ...spy });
-                theTurnsOrders(G)[c.id] = botFillOrders(G, pi, c, [...pre, ...path, ...rest], []);
+                theTurnsOrders(G)[c.id] = botFillOrders(input, c, [...pre, ...path, ...rest], []);
                 assigned.add(c.id);
                 return;
               }
@@ -868,7 +867,7 @@ export function runBotMovement(
         if (!isLeader && hp >= mhp * theUnarmed.theShareOfHisMostHitPointsFromWhichAHeroChallengesARival) {
           const mo = botMasteryPre(input, c, P, { duelSim: hooks.duelSim });
           if (mo?.action === THE_HERO_ORDERS.challenge.key) {
-            theTurnsOrders(G)[c.id] = botFillOrders(G, pi, c, [...pre, mo], []);
+            theTurnsOrders(G)[c.id] = botFillOrders(input, c, [...pre, mo], []);
             assigned.add(c.id);
             return;
           }
@@ -907,8 +906,7 @@ export function runBotMovement(
               f.felled <= theUnarmed.theMostOddsOfBeingFelledAtWhichAFighterRunsDownAnUnarmedRival
             ) {
               theTurnsOrders(G)[c.id] = botFillOrders(
-                G,
-                pi,
+                input,
                 c,
                 [...pre, { action: 'encounter', target: String(sneak.id), extra: '', desc: 'Run down ' + sneak.name }],
                 [],
@@ -947,8 +945,7 @@ export function runBotMovement(
           const path = botPathDirs(G, pi, P, homeId, maxHops, true);
           if (path?.length) {
             theTurnsOrders(G)[c.id] = botFillOrders(
-              G,
-              pi,
+              input,
               c,
               pre,
               path.map((d) => aMoveOrderOnThePath(d, 'Return to raise a host')),
@@ -973,8 +970,7 @@ export function runBotMovement(
             const path = botPathDirs(G, pi, P, muster.id, maxHops, true);
             if (path?.length) {
               theTurnsOrders(G)[c.id] = botFillOrders(
-                G,
-                pi,
+                input,
                 c,
                 pre,
                 path.map((d) => aMoveOrderOnThePath(d, 'March to muster at ' + muster.name)),
@@ -993,7 +989,7 @@ export function runBotMovement(
           }
         }
         if (pre.length) {
-          theTurnsOrders(G)[c.id] = botFillOrders(G, pi, c, pre, []);
+          theTurnsOrders(G)[c.id] = botFillOrders(input, c, pre, []);
         }
         return; // else: idle — economy / actions passes give it work
       }
@@ -1009,8 +1005,7 @@ export function runBotMovement(
           const path = botPathDirs(G, pi, P, general.location, maxHops, false);
           if (path?.length) {
             theTurnsOrders(G)[c.id] = botFillOrders(
-              G,
-              pi,
+              input,
               c,
               pre,
               path.map((d) => aMoveOrderOnThePath(d, 'Bring troops to ' + general.name)),
@@ -1039,7 +1034,7 @@ export function runBotMovement(
         const provinceWouldFall = maxThreat >= remaining;
         const bestAttacksTheThreat = best?.dirIdx === threatDir;
         if (provinceWouldFall && !bestAttacksTheThreat) {
-          theTurnsOrders(G)[c.id] = botFillOrders(G, pi, c, pre, []);
+          theTurnsOrders(G)[c.id] = botFillOrders(input, c, pre, []);
           return;
         } // hold, drill, watch
       }
@@ -1070,7 +1065,7 @@ export function runBotMovement(
                   break;
                 }
               }
-              theTurnsOrders(G)[c.id] = botFillOrders(G, pi, c, pre, mv);
+              theTurnsOrders(G)[c.id] = botFillOrders(input, c, pre, mv);
               return;
             }
           }
@@ -1078,8 +1073,7 @@ export function runBotMovement(
             const path = botPathDirs(G, pi, P, homeId, maxHops, false);
             if (path?.length) {
               theTurnsOrders(G)[c.id] = botFillOrders(
-                G,
-                pi,
+                input,
                 c,
                 pre,
                 path.map((d) => aMoveOrderOnThePath(d, 'Fall back to the capital')),
@@ -1087,7 +1081,7 @@ export function runBotMovement(
               return;
             }
           } else {
-            theTurnsOrders(G)[c.id] = botFillOrders(G, pi, c, pre, []);
+            theTurnsOrders(G)[c.id] = botFillOrders(input, c, pre, []);
             return;
           } // stand on the capital
         }
@@ -1095,11 +1089,11 @@ export function runBotMovement(
       // REINFORCE a neighbouring valuable province about to fall (unless the counter-attack is
       // available).
       if (reinforce && !(best?.dirIdx === threatDir && maxThreat > 0)) {
-        theTurnsOrders(G)[c.id] = botFillOrders(G, pi, c, pre, [botMoveOrder(reinforce.dirIdx, 'Reinforce')]);
+        theTurnsOrders(G)[c.id] = botFillOrders(input, c, pre, [botMoveOrder(reinforce.dirIdx, 'Reinforce')]);
         return;
       }
       if (maxHops <= 0 && seaHops <= 0) {
-        theTurnsOrders(G)[c.id] = botFillOrders(G, pi, c, pre, []);
+        theTurnsOrders(G)[c.id] = botFillOrders(input, c, pre, []);
         return;
       }
       // ── ADMIRAL without hulls (2026-09-26, Toby item 6): a fleet is raised at a port, so an admiral leading a
@@ -1110,8 +1104,7 @@ export function runBotMovement(
           const path = botPathDirs(G, pi, P, g.X.id, maxHops, false);
           if (path?.length) {
             theTurnsOrders(G)[c.id] = botFillOrders(
-              G,
-              pi,
+              input,
               c,
               pre,
               path.map((d) => aMoveOrderOnThePath(d, 'To the port of ' + g.X.name)),
@@ -1137,7 +1130,7 @@ export function runBotMovement(
             !botScanTargets(input, o, P, botBattleForce(G, o, null, 'plain', undefined), T, new Set([P.id])).best,
         )
       ) {
-        theTurnsOrders(G)[c.id] = botFillOrders(G, pi, c, pre, []);
+        theTurnsOrders(G)[c.id] = botFillOrders(input, c, pre, []);
         return;
       }
       // ── FLYING GENERAL (2026-09-26, Toby item 8): airborne, he strikes over sea and behind the front; grounded
@@ -1160,7 +1153,7 @@ export function runBotMovement(
               theUnitsWithGapsOf(c).length >=
                 thePreparations.theLeastUnitsAFlyingGeneralLeadsToPlanABuffCastBeforeAStrike &&
               pre.length <= thePreparations.theMostOrdersAFlyingGeneralHasPlannedForABuffCastToBeAddedBeforeAStrike
-                ? botCastPlan(G, pi, c, P, {
+                ? botCastPlan(input, c, P, {
                     max: thePreparations.theMostBuffCastsAHeroPlansBeforeAFight,
                     fighting: c,
                   }).find((o) =>
@@ -1168,7 +1161,7 @@ export function runBotMovement(
                   )
                 : null;
             const pre2 = buff ? [...pre, buff] : pre;
-            theTurnsOrders(G)[c.id] = botFillOrders(G, pi, c, pre2, as.moves);
+            theTurnsOrders(G)[c.id] = botFillOrders(input, c, pre2, as.moves);
             return;
           }
         } else {
@@ -1177,8 +1170,7 @@ export function runBotMovement(
             const path = botPathDirs(G, pi, P, g.X.id, maxHops, false);
             if (path?.length) {
               theTurnsOrders(G)[c.id] = botFillOrders(
-                G,
-                pi,
+                input,
                 c,
                 pre,
                 path.map((d) => aMoveOrderOnThePath(d, 'To the eyrie at ' + g.X.name)),
@@ -1208,7 +1200,7 @@ export function runBotMovement(
                   desc: 'Leave the foot at the eyrie',
                 });
             }
-            theTurnsOrders(G)[c.id] = botFillOrders(G, pi, c, pre, []);
+            theTurnsOrders(G)[c.id] = botFillOrders(input, c, pre, []);
             return;
           }
         } // at the eyrie: muster flyers (pre) and hold
@@ -1225,11 +1217,11 @@ export function runBotMovement(
             mo && pre.length <= thePreparations.theMostOrdersAHeroHasPlannedForAMasteryOrderToBeAddedBeforeAFight
               ? [...pre, mo]
               : pre;
-          theTurnsOrders(G)[c.id] = botFillOrders(G, pi, c, pre2, ss.moves);
+          theTurnsOrders(G)[c.id] = botFillOrders(input, c, pre2, ss.moves);
           return;
         }
         if (!(best?.terrain === 'sea')) {
-          theTurnsOrders(G)[c.id] = botFillOrders(G, pi, c, pre, []);
+          theTurnsOrders(G)[c.id] = botFillOrders(input, c, pre, []);
           return;
         }
       }
@@ -1255,7 +1247,7 @@ export function runBotMovement(
         shedFleet() &&
         pre.length >= THE_ORDERS_A_HERO_GIVES_IN_A_SEASON
       ) {
-        theTurnsOrders(G)[c.id] = botFillOrders(G, pi, c, pre, []);
+        theTurnsOrders(G)[c.id] = botFillOrders(input, c, pre, []);
         return;
       }
       if (best) {
@@ -1275,7 +1267,7 @@ export function runBotMovement(
             if (mo && pre.length <= thePreparations.theMostOrdersAHeroHasPlannedForAMasteryOrderToBeAddedBeforeAFight)
               pre.push(mo);
           } // review II A7
-          const buff = botCastPlan(G, pi, c, P, {
+          const buff = botCastPlan(input, c, P, {
             max: thePreparations.theMostBuffCastsAHeroPlansBeforeAFight,
             fighting: c,
           }).find((o) =>
@@ -1297,7 +1289,7 @@ export function runBotMovement(
           fights = 1;
         }
         moves.push(...botChainHops(input, c, best.N, str, T, maxHops - 1, visited, fights));
-        theTurnsOrders(G)[c.id] = botFillOrders(G, pi, c, pre, moves);
+        theTurnsOrders(G)[c.id] = botFillOrders(input, c, pre, moves);
         return;
       }
       // ── JOIN FORCES (2026-09-26, Toby item 7): a general with nothing to attack, standing with the ADMIRAL,
@@ -1319,8 +1311,7 @@ export function runBotMovement(
             .slice(0, spare);
           if (give.length) {
             theTurnsOrders(G)[c.id] = botFillOrders(
-              G,
-              pi,
+              input,
               c,
               [
                 ...pre,
@@ -1353,10 +1344,10 @@ export function runBotMovement(
           shedFleet() &&
           pre.length >= THE_ORDERS_A_HERO_GIVES_IN_A_SEASON
         ) {
-          theTurnsOrders(G)[c.id] = botFillOrders(G, pi, c, pre, []);
+          theTurnsOrders(G)[c.id] = botFillOrders(input, c, pre, []);
           return;
         }
-        theTurnsOrders(G)[c.id] = botFillOrders(G, pi, c, pre, ds.moves);
+        theTurnsOrders(G)[c.id] = botFillOrders(input, c, pre, ds.moves);
         return;
       }
       // Sept 2026 (Toby: hire as much as possible): a host with nothing to attack walks to a seen wanderer and hires him.
@@ -1367,7 +1358,7 @@ export function runBotMovement(
         // the Hire Hero order's waiver of the ban between Divine and Undead (Diplomatic Protocols), as the order asks it
         const theBanWaived = doARealmsDiscoveriesWaiveTheHiringBan(G.players[pi]);
         let bestH: { h: Character; d: number; de: number } | null = null;
-        if (heroesNow < botHeroCap(G, pi))
+        if (heroesNow < botHeroCap(input))
           for (const h of theCharactersOf(G)) {
             if (!(
               h?.alive &&
@@ -1379,7 +1370,7 @@ export function runBotMovement(
               h.location !== c.location
             ))
               continue;
-            if (heroHireWage(theAlignmentOf(G, pi), h.alignment, theBanWaived, h) == null) continue;
+            if (heroHireWage(theAlignmentOf(input), h.alignment, theBanWaived, h) == null) continue;
             const d = botPathLen(G, pi, P, h.location, false);
             if (d == null || d > maxHops - 1) continue;
             const de = d - botHireBias(input, h);
@@ -1387,14 +1378,14 @@ export function runBotMovement(
           }
         if (bestH) {
           const wanderer = bestH.h;
-          const wage = heroHireWage(theAlignmentOf(G, pi), wanderer.alignment, theBanWaived, wanderer);
+          const wage = heroHireWage(theAlignmentOf(input), wanderer.alignment, theBanWaived, wanderer);
           const path = botPathDirs(G, pi, P, wanderer.location, maxHops - 1, false) ?? [];
           if (path.length === bestH.d && wage != null && L.budget >= wage) {
             heroClaimed.add(wanderer.id);
             botSpend(L, wage);
             L.hired ??= new Set();
             L.hired.add(wanderer.id);
-            theTurnsOrders(G)[c.id] = botFillOrders(G, pi, c, pre, [
+            theTurnsOrders(G)[c.id] = botFillOrders(input, c, pre, [
               ...path.map((d) => aMoveOrderOnThePath(d, 'Ride to ' + wanderer.name)),
               { action: 'hire', target: String(wanderer.id), extra: '', desc: 'Hire ' + wanderer.name },
             ]);
@@ -1414,7 +1405,7 @@ export function runBotMovement(
             mo && pre.length <= thePreparations.theMostOrdersAHeroHasPlannedForAMasteryOrderToBeAddedBeforeAFight
               ? [...pre, mo]
               : pre;
-          theTurnsOrders(G)[c.id] = botFillOrders(G, pi, c, pre2, ss.moves);
+          theTurnsOrders(G)[c.id] = botFillOrders(input, c, pre2, ss.moves);
           return;
         }
       }
@@ -1424,7 +1415,7 @@ export function runBotMovement(
         if (ct && ct.d > 0) {
           const path = botPathDirs(G, pi, P, ct.X.id, maxHops - 1, false) ?? [];
           if (path.length === ct.d) {
-            theTurnsOrders(G)[c.id] = botFillOrders(G, pi, c, pre, [
+            theTurnsOrders(G)[c.id] = botFillOrders(input, c, pre, [
               ...path.map((d) => aMoveOrderOnThePath(d, 'Carry the light to ' + ct.X.name)),
               { action: THE_ALIGNMENT_ORDERS.consecrate.key, target: '', extra: '', desc: 'Consecrate ' + ct.X.name },
             ]);
@@ -1440,15 +1431,15 @@ export function runBotMovement(
         const mv: PhaseOrder[] = [botMoveOrder(ld, 'Raid lair')];
         if (li >= 0 && LP)
           mv.push({ action: 'search', target: String(li), extra: '', desc: 'Search Lair', prov: LP.id });
-        theTurnsOrders(G)[c.id] = botFillOrders(G, pi, c, pre, mv);
+        theTurnsOrders(G)[c.id] = botFillOrders(input, c, pre, mv);
         return;
       }
       // Nothing winnable anywhere in reach: march for the frontier (multi-hop) and strike from
       // there if hops remain.
-      const ft = botFrontierTarget(G, pi, P);
+      const ft = botFrontierTarget(input, P);
       if (ft != null) {
         if (P.terrain !== 'sea' && shedFleet() && pre.length >= THE_ORDERS_A_HERO_GIVES_IN_A_SEASON) {
-          theTurnsOrders(G)[c.id] = botFillOrders(G, pi, c, pre, []);
+          theTurnsOrders(G)[c.id] = botFillOrders(input, c, pre, []);
           return;
         }
         const path = botPathDirs(G, pi, P, ft, maxHops, false);
@@ -1463,7 +1454,7 @@ export function runBotMovement(
             cur = N;
           }
           moves.push(...botChainHops(input, c, cur, myStr, T, maxHops - moves.length, visited, 0));
-          theTurnsOrders(G)[c.id] = botFillOrders(G, pi, c, pre, moves);
+          theTurnsOrders(G)[c.id] = botFillOrders(input, c, pre, moves);
           return;
         }
       }
@@ -1499,8 +1490,7 @@ export function runBotMovement(
           const path = botPathDirs(G, pi, P, muster.id, maxHops, false);
           if (path?.length) {
             theTurnsOrders(G)[c.id] = botFillOrders(
-              G,
-              pi,
+              input,
               c,
               pre,
               path.map((d) => aMoveOrderOnThePath(d, 'March to muster at ' + muster.name)),
@@ -1510,7 +1500,7 @@ export function runBotMovement(
         }
       }
       // At the edge with nothing winnable: hold, watch and drill (muster orders still apply).
-      theTurnsOrders(G)[c.id] = botFillOrders(G, pi, c, pre, []);
+      theTurnsOrders(G)[c.id] = botFillOrders(input, c, pre, []);
     });
     botRunSlayerSchool(input, roles); // 2026-09-28 (Toby): mentors for the slayer, in their spare phases
   });

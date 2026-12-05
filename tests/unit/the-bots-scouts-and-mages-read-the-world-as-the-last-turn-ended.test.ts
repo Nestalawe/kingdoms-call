@@ -70,7 +70,7 @@ describe("the specialists' helpers read a computer realm's own land from the wor
       G.characters.find((c) => c.id === him.id),
       'the scout',
     );
-    const target = botScoutTarget(G, 0, hero, 3);
+    const target = botScoutTarget(theInputAComputerRealmPlansFrom(G, 0), hero, 3);
     expect(target?.X.id, 'the province its view shows as its own').toBe(ours.id);
   });
 
@@ -90,7 +90,10 @@ describe("the specialists' helpers read a computer realm's own land from the wor
       G.characters.find((c) => c.id === him.id),
       'the hero',
     );
-    expect(botCloakPre(G, 0, hero, [], there), 'no Invisibility on the way into its own land').toEqual([]);
+    expect(
+      botCloakPre(theInputAComputerRealmPlansFrom(G, 0), hero, [], there),
+      'no Invisibility on the way into its own land',
+    ).toEqual([]);
   });
 
   test("a hero with no mentor near doesn't walk home to train while its view shows home as not its own", () => {
@@ -114,7 +117,7 @@ describe("the specialists' helpers read a computer realm's own land from the wor
       G.characters.find((c) => c.id === him.id),
       'the hero',
     );
-    const orders = botTrainOrders(G, 0, hero, [], 'melee', 'training');
+    const orders = botTrainOrders(theInputAComputerRealmPlansFrom(G, 0), hero, [], 'melee', 'training');
     expect(
       orders.filter((o) => o?.action === 'move'),
       'no walk home',
@@ -323,8 +326,7 @@ describe("a roamer's and a thief's choices read only what the realm's view shows
     ];
     const G = keptThen(b);
     const target = botStealTarget(
-      G,
-      0,
+      theInputAComputerRealmPlansFrom(G, 0),
       b.must(
         G.characters.find((c) => c.id === thief.id),
         'the thief',
@@ -350,8 +352,7 @@ describe("a roamer's and a thief's choices read only what the realm's view shows
       b.hero({ player: 2, at: b.X });
       const G = keptThen(b);
       return botStealTarget(
-        G,
-        0,
+        theInputAComputerRealmPlansFrom(G, 0),
         b.must(
           G.characters.find((c) => c.id === thief.id),
           'the thief',
@@ -378,8 +379,7 @@ describe("a roamer's and a thief's choices read only what the realm's view shows
     b.hero({ player: 1, at: second });
     const G = keptThen(b);
     const target = botStealTarget(
-      G,
-      0,
+      theInputAComputerRealmPlansFrom(G, 0),
       b.must(
         G.characters.find((c) => c.id === thief.id),
         'the thief',
@@ -409,7 +409,7 @@ describe("a roamer's and a thief's choices read only what the realm's view shows
       G.characters.find((c) => c.id === thief.id),
       'the thief',
     );
-    const target = botStealTarget(G, 0, thiefNow, 3);
+    const target = botStealTarget(theInputAComputerRealmPlansFrom(G, 0), thiefNow, 3);
     expect(target?.kind === 'char' ? target.e.id : null, 'the crown on its map now').toBe(onTheCapital.id);
   });
 
@@ -685,8 +685,7 @@ describe("a roamer's and a thief's choices read only what the realm's view shows
     const G = keptThen(b);
     after(b.must(G.world.provinces[theirs.id], 'the garrisoned province'));
     const target = botStealTarget(
-      G,
-      0,
+      theInputAComputerRealmPlansFrom(G, 0),
       b.must(
         G.characters.find((c) => c.id === thief.id),
         'the thief',
@@ -765,8 +764,7 @@ describe("a roamer's and a thief's choices read only what the realm's view shows
     // after the last turn ended: the larger garrison marched off
     b.must(G.world.provinces[larger.id], 'the larger').garrisonArmies = [];
     const target = botStealTarget(
-      G,
-      0,
+      theInputAComputerRealmPlansFrom(G, 0),
       b.must(
         G.characters.find((c) => c.id === thief.id),
         'the thief',

@@ -32,7 +32,7 @@ import { botConceded } from '../rules-on-plain-values/whether-a-realm-has-conced
 import { BOT_SCHOOLS } from './schools.ts';
 import {
   THE_WEIGHTS_OF_THE_SEAT_IN_PLAY,
-  eachBotRealmPlansInItsSeat,
+  eachComputerRealmPlansFromItsInputInItsSeat,
   theWeightsOfThisKindARealmOfThisAlignmentReadsInTheSeatInPlay,
 } from './the-weights-each-bot-realms-seat-plays-read-live-the-newest-when-no-seat-is-set.ts';
 import { botPins } from './phase-one.ts';
@@ -182,12 +182,14 @@ function theOrderOfThePlan(plan: readonly PhaseOrder[], k: number): PhaseOrder {
 // economy.
 // botCastLimit (the casts a hero may make in a school this turn, the Cast Spell order's rule) is in bots/strategy.ts.
 export function botCastPlan(
-  G: GameState,
-  pi: number,
+  input: TheInputAComputerRealmPlansFrom,
   c: Character,
   prov: Province | null | undefined,
   opts: TheCastPlansChoices | null | undefined,
 ) {
+  // the saved game, for the reads still to fix: intel's and strategy's (B-17cg), phase-one's (B-17ch), its own (B-17ci)
+  const G = input.theSavedGameForTheReadsStillToFix;
+  const pi = input.seat;
   const choices = opts ?? {};
   const max = (choices.max ?? 0) || THE_ORDERS_A_HERO_GIVES_IN_A_SEASON;
   const sk = theSkillsByName(c);
@@ -1044,7 +1046,7 @@ export function runBotActions(theInputs: TheInputsOfTheComputerRealmsBySeat) {
       THE_PHASES_OF_A_SEASON.map(() => aCopyOfAnOrderKeepingItsPaddingKind(G, order)),
     );
   };
-  eachBotRealmPlansInItsSeat(botIdxSet, (pi) => {
+  eachComputerRealmPlansFromItsInputInItsSeat(theInputs, (input, pi) => {
     if (botConceded(G, pi)) return; // a conceded realm only ever Defends
     // the ground under its heroes as its view shows it where the turn kept the world aside (B-17bm); the heroes
     // themselves as they stand, their orders written this turn
@@ -1074,7 +1076,7 @@ export function runBotActions(theInputs: TheInputsOfTheComputerRealmsBySeat) {
               : null;
         // Action-phase spells: the full ordered cast plan (offence, buffs, defence, resurrection,
         // economy) fills the free phases; whatever remains is practice / research / exploration.
-        const _castPlan = botCastPlan(G, pi, c, G.world.provinces[c.location], {
+        const _castPlan = botCastPlan(input, c, G.world.provinces[c.location], {
           max: THE_ORDERS_A_HERO_GIVES_IN_A_SEASON - 1,
         });
         const castOrder = _castPlan[0] ?? null;
@@ -1208,11 +1210,13 @@ export function runBotActions(theInputs: TheInputsOfTheComputerRealmsBySeat) {
 // SPY — a rival's province the realm has seen, within reach; prefer capitals, wealth, war enemies and
 // ground not spied lately. Memo of spied provinces lives on the player record (p._botSpyMemo).
 export function botSpyTarget(
-  G: GameState,
-  pi: number,
+  input: TheInputAComputerRealmPlansFrom,
   c: Character,
   maxD: number,
 ): { X: Province; d: number; sc: number } | null {
+  // the saved game, for the reads still to fix: intel's and strategy's (B-17cg), its own (B-17ci)
+  const G = input.theSavedGameForTheReadsStillToFix;
+  const pi = input.seat;
   const from = G.world.provinces[c.location];
   if (!from) return null;
   const memo = (asItsGuardReadsIt(G.players) ?? [])[pi]?._botSpyMemo ?? {};
@@ -1326,12 +1330,14 @@ export function botPracticeFallback(
 // Before this a Defend was tacked on AFTER the moves, and reacting to a neighbour's skirmish
 // routinely dragged the main host off its advance.
 export function botFillOrders(
-  G: GameState,
-  pi: number,
+  input: TheInputAComputerRealmPlansFrom,
   c: Character,
   pre: readonly AnOrderAsThePassesReadIt[],
   moves: readonly AnOrderAsThePassesReadIt[],
 ) {
+  // the saved game, for the reads still to fix: strategy's (B-17cg), its own (B-17ci)
+  const G = input.theSavedGameForTheReadsStillToFix;
+  const pi = input.seat;
   const armed = theUnitsOf(c).length > 0,
     met = botHasMetPlayers(G, pi);
   const watch =

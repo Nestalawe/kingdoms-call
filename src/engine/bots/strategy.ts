@@ -597,7 +597,14 @@ export function botSpend(L: ABotRealmsSpending, thePrice: number, theWage: numbe
 /** What a bot's recruit of a type costs it: the price the Recruit Armies order charges (the realm's discoveries, and
  *  a Druid 6 recruiter's half for a beast), and the wage the company then draws before its cuts (as botUpkeep counts
  *  it). The recruiter is the hero who gives the order. */
-function botRecruitPriceAndWage(G: GameState, pi: number, theRecruiter: Character | null, theType: string) {
+function botRecruitPriceAndWage(
+  input: TheInputAComputerRealmPlansFrom,
+  theRecruiter: Character | null,
+  theType: string,
+) {
+  // the saved game, for the reads still to fix: its own (B-17cg)
+  const G = input.theSavedGameForTheReadsStillToFix;
+  const pi = input.seat;
   return {
     thePrice: thePriceTheRecruitOrderChargesForACompany(G.players[pi], theRecruiter, theType),
     theWage: theWageOfACompany({ type: theType }),
@@ -667,7 +674,7 @@ export function botGarrisonOrder(input: TheInputAComputerRealmPlansFrom, prov: P
   L.recruitedByProv[prov.id] = done;
   if (done[gt]) return null;
   // no garrison type is a beast, so the order's Druid half never reaches a garrison: no recruiter is asked
-  const { thePrice, theWage } = botRecruitPriceAndWage(G, pi, null, gt);
+  const { thePrice, theWage } = botRecruitPriceAndWage(input, null, gt);
   let q = 0;
   while (
     q < Math.min(theRecruiting.theMostGarrisonUnitsRecruitedInAProvinceInOneSeason, tgt - have) &&
@@ -690,7 +697,10 @@ export function botGarrisonOrder(input: TheInputAComputerRealmPlansFrom, prov: P
 // here.
 // 2026-09-28 (Toby): troops raised for the ADMIRAL or the FLYING GENERAL are paid from their own wage cap
 // (L.nav / L.air, see botLedger) — the ledger's ceiling is swapped for the pool's while the muster runs.
-export function botRecruitCmdr(G: GameState, pi: number, c: Character) {
+export function botRecruitCmdr(input: TheInputAComputerRealmPlansFrom, c: Character) {
+  // the saved game, for the reads still to fix: its own (B-17cg)
+  const G = input.theSavedGameForTheReadsStillToFix;
+  const pi = input.seat;
   if (asItsGuardReadsIt(c) && (c._botRole === 'admiral' || c._botRole === 'skygeneral')) return c;
   return (
     (asItsGuardReadsIt(G.characters) ?? []).find(
@@ -710,10 +720,7 @@ export function botFieldRecruitTokens(
   prov: Province | null | undefined,
   L: ABotRealmsLedger,
 ) {
-  // the saved game, for the reads still to fix: its own (B-17cg)
-  const G = input.theSavedGameForTheReadsStillToFix;
-  const pi = input.seat;
-  const cm = botRecruitCmdr(G, pi, c);
+  const cm = botRecruitCmdr(input, c);
   const pool = cm._botRole === 'admiral' ? L.nav : cm._botRole === 'skygeneral' ? L.air : null;
   if (!pool) return botFieldRecruitTokensCore(input, c, prov, L);
   const su = L.upkeep,
@@ -753,7 +760,7 @@ export function botFieldRecruitTokensCore(
   // Sept 2026: a fleet pins a mixed host to the coast (it cannot march overland while leading
   // ships), so hulls are bought only for a real naval reason — an at-war enemy coast across the
   // water — or once the realm has no land frontier left to expand into.
-  const cmdr = botRecruitCmdr(G, pi, c); // who will lead these recruits (the admiral / flying general raise for themselves)
+  const cmdr = botRecruitCmdr(input, c); // who will lead these recruits (the admiral / flying general raise for themselves)
   const adm = cmdr._botRole === 'admiral';
   const sky = cmdr._botRole === 'skygeneral';
   const D = L.diag ?? {};
@@ -761,7 +768,7 @@ export function botFieldRecruitTokensCore(
   const _navalNeed =
     fleetType &&
     !sky &&
-    (adm || botNavalEnemyCoast(G, prov, pi) || (!botIsEdge(G, pi, prov) && botFrontierTarget(G, pi, prov) == null)); // a hull would ground the flying general's column
+    (adm || botNavalEnemyCoast(G, prov, pi) || (!botIsEdge(G, pi, prov) && botFrontierTarget(input, prov) == null)); // a hull would ground the flying general's column
   // Sept 2026 (Toby): the ADMIRAL raises hulls at his port until every liftable land unit he leads has a berth
   // (plus a spare), up to a cap that grows with the realm; other hosts buy one hull for the old reasons.
   // 2026-09-26 (item 1): the cap starts at a few hulls and grows a hull per few land provinces.
@@ -772,8 +779,8 @@ export function botFieldRecruitTokensCore(
           Math.floor(botLandCount(G, pi) / theRecruiting.theLandProvincesForEachHullAnAdmiralsRealmAddsToItsWant),
       )
     : theRecruiting.theHullsARealmWithoutAnAdmiralWants;
-  if (_navalNeed && !done[fleetType] && botFleetHullCount(G, pi) < hullCap) {
-    const { thePrice, theWage } = botRecruitPriceAndWage(G, pi, c, fleetType);
+  if (_navalNeed && !done[fleetType] && botFleetHullCount(input) < hullCap) {
+    const { thePrice, theWage } = botRecruitPriceAndWage(input, c, fleetType);
     let q = 0;
     const myHulls = (asItsGuardReadsIt(cmdr.armies) ?? []).filter(
         (a) => asItsGuardReadsIt(a) && BOT_CARRIER_TYPES.has(a.type),
@@ -785,7 +792,7 @@ export function botFieldRecruitTokensCore(
       ? Math.max(
           theRecruiting.theLeastHullsAnAdmiralRaisesInOneSeason,
           Math.min(
-            hullCap - botFleetHullCount(G, pi),
+            hullCap - botFleetHullCount(input),
             myLand + theRecruiting.theSpareHullsAnAdmiralRaisesBeyondOneForEachLiftableUnitHeLeads - myHulls,
           ),
         )
@@ -833,7 +840,7 @@ export function botFieldRecruitTokensCore(
     let flyers = have.filter((a) => asItsGuardReadsIt(a) && BOT_FLYING_TYPES.has(a.type)).length,
       foot = have.filter((a) => asItsGuardReadsIt(a) && botLiftable(a.type) && !BOT_SEA_ALL.has(a.type)).length;
     if (ft && !done[ft]) {
-      const { thePrice, theWage } = botRecruitPriceAndWage(G, pi, c, ft);
+      const { thePrice, theWage } = botRecruitPriceAndWage(input, c, ft);
       let q = 0;
       const wantF = Math.max(
         theRecruiting.theLeastFlyersAFlyingGeneralRaisesInOneSeason,
@@ -854,7 +861,7 @@ export function botFieldRecruitTokensCore(
       if (done[t] || BOT_FLYING_TYPES.has(t) || !botLiftable(t) || BOT_SEA_ALL.has(t)) continue;
       if (foot >= flyers) break;
       if (!canAff(1)) break;
-      const { thePrice, theWage } = botRecruitPriceAndWage(G, pi, c, t);
+      const { thePrice, theWage } = botRecruitPriceAndWage(input, c, t);
       let q = 0;
       while (q < perTypeLimit && foot < flyers && canAff(thePrice, theWage)) {
         q++;
@@ -877,7 +884,7 @@ export function botFieldRecruitTokensCore(
       break;
     }
     if (adm && (!botLiftable(t) || berths <= 0)) continue;
-    const { thePrice, theWage } = botRecruitPriceAndWage(G, pi, c, t);
+    const { thePrice, theWage } = botRecruitPriceAndWage(input, c, t);
     let q = 0;
     while (q < perTypeLimit && canAff(thePrice, theWage) && (!adm || berths > 0)) {
       q++;
@@ -912,7 +919,10 @@ function doesARealmOfThisAlignmentHireItsDearestWandererForTheLeast(alignment: s
     Math.max(...ALIGNMENTS_P.map((theWanderers) => heroHireWage(theRealms, theWanderers) ?? 0));
   return theDearestWandererOf(alignment) <= Math.min(...ALIGNMENTS_P.map(theDearestWandererOf));
 }
-export function botHeroCap(G: GameState, pi: number) {
+export function botHeroCap(input: TheInputAComputerRealmPlansFrom) {
+  // the saved game, for the reads still to fix: its own (B-17cg)
+  const G = input.theSavedGameForTheReadsStillToFix;
+  const pi = input.seat;
   const land = (asItsGuardReadsIt(G.world.provinces) ?? []).filter(
     (p) => asItsGuardReadsIt(p) && p.owner === pi && p.terrain !== 'sea',
   ).length;
@@ -995,7 +1005,7 @@ export function botHireOrder(input: TheInputAComputerRealmPlansFrom, c: Characte
   const heroes = (asItsGuardReadsIt(G.characters) ?? []).filter(
     (x) => asItsGuardReadsIt(x) && x.alive && x.player === pi && !x.isKing && !x._isHeir,
   ).length;
-  if (heroes >= botHeroCap(G, pi)) return null;
+  if (heroes >= botHeroCap(input)) return null;
   const wage = heroHireWage(theAlignmentARealmReadsAs(G.players[pi]?.alignment), hh.alignment, theBanWaived, hh);
   // a hero's wage (1–3g) is paid from the chest and no longer competes with troops for the upkeep
   // cap — bots try to hire at least one wanderer every turn they can reach one.
@@ -1432,7 +1442,10 @@ export function botNavalEnemyCoast(G: GameState, prov: Province, pi: number) {
 }
 // how many fleet hulls the bot already leads across its whole roster (so it stops over-building
 // ships).
-export function botFleetHullCount(G: GameState, pi: number) {
+export function botFleetHullCount(input: TheInputAComputerRealmPlansFrom) {
+  // the saved game, for the reads still to fix: its own (B-17cg)
+  const G = input.theSavedGameForTheReadsStillToFix;
+  const pi = input.seat;
   let h = 0;
   (asItsGuardReadsIt(G.characters) ?? []).forEach((c) => {
     if (asItsGuardReadsIt(c) && c.alive && c.player === pi)
@@ -1675,7 +1688,10 @@ export function botIsEdge(G: GameState, pi: number, prov: Province) {
 // FRONTIER — the nearest own or allied land province (through ground botPassable allows) with open neighbours
 // (unowned or at-war enemy land; ties → the one whose open neighbours are worth most). null if `P` is itself on the edge
 // (botIsEdge) or nothing is reachable.
-export function botFrontierTarget(G: GameState, pi: number, P: Province) {
+export function botFrontierTarget(input: TheInputAComputerRealmPlansFrom, P: Province) {
+  // the saved game, for the reads still to fix: intel's and its own (B-17cg)
+  const G = input.theSavedGameForTheReadsStillToFix;
+  const pi = input.seat;
   if (botIsEdge(G, pi, P)) return null;
   // counted on BELIEVED ownership — staging through an ally's land can look two hops past our own
   // border. A neighbour the realm has never mapped has no believed holder, so it isn't counted here: the search

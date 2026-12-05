@@ -456,13 +456,15 @@ function theSecondRoleWritten(c: { _botRole2?: string | null | undefined }, role
 }
 // TRAINING RENDEZVOUS — walk to the capital (through any land; unarmed) and practise `skill`.
 export function botTrainOrders(
-  G: GameState,
-  pi: number,
+  input: TheInputAComputerRealmPlansFrom,
   c: Character,
   pre: readonly AnOrderAsThePassesReadIt[],
   skill: string,
   why: string,
 ) {
+  // the saved game, for the reads still to fix: strategy's (B-17cg), its own (B-17ci)
+  const G = input.theSavedGameForTheReadsStillToFix;
+  const pi = input.seat;
   const P = G.world.provinces[c.location];
   const home = botHomeId(G, pi);
   const H = home != null ? G.world.provinces[home] : null;
@@ -575,7 +577,7 @@ export function botScholarOrders(
         return out.slice(0, THE_ORDERS_A_HERO_GIVES_IN_A_SEASON);
       }
     }
-    return botTrainOrders(G, pi, c, pre, 'sage', 'scholar');
+    return botTrainOrders(input, c, pre, 'sage', 'scholar');
   }
   const research = { action: 'research', target: '', extra: '', desc: 'Research' };
   const pr = { action: 'practice', target: 'sage', extra: '', desc: 'Practice Sage (scholar)' };
@@ -600,7 +602,10 @@ function whetherItsViewShowsTheProvinceAsItsOwn(G: GameState, pi: number, X: Pro
 }
 // SCOUT — the nearest known land province (ours, or unowned) still short of fully mapped; walk there
 // and Explore for the rest of the year. Wild (Creature/Monster) ground is where lairs lie: +bonus.
-export function botScoutTarget(G: GameState, pi: number, c: Character, maxD: number) {
+export function botScoutTarget(input: TheInputAComputerRealmPlansFrom, c: Character, maxD: number) {
+  // the saved game, for the reads still to fix: intel's and strategy's (B-17cg), its own (B-17ci)
+  const G = input.theSavedGameForTheReadsStillToFix;
+  const pi = input.seat;
   const from = G.world.provinces[c.location];
   if (!from) return null;
   let best: { readonly X: Province; readonly d: number; readonly sc: number } | null = null;
@@ -641,7 +646,7 @@ export function botScoutOrders(
   const pi = input.seat;
   const P = G.world.provinces[c.location];
   const theProvincesAway = THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.specialistsWork.theProvincesAwayAScoutGoes;
-  const t = botScoutTarget(G, pi, c, theProvincesAway);
+  const t = botScoutTarget(input, c, theProvincesAway);
   if (!t) return null;
   const path = t.d > 0 ? (botPathDirs(G, pi, P, t.X.id, theProvincesAway, true) ?? []) : [];
   if (t.d > 0 && path.length !== t.d) return null;
@@ -698,12 +703,14 @@ export function botRoamOrders(
 // INVISIBILITY FIRST (2026-09-26, idea 3): an Illusory 1+ character who will end a walk on ground that is not
 // ours casts Invisibility before setting out — twice as hard to hit, +30% to flee, +15% to steal.
 export function botCloakPre(
-  G: GameState,
-  pi: number,
+  input: TheInputAComputerRealmPlansFrom,
   c: Character,
   pre: readonly AnOrderAsThePassesReadIt[],
   destProv: Province | null | undefined,
 ) {
+  // the saved game, for the reads still to fix: its own (B-17ci)
+  const G = input.theSavedGameForTheReadsStillToFix;
+  const pi = input.seat;
   if ((Number(theSkillsOf(c).illusory) || 0) < 1 || pre.length >= THE_ORDERS_A_HERO_GIVES_IN_A_SEASON - 1) return pre;
   if (pre.some((o) => o?.action === THE_HERO_ORDERS.cast_spell.key && o.target === theNameOfTheSpell('invisibility')))
     return pre;
@@ -795,7 +802,7 @@ export function botSpyOrders(
       }
     }
   }
-  const t = botSpyTarget(G, pi, c, theWork.theProvincesAwayASpyLooksForANewTarget);
+  const t = botSpyTarget(input, c, theWork.theProvincesAwayASpyLooksForANewTarget);
   if (!t) return null;
   const path = t.d > 0 ? (botPathAny(G, pi, P, t.X.id, theWork.theProvincesAwayASpyLooksForANewTarget) ?? []) : [];
   if (t.d > 0 && path.length !== t.d) return null;
@@ -806,7 +813,7 @@ export function botSpyOrders(
     p._botSpyMemo = memo;
     memo[t.X.id] = G.turn;
   }
-  pre = botCloakPre(G, pi, c, pre, t.X);
+  pre = botCloakPre(input, c, pre, t.X);
   if (pre.length + path.length >= THE_ORDERS_A_HERO_GIVES_IN_A_SEASON)
     pre = pre.filter((o) => !(o?.target === theNameOfTheSpell('invisibility')));
   const out = [...pre, ...path.map((d) => botMoveOrder(d, 'Slip into ' + t.X.name))];
@@ -841,7 +848,10 @@ type AThiefsTarget =
       readonly sc: number;
       readonly X: Province;
     };
-export function botStealTarget(G: GameState, pi: number, c: Character, maxD: number) {
+export function botStealTarget(input: TheInputAComputerRealmPlansFrom, c: Character, maxD: number) {
+  // the saved game, for the reads still to fix: intel's (B-17cg), its own and spellcraft's (B-17ci)
+  const G = input.theSavedGameForTheReadsStillToFix;
+  const pi = input.seat;
   const from = G.world.provinces[c.location];
   if (!from) return null;
   const theTheft = THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.specialistsTheft;
@@ -955,7 +965,7 @@ export function botThiefOrders(
         best.d > 0
           ? (botPathAny(G, pi, P, best.X.id, theTheft.theProvincesAwayAThiefLooksForAVaultToBreakInto) ?? [])
           : [];
-      let pre2 = botCloakPre(G, pi, c, pre, best.X);
+      let pre2 = botCloakPre(input, c, pre, best.X);
       if (pre2.length + path.length >= THE_ORDERS_A_HERO_GIVES_IN_A_SEASON) pre2 = pre;
       if (path.length === best.d && pre2.length + path.length < THE_ORDERS_A_HERO_GIVES_IN_A_SEASON) {
         const out = [
@@ -976,7 +986,7 @@ export function botThiefOrders(
     const th = Math.min(5, Number(theSkillsOf(c).thief) || 0);
     if (th >= theTheft.theThiefSkillFromWhichAThiefRobsAGuardiansHoard) {
       const PEN: Readonly<Partial<Record<string, number>>> = { ...STEAL_TIER_PEN };
-      const lair = botLairCandidates(G, pi, c, theTheft.theProvincesAwayAThiefLooksForAHoardToRob)
+      const lair = botLairCandidates(input, c, theTheft.theProvincesAwayAThiefLooksForAHoardToRob)
         .filter(
           (k) =>
             k.f.monster &&
@@ -1017,13 +1027,13 @@ export function botThiefOrders(
       }
     }
   }
-  const t = botStealTarget(G, pi, c, theTheft.theProvincesAwayAThiefLooksForAMarkToRob);
+  const t = botStealTarget(input, c, theTheft.theProvincesAwayAThiefLooksForAMarkToRob);
   if (!t) return null;
   const path = t.d > 0 ? (botPathAny(G, pi, P, t.provId, theTheft.theProvincesAwayAThiefLooksForAMarkToRob) ?? []) : [];
   if (t.d > 0 && path.length !== t.d) return null;
   if (pre.length + path.length >= THE_ORDERS_A_HERO_GIVES_IN_A_SEASON) return null;
   const X = G.world.provinces[t.provId];
-  pre = botCloakPre(G, pi, c, pre, X);
+  pre = botCloakPre(input, c, pre, X);
   if (pre.length + path.length >= THE_ORDERS_A_HERO_GIVES_IN_A_SEASON)
     pre = pre.filter((o) => !(o?.target === theNameOfTheSpell('invisibility')));
   const steal =
@@ -1228,7 +1238,7 @@ export function botMageOrders(
       (x) => x && x.alive && x.player === pi && !x.isKing && !x._isHeir,
     ).length;
     let bestW: { readonly h: Character; readonly d: number } | null = null;
-    if (heroesNow < botHeroCap(G, pi))
+    if (heroesNow < botHeroCap(input))
       for (const h of theCharactersOf(G)) {
         if (!(
           h &&
@@ -1299,7 +1309,7 @@ export function botMageOrders(
       const path =
         bestG.d > 0 ? (botPathAny(G, pi, P, bestG.X.id, theMage.theProvincesAwayAMageGoesToHexAGeneral) ?? []) : [];
       if (path.length === bestG.d) {
-        const hexes = botCastPlan(G, pi, c, bestG.X, { max: theMage.theMostCastsAMageGivesToHexAGeneral }).filter((o) =>
+        const hexes = botCastPlan(input, c, bestG.X, { max: theMage.theMostCastsAMageGivesToHexAGeneral }).filter((o) =>
           [
             theNameOfTheSpell('curse'),
             theNameOfTheSpell('psychic-blast'),
@@ -1308,7 +1318,7 @@ export function botMageOrders(
         );
         if (hexes.length) {
           let pre2 = pre;
-          if (!itHolds(G, pi, bestG.X)) pre2 = botCloakPre(G, pi, c, pre, bestG.X); // its own land from its view (B-17bp)
+          if (!itHolds(G, pi, bestG.X)) pre2 = botCloakPre(input, c, pre, bestG.X); // its own land from its view (B-17bp)
           const general = bestG.e;
           const out = [...pre2, ...path.map((d) => botMoveOrder(d, 'Close on ' + general.name)), ...hexes];
           while (out.length < THE_ORDERS_A_HERO_GIVES_IN_A_SEASON) out.push({ ...prac });
@@ -1324,7 +1334,7 @@ export function botMageOrders(
       l && l.alive && l.player === pi && l.id !== c.id && l.location === c.location && _roles.leaders.includes(l.id),
   );
   const siege = genHere ? botPlannedAttackTarget(G, genHere) : null;
-  const casts = botCastPlan(G, pi, c, P, {
+  const casts = botCastPlan(input, c, P, {
     max: theMage.theMostCastsAMageGivesBesideAGeneral,
     siege,
     fighting: genHere && siege != null ? genHere : null,
@@ -1395,7 +1405,7 @@ export function botMageOrders(
     if (bestR && bestR.d > 0) {
       const path = botPathDirs(G, pi, P, bestR.X.id, theMage.theProvincesAwayAWhiteMageGoesToBlessGround, true) ?? [];
       if (path.length === bestR.d) {
-        const bl = botCastPlan(G, pi, c, bestR.X, { max: theMage.theMostCastsAMageGivesToBlessAProvince }).filter(
+        const bl = botCastPlan(input, c, bestR.X, { max: theMage.theMostCastsAMageGivesToBlessAProvince }).filter(
           (o) => o.target === theNameOfTheSpell('bless-province'),
         );
         const blessed = bestR.X;
@@ -1445,22 +1455,19 @@ export function botRoleTrain(
   pre: readonly AnOrderAsThePassesReadIt[],
   role: string | null | undefined,
 ) {
-  // the saved game, for the reads still to fix: its own (B-17ci)
-  const G = input.theSavedGameForTheReadsStillToFix;
-  const pi = input.seat;
   switch (role) {
     case 'slayer': {
       const k = botSlayerTrainSkill(c);
-      return k ? botTrainOrders(G, pi, c, pre, k, 'slayer') : null;
+      return k ? botTrainOrders(input, c, pre, k, 'slayer') : null;
     }
     case 'scholar':
       return botScholarOrders(input, c, pre); // below the working level this studies with the king / at the capital
     case 'scout':
-      return botTrainOrders(G, pi, c, pre, 'explorer', 'scout');
+      return botTrainOrders(input, c, pre, 'explorer', 'scout');
     case 'spy':
-      return botTrainOrders(G, pi, c, pre, 'spy', 'spy');
+      return botTrainOrders(input, c, pre, 'spy', 'spy');
     case 'thief':
-      return botTrainOrders(G, pi, c, pre, 'thief', 'thief');
+      return botTrainOrders(input, c, pre, 'thief', 'thief');
     case 'mage': {
       const [s1, s2] = botMageSchools(c);
       const sk = theSkillsOf(c);
@@ -1468,7 +1475,7 @@ export function botRoleTrain(
         THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.specialistsRoleWork.theLevelOfAMagesFirstSchoolBeforeTheTwoRiseTogether;
       const pick =
         (Number(sk[s1]) || 0) < theFirstSchoolsLevel ? s1 : (Number(sk[s2]) || 0) < (Number(sk[s1]) || 0) ? s2 : s1;
-      return botTrainOrders(G, pi, c, pre, pick, 'mage');
+      return botTrainOrders(input, c, pre, pick, 'mage');
     } // the first school to its level, then the two rise together
   }
   return null;
@@ -1679,7 +1686,7 @@ export function botDefenderOrders(
   }
   if (out.length < THE_ORDERS_A_HERO_GIVES_IN_A_SEASON && here.id === P.id) {
     const threat = botNearbyThreat(G, pi, c);
-    const casts = botCastPlan(G, pi, c, P, {
+    const casts = botCastPlan(input, c, P, {
       max: theDefenders.theMostCastsADefenderGives,
       fighting: threat && armed ? c : null,
       threat,
@@ -1905,7 +1912,7 @@ export function botScanTargets(
       terrainEdge +
       (ec.units > 0 ? T.rivalBias : 0) +
       trap +
-      (enemyTarget && botAllyNear(G, pi, N)
+      (enemyTarget && botAllyNear(input, N)
         ? T.rivalBias / theMarch.theNumberTheRivalBiasIsDividedByWhenAnAllyIsNearATarget
         : 0); // Sept 2026 (R7): press the front an ally is already on
     if (terrain === 'sea') {
@@ -1978,7 +1985,7 @@ export function botChainHops(
       } // 2026-09-29 (Toby: attack more than one enemy province a year): three fights a year (was two), then only unguarded ground — every hop is used
       continue;
     }
-    const ft = botFrontierTarget(G, pi, cur);
+    const ft = botFrontierTarget(input, cur);
     if (ft == null) break;
     const path = botPathDirs(G, pi, cur, ft, hopsLeft);
     if (!path?.length) break;
@@ -2075,7 +2082,7 @@ export function botDistantStrike(
             depth * theMarch.whatEachStepOfMarchingTakesOffAStrikesTarget +
             terrainEdge +
             (ec.units > 0 ? T.rivalBias : 0) +
-            (enemyTarget && botAllyNear(G, pi, X)
+            (enemyTarget && botAllyNear(input, X)
               ? T.rivalBias / theMarch.theNumberTheRivalBiasIsDividedByWhenAnAllyIsNearATarget
               : 0);
           if (sc == null || v > sc) sc = v;

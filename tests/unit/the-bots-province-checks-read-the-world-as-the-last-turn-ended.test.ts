@@ -168,7 +168,7 @@ describe("the bots' province checks read the world as the last turn ended", () =
       'its hero',
     );
     expect(
-      botLairCandidates(G, 0, him, 4).map((x) => x.f.name),
+      botLairCandidates(theInputAComputerRealmPlansFrom(G, 0), him, 4).map((x) => x.f.name),
       'the cave its exploring revealed, a lair to clear',
     ).toEqual(['A Mapped Cave']);
   });
@@ -322,7 +322,9 @@ describe("the bots' province checks read the world as the last turn ended", () =
       );
       const here = G.world.provinces[b.X.id];
       return {
-        cast: botCastPlan(G, 0, k, here, null).some((o) => o.desc === 'Cast Skeletal Armies'),
+        cast: botCastPlan(theInputAComputerRealmPlansFrom(G, 0), k, here, null).some(
+          (o) => o.desc === 'Cast Skeletal Armies',
+        ),
         harvest: botSignaturePre(theInputAComputerRealmPlansFrom(G, 0), k, here, theLedger())?.action ?? null,
       };
     };

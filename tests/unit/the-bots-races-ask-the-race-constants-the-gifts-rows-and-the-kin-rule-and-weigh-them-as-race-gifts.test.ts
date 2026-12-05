@@ -305,7 +305,11 @@ describe("botScoutTarget: a province of the wild's sub-race is worth 15 more to 
         characters: [scout],
       };
       // `as`: a world made of the few fields the scout's choice reads, as it reads them
-      return botScoutTarget(G as unknown as GameState, 0, scout as unknown as GameState['characters'][number], 4)?.X.id;
+      return botScoutTarget(
+        theInputAComputerRealmPlansFrom(G as unknown as GameState, 0),
+        scout as unknown as GameState['characters'][number],
+        4,
+      )?.X.id;
     };
     expect([
       theTarget(['Human', 'Primal:Wolf']),
