@@ -873,7 +873,7 @@ export function botStealTarget(input: TheInputAComputerRealmPlansFrom, c: Charac
     j !== pi &&
     botRelationRaw(G, pi, j) !== THE_STATES_TWO_REALMS_STAND_IN.allied &&
     (botRelationRaw(G, pi, j) === THE_STATES_TWO_REALMS_STAND_IN.atWar ||
-      botAlignFriendlyAsItsCardShows(G, pi, j) === false);
+      botAlignFriendlyAsItsCardShows(input, j) === false);
   // B-17ca (R-043): a rival's things only as its spies' record of him names them, as the report does; where no turn kept
   // the world, as before
   const view = theViewAComputerRealmPlansFrom(G, pi);

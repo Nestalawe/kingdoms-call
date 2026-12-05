@@ -1825,11 +1825,10 @@ export function botAlignFriendly(G: Pick<GameState, 'players'>, a: number, b: nu
 }
 /** B-17ca (R-043): whether realm `b`'s creed sits within the steps realm `a` courts, as `a`'s Diplomacy card shows it:
  *  null for a realm it never met, whose creed no card shows. Where no turn kept the world, as botAlignFriendly. */
-export function botAlignFriendlyAsItsCardShows(
-  G: Pick<GameState, 'players'> & { readonly turn?: number | undefined },
-  a: number,
-  b: number,
-): boolean | null {
+export function botAlignFriendlyAsItsCardShows(input: TheInputAComputerRealmPlansFrom, b: number): boolean | null {
+  // the saved game, for the reads still to fix: its own (B-17cg)
+  const G = input.theSavedGameForTheReadsStillToFix;
+  const a = input.seat;
   const view = theViewAComputerRealmPlansFrom(G, a);
   if (!view) return botAlignFriendly(G, a, b);
   const creed = view.realms[b]?.alignment;
