@@ -14,8 +14,8 @@
 //   plan (marked `_auto`), which it doesn't send: the hero keeps it, as a player's hero with no plan sent keeps his;
 // - the king's declarations (none when the realm declared nothing), and his Reckoning call;
 // - the turn the orders are for.
-// It sends no order of heroes and no heir's choices (a computer realm's heir is a known defect of its own, KD-586), no
-// concession (the bots concede in their plan, a conceded realm sends nothing) and no research picks (the bots pick
+// It sends no order of heroes and no heir's choices (a computer realm's heir is crowned with none to wait for: R-208),
+// no concession (the bots concede in their plan, a conceded realm sends nothing) and no research picks (the bots pick
 // them at the turn's start, before the door: a later row). The bots' plan runs in each realm's seat; this reads only
 // what the plan wrote, so it needs no seat. A hero on the engine's auto plan keeps it outside the door, and so does
 // the duel stance the bots set on it in place (`botSetDuelStances`, with its `_botStance` mark).

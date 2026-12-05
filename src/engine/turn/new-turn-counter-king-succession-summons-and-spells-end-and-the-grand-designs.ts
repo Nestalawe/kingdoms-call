@@ -241,6 +241,13 @@ export function newTurnCounterKingSuccessionSummonsAndSpellsEndAndTheGrandDesign
       _crownedTurn: G.turn || 0,
       _pendingSkillAllocation: 4, // player allocates 4 more skills, and may set name + temper, before ordering
     };
+    // A computer realm sends no heir's choices, so only a player's order could take the mark off its new king, and the
+    // bots leave a marked hero idle. For a computer realm the crowning takes it off at once and his 4 points are never
+    // spent: he keeps his crowned name, temper and skills, and the bots use him from the next turn (R-208, B-17cs).
+    if (turnContext._botPlayerIdx.has(pi)) {
+      delete heir._isHeir;
+      delete heir._pendingSkillAllocation;
+    }
     const ABILITIES_P2 = KC_SKILLS.slice();
     ABILITIES_P2.forEach((ab) => {
       heir.aptitude[ab] = Math.ceil(kcRng() * 4);

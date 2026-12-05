@@ -73,8 +73,8 @@ BOT-V1 makes a computer realm plan from its realm's view. The move is built, and
 (B-17cf), the check on a realm's own forces (B-17cr) and most fixes, one commit a row, with one proof at the end (a
 maintainer's answer of 5 December). What is left, in
 [its own file](the-b-17-group-bot-v1-a-computer-realm-plans-from-its-realms-view.md): the rest of B-17cb and B-17cd
-(KD-567, KD-618 and KD-622, still open), B-17cs (KD-586, a computer realm's new king left idle; R-208), the code's
-shape (B-17ct, then B-17cg to B-17cj), then B-17ck. #1019 also found KD-635, KD-636 and KD-637 (not yet assessed).
+(KD-567, KD-618 and KD-622, still open), the code's shape (B-17ct, then B-17cg to B-17cj), then B-17ck. #1019 also
+found KD-635, KD-636 and KD-637 (not yet assessed).
 
 **Why here** (a maintainer's answers of 3, 4 and 5 December): BOT-V1 is the next change to how the bots play, and
 the work most at hand. It comes before the new alignment abilities, so that their balance reports measure the

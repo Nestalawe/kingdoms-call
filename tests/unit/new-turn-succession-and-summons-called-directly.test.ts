@@ -22,7 +22,8 @@
 // of" the fallen king or "The New Monarch". Then what a whole turn can't stage: a save with no turn or turn 0; a fallen
 // hero's summons (told) and his companies' marks; the Charm's marks; every mark at once; a reduction of nothing kept, a
 // Terror of nothing cleared; a hero hired in any phase; the heir's Temper drawn first, then an aptitude for each skill
-// in order; the heir listed in his province once; a realm that never had a king; the first fallen king demoted;
+// in order; a computer realm's heir crowned with no mark and his points unspent, beside a player's marked heir
+// (R-208); the heir listed in his province once; a realm that never had a king; the first fallen king demoted;
 // provinces the map doesn't have or with no tax; a landless Divine realm whose king awaits his return; the dice of
 // fading illusions and lairs, province by province, the first and last of the map; provinces, realms and the save
 // missing a field; a rise owed to a hero with no companies list; one Library die for each realm it serves; a Divine
@@ -315,6 +316,25 @@ describe('The new turn: what it calls', () => {
 
 // ── What the whole turn can't stage ─────────────────────────────────────────────────────────────────────────────
 describe('The new turn: what only a direct call can stage', () => {
+  test('a computer realm’s new king is crowned with no mark left waiting for orders and his 4 points unspent; a player’s heir in the same turn keeps both (R-208, B-17cs)', () => {
+    const b = fresh();
+    tc(b)['_botPlayerIdx'] = new Set([1]);
+    kingFalls(b, 0);
+    kingFalls(b, 1);
+    after(b);
+    const theNewKingOf = (pi: number) =>
+      must(
+        b.G.characters.find((c) => c.player === pi && c.isKing && c.alive && c['_crownedTurn'] !== undefined),
+        `realm ${String(pi)}'s new king`,
+      );
+    const thePlayers = theNewKingOf(0);
+    const theComputers = theNewKingOf(1);
+    expect([thePlayers['_isHeir'], thePlayers['_pendingSkillAllocation']]).toEqual([true, 4]);
+    expect([theComputers['_isHeir'], theComputers['_pendingSkillAllocation']]).toEqual([undefined, undefined]);
+    // his points go unspent: he keeps the skills the crowning gave him, the same as the player's heir before her orders
+    expect(theComputers.skills).toEqual(thePlayers.skills);
+  });
+
   test('a save that records no turn, or turn 0, moves on to turn 2', () => {
     const b = fresh();
     const save: { turn?: number } = b.G;
