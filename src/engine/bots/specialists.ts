@@ -235,7 +235,7 @@ type ASpecialistsRole = 'slayer' | 'scout' | 'scholar' | 'spy' | 'thief' | 'mage
  *  discovered and those its exploring revealed, as its view lists them (botKnownFeatures). The court wants a second
  *  slayer once there are enough of them. Where no turn kept the world, those it discovered. */
 export function botTheLairsItsMapShows(input: TheInputAComputerRealmPlansFrom): number {
-  // the saved game, for the reads still to fix: intel's (B-17cg), its own (B-17ci)
+  // the saved game, for the reads still to fix: its own (B-17ci)
   const G = input.theSavedGameForTheReadsStillToFix;
   return theProvincesOf(G).reduce(
     (n, x) =>
@@ -673,7 +673,7 @@ export function botRoamOrders(
   c: Character,
   pre: readonly AnOrderAsThePassesReadIt[],
 ) {
-  // the saved game, for the reads still to fix: intel's (B-17cg), its own and spellcraft's (B-17ci)
+  // the saved game, for the reads still to fix: intel's (B-17cg), its own (B-17ci)
   const G = input.theSavedGameForTheReadsStillToFix;
   const pi = input.seat;
   const P = G.world.provinces[c.location];
@@ -734,7 +734,7 @@ export function botSpyOrders(
   c: Character,
   pre: readonly AnOrderAsThePassesReadIt[],
 ) {
-  // the saved game, for the reads still to fix: intel's and strategy's (B-17cg), its own and spellcraft's (B-17ci)
+  // the saved game, for the reads still to fix: intel's (B-17cg), its own (B-17ci)
   const G = input.theSavedGameForTheReadsStillToFix;
   const pi = input.seat;
   const P = G.world.provinces[c.location];
@@ -858,7 +858,7 @@ type AThiefsTarget =
       readonly X: Province;
     };
 export function botStealTarget(input: TheInputAComputerRealmPlansFrom, c: Character, maxD: number) {
-  // the saved game, for the reads still to fix: intel's (B-17cg), its own and spellcraft's (B-17ci)
+  // the saved game, for the reads still to fix: intel's (B-17cg), its own (B-17ci)
   const G = input.theSavedGameForTheReadsStillToFix;
   const pi = input.seat;
   const from = G.world.provinces[c.location];
@@ -932,7 +932,7 @@ export function botThiefOrders(
   c: Character,
   pre: readonly AnOrderAsThePassesReadIt[],
 ) {
-  // the saved game, for the reads still to fix: intel's and strategy's (B-17cg), its own and spellcraft's (B-17ci)
+  // the saved game, for the reads still to fix: intel's and strategy's (B-17cg), its own (B-17ci)
   const G = input.theSavedGameForTheReadsStillToFix;
   const pi = input.seat;
   const P = G.world.provinces[c.location];
@@ -1068,7 +1068,7 @@ export function botThiefOrders(
 // LAIR TRAVEL — a beatable, discovered, uncleared lair in ground that is ours, unowned or an ally's,
 // within reach of an unarmed fighter, and one he has a good enough rumour of his odds for (botBeatableLairIn).
 export function botLairTarget(input: TheInputAComputerRealmPlansFrom, c: Character, maxD: number) {
-  // the saved game, for the reads still to fix: intel's and strategy's (B-17cg), its own and spellcraft's (B-17ci)
+  // the saved game, for the reads still to fix: intel's and strategy's (B-17cg), its own (B-17ci)
   const G = input.theSavedGameForTheReadsStillToFix;
   const pi = input.seat;
   const from = G.world.provinces[c.location];
@@ -1222,7 +1222,7 @@ export function botRoleWork(
 /** The neighbour in a direction of a province a hero may not stand in (a hero off the map): for none, the
  *  TypeError botNeighbourProv's read of its row threw. */
 function theNeighbourOfAPlaceHeMayNotStand(input: TheInputAComputerRealmPlansFrom, P: Province | undefined, i: number) {
-  // the saved game, for the reads still to fix: intel's (B-17cg), its own (B-17ci)
+  // the saved game, for the reads still to fix: intel's (B-17cg)
   const G = input.theSavedGameForTheReadsStillToFix;
   if (P === undefined) throw new TypeError("Cannot read properties of undefined (reading 'row')");
   return botNeighbourProv(G, P, i);
@@ -1235,7 +1235,7 @@ export function botMageOrders(
   c: Character,
   pre: readonly AnOrderAsThePassesReadIt[],
 ) {
-  // the saved game, for the reads still to fix: intel's and strategy's (B-17cg), its own and spellcraft's (B-17ci)
+  // the saved game, for the reads still to fix: intel's and strategy's (B-17cg), its own (B-17ci)
   const G = input.theSavedGameForTheReadsStillToFix;
   const pi = input.seat;
   const P = G.world.provinces[c.location];
@@ -1784,7 +1784,7 @@ export function botHostsBesideATargetThatRideToItsDefence(
   fromId: number,
   pins: ReadonlyMap<number, number>,
 ): { force: number; units: number } {
-  // the saved game, for the reads still to fix: intel's (B-17cg), its own (B-17ci)
+  // the saved game, for the reads still to fix: intel's (B-17cg)
   const G = input.theSavedGameForTheReadsStillToFix;
   const pi = input.seat;
   let force = 0,
@@ -1829,7 +1829,7 @@ export function botScanTargets(
   T: TheWeightsAMarchReads,
   visited: ReadonlySet<number> | null | undefined,
 ) {
-  // the saved game, for the reads still to fix: intel's (B-17cg), its own (B-17ci)
+  // the saved game, for the reads still to fix: intel's (B-17cg)
   const G = input.theSavedGameForTheReadsStillToFix;
   const pi = input.seat;
   const margin = botMarginFor(G, pi, c, T);
@@ -1972,7 +1972,7 @@ export function botChainHops(
   visited: Set<number>,
   fights: number | null | undefined,
 ) {
-  // the saved game, for the reads still to fix: intel's and strategy's (B-17cg), its own (B-17ci)
+  // the saved game, for the reads still to fix: intel's and strategy's (B-17cg)
   const G = input.theSavedGameForTheReadsStillToFix;
   const pi = input.seat;
   const moves: PhaseOrder[] = [];

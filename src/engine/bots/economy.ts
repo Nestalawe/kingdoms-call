@@ -166,7 +166,7 @@ function theTallyOf(L: ABotRealmsLedger): TheBotLedgersTally {
 // the rules' (B-17ct).
 export function runBotEconomy(theInputs: TheInputsOfTheComputerRealmsBySeat) {
   // the saved game, for the reads still to fix: this pass's own and its file's helpers' and the shared rules' and
-  // records' (B-17cj), strategy's and intel's (B-17cg), spellcraft's (B-17ci)
+  // records' (B-17cj), intel's (B-17cg)
   const G = theInputs.values().next().value?.theSavedGameForTheReadsStillToFix;
   if (!G || !theInputs.size || !asItsGuardReadsIt(G.world)) return;
   G.turnOrders = asItsGuardReadsIt(G.turnOrders) ?? {};
@@ -491,7 +491,7 @@ export function theSoloChanceAt(l: number): number {
 }
 export function runBotOrderHygiene(theInputs: TheInputsOfTheComputerRealmsBySeat) {
   // the saved game, for the reads still to fix: this pass's own and its file's helpers' and the shared rules' and
-  // records' (B-17cj), strategy's (B-17cg)
+  // records' (B-17cj)
   const G = theInputs.values().next().value?.theSavedGameForTheReadsStillToFix;
   if (!G) return; // no computer realm: nothing to check
   const tally = typeof window !== 'undefined' && window.__botHyg ? window.__botHyg : null;

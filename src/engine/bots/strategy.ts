@@ -987,7 +987,7 @@ export function botNeedsSlayer(input: TheInputAComputerRealmPlansFrom) {
 // B-17bx (R-043): a wanderer counts as a fighter by the skills the realm's view shows of him (his best skill, unless he
 // stands beside a hero of its own or its spies told it more); one it knows nothing of, not.
 export function botHireBias(input: TheInputAComputerRealmPlansFrom, h: Character) {
-  // the saved game, for the reads still to fix: intel's and its own (B-17cg)
+  // the saved game, for the reads still to fix: intel's (B-17cg)
   const G = input.theSavedGameForTheReadsStillToFix;
   const pi = input.seat;
   return theSkillsAreAFightersSkills(botKnownSkills(G, pi, h)) && botNeedsSlayer(input)
@@ -995,7 +995,7 @@ export function botHireBias(input: TheInputAComputerRealmPlansFrom, h: Character
     : 0;
 }
 export function botHireOrder(input: TheInputAComputerRealmPlansFrom, c: Character, L: ABotRealmsLedger) {
-  // the saved game, for the reads still to fix: intel's and its own (B-17cg)
+  // the saved game, for the reads still to fix: its own (B-17cg)
   const G = input.theSavedGameForTheReadsStillToFix;
   const pi = input.seat;
   const hired = L.hired ?? new Set<number>();
@@ -1127,7 +1127,7 @@ export const BOT_CAVALRY_TYPES = new Set(KC_UNIT_CLASS.cavalry);
 // only the enemy characters this realm can actually see. On ground it cannot see into, the answer
 // is honestly empty — the bot then judges the province on its wealth-band guess alone.
 export function botEnemyChars(input: TheInputAComputerRealmPlansFrom, prov: Province | null | undefined) {
-  // the saved game, for the reads still to fix: intel's and its own (B-17cg)
+  // the saved game, for the reads still to fix: intel's (B-17cg)
   const G = input.theSavedGameForTheReadsStillToFix;
   const pi = input.seat;
   let force = 0,
@@ -1255,7 +1255,7 @@ export const BOT_P1 = {
   reloc: whatTheBotsCountAsAMarch,
 };
 export function botEnemyHostsIn(input: TheInputAComputerRealmPlansFrom, X: Province | null | undefined) {
-  // the saved game, for the reads still to fix: intel's and its own (B-17cg)
+  // the saved game, for the reads still to fix: intel's (B-17cg)
   const G = input.theSavedGameForTheReadsStillToFix;
   const pi = input.seat;
   return X
@@ -1460,7 +1460,7 @@ export function botCoastalFleetType(prov: Province) {
 // Sept 2026: an at-war ENEMY coast one sea-hop from this province (the only naval reason worth a
 // fleet while land remains to conquer).
 export function botNavalEnemyCoast(input: TheInputAComputerRealmPlansFrom, prov: Province) {
-  // the saved game, for the reads still to fix: intel's and its own (B-17cg)
+  // the saved game, for the reads still to fix: intel's (B-17cg)
   const G = input.theSavedGameForTheReadsStillToFix;
   const pi = input.seat;
   for (let i = 0; i < 6; i++) {
@@ -1523,7 +1523,7 @@ export function botLandCount(input: TheInputAComputerRealmPlansFrom) {
 // DRILL: a commander leading enough land/air units practises Tactical in every spare phase (levels the
 // skill AND promotes unit quality); a fleet commander drills Naval. Else the phase is a Hold.
 export function botDrillOrder(input: TheInputAComputerRealmPlansFrom, c: Character) {
-  // the saved game, for the reads still to fix: intel's and its own (B-17cg)
+  // the saved game, for the reads still to fix: intel's (B-17cg)
   const G = input.theSavedGameForTheReadsStillToFix;
   const land = (asItsGuardReadsIt(c.armies) ?? []).filter(
     (a) => asItsGuardReadsIt(a) && !BOT_SEA_ALL.has(a.type) && !a._isSkeletal,
@@ -1720,7 +1720,7 @@ export function botPathLen(
 // enemy's land, or a blank (a province the realm has never mapped: country still to explore, whoever holds it). Sea is
 // no edge.
 export function botIsEdge(input: TheInputAComputerRealmPlansFrom, prov: Province) {
-  // the saved game, for the reads still to fix: intel's and its own (B-17cg)
+  // the saved game, for the reads still to fix: intel's (B-17cg)
   const G = input.theSavedGameForTheReadsStillToFix;
   const pi = input.seat;
   const theMap = botMapAsKnown(G, pi);
@@ -1971,7 +1971,7 @@ export function botAssumedChar(input: TheInputAComputerRealmPlansFrom, e: Charac
   return c;
 }
 export function botSkillsUnknown(input: TheInputAComputerRealmPlansFrom, e: Character) {
-  // the saved game, for the reads still to fix: intel's and its own (B-17cg)
+  // the saved game, for the reads still to fix: intel's (B-17cg)
   const G = input.theSavedGameForTheReadsStillToFix;
   const pi = input.seat;
   return botKnownSkills(G, pi, e) === null;

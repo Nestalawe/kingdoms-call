@@ -30,7 +30,12 @@ import {
   botThiefOrders,
   botTrainOrders,
 } from '../../src/engine/bots/specialists.ts';
-import { botBattleForce, botTheMapShowsTheCapitalOf, botTuning } from '../../src/engine/bots/intel.ts';
+import {
+  botBattleForce,
+  botTheCompaniesGarrisonedAsItsViewListsThem,
+  botTheMapShowsTheCapitalOf,
+  botTuning,
+} from '../../src/engine/bots/intel.ts';
 import { keepTheWorldTheComputerRealmsPlanFrom } from '../../src/engine/bots/the-world-a-computer-realm-plans-from-kept-as-the-last-turn-ended.ts';
 import { playerView } from '../../src/engine/sight/what-each-realm-may-see-of-the-world.ts';
 import { upgradeGameState } from '../../src/engine/saves/upgrade-a-saved-game-and-check-it.ts';
@@ -714,6 +719,30 @@ describe("a roamer's and a thief's choices read only what the realm's view shows
       }),
       'the holder its map shows',
     ).toBe(true);
+  });
+
+  test("a garrison is counted as the asking realm's own view lists it, not another realm's (B-17cg)", () => {
+    // realm 0 has a hero beside realm 1's two companies, so its view lists them; realm 2 has no eyes there
+    const b = aBotBoard(SEED);
+    b.G.turn = 12;
+    b.own(b.X, 0);
+    const theirs = b.must(b.ring1[1], 'a province beside');
+    b.own(theirs, 1);
+    theirs.garrisonArmies = [0, 1].map((k) => ({
+      type: 'Men-at-Arms',
+      quality: 'Average',
+      race: 'Human',
+      unitName: `The Ashford Watch ${String(k)}`,
+    }));
+    b.hero({ player: 0, at: theirs });
+    const G = keptThen(b);
+    const garrisoned = b.must(G.world.provinces[theirs.id], 'the garrisoned province');
+    expect(
+      [0, 2].map((seat) =>
+        botTheCompaniesGarrisonedAsItsViewListsThem(theInputAComputerRealmPlansFrom(G, seat), garrisoned),
+      ),
+      "realm 0's count, then realm 2's",
+    ).toEqual([2, 0]);
   });
 
   test('a master scout charts the unmapped province beside him that its map shows unheld (B-17cb)', () => {

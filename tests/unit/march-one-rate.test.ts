@@ -48,8 +48,8 @@ const computeMovePoolMax = thePools.computeMovePoolMax as unknown as (t: typeof 
 const theMovement = await import('../../src/engine/units/movement.ts');
 const navalSpeedBonus = theMovement.navalSpeedBonus as unknown as (baseSpeed: number, level: number) => number;
 const theBotsStrategy = await import('../../src/engine/bots/strategy.ts');
-const botLandReach = theBotsStrategy.botLandReach as unknown as (G: object, c: object) => number;
-const botSeaReach = theBotsStrategy.botSeaReach as unknown as (G: object, c: object) => number;
+const botLandReach = theBotsStrategy.botLandReach as unknown as (input: object, c: object) => number;
+const botSeaReach = theBotsStrategy.botSeaReach as unknown as (input: object, c: object) => number;
 // `as`: the turns' context holds the engine's world untyped; the bots read it as a saved game, through realm 0's input
 const theInputOfRealm0 = (G: object) =>
   theInputAComputerRealmPlansFrom(G as unknown as Parameters<typeof theInputAComputerRealmPlansFrom>[0], 0);

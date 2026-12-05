@@ -453,7 +453,7 @@ export function botRaidTarget(
   from: Province | null | undefined,
   maxD: number,
 ): { P: Province; d: number; sc: number } | null {
-  // the saved game, for the reads still to fix: intel's (B-17cg), its own (B-17ci)
+  // the saved game, for the reads still to fix: intel's (B-17cg)
   const G = input.theSavedGameForTheReadsStillToFix;
   const pi = input.seat;
   // only ground this realm has seen, valued on the owner and wealth it BELIEVES are there plus
@@ -494,7 +494,7 @@ export function botPathAny(
   toId: number | null | undefined,
   maxD: number,
 ): number[] | null {
-  // the saved game, for the reads still to fix: intel's (B-17cg), its own (B-17ci)
+  // the saved game, for the reads still to fix: intel's (B-17cg)
   const G = input.theSavedGameForTheReadsStillToFix;
   const pi = input.seat;
   if (!from || toId == null) return null;
@@ -554,7 +554,7 @@ export function botHuntTarget(
   duelSim:
     ((hunter: Character, quarry: Character, rounds: number) => ADuelsForecast | null | undefined) | null | undefined,
 ) {
-  // the saved game, for the reads still to fix: intel's and strategy's (B-17cg), its own (B-17ci)
+  // the saved game, for the reads still to fix: intel's (B-17cg), its own (B-17ci)
   const G = input.theSavedGameForTheReadsStillToFix;
   const pi = input.seat;
   if (!(
@@ -1234,7 +1234,7 @@ export function botSpyTarget(
   c: Character,
   maxD: number,
 ): { X: Province; d: number; sc: number } | null {
-  // the saved game, for the reads still to fix: intel's and strategy's (B-17cg), its own (B-17ci)
+  // the saved game, for the reads still to fix: intel's (B-17cg), its own (B-17ci)
   const G = input.theSavedGameForTheReadsStillToFix;
   const pi = input.seat;
   const from = G.world.provinces[c.location];

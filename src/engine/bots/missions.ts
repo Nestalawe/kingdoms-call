@@ -333,7 +333,7 @@ export function botOnlySkeletal(c: Character) {
 // suggests little there — and the caster can still walk into a garrison nobody told him about,
 // exactly as a player's infiltrator can.
 export function botProvUndefended(input: TheInputAComputerRealmPlansFrom, prov: Province | null | undefined) {
-  // the saved game, for the reads still to fix: intel's (B-17cg), its own (B-17cj)
+  // the saved game, for the reads still to fix: its own (B-17cj)
   const G = input.theSavedGameForTheReadsStillToFix;
   const pi = input.seat;
   if (!prov || prov.terrain === 'sea') return false;
@@ -364,7 +364,7 @@ export function botInfiltrateTarget(
   school: string | null,
   range: number,
 ) {
-  // the saved game, for the reads still to fix: intel's (B-17cg), spellcraft's (B-17ci), its own (B-17cj)
+  // the saved game, for the reads still to fix: intel's (B-17cg), its own (B-17cj)
   const G = input.theSavedGameForTheReadsStillToFix;
   const pi = input.seat;
   const from = G.world.provinces[c.location];
@@ -417,7 +417,7 @@ export function botInfiltrateOrders(
   school: string | null,
   range: number,
 ) {
-  // the saved game, for the reads still to fix: spellcraft's (B-17ci), its own (B-17cj)
+  // the saved game, for the reads still to fix: its own (B-17cj)
   const G = input.theSavedGameForTheReadsStillToFix;
   const P = G.world.provinces[c.location];
   if (!P) return null;
@@ -545,7 +545,7 @@ export function botSignaturePre(
   P: Province | null | undefined,
   L: ABotRealmsLedger,
 ) {
-  // the saved game, for the reads still to fix: intel's (B-17cg), its own (B-17cj)
+  // the saved game, for the reads still to fix: its own (B-17cj)
   const G = input.theSavedGameForTheReadsStillToFix;
   const pi = input.seat;
   const pl = theRealmsOf(G)[pi];
@@ -1001,7 +1001,7 @@ export function botAllyNear(input: TheInputAComputerRealmPlansFrom, X: Province 
 // Remembered at-war hosts last seen in province `provId` within three turns and not visible now: {units,strength};
 // with `onlyOf`, only that realm's hosts.
 export function botRememberedHostAt(input: TheInputAComputerRealmPlansFrom, provId: number, onlyOf?: number | null) {
-  // the saved game, for the reads still to fix: intel's and strategy's (B-17cg), its own (B-17cj)
+  // the saved game, for the reads still to fix: intel's (B-17cg), its own (B-17cj)
   const G = input.theSavedGameForTheReadsStillToFix;
   const pi = input.seat;
   const I = botEnemyIntel(input);
@@ -1665,7 +1665,7 @@ export function botAirStrike(
   T: TheWeightsAStrikeReads,
   maxHops: number,
 ) {
-  // the saved game, for the reads still to fix: intel's (B-17cg), its own (B-17cj)
+  // the saved game, for the reads still to fix: intel's (B-17cg)
   const G = input.theSavedGameForTheReadsStillToFix;
   const pi = input.seat;
   if (maxHops <= 0 || !getFlyCapability(c.armies)) return null;
@@ -1778,7 +1778,7 @@ export function botMasteryPre(
   P: Province,
   ctx: TheMasterysChoices | null | undefined,
 ) {
-  // the saved game, for the reads still to fix: intel's and strategy's (B-17cg), its own (B-17cj)
+  // the saved game, for the reads still to fix: intel's and strategy's (B-17cg)
   const G = input.theSavedGameForTheReadsStillToFix;
   const pi = input.seat;
   const sk: Character['skills'] = asItsGuardReadsIt(c.skills) ?? {};
@@ -1895,7 +1895,7 @@ export function botDuelStance(
   c: Character,
   duelSim: ADuelForecaster | null | undefined,
 ) {
-  // the saved game, for the reads still to fix: intel's and strategy's (B-17cg), its own (B-17cj)
+  // the saved game, for the reads still to fix: intel's (B-17cg), its own (B-17cj)
   const G = input.theSavedGameForTheReadsStillToFix;
   const pi = input.seat;
   const hp = asItsGuardReadsIt(c.hp) ?? c.maxHp,

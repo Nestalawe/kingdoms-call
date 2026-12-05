@@ -256,7 +256,7 @@ export function botAdj(
   A: Province | null | undefined,
   B: Province | null | undefined,
 ) {
-  // the saved game, for the reads still to fix: intel's (B-17cg), its own (B-17ch)
+  // the saved game, for the reads still to fix: intel's (B-17cg)
   const G = input.theSavedGameForTheReadsStillToFix;
   if (!A || !B) return false;
   if (A.id === B.id) return true;
@@ -356,7 +356,7 @@ export function botGarrisonLevy(
 }
 export function runBotPhaseOne(theInputs: TheInputsOfTheComputerRealmsBySeat, stage: string) {
   // the saved game, for the reads still to fix: this pass's own and its file's helpers' and the shared rules' and
-  // records' (B-17ch), strategy's and intel's (B-17cg)
+  // records' (B-17ch), intel's (B-17cg)
   const G = theInputs.values().next().value?.theSavedGameForTheReadsStillToFix;
   const MUSTER = stage === 'muster';
   if (!G || !theInputs.size || !asItsGuardReadsIt(G.world)) return;

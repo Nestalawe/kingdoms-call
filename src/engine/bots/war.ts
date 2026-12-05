@@ -257,7 +257,7 @@ export function botOwnPower(input: TheInputAComputerRealmPlansFrom) {
 // strength), or — where the realm has seen little — about one unit for each province it has seen
 // them hold; their wealth from the land it has seen; the characters it has met.
 export function botRivalPower(input: TheInputAComputerRealmPlansFrom, j: number) {
-  // the saved game, for the reads still to fix: intel's and strategy's (B-17cg), its own (B-17ch)
+  // the saved game, for the reads still to fix: intel's (B-17cg), its own (B-17ch)
   const G = input.theSavedGameForTheReadsStillToFix;
   const pi = input.seat;
   const I = botEnemyIntel(input),
@@ -385,7 +385,7 @@ export function botWarAssess(
   j: number,
   opts: { readonly offeredPeace?: boolean | undefined } | null | undefined,
 ) {
-  // the saved game, for the reads still to fix: intel's and strategy's (B-17cg), its own (B-17ch), spellcraft's (B-17ci)
+  // the saved game, for the reads still to fix: intel's (B-17cg), its own (B-17ch)
   const G = input.theSavedGameForTheReadsStillToFix;
   const pi = input.seat;
   opts = opts ?? {};
@@ -646,7 +646,7 @@ export function botIsLoadedFleet(armies: TheUnitsAsTheNavalChecksReadThem) {
 // seek out a beatable, uncleared lair in our OWN adjacent land (safe to enter) so heroes actively
 // go clear hoards rather than only searching lairs they happen to stand on.
 export function botLairDir(input: TheInputAComputerRealmPlansFrom, P: Province, c: Character) {
-  // the saved game, for the reads still to fix: intel's (B-17cg), its own (B-17ch), spellcraft's (B-17ci)
+  // the saved game, for the reads still to fix: intel's (B-17cg), its own (B-17ch)
   const G = input.theSavedGameForTheReadsStillToFix;
   const pi = input.seat;
   // botKnownFeatures — an UNDISCOVERED lair is not on this realm's map. A player must Explore or
