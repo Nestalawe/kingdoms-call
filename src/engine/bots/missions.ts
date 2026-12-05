@@ -1,3 +1,4 @@
+import { theLevelTheBotsReadAHerosFameAs } from '../rules-on-plain-values/skills-in-order-and-a-heros-fame-in-words.ts';
 import { invisibilityWouldHideTheHeroNow } from '../rules-on-plain-values/whether-a-heros-invisibility-hides-him-now.ts';
 import {
   theViewAComputerRealmPlansFrom,
@@ -472,7 +473,7 @@ interface AWandererTheBrokerMayHire {
 /** B-17by (R-043, R-190): the wanderers realm `pi`'s Broker may choose from, away from king `c`'s province (a plain
  *  Hire takes those). The Broker reaches any province the realm holds or has visited; it chooses among those its view
  *  lists for hire there (the portal's list: those it could see as the last turn ended), each by what the list shows:
- *  his best skill's level and his wage. Where no turn kept the world, every living wanderer in reach, by the sum of his
+ *  his best skill's fame band (read as its middle) and his wage. Where no turn kept the world, every living wanderer in reach, by the sum of his
  *  skills, as before. */
 function theWanderersTheBrokerMayChooseFrom(G: GameState, pi: number, c: Character): AWandererTheBrokerMayHire[] {
   const pl = theRealmsOf(G)[pi];
@@ -485,7 +486,9 @@ function theWanderersTheBrokerMayChooseFrom(G: GameState, pi: number, c: Charact
         ? []
         : X.wanderersItCouldHire.flatMap((offer) => {
             const h = theCharactersOf(G).find((x) => x?.id === offer.id);
-            return h ? [{ h, w: offer.hireWage, shown: offer.topSkill?.level ?? 0 }] : [];
+            // his best skill as the list tells it, a fame band, read as the band's middle (B-17bx)
+            const shown = offer.topSkill ? theLevelTheBotsReadAHerosFameAs(offer.topSkill.level) : 0;
+            return h ? [{ h, w: offer.hireWage, shown }] : [];
           }),
     );
   }

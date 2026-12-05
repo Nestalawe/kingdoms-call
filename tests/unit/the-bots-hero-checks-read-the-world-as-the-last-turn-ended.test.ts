@@ -7,7 +7,8 @@
 // force (B-17cd, KD-629), whom it sees as the saved game has them. A rival commander carries the things its spies'
 // record of him names, none without a record, and no companion's aura lifts him (B-17bw). A wanderer is known by his
 // best skill where it sees him, by his whole sheet beside a hero of its own (B-17bx). A Neutral king's Broker chooses
-// among the wanderers its view lists for hire, by the best skill the list shows (B-17by).
+// among the wanderers its view lists for hire, by the best skill the list shows (B-17by). A best skill seen is read as
+// the middle of the fame band the report tells it in, never its level (B-17bx's review).
 // Each case keeps the world, then changes the world as it stands, and asks the checks: an answer from the changed world
 // is a check still reading it.
 // Level 1 (unit): the checks called directly on the engine's modules, on the middle of a bot world
@@ -354,6 +355,45 @@ describe("the bots' hero checks read the world as the last turn ended", () => {
     expect(botKnownSkills(G, 0, near), 'beside a hero of its own: the Charm card').toEqual({ spy: 5, melee: 2 });
     expect(botAssumedChar(G, 0, asSaved(far)).skills, "the duel forecast's copy").toEqual({ spy: 5 });
     expect(botHireBias(G, 0, asSaved(far)), 'his Melee 2, not shown: no fighter').toBe(0);
+  });
+
+  test("a wanderer's best skill as his fame band tells it, read as the band's middle, never the level (B-17bx)", () => {
+    const { b } = stage();
+    const renowned = b.hero({ player: null, at: b.X, skills: { melee: 1 } }); // "renowned for" Melee: read as 2
+    const legendary = b.hero({ player: null, at: b.X, skills: { spy: 4 } }); // "legendary for" Spy: read as 5
+    const heroic = b.hero({ player: null, at: b.X, skills: { sage: 9 } }); // "has a heroic level of" Sage: read as 8
+    const G = b.state();
+    upgradeGameState(G);
+    keepTheWorldTheComputerRealmsPlanFrom(G, playerView);
+    expect(botKnownSkills(G, 0, renowned), 'renowned: the middle of 1 to 3').toEqual({ melee: 2 });
+    expect(botKnownSkills(G, 0, legendary), 'legendary: the middle of 4 to 6').toEqual({ spy: 5 });
+    expect(botKnownSkills(G, 0, heroic), 'heroic: a level above its least').toEqual({ sage: 8 });
+  });
+
+  test("the Broker reads each listed wanderer's best skill as his fame band tells it (B-17bx)", () => {
+    const { b, me } = stage();
+    me['alignment'] = 'Neutral';
+    const king = b.hero({ player: 0, at: b.X, king: true });
+    const beside = b.must(b.ring1[0], 'a province next to the middle');
+    b.own(beside, 0);
+    // both "legendary for" Spy, and of one wage (six skill points each): read alike, the first listed is taken
+    const first = b.hero({ player: null, at: beside, skills: { spy: 4, melee: 2 } });
+    b.hero({ player: null, at: beside, skills: { spy: 6 } });
+    const G = b.state();
+    upgradeGameState(G);
+    keepTheWorldTheComputerRealmsPlanFrom(G, playerView);
+    const theLedger = { budget: 50, upkeep: 0, upkeepCap: 40, income: 0, warFooting: false, recruitedByProv: {} };
+    const order = botSignaturePre(
+      G,
+      0,
+      b.must(
+        G.characters.find((c) => c.id === king.id),
+        'the king',
+      ),
+      G.world.provinces[b.X.id],
+      theLedger,
+    );
+    expect(order?.target, 'Spy 4 and Spy 6 read alike').toBe(`hire:${String(first.id)}`);
   });
 
   test('the Broker: the wanderers its view lists for hire, by the best skill the list shows (B-17by)', () => {

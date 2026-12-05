@@ -1,3 +1,4 @@
+import { theLevelTheBotsReadAHerosFameAs } from '../rules-on-plain-values/skills-in-order-and-a-heros-fame-in-words.ts';
 import { theMiddleOfTheGarrisonBand } from '../rules-on-plain-values/the-garrison-band-a-neutral-provinces-tax-deals-its-defenders-in.ts';
 import { THE_STATES_TWO_REALMS_STAND_IN } from '../../content/the-relations-between-two-realms-the-three-states-a-pair-stands-in-and-the-treat-declaration.ts';
 import { doesAnAlignmentDeclareWarWithoutWarning } from '../rules-on-plain-values/the-creeds-that-war-without-warning-break-an-alliance-into-war-and-conquer-by-a-doctrine.ts';
@@ -974,7 +975,7 @@ function aSheetOfSkills(x: unknown): Readonly<Partial<Record<string, number>>> |
 /** B-17bx (R-043): the skills realm `pi`'s view shows of a hero of no realm, as its report gives them. Its spies'
  *  record of him, while it stays known. A chieftain guarding a province: his skills where the realm holds it, else
  *  none (the assumed profile). A wanderer: his whole skills where he stands, unarmed, beside a hero of its own (the
- *  Charm card); else his best skill where it sees him (his fame); else none. */
+ *  Charm card); else his best skill where it sees him, at the middle of the band its fame is told in; else none. */
 function theSkillsTheViewShowsOfAHeroOfNoRealm(
   G: Pick<TheStateAsTheEstimatesReadIt, 'players' | 'turn'>,
   view: NonNullable<ReturnType<typeof theViewAComputerRealmPlansFrom>>,
@@ -992,7 +993,8 @@ function theSkillsTheViewShowsOfAHeroOfNoRealm(
   if (beside?.skills) return beside.skills;
   const seen = view.heroesItSees.find((h) => h.id === e.id);
   if (!seen) return null;
-  return seen.topSkill ? { [seen.topSkill.skill]: seen.topSkill.level } : {};
+  // his best skill as its fame band tells it, read as the band's middle: the report never shows the level
+  return seen.topSkill ? { [seen.topSkill.skill]: theLevelTheBotsReadAHerosFameAs(seen.topSkill.level) } : {};
 }
 /** The record realm `pi`'s spies hold of a hero not its own (another realm's, or of none), from its view of the world
  *  it plans from (else, no turn kept the world aside, as the world stands), while the skills it tells stay known; else
