@@ -75,7 +75,7 @@ describe("the bots' province checks read the world as the last turn ended", () =
     beside.tax = 5;
     beside['armyTypes'] = ['Archers'];
     beside.terrain = 'hills';
-    const belief = botBelief(G, 0, G.world.provinces[beside.id]);
+    const belief = botBelief(theInputAComputerRealmPlansFrom(G, 0), 0, G.world.provinces[beside.id]);
     expect(belief?.owner, 'the holder').toBeNull();
     expect(belief?.tax, 'the wealth').toBe(2);
     expect(belief?.armyTypes, 'the levies').toEqual(['Men-at-Arms']);
@@ -92,7 +92,7 @@ describe("the bots' province checks read the world as the last turn ended", () =
     me['_provMemory'] = { [String(outer.id)]: { turn: 8, terrain: 'plain', owner: 1, tax: 3, armyTypes: ['Archers'] } };
     keepTheWorldTheComputerRealmsPlanFrom(G, playerView);
     outer.terrain = 'forest';
-    const belief = botBelief(G, 0, G.world.provinces[outer.id]);
+    const belief = botBelief(theInputAComputerRealmPlansFrom(G, 0), 0, G.world.provinces[outer.id]);
     expect(belief?.owner, 'the holder, as last seen').toBe(1);
     expect(belief?.tax, 'the wealth, as last seen').toBe(3);
     expect(belief?.armyTypes, 'the levies, as last seen').toEqual(['Archers']);
@@ -115,7 +115,7 @@ describe("the bots' province checks read the world as the last turn ended", () =
     b.own(farOff, 1); // held by realm 1 as the last turn ended
     me['_provMemory'] = { [String(farOff.id)]: { turn: 8, terrain: 'plain', owner: null, tax: 1, armyTypes: [] } };
     keepTheWorldTheComputerRealmsPlanFrom(G, playerView);
-    const belief = botBelief(G, 0, G.world.provinces[farOff.id]);
+    const belief = botBelief(theInputAComputerRealmPlansFrom(G, 0), 0, G.world.provinces[farOff.id]);
     expect({ owner: belief?.owner, tax: belief?.tax, live: belief?.live }, 'its picture of it').toEqual({
       owner: 1,
       tax: 3,
@@ -134,7 +134,10 @@ describe("the bots' province checks read the world as the last turn ended", () =
     feature.discoveredBy.push(0);
     farOff['visitedBy'] = [0];
     me['_graveIntel'] = { [String(farOff.id)]: { turn: 10 } };
-    expect(botBelief(G, 0, G.world.provinces[farOff.id]), 'the far province, unknown to it').toBeNull();
+    expect(
+      botBelief(theInputAComputerRealmPlansFrom(G, 0), 0, G.world.provinces[farOff.id]),
+      'the far province, unknown to it',
+    ).toBeNull();
     expect(botMapAsKnown(G, 0)[farOff.id], 'the far province on its map').toEqual({ terrain: null, owner: undefined });
     expect(
       botKnownFeatures(theInputAComputerRealmPlansFrom(G, 0), G.world.provinces[b.X.id]),
@@ -402,7 +405,7 @@ describe("the bots' province checks read the world as the last turn ended", () =
     };
     keepTheWorldTheComputerRealmsPlanFrom(G, playerView);
     outer.tax = 9; // after the last turn ended: not in the realm's view
-    const belief = botBelief(G, 0, G.world.provinces[outer.id]);
+    const belief = botBelief(theInputAComputerRealmPlansFrom(G, 0), 0, G.world.provinces[outer.id]);
     expect(
       { terrain: belief?.terrain, tax: belief?.tax, armyTypes: belief?.armyTypes, owner: belief?.owner },
       'its land, wealth and levies now; its holder as last seen',
@@ -412,7 +415,10 @@ describe("the bots' province checks read the world as the last turn ended", () =
       terrain: null,
       owner: undefined,
     });
-    expect(botBelief(G, 0, G.world.provinces[neverSeen.id]), 'one never seen before: nothing to reason on').toBeNull();
+    expect(
+      botBelief(theInputAComputerRealmPlansFrom(G, 0), 0, G.world.provinces[neverSeen.id]),
+      'one never seen before: nothing to reason on',
+    ).toBeNull();
   });
 
   test('the province where the rival its Clairvoyance watched last turn stands: on its map as it was then (B-17cd)', () => {
@@ -425,7 +431,7 @@ describe("the bots' province checks read the world as the last turn ended", () =
     me['_clairCharThisTurn'] = null; // the turn's start clears the watch
     farOff.tax = 8; // after the last turn ended: richer, and taken by realm 2, but not in the realm's view
     b.own(farOff, 2);
-    const belief = botBelief(G, 0, G.world.provinces[farOff.id]);
+    const belief = botBelief(theInputAComputerRealmPlansFrom(G, 0), 0, G.world.provinces[farOff.id]);
     expect({ owner: belief?.owner, tax: belief?.tax }, 'its holder and wealth, as its map showed them').toEqual({
       owner: 1,
       tax: 5,

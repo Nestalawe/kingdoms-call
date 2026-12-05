@@ -339,7 +339,7 @@ export function botProvUndefended(input: TheInputAComputerRealmPlansFrom, prov: 
   if (!prov || prov.terrain === 'sea') return false;
   if (!botKnows(input, prov.id)) return false; // never seen — not a plan, a guess in the dark
   if (!botSees(G, pi, prov.id)) {
-    const b = botBelief(G, pi, prov);
+    const b = botBelief(input, pi, prov);
     return !!b && (b.tax || 0) < theInfiltration.theTaxBelowWhichUnownedGroundCountsAsEmpty && b.owner == null; // only poor, unowned ground is ASSUMED empty
   }
   // a province in sight: its garrison, and whether a hero there leads companies, are in the realm's report, so the view
@@ -347,7 +347,7 @@ export function botProvUndefended(input: TheInputAComputerRealmPlansFrom, prov: 
   // has visited it; where no turn kept the world, its defenders as they stand
   if ((asItsGuardReadsIt(prov.garrisonArmies) ?? []).length > 0) return false;
   if (theViewAComputerRealmPlansFrom(G, pi)) {
-    if (botTheGuardsTheReportCounts(G, pi, prov) > 0) return false;
+    if (botTheGuardsTheReportCounts(input, pi, prov) > 0) return false;
   } else if (
     (asItsGuardReadsIt(prov.neutralDefenders) ?? []).length > 0 ||
     (asItsGuardReadsIt(prov.npcArmies) ?? 0) > 0
@@ -383,7 +383,7 @@ export function botInfiltrateTarget(
   for (const X of theProvincesOf(G)) {
     if (!X || X.terrain === 'sea') continue;
     if (!botKnows(input, X.id)) continue; // unmapped country — not a target
-    const b = botBelief(G, pi, X);
+    const b = botBelief(input, pi, X);
     if (!b) continue;
     if (b.owner === pi) continue;
     const enemyLand = b.owner != null && botRelationRaw(G, pi, b.owner) === THE_STATES_TWO_REALMS_STAND_IN.atWar;
@@ -980,7 +980,7 @@ export function botAllyNear(input: TheInputAComputerRealmPlansFrom, X: Province 
       theCompaniesOfAHostAsTheRealmSeesThem(input, pi, e).length >=
         theAlliesAndLairs.theUnitsAnAlliedHostMustLeadToCountAsAnAlliedFront &&
       botRelationRaw(G, pi, e.player) === THE_STATES_TWO_REALMS_STAND_IN.allied &&
-      botSeesChar(G, pi, e)
+      botSeesChar(input, pi, e)
     ))
       return false;
     if (e.location === X.id) return true;
@@ -1018,7 +1018,7 @@ export function botRememberedHostAt(input: TheInputAComputerRealmPlansFrom, prov
     if (onlyOf != null && r.player !== onlyOf) return;
     const e = theCharactersOf(G).find((x) => x?.id === +k);
     if (!e || theRealmHasWordThatTheHeroFell(input, e.id)) return; // dead only as the realm knows (R-043, B-17k1)
-    if (botSeesChar(G, pi, e)) return; // visible hosts are counted by the scorer itself
+    if (botSeesChar(input, pi, e)) return; // visible hosts are counted by the scorer itself
     units += r.units;
     strength += r.strength;
   });
@@ -1920,7 +1920,7 @@ export function botDuelStance(
     felled = 0;
   for (const e of theCharactersOf(G)) {
     if (!e) continue;
-    const seen = botSeesChar(G, pi, e);
+    const seen = botSeesChar(input, pi, e);
     const r = I.generals[e.id];
     // R-043 (B-17k1): a general in sight by his host; one out of it by the realm's note (a host then, no word of his death)
     // who is in sight comes from its view (B-17cn); a seen general's host, realm and place the view agrees on: not moved

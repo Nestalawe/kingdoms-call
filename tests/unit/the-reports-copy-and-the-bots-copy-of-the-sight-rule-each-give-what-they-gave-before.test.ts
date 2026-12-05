@@ -16,6 +16,7 @@ import { describe, expect, test } from 'vitest';
 import { botIntel, botSeesChar } from '../../src/engine/bots/intel.ts';
 import { playerView } from '../../src/engine/sight/what-each-realm-may-see-of-the-world.ts';
 import type { GameState } from '../../src/schemas/saved-game-state.ts';
+import { theInputAComputerRealmPlansFrom } from '../../src/engine/bots/the-input-a-computer-realm-plans-from-its-view-its-realm-its-heroes-and-its-door.ts';
 
 const TURN = 6;
 const COLS = 6;
@@ -270,7 +271,7 @@ describe("the bots' copy of the sight rule", () => {
   test("the bots' copy accounts for the heroes it accounted for before", () => {
     const G = stagedWorld();
     expect(
-      G.characters.filter((c) => botSeesChar(G, 0, c)).map((c) => c.id),
+      G.characters.filter((c) => botSeesChar(theInputAComputerRealmPlansFrom(G, 0), 0, c)).map((c) => c.id),
       "the heroes the bots' copy accounts for",
     ).toEqual([0, 1, 3, 5, 6]);
   });

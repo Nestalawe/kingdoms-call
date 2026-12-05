@@ -93,15 +93,33 @@ describe("the bots' hero checks read the world as the last turn ended", () => {
     const arrives = b.hero({ player: 1, at: b.X });
     cloaked['_invisTurn'] = G.turn - 1;
     const live = (id: number) => G.characters.find((c) => c.id === id);
-    expect(botSeesChar(G, 0, live(stays.id)), 'the hero who stayed where its view shows him').toBe(true);
-    expect(botSeesChar(G, 0, live(cloaked.id)), 'the hero its view shows uncloaked').toBe(true);
-    expect(botSeesChar(G, 0, live(holdsOtherLand.id)), 'the host in its land, beside no hero of its').toBe(true);
-    expect(botSeesChar(G, 0, live(movesOn.id)), 'the hero now on other land of its, not where its view shows him').toBe(
+    expect(
+      botSeesChar(theInputAComputerRealmPlansFrom(G, 0), 0, live(stays.id)),
+      'the hero who stayed where its view shows him',
+    ).toBe(true);
+    expect(
+      botSeesChar(theInputAComputerRealmPlansFrom(G, 0), 0, live(cloaked.id)),
+      'the hero its view shows uncloaked',
+    ).toBe(true);
+    expect(
+      botSeesChar(theInputAComputerRealmPlansFrom(G, 0), 0, live(holdsOtherLand.id)),
+      'the host in its land, beside no hero of its',
+    ).toBe(true);
+    expect(
+      botSeesChar(theInputAComputerRealmPlansFrom(G, 0), 0, live(movesOn.id)),
+      'the hero now on other land of its, not where its view shows him',
+    ).toBe(false);
+    expect(
+      botSeesChar(theInputAComputerRealmPlansFrom(G, 0), 0, live(leaves.id)),
+      'the hero who has left its sight',
+    ).toBe(false);
+    expect(
+      botSeesChar(theInputAComputerRealmPlansFrom(G, 0), 0, live(comesBack.id)),
+      'the hero its view shows out of its sight',
+    ).toBe(false);
+    expect(botSeesChar(theInputAComputerRealmPlansFrom(G, 0), 0, live(arrives.id)), 'the hero its view has not').toBe(
       false,
     );
-    expect(botSeesChar(G, 0, live(leaves.id)), 'the hero who has left its sight').toBe(false);
-    expect(botSeesChar(G, 0, live(comesBack.id)), 'the hero its view shows out of its sight').toBe(false);
-    expect(botSeesChar(G, 0, live(arrives.id)), 'the hero its view has not').toBe(false);
     const inItsLand = botVisibleCharsIn(theInputAComputerRealmPlansFrom(G, 0), 0, G.world.provinces[b.X.id]);
     expect(
       inItsLand.filter((c) => c.player !== 0).map((c) => c.id),
@@ -133,7 +151,7 @@ describe("the bots' hero checks read the world as the last turn ended", () => {
       G.characters.find((c) => c.id === watched.id),
       'the watched hero',
     );
-    expect(botSeesChar(G, 0, him), 'seen, as its report drew him').toBe(true);
+    expect(botSeesChar(theInputAComputerRealmPlansFrom(G, 0), 0, him), 'seen, as its report drew him').toBe(true);
     expect(
       botVisibleCharsIn(theInputAComputerRealmPlansFrom(G, 0), 0, G.world.provinces[farOff.id]).map((c) => c.id),
       'among the heroes it accounts for where he stands',
@@ -166,7 +184,7 @@ describe("the bots' hero checks read the world as the last turn ended", () => {
     );
     expect(
       botSeesChar(
-        G,
+        theInputAComputerRealmPlansFrom(G, 0),
         0,
         G.characters.find((c) => c.id === rival.id),
       ),
@@ -190,7 +208,7 @@ describe("the bots' hero checks read the world as the last turn ended", () => {
     rival['_invisTurn'] = G.turn - 1;
     expect(
       botSeesChar(
-        G,
+        theInputAComputerRealmPlansFrom(G, 0),
         0,
         G.characters.find((c) => c.id === rival.id),
       ),
@@ -215,7 +233,7 @@ describe("the bots' hero checks read the world as the last turn ended", () => {
     rival['_invisTurn'] = G.turn - 1;
     expect(
       botSeesChar(
-        G,
+        theInputAComputerRealmPlansFrom(G, 0),
         0,
         G.characters.find((c) => c.id === rival.id),
       ),

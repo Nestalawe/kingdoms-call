@@ -1471,10 +1471,10 @@ describe('The intel and the setup on what no matrix game hands them', () => {
     // intel's own sight answers)
     const seesChar = fn('botSeesChar');
     expect([
-      seesChar(G, 0, null),
-      seesChar(G, 0, { alive: false, player: 0 }),
-      seesChar(G, 0, { alive: true, player: 0 }),
-      seesChar(G, 0, { alive: true, player: 1, location: 0 }),
+      seesChar(theInputOf(G, 0), 0, null),
+      seesChar(theInputOf(G, 0), 0, { alive: false, player: 0 }),
+      seesChar(theInputOf(G, 0), 0, { alive: true, player: 0 }),
+      seesChar(theInputOf(G, 0), 0, { alive: true, player: 1, location: 0 }),
     ]).toEqual([false, false, true, false]);
     const prov = {};
     fn('markProvinceCombat')(prov, null);
@@ -1498,7 +1498,7 @@ describe('The intel and the setup on what no matrix game hands them', () => {
       characters: [{ id: 1, player: 0, alive: true, location: 0, armies: [] }, rival(2), rival(1)],
     };
     const seesChar = fn('botSeesChar');
-    expect([seesChar(G, 0, rival(2)), seesChar(G, 0, rival(1))]).toEqual([false, true]);
+    expect([seesChar(theInputOf(G, 0), 0, rival(2)), seesChar(theInputOf(G, 0), 0, rival(1))]).toEqual([false, true]);
   });
   test("a war declared without warning on a bot this turn isn't in its plan's reads until the next turn; the declarer's own war is (B-17h2, R-043)", () => {
     // Realm 1 (Evil) declares war on realms 0 and 2 (bots) with this turn's orders, and realm 2 (Good) on realm 1; the
@@ -1568,7 +1568,7 @@ describe('The intel and the setup on what no matrix game hands them', () => {
     fn('botDiplomacyTreatsAndWarsByAlignmentTheGrudgeAndAReckoningClaim')(tc);
     relations['0-1'] = war;
     const seesChar = fn('botSeesChar');
-    expect(lurkers.filter((c) => seesChar(G, 0, c) !== true).map((c) => c.id)).toEqual([]);
+    expect(lurkers.filter((c) => seesChar(theInputOf(G, 0), 0, c) !== true).map((c) => c.id)).toEqual([]);
   });
   test("the plan's Reckoning counts in a bot's bloc an ally of the turn's start whom a war without warning broke this turn (B-17h2, R-043)", () => {
     // Realm 1 (a bot, Good) is allied with realm 0 (Evil) as the turn begins; realm 0 breaks the alliance into war
@@ -1659,7 +1659,9 @@ describe('The intel and the setup on what no matrix game hands them', () => {
       characters: [],
     };
     const belief = fn('botBelief');
-    expect(json([belief(G, 0, G.world.provinces[0]), belief(G, 0, G.world.provinces[2])])).toBe(
+    expect(
+      json([belief(theInputOf(G, 0), 0, G.world.provinces[0]), belief(theInputOf(G, 0), 0, G.world.provinces[2])]),
+    ).toBe(
       json([
         { id: 0, row: 0, col: 0, terrain: 'plains', owner: 0, tax: 3, armyTypes: [], live: true },
         { id: 2, row: 0, col: 2, terrain: 'hills', owner: null, tax: 5, armyTypes: [], live: true },
@@ -1695,7 +1697,7 @@ describe('The intel and the setup on what no matrix game hands them', () => {
       players: [{ _provMemory: { 3: { terrain: 'hills', owner: 1, tax: 6 } } }],
       characters: [],
     };
-    expect(json(fn('botBelief')(G, 0, G.world.provinces[3]))).toBe(
+    expect(json(fn('botBelief')(theInputOf(G, 0), 0, G.world.provinces[3]))).toBe(
       json({ id: 3, row: 0, col: 3, terrain: 'hills', owner: 1, tax: 6, armyTypes: [], live: false }),
     );
     // a walked neutral province whose guard the world doesn't list, or lists with no units: its defenders are counted

@@ -879,7 +879,7 @@ export function botStealTarget(input: TheInputAComputerRealmPlansFrom, c: Charac
   const theThingsItKnowsHeCarries = (e: Character) =>
     (view ? theItemsTheBotsKnowARivalsHeroCarries(G, pi, e) : theItemsWithGapsOf(e)).length;
   for (const e of theCharactersOf(G)) {
-    if (!(e && e.alive && e.player != null && hostile(e.player) && botSeesChar(G, pi, e))) continue;
+    if (!(e && e.alive && e.player != null && hostile(e.player) && botSeesChar(input, pi, e))) continue;
     const d = e.location === from.id ? 0 : botPathLenAny(input, from, e.location, maxD);
     if (d == null) continue;
     const sc =
@@ -955,7 +955,7 @@ export function botThiefOrders(
       const bo = botBelievedOwner(input, X);
       if (bo == null || bo === pi || botRelationRaw(G, pi, bo) !== THE_STATES_TWO_REALMS_STAND_IN.atWar) continue;
       const home = botTheMapShowsTheCapitalOf(input, bo, X.id); // a rival's capital as its map shows the crown (B-17cb)
-      const b = botBelief(G, pi, X);
+      const b = botBelief(input, pi, X);
       if (!home && (Number(b?.tax) || 0) < GRAND_HEIST_RICH_TAX) continue;
       const d =
         X.id === P.id ? 0 : botPathLenAny(input, P, X.id, theTheft.theProvincesAwayAThiefLooksForAVaultToBreakInto);
@@ -1190,7 +1190,7 @@ export function botRoleWork(
           if (!X || X.terrain === 'sea' || !botKnows(input, X.id)) continue;
           const bo = botBelievedOwner(input, X);
           if (bo == null || bo === pi || botRelationRaw(G, pi, bo) !== THE_STATES_TWO_REALMS_STAND_IN.atWar) continue;
-          const b = botBelief(G, pi, X);
+          const b = botBelief(input, pi, X);
           const v =
             (Number(b?.tax) || 0) +
             // a rival's capital as its map shows the crown, seen now or as last seen (B-17cb)
@@ -1266,7 +1266,7 @@ export function botMageOrders(
           !h._justDefeated &&
           !h.isKing &&
           !theUnitsWithGapsOf(h).length &&
-          botSeesChar(G, pi, h)
+          botSeesChar(input, pi, h)
         ))
           continue;
         const d =
@@ -1312,7 +1312,7 @@ export function botMageOrders(
       // has word of his death
       const e = theCharactersOf(G).find((x) => x?.id === +k);
       if (!e || theRealmHasWordThatTheHeroFell(input, e.id)) continue;
-      if (botSeesChar(G, pi, e) && e.location !== r.provId) continue;
+      if (botSeesChar(input, pi, e) && e.location !== r.provId) continue;
       const X = theProvinceAt(input, r.provId);
       if (!X) continue;
       const d = X.id === P.id ? 0 : botPathLenAny(input, P, X.id, theMage.theProvincesAwayAMageGoesToHexAGeneral);
@@ -1761,7 +1761,7 @@ export function botHomeThreat(input: TheInputAComputerRealmPlansFrom) {
       botRelationRaw(G, pi, e.player) === THE_STATES_TWO_REALMS_STAND_IN.atWar
     ))
       continue;
-    if (!botSeesChar(G, pi, e)) continue; // only a host we can see
+    if (!botSeesChar(input, pi, e)) continue; // only a host we can see
     const P = G.world.provinces[e.location];
     if (
       !P ||

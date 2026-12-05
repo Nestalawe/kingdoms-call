@@ -267,7 +267,7 @@ export function botRivalPower(input: TheInputAComputerRealmPlansFrom, j: number)
   });
   // a rival host in sight, as the report shows it (B-17bv, R-043): the band's reckoning where it names only a band
   theCharactersOf(G).forEach((e) => {
-    if (!(e?.alive && e.player === j) || seen.has(String(e.id)) || !botSeesChar(G, pi, e)) return;
+    if (!(e?.alive && e.player === j) || seen.has(String(e.id)) || !botSeesChar(input, pi, e)) return;
     seen.add(String(e.id));
     const itsCompanies = theCompaniesOfAHostAsTheRealmSeesThem(input, pi, e);
     if (itsCompanies.length) field += botBattleForce(G, e, itsCompanies, 'plain', { viewerPi: pi });
@@ -276,7 +276,7 @@ export function botRivalPower(input: TheInputAComputerRealmPlansFrom, j: number)
     land = 0;
   theProvincesOf(G).forEach((p) => {
     if (!p || !botKnows(input, p.id)) return;
-    const b = botBelief(G, pi, p);
+    const b = botBelief(input, pi, p);
     if (b?.owner !== j) return;
     inc += b.tax || 0;
     if (b.terrain !== 'sea') land++;

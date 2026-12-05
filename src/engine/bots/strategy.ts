@@ -644,7 +644,7 @@ export function botUnderAttack(input: TheInputAComputerRealmPlansFrom) {
       botRelationRaw(G, pi, e.player) === THE_STATES_TWO_REALMS_STAND_IN.atWar
     ))
       return false;
-    if (!botSeesChar(G, pi, e)) return false;
+    if (!botSeesChar(input, pi, e)) return false;
     const P = G.world.provinces[e.location];
     if (!P) return false;
     // its own land from its view where the turn kept the world (B-17bo)
@@ -1014,7 +1014,7 @@ export function botHireOrder(input: TheInputAComputerRealmPlansFrom, c: Characte
       !h._isNeutralGuard &&
       !h._justDefeated &&
       !hired.has(h.id) &&
-      botSeesChar(G, pi, h) &&
+      botSeesChar(input, pi, h) &&
       heroHireWage(theAlignmentARealmReadsAs(G.players[pi]?.alignment), h.alignment, theBanWaived, h) != null,
   );
   if (!hh) return null;
@@ -1444,7 +1444,7 @@ export function botMaxEnemyStack(input: TheInputAComputerRealmPlansFrom) {
       c.player != null &&
       c.player !== pi &&
       botRelationRaw(G, pi, c.player) === THE_STATES_TWO_REALMS_STAND_IN.atWar &&
-      botSeesChar(G, pi, c)
+      botSeesChar(input, pi, c)
     ) {
       const n = theCompaniesOfAHostAsTheRealmSeesThem(input, pi, c).length;
       if (n > mx) mx = n;
@@ -1638,7 +1638,7 @@ export function botNearbyThreat(input: TheInputAComputerRealmPlansFrom, c: Chara
       e.player !== pi &&
       (asItsGuardReadsIt(e.armies) ?? []).length &&
       botRelationRaw(G, pi, e.player) !== THE_STATES_TWO_REALMS_STAND_IN.allied &&
-      botSeesChar(G, pi, e) &&
+      botSeesChar(input, pi, e) &&
       (() => {
         const X = G.world.provinces[e.location];
         return X && hexDistP(P, X, G.world.cols) <= theReach.theHexesWithinWhichAnArmedHostSetsAWatch;
@@ -1756,7 +1756,7 @@ export function botFrontierTarget(input: TheInputAComputerRealmPlansFrom, P: Pro
       const ko = botBelievedOwner(input, K);
       if (ko === undefined) continue;
       if (ko == null || (ko !== pi && botRelationRaw(G, pi, ko) === THE_STATES_TWO_REALMS_STAND_IN.atWar)) {
-        const b = botBelief(G, pi, K);
+        const b = botBelief(input, pi, K);
         n +=
           theReach.theWorthOfAnOpenNeighbourOfAFrontierSearchBeforeItsTaxAdds +
           Math.min(
@@ -1814,7 +1814,7 @@ export function botUpdateIntel(input: TheInputAComputerRealmPlansFrom) {
       }
       return;
     }
-    if (!botSeesChar(G, pi, e)) return;
+    if (!botSeesChar(input, pi, e)) return;
     // B-17bv (R-043): the note keeps his host as the report showed it, the band's reckoning where it named only a band
     const itsCompanies = theCompaniesOfAHostAsTheRealmSeesThem(input, pi, e);
     const rec = {
@@ -1955,7 +1955,7 @@ export function botAssumedChar(input: TheInputAComputerRealmPlansFrom, e: Charac
   c.hp = c.maxHp = THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.rivalsSkills.theHitPointsTheBotsAssumeOfARivalsHero;
   c.temper = '';
   delete c.encounterPlan;
-  if (!botSeesChar(G, pi, e)) {
+  if (!botSeesChar(input, pi, e)) {
     const I = botEnemyIntel(input);
     const theNote = I.generals[e.id] ?? I.heroes[e.id];
     if (theNote) {

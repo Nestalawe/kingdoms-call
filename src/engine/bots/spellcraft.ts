@@ -460,7 +460,7 @@ export function botRaidTarget(
   theProvincesOf(G).forEach((P) => {
     if (!P || P.terrain === 'sea') return;
     if (!botKnows(input, P.id)) return;
-    const b = botBelief(G, pi, P);
+    const b = botBelief(input, pi, P);
     if (b?.owner == null || b.owner === pi || botRelationRaw(G, pi, b.owner) !== THE_STATES_TWO_REALMS_STAND_IN.atWar)
       return;
     const chars = botVisibleCharsIn(input, pi, P).filter((x) => x.player === b.owner);
@@ -572,7 +572,7 @@ export function botHuntTarget(
     // reading their true position out of the game state.
     // Sept 2026 (Toby: track down enemy heroes): an unarmed hero placed lately (the hunts' weight of turns) is
     // stalked to the province of that placing — the hunter walks there and lies in wait.
-    const seen = botSeesChar(G, pi, e);
+    const seen = botSeesChar(input, pi, e);
     const sighting = I.heroes[e.id];
     const mem =
       !seen &&
@@ -1247,7 +1247,7 @@ export function botSpyTarget(
     if (bo == null || bo === pi || botRelationRaw(G, pi, bo) === THE_STATES_TWO_REALMS_STAND_IN.allied) return;
     const d = X.id === from.id ? 0 : botPathLenAny(input, from, X.id, maxD);
     if (d == null) return;
-    const b = botBelief(G, pi, X);
+    const b = botBelief(input, pi, X);
     const home = (asItsGuardReadsIt(G.players) ?? [])[bo]?.homeProvinceId === X.id;
     const staleness = Math.min(
       theSpyTargets.theMostTurnsSinceASpyLastCalledThatAddToAProvincesWorth,

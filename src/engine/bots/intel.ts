@@ -718,7 +718,9 @@ function whereTheViewShowsTheRivalHeroes(view: TheViewARealmPlansFrom): Readonly
 // From the saved game (a world no turn kept): the bots plan from the save, made before the reports
 // raise an Invisibility cast in the turn just played to the report's turn, so a hero cloaked last turn is hidden here as
 // the report hides him.
-export function botSeesChar(G: GameState, pi: number, c: Character | null | undefined) {
+export function botSeesChar(input: TheInputAComputerRealmPlansFrom, pi: number, c: Character | null | undefined) {
+  // the saved game, for the reads still to fix: its own (B-17cg)
+  const G = input.theSavedGameForTheReadsStillToFix;
   if (!c?.alive) return false;
   if (c.player === pi) return true;
   const view = theViewAComputerRealmPlansFrom(G, pi);
@@ -742,7 +744,7 @@ export function botVisibleCharsIn(
   const G = input.theSavedGameForTheReadsStillToFix;
   if (!prov) return [];
   return (asItsGuardReadsIt(G.characters) ?? []).filter(
-    (c) => asItsGuardReadsIt(c)?.alive && c.location === prov.id && botSeesChar(G, pi, c),
+    (c) => asItsGuardReadsIt(c)?.alive && c.location === prov.id && botSeesChar(input, pi, c),
   );
 }
 /** The province as realm `pi`'s view of the world it plans from shows it (B-17bi), or undefined where no turn kept that
@@ -782,7 +784,9 @@ function theProvinceAsTheRealmSeesItNow(G: GameState, pi: number, prov: Province
 // else null (never seen — must not be reasoned about). A province it has visited, where the turn kept the world: its
 // holder, wealth and levies as its view gives them now, as its report and order forms give them (B-17cd), not as its
 // memory last saw them; still not live (it doesn't see who stands there).
-export function botBelief(G: GameState, pi: number, prov: Province | null | undefined) {
+export function botBelief(input: TheInputAComputerRealmPlansFrom, pi: number, prov: Province | null | undefined) {
+  // the saved game, for the reads still to fix: its own (B-17cg)
+  const G = input.theSavedGameForTheReadsStillToFix;
   if (!prov) return null;
   const scouted = botScouted(G, pi, prov.id);
   if (scouted || (botIntel(G, pi).visited.has(prov.id) && theViewAComputerRealmPlansFrom(G, pi))) {
@@ -880,7 +884,7 @@ export function botTheWealthItKnowsOf(input: TheInputAComputerRealmPlansFrom, pr
   const G = input.theSavedGameForTheReadsStillToFix;
   const pi = input.seat;
   if (!theViewAComputerRealmPlansFrom(G, pi)) return prov.tax || 0;
-  return Number(botBelief(G, pi, prov)?.tax) || 0;
+  return Number(botBelief(input, pi, prov)?.tax) || 0;
 }
 /** B-17cb (R-043): who holds province `prov` as realm `pi`'s map shows it: as its view gives it, else as its
  *  memory last saw it; undefined where it never saw it. Where no turn kept the world, the holder as it stands. */
@@ -971,10 +975,8 @@ export function botTheCapitalOfAsItsMapShows(input: TheInputAComputerRealmPlansF
 }
 // Owner as believed (live if scouted, else last seen). `undefined` = never seen this ground.
 export function botBelievedOwner(input: TheInputAComputerRealmPlansFrom, prov: Province | null | undefined) {
-  // the saved game, for the reads still to fix: its own (B-17cg)
-  const G = input.theSavedGameForTheReadsStillToFix;
   const pi = input.seat;
-  const b = botBelief(G, pi, prov);
+  const b = botBelief(input, pi, prov);
   return b ? b.owner : undefined;
 }
 /** A company of a garrison as the realm's view lists it (its type, quality, race and whether it is of the risen dead,
@@ -990,7 +992,7 @@ function aCompanyAsTheEstimatesWeighIt(a: ArmyAsSeen): AUnitAnEstimateWeighs[] {
 export function botGuessDefence(input: TheInputAComputerRealmPlansFrom, pi: number, prov: Province | null | undefined) {
   // the saved game, for the reads still to fix: its own (B-17cg)
   const G = input.theSavedGameForTheReadsStillToFix;
-  const b = botBelief(G, pi, prov);
+  const b = botBelief(input, pi, prov);
   if (!b) return 0;
   const theWeights = THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.battleStrength;
   const AVG_UNIT = theWeights.theStrengthOfAUnitTheBotsCantSee; // ≈ an average line unit's base strength
@@ -1002,7 +1004,7 @@ export function botGuessDefence(input: TheInputAComputerRealmPlansFrom, pi: numb
   // the holder as it stands is the view's, which gives it for a visited province
   const holderNow = prov && I.visited.has(prov.id) ? theProvinceAsTheRealmSeesItNow(G, pi, prov).owner : undefined;
   if (prov && I.visited.has(prov.id) && (holderNow == null || holderNow === b.owner)) {
-    if (b.owner == null) return botTheGuardsTheReportCounts(G, pi, prov) * AVG_UNIT * BOT_DEF_BONUS;
+    if (b.owner == null) return botTheGuardsTheReportCounts(input, pi, prov) * AVG_UNIT * BOT_DEF_BONUS;
     // A rival's province it has visited: its order forms list the companies garrisoned there, so they are weighed as a
     // garrison in sight is, not guessed from the wealth band (B-17cd, R-043). The rival's heroes there it doesn't see.
     // Where no turn kept the world, the guess below, as before.
@@ -1032,7 +1034,9 @@ export function botGuessDefence(input: TheInputAComputerRealmPlansFrom, pi: numb
  *  guard's (the chieftain's companies, else the province's own defenders), given for a province it holds or has
  *  visited; none where the view gives no guard. Where no turn kept the world, as before: the first armed hero of no
  *  realm there, else the defenders. */
-export function botTheGuardsTheReportCounts(G: GameState, pi: number, prov: Province) {
+export function botTheGuardsTheReportCounts(input: TheInputAComputerRealmPlansFrom, pi: number, prov: Province) {
+  // the saved game, for the reads still to fix: its own (B-17cg)
+  const G = input.theSavedGameForTheReadsStillToFix;
   if (theViewAComputerRealmPlansFrom(G, pi))
     return theProvinceInTheRealmsView(G, pi, prov.id)?.neutralGuard?.armyCount ?? 0;
   const guard = (asItsGuardReadsIt(prov.characters) ?? [])
@@ -1556,7 +1560,7 @@ export function theCompaniesOfAHostAsTheRealmSeesThem(
   const I = botIntel(G, pi);
   if (I.spied.has(c.location))
     return theViewAComputerRealmPlansFrom(G, pi) ? armies.map((a) => ({ type: a.type, quality: a.quality })) : armies;
-  const asTheySawThem = theCompaniesARealmsSpiesSawOfAHero(G, pi, c);
+  const asTheySawThem = theCompaniesARealmsSpiesSawOfAHero(input, pi, c);
   if (asTheySawThem) return asTheySawThem;
   const counted =
     I.owned.has(c.location) || (c.player == null && Boolean(c._isNeutralGuard) && I.visited.has(c.location));
@@ -1569,10 +1573,12 @@ export function theCompaniesOfAHostAsTheRealmSeesThem(
  *  stands), when they learned of him within the turns his skills stay known; none for a record with no companies (a
  *  Clairvoyance record), a stale one, or a hero of no realm or of its own. */
 function theCompaniesARealmsSpiesSawOfAHero(
-  G: GameState,
+  input: TheInputAComputerRealmPlansFrom,
   pi: number,
   c: Character,
 ): readonly AUnitAsTheEstimatesWeighIt[] | null {
+  // the saved game, for the reads still to fix: its own (B-17cg)
+  const G = input.theSavedGameForTheReadsStillToFix;
   if (c.player == null || c.player === pi) return null;
   const view = theViewAComputerRealmPlansFrom(G, pi);
   const itsRecord = view ? view.me : G.players[pi];

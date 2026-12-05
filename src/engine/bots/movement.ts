@@ -578,7 +578,7 @@ export function runBotMovement(
         if (_heroesNow < botHeroCap(input))
           for (const h of theCharactersOf(G)) {
             if (!(h?.alive && h.player === null && !h._isNeutralGuard && !h._justDefeated)) continue;
-            if (!botSeesChar(G, pi, h)) continue;
+            if (!botSeesChar(input, pi, h)) continue;
             if (heroHireWage(theAlignmentOf(input), h.alignment, theBanWaived, h) == null) continue;
             if (h.location === c.location || heroClaimed.has(h.id)) continue;
             // seekers walk through neutral country too (an unarmed character is never engaged by a
@@ -1366,7 +1366,7 @@ export function runBotMovement(
               h.player === null &&
               !h._isNeutralGuard &&
               !h._justDefeated &&
-              botSeesChar(G, pi, h) &&
+              botSeesChar(input, pi, h) &&
               !heroClaimed.has(h.id) &&
               h.location !== c.location
             ))
