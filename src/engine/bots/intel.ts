@@ -969,8 +969,8 @@ export function botTheGuardsTheReportCounts(G: GameState, pi: number, prov: Prov
     : (asItsGuardReadsIt(prov.neutralDefenders) ?? []).length;
 }
 // The features its map shows: an undiscovered lair is not on this realm's map at all.
-// The view's own list (B-17bi, B-17cd): those it discovered, those its exploring revealed and the ritual sites in its
-// own land, as its report lists them. A world no turn kept aside is read as it stands: those it discovered.
+// The view's own list (B-17bi, B-17cd): those it discovered, those its exploring revealed and every ritual site on land
+// it holds, as its report lists them. A world no turn kept aside is read as it stands: those it discovered.
 /** The features of province `prov` realm `pi`'s map shows, each with its place among the province's features. */
 export function botKnownFeaturesAndTheirPlaces(
   G: GameState,
