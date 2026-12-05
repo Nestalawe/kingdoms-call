@@ -872,6 +872,19 @@ export function botTheHolderWithItsOwnLandAsItsViewListsIt(
   if (view.sight.owned.has(provId)) return pi;
   return onItsMap === pi ? null : onItsMap;
 }
+/** B-17ce (R-043): the race of province `prov` (a sea's: its beasts') as realm `pi`'s map shows it: on its map
+ *  now, else as its memory last saw it; none where it shows none. Where no turn kept the world, as it stands. */
+export function botTheRaceOfAProvinceAsItsMapShows(
+  G: GameState,
+  pi: number,
+  prov: Pick<Province, 'id' | 'race'>,
+): string | null | undefined {
+  const view = theViewAComputerRealmPlansFrom(G, pi);
+  if (!view) return prov.race;
+  const seen = view.provinces[prov.id];
+  if (seen?.id !== prov.id) return null;
+  return seen.race ?? seen.remembered?.race ?? null;
+}
 /** B-17cb (R-043, KD-618): whether realm `pi`'s map shows province `provId` as realm `j`'s capital, its crown as the
  *  report draws it (the founding capital, held by its founder): on its map now, else as its memory last saw it. Where no
  *  turn kept the world, `j`'s founding capital as the saved game has it. */
@@ -1157,12 +1170,37 @@ function aCommanderAsTheViewerKnowsHim<C extends ACommanderAsTheEstimatesReadHim
   if (c.player == null && !theViewAComputerRealmPlansFrom(G, viewerPi)) return c;
   return {
     ...c,
+    race: theRaceOfAHeroAsTheViewerKnowsIt(G, c, viewerPi),
     skills: { ...(botKnownSkills(G, viewerPi, c) ?? BOT_ASSUMED_SKILLS) },
     items: theItemsTheBotsKnowARivalsHeroCarries(G, viewerPi, c),
     _curses: undefined,
     _druidNegated: undefined,
     _curseHalveStat: undefined,
   };
+}
+/** B-17ce (R-043): the race realm `viewerPi`'s report shows of hero `c`. A hero of its own, or of no realm (his
+ *  race shows wherever he is seen), as he is; another realm's hero as its record of the heroes it has met names it
+ *  (seenCharIntel), none without one. With no viewer named, or where no turn kept the world, as he is. */
+function theRaceOfAHeroAsTheViewerKnowsIt(
+  G: TheStateAsTheEstimatesReadIt & object,
+  c: Pick<ACommanderAsTheEstimatesReadHim, 'id' | 'player' | 'race'>,
+  viewerPi: number | null | undefined,
+): string | null | undefined {
+  if (viewerPi == null || c.player == null || c.player === viewerPi) return c.race;
+  const view = theViewAComputerRealmPlansFrom(G, viewerPi);
+  if (!view) return c.race;
+  return view.me.seenCharIntel?.[String(c.id)]?.race;
+}
+/** B-17ce (R-043): the race realm `viewerPi`'s report shows of realm `j`: its own; none of another realm, as no
+ *  report shows a realm's race. With no viewer named, or where no turn kept the world, the realm's race. */
+function theRaceOfARealmAsTheViewerKnowsIt(
+  G: TheStateAsTheEstimatesReadIt & object,
+  j: number,
+  viewerPi: number | null | undefined,
+): string | null {
+  const itsRace = ((G.players ?? [])[j]?.race ?? '') || null;
+  if (viewerPi == null || j === viewerPi || !theViewAComputerRealmPlansFrom(G, viewerPi)) return itsRace;
+  return null;
 }
 /** The heroes beside a commander as the Druid check reads them, the viewer's way: the world's, for one it knows as he
  *  is; for a rival known only in part, himself alone, so no companion's aura lifts him (B-17bw). */
@@ -1225,13 +1263,16 @@ export function theStrengthOfACompanyAfterItsKinTheGroundAndItsRaceGiftsAsTheBot
   terrain: string | null | undefined,
   defending: boolean | null | undefined,
   ownerPi: number | null | undefined,
+  viewerPi?: number | null,
 ) {
   const theStrengthAfterTheDruidShortfall =
     theDruidShortfallsFactor < 1 ? Math.floor(theStrengthBeforeThem * theDruidShortfallsFactor) : theStrengthBeforeThem;
   const uRace = (a.race ?? '') || null;
   const oPi = ownerPi ?? c?.player ?? null;
-  const oRace = oPi != null ? ((G.players ?? [])[oPi]?.race ?? '') || null : null;
-  const lRace = (c?.race ?? '') || null;
+  // the races as the viewer's report shows them (B-17ce): its own realm's, a hero it has met, none of another realm
+  const oRace = oPi != null ? theRaceOfARealmAsTheViewerKnowsIt(G, oPi, viewerPi) : null;
+  const hisRace = c ? theRaceOfAHeroAsTheViewerKnowsIt(G, c, viewerPi) : null;
+  const lRace = hisRace != null && hisRace !== '' ? hisRace : null;
   let str = theStrengthAUnitsKinAndARivalKinsLeaderLeaveIt(
     theStrengthAfterTheDruidShortfall,
     uRace,
@@ -1374,6 +1415,7 @@ export function botBattleForce(
         terrain,
         defending,
         opts.ownerPi,
+        viewerPi,
       );
       return { a, base: theCompanysStrength * (sea ? nav : tac), fly, sea };
     }); // flyers take Tactical (2026-09-23c); `a` so the grid can place by type
@@ -1478,10 +1520,12 @@ export function botTargetDefence(G: GameState, pi: number, N: Province | null | 
           theOwnerOfTheProvinceItDefends: N.owner,
         });
     });
+    // the holder's race as the report shows it: none (B-17ce), so its companies' race weighs nothing either
     s += botBattleForce(G, null, asItsGuardReadsIt(N.garrisonArmies) ?? [], N.terrain, {
       defending: true,
       ownerPi: N.owner,
       theOwnerOfTheProvinceItDefends: N.owner,
+      viewerPi: pi,
     });
   }
   return s * BOT_DEF_BONUS;

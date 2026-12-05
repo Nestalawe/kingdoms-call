@@ -5,7 +5,9 @@
 // botDefenceNeed, botPins, and the muster's triage and evacuation. Each case stands a rival host of three companies in
 // sight, once Green and once Elite: the report names the same band for both, so each estimate gives the same answer; one that
 // differs still weighs his companies as the world holds them. A company it can't make out weighs the bots' one value
-// for a unit they can't see, the weight botGuessDefence prices a counted guard at (B-17cq).
+// for a unit they can't see, the weight botGuessDefence prices a counted guard at (B-17cq). A race counts only where
+// the report shows it: none of another realm, a rival hero's as its record of heroes met names it, a sea's beasts as
+// its map shows them (B-17ce).
 // Level 1 (unit): the helpers and the muster called directly on the engine's modules, on the middle of a bot world
 // (tests/lib/the-middle-of-a-bot-world-on-the-engines-modules.ts). Not lower: they read a whole world and the realm's
 // view of it.
@@ -22,6 +24,7 @@ import {
 } from '../../src/engine/bots/intel.ts';
 import { botDefenceNeed, botEnemyChars, botEnemyDefence, botMoveOrder } from '../../src/engine/bots/strategy.ts';
 import { botPins, runBotPhaseOne } from '../../src/engine/bots/phase-one.ts';
+import { botSeaStrike } from '../../src/engine/bots/missions.ts';
 import { keepTheWorldTheComputerRealmsPlanFrom } from '../../src/engine/bots/the-world-a-computer-realm-plans-from-kept-as-the-last-turn-ended.ts';
 import { playerView } from '../../src/engine/sight/what-each-realm-may-see-of-the-world.ts';
 import { upgradeGameState } from '../../src/engine/saves/upgrade-a-saved-game-and-check-it.ts';
@@ -380,5 +383,93 @@ describe('a computer realm weighs a rival host it sees by the band its report na
     });
     expect(theFeints[0], 'no feint').toBe(false);
     expect(theFeints[1], 'the same, Elite as Green').toBe(theFeints[0]);
+  });
+
+  // B-17ce (R-043): races count only where the report shows them
+  test("a rival realm's race weighs nothing: its garrison in sight defends alike whatever race its realm is", () => {
+    const theDefences = (['Human', 'Orcish', 'Elven', 'Dwarven'] as const).map((itsRace) => {
+      const { G, X } = aRivalHostInSight('Green', {
+        holder: 1,
+        visited: true,
+        more: (b) => {
+          b.must(b.G.players[1], 'realm 1')['race'] = itsRace;
+          b.X.garrisonArmies = [0, 1, 2].map((k) => ({
+            type: 'Men-at-Arms',
+            quality: 'Average',
+            race: 'Human',
+            unitName: `Watch of the Ford ${String(k)}`,
+          }));
+        },
+      });
+      return botTargetDefence(G, 0, X);
+    });
+    expect(theDefences[0], 'a defence').toBeGreaterThan(0);
+    expect(theDefences, "alike, whatever its realm's race").toEqual(theDefences.map(() => theDefences[0]));
+  });
+
+  test("a rival hero's race counts only as its record of the heroes it has met names it", () => {
+    const hisForce = (hisRace: string, itsRecordNamesHim: boolean) => {
+      const { G, him, X } = aRivalHostInSight('Average', {
+        provinceSpied: true, // his companies (Human) made out
+        more: (b) => {
+          const rival = b.must(
+            b.G.characters.find((c) => c.player === 1),
+            'the rival',
+          );
+          rival['race'] = hisRace;
+          if (itsRecordNamesHim)
+            b.must(b.G.players[0], 'realm 0')['seenCharIntel'] = {
+              [String(rival.id)]: {
+                id: rival.id,
+                name: rival.name,
+                isKing: false,
+                race: hisRace,
+                alignment: 'Neutral',
+                player: 1,
+                isWandering: false,
+                lastSeenTurn: 11,
+                lastLocId: b.X.id,
+                lastLocName: b.X.name,
+              },
+            };
+        },
+      });
+      return botBattleForce(G, him, theCompaniesOfAHostAsTheRealmSeesThem(G, 0, him), X.terrain, { viewerPi: 0 });
+    };
+    expect(hisForce('Orcish', false), 'never met: no race, a Human or an Orc alike').toBe(hisForce('Human', false));
+    expect(hisForce('Orcish', true), 'met: an Orc leads Human companies otherwise than a Human').not.toBe(
+      hisForce('Human', true),
+    );
+  });
+
+  test("a fleet weighs a sea's beasts by the race its map shows, as the last turn ended, not as they are now", () => {
+    const b = aBotBoard(SEED);
+    b.G.turn = 12;
+    b.own(b.X, 0);
+    const [openThen, poorThen] = [b.must(b.ring1[0], 'a sea beside'), b.must(b.ring1[1], 'another sea beside')];
+    for (const sea of [openThen, poorThen])
+      Object.assign(sea, { terrain: 'sea', owner: null, tax: 1, neutralDefenders: [], garrisonArmies: [] });
+    openThen['race'] = null; // open water
+    poorThen['race'] = 'Primal:Whale'; // poor waters, a whale cohort's
+    const fleet = b.hero({ player: 0, at: b.X, skills: { naval: 2, melee: 1, tactical: 1 } });
+    fleet.armies = [0, 1].map((k) => ({
+      type: 'Elven Galleys',
+      quality: 'Average',
+      race: 'Elven',
+      unitName: `The Grey Wake ${String(k)}`,
+    }));
+    const G: GameState = b.state();
+    upgradeGameState(G);
+    keepTheWorldTheComputerRealmsPlanFrom(G, playerView);
+    // after the last turn ended: the beasts dealt the other way about
+    b.must(G.world.provinces[openThen.id], 'the first sea').race = 'Primal:Whale';
+    b.must(G.world.provinces[poorThen.id], 'the second sea').race = null;
+    const c = b.must(
+      G.characters.find((x) => x.id === fleet.id),
+      'the fleet',
+    );
+    const weights = { kingAttackMargin: 1.2, heroAttackMargin: 1.2, taxScoreWeight: 2, rivalBias: 1 };
+    const strike = botSeaStrike(G, 0, c, b.must(G.world.provinces[b.X.id], 'the middle'), 1000, weights, 3);
+    expect(strike?.N.id, 'the sea open as the last turn ended').toBe(openThen.id);
   });
 });

@@ -61,6 +61,7 @@ import {
   botTheGravesTheLoreCounted,
   botKnowsOfGravesHere,
   theCompaniesOfAHostAsTheRealmSeesThem,
+  botTheRaceOfAProvinceAsItsMapShows,
 } from './intel.ts';
 import { getSeaCapability } from '../units/movement-pools.ts';
 import {
@@ -1462,14 +1463,16 @@ export function botSeaStrike(
       rv = false;
     if (terrain === 'sea') {
       if (onTheMap.owner === null) {
-        // the guards as the report shows them (B-17bu), the sea's beasts by race (B-17ce), its live tax (B-17cb)
+        // the guards as the report shows them (B-17bu), its live tax (B-17cb); the sea's beasts by the race its map
+        // shows (B-17ce)
         const tStr = botTargetDefence(G, pi, N);
         if (tStr > 0 && strIn('sea') < tStr * margin) return;
+        const itsRace = botTheRaceOfAProvinceAsItsMapShows(G, pi, N);
         const kind = KC_THE_POOR_SEAS_BEASTS_DEALT_TURN_ABOUT_WITH_THEIR_RACE_TAGS.some(
-          (beast) => beast.raceTag === N.race,
+          (beast) => beast.raceTag === itsRace,
         )
           ? 'whale'
-          : isTheRaceOneOfTheWildsSubRaces(N.race)
+          : isTheRaceOneOfTheWildsSubRaces(itsRace)
             ? 'primal'
             : 'open'; // poor waters (whale or shark) score alike
         sc =

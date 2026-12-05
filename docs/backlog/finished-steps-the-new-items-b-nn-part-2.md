@@ -66,6 +66,7 @@ B-17's rows from B-17au on; its first rows are in
 - B-17co: #1019 BOT-V1: marching and the border take the realm's own land from its view's list
 - B-17cp: #1019 BOT-V1: an ally's host counted by its reported size, as a rival's is
 - B-17cq: #1019 BOT-V1: an unseen company has one value, 6, the defence weight's
+- B-17ce: #1019 BOT-V1: a rival's race counts only where the report reveals it
 
 ## The new items, continued
 
