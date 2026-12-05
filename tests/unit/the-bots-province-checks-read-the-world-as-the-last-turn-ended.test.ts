@@ -4,7 +4,8 @@
 // of the world the turn kept as it loaded the save, not from the world as the turn's start has left it. Two reads the view can't give yet stay on the world as it stands: the holder of a
 // province beside only a hero of its own (B-17cb) and the true land of a province it sees only on the map (P1-23i).
 // A province's guard is counted as the report counts him, only where the realm holds or has visited it, and a guard's
-// chieftain weighs in with the assumed profile where it doesn't hold the province (B-17bx).
+// chieftain weighs in with the assumed profile where it doesn't hold the province (B-17bx). Graves count only as its
+// grave lore records them, never those merely in sight (B-17bz).
 // Each case keeps the world, then changes the world as it stands, and asks the checks: an answer from the changed
 // world is a check still reading it.
 // Level 1 (unit): the checks called directly on the engine's modules, on the middle of a bot world
@@ -21,7 +22,8 @@ import {
   botMapAsKnown,
 } from '../../src/engine/bots/intel.ts';
 import { keepTheWorldTheComputerRealmsPlanFrom } from '../../src/engine/bots/the-world-a-computer-realm-plans-from-kept-as-the-last-turn-ended.ts';
-import { botProvUndefended } from '../../src/engine/bots/missions.ts';
+import { botInfiltrateTarget, botProvUndefended, botSignaturePre } from '../../src/engine/bots/missions.ts';
+import { botCastPlan } from '../../src/engine/bots/spellcraft.ts';
 import { playerView } from '../../src/engine/sight/what-each-realm-may-see-of-the-world.ts';
 import { upgradeGameState } from '../../src/engine/saves/upgrade-a-saved-game-and-check-it.ts';
 
@@ -176,5 +178,65 @@ describe("the bots' province checks read the world as the last turn ended", () =
     const withHisTactical = weighed();
     asSaved.skills = { tactical: 0 };
     expect(withHisTactical, 'his Tactical 5: not read').toBe(weighed());
+  });
+
+  test('graves in sight but not in its grave lore: no Skeletal Armies, no Harvest the Field; with the lore, both (B-17bz)', () => {
+    const { b, G, me } = stage();
+    me['alignment'] = 'Undead';
+    const king = b.hero({ player: 0, at: b.X, king: true, skills: { necromancy: 1 } });
+    b.X['battleGraves'] = [{ type: 'Men-at-Arms', quality: 'Regular', race: 'Human', unitName: 'A fallen company' }];
+    const theLedger = () => ({
+      budget: 50,
+      upkeep: 0,
+      upkeepCap: 40,
+      income: 0,
+      warFooting: false,
+      recruitedByProv: {},
+    });
+    const asked = () => {
+      const k = b.must(
+        G.characters.find((c) => c.id === king.id),
+        'the king',
+      );
+      const here = G.world.provinces[b.X.id];
+      return {
+        cast: botCastPlan(G, 0, k, here, null).some((o) => o.desc === 'Cast Skeletal Armies'),
+        harvest: botSignaturePre(G, 0, k, here, theLedger())?.action ?? null,
+      };
+    };
+    keepTheWorldTheComputerRealmsPlanFrom(G, playerView);
+    expect(asked(), 'no lore: the graves in sight are not read').toEqual({ cast: false, harvest: null });
+    me['_graveIntel'] = { [String(b.X.id)]: { turn: 9, detail: null, detailTurn: null, detailPartial: false } };
+    G.turn = 11; // a new turn, so the world is kept afresh with the lore in it
+    keepTheWorldTheComputerRealmsPlanFrom(G, playerView);
+    expect(asked(), 'its lore of them').toEqual({ cast: true, harvest: 'harvest_field' });
+  });
+
+  test("an infiltrator's choice: graves as its lore counted them, not as they lie in sight now (B-17bz)", () => {
+    const { b, G, me } = stage();
+    const necromancer = b.hero({ player: 0, at: b.X, skills: { necromancy: 2 } });
+    const [few, many] = [b.must(b.ring1[0], 'a province beside'), b.must(b.ring1[1], 'another province beside')];
+    for (const p of [few, many]) {
+      b.own(p, null);
+      p.tax = 2;
+    }
+    const aFallenCompany = { type: 'Men-at-Arms', quality: 'Regular', race: 'Human', unitName: 'A fallen company' };
+    few['battleGraves'] = Array.from({ length: 6 }, () => aFallenCompany); // dug since its lore counted one
+    me['_spiedProvincesThisTurn'] = [few.id, many.id];
+    const theLore = (n: number) => ({
+      turn: 9,
+      detail: [{ k: 'Regular Men-at-Arms', n }],
+      detailTurn: 9,
+      detailPartial: false,
+    });
+    me['_graveIntel'] = { [String(few.id)]: theLore(1), [String(many.id)]: theLore(4) };
+    keepTheWorldTheComputerRealmsPlanFrom(G, playerView);
+    const k = b.must(
+      G.characters.find((c) => c.id === necromancer.id),
+      'the necromancer',
+    );
+    expect(botInfiltrateTarget(G, 0, k, 'necromancy', 4)?.P.id, 'the province its lore counts more dead in').toBe(
+      many.id,
+    );
   });
 });

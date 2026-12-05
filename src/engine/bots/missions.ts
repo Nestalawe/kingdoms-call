@@ -57,6 +57,8 @@ import {
   botVisibleCharsIn,
   botTheGuardsTheReportCounts,
   botIntel,
+  botTheGravesTheLoreCounted,
+  botKnowsOfGravesHere,
 } from './intel.ts';
 import { getSeaCapability } from '../units/movement-pools.ts';
 import {
@@ -352,13 +354,11 @@ export function botInfiltrateTarget(G: GameState, pi: number, c: Character, scho
   // (_graveIntel — filled only by a necromancer standing on the ground or a Control Undead scan), not
   // from prov.battleGraves, so a bot can no longer smell every corpse in the world.
   const gravesKnown = (X: Province) => botKnowsGraves(G, pi, X.id);
-  // the graves of a province in sight stay on the saved game: the view gives none (B-17bz)
+  // B-17bz (R-043): the graves its lore counted there, in sight or not, as the report lists them; where it only sensed
+  // them, the weights' stand-in for a count
   const graveCount = (X: Province) =>
-    botSees(G, pi, X.id)
-      ? (asItsGuardReadsIt(X.battleGraves) ?? []).length
-      : gravesKnown(X)
-        ? theInfiltration.theGravesCountedForAProvinceInPlaceOfAnExactCount
-        : 0;
+    botTheGravesTheLoreCounted(G, pi, X.id) ??
+    (gravesKnown(X) ? theInfiltration.theGravesCountedForAProvinceInPlaceOfAnExactCount : 0);
   let best: { readonly P: Province; readonly d: number; readonly sc: number } | null = null;
   for (const X of theProvincesOf(G)) {
     if (!X || X.terrain === 'sea') continue;
@@ -559,9 +559,8 @@ export function botSignaturePre(
   // Druidic and Evil: no signature order since 2026-10-12 (Toby item 22: Awaken the Wild and Call from the Pit removed).
   if (aRealmOfThisCreedMayGiveTheAlignmentOrder(THE_ALIGNMENT_ORDERS['harvest-the-field'], pl.alignment)) {
     // HARVEST THE FIELD: raise a grave at the corpse-carters' price (a necromancer keeps it)
-    // the graves where he stands stay on the saved game: the view gives none (B-17bz)
-    if ((Number(sk.necromancy) || 0) < 1 || !botSees(G, pi, P.id) || !(asItsGuardReadsIt(P.battleGraves) ?? []).length)
-      return null;
+    // B-17bz (R-043): graves where he stands only as the realm's grave lore knows them, as the report does
+    if ((Number(sk.necromancy) || 0) < 1 || !botKnowsOfGravesHere(G, pi, P)) return null;
     const thePrice = theCorpseCartersPriceForARealm(pl); // the order's price: its row's, less Corpse-Carters' cut
     if (L.budget < thePrice) return null;
     L.budget -= thePrice;

@@ -889,6 +889,19 @@ export function botKnowsGraves(G: GameState, pi: number, provId: number | null |
   const g = asItsGuardReadsIt(botIntel(G, pi).graves);
   return !!(g && provId != null && g[provId]);
 }
+/** B-17bz (R-043): whether realm `pi` knows of graves in province `prov`: by its grave lore, as its report shows them.
+ *  Where no turn kept the world, as before: its lore, or graves in a province in sight. */
+export function botKnowsOfGravesHere(G: GameState, pi: number, prov: Province) {
+  if (botKnowsGraves(G, pi, prov.id)) return true;
+  return !theViewAComputerRealmPlansFrom(G, pi) && botSees(G, pi, prov.id) && (prov.battleGraves ?? []).length > 0;
+}
+/** B-17bz (R-043): how many of the dead the realm's grave lore counted in a province, as its report's Graveyards Known
+ *  lists them; null where the lore holds no count there (graves only sensed, or none known). */
+export function botTheGravesTheLoreCounted(G: GameState, pi: number, provId: number | null | undefined) {
+  const g = asItsGuardReadsIt(botIntel(G, pi).graves);
+  const detail = g && provId != null ? g[provId]?.detail : null;
+  return detail ? detail.reduce((n, d) => n + d.n, 0) : null;
+}
 // ══ HONEST KNOWLEDGE OF RIVAL CHARACTERS (Sept 2026, Toby / review II A5) ════
 // The engine keeps what a realm's spies learned about a character in p._spiedHeroSkills[id] (skills + turn).
 // A bot reads a rival's skills only from there (for a limited number of turns); otherwise it plans against an

@@ -14,11 +14,10 @@ import {
   botBelief,
   botConceded,
   botKnows,
-  botKnowsGraves,
+  botKnowsOfGravesHere,
   botNeighbourProv,
   botRelationRaw,
   botScouted,
-  botSees,
   botSeesChar,
   theRealmHasWordThatTheHeroFell,
   botTurnCache,
@@ -358,11 +357,8 @@ export function botCastPlan(
   }
   // Skeletal Armies: the caster is STANDING here, so he feels the dead underfoot if he has the
   // Necromancy to feel them — but the realm's own grave lore is the record, not prov.battleGraves.
-  if (
-    lvl('necromancy') >= 1 &&
-    // the graves of a province in sight, beyond its grave lore, stay on the saved game until B-17bz
-    (botKnowsGraves(G, pi, prov.id) || (botSees(G, pi, prov.id) && (prov.battleGraves ?? []).length > 0))
-  )
+  // B-17bz (R-043): only the graves its lore knows, as the report shows them, not those in sight beyond it
+  if (lvl('necromancy') >= 1 && botKnowsOfGravesHere(G, pi, prov))
     push('necromancy', theNameOfTheSpell('skeletal-armies'), '', 'Cast Skeletal Armies');
   return out;
 }
