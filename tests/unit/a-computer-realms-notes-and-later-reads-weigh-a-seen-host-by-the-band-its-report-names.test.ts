@@ -88,7 +88,9 @@ describe("a computer realm's notes and later reads weigh a seen host by the band
   });
 
   test("botRivalPower weighs a rival's host in sight by his band", () => {
-    const [small, large] = forBothHosts((troops, quality) => botRivalPower(aRivalHostInSight(troops, quality).G, 0, 1));
+    const [small, large] = forBothHosts((troops, quality) =>
+      botRivalPower(theInputAComputerRealmPlansFrom(aRivalHostInSight(troops, quality).G, 0), 1),
+    );
     expect(small).toBeGreaterThan(0);
     expect(large).toBe(small);
   });

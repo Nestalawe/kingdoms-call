@@ -950,7 +950,10 @@ export function botTheMapShowsTheCapitalOf(
 }
 /** B-17cb (R-043): the province realm `pi`'s map shows crowned as realm `j`'s capital (botTheMapShowsTheCapitalOf),
  *  or null where it shows none. Where no turn kept the world, `j`'s founding capital as the saved game has it. */
-export function botTheCapitalOfAsItsMapShows(G: GameState, pi: number, j: number): number | null {
+export function botTheCapitalOfAsItsMapShows(input: TheInputAComputerRealmPlansFrom, j: number): number | null {
+  // the saved game, for the reads still to fix: its own (B-17cg)
+  const G = input.theSavedGameForTheReadsStillToFix;
+  const pi = input.seat;
   const view = theViewAComputerRealmPlansFrom(G, pi);
   if (!view) return (asItsGuardReadsIt(G.players) ?? [])[j]?.homeProvinceId ?? null;
   return view.provinces.find((p) => botTheMapShowsTheCapitalOf(G, pi, j, p.id))?.id ?? null;

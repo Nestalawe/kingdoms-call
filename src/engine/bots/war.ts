@@ -218,7 +218,10 @@ export const BOT_WAR = {
 export function botHeardBattle(pi: number, x: ABattlesNews) {
   return x.a === pi || x.d === pi;
 }
-export function botOwnPower(G: GameState, pi: number) {
+export function botOwnPower(input: TheInputAComputerRealmPlansFrom) {
+  // the saved game, for the reads still to fix: intel's (B-17cg), its own (B-17ch)
+  const G = input.theSavedGameForTheReadsStillToFix;
+  const pi = input.seat;
   let field = 0,
     gar = 0,
     heroes = 0,
@@ -242,7 +245,10 @@ export function botOwnPower(G: GameState, pi: number) {
 // What realm pi BELIEVES realm j can put in the field. Hosts seen lately (their plain-ground
 // strength), or — where the realm has seen little — about one unit for each province it has seen
 // them hold; their wealth from the land it has seen; the characters it has met.
-export function botRivalPower(G: GameState, pi: number, j: number) {
+export function botRivalPower(input: TheInputAComputerRealmPlansFrom, j: number) {
+  // the saved game, for the reads still to fix: intel's and strategy's (B-17cg), its own (B-17ch)
+  const G = input.theSavedGameForTheReadsStillToFix;
+  const pi = input.seat;
   const I = botEnemyIntel(G, pi),
     turn = G.turn || 0,
     seen = new Set<string>();
@@ -284,10 +290,12 @@ export function botRivalPower(G: GameState, pi: number, j: number) {
 }
 // The realm's standing with j: {since, peaceAt} kept on the player record.
 export function botWarBook(
-  G: GameState,
-  pi: number,
+  input: TheInputAComputerRealmPlansFrom,
   j: number,
 ): { since?: number | undefined; peaceAt?: number | undefined } {
+  // the saved game, for the reads still to fix: intel's (B-17cg), its own (B-17ch)
+  const G = input.theSavedGameForTheReadsStillToFix;
+  const pi = input.seat;
   const p = theRealmsOf(G)[pi];
   if (!p) return {};
   const books = p._botWar ?? {};
@@ -303,7 +311,10 @@ export function botWarBook(
   return b;
 }
 // Is there a province of j's on our border that one of our hosts could take?
-export function botWarPrize(G: GameState, pi: number, j: number) {
+export function botWarPrize(input: TheInputAComputerRealmPlansFrom, j: number) {
+  // the saved game, for the reads still to fix: intel's (B-17cg), its own (B-17ch)
+  const G = input.theSavedGameForTheReadsStillToFix;
+  const pi = input.seat;
   const hosts = itsOwnHeroesAlive(G, pi).filter((c) => (asItsGuardReadsIt(c.armies) ?? []).length);
   if (!hosts.length) return false;
   const T = botTuning(G, pi);
@@ -343,7 +354,10 @@ export function botWarPrize(G: GameState, pi: number, j: number) {
   });
 }
 // Free neutral land still on our border (and we are not stalled against it)?
-export function botStillExpanding(G: GameState, pi: number) {
+export function botStillExpanding(input: TheInputAComputerRealmPlansFrom) {
+  // the saved game, for the reads still to fix: intel's (B-17cg), its own (B-17ch)
+  const G = input.theSavedGameForTheReadsStillToFix;
+  const pi = input.seat;
   if (botStallTurns(G, pi) >= BOT_WAR.stallFree) return false;
   return theProvincesOf(G).some((P) => {
     if (!itHolds(G, pi, P) || P.terrain === 'sea') return false;
@@ -366,11 +380,11 @@ export function botWarAssess(
   opts = opts ?? {};
   const turn = G.turn || 0,
     pls = theRealmsOf(G);
-  const book = botWarBook(G, pi, j),
+  const book = botWarBook(input, j),
     rel = botRelationRaw(G, pi, j);
   // 1 + 6: the two sides
-  const theirs = botRivalPower(G, pi, j);
-  let mine = botOwnPower(G, pi),
+  const theirs = botRivalPower(input, j);
+  let mine = botOwnPower(input),
     losingElsewhere = false;
   // a third realm's concession as its Diplomacy card shows it (B-17bv, R-043): one ordered this turn is in force on the
   // world before the bots' diplomacy, on its card only once the turn ends
@@ -380,11 +394,11 @@ export function botWarAssess(
     // R-043 (B-17k2): only the bot's own relations count; the rival's alliances and wars with other realms are not
     // on its realm's Diplomacy card, so the rival is weighed by his own strength
     const rpk = botRelationRaw(G, pi, k);
-    if (rpk === THE_STATES_TWO_REALMS_STAND_IN.allied) mine += BOT_WAR.allyWeight * botRivalPower(G, pi, k);
+    if (rpk === THE_STATES_TWO_REALMS_STAND_IN.allied) mine += BOT_WAR.allyWeight * botRivalPower(input, k);
     if (rpk === THE_STATES_TWO_REALMS_STAND_IN.atWar) {
-      const pk = botRivalPower(G, pi, k);
+      const pk = botRivalPower(input, k);
       mine -= BOT_WAR.burden * pk;
-      if (botOwnPower(G, pi) < pk * BOT_WAR.losingRatio) losingElsewhere = true;
+      if (botOwnPower(input) < pk * BOT_WAR.losingRatio) losingElsewhere = true;
     }
   }
   const ratio = Math.max(0, mine) / Math.max(1, theirs);
@@ -398,7 +412,7 @@ export function botWarAssess(
   );
   if (news.some((x) => (x.a === j && !x.w) || (x.d === j && x.w))) opp.push('lost a battle');
   // the rival's capital as the realm's map shows its crown, seen now or as last seen (B-17cb, R-043)
-  const home = botTheCapitalOfAsItsMapShows(G, pi, j),
+  const home = botTheCapitalOfAsItsMapShows(input, j),
     H = home != null ? G.world.provinces[home] : null;
   if (H && botKnows(G, pi, H.id)) {
     const I = botEnemyIntel(G, pi);
@@ -413,7 +427,7 @@ export function botWarAssess(
           return false;
         const P = G.world.provinces[r.provId];
         if (!P) return false;
-        const d = botPathLenAny(G, pi, P, H.id, BOT_WAR.farFromHome);
+        const d = botPathLenAny(input, P, H.id, BOT_WAR.farFromHome);
         return d == null || d >= BOT_WAR.farFromHome;
       })
     )
@@ -437,7 +451,7 @@ export function botWarAssess(
   // the tempers' table read by any temper's name, as JavaScript read it (a king of none: the key 'undefined')
   const tempers: Readonly<Partial<Record<string, number>>> = BOT_WAR.temper;
   const dist = alignDistP(botAlignOf(G, pi), botAlignOf(G, j));
-  const expanding = botStillExpanding(G, pi);
+  const expanding = botStillExpanding(input);
   // the dark creeds' lower bar: a realm whose alignment declares war without warning (its rows, P1-19bb9)
   let thr =
     BOT_WAR.base +
@@ -448,7 +462,7 @@ export function botWarAssess(
     (expanding ? BOT_WAR.expand : 0) -
     Math.min(BOT_WAR.oppCap, opp.length * BOT_WAR.oppStep);
   thr = Math.max(BOT_WAR.floor, thr);
-  const prize = botWarPrize(G, pi, j);
+  const prize = botWarPrize(input, j);
   // 7: our record against them lately
   let wins = 0,
     losses = 0;

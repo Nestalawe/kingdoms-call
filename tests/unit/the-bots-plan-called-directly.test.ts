@@ -3067,8 +3067,8 @@ describe('The spellcraft on what no matrix game hands it (P1-10b43)', () => {
         () => fn('botPathAny')(G, 0, null, 1, 3),
         () => fn('botPathAny')(G, 0, P0, null, 3),
         () => fn('botPathAny')(G, 0, P0, 1, 0),
-        () => fn('botPathLenAny')(G, 0, P0, 1, 3),
-        () => fn('botPathLenAny')(G, 0, P0, 7, 3),
+        () => fn('botPathLenAny')(theInputOf(G, 0), P0, 1, 3),
+        () => fn('botPathLenAny')(theInputOf(G, 0), P0, 7, 3),
         () => fn('botHuntTarget')(theInputOf(G, 0), { skills: {}, location: 0 }, 3, null),
         () => fn('botHuntTarget')(theInputOf(G, 0), { skills: { melee: 3 }, location: 9 }, 3, null),
         () =>
@@ -3553,7 +3553,7 @@ describe("The bots weigh a province by their own realm's map (B-17j2, R-043)", (
       theThirdRemembered(1),
       [aHero({ armies: militia(12) })],
     );
-    expect(fn('botWarPrize')(G, 0, 1)).toBe(true);
+    expect(fn('botWarPrize')(theInputOf(G, 0), 1)).toBe(true);
   });
   test("a host strikes at a province remembered as an enemy's, though an ally holds it now", () => {
     // the second is the ally's, at realm 0's border; the third, beyond it, realm 0 last saw held by its enemy
@@ -3725,22 +3725,30 @@ describe("The war's reckoning and the assaults on what no matrix game hands them
     const heroOfNoUnits = { id: 1, alive: true, player: 0, location: 0 };
     expect(
       results([
-        () => fn('botOwnPower')(aWorld(), 0),
+        () => fn('botOwnPower')(theInputOf(aWorld(), 0)),
         () =>
           fn('botOwnPower')(
-            aWorld({ characters: [null, heroOfNoUnits], world: { provinces: [null, aProvince({ tax: 3 })] } }),
-            0,
+            theInputOf(
+              aWorld({ characters: [null, heroOfNoUnits], world: { provinces: [null, aProvince({ tax: 3 })] } }),
+              0,
+            ),
           ),
         () =>
           fn('botRivalPower')(
-            aWorld({ players: [{ _botIntel: {} }], characters: [heroOfNoUnits], world: { provinces: [aProvince()] } }),
-            0,
+            theInputOf(
+              aWorld({
+                players: [{ _botIntel: {} }],
+                characters: [heroOfNoUnits],
+                world: { provinces: [aProvince()] },
+              }),
+              0,
+            ),
             0,
           ),
-        () => fn('botWarBook')(aWorld({ players: undefined }), 0, 1),
-        () => fn('botWarBook')(aWorld({ turn: 0 }), 0, 1),
-        () => fn('botWarBook')(aWorld({ turn: undefined }), 0, 1),
-        () => fn('botWarPrize')(aWorld({ characters: [heroOfNoUnits] }), 0, 1),
+        () => fn('botWarBook')(theInputOf(aWorld({ players: undefined }), 0), 1),
+        () => fn('botWarBook')(theInputOf(aWorld({ turn: 0 }), 0), 1),
+        () => fn('botWarBook')(theInputOf(aWorld({ turn: undefined }), 0), 1),
+        () => fn('botWarPrize')(theInputOf(aWorld({ characters: [heroOfNoUnits] }), 0), 1),
       ]),
     ).toBe('[0,9,13,{},{"since":0},{"since":0},false]');
   });
@@ -5813,7 +5821,7 @@ describe("A rival realm's discoveries, as the Loremaster's board tells its holde
         _botEncounteredAtStart: {},
         turnLog: [],
       });
-      return fn('botRivalPower')(G, 0, 1);
+      return fn('botRivalPower')(theInputOf(G, 0), 1);
     };
     expect(theRivalsPower(theTwo), 'Dragon Taming and Flanking Tactics counted').not.toEqual(theRivalsPower([]));
   });

@@ -691,7 +691,7 @@ export function botRoamOrders(
     const bo = botBelievedOwner(G, pi, X);
     if (bo != null && bo !== pi && botRelationRaw(G, pi, bo) !== THE_STATES_TWO_REALMS_STAND_IN.allied) continue;
     if ((asItsGuardReadsIt(X.visitedBy) ?? []).includes(pi)) continue;
-    const d = botPathLenAny(G, pi, P, X.id, theWork.theProvincesAwayARoamingHeroLooksForNewGround);
+    const d = botPathLenAny(input, P, X.id, theWork.theProvincesAwayARoamingHeroLooksForNewGround);
     if (d == null) continue;
     const sc =
       botTheWealthItKnowsOf(input, X) -
@@ -784,7 +784,7 @@ export function botSpyOrders(
       if (r.provId === c.location) continue;
       const X = theProvinceAt(input, r.provId);
       if (!X) continue;
-      const d = botPathLenAny(G, pi, P, X.id, theWork.theProvincesAwayASpyShadowsAGeneral);
+      const d = botPathLenAny(input, P, X.id, theWork.theProvincesAwayASpyShadowsAGeneral);
       if (d == null || d + pre.length > THE_ORDERS_A_HERO_GIVES_IN_A_SEASON - 2) continue;
       const sc =
         r.units * theWork.theWorthOfEachUnitAGeneralToShadowLeads +
@@ -881,7 +881,7 @@ export function botStealTarget(input: TheInputAComputerRealmPlansFrom, c: Charac
     (view ? theItemsTheBotsKnowARivalsHeroCarries(G, pi, e) : theItemsWithGapsOf(e)).length;
   for (const e of theCharactersOf(G)) {
     if (!(e && e.alive && e.player != null && hostile(e.player) && botSeesChar(G, pi, e))) continue;
-    const d = e.location === from.id ? 0 : botPathLenAny(G, pi, from, e.location, maxD);
+    const d = e.location === from.id ? 0 : botPathLenAny(input, from, e.location, maxD);
     if (d == null) continue;
     const sc =
       (e.isKing ? theTheft.theWorthOfARivalKingAsAThievesMark : theTheft.theWorthOfARivalHeroAsAThievesMark) +
@@ -897,7 +897,7 @@ export function botStealTarget(input: TheInputAComputerRealmPlansFrom, c: Charac
     // in sight: its holder as its map shows it, and its garrison as its view lists the companies (B-17cb, R-043)
     const garrisoned = botTheCompaniesGarrisonedAsItsViewListsThem(input, X);
     if (!hostile(botTheHolderAsItsMapShows(input, X)) || !garrisoned) continue;
-    const d = X.id === from.id ? 0 : botPathLenAny(G, pi, from, X.id, maxD);
+    const d = X.id === from.id ? 0 : botPathLenAny(input, from, X.id, maxD);
     if (d == null) continue;
     const sc =
       Math.min(theTheft.theMostGarrisonsThatAddToAThievesTarget, garrisoned) -
@@ -959,7 +959,7 @@ export function botThiefOrders(
       const b = botBelief(G, pi, X);
       if (!home && (Number(b?.tax) || 0) < GRAND_HEIST_RICH_TAX) continue;
       const d =
-        X.id === P.id ? 0 : botPathLenAny(G, pi, P, X.id, theTheft.theProvincesAwayAThiefLooksForAVaultToBreakInto);
+        X.id === P.id ? 0 : botPathLenAny(input, P, X.id, theTheft.theProvincesAwayAThiefLooksForAVaultToBreakInto);
       if (d == null) continue;
       const guarded =
         (asItsGuardReadsIt(X.garrisonArmies) ?? []).length > 0 && botSees(G, pi, X.id)
@@ -1273,7 +1273,7 @@ export function botMageOrders(
         const d =
           h.location === c.location
             ? 0
-            : botPathLenAny(G, pi, P, h.location, theMage.theProvincesAwayAMageLooksForAWandererToCharm);
+            : botPathLenAny(input, P, h.location, theMage.theProvincesAwayAMageLooksForAWandererToCharm);
         if (d == null) continue;
         if (!bestW || d < bestW.d) bestW = { h, d };
       }
@@ -1316,7 +1316,7 @@ export function botMageOrders(
       if (botSeesChar(G, pi, e) && e.location !== r.provId) continue;
       const X = theProvinceAt(input, r.provId);
       if (!X) continue;
-      const d = X.id === P.id ? 0 : botPathLenAny(G, pi, P, X.id, theMage.theProvincesAwayAMageGoesToHexAGeneral);
+      const d = X.id === P.id ? 0 : botPathLenAny(input, P, X.id, theMage.theProvincesAwayAMageGoesToHexAGeneral);
       if (d == null || pre.length + d >= THE_ORDERS_A_HERO_GIVES_IN_A_SEASON - 1) continue;
       const sc =
         r.units * theMage.theWorthOfEachUnitAGeneralToHexLeads +
@@ -1373,7 +1373,7 @@ export function botMageOrders(
       // its own land from its view (B-17bp); land no realm holds as its map shows the holder, seen now or as last seen
       // (B-17cb): a holder it never saw is no land it knows to be free
       if (botTheHolderAsItsMapShows(input, X) !== null && !itHolds(G, pi, X)) continue;
-      const d = botPathLenAny(G, pi, P, X.id, theMage.theProvincesAwayANecromancerGoesToBattlefieldDead);
+      const d = botPathLenAny(input, P, X.id, theMage.theProvincesAwayANecromancerGoesToBattlefieldDead);
       if (d == null || pre.length + d >= THE_ORDERS_A_HERO_GIVES_IN_A_SEASON) continue;
       if (!bestX || d < bestX.d) bestX = { X, d };
     }
@@ -1446,7 +1446,7 @@ export function botMageOrders(
       l.location !== c.location
     ))
       continue;
-    const d = botPathLenAny(G, pi, P, l.location, theMage.theProvincesAwayAMageGoesToJoinAGeneral);
+    const d = botPathLenAny(input, P, l.location, theMage.theProvincesAwayAMageGoesToJoinAGeneral);
     if (d == null) continue;
     if (!best || d < best.d) best = { l, d };
   }

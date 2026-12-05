@@ -167,7 +167,7 @@ export function botDiplomacyTreatsAndWarsByAlignmentTheGrudgeAndAReckoningClaim(
         const _bp = theBotsOwnRecord(players, idx);
         const truce = _bp._botGrudgeTruce ?? {};
         _bp._botGrudgeTruce = truce;
-        const _r = botOwnPower(G, idx) / Math.max(1, botRivalPower(G, idx, rival));
+        const _r = botOwnPower(input) / Math.max(1, botRivalPower(input, rival));
         if (_r <= 1 / BOT_WAR.grudgeYield) truce[rival] = G.turn || 0;
         else if (_r >= 1 / BOT_WAR.grudgeRecall) delete truce[rival];
         if (truce[rival] != null) {

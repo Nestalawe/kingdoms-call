@@ -390,7 +390,7 @@ export function botInfiltrateTarget(
     if (b.owner != null && !enemyLand) continue; // never an ally's or a at-peace crown's land
     if (school === 'necromancy' && !gravesKnown(X)) continue; // no dead here that this realm knows of
     if (!botProvUndefended(input, X)) continue;
-    const d = X.id === from.id ? 0 : botPathLenAny(G, pi, from, X.id, range);
+    const d = X.id === from.id ? 0 : botPathLenAny(input, from, X.id, range);
     if (d == null) continue;
     let depth = 0;
     for (let i = 0; i < 6; i++) {

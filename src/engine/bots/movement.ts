@@ -348,8 +348,7 @@ export function runBotMovement(
               h.location === l.location
                 ? 0
                 : botPathLenAny(
-                    G,
-                    pi,
+                    input,
                     G.world.provinces[h.location],
                     l.location,
                     theCompanions.theMostHopsASpareHeroIsSearchedForAsAGeneralsCompanion,
@@ -584,7 +583,7 @@ export function runBotMovement(
             if (h.location === c.location || heroClaimed.has(h.id)) continue;
             // seekers walk through neutral country too (an unarmed character is never engaged by a
             // guard), up to the whole of an unarmed character's reach.
-            const d = botPathLenAny(G, pi, P, h.location, theUnarmed.theMostHopsAnUnarmedHeroSearchesForAWanderer);
+            const d = botPathLenAny(input, P, h.location, theUnarmed.theMostHopsAnUnarmedHeroSearchesForAWanderer);
             if (d == null) continue;
             const de = d - botHireBias(input, h);
             if (!bestH || de < bestH.de) bestH = { h, d, de };
@@ -838,9 +837,9 @@ export function runBotMovement(
                   continue;
                 // the rival's capital as its map shows the crown, seen now or as last seen (B-17cb), still the rival's
                 // as the realm's own map shows its holder (R-043)
-                const hid = botTheCapitalOfAsItsMapShows(G, pi, j);
+                const hid = botTheCapitalOfAsItsMapShows(input, j);
                 if (hid == null || botMapAsKnown(G, pi)[hid]?.owner !== j) continue;
-                const d = botPathLenAny(G, pi, P, hid, theUnarmed.theMostHopsASpySearchesForACapitalToSpyOn);
+                const d = botPathLenAny(input, P, hid, theUnarmed.theMostHopsASpySearchesForACapitalToSpyOn);
                 if (d == null) continue;
                 if (!bestK || d < bestK.d) bestK = { hid, d, name: pl.name };
               }

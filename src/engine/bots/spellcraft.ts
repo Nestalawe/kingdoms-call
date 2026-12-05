@@ -477,7 +477,7 @@ export function botRaidTarget(
         0,
       );
     if (value < theRaids.theLeastWorthOfAProvinceToRaid) return;
-    const d = botPathLenAny(G, pi, from, P.id, maxD);
+    const d = botPathLenAny(input, from, P.id, maxD);
     if (d == null) return;
     const sc = value - d * theRaids.theWorthEachHopOfTheWayTakesOffAProvinceToRaid;
     if (!best || sc > best.sc) best = { P, d, sc };
@@ -534,12 +534,14 @@ export function botPathAny(
   return dirs;
 }
 export function botPathLenAny(
-  G: GameState,
-  pi: number,
+  input: TheInputAComputerRealmPlansFrom,
   from: Province | null | undefined,
   toId: number | null | undefined,
   maxD: number,
 ) {
+  // the saved game, for the reads still to fix: its own (B-17ci)
+  const G = input.theSavedGameForTheReadsStillToFix;
+  const pi = input.seat;
   const p = botPathAny(G, pi, from, toId, maxD);
   return p ? p.length : null;
 }
@@ -597,7 +599,7 @@ export function botHuntTarget(
     )
       return; // cheap pre-filter, on the assumed skills only
     const loc = mem ? mem.provId : e.location; // mem is null for a quarry in sight, and there for one out of it
-    const d = botPathLenAny(G, pi, from, loc, maxD);
+    const d = botPathLenAny(input, from, loc, maxD);
     if (d == null) return;
     cands.push({
       e,
@@ -1244,7 +1246,7 @@ export function botSpyTarget(
     if (!X || X.terrain === 'sea' || !botKnows(G, pi, X.id)) return;
     const bo = botBelievedOwner(G, pi, X);
     if (bo == null || bo === pi || botRelationRaw(G, pi, bo) === THE_STATES_TWO_REALMS_STAND_IN.allied) return;
-    const d = X.id === from.id ? 0 : botPathLenAny(G, pi, from, X.id, maxD);
+    const d = X.id === from.id ? 0 : botPathLenAny(input, from, X.id, maxD);
     if (d == null) return;
     const b = botBelief(G, pi, X);
     const home = (asItsGuardReadsIt(G.players) ?? [])[bo]?.homeProvinceId === X.id;
