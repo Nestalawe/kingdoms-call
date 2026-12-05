@@ -1557,7 +1557,7 @@ export function botSeaStrike(
           dirOf[N.id] = i;
           consider(N, depth);
           // sail ON through waters that will not stop the fleet: ours, an ally's, or unowned and undefended (a guarded sea may be the target, never the road)
-          // an unowned sea's guards out of sight stay on the saved game (B-17cb)
+          // an unowned sea's guards out of sight stay on the saved game (B-17cb: KD-567, question 203)
           const holder = onTheMap.owner;
           if (
             holder === pi ||
@@ -1674,7 +1674,7 @@ export function botAirStrike(
     const holder = onTheMap.owner;
     return onTheMap.terrain === 'sea'
       ? holder == null
-        ? !(asItsGuardReadsIt(N.neutralDefenders) ?? []).length // an unowned sea's guards out of sight (B-17cb)
+        ? !(asItsGuardReadsIt(N.neutralDefenders) ?? []).length // an unowned sea's guards out of sight (B-17cb: KD-567, question 203)
         : holder === pi || botRelationRaw(G, pi, holder) === THE_STATES_TWO_REALMS_STAND_IN.allied
       : holder === pi || (holder != null && botRelationRaw(G, pi, holder) === THE_STATES_TWO_REALMS_STAND_IN.allied);
   };
