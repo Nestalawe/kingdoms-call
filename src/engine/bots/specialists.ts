@@ -11,6 +11,7 @@ import {
   botBattleForce,
   botTheMapShowsTheCapitalOf,
   botTheHolderAsItsMapShows,
+  botTheCompaniesGarrisonedAsItsViewListsThem,
   botTheWealthItKnowsOf,
   botBelief,
   botBelievedOwner,
@@ -839,12 +840,13 @@ export function botStealTarget(G: GameState, pi: number, c: Character, maxD: num
   }
   for (const X of theProvincesOf(G)) {
     if (!X || X.terrain === 'sea' || !botSees(G, pi, X.id)) continue;
-    // in sight, so the view would agree: the holder and garrison are not moved yet (B-17cb's pass over other realms' land)
-    if (!hostile(X.owner) || !(asItsGuardReadsIt(X.garrisonArmies) ?? []).length) continue;
+    // in sight: its holder as its map shows it, and its garrison as its view lists the companies (B-17cb, R-043)
+    const garrisoned = botTheCompaniesGarrisonedAsItsViewListsThem(G, pi, X);
+    if (!hostile(botTheHolderAsItsMapShows(G, pi, X)) || !garrisoned) continue;
     const d = X.id === from.id ? 0 : botPathLenAny(G, pi, from, X.id, maxD);
     if (d == null) continue;
     const sc =
-      Math.min(theTheft.theMostGarrisonsThatAddToAThievesTarget, (asItsGuardReadsIt(X.garrisonArmies) ?? []).length) -
+      Math.min(theTheft.theMostGarrisonsThatAddToAThievesTarget, garrisoned) -
       d * theTheft.whatEachStepAwayTakesOffAThievesTarget;
     if (!best || sc > best.sc) best = { kind: 'garrison', provId: X.id, d, sc, X };
   }

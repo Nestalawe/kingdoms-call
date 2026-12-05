@@ -906,6 +906,17 @@ export function botTheHolderAsItsMapShows(
   if (!theViewAComputerRealmPlansFrom(G, pi)) return prov.owner;
   return botMapAsKnown(G, pi)[prov.id]?.owner;
 }
+/** B-17cb (R-043): how many companies stand garrisoned in province `prov` as realm `pi`'s view lists them, as its order
+ *  forms do: in a province of its own, one it has visited, one where a hero of its own stands or one its spies saw last
+ *  turn; none where its view lists no garrison. Where no turn kept the world, the garrison as it stands. */
+export function botTheCompaniesGarrisonedAsItsViewListsThem(
+  G: GameState,
+  pi: number,
+  prov: Pick<Province, 'id' | 'garrisonArmies'>,
+): number {
+  if (!theViewAComputerRealmPlansFrom(G, pi)) return (asItsGuardReadsIt(prov.garrisonArmies) ?? []).length;
+  return theProvinceInTheRealmsView(G, pi, prov.id)?.garrison?.length ?? 0;
+}
 /** B-17co (R-043): who holds province `provId` for a march or a border, given the holder realm `pi`'s map shows
  *  (`onItsMap`): the realm itself only where its view lists the province among its own, as its report lists them; a
  *  province its map remembers as its own but its view no longer lists has no holder the realm knows of (open land);

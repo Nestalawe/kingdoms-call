@@ -7,7 +7,8 @@
 // features its view lists, and a thief weighs a rival's things only as its spies' record names them and a realm's creed
 // only as its Diplomacy card shows it (none for a realm it never met). From B-17cb, a thief's mark, a grand heist and a
 // spy's sabotage weigh a rival's capital by the crown the realm's map shows, now or as last seen, and a roamer a
-// remembered province's wealth as last seen (a host's march and a distant strike too), and a necromancer walks to graves only on land its map shows unheld. Each
+// remembered province's wealth as last seen (a host's march and a distant strike too), and a necromancer walks to graves only on land its map shows unheld; a thief robs a garrison in sight by
+// the holder its map shows and the companies its view lists. Each
 // case keeps
 // the world as the turn does, then changes who holds the land in the world as it stands, and asks again: an answer
 // that follows the change is a read still on the saved game.
@@ -33,6 +34,7 @@ import { botBattleForce, botTheMapShowsTheCapitalOf, botTuning } from '../../src
 import { keepTheWorldTheComputerRealmsPlanFrom } from '../../src/engine/bots/the-world-a-computer-realm-plans-from-kept-as-the-last-turn-ended.ts';
 import { playerView } from '../../src/engine/sight/what-each-realm-may-see-of-the-world.ts';
 import { upgradeGameState } from '../../src/engine/saves/upgrade-a-saved-game-and-check-it.ts';
+import { THE_STATES_TWO_REALMS_STAND_IN } from '../../src/content/the-relations-between-two-realms-the-three-states-a-pair-stands-in-and-the-treat-declaration.ts';
 
 const SEED = Number(process.env['KC_SEED']) >>> 0 || 1;
 
@@ -646,5 +648,55 @@ describe("a roamer's and a thief's choices read only what the realm's view shows
       orders.some((o) => (o?.desc ?? '').includes(field.name)),
       'a holder it never saw',
     ).toBe(false);
+  });
+
+  /** A thief in the middle province of realm 0's, beside a province of realm 1's (at war) garrisoned by two companies
+   *  where a hero of its own stands; `after` changes that province in the world as it stands. */
+  function theThiefsTargetAfter(after: (garrisoned: { owner: number | null; garrisonArmies: unknown[] }) => void) {
+    const b = aBotBoard(SEED);
+    b.G.turn = 12;
+    b.G.relations = { '0-1': THE_STATES_TWO_REALMS_STAND_IN.atWar };
+    b.own(b.X, 0);
+    const theirs = b.must(b.ring1[1], 'a province beside');
+    b.own(theirs, 1);
+    theirs.garrisonArmies = [0, 1].map((k) => ({
+      type: 'Men-at-Arms',
+      quality: 'Average',
+      race: 'Human',
+      unitName: `The Ashford Watch ${String(k)}`,
+    }));
+    const thief = b.hero({ player: 0, at: b.X, skills: { thief: 2, march: 1 } });
+    b.hero({ player: 0, at: theirs }); // its eyes there
+    const G = keptThen(b);
+    after(b.must(G.world.provinces[theirs.id], 'the garrisoned province'));
+    const target = botStealTarget(
+      G,
+      0,
+      b.must(
+        G.characters.find((c) => c.id === thief.id),
+        'the thief',
+      ),
+      3,
+    );
+    return target?.kind === 'garrison' ? target.provId === theirs.id : null;
+  }
+
+  test("a thief robs a garrison its view lists in a rival's province its map shows held by the rival (B-17cb)", () => {
+    expect(
+      theThiefsTargetAfter(() => undefined),
+      'the garrison, the world as kept',
+    ).toBe(true);
+    expect(
+      theThiefsTargetAfter((garrisoned) => {
+        garrisoned.garrisonArmies = []; // after the last turn ended: the companies marched off
+      }),
+      'the garrison its view lists',
+    ).toBe(true);
+    expect(
+      theThiefsTargetAfter((garrisoned) => {
+        garrisoned.owner = null; // after the last turn ended: lost by the rival to no realm
+      }),
+      'the holder its map shows',
+    ).toBe(true);
   });
 });
