@@ -251,7 +251,7 @@ export function botSpecialistRoles(
   input: TheInputAComputerRealmPlansFrom,
   excluded?: ReadonlySet<number> | null,
 ): TheBotsSpecialistRoles {
-  // the saved game, for the reads still to fix: intel's and strategy's (B-17cg), its own and spellcraft's (B-17ci)
+  // the saved game, for the reads still to fix: intel's and strategy's (B-17cg), its own (B-17ci)
   const G = input.theSavedGameForTheReadsStillToFix;
   const pi = input.seat;
   const cache = botTurnCache(G);
@@ -933,7 +933,7 @@ export function botThiefOrders(
   c: Character,
   pre: readonly AnOrderAsThePassesReadIt[],
 ) {
-  // the saved game, for the reads still to fix: intel's and strategy's (B-17cg), its own and spellcraft's (B-17ci), missions' (B-17cj)
+  // the saved game, for the reads still to fix: intel's and strategy's (B-17cg), its own and spellcraft's (B-17ci)
   const G = input.theSavedGameForTheReadsStillToFix;
   const pi = input.seat;
   const P = G.world.provinces[c.location];
@@ -1108,7 +1108,7 @@ export function botRoleWork(
   role: string | null | undefined,
   L: ABotRealmsLedger | null | undefined,
 ) {
-  // the saved game, for the reads still to fix: intel's and strategy's (B-17cg), its own (B-17ci), missions' (B-17cj)
+  // the saved game, for the reads still to fix: intel's and strategy's (B-17cg), its own (B-17ci)
   const G = input.theSavedGameForTheReadsStillToFix;
   const pi = input.seat;
   const theRoles = THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.specialistsRoleWork;
@@ -1626,7 +1626,7 @@ export function botDefenderOrders(
   post: { readonly X: Province; readonly d: number } | null | undefined,
   L: ABotRealmsLedger | null | undefined,
 ) {
-  // the saved game, for the reads still to fix: intel's and strategy's (B-17cg), its own and spellcraft's (B-17ci), missions' (B-17cj)
+  // the saved game, for the reads still to fix: intel's and strategy's (B-17cg), its own (B-17ci)
   const G = input.theSavedGameForTheReadsStillToFix;
   const pi = input.seat;
   const P = G.world.provinces[c.location];
@@ -1745,7 +1745,7 @@ function theWayOnThePath(d: number | undefined): number {
 // HOME THREAT — the strongest at-war enemy host standing near the capital (a human
 // massing on the border). {force, provId} or null.
 export function botHomeThreat(input: TheInputAComputerRealmPlansFrom) {
-  // the saved game, for the reads still to fix: intel's and strategy's (B-17cg), its own (B-17ci)
+  // the saved game, for the reads still to fix: intel's (B-17cg), its own (B-17ci)
   const G = input.theSavedGameForTheReadsStillToFix;
   const pi = input.seat;
   const hid = botHomeId(input);
@@ -1785,7 +1785,7 @@ export function botHostsBesideATargetThatRideToItsDefence(
   fromId: number,
   pins: ReadonlyMap<number, number>,
 ): { force: number; units: number } {
-  // the saved game, for the reads still to fix: intel's (B-17cg), its own (B-17ci), missions' (B-17cj)
+  // the saved game, for the reads still to fix: intel's (B-17cg), its own (B-17ci)
   const G = input.theSavedGameForTheReadsStillToFix;
   const pi = input.seat;
   let force = 0,
@@ -1830,7 +1830,7 @@ export function botScanTargets(
   T: TheWeightsAMarchReads,
   visited: ReadonlySet<number> | null | undefined,
 ) {
-  // the saved game, for the reads still to fix: intel's and strategy's (B-17cg), phase-one's (B-17ch), its own (B-17ci), missions' (B-17cj)
+  // the saved game, for the reads still to fix: intel's (B-17cg), its own (B-17ci)
   const G = input.theSavedGameForTheReadsStillToFix;
   const pi = input.seat;
   const margin = botMarginFor(G, pi, c, T);
@@ -2031,7 +2031,7 @@ export function botDistantStrike(
   T: TheWeightsAMarchReads,
   maxHops: number,
 ) {
-  // the saved game, for the reads still to fix: intel's and strategy's (B-17cg), phase-one's (B-17ch), its own (B-17ci), missions' (B-17cj)
+  // the saved game, for the reads still to fix: intel's and strategy's (B-17cg), its own (B-17ci)
   const G = input.theSavedGameForTheReadsStillToFix;
   const pi = input.seat;
   if (maxHops <= 0) return null;

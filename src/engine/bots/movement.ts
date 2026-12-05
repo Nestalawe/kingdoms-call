@@ -231,7 +231,7 @@ export function botResurrectErrands(
   roles: ABotRealmsRoles,
   assigned: Set<number>,
 ) {
-  // the saved game, for the reads still to fix: intel's and strategy's (B-17cg), its own (B-17ch), spellcraft's (B-17ci)
+  // the saved game, for the reads still to fix: intel's and strategy's (B-17cg), its own (B-17ch)
   const G = input.theSavedGameForTheReadsStillToFix;
   const pi = input.seat;
   const targets = botRaiseTargets(input);

@@ -190,7 +190,7 @@ export function botCastPlan(
   prov: Province | null | undefined,
   opts: TheCastPlansChoices | null | undefined,
 ) {
-  // the saved game, for the reads still to fix: intel's and strategy's (B-17cg), phase-one's (B-17ch), its own (B-17ci)
+  // the saved game, for the reads still to fix: intel's (B-17cg), its own (B-17ci)
   const G = input.theSavedGameForTheReadsStillToFix;
   const pi = input.seat;
   const choices = opts ?? {};
@@ -1297,7 +1297,7 @@ export function botPracticeFallback(
   c: Character,
   opts?: { readonly moving?: boolean } | null,
 ) {
-  // the saved game, for the reads still to fix: strategy's (B-17cg), its own (B-17ci)
+  // the saved game, for the reads still to fix: its own (B-17ci)
   const G = input.theSavedGameForTheReadsStillToFix;
   const pi = input.seat;
   const drill = botDrillOrder(input, c);

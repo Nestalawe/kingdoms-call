@@ -546,7 +546,7 @@ export function botSignaturePre(
   P: Province | null | undefined,
   L: ABotRealmsLedger,
 ) {
-  // the saved game, for the reads still to fix: intel's and strategy's (B-17cg), spellcraft's (B-17ci), its own (B-17cj)
+  // the saved game, for the reads still to fix: intel's (B-17cg), its own (B-17cj)
   const G = input.theSavedGameForTheReadsStillToFix;
   const pi = input.seat;
   const pl = theRealmsOf(G)[pi];
@@ -1233,7 +1233,7 @@ export function botLairPlan(
   pre: readonly AnOrderAsThePassesReadIt[],
   L: ABotRealmsLedger | null | undefined,
 ) {
-  // the saved game, for the reads still to fix: strategy's (B-17cg), spellcraft's (B-17ci), its own (B-17cj)
+  // the saved game, for the reads still to fix: strategy's (B-17cg), its own (B-17cj)
   const G = input.theSavedGameForTheReadsStillToFix;
   const pi = input.seat;
   const sk: Character['skills'] = asItsGuardReadsIt(c.skills) ?? {};
@@ -1493,7 +1493,7 @@ export function botSeaStrike(
   T: TheWeightsAStrikeReads,
   maxHops: number,
 ) {
-  // the saved game, for the reads still to fix: intel's and strategy's (B-17cg), its own (B-17cj)
+  // the saved game, for the reads still to fix: intel's (B-17cg), its own (B-17cj)
   const G = input.theSavedGameForTheReadsStillToFix;
   const pi = input.seat;
   if (maxHops <= 0 || botSeaCap(c.armies, c) === 'land') return null;
@@ -1666,7 +1666,7 @@ export function botAirStrike(
   T: TheWeightsAStrikeReads,
   maxHops: number,
 ) {
-  // the saved game, for the reads still to fix: intel's and strategy's (B-17cg), its own (B-17cj)
+  // the saved game, for the reads still to fix: intel's (B-17cg), its own (B-17cj)
   const G = input.theSavedGameForTheReadsStillToFix;
   const pi = input.seat;
   if (maxHops <= 0 || !getFlyCapability(c.armies)) return null;
@@ -1993,7 +1993,7 @@ export function botPickupOrder(
   c: Character,
   prov: Province | null | undefined,
 ) {
-  // the saved game, for the reads still to fix: intel's and strategy's (B-17cg), its own (B-17cj)
+  // the saved game, for the reads still to fix: intel's (B-17cg), its own (B-17cj)
   const G = input.theSavedGameForTheReadsStillToFix;
   const pi = input.seat;
   // its own land from its view (B-17bs); the land type stays on the saved game (P1-23i)
@@ -2095,7 +2095,7 @@ export function runBotConcessions(
   theInputs: TheInputsOfTheComputerRealmsBySeat,
   turnContext: TurnContext | null | undefined,
 ) {
-  // the saved game, for the reads still to fix: this pass's own and its file's helpers' (B-17cj)
+  // the saved game, for the reads still to fix: its own (B-17cj)
   const G = theInputs.values().next().value?.theSavedGameForTheReadsStillToFix;
   const botIdxSet = new Set(theInputs.keys());
   if (!botIdxSet.size || !G || !asItsGuardReadsIt(G.world)) return;
@@ -2169,7 +2169,7 @@ export function botOrderLocs(input: TheInputAComputerRealmPlansFrom, c: Characte
   return out;
 }
 export function botTeachFree(input: TheInputAComputerRealmPlansFrom, m: Character, p: number) {
-  // the saved game, for the reads still to fix: strategy's (B-17cg), its own (B-17cj)
+  // the saved game, for the reads still to fix: its own (B-17cj)
   const G = input.theSavedGameForTheReadsStillToFix;
   const k = (theTurnsOrders(G)[m.id] ?? [])[p];
   if (!k) return true;

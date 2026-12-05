@@ -282,7 +282,7 @@ export function botPutSpring(o: AnOrderAsThePassReadsIt[], order: PhaseOrder) {
   return false;
 }
 export function botSafeStep(input: TheInputAComputerRealmPlansFrom, P: Province, awayFrom: Province | null) {
-  // the saved game, for the reads still to fix: intel's and strategy's (B-17cg), its own (B-17ch)
+  // the saved game, for the reads still to fix: intel's (B-17cg), its own (B-17ch)
   const G = input.theSavedGameForTheReadsStillToFix;
   const pi = input.seat;
   // a neighbour's true land stays on the saved game: the view gives it as an illusion shows it (P1-23i)
@@ -335,7 +335,7 @@ export function botGarrisonLevy(
   P: Province,
   L: ABotRealmsLedger,
 ): PhaseOrder | null {
-  // the saved game, for the reads still to fix: strategy's (B-17cg), its own (B-17ch)
+  // the saved game, for the reads still to fix: its own (B-17ch)
   const G = input.theSavedGameForTheReadsStillToFix;
   const pi = input.seat;
   if (!whetherTheRealmHoldsTheProvinceAsItsViewShows(G, pi, P) || !(asItsGuardReadsIt(P.armyTypes) ?? []).length)

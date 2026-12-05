@@ -357,13 +357,13 @@ const THE_ENGINES_FUNCTIONS_CALLED_BY_NAME = {
 };
 const fn = (name: keyof typeof THE_ENGINES_FUNCTIONS_CALLED_BY_NAME) =>
   THE_ENGINES_FUNCTIONS_CALLED_BY_NAME[name] as unknown as Fn;
-/** The inputs a pass is handed (B-17cg), built as the plan builds them, for a world this file stages loosely. */
 /** A computer realm's input (B-17cg), built as the plan builds it, for a world this file stages loosely. */
 const theInputOf = (G: unknown, seat: unknown) =>
   theInputAComputerRealmPlansFrom(
     G as Parameters<typeof theInputAComputerRealmPlansFrom>[0],
     seat as Parameters<typeof theInputAComputerRealmPlansFrom>[1],
   );
+/** The inputs a pass is handed (B-17cg), built as the plan builds them, for a world this file stages loosely. */
 const theInputsOf = (G: unknown, bots: unknown) =>
   theInputsOfTheComputerRealms(
     G as Parameters<typeof theInputsOfTheComputerRealms>[0],
