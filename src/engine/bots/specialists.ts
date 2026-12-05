@@ -892,7 +892,7 @@ export function botStealTarget(input: TheInputAComputerRealmPlansFrom, c: Charac
     if (!best || sc > best.sc) best = { kind: 'char', e, provId: e.location, d, sc };
   }
   for (const X of theProvincesOf(G)) {
-    if (!X || X.terrain === 'sea' || !botSees(G, pi, X.id)) continue;
+    if (!X || X.terrain === 'sea' || !botSees(input, pi, X.id)) continue;
     // in sight: its holder as its map shows it, and its garrison as its view lists the companies (B-17cb, R-043)
     const garrisoned = botTheCompaniesGarrisonedAsItsViewListsThem(input, X);
     if (!hostile(botTheHolderAsItsMapShows(input, X)) || !garrisoned) continue;
@@ -961,7 +961,7 @@ export function botThiefOrders(
         X.id === P.id ? 0 : botPathLenAny(input, P, X.id, theTheft.theProvincesAwayAThiefLooksForAVaultToBreakInto);
       if (d == null) continue;
       const guarded =
-        (asItsGuardReadsIt(X.garrisonArmies) ?? []).length > 0 && botSees(G, pi, X.id)
+        (asItsGuardReadsIt(X.garrisonArmies) ?? []).length > 0 && botSees(input, pi, X.id)
           ? theTheft.whatAGuardedVaultTakesOffAThievesTarget
           : 0;
       const sc =

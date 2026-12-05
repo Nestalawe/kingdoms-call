@@ -224,7 +224,7 @@ export function botCastPlan(
   const near: Province[] = [prov];
   for (let i = 0; i < 6; i++) {
     const N = botNeighbourProv(G, prov, i);
-    if (N && botScouted(G, pi, N.id)) near.push(N);
+    if (N && botScouted(input, pi, N.id)) near.push(N);
   }
   // a nearby rival's holding as its map shows the holder, seen now or as last seen (B-17cb); its true land stays on the
   // saved game, as the view gives it as an illusion shows it (P1-23i)

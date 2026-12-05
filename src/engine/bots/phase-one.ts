@@ -206,7 +206,8 @@ export function botPins(input: TheInputAComputerRealmPlansFrom) {
   // province's true land stays on the saved game, which the view gives as an illusion shows it (P1-23i)
   const itHolds = (P: Province): boolean => whetherTheRealmHoldsTheProvinceAsItsViewShows(G, pi, P);
   (asItsGuardReadsIt(G.world.provinces) ?? []).forEach((X) => {
-    if (!asItsGuardReadsIt(X) || X.terrain === 'sea' || theFloodOn(X) || itHolds(X) || !botSees(G, pi, X.id)) return;
+    if (!asItsGuardReadsIt(X) || X.terrain === 'sea' || theFloodOn(X) || itHolds(X) || !botSees(input, pi, X.id))
+      return;
     const foes = botEnemyHostsIn(input, X);
     if (!foes.length) return;
     if (hosts.some((h) => h.location === X.id)) return;

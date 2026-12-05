@@ -1048,7 +1048,8 @@ export function botEnemyDefence(
   // the saved game, for the reads still to fix: intel's and its own (B-17cg)
   const G = input.theSavedGameForTheReadsStillToFix;
   if (!prov) return 0;
-  if (viewerPi != null && !botSees(G, viewerPi, prov.id)) return botGuessDefence(input, viewerPi, prov) / BOT_DEF_BONUS;
+  if (viewerPi != null && !botSees(input, viewerPi, prov.id))
+    return botGuessDefence(input, viewerPi, prov) / BOT_DEF_BONUS;
   let s = 0;
   const pool =
     viewerPi != null

@@ -436,7 +436,7 @@ export function botWarAssess(
     )
       opp.push('host far from home');
     if (
-      botSees(G, pi, H.id) &&
+      botSees(input, pi, H.id) &&
       H.owner === j &&
       !(asItsGuardReadsIt(H.garrisonArmies) ?? []).length &&
       !botVisibleCharsIn(input, pi, H).some((e) => e.player === j && (asItsGuardReadsIt(e.armies) ?? []).length)

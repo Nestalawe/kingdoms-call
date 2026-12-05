@@ -662,11 +662,15 @@ export function botIntel(G: GameState, pi: number): WhatABotRealmKnows {
 }
 // Live forces in this province are visible to the realm. botSees, botScouted and botKnows read botIntel's sets, its
 // view's (B-17bh, B-17cm).
-export function botSees(G: GameState, pi: number, provId: number | null | undefined) {
+export function botSees(input: TheInputAComputerRealmPlansFrom, pi: number, provId: number | null | undefined) {
+  // the saved game, for the reads still to fix: its own (B-17cg)
+  const G = input.theSavedGameForTheReadsStillToFix;
   return provId != null && botIntel(G, pi).sight.has(provId);
 }
 // Current terrain / owner / tax are visible (sight or border) — but NOT the forces standing there.
-export function botScouted(G: GameState, pi: number, provId: number | null | undefined) {
+export function botScouted(input: TheInputAComputerRealmPlansFrom, pi: number, provId: number | null | undefined) {
+  // the saved game, for the reads still to fix: its own (B-17cg)
+  const G = input.theSavedGameForTheReadsStillToFix;
   const I = botIntel(G, pi);
   return provId != null && (I.sight.has(provId) || I.border.has(provId));
 }
@@ -729,7 +733,7 @@ export function botSeesChar(input: TheInputAComputerRealmPlansFrom, pi: number, 
   try {
     return enemyCharVisibleTo(botTheWorldWithTheRelationsTheRealmKnows(G, pi), pi, c, botIntel(G, pi).ctx);
   } catch {
-    return botSees(G, pi, c.location);
+    return botSees(input, pi, c.location);
   }
 }
 // Every character standing in `prov` that this realm may account for: its own always; another's where botSeesChar sees
@@ -788,7 +792,7 @@ export function botBelief(input: TheInputAComputerRealmPlansFrom, pi: number, pr
   // the saved game, for the reads still to fix: its own (B-17cg)
   const G = input.theSavedGameForTheReadsStillToFix;
   if (!prov) return null;
-  const scouted = botScouted(G, pi, prov.id);
+  const scouted = botScouted(input, pi, prov.id);
   if (scouted || (botIntel(G, pi).visited.has(prov.id) && theViewAComputerRealmPlansFrom(G, pi))) {
     const now = theProvinceAsTheRealmSeesItNow(G, pi, prov);
     return {
@@ -1086,7 +1090,7 @@ export function botKnowsOfGravesHere(input: TheInputAComputerRealmPlansFrom, pro
   const G = input.theSavedGameForTheReadsStillToFix;
   const pi = input.seat;
   if (botKnowsGraves(input, prov.id)) return true;
-  return !theViewAComputerRealmPlansFrom(G, pi) && botSees(G, pi, prov.id) && (prov.battleGraves ?? []).length > 0;
+  return !theViewAComputerRealmPlansFrom(G, pi) && botSees(input, pi, prov.id) && (prov.battleGraves ?? []).length > 0;
 }
 /** B-17bz (R-043): how many of the dead the realm's grave lore counted in a province, as its report's Graveyards Known
  *  lists them; null where the lore holds no count there (graves only sensed, or none known). */
@@ -1601,7 +1605,7 @@ export function botTargetDefence(input: TheInputAComputerRealmPlansFrom, N: Prov
   const G = input.theSavedGameForTheReadsStillToFix;
   const pi = input.seat;
   if (!N) return 0;
-  if (!botSees(G, pi, N.id)) return botGuessDefence(input, pi, N);
+  if (!botSees(input, pi, N.id)) return botGuessDefence(input, pi, N);
   const seen = botVisibleCharsIn(input, pi, N);
   const guard = seen.find((x) => x.player === null && (asItsGuardReadsIt(x.armies) ?? []).length);
   let s = 0;

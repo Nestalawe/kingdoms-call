@@ -338,7 +338,7 @@ export function botProvUndefended(input: TheInputAComputerRealmPlansFrom, prov: 
   const pi = input.seat;
   if (!prov || prov.terrain === 'sea') return false;
   if (!botKnows(input, prov.id)) return false; // never seen — not a plan, a guess in the dark
-  if (!botSees(G, pi, prov.id)) {
+  if (!botSees(input, pi, prov.id)) {
     const b = botBelief(input, pi, prov);
     return !!b && (b.tax || 0) < theInfiltration.theTaxBelowWhichUnownedGroundCountsAsEmpty && b.owner == null; // only poor, unowned ground is ASSUMED empty
   }
