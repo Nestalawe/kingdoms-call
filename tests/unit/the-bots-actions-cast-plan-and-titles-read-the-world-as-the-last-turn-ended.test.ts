@@ -1,7 +1,8 @@
 // A computer realm's free-phase actions read the ground and the standings from its view of the world as the last turn
 // ended (B-17bm, R-043): whether a hero standing still explores the province under him (runBotActions: its own or
 // nobody's, and not yet wholly explored), which of its own provinces a mage blesses or hides under false land
-// (botCastPlan), and the titles it chases from the standings the Titles card shows (botTargetTitles). Each case keeps
+// (botCastPlan), the rival's province beside him an elementalist shakes, by the holder and wealth its map shows
+// (B-17cb), and the titles it chases from the standings the Titles card shows (botTargetTitles). Each case keeps
 // the world as the turn does, then changes the world as it stands, and asks: an answer that follows the change is a
 // read still on the saved game.
 // Level 1 (unit): each helper called directly on the engine's modules, on the middle of a bot world
@@ -158,5 +159,43 @@ describe("a computer realm's actions, cast plan and titles read the world as the
       return botTargetTitles(G, 0);
     };
     expect(chased(true)).toEqual(chased(false));
+  });
+
+  /** An elementalist's casts in the middle province, beside a province of realm 1 (at war) worth an Earthquake as the
+   *  last turn ended (`rival`); `after` changes that province in the world as it stands. */
+  function theElementalistsCastsAfter(after: (rival: { owner: number | null; tax: number }) => void) {
+    const b = stage();
+    b.G.relations = { '0-1': THE_STATES_TWO_REALMS_STAND_IN.atWar };
+    const rival = b.must(b.ring1[2], 'a province beside the middle');
+    b.own(rival, 1);
+    rival.tax = 6;
+    const mage = b.hero({ player: 0, at: b.X, skills: { elemental: 5 } });
+    const G = keptThen(b);
+    after(b.must(G.world.provinces[rival.id], 'the rival province'));
+    return botCastPlan(G, 0, asSaved(G, mage.id), G.world.provinces[b.X.id], { max: 4 })
+      .filter((o) => o.desc.startsWith('Cast Earthquake on '))
+      .map((o) => o.extra === String(rival.id));
+  }
+
+  test("an elementalist shakes a province beside him that its map shows as a rival's (B-17cb)", () => {
+    expect(
+      theElementalistsCastsAfter(() => undefined),
+      'the Earthquake, the world as kept',
+    ).toEqual([true]);
+    expect(
+      theElementalistsCastsAfter((rival) => {
+        rival.owner = null; // after the last turn ended: lost by the rival to no realm
+      }),
+      'the Earthquake',
+    ).toEqual([true]);
+  });
+
+  test('an elementalist shakes a province beside him rich enough as its view gives its wealth (B-17cb)', () => {
+    expect(
+      theElementalistsCastsAfter((rival) => {
+        rival.tax = 1; // after the last turn ended: poor
+      }),
+      'the Earthquake',
+    ).toEqual([true]);
   });
 });

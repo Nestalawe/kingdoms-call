@@ -26,6 +26,8 @@ import {
   botSkillsFor,
   botMapAsKnown,
   theCompaniesOfAHostAsTheRealmSeesThem,
+  botTheHolderAsItsMapShows,
+  botTheWealthItKnowsOf,
 } from './intel.ts';
 import { BOT_SCHOOLS } from './schools.ts';
 import {
@@ -215,10 +217,16 @@ export function botCastPlan(
     const N = botNeighbourProv(G, prov, i);
     if (N && botScouted(G, pi, N.id)) near.push(N);
   }
-  // a nearby rival's holding stays on the saved game: the view gives a holder beside only its own hero from memory
-  // (B-17cb)
-  const enemyProvs = near.filter((N) => N.owner != null && enemyRel(N.owner) && N.terrain !== 'sea');
-  // a rival host's strength as the realm's report shows it, which botEnemyDefence asks (B-17bu)
+  // a nearby rival's holding as its map shows the holder, seen now or as last seen (B-17cb); its true land stays on the
+  // saved game, as the view gives it as an illusion shows it (P1-23i)
+  const holderOf = (N: Province) => botTheHolderAsItsMapShows(G, pi, N);
+  const enemyProvs = near.filter((N) => {
+    const holder = holderOf(N);
+    return holder != null && enemyRel(holder) && N.terrain !== 'sea';
+  });
+  // a rival host's strength as the realm's report shows it, which botEnemyDefence asks (B-17bu); the realm whose hosts
+  // it counts in a province in sight stays the saved game's holder until each bots' file reads the input (B-17cg to
+  // B-17cj)
   const armiesIn = (N: Province) => botEnemyDefence(G, N, N.owner, pi); // judged on what this realm can see
   // B-17i2 (R-043): a rival hero's skills as this realm's spies last told them, else the assumed profile
   const skillTotal = (e: Character) =>
@@ -270,9 +278,10 @@ export function botCastPlan(
   }
   const plagueT = withArmies[0];
   if (plagueT) push('necromancy', theNameOfTheSpell('plague'), plagueT.id, 'Cast Plague on ' + plagueT.name);
-  // the live tax, where the province is beside only a hero of its own: B-17cb reads it as last seen
-  const rich = [...enemyProvs].sort((a, b) => (b.tax || 0) - (a.tax || 0))[0];
-  if (rich && (rich.tax || 0) >= theCasts.theTaxFromWhichAnEnemyProvinceIsWorthAnEarthquake)
+  // its wealth as the realm's picture of it holds it, seen now or as last seen (B-17cb)
+  const wealthOf = (N: Province) => botTheWealthItKnowsOf(G, pi, N);
+  const rich = [...enemyProvs].sort((a, b) => wealthOf(b) - wealthOf(a))[0];
+  if (rich && wealthOf(rich) >= theCasts.theTaxFromWhichAnEnemyProvinceIsWorthAnEarthquake)
     push('elemental', theNameOfTheSpell('earthquake'), rich.id, 'Cast Earthquake on ' + rich.name);
   // ── CHARM: a wandering hero here is a free hire; a lone enemy hero can be turned for the turn ──
   const wanderer = charsIn(prov).find(
