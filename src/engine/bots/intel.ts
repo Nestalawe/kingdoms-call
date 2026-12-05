@@ -47,7 +47,7 @@ import {
 } from '../sight/the-provinces-a-realm-has-in-sight-now-and-those-it-has-visited.ts';
 import { asItsGuardReadsIt } from '../rules-on-plain-values/a-guarded-value-read-as-it-is-and-a-skill-held-above-nothing.ts';
 import { theHerosInvisibilityHidesHimNow } from '../rules-on-plain-values/whether-a-heros-invisibility-hides-him-now.ts';
-import type { Character, GameState, Province } from '../../schemas/saved-game-state.ts';
+import type { Character, GameState, Province, ProvinceFeature } from '../../schemas/saved-game-state.ts';
 import type { TheWeightsOfABotVersion } from '../../schemas/the-weights-of-a-bot-version-each-kind-of-result-and-the-names-of-its-weights.ts';
 import type { ArmyInABattle } from '../army-tables.ts';
 import type { AUnitAnEstimateWeighs } from '../battle/lines.ts';
@@ -683,19 +683,15 @@ export function botScouted(G: GameState, pi: number, provId: number | null | und
 export function botKnows(G: GameState, pi: number, provId: number | null | undefined) {
   return provId != null && botIntel(G, pi).known.has(provId);
 }
-/** Whether the realm has word that this hero has fallen (R-043, B-17k1), as its report's dead it knows of give it: his
- *  id among its known dead (the deaths its heroes witnessed, the graves on its ground) while his grave still lies in
- *  the graveyard. A hero back from the dead keeps his id on that list, but his grave is gone and the report no longer
- *  shows him dead. A hero who died out of its sight is still alive to it, and its note on him stands until it learns of
- *  his death or the note grows too old. */
+/** Whether the realm has word that this hero has fallen (R-043, B-17k1), as its report's dead it knows of give it:
+ *  from its view where the turn kept the world aside (B-17cd), every grave that list holds (its own fallen, the dead
+ *  it has known of, those its heroes saw die in the turn just played, and the graves in its sight); elsewhere, his id
+ *  among its known dead while his grave still lies in the graveyard. A hero back from the dead has no grave, so the
+ *  report no longer shows him dead. A hero who died out of its sight is still alive to it, and its note on him stands
+ *  until it learns of his death or the note grows too old. */
 export function theRealmHasWordThatTheHeroFell(G: GameState, pi: number, heroId: number) {
-  // from its view where the turn kept the world aside (B-17bj): its own list of the dead it knows of, and the graves its
-  // view lists (a wider list than this rule asks, so his grave is checked only for one already on its own list)
   const view = theViewAComputerRealmPlansFrom(G, pi);
-  if (view)
-    return (
-      (view.me.knownDeadHeroIds ?? []).includes(heroId) && view.theDeadItKnowsOf.some((grave) => grave.id === heroId)
-    );
+  if (view) return view.theDeadItKnowsOf.some((grave) => grave.id === heroId);
   return (
     (asItsGuardReadsIt(G.players)?.[pi]?.knownDeadHeroIds ?? []).includes(heroId) &&
     (asItsGuardReadsIt(G.heroGraveyard) ?? []).some((g) => asItsGuardReadsIt(g)?.id === heroId)
@@ -965,14 +961,26 @@ export function botTheGuardsTheReportCounts(G: GameState, pi: number, prov: Prov
     ? (asItsGuardReadsIt(guard.armies) ?? []).length
     : (asItsGuardReadsIt(prov.neutralDefenders) ?? []).length;
 }
-// Discovered features only — an undiscovered lair is not on this realm's map at all.
-// The view's own list (B-17bi), kept to those discovered: it also lists those found by exploring and the ritual sites
-// in the realm's own land, which the bots don't read yet (B-17cd). A world no turn kept aside is read as it stands.
-export function botKnownFeatures(G: GameState, pi: number, prov: Province | null | undefined) {
+// The features its map shows: an undiscovered lair is not on this realm's map at all.
+// The view's own list (B-17bi, B-17cd): those it discovered, those its exploring revealed and the ritual sites in its
+// own land, as its report lists them. A world no turn kept aside is read as it stands: those it discovered.
+/** The features of province `prov` realm `pi`'s map shows, each with its place among the province's features. */
+export function botKnownFeaturesAndTheirPlaces(
+  G: GameState,
+  pi: number,
+  prov: Province | null | undefined,
+): { readonly f: ProvinceFeature; readonly li: number }[] {
   const all = asItsGuardReadsIt(prov?.features) ?? [];
   const seen = prov ? theProvinceInTheRealmsView(G, pi, prov.id) : undefined;
-  if (seen) return seen.features.filter((f) => f.discovered).flatMap((f) => all[f.index] ?? []);
-  return all.filter((f) => asItsGuardReadsIt(f) && featDiscovered(f, pi));
+  if (seen)
+    return seen.features.flatMap((k) => {
+      const f = all[k.index];
+      return f ? [{ f, li: k.index }] : [];
+    });
+  return all.flatMap((f, li) => (featDiscovered(f, pi) ? [{ f, li }] : []));
+}
+export function botKnownFeatures(G: GameState, pi: number, prov: Province | null | undefined) {
+  return botKnownFeaturesAndTheirPlaces(G, pi, prov).map((k) => k.f);
 }
 // Does this realm know battlefield graves lie here? Reads the very record the report's "Graveyards
 // Known" section is built from, so a bot needs a necromancer on the ground exactly as a player

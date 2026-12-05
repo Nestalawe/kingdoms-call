@@ -44,6 +44,7 @@ import {
   botBelief,
   botBelievedOwner,
   botKnows,
+  botKnownFeaturesAndTheirPlaces,
   botKnowsGraves,
   botMapAsKnown,
   botMarginFor,
@@ -1009,11 +1010,10 @@ export function botLairCandidates(G: GameState, pi: number, c: Character, maxD: 
     if (!X || X.terrain === 'sea' || !botKnows(G, pi, X.id)) return;
     const bo = botBelievedOwner(G, pi, X);
     if (bo != null && bo !== pi && botRelationRaw(G, pi, bo) !== THE_STATES_TWO_REALMS_STAND_IN.allied) return;
-    // the land type stays on the saved game (P1-23i); a lair it has found, and whether it is cleared, the view agrees
-    // on: not moved in this row, as the view's list also holds what exploring revealed (B-17cd)
-    const features: readonly (ProvinceFeature | null | undefined)[] = asItsGuardReadsIt(X.features) ?? [];
-    features.forEach((f, li) => {
-      if (!f || f.cleared || f.ritualSite || !featDiscovered(f, pi)) return;
+    // the land type stays on the saved game (P1-23i); the lairs its map shows, found or revealed by its exploring, as
+    // its view lists them (B-17cd)
+    botKnownFeaturesAndTheirPlaces(G, pi, X).forEach(({ f, li }) => {
+      if (f.cleared || f.ritualSite) return;
       const d = X.id === from.id ? 0 : botPathLen(G, pi, from, X.id, true);
       if (d == null || d > maxD) return;
       const grade = (f.monster?.power ?? '') || (f.tier ?? '');

@@ -241,11 +241,17 @@ describe("the bots' hero checks read the world as the last turn ended", () => {
     });
   });
 
-  test('word that a hero fell: on its own list of the dead in the view, his grave in the view', () => {
+  test('word that a hero fell: every grave its view lists of the dead it knows of (B-17cd)', () => {
     const { b, farOff, me } = stage();
-    const graveyard = [aGrave(7101, 1, farOff.id), aGrave(7102, 0, b.X.id)];
+    const graveyard = [
+      aGrave(7101, 1, farOff.id),
+      aGrave(7102, 0, b.X.id),
+      aGrave(7105, 1, farOff.id), // its heroes saw him die in the turn just played
+      aGrave(7106, 2, b.X.id), // his grave lies on its own land, in its sight
+    ];
     b.G['heroGraveyard'] = graveyard;
     me['knownDeadHeroIds'] = [7101, 7104]; // 7104 rose again: on its list, but his grave is gone
+    me['seenDeadHeroIds'] = [7105];
     const G = b.state();
     upgradeGameState(G);
     keepTheWorldTheComputerRealmsPlanFrom(G, playerView);
@@ -258,8 +264,10 @@ describe("the bots' hero checks read the world as the last turn ended", () => {
     expect(theRealmHasWordThatTheHeroFell(G, 0, 7104), 'the hero back from the dead').toBe(false);
     expect(
       theRealmHasWordThatTheHeroFell(G, 0, 7102),
-      'its own fallen hero, whose grave its view lists but who is not on its list',
-    ).toBe(false);
+      'its own fallen hero, whose grave its view lists though he is not on its list',
+    ).toBe(true);
+    expect(theRealmHasWordThatTheHeroFell(G, 0, 7105), 'a death its heroes saw in the turn just played').toBe(true);
+    expect(theRealmHasWordThatTheHeroFell(G, 0, 7106), 'a grave in its sight').toBe(true);
   });
 
   test('how it stands with a realm: a met one as its card shows (B-17bk), one never met as no card shows it, neutral (B-17bv)', () => {

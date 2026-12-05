@@ -1,6 +1,7 @@
 // The bots' checks of a province read the realm's view of the world as the last turn ended (B-17bi, R-043): the land,
 // holder, wealth and levies of a province it sees (and the holder its guess at a visited province's defence weighs),
-// the provinces it remembers, the features it discovered (only those) and the graves it knows of come from the copy
+// the provinces it remembers, the features its map shows (those it discovered or its exploring revealed, and the ritual sites of its own land:
+// B-17cd) and the graves it knows of come from the copy
 // of the world the turn kept as it loaded the save, not from the world as the turn's start has left it. A province beside
 // only a hero of its own: its holder, wealth and levies as its memory last saw them, as the report draws it (B-17cb).
 // One read the view can't give yet stays on the world as it stands: the true land of a province it sees only on the
@@ -24,7 +25,12 @@ import {
   botMapAsKnown,
 } from '../../src/engine/bots/intel.ts';
 import { keepTheWorldTheComputerRealmsPlanFrom } from '../../src/engine/bots/the-world-a-computer-realm-plans-from-kept-as-the-last-turn-ended.ts';
-import { botInfiltrateTarget, botProvUndefended, botSignaturePre } from '../../src/engine/bots/missions.ts';
+import {
+  botInfiltrateTarget,
+  botLairCandidates,
+  botProvUndefended,
+  botSignaturePre,
+} from '../../src/engine/bots/missions.ts';
 import { botCastPlan } from '../../src/engine/bots/spellcraft.ts';
 import { playerView } from '../../src/engine/sight/what-each-realm-may-see-of-the-world.ts';
 import { upgradeGameState } from '../../src/engine/saves/upgrade-a-saved-game-and-check-it.ts';
@@ -122,14 +128,26 @@ describe("the bots' province checks read the world as the last turn ended", () =
     expect(known[0], 'the same record').toBe(G.world.provinces[b.X.id]?.features[1]);
   });
 
-  test('a feature its view lists but it never discovered: explored to the full, or a ritual site of its own land', () => {
+  test('a feature its view lists but it never discovered: explored to the full, or a ritual site of its own land (B-17cd)', () => {
     const { b, G } = stage();
     const explored = { name: 'A Mapped Cave', cleared: false, discoveredBy: [] as number[] };
     const rite = { name: 'A Standing Stone', cleared: false, ritualSite: true, discoveredBy: [] as number[] };
     b.X['features'] = [explored, rite];
     b.X['exploredBy'] = { '0': 100 };
+    const hero = b.hero({ player: 0, at: b.X });
     keepTheWorldTheComputerRealmsPlanFrom(G, playerView);
-    expect(botKnownFeatures(G, 0, G.world.provinces[b.X.id]), 'neither, until it discovers them').toEqual([]);
+    expect(botKnownFeatures(G, 0, G.world.provinces[b.X.id]), 'both, as its report lists them').toEqual([
+      explored,
+      rite,
+    ]);
+    const him = b.must(
+      G.characters.find((c) => c.id === hero.id),
+      'its hero',
+    );
+    expect(
+      botLairCandidates(G, 0, him, 4).map((x) => x.f.name),
+      'the cave its exploring revealed, a lair to clear',
+    ).toEqual(['A Mapped Cave']);
   });
 
   test("a visited province's guess at its defence: the holder as the view shows it", () => {
