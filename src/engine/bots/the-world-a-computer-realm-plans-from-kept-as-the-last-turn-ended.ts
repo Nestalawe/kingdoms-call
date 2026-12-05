@@ -5,8 +5,8 @@
 // JSON, as it was saved), before it changes anything, and each computer realm's view (playerView) is worked out from
 // that copy, at most once a turn and realm.
 // The copy is held in memory beside the turn's state and never saved. The view is read without the turn's lines: a
-// province or a battle the realm knew of only from a line of its last report counts as unseen (R-043 says so; only
-// B-17cc, for KD-591, may change it).
+// province or a battle the realm knew of only from a line of its last report counts as unseen (R-043 says so; B-17cc
+// keeps it: a battle is news to a realm only if it fought in it, botHeardBattle).
 // A world no turn kept aside this turn (a test that calls the bots on a world it staged, often lacking the lists a view
 // reads) has no such view: the bots read it as it stands, as they did before.
 // The turn hands in playerView with the copy: this file can't import it, as the view's file imports the bots' intel

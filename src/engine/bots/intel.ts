@@ -536,7 +536,7 @@ export function theBotsKeptTheLoremastersBoardThisTurn(G: object & { readonly tu
 /** A realm as the viewer's realm knows its discoveries (R-043): its own realm (or any, with no viewer named) as it
  *  is; a rival with only the discoveries the viewer's Loremaster's board listed of it, when the viewer's realm holds
  *  the board and its crown has met him; none otherwise (no realm, or no list kept this turn). */
-// It stays on the board's list kept above (B-17bj): the view holds no such list, which is only in the turn's lines (B-17cc).
+// It stays on the board's list kept above (B-17bj): the view holds no such list, which is only in the turn's lines.
 export function aRealmAsTheViewerKnowsItsDiscoveries(
   G: TheStateAsTheEstimatesReadIt & object,
   seat: number,

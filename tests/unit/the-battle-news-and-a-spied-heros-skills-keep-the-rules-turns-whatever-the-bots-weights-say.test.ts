@@ -8,6 +8,9 @@
 // turns ago in its record and not one lost 5 turns ago; a hero spied 8 turns ago is still known to the spying realm
 // and one spied 9 turns ago is not. Each rule reads its own number (4 and 8, as before), and the bots read the rule.
 //
+// A rival's lost battle counts as an opportunity to a realm only if the realm fought in it (B-17cc): a field it sees now
+// is no news of a battle it didn't fight.
+//
 // Level 1 (unit): the two rules called directly on small synthetic states, the weights module a vi.mock stand-in (the
 // battle news's number was read when the war's module loaded, so only a stand-in made before it loads can change it).
 // Not lower: a static test can't call the rules, and the question is what they answer.
@@ -87,6 +90,30 @@ describe('the bots weigh their record against a rival over the same 4 turns', ()
     });
     const theAssessment = botWarAssess(G, 0, 1, null);
     expect({ wins: theAssessment.wins, losses: theAssessment.losses }).toEqual({ wins: 0, losses: 1 });
+  });
+});
+
+describe('a rival’s lost battle is news to a realm only if it fought in it (B-17cc, R-043)', () => {
+  /** Realm 1 lost a battle last turn, attacking realm `defender`, in Ashford, realm 0's own province, where its king
+   *  stands: the field is in realm 0's sight now. */
+  const aBattleRealm1LostIn0sSight = (defender: number) =>
+    aStateOn(10, {
+      players: [
+        { alignment: 'Neutral', name: '' },
+        { alignment: 'Neutral', name: '' },
+        { alignment: 'Neutral', name: '' },
+      ],
+      characters: [{ id: 1, alive: true, isKing: true, player: 0, temper: 'Cautious', location: 0, armies: [] }],
+      world: { cols: 2, rows: 1, provinces: [{ id: 0, row: 0, col: 0, owner: 0, terrain: 'plains', name: 'Ashford' }] },
+      _battleNews: [{ t: 9, p: 0, a: 1, d: defender, w: 0, al: 0, dl: 0 }],
+    });
+  test('a battle realm 1 lost to realm 2 on a field realm 0 sees now is no opportunity to realm 0', () => {
+    expect(botWarAssess(aBattleRealm1LostIn0sSight(2), 0, 1, null).opp, 'its report never told it').not.toContain(
+      'lost a battle',
+    );
+  });
+  test('the same battle lost to realm 0 itself is its opportunity', () => {
+    expect(botWarAssess(aBattleRealm1LostIn0sSight(0), 0, 1, null).opp).toContain('lost a battle');
   });
 });
 
