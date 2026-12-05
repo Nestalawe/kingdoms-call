@@ -38,20 +38,3 @@ the question (for example "2026-11-20: (1)"). Then click **Commit changes**.
 
 Also open: the one point each ruling marked "(open question)" in [the rulings' index](rulings/README.md) leaves, in its
 "Open" line. For example, [R-082](rulings/R-082-run-them-down.md) leaves open whether +15% is the right figure.
-
-## 202. Do last turn's Clairvoyance target and a realm's own war of this turn leave the saved game?
-
-Found on 5 December 2026 (B-17cd, #1019). *Unlocks:* the rest of B-17cd's row, then B-17ck.
-
-B-17cd's row says both leave the save. #1019 makes the bots read both from their view instead.
-
-1. **The reads (as built).** Both come from the view; the save doesn't change.
-2. **The fields.** The realm's own war of this turn was never saved. Removing the Clairvoyance target would take the
-   watched hero out of the kept world the bots' view is drawn from, so they would lose him again, unless a new saved
-   record replaces it.
-
-*Assessment:* (1), the bots no longer read either from the save, and (2) changes the save for no change in play.
-*Example:* Brae's computer realm watched Lord Corvin last turn; either way it sees him this turn where its report
-draws him.
-
-*Touches:* R-043, R-155.
