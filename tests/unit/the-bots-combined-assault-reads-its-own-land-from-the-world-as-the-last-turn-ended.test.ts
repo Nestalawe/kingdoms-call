@@ -1,6 +1,7 @@
 // The combined assault (botPlanAssaults) asks which land a computer realm holds from its view of the world as the last
 // turn ended (B-17bo, R-043): a hero stays out of an assault to hold a valuable province of his own that a seen rival
-// host could take, or to help a threatened valuable province of his own beside him. Each case keeps the world as the
+// host could take, or to help a threatened valuable province of his own beside him; and it finds and ranks its targets by
+// the holder and wealth its map shows, seen now or as last seen (B-17cb). Each case keeps the world as the
 // turn does, then takes the land from the realm in the world as it stands, and asks again: an answer that follows the
 // change is a read still on the saved game.
 // Level 1 (unit): the assault planner called directly on the engine's modules, on the middle of a bot world
@@ -37,8 +38,32 @@ function stage() {
   return { b, pair };
 }
 
-/** Keeps the world as the turn does, takes `lost` from realm 0 in the saved game, then plans the assaults. */
-function theHeroesSentAfterLosing(
+/** Realm 0 (a computer realm), at war with realm 1, holding no land; two of its heroes of one company each stand in the
+ *  middle province. Only they stand beside the provinces `remembered` names (a place in the middle ring, and its wealth
+ *  as last seen), so its map shows each as its memory last saw it, held by realm 1; in the world, no realm holds them. */
+function aRivalsLandRememberedBesideTwoHeroes(remembered: readonly (readonly [number, number])[]) {
+  const b = aBotBoard(SEED);
+  b.G.turn = 12;
+  b.G.relations = { '0-1': THE_STATES_TWO_REALMS_STAND_IN.atWar };
+  b.G.world.provinces
+    .filter((p) => p.owner === 0)
+    .forEach((p) => {
+      b.own(p, null);
+    });
+  b.must(b.G.players[0], 'realm 0')['_encountered'] = [1];
+  b.must(b.G.players[0], 'realm 0')['_provMemory'] = Object.fromEntries(
+    remembered.map(([at, tax]) => [
+      String(b.must(b.ring1[at], 'a province beside the middle').id),
+      { turn: 11, terrain: 'plain', owner: 1, tax, armyTypes: [] },
+    ]),
+  );
+  const pair = [b.hero({ player: 0, at: b.X, troops: 1 }), b.hero({ player: 0, at: b.X, troops: 1 })];
+  return { b, pair };
+}
+
+/** Keeps the world as the turn does, takes `lost` from realm 0 in the saved game, then plans the assaults: the heroes
+ *  sent, and the province each was sent to. */
+function theAssaultsPlannedAfterLosing(
   b: ReturnType<typeof aBotBoard>,
   pair: readonly { readonly id: number }[],
   lost: { readonly id: number },
@@ -55,7 +80,19 @@ function theHeroesSentAfterLosing(
     G.characters.filter((c) => pair.some((h) => h.id === c.id)),
     assigned,
   );
-  return assigned.size;
+  return {
+    sent: assigned.size,
+    targets: pair.map((h) => /"target":"(\d+)"/.exec(JSON.stringify(G.turnOrders[h.id] ?? []))?.[1]),
+  };
+}
+
+/** Keeps the world as the turn does, takes `lost` from realm 0 in the saved game, then plans the assaults. */
+function theHeroesSentAfterLosing(
+  b: ReturnType<typeof aBotBoard>,
+  pair: readonly { readonly id: number }[],
+  lost: { readonly id: number },
+) {
+  return theAssaultsPlannedAfterLosing(b, pair, lost).sent;
 }
 
 describe("the combined assault reads a computer realm's own land from the world as the last turn ended", () => {
@@ -92,5 +129,24 @@ describe("the combined assault reads a computer realm's own land from the world 
   test('without land of its own to hold, the two heroes go to the assault together', () => {
     const { b, pair } = stage();
     expect(theHeroesSentAfterLosing(b, pair, b.X), 'heroes sent to the assault').toBe(2);
+  });
+
+  test("two heroes assault a province beside them that its map shows as a rival's, as last seen (B-17cb)", () => {
+    const { b, pair } = aRivalsLandRememberedBesideTwoHeroes([[0, 4]]);
+    expect(theHeroesSentAfterLosing(b, pair, b.must(b.ring2[0], 'a far province')), 'heroes sent').toBe(2);
+  });
+
+  test('two heroes rank the remembered targets beside them by their wealth as last seen (B-17cb)', () => {
+    const { b, pair } = aRivalsLandRememberedBesideTwoHeroes([
+      [0, 6],
+      [1, 4],
+    ]);
+    const [richer, poorer] = [b.must(b.ring1[0], 'the first target'), b.must(b.ring1[1], 'the second target')];
+    // in the world, the wealth runs the other way
+    richer.tax = 1;
+    poorer.tax = 6;
+    expect(theAssaultsPlannedAfterLosing(b, pair, b.must(b.ring2[0], 'a far province')).targets, 'the targets').toEqual(
+      [String(richer.id), String(richer.id)],
+    );
   });
 });

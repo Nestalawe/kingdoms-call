@@ -26,6 +26,8 @@ import {
   botMapAsKnown,
   theCompaniesOfAHostAsTheRealmSeesThem,
   botTheCapitalOfAsItsMapShows,
+  botTheHolderAsItsMapShows,
+  botTheWealthItKnowsOf,
 } from './intel.ts';
 import { botCanBeatGuardian, botFillOrders, botPathLenAny } from './spellcraft.ts';
 import { THE_WEIGHTS_OF_THE_SEAT_IN_PLAY } from './the-weights-each-bot-realms-seat-plays-read-live-the-newest-when-no-seat-is-set.ts';
@@ -578,10 +580,10 @@ export function botPlanAssaults(G: GameState, pi: number, chars: readonly Charac
     for (let i = 0; i < 6; i++) {
       const N = botNeighbourProv(G, P, i);
       if (!N || N.terrain === 'sea') continue;
-      // a neighbour's live holder stays on the saved game: the view gives a rival's beside only its own hero from memory
-      // (B-17cb); the own-land half of this test could ask the view, and answers the same either way
-      if (N.owner == null || N.owner === pi) continue;
-      if (botRelationRaw(G, pi, N.owner) !== THE_STATES_TWO_REALMS_STAND_IN.atWar) continue;
+      // the neighbour's holder as the realm's map shows it: seen now, else as last seen (B-17cb, R-043)
+      const holder = botTheHolderAsItsMapShows(G, pi, N);
+      if (holder == null || holder === pi) continue;
+      if (botRelationRaw(G, pi, holder) !== THE_STATES_TWO_REALMS_STAND_IN.atWar) continue;
       const here = byTarget[N.id] ?? [];
       byTarget[N.id] = here;
       here.push({ c, dirIdx: i });
@@ -596,8 +598,8 @@ export function botPlanAssaults(G: GameState, pi: number, chars: readonly Charac
         X,
         list,
         def,
-        // the live tax, where the province is beside only a hero of its own: B-17cb reads it as last seen
-        score: (X.tax || 0) * theAssaults.theWorthOfAPointOfTaxInRankingATargetForACombinedAssault - def,
+        // its wealth as the realm's picture of it holds it, seen now or as last seen (B-17cb)
+        score: botTheWealthItKnowsOf(G, pi, X) * theAssaults.theWorthOfAPointOfTaxInRankingATargetForACombinedAssault - def,
       };
     })
     .filter((o) => o.list.length >= theAssaults.theFewestCharactersWhoCombineOnOneAssault)
