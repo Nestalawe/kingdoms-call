@@ -1,0 +1,3 @@
+# Every text file keeps plain line endings (LF) on any computer, Windows too; git decides what is text, so an image
+# is left alone. tests/static/every-text-file-has-plain-line-endings-on-any-computer.test.ts checks it.
+* text=auto eol=lf
