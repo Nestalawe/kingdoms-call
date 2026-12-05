@@ -2150,7 +2150,9 @@ export function botSlayerSkillPri(S: string, sk: Character['skills']) {
     return theSlayerSchool.theRankOfEachOtherBattleSchoolAmongTheSkillsASlayerIsTaught;
   return theSlayerSchool.theRankOfEveryOtherSkillAmongTheSkillsASlayerIsTaught;
 }
-export function botOrderLocs(G: GameState, c: Character) {
+export function botOrderLocs(input: TheInputAComputerRealmPlansFrom, c: Character) {
+  // the saved game, for the reads still to fix: intel's (B-17cg), its own (B-17cj)
+  const G = input.theSavedGameForTheReadsStillToFix;
   const o = theTurnsOrders(G)[c.id] ?? [];
   const out: (number | null)[] = [];
   let cur: Province | null | undefined = G.world.provinces[c.location];
@@ -2240,7 +2242,7 @@ export function botRunSlayerSchool(input: TheInputAComputerRealmPlansFrom, roles
       const ms: Readonly<Partial<Record<string, number>>> = asItsGuardReadsIt(m.skills) ?? {};
       if (!teach.length) continue;
       if (!teach.some((S) => (Number(ms[S]) || 0) > (Number(sls[S]) || 0) && (Number(sls[S]) || 0) < 5)) continue;
-      const locs = botOrderLocs(G, m);
+      const locs = botOrderLocs(input, m);
       const mo = orders[m.id] ?? [];
       const r = res[m.id] ?? {};
       // the king teaches in his drill phases too (a drill is not a march — Toby: teaching must not slow the conquest)
@@ -2261,7 +2263,7 @@ export function botRunSlayerSchool(input: TheInputAComputerRealmPlansFrom, roles
               h.id !== sl.id &&
               !h.isKing &&
               h._botRole !== 'slayer' &&
-              botOrderLocs(G, h)[p] === locs[p] &&
+              botOrderLocs(input, h)[p] === locs[p] &&
               botTeachFree(input, h, p),
           ) ?? null
         );
@@ -2332,7 +2334,7 @@ export function botRunSlayerSchool(input: TheInputAComputerRealmPlansFrom, roles
       const ks: Readonly<Partial<Record<string, number>>> = asItsGuardReadsIt(king.skills) ?? {},
         ss: Readonly<Partial<Record<string, number>>> = asItsGuardReadsIt(sl.skills) ?? {};
       if (!belowGate || !['melee', 'archery'].some((S) => (Number(ks[S]) || 0) > (Number(ss[S]) || 0))) return; // only to open the hunting gate
-      const kl = botOrderLocs(G, king);
+      const kl = botOrderLocs(input, king);
       const ko = orders[king.id] ?? [];
       let kEnd: Province | null | undefined = G.world.provinces[kl[THE_ORDERS_A_HERO_GIVES_IN_A_SEASON - 1] ?? -1];
       {

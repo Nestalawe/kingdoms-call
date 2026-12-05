@@ -80,7 +80,9 @@ function theTurnsOrders(G: GameState): Partial<Record<string, readonly (PhaseOrd
 }
 /** The province an assault's target names, which the code has just found next to a hero: for none, the TypeError its
  *  read would throw. */
-function theTargetedProvince(G: GameState, id: number): Province {
+function theTargetedProvince(input: TheInputAComputerRealmPlansFrom, id: number): Province {
+  // the saved game, for the reads still to fix: its own (B-17ch)
+  const G = input.theSavedGameForTheReadsStillToFix;
   const X = G.world.provinces[id];
   if (X === undefined) throw new TypeError("Cannot read properties of undefined (reading 'tax')");
   return X;
@@ -568,7 +570,7 @@ export function botPlanAssaults(
   // Rank candidate targets (richest / weakest first) and commit greedily.
   const cands = Object.entries(byTarget)
     .map(([tid, list]) => {
-      const X = theTargetedProvince(G, +tid),
+      const X = theTargetedProvince(input, +tid),
         def = botTargetDefence(G, pi, X);
       return {
         X,

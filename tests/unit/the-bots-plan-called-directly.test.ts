@@ -3019,7 +3019,12 @@ describe('The spellcraft on what no matrix game hands it (P1-10b43)', () => {
         () => fn('botBeatableLairIn')(G, { id: 1, player: 0 }, lairs),
         () => fn('botBeatableLairIn')(G, { id: 1 }, lairs),
         () => fn('botBeatableLairIn')(G, null, lairs),
-        () => fn('botBeatableLair')(aWorld({ world: { provinces: [lairs] } }), { id: 1, player: 0, location: 0 }),
+        () =>
+          fn('botBeatableLair')(theInputOf(aWorld({ world: { provinces: [lairs] } }), 0), {
+            id: 1,
+            player: 0,
+            location: 0,
+          }),
       ]),
     ).toBe('[-1,-1,5,3,"throws TypeError",5]');
   });
@@ -3029,21 +3034,24 @@ describe('The spellcraft on what no matrix game hands it (P1-10b43)', () => {
     const G = aWorld({ world: { provinces: [P0, P1] }, turnOrders: {}, characters: [] });
     expect(
       results([
-        () => fn('botPlannedAttackTarget')(G, { id: 1, location: 0 }),
-        () => fn('botPlannedAttackTarget')(G, { id: 1, location: 5 }),
+        () => fn('botPlannedAttackTarget')(theInputOf(G, 0), { id: 1, location: 0 }),
+        () => fn('botPlannedAttackTarget')(theInputOf(G, 0), { id: 1, location: 5 }),
         () =>
           fn('botPlannedAttackTarget')(
-            aWorld({
-              world: { provinces: [P0, P1] },
-              turnOrders: {
-                1: [
-                  null,
-                  { action: 'defend' },
-                  { action: 'move', target: 1, desc: '' },
-                  { action: 'move', target: 0, desc: 'Attack Ashford' },
-                ],
-              },
-            }),
+            theInputOf(
+              aWorld({
+                world: { provinces: [P0, P1] },
+                turnOrders: {
+                  1: [
+                    null,
+                    { action: 'defend' },
+                    { action: 'move', target: 1, desc: '' },
+                    { action: 'move', target: 0, desc: 'Attack Ashford' },
+                  ],
+                },
+              }),
+              0,
+            ),
             { id: 1, location: 0 },
           ),
         () => fn('botPathAny')(G, 0, P0, 1, 3),
@@ -4082,7 +4090,7 @@ describe('The missions on what no matrix game hands them (P1-10b45)', () => {
         () => school([king, slayer(2), slayer(3, { skills: undefined })], {}),
         () => school([king, slayer(2), general], { 1: [recruit, recruit, recruit, recruit, recruit] }),
         () => school([king, slayer(2)], { 1: [move, move, move, move, move] }),
-        () => fn('botOrderLocs')(aWorld({ turnOrders: {}, world: { provinces: [aProvince()] } }), king),
+        () => fn('botOrderLocs')(theInputOf(aWorld({ turnOrders: {}, world: { provinces: [aProvince()] } }), 0), king),
         () => fn('botTeachFree')(theInputOf(aWorld({ turnOrders: {} }), 0), king, 1),
       ]),
     ).toBe(
@@ -4154,10 +4162,13 @@ describe('The missions on what no matrix game hands them (P1-10b45)', () => {
         () => fn('botDuelStance')(theInputOf(aWorld(), 0), { id: 1, hp: 20, skills: { melee: 5 } }, null),
         () =>
           fn('botOrderLocs')(
-            aWorld({
-              turnOrders: { 1: [move, { ...move, target: '9' }] },
-              world: { provinces: [aProvince(), aProvince({ id: 1, col: 1 })] },
-            }),
+            theInputOf(
+              aWorld({
+                turnOrders: { 1: [move, { ...move, target: '9' }] },
+                world: { provinces: [aProvince(), aProvince({ id: 1, col: 1 })] },
+              }),
+              0,
+            ),
             king,
           ),
         () => school([{ ...king, skills: undefined, location: 9 }, slayer()], {}),

@@ -48,7 +48,7 @@ import { asItsGuardReadsIt } from '../rules-on-plain-values/a-guarded-value-read
 import { hexDistP } from '../world/map-helpers.ts';
 import type { PhaseOrder } from '../../schemas/orders-a-realm-submits.ts';
 import type { ABotRealmsLedger } from './intel.ts';
-import type { Army, Character, GameState, Province } from '../../schemas/saved-game-state.ts';
+import type { Army, Character, Province } from '../../schemas/saved-game-state.ts';
 import type {
   TheInputAComputerRealmPlansFrom,
   TheInputsOfTheComputerRealmsBySeat,
@@ -151,7 +151,13 @@ const theErrandsThatKeepABotHeroFromAFeintOrASecondFront: readonly string[] = [
 //      guard magic and the watch under threat after them, then a hire, the rest last (the weights' `springPassUrgency`).
 // Reordering is confined to the orders before the first move (all resolve in the starting province).
 // The pass's tuning, BOT_P1, and its contact tests, botEnemyHostsIn and botInContact, are in bots/strategy.ts.
-export function botOrderDest(G: GameState, cur: Province | null | undefined, o: AnOrderAsThePassReadsIt) {
+export function botOrderDest(
+  input: TheInputAComputerRealmPlansFrom,
+  cur: Province | null | undefined,
+  o: AnOrderAsThePassReadsIt,
+) {
+  // the saved game, for the reads still to fix: intel's (B-17cg), its own (B-17ch)
+  const G = input.theSavedGameForTheReadsStillToFix;
   if (!cur || !o) return null;
   if (theTargetAsWords(o).startsWith('dir:'))
     return botNeighbourProv(G, cur, BOT_HEX_DIRS.indexOf(theTargetAsWords(o).slice(4)));
@@ -232,7 +238,7 @@ export function botPins(input: TheInputAComputerRealmPlansFrom) {
     const cs = casters
       .filter((c) => {
         const P = G.world.provinces[c.location];
-        return P && P.id !== X.id && botAdj(G, P, X) && (used.get(c.id) ?? 0) < botCastLimit(G, c, 'elemental');
+        return P && P.id !== X.id && botAdj(input, P, X) && (used.get(c.id) ?? 0) < botCastLimit(G, c, 'elemental');
       })
       .sort((a, b) => (theUnitsOf(a).length ? 1 : 0) - (theUnitsOf(b).length ? 1 : 0))[0]; // an unarmed mage before a general
     if (cs) {
@@ -244,7 +250,13 @@ export function botPins(input: TheInputAComputerRealmPlansFrom) {
 }
 // Write "Flood X" into a character's Spring: drop a filler from the pre-move block (or the last
 // phase if it is a filler, shifting the plan a phase); make room in the school's casting limit.
-export function botAdj(G: GameState, A: Province | null | undefined, B: Province | null | undefined) {
+export function botAdj(
+  input: TheInputAComputerRealmPlansFrom,
+  A: Province | null | undefined,
+  B: Province | null | undefined,
+) {
+  // the saved game, for the reads still to fix: intel's (B-17cg), its own (B-17ch)
+  const G = input.theSavedGameForTheReadsStillToFix;
   if (!A || !B) return false;
   if (A.id === B.id) return true;
   for (let i = 0; i < 6; i++) {
@@ -489,7 +501,7 @@ export function runBotPhaseOne(theInputs: TheInputsOfTheComputerRealmsBySeat, st
           mine.forEach((x) => {
             if (x.id === h.id || spring.has(x.id) || !theUnitsOf(x).length || x.location === B.id) return;
             const X = G.world.provinces[x.location];
-            if (!X || X.id === B.id || !botAdj(G, X, B) || X._battleUnresolved) return;
+            if (!X || X.id === B.id || !botAdj(input, X, B) || X._battleUnresolved) return;
             if (x._botRole === 'defender' && !itHolds(B)) return; // a post leaves only to save our own ground
             const o = turnOrders[x.id] ?? [];
             if (o.some((y) => y && BOT_P1.reloc.has(y.action))) return; // already marching
@@ -625,7 +637,7 @@ export function runBotPhaseOne(theInputs: TheInputsOfTheComputerRealmsBySeat, st
         let cur = G.world.provinces[c.location];
         (turnOrders[c.id] ?? []).forEach((o) => {
           if (o?.action === THE_HERO_ORDERS.move.key) {
-            const N = botOrderDest(G, cur, o);
+            const N = botOrderDest(input, cur, o);
             if (N) {
               entered.add(N.id);
               cur = N;
@@ -720,7 +732,7 @@ export function runBotPhaseOne(theInputs: TheInputsOfTheComputerRealmsBySeat, st
           x.action === THE_HERO_ORDERS.pursue.key
         )
           return;
-        const N = botOrderDest(G, cur, x);
+        const N = botOrderDest(input, cur, x);
         if (!N) return;
         if (/^(Attack|Assault|Lightning strike)/.test(x.desc || '')) out.push({ N, i });
         cur = N;
@@ -760,7 +772,7 @@ export function runBotPhaseOne(theInputs: TheInputsOfTheComputerRealmsBySeat, st
             if (softened.has(spell + ':' + N.id)) return;
             const k = mine.find((m) => {
               const P = G.world.provinces[m.location];
-              if (!P || !botAdj(G, P, N)) return false;
+              if (!P || !botAdj(input, P, N)) return false;
               const lv = Number(asItsGuardReadsIt(m.skills)?.[school]) || 0;
               if (lv < 1) return false;
               if (
@@ -950,7 +962,7 @@ export function runBotPhaseOne(theInputs: TheInputsOfTheComputerRealmsBySeat, st
               entered.has(N.id)
             )
               continue;
-            if (!botAdj(G, N, foe.X) || N.id === foe.X.id || botAdj(G, N, t1)) continue;
+            if (!botAdj(input, N, foe.X) || N.id === foe.X.id || botAdj(input, N, t1)) continue;
             A = { N, i };
             break;
           }
@@ -1014,7 +1026,7 @@ export function runBotPhaseOne(theInputs: TheInputsOfTheComputerRealmsBySeat, st
           for (const x of o) {
             if (!x) continue;
             if (x.action === THE_HERO_ORDERS.move.key) {
-              const N = botOrderDest(G, cur, x);
+              const N = botOrderDest(input, cur, x);
               if (!N) break;
               if (/^(Attack|Assault)/.test(x.desc || '')) {
                 t1 = N;

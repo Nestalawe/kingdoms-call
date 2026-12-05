@@ -385,7 +385,9 @@ export function botCastPlan(
 }
 // The enemy province a character's written plan attacks this turn (first Move tagged Attack / Assault /
 // Lightning strike), or null. Used to aim siege magic (idea 4).
-export function botPlannedAttackTarget(G: GameState, l: Character) {
+export function botPlannedAttackTarget(input: TheInputAComputerRealmPlansFrom, l: Character) {
+  // the saved game, for the reads still to fix: intel's (B-17cg), its own (B-17ci)
+  const G = input.theSavedGameForTheReadsStillToFix;
   const lo = theTurnsOrders(G)[l.id] ?? [];
   let cur = G.world.provinces[l.location];
   if (!cur) return null;
@@ -984,7 +986,9 @@ export function botCanBeatGuardian(
   const r = botRumourFor(G, pi, c, f);
   return Number(r?.band) >= theGuardians.theRumourBandFromWhichAHeroIsTakenToBeatAGuardianOnARumour;
 }
-export function botBeatableLair(G: GameState, c: Character) {
+export function botBeatableLair(input: TheInputAComputerRealmPlansFrom, c: Character) {
+  // the saved game, for the reads still to fix: its own (B-17ci)
+  const G = input.theSavedGameForTheReadsStillToFix;
   return botBeatableLairIn(G, c, G.world.provinces[c.location]);
 }
 // only lairs on this realm's map are candidates (those it discovered and those its exploring revealed, as its view
@@ -1164,7 +1168,7 @@ export function runBotActions(theInputs: TheInputsOfTheComputerRealmsBySeat) {
         // raid a beatable lair standing here (hoard + permanent strength) before low-value
         // self-buffs.
         // the lairs stay on the saved game: only those it found count, and Search takes the province's own index
-        const li = botBeatableLair(G, c);
+        const li = botBeatableLair(input, c);
         if (li >= 0) {
           const tail = practiceTail();
           overlay(c.id, [

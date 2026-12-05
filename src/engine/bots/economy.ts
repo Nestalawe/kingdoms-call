@@ -29,7 +29,10 @@ import { theNameOfTheSpell } from './the-name-of-a-spell-by-its-slug.ts';
 import { asItsGuardReadsIt } from '../rules-on-plain-values/a-guarded-value-read-as-it-is-and-a-skill-held-above-nothing.ts';
 import type { PhaseOrder } from '../../schemas/orders-a-realm-submits.ts';
 import type { Army, Character, GameState, Province } from '../../schemas/saved-game-state.ts';
-import type { TheInputsOfTheComputerRealmsBySeat } from './the-input-a-computer-realm-plans-from-its-view-its-realm-its-heroes-and-its-door.ts';
+import type {
+  TheInputAComputerRealmPlansFrom,
+  TheInputsOfTheComputerRealmsBySeat,
+} from './the-input-a-computer-realm-plans-from-its-view-its-realm-its-heroes-and-its-door.ts';
 import type { ABotRealmsLedger, TheBotLedgersTally } from './intel.ts';
 import { whetherTheRealmHoldsTheProvinceAsItsViewShows } from './the-world-a-computer-realm-plans-from-kept-as-the-last-turn-ended.ts';
 import { theAlignmentARealmReadsAs } from '../rules-on-plain-values/the-alignment-a-realm-reads-as-its-own-or-the-one-a-realm-of-none-reads-as.ts';
@@ -94,7 +97,9 @@ function theTurnsOrders(G: GameState): TheTurnsOrdersAsThePassesHoldThem {
 }
 /** A hero's plan where the pass has made sure he holds one (each of `mine` holds a plan): for none, the TypeError its
  *  read would throw. */
-function thePlanOf(G: GameState, c: Character): AnOrderAsThePassesReadIt[] {
+function thePlanOf(input: TheInputAComputerRealmPlansFrom, c: Character): AnOrderAsThePassesReadIt[] {
+  // the saved game, for the reads still to fix: its own (B-17cj)
+  const G = input.theSavedGameForTheReadsStillToFix;
   const o = theTurnsOrders(G)[c.id];
   if (o === undefined) throw new TypeError("Cannot read properties of undefined (reading '0')");
   return o;
@@ -365,7 +370,7 @@ export function runBotEconomy(theInputs: TheInputsOfTheComputerRealmsBySeat) {
         return k.action === THE_HERO_ORDERS.defend.key && p > 0 && !botNearbyThreat(input, m);
       };
       mine.forEach((t) => {
-        const to = thePlanOf(G, t);
+        const to = thePlanOf(input, t);
         const tl = placesOf(t);
         for (let p = 0; p < THE_ORDERS_A_HERO_GIVES_IN_A_SEASON; p++) {
           const x = to[p];
@@ -384,7 +389,7 @@ export function runBotEconomy(theInputs: TheInputsOfTheComputerRealmsBySeat) {
             if (!best || ml > theLevelOf(best, S)) best = m;
           }
           if (!best) continue;
-          const mo = thePlanOf(G, best);
+          const mo = thePlanOf(input, best);
           const taught = mo[p];
           if (taught?.action === THE_HERO_ORDERS.practice.key && taught.target === S) continue; // already teaching
           mo[p] = {
@@ -417,7 +422,7 @@ export function runBotEconomy(theInputs: TheInputsOfTheComputerRealmsBySeat) {
               const ml = L_.get(m.id);
               if (ml?.[p] == null || ml[p] !== tl[p]) return;
               if (!filler(m, p)) return;
-              const mo = thePlanOf(G, m);
+              const mo = thePlanOf(input, m);
               const cur = mo[p];
               if (cur?.action === THE_HERO_ORDERS.practice.key && (cur.target === S || cur.target === theCraftOf(m)))
                 return;
@@ -504,7 +509,7 @@ export function runBotOrderHygiene(theInputs: TheInputsOfTheComputerRealmsBySeat
     );
     if (!mine.length) return;
     const LOC = new Map<number, (number | null)[]>();
-    mine.forEach((x) => LOC.set(x.id, botOrderLocs(G, x)));
+    mine.forEach((x) => LOC.set(x.id, botOrderLocs(input, x)));
     const lv = (ch: Character, S: string) => theLevelOf(ch, S);
     const ord = (ch: Character, p: number) => (theTurnsOrders(G)[ch.id] ?? [])[p];
     const at = (ch: Character, p: number) => {
@@ -525,7 +530,7 @@ export function runBotOrderHygiene(theInputs: TheInputsOfTheComputerRealmsBySeat
     // ── 1. SPELLS: the per-turn school limit, and one Elemental Summon a turn
     const spells: Readonly<Partial<Record<string, { readonly school?: string | null | undefined }>>> = SPELL_DEFS_P;
     mine.forEach((c) => {
-      const o = thePlanOf(G, c);
+      const o = thePlanOf(input, c);
       const used: Partial<Record<string, number>> = {};
       let summoned = false;
       for (let p = 0; p < THE_ORDERS_A_HERO_GIVES_IN_A_SEASON; p++) {
@@ -564,7 +569,7 @@ export function runBotOrderHygiene(theInputs: TheInputsOfTheComputerRealmsBySeat
       let gold = P.gold || 0;
       const H: [Character, number, PhaseOrder][] = [];
       mine.forEach((c) => {
-        const o = thePlanOf(G, c);
+        const o = thePlanOf(input, c);
         for (let p = 0; p < THE_ORDERS_A_HERO_GIVES_IN_A_SEASON; p++) {
           const x = o[p];
           if (x?.action === THE_HERO_ORDERS.hire.key) H.push([c, p, x]);
@@ -605,7 +610,7 @@ export function runBotOrderHygiene(theInputs: TheInputsOfTheComputerRealmsBySeat
     }
     // ── 3. HAND-OVERS: Skeletal Armies follow only an Undead commander — keep them, pass on the rest
     mine.forEach((c) => {
-      const o = thePlanOf(G, c);
+      const o = thePlanOf(input, c);
       for (let p = 0; p < THE_ORDERS_A_HERO_GIVES_IN_A_SEASON; p++) {
         const x = o[p];
         if (!(x?.action === THE_HERO_ORDERS.leave_army.key && x.extra)) continue;
@@ -642,7 +647,7 @@ export function runBotOrderHygiene(theInputs: TheInputsOfTheComputerRealmsBySeat
     });
     // ── 4. PRACTICE at the drill cap: only to teach, or to drill troops that can still improve
     mine.forEach((c) => {
-      const o = thePlanOf(G, c);
+      const o = thePlanOf(input, c);
       for (let p = 0; p < THE_ORDERS_A_HERO_GIVES_IN_A_SEASON; p++) {
         const x = o[p];
         if (!isPr(x)) continue;
@@ -697,10 +702,10 @@ export function runBotOrderHygiene(theInputs: TheInputsOfTheComputerRealmsBySeat
       return aPaddingOrder(G, 'hold', { action: 'defend', target: '', extra: '', desc: 'Hold' });
     };
     dead.forEach(([c, p]) => {
-      thePlanOf(G, c)[p] = null;
+      thePlanOf(input, c)[p] = null;
     });
     dead.forEach(([c, p]) => {
-      const plan = thePlanOf(G, c);
+      const plan = thePlanOf(input, c);
       plan[p] ??= filler(c, p);
     });
     // ── 5. TRAIN TOGETHER: a free hero standing with a trainee teaches him (a certain level), or pairs with him at
@@ -730,7 +735,7 @@ export function runBotOrderHygiene(theInputs: TheInputsOfTheComputerRealmsBySeat
           if (lv(m, S) > tl && (!mentor || lv(m, S) > lv(mentor, S))) mentor = m;
         }
         if (mentor) {
-          thePlanOf(G, mentor)[p] = {
+          thePlanOf(input, mentor)[p] = {
             action: 'practice',
             target: S,
             extra: '',
@@ -748,7 +753,7 @@ export function runBotOrderHygiene(theInputs: TheInputsOfTheComputerRealmsBySeat
           if (theSoloChanceAt(tl) * 1.5 >= own) peer = m;
         }
         if (peer) {
-          thePlanOf(G, peer)[p] = {
+          thePlanOf(input, peer)[p] = {
             action: 'practice',
             target: S,
             extra: '',
@@ -763,7 +768,7 @@ export function runBotOrderHygiene(theInputs: TheInputsOfTheComputerRealmsBySeat
       theBotsRecordClosesARealmsTurn(
         G,
         pi,
-        mine.map((hero) => ({ hero, plan: thePlanOf(G, hero) })),
+        mine.map((hero) => ({ hero, plan: thePlanOf(input, hero) })),
         {
           schools: BOT_SCHOOLS,
           theLimitOf: (hero, school, practised) => botCastLimit(G, hero, school, practised),

@@ -201,7 +201,9 @@ function aMoveOrderOnThePath(d: number | undefined, desc: string) {
 }
 /** The province a threat to the capital stands in (botHomeThreat found it there): one off the map throws the
  *  `TypeError` the read of its neighbours threw. */
-function theProvinceOfTheThreat(G: GameState, provId: number): Province {
+function theProvinceOfTheThreat(input: TheInputAComputerRealmPlansFrom, provId: number): Province {
+  // the saved game, for the reads still to fix: its own (B-17ch)
+  const G = input.theSavedGameForTheReadsStillToFix;
   const TP = G.world.provinces[provId];
   if (!TP) throw new TypeError('no province ' + String(provId) + ' for the threat to the capital');
   return TP;
@@ -425,7 +427,7 @@ export function runBotMovement(
         const dO = botDefenderOrders(input, c, pre, post, L);
         if (dO) {
           const at = post?.d === 0 ? post.X : P;
-          botZoneOf(G, at).forEach((q) => defCovered.add(q.id));
+          botZoneOf(input, at).forEach((q) => defCovered.add(q.id));
           theTurnsOrders(G)[c.id] = dO;
           assigned.add(c.id);
           return;
@@ -673,7 +675,7 @@ export function runBotMovement(
             const casts = botCastPlan(input, c, P, {
               max: theCompanions.theMostCastsACompanionPlansForHisGeneralInOneSeason,
               fighting: genAttacks ? gen : null,
-              siege: genAttacks ? botPlannedAttackTarget(G, gen) : null,
+              siege: genAttacks ? botPlannedAttackTarget(input, gen) : null,
               threat: botNearbyThreat(input, c),
             })
               .filter((o) => !(genAttacks && o.target === theNameOfTheSpell('flood')))
@@ -1047,7 +1049,7 @@ export function runBotMovement(
           const margin = c.isKing ? T.kingAttackMargin : T.heroAttackMargin;
           if (myStr >= homeThreat.force * margin) {
             // Path to a province adjacent to the threat, then strike.
-            const TP = theProvinceOfTheThreat(G, homeThreat.provId);
+            const TP = theProvinceOfTheThreat(input, homeThreat.provId);
             let bestAdj = null;
             for (let i = 0; i < 6; i++) {
               const N = botNeighbourProv(G, TP, i);
