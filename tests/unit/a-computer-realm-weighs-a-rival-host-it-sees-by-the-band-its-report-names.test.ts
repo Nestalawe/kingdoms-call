@@ -29,6 +29,7 @@ import { botAirStrike, botMasteryPre, botSeaStrike } from '../../src/engine/bots
 import { keepTheWorldTheComputerRealmsPlanFrom } from '../../src/engine/bots/the-world-a-computer-realm-plans-from-kept-as-the-last-turn-ended.ts';
 import { playerView } from '../../src/engine/sight/what-each-realm-may-see-of-the-world.ts';
 import { upgradeGameState } from '../../src/engine/saves/upgrade-a-saved-game-and-check-it.ts';
+import { aCopyMadeThroughJson } from '../../src/engine/rules-on-plain-values/a-copy-made-through-json-and-typed-as-its-original.ts';
 import { THE_STATES_TWO_REALMS_STAND_IN } from '../../src/content/the-relations-between-two-realms-the-three-states-a-pair-stands-in-and-the-treat-declaration.ts';
 import {
   THE_NEWEST_WEIGHTS_OF_THE_BOTS,
@@ -398,14 +399,18 @@ describe('a computer realm weighs a rival host it sees by the band its report na
     expect(theFeints[1], 'the same, Elite as Green').toBe(theFeints[0]);
   });
 
-  // B-17ce (R-043): races count only where the report shows them
-  test("a rival realm's race weighs nothing: its garrison in sight defends alike whatever race its realm is", () => {
-    const theDefences = (['Human', 'Orcish', 'Elven', 'Dwarven'] as const).map((itsRace) => {
-      const { G, X } = aRivalHostInSight('Green', {
+  // B-17ce (R-043): races count only where the report shows them. Each case stages its world once, before it, and
+  // weighs copies of it that differ only in the race (a new world for each race was too slow for CI's runner, #1020;
+  // and one world copied, never a second board, which KD-636 makes another world).
+  describe('the races, each weighed on copies of one staged world', () => {
+    let theGarrisonedProvince: ReturnType<typeof aRivalHostInSight> | undefined;
+    let theSpiedHost: ReturnType<typeof aRivalHostInSight> | undefined;
+    beforeAll(() => {
+      // realm 1 holds the middle, a province realm 0 has visited, with a garrison of three Human companies
+      theGarrisonedProvince = aRivalHostInSight('Green', {
         holder: 1,
         visited: true,
         more: (b) => {
-          b.must(b.G.players[1], 'realm 1')['race'] = itsRace;
           b.X.garrisonArmies = [0, 1, 2].map((k) => ({
             type: 'Men-at-Arms',
             quality: 'Average',
@@ -414,24 +419,51 @@ describe('a computer realm weighs a rival host it sees by the band its report na
           }));
         },
       });
-      return botTargetDefence(G, 0, X);
+      // the rival's host in a province realm 0's spies saw: his companies (Human) made out
+      theSpiedHost = aRivalHostInSight('Average', { provinceSpied: true });
     });
-    expect(theDefences[0], 'a defence').toBeGreaterThan(0);
-    expect(theDefences, "alike, whatever its realm's race").toEqual(theDefences.map(() => theDefences[0]));
-  });
+    /** A copy of a staged world, changed by `change` (handed the rival's id and the middle's) before the world is kept
+     *  as the last turn ended. */
+    const aCopyOf = (
+      staged: ReturnType<typeof aRivalHostInSight> | undefined,
+      change: (G: GameState, hisId: number, theMiddle: number) => void,
+    ) => {
+      if (!staged) throw new Error('could not stage the world');
+      const G = aCopyMadeThroughJson(staged.G);
+      change(G, staged.him.id, staged.X.id);
+      upgradeGameState(G);
+      keepTheWorldTheComputerRealmsPlanFrom(G, playerView);
+      const him = staged.b.must(
+        G.characters.find((c) => c.id === staged.him.id),
+        'the rival',
+      );
+      const X = staged.b.must(G.world.provinces[staged.X.id], 'the middle province');
+      return { G, him, X };
+    };
 
-  test("a rival hero's race counts only as its record of the heroes it has met names it", () => {
-    const hisForce = (hisRace: string, itsRecordNamesHim: boolean) => {
-      const { G, him, X } = aRivalHostInSight('Average', {
-        provinceSpied: true, // his companies (Human) made out
-        more: (b) => {
-          const rival = b.must(
-            b.G.characters.find((c) => c.player === 1),
-            'the rival',
-          );
-          rival['race'] = hisRace;
-          if (itsRecordNamesHim)
-            b.must(b.G.players[0], 'realm 0')['seenCharIntel'] = {
+    test("a rival realm's race weighs nothing: its garrison in sight defends alike whatever race its realm is", () => {
+      const theDefences = (['Human', 'Orcish', 'Elven', 'Dwarven'] as const).map((itsRace) => {
+        const { G, X } = aCopyOf(theGarrisonedProvince, (world) => {
+          const rival = world.players[1];
+          if (rival) rival.race = itsRace;
+        });
+        return botTargetDefence(G, 0, X);
+      });
+      expect(theDefences[0], 'a defence').toBeGreaterThan(0);
+      expect(theDefences, "alike, whatever its realm's race").toEqual(theDefences.map(() => theDefences[0]));
+    });
+
+    test("a rival hero's race counts only as its record of the heroes it has met names it", () => {
+      /** His host's strength as realm 0 weighs it, he of `hisRace`: handed the companies its report shows (no race), or
+       *  `handedHisCompanies`, his own as the world holds them (Human), as a caller may hand a host's companies. */
+      const hisForce = (hisRace: string, itsRecordNamesHim: boolean, handedHisCompanies = false) => {
+        const { G, him, X } = aCopyOf(theSpiedHost, (world, hisId, theMiddle) => {
+          const rival = world.characters.find((c) => c.id === hisId);
+          if (!rival) throw new Error('no rival');
+          rival.race = hisRace;
+          const me = world.players[0];
+          if (itsRecordNamesHim && me)
+            me.seenCharIntel = {
               [String(rival.id)]: {
                 id: rival.id,
                 name: rival.name,
@@ -441,19 +473,28 @@ describe('a computer realm weighs a rival host it sees by the band its report na
                 player: 1,
                 isWandering: false,
                 lastSeenTurn: 11,
-                lastLocId: b.X.id,
-                lastLocName: b.X.name,
+                lastLocId: theMiddle,
+                lastLocName: world.world.provinces[theMiddle]?.name ?? '',
               },
             };
-        },
-      });
-      return botBattleForce(G, him, theCompaniesOfAHostAsTheRealmSeesThem(G, 0, him), X.terrain, { viewerPi: 0 });
-    };
-    expect(hisForce('Orcish', false), 'never met: no race, a Human or an Orc alike').toBe(hisForce('Human', false));
-    // his companies, made out by its spies, show no race in its report, so his own race finds no kin among them
-    expect(hisForce('Orcish', true), 'met: an Orc or a Human alike, his companies of no race it knows').toBe(
-      hisForce('Human', true),
-    );
+        });
+        const theCompanies = handedHisCompanies ? him.armies : theCompaniesOfAHostAsTheRealmSeesThem(G, 0, him);
+        return botBattleForce(G, him, theCompanies, X.terrain, { viewerPi: 0 });
+      };
+      expect(hisForce('Orcish', false), 'never met: no race, a Human or an Orc alike').toBe(hisForce('Human', false));
+      // his companies, made out by its spies, show no race in its report, so his own race finds no kin among them
+      expect(hisForce('Orcish', true), 'met: an Orc or a Human alike, his companies of no race it knows').toBe(
+        hisForce('Human', true),
+      );
+      // handed his Human companies: his race counts as its record of the heroes it has met names it, and only so
+      expect(hisForce('Orcish', false, true), 'never met, his Human companies: an Orc or a Human alike').toBe(
+        hisForce('Human', false, true),
+      );
+      expect(
+        hisForce('Orcish', true, true),
+        'met, his Human companies: an Orc leads them otherwise than a Human',
+      ).not.toBe(hisForce('Human', true, true));
+    });
   });
 
   test("a rival hero's own alignment counts only as its record of the heroes it has met names it: an Evil leader's trolls", () => {
