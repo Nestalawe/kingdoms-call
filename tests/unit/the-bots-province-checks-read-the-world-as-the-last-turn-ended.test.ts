@@ -1,5 +1,6 @@
 // The bots' checks of a province read the realm's view of the world as the last turn ended (B-17bi, R-043): the land,
-// holder, wealth and levies of a province it sees (and the holder its guess at a visited province's defence weighs),
+// holder, wealth and levies of a province it sees (and the holder its guess at a visited province's defence weighs,
+// and a visited rival province's garrison as its order forms list it: B-17cd),
 // the provinces it remembers, the features its map shows (those it discovered or its exploring revealed, and the ritual sites of its own land:
 // B-17cd; the court's count of lairs and the lair a hero raids take those its exploring revealed too) and the graves
 // it knows of come from the copy
@@ -18,6 +19,7 @@
 import { describe, expect, test } from 'vitest';
 import { aBotBoard } from '../lib/the-middle-of-a-bot-world-on-the-engines-modules.ts';
 import {
+  BOT_DEF_BONUS,
   botBattleForce,
   botBelief,
   botGuessDefence,
@@ -211,9 +213,42 @@ describe("the bots' province checks read the world as the last turn ended", () =
     keepTheWorldTheComputerRealmsPlanFrom(G, playerView);
     const before = botGuessDefence(G, 0, G.world.provinces[farOff.id]);
     b.own(farOff, null); // after the last turn ended: unheld, with its seven defenders, but not in the realm's view
-    expect(botGuessDefence(G, 0, G.world.provinces[farOff.id]), 'the guess, from the wealth band still').toBe(before);
+    expect(
+      botGuessDefence(G, 0, G.world.provinces[farOff.id]),
+      'the guess, as its view gives it still (a rival’s garrison, B-17cd)',
+    ).toBe(before);
     farOff.neutralDefenders = [];
     expect(botGuessDefence(G, 0, G.world.provinces[farOff.id]), 'the guess, which counts no defenders').toBe(before);
+  });
+
+  test("a rival's province it has visited: its garrison as its order forms list it, not a guess from its wealth (B-17cd)", () => {
+    const { b, G, farOff, outer } = stage();
+    const aCompany = (k: number) => ({
+      type: 'Men-at-Arms',
+      quality: 'Veteran',
+      race: 'Human',
+      unitName: `Harrowgate Guard ${String(k)}`,
+    });
+    for (const p of [farOff, outer]) {
+      p['visitedBy'] = [0];
+      p.tax = 9; // rich: the band would guess three or four companies
+      b.own(p, 1);
+    }
+    farOff.garrisonArmies = [aCompany(1), aCompany(2)];
+    outer.garrisonArmies = [];
+    keepTheWorldTheComputerRealmsPlanFrom(G, playerView);
+    const garrisoned = b.must(G.world.provinces[farOff.id], 'the garrisoned province');
+    const theTwo = [aCompany(1), aCompany(2)].map(({ type, quality, race }) => ({ type, quality, race }));
+    const asWeighed =
+      botBattleForce(G, null, theTwo, garrisoned.terrain, {
+        defending: true,
+        ownerPi: 1,
+        theOwnerOfTheProvinceItDefends: 1,
+        viewerPi: 0,
+      }) * BOT_DEF_BONUS;
+    garrisoned.garrisonArmies = []; // after the last turn ended: marched off, but not in the realm's view
+    expect(botGuessDefence(G, 0, garrisoned), 'the two companies its view lists').toBe(asWeighed);
+    expect(botGuessDefence(G, 0, G.world.provinces[outer.id]), 'an empty garrison: none to weigh').toBe(0);
   });
 
   test("a visited province's guard: its own defenders, not an armed wanderer standing there (B-17bx)", () => {

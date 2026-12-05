@@ -54,6 +54,7 @@ import type { Character, GameState, Province, ProvinceFeature } from '../../sche
 import type { TheWeightsOfABotVersion } from '../../schemas/the-weights-of-a-bot-version-each-kind-of-result-and-the-names-of-its-weights.ts';
 import type { ArmyInABattle } from '../army-tables.ts';
 import type { AUnitAnEstimateWeighs } from '../battle/lines.ts';
+import type { ArmyAsSeen } from '../sight/what-each-realm-may-see-of-the-world.ts';
 import { theAlignmentARealmReadsAs } from '../rules-on-plain-values/the-alignment-a-realm-reads-as-its-own-or-the-one-a-realm-of-none-reads-as.ts';
 import { THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY } from './the-bots-valuation-of-each-alignment-ability-keyed-by-the-ability.ts';
 
@@ -921,6 +922,11 @@ export function botBelievedOwner(G: GameState, pi: number, prov: Province | null
   const b = botBelief(G, pi, prov);
   return b ? b.owner : undefined;
 }
+/** A company of a garrison as the realm's view lists it (its type, quality, race and whether it is of the risen dead,
+ *  as its order forms give them), as the estimates weigh a unit; none where the view gives no type. */
+function aCompanyAsTheEstimatesWeighIt(a: ArmyAsSeen): AUnitAnEstimateWeighs[] {
+  return a.type ? [{ type: a.type, quality: a.quality, race: a.race, _isSkeletal: a._isSkeletal ?? undefined }] : [];
+}
 // A GUESS at a province's defending strength when the realm cannot see into it. Neutral land is
 // read off the wealth band the map shows everyone (the same Rich 3-4 / Prosperous 2-3 / Poor 1-2
 // spread the world generator uses); a rival's province is guessed from its tax, because a wealthy
@@ -940,6 +946,19 @@ export function botGuessDefence(G: GameState, pi: number, prov: Province | null 
   const holderNow = prov && I.visited.has(prov.id) ? theProvinceAsTheRealmSeesItNow(G, pi, prov).owner : undefined;
   if (prov && I.visited.has(prov.id) && (holderNow == null || holderNow === b.owner)) {
     if (b.owner == null) return botTheGuardsTheReportCounts(G, pi, prov) * AVG_UNIT * BOT_DEF_BONUS;
+    // A rival's province it has visited: its order forms list the companies garrisoned there, so they are weighed as a
+    // garrison in sight is, not guessed from the wealth band (B-17cd, R-043). The rival's heroes there it doesn't see.
+    // Where no turn kept the world, the guess below, as before.
+    const garrison = b.owner !== pi ? theProvinceInTheRealmsView(G, pi, prov.id)?.garrison : undefined;
+    if (garrison)
+      return (
+        botBattleForce(G, null, garrison.flatMap(aCompanyAsTheEstimatesWeighIt), b.terrain, {
+          defending: true,
+          ownerPi: b.owner,
+          theOwnerOfTheProvinceItDefends: b.owner,
+          viewerPi: pi,
+        }) * BOT_DEF_BONUS
+      );
   }
   // Otherwise: the wealth band, which is public on the map to anyone who can see the hex at all
   // (Rich 3-4 / Prosperous 2-3 / Poor 1-2 defenders is how the world was stocked). A rival's own

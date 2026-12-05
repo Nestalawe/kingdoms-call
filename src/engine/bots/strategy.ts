@@ -988,8 +988,8 @@ export function botHireOrder(G: GameState, pi: number, c: Character, L: ABotReal
 // ── The war pass's judgments (bots/war.ts): a province's defence, what is worth holding, the enemies in sight ──
 // Defending strength of an ENEMY PLAYER's province (Phase 4): the owner's characters standing there
 // (their armies) plus any standing garrison. An undefended enemy province reads 0 → walked in freely.
-// `viewerPi` is the realm doing the looking. Without sight of the province it gets the wealth-band
-// guess, never the true garrison.
+// `viewerPi` is the realm doing the looking. Without sight of the province it gets botGuessDefence: the garrison its
+// order forms list where it has visited the province (B-17cd), else the wealth-band guess.
 export function botEnemyDefence(
   G: GameState,
   prov: Province | null | undefined,
