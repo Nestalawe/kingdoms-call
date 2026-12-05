@@ -730,8 +730,9 @@ export function runBotPhaseOne(G: GameState, botIdxSet: ReadonlySet<number> | nu
       .forEach((g) => {
         attacksOf(g).forEach(({ N }) => {
           if (N.terrain === 'sea' || theFloodOn(N) || pins.has(N.id)) return;
-          // another's holding stays on the saved game (B-17cb)
-          const enemyThere = (N.owner != null && N.owner !== pi) || botEnemyHostsIn(G, pi, N).length;
+          // another's holding as its map shows the holder, seen now or as last seen (B-17cb)
+          const holder = botTheHolderAsItsMapShows(G, pi, N);
+          const enemyThere = (holder != null && holder !== pi) || botEnemyHostsIn(G, pi, N).length;
           if (!enemyThere) return;
           const softeners: readonly (readonly ['illusory' | 'necromancy', string])[] = [
             ['illusory', theNameOfTheSpell('illusory-terrain')],

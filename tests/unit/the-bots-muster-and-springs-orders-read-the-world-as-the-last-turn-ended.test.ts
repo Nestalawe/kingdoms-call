@@ -1,7 +1,8 @@
 // The muster and Spring's orders ask which land a computer realm holds from its view of the world as the last turn ended
 // (B-17bn, R-043): the hosts a Flood could pin (botPins), the muster's weighing of a garrison where a host stands, the
 // safe step a hero falls back to (botSafeStep; an ally's province there as its map shows the holder, B-17cb), the levy a hero leaving raises into its garrison (botGarrisonLevy) and
-// how short an own province is of defenders (botDefenceNeed). Each case keeps the world as the
+// how short an own province is of defenders (botDefenceNeed); and a general's attack target softened in Spring where
+// its map shows another holding it (B-17cb). Each case keeps the world as the
 // turn does, then changes the world as it stands, and asks again: an answer that follows the change is a read still on
 // the saved game.
 // Level 1 (unit): each helper called directly on the engine's modules, on the middle of a bot world
@@ -72,6 +73,31 @@ describe("the muster's and Spring's checks of a computer realm's own land read t
     b.own(b.must(G.world.provinces[theAllys.id], "the ally's province"), null);
     expect(botSafeStep(G, 0, b.must(G.world.provinces[b.X.id], 'the middle province'), null)?.N.id, 'the step').toBe(
       theAllys.id,
+    );
+  });
+
+  test("a caster softens a general's attack target held by another as its map shows the holder (B-17cb)", () => {
+    const { b } = stage();
+    const target = b.must(b.ring1[2], 'a province beside the middle');
+    b.own(target, 1);
+    const general = b.hero({ player: 0, at: b.X, troops: 2 });
+    const mage = b.hero({ player: 0, at: b.X, skills: { illusory: 1, melee: 1 } });
+    const G = keptThen(b);
+    Object.assign(G.turnOrders, {
+      [general.id]: [
+        { action: 'move', target: String(target.id), extra: '', desc: 'Attack ' + target.name },
+        null,
+        null,
+        null,
+        null,
+      ],
+      [mage.id]: [null, null, null, null, null],
+    });
+    // after the last turn ended: the target, held by realm 1 then, now held by no realm
+    b.own(b.must(G.world.provinces[target.id], 'the target'), null);
+    runBotPhaseOne(G, new Set([0]), 'order');
+    expect(JSON.stringify(G.turnOrders[mage.id] ?? []), 'Illusory Terrain over the target').toContain(
+      `"extra":"${String(target.id)}"`,
     );
   });
 
