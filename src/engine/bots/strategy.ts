@@ -1852,11 +1852,13 @@ export function botEnemyIntel(input: TheInputAComputerRealmPlansFrom) {
   return p?._botIntel ?? { generals: {}, heroes: {} };
 }
 export function botRumourFor(
-  G: GameState,
+  input: TheInputAComputerRealmPlansFrom,
   pi: number | null | undefined,
   c: Character,
   f: ProvinceFeature | null | undefined,
 ) {
+  // the saved game, for the reads still to fix: its own (B-17cg)
+  const G = input.theSavedGameForTheReadsStillToFix;
   const r = f?._rumourOdds?.[String(pi)]; // a realm of no index reads the odds under its key's words, as before
   if (r?.charId !== c.id) return null;
   if ((G.turn || 0) - r.turn > theReach.theTurnsALairsRumourOddsHoldForTheHeroWhoAskedIt) return null;

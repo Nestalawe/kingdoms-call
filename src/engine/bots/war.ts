@@ -47,7 +47,9 @@ import type { TheInputAComputerRealmPlansFrom } from './the-input-a-computer-rea
 
 // Its types (plan P1-10b44): each parameter typed as wide as the body's guards, so each guard stays.
 /** The world's characters, where the code tests the list for a gap. */
-function theCharactersOf(G: GameState): readonly (Character | null | undefined)[] {
+function theCharactersOf(input: TheInputAComputerRealmPlansFrom): readonly (Character | null | undefined)[] {
+  // the saved game, for the reads still to fix: its own (B-17ch)
+  const G = input.theSavedGameForTheReadsStillToFix;
   return asItsGuardReadsIt(G.characters) ?? [];
 }
 /** The world's provinces, where the code tests the list for a gap. */
@@ -63,10 +65,14 @@ function itsOwnHeroesAlive(input: TheInputAComputerRealmPlansFrom): readonly Cha
   const pi = input.seat;
   const view = theViewAComputerRealmPlansFrom(G, pi);
   if (view) return view.ownHeroes.filter((c) => c.alive);
-  return theCharactersOf(G).filter((c): c is Character => c != null && c.alive && c.player === pi);
+  return theCharactersOf(input).filter((c): c is Character => c != null && c.alive && c.player === pi);
 }
 /** The realms, where the code tests the list for a gap. */
-function theRealmsOf(G: GameState): readonly (GameState['players'][number] | null | undefined)[] {
+function theRealmsOf(
+  input: TheInputAComputerRealmPlansFrom,
+): readonly (GameState['players'][number] | null | undefined)[] {
+  // the saved game, for the reads still to fix: its own (B-17ch)
+  const G = input.theSavedGameForTheReadsStillToFix;
   return asItsGuardReadsIt(G.players) ?? [];
 }
 /** A hero a realm's intel has sighted, where the code tests his place for none. */
@@ -268,7 +274,7 @@ export function botRivalPower(input: TheInputAComputerRealmPlansFrom, j: number)
     if (r?.player === j && turn - r.turn <= thePowers.theMostTurnsAgoARivalsHeroCountsTowardsItsPower) seen.add(k);
   });
   // a rival host in sight, as the report shows it (B-17bv, R-043): the band's reckoning where it names only a band
-  theCharactersOf(G).forEach((e) => {
+  theCharactersOf(input).forEach((e) => {
     if (!(e?.alive && e.player === j) || seen.has(String(e.id)) || !botSeesChar(input, pi, e)) return;
     seen.add(String(e.id));
     const itsCompanies = theCompaniesOfAHostAsTheRealmSeesThem(input, pi, e);
@@ -301,7 +307,7 @@ export function botWarBook(
   // the saved game, for the reads still to fix: intel's (B-17cg), its own (B-17ch)
   const G = input.theSavedGameForTheReadsStillToFix;
   const pi = input.seat;
-  const p = theRealmsOf(G)[pi];
+  const p = theRealmsOf(input)[pi];
   if (!p) return {};
   const books = p._botWar ?? {};
   p._botWar = books;
@@ -384,7 +390,7 @@ export function botWarAssess(
   const pi = input.seat;
   opts = opts ?? {};
   const turn = G.turn || 0,
-    pls = theRealmsOf(G);
+    pls = theRealmsOf(input);
   const book = botWarBook(input, j),
     rel = botRelationRaw(G, pi, j);
   // 1 + 6: the two sides
@@ -446,7 +452,7 @@ export function botWarAssess(
       opp.push('capital unguarded');
   }
   // 5 + 8 + alignment: the bar
-  const king = theCharactersOf(G).find((c) => c?.alive && c.isKing && c.player === pi);
+  const king = theCharactersOf(input).find((c) => c?.alive && c.isKing && c.player === pi);
   const lean =
     (((pi * theBarAndPrize.theMixOfARealmsPlaceInItsFixedLeanTowardsWar +
       (pls[pi]?.name ?? '').length * theBarAndPrize.theMixOfTheLengthOfARealmsNameInItsFixedLeanTowardsWar) %
@@ -538,7 +544,7 @@ export function botPlanAssaults(
       let remaining = 0;
       (asItsGuardReadsIt(P.characters) ?? []).forEach((id) => {
         if (id === c.id) return;
-        const f = theCharactersOf(G).find((x) => x?.id === id);
+        const f = theCharactersOf(input).find((x) => x?.id === id);
         if (f?.alive && f.player === pi) remaining += botForceStrength(f.armies);
       });
       (asItsGuardReadsIt(P.garrisonArmies) ?? []).forEach((a) => {

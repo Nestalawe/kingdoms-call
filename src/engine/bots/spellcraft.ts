@@ -983,12 +983,10 @@ export function botCanBeatGuardian(
   pi: number | null | undefined,
   f: ProvinceFeature,
 ) {
-  // the saved game, for the reads still to fix: strategy's (B-17cg), its own (B-17ci)
-  const G = input.theSavedGameForTheReadsStillToFix;
   if (!m) return true; // no guardian: trivially clearable
   // Sept 2026 (Toby): a lair is entered on a bought rumour rating the hero in a high enough band (a weight), never on
   // a skill heuristic alone.
-  const r = botRumourFor(G, pi, c, f);
+  const r = botRumourFor(input, pi, c, f);
   return Number(r?.band) >= theGuardians.theRumourBandFromWhichAHeroIsTakenToBeatAGuardianOnARumour;
 }
 export function botBeatableLair(input: TheInputAComputerRealmPlansFrom, c: Character) {

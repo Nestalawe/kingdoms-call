@@ -163,7 +163,10 @@ describe('the bots read the rating back by the same rule', () => {
   const theRumourFor = (heard: ReturnType<typeof aHunter>, now: ReturnType<typeof aHunter>) => {
     const den = aDen(heard);
     return withTheLairRatingWeightsChanged(
-      () => botRumourFor(aWorld(now, den), 0, now, den) as { band: number } | null,
+      () =>
+        botRumourFor(theInputAComputerRealmPlansFrom(aWorld(now, den) as unknown as GameState, 0), 0, now, den) as {
+          band: number;
+        } | null,
     );
   };
 

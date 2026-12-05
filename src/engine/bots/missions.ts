@@ -1073,7 +1073,7 @@ export function botLairCandidates(input: TheInputAComputerRealmPlansFrom, c: Cha
         grade: grades[grade] ?? 0,
         price: (costs[grade] ?? 0) || 1,
         d,
-        rumour: f.monster ? botRumourFor(G, pi, c, f) : { band: 101 },
+        rumour: f.monster ? botRumourFor(input, pi, c, f) : { band: 101 },
       });
     });
   });
