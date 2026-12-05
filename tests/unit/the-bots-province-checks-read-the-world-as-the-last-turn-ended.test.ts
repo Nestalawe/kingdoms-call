@@ -238,6 +238,9 @@ describe("the bots' province checks read the world as the last turn ended", () =
     }
     farOff.garrisonArmies = [aCompany(1), aCompany(2)];
     outer.garrisonArmies = [];
+    // a Good holder: its garrison defends its own land the stronger (Righteous Defence), as a garrison weighed for
+    // another holder would not
+    b.must(G.players[1], 'realm 1').alignment = 'Good';
     keepTheWorldTheComputerRealmsPlanFrom(G, playerView);
     const garrisoned = b.must(G.world.provinces[farOff.id], 'the garrisoned province');
     const theTwo = [aCompany(1), aCompany(2)].map(({ type, quality, race }) => ({ type, quality, race }));
@@ -382,8 +385,8 @@ describe("the bots' province checks read the world as the last turn ended", () =
       'its land, wealth and levies now; its holder as last seen',
     ).toEqual({ terrain: 'hills', tax: 6, armyTypes: ['Archers'], owner: 1 });
     expect(botMapAsKnown(G, 0)[outer.id], 'its map').toEqual({ terrain: 'hills', owner: 1 });
-    expect(botMapAsKnown(G, 0)[neverSeen.id], 'one never seen before: its land, no holder').toEqual({
-      terrain: 'forest',
+    expect(botMapAsKnown(G, 0)[neverSeen.id], "one never seen before: a blank, as the player's map draws it").toEqual({
+      terrain: null,
       owner: undefined,
     });
     expect(botBelief(G, 0, G.world.provinces[neverSeen.id]), 'one never seen before: nothing to reason on').toBeNull();

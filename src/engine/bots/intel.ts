@@ -849,8 +849,8 @@ export function botBelief(G: GameState, pi: number, prov: Province | null | unde
 // only a hero of its, the report draws it from memory, the same unless its holder changed after the last snapshot);
 // the snapshot its memory keeps where it remembers it; a province it has visited, live (its order forms give the land,
 // and the view gives its holder: B-17cd), and where no turn kept the world, live only where it keeps no snapshot; a
-// province beside land it holds or has visited, its land as its order forms give it and its holder as last seen, if
-// ever (B-17cd). Never seen: `terrain` null and `owner` undefined, a blank
+// province it remembers beside land it holds or has visited, its land as its order forms give it and its holder as
+// last seen (B-17cd). Never seen: `terrain` null and `owner` undefined, a blank
 // the routes don't cross. Built once a realm a turn, as botIntel is.
 // The land is the true one: Illusory Terrain fools only the map's "now" tiers today (R-141; the bots follow in P1-23i).
 export interface AProvinceOnTheRealmsMap {
@@ -880,10 +880,11 @@ export function botMapAsKnown(G: GameState, pi: number): readonly (AProvinceOnTh
     if (I.sight.has(p.id) || I.border.has(p.id) || (I.visited.has(p.id) && (!m || theWorldWasKept))) {
       const now = theProvinceAsTheRealmSeesItNow(G, pi, p);
       map[p.id] = { terrain: now.terrain, owner: now.owner };
-    } else if (itsOrderFormsGiveTheLandBeside(G, pi, p.id)) {
-      // beside land it holds or has visited: its land as its order forms give it, its holder as last seen, if ever
-      // (B-17cd)
-      map[p.id] = { terrain: theProvinceAsTheRealmSeesItNow(G, pi, p).terrain, owner: m?.owner };
+    } else if (m && itsOrderFormsGiveTheLandBeside(G, pi, p.id)) {
+      // remembered, and beside land it holds or has visited: its land as its order forms give it, its holder as last
+      // seen (B-17cd). One it never saw stays a blank, as the player's map draws an unknown hex: its order forms give
+      // the land but no holder, and the map's readers take a holder of none for land no realm holds.
+      map[p.id] = { terrain: theProvinceAsTheRealmSeesItNow(G, pi, p).terrain, owner: m.owner };
     } else map[p.id] = m ? { terrain: m.terrain, owner: m.owner } : { terrain: null, owner: undefined };
   }
   per.by[pi] = map;
