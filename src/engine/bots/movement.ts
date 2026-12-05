@@ -287,7 +287,7 @@ export function runBotMovement(
   eachComputerRealmPlansFromItsInputInItsSeat(theInputs, (input, pi) => {
     if (botConceded(G, pi)) return; // a conceded realm only ever Defends
     const T = botTuning(G, pi); // per-realm overlays (alignment / race)
-    botSetDuelStances(G, pi, hooks.duelSim); // Sept 2026 (Toby): duel by judgement, not temper
+    botSetDuelStances(input, hooks.duelSim); // Sept 2026 (Toby): duel by judgement, not temper
     botNoteLand(input); // expansion-pressure bookkeeping (once per turn)
     const L = botLedger(input),
       roles = botRoles(G, pi);
@@ -385,11 +385,11 @@ export function runBotMovement(
       }
       // Sept 2026 (review R2): the alignment's signature order, where it applies here and now.
       {
-        const sig = botSignaturePre(G, pi, c, P, L);
+        const sig = botSignaturePre(input, c, P, L);
         if (sig) pre.push(sig);
       }
       {
-        const ip = botItemPre(G, pi, c, roles);
+        const ip = botItemPre(input, c, roles);
         if (ip && pre.length < thePreparations.theOrdersAHeroHasPlannedBelowWhichAnItemOrderIsAdded) pre.push(ip);
       } // Sept 2026 (review R3): kit
       // ── INFILTRATOR: a Necromancy / Elemental caster who is not running a
@@ -402,8 +402,7 @@ export function runBotMovement(
         const _infSchool = !armed || botOnlySkeletal(c) ? botInfiltrateSchool(c) : null;
         if (_infSchool) {
           const _inf = botInfiltrateOrders(
-            G,
-            pi,
+            input,
             c,
             pre,
             _infSchool,
@@ -619,7 +618,7 @@ export function runBotMovement(
         // ── A LEADERLESS HOST (2026-09-26, Toby): a fallen commander's army garrisoned nearby is taken up by the
         // nearest free hero before anything else he might do this year. ──
         if (!c.isKing && !isLeader && !roles.defenders.includes(c.id)) {
-          const oh = botOrphanHostOrders(G, pi, c, pre);
+          const oh = botOrphanHostOrders(input, c, pre);
           if (oh) {
             theTurnsOrders(G)[c.id] = oh;
             assigned.add(c.id);
@@ -630,7 +629,7 @@ export function runBotMovement(
         // that is where each raises his column (2026-09-26, Toby items 6 / 8). ──
         if (c._botRole === 'admiral' || c._botRole === 'skygeneral') {
           const grounds = c._botRole === 'admiral' ? botCoastalPorts(G, pi) : botFlyerPorts(G, pi);
-          const g = botNearestOf(G, pi, c, grounds, true);
+          const g = botNearestOf(input, c, grounds, true);
           if (g && g.d > 0) {
             const path = botPathDirs(G, pi, P, g.X.id, maxHops, true);
             if (path?.length) {
@@ -1106,7 +1105,7 @@ export function runBotMovement(
       // ── ADMIRAL without hulls (2026-09-26, Toby item 6): a fleet is raised at a port, so an admiral leading a
       // land column elsewhere marches to the nearest port first (his muster order there buys the hulls). ──
       if (c._botRole === 'admiral' && !theUnitsWithGapsOf(c).some((a) => a != null && BOT_CARRIER_TYPES.has(a.type))) {
-        const g = botNearestOf(G, pi, c, botCoastalPorts(G, pi), false);
+        const g = botNearestOf(input, c, botCoastalPorts(G, pi), false);
         if (g && g.d > 0) {
           const path = botPathDirs(G, pi, P, g.X.id, maxHops, false);
           if (path?.length) {
@@ -1146,8 +1145,7 @@ export function runBotMovement(
       if (c._botRole === 'skygeneral') {
         if (getFlyCapability(c.armies)) {
           const as = botAirStrike(
-            G,
-            pi,
+            input,
             c,
             P,
             myStr,
@@ -1174,7 +1172,7 @@ export function runBotMovement(
             return;
           }
         } else {
-          const g = botNearestOf(G, pi, c, botFlyerPorts(G, pi), false);
+          const g = botNearestOf(input, c, botFlyerPorts(G, pi), false);
           if (g && g.d > 0) {
             const path = botPathDirs(G, pi, P, g.X.id, maxHops, false);
             if (path?.length) {
@@ -1220,7 +1218,7 @@ export function runBotMovement(
       // Before this he fell through to the land general's target, left his hulls in the garrison to march
       // (shedFleet), then walked back to a port to buy new ones — a loop in which the fleet never sailed. ──
       if (c._botRole === 'admiral' && theUnitsWithGapsOf(c).some((a) => a != null && BOT_CARRIER_TYPES.has(a.type))) {
-        const ss = seaHops > 0 ? botSeaStrike(G, pi, c, P, myStr, T, seaHops) : null;
+        const ss = seaHops > 0 ? botSeaStrike(input, c, P, myStr, T, seaHops) : null;
         if (ss?.moves.length) {
           const mo = botMasteryPre(G, pi, c, P, { fightAhead: ss.terrain !== 'sea', fromSea: true });
           const pre2 =
@@ -1270,7 +1268,7 @@ export function runBotMovement(
           pre.length <= thePreparations.theMostOrdersAHeroHasPlannedForHisPreparationsForAFightToBegin
         ) {
           // 2026-09-26 (idea 1): every planned fight, from a small host
-          const rite = botRitePre(G, pi, c, P, L, true);
+          const rite = botRitePre(input, c, P, L, true);
           if (rite) pre.push(rite); // Pagan: the Wild Hunt / a Blood Offering before the clash
           {
             const mo = botMasteryPre(G, pi, c, P, { fightAhead: true });
@@ -1408,7 +1406,7 @@ export function runBotMovement(
       {
         const ss =
           c._botRole === 'admiral' || botSeaCap(c.armies, c) !== 'land'
-            ? botSeaStrike(G, pi, c, P, myStr, T, Math.max(maxHops, seaHops))
+            ? botSeaStrike(input, c, P, myStr, T, Math.max(maxHops, seaHops))
             : null;
         if (ss?.moves.length) {
           const mo = botMasteryPre(G, pi, c, P, { fightAhead: ss.terrain !== 'sea', fromSea: true });
@@ -1422,7 +1420,7 @@ export function runBotMovement(
       }
       // A Divine king with holy ground still to claim walks to the richest consecratable province (review §2).
       if (c.isKing && maxHops >= 1) {
-        const ct = botConsecrateTarget(G, pi, c, maxHops - 1);
+        const ct = botConsecrateTarget(input, c, maxHops - 1);
         if (ct && ct.d > 0) {
           const path = botPathDirs(G, pi, P, ct.X.id, maxHops - 1, false) ?? [];
           if (path.length === ct.d) {
@@ -1514,6 +1512,6 @@ export function runBotMovement(
       // At the edge with nothing winnable: hold, watch and drill (muster orders still apply).
       theTurnsOrders(G)[c.id] = botFillOrders(G, pi, c, pre, []);
     });
-    botRunSlayerSchool(G, pi, roles); // 2026-09-28 (Toby): mentors for the slayer, in their spare phases
+    botRunSlayerSchool(input, roles); // 2026-09-28 (Toby): mentors for the slayer, in their spare phases
   });
 }

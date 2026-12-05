@@ -38,6 +38,7 @@ import {
 } from '../../src/engine/bots/the-weights-each-bot-realms-seat-plays-read-live-the-newest-when-no-seat-is-set.ts';
 import type { GameState } from '../../src/schemas/saved-game-state.ts';
 import { theInputsOfTheComputerRealms } from '../../src/engine/bots/the-input-a-computer-realm-plans-from-its-view-its-realm-its-heroes-and-its-door.ts';
+import { theInputAComputerRealmPlansFrom } from '../../src/engine/bots/the-input-a-computer-realm-plans-from-its-view-its-realm-its-heroes-and-its-door.ts';
 
 const SEED = Number(process.env['KC_SEED']) >>> 0 || 1;
 const A_COMPANY_IT_CANNOT_MAKE_OUT = 'a company the realm has not made out';
@@ -571,7 +572,14 @@ describe('a computer realm weighs a rival host it sees by the band its report na
       'the fleet',
     );
     const weights = { kingAttackMargin: 1.2, heroAttackMargin: 1.2, taxScoreWeight: 2, rivalBias: 1 };
-    const strike = botSeaStrike(G, 0, c, b.must(G.world.provinces[b.X.id], 'the middle'), 1000, weights, 3);
+    const strike = botSeaStrike(
+      theInputAComputerRealmPlansFrom(G, 0),
+      c,
+      b.must(G.world.provinces[b.X.id], 'the middle'),
+      1000,
+      weights,
+      3,
+    );
     expect(strike?.N.id, 'the sea open as the last turn ended').toBe(openThen.id);
   });
 
@@ -603,7 +611,14 @@ describe('a computer realm weighs a rival host it sees by the band its report na
       'the fleet',
     );
     const weights = { kingAttackMargin: 1.2, heroAttackMargin: 1.2, taxScoreWeight: 2, rivalBias: 1 };
-    const strike = botSeaStrike(G, 0, c, b.must(G.world.provinces[b.X.id], 'the middle'), 1000, weights, 3);
+    const strike = botSeaStrike(
+      theInputAComputerRealmPlansFrom(G, 0),
+      c,
+      b.must(G.world.provinces[b.X.id], 'the middle'),
+      1000,
+      weights,
+      3,
+    );
     expect(strike?.N.id, 'the sea richer as the last turn ended').toBe(richThen.id);
   });
 
@@ -641,7 +656,14 @@ describe('a computer realm weighs a rival host it sees by the band its report na
       'the fleet',
     );
     const weights = { kingAttackMargin: 1.2, heroAttackMargin: 1.2, taxScoreWeight: 2, rivalBias: 1 };
-    const strike = botSeaStrike(G, 0, c, b.must(G.world.provinces[b.X.id], 'the middle'), 1000, weights, 3);
+    const strike = botSeaStrike(
+      theInputAComputerRealmPlansFrom(G, 0),
+      c,
+      b.must(G.world.provinces[b.X.id], 'the middle'),
+      1000,
+      weights,
+      3,
+    );
     expect(strike?.N.id, 'the coast richer as the last turn ended').toBe(richThen.id);
   });
 
@@ -677,7 +699,14 @@ describe('a computer realm weighs a rival host it sees by the band its report na
       'the column',
     );
     const weights = { kingAttackMargin: 1.2, heroAttackMargin: 1.2, taxScoreWeight: 2, rivalBias: 1 };
-    const strike = botAirStrike(G, 0, c, b.must(G.world.provinces[b.X.id], 'the middle'), 1000, weights, 3);
+    const strike = botAirStrike(
+      theInputAComputerRealmPlansFrom(G, 0),
+      c,
+      b.must(G.world.provinces[b.X.id], 'the middle'),
+      1000,
+      weights,
+      3,
+    );
     expect(strike?.N.id, 'the land richer as the last turn ended').toBe(richThen.id);
   });
 

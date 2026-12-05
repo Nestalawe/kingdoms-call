@@ -29,6 +29,7 @@ import { botSeaStrike, botSignaturePre } from '../../src/engine/bots/missions.ts
 import { botScoutTarget } from '../../src/engine/bots/specialists.ts';
 import { botRecruitableTypes } from '../../src/engine/bots/strategy.ts';
 import type { GameState } from '../../src/schemas/saved-game-state.ts';
+import { theInputAComputerRealmPlansFrom } from '../../src/engine/bots/the-input-a-computer-realm-plans-from-its-view-its-realm-its-heroes-and-its-door.ts';
 
 /** The races a realm, a unit or a commander may hold: the four peoples', none, the wild's, a beast's class and a word
  *  of no race. */
@@ -208,8 +209,7 @@ describe("botSignaturePre: no Call to Arms in a province of the wild's race", ()
       };
       // `as`: a world made of the few fields the signature order reads, as it reads them
       const order = botSignaturePre(
-        G as unknown as GameState,
-        0,
+        theInputAComputerRealmPlansFrom(G as unknown as GameState, 0),
         king as unknown as GameState['characters'][number],
         G.world.provinces[0] as unknown as GameState['world']['provinces'][number],
         { budget: 50, upkeep: 0, upkeepCap: 40, income: 0, warFooting: false, recruitedByProv: {} },
@@ -264,8 +264,7 @@ describe("botSeaStrike: a sea's kind, by the poor seas' race tags and the wild's
       // `as`: a world made of the few fields the strike reads, as it reads them
       const T = botTuning(G as unknown as GameState, 0);
       const strike = botSeaStrike(
-        G as unknown as GameState,
-        0,
+        theInputAComputerRealmPlansFrom(G as unknown as GameState, 0),
         admiral as unknown as GameState['characters'][number],
         G.world.provinces[0] as unknown as GameState['world']['provinces'][number],
         100,

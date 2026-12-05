@@ -108,7 +108,10 @@ import { asItsGuardReadsIt } from '../rules-on-plain-values/a-guarded-value-read
 import type { TurnContext } from '../turn/context.ts';
 import type { PhaseOrder } from '../../schemas/orders-a-realm-submits.ts';
 import type { Army, Character, GameState, Item, Province, ProvinceFeature } from '../../schemas/saved-game-state.ts';
-import type { TheInputsOfTheComputerRealmsBySeat } from './the-input-a-computer-realm-plans-from-its-view-its-realm-its-heroes-and-its-door.ts';
+import type {
+  TheInputAComputerRealmPlansFrom,
+  TheInputsOfTheComputerRealmsBySeat,
+} from './the-input-a-computer-realm-plans-from-its-view-its-realm-its-heroes-and-its-door.ts';
 import type { ABotRealmsLedger, ABotRealmsRoles, ABotRealmsSpending } from './intel.ts';
 import { aPaddingOrder } from './the-bots-record-of-their-choices-per-realm-per-turn-kept-outside-the-save.ts';
 import {
@@ -397,13 +400,15 @@ export function botInfiltrateTarget(G: GameState, pi: number, c: Character, scho
 }
 // Build the full 5-phase infiltration order list, or null if it will not fit. `pre` is consumed.
 export function botInfiltrateOrders(
-  G: GameState,
-  pi: number,
+  input: TheInputAComputerRealmPlansFrom,
   c: Character,
   pre: readonly AnOrderAsThePassesReadIt[],
   school: string | null,
   range: number,
 ) {
+  // the saved game, for the reads still to fix: spellcraft's (B-17ci), its own (B-17cj)
+  const G = input.theSavedGameForTheReadsStillToFix;
+  const pi = input.seat;
   const P = G.world.provinces[c.location];
   if (!P) return null;
   const tgt = botInfiltrateTarget(G, pi, c, school, range);
@@ -452,7 +457,10 @@ export function botConsecrateOK(G: GameState, pi: number, c: Character, X: Provi
 }
 // The richest consecratable owned province within `maxD` hops of the king through his realm's land, or the sea province
 // he stands in (a land column can't march into the sea, so a sea province is a target only where he is). {X,d} or null.
-export function botConsecrateTarget(G: GameState, pi: number, c: Character, maxD: number) {
+export function botConsecrateTarget(input: TheInputAComputerRealmPlansFrom, c: Character, maxD: number) {
+  // the saved game, for the reads still to fix: strategy's (B-17cg), its own (B-17cj)
+  const G = input.theSavedGameForTheReadsStillToFix;
+  const pi = input.seat;
   const P = G.world.provinces[c.location];
   if (!P) return null;
   let best: { readonly X: Province; readonly d: number; readonly sc: number } | null = null;
@@ -513,12 +521,14 @@ function theWanderersTheBrokerMayChooseFrom(G: GameState, pi: number, c: Charact
   });
 }
 export function botSignaturePre(
-  G: GameState,
-  pi: number,
+  input: TheInputAComputerRealmPlansFrom,
   c: Character,
   P: Province | null | undefined,
   L: ABotRealmsLedger,
 ) {
+  // the saved game, for the reads still to fix: intel's and strategy's (B-17cg), spellcraft's (B-17ci), its own (B-17cj)
+  const G = input.theSavedGameForTheReadsStillToFix;
+  const pi = input.seat;
   const pl = theRealmsOf(G)[pi];
   if (!pl || !P) return null;
   const sk: Character['skills'] = asItsGuardReadsIt(c.skills) ?? {};
@@ -631,13 +641,15 @@ export function botSignaturePre(
 // Hunt binds two wage-free Veterans of the province's wild kind for the price of one; a large enough host that
 // cannot hunt makes a Blood Offering — its two weakest for two tiers on its two strongest.
 export function botRitePre(
-  G: GameState,
-  pi: number,
+  input: TheInputAComputerRealmPlansFrom,
   c: Character,
   P: Province | null | undefined,
   L: ABotRealmsSpending,
   fightAhead: unknown,
 ) {
+  // the saved game, for the reads still to fix: its own (B-17cj)
+  const G = input.theSavedGameForTheReadsStillToFix;
+  const pi = input.seat;
   const pl = theRealmsOf(G)[pi];
   // a realm of Perform Rite's creed (its row, P1-19bb7)
   if (
@@ -729,7 +741,14 @@ export function botResearchPick(G: GameState, pi: number, options: Iterable<stri
 // normaliseEquipment dons whatever came first), send combat kit from the court's scholars and scouts to
 // the general who fights, and crack the Philosopher's Stone once the realm has an army worth promoting.
 // One item pre-order per character per turn. Reads only the bot's own items.
-export function botItemPre(G: GameState, pi: number, c: Character, roles: ABotRealmsRoles | null | undefined) {
+export function botItemPre(
+  input: TheInputAComputerRealmPlansFrom,
+  c: Character,
+  roles: ABotRealmsRoles | null | undefined,
+) {
+  // the saved game, for the reads still to fix: its own (B-17cj)
+  const G = input.theSavedGameForTheReadsStillToFix;
+  const pi = input.seat;
   const carried: readonly (Item | null | undefined)[] = theItemsWithGapsOf(c);
   const items = carried.filter((it): it is Item => Boolean(it));
   if (!items.length) return null;
@@ -1387,12 +1406,14 @@ export function botSlayerHasLairsToGrowInto(G: GameState, pi: number, c: Charact
 // airborne column's reach is its land pool (botLandReach, the turn's: its slowest self-flying unit's pace).
 // Nearest of `list` (owned land provinces) by path length; {X,d} or null. Unarmed walks through any land.
 export function botNearestOf(
-  G: GameState,
-  pi: number,
+  input: TheInputAComputerRealmPlansFrom,
   c: Character,
   list: readonly Province[] | null | undefined,
   unarmed: unknown,
 ) {
+  // the saved game, for the reads still to fix: strategy's (B-17cg), its own (B-17cj)
+  const G = input.theSavedGameForTheReadsStillToFix;
+  const pi = input.seat;
   const P = G.world.provinces[c.location];
   if (!P) return null;
   let best: { readonly X: Province; readonly d: number } | null = null;
@@ -1432,14 +1453,16 @@ export function botSeaCap(
 // wealth. Item 7: an admiral with spare berths also sails to an owned coast where a GENERAL stands with
 // liftable troops (a rendezvous: the general hands his foot soldiers over next turn).
 export function botSeaStrike(
-  G: GameState,
-  pi: number,
+  input: TheInputAComputerRealmPlansFrom,
   c: Character,
   P: Province,
   myStr: number,
   T: TheWeightsAStrikeReads,
   maxHops: number,
 ) {
+  // the saved game, for the reads still to fix: intel's and strategy's (B-17cg), its own (B-17cj)
+  const G = input.theSavedGameForTheReadsStillToFix;
+  const pi = input.seat;
   if (maxHops <= 0 || botSeaCap(c.armies, c) === 'land') return null;
   const margin = botMarginFor(G, pi, c, T);
   const plainStr = botBattleForce(G, c, null, 'plain', undefined);
@@ -1603,14 +1626,16 @@ export function botSeaStrike(
 // its reach: an enemy province BEHIND THE FRONT (one that touches none of our land — a lightning
 // strike on the rear), any other enemy province, or unowned land / sea to claim. Returns {moves,N} or null.
 export function botAirStrike(
-  G: GameState,
-  pi: number,
+  input: TheInputAComputerRealmPlansFrom,
   c: Character,
   P: Province,
   myStr: number,
   T: TheWeightsAStrikeReads,
   maxHops: number,
 ) {
+  // the saved game, for the reads still to fix: intel's and strategy's (B-17cg), its own (B-17cj)
+  const G = input.theSavedGameForTheReadsStillToFix;
+  const pi = input.seat;
   if (maxHops <= 0 || !getFlyCapability(c.armies)) return null;
   const margin = botMarginFor(G, pi, c, T);
   const plainStr = botBattleForce(G, c, null, 'plain', undefined);
@@ -1905,7 +1930,10 @@ export function botDuelStance(G: GameState, pi: number, c: Character, duelSim: A
   if (safe && win >= (c.isKing ? BOT_DUEL.kingAccept : BOT_DUEL.heroAccept)) return 'accept';
   return 'refuse';
 }
-export function botSetDuelStances(G: GameState, pi: number, duelSim: ADuelForecaster | null | undefined) {
+export function botSetDuelStances(input: TheInputAComputerRealmPlansFrom, duelSim: ADuelForecaster | null | undefined) {
+  // the saved game, for the reads still to fix: its own (B-17cj)
+  const G = input.theSavedGameForTheReadsStillToFix;
+  const pi = input.seat;
   theCharactersOf(G).forEach((c) => {
     if (!(c?.alive && c.player === pi)) return;
     c.encounterPlan = asItsGuardReadsIt(c.encounterPlan) ?? {};
@@ -1958,7 +1986,14 @@ export function botPickupOrder(G: GameState, pi: number, c: Character, prov: Pro
 // ORPHANED HOST (2026-09-26, Toby): when a commander falls his host garrisons the nearest friendly province
 // (disperseDeadCharArmies). Any owned land province holding three or more garrison units beyond its target is
 // such a host; the nearest free hero walks there and takes it up. One claimant per province per turn.
-export function botOrphanHostOrders(G: GameState, pi: number, c: Character, pre: readonly AnOrderAsThePassesReadIt[]) {
+export function botOrphanHostOrders(
+  input: TheInputAComputerRealmPlansFrom,
+  c: Character,
+  pre: readonly AnOrderAsThePassesReadIt[],
+) {
+  // the saved game, for the reads still to fix: intel's and strategy's (B-17cg), its own (B-17cj)
+  const G = input.theSavedGameForTheReadsStillToFix;
+  const pi = input.seat;
   const P = G.world.provinces[c.location];
   if (!P) return null;
   const cache = botTurnCache(G);
@@ -2089,7 +2124,10 @@ export function botTeachFree(G: GameState, pi: number, m: Character, p: number) 
     return !/drill the host|drill the fleet|lead the host cleanly/.test(k.desc || '') && !botIsTeach(k);
   return k.action === THE_HERO_ORDERS.defend.key && p > 0 && !botNearbyThreat(G, pi, m);
 }
-export function botRunSlayerSchool(G: GameState, pi: number, roles: ABotRealmsRoles) {
+export function botRunSlayerSchool(input: TheInputAComputerRealmPlansFrom, roles: ABotRealmsRoles) {
+  // the saved game, for the reads still to fix: intel's and strategy's (B-17cg), its own (B-17cj)
+  const G = input.theSavedGameForTheReadsStillToFix;
+  const pi = input.seat;
   const res = botTurnCache(G).teach ?? {}; // mentorId → {phase: skill}
   botTurnCache(G).teach = res;
   const orders = theTurnsOrders(G);

@@ -394,8 +394,7 @@ describe("the bots' hero checks read the world as the last turn ended", () => {
     keepTheWorldTheComputerRealmsPlanFrom(G, playerView);
     const theLedger = { budget: 50, upkeep: 0, upkeepCap: 40, income: 0, warFooting: false, recruitedByProv: {} };
     const order = botSignaturePre(
-      G,
-      0,
+      theInputAComputerRealmPlansFrom(G, 0),
       b.must(
         G.characters.find((c) => c.id === king.id),
         'the king',
@@ -525,8 +524,7 @@ describe("the bots' hero checks read the world as the last turn ended", () => {
     keepTheWorldTheComputerRealmsPlanFrom(G, playerView);
     const theLedger = { budget: 50, upkeep: 0, upkeepCap: 40, income: 0, warFooting: false, recruitedByProv: {} };
     const order = botSignaturePre(
-      G,
-      0,
+      theInputAComputerRealmPlansFrom(G, 0),
       b.must(
         G.characters.find((c) => c.id === king.id),
         'the king',

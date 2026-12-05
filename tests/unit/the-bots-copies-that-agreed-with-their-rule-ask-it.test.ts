@@ -12,6 +12,7 @@ import { describe, expect, test } from 'vitest';
 import { theSoloChanceAt } from '../../src/engine/bots/economy.ts';
 import { botAirStrike } from '../../src/engine/bots/missions.ts';
 import { botEmpireDiameter } from '../../src/engine/bots/strategy.ts';
+import { theInputAComputerRealmPlansFrom } from '../../src/engine/bots/the-input-a-computer-realm-plans-from-its-view-its-realm-its-heroes-and-its-door.ts';
 
 // the table the bots restated (case 'practice'): the solo chance by level, read from level 4 for every level above
 const THE_OLD_COPYS_TABLE = [0.25, 0.2, 0.15, 0.1, 0.05];
@@ -29,7 +30,7 @@ describe("whether a host can fly is the rule's answer, asked in the air strike",
   // A column that can't take to the air leaves at once; one that can goes on to read the world, which this case
   // leaves out, so the call throws there (a read of the world's missing part, named below): that tells the two apart without a world.
   const strike = (armies: readonly { type: string }[]) => () =>
-    botAirStrike({} as never, 0, { armies } as never, {} as never, 10, {} as never, 3);
+    botAirStrike(theInputAComputerRealmPlansFrom({} as never, 0), { armies } as never, {} as never, 10, {} as never, 3);
   test('a column of two winged riders and a foot company flies, and goes on to read the world', () => {
     expect(strike([{ type: 'Eagle Riders' }, { type: 'Eagle Riders' }, { type: 'Shieldwall Levies' }])).toThrow(
       /Cannot read properties of undefined/,

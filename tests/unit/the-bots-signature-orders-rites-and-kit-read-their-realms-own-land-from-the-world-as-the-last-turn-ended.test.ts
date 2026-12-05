@@ -78,8 +78,7 @@ describe("a computer realm's signature orders, rites and kit read its own land f
       'the king',
     );
     const order = botSignaturePre(
-      G,
-      0,
+      theInputAComputerRealmPlansFrom(G, 0),
       king,
       G.world.provinces[b.X.id],
       botLedger(theInputAComputerRealmPlansFrom(G, 0)),
@@ -102,7 +101,13 @@ describe("a computer realm's signature orders, rites and kit read its own land f
       'the host',
     );
     expect(
-      botRitePre(G, 0, hero, site, botLedger(theInputAComputerRealmPlansFrom(G, 0)), true)?.target,
+      botRitePre(
+        theInputAComputerRealmPlansFrom(G, 0),
+        hero,
+        site,
+        botLedger(theInputAComputerRealmPlansFrom(G, 0)),
+        true,
+      )?.target,
       'a Blood Offering at the site',
     ).toBe('blood offering');
   });
@@ -124,6 +129,6 @@ describe("a computer realm's signature orders, rites and kit read its own land f
       G.characters.find((c) => c.id === him.id),
       'the bearer',
     );
-    expect(botItemPre(G, 0, hero, null)?.action, 'he uses the Stone').toBe('use_item');
+    expect(botItemPre(theInputAComputerRealmPlansFrom(G, 0), hero, null)?.action, 'he uses the Stone').toBe('use_item');
   });
 });

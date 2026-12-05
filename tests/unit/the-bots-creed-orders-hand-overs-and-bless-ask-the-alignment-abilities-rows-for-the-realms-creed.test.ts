@@ -15,6 +15,7 @@ import { runBotOrderHygiene } from '../../src/engine/bots/economy.ts';
 import { botCastPlan } from '../../src/engine/bots/spellcraft.ts';
 import type { GameState } from '../../src/schemas/saved-game-state.ts';
 import { theInputsOfTheComputerRealms } from '../../src/engine/bots/the-input-a-computer-realm-plans-from-its-view-its-realm-its-heroes-and-its-door.ts';
+import { theInputAComputerRealmPlansFrom } from '../../src/engine/bots/the-input-a-computer-realm-plans-from-its-view-its-realm-its-heroes-and-its-door.ts';
 
 /** The seven creeds, in the ladder's order. */
 const CREEDS = ['Divine', 'Good', 'Druidic', 'Neutral', 'Pagan', 'Evil', 'Undead'] as const;
@@ -72,7 +73,12 @@ describe("botSignaturePre: a king gives his creed's order, by its row", () => {
   test('a Divine king consecrates, a Good one calls to arms, a Neutral one brokers, an Undead one harvests the field; the others give none', () => {
     const theOrders = CREEDS.map((creed) => {
       const { G, king, ashford } = aKingdom(creed);
-      const order = botSignaturePre(G, 0, king, G.world.provinces[ashford.id], aLedger());
+      const order = botSignaturePre(
+        theInputAComputerRealmPlansFrom(G, 0),
+        king,
+        G.world.provinces[ashford.id],
+        aLedger(),
+      );
       return `${creed} ${order?.action ?? 'none'}`;
     });
     expect(theOrders.join(', ')).toBe(
@@ -97,7 +103,13 @@ describe("botRitePre: only a realm of Perform Rite's creed", () => {
   test("a Pagan host at a ritual site with a fight ahead binds the wild kind; a host of any other creed doesn't", () => {
     const theRites = CREEDS.map((creed) => {
       const { G, king, ashford } = aKingdom(creed);
-      const rite = botRitePre(G, 0, king, G.world.provinces[ashford.id], aLedger(), true);
+      const rite = botRitePre(
+        theInputAComputerRealmPlansFrom(G, 0),
+        king,
+        G.world.provinces[ashford.id],
+        aLedger(),
+        true,
+      );
       return `${creed} ${rite ? `${rite.action} ${rite.target}` : 'none'}`;
     });
     expect(theRites.join(', ')).toBe(

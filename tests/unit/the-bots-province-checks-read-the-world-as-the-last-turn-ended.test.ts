@@ -40,6 +40,7 @@ import { botBeatableLairIn, botCastPlan } from '../../src/engine/bots/spellcraft
 import { botTheLairsItsMapShows } from '../../src/engine/bots/specialists.ts';
 import { playerView } from '../../src/engine/sight/what-each-realm-may-see-of-the-world.ts';
 import { upgradeGameState } from '../../src/engine/saves/upgrade-a-saved-game-and-check-it.ts';
+import { theInputAComputerRealmPlansFrom } from '../../src/engine/bots/the-input-a-computer-realm-plans-from-its-view-its-realm-its-heroes-and-its-door.ts';
 
 const SEED = Number(process.env['KC_SEED']) >>> 0 || 1;
 
@@ -320,7 +321,7 @@ describe("the bots' province checks read the world as the last turn ended", () =
       const here = G.world.provinces[b.X.id];
       return {
         cast: botCastPlan(G, 0, k, here, null).some((o) => o.desc === 'Cast Skeletal Armies'),
-        harvest: botSignaturePre(G, 0, k, here, theLedger())?.action ?? null,
+        harvest: botSignaturePre(theInputAComputerRealmPlansFrom(G, 0), k, here, theLedger())?.action ?? null,
       };
     };
     keepTheWorldTheComputerRealmsPlanFrom(G, playerView);
