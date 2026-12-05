@@ -1038,7 +1038,10 @@ export function botKnownFeaturesAndTheirPlaces(
     });
   return all.flatMap((f, li) => (featDiscovered(f, pi) ? [{ f, li }] : []));
 }
-export function botKnownFeatures(G: GameState, pi: number, prov: Province | null | undefined) {
+export function botKnownFeatures(input: TheInputAComputerRealmPlansFrom, prov: Province | null | undefined) {
+  // the saved game, for the reads still to fix: its own (B-17cg)
+  const G = input.theSavedGameForTheReadsStillToFix;
+  const pi = input.seat;
   return botKnownFeaturesAndTheirPlaces(G, pi, prov).map((k) => k.f);
 }
 // Does this realm know battlefield graves lie here? Reads the very record the report's "Graveyards

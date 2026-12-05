@@ -139,7 +139,10 @@ export function botPassable(G: GameState, pi: number | null, N: Province | null 
   const holder = pi == null ? k.owner : botTheHolderWithItsOwnLandAsItsViewListsIt(G, pi, N.id, k.owner);
   return holder === pi || (holder != null && botRelationRaw(G, pi, holder) === THE_STATES_TWO_REALMS_STAND_IN.allied);
 }
-export function botHomeId(G: GameState, pi: number) {
+export function botHomeId(input: TheInputAComputerRealmPlansFrom) {
+  // the saved game, for the reads still to fix: its own (B-17cg)
+  const G = input.theSavedGameForTheReadsStillToFix;
+  const pi = input.seat;
   const home = G.players[pi]?.homeProvinceId;
   const h = G.world.provinces[home ?? -1]; // a realm of no home reads no province, as `provinces[undefined]` did
   // its own land from its view where the turn kept the world (B-17bo)
@@ -619,7 +622,10 @@ function botRecruitPriceAndWage(
 // GARRISONS: a cheap garrison per province — enough to make an enemy stop and fight, never meant to
 // hold. Only once a player is actually on our doorstep (in or beside our land) do valuable
 // provinces get more and the capital more still.
-export function botUnderAttack(G: GameState, pi: number) {
+export function botUnderAttack(input: TheInputAComputerRealmPlansFrom) {
+  // the saved game, for the reads still to fix: intel's and its own (B-17cg)
+  const G = input.theSavedGameForTheReadsStillToFix;
+  const pi = input.seat;
   // an enemy host counts only once the realm can see it (in our own land, or in ground we have eyes
   // on beside it) — botSeesChar is the same rule the player's map uses.
   return (asItsGuardReadsIt(G.characters) ?? []).some((e) => {
@@ -654,8 +660,8 @@ export function botGarrisonTarget(input: TheInputAComputerRealmPlansFrom, prov: 
   // 2026-09-26 (Toby): FEWER GARRISONS, BIGGER FIELD HOST. Only the capital is garrisoned in peace (a minimal garrison);
   // once an enemy host is on the doorstep the capital takes more and a Rich province one. Everything
   // else is held by the defenders and the field army — every levy not sunk into a garrison marches with the general.
-  const home = prov.id === botHomeId(G, pi);
-  const attacked = botUnderAttack(G, pi);
+  const home = prov.id === botHomeId(input);
+  const attacked = botUnderAttack(input);
   if (home)
     return attacked
       ? theRecruiting.theUnitsTheHomeProvinceGarrisonsWhileAnEnemyHostIsNear
@@ -774,7 +780,7 @@ export function botFieldRecruitTokensCore(
   const _navalNeed =
     fleetType &&
     !sky &&
-    (adm || botNavalEnemyCoast(G, prov, pi) || (!botIsEdge(input, prov) && botFrontierTarget(input, prov) == null)); // a hull would ground the flying general's column
+    (adm || botNavalEnemyCoast(input, prov) || (!botIsEdge(input, prov) && botFrontierTarget(input, prov) == null)); // a hull would ground the flying general's column
   // Sept 2026 (Toby): the ADMIRAL raises hulls at his port until every liftable land unit he leads has a berth
   // (plus a spare), up to a cap that grows with the realm; other hosts buy one hull for the old reasons.
   // 2026-09-26 (item 1): the cap starts at a few hulls and grows a hull per few land provinces.
@@ -1442,7 +1448,10 @@ export function botCoastalFleetType(prov: Province) {
 }
 // Sept 2026: an at-war ENEMY coast one sea-hop from this province (the only naval reason worth a
 // fleet while land remains to conquer).
-export function botNavalEnemyCoast(G: GameState, prov: Province, pi: number) {
+export function botNavalEnemyCoast(input: TheInputAComputerRealmPlansFrom, prov: Province) {
+  // the saved game, for the reads still to fix: intel's and its own (B-17cg)
+  const G = input.theSavedGameForTheReadsStillToFix;
+  const pi = input.seat;
   for (let i = 0; i < 6; i++) {
     const N = botNeighbourProv(G, prov, i);
     if (N?.terrain !== 'sea') continue;
@@ -1806,7 +1815,7 @@ export function botUpdateIntel(input: TheInputAComputerRealmPlansFrom) {
       player: e.player,
       isKing: Boolean(asItsGuardReadsIt(e.isKing)),
       strength: botBattleForce(G, e, itsCompanies, 'plain', { viewerPi: pi }),
-      skillsKnown: !botSkillsUnknown(G, pi, e),
+      skillsKnown: !botSkillsUnknown(input, e),
     };
     if (rec.units) {
       I.generals[e.id] = rec;
@@ -1860,7 +1869,10 @@ export const BOT_LAIR_GO_BAND_HI = (): number =>
   BOT_LAIR_REASK_GAIN = (): ATuningKnob =>
     THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.lair.theRiseInHisRatingAfterWhichAHeroAsksALairsRumourAgain; // 2026-09-29 (Toby, study C4): re-ask once his rating has risen enough
 // Admirals and flying generals (bots/missions.ts's NAVAL DOCTRINE and FLYING GENERAL).
-export function botCoastalPorts(G: GameState, pi: number) {
+export function botCoastalPorts(input: TheInputAComputerRealmPlansFrom) {
+  // the saved game, for the reads still to fix: its own (B-17cg)
+  const G = input.theSavedGameForTheReadsStillToFix;
+  const pi = input.seat;
   return (asItsGuardReadsIt(G.world.provinces) ?? []).filter(
     (p) =>
       asItsGuardReadsIt(p) &&
@@ -1874,7 +1886,7 @@ export function botSeaWorthTaking(input: TheInputAComputerRealmPlansFrom) {
   // the saved game, for the reads still to fix: intel's and its own (B-17cg)
   const G = input.theSavedGameForTheReadsStillToFix;
   const pi = input.seat;
-  const ports = botCoastalPorts(G, pi);
+  const ports = botCoastalPorts(input);
   if (ports.length < 1) return false;
   return ports.some((p) => {
     for (let i = 0; i < 6; i++) {
@@ -1882,7 +1894,7 @@ export function botSeaWorthTaking(input: TheInputAComputerRealmPlansFrom) {
       if (N?.terrain !== 'sea') continue;
       if (!whetherTheRealmHoldsTheProvinceAsItsViewShows(G, pi, N)) return true; // its own water, from its view (B-17bo)
     }
-    return botNavalEnemyCoast(G, p, pi);
+    return botNavalEnemyCoast(input, p);
   });
 }
 export function botFlyerType(prov: Province | null | undefined) {
@@ -1942,7 +1954,10 @@ export function botAssumedChar(input: TheInputAComputerRealmPlansFrom, e: Charac
   }
   return c;
 }
-export function botSkillsUnknown(G: GameState, pi: number, e: Character) {
+export function botSkillsUnknown(input: TheInputAComputerRealmPlansFrom, e: Character) {
+  // the saved game, for the reads still to fix: intel's and its own (B-17cg)
+  const G = input.theSavedGameForTheReadsStillToFix;
+  const pi = input.seat;
   return botKnownSkills(G, pi, e) === null;
 }
 export function botDuelSkill(c: Character) {

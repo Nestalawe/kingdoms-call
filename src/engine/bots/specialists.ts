@@ -238,7 +238,7 @@ export function botTheLairsItsMapShows(input: TheInputAComputerRealmPlansFrom): 
     (n, x) =>
       n +
       (x && x.terrain !== 'sea' && botKnows(G, pi, x.id)
-        ? botKnownFeatures(G, pi, x).filter((f) => !f.cleared && !f.ritualSite && f.monster).length
+        ? botKnownFeatures(input, x).filter((f) => !f.cleared && !f.ritualSite && f.monster).length
         : 0),
     0,
   );
@@ -466,7 +466,7 @@ export function botTrainOrders(
   const G = input.theSavedGameForTheReadsStillToFix;
   const pi = input.seat;
   const P = G.world.provinces[c.location];
-  const home = botHomeId(G, pi);
+  const home = botHomeId(input);
   const H = home != null ? G.world.provinces[home] : null;
   const mv: PhaseOrder[] = [];
   // 2026-09-26 (Toby): train WITH A MENTOR. The best realm character above the trainee's level in this skill who is
@@ -746,7 +746,7 @@ export function botSpyOrders(
           e.player != null &&
           e.player !== pi &&
           botRelationRaw(G, pi, e.player) !== THE_STATES_TWO_REALMS_STAND_IN.allied &&
-          botSkillsUnknown(G, pi, e),
+          botSkillsUnknown(input, e),
       )
       .sort(
         (a, b) =>
@@ -775,7 +775,7 @@ export function botSpyOrders(
     for (const [k, r] of Object.entries(I.generals)) {
       if ((G.turn || 0) - r.turn > theWork.theTurnsAGeneralMayBeShadowedAfterHisLastPlacing) continue;
       const e = theCharactersOf(G).find((x) => x?.id === +k);
-      if (!e || theRealmHasWordThatTheHeroFell(G, pi, e.id) || !botSkillsUnknown(G, pi, e)) continue; // dead as its realm knows (R-043)
+      if (!e || theRealmHasWordThatTheHeroFell(G, pi, e.id) || !botSkillsUnknown(input, e)) continue; // dead as its realm knows (R-043)
       if (botRelationRaw(G, pi, r.player) === THE_STATES_TWO_REALMS_STAND_IN.allied) continue;
       if (r.provId === c.location) continue;
       const X = theProvinceAt(G, r.provId);
@@ -1552,7 +1552,7 @@ export function botDefenderPost(input: TheInputAComputerRealmPlansFrom, c: Chara
   const pi = input.seat;
   const P = G.world.provinces[c.location];
   if (!P) return null;
-  const home = botHomeId(G, pi);
+  const home = botHomeId(input);
   const theDefenders = THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.specialistsDefenders;
   const armed = theUnitsWithGapsOf(c).length > 0;
   // its own land from its view (B-17bq); the land type stays on the saved game (P1-23i)
@@ -1737,7 +1737,7 @@ export function botHomeThreat(input: TheInputAComputerRealmPlansFrom) {
   // the saved game, for the reads still to fix: intel's and strategy's (B-17cg), its own (B-17ci)
   const G = input.theSavedGameForTheReadsStillToFix;
   const pi = input.seat;
-  const hid = botHomeId(G, pi);
+  const hid = botHomeId(input);
   const H = hid != null ? G.world.provinces[hid] : null;
   if (!H) return null;
   let best: { readonly force: number; readonly provId: number } | null = null;
@@ -1791,7 +1791,7 @@ export function botHostsBesideATargetThatRideToItsDefence(
       force += botEffForce(G, e, itsCompanies, pi);
       units += itsCompanies.length;
     }
-    const r = botRememberedHostAt(G, pi, K.id, owner); // the owner's alone: another realm's host does not ride in
+    const r = botRememberedHostAt(input, K.id, owner); // the owner's alone: another realm's host does not ride in
     force += r.strength;
     units += r.units;
   }
@@ -1880,7 +1880,7 @@ export function botScanTargets(
       targetStr = botTargetDefence(G, pi, N);
       enemyTarget = true;
     }
-    const rem = enemyTarget ? botRememberedHostAt(G, pi, N.id) : { units: 0, strength: 0 };
+    const rem = enemyTarget ? botRememberedHostAt(input, N.id) : { units: 0, strength: 0 };
     targetStr += rem.strength * BOT_DEF_BONUS; // Sept 2026: a host seen here lately may still be here
     const ride = enemyTarget
       ? botHostsBesideATargetThatRideToItsDefence(input, N, P.id, _pins)
@@ -1902,7 +1902,7 @@ export function botScanTargets(
         const K = botNeighbourProv(G, N, j);
         if (!K || theMap[K.id]?.terrain === 'sea' || K.id === P.id || _pins.has(K.id)) continue;
         const kc = botEnemyChars(input, K);
-        /* a pinned host cannot come to its neighbour's aid */ const kr = botRememberedHostAt(G, pi, K.id);
+        /* a pinned host cannot come to its neighbour's aid */ const kr = botRememberedHostAt(input, K.id);
         const f = kc.force + kr.strength;
         if (f > 0 && strIn(terrain) < f * theMarch.theTimesAHostBesideATargetsStrengthTheColumnMustReachToAvoidATrap) {
           trap = -theMarch.whatATargetBesideAnUnbeatableHostTakesOffItsScore;
@@ -2065,7 +2065,7 @@ export function botDistantStrike(
             tStr = botTargetDefence(G, pi, X);
             enemyTarget = true;
           }
-          const rem = enemyTarget ? botRememberedHostAt(G, pi, X.id) : { units: 0, strength: 0 };
+          const rem = enemyTarget ? botRememberedHostAt(input, X.id) : { units: 0, strength: 0 };
           tStr += rem.strength * BOT_DEF_BONUS;
           const ride = enemyTarget
             ? botHostsBesideATargetThatRideToItsDefence(input, X, N.id, _pins)

@@ -78,7 +78,7 @@ describe("the route and role helpers read a computer realm's own land from the w
     const { b } = stage();
     const G = keptThen(b);
     b.own(b.must(G.world.provinces[b.X.id], 'the middle province'), null); // its home lost
-    expect(botHomeId(G, 0), 'its home').toBe(b.X.id);
+    expect(botHomeId(theInputAComputerRealmPlansFrom(G, 0)), 'its home').toBe(b.X.id);
   });
 
   test('with no home of its own, its richest province is the one its view shows as its own', () => {
@@ -88,7 +88,7 @@ describe("the route and role helpers read a computer realm's own land from the w
     b.X.tax = 1;
     const G = keptThen(b);
     b.own(b.must(G.world.provinces[beside.id], 'the province beside'), null); // the richer one lost
-    expect(botHomeId(G, 0), 'its richest').toBe(beside.id);
+    expect(botHomeId(theInputAComputerRealmPlansFrom(G, 0)), 'its richest').toBe(beside.id);
   });
 
   test('its realm is as wide as the land its view shows as its own', () => {
@@ -105,7 +105,7 @@ describe("the route and role helpers read a computer realm's own land from the w
     b.hero({ player: 1, at: b.X, troops: 3 });
     const G = keptThen(b);
     allItsLandLost(b, G);
-    expect(botUnderAttack(G, 0), 'under attack').toBe(true);
+    expect(botUnderAttack(theInputAComputerRealmPlansFrom(G, 0)), 'under attack').toBe(true);
     expect(
       botGarrisonTarget(theInputAComputerRealmPlansFrom(G, 0), G.world.provinces[b.X.id]),
       'its home garrison',
@@ -122,7 +122,7 @@ describe("the route and role helpers read a computer realm's own land from the w
     b.hero({ player: 1, at: outside, troops: 3 });
     const G = keptThen(b);
     allItsLandLost(b, G);
-    expect(botUnderAttack(G, 0), 'under attack').toBe(true);
+    expect(botUnderAttack(theInputAComputerRealmPlansFrom(G, 0)), 'under attack').toBe(true);
   });
 
   test('its ports for ships and for flyers are the land its view shows as its own', () => {
@@ -131,7 +131,7 @@ describe("the route and role helpers read a computer realm's own land from the w
     const G = keptThen(b);
     allItsLandLost(b, G);
     expect(
-      botCoastalPorts(G, 0).map((p) => p.id),
+      botCoastalPorts(theInputAComputerRealmPlansFrom(G, 0)).map((p) => p.id),
       'its ports for ships',
     ).toContain(b.X.id);
     expect(

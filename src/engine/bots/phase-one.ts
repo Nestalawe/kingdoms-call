@@ -292,7 +292,7 @@ export function botSafeStep(input: TheInputAComputerRealmPlansFrom, P: Province,
     }
     const sc =
       (own ? theSteps.theWorthOfAnOwnProvinceAsASafeStep : 0) +
-      (N.id === botHomeId(G, pi) ? theSteps.theWorthOfTheHomeProvinceAsASafeStep : 0) +
+      (N.id === botHomeId(input) ? theSteps.theWorthOfTheHomeProvinceAsASafeStep : 0) +
       // its wealth as the realm's picture of it holds it, seen now or as last seen (B-17cb)
       botTheWealthItKnowsOf(input, N) -
       near * theSteps.theWorthLostForEachNeighbourWithAnEnemyHostAsASafeStep +

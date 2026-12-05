@@ -136,7 +136,10 @@ describe("the bots' province checks read the world as the last turn ended", () =
     me['_graveIntel'] = { [String(farOff.id)]: { turn: 10 } };
     expect(botBelief(G, 0, G.world.provinces[farOff.id]), 'the far province, unknown to it').toBeNull();
     expect(botMapAsKnown(G, 0)[farOff.id], 'the far province on its map').toEqual({ terrain: null, owner: undefined });
-    expect(botKnownFeatures(G, 0, G.world.provinces[b.X.id]), 'the barrow, not yet found').toEqual([]);
+    expect(
+      botKnownFeatures(theInputAComputerRealmPlansFrom(G, 0), G.world.provinces[b.X.id]),
+      'the barrow, not yet found',
+    ).toEqual([]);
     expect(botKnowsGraves(theInputAComputerRealmPlansFrom(G, 0), farOff.id), 'the graves, not yet known').toBe(false);
   });
 
@@ -146,7 +149,7 @@ describe("the bots' province checks read the world as the last turn ended", () =
     const found = { name: 'A Found Shrine', cleared: false, discoveredBy: [0] };
     b.X['features'] = [hidden, found];
     keepTheWorldTheComputerRealmsPlanFrom(G, playerView);
-    const known = botKnownFeatures(G, 0, G.world.provinces[b.X.id]);
+    const known = botKnownFeatures(theInputAComputerRealmPlansFrom(G, 0), G.world.provinces[b.X.id]);
     expect(known, 'the shrine itself').toEqual([found]);
     expect(known[0], 'the same record').toBe(G.world.provinces[b.X.id]?.features[1]);
   });
@@ -159,10 +162,10 @@ describe("the bots' province checks read the world as the last turn ended", () =
     b.X['exploredBy'] = { '0': 100 };
     const hero = b.hero({ player: 0, at: b.X });
     keepTheWorldTheComputerRealmsPlanFrom(G, playerView);
-    expect(botKnownFeatures(G, 0, G.world.provinces[b.X.id]), 'both, as its report lists them').toEqual([
-      explored,
-      rite,
-    ]);
+    expect(
+      botKnownFeatures(theInputAComputerRealmPlansFrom(G, 0), G.world.provinces[b.X.id]),
+      'both, as its report lists them',
+    ).toEqual([explored, rite]);
     const him = b.must(
       G.characters.find((c) => c.id === hero.id),
       'its hero',

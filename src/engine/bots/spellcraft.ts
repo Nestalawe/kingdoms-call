@@ -1265,7 +1265,7 @@ export function botSpyTarget(
     let unknown = 0;
     const inSight: readonly (Character | null | undefined)[] = botVisibleCharsIn(G, pi, X);
     inSight.forEach((e) => {
-      if (e?.player != null && e.player !== pi && botSkillsUnknown(G, pi, e))
+      if (e?.player != null && e.player !== pi && botSkillsUnknown(input, e))
         unknown += theUnitsOf(e).length
           ? theSpyTargets.whatAnEnemyHeroWithUnitsAndNoFigureForHisSkillsAddsToAProvincesWorthForASpy
           : theSpyTargets.whatAnEnemyHeroWithNoUnitsAndNoFigureForHisSkillsAddsToAProvincesWorthForASpy;

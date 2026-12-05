@@ -1443,7 +1443,7 @@ describe('The intel and the setup on what no matrix game hands them', () => {
     const c = { id: 9, player: 0, alive: true, race: 'Human' };
     expect([
       fn('botVisibleCharsIn')(G, 0, { id: 0 }),
-      fn('botKnownFeatures')(G, 0, undefined),
+      fn('botKnownFeatures')(theInputOf(G, 0), undefined),
       fn('botKnownSkills')(G, 0, { id: 7, player: 1 }),
       fn('botKnownSkills')(G, 0, { id: 7, player: 0 }),
       fn('botEffForce')(G, c, null),
@@ -1832,10 +1832,12 @@ describe("The strategy's helpers on what no matrix game hands them (P1-10b41)", 
         () => fn('botLedger')(theInputOf(aWorld(), 0)),
         () =>
           fn('botHomeId')(
-            aWorld({ players: [{ homeProvinceId: 7 }], world: { provinces: [null, aProvince({ id: 1 })] } }),
-            0,
+            theInputOf(
+              aWorld({ players: [{ homeProvinceId: 7 }], world: { provinces: [null, aProvince({ id: 1 })] } }),
+              0,
+            ),
           ),
-        () => fn('botHomeId')(aWorld({ players: [] }), 0),
+        () => fn('botHomeId')(theInputOf(aWorld({ players: [] }), 0)),
         () => fn('botLandReach')(aWorld(), {}, null),
         () => fn('botLandReach')(aWorld(), { skills: {} }, [{ type: 'Shieldwall Levies' }, { type: 'Strange Levies' }]),
         // a hero with no column takes passage at the move pools' 5 (#950: the copy gave him no sea reach)
@@ -1939,7 +1941,7 @@ describe("The strategy's helpers on what no matrix game hands them (P1-10b41)", 
           fn('botTaxIncome')({ world: { provinces: [null, aProvince({ tax: 4 }), aProvince({ id: 1, tax: 0 })] } }, 0),
         () => fn('botTaxIncome')({ world: {} }, 0),
         () => fn('botLandCount')(theInputOf({ world: {} }, 0)),
-        () => fn('botCoastalPorts')({ world: {} }, 0),
+        () => fn('botCoastalPorts')(theInputOf({ world: {} }, 0)),
         () => fn('botFlyerPorts')(theInputOf({ world: {} }, 0)),
         () => fn('botHeroCap')(theInputOf({ world: {}, players: [] }, 0)),
         () =>
@@ -2028,15 +2030,17 @@ describe("The strategy's helpers on what no matrix game hands them (P1-10b41)", 
   test('the enemies in sight, the defence of a province and the bodies to raise, on a world that lacks its lists', () => {
     expect(
       results([
-        () => fn('botUnderAttack')(aWorld(), 0),
+        () => fn('botUnderAttack')(theInputOf(aWorld(), 0)),
         () =>
           fn('botUnderAttack')(
-            aWorld({
-              world: { provinces: [aProvince()] },
-              relations: { '0-1': 'enemy' },
-              characters: [null, { id: 1, player: 1, alive: true, location: 0 }],
-            }),
-            0,
+            theInputOf(
+              aWorld({
+                world: { provinces: [aProvince()] },
+                relations: { '0-1': 'enemy' },
+                characters: [null, { id: 1, player: 1, alive: true, location: 0 }],
+              }),
+              0,
+            ),
           ),
         () => fn('botNeedsSlayer')(theInputOf({}, 0)),
         () => fn('botAtWar')({}, 0),
@@ -2416,19 +2420,21 @@ describe("The strategy's helpers on what no matrix game hands them (P1-10b41)", 
         () => fn('botRoleTrainSkill')({ _botRole: 'spy', skills: {} }),
         () =>
           fn('botHomeId')(
-            aWorld({
-              players: [{ homeProvinceId: 7 }],
-              world: {
-                cols: 4,
-                provinces: [
-                  aProvince({ tax: 0 }),
-                  aProvince({ id: 1, col: 1, tax: undefined }),
-                  aProvince({ id: 2, col: 2, tax: 3 }),
-                  aProvince({ id: 3, col: 3, tax: 0 }),
-                ],
-              },
-            }),
-            0,
+            theInputOf(
+              aWorld({
+                players: [{ homeProvinceId: 7 }],
+                world: {
+                  cols: 4,
+                  provinces: [
+                    aProvince({ tax: 0 }),
+                    aProvince({ id: 1, col: 1, tax: undefined }),
+                    aProvince({ id: 2, col: 2, tax: 3 }),
+                    aProvince({ id: 3, col: 3, tax: 0 }),
+                  ],
+                },
+              }),
+              0,
+            ),
           ),
         () => {
           // realm 0 holds columns 0 and 1; column 2 is open land of no tax, column 3 the sea
@@ -2496,17 +2502,19 @@ describe("The strategy's helpers on what no matrix game hands them (P1-10b41)", 
           ),
         () =>
           fn('botHomeId')(
-            aWorld({
-              world: {
-                cols: 3,
-                provinces: [
-                  aProvince({ owner: 1 }),
-                  aProvince({ id: 1, col: 1, tax: 0 }),
-                  aProvince({ id: 2, col: 2, tax: 5 }),
-                ],
-              },
-            }),
-            0,
+            theInputOf(
+              aWorld({
+                world: {
+                  cols: 3,
+                  provinces: [
+                    aProvince({ owner: 1 }),
+                    aProvince({ id: 1, col: 1, tax: 0 }),
+                    aProvince({ id: 2, col: 2, tax: 5 }),
+                  ],
+                },
+              }),
+              0,
+            ),
           ),
         () => {
           // a flying general who leads a flyer, where no flyer is raised and no tally is kept: the foot he can carry
@@ -5237,7 +5245,7 @@ describe("The bots' relations read the content's states (B-06au, B-06av)", () =>
     const G = (s: string | null) =>
       aWorld(s, { characters: [theirHost], world: { provinces: [aProvince({ characters: [2] })] } });
     expect(
-      byState((s) => fn('botUnderAttack')(G(s), 0)),
+      byState((s) => fn('botUnderAttack')(theInputOf(G(s), 0))),
       'under attack',
     ).toEqual(['enemy: true', 'allied: false', 'neutral: false', 'null: false']);
     const myHero = { id: 1, alive: true, player: 0, location: 0 };
@@ -6239,12 +6247,14 @@ describe("A rival hero as the bot's realm last saw him (B-17k1, R-043)", () => {
   test('a host noted beside a target, its general killed out of sight, counts against it until the realm has word', () => {
     const theHostAt = (alive: boolean, knownDeadHeroIds: number[], graves: unknown[] = []) =>
       fn('botRememberedHostAt')(
-        aWorld({
-          players: theRealmsNoting(aNote(2, 3), knownDeadHeroIds),
-          characters: [hero(), hero({ id: 2, name: 'Ash', player: 1, alive, location: 5, armies: [] })],
-          heroGraveyard: graves,
-        }),
-        0,
+        theInputOf(
+          aWorld({
+            players: theRealmsNoting(aNote(2, 3), knownDeadHeroIds),
+            characters: [hero(), hero({ id: 2, name: 'Ash', player: 1, alive, location: 5, armies: [] })],
+            heroGraveyard: graves,
+          }),
+          0,
+        ),
         2,
       );
     const aGrave = theGravesOf([2]);

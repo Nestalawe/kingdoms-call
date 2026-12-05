@@ -573,7 +573,7 @@ export function botSignaturePre(
       // the bots' choice within the rule (the engine's Call to Arms sets no tax limit): rich land and the capital only
       if (
         (X.tax || 0) < theSignatureOrders.theTaxBelowWhichAProvinceOtherThanTheCapitalIsPassedOverForACallToArms &&
-        X.id !== botHomeId(G, pi)
+        X.id !== botHomeId(input)
       )
         continue;
       const g = (asItsGuardReadsIt(X.garrisonArmies) ?? []).length;
@@ -581,7 +581,7 @@ export function botSignaturePre(
       const sc =
         (X.tax || 0) +
         (botIsEdge(input, X) ? theSignatureOrders.theWorthOfAFrontierProvinceToACallToArms : 0) +
-        (X.id === botHomeId(G, pi) ? theSignatureOrders.theWorthOfTheCapitalToACallToArms : 0) -
+        (X.id === botHomeId(input) ? theSignatureOrders.theWorthOfTheCapitalToACallToArms : 0) -
         g * theSignatureOrders.whatEachGarrisonTakesOffACallToArmsTarget;
       if (!best || sc > best.sc) best = { X, sc };
     }
@@ -1001,7 +1001,10 @@ export function botAllyNear(input: TheInputAComputerRealmPlansFrom, X: Province 
 // botUpdateIntel, which records what the realm saw, and botEnemyIntel, which reads it back, are in bots/strategy.ts.
 // Remembered at-war hosts last seen in province `provId` within three turns and not visible now: {units,strength};
 // with `onlyOf`, only that realm's hosts.
-export function botRememberedHostAt(G: GameState, pi: number, provId: number, onlyOf?: number | null) {
+export function botRememberedHostAt(input: TheInputAComputerRealmPlansFrom, provId: number, onlyOf?: number | null) {
+  // the saved game, for the reads still to fix: intel's and strategy's (B-17cg), its own (B-17cj)
+  const G = input.theSavedGameForTheReadsStillToFix;
+  const pi = input.seat;
   const I = botEnemyIntel(G, pi);
   let units = 0,
     strength = 0;
@@ -1576,7 +1579,7 @@ export function botSeaStrike(
         // realm's picture of it holds it, seen now or as last seen (B-17cb)
         const ec = botEnemyChars(input, N);
         let tStr = botTargetDefence(G, pi, N) + (bo == null ? ec.force * BOT_DEF_BONUS : 0);
-        const rem = bo != null ? botRememberedHostAt(G, pi, N.id) : { units: 0, strength: 0 };
+        const rem = bo != null ? botRememberedHostAt(input, N.id) : { units: 0, strength: 0 };
         tStr += rem.strength * BOT_DEF_BONUS;
         const eff = botHostMargin(
           ec.hasKing ? margin * theStrikes.theShareOfAMarginAHostAsksWhenItsFoeHoldsAKing : margin,
@@ -1693,7 +1696,7 @@ export function botAirStrike(
     // the target's defenders, seen and remembered, as the report showed them (B-17bu, B-17bv)
     const ec = botEnemyChars(input, N);
     let tStr = botTargetDefence(G, pi, N) + (bo == null ? ec.force * BOT_DEF_BONUS : 0);
-    const rem = bo != null ? botRememberedHostAt(G, pi, N.id) : { units: 0, strength: 0 };
+    const rem = bo != null ? botRememberedHostAt(input, N.id) : { units: 0, strength: 0 };
     tStr += rem.strength * BOT_DEF_BONUS;
     const eff = botHostMargin(
       ec.hasKing ? margin * theStrikes.theShareOfAMarginAHostAsksWhenItsFoeHoldsAKing : margin,

@@ -303,7 +303,7 @@ export function runBotMovement(
     const _rolePri = (c: Character) => (c._botRole === 'admiral' || c._botRole === 'skygeneral' ? 0 : 1);
     const leaders = all.filter((c) => roles.leaders.includes(c.id)).sort((a, b) => _rolePri(a) - _rolePri(b));
     const leaderAt = (provId: number) => leaders.find((l) => l.location === provId) ?? null;
-    const homeId = botHomeId(G, pi);
+    const homeId = botHomeId(input);
     const homeThreat = botHomeThreat(input);
     const heroClaimed = new Set<number>(); // one seeker per wandering hero
     // ── COMPANIONS: every general leading a host gets an unarmed hero at his side —
@@ -374,7 +374,7 @@ export function runBotMovement(
       const hire = botHireOrder(input, c, L);
       if (hire) pre.push(hire);
       // Sept 2026 (review R10): a king in poor health with no host on the doorstep rests the year out.
-      if (c.isKing && !homeThreat && !botUnderAttack(G, pi)) {
+      if (c.isKing && !homeThreat && !botUnderAttack(input)) {
         const _khp = theHitPointsOf(c),
           _kmhp = c.maxHp;
         if (_khp < _kmhp * thePreparations.theShareOfHisMostHitPointsBelowWhichAKingWithNoThreatRestsTheSeasonOut) {
@@ -629,7 +629,7 @@ export function runBotMovement(
         // ── An unarmed ADMIRAL walks to the nearest port, an unarmed FLYING GENERAL to the nearest eyrie —
         // that is where each raises his column (2026-09-26, Toby items 6 / 8). ──
         if (c._botRole === 'admiral' || c._botRole === 'skygeneral') {
-          const grounds = c._botRole === 'admiral' ? botCoastalPorts(G, pi) : botFlyerPorts(input);
+          const grounds = c._botRole === 'admiral' ? botCoastalPorts(input) : botFlyerPorts(input);
           const g = botNearestOf(input, c, grounds, true);
           if (g && g.d > 0) {
             const path = botPathDirs(G, pi, P, g.X.id, maxHops, true);
@@ -1099,7 +1099,7 @@ export function runBotMovement(
       // ── ADMIRAL without hulls (2026-09-26, Toby item 6): a fleet is raised at a port, so an admiral leading a
       // land column elsewhere marches to the nearest port first (his muster order there buys the hulls). ──
       if (c._botRole === 'admiral' && !theUnitsWithGapsOf(c).some((a) => a != null && BOT_CARRIER_TYPES.has(a.type))) {
-        const g = botNearestOf(input, c, botCoastalPorts(G, pi), false);
+        const g = botNearestOf(input, c, botCoastalPorts(input), false);
         if (g && g.d > 0) {
           const path = botPathDirs(G, pi, P, g.X.id, maxHops, false);
           if (path?.length) {

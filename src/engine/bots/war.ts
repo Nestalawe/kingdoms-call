@@ -627,7 +627,7 @@ export function botLairDir(input: TheInputAComputerRealmPlansFrom, P: Province, 
     const N = botNeighbourProv(G, P, i);
     if (!N || N.terrain === 'sea' || !itHolds(G, pi, N)) continue; // its own land, from its view (B-17bo)
     if (
-      botKnownFeatures(G, pi, N).some((f) => !f.cleared && !f.ritualSite && botCanBeatGuardian(c, f.monster, G, pi, f))
+      botKnownFeatures(input, N).some((f) => !f.cleared && !f.ritualSite && botCanBeatGuardian(c, f.monster, G, pi, f))
     )
       return i;
   }
