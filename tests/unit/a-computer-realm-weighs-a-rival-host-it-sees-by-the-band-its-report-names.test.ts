@@ -4,13 +4,17 @@
 // turn, or as its spies saw them when they learned of him lately (theCompaniesOfAHostAsTheRealmSeesThem). The estimates ask it: botEnemyChars, botEnemyDefence, botTargetDefence,
 // botDefenceNeed, botPins, and the muster's triage and evacuation. Each case stands a rival host of three companies in
 // sight, once Green and once Elite: the report names the same band for both, so each estimate gives the same answer; one that
-// differs still weighs his companies as the world holds them.
+// differs still weighs his companies as the world holds them. A company it can't make out weighs the bots' one value
+// for a unit they can't see, the weight botGuessDefence prices a counted guard at (B-17cq).
 // Level 1 (unit): the helpers and the muster called directly on the engine's modules, on the middle of a bot world
 // (tests/lib/the-middle-of-a-bot-world-on-the-engines-modules.ts). Not lower: they read a whole world and the realm's
 // view of it.
 import { describe, expect, test } from 'vitest';
 import { aBotBoard, type BotBoard } from '../lib/the-middle-of-a-bot-world-on-the-engines-modules.ts';
 import {
+  botBattleForce,
+  botEffForce,
+  botForceStrength,
   botNeighbourProv,
   botTargetDefence,
   theCompaniesOfAHostAsTheRealmSeesThem,
@@ -21,6 +25,11 @@ import { botPins, runBotPhaseOne } from '../../src/engine/bots/phase-one.ts';
 import { keepTheWorldTheComputerRealmsPlanFrom } from '../../src/engine/bots/the-world-a-computer-realm-plans-from-kept-as-the-last-turn-ended.ts';
 import { playerView } from '../../src/engine/sight/what-each-realm-may-see-of-the-world.ts';
 import { upgradeGameState } from '../../src/engine/saves/upgrade-a-saved-game-and-check-it.ts';
+import {
+  THE_NEWEST_WEIGHTS_OF_THE_BOTS,
+  whileTheseSeatsArePlayed,
+  whileThisRealmsSeatPlays,
+} from '../../src/engine/bots/the-weights-each-bot-realms-seat-plays-read-live-the-newest-when-no-seat-is-set.ts';
 import type { GameState } from '../../src/schemas/saved-game-state.ts';
 
 const SEED = Number(process.env['KC_SEED']) >>> 0 || 1;
@@ -89,6 +98,45 @@ describe('a computer realm weighs a rival host it sees by the band its report na
     expect([0, 1, 2, 3, 5, 6, 9, 10, 15, 16, 40].map(theCompaniesTheBandOfAHostOfThisSizeIsReckonedAt)).toEqual([
       0, 2, 2, 4, 4, 8, 8, 13, 13, 16, 16,
     ]);
+  });
+
+  test("a company it can't make out weighs the bots' one value for a unit they can't see, read from the seat in play (B-17cq)", () => {
+    const { G, him, X } = aRivalHostInSight('Elite');
+    const newest = THE_NEWEST_WEIGHTS_OF_THE_BOTS.weights;
+    /** The host's strength by each estimate (plain, under his lead, in battle), playing a seat that values a unit the
+     *  bots can't see at `value`. */
+    const itsStrengthsWithTheValue = (value: number) =>
+      whileTheseSeatsArePlayed(
+        new Map([
+          [
+            0,
+            {
+              ...THE_NEWEST_WEIGHTS_OF_THE_BOTS,
+              weights: {
+                ...newest,
+                battleStrength: { ...newest.battleStrength, theStrengthOfAUnitTheBotsCantSee: value },
+              },
+            },
+          ],
+        ]),
+        () =>
+          whileThisRealmsSeatPlays(0, () => {
+            const companies = theCompaniesOfAHostAsTheRealmSeesThem(G, 0, him);
+            return {
+              plain: botForceStrength(companies),
+              underHisLead: botEffForce(G, him, companies, 0),
+              inBattle: botBattleForce(G, him, companies, X.terrain, { viewerPi: 0 }),
+            };
+          }),
+      );
+    expect(newest.battleStrength.theStrengthOfAUnitTheBotsCantSee, 'the value, by a maintainer').toBe(6);
+    const atSix = itsStrengthsWithTheValue(6);
+    const atSeven = itsStrengthsWithTheValue(7);
+    expect(atSix.plain, 'four companies at the newest value').toBe(24);
+    expect(atSix.underHisLead, 'under his lead, at the newest value').toBe(24);
+    expect(atSeven.plain, 'four companies, a seat valuing such a unit at 7').toBe(28);
+    expect(atSeven.underHisLead, 'under his lead, at 7').toBe(28);
+    expect(atSeven.inBattle, 'in battle, more at 7 than at 6').toBeGreaterThan(atSix.inBattle);
   });
 
   test('a rival host it sees where its report names only his band: the companies it reckons, none made out', () => {
@@ -233,15 +281,17 @@ describe('a computer realm weighs a rival host it sees by the band its report na
   });
 
   test("the muster's evacuation weighs a rival host in sight beside its king by his band", () => {
-    // its host of two companies with the king (16) outweighs three Green companies weighed as they are (12), but not the
-    // four the band reckons (32): the king leaves in Spring
+    // its host with the king, a company of Men-at-Arms and one of Shieldwall Levies (20), outweighs three Green companies
+    // weighed as they are (18), but not the four the band reckons, each at the value of a company it can't see (24,
+    // B-17cq): the king leaves in Spring
     const theKingsFirstOrders = (['Green', 'Elite'] as const).map((q) => {
       const his = { id: -1 };
       const { G } = aRivalHostInSight(q, {
         more: (b) => {
           const P = b.must(b.ring1[0], 'a province beside the middle');
           his.id = b.hero({ player: 0, at: P, king: true }).id;
-          b.hero({ player: 0, at: P, troops: 2 });
+          const itsHost = b.hero({ player: 0, at: P, troops: 2 });
+          itsHost.armies = itsHost.armies.map((a, k) => (k === 1 ? { ...a, type: 'Shieldwall Levies' } : a));
           const refuge = b.must(
             b.nbrs(P).find((p) => p.id !== b.X.id && p.terrain !== 'sea'),
             'a province to withdraw to',
@@ -269,7 +319,7 @@ describe('a computer realm weighs a rival host it sees by the band its report na
         itsEyes: where === 'beside',
         more: (b) => {
           const at = where === 'here' ? b.X : b.must(b.ring1[0], 'a province beside the middle');
-          ours.id = b.hero({ player: 0, at, troops: where === 'here' ? 2 : 1, skills: { melee: 1 } }).id;
+          ours.id = b.hero({ player: 0, at, troops: 2, skills: { melee: 1 } }).id;
           // a province of its own to withdraw to
           const refuge = b.must(
             b.nbrs(at).find((p) => p.id !== b.X.id && p.id !== at.id && p.terrain !== 'sea'),
@@ -285,11 +335,9 @@ describe('a computer realm weighs a rival host it sees by the band its report na
       const first = (itsOrders[0] ?? {}) as { action?: string; desc?: string };
       return `${String(first.action)} ${(first.desc ?? '').split(' ')[0] ?? ''}`;
     });
-    // with it, its host of two holds against the four companies the band reckons (and three Green weighed as they are),
-    // not against three Elite; next door, its host of one withdraws from the four
-    expect(theOrders[0], 'its host stays, or withdraws, as the band says').toBe(
-      where === 'here' ? 'undefined ' : 'move Withdraw',
-    );
+    // with it or next door, its host of two holds against the four companies the band reckons, each at the value of a
+    // company it can't see (B-17cq: as three Green weighed as they are), not against three Elite
+    expect(theOrders[0], 'its host stays, as the band says').toBe('undefined ');
     expect(theOrders[1], 'the same orders, Elite as Green').toBe(theOrders[0]);
   });
 

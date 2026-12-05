@@ -469,7 +469,16 @@ export function botNeighbourProv(
   return G.world.provinces[nr * cols + nc];
 }
 export function botForceStrength(armies: TheUnitsAsTheEstimatesWeighThem) {
-  return (armies ?? []).reduce((s, a) => s + unitBaseStrength(theUnitCounted(a)), 0);
+  return (armies ?? []).reduce((s, a) => s + theBaseStrengthTheBotsWeighACompanyAt(theUnitCounted(a)), 0);
+}
+/** B-17cq: the strength before kin, ground and gifts the bots weigh a company at. A company of a seen host the realm
+ *  can't make out (theCompaniesOfAHostAsTheRealmSeesThem) is a unit they can't see, at the one value they give such a
+ *  unit, the one botGuessDefence prices a counted guard at (the weight theStrengthOfAUnitTheBotsCantSee); any other
+ *  company by its kind and quality. */
+function theBaseStrengthTheBotsWeighACompanyAt(a: AUnitAsTheEstimatesWeighIt): number {
+  return a.type === A_COMPANY_THE_REALM_CANNOT_MAKE_OUT.type
+    ? THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.battleStrength.theStrengthOfAUnitTheBotsCantSee
+    : unitBaseStrength(a);
 }
 
 // ── UNIT-TYPE SETS ── the bots' copies of the content's unit classes, read by every bot file (bots/war.ts's
@@ -1188,7 +1197,7 @@ export function botEffForce(
     } catch {
       m = 1;
     }
-    return s + unitBaseStrength(a) * m;
+    return s + theBaseStrengthTheBotsWeighACompanyAt(a) * m;
   }, 0);
 }
 // BATTLE MODEL: mirror of the engine's land-battle arithmetic so a bot's estimate is honest:
@@ -1360,7 +1369,7 @@ export function botBattleForce(
         G,
         c,
         a,
-        unitBaseStrength(a),
+        theBaseStrengthTheBotsWeighACompanyAt(a),
         m,
         terrain,
         defending,
@@ -1377,11 +1386,13 @@ export function botBattleForce(
 // this realm sees, as its report gives it. The report names the size band of his force (armySizeBand). His companies
 // themselves it shows in a province its spies saw last turn; a hero its spies learned of within the turns his skills
 // stay known, with the companies they saw then (a Clairvoyance record holds none); on land the realm holds, and for a
-// guard on ground it has visited, only how many there are. A company it can't make out is weighed as a unit the tables
-// don't hold (Average): no kind, no race, no beast; where it has no count, the band's middle number of them. The count
+// guard on ground it has visited, only how many there are. A company it can't make out has no kind, no race and no
+// beast, and the bots weigh it at their one value for a unit they can't see (theBaseStrengthTheBotsWeighACompanyAt,
+// B-17cq); where it has no count, the band's middle number of them. The count
 // and the band are of his companies as the world stands: no step between the world kept as the last turn ended and the
 // plan changes a host's companies, so the view gives the same.
-/** A company of a seen host the realm can't make out: a unit no table holds, of Average quality. */
+/** A company of a seen host the realm can't make out: a unit no table holds, of Average quality, weighed at the bots'
+ *  value for a unit they can't see (theBaseStrengthTheBotsWeighACompanyAt). */
 const A_COMPANY_THE_REALM_CANNOT_MAKE_OUT: AUnitAnEstimateWeighs = Object.freeze({
   type: 'a company the realm has not made out',
   quality: 'Average',
