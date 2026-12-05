@@ -522,6 +522,11 @@ describe("a roamer's and a thief's choices read only what the realm's view shows
       [String(poorer.id)]: memory(0),
       [String(richer.id)]: memory(30),
     };
+    // only remembered: no province it has visited lies beside them, for its order forms would give their wealth now
+    // (B-17cd)
+    b.G.world.provinces.forEach((p) => {
+      p['visitedBy'] = [];
+    });
     const him = b.hero({ player: 0, at: b.X, skills: { march: 1 } });
     const G = keptThen(b);
     const hero = b.must(

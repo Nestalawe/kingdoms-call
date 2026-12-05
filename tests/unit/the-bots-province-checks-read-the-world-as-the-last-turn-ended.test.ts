@@ -6,6 +6,8 @@
 // it knows of come from the copy
 // of the world the turn kept as it loaded the save, not from the world as the turn's start has left it. A province beside
 // only a hero of its own: its holder, wealth and levies as its memory last saw them, as the report draws it (B-17cb).
+// A province beside land it holds or has visited: its land, wealth and levies as its order forms give them, its holder
+// as last seen (B-17cd).
 // One read the view can't give yet stays on the world as it stands: the true land of a province it sees only on the
 // map (P1-23i).
 // A province's guard is counted as the report counts him, only where the realm holds or has visited it, and a guard's
@@ -352,5 +354,38 @@ describe("the bots' province checks read the world as the last turn ended", () =
     expect(botInfiltrateTarget(G, 0, k, 'necromancy', 4)?.P.id, 'the province its lore counts more dead in').toBe(
       many.id,
     );
+  });
+
+  test('a province beside one it has visited: its land and wealth as its order forms give them, its holder as last seen (B-17cd)', () => {
+    const { b, G, farOff, outer, me } = stage();
+    const outOfSight = (p: (typeof b.G.world.provinces)[number]) =>
+      p.owner !== 0 && !b.nbrs(p).some((q) => q.owner === 0);
+    const neverSeen = b.must(
+      b.nbrs(farOff).find((p) => p.id !== outer.id && outOfSight(p)),
+      'another province beside the visited one',
+    );
+    farOff['visitedBy'] = [0];
+    outer.tax = 6;
+    outer.terrain = 'hills';
+    outer['armyTypes'] = ['Archers'];
+    b.own(outer, 2);
+    neverSeen.terrain = 'forest';
+    // its memory of the province beside: last seen on turn 8, held by realm 1, plain and poorer
+    me['_provMemory'] = {
+      [String(outer.id)]: { turn: 8, terrain: 'plain', owner: 1, tax: 3, armyTypes: ['Men-at-Arms'] },
+    };
+    keepTheWorldTheComputerRealmsPlanFrom(G, playerView);
+    outer.tax = 9; // after the last turn ended: not in the realm's view
+    const belief = botBelief(G, 0, G.world.provinces[outer.id]);
+    expect(
+      { terrain: belief?.terrain, tax: belief?.tax, armyTypes: belief?.armyTypes, owner: belief?.owner },
+      'its land, wealth and levies now; its holder as last seen',
+    ).toEqual({ terrain: 'hills', tax: 6, armyTypes: ['Archers'], owner: 1 });
+    expect(botMapAsKnown(G, 0)[outer.id], 'its map').toEqual({ terrain: 'hills', owner: 1 });
+    expect(botMapAsKnown(G, 0)[neverSeen.id], 'one never seen before: its land, no holder').toEqual({
+      terrain: 'forest',
+      owner: undefined,
+    });
+    expect(botBelief(G, 0, G.world.provinces[neverSeen.id]), 'one never seen before: nothing to reason on').toBeNull();
   });
 });
