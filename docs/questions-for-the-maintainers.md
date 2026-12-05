@@ -41,9 +41,10 @@ Also open: the one point each ruling marked "(open question)" in [the rulings' i
 
 ## 203. How does a computer fleet judge whether a sea it can't see now is guarded, when it sails through?
 
-Found 6 December 2026 (#1020, KD-567). *Unlocks:* the rest of B-17cb, then B-17ck. A computer realm's fleet or flying
-column plans its way only through unheld seas with no guards; it reads those guards from the saved game, even out of
-sight.
+Found 6 December 2026 (#1020, KD-567). *Unlocks:* the rest of B-17cb, then B-17ck.
+
+A computer realm's fleet or flying column plans its way only through unheld seas with no guards; it reads those guards
+from the saved game, even out of sight.
 
 1. **As built:** no change in play; it knows what its report doesn't show.
 2. **Every unseen sea counts as guarded:** fleets keep to seas in sight, visited or held; far less sailing.
@@ -52,4 +53,4 @@ sight.
 *Assessment:* (3): only what the map shows, and fleets keep sailing. *Example:* Esterhold's fleet sails through the
 Tern Reach, open water when last seen; under (2) it would not.
 
-*Touches:* R-043
+*Touches:* R-043.
