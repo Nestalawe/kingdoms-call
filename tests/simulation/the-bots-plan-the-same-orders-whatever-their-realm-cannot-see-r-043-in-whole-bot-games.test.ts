@@ -106,6 +106,8 @@ interface WhatTheRealmSees {
   heroesItKnows: ReadonlySet<number>;
   /** The provinces where its report shows a host's companies: those its spies saw last turn. */
   provincesWhereItsReportShowsAHostsCompanies: ReadonlySet<number>;
+  /** The provinces where its report counts a host's companies without showing them: its own (R-043, B-17bu). */
+  provincesWhereItsReportCountsAHostsCompanies: ReadonlySet<number>;
 }
 
 /** One thing changed outside a realm's view: its neutral name, the fix row that would make it hold (if it is one of
@@ -261,7 +263,7 @@ const VARIATIONS: readonly AVariation[] = [
   {
     // the same host, by his band alone: one company fewer, or one more where he leads the band's least, so his band
     // stays the one the report names; every company made Elite, so his strength moves too (B-17bv: the notes and the
-    // reads after the estimates)
+    // reads after the estimates). Never a host on its own land, where its report counts his companies (B-17bu).
     name: 'the number of companies of a host it sees by his band alone, within the band',
     at: ['plan'],
     apply: ({ G }, s) => {
@@ -273,7 +275,8 @@ const VARIATIONS: readonly AVariation[] = [
           (h.armies ?? []).length > 0 &&
           s.heroesItSeesNow.has(h.id) &&
           !s.heroesItSpiedOn.has(h.id) &&
-          !s.provincesWhereItsReportShowsAHostsCompanies.has(h.location),
+          !s.provincesWhereItsReportShowsAHostsCompanies.has(h.location) &&
+          !s.provincesWhereItsReportCountsAHostsCompanies.has(h.location),
       );
       const first = c?.armies?.[0];
       if (!c?.armies || !first) return false;
@@ -685,6 +688,9 @@ describe("R-043: a bot plans the same orders whatever its realm can't see", () =
           heroesItKnows: known,
           provincesWhereItsReportShowsAHostsCompanies: new Set(
             v.provinces.filter((p) => p.seen.spied).map((p) => p.id),
+          ),
+          provincesWhereItsReportCountsAHostsCompanies: new Set(
+            v.provinces.filter((p) => p.seen.owned).map((p) => p.id),
           ),
         };
       };
