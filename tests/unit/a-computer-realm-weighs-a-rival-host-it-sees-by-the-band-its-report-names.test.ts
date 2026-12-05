@@ -399,12 +399,14 @@ describe('a computer realm weighs a rival host it sees by the band its report na
     expect(theFeints[1], 'the same, Elite as Green').toBe(theFeints[0]);
   });
 
-  // B-17ce (R-043): races count only where the report shows them. Each case stages its world once, before it, and
-  // weighs copies of it that differ only in the race (a new world for each race was too slow for CI's runner, #1020;
-  // and one world copied, never a second board, which KD-636 makes another world).
-  describe('the races, each weighed on copies of one staged world', () => {
+  // B-17ce (R-043): races, and a rival hero's own alignment, count only where the report shows them. Each case stages
+  // its world once, before it, and weighs copies of it that differ only in the race or the record of heroes met (a new
+  // world for each was too slow for CI's runner, #1020; and one world copied, never a second board, which KD-636 makes
+  // another world).
+  describe("the races and a rival hero's own alignment, each weighed on copies of one staged world", () => {
     let theGarrisonedProvince: ReturnType<typeof aRivalHostInSight> | undefined;
     let theSpiedHost: ReturnType<typeof aRivalHostInSight> | undefined;
+    let theTrollsHost: ReturnType<typeof aRivalHostInSight> | undefined;
     beforeAll(() => {
       // realm 1 holds the middle, a province realm 0 has visited, with a garrison of three Human companies
       theGarrisonedProvince = aRivalHostInSight('Green', {
@@ -421,6 +423,18 @@ describe('a computer realm weighs a rival host it sees by the band its report na
       });
       // the rival's host in a province realm 0's spies saw: his companies (Human) made out
       theSpiedHost = aRivalHostInSight('Average', { provinceSpied: true });
+      // the rival, personally Evil, his realm Neutral, leading Cave Trolls in a province realm 0's spies saw
+      theTrollsHost = aRivalHostInSight('Average', {
+        provinceSpied: true,
+        more: (b) => {
+          const rival = b.must(
+            b.G.characters.find((c) => c.player === 1),
+            'the rival',
+          );
+          rival['alignment'] = 'Evil';
+          rival.armies = rival.armies.map((a) => ({ ...a, type: 'Cave Trolls' }));
+        },
+      });
     });
     /** A copy of a staged world, changed by `change` (handed the rival's id and the middle's) before the world is kept
      *  as the last turn ended. */
@@ -495,23 +509,17 @@ describe('a computer realm weighs a rival host it sees by the band its report na
         'met, his Human companies: an Orc leads them otherwise than a Human',
       ).not.toBe(hisForce('Human', true, true));
     });
-  });
 
-  test("a rival hero's own alignment counts only as its record of the heroes it has met names it: an Evil leader's trolls", () => {
-    /** His host of Cave Trolls (a Druid 4 beast, which an Evil leader leads with no Druid) in a province its spies saw,
-     *  he Evil, his realm Neutral, weighed by realm 0. */
-    const hisForce = (itsRecordNamesHim: boolean) => {
-      const { G, him, X } = aRivalHostInSight('Average', {
-        provinceSpied: true,
-        more: (b) => {
-          const rival = b.must(
-            b.G.characters.find((c) => c.player === 1),
-            'the rival',
-          );
-          rival['alignment'] = 'Evil';
-          rival.armies = rival.armies.map((a) => ({ ...a, type: 'Cave Trolls' }));
-          if (itsRecordNamesHim)
-            b.must(b.G.players[0], 'realm 0')['seenCharIntel'] = {
+    test("a rival hero's own alignment counts only as its record of the heroes it has met names it: an Evil leader's trolls", () => {
+      /** His host of Cave Trolls (a Druid 4 beast, which an Evil leader leads with no Druid) in a province its spies
+       *  saw, he Evil, his realm Neutral, weighed by realm 0. */
+      const hisForce = (itsRecordNamesHim: boolean) => {
+        const { G, him, X } = aCopyOf(theTrollsHost, (world, hisId, theMiddle) => {
+          const rival = world.characters.find((c) => c.id === hisId);
+          if (!rival) throw new Error('no rival');
+          const me = world.players[0];
+          if (itsRecordNamesHim && me)
+            me.seenCharIntel = {
               [String(rival.id)]: {
                 id: rival.id,
                 name: rival.name,
@@ -521,17 +529,18 @@ describe('a computer realm weighs a rival host it sees by the band its report na
                 player: 1,
                 isWandering: false,
                 lastSeenTurn: 11,
-                lastLocId: b.X.id,
-                lastLocName: b.X.name,
+                lastLocId: theMiddle,
+                lastLocName: world.world.provinces[theMiddle]?.name ?? '',
               },
             };
-        },
-      });
-      return botBattleForce(G, him, theCompaniesOfAHostAsTheRealmSeesThem(G, 0, him), X.terrain, { viewerPi: 0 });
-    };
-    expect(hisForce(false), 'never met: his trolls weighed short of a Druid, as no report names him Evil').toBeLessThan(
-      hisForce(true),
-    );
+        });
+        return botBattleForce(G, him, theCompaniesOfAHostAsTheRealmSeesThem(G, 0, him), X.terrain, { viewerPi: 0 });
+      };
+      expect(
+        hisForce(false),
+        'never met: his trolls weighed short of a Druid, as no report names him Evil',
+      ).toBeLessThan(hisForce(true));
+    });
   });
 
   test("a fleet weighs a sea's beasts by the race its map shows, as the last turn ended, not as they are now", () => {
