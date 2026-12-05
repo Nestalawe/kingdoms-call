@@ -6,7 +6,8 @@
 // here: a rival its Clairvoyance watched last turn (B-17cd, KD-570) and any rival while its own war of this turn is in
 // force (B-17cd, KD-629), whom it sees as the saved game has them. A rival commander carries the things its spies'
 // record of him names, none without a record, and no companion's aura lifts him (B-17bw). A wanderer is known by his
-// best skill where it sees him, by his whole sheet beside a hero of its own (B-17bx).
+// best skill where it sees him, by his whole sheet beside a hero of its own (B-17bx). A Neutral king's Broker chooses
+// among the wanderers its view lists for hire, by the best skill the list shows (B-17by).
 // Each case keeps the world, then changes the world as it stands, and asks the checks: an answer from the changed world
 // is a check still reading it.
 // Level 1 (unit): the checks called directly on the engine's modules, on the middle of a bot world
@@ -33,6 +34,7 @@ import { THE_TREAT_DECLARATION } from '../../src/content/the-relations-between-t
 import { THE_DIPLOMACY_LADDER } from '../../src/content/the-diplomacy-ladder-a-mutual-treats-step-a-wars-step-the-overtures-kind-and-the-small-games-alliance-limit.ts';
 import { botAssumedChar, botHireBias } from '../../src/engine/bots/strategy.ts';
 import { ALL_MAGIC_ITEMS_P } from '../../src/content/kingdoms-call-data.ts';
+import { botSignaturePre } from '../../src/engine/bots/missions.ts';
 import { theViewAComputerRealmPlansFrom } from '../../src/engine/bots/the-world-a-computer-realm-plans-from-kept-as-the-last-turn-ended.ts';
 
 const SEED = Number(process.env['KC_SEED']) >>> 0 || 1;
@@ -352,5 +354,37 @@ describe("the bots' hero checks read the world as the last turn ended", () => {
     expect(botKnownSkills(G, 0, near), 'beside a hero of its own: the Charm card').toEqual({ spy: 5, melee: 2 });
     expect(botAssumedChar(G, 0, asSaved(far)).skills, "the duel forecast's copy").toEqual({ spy: 5 });
     expect(botHireBias(G, 0, asSaved(far)), 'his Melee 2, not shown: no fighter').toBe(0);
+  });
+
+  test('the Broker: the wanderers its view lists for hire, by the best skill the list shows (B-17by)', () => {
+    const { b, me } = stage();
+    me['alignment'] = 'Neutral';
+    const king = b.hero({ player: 0, at: b.X, king: true });
+    const beside = b.must(b.ring1[0], 'a province next to the middle');
+    b.own(beside, 0);
+    const famed = b.hero({ player: null, at: beside, skills: { spy: 5 } }); // the list shows Spy 5
+    b.hero({ player: null, at: beside, skills: { spy: 2, melee: 1, archery: 1, march: 2 } }); // six in all, Spy 2 shown
+    const dark = b.must(
+      b.G.world.provinces.find((p) => p.owner !== 0 && !b.nbrs(p).some((q) => q.owner === 0) && p !== b.X),
+      'a province once visited, out of sight now',
+    );
+    dark['visitedBy'] = [0];
+    me['_provMemory'] = { [String(dark.id)]: { turn: 4, terrain: 'plain', owner: null, tax: 1, armyTypes: [] } };
+    b.hero({ player: null, at: dark, skills: { melee: 6, archery: 6 } }); // in the Broker's reach, on no list
+    const G = b.state();
+    upgradeGameState(G);
+    keepTheWorldTheComputerRealmsPlanFrom(G, playerView);
+    const theLedger = { budget: 50, upkeep: 0, upkeepCap: 40, income: 0, warFooting: false, recruitedByProv: {} };
+    const order = botSignaturePre(
+      G,
+      0,
+      b.must(
+        G.characters.find((c) => c.id === king.id),
+        'the king',
+      ),
+      G.world.provinces[b.X.id],
+      theLedger,
+    );
+    expect(order?.target, 'the famed wanderer the list shows').toBe(`hire:${String(famed.id)}`);
   });
 });

@@ -56,6 +56,7 @@ import {
   botTurnCache,
   botVisibleCharsIn,
   botTheGuardsTheReportCounts,
+  botIntel,
 } from './intel.ts';
 import { getSeaCapability } from '../units/movement-pools.ts';
 import {
@@ -461,6 +462,48 @@ export function botConsecrateTarget(G: GameState, pi: number, c: Character, maxD
   }
   return best;
 }
+/** A wanderer the Broker may hire: the hero, his wage to the realm (null: he won't serve it), and the worth of his skills
+ *  as the realm knows them. */
+interface AWandererTheBrokerMayHire {
+  readonly h: Character;
+  readonly w: number | null;
+  readonly shown: number;
+}
+/** B-17by (R-043, R-190): the wanderers realm `pi`'s Broker may choose from, away from king `c`'s province (a plain
+ *  Hire takes those). The Broker reaches any province the realm holds or has visited; it chooses among those its view
+ *  lists for hire there (the portal's list: those it could see as the last turn ended), each by what the list shows:
+ *  his best skill's level and his wage. Where no turn kept the world, every living wanderer in reach, by the sum of his
+ *  skills, as before. */
+function theWanderersTheBrokerMayChooseFrom(G: GameState, pi: number, c: Character): AWandererTheBrokerMayHire[] {
+  const pl = theRealmsOf(G)[pi];
+  if (!pl) return [];
+  const view = theViewAComputerRealmPlansFrom(G, pi);
+  if (view) {
+    const I = botIntel(G, pi);
+    return view.provinces.flatMap((X) =>
+      X.id === c.location || !(I.visited.has(X.id) || itHolds(G, pi, X))
+        ? []
+        : X.wanderersItCouldHire.flatMap((offer) => {
+            const h = theCharactersOf(G).find((x) => x?.id === offer.id);
+            return h ? [{ h, w: offer.hireWage, shown: offer.topSkill?.level ?? 0 }] : [];
+          }),
+    );
+  }
+  return theCharactersOf(G).flatMap((h) => {
+    if (!(h?.alive && h.player === null && !h._isNeutralGuard && !h._justDefeated)) return [];
+    if (h.location === c.location) return []; // a plain Hire does that
+    const X = G.world.provinces[h.location];
+    if (!X || !(X.owner === pi || (asItsGuardReadsIt(X.visitedBy) ?? []).includes(pi))) return []; // the engine's own Broker visibility
+    const itsSkills: Character['skills'] = asItsGuardReadsIt(h.skills) ?? {};
+    return [
+      {
+        h,
+        w: heroHireWage(pl.alignment, h.alignment, doARealmsDiscoveriesWaiveTheHiringBan(pl), h),
+        shown: Object.values(itsSkills).reduce((a: number, b) => a + (Number(b) || 0), 0),
+      },
+    ];
+  });
+}
 export function botSignaturePre(
   G: GameState,
   pi: number,
@@ -538,19 +581,10 @@ export function botSignaturePre(
     const heroes = theCharactersOf(G).filter((x) => x?.alive && x.player === pi && !x.isKing && !x._isHeir).length;
     if (heroes < botHeroCap(G, pi)) {
       let best: { readonly h: Character; readonly w: number; readonly v: number } | null = null;
-      for (const h of theCharactersOf(G)) {
-        if (!(h?.alive && h.player === null && !h._isNeutralGuard && !h._justDefeated && !hired.has(h.id))) continue;
-        if (h.location === c.location) continue; // a plain Hire does that
-        const X = G.world.provinces[h.location];
-        // the Broker's hire stays on the saved game: wanderers out of sight, and their whole skills (B-17by)
-        if (!X || !(X.owner === pi || (asItsGuardReadsIt(X.visitedBy) ?? []).includes(pi))) continue; // the engine's own Broker visibility
-        const w = heroHireWage(pl.alignment, h.alignment, doARealmsDiscoveriesWaiveTheHiringBan(pl), h);
+      for (const { h, w, shown } of theWanderersTheBrokerMayChooseFrom(G, pi, c)) {
+        if (hired.has(h.id)) continue;
         if (w == null || L.budget < w) continue;
-        const itsSkills: Character['skills'] = asItsGuardReadsIt(h.skills) ?? {};
-        const v =
-          Object.values(itsSkills).reduce((a: number, b) => a + (Number(b) || 0), 0) -
-          w +
-          botHireBias(G, pi, h) * theSignatureOrders.theWorthOfEachPointOfHireBiasToABrokersHire;
+        const v = shown - w + botHireBias(G, pi, h) * theSignatureOrders.theWorthOfEachPointOfHireBiasToABrokersHire;
         if (!best || v > best.v) best = { h, w, v };
       }
       if (best) {
