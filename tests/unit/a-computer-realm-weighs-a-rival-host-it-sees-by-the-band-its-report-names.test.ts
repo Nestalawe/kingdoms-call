@@ -11,7 +11,7 @@
 // Level 1 (unit): the helpers and the muster called directly on the engine's modules, on the middle of a bot world
 // (tests/lib/the-middle-of-a-bot-world-on-the-engines-modules.ts). Not lower: they read a whole world and the realm's
 // view of it.
-import { describe, expect, test } from 'vitest';
+import { beforeAll, describe, expect, test } from 'vitest';
 import { aBotBoard, type BotBoard } from '../lib/the-middle-of-a-bot-world-on-the-engines-modules.ts';
 import {
   botBattleForce,
@@ -103,50 +103,61 @@ describe('a computer realm weighs a rival host it sees by the band its report na
     ]);
   });
 
-  test("a company it can't make out weighs the bots' one value for a unit they can't see, read from the seat in play (B-17cq)", () => {
-    const { G, him, X } = aRivalHostInSight('Elite');
-    const newest = THE_NEWEST_WEIGHTS_OF_THE_BOTS.weights;
-    /** The host's strength by each estimate (plain, under his lead, in battle), playing a seat that values a unit the
-     *  bots can't see at `value`. */
-    const itsStrengthsWithTheValue = (value: number) =>
-      whileTheseSeatsArePlayed(
-        new Map([
-          [
-            0,
-            {
-              ...THE_NEWEST_WEIGHTS_OF_THE_BOTS,
-              weights: {
-                ...newest,
-                battleStrength: { ...newest.battleStrength, theStrengthOfAUnitTheBotsCantSee: value },
-              },
-            },
-          ],
-        ]),
-        () =>
-          whileThisRealmsSeatPlays(0, () => {
-            const companies = theCompaniesOfAHostAsTheRealmSeesThem(G, 0, him);
-            return {
-              plain: botForceStrength(companies),
-              underHisLead: botEffForce(G, him, companies, 0),
-              inBattle: botBattleForce(G, him, companies, X.terrain, { viewerPi: 0 }),
-            };
-          }),
-      );
-    expect(newest.battleStrength.theStrengthOfAUnitTheBotsCantSee, 'the value, by a maintainer').toBe(6);
-    const atSix = itsStrengthsWithTheValue(6);
-    const atSeven = itsStrengthsWithTheValue(7);
-    expect(atSix.plain, 'four companies at the newest value').toBe(24);
-    expect(atSix.underHisLead, 'under his lead, at the newest value').toBe(24);
-    expect(atSeven.plain, 'four companies, a seat valuing such a unit at 7').toBe(28);
-    expect(atSeven.underHisLead, 'under his lead, at 7').toBe(28);
-    expect(atSeven.inBattle, 'in battle, more at 7 than at 6').toBeGreaterThan(atSix.inBattle);
-  });
+  describe('a rival host of three Elite companies in sight, staged once for both cases (neither changes it)', () => {
+    let staged: ReturnType<typeof aRivalHostInSight> | undefined;
+    beforeAll(() => {
+      staged = aRivalHostInSight('Elite');
+    });
+    const theStaging = () => {
+      if (!staged) throw new Error('could not stage: no rival host in sight');
+      return staged;
+    };
 
-  test('a rival host it sees where its report names only his band: the companies it reckons, none made out', () => {
-    const { G, him } = aRivalHostInSight('Elite');
-    expect(theKindsOf(theCompaniesOfAHostAsTheRealmSeesThem(G, 0, him))).toEqual(
-      Array.from({ length: 4 }, () => `${A_COMPANY_IT_CANNOT_MAKE_OUT} Average`),
-    );
+    test("a company it can't make out weighs the bots' one value for a unit they can't see, read from the seat in play (B-17cq)", () => {
+      const { G, him, X } = theStaging();
+      const newest = THE_NEWEST_WEIGHTS_OF_THE_BOTS.weights;
+      /** The host's strength by each estimate (plain, under his lead, in battle), playing a seat that values a unit the
+       *  bots can't see at `value`. */
+      const itsStrengthsWithTheValue = (value: number) =>
+        whileTheseSeatsArePlayed(
+          new Map([
+            [
+              0,
+              {
+                ...THE_NEWEST_WEIGHTS_OF_THE_BOTS,
+                weights: {
+                  ...newest,
+                  battleStrength: { ...newest.battleStrength, theStrengthOfAUnitTheBotsCantSee: value },
+                },
+              },
+            ],
+          ]),
+          () =>
+            whileThisRealmsSeatPlays(0, () => {
+              const companies = theCompaniesOfAHostAsTheRealmSeesThem(G, 0, him);
+              return {
+                plain: botForceStrength(companies),
+                underHisLead: botEffForce(G, him, companies, 0),
+                inBattle: botBattleForce(G, him, companies, X.terrain, { viewerPi: 0 }),
+              };
+            }),
+        );
+      expect(newest.battleStrength.theStrengthOfAUnitTheBotsCantSee, 'the value, by a maintainer').toBe(6);
+      const atSix = itsStrengthsWithTheValue(6);
+      const atSeven = itsStrengthsWithTheValue(7);
+      expect(atSix.plain, 'four companies at the newest value').toBe(24);
+      expect(atSix.underHisLead, 'under his lead, at the newest value').toBe(24);
+      expect(atSeven.plain, 'four companies, a seat valuing such a unit at 7').toBe(28);
+      expect(atSeven.underHisLead, 'under his lead, at 7').toBe(28);
+      expect(atSeven.inBattle, 'in battle, more at 7 than at 6').toBeGreaterThan(atSix.inBattle);
+    });
+
+    test('a rival host it sees where its report names only his band: the companies it reckons, none made out', () => {
+      const { G, him } = theStaging();
+      expect(theKindsOf(theCompaniesOfAHostAsTheRealmSeesThem(G, 0, him))).toEqual(
+        Array.from({ length: 4 }, () => `${A_COMPANY_IT_CANNOT_MAKE_OUT} Average`),
+      );
+    });
   });
 
   test('a host of a hero of no realm is reckoned by his band too, though his skills are known on sight', () => {
