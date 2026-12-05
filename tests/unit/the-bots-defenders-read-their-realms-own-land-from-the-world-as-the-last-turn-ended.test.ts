@@ -14,6 +14,7 @@ import { keepTheWorldTheComputerRealmsPlanFrom } from '../../src/engine/bots/the
 import { playerView } from '../../src/engine/sight/what-each-realm-may-see-of-the-world.ts';
 import { upgradeGameState } from '../../src/engine/saves/upgrade-a-saved-game-and-check-it.ts';
 import type { GameState } from '../../src/schemas/saved-game-state.ts';
+import { theInputAComputerRealmPlansFrom } from '../../src/engine/bots/the-input-a-computer-realm-plans-from-its-view-its-realm-its-heroes-and-its-door.ts';
 
 const SEED = Number(process.env['KC_SEED']) >>> 0 || 1;
 
@@ -110,7 +111,8 @@ describe("a computer realm's defenders read its own land from the world as the l
       G.characters.find((c) => c.id === him.id),
       'the defender',
     );
-    const orders = botDefenderOrders(G, 0, hero, [], { X: post, d: 0 }, botLedger(G, 0)) ?? [];
+    const orders =
+      botDefenderOrders(G, 0, hero, [], { X: post, d: 0 }, botLedger(theInputAComputerRealmPlansFrom(G, 0))) ?? [];
     expect(
       orders.some((o) => o?.action === 'recruit'),
       'he recruits at the post its view shows as its own',

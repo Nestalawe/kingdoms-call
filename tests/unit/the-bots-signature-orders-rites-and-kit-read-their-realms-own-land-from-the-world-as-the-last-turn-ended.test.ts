@@ -17,6 +17,7 @@ import { upgradeGameState } from '../../src/engine/saves/upgrade-a-saved-game-an
 import { THE_ALIGNMENT_ORDERS } from '../../src/content/alignment-abilities-their-keys-names-numbers-and-words.ts';
 import { ALL_MAGIC_ITEMS_P } from '../../src/content/kingdoms-call-data.ts';
 import type { GameState } from '../../src/schemas/saved-game-state.ts';
+import { theInputAComputerRealmPlansFrom } from '../../src/engine/bots/the-input-a-computer-realm-plans-from-its-view-its-realm-its-heroes-and-its-door.ts';
 
 const SEED = Number(process.env['KC_SEED']) >>> 0 || 1;
 
@@ -76,7 +77,13 @@ describe("a computer realm's signature orders, rites and kit read its own land f
       G.characters.find((c) => c.id === him.id),
       'the king',
     );
-    const order = botSignaturePre(G, 0, king, G.world.provinces[b.X.id], botLedger(G, 0));
+    const order = botSignaturePre(
+      G,
+      0,
+      king,
+      G.world.provinces[b.X.id],
+      botLedger(theInputAComputerRealmPlansFrom(G, 0)),
+    );
     expect(order?.action, 'a Call to Arms').toBe(THE_ALIGNMENT_ORDERS['call-to-arms'].key);
     expect(order?.target, 'in the province its view shows as its own').toBe(String(ours.id));
   });
@@ -94,9 +101,10 @@ describe("a computer realm's signature orders, rites and kit read its own land f
       G.characters.find((c) => c.id === him.id),
       'the host',
     );
-    expect(botRitePre(G, 0, hero, site, botLedger(G, 0), true)?.target, 'a Blood Offering at the site').toBe(
-      'blood offering',
-    );
+    expect(
+      botRitePre(G, 0, hero, site, botLedger(theInputAComputerRealmPlansFrom(G, 0)), true)?.target,
+      'a Blood Offering at the site',
+    ).toBe('blood offering');
   });
 
   test("the Philosopher's Stone counts the garrisons of the land its view shows as its own", () => {

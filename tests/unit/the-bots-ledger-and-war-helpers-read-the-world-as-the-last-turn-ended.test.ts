@@ -19,6 +19,7 @@ import { playerView } from '../../src/engine/sight/what-each-realm-may-see-of-th
 import { upgradeGameState } from '../../src/engine/saves/upgrade-a-saved-game-and-check-it.ts';
 import { THE_STATES_TWO_REALMS_STAND_IN } from '../../src/content/the-relations-between-two-realms-the-three-states-a-pair-stands-in-and-the-treat-declaration.ts';
 import { theInputsOfTheComputerRealms } from '../../src/engine/bots/the-input-a-computer-realm-plans-from-its-view-its-realm-its-heroes-and-its-door.ts';
+import { theInputAComputerRealmPlansFrom } from '../../src/engine/bots/the-input-a-computer-realm-plans-from-its-view-its-realm-its-heroes-and-its-door.ts';
 
 const SEED = Number(process.env['KC_SEED']) >>> 0 || 1;
 
@@ -74,7 +75,7 @@ describe("a computer realm's ledger and war helpers read the world as the last t
     G.characters.forEach((c) => {
       if (c.player === 0) c.alive = false;
     });
-    const L = botLedger(G, 0);
+    const L = botLedger(theInputAComputerRealmPlansFrom(G, 0));
     expect(L.diag?.gold, 'the chest').toBe(120);
     expect(L.income, 'the income').toBe(income);
     expect(botUpkeep(G, 0), 'the wage bill').toBe(wages);
@@ -112,7 +113,7 @@ describe("a computer realm's ledger and war helpers read the world as the last t
     // after the last turn ended: the middle province, where its two heroes stand, lost
     b.own(b.X, null);
     runBotEconomy(theInputsOfTheComputerRealms(G, new Set([0])));
-    expect(botLedger(G, 0).diag?.holdersInRecruit, 'counted').toBe(2);
+    expect(botLedger(theInputAComputerRealmPlansFrom(G, 0)).diag?.holdersInRecruit, 'counted').toBe(2);
     const theirOrders = G.characters
       .filter((c) => c.player === 0 && c.location === b.X.id)
       .flatMap((c) => G.turnOrders[c.id] ?? []);

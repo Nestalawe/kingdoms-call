@@ -51,6 +51,7 @@ import {
 import {
   THE_WEIGHTS_OF_THE_SEAT_IN_PLAY,
   eachBotRealmPlansInItsSeat,
+  eachComputerRealmPlansFromItsInputInItsSeat,
 } from './the-weights-each-bot-realms-seat-plays-read-live-the-newest-when-no-seat-is-set.ts';
 
 const theEconomy = THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.economyMusterAndPractice;
@@ -163,13 +164,12 @@ export function runBotEconomy(theInputs: TheInputsOfTheComputerRealmsBySeat) {
   // the saved game, for the reads still to fix: this pass's own and its file's helpers' and the shared rules' and
   // records' (B-17cj), strategy's and intel's (B-17cg), spellcraft's (B-17ci)
   const G = theInputs.values().next().value?.theSavedGameForTheReadsStillToFix;
-  const botIdxSet = new Set(theInputs.keys());
-  if (!G || !botIdxSet.size || !asItsGuardReadsIt(G.world)) return;
+  if (!G || !theInputs.size || !asItsGuardReadsIt(G.world)) return;
   G.turnOrders = asItsGuardReadsIt(G.turnOrders) ?? {};
-  eachBotRealmPlansInItsSeat(botIdxSet, (pi) => {
+  eachComputerRealmPlansFromItsInputInItsSeat(theInputs, (input, pi) => {
     const player = G.players[pi];
     if (!player || player.conceded) return; // conceded realms spend nothing
-    const L = botLedger(G, pi),
+    const L = botLedger(input),
       roles = botRoles(G, pi);
     // whether it holds a province, from its view where the turn kept the world aside (B-17bl)
     const itHolds = (P: Province | null | undefined): P is Province =>
@@ -201,7 +201,7 @@ export function runBotEconomy(theInputs: TheInputsOfTheComputerRealmsBySeat) {
       if (!itHolds(prov)) return; // must control the province to raise troops
       const orders: AnOrderAsThePassesReadIt[] = [null, null, null, null, null];
       let ph = 0;
-      const hire = botHireOrder(G, pi, c, L);
+      const hire = botHireOrder(input, c, L);
       if (hire) orders[ph++] = hire;
       // Field troops muster to a co-located LEADER's banner when one stands here; else to the
       // holder

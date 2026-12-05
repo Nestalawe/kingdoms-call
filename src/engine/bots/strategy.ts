@@ -107,6 +107,7 @@ function theSkillsOfTheGrave(g: Grave): Grave['skills'] {
 }
 import { theNameOfTheSpell } from './the-name-of-a-spell-by-its-slug.ts';
 import { theAlignmentARealmReadsAs } from '../rules-on-plain-values/the-alignment-a-realm-reads-as-its-own-or-the-one-a-realm-of-none-reads-as.ts';
+import type { TheInputAComputerRealmPlansFrom } from './the-input-a-computer-realm-plans-from-its-view-its-realm-its-heroes-and-its-door.ts';
 
 // ══ BOT STRATEGY (Sept 2026 batch) — shared helpers ════
 // Design (BOT_PLAYERS_DESIGN §8, v2.4): ONE big field army under the bot's BEST GENERAL is both its
@@ -439,7 +440,10 @@ export function botIsLeader(G: GameState, pi: number, id: number) {
 }
 // LEDGER — one treasury/upkeep budget per bot per turn, shared by the movement and economy passes
 // so a recruit written in phase 0 by a marching host is not double-spent by an idle holder later.
-export function botLedger(G: GameState, pi: number): ABotRealmsLedger {
+export function botLedger(input: TheInputAComputerRealmPlansFrom): ABotRealmsLedger {
+  // the saved game, for the reads still to fix: intel's and its own (B-17cg)
+  const G = input.theSavedGameForTheReadsStillToFix;
+  const pi = input.seat;
   const cache = botTurnCache(G);
   const kept = cache.ledger[pi];
   if (kept) return kept;
@@ -949,7 +953,10 @@ export function botHireBias(G: GameState, pi: number, h: Character) {
     ? theRecruiting.theWorthOfAFightingWandererToARealmWithNoFightingSlayer
     : 0;
 }
-export function botHireOrder(G: GameState, pi: number, c: Character, L: ABotRealmsLedger) {
+export function botHireOrder(input: TheInputAComputerRealmPlansFrom, c: Character, L: ABotRealmsLedger) {
+  // the saved game, for the reads still to fix: intel's and its own (B-17cg)
+  const G = input.theSavedGameForTheReadsStillToFix;
+  const pi = input.seat;
   const hired = L.hired ?? new Set<number>();
   L.hired = hired; // one claimant per wanderer per turn
   // the Hire Hero order's waiver of the ban between Divine and Undead (Diplomatic Protocols), asked as the order asks it

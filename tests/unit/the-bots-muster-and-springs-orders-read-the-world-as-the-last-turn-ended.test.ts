@@ -18,6 +18,7 @@ import { playerView } from '../../src/engine/sight/what-each-realm-may-see-of-th
 import { upgradeGameState } from '../../src/engine/saves/upgrade-a-saved-game-and-check-it.ts';
 import { THE_STATES_TWO_REALMS_STAND_IN } from '../../src/content/the-relations-between-two-realms-the-three-states-a-pair-stands-in-and-the-treat-declaration.ts';
 import { theInputsOfTheComputerRealms } from '../../src/engine/bots/the-input-a-computer-realm-plans-from-its-view-its-realm-its-heroes-and-its-door.ts';
+import { theInputAComputerRealmPlansFrom } from '../../src/engine/bots/the-input-a-computer-realm-plans-from-its-view-its-realm-its-heroes-and-its-door.ts';
 
 const SEED = Number(process.env['KC_SEED']) >>> 0 || 1;
 
@@ -115,7 +116,13 @@ describe("the muster's and Spring's checks of a computer realm's own land read t
       G.characters.find((c) => c.id === leaving.id),
       'the hero leaving',
     );
-    const levy = botGarrisonLevy(G, 0, him, b.must(G.world.provinces[b.X.id], 'the middle province'), botLedger(G, 0));
+    const levy = botGarrisonLevy(
+      G,
+      0,
+      him,
+      b.must(G.world.provinces[b.X.id], 'the middle province'),
+      botLedger(theInputAComputerRealmPlansFrom(G, 0)),
+    );
     expect(levy?.desc, 'the levy').toContain('the enemy is at hand');
   });
 

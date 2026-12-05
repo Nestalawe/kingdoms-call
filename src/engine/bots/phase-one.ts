@@ -54,7 +54,7 @@ import { aPaddingOrder } from './the-bots-record-of-their-choices-per-realm-per-
 import { whetherTheRealmHoldsTheProvinceAsItsViewShows } from './the-world-a-computer-realm-plans-from-kept-as-the-last-turn-ended.ts';
 import {
   THE_WEIGHTS_OF_THE_SEAT_IN_PLAY,
-  eachBotRealmPlansInItsSeat,
+  eachComputerRealmPlansFromItsInputInItsSeat,
 } from './the-weights-each-bot-realms-seat-plays-read-live-the-newest-when-no-seat-is-set.ts';
 import { THE_ORDERS_A_HERO_GIVES_IN_A_SEASON } from '../rules-on-plain-values/the-orders-a-hero-gives-in-a-season-and-the-hit-points-he-has-when-his-maximum-is-not-written.ts';
 
@@ -334,13 +334,12 @@ export function runBotPhaseOne(theInputs: TheInputsOfTheComputerRealmsBySeat, st
   // the saved game, for the reads still to fix: this pass's own and its file's helpers' and the shared rules' and
   // records' (B-17ch), strategy's and intel's (B-17cg)
   const G = theInputs.values().next().value?.theSavedGameForTheReadsStillToFix;
-  const botIdxSet = new Set(theInputs.keys());
   const MUSTER = stage === 'muster';
-  if (!G || !botIdxSet.size || !asItsGuardReadsIt(G.world)) return;
+  if (!G || !theInputs.size || !asItsGuardReadsIt(G.world)) return;
   const turnOrders: TheTurnsOrdersAsThePassHoldsThem = G.turnOrders;
-  eachBotRealmPlansInItsSeat(botIdxSet, (pi) => {
+  eachComputerRealmPlansFromItsInputInItsSeat(theInputs, (input, pi) => {
     if (botConceded(G, pi)) return;
-    const L = botLedger(G, pi);
+    const L = botLedger(input);
     if (MUSTER && L.warChest) {
       L.budget += L.warChest;
       L.warChest = 0;

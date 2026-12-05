@@ -61,6 +61,7 @@ import type { AUnitAnEstimateWeighs } from '../battle/lines.ts';
 import type { ArmyAsSeen } from '../sight/what-each-realm-may-see-of-the-world.ts';
 import { theAlignmentARealmReadsAs } from '../rules-on-plain-values/the-alignment-a-realm-reads-as-its-own-or-the-one-a-realm-of-none-reads-as.ts';
 import { THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY } from './the-bots-valuation-of-each-alignment-ability-keyed-by-the-ability.ts';
+import type { TheInputAComputerRealmPlansFrom } from './the-input-a-computer-realm-plans-from-its-view-its-realm-its-heroes-and-its-door.ts';
 
 // Its types (plan P1-10b40): each parameter typed as wide as the body's guards, so each guard stays. The estimates
 // (botEffForce, botBattleForce, botDruidShortfall and the skills they read) are handed staged worlds and units (the
@@ -1638,7 +1639,10 @@ export function botMarginFor(
   ); // Sept 2026 (R5): the bigger the host, the more a loss costs
   return Math.max(Math.min(base, floor), base * mult) + stake;
 }
-export function botNoteLand(G: GameState, pi: number) {
+export function botNoteLand(input: TheInputAComputerRealmPlansFrom) {
+  // the saved game, for the reads still to fix: its own (B-17cg)
+  const G = input.theSavedGameForTheReadsStillToFix;
+  const pi = input.seat;
   const p = (asItsGuardReadsIt(G.players) ?? [])[pi];
   if (!p) return;
   const land = (asItsGuardReadsIt(G.world.provinces) ?? []).filter(

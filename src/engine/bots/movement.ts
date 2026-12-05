@@ -122,7 +122,7 @@ import { THE_ORDERS_A_HERO_GIVES_IN_A_SEASON } from '../rules-on-plain-values/th
 
 import {
   THE_WEIGHTS_OF_THE_SEAT_IN_PLAY,
-  eachBotRealmPlansInItsSeat,
+  eachComputerRealmPlansFromItsInputInItsSeat,
 } from './the-weights-each-bot-realms-seat-plays-read-live-the-newest-when-no-seat-is-set.ts';
 
 const theFallen = THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.movementRaisingTheFallen;
@@ -275,17 +275,16 @@ export function runBotMovement(
   // the saved game, for the reads still to fix: this pass's own and its file's helpers', war's and the shared rules'
   // and records' (B-17ch), strategy's and intel's (B-17cg), specialists' and spellcraft's (B-17ci), missions' (B-17cj)
   const G = theInputs.values().next().value?.theSavedGameForTheReadsStillToFix;
-  const botIdxSet = new Set(theInputs.keys());
   const hooks = hooksHanded ?? {};
-  if (!G || !botIdxSet.size || !asItsGuardReadsIt(G.world)) return;
+  if (!G || !theInputs.size || !asItsGuardReadsIt(G.world)) return;
   G.turnOrders = asItsGuardReadsIt(G.turnOrders) ?? {};
   if (typeof hooks.terrainMult === 'function') botTurnCache(G).terrainMult = hooks.terrainMult; // the engine's unit×terrain figure, for botBattleForce
-  eachBotRealmPlansInItsSeat(botIdxSet, (pi) => {
+  eachComputerRealmPlansFromItsInputInItsSeat(theInputs, (input, pi) => {
     if (botConceded(G, pi)) return; // a conceded realm only ever Defends
     const T = botTuning(G, pi); // per-realm overlays (alignment / race)
     botSetDuelStances(G, pi, hooks.duelSim); // Sept 2026 (Toby): duel by judgement, not temper
-    botNoteLand(G, pi); // expansion-pressure bookkeeping (once per turn)
-    const L = botLedger(G, pi),
+    botNoteLand(input); // expansion-pressure bookkeeping (once per turn)
+    const L = botLedger(input),
       roles = botRoles(G, pi);
     const all = theCharactersOf(G).filter((c): c is Character => c != null && c.alive && c.player === pi && !c._isHeir);
     const chars = all.filter((c) => theUnitsWithGapsOf(c).length > 0);
@@ -364,7 +363,7 @@ export function runBotMovement(
       const isLeader = roles.leaders.includes(c.id);
       const armed = theUnitsWithGapsOf(c).length > 0;
       const pre = [];
-      const hire = botHireOrder(G, pi, c, L);
+      const hire = botHireOrder(input, c, L);
       if (hire) pre.push(hire);
       // Sept 2026 (review R10): a king in poor health with no host on the doorstep rests the year out.
       if (c.isKing && !homeThreat && !botUnderAttack(G, pi)) {

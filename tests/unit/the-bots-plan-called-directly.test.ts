@@ -120,7 +120,10 @@ import {
   type Character,
 } from '../lib/the-middle-of-a-bot-world-in-a-turn-on-the-engines-modules.ts';
 import { theNewestWeightsCounted } from '../lib/the-newest-weights-of-the-bots-each-name-read-counted.ts';
-import { theInputsOfTheComputerRealms } from '../../src/engine/bots/the-input-a-computer-realm-plans-from-its-view-its-realm-its-heroes-and-its-door.ts';
+import {
+  theInputAComputerRealmPlansFrom,
+  theInputsOfTheComputerRealms,
+} from '../../src/engine/bots/the-input-a-computer-realm-plans-from-its-view-its-realm-its-heroes-and-its-door.ts';
 
 const engine = await loadTheEngineOnItsModules({ seed: Number(process.env['KC_SEED']) >>> 0 || 1 });
 quietEngineLog(engine);
@@ -355,6 +358,12 @@ const THE_ENGINES_FUNCTIONS_CALLED_BY_NAME = {
 const fn = (name: keyof typeof THE_ENGINES_FUNCTIONS_CALLED_BY_NAME) =>
   THE_ENGINES_FUNCTIONS_CALLED_BY_NAME[name] as unknown as Fn;
 /** The inputs a pass is handed (B-17cg), built as the plan builds them, for a world this file stages loosely. */
+/** A computer realm's input (B-17cg), built as the plan builds it, for a world this file stages loosely. */
+const theInputOf = (G: unknown, seat: unknown) =>
+  theInputAComputerRealmPlansFrom(
+    G as Parameters<typeof theInputAComputerRealmPlansFrom>[0],
+    seat as Parameters<typeof theInputAComputerRealmPlansFrom>[1],
+  );
 const theInputsOf = (G: unknown, bots: unknown) =>
   theInputsOfTheComputerRealms(
     G as Parameters<typeof theInputsOfTheComputerRealms>[0],
@@ -1454,7 +1463,7 @@ describe('The intel and the setup on what no matrix game hands them', () => {
       fn('botAlignOf')(G, 0),
       fn('botConceded')(G, 0),
       fn('botRelationRaw')(G, 0, 1),
-      fn('botNoteLand')(G, 0),
+      fn('botNoteLand')(theInputOf(G, 0)),
     ]).toEqual([[], [], null, {}, 0, 0, 0, 1, 1, 0, 2, 'Neutral', false, 'neutral', undefined]);
     // a hero of none, a fallen one, and one standing where the world lists no province (the sight's read throws: the
     // intel's own sight answers)
@@ -1677,7 +1686,7 @@ describe('The intel and the setup on what no matrix game hands them', () => {
     expect(fn('botTargetDefence')(seen, 0, seen.world.provinces[1])).toBe(0);
     // the land counted on a world that lists no provinces
     const noLand = { turn: 2, world: {}, players: [{}] };
-    fn('botNoteLand')(noLand, 0);
+    fn('botNoteLand')(theInputOf(noLand, 0));
     expect(json(noLand.players[0])).toBe('{"_botLandPrev":0,"_botLandSeenTurn":2}');
     // a spy's report read on a state with no turn
     expect(
@@ -1780,7 +1789,7 @@ describe("The strategy's helpers on what no matrix game hands them (P1-10b41)", 
         () => fn('botIsBotPlayer')({ players: [{ _isBot: false, isBot: true }, null] }, 1),
         () => fn('botIsBotPlayer')({ players: [{ _isBot: true }] }, 0),
         () => fn('botRoles')(aWorld(), 0),
-        () => fn('botLedger')(aWorld(), 0),
+        () => fn('botLedger')(theInputOf(aWorld(), 0)),
         () =>
           fn('botHomeId')(
             aWorld({ players: [{ homeProvinceId: 7 }], world: { provinces: [null, aProvince({ id: 1 })] } }),
@@ -1861,7 +1870,7 @@ describe("The strategy's helpers on what no matrix game hands them (P1-10b41)", 
               },
             ],
           });
-          return [fn('botRoles')(G, 0), fn('botLedger')(G, 0), fn('botUpkeep')(G, 0)];
+          return [fn('botRoles')(G, 0), fn('botLedger')(theInputOf(G, 0)), fn('botUpkeep')(G, 0)];
         },
         () =>
           fn('botUpkeep')(
@@ -1952,7 +1961,7 @@ describe("The strategy's helpers on what no matrix game hands them (P1-10b41)", 
       });
     const theChest = (pay: number) => {
       const G = atWar(pay);
-      const ledger = fn('botLedger')(G, 0) as { warFooting: boolean; diag: { reserve: number } };
+      const ledger = fn('botLedger')(theInputOf(G, 0)) as { warFooting: boolean; diag: { reserve: number } };
       return { warFooting: ledger.warFooting, wages: fn('botUpkeep')(G, 0), reserve: ledger.diag.reserve };
     };
     const theShare = (wages: number) => Math.floor(wages * W.theShareOfTheWagesTheChestKeepsOnAWarFooting);
@@ -2176,8 +2185,7 @@ describe("The strategy's helpers on what no matrix game hands them (P1-10b41)", 
           const h = { id: 2, player: null, alive: true, location: 0, alignment: 'Neutral', skills: {} };
           return [
             fn('botHireOrder')(
-              aWorld({ world: { provinces: [aProvince()] }, characters: [null, h] }),
-              0,
+              theInputOf(aWorld({ world: { provinces: [aProvince()] }, characters: [null, h] }), 0),
               { id: 1, location: 0 },
               L,
             ),
@@ -2314,7 +2322,7 @@ describe("The strategy's helpers on what no matrix game hands them (P1-10b41)", 
         () => fn('botFlyerType')(null),
         () => fn('botFlyerType')({}),
         () => fn('botHeroCap')({ world: {} }, 0),
-        () => fn('botHireOrder')(aWorld(), 0, { id: 1, location: 0 }, aLedger()),
+        () => fn('botHireOrder')(theInputOf(aWorld(), 0), { id: 1, location: 0 }, aLedger()),
         () => fn('botRaiseTargets')({ heroGraveyard: [{ id: 4, player: 0, location: 2 }] }, 0),
         () =>
           fn('botRaiseTargets')(
@@ -2445,7 +2453,7 @@ describe("The strategy's helpers on what no matrix game hands them (P1-10b41)", 
               ...[2, 3, 4, 5, 6].map((id) => ({ id, player: 0, alive: true, location: 0 })),
             ],
           });
-          return [fn('botRoles')(G, 0), fn('botLedger')(G, 0)];
+          return [fn('botRoles')(G, 0), fn('botLedger')(theInputOf(G, 0))];
         },
         () => {
           // a court of five heroes who each lead three units and a king who leads none, at turn 5, where a flyer is raised:
@@ -2491,7 +2499,7 @@ describe("The strategy's helpers on what no matrix game hands them (P1-10b41)", 
               { id: 5, player: 0, alive: true, location: 0 },
             ],
           });
-          return fn('botLedger')(G, 0);
+          return fn('botLedger')(theInputOf(G, 0));
         },
       ]),
     ).toBe(
@@ -6328,7 +6336,7 @@ describe('A Divine or Undead bot with Diplomatic Protocols hires across the ban,
     const theHire = (alignment: string, discoveries: readonly Raw[], theWanderers: string) => {
       const G = aRealm(alignment, discoveries, [aHero()], theWanderers, 0);
       const L: Raw = { budget: 40, upkeep: 0, upkeepCap: 40, income: 0, warFooting: false, recruitedByProv: {} };
-      const order = fn('botHireOrder')(G, 0, aHero(), L) as Raw | null;
+      const order = fn('botHireOrder')(theInputOf(G, 0), aHero(), L) as Raw | null;
       const theAction = typeof order?.['action'] === 'string' ? order['action'] : 'none';
       return `${theAction} ${String(40 - Number(L['budget']))}g`;
     };
