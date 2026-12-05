@@ -51,7 +51,9 @@ function theCharactersOf(G: GameState): readonly (Character | null | undefined)[
   return asItsGuardReadsIt(G.characters) ?? [];
 }
 /** The world's provinces, where the code tests the list for a gap. */
-function theProvincesOf(G: GameState): readonly (Province | null | undefined)[] {
+function theProvincesOf(input: TheInputAComputerRealmPlansFrom): readonly (Province | null | undefined)[] {
+  // the saved game, for the reads still to fix: its own (B-17ch)
+  const G = input.theSavedGameForTheReadsStillToFix;
   return asItsGuardReadsIt(G.world.provinces) ?? [];
 }
 /** Realm `pi`'s own heroes alive, from its view where the turn kept the world aside (B-17bl), in the world's order. */
@@ -233,7 +235,7 @@ export function botOwnPower(input: TheInputAComputerRealmPlansFrom) {
     heroes++;
     if ((asItsGuardReadsIt(c.armies) ?? []).length) field += botBattleForce(G, c, null, 'plain', { viewerPi: pi });
   });
-  theProvincesOf(G).forEach((p) => {
+  theProvincesOf(input).forEach((p) => {
     if (!itHolds(G, pi, p)) return;
     inc += p.tax || 0;
     gar += botForceStrength(p.garrisonArmies);
@@ -274,7 +276,7 @@ export function botRivalPower(input: TheInputAComputerRealmPlansFrom, j: number)
   });
   let inc = 0,
     land = 0;
-  theProvincesOf(G).forEach((p) => {
+  theProvincesOf(input).forEach((p) => {
     if (!p || !botKnows(input, p.id)) return;
     const b = botBelief(input, pi, p);
     if (b?.owner !== j) return;
@@ -327,7 +329,7 @@ export function botWarPrize(input: TheInputAComputerRealmPlansFrom, j: number) {
   );
   // each province's land and holder as the realm's own map gives them (R-043)
   const theMap = botMapAsKnown(G, pi);
-  return theProvincesOf(G).some((X) => {
+  return theProvincesOf(input).some((X) => {
     if (!X || !botKnows(input, X.id) || botBelievedOwner(input, X) !== j) return false;
     const theLand = theMap[X.id]?.terrain;
     if (theLand == null || theLand === 'sea') return false;
@@ -362,7 +364,7 @@ export function botStillExpanding(input: TheInputAComputerRealmPlansFrom) {
   const G = input.theSavedGameForTheReadsStillToFix;
   const pi = input.seat;
   if (botStallTurns(G, pi) >= BOT_WAR.stallFree) return false;
-  return theProvincesOf(G).some((P) => {
+  return theProvincesOf(input).some((P) => {
     if (!itHolds(G, pi, P) || P.terrain === 'sea') return false;
     for (let i = 0; i < 6; i++) {
       const N = botNeighbourProv(G, P, i);

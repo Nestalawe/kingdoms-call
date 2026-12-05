@@ -182,7 +182,7 @@ export function botDiplomacyTreatsAndWarsByAlignmentTheGrudgeAndAReckoningClaim(
       // R-043 (B-17k2, the maintainers' answer of 30 November): the bot weighs a Treat by its own realm's relation with
       // the rival, as its Diplomacy card shows it, and takes no account of the rival's alliances with other realms:
       // an alliance is told only to the two realms in it.
-      if (botAlignFriendly(G, idx, rival)) {
+      if (botAlignFriendly(input, rival)) {
         if (!_grudge && !areAllied(turnContext, idx, rival)) theDeclarationsOf(idx)[rival] = THE_TREAT_DECLARATION;
         return;
       }

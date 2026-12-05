@@ -1857,7 +1857,10 @@ export const BOT_ALLY_ALIGN_DIST = (): number =>
 export function botAlignOf(G: Pick<GameState, 'players'>, pi: number) {
   return theAlignmentARealmReadsAs((asItsGuardReadsIt(G.players) ?? [])[pi]?.alignment);
 }
-export function botAlignFriendly(G: Pick<GameState, 'players'>, a: number, b: number) {
+export function botAlignFriendly(input: TheInputAComputerRealmPlansFrom, b: number) {
+  // the saved game, for the reads still to fix: its own (B-17cg)
+  const G = input.theSavedGameForTheReadsStillToFix;
+  const a = input.seat;
   return alignDistP(botAlignOf(G, a), botAlignOf(G, b)) <= BOT_ALLY_ALIGN_DIST();
 }
 /** B-17ca (R-043): whether realm `b`'s creed sits within the steps realm `a` courts, as `a`'s Diplomacy card shows it:
@@ -1867,7 +1870,7 @@ export function botAlignFriendlyAsItsCardShows(input: TheInputAComputerRealmPlan
   const G = input.theSavedGameForTheReadsStillToFix;
   const a = input.seat;
   const view = theViewAComputerRealmPlansFrom(G, a);
-  if (!view) return botAlignFriendly(G, a, b);
+  if (!view) return botAlignFriendly(input, b);
   const creed = view.realms[b]?.alignment;
   if (creed == null) return null;
   return alignDistP(botAlignOf(G, a), theAlignmentARealmReadsAs(creed)) <= BOT_ALLY_ALIGN_DIST();
