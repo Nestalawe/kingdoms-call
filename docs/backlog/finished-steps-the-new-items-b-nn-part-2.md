@@ -59,6 +59,7 @@ B-17's rows from B-17au on; its first rows are in
 - B-17bu: #1015 BOT-V1: a computer realm weighs a rival host it sees as its report shows it
 - B-17bv: #1016 BOT-V1: the computer realms' notes weigh a seen host as the report shows it; unmet realms; a concession
 - B-17bw: #1019 BOT-V1: a rival commander as the spies' record of him shows him, no items or marks without one
+- B-17bx: #1019 BOT-V1: wanderers by their best skill, chieftains by the assumed profile, a guard as the report counts him
 
 ## The new items, continued
 

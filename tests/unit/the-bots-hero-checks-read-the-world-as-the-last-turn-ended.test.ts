@@ -5,7 +5,8 @@
 // view (B-17bk); with one it never met, as no card shows it: neutral (B-17bv). Two reads stay as they were, each pinned
 // here: a rival its Clairvoyance watched last turn (B-17cd, KD-570) and any rival while its own war of this turn is in
 // force (B-17cd, KD-629), whom it sees as the saved game has them. A rival commander carries the things its spies'
-// record of him names, none without a record, and no companion's aura lifts him (B-17bw).
+// record of him names, none without a record, and no companion's aura lifts him (B-17bw). A wanderer is known by his
+// best skill where it sees him, by his whole sheet beside a hero of its own (B-17bx).
 // Each case keeps the world, then changes the world as it stands, and asks the checks: an answer from the changed world
 // is a check still reading it.
 // Level 1 (unit): the checks called directly on the engine's modules, on the middle of a bot world
@@ -30,7 +31,7 @@ import { upgradeGameState } from '../../src/engine/saves/upgrade-a-saved-game-an
 import { THE_STATES_TWO_REALMS_STAND_IN } from '../../src/content/the-relations-between-two-realms-the-three-states-a-pair-stands-in-and-the-treat-declaration.ts';
 import { THE_TREAT_DECLARATION } from '../../src/content/the-relations-between-two-realms-the-three-states-a-pair-stands-in-and-the-treat-declaration.ts';
 import { THE_DIPLOMACY_LADDER } from '../../src/content/the-diplomacy-ladder-a-mutual-treats-step-a-wars-step-the-overtures-kind-and-the-small-games-alliance-limit.ts';
-import { botAssumedChar } from '../../src/engine/bots/strategy.ts';
+import { botAssumedChar, botHireBias } from '../../src/engine/bots/strategy.ts';
 import { ALL_MAGIC_ITEMS_P } from '../../src/content/kingdoms-call-data.ts';
 import { theViewAComputerRealmPlansFrom } from '../../src/engine/bots/the-world-a-computer-realm-plans-from-kept-as-the-last-turn-ended.ts';
 
@@ -330,5 +331,26 @@ describe("the bots' hero checks read the world as the last turn ended", () => {
     const led = (h: typeof crowned) => botEffForce(G, h, h.armies, 0);
     expect(led(unspied), "a companion's Crown: not read").toBeLessThan(led(crowned));
     expect(led(staved), 'the Stave found since the record: not read').toBeLessThan(led(crowned));
+  });
+
+  test('a wanderer: his best skill where it sees him, his whole sheet beside a hero of its own (B-17bx)', () => {
+    const { b } = stage();
+    const far = b.hero({ player: null, at: b.X, skills: { spy: 5, melee: 2 } }); // in its land, no hero of its beside
+    const beside = b.must(b.ring1[0], 'a province next to the middle');
+    b.own(beside, 0);
+    b.hero({ player: 0, at: beside });
+    const near = b.hero({ player: null, at: beside, skills: { spy: 5, melee: 2 } });
+    const G = b.state();
+    upgradeGameState(G);
+    keepTheWorldTheComputerRealmsPlanFrom(G, playerView);
+    const asSaved = (h: typeof far) =>
+      b.must(
+        G.characters.find((c) => c.id === h.id),
+        'a saved hero',
+      );
+    expect(botKnownSkills(G, 0, far), 'seen: his fame').toEqual({ spy: 5 });
+    expect(botKnownSkills(G, 0, near), 'beside a hero of its own: the Charm card').toEqual({ spy: 5, melee: 2 });
+    expect(botAssumedChar(G, 0, asSaved(far)).skills, "the duel forecast's copy").toEqual({ spy: 5 });
+    expect(botHireBias(G, 0, asSaved(far)), 'his Melee 2, not shown: no fighter').toBe(0);
   });
 });

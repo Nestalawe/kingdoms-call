@@ -73,7 +73,7 @@ BOT-V1 makes a computer realm plan from its realm's view. The move is built; wha
 beyond the view, and the code's shape) is one pull request led by the compiler, one commit a row, with one proof at
 the end (a maintainer's answer of 5 December): its rows, in their order, are in
 [their own file](the-b-17-group-bot-v1-a-computer-realm-plans-from-its-realms-view.md). The reads still open are
-KD-566, KD-567, KD-570, KD-591, KD-614 to KD-619, KD-622, KD-625, KD-629 and KD-630, each fixed by a row; it
+KD-567, KD-570, KD-591, KD-615 to KD-619, KD-622, KD-629 and KD-630, each fixed by a row; it
 also takes KD-586 (a computer realm's new king left idle).
 
 **Why here** (a maintainer's answers of 3, 4 and 5 December): BOT-V1 is the next change to how the bots play, and

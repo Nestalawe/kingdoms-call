@@ -55,6 +55,7 @@ import {
   botTargetDefence,
   botTurnCache,
   botVisibleCharsIn,
+  botTheGuardsTheReportCounts,
 } from './intel.ts';
 import { getSeaCapability } from '../units/movement-pools.ts';
 import {
@@ -327,9 +328,15 @@ export function botProvUndefended(G: GameState, prov: Province | null | undefine
     return !!b && (b.tax || 0) < theInfiltration.theTaxBelowWhichUnownedGroundCountsAsEmpty && b.owner == null; // only poor, unowned ground is ASSUMED empty
   }
   // a province in sight: its garrison, and whether a hero there leads companies, are in the realm's report, so the view
-  // would agree: not moved in this row; its guards stay on the saved game (B-17bx)
+  // would agree: not moved. B-17bx: its guard as the report counts him, given only where the realm holds the province or
+  // has visited it; where no turn kept the world, its defenders as they stand
   if ((asItsGuardReadsIt(prov.garrisonArmies) ?? []).length > 0) return false;
-  if ((asItsGuardReadsIt(prov.neutralDefenders) ?? []).length > 0 || (asItsGuardReadsIt(prov.npcArmies) ?? 0) > 0)
+  if (theViewAComputerRealmPlansFrom(G, pi)) {
+    if (botTheGuardsTheReportCounts(G, pi, prov) > 0) return false;
+  } else if (
+    (asItsGuardReadsIt(prov.neutralDefenders) ?? []).length > 0 ||
+    (asItsGuardReadsIt(prov.npcArmies) ?? 0) > 0
+  )
     return false;
   return !botVisibleCharsIn(G, pi, prov).some(
     (e) => e.player !== pi && theUnitsWithGapsOf(e).length > 0 && !e._justDefeated,

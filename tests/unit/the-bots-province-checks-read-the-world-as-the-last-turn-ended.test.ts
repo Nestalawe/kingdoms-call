@@ -3,6 +3,8 @@
 // the provinces it remembers, the features it discovered (only those) and the graves it knows of come from the copy
 // of the world the turn kept as it loaded the save, not from the world as the turn's start has left it. Two reads the view can't give yet stay on the world as it stands: the holder of a
 // province beside only a hero of its own (B-17cb) and the true land of a province it sees only on the map (P1-23i).
+// A province's guard is counted as the report counts him, only where the realm holds or has visited it, and a guard's
+// chieftain weighs in with the assumed profile where it doesn't hold the province (B-17bx).
 // Each case keeps the world, then changes the world as it stands, and asks the checks: an answer from the changed
 // world is a check still reading it.
 // Level 1 (unit): the checks called directly on the engine's modules, on the middle of a bot world
@@ -11,6 +13,7 @@
 import { describe, expect, test } from 'vitest';
 import { aBotBoard } from '../lib/the-middle-of-a-bot-world-on-the-engines-modules.ts';
 import {
+  botBattleForce,
   botBelief,
   botGuessDefence,
   botKnownFeatures,
@@ -18,6 +21,7 @@ import {
   botMapAsKnown,
 } from '../../src/engine/bots/intel.ts';
 import { keepTheWorldTheComputerRealmsPlanFrom } from '../../src/engine/bots/the-world-a-computer-realm-plans-from-kept-as-the-last-turn-ended.ts';
+import { botProvUndefended } from '../../src/engine/bots/missions.ts';
 import { playerView } from '../../src/engine/sight/what-each-realm-may-see-of-the-world.ts';
 import { upgradeGameState } from '../../src/engine/saves/upgrade-a-saved-game-and-check-it.ts';
 
@@ -111,7 +115,7 @@ describe("the bots' province checks read the world as the last turn ended", () =
     expect(botKnownFeatures(G, 0, G.world.provinces[b.X.id]), 'neither, until it discovers them').toEqual([]);
   });
 
-  test("a visited province's guess at its defence: the holder as the view shows it (KD-625's guard count aside)", () => {
+  test("a visited province's guess at its defence: the holder as the view shows it", () => {
     const { b, G, farOff, me } = stage();
     farOff.tax = 1; // a poor province: the band guesses one or two units, not seven
     farOff.neutralDefenders = Array.from({ length: 7 }, (_, k) => ({
@@ -129,5 +133,48 @@ describe("the bots' province checks read the world as the last turn ended", () =
     expect(botGuessDefence(G, 0, G.world.provinces[farOff.id]), 'the guess, from the wealth band still').toBe(before);
     farOff.neutralDefenders = [];
     expect(botGuessDefence(G, 0, G.world.provinces[farOff.id]), 'the guess, which counts no defenders').toBe(before);
+  });
+
+  test("a visited province's guard: its own defenders, not an armed wanderer standing there (B-17bx)", () => {
+    const { b, G, farOff, me } = stage();
+    farOff.tax = 1;
+    farOff.neutralDefenders = Array.from({ length: 2 }, (_, k) => ({
+      type: 'Men-at-Arms',
+      quality: 'Regular',
+      race: 'Human',
+      unitName: `Fenmoor Watch ${String(k)}`,
+    }));
+    farOff['visitedBy'] = [0];
+    me['_provMemory'] = { [String(farOff.id)]: { turn: 8, terrain: 'plain', owner: null, tax: 1, armyTypes: [] } };
+    const deserter = b.hero({ player: null, at: farOff, troops: 4 }); // a hero of no realm, not the guard
+    keepTheWorldTheComputerRealmsPlanFrom(G, playerView);
+    const withHim = botGuessDefence(G, 0, G.world.provinces[farOff.id]);
+    farOff.characters = farOff.characters.filter((id) => id !== deserter.id);
+    expect(withHim, 'the deserter: not counted').toBe(botGuessDefence(G, 0, G.world.provinces[farOff.id]));
+  });
+
+  test("a province only spied, never held nor visited: no guard shown, so an infiltrator's check reads none (B-17bx)", () => {
+    const { G, farOff: spied, me } = stage();
+    me['_spiedProvincesThisTurn'] = [spied.id]; // its spies saw it in the turn just ended
+    spied.neutralDefenders = [{ type: 'Men-at-Arms', quality: 'Regular', race: 'Human', unitName: 'Ashford Watch' }];
+    spied['npcArmies'] = 1;
+    keepTheWorldTheComputerRealmsPlanFrom(G, playerView);
+    expect(botProvUndefended(G, G.world.provinces[spied.id], 0), 'its defenders: not in the report').toBe(true);
+  });
+
+  test("a guard's chieftain where it doesn't hold the province: the assumed profile, not his Tactical (B-17bx)", () => {
+    const { b, G, farOff } = stage();
+    farOff['visitedBy'] = [0];
+    const chieftain = b.hero({ player: null, at: farOff, troops: 3, skills: { tactical: 5 } });
+    chieftain['_isNeutralGuard'] = true;
+    keepTheWorldTheComputerRealmsPlanFrom(G, playerView);
+    const asSaved = b.must(
+      G.characters.find((c) => c.id === chieftain.id),
+      'the chieftain',
+    );
+    const weighed = () => botBattleForce(G, asSaved, asSaved.armies, 'plain', { defending: true, viewerPi: 0 });
+    const withHisTactical = weighed();
+    asSaved.skills = { tactical: 0 };
+    expect(withHisTactical, 'his Tactical 5: not read').toBe(weighed());
   });
 });

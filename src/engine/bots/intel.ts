@@ -90,11 +90,13 @@ interface TheStateAsTheEstimatesReadIt {
   readonly characters?: TheHeroesAsTheDruidCheckReadsThem;
   readonly turn?: number | undefined;
 }
-/** A hero whose skills a realm may know: whose he is, his id and his skills. */
+/** A hero whose skills a realm may know: whose he is, his id, his skills, where he stands, and whether he guards it. */
 interface AHeroWhoseSkillsAreKnown {
   readonly player?: number | null | undefined;
   readonly id?: number | string | null | undefined;
   readonly skills?: Readonly<Partial<Record<string, number>>> | null | undefined;
+  readonly location?: number | null | undefined;
+  readonly _isNeutralGuard?: boolean | undefined;
 }
 // The kinds of result a bot weighs (B-06h, T7: the rules pulled out). The rule says what, the bot says how much
 // (docs/decisions/README.md): the bot asks a rule what an effect does (a company's wage: 3 gold a turn), and its
@@ -841,19 +843,10 @@ export function botGuessDefence(G: GameState, pi: number, prov: Province | null 
   // province — "N neutral defenders (composition unknown — Spy this province to reveal)" — and that
   // count is read live every turn. So a bot that has been here knows HOW MANY hold it, never what
   // they are, and prices them at an average unit.
-  // the holder as it stands is the view's, which gives it for a visited province; the guard's count stays on the saved
-  // game: it takes any armed hero of no realm here, the view only the guard (KD-625, B-17bx)
+  // the holder as it stands is the view's, which gives it for a visited province
   const holderNow = prov && I.visited.has(prov.id) ? theProvinceAsTheRealmSeesItNow(G, pi, prov).owner : undefined;
   if (prov && I.visited.has(prov.id) && (holderNow == null || holderNow === b.owner)) {
-    if (b.owner == null) {
-      const guard = (asItsGuardReadsIt(prov.characters) ?? [])
-        .map((id) => (asItsGuardReadsIt(G.characters) ?? []).find((x) => asItsGuardReadsIt(x)?.id === id))
-        .find((x) => x?.alive && x.player === null && (asItsGuardReadsIt(x.armies) ?? []).length);
-      const n = guard
-        ? (asItsGuardReadsIt(guard.armies) ?? []).length
-        : (asItsGuardReadsIt(prov.neutralDefenders) ?? []).length;
-      return n * AVG_UNIT * BOT_DEF_BONUS;
-    }
+    if (b.owner == null) return botTheGuardsTheReportCounts(G, pi, prov) * AVG_UNIT * BOT_DEF_BONUS;
   }
   // Otherwise: the wealth band, which is public on the map to anyone who can see the hex at all
   // (Rich 3-4 / Prosperous 2-3 / Poor 1-2 defenders is how the world was stocked). A rival's own
@@ -865,6 +858,20 @@ export function botGuessDefence(G: GameState, pi: number, prov: Province | null 
   return (
     units * AVG_UNIT * (owned ? theWeights.theFactorTheBotsGuessARivalsProvinceHeldMoreHeavilyBy : 1) * BOT_DEF_BONUS
   );
+}
+/** B-17bx (R-043): how many companies guard province `prov` as realm `pi`'s report counts them: its view's count of the
+ *  guard's (the chieftain's companies, else the province's own defenders), given for a province it holds or has
+ *  visited; none where the view gives no guard. Where no turn kept the world, as before: the first armed hero of no
+ *  realm there, else the defenders. */
+export function botTheGuardsTheReportCounts(G: GameState, pi: number, prov: Province) {
+  if (theViewAComputerRealmPlansFrom(G, pi))
+    return theProvinceInTheRealmsView(G, pi, prov.id)?.neutralGuard?.armyCount ?? 0;
+  const guard = (asItsGuardReadsIt(prov.characters) ?? [])
+    .map((id) => (asItsGuardReadsIt(G.characters) ?? []).find((x) => asItsGuardReadsIt(x)?.id === id))
+    .find((x) => x?.alive && x.player === null && (asItsGuardReadsIt(x.armies) ?? []).length);
+  return guard
+    ? (asItsGuardReadsIt(guard.armies) ?? []).length
+    : (asItsGuardReadsIt(prov.neutralDefenders) ?? []).length;
 }
 // Discovered features only — an undiscovered lair is not on this realm's map at all.
 // The view's own list (B-17bi), kept to those discovered: it also lists those found by exploring and the ritual sites
@@ -935,23 +942,54 @@ export function theSkillsARealmHasEarnedOfAHeroAsTheWorldStands(
   return theSkillsARealmHasEarnedOfAHero((G.players ?? [])[pi], G.turn, pi, e);
 }
 /** The skills realm `pi`'s bots know of a hero: from its own record in its view of the world it plans from (B-17bj),
- *  else (no turn kept the world aside) as the world stands. */
+ *  else (no turn kept the world aside) as the world stands. A hero of no realm, as its view shows him (B-17bx). */
 export function botKnownSkills(
   G: Pick<TheStateAsTheEstimatesReadIt, 'players' | 'turn'>,
   pi: number,
   e: AHeroWhoseSkillsAreKnown | null | undefined,
 ): Readonly<Partial<Record<string, number>>> | null {
   const view = theViewAComputerRealmPlansFrom(G, pi);
+  if (view && e && e.player == null) return theSkillsTheViewShowsOfAHeroOfNoRealm(G, view, pi, e);
   return theSkillsARealmHasEarnedOfAHero(view ? view.me : (G.players ?? [])[pi], G.turn, pi, e);
 }
-/** The record realm `pi`'s spies hold of a rival's hero, from its view of the world it plans from (else, no turn kept
- *  the world aside, as the world stands), while the skills it tells stay known; else none. */
-function theSpyRecordTheBotsReadOfARivalsHero(
+/** A sheet of skills as a view holds one it types loosely: each skill's level, where every level is a number. */
+function aSheetOfSkills(x: unknown): Readonly<Partial<Record<string, number>>> | null {
+  if (typeof x !== 'object' || x === null) return null;
+  const entries = Object.entries(x);
+  return entries.every((kv): kv is [string, number] => typeof kv[1] === 'number') ? Object.fromEntries(entries) : null;
+}
+/** B-17bx (R-043): the skills realm `pi`'s view shows of a hero of no realm, as its report gives them. Its spies'
+ *  record of him, while it stays known. A chieftain guarding a province: his skills where the realm holds it, else
+ *  none (the assumed profile). A wanderer: his whole skills where he stands, unarmed, beside a hero of its own (the
+ *  Charm card); else his best skill where it sees him (his fame); else none. */
+function theSkillsTheViewShowsOfAHeroOfNoRealm(
+  G: Pick<TheStateAsTheEstimatesReadIt, 'players' | 'turn'>,
+  view: NonNullable<ReturnType<typeof theViewAComputerRealmPlansFrom>>,
+  pi: number,
+  e: AHeroWhoseSkillsAreKnown,
+): Readonly<Partial<Record<string, number>>> | null {
+  const r = theSpyRecordTheBotsReadOfAHeroNotTheirOwn(G, pi, e);
+  if (r) return r.skills ?? {};
+  if (e._isNeutralGuard) {
+    const there = e.location != null ? view.provinces[e.location] : undefined;
+    const leader = there?.id === e.location ? there?.neutralGuard?.leader : undefined;
+    return leader?.id === e.id ? aSheetOfSkills(leader?.skills) : null;
+  }
+  const beside = view.heroesBesideItsOwn.find((h) => h.id === e.id);
+  if (beside?.skills) return beside.skills;
+  const seen = view.heroesItSees.find((h) => h.id === e.id);
+  if (!seen) return null;
+  return seen.topSkill ? { [seen.topSkill.skill]: seen.topSkill.level } : {};
+}
+/** The record realm `pi`'s spies hold of a hero not its own (another realm's, or of none), from its view of the world
+ *  it plans from (else, no turn kept the world aside, as the world stands), while the skills it tells stay known; else
+ *  none. */
+function theSpyRecordTheBotsReadOfAHeroNotTheirOwn(
   G: Pick<TheStateAsTheEstimatesReadIt, 'players' | 'turn'>,
   pi: number,
   e: AHeroWhoseSkillsAreKnown | null | undefined,
 ) {
-  if (e?.player == null || e.player === pi) return null;
+  if (!e || e.player === pi) return null;
   const view = theViewAComputerRealmPlansFrom(G, pi);
   const itsRecord = view ? view.me : (G.players ?? [])[pi];
   const r = itsRecord?._spiedHeroSkills?.[String(e.id)];
@@ -967,7 +1005,8 @@ function theSpyRecordTheBotsReadOfARivalsHero(
 const A_THING_NO_WORLD_HOLDS = -1;
 /** The treasury's items by name (each copy of a row under its own name too), built once on first use. */
 let theTreasurysItemsByName: ReadonlyMap<string, (typeof ALL_MAGIC_ITEMS_P)[number]> | null = null;
-/** B-17bw (R-043): the things realm `pi`'s bots know a rival's hero carries: those named in its spies' record of him,
+/** B-17bw (R-043): the things realm `pi`'s bots know a hero not their own carries (another realm's; B-17bx, one of no
+ *  realm too): those named in its spies' record of him,
  *  while the skills it tells stay known (each the treasury's item of that name, copied, so the tables say what it
  *  does); else none. A name the treasury doesn't hold is left out: no table tells the realm what that thing does. */
 export function theItemsTheBotsKnowARivalsHeroCarries(
@@ -975,7 +1014,7 @@ export function theItemsTheBotsKnowARivalsHeroCarries(
   pi: number,
   e: AHeroWhoseSkillsAreKnown | null | undefined,
 ) {
-  const r = theSpyRecordTheBotsReadOfARivalsHero(G, pi, e);
+  const r = theSpyRecordTheBotsReadOfAHeroNotTheirOwn(G, pi, e);
   if (!r) return [];
   theTreasurysItemsByName ??= new Map(ALL_MAGIC_ITEMS_P.map((it) => [it.name, it]));
   const byName = theTreasurysItemsByName;
@@ -1021,7 +1060,9 @@ function aCommanderAsTheViewerKnowsHim<C extends ACommanderAsTheEstimatesReadHim
   c: C,
   viewerPi: number | null | undefined,
 ): C {
-  if (viewerPi == null || c.player == null || c.player === viewerPi) return c;
+  if (viewerPi == null || c.player === viewerPi) return c;
+  // B-17bx: a commander of no realm (a guard's chieftain) as the view shows him; as he is where no turn kept the world
+  if (c.player == null && !theViewAComputerRealmPlansFrom(G, viewerPi)) return c;
   return {
     ...c,
     skills: { ...(botKnownSkills(G, viewerPi, c) ?? BOT_ASSUMED_SKILLS) },
@@ -1191,10 +1232,7 @@ export function botBattleForce(
   const theRealm = theCommandersRealmAsTheViewerKnowsItsDiscoveries(G, c, viewerPi);
   const flank = doARealmsDiscoveriesWeightTheLinesBehindTheFront(theRealm);
   const width = battleFrontWidth(terrain);
-  const csk =
-    c && viewerPi != null && c.player != null && c.player !== viewerPi
-      ? botSkillsFor(G, viewerPi, c)
-      : (c?.skills ?? {}); // Sept 2026 (A5): a rival's skills only as our spies reported them
+  const csk = c && viewerPi != null && c.player !== viewerPi ? botSkillsFor(G, viewerPi, c) : (c?.skills ?? {}); // Sept 2026 (A5): a rival's skills only as our spies reported them; B-17bx: a chieftain's too
   // (the skills read by any skill's name: an assumed profile names no Naval)
   const theSkillsWeighed: Readonly<Partial<Record<string, number>>> = csk;
   // Tactical's rise a level and its most, and Naval's rise, are the battle's rows; the levels the bots weigh are their
