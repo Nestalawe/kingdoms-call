@@ -635,6 +635,8 @@ export function botRoamOrders(G: GameState, pi: number, c: Character, pre: reado
   const view = theViewAComputerRealmPlansFrom(G, pi);
   const theFeaturesItKnowsOf = (X: Province) =>
     view ? (view.provinces[X.id]?.features ?? []).length : theFeaturesWithGapsOf(X).length;
+  // B-17cb (R-043): its wealth as the realm's picture of it holds it (seen now, else as last seen), not as it is now
+  const theWealthItKnows = (X: Province) => (view ? Number(botBelief(G, pi, X)?.tax) || 0 : X.tax || 0);
   let best: { readonly X: Province; readonly d: number; readonly sc: number } | null = null;
   for (const X of theProvincesOf(G)) {
     if (!X || X.terrain === 'sea' || X.id === P.id || !botKnows(G, pi, X.id)) continue;
@@ -643,7 +645,8 @@ export function botRoamOrders(G: GameState, pi: number, c: Character, pre: reado
     if ((asItsGuardReadsIt(X.visitedBy) ?? []).includes(pi)) continue;
     const d = botPathLenAny(G, pi, P, X.id, theWork.theProvincesAwayARoamingHeroLooksForNewGround);
     if (d == null) continue;
-    const sc = (X.tax || 0) - d * theWork.whatEachStepAwayTakesOffARoamsTarget + (theFeaturesItKnowsOf(X) ? 1 : 0);
+    const sc =
+      theWealthItKnows(X) - d * theWork.whatEachStepAwayTakesOffARoamsTarget + (theFeaturesItKnowsOf(X) ? 1 : 0);
     if (!best || sc > best.sc) best = { X, d, sc };
   }
   if (!best) return botScoutOrders(G, pi, c, pre);

@@ -6,7 +6,8 @@
 // dead, and the White mage's province to bless and the neighbours he weighs. From B-17ca, a roamer weighs only the
 // features its view lists, and a thief weighs a rival's things only as its spies' record names them and a realm's creed
 // only as its Diplomacy card shows it (none for a realm it never met). From B-17cb, a thief's mark, a grand heist and a
-// spy's sabotage weigh a rival's capital by the crown the realm's map shows, now or as last seen. Each case keeps
+// spy's sabotage weigh a rival's capital by the crown the realm's map shows, now or as last seen, and a roamer a
+// remembered province's wealth as last seen. Each case keeps
 // the world as the turn does, then changes who holds the land in the world as it stands, and asks again: an answer
 // that follows the change is a read still on the saved game.
 // Level 1 (unit): the helpers called directly on the engine's modules, on the middle of a bot world
@@ -498,5 +499,33 @@ describe("a roamer's and a thief's choices read only what the realm's view shows
       (orders ?? []).find((o) => o?.action === 'sabotage')?.target,
       'the sabotage at the capital its memory crowned',
     ).toBe(String(theCrowned.id));
+  });
+
+  test('a roamer weighs a province he remembers by its wealth as last seen, not as it is now (B-17cb)', () => {
+    const b = aBotBoard(SEED);
+    b.G.turn = 12;
+    b.own(b.X, 0);
+    [...b.ring1, ...b.ring2].forEach((p) => {
+      p.tax = 0;
+    });
+    const outOfSight = (p: (typeof b.G.world.provinces)[number]) =>
+      p.owner !== 0 && p !== b.X && !b.nbrs(p).some((q) => q.owner === 0);
+    const remembered = b.ring2.filter(outOfSight).sort((p, q) => p.id - q.id);
+    const poorer = b.must(remembered[0], 'a province two away');
+    const richer = b.must(remembered.at(-1), 'another province two away');
+    // as last seen: the later one rich; as it is now, both poor
+    const memory = (tax: number) => ({ turn: 11, terrain: 'plain', owner: null, tax, armyTypes: [] });
+    b.must(b.G.players[0], 'realm 0')['_provMemory'] = {
+      [String(poorer.id)]: memory(0),
+      [String(richer.id)]: memory(30),
+    };
+    const him = b.hero({ player: 0, at: b.X, skills: { march: 1 } });
+    const G = keptThen(b);
+    const hero = b.must(
+      G.characters.find((c) => c.id === him.id),
+      'the roamer',
+    );
+    const orders = botRoamOrders(G, 0, hero, []) ?? [];
+    expect(orders[0]?.desc ?? '', 'toward the richer as last seen').toContain(richer.name);
   });
 });
