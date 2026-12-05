@@ -64,7 +64,7 @@ describe("a computer realm's ledger and war helpers read the world as the last t
   test('its chest and its income in the ledger as its view shows them', () => {
     const { b, realm } = stage();
     const G = keptThen(b);
-    const land = botLandCount(G, 0);
+    const land = botLandCount(theInputAComputerRealmPlansFrom(G, 0));
     const income = botTaxIncome(G, 0);
     const wages = botUpkeep(theInputAComputerRealmPlansFrom(G, 0));
     expect(land).toBeGreaterThan(0);
@@ -79,7 +79,7 @@ describe("a computer realm's ledger and war helpers read the world as the last t
     expect(L.diag?.gold, 'the chest').toBe(120);
     expect(L.income, 'the income').toBe(income);
     expect(botUpkeep(theInputAComputerRealmPlansFrom(G, 0)), 'the wage bill').toBe(wages);
-    expect(botLandCount(G, 0), 'its land provinces').toBe(land);
+    expect(botLandCount(theInputAComputerRealmPlansFrom(G, 0)), 'its land provinces').toBe(land);
   });
 
   test('a met rival at war is not beaten while its Diplomacy card shows him standing', () => {

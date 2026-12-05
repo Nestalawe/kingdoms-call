@@ -366,7 +366,7 @@ export function runBotPhaseOne(theInputs: TheInputsOfTheComputerRealmsBySeat, st
     // seen now or as last seen (B-17cb); a province's true land in the muster's and Spring's steps stays on the saved
     // game, as the view gives it as an illusion shows it (P1-23i)
     const itHolds = (P: Province | null | undefined) => whetherTheRealmHoldsTheProvinceAsItsViewShows(G, pi, P);
-    const valuable = (P: Province) => itHolds(P) && botIsValuable(G, P, pi);
+    const valuable = (P: Province) => itHolds(P) && botIsValuable(input, P);
     const hold = (d?: string): PhaseOrder => ({ action: 'defend', target: '', extra: '', desc: (d ?? '') || 'Hold' });
     /** A plain hold, a hero's free phase padded (marked in the bots' record of their choices). */
     const aPaddingHold = () => aPaddingOrder(G, 'hold', hold());
@@ -1060,7 +1060,7 @@ export function runBotPhaseOne(theInputs: TheInputsOfTheComputerRealmsBySeat, st
             )
               continue;
             if (holder != null && botRelationRaw(G, pi, holder) !== THE_STATES_TWO_REALMS_STAND_IN.atWar) continue;
-            const d = botTargetDefence(G, pi, N) + botEnemyChars(G, N, pi).force * BOT_DEF_BONUS;
+            const d = botTargetDefence(G, pi, N) + botEnemyChars(input, N).force * BOT_DEF_BONUS;
             const sc =
               // its wealth as the realm's picture of it holds it, seen now or as last seen (B-17cb)
               botTheWealthItKnowsOf(input, N) * theSteps.theWorthOfEachPointOfTaxInChoosingASecondFrontsTarget +

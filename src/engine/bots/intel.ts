@@ -886,10 +886,12 @@ export function botTheHolderAsItsMapShows(
  *  forms do: in a province of its own, one it has visited, one where a hero of its own stands or one its spies saw last
  *  turn; none where its view lists no garrison. Where no turn kept the world, the garrison as it stands. */
 export function botTheCompaniesGarrisonedAsItsViewListsThem(
-  G: GameState,
-  pi: number,
+  input: TheInputAComputerRealmPlansFrom,
   prov: Pick<Province, 'id' | 'garrisonArmies'>,
 ): number {
+  // the saved game, for the reads still to fix: its own (B-17cg)
+  const G = input.theSavedGameForTheReadsStillToFix;
+  const pi = input.seat;
   if (!theViewAComputerRealmPlansFrom(G, pi)) return (asItsGuardReadsIt(prov.garrisonArmies) ?? []).length;
   return theProvinceInTheRealmsView(G, pi, prov.id)?.garrison?.length ?? 0;
 }

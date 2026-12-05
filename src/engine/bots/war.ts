@@ -508,7 +508,7 @@ export function botPlanAssaults(
   const isPinnedOrNeeded = (c: Character, P: Province) => {
     // its own land from its view where the turn kept the world (B-17bo); a garrison's companies stay on the saved game;
     // a seen rival host as the report shows it (B-17bv)
-    if (!(itHolds(G, pi, P) && botIsValuable(G, P, pi))) {
+    if (!(itHolds(G, pi, P) && botIsValuable(input, P))) {
       /* not on valuable ground */
     } else {
       // would P fall if c left?
@@ -542,7 +542,7 @@ export function botPlanAssaults(
     // needed to reinforce a threatened valuable neighbour?
     for (let i = 0; i < 6; i++) {
       const N = botNeighbourProv(G, P, i);
-      if (itHolds(G, pi, N) && botIsValuable(G, N, pi) && botDefenceNeed(G, N, pi) > 0) return true;
+      if (itHolds(G, pi, N) && botIsValuable(input, N) && botDefenceNeed(input, N) > 0) return true;
     }
     return false;
   };
@@ -616,7 +616,10 @@ export function botIsLoadedFleet(armies: TheUnitsAsTheNavalChecksReadThem) {
 }
 // seek out a beatable, uncleared lair in our OWN adjacent land (safe to enter) so heroes actively
 // go clear hoards rather than only searching lairs they happen to stand on.
-export function botLairDir(G: GameState, P: Province, c: Character, pi: number) {
+export function botLairDir(input: TheInputAComputerRealmPlansFrom, P: Province, c: Character) {
+  // the saved game, for the reads still to fix: intel's (B-17cg), its own (B-17ch), spellcraft's (B-17ci)
+  const G = input.theSavedGameForTheReadsStillToFix;
+  const pi = input.seat;
   // botKnownFeatures — an UNDISCOVERED lair is not on this realm's map. A player must Explore or
   // Search to find one; bots were reading every hoard in their territory the moment the world was
   // generated.

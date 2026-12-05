@@ -283,7 +283,10 @@ describe("the bots' province checks read the world as the last turn ended", () =
     spied.neutralDefenders = [{ type: 'Men-at-Arms', quality: 'Regular', race: 'Human', unitName: 'Ashford Watch' }];
     spied['npcArmies'] = 1;
     keepTheWorldTheComputerRealmsPlanFrom(G, playerView);
-    expect(botProvUndefended(G, G.world.provinces[spied.id], 0), 'its defenders: not in the report').toBe(true);
+    expect(
+      botProvUndefended(theInputAComputerRealmPlansFrom(G, 0), G.world.provinces[spied.id]),
+      'its defenders: not in the report',
+    ).toBe(true);
   });
 
   test("a guard's chieftain where it doesn't hold the province: the assumed profile, not his Tactical (B-17bx)", () => {

@@ -58,7 +58,12 @@ describe("the hex distance is the map's, with the east-west wrap", () => {
   };
   // a realm of two provinces: its diameter is the distance between them
   const distance = (cols: number, a: [number, number], b: [number, number]) =>
-    botEmpireDiameter({ world: { cols, provinces: [province(0, ...a), province(1, ...b)] } } as never, 0);
+    botEmpireDiameter(
+      theInputAComputerRealmPlansFrom(
+        { world: { cols, provinces: [province(0, ...a), province(1, ...b)] } } as never,
+        0,
+      ),
+    );
   test("two provinces on the map's two edges are one hex apart", () => {
     expect(distance(10, [0, 2], [9, 2])).toBe(1);
   });

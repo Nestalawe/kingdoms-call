@@ -63,7 +63,7 @@ describe("a computer realm's notes and later reads weigh a seen host by the band
   test("botUpdateIntel's note keeps the band's reckoning and its strength, not his companies", () => {
     const [small, large] = forBothHosts((troops, quality) => {
       const { G, rivalId } = aRivalHostInSight(troops, quality);
-      botUpdateIntel(G, 0);
+      botUpdateIntel(theInputAComputerRealmPlansFrom(G, 0));
       const note = botEnemyIntel(G, 0).generals[rivalId];
       return { units: note?.units, strength: note?.strength };
     });
@@ -212,8 +212,7 @@ describe("a computer realm's notes and later reads weigh a seen host by the band
         };
       });
       return botHostsBesideATargetThatRideToItsDefence(
-        G,
-        0,
+        theInputAComputerRealmPlansFrom(G, 0),
         b.must(G.world.provinces[target], 'the target'),
         -1,
         new Map(),

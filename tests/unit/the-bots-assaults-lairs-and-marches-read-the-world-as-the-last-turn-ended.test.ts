@@ -11,6 +11,7 @@ import { botLairDir } from '../../src/engine/bots/war.ts';
 import { keepTheWorldTheComputerRealmsPlanFrom } from '../../src/engine/bots/the-world-a-computer-realm-plans-from-kept-as-the-last-turn-ended.ts';
 import { playerView } from '../../src/engine/sight/what-each-realm-may-see-of-the-world.ts';
 import { upgradeGameState } from '../../src/engine/saves/upgrade-a-saved-game-and-check-it.ts';
+import { theInputAComputerRealmPlansFrom } from '../../src/engine/bots/the-input-a-computer-realm-plans-from-its-view-its-realm-its-heroes-and-its-door.ts';
 
 const SEED = Number(process.env['KC_SEED']) >>> 0 || 1;
 
@@ -33,7 +34,7 @@ describe("the march's helpers read a computer realm's own land from the world as
       G.characters.find((c) => c.id === him.id),
       'the hero',
     );
-    const toward = botLairDir(G, here, hero, 0);
+    const toward = botLairDir(theInputAComputerRealmPlansFrom(G, 0), here, hero);
     expect(toward, 'a way to the lair').toBeGreaterThanOrEqual(0);
   });
 });

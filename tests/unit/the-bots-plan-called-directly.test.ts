@@ -1843,7 +1843,7 @@ describe("The strategy's helpers on what no matrix game hands them (P1-10b41)", 
         () => fn('botSeaReach')(aWorld(), { armies: [{ type: 'Galleon Fleet' }, null], skills: {} }),
         () => fn('botSeaReach')(aWorld(), { armies: [{ type: 'Whale Cohort' }] }),
         () => fn('botFleetOnly')(null),
-        () => fn('botEmpireDiameter')({ world: { cols: 2 } }, 0),
+        () => fn('botEmpireDiameter')(theInputOf({ world: { cols: 2 } }, 0)),
         () => fn('botGeneralship')({}),
         () => fn('botGeneralship')({ race: 'Human', armies: [null, { race: 'Orcish' }] }),
         () => fn('botMagicScore')({}),
@@ -1938,9 +1938,9 @@ describe("The strategy's helpers on what no matrix game hands them (P1-10b41)", 
         () =>
           fn('botTaxIncome')({ world: { provinces: [null, aProvince({ tax: 4 }), aProvince({ id: 1, tax: 0 })] } }, 0),
         () => fn('botTaxIncome')({ world: {} }, 0),
-        () => fn('botLandCount')({ world: {} }, 0),
+        () => fn('botLandCount')(theInputOf({ world: {} }, 0)),
         () => fn('botCoastalPorts')({ world: {} }, 0),
-        () => fn('botFlyerPorts')({ world: {} }, 0),
+        () => fn('botFlyerPorts')(theInputOf({ world: {} }, 0)),
         () => fn('botHeroCap')(theInputOf({ world: {}, players: [] }, 0)),
         () =>
           fn('botHeroCap')(
@@ -2088,32 +2088,36 @@ describe("The strategy's helpers on what no matrix game hands them (P1-10b41)", 
             null,
           ),
         () => fn('botEnemyDefence')(aWorld(), aProvince({ characters: [4] }), 1, null),
-        () => fn('botDefenceNeed')(aWorld({ world: { provinces: [] } }), aProvince(), 0),
-        () => fn('botDefenceNeed')(aWorld({ world: { provinces: [] } }), null, 0),
+        () => fn('botDefenceNeed')(theInputOf(aWorld({ world: { provinces: [] } }), 0), aProvince()),
+        () => fn('botDefenceNeed')(theInputOf(aWorld({ world: { provinces: [] } }), 0), null),
         () =>
           fn('botDefenceNeed')(
-            aWorld({
-              world: { provinces: [aProvince(), aProvince({ id: 1, col: 1, owner: 1 })] },
-              relations: { '0-1': 'enemy' },
-              characters: [
-                null,
-                { id: 1, player: 1, alive: true, location: 1, armies: [{ type: 'Shieldwall Levies' }] },
-                { id: 2, player: 0, alive: true, location: 0 },
-              ],
-            }),
+            theInputOf(
+              aWorld({
+                world: { provinces: [aProvince(), aProvince({ id: 1, col: 1, owner: 1 })] },
+                relations: { '0-1': 'enemy' },
+                characters: [
+                  null,
+                  { id: 1, player: 1, alive: true, location: 1, armies: [{ type: 'Shieldwall Levies' }] },
+                  { id: 2, player: 0, alive: true, location: 0 },
+                ],
+              }),
+              0,
+            ),
             aProvince({ characters: [2, 3] }),
-            0,
           ),
-        () => fn('botEnemyChars')(aWorld(), aProvince(), 0),
+        () => fn('botEnemyChars')(theInputOf(aWorld(), 0), aProvince()),
         () =>
           fn('botEnemyChars')(
-            aWorld({
-              world: { provinces: [aProvince()] },
-              relations: { '0-1': 'enemy' },
-              characters: [{ id: 1, player: 1, alive: true, location: 0, isKing: true }],
-            }),
+            theInputOf(
+              aWorld({
+                world: { provinces: [aProvince()] },
+                relations: { '0-1': 'enemy' },
+                characters: [{ id: 1, player: 1, alive: true, location: 0, isKing: true }],
+              }),
+              0,
+            ),
             aProvince(),
-            0,
           ),
         () => fn('botEnemyHostsIn')(theInputOf(aWorld(), 0), aProvince()),
         () => fn('botInContact')(theInputOf(aWorld(), 0), {}),
@@ -2136,22 +2140,24 @@ describe("The strategy's helpers on what no matrix game hands them (P1-10b41)", 
           ),
         () => fn('botHasMetPlayers')({ turn: 2 }, 0),
         () => fn('botEnemyIntel')({}, 0),
-        () => fn('botUpdateIntel')({ turn: 4, players: [{}] }, 0),
+        () => fn('botUpdateIntel')(theInputOf({ turn: 4, players: [{}] }, 0)),
         // an ally's note on a common foe's general is not copied into the realm's own notes (R-043, B-17k3)
         () =>
           fn('botUpdateIntel')(
-            {
-              turn: 4,
-              players: [
-                { _botIntel: { generals: {}, heroes: {} } },
-                { _botIntel: { generals: { 7: { turn: 3, player: 2, units: 2 } } } },
-                {},
-              ],
-              relations: { '0-1': 'allied', '0-2': 'enemy' },
-              characters: [null, { id: 8, player: 2, alive: true, location: 0, isKing: true }],
-              world: { cols: 2, rows: 1, provinces: [aProvince()] },
-            },
-            0,
+            theInputOf(
+              {
+                turn: 4,
+                players: [
+                  { _botIntel: { generals: {}, heroes: {} } },
+                  { _botIntel: { generals: { 7: { turn: 3, player: 2, units: 2 } } } },
+                  {},
+                ],
+                relations: { '0-1': 'allied', '0-2': 'enemy' },
+                characters: [null, { id: 8, player: 2, alive: true, location: 0, isKing: true }],
+                world: { cols: 2, rows: 1, provinces: [aProvince()] },
+              },
+              0,
+            ),
           ),
         // a rival out of sight, as alive to the realm (his death unseen) and leading no companies (R-043, B-17k1)
         () => fn('botAssumedChar')(theInputOf({ players: [{}] }, 0), { id: 3, player: 1, items: [{ name: 'a ring' }] }),
@@ -2372,7 +2378,7 @@ describe("The strategy's helpers on what no matrix game hands them (P1-10b41)", 
             fn('botMaxEnemyStack')(theInputOf(G, 0)),
             fn('botNearbyThreat')(theInputOf(G, 0), { location: 1 }),
             fn('botEnemyHostsIn')(theInputOf(G, 0), provinces[0]),
-            fn('botUpdateIntel')(G, 0),
+            fn('botUpdateIntel')(theInputOf(G, 0)),
           ];
         },
         () => {
@@ -2392,7 +2398,7 @@ describe("The strategy's helpers on what no matrix game hands them (P1-10b41)", 
               },
             ],
           });
-          return fn('botDefenceNeed')(G, aProvince({ tax: 2 }), 0);
+          return fn('botDefenceNeed')(theInputOf(G, 0), aProvince({ tax: 2 }));
         },
         () => fn('botAtWar')({ players: [{}, {}] }, 0),
         () => fn('botCoastalFleetType')({}),
@@ -2406,7 +2412,7 @@ describe("The strategy's helpers on what no matrix game hands them (P1-10b41)", 
           fn('botRaiseTargets')(
             theInputOf({ players: [{ knownDeadHeroIds: [4] }], heroGraveyard: [{ id: 4, player: 0, location: 2 }] }, 0),
           ),
-        () => fn('botUpdateIntel')({}, 0),
+        () => fn('botUpdateIntel')(theInputOf({}, 0)),
         () => fn('botRoleTrainSkill')({ _botRole: 'spy', skills: {} }),
         () =>
           fn('botHomeId')(
@@ -2591,8 +2597,10 @@ describe("The strategy's helpers on what no matrix game hands them (P1-10b41)", 
   test("the empire's width: each province measured against every other, the next in the list too (P1-21j)", () => {
     const widthOf = (cols: readonly number[]) =>
       fn('botEmpireDiameter')(
-        aWorld({ world: { cols: 10, rows: 1, provinces: cols.map((col, id) => aProvince({ id, col })) } }),
-        0,
+        theInputOf(
+          aWorld({ world: { cols: 10, rows: 1, provinces: cols.map((col, id) => aProvince({ id, col })) } }),
+          0,
+        ),
       );
     // two provinces three apart; then the widest pair next to each other in the list, a nearer one between
     expect([widthOf([0, 3]), widthOf([4, 0, 1])]).toEqual([3, 4]);
@@ -3109,19 +3117,21 @@ describe('The spellcraft on what no matrix game hands it (P1-10b43)', () => {
             P0,
             null,
           ),
-        () => fn('botCrossTrainSkill')(aWorld(), { id: 1, location: 0 }, 0),
+        () => fn('botCrossTrainSkill')(theInputOf(aWorld(), 0), { id: 1, location: 0 }),
         () =>
           fn('botCrossTrainSkill')(
-            aWorld({
-              turnOrders: {},
-              characters: [
-                null,
-                { id: 1, player: 0, alive: true, location: 0, skills: { sage: 1 } },
-                { id: 2, player: 0, alive: true, location: 0 },
-              ],
-            }),
+            theInputOf(
+              aWorld({
+                turnOrders: {},
+                characters: [
+                  null,
+                  { id: 1, player: 0, alive: true, location: 0, skills: { sage: 1 } },
+                  { id: 2, player: 0, alive: true, location: 0 },
+                ],
+              }),
+              0,
+            ),
             { id: 1, location: 0, skills: { sage: 1 } },
-            0,
           ),
       ]),
     ).toBe(
@@ -3385,13 +3395,14 @@ describe("The bots choose where to march from their own realm's map (B-17j3, R-0
   });
   test("a province beside a blank is on the edge, and one beside an ally's province the realm remembers is not", () => {
     const blank = aRowOfFour([0, 1, 1, null]);
-    expect(fn('botIsEdge')(blank, 0, theProvince(blank, 1)), 'the third never seen').toBe(true);
+    expect(fn('botIsEdge')(theInputOf(blank, 0), theProvince(blank, 1)), 'the third never seen').toBe(true);
     const remembered = aRowOfFour([0, 1, 1, null], {
       _provMemory: { 2: { terrain: 'plains', owner: 1, tax: 1, armyTypes: [] } },
     });
-    expect(fn('botIsEdge')(remembered, 0, theProvince(remembered, 1)), "the third remembered as the ally's").toBe(
-      false,
-    );
+    expect(
+      fn('botIsEdge')(theInputOf(remembered, 0), theProvince(remembered, 1)),
+      "the third remembered as the ally's",
+    ).toBe(false);
   });
   /** A row of four provinces, each as named (land or sea, holder, tax, who visited it), realm 0's hero with the
    *  companies named in the first (its own land), so the realm sees the first and the second, and the third and the
@@ -3944,8 +3955,8 @@ describe('The missions on what no matrix game hands them (P1-10b45)', () => {
     const duelSim = () => ({ win: 0.8, felled: 0 });
     expect(
       results([
-        () => fn('botProvUndefended')(G, P1, 0),
-        () => fn('botProvUndefended')(G, aProvince({ id: 1, col: 1, npcArmies: 2 }), 0),
+        () => fn('botProvUndefended')(theInputOf(G, 0), P1),
+        () => fn('botProvUndefended')(theInputOf(G, 0), aProvince({ id: 1, col: 1, npcArmies: 2 })),
         () => fn('botNearestOf')(theInputOf(G, 0), c, null, true),
         () => fn('botSpareBerths')(null),
         () => fn('botSpareBerths')({ armies: [null] }),
@@ -4964,12 +4975,14 @@ describe("The bots' other passes read the hero orders' rows (B-06at)", () => {
   /** The skill a hero of Sage 1 trains beside a comrade whose plan is `plan`: `sage`, or null for no partner. */
   const crossTrains = (plan: readonly unknown[]) =>
     fn('botCrossTrainSkill')(
-      aWorld({
-        turnOrders: { 2: [...plan] },
-        characters: [null, hero({ skills: { sage: 1 } }), hero({ id: 2, name: 'Oswin' })],
-      }),
+      theInputOf(
+        aWorld({
+          turnOrders: { 2: [...plan] },
+          characters: [null, hero({ skills: { sage: 1 } }), hero({ id: 2, name: 'Oswin' })],
+        }),
+        0,
+      ),
       hero({ skills: { sage: 1 } }),
-      0,
     );
   test.for([
     ['a Defend', THE_HERO_ORDERS.defend.key],
@@ -5210,12 +5223,12 @@ describe("The bots' relations read the content's states (B-06au, B-06av)", () =>
     expect(
       byState((s) => {
         const W = G(s);
-        return fn('botIsEdge')(W, 0, ((W['world'] as Raw)['provinces'] as readonly Raw[])[0]);
+        return fn('botIsEdge')(theInputOf(W, 0), ((W['world'] as Raw)['provinces'] as readonly Raw[])[0]);
       }),
     ).toEqual(['enemy: true', 'allied: false', 'neutral: false', 'null: false']);
     const unheld = aWorld(allied, { world: { provinces: aRow([0, null, 0]) } });
     expect(
-      fn('botIsEdge')(unheld, 0, ((unheld['world'] as Raw)['provinces'] as readonly Raw[])[0]),
+      fn('botIsEdge')(theInputOf(unheld, 0), ((unheld['world'] as Raw)['provinces'] as readonly Raw[])[0]),
       'ground no realm holds',
     ).toBe(true);
   });
@@ -6118,7 +6131,7 @@ describe("A rival hero as the bot's realm last saw him (B-17k1, R-043)", () => {
         heroGraveyard: theGravesOf(knownDeadHeroIds),
         characters: [hero(), hero({ id: 2, name: 'Ash', player: 1, alive: false, location: 5, armies: [] })],
       });
-      fn('botUpdateIntel')(G, 0);
+      fn('botUpdateIntel')(theInputOf(G, 0));
       return Object.keys(((G['players'] as Raw[])[0]?.['_botIntel'] as Raw)['generals'] as Raw);
     };
     expect(theNotesAfter([]), 'no word of his death').toEqual(['2']);
@@ -6137,7 +6150,7 @@ describe("A rival hero as the bot's realm last saw him (B-17k1, R-043)", () => {
         ],
         characters: [hero(), hero({ id: 2, name: 'Ash', player: 1, location: 5, armies: units(3) })],
       });
-      fn('botUpdateIntel')(G, 0);
+      fn('botUpdateIntel')(theInputOf(G, 0));
       const theBots = (G['players'] as Raw[])[0]?.['_botIntel'] as Raw;
       return [theBots['generals'], theBots['heroes']];
     };

@@ -137,7 +137,7 @@ describe("the muster's and Spring's checks of a computer realm's own land read t
     // after the last turn ended: the middle province lost
     b.own(b.must(G.world.provinces[b.X.id], 'the middle province'), null);
     expect(
-      botDefenceNeed(G, b.must(G.world.provinces[b.X.id], 'the middle province'), 0),
+      botDefenceNeed(theInputAComputerRealmPlansFrom(G, 0), b.must(G.world.provinces[b.X.id], 'the middle province')),
       'short of defenders',
     ).toBeGreaterThan(0);
   });

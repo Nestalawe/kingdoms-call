@@ -629,7 +629,7 @@ export function runBotMovement(
         // ── An unarmed ADMIRAL walks to the nearest port, an unarmed FLYING GENERAL to the nearest eyrie —
         // that is where each raises his column (2026-09-26, Toby items 6 / 8). ──
         if (c._botRole === 'admiral' || c._botRole === 'skygeneral') {
-          const grounds = c._botRole === 'admiral' ? botCoastalPorts(G, pi) : botFlyerPorts(G, pi);
+          const grounds = c._botRole === 'admiral' ? botCoastalPorts(G, pi) : botFlyerPorts(input);
           const g = botNearestOf(input, c, grounds, true);
           if (g && g.d > 0) {
             const path = botPathDirs(G, pi, P, g.X.id, maxHops, true);
@@ -1021,7 +1021,7 @@ export function runBotMovement(
       const { best, reinforce, maxThreat, threatDir } = scan;
       // DEFENCE: don't abandon a threatened capital or Rich province if it would fall the moment we leave
       // and our move isn't the counter-attack that destroys that very force.
-      if (itHolds(G, pi, P) && botIsValuable(G, P, pi) && maxThreat > 0) {
+      if (itHolds(G, pi, P) && botIsValuable(input, P) && maxThreat > 0) {
         let remaining = 0;
         theHeroesStandingIn(P).forEach((id) => {
           if (id === c.id) return;
@@ -1165,7 +1165,7 @@ export function runBotMovement(
             return;
           }
         } else {
-          const g = botNearestOf(input, c, botFlyerPorts(G, pi), false);
+          const g = botNearestOf(input, c, botFlyerPorts(input), false);
           if (g && g.d > 0) {
             const path = botPathDirs(G, pi, P, g.X.id, maxHops, false);
             if (path?.length) {
@@ -1424,7 +1424,7 @@ export function runBotMovement(
         }
       }
       // A beatable lair in our own adjacent land — go clear it (hoard + strength).
-      const ld = botLairDir(G, P, c, pi);
+      const ld = botLairDir(input, P, c);
       if (ld >= 0) {
         const LP = botNeighbourProv(G, P, ld);
         const li = botBeatableLairIn(G, c, LP);

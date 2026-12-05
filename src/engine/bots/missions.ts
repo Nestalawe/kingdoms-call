@@ -332,7 +332,10 @@ export function botOnlySkeletal(c: Character) {
 // empty-looking province is only believed empty if the realm has seen it before AND its wealth band
 // suggests little there — and the caster can still walk into a garrison nobody told him about,
 // exactly as a player's infiltrator can.
-export function botProvUndefended(G: GameState, prov: Province | null | undefined, pi: number) {
+export function botProvUndefended(input: TheInputAComputerRealmPlansFrom, prov: Province | null | undefined) {
+  // the saved game, for the reads still to fix: intel's (B-17cg), its own (B-17cj)
+  const G = input.theSavedGameForTheReadsStillToFix;
+  const pi = input.seat;
   if (!prov || prov.terrain === 'sea') return false;
   if (!botKnows(G, pi, prov.id)) return false; // never seen — not a plan, a guess in the dark
   if (!botSees(G, pi, prov.id)) {
@@ -386,7 +389,7 @@ export function botInfiltrateTarget(
     const enemyLand = b.owner != null && botRelationRaw(G, pi, b.owner) === THE_STATES_TWO_REALMS_STAND_IN.atWar;
     if (b.owner != null && !enemyLand) continue; // never an ally's or a at-peace crown's land
     if (school === 'necromancy' && !gravesKnown(X)) continue; // no dead here that this realm knows of
-    if (!botProvUndefended(G, X, pi)) continue;
+    if (!botProvUndefended(input, X)) continue;
     const d = X.id === from.id ? 0 : botPathLenAny(G, pi, from, X.id, range);
     if (d == null) continue;
     let depth = 0;
@@ -577,7 +580,7 @@ export function botSignaturePre(
       if (g >= theSignatureOrders.theGarrisonsThatTurnACallToArmsAway) continue;
       const sc =
         (X.tax || 0) +
-        (botIsEdge(G, pi, X) ? theSignatureOrders.theWorthOfAFrontierProvinceToACallToArms : 0) +
+        (botIsEdge(input, X) ? theSignatureOrders.theWorthOfAFrontierProvinceToACallToArms : 0) +
         (X.id === botHomeId(G, pi) ? theSignatureOrders.theWorthOfTheCapitalToACallToArms : 0) -
         g * theSignatureOrders.whatEachGarrisonTakesOffACallToArmsTarget;
       if (!best || sc > best.sc) best = { X, sc };
@@ -1571,7 +1574,7 @@ export function botSeaStrike(
         if (bo != null && botRelationRaw(G, pi, bo) !== THE_STATES_TWO_REALMS_STAND_IN.atWar) return;
         // the coast's defenders, seen and remembered, as the report showed them (B-17bu, B-17bv); its wealth as the
         // realm's picture of it holds it, seen now or as last seen (B-17cb)
-        const ec = botEnemyChars(G, N, pi);
+        const ec = botEnemyChars(input, N);
         let tStr = botTargetDefence(G, pi, N) + (bo == null ? ec.force * BOT_DEF_BONUS : 0);
         const rem = bo != null ? botRememberedHostAt(G, pi, N.id) : { units: 0, strength: 0 };
         tStr += rem.strength * BOT_DEF_BONUS;
@@ -1688,7 +1691,7 @@ export function botAirStrike(
     const bo = theMap[N.id]?.owner;
     if (bo === pi || (bo != null && botRelationRaw(G, pi, bo) !== THE_STATES_TWO_REALMS_STAND_IN.atWar)) return null;
     // the target's defenders, seen and remembered, as the report showed them (B-17bu, B-17bv)
-    const ec = botEnemyChars(G, N, pi);
+    const ec = botEnemyChars(input, N);
     let tStr = botTargetDefence(G, pi, N) + (bo == null ? ec.force * BOT_DEF_BONUS : 0);
     const rem = bo != null ? botRememberedHostAt(G, pi, N.id) : { units: 0, strength: 0 };
     tStr += rem.strength * BOT_DEF_BONUS;
@@ -1994,7 +1997,7 @@ export function botPickupOrder(
   if (!itHolds(G, pi, prov) || prov.terrain === 'sea') return null;
   // its own garrison is in its report, so the view would agree: not moved in this row
   const garr: readonly (Army | null | undefined)[] = asItsGuardReadsIt(prov.garrisonArmies) ?? [];
-  const keep = Math.min(2, botGarrisonTarget(G, prov, pi));
+  const keep = Math.min(2, botGarrisonTarget(input, prov));
   if (garr.length <= keep) return null; // 2026-09-26 (Toby): only the garrison the province is meant to hold stays behind (was always 2) — a fallen commander's host garrisoned here is taken up whole
   const cache = botTurnCache(G);
   const swept = cache.swept ?? new Set();
@@ -2047,7 +2050,7 @@ export function botOrphanHostOrders(
     // its own land from its view (B-17bs); the land type stays on the saved game (P1-23i); its own garrison is in its
     // report, so the view would agree: not moved in this row
     if (!itHolds(G, pi, X) || X.terrain === 'sea' || orphan.has(X.id)) continue;
-    const n = (asItsGuardReadsIt(X.garrisonArmies) ?? []).length - Math.min(2, botGarrisonTarget(G, X, pi));
+    const n = (asItsGuardReadsIt(X.garrisonArmies) ?? []).length - Math.min(2, botGarrisonTarget(input, X));
     if (n < theOrphanedHost.theUnitsBeyondItsGarrisonTargetAProvinceMustHoldToCountAsALeaderlessHost) continue;
     const d = X.id === P.id ? 0 : botPathLen(G, pi, P, X.id, true);
     if (d == null || d > theOrphanedHost.theMostStepsAHeroWalksToTakeUpALeaderlessHost) continue;

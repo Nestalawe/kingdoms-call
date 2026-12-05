@@ -328,7 +328,7 @@ export function botCastPlan(
   // caster's own ground the moment a hostile host is seen within two hexes (opts.threat) ──
   if (lvl('illusory') >= 1) {
     const threatened = near
-      .filter((N) => itsOwn(N) && N.terrain !== 'sea' && botDefenceNeed(G, N, pi) > 0)
+      .filter((N) => itsOwn(N) && N.terrain !== 'sea' && botDefenceNeed(input, N) > 0)
       .sort((a, b) => (b.tax || 0) - (a.tax || 0))[0];
     if (threatened)
       push(
@@ -657,7 +657,10 @@ const theOrdersThatLeaveABotHeroFreeToCrossTrain: readonly string[] = [
   THE_HERO_ORDERS.recruit.key,
   THE_HERO_ORDERS.leave_army.key,
 ];
-export function botCrossTrainSkill(G: GameState, c: Character, pi: number) {
+export function botCrossTrainSkill(input: TheInputAComputerRealmPlansFrom, c: Character) {
+  // the saved game, for the reads still to fix: its own (B-17ci)
+  const G = input.theSavedGameForTheReadsStillToFix;
+  const pi = input.seat;
   const partners = theCharactersOf(G).filter(
     (x): x is Character =>
       x != null &&
@@ -1132,7 +1135,7 @@ export function runBotActions(theInputs: TheInputsOfTheComputerRealmsBySeat) {
             ((_landUnits >= theFreePhases.theLandUnitsFromWhichACommanderAlwaysDrillsTheHost ? 'tactical' : null) ??
               '') ||
             (botRoleTrainSkill(c) ?? '') ||
-            (botCrossTrainSkill(G, c, pi) ?? '') ||
+            (botCrossTrainSkill(input, c) ?? '') ||
             (_drillPick ?? '') ||
             (botTitleFocusSkill(c, botTargetTitles(input)) ?? '') ||
             botPracticeSkill(c);
@@ -1193,7 +1196,7 @@ export function runBotActions(theInputs: TheInputsOfTheComputerRealmsBySeat) {
         }
         const skill =
           (botRoleTrainSkill(c) ?? '') ||
-          (botCrossTrainSkill(G, c, pi) ?? '') ||
+          (botCrossTrainSkill(input, c) ?? '') ||
           (_drillPick ?? '') ||
           (botTitleFocusSkill(c, botTargetTitles(input)) ?? '') ||
           botPracticeSkill(c);
@@ -1318,7 +1321,7 @@ export function botPracticeFallback(
   )
     return { action: 'explore', target: '', extra: '', desc: 'Explore ' + P.name };
   const sk =
-    (botCrossTrainSkill(G, c, pi) ?? '') ||
+    (botCrossTrainSkill(input, c) ?? '') ||
     (botTitleFocusSkill(c, botTargetTitles(input)) ?? '') ||
     botPracticeSkill(c);
   if (!sk) return null;

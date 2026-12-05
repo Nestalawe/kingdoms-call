@@ -95,7 +95,7 @@ describe("the route and role helpers read a computer realm's own land from the w
     const { b } = stage();
     const G = keptThen(b);
     allItsLandLost(b, G);
-    expect(botEmpireDiameter(G, 0), 'how wide').toBe(1);
+    expect(botEmpireDiameter(theInputAComputerRealmPlansFrom(G, 0)), 'how wide').toBe(1);
   });
 
   test('a rival host at war on land its view shows as its own is an attack, and its home wants a garrison', () => {
@@ -106,7 +106,10 @@ describe("the route and role helpers read a computer realm's own land from the w
     const G = keptThen(b);
     allItsLandLost(b, G);
     expect(botUnderAttack(G, 0), 'under attack').toBe(true);
-    expect(botGarrisonTarget(G, G.world.provinces[b.X.id], 0), 'its home garrison').toBeGreaterThan(0);
+    expect(
+      botGarrisonTarget(theInputAComputerRealmPlansFrom(G, 0), G.world.provinces[b.X.id]),
+      'its home garrison',
+    ).toBeGreaterThan(0);
   });
 
   test('a rival host at war beside land its view shows as its own is an attack', () => {
@@ -132,7 +135,7 @@ describe("the route and role helpers read a computer realm's own land from the w
       'its ports for ships',
     ).toContain(b.X.id);
     expect(
-      botFlyerPorts(G, 0).map((p) => p.id),
+      botFlyerPorts(theInputAComputerRealmPlansFrom(G, 0)).map((p) => p.id),
       'its ports for flyers',
     ).toContain(b.X.id);
   });
@@ -150,7 +153,7 @@ describe("the route and role helpers read a computer realm's own land from the w
       });
     const G = keptThen(b);
     b.own(b.must(G.world.provinces[sea.id], 'the sea'), null); // after the last turn ended: the sea lost
-    expect(botSeaWorthTaking(G, 0), 'worth taking').toBe(false);
+    expect(botSeaWorthTaking(theInputAComputerRealmPlansFrom(G, 0)), 'worth taking').toBe(false);
   });
 
   test('a small court wants no admiral while its view shows land of its own on an open border', () => {
@@ -213,7 +216,7 @@ describe("marching and the border read a computer realm's own land from its view
     const { b, lost } = stageTheLandItLost();
     const G = keptThen(b);
     const at = b.must(G.world.provinces[lost.id], 'the lost province');
-    expect(botIsEdge(G, 0, at), 'its lost neighbours are open country').toBe(true);
+    expect(botIsEdge(theInputAComputerRealmPlansFrom(G, 0), at), 'its lost neighbours are open country').toBe(true);
   });
 
   test('where no turn kept the world, the holder its map shows, as before', () => {
@@ -222,6 +225,6 @@ describe("marching and the border read a computer realm's own land from its view
     upgradeGameState(G);
     const at = b.must(G.world.provinces[lost.id], 'the lost province');
     expect(botPassable(G, 0, at), 'passable, as its map shows it').toBe(true);
-    expect(botIsEdge(G, 0, at), 'no edge, as its map shows it').toBe(false);
+    expect(botIsEdge(theInputAComputerRealmPlansFrom(G, 0), at), 'no edge, as its map shows it').toBe(false);
   });
 });

@@ -232,7 +232,7 @@ describe('a computer realm weighs a rival host it sees by the band its report na
   test('botEnemyChars weighs a rival host in sight by his band', () => {
     const [green, elite] = (['Green', 'Elite'] as const).map((q) => {
       const { G, X } = aRivalHostInSight(q);
-      return botEnemyChars(G, X, 0);
+      return botEnemyChars(theInputAComputerRealmPlansFrom(G, 0), X);
     });
     expect(green?.units, 'the companies it reckons').toBe(4);
     expect(green?.force, 'his force').toBeGreaterThan(0);
@@ -276,7 +276,7 @@ describe('a computer realm weighs a rival host it sees by the band its report na
           ours = P.id;
         },
       });
-      return botDefenceNeed(G, G.world.provinces[ours], 0);
+      return botDefenceNeed(theInputAComputerRealmPlansFrom(G, 0), G.world.provinces[ours]);
     });
     expect(green).toBeGreaterThan(0);
     expect(elite).toBe(green);
