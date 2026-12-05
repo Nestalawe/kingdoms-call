@@ -27,6 +27,22 @@ them and doesn't restate them.
 4. **A request of two kinds is split** ([CLAUDE.md](../../CLAUDE.md#rules), "One concern per PR"). A bug found during a
    refactor becomes its own fix. A refactor that an exploration needs first becomes its own refactor.
 
+### Typed with no request
+
+`/making-a-change` typed on its own asks one question first, with Claude Code's question tool (AskUserQuestion):
+"What would you like to work on?" Its options, in this order:
+1. **The backlog's next item:** the first row not yet started of [the top](../backlog/README.md#the-top-in-order),
+   read from the backlog at the time ([finding it](#finding-the-next-tranche)), named in game terms: what players or
+   the maintainers will notice. Its description says what it delivers and its size, or what it waits for, if it
+   can't start yet.
+2. **A batch of changes** to the game, in the person's own words.
+3. **A defect they have seen:** what happened, and where. A player's report stays in the session
+   ([CLAUDE.md](../../CLAUDE.md#rules), "Never" 4).
+4. **The waiting questions:** [the questions for the maintainers](../questions-for-the-maintainers.md), one at a time.
+
+Anything else is the question's own free answer ("Other"). The answer is the request, and the skill goes on. Typed
+with a request, it asks nothing first.
+
 ## The plan's format
 
 Every plan, of every kind, has these seven parts in this order. Write the first two and the questions in game terms
