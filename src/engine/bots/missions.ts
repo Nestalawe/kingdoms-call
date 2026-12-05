@@ -1517,7 +1517,8 @@ export function botSeaStrike(
       } else {
         if (botFleetOnly(c.armies)) return; // 2026-09-28: bare hulls cannot land — they claim and clear water
         if (bo != null && botRelationRaw(G, pi, bo) !== THE_STATES_TWO_REALMS_STAND_IN.atWar) return;
-        // the coast's defenders, seen and remembered, as the report showed them (B-17bu, B-17bv); its live tax (B-17cb)
+        // the coast's defenders, seen and remembered, as the report showed them (B-17bu, B-17bv); its wealth as the
+        // realm's picture of it holds it, seen now or as last seen (B-17cb)
         const ec = botEnemyChars(G, N, pi);
         let tStr = botTargetDefence(G, pi, N) + (bo == null ? ec.force * BOT_DEF_BONUS : 0);
         const rem = bo != null ? botRememberedHostAt(G, pi, N.id) : { units: 0, strength: 0 };
@@ -1530,7 +1531,9 @@ export function botSeaStrike(
           return; // an amphibious assault asks a little more
         fight = tStr > 0;
         sc =
-          (N.tax || 0) * T.taxScoreWeight * theStrikes.theTimesATaxPointCountsWhenAFleetChoosesALandingCoast -
+          botTheWealthItKnowsOf(G, pi, N) *
+            T.taxScoreWeight *
+            theStrikes.theTimesATaxPointCountsWhenAFleetChoosesALandingCoast -
           tStr +
           (bo != null ? T.rivalBias * theStrikes.theTimesARivalBiasCountsInAStrikesTarget : 0) +
           ec.value +
@@ -1630,7 +1633,7 @@ export function botAirStrike(
   const winnable = (N: Province, terrain: string) => {
     const bo = theMap[N.id]?.owner;
     if (bo === pi || (bo != null && botRelationRaw(G, pi, bo) !== THE_STATES_TWO_REALMS_STAND_IN.atWar)) return null;
-    // the target's defenders, seen and remembered, as the report showed them (B-17bu, B-17bv); its live tax (B-17cb)
+    // the target's defenders, seen and remembered, as the report showed them (B-17bu, B-17bv)
     const ec = botEnemyChars(G, N, pi);
     let tStr = botTargetDefence(G, pi, N) + (bo == null ? ec.force * BOT_DEF_BONUS : 0);
     const rem = bo != null ? botRememberedHostAt(G, pi, N.id) : { units: 0, strength: 0 };
@@ -1651,7 +1654,8 @@ export function botAirStrike(
     const enemy = w.bo != null;
     const rear = enemy && !touchesOurs(N);
     const sc =
-      (N.tax || 0) *
+      // its wealth as the realm's picture of it holds it, seen now or as last seen (B-17cb)
+      botTheWealthItKnowsOf(G, pi, N) *
         T.taxScoreWeight *
         (terrain === 'sea'
           ? theStrikes.theTimesATaxPointCountsWhenAnAirborneColumnChoosesASeaTarget
@@ -1757,7 +1761,7 @@ export function botMasteryPre(
           botRelationRaw(G, pi, holder) === THE_STATES_TWO_REALMS_STAND_IN.atWar
         );
       })
-      .sort((a, b) => (b.tax || 0) - (a.tax || 0))[0]; // the waters' live tax (B-17cb)
+      .sort((a, b) => botTheWealthItKnowsOf(G, pi, b) - botTheWealthItKnowsOf(G, pi, a))[0]; // as last seen (B-17cb)
     if (sea) return { action: 'blockade', target: String(sea.id), extra: '', desc: 'Blockade ' + sea.name };
   }
   if (choices.duelSim && (Number(sk.melee) || 0) >= 7 && botAtWar(G, pi)) {
