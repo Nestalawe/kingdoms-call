@@ -31,7 +31,8 @@ gets a warning comment asking to talk it through with Theo before merging
 (`.github/workflows/dangerous-paths.yml`). It never blocks the merge.
 
 Working on the code, or an agent starting a session? Read [CLAUDE.md](CLAUDE.md) first, then
-[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) and [docs/traps.md](docs/traps.md).
+[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) and [docs/traps.md](docs/traps.md). Working with Claude in the desktop app (the owner's
+way in, from a new computer to a merged change): [the owner's how-to](docs/ways-of-working/the-owners-how-to-getting-a-computer-ready-once-then-making-a-change-every-time.md).
 
 ## Running the tests
 
