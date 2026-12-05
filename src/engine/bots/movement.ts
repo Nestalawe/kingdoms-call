@@ -985,7 +985,7 @@ export function runBotMovement(
         }
         // 2026-09-26 (Toby): an unarmed LEADER (or feeder) with no muster to make works his SECONDARY role this year.
         if (!c.isKing && c._botRole2 && c._botRole !== 'admiral' && c._botRole !== 'skygeneral') {
-          const w2 = botRoleWork(G, pi, c, pre, c._botRole2, L);
+          const w2 = botRoleWork(input, c, pre, c._botRole2, L);
           if (w2) {
             theTurnsOrders(G)[c.id] = w2;
             assigned.add(c.id);
@@ -1296,7 +1296,7 @@ export function runBotMovement(
           str *= theColumns.theShareOfAHostsStrengthItKeepsAfterAPlannedFight;
           fights = 1;
         }
-        moves.push(...botChainHops(G, pi, c, best.N, str, T, maxHops - 1, visited, fights));
+        moves.push(...botChainHops(input, c, best.N, str, T, maxHops - 1, visited, fights));
         theTurnsOrders(G)[c.id] = botFillOrders(G, pi, c, pre, moves);
         return;
       }
@@ -1462,7 +1462,7 @@ export function runBotMovement(
             visited.add(N.id);
             cur = N;
           }
-          moves.push(...botChainHops(G, pi, c, cur, myStr, T, maxHops - moves.length, visited, 0));
+          moves.push(...botChainHops(input, c, cur, myStr, T, maxHops - moves.length, visited, 0));
           theTurnsOrders(G)[c.id] = botFillOrders(G, pi, c, pre, moves);
           return;
         }

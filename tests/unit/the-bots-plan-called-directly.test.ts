@@ -4227,7 +4227,8 @@ describe('The specialists on what no matrix game hands them (P1-10b46)', () => {
             hero({ skills: { sage: 2 } }),
             [],
           ),
-        () => fn('botRoleReady')(aWorld({ players: undefined }), 0, hero({ skills: { sage: 1 } }), 'scholar'),
+        () =>
+          fn('botRoleReady')(theInputOf(aWorld({ players: undefined }), 0), hero({ skills: { sage: 1 } }), 'scholar'),
       ]),
     ).toBe(
       '[[{"action":"practice","target":"oddcraft","extra":"","desc":"Practice oddcraft"},{"action":"practice","target":"oddcraft","extra":"","desc":"Practice oddcraft"},{"action":"practice","target":"oddcraft","extra":"","desc":"Practice oddcraft"},{"action":"practice","target":"oddcraft","extra":"","desc":"Practice oddcraft"},{"action":"practice","target":"oddcraft","extra":"","desc":"Practice oddcraft"}],[{"action":"practice","target":"sage","extra":"","desc":"Practice Sage (scholar)"},{"action":"practice","target":"sage","extra":"","desc":"Practice Sage (scholar)"},{"action":"practice","target":"sage","extra":"","desc":"Practice Sage (scholar)"},{"action":"practice","target":"sage","extra":"","desc":"Practice Sage (scholar)"},{"action":"practice","target":"sage","extra":"","desc":"Practice Sage (scholar)"}],[{"action":"move","target":"dir:W","extra":"","desc":"Study with the king"},{"action":"practice","target":"sage","extra":"","desc":"Practice Sage (scholar)"},{"action":"practice","target":"sage","extra":"","desc":"Practice Sage (scholar)"},{"action":"practice","target":"sage","extra":"","desc":"Practice Sage (scholar)"},{"action":"practice","target":"sage","extra":"","desc":"Practice Sage (scholar)"}],[{"action":"research","target":"","extra":"","desc":"Research"},{"action":"research","target":"","extra":"","desc":"Research"},{"action":"research","target":"","extra":"","desc":"Research"},{"action":"practice","target":"sage","extra":"","desc":"Practice Sage (scholar)"},{"action":"practice","target":"sage","extra":"","desc":"Practice Sage (scholar)"}],false]',
@@ -4250,7 +4251,7 @@ describe('The specialists on what no matrix game hands them (P1-10b46)', () => {
         () => fn('botScoutTarget')(G, 0, hero(), 4),
         () => fn('botRoamOrders')(theInputOf(G, 0), hero(), []),
         () => fn('botRoamOrders')(theInputOf(G, 0), hero(), [null, null]),
-        () => fn('botRoleWork')(G, 0, hero({ skills: { explorer: 7 } }), [], 'scout', null),
+        () => fn('botRoleWork')(theInputOf(G, 0), hero({ skills: { explorer: 7 } }), [], 'scout', null),
       ]),
     ).toBe(
       '[{"X":{"id":1,"row":0,"col":1,"owner":null,"terrain":"plains","name":"Hold1","tax":1},"d":1,"sc":17},[{"action":"move","target":"dir:W","extra":"","desc":"Roam to Hold2 (seek heroes)"},{"action":"explore","target":"","extra":"","desc":"Explore Hold2"},{"action":"explore","target":"","extra":"","desc":"Explore Hold2"},{"action":"explore","target":"","extra":"","desc":"Explore Hold2"},{"action":"explore","target":"","extra":"","desc":"Explore Hold2"}],[null,null,{"action":"move","target":"dir:W","extra":"","desc":"Roam to Hold2 (seek heroes)"},{"action":"explore","target":"","extra":"","desc":"Explore Hold2"},{"action":"explore","target":"","extra":"","desc":"Explore Hold2"}],[{"action":"chart_unknown","target":"2","extra":"","desc":"Chart the Unknown \u2014 Hold2"},{"action":"move","target":"dir:E","extra":"","desc":"Scout Hold1"},{"action":"explore","target":"","extra":"","desc":"Explore Hold1"},{"action":"explore","target":"","extra":"","desc":"Explore Hold1"},{"action":"explore","target":"","extra":"","desc":"Explore Hold1"}]]',
@@ -4273,14 +4274,23 @@ describe('The specialists on what no matrix game hands them (P1-10b46)', () => {
         () => fn('botSpyOrders')(G(9), 0, hero(), []),
         () => fn('botSpyOrders')(G(2, { turn: 0 }), 0, hero(), []),
         () => fn('botCloakPre')(G(2), 0, hero({ skills: { illusory: 1 } }), [null], aProvince({ owner: 1 })),
-        () => fn('botRoleWork')(G(2, { characters: [hero(), foe] }), 0, hero({ skills: { spy: 9 } }), [], 'spy', null),
         () =>
           fn('botRoleWork')(
-            aWorld({
-              characters: [hero(), { ...foe, location: 2 }],
-              world: { cols: 3, provinces: aRow([{}, { owner: 1, tax: 0 }, { owner: 1 }]) },
-            }),
-            0,
+            theInputOf(G(2, { characters: [hero(), foe] }), 0),
+            hero({ skills: { spy: 9 } }),
+            [],
+            'spy',
+            null,
+          ),
+        () =>
+          fn('botRoleWork')(
+            theInputOf(
+              aWorld({
+                characters: [hero(), { ...foe, location: 2 }],
+                world: { cols: 3, provinces: aRow([{}, { owner: 1, tax: 0 }, { owner: 1 }]) },
+              }),
+              0,
+            ),
             hero({ skills: { spy: 7 } }),
             [],
             'spy',
@@ -4390,11 +4400,15 @@ describe('The specialists on what no matrix game hands them (P1-10b46)', () => {
     expect(
       results([
         () =>
-          fn('botRoleTrain')(aWorld({ characters: [], world: { provinces: [aProvince()] } }), 0, hero(), [], 'mage'),
+          fn('botRoleTrain')(
+            theInputOf(aWorld({ characters: [], world: { provinces: [aProvince()] } }), 0),
+            hero(),
+            [],
+            'mage',
+          ),
         () =>
           fn('botRoleTrain')(
-            aWorld({ characters: [], world: { provinces: [aProvince()] } }),
-            0,
+            theInputOf(aWorld({ characters: [], world: { provinces: [aProvince()] } }), 0),
             hero({ skills: { elemental: 2 } }),
             [],
             'mage',
@@ -4429,7 +4443,7 @@ describe('The specialists on what no matrix game hands them (P1-10b46)', () => {
     const c = hero({ armies: units(3) });
     expect(
       results([
-        () => fn('botChainHops')(G, 0, c, lands[0], 10, T, 2, new Set(), null),
+        () => fn('botChainHops')(theInputOf(G, 0), c, lands[0], 10, T, 2, new Set(), null),
         () => fn('botDistantStrike')(theInputOf(G, 0), c, lands[0], 10, T, 2),
         () =>
           fn('botHomeThreat')(

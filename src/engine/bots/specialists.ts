@@ -230,7 +230,10 @@ type ASpecialistsRole = 'slayer' | 'scout' | 'scholar' | 'spy' | 'thief' | 'mage
 /** B-17cd (R-043): how many guarded lairs, not yet cleared, realm `pi`'s map shows on land it knows: those it
  *  discovered and those its exploring revealed, as its view lists them (botKnownFeatures). The court wants a second
  *  slayer once there are enough of them. Where no turn kept the world, those it discovered. */
-export function botTheLairsItsMapShows(G: GameState, pi: number): number {
+export function botTheLairsItsMapShows(input: TheInputAComputerRealmPlansFrom): number {
+  // the saved game, for the reads still to fix: intel's (B-17cg), its own (B-17ci)
+  const G = input.theSavedGameForTheReadsStillToFix;
+  const pi = input.seat;
   return theProvincesOf(G).reduce(
     (n, x) =>
       n +
@@ -275,7 +278,7 @@ export function botSpecialistRoles(
   const unmapped = theProvincesOf(G).filter(
     (x) => itHolds(G, pi, x) && x.terrain !== 'sea' && (Number(x.exploredBy?.[pi]) || 0) < 100,
   ).length;
-  const lairs = botTheLairsItsMapShows(G, pi);
+  const lairs = botTheLairsItsMapShows(input);
   const titles = botTargetTitles(G, pi); // review II A6: a chased title buys a second specialist
   // of the role whose work earns the title's deeds (its row's), as many more as the bots' weights of a title say
   const theMoreAChasedTitleWants = theWeightsOfThisKindARealmOfThisAlignmentReadsInTheSeatInPlay(
@@ -1044,13 +1047,15 @@ function theLairAt(X: Province, li: number): ProvinceFeature {
 // ROLE WORK — the orders a role does when it has real work this year, or null (2026-09-26, Toby: primary role,
 // then the SECONDARY role, then the primary's training — nobody trains while another craft has work to do).
 export function botRoleWork(
-  G: GameState,
-  pi: number,
+  input: TheInputAComputerRealmPlansFrom,
   c: Character,
   pre: readonly AnOrderAsThePassesReadIt[],
   role: string | null | undefined,
   L: ABotRealmsLedger | null | undefined,
 ) {
+  // the saved game, for the reads still to fix: intel's and strategy's (B-17cg), its own (B-17ci), missions' (B-17cj)
+  const G = input.theSavedGameForTheReadsStillToFix;
+  const pi = input.seat;
   const theRoles = THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.specialistsRoleWork;
   switch (role) {
     case 'slayer': {
@@ -1400,12 +1405,14 @@ export function botMageOrders(G: GameState, pi: number, c: Character, pre: reado
   return null;
 }
 export function botRoleTrain(
-  G: GameState,
-  pi: number,
+  input: TheInputAComputerRealmPlansFrom,
   c: Character,
   pre: readonly AnOrderAsThePassesReadIt[],
   role: string | null | undefined,
 ) {
+  // the saved game, for the reads still to fix: its own (B-17ci)
+  const G = input.theSavedGameForTheReadsStillToFix;
+  const pi = input.seat;
   switch (role) {
     case 'slayer': {
       const k = botSlayerTrainSkill(c);
@@ -1433,7 +1440,14 @@ export function botRoleTrain(
 }
 // Is a hero AT his primary role's working level? Below it, training the primary is the immediate good action and
 // the secondary role waits (the first cut let secondaries starve slayers of Melee: 1.8 average at game end).
-export function botRoleReady(G: GameState, pi: number, c: AHeroOfSkills, role: string | null | undefined) {
+export function botRoleReady(
+  input: TheInputAComputerRealmPlansFrom,
+  c: AHeroOfSkills,
+  role: string | null | undefined,
+) {
+  // the saved game, for the reads still to fix: its own (B-17ci)
+  const G = input.theSavedGameForTheReadsStillToFix;
+  const pi = input.seat;
   const s = theSkillsOf(c);
   const theRoles = THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.specialistsRoleWork;
   switch (role) {
@@ -1468,14 +1482,11 @@ export function botSpecialistOrders(
   role: string | null | undefined,
   L: ABotRealmsLedger | null | undefined,
 ) {
-  // the saved game, for the reads still to fix: its own (B-17ci)
-  const G = input.theSavedGameForTheReadsStillToFix;
-  const pi = input.seat;
-  const w = botRoleWork(G, pi, c, pre, role, L);
+  const w = botRoleWork(input, c, pre, role, L);
   if (w) return w;
   const r2 = c._botRole2;
-  if (r2 && r2 !== role && botRoleReady(G, pi, c, role)) {
-    const w2 = botRoleWork(G, pi, c, pre, r2, L);
+  if (r2 && r2 !== role && botRoleReady(input, c, role)) {
+    const w2 = botRoleWork(input, c, pre, r2, L);
     if (w2) {
       w2.forEach((o) => {
         if (o && !pre.includes(o)) theSecondRoleMarked(o, r2);
@@ -1483,7 +1494,7 @@ export function botSpecialistOrders(
       return w2;
     }
   }
-  return botRoleTrain(G, pi, c, pre, role);
+  return botRoleTrain(input, c, pre, role);
 }
 // DEFENDER POST — the owned land province whose Defend zone covers the most owned tax not already
 // covered (`covered`: provinces a field host stands on plus earlier defenders' zones). Sticky: the
@@ -1891,8 +1902,7 @@ export function botScanTargets(
 export const BOT_MAX_FIGHTS = (): number =>
   THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.tuning.theFightsAHostChainsInATurnBeforeItTakesOnlyUnguardedGround;
 export function botChainHops(
-  G: GameState,
-  pi: number,
+  input: TheInputAComputerRealmPlansFrom,
   c: Character,
   startProv: Province | null | undefined,
   myStr: number,
@@ -1901,6 +1911,9 @@ export function botChainHops(
   visited: Set<number>,
   fights: number | null | undefined,
 ) {
+  // the saved game, for the reads still to fix: intel's and strategy's (B-17cg), its own (B-17ci)
+  const G = input.theSavedGameForTheReadsStillToFix;
+  const pi = input.seat;
   const moves: PhaseOrder[] = [];
   const theMarch = THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.specialistsHostsMarch;
   let cur = startProv,
@@ -2051,6 +2064,6 @@ export function botDistantStrike(
     cur = N;
   }
   if (cur.id === best.id && moves.length < maxHops)
-    moves.push(...botChainHops(G, pi, c, cur, myStr, T, maxHops - moves.length, visited, 0));
+    moves.push(...botChainHops(input, c, cur, myStr, T, maxHops - moves.length, visited, 0));
   return moves.length ? { moves, stageId: best.id } : null;
 }

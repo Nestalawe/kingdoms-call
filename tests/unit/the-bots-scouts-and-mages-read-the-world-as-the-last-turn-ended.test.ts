@@ -163,7 +163,7 @@ describe("the specialists' helpers read a computer realm's own land from the wor
       G.characters.find((c) => c.id === him.id),
       'the scout',
     );
-    const orders = botRoleWork(G, 0, hero, [], 'scout', null) ?? [];
+    const orders = botRoleWork(theInputAComputerRealmPlansFrom(G, 0), hero, [], 'scout', null) ?? [];
     expect(
       orders.some((o) => o?.action === 'chart_unknown' && o.target === String(ours.id)),
       'he charts the province its view shows as its own',
@@ -491,8 +491,7 @@ describe("a roamer's and a thief's choices read only what the realm's view shows
     const spy = b.hero({ player: 0, at: b.X, skills: { spy: 7, march: 1 } });
     const G = keptThen(b);
     const orders = botRoleWork(
-      G,
-      0,
+      theInputAComputerRealmPlansFrom(G, 0),
       b.must(
         G.characters.find((c) => c.id === spy.id),
         'the spy',
@@ -726,7 +725,7 @@ describe("a roamer's and a thief's choices read only what the realm's view shows
       G.characters.find((c) => c.id === him.id),
       'the scout',
     );
-    const orders = botRoleWork(G, 0, hero, [], 'scout', null) ?? [];
+    const orders = botRoleWork(theInputAComputerRealmPlansFrom(G, 0), hero, [], 'scout', null) ?? [];
     expect(
       orders.some((o) => o?.action === 'chart_unknown' && o.target === String(open.id)),
       'he charts the province its map shows unheld',

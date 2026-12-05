@@ -194,7 +194,9 @@ describe("the bots' province checks read the world as the last turn ended", () =
       G.characters.find((c) => c.id === hero.id),
       'its hero',
     );
-    expect(botTheLairsItsMapShows(G, 0), 'every lair its report lists').toBe(lairs.length);
+    expect(botTheLairsItsMapShows(theInputAComputerRealmPlansFrom(G, 0)), 'every lair its report lists').toBe(
+      lairs.length,
+    );
     expect(
       botBeatableLairIn(G, him, G.world.provinces[b.X.id]),
       'the den its hero has a rumour on, though only its exploring revealed it',
