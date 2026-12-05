@@ -7,7 +7,7 @@
 // features its view lists, and a thief weighs a rival's things only as its spies' record names them and a realm's creed
 // only as its Diplomacy card shows it (none for a realm it never met). From B-17cb, a thief's mark, a grand heist and a
 // spy's sabotage weigh a rival's capital by the crown the realm's map shows, now or as last seen, and a roamer a
-// remembered province's wealth as last seen (a host's march too), and a necromancer walks to graves only on land its map shows unheld. Each
+// remembered province's wealth as last seen (a host's march and a distant strike too), and a necromancer walks to graves only on land its map shows unheld. Each
 // case keeps
 // the world as the turn does, then changes who holds the land in the world as it stands, and asks again: an answer
 // that follows the change is a read still on the saved game.
@@ -18,6 +18,7 @@ import { describe, expect, test } from 'vitest';
 import { aBotBoard } from '../lib/the-middle-of-a-bot-world-on-the-engines-modules.ts';
 import {
   botCloakPre,
+  botDistantStrike,
   botMageOrders,
   botRoamOrders,
   botRoleWork,
@@ -584,5 +585,38 @@ describe("a roamer's and a thief's choices read only what the realm's view shows
     const P = b.must(G.world.provinces[b.X.id], 'the middle');
     const scan = botScanTargets(G, 0, c, P, botBattleForce(G, c, null, 'plain', undefined), botTuning(G, 0), null);
     expect(scan.best?.N.id, 'the province rich as last seen').toBe(poorNow.id);
+  });
+
+  test('a distant strike stages beside the province richest as the realm last saw it, not as it is now (B-17cb)', () => {
+    const b = aBotBoard(SEED);
+    b.G.turn = 12;
+    [b.X, ...b.ring1].forEach((p) => {
+      b.own(p, 0);
+    });
+    b.ring2.forEach((p) => {
+      p.tax = 0;
+    });
+    // two provinces beyond its border, far apart: the first rich as the last turn ended, the second rich now
+    const richThen = b.must(b.ring2[0], 'a province two away');
+    const richNow = b.must(
+      b.ring2.find((p) => !b.nbrs(p).some((q) => b.nbrs(richThen).includes(q)) && p !== richThen),
+      'a province two away on the far side',
+    );
+    richThen.tax = 6;
+    const column = b.hero({ player: 0, at: b.X, troops: 12 });
+    const G = keptThen(b);
+    b.must(G.world.provinces[richThen.id], 'the first').tax = 0;
+    b.must(G.world.provinces[richNow.id], 'the second').tax = 6;
+    const c = b.must(
+      G.characters.find((x) => x.id === column.id),
+      'the column',
+    );
+    const P = b.must(G.world.provinces[b.X.id], 'the middle');
+    const strike = botDistantStrike(G, 0, c, P, botBattleForce(G, c, null, 'plain', undefined), botTuning(G, 0), 3);
+    const stage = b.must(G.world.provinces[strike?.stageId ?? -1], 'the staging province');
+    expect(
+      b.nbrs(stage).some((q) => q.id === richThen.id),
+      'beside the province rich as last seen',
+    ).toBe(true);
   });
 });

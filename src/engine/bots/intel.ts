@@ -832,6 +832,12 @@ export function botMapAsKnown(G: GameState, pi: number): readonly (AProvinceOnTh
   per.by[pi] = map;
   return map;
 }
+/** B-17cb (R-043, KD-618): province `prov`'s wealth as realm `pi`'s picture of it holds it (botBelief: seen now, else
+ *  as its memory last saw it; none where it never saw it). Where no turn kept the world, its tax as it stands. */
+export function botTheWealthItKnowsOf(G: GameState, pi: number, prov: Province): number {
+  if (!theViewAComputerRealmPlansFrom(G, pi)) return prov.tax || 0;
+  return Number(botBelief(G, pi, prov)?.tax) || 0;
+}
 /** B-17cb (R-043, KD-618): who holds province `prov` as realm `pi`'s map shows it: as its view gives it, else as its
  *  memory last saw it; undefined where it never saw it. Where no turn kept the world, the holder as it stands. */
 export function botTheHolderAsItsMapShows(
