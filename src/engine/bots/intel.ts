@@ -1647,6 +1647,19 @@ export function botAlignOf(G: Pick<GameState, 'players'>, pi: number) {
 export function botAlignFriendly(G: Pick<GameState, 'players'>, a: number, b: number) {
   return alignDistP(botAlignOf(G, a), botAlignOf(G, b)) <= BOT_ALLY_ALIGN_DIST();
 }
+/** B-17ca (R-043): whether realm `b`'s creed sits within the steps realm `a` courts, as `a`'s Diplomacy card shows it:
+ *  null for a realm it never met, whose creed no card shows. Where no turn kept the world, as botAlignFriendly. */
+export function botAlignFriendlyAsItsCardShows(
+  G: Pick<GameState, 'players'> & { readonly turn?: number | undefined },
+  a: number,
+  b: number,
+): boolean | null {
+  const view = theViewAComputerRealmPlansFrom(G, a);
+  if (!view) return botAlignFriendly(G, a, b);
+  const creed = view.realms[b]?.alignment;
+  if (creed == null) return null;
+  return alignDistP(botAlignOf(G, a), theAlignmentARealmReadsAs(creed)) <= BOT_ALLY_ALIGN_DIST();
+}
 export function botConceded(
   G: {
     readonly players?:

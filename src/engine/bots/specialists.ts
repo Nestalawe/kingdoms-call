@@ -8,7 +8,7 @@ import { featDiscovered } from '../sight/heroes-in-sight-features-discovered-and
 import {
   BOT_DEF_BONUS,
   BOT_SEA_ALL,
-  botAlignFriendly,
+  botAlignFriendlyAsItsCardShows,
   botBattleForce,
   botBelief,
   botBelievedOwner,
@@ -27,7 +27,9 @@ import {
   botTurnCache,
   botVisibleCharsIn,
   theCompaniesOfAHostAsTheRealmSeesThem,
+  theItemsTheBotsKnowARivalsHeroCarries,
 } from './intel.ts';
+import { theViewAComputerRealmPlansFrom } from './the-world-a-computer-realm-plans-from-kept-as-the-last-turn-ended.ts';
 import { botIsLoadedFleet } from './war.ts';
 import { whetherTheRealmHoldsTheProvinceAsItsViewShows as itHolds } from './the-world-a-computer-realm-plans-from-kept-as-the-last-turn-ended.ts';
 import { BOT_SPECIALIST_SKILLS } from './specialist-skills.ts';
@@ -627,6 +629,11 @@ export function botRoamOrders(G: GameState, pi: number, c: Character, pre: reado
   const P = G.world.provinces[c.location];
   if (!P) return null;
   const theWork = THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.specialistsWork;
+  // B-17ca (R-043): the features the realm knows of there, as its view lists them (found, or seen by exploring), not
+  // every feature the province holds. Where no turn kept the world, as before.
+  const view = theViewAComputerRealmPlansFrom(G, pi);
+  const theFeaturesItKnowsOf = (X: Province) =>
+    view ? (view.provinces[X.id]?.features ?? []).length : theFeaturesWithGapsOf(X).length;
   let best: { readonly X: Province; readonly d: number; readonly sc: number } | null = null;
   for (const X of theProvincesOf(G)) {
     if (!X || X.terrain === 'sea' || X.id === P.id || !botKnows(G, pi, X.id)) continue;
@@ -635,8 +642,7 @@ export function botRoamOrders(G: GameState, pi: number, c: Character, pre: reado
     if ((asItsGuardReadsIt(X.visitedBy) ?? []).includes(pi)) continue;
     const d = botPathLenAny(G, pi, P, X.id, theWork.theProvincesAwayARoamingHeroLooksForNewGround);
     if (d == null) continue;
-    const sc =
-      (X.tax || 0) - d * theWork.whatEachStepAwayTakesOffARoamsTarget + (theFeaturesWithGapsOf(X).length ? 1 : 0);
+    const sc = (X.tax || 0) - d * theWork.whatEachStepAwayTakesOffARoamsTarget + (theFeaturesItKnowsOf(X) ? 1 : 0);
     if (!best || sc > best.sc) best = { X, d, sc };
   }
   if (!best) return botScoutOrders(G, pi, c, pre);
@@ -794,18 +800,26 @@ export function botStealTarget(G: GameState, pi: number, c: Character, maxD: num
   if (!from) return null;
   const theTheft = THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.specialistsTheft;
   let best: AThiefsTarget | null = null;
+  // B-17ca (R-043): a realm's creed as its Diplomacy card shows it; one it never met shows none, so its creed marks
+  // no hero (war still does)
   const hostile = (j: number | null | undefined) =>
     j != null &&
     j !== pi &&
     botRelationRaw(G, pi, j) !== THE_STATES_TWO_REALMS_STAND_IN.allied &&
-    (botRelationRaw(G, pi, j) === THE_STATES_TWO_REALMS_STAND_IN.atWar || !botAlignFriendly(G, pi, j));
+    (botRelationRaw(G, pi, j) === THE_STATES_TWO_REALMS_STAND_IN.atWar ||
+      botAlignFriendlyAsItsCardShows(G, pi, j) === false);
+  // B-17ca (R-043): a rival's things only as its spies' record of him names them, as the report does; where no turn kept
+  // the world, as before
+  const view = theViewAComputerRealmPlansFrom(G, pi);
+  const theThingsItKnowsHeCarries = (e: Character) =>
+    (view ? theItemsTheBotsKnowARivalsHeroCarries(G, pi, e) : theItemsWithGapsOf(e)).length;
   for (const e of theCharactersOf(G)) {
     if (!(e && e.alive && e.player != null && hostile(e.player) && botSeesChar(G, pi, e))) continue;
     const d = e.location === from.id ? 0 : botPathLenAny(G, pi, from, e.location, maxD);
     if (d == null) continue;
     const sc =
       (e.isKing ? theTheft.theWorthOfARivalKingAsAThievesMark : theTheft.theWorthOfARivalHeroAsAThievesMark) +
-      theItemsWithGapsOf(e).length * theTheft.theWorthOfEachItemAMarkCarriesToAThief -
+      theThingsItKnowsHeCarries(e) * theTheft.theWorthOfEachItemAMarkCarriesToAThief -
       (theUnitsWithGapsOf(e).length ? theTheft.whatALeadingMarkTakesOffAThievesTarget : 0) -
       d * theTheft.whatEachStepAwayTakesOffAThievesTarget +
       // a rival's capital stays on the saved game: the view names it only where the realm has seen it held (B-17cb)

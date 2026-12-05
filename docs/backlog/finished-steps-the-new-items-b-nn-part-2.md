@@ -62,6 +62,7 @@ B-17's rows from B-17au on; its first rows are in
 - B-17bx: #1019 BOT-V1: wanderers by their best skill, chieftains by the assumed profile, a guard as the report counts him
 - B-17by: #1019 BOT-V1: the Broker hires from the wanderers its realm's list shows, by what it shows
 - B-17bz: #1019 BOT-V1: graves only from the realm's grave lore
+- B-17ca: #1019 BOT-V1: the four facts no report holds, replaced by what the view offers
 
 ## The new items, continued
 

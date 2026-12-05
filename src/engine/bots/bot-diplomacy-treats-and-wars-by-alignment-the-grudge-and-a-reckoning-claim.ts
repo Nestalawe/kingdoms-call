@@ -2,7 +2,7 @@ import { THE_TREAT_DECLARATION } from '../../content/the-relations-between-two-r
 import { THE_DIPLOMACY_LADDER } from '../../content/the-diplomacy-ladder-a-mutual-treats-step-a-wars-step-the-overtures-kind-and-the-small-games-alliance-limit.ts';
 import { safeStartLocked } from '../army-tables.ts';
 import { eachBotRealmPlansInItsSeat } from './the-weights-each-bot-realms-seat-plays-read-live-the-newest-when-no-seat-is-set.ts';
-import { botAlignFriendly, theBotsKeepTheRelationsAsTheTurnBegan } from './intel.ts';
+import { botAlignFriendly, theBotsKeepTheRelationsAsTheTurnBegan, theRealmHasWordThatTheHeroFell } from './intel.ts';
 import { theViewAComputerRealmPlansFrom } from './the-world-a-computer-realm-plans-from-kept-as-the-last-turn-ended.ts';
 import { BOT_WAR, botOwnPower, botRivalPower, botWarAssess } from './war.ts';
 import { areAllied, areEnemies, realmHasMet } from '../realms/relations-and-captures.ts';
@@ -99,12 +99,20 @@ export function botDiplomacyTreatsAndWarsByAlignmentTheGrudgeAndAReckoningClaim(
     if (_conceded(idx)) return; // a conceded realm makes no declarations
     if (!_kingAliveIdx.has(idx) && !_hasLand(idx)) return;
     // from its view where the turn kept the world aside (B-17bk): the claim on the board, and each rival's fall as its
-    // Diplomacy card shows it. Whether the claimant's king lives stays on the world (B-17ca, KD-617). The creeds (the
-    // claimant's, and botAlignFriendly's) are not moved yet: a claimant it never met has no creed on its card.
+    // Diplomacy card shows it. The creeds (the claimant's, and botAlignFriendly's) are not moved yet: a claimant it
+    // never met has no creed on its card.
     const view = theViewAComputerRealmPlansFrom(G, idx);
     const claimed = view ? view.reckoning?.by : G.reckoning?.by;
+    // B-17ca (R-043): the claimant's king lives as far as the realm knows, unless it has word that he fell (its dead it
+    // knows of); a king who fell out of its sight still lives to it. Where no turn kept the world, as before.
+    const theClaimantsKingLivesAsItKnows = (claimant: number) =>
+      view
+        ? characters.some(
+            (c) => !!c && c.isKing && c.player === claimant && !theRealmHasWordThatTheHeroFell(G, idx, c.id),
+          )
+        : _kingAliveIdx.has(claimant);
     // The claimant, if any — the only thing that can override alignment.
-    const claimBy = claimed != null && _kingAliveIdx.has(claimed) ? claimed : -1;
+    const claimBy = claimed != null && theClaimantsKingLivesAsItKnows(claimed) ? claimed : -1;
     // 2026-09-21 (Toby): a bot ALLIED with the claimant AND of the same alignment keeps faith — it
     // neither breaks with him nor joins a coalition against him; it just plays its ordinary
     // alignment diplomacy (so it stays his ally).

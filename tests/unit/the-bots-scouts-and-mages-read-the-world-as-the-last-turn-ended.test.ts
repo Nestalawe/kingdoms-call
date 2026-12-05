@@ -3,7 +3,9 @@
 // Illusory school casts Invisibility only on his way into land that isn't his realm's (botCloakPre), and a hero with
 // no mentor near walks home to train only while home is the realm's own (botTrainOrders). In a mage's work
 // (botMageOrders, cases added by B-17bq): the cloak on the way to hex a rival general, the necromancer's battlefield
-// dead, and the White mage's province to bless and the neighbours he weighs. Each case keeps
+// dead, and the White mage's province to bless and the neighbours he weighs. From B-17ca, a roamer weighs only the
+// features its view lists, and a thief weighs a rival's things only as its spies' record names them and a realm's creed
+// only as its Diplomacy card shows it (none for a realm it never met). Each case keeps
 // the world as the turn does, then changes who holds the land in the world as it stands, and asks again: an answer
 // that follows the change is a read still on the saved game.
 // Level 1 (unit): the helpers called directly on the engine's modules, on the middle of a bot world
@@ -14,9 +16,11 @@ import { aBotBoard } from '../lib/the-middle-of-a-bot-world-on-the-engines-modul
 import {
   botCloakPre,
   botMageOrders,
+  botRoamOrders,
   botRoleWork,
   botScoutTarget,
   botSpecialistRoles,
+  botStealTarget,
   botTrainOrders,
 } from '../../src/engine/bots/specialists.ts';
 import { keepTheWorldTheComputerRealmsPlanFrom } from '../../src/engine/bots/the-world-a-computer-realm-plans-from-kept-as-the-last-turn-ended.ts';
@@ -262,5 +266,90 @@ describe("the specialists' helpers read a computer realm's own land from the wor
       orders.some((o) => o?.action === 'cast_spell' && o.target === 'Invisibility'),
       'Invisibility on the way into land its view shows as not its own',
     ).toBe(true);
+  });
+});
+
+describe("a roamer's and a thief's choices read only what the realm's view shows (B-17ca)", () => {
+  test('a roamer weighs only the features its view lists, not one nobody has found', () => {
+    const b = aBotBoard(SEED);
+    b.G.turn = 12;
+    b.own(b.X, 0);
+    [...b.ring1, ...b.ring2].forEach((p) => {
+      p.tax = 0;
+    });
+    const [first, last] = [...b.ring1]
+      .sort((p, q) => p.id - q.id)
+      .filter((_, i, all) => i === 0 || i === all.length - 1);
+    const a = b.must(first, 'a province beside the middle');
+    const z = b.must(last, 'another province beside the middle');
+    a.tax = 40;
+    z.tax = 40;
+    // a lair in the later one that no realm has found, nor seen by exploring: without it, the earlier wins the tie
+    z['exploredBy'] = {};
+    z['features'] = [
+      { name: 'A Hidden Den', cleared: false, discoveredBy: [], monster: { name: 'Wolf', power: 'Weak' } },
+    ];
+    const him = b.hero({ player: 0, at: b.X, skills: { march: 1 } });
+    const G = keptThen(b);
+    const hero = b.must(
+      G.characters.find((c) => c.id === him.id),
+      'the roamer',
+    );
+    const orders = botRoamOrders(G, 0, hero, []) ?? [];
+    expect(orders[0]?.desc, 'the lair nobody found adds nothing').toContain('Roam to ' + a.name);
+  });
+
+  test("a thief weighs a rival's things only as its spies' record names them: none without one", () => {
+    const b = aBotBoard(SEED);
+    b.G.turn = 12;
+    b.own(b.X, 0);
+    b.must(b.G.players[1], 'realm 1')['homeProvinceId'] = b.must(b.ring2[0], 'a province two away').id;
+    const thief = b.hero({ player: 0, at: b.X, skills: { thief: 2, march: 1 } });
+    const plain = b.hero({ player: 1, at: b.X });
+    const laden = b.hero({ player: 1, at: b.X });
+    laden['items'] = [
+      { id: 7001, name: 'Crown of Command' },
+      { id: 7002, name: 'Stave of the Deep Wood' },
+    ];
+    const G = keptThen(b);
+    const target = botStealTarget(
+      G,
+      0,
+      b.must(
+        G.characters.find((c) => c.id === thief.id),
+        'the thief',
+      ),
+      3,
+    );
+    expect(target?.kind === 'char' ? target.e.id : null, 'the first of two alike, not the one carrying more').toBe(
+      plain.id,
+    );
+  });
+
+  test("a thief weighs a realm's creed as its Diplomacy card shows it: none for a realm it never met", () => {
+    const staged = (met: boolean) => {
+      const b = aBotBoard(SEED);
+      b.G.turn = 12;
+      b.G.relations = {};
+      b.own(b.X, 0);
+      b.must(b.G.players[0], 'realm 0')['alignment'] = 'Divine';
+      b.must(b.G.players[2], 'realm 2')['alignment'] = 'Undead';
+      b.must(b.G.players[0], 'realm 0')['_encountered'] = met ? [1, 2] : [1];
+      b.must(b.G.players[2], 'realm 2')['homeProvinceId'] = b.must(b.ring2[0], 'a province two away').id;
+      const thief = b.hero({ player: 0, at: b.X, skills: { thief: 2, march: 1 } });
+      b.hero({ player: 2, at: b.X });
+      const G = keptThen(b);
+      return botStealTarget(
+        G,
+        0,
+        b.must(
+          G.characters.find((c) => c.id === thief.id),
+          'the thief',
+        ),
+        3,
+      );
+    };
+    expect(staged(true)?.kind, 'a met realm of a far creed: his hero is a mark').toBe('char');
+    expect(staged(false), 'a realm it never met: no creed on its card, no mark').toBeNull();
   });
 });

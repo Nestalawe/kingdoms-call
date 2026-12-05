@@ -3,7 +3,7 @@
 // whether it may call the Reckoning (its Titles card) come from the copy of the world the turn kept as it loaded the
 // save, a rival's concession too, which a concede order puts in force before the bots' diplomacy (B-17bv). One read
 // stays on the world, pinned here: the Reckoning's call of a realm whose own war without warning broke an alliance this
-// turn (KD-629). Whether the claimant's king lives stays on the world too (B-17ca, KD-617).
+// turn (KD-629). Whether the claimant's king lives is as the realm knows it: unless it has word that he fell (B-17ca).
 // Each case keeps the world, then changes the world as it stands, and plays the pass: a choice made from the changed
 // world is a read still on it.
 // Level 1 (unit): each pass called directly on the engine's modules, on the middle of a bot world
@@ -69,6 +69,39 @@ describe("the bots' diplomacy, concession and Reckoning's call read the world as
     // after the last turn ended: the claim gone from the world as it stands
     delete G.reckoning;
     expect(itsDeclarations(G)).toEqual({ 1: WAR, 2: THE_TREAT_DECLARATION });
+  });
+
+  test("the claimant's king lives as the realm knows it (B-17ca): fallen out of its sight, he lives to it; with word of his fall, he is dead", () => {
+    const fellOutOfSight = stage();
+    fellOutOfSight.b.G['reckoning'] = { by: 1, bloc: [1], calledTurn: 11, resolveAtTurn: 13 };
+    const king = fellOutOfSight.b.must(
+      fellOutOfSight.b.G.characters.find((c) => c.player === 1 && c.isKing),
+      "realm 1's king",
+    );
+    king.alive = false;
+    const grave = { id: king.id, name: king.name, player: 1, killedOnTurn: 11, isKing: true, location: king.location };
+    fellOutOfSight.b.G['heroGraveyard'] = [grave];
+    const G = fellOutOfSight.b.state();
+    upgradeGameState(G);
+    keepTheWorldTheComputerRealmsPlanFrom(G, playerView);
+    expect(itsDeclarations(G), 'no word of his fall: the claim stands').toEqual({ 1: WAR, 2: THE_TREAT_DECLARATION });
+
+    const withWord = stage();
+    withWord.b.G['reckoning'] = { by: 1, bloc: [1], calledTurn: 11, resolveAtTurn: 13 };
+    const theKing = withWord.b.must(
+      withWord.b.G.characters.find((c) => c.player === 1 && c.isKing),
+      "realm 1's king",
+    );
+    theKing.alive = false;
+    withWord.b.G['heroGraveyard'] = [{ ...grave, id: theKing.id }];
+    withWord.realm(0)['knownDeadHeroIds'] = [theKing.id];
+    const K = withWord.b.state();
+    upgradeGameState(K);
+    keepTheWorldTheComputerRealmsPlanFrom(K, playerView);
+    expect(itsDeclarations(K), 'word of his fall: no claim to deny').toEqual({
+      1: THE_TREAT_DECLARATION,
+      2: THE_TREAT_DECLARATION,
+    });
   });
 
   test("a rival's concession and his fall as its Diplomacy card shows them (B-17bv), not a concession ordered this turn", () => {
