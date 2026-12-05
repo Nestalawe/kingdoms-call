@@ -43,6 +43,7 @@ import {
 import type { ABattlesNews } from '../world/the-news-the-world-keeps-of-each-battle-between-two-realms.ts';
 import type { PhaseOrder } from '../../schemas/orders-a-realm-submits.ts';
 import type { Army, BotIntelHero, Character, GameState, Province } from '../../schemas/saved-game-state.ts';
+import type { TheInputAComputerRealmPlansFrom } from './the-input-a-computer-realm-plans-from-its-view-its-realm-its-heroes-and-its-door.ts';
 
 // Its types (plan P1-10b44): each parameter typed as wide as the body's guards, so each guard stays.
 /** The world's characters, where the code tests the list for a gap. */
@@ -494,7 +495,14 @@ export function botWarAssess(
 // excludes characters pinned to hold their own threatened capital or needed to reinforce a
 // threatened valuable neighbour — defence outranks a gang-up. Assigned character ids are added to
 // `assigned` so the per-character pass skips them.
-export function botPlanAssaults(G: GameState, pi: number, chars: readonly Character[], assigned: Set<number>) {
+export function botPlanAssaults(
+  input: TheInputAComputerRealmPlansFrom,
+  chars: readonly Character[],
+  assigned: Set<number>,
+) {
+  // the saved game, for the reads still to fix: intel's and strategy's (B-17cg), its own (B-17ch), spellcraft's (B-17ci)
+  const G = input.theSavedGameForTheReadsStillToFix;
+  const pi = input.seat;
   const T = botTuning(G, pi);
   const ASSAULT_MARGIN = T.assaultMargin; // combined edge needed (buffers the unify roll)
   const isPinnedOrNeeded = (c: Character, P: Province) => {

@@ -49,9 +49,11 @@ describe("the muster's and Spring's checks of a computer realm's own land read t
     const G = keptThen(b);
     // after the last turn ended: the province beside him lost
     b.own(b.must(G.world.provinces[beside.id], 'the province beside'), null);
-    expect(botSafeStep(G, 0, b.must(G.world.provinces[b.X.id], 'the middle province'), null)?.N.id, 'the step').toBe(
-      beside.id,
-    );
+    expect(
+      botSafeStep(theInputAComputerRealmPlansFrom(G, 0), b.must(G.world.provinces[b.X.id], 'the middle province'), null)
+        ?.N.id,
+      'the step',
+    ).toBe(beside.id);
   });
 
   test("a hero falls back into an ally's province beside him as its map shows the holder, not as it stands (B-17cb)", () => {
@@ -74,9 +76,11 @@ describe("the muster's and Spring's checks of a computer realm's own land read t
     const G = keptThen(b);
     // after the last turn ended: the ally's province lost to no one
     b.own(b.must(G.world.provinces[theAllys.id], "the ally's province"), null);
-    expect(botSafeStep(G, 0, b.must(G.world.provinces[b.X.id], 'the middle province'), null)?.N.id, 'the step').toBe(
-      theAllys.id,
-    );
+    expect(
+      botSafeStep(theInputAComputerRealmPlansFrom(G, 0), b.must(G.world.provinces[b.X.id], 'the middle province'), null)
+        ?.N.id,
+      'the step',
+    ).toBe(theAllys.id);
   });
 
   test("a caster softens a general's attack target held by another as its map shows the holder (B-17cb)", () => {
@@ -117,8 +121,7 @@ describe("the muster's and Spring's checks of a computer realm's own land read t
       'the hero leaving',
     );
     const levy = botGarrisonLevy(
-      G,
-      0,
+      theInputAComputerRealmPlansFrom(G, 0),
       him,
       b.must(G.world.provinces[b.X.id], 'the middle province'),
       botLedger(theInputAComputerRealmPlansFrom(G, 0)),
@@ -306,8 +309,10 @@ describe("the muster's and Spring's checks of a computer realm's own land read t
     // after the last turn ended: the wealth runs the other way
     b.must(G.world.provinces[beside.id], 'the province beside').tax = 1;
     b.must(G.world.provinces[other.id], 'the other province').tax = 6;
-    expect(botSafeStep(G, 0, b.must(G.world.provinces[b.X.id], 'the middle province'), null)?.N.id, 'the step').toBe(
-      beside.id,
-    );
+    expect(
+      botSafeStep(theInputAComputerRealmPlansFrom(G, 0), b.must(G.world.provinces[b.X.id], 'the middle province'), null)
+        ?.N.id,
+      'the step',
+    ).toBe(beside.id);
   });
 });

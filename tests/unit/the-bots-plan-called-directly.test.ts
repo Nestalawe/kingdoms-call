@@ -3628,7 +3628,7 @@ describe("The war's reckoning and the assaults on what no matrix game hands them
     const hero = { id: 1, alive: true, player: 0, location: 0, armies: [] };
     const plan = (G: Raw) => {
       const assigned = new Set<number>();
-      fn('botPlanAssaults')(G, 0, [hero], assigned);
+      fn('botPlanAssaults')(theInputOf(G, 0), [hero], assigned);
       return [G['turnOrders'], [...assigned]];
     };
     expect(
@@ -4427,7 +4427,7 @@ describe('The march on what no matrix game hands it (P1-10b47)', () => {
     const roles = { leaders: [], defenders: [] };
     const asked = (mages: Record<string, unknown>[]): unknown => {
       const world = G(mages);
-      fn('botResurrectErrands')(world, 0, mages, roles, new Set());
+      fn('botResurrectErrands')(theInputOf(world, 0), mages, roles, new Set());
       return [world.turnOrders, (fn('botTurnCache')(world) as Record<string, unknown>)['raiseDiag']];
     };
     expect(
@@ -4866,18 +4866,16 @@ describe("The bots' other passes read the hero orders' rows (B-06at)", () => {
   });
   test("the movement: a companion casts for his general's attack and follows his march, by the Move row's key", () => {
     // The general's plan is the assaults' (botPlanAssaults, stood in): an attack east, then a Defend.
-    const assaults = vi
-      .spyOn(theBotsWar, 'botPlanAssaults')
-      .mockImplementation((G: Raw, _pi: number, _chars: unknown, assigned: Set<number>) => {
-        (G['turnOrders'] as Record<number, unknown>)[1] = [
-          order(THE_HERO_ORDERS.move.key, 'dir:E', 'Attack Hold1'),
-          order(THE_HERO_ORDERS.defend.key),
-          null,
-          null,
-          null,
-        ];
-        assigned.add(1);
-      });
+    const assaults = vi.spyOn(theBotsWar, 'botPlanAssaults').mockImplementation((input, _chars, assigned) => {
+      (input.theSavedGameForTheReadsStillToFix.turnOrders as unknown as Record<number, unknown>)[1] = [
+        order(THE_HERO_ORDERS.move.key, 'dir:E', 'Attack Hold1'),
+        order(THE_HERO_ORDERS.defend.key),
+        null,
+        null,
+        null,
+      ];
+      assigned.add(1);
+    });
     const casts = vi.spyOn(theBotsSpellcraft, 'botCastPlan');
     try {
       const G = aWorld({
@@ -4911,18 +4909,16 @@ describe("The bots' other passes read the hero orders' rows (B-06at)", () => {
   test("the movement: a companion follows his general's march only into ground his realm's map shows (B-17j3, R-043)", () => {
     // The general's plan (the assaults', stood in): an advance east into land no one holds, then two steps on into an
     // ally's land the realm has never seen (its map: the first two provinces only). The companion stops at the blank.
-    const assaults = vi
-      .spyOn(theBotsWar, 'botPlanAssaults')
-      .mockImplementation((G: Raw, _pi: number, _chars: unknown, assigned: Set<number>) => {
-        (G['turnOrders'] as Record<number, unknown>)[1] = [
-          order(THE_HERO_ORDERS.move.key, 'dir:E', 'Advance'),
-          order(THE_HERO_ORDERS.move.key, 'dir:E', 'Advance'),
-          order(THE_HERO_ORDERS.move.key, 'dir:E', 'Advance'),
-          null,
-          null,
-        ];
-        assigned.add(1);
-      });
+    const assaults = vi.spyOn(theBotsWar, 'botPlanAssaults').mockImplementation((input, _chars, assigned) => {
+      (input.theSavedGameForTheReadsStillToFix.turnOrders as unknown as Record<number, unknown>)[1] = [
+        order(THE_HERO_ORDERS.move.key, 'dir:E', 'Advance'),
+        order(THE_HERO_ORDERS.move.key, 'dir:E', 'Advance'),
+        order(THE_HERO_ORDERS.move.key, 'dir:E', 'Advance'),
+        null,
+        null,
+      ];
+      assigned.add(1);
+    });
     try {
       const G = aWorld({
         relations: { '0-1': 'enemy', '0-2': THE_STATES_TWO_REALMS_STAND_IN.allied },
@@ -5190,7 +5186,7 @@ describe("The bots' relations read the content's states (B-06au, B-06av)", () =>
       byState((s) => {
         const W = G(s);
         const P = ((W['world'] as Raw)['provinces'] as readonly Raw[])[1];
-        return ((fn('botSafeStep')(W, 0, P, null) as Raw | null)?.['N'] as Raw | undefined)?.['id'] ?? null;
+        return ((fn('botSafeStep')(theInputOf(W, 0), P, null) as Raw | null)?.['N'] as Raw | undefined)?.['id'] ?? null;
       }),
     ).toEqual(['enemy: null', 'allied: 0', 'neutral: null', 'null: null']);
   });
@@ -5855,7 +5851,7 @@ describe("A bot caster plans the casts the Cast Spell order allows him (R-123): 
         heroGraveyard: [{ id: 7, name: 'Bram', player: 0, location: 0, skills: { melee: 2 } }],
         players: [{ gold: 40, alignment: 'Good', knownDeadHeroIds: [7] }],
       });
-      fn('botResurrectErrands')(G, 0, [theMage], { leaders: [], defenders: [] }, new Set());
+      fn('botResurrectErrands')(theInputOf(G, 0), [theMage], { leaders: [], defenders: [] }, new Set());
       return theCastsIn((G['turnOrders'] as Record<number, unknown>)[1], 'Resurrect Bram');
     };
     expect([theResurrects(false), theResurrects(true)]).toEqual([1, 2]);

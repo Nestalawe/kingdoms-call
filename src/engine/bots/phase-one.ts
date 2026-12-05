@@ -49,7 +49,10 @@ import { hexDistP } from '../world/map-helpers.ts';
 import type { PhaseOrder } from '../../schemas/orders-a-realm-submits.ts';
 import type { ABotRealmsLedger } from './intel.ts';
 import type { Army, Character, GameState, Province } from '../../schemas/saved-game-state.ts';
-import type { TheInputsOfTheComputerRealmsBySeat } from './the-input-a-computer-realm-plans-from-its-view-its-realm-its-heroes-and-its-door.ts';
+import type {
+  TheInputAComputerRealmPlansFrom,
+  TheInputsOfTheComputerRealmsBySeat,
+} from './the-input-a-computer-realm-plans-from-its-view-its-realm-its-heroes-and-its-door.ts';
 import { aPaddingOrder } from './the-bots-record-of-their-choices-per-realm-per-turn-kept-outside-the-save.ts';
 import { whetherTheRealmHoldsTheProvinceAsItsViewShows } from './the-world-a-computer-realm-plans-from-kept-as-the-last-turn-ended.ts';
 import {
@@ -263,7 +266,10 @@ export function botPutSpring(o: AnOrderAsThePassReadsIt[], order: PhaseOrder) {
   }
   return false;
 }
-export function botSafeStep(G: GameState, pi: number, P: Province, awayFrom: Province | null) {
+export function botSafeStep(input: TheInputAComputerRealmPlansFrom, P: Province, awayFrom: Province | null) {
+  // the saved game, for the reads still to fix: intel's and strategy's (B-17cg), its own (B-17ch)
+  const G = input.theSavedGameForTheReadsStillToFix;
+  const pi = input.seat;
   // a neighbour's true land stays on the saved game: the view gives it as an illusion shows it (P1-23i)
   let best: { N: Province; i: number; sc: number } | null = null;
   for (let i = 0; i < 6; i++) {
@@ -309,12 +315,14 @@ export function botUnderTheEmergencyLevy<T>(L: ABotRealmsLedger, body: () => T):
 // GARRISON LEVY (bot improvements, 2026-11): what a character leaving province P of ours raises into its garrison as
 // he goes, under the emergency levy past the wage ceiling: the field companies P recruits, else its garrison companies.
 export function botGarrisonLevy(
-  G: GameState,
-  pi: number,
+  input: TheInputAComputerRealmPlansFrom,
   c: Character,
   P: Province,
   L: ABotRealmsLedger,
 ): PhaseOrder | null {
+  // the saved game, for the reads still to fix: strategy's (B-17cg), its own (B-17ch)
+  const G = input.theSavedGameForTheReadsStillToFix;
+  const pi = input.seat;
   if (!whetherTheRealmHoldsTheProvinceAsItsViewShows(G, pi, P) || !(asItsGuardReadsIt(P.armyTypes) ?? []).length)
     return null;
   return botUnderTheEmergencyLevy(L, () => {
@@ -391,7 +399,7 @@ export function runBotPhaseOne(theInputs: TheInputsOfTheComputerRealmsBySeat, st
               });
             });
           if (foe > 0 && mineStr < foe * BOT_P1.retreatRatio) {
-            const st = botSafeStep(G, pi, P, null);
+            const st = botSafeStep(input, P, null);
             if (st) {
               const out = [botMoveOrder(st.i, 'Withdraw from ' + P.name + ' to ' + st.N.name + ' (outmatched)')];
               if (itHolds(st.N)) {
@@ -432,7 +440,7 @@ export function runBotPhaseOne(theInputs: TheInputsOfTheComputerRealmsBySeat, st
         if (ratio >= BOT_P1.retreatRatio || valuable(P)) return; // hold the capital and Rich land (muster + pin)
         const pinned = pins.has(worst.N.id);
         if (!pinned && ratio >= BOT_P1.fleeRatio) return;
-        const st = botSafeStep(G, pi, P, worst.N);
+        const st = botSafeStep(input, P, worst.N);
         if (!st) return;
         const mv = botMoveOrder(st.i, 'Withdraw to ' + st.N.name + (pinned ? ' behind the flood' : ' (outmatched)'));
         const out: PhaseOrder[] = pinned ? [hold('Stand while the flood rises'), mv] : [mv];
@@ -545,7 +553,7 @@ export function runBotPhaseOne(theInputs: TheInputsOfTheComputerRealmsBySeat, st
         // Bot improvements (2026-11): leaving the capital or rich land of ours with an enemy host next door, he first raises
         // its garrison in Spring (orders that don't move resolve before anyone marches), with the emergency levy, and leaves
         // in the second phase. With an enemy host already here he leaves (or cloaks) at once: no phase is spent in its reach.
-        const levy = valuable(P) && !here.length ? botGarrisonLevy(G, pi, c, P, L) : null;
+        const levy = valuable(P) && !here.length ? botGarrisonLevy(input, c, P, L) : null;
         if (
           (Number(asItsGuardReadsIt(c.skills)?.illusory) || 0) >= 1 &&
           invisibilityWouldHideTheHeroNow(c) && // R-158: it waits while he leads armies, so a leader leaves instead
@@ -562,7 +570,7 @@ export function runBotPhaseOne(theInputs: TheInputsOfTheComputerRealmsBySeat, st
           spring.add(c.id);
           return;
         }
-        const st = botSafeStep(G, pi, P, P);
+        const st = botSafeStep(input, P, P);
         if (!st) return;
         const out: PhaseOrder[] = [
           ...(levy ? [levy] : []),

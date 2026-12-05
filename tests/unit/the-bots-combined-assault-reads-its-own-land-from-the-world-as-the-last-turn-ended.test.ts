@@ -14,6 +14,7 @@ import { keepTheWorldTheComputerRealmsPlanFrom } from '../../src/engine/bots/the
 import { playerView } from '../../src/engine/sight/what-each-realm-may-see-of-the-world.ts';
 import { upgradeGameState } from '../../src/engine/saves/upgrade-a-saved-game-and-check-it.ts';
 import { THE_STATES_TWO_REALMS_STAND_IN } from '../../src/content/the-relations-between-two-realms-the-three-states-a-pair-stands-in-and-the-treat-declaration.ts';
+import { theInputAComputerRealmPlansFrom } from '../../src/engine/bots/the-input-a-computer-realm-plans-from-its-view-its-realm-its-heroes-and-its-door.ts';
 
 const SEED = Number(process.env['KC_SEED']) >>> 0 || 1;
 
@@ -75,8 +76,7 @@ function theAssaultsPlannedAfterLosing(
   G.turnOrders = {};
   const assigned = new Set<number>();
   botPlanAssaults(
-    G,
-    0,
+    theInputAComputerRealmPlansFrom(G, 0),
     G.characters.filter((c) => pair.some((h) => h.id === c.id)),
     assigned,
   );

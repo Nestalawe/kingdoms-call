@@ -111,7 +111,10 @@ import { whetherTheRealmHoldsTheProvinceAsItsViewShows as itHolds } from './the-
 import { asItsGuardReadsIt } from '../rules-on-plain-values/a-guarded-value-read-as-it-is-and-a-skill-held-above-nothing.ts';
 import type { PhaseOrder } from '../../schemas/orders-a-realm-submits.ts';
 import type { Army, Character, GameState, Province } from '../../schemas/saved-game-state.ts';
-import type { TheInputsOfTheComputerRealmsBySeat } from './the-input-a-computer-realm-plans-from-its-view-its-realm-its-heroes-and-its-door.ts';
+import type {
+  TheInputAComputerRealmPlansFrom,
+  TheInputsOfTheComputerRealmsBySeat,
+} from './the-input-a-computer-realm-plans-from-its-view-its-realm-its-heroes-and-its-door.ts';
 import type { ABotRealmsRoles } from './intel.ts';
 import { theAlignmentARealmReadsAs } from '../rules-on-plain-values/the-alignment-a-realm-reads-as-its-own-or-the-one-a-realm-of-none-reads-as.ts';
 import {
@@ -218,12 +221,14 @@ function theAlignmentOf(G: GameState, pi: number): string {
 // to cast on in the same season is walked toward over several years. Richest bodies first: the king, then by skill.
 // botRaiseTargets (the bodies this realm may raise) is in bots/strategy.ts; botResurrectErrands, below, sends the mages.
 export function botResurrectErrands(
-  G: GameState,
-  pi: number,
+  input: TheInputAComputerRealmPlansFrom,
   all: readonly Character[],
   roles: ABotRealmsRoles,
   assigned: Set<number>,
 ) {
+  // the saved game, for the reads still to fix: intel's and strategy's (B-17cg), its own (B-17ch), spellcraft's (B-17ci)
+  const G = input.theSavedGameForTheReadsStillToFix;
+  const pi = input.seat;
   const targets = botRaiseTargets(G, pi);
   if (!targets.length) return;
   const cache = botTurnCache(G);
@@ -289,7 +294,7 @@ export function runBotMovement(
     const all = theCharactersOf(G).filter((c): c is Character => c != null && c.alive && c.player === pi && !c._isHeir);
     const chars = all.filter((c) => theUnitsWithGapsOf(c).length > 0);
     const assigned = new Set<number>();
-    botPlanAssaults(G, pi, chars, assigned); // concentrated assaults (gang up on strong provinces)
+    botPlanAssaults(input, chars, assigned); // concentrated assaults (gang up on strong provinces)
     // 2026-09-28: the ADMIRAL and the FLYING GENERAL plan first, so their hulls / flyers are bought before the
     // land general's muster spends the year's gold (the study found them at port with no money 2 years in 3).
     const _rolePri = (c: Character) => (c._botRole === 'admiral' || c._botRole === 'skygeneral' ? 0 : 1);
@@ -354,7 +359,7 @@ export function runBotMovement(
     const spec = botSpecialistRoles(G, pi, new Set(Object.keys(escortOf).map(Number))); // scholar / scout / spy / thief
     // Feeders and unarmed characters are planned after the leaders so a leader's muster claims the
     // province's recruit slots first.
-    botResurrectErrands(G, pi, all, roles, assigned); // 2026-09-28 (Toby): white mages raise the realm's fallen first
+    botResurrectErrands(input, all, roles, assigned); // 2026-09-28 (Toby): white mages raise the realm's fallen first
     const ordered = [...leaders, ...all.filter((c) => !roles.leaders.includes(c.id))];
     ordered.forEach((c) => {
       if (assigned.has(c.id)) return;

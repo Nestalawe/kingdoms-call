@@ -29,6 +29,7 @@ import { keepTheWorldTheComputerRealmsPlanFrom } from '../../src/engine/bots/the
 import { playerView } from '../../src/engine/sight/what-each-realm-may-see-of-the-world.ts';
 import { upgradeGameState } from '../../src/engine/saves/upgrade-a-saved-game-and-check-it.ts';
 import type { GameState } from '../../src/schemas/saved-game-state.ts';
+import { theInputAComputerRealmPlansFrom } from '../../src/engine/bots/the-input-a-computer-realm-plans-from-its-view-its-realm-its-heroes-and-its-door.ts';
 
 const SEED = Number(process.env['KC_SEED']) >>> 0 || 1;
 /** Two hosts the report names alike (a modest band, reckoned at four companies): three Green, five Elite. */
@@ -180,7 +181,7 @@ describe("a computer realm's notes and later reads weigh a seen host by the band
         ids.d = b.hero({ player: 0, at: Q, troops: 2 }).id;
       });
       const chars = G.characters.filter((x) => x.id === ids.c || x.id === ids.d);
-      botPlanAssaults(G, 0, chars, new Set());
+      botPlanAssaults(theInputAComputerRealmPlansFrom(G, 0), chars, new Set());
       return JSON.stringify(G.turnOrders[String(ids.c)] ?? null).includes('Assault');
     });
     expect(joins).toEqual([false, false]);
