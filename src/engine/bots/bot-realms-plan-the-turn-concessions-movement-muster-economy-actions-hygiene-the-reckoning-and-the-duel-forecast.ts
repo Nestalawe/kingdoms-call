@@ -188,7 +188,7 @@ export function botRealmsPlanTheTurnConcessionsMovementMusterEconomyActionsSprin
   runBotEconomy(G, _botPlayerIdx);
   // Phase 3c — character actions: any bot character still idle (didn't move or recruit) trains,
   // heals, or explores instead of sitting on Defend. Must run AFTER movement + economy.
-  runBotActions(G, _botPlayerIdx);
+  runBotActions(theInputs);
   // Phase 3d — PHASE-ONE PASS (2026-09-29): what must happen in Spring, before any enemy can move, goes first.
   runBotPhaseOne(theInputs, 'order');
   // Phase 3e — ORDER HYGIENE (2026-09-29): drop bot orders that cannot work (capped practice, casts past the limit,

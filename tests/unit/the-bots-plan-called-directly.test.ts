@@ -3028,14 +3028,14 @@ describe('The spellcraft on what no matrix game hands it (P1-10b43)', () => {
   test("the actions pass on no realms, on a world of no map, with no orders or a hero's life unknown", () => {
     const P0 = aProvince();
     const play = (G: Raw) => {
-      fn('runBotActions')(G, new Set([0]));
+      fn('runBotActions')(theInputsOf(G, new Set([0])));
       return G['turnOrders'];
     };
     expect(
       results([
-        () => fn('runBotActions')(aWorld(), null),
-        () => fn('runBotActions')(aWorld(), new Set()),
-        () => fn('runBotActions')({ players: [{}] }, new Set([0])),
+        () => fn('runBotActions')(theInputsOf(aWorld(), null)),
+        () => fn('runBotActions')(theInputsOf(aWorld(), new Set())),
+        () => fn('runBotActions')(theInputsOf({ players: [{}] }, new Set([0]))),
         () => play(aWorld({ world: { provinces: [P0] } })),
         () =>
           play(
@@ -4763,7 +4763,7 @@ describe("The bots' other passes read the hero orders' rows (B-06at)", () => {
       turnOrders: { 1: [...plan] },
       world: { provinces: [aProvince()] },
     });
-    fn('runBotActions')(G, new Set([0]));
+    fn('runBotActions')(theInputsOf(G, new Set([0])));
     return asWords((G['turnOrders'] as Record<number, unknown>)[1]);
   };
   test.for([

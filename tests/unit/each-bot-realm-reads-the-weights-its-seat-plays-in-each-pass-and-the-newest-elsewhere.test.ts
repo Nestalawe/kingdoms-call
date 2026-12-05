@@ -69,7 +69,7 @@ const THE_PASSES: readonly [string, (G: GameState, realms: ReadonlySet<number>) 
   [
     'the actions',
     (G, realms) => {
-      runBotActions(G, realms);
+      runBotActions(theInputsOfTheComputerRealms(G, realms));
     },
   ],
   [

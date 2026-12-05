@@ -60,6 +60,7 @@ import { THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY } from './the-bots-valuati
 import { asItsGuardReadsIt } from '../rules-on-plain-values/a-guarded-value-read-as-it-is-and-a-skill-held-above-nothing.ts';
 import type { PhaseOrder } from '../../schemas/orders-a-realm-submits.ts';
 import type { Army, Character, GameState, Province, ProvinceFeature } from '../../schemas/saved-game-state.ts';
+import type { TheInputsOfTheComputerRealmsBySeat } from './the-input-a-computer-realm-plans-from-its-view-its-realm-its-heroes-and-its-door.ts';
 import {
   aCopyOfAnOrderKeepingItsPaddingKind,
   aPaddingOrder,
@@ -995,8 +996,12 @@ export function botBeatableLairIn(G: GameState, c: Character, prov: Province | n
   });
   return bestIdx;
 }
-export function runBotActions(G: GameState, botIdxSet: ReadonlySet<number> | null | undefined) {
-  if (!botIdxSet?.size || !asItsGuardReadsIt(G.world)) return;
+export function runBotActions(theInputs: TheInputsOfTheComputerRealmsBySeat) {
+  // the saved game, for the reads still to fix: this pass's own and its file's helpers' and the shared rules' and
+  // records' (B-17ci)
+  const G = theInputs.values().next().value?.theSavedGameForTheReadsStillToFix;
+  const botIdxSet = new Set(theInputs.keys());
+  if (!G || !botIdxSet.size || !asItsGuardReadsIt(G.world)) return;
   G.turnOrders = asItsGuardReadsIt(G.turnOrders) ?? {};
   // Sept 2026 (bot strategy): a character is "fillable" if it is not marching this turn — its
   // remaining Hold phases (after any phase-0 hire / recruit / garrison / hand-over muster orders)

@@ -16,6 +16,7 @@ import { playerView } from '../../src/engine/sight/what-each-realm-may-see-of-th
 import { upgradeGameState } from '../../src/engine/saves/upgrade-a-saved-game-and-check-it.ts';
 
 import { THE_STATES_TWO_REALMS_STAND_IN } from '../../src/content/the-relations-between-two-realms-the-three-states-a-pair-stands-in-and-the-treat-declaration.ts';
+import { theInputsOfTheComputerRealms } from '../../src/engine/bots/the-input-a-computer-realm-plans-from-its-view-its-realm-its-heroes-and-its-door.ts';
 
 const SEED = Number(process.env['KC_SEED']) >>> 0 || 1;
 
@@ -75,7 +76,7 @@ describe("a computer realm's actions, cast plan and titles read the world as the
     const G = keptThen(b);
     // after the last turn ended: the province under him taken by realm 1
     b.own(b.must(G.world.provinces[b.X.id], 'the middle province'), 1);
-    runBotActions(G, new Set([0]));
+    runBotActions(theInputsOfTheComputerRealms(G, new Set([0])));
     expect(explores(G, hero.id)).toBe(true);
   });
 
@@ -86,7 +87,7 @@ describe("a computer realm's actions, cast plan and titles read the world as the
     // after the last turn ended: the province under him wholly explored
     const X = b.must(G.world.provinces[b.X.id], 'the middle province');
     X.exploredBy = { ...X.exploredBy, 0: 100 };
-    runBotActions(G, new Set([0]));
+    runBotActions(theInputsOfTheComputerRealms(G, new Set([0])));
     expect(explores(G, hero.id)).toBe(true);
   });
 
