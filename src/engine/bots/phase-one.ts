@@ -201,7 +201,7 @@ export function botPins(input: TheInputAComputerRealmPlansFrom) {
   const itHolds = (P: Province): boolean => whetherTheRealmHoldsTheProvinceAsItsViewShows(G, pi, P);
   (asItsGuardReadsIt(G.world.provinces) ?? []).forEach((X) => {
     if (!asItsGuardReadsIt(X) || X.terrain === 'sea' || theFloodOn(X) || itHolds(X) || !botSees(G, pi, X.id)) return;
-    const foes = botEnemyHostsIn(G, pi, X);
+    const foes = botEnemyHostsIn(input, X);
     if (!foes.length) return;
     if (hosts.some((h) => h.location === X.id)) return;
     const s = foes.reduce((t, e) => t + botForceStrength(theCompaniesOfAHostAsTheRealmSeesThem(G, pi, e)), 0);
@@ -284,11 +284,11 @@ export function botSafeStep(input: TheInputAComputerRealmPlansFrom, P: Province,
     const own = whetherTheRealmHoldsTheProvinceAsItsViewShows(G, pi, N),
       ally = holder != null && botRelationRaw(G, pi, holder) === THE_STATES_TWO_REALMS_STAND_IN.allied;
     if (!own && !ally) continue;
-    if (botEnemyHostsIn(G, pi, N).length) continue;
+    if (botEnemyHostsIn(input, N).length) continue;
     let near = 0;
     for (let j = 0; j < 6; j++) {
       const K = botNeighbourProv(G, N, j);
-      if (K && botEnemyHostsIn(G, pi, K).length) near++;
+      if (K && botEnemyHostsIn(input, K).length) near++;
     }
     const sc =
       (own ? theSteps.theWorthOfAnOwnProvinceAsASafeStep : 0) +
@@ -358,7 +358,7 @@ export function runBotPhaseOne(theInputs: TheInputsOfTheComputerRealmsBySeat, st
     const mine = (asItsGuardReadsIt(G.characters) ?? []).filter(
       (c) => asItsGuardReadsIt(c) && c.alive && c.player === pi && !c._isHeir && Array.isArray(turnOrders[c.id]),
     );
-    const leaderIds = new Set<number>(asItsGuardReadsIt(botRoles(G, pi).leaders) ?? []);
+    const leaderIds = new Set<number>(asItsGuardReadsIt(botRoles(input).leaders) ?? []);
     const pins = botPins(input),
       pinCasters = new Set(pins.values());
     const spring = new Set<number>(); // characters whose plans this pass rewrote outright
@@ -388,7 +388,7 @@ export function runBotPhaseOne(theInputs: TheInputsOfTheComputerRealmsBySeat, st
             P.owner != null &&
             P.owner !== pi &&
             botRelationRaw(G, pi, P.owner) === THE_STATES_TWO_REALMS_STAND_IN.atWar,
-          here = botEnemyHostsIn(G, pi, P);
+          here = botEnemyHostsIn(input, P);
         if (onEnemy || here.length) {
           // A1
           let foe = onEnemy ? botTargetDefence(G, pi, P) : 0;
@@ -424,7 +424,7 @@ export function runBotPhaseOne(theInputs: TheInputsOfTheComputerRealmsBySeat, st
         for (let i = 0; i < 6; i++) {
           const N = botNeighbourProv(G, P, i);
           if (!N) continue;
-          const f = botEnemyHostsIn(G, pi, N).reduce(
+          const f = botEnemyHostsIn(input, N).reduce(
             (t, e) =>
               t + botBattleForce(G, e, theCompaniesOfAHostAsTheRealmSeesThem(G, pi, e), P.terrain, { viewerPi: pi }),
             0,
@@ -481,7 +481,7 @@ export function runBotPhaseOne(theInputs: TheInputsOfTheComputerRealmsBySeat, st
           (h) =>
             theUnitsOf(h).length &&
             G.world.provinces[h.location]?._battleUnresolved &&
-            botEnemyHostsIn(G, pi, G.world.provinces[h.location]).length,
+            botEnemyHostsIn(input, G.world.provinces[h.location]).length,
         )
         .forEach((h) => {
           const B = G.world.provinces[h.location];
@@ -493,7 +493,7 @@ export function runBotPhaseOne(theInputs: TheInputsOfTheComputerRealmsBySeat, st
             if (x._botRole === 'defender' && !itHolds(B)) return; // a post leaves only to save our own ground
             const o = turnOrders[x.id] ?? [];
             if (o.some((y) => y && BOT_P1.reloc.has(y.action))) return; // already marching
-            if (botInContact(input, x) && itHolds(X) && botEnemyHostsIn(G, pi, X).length) return; // besieged himself
+            if (botInContact(input, x) && itHolds(X) && botEnemyHostsIn(input, X).length) return; // besieged himself
             let d = -1;
             for (let i = 0; i < 6; i++) {
               const N = botNeighbourProv(G, X, i);
@@ -533,14 +533,14 @@ export function runBotPhaseOne(theInputs: TheInputsOfTheComputerRealmsBySeat, st
           return; // there on purpose
         if (o[0]?.action === THE_HERO_ORDERS.move.key) return;
         // a host always has a leader with armies, whom Invisibility never hides (R-158), so none is filtered out
-        const here = botEnemyHostsIn(G, pi, P);
+        const here = botEnemyHostsIn(input, P);
         let danger = here.length > 0;
         if (!danger && c.isKing) {
           let f = 0;
           for (let i = 0; i < 6; i++) {
             const N = botNeighbourProv(G, P, i);
             if (N)
-              botEnemyHostsIn(G, pi, N).forEach((e) => {
+              botEnemyHostsIn(input, N).forEach((e) => {
                 f += botForceStrength(theCompaniesOfAHostAsTheRealmSeesThem(G, pi, e)); // as its report shows it (B-17bu)
               });
           }
@@ -750,7 +750,7 @@ export function runBotPhaseOne(theInputs: TheInputsOfTheComputerRealmsBySeat, st
           if (N.terrain === 'sea' || theFloodOn(N) || pins.has(N.id)) return;
           // another's holding as its map shows the holder, seen now or as last seen (B-17cb)
           const holder = botTheHolderAsItsMapShows(input, N);
-          const enemyThere = (holder != null && holder !== pi) || botEnemyHostsIn(G, pi, N).length;
+          const enemyThere = (holder != null && holder !== pi) || botEnemyHostsIn(input, N).length;
           if (!enemyThere) return;
           const softeners: readonly (readonly ['illusory' | 'necromancy', string])[] = [
             ['illusory', theNameOfTheSpell('illusory-terrain')],
@@ -823,11 +823,11 @@ export function runBotPhaseOne(theInputs: TheInputsOfTheComputerRealmsBySeat, st
       const o = thePlanOf(turnOrders, c.id);
       const P = G.world.provinces[c.location];
       if (!P) return;
-      const hostsHere = botEnemyHostsIn(G, pi, P);
+      const hostsHere = botEnemyHostsIn(input, P);
       let hostsAdj = 0;
       for (let i = 0; i < 6; i++) {
         const N = botNeighbourProv(G, P, i);
-        if (N) hostsAdj += botEnemyHostsIn(G, pi, N).length;
+        if (N) hostsAdj += botEnemyHostsIn(input, N).length;
       }
       const contact = botInContact(input, c),
         nearby = contact || botNearbyThreat(input, c);
@@ -915,7 +915,7 @@ export function runBotPhaseOne(theInputs: TheInputsOfTheComputerRealmsBySeat, st
           for (let i = 0; i < 6; i++) {
             const X = botNeighbourProv(G, t1, i);
             if (!X || X.id === S.id || X.terrain === 'sea' || theFloodOn(X) || pins.has(X.id)) continue;
-            for (const e of botEnemyHostsIn(G, pi, X)) {
+            for (const e of botEnemyHostsIn(input, X)) {
               if (botTheHolderAsItsMapShows(input, X) !== e.player) continue; // his realm's, as its map shows (B-17cb)
               const f = botEffForce(G, e, theCompaniesOfAHostAsTheRealmSeesThem(G, pi, e), pi); // as its report shows (B-17bv)
               if (!foe || f > foe.f) foe = { X, e, f };

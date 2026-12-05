@@ -370,7 +370,7 @@ export function botInfiltrateTarget(
   // the live arrays. Graves are read from the realm's own Graveyard lore
   // (_graveIntel — filled only by a necromancer standing on the ground or a Control Undead scan), not
   // from prov.battleGraves, so a bot can no longer smell every corpse in the world.
-  const gravesKnown = (X: Province) => botKnowsGraves(G, pi, X.id);
+  const gravesKnown = (X: Province) => botKnowsGraves(input, X.id);
   // B-17bz (R-043): the graves its lore counted there, in sight or not, as the report lists them; where it only sensed
   // them, the weights' stand-in for a count
   const graveCount = (X: Province) =>

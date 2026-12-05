@@ -169,7 +169,7 @@ export function runBotEconomy(theInputs: TheInputsOfTheComputerRealmsBySeat) {
     const player = G.players[pi];
     if (!player || player.conceded) return; // conceded realms spend nothing
     const L = botLedger(input),
-      roles = botRoles(G, pi);
+      roles = botRoles(input);
     // whether it holds a province, from its view where the turn kept the world aside (B-17bl)
     const itHolds = (P: Province | null | undefined): P is Province =>
       whetherTheRealmHoldsTheProvinceAsItsViewShows(G, pi, P);

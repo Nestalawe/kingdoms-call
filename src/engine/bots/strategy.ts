@@ -260,7 +260,10 @@ export function botGeneralship(c: Character, theRealmsAlignment: string | null |
 // ROLES — field-army LEADERS (best generals; one per desired field army) vs FEEDERS (everyone
 // else). Desired field armies = 1 + floor(empire diameter / primary reach): once the realm is wider
 // than the main host can cross in a turn, a second host is raised, and so on.
-export function botRoles(G: GameState, pi: number): ABotRealmsRoles {
+export function botRoles(input: TheInputAComputerRealmPlansFrom): ABotRealmsRoles {
+  // the saved game, for the reads still to fix: intel's and its own (B-17cg)
+  const G = input.theSavedGameForTheReadsStillToFix;
+  const pi = input.seat;
   const cache = botTurnCache(G);
   const kept = cache.roles[pi];
   if (kept) return kept;
@@ -436,10 +439,7 @@ export function botRoles(G: GameState, pi: number): ABotRealmsRoles {
   return r;
 }
 export function botIsLeader(input: TheInputAComputerRealmPlansFrom, id: number) {
-  // the saved game, for the reads still to fix: its own (B-17cg)
-  const G = input.theSavedGameForTheReadsStillToFix;
-  const pi = input.seat;
-  return botRoles(G, pi).leaders.includes(id);
+  return botRoles(input).leaders.includes(id);
 }
 // LEDGER — one treasury/upkeep budget per bot per turn, shared by the movement and economy passes
 // so a recruit written in phase 0 by a marching host is not double-spent by an idle holder later.
@@ -532,7 +532,7 @@ export function botLedger(input: TheInputAComputerRealmPlansFrom): ABotRealmsLed
   // Sept 2026 (Toby: bot defence): while the realm's DEFENDERS stand under-strength (fewer units each
   // than the weights' full strength), a share of the wage ceiling is held back from the field hosts' muster so the posts get
   // troops too — otherwise the leaders, who muster first, spent every coin every year.
-  const _defs = botRoles(G, pi)
+  const _defs = botRoles(input)
     .defenders.map((id) => (asItsGuardReadsIt(G.characters) ?? []).find((c) => asItsGuardReadsIt(c) && c.id === id))
     .filter((c) => c !== undefined);
   const _defUnits = _defs.reduce((n, c) => n + (asItsGuardReadsIt(c.armies) ?? []).length, 0);
@@ -1225,7 +1225,10 @@ export const BOT_P1 = {
   gainSpell: new Set([theNameOfTheSpell('elemental-summon'), theNameOfTheSpell('skeletal-armies')]),
   reloc: whatTheBotsCountAsAMarch,
 };
-export function botEnemyHostsIn(G: GameState, pi: number, X: Province | null | undefined) {
+export function botEnemyHostsIn(input: TheInputAComputerRealmPlansFrom, X: Province | null | undefined) {
+  // the saved game, for the reads still to fix: intel's and its own (B-17cg)
+  const G = input.theSavedGameForTheReadsStillToFix;
+  const pi = input.seat;
   return X
     ? botVisibleCharsIn(G, pi, X).filter(
         (e) =>
@@ -1244,12 +1247,12 @@ export function botInContact(input: TheInputAComputerRealmPlansFrom, c: Characte
   if (!c || !(asItsGuardReadsIt(c.armies) ?? []).length) return false;
   const P = G.world.provinces[c.location];
   if (!P) return false;
-  if (P._battleUnresolved || botEnemyHostsIn(G, pi, P).length) return true;
+  if (P._battleUnresolved || botEnemyHostsIn(input, P).length) return true;
   if (P.owner != null && P.owner !== pi && botRelationRaw(G, pi, P.owner) === THE_STATES_TWO_REALMS_STAND_IN.atWar)
     return true;
   for (let i = 0; i < 6; i++) {
     const N = botNeighbourProv(G, P, i);
-    if (N && botEnemyHostsIn(G, pi, N).length) return true;
+    if (N && botEnemyHostsIn(input, N).length) return true;
   }
   return false;
 }
@@ -1484,7 +1487,9 @@ export function botLandCount(G: GameState, pi: number) {
 }
 // DRILL: a commander leading enough land/air units practises Tactical in every spare phase (levels the
 // skill AND promotes unit quality); a fleet commander drills Naval. Else the phase is a Hold.
-export function botDrillOrder(G: GameState, pi: number, c: Character) {
+export function botDrillOrder(input: TheInputAComputerRealmPlansFrom, c: Character) {
+  // the saved game, for the reads still to fix: intel's and its own (B-17cg)
+  const G = input.theSavedGameForTheReadsStillToFix;
   const land = (asItsGuardReadsIt(c.armies) ?? []).filter(
     (a) => asItsGuardReadsIt(a) && !BOT_SEA_ALL.has(a.type) && !a._isSkeletal,
   ).length;

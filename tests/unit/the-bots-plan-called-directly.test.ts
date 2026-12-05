@@ -1009,7 +1009,9 @@ describe("The Spring orders pass reads the hero orders' rows (B-06as)", () => {
   test('a hand-over to a leader of the realm ranks ahead, for a host in contact', () => {
     const got = ranked(anOrder('leave_army', 'all'), [hold(), hold()], (b, h) => {
       const order = must(plans(b)[h.id]?.[2], 'the hand-over');
-      order['extra'] = String(must((fn('botRoles')(b.G, 1) as { leaders: number[] }).leaders[0], 'a leader'));
+      order['extra'] = String(
+        must((fn('botRoles')(theInputOf(b.G, 1)) as { leaders: number[] }).leaders[0], 'a leader'),
+      );
     });
     expect(got[0]).toBe('leave_army|all|');
   });
@@ -1669,7 +1671,10 @@ describe('The intel and the setup on what no matrix game hands them', () => {
       fn('botKnownSkills')(G, 0, { id: 7, player: 1 }),
       fn('botKnownSkills')(G, 0, { id: 8, player: 1 }),
     ]).toEqual([{ melee: 4 }, {}]);
-    expect([fn('botKnowsGraves')(G, 0, 2), fn('botKnowsGraves')(G, 0, 1)]).toEqual([true, false]);
+    expect([fn('botKnowsGraves')(theInputOf(G, 0), 2), fn('botKnowsGraves')(theInputOf(G, 0), 1)]).toEqual([
+      true,
+      false,
+    ]);
   });
 
   test("ground beyond the border known from memory alone, a walked province's guard listed nowhere, a seen hero of no realm with no units", () => {
@@ -1823,7 +1828,7 @@ describe("The strategy's helpers on what no matrix game hands them (P1-10b41)", 
         () => fn('botIsBotPlayer')({ players: [{ _isBot: false, isBot: true }, null] }, 0),
         () => fn('botIsBotPlayer')({ players: [{ _isBot: false, isBot: true }, null] }, 1),
         () => fn('botIsBotPlayer')({ players: [{ _isBot: true }] }, 0),
-        () => fn('botRoles')(aWorld(), 0),
+        () => fn('botRoles')(theInputOf(aWorld(), 0)),
         () => fn('botLedger')(theInputOf(aWorld(), 0)),
         () =>
           fn('botHomeId')(
@@ -1905,7 +1910,11 @@ describe("The strategy's helpers on what no matrix game hands them (P1-10b41)", 
               },
             ],
           });
-          return [fn('botRoles')(G, 0), fn('botLedger')(theInputOf(G, 0)), fn('botUpkeep')(theInputOf(G, 0))];
+          return [
+            fn('botRoles')(theInputOf(G, 0)),
+            fn('botLedger')(theInputOf(G, 0)),
+            fn('botUpkeep')(theInputOf(G, 0)),
+          ];
         },
         () =>
           fn('botUpkeep')(
@@ -2106,7 +2115,7 @@ describe("The strategy's helpers on what no matrix game hands them (P1-10b41)", 
             aProvince(),
             0,
           ),
-        () => fn('botEnemyHostsIn')(aWorld(), 0, aProvince()),
+        () => fn('botEnemyHostsIn')(theInputOf(aWorld(), 0), aProvince()),
         () => fn('botInContact')(theInputOf(aWorld(), 0), {}),
         () => fn('botNearbyThreat')(theInputOf({ world: { provinces: [aProvince()] } }, 0), { location: 0 }),
         () => fn('botRaiseTargets')(theInputOf({ players: [{}] }, 0)),
@@ -2289,9 +2298,9 @@ describe("The strategy's helpers on what no matrix game hands them (P1-10b41)", 
             },
             { player: null, race: 'Orcish' },
           ),
-        () => fn('botDrillOrder')({}, 0, {}),
+        () => fn('botDrillOrder')(theInputOf({}, 0), {}),
         () =>
-          fn('botDrillOrder')({ players: [{}], characters: [] }, 0, {
+          fn('botDrillOrder')(theInputOf({ players: [{}], characters: [] }, 0), {
             armies: [{ type: 'Shieldwall Levies' }],
             skills: { tactical: 2 },
           }),
@@ -2362,7 +2371,7 @@ describe("The strategy's helpers on what no matrix game hands them (P1-10b41)", 
           return [
             fn('botMaxEnemyStack')(theInputOf(G, 0)),
             fn('botNearbyThreat')(theInputOf(G, 0), { location: 1 }),
-            fn('botEnemyHostsIn')(G, 0, provinces[0]),
+            fn('botEnemyHostsIn')(theInputOf(G, 0), provinces[0]),
             fn('botUpdateIntel')(G, 0),
           ];
         },
@@ -2526,7 +2535,7 @@ describe("The strategy's helpers on what no matrix game hands them (P1-10b41)", 
               ...[2, 3, 4, 5, 6].map((id) => ({ id, player: 0, alive: true, location: 0 })),
             ],
           });
-          return [fn('botRoles')(G, 0), fn('botLedger')(theInputOf(G, 0))];
+          return [fn('botRoles')(theInputOf(G, 0)), fn('botLedger')(theInputOf(G, 0))];
         },
         () => {
           // a court of five heroes who each lead three units and a king who leads none, at turn 5, where a flyer is raised:
@@ -2547,7 +2556,7 @@ describe("The strategy's helpers on what no matrix game hands them (P1-10b41)", 
               })),
             ],
           });
-          return fn('botRoles')(G, 0);
+          return fn('botRoles')(theInputOf(G, 0));
         },
         () => {
           // an admiral who leads no units listed
@@ -2915,19 +2924,21 @@ describe('The spellcraft on what no matrix game hands it (P1-10b43)', () => {
         ...skills.map(
           (s) => () =>
             fn('botTargetTitles')(
-              aWorld({
-                characters: [
-                  null,
-                  { id: 1, player: 0, alive: true, skills: s },
-                  { id: 2, player: 1, alive: true, skills: { naval: 9 } },
-                  { id: 3, player: 0 },
-                ],
-              }),
-              0,
+              theInputOf(
+                aWorld({
+                  characters: [
+                    null,
+                    { id: 1, player: 0, alive: true, skills: s },
+                    { id: 2, player: 1, alive: true, skills: { naval: 9 } },
+                    { id: 3, player: 0 },
+                  ],
+                }),
+                0,
+              ),
             ),
         ),
-        () => fn('botTargetTitles')(aWorld({ players: [{ _botTitles: ['sea'] }] }), 0),
-        () => fn('botTargetTitles')(aWorld(), 1),
+        () => fn('botTargetTitles')(theInputOf(aWorld({ players: [{ _botTitles: ['sea'] }] }), 0)),
+        () => fn('botTargetTitles')(theInputOf(aWorld(), 1)),
       ]),
     ).toBe(
       '[["arch","marshal","monster"],["arch","marshal","monster"],["arch","marshal","monster"],["arch","marshal","monster"],["arch","marshal","monster"],["marshal","lore","monster"],["marshal","lore","monster"],["marshal","lore","monster"],["marshal","lore","monster"],["sea","marshal","monster"],["lore","marshal","monster"],["spy","marshal","monster"],["carto","marshal","monster"],["marshal","monster"],["sea"],[]]',
@@ -5904,16 +5915,18 @@ describe("A rival's heroes, as the bot's realm knows them (B-17i2, R-043)", () =
   test("before the standings are public (turn 3), a bot's titles to train for stay the same whatever a rival's merit", () => {
     const thePicks = (rivalsNaval: number) =>
       fn('botTargetTitles')(
-        aWorld({
-          turn: 3,
-          players: [{}, {}],
-          characters: [
-            null,
-            hero({ id: 1, skills: { naval: 3 } }),
-            hero({ id: 2, name: 'Ash', player: 1, skills: { naval: rivalsNaval } }),
-          ],
-        }),
-        0,
+        theInputOf(
+          aWorld({
+            turn: 3,
+            players: [{}, {}],
+            characters: [
+              null,
+              hero({ id: 1, skills: { naval: 3 } }),
+              hero({ id: 2, name: 'Ash', player: 1, skills: { naval: rivalsNaval } }),
+            ],
+          }),
+          0,
+        ),
       );
     expect(thePicks(4), "a rival's Naval of 4").toEqual(thePicks(9));
   });
@@ -6612,6 +6625,6 @@ describe("An Undead king leading any skeletal company ranks as the general his h
         },
       ],
     };
-    expect((fn('botRoles')(G, 0) as { primaryId: number | null }).primaryId).toBe(1);
+    expect((fn('botRoles')(theInputOf(G, 0)) as { primaryId: number | null }).primaryId).toBe(1);
   });
 });

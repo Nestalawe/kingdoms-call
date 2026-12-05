@@ -137,7 +137,7 @@ describe("the bots' province checks read the world as the last turn ended", () =
     expect(botBelief(G, 0, G.world.provinces[farOff.id]), 'the far province, unknown to it').toBeNull();
     expect(botMapAsKnown(G, 0)[farOff.id], 'the far province on its map').toEqual({ terrain: null, owner: undefined });
     expect(botKnownFeatures(G, 0, G.world.provinces[b.X.id]), 'the barrow, not yet found').toEqual([]);
-    expect(botKnowsGraves(G, 0, farOff.id), 'the graves, not yet known').toBe(false);
+    expect(botKnowsGraves(theInputAComputerRealmPlansFrom(G, 0), farOff.id), 'the graves, not yet known').toBe(false);
   });
 
   test('a feature it had discovered: the very feature of the world', () => {

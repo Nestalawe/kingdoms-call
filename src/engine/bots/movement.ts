@@ -293,7 +293,7 @@ export function runBotMovement(
     botSetDuelStances(input, hooks.duelSim); // Sept 2026 (Toby): duel by judgement, not temper
     botNoteLand(input); // expansion-pressure bookkeeping (once per turn)
     const L = botLedger(input),
-      roles = botRoles(G, pi);
+      roles = botRoles(input);
     const all = theCharactersOf(G).filter((c): c is Character => c != null && c.alive && c.player === pi && !c._isHeir);
     const chars = all.filter((c) => theUnitsWithGapsOf(c).length > 0);
     const assigned = new Set<number>();

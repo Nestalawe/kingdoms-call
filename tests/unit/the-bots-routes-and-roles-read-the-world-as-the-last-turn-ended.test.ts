@@ -31,6 +31,7 @@ import { playerView } from '../../src/engine/sight/what-each-realm-may-see-of-th
 import { upgradeGameState } from '../../src/engine/saves/upgrade-a-saved-game-and-check-it.ts';
 import { THE_STATES_TWO_REALMS_STAND_IN } from '../../src/content/the-relations-between-two-realms-the-three-states-a-pair-stands-in-and-the-treat-declaration.ts';
 import type { GameState } from '../../src/schemas/saved-game-state.ts';
+import { theInputAComputerRealmPlansFrom } from '../../src/engine/bots/the-input-a-computer-realm-plans-from-its-view-its-realm-its-heroes-and-its-door.ts';
 
 const SEED = Number(process.env['KC_SEED']) >>> 0 || 1;
 
@@ -164,7 +165,7 @@ describe("the route and role helpers read a computer realm's own land from the w
     b.hero({ player: 0, at: b.X, skills: { melee: 1, tactical: 0, march: 0, naval: 2, spy: 0 } });
     const G = keptThen(b);
     allItsLandLost(b, G);
-    botRoles(G, 0);
+    botRoles(theInputAComputerRealmPlansFrom(G, 0));
     expect(
       G.characters.filter((c) => c._botRole === 'admiral').map((c) => c.id),
       'no admiral',

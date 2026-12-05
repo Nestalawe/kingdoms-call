@@ -848,7 +848,10 @@ export function aTitleTheRealmChasesCountsTheDeedsOfTheRole(
 // Marshal, lair-raiding → Monster-Bane, exploring → Loremaster, casting → Archmage); this just points a
 // bot's *training* at its chosen prizes so it leans into them. Decided once and cached for
 // stability.
-export function botTargetTitles(G: GameState, pi: number): string[] {
+export function botTargetTitles(input: TheInputAComputerRealmPlansFrom): string[] {
+  // the saved game, for the reads still to fix: intel's (B-17cg), its own (B-17ci)
+  const G = input.theSavedGameForTheReadsStillToFix;
+  const pi = input.seat;
   const p = G.players[pi];
   if (!p) return [];
   // Sept 2026 (review II A6): recomputed every turn from the standings the reports publish — a title we hold is
@@ -1131,7 +1134,7 @@ export function runBotActions(theInputs: TheInputsOfTheComputerRealmsBySeat) {
             (botRoleTrainSkill(c) ?? '') ||
             (botCrossTrainSkill(G, c, pi) ?? '') ||
             (_drillPick ?? '') ||
-            (botTitleFocusSkill(c, botTargetTitles(G, pi)) ?? '') ||
+            (botTitleFocusSkill(c, botTargetTitles(input)) ?? '') ||
             botPracticeSkill(c);
           return botSageOrResearch(sk);
         };
@@ -1192,7 +1195,7 @@ export function runBotActions(theInputs: TheInputsOfTheComputerRealmsBySeat) {
           (botRoleTrainSkill(c) ?? '') ||
           (botCrossTrainSkill(G, c, pi) ?? '') ||
           (_drillPick ?? '') ||
-          (botTitleFocusSkill(c, botTargetTitles(G, pi)) ?? '') ||
+          (botTitleFocusSkill(c, botTargetTitles(input)) ?? '') ||
           botPracticeSkill(c);
         if (skill) {
           fill(c.id, botSageOrResearch(skill));
@@ -1290,7 +1293,7 @@ export function botPracticeFallback(
   // the saved game, for the reads still to fix: strategy's (B-17cg), its own (B-17ci)
   const G = input.theSavedGameForTheReadsStillToFix;
   const pi = input.seat;
-  const drill = botDrillOrder(G, pi, c);
+  const drill = botDrillOrder(input, c);
   if (drill) return drill;
   {
     const rs = botRoleTrainSkill(c);
@@ -1316,7 +1319,7 @@ export function botPracticeFallback(
     return { action: 'explore', target: '', extra: '', desc: 'Explore ' + P.name };
   const sk =
     (botCrossTrainSkill(G, c, pi) ?? '') ||
-    (botTitleFocusSkill(c, botTargetTitles(G, pi)) ?? '') ||
+    (botTitleFocusSkill(c, botTargetTitles(input)) ?? '') ||
     botPracticeSkill(c);
   if (!sk) return null;
   const sg = Number(asItsGuardReadsIt(c.skills)?.sage) || 0;

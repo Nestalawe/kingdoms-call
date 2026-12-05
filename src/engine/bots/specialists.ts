@@ -255,7 +255,7 @@ export function botSpecialistRoles(
   cache.spec = spec;
   const held = spec[pi];
   if (held) return held;
-  const roles = botRoles(G, pi);
+  const roles = botRoles(input);
   const p = theRealmsOf(G)[pi];
   // Sept 2026 (Toby): the court's core is a general, a slayer and a scholar — and the KING may be any of the three.
   // He is a leader whenever his generalship ranks him one (botRoles); otherwise he takes slayer or scholar here.
@@ -279,7 +279,7 @@ export function botSpecialistRoles(
     (x) => itHolds(G, pi, x) && x.terrain !== 'sea' && (Number(x.exploredBy?.[pi]) || 0) < 100,
   ).length;
   const lairs = botTheLairsItsMapShows(input);
-  const titles = botTargetTitles(G, pi); // review II A6: a chased title buys a second specialist
+  const titles = botTargetTitles(input); // review II A6: a chased title buys a second specialist
   // of the role whose work earns the title's deeds (its row's), as many more as the bots' weights of a title say
   const theMoreAChasedTitleWants = theWeightsOfThisKindARealmOfThisAlignmentReadsInTheSeatInPlay(
     'title',
@@ -1328,7 +1328,7 @@ export function botMageOrders(
     }
   }
   // siege beside a general who attacks this year (idea 4): his target is in my reach from here
-  const _roles = botRoles(G, pi);
+  const _roles = botRoles(input);
   const genHere = theCharactersOf(G).find(
     (l) =>
       l && l.alive && l.player === pi && l.id !== c.id && l.location === c.location && _roles.leaders.includes(l.id),
@@ -1350,7 +1350,7 @@ export function botMageOrders(
   if ((Number(sk.necromancy) || 0) >= 1) {
     let bestX: { readonly X: Province; readonly d: number } | null = null;
     for (const X of theProvincesOf(G)) {
-      if (!X || X.id === P.id || X.terrain === 'sea' || !botKnowsGraves(G, pi, X.id)) continue;
+      if (!X || X.id === P.id || X.terrain === 'sea' || !botKnowsGraves(input, X.id)) continue;
       // its own land from its view (B-17bp); land no realm holds as its map shows the holder, seen now or as last seen
       // (B-17cb): a holder it never saw is no land it knows to be free
       if (botTheHolderAsItsMapShows(input, X) !== null && !itHolds(G, pi, X)) continue;

@@ -219,7 +219,7 @@ describe("a computer realm's ledger and war helpers read the world as the last t
     b.X['armyTypes'] = ['Shieldwall Levies', 'Yeoman Longbows'];
     const onward = b.must(b.ring1[0], 'a province');
     const G = keptThen(b);
-    const general = b.must(botRoles(G, 0).leaders[0], 'its general');
+    const general = b.must(botRoles(theInputAComputerRealmPlansFrom(G, 0)).leaders[0], 'its general');
     const hold = { action: 'defend', target: '', extra: '', desc: 'Hold' };
     const march = { action: 'move', target: String(onward.id), extra: '', desc: 'March' };
     const explore = { action: 'explore', target: '', extra: '', desc: 'Explore' };

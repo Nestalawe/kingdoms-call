@@ -1042,7 +1042,10 @@ export function botKnownFeatures(G: GameState, pi: number, prov: Province | null
 // Does this realm know battlefield graves lie here? Reads the very record the report's "Graveyards
 // Known" section is built from, so a bot needs a necromancer on the ground exactly as a player
 // does.
-export function botKnowsGraves(G: GameState, pi: number, provId: number | null | undefined) {
+export function botKnowsGraves(input: TheInputAComputerRealmPlansFrom, provId: number | null | undefined) {
+  // the saved game, for the reads still to fix: its own (B-17cg)
+  const G = input.theSavedGameForTheReadsStillToFix;
+  const pi = input.seat;
   const g = asItsGuardReadsIt(botIntel(G, pi).graves);
   return !!(g && provId != null && g[provId]);
 }
@@ -1052,7 +1055,7 @@ export function botKnowsOfGravesHere(input: TheInputAComputerRealmPlansFrom, pro
   // the saved game, for the reads still to fix: its own (B-17cg)
   const G = input.theSavedGameForTheReadsStillToFix;
   const pi = input.seat;
-  if (botKnowsGraves(G, pi, prov.id)) return true;
+  if (botKnowsGraves(input, prov.id)) return true;
   return !theViewAComputerRealmPlansFrom(G, pi) && botSees(G, pi, prov.id) && (prov.battleGraves ?? []).length > 0;
 }
 /** B-17bz (R-043): how many of the dead the realm's grave lore counted in a province, as its report's Graveyards Known

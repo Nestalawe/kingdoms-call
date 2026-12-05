@@ -144,7 +144,7 @@ describe("a computer realm's actions, cast plan and titles read the world as the
           ),
           { tm: { monster: 50 } },
         );
-      return botTargetTitles(G, 0);
+      return botTargetTitles(theInputAComputerRealmPlansFrom(G, 0));
     };
     const before = chased(false);
     // Monster-Bane, which only the standings give (training never chases a title of beasts' deeds)
@@ -165,7 +165,7 @@ describe("a computer realm's actions, cast plan and titles read the world as the
       const G = keptThen(b);
       // after the last turn ended: the game over, which makes the standings public
       if (over) G.gameOver = { winner: null, turn: 2, standings: [], _announced: false };
-      return botTargetTitles(G, 0);
+      return botTargetTitles(theInputAComputerRealmPlansFrom(G, 0));
     };
     expect(chased(true)).toEqual(chased(false));
   });

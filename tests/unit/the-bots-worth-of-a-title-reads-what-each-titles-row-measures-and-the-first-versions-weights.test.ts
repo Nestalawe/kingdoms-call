@@ -54,7 +54,7 @@ const theRival = aHero(9, 1, {
 });
 
 test("from the standings: a title the realm holds first, then a rival's its best hero reaches 60% of; never a vacant one", () => {
-  const titles = (heroes: readonly object[]) => botTargetTitles(aWorld(heroes), 0);
+  const titles = (heroes: readonly object[]) => botTargetTitles(theInputAComputerRealmPlansFrom(aWorld(heroes), 0));
   expect({
     'holds the Grand Marshal': titles([aHero(1, 0, { tactical: 3 }), aHero(2, 1, { naval: 9 })]),
     'reaches 6 of the Sea Lord’s 9': titles([aHero(1, 0, { naval: 6 }), aHero(2, 1, { naval: 9 })]),
@@ -77,7 +77,7 @@ test("from the standings: a title the realm holds first, then a rival's its best
 
 test('with none worth chasing: each title the bots train towards by its skills, a tie going to the first in their order', () => {
   const titles = (skills: Readonly<Record<string, number>>) =>
-    botTargetTitles(aWorld([aHero(1, 0, skills), theRival]), 0);
+    botTargetTitles(theInputAComputerRealmPlansFrom(aWorld([aHero(1, 0, skills), theRival]), 0));
   const courts: readonly (readonly [string, Readonly<Record<string, number>>])[] = [
     ['no skill', {}],
     ['Melee 2', { melee: 2 }],
@@ -118,7 +118,11 @@ test('with none worth chasing: each title the bots train towards by its skills, 
   });
   // a fallen hero of the realm's levels count too
   const theFallen = aHero(3, 0, { sage: 3 }, { alive: false });
-  expect(botTargetTitles(aWorld([aHero(1, 0, {}), theFallen, theRival]), 0)).toEqual(['lore', 'marshal', 'monster']);
+  expect(botTargetTitles(theInputAComputerRealmPlansFrom(aWorld([aHero(1, 0, {}), theFallen, theRival]), 0))).toEqual([
+    'lore',
+    'marshal',
+    'monster',
+  ]);
 });
 
 test('with none worth chasing, the titles chased before are kept', () => {
@@ -126,7 +130,7 @@ test('with none worth chasing, the titles chased before are kept', () => {
   const [realmA] = G.players;
   if (!realmA) throw new Error('no realm A');
   realmA._botTitles = ['carto', 'a title of no row'];
-  expect(botTargetTitles(G, 0)).toEqual(['carto', 'a title of no row']);
+  expect(botTargetTitles(theInputAComputerRealmPlansFrom(G, 0))).toEqual(['carto', 'a title of no row']);
 });
 
 test("a title's skill: the highest a hero has trained (1 to 4) of those the bots train towards it, the first title giving one", () => {
