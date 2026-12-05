@@ -22,6 +22,7 @@ import {
   botMapAsKnown,
   theCompaniesOfAHostAsTheRealmSeesThem,
   botTheHolderAsItsMapShows,
+  botTheWealthItKnowsOf,
 } from './intel.ts';
 import {
   BOT_P1,
@@ -282,8 +283,8 @@ export function botSafeStep(G: GameState, pi: number, P: Province, awayFrom: Pro
     const sc =
       (own ? theSteps.theWorthOfAnOwnProvinceAsASafeStep : 0) +
       (N.id === botHomeId(G, pi) ? theSteps.theWorthOfTheHomeProvinceAsASafeStep : 0) +
-      // the live tax, where the step is beside only a hero of its own: B-17cb reads it as last seen
-      (N.tax || 0) -
+      // its wealth as the realm's picture of it holds it, seen now or as last seen (B-17cb)
+      botTheWealthItKnowsOf(G, pi, N) -
       near * theSteps.theWorthLostForEachNeighbourWithAnEnemyHostAsASafeStep +
       (awayFrom
         ? hexDistP(N, awayFrom, G.world.cols) * theSteps.theWorthOfEachHopAwayFromAThreatenedProvinceAsASafeStep
@@ -346,9 +347,9 @@ export function runBotPhaseOne(G: GameState, botIdxSet: ReadonlySet<number> | nu
     const pins = botPins(G, pi),
       pinCasters = new Set(pins.values());
     const spring = new Set<number>(); // characters whose plans this pass rewrote outright
-    // its own land from its view where the turn kept the world (B-17bn); a rival's holding stays on the saved game, as
-    // the view gives a holder beside only its own hero from memory (B-17cb); so does a province's true land in the
-    // muster's and Spring's steps, which the view gives as an illusion shows it (P1-23i)
+    // its own land from its view where the turn kept the world (B-17bn); another realm's holding as its map shows it,
+    // seen now or as last seen (B-17cb); a province's true land in the muster's and Spring's steps stays on the saved
+    // game, as the view gives it as an illusion shows it (P1-23i)
     const itHolds = (P: Province | null | undefined) => whetherTheRealmHoldsTheProvinceAsItsViewShows(G, pi, P);
     const valuable = (P: Province) => itHolds(P) && botIsValuable(G, P, pi);
     const hold = (d?: string): PhaseOrder => ({ action: 'defend', target: '', extra: '', desc: (d ?? '') || 'Hold' });
@@ -900,7 +901,7 @@ export function runBotPhaseOne(G: GameState, botIdxSet: ReadonlySet<number> | nu
             const X = botNeighbourProv(G, t1, i);
             if (!X || X.id === S.id || X.terrain === 'sea' || theFloodOn(X) || pins.has(X.id)) continue;
             for (const e of botEnemyHostsIn(G, pi, X)) {
-              if (X.owner !== e.player) continue; // a rival's holding, on the saved game (B-17cb)
+              if (botTheHolderAsItsMapShows(G, pi, X) !== e.player) continue; // his realm's, as its map shows (B-17cb)
               const f = botEffForce(G, e, theCompaniesOfAHostAsTheRealmSeesThem(G, pi, e), pi); // as its report shows (B-17bv)
               if (!foe || f > foe.f) foe = { X, e, f };
             }
@@ -929,7 +930,7 @@ export function runBotPhaseOne(G: GameState, botIdxSet: ReadonlySet<number> | nu
               N.terrain === 'sea' ||
               theFloodOn(N) ||
               N.id === t1.id ||
-              N.owner !== foe.e.player || // a rival's holding, on the saved game (B-17cb)
+              botTheHolderAsItsMapShows(G, pi, N) !== foe.e.player || // his realm's, as its map shows (B-17cb)
               pins.has(N.id) ||
               entered.has(N.id)
             )
@@ -1046,8 +1047,8 @@ export function runBotPhaseOne(G: GameState, botIdxSet: ReadonlySet<number> | nu
             if (holder != null && botRelationRaw(G, pi, holder) !== THE_STATES_TWO_REALMS_STAND_IN.atWar) continue;
             const d = botTargetDefence(G, pi, N) + botEnemyChars(G, N, pi).force * BOT_DEF_BONUS;
             const sc =
-              // the live tax, where the target is beside only a hero of its own: B-17cb reads it as last seen
-              (N.tax || 0) * theSteps.theWorthOfEachPointOfTaxInChoosingASecondFrontsTarget +
+              // its wealth as the realm's picture of it holds it, seen now or as last seen (B-17cb)
+              botTheWealthItKnowsOf(G, pi, N) * theSteps.theWorthOfEachPointOfTaxInChoosingASecondFrontsTarget +
               (holder != null ? theSteps.theWorthOfAProvinceSomeRealmHoldsInChoosingASecondFrontsTarget : 0) -
               d / theSteps.theNumberByWhichADefenceIsDividedInChoosingASecondFrontsTarget;
             if (!best || sc > best.sc) best = { N, i, d, terrain, sc };

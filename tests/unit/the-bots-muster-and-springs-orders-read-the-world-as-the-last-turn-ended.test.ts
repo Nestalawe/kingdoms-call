@@ -2,7 +2,8 @@
 // (B-17bn, R-043): the hosts a Flood could pin (botPins), the muster's weighing of a garrison where a host stands, the
 // safe step a hero falls back to (botSafeStep; an ally's province there as its map shows the holder, B-17cb), the levy a hero leaving raises into its garrison (botGarrisonLevy) and
 // how short an own province is of defenders (botDefenceNeed); and a general's attack target softened in Spring where
-// its map shows another holding it (B-17cb). Each case keeps the world as the
+// its map shows another holding it, Spring's feint and second front, and the safe step's worth, each by the holder and
+// wealth its map shows (B-17cb). Each case keeps the world as the
 // turn does, then changes the world as it stands, and asks again: an answer that follows the change is a read still on
 // the saved game.
 // Level 1 (unit): each helper called directly on the engine's modules, on the middle of a bot world
@@ -173,5 +174,132 @@ describe("the muster's and Spring's checks of a computer realm's own land read t
     b.own(b.must(G.world.provinces[b.X.id], 'the middle province'), null);
     runBotPhaseOne(G, new Set([0]), 'muster');
     expect(JSON.stringify(G.turnOrders[host.id]), 'it holds').not.toContain('Withdraw');
+  });
+
+  /** Spring's feint, as the turn's plan meets it: realm 0's general of four companies in province S of its own, his
+   *  attack on its rival's province beside it (t1), a hero at his side; beside both, a province of the rival (Xf) where
+   *  a rival host of fourteen stands in its sight; beside S and Xf, a province of the rival to feint on (A). The world is
+   *  kept as the turn does, `after` changes the world as it stands, then Spring's orders are written. */
+  function theFeintAfter(after: (G: ReturnType<typeof keptThen>, at: { Xf: number; A: number }) => void) {
+    const b = aBotBoard(SEED);
+    b.G.turn = 12;
+    b.G.relations = { '0-1': THE_STATES_TWO_REALMS_STAND_IN.atWar };
+    b.must(b.G.players[0], 'realm 0')['_encountered'] = [1];
+    const t1 = b.X;
+    const S = b.must(b.ring1[0], 'a province beside the middle');
+    const Xf = b.must(
+      b.ring1.find((p) => p !== S && b.nbrs(S).includes(p)),
+      'a province beside the middle and S',
+    );
+    const A = b.must(
+      b.ring2.find((p) => b.nbrs(S).includes(p) && b.nbrs(Xf).includes(p)),
+      'a province beside S and Xf',
+    );
+    b.own(t1, 1);
+    b.own(Xf, 1);
+    b.own(A, 1);
+    b.own(S, 0);
+    const general = b.hero({ player: 0, at: S, troops: 4, skills: { melee: 2, tactical: 4, march: 1 } });
+    const hero = b.hero({ player: 0, at: S });
+    b.hero({ player: 1, at: Xf, troops: 14 });
+    const eyes = b.hero({ player: 0, at: Xf }); // its eyes on the rival host
+    let toward = '';
+    for (const p of b.nbrs(S)) if (p === t1) toward = String(t1.id);
+    const G = keptThen(b);
+    after(G, { Xf: Xf.id, A: A.id });
+    Object.assign(G.turnOrders, {
+      [general.id]: [{ action: 'move', target: toward, extra: '', desc: 'Attack ' + t1.name }, null, null, null, null],
+      [hero.id]: [null, null, null, null, null],
+      [eyes.id]: [null, null, null, null, null],
+    });
+    runBotPhaseOne(G, new Set([0]), 'order');
+    return JSON.stringify(G.turnOrders[hero.id] ?? []);
+  }
+
+  test("a feint goes to a province beside its general that its map shows as the rival host's realm's (B-17cb)", () => {
+    expect(
+      theFeintAfter(() => undefined),
+      'the feint, the world as kept',
+    ).toContain('Feint on');
+    // after the last turn ended: the feint's ground lost by the rival to no realm
+    expect(
+      theFeintAfter((G, at) => {
+        const ground = G.world.provinces[at.A];
+        if (ground) ground.owner = null;
+      }),
+      'the feint',
+    ).toContain('Feint on');
+  });
+
+  test("a feint draws a rival host standing on land its map shows as its realm's (B-17cb)", () => {
+    // after the last turn ended: the rival host's province lost by the rival to no realm
+    expect(
+      theFeintAfter((G, at) => {
+        const theHosts = G.world.provinces[at.Xf];
+        if (theHosts) theHosts.owner = null;
+      }),
+      'the feint',
+    ).toContain('Feint on');
+  });
+
+  test('a second front goes to the province beside its general richest as its picture of them holds them (B-17cb)', () => {
+    const b = aBotBoard(SEED);
+    b.G.turn = 12;
+    b.G.relations = { '0-1': THE_STATES_TWO_REALMS_STAND_IN.atWar };
+    b.must(b.G.players[0], 'realm 0')['_encountered'] = [1];
+    const t1 = b.X;
+    t1.tax = 1;
+    const S = b.must(b.ring1[0], 'a province beside the middle');
+    // two provinces of the rival beside S, the one richer than the other as the last turn ended; the rest of S's
+    // neighbours its own
+    const [richer, poorer] = b.nbrs(S).filter((p) => p !== t1);
+    b.nbrs(S).forEach((p) => {
+      b.own(p, 0);
+    });
+    b.own(t1, 1);
+    b.own(S, 0);
+    b.own(b.must(richer, 'a province beside S'), 1);
+    b.own(b.must(poorer, 'another province beside S'), 1);
+    b.must(richer, 'the richer').tax = 6;
+    b.must(poorer, 'the poorer').tax = 4;
+    const general = b.hero({ player: 0, at: S, troops: 6, skills: { melee: 2, tactical: 4, march: 1 } });
+    const hero = b.hero({ player: 0, at: S });
+    const G = keptThen(b);
+    // after the last turn ended: the wealth runs the other way
+    b.must(G.world.provinces[b.must(richer, 'the richer').id], 'the richer').tax = 4;
+    b.must(G.world.provinces[b.must(poorer, 'the poorer').id], 'the poorer').tax = 6;
+    Object.assign(G.turnOrders, {
+      [general.id]: [
+        { action: 'move', target: String(t1.id), extra: '', desc: 'Attack ' + t1.name },
+        null,
+        null,
+        null,
+        null,
+      ],
+      [hero.id]: [null, null, null, null, null],
+    });
+    runBotPhaseOne(G, new Set([0]), 'order');
+    expect(JSON.stringify(G.turnOrders[hero.id] ?? []), 'the second front').toContain(
+      `Attack ${b.must(richer, 'the richer').name} (second front)`,
+    );
+  });
+
+  test('a hero falls back to the richer of two provinces of its own as its view gives their wealth (B-17cb)', () => {
+    const { b, beside } = stage();
+    const other = b.must(
+      b.ring1.find((p) => p !== beside),
+      'another province beside the middle',
+    );
+    b.own(other, 0);
+    beside.tax = 6;
+    other.tax = 1;
+    b.hero({ player: 0, at: b.X, troops: 2 });
+    const G = keptThen(b);
+    // after the last turn ended: the wealth runs the other way
+    b.must(G.world.provinces[beside.id], 'the province beside').tax = 1;
+    b.must(G.world.provinces[other.id], 'the other province').tax = 6;
+    expect(botSafeStep(G, 0, b.must(G.world.provinces[b.X.id], 'the middle province'), null)?.N.id, 'the step').toBe(
+      beside.id,
+    );
   });
 });
