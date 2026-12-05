@@ -5,6 +5,7 @@
 // Reckoning's call of a realm whose own war without warning broke an alliance this turn reads its view too, its own
 // war laid over it, though the realm declares it after the turn's start kept the declarations (B-17cd). Whether the claimant's king lives is as the realm knows it: unless it has word that he fell (B-17ca).
 // A war's weighing finds a rival's capital by the crown the realm's map shows (B-17cb).
+// Where no turn kept the world, whether a rival's creed is one the realm courts is read from the creeds themselves (B-17cg).
 // Each case keeps the world, then changes the world as it stands, and plays the pass: a choice made from the changed
 // world is a read still on it.
 // Level 1 (unit): each pass called directly on the engine's modules, on the middle of a bot world
@@ -21,7 +22,7 @@ import { playerView } from '../../src/engine/sight/what-each-realm-may-see-of-th
 import { upgradeGameState } from '../../src/engine/saves/upgrade-a-saved-game-and-check-it.ts';
 import { createTurnContext } from '../../src/engine/turn/context.ts';
 import { reckoningCallEligibility } from '../../src/engine/titles/reckoning.ts';
-import { theBotsKeepTheRelationsAsTheTurnBegan } from '../../src/engine/bots/intel.ts';
+import { botAlignFriendlyAsItsCardShows, theBotsKeepTheRelationsAsTheTurnBegan } from '../../src/engine/bots/intel.ts';
 import { THE_STATES_TWO_REALMS_STAND_IN } from '../../src/content/the-relations-between-two-realms-the-three-states-a-pair-stands-in-and-the-treat-declaration.ts';
 import { THE_TREAT_DECLARATION } from '../../src/content/the-relations-between-two-realms-the-three-states-a-pair-stands-in-and-the-treat-declaration.ts';
 import { THE_DIPLOMACY_LADDER } from '../../src/content/the-diplomacy-ladder-a-mutual-treats-step-a-wars-step-the-overtures-kind-and-the-small-games-alliance-limit.ts';
@@ -278,5 +279,21 @@ describe("the bots' diplomacy, concession and Reckoning's call read the world as
     tc._botPlayerIdx = new Set([0]);
     botRealmsPlanTheTurnConcessionsMovementMusterEconomyActionsSpringOrdersHygieneAndTheReckoning(tc);
     expect([...tc.reckoningCalls], 'its own war, declared after the keep, laid over its view').toEqual([]);
+  });
+  // last in its file: it plays a board of its own after the others (KD-636)
+  test('a creed it courts, where no turn kept the world: read from the creeds, met or not (B-17cg)', () => {
+    const { b, realm } = stage();
+    realm(0)['alignment'] = 'Divine';
+    realm(1)['alignment'] = 'Divine';
+    realm(2)['alignment'] = 'Undead';
+    realm(0)['_encountered'] = [1];
+    const G = b.state();
+    upgradeGameState(G);
+    // no world kept: no view, so no card to read
+    const input = theInputAComputerRealmPlansFrom(G, 0);
+    expect(
+      [botAlignFriendlyAsItsCardShows(input, 1), botAlignFriendlyAsItsCardShows(input, 2)],
+      'a Divine realm courts its own creed and not the Undead, by the creeds, met or not',
+    ).toEqual([true, false]);
   });
 });
