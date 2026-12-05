@@ -3891,42 +3891,46 @@ describe('The missions on what no matrix game hands them (P1-10b45)', () => {
         () => fn('botNearestOf')(theInputOf(G, 0), c, null, true),
         () => fn('botSpareBerths')(null),
         () => fn('botSpareBerths')({ armies: [null] }),
-        () => fn('botMasteryPre')(G, 0, { ...c, skills: undefined }, aProvince(), null),
-        () => fn('botMasteryPre')(G, 0, c, aProvince(), { fightAhead: true }),
+        () => fn('botMasteryPre')(theInputOf(G, 0), { ...c, skills: undefined }, aProvince(), null),
+        () => fn('botMasteryPre')(theInputOf(G, 0), c, aProvince(), { fightAhead: true }),
         // at war with realm 1, not beaten: a challenge, its king in the world or not (R-043, B-17k1)
-        () => fn('botMasteryPre')(G, 0, c, aProvince(), { duelSim }),
+        () => fn('botMasteryPre')(theInputOf(G, 0), c, aProvince(), { duelSim }),
         () =>
           fn('botMasteryPre')(
-            aWorld({
-              characters: [c, foe, { id: 3, player: 1, alive: true, isKing: true, location: 1 }],
-              world: { provinces: [aProvince(), P1] },
-            }),
-            0,
+            theInputOf(
+              aWorld({
+                characters: [c, foe, { id: 3, player: 1, alive: true, isKing: true, location: 1 }],
+                world: { provinces: [aProvince(), P1] },
+              }),
+              0,
+            ),
             c,
             aProvince(),
             { duelSim },
           ),
         () =>
           fn('botInfiltrateTarget')(
-            aWorld({
-              characters: [{ ...c, skills: { elemental: 2 } }],
-              world: {
-                cols: 4,
-                provinces: [
-                  aProvince(),
-                  aProvince({ id: 1, col: 1, owner: null }),
-                  aProvince({ id: 2, col: 2, owner: null, visitedBy: [0] }),
-                  aProvince({ id: 3, col: 3, owner: null }),
-                ],
-              },
-            }),
-            0,
+            theInputOf(
+              aWorld({
+                characters: [{ ...c, skills: { elemental: 2 } }],
+                world: {
+                  cols: 4,
+                  provinces: [
+                    aProvince(),
+                    aProvince({ id: 1, col: 1, owner: null }),
+                    aProvince({ id: 2, col: 2, owner: null, visitedBy: [0] }),
+                    aProvince({ id: 3, col: 3, owner: null }),
+                  ],
+                },
+              }),
+              0,
+            ),
             { ...c, skills: { elemental: 2 } },
             'elemental',
             5,
           ),
-        () => fn('botDuelStance')(G, 0, { ...c, hp: undefined, skills: { melee: 1 } }, null),
-        () => fn('botPickupOrder')(G, 0, c, aProvince()),
+        () => fn('botDuelStance')(theInputOf(G, 0), { ...c, hp: undefined, skills: { melee: 1 } }, null),
+        () => fn('botPickupOrder')(theInputOf(G, 0), c, aProvince()),
         () => fn('botOrphanHostOrders')(theInputOf(G, 0), c, []),
       ]),
     ).toBe(
@@ -4002,7 +4006,7 @@ describe('The missions on what no matrix game hands them (P1-10b45)', () => {
         () => school([king, slayer(2), general], { 1: [recruit, recruit, recruit, recruit, recruit] }),
         () => school([king, slayer(2)], { 1: [move, move, move, move, move] }),
         () => fn('botOrderLocs')(aWorld({ turnOrders: {}, world: { provinces: [aProvince()] } }), king),
-        () => fn('botTeachFree')(aWorld({ turnOrders: {} }), 0, king, 1),
+        () => fn('botTeachFree')(theInputOf(aWorld({ turnOrders: {} }), 0), king, 1),
       ]),
     ).toBe(
       '[{"1":[{"action":"practice","target":"melee","extra":"","desc":"Practice Melee (teach undefined)"},{"action":"practice","target":"melee","extra":"","desc":"Practice Melee (teach undefined)"},{"action":"practice","target":"melee","extra":"","desc":"Practice Melee (teach undefined)"},{"action":"practice","target":"melee","extra":"","desc":"Practice Melee (teach undefined)"},{"action":"practice","target":"archery","extra":"","desc":"Practice Archery (teach undefined)"}],"2":[{"action":"practice","target":"melee","extra":"","desc":"Practice Melee (taught by undefined)"},{"action":"practice","target":"melee","extra":"","desc":"Practice Melee (taught by undefined)"},{"action":"practice","target":"melee","extra":"","desc":"Practice Melee (taught by undefined)"},{"action":"practice","target":"melee","extra":"","desc":"Practice Melee (taught by undefined)"},{"action":"practice","target":"archery","extra":"","desc":"Practice Archery (taught by undefined)"}]},{"1":[{"action":"practice","target":"melee","extra":"","desc":"Practice Melee (teach undefined)"},{"action":"practice","target":"melee","extra":"","desc":"Practice Melee (teach undefined)"},{"action":"practice","target":"melee","extra":"","desc":"Practice Melee (teach undefined)"},{"action":"practice","target":"melee","extra":"","desc":"Practice Melee (teach undefined)"},{"action":"practice","target":"archery","extra":"","desc":"Practice Archery (teach undefined)"}],"2":[{"action":"practice","target":"melee","extra":"","desc":"Practice Melee (taught by undefined)"},{"action":"practice","target":"melee","extra":"","desc":"Practice Melee (taught by undefined)"},{"action":"practice","target":"melee","extra":"","desc":"Practice Melee (taught by undefined)"},{"action":"practice","target":"melee","extra":"","desc":"Practice Melee (taught by undefined)"},{"action":"practice","target":"archery","extra":"","desc":"Practice Archery (taught by undefined)"}],"4":[{"action":"recruit","target":"Militia,to:1","extra":"","desc":"Raise Militia (for undefined\'s host)"},{"action":"recruit","target":"Militia,to:1","extra":"","desc":"Raise Militia (for undefined\'s host)"},{"action":"recruit","target":"Militia,to:1","extra":"","desc":"Raise Militia (for undefined\'s host)"},{"action":"recruit","target":"Militia,to:1","extra":"","desc":"Raise Militia (for undefined\'s host)"},{"action":"recruit","target":"Militia,to:1","extra":"","desc":"Raise Militia (for undefined\'s host)"}]},{"1":[{"action":"move","target":"1","extra":"","desc":"March"},{"action":"move","target":"1","extra":"","desc":"March"},{"action":"move","target":"1","extra":"","desc":"March"},{"action":"move","target":"1","extra":"","desc":"March"},{"action":"move","target":"1","extra":"","desc":"March"}],"2":[{"action":"move","target":"dir:W","extra":"","desc":"Join undefined for training"},{"action":"practice","target":"melee","extra":"","desc":"Practice Melee (slayer)"},{"action":"practice","target":"melee","extra":"","desc":"Practice Melee (slayer)"},{"action":"practice","target":"melee","extra":"","desc":"Practice Melee (slayer)"},{"action":"practice","target":"melee","extra":"","desc":"Practice Melee (slayer)"}]},[0,0,0,0,0],true]',
@@ -4067,10 +4071,10 @@ describe('The missions on what no matrix game hands them (P1-10b45)', () => {
             aProvince(),
             { budget: 0 },
           ),
-        () => fn('botConsecrateOK')(aWorld({ players: undefined }), 0, king, aProvince()),
+        () => fn('botConsecrateOK')(theInputOf(aWorld({ players: undefined }), 0), king, aProvince()),
         () => fn('botItemPre')(theInputOf(aWorld(), 0), { id: 1 }, null),
         () => fn('botLairPlan')(huntWorld, 0, hunter, [], { budget: 10, upkeep: 0 }),
-        () => fn('botDuelStance')(aWorld(), 0, { id: 1, hp: 20, skills: { melee: 5 } }, null),
+        () => fn('botDuelStance')(theInputOf(aWorld(), 0), { id: 1, hp: 20, skills: { melee: 5 } }, null),
         () =>
           fn('botOrderLocs')(
             aWorld({
@@ -4110,7 +4114,7 @@ describe('The missions on what no matrix game hands them (P1-10b45)', () => {
               4: Array.from({ length: 5 }, () => ({ action: 'defend', target: '', extra: '', desc: 'Hold' })),
             },
           ),
-        () => fn('botDuelStance')(aWorld(), 0, { id: 1, skills: { melee: 1 } }, null),
+        () => fn('botDuelStance')(theInputOf(aWorld(), 0), { id: 1, skills: { melee: 1 } }, null),
       ]),
     ).toBe(
       '[false,null,{"action":"call_to_arms","target":"0","extra":"","desc":"Call to Arms in Ashford"},false,null,[{"action":"hunt_rumours","target":"0","extra":"","desc":"Hunt Rumours \u2014 Den"},{"action":"search","target":"0","extra":"","desc":"Search Lair (if the talk is good)","prov":0,"_botIfRumour":90,"_botMinHp":0.5,"_botIfRumourLow":80,"_botIfRumourLowHp":0.95},{"action":"explore","target":"","extra":"","desc":"Explore Ashford"},{"action":"explore","target":"","extra":"","desc":"Explore Ashford"},{"action":"explore","target":"","extra":"","desc":"Explore Ashford"}],"throws TypeError",[0,1,1,1,1],{},{"1":[{"action":"practice","target":"melee","extra":"","desc":"Practice Melee (teach undefined)"},{"action":"practice","target":"melee","extra":"","desc":"Practice Melee (teach undefined)"},{"action":"practice","target":"melee","extra":"","desc":"Practice Melee (teach undefined)"},{"action":"practice","target":"melee","extra":"","desc":"Practice Melee (teach undefined)"},{"action":"practice","target":"archery","extra":"","desc":"Practice Archery (teach undefined)"}],"2":[{"action":"practice","target":"melee","extra":"","desc":"Practice Melee (taught by undefined)"},{"action":"practice","target":"melee","extra":"","desc":"Practice Melee (taught by undefined)"},{"action":"practice","target":"melee","extra":"","desc":"Practice Melee (taught by undefined)"},{"action":"practice","target":"melee","extra":"","desc":"Practice Melee (taught by undefined)"},{"action":"practice","target":"archery","extra":"","desc":"Practice Archery (taught by undefined)"}]},{"1":[{"action":"practice","target":"melee","extra":"","desc":"Practice Melee (teach undefined)"},{"action":"practice","target":"melee","extra":"","desc":"Practice Melee (teach undefined)"},{"action":"practice","target":"melee","extra":"","desc":"Practice Melee (teach undefined)"},{"action":"practice","target":"melee","extra":"","desc":"Practice Melee (teach undefined)"},{"action":"practice","target":"melee","extra":"","desc":"Practice Melee (teach undefined)"}],"2":[{"action":"practice","target":"melee","extra":"","desc":"Practice Melee (taught by undefined)"},{"action":"practice","target":"melee","extra":"","desc":"Practice Melee (taught by undefined)"},{"action":"practice","target":"melee","extra":"","desc":"Practice Melee (taught by undefined)"},{"action":"practice","target":"melee","extra":"","desc":"Practice Melee (taught by undefined)"},{"action":"practice","target":"melee","extra":"","desc":"Practice Melee (taught by undefined)"}]},{"1":[{"action":"practice","target":"melee","extra":"","desc":"Practice Melee (teach undefined)"},{"action":"practice","target":"melee","extra":"","desc":"Practice Melee (teach undefined)"},{"action":"practice","target":"melee","extra":"","desc":"Practice Melee (teach undefined)"},{"action":"practice","target":"melee","extra":"","desc":"Practice Melee (teach undefined)"},{"action":"practice","target":"archery","extra":"","desc":"Practice Archery (teach undefined)"}],"2":[{"action":"practice","target":"melee","extra":"","desc":"Practice Melee (taught by undefined)"},{"action":"practice","target":"melee","extra":"","desc":"Practice Melee (taught by undefined)"},{"action":"practice","target":"melee","extra":"","desc":"Practice Melee (taught by undefined)"},{"action":"practice","target":"melee","extra":"","desc":"Practice Melee (taught by undefined)"},{"action":"practice","target":"archery","extra":"","desc":"Practice Archery (taught by undefined)"}]},{"1":[{"action":"move","target":"1","extra":"","desc":"March"},{"action":"move","target":"1","extra":"","desc":"March"},{"action":"move","target":"1","extra":"","desc":"March"},{"action":"move","target":"1","extra":"","desc":"March"},{"action":"move","target":"1","extra":"","desc":"March"}],"2":[{"action":"move","target":"dir:W","extra":"","desc":"Join undefined for training"},{"action":"practice","target":"melee","extra":"","desc":"Practice Melee (slayer)"},{"action":"practice","target":"melee","extra":"","desc":"Practice Melee (slayer)"},{"action":"practice","target":"melee","extra":"","desc":"Practice Melee (slayer)"},{"action":"practice","target":"melee","extra":"","desc":"Practice Melee (slayer)"}]},{},{"1":[{"action":"practice","target":"archery","extra":"","desc":"Practice Archery (teach undefined)"},{"action":"practice","target":"melee","extra":"","desc":"Practice Melee (teach undefined)"},{"action":"practice","target":"melee","extra":"","desc":"Practice Melee (teach undefined)"},{"action":"practice","target":"melee","extra":"","desc":"Practice Melee (teach undefined)"},{"action":"practice","target":"melee","extra":"","desc":"Practice Melee (teach undefined)"}],"2":[{"action":"practice","target":"archery","extra":"","desc":"Practice Archery (taught by undefined)"},{"action":"practice","target":"melee","extra":"","desc":"Practice Melee (taught by undefined)"},{"action":"practice","target":"melee","extra":"","desc":"Practice Melee (taught by undefined)"},{"action":"practice","target":"melee","extra":"","desc":"Practice Melee (taught by undefined)"},{"action":"practice","target":"melee","extra":"","desc":"Practice Melee (taught by undefined)"}]},{"1":[{"action":"recruit","target":"tactical","extra":"","desc":""},{"action":"recruit","target":"tactical","extra":"","desc":""},{"action":"recruit","target":"tactical","extra":"","desc":""},{"action":"recruit","target":"tactical","extra":"","desc":""},{"action":"move","target":"dir:E","extra":"","desc":"March"}],"2":[{"action":"move","target":"dir:W","extra":"","desc":"Join undefined for training"},{"action":"practice","target":"melee","extra":"","desc":"Practice Melee (slayer)"},{"action":"practice","target":"melee","extra":"","desc":"Practice Melee (slayer)"},{"action":"practice","target":"melee","extra":"","desc":"Practice Melee (slayer)"},{"action":"practice","target":"melee","extra":"","desc":"Practice Melee (slayer)"}]},{"1":[{"action":"recruit","target":"Militia","extra":"","desc":"Raise"},{"action":"practice","target":"melee","extra":"","desc":"Practice Melee (teach undefined)"},{"action":"practice","target":"melee","extra":"","desc":"Practice Melee (teach undefined)"},{"action":"practice","target":"melee","extra":"","desc":"Practice Melee (teach undefined)"},{"action":"practice","target":"melee","extra":"","desc":"Practice Melee (teach undefined)"}],"2":[{"action":"practice","target":"melee","extra":"","desc":"Practice Melee (slayer)"},{"action":"practice","target":"melee","extra":"","desc":"Practice Melee (taught by undefined)"},{"action":"practice","target":"melee","extra":"","desc":"Practice Melee (taught by undefined)"},{"action":"practice","target":"melee","extra":"","desc":"Practice Melee (taught by undefined)"},{"action":"practice","target":"melee","extra":"","desc":"Practice Melee (taught by undefined)"}],"4":[{"action":"defend","target":"","extra":"","desc":"Hold"},{"action":"recruit","target":"Militia,to:1","extra":"","desc":"Raise (for undefined\'s host)"},{"action":"recruit","target":"Militia,to:1","extra":"","desc":"Raise (for undefined\'s host)"},{"action":"recruit","target":"Militia,to:1","extra":"","desc":"Raise (for undefined\'s host)"},{"action":"recruit","target":"Militia,to:1","extra":"","desc":"Raise (for undefined\'s host)"}]},"refuse"]',
@@ -6158,11 +6162,13 @@ describe("A rival hero as the bot's realm last saw him (B-17k1, R-043)", () => {
     const duelSim = () => ({ win: 0.1, felled: 0.9 });
     const theStance = (hisUnitsNow: number) =>
       fn('botDuelStance')(
-        aWorld({
-          players: theRealmsNoting(aNote(1, 3)),
-          characters: [c, hero({ id: 2, name: 'Ash', player: 1, location: 5, armies: units(hisUnitsNow) })],
-        }),
-        0,
+        theInputOf(
+          aWorld({
+            players: theRealmsNoting(aNote(1, 3)),
+            characters: [c, hero({ id: 2, name: 'Ash', player: 1, location: 5, armies: units(hisUnitsNow) })],
+          }),
+          0,
+        ),
         c,
         duelSim,
       );
@@ -6257,7 +6263,7 @@ describe('A Divine bot consecrates as the Consecrate order allows him, and an Un
     return { G, theKing, theProvince: theProvinces_[8] };
   };
   const mayHeConsecrate = (theWorld: ReturnType<typeof aDivineRealm>, white: number) =>
-    fn('botConsecrateOK')(theWorld.G, 0, { ...theWorld.theKing, skills: { white } }, theWorld.theProvince);
+    fn('botConsecrateOK')(theInputOf(theWorld.G, 0), { ...theWorld.theKing, skills: { white } }, theWorld.theProvince);
   const holySites = [{ id: 'ad03' }];
 
   test('White 3, three consecrated: as many as his White allows, so no fourth', () => {

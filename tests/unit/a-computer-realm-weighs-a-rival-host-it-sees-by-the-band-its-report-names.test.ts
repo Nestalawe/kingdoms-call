@@ -744,7 +744,12 @@ describe('a computer realm weighs a rival host it sees by the band its report na
       G.characters.find((x) => x.id === admiral.id),
       'the admiral',
     );
-    const order = botMasteryPre(G, 0, c, b.must(G.world.provinces[b.X.id], 'the middle'), {});
+    const order = botMasteryPre(
+      theInputAComputerRealmPlansFrom(G, 0),
+      c,
+      b.must(G.world.provinces[b.X.id], 'the middle'),
+      {},
+    );
     expect(order?.target, 'the sea richer as the last turn ended').toBe(String(richThen.id));
   });
 });

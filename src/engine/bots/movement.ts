@@ -866,7 +866,7 @@ export function runBotMovement(
         }
         // ── review II A7: a Melee-7 hero Challenges a rival here when the forecast (on known skills) says 70%+. ──
         if (!isLeader && hp >= mhp * theUnarmed.theShareOfHisMostHitPointsFromWhichAHeroChallengesARival) {
-          const mo = botMasteryPre(G, pi, c, P, { duelSim: hooks.duelSim });
+          const mo = botMasteryPre(input, c, P, { duelSim: hooks.duelSim });
           if (mo?.action === THE_HERO_ORDERS.challenge.key) {
             theTurnsOrders(G)[c.id] = botFillOrders(G, pi, c, [...pre, mo], []);
             assigned.add(c.id);
@@ -1220,7 +1220,7 @@ export function runBotMovement(
       if (c._botRole === 'admiral' && theUnitsWithGapsOf(c).some((a) => a != null && BOT_CARRIER_TYPES.has(a.type))) {
         const ss = seaHops > 0 ? botSeaStrike(input, c, P, myStr, T, seaHops) : null;
         if (ss?.moves.length) {
-          const mo = botMasteryPre(G, pi, c, P, { fightAhead: ss.terrain !== 'sea', fromSea: true });
+          const mo = botMasteryPre(input, c, P, { fightAhead: ss.terrain !== 'sea', fromSea: true });
           const pre2 =
             mo && pre.length <= thePreparations.theMostOrdersAHeroHasPlannedForAMasteryOrderToBeAddedBeforeAFight
               ? [...pre, mo]
@@ -1271,7 +1271,7 @@ export function runBotMovement(
           const rite = botRitePre(input, c, P, L, true);
           if (rite) pre.push(rite); // Pagan: the Wild Hunt / a Blood Offering before the clash
           {
-            const mo = botMasteryPre(G, pi, c, P, { fightAhead: true });
+            const mo = botMasteryPre(input, c, P, { fightAhead: true });
             if (mo && pre.length <= thePreparations.theMostOrdersAHeroHasPlannedForAMasteryOrderToBeAddedBeforeAFight)
               pre.push(mo);
           } // review II A7
@@ -1409,7 +1409,7 @@ export function runBotMovement(
             ? botSeaStrike(input, c, P, myStr, T, Math.max(maxHops, seaHops))
             : null;
         if (ss?.moves.length) {
-          const mo = botMasteryPre(G, pi, c, P, { fightAhead: ss.terrain !== 'sea', fromSea: true });
+          const mo = botMasteryPre(input, c, P, { fightAhead: ss.terrain !== 'sea', fromSea: true });
           const pre2 =
             mo && pre.length <= thePreparations.theMostOrdersAHeroHasPlannedForAMasteryOrderToBeAddedBeforeAFight
               ? [...pre, mo]

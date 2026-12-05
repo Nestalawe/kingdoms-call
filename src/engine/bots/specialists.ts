@@ -1617,7 +1617,7 @@ export function botDefenderOrders(
           theDefenders.theGarrisonUnitsAnOwnedNeighbourMustHoldAboveForADefenderToGatherThem
       )
         continue;
-      const po = botPickupOrder(G, pi, c, N);
+      const po = botPickupOrder(input, c, N);
       if (po) {
         out.push(botMoveOrder(i, 'Gather the garrison of ' + N.name));
         out.push(po);
@@ -1629,11 +1629,11 @@ export function botDefenderOrders(
   if (out.length < THE_ORDERS_A_HERO_GIVES_IN_A_SEASON)
     out.push(aPaddingOrder(G, 'hold-the-post', { ...BOT_DEFEND_ORDER }));
   if (out.length < THE_ORDERS_A_HERO_GIVES_IN_A_SEASON && here.id === P.id) {
-    const po = botPickupOrder(G, pi, c, P);
+    const po = botPickupOrder(input, c, P);
     if (po) out.push(po);
   } // review II A2: the post's surplus garrison joins the defender
   if (out.length < THE_ORDERS_A_HERO_GIVES_IN_A_SEASON && here.id === P.id && armed) {
-    const mo = botMasteryPre(G, pi, c, P, { holding: true, threat: botNearbyThreat(G, pi, c) });
+    const mo = botMasteryPre(input, c, P, { holding: true, threat: botNearbyThreat(G, pi, c) });
     if (mo) out.push(mo);
   } // review II A7: a Tactical-7 defender lays a Feigned Retreat
   // its own post from its view (B-17bq)

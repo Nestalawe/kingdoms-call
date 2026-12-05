@@ -276,7 +276,7 @@ export function runBotEconomy(theInputs: TheInputsOfTheComputerRealmsBySeat) {
         }
         if (x?.action === THE_HERO_ORDERS.pickup_army.key) return;
         if (filler(x) && !(x?.action === THE_HERO_ORDERS.defend.key && p === 0 && c._botRole === 'defender')) {
-          const po = botPickupOrder(G, pi, c, cur);
+          const po = botPickupOrder(input, c, cur);
           if (po) {
             o[p] = po;
             return;

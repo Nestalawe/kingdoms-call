@@ -357,9 +357,10 @@ describe("the bots' province checks read the world as the last turn ended", () =
       G.characters.find((c) => c.id === necromancer.id),
       'the necromancer',
     );
-    expect(botInfiltrateTarget(G, 0, k, 'necromancy', 4)?.P.id, 'the province its lore counts more dead in').toBe(
-      many.id,
-    );
+    expect(
+      botInfiltrateTarget(theInputAComputerRealmPlansFrom(G, 0), k, 'necromancy', 4)?.P.id,
+      'the province its lore counts more dead in',
+    ).toBe(many.id);
   });
 
   test('a province beside one it has visited: its land and wealth as its order forms give them, its holder as last seen (B-17cd)', () => {

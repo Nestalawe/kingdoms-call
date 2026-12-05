@@ -61,7 +61,10 @@ describe("a computer realm's signature orders, rites and kit read its own land f
       G.characters.find((c) => c.id === him.id),
       'the king',
     );
-    expect(botConsecrateOK(G, 0, king, there), 'the ground its view shows as its own').toBe(true);
+    expect(
+      botConsecrateOK(theInputAComputerRealmPlansFrom(G, 0), king, there),
+      'the ground its view shows as its own',
+    ).toBe(true);
   });
 
   test('a Call to Arms musters in a province its view shows as its own', () => {

@@ -495,8 +495,7 @@ describe("the bots' hero checks read the world as the last turn ended", () => {
     upgradeGameState(G);
     keepTheWorldTheComputerRealmsPlanFrom(G, playerView);
     const stance = botDuelStance(
-      G,
-      0,
+      theInputAComputerRealmPlansFrom(G, 0),
       b.must(
         G.characters.find((c) => c.id === duellist.id),
         'the duellist',

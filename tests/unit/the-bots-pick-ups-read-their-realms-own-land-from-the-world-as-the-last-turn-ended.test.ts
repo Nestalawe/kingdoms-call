@@ -57,7 +57,9 @@ describe("a computer realm's pick-ups read its own land from the world as the la
       G.characters.find((c) => c.id === him.id),
       'the hero',
     );
-    expect(botPickupOrder(G, 0, hero, there)?.action, 'he takes up the surplus').toBe('pickup_army');
+    expect(botPickupOrder(theInputAComputerRealmPlansFrom(G, 0), hero, there)?.action, 'he takes up the surplus').toBe(
+      'pickup_army',
+    );
   });
 
   test('a free hero walks to the leaderless host in a province its view shows as its own', () => {

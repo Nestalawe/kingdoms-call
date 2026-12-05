@@ -91,7 +91,7 @@ describe("botConsecrateOK: only a realm of Consecrate's creed", () => {
   test('a Divine king may consecrate Ashford; a king of any other creed may not', () => {
     const theAnswers = CREEDS.map((creed) => {
       const { G, king, ashford } = aKingdom(creed);
-      return `${creed} ${String(botConsecrateOK(G, 0, king, G.world.provinces[ashford.id]))}`;
+      return `${creed} ${String(botConsecrateOK(theInputAComputerRealmPlansFrom(G, 0), king, G.world.provinces[ashford.id]))}`;
     });
     expect(theAnswers.join(', ')).toBe(
       'Divine true, Good false, Druidic false, Neutral false, Pagan false, Evil false, Undead false',
