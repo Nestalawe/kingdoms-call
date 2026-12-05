@@ -238,7 +238,7 @@ export function botPins(input: TheInputAComputerRealmPlansFrom) {
     const cs = casters
       .filter((c) => {
         const P = G.world.provinces[c.location];
-        return P && P.id !== X.id && botAdj(input, P, X) && (used.get(c.id) ?? 0) < botCastLimit(G, c, 'elemental');
+        return P && P.id !== X.id && botAdj(input, P, X) && (used.get(c.id) ?? 0) < botCastLimit(input, c, 'elemental');
       })
       .sort((a, b) => (theUnitsOf(a).length ? 1 : 0) - (theUnitsOf(b).length ? 1 : 0))[0]; // an unarmed mage before a general
     if (cs) {
@@ -683,7 +683,7 @@ export function runBotPhaseOne(theInputs: TheInputsOfTheComputerRealmsBySeat, st
         )
           o[i] = aPaddingHold();
       });
-      const lim = botCastLimit(G, k, 'elemental'),
+      const lim = botCastLimit(input, k, 'elemental'),
         EL = new Set([
           theNameOfTheSpell('flood'),
           theNameOfTheSpell('earthquake'),
@@ -781,7 +781,7 @@ export function runBotPhaseOne(theInputs: TheInputsOfTheComputerRealmsBySeat, st
                 )
               )
                 return true; // already on it
-              return castsOf(m, school, SCH[school]) < botCastLimit(G, m, school);
+              return castsOf(m, school, SCH[school]) < botCastLimit(input, m, school);
             });
             if (!k) return;
             softened.add(spell + ':' + N.id);

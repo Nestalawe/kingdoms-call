@@ -1379,7 +1379,7 @@ export function botMageOrders(
       if (path.length === bestX.d) {
         const graves = bestX.X;
         const out = [...pre, ...path.map((d) => botMoveOrder(d, 'To the battlefield dead of ' + graves.name))];
-        const lim = botCastLimit(G, c, 'necromancy');
+        const lim = botCastLimit(input, c, 'necromancy');
         for (let i = 0; i < lim && out.length < THE_ORDERS_A_HERO_GIVES_IN_A_SEASON; i++)
           out.push({
             action: 'cast_spell',
@@ -1635,7 +1635,7 @@ export function botDefenderOrders(
   if (post && post.d > 0) {
     const reach = Math.min(
       theDefenders.theMostStepsADefenderWalksToHisPostInASeason,
-      armed ? botLandReach(G, c) || 1 : THE_ORDERS_A_HERO_GIVES_IN_A_SEASON, // the walk of a hero with no troops: the season's orders
+      armed ? botLandReach(input, c) || 1 : THE_ORDERS_A_HERO_GIVES_IN_A_SEASON, // the walk of a hero with no troops: the season's orders
     );
     const path =
       botPathDirs(

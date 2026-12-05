@@ -192,12 +192,16 @@ function theHopsABotsColumnMayMakeInASeason(G: GameState, c: Character, recruits
 }
 /** The hops a bot's hero's column may march over land in a season (an airborne column's, its flyers' pace), with the
  *  companies he is about to recruit. */
-export function botLandReach(G: GameState, c: Character, recruits?: readonly Army[] | null) {
+export function botLandReach(input: TheInputAComputerRealmPlansFrom, c: Character, recruits?: readonly Army[] | null) {
+  // the saved game, for the reads still to fix: its own (B-17cg)
+  const G = input.theSavedGameForTheReadsStillToFix;
   return theHopsABotsColumnMayMakeInASeason(G, c, recruits).land;
 }
 /** The hops a bot's hero's column may sail in a season: its slowest ship's pace, as his Naval speeds it (2026-09-28,
  *  Toby: bots never took the sea; a hulls-only column read no land reach and held in harbour). */
-export function botSeaReach(G: GameState, c: Character) {
+export function botSeaReach(input: TheInputAComputerRealmPlansFrom, c: Character) {
+  // the saved game, for the reads still to fix: its own (B-17cg)
+  const G = input.theSavedGameForTheReadsStillToFix;
   return theHopsABotsColumnMayMakeInASeason(G, c).sea;
 }
 // a column of ships only (nothing that can step ashore) — it may claim or clear water, never land.
@@ -288,7 +292,7 @@ export function botRoles(input: TheInputAComputerRealmPlansFrom): ABotRealmsRole
   const primary = ranked[0] ?? null;
   const reach = Math.max(
     1,
-    primary ? botLandReach(G, primary) || 1 : theRoles.theReachCountedForARealmWithNoGeneralToRankFirst,
+    primary ? botLandReach(input, primary) || 1 : theRoles.theReachCountedForARealmWithNoGeneralToRankFirst,
   );
   const holding = chars.filter(
     (c) =>
@@ -1034,11 +1038,13 @@ export function botHireOrder(input: TheInputAComputerRealmPlansFrom, c: Characte
 // `viewerPi` is the realm doing the looking. Without sight of the province it gets botGuessDefence: the garrison its
 // order forms list where it has visited the province (B-17cd), else the wealth-band guess.
 export function botEnemyDefence(
-  G: GameState,
+  input: TheInputAComputerRealmPlansFrom,
   prov: Province | null | undefined,
   ownerPi: number | null,
   viewerPi: number | null | undefined,
 ) {
+  // the saved game, for the reads still to fix: intel's and its own (B-17cg)
+  const G = input.theSavedGameForTheReadsStillToFix;
   if (!prov) return 0;
   if (viewerPi != null && !botSees(G, viewerPi, prov.id)) return botGuessDefence(G, viewerPi, prov) / BOT_DEF_BONUS;
   let s = 0;
@@ -1175,7 +1181,9 @@ export function botRaiseTargets(input: TheInputAComputerRealmPlansFrom) {
 // ── Spellcraft: the casts a bot hero may make in a school this turn, the Cast Spell order's rule (R-123) ──
 // `practised`: Practice orders on this school earlier in the turn. Like the player's order form
 // (item 16, 2026-10-13), the limit assumes each one succeeds (+1 a time, training stops at 5).
-export function botCastLimit(G: GameState, c: Character, school: string, practised?: number) {
+export function botCastLimit(input: TheInputAComputerRealmPlansFrom, c: Character, school: string, practised?: number) {
+  // the saved game, for the reads still to fix: its own (B-17cg)
+  const G = input.theSavedGameForTheReadsStillToFix;
   const raw = skillLevel(c, school),
     pr = Number(practised) || 0;
   const l = Number(

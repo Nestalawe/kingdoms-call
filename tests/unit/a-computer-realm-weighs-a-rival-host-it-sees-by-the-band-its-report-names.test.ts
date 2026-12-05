@@ -242,7 +242,7 @@ describe('a computer realm weighs a rival host it sees by the band its report na
   test("botEnemyDefence weighs a rival's host defending his province by his band", () => {
     const [green, elite] = (['Green', 'Elite'] as const).map((q) => {
       const { G, X } = aRivalHostInSight(q, { holder: 1 });
-      return botEnemyDefence(G, X, 1, 0);
+      return botEnemyDefence(theInputAComputerRealmPlansFrom(G, 0), X, 1, 0);
     });
     expect(green).toBeGreaterThan(0);
     expect(elite).toBe(green);

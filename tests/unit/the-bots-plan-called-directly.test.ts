@@ -1838,12 +1838,16 @@ describe("The strategy's helpers on what no matrix game hands them (P1-10b41)", 
             ),
           ),
         () => fn('botHomeId')(theInputOf(aWorld({ players: [] }), 0)),
-        () => fn('botLandReach')(aWorld(), {}, null),
-        () => fn('botLandReach')(aWorld(), { skills: {} }, [{ type: 'Shieldwall Levies' }, { type: 'Strange Levies' }]),
+        () => fn('botLandReach')(theInputOf(aWorld(), 0), {}, null),
+        () =>
+          fn('botLandReach')(theInputOf(aWorld(), 0), { skills: {} }, [
+            { type: 'Shieldwall Levies' },
+            { type: 'Strange Levies' },
+          ]),
         // a hero with no column takes passage at the move pools' 5 (#950: the copy gave him no sea reach)
-        () => fn('botSeaReach')(aWorld(), {}),
-        () => fn('botSeaReach')(aWorld(), { armies: [{ type: 'Galleon Fleet' }, null], skills: {} }),
-        () => fn('botSeaReach')(aWorld(), { armies: [{ type: 'Whale Cohort' }] }),
+        () => fn('botSeaReach')(theInputOf(aWorld(), 0), {}),
+        () => fn('botSeaReach')(theInputOf(aWorld(), 0), { armies: [{ type: 'Galleon Fleet' }, null], skills: {} }),
+        () => fn('botSeaReach')(theInputOf(aWorld(), 0), { armies: [{ type: 'Whale Cohort' }] }),
         () => fn('botFleetOnly')(null),
         () => fn('botEmpireDiameter')(theInputOf({ world: { cols: 2 } }, 0)),
         () => fn('botGeneralship')({}),
@@ -2068,22 +2072,25 @@ describe("The strategy's helpers on what no matrix game hands them (P1-10b41)", 
               0,
             ),
           ),
-        () => fn('botEnemyDefence')(aWorld(), aProvince(), 1, null),
+        () => fn('botEnemyDefence')(theInputOf(aWorld(), 0), aProvince(), 1, null),
         () =>
           fn('botEnemyDefence')(
-            aWorld({
-              characters: [
-                null,
-                {
-                  id: 4,
-                  player: 1,
-                  alive: true,
-                  race: 'Human',
-                  armies: [{ type: 'Shieldwall Levies', race: 'Human', quality: 'Average' }],
-                },
-                { id: 5, player: 2, alive: true },
-              ],
-            }),
+            theInputOf(
+              aWorld({
+                characters: [
+                  null,
+                  {
+                    id: 4,
+                    player: 1,
+                    alive: true,
+                    race: 'Human',
+                    armies: [{ type: 'Shieldwall Levies', race: 'Human', quality: 'Average' }],
+                  },
+                  { id: 5, player: 2, alive: true },
+                ],
+              }),
+              0,
+            ),
             aProvince({
               characters: [4, 5, 6],
               garrisonArmies: [{ type: 'Human Garrison', race: 'Human', quality: 'Average' }],
@@ -2091,7 +2098,7 @@ describe("The strategy's helpers on what no matrix game hands them (P1-10b41)", 
             1,
             null,
           ),
-        () => fn('botEnemyDefence')(aWorld(), aProvince({ characters: [4] }), 1, null),
+        () => fn('botEnemyDefence')(theInputOf(aWorld(), 0), aProvince({ characters: [4] }), 1, null),
         () => fn('botDefenceNeed')(theInputOf(aWorld({ world: { provinces: [] } }), 0), aProvince()),
         () => fn('botDefenceNeed')(theInputOf(aWorld({ world: { provinces: [] } }), 0), null),
         () =>
@@ -3615,12 +3622,12 @@ describe('The bots plan their marches with the move pools the turn counts (#950)
   };
   const landReach = (armies: unknown[], skills: Record<string, number>, held: string[] = []) => {
     const { hero, G } = aHeroAndHisWorld(armies, skills, held);
-    return fn('botLandReach')(G, hero);
+    return fn('botLandReach')(theInputOf(G, 0), hero);
   };
   test("a column's reach is its move pool, capped at the season's orders: the Swift's and the Sea-Wolf's points, no illusion setting the pace, a lifted host flying", () => {
     const sea = (armies: unknown[], skills: Record<string, number>, held: string[] = []) => {
       const { hero, G } = aHeroAndHisWorld(armies, skills, held);
-      return fn('botSeaReach')(G, hero);
+      return fn('botSeaReach')(theInputOf(G, 0), hero);
     };
     expect({
       leviesAtMarch3: landReach([company('Shieldwall Levies')], { march: 3 }),
@@ -3647,7 +3654,10 @@ describe('The bots plan their marches with the move pools the turn counts (#950)
   });
   test('the companies a bot is about to recruit set the pace with the column it leads', () => {
     const { hero, G } = aHeroAndHisWorld([company('Free Lances')], { march: 3 }, ['swift']);
-    expect([fn('botLandReach')(G, hero), fn('botLandReach')(G, hero, [company('Shieldwall Levies')])]).toEqual([5, 4]);
+    expect([
+      fn('botLandReach')(theInputOf(G, 0), hero),
+      fn('botLandReach')(theInputOf(G, 0), hero, [company('Shieldwall Levies')]),
+    ]).toEqual([5, 4]);
   });
 });
 describe("The war's reckoning and the assaults on what no matrix game hands them (P1-10b44)", () => {
@@ -4033,7 +4043,7 @@ describe('The missions on what no matrix game hands them (P1-10b45)', () => {
       results([
         () => fn('botSeaStrike')(theInputOf(G(admiral), 0), admiral, P0, 10, T, 3),
         () => fn('botAirStrike')(theInputOf(G(flyer), 0), flyer, P0, 10, T, 3),
-        () => fn('botLandReach')(G(flyer), flyer),
+        () => fn('botLandReach')(theInputOf(G(flyer), 0), flyer),
       ]),
     ).toBe('[null,null,5]');
   });
@@ -4790,8 +4800,8 @@ describe('The economy and the order hygiene on what no matrix game hands them (P
         () => fn('botDrillUseful')(hero({ armies: [{ type: 'Militia', quality: 'Odd' }] }), 'tactical'),
         () => fn('botDrillUseful')(hero({ armies: [{ type: 'Militia', quality: 'Green' }] }), 'tactical'),
         () => fn('botDrillUseful')(hero(), 'naval'),
-        () => fn('botCastLimit')({}, hero({ skills: { psychic: 2 } }), 'psychic', 1),
-        () => fn('botCastLimit')({ characters: [] }, hero({ skills: { psychic: 2 } }), 'psychic'),
+        () => fn('botCastLimit')(theInputOf({}, 0), hero({ skills: { psychic: 2 } }), 'psychic', 1),
+        () => fn('botCastLimit')(theInputOf({ characters: [] }, 0), hero({ skills: { psychic: 2 } }), 'psychic'),
       ]),
     ).toBe('[false,true,false,2,1]');
   });

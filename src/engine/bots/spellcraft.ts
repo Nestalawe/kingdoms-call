@@ -200,7 +200,7 @@ export function botCastPlan(
   const used: Partial<Record<string, number>> = {};
   if (!prov) return out;
   const lvl = (s: string) => Number(sk[s]) || 0;
-  const can = (s: string) => lvl(s) >= 1 && (used[s] ?? 0) < botCastLimit(G, c, s);
+  const can = (s: string) => lvl(s) >= 1 && (used[s] ?? 0) < botCastLimit(input, c, s);
   const push = (school: string, spell: string, extra: string | number | null | undefined, desc: string) => {
     if (out.length >= max || !can(school)) return false;
     used[school] = (used[school] ?? 0) + 1;
@@ -235,7 +235,7 @@ export function botCastPlan(
   });
   // a rival host's strength as the realm's report shows it, which botEnemyDefence asks (B-17bu); it asks the holder only
   // of a province in sight, where the view and the saved game agree on it (as botTargetDefence does)
-  const armiesIn = (N: Province) => botEnemyDefence(G, N, N.owner, pi); // judged on what this realm can see
+  const armiesIn = (N: Province) => botEnemyDefence(input, N, N.owner, pi); // judged on what this realm can see
   // B-17i2 (R-043): a rival hero's skills as this realm's spies last told them, else the assumed profile
   const skillTotal = (e: Character) =>
     Object.values(botSkillsFor(G, pi, e)).reduce((a: number, b) => a + (Number(b) || 0), 0);

@@ -211,11 +211,16 @@ test("the Warlock's cast: one more in his best school, none in another, none for
   const theWarlock = aHero(1, 0, { psychic: 3, white: 1 });
   const another = aHero(2, 0, { psychic: 3, white: 1 });
   const G = aWorld([theWarlock, another], { _minorHolders: { warlock: { charId: 1 } } });
-  const limit = (hero: object, school: string) => botCastLimit(G, hero as unknown as Character, school);
+  const limit = (hero: object, school: string) =>
+    botCastLimit(theInputAComputerRealmPlansFrom(G, 0), hero as unknown as Character, school);
   expect({
     'his best school': limit(theWarlock, 'psychic'),
     'another school': limit(theWarlock, 'white'),
     'another hero': limit(another, 'psychic'),
-    'no holders worked out': botCastLimit(aWorld([theWarlock]), theWarlock as unknown as Character, 'psychic'),
+    'no holders worked out': botCastLimit(
+      theInputAComputerRealmPlansFrom(aWorld([theWarlock]), 0),
+      theWarlock as unknown as Character,
+      'psychic',
+    ),
   }).toEqual({ 'his best school': 3, 'another school': 1, 'another hero': 2, 'no holders worked out': 2 });
 });

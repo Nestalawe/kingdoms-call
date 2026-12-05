@@ -548,7 +548,7 @@ export function runBotOrderHygiene(theInputs: TheInputsOfTheComputerRealmsBySeat
         }
         const school = d.school;
         const lim = botCastLimit(
-          G,
+          input,
           c,
           school,
           o.slice(0, p).filter((y) => y?.action === THE_HERO_ORDERS.practice.key && y.target === school).length,
@@ -771,7 +771,7 @@ export function runBotOrderHygiene(theInputs: TheInputsOfTheComputerRealmsBySeat
         mine.map((hero) => ({ hero, plan: thePlanOf(input, hero) })),
         {
           schools: BOT_SCHOOLS,
-          theLimitOf: (hero, school, practised) => botCastLimit(G, hero, school, practised),
+          theLimitOf: (hero, school, practised) => botCastLimit(input, hero, school, practised),
           theSchoolOfACast: (x) => theSchoolOfACastOrder(x, spells),
           practises: (x, school) =>
             !!x && 'action' in x && x.action === THE_HERO_ORDERS.practice.key && 'target' in x && x.target === school,

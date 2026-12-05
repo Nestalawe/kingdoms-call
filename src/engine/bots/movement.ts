@@ -264,7 +264,7 @@ export function botResurrectErrands(
       .slice(0, THE_ORDERS_A_HERO_GIVES_IN_A_SEASON)
       .forEach((d) => mv.push(aMoveOrderOnThePath(d, 'To raise ' + g.name)));
     if (best.path.length <= THE_ORDERS_A_HERO_GIVES_IN_A_SEASON - 1) {
-      const casts = Math.min(botCastLimit(G, c, 'white'), THE_ORDERS_A_HERO_GIVES_IN_A_SEASON - mv.length);
+      const casts = Math.min(botCastLimit(input, c, 'white'), THE_ORDERS_A_HERO_GIVES_IN_A_SEASON - mv.length);
       for (let i = 0; i < casts; i++)
         mv.push({
           action: 'cast_spell',
@@ -411,7 +411,7 @@ export function runBotMovement(
             c,
             pre,
             _infSchool,
-            armed ? theColumns.theMostHopsACasterLeadingSkeletonsStepsToAnUndefendedProvince : botLandReach(G, c),
+            armed ? theColumns.theMostHopsACasterLeadingSkeletonsStepsToAnUndefendedProvince : botLandReach(input, c),
           );
           if (_inf) {
             theTurnsOrders(G)[c.id] = _inf;
@@ -534,7 +534,7 @@ export function runBotMovement(
         race: (P.race ?? '') || THE_RACE_A_COMPANY_OR_PROVINCE_OF_NO_RACE_READS_AS,
         unitName: '',
       }));
-      const reach = Math.min(theColumns.theMostHopsAnyHeroIsPlannedToMarchInASeason, botLandReach(G, c, recruits));
+      const reach = Math.min(theColumns.theMostHopsAnyHeroIsPlannedToMarchInASeason, botLandReach(input, c, recruits));
       if (
         itHolds(G, pi, P) &&
         THE_ORDERS_A_HERO_GIVES_IN_A_SEASON - pre.length - 1 >=
@@ -552,7 +552,7 @@ export function runBotMovement(
               0,
               Math.min(
                 theColumns.theMostHopsASeaGoingColumnSailsInASeason,
-                botSeaReach(G, c) || reach,
+                botSeaReach(input, c) || reach,
                 THE_ORDERS_A_HERO_GIVES_IN_A_SEASON - pre.length,
               ),
             )
@@ -1045,7 +1045,7 @@ export function runBotMovement(
       // capital would actually fall as it stands.
       if (c.id === roles.primaryId && homeThreat && homeId != null && !(best?.dirIdx === threatDir && maxThreat > 0)) {
         const H = G.world.provinces[homeId];
-        if (homeThreat.force > botEnemyDefence(G, H, pi, pi) - (c.location === homeId ? myStr : 0)) {
+        if (homeThreat.force > botEnemyDefence(input, H, pi, pi) - (c.location === homeId ? myStr : 0)) {
           const margin = c.isKing ? T.kingAttackMargin : T.heroAttackMargin;
           if (myStr >= homeThreat.force * margin) {
             // Path to a province adjacent to the threat, then strike.
@@ -1147,7 +1147,7 @@ export function runBotMovement(
             T,
             Math.max(
               theColumns.theLeastHopsAnAirStrikeIsPlannedAcross,
-              Math.min(botLandReach(G, c), THE_ORDERS_A_HERO_GIVES_IN_A_SEASON - pre.length),
+              Math.min(botLandReach(input, c), THE_ORDERS_A_HERO_GIVES_IN_A_SEASON - pre.length),
             ),
           );
           if (as?.moves.length) {

@@ -14,10 +14,11 @@ import { aStagedTurnOnTheEnginesModules } from '../lib/a-staged-turn-on-the-engi
 import type * as TheBotsEconomy from '../../src/engine/bots/economy.ts';
 import type * as TheBotsStrategy from '../../src/engine/bots/strategy.ts';
 import { theInputsOfTheComputerRealms } from '../../src/engine/bots/the-input-a-computer-realm-plans-from-its-view-its-realm-its-heroes-and-its-door.ts';
+import { theInputAComputerRealmPlansFrom } from '../../src/engine/bots/the-input-a-computer-realm-plans-from-its-view-its-realm-its-heroes-and-its-door.ts';
 
 const SEED = Number(process.env['KC_SEED']) >>> 0 || 1;
 
-type GameState = Parameters<typeof TheBotsStrategy.botCastLimit>[0];
+type GameState = Parameters<typeof theInputAComputerRealmPlansFrom>[0];
 type Character = Parameters<typeof TheBotsStrategy.botCastLimit>[1];
 
 let G: GameState;
@@ -41,9 +42,9 @@ beforeAll(async () => {
 
 test('botCastLimit counts each earlier practice as a level (Psychic 2: one spell, two after a practice, three after two)', () => {
   expect([
-    strategy.botCastLimit(G, bot, 'psychic'),
-    strategy.botCastLimit(G, bot, 'psychic', 1),
-    strategy.botCastLimit(G, bot, 'psychic', 2),
+    strategy.botCastLimit(theInputAComputerRealmPlansFrom(G, 0), bot, 'psychic'),
+    strategy.botCastLimit(theInputAComputerRealmPlansFrom(G, 0), bot, 'psychic', 1),
+    strategy.botCastLimit(theInputAComputerRealmPlansFrom(G, 0), bot, 'psychic', 2),
   ]).toEqual([1, 2, 3]);
 });
 

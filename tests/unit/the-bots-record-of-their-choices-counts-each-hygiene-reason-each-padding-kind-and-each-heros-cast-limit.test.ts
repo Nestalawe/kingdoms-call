@@ -19,7 +19,7 @@ import { theInputsOfTheComputerRealms } from '../../src/engine/bots/the-input-a-
 
 const SEED = Number(process.env['KC_SEED']) >>> 0 || 1;
 
-type GameState = Parameters<typeof TheBotsStrategy.botCastLimit>[0];
+type GameState = Parameters<typeof theInputsOfTheComputerRealms>[0];
 type Character = Parameters<typeof TheBotsStrategy.botCastLimit>[1];
 type TheRecord = TheBotsRecord.TheBotsRecordOfARealmsTurn;
 
