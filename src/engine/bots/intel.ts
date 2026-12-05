@@ -1003,8 +1003,14 @@ function theSpyRecordTheBotsReadOfAHeroNotTheirOwn(
 }
 /** The id of a thing the bots copy out of the treasury for their reckoning: no hero of the world holds it. */
 const A_THING_NO_WORLD_HOLDS = -1;
-/** The treasury's items by name (each copy of a row under its own name too), built once on first use. */
-let theTreasurysItemsByName: ReadonlyMap<string, (typeof ALL_MAGIC_ITEMS_P)[number]> | null = null;
+/** The treasury's item of a name (each copy of a row under its own name too), else the row it copies. */
+function theTreasurysItemNamed(name: string) {
+  const base = _ITEM_ALT_BASE[name];
+  return (
+    ALL_MAGIC_ITEMS_P.find((it) => it.name === name) ??
+    (base === undefined ? undefined : ALL_MAGIC_ITEMS_P.find((it) => it.name === base))
+  );
+}
 /** B-17bw (R-043): the things realm `pi`'s bots know a hero not their own carries (another realm's; B-17bx, one of no
  *  realm too): those named in its spies' record of him,
  *  while the skills it tells stay known (each the treasury's item of that name, copied, so the tables say what it
@@ -1016,10 +1022,8 @@ export function theItemsTheBotsKnowARivalsHeroCarries(
 ) {
   const r = theSpyRecordTheBotsReadOfAHeroNotTheirOwn(G, pi, e);
   if (!r) return [];
-  theTreasurysItemsByName ??= new Map(ALL_MAGIC_ITEMS_P.map((it) => [it.name, it]));
-  const byName = theTreasurysItemsByName;
   return (r.items ?? []).flatMap((name) => {
-    const it = byName.get(name) ?? byName.get(_ITEM_ALT_BASE[name] ?? '');
+    const it = theTreasurysItemNamed(name);
     return it ? [{ ...it, name, id: A_THING_NO_WORLD_HOLDS }] : [];
   });
 }
