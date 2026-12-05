@@ -7,7 +7,8 @@
 // differs still weighs his companies as the world holds them. A company it can't make out weighs the bots' one value
 // for a unit they can't see, the weight botGuessDefence prices a counted guard at (B-17cq). A race counts only where
 // the report shows it: none of another realm, a rival hero's as its record of heroes met names it, a sea's beasts as
-// its map shows them (B-17ce).
+// its map shows them (B-17ce). A fleet weighs an open sea and a landing coast, an airborne column its target and an
+// admiral the sea he blockades by its wealth as the realm's picture of it holds it (B-17cb).
 // Level 1 (unit): the helpers and the muster called directly on the engine's modules, on the middle of a bot world
 // (tests/lib/the-middle-of-a-bot-world-on-the-engines-modules.ts). Not lower: they read a whole world and the realm's
 // view of it.
@@ -24,10 +25,11 @@ import {
 } from '../../src/engine/bots/intel.ts';
 import { botDefenceNeed, botEnemyChars, botEnemyDefence, botMoveOrder } from '../../src/engine/bots/strategy.ts';
 import { botPins, runBotPhaseOne } from '../../src/engine/bots/phase-one.ts';
-import { botSeaStrike } from '../../src/engine/bots/missions.ts';
+import { botAirStrike, botMasteryPre, botSeaStrike } from '../../src/engine/bots/missions.ts';
 import { keepTheWorldTheComputerRealmsPlanFrom } from '../../src/engine/bots/the-world-a-computer-realm-plans-from-kept-as-the-last-turn-ended.ts';
 import { playerView } from '../../src/engine/sight/what-each-realm-may-see-of-the-world.ts';
 import { upgradeGameState } from '../../src/engine/saves/upgrade-a-saved-game-and-check-it.ts';
+import { THE_STATES_TWO_REALMS_STAND_IN } from '../../src/content/the-relations-between-two-realms-the-three-states-a-pair-stands-in-and-the-treat-declaration.ts';
 import {
   THE_NEWEST_WEIGHTS_OF_THE_BOTS,
   whileTheseSeatsArePlayed,
@@ -520,5 +522,149 @@ describe('a computer realm weighs a rival host it sees by the band its report na
     const weights = { kingAttackMargin: 1.2, heroAttackMargin: 1.2, taxScoreWeight: 2, rivalBias: 1 };
     const strike = botSeaStrike(G, 0, c, b.must(G.world.provinces[b.X.id], 'the middle'), 1000, weights, 3);
     expect(strike?.N.id, 'the sea open as the last turn ended').toBe(openThen.id);
+  });
+
+  // B-17cb (R-043): a strike by sea weighs its targets by their wealth as the realm's picture of them holds it
+  test('a fleet makes for the open sea richer as its view gives the wealth, not as it stands (B-17cb)', () => {
+    const b = aBotBoard(SEED);
+    b.G.turn = 12;
+    b.own(b.X, 0);
+    const [richThen, poorThen] = [b.must(b.ring1[0], 'a sea beside'), b.must(b.ring1[1], 'another sea beside')];
+    for (const sea of [richThen, poorThen])
+      Object.assign(sea, { terrain: 'sea', owner: null, race: null, neutralDefenders: [], garrisonArmies: [] });
+    richThen.tax = 3;
+    poorThen.tax = 1;
+    const fleet = b.hero({ player: 0, at: b.X, skills: { naval: 2, melee: 1, tactical: 1 } });
+    fleet.armies = [0, 1].map((k) => ({
+      type: 'Elven Galleys',
+      quality: 'Average',
+      race: 'Elven',
+      unitName: `The Salt Lantern ${String(k)}`,
+    }));
+    const G: GameState = b.state();
+    upgradeGameState(G);
+    keepTheWorldTheComputerRealmsPlanFrom(G, playerView);
+    // after the last turn ended: the wealth the other way about
+    b.must(G.world.provinces[richThen.id], 'the first sea').tax = 1;
+    b.must(G.world.provinces[poorThen.id], 'the second sea').tax = 3;
+    const c = b.must(
+      G.characters.find((x) => x.id === fleet.id),
+      'the fleet',
+    );
+    const weights = { kingAttackMargin: 1.2, heroAttackMargin: 1.2, taxScoreWeight: 2, rivalBias: 1 };
+    const strike = botSeaStrike(G, 0, c, b.must(G.world.provinces[b.X.id], 'the middle'), 1000, weights, 3);
+    expect(strike?.N.id, 'the sea richer as the last turn ended').toBe(richThen.id);
+  });
+
+  test('a fleet carrying an army lands on the coast richer as its view gives the wealth, not as it stands (B-17cb)', () => {
+    const b = aBotBoard(SEED);
+    b.G.turn = 12;
+    b.own(b.X, 0);
+    b.ring1.forEach((p) => {
+      b.own(p, 0);
+    });
+    const [richThen, poorThen] = [b.must(b.ring1[0], 'a coast beside'), b.must(b.ring1[1], 'another coast beside')];
+    for (const coast of [richThen, poorThen]) {
+      b.own(coast, null);
+      Object.assign(coast, { terrain: 'plain', neutralDefenders: [], garrisonArmies: [], visitedBy: [] });
+    }
+    richThen.tax = 3;
+    poorThen.tax = 1;
+    const fleet = b.hero({ player: 0, at: b.X, troops: 4, skills: { naval: 2, melee: 1, tactical: 1 } });
+    fleet.armies.push(
+      ...[0, 1].map((k) => ({
+        type: 'Elven Galleys',
+        quality: 'Average',
+        race: 'Elven',
+        unitName: `The Salt Lantern ${String(k)}`,
+      })),
+    );
+    const G: GameState = b.state();
+    upgradeGameState(G);
+    keepTheWorldTheComputerRealmsPlanFrom(G, playerView);
+    // after the last turn ended: the wealth the other way about
+    b.must(G.world.provinces[richThen.id], 'the first coast').tax = 1;
+    b.must(G.world.provinces[poorThen.id], 'the second coast').tax = 3;
+    const c = b.must(
+      G.characters.find((x) => x.id === fleet.id),
+      'the fleet',
+    );
+    const weights = { kingAttackMargin: 1.2, heroAttackMargin: 1.2, taxScoreWeight: 2, rivalBias: 1 };
+    const strike = botSeaStrike(G, 0, c, b.must(G.world.provinces[b.X.id], 'the middle'), 1000, weights, 3);
+    expect(strike?.N.id, 'the coast richer as the last turn ended').toBe(richThen.id);
+  });
+
+  test('an airborne column strikes the land richer as its view gives the wealth, not as it stands (B-17cb)', () => {
+    const b = aBotBoard(SEED);
+    b.G.turn = 12;
+    b.own(b.X, 0);
+    b.ring1.forEach((p) => {
+      b.own(p, 0);
+    });
+    const [richThen, poorThen] = [b.must(b.ring1[0], 'a province beside'), b.must(b.ring1[1], 'another beside')];
+    for (const land of [richThen, poorThen]) {
+      b.own(land, null);
+      Object.assign(land, { terrain: 'plain', neutralDefenders: [], garrisonArmies: [], visitedBy: [] });
+    }
+    richThen.tax = 3;
+    poorThen.tax = 1;
+    const column = b.hero({ player: 0, at: b.X, skills: { melee: 1, tactical: 1 } });
+    column.armies = [0, 1, 2].map((k) => ({
+      type: 'Eagle Riders',
+      quality: 'Average',
+      race: 'Elven',
+      unitName: `The High Wind ${String(k)}`,
+    }));
+    const G: GameState = b.state();
+    upgradeGameState(G);
+    keepTheWorldTheComputerRealmsPlanFrom(G, playerView);
+    // after the last turn ended: the wealth the other way about
+    b.must(G.world.provinces[richThen.id], 'the first province').tax = 1;
+    b.must(G.world.provinces[poorThen.id], 'the second province').tax = 3;
+    const c = b.must(
+      G.characters.find((x) => x.id === column.id),
+      'the column',
+    );
+    const weights = { kingAttackMargin: 1.2, heroAttackMargin: 1.2, taxScoreWeight: 2, rivalBias: 1 };
+    const strike = botAirStrike(G, 0, c, b.must(G.world.provinces[b.X.id], 'the middle'), 1000, weights, 3);
+    expect(strike?.N.id, 'the land richer as the last turn ended').toBe(richThen.id);
+  });
+
+  test("an admiral blockades the rival's sea richer as its view gives the wealth, not as it stands (B-17cb)", () => {
+    const b = aBotBoard(SEED);
+    b.G.turn = 12;
+    b.G.relations = { '0-1': THE_STATES_TWO_REALMS_STAND_IN.atWar };
+    b.must(b.G.players[0], 'realm 0')['_encountered'] = [1];
+    b.own(b.X, 0);
+    b.ring1.forEach((p) => {
+      b.own(p, 0);
+    });
+    const [richThen, poorThen] = [b.must(b.ring1[0], 'a sea beside'), b.must(b.ring1[1], 'another sea beside')];
+    for (const sea of [richThen, poorThen]) {
+      Object.assign(sea, { terrain: 'sea', race: null, neutralDefenders: [], garrisonArmies: [], visitedBy: [] });
+      b.own(sea, 1);
+    }
+    richThen.tax = 3;
+    poorThen.tax = 1;
+    const admiral = b.hero({ player: 0, at: b.X, skills: { naval: 7 } });
+    admiral.armies = [0, 1].map((k) => ({
+      type: 'Elven Galleys',
+      quality: 'Average',
+      race: 'Elven',
+      unitName: `The Long Watch ${String(k)}`,
+    }));
+    admiral['_botRole'] = 'admiral';
+    const G: GameState = b.state();
+    upgradeGameState(G);
+    keepTheWorldTheComputerRealmsPlanFrom(G, playerView);
+    // after the last turn ended: the wealth the other way about
+    b.must(G.world.provinces[richThen.id], 'the first sea').tax = 1;
+    b.must(G.world.provinces[poorThen.id], 'the second sea').tax = 3;
+    const c = b.must(
+      G.characters.find((x) => x.id === admiral.id),
+      'the admiral',
+    );
+    const order = botMasteryPre(G, 0, c, b.must(G.world.provinces[b.X.id], 'the middle'), {});
+    expect(order?.target, 'the sea richer as the last turn ended').toBe(String(richThen.id));
   });
 });

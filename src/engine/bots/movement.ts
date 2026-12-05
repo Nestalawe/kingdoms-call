@@ -14,7 +14,6 @@ import {
   BOT_HEX_DIRS,
   BOT_SEA_ALL,
   botBattleForce,
-  botConceded,
   botForceStrength,
   botMapAsKnown,
   botNeighbourProv,
@@ -25,7 +24,10 @@ import {
   botTuning,
   botTurnCache,
   botVisibleCharsIn,
+  botTheCapitalOfAsItsMapShows,
+  botTheHolderAsItsMapShows,
 } from './intel.ts';
+import { botConceded } from '../rules-on-plain-values/whether-a-realm-has-conceded.ts';
 import { botLairDir, botPlanAssaults } from './war.ts';
 import {
   BOT_FLYING_TYPES,
@@ -784,11 +786,12 @@ export function runBotMovement(
                   if (!N) break;
                   dest = N;
                 }
-                // a rival's holding stays on the saved game: the view gives it beside only its own hero from memory (B-17cb)
+                // a rival's holding as its map shows the holder, seen now or as last seen (B-17cb)
+                const destHolder = botTheHolderAsItsMapShows(G, pi, dest);
                 const inEnemy =
-                  dest.owner != null &&
-                  dest.owner !== pi &&
-                  botRelationRaw(G, pi, dest.owner) === THE_STATES_TWO_REALMS_STAND_IN.atWar;
+                  destHolder != null &&
+                  destHolder !== pi &&
+                  botRelationRaw(G, pi, destHolder) === THE_STATES_TWO_REALMS_STAND_IN.atWar;
                 const cloak =
                   inEnemy &&
                   (Number(theSkillsOf(c).illusory) || 0) >= 1 &&
@@ -825,9 +828,10 @@ export function runBotMovement(
                 const theirsAsKnown = aRealmAsTheViewerKnowsItsDiscoveries(G, j, pi);
                 if (theirsAsKnown && !(theirsAsKnown.discoveries ?? []).some((d) => d != null && !mine.has(d.id)))
                   continue;
-                const hid = pl.homeProvinceId; // a rival's founding capital, on the saved game (B-17cb)
-                // still the rival's, as the realm's own map shows its holder (R-043)
-                if (botMapAsKnown(G, pi)[hid]?.owner !== j) continue;
+                // the rival's capital as its map shows the crown, seen now or as last seen (B-17cb), still the rival's
+                // as the realm's own map shows its holder (R-043)
+                const hid = botTheCapitalOfAsItsMapShows(G, pi, j);
+                if (hid == null || botMapAsKnown(G, pi)[hid]?.owner !== j) continue;
                 const d = botPathLenAny(G, pi, P, hid, theUnarmed.theMostHopsASpySearchesForACapitalToSpyOn);
                 if (d == null) continue;
                 if (!bestK || d < bestK.d) bestK = { hid, d, name: pl.name };

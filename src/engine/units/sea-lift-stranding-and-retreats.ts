@@ -1,6 +1,7 @@
 import {
   KC_A_COMMANDERS_MARCH_AND_NAVAL_MASTERY_ON_THE_GROUND_AND_AT_SEA,
   KC_A_SEA_LIFTS_HALF_BERTHS_AS_THE_STRANDING_COUNTS_THEM,
+  KC_UNIT_CLASS,
   KC_THE_WORTH_A_BEATEN_HOST_SETS_ON_THE_GROUND_IT_FALLS_BACK_TO,
 } from '../../content/kingdoms-call-data.ts';
 import { carrierBerths } from '../rules-on-plain-values/ships-and-flyers-that-carry-a-column-across-the-sea.ts';
@@ -11,7 +12,6 @@ import {
   isAirCarriable,
 } from '../rules-on-plain-values/units-that-fly-sail-or-can-be-carried-through-the-air.ts';
 import { unitBaseStrength } from '../rules-on-plain-values/unit-types-and-base-strength.ts';
-import { BOT_LIGHT_ARMIES } from '../bots/war.ts';
 import { getNeighborsP } from '../world/map-helpers.ts';
 import { perkTier } from '../titles/perks.ts';
 import { newMercId } from '../turn/mercenary-ids-and-battle-records.ts';
@@ -87,6 +87,9 @@ function aUnitStillStanding(a: AUnitAsTheSeaLiftMarksIt | null | undefined): a i
 export function isOpenSea(prov: { readonly terrain: string; readonly _flood?: unknown } | null | undefined): boolean {
   return !!prov && prov.terrain === 'sea' && !prov._flood;
 }
+// The light foot, which a sea lift berths at half a land unit's room (B-17ct: it was the bots', in
+// src/engine/bots/war.ts; it stays its own set until KD-580).
+const BOT_LIGHT_ARMIES = new Set(KC_UNIT_CLASS.lightFoot);
 // 0 exactly when getSeaCapability(armies) !== 'land'; otherwise a positive measure of the lift
 // missing — berths short for units only a hull can take (in half-hulls, ×1000), then foot left
 // over beyond what the flyers can lift. Mirrors getSeaCapability's pooled hull + flyer rule.

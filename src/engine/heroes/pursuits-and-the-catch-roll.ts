@@ -3,7 +3,7 @@ import { THE_HERO_ORDERS } from '../../content/the-hero-orders-their-keys-the-na
 import { _escapesTheEnd, _garrethEscapeLine } from '../names.ts';
 import { d100, rng } from '../dice-and-army-names.ts';
 import { dispFloor } from '../rules-on-plain-values/a-number-shown-to-a-player-rounded-down.ts';
-import { markProvinceCombat } from '../bots/intel.ts';
+import { markProvinceCombat } from '../world/the-mark-a-personal-combat-leaves-on-its-province-this-turn.ts';
 import { theNameOfAPlayersRealm } from '../turn/log-line-helpers.ts';
 import {
   emit,

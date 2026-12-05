@@ -16,7 +16,8 @@
 // Not lower: a static test can't call the rules, and the question is what they answer.
 import { describe, expect, test, vi } from 'vitest';
 import type * as TheWeightsModule from '../../src/engine/bots/the-weights-of-the-bots-first-version-what-a-unit-of-each-kind-of-result-is-worth.ts';
-import { botWarAssess, noteRealmBattle } from '../../src/engine/bots/war.ts';
+import { botWarAssess } from '../../src/engine/bots/war.ts';
+import { noteRealmBattle } from '../../src/engine/world/the-news-the-world-keeps-of-each-battle-between-two-realms.ts';
 import { skillsKnownTo } from '../../src/engine/heroes/effective-skills-and-hidden-heroes.ts';
 import type { GameState } from '../../src/schemas/saved-game-state.ts';
 

@@ -671,12 +671,13 @@ export const THE_ECONOMYS_FUNCTIONS_AND_TABLES_IN_THE_ENGINE: readonly (readonly
     'src/engine/rules-on-plain-values/the-gold-a-lairs-hoard-holds-drawn-from-its-guardians-band.ts',
     'theGoldALairsHoardHoldsOnADie',
   ],
+  // the bare tax of a realm's provinces: a Spy's line tells it, and the bots' ledger reads it (the bots' until B-17ct)
+  ['src/engine/rules-on-plain-values/the-bare-tax-of-the-provinces-a-realm-holds.ts', 'botTaxIncome'],
 ];
-/** The bots' copies of the economy: their ledger, their wages, their tax and what they can afford. */
+/** The bots' copies of the economy: their ledger, their wages and what they can afford. */
 export const THE_ECONOMYS_FUNCTIONS_IN_THE_BOTS: readonly (readonly [file: string, fn: string])[] = [
   ['src/engine/bots/strategy.ts', 'botLedger'],
   ['src/engine/bots/strategy.ts', 'botUpkeep'],
-  ['src/engine/bots/strategy.ts', 'botTaxIncome'],
   ['src/engine/bots/strategy.ts', 'botCanAfford'],
 ];
 /** The name a function or a table is declared by, as the economy's count reads it: a function or a method, or a

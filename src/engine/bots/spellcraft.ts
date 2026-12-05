@@ -7,13 +7,12 @@ import type {
 } from '../../content/kingdoms-call-data.ts';
 import { kcRng } from '../rng.ts';
 import { GUARDIAN_POWER_RANK, SKILL_LABELS } from '../army-tables.ts';
-import { featDiscovered } from '../sight/heroes-in-sight-features-discovered-and-army-size-bands.ts';
 import {
   BOT_HEX_DIRS,
   BOT_SEA_ALL,
   botBelief,
-  botConceded,
   botKnows,
+  botKnownFeaturesAndTheirPlaces,
   botKnowsOfGravesHere,
   botNeighbourProv,
   botRelationRaw,
@@ -26,7 +25,10 @@ import {
   botSkillsFor,
   botMapAsKnown,
   theCompaniesOfAHostAsTheRealmSeesThem,
+  botTheHolderAsItsMapShows,
+  botTheWealthItKnowsOf,
 } from './intel.ts';
+import { botConceded } from '../rules-on-plain-values/whether-a-realm-has-conceded.ts';
 import { BOT_SCHOOLS } from './schools.ts';
 import {
   THE_WEIGHTS_OF_THE_SEAT_IN_PLAY,
@@ -46,13 +48,13 @@ import {
   botHasMetPlayers,
   botIsTeach,
   botNearbyThreat,
-  botPracticeSkill,
   botRaiseTargets,
   botRoleTrainSkill,
   botRumourFor,
   botCastLimit,
   botSkillsUnknown,
 } from './strategy.ts';
+import { botPracticeSkill } from '../orders/the-skill-a-computer-realms-hero-practises-next-and-whether-drilling-his-troops-helps.ts';
 import { theNameOfTheSpell } from './the-name-of-a-spell-by-its-slug.ts';
 import { THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY } from './the-bots-valuation-of-each-alignment-ability-keyed-by-the-ability.ts';
 import { asItsGuardReadsIt } from '../rules-on-plain-values/a-guarded-value-read-as-it-is-and-a-skill-held-above-nothing.ts';
@@ -215,10 +217,15 @@ export function botCastPlan(
     const N = botNeighbourProv(G, prov, i);
     if (N && botScouted(G, pi, N.id)) near.push(N);
   }
-  // a nearby rival's holding stays on the saved game: the view gives a holder beside only its own hero from memory
-  // (B-17cb)
-  const enemyProvs = near.filter((N) => N.owner != null && enemyRel(N.owner) && N.terrain !== 'sea');
-  // a rival host's strength as the realm's report shows it, which botEnemyDefence asks (B-17bu)
+  // a nearby rival's holding as its map shows the holder, seen now or as last seen (B-17cb); its true land stays on the
+  // saved game, as the view gives it as an illusion shows it (P1-23i)
+  const holderOf = (N: Province) => botTheHolderAsItsMapShows(G, pi, N);
+  const enemyProvs = near.filter((N) => {
+    const holder = holderOf(N);
+    return holder != null && enemyRel(holder) && N.terrain !== 'sea';
+  });
+  // a rival host's strength as the realm's report shows it, which botEnemyDefence asks (B-17bu); it asks the holder only
+  // of a province in sight, where the view and the saved game agree on it (as botTargetDefence does)
   const armiesIn = (N: Province) => botEnemyDefence(G, N, N.owner, pi); // judged on what this realm can see
   // B-17i2 (R-043): a rival hero's skills as this realm's spies last told them, else the assumed profile
   const skillTotal = (e: Character) =>
@@ -270,9 +277,10 @@ export function botCastPlan(
   }
   const plagueT = withArmies[0];
   if (plagueT) push('necromancy', theNameOfTheSpell('plague'), plagueT.id, 'Cast Plague on ' + plagueT.name);
-  // the live tax, where the province is beside only a hero of its own: B-17cb reads it as last seen
-  const rich = [...enemyProvs].sort((a, b) => (b.tax || 0) - (a.tax || 0))[0];
-  if (rich && (rich.tax || 0) >= theCasts.theTaxFromWhichAnEnemyProvinceIsWorthAnEarthquake)
+  // its wealth as the realm's picture of it holds it, seen now or as last seen (B-17cb)
+  const wealthOf = (N: Province) => botTheWealthItKnowsOf(G, pi, N);
+  const rich = [...enemyProvs].sort((a, b) => wealthOf(b) - wealthOf(a))[0];
+  if (rich && wealthOf(rich) >= theCasts.theTaxFromWhichAnEnemyProvinceIsWorthAnEarthquake)
     push('elemental', theNameOfTheSpell('earthquake'), rich.id, 'Cast Earthquake on ' + rich.name);
   // ── CHARM: a wandering hero here is a free hire; a lone enemy hero can be turned for the turn ──
   const wanderer = charsIn(prov).find(
@@ -960,7 +968,8 @@ export function botCanBeatGuardian(
 export function botBeatableLair(G: GameState, c: Character) {
   return botBeatableLairIn(G, c, G.world.provinces[c.location]);
 }
-// only lairs this realm has DISCOVERED are candidates, and they are ranked by the guardian's danger
+// only lairs on this realm's map are candidates (those it discovered and those its exploring revealed, as its view
+// lists them: B-17cd; where no turn kept the world, those it discovered), and they are ranked by the guardian's danger
 // rather than by the hoard inside — the size of a hoard is not something a player knows before
 // opening the chest, and bots were sorting the world's treasure by value. The index returned is
 // still the index into prov.features, which is what the Search order expects.
@@ -970,11 +979,12 @@ export function botBeatableLairIn(G: GameState, c: Character, prov: Province | n
   );
   if (!prov || !features) return -1;
   const pi = asItsGuardReadsIt(c)?.player ?? null;
+  const onItsMap = pi != null ? new Set(botKnownFeaturesAndTheirPlaces(G, pi, prov).map((k) => k.li)) : null;
   let bestIdx = -1,
     bestRating = -1;
   features.forEach((f, idx) => {
     if (!f || f.cleared || f.ritualSite) return;
-    if (pi != null && !featDiscovered(f, pi)) return; // not on this realm's map
+    if (onItsMap && !onItsMap.has(idx)) return; // not on this realm's map
     if (!botCanBeatGuardian(c, f.monster, G, pi, f)) return; // no rumour yet in the band the weight asks
     const POWER_RANK: Readonly<Partial<Record<string, number>>> = { ...GUARDIAN_POWER_RANK };
     const rating = POWER_RANK[f.monster?.power ?? ''] ?? 0; // the guardian's power band IS public once discovered

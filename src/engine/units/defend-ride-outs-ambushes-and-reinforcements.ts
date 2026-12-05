@@ -3,7 +3,7 @@ import { KC_THE_CHANCE_A_LONE_DEFENDERS_AMBUSH_LANDS } from '../../content/kingd
 import { THE_HERO_ORDERS } from '../../content/the-hero-orders-their-keys-the-names-the-turn-reads-them-by-and-their-tiers.ts';
 import { _escapesTheEnd, _garrethEscapeLine } from '../names.ts';
 import { d100, rng } from '../dice-and-army-names.ts';
-import { markProvinceCombat } from '../bots/intel.ts';
+import { markProvinceCombat } from '../world/the-mark-a-personal-combat-leaves-on-its-province-this-turn.ts';
 import { getNeighborsP } from '../world/map-helpers.ts';
 import { theNameOfAPlayersRealm } from '../turn/log-line-helpers.ts';
 import {

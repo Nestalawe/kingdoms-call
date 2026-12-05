@@ -7,7 +7,10 @@
 // Level 1 (unit): the function called on plain values; no page runs (the page cases, in tests/page/, show each page
 // drawing the default grey from it).
 import { expect, test } from 'vitest';
-import { REALM_COLOURS, REALM_COLOUR_FALLBACK } from '../../src/engine/bots/intel.ts';
+import {
+  REALM_COLOURS,
+  REALM_COLOUR_FALLBACK,
+} from '../../src/engine/world/the-worlds-making/s09-each-home-tailored-and-its-king-and-heroes-made.ts';
 import { aColourOfSixHexDigitsOrNone } from '../../src/engine/rules-on-plain-values/a-forces-row-on-a-page-its-kind-and-its-colour-of-six-hex-digits.ts';
 
 test('a colour of six hex digits is kept as it is', () => {

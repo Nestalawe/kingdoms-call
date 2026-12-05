@@ -4,7 +4,6 @@ import { THE_STATES_TWO_REALMS_STAND_IN } from '../../content/the-relations-betw
 import { THE_HERO_ORDERS } from '../../content/the-hero-orders-their-keys-the-names-the-turn-reads-them-by-and-their-tiers.ts';
 import { GUARDIAN_POWER_RANK, SKILL_LABELS, STEAL_TIER_PEN } from '../army-tables.ts';
 import { GRAND_HEIST_RICH_TAX } from '../items/tiers-and-hoards.ts';
-import { featDiscovered } from '../sight/heroes-in-sight-features-discovered-and-army-size-bands.ts';
 import {
   BOT_DEF_BONUS,
   BOT_SEA_ALL,
@@ -12,12 +11,14 @@ import {
   botBattleForce,
   botTheMapShowsTheCapitalOf,
   botTheHolderAsItsMapShows,
+  botTheCompaniesGarrisonedAsItsViewListsThem,
   botTheWealthItKnowsOf,
   botBelief,
   botBelievedOwner,
   botEffForce,
   botForceStrength,
   botKnows,
+  botKnownFeatures,
   botKnowsGraves,
   botMapAsKnown,
   botMarginFor,
@@ -66,12 +67,12 @@ import {
   botPassable,
   botPathDirs,
   botPathLen,
-  botPracticeSkill,
   botRecruitOrder,
   botRoles,
   botCastLimit,
   botSkillsUnknown,
 } from './strategy.ts';
+import { botPracticeSkill } from '../orders/the-skill-a-computer-realms-hero-practises-next-and-whether-drilling-his-troops-helps.ts';
 import { BOT_SCHOOLS } from './schools.ts';
 import {
   botAllyNear,
@@ -225,6 +226,19 @@ function theSkillOfTheRole(role: string): string | undefined {
 /** The roles a hero may hold, in the order the court is filled. */
 type ASpecialistsRole = 'slayer' | 'scout' | 'scholar' | 'spy' | 'thief' | 'mage';
 // SPECIALIST ASSIGNMENT — cached per turn. `excluded` = ids already claimed (companions).
+/** B-17cd (R-043): how many guarded lairs, not yet cleared, realm `pi`'s map shows on land it knows: those it
+ *  discovered and those its exploring revealed, as its view lists them (botKnownFeatures). The court wants a second
+ *  slayer once there are enough of them. Where no turn kept the world, those it discovered. */
+export function botTheLairsItsMapShows(G: GameState, pi: number): number {
+  return theProvincesOf(G).reduce(
+    (n, x) =>
+      n +
+      (x && x.terrain !== 'sea' && botKnows(G, pi, x.id)
+        ? botKnownFeatures(G, pi, x).filter((f) => !f.cleared && !f.ritualSite && f.monster).length
+        : 0),
+    0,
+  );
+}
 export function botSpecialistRoles(
   G: GameState,
   pi: number,
@@ -258,15 +272,7 @@ export function botSpecialistRoles(
   const unmapped = theProvincesOf(G).filter(
     (x) => itHolds(G, pi, x) && x.terrain !== 'sea' && (Number(x.exploredBy?.[pi]) || 0) < 100,
   ).length;
-  const lairs = theProvincesOf(G).reduce(
-    (n, x) =>
-      n +
-      (x && x.terrain !== 'sea' && botKnows(G, pi, x.id)
-        ? theFeaturesWithGapsOf(x).filter((f) => f && !f.cleared && !f.ritualSite && f.monster && featDiscovered(f, pi))
-            .length
-        : 0),
-    0,
-  );
+  const lairs = botTheLairsItsMapShows(G, pi);
   const titles = botTargetTitles(G, pi); // review II A6: a chased title buys a second specialist
   // of the role whose work earns the title's deeds (its row's), as many more as the bots' weights of a title say
   const theMoreAChasedTitleWants = theWeightsOfThisKindARealmOfThisAlignmentReadsInTheSeatInPlay(
@@ -834,12 +840,13 @@ export function botStealTarget(G: GameState, pi: number, c: Character, maxD: num
   }
   for (const X of theProvincesOf(G)) {
     if (!X || X.terrain === 'sea' || !botSees(G, pi, X.id)) continue;
-    // in sight, so the view would agree: the holder and garrison are not moved yet (B-17cb's pass over other realms' land)
-    if (!hostile(X.owner) || !(asItsGuardReadsIt(X.garrisonArmies) ?? []).length) continue;
+    // in sight: its holder as its map shows it, and its garrison as its view lists the companies (B-17cb, R-043)
+    const garrisoned = botTheCompaniesGarrisonedAsItsViewListsThem(G, pi, X);
+    if (!hostile(botTheHolderAsItsMapShows(G, pi, X)) || !garrisoned) continue;
     const d = X.id === from.id ? 0 : botPathLenAny(G, pi, from, X.id, maxD);
     if (d == null) continue;
     const sc =
-      Math.min(theTheft.theMostGarrisonsThatAddToAThievesTarget, (asItsGuardReadsIt(X.garrisonArmies) ?? []).length) -
+      Math.min(theTheft.theMostGarrisonsThatAddToAThievesTarget, garrisoned) -
       d * theTheft.whatEachStepAwayTakesOffAThievesTarget;
     if (!best || sc > best.sc) best = { kind: 'garrison', provId: X.id, d, sc, X };
   }
@@ -1070,8 +1077,8 @@ export function botRoleWork(
               N &&
               N.terrain !== 'sea' &&
               (Number(N.exploredBy?.[pi]) || 0) < 100 &&
-              // its own land from its view (B-17bp); land no realm holds, beside him and in sight, not moved yet (B-17cb's pass)
-              (N.owner == null || itHolds(G, pi, N)),
+              // its own land from its view (B-17bp); land no realm holds as its map shows it (B-17cb)
+              (botTheHolderAsItsMapShows(G, pi, N) === null || itHolds(G, pi, N)),
           )
           .sort((a, b) => (Number(a?.exploredBy?.[pi]) || 0) - (Number(b?.exploredBy?.[pi]) || 0))[0];
         if (X) {

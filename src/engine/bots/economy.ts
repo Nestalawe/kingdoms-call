@@ -1,10 +1,9 @@
 import { THE_HERO_ORDERS } from '../../content/the-hero-orders-their-keys-the-names-the-turn-reads-them-by-and-their-tiers.ts';
-import { KC_UNIT_CLASS, SPELL_DEFS_P } from '../../content/kingdoms-call-data.ts';
+import { SPELL_DEFS_P } from '../../content/kingdoms-call-data.ts';
 import { SKILL_LABELS } from '../army-tables.ts';
 import { theBaseChanceAPracticeAloneRaisesASkill } from '../rules-on-plain-values/the-chance-a-practice-alone-raises-a-skill-and-the-price-and-wage-a-druid-or-a-host-leader-cuts.ts';
 import { heroHireWage } from '../rules-on-plain-values/alignments-and-a-wandering-heros-hire-wage.ts';
 import { doARealmsDiscoveriesWaiveTheHiringBan } from '../rules/the-registry-of-discovery-effects.ts';
-import { UNIT_DRILL_BASE } from '../units/drill-and-spoils.ts';
 import { BOT_HEX_DIRS, BOT_SEA_ALL, botNeighbourProv } from './intel.ts';
 import { BOT_SPECIALIST_SKILLS } from './specialist-skills.ts';
 import {
@@ -16,10 +15,13 @@ import {
   botIsTeach,
   botLedger,
   botNearbyThreat,
-  botPracticeSkill,
   botRecruitOrder,
   botRoles,
 } from './strategy.ts';
+import {
+  botDrillUseful,
+  botPracticeSkill,
+} from '../orders/the-skill-a-computer-realms-hero-practises-next-and-whether-drilling-his-troops-helps.ts';
 import { BOT_SCHOOLS } from './schools.ts';
 import { botOrderLocs, botPickupOrder } from './missions.ts';
 import { botPracticeFallback } from './spellcraft.ts';
@@ -153,8 +155,9 @@ function theTallyOf(L: ABotRealmsLedger): TheBotLedgersTally {
 // botUpkeep counts it). So recruitment is gated on BOTH an upfront gold reserve AND an upkeep
 // cap (total wages kept ≤ 90% of the bot's tax income). This ties army size to economic base — a
 // bot recruits more only as it expands — and prevents a wage spiral that would bankrupt it.
-// The economy's helpers (BOT_NAVAL_TYPES, botRecruitableTypes, botUpkeep, botTaxIncome, botAtWar, botMaxEnemyStack and
-// the fleet helpers) and botPracticeSkill (Phase 3c) are in bots/strategy.ts.
+// The economy's helpers (BOT_NAVAL_TYPES, botRecruitableTypes, botUpkeep, botAtWar, botMaxEnemyStack and the fleet
+// helpers) are in bots/strategy.ts; the bare tax (botTaxIncome) and the next skill to practise (botPracticeSkill) are
+// the rules' (B-17ct).
 export function runBotEconomy(G: GameState, botIdxSet: ReadonlySet<number> | null | undefined) {
   if (!botIdxSet?.size || !asItsGuardReadsIt(G.world)) return;
   G.turnOrders = asItsGuardReadsIt(G.turnOrders) ?? {};
@@ -476,19 +479,6 @@ export const BOT_HYG_CRAFT = new Set(['sage', 'explorer', 'spy', 'thief']);
  *  as a product with it and `x >= undefined` read it). */
 export function theSoloChanceAt(l: number): number {
   return theBaseChanceAPracticeAloneRaisesASkill(l);
-}
-export function botDrillUseful(c: Character, S: string) {
-  if (S !== 'tactical' && S !== 'naval') return false;
-  const sea = new Set(asItsGuardReadsIt(KC_UNIT_CLASS)?.sea ?? []);
-  const drillBase: Readonly<Partial<Record<string, number>>> = UNIT_DRILL_BASE;
-  return theUnitsWithGapsOf(c).some(
-    (a) =>
-      a &&
-      !a._isSkeletal &&
-      !a._phantom &&
-      (drillBase[a.quality] ?? 0) > 0 &&
-      (S === 'naval' ? sea.has(a.type) : !sea.has(a.type)),
-  );
 }
 export function runBotOrderHygiene(G: GameState, botIdxSet: ReadonlySet<number>) {
   const tally = typeof window !== 'undefined' && window.__botHyg ? window.__botHyg : null;

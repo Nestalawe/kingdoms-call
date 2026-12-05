@@ -39,35 +39,17 @@ the question (for example "2026-11-20: (1)"). Then click **Commit changes**.
 Also open: the one point each ruling marked "(open question)" in [the rulings' index](rulings/README.md) leaves, in its
 "Open" line. For example, [R-082](rulings/R-082-run-them-down.md) leaves open whether +15% is the right figure.
 
-## 201. When a computer realm's king falls, does his heir act at once?
+## 203. How does a computer fleet judge whether a sea it can't see now is guarded, when it sails through?
 
-Found on 5 December 2026 (B-17cs, KD-586, #1019). *Unlocks:* B-17cs, then B-17ck.
+Found 6 December 2026 (#1020, KD-567). *Unlocks:* the rest of B-17cb, then B-17ck. A computer realm's fleet or flying
+column plans its way only through unheld seas with no guards; it reads those guards from the saved game, even out of
+sight.
 
-A player's first orders after a crowning name the heir and clear his mark. A computer realm sends no such orders, so
-its new king stays marked, and idle, for life.
+1. **As built:** no change in play; it knows what its report doesn't show.
+2. **Every unseen sea counts as guarded:** fleets keep to seas in sight, visited or held; far less sailing.
+3. **By the sea its map shows, now or as last seen:** open water has no guards, a sea with beasts has. Close to today.
 
-1. **Clear the mark for computer realms only, at the succession.** His 4 points stay unspent.
-2. **As 1, and the bots spend his 4 points.** A slightly stronger computer heir.
-3. **Clear it for every realm, as the row says.** Players lose the heir's naming.
+*Assessment:* (3): only what the map shows, and fleets keep sailing. *Example:* Esterhold's fleet sails through the
+Tern Reach, open water when last seen; under (2) it would not.
 
-*Assessment:* (1), the smallest change; players see none. *Example:* Ostmark's computer king falls in turn 9; today
-his heir never leaves the capital, under (1) he marches from turn 10.
-
-*Touches:* none.
-
-## 202. Do last turn's Clairvoyance target and a realm's own war of this turn leave the saved game?
-
-Found on 5 December 2026 (B-17cd, #1019). *Unlocks:* the rest of B-17cd's row, then B-17ck.
-
-B-17cd's row says both leave the save. #1019 makes the bots read both from their view instead.
-
-1. **The reads (as built).** Both come from the view; the save doesn't change.
-2. **The fields.** The realm's own war of this turn was never saved. Removing the Clairvoyance target would take the
-   watched hero out of the kept world the bots' view is drawn from, so they would lose him again, unless a new saved
-   record replaces it.
-
-*Assessment:* (1), the bots no longer read either from the save, and (2) changes the save for no change in play.
-*Example:* Brae's computer realm watched Lord Corvin last turn; either way it sees him this turn where its report
-draws him.
-
-*Touches:* R-043, R-155.
+*Touches:* R-043

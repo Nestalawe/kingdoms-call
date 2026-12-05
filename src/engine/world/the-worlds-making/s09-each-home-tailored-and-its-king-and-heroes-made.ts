@@ -57,7 +57,6 @@ import { FEATURE_POOLS_P, RITUAL_SITE_NAMES } from '../../items/tiers-and-hoards
 import { discoverFeat } from '../../sight/heroes-in-sight-features-discovered-and-army-size-bands.ts';
 import { neutralDefCount, rP } from '../../units/drill-and-spoils.ts';
 import { armyUnitName } from '../../dice-and-army-names.ts';
-import { REALM_COLOURS, REALM_COLOUR_FALLBACK } from '../../bots/intel.ts';
 import { getNeighborsP } from '../map-helpers.ts';
 import type { Army } from '../../../schemas/saved-game-state.ts';
 import {
@@ -67,6 +66,42 @@ import {
   type ARealmAsTheSetUpHandsIt,
   theOneMadeSure,
 } from './what-every-stage-shares-the-shapes-it-hands-on-and-its-two-checks.ts';
+
+// ══ REALM COLOURS — COLOUR-BLIND SAFE ════
+// (B-17ct: the world's making deals them, here; they were in src/engine/bots/intel.ts.)
+// The ten realm colours, and the one fallback for an eleventh seat. Chosen by search rather than by
+// eye: every pair was measured with CIEDE2000 under normal vision AND under simulated protanopia,
+// deuteranopia and tritanopia (Machado 2009, severity 1.0), and the set maximises the SMALLEST of
+// those distances.
+//
+// worst-case min pairwise ΔE2000 old palette 0.5 → this palette 11.9
+// normal 16.0 · protanopia 12.3 · deuteranopia 11.9 · tritanopia 12.5
+//
+// Three further constraints shape the set, and they are why it runs bright rather than sombre:
+// 1. Every colour stands ≥ ΔE 9 clear of all six terrain fills (TERRAIN_COLORS_P) in every vision
+// model. This is what rules out the heraldic dark reds, greens and golds a medieval map wants:
+// under red-green colour blindness a crimson banner collapses onto the desert and mountain
+// hexes, and a green one onto forest and jungle.
+// 2. Every colour has perceived luma ≥ 114, so the player portal's dark-tooltip lift
+// (_tintForDarkTooltip, threshold 110) never re-tints a realm colour — map, report and tooltip
+// always show a realm in exactly the same colour.
+// 3. No two realms sit within 3 luma of one another: lightness is the one channel every kind of
+// colour blindness keeps intact, so it is the fallback cue when hue fails.
+// Names are for the design notes only; nothing in the code reads them.
+// Rose · Straw · Chartreuse · Emerald · Aqua · Slate · Cornflower · Amethyst · Mauve · Fuchsia
+export const REALM_COLOURS: readonly string[] = [
+  '#fcb4c0',
+  '#d8d890',
+  '#b4f000',
+  '#0cb478',
+  '#48fcfc',
+  '#789090',
+  '#90c0fc',
+  '#9c78fc',
+  '#906090',
+  '#fc78c0',
+];
+export const REALM_COLOUR_FALLBACK = '#c8b48c'; // an 11th seat should never happen; parchment-tan if it does
 
 /** What the homes read: the realms as the setup hands them, the set-up's (S0's) map size, provinces' list, hex grid's
  *  neighbour offsets for even and odd rows and content tables, and the capitals (S1). */

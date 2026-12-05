@@ -12,7 +12,7 @@ import { ABILITIES_P, shuffleP } from '../../battle/fortune.ts';
 import { _escapesTheEnd, _garrethEscapeLine } from '../../names.ts';
 import { claimWandererName } from '../../heroes/fame-and-consecration.ts';
 import { d100, rng } from '../../dice-and-army-names.ts';
-import { markProvinceCombat } from '../../bots/intel.ts';
+import { markProvinceCombat } from '../../world/the-mark-a-personal-combat-leaves-on-its-province-this-turn.ts';
 import { perkTier, skillLevel } from '../../titles/perks.ts';
 import { applyPendingSynthPlan } from '../../discoveries.ts';
 import { doARealmsDiscoveriesWaiveTheHiringBan } from '../../rules/the-registry-of-discovery-effects.ts';

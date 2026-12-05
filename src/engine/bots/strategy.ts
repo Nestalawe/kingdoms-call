@@ -77,6 +77,7 @@ import {
 import type { Army, Character, GameState, Grave, Province, ProvinceFeature } from '../../schemas/saved-game-state.ts';
 import { aCopyMadeThroughJson } from '../rules-on-plain-values/a-copy-made-through-json-and-typed-as-its-original.ts';
 import { asItsGuardReadsIt } from '../rules-on-plain-values/a-guarded-value-read-as-it-is-and-a-skill-held-above-nothing.ts';
+import { botTaxIncome } from '../rules-on-plain-values/the-bare-tax-of-the-provinces-a-realm-holds.ts';
 import { aHerosRatingAgainstALairAsTheHuntingRumoursSaveIt } from '../rules-on-plain-values/a-heros-rating-against-a-lair-the-hunting-rumours-save-beside-the-odds-he-was-told.ts';
 
 const theGeneralship = THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.strategyGeneralship;
@@ -988,8 +989,8 @@ export function botHireOrder(G: GameState, pi: number, c: Character, L: ABotReal
 // ── The war pass's judgments (bots/war.ts): a province's defence, what is worth holding, the enemies in sight ──
 // Defending strength of an ENEMY PLAYER's province (Phase 4): the owner's characters standing there
 // (their armies) plus any standing garrison. An undefended enemy province reads 0 → walked in freely.
-// `viewerPi` is the realm doing the looking. Without sight of the province it gets the wealth-band
-// guess, never the true garrison.
+// `viewerPi` is the realm doing the looking. Without sight of the province it gets botGuessDefence: the garrison its
+// order forms list where it has visited the province (B-17cd), else the wealth-band guess.
 export function botEnemyDefence(
   G: GameState,
   prov: Province | null | undefined,
@@ -1337,18 +1338,6 @@ export function botUpkeep(G: GameState, pi: number) {
     if (asItsGuardReadsIt(c) && c.alive && c.player === pi && !c.isKing) w += c.pay || 0;
   }); // hero wages are real wages too
   return w;
-}
-// Its return type written for a typed caller (plan P1-10b36: what-a-spy-learns.ts' tax income of a king's home): every
-// path returns a number. The bare tax of the realm's provinces, as before T7 (KD-433): no rule of the turn's tax agrees
-// with it.
-export function botTaxIncome(G: GameState, pi: number): number {
-  let inc = 0;
-  // It stays on the saved game: a Spy's line asks it in the turn's middle, of a king's realm (what-a-spy-learns.ts).
-  // botLedger reads its own from its view (B-17bl).
-  (asItsGuardReadsIt(G.world.provinces) ?? []).forEach((p) => {
-    if (asItsGuardReadsIt(p) && p.owner === pi) inc += p.tax || 0;
-  });
-  return inc;
 }
 // ── ECONOMY helpers for the 2026-08 batch ────
 // is this bot AT WAR (any at-war relation with a realm not yet beaten)? At-war bots spend their treasury
@@ -1893,26 +1882,6 @@ export function botIsTeach(o: { readonly action?: string; readonly desc?: string
 // monster-strength gate like the guard gate, so it belongs with Phase 4 combat assessment) and
 // action-phase spells / battle magic (school knowledge, per-turn limits, fizzle, and summon-before-
 // battle timing that ties into Phase 4 — deferred to a dedicated spell pass).
-export function botPracticeSkill(c: Character) {
-  const sk: Readonly<Partial<Record<string, number>>> = asItsGuardReadsIt(c.skills) ?? {};
-  // Prefer the highest skill still below the drill cap (push a strength toward its level-5 perks).
-  let best = null,
-    bestLvl = -1;
-  for (const k of Object.keys(sk)) {
-    const v = Number(sk[k]) || 0;
-    if (v < 5 && v > bestLvl) {
-      best = k;
-      bestLvl = v;
-    }
-  }
-  if (best != null) return best;
-  // No trainable existing skill — train a core combat/command skill from scratch, if any is
-  // unmaxed.
-  for (const k of ['melee', 'tactical', 'march']) {
-    if ((Number(sk[k]) || 0) < 5) return k;
-  }
-  return null; // everything relevant already at the drill cap
-}
 // ══ BOT HERO ROLES (Sept 2026, Toby: "put heroes to use") ════
 // Before this every unarmed bot hero fell through seek-wanderer → companion → (at war) hunter/raider →
 // march-to-muster → idle practice, and the idle practice converged on the strongest skill in the room
