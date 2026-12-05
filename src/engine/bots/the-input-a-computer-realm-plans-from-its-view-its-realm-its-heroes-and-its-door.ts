@@ -11,10 +11,10 @@
 //   another's.
 // Each is read when asked, not when the input is made: the passes may replace the turn's orders, so an input made as
 // the plan begins gives what the bots would read at that moment.
-// One field more holds the saved game itself, for the reads still to fix. The passes take the inputs of the turn's
-// computer realms (B-17cg to B-17cj, the passes' parts); the helpers below them still take the saved game, so each
-// pass reads it through this field, in a line that names the rows whose helpers still ask for it (their helpers'
-// parts switch them). B-17ck deletes the field.
+// One field more holds the saved game itself, for the reads still to fix. The passes, and most helpers below them,
+// take a computer realm's input (B-17cg to B-17cj); a function that still reads the saved game, or hands it to a helper
+// not yet switched, reads it through this field, in a line that names the rows whose helpers it still hands it to.
+// B-17ck deletes the field.
 import type { PlayerView } from '../sight/what-each-realm-may-see-of-the-world.ts';
 import type { Character, GameState } from '../../schemas/saved-game-state.ts';
 import type { PhaseOrder } from '../../schemas/orders-a-realm-submits.ts';
@@ -51,7 +51,8 @@ export interface TheInputAComputerRealmPlansFrom {
   readonly theSavedGameForTheReadsStillToFix: GameState;
 }
 
-/** Realm `seat`'s input for planning `G`'s turn. Only the plan's entry point makes one (B-17ck makes that a check). */
+/** Realm `seat`'s input for planning `G`'s turn. Only the plan's entry point and the bots' diplomacy make one (B-17ck
+ *  makes that a check). */
 export function theInputAComputerRealmPlansFrom(G: GameState, seat: number): TheInputAComputerRealmPlansFrom {
   const isItsOwnLivingHero = (heroId: number) =>
     G.characters.some((c) => c.id === heroId && c.alive && c.player === seat);
