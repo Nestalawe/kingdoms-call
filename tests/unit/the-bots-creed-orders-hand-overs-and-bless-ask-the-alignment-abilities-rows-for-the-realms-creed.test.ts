@@ -14,6 +14,7 @@ import { botConsecrateOK, botRitePre, botSignaturePre } from '../../src/engine/b
 import { runBotOrderHygiene } from '../../src/engine/bots/economy.ts';
 import { botCastPlan } from '../../src/engine/bots/spellcraft.ts';
 import type { GameState } from '../../src/schemas/saved-game-state.ts';
+import { theInputsOfTheComputerRealms } from '../../src/engine/bots/the-input-a-computer-realm-plans-from-its-view-its-realm-its-heroes-and-its-door.ts';
 
 /** The seven creeds, in the ladder's order. */
 const CREEDS = ['Divine', 'Good', 'Druidic', 'Neutral', 'Pagan', 'Evil', 'Undead'] as const;
@@ -138,7 +139,7 @@ describe('runBotOrderHygiene: the risen dead follow a hand-over only to an Undea
     const thePagesTally: Partial<Record<string, number>> = {};
     vi.stubGlobal('window', { __botHyg: thePagesTally });
     try {
-      runBotOrderHygiene(G as unknown as GameState, new Set([0]));
+      runBotOrderHygiene(theInputsOfTheComputerRealms(G as unknown as GameState, new Set([0])));
     } finally {
       vi.unstubAllGlobals();
     }

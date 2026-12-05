@@ -175,7 +175,7 @@ export function botRealmsPlanTheTurnConcessionsMovementMusterEconomyActionsSprin
   theBotsRecordOpensForThePageThatAsks(G);
   // Phase 3 (pre) — item 2: any bot realm that has lost its last province concedes before it plans
   // a turn.
-  runBotConcessions(G, _botPlayerIdx, turnContext);
+  runBotConcessions(theInputs, turnContext);
   theBotsKeepWhatTheLoremastersBoardListedAtTheTurnsEnd(turnContext);
   runBotMovement(theInputs, {
     duelSim: (...a) => botHuntersDuelForecastFoughtOnCopiesOfBothHeroes(turnContext, ...a),
@@ -185,7 +185,7 @@ export function botRealmsPlanTheTurnConcessionsMovementMusterEconomyActionsSprin
   // sustainable reinforcements (and opportunistic hires). Must run AFTER movement so movers are
   // skipped.
   runBotPhaseOne(theInputs, 'muster'); // 2026-09-29: hosts in contact claim the chest first (and outmatched war-front hosts withdraw)
-  runBotEconomy(G, _botPlayerIdx);
+  runBotEconomy(theInputs);
   // Phase 3c — character actions: any bot character still idle (didn't move or recruit) trains,
   // heals, or explores instead of sitting on Defend. Must run AFTER movement + economy.
   runBotActions(theInputs);
@@ -193,7 +193,7 @@ export function botRealmsPlanTheTurnConcessionsMovementMusterEconomyActionsSprin
   runBotPhaseOne(theInputs, 'order');
   // Phase 3e — ORDER HYGIENE (2026-09-29): drop bot orders that cannot work (capped practice, casts past the limit,
   // dead hires, skeletons handed to the living) and refill those phases, training together where possible.
-  runBotOrderHygiene(G, _botPlayerIdx);
+  runBotOrderHygiene(theInputs);
 
   // Phase 5 — a dominant bot king Calls the Reckoning (adds itself to the calls processed below). Its allies are those
   // its realm knows (a war declared on it without warning this turn: not yet, B-17h2): where they differ from the

@@ -13,6 +13,7 @@ import { beforeAll, expect, test, vi } from 'vitest';
 import { aStagedTurnOnTheEnginesModules } from '../lib/a-staged-turn-on-the-engines-modules.ts';
 import type * as TheBotsEconomy from '../../src/engine/bots/economy.ts';
 import type * as TheBotsStrategy from '../../src/engine/bots/strategy.ts';
+import { theInputsOfTheComputerRealms } from '../../src/engine/bots/the-input-a-computer-realm-plans-from-its-view-its-realm-its-heroes-and-its-door.ts';
 
 const SEED = Number(process.env['KC_SEED']) >>> 0 || 1;
 
@@ -64,7 +65,7 @@ test('a bot that practises Psychic keeps both later Psychic casts', () => {
   const tally: Partial<Record<string, number>> = {};
   vi.stubGlobal('window', { __botHyg: tally });
   try {
-    economy.runBotOrderHygiene(G, new Set([1]));
+    economy.runBotOrderHygiene(theInputsOfTheComputerRealms(G, new Set([1])));
   } finally {
     vi.unstubAllGlobals();
   }

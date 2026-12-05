@@ -438,9 +438,11 @@ export const recordExperienceRolls = (engine: TheEngineOnItsModules) => {
 export const asTheBotsPlan = (engine: TheEngineOnItsModules) => {
   const lastPass = engine.runBotOrderHygiene;
   return <T>(writes: Record<number, Order[]> | undefined, body: () => T): T => {
-    const theLastPass = engine.standInForTheBotsLastPass().mockImplementation((G, botIdxSet) => {
-      lastPass(G, botIdxSet);
-      if (writes)
+    const theLastPass = engine.standInForTheBotsLastPass().mockImplementation((theInputs) => {
+      lastPass(theInputs);
+      // the world the bots planned on: the one each input carries (B-17cj)
+      const G = theInputs.values().next().value?.theSavedGameForTheReadsStillToFix;
+      if (G && writes)
         Object.keys(writes).forEach((id) => {
           G.turnOrders[id] = JSON.parse(JSON.stringify(writes[Number(id)])) as (typeof G.turnOrders)[string];
         });

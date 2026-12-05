@@ -108,6 +108,7 @@ import { asItsGuardReadsIt } from '../rules-on-plain-values/a-guarded-value-read
 import type { TurnContext } from '../turn/context.ts';
 import type { PhaseOrder } from '../../schemas/orders-a-realm-submits.ts';
 import type { Army, Character, GameState, Item, Province, ProvinceFeature } from '../../schemas/saved-game-state.ts';
+import type { TheInputsOfTheComputerRealmsBySeat } from './the-input-a-computer-realm-plans-from-its-view-its-realm-its-heroes-and-its-door.ts';
 import type { ABotRealmsLedger, ABotRealmsRoles, ABotRealmsSpending } from './intel.ts';
 import { aPaddingOrder } from './the-bots-record-of-their-choices-per-realm-per-turn-kept-outside-the-save.ts';
 import {
@@ -686,6 +687,7 @@ export function botRitePre(
 }
 // RESEARCH CHOICE (R1): a bot keeps the discovery whose category / wording fits its situation — war-craft
 // while at war, statecraft and wealth while expanding, espionage once other crowns are met. Public fields only.
+// The turn calls it with the saved game, beside the plan, not through it: B-17cj's helpers' part gives it the input.
 export function botResearchPick(G: GameState, pi: number, options: Iterable<string>) {
   const war = botAtWar(G, pi),
     met = botHasMetPlayers(G, pi);
@@ -2006,11 +2008,13 @@ export function botOrphanHostOrders(G: GameState, pi: number, c: Character, pre:
 // (realmExemptFromOrders) and it no longer counts toward the last-realm-standing victory test.
 // MUST run before the bot movement/economy/action passes so a conceding realm never writes orders.
 export function runBotConcessions(
-  G: GameState | null | undefined,
-  botIdxSet: ReadonlySet<number> | null | undefined,
+  theInputs: TheInputsOfTheComputerRealmsBySeat,
   turnContext: TurnContext | null | undefined,
 ) {
-  if (!botIdxSet?.size || !G || !asItsGuardReadsIt(G.world)) return;
+  // the saved game, for the reads still to fix: this pass's own and its file's helpers' (B-17cj)
+  const G = theInputs.values().next().value?.theSavedGameForTheReadsStillToFix;
+  const botIdxSet = new Set(theInputs.keys());
+  if (!botIdxSet.size || !G || !asItsGuardReadsIt(G.world)) return;
   if (!(asItsGuardReadsIt(G.world.provinces) ?? []).length) return; // world not built — never concede on a blank state
   if ((G.turn || 0) < 1) return;
   eachBotRealmPlansInItsSeat(botIdxSet, (pi) => {

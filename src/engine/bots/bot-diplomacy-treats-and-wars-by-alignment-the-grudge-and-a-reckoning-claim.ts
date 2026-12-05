@@ -38,6 +38,7 @@ export function botDiplomacyTreatsAndWarsByAlignmentTheGrudgeAndAReckoningClaim(
     readonly turnLog?: TurnContext['turnLog'] | undefined;
   },
 ) {
+  // the turn calls it with its context, not through the plan: B-17cj's helpers' part gives it the inputs
   const { G, diploDeclarations, _botPlayerIdx, _botEncounteredAtStart } = turnContext;
   // the realms and the characters, where the code tests each list for a gap
   const players: readonly (GameState['players'][number] | null | undefined)[] = asItsGuardReadsIt(G.players) ?? [];
@@ -212,6 +213,7 @@ export function botDiplomacyTreatsAndWarsByAlignmentTheGrudgeAndAReckoningClaim(
 export function theBotsRememberEachHumanRealmsWarOnThemOnceTheyHaveDeclared(
   turnContext: Pick<TurnContext, 'G' | 'diploDeclarations' | '_botPlayerIdx'>,
 ) {
+  // the turn calls it with its context, not through the plan: B-17cj's helpers' part gives it the inputs
   const { G, diploDeclarations, _botPlayerIdx } = turnContext;
   const players: readonly (GameState['players'][number] | null | undefined)[] = asItsGuardReadsIt(G.players) ?? [];
   if (safeStartLocked(G, G.turn)) return; // SAFE START: no war is declared before Turn SAFE_START_TURN

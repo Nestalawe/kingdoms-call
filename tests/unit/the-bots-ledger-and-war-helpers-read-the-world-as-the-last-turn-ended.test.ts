@@ -18,6 +18,7 @@ import { keepTheWorldTheComputerRealmsPlanFrom } from '../../src/engine/bots/the
 import { playerView } from '../../src/engine/sight/what-each-realm-may-see-of-the-world.ts';
 import { upgradeGameState } from '../../src/engine/saves/upgrade-a-saved-game-and-check-it.ts';
 import { THE_STATES_TWO_REALMS_STAND_IN } from '../../src/content/the-relations-between-two-realms-the-three-states-a-pair-stands-in-and-the-treat-declaration.ts';
+import { theInputsOfTheComputerRealms } from '../../src/engine/bots/the-input-a-computer-realm-plans-from-its-view-its-realm-its-heroes-and-its-door.ts';
 
 const SEED = Number(process.env['KC_SEED']) >>> 0 || 1;
 
@@ -110,7 +111,7 @@ describe("a computer realm's ledger and war helpers read the world as the last t
     const G = keptThen(b);
     // after the last turn ended: the middle province, where its two heroes stand, lost
     b.own(b.X, null);
-    runBotEconomy(G, new Set([0]));
+    runBotEconomy(theInputsOfTheComputerRealms(G, new Set([0])));
     expect(botLedger(G, 0).diag?.holdersInRecruit, 'counted').toBe(2);
     const theirOrders = G.characters
       .filter((c) => c.player === 0 && c.location === b.X.id)
@@ -198,7 +199,7 @@ describe("a computer realm's ledger and war helpers read the world as the last t
     });
     // after the last turn ended: the province where he trains lost
     b.own(G.world.provinces[where.id] ?? where, null);
-    runBotEconomy(G, new Set([0]));
+    runBotEconomy(theInputsOfTheComputerRealms(G, new Set([0])));
     expect(JSON.stringify(G.turnOrders[trainee.id]), 'a muster').toContain('(for the host)');
   });
 
@@ -229,7 +230,7 @@ describe("a computer realm's ledger and war helpers read the world as the last t
     Object.assign(G.turnOrders, { [general]: [hold, march, null, null, null] });
     // after the last turn ended: the province he marches from lost
     b.own(G.world.provinces[b.X.id] ?? b.X, null);
-    runBotEconomy(G, new Set([0]));
+    runBotEconomy(theInputsOfTheComputerRealms(G, new Set([0])));
     expect(JSON.stringify(G.turnOrders[general]?.[0]), 'a muster before he marches').toContain('"action":"recruit"');
   });
 });

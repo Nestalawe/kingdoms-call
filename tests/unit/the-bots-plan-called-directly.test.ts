@@ -355,8 +355,11 @@ const THE_ENGINES_FUNCTIONS_CALLED_BY_NAME = {
 const fn = (name: keyof typeof THE_ENGINES_FUNCTIONS_CALLED_BY_NAME) =>
   THE_ENGINES_FUNCTIONS_CALLED_BY_NAME[name] as unknown as Fn;
 /** The inputs a pass is handed (B-17cg), built as the plan builds them, for a world this file stages loosely. */
-const theInputsOf = (G: unknown, bots: Iterable<number> | null | undefined) =>
-  theInputsOfTheComputerRealms(G as Parameters<typeof theInputsOfTheComputerRealms>[0], bots);
+const theInputsOf = (G: unknown, bots: unknown) =>
+  theInputsOfTheComputerRealms(
+    G as Parameters<typeof theInputsOfTheComputerRealms>[0],
+    bots as Parameters<typeof theInputsOfTheComputerRealms>[1],
+  );
 const json = (v: unknown): unknown => JSON.parse(JSON.stringify(v ?? null));
 const plan = (tc: unknown): unknown =>
   (theBotsPlan.botRealmsPlanTheTurnConcessionsMovementMusterEconomyActionsSpringOrdersHygieneAndTheReckoning as Fn)(tc);
@@ -3884,7 +3887,7 @@ describe('The missions on what no matrix game hands them (P1-10b45)', () => {
     const bots = new Set([0]);
     const G = (more: Record<string, unknown>) => aWorld({ players: [{ name: 'Fen' }, {}], ...more });
     const conceded = (g: Raw) => {
-      fn('runBotConcessions')(g, bots, null);
+      fn('runBotConcessions')(theInputsOf(g, bots), null);
       return g['players'];
     };
     expect(
@@ -4510,7 +4513,7 @@ describe('The economy and the order hygiene on what no matrix game hands them (P
     const thePagesHook: Raw = { __botHyg: {} };
     vi.stubGlobal('window', thePagesHook);
     try {
-      fn('runBotOrderHygiene')(G, new Set([0]));
+      fn('runBotOrderHygiene')(theInputsOf(G, new Set([0])));
       return [G.turnOrders, thePagesHook['__botHyg']];
     } finally {
       vi.unstubAllGlobals();
@@ -4605,7 +4608,7 @@ describe('The economy and the order hygiene on what no matrix game hands them (P
     const run = (G: Record<string, unknown>, bots: unknown, diag?: unknown[]) => {
       if (diag) vi.stubGlobal('window', { __botDiag: diag });
       try {
-        fn('runBotEconomy')(G, bots);
+        fn('runBotEconomy')(theInputsOf(G, bots));
         return [G['turnOrders'] ?? 'none', diag ? diag.length : 'no hook'];
       } finally {
         vi.unstubAllGlobals();
@@ -4716,7 +4719,7 @@ describe("The bots' other passes read the hero orders' rows (B-06at)", () => {
       turnOrders: { 1: [...plan] },
       world: { provinces: aRow([0, 1, 2].map((i) => (lands.includes(i) ? { garrisonArmies: garrison(4) } : {}))) },
     });
-    fn('runBotEconomy')(G, new Set([0]));
+    fn('runBotEconomy')(theInputsOf(G, new Set([0])));
     return asWords((G['turnOrders'] as Record<number, unknown>)[1]);
   };
   test.for([
@@ -6337,7 +6340,7 @@ describe('A Divine or Undead bot with Diplomatic Protocols hires across the ban,
       const G = aRealm(alignment, discoveries, [aHero()], theWanderers, 0);
       (G['players'] as Raw[])[0] = { ...(G['players'] as Raw[])[0], gold: 5 };
       G['turnOrders'] = { 1: [{ action: 'hire', target: '5', extra: '', desc: 'Hire Orla' }, null, null, null, null] };
-      fn('runBotOrderHygiene')(G, new Set([0]));
+      fn('runBotOrderHygiene')(theInputsOf(G, new Set([0])));
       return asWords((G['turnOrders'] as Record<number, unknown>)[1])[0];
     };
     expect(theFourRealms(theHireKept).map((w) => w?.split('|')[0])).toEqual(['practice', 'hire', 'practice', 'hire']);

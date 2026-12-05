@@ -25,6 +25,7 @@ import { theBotsKeepTheRelationsAsTheTurnBegan } from '../../src/engine/bots/int
 import { THE_STATES_TWO_REALMS_STAND_IN } from '../../src/content/the-relations-between-two-realms-the-three-states-a-pair-stands-in-and-the-treat-declaration.ts';
 import { THE_TREAT_DECLARATION } from '../../src/content/the-relations-between-two-realms-the-three-states-a-pair-stands-in-and-the-treat-declaration.ts';
 import { THE_DIPLOMACY_LADDER } from '../../src/content/the-diplomacy-ladder-a-mutual-treats-step-a-wars-step-the-overtures-kind-and-the-small-games-alliance-limit.ts';
+import { theInputsOfTheComputerRealms } from '../../src/engine/bots/the-input-a-computer-realm-plans-from-its-view-its-realm-its-heroes-and-its-door.ts';
 
 const SEED = Number(process.env['KC_SEED']) >>> 0 || 1;
 const WAR = THE_DIPLOMACY_LADDER.aWarIsDeclaredAs;
@@ -187,7 +188,7 @@ describe("the bots' diplomacy, concession and Reckoning's call read the world as
       .forEach((p) => {
         b.own(p, null);
       });
-    runBotConcessions(G, new Set([0]), null);
+    runBotConcessions(theInputsOfTheComputerRealms(G, new Set([0])), null);
     expect(realm(0)['conceded'] ?? false).toBe(false);
   });
 

@@ -28,6 +28,7 @@ import {
   pickBotAlignmentBalanced,
 } from '../../src/engine/bots/setup.ts';
 import type { GameState } from '../../src/schemas/saved-game-state.ts';
+import { theInputsOfTheComputerRealms } from '../../src/engine/bots/the-input-a-computer-realm-plans-from-its-view-its-realm-its-heroes-and-its-door.ts';
 
 /** The ladder's list of the alignments as the set-up reads it: the ladder's own, unless a case stands one in. */
 const theStandIn = vi.hoisted(() => ({ list: null as string[] | null, reads: 0 }));
@@ -145,7 +146,7 @@ describe("runBotOrderHygiene: a realm of none's hire is met at a Neutral realm's
     const thePagesTally: Partial<Record<string, number>> = {};
     vi.stubGlobal('window', { __botHyg: thePagesTally });
     try {
-      runBotOrderHygiene(G as unknown as GameState, new Set([0]));
+      runBotOrderHygiene(theInputsOfTheComputerRealms(G as unknown as GameState, new Set([0])));
     } finally {
       vi.unstubAllGlobals();
     }

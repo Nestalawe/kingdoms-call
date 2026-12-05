@@ -29,6 +29,7 @@ import { theNameOfTheSpell } from './the-name-of-a-spell-by-its-slug.ts';
 import { asItsGuardReadsIt } from '../rules-on-plain-values/a-guarded-value-read-as-it-is-and-a-skill-held-above-nothing.ts';
 import type { PhaseOrder } from '../../schemas/orders-a-realm-submits.ts';
 import type { Army, Character, GameState, Province } from '../../schemas/saved-game-state.ts';
+import type { TheInputsOfTheComputerRealmsBySeat } from './the-input-a-computer-realm-plans-from-its-view-its-realm-its-heroes-and-its-door.ts';
 import type { ABotRealmsLedger, TheBotLedgersTally } from './intel.ts';
 import { whetherTheRealmHoldsTheProvinceAsItsViewShows } from './the-world-a-computer-realm-plans-from-kept-as-the-last-turn-ended.ts';
 import { theAlignmentARealmReadsAs } from '../rules-on-plain-values/the-alignment-a-realm-reads-as-its-own-or-the-one-a-realm-of-none-reads-as.ts';
@@ -158,8 +159,12 @@ function theTallyOf(L: ABotRealmsLedger): TheBotLedgersTally {
 // The economy's helpers (BOT_NAVAL_TYPES, botRecruitableTypes, botUpkeep, botAtWar, botMaxEnemyStack and the fleet
 // helpers) are in bots/strategy.ts; the bare tax (botTaxIncome) and the next skill to practise (botPracticeSkill) are
 // the rules' (B-17ct).
-export function runBotEconomy(G: GameState, botIdxSet: ReadonlySet<number> | null | undefined) {
-  if (!botIdxSet?.size || !asItsGuardReadsIt(G.world)) return;
+export function runBotEconomy(theInputs: TheInputsOfTheComputerRealmsBySeat) {
+  // the saved game, for the reads still to fix: this pass's own and its file's helpers' and the shared rules' and
+  // records' (B-17cj), strategy's and intel's (B-17cg), spellcraft's (B-17ci)
+  const G = theInputs.values().next().value?.theSavedGameForTheReadsStillToFix;
+  const botIdxSet = new Set(theInputs.keys());
+  if (!G || !botIdxSet.size || !asItsGuardReadsIt(G.world)) return;
   G.turnOrders = asItsGuardReadsIt(G.turnOrders) ?? {};
   eachBotRealmPlansInItsSeat(botIdxSet, (pi) => {
     const player = G.players[pi];
@@ -480,7 +485,12 @@ export const BOT_HYG_CRAFT = new Set(['sage', 'explorer', 'spy', 'thief']);
 export function theSoloChanceAt(l: number): number {
   return theBaseChanceAPracticeAloneRaisesASkill(l);
 }
-export function runBotOrderHygiene(G: GameState, botIdxSet: ReadonlySet<number>) {
+export function runBotOrderHygiene(theInputs: TheInputsOfTheComputerRealmsBySeat) {
+  // the saved game, for the reads still to fix: this pass's own and its file's helpers' and the shared rules' and
+  // records' (B-17cj), strategy's (B-17cg)
+  const G = theInputs.values().next().value?.theSavedGameForTheReadsStillToFix;
+  const botIdxSet = new Set(theInputs.keys());
+  if (!G) return; // no computer realm: nothing to check
   const tally = typeof window !== 'undefined' && window.__botHyg ? window.__botHyg : null;
   eachBotRealmPlansInItsSeat(botIdxSet, (pi) => {
     // each outcome counted in the realm's record of the turn, and in the page's tally

@@ -63,7 +63,7 @@ const THE_PASSES: readonly [string, (G: GameState, realms: ReadonlySet<number>) 
   [
     'the economy',
     (G, realms) => {
-      runBotEconomy(G, realms);
+      runBotEconomy(theInputsOfTheComputerRealms(G, realms));
     },
   ],
   [
