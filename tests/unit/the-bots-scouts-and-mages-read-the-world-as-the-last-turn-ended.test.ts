@@ -8,7 +8,7 @@
 // only as its Diplomacy card shows it (none for a realm it never met). From B-17cb, a thief's mark, a grand heist and a
 // spy's sabotage weigh a rival's capital by the crown the realm's map shows, now or as last seen, and a roamer a
 // remembered province's wealth as last seen (a host's march and a distant strike too), and a necromancer walks to graves only on land its map shows unheld; a thief robs a garrison in sight by
-// the holder its map shows and the companies its view lists. Each
+// the holder its map shows and the companies its view lists, and a master scout charts land its map shows unheld. Each
 // case keeps
 // the world as the turn does, then changes who holds the land in the world as it stands, and asks again: an answer
 // that follows the change is a read still on the saved game.
@@ -697,6 +697,31 @@ describe("a roamer's and a thief's choices read only what the realm's view shows
         garrisoned.owner = null; // after the last turn ended: lost by the rival to no realm
       }),
       'the holder its map shows',
+    ).toBe(true);
+  });
+
+  test('a master scout charts the unmapped province beside him that its map shows unheld (B-17cb)', () => {
+    const b = aBotBoard(SEED);
+    b.G.turn = 12;
+    const open = b.must(b.ring1[0], 'a province beside the middle');
+    b.ring1.forEach((p) => {
+      b.own(p, 1); // the rest of the ring a rival's
+    });
+    b.X['exploredBy'] = { 0: 100 }; // the middle mapped
+    open['exploredBy'] = {};
+    b.own(b.X, 0);
+    b.own(open, null);
+    const him = b.hero({ player: 0, at: b.X, skills: { explorer: 7, march: 1 } });
+    const G = keptThen(b);
+    b.own(b.must(G.world.provinces[open.id], 'the province beside'), 1); // taken by the rival after the last turn ended
+    const hero = b.must(
+      G.characters.find((c) => c.id === him.id),
+      'the scout',
+    );
+    const orders = botRoleWork(G, 0, hero, [], 'scout', null) ?? [];
+    expect(
+      orders.some((o) => o?.action === 'chart_unknown' && o.target === String(open.id)),
+      'he charts the province its map shows unheld',
     ).toBe(true);
   });
 });

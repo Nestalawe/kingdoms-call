@@ -1077,8 +1077,8 @@ export function botRoleWork(
               N &&
               N.terrain !== 'sea' &&
               (Number(N.exploredBy?.[pi]) || 0) < 100 &&
-              // its own land from its view (B-17bp); land no realm holds, beside him and in sight, not moved yet (B-17cb's pass)
-              (N.owner == null || itHolds(G, pi, N)),
+              // its own land from its view (B-17bp); land no realm holds as its map shows it (B-17cb)
+              (botTheHolderAsItsMapShows(G, pi, N) === null || itHolds(G, pi, N)),
           )
           .sort((a, b) => (Number(a?.exploredBy?.[pi]) || 0) - (Number(b?.exploredBy?.[pi]) || 0))[0];
         if (X) {
