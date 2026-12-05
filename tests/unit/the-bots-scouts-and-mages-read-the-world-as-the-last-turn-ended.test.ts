@@ -7,7 +7,8 @@
 // features its view lists, and a thief weighs a rival's things only as its spies' record names them and a realm's creed
 // only as its Diplomacy card shows it (none for a realm it never met). From B-17cb, a thief's mark, a grand heist and a
 // spy's sabotage weigh a rival's capital by the crown the realm's map shows, now or as last seen, and a roamer a
-// remembered province's wealth as last seen. Each case keeps
+// remembered province's wealth as last seen, and a necromancer walks to graves only on land its map shows unheld. Each
+// case keeps
 // the world as the turn does, then changes who holds the land in the world as it stands, and asks again: an answer
 // that follows the change is a read still on the saved game.
 // Level 1 (unit): the helpers called directly on the engine's modules, on the middle of a bot world
@@ -527,5 +528,31 @@ describe("a roamer's and a thief's choices read only what the realm's view shows
     );
     const orders = botRoamOrders(G, 0, hero, []) ?? [];
     expect(orders[0]?.desc ?? '', 'toward the richer as last seen').toContain(richer.name);
+  });
+
+  test('a necromancer walks to graves its lore knows only on land its map shows unheld, as last seen (B-17cb)', () => {
+    const walksThere = (lastSeenHolder: number | null) => {
+      const b = aBotBoard(SEED);
+      b.G.turn = 12;
+      b.own(b.X, 0);
+      const outOfSight = (p: (typeof b.G.world.provinces)[number]) =>
+        p.owner !== 0 && p !== b.X && !b.nbrs(p).some((q) => q.owner === 0);
+      const field = b.must(b.ring2.find(outOfSight), 'a province two away');
+      b.own(field, null); // no realm holds it now
+      const me = b.must(b.G.players[0], 'realm 0');
+      me['_graveIntel'] = { [String(field.id)]: { turn: 11 } };
+      me['_provMemory'] = {
+        [String(field.id)]: { turn: 11, terrain: 'plain', owner: lastSeenHolder, tax: 1, armyTypes: [] },
+      };
+      const him = b.hero({ player: 0, at: b.X, skills: { necromancy: 1, march: 1 } });
+      const G = keptThen(b);
+      const hero = b.must(
+        G.characters.find((c) => c.id === him.id),
+        'the necromancer',
+      );
+      return (botMageOrders(G, 0, hero, []) ?? []).some((o) => (o?.desc ?? '').includes(field.name));
+    };
+    expect(walksThere(null), 'unheld as last seen').toBe(true);
+    expect(walksThere(1), "realm 1's as last seen").toBe(false);
   });
 });

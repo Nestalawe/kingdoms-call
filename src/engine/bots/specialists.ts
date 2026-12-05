@@ -11,6 +11,7 @@ import {
   botAlignFriendlyAsItsCardShows,
   botBattleForce,
   botTheMapShowsTheCapitalOf,
+  botTheHolderAsItsMapShows,
   botBelief,
   botBelievedOwner,
   botEffForce,
@@ -1282,8 +1283,9 @@ export function botMageOrders(G: GameState, pi: number, c: Character, pre: reado
     let bestX: { readonly X: Province; readonly d: number } | null = null;
     for (const X of theProvincesOf(G)) {
       if (!X || X.id === P.id || X.terrain === 'sea' || !botKnowsGraves(G, pi, X.id)) continue;
-      // its own land from its view (B-17bp); land no realm holds stays on the saved game (B-17cb)
-      if (X.owner != null && !itHolds(G, pi, X)) continue;
+      // its own land from its view (B-17bp); land no realm holds as its map shows the holder, seen now or as last seen
+      // (B-17cb): a holder it never saw is no land it knows to be free
+      if (botTheHolderAsItsMapShows(G, pi, X) !== null && !itHolds(G, pi, X)) continue;
       const d = botPathLenAny(G, pi, P, X.id, theMage.theProvincesAwayANecromancerGoesToBattlefieldDead);
       if (d == null || pre.length + d >= THE_ORDERS_A_HERO_GIVES_IN_A_SEASON) continue;
       if (!bestX || d < bestX.d) bestX = { X, d };
