@@ -1,7 +1,7 @@
 # The backlog: B-17, the bots' improvement machinery
 
 Part of [the backlog](README.md), in the same columns ([how to read a row](README.md#how-to-read-a-row)): B-17's
-group heading and its rows. BOT-V1 is [the top's group 1](README.md#1-bot-v1-the-fixes-and-the-shape-in-one-pull-request), its rows in
+group heading and its rows. BOT-V1 is [the top's group 1](README.md#1-bot-v1-each-computer-realm-plans-from-its-own-view), its rows in
 [their own file](the-b-17-group-bot-v1-a-computer-realm-plans-from-its-realms-view.md); the rows after it belong to Later's [ground for the redesign](the-later-group-what-serves-a-later-outcome-or-waits.md#the-ground-for-the-redesign).
 
 ## The groups
@@ -86,7 +86,7 @@ realms' turns (B-17al) and play a realm (B-17am). Their rows are in
 ## After Runs C and D
 
 In Later's [ground for the redesign](the-later-group-what-serves-a-later-outcome-or-waits.md#the-ground-for-the-redesign),
-after the tranche, as a maintainer answered on 2 December. BOT-V1, [the top's group 1](README.md#1-bot-v1-the-fixes-and-the-shape-in-one-pull-request),
+after the tranche, as a maintainer answered on 2 December. BOT-V1, [the top's group 1](README.md#1-bot-v1-each-computer-realm-plans-from-its-own-view),
 comes first.
 Claude's turn tool takes a `--seat` option: B-28 below (a maintainer's answer of 4 December).
 
