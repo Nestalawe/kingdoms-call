@@ -17,6 +17,10 @@
 // under the row that fixes it (B-17g to k). A listed row's variations must still change some plan (once its fix makes
 // them hold, its row empties the entry); every other variation must change none. The list only shrinks: a static case
 // below holds it to the five rows and pins its length (THE_KNOWN_LISTS_LENGTH), which each fix row lowers.
+// The same games also check what moving a computer realm's own reads to its view assumes (B-17cr): as each turn's plan
+// begins, every computer realm's kept world (its view) and the world its plan reads hold the same count of companies in
+// each garrison of its own and in each host of its own hero; the turn's start changes neither. A staged case shows the
+// check names a planted difference.
 // Level 3 (simulation): whole bot games on the engine's modules (tests/lib/a-staged-turn-on-the-engines-modules.ts's
 // play()), the diplomacy and the plan stood in on their modules (vi.spyOn) to run the copies first. A lower level
 // can't reach it: what the bots read is spread over every pass, on worlds a game makes, and a staged world holds none
@@ -497,7 +501,66 @@ const whatTheRealmPlanned = (tc: Context, r: number): string =>
     conceded: tc.G.players[r]?.['conceded'] ?? null,
   });
 
+/** What the own-counts check reads of a realm's view: the provinces it holds, each province's garrison as it shows it,
+ *  and its own heroes with their hosts. */
+interface TheOwnCountsAViewShows {
+  readonly sight: { readonly owned: ReadonlySet<number> };
+  readonly provinces: readonly { readonly id: number; readonly garrison?: readonly unknown[] | undefined }[];
+  readonly ownHeroes: readonly { readonly id: number; readonly armies?: readonly unknown[] | undefined }[];
+}
+/** The number of entries in a list read from the world (none for anything else). */
+const howMany = (list: unknown): number => (Array.isArray(list) ? list.length : 0);
+/** Where realm `r`'s view and the world its plan reads (`G`) disagree on a count of its own (B-17cr): the companies in
+ *  each garrison of a province its view holds, and in each host of a hero its view lists as its own and still alive in
+ *  `G`. Each difference is named; none, an empty list. */
+function theOwnCountsTheViewAndThePlansWorldDisagreeOn(view: TheOwnCountsAViewShows, G: State, r: number): string[] {
+  const differences: string[] = [];
+  for (const p of view.provinces) {
+    if (!view.sight.owned.has(p.id)) continue;
+    const itsGarrisonNow = howMany(G.world.provinces[p.id]?.['garrisonArmies']);
+    const itsGarrisonInTheView = howMany(p.garrison);
+    if (itsGarrisonNow !== itsGarrisonInTheView)
+      differences.push(
+        `turn ${String(G.turn)} realm ${String(r)}: province ${String(p.id)}'s garrison, ${String(itsGarrisonInTheView)} in the view, ${String(itsGarrisonNow)} as the plan begins`,
+      );
+  }
+  for (const h of view.ownHeroes) {
+    const now = G.characters.find((c) => c.id === h.id);
+    if (!now?.alive) continue;
+    const itsHostNow = howMany(now.armies);
+    const itsHostInTheView = howMany(h.armies);
+    if (itsHostNow !== itsHostInTheView)
+      differences.push(
+        `turn ${String(G.turn)} realm ${String(r)}: hero ${String(h.id)}'s host, ${String(itsHostInTheView)} in the view, ${String(itsHostNow)} as the plan begins`,
+      );
+  }
+  return differences;
+}
+
 describe("R-043: a bot plans the same orders whatever its realm can't see", () => {
+  test("the own-counts check names a garrison or a host whose count the view and the plan's world don't share", () => {
+    const G = {
+      turn: 5,
+      players: [{ gold: 0 }],
+      characters: [{ id: 1, player: 0, alive: true, location: 2, armies: [{}, {}] }],
+      relations: {},
+      world: { provinces: [0, 1, 2].map((id) => ({ id, owner: 0, terrain: 'plains', garrisonArmies: [{}] })) },
+      turnOrders: {},
+    } satisfies State;
+    const theView = (garrisons: readonly number[], host: number): TheOwnCountsAViewShows => ({
+      sight: { owned: new Set([0, 1, 2]) },
+      provinces: garrisons.map((n, id) => ({ id, garrison: Array.from({ length: n }, () => ({})) })),
+      ownHeroes: [{ id: 1, armies: Array.from({ length: host }, () => ({})) }],
+    });
+    expect(theOwnCountsTheViewAndThePlansWorldDisagreeOn(theView([1, 1, 1], 2), G, 0)).toEqual([]);
+    expect(theOwnCountsTheViewAndThePlansWorldDisagreeOn(theView([1, 2, 1], 2), G, 0)).toEqual([
+      "turn 5 realm 0: province 1's garrison, 2 in the view, 1 as the plan begins",
+    ]);
+    expect(theOwnCountsTheViewAndThePlansWorldDisagreeOn(theView([1, 1, 1], 3), G, 0)).toEqual([
+      "turn 5 realm 0: hero 1's host, 3 in the view, 2 as the plan begins",
+    ]);
+  });
+
   test('the known list holds only the rows that fix a read beyond the view, each once (it only shrinks)', () => {
     expect(
       THE_ROWS_WHOSE_VARIATIONS_STILL_CHANGE_A_PLAN.length,
@@ -661,6 +724,8 @@ describe("R-043: a bot plans the same orders whatever its realm can't see", () =
         }
       };
       let diplomacyRanOn = -1;
+      let ownCountsChecked = 0;
+      const ownCountsDiffering: string[] = [];
       vi.spyOn(theDiplomacy, 'botDiplomacyTreatsAndWarsByAlignmentTheGrudgeAndAReckoningClaim').mockImplementation(
         (tc) => {
           const c = tc as unknown as Context;
@@ -674,6 +739,15 @@ describe("R-043: a bot plans the same orders whatever its realm can't see", () =
         'botRealmsPlanTheTurnConcessionsMovementMusterEconomyActionsSpringOrdersHygieneAndTheReckoning',
       ).mockImplementation((tc) => {
         compare(plan as unknown as Pass, 'plan', tc as unknown as Context);
+        // the own counts, as this plan begins, in each computer realm's kept world and in the world it reads (B-17cr)
+        const c = tc as unknown as Context;
+        for (const r of c._botPlayerIdx) {
+          const view = theKeptWorld.theViewAComputerRealmPlansFrom(c.G, r);
+          if (view) {
+            ownCountsChecked++;
+            ownCountsDiffering.push(...theOwnCountsTheViewAndThePlansWorldDisagreeOn(view, c.G, r));
+          }
+        }
         plan(tc);
       });
       const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
@@ -713,6 +787,11 @@ describe("R-043: a bot plans the same orders whatever its realm can't see", () =
         changed: (changed.get(v.name) ?? []).length,
         first: (changed.get(v.name) ?? [])[0] ?? null,
       }));
+      expect(ownCountsChecked, "the own counts were checked in each turn's plan").toBeGreaterThan(0);
+      expect(
+        ownCountsDiffering,
+        "the own garrisons and hosts whose counts the kept world and the plan's world don't share",
+      ).toEqual([]);
       const listed = (v: AVariation) => v.row != null && THE_ROWS_WHOSE_VARIATIONS_STILL_CHANGE_A_PLAN.includes(v.row);
       expect(
         summary.filter((s) => s.tried === 0).map((s) => s.variation),
