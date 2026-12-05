@@ -455,14 +455,14 @@ export function botWarAssess(
     theBarAndPrize.theStepsInOneUnitOfARealmsFixedLeanTowardsWar; // fixed per realm
   // the tempers' table read by any temper's name, as JavaScript read it (a king of none: the key 'undefined')
   const tempers: Readonly<Partial<Record<string, number>>> = BOT_WAR.temper;
-  const dist = alignDistP(botAlignOf(G, pi), botAlignOf(G, j));
+  const dist = alignDistP(botAlignOf(input, pi), botAlignOf(input, j));
   const expanding = botStillExpanding(input);
   // the dark creeds' lower bar: a realm whose alignment declares war without warning (its rows, P1-19bb9)
   let thr =
     BOT_WAR.base +
     (tempers[String(king?.temper)] ?? 0) +
     lean -
-    (doesAnAlignmentDeclareWarWithoutWarning(botAlignOf(G, pi)) ? BOT_WAR.dark : 0) -
+    (doesAnAlignmentDeclareWarWithoutWarning(botAlignOf(input, pi)) ? BOT_WAR.dark : 0) -
     Math.max(0, dist - theBarAndPrize.theAlignmentDistanceBeyondWhichEachStepTakesOffTheBar) * BOT_WAR.farStep +
     (expanding ? BOT_WAR.expand : 0) -
     Math.min(BOT_WAR.oppCap, opp.length * BOT_WAR.oppStep);

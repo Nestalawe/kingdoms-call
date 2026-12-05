@@ -121,7 +121,9 @@ function theCharactersOf(G: GameState): readonly (Character | null | undefined)[
   return asItsGuardReadsIt(G.characters) ?? [];
 }
 /** The world's provinces, where the code tests the list for a gap. */
-function theProvincesOf(G: GameState): readonly (Province | null | undefined)[] {
+function theProvincesOf(input: TheInputAComputerRealmPlansFrom): readonly (Province | null | undefined)[] {
+  // the saved game, for the reads still to fix: its own (B-17ci)
+  const G = input.theSavedGameForTheReadsStillToFix;
   return asItsGuardReadsIt(G.world.provinces) ?? [];
 }
 /** A hero's units, where the code guards them as if they may be missing. */
@@ -457,7 +459,7 @@ export function botRaidTarget(
   // only ground this realm has seen, valued on the owner and wealth it BELIEVES are there plus
   // whatever characters it can actually see standing in it.
   let best: { P: Province; d: number; sc: number } | null = null;
-  theProvincesOf(G).forEach((P) => {
+  theProvincesOf(input).forEach((P) => {
     if (!P || P.terrain === 'sea') return;
     if (!botKnows(input, P.id)) return;
     const b = botBelief(input, pi, P);
@@ -1241,7 +1243,7 @@ export function botSpyTarget(
   if (!from) return null;
   const memo = (asItsGuardReadsIt(G.players) ?? [])[pi]?._botSpyMemo ?? {};
   let best: { X: Province; d: number; sc: number } | null = null;
-  theProvincesOf(G).forEach((X) => {
+  theProvincesOf(input).forEach((X) => {
     if (!X || X.terrain === 'sea' || !botKnows(input, X.id)) return;
     const bo = botBelievedOwner(input, X);
     if (bo == null || bo === pi || botRelationRaw(G, pi, bo) === THE_STATES_TWO_REALMS_STAND_IN.allied) return;

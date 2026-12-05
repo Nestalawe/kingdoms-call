@@ -58,7 +58,7 @@ const ALIGNMENTS = ['', undefined, 'Neutral', 'Druidic', 'Evil', 'Good'] as cons
 describe("botAlignOf: a realm's alignment, or a realm of none's", () => {
   test('an empty alignment, none given and a realm off the list read as Neutral; a creed as it is', () => {
     const G = { players: [{ alignment: '' }, {}, { alignment: 'Pagan' }] };
-    const read = (pi: number) => botAlignOf(G as unknown as Pick<GameState, 'players'>, pi);
+    const read = (pi: number) => botAlignOf(theInputAComputerRealmPlansFrom(G as unknown as GameState, 0), pi);
     expect([read(0), read(1), read(2), read(3)]).toEqual(['Neutral', 'Neutral', 'Pagan', 'Neutral']);
   });
 });

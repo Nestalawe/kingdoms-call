@@ -1462,7 +1462,7 @@ describe('The intel and the setup on what no matrix game hands them', () => {
       ),
       fn('botStallTurns')(G, 0),
       fn('botMarginFor')(G, 0, { isKing: true }, { kingAttackMargin: 2, heroAttackMargin: 1 }),
-      fn('botAlignOf')(G, 0),
+      fn('botAlignOf')(theInputOf(G, 0), 0),
       fn('botConceded')(G, 0),
       fn('botRelationRaw')(G, 0, 1),
       fn('botNoteLand')(theInputOf(G, 0)),

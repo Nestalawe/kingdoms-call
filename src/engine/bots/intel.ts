@@ -1854,14 +1854,14 @@ export function botRelationRaw(
 // The weights of the seat in play, `war` (B-17s).
 export const BOT_ALLY_ALIGN_DIST = (): number =>
   THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.war.theStepsOfAlignmentWithinWhichARealmCourtsAnotherRatherThanFightsIt;
-export function botAlignOf(G: Pick<GameState, 'players'>, pi: number) {
+export function botAlignOf(input: TheInputAComputerRealmPlansFrom, pi: number) {
+  // the saved game, for the reads still to fix: its own (B-17cg)
+  const G = input.theSavedGameForTheReadsStillToFix;
   return theAlignmentARealmReadsAs((asItsGuardReadsIt(G.players) ?? [])[pi]?.alignment);
 }
 export function botAlignFriendly(input: TheInputAComputerRealmPlansFrom, b: number) {
-  // the saved game, for the reads still to fix: its own (B-17cg)
-  const G = input.theSavedGameForTheReadsStillToFix;
   const a = input.seat;
-  return alignDistP(botAlignOf(G, a), botAlignOf(G, b)) <= BOT_ALLY_ALIGN_DIST();
+  return alignDistP(botAlignOf(input, a), botAlignOf(input, b)) <= BOT_ALLY_ALIGN_DIST();
 }
 /** B-17ca (R-043): whether realm `b`'s creed sits within the steps realm `a` courts, as `a`'s Diplomacy card shows it:
  *  null for a realm it never met, whose creed no card shows. Where no turn kept the world, as botAlignFriendly. */
@@ -1873,5 +1873,5 @@ export function botAlignFriendlyAsItsCardShows(input: TheInputAComputerRealmPlan
   if (!view) return botAlignFriendly(input, b);
   const creed = view.realms[b]?.alignment;
   if (creed == null) return null;
-  return alignDistP(botAlignOf(G, a), theAlignmentARealmReadsAs(creed)) <= BOT_ALLY_ALIGN_DIST();
+  return alignDistP(botAlignOf(input, a), theAlignmentARealmReadsAs(creed)) <= BOT_ALLY_ALIGN_DIST();
 }
