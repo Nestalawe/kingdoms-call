@@ -448,8 +448,46 @@ describe('a computer realm weighs a rival host it sees by the band its report na
       return botBattleForce(G, him, theCompaniesOfAHostAsTheRealmSeesThem(G, 0, him), X.terrain, { viewerPi: 0 });
     };
     expect(hisForce('Orcish', false), 'never met: no race, a Human or an Orc alike').toBe(hisForce('Human', false));
-    expect(hisForce('Orcish', true), 'met: an Orc leads Human companies otherwise than a Human').not.toBe(
+    // his companies, made out by its spies, show no race in its report, so his own race finds no kin among them
+    expect(hisForce('Orcish', true), 'met: an Orc or a Human alike, his companies of no race it knows').toBe(
       hisForce('Human', true),
+    );
+  });
+
+  test("a rival hero's own alignment counts only as its record of the heroes it has met names it: an Evil leader's trolls", () => {
+    /** His host of Cave Trolls (a Druid 4 beast, which an Evil leader leads with no Druid) in a province its spies saw,
+     *  he Evil, his realm Neutral, weighed by realm 0. */
+    const hisForce = (itsRecordNamesHim: boolean) => {
+      const { G, him, X } = aRivalHostInSight('Average', {
+        provinceSpied: true,
+        more: (b) => {
+          const rival = b.must(
+            b.G.characters.find((c) => c.player === 1),
+            'the rival',
+          );
+          rival['alignment'] = 'Evil';
+          rival.armies = rival.armies.map((a) => ({ ...a, type: 'Cave Trolls' }));
+          if (itsRecordNamesHim)
+            b.must(b.G.players[0], 'realm 0')['seenCharIntel'] = {
+              [String(rival.id)]: {
+                id: rival.id,
+                name: rival.name,
+                isKing: false,
+                race: 'Human',
+                alignment: 'Evil',
+                player: 1,
+                isWandering: false,
+                lastSeenTurn: 11,
+                lastLocId: b.X.id,
+                lastLocName: b.X.name,
+              },
+            };
+        },
+      });
+      return botBattleForce(G, him, theCompaniesOfAHostAsTheRealmSeesThem(G, 0, him), X.terrain, { viewerPi: 0 });
+    };
+    expect(hisForce(false), 'never met: his trolls weighed short of a Druid, as no report names him Evil').toBeLessThan(
+      hisForce(true),
     );
   });
 

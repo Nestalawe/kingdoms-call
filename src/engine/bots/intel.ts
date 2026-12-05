@@ -1172,6 +1172,7 @@ function aCommanderAsTheViewerKnowsHim<C extends ACommanderAsTheEstimatesReadHim
   return {
     ...c,
     race: theRaceOfAHeroAsTheViewerKnowsIt(G, c, viewerPi),
+    alignment: theAlignmentOfAHeroAsTheViewerKnowsIt(G, c, viewerPi),
     skills: { ...(botKnownSkills(G, viewerPi, c) ?? BOT_ASSUMED_SKILLS) },
     items: theItemsTheBotsKnowARivalsHeroCarries(G, viewerPi, c),
     _curses: undefined,
@@ -1191,6 +1192,19 @@ function theRaceOfAHeroAsTheViewerKnowsIt(
   const view = theViewAComputerRealmPlansFrom(G, viewerPi);
   if (!view) return c.race;
   return view.me.seenCharIntel?.[String(c.id)]?.race;
+}
+/** B-17ce (R-043): a hero's own alignment as realm `viewerPi`'s report shows it, as his race is shown (above): another
+ *  realm's hero as its record of the heroes it has met names it (seenCharIntel), none without one. The Druid check
+ *  reads it (a personally Evil or Druidic commander's waiver). */
+function theAlignmentOfAHeroAsTheViewerKnowsIt(
+  G: TheStateAsTheEstimatesReadIt & object,
+  c: Pick<ACommanderAsTheEstimatesReadHim, 'id' | 'player' | 'alignment'>,
+  viewerPi: number | null | undefined,
+): string | null | undefined {
+  if (viewerPi == null || c.player == null || c.player === viewerPi) return c.alignment;
+  const view = theViewAComputerRealmPlansFrom(G, viewerPi);
+  if (!view) return c.alignment;
+  return view.me.seenCharIntel?.[String(c.id)]?.alignment;
 }
 /** B-17ce (R-043): the race realm `viewerPi`'s report shows of realm `j`: its own; none of another realm, as no
  *  report shows a realm's race. With no viewer named, or where no turn kept the world, the realm's race. */
@@ -1455,7 +1469,9 @@ export function theCompaniesTheBandOfAHostOfThisSizeIsReckonedAt(n: number): num
   return itsBand ? Math.round((itsBand[0] + itsBand[1]) / 2) : band.aLargeHost + 1;
 }
 /** The companies of a hero's host as realm `pi`'s report shows them: his own (its own hero's, or another's where the
- *  report shows them), else the band's reckoning in companies it can't make out. */
+ *  report shows them), else the band's reckoning in companies it can't make out. Another's companies seen in a
+ *  province its spies saw are as the report lists them there, by kind and quality, with no race (B-17ce, R-043); as
+ *  they are where no turn kept the world. */
 export function theCompaniesOfAHostAsTheRealmSeesThem(
   G: GameState,
   pi: number,
@@ -1464,7 +1480,8 @@ export function theCompaniesOfAHostAsTheRealmSeesThem(
   const armies = (asItsGuardReadsIt(c?.armies) ?? []).filter((a): a is NonNullable<typeof a> => Boolean(a));
   if (!c || c.player === pi || !armies.length) return armies;
   const I = botIntel(G, pi);
-  if (I.spied.has(c.location)) return armies;
+  if (I.spied.has(c.location))
+    return theViewAComputerRealmPlansFrom(G, pi) ? armies.map((a) => ({ type: a.type, quality: a.quality })) : armies;
   const asTheySawThem = theCompaniesARealmsSpiesSawOfAHero(G, pi, c);
   if (asTheySawThem) return asTheySawThem;
   const counted =
