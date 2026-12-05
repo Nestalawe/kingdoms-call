@@ -86,7 +86,11 @@ function theSightingsIn(
 /** A host's units, where the code tests the list for a gap or none. */
 type TheUnitsAsTheNavalChecksReadThem = readonly (Army | null | undefined)[] | null | undefined;
 /** The turn's orders, read where the code read `G.turnOrders` (the assaults write them through this type). */
-function theTurnsOrders(G: GameState): Partial<Record<string, readonly (PhaseOrder | null | undefined)[]>> {
+function theTurnsOrders(
+  input: TheInputAComputerRealmPlansFrom,
+): Partial<Record<string, readonly (PhaseOrder | null | undefined)[]>> {
+  // the saved game, for the reads still to fix: its own (B-17ch)
+  const G = input.theSavedGameForTheReadsStillToFix;
   return G.turnOrders;
 }
 /** The province an assault's target names, which the code has just found next to a hero: for none, the TypeError its
@@ -620,7 +624,7 @@ export function botPlanAssaults(
     const combined = free.reduce((s, { c }) => s + botBattleForce(G, c, null, X.terrain, undefined), 0);
     if (combined < def * ASSAULT_MARGIN) return; // not worth throwing armies at
     free.forEach(({ c }) => {
-      theTurnsOrders(G)[c.id] = botFillOrders(
+      theTurnsOrders(input)[c.id] = botFillOrders(
         input,
         c,
         [],
