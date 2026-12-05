@@ -776,7 +776,7 @@ function itsOrderFormsGiveTheLandBeside(G: GameState, pi: number, provId: number
 }
 /** A province's land, holder, wealth and levies as realm `pi` sees them now, from its view (the world the last turn
  *  ended with): each as the view gives it, else as its memory last saw it, as the report draws a province beside only a
- *  hero of its own (B-17cb, KD-618); the holder undefined where neither gives one. The land is the true one where the
+ *  hero of its own (B-17cb); the holder undefined where neither gives one. The land is the true one where the
  *  view gives only the land as it looks (P1-23i). Where no turn kept the world, the world as it stands. */
 function theProvinceAsTheRealmSeesItNow(G: GameState, pi: number, prov: Province) {
   const seen = theProvinceInTheRealmsView(G, pi, prov.id);
@@ -890,13 +890,13 @@ export function botMapAsKnown(G: GameState, pi: number): readonly (AProvinceOnTh
   per.by[pi] = map;
   return map;
 }
-/** B-17cb (R-043, KD-618): province `prov`'s wealth as realm `pi`'s picture of it holds it (botBelief: seen now, else
+/** B-17cb (R-043): province `prov`'s wealth as realm `pi`'s picture of it holds it (botBelief: seen now, else
  *  as its memory last saw it; none where it never saw it). Where no turn kept the world, its tax as it stands. */
 export function botTheWealthItKnowsOf(G: GameState, pi: number, prov: Province): number {
   if (!theViewAComputerRealmPlansFrom(G, pi)) return prov.tax || 0;
   return Number(botBelief(G, pi, prov)?.tax) || 0;
 }
-/** B-17cb (R-043, KD-618): who holds province `prov` as realm `pi`'s map shows it: as its view gives it, else as its
+/** B-17cb (R-043): who holds province `prov` as realm `pi`'s map shows it: as its view gives it, else as its
  *  memory last saw it; undefined where it never saw it. Where no turn kept the world, the holder as it stands. */
 export function botTheHolderAsItsMapShows(
   G: GameState,
@@ -947,7 +947,7 @@ export function botTheRaceOfAProvinceAsItsMapShows(
   if (seen?.id !== prov.id) return null;
   return seen.race ?? seen.remembered?.race ?? null;
 }
-/** B-17cb (R-043, KD-618): whether realm `pi`'s map shows province `provId` as realm `j`'s capital, its crown as the
+/** B-17cb (R-043): whether realm `pi`'s map shows province `provId` as realm `j`'s capital, its crown as the
  *  report draws it (the founding capital, held by its founder): on its map now, else as its memory last saw it. Where no
  *  turn kept the world, `j`'s founding capital as the saved game has it. */
 export function botTheMapShowsTheCapitalOf(
@@ -965,7 +965,7 @@ export function botTheMapShowsTheCapitalOf(
   const lastSeen = seen.remembered;
   return !!lastSeen && lastSeen.isHomeCapitalOfOwner && lastSeen.owner === j;
 }
-/** B-17cb (R-043, KD-618): the province realm `pi`'s map shows crowned as realm `j`'s capital (botTheMapShowsTheCapitalOf),
+/** B-17cb (R-043): the province realm `pi`'s map shows crowned as realm `j`'s capital (botTheMapShowsTheCapitalOf),
  *  or null where it shows none. Where no turn kept the world, `j`'s founding capital as the saved game has it. */
 export function botTheCapitalOfAsItsMapShows(G: GameState, pi: number, j: number): number | null {
   const view = theViewAComputerRealmPlansFrom(G, pi);
