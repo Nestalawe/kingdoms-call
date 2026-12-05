@@ -353,7 +353,7 @@ export function botProvUndefended(input: TheInputAComputerRealmPlansFrom, prov: 
     (asItsGuardReadsIt(prov.npcArmies) ?? 0) > 0
   )
     return false;
-  return !botVisibleCharsIn(G, pi, prov).some(
+  return !botVisibleCharsIn(input, pi, prov).some(
     (e) => e.player !== pi && theUnitsWithGapsOf(e).length > 0 && !e._justDefeated,
   );
 }
@@ -977,7 +977,7 @@ export function botAllyNear(input: TheInputAComputerRealmPlansFrom, X: Province 
       e?.alive &&
       e.player != null &&
       e.player !== pi &&
-      theCompaniesOfAHostAsTheRealmSeesThem(G, pi, e).length >=
+      theCompaniesOfAHostAsTheRealmSeesThem(input, pi, e).length >=
         theAlliesAndLairs.theUnitsAnAlliedHostMustLeadToCountAsAnAlliedFront &&
       botRelationRaw(G, pi, e.player) === THE_STATES_TWO_REALMS_STAND_IN.allied &&
       botSeesChar(G, pi, e)
@@ -1828,7 +1828,7 @@ export function botMasteryPre(
   if (choices.duelSim && (Number(sk.melee) || 0) >= 7 && botAtWar(G, pi)) {
     // the foes it sees come from its view (B-17cn); their realm, crown and whether they lead companies the view agrees
     // on: not moved in this row; the foe's skills and items as the realm assumes them (B-17bw)
-    const foe = botVisibleCharsIn(G, pi, P)
+    const foe = botVisibleCharsIn(input, pi, P)
       .filter(
         (e) =>
           e.alive &&

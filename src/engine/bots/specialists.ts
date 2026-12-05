@@ -742,7 +742,7 @@ export function botSpyOrders(
   // Sept 2026 (Toby): learn a rival's skills before anyone decides to fight him — a character standing here whose
   // skills our spies have not reported (generals and kings first) is spied on this phase.
   {
-    const mark = botVisibleCharsIn(G, pi, P)
+    const mark = botVisibleCharsIn(input, pi, P)
       .filter(
         (e) =>
           e.alive &&
@@ -1165,7 +1165,7 @@ export function botRoleWork(
       if (lvl < theRoles.theSpySkillFromWhichASpyHasWork) return null;
       if (lvl >= theRoles.theSpySkillFromWhichASpyAssassinates) {
         const P = G.world.provinces[c.location];
-        const mark = botVisibleCharsIn(G, pi, P)
+        const mark = botVisibleCharsIn(input, pi, P)
           .filter(
             (e) =>
               e.alive &&
@@ -1769,7 +1769,7 @@ export function botHomeThreat(input: TheInputAComputerRealmPlansFrom) {
         THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.specialistsDefenders.theHexesFromTheCapitalWithinWhichAnEnemyHostIsAHomeThreat
     )
       continue;
-    const f = botForceStrength(theCompaniesOfAHostAsTheRealmSeesThem(G, pi, e)); // as its report shows them (B-17bv)
+    const f = botForceStrength(theCompaniesOfAHostAsTheRealmSeesThem(input, pi, e)); // as its report shows them (B-17bv)
     if (!best || f > best.force) best = { force: f, provId: P.id };
   }
   return best;
@@ -1794,10 +1794,10 @@ export function botHostsBesideATargetThatRideToItsDefence(
   for (let j = 0; j < 6; j++) {
     const K = botNeighbourProv(G, N, j);
     if (!K || K.id === fromId || pins.has(K.id)) continue;
-    for (const e of botVisibleCharsIn(G, pi, K)) {
+    for (const e of botVisibleCharsIn(input, pi, K)) {
       if (e.player !== owner || !theUnitsWithGapsOf(e).length) continue;
       // a seen host's companies, their force and count, as the report shows them (B-17bv)
-      const itsCompanies = theCompaniesOfAHostAsTheRealmSeesThem(G, pi, e);
+      const itsCompanies = theCompaniesOfAHostAsTheRealmSeesThem(input, pi, e);
       force += botEffForce(G, e, itsCompanies, pi);
       units += itsCompanies.length;
     }
@@ -1852,13 +1852,13 @@ export function botScanTargets(
     // the doorstep threat is what the realm can SEE next door — a hex bordering our land shows
     // terrain and ownership, never the column standing on it.
     let enemyForceInN = 0;
-    for (const e of botVisibleCharsIn(G, pi, N)) {
+    for (const e of botVisibleCharsIn(input, pi, N)) {
       if (
         e.player != null &&
         e.player !== pi &&
         botRelationRaw(G, pi, e.player) === THE_STATES_TWO_REALMS_STAND_IN.atWar
       )
-        enemyForceInN += botEffForce(G, e, theCompaniesOfAHostAsTheRealmSeesThem(G, pi, e), pi); // as its report shows (B-17bv)
+        enemyForceInN += botEffForce(G, e, theCompaniesOfAHostAsTheRealmSeesThem(input, pi, e), pi); // as its report shows (B-17bv)
     }
     if (enemyForceInN > maxThreat) {
       maxThreat = enemyForceInN;

@@ -269,7 +269,7 @@ export function botRivalPower(input: TheInputAComputerRealmPlansFrom, j: number)
   theCharactersOf(G).forEach((e) => {
     if (!(e?.alive && e.player === j) || seen.has(String(e.id)) || !botSeesChar(G, pi, e)) return;
     seen.add(String(e.id));
-    const itsCompanies = theCompaniesOfAHostAsTheRealmSeesThem(G, pi, e);
+    const itsCompanies = theCompaniesOfAHostAsTheRealmSeesThem(input, pi, e);
     if (itsCompanies.length) field += botBattleForce(G, e, itsCompanies, 'plain', { viewerPi: pi });
   });
   let inc = 0,
@@ -439,7 +439,7 @@ export function botWarAssess(
       botSees(G, pi, H.id) &&
       H.owner === j &&
       !(asItsGuardReadsIt(H.garrisonArmies) ?? []).length &&
-      !botVisibleCharsIn(G, pi, H).some((e) => e.player === j && (asItsGuardReadsIt(e.armies) ?? []).length)
+      !botVisibleCharsIn(input, pi, H).some((e) => e.player === j && (asItsGuardReadsIt(e.armies) ?? []).length)
     )
       opp.push('capital unguarded');
   }
@@ -548,13 +548,13 @@ export function botPlanAssaults(
         const N = botNeighbourProv(G, P, i);
         if (!N) continue;
         let s = 0;
-        botVisibleCharsIn(G, pi, N).forEach((e) => {
+        botVisibleCharsIn(input, pi, N).forEach((e) => {
           if (
             e.player != null &&
             e.player !== pi &&
             botRelationRaw(G, pi, e.player) === THE_STATES_TWO_REALMS_STAND_IN.atWar
           )
-            s += botForceStrength(theCompaniesOfAHostAsTheRealmSeesThem(G, pi, e));
+            s += botForceStrength(theCompaniesOfAHostAsTheRealmSeesThem(input, pi, e));
         });
         if (s > maxAdj) maxAdj = s;
       }

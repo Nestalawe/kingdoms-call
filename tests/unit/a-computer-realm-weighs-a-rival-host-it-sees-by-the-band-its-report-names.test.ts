@@ -139,7 +139,7 @@ describe('a computer realm weighs a rival host it sees by the band its report na
           ]),
           () =>
             whileThisRealmsSeatPlays(0, () => {
-              const companies = theCompaniesOfAHostAsTheRealmSeesThem(G, 0, him);
+              const companies = theCompaniesOfAHostAsTheRealmSeesThem(theInputAComputerRealmPlansFrom(G, 0), 0, him);
               return {
                 plain: botForceStrength(companies),
                 underHisLead: botEffForce(G, him, companies, 0),
@@ -159,7 +159,7 @@ describe('a computer realm weighs a rival host it sees by the band its report na
 
     test('a rival host it sees where its report names only his band: the companies it reckons, none made out', () => {
       const { G, him } = theStaging();
-      expect(theKindsOf(theCompaniesOfAHostAsTheRealmSeesThem(G, 0, him))).toEqual(
+      expect(theKindsOf(theCompaniesOfAHostAsTheRealmSeesThem(theInputAComputerRealmPlansFrom(G, 0), 0, him))).toEqual(
         Array.from({ length: 4 }, () => `${A_COMPANY_IT_CANNOT_MAKE_OUT} Average`),
       );
     });
@@ -167,34 +167,36 @@ describe('a computer realm weighs a rival host it sees by the band its report na
 
   test('a host of a hero of no realm is reckoned by his band too, though his skills are known on sight', () => {
     const { G, him } = aRivalHostInSight('Elite', { rival: null });
-    expect(theCompaniesOfAHostAsTheRealmSeesThem(G, 0, him)).toHaveLength(4);
-    expect(theKindsOf(theCompaniesOfAHostAsTheRealmSeesThem(G, 0, him))[0]).toContain(A_COMPANY_IT_CANNOT_MAKE_OUT);
+    expect(theCompaniesOfAHostAsTheRealmSeesThem(theInputAComputerRealmPlansFrom(G, 0), 0, him)).toHaveLength(4);
+    expect(
+      theKindsOf(theCompaniesOfAHostAsTheRealmSeesThem(theInputAComputerRealmPlansFrom(G, 0), 0, him))[0],
+    ).toContain(A_COMPANY_IT_CANNOT_MAKE_OUT);
   });
 
   test('a rival host it sees in a province its spies saw last turn: his companies as they are', () => {
     const { G, him } = aRivalHostInSight('Elite', { provinceSpied: true });
-    expect(theKindsOf(theCompaniesOfAHostAsTheRealmSeesThem(G, 0, him))).toEqual(
+    expect(theKindsOf(theCompaniesOfAHostAsTheRealmSeesThem(theInputAComputerRealmPlansFrom(G, 0), 0, him))).toEqual(
       Array.from({ length: 3 }, () => 'Men-at-Arms Elite'),
     );
   });
 
   test('a rival host it sees on its own land: as many companies as he leads, none made out', () => {
     const { G, him } = aRivalHostInSight('Elite', { holder: 0 });
-    expect(theKindsOf(theCompaniesOfAHostAsTheRealmSeesThem(G, 0, him))).toEqual(
+    expect(theKindsOf(theCompaniesOfAHostAsTheRealmSeesThem(theInputAComputerRealmPlansFrom(G, 0), 0, him))).toEqual(
       Array.from({ length: 3 }, () => `${A_COMPANY_IT_CANNOT_MAKE_OUT} Average`),
     );
   });
 
   test("a guard's host on ground it has visited: as many companies as he leads, none made out", () => {
     const { G, him } = aRivalHostInSight('Elite', { rival: null, guard: true, visited: true });
-    expect(theKindsOf(theCompaniesOfAHostAsTheRealmSeesThem(G, 0, him))).toEqual(
+    expect(theKindsOf(theCompaniesOfAHostAsTheRealmSeesThem(theInputAComputerRealmPlansFrom(G, 0), 0, him))).toEqual(
       Array.from({ length: 3 }, () => `${A_COMPANY_IT_CANNOT_MAKE_OUT} Average`),
     );
   });
 
   test('a wanderer, no guard, on ground it has visited: reckoned by his band', () => {
     const { G, him } = aRivalHostInSight('Elite', { rival: null, visited: true });
-    expect(theCompaniesOfAHostAsTheRealmSeesThem(G, 0, him)).toHaveLength(4);
+    expect(theCompaniesOfAHostAsTheRealmSeesThem(theInputAComputerRealmPlansFrom(G, 0), 0, him)).toHaveLength(4);
   });
 
   test('a rival its spies learned of lately: his companies as they saw them then', () => {
@@ -205,7 +207,7 @@ describe('a computer realm weighs a rival host it sees by the band its report na
         { type: 'Shieldwall Levies', quality: 'Green', unitName: 'Levies two' },
       ],
     });
-    expect(theKindsOf(theCompaniesOfAHostAsTheRealmSeesThem(G, 0, him))).toEqual([
+    expect(theKindsOf(theCompaniesOfAHostAsTheRealmSeesThem(theInputAComputerRealmPlansFrom(G, 0), 0, him))).toEqual([
       'Shieldwall Levies Green',
       'Shieldwall Levies Green',
     ]);
@@ -213,7 +215,7 @@ describe('a computer realm weighs a rival host it sees by the band its report na
 
   test('a rival its Clairvoyance watched lately, which shows no companies: reckoned by his band', () => {
     const { G, him } = aRivalHostInSight('Elite', { heroSpiedTurnsAgo: 2 });
-    expect(theCompaniesOfAHostAsTheRealmSeesThem(G, 0, him)).toHaveLength(4);
+    expect(theCompaniesOfAHostAsTheRealmSeesThem(theInputAComputerRealmPlansFrom(G, 0), 0, him)).toHaveLength(4);
   });
 
   test('a rival its spies learned of too long ago: reckoned by his band again', () => {
@@ -221,12 +223,12 @@ describe('a computer realm weighs a rival host it sees by the band its report na
       heroSpiedTurnsAgo: 11,
       heroSpiedCompanies: [{ type: 'Shieldwall Levies', quality: 'Green', unitName: 'Levies one' }],
     });
-    expect(theCompaniesOfAHostAsTheRealmSeesThem(G, 0, him)).toHaveLength(4);
+    expect(theCompaniesOfAHostAsTheRealmSeesThem(theInputAComputerRealmPlansFrom(G, 0), 0, him)).toHaveLength(4);
   });
 
   test("its own hero's host: his companies as they are", () => {
     const { G, him } = aRivalHostInSight('Elite', { rival: 0 });
-    expect(theCompaniesOfAHostAsTheRealmSeesThem(G, 0, him)).toHaveLength(3);
+    expect(theCompaniesOfAHostAsTheRealmSeesThem(theInputAComputerRealmPlansFrom(G, 0), 0, him)).toHaveLength(3);
   });
 
   test('botEnemyChars weighs a rival host in sight by his band', () => {
@@ -494,7 +496,9 @@ describe('a computer realm weighs a rival host it sees by the band its report na
               },
             };
         });
-        const theCompanies = handedHisCompanies ? him.armies : theCompaniesOfAHostAsTheRealmSeesThem(G, 0, him);
+        const theCompanies = handedHisCompanies
+          ? him.armies
+          : theCompaniesOfAHostAsTheRealmSeesThem(theInputAComputerRealmPlansFrom(G, 0), 0, him);
         return botBattleForce(G, him, theCompanies, X.terrain, { viewerPi: 0 });
       };
       expect(hisForce('Orcish', false), 'never met: no race, a Human or an Orc alike').toBe(hisForce('Human', false));
@@ -536,7 +540,13 @@ describe('a computer realm weighs a rival host it sees by the band its report na
               },
             };
         });
-        return botBattleForce(G, him, theCompaniesOfAHostAsTheRealmSeesThem(G, 0, him), X.terrain, { viewerPi: 0 });
+        return botBattleForce(
+          G,
+          him,
+          theCompaniesOfAHostAsTheRealmSeesThem(theInputAComputerRealmPlansFrom(G, 0), 0, him),
+          X.terrain,
+          { viewerPi: 0 },
+        );
       };
       expect(
         hisForce(false),

@@ -210,7 +210,7 @@ export function botPins(input: TheInputAComputerRealmPlansFrom) {
     const foes = botEnemyHostsIn(input, X);
     if (!foes.length) return;
     if (hosts.some((h) => h.location === X.id)) return;
-    const s = foes.reduce((t, e) => t + botForceStrength(theCompaniesOfAHostAsTheRealmSeesThem(G, pi, e)), 0);
+    const s = foes.reduce((t, e) => t + botForceStrength(theCompaniesOfAHostAsTheRealmSeesThem(input, pi, e)), 0);
     let border = false,
       best = 0;
     for (let i = 0; i < 6; i++) {
@@ -391,7 +391,7 @@ export function runBotPhaseOne(theInputs: TheInputsOfTheComputerRealmsBySeat, st
         const first = o[0];
         if (first?.action === THE_HERO_ORDERS.move.key && !(first.desc || '').startsWith('Advance')) return; // already marching somewhere on purpose
         let mineStr = 0;
-        botVisibleCharsIn(G, pi, P).forEach((x) => {
+        botVisibleCharsIn(input, pi, P).forEach((x) => {
           if (x.player === pi) mineStr += botBattleForce(G, x, null, P.terrain, {});
         });
         // the holder of the province its own hero stands in, in sight: on the saved game until each bots' file reads the
@@ -407,7 +407,7 @@ export function runBotPhaseOne(theInputs: TheInputsOfTheComputerRealmsBySeat, st
           if (!onEnemy)
             here.forEach((e) => {
               // each seen host as the realm's report shows it (B-17bu), here and next door
-              foe += botBattleForce(G, e, theCompaniesOfAHostAsTheRealmSeesThem(G, pi, e), P.terrain, {
+              foe += botBattleForce(G, e, theCompaniesOfAHostAsTheRealmSeesThem(input, pi, e), P.terrain, {
                 defending: true,
                 viewerPi: pi,
                 theOwnerOfTheProvinceItDefends: P.owner,
@@ -438,7 +438,8 @@ export function runBotPhaseOne(theInputs: TheInputsOfTheComputerRealmsBySeat, st
           if (!N) continue;
           const f = botEnemyHostsIn(input, N).reduce(
             (t, e) =>
-              t + botBattleForce(G, e, theCompaniesOfAHostAsTheRealmSeesThem(G, pi, e), P.terrain, { viewerPi: pi }),
+              t +
+              botBattleForce(G, e, theCompaniesOfAHostAsTheRealmSeesThem(input, pi, e), P.terrain, { viewerPi: pi }),
             0,
           );
           if (f > 0 && (!worst || f > worst.f)) worst = { N, f };
@@ -553,12 +554,12 @@ export function runBotPhaseOne(theInputs: TheInputsOfTheComputerRealmsBySeat, st
             const N = botNeighbourProv(G, P, i);
             if (N)
               botEnemyHostsIn(input, N).forEach((e) => {
-                f += botForceStrength(theCompaniesOfAHostAsTheRealmSeesThem(G, pi, e)); // as its report shows it (B-17bu)
+                f += botForceStrength(theCompaniesOfAHostAsTheRealmSeesThem(input, pi, e)); // as its report shows it (B-17bu)
               });
           }
           if (f > 0) {
             let def = itHolds(P) ? botForceStrength(P.garrisonArmies) : 0;
-            botVisibleCharsIn(G, pi, P).forEach((x) => {
+            botVisibleCharsIn(input, pi, P).forEach((x) => {
               if (x.player === pi) def += botForceStrength(x.armies);
             });
             danger = def < f;
@@ -929,7 +930,7 @@ export function runBotPhaseOne(theInputs: TheInputsOfTheComputerRealmsBySeat, st
             if (!X || X.id === S.id || X.terrain === 'sea' || theFloodOn(X) || pins.has(X.id)) continue;
             for (const e of botEnemyHostsIn(input, X)) {
               if (botTheHolderAsItsMapShows(input, X) !== e.player) continue; // his realm's, as its map shows (B-17cb)
-              const f = botEffForce(G, e, theCompaniesOfAHostAsTheRealmSeesThem(G, pi, e), pi); // as its report shows (B-17bv)
+              const f = botEffForce(G, e, theCompaniesOfAHostAsTheRealmSeesThem(input, pi, e), pi); // as its report shows (B-17bv)
               if (!foe || f > foe.f) foe = { X, e, f };
             }
           }

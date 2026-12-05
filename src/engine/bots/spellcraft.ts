@@ -216,7 +216,7 @@ export function botCastPlan(
   // which heroes it sees: from its view (B-17cn; last turn's Clairvoyance target and its own war of this turn too,
   // B-17cd);
   // their companies as the report shows them (B-17bv)
-  const charsIn = (P: Province) => botVisibleCharsIn(G, pi, P);
+  const charsIn = (P: Province) => botVisibleCharsIn(input, pi, P);
   // a province of its own as its view shows it where the turn kept the world aside (B-17bm)
   const view = theViewAComputerRealmPlansFrom(G, pi);
   const itsOwn = (P: Province) => (view ? view.sight.owned.has(P.id) : P.owner === pi);
@@ -240,7 +240,7 @@ export function botCastPlan(
   const skillTotal = (e: Character) =>
     Object.values(botSkillsFor(G, pi, e)).reduce((a: number, b) => a + (Number(b) || 0), 0);
   // ── OFFENCE: enemies standing WITH the caster ──
-  const theCompaniesItSees = (e: Character) => theCompaniesOfAHostAsTheRealmSeesThem(G, pi, e).length;
+  const theCompaniesItSees = (e: Character) => theCompaniesOfAHostAsTheRealmSeesThem(input, pi, e).length;
   const armyLeader = [...hereEnemies]
     .filter((e) => theCompaniesItSees(e) >= theCasts.theUnitsAnEnemyHeroLeadsFromWhichHeIsTheHostLeaderToCastAStormOn)
     .sort((a, b) => theCompaniesItSees(b) - theCompaniesItSees(a))[0];
@@ -463,7 +463,7 @@ export function botRaidTarget(
     const b = botBelief(G, pi, P);
     if (b?.owner == null || b.owner === pi || botRelationRaw(G, pi, b.owner) !== THE_STATES_TWO_REALMS_STAND_IN.atWar)
       return;
-    const chars = botVisibleCharsIn(G, pi, P).filter((x) => x.player === b.owner);
+    const chars = botVisibleCharsIn(input, pi, P).filter((x) => x.player === b.owner);
     const value =
       (b.tax || 0) +
       chars.reduce(
@@ -472,7 +472,7 @@ export function botRaidTarget(
           (e.isKing
             ? theRaids.theWorthOfAnEnemyKingStandingInAProvinceToRaid
             : theRaids.theWorthOfAnEnemyHeroWhoIsNotAKingStandingInAProvinceToRaid) +
-          theCompaniesOfAHostAsTheRealmSeesThem(G, pi, e).length *
+          theCompaniesOfAHostAsTheRealmSeesThem(input, pi, e).length *
             theRaids.theWorthEachUnitOfAnEnemyHeroAddsToAProvinceToRaid, // as its report shows them (B-17bv)
         0,
       );
@@ -1274,7 +1274,7 @@ export function botSpyTarget(
       });
     }
     let unknown = 0;
-    const inSight: readonly (Character | null | undefined)[] = botVisibleCharsIn(G, pi, X);
+    const inSight: readonly (Character | null | undefined)[] = botVisibleCharsIn(input, pi, X);
     inSight.forEach((e) => {
       if (e?.player != null && e.player !== pi && botSkillsUnknown(input, e))
         unknown += theUnitsOf(e).length

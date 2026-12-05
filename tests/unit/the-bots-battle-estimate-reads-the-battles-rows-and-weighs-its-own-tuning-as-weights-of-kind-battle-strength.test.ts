@@ -28,6 +28,7 @@ import {
 import { neutralDefBand } from '../../src/engine/units/drill-and-spoils.ts';
 import { strengthLeftByADruidShortfall } from '../../src/engine/rules-on-plain-values/beasts-a-hero-may-lead-and-the-druid-each-unit-needs.ts';
 import type { GameState } from '../../src/schemas/saved-game-state.ts';
+import { theInputAComputerRealmPlansFrom } from '../../src/engine/bots/the-input-a-computer-realm-plans-from-its-view-its-realm-its-heroes-and-its-door.ts';
 
 const SEED = Number(process.env['KC_SEED']) >>> 0 || 1;
 
@@ -97,7 +98,7 @@ describe("botGuessDefence: a defence the bot can't see, by the weights, times th
       { type: 'Men-at-Arms', quality: 'Regular', race: 'Human', unitName: 'Second Watch' },
     ];
     const G: GameState = b.state();
-    return each.map((p) => botGuessDefence(G, 0, G.world.provinces[p.id]));
+    return each.map((p) => botGuessDefence(theInputAComputerRealmPlansFrom(G, 0), 0, G.world.provinces[p.id]));
   };
 
   test('Rich 3.5 units, Prosperous 2.5, Poor 1.5, of strength 6, a rival’s ×1.25 more, walked-on ground by its count', () => {
@@ -120,10 +121,10 @@ describe('the guess at neutral ground asks neutralDefBand, which the world deals
     for (let tax = 0; tax <= 20; tax++) {
       ground.tax = tax;
       const [fewest, most] = neutralDefBand(tax);
-      expect(botGuessDefence(G, 0, G.world.provinces[ground.id]), `tax ${String(tax)}`).toBeCloseTo(
-        ((fewest + most) / 2) * 6 * BOT_DEF_BONUS,
-        10,
-      );
+      expect(
+        botGuessDefence(theInputAComputerRealmPlansFrom(G, 0), 0, G.world.provinces[ground.id]),
+        `tax ${String(tax)}`,
+      ).toBeCloseTo(((fewest + most) / 2) * 6 * BOT_DEF_BONUS, 10);
     }
   });
 });

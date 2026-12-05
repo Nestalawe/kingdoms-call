@@ -219,14 +219,17 @@ describe("the bots' province checks read the world as the last turn ended", () =
     me['_provMemory'] = { [String(farOff.id)]: { turn: 8, terrain: 'plain', owner: null, tax: 1, armyTypes: [] } };
     b.own(farOff, 1); // held by realm 1 as the last turn ended, though the realm remembers it unheld
     keepTheWorldTheComputerRealmsPlanFrom(G, playerView);
-    const before = botGuessDefence(G, 0, G.world.provinces[farOff.id]);
+    const before = botGuessDefence(theInputAComputerRealmPlansFrom(G, 0), 0, G.world.provinces[farOff.id]);
     b.own(farOff, null); // after the last turn ended: unheld, with its seven defenders, but not in the realm's view
     expect(
-      botGuessDefence(G, 0, G.world.provinces[farOff.id]),
+      botGuessDefence(theInputAComputerRealmPlansFrom(G, 0), 0, G.world.provinces[farOff.id]),
       'the guess, as its view gives it still (a rival’s garrison, B-17cd)',
     ).toBe(before);
     farOff.neutralDefenders = [];
-    expect(botGuessDefence(G, 0, G.world.provinces[farOff.id]), 'the guess, which counts no defenders').toBe(before);
+    expect(
+      botGuessDefence(theInputAComputerRealmPlansFrom(G, 0), 0, G.world.provinces[farOff.id]),
+      'the guess, which counts no defenders',
+    ).toBe(before);
   });
 
   test("a rival's province it has visited: its garrison as its order forms list it, not a guess from its wealth (B-17cd)", () => {
@@ -258,8 +261,14 @@ describe("the bots' province checks read the world as the last turn ended", () =
         viewerPi: 0,
       }) * BOT_DEF_BONUS;
     garrisoned.garrisonArmies = []; // after the last turn ended: marched off, but not in the realm's view
-    expect(botGuessDefence(G, 0, garrisoned), 'the two companies its view lists').toBe(asWeighed);
-    expect(botGuessDefence(G, 0, G.world.provinces[outer.id]), 'an empty garrison: none to weigh').toBe(0);
+    expect(
+      botGuessDefence(theInputAComputerRealmPlansFrom(G, 0), 0, garrisoned),
+      'the two companies its view lists',
+    ).toBe(asWeighed);
+    expect(
+      botGuessDefence(theInputAComputerRealmPlansFrom(G, 0), 0, G.world.provinces[outer.id]),
+      'an empty garrison: none to weigh',
+    ).toBe(0);
   });
 
   test("a visited province's guard: its own defenders, not an armed wanderer standing there (B-17bx)", () => {
@@ -275,9 +284,11 @@ describe("the bots' province checks read the world as the last turn ended", () =
     me['_provMemory'] = { [String(farOff.id)]: { turn: 8, terrain: 'plain', owner: null, tax: 1, armyTypes: [] } };
     const deserter = b.hero({ player: null, at: farOff, troops: 4 }); // a hero of no realm, not the guard
     keepTheWorldTheComputerRealmsPlanFrom(G, playerView);
-    const withHim = botGuessDefence(G, 0, G.world.provinces[farOff.id]);
+    const withHim = botGuessDefence(theInputAComputerRealmPlansFrom(G, 0), 0, G.world.provinces[farOff.id]);
     farOff.characters = farOff.characters.filter((id) => id !== deserter.id);
-    expect(withHim, 'the deserter: not counted').toBe(botGuessDefence(G, 0, G.world.provinces[farOff.id]));
+    expect(withHim, 'the deserter: not counted').toBe(
+      botGuessDefence(theInputAComputerRealmPlansFrom(G, 0), 0, G.world.provinces[farOff.id]),
+    );
   });
 
   test("a province only spied, never held nor visited: no guard shown, so an infiltrator's check reads none (B-17bx)", () => {

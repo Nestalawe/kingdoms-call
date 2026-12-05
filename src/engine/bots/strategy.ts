@@ -1048,11 +1048,11 @@ export function botEnemyDefence(
   // the saved game, for the reads still to fix: intel's and its own (B-17cg)
   const G = input.theSavedGameForTheReadsStillToFix;
   if (!prov) return 0;
-  if (viewerPi != null && !botSees(G, viewerPi, prov.id)) return botGuessDefence(G, viewerPi, prov) / BOT_DEF_BONUS;
+  if (viewerPi != null && !botSees(G, viewerPi, prov.id)) return botGuessDefence(input, viewerPi, prov) / BOT_DEF_BONUS;
   let s = 0;
   const pool =
     viewerPi != null
-      ? botVisibleCharsIn(G, viewerPi, prov)
+      ? botVisibleCharsIn(input, viewerPi, prov)
       : (asItsGuardReadsIt(prov.characters) ?? [])
           .map((id) => (asItsGuardReadsIt(G.characters) ?? []).find((x) => asItsGuardReadsIt(x) && x.id === id))
           .filter(Boolean);
@@ -1062,7 +1062,7 @@ export function botEnemyDefence(
       s += botEffForce(
         G,
         c,
-        viewerPi != null ? theCompaniesOfAHostAsTheRealmSeesThem(G, viewerPi, c) : undefined,
+        viewerPi != null ? theCompaniesOfAHostAsTheRealmSeesThem(input, viewerPi, c) : undefined,
         viewerPi,
       );
   });
@@ -1098,13 +1098,13 @@ export function botDefenceNeed(input: TheInputAComputerRealmPlansFrom, prov: Pro
     // land shows terrain and ownership, never the host standing on it — so an army gathering in
     // unseen country now falls on the bot unannounced, as it would on a player.
     let s = 0;
-    botVisibleCharsIn(G, pi, N).forEach((e) => {
+    botVisibleCharsIn(input, pi, N).forEach((e) => {
       if (
         e.player != null &&
         e.player !== pi &&
         botRelationRaw(G, pi, e.player) === THE_STATES_TWO_REALMS_STAND_IN.atWar
       )
-        s += botForceStrength(theCompaniesOfAHostAsTheRealmSeesThem(G, pi, e)); // as its report shows it (B-17bu)
+        s += botForceStrength(theCompaniesOfAHostAsTheRealmSeesThem(input, pi, e)); // as its report shows it (B-17bu)
     });
     if (s > threat) threat = s;
   }
@@ -1133,14 +1133,14 @@ export function botEnemyChars(input: TheInputAComputerRealmPlansFrom, prov: Prov
     value = 0,
     hasKing = false,
     units = 0;
-  botVisibleCharsIn(G, pi, prov).forEach((e) => {
+  botVisibleCharsIn(input, pi, prov).forEach((e) => {
     if (
       e.player != null &&
       e.player !== pi &&
       botRelationRaw(G, pi, e.player) === THE_STATES_TWO_REALMS_STAND_IN.atWar
     ) {
       // his host as the realm's report shows it (B-17bu)
-      const itsCompanies = theCompaniesOfAHostAsTheRealmSeesThem(G, pi, e);
+      const itsCompanies = theCompaniesOfAHostAsTheRealmSeesThem(input, pi, e);
       force += botEffForce(G, e, itsCompanies, pi);
       value += e.isKing
         ? theMusters.theWorthOfAnEnemyKingInAProvince
@@ -1258,7 +1258,7 @@ export function botEnemyHostsIn(input: TheInputAComputerRealmPlansFrom, X: Provi
   const G = input.theSavedGameForTheReadsStillToFix;
   const pi = input.seat;
   return X
-    ? botVisibleCharsIn(G, pi, X).filter(
+    ? botVisibleCharsIn(input, pi, X).filter(
         (e) =>
           e.player != null &&
           e.player !== pi &&
@@ -1446,7 +1446,7 @@ export function botMaxEnemyStack(input: TheInputAComputerRealmPlansFrom) {
       botRelationRaw(G, pi, c.player) === THE_STATES_TWO_REALMS_STAND_IN.atWar &&
       botSeesChar(G, pi, c)
     ) {
-      const n = theCompaniesOfAHostAsTheRealmSeesThem(G, pi, c).length;
+      const n = theCompaniesOfAHostAsTheRealmSeesThem(input, pi, c).length;
       if (n > mx) mx = n;
     }
   });
@@ -1816,7 +1816,7 @@ export function botUpdateIntel(input: TheInputAComputerRealmPlansFrom) {
     }
     if (!botSeesChar(G, pi, e)) return;
     // B-17bv (R-043): the note keeps his host as the report showed it, the band's reckoning where it named only a band
-    const itsCompanies = theCompaniesOfAHostAsTheRealmSeesThem(G, pi, e);
+    const itsCompanies = theCompaniesOfAHostAsTheRealmSeesThem(input, pi, e);
     const rec = {
       turn,
       provId: e.location,

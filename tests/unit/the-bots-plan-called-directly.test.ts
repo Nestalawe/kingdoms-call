@@ -1442,7 +1442,7 @@ describe('The intel and the setup on what no matrix game hands them', () => {
     expect(json([intel['mem'], intel['graves']])).toBe('[{},{}]');
     const c = { id: 9, player: 0, alive: true, race: 'Human' };
     expect([
-      fn('botVisibleCharsIn')(G, 0, { id: 0 }),
+      fn('botVisibleCharsIn')(theInputOf(G, 0), 0, { id: 0 }),
       fn('botKnownFeatures')(theInputOf(G, 0), undefined),
       fn('botKnownSkills')(G, 0, { id: 7, player: 1 }),
       fn('botKnownSkills')(G, 0, { id: 7, player: 0 }),
@@ -1665,7 +1665,7 @@ describe('The intel and the setup on what no matrix game hands them', () => {
         { id: 2, row: 0, col: 2, terrain: 'hills', owner: null, tax: 5, armyTypes: [], live: true },
       ]),
     );
-    expect(fn('botGuessDefence')(G, 0, G.world.provinces[2])).toBe(0);
+    expect(fn('botGuessDefence')(theInputOf(G, 0), 0, G.world.provinces[2])).toBe(0);
     expect(fn('botTargetDefence')(theInputOf(G, 0), G.world.provinces[0])).toBe(0);
     expect([
       fn('botKnownSkills')(G, 0, { id: 7, player: 1 }),
@@ -1711,7 +1711,9 @@ describe('The intel and the setup on what no matrix game hands them', () => {
       characters: [{ id: 2, alive: true, player: null }],
       world: world([prov(0, { owner: 0 }), walked]),
     };
-    expect([guess(noHeroes, 0, walked), guess(aGuardOfNone, 0, walked)]).toEqual([15, 15]);
+    expect([guess(theInputOf(noHeroes, 0), 0, walked), guess(theInputOf(aGuardOfNone, 0), 0, walked)]).toEqual([
+      15, 15,
+    ]);
     // a neutral province one of the realm's heroes stands in, beside a hero of no realm with no units listed and no
     // defenders listed: nothing defends it
     const seen = {

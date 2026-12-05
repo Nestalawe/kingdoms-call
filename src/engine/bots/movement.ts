@@ -886,7 +886,7 @@ export function runBotMovement(
               theUnarmed.theLeastMeleeOrArcheryLevelFromWhichAFighterRunsDownAnUnarmedRival) &&
           typeof hooks.duelSim === 'function'
         ) {
-          const sneak = botVisibleCharsIn(G, pi, P).find(
+          const sneak = botVisibleCharsIn(input, pi, P).find(
             (e) =>
               e.alive &&
               e.player != null &&

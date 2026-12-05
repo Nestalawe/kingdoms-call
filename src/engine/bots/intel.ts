@@ -733,7 +733,13 @@ export function botSeesChar(G: GameState, pi: number, c: Character | null | unde
 // Every character standing in `prov` that this realm may account for: its own always; another's where botSeesChar sees
 // him, so from its view where the turn kept the world (B-17cn), the whole record still (his companies: each read asks
 // theCompaniesOfAHostAsTheRealmSeesThem, B-17bu and B-17bv).
-export function botVisibleCharsIn(G: GameState, pi: number, prov: Province | null | undefined) {
+export function botVisibleCharsIn(
+  input: TheInputAComputerRealmPlansFrom,
+  pi: number,
+  prov: Province | null | undefined,
+) {
+  // the saved game, for the reads still to fix: its own (B-17cg)
+  const G = input.theSavedGameForTheReadsStillToFix;
   if (!prov) return [];
   return (asItsGuardReadsIt(G.characters) ?? []).filter(
     (c) => asItsGuardReadsIt(c)?.alive && c.location === prov.id && botSeesChar(G, pi, c),
@@ -981,7 +987,9 @@ function aCompanyAsTheEstimatesWeighIt(a: ArmyAsSeen): AUnitAnEstimateWeighs[] {
 // spread the world generator uses); a rival's province is guessed from its tax, because a wealthy
 // realm garrisons what it values. Deliberately a rough number: a bot marching on unscouted ground
 // should be able to be unpleasantly surprised, exactly as a human is.
-export function botGuessDefence(G: GameState, pi: number, prov: Province | null | undefined) {
+export function botGuessDefence(input: TheInputAComputerRealmPlansFrom, pi: number, prov: Province | null | undefined) {
+  // the saved game, for the reads still to fix: its own (B-17cg)
+  const G = input.theSavedGameForTheReadsStillToFix;
   const b = botBelief(G, pi, prov);
   if (!b) return 0;
   const theWeights = THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.battleStrength;
@@ -1537,10 +1545,12 @@ export function theCompaniesTheBandOfAHostOfThisSizeIsReckonedAt(n: number): num
  *  province its spies saw are as the report lists them there, by kind and quality, with no race (B-17ce, R-043); as
  *  they are where no turn kept the world. */
 export function theCompaniesOfAHostAsTheRealmSeesThem(
-  G: GameState,
+  input: TheInputAComputerRealmPlansFrom,
   pi: number,
   c: Character | null | undefined,
 ): readonly AUnitAsTheEstimatesWeighIt[] {
+  // the saved game, for the reads still to fix: its own (B-17cg)
+  const G = input.theSavedGameForTheReadsStillToFix;
   const armies = (asItsGuardReadsIt(c?.armies) ?? []).filter((a): a is NonNullable<typeof a> => Boolean(a));
   if (!c || c.player === pi || !armies.length) return armies;
   const I = botIntel(G, pi);
@@ -1585,13 +1595,13 @@ export function botTargetDefence(input: TheInputAComputerRealmPlansFrom, N: Prov
   const G = input.theSavedGameForTheReadsStillToFix;
   const pi = input.seat;
   if (!N) return 0;
-  if (!botSees(G, pi, N.id)) return botGuessDefence(G, pi, N);
-  const seen = botVisibleCharsIn(G, pi, N);
+  if (!botSees(G, pi, N.id)) return botGuessDefence(input, pi, N);
+  const seen = botVisibleCharsIn(input, pi, N);
   const guard = seen.find((x) => x.player === null && (asItsGuardReadsIt(x.armies) ?? []).length);
   let s = 0;
   if (N.owner == null) {
     s = guard
-      ? botBattleForce(G, guard, theCompaniesOfAHostAsTheRealmSeesThem(G, pi, guard), N.terrain, {
+      ? botBattleForce(G, guard, theCompaniesOfAHostAsTheRealmSeesThem(input, pi, guard), N.terrain, {
           defending: true,
           viewerPi: pi,
         })
@@ -1599,7 +1609,7 @@ export function botTargetDefence(input: TheInputAComputerRealmPlansFrom, N: Prov
   } else {
     seen.forEach((x) => {
       if (x.player === N.owner)
-        s += botBattleForce(G, x, theCompaniesOfAHostAsTheRealmSeesThem(G, pi, x), N.terrain, {
+        s += botBattleForce(G, x, theCompaniesOfAHostAsTheRealmSeesThem(input, pi, x), N.terrain, {
           defending: true,
           viewerPi: pi,
           theOwnerOfTheProvinceItDefends: N.owner,
