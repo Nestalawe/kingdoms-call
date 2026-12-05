@@ -976,10 +976,12 @@ export function botTitleFocusSkill(c: Character, titles: readonly string[] | nul
 export function botCanBeatGuardian(
   c: Character,
   m: ProvinceFeature['monster'] | undefined,
-  G: GameState,
+  input: TheInputAComputerRealmPlansFrom,
   pi: number | null | undefined,
   f: ProvinceFeature,
 ) {
+  // the saved game, for the reads still to fix: strategy's (B-17cg), its own (B-17ci)
+  const G = input.theSavedGameForTheReadsStillToFix;
   if (!m) return true; // no guardian: trivially clearable
   // Sept 2026 (Toby): a lair is entered on a bought rumour rating the hero in a high enough band (a weight), never on
   // a skill heuristic alone.
@@ -989,26 +991,30 @@ export function botCanBeatGuardian(
 export function botBeatableLair(input: TheInputAComputerRealmPlansFrom, c: Character) {
   // the saved game, for the reads still to fix: its own (B-17ci)
   const G = input.theSavedGameForTheReadsStillToFix;
-  return botBeatableLairIn(G, c, G.world.provinces[c.location]);
+  return botBeatableLairIn(input, c, G.world.provinces[c.location]);
 }
 // only lairs on this realm's map are candidates (those it discovered and those its exploring revealed, as its view
 // lists them: B-17cd; where no turn kept the world, those it discovered), and they are ranked by the guardian's danger
 // rather than by the hoard inside — the size of a hoard is not something a player knows before
 // opening the chest, and bots were sorting the world's treasure by value. The index returned is
 // still the index into prov.features, which is what the Search order expects.
-export function botBeatableLairIn(G: GameState, c: Character, prov: Province | null | undefined) {
+export function botBeatableLairIn(
+  input: TheInputAComputerRealmPlansFrom,
+  c: Character,
+  prov: Province | null | undefined,
+) {
   const features: readonly (ProvinceFeature | null | undefined)[] | null | undefined = asItsGuardReadsIt(
     prov?.features,
   );
   if (!prov || !features) return -1;
   const pi = asItsGuardReadsIt(c)?.player ?? null;
-  const onItsMap = pi != null ? new Set(botKnownFeaturesAndTheirPlaces(G, pi, prov).map((k) => k.li)) : null;
+  const onItsMap = pi != null ? new Set(botKnownFeaturesAndTheirPlaces(input, pi, prov).map((k) => k.li)) : null;
   let bestIdx = -1,
     bestRating = -1;
   features.forEach((f, idx) => {
     if (!f || f.cleared || f.ritualSite) return;
     if (onItsMap && !onItsMap.has(idx)) return; // not on this realm's map
-    if (!botCanBeatGuardian(c, f.monster, G, pi, f)) return; // no rumour yet in the band the weight asks
+    if (!botCanBeatGuardian(c, f.monster, input, pi, f)) return; // no rumour yet in the band the weight asks
     const POWER_RANK: Readonly<Partial<Record<string, number>>> = { ...GUARDIAN_POWER_RANK };
     const rating = POWER_RANK[f.monster?.power ?? ''] ?? 0; // the guardian's power band IS public once discovered
     if (rating > bestRating) {

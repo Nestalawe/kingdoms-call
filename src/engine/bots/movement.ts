@@ -1429,7 +1429,7 @@ export function runBotMovement(
       const ld = botLairDir(input, P, c);
       if (ld >= 0) {
         const LP = botNeighbourProv(G, P, ld);
-        const li = botBeatableLairIn(G, c, LP);
+        const li = botBeatableLairIn(input, c, LP);
         const mv: PhaseOrder[] = [botMoveOrder(ld, 'Raid lair')];
         if (li >= 0 && LP)
           mv.push({ action: 'search', target: String(li), extra: '', desc: 'Search Lair', prov: LP.id });

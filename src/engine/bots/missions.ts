@@ -1062,7 +1062,7 @@ export function botLairCandidates(input: TheInputAComputerRealmPlansFrom, c: Cha
     if (bo != null && bo !== pi && botRelationRaw(G, pi, bo) !== THE_STATES_TWO_REALMS_STAND_IN.allied) return;
     // the land type stays on the saved game (P1-23i); the lairs its map shows, found or revealed by its exploring, as
     // its view lists them (B-17cd)
-    botKnownFeaturesAndTheirPlaces(G, pi, X).forEach(({ f, li }) => {
+    botKnownFeaturesAndTheirPlaces(input, pi, X).forEach(({ f, li }) => {
       if (f.cleared || f.ritualSite) return;
       const d = X.id === from.id ? 0 : botPathLen(G, pi, from, X.id, true);
       if (d == null || d > maxD) return;

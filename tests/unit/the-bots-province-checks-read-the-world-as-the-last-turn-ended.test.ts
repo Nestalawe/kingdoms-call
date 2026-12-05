@@ -201,7 +201,7 @@ describe("the bots' province checks read the world as the last turn ended", () =
       lairs.length,
     );
     expect(
-      botBeatableLairIn(G, him, G.world.provinces[b.X.id]),
+      botBeatableLairIn(theInputAComputerRealmPlansFrom(G, 0), him, G.world.provinces[b.X.id]),
       'the den its hero has a rumour on, though only its exploring revealed it',
     ).toBe(0);
   });

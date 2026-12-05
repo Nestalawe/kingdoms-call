@@ -1081,7 +1081,7 @@ export function botLairTarget(input: TheInputAComputerRealmPlansFrom, c: Charact
     if (!X || X.terrain === 'sea' || !botKnows(G, pi, X.id)) continue;
     const bo = botBelievedOwner(G, pi, X);
     if (bo != null && bo !== pi && botRelationRaw(G, pi, bo) !== THE_STATES_TWO_REALMS_STAND_IN.allied) continue;
-    const li = botBeatableLairIn(G, c, X);
+    const li = botBeatableLairIn(input, c, X);
     if (li < 0) continue;
     const d = X.id === from.id ? 0 : botPathLen(G, pi, from, X.id, true);
     if (d == null || d > maxD) continue;

@@ -1025,10 +1025,12 @@ export function botTheGuardsTheReportCounts(G: GameState, pi: number, prov: Prov
 // it holds, as its report lists them. A world no turn kept aside is read as it stands: those it discovered.
 /** The features of province `prov` realm `pi`'s map shows, each with its place among the province's features. */
 export function botKnownFeaturesAndTheirPlaces(
-  G: GameState,
+  input: TheInputAComputerRealmPlansFrom,
   pi: number,
   prov: Province | null | undefined,
 ): { readonly f: ProvinceFeature; readonly li: number }[] {
+  // the saved game, for the reads still to fix: its own (B-17cg)
+  const G = input.theSavedGameForTheReadsStillToFix;
   const all = asItsGuardReadsIt(prov?.features) ?? [];
   const seen = prov ? theProvinceInTheRealmsView(G, pi, prov.id) : undefined;
   if (seen)
@@ -1039,10 +1041,7 @@ export function botKnownFeaturesAndTheirPlaces(
   return all.flatMap((f, li) => (featDiscovered(f, pi) ? [{ f, li }] : []));
 }
 export function botKnownFeatures(input: TheInputAComputerRealmPlansFrom, prov: Province | null | undefined) {
-  // the saved game, for the reads still to fix: its own (B-17cg)
-  const G = input.theSavedGameForTheReadsStillToFix;
-  const pi = input.seat;
-  return botKnownFeaturesAndTheirPlaces(G, pi, prov).map((k) => k.f);
+  return botKnownFeaturesAndTheirPlaces(input, input.seat, prov).map((k) => k.f);
 }
 // Does this realm know battlefield graves lie here? Reads the very record the report's "Graveyards
 // Known" section is built from, so a bot needs a necromancer on the ground exactly as a player

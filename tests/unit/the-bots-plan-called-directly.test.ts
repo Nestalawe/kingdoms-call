@@ -2969,10 +2969,11 @@ describe('The spellcraft on what no matrix game hands it (P1-10b43)', () => {
   });
   test('the ratings, a title’s focus and a guardian weighed on a hero lacking his skills, his temper, his life or his things', () => {
     const G = aWorld({ characters: [] });
+    // the realm's input the helper takes, for the case's world (this file's where a case names none)
     const at =
-      (c: Record<string, unknown>, m: unknown, ...more: unknown[]) =>
+      (c: Record<string, unknown>, m: unknown, world: unknown = G, ...more: unknown[]) =>
       () =>
-        fn('botCanBeatGuardian')(c, m, ...more);
+        fn('botCanBeatGuardian')(c, m, theInputOf(world, 0), ...more);
     expect(
       results([
         () => fn('botOffensiveMagic')({}),
@@ -3021,11 +3022,11 @@ describe('The spellcraft on what no matrix game hands it (P1-10b43)', () => {
     });
     expect(
       results([
-        () => fn('botBeatableLairIn')(G, { id: 1, player: 0 }, null),
-        () => fn('botBeatableLairIn')(G, { id: 1, player: 0 }, aProvince()),
-        () => fn('botBeatableLairIn')(G, { id: 1, player: 0 }, lairs),
-        () => fn('botBeatableLairIn')(G, { id: 1 }, lairs),
-        () => fn('botBeatableLairIn')(G, null, lairs),
+        () => fn('botBeatableLairIn')(theInputOf(G, 0), { id: 1, player: 0 }, null),
+        () => fn('botBeatableLairIn')(theInputOf(G, 0), { id: 1, player: 0 }, aProvince()),
+        () => fn('botBeatableLairIn')(theInputOf(G, 0), { id: 1, player: 0 }, lairs),
+        () => fn('botBeatableLairIn')(theInputOf(G, 0), { id: 1 }, lairs),
+        () => fn('botBeatableLairIn')(theInputOf(G, 0), null, lairs),
         () =>
           fn('botBeatableLair')(theInputOf(aWorld({ world: { provinces: [lairs] } }), 0), {
             id: 1,
