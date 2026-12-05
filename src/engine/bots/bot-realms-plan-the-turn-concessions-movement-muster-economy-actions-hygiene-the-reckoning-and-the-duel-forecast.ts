@@ -1,5 +1,5 @@
 import { COMBAT_ONLY_TACTICS } from '../army-tables.ts';
-import { theViewAComputerRealmPlansFrom } from './the-world-a-computer-realm-plans-from-kept-as-the-last-turn-ended.ts';
+import { theInputAComputerRealmPlansFrom } from './the-input-a-computer-realm-plans-from-its-view-its-realm-its-heroes-and-its-door.ts';
 import { runBotConcessions } from './missions.ts';
 import { runBotMovement } from './movement.ts';
 import { runBotEconomy, runBotOrderHygiene, theBotsRecordOpensForThePageThatAsks } from './economy.ts';
@@ -169,6 +169,8 @@ export function botRealmsPlanTheTurnConcessionsMovementMusterEconomyActionsSprin
   turnContext: TurnContext,
 ) {
   const { G, _botPlayerIdx, reckoningCalls } = turnContext;
+  // each computer realm's input (B-17cf): what it may read and write as it plans; the passes take it in B-17cg to cj
+  const theInputs = new Map([..._botPlayerIdx].map((pi) => [pi, theInputAComputerRealmPlansFrom(G, pi)]));
   // the bots' record of their choices opens for the turn, where a page asks for it (the order hygiene closes it)
   theBotsRecordOpensForThePageThatAsks(G);
   // Phase 3 (pre) — item 2: any bot realm that has lost its last province concedes before it plans
@@ -197,7 +199,7 @@ export function botRealmsPlanTheTurnConcessionsMovementMusterEconomyActionsSprin
   // its realm knows (a war declared on it without warning this turn: not yet, B-17h2): where they differ from the
   // relations as they stand now, each realm asks on the world with its own.
   // Whether it may call it is read from its view where the turn kept the world aside (B-17bk): the Titles card's answer.
-  const mayCallAsItsViewShows = (pi: number) => theViewAComputerRealmPlansFrom(G, pi)?.titles.eligibility.ok ?? null;
+  const mayCallAsItsViewShows = (pi: number) => theInputs.get(pi)?.view()?.titles.eligibility.ok ?? null;
   const theWorldsAsEachKnowsIt = [..._botPlayerIdx].map((pi) => botTheWorldWithTheRelationsTheRealmKnows(G, pi));
   if (theWorldsAsEachKnowsIt.every((world) => world === G))
     runBotReckoning(G, _botPlayerIdx, reckoningCalls, mayCallAsItsViewShows);
