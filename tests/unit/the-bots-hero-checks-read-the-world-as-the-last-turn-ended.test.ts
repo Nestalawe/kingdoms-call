@@ -2,9 +2,10 @@
 // (B-17bj, B-17cn, R-043): whether it has word that a hero fell, the skills its spies told it, and which rival heroes
 // it sees and where, come from the copy of the world the turn kept as it loaded the save; the roll lines' own rule for
 // those skills reads the world as it stands. How it stands with a realm it has met comes from its Diplomacy card in that
-// view (B-17bk); with one it never met, as no card shows it: neutral (B-17bv). Two reads stay as they were, each pinned
-// here: a rival its Clairvoyance watched last turn (B-17cd, KD-570) and any rival while its own war of this turn is in
-// force (B-17cd, KD-629), whom it sees as the saved game has them. A rival commander carries the things its spies'
+// view (B-17bk); with one it never met, as no card shows it: neutral (B-17bv). A rival its Clairvoyance watched last
+// turn is seen where its view draws him, though the turn's start cleared the watch (B-17cd). One read stays as it was,
+// pinned here: any rival while its own war of this turn is in force (B-17cd, KD-629), whom it sees as the saved game
+// has him. A rival commander carries the things its spies'
 // record of him names, none without a record, and no companion's aura lifts him (B-17bw). A wanderer is known by his
 // best skill where it sees him, by his whole sheet beside a hero of its own (B-17bx). A Neutral king's Broker chooses
 // among the wanderers its view lists for hire, by the best skill the list shows (B-17by). A best skill seen is read as
@@ -115,9 +116,10 @@ describe("the bots' hero checks read the world as the last turn ended", () => {
     expect(first?.armies.length, 'his companies, still whole').toBe(3);
   });
 
-  test('a rival its Clairvoyance watched last turn: seen as the saved game has him (B-17cd, KD-570)', () => {
+  test('a rival its Clairvoyance watched last turn: seen where its view draws him, through his cloak, though the turn cleared the watch (B-17cd)', () => {
     const { b, farOff, me } = stage();
     const watched = b.hero({ player: 1, at: farOff });
+    watched['_invisTurn'] = 9; // cloaked in the turn just played: Clairvoyance sees through it
     me['_clairCharThisTurn'] = watched.id;
     const G = b.state();
     upgradeGameState(G);
@@ -127,23 +129,15 @@ describe("the bots' hero checks read the world as the last turn ended", () => {
       'its view draws him, its Clairvoyance target',
     ).toEqual([watched.id]);
     me['_clairCharThisTurn'] = null; // the turn's start clears it
+    const him = b.must(
+      G.characters.find((c) => c.id === watched.id),
+      'the watched hero',
+    );
+    expect(botSeesChar(G, 0, him), 'seen, as its report drew him').toBe(true);
     expect(
-      botSeesChar(
-        G,
-        0,
-        G.characters.find((c) => c.id === watched.id),
-      ),
-      'out of sight in the saved game',
-    ).toBe(false);
-    me['_clairCharThisTurn'] = watched.id;
-    expect(
-      botSeesChar(
-        G,
-        0,
-        G.characters.find((c) => c.id === watched.id),
-      ),
-      'watched in the saved game',
-    ).toBe(true);
+      botVisibleCharsIn(G, 0, G.world.provinces[farOff.id]).map((c) => c.id),
+      'among the heroes it accounts for where he stands',
+    ).toEqual([watched.id]);
   });
 
   test('a rival while its own war of this turn is in force: seen as the saved game has him (B-17cd, KD-629)', () => {

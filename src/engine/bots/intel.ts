@@ -718,17 +718,18 @@ function whereTheViewShowsTheRivalHeroes(view: TheViewARealmPlansFrom): Readonly
 // where the view shows him standing, by the map's sight rule the report's sightings ask, on the world as the last turn
 // ended. The view holds no Spy-stealth stamp, nor does the saved game (KD-624, a known defect a maintainer's answer of 4
 // December keeps): both answer alike, so no read stays for it. The rule asks the true land, never a land an illusion
-// shows, so P1-23i leaves nothing here. Two cases stay on the saved game, where the view sees otherwise:
-// a rival last turn's Clairvoyance watched, whom the view still draws and the turn's start has cleared (B-17cd, KD-570);
-// and any rival while its own war of this turn is in force, which the view doesn't hold (B-17cd, KD-629).
-// From the saved game (those two cases, and a world no turn kept): the bots plan from the save, made before the reports
+// shows, so P1-23i leaves nothing here. A rival its Clairvoyance watched last turn is seen wherever the view draws him,
+// through any cloak, as its report drew him, though the turn's start has cleared the watch in the saved game (B-17cd).
+// One case stays on the saved game, where the view sees otherwise: any rival while its own war of this turn is in
+// force, which the view doesn't hold (B-17cd, KD-629).
+// From the saved game (that case, and a world no turn kept): the bots plan from the save, made before the reports
 // raise an Invisibility cast in the turn just played to the report's turn, so a hero cloaked last turn is hidden here as
 // the report hides him.
 export function botSeesChar(G: GameState, pi: number, c: Character | null | undefined) {
   if (!c?.alive) return false;
   if (c.player === pi) return true;
   const view = theViewAComputerRealmPlansFrom(G, pi);
-  if (view && view.me._clairCharThisTurn !== c.id && !theRealmHasAWarOfItsOwnInForceThisTurn(G, pi))
+  if (view && !theRealmHasAWarOfItsOwnInForceThisTurn(G, pi))
     return whereTheViewShowsTheRivalHeroes(view).get(c.id) === c.location;
   if (theHerosInvisibilityHidesHimNow(c, G.turn - 1)) return false;
   try {
