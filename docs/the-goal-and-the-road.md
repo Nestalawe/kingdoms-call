@@ -84,15 +84,15 @@ the module it changes.
 | The toolset is in place (TypeScript, Vite, Vitest, Playwright, ESLint, Prettier, Zod, Dependabot); the old runner and the stitch build are gone | Met |
 | The balance matrix and the invariants run on every engine pull request; the nightly run exists; `KNOWN_BREACHES` is empty | Met |
 | Every report line goes through `emit` and the perception pass; `playerView` exists | Met |
-| No content effect is checked by name outside the registry | Met for every content family; the alignments' checks by name (the ratchet counts them) move with "every rule into the registry" |
+| No content effect is checked by name outside the registry | Met: no content family or alignment is checked by name outside the registry (the ratchet counts none) |
 | No copy of a rule is left in the player portal; a maintainer ruled each disagreement | Met: the pins that stay are forecast limits the rulings accept (R-128, R-134); the used Stone waits on KD-507; the known defects KD-140, KD-142, KD-151, KD-153 and KD-420 are fixes to come |
 | All code is TypeScript; the engine side is strict; database access is typed | Met: `src/`, every test (P1-14z), the tools and the CI scripts in `.github/scripts/` (B-16) are TypeScript, strict everywhere, and lint refuses `@ts-nocheck` in every TypeScript file; database access goes through the typed access layer and the generated types (P1-17). JavaScript stays only where it is config or copied as it is: `eslint.config.js` (a maintainer's choice), and `public/`'s two classic scripts, `kc-config.js` and the staging footer (the ratchet counts them, so no other joins them) |
-| No known import-rule violation and no unused code; no ESLint suppression on the engine side | Not yet met: the ratchet still counts known violations and unused code, and `src/engine/` and `src/views/` still hold suppressions |
+| No known import-rule violation and no unused code; no ESLint suppression on the engine side | Not yet met: no known import-rule violation is left; the ratchet still counts unused code (KD-339), and `src/engine/` and `src/views/` still hold suppressions (KD-290) |
 | No hand-typed stamps; hashed assets; the version banner works | Met |
 | The harness is enforced: hooks, the Node pin, ratchets, coverage thresholds and the harness test, in CI | Met |
 | Pages reach the database only through the access layer, tested per role against the local Supabase; `stub-db` deleted; property tests with fixed seeds; two mutation sessions or more | Met |
 | The architecture checks run in CI: the layers and cycles, knip, the purity test, the registry and content completeness tests; the module map is generated | Met (the content completeness test lists the gaps it found when it came in, each a known defect) |
-| No test injects code into a page's source; every test is TypeScript; saves are versioned and checked; items have ids | Not yet met: the saves part is met, and every test is TypeScript (P1-14z); items have no ids yet (P1-20) |
+| No test injects code into a page's source; every test is TypeScript; saves are versioned and checked; items have ids | Not yet met: the saves part is met, and every test is TypeScript (P1-14z); three tests still run page code in a vm (KD-291); items have no ids yet (P1-20) |
 | Names say what the code does: the glossary's renames (P1-24) | Not yet met |
 | A typical batch item needs only `CLAUDE.md`, the architecture overview and one to three modules (checked on three batches) | Not yet met: not yet checked on a batch |
 

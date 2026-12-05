@@ -1,7 +1,7 @@
 # The backlog: B-17, the bots' improvement machinery
 
 Part of [the backlog](README.md), in the same columns ([how to read a row](README.md#how-to-read-a-row)): B-17's
-group heading and its rows. BOT-V1 is [the top's group 1](README.md#1-bot-v1-the-move-and-the-fixes), its rows in
+group heading and its rows. BOT-V1 is [the top's group 1](README.md#1-bot-v1-the-fixes-and-the-shape-in-one-pull-request), its rows in
 [their own file](the-b-17-group-bot-v1-a-computer-realm-plans-from-its-realms-view.md); the rows after it belong to Later's [ground for the redesign](the-later-group-what-serves-a-later-outcome-or-waits.md#the-ground-for-the-redesign).
 
 ## The groups
@@ -57,8 +57,8 @@ redesign. Its plan (27 November) is in B-17a's pull request, #868; its decisions
 - **A rival hero the bots know nothing of** counts as 20 hit points in their duel forecasts (as built, #927): the
   bots' judgement, not a rule (a maintainer's answer of 1 December).
 
-Its known defects, each keeping its id and its row in the bots' known defects
-([part 1](known-defects-the-bots.md), [part 2](known-defects-the-bots-part-2.md), [part 3](known-defects-the-bots-part-3.md)):
+Its known defects, each keeping its id and its row in [the bots' known defects](known-defects-the-bots.md), or, where
+the assessment of 5 December gathered it, in a sweep's file ([Later](the-later-group-what-serves-a-later-outcome-or-waits.md#the-words-batch-and-the-sweeps)):
 - the bots' copies of a rule that agree with it, made to ask the rule by B-17l and B-17m (the move
   reaches and the infiltration's reach differed, and are fixed by #950);
   KD-175 (two more copies of the hex step) and KD-534 (the engine's own copies of the five orders a season) agree with
@@ -86,7 +86,7 @@ realms' turns (B-17al) and play a realm (B-17am). Their rows are in
 ## After Runs C and D
 
 In Later's [ground for the redesign](the-later-group-what-serves-a-later-outcome-or-waits.md#the-ground-for-the-redesign),
-after the tranche, as a maintainer answered on 2 December. BOT-V1, [the top's group 1](README.md#1-bot-v1-the-move-and-the-fixes),
+after the tranche, as a maintainer answered on 2 December. BOT-V1, [the top's group 1](README.md#1-bot-v1-the-fixes-and-the-shape-in-one-pull-request),
 comes first.
 Claude's turn tool takes a `--seat` option: B-28 below (a maintainer's answer of 4 December).
 

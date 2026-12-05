@@ -7,7 +7,6 @@ defects placed so far come after the rebuild, in [Later](the-later-group-what-se
 
 | Id | What | Impact | Outcome | Size | Maintainer ✓ | Status | PR | Why here |
 |---|---|---|---|---|---|---|---|---|
-| P1-22 | What the balance matrix reaches. Its code coverage and the proof tools are built (`tools/proof/`); its content coverage is still to plan | Maintainers: shows which content no matrix game plays | Phase 1 | Medium | ✓ | 🟦 | #287 | |
 | P2-16 | A running game and its logs are read only by its GM, its players and the Overlord (D-10). Live since 16 October; waiting for a maintainer's check on the live site: a running game opened as its GM and as a player, and the Hall of Fame, each reads as before | The maintainers: one check on the live site closes it | Phase 2 | Small | ✓ 🔑 | 🟦 | #106 | |
 | B-10 | The playtesters told what two merged tranches changed: a maintainer gives them the `## For playtesters` sections of #366 to #372, and of #494 and #504 | Players: they learn what changed in their games | Phase 1 | Small | – | ⬜ | | |
 | B-12 | The fixes kept private until they merge; a maintainer holds the list | The maintainers: the private fixes keep their place in the one order of work | – | – | ✓ | ⬜ | | |

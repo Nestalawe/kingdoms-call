@@ -61,3 +61,10 @@ P1-23's rows from P1-23g on; its first rows, and the ids dropped, are in [part 1
 - P1-23bn: #919 The Admiralty discovery's text says the old Corsair companies get its upkeep discount too, as the turn gives it (R-147); nothing changes in play
 - P1-23bo: #920 A hero always has a maximum of hit points (R-194): the save refuses a hero or a grave with none, or 0, and the bots' and the engine's fallbacks go; nothing changes in play (a personal combat's shapes: KD-563)
 - P1-23at: #989 The Spy order's odds are written as the turn gives them (R-167, in part); the rest is P1-23bp
+
+## P1-22
+
+What the balance matrix reaches: its code coverage and the proof tools were built; its content coverage was dropped on
+2026-12-05 (a maintainer's answer: BOT-S3 already fails a run when an alignment ability goes unused).
+
+- P1-22: #287 The proof tools, and which lines the balance matrix reaches
