@@ -1,7 +1,8 @@
 // The bots' checks of a province read the realm's view of the world as the last turn ended (B-17bi, R-043): the land,
 // holder, wealth and levies of a province it sees (and the holder its guess at a visited province's defence weighs),
 // the provinces it remembers, the features its map shows (those it discovered or its exploring revealed, and the ritual sites of its own land:
-// B-17cd) and the graves it knows of come from the copy
+// B-17cd; the court's count of lairs and the lair a hero raids take those its exploring revealed too) and the graves
+// it knows of come from the copy
 // of the world the turn kept as it loaded the save, not from the world as the turn's start has left it. A province beside
 // only a hero of its own: its holder, wealth and levies as its memory last saw them, as the report draws it (B-17cb).
 // One read the view can't give yet stays on the world as it stands: the true land of a province it sees only on the
@@ -31,7 +32,8 @@ import {
   botProvUndefended,
   botSignaturePre,
 } from '../../src/engine/bots/missions.ts';
-import { botCastPlan } from '../../src/engine/bots/spellcraft.ts';
+import { botBeatableLairIn, botCastPlan } from '../../src/engine/bots/spellcraft.ts';
+import { botTheLairsItsMapShows } from '../../src/engine/bots/specialists.ts';
 import { playerView } from '../../src/engine/sight/what-each-realm-may-see-of-the-world.ts';
 import { upgradeGameState } from '../../src/engine/saves/upgrade-a-saved-game-and-check-it.ts';
 
@@ -164,6 +166,34 @@ describe("the bots' province checks read the world as the last turn ended", () =
       botLairCandidates(G, 0, him, 4).map((x) => x.f.name),
       'the cave its exploring revealed, a lair to clear',
     ).toEqual(['A Mapped Cave']);
+  });
+
+  test('the lairs its exploring revealed: counted for the court, and a lair its hero may raid (B-17cd)', () => {
+    const { b, G } = stage();
+    const hero = b.hero({ player: 0, at: b.X });
+    const aLair = (name: string, band?: number) => ({
+      name,
+      cleared: false,
+      discoveredBy: [] as number[],
+      monster: { hp: 10, power: 'Weak' },
+      ...(band ? { _rumourOdds: { 0: { charId: hero.id, turn: G.turn, band } } } : {}),
+    });
+    const lairs = [aLair('A Mapped Den', 200), ...['B', 'C', 'D', 'E'].map((k) => aLair(`Mapped Den ${k}`))];
+    G.world.provinces.forEach((p) => {
+      p.features = []; // no other lair anywhere
+    });
+    b.X['features'] = lairs;
+    b.X['exploredBy'] = { '0': 100 }; // explored to the full: its report lists every one, though none is discovered
+    keepTheWorldTheComputerRealmsPlanFrom(G, playerView);
+    const him = b.must(
+      G.characters.find((c) => c.id === hero.id),
+      'its hero',
+    );
+    expect(botTheLairsItsMapShows(G, 0), 'every lair its report lists').toBe(lairs.length);
+    expect(
+      botBeatableLairIn(G, him, G.world.provinces[b.X.id]),
+      'the den its hero has a rumour on, though only its exploring revealed it',
+    ).toBe(0);
   });
 
   test("a visited province's guess at its defence: the holder as the view shows it", () => {

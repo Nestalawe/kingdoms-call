@@ -7,13 +7,13 @@ import type {
 } from '../../content/kingdoms-call-data.ts';
 import { kcRng } from '../rng.ts';
 import { GUARDIAN_POWER_RANK, SKILL_LABELS } from '../army-tables.ts';
-import { featDiscovered } from '../sight/heroes-in-sight-features-discovered-and-army-size-bands.ts';
 import {
   BOT_HEX_DIRS,
   BOT_SEA_ALL,
   botBelief,
   botConceded,
   botKnows,
+  botKnownFeaturesAndTheirPlaces,
   botKnowsOfGravesHere,
   botNeighbourProv,
   botRelationRaw,
@@ -960,7 +960,8 @@ export function botCanBeatGuardian(
 export function botBeatableLair(G: GameState, c: Character) {
   return botBeatableLairIn(G, c, G.world.provinces[c.location]);
 }
-// only lairs this realm has DISCOVERED are candidates, and they are ranked by the guardian's danger
+// only lairs on this realm's map are candidates (those it discovered and those its exploring revealed, as its view
+// lists them: B-17cd; where no turn kept the world, those it discovered), and they are ranked by the guardian's danger
 // rather than by the hoard inside — the size of a hoard is not something a player knows before
 // opening the chest, and bots were sorting the world's treasure by value. The index returned is
 // still the index into prov.features, which is what the Search order expects.
@@ -970,11 +971,12 @@ export function botBeatableLairIn(G: GameState, c: Character, prov: Province | n
   );
   if (!prov || !features) return -1;
   const pi = asItsGuardReadsIt(c)?.player ?? null;
+  const onItsMap = pi != null ? new Set(botKnownFeaturesAndTheirPlaces(G, pi, prov).map((k) => k.li)) : null;
   let bestIdx = -1,
     bestRating = -1;
   features.forEach((f, idx) => {
     if (!f || f.cleared || f.ritualSite) return;
-    if (pi != null && !featDiscovered(f, pi)) return; // not on this realm's map
+    if (onItsMap && !onItsMap.has(idx)) return; // not on this realm's map
     if (!botCanBeatGuardian(c, f.monster, G, pi, f)) return; // no rumour yet in the band the weight asks
     const POWER_RANK: Readonly<Partial<Record<string, number>>> = { ...GUARDIAN_POWER_RANK };
     const rating = POWER_RANK[f.monster?.power ?? ''] ?? 0; // the guardian's power band IS public once discovered

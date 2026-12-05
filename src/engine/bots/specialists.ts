@@ -4,7 +4,6 @@ import { THE_STATES_TWO_REALMS_STAND_IN } from '../../content/the-relations-betw
 import { THE_HERO_ORDERS } from '../../content/the-hero-orders-their-keys-the-names-the-turn-reads-them-by-and-their-tiers.ts';
 import { GUARDIAN_POWER_RANK, SKILL_LABELS, STEAL_TIER_PEN } from '../army-tables.ts';
 import { GRAND_HEIST_RICH_TAX } from '../items/tiers-and-hoards.ts';
-import { featDiscovered } from '../sight/heroes-in-sight-features-discovered-and-army-size-bands.ts';
 import {
   BOT_DEF_BONUS,
   BOT_SEA_ALL,
@@ -18,6 +17,7 @@ import {
   botEffForce,
   botForceStrength,
   botKnows,
+  botKnownFeatures,
   botKnowsGraves,
   botMapAsKnown,
   botMarginFor,
@@ -225,6 +225,19 @@ function theSkillOfTheRole(role: string): string | undefined {
 /** The roles a hero may hold, in the order the court is filled. */
 type ASpecialistsRole = 'slayer' | 'scout' | 'scholar' | 'spy' | 'thief' | 'mage';
 // SPECIALIST ASSIGNMENT — cached per turn. `excluded` = ids already claimed (companions).
+/** B-17cd (R-043): how many guarded lairs, not yet cleared, realm `pi`'s map shows on land it knows: those it
+ *  discovered and those its exploring revealed, as its view lists them (botKnownFeatures). The court wants a second
+ *  slayer once there are enough of them. Where no turn kept the world, those it discovered. */
+export function botTheLairsItsMapShows(G: GameState, pi: number): number {
+  return theProvincesOf(G).reduce(
+    (n, x) =>
+      n +
+      (x && x.terrain !== 'sea' && botKnows(G, pi, x.id)
+        ? botKnownFeatures(G, pi, x).filter((f) => !f.cleared && !f.ritualSite && f.monster).length
+        : 0),
+    0,
+  );
+}
 export function botSpecialistRoles(
   G: GameState,
   pi: number,
@@ -258,15 +271,7 @@ export function botSpecialistRoles(
   const unmapped = theProvincesOf(G).filter(
     (x) => itHolds(G, pi, x) && x.terrain !== 'sea' && (Number(x.exploredBy?.[pi]) || 0) < 100,
   ).length;
-  const lairs = theProvincesOf(G).reduce(
-    (n, x) =>
-      n +
-      (x && x.terrain !== 'sea' && botKnows(G, pi, x.id)
-        ? theFeaturesWithGapsOf(x).filter((f) => f && !f.cleared && !f.ritualSite && f.monster && featDiscovered(f, pi))
-            .length
-        : 0),
-    0,
-  );
+  const lairs = botTheLairsItsMapShows(G, pi);
   const titles = botTargetTitles(G, pi); // review II A6: a chased title buys a second specialist
   // of the role whose work earns the title's deeds (its row's), as many more as the bots' weights of a title say
   const theMoreAChasedTitleWants = theWeightsOfThisKindARealmOfThisAlignmentReadsInTheSeatInPlay(
