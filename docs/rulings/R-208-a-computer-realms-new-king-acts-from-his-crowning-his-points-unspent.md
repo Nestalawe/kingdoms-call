@@ -2,7 +2,7 @@
 
 - **Decided:** 2026-12-05, a maintainer
 - **Status:** Confirmed
-- **Source:** Question 201 (2026-12-05, #1019): when a computer realm's king falls, does his heir act at once? Answer: option 1, the heir's mark is cleared for computer realms only, at the succession, and his 4 points stay unspent; the maintainer's answer of 5 December, evening.
+- **Source:** Question 201 (2026-12-05, #1019): when a computer realm's king falls, does his heir act at once? Answer: option 1: for computer realms only, the succession clears the new king's mark and leaves his 4 points unspent; the maintainer's answer of 5 December, evening.
 - **Enforced by:** [`new-turn-succession-and-summons-called-directly`](../../tests/unit/new-turn-succession-and-summons-called-directly.test.ts)
 
 When a realm's king falls, the turn crowns his heir and marks him as a new king waiting for his realm's word. A

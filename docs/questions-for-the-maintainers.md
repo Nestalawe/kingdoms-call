@@ -38,3 +38,21 @@ the question (for example "2026-11-20: (1)"). Then click **Commit changes**.
 
 Also open: the one point each ruling marked "(open question)" in [the rulings' index](rulings/README.md) leaves, in its
 "Open" line. For example, [R-082](rulings/R-082-run-them-down.md) leaves open whether +15% is the right figure.
+
+## 203. How does a computer fleet judge whether a sea it can't see now is guarded, when it sails through?
+
+Found on 6 December 2026 (#1020, KD-567). *Unlocks:* the rest of B-17cb, and so B-17ck. A fleet or a flying column
+crosses an unheld sea only if no guards hold it; today the bots read those guards from the saved game, even for a sea
+the realm neither sees nor has visited.
+
+1. **The guards as the saved game holds them (as built).** No change in play; a computer realm knows what its report
+   doesn't show.
+2. **Guessed from the sea's wealth band, as KD-567's row says.** Every such sea counts as guarded, so fleets cross only
+   seas in sight, visited or held: far less movement by sea.
+3. **By the beasts its map shows.** The map gives a sea's kind, now or as last seen; the world makes open water with no
+   guards, so open water is crossed and a sea with beasts is not. Close to today's play.
+
+*Assessment:* (3), it reads only what the player's map shows and keeps fleets moving. *Example:* Esterhold's fleet
+would sail through the Tern Reach, last seen three turns ago as open water; under (2) it would not.
+
+*Touches:* R-043
