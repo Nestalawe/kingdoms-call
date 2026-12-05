@@ -5,7 +5,10 @@ import {
   THE_KIND_A_BLANK_OR_UNKNOWN_ORDER_READS_AS,
 } from '../../content/the-hero-orders-their-keys-the-names-the-turn-reads-them-by-and-their-tiers.ts';
 import { SKILL_LABELS } from '../army-tables.ts';
-import { botDrillUseful, botPracticeSkill } from './the-skill-a-computer-realms-hero-practises-next-and-whether-drilling-his-troops-helps.ts';
+import {
+  botDrillUseful,
+  botPracticeSkill,
+} from './the-skill-a-computer-realms-hero-practises-next-and-whether-drilling-his-troops-helps.ts';
 import { provOf } from '../world/map-helpers.ts';
 import { skillLevel } from '../titles/perks.ts';
 import { areEnemies } from '../realms/relations-and-captures.ts';
