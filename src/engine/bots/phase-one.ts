@@ -8,7 +8,6 @@ import {
   BOT_HEX_DIRS,
   BOT_SEA_ALL,
   botBattleForce,
-  botConceded,
   botEffForce,
   botForceStrength,
   botMarginFor,
@@ -24,6 +23,7 @@ import {
   botTheHolderAsItsMapShows,
   botTheWealthItKnowsOf,
 } from './intel.ts';
+import { botConceded } from '../rules-on-plain-values/whether-a-realm-has-conceded.ts';
 import {
   BOT_P1,
   botAtWar,

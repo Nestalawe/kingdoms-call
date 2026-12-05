@@ -5,7 +5,7 @@ import {
   THE_KIND_A_BLANK_OR_UNKNOWN_ORDER_READS_AS,
 } from '../../content/the-hero-orders-their-keys-the-names-the-turn-reads-them-by-and-their-tiers.ts';
 import { SKILL_LABELS } from '../army-tables.ts';
-import { botDrillUseful } from '../bots/economy.ts';
+import { botDrillUseful, botPracticeSkill } from './the-skill-a-computer-realms-hero-practises-next-and-whether-drilling-his-troops-helps.ts';
 import { provOf } from '../world/map-helpers.ts';
 import { skillLevel } from '../titles/perks.ts';
 import { areEnemies } from '../realms/relations-and-captures.ts';
@@ -27,7 +27,6 @@ import {
   THE_HERO_WHOSE_ORDER_IS_RESOLVING,
   THE_PHASE_THE_LINE_IS_WRITTEN_IN,
 } from '../turn/events-and-their-audiences.ts';
-import { botPracticeSkill } from '../bots/strategy.ts';
 import { asItsGuardReadsIt } from '../rules-on-plain-values/a-guarded-value-read-as-it-is-and-a-skill-held-above-nothing.ts';
 import { thePowerAnItemWorksWhenUsed } from '../rules/the-registry-of-magic-item-effects.ts';
 import type { Character, Item } from '../../schemas/saved-game-state.ts';

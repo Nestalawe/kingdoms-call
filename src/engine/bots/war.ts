@@ -1,5 +1,4 @@
 import { THE_STATES_TWO_REALMS_STAND_IN } from '../../content/the-relations-between-two-realms-the-three-states-a-pair-stands-in-and-the-treat-declaration.ts';
-import { KC_UNIT_CLASS } from '../../content/kingdoms-call-data.ts';
 import { unitBaseStrength } from '../rules-on-plain-values/unit-types-and-base-strength.ts';
 import { alignDistP } from '../rules-on-plain-values/alignments-and-a-wandering-heros-hire-wage.ts';
 import { doesAnAlignmentDeclareWarWithoutWarning } from '../rules-on-plain-values/the-creeds-that-war-without-warning-break-an-alliance-into-war-and-conquer-by-a-doctrine.ts';
@@ -37,25 +36,15 @@ import {
   whetherTheRealmHoldsTheProvinceAsItsViewShows as itHolds,
 } from './the-world-a-computer-realm-plans-from-kept-as-the-last-turn-ended.ts';
 import { asItsGuardReadsIt } from '../rules-on-plain-values/a-guarded-value-read-as-it-is-and-a-skill-held-above-nothing.ts';
+import {
+  THE_TURNS_THE_WORLD_KEEPS_THE_NEWS_OF_A_BATTLE_BETWEEN_TWO_REALMS,
+  theNewsHolder,
+} from '../world/the-news-the-world-keeps-of-each-battle-between-two-realms.ts';
+import type { ABattlesNews } from '../world/the-news-the-world-keeps-of-each-battle-between-two-realms.ts';
 import type { PhaseOrder } from '../../schemas/orders-a-realm-submits.ts';
 import type { Army, BotIntelHero, Character, GameState, Province } from '../../schemas/saved-game-state.ts';
 
 // Its types (plan P1-10b44): each parameter typed as wide as the body's guards, so each guard stays.
-/** A battle between two realms as the war's news holds it: its province is none where the battle's merit is counted
- *  with no province. */
-interface ABattlesNews {
-  readonly t: number;
-  readonly p: number | null;
-  readonly a: number;
-  readonly d: number;
-  readonly w: number;
-  readonly al: number;
-  readonly dl: number;
-}
-/** The world, where the war's news is read and written (a battle's province may be none). */
-function theNewsHolder(G: GameState): { _battleNews?: (ABattlesNews | null | undefined)[] | undefined } {
-  return G;
-}
 /** The world's characters, where the code tests the list for a gap. */
 function theCharactersOf(G: GameState): readonly (Character | null | undefined)[] {
   return asItsGuardReadsIt(G.characters) ?? [];
@@ -218,27 +207,6 @@ export const BOT_WAR = {
       .theShareOfTheRivalsStrengthBelowWhichARealmWithNoPrizeInReachAcceptsItsPeace;
   },
 }; // accept a rival's peace below these ratios (and below the bar)
-// Battles between two realms, kept a few turns so bots can read recent fortunes (GM creditBattle).
-/** The world keeps the news of a battle between two realms this many turns: the rule (#956), which the bots read, not a
- *  weight of theirs. */
-export const THE_TURNS_THE_WORLD_KEEPS_THE_NEWS_OF_A_BATTLE_BETWEEN_TWO_REALMS = 4;
-export function noteRealmBattle(
-  G: GameState,
-  provId: number | null,
-  atk: number,
-  def: number,
-  won: boolean,
-  atkLost: number | undefined,
-  defLost: number | undefined,
-) {
-  const t = G.turn || 0;
-  const H = theNewsHolder(G);
-  const kept = (H._battleNews ?? []).filter(
-    (x) => x && t - x.t <= THE_TURNS_THE_WORLD_KEEPS_THE_NEWS_OF_A_BATTLE_BETWEEN_TWO_REALMS,
-  );
-  H._battleNews = kept;
-  kept.push({ t, p: provId, a: atk, d: def, w: won ? 1 : 0, al: Number(atkLost) || 0, dl: Number(defLost) || 0 });
-}
 // News of a battle reaches realm pi only if it fought in it, attacking or defending (B-17cc, R-043). Its report tells
 // a battle's lines to those who fought it; a realm that only watched one reads it through a line alone (a spy's
 // lingering sight, its Clairvoyance), and R-043 counts what a line alone showed as unseen. Whether the realm sees the
@@ -631,7 +599,6 @@ export function botPlanAssaults(G: GameState, pi: number, chars: readonly Charac
 // (a king's death triggers succession and can swing the game). hasKing also earns a slimmer attack
 // margin — bots take a little more risk to land an assassination.
 // ── NAVAL ────
-export const BOT_LIGHT_ARMIES = new Set(KC_UNIT_CLASS.lightFoot); // the light foot (seaLiftShortfall reads it, until KD-580)
 // A force carrying land troops it can ferry (has fleets AND land armies) — the invasion package.
 export function botIsLoadedFleet(armies: TheUnitsAsTheNavalChecksReadThem) {
   armies = armies ?? [];

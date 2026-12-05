@@ -14,7 +14,6 @@ import {
   BOT_HEX_DIRS,
   BOT_SEA_ALL,
   botBattleForce,
-  botConceded,
   botForceStrength,
   botMapAsKnown,
   botNeighbourProv,
@@ -28,6 +27,7 @@ import {
   botTheCapitalOfAsItsMapShows,
   botTheHolderAsItsMapShows,
 } from './intel.ts';
+import { botConceded } from '../rules-on-plain-values/whether-a-realm-has-conceded.ts';
 import { botLairDir, botPlanAssaults } from './war.ts';
 import {
   BOT_FLYING_TYPES,

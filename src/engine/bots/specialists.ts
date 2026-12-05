@@ -67,12 +67,12 @@ import {
   botPassable,
   botPathDirs,
   botPathLen,
-  botPracticeSkill,
   botRecruitOrder,
   botRoles,
   botCastLimit,
   botSkillsUnknown,
 } from './strategy.ts';
+import { botPracticeSkill } from '../orders/the-skill-a-computer-realms-hero-practises-next-and-whether-drilling-his-troops-helps.ts';
 import { BOT_SCHOOLS } from './schools.ts';
 import {
   botAllyNear,

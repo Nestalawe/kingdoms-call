@@ -136,6 +136,14 @@ const theBotsEconomy = await import('../../src/engine/bots/economy.ts');
 const theSeats =
   await import('../../src/engine/bots/the-weights-each-bot-realms-seat-plays-read-live-the-newest-when-no-seat-is-set.ts');
 const theBotsIntel = await import('../../src/engine/bots/intel.ts');
+// the rules the bots held until B-17ct, which the engine also calls
+const thePracticeSwitch =
+  await import('../../src/engine/orders/the-skill-a-computer-realms-hero-practises-next-and-whether-drilling-his-troops-helps.ts');
+const theConcession = await import('../../src/engine/rules-on-plain-values/whether-a-realm-has-conceded.ts');
+const theCombatMark =
+  await import('../../src/engine/world/the-mark-a-personal-combat-leaves-on-its-province-this-turn.ts');
+const theBareTax =
+  await import('../../src/engine/rules-on-plain-values/the-bare-tax-of-the-provinces-a-realm-holds.ts');
 const theBotsMissions = await import('../../src/engine/bots/missions.ts');
 const theBotsMovement = await import('../../src/engine/bots/movement.ts');
 const theBotsPhaseOne = await import('../../src/engine/bots/phase-one.ts');
@@ -169,13 +177,13 @@ const { BOT_SKILL_BUILD, _usedBotKingdomNames } = theBotsSetUp;
 const THE_ENGINES_FUNCTIONS_CALLED_BY_NAME = {
   alignDistP: theAlignments.alignDistP,
   botCastLimit: theBotsStrategy.botCastLimit,
-  botDrillUseful: theBotsEconomy.botDrillUseful,
+  botDrillUseful: thePracticeSwitch.botDrillUseful,
   runBotEconomy: theBotsEconomy.runBotEconomy,
   runBotOrderHygiene: theBotsEconomy.runBotOrderHygiene,
   botAlignOf: theBotsIntel.botAlignOf,
   botBattleForce: theBotsIntel.botBattleForce,
   botBelief: theBotsIntel.botBelief,
-  botConceded: theBotsIntel.botConceded,
+  botConceded: theConcession.botConceded,
   botDruidShortfall: theBotsIntel.botDruidShortfall,
   botEffForce: theBotsIntel.botEffForce,
   botFervourMult: theBotsIntel.botFervourMult,
@@ -197,7 +205,7 @@ const THE_ENGINES_FUNCTIONS_CALLED_BY_NAME = {
   botTuning: theBotsIntel.botTuning,
   botTurnCache: theBotsIntel.botTurnCache,
   botVisibleCharsIn: theBotsIntel.botVisibleCharsIn,
-  markProvinceCombat: theBotsIntel.markProvinceCombat,
+  markProvinceCombat: theCombatMark.markProvinceCombat,
   botAirStrike: theBotsMissions.botAirStrike,
   botAllyNear: theBotsMissions.botAllyNear,
   botConsecrateOK: theBotsMissions.botConsecrateOK,
@@ -317,7 +325,7 @@ const THE_ENGINES_FUNCTIONS_CALLED_BY_NAME = {
   botNeedsSlayer: theBotsStrategy.botNeedsSlayer,
   botPassable: theBotsStrategy.botPassable,
   botPathDirs: theBotsStrategy.botPathDirs,
-  botPracticeSkill: theBotsStrategy.botPracticeSkill,
+  botPracticeSkill: thePracticeSwitch.botPracticeSkill,
   botRaiseTargets: theBotsStrategy.botRaiseTargets,
   botRecruitCmdr: theBotsStrategy.botRecruitCmdr,
   botRecruitOrder: theBotsStrategy.botRecruitOrder,
@@ -325,7 +333,7 @@ const THE_ENGINES_FUNCTIONS_CALLED_BY_NAME = {
   botRoleTrainSkill: theBotsStrategy.botRoleTrainSkill,
   botRoles: theBotsStrategy.botRoles,
   botSeaReach: theBotsStrategy.botSeaReach,
-  botTaxIncome: theBotsStrategy.botTaxIncome,
+  botTaxIncome: theBareTax.botTaxIncome,
   botUnderAttack: theBotsStrategy.botUnderAttack,
   botUpdateIntel: theBotsStrategy.botUpdateIntel,
   botUpkeep: theBotsStrategy.botUpkeep,

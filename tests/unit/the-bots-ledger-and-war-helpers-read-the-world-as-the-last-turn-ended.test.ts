@@ -9,14 +9,8 @@
 // realm's view of it.
 import { describe, expect, test } from 'vitest';
 import { aBotBoard } from '../lib/the-middle-of-a-bot-world-on-the-engines-modules.ts';
-import {
-  botAtWar,
-  botLandCount,
-  botLedger,
-  botRoles,
-  botTaxIncome,
-  botUpkeep,
-} from '../../src/engine/bots/strategy.ts';
+import { botAtWar, botLandCount, botLedger, botRoles, botUpkeep } from '../../src/engine/bots/strategy.ts';
+import { botTaxIncome } from '../../src/engine/rules-on-plain-values/the-bare-tax-of-the-provinces-a-realm-holds.ts';
 import { botOwnPower, botStillExpanding, botWarPrize } from '../../src/engine/bots/war.ts';
 import { runBotEconomy } from '../../src/engine/bots/economy.ts';
 import { botNeighbourProv } from '../../src/engine/bots/intel.ts';

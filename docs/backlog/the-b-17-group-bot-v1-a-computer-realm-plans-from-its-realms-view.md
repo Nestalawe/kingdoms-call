@@ -45,8 +45,7 @@ order of the table, its risk accepted for speed. It mixes a refactor with change
 
 | Id | What | Impact | Outcome | Size | Maintainer ✓ | Status | PR | Why here |
 |---|---|---|---|---|---|---|---|---|
-| B-17ct | The bots' helpers that the engine outside `src/engine/bots/` also calls (the tax income, for one; the titles call `intel.ts`) move out of `bots/` as shared rules, where [the layers](../architecture/the-layers-of-src-and-the-module-map-generated-from-its-imports.md) allow; the bots call them through their input. Measured first (#1019 counted 59 such calls at 9c98773a); the module map is regenerated and the import rules' known findings only shrink (a maintainer's answer of 5 December). After B-17cf | The maintainers: no game changes | The ground for the redesign | Medium | – | ⬜ | | The shape, in order: first, so that B-17ck can forbid the saved game in `bots/` outright |
-| B-17cg | In `strategy.ts` and `intel.ts` the input replaces the saved game. After B-17ct | The maintainers: no game changes | The ground for the redesign | Medium | – | ⬜ | | The shape, in order |
+| B-17cg | In `strategy.ts` and `intel.ts` the input replaces the saved game. After B-17ct (#1020) | The maintainers: no game changes | The ground for the redesign | Medium | – | ⬜ | | The shape, in order |
 | B-17ch | In `movement.ts`, `war.ts` and `phase-one.ts` the input replaces the saved game. After B-17cg | The maintainers: no game changes | The ground for the redesign | Medium | – | ⬜ | | The shape, in order |
 | B-17ci | In `specialists.ts` and `spellcraft.ts` the input replaces the saved game. After B-17ch | The maintainers: no game changes | The ground for the redesign | Medium | – | ⬜ | | The shape, in order |
 | B-17cj | In `missions.ts`, `economy.ts` and the diplomacy file the input replaces the saved game. After B-17ci | The maintainers: no game changes | The ground for the redesign | Medium | – | ⬜ | | The shape, in order |

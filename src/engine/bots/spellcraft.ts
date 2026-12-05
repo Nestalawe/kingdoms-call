@@ -11,7 +11,6 @@ import {
   BOT_HEX_DIRS,
   BOT_SEA_ALL,
   botBelief,
-  botConceded,
   botKnows,
   botKnownFeaturesAndTheirPlaces,
   botKnowsOfGravesHere,
@@ -29,6 +28,7 @@ import {
   botTheHolderAsItsMapShows,
   botTheWealthItKnowsOf,
 } from './intel.ts';
+import { botConceded } from '../rules-on-plain-values/whether-a-realm-has-conceded.ts';
 import { BOT_SCHOOLS } from './schools.ts';
 import {
   THE_WEIGHTS_OF_THE_SEAT_IN_PLAY,
@@ -48,13 +48,13 @@ import {
   botHasMetPlayers,
   botIsTeach,
   botNearbyThreat,
-  botPracticeSkill,
   botRaiseTargets,
   botRoleTrainSkill,
   botRumourFor,
   botCastLimit,
   botSkillsUnknown,
 } from './strategy.ts';
+import { botPracticeSkill } from '../orders/the-skill-a-computer-realms-hero-practises-next-and-whether-drilling-his-troops-helps.ts';
 import { theNameOfTheSpell } from './the-name-of-a-spell-by-its-slug.ts';
 import { THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY } from './the-bots-valuation-of-each-alignment-ability-keyed-by-the-ability.ts';
 import { asItsGuardReadsIt } from '../rules-on-plain-values/a-guarded-value-read-as-it-is-and-a-skill-held-above-nothing.ts';

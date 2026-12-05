@@ -4,7 +4,7 @@ import { SEA_TYPES } from '../rules-on-plain-values/units-that-fly-sail-or-can-b
 import { shuffleP } from '../battle/fortune.ts';
 import { _escapesTheEnd, _garrethEscapeLine } from '../names.ts';
 import { d100 } from '../dice-and-army-names.ts';
-import { markProvinceCombat } from '../bots/intel.ts';
+import { markProvinceCombat } from '../world/the-mark-a-personal-combat-leaves-on-its-province-this-turn.ts';
 import { getNeighborsP } from '../world/map-helpers.ts';
 import { skillLevel } from '../titles/perks.ts';
 import { areEnemies } from '../realms/relations-and-captures.ts';

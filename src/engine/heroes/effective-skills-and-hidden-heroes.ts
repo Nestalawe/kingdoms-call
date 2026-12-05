@@ -6,7 +6,7 @@ import { activeItems } from '../items/equipment.ts';
 import { theHerosItemsHideHisFace } from '../rules/the-registry-of-magic-item-effects.ts';
 import { effSkillOf, skillBonusBreakdown } from './skills-and-hp.ts';
 import type { ASourceOfASkillsBonus } from './skills-and-hp.ts';
-import { theSkillsARealmHasEarnedOfAHeroAsTheWorldStands } from '../bots/intel.ts';
+import { theSkillsARealmHasEarnedOfAHeroAsTheWorldStands } from '../rules-on-plain-values/the-skills-a-realm-has-earned-of-a-hero-as-its-spies-last-told-them.ts';
 import { skillLevel } from '../titles/perks.ts';
 import type { HeroOfSkills } from '../rules-on-plain-values/alignments-and-a-wandering-heros-hire-wage.ts';
 import type { SkillLevels } from '../../schemas/saved-game-state.ts';

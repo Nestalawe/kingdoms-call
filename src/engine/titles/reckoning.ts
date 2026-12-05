@@ -13,7 +13,7 @@ import {
   type AHeroAsTheImperialTitlesMeasureHim,
 } from '../rules-on-plain-values/the-merit-a-hero-or-the-figure-a-realm-holds-an-imperial-title-by-as-its-row-measures-it.ts';
 import { _skillItem, activeItems } from '../items/equipment.ts';
-import { botConceded } from '../bots/intel.ts';
+import { botConceded } from '../rules-on-plain-values/whether-a-realm-has-conceded.ts';
 import { eachBotRealmPlansInItsSeat } from '../bots/the-weights-each-bot-realms-seat-plays-read-live-the-newest-when-no-seat-is-set.ts';
 import { theLevelsARealmsDiscoveriesAddToAFightersSkills } from '../rules/the-registry-of-discovery-effects.ts';
 import {

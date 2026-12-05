@@ -50,6 +50,10 @@ import {
 } from '../sight/the-provinces-a-realm-has-in-sight-now-and-those-it-has-visited.ts';
 import { asItsGuardReadsIt } from '../rules-on-plain-values/a-guarded-value-read-as-it-is-and-a-skill-held-above-nothing.ts';
 import { theHerosInvisibilityHidesHimNow } from '../rules-on-plain-values/whether-a-heros-invisibility-hides-him-now.ts';
+import {
+  THE_MOST_TURNS_AGO_A_REALMS_SPIES_LEARNED_A_RIVAL_HEROS_SKILLS_FOR_THEM_TO_STAY_KNOWN,
+  theSkillsARealmHasEarnedOfAHero,
+} from '../rules-on-plain-values/the-skills-a-realm-has-earned-of-a-hero-as-its-spies-last-told-them.ts';
 import type { Character, GameState, Province, ProvinceFeature } from '../../schemas/saved-game-state.ts';
 import type { TheWeightsOfABotVersion } from '../../schemas/the-weights-of-a-bot-version-each-kind-of-result-and-the-names-of-its-weights.ts';
 import type { ArmyInABattle } from '../army-tables.ts';
@@ -291,40 +295,6 @@ function theUnitCounted(a: AUnitAsTheEstimatesWeighIt | null | undefined): AUnit
 // re-tunes behaviour and — later — a scalar difficulty knob can multiply them without touching any
 // decision code
 // (BOT_PLAYERS_DESIGN §2 #7 / §8.2). v1 keeps a single fixed strength; these are those fixed values.
-// ══ REALM COLOURS — COLOUR-BLIND SAFE ════
-// The ten realm colours, and the one fallback for an eleventh seat. Chosen by search rather than by
-// eye: every pair was measured with CIEDE2000 under normal vision AND under simulated protanopia,
-// deuteranopia and tritanopia (Machado 2009, severity 1.0), and the set maximises the SMALLEST of
-// those distances.
-//
-// worst-case min pairwise ΔE2000 old palette 0.5 → this palette 11.9
-// normal 16.0 · protanopia 12.3 · deuteranopia 11.9 · tritanopia 12.5
-//
-// Three further constraints shape the set, and they are why it runs bright rather than sombre:
-// 1. Every colour stands ≥ ΔE 9 clear of all six terrain fills (TERRAIN_COLORS_P) in every vision
-// model. This is what rules out the heraldic dark reds, greens and golds a medieval map wants:
-// under red-green colour blindness a crimson banner collapses onto the desert and mountain
-// hexes, and a green one onto forest and jungle.
-// 2. Every colour has perceived luma ≥ 114, so the player portal's dark-tooltip lift
-// (_tintForDarkTooltip, threshold 110) never re-tints a realm colour — map, report and tooltip
-// always show a realm in exactly the same colour.
-// 3. No two realms sit within 3 luma of one another: lightness is the one channel every kind of
-// colour blindness keeps intact, so it is the fallback cue when hue fails.
-// Names are for the design notes only; nothing in the code reads them.
-// Rose · Straw · Chartreuse · Emerald · Aqua · Slate · Cornflower · Amethyst · Mauve · Fuchsia
-export const REALM_COLOURS: readonly string[] = [
-  '#fcb4c0',
-  '#d8d890',
-  '#b4f000',
-  '#0cb478',
-  '#48fcfc',
-  '#789090',
-  '#90c0fc',
-  '#9c78fc',
-  '#906090',
-  '#fc78c0',
-];
-export const REALM_COLOUR_FALLBACK = '#c8b48c'; // an 11th seat should never happen; parchment-tan if it does
 
 // Each number is the weights of the seat in play, `tuning` (B-17r), by name.
 export const BOT_TUNING = {
@@ -1101,38 +1071,6 @@ export const BOT_ASSUMED_SKILLS = {
     return THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.rivalsSkills.theElementalTheBotsAssumeOfARivalsHeroByDefault;
   },
 };
-/** A realm's spies' figure for a rival's hero's skills stays known this many turns (R-043, R-064: "spied within eight
- *  turns"): the rule (#956), which decides what a roll line shows any realm and which the bots read, not a weight of
- *  theirs. */
-export const THE_MOST_TURNS_AGO_A_REALMS_SPIES_LEARNED_A_RIVAL_HEROS_SKILLS_FOR_THEM_TO_STAY_KNOWN = 8;
-/** The skills realm `pi` has earned of a hero, from the realm's own record `itsRecord`: a hero of its own or a wanderer
- *  (hired on sight of his skills) as he is; a rival's as its spies last told them, within the turns above; else null. */
-function theSkillsARealmHasEarnedOfAHero(
-  itsRecord: NonNullable<TheStateAsTheEstimatesReadIt['players']>[number] | null | undefined,
-  turn: number | undefined,
-  pi: number,
-  e: AHeroWhoseSkillsAreKnown | null | undefined,
-): Readonly<Partial<Record<string, number>>> | null {
-  if (!e) return null;
-  if (e.player === pi || e.player == null) return e.skills ?? {}; // our own; wanderers are hired on sight of their skills
-  const r = itsRecord?._spiedHeroSkills?.[String(e.id)];
-  if (
-    r &&
-    (Number(turn) || 0) - (Number(r.turn) || 0) <=
-      THE_MOST_TURNS_AGO_A_REALMS_SPIES_LEARNED_A_RIVAL_HEROS_SKILLS_FOR_THEM_TO_STAY_KNOWN
-  )
-    return r.skills ?? {};
-  return null;
-}
-/** The skills realm `pi` has earned of a hero as the world stands: the rule the roll lines ask during the turn, after
- *  the turn's spies have reported. */
-export function theSkillsARealmHasEarnedOfAHeroAsTheWorldStands(
-  G: Pick<TheStateAsTheEstimatesReadIt, 'players' | 'turn'>,
-  pi: number,
-  e: AHeroWhoseSkillsAreKnown | null | undefined,
-) {
-  return theSkillsARealmHasEarnedOfAHero((G.players ?? [])[pi], G.turn, pi, e);
-}
 /** The skills realm `pi`'s bots know of a hero: from its own record in its view of the world it plans from (B-17bj),
  *  else (no turn kept the world aside) as the world stands. A hero of no realm, as its view shows him (B-17bx). */
 export function botKnownSkills(
@@ -1845,25 +1783,6 @@ export function botRelationRaw(
   }
   return theStateThePairsEntryHolds(keptThisTurn.relations, a, b);
 }
-// ── PERSONAL-COMBAT PROVINCE MARKER ────
-// _hadBattleThisTurn drives the map's RED crossed swords and is for ARMY battles only. A personal
-// combat — a duel (ambush, pursuit, thief caught in the act, a Challenge), a lair/monster
-// encounter, or an assassination attempt — now paints a PURPLE pair of swords instead. Unlike a
-// field battle, which the whole neighbourhood sees, a duel is a private affair: we record WHICH
-// PLAYERS were in it and the per-player report only sets hadCombat for those realms, so a covert
-// ambush never advertises itself to a bystander who happens to have the province explored. Cleared
-// with the battle flags at the end of the turn.
-export function markProvinceCombat(
-  prov: { _combatPlayersThisTurn?: number[] | undefined } | null | undefined,
-  players: readonly (number | null | undefined)[] | null | undefined,
-) {
-  if (!prov) return;
-  const arr = prov._combatPlayersThisTurn ?? (prov._combatPlayersThisTurn = []);
-  (players ?? []).forEach((pi) => {
-    if (pi != null && !arr.includes(pi)) arr.push(pi);
-  });
-}
-
 // ── ALIGNMENT DIPLOMACY ────
 // ALIGNMENTS_P is the moral spectrum (Divine 0 … Neutral 3 … Undead 6) and it now decides, on its
 // own,
@@ -1892,13 +1811,4 @@ export function botAlignFriendlyAsItsCardShows(
   const creed = view.realms[b]?.alignment;
   if (creed == null) return null;
   return alignDistP(botAlignOf(G, a), theAlignmentARealmReadsAs(creed)) <= BOT_ALLY_ALIGN_DIST();
-}
-export function botConceded(
-  G: {
-    readonly players?:
-      readonly ((object & { readonly conceded?: boolean | undefined }) | null | undefined)[] | null | undefined;
-  },
-  pi: number,
-): boolean {
-  return !!(G.players ?? [])[pi]?.conceded;
 }
