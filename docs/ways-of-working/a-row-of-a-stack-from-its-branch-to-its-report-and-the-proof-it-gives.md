@@ -31,9 +31,9 @@ skill. The rules themselves are in [CLAUDE.md](../../CLAUDE.md#rules).
   code as it is.
 - **Read `.github/dangerous-paths` itself** and name every path of it the pull request touches: it lists more than
   `supabase/` and `.github/` (the harness's tests, `tools/balance/`, `.claude/`, the configs).
-- **Edits under `.claude/` are refused** in an agent's session. A row that would rename or delete a path searches
-  `.claude/` first; text meant for a skill goes into the pull request for a maintainer to place. **A refused edit is reported,
-  never made another way.**
+- **Edits to `.claude/settings.json` and `.claude/settings.local.json` are refused** in an agent's session (they hold
+  the hooks and the permissions); the skills in `.claude/skills/` can be edited. A row that would rename or delete a
+  path searches `.claude/` first. **A refused edit is reported, never made another way.**
 
 ## The proof a row gives
 
