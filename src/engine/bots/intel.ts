@@ -7,6 +7,7 @@ import {
   theStateThePairsEntryHolds,
 } from '../rules-on-plain-values/how-two-realms-stand-the-key-of-the-pair-and-the-state-its-entry-holds.ts';
 import {
+  ALL_MAGIC_ITEMS_P,
   KC_A_COMMANDERS_TACTICAL_AND_NAVAL_IN_A_BATTLE,
   KC_HEX_DIRS,
   KC_THE_DEFENDERS_EDGE_AND_A_REALMS_HOME_GROUND_IN_A_BATTLE,
@@ -32,6 +33,7 @@ import {
   doARealmsDiscoveriesWeightTheLinesBehindTheFront,
 } from '../rules/the-registry-of-discovery-effects.ts';
 import { alignDistP } from '../rules-on-plain-values/alignments-and-a-wandering-heros-hire-wage.ts';
+import { _ITEM_ALT_BASE } from '../rules-on-plain-values/items-slots-races-and-who-may-use-them.ts';
 import { consecratedIds } from '../world/the-marks-on-a-province-consecrated-ground-terror-and-enslave.ts';
 import {
   enemyCharVisibleTo,
@@ -70,10 +72,11 @@ interface ACommanderAsTheEstimatesReadHim extends ACommanderAsTheDruidCheckReads
   readonly isKing?: boolean | undefined;
   readonly armies?: TheUnitsAsTheEstimatesWeighThem;
 }
-/** What a realm's spies learned of a hero: his skills, and the turn. */
+/** What a realm's spies learned of a hero: his skills, the names of the things he carried, and the turn. */
 interface ASpiedHerosSkills {
   readonly turn?: number | undefined;
   readonly skills?: Readonly<Partial<Record<string, number>>> | undefined;
+  readonly items?: readonly string[] | undefined;
 }
 /** A realm as the estimates read it: as the discoveries read it (its alignment and race among them), and what its
  *  spies learned of other realms' heroes. */
@@ -941,6 +944,46 @@ export function botKnownSkills(
   const view = theViewAComputerRealmPlansFrom(G, pi);
   return theSkillsARealmHasEarnedOfAHero(view ? view.me : (G.players ?? [])[pi], G.turn, pi, e);
 }
+/** The record realm `pi`'s spies hold of a rival's hero, from its view of the world it plans from (else, no turn kept
+ *  the world aside, as the world stands), while the skills it tells stay known; else none. */
+function theSpyRecordTheBotsReadOfARivalsHero(
+  G: Pick<TheStateAsTheEstimatesReadIt, 'players' | 'turn'>,
+  pi: number,
+  e: AHeroWhoseSkillsAreKnown | null | undefined,
+) {
+  if (e?.player == null || e.player === pi) return null;
+  const view = theViewAComputerRealmPlansFrom(G, pi);
+  const itsRecord = view ? view.me : (G.players ?? [])[pi];
+  const r = itsRecord?._spiedHeroSkills?.[String(e.id)];
+  if (
+    !r ||
+    (Number(G.turn) || 0) - (Number(r.turn) || 0) >
+      THE_MOST_TURNS_AGO_A_REALMS_SPIES_LEARNED_A_RIVAL_HEROS_SKILLS_FOR_THEM_TO_STAY_KNOWN
+  )
+    return null;
+  return r;
+}
+/** The id of a thing the bots copy out of the treasury for their reckoning: no hero of the world holds it. */
+const A_THING_NO_WORLD_HOLDS = -1;
+/** The treasury's items by name (each copy of a row under its own name too), built once on first use. */
+let theTreasurysItemsByName: ReadonlyMap<string, (typeof ALL_MAGIC_ITEMS_P)[number]> | null = null;
+/** B-17bw (R-043): the things realm `pi`'s bots know a rival's hero carries: those named in its spies' record of him,
+ *  while the skills it tells stay known (each the treasury's item of that name, copied, so the tables say what it
+ *  does); else none. A name the treasury doesn't hold is left out: no table tells the realm what that thing does. */
+export function theItemsTheBotsKnowARivalsHeroCarries(
+  G: Pick<TheStateAsTheEstimatesReadIt, 'players' | 'turn'>,
+  pi: number,
+  e: AHeroWhoseSkillsAreKnown | null | undefined,
+) {
+  const r = theSpyRecordTheBotsReadOfARivalsHero(G, pi, e);
+  if (!r) return [];
+  theTreasurysItemsByName ??= new Map(ALL_MAGIC_ITEMS_P.map((it) => [it.name, it]));
+  const byName = theTreasurysItemsByName;
+  return (r.items ?? []).flatMap((name) => {
+    const it = byName.get(name) ?? byName.get(_ITEM_ALT_BASE[name] ?? '');
+    return it ? [{ ...it, name, id: A_THING_NO_WORLD_HOLDS }] : [];
+  });
+}
 export function botSkillsFor(
   G: Pick<TheStateAsTheEstimatesReadIt, 'players' | 'turn'>,
   pi: number,
@@ -967,17 +1010,35 @@ function theCommandersRealmAsTheViewerKnowsItsDiscoveries(
   return aRealmAsTheViewerKnowsItsDiscoveries(G, c.player, viewerPi);
 }
 // B-17i2 (R-043): weighed by another realm, a rival commander leads with his skills as the viewer's spies last told
-// them (else the assumed profile) and his items only when spied: no report shows a rival hero's Druid or his things.
+// them (else the assumed profile): no report shows a rival hero's Druid. B-17bw: his things are those the spies' record
+// names, not those he carries now, and he bears no curse or battle mark (no report shows one); a companion's aura
+// doesn't lift him, as no spy's record of him tells of it.
 /** A commander as the viewer knows him: his own realm's (or anyone's, with no viewer named) as he is; a rival's with
- *  the skills `botSkillsFor` gives, and no items unless the viewer's spies told it his skills. */
+ *  the skills `botSkillsFor` gives, the things the viewer's spies' record of him names (none without one), and no
+ *  marks. */
 function aCommanderAsTheViewerKnowsHim<C extends ACommanderAsTheEstimatesReadHim>(
   G: TheStateAsTheEstimatesReadIt,
   c: C,
   viewerPi: number | null | undefined,
 ): C {
   if (viewerPi == null || c.player == null || c.player === viewerPi) return c;
-  const k = botKnownSkills(G, viewerPi, c);
-  return { ...c, skills: { ...(k ?? BOT_ASSUMED_SKILLS) }, items: k ? c.items : [] };
+  return {
+    ...c,
+    skills: { ...(botKnownSkills(G, viewerPi, c) ?? BOT_ASSUMED_SKILLS) },
+    items: theItemsTheBotsKnowARivalsHeroCarries(G, viewerPi, c),
+    _curses: undefined,
+    _druidNegated: undefined,
+    _curseHalveStat: undefined,
+  };
+}
+/** The heroes beside a commander as the Druid check reads them, the viewer's way: the world's, for one it knows as he
+ *  is; for a rival known only in part, himself alone, so no companion's aura lifts him (B-17bw). */
+function theHeroesBesideACommanderAsTheViewerKnowsThem(
+  G: TheStateAsTheEstimatesReadIt,
+  c: ACommanderAsTheEstimatesReadHim,
+  asKnown: ACommanderAsTheEstimatesReadHim,
+): TheHeroesAsTheDruidCheckReadsThem {
+  return asKnown === c ? G.characters : [asKnown];
 }
 export function botEffForce(
   G: TheStateAsTheEstimatesReadIt,
@@ -998,7 +1059,7 @@ export function botEffForce(
         a,
         align,
         aRealmsDiscoveriesLetABeastFollowWithoutItsDruid(theRealm, { theUnitsType: a.type }),
-        G.characters,
+        theHeroesBesideACommanderAsTheViewerKnowsThem(G, c, asKnown),
       );
     } catch {
       m = 1;
@@ -1153,18 +1214,19 @@ export function botBattleForce(
     1 +
     theBattlesRows.theRiseEachLevelOfNavalGivesHisFleetsAndSeaBeasts *
       Math.min(theWeights.theHighestLevelOfNavalTheBotsWeigh, Number(theSkillsWeighed['naval']) || 0); // Naval lifts fleets on land and sea
+  const asKnown = c ? aCommanderAsTheViewerKnowsHim(G, c, viewerPi) : null;
   const rows = armies
     .filter((a): a is AUnitAsTheEstimatesWeighIt => Boolean(a))
     .map((a) => {
       let m = 1;
-      if (c) {
+      if (c && asKnown) {
         try {
           m = druIdPenaltyMult(
-            aCommanderAsTheViewerKnowsHim(G, c, viewerPi),
+            asKnown,
             a,
             align,
             aRealmsDiscoveriesLetABeastFollowWithoutItsDruid(theRealm, { theUnitsType: a.type }),
-            G.characters,
+            theHeroesBesideACommanderAsTheViewerKnowsThem(G, c, asKnown),
           );
         } catch {
           m = 1;

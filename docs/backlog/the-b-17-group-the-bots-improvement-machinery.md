@@ -26,7 +26,7 @@ redesign. Its plan (27 November) is in B-17a's pull request, #868; its decisions
   discount stands in a named scenario, with its row, until the bots hire mercenaries; the Undead realm's 0% zeal is
   listed as "cannot act", its reason a maintainer's line.
 - **The bots' reads beyond their realm's view are fixed now, in Run B,** each a fix with its balance report and
-  BOT-S's figures; the ones found since (KD-591, KD-592, KD-613 to KD-619, KD-622) are BOT-V1's fix rows.
+  BOT-S's figures; the ones found since (KD-591, KD-614 to KD-619, KD-622) are BOT-V1's fix rows.
 - **The league seats an older bot by its weights file** (B-17ad2). The base commit's bots, packaged on their own,
   wait until after BOT-V1 and the door (B-17ad3): they run today, but not faithfully seat by seat (a maintainer's
   answer of 2 December).

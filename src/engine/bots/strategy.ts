@@ -58,6 +58,7 @@ import {
   botBelief,
   botBattleForce,
   botKnownSkills,
+  theItemsTheBotsKnowARivalsHeroCarries,
   BOT_ASSUMED_SKILLS,
   botMapAsKnown,
   theCompaniesOfAHostAsTheRealmSeesThem,
@@ -1830,8 +1831,10 @@ export function botLiftable(t: string) {
   );
 }
 // A clone of a rival with only what we know of him (for the duel forecast): the skills as spied (else the assumed
-// profile), his items only when spied. B-17i2 (R-043): no report shows a rival hero's hit points, his temper or his
-// fight plan, so the copy is at full health (the bots' assumed figure), of no temper, and fights the automatic plan.
+// profile), and the things the spies' record of him names, not those he carries now (B-17bw: none without a record).
+// B-17i2 (R-043): no report shows a rival hero's hit points, his temper or his fight plan, so the copy is at full health
+// (the bots' assumed figure), of no temper, and fights the automatic plan. Nor a curse or a battle mark on him: a saved
+// hero holds none (the turn's end clears them), so the copy bears none.
 // B-17k1 (R-043): a rival out of sight is where the realm's note last placed him, alive to the realm (his death
 // unseen), and leads no companies in the copy (the note gives only their count and strength, which no duel reads).
 export function botAssumedChar(G: GameState, pi: number, e: Character) {
@@ -1839,9 +1842,7 @@ export function botAssumedChar(G: GameState, pi: number, e: Character) {
   const k = botKnownSkills(G, pi, e);
   const c = aCopyMadeThroughJson(e);
   c.skills = k ? { ...k } : { ...BOT_ASSUMED_SKILLS };
-  if (!k) {
-    c.items = [];
-  }
+  c.items = theItemsTheBotsKnowARivalsHeroCarries(G, pi, e);
   c.hp = c.maxHp = THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.rivalsSkills.theHitPointsTheBotsAssumeOfARivalsHero;
   c.temper = '';
   delete c.encounterPlan;

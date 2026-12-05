@@ -4,7 +4,8 @@
 // those skills reads the world as it stands. How it stands with a realm it has met comes from its Diplomacy card in that
 // view (B-17bk); with one it never met, as no card shows it: neutral (B-17bv). Two reads stay as they were, each pinned
 // here: a rival its Clairvoyance watched last turn (B-17cd, KD-570) and any rival while its own war of this turn is in
-// force (B-17cd, KD-629), whom it sees as the saved game has them.
+// force (B-17cd, KD-629), whom it sees as the saved game has them. A rival commander carries the things its spies'
+// record of him names, none without a record, and no companion's aura lifts him (B-17bw).
 // Each case keeps the world, then changes the world as it stands, and asks the checks: an answer from the changed world
 // is a check still reading it.
 // Level 1 (unit): the checks called directly on the engine's modules, on the middle of a bot world
@@ -13,6 +14,7 @@
 import { describe, expect, test } from 'vitest';
 import { aBotBoard } from '../lib/the-middle-of-a-bot-world-on-the-engines-modules.ts';
 import {
+  botEffForce,
   botKnownSkills,
   botRelationRaw,
   botTheRelationsAsTheRealmKnowsThem,
@@ -28,6 +30,8 @@ import { upgradeGameState } from '../../src/engine/saves/upgrade-a-saved-game-an
 import { THE_STATES_TWO_REALMS_STAND_IN } from '../../src/content/the-relations-between-two-realms-the-three-states-a-pair-stands-in-and-the-treat-declaration.ts';
 import { THE_TREAT_DECLARATION } from '../../src/content/the-relations-between-two-realms-the-three-states-a-pair-stands-in-and-the-treat-declaration.ts';
 import { THE_DIPLOMACY_LADDER } from '../../src/content/the-diplomacy-ladder-a-mutual-treats-step-a-wars-step-the-overtures-kind-and-the-small-games-alliance-limit.ts';
+import { botAssumedChar } from '../../src/engine/bots/strategy.ts';
+import { ALL_MAGIC_ITEMS_P } from '../../src/content/kingdoms-call-data.ts';
 import { theViewAComputerRealmPlansFrom } from '../../src/engine/bots/the-world-a-computer-realm-plans-from-kept-as-the-last-turn-ended.ts';
 
 const SEED = Number(process.env['KC_SEED']) >>> 0 || 1;
@@ -286,5 +290,45 @@ describe("the bots' hero checks read the world as the last turn ended", () => {
     expect(botRelationRaw(G, 0, 1), 'the met realm').toBe(atWar);
     expect(botRelationRaw(G, 0, 2), 'the realm it never met').toBe(neutral);
     expect(botTheRelationsAsTheRealmKnowsThem(G, 0)).toEqual({ '0-1': atWar });
+  });
+
+  test("a rival commander: the things its spies' record of him names, no companion's aura (B-17bw)", () => {
+    const { b, me } = stage();
+    const theThing = (name: string) => ({
+      ...b.must(
+        ALL_MAGIC_ITEMS_P.find((it) => it.name === name),
+        name,
+      ),
+      id: 900,
+    });
+    // three rivals at the middle, each leading two companies of Elves: led across his race, Druid 1 or a shortfall
+    const crowned = b.hero({ player: 1, at: b.X, troops: 2 }); // the record names his Crown (an aura, the wearer too)
+    const staved = b.hero({ player: 1, at: b.X, troops: 2 }); // the record names nothing; he has since found a Stave
+    const unspied = b.hero({ player: 1, at: b.X, troops: 2 });
+    const companion = b.hero({ player: 1, at: b.X }); // wears a Crown no record of the others tells of
+    for (const h of [crowned, staved, unspied]) h.armies.forEach((a) => (a.race = 'Elf'));
+    crowned['items'] = [theThing('Stave of the Deep Wood')];
+    staved['items'] = [theThing('Stave of the Deep Wood')];
+    companion['items'] = [theThing('Crown of Command')];
+    me['_spiedHeroSkills'] = {
+      [String(crowned.id)]: { turn: 9, skills: { melee: 2 }, items: ['Crown of Command'] },
+      [String(staved.id)]: { turn: 9, skills: { melee: 2 }, items: [] },
+    };
+    const G = b.state();
+    upgradeGameState(G);
+    keepTheWorldTheComputerRealmsPlanFrom(G, playerView);
+    const asSaved = (h: typeof crowned) =>
+      b.must(
+        G.characters.find((c) => c.id === h.id),
+        'a saved hero',
+      );
+    expect(
+      botAssumedChar(G, 0, asSaved(crowned)).items.map((it) => it.name),
+      "the duel forecast's copy: the things the record names",
+    ).toEqual(['Crown of Command']);
+    expect(botAssumedChar(G, 0, asSaved(unspied)).items, 'no record: nothing').toEqual([]);
+    const led = (h: typeof crowned) => botEffForce(G, h, h.armies, 0);
+    expect(led(unspied), "a companion's Crown: not read").toBeLessThan(led(crowned));
+    expect(led(staved), 'the Stave found since the record: not read').toBeLessThan(led(crowned));
   });
 });
