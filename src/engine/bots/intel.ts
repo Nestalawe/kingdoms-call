@@ -842,6 +842,24 @@ export function botTheHolderAsItsMapShows(
   if (!theViewAComputerRealmPlansFrom(G, pi)) return prov.owner;
   return botMapAsKnown(G, pi)[prov.id]?.owner;
 }
+/** B-17cb (R-043, KD-618): whether realm `pi`'s map shows province `provId` as realm `j`'s capital, its crown as the
+ *  report draws it (the founding capital, held by its founder): on its map now, else as its memory last saw it. Where no
+ *  turn kept the world, `j`'s founding capital as the saved game has it. */
+export function botTheMapShowsTheCapitalOf(
+  G: GameState,
+  pi: number,
+  j: number | null | undefined,
+  provId: number | null | undefined,
+): boolean {
+  if (j == null || provId == null) return false;
+  const view = theViewAComputerRealmPlansFrom(G, pi);
+  if (!view) return (asItsGuardReadsIt(G.players) ?? [])[j]?.homeProvinceId === provId;
+  const seen = view.provinces[provId];
+  if (seen?.id !== provId) return false;
+  if (seen.isHomeCapitalOfOwner !== undefined) return seen.isHomeCapitalOfOwner && seen.owner === j;
+  const lastSeen = seen.remembered;
+  return !!lastSeen && lastSeen.isHomeCapitalOfOwner && lastSeen.owner === j;
+}
 // Owner as believed (live if scouted, else last seen). `undefined` = never seen this ground.
 export function botBelievedOwner(G: GameState, pi: number, prov: Province | null | undefined) {
   const b = botBelief(G, pi, prov);

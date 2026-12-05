@@ -10,6 +10,7 @@ import {
   BOT_SEA_ALL,
   botAlignFriendlyAsItsCardShows,
   botBattleForce,
+  botTheMapShowsTheCapitalOf,
   botBelief,
   botBelievedOwner,
   botEffForce,
@@ -822,8 +823,8 @@ export function botStealTarget(G: GameState, pi: number, c: Character, maxD: num
       theThingsItKnowsHeCarries(e) * theTheft.theWorthOfEachItemAMarkCarriesToAThief -
       (theUnitsWithGapsOf(e).length ? theTheft.whatALeadingMarkTakesOffAThievesTarget : 0) -
       d * theTheft.whatEachStepAwayTakesOffAThievesTarget +
-      // a rival's capital stays on the saved game: the view names it only where the realm has seen it held (B-17cb)
-      (theRealmsOf(G)[e.player]?.homeProvinceId === e.location ? theTheft.theWorthOfARivalCapitalAsAThievesMark : 0); // idea 7: a rival crown's capital is where the purses are
+      // a rival's capital as its map shows the crown (B-17cb, R-043): seen now, else as last seen
+      (botTheMapShowsTheCapitalOf(G, pi, e.player, e.location) ? theTheft.theWorthOfARivalCapitalAsAThievesMark : 0); // idea 7: a rival crown's capital is where the purses are
     if (!best || sc > best.sc) best = { kind: 'char', e, provId: e.location, d, sc };
   }
   for (const X of theProvincesOf(G)) {
@@ -877,7 +878,7 @@ export function botThiefOrders(G: GameState, pi: number, c: Character, pre: read
       if (!X || X.terrain === 'sea' || !botKnows(G, pi, X.id)) continue;
       const bo = botBelievedOwner(G, pi, X);
       if (bo == null || bo === pi || botRelationRaw(G, pi, bo) !== THE_STATES_TWO_REALMS_STAND_IN.atWar) continue;
-      const home = theRealmsOf(G)[bo]?.homeProvinceId === X.id; // a rival's capital stays on the saved game (B-17cb)
+      const home = botTheMapShowsTheCapitalOf(G, pi, bo, X.id); // a rival's capital as its map shows the crown (B-17cb)
       const b = botBelief(G, pi, X);
       if (!home && (Number(b?.tax) || 0) < GRAND_HEIST_RICH_TAX) continue;
       const d =
@@ -1111,8 +1112,8 @@ export function botRoleWork(
           const b = botBelief(G, pi, X);
           const v =
             (Number(b?.tax) || 0) +
-            // a rival's capital stays on the saved game (B-17cb)
-            (theRealmsOf(G)[bo]?.homeProvinceId === X.id ? theRoles.theWorthOfARivalCapitalToSabotage : 0);
+            // a rival's capital as its map shows the crown, seen now or as last seen (B-17cb)
+            (botTheMapShowsTheCapitalOf(G, pi, bo, X.id) ? theRoles.theWorthOfARivalCapitalToSabotage : 0);
           if (!best || v > best.v) best = { X, v };
         }
         if (best) {
