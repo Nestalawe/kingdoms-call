@@ -100,6 +100,8 @@ interface AQuarry {
   readonly d: number;
   readonly loc: number;
   readonly mem: boolean;
+  /** A king, as the realm knows him: in sight, his crown now; out of it, as its note of him has it (B-17cb). */
+  readonly king: boolean;
   readonly sc: number;
   forecast?: ADuelsForecast;
   bet?: number;
@@ -538,14 +540,7 @@ export function botHuntTarget(
   const cands: AQuarry[] = [];
   const I = botEnemyIntel(G, pi);
   theCharactersOf(G).forEach((e) => {
-    if (!(
-      e &&
-      !theRealmHasWordThatTheHeroFell(G, pi, e.id) && // fallen only as the realm has word (R-043, B-17k1)
-      e.player != null &&
-      e.player !== pi &&
-      botRelationRaw(G, pi, e.player) === THE_STATES_TWO_REALMS_STAND_IN.atWar
-    ))
-      return;
+    if (!e || theRealmHasWordThatTheHeroFell(G, pi, e.id)) return; // fallen only as the realm has word (R-043, B-17k1)
     // a quarry must be one this realm can SEE right now — the same rule that builds a human's
     // Encounter Character dropdown (enemyCharVisibleTo). Bots were hunting heroes across the map by
     // reading their true position out of the game state.
@@ -560,8 +555,17 @@ export function botHuntTarget(
         ? sighting
         : null;
     if (!seen && !mem) return;
+    // B-17cb (R-043): a quarry out of sight by the realm and crown its note of him gives, as last seen, not as now
+    const hisRealm = seen ? e.player : mem?.player;
+    const king = seen ? e.isKing : !!mem?.isKing;
+    if (!(
+      hisRealm != null &&
+      hisRealm !== pi &&
+      botRelationRaw(G, pi, hisRealm) === THE_STATES_TWO_REALMS_STAND_IN.atWar
+    ))
+      return;
     if (mem?.provId === from.id) return; // the note's hero led no host (an armed one is a general's note)
-    if (e.isKing && !c.isKing) return;
+    if (king && !c.isKing) return;
     if (
       mine <
       botDuelRating(botAssumedChar(G, pi, e)) * theHunts.theMarginOfRatingAHunterNeedsOverAnEnemyHeroToConsiderHim
@@ -575,8 +579,9 @@ export function botHuntTarget(
       d,
       loc,
       mem: !!mem,
+      king,
       sc:
-        (e.isKing ? theHunts.theWorthOfAnEnemyKingAsAQuarry : theHunts.theWorthOfAnEnemyHeroWhoIsNotAKingAsAQuarry) +
+        (king ? theHunts.theWorthOfAnEnemyKingAsAQuarry : theHunts.theWorthOfAnEnemyHeroWhoIsNotAKingAsAQuarry) +
         Object.values(botSkillsFor(G, pi, e)).reduce((a: number, b) => a + (Number(b) || 0), 0) - // as spied, or assumed
         d * theHunts.theWorthEachHopAwayTakesOffAQuarry -
         (mem ? theHunts.theWorthAQuarryFollowedByTrailTakesOffItsRank : 0),
@@ -600,7 +605,7 @@ export function botHuntTarget(
       cand.bet =
         f.win * theHunts.whatAWinningChanceOfOneAddsToAHuntsBet -
         f.felled * theHunts.whatAFelledChanceOfOneTakesOffAHuntsBet +
-        (cand.e.isKing ? theHunts.whatAnEnemyKingAddsToAHuntsBet : 0) -
+        (cand.king ? theHunts.whatAnEnemyKingAddsToAHuntsBet : 0) -
         cand.d;
     } else {
       if (mine < botDuelRating(botAssumedChar(G, pi, cand.e)) * theHunts.theMarginOfRatingAHunterNeedsWithoutAForecast)

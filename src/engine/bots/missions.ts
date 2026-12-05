@@ -1844,15 +1844,16 @@ export function botDuelStance(G: GameState, pi: number, c: Character, duelSim: A
     const r = I.generals[e.id];
     // R-043 (B-17k1): a general in sight by his host; one out of it by the realm's note (a host then, no word of his death)
     // who is in sight comes from its view (B-17cn); a seen general's host, realm and place the view agrees on: not moved
-    // in this row; a noted general's live realm stays on the saved game (B-17cb); his skills and items (B-17bw)
+    // in this row; a noted general's realm as its note gives it, as last seen (B-17cb); his skills and items (B-17bw)
     const aGeneralAsTheRealmKnowsHim = seen
       ? theUnitsWithGapsOf(e).length > 0
       : r != null && r.units > 0 && !theRealmHasWordThatTheHeroFell(G, pi, e.id);
+    const hisRealm = seen ? e.player : r?.player;
     if (!(
       aGeneralAsTheRealmKnowsHim &&
-      e.player != null &&
-      e.player !== pi &&
-      botRelationRaw(G, pi, e.player) === THE_STATES_TWO_REALMS_STAND_IN.atWar
+      hisRealm != null &&
+      hisRealm !== pi &&
+      botRelationRaw(G, pi, hisRealm) === THE_STATES_TWO_REALMS_STAND_IN.atWar
     ))
       continue;
     const loc = seen
