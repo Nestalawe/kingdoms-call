@@ -1281,8 +1281,10 @@ describe('the Claude Code hooks', () => {
     expect(read('tools/hooks/before-stop.ts')).toContain('await runCheck()');
   });
 
-  test('agents may not edit the settings that hold the hooks', () => {
-    expect(settings.permissions?.deny).toContain('Edit(/.claude/**)');
+  test('agents may not edit the settings that hold the hooks (the skills beside them they may)', () => {
+    expect(settings.permissions?.deny).toContain('Edit(/.claude/settings.json)');
+    expect(settings.permissions?.deny).toContain('Edit(/.claude/settings.local.json)');
+    expect(settings.permissions?.deny).not.toContain('Edit(/.claude/**)');
   });
 
   test('the stop hook blocks three times in a row, then lets the agent stop; a pass starts the count again', () => {
