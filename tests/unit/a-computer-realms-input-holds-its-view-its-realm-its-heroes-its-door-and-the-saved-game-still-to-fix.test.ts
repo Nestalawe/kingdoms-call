@@ -1,6 +1,7 @@
 // A computer realm's input (B-17cf, R-043): what one realm may read and write as it plans. It gives its seat, the
-// turn, its own record, its own living heroes as they stand when asked, the turn's orders as its door, its view of the
-// world its turn kept (none where no turn kept one), and the saved game, kept only for the reads still to fix.
+// turn, its own record and its own living heroes as they stand when asked, its door (its own living heroes' orders,
+// by hero, every other hero refused, the turn's orders read when asked), its view of the world its turn kept (none
+// where no turn kept one), and the saved game, kept only for the reads still to fix.
 // One staged world, two realms, every input written here; the view stood in by a function that names its realm.
 //
 // Level 1 (unit): theInputAComputerRealmPlansFrom called directly; no turn runs and no die is cast. Not lower: the
@@ -34,10 +35,25 @@ describe("a computer realm's input", () => {
     const input = theInputAComputerRealmPlansFrom(G, 0);
     expect(input.seat).toBe(0);
     expect(input.turn).toBe(7);
-    expect(input.realm).toBe(G.players[0]);
+    expect(input.realm()).toBe(G.players[0]);
     expect(input.heroes().map((c) => c.name)).toEqual(['Aldric']);
-    expect(input.door).toBe(G.turnOrders);
     expect(input.theSavedGameForTheReadsStillToFix).toBe(G);
+  });
+  test("its door: its own living hero's orders, read and written; a rival's hero and a fallen one refused", () => {
+    const G = aStagedWorld();
+    const input = theInputAComputerRealmPlansFrom(G, 0);
+    const aRivalsPlan: unknown = [{ action: 'move' }];
+    // a staged plan holds only the field this case reads
+    G.turnOrders = { '3': aRivalsPlan as null[] };
+    expect(input.door.theOrdersOf(3), "a rival's hero: his orders refused").toBeUndefined();
+    expect(input.door.writeTheOrdersOf(3, [null]), "a rival's hero: no order written").toBe(false);
+    expect(G.turnOrders['3'], "the rival's orders as they were").toBe(aRivalsPlan);
+    expect(input.door.writeTheOrdersOf(2, [null]), 'a fallen hero of its own: refused').toBe(false);
+    // the passes replace the turn's orders: the door reads them when asked
+    G.turnOrders = {};
+    expect(input.door.writeTheOrdersOf(1, [null, null]), 'its own living hero: written').toBe(true);
+    expect(G.turnOrders['1']).toEqual([null, null]);
+    expect(input.door.theOrdersOf(1)).toEqual([null, null]);
   });
   test('reads its heroes when asked, so a hero who joins later is among them', () => {
     const G = aStagedWorld();
