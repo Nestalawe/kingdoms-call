@@ -599,7 +599,8 @@ export function botPlanAssaults(G: GameState, pi: number, chars: readonly Charac
         list,
         def,
         // its wealth as the realm's picture of it holds it, seen now or as last seen (B-17cb)
-        score: botTheWealthItKnowsOf(G, pi, X) * theAssaults.theWorthOfAPointOfTaxInRankingATargetForACombinedAssault - def,
+        score:
+          botTheWealthItKnowsOf(G, pi, X) * theAssaults.theWorthOfAPointOfTaxInRankingATargetForACombinedAssault - def,
       };
     })
     .filter((o) => o.list.length >= theAssaults.theFewestCharactersWhoCombineOnOneAssault)
