@@ -7,7 +7,7 @@
 // features its view lists, and a thief weighs a rival's things only as its spies' record names them and a realm's creed
 // only as its Diplomacy card shows it (none for a realm it never met). From B-17cb, a thief's mark, a grand heist and a
 // spy's sabotage weigh a rival's capital by the crown the realm's map shows, now or as last seen, and a roamer a
-// remembered province's wealth as last seen, and a necromancer walks to graves only on land its map shows unheld. Each
+// remembered province's wealth as last seen (a host's march too), and a necromancer walks to graves only on land its map shows unheld. Each
 // case keeps
 // the world as the turn does, then changes who holds the land in the world as it stands, and asks again: an answer
 // that follows the change is a read still on the saved game.
@@ -21,13 +21,14 @@ import {
   botMageOrders,
   botRoamOrders,
   botRoleWork,
+  botScanTargets,
   botScoutTarget,
   botSpecialistRoles,
   botStealTarget,
   botThiefOrders,
   botTrainOrders,
 } from '../../src/engine/bots/specialists.ts';
-import { botTheMapShowsTheCapitalOf } from '../../src/engine/bots/intel.ts';
+import { botBattleForce, botTheMapShowsTheCapitalOf, botTuning } from '../../src/engine/bots/intel.ts';
 import { keepTheWorldTheComputerRealmsPlanFrom } from '../../src/engine/bots/the-world-a-computer-realm-plans-from-kept-as-the-last-turn-ended.ts';
 import { playerView } from '../../src/engine/sight/what-each-realm-may-see-of-the-world.ts';
 import { upgradeGameState } from '../../src/engine/saves/upgrade-a-saved-game-and-check-it.ts';
@@ -554,5 +555,34 @@ describe("a roamer's and a thief's choices read only what the realm's view shows
     };
     expect(walksThere(null), 'unheld as last seen').toBe(true);
     expect(walksThere(1), "realm 1's as last seen").toBe(false);
+  });
+
+  test("a host's march weighs a province beside it by its wealth as last seen, not as it is now (B-17cb)", () => {
+    const b = aBotBoard(SEED);
+    b.G.turn = 12;
+    // no land of its own near: the column stands alone in the middle, and the provinces beside it are drawn from memory
+    b.G.world.provinces
+      .filter((p) => p.owner === 0)
+      .forEach((p) => {
+        b.own(p, null);
+      });
+    b.ring1.forEach((p) => {
+      p.tax = 0;
+    });
+    const [poorNow, richNow] = [b.must(b.ring1[0], 'a province beside'), b.must(b.ring1[1], 'another beside')];
+    richNow.tax = 6; // rich now, poor when last seen
+    const memory = (tax: number) => ({ turn: 11, terrain: 'plain', owner: null, tax, armyTypes: [] });
+    b.must(b.G.players[0], 'realm 0')['_provMemory'] = Object.fromEntries(
+      b.ring1.map((p) => [String(p.id), memory(p === poorNow ? 6 : 0)]),
+    );
+    const column = b.hero({ player: 0, at: b.X, troops: 12 });
+    const G = keptThen(b);
+    const c = b.must(
+      G.characters.find((x) => x.id === column.id),
+      'the column',
+    );
+    const P = b.must(G.world.provinces[b.X.id], 'the middle');
+    const scan = botScanTargets(G, 0, c, P, botBattleForce(G, c, null, 'plain', undefined), botTuning(G, 0), null);
+    expect(scan.best?.N.id, 'the province rich as last seen').toBe(poorNow.id);
   });
 });

@@ -1734,6 +1734,10 @@ export function botScanTargets(
 ) {
   const margin = botMarginFor(G, pi, c, T);
   const theMarch = THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.specialistsHostsMarch;
+  // B-17cb (R-043): a target's wealth as the realm's picture of it holds it (seen now, else as last seen), not as it is
+  // now; where no turn kept the world, as before
+  const view = theViewAComputerRealmPlansFrom(G, pi);
+  const theWealthItKnowsOf = (X: Province) => (view ? Number(botBelief(G, pi, X)?.tax) || 0 : X.tax || 0);
   // `myStr` is the column's plain-ground battle force (possibly discounted for fights already
   // chained this turn); re-project it onto each target's terrain so a mountain front line is read
   // honestly.
@@ -1820,9 +1824,8 @@ export function botScanTargets(
         }
       }
     }
-    // the tax is the live one where the report gives a remembered province's as last seen (B-17cb)
     let score =
-      (N.tax || 0) * T.taxScoreWeight -
+      theWealthItKnowsOf(N) * T.taxScoreWeight -
       targetStr +
       (enemyTarget ? T.rivalBias : 0) +
       ec.value +
