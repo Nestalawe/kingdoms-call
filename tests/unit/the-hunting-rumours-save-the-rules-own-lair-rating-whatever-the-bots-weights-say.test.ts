@@ -26,6 +26,8 @@ import {
   quietEngineLog,
   type Character,
 } from '../lib/the-middle-of-a-bot-world-in-a-turn-on-the-engines-modules.ts';
+import { theInputAComputerRealmPlansFrom } from '../../src/engine/bots/the-input-a-computer-realm-plans-from-its-view-its-realm-its-heroes-and-its-door.ts';
+import type { GameState } from '../../src/schemas/saved-game-state.ts';
 
 const engine = await loadTheEngineOnItsModules({ seed: Number(process.env['KC_SEED']) >>> 0 || 1 });
 quietEngineLog(engine);
@@ -180,7 +182,10 @@ describe('the bots read the rating back by the same rule', () => {
     const thePlanOf = (now: ReturnType<typeof aHunter>) => {
       const den = aDen(heard);
       const theOrders = withTheLairRatingWeightsChanged(() =>
-        botLairPlan(aWorld(now, den), 0, now, [], { budget: 10, upkeep: 0 }),
+        botLairPlan(theInputAComputerRealmPlansFrom(aWorld(now, den) as unknown as GameState, 0), now, [], {
+          budget: 10,
+          upkeep: 0,
+        }),
       );
       const theActions = JSON.stringify(theOrders);
       return theActions.includes('hunt_rumours')

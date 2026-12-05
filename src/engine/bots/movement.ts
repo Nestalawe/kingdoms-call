@@ -898,7 +898,7 @@ export function runBotMovement(
           if (sneak) {
             const f = hooks.duelSim(
               c,
-              botAssumedChar(G, pi, sneak),
+              botAssumedChar(input, sneak),
               theUnarmed.theRoundsOfTheDuelForecastThatDecidesWhetherAFighterRunsDownARival,
             );
             if (
@@ -924,7 +924,7 @@ export function runBotMovement(
           !c.isKing &&
           hp >= mhp * theUnarmed.theShareOfHisMostHitPointsFromWhichAnUnarmedFighterRaidsALair
         ) {
-          const lo = botLairPlan(G, pi, c, pre, L);
+          const lo = botLairPlan(input, c, pre, L);
           if (lo) {
             theTurnsOrders(G)[c.id] = lo;
             assigned.add(c.id);
@@ -1022,7 +1022,7 @@ export function runBotMovement(
       }
       // ── LEADER (or stranded feeder): threat / hold / reinforce / attack / expand. ──
       const visited = new Set([P.id]);
-      const scan = botScanTargets(G, pi, c, P, myStr, T, visited);
+      const scan = botScanTargets(input, c, P, myStr, T, visited);
       const { best, reinforce, maxThreat, threatDir } = scan;
       // DEFENCE: don't abandon a threatened capital or Rich province if it would fall the moment we leave
       // and our move isn't the counter-attack that destroys that very force.
@@ -1134,7 +1134,7 @@ export function runBotMovement(
             o._botRole !== 'admiral' &&
             o._botRole !== 'skygeneral' &&
             theUnitsWithGapsOf(o).some((a) => a != null && botLiftable(a.type) && !BOT_SEA_ALL.has(a.type)) &&
-            !botScanTargets(G, pi, o, P, botBattleForce(G, o, null, 'plain', undefined), T, new Set([P.id])).best,
+            !botScanTargets(input, o, P, botBattleForce(G, o, null, 'plain', undefined), T, new Set([P.id])).best,
         )
       ) {
         theTurnsOrders(G)[c.id] = botFillOrders(G, pi, c, pre, []);

@@ -337,10 +337,12 @@ describe("the bots' hero checks read the world as the last turn ended", () => {
         'a saved hero',
       );
     expect(
-      botAssumedChar(G, 0, asSaved(crowned)).items.map((it) => it.name),
+      botAssumedChar(theInputAComputerRealmPlansFrom(G, 0), asSaved(crowned)).items.map((it) => it.name),
       "the duel forecast's copy: the things the record names",
     ).toEqual(['Crown of Command']);
-    expect(botAssumedChar(G, 0, asSaved(unspied)).items, 'no record: nothing').toEqual([]);
+    expect(botAssumedChar(theInputAComputerRealmPlansFrom(G, 0), asSaved(unspied)).items, 'no record: nothing').toEqual(
+      [],
+    );
     const led = (h: typeof crowned) => botEffForce(G, h, h.armies, 0);
     expect(led(unspied), "a companion's Crown: not read").toBeLessThan(led(crowned));
     expect(led(staved), 'the Stave found since the record: not read').toBeLessThan(led(crowned));
@@ -363,7 +365,10 @@ describe("the bots' hero checks read the world as the last turn ended", () => {
       );
     expect(botKnownSkills(G, 0, far), 'seen: his fame').toEqual({ spy: 5 });
     expect(botKnownSkills(G, 0, near), 'beside a hero of its own: the Charm card').toEqual({ spy: 5, melee: 2 });
-    expect(botAssumedChar(G, 0, asSaved(far)).skills, "the duel forecast's copy").toEqual({ spy: 5 });
+    expect(
+      botAssumedChar(theInputAComputerRealmPlansFrom(G, 0), asSaved(far)).skills,
+      "the duel forecast's copy",
+    ).toEqual({ spy: 5 });
     expect(botHireBias(theInputAComputerRealmPlansFrom(G, 0), asSaved(far)), 'his Melee 2, not shown: no fighter').toBe(
       0,
     );

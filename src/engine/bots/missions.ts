@@ -374,7 +374,7 @@ export function botInfiltrateTarget(
   // B-17bz (R-043): the graves its lore counted there, in sight or not, as the report lists them; where it only sensed
   // them, the weights' stand-in for a count
   const graveCount = (X: Province) =>
-    botTheGravesTheLoreCounted(G, pi, X.id) ??
+    botTheGravesTheLoreCounted(input, X.id) ??
     (gravesKnown(X) ? theInfiltration.theGravesCountedForAProvinceInPlaceOfAnExactCount : 0);
   let best: { readonly P: Province; readonly d: number; readonly sc: number } | null = null;
   for (const X of theProvincesOf(G)) {
@@ -1213,12 +1213,14 @@ export function botLairTiers(c: Character) {
   return { cur, up, k };
 }
 export function botLairPlan(
-  G: GameState,
-  pi: number,
+  input: TheInputAComputerRealmPlansFrom,
   c: Character,
   pre: readonly AnOrderAsThePassesReadIt[],
   L: ABotRealmsLedger | null | undefined,
 ) {
+  // the saved game, for the reads still to fix: strategy's (B-17cg), spellcraft's (B-17ci), its own (B-17cj)
+  const G = input.theSavedGameForTheReadsStillToFix;
+  const pi = input.seat;
   const sk: Character['skills'] = asItsGuardReadsIt(c.skills) ?? {};
   const melee = Number(sk.melee) || 0,
     archery = Number(sk.archery) || 0;
@@ -1405,7 +1407,10 @@ export function botLairPlan(
 }
 // Are there known, uncleared lairs within a slayer's reach that he cannot yet clear? Then training is what
 // makes them clearable — he trains; with NO lair known in reach he explores to find one (2026-09-26, Toby).
-export function botSlayerHasLairsToGrowInto(G: GameState, pi: number, c: Character) {
+export function botSlayerHasLairsToGrowInto(input: TheInputAComputerRealmPlansFrom, c: Character) {
+  // the saved game, for the reads still to fix: its own (B-17cj)
+  const G = input.theSavedGameForTheReadsStillToFix;
+  const pi = input.seat;
   return botLairCandidates(G, pi, c, theLairPlan.theStepsFromASlayerWithinWhichALairIsOneHeMayGrowInto).some(
     (k) => k.f.monster,
   );
@@ -1824,7 +1829,7 @@ export function botMasteryPre(
       )
       .sort((a, b) => (b.isKing ? 1 : 0) - (a.isKing ? 1 : 0))[0];
     if (foe) {
-      const f = choices.duelSim(c, botAssumedChar(G, pi, foe), theDuels.theDuelsPlayedToForecastAMasteryChallenge);
+      const f = choices.duelSim(c, botAssumedChar(input, foe), theDuels.theDuelsPlayedToForecastAMasteryChallenge);
       if (
         f &&
         f.win >= theDuels.theChanceToWinFromWhichAMasteryChallengeIsMade &&
@@ -1928,12 +1933,12 @@ export function botDuelStance(
     if (loc == null || !near.some((x) => x.id === loc)) continue;
     const f =
       typeof duelSim === 'function'
-        ? duelSim(c, botAssumedChar(G, pi, e), theDuels.theDuelsPlayedToForecastAStance)
+        ? duelSim(c, botAssumedChar(input, e), theDuels.theDuelsPlayedToForecastAStance)
         : null;
     const w = f
       ? f.win
       : botDuelRating(c) >=
-          botDuelRating(botAssumedChar(G, pi, e)) *
+          botDuelRating(botAssumedChar(input, e)) *
             theDuels.theRatingAHeroMustHaveOverAFoeToCountAsStrongerWithNoForecast
         ? theDuels.theChanceToWinCountedWithNoForecastForOneRatedStronger
         : theDuels.theChanceToWinCountedWithNoForecastForAnyOther;

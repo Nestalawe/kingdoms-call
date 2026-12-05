@@ -2030,7 +2030,7 @@ describe("The strategy's helpers on what no matrix game hands them (P1-10b41)", 
             }),
             0,
           ),
-        () => fn('botNeedsSlayer')({}, 0),
+        () => fn('botNeedsSlayer')(theInputOf({}, 0)),
         () => fn('botAtWar')({}, 0),
         () =>
           fn('botAtWar')(
@@ -2142,7 +2142,7 @@ describe("The strategy's helpers on what no matrix game hands them (P1-10b41)", 
             0,
           ),
         // a rival out of sight, as alive to the realm (his death unseen) and leading no companies (R-043, B-17k1)
-        () => fn('botAssumedChar')({ players: [{}] }, 0, { id: 3, player: 1, items: [{ name: 'a ring' }] }),
+        () => fn('botAssumedChar')(theInputOf({ players: [{}] }, 0), { id: 3, player: 1, items: [{ name: 'a ring' }] }),
       ]),
     ).toBe(
       '[false,false,true,false,true,0,0,1,0,12,0,0,0,0,{"force":0,"value":0,"hasKing":false,"units":0},{"force":0,"value":50,"hasKing":true,"units":0},[],false,false,[],[{"g":{"id":5,"player":0,"location":3,"skills":{"melee":2}},"loc":3,"val":2},{"g":{"id":4,"player":0,"location":2},"loc":2,"val":0}],false,{"generals":{},"heroes":{}},{"generals":{},"heroes":{}},{"generals":{},"heroes":{}},{"id":3,"player":1,"items":[],"skills":{"melee":3,"archery":2,"tactical":2,"elemental":2},"maxHp":20,"hp":20,"temper":"","armies":[],"alive":true}]',
@@ -2175,7 +2175,12 @@ describe("The strategy's helpers on what no matrix game hands them (P1-10b41)", 
           const L = aLedger();
           const c = { id: 1, player: 0, alive: true, location: 0, race: 'Human' };
           return [
-            fn('botFieldRecruitTokensCore')(aWorld({ world: { provinces: [prov] }, characters: [c] }), 0, c, prov, L),
+            fn('botFieldRecruitTokensCore')(
+              theInputOf(aWorld({ world: { provinces: [prov] }, characters: [c] }), 0),
+              c,
+              prov,
+              L,
+            ),
             L,
           ];
         },
@@ -2184,7 +2189,12 @@ describe("The strategy's helpers on what no matrix game hands them (P1-10b41)", 
           const L = aLedger({ diag: {} });
           const c = { id: 1, player: 0, alive: true, location: 0, race: 'Human', _botRole: 'admiral' };
           return [
-            fn('botFieldRecruitTokensCore')(aWorld({ world: { provinces: [prov] }, characters: [c] }), 0, c, prov, L),
+            fn('botFieldRecruitTokensCore')(
+              theInputOf(aWorld({ world: { provinces: [prov] }, characters: [c] }), 0),
+              c,
+              prov,
+              L,
+            ),
             L,
           ];
         },
@@ -2193,7 +2203,12 @@ describe("The strategy's helpers on what no matrix game hands them (P1-10b41)", 
           const L = aLedger();
           const c = { id: 1, player: 0, alive: true, location: 0, race: 'Human', _botRole: 'skygeneral' };
           return [
-            fn('botFieldRecruitTokensCore')(aWorld({ world: { provinces: [prov] }, characters: [c] }), 0, c, prov, L),
+            fn('botFieldRecruitTokensCore')(
+              theInputOf(aWorld({ world: { provinces: [prov] }, characters: [c] }), 0),
+              c,
+              prov,
+              L,
+            ),
             L,
           ];
         },
@@ -2201,21 +2216,36 @@ describe("The strategy's helpers on what no matrix game hands them (P1-10b41)", 
           const prov = aProvince({ armyTypes: ['Shieldwall Levies'] });
           const L = aLedger({ budget: 0 });
           const c = { id: 1, player: 0, location: 0, race: 'Human' };
-          return [fn('botFieldRecruitTokensCore')(aWorld({ world: { provinces: [prov] } }), 0, c, prov, L), L];
+          return [
+            fn('botFieldRecruitTokensCore')(theInputOf(aWorld({ world: { provinces: [prov] } }), 0), c, prov, L),
+            L,
+          ];
         },
         () => {
           const prov = aProvince({ armyTypes: ['Shieldwall Levies'] });
           const L = aLedger({ upkeepCap: 0 });
           const c = { id: 1, player: 0, location: 0, race: 'Human' };
-          return [fn('botFieldRecruitTokensCore')(aWorld({ world: { provinces: [prov] } }), 0, c, prov, L), L];
+          return [
+            fn('botFieldRecruitTokensCore')(theInputOf(aWorld({ world: { provinces: [prov] } }), 0), c, prov, L),
+            L,
+          ];
         },
         () => {
           const prov = aProvince({ armyTypes: ['Human Garrison', 'Galleon Fleet'] });
           const L = aLedger();
           const c = { id: 1, player: 0, location: 0, race: 'Human' };
-          return [fn('botFieldRecruitTokensCore')(aWorld({ world: { provinces: [prov] } }), 0, c, prov, L), L];
+          return [
+            fn('botFieldRecruitTokensCore')(theInputOf(aWorld({ world: { provinces: [prov] } }), 0), c, prov, L),
+            L,
+          ];
         },
-        () => fn('botFieldRecruitTokensCore')(aWorld(), 0, { id: 1 }, aProvince({ armyTypes: undefined }), aLedger()),
+        () =>
+          fn('botFieldRecruitTokensCore')(
+            theInputOf(aWorld(), 0),
+            { id: 1 },
+            aProvince({ armyTypes: undefined }),
+            aLedger(),
+          ),
         () => {
           const L = aLedger();
           const h = { id: 2, player: null, alive: true, location: 0, alignment: 'Neutral', skills: {} };
@@ -2281,7 +2311,7 @@ describe("The strategy's helpers on what no matrix game hands them (P1-10b41)", 
       const L = aLedger({ budget, upkeepCap: 99 });
       const recruiter = { id: 1, player: 0, alive: true, location: 0, race: 'Human', ...c };
       const G = aWorld({ world: { provinces: [prov] }, characters: [recruiter], players: [realm] });
-      return [fn('botFieldRecruitTokensCore')(G, 0, recruiter, prov, L), L.budget, L.upkeep];
+      return [fn('botFieldRecruitTokensCore')(theInputOf(G, 0), recruiter, prov, L), L.budget, L.upkeep];
     };
     const yeomanMusters = { race: 'Human', alignment: 'Good', discoveries: [{ id: 'rh02' }] };
     expect(
@@ -2412,7 +2442,7 @@ describe("The strategy's helpers on what no matrix game hands them (P1-10b41)", 
           const L = aLedger();
           return [
             fn('botRecruitableTypes')(prov, G, c),
-            fn('botFieldRecruitTokensCore')(G, 0, c, prov, L),
+            fn('botFieldRecruitTokensCore')(theInputOf(G, 0), c, prov, L),
             L,
             fn('botRecruitableTypes')(prov, { world: {} }, c),
           ];
@@ -2475,7 +2505,12 @@ describe("The strategy's helpers on what no matrix game hands them (P1-10b41)", 
           };
           const L = aLedger();
           return [
-            fn('botFieldRecruitTokensCore')(aWorld({ world: { provinces: [prov] }, characters: [c] }), 0, c, prov, L),
+            fn('botFieldRecruitTokensCore')(
+              theInputOf(aWorld({ world: { provinces: [prov] }, characters: [c] }), 0),
+              c,
+              prov,
+              L,
+            ),
             L,
           ];
         },
@@ -3264,8 +3299,7 @@ describe("The bots choose where to march from their own realm's map (B-17j3, R-0
   /** The province a host scanning from the second (where its march has brought it) picks, or null for none. */
   const theScansTarget = (G: Raw) => {
     const scan = fn('botScanTargets')(
-      G,
-      0,
+      theInputOf(G, 0),
       theHost(G),
       theProvince(G, 1),
       fn('botBattleForce')(G, theHost(G), null, 'plain', undefined),
@@ -3305,8 +3339,7 @@ describe("The bots choose where to march from their own realm's map (B-17j3, R-0
     });
     const theTarget = (G: Raw) => {
       const scan = fn('botScanTargets')(
-        G,
-        0,
+        theInputOf(G, 0),
         theHost(G),
         theProvince(G, 0),
         fn('botBattleForce')(G, theHost(G), null, 'plain', undefined),
@@ -3787,7 +3820,7 @@ describe('The missions on what no matrix game hands them (P1-10b45)', () => {
     const plan = (armies: unknown[]) => {
       const c = { ...seeker, armies };
       const G = aWorld({ characters: [c], world: { provinces: [aProvince({ features: [den] })] } });
-      const orders: unknown = fn('botLairPlan')(G, 0, c, [], { budget: 10, upkeep: 0 });
+      const orders: unknown = fn('botLairPlan')(theInputOf(G, 0), c, [], { budget: 10, upkeep: 0 });
       return JSON.stringify(orders).includes('Cast Invisibility (before the lair)');
     };
     const company = { type: 'Heavy Infantry', quality: 'Regular', unitName: 'the Grey Shields' };
@@ -3816,7 +3849,7 @@ describe('The missions on what no matrix game hands them (P1-10b45)', () => {
             c,
             4,
           ),
-        () => fn('botLairPlan')(lairs(undefined), 0, { id: 1, location: 0 }, [], null),
+        () => fn('botLairPlan')(theInputOf(lairs(undefined), 0), { id: 1, location: 0 }, [], null),
         () => fn('botSlayerSchool')(undefined),
         () => fn('botSlayerTrainSkill')({ skills: { melee: 5, archery: 5 } }),
       ]),
@@ -4073,7 +4106,7 @@ describe('The missions on what no matrix game hands them (P1-10b45)', () => {
           ),
         () => fn('botConsecrateOK')(theInputOf(aWorld({ players: undefined }), 0), king, aProvince()),
         () => fn('botItemPre')(theInputOf(aWorld(), 0), { id: 1 }, null),
-        () => fn('botLairPlan')(huntWorld, 0, hunter, [], { budget: 10, upkeep: 0 }),
+        () => fn('botLairPlan')(theInputOf(huntWorld, 0), hunter, [], { budget: 10, upkeep: 0 }),
         () => fn('botDuelStance')(theInputOf(aWorld(), 0), { id: 1, hp: 20, skills: { melee: 5 } }, null),
         () =>
           fn('botOrderLocs')(
@@ -4222,12 +4255,15 @@ describe('The specialists on what no matrix game hands them (P1-10b46)', () => {
       results([
         () => fn('botTrainOrders')(across([]), 0, scholar, [], 'oddcraft', ''),
         () =>
-          fn('botScholarOrders')(across([{ action: 'defend', target: '', extra: '', desc: 'Hold' }]), 0, scholar, []),
-        () => fn('botScholarOrders')(near, 0, scholar, []),
+          fn('botScholarOrders')(
+            theInputOf(across([{ action: 'defend', target: '', extra: '', desc: 'Hold' }]), 0),
+            scholar,
+            [],
+          ),
+        () => fn('botScholarOrders')(theInputOf(near, 0), scholar, []),
         () =>
           fn('botScholarOrders')(
-            aWorld({ players: undefined, characters: [], world: { provinces: [aProvince()] } }),
-            0,
+            theInputOf(aWorld({ players: undefined, characters: [], world: { provinces: [aProvince()] } }), 0),
             hero({ skills: { sage: 2 } }),
             [],
           ),
@@ -4274,9 +4310,9 @@ describe('The specialists on what no matrix game hands them (P1-10b46)', () => {
       });
     expect(
       results([
-        () => fn('botSpyOrders')(G(null), 0, hero(), []),
-        () => fn('botSpyOrders')(G(9), 0, hero(), []),
-        () => fn('botSpyOrders')(G(2, { turn: 0 }), 0, hero(), []),
+        () => fn('botSpyOrders')(theInputOf(G(null), 0), hero(), []),
+        () => fn('botSpyOrders')(theInputOf(G(9), 0), hero(), []),
+        () => fn('botSpyOrders')(theInputOf(G(2, { turn: 0 }), 0), hero(), []),
         () => fn('botCloakPre')(G(2), 0, hero({ skills: { illusory: 1 } }), [null], aProvince({ owner: 1 })),
         () =>
           fn('botRoleWork')(
@@ -4331,27 +4367,28 @@ describe('The specialists on what no matrix game hands them (P1-10b46)', () => {
             hero(),
             4,
           ),
-        () => fn('botThiefOrders')(G([hero(), scout, rival()], [{}, { owner: 1 }, {}]), 0, hero(), []),
+        () => fn('botThiefOrders')(theInputOf(G([hero(), scout, rival()], [{}, { owner: 1 }, {}]), 0), hero(), []),
         () =>
           fn('botThiefOrders')(
-            G([hero(), foe], vaults, { players: [{}, { homeProvinceId: 1 }] }),
-            0,
+            theInputOf(G([hero(), foe], vaults, { players: [{}, { homeProvinceId: 1 }] }), 0),
             hero({ skills: { thief: 7 } }),
             [],
           ),
         () =>
           fn('botThiefOrders')(
-            G(
-              [hero()],
-              [
-                {},
-                {
-                  owner: null,
-                  features: [{ name: 'Den', monster: { power: 'Epic', hp: 5 }, discovered: true, cleared: false }],
-                },
-              ],
+            theInputOf(
+              G(
+                [hero()],
+                [
+                  {},
+                  {
+                    owner: null,
+                    features: [{ name: 'Den', monster: { power: 'Epic', hp: 5 }, discovered: true, cleared: false }],
+                  },
+                ],
+              ),
+              0,
             ),
-            0,
             hero({ skills: { thief: 3, melee: 9 } }),
             [],
           ),
@@ -4417,9 +4454,9 @@ describe('The specialists on what no matrix game hands them (P1-10b46)', () => {
             [],
             'mage',
           ),
-        () => fn('botMageOrders')(G(), 0, hero({ skills: { psychic: 1 } }), []),
-        () => fn('botMageOrders')(G({ turn: 0 }), 0, hero({ skills: { necromancy: 1 } }), []),
-        () => fn('botMageOrders')(blessing, 0, hero({ skills: { white: 1 } }), []),
+        () => fn('botMageOrders')(theInputOf(G(), 0), hero({ skills: { psychic: 1 } }), []),
+        () => fn('botMageOrders')(theInputOf(G({ turn: 0 }), 0), hero({ skills: { necromancy: 1 } }), []),
+        () => fn('botMageOrders')(theInputOf(blessing, 0), hero({ skills: { white: 1 } }), []),
       ]),
     ).toBe(
       '[[{"action":"practice","target":"elemental","extra":"","desc":"Practice Elemental Magic (mage)"},{"action":"practice","target":"elemental","extra":"","desc":"Practice Elemental Magic (mage)"},{"action":"practice","target":"elemental","extra":"","desc":"Practice Elemental Magic (mage)"},{"action":"practice","target":"elemental","extra":"","desc":"Practice Elemental Magic (mage)"},{"action":"practice","target":"elemental","extra":"","desc":"Practice Elemental Magic (mage)"}],[{"action":"practice","target":"white","extra":"","desc":"Practice White Magic (mage)"},{"action":"practice","target":"white","extra":"","desc":"Practice White Magic (mage)"},{"action":"practice","target":"white","extra":"","desc":"Practice White Magic (mage)"},{"action":"practice","target":"white","extra":"","desc":"Practice White Magic (mage)"},{"action":"practice","target":"white","extra":"","desc":"Practice White Magic (mage)"}],null,[{"action":"cast_spell","target":"Plague","extra":"2","desc":"Cast Plague on Hold2"},{"action":"practice","target":"elemental","extra":"","desc":"Practice Elemental Magic (mage)"},{"action":"practice","target":"elemental","extra":"","desc":"Practice Elemental Magic (mage)"},{"action":"practice","target":"elemental","extra":"","desc":"Practice Elemental Magic (mage)"},{"action":"practice","target":"elemental","extra":"","desc":"Practice Elemental Magic (mage)"}],[{"action":"cast_spell","target":"Bless Province","extra":"2","desc":"Cast Bless Province on Hold2"},{"action":"practice","target":"elemental","extra":"","desc":"Practice Elemental Magic (mage)"},{"action":"practice","target":"elemental","extra":"","desc":"Practice Elemental Magic (mage)"},{"action":"practice","target":"elemental","extra":"","desc":"Practice Elemental Magic (mage)"},{"action":"practice","target":"elemental","extra":"","desc":"Practice Elemental Magic (mage)"}]]',
@@ -5356,7 +5393,7 @@ describe("The bots' relations read the content's states (B-06au, B-06av)", () =>
       expect(
         byState((s) => {
           casts.mockClear();
-          fn('botMageOrders')(G(s), 0, mage, []);
+          fn('botMageOrders')(theInputOf(G(s), 0), mage, []);
           return casts.mock.calls.filter((c) => (c[3] as Raw | null)?.['id'] === 1).length;
         }),
         "the casts planned on the general's province (the stand-in asked)",
@@ -5428,7 +5465,7 @@ describe("The bots' relations read the content's states (B-06au, B-06av)", () =>
       expect(huntWith(hunter, aQuarry(), null)?.['bet'], 'a hero who is not a king').toBe(19);
       expect(huntWith(hunter, aQuarry({ isKing: true }), null)?.['bet'], 'a king').toBe(49);
       const W = G(hunter, aQuarry());
-      const theirs = Number(fn('botDuelRating')(fn('botAssumedChar')(W, 0, aQuarry())));
+      const theirs = Number(fn('botDuelRating')(fn('botAssumedChar')(theInputOf(W, 0), aQuarry())));
       const aHunterRatedAt = (share: number) =>
         aHunter({ skills: { melee: 3 }, maxHp: Math.round(share * theirs) - 18 });
       const between = aHunterRatedAt(1.35);
@@ -5509,7 +5546,7 @@ describe("A rival realm's gold and discoveries, as the bot's realm knows them (B
       ],
       world: { provinces: aRow([{ owner: 1 }, {}, { owner: 2 }]) },
     });
-    const plan = fn('botThiefOrders')(G, 0, hero({ skills: { thief: 7 } }), []) as readonly (Raw | null)[];
+    const plan = fn('botThiefOrders')(theInputOf(G, 0), hero({ skills: { thief: 7 } }), []) as readonly (Raw | null)[];
     return plan.find((o) => o?.['action'] === 'grand_heist')?.['desc'];
   };
   test("a Thief's Grand Heist at turn 6 goes to the same capital whichever rival holds the gold, when his realm does not hold the Vaultkeeper", () => {
@@ -5811,7 +5848,7 @@ describe("A rival's heroes, as the bot's realm knows them (B-17i2, R-043)", () =
       temper: 'Cautious',
       encounterPlan: { tactics: ['ME', 'FL'], notes: '' },
     });
-    const copy = fn('botAssumedChar')(aWorld({ characters: [rival] }), 0, rival) as Raw;
+    const copy = fn('botAssumedChar')(theInputOf(aWorld({ characters: [rival] }), 0), rival) as Raw;
     expect(
       [copy['hp'], copy['maxHp'], copy['encounterPlan'], copy['temper']],
       'his hit points, his most, his plan, his temper',
@@ -5962,7 +5999,7 @@ describe("A bot caster plans the casts the Cast Spell order allows him (R-123): 
       // no spell to cast where he stands, so he goes to the dead
       const casts = vi.spyOn(theBotsSpellcraft, 'botCastPlan').mockReturnValue([]);
       try {
-        return theCastsIn(fn('botMageOrders')(G, 0, theMage, []), 'Cast Skeletal Armies');
+        return theCastsIn(fn('botMageOrders')(theInputOf(G, 0), theMage, []), 'Cast Skeletal Armies');
       } finally {
         casts.mockRestore();
       }
@@ -6082,7 +6119,7 @@ describe("A rival hero as the bot's realm last saw him (B-17k1, R-043)", () => {
       });
       const casts = vi.spyOn(theBotsSpellcraft, 'botCastPlan').mockReturnValue([]);
       try {
-        fn('botMageOrders')(G, 0, mage, []);
+        fn('botMageOrders')(theInputOf(G, 0), mage, []);
         return casts.mock.calls.filter((c) => (c[3] as Raw | null)?.['id'] === 2).length;
       } finally {
         casts.mockRestore();
@@ -6096,12 +6133,14 @@ describe("A rival hero as the bot's realm last saw him (B-17k1, R-043)", () => {
     const theOrders = (alive: boolean, knownDeadHeroIds: number[] = []) =>
       JSON.stringify(
         fn('botSpyOrders')(
-          aWorld({
-            players: theRealmsNoting(aNote(2, 3), knownDeadHeroIds),
-            heroGraveyard: theGravesOf(knownDeadHeroIds),
-            characters: [spy, hero({ id: 2, name: 'Ash', player: 1, alive, location: 5, armies: units(3) })],
-          }),
-          0,
+          theInputOf(
+            aWorld({
+              players: theRealmsNoting(aNote(2, 3), knownDeadHeroIds),
+              heroGraveyard: theGravesOf(knownDeadHeroIds),
+              characters: [spy, hero({ id: 2, name: 'Ash', player: 1, alive, location: 5, armies: units(3) })],
+            }),
+            0,
+          ),
           spy,
           [],
         ),
@@ -6120,7 +6159,7 @@ describe("A rival hero as the bot's realm last saw him (B-17k1, R-043)", () => {
       (G['characters'] as Raw[])[0] = mage;
       const casts = vi.spyOn(theBotsSpellcraft, 'botCastPlan').mockReturnValue([]);
       try {
-        fn('botMageOrders')(G, 0, mage, []);
+        fn('botMageOrders')(theInputOf(G, 0), mage, []);
         return casts.mock.calls.filter((c) => (c[3] as Raw | null)?.['id'] === 2).length;
       } finally {
         casts.mockRestore();
@@ -6130,13 +6169,17 @@ describe("A rival hero as the bot's realm last saw him (B-17k1, R-043)", () => {
     const theShadow = (graves: unknown[]) => {
       const G = theWorld(graves);
       (G['characters'] as Raw[])[0] = spy;
-      return JSON.stringify(fn('botSpyOrders')(G, 0, spy, []));
+      return JSON.stringify(fn('botSpyOrders')(theInputOf(G, 0), spy, []));
     };
     const aGrave = theGravesOf([2]);
     expect([theHexesAt([]), theHexesAt(aGrave)], 'back (no grave), and still in his grave').toEqual([1, 0]);
     expect(theShadow([]), 'back: shadowed as a general never fallen').toBe(
       JSON.stringify(
-        fn('botSpyOrders')(aWorld({ players: theRealmsNoting(aNote(2, 3)), characters: [spy, aGeneral] }), 0, spy, []),
+        fn('botSpyOrders')(
+          theInputOf(aWorld({ players: theRealmsNoting(aNote(2, 3)), characters: [spy, aGeneral] }), 0),
+          spy,
+          [],
+        ),
       ),
     );
   });
@@ -6201,9 +6244,12 @@ describe("A rival hero as the bot's realm last saw him (B-17k1, R-043)", () => {
 
   test('the assumed copy of a rival out of sight stands where the note placed him, alive, leading no companies', () => {
     const rival = hero({ id: 2, name: 'Ash', player: 1, alive: false, location: 5, armies: units(3) });
-    const copy = fn('botAssumedChar')(aWorld({ players: theRealmsNoting(aNote(2, 0)) }), 0, rival) as Raw;
+    const copy = fn('botAssumedChar')(theInputOf(aWorld({ players: theRealmsNoting(aNote(2, 0)) }), 0), rival) as Raw;
     expect([copy['location'], copy['alive'], copy['armies']], 'his place, his life, his host').toEqual([2, true, []]);
-    const aGeneralsCopy = fn('botAssumedChar')(aWorld({ players: theRealmsNoting(aNote(1, 3)) }), 0, rival) as Raw;
+    const aGeneralsCopy = fn('botAssumedChar')(
+      theInputOf(aWorld({ players: theRealmsNoting(aNote(1, 3)) }), 0),
+      rival,
+    ) as Raw;
     expect(aGeneralsCopy['armies'], 'noted with a host: its companies are not in the note').toEqual([]);
     expect([rival.location, rival.alive], 'the hero himself is left as he is').toEqual([5, false]);
   });

@@ -186,7 +186,7 @@ describe("the specialists' helpers read a computer realm's own land from the wor
       G.characters.find((c) => c.id === him.id),
       'the White mage',
     );
-    const orders = botMageOrders(G, 0, hero, []) ?? [];
+    const orders = botMageOrders(theInputAComputerRealmPlansFrom(G, 0), hero, []) ?? [];
     expect(
       orders.some((o) => o?.desc === 'To bless ' + rich.name),
       'he walks to bless the province its view shows as its own',
@@ -218,7 +218,7 @@ describe("the specialists' helpers read a computer realm's own land from the wor
       G.characters.find((c) => c.id === him.id),
       'the White mage',
     );
-    const orders = botMageOrders(G, 0, hero, []) ?? [];
+    const orders = botMageOrders(theInputAComputerRealmPlansFrom(G, 0), hero, []) ?? [];
     expect(
       orders.filter((o) => o?.desc.startsWith('To bless')),
       'no walk to bless for the rich neighbour',
@@ -241,7 +241,7 @@ describe("the specialists' helpers read a computer realm's own land from the wor
       G.characters.find((c) => c.id === him.id),
       'the necromancer',
     );
-    const orders = botMageOrders(G, 0, hero, []) ?? [];
+    const orders = botMageOrders(theInputAComputerRealmPlansFrom(G, 0), hero, []) ?? [];
     expect(
       orders.some((o) => o?.desc === 'To the battlefield dead of ' + graves.name),
       'he walks to the dead of the province its view shows as its own',
@@ -267,7 +267,7 @@ describe("the specialists' helpers read a computer realm's own land from the wor
       G.characters.find((c) => c.id === him.id),
       'the mage',
     );
-    const orders = botMageOrders(G, 0, hero, []) ?? [];
+    const orders = botMageOrders(theInputAComputerRealmPlansFrom(G, 0), hero, []) ?? [];
     expect(
       orders.some((o) => o?.desc === 'Close on ' + general.name),
       'he closes on the general',
@@ -472,8 +472,7 @@ describe("a roamer's and a thief's choices read only what the realm's view shows
     const thief = b.hero({ player: 0, at: b.X, skills: { thief: 7, march: 1 } });
     const G = keptThen(b);
     const orders = botThiefOrders(
-      G,
-      0,
+      theInputAComputerRealmPlansFrom(G, 0),
       b.must(
         G.characters.find((c) => c.id === thief.id),
         'the thief',
@@ -559,7 +558,9 @@ describe("a roamer's and a thief's choices read only what the realm's view shows
         G.characters.find((c) => c.id === him.id),
         'the necromancer',
       );
-      return (botMageOrders(G, 0, hero, []) ?? []).some((o) => (o?.desc ?? '').includes(field.name));
+      return (botMageOrders(theInputAComputerRealmPlansFrom(G, 0), hero, []) ?? []).some((o) =>
+        (o?.desc ?? '').includes(field.name),
+      );
     };
     expect(walksThere(null), 'unheld as last seen').toBe(true);
     expect(walksThere(1), "realm 1's as last seen").toBe(false);
@@ -590,7 +591,14 @@ describe("a roamer's and a thief's choices read only what the realm's view shows
       'the column',
     );
     const P = b.must(G.world.provinces[b.X.id], 'the middle');
-    const scan = botScanTargets(G, 0, c, P, botBattleForce(G, c, null, 'plain', undefined), botTuning(G, 0), null);
+    const scan = botScanTargets(
+      theInputAComputerRealmPlansFrom(G, 0),
+      c,
+      P,
+      botBattleForce(G, c, null, 'plain', undefined),
+      botTuning(G, 0),
+      null,
+    );
     expect(scan.best?.N.id, 'the province rich as last seen').toBe(poorNow.id);
   });
 
@@ -650,7 +658,7 @@ describe("a roamer's and a thief's choices read only what the realm's view shows
       G.characters.find((c) => c.id === him.id),
       'the necromancer',
     );
-    const orders = botMageOrders(G, 0, hero, []) ?? [];
+    const orders = botMageOrders(theInputAComputerRealmPlansFrom(G, 0), hero, []) ?? [];
     expect(
       orders.some((o) => (o?.desc ?? '').includes(field.name)),
       'a holder it never saw',

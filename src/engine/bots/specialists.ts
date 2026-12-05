@@ -531,7 +531,14 @@ function theSageLevelFromWhichTheRealmsScholarResearches(G: GameState, pi: numbe
     : theWeights.theSageLevelFromWhichAnyOtherRealmsScholarResearches;
 }
 // SCHOLAR — Research at Sage 2+ (Neutral: 1+; every Sage level is 5%, 10% for Neutral), else train Sage.
-export function botScholarOrders(G: GameState, pi: number, c: Character, pre: readonly AnOrderAsThePassesReadIt[]) {
+export function botScholarOrders(
+  input: TheInputAComputerRealmPlansFrom,
+  c: Character,
+  pre: readonly AnOrderAsThePassesReadIt[],
+) {
+  // the saved game, for the reads still to fix: strategy's (B-17cg), its own (B-17ci)
+  const G = input.theSavedGameForTheReadsStillToFix;
+  const pi = input.seat;
   const sg = Number(theSkillsOf(c).sage) || 0;
   const working = sg >= theSageLevelFromWhichTheRealmsScholarResearches(G, pi);
   if (!working) {
@@ -624,7 +631,14 @@ export function botScoutTarget(G: GameState, pi: number, c: Character, maxD: num
   }
   return best;
 }
-export function botScoutOrders(G: GameState, pi: number, c: Character, pre: readonly AnOrderAsThePassesReadIt[]) {
+export function botScoutOrders(
+  input: TheInputAComputerRealmPlansFrom,
+  c: Character,
+  pre: readonly AnOrderAsThePassesReadIt[],
+) {
+  // the saved game, for the reads still to fix: strategy's (B-17cg), its own (B-17ci)
+  const G = input.theSavedGameForTheReadsStillToFix;
+  const pi = input.seat;
   const P = G.world.provinces[c.location];
   const theProvincesAway = THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.specialistsWork.theProvincesAwayAScoutGoes;
   const t = botScoutTarget(G, pi, c, theProvincesAway);
@@ -670,10 +684,10 @@ export function botRoamOrders(
       (theFeaturesItKnowsOf(X) ? 1 : 0);
     if (!best || sc > best.sc) best = { X, d, sc };
   }
-  if (!best) return botScoutOrders(G, pi, c, pre);
+  if (!best) return botScoutOrders(input, c, pre);
   const path = botPathAny(G, pi, P, best.X.id, theWork.theProvincesAwayARoamingHeroLooksForNewGround) ?? [];
   if (path.length !== best.d || pre.length + path.length >= THE_ORDERS_A_HERO_GIVES_IN_A_SEASON)
-    return botScoutOrders(G, pi, c, pre);
+    return botScoutOrders(input, c, pre);
   const to = best.X;
   const out = [...pre, ...path.map((d) => botMoveOrder(d, 'Roam to ' + to.name + ' (seek heroes)'))];
   while (out.length < THE_ORDERS_A_HERO_GIVES_IN_A_SEASON)
@@ -699,7 +713,14 @@ export function botCloakPre(
     { action: 'cast_spell', target: theNameOfTheSpell('invisibility'), extra: '', desc: 'Cast Invisibility' },
   ];
 }
-export function botSpyOrders(G: GameState, pi: number, c: Character, pre: readonly AnOrderAsThePassesReadIt[]) {
+export function botSpyOrders(
+  input: TheInputAComputerRealmPlansFrom,
+  c: Character,
+  pre: readonly AnOrderAsThePassesReadIt[],
+) {
+  // the saved game, for the reads still to fix: intel's and strategy's (B-17cg), its own and spellcraft's (B-17ci)
+  const G = input.theSavedGameForTheReadsStillToFix;
+  const pi = input.seat;
   const P = G.world.provinces[c.location];
   const theWork = THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.specialistsWork;
   // Sept 2026 (Toby): learn a rival's skills before anyone decides to fight him — a character standing here whose
@@ -883,7 +904,14 @@ function theVaultkeepersHolderWhileTheTitlesArePublic(G: GameState): number | nu
   if (!((G.turn || 1) >= TITLES_PUBLIC_FROM_TURN || !!G.gameOver)) return null;
   return computeStandings(G).titles[THE_TITLE_WHOSE_BOARD_TELLS_ITS_HOLDER_EACH_RIVALS_TREASURY]?.playerIndex ?? null;
 }
-export function botThiefOrders(G: GameState, pi: number, c: Character, pre: readonly AnOrderAsThePassesReadIt[]) {
+export function botThiefOrders(
+  input: TheInputAComputerRealmPlansFrom,
+  c: Character,
+  pre: readonly AnOrderAsThePassesReadIt[],
+) {
+  // the saved game, for the reads still to fix: intel's and strategy's (B-17cg), its own and spellcraft's (B-17ci), missions' (B-17cj)
+  const G = input.theSavedGameForTheReadsStillToFix;
+  const pi = input.seat;
   const P = G.world.provinces[c.location];
   const theTheft = THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.specialistsTheft;
   // 2026-09-26 (idea 7): GRAND HEIST — a master Thief at war walks (cloaked) into the best enemy capital or Rich
@@ -1059,13 +1087,13 @@ export function botRoleWork(
   const theRoles = THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.specialistsRoleWork;
   switch (role) {
     case 'slayer': {
-      const lp = botLairPlan(G, pi, c, pre, L);
+      const lp = botLairPlan(input, c, pre, L);
       if (lp) return lp;
       if (
         (Number(theSkillsOf(c).melee) || 0) >= theRoles.theMeleeFromWhichASlayerWithNoLairsToGrowIntoScouts &&
-        !botSlayerHasLairsToGrowInto(G, pi, c)
+        !botSlayerHasLairsToGrowInto(input, c)
       ) {
-        const so = botScoutOrders(G, pi, c, pre);
+        const so = botScoutOrders(input, c, pre);
         if (so) return so;
       }
       return null;
@@ -1073,7 +1101,7 @@ export function botRoleWork(
     case 'scholar': {
       const sg = Number(theSkillsOf(c).sage) || 0;
       if (!(sg >= theSageLevelFromWhichTheRealmsScholarResearches(G, pi))) return null;
-      return botScholarOrders(G, pi, c, pre);
+      return botScholarOrders(input, c, pre);
     }
     case 'scout': {
       if (
@@ -1097,14 +1125,14 @@ export function botRoleWork(
           )
           .sort((a, b) => (Number(a?.exploredBy?.[pi]) || 0) - (Number(b?.exploredBy?.[pi]) || 0))[0];
         if (X) {
-          const so = botScoutOrders(G, pi, c, [
+          const so = botScoutOrders(input, c, [
             ...pre,
             { action: 'chart_unknown', target: String(X.id), extra: '', desc: 'Chart the Unknown — ' + X.name },
           ]);
           if (so) return so;
         }
       } // review II A8
-      return botScoutOrders(G, pi, c, pre);
+      return botScoutOrders(input, c, pre);
     }
     case 'spy': {
       const lvl = Number(theSkillsOf(c).spy) || 0;
@@ -1153,15 +1181,15 @@ export function botRoleWork(
           return out;
         }
       }
-      return botSpyOrders(G, pi, c, pre);
+      return botSpyOrders(input, c, pre);
     }
     case 'thief': {
       const lvl = Number(theSkillsOf(c).thief) || 0;
       if (lvl < theRoles.theThiefSkillFromWhichAThiefHasWork) return null;
-      return botThiefOrders(G, pi, c, pre);
+      return botThiefOrders(input, c, pre);
     }
     case 'mage':
-      return botMageOrders(G, pi, c, pre);
+      return botMageOrders(input, c, pre);
   }
   return null;
 }
@@ -1174,7 +1202,14 @@ function theNeighbourOfAPlaceHeMayNotStand(G: GameState, P: Province | undefined
 // MAGE WORK: every cast worth making from where he stands (up to three, both schools, offence first — the plan
 // already refuses spells the situation cannot use), then practice the weaker school; with nothing to cast, walk
 // to the nearest general leading a host (a few hops through any land) to be his caster next year; else null (train).
-export function botMageOrders(G: GameState, pi: number, c: Character, pre: readonly AnOrderAsThePassesReadIt[]) {
+export function botMageOrders(
+  input: TheInputAComputerRealmPlansFrom,
+  c: Character,
+  pre: readonly AnOrderAsThePassesReadIt[],
+) {
+  // the saved game, for the reads still to fix: intel's and strategy's (B-17cg), its own and spellcraft's (B-17ci)
+  const G = input.theSavedGameForTheReadsStillToFix;
+  const pi = input.seat;
   const P = G.world.provinces[c.location];
   if (!P) return null;
   const [s1, s2] = botMageSchools(c);
@@ -1419,7 +1454,7 @@ export function botRoleTrain(
       return k ? botTrainOrders(G, pi, c, pre, k, 'slayer') : null;
     }
     case 'scholar':
-      return botScholarOrders(G, pi, c, pre); // below the working level this studies with the king / at the capital
+      return botScholarOrders(input, c, pre); // below the working level this studies with the king / at the capital
     case 'scout':
       return botTrainOrders(G, pi, c, pre, 'explorer', 'scout');
     case 'spy':
@@ -1763,14 +1798,16 @@ interface AScansBest {
 // Each province is read off the realm's map (R-043): its land and holder as the report last gave them; a province
 // the realm has never seen is no target.
 export function botScanTargets(
-  G: GameState,
-  pi: number,
+  input: TheInputAComputerRealmPlansFrom,
   c: Character,
   P: Province,
   myStr: number,
   T: TheWeightsAMarchReads,
   visited: ReadonlySet<number> | null | undefined,
 ) {
+  // the saved game, for the reads still to fix: intel's and strategy's (B-17cg), phase-one's (B-17ch), its own (B-17ci), missions' (B-17cj)
+  const G = input.theSavedGameForTheReadsStillToFix;
+  const pi = input.seat;
   const margin = botMarginFor(G, pi, c, T);
   const theMarch = THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.specialistsHostsMarch;
   // `myStr` is the column's plain-ground battle force (possibly discounted for fights already
@@ -1921,8 +1958,7 @@ export function botChainHops(
     fought = Number(fights) || 0;
   while (hopsLeft > 0 && cur) {
     const scan = botScanTargets(
-      G,
-      pi,
+      input,
       c,
       cur,
       str / (fought ? theMarch.theFactorEachFightFoughtDividesAHostsStrengthBy : 1),

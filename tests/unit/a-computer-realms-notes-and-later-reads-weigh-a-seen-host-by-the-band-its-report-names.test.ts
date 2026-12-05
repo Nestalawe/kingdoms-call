@@ -145,8 +145,14 @@ describe("a computer realm's notes and later reads weigh a seen host by the band
       if (!c) throw new Error('could not stage: no column');
       const P = G.world.provinces[c.location];
       if (!P) throw new Error('could not stage: no province under the column');
-      return botScanTargets(G, 0, c, P, botBattleForce(G, c, null, 'plain', undefined), botTuning(G, 0), null)
-        .maxThreat;
+      return botScanTargets(
+        theInputAComputerRealmPlansFrom(G, 0),
+        c,
+        P,
+        botBattleForce(G, c, null, 'plain', undefined),
+        botTuning(G, 0),
+        null,
+      ).maxThreat;
     });
     expect(small).toBeGreaterThan(0);
     expect(large).toBe(small);

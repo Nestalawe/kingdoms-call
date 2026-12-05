@@ -586,7 +586,7 @@ export function botHuntTarget(
     if (king && !c.isKing) return;
     if (
       mine <
-      botDuelRating(botAssumedChar(G, pi, e)) * theHunts.theMarginOfRatingAHunterNeedsOverAnEnemyHeroToConsiderHim
+      botDuelRating(botAssumedChar(input, e)) * theHunts.theMarginOfRatingAHunterNeedsOverAnEnemyHeroToConsiderHim
     )
       return; // cheap pre-filter, on the assumed skills only
     const loc = mem ? mem.provId : e.location; // mem is null for a quarry in sight, and there for one out of it
@@ -612,7 +612,7 @@ export function botHuntTarget(
   let best: AQuarry | null = null;
   for (const cand of cands.slice(0, theHunts.theMostQuarriesAHunterForecastsADuelWith)) {
     if (typeof duelSim === 'function') {
-      const f = duelSim(c, botAssumedChar(G, pi, cand.e), theHunts.theRoundsAHuntersDuelIsForecastOver);
+      const f = duelSim(c, botAssumedChar(input, cand.e), theHunts.theRoundsAHuntersDuelIsForecastOver);
       if (
         !f ||
         f.felled > theHunts.theMostChanceOfBeingFelledAHunterAcceptsInAForecastDuel ||
@@ -626,7 +626,7 @@ export function botHuntTarget(
         (cand.king ? theHunts.whatAnEnemyKingAddsToAHuntsBet : 0) -
         cand.d;
     } else {
-      if (mine < botDuelRating(botAssumedChar(G, pi, cand.e)) * theHunts.theMarginOfRatingAHunterNeedsWithoutAForecast)
+      if (mine < botDuelRating(botAssumedChar(input, cand.e)) * theHunts.theMarginOfRatingAHunterNeedsWithoutAForecast)
         continue;
       cand.bet = cand.sc;
     }

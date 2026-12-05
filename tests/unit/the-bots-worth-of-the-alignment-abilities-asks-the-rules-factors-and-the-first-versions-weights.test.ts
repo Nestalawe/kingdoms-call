@@ -260,7 +260,7 @@ describe('the scholars: one more for a realm whose alignment adds to research, a
           const hero = aScholar(sage);
           const G = aRealm(creed, [hero]);
           const asAHero = hero as unknown as Character;
-          const orders = botScholarOrders(G, 0, asAHero, []).map((o) => o?.action);
+          const orders = botScholarOrders(theInputAComputerRealmPlansFrom(G, 0), asAHero, []).map((o) => o?.action);
           const work = botRoleWork(theInputAComputerRealmPlansFrom(G, 0), asAHero, [], 'scholar', null);
           return `Sage ${String(sage)} ${botRoleReady(theInputAComputerRealmPlansFrom(G, 0), hero, 'scholar') ? 'ready' : 'not ready'} ${orders[0] ?? 'none'} ${work ? 'works' : 'no work'}`;
         })

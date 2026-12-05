@@ -715,13 +715,13 @@ export function botFieldRecruitTokens(
   const pi = input.seat;
   const cm = botRecruitCmdr(G, pi, c);
   const pool = cm._botRole === 'admiral' ? L.nav : cm._botRole === 'skygeneral' ? L.air : null;
-  if (!pool) return botFieldRecruitTokensCore(G, pi, c, prov, L);
+  if (!pool) return botFieldRecruitTokensCore(input, c, prov, L);
   const su = L.upkeep,
     sc = L.upkeepCap;
   L.upkeep = pool.upkeep;
   L.upkeepCap = pool.cap;
   try {
-    return botFieldRecruitTokensCore(G, pi, c, prov, L);
+    return botFieldRecruitTokensCore(input, c, prov, L);
   } finally {
     pool.upkeep = L.upkeep;
     L.upkeep = su;
@@ -729,12 +729,14 @@ export function botFieldRecruitTokens(
   }
 }
 export function botFieldRecruitTokensCore(
-  G: GameState,
-  pi: number,
+  input: TheInputAComputerRealmPlansFrom,
   c: Character,
   prov: Province | null | undefined,
   L: ABotRealmsLedger,
 ) {
+  // the saved game, for the reads still to fix: its own (B-17cg)
+  const G = input.theSavedGameForTheReadsStillToFix;
+  const pi = input.seat;
   if (!prov || !asItsGuardReadsIt(prov.armyTypes) || !whetherTheRealmHoldsTheProvinceAsItsViewShows(G, pi, prov))
     return []; // its own, by its view (B-17bl)
   const done = L.recruitedByProv[prov.id] ?? {};
@@ -946,7 +948,10 @@ function theSkillsAreAFightersSkills(skills: Readonly<Partial<Record<string, num
     (Number(s['archery']) || 0) >= theRecruiting.theMeleeOrArcheryLevelFromWhichAHeroCountsAsAFighter
   );
 }
-export function botNeedsSlayer(G: GameState, pi: number) {
+export function botNeedsSlayer(input: TheInputAComputerRealmPlansFrom) {
+  // the saved game, for the reads still to fix: its own (B-17cg)
+  const G = input.theSavedGameForTheReadsStillToFix;
+  const pi = input.seat;
   return !(asItsGuardReadsIt(G.characters) ?? []).some(
     (c) => asItsGuardReadsIt(c) && c.alive && c.player === pi && c._botRole === 'slayer' && botIsFighter(c),
   );
@@ -957,7 +962,7 @@ export function botHireBias(input: TheInputAComputerRealmPlansFrom, h: Character
   // the saved game, for the reads still to fix: intel's and its own (B-17cg)
   const G = input.theSavedGameForTheReadsStillToFix;
   const pi = input.seat;
-  return theSkillsAreAFightersSkills(botKnownSkills(G, pi, h)) && botNeedsSlayer(G, pi)
+  return theSkillsAreAFightersSkills(botKnownSkills(G, pi, h)) && botNeedsSlayer(input)
     ? theRecruiting.theWorthOfAFightingWandererToARealmWithNoFightingSlayer
     : 0;
 }
@@ -1854,7 +1859,10 @@ export function botLiftable(t: string) {
 // hero holds none (the turn's end clears them), so the copy bears none.
 // B-17k1 (R-043): a rival out of sight is where the realm's note last placed him, alive to the realm (his death
 // unseen), and leads no companies in the copy (the note gives only their count and strength, which no duel reads).
-export function botAssumedChar(G: GameState, pi: number, e: Character) {
+export function botAssumedChar(input: TheInputAComputerRealmPlansFrom, e: Character) {
+  // the saved game, for the reads still to fix: intel's and its own (B-17cg)
+  const G = input.theSavedGameForTheReadsStillToFix;
+  const pi = input.seat;
   if (e.player === pi) return e; // our own
   // B-17bx: a hero of no realm as the view shows him; as he is where no turn kept the world
   if (e.player == null && !theViewAComputerRealmPlansFrom(G, pi)) return e;

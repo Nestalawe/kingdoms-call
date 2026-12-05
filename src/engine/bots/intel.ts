@@ -1049,7 +1049,10 @@ export function botKnowsOfGravesHere(G: GameState, pi: number, prov: Province) {
 }
 /** B-17bz (R-043): how many of the dead the realm's grave lore counted in a province, as its report's Graveyards Known
  *  lists them; null where the lore holds no count there (graves only sensed, or none known). */
-export function botTheGravesTheLoreCounted(G: GameState, pi: number, provId: number | null | undefined) {
+export function botTheGravesTheLoreCounted(input: TheInputAComputerRealmPlansFrom, provId: number | null | undefined) {
+  // the saved game, for the reads still to fix: its own (B-17cg)
+  const G = input.theSavedGameForTheReadsStillToFix;
+  const pi = input.seat;
   const g = asItsGuardReadsIt(botIntel(G, pi).graves);
   const detail = g && provId != null ? g[provId]?.detail : null;
   return detail ? detail.reduce((n, d) => n + d.n, 0) : null;
