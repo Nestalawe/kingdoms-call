@@ -198,6 +198,16 @@ describe("marching and the border read a computer realm's own land from its view
     expect(botPassable(G, 0, G.world.provinces[b.X.id]), 'its own province, as its view lists it').toBe(true);
   });
 
+  test('a province it lost and has visited is held by whom its view names: an ally now holds it, so it is free to march through', () => {
+    const { b, lost } = stageTheLandItLost();
+    b.own(lost, 2);
+    b.G.relations['0-2'] = THE_STATES_TWO_REALMS_STAND_IN.allied; // realm 2, realm 0's ally, met
+    b.must(b.G.players[0], 'realm 0')['_encountered'] = [1, 2];
+    lost['visitedBy'] = [0];
+    const G = keptThen(b);
+    expect(botPassable(G, 0, G.world.provinces[lost.id]), "the lost province, its ally's now: passable").toBe(true);
+  });
+
   test('a province among land it lost borders open country', () => {
     const { b, lost } = stageTheLandItLost();
     const G = keptThen(b);

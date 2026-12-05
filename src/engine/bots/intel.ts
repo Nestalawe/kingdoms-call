@@ -860,8 +860,10 @@ export function botTheHolderAsItsMapShows(
 }
 /** B-17co (R-043): who holds province `provId` for a march or a border, given the holder realm `pi`'s map shows
  *  (`onItsMap`): the realm itself only where its view lists the province among its own, as its report lists them; a
- *  province its map remembers as its own but its view no longer lists has no holder the realm knows of (open land);
- *  any other holder as its map shows it. Where no turn kept the world, the holder its map shows. */
+ *  province its map remembers as its own but its view no longer lists is held by whoever its view gives where the
+ *  realm has visited it (the report names the holder of every province visited), and by no holder it knows of (open
+ *  land) where it never has; any other holder as its map shows it. Where no turn kept the world, the holder its map
+ *  shows. */
 export function botTheHolderWithItsOwnLandAsItsViewListsIt(
   G: GameState,
   pi: number,
@@ -871,7 +873,9 @@ export function botTheHolderWithItsOwnLandAsItsViewListsIt(
   const view = theViewAComputerRealmPlansFrom(G, pi);
   if (!view) return onItsMap;
   if (view.sight.owned.has(provId)) return pi;
-  return onItsMap === pi ? null : onItsMap;
+  if (onItsMap !== pi) return onItsMap;
+  const seen = view.provinces[provId];
+  return seen?.id === provId && seen.seen.visited ? (seen.owner ?? null) : null;
 }
 /** B-17ce (R-043): the race of province `prov` (a sea's: its beasts') as realm `pi`'s map shows it: on its map
  *  now, else as its memory last saw it; none where it shows none. Where no turn kept the world, as it stands. */
