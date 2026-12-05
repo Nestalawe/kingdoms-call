@@ -232,7 +232,7 @@ export function botResurrectErrands(
   // the saved game, for the reads still to fix: intel's and strategy's (B-17cg), its own (B-17ch), spellcraft's (B-17ci)
   const G = input.theSavedGameForTheReadsStillToFix;
   const pi = input.seat;
-  const targets = botRaiseTargets(G, pi);
+  const targets = botRaiseTargets(input);
   if (!targets.length) return;
   const cache = botTurnCache(G);
   const D = (cache.raiseDiag = cache.raiseDiag ?? []);
@@ -674,7 +674,7 @@ export function runBotMovement(
               max: theCompanions.theMostCastsACompanionPlansForHisGeneralInOneSeason,
               fighting: genAttacks ? gen : null,
               siege: genAttacks ? botPlannedAttackTarget(G, gen) : null,
-              threat: botNearbyThreat(G, pi, c),
+              threat: botNearbyThreat(input, c),
             })
               .filter((o) => !(genAttacks && o.target === theNameOfTheSpell('flood')))
               .filter((o, i) => o.extra !== String(gen.id) || pre.length + i < firstMovePh); // Sept 2026: a Flood would strand OUR assault too
@@ -707,7 +707,7 @@ export function runBotMovement(
             }
             const lead = [...pre, ...casts];
             const lag =
-              botPracticeFallback(G, pi, c, { moving: follow.length > 0 }) ??
+              botPracticeFallback(input, c, { moving: follow.length > 0 }) ??
               aPaddingOrder(G, 'hold', {
                 action: 'defend',
                 target: '',
@@ -793,7 +793,7 @@ export function runBotMovement(
                   dest = N;
                 }
                 // a rival's holding as its map shows the holder, seen now or as last seen (B-17cb)
-                const destHolder = botTheHolderAsItsMapShows(G, pi, dest);
+                const destHolder = botTheHolderAsItsMapShows(input, dest);
                 const inEnemy =
                   destHolder != null &&
                   destHolder !== pi &&

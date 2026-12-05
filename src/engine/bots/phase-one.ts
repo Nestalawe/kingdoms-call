@@ -178,7 +178,10 @@ export function botIsFiller(o: AnOrderAsThePassReadsIt) {
 // The weights of the seat in play, `springPass`, `springPassOrdersAndReach`, `springPassUrgency` and `springPassSafeStepAndSecondFront`.
 export const BOT_PIN_EDGE = (): number =>
   THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.springPass.theTimesAnEnemyHostsStrengthAtWhichItIsBeatableWhereItStands;
-export function botPins(G: GameState, pi: number) {
+export function botPins(input: TheInputAComputerRealmPlansFrom) {
+  // the saved game, for the reads still to fix: intel's and strategy's (B-17cg), its own (B-17ch)
+  const G = input.theSavedGameForTheReadsStillToFix;
+  const pi = input.seat;
   const cache = botTurnCache(G);
   cache.pins ??= {};
   const held = cache.pins[pi];
@@ -277,7 +280,7 @@ export function botSafeStep(input: TheInputAComputerRealmPlansFrom, P: Province,
     if (!N || N.terrain === 'sea' || theFloodOn(N)) continue;
     // its own land from its view where the turn kept the world (B-17bn); an ally's holding as its map shows it (its view,
     // else as last seen: B-17cb)
-    const holder = botTheHolderAsItsMapShows(G, pi, N);
+    const holder = botTheHolderAsItsMapShows(input, N);
     const own = whetherTheRealmHoldsTheProvinceAsItsViewShows(G, pi, N),
       ally = holder != null && botRelationRaw(G, pi, holder) === THE_STATES_TWO_REALMS_STAND_IN.allied;
     if (!own && !ally) continue;
@@ -291,7 +294,7 @@ export function botSafeStep(input: TheInputAComputerRealmPlansFrom, P: Province,
       (own ? theSteps.theWorthOfAnOwnProvinceAsASafeStep : 0) +
       (N.id === botHomeId(G, pi) ? theSteps.theWorthOfTheHomeProvinceAsASafeStep : 0) +
       // its wealth as the realm's picture of it holds it, seen now or as last seen (B-17cb)
-      botTheWealthItKnowsOf(G, pi, N) -
+      botTheWealthItKnowsOf(input, N) -
       near * theSteps.theWorthLostForEachNeighbourWithAnEnemyHostAsASafeStep +
       (awayFrom
         ? hexDistP(N, awayFrom, G.world.cols) * theSteps.theWorthOfEachHopAwayFromAThreatenedProvinceAsASafeStep
@@ -356,7 +359,7 @@ export function runBotPhaseOne(theInputs: TheInputsOfTheComputerRealmsBySeat, st
       (c) => asItsGuardReadsIt(c) && c.alive && c.player === pi && !c._isHeir && Array.isArray(turnOrders[c.id]),
     );
     const leaderIds = new Set<number>(asItsGuardReadsIt(botRoles(G, pi).leaders) ?? []);
-    const pins = botPins(G, pi),
+    const pins = botPins(input),
       pinCasters = new Set(pins.values());
     const spring = new Set<number>(); // characters whose plans this pass rewrote outright
     // its own land from its view where the turn kept the world (B-17bn); another realm's holding as its map shows it,
@@ -746,7 +749,7 @@ export function runBotPhaseOne(theInputs: TheInputsOfTheComputerRealmsBySeat, st
         attacksOf(g).forEach(({ N }) => {
           if (N.terrain === 'sea' || theFloodOn(N) || pins.has(N.id)) return;
           // another's holding as its map shows the holder, seen now or as last seen (B-17cb)
-          const holder = botTheHolderAsItsMapShows(G, pi, N);
+          const holder = botTheHolderAsItsMapShows(input, N);
           const enemyThere = (holder != null && holder !== pi) || botEnemyHostsIn(G, pi, N).length;
           if (!enemyThere) return;
           const softeners: readonly (readonly ['illusory' | 'necromancy', string])[] = [
@@ -827,7 +830,7 @@ export function runBotPhaseOne(theInputs: TheInputsOfTheComputerRealmsBySeat, st
         if (N) hostsAdj += botEnemyHostsIn(G, pi, N).length;
       }
       const contact = botInContact(input, c),
-        nearby = contact || botNearbyThreat(G, pi, c);
+        nearby = contact || botNearbyThreat(input, c);
       let end = o.findIndex((x) => x && BOT_P1.reloc.has(x.action));
       if (end < 0) end = THE_ORDERS_A_HERO_GIVES_IN_A_SEASON;
       const isEnemyChar = (id: string) => {
@@ -913,7 +916,7 @@ export function runBotPhaseOne(theInputs: TheInputsOfTheComputerRealmsBySeat, st
             const X = botNeighbourProv(G, t1, i);
             if (!X || X.id === S.id || X.terrain === 'sea' || theFloodOn(X) || pins.has(X.id)) continue;
             for (const e of botEnemyHostsIn(G, pi, X)) {
-              if (botTheHolderAsItsMapShows(G, pi, X) !== e.player) continue; // his realm's, as its map shows (B-17cb)
+              if (botTheHolderAsItsMapShows(input, X) !== e.player) continue; // his realm's, as its map shows (B-17cb)
               const f = botEffForce(G, e, theCompaniesOfAHostAsTheRealmSeesThem(G, pi, e), pi); // as its report shows (B-17bv)
               if (!foe || f > foe.f) foe = { X, e, f };
             }
@@ -942,7 +945,7 @@ export function runBotPhaseOne(theInputs: TheInputsOfTheComputerRealmsBySeat, st
               N.terrain === 'sea' ||
               theFloodOn(N) ||
               N.id === t1.id ||
-              botTheHolderAsItsMapShows(G, pi, N) !== foe.e.player || // his realm's, as its map shows (B-17cb)
+              botTheHolderAsItsMapShows(input, N) !== foe.e.player || // his realm's, as its map shows (B-17cb)
               pins.has(N.id) ||
               entered.has(N.id)
             )
@@ -1060,7 +1063,7 @@ export function runBotPhaseOne(theInputs: TheInputsOfTheComputerRealmsBySeat, st
             const d = botTargetDefence(G, pi, N) + botEnemyChars(G, N, pi).force * BOT_DEF_BONUS;
             const sc =
               // its wealth as the realm's picture of it holds it, seen now or as last seen (B-17cb)
-              botTheWealthItKnowsOf(G, pi, N) * theSteps.theWorthOfEachPointOfTaxInChoosingASecondFrontsTarget +
+              botTheWealthItKnowsOf(input, N) * theSteps.theWorthOfEachPointOfTaxInChoosingASecondFrontsTarget +
               (holder != null ? theSteps.theWorthOfAProvinceSomeRealmHoldsInChoosingASecondFrontsTarget : 0) -
               d / theSteps.theNumberByWhichADefenceIsDividedInChoosingASecondFrontsTarget;
             if (!best || sc > best.sc) best = { N, i, d, terrain, sc };

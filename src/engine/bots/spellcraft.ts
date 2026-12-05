@@ -160,7 +160,10 @@ function theStepBack(
   return [dir, back];
 }
 /** The realm's known dead, as the cast plan once read them for a Resurrect (its errand pass's bodies are raised now). */
-function theKnownDeadOf(G: GameState, pi: number): Set<number> {
+function theKnownDeadOf(input: TheInputAComputerRealmPlansFrom): Set<number> {
+  // the saved game, for the reads still to fix: its own (B-17ci)
+  const G = input.theSavedGameForTheReadsStillToFix;
+  const pi = input.seat;
   return new Set(G.players[pi]?.knownDeadHeroIds ?? []);
 }
 /** The order of a plan at a place the loop's count makes sure of: for none, the TypeError its read would throw. */
@@ -225,7 +228,7 @@ export function botCastPlan(
   }
   // a nearby rival's holding as its map shows the holder, seen now or as last seen (B-17cb); its true land stays on the
   // saved game, as the view gives it as an illusion shows it (P1-23i)
-  const holderOf = (N: Province) => botTheHolderAsItsMapShows(G, pi, N);
+  const holderOf = (N: Province) => botTheHolderAsItsMapShows(input, N);
   const enemyProvs = near.filter((N) => {
     const holder = holderOf(N);
     return holder != null && enemyRel(holder) && N.terrain !== 'sea';
@@ -277,14 +280,14 @@ export function botCastPlan(
   {
     const oursThere = (N: Province) =>
       theCharactersOf(G).some((x) => x?.alive && x.player === pi && x.location === N.id && theUnitsOf(x).length > 0);
-    const _pins = botPins(G, pi);
+    const _pins = botPins(input);
     const fl = withArmies.find((N) => N.id !== choices.siege && !oursThere(N) && !_pins.has(N.id));
     if (fl) push('elemental', theNameOfTheSpell('flood'), fl.id, 'Cast Flood on ' + fl.name);
   }
   const plagueT = withArmies[0];
   if (plagueT) push('necromancy', theNameOfTheSpell('plague'), plagueT.id, 'Cast Plague on ' + plagueT.name);
   // its wealth as the realm's picture of it holds it, seen now or as last seen (B-17cb)
-  const wealthOf = (N: Province) => botTheWealthItKnowsOf(G, pi, N);
+  const wealthOf = (N: Province) => botTheWealthItKnowsOf(input, N);
   const rich = [...enemyProvs].sort((a, b) => wealthOf(b) - wealthOf(a))[0];
   if (rich && wealthOf(rich) >= theCasts.theTaxFromWhichAnEnemyProvinceIsWorthAnEarthquake)
     push('elemental', theNameOfTheSpell('earthquake'), rich.id, 'Cast Earthquake on ' + rich.name);
@@ -344,9 +347,9 @@ export function botCastPlan(
   }
   // ── RESURRECT a known fallen hero lying here (never one who served another realm — a raised hero serves the raiser) ──
   if (lvl('white') >= 1) {
-    theKnownDeadOf(G, pi); // read by nothing, but read as before (a world of no players' list throws here)
+    theKnownDeadOf(input); // read by nothing, but read as before (a world of no players' list throws here)
     // 2026-09-28: the same bodies the errand pass raises (own heroes, own recallable monarch)
-    const grave = botRaiseTargets(G, pi).find((x) => x.loc === prov.id);
+    const grave = botRaiseTargets(input).find((x) => x.loc === prov.id);
     if (grave) push('white', theNameOfTheSpell('resurrect'), grave.g.id, 'Resurrect ' + grave.g.name);
   }
   // ── ECONOMY ──
@@ -376,7 +379,7 @@ export function botCastPlan(
   // Skeletal Armies: the caster is STANDING here, so he feels the dead underfoot if he has the
   // Necromancy to feel them — but the realm's own grave lore is the record, not prov.battleGraves.
   // B-17bz (R-043): only the graves its lore knows, as the report shows them, not those in sight beyond it
-  if (lvl('necromancy') >= 1 && botKnowsOfGravesHere(G, pi, prov))
+  if (lvl('necromancy') >= 1 && botKnowsOfGravesHere(input, prov))
     push('necromancy', theNameOfTheSpell('skeletal-armies'), '', 'Cast Skeletal Armies');
   return out;
 }
@@ -1280,11 +1283,13 @@ export function botSpyTarget(
 // co-located partners when possible, toward the drill cap of 5). Practice is always secondary: it
 // only ever fills phases nothing else claimed.
 export function botPracticeFallback(
-  G: GameState,
-  pi: number,
+  input: TheInputAComputerRealmPlansFrom,
   c: Character,
   opts?: { readonly moving?: boolean } | null,
 ) {
+  // the saved game, for the reads still to fix: strategy's (B-17cg), its own (B-17ci)
+  const G = input.theSavedGameForTheReadsStillToFix;
+  const pi = input.seat;
   const drill = botDrillOrder(G, pi, c);
   if (drill) return drill;
   {
@@ -1341,13 +1346,13 @@ export function botFillOrders(
   const armed = theUnitsOf(c).length > 0,
     met = botHasMetPlayers(G, pi);
   const watch =
-    armed && met && botNearbyThreat(G, pi, c) ? [{ action: 'defend', target: '', extra: '', desc: 'Watch' }] : [];
+    armed && met && botNearbyThreat(input, c) ? [{ action: 'defend', target: '', extra: '', desc: 'Watch' }] : [];
   const out: AnOrderAsThePassesReadIt[] = (
     moves.length
       ? [...watch, ...pre, ...moves]
       : [...pre, ...(met ? [aPaddingOrder(G, 'hold', { action: 'defend', target: '', extra: '', desc: 'Hold' })] : [])]
   ).slice(0, THE_ORDERS_A_HERO_GIVES_IN_A_SEASON);
-  const tail = botPracticeFallback(G, pi, c, {
+  const tail = botPracticeFallback(input, c, {
     moving: out.some((o) => o && (o.action === THE_HERO_ORDERS.move.key || o.action === THE_HERO_ORDERS.encounter.key)),
   });
   while (out.length < THE_ORDERS_A_HERO_GIVES_IN_A_SEASON)

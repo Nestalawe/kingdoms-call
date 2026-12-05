@@ -557,7 +557,7 @@ export function botPlanAssaults(
       const N = botNeighbourProv(G, P, i);
       if (!N || N.terrain === 'sea') continue;
       // the neighbour's holder as the realm's map shows it: seen now, else as last seen (B-17cb, R-043)
-      const holder = botTheHolderAsItsMapShows(G, pi, N);
+      const holder = botTheHolderAsItsMapShows(input, N);
       if (holder == null || holder === pi) continue;
       if (botRelationRaw(G, pi, holder) !== THE_STATES_TWO_REALMS_STAND_IN.atWar) continue;
       const here = byTarget[N.id] ?? [];
@@ -576,7 +576,7 @@ export function botPlanAssaults(
         def,
         // its wealth as the realm's picture of it holds it, seen now or as last seen (B-17cb)
         score:
-          botTheWealthItKnowsOf(G, pi, X) * theAssaults.theWorthOfAPointOfTaxInRankingATargetForACombinedAssault - def,
+          botTheWealthItKnowsOf(input, X) * theAssaults.theWorthOfAPointOfTaxInRankingATargetForACombinedAssault - def,
       };
     })
     .filter((o) => o.list.length >= theAssaults.theFewestCharactersWhoCombineOnOneAssault)

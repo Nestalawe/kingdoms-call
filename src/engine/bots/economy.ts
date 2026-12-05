@@ -50,7 +50,6 @@ import {
 } from '../rules-on-plain-values/the-orders-a-hero-gives-in-a-season-and-the-hit-points-he-has-when-his-maximum-is-not-written.ts';
 import {
   THE_WEIGHTS_OF_THE_SEAT_IN_PLAY,
-  eachBotRealmPlansInItsSeat,
   eachComputerRealmPlansFromItsInputInItsSeat,
 } from './the-weights-each-bot-realms-seat-plays-read-live-the-newest-when-no-seat-is-set.ts';
 
@@ -235,7 +234,7 @@ export function runBotEconomy(theInputs: TheInputsOfTheComputerRealmsBySeat) {
         }
       }
       if (orders.some((o) => o)) {
-        const tail = botPracticeFallback(G, pi, c);
+        const tail = botPracticeFallback(input, c);
         for (let p = 0; p < THE_ORDERS_A_HERO_GIVES_IN_A_SEASON; p++)
           orders[p] ??=
             p === ph
@@ -363,7 +362,7 @@ export function runBotEconomy(theInputs: TheInputsOfTheComputerRealmsBySeat) {
         if (!k) return true;
         if (k.action === THE_HERO_ORDERS.practice.key)
           return !/drill the host|drill the fleet|lead the host cleanly/.test(k.desc || '') && !botIsTeach(k);
-        return k.action === THE_HERO_ORDERS.defend.key && p > 0 && !botNearbyThreat(G, pi, m);
+        return k.action === THE_HERO_ORDERS.defend.key && p > 0 && !botNearbyThreat(input, m);
       };
       mine.forEach((t) => {
         const to = thePlanOf(G, t);
@@ -489,10 +488,9 @@ export function runBotOrderHygiene(theInputs: TheInputsOfTheComputerRealmsBySeat
   // the saved game, for the reads still to fix: this pass's own and its file's helpers' and the shared rules' and
   // records' (B-17cj), strategy's (B-17cg)
   const G = theInputs.values().next().value?.theSavedGameForTheReadsStillToFix;
-  const botIdxSet = new Set(theInputs.keys());
   if (!G) return; // no computer realm: nothing to check
   const tally = typeof window !== 'undefined' && window.__botHyg ? window.__botHyg : null;
-  eachBotRealmPlansInItsSeat(botIdxSet, (pi) => {
+  eachComputerRealmPlansFromItsInputInItsSeat(theInputs, (input, pi) => {
     // each outcome counted in the realm's record of the turn, and in the page's tally
     const bump = (k: AnOrderHygienesOutcome) => {
       theBotsRecordCountsAHygienesOutcome(G, pi, k);
@@ -712,7 +710,7 @@ export function runBotOrderHygiene(theInputs: TheInputsOfTheComputerRealmsBySeat
       const k = ord(m, p);
       if (!k) return true;
       if (k.action === THE_HERO_ORDERS.defend.key)
-        return p > 0 && !/Watch|lies in wait/i.test(k.desc || '') && !botNearbyThreat(G, pi, m);
+        return p > 0 && !/Watch|lies in wait/i.test(k.desc || '') && !botNearbyThreat(input, m);
       if (!isPr(k) || isDrill(k) || /\((teach|taught by|with) /.test(k.desc || '')) return false;
       if (m._botRole === 'slayer' || m._botRole === 'mage') return false;
       if (BOT_HYG_CRAFT.has(k.target) && m._botRole !== undefined && BOT_SPECIALIST_ROLES.has(m._botRole)) return false;

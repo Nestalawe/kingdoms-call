@@ -154,7 +154,7 @@ describe("the muster's and Spring's checks of a computer realm's own land read t
       .forEach((p) => {
         b.own(p, null);
       });
-    expect(botPins(G, 0).get(target.id), 'its caster pins the host').toBe(caster.id);
+    expect(botPins(theInputAComputerRealmPlansFrom(G, 0)).get(target.id), 'its caster pins the host').toBe(caster.id);
   });
 
   test('a Flood never pins a rival host on land its view shows as its own', () => {
@@ -165,7 +165,7 @@ describe("the muster's and Spring's checks of a computer realm's own land read t
     const G = keptThen(b);
     // after the last turn ended: the province where the rival host stands lost
     b.own(b.must(G.world.provinces[beside.id], 'the province beside'), null);
-    expect(botPins(G, 0).has(beside.id), 'no pin on its own land').toBe(false);
+    expect(botPins(theInputAComputerRealmPlansFrom(G, 0)).has(beside.id), 'no pin on its own land').toBe(false);
   });
 
   test('the muster weighs the garrison of a province its view shows as its own: a host there with it holds', () => {

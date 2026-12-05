@@ -684,7 +684,7 @@ export function botRoamOrders(
     const d = botPathLenAny(G, pi, P, X.id, theWork.theProvincesAwayARoamingHeroLooksForNewGround);
     if (d == null) continue;
     const sc =
-      botTheWealthItKnowsOf(G, pi, X) -
+      botTheWealthItKnowsOf(input, X) -
       d * theWork.whatEachStepAwayTakesOffARoamsTarget +
       (theFeaturesItKnowsOf(X) ? 1 : 0);
     if (!best || sc > best.sc) best = { X, d, sc };
@@ -886,7 +886,7 @@ export function botStealTarget(input: TheInputAComputerRealmPlansFrom, c: Charac
     if (!X || X.terrain === 'sea' || !botSees(G, pi, X.id)) continue;
     // in sight: its holder as its map shows it, and its garrison as its view lists the companies (B-17cb, R-043)
     const garrisoned = botTheCompaniesGarrisonedAsItsViewListsThem(G, pi, X);
-    if (!hostile(botTheHolderAsItsMapShows(G, pi, X)) || !garrisoned) continue;
+    if (!hostile(botTheHolderAsItsMapShows(input, X)) || !garrisoned) continue;
     const d = X.id === from.id ? 0 : botPathLenAny(G, pi, from, X.id, maxD);
     if (d == null) continue;
     const sc =
@@ -1131,7 +1131,7 @@ export function botRoleWork(
               N.terrain !== 'sea' &&
               (Number(N.exploredBy?.[pi]) || 0) < 100 &&
               // its own land from its view (B-17bp); land no realm holds as its map shows it (B-17cb)
-              (botTheHolderAsItsMapShows(G, pi, N) === null || itHolds(G, pi, N)),
+              (botTheHolderAsItsMapShows(input, N) === null || itHolds(G, pi, N)),
           )
           .sort((a, b) => (Number(a?.exploredBy?.[pi]) || 0) - (Number(b?.exploredBy?.[pi]) || 0))[0];
         if (X) {
@@ -1338,7 +1338,7 @@ export function botMageOrders(
     max: theMage.theMostCastsAMageGivesBesideAGeneral,
     siege,
     fighting: genHere && siege != null ? genHere : null,
-    threat: botNearbyThreat(G, pi, c),
+    threat: botNearbyThreat(input, c),
   });
   if (casts.length) {
     const out = [...pre, ...casts];
@@ -1353,7 +1353,7 @@ export function botMageOrders(
       if (!X || X.id === P.id || X.terrain === 'sea' || !botKnowsGraves(G, pi, X.id)) continue;
       // its own land from its view (B-17bp); land no realm holds as its map shows the holder, seen now or as last seen
       // (B-17cb): a holder it never saw is no land it knows to be free
-      if (botTheHolderAsItsMapShows(G, pi, X) !== null && !itHolds(G, pi, X)) continue;
+      if (botTheHolderAsItsMapShows(input, X) !== null && !itHolds(G, pi, X)) continue;
       const d = botPathLenAny(G, pi, P, X.id, theMage.theProvincesAwayANecromancerGoesToBattlefieldDead);
       if (d == null || pre.length + d >= THE_ORDERS_A_HERO_GIVES_IN_A_SEASON) continue;
       if (!bestX || d < bestX.d) bestX = { X, d };
@@ -1647,7 +1647,7 @@ export function botDefenderOrders(
     post?.d === 0 &&
     here.id === P.id &&
     out.length <= THE_ORDERS_A_HERO_GIVES_IN_A_SEASON - 4 &&
-    !botNearbyThreat(G, pi, c)
+    !botNearbyThreat(input, c)
   ) {
     for (let i = 0; i < 6; i++) {
       const N = botNeighbourProv(G, P, i);
@@ -1675,7 +1675,7 @@ export function botDefenderOrders(
     if (po) out.push(po);
   } // review II A2: the post's surplus garrison joins the defender
   if (out.length < THE_ORDERS_A_HERO_GIVES_IN_A_SEASON && here.id === P.id && armed) {
-    const mo = botMasteryPre(input, c, P, { holding: true, threat: botNearbyThreat(G, pi, c) });
+    const mo = botMasteryPre(input, c, P, { holding: true, threat: botNearbyThreat(input, c) });
     if (mo) out.push(mo);
   } // review II A7: a Tactical-7 defender lays a Feigned Retreat
   // its own post from its view (B-17bq)
@@ -1685,7 +1685,7 @@ export function botDefenderOrders(
     if (ro) out.push(ro);
   }
   if (out.length < THE_ORDERS_A_HERO_GIVES_IN_A_SEASON && here.id === P.id) {
-    const threat = botNearbyThreat(G, pi, c);
+    const threat = botNearbyThreat(input, c);
     const casts = botCastPlan(input, c, P, {
       max: theDefenders.theMostCastsADefenderGives,
       fighting: threat && armed ? c : null,
@@ -1827,7 +1827,7 @@ export function botScanTargets(
     reinforce: { readonly dirIdx: number; readonly need: number } | null = null,
     maxThreat = 0,
     threatDir = -1;
-  const _pins = botPins(G, pi);
+  const _pins = botPins(input);
   const theMap = botMapAsKnown(G, pi);
   for (let i = 0; i < 6; i++) {
     const N = botNeighbourProv(G, P, i);
@@ -1904,7 +1904,7 @@ export function botScanTargets(
       }
     }
     let score =
-      botTheWealthItKnowsOf(G, pi, N) * T.taxScoreWeight - // as last seen (B-17cb)
+      botTheWealthItKnowsOf(input, N) * T.taxScoreWeight - // as last seen (B-17cb)
       targetStr +
       (enemyTarget ? T.rivalBias : 0) +
       ec.value +
@@ -2017,7 +2017,7 @@ export function botDistantStrike(
   const G = input.theSavedGameForTheReadsStillToFix;
   const pi = input.seat;
   if (maxHops <= 0) return null;
-  const _pins = botPins(G, pi);
+  const _pins = botPins(input);
   const margin = botMarginFor(G, pi, c, T);
   const theMarch = THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.specialistsHostsMarch;
   const plainStr = botBattleForce(G, c, null, 'plain', undefined);
@@ -2074,7 +2074,7 @@ export function botDistantStrike(
               : 0;
           // its wealth as the realm's picture of it holds it, seen now or as last seen (B-17cb)
           const v =
-            botTheWealthItKnowsOf(G, pi, X) * T.taxScoreWeight -
+            botTheWealthItKnowsOf(input, X) * T.taxScoreWeight -
             tStr +
             (enemyTarget ? T.rivalBias : 0) +
             ec.value +

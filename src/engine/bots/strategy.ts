@@ -435,7 +435,10 @@ export function botRoles(G: GameState, pi: number): ABotRealmsRoles {
   cache.roles[pi] = r;
   return r;
 }
-export function botIsLeader(G: GameState, pi: number, id: number) {
+export function botIsLeader(input: TheInputAComputerRealmPlansFrom, id: number) {
+  // the saved game, for the reads still to fix: its own (B-17cg)
+  const G = input.theSavedGameForTheReadsStillToFix;
+  const pi = input.seat;
   return botRoles(G, pi).leaders.includes(id);
 }
 // LEDGER — one treasury/upkeep budget per bot per turn, shared by the movement and economy passes
@@ -710,7 +713,7 @@ export function botRecruitCmdr(input: TheInputAComputerRealmPlansFrom, c: Charac
         l.player === pi &&
         l.id !== c.id &&
         l.location === c.location &&
-        botIsLeader(G, pi, l.id),
+        botIsLeader(input, l.id),
     ) ?? c
   );
 }
@@ -1123,7 +1126,10 @@ export function botEnemyChars(G: GameState, prov: Province | null | undefined, p
   return { force, value, hasKing, units };
 }
 // ── Raise the fallen: the bodies this realm may raise (bots/movement.ts says the rule) ──
-export function botRaiseTargets(G: GameState, pi: number) {
+export function botRaiseTargets(input: TheInputAComputerRealmPlansFrom) {
+  // the saved game, for the reads still to fix: its own (B-17cg)
+  const G = input.theSavedGameForTheReadsStillToFix;
+  const pi = input.seat;
   const p = (asItsGuardReadsIt(G.players) ?? [])[pi];
   const known = new Set(p?.knownDeadHeroIds ?? []);
   return (asItsGuardReadsIt(G.heroGraveyard) ?? [])
@@ -1578,7 +1584,10 @@ export function botHasMetPlayers(G: GameState, pi: number) {
   return met;
 }
 // A non-allied player's armed host near this character — reason for an early watch.
-export function botNearbyThreat(G: GameState, pi: number, c: Character) {
+export function botNearbyThreat(input: TheInputAComputerRealmPlansFrom, c: Character) {
+  // the saved game, for the reads still to fix: intel's and its own (B-17cg)
+  const G = input.theSavedGameForTheReadsStillToFix;
+  const pi = input.seat;
   const P = G.world.provinces[c.location];
   if (!P) return false;
   // a host nearby sets a watch only if the realm can see it standing there.

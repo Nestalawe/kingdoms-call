@@ -2108,20 +2108,22 @@ describe("The strategy's helpers on what no matrix game hands them (P1-10b41)", 
           ),
         () => fn('botEnemyHostsIn')(aWorld(), 0, aProvince()),
         () => fn('botInContact')(theInputOf(aWorld(), 0), {}),
-        () => fn('botNearbyThreat')({ world: { provinces: [aProvince()] } }, 0, { location: 0 }),
-        () => fn('botRaiseTargets')({ players: [{}] }, 0),
+        () => fn('botNearbyThreat')(theInputOf({ world: { provinces: [aProvince()] } }, 0), { location: 0 }),
+        () => fn('botRaiseTargets')(theInputOf({ players: [{}] }, 0)),
         () =>
           fn('botRaiseTargets')(
-            {
-              players: [{ knownDeadHeroIds: [4, 5] }],
-              heroGraveyard: [
-                null,
-                { id: 4, player: 0, location: 2 },
-                { id: 5, player: 0, location: 3, skills: { melee: 2 } },
-              ],
-              characters: [null],
-            },
-            0,
+            theInputOf(
+              {
+                players: [{ knownDeadHeroIds: [4, 5] }],
+                heroGraveyard: [
+                  null,
+                  { id: 4, player: 0, location: 2 },
+                  { id: 5, player: 0, location: 3, skills: { melee: 2 } },
+                ],
+                characters: [null],
+              },
+              0,
+            ),
           ),
         () => fn('botHasMetPlayers')({ turn: 2 }, 0),
         () => fn('botEnemyIntel')({}, 0),
@@ -2359,7 +2361,7 @@ describe("The strategy's helpers on what no matrix game hands them (P1-10b41)", 
           });
           return [
             fn('botMaxEnemyStack')(theInputOf(G, 0)),
-            fn('botNearbyThreat')(G, 0, { location: 1 }),
+            fn('botNearbyThreat')(theInputOf(G, 0), { location: 1 }),
             fn('botEnemyHostsIn')(G, 0, provinces[0]),
             fn('botUpdateIntel')(G, 0),
           ];
@@ -2390,11 +2392,10 @@ describe("The strategy's helpers on what no matrix game hands them (P1-10b41)", 
         () => fn('botFlyerType')({}),
         () => fn('botHeroCap')(theInputOf({ world: {} }, 0)),
         () => fn('botHireOrder')(theInputOf(aWorld(), 0), { id: 1, location: 0 }, aLedger()),
-        () => fn('botRaiseTargets')({ heroGraveyard: [{ id: 4, player: 0, location: 2 }] }, 0),
+        () => fn('botRaiseTargets')(theInputOf({ heroGraveyard: [{ id: 4, player: 0, location: 2 }] }, 0)),
         () =>
           fn('botRaiseTargets')(
-            { players: [{ knownDeadHeroIds: [4] }], heroGraveyard: [{ id: 4, player: 0, location: 2 }] },
-            0,
+            theInputOf({ players: [{ knownDeadHeroIds: [4] }], heroGraveyard: [{ id: 4, player: 0, location: 2 }] }, 0),
           ),
         () => fn('botUpdateIntel')({}, 0),
         () => fn('botRoleTrainSkill')({ _botRole: 'spy', skills: {} }),
@@ -2743,28 +2744,32 @@ describe('The Spring orders pass on what no matrix game hands it (P1-10b42)', ()
         () => runBotPhaseOne(theInputsOf(bare(), new Set([1])), 'order'),
         () => runBotPhaseOne(theInputsOf(bare({ world: { cols: 2, rows: 1, provinces: [] } }), new Set([1])), 'muster'),
         () => runBotPhaseOne(theInputsOf(bare({ world: { cols: 2, rows: 1, provinces: [] } }), new Set([1])), 'order'),
-        () => fn('botPins')(bare({ world: { cols: 2, rows: 1, provinces: [] } }), 1),
+        () => fn('botPins')(theInputOf(bare({ world: { cols: 2, rows: 1, provinces: [] } }), 1)),
         () =>
           fn('botPins')(
-            bare({
-              world: { cols: 2, rows: 1 },
-              characters: [
-                { id: 1, player: 0, alive: true, isKing: true, location: 0 },
-                { id: 2, player: 1, alive: true, location: 0, skills: { elemental: 1 } },
-              ],
-            }),
-            1,
+            theInputOf(
+              bare({
+                world: { cols: 2, rows: 1 },
+                characters: [
+                  { id: 1, player: 0, alive: true, isKing: true, location: 0 },
+                  { id: 2, player: 1, alive: true, location: 0, skills: { elemental: 1 } },
+                ],
+              }),
+              1,
+            ),
           ),
         () =>
           fn('botPins')(
-            bare({
-              world: { cols: 2, rows: 1, provinces: [{ id: 0, row: 0, col: 0, owner: 1, terrain: 'plains' }, null] },
-              characters: [
-                { id: 1, player: 0, alive: true, isKing: true, location: 0 },
-                { id: 2, player: 1, alive: true, location: 0, skills: { elemental: 1 } },
-              ],
-            }),
-            1,
+            theInputOf(
+              bare({
+                world: { cols: 2, rows: 1, provinces: [{ id: 0, row: 0, col: 0, owner: 1, terrain: 'plains' }, null] },
+                characters: [
+                  { id: 1, player: 0, alive: true, isKing: true, location: 0 },
+                  { id: 2, player: 1, alive: true, location: 0, skills: { elemental: 1 } },
+                ],
+              }),
+              1,
+            ),
           ),
       ]),
     ).toBe('[null,null,null,null,null,[],[],[]]');
@@ -2855,7 +2860,7 @@ describe('The Spring orders pass on what no matrix game hands it (P1-10b42)', ()
       standAHero(b, { player: 0, at: N, troops: 6 });
       standAHero(b, { player: 1, at: N }); // the realm's eyes there
     }
-    const pins = fn('botPins')(b.G, 1) as Map<number, number>;
+    const pins = fn('botPins')(theInputOf(b.G, 1)) as Map<number, number>;
     expect([pins.size, [...pins.values()].every((id) => id === mage.id)]).toEqual([1, true]);
   });
 });
@@ -3196,22 +3201,20 @@ describe('The spellcraft on what no matrix game hands it (P1-10b43)', () => {
             3,
           ),
         () =>
-          fn('botPracticeFallback')(aWorld({ world: { provinces: [P0] }, characters: [] }), 0, {
+          fn('botPracticeFallback')(theInputOf(aWorld({ world: { provinces: [P0] }, characters: [] }), 0), {
             id: 1,
             location: 0,
             skills: {},
           }),
         () =>
           fn('botPracticeFallback')(
-            aWorld({ world: { provinces: [P0] }, characters: [] }),
-            0,
+            theInputOf(aWorld({ world: { provinces: [P0] }, characters: [] }), 0),
             { id: 1, location: 0, skills: {} },
             { moving: true },
           ),
         () =>
           fn('botPracticeFallback')(
-            aWorld({ world: { provinces: [aProvince({ exploredBy: { 0: 100 } })] }, characters: [] }),
-            0,
+            theInputOf(aWorld({ world: { provinces: [aProvince({ exploredBy: { 0: 100 } })] }, characters: [] }), 0),
             { id: 1, location: 0, skills: { sage: 5 } },
           ),
       ]),
@@ -5220,7 +5223,7 @@ describe("The bots' relations read the content's states (B-06au, B-06av)", () =>
         world: { provinces: [aProvince({ characters: [1, 2] })] },
       });
     expect(
-      byState((s) => fn('botNearbyThreat')(beside(s), 0, myHero)),
+      byState((s) => fn('botNearbyThreat')(theInputOf(beside(s), 0), myHero)),
       'a threat nearby: any host not allied',
     ).toEqual(['enemy: true', 'allied: false', 'neutral: true', 'null: true']);
     expect(byState((s) => fn('botMaxEnemyStack')(theInputOf(G(s), 0)))).toEqual([

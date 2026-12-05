@@ -595,7 +595,7 @@ export function botSignaturePre(
   if (aRealmOfThisCreedMayGiveTheAlignmentOrder(THE_ALIGNMENT_ORDERS['harvest-the-field'], pl.alignment)) {
     // HARVEST THE FIELD: raise a grave at the corpse-carters' price (a necromancer keeps it)
     // B-17bz (R-043): graves where he stands only as the realm's grave lore knows them, as the report does
-    if ((Number(sk.necromancy) || 0) < 1 || !botKnowsOfGravesHere(G, pi, P)) return null;
+    if ((Number(sk.necromancy) || 0) < 1 || !botKnowsOfGravesHere(input, P)) return null;
     const thePrice = theCorpseCartersPriceForARealm(pl); // the order's price: its row's, less Corpse-Carters' cut
     if (L.budget < thePrice) return null;
     L.budget -= thePrice;
@@ -1529,7 +1529,7 @@ export function botSeaStrike(
             ? 'primal'
             : 'open'; // poor waters (whale or shark) score alike
         sc =
-          (botTheWealthItKnowsOf(G, pi, N) || 1) * T.taxScoreWeight -
+          (botTheWealthItKnowsOf(input, N) || 1) * T.taxScoreWeight -
           tStr -
           d * theStrikes.whatEachStepOfSailingTakesOffAnUnownedSeaAsAFleetsTarget +
           (kind === 'open'
@@ -1551,7 +1551,7 @@ export function botSeaStrike(
               l.id !== c.id &&
               l.location === N.id &&
               l._botRole !== 'admiral' &&
-              botIsLeader(G, pi, l.id) &&
+              botIsLeader(input, l.id) &&
               theUnitsWithGapsOf(l).some((a) => a && botLiftable(a.type) && !BOT_SEA_ALL.has(a.type)),
           );
           if (gen) {
@@ -1583,7 +1583,7 @@ export function botSeaStrike(
           return; // an amphibious assault asks a little more
         fight = tStr > 0;
         sc =
-          botTheWealthItKnowsOf(G, pi, N) *
+          botTheWealthItKnowsOf(input, N) *
             T.taxScoreWeight *
             theStrikes.theTimesATaxPointCountsWhenAFleetChoosesALandingCoast -
           tStr +
@@ -1709,7 +1709,7 @@ export function botAirStrike(
     const rear = enemy && !touchesOurs(N);
     const sc =
       // its wealth as the realm's picture of it holds it, seen now or as last seen (B-17cb)
-      botTheWealthItKnowsOf(G, pi, N) *
+      botTheWealthItKnowsOf(input, N) *
         T.taxScoreWeight *
         (terrain === 'sea'
           ? theStrikes.theTimesATaxPointCountsWhenAnAirborneColumnChoosesASeaTarget
@@ -1817,7 +1817,7 @@ export function botMasteryPre(
           botRelationRaw(G, pi, holder) === THE_STATES_TWO_REALMS_STAND_IN.atWar
         );
       })
-      .sort((a, b) => botTheWealthItKnowsOf(G, pi, b) - botTheWealthItKnowsOf(G, pi, a))[0]; // as last seen (B-17cb)
+      .sort((a, b) => botTheWealthItKnowsOf(input, b) - botTheWealthItKnowsOf(input, a))[0]; // as last seen (B-17cb)
     if (sea) return { action: 'blockade', target: String(sea.id), extra: '', desc: 'Blockade ' + sea.name };
   }
   if (choices.duelSim && (Number(sk.melee) || 0) >= 7 && botAtWar(G, pi)) {
@@ -2163,12 +2163,11 @@ export function botOrderLocs(G: GameState, c: Character) {
 export function botTeachFree(input: TheInputAComputerRealmPlansFrom, m: Character, p: number) {
   // the saved game, for the reads still to fix: strategy's (B-17cg), its own (B-17cj)
   const G = input.theSavedGameForTheReadsStillToFix;
-  const pi = input.seat;
   const k = (theTurnsOrders(G)[m.id] ?? [])[p];
   if (!k) return true;
   if (k.action === THE_HERO_ORDERS.practice.key)
     return !/drill the host|drill the fleet|lead the host cleanly/.test(k.desc || '') && !botIsTeach(k);
-  return k.action === THE_HERO_ORDERS.defend.key && p > 0 && !botNearbyThreat(G, pi, m);
+  return k.action === THE_HERO_ORDERS.defend.key && p > 0 && !botNearbyThreat(input, m);
 }
 export function botRunSlayerSchool(input: TheInputAComputerRealmPlansFrom, roles: ABotRealmsRoles) {
   // the saved game, for the reads still to fix: intel's and strategy's (B-17cg), its own (B-17cj)

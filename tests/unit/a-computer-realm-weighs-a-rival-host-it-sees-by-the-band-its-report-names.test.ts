@@ -294,7 +294,7 @@ describe('a computer realm weighs a rival host it sees by the band its report na
           b.hero({ player: 0, at: K, troops: 2 });
         },
       });
-      return botPins(G, 0).get(X.id) === caster;
+      return botPins(theInputAComputerRealmPlansFrom(G, 0)).get(X.id) === caster;
     });
     expect(pinned).toEqual([true, true]);
   });

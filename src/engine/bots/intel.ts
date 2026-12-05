@@ -863,17 +863,22 @@ export function botMapAsKnown(G: GameState, pi: number): readonly (AProvinceOnTh
 }
 /** B-17cb (R-043): province `prov`'s wealth as realm `pi`'s picture of it holds it (botBelief: seen now, else
  *  as its memory last saw it; none where it never saw it). Where no turn kept the world, its tax as it stands. */
-export function botTheWealthItKnowsOf(G: GameState, pi: number, prov: Province): number {
+export function botTheWealthItKnowsOf(input: TheInputAComputerRealmPlansFrom, prov: Province): number {
+  // the saved game, for the reads still to fix: its own (B-17cg)
+  const G = input.theSavedGameForTheReadsStillToFix;
+  const pi = input.seat;
   if (!theViewAComputerRealmPlansFrom(G, pi)) return prov.tax || 0;
   return Number(botBelief(G, pi, prov)?.tax) || 0;
 }
 /** B-17cb (R-043): who holds province `prov` as realm `pi`'s map shows it: as its view gives it, else as its
  *  memory last saw it; undefined where it never saw it. Where no turn kept the world, the holder as it stands. */
 export function botTheHolderAsItsMapShows(
-  G: GameState,
-  pi: number,
+  input: TheInputAComputerRealmPlansFrom,
   prov: Pick<Province, 'id' | 'owner'>,
 ): number | null | undefined {
+  // the saved game, for the reads still to fix: its own (B-17cg)
+  const G = input.theSavedGameForTheReadsStillToFix;
+  const pi = input.seat;
   if (!theViewAComputerRealmPlansFrom(G, pi)) return prov.owner;
   return botMapAsKnown(G, pi)[prov.id]?.owner;
 }
@@ -1043,7 +1048,10 @@ export function botKnowsGraves(G: GameState, pi: number, provId: number | null |
 }
 /** B-17bz (R-043): whether realm `pi` knows of graves in province `prov`: by its grave lore, as its report shows them.
  *  Where no turn kept the world, as before: its lore, or graves in a province in sight. */
-export function botKnowsOfGravesHere(G: GameState, pi: number, prov: Province) {
+export function botKnowsOfGravesHere(input: TheInputAComputerRealmPlansFrom, prov: Province) {
+  // the saved game, for the reads still to fix: its own (B-17cg)
+  const G = input.theSavedGameForTheReadsStillToFix;
+  const pi = input.seat;
   if (botKnowsGraves(G, pi, prov.id)) return true;
   return !theViewAComputerRealmPlansFrom(G, pi) && botSees(G, pi, prov.id) && (prov.battleGraves ?? []).length > 0;
 }
