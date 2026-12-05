@@ -364,7 +364,9 @@ describe("the bots' hero checks read the world as the last turn ended", () => {
     expect(botKnownSkills(G, 0, far), 'seen: his fame').toEqual({ spy: 5 });
     expect(botKnownSkills(G, 0, near), 'beside a hero of its own: the Charm card').toEqual({ spy: 5, melee: 2 });
     expect(botAssumedChar(G, 0, asSaved(far)).skills, "the duel forecast's copy").toEqual({ spy: 5 });
-    expect(botHireBias(G, 0, asSaved(far)), 'his Melee 2, not shown: no fighter').toBe(0);
+    expect(botHireBias(theInputAComputerRealmPlansFrom(G, 0), asSaved(far)), 'his Melee 2, not shown: no fighter').toBe(
+      0,
+    );
   });
 
   test("a wanderer's best skill as his fame band tells it, read as the band's middle, never the level (B-17bx)", () => {

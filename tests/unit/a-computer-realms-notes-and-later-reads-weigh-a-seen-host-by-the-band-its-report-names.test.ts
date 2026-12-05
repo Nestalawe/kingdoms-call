@@ -73,16 +73,18 @@ describe("a computer realm's notes and later reads weigh a seen host by the band
   });
 
   test('botMaxEnemyStack counts a seen host by the band its report names', () => {
-    expect(forBothHosts((troops, quality) => botMaxEnemyStack(aRivalHostInSight(troops, quality).G, 0))).toEqual([
-      4, 4,
-    ]);
+    expect(
+      forBothHosts((troops, quality) =>
+        botMaxEnemyStack(theInputAComputerRealmPlansFrom(aRivalHostInSight(troops, quality).G, 0)),
+      ),
+    ).toEqual([4, 4]);
   });
 
   test('botMaxEnemyStack counts a host on its own land by his number: there the report shows how many he leads', () => {
     const { G } = aRivalHostInSight(5, 'Elite', (b) => {
       b.own(b.X, 0);
     });
-    expect(botMaxEnemyStack(G, 0)).toBe(5);
+    expect(botMaxEnemyStack(theInputAComputerRealmPlansFrom(G, 0))).toBe(5);
   });
 
   test("botRivalPower weighs a rival's host in sight by his band", () => {

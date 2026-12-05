@@ -1627,7 +1627,7 @@ export function botDefenderOrders(
   } // review II A7: a Tactical-7 defender lays a Feigned Retreat
   // its own post from its view (B-17bq)
   if (here.id === P.id && itHolds(G, pi, P) && L && out.length < THE_ORDERS_A_HERO_GIVES_IN_A_SEASON) {
-    const toks = botFieldRecruitTokens(G, pi, c, P, L).filter((t) => !BOT_SEA_ALL.has(t.split('|')[0] ?? ''));
+    const toks = botFieldRecruitTokens(input, c, P, L).filter((t) => !BOT_SEA_ALL.has(t.split('|')[0] ?? ''));
     const ro = botRecruitOrder(toks, null);
     if (ro) out.push(ro);
   }

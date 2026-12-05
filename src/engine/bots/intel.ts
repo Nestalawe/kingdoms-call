@@ -908,10 +908,12 @@ export function botTheHolderWithItsOwnLandAsItsViewListsIt(
 /** B-17ce (R-043): the race of province `prov` (a sea's: its beasts') as realm `pi`'s map shows it: on its map
  *  now, else as its memory last saw it; none where it shows none. Where no turn kept the world, as it stands. */
 export function botTheRaceOfAProvinceAsItsMapShows(
-  G: GameState,
-  pi: number,
+  input: TheInputAComputerRealmPlansFrom,
   prov: Pick<Province, 'id' | 'race'>,
 ): string | null | undefined {
+  // the saved game, for the reads still to fix: its own (B-17cg)
+  const G = input.theSavedGameForTheReadsStillToFix;
+  const pi = input.seat;
   const view = theViewAComputerRealmPlansFrom(G, pi);
   if (!view) return prov.race;
   const seen = view.provinces[prov.id];

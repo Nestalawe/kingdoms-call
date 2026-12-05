@@ -515,7 +515,7 @@ export function runBotMovement(
       // its own land from its view where the turn kept the world (B-17bo), here and in the steps below
       if (itHolds(G, pi, P)) {
         if (isLeader) {
-          const toks = botFieldRecruitTokens(G, pi, c, P, L);
+          const toks = botFieldRecruitTokens(input, c, P, L);
           const ro = botRecruitOrder(toks, null);
           if (ro) {
             pre.push(ro);
@@ -538,7 +538,7 @@ export function runBotMovement(
           theSplits.theLeastPhasesLeftAfterAGarrisonOrderForOneToBeAdded &&
         reach >= theSplits.theLeastReachFromWhichAGarrisonOrderIsAdded
       ) {
-        const go = botGarrisonOrder(G, pi, P, L);
+        const go = botGarrisonOrder(input, P, L);
         if (go) pre.push(go);
       }
       const maxHops = Math.max(0, Math.min(reach, THE_ORDERS_A_HERO_GIVES_IN_A_SEASON - pre.length));
@@ -583,7 +583,7 @@ export function runBotMovement(
             // guard), up to the whole of an unarmed character's reach.
             const d = botPathLenAny(G, pi, P, h.location, theUnarmed.theMostHopsAnUnarmedHeroSearchesForAWanderer);
             if (d == null) continue;
-            const de = d - botHireBias(G, pi, h);
+            const de = d - botHireBias(input, h);
             if (!bestH || de < bestH.de) bestH = { h, d, de };
           }
         if (bestH && maxHops > 0) {
@@ -1382,7 +1382,7 @@ export function runBotMovement(
             if (heroHireWage(theAlignmentOf(G, pi), h.alignment, theBanWaived, h) == null) continue;
             const d = botPathLen(G, pi, P, h.location, false);
             if (d == null || d > maxHops - 1) continue;
-            const de = d - botHireBias(G, pi, h);
+            const de = d - botHireBias(input, h);
             if (!bestH || de < bestH.de) bestH = { h, d, de };
           }
         if (bestH) {

@@ -460,14 +460,14 @@ export function botLedger(input: TheInputAComputerRealmPlansFrom): ABotRealmsLed
   // chest.
   // What a gold is worth to this bot version: its weights file's (B-06h), the numbers as they were.
   const W = theWeightsOfThisKindARealmOfThisAlignmentReadsInTheSeatInPlay('gold', G.players[pi]?.alignment);
-  const warFooting = botAtWar(G, pi) || botMaxEnemyStack(G, pi) > W.theMostUnitsOfAnEnemyHostThatLeaveTheRealmAtPeace;
+  const warFooting = botAtWar(G, pi) || botMaxEnemyStack(input) > W.theMostUnitsOfAnEnemyHostThatLeaveTheRealmAtPeace;
   const effCapFrac = warFooting ? W.theShareOfTheIncomeTheWagesMayTakeOnAWarFooting : T.upkeepCapFrac; // Sept 2026 (review II A1): at war the whole income is wages
   const reserve = warFooting
     ? Math.min(
         W.theMostGoldTheChestKeepsOnAWarFooting,
         Math.max(
           W.theLeastGoldTheChestKeepsOnAWarFooting,
-          Math.floor(botUpkeep(G, pi) * W.theShareOfTheWagesTheChestKeepsOnAWarFooting),
+          Math.floor(botUpkeep(input) * W.theShareOfTheWagesTheChestKeepsOnAWarFooting),
         ),
       )
     : T.goldReserve; // Sept 2026 (R9): at war, a share of the wages stays in the chest so a lost battle does not disband the army
@@ -485,7 +485,7 @@ export function botLedger(input: TheInputAComputerRealmPlansFrom): ABotRealmsLed
             ? W.theShareOfTheFreeTreasuryASmallRealmsWagesMayLeanOn
             : T.chestShare),
     ),
-    upkeep: botUpkeep(G, pi),
+    upkeep: botUpkeep(input),
     budget,
     recruitedByProv: {},
   };
@@ -504,7 +504,7 @@ export function botLedger(input: TheInputAComputerRealmPlansFrom): ABotRealmsLed
   // it for those hosts' Spring musters and hands back whatever is left.
   {
     const nC = (asItsGuardReadsIt(G.characters) ?? []).filter(
-      (c) => asItsGuardReadsIt(c) && c.alive && c.player === pi && !c._isHeir && botInContact(G, pi, c),
+      (c) => asItsGuardReadsIt(c) && c.alive && c.player === pi && !c._isHeir && botInContact(input, c),
     ).length;
     L.warChest = Math.max(0, Math.min(Math.floor(Math.max(0, L.budget) * BOT_P1.chestShare), nC * BOT_P1.chestPerHost));
     L.budget -= L.warChest;
@@ -654,7 +654,10 @@ export function botGarrisonTarget(G: GameState, prov: Province | null | undefine
 export function botGarrisonType(prov: Province) {
   return ((asItsGuardReadsIt(prov.armyTypes) ?? []).find((x) => /garrison/i.test(x)) ?? '') || null;
 }
-export function botGarrisonOrder(G: GameState, pi: number, prov: Province, L: ABotRealmsLedger) {
+export function botGarrisonOrder(input: TheInputAComputerRealmPlansFrom, prov: Province, L: ABotRealmsLedger) {
+  // the saved game, for the reads still to fix: its own (B-17cg)
+  const G = input.theSavedGameForTheReadsStillToFix;
+  const pi = input.seat;
   const tgt = botGarrisonTarget(G, prov, pi),
     have = (asItsGuardReadsIt(prov.garrisonArmies) ?? []).length;
   if (have >= tgt) return null;
@@ -702,12 +705,14 @@ export function botRecruitCmdr(G: GameState, pi: number, c: Character) {
   );
 }
 export function botFieldRecruitTokens(
-  G: GameState,
-  pi: number,
+  input: TheInputAComputerRealmPlansFrom,
   c: Character,
   prov: Province | null | undefined,
   L: ABotRealmsLedger,
 ) {
+  // the saved game, for the reads still to fix: its own (B-17cg)
+  const G = input.theSavedGameForTheReadsStillToFix;
+  const pi = input.seat;
   const cm = botRecruitCmdr(G, pi, c);
   const pool = cm._botRole === 'admiral' ? L.nav : cm._botRole === 'skygeneral' ? L.air : null;
   if (!pool) return botFieldRecruitTokensCore(G, pi, c, prov, L);
@@ -948,7 +953,10 @@ export function botNeedsSlayer(G: GameState, pi: number) {
 }
 // B-17bx (R-043): a wanderer counts as a fighter by the skills the realm's view shows of him (his best skill, unless he
 // stands beside a hero of its own or its spies told it more); one it knows nothing of, not.
-export function botHireBias(G: GameState, pi: number, h: Character) {
+export function botHireBias(input: TheInputAComputerRealmPlansFrom, h: Character) {
+  // the saved game, for the reads still to fix: intel's and its own (B-17cg)
+  const G = input.theSavedGameForTheReadsStillToFix;
+  const pi = input.seat;
   return theSkillsAreAFightersSkills(botKnownSkills(G, pi, h)) && botNeedsSlayer(G, pi)
     ? theRecruiting.theWorthOfAFightingWandererToARealmWithNoFightingSlayer
     : 0;
@@ -1208,7 +1216,10 @@ export function botEnemyHostsIn(G: GameState, pi: number, X: Province | null | u
     : [];
 }
 // A host in CONTACT: battle running here, a visible at-war host here or next door, or standing on enemy ground.
-export function botInContact(G: GameState, pi: number, c: Character | null | undefined) {
+export function botInContact(input: TheInputAComputerRealmPlansFrom, c: Character | null | undefined) {
+  // the saved game, for the reads still to fix: intel's and its own (B-17cg)
+  const G = input.theSavedGameForTheReadsStillToFix;
+  const pi = input.seat;
   if (!c || !(asItsGuardReadsIt(c.armies) ?? []).length) return false;
   const P = G.world.provinces[c.location];
   if (!P) return false;
@@ -1317,7 +1328,10 @@ export function botRecruitableTypes(
 // wage before its cuts (a skeletal company's flat 1g, else its type's price, or 2g for a type priced at nothing). It
 // leaves out what the turn's wages add (the Druid's half, the war spoils, the upkeep discoveries, the Host-Leader's
 // cut), as it did before T7 (KD-432); its heroes' wages are their pay as it stands.
-export function botUpkeep(G: GameState, pi: number) {
+export function botUpkeep(input: TheInputAComputerRealmPlansFrom) {
+  // the saved game, for the reads still to fix: its own (B-17cg)
+  const G = input.theSavedGameForTheReadsStillToFix;
+  const pi = input.seat;
   let w = 0;
   // its own heroes, and the companies garrisoned in the provinces it holds, from its view where the turn kept the world
   // aside (B-17bl, B-17bn): its books hold those companies whole, as the wage rule reads them
@@ -1364,7 +1378,10 @@ export function botAtWar(G: GameState, pi: number) {
 }
 // the biggest army stack (unit count) any at-war enemy is currently leading. Used to decide when to
 // go to a war footing and roughly how big an army to build toward.
-export function botMaxEnemyStack(G: GameState, pi: number) {
+export function botMaxEnemyStack(input: TheInputAComputerRealmPlansFrom) {
+  // the saved game, for the reads still to fix: intel's and its own (B-17cg)
+  const G = input.theSavedGameForTheReadsStillToFix;
+  const pi = input.seat;
   // the biggest host this realm has EYES ON, not the biggest in the world, as its report shows it: where the report
   // names only a band, the band's reckoning, so the weight is met by band (B-17bv, R-043)
   let mx = 0;

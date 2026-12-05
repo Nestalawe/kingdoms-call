@@ -210,12 +210,12 @@ export function runBotEconomy(theInputs: TheInputsOfTheComputerRealmsBySeat) {
         (l) => l?.alive && l.player === pi && roles.leaders.includes(l.id) && l.location === c.location,
       );
       const dest = ld && ld.id !== c.id ? ld.id : null;
-      const toks = botFieldRecruitTokens(G, pi, c, prov, L);
+      const toks = botFieldRecruitTokens(input, c, prov, L);
       const ro = botRecruitOrder(toks, dest);
       if (ro && ph < THE_ORDERS_A_HERO_GIVES_IN_A_SEASON) orders[ph++] = ro;
       // keep a single-unit garrison in every province (2/3 for valuable land / the capital once a
       // player is on our doorstep) — cheap tripwires, never a substitute for the field army.
-      const go = botGarrisonOrder(G, pi, prov, L);
+      const go = botGarrisonOrder(input, prov, L);
       if (go && ph < THE_ORDERS_A_HERO_GIVES_IN_A_SEASON) orders[ph++] = go;
       {
         const prev = theTurnsOrders(G)[c.id] ?? [];
@@ -310,7 +310,7 @@ export function runBotEconomy(theInputs: TheInputsOfTheComputerRealmsBySeat) {
           L.budget >= theEconomy.theLeastBudgetFromWhichAHeroInAnIdlePhaseMustersMen &&
           L.upkeep < L.upkeepCap
         ) {
-          const toks = botFieldRecruitTokens(G, pi, c, cur, L).filter(
+          const toks = botFieldRecruitTokens(input, c, cur, L).filter(
             (t) => !BOT_SEA_ALL.has(t.split('|')[0] ?? '') || c._botRole === 'admiral',
           );
           const ro = botRecruitOrder(toks, null);
@@ -455,7 +455,7 @@ export function runBotEconomy(theInputs: TheInputsOfTheComputerRealmsBySeat) {
             !(x.desc || '').includes('(taught by '),
         );
         if (p < 0) return;
-        const toks = botFieldRecruitTokens(G, pi, c, prov, L).filter((t) => !BOT_SEA_ALL.has(t.split('|')[0] ?? ''));
+        const toks = botFieldRecruitTokens(input, c, prov, L).filter((t) => !BOT_SEA_ALL.has(t.split('|')[0] ?? ''));
         const ro = botRecruitOrder(toks, null);
         if (ro) {
           ro.desc += ' (for the host)';

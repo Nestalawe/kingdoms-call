@@ -66,7 +66,7 @@ describe("a computer realm's ledger and war helpers read the world as the last t
     const G = keptThen(b);
     const land = botLandCount(G, 0);
     const income = botTaxIncome(G, 0);
-    const wages = botUpkeep(G, 0);
+    const wages = botUpkeep(theInputAComputerRealmPlansFrom(G, 0));
     expect(land).toBeGreaterThan(0);
     expect(income).toBeGreaterThan(0);
     // after the last turn ended: the chest emptied and the land lost
@@ -78,7 +78,7 @@ describe("a computer realm's ledger and war helpers read the world as the last t
     const L = botLedger(theInputAComputerRealmPlansFrom(G, 0));
     expect(L.diag?.gold, 'the chest').toBe(120);
     expect(L.income, 'the income').toBe(income);
-    expect(botUpkeep(G, 0), 'the wage bill').toBe(wages);
+    expect(botUpkeep(theInputAComputerRealmPlansFrom(G, 0)), 'the wage bill').toBe(wages);
     expect(botLandCount(G, 0), 'its land provinces').toBe(land);
   });
 
@@ -207,11 +207,11 @@ describe("a computer realm's ledger and war helpers read the world as the last t
   test('its wage bill counts the companies garrisoned in the provinces its view shows as its own (B-17bn)', () => {
     const { b } = stage();
     const G = keptThen(b);
-    const wages = botUpkeep(G, 0);
+    const wages = botUpkeep(theInputAComputerRealmPlansFrom(G, 0));
     // after the last turn ended: two more companies stand in the middle province's garrison
     const more = { type: 'Men-at-Arms', quality: 'Regular', race: 'Human', unitName: 'Men-at-Arms' };
     b.X.garrisonArmies = [...b.X.garrisonArmies, { ...more }, { ...more }];
-    expect(botUpkeep(G, 0), 'the wage bill').toBe(wages);
+    expect(botUpkeep(theInputAComputerRealmPlansFrom(G, 0)), 'the wage bill').toBe(wages);
   });
 
   test("a general's spare phase on his march musters men in a province its view shows as its own (B-17bn)", () => {

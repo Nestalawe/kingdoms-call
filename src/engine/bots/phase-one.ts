@@ -326,7 +326,7 @@ export function botGarrisonLevy(
   if (!whetherTheRealmHoldsTheProvinceAsItsViewShows(G, pi, P) || !(asItsGuardReadsIt(P.armyTypes) ?? []).length)
     return null;
   return botUnderTheEmergencyLevy(L, () => {
-    const toks = botFieldRecruitTokens(G, pi, c, P, L).filter((t) => !BOT_SEA_ALL.has(t.split('|')[0] ?? ''));
+    const toks = botFieldRecruitTokens(input, c, P, L).filter((t) => !BOT_SEA_ALL.has(t.split('|')[0] ?? ''));
     const ro = botRecruitOrder(toks, null);
     if (ro)
       return {
@@ -334,7 +334,7 @@ export function botGarrisonLevy(
         target: ro.target + ',to:garrison',
         desc: 'Raise the garrison of ' + P.name + ' (' + ro.desc.toLowerCase() + ', the enemy is at hand)',
       };
-    const go = botGarrisonOrder(G, pi, P, L);
+    const go = botGarrisonOrder(input, P, L);
     return go ? { ...go, desc: go.desc + ' (the enemy is at hand)' } : null;
   });
 }
@@ -404,7 +404,7 @@ export function runBotPhaseOne(theInputs: TheInputsOfTheComputerRealmsBySeat, st
               const out = [botMoveOrder(st.i, 'Withdraw from ' + P.name + ' to ' + st.N.name + ' (outmatched)')];
               if (itHolds(st.N)) {
                 const ro = botRecruitOrder(
-                  botFieldRecruitTokens(G, pi, c, st.N, L).filter((t) => !BOT_SEA_ALL.has(t.split('|')[0] ?? '')),
+                  botFieldRecruitTokens(input, c, st.N, L).filter((t) => !BOT_SEA_ALL.has(t.split('|')[0] ?? '')),
                   null,
                 );
                 if (ro) out.push(ro);
@@ -490,7 +490,7 @@ export function runBotPhaseOne(theInputs: TheInputsOfTheComputerRealmsBySeat, st
             if (x._botRole === 'defender' && !itHolds(B)) return; // a post leaves only to save our own ground
             const o = turnOrders[x.id] ?? [];
             if (o.some((y) => y && BOT_P1.reloc.has(y.action))) return; // already marching
-            if (botInContact(G, pi, x) && itHolds(X) && botEnemyHostsIn(G, pi, X).length) return; // besieged himself
+            if (botInContact(input, x) && itHolds(X) && botEnemyHostsIn(G, pi, X).length) return; // besieged himself
             let d = -1;
             for (let i = 0; i < 6; i++) {
               const N = botNeighbourProv(G, X, i);
@@ -582,7 +582,7 @@ export function runBotPhaseOne(theInputs: TheInputsOfTheComputerRealmsBySeat, st
       });
       // ── B: muster in contact (the war chest pays first) ──
       mine.forEach((c) => {
-        if (spring.has(c.id) || !botInContact(G, pi, c)) return;
+        if (spring.has(c.id) || !botInContact(input, c)) return;
         const o = thePlanOf(turnOrders, c.id);
         const P = G.world.provinces[c.location];
         if (!itHolds(P) || !(asItsGuardReadsIt(P.armyTypes) ?? []).length) return; // only in a province we control — a battle there does not stop it
@@ -603,7 +603,7 @@ export function runBotPhaseOne(theInputs: TheInputsOfTheComputerRealmsBySeat, st
         )
           return;
         const toks = botUnderTheEmergencyLevy(L, () =>
-          botFieldRecruitTokens(G, pi, c, P, L).filter(
+          botFieldRecruitTokens(input, c, P, L).filter(
             (t) => !BOT_SEA_ALL.has(t.split('|')[0] ?? '') || c._botRole === 'admiral',
           ),
         );
@@ -826,7 +826,7 @@ export function runBotPhaseOne(theInputs: TheInputsOfTheComputerRealmsBySeat, st
         const N = botNeighbourProv(G, P, i);
         if (N) hostsAdj += botEnemyHostsIn(G, pi, N).length;
       }
-      const contact = botInContact(G, pi, c),
+      const contact = botInContact(input, c),
         nearby = contact || botNearbyThreat(G, pi, c);
       let end = o.findIndex((x) => x && BOT_P1.reloc.has(x.action));
       if (end < 0) end = THE_ORDERS_A_HERO_GIVES_IN_A_SEASON;

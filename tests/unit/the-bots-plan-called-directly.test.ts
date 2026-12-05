@@ -1870,25 +1870,27 @@ describe("The strategy's helpers on what no matrix game hands them (P1-10b41)", 
               },
             ],
           });
-          return [fn('botRoles')(G, 0), fn('botLedger')(theInputOf(G, 0)), fn('botUpkeep')(G, 0)];
+          return [fn('botRoles')(G, 0), fn('botLedger')(theInputOf(G, 0)), fn('botUpkeep')(theInputOf(G, 0))];
         },
         () =>
           fn('botUpkeep')(
-            {
-              world: {
-                provinces: [
-                  null,
-                  aProvince({
-                    garrisonArmies: [{ type: 'Strange Garrison' }, { type: 'Human Garrison', _isSkeletal: true }],
-                  }),
-                  aProvince({ id: 1 }),
-                ],
+            theInputOf(
+              {
+                world: {
+                  provinces: [
+                    null,
+                    aProvince({
+                      garrisonArmies: [{ type: 'Strange Garrison' }, { type: 'Human Garrison', _isSkeletal: true }],
+                    }),
+                    aProvince({ id: 1 }),
+                  ],
+                },
+                characters: [{ player: 0, alive: true, pay: 2 }],
               },
-              characters: [{ player: 0, alive: true, pay: 2 }],
-            },
-            0,
+              0,
+            ),
           ),
-        () => fn('botUpkeep')({ world: {} }, 0),
+        () => fn('botUpkeep')(theInputOf({ world: {} }, 0)),
         () =>
           fn('botTaxIncome')({ world: { provinces: [null, aProvince({ tax: 4 }), aProvince({ id: 1, tax: 0 })] } }, 0),
         () => fn('botTaxIncome')({ world: {} }, 0),
@@ -1911,7 +1913,7 @@ describe("The strategy's helpers on what no matrix game hands them (P1-10b41)", 
   // company of a garrison its flat 1g.
   test("the bots' upkeep: a company that draws no wage costs nothing, a skeletal one 1g, in a column or a garrison (B-06h)", () => {
     const aCompany = (fields: Record<string, unknown> = {}) => ({ type: 'Gilded Lances', ...fields });
-    const theUpkeep = (lists: Record<string, unknown>) => fn('botUpkeep')(aWorld(lists), 0);
+    const theUpkeep = (lists: Record<string, unknown>) => fn('botUpkeep')(theInputOf(aWorld(lists), 0));
     expect({
       theGarrisons: theUpkeep({
         world: {
@@ -1962,7 +1964,7 @@ describe("The strategy's helpers on what no matrix game hands them (P1-10b41)", 
     const theChest = (pay: number) => {
       const G = atWar(pay);
       const ledger = fn('botLedger')(theInputOf(G, 0)) as { warFooting: boolean; diag: { reserve: number } };
-      return { warFooting: ledger.warFooting, wages: fn('botUpkeep')(G, 0), reserve: ledger.diag.reserve };
+      return { warFooting: ledger.warFooting, wages: fn('botUpkeep')(theInputOf(G, 0)), reserve: ledger.diag.reserve };
     };
     const theShare = (wages: number) => Math.floor(wages * W.theShareOfTheWagesTheChestKeepsOnAWarFooting);
     const middling = 40;
@@ -2004,7 +2006,7 @@ describe("The strategy's helpers on what no matrix game hands them (P1-10b41)", 
             },
             0,
           ),
-        () => fn('botMaxEnemyStack')({}, 0),
+        () => fn('botMaxEnemyStack')(theInputOf({}, 0)),
         () => fn('botFleetHullCount')({}, 0),
         () =>
           fn('botFleetHullCount')(
@@ -2069,7 +2071,7 @@ describe("The strategy's helpers on what no matrix game hands them (P1-10b41)", 
             0,
           ),
         () => fn('botEnemyHostsIn')(aWorld(), 0, aProvince()),
-        () => fn('botInContact')(aWorld(), 0, {}),
+        () => fn('botInContact')(theInputOf(aWorld(), 0), {}),
         () => fn('botNearbyThreat')({ world: { provinces: [aProvince()] } }, 0, { location: 0 }),
         () => fn('botRaiseTargets')({ players: [{}] }, 0),
         () =>
@@ -2121,8 +2123,7 @@ describe("The strategy's helpers on what no matrix game hands them (P1-10b41)", 
           const L = aLedger();
           return [
             fn('botGarrisonOrder')(
-              aWorld({ world: { provinces: [prov] }, players: [{ homeProvinceId: 0 }] }),
-              0,
+              theInputOf(aWorld({ world: { provinces: [prov] }, players: [{ homeProvinceId: 0 }] }), 0),
               prov,
               L,
             ),
@@ -2291,7 +2292,7 @@ describe("The strategy's helpers on what no matrix game hands them (P1-10b41)", 
             ],
           });
           return [
-            fn('botMaxEnemyStack')(G, 0),
+            fn('botMaxEnemyStack')(theInputOf(G, 0)),
             fn('botNearbyThreat')(G, 0, { location: 1 }),
             fn('botEnemyHostsIn')(G, 0, provinces[0]),
             fn('botUpdateIntel')(G, 0),
@@ -5111,7 +5112,12 @@ describe("The bots' relations read the content's states (B-06au, B-06av)", () =>
       byState((s) => fn('botNearbyThreat')(beside(s), 0, myHero)),
       'a threat nearby: any host not allied',
     ).toEqual(['enemy: true', 'allied: false', 'neutral: true', 'null: true']);
-    expect(byState((s) => fn('botMaxEnemyStack')(G(s), 0))).toEqual(['enemy: 2', 'allied: 0', 'neutral: 0', 'null: 0']);
+    expect(byState((s) => fn('botMaxEnemyStack')(theInputOf(G(s), 0)))).toEqual([
+      'enemy: 2',
+      'allied: 0',
+      'neutral: 0',
+      'null: 0',
+    ]);
   });
   test('a war of twenty turns, outmatched, is judged for peace; a Neutral pair is not judged at war', () => {
     const G = (s: string | null) => aWorld(s, { turn: 20, players: [{ _botWar: { 1: { since: 0 } } }, {}, {}] });

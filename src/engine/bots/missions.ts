@@ -601,7 +601,7 @@ export function botSignaturePre(
       for (const { h, w, shown } of theWanderersTheBrokerMayChooseFrom(G, pi, c)) {
         if (hired.has(h.id)) continue;
         if (w == null || L.budget < w) continue;
-        const v = shown - w + botHireBias(G, pi, h) * theSignatureOrders.theWorthOfEachPointOfHireBiasToABrokersHire;
+        const v = shown - w + botHireBias(input, h) * theSignatureOrders.theWorthOfEachPointOfHireBiasToABrokersHire;
         if (!best || v > best.v) best = { h, w, v };
       }
       if (best) {
@@ -1493,7 +1493,7 @@ export function botSeaStrike(
         // last seen (B-17cb); the sea's beasts by the race its map shows (B-17ce)
         const tStr = botTargetDefence(G, pi, N);
         if (tStr > 0 && strIn('sea') < tStr * margin) return;
-        const itsRace = botTheRaceOfAProvinceAsItsMapShows(G, pi, N);
+        const itsRace = botTheRaceOfAProvinceAsItsMapShows(input, N);
         const kind = KC_THE_POOR_SEAS_BEASTS_DEALT_TURN_ABOUT_WITH_THEIR_RACE_TAGS.some(
           (beast) => beast.raceTag === itsRace,
         )
