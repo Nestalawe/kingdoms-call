@@ -2,7 +2,8 @@
 // turn, its own record and its own living heroes as they stand when asked, its door (its own living heroes' orders,
 // by hero, every other hero refused, the turn's orders read when asked), its view of the world its turn kept (none
 // where no turn kept one), and the saved game, kept only for the reads still to fix. The inputs the plan hands its passes
-// (B-17cg): one for each computer realm, by seat, in the order of the seats it is given.
+// (B-17cg): one for each computer realm, by seat, in the order of the seats it is given; and a pass's loop over them
+// hands each realm its own input, in that order.
 // One staged world, two realms, every input written here; the view stood in by a function that names its realm.
 //
 // Level 1 (unit): theInputAComputerRealmPlansFrom and theInputsOfTheComputerRealms called directly; no turn runs and no die is cast. Not lower: the
@@ -12,6 +13,7 @@ import {
   theInputAComputerRealmPlansFrom,
   theInputsOfTheComputerRealms,
 } from '../../src/engine/bots/the-input-a-computer-realm-plans-from-its-view-its-realm-its-heroes-and-its-door.ts';
+import { eachComputerRealmPlansFromItsInputInItsSeat } from '../../src/engine/bots/the-weights-each-bot-realms-seat-plays-read-live-the-newest-when-no-seat-is-set.ts';
 import { keepTheWorldTheComputerRealmsPlanFrom } from '../../src/engine/bots/the-world-a-computer-realm-plans-from-kept-as-the-last-turn-ended.ts';
 import type { PlayerView } from '../../src/engine/sight/what-each-realm-may-see-of-the-world.ts';
 import type { GameState } from '../../src/schemas/saved-game-state.ts';
@@ -90,5 +92,16 @@ describe("a computer realm's input", () => {
       [true, true],
     ]);
     expect(theInputsOfTheComputerRealms(G, null).size, 'no seats: no inputs').toBe(0);
+  });
+  test("a pass's loop over the inputs: each realm handed its own input and seat, in the inputs' order", () => {
+    const G = aStagedWorld();
+    const planned: [number, number][] = [];
+    eachComputerRealmPlansFromItsInputInItsSeat(theInputsOfTheComputerRealms(G, [1, 0]), (input, pi) => {
+      planned.push([input.seat, pi]);
+    });
+    expect(planned).toEqual([
+      [1, 1],
+      [0, 0],
+    ]);
   });
 });
