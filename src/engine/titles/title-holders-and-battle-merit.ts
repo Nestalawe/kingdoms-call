@@ -1,4 +1,4 @@
-import { noteRealmBattle } from '../bots/war.ts';
+import { noteRealmBattle } from '../world/the-news-the-world-keeps-of-each-battle-between-two-realms.ts';
 import { TM, creditBeastUnit } from './perks.ts';
 import { theDeedsABattlesMeritIsCreditedTo } from '../rules-on-plain-values/the-merit-a-hero-or-the-figure-a-realm-holds-an-imperial-title-by-as-its-row-measures-it.ts';
 import type { Character, MajorTitleKey, MinorTitleKey, Province } from '../../schemas/saved-game-state.ts';

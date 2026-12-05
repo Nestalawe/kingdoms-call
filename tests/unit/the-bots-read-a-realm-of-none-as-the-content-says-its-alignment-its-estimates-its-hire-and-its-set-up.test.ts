@@ -28,6 +28,8 @@ import {
   pickBotAlignmentBalanced,
 } from '../../src/engine/bots/setup.ts';
 import type { GameState } from '../../src/schemas/saved-game-state.ts';
+import { theInputsOfTheComputerRealms } from '../../src/engine/bots/the-input-a-computer-realm-plans-from-its-view-its-realm-its-heroes-and-its-door.ts';
+import { theInputAComputerRealmPlansFrom } from '../../src/engine/bots/the-input-a-computer-realm-plans-from-its-view-its-realm-its-heroes-and-its-door.ts';
 
 /** The ladder's list of the alignments as the set-up reads it: the ladder's own, unless a case stands one in. */
 const theStandIn = vi.hoisted(() => ({ list: null as string[] | null, reads: 0 }));
@@ -56,7 +58,7 @@ const ALIGNMENTS = ['', undefined, 'Neutral', 'Druidic', 'Evil', 'Good'] as cons
 describe("botAlignOf: a realm's alignment, or a realm of none's", () => {
   test('an empty alignment, none given and a realm off the list read as Neutral; a creed as it is', () => {
     const G = { players: [{ alignment: '' }, {}, { alignment: 'Pagan' }] };
-    const read = (pi: number) => botAlignOf(G as unknown as Pick<GameState, 'players'>, pi);
+    const read = (pi: number) => botAlignOf(theInputAComputerRealmPlansFrom(G as unknown as GameState, 0), pi);
     expect([read(0), read(1), read(2), read(3)]).toEqual(['Neutral', 'Neutral', 'Pagan', 'Neutral']);
   });
 });
@@ -114,9 +116,8 @@ describe("botHireOrder: a realm of none pays a wanderer's wage as a Neutral real
     };
     const L = { budget: 40, upkeep: 0, upkeepCap: 40, income: 0, warFooting: false, recruitedByProv: {} };
     const order = botHireOrder(
-      G as unknown as GameState,
-      0,
-      { id: 1, location: 0 } as unknown as Parameters<typeof botHireOrder>[2],
+      theInputAComputerRealmPlansFrom(G as unknown as GameState, 0),
+      { id: 1, location: 0 } as unknown as Parameters<typeof botHireOrder>[1],
       L,
     );
     return { order: order?.action ?? null, spent: 40 - L.budget };
@@ -145,7 +146,7 @@ describe("runBotOrderHygiene: a realm of none's hire is met at a Neutral realm's
     const thePagesTally: Partial<Record<string, number>> = {};
     vi.stubGlobal('window', { __botHyg: thePagesTally });
     try {
-      runBotOrderHygiene(G as unknown as GameState, new Set([0]));
+      runBotOrderHygiene(theInputsOfTheComputerRealms(G as unknown as GameState, new Set([0])));
     } finally {
       vi.unstubAllGlobals();
     }

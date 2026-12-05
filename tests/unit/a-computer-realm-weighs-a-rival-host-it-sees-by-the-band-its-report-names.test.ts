@@ -7,7 +7,8 @@
 // differs still weighs his companies as the world holds them. A company it can't make out weighs the bots' one value
 // for a unit they can't see, the weight botGuessDefence prices a counted guard at (B-17cq). A race counts only where
 // the report shows it: none of another realm, a rival hero's as its record of heroes met names it, a sea's beasts as
-// its map shows them (B-17ce).
+// its map shows them (B-17ce). A fleet weighs an open sea and a landing coast, an airborne column its target and an
+// admiral the sea he blockades by its wealth as the realm's picture of it holds it (B-17cb).
 // Level 1 (unit): the helpers and the muster called directly on the engine's modules, on the middle of a bot world
 // (tests/lib/the-middle-of-a-bot-world-on-the-engines-modules.ts). Not lower: they read a whole world and the realm's
 // view of it.
@@ -24,16 +25,20 @@ import {
 } from '../../src/engine/bots/intel.ts';
 import { botDefenceNeed, botEnemyChars, botEnemyDefence, botMoveOrder } from '../../src/engine/bots/strategy.ts';
 import { botPins, runBotPhaseOne } from '../../src/engine/bots/phase-one.ts';
-import { botSeaStrike } from '../../src/engine/bots/missions.ts';
+import { botAirStrike, botMasteryPre, botSeaStrike } from '../../src/engine/bots/missions.ts';
 import { keepTheWorldTheComputerRealmsPlanFrom } from '../../src/engine/bots/the-world-a-computer-realm-plans-from-kept-as-the-last-turn-ended.ts';
 import { playerView } from '../../src/engine/sight/what-each-realm-may-see-of-the-world.ts';
 import { upgradeGameState } from '../../src/engine/saves/upgrade-a-saved-game-and-check-it.ts';
+import { aCopyMadeThroughJson } from '../../src/engine/rules-on-plain-values/a-copy-made-through-json-and-typed-as-its-original.ts';
+import { THE_STATES_TWO_REALMS_STAND_IN } from '../../src/content/the-relations-between-two-realms-the-three-states-a-pair-stands-in-and-the-treat-declaration.ts';
 import {
   THE_NEWEST_WEIGHTS_OF_THE_BOTS,
   whileTheseSeatsArePlayed,
   whileThisRealmsSeatPlays,
 } from '../../src/engine/bots/the-weights-each-bot-realms-seat-plays-read-live-the-newest-when-no-seat-is-set.ts';
 import type { GameState } from '../../src/schemas/saved-game-state.ts';
+import { theInputsOfTheComputerRealms } from '../../src/engine/bots/the-input-a-computer-realm-plans-from-its-view-its-realm-its-heroes-and-its-door.ts';
+import { theInputAComputerRealmPlansFrom } from '../../src/engine/bots/the-input-a-computer-realm-plans-from-its-view-its-realm-its-heroes-and-its-door.ts';
 
 const SEED = Number(process.env['KC_SEED']) >>> 0 || 1;
 const A_COMPANY_IT_CANNOT_MAKE_OUT = 'a company the realm has not made out';
@@ -134,7 +139,7 @@ describe('a computer realm weighs a rival host it sees by the band its report na
           ]),
           () =>
             whileThisRealmsSeatPlays(0, () => {
-              const companies = theCompaniesOfAHostAsTheRealmSeesThem(G, 0, him);
+              const companies = theCompaniesOfAHostAsTheRealmSeesThem(theInputAComputerRealmPlansFrom(G, 0), 0, him);
               return {
                 plain: botForceStrength(companies),
                 underHisLead: botEffForce(G, him, companies, 0),
@@ -154,7 +159,7 @@ describe('a computer realm weighs a rival host it sees by the band its report na
 
     test('a rival host it sees where its report names only his band: the companies it reckons, none made out', () => {
       const { G, him } = theStaging();
-      expect(theKindsOf(theCompaniesOfAHostAsTheRealmSeesThem(G, 0, him))).toEqual(
+      expect(theKindsOf(theCompaniesOfAHostAsTheRealmSeesThem(theInputAComputerRealmPlansFrom(G, 0), 0, him))).toEqual(
         Array.from({ length: 4 }, () => `${A_COMPANY_IT_CANNOT_MAKE_OUT} Average`),
       );
     });
@@ -162,34 +167,36 @@ describe('a computer realm weighs a rival host it sees by the band its report na
 
   test('a host of a hero of no realm is reckoned by his band too, though his skills are known on sight', () => {
     const { G, him } = aRivalHostInSight('Elite', { rival: null });
-    expect(theCompaniesOfAHostAsTheRealmSeesThem(G, 0, him)).toHaveLength(4);
-    expect(theKindsOf(theCompaniesOfAHostAsTheRealmSeesThem(G, 0, him))[0]).toContain(A_COMPANY_IT_CANNOT_MAKE_OUT);
+    expect(theCompaniesOfAHostAsTheRealmSeesThem(theInputAComputerRealmPlansFrom(G, 0), 0, him)).toHaveLength(4);
+    expect(
+      theKindsOf(theCompaniesOfAHostAsTheRealmSeesThem(theInputAComputerRealmPlansFrom(G, 0), 0, him))[0],
+    ).toContain(A_COMPANY_IT_CANNOT_MAKE_OUT);
   });
 
   test('a rival host it sees in a province its spies saw last turn: his companies as they are', () => {
     const { G, him } = aRivalHostInSight('Elite', { provinceSpied: true });
-    expect(theKindsOf(theCompaniesOfAHostAsTheRealmSeesThem(G, 0, him))).toEqual(
+    expect(theKindsOf(theCompaniesOfAHostAsTheRealmSeesThem(theInputAComputerRealmPlansFrom(G, 0), 0, him))).toEqual(
       Array.from({ length: 3 }, () => 'Men-at-Arms Elite'),
     );
   });
 
   test('a rival host it sees on its own land: as many companies as he leads, none made out', () => {
     const { G, him } = aRivalHostInSight('Elite', { holder: 0 });
-    expect(theKindsOf(theCompaniesOfAHostAsTheRealmSeesThem(G, 0, him))).toEqual(
+    expect(theKindsOf(theCompaniesOfAHostAsTheRealmSeesThem(theInputAComputerRealmPlansFrom(G, 0), 0, him))).toEqual(
       Array.from({ length: 3 }, () => `${A_COMPANY_IT_CANNOT_MAKE_OUT} Average`),
     );
   });
 
   test("a guard's host on ground it has visited: as many companies as he leads, none made out", () => {
     const { G, him } = aRivalHostInSight('Elite', { rival: null, guard: true, visited: true });
-    expect(theKindsOf(theCompaniesOfAHostAsTheRealmSeesThem(G, 0, him))).toEqual(
+    expect(theKindsOf(theCompaniesOfAHostAsTheRealmSeesThem(theInputAComputerRealmPlansFrom(G, 0), 0, him))).toEqual(
       Array.from({ length: 3 }, () => `${A_COMPANY_IT_CANNOT_MAKE_OUT} Average`),
     );
   });
 
   test('a wanderer, no guard, on ground it has visited: reckoned by his band', () => {
     const { G, him } = aRivalHostInSight('Elite', { rival: null, visited: true });
-    expect(theCompaniesOfAHostAsTheRealmSeesThem(G, 0, him)).toHaveLength(4);
+    expect(theCompaniesOfAHostAsTheRealmSeesThem(theInputAComputerRealmPlansFrom(G, 0), 0, him)).toHaveLength(4);
   });
 
   test('a rival its spies learned of lately: his companies as they saw them then', () => {
@@ -200,7 +207,7 @@ describe('a computer realm weighs a rival host it sees by the band its report na
         { type: 'Shieldwall Levies', quality: 'Green', unitName: 'Levies two' },
       ],
     });
-    expect(theKindsOf(theCompaniesOfAHostAsTheRealmSeesThem(G, 0, him))).toEqual([
+    expect(theKindsOf(theCompaniesOfAHostAsTheRealmSeesThem(theInputAComputerRealmPlansFrom(G, 0), 0, him))).toEqual([
       'Shieldwall Levies Green',
       'Shieldwall Levies Green',
     ]);
@@ -208,7 +215,7 @@ describe('a computer realm weighs a rival host it sees by the band its report na
 
   test('a rival its Clairvoyance watched lately, which shows no companies: reckoned by his band', () => {
     const { G, him } = aRivalHostInSight('Elite', { heroSpiedTurnsAgo: 2 });
-    expect(theCompaniesOfAHostAsTheRealmSeesThem(G, 0, him)).toHaveLength(4);
+    expect(theCompaniesOfAHostAsTheRealmSeesThem(theInputAComputerRealmPlansFrom(G, 0), 0, him)).toHaveLength(4);
   });
 
   test('a rival its spies learned of too long ago: reckoned by his band again', () => {
@@ -216,18 +223,18 @@ describe('a computer realm weighs a rival host it sees by the band its report na
       heroSpiedTurnsAgo: 11,
       heroSpiedCompanies: [{ type: 'Shieldwall Levies', quality: 'Green', unitName: 'Levies one' }],
     });
-    expect(theCompaniesOfAHostAsTheRealmSeesThem(G, 0, him)).toHaveLength(4);
+    expect(theCompaniesOfAHostAsTheRealmSeesThem(theInputAComputerRealmPlansFrom(G, 0), 0, him)).toHaveLength(4);
   });
 
   test("its own hero's host: his companies as they are", () => {
     const { G, him } = aRivalHostInSight('Elite', { rival: 0 });
-    expect(theCompaniesOfAHostAsTheRealmSeesThem(G, 0, him)).toHaveLength(3);
+    expect(theCompaniesOfAHostAsTheRealmSeesThem(theInputAComputerRealmPlansFrom(G, 0), 0, him)).toHaveLength(3);
   });
 
   test('botEnemyChars weighs a rival host in sight by his band', () => {
     const [green, elite] = (['Green', 'Elite'] as const).map((q) => {
       const { G, X } = aRivalHostInSight(q);
-      return botEnemyChars(G, X, 0);
+      return botEnemyChars(theInputAComputerRealmPlansFrom(G, 0), X);
     });
     expect(green?.units, 'the companies it reckons').toBe(4);
     expect(green?.force, 'his force').toBeGreaterThan(0);
@@ -237,7 +244,7 @@ describe('a computer realm weighs a rival host it sees by the band its report na
   test("botEnemyDefence weighs a rival's host defending his province by his band", () => {
     const [green, elite] = (['Green', 'Elite'] as const).map((q) => {
       const { G, X } = aRivalHostInSight(q, { holder: 1 });
-      return botEnemyDefence(G, X, 1, 0);
+      return botEnemyDefence(theInputAComputerRealmPlansFrom(G, 0), X, 1, 0);
     });
     expect(green).toBeGreaterThan(0);
     expect(elite).toBe(green);
@@ -246,7 +253,7 @@ describe('a computer realm weighs a rival host it sees by the band its report na
   test("botTargetDefence weighs a rival's host defending his province by his band", () => {
     const [green, elite] = (['Green', 'Elite'] as const).map((q) => {
       const { G, X } = aRivalHostInSight(q, { holder: 1 });
-      return botTargetDefence(G, 0, X);
+      return botTargetDefence(theInputAComputerRealmPlansFrom(G, 0), X);
     });
     expect(green).toBeGreaterThan(0);
     expect(elite).toBe(green);
@@ -255,7 +262,7 @@ describe('a computer realm weighs a rival host it sees by the band its report na
   test("botTargetDefence weighs a guard's host on unowned ground by his band", () => {
     const [green, elite] = (['Green', 'Elite'] as const).map((q) => {
       const { G, X } = aRivalHostInSight(q, { rival: null });
-      return botTargetDefence(G, 0, X);
+      return botTargetDefence(theInputAComputerRealmPlansFrom(G, 0), X);
     });
     expect(green).toBeGreaterThan(0);
     expect(elite).toBe(green);
@@ -271,7 +278,7 @@ describe('a computer realm weighs a rival host it sees by the band its report na
           ours = P.id;
         },
       });
-      return botDefenceNeed(G, G.world.provinces[ours], 0);
+      return botDefenceNeed(theInputAComputerRealmPlansFrom(G, 0), G.world.provinces[ours]);
     });
     expect(green).toBeGreaterThan(0);
     expect(elite).toBe(green);
@@ -289,7 +296,7 @@ describe('a computer realm weighs a rival host it sees by the band its report na
           b.hero({ player: 0, at: K, troops: 2 });
         },
       });
-      return botPins(G, 0).get(X.id) === caster;
+      return botPins(theInputAComputerRealmPlansFrom(G, 0)).get(X.id) === caster;
     });
     expect(pinned).toEqual([true, true]);
   });
@@ -314,7 +321,7 @@ describe('a computer realm weighs a rival host it sees by the band its report na
         },
       });
       G.turnOrders[String(his.id)] = [null, null, null, null, null];
-      runBotPhaseOne(G, new Set([0]), 'muster');
+      runBotPhaseOne(theInputsOfTheComputerRealms(G, new Set([0])), 'muster');
       const hisOrders: readonly unknown[] = G.turnOrders[String(his.id)] ?? [];
       const first = (hisOrders[0] ?? {}) as { action?: string };
       return String(first.action);
@@ -343,7 +350,7 @@ describe('a computer realm weighs a rival host it sees by the band its report na
         },
       });
       G.turnOrders[String(ours.id)] = [null, null, null, null, null];
-      runBotPhaseOne(G, new Set([0]), 'muster');
+      runBotPhaseOne(theInputsOfTheComputerRealms(G, new Set([0])), 'muster');
       // its first order's kind and the word its reason starts with (the worlds' names differ from board to board)
       const itsOrders: readonly unknown[] = G.turnOrders[String(ours.id)] ?? [];
       const first = (itsOrders[0] ?? {}) as { action?: string; desc?: string };
@@ -389,21 +396,27 @@ describe('a computer realm weighs a rival host it sees by the band its report na
         [String(ours.general)]: [botMoveOrder(toward, 'Attack'), null, null, null, null],
         [String(ours.hero)]: [null, null, null, null, null],
       });
-      runBotPhaseOne(G, new Set([0]), 'spring');
+      runBotPhaseOne(theInputsOfTheComputerRealms(G, new Set([0])), 'spring');
       return JSON.stringify(G.turnOrders).includes('Feint');
     });
     expect(theFeints[0], 'no feint').toBe(false);
     expect(theFeints[1], 'the same, Elite as Green').toBe(theFeints[0]);
   });
 
-  // B-17ce (R-043): races count only where the report shows them
-  test("a rival realm's race weighs nothing: its garrison in sight defends alike whatever race its realm is", () => {
-    const theDefences = (['Human', 'Orcish', 'Elven', 'Dwarven'] as const).map((itsRace) => {
-      const { G, X } = aRivalHostInSight('Green', {
+  // B-17ce (R-043): races, and a rival hero's own alignment, count only where the report shows them. Each case stages
+  // its world once, before it, and weighs copies of it that differ only in the race or the record of heroes met (a new
+  // world for each was too slow for CI's runner, #1020; and one world copied, never a second board, which KD-636 makes
+  // another world).
+  describe("the races and a rival hero's own alignment, each weighed on copies of one staged world", () => {
+    let theGarrisonedProvince: ReturnType<typeof aRivalHostInSight> | undefined;
+    let theSpiedHost: ReturnType<typeof aRivalHostInSight> | undefined;
+    let theTrollsHost: ReturnType<typeof aRivalHostInSight> | undefined;
+    beforeAll(() => {
+      // realm 1 holds the middle, a province realm 0 has visited, with a garrison of three Human companies
+      theGarrisonedProvince = aRivalHostInSight('Green', {
         holder: 1,
         visited: true,
         more: (b) => {
-          b.must(b.G.players[1], 'realm 1')['race'] = itsRace;
           b.X.garrisonArmies = [0, 1, 2].map((k) => ({
             type: 'Men-at-Arms',
             quality: 'Average',
@@ -412,24 +425,63 @@ describe('a computer realm weighs a rival host it sees by the band its report na
           }));
         },
       });
-      return botTargetDefence(G, 0, X);
-    });
-    expect(theDefences[0], 'a defence').toBeGreaterThan(0);
-    expect(theDefences, "alike, whatever its realm's race").toEqual(theDefences.map(() => theDefences[0]));
-  });
-
-  test("a rival hero's race counts only as its record of the heroes it has met names it", () => {
-    const hisForce = (hisRace: string, itsRecordNamesHim: boolean) => {
-      const { G, him, X } = aRivalHostInSight('Average', {
-        provinceSpied: true, // his companies (Human) made out
+      // the rival's host in a province realm 0's spies saw: his companies (Human) made out
+      theSpiedHost = aRivalHostInSight('Average', { provinceSpied: true });
+      // the rival, personally Evil, his realm Neutral, leading Cave Trolls in a province realm 0's spies saw
+      theTrollsHost = aRivalHostInSight('Average', {
+        provinceSpied: true,
         more: (b) => {
           const rival = b.must(
             b.G.characters.find((c) => c.player === 1),
             'the rival',
           );
-          rival['race'] = hisRace;
-          if (itsRecordNamesHim)
-            b.must(b.G.players[0], 'realm 0')['seenCharIntel'] = {
+          rival['alignment'] = 'Evil';
+          rival.armies = rival.armies.map((a) => ({ ...a, type: 'Cave Trolls' }));
+        },
+      });
+    });
+    /** A copy of a staged world, changed by `change` (handed the rival's id and the middle's) before the world is kept
+     *  as the last turn ended. */
+    const aCopyOf = (
+      staged: ReturnType<typeof aRivalHostInSight> | undefined,
+      change: (G: GameState, hisId: number, theMiddle: number) => void,
+    ) => {
+      if (!staged) throw new Error('could not stage the world');
+      const G = aCopyMadeThroughJson(staged.G);
+      change(G, staged.him.id, staged.X.id);
+      upgradeGameState(G);
+      keepTheWorldTheComputerRealmsPlanFrom(G, playerView);
+      const him = staged.b.must(
+        G.characters.find((c) => c.id === staged.him.id),
+        'the rival',
+      );
+      const X = staged.b.must(G.world.provinces[staged.X.id], 'the middle province');
+      return { G, him, X };
+    };
+
+    test("a rival realm's race weighs nothing: its garrison in sight defends alike whatever race its realm is", () => {
+      const theDefences = (['Human', 'Orcish', 'Elven', 'Dwarven'] as const).map((itsRace) => {
+        const { G, X } = aCopyOf(theGarrisonedProvince, (world) => {
+          const rival = world.players[1];
+          if (rival) rival.race = itsRace;
+        });
+        return botTargetDefence(theInputAComputerRealmPlansFrom(G, 0), X);
+      });
+      expect(theDefences[0], 'a defence').toBeGreaterThan(0);
+      expect(theDefences, "alike, whatever its realm's race").toEqual(theDefences.map(() => theDefences[0]));
+    });
+
+    test("a rival hero's race counts only as its record of the heroes it has met names it", () => {
+      /** His host's strength as realm 0 weighs it, he of `hisRace`: handed the companies its report shows (no race), or
+       *  `handedHisCompanies`, his own as the world holds them (Human), as a caller may hand a host's companies. */
+      const hisForce = (hisRace: string, itsRecordNamesHim: boolean, handedHisCompanies = false) => {
+        const { G, him, X } = aCopyOf(theSpiedHost, (world, hisId, theMiddle) => {
+          const rival = world.characters.find((c) => c.id === hisId);
+          if (!rival) throw new Error('no rival');
+          rival.race = hisRace;
+          const me = world.players[0];
+          if (itsRecordNamesHim && me)
+            me.seenCharIntel = {
               [String(rival.id)]: {
                 id: rival.id,
                 name: rival.name,
@@ -439,36 +491,41 @@ describe('a computer realm weighs a rival host it sees by the band its report na
                 player: 1,
                 isWandering: false,
                 lastSeenTurn: 11,
-                lastLocId: b.X.id,
-                lastLocName: b.X.name,
+                lastLocId: theMiddle,
+                lastLocName: world.world.provinces[theMiddle]?.name ?? '',
               },
             };
-        },
-      });
-      return botBattleForce(G, him, theCompaniesOfAHostAsTheRealmSeesThem(G, 0, him), X.terrain, { viewerPi: 0 });
-    };
-    expect(hisForce('Orcish', false), 'never met: no race, a Human or an Orc alike').toBe(hisForce('Human', false));
-    // his companies, made out by its spies, show no race in its report, so his own race finds no kin among them
-    expect(hisForce('Orcish', true), 'met: an Orc or a Human alike, his companies of no race it knows').toBe(
-      hisForce('Human', true),
-    );
-  });
+        });
+        const theCompanies = handedHisCompanies
+          ? him.armies
+          : theCompaniesOfAHostAsTheRealmSeesThem(theInputAComputerRealmPlansFrom(G, 0), 0, him);
+        return botBattleForce(G, him, theCompanies, X.terrain, { viewerPi: 0 });
+      };
+      expect(hisForce('Orcish', false), 'never met: no race, a Human or an Orc alike').toBe(hisForce('Human', false));
+      // his companies, made out by its spies, show no race in its report, so his own race finds no kin among them
+      expect(hisForce('Orcish', true), 'met: an Orc or a Human alike, his companies of no race it knows').toBe(
+        hisForce('Human', true),
+      );
+      // handed his Human companies: his race counts as its record of the heroes it has met names it, and only so
+      expect(hisForce('Orcish', false, true), 'never met, his Human companies: an Orc or a Human alike').toBe(
+        hisForce('Human', false, true),
+      );
+      expect(
+        hisForce('Orcish', true, true),
+        'met, his Human companies: an Orc leads them otherwise than a Human',
+      ).not.toBe(hisForce('Human', true, true));
+    });
 
-  test("a rival hero's own alignment counts only as its record of the heroes it has met names it: an Evil leader's trolls", () => {
-    /** His host of Cave Trolls (a Druid 4 beast, which an Evil leader leads with no Druid) in a province its spies saw,
-     *  he Evil, his realm Neutral, weighed by realm 0. */
-    const hisForce = (itsRecordNamesHim: boolean) => {
-      const { G, him, X } = aRivalHostInSight('Average', {
-        provinceSpied: true,
-        more: (b) => {
-          const rival = b.must(
-            b.G.characters.find((c) => c.player === 1),
-            'the rival',
-          );
-          rival['alignment'] = 'Evil';
-          rival.armies = rival.armies.map((a) => ({ ...a, type: 'Cave Trolls' }));
-          if (itsRecordNamesHim)
-            b.must(b.G.players[0], 'realm 0')['seenCharIntel'] = {
+    test("a rival hero's own alignment counts only as its record of the heroes it has met names it: an Evil leader's trolls", () => {
+      /** His host of Cave Trolls (a Druid 4 beast, which an Evil leader leads with no Druid) in a province its spies
+       *  saw, he Evil, his realm Neutral, weighed by realm 0. */
+      const hisForce = (itsRecordNamesHim: boolean) => {
+        const { G, him, X } = aCopyOf(theTrollsHost, (world, hisId, theMiddle) => {
+          const rival = world.characters.find((c) => c.id === hisId);
+          if (!rival) throw new Error('no rival');
+          const me = world.players[0];
+          if (itsRecordNamesHim && me)
+            me.seenCharIntel = {
               [String(rival.id)]: {
                 id: rival.id,
                 name: rival.name,
@@ -478,17 +535,24 @@ describe('a computer realm weighs a rival host it sees by the band its report na
                 player: 1,
                 isWandering: false,
                 lastSeenTurn: 11,
-                lastLocId: b.X.id,
-                lastLocName: b.X.name,
+                lastLocId: theMiddle,
+                lastLocName: world.world.provinces[theMiddle]?.name ?? '',
               },
             };
-        },
-      });
-      return botBattleForce(G, him, theCompaniesOfAHostAsTheRealmSeesThem(G, 0, him), X.terrain, { viewerPi: 0 });
-    };
-    expect(hisForce(false), 'never met: his trolls weighed short of a Druid, as no report names him Evil').toBeLessThan(
-      hisForce(true),
-    );
+        });
+        return botBattleForce(
+          G,
+          him,
+          theCompaniesOfAHostAsTheRealmSeesThem(theInputAComputerRealmPlansFrom(G, 0), 0, him),
+          X.terrain,
+          { viewerPi: 0 },
+        );
+      };
+      expect(
+        hisForce(false),
+        'never met: his trolls weighed short of a Druid, as no report names him Evil',
+      ).toBeLessThan(hisForce(true));
+    });
   });
 
   test("a fleet weighs a sea's beasts by the race its map shows, as the last turn ended, not as they are now", () => {
@@ -518,7 +582,184 @@ describe('a computer realm weighs a rival host it sees by the band its report na
       'the fleet',
     );
     const weights = { kingAttackMargin: 1.2, heroAttackMargin: 1.2, taxScoreWeight: 2, rivalBias: 1 };
-    const strike = botSeaStrike(G, 0, c, b.must(G.world.provinces[b.X.id], 'the middle'), 1000, weights, 3);
+    const strike = botSeaStrike(
+      theInputAComputerRealmPlansFrom(G, 0),
+      c,
+      b.must(G.world.provinces[b.X.id], 'the middle'),
+      1000,
+      weights,
+      3,
+    );
     expect(strike?.N.id, 'the sea open as the last turn ended').toBe(openThen.id);
+  });
+
+  // B-17cb (R-043): a strike by sea weighs its targets by their wealth as the realm's picture of them holds it
+  test('a fleet makes for the open sea richer as its view gives the wealth, not as it stands (B-17cb)', () => {
+    const b = aBotBoard(SEED);
+    b.G.turn = 12;
+    b.own(b.X, 0);
+    const [richThen, poorThen] = [b.must(b.ring1[0], 'a sea beside'), b.must(b.ring1[1], 'another sea beside')];
+    for (const sea of [richThen, poorThen])
+      Object.assign(sea, { terrain: 'sea', owner: null, race: null, neutralDefenders: [], garrisonArmies: [] });
+    richThen.tax = 3;
+    poorThen.tax = 1;
+    const fleet = b.hero({ player: 0, at: b.X, skills: { naval: 2, melee: 1, tactical: 1 } });
+    fleet.armies = [0, 1].map((k) => ({
+      type: 'Elven Galleys',
+      quality: 'Average',
+      race: 'Elven',
+      unitName: `The Salt Lantern ${String(k)}`,
+    }));
+    const G: GameState = b.state();
+    upgradeGameState(G);
+    keepTheWorldTheComputerRealmsPlanFrom(G, playerView);
+    // after the last turn ended: the wealth the other way about
+    b.must(G.world.provinces[richThen.id], 'the first sea').tax = 1;
+    b.must(G.world.provinces[poorThen.id], 'the second sea').tax = 3;
+    const c = b.must(
+      G.characters.find((x) => x.id === fleet.id),
+      'the fleet',
+    );
+    const weights = { kingAttackMargin: 1.2, heroAttackMargin: 1.2, taxScoreWeight: 2, rivalBias: 1 };
+    const strike = botSeaStrike(
+      theInputAComputerRealmPlansFrom(G, 0),
+      c,
+      b.must(G.world.provinces[b.X.id], 'the middle'),
+      1000,
+      weights,
+      3,
+    );
+    expect(strike?.N.id, 'the sea richer as the last turn ended').toBe(richThen.id);
+  });
+
+  test('a fleet carrying an army lands on the coast richer as its view gives the wealth, not as it stands (B-17cb)', () => {
+    const b = aBotBoard(SEED);
+    b.G.turn = 12;
+    b.own(b.X, 0);
+    b.ring1.forEach((p) => {
+      b.own(p, 0);
+    });
+    const [richThen, poorThen] = [b.must(b.ring1[0], 'a coast beside'), b.must(b.ring1[1], 'another coast beside')];
+    for (const coast of [richThen, poorThen]) {
+      b.own(coast, null);
+      Object.assign(coast, { terrain: 'plain', neutralDefenders: [], garrisonArmies: [], visitedBy: [] });
+    }
+    richThen.tax = 3;
+    poorThen.tax = 1;
+    const fleet = b.hero({ player: 0, at: b.X, troops: 4, skills: { naval: 2, melee: 1, tactical: 1 } });
+    fleet.armies.push(
+      ...[0, 1].map((k) => ({
+        type: 'Elven Galleys',
+        quality: 'Average',
+        race: 'Elven',
+        unitName: `The Salt Lantern ${String(k)}`,
+      })),
+    );
+    const G: GameState = b.state();
+    upgradeGameState(G);
+    keepTheWorldTheComputerRealmsPlanFrom(G, playerView);
+    // after the last turn ended: the wealth the other way about
+    b.must(G.world.provinces[richThen.id], 'the first coast').tax = 1;
+    b.must(G.world.provinces[poorThen.id], 'the second coast').tax = 3;
+    const c = b.must(
+      G.characters.find((x) => x.id === fleet.id),
+      'the fleet',
+    );
+    const weights = { kingAttackMargin: 1.2, heroAttackMargin: 1.2, taxScoreWeight: 2, rivalBias: 1 };
+    const strike = botSeaStrike(
+      theInputAComputerRealmPlansFrom(G, 0),
+      c,
+      b.must(G.world.provinces[b.X.id], 'the middle'),
+      1000,
+      weights,
+      3,
+    );
+    expect(strike?.N.id, 'the coast richer as the last turn ended').toBe(richThen.id);
+  });
+
+  test('an airborne column strikes the land richer as its view gives the wealth, not as it stands (B-17cb)', () => {
+    const b = aBotBoard(SEED);
+    b.G.turn = 12;
+    b.own(b.X, 0);
+    b.ring1.forEach((p) => {
+      b.own(p, 0);
+    });
+    const [richThen, poorThen] = [b.must(b.ring1[0], 'a province beside'), b.must(b.ring1[1], 'another beside')];
+    for (const land of [richThen, poorThen]) {
+      b.own(land, null);
+      Object.assign(land, { terrain: 'plain', neutralDefenders: [], garrisonArmies: [], visitedBy: [] });
+    }
+    richThen.tax = 3;
+    poorThen.tax = 1;
+    const column = b.hero({ player: 0, at: b.X, skills: { melee: 1, tactical: 1 } });
+    column.armies = [0, 1, 2].map((k) => ({
+      type: 'Eagle Riders',
+      quality: 'Average',
+      race: 'Elven',
+      unitName: `The High Wind ${String(k)}`,
+    }));
+    const G: GameState = b.state();
+    upgradeGameState(G);
+    keepTheWorldTheComputerRealmsPlanFrom(G, playerView);
+    // after the last turn ended: the wealth the other way about
+    b.must(G.world.provinces[richThen.id], 'the first province').tax = 1;
+    b.must(G.world.provinces[poorThen.id], 'the second province').tax = 3;
+    const c = b.must(
+      G.characters.find((x) => x.id === column.id),
+      'the column',
+    );
+    const weights = { kingAttackMargin: 1.2, heroAttackMargin: 1.2, taxScoreWeight: 2, rivalBias: 1 };
+    const strike = botAirStrike(
+      theInputAComputerRealmPlansFrom(G, 0),
+      c,
+      b.must(G.world.provinces[b.X.id], 'the middle'),
+      1000,
+      weights,
+      3,
+    );
+    expect(strike?.N.id, 'the land richer as the last turn ended').toBe(richThen.id);
+  });
+
+  test("an admiral blockades the rival's sea richer as its view gives the wealth, not as it stands (B-17cb)", () => {
+    const b = aBotBoard(SEED);
+    b.G.turn = 12;
+    b.G.relations = { '0-1': THE_STATES_TWO_REALMS_STAND_IN.atWar };
+    b.must(b.G.players[0], 'realm 0')['_encountered'] = [1];
+    b.own(b.X, 0);
+    b.ring1.forEach((p) => {
+      b.own(p, 0);
+    });
+    const [richThen, poorThen] = [b.must(b.ring1[0], 'a sea beside'), b.must(b.ring1[1], 'another sea beside')];
+    for (const sea of [richThen, poorThen]) {
+      Object.assign(sea, { terrain: 'sea', race: null, neutralDefenders: [], garrisonArmies: [], visitedBy: [] });
+      b.own(sea, 1);
+    }
+    richThen.tax = 3;
+    poorThen.tax = 1;
+    const admiral = b.hero({ player: 0, at: b.X, skills: { naval: 7 } });
+    admiral.armies = [0, 1].map((k) => ({
+      type: 'Elven Galleys',
+      quality: 'Average',
+      race: 'Elven',
+      unitName: `The Long Watch ${String(k)}`,
+    }));
+    admiral['_botRole'] = 'admiral';
+    const G: GameState = b.state();
+    upgradeGameState(G);
+    keepTheWorldTheComputerRealmsPlanFrom(G, playerView);
+    // after the last turn ended: the wealth the other way about
+    b.must(G.world.provinces[richThen.id], 'the first sea').tax = 1;
+    b.must(G.world.provinces[poorThen.id], 'the second sea').tax = 3;
+    const c = b.must(
+      G.characters.find((x) => x.id === admiral.id),
+      'the admiral',
+    );
+    const order = botMasteryPre(
+      theInputAComputerRealmPlansFrom(G, 0),
+      c,
+      b.must(G.world.provinces[b.X.id], 'the middle'),
+      {},
+    );
+    expect(order?.target, 'the sea richer as the last turn ended').toBe(String(richThen.id));
   });
 });

@@ -3,7 +3,9 @@
 // recruit and where he goes to, an unarmed hero's walk to raise levies and where to, a fighter running down an unarmed
 // rival, and the fleet left in harbour. Each case plays the march twice on the same seeded board:
 // once as the turn kept it, once after the saved game has taken all its land from the realm. A realm's orders that
-// differ between the two follow the saved game, not its view.
+// differ between the two follow the saved game, not its view. Two more cases (B-17cb) change the world as it stands
+// after the turn kept it: a spy makes for a rival's capital as its map shows the crown, and a raider cloaks himself
+// before land its map shows as a rival's.
 // Level 1 (unit): the march called directly on the engine's modules, on the middle of a bot world
 // (tests/lib/the-middle-of-a-bot-world-on-the-engines-modules.ts). Not lower: the march reads a whole world and the
 // realm's view of it.
@@ -18,6 +20,7 @@ import { THE_STATES_TWO_REALMS_STAND_IN } from '../../src/content/the-relations-
 import { kcRng } from '../../src/engine/rng.ts';
 import { aCopyMadeThroughJson } from '../../src/engine/rules-on-plain-values/a-copy-made-through-json-and-typed-as-its-original.ts';
 import type { GameState } from '../../src/schemas/saved-game-state.ts';
+import { theInputsOfTheComputerRealms } from '../../src/engine/bots/the-input-a-computer-realm-plans-from-its-view-its-realm-its-heroes-and-its-door.ts';
 
 const SEED = Number(process.env['KC_SEED']) >>> 0 || 1;
 type ABoard = ReturnType<typeof aBotBoard>;
@@ -58,7 +61,10 @@ function theOrders(b: ABoard, G: GameState, lost: boolean, duel: boolean) {
       });
   G.turnOrders = {};
   kcRng.seed(SEED); // the same dice for both plays
-  runBotMovement(G, new Set([0]), duel ? { duelSim: () => ({ win: 0.95, felled: 0 }) } : {});
+  runBotMovement(
+    theInputsOfTheComputerRealms(G, new Set([0])),
+    duel ? { duelSim: () => ({ win: 0.95, felled: 0 }) } : {},
+  );
   return JSON.stringify(G.characters.filter((c) => c.player === 0).map((c) => G.turnOrders[String(c.id)] ?? null));
 }
 
@@ -197,5 +203,91 @@ describe("the march reads a computer realm's own land from the world as the last
     const his = (orders: string): unknown => (JSON.parse(orders) as readonly unknown[])[2];
     expect(JSON.stringify(his(both.kept)), 'he runs the rival down').toContain('Run down');
     expect(his(both.lost), 'his orders once the saved game took its land').toEqual(his(both.kept));
+  });
+
+  /** An unarmed hero of realm 0's with `skills`, in its home in the middle, at war with realm 1, whose two provinces lie
+   *  in the second ring, each taxed 8, the first its founding capital; its king and two more heroes stand elsewhere in its land, with
+   *  no host to follow and enough heroes not to roam. One board, and a copy of its world (KD-636: a second board would
+   *  be another world): on each the world is kept as the turn does; on the copy `after` then changes the world as it
+   *  stands; and the march writes the hero's orders on both, with the same dice. */
+  function theWarRolesOrdersBothWays(
+    skills: Record<string, number>,
+    after: (G: GameState, at: { capital: number; other: number }) => void,
+  ) {
+    const b = aBotBoard(SEED);
+    b.G.turn = 12;
+    b.G.relations = { '0-1': THE_STATES_TWO_REALMS_STAND_IN.atWar };
+    b.G.world.provinces
+      .filter((p) => p.owner === 0 || p.owner === 1)
+      .forEach((p) => {
+        b.own(p, null);
+      });
+    b.own(b.X, 0);
+    b.ring1.forEach((p) => {
+      b.own(p, 0);
+    });
+    const realm = b.must(b.G.players[0], 'realm 0');
+    realm['_encountered'] = [1];
+    realm['homeProvinceId'] = b.X.id;
+    realm['gold'] = 0;
+    const [capital, other] = [b.must(b.ring2[0], 'a far province'), b.must(b.ring2[1], 'another far province')];
+    b.own(capital, 1);
+    b.own(other, 1);
+    // their tax set, not the world's: a raider walks only to land worth raiding (KD-636: each board's world differs)
+    capital.tax = 8;
+    other.tax = 8;
+    b.must(b.G.players[1], 'realm 1')['homeProvinceId'] = capital.id;
+    b.hero({ player: 0, at: b.must(b.ring1[3], 'a province of its'), king: true });
+    b.hero({ player: 0, at: b.must(b.ring1[4], 'a province of its') });
+    b.hero({ player: 0, at: b.must(b.ring1[5], 'a province of its') });
+    const him = b.hero({ player: 0, at: b.X, skills });
+    const G = b.state();
+    upgradeGameState(G);
+    const theCopy = aCopyMadeThroughJson(G);
+    const at = { capital: capital.id, other: other.id };
+    const hisOrders = (world: GameState, change: (G: GameState) => void) => {
+      keepTheWorldTheComputerRealmsPlanFrom(world, playerView);
+      change(world);
+      world.turnOrders = {};
+      kcRng.seed(SEED); // the same dice for both plays
+      runBotMovement(theInputsOfTheComputerRealms(world, new Set([0])), {});
+      // each order's kind and target
+      const itsOrders: readonly unknown[] = world.turnOrders[String(him.id)] ?? [];
+      return JSON.stringify(
+        itsOrders.map((o) =>
+          typeof o === 'object' && o !== null && 'action' in o && 'target' in o
+            ? `${String(o.action)}|${String(o.target)}`
+            : null,
+        ),
+      );
+    };
+    return {
+      kept: hisOrders(G, () => undefined),
+      changed: hisOrders(theCopy, (world) => {
+        after(world, at);
+      }),
+    };
+  }
+
+  test("a spy makes for a rival's capital as its map shows the crown, not as the saved game names it (B-17cb)", () => {
+    const both = theWarRolesOrdersBothWays({ spy: 4 }, (G, at) => {
+      // after the last turn ended: the saved game names the rival's other province as its capital
+      const rival = G.players[1];
+      if (rival) rival.homeProvinceId = at.other;
+    });
+    expect(both.kept, 'the spy, the world as kept').toContain('spy|');
+    expect(both.changed, 'the spy').toBe(both.kept);
+  });
+
+  test("a raider cloaks himself before the land its map shows as a rival's (B-17cb)", () => {
+    const both = theWarRolesOrdersBothWays({ psychic: 2, illusory: 1 }, (G, at) => {
+      // after the last turn ended: the rival's provinces lost to no realm
+      for (const id of [at.capital, at.other]) {
+        const p = G.world.provinces[id];
+        if (p) p.owner = null;
+      }
+    });
+    expect(both.kept, 'the raider, the world as kept').toContain('cast_spell|Invisibility');
+    expect(both.changed, 'the raider').toBe(both.kept);
   });
 });

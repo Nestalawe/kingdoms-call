@@ -4,7 +4,6 @@ import { THE_STATES_TWO_REALMS_STAND_IN } from '../../content/the-relations-betw
 import { THE_HERO_ORDERS } from '../../content/the-hero-orders-their-keys-the-names-the-turn-reads-them-by-and-their-tiers.ts';
 import { GUARDIAN_POWER_RANK, SKILL_LABELS, STEAL_TIER_PEN } from '../army-tables.ts';
 import { GRAND_HEIST_RICH_TAX } from '../items/tiers-and-hoards.ts';
-import { featDiscovered } from '../sight/heroes-in-sight-features-discovered-and-army-size-bands.ts';
 import {
   BOT_DEF_BONUS,
   BOT_SEA_ALL,
@@ -12,12 +11,14 @@ import {
   botBattleForce,
   botTheMapShowsTheCapitalOf,
   botTheHolderAsItsMapShows,
+  botTheCompaniesGarrisonedAsItsViewListsThem,
   botTheWealthItKnowsOf,
   botBelief,
   botBelievedOwner,
   botEffForce,
   botForceStrength,
   botKnows,
+  botKnownFeatures,
   botKnowsGraves,
   botMapAsKnown,
   botMarginFor,
@@ -66,12 +67,12 @@ import {
   botPassable,
   botPathDirs,
   botPathLen,
-  botPracticeSkill,
   botRecruitOrder,
   botRoles,
   botCastLimit,
   botSkillsUnknown,
 } from './strategy.ts';
+import { botPracticeSkill } from '../orders/the-skill-a-computer-realms-hero-practises-next-and-whether-drilling-his-troops-helps.ts';
 import { BOT_SCHOOLS } from './schools.ts';
 import {
   botAllyNear,
@@ -108,6 +109,7 @@ import type { Army, Character, GameState, Item, Province, ProvinceFeature } from
 import type { ABotRealmsLedger, TheBotsSpecialistRoles } from './intel.ts';
 import { aPaddingOrder } from './the-bots-record-of-their-choices-per-realm-per-turn-kept-outside-the-save.ts';
 import { THE_ORDERS_A_HERO_GIVES_IN_A_SEASON } from '../rules-on-plain-values/the-orders-a-hero-gives-in-a-season-and-the-hit-points-he-has-when-his-maximum-is-not-written.ts';
+import type { TheInputAComputerRealmPlansFrom } from './the-input-a-computer-realm-plans-from-its-view-its-realm-its-heroes-and-its-door.ts';
 
 // Its types (plan P1-10b46): each parameter typed as wide as the body's guards, so each guard stays.
 /** A phase's order as the passes read a plan: an order, or a gap the plan holds. */
@@ -124,19 +126,29 @@ type TheSkillsByName = Character['skills'] & Readonly<Partial<Record<string, num
 /** A hero whose skills the code reads as if they may be missing. */
 type AHeroOfSkills = { readonly skills?: Character['skills'] | null | undefined } | null | undefined;
 /** The turn's orders, where the code tests a hero's plan for a gap. */
-function theTurnsOrders(G: GameState): TheTurnsOrdersAsThePassesHoldThem {
+function theTurnsOrders(input: TheInputAComputerRealmPlansFrom): TheTurnsOrdersAsThePassesHoldThem {
+  // the saved game, for the reads still to fix: its own (B-17ci)
+  const G = input.theSavedGameForTheReadsStillToFix;
   return G.turnOrders;
 }
 /** The world's characters, where the code tests the list for a gap. */
-function theCharactersOf(G: GameState): readonly (Character | null | undefined)[] {
+function theCharactersOf(input: TheInputAComputerRealmPlansFrom): readonly (Character | null | undefined)[] {
+  // the saved game, for the reads still to fix: its own (B-17ci)
+  const G = input.theSavedGameForTheReadsStillToFix;
   return asItsGuardReadsIt(G.characters) ?? [];
 }
 /** The world's provinces, where the code tests the list for a gap. */
-function theProvincesOf(G: GameState): readonly (Province | null | undefined)[] {
+function theProvincesOf(input: TheInputAComputerRealmPlansFrom): readonly (Province | null | undefined)[] {
+  // the saved game, for the reads still to fix: its own (B-17ci)
+  const G = input.theSavedGameForTheReadsStillToFix;
   return asItsGuardReadsIt(G.world.provinces) ?? [];
 }
 /** The realms, where the code tests the list for a gap. */
-function theRealmsOf(G: GameState): readonly (GameState['players'][number] | null | undefined)[] {
+function theRealmsOf(
+  input: TheInputAComputerRealmPlansFrom,
+): readonly (GameState['players'][number] | null | undefined)[] {
+  // the saved game, for the reads still to fix: its own (B-17ci)
+  const G = input.theSavedGameForTheReadsStillToFix;
   return asItsGuardReadsIt(G.players) ?? [];
 }
 /** A hero's units, where the code tests the list for a gap. */
@@ -152,7 +164,9 @@ function theSkillsOf(c: AHeroOfSkills): TheSkillsByName {
   return { ...c?.skills };
 }
 /** A province by its index in the world's list, as JavaScript reads `list[k]` (none for an index off the list). */
-function theProvinceAt(G: GameState, k: number | null | undefined): Province | undefined {
+function theProvinceAt(input: TheInputAComputerRealmPlansFrom, k: number | null | undefined): Province | undefined {
+  // the saved game, for the reads still to fix: its own (B-17ci)
+  const G = input.theSavedGameForTheReadsStillToFix;
   return G.world.provinces[k ?? -1];
 }
 /** A move along a path botPathDirs found, whose steps may hold a gap: a gap reads no way, as `BOT_HEX_DIRS[undefined]`
@@ -196,7 +210,9 @@ export const BOT_DEFEND_ORDER = { action: 'defend', target: '', extra: '', desc:
 const theZonesOfAMap = new WeakMap<readonly unknown[], Map<number, readonly number[]>>();
 // The six-hex Defend zone about a province: the provinces the rule (inDefendZone, in
 // engine/units/defend-ride-outs-ambushes-and-reinforcements.ts) says a hero holding the post there watches over.
-export function botZoneOf(G: GameState, X: Province) {
+export function botZoneOf(input: TheInputAComputerRealmPlansFrom, X: Province) {
+  // the saved game, for the reads still to fix: its own (B-17ci)
+  const G = input.theSavedGameForTheReadsStillToFix;
   const provinces = G.world.provinces;
   const zones = theZonesOfAMap.get(provinces) ?? new Map<number, readonly number[]>();
   theZonesOfAMap.set(provinces, zones);
@@ -225,21 +241,36 @@ function theSkillOfTheRole(role: string): string | undefined {
 /** The roles a hero may hold, in the order the court is filled. */
 type ASpecialistsRole = 'slayer' | 'scout' | 'scholar' | 'spy' | 'thief' | 'mage';
 // SPECIALIST ASSIGNMENT — cached per turn. `excluded` = ids already claimed (companions).
+/** B-17cd (R-043): how many guarded lairs, not yet cleared, realm `pi`'s map shows on land it knows: those it
+ *  discovered and those its exploring revealed, as its view lists them (botKnownFeatures). The court wants a second
+ *  slayer once there are enough of them. Where no turn kept the world, those it discovered. */
+export function botTheLairsItsMapShows(input: TheInputAComputerRealmPlansFrom): number {
+  return theProvincesOf(input).reduce(
+    (n, x) =>
+      n +
+      (x && x.terrain !== 'sea' && botKnows(input, x.id)
+        ? botKnownFeatures(input, x).filter((f) => !f.cleared && !f.ritualSite && f.monster).length
+        : 0),
+    0,
+  );
+}
 export function botSpecialistRoles(
-  G: GameState,
-  pi: number,
+  input: TheInputAComputerRealmPlansFrom,
   excluded?: ReadonlySet<number> | null,
 ): TheBotsSpecialistRoles {
+  // the saved game, for the reads still to fix: intel's and strategy's (B-17cg), its own (B-17ci)
+  const G = input.theSavedGameForTheReadsStillToFix;
+  const pi = input.seat;
   const cache = botTurnCache(G);
   const spec = cache.spec ?? {};
   cache.spec = spec;
   const held = spec[pi];
   if (held) return held;
-  const roles = botRoles(G, pi);
-  const p = theRealmsOf(G)[pi];
+  const roles = botRoles(input);
+  const p = theRealmsOf(input)[pi];
   // Sept 2026 (Toby): the court's core is a general, a slayer and a scholar — and the KING may be any of the three.
   // He is a leader whenever his generalship ranks him one (botRoles); otherwise he takes slayer or scholar here.
-  const heroes = theCharactersOf(G).filter(
+  const heroes = theCharactersOf(input).filter(
     (c): c is Character =>
       !!c &&
       c.alive &&
@@ -250,24 +281,16 @@ export function botSpecialistRoles(
       !theUnitsWithGapsOf(c).length &&
       !excluded?.has(c.id),
   );
-  const land = botLandCount(G, pi),
+  const land = botLandCount(input),
     met = botHasMetPlayers(G, pi),
     war = botAtWar(G, pi),
     turn = G.turn || 0;
   // its own land from its view where the turn kept the world (B-17bp); its land type stays on the saved game (P1-23i)
-  const unmapped = theProvincesOf(G).filter(
+  const unmapped = theProvincesOf(input).filter(
     (x) => itHolds(G, pi, x) && x.terrain !== 'sea' && (Number(x.exploredBy?.[pi]) || 0) < 100,
   ).length;
-  const lairs = theProvincesOf(G).reduce(
-    (n, x) =>
-      n +
-      (x && x.terrain !== 'sea' && botKnows(G, pi, x.id)
-        ? theFeaturesWithGapsOf(x).filter((f) => f && !f.cleared && !f.ritualSite && f.monster && featDiscovered(f, pi))
-            .length
-        : 0),
-    0,
-  );
-  const titles = botTargetTitles(G, pi); // review II A6: a chased title buys a second specialist
+  const lairs = botTheLairsItsMapShows(input);
+  const titles = botTargetTitles(input); // review II A6: a chased title buys a second specialist
   // of the role whose work earns the title's deeds (its row's), as many more as the bots' weights of a title say
   const theMoreAChasedTitleWants = theWeightsOfThisKindARealmOfThisAlignmentReadsInTheSeatInPlay(
     'title',
@@ -404,7 +427,7 @@ export function botSpecialistRoles(
   }
   // 2026-09-26 (Toby): every hero also carries a SECONDARY specialist role (c._botRole2) — his next-best aptitude
   // — used whenever his primary role has no good action this year (botSpecialistOrders / the unarmed leader).
-  const allMine = theCharactersOf(G).filter(
+  const allMine = theCharactersOf(input).filter(
     (c): c is Character => !!c && c.alive && c.player === pi && !c._isHeir && !c.isKing,
   );
   for (const c of allMine) {
@@ -444,15 +467,17 @@ function theSecondRoleWritten(c: { _botRole2?: string | null | undefined }, role
 }
 // TRAINING RENDEZVOUS — walk to the capital (through any land; unarmed) and practise `skill`.
 export function botTrainOrders(
-  G: GameState,
-  pi: number,
+  input: TheInputAComputerRealmPlansFrom,
   c: Character,
   pre: readonly AnOrderAsThePassesReadIt[],
   skill: string,
   why: string,
 ) {
+  // the saved game, for the reads still to fix: strategy's (B-17cg), its own (B-17ci)
+  const G = input.theSavedGameForTheReadsStillToFix;
+  const pi = input.seat;
   const P = G.world.provinces[c.location];
-  const home = botHomeId(G, pi);
+  const home = botHomeId(input);
   const H = home != null ? G.world.provinces[home] : null;
   const mv: PhaseOrder[] = [];
   // 2026-09-26 (Toby): train WITH A MENTOR. The best realm character above the trainee's level in this skill who is
@@ -464,11 +489,11 @@ export function botTrainOrders(
   if (P) {
     const lvl = Number(theSkillsOf(c)[skill]) || 0;
     let best: { readonly m: Character; readonly d: number; readonly sc: number } | null = null;
-    for (const m of theCharactersOf(G)) {
+    for (const m of theCharactersOf(input)) {
       if (!(m && m.alive && m.player === pi && m.id !== c.id && !m._isHeir)) continue;
       const ml = Number(theSkillsOf(m)[skill]) || 0;
       if (ml <= lvl) continue;
-      const mo = theTurnsOrders(G)[m.id];
+      const mo = theTurnsOrders(input)[m.id];
       if (
         Array.isArray(mo) &&
         mo.some((x) => x && (x.action === THE_HERO_ORDERS.move.key || x.action === THE_HERO_ORDERS.encounter.key))
@@ -509,24 +534,32 @@ function doesARealmOfThisAlignmentAddToResearch(alignment: string | null | undef
 }
 /** The Sage level from which a realm's scholar researches, and below which he trains Sage: the bots' choice, by their
  *  weights (P1-19bb8), the lower for a realm whose alignment adds to a Research with each Sage level. */
-function theSageLevelFromWhichTheRealmsScholarResearches(G: GameState, pi: number): number {
+function theSageLevelFromWhichTheRealmsScholarResearches(input: TheInputAComputerRealmPlansFrom): number {
+  const pi = input.seat;
   const theWeights = theWeightsOfThisKindARealmOfThisAlignmentReadsInTheSeatInPlay(
     'alignmentAbility',
-    theRealmsOf(G)[pi]?.alignment,
+    theRealmsOf(input)[pi]?.alignment,
   );
-  return doesARealmOfThisAlignmentAddToResearch(theRealmsOf(G)[pi]?.alignment)
+  return doesARealmOfThisAlignmentAddToResearch(theRealmsOf(input)[pi]?.alignment)
     ? theWeights.theSageLevelFromWhichSuchARealmsScholarResearches
     : theWeights.theSageLevelFromWhichAnyOtherRealmsScholarResearches;
 }
 // SCHOLAR — Research at Sage 2+ (Neutral: 1+; every Sage level is 5%, 10% for Neutral), else train Sage.
-export function botScholarOrders(G: GameState, pi: number, c: Character, pre: readonly AnOrderAsThePassesReadIt[]) {
+export function botScholarOrders(
+  input: TheInputAComputerRealmPlansFrom,
+  c: Character,
+  pre: readonly AnOrderAsThePassesReadIt[],
+) {
+  // the saved game, for the reads still to fix: strategy's (B-17cg), its own (B-17ci)
+  const G = input.theSavedGameForTheReadsStillToFix;
+  const pi = input.seat;
   const sg = Number(theSkillsOf(c).sage) || 0;
-  const working = sg >= theSageLevelFromWhichTheRealmsScholarResearches(G, pi);
+  const working = sg >= theSageLevelFromWhichTheRealmsScholarResearches(input);
   if (!working) {
     // Sept 2026 (Toby): the scholar studies WITH THE KING (every king starts at Sage 1) — if the king's plan this
     // year keeps him in one province within a few hops, the scholar goes there; otherwise the capital.
-    const king = theCharactersOf(G).find((k) => k && k.alive && k.isKing && k.player === pi);
-    const ko = king && theTurnsOrders(G)[king.id];
+    const king = theCharactersOf(input).find((k) => k && k.alive && k.isKing && k.player === pi);
+    const ko = king && theTurnsOrders(input)[king.id];
     if (
       king &&
       king.location !== c.location &&
@@ -556,7 +589,7 @@ export function botScholarOrders(G: GameState, pi: number, c: Character, pre: re
         return out.slice(0, THE_ORDERS_A_HERO_GIVES_IN_A_SEASON);
       }
     }
-    return botTrainOrders(G, pi, c, pre, 'sage', 'scholar');
+    return botTrainOrders(input, c, pre, 'sage', 'scholar');
   }
   const research = { action: 'research', target: '', extra: '', desc: 'Research' };
   const pr = { action: 'practice', target: 'sage', extra: '', desc: 'Practice Sage (scholar)' };
@@ -576,24 +609,30 @@ export function botScholarOrders(G: GameState, pi: number, c: Character, pre: re
   return out;
 }
 // the same answer as plain true or false, so that a "no" leaves the province's type as it was (B-17bp)
-function whetherItsViewShowsTheProvinceAsItsOwn(G: GameState, pi: number, X: Province): boolean {
+function whetherItsViewShowsTheProvinceAsItsOwn(input: TheInputAComputerRealmPlansFrom, X: Province): boolean {
+  // the saved game, for the reads still to fix: its own (B-17ci)
+  const G = input.theSavedGameForTheReadsStillToFix;
+  const pi = input.seat;
   return itHolds(G, pi, X);
 }
 // SCOUT — the nearest known land province (ours, or unowned) still short of fully mapped; walk there
 // and Explore for the rest of the year. Wild (Creature/Monster) ground is where lairs lie: +bonus.
-export function botScoutTarget(G: GameState, pi: number, c: Character, maxD: number) {
+export function botScoutTarget(input: TheInputAComputerRealmPlansFrom, c: Character, maxD: number) {
+  // the saved game, for the reads still to fix: intel's and strategy's (B-17cg), its own (B-17ci)
+  const G = input.theSavedGameForTheReadsStillToFix;
+  const pi = input.seat;
   const from = G.world.provinces[c.location];
   if (!from) return null;
   let best: { readonly X: Province; readonly d: number; readonly sc: number } | null = null;
   // land or sea as the realm's own map gives it (R-043): a province flooded since the realm last saw it is still land
   const theMap = botMapAsKnown(G, pi);
-  for (const X of theProvincesOf(G)) {
+  for (const X of theProvincesOf(input)) {
     if (!X) continue;
     // its own land from its view where the turn kept the world (B-17bp), here and in the score below
-    const itsOwn = whetherItsViewShowsTheProvinceAsItsOwn(G, pi, X);
+    const itsOwn = whetherItsViewShowsTheProvinceAsItsOwn(input, X);
     if (!itsOwn) {
-      if (!botKnows(G, pi, X.id)) continue;
-      const bo = botBelievedOwner(G, pi, X);
+      if (!botKnows(input, X.id)) continue;
+      const bo = botBelievedOwner(input, X);
       if (bo != null) continue;
     }
     if (theMap[X.id]?.terrain === 'sea') continue;
@@ -612,10 +651,17 @@ export function botScoutTarget(G: GameState, pi: number, c: Character, maxD: num
   }
   return best;
 }
-export function botScoutOrders(G: GameState, pi: number, c: Character, pre: readonly AnOrderAsThePassesReadIt[]) {
+export function botScoutOrders(
+  input: TheInputAComputerRealmPlansFrom,
+  c: Character,
+  pre: readonly AnOrderAsThePassesReadIt[],
+) {
+  // the saved game, for the reads still to fix: strategy's (B-17cg), its own (B-17ci)
+  const G = input.theSavedGameForTheReadsStillToFix;
+  const pi = input.seat;
   const P = G.world.provinces[c.location];
   const theProvincesAway = THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.specialistsWork.theProvincesAwayAScoutGoes;
-  const t = botScoutTarget(G, pi, c, theProvincesAway);
+  const t = botScoutTarget(input, c, theProvincesAway);
   if (!t) return null;
   const path = t.d > 0 ? (botPathDirs(G, pi, P, t.X.id, theProvincesAway, true) ?? []) : [];
   if (t.d > 0 && path.length !== t.d) return null;
@@ -628,7 +674,14 @@ export function botScoutOrders(G: GameState, pi: number, c: Character, pre: read
 // ROAM (2026-09-26, Toby item 5) — a hero sent out to FIND wandering heroes: the nearest known land
 // province (not an enemy's) that none of the realm's characters has ever stood in, up to a few hops
 // through any land; explore on arrival so the walk maps ground too. Falls back to the scout target.
-export function botRoamOrders(G: GameState, pi: number, c: Character, pre: readonly AnOrderAsThePassesReadIt[]) {
+export function botRoamOrders(
+  input: TheInputAComputerRealmPlansFrom,
+  c: Character,
+  pre: readonly AnOrderAsThePassesReadIt[],
+) {
+  // the saved game, for the reads still to fix: intel's (B-17cg), its own (B-17ci)
+  const G = input.theSavedGameForTheReadsStillToFix;
+  const pi = input.seat;
   const P = G.world.provinces[c.location];
   if (!P) return null;
   const theWork = THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.specialistsWork;
@@ -638,23 +691,23 @@ export function botRoamOrders(G: GameState, pi: number, c: Character, pre: reado
   const theFeaturesItKnowsOf = (X: Province) =>
     view ? (view.provinces[X.id]?.features ?? []).length : theFeaturesWithGapsOf(X).length;
   let best: { readonly X: Province; readonly d: number; readonly sc: number } | null = null;
-  for (const X of theProvincesOf(G)) {
-    if (!X || X.terrain === 'sea' || X.id === P.id || !botKnows(G, pi, X.id)) continue;
-    const bo = botBelievedOwner(G, pi, X);
+  for (const X of theProvincesOf(input)) {
+    if (!X || X.terrain === 'sea' || X.id === P.id || !botKnows(input, X.id)) continue;
+    const bo = botBelievedOwner(input, X);
     if (bo != null && bo !== pi && botRelationRaw(G, pi, bo) !== THE_STATES_TWO_REALMS_STAND_IN.allied) continue;
     if ((asItsGuardReadsIt(X.visitedBy) ?? []).includes(pi)) continue;
-    const d = botPathLenAny(G, pi, P, X.id, theWork.theProvincesAwayARoamingHeroLooksForNewGround);
+    const d = botPathLenAny(input, P, X.id, theWork.theProvincesAwayARoamingHeroLooksForNewGround);
     if (d == null) continue;
     const sc =
-      botTheWealthItKnowsOf(G, pi, X) -
+      botTheWealthItKnowsOf(input, X) -
       d * theWork.whatEachStepAwayTakesOffARoamsTarget +
       (theFeaturesItKnowsOf(X) ? 1 : 0);
     if (!best || sc > best.sc) best = { X, d, sc };
   }
-  if (!best) return botScoutOrders(G, pi, c, pre);
-  const path = botPathAny(G, pi, P, best.X.id, theWork.theProvincesAwayARoamingHeroLooksForNewGround) ?? [];
+  if (!best) return botScoutOrders(input, c, pre);
+  const path = botPathAny(input, P, best.X.id, theWork.theProvincesAwayARoamingHeroLooksForNewGround) ?? [];
   if (path.length !== best.d || pre.length + path.length >= THE_ORDERS_A_HERO_GIVES_IN_A_SEASON)
-    return botScoutOrders(G, pi, c, pre);
+    return botScoutOrders(input, c, pre);
   const to = best.X;
   const out = [...pre, ...path.map((d) => botMoveOrder(d, 'Roam to ' + to.name + ' (seek heroes)'))];
   while (out.length < THE_ORDERS_A_HERO_GIVES_IN_A_SEASON)
@@ -665,12 +718,14 @@ export function botRoamOrders(G: GameState, pi: number, c: Character, pre: reado
 // INVISIBILITY FIRST (2026-09-26, idea 3): an Illusory 1+ character who will end a walk on ground that is not
 // ours casts Invisibility before setting out — twice as hard to hit, +30% to flee, +15% to steal.
 export function botCloakPre(
-  G: GameState,
-  pi: number,
+  input: TheInputAComputerRealmPlansFrom,
   c: Character,
   pre: readonly AnOrderAsThePassesReadIt[],
   destProv: Province | null | undefined,
 ) {
+  // the saved game, for the reads still to fix: its own (B-17ci)
+  const G = input.theSavedGameForTheReadsStillToFix;
+  const pi = input.seat;
   if ((Number(theSkillsOf(c).illusory) || 0) < 1 || pre.length >= THE_ORDERS_A_HERO_GIVES_IN_A_SEASON - 1) return pre;
   if (pre.some((o) => o?.action === THE_HERO_ORDERS.cast_spell.key && o.target === theNameOfTheSpell('invisibility')))
     return pre;
@@ -680,20 +735,27 @@ export function botCloakPre(
     { action: 'cast_spell', target: theNameOfTheSpell('invisibility'), extra: '', desc: 'Cast Invisibility' },
   ];
 }
-export function botSpyOrders(G: GameState, pi: number, c: Character, pre: readonly AnOrderAsThePassesReadIt[]) {
+export function botSpyOrders(
+  input: TheInputAComputerRealmPlansFrom,
+  c: Character,
+  pre: readonly AnOrderAsThePassesReadIt[],
+) {
+  // the saved game, for the reads still to fix: intel's (B-17cg), its own (B-17ci)
+  const G = input.theSavedGameForTheReadsStillToFix;
+  const pi = input.seat;
   const P = G.world.provinces[c.location];
   const theWork = THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.specialistsWork;
   // Sept 2026 (Toby): learn a rival's skills before anyone decides to fight him — a character standing here whose
   // skills our spies have not reported (generals and kings first) is spied on this phase.
   {
-    const mark = botVisibleCharsIn(G, pi, P)
+    const mark = botVisibleCharsIn(input, pi, P)
       .filter(
         (e) =>
           e.alive &&
           e.player != null &&
           e.player !== pi &&
           botRelationRaw(G, pi, e.player) !== THE_STATES_TWO_REALMS_STAND_IN.allied &&
-          botSkillsUnknown(G, pi, e),
+          botSkillsUnknown(input, e),
       )
       .sort(
         (a, b) =>
@@ -717,17 +779,17 @@ export function botSpyOrders(G: GameState, pi: number, c: Character, pre: readon
   // unreported: walk to where he was last seen and spy on him there (he may have moved; the order then fails
   // harmlessly and the spy reports the province instead).
   {
-    const I = botEnemyIntel(G, pi);
+    const I = botEnemyIntel(input);
     let best: { readonly e: Character; readonly X: Province; readonly d: number; readonly sc: number } | null = null;
     for (const [k, r] of Object.entries(I.generals)) {
       if ((G.turn || 0) - r.turn > theWork.theTurnsAGeneralMayBeShadowedAfterHisLastPlacing) continue;
-      const e = theCharactersOf(G).find((x) => x?.id === +k);
-      if (!e || theRealmHasWordThatTheHeroFell(G, pi, e.id) || !botSkillsUnknown(G, pi, e)) continue; // dead as its realm knows (R-043)
+      const e = theCharactersOf(input).find((x) => x?.id === +k);
+      if (!e || theRealmHasWordThatTheHeroFell(input, e.id) || !botSkillsUnknown(input, e)) continue; // dead as its realm knows (R-043)
       if (botRelationRaw(G, pi, r.player) === THE_STATES_TWO_REALMS_STAND_IN.allied) continue;
       if (r.provId === c.location) continue;
-      const X = theProvinceAt(G, r.provId);
+      const X = theProvinceAt(input, r.provId);
       if (!X) continue;
-      const d = botPathLenAny(G, pi, P, X.id, theWork.theProvincesAwayASpyShadowsAGeneral);
+      const d = botPathLenAny(input, P, X.id, theWork.theProvincesAwayASpyShadowsAGeneral);
       if (d == null || d + pre.length > THE_ORDERS_A_HERO_GIVES_IN_A_SEASON - 2) continue;
       const sc =
         r.units * theWork.theWorthOfEachUnitAGeneralToShadowLeads +
@@ -739,7 +801,7 @@ export function botSpyOrders(G: GameState, pi: number, c: Character, pre: readon
       if (!best || sc > best.sc) best = { e, X, d, sc };
     }
     if (best) {
-      const path = botPathAny(G, pi, P, best.X.id, theWork.theProvincesAwayASpyShadowsAGeneral) ?? [];
+      const path = botPathAny(input, P, best.X.id, theWork.theProvincesAwayASpyShadowsAGeneral) ?? [];
       if (path.length === best.d) {
         const shadowed = best.e;
         const out = [
@@ -755,18 +817,18 @@ export function botSpyOrders(G: GameState, pi: number, c: Character, pre: readon
       }
     }
   }
-  const t = botSpyTarget(G, pi, c, theWork.theProvincesAwayASpyLooksForANewTarget);
+  const t = botSpyTarget(input, c, theWork.theProvincesAwayASpyLooksForANewTarget);
   if (!t) return null;
-  const path = t.d > 0 ? (botPathAny(G, pi, P, t.X.id, theWork.theProvincesAwayASpyLooksForANewTarget) ?? []) : [];
+  const path = t.d > 0 ? (botPathAny(input, P, t.X.id, theWork.theProvincesAwayASpyLooksForANewTarget) ?? []) : [];
   if (t.d > 0 && path.length !== t.d) return null;
   if (pre.length + path.length >= THE_ORDERS_A_HERO_GIVES_IN_A_SEASON) return null;
-  const p = theRealmsOf(G)[pi];
+  const p = theRealmsOf(input)[pi];
   if (p) {
     const memo = p._botSpyMemo ?? {};
     p._botSpyMemo = memo;
     memo[t.X.id] = G.turn;
   }
-  pre = botCloakPre(G, pi, c, pre, t.X);
+  pre = botCloakPre(input, c, pre, t.X);
   if (pre.length + path.length >= THE_ORDERS_A_HERO_GIVES_IN_A_SEASON)
     pre = pre.filter((o) => !(o?.target === theNameOfTheSpell('invisibility')));
   const out = [...pre, ...path.map((d) => botMoveOrder(d, 'Slip into ' + t.X.name))];
@@ -801,7 +863,10 @@ type AThiefsTarget =
       readonly sc: number;
       readonly X: Province;
     };
-export function botStealTarget(G: GameState, pi: number, c: Character, maxD: number) {
+export function botStealTarget(input: TheInputAComputerRealmPlansFrom, c: Character, maxD: number) {
+  // the saved game, for the reads still to fix: intel's (B-17cg), its own (B-17ci)
+  const G = input.theSavedGameForTheReadsStillToFix;
+  const pi = input.seat;
   const from = G.world.provinces[c.location];
   if (!from) return null;
   const theTheft = THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.specialistsTheft;
@@ -813,15 +878,15 @@ export function botStealTarget(G: GameState, pi: number, c: Character, maxD: num
     j !== pi &&
     botRelationRaw(G, pi, j) !== THE_STATES_TWO_REALMS_STAND_IN.allied &&
     (botRelationRaw(G, pi, j) === THE_STATES_TWO_REALMS_STAND_IN.atWar ||
-      botAlignFriendlyAsItsCardShows(G, pi, j) === false);
+      botAlignFriendlyAsItsCardShows(input, j) === false);
   // B-17ca (R-043): a rival's things only as its spies' record of him names them, as the report does; where no turn kept
   // the world, as before
   const view = theViewAComputerRealmPlansFrom(G, pi);
   const theThingsItKnowsHeCarries = (e: Character) =>
     (view ? theItemsTheBotsKnowARivalsHeroCarries(G, pi, e) : theItemsWithGapsOf(e)).length;
-  for (const e of theCharactersOf(G)) {
-    if (!(e && e.alive && e.player != null && hostile(e.player) && botSeesChar(G, pi, e))) continue;
-    const d = e.location === from.id ? 0 : botPathLenAny(G, pi, from, e.location, maxD);
+  for (const e of theCharactersOf(input)) {
+    if (!(e && e.alive && e.player != null && hostile(e.player) && botSeesChar(input, pi, e))) continue;
+    const d = e.location === from.id ? 0 : botPathLenAny(input, from, e.location, maxD);
     if (d == null) continue;
     const sc =
       (e.isKing ? theTheft.theWorthOfARivalKingAsAThievesMark : theTheft.theWorthOfARivalHeroAsAThievesMark) +
@@ -829,17 +894,18 @@ export function botStealTarget(G: GameState, pi: number, c: Character, maxD: num
       (theUnitsWithGapsOf(e).length ? theTheft.whatALeadingMarkTakesOffAThievesTarget : 0) -
       d * theTheft.whatEachStepAwayTakesOffAThievesTarget +
       // a rival's capital as its map shows the crown (B-17cb, R-043): seen now, else as last seen
-      (botTheMapShowsTheCapitalOf(G, pi, e.player, e.location) ? theTheft.theWorthOfARivalCapitalAsAThievesMark : 0); // idea 7: a rival crown's capital is where the purses are
+      (botTheMapShowsTheCapitalOf(input, e.player, e.location) ? theTheft.theWorthOfARivalCapitalAsAThievesMark : 0); // idea 7: a rival crown's capital is where the purses are
     if (!best || sc > best.sc) best = { kind: 'char', e, provId: e.location, d, sc };
   }
-  for (const X of theProvincesOf(G)) {
-    if (!X || X.terrain === 'sea' || !botSees(G, pi, X.id)) continue;
-    // in sight, so the view would agree: the holder and garrison are not moved yet (B-17cb's pass over other realms' land)
-    if (!hostile(X.owner) || !(asItsGuardReadsIt(X.garrisonArmies) ?? []).length) continue;
-    const d = X.id === from.id ? 0 : botPathLenAny(G, pi, from, X.id, maxD);
+  for (const X of theProvincesOf(input)) {
+    if (!X || X.terrain === 'sea' || !botSees(input, pi, X.id)) continue;
+    // in sight: its holder as its map shows it, and its garrison as its view lists the companies (B-17cb, R-043)
+    const garrisoned = botTheCompaniesGarrisonedAsItsViewListsThem(input, X);
+    if (!hostile(botTheHolderAsItsMapShows(input, X)) || !garrisoned) continue;
+    const d = X.id === from.id ? 0 : botPathLenAny(input, from, X.id, maxD);
     if (d == null) continue;
     const sc =
-      Math.min(theTheft.theMostGarrisonsThatAddToAThievesTarget, (asItsGuardReadsIt(X.garrisonArmies) ?? []).length) -
+      Math.min(theTheft.theMostGarrisonsThatAddToAThievesTarget, garrisoned) -
       d * theTheft.whatEachStepAwayTakesOffAThievesTarget;
     if (!best || sc > best.sc) best = { kind: 'garrison', provId: X.id, d, sc, X };
   }
@@ -850,20 +916,31 @@ export function botStealTarget(G: GameState, pi: number, c: Character, maxD: num
  *  written last in the turn, and no step from it to the bots' plan moves a realm's gold, so the treasury now is the one
  *  the board gave. `theHolder` is the Vaultkeeper's holder's seat, worked out once by the caller (null for none). */
 function aRivalsTreasuryAsTheVaultkeepersHolderIsToldIt(
-  G: GameState,
-  pi: number,
+  input: TheInputAComputerRealmPlansFrom,
   rival: number,
   theHolder: number | null,
 ): number {
+  // the saved game, for the reads still to fix: its own (B-17ci)
+  const G = input.theSavedGameForTheReadsStillToFix;
+  const pi = input.seat;
   if (theHolder !== pi || !(G.players[pi]?._encountered ?? []).includes(rival)) return 0;
   return Number(G.players[rival]?.gold) || 0;
 }
 /** The seat of the Vaultkeeper's holder, while the titles are public (as the board reads it); else none. */
-function theVaultkeepersHolderWhileTheTitlesArePublic(G: GameState): number | null {
+function theVaultkeepersHolderWhileTheTitlesArePublic(input: TheInputAComputerRealmPlansFrom): number | null {
+  // the saved game, for the reads still to fix: its own (B-17ci)
+  const G = input.theSavedGameForTheReadsStillToFix;
   if (!((G.turn || 1) >= TITLES_PUBLIC_FROM_TURN || !!G.gameOver)) return null;
   return computeStandings(G).titles[THE_TITLE_WHOSE_BOARD_TELLS_ITS_HOLDER_EACH_RIVALS_TREASURY]?.playerIndex ?? null;
 }
-export function botThiefOrders(G: GameState, pi: number, c: Character, pre: readonly AnOrderAsThePassesReadIt[]) {
+export function botThiefOrders(
+  input: TheInputAComputerRealmPlansFrom,
+  c: Character,
+  pre: readonly AnOrderAsThePassesReadIt[],
+) {
+  // the saved game, for the reads still to fix: intel's and strategy's (B-17cg), its own (B-17ci)
+  const G = input.theSavedGameForTheReadsStillToFix;
+  const pi = input.seat;
   const P = G.world.provinces[c.location];
   const theTheft = THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.specialistsTheft;
   // 2026-09-26 (idea 7): GRAND HEIST — a master Thief at war walks (cloaked) into the best enemy capital or Rich
@@ -877,24 +954,24 @@ export function botThiefOrders(G: GameState, pi: number, c: Character, pre: read
     let best: { readonly X: Province; readonly d: number; readonly sc: number } | null = null;
     // the rivals' treasuries only as the Vaultkeeper's board tells them (R-043): a realm that doesn't hold it knows none
     const theVaultkeeper = (G.players[pi]?._encountered ?? []).length
-      ? theVaultkeepersHolderWhileTheTitlesArePublic(G)
+      ? theVaultkeepersHolderWhileTheTitlesArePublic(input)
       : null;
-    for (const X of theProvincesOf(G)) {
-      if (!X || X.terrain === 'sea' || !botKnows(G, pi, X.id)) continue;
-      const bo = botBelievedOwner(G, pi, X);
+    for (const X of theProvincesOf(input)) {
+      if (!X || X.terrain === 'sea' || !botKnows(input, X.id)) continue;
+      const bo = botBelievedOwner(input, X);
       if (bo == null || bo === pi || botRelationRaw(G, pi, bo) !== THE_STATES_TWO_REALMS_STAND_IN.atWar) continue;
-      const home = botTheMapShowsTheCapitalOf(G, pi, bo, X.id); // a rival's capital as its map shows the crown (B-17cb)
-      const b = botBelief(G, pi, X);
+      const home = botTheMapShowsTheCapitalOf(input, bo, X.id); // a rival's capital as its map shows the crown (B-17cb)
+      const b = botBelief(input, pi, X);
       if (!home && (Number(b?.tax) || 0) < GRAND_HEIST_RICH_TAX) continue;
       const d =
-        X.id === P.id ? 0 : botPathLenAny(G, pi, P, X.id, theTheft.theProvincesAwayAThiefLooksForAVaultToBreakInto);
+        X.id === P.id ? 0 : botPathLenAny(input, P, X.id, theTheft.theProvincesAwayAThiefLooksForAVaultToBreakInto);
       if (d == null) continue;
       const guarded =
-        (asItsGuardReadsIt(X.garrisonArmies) ?? []).length > 0 && botSees(G, pi, X.id)
+        (asItsGuardReadsIt(X.garrisonArmies) ?? []).length > 0 && botSees(input, pi, X.id)
           ? theTheft.whatAGuardedVaultTakesOffAThievesTarget
           : 0;
       const sc =
-        aRivalsTreasuryAsTheVaultkeepersHolderIsToldIt(G, pi, bo, theVaultkeeper) /
+        aRivalsTreasuryAsTheVaultkeepersHolderIsToldIt(input, bo, theVaultkeeper) /
           theTheft.theGoldThatMakesAPointOfAVaultsWorthToAThief +
         (home ? theTheft.theWorthOfARivalCapitalAsAVaultToAThief : 0) -
         guarded -
@@ -905,9 +982,9 @@ export function botThiefOrders(G: GameState, pi: number, c: Character, pre: read
       const vaults = best.X;
       const path =
         best.d > 0
-          ? (botPathAny(G, pi, P, best.X.id, theTheft.theProvincesAwayAThiefLooksForAVaultToBreakInto) ?? [])
+          ? (botPathAny(input, P, best.X.id, theTheft.theProvincesAwayAThiefLooksForAVaultToBreakInto) ?? [])
           : [];
-      let pre2 = botCloakPre(G, pi, c, pre, best.X);
+      let pre2 = botCloakPre(input, c, pre, best.X);
       if (pre2.length + path.length >= THE_ORDERS_A_HERO_GIVES_IN_A_SEASON) pre2 = pre;
       if (path.length === best.d && pre2.length + path.length < THE_ORDERS_A_HERO_GIVES_IN_A_SEASON) {
         const out = [
@@ -928,7 +1005,7 @@ export function botThiefOrders(G: GameState, pi: number, c: Character, pre: read
     const th = Math.min(5, Number(theSkillsOf(c).thief) || 0);
     if (th >= theTheft.theThiefSkillFromWhichAThiefRobsAGuardiansHoard) {
       const PEN: Readonly<Partial<Record<string, number>>> = { ...STEAL_TIER_PEN };
-      const lair = botLairCandidates(G, pi, c, theTheft.theProvincesAwayAThiefLooksForAHoardToRob)
+      const lair = botLairCandidates(input, c, theTheft.theProvincesAwayAThiefLooksForAHoardToRob)
         .filter(
           (k) =>
             k.f.monster &&
@@ -969,13 +1046,13 @@ export function botThiefOrders(G: GameState, pi: number, c: Character, pre: read
       }
     }
   }
-  const t = botStealTarget(G, pi, c, theTheft.theProvincesAwayAThiefLooksForAMarkToRob);
+  const t = botStealTarget(input, c, theTheft.theProvincesAwayAThiefLooksForAMarkToRob);
   if (!t) return null;
-  const path = t.d > 0 ? (botPathAny(G, pi, P, t.provId, theTheft.theProvincesAwayAThiefLooksForAMarkToRob) ?? []) : [];
+  const path = t.d > 0 ? (botPathAny(input, P, t.provId, theTheft.theProvincesAwayAThiefLooksForAMarkToRob) ?? []) : [];
   if (t.d > 0 && path.length !== t.d) return null;
   if (pre.length + path.length >= THE_ORDERS_A_HERO_GIVES_IN_A_SEASON) return null;
   const X = G.world.provinces[t.provId];
-  pre = botCloakPre(G, pi, c, pre, X);
+  pre = botCloakPre(input, c, pre, X);
   if (pre.length + path.length >= THE_ORDERS_A_HERO_GIVES_IN_A_SEASON)
     pre = pre.filter((o) => !(o?.target === theNameOfTheSpell('invisibility')));
   const steal =
@@ -996,17 +1073,20 @@ export function botThiefOrders(G: GameState, pi: number, c: Character, pre: read
 }
 // LAIR TRAVEL — a beatable, discovered, uncleared lair in ground that is ours, unowned or an ally's,
 // within reach of an unarmed fighter, and one he has a good enough rumour of his odds for (botBeatableLairIn).
-export function botLairTarget(G: GameState, pi: number, c: Character, maxD: number) {
+export function botLairTarget(input: TheInputAComputerRealmPlansFrom, c: Character, maxD: number) {
+  // the saved game, for the reads still to fix: intel's and strategy's (B-17cg), its own (B-17ci)
+  const G = input.theSavedGameForTheReadsStillToFix;
+  const pi = input.seat;
   const from = G.world.provinces[c.location];
   if (!from) return null;
   const theUnarmed = THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.specialistsUnarmedFighters;
   let best: { readonly X: Province; readonly li: number; readonly d: number; readonly sc: number } | null = null;
   const POWER_RANK: Readonly<Partial<Record<string, number>>> = { ...GUARDIAN_POWER_RANK };
-  for (const X of theProvincesOf(G)) {
-    if (!X || X.terrain === 'sea' || !botKnows(G, pi, X.id)) continue;
-    const bo = botBelievedOwner(G, pi, X);
+  for (const X of theProvincesOf(input)) {
+    if (!X || X.terrain === 'sea' || !botKnows(input, X.id)) continue;
+    const bo = botBelievedOwner(input, X);
     if (bo != null && bo !== pi && botRelationRaw(G, pi, bo) !== THE_STATES_TWO_REALMS_STAND_IN.allied) continue;
-    const li = botBeatableLairIn(G, c, X);
+    const li = botBeatableLairIn(input, c, X);
     if (li < 0) continue;
     const d = X.id === from.id ? 0 : botPathLen(G, pi, from, X.id, true);
     if (d == null || d > maxD) continue;
@@ -1027,31 +1107,33 @@ function theLairAt(X: Province, li: number): ProvinceFeature {
 // ROLE WORK — the orders a role does when it has real work this year, or null (2026-09-26, Toby: primary role,
 // then the SECONDARY role, then the primary's training — nobody trains while another craft has work to do).
 export function botRoleWork(
-  G: GameState,
-  pi: number,
+  input: TheInputAComputerRealmPlansFrom,
   c: Character,
   pre: readonly AnOrderAsThePassesReadIt[],
   role: string | null | undefined,
   L: ABotRealmsLedger | null | undefined,
 ) {
+  // the saved game, for the reads still to fix: intel's and strategy's (B-17cg), its own (B-17ci)
+  const G = input.theSavedGameForTheReadsStillToFix;
+  const pi = input.seat;
   const theRoles = THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.specialistsRoleWork;
   switch (role) {
     case 'slayer': {
-      const lp = botLairPlan(G, pi, c, pre, L);
+      const lp = botLairPlan(input, c, pre, L);
       if (lp) return lp;
       if (
         (Number(theSkillsOf(c).melee) || 0) >= theRoles.theMeleeFromWhichASlayerWithNoLairsToGrowIntoScouts &&
-        !botSlayerHasLairsToGrowInto(G, pi, c)
+        !botSlayerHasLairsToGrowInto(input, c)
       ) {
-        const so = botScoutOrders(G, pi, c, pre);
+        const so = botScoutOrders(input, c, pre);
         if (so) return so;
       }
       return null;
     }
     case 'scholar': {
       const sg = Number(theSkillsOf(c).sage) || 0;
-      if (!(sg >= theSageLevelFromWhichTheRealmsScholarResearches(G, pi))) return null;
-      return botScholarOrders(G, pi, c, pre);
+      if (!(sg >= theSageLevelFromWhichTheRealmsScholarResearches(input))) return null;
+      return botScholarOrders(input, c, pre);
     }
     case 'scout': {
       if (
@@ -1061,7 +1143,7 @@ export function botRoleWork(
         const P = G.world.provinces[c.location];
         const cand = [P];
         for (let i = 0; i < 6; i++) {
-          const N = theNeighbourOfAPlaceHeMayNotStand(G, P, i);
+          const N = theNeighbourOfAPlaceHeMayNotStand(input, P, i);
           if (N) cand.push(N);
         }
         const X = cand
@@ -1070,26 +1152,26 @@ export function botRoleWork(
               N &&
               N.terrain !== 'sea' &&
               (Number(N.exploredBy?.[pi]) || 0) < 100 &&
-              // its own land from its view (B-17bp); land no realm holds, beside him and in sight, not moved yet (B-17cb's pass)
-              (N.owner == null || itHolds(G, pi, N)),
+              // its own land from its view (B-17bp); land no realm holds as its map shows it (B-17cb)
+              (botTheHolderAsItsMapShows(input, N) === null || itHolds(G, pi, N)),
           )
           .sort((a, b) => (Number(a?.exploredBy?.[pi]) || 0) - (Number(b?.exploredBy?.[pi]) || 0))[0];
         if (X) {
-          const so = botScoutOrders(G, pi, c, [
+          const so = botScoutOrders(input, c, [
             ...pre,
             { action: 'chart_unknown', target: String(X.id), extra: '', desc: 'Chart the Unknown — ' + X.name },
           ]);
           if (so) return so;
         }
       } // review II A8
-      return botScoutOrders(G, pi, c, pre);
+      return botScoutOrders(input, c, pre);
     }
     case 'spy': {
       const lvl = Number(theSkillsOf(c).spy) || 0;
       if (lvl < theRoles.theSpySkillFromWhichASpyHasWork) return null;
       if (lvl >= theRoles.theSpySkillFromWhichASpyAssassinates) {
         const P = G.world.provinces[c.location];
-        const mark = botVisibleCharsIn(G, pi, P)
+        const mark = botVisibleCharsIn(input, pi, P)
           .filter(
             (e) =>
               e.alive &&
@@ -1110,15 +1192,15 @@ export function botRoleWork(
       }
       if (lvl >= theRoles.theSpySkillFromWhichASpyAtWarSabotages && botAtWar(G, pi)) {
         let best: { readonly X: Province; readonly v: number } | null = null;
-        for (const X of theProvincesOf(G)) {
-          if (!X || X.terrain === 'sea' || !botKnows(G, pi, X.id)) continue;
-          const bo = botBelievedOwner(G, pi, X);
+        for (const X of theProvincesOf(input)) {
+          if (!X || X.terrain === 'sea' || !botKnows(input, X.id)) continue;
+          const bo = botBelievedOwner(input, X);
           if (bo == null || bo === pi || botRelationRaw(G, pi, bo) !== THE_STATES_TWO_REALMS_STAND_IN.atWar) continue;
-          const b = botBelief(G, pi, X);
+          const b = botBelief(input, pi, X);
           const v =
             (Number(b?.tax) || 0) +
             // a rival's capital as its map shows the crown, seen now or as last seen (B-17cb)
-            (botTheMapShowsTheCapitalOf(G, pi, bo, X.id) ? theRoles.theWorthOfARivalCapitalToSabotage : 0);
+            (botTheMapShowsTheCapitalOf(input, bo, X.id) ? theRoles.theWorthOfARivalCapitalToSabotage : 0);
           if (!best || v > best.v) best = { X, v };
         }
         if (best) {
@@ -1131,28 +1213,37 @@ export function botRoleWork(
           return out;
         }
       }
-      return botSpyOrders(G, pi, c, pre);
+      return botSpyOrders(input, c, pre);
     }
     case 'thief': {
       const lvl = Number(theSkillsOf(c).thief) || 0;
       if (lvl < theRoles.theThiefSkillFromWhichAThiefHasWork) return null;
-      return botThiefOrders(G, pi, c, pre);
+      return botThiefOrders(input, c, pre);
     }
     case 'mage':
-      return botMageOrders(G, pi, c, pre);
+      return botMageOrders(input, c, pre);
   }
   return null;
 }
 /** The neighbour in a direction of a province a hero may not stand in (a hero off the map): for none, the
  *  TypeError botNeighbourProv's read of its row threw. */
-function theNeighbourOfAPlaceHeMayNotStand(G: GameState, P: Province | undefined, i: number) {
+function theNeighbourOfAPlaceHeMayNotStand(input: TheInputAComputerRealmPlansFrom, P: Province | undefined, i: number) {
+  // the saved game, for the reads still to fix: intel's (B-17cg)
+  const G = input.theSavedGameForTheReadsStillToFix;
   if (P === undefined) throw new TypeError("Cannot read properties of undefined (reading 'row')");
   return botNeighbourProv(G, P, i);
 }
 // MAGE WORK: every cast worth making from where he stands (up to three, both schools, offence first — the plan
 // already refuses spells the situation cannot use), then practice the weaker school; with nothing to cast, walk
 // to the nearest general leading a host (a few hops through any land) to be his caster next year; else null (train).
-export function botMageOrders(G: GameState, pi: number, c: Character, pre: readonly AnOrderAsThePassesReadIt[]) {
+export function botMageOrders(
+  input: TheInputAComputerRealmPlansFrom,
+  c: Character,
+  pre: readonly AnOrderAsThePassesReadIt[],
+) {
+  // the saved game, for the reads still to fix: intel's and strategy's (B-17cg), its own (B-17ci)
+  const G = input.theSavedGameForTheReadsStillToFix;
+  const pi = input.seat;
   const P = G.world.provinces[c.location];
   if (!P) return null;
   const [s1, s2] = botMageSchools(c);
@@ -1167,12 +1258,12 @@ export function botMageOrders(G: GameState, pi: number, c: Character, pre: reado
   };
   // idea 6: CHARM a seen wanderer in reach instead of paying his wage (court under the cap)
   if ((Number(sk.psychic) || 0) >= 1) {
-    const heroesNow = theCharactersOf(G).filter(
+    const heroesNow = theCharactersOf(input).filter(
       (x) => x && x.alive && x.player === pi && !x.isKing && !x._isHeir,
     ).length;
     let bestW: { readonly h: Character; readonly d: number } | null = null;
-    if (heroesNow < botHeroCap(G, pi))
-      for (const h of theCharactersOf(G)) {
+    if (heroesNow < botHeroCap(input))
+      for (const h of theCharactersOf(input)) {
         if (!(
           h &&
           h.alive &&
@@ -1181,20 +1272,20 @@ export function botMageOrders(G: GameState, pi: number, c: Character, pre: reado
           !h._justDefeated &&
           !h.isKing &&
           !theUnitsWithGapsOf(h).length &&
-          botSeesChar(G, pi, h)
+          botSeesChar(input, pi, h)
         ))
           continue;
         const d =
           h.location === c.location
             ? 0
-            : botPathLenAny(G, pi, P, h.location, theMage.theProvincesAwayAMageLooksForAWandererToCharm);
+            : botPathLenAny(input, P, h.location, theMage.theProvincesAwayAMageLooksForAWandererToCharm);
         if (d == null) continue;
         if (!bestW || d < bestW.d) bestW = { h, d };
       }
     if (bestW && pre.length + bestW.d < THE_ORDERS_A_HERO_GIVES_IN_A_SEASON) {
       const path =
         bestW.d > 0
-          ? (botPathAny(G, pi, P, bestW.h.location, theMage.theProvincesAwayAMageLooksForAWandererToCharm) ?? [])
+          ? (botPathAny(input, P, bestW.h.location, theMage.theProvincesAwayAMageLooksForAWandererToCharm) ?? [])
           : [];
       if (path.length === bestW.d) {
         const wanderer = bestW.h;
@@ -1215,7 +1306,7 @@ export function botMageOrders(G: GameState, pi: number, c: Character, pre: reado
   }
   // idea 5: HEX THE ENEMY GENERAL — a rival host seen lately and in reach, and a school to hurt him
   if ((Number(sk.psychic) || 0) >= 1 || (Number(sk.necromancy) || 0) >= 1) {
-    const I = botEnemyIntel(G, pi);
+    const I = botEnemyIntel(input);
     let bestG: { readonly X: Province; readonly d: number; readonly sc: number; readonly e: Character } | null = null;
     for (const [k, r] of Object.entries(I.generals)) {
       if (
@@ -1225,12 +1316,12 @@ export function botMageOrders(G: GameState, pi: number, c: Character, pre: reado
         continue;
       // R-043 (B-17k1): he stands where the note placed him unless the realm sees him elsewhere, and lives unless it
       // has word of his death
-      const e = theCharactersOf(G).find((x) => x?.id === +k);
-      if (!e || theRealmHasWordThatTheHeroFell(G, pi, e.id)) continue;
-      if (botSeesChar(G, pi, e) && e.location !== r.provId) continue;
-      const X = theProvinceAt(G, r.provId);
+      const e = theCharactersOf(input).find((x) => x?.id === +k);
+      if (!e || theRealmHasWordThatTheHeroFell(input, e.id)) continue;
+      if (botSeesChar(input, pi, e) && e.location !== r.provId) continue;
+      const X = theProvinceAt(input, r.provId);
       if (!X) continue;
-      const d = X.id === P.id ? 0 : botPathLenAny(G, pi, P, X.id, theMage.theProvincesAwayAMageGoesToHexAGeneral);
+      const d = X.id === P.id ? 0 : botPathLenAny(input, P, X.id, theMage.theProvincesAwayAMageGoesToHexAGeneral);
       if (d == null || pre.length + d >= THE_ORDERS_A_HERO_GIVES_IN_A_SEASON - 1) continue;
       const sc =
         r.units * theMage.theWorthOfEachUnitAGeneralToHexLeads +
@@ -1240,9 +1331,9 @@ export function botMageOrders(G: GameState, pi: number, c: Character, pre: reado
     }
     if (bestG) {
       const path =
-        bestG.d > 0 ? (botPathAny(G, pi, P, bestG.X.id, theMage.theProvincesAwayAMageGoesToHexAGeneral) ?? []) : [];
+        bestG.d > 0 ? (botPathAny(input, P, bestG.X.id, theMage.theProvincesAwayAMageGoesToHexAGeneral) ?? []) : [];
       if (path.length === bestG.d) {
-        const hexes = botCastPlan(G, pi, c, bestG.X, { max: theMage.theMostCastsAMageGivesToHexAGeneral }).filter((o) =>
+        const hexes = botCastPlan(input, c, bestG.X, { max: theMage.theMostCastsAMageGivesToHexAGeneral }).filter((o) =>
           [
             theNameOfTheSpell('curse'),
             theNameOfTheSpell('psychic-blast'),
@@ -1251,7 +1342,7 @@ export function botMageOrders(G: GameState, pi: number, c: Character, pre: reado
         );
         if (hexes.length) {
           let pre2 = pre;
-          if (!itHolds(G, pi, bestG.X)) pre2 = botCloakPre(G, pi, c, pre, bestG.X); // its own land from its view (B-17bp)
+          if (!itHolds(G, pi, bestG.X)) pre2 = botCloakPre(input, c, pre, bestG.X); // its own land from its view (B-17bp)
           const general = bestG.e;
           const out = [...pre2, ...path.map((d) => botMoveOrder(d, 'Close on ' + general.name)), ...hexes];
           while (out.length < THE_ORDERS_A_HERO_GIVES_IN_A_SEASON) out.push({ ...prac });
@@ -1261,17 +1352,17 @@ export function botMageOrders(G: GameState, pi: number, c: Character, pre: reado
     }
   }
   // siege beside a general who attacks this year (idea 4): his target is in my reach from here
-  const _roles = botRoles(G, pi);
-  const genHere = theCharactersOf(G).find(
+  const _roles = botRoles(input);
+  const genHere = theCharactersOf(input).find(
     (l) =>
       l && l.alive && l.player === pi && l.id !== c.id && l.location === c.location && _roles.leaders.includes(l.id),
   );
-  const siege = genHere ? botPlannedAttackTarget(G, genHere) : null;
-  const casts = botCastPlan(G, pi, c, P, {
+  const siege = genHere ? botPlannedAttackTarget(input, genHere) : null;
+  const casts = botCastPlan(input, c, P, {
     max: theMage.theMostCastsAMageGivesBesideAGeneral,
     siege,
     fighting: genHere && siege != null ? genHere : null,
-    threat: botNearbyThreat(G, pi, c),
+    threat: botNearbyThreat(input, c),
   });
   if (casts.length) {
     const out = [...pre, ...casts];
@@ -1282,21 +1373,21 @@ export function botMageOrders(G: GameState, pi: number, c: Character, pre: reado
   // and raises them — Skeletal Armies needs him standing on the dead.
   if ((Number(sk.necromancy) || 0) >= 1) {
     let bestX: { readonly X: Province; readonly d: number } | null = null;
-    for (const X of theProvincesOf(G)) {
-      if (!X || X.id === P.id || X.terrain === 'sea' || !botKnowsGraves(G, pi, X.id)) continue;
+    for (const X of theProvincesOf(input)) {
+      if (!X || X.id === P.id || X.terrain === 'sea' || !botKnowsGraves(input, X.id)) continue;
       // its own land from its view (B-17bp); land no realm holds as its map shows the holder, seen now or as last seen
       // (B-17cb): a holder it never saw is no land it knows to be free
-      if (botTheHolderAsItsMapShows(G, pi, X) !== null && !itHolds(G, pi, X)) continue;
-      const d = botPathLenAny(G, pi, P, X.id, theMage.theProvincesAwayANecromancerGoesToBattlefieldDead);
+      if (botTheHolderAsItsMapShows(input, X) !== null && !itHolds(G, pi, X)) continue;
+      const d = botPathLenAny(input, P, X.id, theMage.theProvincesAwayANecromancerGoesToBattlefieldDead);
       if (d == null || pre.length + d >= THE_ORDERS_A_HERO_GIVES_IN_A_SEASON) continue;
       if (!bestX || d < bestX.d) bestX = { X, d };
     }
     if (bestX) {
-      const path = botPathAny(G, pi, P, bestX.X.id, theMage.theProvincesAwayANecromancerGoesToBattlefieldDead) ?? [];
+      const path = botPathAny(input, P, bestX.X.id, theMage.theProvincesAwayANecromancerGoesToBattlefieldDead) ?? [];
       if (path.length === bestX.d) {
         const graves = bestX.X;
         const out = [...pre, ...path.map((d) => botMoveOrder(d, 'To the battlefield dead of ' + graves.name))];
-        const lim = botCastLimit(G, c, 'necromancy');
+        const lim = botCastLimit(input, c, 'necromancy');
         for (let i = 0; i < lim && out.length < THE_ORDERS_A_HERO_GIVES_IN_A_SEASON; i++)
           out.push({
             action: 'cast_spell',
@@ -1313,7 +1404,7 @@ export function botMageOrders(G: GameState, pi: number, c: Character, pre: reado
   // (in reach) and Blesses it and its richest neighbour every year (Bless reaches the adjacent province too).
   if ((Number(sk.white) || 0) >= 1) {
     let bestR: { readonly X: Province; readonly d: number; readonly sc: number } | null = null;
-    for (const X of theProvincesOf(G)) {
+    for (const X of theProvincesOf(input)) {
       // its own land from its view (B-17bp), here and beside it; land type and tax stay on the saved game (P1-23i)
       if (!itHolds(G, pi, X) || X.terrain === 'sea') continue;
       const d = X.id === P.id ? 0 : botPathLen(G, pi, P, X.id, true);
@@ -1338,7 +1429,7 @@ export function botMageOrders(G: GameState, pi: number, c: Character, pre: reado
     if (bestR && bestR.d > 0) {
       const path = botPathDirs(G, pi, P, bestR.X.id, theMage.theProvincesAwayAWhiteMageGoesToBlessGround, true) ?? [];
       if (path.length === bestR.d) {
-        const bl = botCastPlan(G, pi, c, bestR.X, { max: theMage.theMostCastsAMageGivesToBlessAProvince }).filter(
+        const bl = botCastPlan(input, c, bestR.X, { max: theMage.theMostCastsAMageGivesToBlessAProvince }).filter(
           (o) => o.target === theNameOfTheSpell('bless-province'),
         );
         const blessed = bestR.X;
@@ -1350,7 +1441,7 @@ export function botMageOrders(G: GameState, pi: number, c: Character, pre: reado
   }
   const roles = _roles;
   let best: { readonly l: Character; readonly d: number } | null = null;
-  for (const l of theCharactersOf(G)) {
+  for (const l of theCharactersOf(input)) {
     if (!(
       l &&
       l.alive &&
@@ -1360,12 +1451,12 @@ export function botMageOrders(G: GameState, pi: number, c: Character, pre: reado
       l.location !== c.location
     ))
       continue;
-    const d = botPathLenAny(G, pi, P, l.location, theMage.theProvincesAwayAMageGoesToJoinAGeneral);
+    const d = botPathLenAny(input, P, l.location, theMage.theProvincesAwayAMageGoesToJoinAGeneral);
     if (d == null) continue;
     if (!best || d < best.d) best = { l, d };
   }
   if (best && pre.length + best.d < THE_ORDERS_A_HERO_GIVES_IN_A_SEASON) {
-    const path = botPathAny(G, pi, P, best.l.location, theMage.theProvincesAwayAMageGoesToJoinAGeneral) ?? [];
+    const path = botPathAny(input, P, best.l.location, theMage.theProvincesAwayAMageGoesToJoinAGeneral) ?? [];
     if (path.length === best.d) {
       const general = best.l;
       const out = [...pre, ...path.map((d) => botMoveOrder(d, 'Join ' + general.name + ' as his caster'))];
@@ -1383,8 +1474,7 @@ export function botMageOrders(G: GameState, pi: number, c: Character, pre: reado
   return null;
 }
 export function botRoleTrain(
-  G: GameState,
-  pi: number,
+  input: TheInputAComputerRealmPlansFrom,
   c: Character,
   pre: readonly AnOrderAsThePassesReadIt[],
   role: string | null | undefined,
@@ -1392,16 +1482,16 @@ export function botRoleTrain(
   switch (role) {
     case 'slayer': {
       const k = botSlayerTrainSkill(c);
-      return k ? botTrainOrders(G, pi, c, pre, k, 'slayer') : null;
+      return k ? botTrainOrders(input, c, pre, k, 'slayer') : null;
     }
     case 'scholar':
-      return botScholarOrders(G, pi, c, pre); // below the working level this studies with the king / at the capital
+      return botScholarOrders(input, c, pre); // below the working level this studies with the king / at the capital
     case 'scout':
-      return botTrainOrders(G, pi, c, pre, 'explorer', 'scout');
+      return botTrainOrders(input, c, pre, 'explorer', 'scout');
     case 'spy':
-      return botTrainOrders(G, pi, c, pre, 'spy', 'spy');
+      return botTrainOrders(input, c, pre, 'spy', 'spy');
     case 'thief':
-      return botTrainOrders(G, pi, c, pre, 'thief', 'thief');
+      return botTrainOrders(input, c, pre, 'thief', 'thief');
     case 'mage': {
       const [s1, s2] = botMageSchools(c);
       const sk = theSkillsOf(c);
@@ -1409,14 +1499,18 @@ export function botRoleTrain(
         THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.specialistsRoleWork.theLevelOfAMagesFirstSchoolBeforeTheTwoRiseTogether;
       const pick =
         (Number(sk[s1]) || 0) < theFirstSchoolsLevel ? s1 : (Number(sk[s2]) || 0) < (Number(sk[s1]) || 0) ? s2 : s1;
-      return botTrainOrders(G, pi, c, pre, pick, 'mage');
+      return botTrainOrders(input, c, pre, pick, 'mage');
     } // the first school to its level, then the two rise together
   }
   return null;
 }
 // Is a hero AT his primary role's working level? Below it, training the primary is the immediate good action and
 // the secondary role waits (the first cut let secondaries starve slayers of Melee: 1.8 average at game end).
-export function botRoleReady(G: GameState, pi: number, c: AHeroOfSkills, role: string | null | undefined) {
+export function botRoleReady(
+  input: TheInputAComputerRealmPlansFrom,
+  c: AHeroOfSkills,
+  role: string | null | undefined,
+) {
   const s = theSkillsOf(c);
   const theRoles = THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.specialistsRoleWork;
   switch (role) {
@@ -1426,7 +1520,7 @@ export function botRoleReady(G: GameState, pi: number, c: AHeroOfSkills, role: s
         (Number(s.archery) || 0) >= theRoles.theLevelOfMeleeOrArcheryFromWhichASlayerIsReady
       );
     case 'scholar':
-      return (Number(s.sage) || 0) >= theSageLevelFromWhichTheRealmsScholarResearches(G, pi);
+      return (Number(s.sage) || 0) >= theSageLevelFromWhichTheRealmsScholarResearches(input);
     case 'spy':
       return (Number(s.spy) || 0) >= theRoles.theSpySkillFromWhichASpyHasWork;
     case 'thief':
@@ -1445,18 +1539,17 @@ function theSecondRoleMarked(o: { readonly action: string; _role2?: string }, r2
   o._role2 = r2;
 }
 export function botSpecialistOrders(
-  G: GameState,
-  pi: number,
+  input: TheInputAComputerRealmPlansFrom,
   c: Character,
   pre: readonly AnOrderAsThePassesReadIt[],
   role: string | null | undefined,
   L: ABotRealmsLedger | null | undefined,
 ) {
-  const w = botRoleWork(G, pi, c, pre, role, L);
+  const w = botRoleWork(input, c, pre, role, L);
   if (w) return w;
   const r2 = c._botRole2;
-  if (r2 && r2 !== role && botRoleReady(G, pi, c, role)) {
-    const w2 = botRoleWork(G, pi, c, pre, r2, L);
+  if (r2 && r2 !== role && botRoleReady(input, c, role)) {
+    const w2 = botRoleWork(input, c, pre, r2, L);
     if (w2) {
       w2.forEach((o) => {
         if (o && !pre.includes(o)) theSecondRoleMarked(o, r2);
@@ -1464,26 +1557,29 @@ export function botSpecialistOrders(
       return w2;
     }
   }
-  return botRoleTrain(G, pi, c, pre, role);
+  return botRoleTrain(input, c, pre, role);
 }
 // DEFENDER POST — the owned land province whose Defend zone covers the most owned tax not already
 // covered (`covered`: provinces a field host stands on plus earlier defenders' zones). Sticky: the
 // current post is kept while it scores well against the best. Returns {X,d,sc} or null.
-export function botDefenderPost(G: GameState, pi: number, c: Character, covered: ReadonlySet<number>) {
+export function botDefenderPost(input: TheInputAComputerRealmPlansFrom, c: Character, covered: ReadonlySet<number>) {
+  // the saved game, for the reads still to fix: intel's and strategy's (B-17cg), its own (B-17ci)
+  const G = input.theSavedGameForTheReadsStillToFix;
+  const pi = input.seat;
   const P = G.world.provinces[c.location];
   if (!P) return null;
-  const home = botHomeId(G, pi);
+  const home = botHomeId(input);
   const theDefenders = THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.specialistsDefenders;
   const armed = theUnitsWithGapsOf(c).length > 0;
   // its own land from its view (B-17bq); the land type stays on the saved game (P1-23i)
-  const owned = theProvincesOf(G).filter((p): p is Province => !!p && itHolds(G, pi, p) && p.terrain !== 'sea');
+  const owned = theProvincesOf(input).filter((p): p is Province => !!p && itHolds(G, pi, p) && p.terrain !== 'sea');
   const val = (q: Province) =>
     (q.tax || 0) +
     (q.id === home ? theDefenders.theWorthOfTheCapitalToADefendersPost : 0) +
-    (botIsEdge(G, pi, q) ? theDefenders.theWorthOfAFrontierProvinceToADefendersPost : 0);
+    (botIsEdge(input, q) ? theDefenders.theWorthOfAFrontierProvinceToADefendersPost : 0);
   const cover = (X: Province) => {
     let sc = 0;
-    botZoneOf(G, X).forEach((q) => {
+    botZoneOf(input, X).forEach((q) => {
       if (itHolds(G, pi, q) && q.terrain !== 'sea' && !covered.has(q.id)) sc += val(q); // as `owned` above
     });
     return sc;
@@ -1529,13 +1625,15 @@ function theArmyTypesOf(X: Province): readonly string[] {
 // DEFENDER ORDERS — hire, walk to the post (if not there), ONE Defend, recruit to self at an owned post,
 // then the useful tail: Bless / Illusory Terrain / Resurrect (and Oratory while a hostile host is near), cross-training with anyone standing here, else Tactical drill / the best skill to raise.
 export function botDefenderOrders(
-  G: GameState,
-  pi: number,
+  input: TheInputAComputerRealmPlansFrom,
   c: Character,
   pre: readonly AnOrderAsThePassesReadIt[],
   post: { readonly X: Province; readonly d: number } | null | undefined,
   L: ABotRealmsLedger | null | undefined,
 ) {
+  // the saved game, for the reads still to fix: intel's and strategy's (B-17cg), its own (B-17ci)
+  const G = input.theSavedGameForTheReadsStillToFix;
+  const pi = input.seat;
   const P = G.world.provinces[c.location];
   if (!P) return null;
   const theDefenders = THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.specialistsDefenders;
@@ -1545,7 +1643,7 @@ export function botDefenderOrders(
   if (post && post.d > 0) {
     const reach = Math.min(
       theDefenders.theMostStepsADefenderWalksToHisPostInASeason,
-      armed ? botLandReach(G, c) || 1 : THE_ORDERS_A_HERO_GIVES_IN_A_SEASON, // the walk of a hero with no troops: the season's orders
+      armed ? botLandReach(input, c) || 1 : THE_ORDERS_A_HERO_GIVES_IN_A_SEASON, // the walk of a hero with no troops: the season's orders
     );
     const path =
       botPathDirs(
@@ -1570,7 +1668,7 @@ export function botDefenderOrders(
     post?.d === 0 &&
     here.id === P.id &&
     out.length <= THE_ORDERS_A_HERO_GIVES_IN_A_SEASON - 4 &&
-    !botNearbyThreat(G, pi, c)
+    !botNearbyThreat(input, c)
   ) {
     for (let i = 0; i < 6; i++) {
       const N = botNeighbourProv(G, P, i);
@@ -1582,7 +1680,7 @@ export function botDefenderOrders(
           theDefenders.theGarrisonUnitsAnOwnedNeighbourMustHoldAboveForADefenderToGatherThem
       )
         continue;
-      const po = botPickupOrder(G, pi, c, N);
+      const po = botPickupOrder(input, c, N);
       if (po) {
         out.push(botMoveOrder(i, 'Gather the garrison of ' + N.name));
         out.push(po);
@@ -1594,22 +1692,22 @@ export function botDefenderOrders(
   if (out.length < THE_ORDERS_A_HERO_GIVES_IN_A_SEASON)
     out.push(aPaddingOrder(G, 'hold-the-post', { ...BOT_DEFEND_ORDER }));
   if (out.length < THE_ORDERS_A_HERO_GIVES_IN_A_SEASON && here.id === P.id) {
-    const po = botPickupOrder(G, pi, c, P);
+    const po = botPickupOrder(input, c, P);
     if (po) out.push(po);
   } // review II A2: the post's surplus garrison joins the defender
   if (out.length < THE_ORDERS_A_HERO_GIVES_IN_A_SEASON && here.id === P.id && armed) {
-    const mo = botMasteryPre(G, pi, c, P, { holding: true, threat: botNearbyThreat(G, pi, c) });
+    const mo = botMasteryPre(input, c, P, { holding: true, threat: botNearbyThreat(input, c) });
     if (mo) out.push(mo);
   } // review II A7: a Tactical-7 defender lays a Feigned Retreat
   // its own post from its view (B-17bq)
   if (here.id === P.id && itHolds(G, pi, P) && L && out.length < THE_ORDERS_A_HERO_GIVES_IN_A_SEASON) {
-    const toks = botFieldRecruitTokens(G, pi, c, P, L).filter((t) => !BOT_SEA_ALL.has(t.split('|')[0] ?? ''));
+    const toks = botFieldRecruitTokens(input, c, P, L).filter((t) => !BOT_SEA_ALL.has(t.split('|')[0] ?? ''));
     const ro = botRecruitOrder(toks, null);
     if (ro) out.push(ro);
   }
   if (out.length < THE_ORDERS_A_HERO_GIVES_IN_A_SEASON && here.id === P.id) {
-    const threat = botNearbyThreat(G, pi, c);
-    const casts = botCastPlan(G, pi, c, P, {
+    const threat = botNearbyThreat(input, c);
+    const casts = botCastPlan(input, c, P, {
       max: theDefenders.theMostCastsADefenderGives,
       fighting: threat && armed ? c : null,
       threat,
@@ -1630,7 +1728,7 @@ export function botDefenderOrders(
   }
   const land = theUnitsWithGapsOf(c).filter((a) => a && !BOT_SEA_ALL.has(a.type) && !a._isSkeletal).length;
   const sk =
-    (botCrossTrainSkill(G, c, pi) ?? '') ||
+    (botCrossTrainSkill(input, c) ?? '') ||
     (land >= theDefenders.theLandUnitsFromWhichADefenderDrillsTactical ? 'tactical' : '') ||
     (botPracticeSkill(c) ?? '') ||
     'tactical';
@@ -1651,12 +1749,15 @@ function theWayOnThePath(d: number | undefined): number {
 // botFrontierTarget) in bots/strategy.ts.
 // HOME THREAT — the strongest at-war enemy host standing near the capital (a human
 // massing on the border). {force, provId} or null.
-export function botHomeThreat(G: GameState, pi: number) {
-  const hid = botHomeId(G, pi);
+export function botHomeThreat(input: TheInputAComputerRealmPlansFrom) {
+  // the saved game, for the reads still to fix: intel's (B-17cg), its own (B-17ci)
+  const G = input.theSavedGameForTheReadsStillToFix;
+  const pi = input.seat;
+  const hid = botHomeId(input);
   const H = hid != null ? G.world.provinces[hid] : null;
   if (!H) return null;
   let best: { readonly force: number; readonly provId: number } | null = null;
-  for (const e of theCharactersOf(G)) {
+  for (const e of theCharactersOf(input)) {
     if (!(
       e &&
       e.alive &&
@@ -1666,7 +1767,7 @@ export function botHomeThreat(G: GameState, pi: number) {
       botRelationRaw(G, pi, e.player) === THE_STATES_TWO_REALMS_STAND_IN.atWar
     ))
       continue;
-    if (!botSeesChar(G, pi, e)) continue; // only a host we can see
+    if (!botSeesChar(input, pi, e)) continue; // only a host we can see
     const P = G.world.provinces[e.location];
     if (
       !P ||
@@ -1674,7 +1775,7 @@ export function botHomeThreat(G: GameState, pi: number) {
         THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.specialistsDefenders.theHexesFromTheCapitalWithinWhichAnEnemyHostIsAHomeThreat
     )
       continue;
-    const f = botForceStrength(theCompaniesOfAHostAsTheRealmSeesThem(G, pi, e)); // as its report shows them (B-17bv)
+    const f = botForceStrength(theCompaniesOfAHostAsTheRealmSeesThem(input, pi, e)); // as its report shows them (B-17bv)
     if (!best || f > best.force) best = { force: f, provId: P.id };
   }
   return best;
@@ -1684,12 +1785,14 @@ export function botHomeThreat(G: GameState, pi: number) {
 // them. A host pinned by our flood cannot ride; one standing in `fromId` (where we attack from) is fought there.
 // N's owner is its holder on the realm's map (R-043): the hosts of the realm the report last gave it to.
 export function botHostsBesideATargetThatRideToItsDefence(
-  G: GameState,
-  pi: number,
+  input: TheInputAComputerRealmPlansFrom,
   N: Province,
   fromId: number,
   pins: ReadonlyMap<number, number>,
 ): { force: number; units: number } {
+  // the saved game, for the reads still to fix: intel's (B-17cg)
+  const G = input.theSavedGameForTheReadsStillToFix;
+  const pi = input.seat;
   let force = 0,
     units = 0;
   const owner = botMapAsKnown(G, pi)[N.id]?.owner;
@@ -1697,14 +1800,14 @@ export function botHostsBesideATargetThatRideToItsDefence(
   for (let j = 0; j < 6; j++) {
     const K = botNeighbourProv(G, N, j);
     if (!K || K.id === fromId || pins.has(K.id)) continue;
-    for (const e of botVisibleCharsIn(G, pi, K)) {
+    for (const e of botVisibleCharsIn(input, pi, K)) {
       if (e.player !== owner || !theUnitsWithGapsOf(e).length) continue;
       // a seen host's companies, their force and count, as the report shows them (B-17bv)
-      const itsCompanies = theCompaniesOfAHostAsTheRealmSeesThem(G, pi, e);
+      const itsCompanies = theCompaniesOfAHostAsTheRealmSeesThem(input, pi, e);
       force += botEffForce(G, e, itsCompanies, pi);
       units += itsCompanies.length;
     }
-    const r = botRememberedHostAt(G, pi, K.id, owner); // the owner's alone: another realm's host does not ride in
+    const r = botRememberedHostAt(input, K.id, owner); // the owner's alone: another realm's host does not ride in
     force += r.strength;
     units += r.units;
   }
@@ -1725,14 +1828,16 @@ interface AScansBest {
 // Each province is read off the realm's map (R-043): its land and holder as the report last gave them; a province
 // the realm has never seen is no target.
 export function botScanTargets(
-  G: GameState,
-  pi: number,
+  input: TheInputAComputerRealmPlansFrom,
   c: Character,
   P: Province,
   myStr: number,
   T: TheWeightsAMarchReads,
   visited: ReadonlySet<number> | null | undefined,
 ) {
+  // the saved game, for the reads still to fix: intel's (B-17cg)
+  const G = input.theSavedGameForTheReadsStillToFix;
+  const pi = input.seat;
   const margin = botMarginFor(G, pi, c, T);
   const theMarch = THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.specialistsHostsMarch;
   // `myStr` is the column's plain-ground battle force (possibly discounted for fights already
@@ -1745,7 +1850,7 @@ export function botScanTargets(
     reinforce: { readonly dirIdx: number; readonly need: number } | null = null,
     maxThreat = 0,
     threatDir = -1;
-  const _pins = botPins(G, pi);
+  const _pins = botPins(input);
   const theMap = botMapAsKnown(G, pi);
   for (let i = 0; i < 6; i++) {
     const N = botNeighbourProv(G, P, i);
@@ -1753,13 +1858,13 @@ export function botScanTargets(
     // the doorstep threat is what the realm can SEE next door — a hex bordering our land shows
     // terrain and ownership, never the column standing on it.
     let enemyForceInN = 0;
-    for (const e of botVisibleCharsIn(G, pi, N)) {
+    for (const e of botVisibleCharsIn(input, pi, N)) {
       if (
         e.player != null &&
         e.player !== pi &&
         botRelationRaw(G, pi, e.player) === THE_STATES_TWO_REALMS_STAND_IN.atWar
       )
-        enemyForceInN += botEffForce(G, e, theCompaniesOfAHostAsTheRealmSeesThem(G, pi, e), pi); // as its report shows (B-17bv)
+        enemyForceInN += botEffForce(G, e, theCompaniesOfAHostAsTheRealmSeesThem(input, pi, e), pi); // as its report shows (B-17bv)
     }
     if (enemyForceInN > maxThreat) {
       maxThreat = enemyForceInN;
@@ -1774,8 +1879,8 @@ export function botScanTargets(
     if (terrain === 'sea' && botSeaCap(c.armies, c) === 'land') continue; // no shipping — can't put to sea
     if (terrain !== 'sea' && botFleetOnly(c.armies)) continue; // 2026-09-28: bare hulls cannot step ashore
     if (owner === pi) {
-      if (botIsValuable(G, N, pi)) {
-        const need = botDefenceNeed(G, N, pi);
+      if (botIsValuable(input, N)) {
+        const need = botDefenceNeed(input, N);
         if (need > 0 && (!reinforce || need > reinforce.need)) reinforce = { dirIdx: i, need };
       }
       continue;
@@ -1783,18 +1888,18 @@ export function botScanTargets(
     if (owner != null && botRelationRaw(G, pi, owner) === THE_STATES_TWO_REALMS_STAND_IN.allied) continue; // an ally's land is not a target
     let targetStr: number,
       enemyTarget = false;
-    const ec = botEnemyChars(G, N, pi);
+    const ec = botEnemyChars(input, N);
     if (owner == null) {
-      targetStr = botTargetDefence(G, pi, N) + ec.force * BOT_DEF_BONUS;
+      targetStr = botTargetDefence(input, N) + ec.force * BOT_DEF_BONUS;
     } else {
       if (botRelationRaw(G, pi, owner) !== THE_STATES_TWO_REALMS_STAND_IN.atWar) continue;
-      targetStr = botTargetDefence(G, pi, N);
+      targetStr = botTargetDefence(input, N);
       enemyTarget = true;
     }
-    const rem = enemyTarget ? botRememberedHostAt(G, pi, N.id) : { units: 0, strength: 0 };
+    const rem = enemyTarget ? botRememberedHostAt(input, N.id) : { units: 0, strength: 0 };
     targetStr += rem.strength * BOT_DEF_BONUS; // Sept 2026: a host seen here lately may still be here
     const ride = enemyTarget
-      ? botHostsBesideATargetThatRideToItsDefence(G, pi, N, P.id, _pins)
+      ? botHostsBesideATargetThatRideToItsDefence(input, N, P.id, _pins)
       : { force: 0, units: 0 };
     targetStr += ride.force * BOT_DEF_BONUS; // 2026-11: the owner's hosts beside it ride in
     let effMargin = ec.hasKing ? margin * theMarch.theShareOfTheMarginAHostFacesWhenTheFoeHasAKing : margin;
@@ -1812,8 +1917,8 @@ export function botScanTargets(
       for (let j = 0; j < 6; j++) {
         const K = botNeighbourProv(G, N, j);
         if (!K || theMap[K.id]?.terrain === 'sea' || K.id === P.id || _pins.has(K.id)) continue;
-        const kc = botEnemyChars(G, K, pi);
-        /* a pinned host cannot come to its neighbour's aid */ const kr = botRememberedHostAt(G, pi, K.id);
+        const kc = botEnemyChars(input, K);
+        /* a pinned host cannot come to its neighbour's aid */ const kr = botRememberedHostAt(input, K.id);
         const f = kc.force + kr.strength;
         if (f > 0 && strIn(terrain) < f * theMarch.theTimesAHostBesideATargetsStrengthTheColumnMustReachToAvoidATrap) {
           trap = -theMarch.whatATargetBesideAnUnbeatableHostTakesOffItsScore;
@@ -1822,7 +1927,7 @@ export function botScanTargets(
       }
     }
     let score =
-      botTheWealthItKnowsOf(G, pi, N) * T.taxScoreWeight - // as last seen (B-17cb)
+      botTheWealthItKnowsOf(input, N) * T.taxScoreWeight - // as last seen (B-17cb)
       targetStr +
       (enemyTarget ? T.rivalBias : 0) +
       ec.value +
@@ -1830,7 +1935,7 @@ export function botScanTargets(
       terrainEdge +
       (ec.units > 0 ? T.rivalBias : 0) +
       trap +
-      (enemyTarget && botAllyNear(G, pi, N)
+      (enemyTarget && botAllyNear(input, N)
         ? T.rivalBias / theMarch.theNumberTheRivalBiasIsDividedByWhenAnAllyIsNearATarget
         : 0); // Sept 2026 (R7): press the front an ally is already on
     if (terrain === 'sea') {
@@ -1864,8 +1969,7 @@ export function botScanTargets(
 export const BOT_MAX_FIGHTS = (): number =>
   THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.tuning.theFightsAHostChainsInATurnBeforeItTakesOnlyUnguardedGround;
 export function botChainHops(
-  G: GameState,
-  pi: number,
+  input: TheInputAComputerRealmPlansFrom,
   c: Character,
   startProv: Province | null | undefined,
   myStr: number,
@@ -1874,6 +1978,9 @@ export function botChainHops(
   visited: Set<number>,
   fights: number | null | undefined,
 ) {
+  // the saved game, for the reads still to fix: intel's and strategy's (B-17cg)
+  const G = input.theSavedGameForTheReadsStillToFix;
+  const pi = input.seat;
   const moves: PhaseOrder[] = [];
   const theMarch = THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.specialistsHostsMarch;
   let cur = startProv,
@@ -1881,8 +1988,7 @@ export function botChainHops(
     fought = Number(fights) || 0;
   while (hopsLeft > 0 && cur) {
     const scan = botScanTargets(
-      G,
-      pi,
+      input,
       c,
       cur,
       str / (fought ? theMarch.theFactorEachFightFoughtDividesAHostsStrengthBy : 1),
@@ -1902,7 +2008,7 @@ export function botChainHops(
       } // 2026-09-29 (Toby: attack more than one enemy province a year): three fights a year (was two), then only unguarded ground — every hop is used
       continue;
     }
-    const ft = botFrontierTarget(G, pi, cur);
+    const ft = botFrontierTarget(input, cur);
     if (ft == null) break;
     const path = botPathDirs(G, pi, cur, ft, hopsLeft);
     if (!path?.length) break;
@@ -1923,16 +2029,18 @@ export function botChainHops(
 // remains on arrival — the attack itself and any chained follow-ups. null when nothing winnable
 // exists in reach.
 export function botDistantStrike(
-  G: GameState,
-  pi: number,
+  input: TheInputAComputerRealmPlansFrom,
   c: Character,
   P: Province,
   myStr: number,
   T: TheWeightsAMarchReads,
   maxHops: number,
 ) {
+  // the saved game, for the reads still to fix: intel's and strategy's (B-17cg), its own (B-17ci)
+  const G = input.theSavedGameForTheReadsStillToFix;
+  const pi = input.seat;
   if (maxHops <= 0) return null;
-  const _pins = botPins(G, pi);
+  const _pins = botPins(input);
   const margin = botMarginFor(G, pi, c, T);
   const theMarch = THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.specialistsHostsMarch;
   const plainStr = botBattleForce(G, c, null, 'plain', undefined);
@@ -1960,23 +2068,23 @@ export function botDistantStrike(
           const X = botNeighbourProv(G, N, j);
           // a staging province may be an ALLY's, whose far side is two hops past our own border and
           // may never have been seen. Unmapped ground is not a target.
-          if (!X || !botKnows(G, pi, X.id)) continue;
+          if (!X || !botKnows(input, X.id)) continue;
           const theLand = theMap[X.id]?.terrain ?? null,
             theHolder = theMap[X.id]?.owner ?? null;
           if (theLand == null || theLand === 'sea' || theHolder === pi) continue;
           if (theHolder != null && botRelationRaw(G, pi, theHolder) !== THE_STATES_TWO_REALMS_STAND_IN.atWar) continue;
-          const ec = botEnemyChars(G, X, pi);
+          const ec = botEnemyChars(input, X);
           let tStr: number,
             enemyTarget = false;
-          if (theHolder == null) tStr = botTargetDefence(G, pi, X) + ec.force * BOT_DEF_BONUS;
+          if (theHolder == null) tStr = botTargetDefence(input, X) + ec.force * BOT_DEF_BONUS;
           else {
-            tStr = botTargetDefence(G, pi, X);
+            tStr = botTargetDefence(input, X);
             enemyTarget = true;
           }
-          const rem = enemyTarget ? botRememberedHostAt(G, pi, X.id) : { units: 0, strength: 0 };
+          const rem = enemyTarget ? botRememberedHostAt(input, X.id) : { units: 0, strength: 0 };
           tStr += rem.strength * BOT_DEF_BONUS;
           const ride = enemyTarget
-            ? botHostsBesideATargetThatRideToItsDefence(G, pi, X, N.id, _pins)
+            ? botHostsBesideATargetThatRideToItsDefence(input, X, N.id, _pins)
             : { force: 0, units: 0 };
           tStr += ride.force * BOT_DEF_BONUS; // 2026-11: the owner's hosts beside it ride in
           let effMargin = ec.hasKing ? margin * theMarch.theShareOfTheMarginAHostFacesWhenTheFoeHasAKing : margin;
@@ -1989,7 +2097,7 @@ export function botDistantStrike(
               : 0;
           // its wealth as the realm's picture of it holds it, seen now or as last seen (B-17cb)
           const v =
-            botTheWealthItKnowsOf(G, pi, X) * T.taxScoreWeight -
+            botTheWealthItKnowsOf(input, X) * T.taxScoreWeight -
             tStr +
             (enemyTarget ? T.rivalBias : 0) +
             ec.value +
@@ -1997,7 +2105,7 @@ export function botDistantStrike(
             depth * theMarch.whatEachStepOfMarchingTakesOffAStrikesTarget +
             terrainEdge +
             (ec.units > 0 ? T.rivalBias : 0) +
-            (enemyTarget && botAllyNear(G, pi, X)
+            (enemyTarget && botAllyNear(input, X)
               ? T.rivalBias / theMarch.theNumberTheRivalBiasIsDividedByWhenAnAllyIsNearATarget
               : 0);
           if (sc == null || v > sc) sc = v;
@@ -2022,6 +2130,6 @@ export function botDistantStrike(
     cur = N;
   }
   if (cur.id === best.id && moves.length < maxHops)
-    moves.push(...botChainHops(G, pi, c, cur, myStr, T, maxHops - moves.length, visited, 0));
+    moves.push(...botChainHops(input, c, cur, myStr, T, maxHops - moves.length, visited, 0));
   return moves.length ? { moves, stageId: best.id } : null;
 }

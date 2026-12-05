@@ -8,7 +8,7 @@
 //   const b = aBotBoard(SEED);
 //   b.own(b.X, 0);
 //   const king = b.hero({ player: 0, at: b.X, king: true, troops: 3 });
-//   botDuelStance(b.G, 0, king, forecast);
+//   botDuelStance(theInputAComputerRealmPlansFrom(b.G, 0), king, forecast);
 //
 // The bots read the world through their own caches, keyed by the world object, so every board is a fresh world.
 import './the-whole-engine.ts';

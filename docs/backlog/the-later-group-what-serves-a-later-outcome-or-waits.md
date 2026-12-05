@@ -79,7 +79,7 @@ D-02, D-04, D-10 and D-13: [the decisions](../decisions/README.md#the-sites-deci
 | B-07 | The instruments, in `tools/` only: the design matrix and its scorecard (the cost of a game measured first), the tool that reads players' games as totals only, and the page that shows the game as it is. The tool that reads players' games has its database pull request first | The maintainers: each option of a rule scored before it lands | The ground for the redesign | Large | ✓ | ⬜ | | |
 | B-08 | A long-lived playtest site, with its own database, where players try a rule's options; its running cost checked first. A step still to plan, with a database part | Players and the maintainers: options tried in play before one is chosen | The ground for the redesign | Large | ✓ 🔑 | ⬜ | | |
 
-B-17, the bots' improvement machinery, is a group: BOT-V1 is [the top's group 1](README.md#1-bot-v1-the-fixes-and-the-shape-in-one-pull-request)
+B-17, the bots' improvement machinery, is a group: BOT-V1 is [the top's group 1](README.md#1-bot-v1-each-computer-realm-plans-from-its-own-view)
 (a maintainer's answer of 3 December). Its rows still to come after it (B-17ad3, B-17o3, B-17o4 and B-17an) are
 here, in [B-17's file](the-b-17-group-the-bots-improvement-machinery.md#after-runs-c-and-d).
 

@@ -14,6 +14,8 @@ import { botConsecrateOK, botRitePre, botSignaturePre } from '../../src/engine/b
 import { runBotOrderHygiene } from '../../src/engine/bots/economy.ts';
 import { botCastPlan } from '../../src/engine/bots/spellcraft.ts';
 import type { GameState } from '../../src/schemas/saved-game-state.ts';
+import { theInputsOfTheComputerRealms } from '../../src/engine/bots/the-input-a-computer-realm-plans-from-its-view-its-realm-its-heroes-and-its-door.ts';
+import { theInputAComputerRealmPlansFrom } from '../../src/engine/bots/the-input-a-computer-realm-plans-from-its-view-its-realm-its-heroes-and-its-door.ts';
 
 /** The seven creeds, in the ladder's order. */
 const CREEDS = ['Divine', 'Good', 'Druidic', 'Neutral', 'Pagan', 'Evil', 'Undead'] as const;
@@ -71,7 +73,12 @@ describe("botSignaturePre: a king gives his creed's order, by its row", () => {
   test('a Divine king consecrates, a Good one calls to arms, a Neutral one brokers, an Undead one harvests the field; the others give none', () => {
     const theOrders = CREEDS.map((creed) => {
       const { G, king, ashford } = aKingdom(creed);
-      const order = botSignaturePre(G, 0, king, G.world.provinces[ashford.id], aLedger());
+      const order = botSignaturePre(
+        theInputAComputerRealmPlansFrom(G, 0),
+        king,
+        G.world.provinces[ashford.id],
+        aLedger(),
+      );
       return `${creed} ${order?.action ?? 'none'}`;
     });
     expect(theOrders.join(', ')).toBe(
@@ -84,7 +91,7 @@ describe("botConsecrateOK: only a realm of Consecrate's creed", () => {
   test('a Divine king may consecrate Ashford; a king of any other creed may not', () => {
     const theAnswers = CREEDS.map((creed) => {
       const { G, king, ashford } = aKingdom(creed);
-      return `${creed} ${String(botConsecrateOK(G, 0, king, G.world.provinces[ashford.id]))}`;
+      return `${creed} ${String(botConsecrateOK(theInputAComputerRealmPlansFrom(G, 0), king, G.world.provinces[ashford.id]))}`;
     });
     expect(theAnswers.join(', ')).toBe(
       'Divine true, Good false, Druidic false, Neutral false, Pagan false, Evil false, Undead false',
@@ -96,7 +103,13 @@ describe("botRitePre: only a realm of Perform Rite's creed", () => {
   test("a Pagan host at a ritual site with a fight ahead binds the wild kind; a host of any other creed doesn't", () => {
     const theRites = CREEDS.map((creed) => {
       const { G, king, ashford } = aKingdom(creed);
-      const rite = botRitePre(G, 0, king, G.world.provinces[ashford.id], aLedger(), true);
+      const rite = botRitePre(
+        theInputAComputerRealmPlansFrom(G, 0),
+        king,
+        G.world.provinces[ashford.id],
+        aLedger(),
+        true,
+      );
       return `${creed} ${rite ? `${rite.action} ${rite.target}` : 'none'}`;
     });
     expect(theRites.join(', ')).toBe(
@@ -138,7 +151,7 @@ describe('runBotOrderHygiene: the risen dead follow a hand-over only to an Undea
     const thePagesTally: Partial<Record<string, number>> = {};
     vi.stubGlobal('window', { __botHyg: thePagesTally });
     try {
-      runBotOrderHygiene(G as unknown as GameState, new Set([0]));
+      runBotOrderHygiene(theInputsOfTheComputerRealms(G as unknown as GameState, new Set([0])));
     } finally {
       vi.unstubAllGlobals();
     }
@@ -165,7 +178,7 @@ describe("botCastPlan: a hero leaves the Bless to his king where the realm's cre
       const hero = { id: 3, name: 'Wren', player: 0, alive: true, location: 0, skills: { white: 1 } };
       const theHero = hero as unknown as GameState['characters'][number];
       G.characters.push(theHero);
-      const plan = botCastPlan(G, 0, theHero, G.world.provinces[ashford.id], null);
+      const plan = botCastPlan(theInputAComputerRealmPlansFrom(G, 0), theHero, G.world.provinces[ashford.id], null);
       return `${creed} ${plan.some((x) => x.target === 'Bless Province') ? 'blesses' : 'leaves it'}`;
     });
     expect(theBlesses.join(', ')).toBe(

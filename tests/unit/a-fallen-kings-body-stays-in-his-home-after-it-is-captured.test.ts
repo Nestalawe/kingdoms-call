@@ -14,6 +14,7 @@
 // nothing": a console.error fails the test (tests/setup/each.ts).
 import { expect, test } from 'vitest';
 import { aStagedTurnOnTheEnginesModules } from '../lib/a-staged-turn-on-the-engines-modules.ts';
+import { theInputAComputerRealmPlansFrom } from '../../src/engine/bots/the-input-a-computer-realm-plans-from-its-view-its-realm-its-heroes-and-its-door.ts';
 
 const SEED = Number(process.env['KC_SEED']) >>> 0 || 1;
 
@@ -108,7 +109,9 @@ test("a fallen king's body stays in his home after it is captured: the map, the 
     (rep.visibleDeadHeroes ?? []).find((g) => g.id === king.id)?.locationId,
     'the map shows the body in the same place',
   ).toBe(home);
-  const bot = (botRaiseTargets(S as never, 0) as { g: { id: number }; loc: number }[]).find((t) => t.g.id === king.id);
+  const bot = (
+    botRaiseTargets(theInputAComputerRealmPlansFrom(S as never, 0)) as { g: { id: number }; loc: number }[]
+  ).find((t) => t.g.id === king.id);
   expect(bot?.loc, 'a bot realm would march to the captured home to raise him').toBe(home);
   expect(G.heroGraveyard[0]?.location, 'nothing above moved the stored body').toBe(home);
 });

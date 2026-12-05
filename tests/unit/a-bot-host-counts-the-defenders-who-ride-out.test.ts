@@ -14,6 +14,7 @@ import { describe, expect, test } from 'vitest';
 import { aBotBoard } from '../lib/the-middle-of-a-bot-world-on-the-engines-modules.ts';
 import { botScanTargets } from '../../src/engine/bots/specialists.ts';
 import { botBattleForce, botTuning } from '../../src/engine/bots/intel.ts';
+import { theInputAComputerRealmPlansFrom } from '../../src/engine/bots/the-input-a-computer-realm-plans-from-its-view-its-realm-its-heroes-and-its-door.ts';
 
 const SEED = Number(process.env['KC_SEED']) >>> 0 || 1;
 
@@ -70,8 +71,7 @@ function stage(besideIt: number | null, remembered?: 1 | 2, allyAtWar = false) {
   );
   const P = b.must(G.world.provinces[b.X.id], 'middle province');
   const r = botScanTargets(
-    G,
-    0,
+    theInputAComputerRealmPlansFrom(G, 0),
     c,
     P,
     botBattleForce(G, c, null, 'plain', undefined),

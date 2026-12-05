@@ -29,6 +29,7 @@ import { keepTheWorldTheComputerRealmsPlanFrom } from '../../src/engine/bots/the
 import { playerView } from '../../src/engine/sight/what-each-realm-may-see-of-the-world.ts';
 import { upgradeGameState } from '../../src/engine/saves/upgrade-a-saved-game-and-check-it.ts';
 import type { GameState } from '../../src/schemas/saved-game-state.ts';
+import { theInputAComputerRealmPlansFrom } from '../../src/engine/bots/the-input-a-computer-realm-plans-from-its-view-its-realm-its-heroes-and-its-door.ts';
 
 const SEED = Number(process.env['KC_SEED']) >>> 0 || 1;
 /** Two hosts the report names alike (a modest band, reckoned at four companies): three Green, five Elite. */
@@ -62,8 +63,8 @@ describe("a computer realm's notes and later reads weigh a seen host by the band
   test("botUpdateIntel's note keeps the band's reckoning and its strength, not his companies", () => {
     const [small, large] = forBothHosts((troops, quality) => {
       const { G, rivalId } = aRivalHostInSight(troops, quality);
-      botUpdateIntel(G, 0);
-      const note = botEnemyIntel(G, 0).generals[rivalId];
+      botUpdateIntel(theInputAComputerRealmPlansFrom(G, 0));
+      const note = botEnemyIntel(theInputAComputerRealmPlansFrom(G, 0)).generals[rivalId];
       return { units: note?.units, strength: note?.strength };
     });
     expect(small?.units).toBe(4);
@@ -72,20 +73,24 @@ describe("a computer realm's notes and later reads weigh a seen host by the band
   });
 
   test('botMaxEnemyStack counts a seen host by the band its report names', () => {
-    expect(forBothHosts((troops, quality) => botMaxEnemyStack(aRivalHostInSight(troops, quality).G, 0))).toEqual([
-      4, 4,
-    ]);
+    expect(
+      forBothHosts((troops, quality) =>
+        botMaxEnemyStack(theInputAComputerRealmPlansFrom(aRivalHostInSight(troops, quality).G, 0)),
+      ),
+    ).toEqual([4, 4]);
   });
 
   test('botMaxEnemyStack counts a host on its own land by his number: there the report shows how many he leads', () => {
     const { G } = aRivalHostInSight(5, 'Elite', (b) => {
       b.own(b.X, 0);
     });
-    expect(botMaxEnemyStack(G, 0)).toBe(5);
+    expect(botMaxEnemyStack(theInputAComputerRealmPlansFrom(G, 0))).toBe(5);
   });
 
   test("botRivalPower weighs a rival's host in sight by his band", () => {
-    const [small, large] = forBothHosts((troops, quality) => botRivalPower(aRivalHostInSight(troops, quality).G, 0, 1));
+    const [small, large] = forBothHosts((troops, quality) =>
+      botRivalPower(theInputAComputerRealmPlansFrom(aRivalHostInSight(troops, quality).G, 0), 1),
+    );
     expect(small).toBeGreaterThan(0);
     expect(large).toBe(small);
   });
@@ -93,7 +98,11 @@ describe("a computer realm's notes and later reads weigh a seen host by the band
   test('botRaidTarget values a province by the companies of the host its report shows there', () => {
     const [small, large] = forBothHosts((troops, quality) => {
       const { G, b } = aRivalHostInSight(troops, quality);
-      return botRaidTarget(G, 0, G.world.provinces[b.must(b.ring1[0], 'a province beside the middle').id], 3);
+      return botRaidTarget(
+        theInputAComputerRealmPlansFrom(G, 0),
+        G.world.provinces[b.must(b.ring1[0], 'a province beside the middle').id],
+        3,
+      );
     });
     expect(small?.P.id).toBeDefined();
     expect(large?.sc).toBe(small?.sc);
@@ -106,7 +115,7 @@ describe("a computer realm's notes and later reads weigh a seen host by the band
         b.own(H, 0);
         b.must(b.G.players[0], 'realm 0')['homeProvinceId'] = H.id;
       });
-      return botHomeThreat(G, 0)?.force;
+      return botHomeThreat(theInputAComputerRealmPlansFrom(G, 0))?.force;
     });
     expect(small).toBeGreaterThan(0);
     expect(large).toBe(small);
@@ -121,7 +130,7 @@ describe("a computer realm's notes and later reads weigh a seen host by the band
       });
       const him = G.characters.find((c) => c.id === caster);
       if (!him) throw new Error('could not stage: no caster');
-      return botCastPlan(G, 0, him, G.world.provinces[him.location], { max: 4 }).some(
+      return botCastPlan(theInputAComputerRealmPlansFrom(G, 0), him, G.world.provinces[him.location], { max: 4 }).some(
         (o) => o.extra === String(rivalId) && o.desc.includes('Telekinetic Storm'),
       );
     });
@@ -138,8 +147,14 @@ describe("a computer realm's notes and later reads weigh a seen host by the band
       if (!c) throw new Error('could not stage: no column');
       const P = G.world.provinces[c.location];
       if (!P) throw new Error('could not stage: no province under the column');
-      return botScanTargets(G, 0, c, P, botBattleForce(G, c, null, 'plain', undefined), botTuning(G, 0), null)
-        .maxThreat;
+      return botScanTargets(
+        theInputAComputerRealmPlansFrom(G, 0),
+        c,
+        P,
+        botBattleForce(G, c, null, 'plain', undefined),
+        botTuning(G, 0),
+        null,
+      ).maxThreat;
     });
     expect(small).toBeGreaterThan(0);
     expect(large).toBe(small);
@@ -180,7 +195,7 @@ describe("a computer realm's notes and later reads weigh a seen host by the band
         ids.d = b.hero({ player: 0, at: Q, troops: 2 }).id;
       });
       const chars = G.characters.filter((x) => x.id === ids.c || x.id === ids.d);
-      botPlanAssaults(G, 0, chars, new Set());
+      botPlanAssaults(theInputAComputerRealmPlansFrom(G, 0), chars, new Set());
       return JSON.stringify(G.turnOrders[String(ids.c)] ?? null).includes('Assault');
     });
     expect(joins).toEqual([false, false]);
@@ -199,8 +214,7 @@ describe("a computer realm's notes and later reads weigh a seen host by the band
         };
       });
       return botHostsBesideATargetThatRideToItsDefence(
-        G,
-        0,
+        theInputAComputerRealmPlansFrom(G, 0),
         b.must(G.world.provinces[target], 'the target'),
         -1,
         new Map(),
@@ -227,7 +241,7 @@ describe("a computer realm's notes and later reads weigh a seen host by the band
       },
     };
     return whileTheseSeatsArePlayed(new Map([[0, seat]]), () =>
-      whileThisRealmsSeatPlays(0, () => botAllyNear(G, 0, G.world.provinces[at])),
+      whileThisRealmsSeatPlays(0, () => botAllyNear(theInputAComputerRealmPlansFrom(G, 0), G.world.provinces[at])),
     );
   };
   /** Realm 2's host (an ally of realm 0, met) of `troops` companies of `quality` in the middle, which realm 2 holds,

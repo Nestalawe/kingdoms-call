@@ -103,6 +103,19 @@ export function eachBotRealmPlansInItsSeat(realms: ReadonlySet<number>, plan: (p
   });
 }
 
+/** A pass's loop over the computer realms' inputs (B-17cg to B-17cj), by seat in their order: each realm's `plan`,
+ *  handed its input and its seat, one realm at a time, with its seat's weights in play. */
+export function eachComputerRealmPlansFromItsInputInItsSeat<TheInput>(
+  theInputs: ReadonlyMap<number, TheInput>,
+  plan: (input: TheInput, pi: number) => void,
+): void {
+  theInputs.forEach((input, pi) => {
+    whileThisRealmsSeatPlays(pi, () => {
+      plan(input, pi);
+    });
+  });
+}
+
 /** The weights in play now: the seat of the realm planning, or the newest. */
 export function theWeightsInPlayNow(): ABotVersionsWeightsAndTheOverlayOfEachAlignment {
   return theSlot.inPlay;

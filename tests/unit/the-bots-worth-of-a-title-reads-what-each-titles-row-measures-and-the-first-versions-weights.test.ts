@@ -14,6 +14,7 @@ import { botTurnCache } from '../../src/engine/bots/intel.ts';
 import { botSpecialistRoles } from '../../src/engine/bots/specialists.ts';
 import { botTargetTitles, botTitleFocusSkill } from '../../src/engine/bots/spellcraft.ts';
 import type { Character, GameState } from '../../src/schemas/saved-game-state.ts';
+import { theInputAComputerRealmPlansFrom } from '../../src/engine/bots/the-input-a-computer-realm-plans-from-its-view-its-realm-its-heroes-and-its-door.ts';
 
 /** A living hero of the realm seated at `player`, of the skills given. */
 const aHero = (id: number, player: number, skills: Readonly<Record<string, number>>, more: object = {}) => ({
@@ -53,7 +54,7 @@ const theRival = aHero(9, 1, {
 });
 
 test("from the standings: a title the realm holds first, then a rival's its best hero reaches 60% of; never a vacant one", () => {
-  const titles = (heroes: readonly object[]) => botTargetTitles(aWorld(heroes), 0);
+  const titles = (heroes: readonly object[]) => botTargetTitles(theInputAComputerRealmPlansFrom(aWorld(heroes), 0));
   expect({
     'holds the Grand Marshal': titles([aHero(1, 0, { tactical: 3 }), aHero(2, 1, { naval: 9 })]),
     'reaches 6 of the Sea Lord’s 9': titles([aHero(1, 0, { naval: 6 }), aHero(2, 1, { naval: 9 })]),
@@ -76,7 +77,7 @@ test("from the standings: a title the realm holds first, then a rival's its best
 
 test('with none worth chasing: each title the bots train towards by its skills, a tie going to the first in their order', () => {
   const titles = (skills: Readonly<Record<string, number>>) =>
-    botTargetTitles(aWorld([aHero(1, 0, skills), theRival]), 0);
+    botTargetTitles(theInputAComputerRealmPlansFrom(aWorld([aHero(1, 0, skills), theRival]), 0));
   const courts: readonly (readonly [string, Readonly<Record<string, number>>])[] = [
     ['no skill', {}],
     ['Melee 2', { melee: 2 }],
@@ -117,7 +118,11 @@ test('with none worth chasing: each title the bots train towards by its skills, 
   });
   // a fallen hero of the realm's levels count too
   const theFallen = aHero(3, 0, { sage: 3 }, { alive: false });
-  expect(botTargetTitles(aWorld([aHero(1, 0, {}), theFallen, theRival]), 0)).toEqual(['lore', 'marshal', 'monster']);
+  expect(botTargetTitles(theInputAComputerRealmPlansFrom(aWorld([aHero(1, 0, {}), theFallen, theRival]), 0))).toEqual([
+    'lore',
+    'marshal',
+    'monster',
+  ]);
 });
 
 test('with none worth chasing, the titles chased before are kept', () => {
@@ -125,7 +130,7 @@ test('with none worth chasing, the titles chased before are kept', () => {
   const [realmA] = G.players;
   if (!realmA) throw new Error('no realm A');
   realmA._botTitles = ['carto', 'a title of no row'];
-  expect(botTargetTitles(G, 0)).toEqual(['carto', 'a title of no row']);
+  expect(botTargetTitles(theInputAComputerRealmPlansFrom(G, 0))).toEqual(['carto', 'a title of no row']);
 });
 
 test("a title's skill: the highest a hero has trained (1 to 4) of those the bots train towards it, the first title giving one", () => {
@@ -168,7 +173,7 @@ test('a chased title wants one specialist more, of the role whose work earns its
     const G = aWorld([], { world: { cols: 3, rows: 1, provinces: [] } });
     const cache = botTurnCache(G);
     cache.titles = { 0: titles };
-    return botSpecialistRoles(G, 0).want;
+    return botSpecialistRoles(theInputAComputerRealmPlansFrom(G, 0)).want;
   };
   const none = want([]);
   /** The specialists wanted with none chased, and one more of each role named. */
@@ -206,11 +211,16 @@ test("the Warlock's cast: one more in his best school, none in another, none for
   const theWarlock = aHero(1, 0, { psychic: 3, white: 1 });
   const another = aHero(2, 0, { psychic: 3, white: 1 });
   const G = aWorld([theWarlock, another], { _minorHolders: { warlock: { charId: 1 } } });
-  const limit = (hero: object, school: string) => botCastLimit(G, hero as unknown as Character, school);
+  const limit = (hero: object, school: string) =>
+    botCastLimit(theInputAComputerRealmPlansFrom(G, 0), hero as unknown as Character, school);
   expect({
     'his best school': limit(theWarlock, 'psychic'),
     'another school': limit(theWarlock, 'white'),
     'another hero': limit(another, 'psychic'),
-    'no holders worked out': botCastLimit(aWorld([theWarlock]), theWarlock as unknown as Character, 'psychic'),
+    'no holders worked out': botCastLimit(
+      theInputAComputerRealmPlansFrom(aWorld([theWarlock]), 0),
+      theWarlock as unknown as Character,
+      'psychic',
+    ),
   }).toEqual({ 'his best school': 3, 'another school': 1, 'another hero': 2, 'no holders worked out': 2 });
 });

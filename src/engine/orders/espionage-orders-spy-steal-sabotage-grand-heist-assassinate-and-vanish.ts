@@ -9,7 +9,7 @@ import { theHerosItemsHideHisFace, theSpysItemsMakeHisSpySure } from '../rules/t
 import { applyItemMaxHp, transferableItems } from '../personal-combat/helpers.ts';
 import { d100, rng } from '../dice-and-army-names.ts';
 import { dispFloor } from '../rules-on-plain-values/a-number-shown-to-a-player-rounded-down.ts';
-import { markProvinceCombat } from '../bots/intel.ts';
+import { markProvinceCombat } from '../world/the-mark-a-personal-combat-leaves-on-its-province-this-turn.ts';
 import { TM, noteEspionage, perkTier, skillLevel } from '../titles/perks.ts';
 import {
   theChanceARealmsDiscoveriesKeepASpysSuccessQuiet,

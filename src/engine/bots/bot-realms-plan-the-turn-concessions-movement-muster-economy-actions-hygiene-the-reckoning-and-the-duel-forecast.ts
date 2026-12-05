@@ -1,5 +1,5 @@
 import { COMBAT_ONLY_TACTICS } from '../army-tables.ts';
-import { theInputAComputerRealmPlansFrom } from './the-input-a-computer-realm-plans-from-its-view-its-realm-its-heroes-and-its-door.ts';
+import { theInputsOfTheComputerRealms } from './the-input-a-computer-realm-plans-from-its-view-its-realm-its-heroes-and-its-door.ts';
 import { runBotConcessions } from './missions.ts';
 import { runBotMovement } from './movement.ts';
 import { runBotEconomy, runBotOrderHygiene, theBotsRecordOpensForThePageThatAsks } from './economy.ts';
@@ -169,38 +169,41 @@ export function botRealmsPlanTheTurnConcessionsMovementMusterEconomyActionsSprin
   turnContext: TurnContext,
 ) {
   const { G, _botPlayerIdx, reckoningCalls } = turnContext;
-  // each computer realm's input (B-17cf): what it may read and write as it plans; the passes take it in B-17cg to cj
-  const theInputs = new Map([..._botPlayerIdx].map((pi) => [pi, theInputAComputerRealmPlansFrom(G, pi)]));
+  // each computer realm's input (B-17cf): what it may read and write as it plans, handed to every pass
+  const theInputs = theInputsOfTheComputerRealms(G, _botPlayerIdx);
   // the bots' record of their choices opens for the turn, where a page asks for it (the order hygiene closes it)
   theBotsRecordOpensForThePageThatAsks(G);
   // Phase 3 (pre) — item 2: any bot realm that has lost its last province concedes before it plans
   // a turn.
-  runBotConcessions(G, _botPlayerIdx, turnContext);
+  runBotConcessions(theInputs, turnContext);
   theBotsKeepWhatTheLoremastersBoardListedAtTheTurnsEnd(turnContext);
-  runBotMovement(G, _botPlayerIdx, {
+  runBotMovement(theInputs, {
     duelSim: (...a) => botHuntersDuelForecastFoughtOnCopiesOfBothHeroes(turnContext, ...a),
     terrainMult: (t, tr) => terrainMod(t, tr) * seaPenalty(t, tr),
   });
   // Phase 3b — economy: holders (characters not moving) in owned provinces spend the treasury on
   // sustainable reinforcements (and opportunistic hires). Must run AFTER movement so movers are
   // skipped.
-  runBotPhaseOne(G, _botPlayerIdx, 'muster'); // 2026-09-29: hosts in contact claim the chest first (and outmatched war-front hosts withdraw)
-  runBotEconomy(G, _botPlayerIdx);
+  runBotPhaseOne(theInputs, 'muster'); // 2026-09-29: hosts in contact claim the chest first (and outmatched war-front hosts withdraw)
+  runBotEconomy(theInputs);
   // Phase 3c — character actions: any bot character still idle (didn't move or recruit) trains,
   // heals, or explores instead of sitting on Defend. Must run AFTER movement + economy.
-  runBotActions(G, _botPlayerIdx);
+  runBotActions(theInputs);
   // Phase 3d — PHASE-ONE PASS (2026-09-29): what must happen in Spring, before any enemy can move, goes first.
-  runBotPhaseOne(G, _botPlayerIdx, 'order');
+  runBotPhaseOne(theInputs, 'order');
   // Phase 3e — ORDER HYGIENE (2026-09-29): drop bot orders that cannot work (capped practice, casts past the limit,
   // dead hires, skeletons handed to the living) and refill those phases, training together where possible.
-  runBotOrderHygiene(G, _botPlayerIdx);
+  runBotOrderHygiene(theInputs);
 
   // Phase 5 — a dominant bot king Calls the Reckoning (adds itself to the calls processed below). Its allies are those
   // its realm knows (a war declared on it without warning this turn: not yet, B-17h2): where they differ from the
   // relations as they stand now, each realm asks on the world with its own.
   // Whether it may call it is read from its view where the turn kept the world aside (B-17bk): the Titles card's answer.
   const mayCallAsItsViewShows = (pi: number) => theInputs.get(pi)?.view()?.titles.eligibility.ok ?? null;
-  const theWorldsAsEachKnowsIt = [..._botPlayerIdx].map((pi) => botTheWorldWithTheRelationsTheRealmKnows(G, pi));
+  const theWorldsAsEachKnowsIt = [...theInputs].map(([pi, input]) =>
+    // B-17cg: intel's world with the relations a realm knows still takes the saved game (its helpers' part)
+    botTheWorldWithTheRelationsTheRealmKnows(input.theSavedGameForTheReadsStillToFix, pi),
+  );
   if (theWorldsAsEachKnowsIt.every((world) => world === G))
     runBotReckoning(G, _botPlayerIdx, reckoningCalls, mayCallAsItsViewShows);
   else

@@ -66,16 +66,16 @@ T6 and T7, the rebuild's other tranches, and B-17's Runs A to D are done: their 
 [part 1](finished-steps-the-new-items-b-nn.md#b-17-the-bots-improvement-machinery) and
 [part 2](finished-steps-the-new-items-b-nn-part-2.md#b-17-continued)). The bots' improvement machinery works end to end.
 
-### 1. BOT-V1, the fixes and the shape, in one pull request
+### 1. BOT-V1, each computer realm plans from its own view
 
 B-17 is a group ([its heading and its rows](the-b-17-group-the-bots-improvement-machinery.md#b-17-the-bots-improvement-machinery)).
-BOT-V1 makes a computer realm plan from its realm's view. The move is built, and #1019 built the bots' input
-(B-17cf), the check on a realm's own forces (B-17cr) and most fixes, one commit a row, with one proof at the end (a
-maintainer's answer of 5 December). What is left, in
-[its own file](the-b-17-group-bot-v1-a-computer-realm-plans-from-its-realms-view.md): the rest of B-17cb and B-17cd
-(KD-567, KD-618 and KD-622, still open), B-17cs (KD-586, a computer realm's new king left idle; waits on question
-201), the code's shape (B-17cg to B-17cj), then B-17ck. #1019 also found KD-635, KD-636 and KD-637 (not yet
-assessed).
+BOT-V1 makes a computer realm plan from its realm's view. The move is built. #1019 built the bots' input (B-17cf),
+the check on a realm's own forces (B-17cr) and most fixes; #1020 built the heir (B-17cs), the fixes' tails, B-17ct and
+most of B-17cg to B-17cj: one commit a row, with one proof at the end (a maintainer's answer of 5 December). What is
+left, in [its own file](the-b-17-group-bot-v1-a-computer-realm-plans-from-its-realms-view.md): KD-567 of B-17cb
+(waiting on question 203), the rest of B-17cg to B-17cj (the helpers that still take the saved game, and the reads the
+switched functions make themselves), then B-17ck. #1019 also found KD-635, KD-636 and KD-637, and #1020 found KD-638
+(not yet assessed).
 
 **Why here** (a maintainer's answers of 3, 4 and 5 December): BOT-V1 is the next change to how the bots play, and
 the work most at hand. It comes before the new alignment abilities, so that their balance reports measure the

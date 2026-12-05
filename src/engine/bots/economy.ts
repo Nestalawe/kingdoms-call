@@ -1,10 +1,9 @@
 import { THE_HERO_ORDERS } from '../../content/the-hero-orders-their-keys-the-names-the-turn-reads-them-by-and-their-tiers.ts';
-import { KC_UNIT_CLASS, SPELL_DEFS_P } from '../../content/kingdoms-call-data.ts';
+import { SPELL_DEFS_P } from '../../content/kingdoms-call-data.ts';
 import { SKILL_LABELS } from '../army-tables.ts';
 import { theBaseChanceAPracticeAloneRaisesASkill } from '../rules-on-plain-values/the-chance-a-practice-alone-raises-a-skill-and-the-price-and-wage-a-druid-or-a-host-leader-cuts.ts';
 import { heroHireWage } from '../rules-on-plain-values/alignments-and-a-wandering-heros-hire-wage.ts';
 import { doARealmsDiscoveriesWaiveTheHiringBan } from '../rules/the-registry-of-discovery-effects.ts';
-import { UNIT_DRILL_BASE } from '../units/drill-and-spoils.ts';
 import { BOT_HEX_DIRS, BOT_SEA_ALL, botNeighbourProv } from './intel.ts';
 import { BOT_SPECIALIST_SKILLS } from './specialist-skills.ts';
 import {
@@ -16,10 +15,13 @@ import {
   botIsTeach,
   botLedger,
   botNearbyThreat,
-  botPracticeSkill,
   botRecruitOrder,
   botRoles,
 } from './strategy.ts';
+import {
+  botDrillUseful,
+  botPracticeSkill,
+} from '../orders/the-skill-a-computer-realms-hero-practises-next-and-whether-drilling-his-troops-helps.ts';
 import { BOT_SCHOOLS } from './schools.ts';
 import { botOrderLocs, botPickupOrder } from './missions.ts';
 import { botPracticeFallback } from './spellcraft.ts';
@@ -27,6 +29,10 @@ import { theNameOfTheSpell } from './the-name-of-a-spell-by-its-slug.ts';
 import { asItsGuardReadsIt } from '../rules-on-plain-values/a-guarded-value-read-as-it-is-and-a-skill-held-above-nothing.ts';
 import type { PhaseOrder } from '../../schemas/orders-a-realm-submits.ts';
 import type { Army, Character, GameState, Province } from '../../schemas/saved-game-state.ts';
+import type {
+  TheInputAComputerRealmPlansFrom,
+  TheInputsOfTheComputerRealmsBySeat,
+} from './the-input-a-computer-realm-plans-from-its-view-its-realm-its-heroes-and-its-door.ts';
 import type { ABotRealmsLedger, TheBotLedgersTally } from './intel.ts';
 import { whetherTheRealmHoldsTheProvinceAsItsViewShows } from './the-world-a-computer-realm-plans-from-kept-as-the-last-turn-ended.ts';
 import { theAlignmentARealmReadsAs } from '../rules-on-plain-values/the-alignment-a-realm-reads-as-its-own-or-the-one-a-realm-of-none-reads-as.ts';
@@ -47,7 +53,7 @@ import {
 } from '../rules-on-plain-values/the-orders-a-hero-gives-in-a-season-and-the-hit-points-he-has-when-his-maximum-is-not-written.ts';
 import {
   THE_WEIGHTS_OF_THE_SEAT_IN_PLAY,
-  eachBotRealmPlansInItsSeat,
+  eachComputerRealmPlansFromItsInputInItsSeat,
 } from './the-weights-each-bot-realms-seat-plays-read-live-the-newest-when-no-seat-is-set.ts';
 
 const theEconomy = THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.economyMusterAndPractice;
@@ -91,7 +97,9 @@ function theTurnsOrders(G: GameState): TheTurnsOrdersAsThePassesHoldThem {
 }
 /** A hero's plan where the pass has made sure he holds one (each of `mine` holds a plan): for none, the TypeError its
  *  read would throw. */
-function thePlanOf(G: GameState, c: Character): AnOrderAsThePassesReadIt[] {
+function thePlanOf(input: TheInputAComputerRealmPlansFrom, c: Character): AnOrderAsThePassesReadIt[] {
+  // the saved game, for the reads still to fix: its own (B-17cj)
+  const G = input.theSavedGameForTheReadsStillToFix;
   const o = theTurnsOrders(G)[c.id];
   if (o === undefined) throw new TypeError("Cannot read properties of undefined (reading '0')");
   return o;
@@ -153,16 +161,20 @@ function theTallyOf(L: ABotRealmsLedger): TheBotLedgersTally {
 // botUpkeep counts it). So recruitment is gated on BOTH an upfront gold reserve AND an upkeep
 // cap (total wages kept ≤ 90% of the bot's tax income). This ties army size to economic base — a
 // bot recruits more only as it expands — and prevents a wage spiral that would bankrupt it.
-// The economy's helpers (BOT_NAVAL_TYPES, botRecruitableTypes, botUpkeep, botTaxIncome, botAtWar, botMaxEnemyStack and
-// the fleet helpers) and botPracticeSkill (Phase 3c) are in bots/strategy.ts.
-export function runBotEconomy(G: GameState, botIdxSet: ReadonlySet<number> | null | undefined) {
-  if (!botIdxSet?.size || !asItsGuardReadsIt(G.world)) return;
+// The economy's helpers (BOT_NAVAL_TYPES, botRecruitableTypes, botUpkeep, botAtWar, botMaxEnemyStack and the fleet
+// helpers) are in bots/strategy.ts; the bare tax (botTaxIncome) and the next skill to practise (botPracticeSkill) are
+// the rules' (B-17ct).
+export function runBotEconomy(theInputs: TheInputsOfTheComputerRealmsBySeat) {
+  // the saved game, for the reads still to fix: this pass's own and its file's helpers' and the shared rules' and
+  // records' (B-17cj), intel's (B-17cg)
+  const G = theInputs.values().next().value?.theSavedGameForTheReadsStillToFix;
+  if (!G || !theInputs.size || !asItsGuardReadsIt(G.world)) return;
   G.turnOrders = asItsGuardReadsIt(G.turnOrders) ?? {};
-  eachBotRealmPlansInItsSeat(botIdxSet, (pi) => {
+  eachComputerRealmPlansFromItsInputInItsSeat(theInputs, (input, pi) => {
     const player = G.players[pi];
     if (!player || player.conceded) return; // conceded realms spend nothing
-    const L = botLedger(G, pi),
-      roles = botRoles(G, pi);
+    const L = botLedger(input),
+      roles = botRoles(input);
     // whether it holds a province, from its view where the turn kept the world aside (B-17bl)
     const itHolds = (P: Province | null | undefined): P is Province =>
       whetherTheRealmHoldsTheProvinceAsItsViewShows(G, pi, P);
@@ -193,7 +205,7 @@ export function runBotEconomy(G: GameState, botIdxSet: ReadonlySet<number> | nul
       if (!itHolds(prov)) return; // must control the province to raise troops
       const orders: AnOrderAsThePassesReadIt[] = [null, null, null, null, null];
       let ph = 0;
-      const hire = botHireOrder(G, pi, c, L);
+      const hire = botHireOrder(input, c, L);
       if (hire) orders[ph++] = hire;
       // Field troops muster to a co-located LEADER's banner when one stands here; else to the
       // holder
@@ -202,12 +214,12 @@ export function runBotEconomy(G: GameState, botIdxSet: ReadonlySet<number> | nul
         (l) => l?.alive && l.player === pi && roles.leaders.includes(l.id) && l.location === c.location,
       );
       const dest = ld && ld.id !== c.id ? ld.id : null;
-      const toks = botFieldRecruitTokens(G, pi, c, prov, L);
+      const toks = botFieldRecruitTokens(input, c, prov, L);
       const ro = botRecruitOrder(toks, dest);
       if (ro && ph < THE_ORDERS_A_HERO_GIVES_IN_A_SEASON) orders[ph++] = ro;
       // keep a single-unit garrison in every province (2/3 for valuable land / the capital once a
       // player is on our doorstep) — cheap tripwires, never a substitute for the field army.
-      const go = botGarrisonOrder(G, pi, prov, L);
+      const go = botGarrisonOrder(input, prov, L);
       if (go && ph < THE_ORDERS_A_HERO_GIVES_IN_A_SEASON) orders[ph++] = go;
       {
         const prev = theTurnsOrders(G)[c.id] ?? [];
@@ -227,7 +239,7 @@ export function runBotEconomy(G: GameState, botIdxSet: ReadonlySet<number> | nul
         }
       }
       if (orders.some((o) => o)) {
-        const tail = botPracticeFallback(G, pi, c);
+        const tail = botPracticeFallback(input, c);
         for (let p = 0; p < THE_ORDERS_A_HERO_GIVES_IN_A_SEASON; p++)
           orders[p] ??=
             p === ph
@@ -268,7 +280,7 @@ export function runBotEconomy(G: GameState, botIdxSet: ReadonlySet<number> | nul
         }
         if (x?.action === THE_HERO_ORDERS.pickup_army.key) return;
         if (filler(x) && !(x?.action === THE_HERO_ORDERS.defend.key && p === 0 && c._botRole === 'defender')) {
-          const po = botPickupOrder(G, pi, c, cur);
+          const po = botPickupOrder(input, c, cur);
           if (po) {
             o[p] = po;
             return;
@@ -302,7 +314,7 @@ export function runBotEconomy(G: GameState, botIdxSet: ReadonlySet<number> | nul
           L.budget >= theEconomy.theLeastBudgetFromWhichAHeroInAnIdlePhaseMustersMen &&
           L.upkeep < L.upkeepCap
         ) {
-          const toks = botFieldRecruitTokens(G, pi, c, cur, L).filter(
+          const toks = botFieldRecruitTokens(input, c, cur, L).filter(
             (t) => !BOT_SEA_ALL.has(t.split('|')[0] ?? '') || c._botRole === 'admiral',
           );
           const ro = botRecruitOrder(toks, null);
@@ -355,10 +367,10 @@ export function runBotEconomy(G: GameState, botIdxSet: ReadonlySet<number> | nul
         if (!k) return true;
         if (k.action === THE_HERO_ORDERS.practice.key)
           return !/drill the host|drill the fleet|lead the host cleanly/.test(k.desc || '') && !botIsTeach(k);
-        return k.action === THE_HERO_ORDERS.defend.key && p > 0 && !botNearbyThreat(G, pi, m);
+        return k.action === THE_HERO_ORDERS.defend.key && p > 0 && !botNearbyThreat(input, m);
       };
       mine.forEach((t) => {
-        const to = thePlanOf(G, t);
+        const to = thePlanOf(input, t);
         const tl = placesOf(t);
         for (let p = 0; p < THE_ORDERS_A_HERO_GIVES_IN_A_SEASON; p++) {
           const x = to[p];
@@ -377,7 +389,7 @@ export function runBotEconomy(G: GameState, botIdxSet: ReadonlySet<number> | nul
             if (!best || ml > theLevelOf(best, S)) best = m;
           }
           if (!best) continue;
-          const mo = thePlanOf(G, best);
+          const mo = thePlanOf(input, best);
           const taught = mo[p];
           if (taught?.action === THE_HERO_ORDERS.practice.key && taught.target === S) continue; // already teaching
           mo[p] = {
@@ -410,7 +422,7 @@ export function runBotEconomy(G: GameState, botIdxSet: ReadonlySet<number> | nul
               const ml = L_.get(m.id);
               if (ml?.[p] == null || ml[p] !== tl[p]) return;
               if (!filler(m, p)) return;
-              const mo = thePlanOf(G, m);
+              const mo = thePlanOf(input, m);
               const cur = mo[p];
               if (cur?.action === THE_HERO_ORDERS.practice.key && (cur.target === S || cur.target === theCraftOf(m)))
                 return;
@@ -447,7 +459,7 @@ export function runBotEconomy(G: GameState, botIdxSet: ReadonlySet<number> | nul
             !(x.desc || '').includes('(taught by '),
         );
         if (p < 0) return;
-        const toks = botFieldRecruitTokens(G, pi, c, prov, L).filter((t) => !BOT_SEA_ALL.has(t.split('|')[0] ?? ''));
+        const toks = botFieldRecruitTokens(input, c, prov, L).filter((t) => !BOT_SEA_ALL.has(t.split('|')[0] ?? ''));
         const ro = botRecruitOrder(toks, null);
         if (ro) {
           ro.desc += ' (for the host)';
@@ -477,22 +489,13 @@ export const BOT_HYG_CRAFT = new Set(['sage', 'explorer', 'spy', 'thief']);
 export function theSoloChanceAt(l: number): number {
   return theBaseChanceAPracticeAloneRaisesASkill(l);
 }
-export function botDrillUseful(c: Character, S: string) {
-  if (S !== 'tactical' && S !== 'naval') return false;
-  const sea = new Set(asItsGuardReadsIt(KC_UNIT_CLASS)?.sea ?? []);
-  const drillBase: Readonly<Partial<Record<string, number>>> = UNIT_DRILL_BASE;
-  return theUnitsWithGapsOf(c).some(
-    (a) =>
-      a &&
-      !a._isSkeletal &&
-      !a._phantom &&
-      (drillBase[a.quality] ?? 0) > 0 &&
-      (S === 'naval' ? sea.has(a.type) : !sea.has(a.type)),
-  );
-}
-export function runBotOrderHygiene(G: GameState, botIdxSet: ReadonlySet<number>) {
+export function runBotOrderHygiene(theInputs: TheInputsOfTheComputerRealmsBySeat) {
+  // the saved game, for the reads still to fix: this pass's own and its file's helpers' and the shared rules' and
+  // records' (B-17cj)
+  const G = theInputs.values().next().value?.theSavedGameForTheReadsStillToFix;
+  if (!G) return; // no computer realm: nothing to check
   const tally = typeof window !== 'undefined' && window.__botHyg ? window.__botHyg : null;
-  eachBotRealmPlansInItsSeat(botIdxSet, (pi) => {
+  eachComputerRealmPlansFromItsInputInItsSeat(theInputs, (input, pi) => {
     // each outcome counted in the realm's record of the turn, and in the page's tally
     const bump = (k: AnOrderHygienesOutcome) => {
       theBotsRecordCountsAHygienesOutcome(G, pi, k);
@@ -506,7 +509,7 @@ export function runBotOrderHygiene(G: GameState, botIdxSet: ReadonlySet<number>)
     );
     if (!mine.length) return;
     const LOC = new Map<number, (number | null)[]>();
-    mine.forEach((x) => LOC.set(x.id, botOrderLocs(G, x)));
+    mine.forEach((x) => LOC.set(x.id, botOrderLocs(input, x)));
     const lv = (ch: Character, S: string) => theLevelOf(ch, S);
     const ord = (ch: Character, p: number) => (theTurnsOrders(G)[ch.id] ?? [])[p];
     const at = (ch: Character, p: number) => {
@@ -527,7 +530,7 @@ export function runBotOrderHygiene(G: GameState, botIdxSet: ReadonlySet<number>)
     // ── 1. SPELLS: the per-turn school limit, and one Elemental Summon a turn
     const spells: Readonly<Partial<Record<string, { readonly school?: string | null | undefined }>>> = SPELL_DEFS_P;
     mine.forEach((c) => {
-      const o = thePlanOf(G, c);
+      const o = thePlanOf(input, c);
       const used: Partial<Record<string, number>> = {};
       let summoned = false;
       for (let p = 0; p < THE_ORDERS_A_HERO_GIVES_IN_A_SEASON; p++) {
@@ -545,7 +548,7 @@ export function runBotOrderHygiene(G: GameState, botIdxSet: ReadonlySet<number>)
         }
         const school = d.school;
         const lim = botCastLimit(
-          G,
+          input,
           c,
           school,
           o.slice(0, p).filter((y) => y?.action === THE_HERO_ORDERS.practice.key && y.target === school).length,
@@ -566,7 +569,7 @@ export function runBotOrderHygiene(G: GameState, botIdxSet: ReadonlySet<number>)
       let gold = P.gold || 0;
       const H: [Character, number, PhaseOrder][] = [];
       mine.forEach((c) => {
-        const o = thePlanOf(G, c);
+        const o = thePlanOf(input, c);
         for (let p = 0; p < THE_ORDERS_A_HERO_GIVES_IN_A_SEASON; p++) {
           const x = o[p];
           if (x?.action === THE_HERO_ORDERS.hire.key) H.push([c, p, x]);
@@ -607,7 +610,7 @@ export function runBotOrderHygiene(G: GameState, botIdxSet: ReadonlySet<number>)
     }
     // ── 3. HAND-OVERS: Skeletal Armies follow only an Undead commander — keep them, pass on the rest
     mine.forEach((c) => {
-      const o = thePlanOf(G, c);
+      const o = thePlanOf(input, c);
       for (let p = 0; p < THE_ORDERS_A_HERO_GIVES_IN_A_SEASON; p++) {
         const x = o[p];
         if (!(x?.action === THE_HERO_ORDERS.leave_army.key && x.extra)) continue;
@@ -644,7 +647,7 @@ export function runBotOrderHygiene(G: GameState, botIdxSet: ReadonlySet<number>)
     });
     // ── 4. PRACTICE at the drill cap: only to teach, or to drill troops that can still improve
     mine.forEach((c) => {
-      const o = thePlanOf(G, c);
+      const o = thePlanOf(input, c);
       for (let p = 0; p < THE_ORDERS_A_HERO_GIVES_IN_A_SEASON; p++) {
         const x = o[p];
         if (!isPr(x)) continue;
@@ -699,10 +702,10 @@ export function runBotOrderHygiene(G: GameState, botIdxSet: ReadonlySet<number>)
       return aPaddingOrder(G, 'hold', { action: 'defend', target: '', extra: '', desc: 'Hold' });
     };
     dead.forEach(([c, p]) => {
-      thePlanOf(G, c)[p] = null;
+      thePlanOf(input, c)[p] = null;
     });
     dead.forEach(([c, p]) => {
-      const plan = thePlanOf(G, c);
+      const plan = thePlanOf(input, c);
       plan[p] ??= filler(c, p);
     });
     // ── 5. TRAIN TOGETHER: a free hero standing with a trainee teaches him (a certain level), or pairs with him at
@@ -712,7 +715,7 @@ export function runBotOrderHygiene(G: GameState, botIdxSet: ReadonlySet<number>)
       const k = ord(m, p);
       if (!k) return true;
       if (k.action === THE_HERO_ORDERS.defend.key)
-        return p > 0 && !/Watch|lies in wait/i.test(k.desc || '') && !botNearbyThreat(G, pi, m);
+        return p > 0 && !/Watch|lies in wait/i.test(k.desc || '') && !botNearbyThreat(input, m);
       if (!isPr(k) || isDrill(k) || /\((teach|taught by|with) /.test(k.desc || '')) return false;
       if (m._botRole === 'slayer' || m._botRole === 'mage') return false;
       if (BOT_HYG_CRAFT.has(k.target) && m._botRole !== undefined && BOT_SPECIALIST_ROLES.has(m._botRole)) return false;
@@ -732,7 +735,7 @@ export function runBotOrderHygiene(G: GameState, botIdxSet: ReadonlySet<number>)
           if (lv(m, S) > tl && (!mentor || lv(m, S) > lv(mentor, S))) mentor = m;
         }
         if (mentor) {
-          thePlanOf(G, mentor)[p] = {
+          thePlanOf(input, mentor)[p] = {
             action: 'practice',
             target: S,
             extra: '',
@@ -750,7 +753,7 @@ export function runBotOrderHygiene(G: GameState, botIdxSet: ReadonlySet<number>)
           if (theSoloChanceAt(tl) * 1.5 >= own) peer = m;
         }
         if (peer) {
-          thePlanOf(G, peer)[p] = {
+          thePlanOf(input, peer)[p] = {
             action: 'practice',
             target: S,
             extra: '',
@@ -765,10 +768,10 @@ export function runBotOrderHygiene(G: GameState, botIdxSet: ReadonlySet<number>)
       theBotsRecordClosesARealmsTurn(
         G,
         pi,
-        mine.map((hero) => ({ hero, plan: thePlanOf(G, hero) })),
+        mine.map((hero) => ({ hero, plan: thePlanOf(input, hero) })),
         {
           schools: BOT_SCHOOLS,
-          theLimitOf: (hero, school, practised) => botCastLimit(G, hero, school, practised),
+          theLimitOf: (hero, school, practised) => botCastLimit(input, hero, school, practised),
           theSchoolOfACast: (x) => theSchoolOfACastOrder(x, spells),
           practises: (x, school) =>
             !!x && 'action' in x && x.action === THE_HERO_ORDERS.practice.key && 'target' in x && x.target === school,

@@ -13,7 +13,7 @@ import {
   THE_HERO_WHOSE_ORDER_IS_RESOLVING,
   THE_PHASE_THE_LINE_IS_WRITTEN_IN,
 } from '../turn/events-and-their-audiences.ts';
-import { botTaxIncome } from '../bots/strategy.ts';
+import { botTaxIncome } from '../rules-on-plain-values/the-bare-tax-of-the-provinces-a-realm-holds.ts';
 import { theDefendersAsTheSpyNamesThem } from './the-facts-what-a-spy-learns-lines-record.ts';
 import { asItsGuardReadsIt } from '../rules-on-plain-values/a-guarded-value-read-as-it-is-and-a-skill-held-above-nothing.ts';
 import { theOneThePickFell } from '../orders/spells/what-an-action-spell-of-the-cast-spell-order-is-handed.ts';

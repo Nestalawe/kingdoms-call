@@ -28,6 +28,7 @@ import {
   quietEngineLog,
 } from '../lib/the-middle-of-a-bot-world-in-a-turn-on-the-engines-modules.ts';
 import { pageText } from '../lib/source.ts';
+import { theInputAComputerRealmPlansFrom } from '../../src/engine/bots/the-input-a-computer-realm-plans-from-its-view-its-realm-its-heroes-and-its-door.ts';
 
 const LADDER = [0, 0, 1, 1, 2, 3];
 const engine = await loadTheEngineOnItsModules({ seed: 1 });
@@ -47,8 +48,11 @@ const computeMovePoolMax = thePools.computeMovePoolMax as unknown as (t: typeof 
 const theMovement = await import('../../src/engine/units/movement.ts');
 const navalSpeedBonus = theMovement.navalSpeedBonus as unknown as (baseSpeed: number, level: number) => number;
 const theBotsStrategy = await import('../../src/engine/bots/strategy.ts');
-const botLandReach = theBotsStrategy.botLandReach as unknown as (G: object, c: object) => number;
-const botSeaReach = theBotsStrategy.botSeaReach as unknown as (G: object, c: object) => number;
+const botLandReach = theBotsStrategy.botLandReach as unknown as (input: object, c: object) => number;
+const botSeaReach = theBotsStrategy.botSeaReach as unknown as (input: object, c: object) => number;
+// `as`: the turns' context holds the engine's world untyped; the bots read it as a saved game, through realm 0's input
+const theInputOfRealm0 = (G: object) =>
+  theInputAComputerRealmPlansFrom(G as unknown as Parameters<typeof theInputAComputerRealmPlansFrom>[0], 0);
 const { ARMY_SPEED_MASTER } = await import('../../src/engine/army-tables.ts');
 const theTurnReport = await import('../../src/views/turn-report.ts');
 const buildTurnReport = theTurnReport.buildTurnReport as unknown as (view: unknown) => {
@@ -120,16 +124,23 @@ test("the turn report (what the orders form shows): each unit's move rate at Mar
 
 test('the bots plan with the same ladder', () => {
   expect(
-    botLandReach(tc.G, { armies: [{ type: 'Free Lances' }], skills: { march: 1 } }),
+    botLandReach(theInputOfRealm0(tc.G), { armies: [{ type: 'Free Lances' }], skills: { march: 1 } }),
     'Free Lances at March 1',
   ).toBe(4);
   expect(
-    botLandReach(tc.G, { armies: [{ type: 'Shieldwall Levies' }], skills: { march: 5 } }),
+    botLandReach(theInputOfRealm0(tc.G), {
+      armies: [{ type: 'Shieldwall Levies' }],
+      skills: { march: 5 },
+    }),
     'Levies at March 5',
   ).toBe(5);
-  expect(botSeaReach(tc.G, { armies: [{ type: 'Galleon Fleet' }], skills: { naval: 1 } }), 'Galleons at Naval 1').toBe(
-    3,
-  );
+  expect(
+    botSeaReach(theInputOfRealm0(tc.G), {
+      armies: [{ type: 'Galleon Fleet' }],
+      skills: { naval: 1 },
+    }),
+    'Galleons at Naval 1',
+  ).toBe(3);
 });
 
 test("the bots' reaches are the move pools the turn works out, capped at the season's five orders (#950)", () => {
@@ -154,7 +165,7 @@ test("the bots' reaches are the move pools the turn works out, capped at the sea
       const pools = computeMovePoolMax(tc, c);
       return {
         theTurns: [Math.min(5, pools.land), Math.min(5, pools.sea)],
-        theBots: [botLandReach(tc.G, c), botSeaReach(tc.G, c)],
+        theBots: [botLandReach(theInputOfRealm0(tc.G), c), botSeaReach(theInputOfRealm0(tc.G), c)],
       };
     });
   try {

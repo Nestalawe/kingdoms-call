@@ -1,7 +1,8 @@
 // A computer realm's free-phase actions read the ground and the standings from its view of the world as the last turn
 // ended (B-17bm, R-043): whether a hero standing still explores the province under him (runBotActions: its own or
 // nobody's, and not yet wholly explored), which of its own provinces a mage blesses or hides under false land
-// (botCastPlan), and the titles it chases from the standings the Titles card shows (botTargetTitles). Each case keeps
+// (botCastPlan), the rival's province beside him an elementalist shakes, by the holder and wealth its map shows
+// (B-17cb), and the titles it chases from the standings the Titles card shows (botTargetTitles). Each case keeps
 // the world as the turn does, then changes the world as it stands, and asks: an answer that follows the change is a
 // read still on the saved game.
 // Level 1 (unit): each helper called directly on the engine's modules, on the middle of a bot world
@@ -15,6 +16,8 @@ import { playerView } from '../../src/engine/sight/what-each-realm-may-see-of-th
 import { upgradeGameState } from '../../src/engine/saves/upgrade-a-saved-game-and-check-it.ts';
 
 import { THE_STATES_TWO_REALMS_STAND_IN } from '../../src/content/the-relations-between-two-realms-the-three-states-a-pair-stands-in-and-the-treat-declaration.ts';
+import { theInputsOfTheComputerRealms } from '../../src/engine/bots/the-input-a-computer-realm-plans-from-its-view-its-realm-its-heroes-and-its-door.ts';
+import { theInputAComputerRealmPlansFrom } from '../../src/engine/bots/the-input-a-computer-realm-plans-from-its-view-its-realm-its-heroes-and-its-door.ts';
 
 const SEED = Number(process.env['KC_SEED']) >>> 0 || 1;
 
@@ -74,7 +77,7 @@ describe("a computer realm's actions, cast plan and titles read the world as the
     const G = keptThen(b);
     // after the last turn ended: the province under him taken by realm 1
     b.own(b.must(G.world.provinces[b.X.id], 'the middle province'), 1);
-    runBotActions(G, new Set([0]));
+    runBotActions(theInputsOfTheComputerRealms(G, new Set([0])));
     expect(explores(G, hero.id)).toBe(true);
   });
 
@@ -85,7 +88,7 @@ describe("a computer realm's actions, cast plan and titles read the world as the
     // after the last turn ended: the province under him wholly explored
     const X = b.must(G.world.provinces[b.X.id], 'the middle province');
     X.exploredBy = { ...X.exploredBy, 0: 100 };
-    runBotActions(G, new Set([0]));
+    runBotActions(theInputsOfTheComputerRealms(G, new Set([0])));
     expect(explores(G, hero.id)).toBe(true);
   });
 
@@ -94,7 +97,9 @@ describe("a computer realm's actions, cast plan and titles read the world as the
     const priest = b.hero({ player: 0, at: b.X, skills: { white: 1 } });
     const G = keptThen(b);
     itLosesItsLand(b, G);
-    const plan = botCastPlan(G, 0, asSaved(G, priest.id), G.world.provinces[b.X.id], { max: 4 });
+    const plan = botCastPlan(theInputAComputerRealmPlansFrom(G, 0), asSaved(G, priest.id), G.world.provinces[b.X.id], {
+      max: 4,
+    });
     expect(plan.map((o) => o.extra)).toContain(String(b.X.id));
   });
 
@@ -103,7 +108,10 @@ describe("a computer realm's actions, cast plan and titles read the world as the
     const mage = b.hero({ player: 0, at: b.X, skills: { illusory: 1 } });
     const G = keptThen(b);
     itLosesItsLand(b, G);
-    const plan = botCastPlan(G, 0, asSaved(G, mage.id), G.world.provinces[b.X.id], { max: 4, threat: true });
+    const plan = botCastPlan(theInputAComputerRealmPlansFrom(G, 0), asSaved(G, mage.id), G.world.provinces[b.X.id], {
+      max: 4,
+      threat: true,
+    });
     expect(plan.map((o) => o.extra)).toContain(String(b.X.id));
   });
 
@@ -114,7 +122,9 @@ describe("a computer realm's actions, cast plan and titles read the world as the
     b.hero({ player: 1, at: b.must(b.ring1[1], 'a province'), troops: 8 });
     const mage = b.hero({ player: 0, at: b.X, skills: { illusory: 1 } });
     const G = keptThen(b);
-    const plan = botCastPlan(G, 0, asSaved(G, mage.id), G.world.provinces[b.X.id], { max: 4 });
+    const plan = botCastPlan(theInputAComputerRealmPlansFrom(G, 0), asSaved(G, mage.id), G.world.provinces[b.X.id], {
+      max: 4,
+    });
     expect(plan.some((o) => o.desc.startsWith('Cast Illusory Terrain on '))).toBe(true);
   });
 
@@ -134,7 +144,7 @@ describe("a computer realm's actions, cast plan and titles read the world as the
           ),
           { tm: { monster: 50 } },
         );
-      return botTargetTitles(G, 0);
+      return botTargetTitles(theInputAComputerRealmPlansFrom(G, 0));
     };
     const before = chased(false);
     // Monster-Bane, which only the standings give (training never chases a title of beasts' deeds)
@@ -155,8 +165,70 @@ describe("a computer realm's actions, cast plan and titles read the world as the
       const G = keptThen(b);
       // after the last turn ended: the game over, which makes the standings public
       if (over) G.gameOver = { winner: null, turn: 2, standings: [], _announced: false };
-      return botTargetTitles(G, 0);
+      return botTargetTitles(theInputAComputerRealmPlansFrom(G, 0));
     };
     expect(chased(true)).toEqual(chased(false));
+  });
+
+  /** An elementalist's casts in the middle province, beside a province of realm 1 (at war) worth an Earthquake as the
+   *  last turn ended (`rival`); `after` changes that province in the world as it stands. */
+  function theElementalistsCastsAfter(after: (rival: { owner: number | null; tax: number }) => void) {
+    const b = stage();
+    b.G.relations = { '0-1': THE_STATES_TWO_REALMS_STAND_IN.atWar };
+    const rival = b.must(b.ring1[2], 'a province beside the middle');
+    b.own(rival, 1);
+    rival.tax = 6;
+    const mage = b.hero({ player: 0, at: b.X, skills: { elemental: 5 } });
+    const G = keptThen(b);
+    after(b.must(G.world.provinces[rival.id], 'the rival province'));
+    return botCastPlan(theInputAComputerRealmPlansFrom(G, 0), asSaved(G, mage.id), G.world.provinces[b.X.id], {
+      max: 4,
+    })
+      .filter((o) => o.desc.startsWith('Cast Earthquake on '))
+      .map((o) => o.extra === String(rival.id));
+  }
+
+  test("an elementalist shakes a province beside him that its map shows as a rival's (B-17cb)", () => {
+    expect(
+      theElementalistsCastsAfter(() => undefined),
+      'the Earthquake, the world as kept',
+    ).toEqual([true]);
+    expect(
+      theElementalistsCastsAfter((rival) => {
+        rival.owner = null; // after the last turn ended: lost by the rival to no realm
+      }),
+      'the Earthquake',
+    ).toEqual([true]);
+  });
+
+  test('an elementalist shakes a province beside him rich enough as its view gives its wealth (B-17cb)', () => {
+    expect(
+      theElementalistsCastsAfter((rival) => {
+        rival.tax = 1; // after the last turn ended: poor
+      }),
+      'the Earthquake',
+    ).toEqual([true]);
+  });
+
+  test('an elementalist shakes the richer of two rival provinces beside him as its view gives their wealth (B-17cb)', () => {
+    const b = stage();
+    b.G.relations = { '0-1': THE_STATES_TWO_REALMS_STAND_IN.atWar };
+    const [richer, poorer] = [b.must(b.ring1[2], 'a province beside'), b.must(b.ring1[3], 'another beside')];
+    b.own(richer, 1);
+    b.own(poorer, 1);
+    richer.tax = 8;
+    poorer.tax = 5;
+    const mage = b.hero({ player: 0, at: b.X, skills: { elemental: 5 } });
+    const G = keptThen(b);
+    // after the last turn ended: the wealth the other way about
+    b.must(G.world.provinces[richer.id], 'the richer').tax = 5;
+    b.must(G.world.provinces[poorer.id], 'the poorer').tax = 8;
+    const plan = botCastPlan(theInputAComputerRealmPlansFrom(G, 0), asSaved(G, mage.id), G.world.provinces[b.X.id], {
+      max: 4,
+    });
+    expect(
+      plan.filter((o) => o.desc.startsWith('Cast Earthquake on ')).map((o) => o.extra),
+      'the Earthquake',
+    ).toEqual([String(richer.id)]);
   });
 });

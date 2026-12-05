@@ -11,8 +11,10 @@
 //   another's.
 // Each is read when asked, not when the input is made: the passes may replace the turn's orders, so an input made as
 // the plan begins gives what the bots would read at that moment.
-// One field more holds the saved game itself. The bots' passes still take the saved game, not this input (B-17cg to
-// B-17cj switch them), so no read goes through the field yet. B-17ck deletes it.
+// One field more holds the saved game itself, for the reads still to fix. The passes, and most helpers below them,
+// take a computer realm's input (B-17cg to B-17cj); a function that still reads the saved game, or hands it to a helper
+// not yet switched, reads it through this field, in a line that names the rows whose helpers it still hands it to.
+// B-17ck deletes the field.
 import type { PlayerView } from '../sight/what-each-realm-may-see-of-the-world.ts';
 import type { Character, GameState } from '../../schemas/saved-game-state.ts';
 import type { PhaseOrder } from '../../schemas/orders-a-realm-submits.ts';
@@ -49,7 +51,8 @@ export interface TheInputAComputerRealmPlansFrom {
   readonly theSavedGameForTheReadsStillToFix: GameState;
 }
 
-/** Realm `seat`'s input for planning `G`'s turn. Only the plan's entry point makes one (B-17ck makes that a check). */
+/** Realm `seat`'s input for planning `G`'s turn. Only the plan's entry point and the bots' diplomacy make one (B-17ck
+ *  makes that a check). */
 export function theInputAComputerRealmPlansFrom(G: GameState, seat: number): TheInputAComputerRealmPlansFrom {
   const isItsOwnLivingHero = (heroId: number) =>
     G.characters.some((c) => c.id === heroId && c.alive && c.player === seat);
@@ -71,4 +74,16 @@ export function theInputAComputerRealmPlansFrom(G: GameState, seat: number): The
     },
     theSavedGameForTheReadsStillToFix: G,
   };
+}
+
+/** The inputs of the turn's computer realms, by seat, in the order they plan (the order of the turn's set of them). */
+export type TheInputsOfTheComputerRealmsBySeat = ReadonlyMap<number, TheInputAComputerRealmPlansFrom>;
+
+/** The inputs of `G`'s computer realms in seats `seats`, in that order (none for no seats). The plan's entry point
+ *  makes them once a turn and hands them to every pass. */
+export function theInputsOfTheComputerRealms(
+  G: GameState,
+  seats: Iterable<number> | null | undefined,
+): TheInputsOfTheComputerRealmsBySeat {
+  return new Map([...(seats ?? [])].map((seat) => [seat, theInputAComputerRealmPlansFrom(G, seat)]));
 }

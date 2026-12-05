@@ -16,9 +16,11 @@
 // Not lower: a static test can't call the rules, and the question is what they answer.
 import { describe, expect, test, vi } from 'vitest';
 import type * as TheWeightsModule from '../../src/engine/bots/the-weights-of-the-bots-first-version-what-a-unit-of-each-kind-of-result-is-worth.ts';
-import { botWarAssess, noteRealmBattle } from '../../src/engine/bots/war.ts';
+import { botWarAssess } from '../../src/engine/bots/war.ts';
+import { noteRealmBattle } from '../../src/engine/world/the-news-the-world-keeps-of-each-battle-between-two-realms.ts';
 import { skillsKnownTo } from '../../src/engine/heroes/effective-skills-and-hidden-heroes.ts';
 import type { GameState } from '../../src/schemas/saved-game-state.ts';
+import { theInputAComputerRealmPlansFrom } from '../../src/engine/bots/the-input-a-computer-realm-plans-from-its-view-its-realm-its-heroes-and-its-door.ts';
 
 // The weights' two numbers as a tuned file might set them: 1 turn each, where the rules say 4 and 8.
 const theChangedTurns = vi.hoisted(() => 1);
@@ -88,7 +90,7 @@ describe('the bots weigh their record against a rival over the same 4 turns', ()
         { t: 6, p: 0, a: 0, d: 1, w: 0, al: 0, dl: 0 },
       ],
     });
-    const theAssessment = botWarAssess(G, 0, 1, null);
+    const theAssessment = botWarAssess(theInputAComputerRealmPlansFrom(G, 0), 1, null);
     expect({ wins: theAssessment.wins, losses: theAssessment.losses }).toEqual({ wins: 0, losses: 1 });
   });
 });
@@ -108,12 +110,15 @@ describe('a rival’s lost battle is news to a realm only if it fought in it (B-
       _battleNews: [{ t: 9, p: 0, a: 1, d: defender, w: 0, al: 0, dl: 0 }],
     });
   test('a battle realm 1 lost to realm 2 on a field realm 0 sees now is no opportunity to realm 0', () => {
-    expect(botWarAssess(aBattleRealm1LostIn0sSight(2), 0, 1, null).opp, 'its report never told it').not.toContain(
-      'lost a battle',
-    );
+    expect(
+      botWarAssess(theInputAComputerRealmPlansFrom(aBattleRealm1LostIn0sSight(2), 0), 1, null).opp,
+      'its report never told it',
+    ).not.toContain('lost a battle');
   });
   test('the same battle lost to realm 0 itself is its opportunity', () => {
-    expect(botWarAssess(aBattleRealm1LostIn0sSight(0), 0, 1, null).opp).toContain('lost a battle');
+    expect(botWarAssess(theInputAComputerRealmPlansFrom(aBattleRealm1LostIn0sSight(0), 0), 1, null).opp).toContain(
+      'lost a battle',
+    );
   });
 });
 

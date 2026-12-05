@@ -31,6 +31,7 @@ import { playerView } from '../../src/engine/sight/what-each-realm-may-see-of-th
 import { upgradeGameState } from '../../src/engine/saves/upgrade-a-saved-game-and-check-it.ts';
 import { THE_STATES_TWO_REALMS_STAND_IN } from '../../src/content/the-relations-between-two-realms-the-three-states-a-pair-stands-in-and-the-treat-declaration.ts';
 import type { GameState } from '../../src/schemas/saved-game-state.ts';
+import { theInputAComputerRealmPlansFrom } from '../../src/engine/bots/the-input-a-computer-realm-plans-from-its-view-its-realm-its-heroes-and-its-door.ts';
 
 const SEED = Number(process.env['KC_SEED']) >>> 0 || 1;
 
@@ -77,7 +78,7 @@ describe("the route and role helpers read a computer realm's own land from the w
     const { b } = stage();
     const G = keptThen(b);
     b.own(b.must(G.world.provinces[b.X.id], 'the middle province'), null); // its home lost
-    expect(botHomeId(G, 0), 'its home').toBe(b.X.id);
+    expect(botHomeId(theInputAComputerRealmPlansFrom(G, 0)), 'its home').toBe(b.X.id);
   });
 
   test('with no home of its own, its richest province is the one its view shows as its own', () => {
@@ -87,14 +88,14 @@ describe("the route and role helpers read a computer realm's own land from the w
     b.X.tax = 1;
     const G = keptThen(b);
     b.own(b.must(G.world.provinces[beside.id], 'the province beside'), null); // the richer one lost
-    expect(botHomeId(G, 0), 'its richest').toBe(beside.id);
+    expect(botHomeId(theInputAComputerRealmPlansFrom(G, 0)), 'its richest').toBe(beside.id);
   });
 
   test('its realm is as wide as the land its view shows as its own', () => {
     const { b } = stage();
     const G = keptThen(b);
     allItsLandLost(b, G);
-    expect(botEmpireDiameter(G, 0), 'how wide').toBe(1);
+    expect(botEmpireDiameter(theInputAComputerRealmPlansFrom(G, 0)), 'how wide').toBe(1);
   });
 
   test('a rival host at war on land its view shows as its own is an attack, and its home wants a garrison', () => {
@@ -104,8 +105,11 @@ describe("the route and role helpers read a computer realm's own land from the w
     b.hero({ player: 1, at: b.X, troops: 3 });
     const G = keptThen(b);
     allItsLandLost(b, G);
-    expect(botUnderAttack(G, 0), 'under attack').toBe(true);
-    expect(botGarrisonTarget(G, G.world.provinces[b.X.id], 0), 'its home garrison').toBeGreaterThan(0);
+    expect(botUnderAttack(theInputAComputerRealmPlansFrom(G, 0)), 'under attack').toBe(true);
+    expect(
+      botGarrisonTarget(theInputAComputerRealmPlansFrom(G, 0), G.world.provinces[b.X.id]),
+      'its home garrison',
+    ).toBeGreaterThan(0);
   });
 
   test('a rival host at war beside land its view shows as its own is an attack', () => {
@@ -118,7 +122,7 @@ describe("the route and role helpers read a computer realm's own land from the w
     b.hero({ player: 1, at: outside, troops: 3 });
     const G = keptThen(b);
     allItsLandLost(b, G);
-    expect(botUnderAttack(G, 0), 'under attack').toBe(true);
+    expect(botUnderAttack(theInputAComputerRealmPlansFrom(G, 0)), 'under attack').toBe(true);
   });
 
   test('its ports for ships and for flyers are the land its view shows as its own', () => {
@@ -127,11 +131,11 @@ describe("the route and role helpers read a computer realm's own land from the w
     const G = keptThen(b);
     allItsLandLost(b, G);
     expect(
-      botCoastalPorts(G, 0).map((p) => p.id),
+      botCoastalPorts(theInputAComputerRealmPlansFrom(G, 0)).map((p) => p.id),
       'its ports for ships',
     ).toContain(b.X.id);
     expect(
-      botFlyerPorts(G, 0).map((p) => p.id),
+      botFlyerPorts(theInputAComputerRealmPlansFrom(G, 0)).map((p) => p.id),
       'its ports for flyers',
     ).toContain(b.X.id);
   });
@@ -149,7 +153,7 @@ describe("the route and role helpers read a computer realm's own land from the w
       });
     const G = keptThen(b);
     b.own(b.must(G.world.provinces[sea.id], 'the sea'), null); // after the last turn ended: the sea lost
-    expect(botSeaWorthTaking(G, 0), 'worth taking').toBe(false);
+    expect(botSeaWorthTaking(theInputAComputerRealmPlansFrom(G, 0)), 'worth taking').toBe(false);
   });
 
   test('a small court wants no admiral while its view shows land of its own on an open border', () => {
@@ -164,7 +168,7 @@ describe("the route and role helpers read a computer realm's own land from the w
     b.hero({ player: 0, at: b.X, skills: { melee: 1, tactical: 0, march: 0, naval: 2, spy: 0 } });
     const G = keptThen(b);
     allItsLandLost(b, G);
-    botRoles(G, 0);
+    botRoles(theInputAComputerRealmPlansFrom(G, 0));
     expect(
       G.characters.filter((c) => c._botRole === 'admiral').map((c) => c.id),
       'no admiral',
@@ -212,7 +216,7 @@ describe("marching and the border read a computer realm's own land from its view
     const { b, lost } = stageTheLandItLost();
     const G = keptThen(b);
     const at = b.must(G.world.provinces[lost.id], 'the lost province');
-    expect(botIsEdge(G, 0, at), 'its lost neighbours are open country').toBe(true);
+    expect(botIsEdge(theInputAComputerRealmPlansFrom(G, 0), at), 'its lost neighbours are open country').toBe(true);
   });
 
   test('where no turn kept the world, the holder its map shows, as before', () => {
@@ -221,6 +225,6 @@ describe("marching and the border read a computer realm's own land from its view
     upgradeGameState(G);
     const at = b.must(G.world.provinces[lost.id], 'the lost province');
     expect(botPassable(G, 0, at), 'passable, as its map shows it').toBe(true);
-    expect(botIsEdge(G, 0, at), 'no edge, as its map shows it').toBe(false);
+    expect(botIsEdge(theInputAComputerRealmPlansFrom(G, 0), at), 'no edge, as its map shows it').toBe(false);
   });
 });

@@ -13,6 +13,7 @@ import { botNeighbourProv } from '../../src/engine/bots/intel.ts';
 import { botZoneOf } from '../../src/engine/bots/specialists.ts';
 import { THE_ORDERS_A_HERO_GIVES_IN_A_SEASON } from '../../src/engine/rules-on-plain-values/the-orders-a-hero-gives-in-a-season-and-the-hit-points-he-has-when-his-maximum-is-not-written.ts';
 import type { GameState, Province } from '../../src/schemas/saved-game-state.ts';
+import { theInputAComputerRealmPlansFrom } from '../../src/engine/bots/the-input-a-computer-realm-plans-from-its-view-its-realm-its-heroes-and-its-door.ts';
 
 const aMap = (cols: number, rows: number) => {
   const provinces = Array.from({ length: cols * rows }, (_, id) => ({
@@ -39,13 +40,13 @@ describe('the Defend zone the bots plan on is the rule’s: the province and the
           const N = botNeighbourProv(G, X, i);
           if (N) oracle.push(N.id);
         }
-        const zone = botZoneOf(G, X).map((q) => q.id);
+        const zone = botZoneOf(theInputAComputerRealmPlansFrom(G, 0), X).map((q) => q.id);
         expect(
           [...zone].sort((a, b) => a - b),
           `the zone about province ${String(X.id)}`,
         ).toEqual([...oracle].sort((a, b) => a - b));
         expect(
-          botZoneOf(G, X).map((q) => q.id),
+          botZoneOf(theInputAComputerRealmPlansFrom(G, 0), X).map((q) => q.id),
           `the zone about ${String(X.id)}, asked again`,
         ).toEqual(zone);
       }
@@ -55,10 +56,10 @@ describe('the Defend zone the bots plan on is the rule’s: the province and the
     const { G, provinces } = aMap(7, 6);
     const X = provinces[17];
     if (!X) throw new Error('no province 17');
-    botZoneOf(G, X);
+    botZoneOf(theInputAComputerRealmPlansFrom(G, 0), X);
     const moved = { ...X, owner: 1 } as unknown as Province;
     provinces[17] = moved;
-    expect(botZoneOf(G, moved).find((q) => q.id === 17)).toBe(moved);
+    expect(botZoneOf(theInputAComputerRealmPlansFrom(G, 0), moved).find((q) => q.id === 17)).toBe(moved);
   });
 });
 

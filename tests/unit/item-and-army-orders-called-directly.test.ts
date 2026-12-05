@@ -62,6 +62,8 @@ import {
 } from '../lib/the-middle-of-a-bot-world-in-a-turn-on-the-engines-modules.ts';
 import { plainRealms } from '../lib/recruit-hire-and-realm-works-order-cases.ts';
 import { timeLimitForPropertyRuns } from '../lib/time-limits.ts';
+import { theInputAComputerRealmPlansFrom } from '../../src/engine/bots/the-input-a-computer-realm-plans-from-its-view-its-realm-its-heroes-and-its-door.ts';
+import type { GameState } from '../../src/schemas/saved-game-state.ts';
 
 // fast-check's run count (tests/setup/fast-check.ts): 100, or 1,000 under KC_FULL. Each property's time limit is 50
 // ms an input, so npm test's 100 keep Vitest's 5 s and KC_FULL's 1,000 get 50 s (tests/lib/time-limits.ts).
@@ -378,7 +380,8 @@ describe('Use Item, called directly: the Philosopher’s Stone as a lair deals i
   // The bots' plan for their items (botItemPre) works the Stone too (plan P1-19o: the plan asks the items' registry for
   // the item's power), the copy a lair deals, and not an older copy whose power has another name.
   test('a bot works it once his realm has eight companies, and not with seven, nor a copy of another power', () => {
-    const plan = (b: Board, h: Character) => fn('botItemPre')(b.G, 0, h, null) as Order | null;
+    const plan = (b: Board, h: Character) =>
+      fn('botItemPre')(theInputAComputerRealmPlansFrom(b.G as unknown as GameState, 0), h, null) as Order | null;
     const b = fresh();
     const h = bearer(b, companies(8, 'Men-at-Arms', 'Green'));
     const stone = must(h.items[0], 'the Stone');

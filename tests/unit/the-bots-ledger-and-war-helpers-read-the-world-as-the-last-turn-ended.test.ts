@@ -9,14 +9,8 @@
 // realm's view of it.
 import { describe, expect, test } from 'vitest';
 import { aBotBoard } from '../lib/the-middle-of-a-bot-world-on-the-engines-modules.ts';
-import {
-  botAtWar,
-  botLandCount,
-  botLedger,
-  botRoles,
-  botTaxIncome,
-  botUpkeep,
-} from '../../src/engine/bots/strategy.ts';
+import { botAtWar, botLandCount, botLedger, botRoles, botUpkeep } from '../../src/engine/bots/strategy.ts';
+import { botTaxIncome } from '../../src/engine/rules-on-plain-values/the-bare-tax-of-the-provinces-a-realm-holds.ts';
 import { botOwnPower, botStillExpanding, botWarPrize } from '../../src/engine/bots/war.ts';
 import { runBotEconomy } from '../../src/engine/bots/economy.ts';
 import { botNeighbourProv } from '../../src/engine/bots/intel.ts';
@@ -24,6 +18,8 @@ import { keepTheWorldTheComputerRealmsPlanFrom } from '../../src/engine/bots/the
 import { playerView } from '../../src/engine/sight/what-each-realm-may-see-of-the-world.ts';
 import { upgradeGameState } from '../../src/engine/saves/upgrade-a-saved-game-and-check-it.ts';
 import { THE_STATES_TWO_REALMS_STAND_IN } from '../../src/content/the-relations-between-two-realms-the-three-states-a-pair-stands-in-and-the-treat-declaration.ts';
+import { theInputsOfTheComputerRealms } from '../../src/engine/bots/the-input-a-computer-realm-plans-from-its-view-its-realm-its-heroes-and-its-door.ts';
+import { theInputAComputerRealmPlansFrom } from '../../src/engine/bots/the-input-a-computer-realm-plans-from-its-view-its-realm-its-heroes-and-its-door.ts';
 
 const SEED = Number(process.env['KC_SEED']) >>> 0 || 1;
 
@@ -68,9 +64,9 @@ describe("a computer realm's ledger and war helpers read the world as the last t
   test('its chest and its income in the ledger as its view shows them', () => {
     const { b, realm } = stage();
     const G = keptThen(b);
-    const land = botLandCount(G, 0);
+    const land = botLandCount(theInputAComputerRealmPlansFrom(G, 0));
     const income = botTaxIncome(G, 0);
-    const wages = botUpkeep(G, 0);
+    const wages = botUpkeep(theInputAComputerRealmPlansFrom(G, 0));
     expect(land).toBeGreaterThan(0);
     expect(income).toBeGreaterThan(0);
     // after the last turn ended: the chest emptied and the land lost
@@ -79,11 +75,11 @@ describe("a computer realm's ledger and war helpers read the world as the last t
     G.characters.forEach((c) => {
       if (c.player === 0) c.alive = false;
     });
-    const L = botLedger(G, 0);
+    const L = botLedger(theInputAComputerRealmPlansFrom(G, 0));
     expect(L.diag?.gold, 'the chest').toBe(120);
     expect(L.income, 'the income').toBe(income);
-    expect(botUpkeep(G, 0), 'the wage bill').toBe(wages);
-    expect(botLandCount(G, 0), 'its land provinces').toBe(land);
+    expect(botUpkeep(theInputAComputerRealmPlansFrom(G, 0)), 'the wage bill').toBe(wages);
+    expect(botLandCount(theInputAComputerRealmPlansFrom(G, 0)), 'its land provinces').toBe(land);
   });
 
   test('a met rival at war is not beaten while its Diplomacy card shows him standing', () => {
@@ -98,16 +94,16 @@ describe("a computer realm's ledger and war helpers read the world as the last t
   test('its own strength and its free border land as its view shows them', () => {
     const { b } = stage();
     const G = keptThen(b);
-    const power = botOwnPower(G, 0);
-    const expanding = botStillExpanding(G, 0);
+    const power = botOwnPower(theInputAComputerRealmPlansFrom(G, 0));
+    const expanding = botStillExpanding(theInputAComputerRealmPlansFrom(G, 0));
     expect(expanding).toBe(true);
     // after the last turn ended: its land lost, and its heroes fallen
     itLosesItsLand(b, G);
     G.characters.forEach((c) => {
       if (c.player === 0) c.alive = false;
     });
-    expect(botOwnPower(G, 0), 'its own strength').toBe(power);
-    expect(botStillExpanding(G, 0), 'its free border land').toBe(true);
+    expect(botOwnPower(theInputAComputerRealmPlansFrom(G, 0)), 'its own strength').toBe(power);
+    expect(botStillExpanding(theInputAComputerRealmPlansFrom(G, 0)), 'its free border land').toBe(true);
   });
 
   test('its economy counts its heroes standing in a province its view shows as its own and that raises troops', () => {
@@ -116,8 +112,8 @@ describe("a computer realm's ledger and war helpers read the world as the last t
     const G = keptThen(b);
     // after the last turn ended: the middle province, where its two heroes stand, lost
     b.own(b.X, null);
-    runBotEconomy(G, new Set([0]));
-    expect(botLedger(G, 0).diag?.holdersInRecruit, 'counted').toBe(2);
+    runBotEconomy(theInputsOfTheComputerRealms(G, new Set([0])));
+    expect(botLedger(theInputAComputerRealmPlansFrom(G, 0)).diag?.holdersInRecruit, 'counted').toBe(2);
     const theirOrders = G.characters
       .filter((c) => c.player === 0 && c.location === b.X.id)
       .flatMap((c) => G.turnOrders[c.id] ?? []);
@@ -129,13 +125,13 @@ describe("a computer realm's ledger and war helpers read the world as the last t
     const prize = b.must(b.ring2[0], 'a province');
     b.own(prize, 1);
     const G = keptThen(b);
-    expect(botWarPrize(G, 0, 1), 'as kept').toBe(true);
+    expect(botWarPrize(theInputAComputerRealmPlansFrom(G, 0), 1), 'as kept').toBe(true);
     // after the last turn ended: its land lost, and its heroes fallen
     itLosesItsLand(b, G);
     G.characters.forEach((c) => {
       if (c.player === 0) c.alive = false;
     });
-    expect(botWarPrize(G, 0, 1), 'as its view shows').toBe(true);
+    expect(botWarPrize(theInputAComputerRealmPlansFrom(G, 0), 1), 'as its view shows').toBe(true);
   });
 
   test("a rival's province two away from its land is a prize while its view shows that land its own", () => {
@@ -152,10 +148,10 @@ describe("a computer realm's ledger and war helpers read the world as the last t
       [String(prize.id)]: { turn: 11, terrain: 'plain', owner: 1, tax: 1, armyTypes: [] },
     };
     const G = keptThen(b);
-    expect(botWarPrize(G, 0, 1), 'as kept').toBe(true);
+    expect(botWarPrize(theInputAComputerRealmPlansFrom(G, 0), 1), 'as kept').toBe(true);
     // after the last turn ended: the middle province lost
     b.own(G.world.provinces[b.X.id] ?? b.X, null);
-    expect(botWarPrize(G, 0, 1), 'as its view shows').toBe(true);
+    expect(botWarPrize(theInputAComputerRealmPlansFrom(G, 0), 1), 'as its view shows').toBe(true);
   });
 
   test("a rival's province beside the one province it holds is a prize while its view shows that province its own", () => {
@@ -186,10 +182,10 @@ describe("a computer realm's ledger and war helpers read the world as the last t
       if (q && q.id !== held.id) q.terrain = 'sea';
     });
     const G = keptThen(b);
-    expect(botWarPrize(G, 0, 1), 'as kept').toBe(true);
+    expect(botWarPrize(theInputAComputerRealmPlansFrom(G, 0), 1), 'as kept').toBe(true);
     // after the last turn ended: the province it held lost
     b.own(G.world.provinces[held.id] ?? held, null);
-    expect(botWarPrize(G, 0, 1), 'as its view shows').toBe(true);
+    expect(botWarPrize(theInputAComputerRealmPlansFrom(G, 0), 1), 'as its view shows').toBe(true);
   });
 
   test('its economy turns a training phase into a muster in a province its view shows as its own', () => {
@@ -204,18 +200,18 @@ describe("a computer realm's ledger and war helpers read the world as the last t
     });
     // after the last turn ended: the province where he trains lost
     b.own(G.world.provinces[where.id] ?? where, null);
-    runBotEconomy(G, new Set([0]));
+    runBotEconomy(theInputsOfTheComputerRealms(G, new Set([0])));
     expect(JSON.stringify(G.turnOrders[trainee.id]), 'a muster').toContain('(for the host)');
   });
 
   test('its wage bill counts the companies garrisoned in the provinces its view shows as its own (B-17bn)', () => {
     const { b } = stage();
     const G = keptThen(b);
-    const wages = botUpkeep(G, 0);
+    const wages = botUpkeep(theInputAComputerRealmPlansFrom(G, 0));
     // after the last turn ended: two more companies stand in the middle province's garrison
     const more = { type: 'Men-at-Arms', quality: 'Regular', race: 'Human', unitName: 'Men-at-Arms' };
     b.X.garrisonArmies = [...b.X.garrisonArmies, { ...more }, { ...more }];
-    expect(botUpkeep(G, 0), 'the wage bill').toBe(wages);
+    expect(botUpkeep(theInputAComputerRealmPlansFrom(G, 0)), 'the wage bill').toBe(wages);
   });
 
   test("a general's spare phase on his march musters men in a province its view shows as its own (B-17bn)", () => {
@@ -223,7 +219,7 @@ describe("a computer realm's ledger and war helpers read the world as the last t
     b.X['armyTypes'] = ['Shieldwall Levies', 'Yeoman Longbows'];
     const onward = b.must(b.ring1[0], 'a province');
     const G = keptThen(b);
-    const general = b.must(botRoles(G, 0).leaders[0], 'its general');
+    const general = b.must(botRoles(theInputAComputerRealmPlansFrom(G, 0)).leaders[0], 'its general');
     const hold = { action: 'defend', target: '', extra: '', desc: 'Hold' };
     const march = { action: 'move', target: String(onward.id), extra: '', desc: 'March' };
     const explore = { action: 'explore', target: '', extra: '', desc: 'Explore' };
@@ -235,7 +231,7 @@ describe("a computer realm's ledger and war helpers read the world as the last t
     Object.assign(G.turnOrders, { [general]: [hold, march, null, null, null] });
     // after the last turn ended: the province he marches from lost
     b.own(G.world.provinces[b.X.id] ?? b.X, null);
-    runBotEconomy(G, new Set([0]));
+    runBotEconomy(theInputsOfTheComputerRealms(G, new Set([0])));
     expect(JSON.stringify(G.turnOrders[general]?.[0]), 'a muster before he marches').toContain('"action":"recruit"');
   });
 });

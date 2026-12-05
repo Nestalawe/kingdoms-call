@@ -21,6 +21,8 @@ import { runBotPhaseOne } from '../../src/engine/bots/phase-one.ts';
 import { botHeroCap, botRecruitableTypes } from '../../src/engine/bots/strategy.ts';
 import { botRoleReady, botRoleWork, botScholarOrders, botSpecialistRoles } from '../../src/engine/bots/specialists.ts';
 import type { Character, GameState } from '../../src/schemas/saved-game-state.ts';
+import { theInputsOfTheComputerRealms } from '../../src/engine/bots/the-input-a-computer-realm-plans-from-its-view-its-realm-its-heroes-and-its-door.ts';
+import { theInputAComputerRealmPlansFrom } from '../../src/engine/bots/the-input-a-computer-realm-plans-from-its-view-its-realm-its-heroes-and-its-door.ts';
 
 const SEED = Number(process.env['KC_SEED']) >>> 0 || 1;
 
@@ -111,7 +113,8 @@ describe("Righteous Defence in the bots' estimates: as both battles count it, on
     const aHostDefending = (c: typeof onItsOwnGround, theOwner: number) =>
       botBattleForce(G, c, null, 'plain', { defending: true, viewerPi: 0, theOwnerOfTheProvinceItDefends: theOwner });
     return [
-      botTargetDefence(G, 0, b.must(G.world.provinces[ashwick.id], 'Ashwick')) / (attacking(null) * BOT_DEF_BONUS),
+      botTargetDefence(theInputAComputerRealmPlansFrom(G, 0), b.must(G.world.provinces[ashwick.id], 'Ashwick')) /
+        (attacking(null) * BOT_DEF_BONUS),
       aHostDefending(onAnotherRealmsGround, 2) / attacking(onAnotherRealmsGround),
       aHostDefending(onItsOwnGround, 1) / attacking(onItsOwnGround),
     ]
@@ -157,7 +160,7 @@ describe("Righteous Defence in the bots' Spring pass: a Good bot's garrison on i
     b.hero({ player: 1, at: next, troops: 12 });
     me['_spiedProvincesLastTurn'] = [next.id];
     b.G.turnOrders[String(hero.id)] = [null, null, null, null, null];
-    runBotPhaseOne(b.state(), new Set([0]), 'muster');
+    runBotPhaseOne(theInputsOfTheComputerRealms(b.state(), new Set([0])), 'muster');
     const first: unknown = (b.G.turnOrders[String(hero.id)] ?? [])[0];
     return first != null && typeof first === 'object' && 'action' in first ? String(first.action) : 'none';
   };
@@ -184,7 +187,7 @@ describe("Righteous Defence in the bots' Spring pass: a Good bot's garrison on i
     const hero = b.hero({ player: 0, at: b.X, troops: 4 });
     b.hero({ player: 1, at: b.X, troops: 5 });
     b.G.turnOrders[String(hero.id)] = [null, null, null, null, null];
-    runBotPhaseOne(b.state(), new Set([0]), 'muster');
+    runBotPhaseOne(theInputsOfTheComputerRealms(b.state(), new Set([0])), 'muster');
     const first: unknown = (b.G.turnOrders[String(hero.id)] ?? [])[0];
     return first != null && typeof first === 'object' && 'action' in first ? String(first.action) : 'none';
   };
@@ -223,7 +226,7 @@ describe("botRecruitableTypes' effOf: savage fury once a host, as the battles co
 
 describe('botHeroCap: one hero more for the realm whose dearest wanderer asks the least', () => {
   test('a realm of one land province and 10g wants 5 heroes; a Neutral realm 6; a realm of none 5', () => {
-    expect(byCreed((creed) => String(botHeroCap(aRealm(creed), 0)))).toBe(
+    expect(byCreed((creed) => String(botHeroCap(theInputAComputerRealmPlansFrom(aRealm(creed), 0))))).toBe(
       'Divine: 5; Good: 5; Druidic: 5; Neutral: 6; Pagan: 5; Evil: 5; Undead: 5; none: 5',
     );
   });
@@ -242,9 +245,13 @@ describe('the scholars: one more for a realm whose alignment adds to research, a
     armies: [],
   });
   test('a Neutral realm wants one scholar more than any other, a realm of none none more', () => {
-    const aDivineRealms = botSpecialistRoles(aRealm('Divine'), 0).want['scholar'] ?? 0;
+    const aDivineRealms = botSpecialistRoles(theInputAComputerRealmPlansFrom(aRealm('Divine'), 0)).want['scholar'] ?? 0;
     expect(
-      byCreed((creed) => String((botSpecialistRoles(aRealm(creed), 0).want['scholar'] ?? 0) - aDivineRealms)),
+      byCreed((creed) =>
+        String(
+          (botSpecialistRoles(theInputAComputerRealmPlansFrom(aRealm(creed), 0)).want['scholar'] ?? 0) - aDivineRealms,
+        ),
+      ),
     ).toBe('Divine: 0; Good: 0; Druidic: 0; Neutral: 1; Pagan: 0; Evil: 0; Undead: 0; none: 0');
   });
   test("a Neutral realm's Sage 1 scholar is ready, researches and has work; any other realm's trains until Sage 2", () => {
@@ -254,9 +261,9 @@ describe('the scholars: one more for a realm whose alignment adds to research, a
           const hero = aScholar(sage);
           const G = aRealm(creed, [hero]);
           const asAHero = hero as unknown as Character;
-          const orders = botScholarOrders(G, 0, asAHero, []).map((o) => o?.action);
-          const work = botRoleWork(G, 0, asAHero, [], 'scholar', null);
-          return `Sage ${String(sage)} ${botRoleReady(G, 0, hero, 'scholar') ? 'ready' : 'not ready'} ${orders[0] ?? 'none'} ${work ? 'works' : 'no work'}`;
+          const orders = botScholarOrders(theInputAComputerRealmPlansFrom(G, 0), asAHero, []).map((o) => o?.action);
+          const work = botRoleWork(theInputAComputerRealmPlansFrom(G, 0), asAHero, [], 'scholar', null);
+          return `Sage ${String(sage)} ${botRoleReady(theInputAComputerRealmPlansFrom(G, 0), hero, 'scholar') ? 'ready' : 'not ready'} ${orders[0] ?? 'none'} ${work ? 'works' : 'no work'}`;
         })
         .join(', '),
     );

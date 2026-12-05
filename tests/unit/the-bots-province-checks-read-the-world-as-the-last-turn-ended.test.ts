@@ -1,9 +1,13 @@
 // The bots' checks of a province read the realm's view of the world as the last turn ended (B-17bi, R-043): the land,
-// holder, wealth and levies of a province it sees (and the holder its guess at a visited province's defence weighs),
+// holder, wealth and levies of a province it sees (and the holder its guess at a visited province's defence weighs,
+// and a visited rival province's garrison as its order forms list it: B-17cd),
 // the provinces it remembers, the features its map shows (those it discovered or its exploring revealed, and the ritual sites of its own land:
-// B-17cd) and the graves it knows of come from the copy
+// B-17cd; the court's count of lairs and the lair a hero raids take those its exploring revealed too) and the graves
+// it knows of come from the copy
 // of the world the turn kept as it loaded the save, not from the world as the turn's start has left it. A province beside
 // only a hero of its own: its holder, wealth and levies as its memory last saw them, as the report draws it (B-17cb).
+// A province beside land it holds or has visited: its land, wealth and levies as its order forms give them, its holder
+// as last seen (B-17cd). The province where the rival its Clairvoyance watched stands: on its map as it was (B-17cd).
 // One read the view can't give yet stays on the world as it stands: the true land of a province it sees only on the
 // map (P1-23i).
 // A province's guard is counted as the report counts him, only where the realm holds or has visited it, and a guard's
@@ -17,6 +21,7 @@
 import { describe, expect, test } from 'vitest';
 import { aBotBoard } from '../lib/the-middle-of-a-bot-world-on-the-engines-modules.ts';
 import {
+  BOT_DEF_BONUS,
   botBattleForce,
   botBelief,
   botGuessDefence,
@@ -31,9 +36,11 @@ import {
   botProvUndefended,
   botSignaturePre,
 } from '../../src/engine/bots/missions.ts';
-import { botCastPlan } from '../../src/engine/bots/spellcraft.ts';
+import { botBeatableLairIn, botCastPlan } from '../../src/engine/bots/spellcraft.ts';
+import { botTheLairsItsMapShows } from '../../src/engine/bots/specialists.ts';
 import { playerView } from '../../src/engine/sight/what-each-realm-may-see-of-the-world.ts';
 import { upgradeGameState } from '../../src/engine/saves/upgrade-a-saved-game-and-check-it.ts';
+import { theInputAComputerRealmPlansFrom } from '../../src/engine/bots/the-input-a-computer-realm-plans-from-its-view-its-realm-its-heroes-and-its-door.ts';
 
 const SEED = Number(process.env['KC_SEED']) >>> 0 || 1;
 
@@ -68,7 +75,7 @@ describe("the bots' province checks read the world as the last turn ended", () =
     beside.tax = 5;
     beside['armyTypes'] = ['Archers'];
     beside.terrain = 'hills';
-    const belief = botBelief(G, 0, G.world.provinces[beside.id]);
+    const belief = botBelief(theInputAComputerRealmPlansFrom(G, 0), 0, G.world.provinces[beside.id]);
     expect(belief?.owner, 'the holder').toBeNull();
     expect(belief?.tax, 'the wealth').toBe(2);
     expect(belief?.armyTypes, 'the levies').toEqual(['Men-at-Arms']);
@@ -85,7 +92,7 @@ describe("the bots' province checks read the world as the last turn ended", () =
     me['_provMemory'] = { [String(outer.id)]: { turn: 8, terrain: 'plain', owner: 1, tax: 3, armyTypes: ['Archers'] } };
     keepTheWorldTheComputerRealmsPlanFrom(G, playerView);
     outer.terrain = 'forest';
-    const belief = botBelief(G, 0, G.world.provinces[outer.id]);
+    const belief = botBelief(theInputAComputerRealmPlansFrom(G, 0), 0, G.world.provinces[outer.id]);
     expect(belief?.owner, 'the holder, as last seen').toBe(1);
     expect(belief?.tax, 'the wealth, as last seen').toBe(3);
     expect(belief?.armyTypes, 'the levies, as last seen').toEqual(['Archers']);
@@ -108,7 +115,7 @@ describe("the bots' province checks read the world as the last turn ended", () =
     b.own(farOff, 1); // held by realm 1 as the last turn ended
     me['_provMemory'] = { [String(farOff.id)]: { turn: 8, terrain: 'plain', owner: null, tax: 1, armyTypes: [] } };
     keepTheWorldTheComputerRealmsPlanFrom(G, playerView);
-    const belief = botBelief(G, 0, G.world.provinces[farOff.id]);
+    const belief = botBelief(theInputAComputerRealmPlansFrom(G, 0), 0, G.world.provinces[farOff.id]);
     expect({ owner: belief?.owner, tax: belief?.tax, live: belief?.live }, 'its picture of it').toEqual({
       owner: 1,
       tax: 3,
@@ -127,10 +134,16 @@ describe("the bots' province checks read the world as the last turn ended", () =
     feature.discoveredBy.push(0);
     farOff['visitedBy'] = [0];
     me['_graveIntel'] = { [String(farOff.id)]: { turn: 10 } };
-    expect(botBelief(G, 0, G.world.provinces[farOff.id]), 'the far province, unknown to it').toBeNull();
+    expect(
+      botBelief(theInputAComputerRealmPlansFrom(G, 0), 0, G.world.provinces[farOff.id]),
+      'the far province, unknown to it',
+    ).toBeNull();
     expect(botMapAsKnown(G, 0)[farOff.id], 'the far province on its map').toEqual({ terrain: null, owner: undefined });
-    expect(botKnownFeatures(G, 0, G.world.provinces[b.X.id]), 'the barrow, not yet found').toEqual([]);
-    expect(botKnowsGraves(G, 0, farOff.id), 'the graves, not yet known').toBe(false);
+    expect(
+      botKnownFeatures(theInputAComputerRealmPlansFrom(G, 0), G.world.provinces[b.X.id]),
+      'the barrow, not yet found',
+    ).toEqual([]);
+    expect(botKnowsGraves(theInputAComputerRealmPlansFrom(G, 0), farOff.id), 'the graves, not yet known').toBe(false);
   });
 
   test('a feature it had discovered: the very feature of the world', () => {
@@ -139,7 +152,7 @@ describe("the bots' province checks read the world as the last turn ended", () =
     const found = { name: 'A Found Shrine', cleared: false, discoveredBy: [0] };
     b.X['features'] = [hidden, found];
     keepTheWorldTheComputerRealmsPlanFrom(G, playerView);
-    const known = botKnownFeatures(G, 0, G.world.provinces[b.X.id]);
+    const known = botKnownFeatures(theInputAComputerRealmPlansFrom(G, 0), G.world.provinces[b.X.id]);
     expect(known, 'the shrine itself').toEqual([found]);
     expect(known[0], 'the same record').toBe(G.world.provinces[b.X.id]?.features[1]);
   });
@@ -152,18 +165,48 @@ describe("the bots' province checks read the world as the last turn ended", () =
     b.X['exploredBy'] = { '0': 100 };
     const hero = b.hero({ player: 0, at: b.X });
     keepTheWorldTheComputerRealmsPlanFrom(G, playerView);
-    expect(botKnownFeatures(G, 0, G.world.provinces[b.X.id]), 'both, as its report lists them').toEqual([
-      explored,
-      rite,
-    ]);
+    expect(
+      botKnownFeatures(theInputAComputerRealmPlansFrom(G, 0), G.world.provinces[b.X.id]),
+      'both, as its report lists them',
+    ).toEqual([explored, rite]);
     const him = b.must(
       G.characters.find((c) => c.id === hero.id),
       'its hero',
     );
     expect(
-      botLairCandidates(G, 0, him, 4).map((x) => x.f.name),
+      botLairCandidates(theInputAComputerRealmPlansFrom(G, 0), him, 4).map((x) => x.f.name),
       'the cave its exploring revealed, a lair to clear',
     ).toEqual(['A Mapped Cave']);
+  });
+
+  test('the lairs its exploring revealed: counted for the court, and a lair its hero may raid (B-17cd)', () => {
+    const { b, G } = stage();
+    const hero = b.hero({ player: 0, at: b.X });
+    const aLair = (name: string, band?: number) => ({
+      name,
+      cleared: false,
+      discoveredBy: [] as number[],
+      monster: { hp: 10, power: 'Weak' },
+      ...(band ? { _rumourOdds: { 0: { charId: hero.id, turn: G.turn, band } } } : {}),
+    });
+    const lairs = [aLair('A Mapped Den', 200), ...['B', 'C', 'D', 'E'].map((k) => aLair(`Mapped Den ${k}`))];
+    G.world.provinces.forEach((p) => {
+      p.features = []; // no other lair anywhere
+    });
+    b.X['features'] = lairs;
+    b.X['exploredBy'] = { '0': 100 }; // explored to the full: its report lists every one, though none is discovered
+    keepTheWorldTheComputerRealmsPlanFrom(G, playerView);
+    const him = b.must(
+      G.characters.find((c) => c.id === hero.id),
+      'its hero',
+    );
+    expect(botTheLairsItsMapShows(theInputAComputerRealmPlansFrom(G, 0)), 'every lair its report lists').toBe(
+      lairs.length,
+    );
+    expect(
+      botBeatableLairIn(theInputAComputerRealmPlansFrom(G, 0), him, G.world.provinces[b.X.id]),
+      'the den its hero has a rumour on, though only its exploring revealed it',
+    ).toBe(0);
   });
 
   test("a visited province's guess at its defence: the holder as the view shows it", () => {
@@ -179,11 +222,56 @@ describe("the bots' province checks read the world as the last turn ended", () =
     me['_provMemory'] = { [String(farOff.id)]: { turn: 8, terrain: 'plain', owner: null, tax: 1, armyTypes: [] } };
     b.own(farOff, 1); // held by realm 1 as the last turn ended, though the realm remembers it unheld
     keepTheWorldTheComputerRealmsPlanFrom(G, playerView);
-    const before = botGuessDefence(G, 0, G.world.provinces[farOff.id]);
+    const before = botGuessDefence(theInputAComputerRealmPlansFrom(G, 0), 0, G.world.provinces[farOff.id]);
     b.own(farOff, null); // after the last turn ended: unheld, with its seven defenders, but not in the realm's view
-    expect(botGuessDefence(G, 0, G.world.provinces[farOff.id]), 'the guess, from the wealth band still').toBe(before);
+    expect(
+      botGuessDefence(theInputAComputerRealmPlansFrom(G, 0), 0, G.world.provinces[farOff.id]),
+      'the guess, as its view gives it still (a rival’s garrison, B-17cd)',
+    ).toBe(before);
     farOff.neutralDefenders = [];
-    expect(botGuessDefence(G, 0, G.world.provinces[farOff.id]), 'the guess, which counts no defenders').toBe(before);
+    expect(
+      botGuessDefence(theInputAComputerRealmPlansFrom(G, 0), 0, G.world.provinces[farOff.id]),
+      'the guess, which counts no defenders',
+    ).toBe(before);
+  });
+
+  test("a rival's province it has visited: its garrison as its order forms list it, not a guess from its wealth (B-17cd)", () => {
+    const { b, G, farOff, outer } = stage();
+    const aCompany = (k: number) => ({
+      type: 'Men-at-Arms',
+      quality: 'Veteran',
+      race: 'Human',
+      unitName: `Harrowgate Guard ${String(k)}`,
+    });
+    for (const p of [farOff, outer]) {
+      p['visitedBy'] = [0];
+      p.tax = 9; // rich: the band would guess three or four companies
+      b.own(p, 1);
+    }
+    farOff.garrisonArmies = [aCompany(1), aCompany(2)];
+    outer.garrisonArmies = [];
+    // a Good holder: its garrison defends its own land the stronger (Righteous Defence), as a garrison weighed for
+    // another holder would not
+    b.must(G.players[1], 'realm 1').alignment = 'Good';
+    keepTheWorldTheComputerRealmsPlanFrom(G, playerView);
+    const garrisoned = b.must(G.world.provinces[farOff.id], 'the garrisoned province');
+    const theTwo = [aCompany(1), aCompany(2)].map(({ type, quality, race }) => ({ type, quality, race }));
+    const asWeighed =
+      botBattleForce(G, null, theTwo, garrisoned.terrain, {
+        defending: true,
+        ownerPi: 1,
+        theOwnerOfTheProvinceItDefends: 1,
+        viewerPi: 0,
+      }) * BOT_DEF_BONUS;
+    garrisoned.garrisonArmies = []; // after the last turn ended: marched off, but not in the realm's view
+    expect(
+      botGuessDefence(theInputAComputerRealmPlansFrom(G, 0), 0, garrisoned),
+      'the two companies its view lists',
+    ).toBe(asWeighed);
+    expect(
+      botGuessDefence(theInputAComputerRealmPlansFrom(G, 0), 0, G.world.provinces[outer.id]),
+      'an empty garrison: none to weigh',
+    ).toBe(0);
   });
 
   test("a visited province's guard: its own defenders, not an armed wanderer standing there (B-17bx)", () => {
@@ -199,9 +287,11 @@ describe("the bots' province checks read the world as the last turn ended", () =
     me['_provMemory'] = { [String(farOff.id)]: { turn: 8, terrain: 'plain', owner: null, tax: 1, armyTypes: [] } };
     const deserter = b.hero({ player: null, at: farOff, troops: 4 }); // a hero of no realm, not the guard
     keepTheWorldTheComputerRealmsPlanFrom(G, playerView);
-    const withHim = botGuessDefence(G, 0, G.world.provinces[farOff.id]);
+    const withHim = botGuessDefence(theInputAComputerRealmPlansFrom(G, 0), 0, G.world.provinces[farOff.id]);
     farOff.characters = farOff.characters.filter((id) => id !== deserter.id);
-    expect(withHim, 'the deserter: not counted').toBe(botGuessDefence(G, 0, G.world.provinces[farOff.id]));
+    expect(withHim, 'the deserter: not counted').toBe(
+      botGuessDefence(theInputAComputerRealmPlansFrom(G, 0), 0, G.world.provinces[farOff.id]),
+    );
   });
 
   test("a province only spied, never held nor visited: no guard shown, so an infiltrator's check reads none (B-17bx)", () => {
@@ -210,7 +300,10 @@ describe("the bots' province checks read the world as the last turn ended", () =
     spied.neutralDefenders = [{ type: 'Men-at-Arms', quality: 'Regular', race: 'Human', unitName: 'Ashford Watch' }];
     spied['npcArmies'] = 1;
     keepTheWorldTheComputerRealmsPlanFrom(G, playerView);
-    expect(botProvUndefended(G, G.world.provinces[spied.id], 0), 'its defenders: not in the report').toBe(true);
+    expect(
+      botProvUndefended(theInputAComputerRealmPlansFrom(G, 0), G.world.provinces[spied.id]),
+      'its defenders: not in the report',
+    ).toBe(true);
   });
 
   test("a guard's chieftain where it doesn't hold the province: the assumed profile, not his Tactical (B-17bx)", () => {
@@ -249,8 +342,10 @@ describe("the bots' province checks read the world as the last turn ended", () =
       );
       const here = G.world.provinces[b.X.id];
       return {
-        cast: botCastPlan(G, 0, k, here, null).some((o) => o.desc === 'Cast Skeletal Armies'),
-        harvest: botSignaturePre(G, 0, k, here, theLedger())?.action ?? null,
+        cast: botCastPlan(theInputAComputerRealmPlansFrom(G, 0), k, here, null).some(
+          (o) => o.desc === 'Cast Skeletal Armies',
+        ),
+        harvest: botSignaturePre(theInputAComputerRealmPlansFrom(G, 0), k, here, theLedger())?.action ?? null,
       };
     };
     keepTheWorldTheComputerRealmsPlanFrom(G, playerView);
@@ -284,8 +379,63 @@ describe("the bots' province checks read the world as the last turn ended", () =
       G.characters.find((c) => c.id === necromancer.id),
       'the necromancer',
     );
-    expect(botInfiltrateTarget(G, 0, k, 'necromancy', 4)?.P.id, 'the province its lore counts more dead in').toBe(
-      many.id,
+    expect(
+      botInfiltrateTarget(theInputAComputerRealmPlansFrom(G, 0), k, 'necromancy', 4)?.P.id,
+      'the province its lore counts more dead in',
+    ).toBe(many.id);
+  });
+
+  test('a province beside one it has visited: its land and wealth as its order forms give them, its holder as last seen (B-17cd)', () => {
+    const { b, G, farOff, outer, me } = stage();
+    const outOfSight = (p: (typeof b.G.world.provinces)[number]) =>
+      p.owner !== 0 && !b.nbrs(p).some((q) => q.owner === 0);
+    const neverSeen = b.must(
+      b.nbrs(farOff).find((p) => p.id !== outer.id && outOfSight(p)),
+      'another province beside the visited one',
     );
+    farOff['visitedBy'] = [0];
+    outer.tax = 6;
+    outer.terrain = 'hills';
+    outer['armyTypes'] = ['Archers'];
+    b.own(outer, 2);
+    neverSeen.terrain = 'forest';
+    // its memory of the province beside: last seen on turn 8, held by realm 1, plain and poorer
+    me['_provMemory'] = {
+      [String(outer.id)]: { turn: 8, terrain: 'plain', owner: 1, tax: 3, armyTypes: ['Men-at-Arms'] },
+    };
+    keepTheWorldTheComputerRealmsPlanFrom(G, playerView);
+    outer.tax = 9; // after the last turn ended: not in the realm's view
+    const belief = botBelief(theInputAComputerRealmPlansFrom(G, 0), 0, G.world.provinces[outer.id]);
+    expect(
+      { terrain: belief?.terrain, tax: belief?.tax, armyTypes: belief?.armyTypes, owner: belief?.owner },
+      'its land, wealth and levies now; its holder as last seen',
+    ).toEqual({ terrain: 'hills', tax: 6, armyTypes: ['Archers'], owner: 1 });
+    expect(botMapAsKnown(G, 0)[outer.id], 'its map').toEqual({ terrain: 'hills', owner: 1 });
+    expect(botMapAsKnown(G, 0)[neverSeen.id], "one never seen before: a blank, as the player's map draws it").toEqual({
+      terrain: null,
+      owner: undefined,
+    });
+    expect(
+      botBelief(theInputAComputerRealmPlansFrom(G, 0), 0, G.world.provinces[neverSeen.id]),
+      'one never seen before: nothing to reason on',
+    ).toBeNull();
+  });
+
+  test('the province where the rival its Clairvoyance watched last turn stands: on its map as it was then (B-17cd)', () => {
+    const { b, G, farOff, me } = stage();
+    const watched = b.hero({ player: 1, at: farOff });
+    me['_clairCharThisTurn'] = watched.id;
+    farOff.tax = 5;
+    b.own(farOff, 1);
+    keepTheWorldTheComputerRealmsPlanFrom(G, playerView);
+    me['_clairCharThisTurn'] = null; // the turn's start clears the watch
+    farOff.tax = 8; // after the last turn ended: richer, and taken by realm 2, but not in the realm's view
+    b.own(farOff, 2);
+    const belief = botBelief(theInputAComputerRealmPlansFrom(G, 0), 0, G.world.provinces[farOff.id]);
+    expect({ owner: belief?.owner, tax: belief?.tax }, 'its holder and wealth, as its map showed them').toEqual({
+      owner: 1,
+      tax: 5,
+    });
+    expect(botMapAsKnown(G, 0)[farOff.id]?.owner, 'its holder on its map').toBe(1);
   });
 });

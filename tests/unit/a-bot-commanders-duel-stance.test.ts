@@ -13,6 +13,7 @@
 import { describe, expect, test } from 'vitest';
 import { aBotBoard } from '../lib/the-middle-of-a-bot-world-on-the-engines-modules.ts';
 import { botDuelStance } from '../../src/engine/bots/missions.ts';
+import { theInputAComputerRealmPlansFrom } from '../../src/engine/bots/the-input-a-computer-realm-plans-from-its-view-its-realm-its-heroes-and-its-door.ts';
 
 const SEED = Number(process.env['KC_SEED']) >>> 0 || 1;
 interface Forecast {
@@ -31,10 +32,14 @@ function stage(who: { king: boolean; skills: Record<string, number> }, enemy: nu
   b.own(next, 0);
   const foe = enemy == null ? null : b.hero({ player: 1, at: next, troops: enemy, skills: { melee: 4 } });
   const asked: number[] = [];
-  const stance = botDuelStance(b.state(), 0, b.state().characters.find((x) => x.id === c.id) ?? never(), (_a, e) => {
-    asked.push(e.id);
-    return f;
-  });
+  const stance = botDuelStance(
+    theInputAComputerRealmPlansFrom(b.state(), 0),
+    b.state().characters.find((x) => x.id === c.id) ?? never(),
+    (_a, e) => {
+      asked.push(e.id);
+      return f;
+    },
+  );
   return { stance, asked, foe };
 }
 function never(): never {

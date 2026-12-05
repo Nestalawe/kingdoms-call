@@ -25,6 +25,7 @@ import {
 } from '../../src/engine/bots/the-weights-each-bot-realms-seat-plays-read-live-the-newest-when-no-seat-is-set.ts';
 import type { TheWeightsOfABotVersion } from '../../src/schemas/the-weights-of-a-bot-version-each-kind-of-result-and-the-names-of-its-weights.ts';
 import type { GameState } from '../../src/schemas/saved-game-state.ts';
+import { theInputsOfTheComputerRealms } from '../../src/engine/bots/the-input-a-computer-realm-plans-from-its-view-its-realm-its-heroes-and-its-door.ts';
 
 const SEED = Number(process.env['KC_SEED']) >>> 0 || 1;
 
@@ -50,31 +51,31 @@ const THE_PASSES: readonly [string, (G: GameState, realms: ReadonlySet<number>) 
   [
     'the movement',
     (G, realms) => {
-      runBotMovement(G, realms, {});
+      runBotMovement(theInputsOfTheComputerRealms(G, realms), {});
     },
   ],
   [
     'the muster',
     (G, realms) => {
-      runBotPhaseOne(G, realms, 'muster');
+      runBotPhaseOne(theInputsOfTheComputerRealms(G, realms), 'muster');
     },
   ],
   [
     'the economy',
     (G, realms) => {
-      runBotEconomy(G, realms);
+      runBotEconomy(theInputsOfTheComputerRealms(G, realms));
     },
   ],
   [
     'the actions',
     (G, realms) => {
-      runBotActions(G, realms);
+      runBotActions(theInputsOfTheComputerRealms(G, realms));
     },
   ],
   [
     'the Spring orders',
     (G, realms) => {
-      runBotPhaseOne(G, realms, 'order');
+      runBotPhaseOne(theInputsOfTheComputerRealms(G, realms), 'order');
     },
   ],
 ];

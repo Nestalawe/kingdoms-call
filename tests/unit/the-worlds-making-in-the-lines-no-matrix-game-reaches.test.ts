@@ -22,7 +22,10 @@ import { plantedSrc, replaceInitializer } from '../lib/source.ts';
 import { timeLimitForTheWork } from '../lib/time-limits.ts';
 import { ensureAllLairHoards } from '../../src/engine/items/lair-items.ts';
 import { kcRng } from '../../src/engine/rng.ts';
-import { REALM_COLOURS, REALM_COLOUR_FALLBACK } from '../../src/engine/bots/intel.ts';
+import {
+  REALM_COLOURS,
+  REALM_COLOUR_FALLBACK,
+} from '../../src/engine/world/the-worlds-making/s09-each-home-tailored-and-its-king-and-heroes-made.ts';
 import { SEA_PCT_DEFAULT, generateNewGame, normSeaPct } from '../../src/engine/world/generate.ts';
 import { getNeighborsP } from '../../src/engine/world/map-helpers.ts';
 import { SIGNATURE_TERRAIN_P, theFleetAHomeOfItsRaceOffers } from '../../src/engine/world/tables.ts';

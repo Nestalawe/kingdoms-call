@@ -11,7 +11,6 @@
 import { expect, test, vi } from 'vitest';
 import { aStagedTurnOnTheEnginesModules, type World } from '../lib/a-staged-turn-on-the-engines-modules.ts';
 import { timeLimitForTheWork } from '../lib/time-limits.ts';
-import type { GameState } from '../../src/schemas/saved-game-state.ts';
 import type {
   AKindOfPaddingOrder,
   TheBotsRecordOfARealmsTurn,
@@ -51,9 +50,12 @@ test(
     const differ: string[] = [];
     const seen = new Map<AKindOfPaddingOrder, number>();
     const theHygiene = economy.runBotOrderHygiene;
-    vi.spyOn(economy, 'runBotOrderHygiene').mockImplementation((G: GameState, bots: ReadonlySet<number>) => {
+    vi.spyOn(economy, 'runBotOrderHygiene').mockImplementation((theInputs) => {
       const before = kept.length;
-      theHygiene(G, bots);
+      theHygiene(theInputs);
+      // the world the bots planned on: the one each input carries (B-17cj)
+      const G = theInputs.values().next().value?.theSavedGameForTheReadsStillToFix;
+      if (!G) return;
       for (const r of kept.slice(before)) {
         const byWords: Partial<Record<AKindOfPaddingOrder, number>> = {};
         for (const c of G.characters) {

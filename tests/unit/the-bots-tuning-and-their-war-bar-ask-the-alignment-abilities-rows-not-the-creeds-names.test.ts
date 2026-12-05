@@ -12,6 +12,7 @@ import { describe, expect, test } from 'vitest';
 import { botTuning } from '../../src/engine/bots/intel.ts';
 import { botWarAssess } from '../../src/engine/bots/war.ts';
 import type { GameState } from '../../src/schemas/saved-game-state.ts';
+import { theInputAComputerRealmPlansFrom } from '../../src/engine/bots/the-input-a-computer-realm-plans-from-its-view-its-realm-its-heroes-and-its-door.ts';
 
 /** The seven creeds, in the ladder's order, and a realm of none's empty alignment. */
 const CREEDS = ['Divine', 'Good', 'Druidic', 'Neutral', 'Pagan', 'Evil', 'Undead', ''] as const;
@@ -64,7 +65,7 @@ describe("botWarAssess: the dark creeds' lower bar, by war without warning's row
       characters: [{ id: 1, alive: true, isKing: true, player: 0, temper: 'Cowardly', location: 0, armies: [] }],
       world: { cols: 2, rows: 1, provinces: [{ id: 0, row: 0, col: 0, owner: 0, terrain: 'plains', name: 'Ashford' }] },
     } as unknown as GameState;
-    return four(botWarAssess(G, 0, 1, null).thr);
+    return four(botWarAssess(theInputAComputerRealmPlansFrom(G, 0), 1, null).thr);
   };
   test('an Evil and an Undead realm weigh a war at 0.15 below the others; a realm of none at the Neutral bar', () => {
     expect(byCreed(theBar)).toBe(

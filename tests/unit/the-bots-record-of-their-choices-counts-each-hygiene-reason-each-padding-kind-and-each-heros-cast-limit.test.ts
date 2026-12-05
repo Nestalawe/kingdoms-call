@@ -15,10 +15,11 @@ import { aStagedTurnOnTheEnginesModules } from '../lib/a-staged-turn-on-the-engi
 import type * as TheBotsEconomy from '../../src/engine/bots/economy.ts';
 import type * as TheBotsStrategy from '../../src/engine/bots/strategy.ts';
 import type * as TheBotsRecord from '../../src/engine/bots/the-bots-record-of-their-choices-per-realm-per-turn-kept-outside-the-save.ts';
+import { theInputsOfTheComputerRealms } from '../../src/engine/bots/the-input-a-computer-realm-plans-from-its-view-its-realm-its-heroes-and-its-door.ts';
 
 const SEED = Number(process.env['KC_SEED']) >>> 0 || 1;
 
-type GameState = Parameters<typeof TheBotsStrategy.botCastLimit>[0];
+type GameState = Parameters<typeof theInputsOfTheComputerRealms>[0];
 type Character = Parameters<typeof TheBotsStrategy.botCastLimit>[1];
 type TheRecord = TheBotsRecord.TheBotsRecordOfARealmsTurn;
 
@@ -139,7 +140,7 @@ function theHygieneOnTheKingsPlan(plan: { action: string; target: string; extra:
   vi.stubGlobal('window', { __botChoices: kept });
   try {
     economy.theBotsRecordOpensForThePageThatAsks(G);
-    economy.runBotOrderHygiene(G, new Set([1]));
+    economy.runBotOrderHygiene(theInputsOfTheComputerRealms(G, new Set([1])));
   } finally {
     vi.unstubAllGlobals();
   }

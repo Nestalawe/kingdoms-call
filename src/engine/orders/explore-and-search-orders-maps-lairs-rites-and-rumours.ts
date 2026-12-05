@@ -19,7 +19,7 @@ import { activeItems, settleTheItemsAHeroGained } from '../items/equipment.ts';
 import { anItemIsTheMithrilSuit, theExplorersItemsRevealALair } from '../rules/the-registry-of-magic-item-effects.ts';
 import { RUMOUR_COST_BY_POWER, applyItemMaxHp, noteLairRumour, pcLearnWeakness } from '../personal-combat/helpers.ts';
 import { d100, rng } from '../dice-and-army-names.ts';
-import { markProvinceCombat } from '../bots/intel.ts';
+import { markProvinceCombat } from '../world/the-mark-a-personal-combat-leaves-on-its-province-this-turn.ts';
 import { getNeighborsP } from '../world/map-helpers.ts';
 import { TM, creditMapped, perkTier, skillLevel } from '../titles/perks.ts';
 import {

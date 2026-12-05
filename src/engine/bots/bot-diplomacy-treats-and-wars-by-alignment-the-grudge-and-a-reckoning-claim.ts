@@ -1,7 +1,8 @@
 import { THE_TREAT_DECLARATION } from '../../content/the-relations-between-two-realms-the-three-states-a-pair-stands-in-and-the-treat-declaration.ts';
 import { THE_DIPLOMACY_LADDER } from '../../content/the-diplomacy-ladder-a-mutual-treats-step-a-wars-step-the-overtures-kind-and-the-small-games-alliance-limit.ts';
 import { safeStartLocked } from '../army-tables.ts';
-import { eachBotRealmPlansInItsSeat } from './the-weights-each-bot-realms-seat-plays-read-live-the-newest-when-no-seat-is-set.ts';
+import { eachComputerRealmPlansFromItsInputInItsSeat } from './the-weights-each-bot-realms-seat-plays-read-live-the-newest-when-no-seat-is-set.ts';
+import { theInputsOfTheComputerRealms } from './the-input-a-computer-realm-plans-from-its-view-its-realm-its-heroes-and-its-door.ts';
 import { botAlignFriendly, theBotsKeepTheRelationsAsTheTurnBegan, theRealmHasWordThatTheHeroFell } from './intel.ts';
 import { theViewAComputerRealmPlansFrom } from './the-world-a-computer-realm-plans-from-kept-as-the-last-turn-ended.ts';
 import { BOT_WAR, botOwnPower, botRivalPower, botWarAssess } from './war.ts';
@@ -38,6 +39,8 @@ export function botDiplomacyTreatsAndWarsByAlignmentTheGrudgeAndAReckoningClaim(
     readonly turnLog?: TurnContext['turnLog'] | undefined;
   },
 ) {
+  // the turn calls it with its context, not through the plan, so it makes the computer realms' inputs as the plan's
+  // entry point does (B-17cj), and hands each realm's to the helpers that take it
   const { G, diploDeclarations, _botPlayerIdx, _botEncounteredAtStart } = turnContext;
   // the realms and the characters, where the code tests each list for a gap
   const players: readonly (GameState['players'][number] | null | undefined)[] = asItsGuardReadsIt(G.players) ?? [];
@@ -95,7 +98,7 @@ export function botDiplomacyTreatsAndWarsByAlignmentTheGrudgeAndAReckoningClaim(
   );
   const _hasLand = (idx: number) => (players[idx]?.provinces ?? []).length > 0;
   const _conceded = (idx: number) => !!players[idx]?.conceded;
-  eachBotRealmPlansInItsSeat(_botPlayerIdx, (idx) => {
+  eachComputerRealmPlansFromItsInputInItsSeat(theInputsOfTheComputerRealms(G, _botPlayerIdx), (input, idx) => {
     if (_conceded(idx)) return; // a conceded realm makes no declarations
     if (!_kingAliveIdx.has(idx) && !_hasLand(idx)) return;
     // from its view where the turn kept the world aside (B-17bk): the claim on the board, and each rival's fall as its
@@ -108,7 +111,7 @@ export function botDiplomacyTreatsAndWarsByAlignmentTheGrudgeAndAReckoningClaim(
     const theClaimantsKingLivesAsItKnows = (claimant: number) =>
       view
         ? characters.some(
-            (c) => !!c && c.isKing && c.player === claimant && !theRealmHasWordThatTheHeroFell(G, idx, c.id),
+            (c) => !!c && c.isKing && c.player === claimant && !theRealmHasWordThatTheHeroFell(input, c.id),
           )
         : _kingAliveIdx.has(claimant);
     // The claimant, if any — the only thing that can override alignment.
@@ -164,7 +167,7 @@ export function botDiplomacyTreatsAndWarsByAlignmentTheGrudgeAndAReckoningClaim(
         const _bp = theBotsOwnRecord(players, idx);
         const truce = _bp._botGrudgeTruce ?? {};
         _bp._botGrudgeTruce = truce;
-        const _r = botOwnPower(G, idx) / Math.max(1, botRivalPower(G, idx, rival));
+        const _r = botOwnPower(input) / Math.max(1, botRivalPower(input, rival));
         if (_r <= 1 / BOT_WAR.grudgeYield) truce[rival] = G.turn || 0;
         else if (_r >= 1 / BOT_WAR.grudgeRecall) delete truce[rival];
         if (truce[rival] != null) {
@@ -179,7 +182,7 @@ export function botDiplomacyTreatsAndWarsByAlignmentTheGrudgeAndAReckoningClaim(
       // R-043 (B-17k2, the maintainers' answer of 30 November): the bot weighs a Treat by its own realm's relation with
       // the rival, as its Diplomacy card shows it, and takes no account of the rival's alliances with other realms:
       // an alliance is told only to the two realms in it.
-      if (botAlignFriendly(G, idx, rival)) {
+      if (botAlignFriendly(input, rival)) {
         if (!_grudge && !areAllied(turnContext, idx, rival)) theDeclarationsOf(idx)[rival] = THE_TREAT_DECLARATION;
         return;
       }
@@ -190,7 +193,7 @@ export function botDiplomacyTreatsAndWarsByAlignmentTheGrudgeAndAReckoningClaim(
       // R-043 (B-17h1): the peace offered is the one the bot's realm report lists, an overture of peace from that rival
       // received last turn and unanswered (the Diplomacy card's "Offered peace last turn"), never a Treat sent with this
       // turn's orders (a human's, or another bot's in this same pass), which a player in its seat learns of next turn.
-      const _wa = botWarAssess(G, idx, rival, {
+      const _wa = botWarAssess(input, rival, {
         offeredPeace: (players[idx]?._overturesIn ?? []).some(
           (o) => o.from === rival && o.kind === THE_DIPLOMACY_LADDER.theOverturesKinds.ofPeace,
         ),
@@ -212,6 +215,7 @@ export function botDiplomacyTreatsAndWarsByAlignmentTheGrudgeAndAReckoningClaim(
 export function theBotsRememberEachHumanRealmsWarOnThemOnceTheyHaveDeclared(
   turnContext: Pick<TurnContext, 'G' | 'diploDeclarations' | '_botPlayerIdx'>,
 ) {
+  // the turn calls it with its context, not through the plan: B-17cj's helpers' part gives it the inputs
   const { G, diploDeclarations, _botPlayerIdx } = turnContext;
   const players: readonly (GameState['players'][number] | null | undefined)[] = asItsGuardReadsIt(G.players) ?? [];
   if (safeStartLocked(G, G.turn)) return; // SAFE START: no war is declared before Turn SAFE_START_TURN

@@ -70,6 +70,7 @@ import {
   type Board,
 } from '../lib/the-middle-of-a-bot-world-in-a-turn-on-the-engines-modules.ts';
 import { theNewestWeightsCounted } from '../lib/the-newest-weights-of-the-bots-each-name-read-counted.ts';
+import type { TheInputAComputerRealmPlansFrom } from '../../src/engine/bots/the-input-a-computer-realm-plans-from-its-view-its-realm-its-heroes-and-its-door.ts';
 
 const engine = await loadTheEngineOnItsModules({ seed: Number(process.env['KC_SEED']) >>> 0 || 1 });
 quietEngineLog(engine);
@@ -167,6 +168,15 @@ const AFTER_THE_PHASES = 'afterThePhasesStandOffsTheDeadGravesCouriersMassHealin
 const DIPLOMACY = 'diplomacyResolutionOverturesPeaceAlliancesWarAndWarFrontWarnings';
 const MERGE = 'mergeTheRealmsSubmittedOrdersDeclarationsMessagesAndEncounterPlans';
 const FIRST_PHASE = 'startPhaseHealingSnapshotsAndStalledBattles';
+/** A call's arguments as recorded and as a stand-in reads them: a computer realm's input (B-17cj) as the state it
+ *  holds and its seat, the two it takes the place of (B-17ck: when the input no longer holds the state, the input and
+ *  its seat). */
+const asRecorded = (args: readonly unknown[]): unknown[] => {
+  const [first, ...rest] = args;
+  return typeof first === 'object' && first !== null && 'seat' in first && 'door' in first
+    ? [(first as TheInputAComputerRealmPlansFrom).theSavedGameForTheReadsStillToFix, first.seat, ...rest]
+    : [...args];
+};
 /** Stands `spy` in for `original` by a recorder that notes each call into `calls`, then does what `instead` does or,
  *  with none, makes the call. */
 function recordEachCall<A extends unknown[], R>(
@@ -177,8 +187,8 @@ function recordEachCall<A extends unknown[], R>(
   instead: Fn | undefined,
 ) {
   return spy.mockImplementation((...args: A) => {
-    calls.push({ fn: name, args });
-    return instead ? (instead(...args) as R) : original(...args);
+    calls.push({ fn: name, args: asRecorded(args) });
+    return instead ? (instead(...asRecorded(args)) as R) : original(...args);
   });
 }
 /** Each function a test here stands in, by vi.spyOn on the module that exports it: resolveTurn calls the stages, and
