@@ -63,6 +63,7 @@ import {
   botKnowsOfGravesHere,
   theCompaniesOfAHostAsTheRealmSeesThem,
   botTheRaceOfAProvinceAsItsMapShows,
+  botTheWealthItKnowsOf,
 } from './intel.ts';
 import { getSeaCapability } from '../units/movement-pools.ts';
 import {
@@ -1463,8 +1464,8 @@ export function botSeaStrike(
       rv = false;
     if (terrain === 'sea') {
       if (onTheMap.owner === null) {
-        // the guards as the report shows them (B-17bu), its live tax (B-17cb); the sea's beasts by the race its map
-        // shows (B-17ce)
+        // the guards as the report shows them (B-17bu); its wealth as the realm's picture of it holds it, seen now or as
+        // last seen (B-17cb); the sea's beasts by the race its map shows (B-17ce)
         const tStr = botTargetDefence(G, pi, N);
         if (tStr > 0 && strIn('sea') < tStr * margin) return;
         const itsRace = botTheRaceOfAProvinceAsItsMapShows(G, pi, N);
@@ -1476,7 +1477,7 @@ export function botSeaStrike(
             ? 'primal'
             : 'open'; // poor waters (whale or shark) score alike
         sc =
-          (N.tax || 1) * T.taxScoreWeight -
+          (botTheWealthItKnowsOf(G, pi, N) || 1) * T.taxScoreWeight -
           tStr -
           d * theStrikes.whatEachStepOfSailingTakesOffAnUnownedSeaAsAFleetsTarget +
           (kind === 'open'

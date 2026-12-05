@@ -7,7 +7,7 @@
 // differs still weighs his companies as the world holds them. A company it can't make out weighs the bots' one value
 // for a unit they can't see, the weight botGuessDefence prices a counted guard at (B-17cq). A race counts only where
 // the report shows it: none of another realm, a rival hero's as its record of heroes met names it, a sea's beasts as
-// its map shows them (B-17ce).
+// its map shows them (B-17ce). A fleet weighs an open sea by its wealth as the realm's picture of it holds it (B-17cb).
 // Level 1 (unit): the helpers and the muster called directly on the engine's modules, on the middle of a bot world
 // (tests/lib/the-middle-of-a-bot-world-on-the-engines-modules.ts). Not lower: they read a whole world and the realm's
 // view of it.
@@ -520,5 +520,37 @@ describe('a computer realm weighs a rival host it sees by the band its report na
     const weights = { kingAttackMargin: 1.2, heroAttackMargin: 1.2, taxScoreWeight: 2, rivalBias: 1 };
     const strike = botSeaStrike(G, 0, c, b.must(G.world.provinces[b.X.id], 'the middle'), 1000, weights, 3);
     expect(strike?.N.id, 'the sea open as the last turn ended').toBe(openThen.id);
+  });
+
+  // B-17cb (R-043): a strike by sea weighs its targets by their wealth as the realm's picture of them holds it
+  test('a fleet makes for the open sea richer as its view gives the wealth, not as it stands (B-17cb)', () => {
+    const b = aBotBoard(SEED);
+    b.G.turn = 12;
+    b.own(b.X, 0);
+    const [richThen, poorThen] = [b.must(b.ring1[0], 'a sea beside'), b.must(b.ring1[1], 'another sea beside')];
+    for (const sea of [richThen, poorThen])
+      Object.assign(sea, { terrain: 'sea', owner: null, race: null, neutralDefenders: [], garrisonArmies: [] });
+    richThen.tax = 3;
+    poorThen.tax = 1;
+    const fleet = b.hero({ player: 0, at: b.X, skills: { naval: 2, melee: 1, tactical: 1 } });
+    fleet.armies = [0, 1].map((k) => ({
+      type: 'Elven Galleys',
+      quality: 'Average',
+      race: 'Elven',
+      unitName: `The Salt Lantern ${String(k)}`,
+    }));
+    const G: GameState = b.state();
+    upgradeGameState(G);
+    keepTheWorldTheComputerRealmsPlanFrom(G, playerView);
+    // after the last turn ended: the wealth the other way about
+    b.must(G.world.provinces[richThen.id], 'the first sea').tax = 1;
+    b.must(G.world.provinces[poorThen.id], 'the second sea').tax = 3;
+    const c = b.must(
+      G.characters.find((x) => x.id === fleet.id),
+      'the fleet',
+    );
+    const weights = { kingAttackMargin: 1.2, heroAttackMargin: 1.2, taxScoreWeight: 2, rivalBias: 1 };
+    const strike = botSeaStrike(G, 0, c, b.must(G.world.provinces[b.X.id], 'the middle'), 1000, weights, 3);
+    expect(strike?.N.id, 'the sea richer as the last turn ended').toBe(richThen.id);
   });
 });
