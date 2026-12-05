@@ -1068,7 +1068,10 @@ export function botThiefOrders(
 }
 // LAIR TRAVEL — a beatable, discovered, uncleared lair in ground that is ours, unowned or an ally's,
 // within reach of an unarmed fighter, and one he has a good enough rumour of his odds for (botBeatableLairIn).
-export function botLairTarget(G: GameState, pi: number, c: Character, maxD: number) {
+export function botLairTarget(input: TheInputAComputerRealmPlansFrom, c: Character, maxD: number) {
+  // the saved game, for the reads still to fix: intel's and strategy's (B-17cg), its own and spellcraft's (B-17ci)
+  const G = input.theSavedGameForTheReadsStillToFix;
+  const pi = input.seat;
   const from = G.world.provinces[c.location];
   if (!from) return null;
   const theUnarmed = THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.specialistsUnarmedFighters;

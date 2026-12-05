@@ -4481,10 +4481,10 @@ describe('The specialists on what no matrix game hands them (P1-10b46)', () => {
     const slayer = hero({ skills: { melee: 9 } });
     expect(
       results([
-        () => fn('botLairTarget')(G, 0, slayer, 4),
-        () => fn('botLairTarget')(G, 0, slayer, 0),
-        () => fn('botLairTarget')(rivals, 0, slayer, 4),
-        () => fn('botLairTarget')({ ...G, relations: { '0-1': 'allied' } }, 0, slayer, 0),
+        () => fn('botLairTarget')(theInputOf(G, 0), slayer, 4),
+        () => fn('botLairTarget')(theInputOf(G, 0), slayer, 0),
+        () => fn('botLairTarget')(theInputOf(rivals, 0), slayer, 4),
+        () => fn('botLairTarget')(theInputOf({ ...G, relations: { '0-1': 'allied' } }, 0), slayer, 0),
       ]),
     ).toBe(
       '[{"X":{"id":1,"row":0,"col":1,"owner":null,"terrain":"plains","name":"Hold1","tax":1,"features":[null,{"name":"Den","monster":null,"discovered":true,"cleared":false}]},"li":1,"d":1,"sc":-2},null,null,null]',

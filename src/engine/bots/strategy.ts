@@ -166,7 +166,13 @@ export function botHomeId(input: TheInputAComputerRealmPlansFrom) {
 // bots/war.ts, so the facts are read from the world here, as botCastLimit reads a caster's. `recruits`: the companies
 // he is about to recruit this turn, which join his column and set its pace with it, as the turn's refreshMovePool
 // lowers his pool when they join (#950).
-function theHopsABotsColumnMayMakeInASeason(G: GameState, c: Character, recruits?: readonly Army[] | null) {
+function theHopsABotsColumnMayMakeInASeason(
+  input: TheInputAComputerRealmPlansFrom,
+  c: Character,
+  recruits?: readonly Army[] | null,
+) {
+  // the saved game, for the reads still to fix: its own (B-17cg)
+  const G = input.theSavedGameForTheReadsStillToFix;
   const companies = [...(asItsGuardReadsIt(c.armies) ?? []), ...(recruits ?? [])].filter(
     (a) => asItsGuardReadsIt(a) && !a._phantom,
   ); // illusions set no pace
@@ -193,16 +199,12 @@ function theHopsABotsColumnMayMakeInASeason(G: GameState, c: Character, recruits
 /** The hops a bot's hero's column may march over land in a season (an airborne column's, its flyers' pace), with the
  *  companies he is about to recruit. */
 export function botLandReach(input: TheInputAComputerRealmPlansFrom, c: Character, recruits?: readonly Army[] | null) {
-  // the saved game, for the reads still to fix: its own (B-17cg)
-  const G = input.theSavedGameForTheReadsStillToFix;
-  return theHopsABotsColumnMayMakeInASeason(G, c, recruits).land;
+  return theHopsABotsColumnMayMakeInASeason(input, c, recruits).land;
 }
 /** The hops a bot's hero's column may sail in a season: its slowest ship's pace, as his Naval speeds it (2026-09-28,
  *  Toby: bots never took the sea; a hulls-only column read no land reach and held in harbour). */
 export function botSeaReach(input: TheInputAComputerRealmPlansFrom, c: Character) {
-  // the saved game, for the reads still to fix: its own (B-17cg)
-  const G = input.theSavedGameForTheReadsStillToFix;
-  return theHopsABotsColumnMayMakeInASeason(G, c).sea;
+  return theHopsABotsColumnMayMakeInASeason(input, c).sea;
 }
 // a column of ships only (nothing that can step ashore) — it may claim or clear water, never land.
 export function botFleetOnly(armies: readonly (Army | null | undefined)[] | null | undefined) {
