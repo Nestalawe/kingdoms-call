@@ -3,7 +3,7 @@
 // whether it may call the Reckoning (its Titles card) come from the copy of the world the turn kept as it loaded the
 // save, a rival's concession too, which a concede order puts in force before the bots' diplomacy (B-17bv). One read
 // stays on the world, pinned here: the Reckoning's call of a realm whose own war without warning broke an alliance this
-// turn (KD-629). Whether the claimant's king lives is as the realm knows it: unless it has word that he fell (B-17ca).
+// turn (B-17cd). Whether the claimant's king lives is as the realm knows it: unless it has word that he fell (B-17ca).
 // A war's weighing finds a rival's capital by the crown the realm's map shows (B-17cb).
 // Each case keeps the world, then changes the world as it stands, and plays the pass: a choice made from the changed
 // world is a read still on it.
@@ -210,7 +210,7 @@ describe("the bots' diplomacy, concession and Reckoning's call read the world as
     botRealmsPlanTheTurnConcessionsMovementMusterEconomyActionsSpringOrdersHygieneAndTheReckoning(tc);
     expect([...tc.reckoningCalls]).toEqual([0]);
   });
-  test('its call of the Reckoning after its own war without warning broke an alliance this turn: asked on its own world (KD-629)', () => {
+  test('its call of the Reckoning after its own war without warning broke an alliance this turn: asked on its own world (B-17cd)', () => {
     const { b, realm } = stage();
     realm(0)['alignment'] = 'Evil';
     realm(2)['alignment'] = 'Evil';

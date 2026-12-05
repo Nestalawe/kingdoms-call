@@ -24,7 +24,10 @@ import {
   theWeightsOfThisKindARealmOfThisAlignmentReadsInTheSeatInPlay,
 } from './the-weights-each-bot-realms-seat-plays-read-live-the-newest-when-no-seat-is-set.ts';
 import { battleFrontWidth, battleLineTotal } from '../battle/lines.ts';
-import { theViewAComputerRealmPlansFrom } from './the-world-a-computer-realm-plans-from-kept-as-the-last-turn-ended.ts';
+import {
+  layTheRealmsOwnWarsOfTheTurnOverItsView,
+  theViewAComputerRealmPlansFrom,
+} from './the-world-a-computer-realm-plans-from-kept-as-the-last-turn-ended.ts';
 import { unitBaseStrength } from '../rules-on-plain-values/unit-types-and-base-strength.ts';
 import { theStrengthAUnitsKinAndARivalKinsLeaderLeaveIt } from '../rules-on-plain-values/the-strength-a-units-kin-and-a-rival-kins-leader-leave-it.ts';
 import { druIdPenaltyMult } from '../world/tables.ts';
@@ -716,17 +719,16 @@ function whereTheViewShowsTheRivalHeroes(view: TheViewARealmPlansFrom): Readonly
 // December keeps): both answer alike, so no read stays for it. The rule asks the true land, never a land an illusion
 // shows, so P1-23i leaves nothing here. A rival its Clairvoyance watched last turn is seen wherever the view draws him,
 // through any cloak, as its report drew him, though the turn's start has cleared the watch in the saved game (B-17cd).
-// One case stays on the saved game, where the view sees otherwise: any rival while its own war of this turn is in
-// force, which the view doesn't hold (B-17cd, KD-629).
-// From the saved game (that case, and a world no turn kept): the bots plan from the save, made before the reports
+// Its own war of this turn is laid over its view (B-17cd), so a rival of a realm it broke with this turn is
+// seen as an enemy's hero is seen.
+// From the saved game (a world no turn kept): the bots plan from the save, made before the reports
 // raise an Invisibility cast in the turn just played to the report's turn, so a hero cloaked last turn is hidden here as
 // the report hides him.
 export function botSeesChar(G: GameState, pi: number, c: Character | null | undefined) {
   if (!c?.alive) return false;
   if (c.player === pi) return true;
   const view = theViewAComputerRealmPlansFrom(G, pi);
-  if (view && !theRealmHasAWarOfItsOwnInForceThisTurn(G, pi))
-    return whereTheViewShowsTheRivalHeroes(view).get(c.id) === c.location;
+  if (view) return whereTheViewShowsTheRivalHeroes(view).get(c.id) === c.location;
   if (theHerosInvisibilityHidesHimNow(c, G.turn - 1)) return false;
   try {
     return enemyCharVisibleTo(botTheWorldWithTheRelationsTheRealmKnows(G, pi), pi, c, botIntel(G, pi).ctx);
@@ -1662,15 +1664,6 @@ function itsOwnWarOfTheTurnIsInForce(
     kept.declarationsOfTheTurn[a]?.[String(b)] === THE_DIPLOMACY_LADDER.aWarIsDeclaredAs
   );
 }
-/** Whether realm `pi` has a war of its own declared this turn already in force (its creed wars without warning), as the
- *  turn's start kept the declarations. */
-function theRealmHasAWarOfItsOwnInForceThisTurn(G: object & { readonly turn: number }, pi: number) {
-  const kept = theRelationsAsTheTurnBegan.get(G);
-  if (kept?.turn !== G.turn) return false;
-  return Object.keys(kept.declarationsOfTheTurn[pi] ?? {}).some((b) =>
-    itsOwnWarOfTheTurnIsInForce(kept, pi, Number(b)),
-  );
-}
 /** Keeps the relations as they stand now as the turn's start for the bots' reads, once a turn: if the same turn's
  *  state is seen a second time, after the war without warning has acted, the first keep stands. */
 export function theBotsKeepTheRelationsAsTheTurnBegan(turnContext: {
@@ -1681,7 +1674,7 @@ export function theBotsKeepTheRelationsAsTheTurnBegan(turnContext: {
 }) {
   const { G, diploDeclarations } = turnContext;
   if (theRelationsAsTheTurnBegan.get(G)?.turn === G.turn) return;
-  theRelationsAsTheTurnBegan.set(G, {
+  const kept = {
     turn: G.turn,
     relations: { ...(asItsGuardReadsIt(G.relations) ?? {}) },
     declarationsOfTheTurn: diploDeclarations,
@@ -1690,7 +1683,18 @@ export function theBotsKeepTheRelationsAsTheTurnBegan(turnContext: {
         p && doesAnAlignmentDeclareWarWithoutWarning(p.alignment) ? [i] : [],
       ),
     ),
-  });
+  };
+  theRelationsAsTheTurnBegan.set(G, kept);
+  // each realm's own wars of the turn, in force at once, laid over the view it plans from (B-17cd)
+  for (const pi of Object.keys(diploDeclarations).map(Number))
+    layTheRealmsOwnWarsOfTheTurnOverItsView(
+      G,
+      pi,
+      Object.keys(diploDeclarations[pi] ?? {})
+        .map(Number)
+        .filter((b) => itsOwnWarOfTheTurnIsInForce(kept, pi, b)),
+      THE_STATES_TWO_REALMS_STAND_IN.atWar,
+    );
 }
 /** The relations as realm `pi` knows them: those kept as the turn began, but the pairs its own wars of the turn put in
  *  force at once, as they stand now (none kept this turn: as they stand now). */

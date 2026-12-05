@@ -3,9 +3,8 @@
 // it sees and where, come from the copy of the world the turn kept as it loaded the save; the roll lines' own rule for
 // those skills reads the world as it stands. How it stands with a realm it has met comes from its Diplomacy card in that
 // view (B-17bk); with one it never met, as no card shows it: neutral (B-17bv). A rival its Clairvoyance watched last
-// turn is seen where its view draws him, though the turn's start cleared the watch (B-17cd). One read stays as it was,
-// pinned here: any rival while its own war of this turn is in force (B-17cd, KD-629), whom it sees as the saved game
-// has him. A rival commander carries the things its spies'
+// turn is seen where its view draws him, though the turn's start cleared the watch (B-17cd); its own war of this turn
+// is laid over its view, and a rival is seen as that view draws him (B-17cd). A rival commander carries the things its spies'
 // record of him names, none without a record, and no companion's aura lifts him (B-17bw). A wanderer is known by his
 // best skill where it sees him, by his whole sheet beside a hero of its own (B-17bx). A Neutral king's Broker chooses
 // among the wanderers its view lists for hire, by the best skill the list shows (B-17by). A best skill seen is read as
@@ -140,7 +139,7 @@ describe("the bots' hero checks read the world as the last turn ended", () => {
     ).toEqual([watched.id]);
   });
 
-  test('a rival while its own war of this turn is in force: seen as the saved game has him (B-17cd, KD-629)', () => {
+  test('a rival while its own war of this turn is in force: seen from its view, its war laid over it (B-17cd)', () => {
     const { b, me } = stage();
     me['alignment'] = 'Evil';
     b.hero({ player: 0, at: b.X });
@@ -152,20 +151,26 @@ describe("the bots' hero checks read the world as the last turn ended", () => {
       theViewAComputerRealmPlansFrom(G, 0)?.heroesItSees.map((h) => h.id),
       'its view draws him beside its hero',
     ).toEqual([rival.id]);
+    expect(theViewAComputerRealmPlansFrom(G, 0)?.realms[2]?.relation, 'its ally, as the last turn ended').toBe(
+      THE_STATES_TWO_REALMS_STAND_IN.allied,
+    );
     // as the turn begins: it declares war on his realm, in force at once; then he cloaks himself in the saved game
     theBotsKeepTheRelationsAsTheTurnBegan({
       G,
       diploDeclarations: { 0: { 2: THE_DIPLOMACY_LADDER.aWarIsDeclaredAs } },
     });
     rival['_invisTurn'] = G.turn - 1;
+    expect(theViewAComputerRealmPlansFrom(G, 0)?.realms[2]?.relation, 'at war in its view, at once').toBe(
+      THE_STATES_TWO_REALMS_STAND_IN.atWar,
+    );
     expect(
       botSeesChar(
         G,
         0,
         G.characters.find((c) => c.id === rival.id),
       ),
-      'cloaked in the saved game',
-    ).toBe(false);
+      'seen beside its hero, as its view draws him',
+    ).toBe(true);
   });
 
   test('a rival while its declarations of this turn put no war of its own in force: seen from its view', () => {
