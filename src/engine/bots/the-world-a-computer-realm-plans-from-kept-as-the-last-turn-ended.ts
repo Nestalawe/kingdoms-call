@@ -17,14 +17,15 @@ import { aCopyMadeThroughJson } from '../rules-on-plain-values/a-copy-made-throu
 import { relKeyOf } from '../rules-on-plain-values/how-two-realms-stand-the-key-of-the-pair-and-the-state-its-entry-holds.ts';
 import type { GameState } from '../../schemas/saved-game-state.ts';
 
-/** The copy kept for one turn's state, and each realm's view of it once read; and, once the turn's start has kept the
- *  declarations, the relations of each realm whose own war of this turn is in force (B-17cd). */
+/** The copy kept for one turn's state, and each realm's view of it once read, with the realms its own wars of the turn
+ *  laid over it then; and, once the turn's start has kept the declarations, where each realm's own wars of this turn in
+ *  force are read from (B-17cd). */
 interface TheWorldKeptForATurn {
   readonly turn: number;
   readonly world: GameState;
   readonly theViewOfARealm: (world: GameState, realm: number) => PlayerView;
-  readonly views: Map<number, PlayerView>;
-  readonly theRelationsWithItsOwnWarsOfTheTurn: Map<number, GameState['relations']>;
+  readonly views: Map<number, { readonly itsOwnWarsLaidOver: string; readonly view: PlayerView }>;
+  theOwnWarsOfTheTurn: { readonly of: (realm: number) => readonly number[]; readonly atWar: string } | null;
 }
 const theWorldKeptAsTheLastTurnEnded = new WeakMap<object, TheWorldKeptForATurn>();
 
@@ -48,30 +49,36 @@ export function keepTheWorldTheComputerRealmsPlanFrom(
     world,
     theViewOfARealm,
     views: new Map(),
-    theRelationsWithItsOwnWarsOfTheTurn: new Map(),
+    theOwnWarsOfTheTurn: null,
   });
 }
 
-/** Lays realm `pi`'s own wars of this turn over the relations of the world its view is worked out from (B-17cd, a
- *  maintainer's answer of 4 December): a realm knows at once the war it declared without warning, as its
- *  player would. `itsOwnWars` names the realms it is at war with by its own declaration this turn, in force at once.
- *  A view of it already worked out this turn is worked out again. Nothing where no turn kept a copy of `G`. */
+/** Lays each realm's own wars of this turn over the relations of the world its view is worked out from (B-17cd, a
+ *  maintainer's answer of 4 December): a realm knows at once the war it declared without warning, as its player would.
+ *  `theOwnWarsOf(realm)` names the realms that realm is at war with by its own declaration this turn, in force at once;
+ *  it is asked each time a view is read, since the bots declare after the turn's start keeps the declarations. Only a
+ *  realm it has met counts, as the turn's war step skips one it hasn't. Nothing where no turn kept a copy of `G`. */
 export function layTheRealmsOwnWarsOfTheTurnOverItsView(
   G: object & { readonly turn?: number | undefined },
-  pi: number,
-  itsOwnWars: readonly number[],
+  theOwnWarsOf: (realm: number) => readonly number[],
   atWar: string,
 ): void {
   const kept = theWorldKeptAsTheLastTurnEnded.get(G);
-  if (!kept || kept.turn !== G.turn || !itsOwnWars.length) return;
-  const relations: Record<string, string> = { ...kept.world.relations };
-  for (const b of itsOwnWars) relations[relKeyOf(pi, b)] = atWar;
-  kept.theRelationsWithItsOwnWarsOfTheTurn.set(pi, relations);
-  kept.views.delete(pi);
+  if (!kept || kept.turn !== G.turn) return;
+  kept.theOwnWarsOfTheTurn = { of: theOwnWarsOf, atWar };
+}
+
+/** The realms realm `pi` is at war with by its own declaration this turn, in force at once, among those it has met as
+ *  the last turn ended (B-17cd). */
+function theRealmsOwnWarsOfTheTurnAsItsViewIsRead(kept: TheWorldKeptForATurn, pi: number): readonly number[] {
+  if (!kept.theOwnWarsOfTheTurn) return [];
+  const met: readonly number[] = kept.world.players[pi]?._encountered ?? [];
+  return kept.theOwnWarsOfTheTurn.of(pi).filter((b) => met.includes(b));
 }
 
 /** Realm `pi`'s view of the world it plans from: of the copy the turn kept of `G` this turn, worked out once a turn and
- *  realm, without the turn's lines; null when no turn kept one of `G` this turn. */
+ *  realm (again when its own wars of the turn change), without the turn's lines; null when no turn kept one of `G`
+ *  this turn. */
 export function theViewAComputerRealmPlansFrom(
   G: object & { readonly turn?: number | undefined },
   pi: number,
@@ -79,11 +86,14 @@ export function theViewAComputerRealmPlansFrom(
   const kept = theWorldKeptAsTheLastTurnEnded.get(G);
   if (!kept) return null; // none kept (a world with no turn counter too)
   if (kept.turn !== G.turn) return null;
+  const itsOwnWars = theRealmsOwnWarsOfTheTurnAsItsViewIsRead(kept, pi);
+  const itsOwnWarsLaidOver = itsOwnWars.join(',');
   const already = kept.views.get(pi);
-  if (already) return already;
-  const itsRelations = kept.theRelationsWithItsOwnWarsOfTheTurn.get(pi);
-  const view = kept.theViewOfARealm(itsRelations ? { ...kept.world, relations: itsRelations } : kept.world, pi);
-  kept.views.set(pi, view);
+  if (already?.itsOwnWarsLaidOver === itsOwnWarsLaidOver) return already.view;
+  const relations: Record<string, string> = { ...kept.world.relations };
+  if (kept.theOwnWarsOfTheTurn) for (const b of itsOwnWars) relations[relKeyOf(pi, b)] = kept.theOwnWarsOfTheTurn.atWar;
+  const view = kept.theViewOfARealm(itsOwnWars.length ? { ...kept.world, relations } : kept.world, pi);
+  kept.views.set(pi, { itsOwnWarsLaidOver, view });
   return view;
 }
 

@@ -1690,16 +1690,17 @@ export function theBotsKeepTheRelationsAsTheTurnBegan(turnContext: {
     ),
   };
   theRelationsAsTheTurnBegan.set(G, kept);
-  // each realm's own wars of the turn, in force at once, laid over the view it plans from (B-17cd)
-  for (const pi of Object.keys(diploDeclarations).map(Number))
-    layTheRealmsOwnWarsOfTheTurnOverItsView(
-      G,
-      pi,
-      Object.keys(diploDeclarations[pi] ?? {})
+  // each realm's own wars of the turn, in force at once, laid over the view it plans from (B-17cd): read from the
+  // turn's declarations each time its view is read, since the computer realms declare theirs after this keep; only
+  // its own declarations, never one made on it (R-043)
+  layTheRealmsOwnWarsOfTheTurnOverItsView(
+    G,
+    (pi) =>
+      Object.keys(kept.declarationsOfTheTurn[pi] ?? {})
         .map(Number)
         .filter((b) => itsOwnWarOfTheTurnIsInForce(kept, pi, b)),
-      THE_STATES_TWO_REALMS_STAND_IN.atWar,
-    );
+    THE_STATES_TWO_REALMS_STAND_IN.atWar,
+  );
 }
 /** The relations as realm `pi` knows them: those kept as the turn began, but the pairs its own wars of the turn put in
  *  force at once, as they stand now (none kept this turn: as they stand now). */
