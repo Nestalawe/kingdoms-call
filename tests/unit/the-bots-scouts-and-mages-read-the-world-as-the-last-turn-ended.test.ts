@@ -16,6 +16,7 @@
 // (tests/lib/the-middle-of-a-bot-world-on-the-engines-modules.ts). Not lower: they read a whole world and the realm's
 // view of it.
 import { describe, expect, test } from 'vitest';
+import { botSpyTarget } from '../../src/engine/bots/spellcraft.ts';
 import { aBotBoard } from '../lib/the-middle-of-a-bot-world-on-the-engines-modules.ts';
 import {
   botCloakPre,
@@ -803,5 +804,19 @@ describe("a roamer's and a thief's choices read only what the realm's view shows
       3,
     );
     expect(target?.kind === 'garrison' ? target.provId : null, 'the garrison robbed').toBe(larger.id);
+  });
+  test("a spy's target weighs a rival's capital as its map crowns it, not as the saved game names it (R-043)", () => {
+    const { b, theCrowned } = twoRememberedProvincesOfARival();
+    const spy = b.hero({ player: 0, at: b.X, skills: { spy: 3, march: 1 } });
+    const G = keptThen(b);
+    const target = botSpyTarget(
+      theInputAComputerRealmPlansFrom(G, 0),
+      b.must(
+        G.characters.find((c) => c.id === spy.id),
+        'the spy',
+      ),
+      4,
+    );
+    expect(target?.X.id, 'the capital its memory crowned').toBe(theCrowned.id);
   });
 });

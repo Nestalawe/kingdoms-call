@@ -25,6 +25,7 @@ import {
   theCompaniesOfAHostAsTheRealmSeesThem,
   botTheHolderAsItsMapShows,
   botTheWealthItKnowsOf,
+  botTheMapShowsTheCapitalOf,
 } from './intel.ts';
 import { whetherTheRealmHasConceded } from '../rules-on-plain-values/whether-a-realm-has-conceded.ts';
 import { BOT_SCHOOLS } from './schools.ts';
@@ -77,12 +78,6 @@ function theWorldsProvincesAsTheyStand(input: TheInputAComputerRealmPlansFrom) {
   // the saved game, for the reads still to fix: its own (B-17ci)
   const G = input.theSavedGameForTheReadsStillToFix;
   return G.world.provinces;
-}
-/** The realms, read as the code guards them (a world a test stages may lack the list). */
-function theRealmsOf(input: TheInputAComputerRealmPlansFrom) {
-  // the saved game, for the reads still to fix: its own (B-17ci)
-  const G = input.theSavedGameForTheReadsStillToFix;
-  return asItsGuardReadsIt(G.players) ?? [];
 }
 
 const theCasts = THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.spellcraftCasts;
@@ -1251,7 +1246,8 @@ export function botSpyTarget(
     const d = X.id === from.id ? 0 : botPathLenAny(input, from, X.id, maxD);
     if (d == null) return;
     const b = botBelief(input, pi, X);
-    const home = theRealmsOf(input)[bo]?.homeProvinceId === X.id;
+    // its capital as its map shows it, now or as last seen (R-043): no report names a realm's founding capital
+    const home = botTheMapShowsTheCapitalOf(input, bo, X.id);
     const staleness = Math.min(
       theSpyTargets.theMostTurnsSinceASpyLastCalledThatAddToAProvincesWorth,
       (input.turn || 0) - (Number(memo[X.id]) || -99),
