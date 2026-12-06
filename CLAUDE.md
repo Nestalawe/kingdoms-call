@@ -33,7 +33,7 @@ the questions, the goal and the backlog: the table below.
 | The questions waiting for the maintainers | `docs/questions-for-the-maintainers.md` |
 | The goal, the outcomes in order | `docs/the-goal-and-the-road.md` |
 | The backlog, the one place that tracks work: each open item and its status, then the finished ones | `docs/backlog/` |
-| Who does what, review, private data, a run's routines | `docs/ways-of-working/` |
+| Who does what, review, private data, a run's routines | [the ways of working](docs/ways-of-working/README.md) |
 | The overview, one line a part, and the code's guardrails | `docs/ARCHITECTURE.md` |
 | One part's detail | `docs/architecture/<topic>.md` |
 | A trap: its rule and its check | `docs/traps.md` (its full text and example: the topic file) |
@@ -129,7 +129,7 @@ by hand, but in [break-glass](supabase/README.md#break-glass-the-one-exception).
    numbered click-list instead.
 4. **Never commit private data**: player, king or realm names from live games; pasted report or dispatch text; account
    ids or emails; database dumps or secrets (`.env*`, `*.dump` and `*.sql.gz` are git-ignored). Reports a maintainer pastes
-   stay in the session. Tests and PRs use made-up names.
+   stay in the session. Tests and PRs use made-up names ([private data: what is private, and how each kind is handled](docs/ways-of-working/private-data-what-is-private-and-how-each-kind-is-handled.md)).
 5. **Never describe security weaknesses in public.** Security-fix PRs get neutral titles and
    descriptions that don't say what was wrong or how it could be used. If you find a weakness, say so
    to the person running your session, for a maintainer; don't write it into an issue, PR, commit, comment or
