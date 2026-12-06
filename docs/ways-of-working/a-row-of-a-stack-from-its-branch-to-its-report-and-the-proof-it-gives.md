@@ -33,7 +33,7 @@ skill. The rules themselves are in [CLAUDE.md](../../CLAUDE.md#rules).
   `supabase/` and `.github/` (the harness's tests, `tools/balance/`, `.claude/`, the configs).
 - **Edits to `.claude/settings.json` and its local copy are refused** in an agent's session (they hold the hooks and
   the permissions); the skills in `.claude/skills/` can be edited. A row that would rename or delete a
-  path searches `.claude/` first. **A refused edit is reported, never made another way.**
+  path searches `.claude/` first. A refused edit: [CLAUDE.md](../../CLAUDE.md#rules), "Changes".
 
 ## The proof a row gives
 

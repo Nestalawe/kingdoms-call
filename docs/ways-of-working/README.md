@@ -13,6 +13,7 @@ link to it.
 - [Scoping a tranche, and deciding a fork in a run](scoping-a-tranche-and-deciding-a-fork-in-a-run.md)
 - [Ordering the backlog by impact](ordering-the-backlog-by-impact.md)
 - [A row of a stack: from its branch to its report, and the proof it gives](a-row-of-a-stack-from-its-branch-to-its-report-and-the-proof-it-gives.md)
+- [A run no one watches: before leaving it, its heartbeat, and its note](a-run-no-one-watches-before-leaving-it-its-heartbeat-and-its-note.md)
 - [A mutation session: faults made on purpose, and the tests they leave](a-mutation-session-faults-made-on-purpose-and-the-tests-they-leave.md)
 - [Explaining a pull request: its intent and its impact](explaining-a-pull-request-its-intent-and-its-impact.md)
 - [Writing for people: plain language and the playtester notes](writing-for-people-plain-language-and-the-playtester-notes.md)
@@ -34,6 +35,8 @@ Elsewhere: [the decisions](../decisions/README.md), [the rulings](../rulings/REA
 5. **A GM's page runs each turn.** A server that runs them is deferred, with the reasons to start it sooner:
    [Phase 4](../the-goal-and-the-road.md#phase-4-turns-run-by-a-server).
 6. **A test counts only once it has failed on the old build** ([CLAUDE.md](../../CLAUDE.md#rules), "Fail first").
+7. **A simple setup:** each recommendation rests on a problem seen, with its evidence; talking it through and a signal
+   that never blocks come before an enforced gate; and before something is made, ask whether anyone will use it.
 
 ## The standing reminders
 
