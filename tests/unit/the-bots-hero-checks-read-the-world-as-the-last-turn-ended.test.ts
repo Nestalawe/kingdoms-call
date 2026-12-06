@@ -369,6 +369,33 @@ describe("the bots' hero checks read the world as the last turn ended", () => {
     expect(botWarAssess(theInputAComputerRealmPlansFrom(G, 0), 1, null).ratio, 'its ally still weighed').toBe(before);
   });
 
+  test("a war's weighing finds a rival's capital unguarded by the garrison its view lists (R-043)", () => {
+    const { b, me } = stage();
+    me['_encountered'] = [1];
+    b.G.relations = { '0-1': THE_STATES_TWO_REALMS_STAND_IN.neutral };
+    const capital = b.must(b.ring1[0], 'a province beside the middle');
+    b.own(capital, 1);
+    b.must(b.G.players[1], 'realm 1')['homeProvinceId'] = capital.id;
+    b.hero({ player: 0, at: capital });
+    const G = b.state();
+    upgradeGameState(G);
+    keepTheWorldTheComputerRealmsPlanFrom(G, playerView);
+    // since the last turn ended, realm 1 has raised a garrison there, which the realm's view doesn't list yet
+    b.must(G.world.provinces[capital.id], 'the capital').garrisonArmies = [
+      { type: 'Militia', quality: 'Regular', race: 'Human', unitName: 'Militia #1' },
+    ];
+    expect(botWarAssess(theInputAComputerRealmPlansFrom(G, 0), 1, null).opp, 'a garrison raised since').toContain(
+      'capital unguarded',
+    );
+    // and a capital lost since, its garrison gone with it: still realm 1's in its view
+    const theCapitalNow = b.must(G.world.provinces[capital.id], 'the capital');
+    theCapitalNow.garrisonArmies = [];
+    theCapitalNow.owner = 2;
+    expect(botWarAssess(theInputAComputerRealmPlansFrom(G, 0), 1, null).opp, 'a holder changed since').toContain(
+      'capital unguarded',
+    );
+  });
+
   test('a realm it never met, before the turn keeps its relations: neutral, and no entry in the relations it knows (B-17bv)', () => {
     const { b, me } = stage();
     const { atWar, neutral } = THE_STATES_TWO_REALMS_STAND_IN;

@@ -10,6 +10,7 @@ import {
   botBattleForce,
   botBelief,
   botBelievedOwner,
+  botTheCompaniesGarrisonedAsItsViewListsThem,
   botForceStrength,
   botKnownFeatures,
   botKnows,
@@ -434,8 +435,9 @@ export function botWarAssess(
       opp.push('host far from home');
     if (
       botSees(input, pi, H.id) &&
-      H.owner === j &&
-      !(asItsGuardReadsIt(H.garrisonArmies) ?? []).length &&
+      // its holder and its garrison as the realm's view shows them (R-043)
+      botBelievedOwner(input, H) === j &&
+      !botTheCompaniesGarrisonedAsItsViewListsThem(input, H) &&
       !botVisibleCharsIn(input, pi, H).some((e) => e.player === j && (asItsGuardReadsIt(e.armies) ?? []).length)
     )
       opp.push('capital unguarded');
