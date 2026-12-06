@@ -3,7 +3,9 @@ Title: "Batch YYYY-MM-DD: <a few items>" for a batch; for a backlog row, its id 
 "[KD-NNN] …" (the form: docs/ways-of-working/who-does-what-the-roles-the-review-by-kind-and-the-owners-keys.md).
 Write the top half for the maintainers, in game terms. Engineering detail goes in the lower sections.
 Public repo: no live-game names, pasted report or dispatch text, account ids, emails or secrets, and
-no description of security weaknesses (keep security fixes neutrally worded). See CLAUDE.md.
+no description of security weaknesses (keep security fixes neutrally worded). What counts as one, and what is a
+game-play defect written plainly instead: docs/ways-of-working/private-data-what-is-private-and-how-each-kind-is-handled.md,
+"How each kind is handled", item 7. See CLAUDE.md.
 Delete these comments, and any section that doesn't apply (write "None" rather than leaving it blank).
 -->
 

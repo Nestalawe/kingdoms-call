@@ -75,6 +75,7 @@ setting to make it pass. Claude writes down what failed and how, and you pass it
 Some pull requests are talked through with the other maintainer first: they are listed in
 [dangerous paths](../../CLAUDE.md#dangerous-paths-talk-it-through-with-a-maintainer), and what each maintainer reads in
 [the review, by kind](who-does-what-the-roles-the-review-by-kind-and-the-owners-keys.md#the-review-by-kind-of-pull-request).
-The pull request's first lines say so, after a Stacked-on line if there is one. If Claude finds a security weakness,
-it tells you in the session only: record it as a private security advisory on the repository (its **Security** tab),
+The pull request's first lines say so, after a Stacked-on line if there is one. If Claude finds a security weakness
+([what counts as one, and what is a game-play defect instead](private-data-what-is-private-and-how-each-kind-is-handled.md#how-each-kind-is-handled),
+item 7), it tells you in the session only: record it as a private security advisory on the repository (its **Security** tab),
 seen by you and the collaborators you add to that advisory, never in an issue or a pull request ([private data](private-data-what-is-private-and-how-each-kind-is-handled.md#how-each-kind-is-handled), item 7).

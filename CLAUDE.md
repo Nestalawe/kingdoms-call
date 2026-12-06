@@ -141,8 +141,9 @@ by hand, but in [break-glass](supabase/README.md#break-glass-the-one-exception).
 4. **Never commit private data**: player, king or realm names from live games; pasted report or dispatch text; account
    ids or emails; database dumps or secrets (`.env*`, `*.dump` and `*.sql.gz` are git-ignored). Reports a maintainer pastes
    stay in the session. Tests and PRs use made-up names ([private data: what is private, and how each kind is handled](docs/ways-of-working/private-data-what-is-private-and-how-each-kind-is-handled.md)).
-5. **Never describe security weaknesses in public.** Security-fix PRs get neutral titles and
-   descriptions that don't say what was wrong or how it could be used. If you find a weakness, say so
+5. **Never describe security weaknesses in public** ([what counts as one](docs/ways-of-working/private-data-what-is-private-and-how-each-kind-is-handled.md#how-each-kind-is-handled),
+   item 7: a fault in what a player can see or do in the game is a public `KD-` row instead). Security-fix PRs get
+   neutral titles and descriptions that don't say what was wrong or how it could be used. If you find a weakness, say so
    to the person running your session, for a maintainer; don't write it into an issue, PR, commit, comment or
    doc.
 6. **Never copy from the private plan.** If your clone has a `plan/` folder, it's a maintainer's private plan repo

@@ -14,7 +14,7 @@ environment reviewers and Actions minutes, with no other vendor and no extra cos
 | **Private dispatches** | The bodies of private messages between realms | Supabase | **Yes: the most sensitive** | Private talk between people: read only by the realms in it and the site's Overlord, not the GM ([R-073](../rulings/R-073-private-dispatches.md)) |
 | **A running game's hidden state** | The state, orders and reports of a game in play | Supabase | **Yes, while the game runs** | Leaking it breaks the game |
 | **What players wrote** | King and realm names; the text of a pasted battle report | Supabase | **Keep out of git** | Chosen by real people; it ties a person to a game |
-| **Weaknesses not yet fixed** | How one works | A private security advisory on the owner's repository (GitHub's Security tab), never in git | **Yes, until fixed** | Otherwise a public how-to |
+| **Weaknesses not yet fixed** | How one works: a way into someone's account, their personal data or private dispatches, a secret, or the controls of the database, the site or its deploy ([what counts](#how-each-kind-is-handled), item 7) | A private security advisory on the owner's repository (GitHub's Security tab), never in git | **Yes, until fixed** | Otherwise a public how-to |
 | The structure and the access rules | `supabase/schemas/`, `supabase/migrations/`, the pgTAP tests | Git | **No: published** | Security must not rest on hidden rules; public rules get reviewed |
 | A leak of game state between realms | A computer realm planning from, or a turn report showing, what the realm can't see | Git, as a `KD-` row | No: written up plainly, as any defect is | It is how the game works, not anyone's personal data. The state of a game in play stays private (above) |
 | The engine, the content, the docs, the tests | `src/`, `tests/`, `docs/` | Git | No | The engine is downloaded by every player's browser anyway |
@@ -37,9 +37,15 @@ environment reviewers and Actions minutes, with no other vendor and no extra cos
 5. **A bug report:** the text a maintainer pastes stays in the Claude Code session. The test and the pull request use made-up
    names.
 6. **Staging** holds made-up games and test accounts only ([staging](../staging.md)).
-7. **A weakness:** kept out of git until it is fixed, as a private security advisory on the owner's repository
-   (GitHub's Security tab), seen by the owner and the collaborators the owner adds to that advisory. Its fix has a
-   neutral title and description, and an agent who finds one tells the person running the session, for a maintainer.
+7. **A weakness** means a way for someone to get at what real people own or what runs the site: an account,
+   personal data, private dispatches, a secret, or the controls of the database, the site or its deploy. It is kept
+   out of git until it is fixed, as a private security advisory on the owner's repository (GitHub's Security tab),
+   seen by the owner and the collaborators the owner adds to that advisory. Its fix has a neutral title and
+   description, and an agent who finds one tells the person running the session, for a maintainer. **Not a
+   weakness:** a fault in the game's own secrecy between players. For example, a realm learns more than its view
+   allows; a player reads more of their game than their realm is shown; an account gets into a game nobody invited it
+   to; a GM puts a realm into a game when they shouldn't. Each is a game-play defect, written up plainly as a public
+   `KD-` row like any other defect. The data of a game in play still never enters git (items 2 and 4).
 8. **Backups** are Supabase's own daily backups ([D-03](../decisions/README.md#the-sites-decisions-d-01-to-d-13)). A dump
    made by hand stays on the owner's computer: never in git, never in a CI artifact (`.gitignore` ignores `*.dump` and
    `*.sql.gz`).
