@@ -126,7 +126,7 @@ by hand, but in [break-glass](supabase/README.md#break-glass-the-one-exception).
   it counts (a finding you fix leaves its list in the same PR: [the import
   rules'](docs/architecture/the-layers-of-src-and-the-module-map-generated-from-its-imports.md#the-known-findings),
   [lint's](docs/traps.md#a-fixed-lint-finding-must-leave-the-suppressions)).
-- **The code's guardrails** (plain data, dice, `emit`, the registry, iteration order, types):
+- **The code's guardrails** (plain data, dice, `emit`, the registry, iteration order, types, names):
   [ARCHITECTURE.md](docs/ARCHITECTURE.md#the-codes-guardrails).
 
 **Never**

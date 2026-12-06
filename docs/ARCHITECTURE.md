@@ -35,7 +35,8 @@ page's names: lint); (2) no `Math.random` or `Date` there (lint: `Math.random` n
 audience ([traps.md](traps.md#a-line-goes-through-emit)), and the engine emits events, never prose, which `src/views/` writes after [perception](#the-glossary) (`emit` throws on words, and lint refuses them); (4) a content effect lives in the rule registry, not in an `if` on its name inside a resolver; (5) an
 iteration order that can change a draw or the outcome is explicit; (6) all code and tests are TypeScript, with
 no `any`, `@ts-ignore` or `eslint-disable` without a reviewed allowlist entry, and data crossing a boundary
-(database, saved state, content) is parsed by its Zod schema.
+(database, saved state, content) is parsed by its Zod schema; (7) a new name (a file, a function, a test) is long
+and says what it holds or does, and an old name is renamed in a change of its own, never inside a `refactor-only` move.
 
 ## The glossary
 
