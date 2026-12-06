@@ -32,7 +32,8 @@ every session follows are in [CLAUDE.md](../../CLAUDE.md#rules); how a row is bu
 A turn of the conductor that ends on an error (the service overloaded, a dropped connection) never resumes by itself,
 and neither does an agent's. So at the run's start, the conductor makes **a recurring job that wakes it every 15
 minutes** (Claude Code's `/loop 15m …`, or its scheduling tool), and writes the job's id in the run's log as a line
-`heartbeat job <id>`. On each beat it goes through these cases, in order:
+`heartbeat job <id>`. On each beat it goes through these cases, in order; [the heartbeat's tool](../../tools/a-runs-heartbeat/README.md)
+reads the log and the agents' transcripts and says which apply:
 
 1. **An agent stopped by an error:** note it in the log, look at the branch (what is committed, what is half-made),
    and **resume the same agent with a message** saying where it stood and what to do next. Never start a fresh agent

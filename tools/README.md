@@ -52,6 +52,7 @@ the libraries and the league, never the proof tools.
 
 <!-- The tools map: generated from the imports by npx tsx tools/the-maps-of-the-imports/the-tools-map.ts --write. Don't edit it by hand. -->
 
+- `a-runs-heartbeat/` uses no other tool.
 - `balance/` uses `the-seeded-games-their-setup-and-their-figures/`, `the-sites-pages/`.
 - `building-the-site/` uses no other tool.
 - `checking-the-code/` uses `starting-a-program/`, `the-ratchet/`.
