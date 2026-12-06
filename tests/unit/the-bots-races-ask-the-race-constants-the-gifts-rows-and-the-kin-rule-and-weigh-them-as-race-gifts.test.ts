@@ -43,7 +43,7 @@ describe("botTuning: a race's overlay, by the gift its row gives", () => {
     const theWeights = RACES.map((race) => {
       // `as`: a realm made of the few fields botTuning reads, as it reads them (a Neutral realm: no creed's overlay)
       const G = { botDifficulty: 'hard', players: [{ alignment: 'Neutral', race }] } as unknown as GameState;
-      const T = botTuning(G, 0);
+      const T = botTuning(theInputAComputerRealmPlansFrom(G, 0), 0);
       return `${race ?? 'none'}: ${[T.kingAttackMargin, T.heroAttackMargin, T.upkeepCapFrac].map(four).join(' ')}`;
     });
     expect(theWeights.join('; ')).toBe(
@@ -266,7 +266,7 @@ describe("botSeaStrike: a sea's kind, by the poor seas' race tags and the wild's
         characters: [admiral],
       };
       // `as`: a world made of the few fields the strike reads, as it reads them
-      const T = botTuning(G as unknown as GameState, 0);
+      const T = botTuning(theInputAComputerRealmPlansFrom(G as unknown as GameState, 0), 0);
       const strike = botSeaStrike(
         theInputAComputerRealmPlansFrom(G as unknown as GameState, 0),
         admiral as unknown as GameState['characters'][number],

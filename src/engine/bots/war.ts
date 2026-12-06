@@ -320,12 +320,12 @@ export function botWarBook(
 }
 // Is there a province of j's on our border that one of our hosts could take?
 export function botWarPrize(input: TheInputAComputerRealmPlansFrom, j: number) {
-  // the saved game, for the reads still to fix: intel's (B-17cg), its own (B-17ch)
+  // the saved game, for the reads still to fix: its own (B-17ch)
   const G = input.theSavedGameForTheReadsStillToFix;
   const pi = input.seat;
   const hosts = itsOwnHeroesAlive(input).filter((c) => (asItsGuardReadsIt(c.armies) ?? []).length);
   if (!hosts.length) return false;
-  const T = botTuning(G, pi);
+  const T = botTuning(input, pi);
   const margin = Math.min(
     T.kingAttackMargin || theBarAndPrize.theMarginUsedWhenARealmsAttackMarginIsNotSet,
     T.heroAttackMargin || theBarAndPrize.theMarginUsedWhenARealmsAttackMarginIsNotSet,
@@ -529,7 +529,7 @@ export function botPlanAssaults(
   // the saved game, for the reads still to fix: intel's (B-17cg), its own (B-17ch)
   const G = input.theSavedGameForTheReadsStillToFix;
   const pi = input.seat;
-  const T = botTuning(G, pi);
+  const T = botTuning(input, pi);
   const ASSAULT_MARGIN = T.assaultMargin; // combined edge needed (buffers the unify roll)
   const isPinnedOrNeeded = (c: Character, P: Province) => {
     // its own land from its view where the turn kept the world (B-17bo); a garrison's companies stay on the saved game;

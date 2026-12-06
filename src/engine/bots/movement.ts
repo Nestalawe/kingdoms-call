@@ -298,7 +298,7 @@ export function runBotMovement(
   if (typeof hooks.terrainMult === 'function') botTurnCache(G).terrainMult = hooks.terrainMult; // the engine's unit×terrain figure, for botBattleForce
   eachComputerRealmPlansFromItsInputInItsSeat(theInputs, (input, pi) => {
     if (botConceded(G, pi)) return; // a conceded realm only ever Defends
-    const T = botTuning(G, pi); // per-realm overlays (alignment / race)
+    const T = botTuning(input, pi); // per-realm overlays (alignment / race)
     botSetDuelStances(input, hooks.duelSim); // Sept 2026 (Toby): duel by judgement, not temper
     botNoteLand(input); // expansion-pressure bookkeeping (once per turn)
     const L = botLedger(input),

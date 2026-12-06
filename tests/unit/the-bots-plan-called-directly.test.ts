@@ -1412,12 +1412,13 @@ describe('The intel and the setup on what no matrix game hands them', () => {
     const botTuning = fn('botTuning');
     const hard = json(botTuning(null, null));
     expect([
-      json(botTuning({ botDifficulty: 'easy', players: [] }, 0)),
-      json(botTuning({ botDifficulty: '', players: [] }, 0)),
-      json(botTuning({ botDifficulty: 'nightmare', players: [] }, null)),
-      json(botTuning({ botDifficulty: 'hard' }, 0)),
+      json(botTuning(theInputOf({ botDifficulty: 'easy', players: [] }, 0), 0)),
+      json(botTuning(theInputOf({ botDifficulty: '', players: [] }, 0), 0)),
+      json(botTuning(theInputOf({ botDifficulty: 'nightmare', players: [] }, 0), null)),
+      json(botTuning(theInputOf({ botDifficulty: 'hard' }, 0), 0)),
     ]).toEqual([hard, hard, hard, hard]);
-    const T = (pl: object) => botTuning({ botDifficulty: 'hard', players: [pl] }, 0) as Record<string, number>;
+    const T = (pl: object) =>
+      botTuning(theInputOf({ botDifficulty: 'hard', players: [pl] }, 0), 0) as Record<string, number>;
     const h = JSON.parse(hard) as Record<string, number>;
     expect(T({ alignment: 'Divine', consecratedProvIds: [3] })['kingAttackMargin']).toBeCloseTo(
       Number(h['kingAttackMargin']) * 0.9,
@@ -3394,7 +3395,7 @@ describe("The bots choose where to march from their own realm's map (B-17j3, R-0
       theHost(G),
       theProvince(G, 1),
       fn('botBattleForce')(theInputOf(G, 0), theHost(G), null, 'plain', undefined),
-      fn('botTuning')(G, 0),
+      fn('botTuning')(theInputOf(G, 0), 0),
       new Set([1]),
     ) as { best: { N: { id: number } } | null };
     return scan.best ? scan.best.N.id : null;
@@ -3434,7 +3435,7 @@ describe("The bots choose where to march from their own realm's map (B-17j3, R-0
         theHost(G),
         theProvince(G, 0),
         fn('botBattleForce')(theInputOf(G, 0), theHost(G), null, 'plain', undefined),
-        fn('botTuning')(G, 0),
+        fn('botTuning')(theInputOf(G, 0), 0),
         new Set([0]),
       ) as { best: { N: { id: number } } | null };
       return scan.best ? scan.best.N.id : null;

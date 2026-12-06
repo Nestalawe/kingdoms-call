@@ -152,7 +152,7 @@ describe("a computer realm's notes and later reads weigh a seen host by the band
         c,
         P,
         botBattleForce(theInputAComputerRealmPlansFrom(G, 0), c, null, 'plain', undefined),
-        botTuning(G, 0),
+        botTuning(theInputAComputerRealmPlansFrom(G, 0), 0),
         null,
       ).maxThreat;
     });

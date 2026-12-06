@@ -345,9 +345,11 @@ export const BOT_DIFFICULTY_DEFAULT = 'hard';
 // Effective weights for this game. Bot decision functions read these instead of BOT_TUNING directly.
 // Difficulty-neutral weights pass straight through.
 export function botTuning(
-  G: Pick<GameState, 'botDifficulty' | 'players'> | null | undefined,
+  input: TheInputAComputerRealmPlansFrom | null | undefined,
   pi: number | null | undefined,
 ): TheBotsWeights {
+  // the saved game, for the reads still to fix: its own (B-17cg)
+  const G: Pick<GameState, 'botDifficulty' | 'players'> | undefined = input?.theSavedGameForTheReadsStillToFix;
   // the table read by any difficulty's name
   const weightsOf: Readonly<Partial<Record<string, ABotDifficultysWeights>>> = BOT_DIFFICULTY;
   const d = weightsOf[(G?.botDifficulty ?? '') || BOT_DIFFICULTY_DEFAULT] ?? BOT_DIFFICULTY.hard;

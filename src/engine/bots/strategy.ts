@@ -467,7 +467,7 @@ export function botLedger(input: TheInputAComputerRealmPlansFrom): ABotRealmsLed
   if (kept) return kept;
   // its chest from its view where the turn kept the world aside (B-17bl)
   const view = input.view();
-  const T = botTuning(G, pi),
+  const T = botTuning(input, pi),
     playersGold = view ? view.me.gold : input.realm()?.gold;
   // its income from its own provinces' tax as its view shows them where the turn kept the world aside (B-17bl)
   const income = view

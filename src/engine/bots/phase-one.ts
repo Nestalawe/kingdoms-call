@@ -909,7 +909,7 @@ export function runBotPhaseOne(theInputs: TheInputsOfTheComputerRealmsBySeat, st
     });
     // T3: FEINT (see above)
     {
-      const T = botTuning(G, pi);
+      const T = botTuning(input, pi);
       mine
         .filter(
           (g) =>
@@ -1010,7 +1010,7 @@ export function runBotPhaseOne(theInputs: TheInputsOfTheComputerRealmsBySeat, st
     // his own first target — hands it in Spring to an unarmed hero at his side (never the king, never a
     // pin caster), who marches on that province in the same phase (hand-overs resolve before moves).
     {
-      const T = botTuning(G, pi),
+      const T = botTuning(input, pi),
         taken = new Set(entered);
       mine
         .filter(

@@ -33,7 +33,7 @@ describe("botTuning: each creed's overlay, by the ability its row gives", () => 
       botDifficulty: 'hard',
       players: [{ alignment, race: 'Human', consecratedProvIds }],
     } as unknown as GameState;
-    const T = botTuning(G, 0);
+    const T = botTuning(theInputAComputerRealmPlansFrom(G, 0), 0);
     return [T.kingAttackMargin, T.assaultMargin, T.taxScoreWeight, T.rivalBias].map(four).join(' ');
   };
   test("with consecrated ground: the Divine king's margin, the Good assault's, the Evil tax and bias, the Pagan bias", () => {

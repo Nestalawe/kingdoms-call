@@ -603,7 +603,7 @@ describe("a roamer's and a thief's choices read only what the realm's view shows
       c,
       P,
       botBattleForce(theInputAComputerRealmPlansFrom(G, 0), c, null, 'plain', undefined),
-      botTuning(G, 0),
+      botTuning(theInputAComputerRealmPlansFrom(G, 0), 0),
       null,
     );
     expect(scan.best?.N.id, 'the province rich as last seen').toBe(poorNow.id);
@@ -639,7 +639,7 @@ describe("a roamer's and a thief's choices read only what the realm's view shows
       c,
       P,
       botBattleForce(theInputAComputerRealmPlansFrom(G, 0), c, null, 'plain', undefined),
-      botTuning(G, 0),
+      botTuning(theInputAComputerRealmPlansFrom(G, 0), 0),
       3,
     );
     const stage = b.must(G.world.provinces[strike?.stageId ?? -1], 'the staging province');
