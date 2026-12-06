@@ -30,9 +30,14 @@ A draft pull request whose title starts with a row's id (`[B-`, `[KD-`) is a ste
 ## Who merges
 
 **Agents never merge** ([the decisions](../decisions/README.md#the-decisions-on-how-the-work-runs)): the owner merges,
-once the reviews below are done.
-An agent opens the pull request as a draft, says what it needs, and stops. A stack merges as one group, from its top
-([a tranche](../architecture/making-a-change-the-six-kinds-and-the-plans-format.md#building-a-tranche-as-a-stack)).
+once the reviews below are done. An agent opens the pull request as a draft, says what it needs, and stops. There are
+two ways to merge, one for each shape:
+- **One pull request:** GitHub's **Merge** button, or `gh pr merge <N> --merge`.
+- **A stack** ([a tranche](../architecture/making-a-change-the-six-kinds-and-the-plans-format.md#building-a-tranche-as-a-stack)):
+  as one group, from its top, with `gh stack merge <top> --merge`. `gh stack` is GitHub's extension of its
+  command-line tool for stacked pull requests ([github/gh-stack](https://github.com/github/gh-stack)); its install is
+  an item of the owner's how-to's [checklist](the-owners-how-to-getting-a-computer-ready-once-then-making-a-change-every-time.md#the-checklist).
+
 If something is wrong after a release, **Revert** on the pull request puts the previous version back; an agent prepares
 the revert when it isn't one click.
 

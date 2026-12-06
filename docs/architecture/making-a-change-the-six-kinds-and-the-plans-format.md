@@ -185,7 +185,9 @@ item 7); its place in the order is the backlog's one row B-12.
   (the row's line of the plan, the lessons so far) and checks the result against the line.
 - **Each row's agent goes through steps 3 to 10 of the skill** as its kind, on a branch from the row before
   ([a row of a stack](../ways-of-working/a-row-of-a-stack-from-its-branch-to-its-report-and-the-proof-it-gives.md)). Its PR
-  opens as a draft and joins one GitHub Stack (`gh stack link`), so each row is reviewed and scanned on its own.
+  opens as a draft and joins one GitHub Stack (`gh stack link`; what `gh stack` is:
+  [who merges](../ways-of-working/who-does-what-the-roles-the-review-by-kind-and-the-owners-keys.md#who-merges)), so
+  each row is reviewed and scanned on its own.
 - **A row commits as it goes**, so a session lost to an error resumes from its last commit, not from the start. The
   conductor checks on each agent regularly and resumes one that has stopped.
 - **A clock, if unattended:** a time after which no row starts, and the time the note is due. A row that runs long is
@@ -194,7 +196,8 @@ item 7); its place in the order is the backlog's one row B-12.
   planted faults); then one staging pass on the top PR, with one numbered list for the whole stack.
 - **The note** for the person: first what needs them (anything stopped, any fork decided, any dangerous path), then
   what was built, the counts from the start to the top, and their steps: try the staging list, mark the PRs ready, read
-  each row's alerts, and merge the stack as one group from its top (`gh stack merge <top> --merge`).
+  each row's alerts, and merge the stack as one group from its top
+  ([who merges](../ways-of-working/who-does-what-the-roles-the-review-by-kind-and-the-owners-keys.md#who-merges)).
 
 ## The stops
 

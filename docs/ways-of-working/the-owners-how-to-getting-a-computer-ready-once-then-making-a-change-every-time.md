@@ -30,6 +30,7 @@ update, or when Claude says the Node version is wrong (the version is pinned, an
 | 6 | **The tools** | In the clone, the "Once" commands of [CLAUDE.md's Commands](../../CLAUDE.md#commands) | Both finish without an error |
 | 7 | **The checks** | In the clone: `npm test`, `npx playwright test`, `npm run check` | All green |
 | 8 | **The automatic checks** (hooks) | Open the clone in the Code tab and ask Claude to make a small change to a doc and undo it | Its after-edit check runs, and the turn ends with no hook error |
+| 9 | **`gh stack`**, GitHub's extension of its command-line tool for stacked pull requests (to merge a stack) | `gh extension install github/gh-stack` | `gh extension list` lists `github/gh-stack` |
 
 Docker and the database's command-line tool aren't needed: a database change waits for the other maintainer
 ([below](#what-waits-for-the-other-maintainer-before-you-merge)).
@@ -62,7 +63,8 @@ setting to make it pass. Claude writes down what failed and how, and you pass it
 2. **The pull request, open as a draft.** Read its top half and its "For playtesters" section. If it says "Staging:
    needed", follow its numbered list on [staging](../staging.md#trying-a-pull-request). If its first line says the
    other maintainer must look, wait for them ([below](#what-waits-for-the-other-maintainer-before-you-merge)). Then
-   mark it ready, and press **Merge** on GitHub.
+   mark it ready and merge it: **Merge** on GitHub, or a stack from its top with `gh stack`
+   ([who merges](who-does-what-the-roles-the-review-by-kind-and-the-owners-keys.md#who-merges)).
 3. **After the merge.** Ask Claude to check the deploy: the `deploy` job, then the live version
    ([the standing reminders](README.md#the-standing-reminders)). If the merge brings a database change, approve it
    promptly. Then pass the playtester notes on to the players.
