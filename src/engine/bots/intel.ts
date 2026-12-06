@@ -384,11 +384,9 @@ export function botTuning(
   input: TheInputAComputerRealmPlansFrom | null | undefined,
   pi: number | null | undefined,
 ): TheBotsWeights {
-  // the saved game, for the reads still to fix: its own (B-17cg)
-  const G: Pick<GameState, 'botDifficulty' | 'players'> | undefined = input?.theSavedGameForTheReadsStillToFix;
   // the table read by any difficulty's name
   const weightsOf: Readonly<Partial<Record<string, ABotDifficultysWeights>>> = BOT_DIFFICULTY;
-  const d = weightsOf[(G?.botDifficulty ?? '') || BOT_DIFFICULTY_DEFAULT] ?? BOT_DIFFICULTY.hard;
+  const d = weightsOf[(input?.theBotsDifficulty ?? '') || BOT_DIFFICULTY_DEFAULT] ?? BOT_DIFFICULTY.hard;
   const T: TheBotsWeights = {
     kingAttackMargin: BOT_TUNING.kingAttackMargin * d.attackMarginMult,
     heroAttackMargin: BOT_TUNING.heroAttackMargin * d.attackMarginMult,
@@ -401,7 +399,8 @@ export function botTuning(
   };
   // Sept 2026 (bot strategy review §2–3): per-realm overlays from the alignment and race the realm was
   // dealt. Each reads a rulebook number, nothing hidden.
-  const pl = pi != null && G?.players ? G.players[pi] : null;
+  // its own realm's (every caller asks for its own seat; none for another)
+  const pl = pi != null && pi === input?.seat ? input.realm() : null;
   if (!pl) return T;
   // Each overlay is keyed by the ability the realm's alignment holds (its row, as the rule's runner asks it), not by the
   // creed's name (P1-19bb9); the bot's own numbers as they were. Each row is of one alignment, so at most one overlay

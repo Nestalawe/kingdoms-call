@@ -8,9 +8,11 @@
 // - its door: each of its own living heroes' five phases in the turn's orders, read and written by his id, for the
 //   player portal's door to send (the-computer-realms-orders-through-the-player-portals-door.ts). It refuses any other
 //   hero: when the bots plan, the human realms' orders are already in the turn's orders, and no realm may read
-//   another's.
-// Each is read when asked, not when the input is made: the passes may replace the turn's orders, so an input made as
-// the plan begins gives what the bots would read at that moment.
+//   another's;
+// - the game's two settings the bots read, which no turn changes: the difficulty the GM set for the computer realms,
+//   and the Safe Start.
+// The first four are read when asked, not when the input is made: the passes may replace the turn's orders, so an
+// input made as the plan begins gives what the bots would read at that moment.
 // One field more holds the saved game itself, for the reads still to fix. The passes, and most helpers below them,
 // take a computer realm's input (B-17cg to B-17cj); a function that still reads the saved game, or hands it to a helper
 // not yet switched, reads it through this field, in a line that names the rows whose helpers it still hands it to.
@@ -50,6 +52,10 @@ export interface TheInputAComputerRealmPlansFrom {
   readonly heroes: () => readonly Character[];
   /** The door for orders: its own living heroes' five phases, by hero id. */
   readonly door: TheDoorForARealmsOrders;
+  /** The difficulty the GM set for the computer realms, as the game's settings hold it (a setting, no secret). */
+  readonly theBotsDifficulty: GameState['botDifficulty'];
+  /** The game's Safe Start setting, as its settings hold it (every player reads it in the rulebook's terms). */
+  readonly theSafeStart: GameState['safeStart'];
   /** The saved game, kept only for the reads still to fix. B-17ck deletes this field. */
   readonly theSavedGameForTheReadsStillToFix: GameState;
 }
@@ -78,6 +84,8 @@ export function theInputAComputerRealmPlansFrom(G: GameState, seat: number): The
         return true;
       },
     },
+    theBotsDifficulty: G.botDifficulty,
+    theSafeStart: G.safeStart,
     theSavedGameForTheReadsStillToFix: G,
   };
 }

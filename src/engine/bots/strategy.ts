@@ -297,8 +297,6 @@ export function botGeneralship(c: Character, theRealmsAlignment: string | null |
 // else). Desired field armies = 1 + floor(empire diameter / primary reach): once the realm is wider
 // than the main host can cross in a turn, a second host is raised, and so on.
 export function botRoles(input: TheInputAComputerRealmPlansFrom): ABotRealmsRoles {
-  // the saved game, for the reads still to fix: its own (B-17cg)
-  const G = input.theSavedGameForTheReadsStillToFix;
   const pi = input.seat;
   const cache = botTurnCacheForTheInput(input);
   const kept = cache.roles[pi];
@@ -427,7 +425,7 @@ export function botRoles(input: TheInputAComputerRealmPlansFrom): ABotRealmsRole
   // companion duty instead.
   const leaderSet = new Set(leaders);
   const freeHeroes = all.filter((c) => !c.isKing && !leaderSet.has(c.id)).length;
-  const wantDef = botSafeWindow(G)
+  const wantDef = botSafeWindow({ safeStart: input.theSafeStart, turn: input.turn })
     ? 0
     : botHasMetPlayersForTheInput(input, pi) ||
         (input.turn || 0) >= theRoles.theTurnFromWhichDefendersAreWantedBeforeAnyCrownIsMet
@@ -676,8 +674,6 @@ export function botUnderAttack(input: TheInputAComputerRealmPlansFrom) {
   });
 }
 export function botGarrisonTarget(input: TheInputAComputerRealmPlansFrom, prov: Province | null | undefined) {
-  // the saved game, for the reads still to fix: its own (B-17cg)
-  const G = input.theSavedGameForTheReadsStillToFix;
   // its own land from its view where the turn kept the world (B-17bo)
   if (!whetherTheProvinceIsItsOwnAsItsViewShows(input, prov) || prov.terrain === 'sea') return 0;
   // Sept 2026 (Toby): garrisons only in Prosperous/Rich land (the capital always), never
@@ -690,7 +686,7 @@ export function botGarrisonTarget(input: TheInputAComputerRealmPlansFrom, prov: 
   if (home)
     return attacked
       ? theRecruiting.theUnitsTheHomeProvinceGarrisonsWhileAnEnemyHostIsNear
-      : botSafeWindow(G)
+      : botSafeWindow({ safeStart: input.theSafeStart, turn: input.turn })
         ? 0
         : theRecruiting.theUnitsTheHomeProvinceGarrisonsInPeace; // Safe Start: no peace garrison while no war can come before next turn
   return attacked &&
