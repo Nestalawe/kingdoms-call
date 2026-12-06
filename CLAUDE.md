@@ -66,7 +66,8 @@ Once: `npm ci && npx playwright install chromium`. Then `npm test` (every test, 
 tests): [tests/README.md](tests/README.md#running-the-tests).
 
 **The checks run themselves** (hooks in `.claude/settings.json`): each edit is type-checked, linted and format-checked,
-and you can't finish while `npm run check` fails (after three tries, say "`npm run check` still fails: tell a maintainer").
+and a session that edited files can't finish while `npm run check` fails (how it tells: [the Stop hook](tools/hooks/before-stop.ts)'s
+header; after three tries, say "`npm run check` still fails: tell a maintainer").
 Before every push run `npx eslint .` (the whole tree: the check lints only the files you changed), `npm test` and
 `npx playwright test` (and the access-rule tests when `supabase/` changes): all green. **All new code is
 TypeScript**, type-checked (no `@ts-nocheck`, and no `as` or `!` in `src/`: lint).
