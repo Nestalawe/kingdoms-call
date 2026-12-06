@@ -232,7 +232,7 @@ stops changing (`text = text.replace(…)` in a loop: the result must flow back 
 `<\/script\b[^>]*>`; resolve a path a test reads (`path.resolve(root, name)`), check it starts with `root + path.sep` in
 an `if`'s condition, and read it in that branch (a check held in a variable isn't seen). Checks: the `main` ruleset's
 "Require code scanning results" rule (CodeQL, every alert); the pull request's CodeQL check lists each one, yet
-can pass with an alert open: read the pull request's code-scanning alerts and review comments before calling it green.
+can pass with an alert open: a pull request is green only once its open code-scanning alerts and its review comments are read.
 [Detail](architecture/how-the-tests-reach-the-site.md#codeql-reads-the-tests-too-and-any-alert-fails-the-merge).
 
 ## A new army unit is a dozen tables
