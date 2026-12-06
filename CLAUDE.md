@@ -34,7 +34,7 @@ the questions, the goal and the backlog: the table below.
 | The goal, the outcomes in order | `docs/the-goal-and-the-road.md` |
 | The backlog, the one place that tracks work: each open item and its status, then the finished ones | `docs/backlog/` |
 | Who does what, review, private data, a run's routines | [the ways of working](docs/ways-of-working/README.md) |
-| The overview, one line a part, and the code's guardrails | `docs/ARCHITECTURE.md` |
+| The overview, one line a part, the code's guardrails and the glossary | `docs/ARCHITECTURE.md` |
 | One part's detail | `docs/architecture/<topic>.md` |
 | A trap: its rule and its check | `docs/traps.md` (its full text and example: the topic file) |
 | How to write and prove a test | `tests/README.md` |
