@@ -291,3 +291,4 @@ at once.
 | [R-218](R-218-a-province-spell-with-no-province-picked-aims-at-the-casters-own.md) | A province spell with no province picked aims at the caster's own | 2026-12-05 | Decided, not built | no test yet |
 | [R-219](R-219-a-column-that-is-itself-pinned-pins-no-other.md) | A column that is itself pinned pins no other | 2026-12-05 | Decided, not built | no test yet |
 | [R-220](R-220-the-noble-griffons-and-the-galleon-fleet-are-human-for-the-recruiting-discoveries.md) | The Noble Griffons and the Galleon Fleet are Human for the recruiting discoveries | 2026-12-05 | Decided, not built | no test yet |
+| [R-221](R-221-a-heros-maximum-hp-rise-after-a-fight-is-read-by-his-own-realm-alone.md) | A hero's maximum-HP rise after a fight is read by his own realm alone | 2026-12-05 | Decided, not built | no test yet |
