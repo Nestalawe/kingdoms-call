@@ -288,3 +288,4 @@ at once.
 | [R-215](R-215-a-skeletal-company-that-flees-or-is-stranded-crumbles-to-a-grave.md) | A skeletal company that flees or is stranded crumbles to a grave | 2026-12-05 | Decided, not built | no test yet |
 | [R-216](R-216-a-recruit-naming-only-a-band-it-cannot-hire-raises-nothing.md) | A Recruit naming only a band it can't hire raises nothing | 2026-12-05 | Decided, not built | no test yet |
 | [R-217](R-217-a-province-the-old-part-sea-fault-left-as-plains-turns-back-to-sea.md) | A province the old Part Sea fault left as "plains" turns back to sea | 2026-12-05 | Decided, not built | no test yet |
+| [R-218](R-218-a-province-spell-with-no-province-picked-aims-at-the-casters-own.md) | A province spell with no province picked aims at the caster's own | 2026-12-05 | Decided, not built | no test yet |
