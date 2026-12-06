@@ -11,7 +11,7 @@ published.
 ## Read in this order
 
 1. This file.
-2. [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): the overview, one line a part, and the code's guardrails.
+2. [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): the overview, one line a part, the code's guardrails, and [the glossary](docs/ARCHITECTURE.md#the-glossary) of the words the docs use.
 3. The topic file under `docs/architecture/` for the part your work touches; for a batch, [where a change
    goes](docs/architecture/where-a-change-goes-from-an-item-in-game-terms-to-the-files.md).
 4. [docs/traps.md](docs/traps.md): the titles, then the entries your work touches (before changing a portal or a test).
