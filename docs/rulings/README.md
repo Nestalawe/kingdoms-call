@@ -300,3 +300,4 @@ at once.
 | [R-227](R-227-a-pagan-home-borders-a-ritual-site-where-the-map-allows.md) | A Pagan home borders a ritual site where the map allows | 2026-12-05 | Decided, not built | no test yet |
 | [R-228](R-228-naval-lifts-a-commanders-fleets-with-no-cap.md) | Naval lifts a commander's fleets with no cap | 2026-12-05 | Decided, not built | no test yet |
 | [R-229](R-229-a-psychic-blast-takes-the-commanders-druid-from-his-beasts-strikes-no-more.md) | A Psychic Blast takes the commander's Druid from his beasts' strikes, no more | 2026-12-05 | Decided, not built | no test yet |
+| [R-230](R-230-a-druidic-realm-or-a-druidic-commander-in-any-realm-leads-creatures-with-no-druid.md) | A Druidic realm, or a Druidic commander in any realm, leads Creatures with no Druid | 2026-12-05 | Decided, not built | no test yet |
