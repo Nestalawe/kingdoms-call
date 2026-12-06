@@ -59,8 +59,8 @@ at once.
 ## Sources
 
 - **DEV_LOG §N (build v…)**: the engineering log of the claude.ai Project, from before the game moved to this repo.
-  It can't be published, and it isn't kept: the citation only says where a ruling came from, and the ruling's own
-  text is the rule.
+  It isn't published (it can't be: it may hold private data), so a ruling's own text is the rule and no ruling
+  depends on the log: the citation only says where a ruling came from.
 - **PR #N**: this repo's pull requests, from the cutover on 8 October 2026.
 - **Decision D-NN**: a maintainer's answers, one line each in [the decisions](../decisions/README.md); the source
   gives the question in one line, then the answer.
