@@ -1413,6 +1413,7 @@ export function botUpkeep(input: TheInputAComputerRealmPlansFrom) {
 // ── ECONOMY helpers for the 2026-08 batch ────
 // is this bot AT WAR (any at-war relation with a realm not yet beaten)? At-war bots spend their treasury
 // down and raise their sustainable army ceiling to build for the fight.
+// Takes the saved game while botResearchPick calls it (question 204, B-17cj).
 export function botAtWar(G: GameState, pi: number) {
   // a met realm's fall from its Diplomacy card where the turn kept the world aside (B-17bl); one it never met has no
   // card, and its pair reads neutral there (B-17bv) unless its own war of the turn on it is in force; its fall stays on
@@ -1592,6 +1593,7 @@ export function botRoleTrainSkill(c: Character) {
 }
 // CONTACT: until another crown has been met — a non-neutral relation, or any other player's land or
 // armed character within 2 hexes of our own land — Defend watches are pointless.
+// Takes the saved game while botResearchPick calls it (question 204, B-17cj).
 export function botHasMetPlayers(G: GameState, pi: number) {
   const cache = botTurnCache(G);
   const metBefore = cache.met ?? {};

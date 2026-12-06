@@ -727,7 +727,7 @@ export function botRitePre(
 }
 // RESEARCH CHOICE (R1): a bot keeps the discovery whose category / wording fits its situation — war-craft
 // while at war, statecraft and wealth while expanding, espionage once other crowns are met. Public fields only.
-// The turn calls it with the saved game, beside the plan, not through it: B-17cj's helpers' part gives it the input.
+// Takes the saved game: the turn calls it beside the plan, with no realm's input (question 204, B-17cj).
 export function botResearchPick(G: GameState, pi: number, options: Iterable<string>) {
   const war = botAtWar(G, pi),
     met = botHasMetPlayers(G, pi);

@@ -470,6 +470,7 @@ export const BOT_MONSTER_ARMIES = new Set(KC_UNIT_CLASS.monster);
 // Per-turn scratch state (roles + treasury ledger), keyed by the live game-state object so it never
 // leaks into the persisted game_state and never survives into the next turn.
 export const _botTurnCache = new WeakMap<object, TheBotsTurnCache>();
+// Takes the saved game while botHasMetPlayers calls it for botResearchPick (question 204, B-17cj).
 export function botTurnCache(G: object & { readonly turn?: number | undefined }): TheBotsTurnCache {
   let o = _botTurnCache.get(G);
   if (!o || o.turn !== G.turn) {
@@ -516,6 +517,7 @@ export function theBotsKeptTheLoremastersBoardThisTurn(G: object & { readonly tu
  *  is; a rival with only the discoveries the viewer's Loremaster's board listed of it, when the viewer's realm holds
  *  the board and its crown has met him; none otherwise (no realm, or no list kept this turn). */
 // It stays on the board's list kept above (B-17bj): the view holds no such list, which is only in the turn's lines.
+// Takes the saved game: the duel forecast calls it for its hunter with the turn's context, no realm's input (B-17cg).
 export function aRealmAsTheViewerKnowsItsDiscoveries(
   G: TheStateAsTheEstimatesReadIt & object,
   seat: number,
@@ -1855,6 +1857,7 @@ export function botTheWorldWithTheRelationsTheRealmKnows(
   }
   return { ...G, relations };
 }
+// Takes the saved game while botAtWar calls it for botResearchPick (question 204, B-17cj).
 export function botRelationRaw(
   G: Pick<GameState, 'relations'> & { readonly turn?: number | undefined },
   a: number | null | undefined,
