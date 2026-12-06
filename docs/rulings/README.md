@@ -294,3 +294,4 @@ at once.
 | [R-221](R-221-a-heros-maximum-hp-rise-after-a-fight-is-read-by-his-own-realm-alone.md) | A hero's maximum-HP rise after a fight is read by his own realm alone | 2026-12-05 | Decided, not built | no test yet |
 | [R-222](R-222-a-refused-mastery-attempt-does-not-spend-the-turns-use.md) | A refused mastery attempt doesn't spend the turn's use | 2026-12-05 | Decided, not built | no test yet |
 | [R-223](R-223-the-thrones-and-the-cartographers-boards-round-every-share-down.md) | The Throne's and the Cartographer's boards round every share down | 2026-12-05 | Decided, not built | no test yet |
+| [R-224](R-224-the-order-form-shows-a-dash-for-a-hero-hired-this-turns-maximum-hp.md) | The order form shows a dash for the maximum HP of a hero hired this turn | 2026-12-05 | Decided, not built | no test yet |
