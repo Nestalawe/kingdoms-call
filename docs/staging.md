@@ -54,7 +54,7 @@ waits; GitHub notifies the owner, who opens the run, clicks **Review deployments
 summary says what each migration does to the data already there; only one marked ⚠️ **changes or removes data**
 needs a copy of the database first ([supabase/README.md](../supabase/README.md#how-a-migration-goes-live)). The
 live database changes, then the site deploys.
-Approve it promptly: while this run waits, every other update to the site waits behind it. Rejecting it
+Approve it promptly: [how a migration goes live](../supabase/README.md#how-a-migration-goes-live) says why. Rejecting it
 leaves the live database untouched and the site not deployed.
 
 Nobody changes either database by hand, and nobody pastes SQL into Supabase, except in

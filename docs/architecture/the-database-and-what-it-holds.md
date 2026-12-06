@@ -302,15 +302,12 @@ Ask a `security definer` function instead, as the Hall of Fame record rules ask 
 
 ## A migration waiting for approval holds every deploy
 
-A merge that adds a migration stops at `migrate-production` until the owner approves it, and the site deploys
-only after that ([supabase/README.md](../../supabase/README.md#how-a-migration-goes-live)). Deploys run one at a
-time, so **every later merge waits behind it**, site-only fixes included, and ships with it once approved.
-- Merge a migration when the owner can approve it soon, not ahead of an urgent site fix.
-- If it is rejected, the run fails and nothing deploys; the next push to `main` asks again, because the
-  migration is still new compared with the live site. So follow a rejection quickly with a pull request
-  whose migration undoes it: production then gets both in order and ends up unchanged
-  ([supabase/README.md](../../supabase/README.md#how-a-migration-goes-live)). (Deleting the rejected migration's
-  file also works, and CI allows it with a warning; staging is rebuilt for each pull request anyway.)
+Why every later deploy waits, and what the owner approves:
+[how a migration goes live](../../supabase/README.md#how-a-migration-goes-live). What follows from it:
+- A rejected migration is asked for again at the next push to `main`, because it is still new compared with the live
+  site. A pull request whose migration undoes it ends that: production gets both in order and ends up unchanged.
+  (Deleting the rejected migration's file also works, and CI allows it with a warning; staging is rebuilt for each
+  pull request anyway.)
 - Approval requests expire after 30 days.
 
 ## A new table is open to signed-out visitors until its migration says otherwise
