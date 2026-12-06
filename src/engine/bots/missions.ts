@@ -59,6 +59,7 @@ import {
   botTheRaceOfAProvinceAsItsMapShows,
   botTheSeaShowsBeastsOnItsMap,
   botTheWealthItKnowsOf,
+  whetherAHeroItSeesLeadsCompanies,
 } from './intel.ts';
 import { getSeaCapability } from '../units/movement-pools.ts';
 import {
@@ -1898,7 +1899,7 @@ export function botDuelStance(
     // who is in sight comes from its view (B-17cn); a seen general's host, realm and place the view agrees on: not moved
     // in this row; a noted general's realm as its note gives it, as last seen (B-17cb); his skills and items (B-17bw)
     const aGeneralAsTheRealmKnowsHim = seen
-      ? theUnitsWithGapsOf(e).length > 0
+      ? whetherAHeroItSeesLeadsCompanies(input, e) // his host as its report's band shows it (R-043)
       : r != null && r.units > 0 && !theRealmHasWordThatTheHeroFell(input, e.id);
     const hisRealm = seen ? e.player : r?.player;
     if (!(

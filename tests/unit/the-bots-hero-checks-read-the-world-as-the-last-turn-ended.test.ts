@@ -824,4 +824,9 @@ describe("the bots' hero checks read the world as the last turn ended", () => {
     const after = botStealTarget(input(), hisOwn, 3);
     expect([after?.kind, after?.sc], 'the mark weighed as leading his host').toEqual([before?.kind, before?.sc]);
   });
+  test("a duel's stance: a rival general's host as its report shows it (R-043)", () => {
+    const { theRival, hisOwn, input } = aRivalHostAtHomeThatHasSinceLeftItsCompanies({ melee: 4, march: 1 });
+    theRival.armies = [];
+    expect(botDuelStance(input(), hisOwn, null), 'with a general of a realm at war near').not.toBe('challenge');
+  });
 });
