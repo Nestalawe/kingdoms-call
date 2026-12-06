@@ -90,6 +90,9 @@
 // Then a province weighed on the bot's realm's own map (B-17j2, R-043): a scout's target, a war's prize, a host's far
 // strike, a slayer's lessons and a spy's enemy capital, each a province the realm remembers as it last saw it.
 import fc from 'fast-check';
+import type { GameState } from '../../src/schemas/saved-game-state.ts';
+import { keepTheWorldTheComputerRealmsPlanFrom } from '../../src/engine/bots/the-world-a-computer-realm-plans-from-kept-as-the-last-turn-ended.ts';
+import { playerView } from '../../src/engine/sight/what-each-realm-may-see-of-the-world.ts';
 import { describe, expect, test, vi, type MockInstance } from 'vitest';
 import {
   BOTS_PLAN_CASES,
@@ -1005,6 +1008,17 @@ describe("The Spring orders pass reads the hero orders' rows (B-06as)", () => {
       'defend||Hold',
       'defend||Hold',
     ]);
+  });
+  test('a Charm on a hero its report shows serving a rival is a strike, whatever he serves now (R-043)', () => {
+    const got = ranked(anOrder('cast_spell', theNameOfTheSpell('charm')), [hold(), hold()], (b, h) => {
+      const rival = standAHero(b, { player: 0, at: b.X });
+      must(plans(b)[h.id]?.[2], 'the Charm')['extra'] = String(rival.id);
+      // the world as the last turn ended, kept as the turn does; since, the rival hero has left realm 0's service
+      const G: unknown = b.G;
+      keepTheWorldTheComputerRealmsPlanFrom(G as GameState, playerView);
+      Reflect.set(rival, 'player', null);
+    });
+    expect(got[0], 'the Charm ahead, as a strike').toMatch(/^cast_spell\|Charm\|/);
   });
   test('a hand-over to a leader of the realm ranks ahead, for a host in contact', () => {
     const got = ranked(anOrder('leave_army', 'all'), [hold(), hold()], (b, h) => {

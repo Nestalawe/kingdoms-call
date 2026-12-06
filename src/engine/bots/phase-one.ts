@@ -858,13 +858,18 @@ export function runBotPhaseOne(theInputs: TheInputsOfTheComputerRealmsBySeat, st
       let end = o.findIndex((x) => x && BOT_P1.reloc.has(x.action));
       if (end < 0) end = THE_ORDERS_A_HERO_GIVES_IN_A_SEASON;
       const isEnemyChar = (id: string) => {
-        const e = (asItsGuardReadsIt(theWorldsCharactersAsTheyStand(input)) ?? []).find(
-          (x) => asItsGuardReadsIt(x) && x.id === Number(id),
-        );
+        // the realm of the hero its Charm names, as its report shows him: among the heroes it sees or those beside
+        // its own (R-043); where no turn kept the world, as he stands
+        const view = input.view();
+        const hisRealm = view
+          ? [...view.heroesItSees, ...view.heroesBesideItsOwn].find((x) => x.id === Number(id))?.player
+          : (asItsGuardReadsIt(theWorldsCharactersAsTheyStand(input)) ?? []).find(
+              (x) => asItsGuardReadsIt(x) && x.id === Number(id),
+            )?.player;
         return (
-          e?.player != null &&
-          e.player !== pi &&
-          botRelationRaw(input, pi, e.player) !== THE_STATES_TWO_REALMS_STAND_IN.allied
+          hisRealm != null &&
+          hisRealm !== pi &&
+          botRelationRaw(input, pi, hisRealm) !== THE_STATES_TWO_REALMS_STAND_IN.allied
         );
       };
       const urgency = (x: AnOrderAsThePassReadsIt) => {
