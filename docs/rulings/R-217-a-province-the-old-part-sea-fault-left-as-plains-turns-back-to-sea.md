@@ -7,8 +7,7 @@
 
 Before #859, a sea parted and then flooded in one turn could end the turn as "plains", a ground the game has no
 rules for, where no fleet could sail again. When a game saved with such a province is next played, the save's
-upgrade turns it back to sea, the ground the fault mostly struck. Its owner, its neighbours and what stands in it are
-unchanged. Example: in a made-up running game the Gull Narrows were parted and flooded in one turn in October and have
+upgrade turns it back to sea, the ground the fault mostly struck. Example: in a made-up running game the Gull Narrows were parted and flooded in one turn in October and have
 read "plains" since; on the first turn after the build, they are sea again and fleets sail them.
 
 **Note:** Decided, not yet built. Left: an upgrade step (`src/engine/saves/upgrade-a-saved-game-and-check-it.ts`)
