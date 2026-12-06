@@ -48,7 +48,9 @@ survivors and no faults. If the person doesn't say which, ask. Never both in one
    it **caught**, by the tests. Quote it.
 3. **No change to the engine.** If a survivor shows a real bug in today's code (the "mutant" is how the code already
    behaves), stop and tell a maintainer: it becomes its own fix.
-4. **The pull request:** `[P1-21] Tests for <area> from the mutation session of <date>`, label `refactor-only` (the
+4. **The pull request:** titled from the session's lettered row of P1-21, `[P1-21<letter>] Tests for <area> from the
+   mutation session of <date>`, on a branch `p1-21<letter>-tests-for-<area>`
+   (the form: [the roles](who-does-what-the-roles-the-review-by-kind-and-the-owners-keys.md#the-roles)), label `refactor-only` (the
    tests pass on `main`). One line a gap, in neutral words ("the warnings now have a test for heroes under
    Invisibility"); **never the patches themselves**. Staging: not needed. For a tranche's session, the tests go into
    one tests-only row on top of the stack, and a survivor that is a slip in a row's own change holds that row until it

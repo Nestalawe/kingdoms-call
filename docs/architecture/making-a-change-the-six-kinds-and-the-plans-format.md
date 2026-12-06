@@ -9,8 +9,8 @@ them and doesn't restate them.
 
 | Kind | What it is | Example | Branch and PR title |
 |---|---|---|---|
-| **Refactor** | The game stays the same; the code changes for a purpose | Today's alignment rules moved into one registry family | A plan step's (`p1-25e-…`, `[P1-25e] …`) or `refactor/<what>`; label `refactor-only` |
-| **Fix** | A defect mended: the game doesn't do what its rules and rulings say | A beaten fleet's companies are in two places at once | `fix/<what>`; a batch item if it came in a batch |
+| **Refactor** | The game stays the same; the code changes for a purpose | Today's alignment rules moved into one registry family | A backlog row's, as [the roles](../ways-of-working/who-does-what-the-roles-the-review-by-kind-and-the-owners-keys.md#the-roles) give it (`b-32g-…`, `[B-32g] …`), or `refactor/<what>`; label `refactor-only` |
+| **Fix** | A defect mended: the game doesn't do what its rules and rulings say | A beaten fleet's companies are in two places at once | A backlog row's, as [the roles](../ways-of-working/who-does-what-the-roles-the-review-by-kind-and-the-owners-keys.md#the-roles) give it (`kd-nnn-…`, `[KD-NNN] …`), or `fix/<what>`; a batch item if it came in a batch |
 | **Update** | Dependencies across the stack brought up to date | Vite, Playwright, the Node pin, the Supabase CLI, a GitHub action | `update/<what>` |
 | **Audit** | The docs, rules and tests worked through, so that every claim is consistent and tested | Both rulebooks' numbers checked against the content rows | `audit/<what>` (only if the audit itself writes a file) |
 | **Change** | An update to the game, big or small | A batch: a number, a new order, a reworded report line | `batch/YYYY-MM-DD`, `Batch YYYY-MM-DD: <a few items>` |
@@ -97,7 +97,7 @@ for the maintainers; the rest can be technical.
 - **Stays the same:** what the game does and how it looks; the balance baseline.
 - **Gather:** what moves, from which version to which; the changelogs' breaking changes; what in the repo uses it.
 - **Do:** one tool, or one group of tools that move together, a PR. `package.json`, the lockfile, `.nvmrc` and
-  `.github/` are dangerous paths: a maintainer looks.
+  `.github/` are [dangerous paths](../../CLAUDE.md#dangerous-paths-talk-it-through-with-a-maintainer).
 - **Prove:** `npm test`, `npx playwright test` and the access-rule tests, all green; the balance baseline doesn't move.
 
 ### Audit
@@ -165,7 +165,7 @@ The tranche's plan is the seven parts above. Its rows (part 3) add, for each row
 - its base (the row before; the first from `main`) and what it depends on;
 - its size (in minutes, from the last tranche's rows of the same kind), and a split it may make if it grows;
 - the counts it lowers, measured on `main` at the scoping, not copied from an older plan;
-- whether a maintainer must look (a ✓ step, `.github/dangerous-paths`, who can see or change data).
+- whether a maintainer must look ([dangerous paths](../../CLAUDE.md#dangerous-paths-talk-it-through-with-a-maintainer)).
 
 How a scoping measures, and the check a run makes before it decides a fork:
 [scoping a tranche](../ways-of-working/scoping-a-tranche-and-deciding-a-fork-in-a-run.md). A fork found while
@@ -175,8 +175,9 @@ decided this way (it waits for the maintainers). The approved scoping is the go 
 its line stops and reports.
 
 The tranche's plan goes into its first row's PR description, and each row's PR links to it; its steps join
-[the backlog](../backlog/README.md). A security tranche's plan stays in the private plan
-([CLAUDE.md](../../CLAUDE.md#rules), "Never" 5 and 6); its place in the order is the backlog's one row B-12.
+[the backlog](../backlog/README.md). A security fix's plan stays out of git, in a private
+security advisory ([private data](../ways-of-working/private-data-what-is-private-and-how-each-kind-is-handled.md#how-each-kind-is-handled),
+item 7); its place in the order is the backlog's one row B-12.
 
 ### Building a tranche as a stack
 
@@ -184,7 +185,9 @@ The tranche's plan goes into its first row's PR description, and each row's PR l
   (the row's line of the plan, the lessons so far) and checks the result against the line.
 - **Each row's agent goes through steps 3 to 10 of the skill** as its kind, on a branch from the row before
   ([a row of a stack](../ways-of-working/a-row-of-a-stack-from-its-branch-to-its-report-and-the-proof-it-gives.md)). Its PR
-  opens as a draft and joins one GitHub Stack (`gh stack link`), so each row is reviewed and scanned on its own.
+  opens as a draft and joins one GitHub Stack (`gh stack link`; what `gh stack` is:
+  [who merges](../ways-of-working/who-does-what-the-roles-the-review-by-kind-and-the-owners-keys.md#who-merges)), so
+  each row is reviewed and scanned on its own.
 - **A row commits as it goes**, so a session lost to an error resumes from its last commit, not from the start. The
   conductor checks on each agent regularly and resumes one that has stopped.
 - **A clock, if unattended:** a time after which no row starts, and the time the note is due. A row that runs long is
@@ -193,7 +196,8 @@ The tranche's plan goes into its first row's PR description, and each row's PR l
   planted faults); then one staging pass on the top PR, with one numbered list for the whole stack.
 - **The note** for the person: first what needs them (anything stopped, any fork decided, any dangerous path), then
   what was built, the counts from the start to the top, and their steps: try the staging list, mark the PRs ready, read
-  each row's alerts, and merge the stack as one group from its top (`gh stack merge <top> --merge`).
+  each row's alerts, and merge the stack as one group from its top
+  ([who merges](../ways-of-working/who-does-what-the-roles-the-review-by-kind-and-the-owners-keys.md#who-merges)).
 
 ## The stops
 

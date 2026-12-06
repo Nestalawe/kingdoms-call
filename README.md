@@ -15,20 +15,20 @@ a Hall of Fame and two rulebooks. Live at <https://nestalawe.github.io/kingdoms-
 
 Only `site/` is published, so page addresses don't change. Before you open a page locally, run `npm run build`
 (`npm test` builds first), or serve `src/` with `npm run dev`, which only ever talks to a local Supabase
-([docs/ARCHITECTURE.md](docs/architecture/the-build-from-src-to-site.md#the-build-src-becomes-site)).
+([the build: `src/` becomes `site/`](docs/architecture/the-build-from-src-to-site.md#the-build-src-becomes-site)).
 
 Every pull request runs `npm test`, the browser specs and the database's checks in GitHub Actions
 (`.github/workflows/ci.yml`). Merging to `main` runs the tests again and, if they pass, builds `site/` and publishes it to
 GitHub Pages (`.github/workflows/deploy.yml`). If the merge brings a database change, it's applied to the
-live database once Toby approves, before the site is published
+live database once the owner approves, before the site is published
 ([supabase/README.md](supabase/README.md#how-a-migration-goes-live)). It was already tried on staging, on a
 database rebuilt for its pull request, before merging.
 
 **Trying a change before players see it:** [docs/staging.md](docs/staging.md).
 
-A PR that changes the database, the workflows, the build or third-party code (the paths in `.github/dangerous-paths`)
-gets a warning comment asking to talk it through with Theo before merging
-(`.github/workflows/dangerous-paths.yml`). It never blocks the merge.
+Some PRs are talked through with a maintainer before they merge. A PR that changes a path on the dangerous-paths list
+gets a warning comment that names those files; the other changes a maintainer looks at are in
+[dangerous paths: talk it through with a maintainer](CLAUDE.md#dangerous-paths-talk-it-through-with-a-maintainer).
 
 Working on the code, or an agent starting a session? Read [CLAUDE.md](CLAUDE.md) first, then
 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) and [docs/traps.md](docs/traps.md). Working with Claude in the desktop app (the owner's
@@ -36,7 +36,7 @@ way in, from a new computer to a merged change): [the owner's how-to](docs/ways-
 
 ## Running the tests
 
-You need exactly the Node version in `.nvmrc` (Node 24); `npm ci` and `npm test` refuse any other.
+You need exactly the Node version in `.nvmrc`; `npm ci` and `npm test` refuse any other.
 
 ```sh
 npm ci                              # install the test tools (exact versions, from package-lock.json)

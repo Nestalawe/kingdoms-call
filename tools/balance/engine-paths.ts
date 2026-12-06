@@ -67,7 +67,7 @@ export const ENGINE_PATHS: readonly string[] = [
   // The database-call recorder: tests/lib/boot.ts loads it through its createRequire function when
   // KC_RECORD_DATABASE_CALLS is set (no balance job sets it, but the walk can't tell a guarded load from another).
   'tests/lib/the-database-call-recorder-every-call-a-page-sends-with-its-steps.ts',
-  // The tools it runs on: a jsdom or Node bump can change the games, so a Dependabot PR plays them (Theo, 2026-10-16).
+  // The tools it runs on: a jsdom or Node bump can change the games, so a Dependabot PR plays them (a maintainer's choice).
   'package-lock.json',
   '.nvmrc',
 ];

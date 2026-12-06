@@ -1,7 +1,7 @@
 // The balance report (plan P1-03a): what an engine change does to the balance matrix, in game terms, for the pull
 // request's comment. It compares the base branch's committed baseline with the branch's games, paired by seed.
 //
-// First it names the class of change, then it judges the change accordingly (Theo, 2026-10-16):
+// First it names the class of change, then it judges the change accordingly (a maintainer's choice):
 // - "no change": every game's hashes, results and statistics are identical (a pure refactor);
 // - "wording only": every game played out the same (state, log structure, telemetry, results, the scripted realm's
 //   report structure), and only words differ;
@@ -401,7 +401,7 @@ export interface Line {
 
 export interface Report {
   class: ChangeClass;
-  /** One line, in game terms: what Toby reads first. */
+  /** One line, in game terms: what a maintainer reads first. */
   verdict: string;
   games: {
     changed: number;

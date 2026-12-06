@@ -6,8 +6,8 @@
 //
 // Which tests: `vitest related` finds the Vitest tests that import a changed TypeScript file. It can't see what the
 // test scripts (tests/*.test.js) read: each runs in its own process and loads site/ (built from src/) by file name. So
-// when anything else changes (src/, docs, a test script, tests/setup/, a config), it runs every level but page instead (Theo,
-// 2026-10-16): about 17 s.
+// when anything else changes (src/, docs, a test script, tests/setup/, a config), it runs every level but page instead (a
+// maintainer's choice): about 17 s.
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';

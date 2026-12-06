@@ -30,6 +30,7 @@ update, or when Claude says the Node version is wrong (the version is pinned, an
 | 6 | **The tools** | In the clone, the "Once" commands of [CLAUDE.md's Commands](../../CLAUDE.md#commands) | Both finish without an error |
 | 7 | **The checks** | In the clone: `npm test`, `npx playwright test`, `npm run check` | All green |
 | 8 | **The automatic checks** (hooks) | Open the clone in the Code tab and ask Claude to make a small change to a doc and undo it | Its after-edit check runs, and the turn ends with no hook error |
+| 9 | **`gh stack`**, GitHub's extension of its command-line tool for stacked pull requests (to merge a stack) | `gh extension install github/gh-stack` | `gh extension list` lists `github/gh-stack` |
 
 Docker and the database's command-line tool aren't needed: a database change waits for the other maintainer
 ([below](#what-waits-for-the-other-maintainer-before-you-merge)).
@@ -60,21 +61,19 @@ setting to make it pass. Claude writes down what failed and how, and you pass it
 1. **The plan.** Read it, answer its numbered questions (each has options, their impact and a recommendation), and
    say "go". Nothing is built before.
 2. **The pull request, open as a draft.** Read its top half and its "For playtesters" section. If it says "Staging:
-   needed", follow its numbered list on [staging](../staging.md#trying-a-pull-request). If its first line says the
-   other maintainer must look, wait for them ([below](#what-waits-for-the-other-maintainer-before-you-merge)). Then
-   mark it ready, and press **Merge** on GitHub.
+   needed", follow its numbered list on [staging](../staging.md#trying-a-pull-request). If its first lines (after a
+   Stacked-on line, if there is one) say the other maintainer must look, wait for them
+   ([below](#what-waits-for-the-other-maintainer-before-you-merge)). Then mark it ready and merge it: **Merge** on
+   GitHub, or a stack from its top with `gh stack` ([who merges](who-does-what-the-roles-the-review-by-kind-and-the-owners-keys.md#who-merges)).
 3. **After the merge.** Ask Claude to check the deploy: the `deploy` job, then the live version
    ([the standing reminders](README.md#the-standing-reminders)). If the merge brings a database change, approve it
    promptly. Then pass the playtester notes on to the players.
 
 ## What waits for the other maintainer before you merge
 
-Talk these through with the other maintainer first
-([the review, by kind](who-does-what-the-roles-the-review-by-kind-and-the-owners-keys.md#the-review-by-kind-of-pull-request)):
-- a database change;
-- security, and who can see or change data (how much one realm sees of another's too);
-- CI, the deploy, the automatic checks, or any path that gets the dangerous-paths warning comment;
-- a backlog row with ✓ in its Maintainer column.
-
-The pull request's first line says so. If Claude finds a security weakness, it tells you in the session only: pass it
-to the other maintainer in private, never in an issue or a pull request ([CLAUDE.md](../../CLAUDE.md#rules), "Never" 5).
+Some pull requests are talked through with the other maintainer first: they are listed in
+[dangerous paths](../../CLAUDE.md#dangerous-paths-talk-it-through-with-a-maintainer), and what each maintainer reads in
+[the review, by kind](who-does-what-the-roles-the-review-by-kind-and-the-owners-keys.md#the-review-by-kind-of-pull-request).
+The pull request's first lines say so, after a Stacked-on line if there is one. If Claude finds a security weakness,
+it tells you in the session only: record it as a private security advisory on the repository (its **Security** tab),
+seen by you and the collaborators you add to that advisory, never in an issue or a pull request ([private data](private-data-what-is-private-and-how-each-kind-is-handled.md#how-each-kind-is-handled), item 7).

@@ -4,7 +4,7 @@
 every test. **Edit `src/` (or `public/`), never `site/`**: the next build overwrites it. The site's code is
 ES modules, built by Vite; since P1-09e every file is TypeScript (`.ts`).
 
-- **`npm run build`** (`tools/building-the-site/build.ts`, a few seconds) runs Vite once per page (P1-09's Decision 8). Every
+- **`npm run build`** (`tools/building-the-site/build.ts`, a few seconds) runs Vite once per page. Every
   `src/*.html` is a page (`index.html`, both portals, the Hall of Fame, the Overlord page, both rulebooks). Vite
   follows each page's `<script type="module" src>` through every `import`, and writes one script holding the page's
   code, with no `import` left (`assets/<page>-<hash>.js`), and its stylesheet (`assets/<page>-<hash>.css`). Built one page at a time,

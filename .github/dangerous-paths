@@ -1,5 +1,5 @@
-# Dangerous paths (decision D-07, amended 2026-10-09): a PR that changes any path matching a line below
-# gets a warning comment asking to talk it through with Theo before merging. It never blocks the merge.
+# Dangerous paths (decision D-07): a PR that changes any path matching a line below
+# gets a warning comment asking to talk it through with a maintainer before merging. It never blocks the merge.
 # Read by .github/workflows/dangerous-paths.yml.
 # One glob per line: "**" matches across folders, "*" within one folder; case is ignored. Lines starting
 # with "#" are comments. The warning always reads this file from the PR's base branch, so a change here
@@ -14,21 +14,20 @@ supabase/**
 # Third-party code served with the site (copied as it is from public/ since P1-09d; src/vendor/ before).
 public/vendor/**
 
-# Which database the site talks to (public/ since P1-09d; src/db/ before).
+# Which database the site talks to.
 public/kc-config.js
 
-# The escaping helper. Uncomment when P0-19 creates it.
+# The escaping helper.
 src/ui/shared/kc-safe.ts
 
-# Dependencies and the scripts that run the tests (from P1-01a).
+# Dependencies and the scripts that run the tests.
 package.json
 package-lock.json
 
 # The test harness: the Claude Code hooks and settings, the tool settings, the Node pin, the test run's own
-# checks, the ratchet, the harness's self-test (P1-01b), the balance matrix's code (P1-02) and the script that
-# posts its report (P1-03a), the build that makes the site every test opens (P1-05), and the mutant scorer, which
-# measures the tests (P1-21a). Loosening any of
-# them should be seen. The balance baselines (tests/balance/baseline/) aren't listed: CI's balance job checks
+# checks, the ratchet, the harness's self-test, the balance matrix's code and the script that posts its report, the
+# build that makes the site every test opens, and the mutant scorer, which measures the tests. Loosening any of them
+# should be seen. The balance baselines (tests/balance/baseline/) aren't listed: CI's balance job checks
 # them, so a pull request that changes play isn't flagged for its data.
 .claude/**
 tsconfig*.json
@@ -37,10 +36,9 @@ playwright.config.*
 eslint.config.*
 .dependency-cruiser.*
 knip.*
-# The findings the architecture and lint rules let through when they came in (plan P1-13): each only shrinks, so
-# adding to one should be seen (the ratchet's own baseline, tests/ratchet.json, is below). eslint-suppressions.json
-# comes with P1-13b, and the project's own ESLint rules (tools/eslint-rules/) with P1-13c and P1-13d: listed from
-# the start.
+# The findings the architecture and lint rules let through when they came in, and the project's own ESLint rules
+# (tools/eslint-rules/): each list only shrinks, so adding to one should be seen (the ratchet's own baseline,
+# tests/ratchet.json, is below).
 .dependency-cruiser-known-violations.json
 eslint-suppressions.json
 tools/eslint-rules/**
@@ -64,9 +62,9 @@ tools/hooks/**
 tools/checking-the-code/check.*
 tools/building-the-site/build.*
 tools/the-ratchet/ratchet.*
-# The engine's loader (it bundles the engine for the tests, P1-09d), which files make each page (the build's checks
-# and the balance runner's read it), the dev server (it must never reach the live database), and what the deploy runs
-# beside the build (P1-06b: it decides which files are published).
+# The engine's loader (it bundles the engine for the tests), which files make each page (the build's checks and the
+# balance runner's read it), the dev server (it must never reach the live database), and what the deploy runs beside
+# the build (it decides which files are published).
 tests/lib/engine.ts
 tools/the-sites-pages/pages.*
 tools/the-dev-server/dev.*

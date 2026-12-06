@@ -1,6 +1,6 @@
 ---
 name: the-review-before-a-batchs-pull-request
-description: Use before opening a batch's pull request, or marking one ready, on its diff and its description. Checks them against CLAUDE.md's rules, the code's guardrails, the traps of the areas touched, the dangerous paths, the ratchet, the save's shape, the tests, the facts' homes and the template. Gives findings, each with the doc that says so.
+description: Use before opening any pull request, or marking one ready, on its diff and its description. Checks them against CLAUDE.md's rules, the code's guardrails, the traps of the areas touched, the dangerous paths, the ratchet, the save's shape, the tests, the facts' homes and the template. Gives findings, each with the doc that says so.
 ---
 
 # The review before a batch's pull request

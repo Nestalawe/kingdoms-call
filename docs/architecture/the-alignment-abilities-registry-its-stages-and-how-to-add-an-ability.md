@@ -1,7 +1,7 @@
 # The alignment abilities' registry: its stages, and how to add an ability
 
 The rule registry is described in [the rule registry and the one source for shared rules](the-rule-registry-and-the-one-source-for-shared-rules.md).
-This file is its part for a realm's alignment's abilities (plan P1-19's alignment abilities family, from P1-19at1).
+This file is its part for a realm's alignment's abilities.
 The family is modelled on [the discoveries'](the-discoveries-registry-its-stages-and-how-to-add-a-discoverys-effect.md):
 its abilities belong to a realm and act all through the turn.
 Its trap: [A realm's alignment's rule is a row of its abilities](../traps.md#a-realms-alignments-rule-is-a-row-of-its-abilities).
@@ -86,7 +86,7 @@ always (even at 0, and when a fervour wins); against a province's defenders the 
 
 **The Druid waiver** (Druidic Creatures, Evil Monsters: two rows, no number) is read by `druidNeedWaivedByAlignment`
 in `src/engine/rules-on-plain-values/`, which the player portal shares and which may import only `src/content`: it
-reads the rows' alignments, the realm's or the leader's own (Decision G), and their entries have no stage (the
+reads the rows' alignments, the realm's or the leader's own, and their entries have no stage (the
 registry's unit test lists them). The player portal reads two more rows from `src/content` itself (B-06bs): the order
 form's Research forecast adds Neutral's scholars' points for a realm of the row's alignment, and the report screen's
 guide to the beasts names Home of the Wild's and Savage Fury's factors for a realm of each row's alignment. The words that restate a
@@ -95,8 +95,8 @@ broken alliance, the kings' first skills and the one Divine and one Undead realm
 (`ui/player/the-words-the-player-portal-writes-of-an-alignments-rule-read-from-its-rows.ts`), the battle lines' and
 the realm works' lines; a number written as a word ("twice") stays, held to its row by a static test.
 
-**Who may give an order** (P1-19aw2, `alignment-abilities/who-may-give-an-alignment-order.ts`): Decision H reverses
-P1-19's Decision 2 (no registry entry for an order).
+**Who may give an order** (P1-19aw2, `alignment-abilities/who-may-give-an-alignment-order.ts`) is a stage
+of the registry: each alignment order's checks of the hero's king and creed are its entries.
 
 | Stage (`orderValidity`) | Its abilities | Where it is asked, and what it gives |
 |---|---|---|
@@ -108,7 +108,7 @@ who walks a ritual site is told "a Pagan may Perform Rites here" when his realm 
 
 **The fallen, the Rest, the harvest and the conquests** (P1-19ax1,
 `alignment-abilities/the-fallen-the-rest-the-harvest-and-the-conquests-of-a-realms-alignment.ts`): new stages on
-today's hooks (Decision C: no "hero's fate" hook). Each runner gives the first ability's value, or null for none.
+today's hooks (there is no "hero's fate" hook). Each runner gives the first ability's value, or null for none.
 
 | Stage | Its ability | Where it is asked, and what it gives |
 |---|---|---|
@@ -122,7 +122,7 @@ today's hooks (Decision C: no "hero's fate" hook). Each runner gives the first a
 | Stage | Its ability | Where it is asked, and what it gives |
 |---|---|---|
 | `turnEnd`: **a realm's alignment keeps the graves on its land** | Undead's slow graves | 7e of the new turn, for a province a realm holds, before the discoveries keep them; `5 / 100` (exactly 0.05), or null for the turn's 0.1 |
-| `aHerosStanding`: **a hero's own alignment makes him undead** | an Undead hero | personal combat's combatant of a hero; his own alignment (Decision G) |
+| `aHerosStanding`: **a hero's own alignment makes him undead** | an Undead hero | personal combat's combatant of a hero; his own alignment |
 
 War without warning, a broken alliance into war (two rows each: Evil, Undead) and the risen dead's hand-over are read in
 `src/engine/rules-on-plain-values/` (the player portal shares them through `src/shared/`: the march's forecast, the

@@ -72,7 +72,7 @@ takes about 40 s on 14 cores (20 s for the page's games, 17 s for every realm's 
   the bar raised for their number. `balance/baseline/noise.json` is the same matrix on other seeds, set B. On made-up
   unrelated games (`unit/balance-paired.test.ts`) the rule must call a zero or tiny difference no change, find a real
   one, and measure their spread as it is worked out by hand; never on the committed games, whose answer hangs on luck.
-- **Every realm's report** (`tools/balance/every-realm.ts`, P1-12a1; P1-12's Decision 1): beside the scripted realm's
+- **Every realm's report** (`tools/balance/every-realm.ts`, P1-12a1): beside the scripted realm's
   report the page hashes, the second half plays the same games again in the engine's bare `vm` (`lib/engine.ts`, one
   worker process per core), each the matrix's own game (the set-up, seed, scripted orders and the shell's work around a
   turn: `lib/matrix-game.ts`), with a report for every realm every turn, bots' too (`lib/scenario-in-the-vm.ts`'s

@@ -17,14 +17,14 @@ A maintainer answered D-01 to D-07 on 2026-09-29, and D-08 to D-13 on 2026-10-11
   live](../../supabase/README.md#how-a-migration-goes-live).
 - **D-04:** 30 days after a game ends, its bulky turn logs are trimmed, keeping each player's reports, the final map,
   the Hall of Fame and the statistics. Before trimming starts, each player can download their chronicle (print, then
-  save as PDF). Decided, not yet built (plan steps P2-11 and P2-12).
+  save as PDF). Decided, not yet built (the backlog's rows P2-11 and P2-12, in [Phase 2: the database
+  decides, and turns are kept](../backlog/the-later-group-what-serves-a-later-outcome-or-waits.md#phase-2-the-database-decides-and-turns-are-kept)).
 - **D-05:** a dispatch is at most 500 characters, and each player sends at most 10 a minute and 300 a day in each game:
   [R-074](../rulings/R-074-dispatch-limits.md).
 - **D-06:** one pull request a batch, one commit an item: [CLAUDE.md](../../CLAUDE.md#how-work-arrives). A batch's
   items go into the backlog too, each with its impact and its position, like any other work.
-- **D-07:** security, database and cutover changes are talked through with a maintainer before they merge. Nothing
-  on GitHub enforces it: a pull request that changes a dangerous path gets a warning
-  comment, which never blocks the merge ([CLAUDE.md](../../CLAUDE.md), "Dangerous paths").
+- **D-07:** some changes are talked through with a maintainer before they merge: which ones, and the warning comment
+  that never blocks the merge, are in [dangerous paths](../../CLAUDE.md#dangerous-paths-talk-it-through-with-a-maintainer).
 - **D-08:** a GM finds players by name, never by email: [R-098](../rulings/R-098-players-found-by-name.md).
 - **D-09:** a GM sees their own games' statistics, and the Overlord every game's:
   [R-099](../rulings/R-099-statistics-and-hall-of-fame-editing.md).
@@ -37,7 +37,8 @@ A maintainer answered D-01 to D-07 on 2026-09-29, and D-08 to D-13 on 2026-10-11
 - **D-13 (a to h, and its four follow-ups):** the Overlord and the Game Masters:
   [R-097](../rulings/R-097-game-masters-and-the-overlord.md). Who reads private dispatches, and where a report goes
   when the GM plays (D-13g, follow-up 1): [R-073](../rulings/R-073-private-dispatches.md). Decided, its detail still
-  for a maintainer to rule, and not yet built: a GM sees less of their own games, on screen (D-13d; plan step P2-15).
+  for a maintainer to rule, and not yet built: a GM sees less of their own games, on screen (D-13d; the backlog's row
+  P2-15, in the same group as D-04's).
 
 ## The decisions on how the work runs
 
