@@ -14,4 +14,6 @@ Wardens fight at full strength; his Cave Trolls, which needed his Druid, fight s
 
 **Note:** Decided, not yet built. Left: in both battles the Druid check (`druIdPenaltyMult`) keeps the same-race rule
 for a commander slain in the duel; a unit case each first, and its balance report. The answer names the duel only: a
-Psychic Blast also drops the same-race rule today (KD-603), and that case is not ruled here.
+Psychic Blast also drops the same-race rule today (KD-603), and that case is question 205 in
+[the questions file](../questions-for-the-maintainers.md). Both cases set one mark on the commander
+(`_druidNegated`), so the build tells a death in the duel apart from a Blast.

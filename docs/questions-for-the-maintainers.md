@@ -53,6 +53,19 @@ knows of that war; under (3) it may not.
 
 *Touches:* R-043
 
+## 205. Does a Psychic Blast take away "leads his own race freely", now that a death in the duel doesn't?
+
+Found on 7 December 2026 (#1039). *Unlocks:* the rest of KD-603. A Blast and a death in the duel set one mark, so both
+drop the rule that a commander leads his own race as if at Druid 1; R-211 keeps the rule for the duel only.
+
+1. **The Blast takes it (as built).** His own race's companies that need Druid 1 fight 20% short.
+2. **The Blast leaves it, as the duel does.** They fight at full strength.
+
+*Assessment:* (2): the rulebook says any commander leads his own race freely. *Example:* the made-up mage Morwen
+blasts King Halvard, an Elf, before a battle: his Elven Forest Wardens fight 20% short under (1), whole under (2).
+
+*Touches:* R-036, R-161, R-211
+
 ## 206. Does a commander's Druid lift the Wild Hunt's beasts from 0, as a beast a realm's creed waives?
 
 Found on 7 December 2026 (#1039). *Unlocks:* all of R-214's build. R-214 spares the rite's beasts any shortfall. The
