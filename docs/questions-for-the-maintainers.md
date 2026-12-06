@@ -41,17 +41,14 @@ Also open: the one point each ruling marked "(open question)" in [the rulings' i
 
 ## 204. When a computer realm picks a research lead at the turn's start, how is it held to what its realm knows?
 
-Found on 7 December 2026 (#1034, B-17cj). *Unlocks:* the research pick's part of B-17cj, and B-17ck. The turn asks
-each computer realm to pick between two leads (`botResearchPick`) beside the plan, so the pick still reads the saved
-game: whether the realm is at war, and whom it has met.
+Found on 7 December 2026 (#1034). *Unlocks:* one of what B-17ck waits on. The pick asks "am I at war, whom have I
+met" from what the realm knows, but through the saved game, where hidden state could later be read.
 
-1. **The pick reads the saved game, a named exception to B-17ck's check (as built).** No change in play; nothing stops
-   a later change reading a rival's hidden state there.
-2. **The turn gives the realm its own input for the pick**, a third place allowed to make one. No change in play.
-3. **The bots' diplomacy, which makes the inputs that turn, makes the picks too.** No change in play, if nothing
-   between the two steps reads the picks (proved by the balance matrix).
+1. **The pick keeps the saved game, an exception to B-17ck's check (as built).** Same play.
+2. **The turn hands the pick the realm's own input.** Same play; a third maker of inputs.
+3. **The bots' diplomacy makes the picks.** Each then comes before later realms' declarations: play can change.
 
-*Assessment:* (3), no new maker and the same play. *Example:* Fernholt's computer realm chooses between two leads its
-scholars found; under (2) or (3) it judges "am I at war, whom have I met" only from its own view.
+*Assessment:* (2). *Example:* Fernholt picks a lead the turn Duskmarch declares war on it: under (1) and (2) it
+knows of that war; under (3) it may not.
 
 *Touches:* R-043
