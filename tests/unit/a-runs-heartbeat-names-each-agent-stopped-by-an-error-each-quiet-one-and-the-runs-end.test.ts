@@ -107,6 +107,51 @@ describe("a run's heartbeat", () => {
     ]);
   });
 
+  test('a transcript cut halfway through a line is read up to its last whole entry', () => {
+    anAgent('cut', 'row 4: the Ashfold note', [step(8), toolResult(7), '{"type":"assistant","timestamp":"2026-01-']);
+    const beat = readTheBeat({ log, session, now: NOW, quietAfterMinutes: 30 });
+    expect(beat.agents.find((a) => a.id === 'cut')).toMatchObject({ state: 'working', minutesSince: 7 });
+  });
+
+  test('only a line that is just `run ended` ends the run, not a line that mentions it', () => {
+    writeFileSync(log, 'heartbeat job job-7\nrow 2 waits until the run ended last night is read\n');
+    expect(readTheBeat({ log, session, now: NOW, quietAfterMinutes: 30 }).runEnded).toBe(false);
+    writeFileSync(log, 'heartbeat job job-7\nrow 3 pushed\n  run ended  \n');
+    expect(readTheBeat({ log, session, now: NOW, quietAfterMinutes: 30 }).runEnded).toBe(true);
+  });
+
+  test('an agent resumed after an error, and working again, needs nothing', () => {
+    anAgent('stopped', 'row 1: the Ironvale docs', [step(40), apiError(35), toolResult(4), step(3)]);
+    const beat = readTheBeat({ log, session, now: NOW, quietAfterMinutes: 30 });
+    expect(beat.agents.find((a) => a.id === 'stopped')).toMatchObject({ state: 'working', minutesSince: 3 });
+    expect(whatTheBeatNeeds(beat).join('\n')).not.toMatch(/Resume/);
+  });
+
+  test('--quiet-after-minutes sets how long a step may take before an agent counts as quiet', () => {
+    const at60 = theHeartbeatsCommand([
+      '--log',
+      log,
+      '--session',
+      session,
+      '--now',
+      NOW,
+      '--quiet-after-minutes',
+      '60',
+    ]);
+    expect(at60.join('\n')).not.toMatch(/^Ask agent quiet/m);
+    expect(at60.join('\n')).not.toMatch(/conductor has been quiet/);
+    const at4 = theHeartbeatsCommand(['--log', log, '--session', session, '--now', NOW, '--quiet-after-minutes', '4']);
+    expect(at4.join('\n')).toMatch(/^Ask agent working \(row 3: the Duskmoor rulings\)/m);
+    expect(() => theHeartbeatsCommand(['--log', log, '--session', session, '--quiet-after-minutes', 'soon'])).toThrow(
+      /--quiet-after-minutes/,
+    );
+  });
+
+  test("a session folder that isn't there is refused by name, never read as a beat with nothing to do", () => {
+    const mistyped = path.join(folder, 'a-made-up-sesion');
+    expect(() => theHeartbeatsCommand(['--log', log, '--session', mistyped, '--now', NOW])).toThrow(/a-made-up-sesion/);
+  });
+
   test('a beat with nothing to do says so', () => {
     rmSync(path.join(session, 'subagents'), { recursive: true });
     writeFileSync(path.join(folder, 'a-made-up-session.jsonl'), step(2) + '\n');

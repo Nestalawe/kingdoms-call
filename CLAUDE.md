@@ -106,9 +106,10 @@ by hand, but in [break-glass](supabase/README.md#break-glass-the-one-exception).
 - Tests use synthetic, seeded data only. No test, fixture or CI job may read the live database.
 
 **Changes**
-- **A refused edit or command** (a hook, the permission check) is reported word for word, never made another way.
+- **When a hook or the permission check refuses an edit or a command,** quote the refusal exactly in your report; don't
+  reach the same end by another route.
 - **An instruction that pins something stale or inconsistent** (an old version, an odd dependency, a step the docs
-  have replaced): say so, and recommend the better option.
+  have replaced): point it out, and suggest what to use instead.
 - **One concern per PR.** Never mix a refactor with a behaviour change. A bug found while refactoring
   becomes its own PR (or its own item in a batch).
 - **Design forks go to the maintainers:** numbered options, each with its impact, an assessment, and a short example
