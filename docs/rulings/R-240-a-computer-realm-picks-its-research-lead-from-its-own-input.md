@@ -1,4 +1,4 @@
-# R-237: A computer realm picks its research lead from its own input
+# R-240: A computer realm picks its research lead from its own input
 
 - **Decided:** 2026-12-07, a maintainer
 - **Status:** Decided, not built
