@@ -52,3 +52,16 @@ met" from what the realm knows, but through the saved game, where hidden state c
 knows of that war; under (3) it may not.
 
 *Touches:* R-043
+
+## 206. Does a commander's Druid lift the Wild Hunt's beasts from 0, as a beast a realm's creed waives?
+
+Found on 7 December 2026 (#1039). *Unlocks:* all of R-214's build. R-214 spares the rite's beasts any shortfall. The
+mastery's +20% a level counts from a beast's need, or from 0 where a realm's waiver applies (R-036).
+
+1. **From the beast's need (as built).** A Druid 6 Pagan's Manticore Prides (need 4) fight +40%.
+2. **From 0, as a waived beast.** The same Prides fight +100%, the cap: the rite's beasts grow much stronger.
+
+*Assessment:* (1): the answer on KD-602 spared the shortfall and gave no more. *Example:* Lady Brisa, Druid 6, binds
+two Manticore Prides: they fight +40% under (1), +100% under (2).
+
+*Touches:* R-036, R-214
