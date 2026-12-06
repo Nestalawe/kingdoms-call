@@ -85,8 +85,6 @@ const theSteps = THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.springPassSafeStepAndSecondFron
 // Its types (plan P1-10b42): each parameter typed as wide as the body's guards, so each guard stays.
 /** A phase's order as the pass reads a plan: an order, or a gap the plan holds. */
 type AnOrderAsThePassReadsIt = PhaseOrder | null | undefined;
-/** The turn's orders as the pass reads and writes them, by hero (G.turnOrders). */
-type TheTurnsOrdersAsThePassHoldsThem = Partial<Record<string, AnOrderAsThePassReadsIt[]>>;
 /** A unit as the pass reads it: a summoned one is `_temporary` (a mark the schema lacks). */
 type AUnitAsThePassReadsIt = Army & { readonly _temporary?: boolean };
 /** A province's flood (a mark the schema lacks), read on the saved game: the turn's end lifts every Flood before the
@@ -104,8 +102,8 @@ function theUnitsOf(c: Character): readonly AUnitAsThePassReadsIt[] {
 }
 /** A hero's plan, which every hero the pass writes for holds (the pass takes only those with one): for none, the
  *  TypeError its read threw. */
-function thePlanOf(turnOrders: TheTurnsOrdersAsThePassHoldsThem, id: number): AnOrderAsThePassReadsIt[] {
-  const plan = turnOrders[id];
+function thePlanOf(input: TheInputAComputerRealmPlansFrom, id: number): AnOrderAsThePassReadsIt[] {
+  const plan = input.door.theOrdersOf(id);
   if (plan === undefined) throw new TypeError("Cannot read properties of undefined (reading '0')");
   return plan;
 }
@@ -368,7 +366,6 @@ export function runBotPhaseOne(theInputs: TheInputsOfTheComputerRealmsBySeat, st
   const G = theInputs.values().next().value?.theSavedGameForTheReadsStillToFix;
   const MUSTER = stage === 'muster';
   if (!G || !theInputs.size || !asItsGuardReadsIt(G.world)) return;
-  const turnOrders: TheTurnsOrdersAsThePassHoldsThem = G.turnOrders;
   eachComputerRealmPlansFromItsInputInItsSeat(theInputs, (input, pi) => {
     if (whetherTheRealmHasConceded(input.realm())) return;
     const L = botLedger(input);
@@ -378,7 +375,7 @@ export function runBotPhaseOne(theInputs: TheInputsOfTheComputerRealmsBySeat, st
     } // W: the chest opens for the hosts in contact
     const mine = input
       .heroes()
-      .filter((c) => c.alive && c.player === pi && !c._isHeir && Array.isArray(turnOrders[c.id]));
+      .filter((c) => c.alive && c.player === pi && !c._isHeir && Array.isArray(input.door.theOrdersOf(c.id)));
     const leaderIds = new Set<number>(asItsGuardReadsIt(botRoles(input).leaders) ?? []);
     const pins = botPins(input),
       pinCasters = new Set(pins.values());
@@ -394,7 +391,7 @@ export function runBotPhaseOne(theInputs: TheInputsOfTheComputerRealmsBySeat, st
     if (MUSTER) {
       // ── A: triage ──
       mine.forEach((c) => {
-        const o = thePlanOf(turnOrders, c.id);
+        const o = thePlanOf(input, c.id);
         const P = theWorldsProvincesAsTheyStand(input)[c.location];
         if (!P || !theUnitsOf(c).length || P._battleUnresolved) return;
         const first = o[0];
@@ -434,7 +431,7 @@ export function runBotPhaseOne(theInputs: TheInputsOfTheComputerRealmsBySeat, st
                 if (ro) out.push(ro);
               }
               while (out.length < THE_ORDERS_A_HERO_GIVES_IN_A_SEASON) out.push(aPaddingHold());
-              turnOrders[c.id] = out;
+              input.door.writeTheOrdersOf(c.id, out);
               spring.add(c.id);
             }
           }
@@ -472,7 +469,7 @@ export function runBotPhaseOne(theInputs: TheInputsOfTheComputerRealmsBySeat, st
         const mv = botMoveOrder(st.i, 'Withdraw to ' + st.N.name + (pinned ? ' behind the flood' : ' (outmatched)'));
         const out: PhaseOrder[] = pinned ? [hold('Stand while the flood rises'), mv] : [mv];
         while (out.length < THE_ORDERS_A_HERO_GIVES_IN_A_SEASON) out.push(aPaddingHold());
-        turnOrders[c.id] = out;
+        input.door.writeTheOrdersOf(c.id, out);
         spring.add(c.id);
         if (pinned) {
           const cid = pins.get(worst.N.id);
@@ -489,7 +486,7 @@ export function runBotPhaseOne(theInputs: TheInputsOfTheComputerRealmsBySeat, st
             };
             const ko: PhaseOrder[] = [fl, { ...mv, desc: 'Withdraw with ' + c.name }];
             while (ko.length < THE_ORDERS_A_HERO_GIVES_IN_A_SEASON) ko.push(aPaddingHold());
-            turnOrders[k.id] = ko;
+            input.door.writeTheOrdersOf(k.id, ko);
             spring.add(k.id);
           } else if (k?.id === c.id) {
             out[0] = {
@@ -517,7 +514,7 @@ export function runBotPhaseOne(theInputs: TheInputsOfTheComputerRealmsBySeat, st
             const X = theWorldsProvincesAsTheyStand(input)[x.location];
             if (!X || X.id === B.id || !botAdj(input, X, B) || X._battleUnresolved) return;
             if (x._botRole === 'defender' && !itHolds(B)) return; // a post leaves only to save our own ground
-            const o = turnOrders[x.id] ?? [];
+            const o = input.door.theOrdersOf(x.id) ?? [];
             if (o.some((y) => y && BOT_P1.reloc.has(y.action))) return; // already marching
             if (botInContact(input, x) && itHolds(X) && botEnemyHostsIn(input, X).length) return; // besieged himself
             let d = -1;
@@ -538,14 +535,14 @@ export function runBotPhaseOne(theInputs: TheInputsOfTheComputerRealmsBySeat, st
                 desc: 'Hand the column to ' + h.name,
               });
             while (out.length < THE_ORDERS_A_HERO_GIVES_IN_A_SEASON) out.push(aPaddingHold());
-            turnOrders[x.id] = out;
+            input.door.writeTheOrdersOf(x.id, out);
             spring.add(x.id);
           });
         });
       // ── V: evacuate the unarmed ──
       mine.forEach((c) => {
         if (theUnitsOf(c).length || spring.has(c.id) || pinCasters.has(c.id)) return;
-        const o = thePlanOf(turnOrders, c.id);
+        const o = thePlanOf(input, c.id);
         const P = theWorldsProvincesAsTheyStand(input)[c.location];
         if (!P) return;
         if (
@@ -606,13 +603,13 @@ export function runBotPhaseOne(theInputs: TheInputsOfTheComputerRealmsBySeat, st
           botMoveOrder(st.i, 'Evacuate to ' + st.N.name + ' (an enemy host is at hand)'),
         ];
         while (out.length < THE_ORDERS_A_HERO_GIVES_IN_A_SEASON) out.push(aPaddingHold());
-        turnOrders[c.id] = out;
+        input.door.writeTheOrdersOf(c.id, out);
         spring.add(c.id);
       });
       // ── B: muster in contact (the war chest pays first) ──
       mine.forEach((c) => {
         if (spring.has(c.id) || !botInContact(input, c)) return;
-        const o = thePlanOf(turnOrders, c.id);
+        const o = thePlanOf(input, c.id);
         const P = theWorldsProvincesAsTheyStand(input)[c.location];
         if (!itHolds(P) || !(asItsGuardReadsIt(P.armyTypes) ?? []).length) return; // only in a province we control — a battle there does not stop it
         if (!(
@@ -649,7 +646,7 @@ export function runBotPhaseOne(theInputs: TheInputsOfTheComputerRealmsBySeat, st
       .filter((c) => theUnitsOf(c).length)
       .forEach((c) => {
         let cur = theWorldsProvincesAsTheyStand(input)[c.location];
-        (turnOrders[c.id] ?? []).forEach((o) => {
+        (input.door.theOrdersOf(c.id) ?? []).forEach((o) => {
           if (o?.action === THE_HERO_ORDERS.move.key) {
             const N = botOrderDest(input, cur, o);
             if (N) {
@@ -664,7 +661,7 @@ export function runBotPhaseOne(theInputs: TheInputsOfTheComputerRealmsBySeat, st
     });
     // E: never flood our own march or our own host
     mine.forEach((c) => {
-      const o = thePlanOf(turnOrders, c.id);
+      const o = thePlanOf(input, c.id);
       o.forEach((x, i) => {
         if (
           x?.action === THE_HERO_ORDERS.cast_spell.key &&
@@ -679,7 +676,7 @@ export function runBotPhaseOne(theInputs: TheInputsOfTheComputerRealmsBySeat, st
       if (entered.has(Xid)) return;
       const k = mine.find((x) => x.id === cid);
       if (!k) return;
-      const o = thePlanOf(turnOrders, k.id);
+      const o = thePlanOf(input, k.id);
       const X = theWorldsProvincesAsTheyStand(input)[Xid];
       if (!X) return;
       const first = o[0];
@@ -738,7 +735,7 @@ export function runBotPhaseOne(theInputs: TheInputsOfTheComputerRealmsBySeat, st
     const attacksOf = (g: Character) => {
       const out: { N: Province; i: number }[] = [];
       let cur: Province | null | undefined = theWorldsProvincesAsTheyStand(input)[g.location];
-      (turnOrders[g.id] ?? []).forEach((x, i) => {
+      (input.door.theOrdersOf(g.id) ?? []).forEach((x, i) => {
         if (
           !x ||
           !BOT_P1.reloc.has(x.action) ||
@@ -754,8 +751,9 @@ export function runBotPhaseOne(theInputs: TheInputsOfTheComputerRealmsBySeat, st
       return out;
     };
     const castsOf = (k: Character, school: string, spells: ReadonlySet<string>) =>
-      (turnOrders[k.id] ?? []).filter((x) => x?.action === THE_HERO_ORDERS.cast_spell.key && spells.has(x.target))
-        .length;
+      (input.door.theOrdersOf(k.id) ?? []).filter(
+        (x) => x?.action === THE_HERO_ORDERS.cast_spell.key && spells.has(x.target),
+      ).length;
     const SCH: Readonly<Record<'illusory' | 'necromancy', ReadonlySet<string>>> = {
       illusory: new Set([
         theNameOfTheSpell('illusory-terrain'),
@@ -790,7 +788,7 @@ export function runBotPhaseOne(theInputs: TheInputsOfTheComputerRealmsBySeat, st
               const lv = Number(asItsGuardReadsIt(m.skills)?.[school]) || 0;
               if (lv < 1) return false;
               if (
-                (turnOrders[m.id] ?? []).some(
+                (input.door.theOrdersOf(m.id) ?? []).some(
                   (x) => x?.action === THE_HERO_ORDERS.cast_spell.key && x.target === spell && Number(x.extra) === N.id,
                 )
               )
@@ -799,7 +797,7 @@ export function runBotPhaseOne(theInputs: TheInputsOfTheComputerRealmsBySeat, st
             });
             if (!k) return;
             softened.add(spell + ':' + N.id);
-            const o = thePlanOf(turnOrders, k.id);
+            const o = thePlanOf(input, k.id);
             if (
               o.some(
                 (x) => x?.action === THE_HERO_ORDERS.cast_spell.key && x.target === spell && Number(x.extra) === N.id,
@@ -824,7 +822,7 @@ export function runBotPhaseOne(theInputs: TheInputsOfTheComputerRealmsBySeat, st
         // T2 forced march
         if (skillLevel(g, 'march') >= theOrdersAndReach.theLeastMarchLevelFromWhichAGeneralPlansAForcedMarch) {
           const atk = attacksOf(g);
-          const o = thePlanOf(turnOrders, g.id);
+          const o = thePlanOf(input, g.id);
           if (
             atk.length >= THE_FEWEST_ATTACKS_A_MARCH_LIES_BETWEEN &&
             atk.length >= theOrdersAndReach.theLeastAttacksAGeneralPlansForAForcedMarchBetweenThem &&
@@ -846,7 +844,7 @@ export function runBotPhaseOne(theInputs: TheInputsOfTheComputerRealmsBySeat, st
       });
     // B–D: reorder each pre-move block
     mine.forEach((c) => {
-      const o = thePlanOf(turnOrders, c.id);
+      const o = thePlanOf(input, c.id);
       const P = theWorldsProvincesAsTheyStand(input)[c.location];
       if (!P) return;
       const hostsHere = botEnemyHostsIn(input, P);
@@ -960,7 +958,7 @@ export function runBotPhaseOne(theInputs: TheInputsOfTheComputerRealmsBySeat, st
               !pinCasters.has(h.id) &&
               (asItsGuardReadsIt(h.hp) ?? h.maxHp) >=
                 h.maxHp * theOrdersAndReach.theShareOfHisMostHitPointsFromWhichAHeroTakesADetachmentFromAGeneral &&
-              !(turnOrders[h.id] ?? []).some(
+              !(input.door.theOrdersOf(h.id) ?? []).some(
                 (x) => x && theErrandsThatKeepABotHeroFromAFeintOrASecondFront.includes(x.action),
               ),
           );
@@ -987,7 +985,7 @@ export function runBotPhaseOne(theInputs: TheInputsOfTheComputerRealmsBySeat, st
             .filter((a) => asItsGuardReadsIt(a) && !a._temporary && !BOT_SEA_ALL.has(a.type))
             .sort((x, y) => unitBaseStrength(x) - unitBaseStrength(y))[0];
           if (!unit) return;
-          const o = thePlanOf(turnOrders, g.id);
+          const o = thePlanOf(input, g.id);
           const lv: PhaseOrder = {
             action: 'leave_army',
             target: unit.unitName || unit.type,
@@ -1014,7 +1012,7 @@ export function runBotPhaseOne(theInputs: TheInputsOfTheComputerRealmsBySeat, st
           while (out.length < li) out.push(hold('Wait for the column'));
           out.push(botMoveOrder(A.i, 'Feint on ' + A.N.name + ' (draw ' + foe.e.name + ' away from ' + t1.name + ')'));
           while (out.length < THE_ORDERS_A_HERO_GIVES_IN_A_SEASON) out.push(aPaddingHold());
-          turnOrders[hero.id] = out.slice(0, THE_ORDERS_A_HERO_GIVES_IN_A_SEASON);
+          input.door.writeTheOrdersOf(hero.id, out.slice(0, THE_ORDERS_A_HERO_GIVES_IN_A_SEASON));
           spring.add(hero.id);
           entered.add(A.N.id);
         });
@@ -1034,7 +1032,7 @@ export function runBotPhaseOne(theInputs: TheInputsOfTheComputerRealmsBySeat, st
             !spring.has(g.id),
         )
         .forEach((g) => {
-          const o = thePlanOf(turnOrders, g.id);
+          const o = thePlanOf(input, g.id);
           const P = theWorldsProvincesAsTheyStand(input)[g.location];
           if (!P || P._battleUnresolved) return;
           let cur: Province = P,
@@ -1061,7 +1059,7 @@ export function runBotPhaseOne(theInputs: TheInputsOfTheComputerRealmsBySeat, st
               !pinCasters.has(h.id) &&
               (asItsGuardReadsIt(h.hp) ?? h.maxHp) >=
                 h.maxHp * theOrdersAndReach.theShareOfHisMostHitPointsFromWhichAHeroTakesADetachmentFromAGeneral &&
-              !(turnOrders[h.id] ?? []).some(
+              !(input.door.theOrdersOf(h.id) ?? []).some(
                 (x) => x && theErrandsThatKeepABotHeroFromAFeintOrASecondFront.includes(x.action),
               ),
           );
@@ -1135,7 +1133,7 @@ export function runBotPhaseOne(theInputs: TheInputsOfTheComputerRealmsBySeat, st
           };
           if (!botPutSpring(o, lv)) return;
           const li = o.indexOf(lv);
-          const ho = turnOrders[hero.id] ?? [];
+          const ho = input.door.theOrdersOf(hero.id) ?? [];
           const keepCasts = ho.filter(
             (x, i) =>
               x?.action === THE_HERO_ORDERS.cast_spell.key &&
@@ -1147,7 +1145,7 @@ export function runBotPhaseOne(theInputs: TheInputsOfTheComputerRealmsBySeat, st
           out.push(botMoveOrder(best.i, (best.d > 0 ? 'Attack ' : 'Advance on ') + best.N.name + ' (second front)'));
           while (out.length < THE_ORDERS_A_HERO_GIVES_IN_A_SEASON)
             out.push(aPaddingOrderForTheInput(input, 'hold-the-ground-won', hold('Hold ' + best.N.name)));
-          turnOrders[hero.id] = out.slice(0, THE_ORDERS_A_HERO_GIVES_IN_A_SEASON);
+          input.door.writeTheOrdersOf(hero.id, out.slice(0, THE_ORDERS_A_HERO_GIVES_IN_A_SEASON));
           spring.add(hero.id);
           taken.add(best.N.id);
         });
