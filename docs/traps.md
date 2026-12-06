@@ -231,8 +231,7 @@ stops changing (`text = text.replace(…)` in a loop: the result must flow back 
 (`/…/g`) and escape every special character, the backslash too; match a tag with the `i` flag and an end tag like
 `<\/script\b[^>]*>`; resolve a path a test reads (`path.resolve(root, name)`), check it starts with `root + path.sep` in
 an `if`'s condition, and read it in that branch (a check held in a variable isn't seen). Checks: the `main` ruleset's
-"Require code scanning results" rule (CodeQL, every alert); the pull request's CodeQL check lists each one, and
-`kc-merge` stops on any open alert, listing each.
+"Require code scanning results" rule (CodeQL, every alert); the pull request's CodeQL check lists each one.
 [Detail](architecture/how-the-tests-reach-the-site.md#codeql-reads-the-tests-too-and-any-alert-fails-the-merge).
 
 ## A new army unit is a dozen tables

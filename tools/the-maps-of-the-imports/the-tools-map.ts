@@ -37,7 +37,7 @@ export function theToolsGraph(root = ROOT): TheToolsGraph {
     typeof parsed === 'object' && parsed !== null && 'modules' in parsed && Array.isArray(parsed.modules)
       ? (parsed.modules as unknown[])
       : [];
-  // Every folder of tools/ has its line, one with no TypeScript in it too (tools/merging/).
+  // Every folder of tools/ has its line, one with no TypeScript in it too.
   const uses = new Map<string, Set<string>>(
     fs
       .readdirSync(path.join(root, 'tools'), { withFileTypes: true })
