@@ -79,6 +79,8 @@ A maintainer answered D-01 to D-07 on 2026-09-29, and D-08 to D-13 on 2026-10-11
 - **Stacks** (2026-10-21; merged as one group, 2026-11-07): work too big for one pull request is a tranche, built as a
   stack with an agent a row, and merged as one group from its top
   ([a tranche](../architecture/making-a-change-the-six-kinds-and-the-plans-format.md#a-tranche-a-stack-of-pull-requests)).
+- **Standard tools before home-made ones** (2026-12-06): within the npm toolchain, a standard, well-documented tool
+  (Vite, Vitest, Playwright, ESLint, Prettier, Zod) is chosen before a tool of our own.
 - **A maintainer merges; agents never** (2026-11-14): [CLAUDE.md](../../CLAUDE.md#rules), "Never" 1.
 - **Break-glass, the one exception** (kept 2026-11-14): when the live site is broken and the pipeline is too slow, the owner
   may run a pull request's rollback himself ([break-glass](../../supabase/README.md#break-glass-the-one-exception)).
