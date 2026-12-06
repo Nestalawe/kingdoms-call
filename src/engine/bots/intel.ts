@@ -1905,13 +1905,11 @@ export function whetherTheProvinceIsItsOwnAsItsViewShows<P extends { readonly id
   const view = input.view();
   return view ? view.sight.owned.has(province.id) : province.owner === input.seat;
 }
-/** The map's columns and rows, as the saved game holds them (they never change in a game). */
+/** The map's columns and rows (they never change in a game), as the input carries them. */
 export function theMapsColumnsAndRows(
   input: TheInputAComputerRealmPlansFrom,
 ): Pick<GameState['world'], 'cols' | 'rows'> {
-  // the saved game, for the reads still to fix: its own (B-17cg)
-  const G = input.theSavedGameForTheReadsStillToFix;
-  return G.world;
+  return input.theMapsSize();
 }
 /** The view realm `pi` plans from: the input's own where `pi` is its seat; else that realm's, read through the saved
  *  game (a viewer an estimate is asked to weigh for, other than the realm planning). */

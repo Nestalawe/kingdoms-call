@@ -1,9 +1,9 @@
 // A computer realm's input (B-17cf, R-043): what one realm may read and write as it plans. It gives its seat, the
-// turn, the game's difficulty and Safe Start settings, its own record and its own living heroes as they stand when
-// asked, its door (its own living heroes' orders, by hero, every other hero refused, the turn's orders read when
-// asked), its view of the world its turn kept (none
-// where no turn kept one), and the saved game, kept only for the reads still to fix. The inputs the plan hands its passes
-// (B-17cg): one for each computer realm, by seat, in the order of the seats it is given; and a pass's loop over them
+// turn, the game's difficulty and Safe Start settings, the map's size, its own record and its own living heroes as
+// they stand when asked, its door (its own living heroes' orders, by hero, every other hero refused, the turn's orders
+// read when asked), its view of the world its turn kept (none where no turn kept one), and the saved game, kept only
+// for the reads still to fix. The inputs the plan hands its passes (B-17cg): one for each computer realm, by seat, in
+// the order of the seats it is given; and a pass's loop over them
 // hands each realm its own input, in that order. A view asked through the input (intel.ts's adapter): its own realm's
 // for its seat, another realm's for a viewer an estimate names.
 // One staged world, two realms, every input written here; the view stood in by a function that names its realm.
@@ -56,6 +56,13 @@ describe("a computer realm's input", () => {
     expect([input.theBotsDifficulty, input.theSafeStart]).toEqual(['easy', true]);
     G.safeStart = false;
     expect(theInputAComputerRealmPlansFrom(G, 1).theSafeStart).toBe(false);
+  });
+  test("gives the map's size, its columns and rows, and nothing else of the world", () => {
+    const G = aStagedWorld();
+    const theWorld: unknown = { cols: 12, rows: 9, provinces: [] };
+    // a staged world holds only the fields this case reads
+    G.world = theWorld as GameState['world'];
+    expect(theInputAComputerRealmPlansFrom(G, 0).theMapsSize()).toEqual({ cols: 12, rows: 9 });
   });
   test("its door: its own living hero's orders, read and written; a rival's hero and a fallen one refused", () => {
     const G = aStagedWorld();

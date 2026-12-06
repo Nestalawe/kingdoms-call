@@ -9,8 +9,8 @@
 //   player portal's door to send (the-computer-realms-orders-through-the-player-portals-door.ts). It refuses any other
 //   hero: when the bots plan, the human realms' orders are already in the turn's orders, and no realm may read
 //   another's;
-// - the game's two settings the bots read, which no turn changes: the difficulty the GM set for the computer realms,
-//   and the Safe Start.
+// - what no turn changes: the game's two settings the bots read (the difficulty the GM set for the computer realms,
+//   and the Safe Start) and the map's size.
 // The first four are read when asked, not when the input is made: the passes may replace the turn's orders, so an
 // input made as the plan begins gives what the bots would read at that moment.
 // One field more holds the saved game itself, for the reads still to fix. The passes, and most helpers below them,
@@ -56,6 +56,8 @@ export interface TheInputAComputerRealmPlansFrom {
   readonly theBotsDifficulty: GameState['botDifficulty'];
   /** The game's Safe Start setting, as its settings hold it (every player reads it in the rulebook's terms). */
   readonly theSafeStart: GameState['safeStart'];
+  /** The map's columns and rows, which every player's map shows and no turn changes. */
+  readonly theMapsSize: () => Pick<GameState['world'], 'cols' | 'rows'>;
   /** The saved game, kept only for the reads still to fix. B-17ck deletes this field. */
   readonly theSavedGameForTheReadsStillToFix: GameState;
 }
@@ -86,6 +88,7 @@ export function theInputAComputerRealmPlansFrom(G: GameState, seat: number): The
     },
     theBotsDifficulty: G.botDifficulty,
     theSafeStart: G.safeStart,
+    theMapsSize: () => ({ cols: G.world.cols, rows: G.world.rows }),
     theSavedGameForTheReadsStillToFix: G,
   };
 }
