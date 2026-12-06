@@ -1561,7 +1561,7 @@ export function botSpecialistOrders(
 // covered (`covered`: provinces a field host stands on plus earlier defenders' zones). Sticky: the
 // current post is kept while it scores well against the best. Returns {X,d,sc} or null.
 export function botDefenderPost(input: TheInputAComputerRealmPlansFrom, c: Character, covered: ReadonlySet<number>) {
-  // the saved game, for the reads still to fix: intel's (B-17cg), its own (B-17ci)
+  // the saved game, for the reads still to fix: its own (B-17ci)
   const G = input.theSavedGameForTheReadsStillToFix;
   const pi = input.seat;
   const P = G.world.provinces[c.location];
@@ -1588,10 +1588,10 @@ export function botDefenderPost(input: TheInputAComputerRealmPlansFrom, c: Chara
         ? theDefenders.theWorthOfARaisingPlaceToAnArmedDefender
         : theDefenders.theWorthOfARaisingPlaceToAnUnarmedDefender
       : 0; // an unarmed defender needs somewhere to raise a column
-  const plainDef = armed ? botBattleForce(G, c, null, 'plain', { defending: true }) : 0;
+  const plainDef = armed ? botBattleForce(input, c, null, 'plain', { defending: true }) : 0;
   const ground = (X: Province) =>
     armed && plainDef > 0
-      ? (botBattleForce(G, c, null, X.terrain, { defending: true }) / plainDef - 1) *
+      ? (botBattleForce(input, c, null, X.terrain, { defending: true }) / plainDef - 1) *
         theDefenders.theWorthOfTheShareByWhichAProvincesGroundRaisesADefendersForce
       : 0; // Sept 2026: hold ground where our troops fight best
   let best: { readonly X: Province; readonly d: number; readonly sc: number } | null = null;
@@ -1788,8 +1788,6 @@ export function botHostsBesideATargetThatRideToItsDefence(
   fromId: number,
   pins: ReadonlyMap<number, number>,
 ): { force: number; units: number } {
-  // the saved game, for the reads still to fix: intel's (B-17cg)
-  const G = input.theSavedGameForTheReadsStillToFix;
   const pi = input.seat;
   let force = 0,
     units = 0;
@@ -1802,7 +1800,7 @@ export function botHostsBesideATargetThatRideToItsDefence(
       if (e.player !== owner || !theUnitsWithGapsOf(e).length) continue;
       // a seen host's companies, their force and count, as the report shows them (B-17bv)
       const itsCompanies = theCompaniesOfAHostAsTheRealmSeesThem(input, pi, e);
-      force += botEffForce(G, e, itsCompanies, pi);
+      force += botEffForce(input, e, itsCompanies, pi);
       units += itsCompanies.length;
     }
     const r = botRememberedHostAt(input, K.id, owner); // the owner's alone: another realm's host does not ride in
@@ -1841,9 +1839,9 @@ export function botScanTargets(
   // `myStr` is the column's plain-ground battle force (possibly discounted for fights already
   // chained this turn); re-project it onto each target's terrain so a mountain front line is read
   // honestly.
-  const plainStr = botBattleForce(G, c, null, 'plain', undefined);
+  const plainStr = botBattleForce(input, c, null, 'plain', undefined);
   const k = plainStr > 0 ? myStr / plainStr : 1;
-  const strIn = (t: string) => botBattleForce(G, c, null, t, undefined) * k;
+  const strIn = (t: string) => botBattleForce(input, c, null, t, undefined) * k;
   let best: AScansBest | null = null,
     reinforce: { readonly dirIdx: number; readonly need: number } | null = null,
     maxThreat = 0,
@@ -1862,7 +1860,7 @@ export function botScanTargets(
         e.player !== pi &&
         botRelationRaw(G, pi, e.player) === THE_STATES_TWO_REALMS_STAND_IN.atWar
       )
-        enemyForceInN += botEffForce(G, e, theCompaniesOfAHostAsTheRealmSeesThem(input, pi, e), pi); // as its report shows (B-17bv)
+        enemyForceInN += botEffForce(input, e, theCompaniesOfAHostAsTheRealmSeesThem(input, pi, e), pi); // as its report shows (B-17bv)
     }
     if (enemyForceInN > maxThreat) {
       maxThreat = enemyForceInN;
@@ -2039,9 +2037,9 @@ export function botDistantStrike(
   const _pins = botPins(input);
   const margin = botMarginFor(input, c, T);
   const theMarch = THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.specialistsHostsMarch;
-  const plainStr = botBattleForce(G, c, null, 'plain', undefined);
+  const plainStr = botBattleForce(input, c, null, 'plain', undefined);
   const k = plainStr > 0 ? myStr / plainStr : 1;
-  const strIn = (t: string) => botBattleForce(G, c, null, t, undefined) * k;
+  const strIn = (t: string) => botBattleForce(input, c, null, t, undefined) * k;
   // A target beyond the staging province is weighed by the realm's own map (R-043): its land and its holder as the
   // report last gave them, so a province that changed hands since the realm last saw it is weighed as it was then.
   const theMap = botMapAsKnown(input, pi);

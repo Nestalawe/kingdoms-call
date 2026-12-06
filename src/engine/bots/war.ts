@@ -229,7 +229,7 @@ export function botHeardBattle(pi: number, x: ABattlesNews) {
   return x.a === pi || x.d === pi;
 }
 export function botOwnPower(input: TheInputAComputerRealmPlansFrom) {
-  // the saved game, for the reads still to fix: intel's (B-17cg), its own (B-17ch)
+  // the saved game, for the reads still to fix: its own (B-17ch)
   const G = input.theSavedGameForTheReadsStillToFix;
   const pi = input.seat;
   let field = 0,
@@ -238,7 +238,7 @@ export function botOwnPower(input: TheInputAComputerRealmPlansFrom) {
     inc = 0;
   itsOwnHeroesAlive(input).forEach((c) => {
     heroes++;
-    if ((asItsGuardReadsIt(c.armies) ?? []).length) field += botBattleForce(G, c, null, 'plain', { viewerPi: pi });
+    if ((asItsGuardReadsIt(c.armies) ?? []).length) field += botBattleForce(input, c, null, 'plain', { viewerPi: pi });
   });
   theProvincesOf(input).forEach((p) => {
     if (!itHolds(G, pi, p)) return;
@@ -256,8 +256,6 @@ export function botOwnPower(input: TheInputAComputerRealmPlansFrom) {
 // strength), or — where the realm has seen little — about one unit for each province it has seen
 // them hold; their wealth from the land it has seen; the characters it has met.
 export function botRivalPower(input: TheInputAComputerRealmPlansFrom, j: number) {
-  // the saved game, for the reads still to fix: intel's (B-17cg)
-  const G = input.theSavedGameForTheReadsStillToFix;
   const pi = input.seat;
   const I = botEnemyIntel(input),
     turn = input.turn || 0,
@@ -277,7 +275,7 @@ export function botRivalPower(input: TheInputAComputerRealmPlansFrom, j: number)
     if (!(e?.alive && e.player === j) || seen.has(String(e.id)) || !botSeesChar(input, pi, e)) return;
     seen.add(String(e.id));
     const itsCompanies = theCompaniesOfAHostAsTheRealmSeesThem(input, pi, e);
-    if (itsCompanies.length) field += botBattleForce(G, e, itsCompanies, 'plain', { viewerPi: pi });
+    if (itsCompanies.length) field += botBattleForce(input, e, itsCompanies, 'plain', { viewerPi: pi });
   });
   let inc = 0,
     land = 0;
@@ -360,7 +358,7 @@ export function botWarPrize(input: TheInputAComputerRealmPlansFrom, j: number) {
     }
     if (!border) return false;
     const def = botTargetDefence(input, X);
-    return hosts.some((c) => botBattleForce(G, c, null, theLand, { viewerPi: pi }) >= def * margin);
+    return hosts.some((c) => botBattleForce(input, c, null, theLand, { viewerPi: pi }) >= def * margin);
   });
 }
 // Free neutral land still on our border (and we are not stalled against it)?
@@ -613,10 +611,10 @@ export function botPlanAssaults(
     const free = list.filter(({ c }) => !assigned.has(c.id));
     if (free.length < theAssaults.theFewestCharactersWhoCombineOnOneAssault) return;
     const soloWinner = free.some(
-      ({ c }) => botBattleForce(G, c, null, X.terrain, undefined) >= def * botMarginFor(input, c, T),
+      ({ c }) => botBattleForce(input, c, null, X.terrain, undefined) >= def * botMarginFor(input, c, T),
     );
     if (soloWinner) return; // a single character can take it — let the solo pass do it
-    const combined = free.reduce((s, { c }) => s + botBattleForce(G, c, null, X.terrain, undefined), 0);
+    const combined = free.reduce((s, { c }) => s + botBattleForce(input, c, null, X.terrain, undefined), 0);
     if (combined < def * ASSAULT_MARGIN) return; // not worth throwing armies at
     free.forEach(({ c }) => {
       theTurnsOrders(input)[c.id] = botFillOrders(

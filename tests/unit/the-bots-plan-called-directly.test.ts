@@ -1446,9 +1446,9 @@ describe('The intel and the setup on what no matrix game hands them', () => {
       fn('botKnownFeatures')(theInputOf(G, 0), undefined),
       fn('botKnownSkills')(G, 0, { id: 7, player: 1 }),
       fn('botKnownSkills')(G, 0, { id: 7, player: 0 }),
-      fn('botEffForce')(G, c, null),
-      fn('botBattleForce')(G, c, null, 'plains', null),
-      fn('botDruidShortfall')(G, c, null),
+      fn('botEffForce')(theInputOf(G, 0), c, null),
+      fn('botBattleForce')(theInputOf(G, 0), c, null, 'plains', null),
+      fn('botDruidShortfall')(theInputOf(G, 0), c, null),
       fn('botFervourMult')(G, c, [], false),
       fn('theStrengthOfACompanyAfterItsKinTheGroundAndItsRaceGiftsAsTheBotsWeighIt')(
         G,
@@ -1760,7 +1760,10 @@ describe('The intel and the setup on what no matrix game hands them', () => {
     const c = { player: 0, race: 'Human', skills: {}, armies: [] };
     // a realm's discoveries held as no list: the Druid check's runner throws, and the unit counts whole
     const G = { players: [{ alignment: 'Good', race: 'Human', discoveries: 5 }], characters: [], turn: -2 };
-    expect([fn('botEffForce')(G, c, dragon), fn('botDruidShortfall')(G, c, dragon)]).toEqual([38, 0]);
+    expect([
+      fn('botEffForce')(theInputOf(G, 0), c, dragon),
+      fn('botDruidShortfall')(theInputOf(G, 0), c, dragon),
+    ]).toEqual([38, 0]);
     // a unit whose race can't be read the first time: the battle's estimate's Druid check fails, the unit counts whole
     let reads = 0;
     const aStrangeDragon = {
@@ -1773,7 +1776,7 @@ describe('The intel and the setup on what no matrix game hands them', () => {
       },
     };
     const plain = { players: [{ alignment: 'Good', race: 'Human', discoveries: [] }], characters: [], turn: -2 };
-    expect(fn('botBattleForce')(plain, c, [aStrangeDragon], 'plains', {})).toBeCloseTo(38, 9);
+    expect(fn('botBattleForce')(theInputOf(plain, 0), c, [aStrangeDragon], 'plains', {})).toBeCloseTo(38, 9);
     // the engine's terrain figure, handed in by the turn: a figure that fails leaves the company's strength as it is
     const theStrength = fn('theStrengthOfACompanyAfterItsKinTheGroundAndItsRaceGiftsAsTheBotsWeighIt');
     const withAFigure = (figure: Fn) => {
@@ -3386,7 +3389,7 @@ describe("The bots choose where to march from their own realm's map (B-17j3, R-0
       theInputOf(G, 0),
       theHost(G),
       theProvince(G, 1),
-      fn('botBattleForce')(G, theHost(G), null, 'plain', undefined),
+      fn('botBattleForce')(theInputOf(G, 0), theHost(G), null, 'plain', undefined),
       fn('botTuning')(G, 0),
       new Set([1]),
     ) as { best: { N: { id: number } } | null };
@@ -3426,7 +3429,7 @@ describe("The bots choose where to march from their own realm's map (B-17j3, R-0
         theInputOf(G, 0),
         theHost(G),
         theProvince(G, 0),
-        fn('botBattleForce')(G, theHost(G), null, 'plain', undefined),
+        fn('botBattleForce')(theInputOf(G, 0), theHost(G), null, 'plain', undefined),
         fn('botTuning')(G, 0),
         new Set([0]),
       ) as { best: { N: { id: number } } | null };
@@ -5689,8 +5692,8 @@ describe("A rival realm's gold and discoveries, as the bot's realm knows them (B
     const withThem = realmsHolding(['sd40', 'sd09']);
     const without = realmsHolding([]);
     const both = (G: unknown, c: unknown, viewer: number) => [
-      fn('botEffForce')(G, c, aHost, viewer),
-      fn('botBattleForce')(G, c, aHost, 'plains', { viewerPi: viewer }),
+      fn('botEffForce')(theInputOf(G, 0), c, aHost, viewer),
+      fn('botBattleForce')(theInputOf(G, 0), c, aHost, 'plains', { viewerPi: viewer }),
     ];
     expect(both(withThem, aCommander(1), 0), "a rival's, seen by realm 0").toEqual(both(without, aCommander(1), 0));
     expect(both(withThem, aCommander(1), 1), "realm 1's own").not.toEqual(both(without, aCommander(1), 1));
@@ -5781,8 +5784,8 @@ describe("A rival realm's discoveries, as the Loremaster's board tells its holde
   const asRealm0WeighsIt = (G: Raw, turnLog: readonly Raw[] = []) => {
     keep(G, turnLog);
     return [
-      fn('botEffForce')(G, aCommander, aHost, 0),
-      fn('botBattleForce')(G, aCommander, aHost, 'plains', { viewerPi: 0 }),
+      fn('botEffForce')(theInputOf(G, 0), aCommander, aHost, 0),
+      fn('botBattleForce')(theInputOf(G, 0), aCommander, aHost, 'plains', { viewerPi: 0 }),
     ];
   };
   const withNone = () => asRealm0WeighsIt(aWorld({ discoveries: [], theLoremasters: 0 }));
@@ -5983,8 +5986,8 @@ describe("A rival's heroes, as the bot's realm knows them (B-17i2, R-043)", () =
     });
     const G = { turn: 6, players: [{ alignment: 'Good' }, { alignment: 'Good' }], characters: [] };
     const both = (c: unknown, viewer: number) => [
-      fn('botEffForce')(G, c, aHost, viewer),
-      fn('botBattleForce')(G, c, aHost, 'plains', { viewerPi: viewer }),
+      fn('botEffForce')(theInputOf(G, 0), c, aHost, viewer),
+      fn('botBattleForce')(theInputOf(G, 0), c, aHost, 'plains', { viewerPi: viewer }),
     ];
     expect(both(aCommander(1, 5), 0), "a rival's, seen by realm 0").toEqual(both(aCommander(1, 0), 0));
     expect(both(aCommander(0, 5), 0), "realm 0's own").not.toEqual(both(aCommander(0, 0), 0));

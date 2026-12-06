@@ -391,7 +391,7 @@ export function runBotPhaseOne(theInputs: TheInputsOfTheComputerRealmsBySeat, st
         if (first?.action === THE_HERO_ORDERS.move.key && !(first.desc || '').startsWith('Advance')) return; // already marching somewhere on purpose
         let mineStr = 0;
         botVisibleCharsIn(input, pi, P).forEach((x) => {
-          if (x.player === pi) mineStr += botBattleForce(G, x, null, P.terrain, {});
+          if (x.player === pi) mineStr += botBattleForce(input, x, null, P.terrain, {});
         });
         // the holder of the province its own hero stands in, in sight: on the saved game until each bots' file reads the
         // input (B-17cg to B-17cj)
@@ -406,7 +406,7 @@ export function runBotPhaseOne(theInputs: TheInputsOfTheComputerRealmsBySeat, st
           if (!onEnemy)
             here.forEach((e) => {
               // each seen host as the realm's report shows it (B-17bu), here and next door
-              foe += botBattleForce(G, e, theCompaniesOfAHostAsTheRealmSeesThem(input, pi, e), P.terrain, {
+              foe += botBattleForce(input, e, theCompaniesOfAHostAsTheRealmSeesThem(input, pi, e), P.terrain, {
                 defending: true,
                 viewerPi: pi,
                 theOwnerOfTheProvinceItDefends: P.owner,
@@ -438,14 +438,16 @@ export function runBotPhaseOne(theInputs: TheInputsOfTheComputerRealmsBySeat, st
           const f = botEnemyHostsIn(input, N).reduce(
             (t, e) =>
               t +
-              botBattleForce(G, e, theCompaniesOfAHostAsTheRealmSeesThem(input, pi, e), P.terrain, { viewerPi: pi }),
+              botBattleForce(input, e, theCompaniesOfAHostAsTheRealmSeesThem(input, pi, e), P.terrain, {
+                viewerPi: pi,
+              }),
             0,
           );
           if (f > 0 && (!worst || f > worst.f)) worst = { N, f };
         }
         if (!worst) return;
         const gar = itHolds(P)
-          ? botBattleForce(G, null, asItsGuardReadsIt(P.garrisonArmies) ?? [], P.terrain, {
+          ? botBattleForce(input, null, asItsGuardReadsIt(P.garrisonArmies) ?? [], P.terrain, {
               defending: true,
               ownerPi: pi,
               theOwnerOfTheProvinceItDefends: pi,
@@ -921,7 +923,7 @@ export function runBotPhaseOne(theInputs: TheInputsOfTheComputerRealmsBySeat, st
           const t1 = theAttackAt(atk, 0).N;
           const mG = botMarginFor(input, g, T),
             def1 = botTargetDefence(input, t1),
-            myF = botBattleForce(G, g, null, t1.terrain, {});
+            myF = botBattleForce(input, g, null, t1.terrain, {});
           if (myF < def1 * mG) return;
           let foe: { X: Province; e: Character; f: number } | null = null;
           for (let i = 0; i < 6; i++) {
@@ -929,7 +931,7 @@ export function runBotPhaseOne(theInputs: TheInputsOfTheComputerRealmsBySeat, st
             if (!X || X.id === S.id || X.terrain === 'sea' || theFloodOn(X) || pins.has(X.id)) continue;
             for (const e of botEnemyHostsIn(input, X)) {
               if (botTheHolderAsItsMapShows(input, X) !== e.player) continue; // his realm's, as its map shows (B-17cb)
-              const f = botEffForce(G, e, theCompaniesOfAHostAsTheRealmSeesThem(input, pi, e), pi); // as its report shows (B-17bv)
+              const f = botEffForce(input, e, theCompaniesOfAHostAsTheRealmSeesThem(input, pi, e), pi); // as its report shows (B-17bv)
               if (!foe || f > foe.f) foe = { X, e, f };
             }
           }
@@ -1090,7 +1092,7 @@ export function runBotPhaseOne(theInputs: TheInputsOfTheComputerRealmsBySeat, st
           for (const r of ranked) {
             if (best.d <= 0 && give.length >= 1) break;
             give.push(r.a);
-            if (botBattleForce(G, hero, give, best.terrain, {}) >= best.d * mH) break;
+            if (botBattleForce(input, hero, give, best.terrain, {}) >= best.d * mH) break;
           }
           if (
             !give.length ||
@@ -1098,10 +1100,10 @@ export function runBotPhaseOne(theInputs: TheInputsOfTheComputerRealmsBySeat, st
               theUnitsOf(g).length - theOrdersAndReach.theMostUnitsAGeneralKeepsForASecondFrontsDetachmentToBeRefused
           )
             return;
-          if (best.d > 0 && botBattleForce(G, hero, give, best.terrain, {}) < best.d * mH) return;
+          if (best.d > 0 && botBattleForce(input, hero, give, best.terrain, {}) < best.d * mH) return;
           if (t1) {
             const keep = theUnitsOf(g).filter((a) => !give.includes(a));
-            if (botBattleForce(G, g, keep, t1.terrain, {}) < botTargetDefence(input, t1) * mG) return;
+            if (botBattleForce(input, g, keep, t1.terrain, {}) < botTargetDefence(input, t1) * mG) return;
           }
           const lv: PhaseOrder = {
             action: 'leave_army',

@@ -602,7 +602,7 @@ describe("a roamer's and a thief's choices read only what the realm's view shows
       theInputAComputerRealmPlansFrom(G, 0),
       c,
       P,
-      botBattleForce(G, c, null, 'plain', undefined),
+      botBattleForce(theInputAComputerRealmPlansFrom(G, 0), c, null, 'plain', undefined),
       botTuning(G, 0),
       null,
     );
@@ -638,7 +638,7 @@ describe("a roamer's and a thief's choices read only what the realm's view shows
       theInputAComputerRealmPlansFrom(G, 0),
       c,
       P,
-      botBattleForce(G, c, null, 'plain', undefined),
+      botBattleForce(theInputAComputerRealmPlansFrom(G, 0), c, null, 'plain', undefined),
       botTuning(G, 0),
       3,
     );

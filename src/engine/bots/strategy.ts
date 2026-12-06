@@ -1045,7 +1045,7 @@ export function botEnemyDefence(
   ownerPi: number | null,
   viewerPi: number | null | undefined,
 ) {
-  // the saved game, for the reads still to fix: intel's and its own (B-17cg)
+  // the saved game, for the reads still to fix: its own (B-17cg)
   const G = input.theSavedGameForTheReadsStillToFix;
   if (!prov) return 0;
   if (viewerPi != null && !botSees(input, viewerPi, prov.id))
@@ -1061,7 +1061,7 @@ export function botEnemyDefence(
   pool.forEach((c) => {
     if (c && c.alive && c.player === ownerPi)
       s += botEffForce(
-        G,
+        input,
         c,
         viewerPi != null ? theCompaniesOfAHostAsTheRealmSeesThem(input, viewerPi, c) : undefined,
         viewerPi,
@@ -1139,7 +1139,7 @@ export function botEnemyChars(input: TheInputAComputerRealmPlansFrom, prov: Prov
     ) {
       // his host as the realm's report shows it (B-17bu)
       const itsCompanies = theCompaniesOfAHostAsTheRealmSeesThem(input, pi, e);
-      force += botEffForce(G, e, itsCompanies, pi);
+      force += botEffForce(input, e, itsCompanies, pi);
       value += e.isKing
         ? theMusters.theWorthOfAnEnemyKingInAProvince
         : theMusters.theWorthOfAnEnemyHeroWhoIsNotAKingInAProvince;
@@ -1522,8 +1522,6 @@ export function botLandCount(input: TheInputAComputerRealmPlansFrom) {
 // DRILL: a commander leading enough land/air units practises Tactical in every spare phase (levels the
 // skill AND promotes unit quality); a fleet commander drills Naval. Else the phase is a Hold.
 export function botDrillOrder(input: TheInputAComputerRealmPlansFrom, c: Character) {
-  // the saved game, for the reads still to fix: intel's (B-17cg)
-  const G = input.theSavedGameForTheReadsStillToFix;
   const land = (asItsGuardReadsIt(c.armies) ?? []).filter(
     (a) => asItsGuardReadsIt(a) && !BOT_SEA_ALL.has(a.type) && !a._isSkeletal,
   ).length;
@@ -1533,7 +1531,7 @@ export function botDrillOrder(input: TheInputAComputerRealmPlansFrom, c: Charact
   if (
     (asItsGuardReadsIt(c.armies) ?? []).length &&
     (Number(asItsGuardReadsIt(c.skills)?.druid) || 0) < 5 &&
-    botDruidShortfall(G, c, undefined) > 0
+    botDruidShortfall(input, c, undefined) > 0
   )
     return { action: 'practice', target: 'druid', extra: '', desc: 'Practice Druid (lead the host cleanly)' };
   // Sept 2026 (Toby): a general who cannot win a duel trains for one — his best of Melee / Archery / a battle
@@ -1796,7 +1794,7 @@ export function botFrontierTarget(input: TheInputAComputerRealmPlansFrom, P: Pro
 // rival's known skills, duels and lessons ──
 // Enemy intel: what the realm saw of rival characters (bots/missions.ts's ENEMY INTEL says what is kept).
 export function botUpdateIntel(input: TheInputAComputerRealmPlansFrom) {
-  // the saved game, for the reads still to fix: intel's and its own (B-17cg)
+  // the saved game, for the reads still to fix: its own (B-17cg)
   const G = input.theSavedGameForTheReadsStillToFix;
   const pi = input.seat;
   const p = (asItsGuardReadsIt(G.players) ?? [])[pi];
@@ -1824,7 +1822,7 @@ export function botUpdateIntel(input: TheInputAComputerRealmPlansFrom) {
       name: e.name,
       player: e.player,
       isKing: Boolean(asItsGuardReadsIt(e.isKing)),
-      strength: botBattleForce(G, e, itsCompanies, 'plain', { viewerPi: pi }),
+      strength: botBattleForce(input, e, itsCompanies, 'plain', { viewerPi: pi }),
       skillsKnown: !botSkillsUnknown(input, e),
     };
     if (rec.units) {

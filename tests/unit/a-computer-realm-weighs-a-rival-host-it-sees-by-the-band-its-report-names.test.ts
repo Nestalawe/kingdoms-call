@@ -143,8 +143,10 @@ describe('a computer realm weighs a rival host it sees by the band its report na
               const companies = theCompaniesOfAHostAsTheRealmSeesThem(theInputAComputerRealmPlansFrom(G, 0), 0, him);
               return {
                 plain: botForceStrength(companies),
-                underHisLead: botEffForce(G, him, companies, 0),
-                inBattle: botBattleForce(G, him, companies, X.terrain, { viewerPi: 0 }),
+                underHisLead: botEffForce(theInputAComputerRealmPlansFrom(G, 0), him, companies, 0),
+                inBattle: botBattleForce(theInputAComputerRealmPlansFrom(G, 0), him, companies, X.terrain, {
+                  viewerPi: 0,
+                }),
               };
             }),
         );
@@ -501,7 +503,7 @@ describe('a computer realm weighs a rival host it sees by the band its report na
         const theCompanies = handedHisCompanies
           ? him.armies
           : theCompaniesOfAHostAsTheRealmSeesThem(theInputAComputerRealmPlansFrom(G, 0), 0, him);
-        return botBattleForce(G, him, theCompanies, X.terrain, { viewerPi: 0 });
+        return botBattleForce(theInputAComputerRealmPlansFrom(G, 0), him, theCompanies, X.terrain, { viewerPi: 0 });
       };
       expect(hisForce('Orcish', false), 'never met: no race, a Human or an Orc alike').toBe(hisForce('Human', false));
       // his companies, made out by its spies, show no race in its report, so his own race finds no kin among them
@@ -543,7 +545,7 @@ describe('a computer realm weighs a rival host it sees by the band its report na
             };
         });
         return botBattleForce(
-          G,
+          theInputAComputerRealmPlansFrom(G, 0),
           him,
           theCompaniesOfAHostAsTheRealmSeesThem(theInputAComputerRealmPlansFrom(G, 0), 0, him),
           X.terrain,

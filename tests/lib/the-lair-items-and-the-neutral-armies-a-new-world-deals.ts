@@ -63,7 +63,7 @@ export interface TheNeutralArmyRules {
   seaUnits: readonly string[];
   neutralDefBand(tax: number): readonly number[];
   botBattleForce(
-    G: { players: never[]; turn: number },
+    input: { theSavedGameForTheReadsStillToFix: { players: readonly unknown[]; turn: number } },
     c: null,
     armies: readonly AUnit[],
     terrain: string,
@@ -115,7 +115,9 @@ export function theNeutralArmies(S: ANewWorld, rules: TheNeutralArmyRules) {
     ...new Set((p.armyTypes ?? []).filter((t) => !/garrison/i.test(t) && !sea.has(t))),
   ];
   const force = (armies: readonly AUnit[], terrain: string) =>
-    rules.botBattleForce({ players: [], turn: -2 }, null, armies, terrain, { defending: true });
+    rules.botBattleForce({ theSavedGameForTheReadsStillToFix: { players: [], turn: -2 } }, null, armies, terrain, {
+      defending: true,
+    });
   const bestScore = (types: readonly string[], quals: readonly string[], terrain: string, race: string | undefined) => {
     let best = -1;
     const pick: string[] = [];

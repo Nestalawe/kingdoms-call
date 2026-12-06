@@ -565,7 +565,7 @@ export function runBotMovement(
               ),
             )
           : 0;
-      const myStr = botBattleForce(G, c, null, 'plain', undefined); // battle-model strength on open ground (Druid, front line, Tactical)
+      const myStr = botBattleForce(input, c, null, 'plain', undefined); // battle-model strength on open ground (Druid, front line, Tactical)
       // ── UNARMED: chase a wandering hero within reach (hire on arrival); an unarmed LEADER goes
       // home to
       // raise a host; a feeder with nothing to do here walks to a free muster province. ──
@@ -708,7 +708,7 @@ export function runBotMovement(
                 (follow.length === 0 && (asItsGuardReadsIt(o.desc) ?? '').startsWith('Advance')) ||
                 (follow.length === 0 &&
                   /^(Attack|Assault)/.test(o.desc || '') &&
-                  botBattleForce(G, gen, null, theLand, undefined) >=
+                  botBattleForce(input, gen, null, theLand, undefined) >=
                     theCompanions.theMultipleOfAProvincesDefenceAGeneralsAssaultMustHaveForHisCompanionToFollowIt *
                       botTargetDefence(input, N));
               if (!safe) break;
@@ -1137,7 +1137,7 @@ export function runBotMovement(
             o._botRole !== 'admiral' &&
             o._botRole !== 'skygeneral' &&
             theUnitsWithGapsOf(o).some((a) => a != null && botLiftable(a.type) && !BOT_SEA_ALL.has(a.type)) &&
-            !botScanTargets(input, o, P, botBattleForce(G, o, null, 'plain', undefined), T, new Set([P.id])).best,
+            !botScanTargets(input, o, P, botBattleForce(input, o, null, 'plain', undefined), T, new Set([P.id])).best,
         )
       ) {
         theTurnsOrders(input)[c.id] = botFillOrders(input, c, pre, []);

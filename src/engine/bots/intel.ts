@@ -1001,8 +1001,6 @@ function aCompanyAsTheEstimatesWeighIt(a: ArmyAsSeen): AUnitAnEstimateWeighs[] {
 // realm garrisons what it values. Deliberately a rough number: a bot marching on unscouted ground
 // should be able to be unpleasantly surprised, exactly as a human is.
 export function botGuessDefence(input: TheInputAComputerRealmPlansFrom, pi: number, prov: Province | null | undefined) {
-  // the saved game, for the reads still to fix: its own (B-17cg)
-  const G = input.theSavedGameForTheReadsStillToFix;
   const b = botBelief(input, pi, prov);
   if (!b) return 0;
   const theWeights = THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.battleStrength;
@@ -1022,7 +1020,7 @@ export function botGuessDefence(input: TheInputAComputerRealmPlansFrom, pi: numb
     const garrison = b.owner !== pi ? theProvinceInTheRealmsView(input, pi, prov.id)?.garrison : undefined;
     if (garrison)
       return (
-        botBattleForce(G, null, garrison.flatMap(aCompanyAsTheEstimatesWeighIt), b.terrain, {
+        botBattleForce(input, null, garrison.flatMap(aCompanyAsTheEstimatesWeighIt), b.terrain, {
           defending: true,
           ownerPi: b.owner,
           theOwnerOfTheProvinceItDefends: b.owner,
@@ -1306,13 +1304,17 @@ function theHeroesBesideACommanderAsTheViewerKnowsThem(
   return asKnown === c ? G.characters : [asKnown];
 }
 export function botEffForce(
-  G: TheStateAsTheEstimatesReadIt,
+  input: TheInputAComputerRealmPlansFrom,
   c: ACommanderAsTheEstimatesReadHim | null | undefined,
   armies: TheUnitsAsTheEstimatesWeighThem,
   viewerPi: number | null | undefined,
 ) {
+  // the saved game, for the reads still to fix: its own (B-17cg)
+  const G = input.theSavedGameForTheReadsStillToFix;
   if (!c) return botForceStrength(armies);
-  const align = theAlignmentARealmReadsAs(c.player != null ? (G.players ?? [])[c.player]?.alignment : undefined);
+  const align = theAlignmentARealmReadsAs(
+    c.player != null ? (asItsGuardReadsIt(G.players) ?? [])[c.player]?.alignment : undefined,
+  );
   const theRealm = theCommandersRealmAsTheViewerKnowsItsDiscoveries(G, c, viewerPi);
   const asKnown = aCommanderAsTheViewerKnowsHim(G, c, viewerPi);
   return (armies ?? c.armies ?? []).reduce((s, a) => {
@@ -1431,7 +1433,7 @@ export function botFervourMult(
 // Its return type written for a typed caller (plan P1-10b32: drill-and-spoils.ts' bestNeutralMix): every path returns
 // a number.
 export function botBattleForce(
-  G: TheStateAsTheEstimatesReadIt & object,
+  input: TheInputAComputerRealmPlansFrom,
   c: ACommanderAsTheEstimatesReadHim | null | undefined,
   armies: TheUnitsAsTheEstimatesWeighThem,
   terrain: string,
@@ -1446,6 +1448,8 @@ export function botBattleForce(
     | null
     | undefined,
 ): number {
+  // the saved game, for the reads still to fix: its own (B-17cg)
+  const G = input.theSavedGameForTheReadsStillToFix;
   opts = opts ?? {};
   const defending = !!opts.defending;
   // the realm the host fights for (a garrison's: its owner's), and so whether it defends its own province
@@ -1454,7 +1458,9 @@ export function botBattleForce(
     defending && theDefendingRealm != null && opts.theOwnerOfTheProvinceItDefends === theDefendingRealm;
   armies = armies ?? c?.armies ?? [];
   if (!armies.length) return 0;
-  const align = theAlignmentARealmReadsAs(c?.player != null ? (G.players ?? [])[c.player]?.alignment : undefined);
+  const align = theAlignmentARealmReadsAs(
+    c?.player != null ? (asItsGuardReadsIt(G.players) ?? [])[c.player]?.alignment : undefined,
+  );
   const viewerPi = opts.viewerPi;
   const theRealm = theCommandersRealmAsTheViewerKnowsItsDiscoveries(G, c, viewerPi);
   const flank = doARealmsDiscoveriesWeightTheLinesBehindTheFront(theRealm);
@@ -1600,8 +1606,6 @@ export const BOT_DEF_BONUS = KC_THE_DEFENDERS_EDGE_AND_A_REALMS_HOME_GROUND_IN_A
 // the border — or only remembers — it gets botGuessDefence's wealth-band estimate instead of the
 // true order of battle, which is all a human has to go on there.
 export function botTargetDefence(input: TheInputAComputerRealmPlansFrom, N: Province | null | undefined) {
-  // the saved game, for the reads still to fix: its own (B-17cg)
-  const G = input.theSavedGameForTheReadsStillToFix;
   const pi = input.seat;
   if (!N) return 0;
   if (!botSees(input, pi, N.id)) return botGuessDefence(input, pi, N);
@@ -1610,22 +1614,22 @@ export function botTargetDefence(input: TheInputAComputerRealmPlansFrom, N: Prov
   let s = 0;
   if (N.owner == null) {
     s = guard
-      ? botBattleForce(G, guard, theCompaniesOfAHostAsTheRealmSeesThem(input, pi, guard), N.terrain, {
+      ? botBattleForce(input, guard, theCompaniesOfAHostAsTheRealmSeesThem(input, pi, guard), N.terrain, {
           defending: true,
           viewerPi: pi,
         })
-      : botBattleForce(G, null, asItsGuardReadsIt(N.neutralDefenders) ?? [], N.terrain, { defending: true });
+      : botBattleForce(input, null, asItsGuardReadsIt(N.neutralDefenders) ?? [], N.terrain, { defending: true });
   } else {
     seen.forEach((x) => {
       if (x.player === N.owner)
-        s += botBattleForce(G, x, theCompaniesOfAHostAsTheRealmSeesThem(input, pi, x), N.terrain, {
+        s += botBattleForce(input, x, theCompaniesOfAHostAsTheRealmSeesThem(input, pi, x), N.terrain, {
           defending: true,
           viewerPi: pi,
           theOwnerOfTheProvinceItDefends: N.owner,
         });
     });
     // the holder's race as the report shows it: none (B-17ce), so its companies' race weighs nothing either
-    s += botBattleForce(G, null, asItsGuardReadsIt(N.garrisonArmies) ?? [], N.terrain, {
+    s += botBattleForce(input, null, asItsGuardReadsIt(N.garrisonArmies) ?? [], N.terrain, {
       defending: true,
       ownerPi: N.owner,
       theOwnerOfTheProvinceItDefends: N.owner,
@@ -1636,13 +1640,17 @@ export function botTargetDefence(input: TheInputAComputerRealmPlansFrom, N: Prov
 }
 // Does this commander lead any unit at a Druid shortfall? Returns the worst shortfall (0 = none).
 export function botDruidShortfall(
-  G: TheStateAsTheEstimatesReadIt,
+  input: TheInputAComputerRealmPlansFrom,
   c: ACommanderAsTheEstimatesReadHim | null | undefined,
   armies: TheUnitsAsTheEstimatesWeighThem,
 ): number {
+  // the saved game, for the reads still to fix: its own (B-17cg)
+  const G = input.theSavedGameForTheReadsStillToFix;
   if (!c) return 0;
-  const align = theAlignmentARealmReadsAs(c.player != null ? (G.players ?? [])[c.player]?.alignment : undefined);
-  const theRealm = c.player != null ? (G.players ?? [])[c.player] : null;
+  const align = theAlignmentARealmReadsAs(
+    c.player != null ? (asItsGuardReadsIt(G.players) ?? [])[c.player]?.alignment : undefined,
+  );
+  const theRealm = c.player != null ? (asItsGuardReadsIt(G.players) ?? [])[c.player] : null;
   let worst = 0;
   (armies ?? c.armies ?? []).forEach((a) => {
     if (!a) return;

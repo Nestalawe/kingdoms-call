@@ -48,8 +48,20 @@ describe("botBattleForce: Tactical's and Naval's rise and Tactical's most are th
     const theUnits = [{ type, quality: 'Regular', race: 'Human' }];
     const G = aNeutralHumanRealm();
     return (
-      botBattleForce(G, aHumanCommander(skills), theUnits, terrain, {}) /
-      botBattleForce(G, aHumanCommander({}), theUnits, terrain, {})
+      botBattleForce(
+        theInputAComputerRealmPlansFrom(G as unknown as GameState, 0),
+        aHumanCommander(skills),
+        theUnits,
+        terrain,
+        {},
+      ) /
+      botBattleForce(
+        theInputAComputerRealmPlansFrom(G as unknown as GameState, 0),
+        aHumanCommander({}),
+        theUnits,
+        terrain,
+        {},
+      )
     );
   };
 
@@ -163,7 +175,9 @@ describe("a Druid shortfall's step: the rule's row, which the bots read back", (
   test('botDruidShortfall: a Human commander of Druid 0 is short a beast of level 4 by 4, a dragon by 5', () => {
     const G = aNeutralHumanRealm();
     const theShortfall = (type: string) =>
-      botDruidShortfall(G, aHumanCommander({ druid: 0 }), [{ type, quality: 'Regular', race: 'Primal' }]);
+      botDruidShortfall(theInputAComputerRealmPlansFrom(G as unknown as GameState, 0), aHumanCommander({ druid: 0 }), [
+        { type, quality: 'Regular', race: 'Primal' },
+      ]);
     expect(theShortfall('Great Bears'), 'Great Bears (Druid 4)').toBe(4);
     expect(theShortfall('Elder Dragons'), 'Elder Dragons (Druid 5)').toBe(5);
     expect(theShortfall('Whale Cohort'), 'Whale Cohort (Druid 3)').toBe(3);

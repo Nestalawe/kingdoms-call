@@ -269,7 +269,7 @@ describe("the bots' province checks read the world as the last turn ended", () =
     const garrisoned = b.must(G.world.provinces[farOff.id], 'the garrisoned province');
     const theTwo = [aCompany(1), aCompany(2)].map(({ type, quality, race }) => ({ type, quality, race }));
     const asWeighed =
-      botBattleForce(G, null, theTwo, garrisoned.terrain, {
+      botBattleForce(theInputAComputerRealmPlansFrom(G, 0), null, theTwo, garrisoned.terrain, {
         defending: true,
         ownerPi: 1,
         theOwnerOfTheProvinceItDefends: 1,
@@ -328,7 +328,11 @@ describe("the bots' province checks read the world as the last turn ended", () =
       G.characters.find((c) => c.id === chieftain.id),
       'the chieftain',
     );
-    const weighed = () => botBattleForce(G, asSaved, asSaved.armies, 'plain', { defending: true, viewerPi: 0 });
+    const weighed = () =>
+      botBattleForce(theInputAComputerRealmPlansFrom(G, 0), asSaved, asSaved.armies, 'plain', {
+        defending: true,
+        viewerPi: 0,
+      });
     const withHisTactical = weighed();
     asSaved.skills = { tactical: 0 };
     expect(withHisTactical, 'his Tactical 5: not read').toBe(weighed());

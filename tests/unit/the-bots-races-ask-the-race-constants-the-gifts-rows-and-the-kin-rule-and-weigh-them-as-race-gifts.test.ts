@@ -134,7 +134,11 @@ describe("a company's strength after its kin, the ground and its race gifts, as 
   test("botBattleForce: a Dwarven Guard of strength 6 led by its Dwarven king, defending the plain, is 11, as the battle has it (kin 7 then 8, the ground's 7, the Bulwark's 11), not 11.664", () => {
     const theKing = { id: 1, player: 0, race: 'Dwarven', isKing: true, skills: {}, items: [] };
     const company = { type: 'Dwarven Guard', quality: 'Green', race: 'Dwarven' };
-    expect(botBattleForce(theBotsWorld('Dwarven'), theKing, [company], 'plain', { defending: true })).toBe(11);
+    expect(
+      botBattleForce(theInputAComputerRealmPlansFrom(theBotsWorld('Dwarven'), 0), theKing, [company], 'plain', {
+        defending: true,
+      }),
+    ).toBe(11);
   });
 });
 

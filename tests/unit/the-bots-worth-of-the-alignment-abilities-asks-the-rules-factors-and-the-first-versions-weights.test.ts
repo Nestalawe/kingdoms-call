@@ -109,9 +109,17 @@ describe("Righteous Defence in the bots' estimates: as both battles count it, on
     const onItsOwnGround = b.hero({ player: 1, at: fenmoor, troops: 3 });
     const G = b.state();
     const attacking = (c: typeof onItsOwnGround | null) =>
-      botBattleForce(G, c, c ? null : theGarrison, 'plain', { defending: false, viewerPi: 0, ownerPi: 1 });
+      botBattleForce(theInputAComputerRealmPlansFrom(G, 0), c, c ? null : theGarrison, 'plain', {
+        defending: false,
+        viewerPi: 0,
+        ownerPi: 1,
+      });
     const aHostDefending = (c: typeof onItsOwnGround, theOwner: number) =>
-      botBattleForce(G, c, null, 'plain', { defending: true, viewerPi: 0, theOwnerOfTheProvinceItDefends: theOwner });
+      botBattleForce(theInputAComputerRealmPlansFrom(G, 0), c, null, 'plain', {
+        defending: true,
+        viewerPi: 0,
+        theOwnerOfTheProvinceItDefends: theOwner,
+      });
     return [
       botTargetDefence(theInputAComputerRealmPlansFrom(G, 0), b.must(G.world.provinces[ashwick.id], 'Ashwick')) /
         (attacking(null) * BOT_DEF_BONUS),

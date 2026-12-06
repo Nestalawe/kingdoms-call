@@ -374,7 +374,7 @@ describe("the bots' hero checks read the world as the last turn ended", () => {
     expect(botAssumedChar(theInputAComputerRealmPlansFrom(G, 0), asSaved(unspied)).items, 'no record: nothing').toEqual(
       [],
     );
-    const led = (h: typeof crowned) => botEffForce(G, h, h.armies, 0);
+    const led = (h: typeof crowned) => botEffForce(theInputAComputerRealmPlansFrom(G, 0), h, h.armies, 0);
     expect(led(unspied), "a companion's Crown: not read").toBeLessThan(led(crowned));
     expect(led(staved), 'the Stave found since the record: not read').toBeLessThan(led(crowned));
   });

@@ -1505,9 +1505,9 @@ export function botSeaStrike(
   const pi = input.seat;
   if (maxHops <= 0 || botSeaCap(c.armies, c) === 'land') return null;
   const margin = botMarginFor(input, c, T);
-  const plainStr = botBattleForce(G, c, null, 'plain', undefined);
+  const plainStr = botBattleForce(input, c, null, 'plain', undefined);
   const k = plainStr > 0 ? myStr / plainStr : 1;
-  const strIn = (t: string) => botBattleForce(G, c, null, t, undefined) * k;
+  const strIn = (t: string) => botBattleForce(input, c, null, t, undefined) * k;
   const adm = c._botRole === 'admiral';
   const spare = adm ? botSpareBerths(c) : 0;
   const prev: Partial<Record<number, number | null>> = {};
@@ -1678,9 +1678,9 @@ export function botAirStrike(
   const pi = input.seat;
   if (maxHops <= 0 || !getFlyCapability(c.armies)) return null;
   const margin = botMarginFor(input, c, T);
-  const plainStr = botBattleForce(G, c, null, 'plain', undefined);
+  const plainStr = botBattleForce(input, c, null, 'plain', undefined);
   const k = plainStr > 0 ? myStr / plainStr : 1;
-  const strIn = (t: string) => botBattleForce(G, c, null, t, undefined) * k;
+  const strIn = (t: string) => botBattleForce(input, c, null, t, undefined) * k;
   // Each province is read off the realm's map (R-043): its land and holder as the report last gave them; the column
   // neither flies over nor makes for a province the realm has never seen.
   const theMap = botMapAsKnown(input, pi);
