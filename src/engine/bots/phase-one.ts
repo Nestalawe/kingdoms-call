@@ -55,11 +55,7 @@ import {
   eachComputerRealmPlansFromItsInputInItsSeat,
 } from './the-weights-each-bot-realms-seat-plays-read-live-the-newest-when-no-seat-is-set.ts';
 import { THE_ORDERS_A_HERO_GIVES_IN_A_SEASON } from '../rules-on-plain-values/the-orders-a-hero-gives-in-a-season-and-the-hit-points-he-has-when-his-maximum-is-not-written.ts';
-import {
-  botRelationRawForTheInput,
-  botTurnCacheForTheInput,
-  whetherTheProvinceIsItsOwnAsItsViewShows,
-} from './intel.ts';
+import { botRelationRaw, botTurnCacheForTheInput, whetherTheProvinceIsItsOwnAsItsViewShows } from './intel.ts';
 import { botAtWar } from './strategy.ts';
 import { theMapsColumnsAndRows } from './intel.ts';
 import { aPaddingOrderForTheInput } from './the-bots-record-of-their-choices-per-realm-per-turn-kept-outside-the-save.ts';
@@ -310,7 +306,7 @@ export function botSafeStep(input: TheInputAComputerRealmPlansFrom, P: Province,
     // else as last seen: B-17cb)
     const holder = botTheHolderAsItsMapShows(input, N);
     const own = whetherTheProvinceIsItsOwnAsItsViewShows(input, N),
-      ally = holder != null && botRelationRawForTheInput(input, pi, holder) === THE_STATES_TWO_REALMS_STAND_IN.allied;
+      ally = holder != null && botRelationRaw(input, pi, holder) === THE_STATES_TWO_REALMS_STAND_IN.allied;
     if (!own && !ally) continue;
     if (botEnemyHostsIn(input, N).length) continue;
     let near = 0;
@@ -412,7 +408,7 @@ export function runBotPhaseOne(theInputs: TheInputsOfTheComputerRealmsBySeat, st
         const onEnemy =
             P.owner != null &&
             P.owner !== pi &&
-            botRelationRawForTheInput(input, pi, P.owner) === THE_STATES_TWO_REALMS_STAND_IN.atWar,
+            botRelationRaw(input, pi, P.owner) === THE_STATES_TWO_REALMS_STAND_IN.atWar,
           here = botEnemyHostsIn(input, P);
         if (onEnemy || here.length) {
           // A1
@@ -870,7 +866,7 @@ export function runBotPhaseOne(theInputs: TheInputsOfTheComputerRealmsBySeat, st
         return (
           e?.player != null &&
           e.player !== pi &&
-          botRelationRawForTheInput(input, pi, e.player) !== THE_STATES_TWO_REALMS_STAND_IN.allied
+          botRelationRaw(input, pi, e.player) !== THE_STATES_TWO_REALMS_STAND_IN.allied
         );
       };
       const urgency = (x: AnOrderAsThePassReadsIt) => {
@@ -1091,8 +1087,7 @@ export function runBotPhaseOne(theInputs: TheInputsOfTheComputerRealmsBySeat, st
               N.id === t1?.id
             )
               continue;
-            if (holder != null && botRelationRawForTheInput(input, pi, holder) !== THE_STATES_TWO_REALMS_STAND_IN.atWar)
-              continue;
+            if (holder != null && botRelationRaw(input, pi, holder) !== THE_STATES_TWO_REALMS_STAND_IN.atWar) continue;
             const d = botTargetDefence(input, N) + botEnemyChars(input, N).force * BOT_DEF_BONUS;
             const sc =
               // its wealth as the realm's picture of it holds it, seen now or as last seen (B-17cb)

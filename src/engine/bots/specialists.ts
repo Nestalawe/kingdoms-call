@@ -103,11 +103,7 @@ import type { Army, Character, Item, Province, ProvinceFeature } from '../../sch
 import type { ABotRealmsLedger, TheBotsSpecialistRoles } from './intel.ts';
 import { THE_ORDERS_A_HERO_GIVES_IN_A_SEASON } from '../rules-on-plain-values/the-orders-a-hero-gives-in-a-season-and-the-hit-points-he-has-when-his-maximum-is-not-written.ts';
 import type { TheInputAComputerRealmPlansFrom } from './the-input-a-computer-realm-plans-from-its-view-its-realm-its-heroes-and-its-door.ts';
-import {
-  botRelationRawForTheInput,
-  botTurnCacheForTheInput,
-  whetherTheProvinceIsItsOwnAsItsViewShows,
-} from './intel.ts';
+import { botRelationRaw, botTurnCacheForTheInput, whetherTheProvinceIsItsOwnAsItsViewShows } from './intel.ts';
 import { botAtWar, botHasMetPlayers } from './strategy.ts';
 import { aPaddingOrderForTheInput } from './the-bots-record-of-their-choices-per-realm-per-turn-kept-outside-the-save.ts';
 import { theMapsColumnsAndRows } from './intel.ts';
@@ -675,8 +671,7 @@ export function botRoamOrders(
   for (const X of theProvincesOf(input)) {
     if (!X || X.terrain === 'sea' || X.id === P.id || !botKnows(input, X.id)) continue;
     const bo = botBelievedOwner(input, X);
-    if (bo != null && bo !== pi && botRelationRawForTheInput(input, pi, bo) !== THE_STATES_TWO_REALMS_STAND_IN.allied)
-      continue;
+    if (bo != null && bo !== pi && botRelationRaw(input, pi, bo) !== THE_STATES_TWO_REALMS_STAND_IN.allied) continue;
     if ((asItsGuardReadsIt(X.visitedBy) ?? []).includes(pi)) continue;
     const d = botPathLenAny(input, P, X.id, theWork.theProvincesAwayARoamingHeroLooksForNewGround);
     if (d == null) continue;
@@ -731,7 +726,7 @@ export function botSpyOrders(
           e.alive &&
           e.player != null &&
           e.player !== pi &&
-          botRelationRawForTheInput(input, pi, e.player) !== THE_STATES_TWO_REALMS_STAND_IN.allied &&
+          botRelationRaw(input, pi, e.player) !== THE_STATES_TWO_REALMS_STAND_IN.allied &&
           botSkillsUnknown(input, e),
       )
       .sort(
@@ -769,7 +764,7 @@ export function botSpyOrders(
       if ((input.turn || 0) - r.turn > theWork.theTurnsAGeneralMayBeShadowedAfterHisLastPlacing) continue;
       const e = theCharactersOf(input).find((x) => x?.id === +k);
       if (!e || theRealmHasWordThatTheHeroFell(input, e.id) || !botSkillsUnknown(input, e)) continue; // dead as its realm knows (R-043)
-      if (botRelationRawForTheInput(input, pi, r.player) === THE_STATES_TWO_REALMS_STAND_IN.allied) continue;
+      if (botRelationRaw(input, pi, r.player) === THE_STATES_TWO_REALMS_STAND_IN.allied) continue;
       if (r.provId === c.location) continue;
       const X = theProvinceAt(input, r.provId);
       if (!X) continue;
@@ -778,7 +773,7 @@ export function botSpyOrders(
       const sc =
         r.units * theWork.theWorthOfEachUnitAGeneralToShadowLeads +
         (r.isKing ? theWork.theWorthOfAKingToShadow : 0) +
-        (botRelationRawForTheInput(input, pi, r.player) === THE_STATES_TWO_REALMS_STAND_IN.atWar
+        (botRelationRaw(input, pi, r.player) === THE_STATES_TWO_REALMS_STAND_IN.atWar
           ? theWork.theWorthOfAGeneralAtWarToShadow
           : 0) -
         d * theWork.whatEachStepAwayTakesOffAShadowedGeneral;
@@ -870,8 +865,8 @@ export function botStealTarget(input: TheInputAComputerRealmPlansFrom, c: Charac
   const hostile = (j: number | null | undefined) =>
     j != null &&
     j !== pi &&
-    botRelationRawForTheInput(input, pi, j) !== THE_STATES_TWO_REALMS_STAND_IN.allied &&
-    (botRelationRawForTheInput(input, pi, j) === THE_STATES_TWO_REALMS_STAND_IN.atWar ||
+    botRelationRaw(input, pi, j) !== THE_STATES_TWO_REALMS_STAND_IN.allied &&
+    (botRelationRaw(input, pi, j) === THE_STATES_TWO_REALMS_STAND_IN.atWar ||
       botAlignFriendlyAsItsCardShows(input, j) === false);
   // B-17ca (R-043): a rival's things only as its spies' record of him names them, as the report does; where no turn kept
   // the world, as before
@@ -949,8 +944,7 @@ export function botThiefOrders(
     for (const X of theProvincesOf(input)) {
       if (!X || X.terrain === 'sea' || !botKnows(input, X.id)) continue;
       const bo = botBelievedOwner(input, X);
-      if (bo == null || bo === pi || botRelationRawForTheInput(input, pi, bo) !== THE_STATES_TWO_REALMS_STAND_IN.atWar)
-        continue;
+      if (bo == null || bo === pi || botRelationRaw(input, pi, bo) !== THE_STATES_TWO_REALMS_STAND_IN.atWar) continue;
       const home = botTheMapShowsTheCapitalOf(input, bo, X.id); // a rival's capital as its map shows the crown (B-17cb)
       const b = botBelief(input, pi, X);
       if (!home && (Number(b?.tax) || 0) < GRAND_HEIST_RICH_TAX) continue;
@@ -1088,8 +1082,7 @@ export function botLairTarget(input: TheInputAComputerRealmPlansFrom, c: Charact
   for (const X of theProvincesOf(input)) {
     if (!X || X.terrain === 'sea' || !botKnows(input, X.id)) continue;
     const bo = botBelievedOwner(input, X);
-    if (bo != null && bo !== pi && botRelationRawForTheInput(input, pi, bo) !== THE_STATES_TWO_REALMS_STAND_IN.allied)
-      continue;
+    if (bo != null && bo !== pi && botRelationRaw(input, pi, bo) !== THE_STATES_TWO_REALMS_STAND_IN.allied) continue;
     const li = botBeatableLairIn(input, c, X);
     if (li < 0) continue;
     const d = X.id === from.id ? 0 : botPathLen(input, pi, from, X.id, true);
@@ -1179,7 +1172,7 @@ export function botRoleWork(
               e.alive &&
               e.player != null &&
               e.player !== pi &&
-              botRelationRawForTheInput(input, pi, e.player) === THE_STATES_TWO_REALMS_STAND_IN.atWar,
+              botRelationRaw(input, pi, e.player) === THE_STATES_TWO_REALMS_STAND_IN.atWar,
           )
           .sort((a, b) => (b.isKing ? 1 : 0) - (a.isKing ? 1 : 0))[0];
         if (mark) {
@@ -1204,11 +1197,7 @@ export function botRoleWork(
         for (const X of theProvincesOf(input)) {
           if (!X || X.terrain === 'sea' || !botKnows(input, X.id)) continue;
           const bo = botBelievedOwner(input, X);
-          if (
-            bo == null ||
-            bo === pi ||
-            botRelationRawForTheInput(input, pi, bo) !== THE_STATES_TWO_REALMS_STAND_IN.atWar
-          )
+          if (bo == null || bo === pi || botRelationRaw(input, pi, bo) !== THE_STATES_TWO_REALMS_STAND_IN.atWar)
             continue;
           const b = botBelief(input, pi, X);
           const v =
@@ -1326,7 +1315,7 @@ export function botMageOrders(
     for (const [k, r] of Object.entries(I.generals)) {
       if (
         (input.turn || 0) - r.turn > theMage.theTurnsAGeneralMayBeHexedAfterHisLastPlacing ||
-        botRelationRawForTheInput(input, pi, r.player) !== THE_STATES_TWO_REALMS_STAND_IN.atWar
+        botRelationRaw(input, pi, r.player) !== THE_STATES_TWO_REALMS_STAND_IN.atWar
       )
         continue;
       // R-043 (B-17k1): he stands where the note placed him unless the realm sees him elsewhere, and lives unless it
@@ -1782,7 +1771,7 @@ export function botHomeThreat(input: TheInputAComputerRealmPlansFrom) {
       e.player != null &&
       e.player !== pi &&
       theUnitsWithGapsOf(e).length &&
-      botRelationRawForTheInput(input, pi, e.player) === THE_STATES_TWO_REALMS_STAND_IN.atWar
+      botRelationRaw(input, pi, e.player) === THE_STATES_TWO_REALMS_STAND_IN.atWar
     ))
       continue;
     if (!botSeesChar(input, pi, e)) continue; // only a host we can see
@@ -1876,7 +1865,7 @@ export function botScanTargets(
       if (
         e.player != null &&
         e.player !== pi &&
-        botRelationRawForTheInput(input, pi, e.player) === THE_STATES_TWO_REALMS_STAND_IN.atWar
+        botRelationRaw(input, pi, e.player) === THE_STATES_TWO_REALMS_STAND_IN.atWar
       )
         enemyForceInN += botEffForce(input, e, theCompaniesOfAHostAsTheRealmSeesThem(input, pi, e), pi); // as its report shows (B-17bv)
     }
@@ -1899,15 +1888,14 @@ export function botScanTargets(
       }
       continue;
     }
-    if (owner != null && botRelationRawForTheInput(input, pi, owner) === THE_STATES_TWO_REALMS_STAND_IN.allied)
-      continue; // an ally's land is not a target
+    if (owner != null && botRelationRaw(input, pi, owner) === THE_STATES_TWO_REALMS_STAND_IN.allied) continue; // an ally's land is not a target
     let targetStr: number,
       enemyTarget = false;
     const ec = botEnemyChars(input, N);
     if (owner == null) {
       targetStr = botTargetDefence(input, N) + ec.force * BOT_DEF_BONUS;
     } else {
-      if (botRelationRawForTheInput(input, pi, owner) !== THE_STATES_TWO_REALMS_STAND_IN.atWar) continue;
+      if (botRelationRaw(input, pi, owner) !== THE_STATES_TWO_REALMS_STAND_IN.atWar) continue;
       targetStr = botTargetDefence(input, N);
       enemyTarget = true;
     }
@@ -1964,7 +1952,7 @@ export function botScanTargets(
             shore.terrain !== 'sea' &&
             shore.owner != null &&
             shore.owner !== pi &&
-            botRelationRawForTheInput(input, pi, shore.owner) === THE_STATES_TWO_REALMS_STAND_IN.atWar
+            botRelationRaw(input, pi, shore.owner) === THE_STATES_TWO_REALMS_STAND_IN.atWar
           ) {
             score +=
               theMarch.theWorthOfASeaTargetBesideAnEnemyShoreToALoadedFleet +
@@ -2083,10 +2071,7 @@ export function botDistantStrike(
           const theLand = theMap[X.id]?.terrain ?? null,
             theHolder = theMap[X.id]?.owner ?? null;
           if (theLand == null || theLand === 'sea' || theHolder === pi) continue;
-          if (
-            theHolder != null &&
-            botRelationRawForTheInput(input, pi, theHolder) !== THE_STATES_TWO_REALMS_STAND_IN.atWar
-          )
+          if (theHolder != null && botRelationRaw(input, pi, theHolder) !== THE_STATES_TWO_REALMS_STAND_IN.atWar)
             continue;
           const ec = botEnemyChars(input, X);
           let tStr: number,

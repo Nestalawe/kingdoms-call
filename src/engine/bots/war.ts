@@ -38,7 +38,7 @@ import {
 import type { ABattlesNews } from '../world/the-news-the-world-keeps-of-each-battle-between-two-realms.ts';
 import type { Army, BotIntelHero, Character, GameState, Province } from '../../schemas/saved-game-state.ts';
 import type { TheInputAComputerRealmPlansFrom } from './the-input-a-computer-realm-plans-from-its-view-its-realm-its-heroes-and-its-door.ts';
-import { botRelationRawForTheInput, whetherTheProvinceIsItsOwnAsItsViewShows } from './intel.ts';
+import { botRelationRaw, whetherTheProvinceIsItsOwnAsItsViewShows } from './intel.ts';
 /** The world's provinces as they stand, where the code reads the list unguarded. */
 function theWorldsProvincesAsTheyStand(input: TheInputAComputerRealmPlansFrom) {
   // the saved game, for the reads still to fix: its own (B-17ch)
@@ -300,7 +300,7 @@ export function botWarBook(
   p._botWar = books;
   const b = books[j] ?? {};
   books[j] = b;
-  if (botRelationRawForTheInput(input, pi, j) === THE_STATES_TWO_REALMS_STAND_IN.atWar) {
+  if (botRelationRaw(input, pi, j) === THE_STATES_TWO_REALMS_STAND_IN.atWar) {
     b.since ??= input.turn || 0;
   } else if (b.since != null) {
     b.peaceAt = input.turn || 0;
@@ -374,7 +374,7 @@ export function botWarAssess(
   const turn = input.turn || 0,
     pls = theRealmsOf(input);
   const book = botWarBook(input, j),
-    rel = botRelationRawForTheInput(input, pi, j);
+    rel = botRelationRaw(input, pi, j);
   // 1 + 6: the two sides
   const theirs = botRivalPower(input, j);
   let mine = botOwnPower(input),
@@ -386,7 +386,7 @@ export function botWarAssess(
     if (!q || k === pi || k === j || (view ? view.realms[k]?.conceded : q.conceded) || q._eliminated) continue;
     // R-043 (B-17k2): only the bot's own relations count; the rival's alliances and wars with other realms are not
     // on its realm's Diplomacy card, so the rival is weighed by his own strength
-    const rpk = botRelationRawForTheInput(input, pi, k);
+    const rpk = botRelationRaw(input, pi, k);
     if (rpk === THE_STATES_TWO_REALMS_STAND_IN.allied) mine += BOT_WAR.allyWeight * botRivalPower(input, k);
     if (rpk === THE_STATES_TWO_REALMS_STAND_IN.atWar) {
       const pk = botRivalPower(input, k);
@@ -540,7 +540,7 @@ export function botPlanAssaults(
           if (
             e.player != null &&
             e.player !== pi &&
-            botRelationRawForTheInput(input, pi, e.player) === THE_STATES_TWO_REALMS_STAND_IN.atWar
+            botRelationRaw(input, pi, e.player) === THE_STATES_TWO_REALMS_STAND_IN.atWar
           )
             s += botForceStrength(theCompaniesOfAHostAsTheRealmSeesThem(input, pi, e));
         });
@@ -569,7 +569,7 @@ export function botPlanAssaults(
       // the neighbour's holder as the realm's map shows it: seen now, else as last seen (B-17cb, R-043)
       const holder = botTheHolderAsItsMapShows(input, N);
       if (holder == null || holder === pi) continue;
-      if (botRelationRawForTheInput(input, pi, holder) !== THE_STATES_TWO_REALMS_STAND_IN.atWar) continue;
+      if (botRelationRaw(input, pi, holder) !== THE_STATES_TWO_REALMS_STAND_IN.atWar) continue;
       const here = byTarget[N.id] ?? [];
       byTarget[N.id] = here;
       here.push({ c, dirIdx: i });

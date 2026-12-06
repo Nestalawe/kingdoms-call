@@ -322,9 +322,12 @@ describe("the bots' hero checks read the world as the last turn ended", () => {
     // after the last turn ended: the war with realm 1 over, a war with realm 2 (never met), as the turn begins
     b.G.relations = { '0-2': atWar };
     theBotsKeepTheRelationsAsTheTurnBegan({ G, diploDeclarations: {} });
-    expect(botRelationRaw(G, 0, 1), 'the met realm, as its card shows').toBe(atWar);
-    expect(botRelationRaw(G, 0, 2), 'the realm it never met, at war with it as the turn began').toBe(neutral);
-    expect(botRelationRaw(G, 0, 3), 'a realm with no entry').toBe(neutral);
+    expect(botRelationRaw(theInputAComputerRealmPlansFrom(G, 0), 0, 1), 'the met realm, as its card shows').toBe(atWar);
+    expect(
+      botRelationRaw(theInputAComputerRealmPlansFrom(G, 0), 0, 2),
+      'the realm it never met, at war with it as the turn began',
+    ).toBe(neutral);
+    expect(botRelationRaw(theInputAComputerRealmPlansFrom(G, 0), 0, 3), 'a realm with no entry').toBe(neutral);
     expect(botTheRelationsAsTheRealmKnowsThem(G, 0), 'the relations it knows, for the rules it asks').toEqual({});
   });
 
@@ -336,8 +339,8 @@ describe("the bots' hero checks read the world as the last turn ended", () => {
     const G = b.state();
     upgradeGameState(G);
     keepTheWorldTheComputerRealmsPlanFrom(G, playerView);
-    expect(botRelationRaw(G, 0, 1), 'the met realm').toBe(atWar);
-    expect(botRelationRaw(G, 0, 2), 'the realm it never met').toBe(neutral);
+    expect(botRelationRaw(theInputAComputerRealmPlansFrom(G, 0), 0, 1), 'the met realm').toBe(atWar);
+    expect(botRelationRaw(theInputAComputerRealmPlansFrom(G, 0), 0, 2), 'the realm it never met').toBe(neutral);
     expect(botTheRelationsAsTheRealmKnowsThem(G, 0)).toEqual({ '0-1': atWar });
   });
 

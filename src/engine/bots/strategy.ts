@@ -103,11 +103,7 @@ function theSkillsOfTheGrave(g: Grave): Grave['skills'] {
 import { theNameOfTheSpell } from './the-name-of-a-spell-by-its-slug.ts';
 import { theAlignmentARealmReadsAs } from '../rules-on-plain-values/the-alignment-a-realm-reads-as-its-own-or-the-one-a-realm-of-none-reads-as.ts';
 import type { TheInputAComputerRealmPlansFrom } from './the-input-a-computer-realm-plans-from-its-view-its-realm-its-heroes-and-its-door.ts';
-import {
-  botRelationRawForTheInput,
-  botTurnCacheForTheInput,
-  whetherTheProvinceIsItsOwnAsItsViewShows,
-} from './intel.ts';
+import { botTurnCacheForTheInput, whetherTheProvinceIsItsOwnAsItsViewShows } from './intel.ts';
 import { theMapsColumnsAndRows } from './intel.ts';
 /** The world's provinces as they stand, where the code reads the list unguarded. */
 function theWorldsProvincesAsTheyStand(input: TheInputAComputerRealmPlansFrom) {
@@ -163,8 +159,7 @@ export function botPassable(input: TheInputAComputerRealmPlansFrom, pi: number |
   if (k?.terrain == null || k.terrain === 'sea') return false;
   const holder = pi == null ? k.owner : botTheHolderWithItsOwnLandAsItsViewListsIt(input, pi, N.id, k.owner);
   return (
-    holder === pi ||
-    (holder != null && botRelationRawForTheInput(input, pi, holder) === THE_STATES_TWO_REALMS_STAND_IN.allied)
+    holder === pi || (holder != null && botRelationRaw(input, pi, holder) === THE_STATES_TWO_REALMS_STAND_IN.allied)
   );
 }
 export function botHomeId(input: TheInputAComputerRealmPlansFrom) {
@@ -655,7 +650,7 @@ export function botUnderAttack(input: TheInputAComputerRealmPlansFrom) {
       e.player != null &&
       e.player !== pi &&
       (asItsGuardReadsIt(e.armies) ?? []).length &&
-      botRelationRawForTheInput(input, pi, e.player) === THE_STATES_TWO_REALMS_STAND_IN.atWar
+      botRelationRaw(input, pi, e.player) === THE_STATES_TWO_REALMS_STAND_IN.atWar
     ))
       return false;
     if (!botSeesChar(input, pi, e)) return false;
@@ -1095,7 +1090,7 @@ export function botDefenceNeed(input: TheInputAComputerRealmPlansFrom, prov: Pro
       if (
         e.player != null &&
         e.player !== pi &&
-        botRelationRawForTheInput(input, pi, e.player) === THE_STATES_TWO_REALMS_STAND_IN.atWar
+        botRelationRaw(input, pi, e.player) === THE_STATES_TWO_REALMS_STAND_IN.atWar
       )
         s += botForceStrength(theCompaniesOfAHostAsTheRealmSeesThem(input, pi, e)); // as its report shows it (B-17bu)
     });
@@ -1128,7 +1123,7 @@ export function botEnemyChars(input: TheInputAComputerRealmPlansFrom, prov: Prov
     if (
       e.player != null &&
       e.player !== pi &&
-      botRelationRawForTheInput(input, pi, e.player) === THE_STATES_TWO_REALMS_STAND_IN.atWar
+      botRelationRaw(input, pi, e.player) === THE_STATES_TWO_REALMS_STAND_IN.atWar
     ) {
       // his host as the realm's report shows it (B-17bu)
       const itsCompanies = theCompaniesOfAHostAsTheRealmSeesThem(input, pi, e);
@@ -1252,7 +1247,7 @@ export function botEnemyHostsIn(input: TheInputAComputerRealmPlansFrom, X: Provi
           e.player != null &&
           e.player !== pi &&
           (asItsGuardReadsIt(e.armies) ?? []).length &&
-          botRelationRawForTheInput(input, pi, e.player) === THE_STATES_TWO_REALMS_STAND_IN.atWar,
+          botRelationRaw(input, pi, e.player) === THE_STATES_TWO_REALMS_STAND_IN.atWar,
       )
     : [];
 }
@@ -1263,11 +1258,7 @@ export function botInContact(input: TheInputAComputerRealmPlansFrom, c: Characte
   const P = theWorldsProvincesAsTheyStand(input)[c.location];
   if (!P) return false;
   if (P._battleUnresolved || botEnemyHostsIn(input, P).length) return true;
-  if (
-    P.owner != null &&
-    P.owner !== pi &&
-    botRelationRawForTheInput(input, pi, P.owner) === THE_STATES_TWO_REALMS_STAND_IN.atWar
-  )
+  if (P.owner != null && P.owner !== pi && botRelationRaw(input, pi, P.owner) === THE_STATES_TWO_REALMS_STAND_IN.atWar)
     return true;
   for (let i = 0; i < 6; i++) {
     const N = botNeighbourProv(input, P, i);
@@ -1419,7 +1410,7 @@ export function botAtWar(input: TheInputAComputerRealmPlansFrom) {
       j !== pi &&
       asItsGuardReadsIt(p) &&
       !(view?.me._encountered.includes(j) ? view.realms[j]?.eliminated : p._eliminated) && // a beaten realm, as its Diplomacy card says (R-043, B-17k1); not its king's life, unseen
-      botRelationRaw(G, pi, j) === THE_STATES_TWO_REALMS_STAND_IN.atWar,
+      botRelationRaw(input, pi, j) === THE_STATES_TWO_REALMS_STAND_IN.atWar,
   );
 }
 // the biggest army stack (unit count) any at-war enemy is currently leading. Used to decide when to
@@ -1435,7 +1426,7 @@ export function botMaxEnemyStack(input: TheInputAComputerRealmPlansFrom) {
       c.alive &&
       c.player != null &&
       c.player !== pi &&
-      botRelationRawForTheInput(input, pi, c.player) === THE_STATES_TWO_REALMS_STAND_IN.atWar &&
+      botRelationRaw(input, pi, c.player) === THE_STATES_TWO_REALMS_STAND_IN.atWar &&
       botSeesChar(input, pi, c)
     ) {
       const n = theCompaniesOfAHostAsTheRealmSeesThem(input, pi, c).length;
@@ -1463,7 +1454,7 @@ export function botNavalEnemyCoast(input: TheInputAComputerRealmPlansFrom, prov:
         K.terrain !== 'sea' &&
         ko != null &&
         ko !== pi &&
-        botRelationRawForTheInput(input, pi, ko) === THE_STATES_TWO_REALMS_STAND_IN.atWar
+        botRelationRaw(input, pi, ko) === THE_STATES_TWO_REALMS_STAND_IN.atWar
       )
         return true;
     }
@@ -1620,7 +1611,7 @@ export function botNearbyThreat(input: TheInputAComputerRealmPlansFrom, c: Chara
       e.player != null &&
       e.player !== pi &&
       (asItsGuardReadsIt(e.armies) ?? []).length &&
-      botRelationRawForTheInput(input, pi, e.player) !== THE_STATES_TWO_REALMS_STAND_IN.allied &&
+      botRelationRaw(input, pi, e.player) !== THE_STATES_TWO_REALMS_STAND_IN.allied &&
       botSeesChar(input, pi, e) &&
       (() => {
         const X = theWorldsProvincesAsTheyStand(input)[e.location];
@@ -1714,10 +1705,7 @@ export function botIsEdge(input: TheInputAComputerRealmPlansFrom, prov: Province
     if (onTheMap.terrain === 'sea') continue;
     // its own land as its view lists it, any other holder as its map shows it, as botPassable reads it (B-17co)
     const holder = botTheHolderWithItsOwnLandAsItsViewListsIt(input, pi, N.id, onTheMap.owner);
-    if (
-      holder == null ||
-      (holder !== pi && botRelationRawForTheInput(input, pi, holder) === THE_STATES_TWO_REALMS_STAND_IN.atWar)
-    )
+    if (holder == null || (holder !== pi && botRelationRaw(input, pi, holder) === THE_STATES_TWO_REALMS_STAND_IN.atWar))
       return true;
   }
   return false;
@@ -1739,10 +1727,7 @@ export function botFrontierTarget(input: TheInputAComputerRealmPlansFrom, P: Pro
       if (!K || botMapAsKnown(input, pi)[K.id]?.terrain === 'sea') continue;
       const ko = botBelievedOwner(input, K);
       if (ko === undefined) continue;
-      if (
-        ko == null ||
-        (ko !== pi && botRelationRawForTheInput(input, pi, ko) === THE_STATES_TWO_REALMS_STAND_IN.atWar)
-      ) {
+      if (ko == null || (ko !== pi && botRelationRaw(input, pi, ko) === THE_STATES_TWO_REALMS_STAND_IN.atWar)) {
         const b = botBelief(input, pi, K);
         n +=
           theReach.theWorthOfAnOpenNeighbourOfAFrontierSearchBeforeItsTaxAdds +

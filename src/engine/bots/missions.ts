@@ -114,11 +114,7 @@ import {
   THE_ORDERS_A_HERO_GIVES_IN_A_SEASON,
   THE_PHASES_OF_A_SEASON,
 } from '../rules-on-plain-values/the-orders-a-hero-gives-in-a-season-and-the-hit-points-he-has-when-his-maximum-is-not-written.ts';
-import {
-  botRelationRawForTheInput,
-  botTurnCacheForTheInput,
-  whetherTheProvinceIsItsOwnAsItsViewShows,
-} from './intel.ts';
+import { botRelationRaw, botTurnCacheForTheInput, whetherTheProvinceIsItsOwnAsItsViewShows } from './intel.ts';
 import { botAtWar, botHasMetPlayers } from './strategy.ts';
 import { aPaddingOrderForTheInput } from './the-bots-record-of-their-choices-per-realm-per-turn-kept-outside-the-save.ts';
 import { theMapsColumnsAndRows } from './intel.ts';
@@ -383,8 +379,7 @@ export function botInfiltrateTarget(
     const b = botBelief(input, pi, X);
     if (!b) continue;
     if (b.owner === pi) continue;
-    const enemyLand =
-      b.owner != null && botRelationRawForTheInput(input, pi, b.owner) === THE_STATES_TWO_REALMS_STAND_IN.atWar;
+    const enemyLand = b.owner != null && botRelationRaw(input, pi, b.owner) === THE_STATES_TWO_REALMS_STAND_IN.atWar;
     if (b.owner != null && !enemyLand) continue; // never an ally's or a at-peace crown's land
     if (school === 'necromancy' && !gravesKnown(X)) continue; // no dead here that this realm knows of
     if (!botProvUndefended(input, X)) continue;
@@ -394,12 +389,7 @@ export function botInfiltrateTarget(
     for (let i = 0; i < 6; i++) {
       const N = botNeighbourProv(input, X, i);
       const no = botBelievedOwner(input, N);
-      if (
-        N &&
-        no != null &&
-        no !== pi &&
-        botRelationRawForTheInput(input, pi, no) === THE_STATES_TWO_REALMS_STAND_IN.atWar
-      )
+      if (N && no != null && no !== pi && botRelationRaw(input, pi, no) === THE_STATES_TWO_REALMS_STAND_IN.atWar)
         depth++;
     }
     const sc =
@@ -976,7 +966,7 @@ export function botAllyNear(input: TheInputAComputerRealmPlansFrom, X: Province 
       e.player !== pi &&
       theCompaniesOfAHostAsTheRealmSeesThem(input, pi, e).length >=
         theAlliesAndLairs.theUnitsAnAlliedHostMustLeadToCountAsAnAlliedFront &&
-      botRelationRawForTheInput(input, pi, e.player) === THE_STATES_TWO_REALMS_STAND_IN.allied &&
+      botRelationRaw(input, pi, e.player) === THE_STATES_TWO_REALMS_STAND_IN.allied &&
       botSeesChar(input, pi, e)
     ))
       return false;
@@ -1007,7 +997,7 @@ export function botRememberedHostAt(input: TheInputAComputerRealmPlansFrom, prov
     if (
       r.provId !== provId ||
       turn - r.turn > theAlliesAndLairs.theTurnsAnEarlierHostStillCountsAgainstATarget ||
-      botRelationRawForTheInput(input, pi, r.player) !== THE_STATES_TWO_REALMS_STAND_IN.atWar
+      botRelationRaw(input, pi, r.player) !== THE_STATES_TWO_REALMS_STAND_IN.atWar
     )
       return;
     if (onlyOf != null && r.player !== onlyOf) return;
@@ -1051,8 +1041,7 @@ export function botLairCandidates(input: TheInputAComputerRealmPlansFrom, c: Cha
   theProvincesOf(input).forEach((X) => {
     if (!X || X.terrain === 'sea' || !botKnows(input, X.id)) return;
     const bo = botBelievedOwner(input, X);
-    if (bo != null && bo !== pi && botRelationRawForTheInput(input, pi, bo) !== THE_STATES_TWO_REALMS_STAND_IN.allied)
-      return;
+    if (bo != null && bo !== pi && botRelationRaw(input, pi, bo) !== THE_STATES_TWO_REALMS_STAND_IN.allied) return;
     // the land type stays on the saved game (P1-23i); the lairs its map shows, found or revealed by its exploring, as
     // its view lists them (B-17cd)
     botKnownFeaturesAndTheirPlaces(input, pi, X).forEach(({ f, li }) => {
@@ -1560,7 +1549,7 @@ export function botSeaStrike(
         if (sc == null) return;
       } else {
         if (botFleetOnly(c.armies)) return; // 2026-09-28: bare hulls cannot land — they claim and clear water
-        if (bo != null && botRelationRawForTheInput(input, pi, bo) !== THE_STATES_TWO_REALMS_STAND_IN.atWar) return;
+        if (bo != null && botRelationRaw(input, pi, bo) !== THE_STATES_TWO_REALMS_STAND_IN.atWar) return;
         // the coast's defenders, seen and remembered, as the report showed them (B-17bu, B-17bv); its wealth as the
         // realm's picture of it holds it, seen now or as last seen (B-17cb)
         const ec = botEnemyChars(input, N);
@@ -1605,8 +1594,7 @@ export function botSeaStrike(
           const holder = onTheMap.owner;
           if (
             holder === pi ||
-            (holder != null &&
-              botRelationRawForTheInput(input, pi, holder) === THE_STATES_TWO_REALMS_STAND_IN.allied) ||
+            (holder != null && botRelationRaw(input, pi, holder) === THE_STATES_TWO_REALMS_STAND_IN.allied) ||
             (holder === null && !botTheSeaShowsBeastsOnItsMap(input, N))
           )
             next.push(N);
@@ -1677,7 +1665,7 @@ export function botAirStrike(
   const top: { best: AnAirTarget | null } = { best: null };
   const winnable = (N: Province, terrain: string) => {
     const bo = theMap[N.id]?.owner;
-    if (bo === pi || (bo != null && botRelationRawForTheInput(input, pi, bo) !== THE_STATES_TWO_REALMS_STAND_IN.atWar))
+    if (bo === pi || (bo != null && botRelationRaw(input, pi, bo) !== THE_STATES_TWO_REALMS_STAND_IN.atWar))
       return null;
     // the target's defenders, seen and remembered, as the report showed them (B-17bu, B-17bv)
     const ec = botEnemyChars(input, N);
@@ -1721,9 +1709,9 @@ export function botAirStrike(
     return onTheMap.terrain === 'sea'
       ? holder == null
         ? !botTheSeaShowsBeastsOnItsMap(input, N) // an unheld sea by the beasts its map shows (R-210)
-        : holder === pi || botRelationRawForTheInput(input, pi, holder) === THE_STATES_TWO_REALMS_STAND_IN.allied
+        : holder === pi || botRelationRaw(input, pi, holder) === THE_STATES_TWO_REALMS_STAND_IN.allied
       : holder === pi ||
-          (holder != null && botRelationRawForTheInput(input, pi, holder) === THE_STATES_TWO_REALMS_STAND_IN.allied);
+          (holder != null && botRelationRaw(input, pi, holder) === THE_STATES_TWO_REALMS_STAND_IN.allied);
   };
   while (q.length && depth < maxHops) {
     const next: Province[] = [];
@@ -1805,7 +1793,7 @@ export function botMasteryPre(
           shown?.terrain === 'sea' &&
           holder != null &&
           holder !== pi &&
-          botRelationRawForTheInput(input, pi, holder) === THE_STATES_TWO_REALMS_STAND_IN.atWar
+          botRelationRaw(input, pi, holder) === THE_STATES_TWO_REALMS_STAND_IN.atWar
         );
       })
       .sort((a, b) => botTheWealthItKnowsOf(input, b) - botTheWealthItKnowsOf(input, a))[0]; // as last seen (B-17cb)
@@ -1821,7 +1809,7 @@ export function botMasteryPre(
           e.player != null &&
           e.player !== pi &&
           !theUnitsWithGapsOf(e).length &&
-          botRelationRawForTheInput(input, pi, e.player) === THE_STATES_TWO_REALMS_STAND_IN.atWar &&
+          botRelationRaw(input, pi, e.player) === THE_STATES_TWO_REALMS_STAND_IN.atWar &&
           (!e.isKing || c.isKing),
       )
       .sort((a, b) => (b.isKing ? 1 : 0) - (a.isKing ? 1 : 0))[0];
@@ -1917,7 +1905,7 @@ export function botDuelStance(
       aGeneralAsTheRealmKnowsHim &&
       hisRealm != null &&
       hisRealm !== pi &&
-      botRelationRawForTheInput(input, pi, hisRealm) === THE_STATES_TWO_REALMS_STAND_IN.atWar
+      botRelationRaw(input, pi, hisRealm) === THE_STATES_TWO_REALMS_STAND_IN.atWar
     ))
       continue;
     const loc = seen

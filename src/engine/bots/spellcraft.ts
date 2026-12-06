@@ -65,7 +65,7 @@ import {
   THE_ORDERS_A_HERO_GIVES_IN_A_SEASON,
   THE_PHASES_OF_A_SEASON,
 } from '../rules-on-plain-values/the-orders-a-hero-gives-in-a-season-and-the-hit-points-he-has-when-his-maximum-is-not-written.ts';
-import { botRelationRawForTheInput, botTurnCacheForTheInput } from './intel.ts';
+import { botRelationRaw, botTurnCacheForTheInput } from './intel.ts';
 import { botHasMetPlayers } from './strategy.ts';
 import {
   aCopyOfAnOrderKeepingItsPaddingKindForTheInput,
@@ -213,7 +213,7 @@ export function botCastPlan(
     return true;
   };
   const enemyRel = (j: number | null | undefined) =>
-    j != null && j !== pi && botRelationRawForTheInput(input, pi, j) === THE_STATES_TWO_REALMS_STAND_IN.atWar;
+    j != null && j !== pi && botRelationRaw(input, pi, j) === THE_STATES_TWO_REALMS_STAND_IN.atWar;
   // targets are drawn from what this realm can see. charsIn goes through botVisibleCharsIn (so a
   // cloaked or unspotted hero is not picked as a target at all, rather than being targeted and
   // fizzling), and a neighbouring province is only a spell target if the realm has at least scouted
@@ -464,7 +464,7 @@ export function botRaidTarget(
     if (
       b?.owner == null ||
       b.owner === pi ||
-      botRelationRawForTheInput(input, pi, b.owner) !== THE_STATES_TWO_REALMS_STAND_IN.atWar
+      botRelationRaw(input, pi, b.owner) !== THE_STATES_TWO_REALMS_STAND_IN.atWar
     )
       return;
     const chars = botVisibleCharsIn(input, pi, P).filter((x) => x.player === b.owner);
@@ -587,7 +587,7 @@ export function botHuntTarget(
     if (!(
       hisRealm != null &&
       hisRealm !== pi &&
-      botRelationRawForTheInput(input, pi, hisRealm) === THE_STATES_TWO_REALMS_STAND_IN.atWar
+      botRelationRaw(input, pi, hisRealm) === THE_STATES_TWO_REALMS_STAND_IN.atWar
     ))
       return;
     if (mem?.provId === from.id) return; // the note's hero led no host (an armed one is a general's note)
@@ -1247,8 +1247,7 @@ export function botSpyTarget(
   theProvincesOf(input).forEach((X) => {
     if (!X || X.terrain === 'sea' || !botKnows(input, X.id)) return;
     const bo = botBelievedOwner(input, X);
-    if (bo == null || bo === pi || botRelationRawForTheInput(input, pi, bo) === THE_STATES_TWO_REALMS_STAND_IN.allied)
-      return;
+    if (bo == null || bo === pi || botRelationRaw(input, pi, bo) === THE_STATES_TWO_REALMS_STAND_IN.allied) return;
     const d = X.id === from.id ? 0 : botPathLenAny(input, from, X.id, maxD);
     if (d == null) return;
     const b = botBelief(input, pi, X);
@@ -1262,7 +1261,7 @@ export function botSpyTarget(
       const I = botEnemyIntel(input);
       Object.values(I.generals).forEach((r) => {
         if (
-          botRelationRawForTheInput(input, pi, r.player) !== THE_STATES_TWO_REALMS_STAND_IN.atWar ||
+          botRelationRaw(input, pi, r.player) !== THE_STATES_TWO_REALMS_STAND_IN.atWar ||
           (input.turn || 0) - r.turn > theSpyTargets.theTurnsAnEnemyGeneralsPlacingCountsForASpy
         )
           return;
@@ -1288,7 +1287,7 @@ export function botSpyTarget(
     const sc =
       (Number(b?.tax) || 0) +
       (home ? theSpyTargets.whatARivalsHomeProvinceAddsToItsWorthForASpy : 0) +
-      (botRelationRawForTheInput(input, pi, bo) === THE_STATES_TWO_REALMS_STAND_IN.atWar
+      (botRelationRaw(input, pi, bo) === THE_STATES_TWO_REALMS_STAND_IN.atWar
         ? theSpyTargets.whatAProvinceOfAnEnemyAtWarAddsToItsWorthForASpy
         : 0) +
       staleness * theSpyTargets.whatEachTurnSinceASpyLastCalledAddsToAProvincesWorth -

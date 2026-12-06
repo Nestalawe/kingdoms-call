@@ -125,7 +125,7 @@ import {
   aCopyOfAnOrderKeepingItsPaddingKindForTheInput,
   aPaddingOrderForTheInput,
 } from './the-bots-record-of-their-choices-per-realm-per-turn-kept-outside-the-save.ts';
-import { botRelationRawForTheInput, whetherTheProvinceIsItsOwnAsItsViewShows } from './intel.ts';
+import { botRelationRaw, whetherTheProvinceIsItsOwnAsItsViewShows } from './intel.ts';
 import { botAtWar } from './strategy.ts';
 /** The world's provinces as they stand, where the code reads the list unguarded. */
 function theWorldsProvincesAsTheyStand(input: TheInputAComputerRealmPlansFrom) {
@@ -812,7 +812,7 @@ export function runBotMovement(
                 const inEnemy =
                   destHolder != null &&
                   destHolder !== pi &&
-                  botRelationRawForTheInput(input, pi, destHolder) === THE_STATES_TWO_REALMS_STAND_IN.atWar;
+                  botRelationRaw(input, pi, destHolder) === THE_STATES_TWO_REALMS_STAND_IN.atWar;
                 const cloak =
                   inEnemy &&
                   (Number(theSkillsOf(c).illusory) || 0) >= 1 &&
@@ -845,8 +845,7 @@ export function runBotMovement(
               const mine = new Set((input.realm()?.discoveries ?? []).map((d) => d.id));
               let bestK: { hid: number; d: number; name: string } | null = null;
               for (const [j, pl] of theRealmsOf(input).entries()) {
-                if (!pl || j === pi || botRelationRawForTheInput(input, pi, j) !== THE_STATES_TWO_REALMS_STAND_IN.atWar)
-                  continue;
+                if (!pl || j === pi || botRelationRaw(input, pi, j) !== THE_STATES_TWO_REALMS_STAND_IN.atWar) continue;
                 const theirsAsKnown = aRealmAsTheViewerKnowsItsDiscoveries(G, j, pi);
                 if (theirsAsKnown && !(theirsAsKnown.discoveries ?? []).some((d) => d != null && !mine.has(d.id)))
                   continue;
@@ -908,7 +907,7 @@ export function runBotMovement(
               e.player !== pi &&
               !e.isKing &&
               !theUnitsWithGapsOf(e).length &&
-              botRelationRawForTheInput(input, pi, e.player) === THE_STATES_TWO_REALMS_STAND_IN.atWar,
+              botRelationRaw(input, pi, e.player) === THE_STATES_TWO_REALMS_STAND_IN.atWar,
           );
           if (sneak) {
             const f = hooks.duelSim(

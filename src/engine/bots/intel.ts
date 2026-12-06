@@ -1833,18 +1833,21 @@ export function botTheWorldWithTheRelationsTheRealmKnows(
   }
   return { ...G, relations };
 }
-// Takes the saved game while botAtWar hands it its own (B-17cg).
+// How realm `a` stands with realm `b`, as `a` knows it, asked through a computer realm's input (`a` is its seat at every
+// caller but a test's).
 export function botRelationRaw(
-  G: Pick<GameState, 'relations'> & { readonly turn?: number | undefined },
+  input: TheInputAComputerRealmPlansFrom,
   a: number | null | undefined,
   b: number | null | undefined,
 ) {
+  // the saved game, for the reads still to fix: the relations as they stand and as the turn began, kept by it (B-17ck)
+  const G = input.theSavedGameForTheReadsStillToFix;
   if (a == null || b == null || a === b) return THE_STATES_TWO_REALMS_STAND_IN.neutral;
   const now = theStateThePairsEntryHolds(asItsGuardReadsIt(G.relations), a, b);
   const kept = theRelationsAsTheTurnBegan.get(G);
   const keptThisTurn = kept?.turn === G.turn ? kept : null;
   if (keptThisTurn && itsOwnWarOfTheTurnIsInForce(keptThisTurn, a, b)) return now;
-  const view = theViewAComputerRealmPlansFrom(G, a);
+  const view = a === input.seat ? input.view() : theViewAComputerRealmPlansFrom(G, a);
   // one it never met, before the turn's relations are kept too: its report shows no card for it, so the pair reads as a
   // card leaves it, neutral (B-17bv, R-043)
   if (view && !view.me._encountered.includes(b)) return THE_STATES_TWO_REALMS_STAND_IN.neutral;
@@ -1886,16 +1889,6 @@ export function botAlignFriendlyAsItsCardShows(input: TheInputAComputerRealmPlan
 
 // Each hands the input's saved game to a helper that still takes it (B-17cg), or while the kept world is keyed by the
 // saved game (B-17ck).
-/** botRelationRaw, for a function that takes a computer realm's input. */
-export function botRelationRawForTheInput(
-  input: TheInputAComputerRealmPlansFrom,
-  a: number | null | undefined,
-  b: number | null | undefined,
-) {
-  // the saved game, for the reads still to fix: its own (B-17cg)
-  const G = input.theSavedGameForTheReadsStillToFix;
-  return botRelationRaw(G, a, b);
-}
 /** botTurnCache, for a function that takes a computer realm's input. */
 export function botTurnCacheForTheInput(input: TheInputAComputerRealmPlansFrom): TheBotsTurnCache {
   // the saved game, for the reads still to fix: its own (B-17cg)

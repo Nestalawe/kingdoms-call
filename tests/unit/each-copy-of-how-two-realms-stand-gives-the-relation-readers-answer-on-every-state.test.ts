@@ -21,6 +21,7 @@ import {
 import { areAllied, areEnemies, relationBetween } from '../../src/engine/realms/relations-and-captures.ts';
 import { relOfReport } from '../../src/engine/heroes/fame-and-consecration.ts';
 import { botRelationRaw } from '../../src/engine/bots/intel.ts';
+import { theInputAComputerRealmPlansFrom } from '../../src/engine/bots/the-input-a-computer-realm-plans-from-its-view-its-realm-its-heroes-and-its-door.ts';
 import { alliedBloc } from '../../src/engine/titles/reckoning.ts';
 
 type TheRelations = Record<string, string> | undefined;
@@ -78,9 +79,10 @@ describe('each copy gives the reader’s answer, and Neutral for a realm with it
   });
 
   test.for(everyCase)('botRelationRaw (the bots’): $name, realms $a and $b', ({ relations, a, b }) => {
-    expect(botRelationRaw({ relations } as never, a, b), `botRelationRaw(${String(a)}, ${String(b)})`).toBe(
-      asACopyAnswers(theReadersAnswer(relations, a, b)),
-    );
+    expect(
+      botRelationRaw(theInputAComputerRealmPlansFrom({ relations } as never, 0), a, b),
+      `botRelationRaw(${String(a)}, ${String(b)})`,
+    ).toBe(asACopyAnswers(theReadersAnswer(relations, a, b)));
   });
 
   // The reads inside diplomacy's resolution and war without warning: a pair of two realms, never a realm missing, and

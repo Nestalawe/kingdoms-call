@@ -1465,7 +1465,7 @@ describe('The intel and the setup on what no matrix game hands them', () => {
       fn('botMarginFor')(theInputOf(G, 0), { isKing: true }, { kingAttackMargin: 2, heroAttackMargin: 1 }),
       fn('botAlignOf')(theInputOf(G, 0), 0),
       fn('botConceded')(G, 0),
-      fn('botRelationRaw')(G, 0, 1),
+      fn('botRelationRaw')(theInputOf(G, 0), 0, 1),
       fn('botNoteLand')(theInputOf(G, 0)),
     ]).toEqual([[], [], null, {}, 0, 0, 0, 1, 1, 0, 2, 'Neutral', false, 'neutral', undefined]);
     // a hero of none, a fallen one, and one standing where the world lists no province (the sight's read throws: the
@@ -1525,7 +1525,7 @@ describe('The intel and the setup on what no matrix game hands them', () => {
     relations['0-1'] = war;
     relations['1-2'] = war;
     diplomacy(tc); // the same turn's state seen again: the first keep stands
-    const relation = fn('botRelationRaw');
+    const relation = (g: Raw, a: number, b: number) => fn('botRelationRaw')(theInputOf(g, a), a, b);
     expect([
       relation(G, 0, 1),
       relation(G, 2, 1),
