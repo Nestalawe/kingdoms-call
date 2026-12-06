@@ -98,8 +98,6 @@ const thePractice = THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.strategyPractice;
 // Its types (plan P1-10b43): each parameter typed as wide as the body's guards, so each guard stays.
 /** A phase's order as the passes read a plan: an order, or a gap the plan holds. */
 type AnOrderAsThePassesReadIt = PhaseOrder | null | undefined;
-/** The turn's orders as the passes read and write them, by hero (G.turnOrders). */
-type TheTurnsOrdersAsThePassesHoldThem = Partial<Record<string, AnOrderAsThePassesReadIt[]>>;
 /** The choices a cast plan takes: how many casts, a host about to fight, a siege's province, a host drawing near. */
 interface TheCastPlansChoices {
   readonly max?: number | undefined;
@@ -123,12 +121,6 @@ interface AQuarry {
   readonly sc: number;
   forecast?: ADuelsForecast;
   bet?: number;
-}
-/** The turn's orders, read where the code read `G.turnOrders` (the passes write them through this type). */
-function theTurnsOrders(input: TheInputAComputerRealmPlansFrom): TheTurnsOrdersAsThePassesHoldThem {
-  // the saved game, for the reads still to fix: its own (B-17ci)
-  const G = input.theSavedGameForTheReadsStillToFix;
-  return G.turnOrders;
 }
 /** The world's characters, where the code tests the list for a gap. */
 function theCharactersOf(input: TheInputAComputerRealmPlansFrom): readonly (Character | null | undefined)[] {
@@ -398,7 +390,7 @@ export function botCastPlan(
 // The enemy province a character's written plan attacks this turn (first Move tagged Attack / Assault /
 // Lightning strike), or null. Used to aim siege magic (idea 4).
 export function botPlannedAttackTarget(input: TheInputAComputerRealmPlansFrom, l: Character) {
-  const lo = theTurnsOrders(input)[l.id] ?? [];
+  const lo = input.door.theOrdersOf(l.id) ?? [];
   let cur = theWorldsProvincesAsTheyStand(input)[l.location];
   if (!cur) return null;
   for (const o of lo) {
@@ -677,7 +669,7 @@ export function botCrossTrainSkill(input: TheInputAComputerRealmPlansFrom, c: Ch
       x.location === c.location &&
       x.id !== c.id &&
       (() => {
-        const o = theTurnsOrders(input)[x.id];
+        const o = input.door.theOrdersOf(x.id);
         return !o || o.every((y) => y == null || theOrdersThatLeaveABotHeroFreeToCrossTrain.includes(y.action));
       })(),
   );
@@ -1044,8 +1036,8 @@ export function runBotActions(theInputs: TheInputsOfTheComputerRealmsBySeat) {
     THE_HERO_ORDERS.recruit.key,
     THE_HERO_ORDERS.leave_army.key,
   ]);
-  const isFillable = (c: Character) => {
-    const o = theTurnsOrders(theFirstInput)[c.id];
+  const isFillable = (input: TheInputAComputerRealmPlansFrom, c: Character) => {
+    const o = input.door.theOrdersOf(c.id);
     return (
       !o ||
       o.every((x) => x == null || x.action === THE_HERO_ORDERS.defend.key || MUSTER.has(x.action) || botIsTeach(x))
@@ -1053,8 +1045,8 @@ export function runBotActions(theInputs: TheInputsOfTheComputerRealmsBySeat) {
   }; // teaching phases kept (overlay only fills null / Hold)
   // Overlay a 5-phase plan onto the free (null / Hold) phases, in order, keeping muster orders in
   // place.
-  const overlay = (cid: number, plan: readonly PhaseOrder[]) => {
-    const o = theTurnsOrders(theFirstInput)[cid] ?? [null, null, null, null, null];
+  const overlay = (input: TheInputAComputerRealmPlansFrom, cid: number, plan: readonly PhaseOrder[]) => {
+    const o = input.door.theOrdersOf(cid) ?? [null, null, null, null, null];
     let k = 0;
     for (let p = 0; p < THE_ORDERS_A_HERO_GIVES_IN_A_SEASON && k < plan.length; p++) {
       const held = o[p];
@@ -1062,10 +1054,11 @@ export function runBotActions(theInputs: TheInputsOfTheComputerRealmsBySeat) {
         o[p] = aCopyOfAnOrderKeepingItsPaddingKind(G, theOrderOfThePlan(plan, k++));
       }
     }
-    theTurnsOrders(theFirstInput)[cid] = o;
+    input.door.writeTheOrdersOf(cid, o);
   };
-  const fill = (cid: number, order: PhaseOrder) => {
+  const fill = (input: TheInputAComputerRealmPlansFrom, cid: number, order: PhaseOrder) => {
     overlay(
+      input,
       cid,
       THE_PHASES_OF_A_SEASON.map(() => aCopyOfAnOrderKeepingItsPaddingKind(G, order)),
     );
@@ -1077,12 +1070,12 @@ export function runBotActions(theInputs: TheInputsOfTheComputerRealmsBySeat) {
     const view = theViewOfARealmForTheInput(input, pi);
     input
       .heroes()
-      .filter((c): c is Character => c.alive && c.player === pi && !c._isHeir && isFillable(c))
+      .filter((c): c is Character => c.alive && c.player === pi && !c._isHeir && isFillable(input, c))
       .forEach((c) => {
         const maxHp = c.maxHp,
           hp = asItsGuardReadsIt(c.hp) ?? maxHp;
         if (hp < maxHp * theFreePhases.theShareOfHisHitPointsBelowWhichAHeroRestsInHisFreePhases) {
-          fill(c.id, { action: 'rest', target: '', extra: '', desc: 'Rest & heal' });
+          fill(input, c.id, { action: 'rest', target: '', extra: '', desc: 'Rest & heal' });
           return;
         }
         // a commander of a host (enough land/air units) always drills it: Practice Tactical raises the
@@ -1161,6 +1154,7 @@ export function runBotActions(theInputs: TheInputsOfTheComputerRealmsBySeat) {
         if (castOrder && OFFENSIVE_CAST.has(castOrder.target)) {
           const tail = practiceTail();
           overlay(
+            input,
             c.id,
             [
               ..._castPlan,
@@ -1174,7 +1168,12 @@ export function runBotActions(theInputs: TheInputsOfTheComputerRealmsBySeat) {
         }
         // the commander of a HOST (enough land/air units) drills it every spare phase.
         if (_landUnits >= theFreePhases.theLandUnitsFromWhichACommanderAlwaysDrillsTheHost) {
-          fill(c.id, { action: 'practice', target: 'tactical', extra: '', desc: 'Practice Tactical (drill the host)' });
+          fill(input, c.id, {
+            action: 'practice',
+            target: 'tactical',
+            extra: '',
+            desc: 'Practice Tactical (drill the host)',
+          });
           return;
         }
         // raid a beatable lair standing here (hoard + permanent strength) before low-value
@@ -1183,7 +1182,7 @@ export function runBotActions(theInputs: TheInputsOfTheComputerRealmsBySeat) {
         const li = botBeatableLair(input, c);
         if (li >= 0) {
           const tail = practiceTail();
-          overlay(c.id, [
+          overlay(input, c.id, [
             { action: 'search', target: String(li), extra: '', desc: 'Search Lair', prov: c.location },
             aCopyOfAnOrderKeepingItsPaddingKindForTheInput(input, tail),
             aCopyOfAnOrderKeepingItsPaddingKindForTheInput(input, tail),
@@ -1195,6 +1194,7 @@ export function runBotActions(theInputs: TheInputsOfTheComputerRealmsBySeat) {
         if (castOrder) {
           const tail = practiceTail();
           overlay(
+            input,
             c.id,
             [
               ..._castPlan,
@@ -1207,7 +1207,7 @@ export function runBotActions(theInputs: TheInputsOfTheComputerRealmsBySeat) {
           return;
         }
         if (_exploreHere) {
-          fill(c.id, _exploreHere);
+          fill(input, c.id, _exploreHere);
           return;
         }
         const skill =
@@ -1217,13 +1217,13 @@ export function runBotActions(theInputs: TheInputsOfTheComputerRealmsBySeat) {
           (botTitleFocusSkill(c, botTargetTitles(input)) ?? '') ||
           botPracticeSkill(c);
         if (skill) {
-          fill(c.id, botSageOrResearch(skill));
+          fill(input, c.id, botSageOrResearch(skill));
           return;
         }
         const prov = theWorldsProvincesAsTheyStand(input)[c.location];
         const mapped = prov?.exploredBy ? Number(prov.exploredBy[pi]) || 0 : 0;
         if (prov && mapped < 100) {
-          fill(c.id, { action: 'explore', target: '', extra: '', desc: 'Explore' });
+          fill(input, c.id, { action: 'explore', target: '', extra: '', desc: 'Explore' });
           return;
         }
         // else: nothing worthwhile — leave the character to the default-to-Defend pass.

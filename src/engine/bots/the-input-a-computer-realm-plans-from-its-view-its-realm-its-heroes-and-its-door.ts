@@ -58,7 +58,9 @@ export interface TheInputAComputerRealmPlansFrom {
  *  research choice, for a computer realm's pick (R-240), make one (B-17ck makes that a check). */
 export function theInputAComputerRealmPlansFrom(G: GameState, seat: number): TheInputAComputerRealmPlansFrom {
   const isItsOwnLivingHero = (heroId: number) =>
-    (asItsGuardReadsIt(G.characters) ?? []).some((c) => c.id === heroId && c.alive && c.player === seat);
+    (asItsGuardReadsIt(G.characters) ?? []).some(
+      (c) => asItsGuardReadsIt(c) && c.id === heroId && c.alive && c.player === seat,
+    );
   /** The turn's orders as they stand when asked, by hero. */
   const theTurnsOrders = (): Partial<Record<string, APhaseOfAPlan[]>> => G.turnOrders;
   return {

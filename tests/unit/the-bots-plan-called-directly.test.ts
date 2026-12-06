@@ -3072,6 +3072,7 @@ describe('The spellcraft on what no matrix game hands it (P1-10b43)', () => {
             theInputOf(
               aWorld({
                 world: { provinces: [P0, P1] },
+                characters: [{ id: 1, player: 0, alive: true, location: 0 }],
                 turnOrders: {
                   1: [
                     null,
