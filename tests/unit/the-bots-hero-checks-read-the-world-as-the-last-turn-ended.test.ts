@@ -40,7 +40,7 @@ import { upgradeGameState } from '../../src/engine/saves/upgrade-a-saved-game-an
 import { THE_STATES_TWO_REALMS_STAND_IN } from '../../src/content/the-relations-between-two-realms-the-three-states-a-pair-stands-in-and-the-treat-declaration.ts';
 import { THE_TREAT_DECLARATION } from '../../src/content/the-relations-between-two-realms-the-three-states-a-pair-stands-in-and-the-treat-declaration.ts';
 import { THE_DIPLOMACY_LADDER } from '../../src/content/the-diplomacy-ladder-a-mutual-treats-step-a-wars-step-the-overtures-kind-and-the-small-games-alliance-limit.ts';
-import { botAssumedChar, botHireBias } from '../../src/engine/bots/strategy.ts';
+import { botAssumedChar, botHireBias, botHireOrder } from '../../src/engine/bots/strategy.ts';
 import { ALL_MAGIC_ITEMS_P } from '../../src/content/kingdoms-call-data.ts';
 import { botDuelStance, botSignaturePre } from '../../src/engine/bots/missions.ts';
 import { botWarAssess } from '../../src/engine/bots/war.ts';
@@ -725,5 +725,36 @@ describe("the bots' hero checks read the world as the last turn ended", () => {
     expect(botTargetDefence(theInputAComputerRealmPlansFrom(G, 0), theTarget), 'a holder changed since').toBe(
       asTheTurnBegan,
     );
+  });
+  test("a hire reads the wanderer and his wage as the realm's Hire list shows them (R-043)", () => {
+    const { b, me } = stage();
+    me['alignment'] = 'Divine';
+    const hero = b.hero({ player: 0, at: b.X });
+    const wanderer = b.hero({ player: 0, at: b.X });
+    wanderer.player = null;
+    wanderer['alignment'] = 'Neutral';
+    const G = b.state();
+    upgradeGameState(G);
+    keepTheWorldTheComputerRealmsPlanFrom(G, playerView);
+    // since the last turn ended, the wanderer has turned to a creed that won't serve a Divine realm; its Hire list, as
+    // the last turn ended, still offers him
+    Reflect.set(
+      b.must(
+        G.characters.find((c) => c.id === wanderer.id),
+        'the wanderer',
+      ),
+      'alignment',
+      'Undead',
+    );
+    const ledger = { budget: 50, upkeep: 0 } as unknown as Parameters<typeof botHireOrder>[2];
+    const order = botHireOrder(
+      theInputAComputerRealmPlansFrom(G, 0),
+      b.must(
+        G.characters.find((c) => c.id === hero.id),
+        'the hero',
+      ),
+      ledger,
+    );
+    expect(order?.target, 'the wanderer its Hire list offers').toBe(String(wanderer.id));
   });
 });

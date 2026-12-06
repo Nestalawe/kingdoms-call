@@ -999,18 +999,31 @@ export function botHireOrder(input: TheInputAComputerRealmPlansFrom, c: Characte
   // botSeesChar — a hero standing beside our own character is normally plainly visible, but one who
   // moved in unspotted, is Invisible or wears a Cloak of Many Faces is not, and the human's Hire
   // list would not offer them either.
-  const hh = theCharactersOf(input).find(
-    (h) =>
-      asItsGuardReadsIt(h) &&
-      h.alive &&
-      h.player === null &&
-      h.location === c.location &&
-      !h._isNeutralGuard &&
-      !h._justDefeated &&
-      !hired.has(h.id) &&
-      botSeesChar(input, pi, h) &&
-      heroHireWage(theAlignmentARealmReadsAs(input.realm()?.alignment), h.alignment, theBanWaived, h) != null,
-  );
+  // the wanderers its Hire list offers where the hero stands, as the report lists them with their wage (R-043): the
+  // hiring list's sight, no guard and none just defeated; where no turn kept the world, the wanderers as they stand
+  const view = input.view();
+  const listed = view
+    ? (view.provinces[c.location]?.wanderersItCouldHire ?? []).flatMap((w) =>
+        w.id == null ? [] : [{ id: w.id, name: w.name ?? '', wage: w.hireWage ?? null }],
+      )
+    : theCharactersOf(input).flatMap((h) =>
+        asItsGuardReadsIt(h) &&
+        h.alive &&
+        h.player === null &&
+        h.location === c.location &&
+        !h._isNeutralGuard &&
+        !h._justDefeated &&
+        botSeesChar(input, pi, h)
+          ? [
+              {
+                id: h.id,
+                name: h.name,
+                wage: heroHireWage(theAlignmentARealmReadsAs(input.realm()?.alignment), h.alignment, theBanWaived, h),
+              },
+            ]
+          : [],
+      );
+  const hh = listed.find((h) => !hired.has(h.id) && h.wage != null);
   if (!hh) return null;
   // Self-play finding: an uncapped court (15 heroes, no army) ate the whole wage budget. Cap heroes
   // to the realm's size so wages stay with the field army.
@@ -1018,7 +1031,7 @@ export function botHireOrder(input: TheInputAComputerRealmPlansFrom, c: Characte
     .heroes()
     .filter((x) => asItsGuardReadsIt(x) && x.alive && x.player === pi && !x.isKing && !x._isHeir).length;
   if (heroes >= botHeroCap(input)) return null;
-  const wage = heroHireWage(theAlignmentARealmReadsAs(input.realm()?.alignment), hh.alignment, theBanWaived, hh);
+  const wage = hh.wage;
   // a hero's wage (1–3g) is paid from the chest and no longer competes with troops for the upkeep
   // cap — bots try to hire at least one wanderer every turn they can reach one.
   if (wage == null || L.budget < wage) return null;
