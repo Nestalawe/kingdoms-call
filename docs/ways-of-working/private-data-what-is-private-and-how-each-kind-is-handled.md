@@ -38,8 +38,8 @@ environment reviewers and Actions minutes, with no other vendor and no extra cos
    names.
 6. **Staging** holds made-up games and test accounts only ([staging](../staging.md)).
 7. **A weakness:** kept out of git until it is fixed, as a private security advisory on the owner's repository
-   (GitHub's Security tab), which only the maintainers see. Its fix has a neutral title and
-   description, and an agent who finds one tells the person running the session, for a maintainer.
+   (GitHub's Security tab), seen by the owner and the collaborators the owner adds to that advisory. Its fix has a
+   neutral title and description, and an agent who finds one tells the person running the session, for a maintainer.
 8. **Backups** are Supabase's own daily backups ([D-03](../decisions/README.md#the-sites-decisions-d-01-to-d-13)). A dump
    made by hand stays on the owner's computer: never in git, never in a CI artifact (`.gitignore` ignores `*.dump` and
    `*.sql.gz`).
