@@ -59,7 +59,7 @@ import { theNameOfTheSpell } from './the-name-of-a-spell-by-its-slug.ts';
 import { THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY } from './the-bots-valuation-of-each-alignment-ability-keyed-by-the-ability.ts';
 import { asItsGuardReadsIt } from '../rules-on-plain-values/a-guarded-value-read-as-it-is-and-a-skill-held-above-nothing.ts';
 import type { PhaseOrder } from '../../schemas/orders-a-realm-submits.ts';
-import type { Army, Character, GameState, Province, ProvinceFeature } from '../../schemas/saved-game-state.ts';
+import type { Army, Character, Province, ProvinceFeature } from '../../schemas/saved-game-state.ts';
 import type {
   TheInputAComputerRealmPlansFrom,
   TheInputsOfTheComputerRealmsBySeat,
@@ -113,11 +113,15 @@ interface AQuarry {
   bet?: number;
 }
 /** The turn's orders, read where the code read `G.turnOrders` (the passes write them through this type). */
-function theTurnsOrders(G: GameState): TheTurnsOrdersAsThePassesHoldThem {
+function theTurnsOrders(input: TheInputAComputerRealmPlansFrom): TheTurnsOrdersAsThePassesHoldThem {
+  // the saved game, for the reads still to fix: its own (B-17ci)
+  const G = input.theSavedGameForTheReadsStillToFix;
   return G.turnOrders;
 }
 /** The world's characters, where the code tests the list for a gap. */
-function theCharactersOf(G: GameState): readonly (Character | null | undefined)[] {
+function theCharactersOf(input: TheInputAComputerRealmPlansFrom): readonly (Character | null | undefined)[] {
+  // the saved game, for the reads still to fix: its own (B-17ci)
+  const G = input.theSavedGameForTheReadsStillToFix;
   return asItsGuardReadsIt(G.characters) ?? [];
 }
 /** The world's provinces, where the code tests the list for a gap. */
@@ -278,7 +282,9 @@ export function botCastPlan(
   // pinned province (its caster is already on it), never the siege target.
   {
     const oursThere = (N: Province) =>
-      theCharactersOf(G).some((x) => x?.alive && x.player === pi && x.location === N.id && theUnitsOf(x).length > 0);
+      theCharactersOf(input).some(
+        (x) => x?.alive && x.player === pi && x.location === N.id && theUnitsOf(x).length > 0,
+      );
     const _pins = botPins(input);
     const fl = withArmies.find((N) => N.id !== choices.siege && !oursThere(N) && !_pins.has(N.id));
     if (fl) push('elemental', theNameOfTheSpell('flood'), fl.id, 'Cast Flood on ' + fl.name);
@@ -364,7 +370,7 @@ export function botCastPlan(
           isTheCasterTheKing: true,
         },
       ) !== null &&
-      theCharactersOf(G).some(
+      theCharactersOf(input).some(
         (k) =>
           k?.alive &&
           k.isKing &&
@@ -387,7 +393,7 @@ export function botCastPlan(
 export function botPlannedAttackTarget(input: TheInputAComputerRealmPlansFrom, l: Character) {
   // the saved game, for the reads still to fix: its own (B-17ci)
   const G = input.theSavedGameForTheReadsStillToFix;
-  const lo = theTurnsOrders(G)[l.id] ?? [];
+  const lo = theTurnsOrders(input)[l.id] ?? [];
   let cur = G.world.provinces[l.location];
   if (!cur) return null;
   for (const o of lo) {
@@ -562,7 +568,7 @@ export function botHuntTarget(
   if (!from) return null;
   const cands: AQuarry[] = [];
   const I = botEnemyIntel(input);
-  theCharactersOf(G).forEach((e) => {
+  theCharactersOf(input).forEach((e) => {
     if (!e || theRealmHasWordThatTheHeroFell(input, e.id)) return; // fallen only as the realm has word (R-043, B-17k1)
     // a quarry must be one this realm can SEE right now — the same rule that builds a human's
     // Encounter Character dropdown (enemyCharVisibleTo). Bots were hunting heroes across the map by
@@ -658,10 +664,8 @@ const theOrdersThatLeaveABotHeroFreeToCrossTrain: readonly string[] = [
   THE_HERO_ORDERS.leave_army.key,
 ];
 export function botCrossTrainSkill(input: TheInputAComputerRealmPlansFrom, c: Character) {
-  // the saved game, for the reads still to fix: its own (B-17ci)
-  const G = input.theSavedGameForTheReadsStillToFix;
   const pi = input.seat;
-  const partners = theCharactersOf(G).filter(
+  const partners = theCharactersOf(input).filter(
     (x): x is Character =>
       x != null &&
       x.alive &&
@@ -669,7 +673,7 @@ export function botCrossTrainSkill(input: TheInputAComputerRealmPlansFrom, c: Ch
       x.location === c.location &&
       x.id !== c.id &&
       (() => {
-        const o = theTurnsOrders(G)[x.id];
+        const o = theTurnsOrders(input)[x.id];
         return !o || o.every((y) => y == null || theOrdersThatLeaveABotHeroFreeToCrossTrain.includes(y.action));
       })(),
   );
@@ -707,7 +711,7 @@ export function botCrossTrainSkill(input: TheInputAComputerRealmPlansFrom, c: Ch
   };
   const need: Partial<Record<string, number | undefined>> = {};
   Object.keys(NEED_SKILLS).forEach((k) => {
-    const n = theCharactersOf(G).filter(
+    const n = theCharactersOf(input).filter(
       (x) =>
         x?.alive &&
         x.player === pi &&
@@ -873,7 +877,7 @@ export function botTargetTitles(input: TheInputAComputerRealmPlansFrom): string[
     try {
       const st = asItsGuardReadsIt(view ? view.titles.holders : computeStandings(G).titles) ?? {};
       // its own heroes' merit, read as they stand
-      const mine = theCharactersOf(G).filter((c): c is Character => c != null && c.alive && c.player === pi);
+      const mine = theCharactersOf(input).filter((c): c is Character => c != null && c.alive && c.player === pi);
       const picks: [string, number][] = [];
       TITLE_DEFS.forEach((t) => {
         if (t.kingdomLevel) return;
@@ -916,7 +920,7 @@ export function botTargetTitles(input: TheInputAComputerRealmPlansFrom): string[
   // With none worth chasing in the standings: each title the bots train towards, in their order, worth its court's
   // levels in the skills they train towards it (every hero of the realm's, the fallen too) and what it is worth before
   // any level. The titles of the beasts' deeds are not chased by training, so no way reads them.
-  const theCourt = theCharactersOf(G).filter((c): c is Character => c?.player === pi);
+  const theCourt = theCharactersOf(input).filter((c): c is Character => c?.player === pi);
   const theCourtsLevelsIn = (skills: readonly string[]) =>
     theCourt.reduce((n, c) => {
       const s: Readonly<Partial<Record<string, number>>> = asItsGuardReadsIt(c.skills) ?? {};
@@ -1023,9 +1027,10 @@ export function botBeatableLairIn(
 export function runBotActions(theInputs: TheInputsOfTheComputerRealmsBySeat) {
   // the saved game, for the reads still to fix: this pass's own and its file's helpers' and the shared rules' and
   // records' (B-17ci)
-  const G = theInputs.values().next().value?.theSavedGameForTheReadsStillToFix;
+  const theFirstInput = theInputs.values().next().value;
+  const G = theFirstInput?.theSavedGameForTheReadsStillToFix;
   const botIdxSet = new Set(theInputs.keys());
-  if (!G || !botIdxSet.size || !asItsGuardReadsIt(G.world)) return;
+  if (!theFirstInput || !G || !botIdxSet.size || !asItsGuardReadsIt(G.world)) return;
   G.turnOrders = asItsGuardReadsIt(G.turnOrders) ?? {};
   // Sept 2026 (bot strategy): a character is "fillable" if it is not marching this turn — its
   // remaining Hold phases (after any phase-0 hire / recruit / garrison / hand-over muster orders)
@@ -1036,7 +1041,7 @@ export function runBotActions(theInputs: TheInputsOfTheComputerRealmsBySeat) {
     THE_HERO_ORDERS.leave_army.key,
   ]);
   const isFillable = (c: Character) => {
-    const o = theTurnsOrders(G)[c.id];
+    const o = theTurnsOrders(theFirstInput)[c.id];
     return (
       !o ||
       o.every((x) => x == null || x.action === THE_HERO_ORDERS.defend.key || MUSTER.has(x.action) || botIsTeach(x))
@@ -1045,7 +1050,7 @@ export function runBotActions(theInputs: TheInputsOfTheComputerRealmsBySeat) {
   // Overlay a 5-phase plan onto the free (null / Hold) phases, in order, keeping muster orders in
   // place.
   const overlay = (cid: number, plan: readonly PhaseOrder[]) => {
-    const o = theTurnsOrders(G)[cid] ?? [null, null, null, null, null];
+    const o = theTurnsOrders(theFirstInput)[cid] ?? [null, null, null, null, null];
     let k = 0;
     for (let p = 0; p < THE_ORDERS_A_HERO_GIVES_IN_A_SEASON && k < plan.length; p++) {
       const held = o[p];
@@ -1053,7 +1058,7 @@ export function runBotActions(theInputs: TheInputsOfTheComputerRealmsBySeat) {
         o[p] = aCopyOfAnOrderKeepingItsPaddingKind(G, theOrderOfThePlan(plan, k++));
       }
     }
-    theTurnsOrders(G)[cid] = o;
+    theTurnsOrders(theFirstInput)[cid] = o;
   };
   const fill = (cid: number, order: PhaseOrder) => {
     overlay(
@@ -1066,7 +1071,7 @@ export function runBotActions(theInputs: TheInputsOfTheComputerRealmsBySeat) {
     // the ground under its heroes as its view shows it where the turn kept the world aside (B-17bm); the heroes
     // themselves as they stand, their orders written this turn
     const view = theViewAComputerRealmPlansFrom(G, pi);
-    theCharactersOf(G)
+    theCharactersOf(input)
       .filter((c): c is Character => c != null && c.alive && c.player === pi && !c._isHeir && isFillable(c))
       .forEach((c) => {
         const maxHp = c.maxHp,
