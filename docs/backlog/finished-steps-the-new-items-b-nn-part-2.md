@@ -77,3 +77,4 @@ B-17's rows from B-17au on; its first rows are in
 ## The new items, continued
 
 - B-29: #1018 The answers of 5 December into rulings, BOT-V1 as one pull request, P1-22 closed, and every known defect assessed
+- B-35: #1024 Every topic file reachable from the overview
