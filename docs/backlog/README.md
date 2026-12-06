@@ -66,7 +66,36 @@ T6 and T7, the rebuild's other tranches, and B-17's Runs A to D are done: their 
 [part 1](finished-steps-the-new-items-b-nn.md#b-17-the-bots-improvement-machinery) and
 [part 2](finished-steps-the-new-items-b-nn-part-2.md#b-17-continued)). The bots' improvement machinery works end to end.
 
-### 1. BOT-V1, each computer realm plans from its own view
+### 1. The handover's docs fixes
+
+The routes through the docs, set right before the owner's own sessions start: every guide found from the reading
+order, the pull request template, one home for each word and fact, roles in place of people's names, and one way to
+merge. One stack, in this order.
+
+**Why here** (a maintainer's answer of 6 December): before the handover, so that the owner's first sessions follow the
+right routes through the docs, and merge one way.
+
+| Id | What | Impact | Outcome | Size | Maintainer ✓ | Status | PR | Why here |
+|---|---|---|---|---|---|---|---|---|
+| B-35 | Every topic file reachable from the overview: ARCHITECTURE.md links each topic file of `docs/architecture/` (eleven have no link there), and names the Imperial Titles beside the minor titles; CLAUDE.md's table links the ways of working's index, and its rule on private data links its file; each entry of the traps links its detail; each link's label names its target; the review skill's description covers any pull request, not only a batch's | Agents and the maintainers: each guide is found from the reading order, so a session reads the right one before it changes a part; unblocks B-42 | Phase 1 | Small | – | ⬜ | | First: the rows after it link to the files it makes reachable |
+| B-36 | The pull request template: the section for playtesters first, deleted when players notice nothing; a row's title as `[<row id>] …` and its branch named from its id, in the template, the roles table and the six kinds' table; the `db` test level among the levels; no Node version in its example. `.github/` is a dangerous path (its warning) | Maintainers and playtesters: each pull request opens with what players notice, and names its row the same way | Phase 1 | Small | – | ⬜ | | Every pull request starts from it; small |
+| B-37 | A glossary, and one home for each fact: ARCHITECTURE.md explains the words the docs use without explaining them (a row's id, a tranche, a stack, a run, a unit, the matrix, the ratchet, the balance report, BOT-V1, the Overlord, a realm's view), and how to read a step's id and an old "Decision N"; the facts written in several places (the Node version, when a maintainer looks at a change before it merges, a migration waiting to go live, a stacked pull request, staging, the checks before a push) each keep one home, the others linking it | Agents and the owner: a word is looked up in one place, and a fact changes in one file | Phase 1 | Small | – | ⬜ | | The words the rows after it use get their home first |
+| B-38 | The handover's wording: roles, not people's names, in what the tools and CI say and in the guides (the Stop hook's last message, the dangerous paths' warning and its script, the deploy's approval, the root README, `tests/README.md` and the tools' READMEs), and the names test extended to them; the roles table as it stands after the handover; the rule itself where a doc cites the old plan's "Decision N" or a step's history; `gh stack` for a stack and `gh pr` or GitHub's Merge button for one pull request, the ways to merge. It builds B-03's part in `.github/`, the READMEs and `tools/`, and fixes KD-399 (its row deleted). Dangerous paths (`.github/`, `tools/hooks/`) | Maintainers: each message and guide says "a maintainer", as the docs do, so no session sends work to a person by name | Phase 1 | Small | ✓ | ⬜ | | After B-37, whose homes it links |
+| B-44 | The merge helper kc-merge removed: `tools/merging/` (the tool and its README), its unit test, the steps of CI and the nightly that install zsh to run it, its lines in the harness test and the list of tests, and every other place that names it (the trap, the root README, the tools' map of imports). It fixes KD-286 and KD-575 (their rows deleted). Dangerous paths (`.github/`, `tests/static/harness.test.ts`) | Maintainers: one way to merge stays, and CI no longer installs zsh | Phase 1 | Small | ✓ | ⬜ | | Last: B-38 names the ways to merge first |
+
+### 2. Ready for the owner's sessions
+
+**Why here** (a maintainer's answer of 6 December): the owner's first "what next?" reads the top of this list, so it is
+made current first; a maintainer's answers take days, so the questions go early; the owner's own runs need a run
+written down.
+
+| Id | What | Impact | Outcome | Size | Maintainer ✓ | Status | PR | Why here |
+|---|---|---|---|---|---|---|---|---|
+| B-39 | The backlog made current: the top and Next say what is left and what comes next (no empty group, no history restated, the rows waiting for a maintainer marked ⏸); a row whose pull requests have all merged leaves, or is rescoped; an After already met is dropped; the sweeps' rows stop naming a finished step as the change that will fix them, and name `.ts` files, not `.js`; the road gives each part of the redesign's ground its state. It edits KD-359 and KD-395 (each half fixed) and KD-213 (its first part gone) | The owner and the maintainers: a session's first "what next?" reads a top that is true | Phase 1 | Small | – | ⬜ | | First: the owner's first "what next?" reads the top |
+| B-41 | Three questions for the maintainers: whether the Sage's level-8 perk raises the tax of the province he stands in, as [R-059](../rulings/R-059-sage-level-8.md) says, or only of one his realm holds, as the game does; whether an Undead realm can roll zeal ([R-030](../rulings/R-030-fervour.md) says never; KD-483 finds a case that does); and whether every migration is tried on staging, or only when its risk asks (two docs say each). Each answer becomes a ruling or a decision in the pull request after | The maintainers: three places where the docs and the game disagree get an answer, not a guess | Phase 1 | Small | – | ⬜ | | Early: the answers take days |
+| B-43 | The ways of working for the owner: a file on running work while no one watches (a job that wakes the run, an agent stopped by an error resumed with a message, the run's folder kept outside `/tmp`, a fresh sign-in before it is left, how many rows to queue); the other rules for runs, each in the doc it belongs to; a heartbeat script in `tools/` that takes its paths as arguments, with a test | The owner: runs that go on unwatched, by the same rules as the maintainers' runs | Phase 1 | Medium | – | ⬜ | | The owner's runs need a run defined |
+
+### 3. BOT-V1, each computer realm plans from its own view
 
 B-17 is a group ([its heading and its rows](the-b-17-group-the-bots-improvement-machinery.md#b-17-the-bots-improvement-machinery)).
 BOT-V1 makes a computer realm plan from its realm's view. The move is built. #1019 built the bots' input (B-17cf),
@@ -81,14 +110,25 @@ switched functions make themselves), then B-17ck. #1019 also found KD-635, KD-63
 the work most at hand. It comes before the new alignment abilities, so that their balance reports measure the
 abilities, not a bots fix landing beside them.
 
-### 2. The tools' defects found building Runs C and D
+### 4. The bots' topic file
+
+A lettered row of [B-32, the docs sweep](the-later-group-b-32-the-docs-sweep.md#b-32-the-docs-sweep).
+
+**Why here** (a maintainer's answer of 6 December): the next fixes to the bots start from a guide to their code, and
+the guide describes BOT-V1's code once B-17ck is built.
+
+| Id | What | Impact | Outcome | Size | Maintainer ✓ | Status | PR | Why here |
+|---|---|---|---|---|---|---|---|---|
+| B-32e | The bots' topic file: a guide in `docs/architecture/` to the bots' code (how a computer realm plans its turn from its realm's view, its weights, and the league that judges a change to them), linked from ARCHITECTURE.md and from the search guide's table of areas. After B-17ck | Agents and the maintainers: a change to the bots starts from a guide, not from reading their code whole | Phase 1 | Medium | – | ⬜ | | After BOT-V1: the next bots fixes start from it |
+
+### 5. The tools' defects found building Runs C and D
 
 Placed before the rulings by a maintainer's answer of 3 December, so that the tools that judge a bot change and play a
 realm are sound when BOT-V1's rows start. Each of them is fixed, so the group holds no row.
 
-### 3. The first rulings and known defects
+### 6. The first rulings and known defects
 
-After group 2, the rulings and the known defects come by the default order:
+After group 5, the rulings and the known defects come by the default order:
 [Later's first group](the-later-group-what-serves-a-later-outcome-or-waits.md#the-rulings-and-the-known-defects-after-the-rebuild)
 in its order, then [the known defects that change a turn's result](the-later-group-the-known-defects-that-change-a-turns-result.md)
 (a turn that stops first), then [the rulings to build](the-rulings-decided-not-built.md), then the words batch and the
