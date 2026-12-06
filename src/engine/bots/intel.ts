@@ -724,11 +724,10 @@ export function botKnows(input: TheInputAComputerRealmPlansFrom, provId: number 
 export function theRealmHasWordThatTheHeroFell(input: TheInputAComputerRealmPlansFrom, heroId: number) {
   // the saved game, for the reads still to fix: its own (B-17cg)
   const G = input.theSavedGameForTheReadsStillToFix;
-  const pi = input.seat;
   const view = input.view();
   if (view) return view.theDeadItKnowsOf.some((grave) => grave.id === heroId);
   return (
-    (asItsGuardReadsIt(theWorldsRealmsAsTheyStand(input))?.[pi]?.knownDeadHeroIds ?? []).includes(heroId) &&
+    (input.realm()?.knownDeadHeroIds ?? []).includes(heroId) &&
     (asItsGuardReadsIt(G.heroGraveyard) ?? []).some((g) => asItsGuardReadsIt(g)?.id === heroId)
   );
 }
