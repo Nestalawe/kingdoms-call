@@ -34,7 +34,7 @@ the questions, the goal and the backlog: the table below.
 | The goal, the outcomes in order | `docs/the-goal-and-the-road.md` |
 | The backlog, the one place that tracks work: each open item and its status, then the finished ones | `docs/backlog/` |
 | Who does what, review, private data, a run's routines | [the ways of working](docs/ways-of-working/README.md) |
-| The overview, one line a part, and the code's guardrails | `docs/ARCHITECTURE.md` |
+| The overview, one line a part, the code's guardrails and the glossary | `docs/ARCHITECTURE.md` |
 | One part's detail | `docs/architecture/<topic>.md` |
 | A trap: its rule and its check | `docs/traps.md` (its full text and example: the topic file) |
 | How to write and prove a test | `tests/README.md` |
@@ -138,9 +138,9 @@ by hand, but in [break-glass](supabase/README.md#break-glass-the-one-exception).
    descriptions that don't say what was wrong or how it could be used. If you find a weakness, say so
    to the person running your session, for a maintainer; don't write it into an issue, PR, commit, comment or
    doc.
-6. **Never copy from the private plan.** If your clone has a `plan/` folder, it's the private plan repo
-   (git-excluded): it holds only security work, one machine's run scripts and history. Never add its files, or text
-   from them, to this repo; the facts every session needs are in `docs/` (the table above).
+6. **Never copy from the private plan.** If your clone has a `plan/` folder, it's a maintainer's private plan repo
+   (git-excluded). Never add its files, or text from them, to this repo; the facts every session needs are in `docs/`
+   (the table above).
 
 ## Database changes
 
@@ -157,7 +157,8 @@ Some changes get a maintainer's eye before they merge (decision D-07); nothing o
   The list is read from the PR's base branch, so a change to the list counts from the next PR on.
 - **Also:** a change to who can see or change data, a step with ✓ in
   [the backlog](docs/backlog/README.md#how-to-read-a-row)'s Maintainer column, or any step of a
-  [unit](docs/ARCHITECTURE.md#the-glossary) (Unit C). Say so in the PR description's first line. If unsure, say so.
+  [unit](docs/ARCHITECTURE.md#the-glossary) (Unit C). Say so in the PR description's first lines, after a Stacked-on
+  line if there is one. If unsure, say so.
 
 ## Opening the PR for review
 

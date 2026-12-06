@@ -26,8 +26,9 @@ database rebuilt for its pull request, before merging.
 
 **Trying a change before players see it:** [docs/staging.md](docs/staging.md).
 
-Some PRs are talked through with a maintainer before they merge, and a warning comment names them:
-[dangerous paths](CLAUDE.md#dangerous-paths-talk-it-through-with-a-maintainer).
+Some PRs are talked through with a maintainer before they merge. A PR that changes a path on the dangerous-paths list
+gets a warning comment that names those files; the other changes a maintainer looks at are in
+[dangerous paths: talk it through with a maintainer](CLAUDE.md#dangerous-paths-talk-it-through-with-a-maintainer).
 
 Working on the code, or an agent starting a session? Read [CLAUDE.md](CLAUDE.md) first, then
 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) and [docs/traps.md](docs/traps.md). Working with Claude in the desktop app (the owner's

@@ -308,6 +308,10 @@ describe('what the approving maintainer is shown, and what each database reports
     expect(
       applySummary({ target: 'production', decision: { action: 'refuse', reason: 'because' }, bootstrapped: BASE }),
     ).toMatch(new RegExp(`${BASE}\` was recorded[\\s\\S]*Nothing applied:\\*\\* because`));
+    // The approving maintainer reads it in the job summary: it says what the baseline is, not a backlog step's id.
+    const firstRun = applySummary({ target: 'production', decision: { action: 'nothing' }, bootstrapped: BASE });
+    expect(firstRun).toMatch(/First run on this database/);
+    expect(firstRun).not.toMatch(/\b(?:P\d|B|KD)-\d+/);
   });
 
   test('a failed CLI call is reported by its own message, never with the database password', () => {

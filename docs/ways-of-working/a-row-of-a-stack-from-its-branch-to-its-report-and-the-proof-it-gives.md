@@ -82,10 +82,8 @@ Each with why no value changes:
 
 ## Before it finishes
 
-1. **Each check once.** While working, run the tests being changed. Once the row is done, `npm run check`; then
-   **`npx eslint .` over the whole tree**, which the check doesn't do
-   ([tests/README.md](../../tests/README.md#the-quick-check-the-ratchet-and-ci)); then what the check didn't run
-   (`npm test`, `npx playwright test`, set B of the balance matrix, the access-rule tests if `supabase/` changed).
+1. **Each check once.** While working, run the tests being changed. Once the row is done, `npm run check`; then the
+   checks before every push ([commands](../../CLAUDE.md#commands)), and set B of the balance matrix.
 2. **CI counts on the head commit:** every run on it completed and successful (a run cancelled by a newer one aside),
    all but `merges-into-main` on a stacked row. **The balance comment can post a minute after CI is green**: read the
    comments again before saying there is none. A row whose files are on no engine path gets no comment: read CI's

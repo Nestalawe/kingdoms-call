@@ -9,7 +9,7 @@ defects placed so far come after the rebuild, in [Later](the-later-group-what-se
 |---|---|---|---|---|---|---|---|---|
 | P2-16 | A running game and its logs are read only by its GM, its players and the Overlord (D-10). Live since 16 October; waiting for a maintainer's check on the live site: a running game opened as its GM and as a player, and the Hall of Fame, each reads as before | The maintainers: one check on the live site closes it | Phase 2 | Small | ✓ 🔑 | 🟦 | #106 | |
 | B-10 | The playtesters told what two merged tranches changed: a maintainer gives them the `## For playtesters` sections of #366 to #372, and of #494 and #504 | Players: they learn what changed in their games | Phase 1 | Small | – | ⬜ | | |
-| B-12 | The fixes kept private until they merge: their list is in private security advisories on the owner's repository (GitHub's Security tab), which only the maintainers see | The maintainers: the private fixes keep their place in the one order of work | – | – | ✓ | ⬜ | | |
+| B-12 | The fixes kept private until they merge: their list is in private security advisories on the owner's repository (GitHub's Security tab), seen by the owner and the collaborators the owner adds to each | The maintainers: the private fixes keep their place in the one order of work | – | – | ✓ | ⬜ | | |
 
 ## The groups
 

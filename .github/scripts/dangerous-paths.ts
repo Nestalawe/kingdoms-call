@@ -77,7 +77,7 @@ export function commentBody(matched: readonly string[]): string {
     .join('\n');
   const more = matched.length > MAX_LISTED ? `\n- …and ${String(matched.length - MAX_LISTED)} more` : '';
   return (
-    `${MARKER}\n**⚠️ Dangerous paths.** This pull request changes the database, CI, the dependencies or the test harness, ` +
+    `${MARKER}\n**⚠️ Dangerous paths.** This pull request changes a path on the dangerous-paths list, ` +
     `so talk it through with a maintainer before merging:\n${shown}${more}\n\n` +
     `_This is a warning, not a check: it doesn't block the merge. The list is in \`.github/dangerous-paths\`._`
   );
