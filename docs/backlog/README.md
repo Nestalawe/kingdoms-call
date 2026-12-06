@@ -67,16 +67,7 @@ The bots' improvement machinery (B-17) works end to end: its finished rows are i
 ([part 1](finished-steps-the-new-items-b-nn.md#b-17-the-bots-improvement-machinery) and
 [part 2](finished-steps-the-new-items-b-nn-part-2.md#b-17-continued)).
 
-### 1. Ready for the owner's sessions
-
-**Why here** (a maintainer's answer of 6 December): the owner's first "what next?" reads the top of this list, so it is
-made current first; a maintainer's answers take days, so the questions go early.
-
-| Id | What | Impact | Outcome | Size | Maintainer ✓ | Status | PR | Why here |
-|---|---|---|---|---|---|---|---|---|
-| B-41 | Two questions for the maintainers: whether the Sage's level-8 perk raises the tax of the province he stands in, as [R-059](../rulings/R-059-sage-level-8.md) says, or only of one his realm holds, as the game does; and whether every migration is tried on staging, or only when its risk asks (the docs say both). Each answer becomes a ruling or a decision in the pull request after | The maintainers: two places where the docs and the game disagree get an answer, not a guess | Phase 1 | Small | – | ⬜ | | Early: the answers take days |
-
-### 2. BOT-V1, each computer realm plans from its own view
+### 1. BOT-V1, each computer realm plans from its own view
 
 B-17 is a group ([its heading and its rows](the-b-17-group-the-bots-improvement-machinery.md#b-17-the-bots-improvement-machinery)).
 BOT-V1 makes a computer realm plan from its realm's view; the move is built. What is left, in
@@ -89,7 +80,7 @@ assessed).
 the work most at hand. It comes before the new alignment abilities, so that their balance reports measure the
 abilities, not a bots fix landing beside them.
 
-### 3. The bots' topic file
+### 2. The bots' topic file
 
 A lettered row of [B-32, the docs sweep](the-later-group-b-32-the-docs-sweep.md#b-32-the-docs-sweep).
 
@@ -100,7 +91,7 @@ the guide describes BOT-V1's code once B-17ck is built.
 |---|---|---|---|---|---|---|---|---|
 | B-32e | The bots' topic file: a guide in `docs/architecture/` to the bots' code (how a computer realm plans its turn from its realm's view, its weights, and the league that judges a change to them), linked from ARCHITECTURE.md and from the search guide's table of areas. After B-17ck | Agents and the maintainers: a change to the bots starts from a guide, not from reading their code whole | Phase 1 | Medium | – | ⬜ | | After BOT-V1: the next bots fixes start from it |
 
-### 4. The first rulings and known defects
+### 3. The first rulings and known defects
 
 After the bots' topic file, the rulings and the known defects come by the default order:
 [Later's first group](the-later-group-what-serves-a-later-outcome-or-waits.md#the-rulings-and-the-known-defects-after-the-rebuild)

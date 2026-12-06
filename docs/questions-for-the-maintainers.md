@@ -78,3 +78,30 @@ mastery's +20% a level counts from a beast's need, or from 0 where a realm's wai
 two Manticore Prides: they fight +40% under (1), +100% under (2).
 
 *Touches:* R-036, R-214
+
+## 207. Does a Sage of level 8 raise the tax of any province he stands in, or only of one his realm holds?
+
+Found on 7 December 2026 (B-41). *Unlocks:* R-059's first test, and words that match it. R-059 and the Sage's level-8
+line say "the province you are in"; the Research order raises the tax only where his own realm holds that province.
+
+1. **Only a province his realm holds (as built).** A discovery made in other land raises nothing; the line changes.
+2. **Any province he stands in.** A discovery made abroad raises that land's tax, for whoever holds it.
+
+*Assessment:* (1): a rise in land his realm doesn't hold mostly helps a rival. *Example:* Master Quill, a Sage 8 of
+the made-up realm of Varn, makes a discovery in a neutral valley: its tax stays 4 under (1), becomes 5 under (2).
+
+*Touches:* R-059
+
+## 208. Is every database change tried on staging before it merges, or only when its risk asks for it?
+
+Found on 7 December 2026 (B-41). *Unlocks:* one rule in the docs, so whoever reviews a database change knows whether
+to ask for staging. The staging guide sends a migration there when the access-rule tests don't fully cover it; the
+database's README and the review table say each one is tried there first.
+
+1. **Every migration on staging first.** Each database pull request waits for one staging run (a label, minutes).
+2. **Only when its risk asks.** A migration the access-rule tests fully cover (a new column, an index) skips it.
+
+*Assessment:* (1): the live database holds real players' games, and a run costs little. *Example:* a migration adds
+a column for a new game setting: under (1) it first runs over staging's made-up games; under (2) its tests suffice.
+
+*Touches:* none
