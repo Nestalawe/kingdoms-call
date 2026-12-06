@@ -65,7 +65,7 @@ Or say "refactor-only": new tests pass before and after. -->
 |---|---|---|---|
 | | | | |
 
-`npm test`: <!-- paste the summary lines, e.g. "Tests  158 passed (158)" and "Seed 20261001 · Node v24.22.0" -->
+`npm test`: <!-- paste the summary lines, e.g. "Tests  158 passed (158)" and the "Seed … · Node …" line under it -->
 
 ## Database
 
