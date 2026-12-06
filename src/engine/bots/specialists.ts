@@ -30,6 +30,7 @@ import {
   botVisibleCharsIn,
   theCompaniesOfAHostAsTheRealmSeesThem,
   theItemsTheBotsKnowARivalsHeroCarries,
+  whetherAHeroItSeesLeadsCompanies,
 } from './intel.ts';
 import { botIsLoadedFleet } from './war.ts';
 import { BOT_SPECIALIST_SKILLS } from './specialist-skills.ts';
@@ -880,7 +881,7 @@ export function botStealTarget(input: TheInputAComputerRealmPlansFrom, c: Charac
     const sc =
       (e.isKing ? theTheft.theWorthOfARivalKingAsAThievesMark : theTheft.theWorthOfARivalHeroAsAThievesMark) +
       theThingsItKnowsHeCarries(e) * theTheft.theWorthOfEachItemAMarkCarriesToAThief -
-      (theUnitsWithGapsOf(e).length ? theTheft.whatALeadingMarkTakesOffAThievesTarget : 0) -
+      (whetherAHeroItSeesLeadsCompanies(input, e) ? theTheft.whatALeadingMarkTakesOffAThievesTarget : 0) - // his host as its report's band shows it (R-043)
       d * theTheft.whatEachStepAwayTakesOffAThievesTarget +
       // a rival's capital as its map shows the crown (B-17cb, R-043): seen now, else as last seen
       (botTheMapShowsTheCapitalOf(input, e.player, e.location) ? theTheft.theWorthOfARivalCapitalAsAThievesMark : 0); // idea 7: a rival crown's capital is where the purses are
@@ -1771,11 +1772,11 @@ export function botHomeThreat(input: TheInputAComputerRealmPlansFrom) {
       e.alive &&
       e.player != null &&
       e.player !== pi &&
-      theUnitsWithGapsOf(e).length &&
       botRelationRaw(input, pi, e.player) === THE_STATES_TWO_REALMS_STAND_IN.atWar
     ))
       continue;
     if (!botSeesChar(input, pi, e)) continue; // only a host we can see
+    if (!whetherAHeroItSeesLeadsCompanies(input, e)) continue; // his host as its report's band shows it (R-043)
     const P = theWorldsProvincesAsTheyStand(input)[e.location];
     if (
       !P ||

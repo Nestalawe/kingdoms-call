@@ -50,6 +50,7 @@ import {
 import { ALL_MAGIC_ITEMS_P } from '../../src/content/kingdoms-call-data.ts';
 import { botDuelStance, botSignaturePre } from '../../src/engine/bots/missions.ts';
 import { botWarAssess } from '../../src/engine/bots/war.ts';
+import { botHomeThreat, botStealTarget } from '../../src/engine/bots/specialists.ts';
 import { botHuntTarget } from '../../src/engine/bots/spellcraft.ts';
 import { theViewAComputerRealmPlansFrom } from '../../src/engine/bots/the-world-a-computer-realm-plans-from-kept-as-the-last-turn-ended.ts';
 import { theInputAComputerRealmPlansFrom } from '../../src/engine/bots/the-input-a-computer-realm-plans-from-its-view-its-realm-its-heroes-and-its-door.ts';
@@ -791,5 +792,36 @@ describe("the bots' hero checks read the world as the last turn ended", () => {
       ],
       'under attack, and a threat near',
     ).toEqual([true, true]);
+  });
+  /** Realm 0 at war with realm 1, whose hero leads three companies in realm 0's home in the middle, as the last turn
+   *  ended, beside realm 0's hero `skills` names; since, he has left them elsewhere, which its report doesn't show yet. */
+  const aRivalHostAtHomeThatHasSinceLeftItsCompanies = (skills: Record<string, number>) => {
+    const { b, me } = stage();
+    me['_encountered'] = [1];
+    me['homeProvinceId'] = b.X.id;
+    b.G.relations = { '0-1': THE_STATES_TWO_REALMS_STAND_IN.atWar };
+    const mine = b.hero({ player: 0, at: b.X, skills });
+    const rival = b.hero({ player: 1, at: b.X, troops: 3 });
+    const G = b.state();
+    upgradeGameState(G);
+    keepTheWorldTheComputerRealmsPlanFrom(G, playerView);
+    const now = (h: { readonly id: number }) =>
+      b.must(
+        G.characters.find((c) => c.id === h.id),
+        'a hero',
+      );
+    return { theRival: now(rival), hisOwn: now(mine), input: () => theInputAComputerRealmPlansFrom(G, 0) };
+  };
+  test('a threat to its home: a rival host as its report shows it (R-043)', () => {
+    const { theRival, input } = aRivalHostAtHomeThatHasSinceLeftItsCompanies({ melee: 2 });
+    theRival.armies = [];
+    expect(botHomeThreat(input())?.provId, 'his host still at its home').toBe(theRival.location);
+  });
+  test("a thief's mark: a rival hero's host as its report shows it, not as he holds it now (R-043)", () => {
+    const { theRival, hisOwn, input } = aRivalHostAtHomeThatHasSinceLeftItsCompanies({ thief: 5, march: 1 });
+    const before = botStealTarget(input(), hisOwn, 3);
+    theRival.armies = [];
+    const after = botStealTarget(input(), hisOwn, 3);
+    expect([after?.kind, after?.sc], 'the mark weighed as leading his host').toEqual([before?.kind, before?.sc]);
   });
 });
