@@ -301,3 +301,4 @@ at once.
 | [R-228](R-228-naval-lifts-a-commanders-fleets-with-no-cap.md) | Naval lifts a commander's fleets with no cap | 2026-12-05 | Decided, not built | no test yet |
 | [R-229](R-229-a-psychic-blast-takes-the-commanders-druid-from-his-beasts-strikes-no-more.md) | A Psychic Blast takes the commander's Druid from his beasts' strikes, no more | 2026-12-05 | Decided, not built | no test yet |
 | [R-230](R-230-a-druidic-realm-or-a-druidic-commander-in-any-realm-leads-creatures-with-no-druid.md) | A Druidic realm, or a Druidic commander in any realm, leads Creatures with no Druid | 2026-12-05 | Decided, not built | no test yet |
+| [R-231](R-231-the-rulebook-names-the-five-elementals-with-their-strength.md) | The rulebook names the five Elementals with their strength | 2026-12-05 | Decided, not built | no test yet |
