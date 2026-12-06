@@ -60,6 +60,18 @@ import {
   eachComputerRealmPlansFromItsInputInItsSeat,
 } from './the-weights-each-bot-realms-seat-plays-read-live-the-newest-when-no-seat-is-set.ts';
 import { THE_ORDERS_A_HERO_GIVES_IN_A_SEASON } from '../rules-on-plain-values/the-orders-a-hero-gives-in-a-season-and-the-hit-points-he-has-when-his-maximum-is-not-written.ts';
+/** The world's characters, read as the code guards them (a world a test stages may lack the list). */
+function theCharactersOf(input: TheInputAComputerRealmPlansFrom) {
+  // the saved game, for the reads still to fix: its own (B-17ch)
+  const G = input.theSavedGameForTheReadsStillToFix;
+  return asItsGuardReadsIt(G.characters) ?? [];
+}
+/** The world's provinces, read as the code guards them (a world a test stages may lack the list). */
+function theProvincesOf(input: TheInputAComputerRealmPlansFrom) {
+  // the saved game, for the reads still to fix: its own (B-17ch)
+  const G = input.theSavedGameForTheReadsStillToFix;
+  return asItsGuardReadsIt(G.world.provinces) ?? [];
+}
 
 const theOrdersAndReach = THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.springPassOrdersAndReach;
 const theUrgencies = THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.springPassUrgency;
@@ -195,9 +207,7 @@ export function botPins(input: TheInputAComputerRealmPlansFrom) {
   const pins = new Map<number, number>();
   cache.pins[pi] = pins;
   if (!botAtWar(G, pi)) return pins;
-  const mine = (asItsGuardReadsIt(G.characters) ?? []).filter(
-    (c) => asItsGuardReadsIt(c) && c.alive && c.player === pi && !c._isHeir,
-  );
+  const mine = theCharactersOf(input).filter((c) => asItsGuardReadsIt(c) && c.alive && c.player === pi && !c._isHeir);
   const casters = mine.filter((c) => (Number(asItsGuardReadsIt(c.skills)?.elemental) || 0) >= 1);
   if (!casters.length) return pins;
   const hosts = mine.filter((c) => theUnitsOf(c).length);
@@ -205,7 +215,7 @@ export function botPins(input: TheInputAComputerRealmPlansFrom) {
   // its own land from its view where the turn kept the world (B-17bn); a seen host as its report shows it (B-17bu); a
   // province's true land stays on the saved game, which the view gives as an illusion shows it (P1-23i)
   const itHolds = (P: Province): boolean => whetherTheRealmHoldsTheProvinceAsItsViewShows(G, pi, P);
-  (asItsGuardReadsIt(G.world.provinces) ?? []).forEach((X) => {
+  theProvincesOf(input).forEach((X) => {
     if (!asItsGuardReadsIt(X) || X.terrain === 'sea' || theFloodOn(X) || itHolds(X) || !botSees(input, pi, X.id))
       return;
     const foes = botEnemyHostsIn(input, X);

@@ -72,6 +72,12 @@ import {
   THE_ORDERS_A_HERO_GIVES_IN_A_SEASON,
   THE_PHASES_OF_A_SEASON,
 } from '../rules-on-plain-values/the-orders-a-hero-gives-in-a-season-and-the-hit-points-he-has-when-his-maximum-is-not-written.ts';
+/** The realms, read as the code guards them (a world a test stages may lack the list). */
+function theRealmsOf(input: TheInputAComputerRealmPlansFrom) {
+  // the saved game, for the reads still to fix: its own (B-17ci)
+  const G = input.theSavedGameForTheReadsStillToFix;
+  return asItsGuardReadsIt(G.players) ?? [];
+}
 
 const theCasts = THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.spellcraftCasts;
 const theDuelRating = THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.spellcraftDuelRating;
@@ -364,12 +370,9 @@ export function botCastPlan(
     const kingHere =
       !c.isKing &&
       // the realm's alignment raises its king's Bless (the Divine blessing's row, as the spell asks it: P1-19bb7)
-      THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY['the-divine-blessing'].theRunner(
-        (asItsGuardReadsIt(G.players) ?? [])[pi]?.alignment,
-        {
-          isTheCasterTheKing: true,
-        },
-      ) !== null &&
+      THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY['the-divine-blessing'].theRunner(theRealmsOf(input)[pi]?.alignment, {
+        isTheCasterTheKing: true,
+      }) !== null &&
       theCharactersOf(input).some(
         (k) =>
           k?.alive &&
@@ -1239,7 +1242,7 @@ export function botSpyTarget(
   const pi = input.seat;
   const from = G.world.provinces[c.location];
   if (!from) return null;
-  const memo = (asItsGuardReadsIt(G.players) ?? [])[pi]?._botSpyMemo ?? {};
+  const memo = theRealmsOf(input)[pi]?._botSpyMemo ?? {};
   let best: { X: Province; d: number; sc: number } | null = null;
   theProvincesOf(input).forEach((X) => {
     if (!X || X.terrain === 'sea' || !botKnows(input, X.id)) return;
@@ -1248,7 +1251,7 @@ export function botSpyTarget(
     const d = X.id === from.id ? 0 : botPathLenAny(input, from, X.id, maxD);
     if (d == null) return;
     const b = botBelief(input, pi, X);
-    const home = (asItsGuardReadsIt(G.players) ?? [])[bo]?.homeProvinceId === X.id;
+    const home = theRealmsOf(input)[bo]?.homeProvinceId === X.id;
     const staleness = Math.min(
       theSpyTargets.theMostTurnsSinceASpyLastCalledThatAddToAProvincesWorth,
       (input.turn || 0) - (Number(memo[X.id]) || -99),
