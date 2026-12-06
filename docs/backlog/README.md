@@ -95,7 +95,7 @@ BOT-V1 makes a computer realm plan from its realm's view. The move is built. #10
 the check on a realm's own forces (B-17cr) and most fixes; #1020 built the heir (B-17cs), the fixes' tails, B-17ct and
 most of B-17cg to B-17cj: one commit a row, with one proof at the end (a maintainer's answer of 5 December). What is
 left, in [its own file](the-b-17-group-bot-v1-a-computer-realm-plans-from-its-realms-view.md): KD-567 of B-17cb
-(waiting on question 203), the rest of B-17cg to B-17cj (the helpers that still take the saved game, and the reads the
+(ruled by R-210), the rest of B-17cg to B-17cj (the helpers that still take the saved game, and the reads the
 switched functions make themselves), then B-17ck. #1019 also found KD-635, KD-636 and KD-637, and #1020 found KD-638
 (not yet assessed).
 
