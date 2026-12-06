@@ -80,3 +80,5 @@ B-17's rows from B-17au on; its first rows are in
 - B-35: #1024 Every topic file reachable from the overview
 - B-36: #1026 The PR template: playtesters first, and the row ids' titles
 - B-37: #1027 A glossary, and one home for each fact
+- B-38: #1028 The handover's wording: roles, not names
+- B-03: #1028 The people's names out of CI, the tools and the READMEs, and the names test extended to them
