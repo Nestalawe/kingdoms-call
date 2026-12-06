@@ -1909,7 +1909,7 @@ export function botTurnCacheForTheInput(input: TheInputAComputerRealmPlansFrom):
 export function whetherTheRealmHoldsTheProvinceAsItsViewShowsForTheInput<
   P extends { readonly id: number; readonly owner?: unknown },
 >(input: TheInputAComputerRealmPlansFrom, pi: number, province: P | null | undefined): province is P {
-  // the saved game, for the reads still to fix: its own (B-17cg)
+  // the saved game, for the reads still to fix: the kept world (B-17ck)
   const G = input.theSavedGameForTheReadsStillToFix;
   return whetherTheRealmHoldsTheProvinceAsItsViewShows(G, pi, province);
 }
