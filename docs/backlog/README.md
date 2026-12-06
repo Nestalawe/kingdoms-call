@@ -76,9 +76,7 @@ merge. One stack, in this order.
 **Why here** (a maintainer's answer of 6 December): before the handover, so that the owner's first sessions follow the
 right routes through the docs, and merge one way.
 
-| Id | What | Impact | Outcome | Size | Maintainer ✓ | Status | PR | Why here |
-|---|---|---|---|---|---|---|---|---|
-| B-44 | The merge helper kc-merge removed: `tools/merging/` (the tool and its README), its unit test, the steps of CI and the nightly that install zsh to run it, its lines in the harness test and the list of tests, and every other place that names it (the trap, the root README, the tools' map of imports). It fixes KD-286 and KD-575 (their rows deleted). Dangerous paths (`.github/`, `tests/static/harness.test.ts`) | Maintainers: one way to merge stays, and CI no longer installs zsh | Phase 1 | Small | ✓ | ⬜ | | Last: B-38 names the ways to merge first |
+Each of its rows is finished, so the group holds no row.
 
 ### 2. Ready for the owner's sessions
 

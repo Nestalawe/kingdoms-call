@@ -82,3 +82,4 @@ B-17's rows from B-17au on; its first rows are in
 - B-37: #1027 A glossary, and one home for each fact
 - B-38: #1028 The handover's wording: roles, not names
 - B-03: #1028 The people's names out of CI, the tools and the READMEs, and the names test extended to them
+- B-44: #1029 The merge helper kc-merge removed
