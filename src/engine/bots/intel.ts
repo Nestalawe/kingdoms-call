@@ -1669,12 +1669,14 @@ export function botDruidShortfall(
 // eases (−8%/turn) toward a floor — a king never below 1.15×, a hero never below 1.0×. Neutral
 // guards take casualties even when they win, so a near-even assault still wears the garrison down
 // for the next attempt. Reset the moment land grows.
-export function botStallTurns(G: Pick<GameState, 'players'>, pi: number) {
+export function botStallTurns(input: TheInputAComputerRealmPlansFrom) {
+  // the saved game, for the reads still to fix: its own (B-17cg)
+  const G = input.theSavedGameForTheReadsStillToFix;
+  const pi = input.seat;
   return Number((asItsGuardReadsIt(G.players) ?? [])[pi]?._botStall) || 0;
 }
 export function botMarginFor(
-  G: Pick<GameState, 'players'>,
-  pi: number,
+  input: TheInputAComputerRealmPlansFrom,
   c: Pick<Character, 'isKing' | 'armies'> | null | undefined,
   T: Pick<TheBotsWeights, 'kingAttackMargin' | 'heroAttackMargin'>,
 ) {
@@ -1683,7 +1685,7 @@ export function botMarginFor(
   const floor = c?.isKing ? theWeights.theLeastMarginAKingsAttackWants : theWeights.theLeastMarginAHerosAttackWants;
   const mult = Math.max(
     theWeights.theLeastShareTheMarginEasesTo,
-    1 - theWeights.theShareTheMarginEasesEachTurnTheRealmGainsNoLand * botStallTurns(G, pi),
+    1 - theWeights.theShareTheMarginEasesEachTurnTheRealmGainsNoLand * botStallTurns(input),
   );
   const stake = Math.min(
     theWeights.theMostAHostsStakeAddsToTheMargin,

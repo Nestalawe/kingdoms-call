@@ -1504,7 +1504,7 @@ export function botSeaStrike(
   const G = input.theSavedGameForTheReadsStillToFix;
   const pi = input.seat;
   if (maxHops <= 0 || botSeaCap(c.armies, c) === 'land') return null;
-  const margin = botMarginFor(G, pi, c, T);
+  const margin = botMarginFor(input, c, T);
   const plainStr = botBattleForce(G, c, null, 'plain', undefined);
   const k = plainStr > 0 ? myStr / plainStr : 1;
   const strIn = (t: string) => botBattleForce(G, c, null, t, undefined) * k;
@@ -1677,7 +1677,7 @@ export function botAirStrike(
   const G = input.theSavedGameForTheReadsStillToFix;
   const pi = input.seat;
   if (maxHops <= 0 || !getFlyCapability(c.armies)) return null;
-  const margin = botMarginFor(G, pi, c, T);
+  const margin = botMarginFor(input, c, T);
   const plainStr = botBattleForce(G, c, null, 'plain', undefined);
   const k = plainStr > 0 ? myStr / plainStr : 1;
   const strIn = (t: string) => botBattleForce(G, c, null, t, undefined) * k;

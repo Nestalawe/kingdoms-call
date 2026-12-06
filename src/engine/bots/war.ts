@@ -365,10 +365,10 @@ export function botWarPrize(input: TheInputAComputerRealmPlansFrom, j: number) {
 }
 // Free neutral land still on our border (and we are not stalled against it)?
 export function botStillExpanding(input: TheInputAComputerRealmPlansFrom) {
-  // the saved game, for the reads still to fix: intel's (B-17cg), its own (B-17ch)
+  // the saved game, for the reads still to fix: its own (B-17ch)
   const G = input.theSavedGameForTheReadsStillToFix;
   const pi = input.seat;
-  if (botStallTurns(G, pi) >= BOT_WAR.stallFree) return false;
+  if (botStallTurns(input) >= BOT_WAR.stallFree) return false;
   return theProvincesOf(input).some((P) => {
     if (!itHolds(G, pi, P) || P.terrain === 'sea') return false;
     for (let i = 0; i < 6; i++) {
@@ -613,7 +613,7 @@ export function botPlanAssaults(
     const free = list.filter(({ c }) => !assigned.has(c.id));
     if (free.length < theAssaults.theFewestCharactersWhoCombineOnOneAssault) return;
     const soloWinner = free.some(
-      ({ c }) => botBattleForce(G, c, null, X.terrain, undefined) >= def * botMarginFor(G, pi, c, T),
+      ({ c }) => botBattleForce(G, c, null, X.terrain, undefined) >= def * botMarginFor(input, c, T),
     );
     if (soloWinner) return; // a single character can take it — let the solo pass do it
     const combined = free.reduce((s, { c }) => s + botBattleForce(G, c, null, X.terrain, undefined), 0);

@@ -116,7 +116,7 @@ type AnOrderAsThePassesReadIt = PhaseOrder | null | undefined;
 /** The turn's orders as the passes read them, by hero (G.turnOrders). */
 type TheTurnsOrdersAsThePassesHoldThem = Partial<Record<string, AnOrderAsThePassesReadIt[]>>;
 /** The weights a march reads (the bot's temper): its margins, and what a province's tax and a rival are worth. */
-type TheWeightsAMarchReads = Parameters<typeof botMarginFor>[3] & {
+type TheWeightsAMarchReads = Parameters<typeof botMarginFor>[2] & {
   readonly taxScoreWeight: number;
   readonly rivalBias: number;
 };
@@ -1836,7 +1836,7 @@ export function botScanTargets(
   // the saved game, for the reads still to fix: intel's (B-17cg)
   const G = input.theSavedGameForTheReadsStillToFix;
   const pi = input.seat;
-  const margin = botMarginFor(G, pi, c, T);
+  const margin = botMarginFor(input, c, T);
   const theMarch = THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.specialistsHostsMarch;
   // `myStr` is the column's plain-ground battle force (possibly discounted for fights already
   // chained this turn); re-project it onto each target's terrain so a mountain front line is read
@@ -2037,7 +2037,7 @@ export function botDistantStrike(
   const pi = input.seat;
   if (maxHops <= 0) return null;
   const _pins = botPins(input);
-  const margin = botMarginFor(G, pi, c, T);
+  const margin = botMarginFor(input, c, T);
   const theMarch = THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.specialistsHostsMarch;
   const plainStr = botBattleForce(G, c, null, 'plain', undefined);
   const k = plainStr > 0 ? myStr / plainStr : 1;

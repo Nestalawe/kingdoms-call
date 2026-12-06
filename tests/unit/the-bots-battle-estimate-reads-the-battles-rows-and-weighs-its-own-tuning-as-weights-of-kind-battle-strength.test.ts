@@ -134,8 +134,7 @@ describe('botMarginFor: the margin an attack wants, by the weights', () => {
    *  margin given. */
   const theMargin = (isKing: boolean, base: number, stall: number, units: number) =>
     botMarginFor(
-      { players: [{ _botStall: stall }] } as unknown as Pick<GameState, 'players'>,
-      0,
+      theInputAComputerRealmPlansFrom({ players: [{ _botStall: stall }] } as unknown as GameState, 0),
       { isKing, armies: Array.from({ length: units }, () => ({ type: 'Men-at-Arms', quality: 'Regular' })) } as never,
       { kingAttackMargin: base, heroAttackMargin: base },
     );

@@ -919,7 +919,7 @@ export function runBotPhaseOne(theInputs: TheInputsOfTheComputerRealmsBySeat, st
           const atk = attacksOf(g);
           if (!atk.length) return;
           const t1 = theAttackAt(atk, 0).N;
-          const mG = botMarginFor(G, pi, g, T),
+          const mG = botMarginFor(input, g, T),
             def1 = botTargetDefence(input, t1),
             myF = botBattleForce(G, g, null, t1.terrain, {});
           if (myF < def1 * mG) return;
@@ -1050,8 +1050,8 @@ export function runBotPhaseOne(theInputs: TheInputsOfTheComputerRealmsBySeat, st
               ),
           );
           if (!hero) return;
-          const mH = botMarginFor(G, pi, hero, T),
-            mG = botMarginFor(G, pi, g, T);
+          const mH = botMarginFor(input, hero, T),
+            mG = botMarginFor(input, g, T);
           let best: { N: Province; i: number; d: number; terrain: string; sc: number } | null = null;
           // each neighbour's land and holder as the realm's own map gives them (R-043)
           const theMap = botMapAsKnown(input, pi);
