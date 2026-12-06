@@ -21,6 +21,7 @@ test checks that each such ruling has its row
 | P1-23ay | [R-172](../rulings/R-172-a-company-under-the-host-leader-still-pays-at-least-1-gold.md): a company the Host-Leader leads still pays at least 1 gold. Folds in KD-155. | Players: the Host-Leader's cheapest companies cost 1 gold, not 0 | Phase 1 | Small | – | ⬜ | | |
 | P1-23bd | [R-179](../rulings/R-179-only-your-own-realm-reads-your-heros-maximum-hp-falling-or-its-new-reckoning.md): only the hero's own realm reads his maximum HP falling outside a fight, or an old save's one-time new reckoning. Folds in KD-386 and KD-387. | Players: rivals no longer read another realm's hero's maximum HP | Phase 1 | Small | ✓ | ⬜ | | |
 | P1-23bg | [R-182](../rulings/R-182-what-a-realm-learns-of-another-realms-heroes-follows-the-maps-sight-rule.md): the Clairvoyance list, the realms met and the warnings follow the map's sight rule. Folds in KD-390. | Players: a realm learns nothing of a hero its map never showed | Phase 1 | Medium | ✓ | ⬜ | | |
+| B-45 | [R-237](../rulings/R-237-a-realms-bordering-provinces-are-those-its-map-draws-for-the-rulebook-and-the-computer-realms-too.md): the rulebook's Bordering line and the edge the computer realms plan with follow the map's bordering provinces (next to land held, or next to a province spied this turn), not land a hero merely stands on | Players: the rulebook says what the map draws; the computer realms see no further than a player would, so their play changes (a balance report) | Phase 1 | Small | ✓ | ⬜ | | |
 
 ## The groups
 

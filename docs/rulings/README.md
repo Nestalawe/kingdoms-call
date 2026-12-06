@@ -307,3 +307,4 @@ at once.
 | [R-234](R-234-they-crumble-when-two-or-more-skeletal-companies-crumble.md) | "They crumble" when two or more skeletal companies crumble | 2026-12-05 | Decided, not built | no test yet |
 | [R-235](R-235-a-game-nobody-wins-has-its-own-line-and-the-last-turn-gives-no-bar-warning.md) | A game nobody wins has its own line, and the last turn gives no bar warning | 2026-12-05 | Decided, not built | no test yet |
 | [R-236](R-236-a-realm-that-already-knows-its-picked-lead-is-told-so.md) | A realm that already knows its picked research lead is told so | 2026-12-05 | Decided, not built | no test yet |
+| [R-237](R-237-a-realms-bordering-provinces-are-those-its-map-draws-for-the-rulebook-and-the-computer-realms-too.md) | A realm's bordering provinces are those its map draws, for the rulebook and the computer realms too | 2026-11-24 | Decided, not built | no test yet |
