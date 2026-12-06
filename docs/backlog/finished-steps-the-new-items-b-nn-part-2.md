@@ -85,3 +85,5 @@ B-17's rows from B-17au on; its first rows are in
 - B-03: #1028 The people's names out of CI, the tools and the READMEs, and the names test extended to them
 - B-44: #1029 The merge helper kc-merge removed
 - B-43: #1033 The ways of working for a run no one watches
+- B-39: #1044 The backlog made current, one definition of a security weakness, the game-information and game-access defects listed, and the rulings of questions 205 and 206
+- B-41: #1044 Two questions for the maintainers: the Sage's level-8 tax rise (207), and when a migration goes to staging (208)
