@@ -35,7 +35,6 @@ import {
 } from './the-weights-each-bot-realms-seat-plays-read-live-the-newest-when-no-seat-is-set.ts';
 import { botPins } from './phase-one.ts';
 import { _charTitleMerit, computeStandings } from '../titles/reckoning.ts';
-import { theViewAComputerRealmPlansFrom } from './the-world-a-computer-realm-plans-from-kept-as-the-last-turn-ended.ts';
 import { TITLES_PUBLIC_FROM_TURN } from '../titles/perks.ts';
 import {
   botAssumedChar,
@@ -61,10 +60,7 @@ import type {
   TheInputAComputerRealmPlansFrom,
   TheInputsOfTheComputerRealmsBySeat,
 } from './the-input-a-computer-realm-plans-from-its-view-its-realm-its-heroes-and-its-door.ts';
-import {
-  aCopyOfAnOrderKeepingItsPaddingKind,
-  aPaddingOrder,
-} from './the-bots-record-of-their-choices-per-realm-per-turn-kept-outside-the-save.ts';
+import { aCopyOfAnOrderKeepingItsPaddingKind } from './the-bots-record-of-their-choices-per-realm-per-turn-kept-outside-the-save.ts';
 import {
   THE_ORDERS_A_HERO_GIVES_IN_A_SEASON,
   THE_PHASES_OF_A_SEASON,
@@ -75,6 +71,7 @@ import {
   aCopyOfAnOrderKeepingItsPaddingKindForTheInput,
   aPaddingOrderForTheInput,
 } from './the-bots-record-of-their-choices-per-realm-per-turn-kept-outside-the-save.ts';
+import { theViewOfARealmForTheInput } from './intel.ts';
 /** The world's provinces as they stand, where the code reads the list unguarded. */
 function theWorldsProvincesAsTheyStand(input: TheInputAComputerRealmPlansFrom) {
   // the saved game, for the reads still to fix: its own (B-17ci)
@@ -1076,7 +1073,7 @@ export function runBotActions(theInputs: TheInputsOfTheComputerRealmsBySeat) {
     if (botConceded(G, pi)) return; // a conceded realm only ever Defends
     // the ground under its heroes as its view shows it where the turn kept the world aside (B-17bm); the heroes
     // themselves as they stand, their orders written this turn
-    const view = theViewAComputerRealmPlansFrom(G, pi);
+    const view = theViewOfARealmForTheInput(input, pi);
     theCharactersOf(input)
       .filter((c): c is Character => c != null && c.alive && c.player === pi && !c._isHeir && isFillable(c))
       .forEach((c) => {
@@ -1102,7 +1099,7 @@ export function runBotActions(theInputs: TheInputsOfTheComputerRealmsBySeat) {
               : null;
         // Action-phase spells: the full ordered cast plan (offence, buffs, defence, resurrection,
         // economy) fills the free phases; whatever remains is practice / research / exploration.
-        const _castPlan = botCastPlan(input, c, G.world.provinces[c.location], {
+        const _castPlan = botCastPlan(input, c, theWorldsProvincesAsTheyStand(input)[c.location], {
           max: THE_ORDERS_A_HERO_GIVES_IN_A_SEASON - 1,
         });
         const castOrder = _castPlan[0] ?? null;
@@ -1128,11 +1125,11 @@ export function runBotActions(theInputs: TheInputsOfTheComputerRealmsBySeat) {
             return { action: 'research', target: '', extra: '', desc: 'Research' };
           return sk
             ? { action: 'practice', target: sk, extra: '', desc: 'Practice ' + theLabelOf(sk) }
-            : aPaddingOrder(G, 'hold', { action: 'defend', target: '', extra: '', desc: 'Hold' });
+            : aPaddingOrderForTheInput(input, 'hold', { action: 'defend', target: '', extra: '', desc: 'Hold' });
         };
         // 2026-09-26 (Toby item 1): unmapped ground under a character who is standing still is explored before any
         // practice — Practice is the last resort, not the default (a host's commander still drills it).
-        const _here = G.world.provinces[c.location];
+        const _here = theWorldsProvincesAsTheyStand(input)[c.location];
         const _hereAsSeen = view?.provinces[c.location];
         const _exploreHere =
           _landUnits < thePractice.theLandUnitsFromWhichACommanderDrillsTactical &&
@@ -1165,10 +1162,10 @@ export function runBotActions(theInputs: TheInputsOfTheComputerRealmsBySeat) {
             c.id,
             [
               ..._castPlan,
-              aCopyOfAnOrderKeepingItsPaddingKind(G, tail),
-              aCopyOfAnOrderKeepingItsPaddingKind(G, tail),
-              aCopyOfAnOrderKeepingItsPaddingKind(G, tail),
-              aCopyOfAnOrderKeepingItsPaddingKind(G, tail),
+              aCopyOfAnOrderKeepingItsPaddingKindForTheInput(input, tail),
+              aCopyOfAnOrderKeepingItsPaddingKindForTheInput(input, tail),
+              aCopyOfAnOrderKeepingItsPaddingKindForTheInput(input, tail),
+              aCopyOfAnOrderKeepingItsPaddingKindForTheInput(input, tail),
             ].slice(0, THE_ORDERS_A_HERO_GIVES_IN_A_SEASON),
           );
           return;
@@ -1186,10 +1183,10 @@ export function runBotActions(theInputs: TheInputsOfTheComputerRealmsBySeat) {
           const tail = practiceTail();
           overlay(c.id, [
             { action: 'search', target: String(li), extra: '', desc: 'Search Lair', prov: c.location },
-            aCopyOfAnOrderKeepingItsPaddingKind(G, tail),
-            aCopyOfAnOrderKeepingItsPaddingKind(G, tail),
-            aCopyOfAnOrderKeepingItsPaddingKind(G, tail),
-            aCopyOfAnOrderKeepingItsPaddingKind(G, tail),
+            aCopyOfAnOrderKeepingItsPaddingKindForTheInput(input, tail),
+            aCopyOfAnOrderKeepingItsPaddingKindForTheInput(input, tail),
+            aCopyOfAnOrderKeepingItsPaddingKindForTheInput(input, tail),
+            aCopyOfAnOrderKeepingItsPaddingKindForTheInput(input, tail),
           ]);
           return;
         }
@@ -1199,10 +1196,10 @@ export function runBotActions(theInputs: TheInputsOfTheComputerRealmsBySeat) {
             c.id,
             [
               ..._castPlan,
-              aCopyOfAnOrderKeepingItsPaddingKind(G, tail),
-              aCopyOfAnOrderKeepingItsPaddingKind(G, tail),
-              aCopyOfAnOrderKeepingItsPaddingKind(G, tail),
-              aCopyOfAnOrderKeepingItsPaddingKind(G, tail),
+              aCopyOfAnOrderKeepingItsPaddingKindForTheInput(input, tail),
+              aCopyOfAnOrderKeepingItsPaddingKindForTheInput(input, tail),
+              aCopyOfAnOrderKeepingItsPaddingKindForTheInput(input, tail),
+              aCopyOfAnOrderKeepingItsPaddingKindForTheInput(input, tail),
             ].slice(0, THE_ORDERS_A_HERO_GIVES_IN_A_SEASON),
           );
           return;
@@ -1221,7 +1218,7 @@ export function runBotActions(theInputs: TheInputsOfTheComputerRealmsBySeat) {
           fill(c.id, botSageOrResearch(skill));
           return;
         }
-        const prov = G.world.provinces[c.location];
+        const prov = theWorldsProvincesAsTheyStand(input)[c.location];
         const mapped = prov?.exploredBy ? Number(prov.exploredBy[pi]) || 0 : 0;
         if (prov && mapped < 100) {
           fill(c.id, { action: 'explore', target: '', extra: '', desc: 'Explore' });

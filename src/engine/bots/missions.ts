@@ -1,6 +1,5 @@
 import { theLevelTheBotsReadAHerosFameAs } from '../rules-on-plain-values/skills-in-order-and-a-heros-fame-in-words.ts';
 import { invisibilityWouldHideTheHeroNow } from '../rules-on-plain-values/whether-a-heros-invisibility-hides-him-now.ts';
-import { theViewAComputerRealmPlansFrom } from './the-world-a-computer-realm-plans-from-kept-as-the-last-turn-ended.ts';
 import { THE_STATES_TWO_REALMS_STAND_IN } from '../../content/the-relations-between-two-realms-the-three-states-a-pair-stands-in-and-the-treat-declaration.ts';
 import { THE_HERO_ORDERS } from '../../content/the-hero-orders-their-keys-the-names-the-turn-reads-them-by-and-their-tiers.ts';
 import {
@@ -125,6 +124,7 @@ import {
 import { botAtWarForTheInput } from './strategy.ts';
 import { aPaddingOrderForTheInput } from './the-bots-record-of-their-choices-per-realm-per-turn-kept-outside-the-save.ts';
 import { theMapsColumnsAndRows } from './intel.ts';
+import { theViewOfARealmForTheInput } from './intel.ts';
 /** The world's provinces as they stand, where the code reads the list unguarded. */
 function theWorldsProvincesAsTheyStand(input: TheInputAComputerRealmPlansFrom) {
   // the saved game, for the reads still to fix: its own (B-17cj)
@@ -2116,7 +2116,7 @@ export function runBotConcessions(
     const p = theRealmsOf(input)[pi];
     if (!p || p.conceded) return;
     // its own provinces from its view where the turn kept the world aside (B-17bk)
-    const view = theViewAComputerRealmPlansFrom(G, pi);
+    const view = theViewOfARealmForTheInput(input, pi);
     if ((view ? (asItsGuardReadsIt(view.me.provinces) ?? []) : (asItsGuardReadsIt(p.provinces) ?? [])).length > 0)
       return;
     // Belt and braces: the realm's own province list is the engine's record, but cross-check the
