@@ -138,9 +138,9 @@ by hand, but in [break-glass](supabase/README.md#break-glass-the-one-exception).
    descriptions that don't say what was wrong or how it could be used. If you find a weakness, say so
    to the person running your session, for a maintainer; don't write it into an issue, PR, commit, comment or
    doc.
-6. **Never copy from the private plan.** If your clone has a `plan/` folder, it's the private plan repo
-   (git-excluded): it holds only security work, one machine's run scripts and history. Never add its files, or text
-   from them, to this repo; the facts every session needs are in `docs/` (the table above).
+6. **Never copy from the private plan.** If your clone has a `plan/` folder, it's a maintainer's private plan repo
+   (git-excluded). Never add its files, or text from them, to this repo; the facts every session needs are in `docs/`
+   (the table above).
 
 ## Database changes
 
