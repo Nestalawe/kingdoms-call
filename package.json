@@ -71,6 +71,6 @@
     "@supabase/supabase-js": "2.120.0"
   },
   "overrides": {
-    "minimatch": "11.0.7"
+    "minimatch": "11.0.10"
   }
 }
