@@ -62,7 +62,14 @@ describe("botFervourMult: the rules' factors, with the bot's own conditions", ()
     commander: { readonly player: number | null; readonly isKing: boolean },
     host: readonly (object | null)[],
     onItsOwnProvince: boolean,
-  ) => botFervourMult(aRealm(alignment), commander, host as Parameters<typeof botFervourMult>[2], onItsOwnProvince, 0);
+  ) =>
+    botFervourMult(
+      theInputAComputerRealmPlansFrom(aRealm(alignment), 0),
+      commander,
+      host as Parameters<typeof botFervourMult>[2],
+      onItsOwnProvince,
+      0,
+    );
   test("a king defending his realm's province with a Monster and the dead; a hero attacking with them; a hero defending his realm's province with levies; a host with a gap; realm 0's garrison of no commander on its own province", () => {
     const theFactors = byCreed((creed) =>
       [

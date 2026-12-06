@@ -1207,10 +1207,12 @@ export function theItemsTheBotsKnowARivalsHeroCarries(
   });
 }
 export function botSkillsFor(
-  G: Pick<TheStateAsTheEstimatesReadIt, 'players' | 'turn'>,
+  input: TheInputAComputerRealmPlansFrom,
   pi: number,
   e: AHeroWhoseSkillsAreKnown | null | undefined,
 ) {
+  // the saved game, for the reads still to fix: its own (B-17cg)
+  const G = input.theSavedGameForTheReadsStillToFix;
   return botKnownSkills(G, pi, e) ?? BOT_ASSUMED_SKILLS;
 }
 // Sept 2026 (bot upgrade): the strength a commander REALLY brings — every unit discounted by the
@@ -1224,10 +1226,12 @@ export function botSkillsFor(
 /** The commander's realm as the discoveries' runners read it, as the viewer knows it: his own realm's, or any realm's
  *  when no viewer is named; a rival's as the viewer's Loremaster's board listed it; none for a realmless commander. */
 function theCommandersRealmAsTheViewerKnowsItsDiscoveries(
-  G: TheStateAsTheEstimatesReadIt,
+  input: TheInputAComputerRealmPlansFrom,
   c: ACommanderAsTheEstimatesReadHim | null | undefined,
   viewerPi: number | null | undefined,
 ) {
+  // the saved game, for the reads still to fix: its own (B-17cg)
+  const G = input.theSavedGameForTheReadsStillToFix;
   if (c?.player == null) return null;
   return aRealmAsTheViewerKnowsItsDiscoveries(G, c.player, viewerPi);
 }
@@ -1239,10 +1243,12 @@ function theCommandersRealmAsTheViewerKnowsItsDiscoveries(
  *  the skills `botSkillsFor` gives, the things the viewer's spies' record of him names (none without one), and no
  *  marks. */
 function aCommanderAsTheViewerKnowsHim<C extends ACommanderAsTheEstimatesReadHim>(
-  G: TheStateAsTheEstimatesReadIt,
+  input: TheInputAComputerRealmPlansFrom,
   c: C,
   viewerPi: number | null | undefined,
 ): C {
+  // the saved game, for the reads still to fix: its own (B-17cg)
+  const G = input.theSavedGameForTheReadsStillToFix;
   if (viewerPi == null || c.player === viewerPi) return c;
   // B-17bx: a commander of no realm (a guard's chieftain) as the view shows him; as he is where no turn kept the world
   if (c.player == null && !theViewAComputerRealmPlansFrom(G, viewerPi)) return c;
@@ -1297,10 +1303,12 @@ function theRaceOfARealmAsTheViewerKnowsIt(
 /** The heroes beside a commander as the Druid check reads them, the viewer's way: the world's, for one it knows as he
  *  is; for a rival known only in part, himself alone, so no companion's aura lifts him (B-17bw). */
 function theHeroesBesideACommanderAsTheViewerKnowsThem(
-  G: TheStateAsTheEstimatesReadIt,
+  input: TheInputAComputerRealmPlansFrom,
   c: ACommanderAsTheEstimatesReadHim,
   asKnown: ACommanderAsTheEstimatesReadHim,
 ): TheHeroesAsTheDruidCheckReadsThem {
+  // the saved game, for the reads still to fix: its own (B-17cg)
+  const G = input.theSavedGameForTheReadsStillToFix;
   return asKnown === c ? G.characters : [asKnown];
 }
 export function botEffForce(
@@ -1315,8 +1323,8 @@ export function botEffForce(
   const align = theAlignmentARealmReadsAs(
     c.player != null ? (asItsGuardReadsIt(G.players) ?? [])[c.player]?.alignment : undefined,
   );
-  const theRealm = theCommandersRealmAsTheViewerKnowsItsDiscoveries(G, c, viewerPi);
-  const asKnown = aCommanderAsTheViewerKnowsHim(G, c, viewerPi);
+  const theRealm = theCommandersRealmAsTheViewerKnowsItsDiscoveries(input, c, viewerPi);
+  const asKnown = aCommanderAsTheViewerKnowsHim(input, c, viewerPi);
   return (armies ?? c.armies ?? []).reduce((s, a) => {
     if (!a) return s;
     let m: number;
@@ -1326,7 +1334,7 @@ export function botEffForce(
         a,
         align,
         aRealmsDiscoveriesLetABeastFollowWithoutItsDruid(theRealm, { theUnitsType: a.type }),
-        theHeroesBesideACommanderAsTheViewerKnowsThem(G, c, asKnown),
+        theHeroesBesideACommanderAsTheViewerKnowsThem(input, c, asKnown),
       );
     } catch {
       m = 1;
@@ -1404,18 +1412,20 @@ export function theStrengthOfACompanyAfterItsKinTheGroundAndItsRaceGiftsAsTheBot
 // row) where both battles give it: to the realm defending a province it owns, a garrison too.
 // `defendingItsOwnProvince`: the host defends a province of `theRealm` (the commander's; a garrison's, its owner).
 export function botFervourMult(
-  G: TheStateAsTheEstimatesReadIt,
+  input: TheInputAComputerRealmPlansFrom,
   c: ACommanderAsTheEstimatesReadHim | null | undefined,
   armies: readonly (AUnitAsTheEstimatesWeighIt | null | undefined)[],
   defendingItsOwnProvince: boolean | null | undefined,
   theRealm: number | null | undefined = c?.player,
 ) {
+  // the saved game, for the reads still to fix: its own (B-17cg)
+  const G = input.theSavedGameForTheReadsStillToFix;
   let m = 1;
   if (c?.player != null)
     m = Math.max(
       m,
       THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY['savage-fury'].theRunner(
-        theAlignmentARealmReadsAs((G.players ?? [])[c.player]?.alignment),
+        theAlignmentARealmReadsAs((asItsGuardReadsIt(G.players) ?? [])[c.player]?.alignment),
         {
           isItSeizedByZeal: false,
           isItLedByTheKing: Boolean(c.isKing),
@@ -1426,7 +1436,7 @@ export function botFervourMult(
   if (defendingItsOwnProvince && theRealm != null)
     m *=
       THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY['righteous-defence'].theRunner(
-        theAlignmentARealmReadsAs((G.players ?? [])[theRealm]?.alignment),
+        theAlignmentARealmReadsAs((asItsGuardReadsIt(G.players) ?? [])[theRealm]?.alignment),
       ) ?? 1;
   return m;
 }
@@ -1462,10 +1472,10 @@ export function botBattleForce(
     c?.player != null ? (asItsGuardReadsIt(G.players) ?? [])[c.player]?.alignment : undefined,
   );
   const viewerPi = opts.viewerPi;
-  const theRealm = theCommandersRealmAsTheViewerKnowsItsDiscoveries(G, c, viewerPi);
+  const theRealm = theCommandersRealmAsTheViewerKnowsItsDiscoveries(input, c, viewerPi);
   const flank = doARealmsDiscoveriesWeightTheLinesBehindTheFront(theRealm);
   const width = battleFrontWidth(terrain);
-  const csk = c && viewerPi != null && c.player !== viewerPi ? botSkillsFor(G, viewerPi, c) : (c?.skills ?? {}); // Sept 2026 (A5): a rival's skills only as our spies reported them; B-17bx: a chieftain's too
+  const csk = c && viewerPi != null && c.player !== viewerPi ? botSkillsFor(input, viewerPi, c) : (c?.skills ?? {}); // Sept 2026 (A5): a rival's skills only as our spies reported them; B-17bx: a chieftain's too
   // (the skills read by any skill's name: an assumed profile names no Naval)
   const theSkillsWeighed: Readonly<Partial<Record<string, number>>> = csk;
   // Tactical's rise a level and its most, and Naval's rise, are the battle's rows; the levels the bots weigh are their
@@ -1485,7 +1495,7 @@ export function botBattleForce(
     1 +
     theBattlesRows.theRiseEachLevelOfNavalGivesHisFleetsAndSeaBeasts *
       Math.min(theWeights.theHighestLevelOfNavalTheBotsWeigh, Number(theSkillsWeighed['naval']) || 0); // Naval lifts fleets on land and sea
-  const asKnown = c ? aCommanderAsTheViewerKnowsHim(G, c, viewerPi) : null;
+  const asKnown = c ? aCommanderAsTheViewerKnowsHim(input, c, viewerPi) : null;
   const rows = armies
     .filter((a): a is AUnitAsTheEstimatesWeighIt => Boolean(a))
     .map((a) => {
@@ -1497,7 +1507,7 @@ export function botBattleForce(
             a,
             align,
             aRealmsDiscoveriesLetABeastFollowWithoutItsDruid(theRealm, { theUnitsType: a.type }),
-            theHeroesBesideACommanderAsTheViewerKnowsThem(G, c, asKnown),
+            theHeroesBesideACommanderAsTheViewerKnowsThem(input, c, asKnown),
           );
         } catch {
           m = 1;
@@ -1521,7 +1531,7 @@ export function botBattleForce(
     }); // flyers take Tactical (2026-09-23c); `a` so the grid can place by type
   return (
     battleLineTotal(rows, width, flank, { terrain, tac: Number(csk.tactical) || 0 }) *
-    botFervourMult(G, c, armies, defendingItsOwnProvince, theDefendingRealm)
+    botFervourMult(input, c, armies, defendingItsOwnProvince, theDefendingRealm)
   );
 }
 // B-17bu (R-043, a maintainer's answer of 4 December): a host of another realm's hero, or of a hero of no realm, that

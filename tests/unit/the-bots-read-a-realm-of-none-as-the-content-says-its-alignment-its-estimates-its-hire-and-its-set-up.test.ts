@@ -86,7 +86,7 @@ describe('the strength estimates: a realm of none gets no Druid waiver nor fervo
     return {
       dragon: each('Elder Dragons'),
       bear: each('Great Bears'),
-      fervour: botFervourMult(G, c, [], true),
+      fervour: botFervourMult(theInputAComputerRealmPlansFrom(G as unknown as GameState, 0), c, [], true),
       raised: botRecruitableTypes(
         aProvince as Parameters<typeof botRecruitableTypes>[0],
         theInputAComputerRealmPlansFrom(G as unknown as GameState, 0),

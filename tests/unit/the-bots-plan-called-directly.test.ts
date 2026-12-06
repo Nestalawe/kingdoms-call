@@ -1449,7 +1449,7 @@ describe('The intel and the setup on what no matrix game hands them', () => {
       fn('botEffForce')(theInputOf(G, 0), c, null),
       fn('botBattleForce')(theInputOf(G, 0), c, null, 'plains', null),
       fn('botDruidShortfall')(theInputOf(G, 0), c, null),
-      fn('botFervourMult')(G, c, [], false),
+      fn('botFervourMult')(theInputOf(G, 0), c, [], false),
       fn('theStrengthOfACompanyAfterItsKinTheGroundAndItsRaceGiftsAsTheBotsWeighIt')(
         G,
         null,

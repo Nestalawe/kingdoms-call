@@ -241,7 +241,7 @@ export function botCastPlan(
   const armiesIn = (N: Province) => botEnemyDefence(input, N, N.owner, pi); // judged on what this realm can see
   // B-17i2 (R-043): a rival hero's skills as this realm's spies last told them, else the assumed profile
   const skillTotal = (e: Character) =>
-    Object.values(botSkillsFor(G, pi, e)).reduce((a: number, b) => a + (Number(b) || 0), 0);
+    Object.values(botSkillsFor(input, pi, e)).reduce((a: number, b) => a + (Number(b) || 0), 0);
   // ── OFFENCE: enemies standing WITH the caster ──
   const theCompaniesItSees = (e: Character) => theCompaniesOfAHostAsTheRealmSeesThem(input, pi, e).length;
   const armyLeader = [...hereEnemies]
@@ -611,7 +611,7 @@ export function botHuntTarget(
       king,
       sc:
         (king ? theHunts.theWorthOfAnEnemyKingAsAQuarry : theHunts.theWorthOfAnEnemyHeroWhoIsNotAKingAsAQuarry) +
-        Object.values(botSkillsFor(G, pi, e)).reduce((a: number, b) => a + (Number(b) || 0), 0) - // as spied, or assumed
+        Object.values(botSkillsFor(input, pi, e)).reduce((a: number, b) => a + (Number(b) || 0), 0) - // as spied, or assumed
         d * theHunts.theWorthEachHopAwayTakesOffAQuarry -
         (mem ? theHunts.theWorthAQuarryFollowedByTrailTakesOffItsRank : 0),
     });
