@@ -1,4 +1,4 @@
-# Sets the Overlord on the live database (plan step P0-32a, decision D-13): the account whose email is the
+# Sets the Overlord on the live database (decision D-13): the account whose email is the
 # "production" environment's secret OVERLORD_EMAIL. Run by hand (Actions → Overlord → Run workflow) from main;
 # the owner approves each run (the "production" environment). Staging's Overlord is set by its seed instead
 # (supabase/seeds/staging.sql).

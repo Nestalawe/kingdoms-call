@@ -1,4 +1,4 @@
-// The dangerous-paths warning (decision D-07, amended 2026-10-09), run by
+// The dangerous-paths warning (decision D-07), run by
 // .github/workflows/dangerous-paths.yml.
 //
 // A pull request that changes a path listed in .github/dangerous-paths (a renamed file counts by its old
@@ -77,7 +77,7 @@ export function commentBody(matched: readonly string[]): string {
     .join('\n');
   const more = matched.length > MAX_LISTED ? `\n- …and ${String(matched.length - MAX_LISTED)} more` : '';
   return (
-    `${MARKER}\n**⚠️ Dangerous paths.** This pull request changes database, workflow or third-party code, ` +
+    `${MARKER}\n**⚠️ Dangerous paths.** This pull request changes the database, CI, the dependencies or the test harness, ` +
     `so talk it through with a maintainer before merging:\n${shown}${more}\n\n` +
     `_This is a warning, not a check: it doesn't block the merge. The list is in \`.github/dangerous-paths\`._`
   );

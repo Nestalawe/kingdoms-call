@@ -1,5 +1,5 @@
-# Warns on pull requests that change a dangerous path (decision D-07, amended 2026-10-09): database
-# migrations and access rules, workflows, or third-party code served with the site. It posts one comment
+# Warns on pull requests that change a dangerous path (decision D-07): database migrations and access
+# rules, workflows, the dependencies or the test harness (the list: .github/dangerous-paths). It posts one comment
 # (updated in place on later pushes) asking to talk the change through with a maintainer before merging.
 # It never blocks a merge: it isn't a required check, and the job succeeds even if it can't comment.
 #
