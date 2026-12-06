@@ -304,7 +304,7 @@ export function botRoles(input: TheInputAComputerRealmPlansFrom): ABotRealmsRole
   const kept = cache.roles[pi];
   if (kept) return kept;
   botUpdateIntel(input); // Sept 2026: refresh the memory of rival generals and heroes first
-  const all = theCharactersOf(input).filter((c) => asItsGuardReadsIt(c) && c.alive && c.player === pi && !c._isHeir);
+  const all = input.heroes().filter((c) => asItsGuardReadsIt(c) && c.alive && c.player === pi && !c._isHeir);
   // Sept 2026 (Toby: bot defence): standing DEFENDERS (c._botRole, set below) sit outside the
   // general ranking, so a defender who has raised three units is not pulled off his post as a new
   // field leader.
@@ -533,9 +533,9 @@ export function botLedger(input: TheInputAComputerRealmPlansFrom): ABotRealmsLed
   // (botRoles), after the world was kept.
   // 2026-09-28 (Toby: slayers must always have the gold to hunt rumours): a set sum a slayer (a few rumours) is set aside BEFORE any muster can spend it; botRumourAffordable / botSpendRumour draw on it first.
   {
-    const nSl = theCharactersOf(input).filter(
-      (c) => asItsGuardReadsIt(c) && c.alive && c.player === pi && c._botRole === 'slayer',
-    ).length;
+    const nSl = input
+      .heroes()
+      .filter((c) => asItsGuardReadsIt(c) && c.alive && c.player === pi && c._botRole === 'slayer').length;
     L.rumourFund = Math.max(0, Math.min(Math.max(0, budget), nSl * BOT_RUMOUR_FUND_PER_SLAYER()));
     L.budget -= L.rumourFund;
   }
@@ -543,9 +543,9 @@ export function botLedger(input: TheInputAComputerRealmPlansFrom): ABotRealmsLed
   // half the free treasury, BEFORE the planner and the economy can spend it; runBotPhaseOne('muster') opens
   // it for those hosts' Spring musters and hands back whatever is left.
   {
-    const nC = theCharactersOf(input).filter(
-      (c) => asItsGuardReadsIt(c) && c.alive && c.player === pi && !c._isHeir && botInContact(input, c),
-    ).length;
+    const nC = input
+      .heroes()
+      .filter((c) => asItsGuardReadsIt(c) && c.alive && c.player === pi && !c._isHeir && botInContact(input, c)).length;
     L.warChest = Math.max(0, Math.min(Math.floor(Math.max(0, L.budget) * BOT_P1.chestShare), nC * BOT_P1.chestPerHost));
     L.budget -= L.warChest;
   }
@@ -738,15 +738,17 @@ export function botRecruitCmdr(input: TheInputAComputerRealmPlansFrom, c: Charac
   const pi = input.seat;
   if (asItsGuardReadsIt(c) && (c._botRole === 'admiral' || c._botRole === 'skygeneral')) return c;
   return (
-    theCharactersOf(input).find(
-      (l) =>
-        asItsGuardReadsIt(l) &&
-        l.alive &&
-        l.player === pi &&
-        l.id !== c.id &&
-        l.location === c.location &&
-        botIsLeader(input, l.id),
-    ) ?? c
+    input
+      .heroes()
+      .find(
+        (l) =>
+          asItsGuardReadsIt(l) &&
+          l.alive &&
+          l.player === pi &&
+          l.id !== c.id &&
+          l.location === c.location &&
+          botIsLeader(input, l.id),
+      ) ?? c
   );
 }
 export function botFieldRecruitTokens(
@@ -989,9 +991,9 @@ function theSkillsAreAFightersSkills(skills: Readonly<Partial<Record<string, num
 }
 export function botNeedsSlayer(input: TheInputAComputerRealmPlansFrom) {
   const pi = input.seat;
-  return !theCharactersOf(input).some(
-    (c) => asItsGuardReadsIt(c) && c.alive && c.player === pi && c._botRole === 'slayer' && botIsFighter(c),
-  );
+  return !input
+    .heroes()
+    .some((c) => asItsGuardReadsIt(c) && c.alive && c.player === pi && c._botRole === 'slayer' && botIsFighter(c));
 }
 // B-17bx (R-043): a wanderer counts as a fighter by the skills the realm's view shows of him (his best skill, unless he
 // stands beside a hero of its own or its spies told it more); one it knows nothing of, not.
@@ -1025,9 +1027,9 @@ export function botHireOrder(input: TheInputAComputerRealmPlansFrom, c: Characte
   if (!hh) return null;
   // Self-play finding: an uncapped court (15 heroes, no army) ate the whole wage budget. Cap heroes
   // to the realm's size so wages stay with the field army.
-  const heroes = theCharactersOf(input).filter(
-    (x) => asItsGuardReadsIt(x) && x.alive && x.player === pi && !x.isKing && !x._isHeir,
-  ).length;
+  const heroes = input
+    .heroes()
+    .filter((x) => asItsGuardReadsIt(x) && x.alive && x.player === pi && !x.isKing && !x._isHeir).length;
   if (heroes >= botHeroCap(input)) return null;
   const wage = heroHireWage(theAlignmentARealmReadsAs(input.realm()?.alignment), hh.alignment, theBanWaived, hh);
   // a hero's wage (1–3g) is paid from the chest and no longer competes with troops for the upkeep

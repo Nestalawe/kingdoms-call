@@ -615,7 +615,7 @@ export function botSignaturePre(
     if (!c.isKing || sig.broker) return null;
     const hired = L.hired ?? new Set();
     L.hired = hired;
-    const heroes = theCharactersOf(input).filter((x) => x?.alive && x.player === pi && !x.isKing && !x._isHeir).length;
+    const heroes = input.heroes().filter((x) => x.alive && x.player === pi && !x.isKing && !x._isHeir).length;
     if (heroes < botHeroCap(input)) {
       let best: { readonly h: Character; readonly w: number; readonly v: number } | null = null;
       for (const { h, w, shown } of theWanderersTheBrokerMayChooseFrom(input, c)) {
@@ -767,8 +767,6 @@ export function botItemPre(
   c: Character,
   roles: ABotRealmsRoles | null | undefined,
 ) {
-  // the saved game, for the reads still to fix: its own (B-17cj)
-  const G = input.theSavedGameForTheReadsStillToFix;
   const pi = input.seat;
   const carried: readonly (Item | null | undefined)[] = theItemsWithGapsOf(c);
   const items = carried.filter((it): it is Item => Boolean(it));
@@ -830,10 +828,9 @@ export function botItemPre(
   const statsOf: Readonly<Partial<Record<string, ReadonlySet<string>>>> = BOT_ROLE_ITEM_STATS;
   const primaryOf: Readonly<Partial<Record<string, ReadonlySet<string>>>> = BOT_ROLE_ITEM_PRIMARY;
   const myStats = statsOf[myRole] ?? BOT_ROLE_ITEM_STATS.none;
-  const mates = theCharactersOf(input)
-    .filter((x): x is Character =>
-      Boolean(x?.alive && x.player === pi && x.id !== c.id && !x._isHeir && !isCharmedNow(G, x)),
-    )
+  const mates = input
+    .heroes()
+    .filter((x): x is Character => x.alive && x.player === pi && x.id !== c.id && !x._isHeir && !isCharmedNow(input, x))
     .map((x) => ({ x, role: botItemRoleOf(input, x, roles) }));
   const gives: Record<string, number[]> = {}; // recipient id → indices
   items
@@ -1538,16 +1535,18 @@ export function botSeaStrike(
       // rendezvous: an owned coast where a general with liftable foot soldiers stands, when the hulls have room
       if (bo === pi) {
         if (spare >= 1) {
-          const gen = theCharactersOf(input).find(
-            (l) =>
-              l?.alive &&
-              l.player === pi &&
-              l.id !== c.id &&
-              l.location === N.id &&
-              l._botRole !== 'admiral' &&
-              botIsLeader(input, l.id) &&
-              theUnitsWithGapsOf(l).some((a) => a && botLiftable(a.type) && !BOT_SEA_ALL.has(a.type)),
-          );
+          const gen = input
+            .heroes()
+            .find(
+              (l) =>
+                l.alive &&
+                l.player === pi &&
+                l.id !== c.id &&
+                l.location === N.id &&
+                l._botRole !== 'admiral' &&
+                botIsLeader(input, l.id) &&
+                theUnitsWithGapsOf(l).some((a) => a && botLiftable(a.type) && !BOT_SEA_ALL.has(a.type)),
+            );
           if (gen) {
             const lift = theUnitsWithGapsOf(gen).filter(
               (a) => a && botLiftable(a.type) && !BOT_SEA_ALL.has(a.type),
@@ -2161,7 +2160,7 @@ export function botRunSlayerSchool(input: TheInputAComputerRealmPlansFrom, roles
   const pi = input.seat;
   const res = botTurnCacheForTheInput(input).teach ?? {}; // mentorId → {phase: skill}
   botTurnCacheForTheInput(input).teach = res;
-  const mine = theCharactersOf(input).filter((x): x is Character => Boolean(x?.alive && x.player === pi && !x._isHeir));
+  const mine = input.heroes().filter((x): x is Character => x.alive && x.player === pi && !x._isHeir);
   const king = mine.find((x) => x.isKing) ?? null;
   const BUSY = new Set<string>([
     THE_HERO_ORDERS.search.key,

@@ -263,17 +263,18 @@ export function botSpecialistRoles(
   const p = input.realm();
   // Sept 2026 (Toby): the court's core is a general, a slayer and a scholar — and the KING may be any of the three.
   // He is a leader whenever his generalship ranks him one (botRoles); otherwise he takes slayer or scholar here.
-  const heroes = theCharactersOf(input).filter(
-    (c): c is Character =>
-      !!c &&
-      c.alive &&
-      c.player === pi &&
-      !c._isHeir &&
-      !roles.leaders.includes(c.id) &&
-      !roles.defenders.includes(c.id) &&
-      !theUnitsWithGapsOf(c).length &&
-      !excluded?.has(c.id),
-  );
+  const heroes = input
+    .heroes()
+    .filter(
+      (c): c is Character =>
+        c.alive &&
+        c.player === pi &&
+        !c._isHeir &&
+        !roles.leaders.includes(c.id) &&
+        !roles.defenders.includes(c.id) &&
+        !theUnitsWithGapsOf(c).length &&
+        !excluded?.has(c.id),
+    );
   const land = botLandCount(input),
     met = botHasMetPlayersForTheInput(input, pi),
     war = botAtWarForTheInput(input, pi),
@@ -423,9 +424,7 @@ export function botSpecialistRoles(
   }
   // 2026-09-26 (Toby): every hero also carries a SECONDARY specialist role (c._botRole2) — his next-best aptitude
   // — used whenever his primary role has no good action this year (botSpecialistOrders / the unarmed leader).
-  const allMine = theCharactersOf(input).filter(
-    (c): c is Character => !!c && c.alive && c.player === pi && !c._isHeir && !c.isKing,
-  );
+  const allMine = input.heroes().filter((c): c is Character => c.alive && c.player === pi && !c._isHeir && !c.isKing);
   for (const c of allMine) {
     const prim = (byId[c.id] ?? '') || (c._botRole ?? '') || null;
     let best: { readonly role: string; readonly a: number } | null = null;
@@ -549,7 +548,7 @@ export function botScholarOrders(
   if (!working) {
     // Sept 2026 (Toby): the scholar studies WITH THE KING (every king starts at Sage 1) — if the king's plan this
     // year keeps him in one province within a few hops, the scholar goes there; otherwise the capital.
-    const king = theCharactersOf(input).find((k) => k && k.alive && k.isKing && k.player === pi);
+    const king = input.heroes().find((k) => k.alive && k.isKing && k.player === pi);
     const ko = king && input.door.theOrdersOf(king.id);
     if (
       king &&
@@ -1276,9 +1275,7 @@ export function botMageOrders(
   };
   // idea 6: CHARM a seen wanderer in reach instead of paying his wage (court under the cap)
   if ((Number(sk.psychic) || 0) >= 1) {
-    const heroesNow = theCharactersOf(input).filter(
-      (x) => x && x.alive && x.player === pi && !x.isKing && !x._isHeir,
-    ).length;
+    const heroesNow = input.heroes().filter((x) => x.alive && x.player === pi && !x.isKing && !x._isHeir).length;
     let bestW: { readonly h: Character; readonly d: number } | null = null;
     if (heroesNow < botHeroCap(input))
       for (const h of theCharactersOf(input)) {
@@ -1371,10 +1368,11 @@ export function botMageOrders(
   }
   // siege beside a general who attacks this year (idea 4): his target is in my reach from here
   const _roles = botRoles(input);
-  const genHere = theCharactersOf(input).find(
-    (l) =>
-      l && l.alive && l.player === pi && l.id !== c.id && l.location === c.location && _roles.leaders.includes(l.id),
-  );
+  const genHere = input
+    .heroes()
+    .find(
+      (l) => l.alive && l.player === pi && l.id !== c.id && l.location === c.location && _roles.leaders.includes(l.id),
+    );
   const siege = genHere ? botPlannedAttackTarget(input, genHere) : null;
   const casts = botCastPlan(input, c, P, {
     max: theMage.theMostCastsAMageGivesBesideAGeneral,

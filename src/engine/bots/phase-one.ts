@@ -75,12 +75,6 @@ function theWorldsProvincesAsTheyStand(input: TheInputAComputerRealmPlansFrom) {
   const G = input.theSavedGameForTheReadsStillToFix;
   return G.world.provinces;
 }
-/** The world's characters, read as the code guards them (a world a test stages may lack the list). */
-function theCharactersOf(input: TheInputAComputerRealmPlansFrom) {
-  // the saved game, for the reads still to fix: its own (B-17ch)
-  const G = input.theSavedGameForTheReadsStillToFix;
-  return asItsGuardReadsIt(G.characters) ?? [];
-}
 /** The world's provinces, read as the code guards them (a world a test stages may lack the list). */
 function theProvincesOf(input: TheInputAComputerRealmPlansFrom) {
   // the saved game, for the reads still to fix: its own (B-17ch)
@@ -218,7 +212,7 @@ export function botPins(input: TheInputAComputerRealmPlansFrom) {
   const pins = new Map<number, number>();
   cache.pins[pi] = pins;
   if (!botAtWarForTheInput(input, pi)) return pins;
-  const mine = theCharactersOf(input).filter((c) => asItsGuardReadsIt(c) && c.alive && c.player === pi && !c._isHeir);
+  const mine = input.heroes().filter((c) => asItsGuardReadsIt(c) && c.alive && c.player === pi && !c._isHeir);
   const casters = mine.filter((c) => (Number(asItsGuardReadsIt(c.skills)?.elemental) || 0) >= 1);
   if (!casters.length) return pins;
   const hosts = mine.filter((c) => theUnitsOf(c).length);

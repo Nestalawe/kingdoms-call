@@ -297,9 +297,7 @@ export function runBotMovement(
     botNoteLand(input); // expansion-pressure bookkeeping (once per turn)
     const L = botLedger(input),
       roles = botRoles(input);
-    const all = theCharactersOf(input).filter(
-      (c): c is Character => c != null && c.alive && c.player === pi && !c._isHeir,
-    );
+    const all = input.heroes().filter((c): c is Character => c.alive && c.player === pi && !c._isHeir);
     const chars = all.filter((c) => theUnitsWithGapsOf(c).length > 0);
     const assigned = new Set<number>();
     botPlanAssaults(input, chars, assigned); // concentrated assaults (gang up on strong provinces)
@@ -578,9 +576,7 @@ export function runBotMovement(
         // ── SEEK A WANDERER first — a new hero outranks a
         // turn of escort duty; the recruit becomes the next companion. ──
         let bestH: { h: Character; d: number; de: number } | null = null;
-        const _heroesNow = theCharactersOf(input).filter(
-          (x) => x?.alive && x.player === pi && !x.isKing && !x._isHeir,
-        ).length;
+        const _heroesNow = input.heroes().filter((x) => x.alive && x.player === pi && !x.isKing && !x._isHeir).length;
         // ── 2026-09-17: THE WANDERER MUST BE ONE THE REALM CAN SEE. ────
         // (owned ground, a character of ours standing there, or a Spy this turn; never a hero who
         // moved in unspotted or is cloaked), so a bot now only chases wanderers it has actually
@@ -1410,9 +1406,7 @@ export function runBotMovement(
       }
       // Sept 2026 (Toby: hire as much as possible): a host with nothing to attack walks to a seen wanderer and hires him.
       {
-        const heroesNow = theCharactersOf(input).filter(
-          (x) => x?.alive && x.player === pi && !x.isKing && !x._isHeir,
-        ).length;
+        const heroesNow = input.heroes().filter((x) => x.alive && x.player === pi && !x.isKing && !x._isHeir).length;
         // the Hire Hero order's waiver of the ban between Divine and Undead (Diplomatic Protocols), as the order asks it
         const theBanWaived = doARealmsDiscoveriesWaiveTheHiringBan(input.realm());
         let bestH: { h: Character; d: number; de: number } | null = null;

@@ -46,7 +46,7 @@ export interface TheInputAComputerRealmPlansFrom {
   /** The realm's own record as it stands now, with the bots' memory on it; undefined for a seat with no realm (or a
    *  world a test stages without its list of realms). */
   readonly realm: () => ARealmsRecord | undefined;
-  /** The realm's own living heroes as they stand now. */
+  /** The realm's own living heroes as they stand now (none on a world a test stages without its list of heroes). */
   readonly heroes: () => readonly Character[];
   /** The door for orders: its own living heroes' five phases, by hero id. */
   readonly door: TheDoorForARealmsOrders;
@@ -66,7 +66,8 @@ export function theInputAComputerRealmPlansFrom(G: GameState, seat: number): The
     turn: G.turn,
     view: () => theViewAComputerRealmPlansFrom(G, seat),
     realm: () => (asItsGuardReadsIt(G.players) ?? [])[seat] ?? undefined,
-    heroes: () => G.characters.filter((c) => c.alive && c.player === seat),
+    heroes: () =>
+      (asItsGuardReadsIt(G.characters) ?? []).filter((c) => asItsGuardReadsIt(c) && c.alive && c.player === seat),
     door: {
       theOrdersOf: (heroId) => (isItsOwnLivingHero(heroId) ? theTurnsOrders()[String(heroId)] : undefined),
       writeTheOrdersOf: (heroId, phases) => {

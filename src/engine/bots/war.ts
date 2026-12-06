@@ -64,7 +64,7 @@ function itsOwnHeroesAlive(input: TheInputAComputerRealmPlansFrom): readonly Cha
   const pi = input.seat;
   const view = input.view();
   if (view) return view.ownHeroes.filter((c) => c.alive);
-  return theCharactersOf(input).filter((c): c is Character => c != null && c.alive && c.player === pi);
+  return input.heroes().filter((c): c is Character => c.alive && c.player === pi);
 }
 /** The realms, where the code tests the list for a gap. */
 function theRealmsOf(
@@ -434,7 +434,7 @@ export function botWarAssess(
       opp.push('capital unguarded');
   }
   // 5 + 8 + alignment: the bar
-  const king = theCharactersOf(input).find((c) => c?.alive && c.isKing && c.player === pi);
+  const king = input.heroes().find((c) => c.alive && c.isKing && c.player === pi);
   const lean =
     (((pi * theBarAndPrize.theMixOfARealmsPlaceInItsFixedLeanTowardsWar +
       (pls[pi]?.name ?? '').length * theBarAndPrize.theMixOfTheLengthOfARealmsNameInItsFixedLeanTowardsWar) %

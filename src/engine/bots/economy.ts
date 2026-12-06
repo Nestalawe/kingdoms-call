@@ -195,8 +195,9 @@ export function runBotEconomy(theInputs: TheInputsOfTheComputerRealmsBySeat) {
       return !o || o.every((x) => x == null || x.action === THE_HERO_ORDERS.defend.key || botIsTeach(x));
     }; // a teaching phase (slayer school) is kept, the rest is filled
     // Leaders first (their host is the priority), then feeders raising troops to carry to a host.
-    const holders = theCharactersOf(input)
-      .filter((c): c is Character => c != null && c.alive && c.player === pi && !c._isHeir && isIdle(c))
+    const holders = input
+      .heroes()
+      .filter((c): c is Character => c.alive && c.player === pi && !c._isHeir && isIdle(c))
       .sort((a, b) => (roles.leaders.includes(b.id) ? 1 : 0) - (roles.leaders.includes(a.id) ? 1 : 0));
     theTallyOf(L).holdersIdle = holders.length;
     theTallyOf(L).holdersInRecruit = holders.filter((c) => {
@@ -213,9 +214,9 @@ export function runBotEconomy(theInputs: TheInputsOfTheComputerRealmsBySeat) {
       // Field troops muster to a co-located LEADER's banner when one stands here; else to the
       // holder
       // (a feeder, who then carries them to the nearest host next turn).
-      const ld = theCharactersOf(input).find(
-        (l) => l?.alive && l.player === pi && roles.leaders.includes(l.id) && l.location === c.location,
-      );
+      const ld = input
+        .heroes()
+        .find((l) => l.alive && l.player === pi && roles.leaders.includes(l.id) && l.location === c.location);
       const dest = ld && ld.id !== c.id ? ld.id : null;
       const toks = botFieldRecruitTokens(input, c, prov, L);
       const ro = botRecruitOrder(toks, dest);
@@ -353,10 +354,12 @@ export function runBotEconomy(theInputs: TheInputsOfTheComputerRealmsBySeat) {
         }
         return out;
       };
-      const mine = theCharactersOf(input).filter(
-        (x): x is Character =>
-          x != null && x.alive && x.player === pi && !x._isHeir && Array.isArray(input.door.theOrdersOf(x.id)),
-      );
+      const mine = input
+        .heroes()
+        .filter(
+          (x): x is Character =>
+            x.alive && x.player === pi && !x._isHeir && Array.isArray(input.door.theOrdersOf(x.id)),
+        );
       const L_ = new Map<number, (number | null)[]>();
       mine.forEach((x) => L_.set(x.id, locs(x)));
       /** A hero's places by phase, which L_ holds for each of `mine`: for none, the TypeError its read would throw. */
@@ -505,10 +508,11 @@ export function runBotOrderHygiene(theInputs: TheInputsOfTheComputerRealmsBySeat
     };
     const P = theRealmsOf(input)[pi];
     if (!P) return;
-    const mine = theCharactersOf(input).filter(
-      (x): x is Character =>
-        x != null && x.alive && x.player === pi && !x._isHeir && Array.isArray(input.door.theOrdersOf(x.id)),
-    );
+    const mine = input
+      .heroes()
+      .filter(
+        (x): x is Character => x.alive && x.player === pi && !x._isHeir && Array.isArray(input.door.theOrdersOf(x.id)),
+      );
     if (!mine.length) return;
     const LOC = new Map<number, (number | null)[]>();
     mine.forEach((x) => LOC.set(x.id, botOrderLocs(input, x)));

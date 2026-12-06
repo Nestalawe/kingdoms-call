@@ -292,9 +292,7 @@ export function botCastPlan(
   // pinned province (its caster is already on it), never the siege target.
   {
     const oursThere = (N: Province) =>
-      theCharactersOf(input).some(
-        (x) => x?.alive && x.player === pi && x.location === N.id && theUnitsOf(x).length > 0,
-      );
+      input.heroes().some((x) => x.alive && x.player === pi && x.location === N.id && theUnitsOf(x).length > 0);
     const _pins = botPins(input);
     const fl = withArmies.find((N) => N.id !== choices.siege && !oursThere(N) && !_pins.has(N.id));
     if (fl) push('elemental', theNameOfTheSpell('flood'), fl.id, 'Cast Flood on ' + fl.name);
@@ -377,14 +375,16 @@ export function botCastPlan(
       THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY['the-divine-blessing'].theRunner(theRealmsOf(input)[pi]?.alignment, {
         isTheCasterTheKing: true,
       }) !== null &&
-      theCharactersOf(input).some(
-        (k) =>
-          k?.alive &&
-          k.isKing &&
-          k.player === pi &&
-          k.location === c.location &&
-          (Number(asItsGuardReadsIt(k.skills)?.white) || 0) >= 1,
-      );
+      input
+        .heroes()
+        .some(
+          (k) =>
+            k.alive &&
+            k.isKing &&
+            k.player === pi &&
+            k.location === c.location &&
+            (Number(asItsGuardReadsIt(k.skills)?.white) || 0) >= 1,
+        );
     if (own && !kingHere)
       push('white', theNameOfTheSpell('bless-province'), own.id, 'Cast Bless Province on ' + own.name);
   }
@@ -670,9 +670,8 @@ const theOrdersThatLeaveABotHeroFreeToCrossTrain: readonly string[] = [
 ];
 export function botCrossTrainSkill(input: TheInputAComputerRealmPlansFrom, c: Character) {
   const pi = input.seat;
-  const partners = theCharactersOf(input).filter(
+  const partners = input.heroes().filter(
     (x): x is Character =>
-      x != null &&
       x.alive &&
       x.player === pi &&
       x.location === c.location &&
@@ -716,12 +715,14 @@ export function botCrossTrainSkill(input: TheInputAComputerRealmPlansFrom, c: Ch
   };
   const need: Partial<Record<string, number | undefined>> = {};
   Object.keys(NEED_SKILLS).forEach((k) => {
-    const n = theCharactersOf(input).filter(
-      (x) =>
-        x?.alive &&
-        x.player === pi &&
-        (Number(theSkillsByName(x)[k]) || 0) >= theCrossTraining.theLevelOfACraftAtWhichAHeroHoldsItForTheCourt,
-    ).length;
+    const n = input
+      .heroes()
+      .filter(
+        (x) =>
+          x.alive &&
+          x.player === pi &&
+          (Number(theSkillsByName(x)[k]) || 0) >= theCrossTraining.theLevelOfACraftAtWhichAHeroHoldsItForTheCourt,
+      ).length;
     need[k] = n < theCrossTraining.theHoldersOfACraftFromWhichTheCourtWantsNoMore ? NEED_SKILLS[k] : 0;
   });
   for (const sk of SKILLS) {
@@ -882,7 +883,7 @@ export function botTargetTitles(input: TheInputAComputerRealmPlansFrom): string[
     try {
       const st = asItsGuardReadsIt(view ? view.titles.holders : computeStandings(G).titles) ?? {};
       // its own heroes' merit, read as they stand
-      const mine = theCharactersOf(input).filter((c): c is Character => c != null && c.alive && c.player === pi);
+      const mine = input.heroes().filter((c): c is Character => c.alive && c.player === pi);
       const picks: [string, number][] = [];
       TITLE_DEFS.forEach((t) => {
         if (t.kingdomLevel) return;
@@ -1074,8 +1075,9 @@ export function runBotActions(theInputs: TheInputsOfTheComputerRealmsBySeat) {
     // the ground under its heroes as its view shows it where the turn kept the world aside (B-17bm); the heroes
     // themselves as they stand, their orders written this turn
     const view = theViewOfARealmForTheInput(input, pi);
-    theCharactersOf(input)
-      .filter((c): c is Character => c != null && c.alive && c.player === pi && !c._isHeir && isFillable(c))
+    input
+      .heroes()
+      .filter((c): c is Character => c.alive && c.player === pi && !c._isHeir && isFillable(c))
       .forEach((c) => {
         const maxHp = c.maxHp,
           hp = asItsGuardReadsIt(c.hp) ?? maxHp;
