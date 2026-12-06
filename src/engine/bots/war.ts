@@ -41,6 +41,12 @@ import type { ABattlesNews } from '../world/the-news-the-world-keeps-of-each-bat
 import type { PhaseOrder } from '../../schemas/orders-a-realm-submits.ts';
 import type { Army, BotIntelHero, Character, GameState, Province } from '../../schemas/saved-game-state.ts';
 import type { TheInputAComputerRealmPlansFrom } from './the-input-a-computer-realm-plans-from-its-view-its-realm-its-heroes-and-its-door.ts';
+/** The world's provinces as they stand, where the code reads the list unguarded. */
+function theWorldsProvincesAsTheyStand(input: TheInputAComputerRealmPlansFrom) {
+  // the saved game, for the reads still to fix: its own (B-17ch)
+  const G = input.theSavedGameForTheReadsStillToFix;
+  return G.world.provinces;
+}
 
 // Its types (plan P1-10b44): each parameter typed as wide as the body's guards, so each guard stays.
 /** The world's characters, where the code tests the list for a gap. */
@@ -91,9 +97,7 @@ function theTurnsOrders(
 /** The province an assault's target names, which the code has just found next to a hero: for none, the TypeError its
  *  read would throw. */
 function theTargetedProvince(input: TheInputAComputerRealmPlansFrom, id: number): Province {
-  // the saved game, for the reads still to fix: its own (B-17ch)
-  const G = input.theSavedGameForTheReadsStillToFix;
-  const X = G.world.provinces[id];
+  const X = theWorldsProvincesAsTheyStand(input)[id];
   if (X === undefined) throw new TypeError("Cannot read properties of undefined (reading 'tax')");
   return X;
 }
@@ -421,7 +425,7 @@ export function botWarAssess(
   if (news.some((x) => (x.a === j && !x.w) || (x.d === j && x.w))) opp.push('lost a battle');
   // the rival's capital as the realm's map shows its crown, seen now or as last seen (B-17cb, R-043)
   const home = botTheCapitalOfAsItsMapShows(input, j),
-    H = home != null ? G.world.provinces[home] : null;
+    H = home != null ? theWorldsProvincesAsTheyStand(input)[home] : null;
   if (H && botKnows(input, H.id)) {
     const I = botEnemyIntel(input);
     if (
@@ -433,7 +437,7 @@ export function botWarAssess(
           r.provId !== H.id
         ))
           return false;
-        const P = G.world.provinces[r.provId];
+        const P = theWorldsProvincesAsTheyStand(input)[r.provId];
         if (!P) return false;
         const d = botPathLenAny(input, P, H.id, BOT_WAR.farFromHome);
         return d == null || d >= BOT_WAR.farFromHome;
@@ -576,7 +580,7 @@ export function botPlanAssaults(
   const byTarget: Record<number, { c: Character; dirIdx: number }[]> = {};
   chars.forEach((c) => {
     if (assigned.has(c.id)) return;
-    const P = G.world.provinces[c.location];
+    const P = theWorldsProvincesAsTheyStand(input)[c.location];
     if (!P) return;
     if (isPinnedOrNeeded(c, P)) return; // defence first
     for (let i = 0; i < 6; i++) {

@@ -127,6 +127,12 @@ import {
   THE_WEIGHTS_OF_THE_SEAT_IN_PLAY,
   eachComputerRealmPlansFromItsInputInItsSeat,
 } from './the-weights-each-bot-realms-seat-plays-read-live-the-newest-when-no-seat-is-set.ts';
+/** The world's provinces as they stand, where the code reads the list unguarded. */
+function theWorldsProvincesAsTheyStand(input: TheInputAComputerRealmPlansFrom) {
+  // the saved game, for the reads still to fix: its own (B-17ch)
+  const G = input.theSavedGameForTheReadsStillToFix;
+  return G.world.provinces;
+}
 
 const theFallen = THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.movementRaisingTheFallen;
 const theCompanions = THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.movementCompanions;
@@ -212,9 +218,7 @@ function aMoveOrderOnThePath(d: number | undefined, desc: string) {
 /** The province a threat to the capital stands in (botHomeThreat found it there): one off the map throws the
  *  `TypeError` the read of its neighbours threw. */
 function theProvinceOfTheThreat(input: TheInputAComputerRealmPlansFrom, provId: number): Province {
-  // the saved game, for the reads still to fix: its own (B-17ch)
-  const G = input.theSavedGameForTheReadsStillToFix;
-  const TP = G.world.provinces[provId];
+  const TP = theWorldsProvincesAsTheyStand(input)[provId];
   if (!TP) throw new TypeError('no province ' + String(provId) + ' for the threat to the capital');
   return TP;
 }
@@ -238,7 +242,7 @@ export function botResurrectErrands(
   roles: ABotRealmsRoles,
   assigned: Set<number>,
 ) {
-  // the saved game, for the reads still to fix: intel's (B-17cg), its own (B-17ch)
+  // the saved game, for the reads still to fix: intel's (B-17cg)
   const G = input.theSavedGameForTheReadsStillToFix;
   const pi = input.seat;
   const targets = botRaiseTargets(input);
@@ -246,7 +250,7 @@ export function botResurrectErrands(
   const cache = botTurnCache(G);
   const D = (cache.raiseDiag = cache.raiseDiag ?? []);
   targets.forEach(({ g, loc }) => {
-    const X = G.world.provinces[loc];
+    const X = theWorldsProvincesAsTheyStand(input)[loc];
     if (!X || X.terrain === 'sea') return;
     let best: { c: Character; path: (number | undefined)[] } | null = null;
     for (const c of all) {
@@ -254,7 +258,7 @@ export function botResurrectErrands(
       if (roles.leaders.includes(c.id) && theUnitsWithGapsOf(c).length) continue; // a general with a host keeps to the war
       const hp = theHitPointsOf(c);
       if (hp < c.maxHp * theFallen.theShareOfHisMostHitPointsAMageMustHaveToWalkToRaiseTheFallen) continue;
-      const P = G.world.provinces[c.location];
+      const P = theWorldsProvincesAsTheyStand(input)[c.location];
       if (!P) continue;
       const path =
         P.id === X.id ? [] : botPathDirs(input, pi, P, X.id, theFallen.theMostHopsAMageWalksToRaiseTheFallen, true);

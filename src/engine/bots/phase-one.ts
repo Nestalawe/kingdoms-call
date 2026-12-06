@@ -60,6 +60,12 @@ import {
   eachComputerRealmPlansFromItsInputInItsSeat,
 } from './the-weights-each-bot-realms-seat-plays-read-live-the-newest-when-no-seat-is-set.ts';
 import { THE_ORDERS_A_HERO_GIVES_IN_A_SEASON } from '../rules-on-plain-values/the-orders-a-hero-gives-in-a-season-and-the-hit-points-he-has-when-his-maximum-is-not-written.ts';
+/** The world's provinces as they stand, where the code reads the list unguarded. */
+function theWorldsProvincesAsTheyStand(input: TheInputAComputerRealmPlansFrom) {
+  // the saved game, for the reads still to fix: its own (B-17ch)
+  const G = input.theSavedGameForTheReadsStillToFix;
+  return G.world.provinces;
+}
 /** The world's characters, read as the code guards them (a world a test stages may lack the list). */
 function theCharactersOf(input: TheInputAComputerRealmPlansFrom) {
   // the saved game, for the reads still to fix: its own (B-17ch)
@@ -168,13 +174,11 @@ export function botOrderDest(
   cur: Province | null | undefined,
   o: AnOrderAsThePassReadsIt,
 ) {
-  // the saved game, for the reads still to fix: its own (B-17ch)
-  const G = input.theSavedGameForTheReadsStillToFix;
   if (!cur || !o) return null;
   if (theTargetAsWords(o).startsWith('dir:'))
     return botNeighbourProv(input, cur, BOT_HEX_DIRS.indexOf(theTargetAsWords(o).slice(4)));
   const n = Number(o.target);
-  return Number.isFinite(n) ? G.world.provinces[n] : null;
+  return Number.isFinite(n) ? theWorldsProvincesAsTheyStand(input)[n] : null;
 }
 export function botIsFiller(o: AnOrderAsThePassReadsIt) {
   return (
@@ -236,7 +240,7 @@ export function botPins(input: TheInputAComputerRealmPlansFrom) {
       if (f > best) best = f;
     }
     const near = hosts.some((h) => {
-      const H = G.world.provinces[h.location];
+      const H = theWorldsProvincesAsTheyStand(input)[h.location];
       return H && hexDistP(H, X, G.world.cols) <= theOrdersAndReach.theHopsWithinWhichAHostCountsAsNearAProvince;
     });
     if (!border && !near) return;
@@ -248,7 +252,7 @@ export function botPins(input: TheInputAComputerRealmPlansFrom) {
   cands.forEach(({ X }) => {
     const cs = casters
       .filter((c) => {
-        const P = G.world.provinces[c.location];
+        const P = theWorldsProvincesAsTheyStand(input)[c.location];
         return P && P.id !== X.id && botAdj(input, P, X) && (used.get(c.id) ?? 0) < botCastLimit(input, c, 'elemental');
       })
       .sort((a, b) => (theUnitsOf(a).length ? 1 : 0) - (theUnitsOf(b).length ? 1 : 0))[0]; // an unarmed mage before a general

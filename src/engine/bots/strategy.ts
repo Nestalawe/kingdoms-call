@@ -108,6 +108,18 @@ function theSkillsOfTheGrave(g: Grave): Grave['skills'] {
 import { theNameOfTheSpell } from './the-name-of-a-spell-by-its-slug.ts';
 import { theAlignmentARealmReadsAs } from '../rules-on-plain-values/the-alignment-a-realm-reads-as-its-own-or-the-one-a-realm-of-none-reads-as.ts';
 import type { TheInputAComputerRealmPlansFrom } from './the-input-a-computer-realm-plans-from-its-view-its-realm-its-heroes-and-its-door.ts';
+/** The world's provinces as they stand, where the code reads the list unguarded. */
+function theWorldsProvincesAsTheyStand(input: TheInputAComputerRealmPlansFrom) {
+  // the saved game, for the reads still to fix: its own (B-17cg)
+  const G = input.theSavedGameForTheReadsStillToFix;
+  return G.world.provinces;
+}
+/** The realms as they stand, where the code reads the list unguarded. */
+function theWorldsRealmsAsTheyStand(input: TheInputAComputerRealmPlansFrom) {
+  // the saved game, for the reads still to fix: its own (B-17cg)
+  const G = input.theSavedGameForTheReadsStillToFix;
+  return G.players;
+}
 /** The world's characters, read as the code guards them (a world a test stages may lack the list). */
 function theCharactersOf(input: TheInputAComputerRealmPlansFrom) {
   // the saved game, for the reads still to fix: its own (B-17cg)
@@ -164,7 +176,7 @@ export function botHomeId(input: TheInputAComputerRealmPlansFrom) {
   const G = input.theSavedGameForTheReadsStillToFix;
   const pi = input.seat;
   const home = input.realm()?.homeProvinceId;
-  const h = G.world.provinces[home ?? -1]; // a realm of no home reads no province, as `provinces[undefined]` did
+  const h = theWorldsProvincesAsTheyStand(input)[home ?? -1]; // a realm of no home reads no province, as `provinces[undefined]` did
   // its own land from its view where the turn kept the world (B-17bo)
   if (whetherTheRealmHoldsTheProvinceAsItsViewShows(G, pi, h)) return h.id;
   let best: Province | null = null;
@@ -198,7 +210,7 @@ function theHopsABotsColumnMayMakeInASeason(
   ); // illusions set no pace
   const heroes = theCharactersOf(input);
   const hisSkill = (theSkill: string) => Number(effSkillOf(c, theSkill, heroes)) || 0;
-  const hisRealm = c.player != null ? G.players[c.player] : null;
+  const hisRealm = c.player != null ? theWorldsRealmsAsTheyStand(input)[c.player] : null;
   // the titles he holds, by the holders worked out at the turn's start (a hero of no id holds none)
   const heHoldsTheTitle = (theTitle: AMinorTitlesSlug) =>
     asItsGuardReadsIt(c.id) != null && G._minorHolders?.[theTitle]?.charId === c.id;
@@ -661,7 +673,7 @@ export function botUnderAttack(input: TheInputAComputerRealmPlansFrom) {
     ))
       return false;
     if (!botSeesChar(input, pi, e)) return false;
-    const P = G.world.provinces[e.location];
+    const P = theWorldsProvincesAsTheyStand(input)[e.location];
     if (!P) return false;
     // its own land from its view where the turn kept the world (B-17bo)
     if (whetherTheRealmHoldsTheProvinceAsItsViewShows(G, pi, P)) return true;
@@ -1271,11 +1283,11 @@ export function botEnemyHostsIn(input: TheInputAComputerRealmPlansFrom, X: Provi
 }
 // A host in CONTACT: battle running here, a visible at-war host here or next door, or standing on enemy ground.
 export function botInContact(input: TheInputAComputerRealmPlansFrom, c: Character | null | undefined) {
-  // the saved game, for the reads still to fix: intel's and its own (B-17cg)
+  // the saved game, for the reads still to fix: intel's (B-17cg)
   const G = input.theSavedGameForTheReadsStillToFix;
   const pi = input.seat;
   if (!c || !(asItsGuardReadsIt(c.armies) ?? []).length) return false;
-  const P = G.world.provinces[c.location];
+  const P = theWorldsProvincesAsTheyStand(input)[c.location];
   if (!P) return false;
   if (P._battleUnresolved || botEnemyHostsIn(input, P).length) return true;
   if (P.owner != null && P.owner !== pi && botRelationRaw(G, pi, P.owner) === THE_STATES_TWO_REALMS_STAND_IN.atWar)
@@ -1623,7 +1635,7 @@ export function botNearbyThreat(input: TheInputAComputerRealmPlansFrom, c: Chara
   // the saved game, for the reads still to fix: intel's and its own (B-17cg)
   const G = input.theSavedGameForTheReadsStillToFix;
   const pi = input.seat;
-  const P = G.world.provinces[c.location];
+  const P = theWorldsProvincesAsTheyStand(input)[c.location];
   if (!P) return false;
   // a host nearby sets a watch only if the realm can see it standing there.
   return theCharactersOf(input).some(
@@ -1636,7 +1648,7 @@ export function botNearbyThreat(input: TheInputAComputerRealmPlansFrom, c: Chara
       botRelationRaw(G, pi, e.player) !== THE_STATES_TWO_REALMS_STAND_IN.allied &&
       botSeesChar(input, pi, e) &&
       (() => {
-        const X = G.world.provinces[e.location];
+        const X = theWorldsProvincesAsTheyStand(input)[e.location];
         return X && hexDistP(P, X, G.world.cols) <= theReach.theHexesWithinWhichAnArmedHostSetsAWatch;
       })(),
   );
@@ -1934,8 +1946,6 @@ export function botLiftable(t: string) {
 // B-17k1 (R-043): a rival out of sight is where the realm's note last placed him, alive to the realm (his death
 // unseen), and leads no companies in the copy (the note gives only their count and strength, which no duel reads).
 export function botAssumedChar(input: TheInputAComputerRealmPlansFrom, e: Character) {
-  // the saved game, for the reads still to fix: its own (B-17cg)
-  const G = input.theSavedGameForTheReadsStillToFix;
   const pi = input.seat;
   if (e.player === pi) return e; // our own
   // B-17bx: a hero of no realm as the view shows him; as he is where no turn kept the world
@@ -1951,7 +1961,7 @@ export function botAssumedChar(input: TheInputAComputerRealmPlansFrom, e: Charac
     const I = botEnemyIntel(input);
     const theNote = I.generals[e.id] ?? I.heroes[e.id];
     if (theNote) {
-      const theProvinceNoted = G.world.provinces[theNote.provId];
+      const theProvinceNoted = theWorldsProvincesAsTheyStand(input)[theNote.provId];
       if (theProvinceNoted) c.location = theProvinceNoted.id;
     }
     c.armies = [];

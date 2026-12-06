@@ -72,6 +72,12 @@ import {
   THE_ORDERS_A_HERO_GIVES_IN_A_SEASON,
   THE_PHASES_OF_A_SEASON,
 } from '../rules-on-plain-values/the-orders-a-hero-gives-in-a-season-and-the-hit-points-he-has-when-his-maximum-is-not-written.ts';
+/** The world's provinces as they stand, where the code reads the list unguarded. */
+function theWorldsProvincesAsTheyStand(input: TheInputAComputerRealmPlansFrom) {
+  // the saved game, for the reads still to fix: its own (B-17ci)
+  const G = input.theSavedGameForTheReadsStillToFix;
+  return G.world.provinces;
+}
 /** The realms, read as the code guards them (a world a test stages may lack the list). */
 function theRealmsOf(input: TheInputAComputerRealmPlansFrom) {
   // the saved game, for the reads still to fix: its own (B-17ci)
@@ -199,7 +205,7 @@ export function botCastPlan(
   prov: Province | null | undefined,
   opts: TheCastPlansChoices | null | undefined,
 ) {
-  // the saved game, for the reads still to fix: intel's (B-17cg), its own (B-17ci)
+  // the saved game, for the reads still to fix: intel's (B-17cg)
   const G = input.theSavedGameForTheReadsStillToFix;
   const pi = input.seat;
   const choices = opts ?? {};
@@ -329,7 +335,7 @@ export function botCastPlan(
   // thins their units before the host arrives. (No Earthquake — that would only cost us the tax of a province
   // we are about to take; no Flood — it would strand our own assault.)
   if (choices.siege != null) {
-    const S = G.world.provinces[choices.siege];
+    const S = theWorldsProvincesAsTheyStand(input)[choices.siege];
     if (S && near.some((N) => N.id === S.id)) {
       push('illusory', theNameOfTheSpell('illusory-terrain'), S.id, 'Illusory Terrain over ' + S.name + ' (siege)');
       push('necromancy', theNameOfTheSpell('plague'), S.id, 'Plague on ' + S.name + ' (siege)');
@@ -394,10 +400,8 @@ export function botCastPlan(
 // The enemy province a character's written plan attacks this turn (first Move tagged Attack / Assault /
 // Lightning strike), or null. Used to aim siege magic (idea 4).
 export function botPlannedAttackTarget(input: TheInputAComputerRealmPlansFrom, l: Character) {
-  // the saved game, for the reads still to fix: its own (B-17ci)
-  const G = input.theSavedGameForTheReadsStillToFix;
   const lo = theTurnsOrders(input)[l.id] ?? [];
-  let cur = G.world.provinces[l.location];
+  let cur = theWorldsProvincesAsTheyStand(input)[l.location];
   if (!cur) return null;
   for (const o of lo) {
     if (o?.action !== THE_HERO_ORDERS.move.key) continue;
@@ -405,7 +409,7 @@ export function botPlannedAttackTarget(input: TheInputAComputerRealmPlansFrom, l
     if (theTargetAsWords(o).startsWith('dir:')) {
       const d = BOT_HEX_DIRS.indexOf(theTargetAsWords(o).slice(4));
       N = botNeighbourProv(input, cur, d);
-    } else N = G.world.provinces[+o.target];
+    } else N = theWorldsProvincesAsTheyStand(input)[+o.target];
     if (!N) return null;
     if (/^(Attack|Assault|Lightning strike)/.test(o.desc || '')) return N.id;
     cur = N;
@@ -558,7 +562,7 @@ export function botHuntTarget(
   duelSim:
     ((hunter: Character, quarry: Character, rounds: number) => ADuelsForecast | null | undefined) | null | undefined,
 ) {
-  // the saved game, for the reads still to fix: intel's (B-17cg), its own (B-17ci)
+  // the saved game, for the reads still to fix: intel's (B-17cg)
   const G = input.theSavedGameForTheReadsStillToFix;
   const pi = input.seat;
   if (!(
@@ -567,7 +571,7 @@ export function botHuntTarget(
   ))
     return null;
   const mine = botDuelRating(c);
-  const from = G.world.provinces[c.location];
+  const from = theWorldsProvincesAsTheyStand(input)[c.location];
   if (!from) return null;
   const cands: AQuarry[] = [];
   const I = botEnemyIntel(input);
@@ -992,9 +996,7 @@ export function botCanBeatGuardian(
   return Number(r?.band) >= theGuardians.theRumourBandFromWhichAHeroIsTakenToBeatAGuardianOnARumour;
 }
 export function botBeatableLair(input: TheInputAComputerRealmPlansFrom, c: Character) {
-  // the saved game, for the reads still to fix: its own (B-17ci)
-  const G = input.theSavedGameForTheReadsStillToFix;
-  return botBeatableLairIn(input, c, G.world.provinces[c.location]);
+  return botBeatableLairIn(input, c, theWorldsProvincesAsTheyStand(input)[c.location]);
 }
 // only lairs on this realm's map are candidates (those it discovered and those its exploring revealed, as its view
 // lists them: B-17cd; where no turn kept the world, those it discovered), and they are ranked by the guardian's danger
@@ -1237,10 +1239,10 @@ export function botSpyTarget(
   c: Character,
   maxD: number,
 ): { X: Province; d: number; sc: number } | null {
-  // the saved game, for the reads still to fix: intel's (B-17cg), its own (B-17ci)
+  // the saved game, for the reads still to fix: intel's (B-17cg)
   const G = input.theSavedGameForTheReadsStillToFix;
   const pi = input.seat;
-  const from = G.world.provinces[c.location];
+  const from = theWorldsProvincesAsTheyStand(input)[c.location];
   if (!from) return null;
   const memo = theRealmsOf(input)[pi]?._botSpyMemo ?? {};
   let best: { X: Province; d: number; sc: number } | null = null;
@@ -1307,8 +1309,6 @@ export function botPracticeFallback(
   c: Character,
   opts?: { readonly moving?: boolean } | null,
 ) {
-  // the saved game, for the reads still to fix: its own (B-17ci)
-  const G = input.theSavedGameForTheReadsStillToFix;
   const pi = input.seat;
   const drill = botDrillOrder(input, c);
   if (drill) return drill;
@@ -1325,7 +1325,7 @@ export function botPracticeFallback(
   // 2026-09-26 (Toby item 1): Practice is the LAST resort, not the default. Ground under the character's
   // feet that the realm has not fully mapped is explored first (lairs, features and wanderers come of it).
   // Only for a character standing still this turn — an Explore after a march would land on other ground.
-  const P = G.world.provinces[c.location];
+  const P = theWorldsProvincesAsTheyStand(input)[c.location];
   if (
     !opts?.moving &&
     P &&

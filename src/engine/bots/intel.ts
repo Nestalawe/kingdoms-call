@@ -62,6 +62,24 @@ import type { ArmyAsSeen } from '../sight/what-each-realm-may-see-of-the-world.t
 import { theAlignmentARealmReadsAs } from '../rules-on-plain-values/the-alignment-a-realm-reads-as-its-own-or-the-one-a-realm-of-none-reads-as.ts';
 import { THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY } from './the-bots-valuation-of-each-alignment-ability-keyed-by-the-ability.ts';
 import type { TheInputAComputerRealmPlansFrom } from './the-input-a-computer-realm-plans-from-its-view-its-realm-its-heroes-and-its-door.ts';
+/** The world's provinces as they stand, where the code reads the list unguarded. */
+function theWorldsProvincesAsTheyStand(input: TheInputAComputerRealmPlansFrom) {
+  // the saved game, for the reads still to fix: its own (B-17cg)
+  const G = input.theSavedGameForTheReadsStillToFix;
+  return G.world.provinces;
+}
+/** The realms as they stand, where the code reads the list unguarded. */
+function theWorldsRealmsAsTheyStand(input: TheInputAComputerRealmPlansFrom) {
+  // the saved game, for the reads still to fix: its own (B-17cg)
+  const G = input.theSavedGameForTheReadsStillToFix;
+  return G.players;
+}
+/** The world's characters as they stand, where the code reads the list unguarded. */
+function theWorldsCharactersAsTheyStand(input: TheInputAComputerRealmPlansFrom) {
+  // the saved game, for the reads still to fix: its own (B-17cg)
+  const G = input.theSavedGameForTheReadsStillToFix;
+  return G.characters;
+}
 /** The world's characters, read as the code guards them (a world a test stages may lack the list). */
 function theCharactersOf(input: TheInputAComputerRealmPlansFrom) {
   // the saved game, for the reads still to fix: its own (B-17cg)
@@ -463,7 +481,7 @@ export function botNeighbourProv(
   const nr = prov.row + off[0];
   if (nr < 0 || nr >= rows) return null;
   const nc = (((prov.col + off[1]) % cols) + cols) % cols;
-  return G.world.provinces[nr * cols + nc];
+  return theWorldsProvincesAsTheyStand(input)[nr * cols + nc];
 }
 export function botForceStrength(armies: TheUnitsAsTheEstimatesWeighThem) {
   return (armies ?? []).reduce((s, a) => s + theBaseStrengthTheBotsWeighACompanyAt(theUnitCounted(a)), 0);
@@ -650,7 +668,7 @@ export function botIntel(input: TheInputAComputerRealmPlansFrom, pi: number): Wh
     if (watchedAt != null && !sight.has(watchedAt)) border.add(watchedAt);
   } else
     sight.forEach((id) => {
-      const p = G.world.provinces[id];
+      const p = theWorldsProvincesAsTheyStand(input)[id];
       if (!p) return;
       for (let i = 0; i < 6; i++) {
         const N = botNeighbourProv(input, p, i);
@@ -714,7 +732,7 @@ export function theRealmHasWordThatTheHeroFell(input: TheInputAComputerRealmPlan
   const view = input.view();
   if (view) return view.theDeadItKnowsOf.some((grave) => grave.id === heroId);
   return (
-    (asItsGuardReadsIt(G.players)?.[pi]?.knownDeadHeroIds ?? []).includes(heroId) &&
+    (asItsGuardReadsIt(theWorldsRealmsAsTheyStand(input))?.[pi]?.knownDeadHeroIds ?? []).includes(heroId) &&
     (asItsGuardReadsIt(G.heroGraveyard) ?? []).some((g) => asItsGuardReadsIt(g)?.id === heroId)
   );
 }
@@ -1331,9 +1349,7 @@ function theHeroesBesideACommanderAsTheViewerKnowsThem(
   c: ACommanderAsTheEstimatesReadHim,
   asKnown: ACommanderAsTheEstimatesReadHim,
 ): TheHeroesAsTheDruidCheckReadsThem {
-  // the saved game, for the reads still to fix: its own (B-17cg)
-  const G = input.theSavedGameForTheReadsStillToFix;
-  return asKnown === c ? G.characters : [asKnown];
+  return asKnown === c ? theWorldsCharactersAsTheyStand(input) : [asKnown];
 }
 export function botEffForce(
   input: TheInputAComputerRealmPlansFrom,
@@ -1616,7 +1632,7 @@ function theCompaniesARealmsSpiesSawOfAHero(
   const G = input.theSavedGameForTheReadsStillToFix;
   if (c.player == null || c.player === pi) return null;
   const view = theViewAComputerRealmPlansFrom(G, pi);
-  const itsRecord = view ? view.me : G.players[pi];
+  const itsRecord = view ? view.me : theWorldsRealmsAsTheyStand(input)[pi];
   const r = itsRecord?._spiedHeroSkills?.[String(c.id)];
   if (
     !r?.armies ||
@@ -1670,8 +1686,6 @@ export function botDruidShortfall(
   c: ACommanderAsTheEstimatesReadHim | null | undefined,
   armies: TheUnitsAsTheEstimatesWeighThem,
 ): number {
-  // the saved game, for the reads still to fix: its own (B-17cg)
-  const G = input.theSavedGameForTheReadsStillToFix;
   if (!c) return 0;
   const align = theAlignmentARealmReadsAs(c.player != null ? theRealmsOf(input)[c.player]?.alignment : undefined);
   const theRealm = c.player != null ? theRealmsOf(input)[c.player] : null;
@@ -1685,7 +1699,7 @@ export function botDruidShortfall(
         a,
         align,
         aRealmsDiscoveriesLetABeastFollowWithoutItsDruid(theRealm, { theUnitsType: a.type }),
-        G.characters,
+        theWorldsCharactersAsTheyStand(input),
       );
     } catch {
       m = 1;
