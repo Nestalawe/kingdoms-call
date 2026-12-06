@@ -2511,11 +2511,7 @@ describe('the nightly run', () => {
 
   test('it runs npm run test:full with the random seed it printed first, and lets no failure through', () => {
     // The install, then the seed, then the run.
-    expect(runs).toEqual([
-      'npm ci',
-      '|',
-      'npm run test:full',
-    ]);
+    expect(runs).toEqual(['npm ci', '|', 'npm run test:full']);
     expect(wf).toMatch(
       /^ {6}- run: npm run test:full\n {8}env:\n {10}KC_SEED: \$\{\{ steps\.seed\.outputs\.seed \}\}\n/m,
     );
