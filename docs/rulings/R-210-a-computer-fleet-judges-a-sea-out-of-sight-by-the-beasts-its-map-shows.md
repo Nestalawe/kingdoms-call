@@ -8,8 +8,7 @@
 When a computer realm's fleet or flying column plans its way across the sea, it judges an unheld sea it can't see
 now by what its own map shows of that sea, as it is now or as it was last seen. A sea the map shows as open water has
 no guards and can be crossed; a sea whose map shows beasts living in it (the race badge a player sees on the hex) is
-guarded, and is never the road, though it may still be the target. A sea the realm has never seen stays a blank: it
-is neither crossed nor aimed at. This keeps the bots within [R-043](R-043-bots-know-what-a-player-knows.md): they
+guarded, and isn't crossed. This keeps the bots within [R-043](R-043-bots-know-what-a-player-knows.md): they
 read nothing a player in their seat couldn't read off the same map. Example: a made-up computer realm, Duskmarch,
 last saw the Gull Narrows three turns ago as open water; its fleet still sails through. The Brine Deep beside it
 shows sea serpents on its map, so the fleet goes round it.
