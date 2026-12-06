@@ -27,6 +27,7 @@ import { battleFrontWidth, battleLineTotal } from '../battle/lines.ts';
 import {
   layTheRealmsOwnWarsOfTheTurnOverItsView,
   theViewAComputerRealmPlansFrom,
+  whetherTheRealmHoldsTheProvinceAsItsViewShows,
 } from './the-world-a-computer-realm-plans-from-kept-as-the-last-turn-ended.ts';
 import { unitBaseStrength } from '../rules-on-plain-values/unit-types-and-base-strength.ts';
 import { theStrengthAUnitsKinAndARivalKinsLeaderLeaveIt } from '../rules-on-plain-values/the-strength-a-units-kin-and-a-rival-kins-leader-leave-it.ts';
@@ -1405,8 +1406,6 @@ export function theStrengthOfACompanyAfterItsKinTheGroundAndItsRaceGiftsAsTheBot
   ownerPi: number | null | undefined,
   viewerPi?: number | null,
 ) {
-  // the saved game, for the reads still to fix: its own (B-17cg)
-  const G = input.theSavedGameForTheReadsStillToFix;
   const theStrengthAfterTheDruidShortfall =
     theDruidShortfallsFactor < 1 ? Math.floor(theStrengthBeforeThem * theDruidShortfallsFactor) : theStrengthBeforeThem;
   const uRace = (a.race ?? '') || null;
@@ -1423,7 +1422,7 @@ export function theStrengthOfACompanyAfterItsKinTheGroundAndItsRaceGiftsAsTheBot
   ).strength;
   // terrainMod / seaPenalty are runTurn-LOCAL (the scope trap): runTurn hands them in through hooks.terrainMult
   if (terrain) {
-    const tf = botTurnCache(G).terrainMult;
+    const tf = botTurnCacheForTheInput(input).terrainMult;
     if (typeof tf === 'function') {
       try {
         str = Math.floor(str * Number(tf(a.type, terrain)));
@@ -1916,4 +1915,32 @@ export function botAlignFriendlyAsItsCardShows(input: TheInputAComputerRealmPlan
   const creed = view.realms[b]?.alignment;
   if (creed == null) return null;
   return alignDistP(botAlignOf(input, a), theAlignmentARealmReadsAs(creed)) <= BOT_ALLY_ALIGN_DIST();
+}
+
+// Each hands the input's saved game to a helper that stays on it while the research pick, which the turn calls with
+// the saved game, reaches it (question 204, B-17cj), or while the kept world is keyed by the saved game (B-17ck).
+/** botRelationRaw, for a function that takes a computer realm's input. */
+export function botRelationRawForTheInput(
+  input: TheInputAComputerRealmPlansFrom,
+  a: number | null | undefined,
+  b: number | null | undefined,
+) {
+  // the saved game, for the reads still to fix: its own (B-17cg)
+  const G = input.theSavedGameForTheReadsStillToFix;
+  return botRelationRaw(G, a, b);
+}
+/** botTurnCache, for a function that takes a computer realm's input. */
+export function botTurnCacheForTheInput(input: TheInputAComputerRealmPlansFrom): TheBotsTurnCache {
+  // the saved game, for the reads still to fix: its own (B-17cg)
+  const G = input.theSavedGameForTheReadsStillToFix;
+  return botTurnCache(G);
+}
+/** whetherTheRealmHoldsTheProvinceAsItsViewShows (the kept world's), for a function that takes a computer realm's
+ *  input. */
+export function whetherTheRealmHoldsTheProvinceAsItsViewShowsForTheInput<
+  P extends { readonly id: number; readonly owner?: unknown },
+>(input: TheInputAComputerRealmPlansFrom, pi: number, province: P | null | undefined): province is P {
+  // the saved game, for the reads still to fix: its own (B-17cg)
+  const G = input.theSavedGameForTheReadsStillToFix;
+  return whetherTheRealmHoldsTheProvinceAsItsViewShows(G, pi, province);
 }

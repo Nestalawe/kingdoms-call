@@ -127,6 +127,7 @@ import {
   THE_WEIGHTS_OF_THE_SEAT_IN_PLAY,
   eachComputerRealmPlansFromItsInputInItsSeat,
 } from './the-weights-each-bot-realms-seat-plays-read-live-the-newest-when-no-seat-is-set.ts';
+import { botTurnCacheForTheInput } from './intel.ts';
 /** The world's provinces as they stand, where the code reads the list unguarded. */
 function theWorldsProvincesAsTheyStand(input: TheInputAComputerRealmPlansFrom) {
   // the saved game, for the reads still to fix: its own (B-17ch)
@@ -242,12 +243,10 @@ export function botResurrectErrands(
   roles: ABotRealmsRoles,
   assigned: Set<number>,
 ) {
-  // the saved game, for the reads still to fix: intel's (B-17cg)
-  const G = input.theSavedGameForTheReadsStillToFix;
   const pi = input.seat;
   const targets = botRaiseTargets(input);
   if (!targets.length) return;
-  const cache = botTurnCache(G);
+  const cache = botTurnCacheForTheInput(input);
   const D = (cache.raiseDiag = cache.raiseDiag ?? []);
   targets.forEach(({ g, loc }) => {
     const X = theWorldsProvincesAsTheyStand(input)[loc];
