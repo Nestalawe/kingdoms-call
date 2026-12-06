@@ -506,7 +506,7 @@ export function runBotOrderHygiene(theInputs: TheInputsOfTheComputerRealmsBySeat
       theBotsRecordCountsAHygienesOutcome(G, pi, k);
       if (tally) tally[k] = (tally[k] ?? 0) + 1;
     };
-    const P = theRealmsOf(input)[pi];
+    const P = input.realm();
     if (!P) return;
     const mine = input
       .heroes()

@@ -1065,7 +1065,7 @@ export function runBotMovement(
         let remaining = 0;
         theHeroesStandingIn(P).forEach((id) => {
           if (id === c.id) return;
-          const f = theCharactersOf(input).find((x) => x?.id === id);
+          const f = input.heroes().find((x) => x.id === id);
           if (f && f.alive && f.player === pi) remaining += botForceStrength(f.armies);
         });
         theGarrisonOf(P).forEach((a) => {

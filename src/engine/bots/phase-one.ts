@@ -376,9 +376,9 @@ export function runBotPhaseOne(theInputs: TheInputsOfTheComputerRealmsBySeat, st
       L.budget += L.warChest;
       L.warChest = 0;
     } // W: the chest opens for the hosts in contact
-    const mine = (asItsGuardReadsIt(theWorldsCharactersAsTheyStand(input)) ?? []).filter(
-      (c) => asItsGuardReadsIt(c) && c.alive && c.player === pi && !c._isHeir && Array.isArray(turnOrders[c.id]),
-    );
+    const mine = input
+      .heroes()
+      .filter((c) => c.alive && c.player === pi && !c._isHeir && Array.isArray(turnOrders[c.id]));
     const leaderIds = new Set<number>(asItsGuardReadsIt(botRoles(input).leaders) ?? []);
     const pins = botPins(input),
       pinCasters = new Set(pins.values());

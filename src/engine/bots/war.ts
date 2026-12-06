@@ -294,7 +294,7 @@ export function botWarBook(
   j: number,
 ): { since?: number | undefined; peaceAt?: number | undefined } {
   const pi = input.seat;
-  const p = theRealmsOf(input)[pi];
+  const p = input.realm();
   if (!p) return {};
   const books = p._botWar ?? {};
   p._botWar = books;
@@ -524,7 +524,7 @@ export function botPlanAssaults(
       let remaining = 0;
       (asItsGuardReadsIt(P.characters) ?? []).forEach((id) => {
         if (id === c.id) return;
-        const f = theCharactersOf(input).find((x) => x?.id === id);
+        const f = input.heroes().find((x) => x.id === id);
         if (f?.alive && f.player === pi) remaining += botForceStrength(f.armies);
       });
       (asItsGuardReadsIt(P.garrisonArmies) ?? []).forEach((a) => {

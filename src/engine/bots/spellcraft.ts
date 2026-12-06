@@ -364,7 +364,7 @@ export function botCastPlan(
     const kingHere =
       !c.isKing &&
       // the realm's alignment raises its king's Bless (the Divine blessing's row, as the spell asks it: P1-19bb7)
-      THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY['the-divine-blessing'].theRunner(theRealmsOf(input)[pi]?.alignment, {
+      THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY['the-divine-blessing'].theRunner(input.realm()?.alignment, {
         isTheCasterTheKing: true,
       }) !== null &&
       input
@@ -1242,7 +1242,7 @@ export function botSpyTarget(
   const pi = input.seat;
   const from = theWorldsProvincesAsTheyStand(input)[c.location];
   if (!from) return null;
-  const memo = theRealmsOf(input)[pi]?._botSpyMemo ?? {};
+  const memo = input.realm()?._botSpyMemo ?? {};
   let best: { X: Province; d: number; sc: number } | null = null;
   theProvincesOf(input).forEach((X) => {
     if (!X || X.terrain === 'sea' || !botKnows(input, X.id)) return;
