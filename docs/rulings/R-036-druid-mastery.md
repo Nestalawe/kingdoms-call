@@ -6,3 +6,5 @@
 - **Enforced by:** no test yet
 
 The old Druid creature bond (+5% a level) is retired. Instead, Creature and Monster units fight +20% for every Druid level their commander holds above the level the unit needs, up to +100%. Where the requirement is waived (a Druidic realm's Creatures, beasts tamed by Dragon Taming) the minimum is 0. A neutral guard's native command is not a waiver, and Druidic alignment never waives Monsters. Druid counts all the way to 9, items included. Psychic Blast (Druid treated as 0) and Curse (Druid halved) apply to it.
+
+The beasts a Pagan Wild Hunt binds are waived too: [R-214](R-214-the-wild-hunts-beasts-need-no-druid.md) (decided, not yet built).
