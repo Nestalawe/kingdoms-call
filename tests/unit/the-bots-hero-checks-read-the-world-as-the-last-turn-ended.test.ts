@@ -5,7 +5,8 @@
 // view (B-17bk); with one it never met, as no card shows it: neutral (B-17bv). A rival its Clairvoyance watched last
 // turn is seen where its view draws him, though the turn's start cleared the watch (B-17cd); its own war of this turn
 // is laid over its view, and a rival is seen as that view draws him (B-17cd). A rival commander carries the things its spies'
-// record of him names, none without a record, and no companion's aura lifts him (B-17bw). A wanderer is known by his
+// record of him names, none without a record, and no companion's aura lifts him (B-17bw); a commander of its own is
+// lifted by a companion's aura beside him, and his Druid waivers are his own realm's (B-17cg). A wanderer is known by his
 // best skill where it sees him, by his whole sheet beside a hero of its own (B-17bx). A Neutral king's Broker chooses
 // among the wanderers its view lists for hire, by the best skill the list shows (B-17by). A best skill seen is read as
 // the middle of the fame band the report tells it in, never its level (B-17bx's review). A hunter and a duel stance
@@ -18,6 +19,7 @@
 import { describe, expect, test } from 'vitest';
 import { aBotBoard } from '../lib/the-middle-of-a-bot-world-on-the-engines-modules.ts';
 import {
+  botDruidShortfall,
   botEffForce,
   botKnownSkills,
   botRelationRaw,
@@ -379,6 +381,53 @@ describe("the bots' hero checks read the world as the last turn ended", () => {
     const led = (h: typeof crowned) => botEffForce(theInputAComputerRealmPlansFrom(G, 0), h, h.armies, 0);
     expect(led(unspied), "a companion's Crown: not read").toBeLessThan(led(crowned));
     expect(led(staved), 'the Stave found since the record: not read').toBeLessThan(led(crowned));
+  });
+
+  test("a commander of its own: a companion's Crown beside him lifts him, in the estimate and the Druid shortfall alike", () => {
+    const { b } = stage();
+    const theCrown = {
+      ...b.must(
+        ALL_MAGIC_ITEMS_P.find((it) => it.name === 'Crown of Command'),
+        'the Crown',
+      ),
+      id: 901,
+    };
+    // its own commander at the middle, Druid 0, leading two companies of Elves (Druid 1 across his race), and a
+    // companion of its own beside him wearing the Crown (its aura lifts every hero of the realm in the province)
+    const commander = b.hero({ player: 0, at: b.X, troops: 2 });
+    const companion = b.hero({ player: 0, at: b.X });
+    commander.armies.forEach((a) => (a.race = 'Elf'));
+    companion['items'] = [theCrown];
+    const G = b.state();
+    upgradeGameState(G);
+    keepTheWorldTheComputerRealmsPlanFrom(G, playerView);
+    const asSaved = (h: typeof commander) =>
+      b.must(
+        G.characters.find((c) => c.id === h.id),
+        'a saved hero',
+      );
+    const led = () => botEffForce(theInputAComputerRealmPlansFrom(G, 0), asSaved(commander), commander.armies, 0);
+    const short = () => botDruidShortfall(theInputAComputerRealmPlansFrom(G, 0), asSaved(commander), commander.armies);
+    const [ledBeside, shortBeside] = [led(), short()];
+    asSaved(companion).alive = false;
+    expect(shortBeside, 'beside the Crown: no shortfall').toBe(0);
+    expect(short(), 'the companion fallen: a shortfall').toBeGreaterThan(0);
+    expect(led(), 'the companion fallen: weaker').toBeLessThan(ledBeside);
+  });
+
+  test("a commander's Druid waivers are his own realm's, not the first realm's", () => {
+    const { b } = stage();
+    const G = b.state();
+    b.must(G.players[0], 'realm 0').alignment = 'Good';
+    const theirs = b.must(G.players[1], 'realm 1');
+    theirs.alignment = 'Druidic';
+    // a Druid-0 commander of realm 1, of no creed of his own, leading Great Bears (a Creature: a Druidic realm's waiver)
+    const commander = b.hero({ player: 1, at: b.X });
+    const bears = [{ type: 'Great Bears', race: 'Primal', quality: 'Average' }];
+    const led = () => botEffForce(theInputAComputerRealmPlansFrom(G, 1), commander, bears, 1);
+    const asADruidicRealms = led();
+    theirs.alignment = 'Good';
+    expect(led(), 'his realm Good: the Bears at a shortfall').toBeLessThan(asADruidicRealms);
   });
 
   test('a wanderer: his best skill where it sees him, his whole sheet beside a hero of its own (B-17bx)', () => {
