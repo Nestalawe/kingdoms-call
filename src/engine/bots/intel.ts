@@ -1684,8 +1684,7 @@ export function botDruidShortfall(
 // guards take casualties even when they win, so a near-even assault still wears the garrison down
 // for the next attempt. Reset the moment land grows.
 export function botStallTurns(input: TheInputAComputerRealmPlansFrom) {
-  const pi = input.seat;
-  return Number(theRealmsOf(input)[pi]?._botStall) || 0;
+  return Number(input.realm()?._botStall) || 0;
 }
 export function botMarginFor(
   input: TheInputAComputerRealmPlansFrom,
@@ -1711,7 +1710,7 @@ export function botMarginFor(
 }
 export function botNoteLand(input: TheInputAComputerRealmPlansFrom) {
   const pi = input.seat;
-  const p = theRealmsOf(input)[pi];
+  const p = input.realm();
   if (!p) return;
   const land = theProvincesOf(input).filter((x) => asItsGuardReadsIt(x)?.owner === pi && x.terrain !== 'sea').length;
   if (p._botLandSeenTurn === input.turn) return; // once per turn
