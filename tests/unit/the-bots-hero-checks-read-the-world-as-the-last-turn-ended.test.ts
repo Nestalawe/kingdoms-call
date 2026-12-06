@@ -42,6 +42,7 @@ import { THE_DIPLOMACY_LADDER } from '../../src/content/the-diplomacy-ladder-a-m
 import { botAssumedChar, botHireBias } from '../../src/engine/bots/strategy.ts';
 import { ALL_MAGIC_ITEMS_P } from '../../src/content/kingdoms-call-data.ts';
 import { botDuelStance, botSignaturePre } from '../../src/engine/bots/missions.ts';
+import { botWarAssess } from '../../src/engine/bots/war.ts';
 import { botHuntTarget } from '../../src/engine/bots/spellcraft.ts';
 import { theViewAComputerRealmPlansFrom } from '../../src/engine/bots/the-world-a-computer-realm-plans-from-kept-as-the-last-turn-ended.ts';
 import { theInputAComputerRealmPlansFrom } from '../../src/engine/bots/the-input-a-computer-realm-plans-from-its-view-its-realm-its-heroes-and-its-door.ts';
@@ -351,6 +352,21 @@ describe("the bots' hero checks read the world as the last turn ended", () => {
     ).toEqual([1, 1.1]);
     expect(theCreedOfARealmAsTheComputerRealmKnowsIt(input, 1), 'the realm never met: no creed').toBeNull();
     expect(botAlignFriendly(input, 1), 'no kinship with a creed no report shows').toBe(false);
+  });
+
+  test("a war's weighing counts a third realm's fall as its card shows it, not as the saved game holds it now (R-043)", () => {
+    const { b, me } = stage();
+    const { atWar, allied } = THE_STATES_TWO_REALMS_STAND_IN;
+    me['_encountered'] = [1, 2];
+    b.G.relations = { '0-1': atWar, '0-2': allied };
+    me['_botIntel'] = { generals: { 999: { player: 2, provId: b.X.id, turn: 10, units: 2, strength: 8 } }, heroes: {} };
+    const G = b.state();
+    upgradeGameState(G);
+    keepTheWorldTheComputerRealmsPlanFrom(G, playerView);
+    const before = botWarAssess(theInputAComputerRealmPlansFrom(G, 0), 1, null).ratio;
+    // its ally falls after the last turn ended: its card doesn't show it yet
+    b.must(G.players[2], 'realm 2')._eliminated = true;
+    expect(botWarAssess(theInputAComputerRealmPlansFrom(G, 0), 1, null).ratio, 'its ally still weighed').toBe(before);
   });
 
   test('a realm it never met, before the turn keeps its relations: neutral, and no entry in the relations it knows (B-17bv)', () => {
