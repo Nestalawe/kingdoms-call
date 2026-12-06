@@ -73,6 +73,21 @@ describe('the world keeps the news of a battle between two realms the rule’s 4
       { t: 10, p: 3, a: 0, d: 1, w: 1, al: 2, dl: 3 },
     ]);
   });
+  test('each realm that fought a battle keeps it among the battles it fought, the same 4 turns (R-242)', () => {
+    const G = aStateOn(10, {
+      players: [
+        { name: '', _botBattlesItFought: [{ t: 5, p: 1, a: 0, d: 2, w: 1, al: 0, dl: 0 }] },
+        { name: '', _botBattlesItFought: [{ t: 6, p: 2, a: 2, d: 1, w: 0, al: 0, dl: 0 }] },
+        { name: '' },
+      ],
+    });
+    noteRealmBattle(G, 3, 0, 1, true, 2, 3);
+    const theBattle = { t: 10, p: 3, a: 0, d: 1, w: 1, al: 2, dl: 3 };
+    expect(
+      G.players.map((realm) => realm._botBattlesItFought),
+      'the attacker and the defender keep it; a realm not in it does not',
+    ).toEqual([[theBattle], [{ t: 6, p: 2, a: 2, d: 1, w: 0, al: 0, dl: 0 }, theBattle], undefined]);
+  });
 });
 
 describe('the bots weigh their record against a rival over the same 4 turns', () => {
@@ -85,10 +100,25 @@ describe('the bots weigh their record against a rival over the same 4 turns', ()
       ],
       characters: [{ id: 1, alive: true, isKing: true, player: 0, temper: 'Cautious', location: 0, armies: [] }],
       world: { cols: 2, rows: 1, provinces: [{ id: 0, row: 0, col: 0, owner: 0, terrain: 'plains', name: 'Ashford' }] },
-      _battleNews: [
-        { t: 5, p: 0, a: 0, d: 1, w: 0, al: 0, dl: 0 },
-        { t: 6, p: 0, a: 0, d: 1, w: 0, al: 0, dl: 0 },
+    });
+    // two battles realm 0 lost attacking realm 1, five and four turns ago, noted as the turns they were fought in ended
+    for (const t of [5, 6]) {
+      G.turn = t;
+      noteRealmBattle(G, 0, 0, 1, false, 0, 0);
+    }
+    G.turn = 10;
+    const theAssessment = botWarAssess(theInputAComputerRealmPlansFrom(G, 0), 1, null);
+    expect({ wins: theAssessment.wins, losses: theAssessment.losses }).toEqual({ wins: 0, losses: 1 });
+  });
+  test('the record is read from the battles the realm keeps it fought, not from the world (R-242)', () => {
+    const G = aStateOn(10, {
+      players: [
+        { alignment: 'Neutral', name: '', _botBattlesItFought: [{ t: 8, p: 0, a: 0, d: 1, w: 0, al: 0, dl: 0 }] },
+        { alignment: 'Neutral', name: '' },
       ],
+      characters: [{ id: 1, alive: true, isKing: true, player: 0, temper: 'Cautious', location: 0, armies: [] }],
+      world: { cols: 2, rows: 1, provinces: [{ id: 0, row: 0, col: 0, owner: 0, terrain: 'plains', name: 'Ashford' }] },
+      _battleNews: [{ t: 9, p: 0, a: 1, d: 0, w: 0, al: 0, dl: 0 }],
     });
     const theAssessment = botWarAssess(theInputAComputerRealmPlansFrom(G, 0), 1, null);
     expect({ wins: theAssessment.wins, losses: theAssessment.losses }).toEqual({ wins: 0, losses: 1 });
@@ -98,8 +128,8 @@ describe('the bots weigh their record against a rival over the same 4 turns', ()
 describe('a rival’s lost battle is news to a realm only if it fought in it (B-17cc, R-043)', () => {
   /** Realm 1 lost a battle last turn, attacking realm `defender`, in Ashford, realm 0's own province, where its king
    *  stands: the field is in realm 0's sight now. */
-  const aBattleRealm1LostIn0sSight = (defender: number) =>
-    aStateOn(10, {
+  const aBattleRealm1LostIn0sSight = (defender: number) => {
+    const G = aStateOn(9, {
       players: [
         { alignment: 'Neutral', name: '' },
         { alignment: 'Neutral', name: '' },
@@ -107,8 +137,11 @@ describe('a rival’s lost battle is news to a realm only if it fought in it (B-
       ],
       characters: [{ id: 1, alive: true, isKing: true, player: 0, temper: 'Cautious', location: 0, armies: [] }],
       world: { cols: 2, rows: 1, provinces: [{ id: 0, row: 0, col: 0, owner: 0, terrain: 'plains', name: 'Ashford' }] },
-      _battleNews: [{ t: 9, p: 0, a: 1, d: defender, w: 0, al: 0, dl: 0 }],
     });
+    noteRealmBattle(G, 0, 1, defender, false, 0, 0);
+    G.turn = 10;
+    return G;
+  };
   test('a battle realm 1 lost to realm 2 on a field realm 0 sees now is no opportunity to realm 0', () => {
     expect(
       botWarAssess(theInputAComputerRealmPlansFrom(aBattleRealm1LostIn0sSight(2), 0), 1, null).opp,

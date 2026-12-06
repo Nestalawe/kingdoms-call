@@ -33,7 +33,7 @@ import { botDefenceNeed, botEnemyIntel, botIsValuable } from './strategy.ts';
 import { asItsGuardReadsIt } from '../rules-on-plain-values/a-guarded-value-read-as-it-is-and-a-skill-held-above-nothing.ts';
 import {
   THE_TURNS_THE_WORLD_KEEPS_THE_NEWS_OF_A_BATTLE_BETWEEN_TWO_REALMS,
-  theNewsHolder,
+  theBattlesTheRealmFought,
 } from '../world/the-news-the-world-keeps-of-each-battle-between-two-realms.ts';
 import type { ABattlesNews } from '../world/the-news-the-world-keeps-of-each-battle-between-two-realms.ts';
 import type { Army, BotIntelHero, Character, GameState, Province } from '../../schemas/saved-game-state.ts';
@@ -367,8 +367,6 @@ export function botWarAssess(
   j: number,
   opts: { readonly offeredPeace?: boolean | undefined } | null | undefined,
 ) {
-  // the saved game, for the reads still to fix: its own (B-17ch)
-  const G = input.theSavedGameForTheReadsStillToFix;
   const pi = input.seat;
   opts = opts ?? {};
   const turn = input.turn || 0,
@@ -397,7 +395,8 @@ export function botWarAssess(
   const ratio = Math.max(0, mine) / Math.max(1, theirs);
   // 3: opportunities
   const opp: string[] = [];
-  const news = (theNewsHolder(G)._battleNews ?? []).filter(
+  // the battles it fought, as its reports told them and its record keeps them (R-242)
+  const news = theBattlesTheRealmFought(input.realm()).filter(
     (x): x is ABattlesNews =>
       !!x &&
       turn - x.t <= theBarAndPrize.theMostTurnsAgoABattleLostByARivalCountsAsAnOpportunity &&
@@ -459,7 +458,7 @@ export function botWarAssess(
   // 7: our record against them lately
   let wins = 0,
     losses = 0;
-  (theNewsHolder(G)._battleNews ?? []).forEach((x) => {
+  theBattlesTheRealmFought(input.realm()).forEach((x) => {
     if (!x || turn - x.t > THE_TURNS_THE_WORLD_KEEPS_THE_NEWS_OF_A_BATTLE_BETWEEN_TWO_REALMS) return;
     if (x.a === pi && x.d === j) {
       if (x.w) wins++;
