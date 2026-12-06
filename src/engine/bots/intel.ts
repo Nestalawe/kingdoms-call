@@ -474,10 +474,7 @@ export function botNeighbourProv(
   prov: Pick<Province, 'row' | 'col'>,
   i: number,
 ): Province | null | undefined {
-  // the saved game, for the reads still to fix: its own (B-17cg)
-  const G = input.theSavedGameForTheReadsStillToFix;
-  const cols = G.world.cols,
-    rows = G.world.rows;
+  const { cols, rows } = theMapsColumnsAndRows(input);
   const off = theStepInTheDirection(prov.row % 2 === 0 ? BOT_OFF_EVEN : BOT_OFF_ODD, i);
   const nr = prov.row + off[0];
   if (nr < 0 || nr >= rows) return null;
