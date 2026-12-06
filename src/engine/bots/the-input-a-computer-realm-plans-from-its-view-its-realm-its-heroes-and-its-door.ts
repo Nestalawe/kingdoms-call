@@ -51,8 +51,8 @@ export interface TheInputAComputerRealmPlansFrom {
   readonly theSavedGameForTheReadsStillToFix: GameState;
 }
 
-/** Realm `seat`'s input for planning `G`'s turn. Only the plan's entry point and the bots' diplomacy make one (B-17ck
- *  makes that a check). */
+/** Realm `seat`'s input for planning `G`'s turn. Only the plan's entry point, the bots' diplomacy and the turn's
+ *  research choice, for a computer realm's pick (R-240), make one (B-17ck makes that a check). */
 export function theInputAComputerRealmPlansFrom(G: GameState, seat: number): TheInputAComputerRealmPlansFrom {
   const isItsOwnLivingHero = (heroId: number) =>
     G.characters.some((c) => c.id === heroId && c.alive && c.player === seat);

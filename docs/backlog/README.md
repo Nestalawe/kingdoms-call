@@ -96,7 +96,7 @@ the check on a realm's own forces (B-17cr) and most fixes; #1020 built the heir 
 most of B-17cg to B-17cj: one commit a row, with one proof at the end (a maintainer's answer of 5 December); #1034
 built the last fix (a sea's guards by the beasts the map shows, R-210) and more of B-17cg to B-17cj. What is left, in
 [its own file](the-b-17-group-bot-v1-a-computer-realm-plans-from-its-realms-view.md): the rest of B-17cg to B-17cj
-(the research pick, which R-240 settles; the caches and the records keyed by the saved game; the reads the
+(the caches and the records keyed by the saved game; the reads the
 files' list readers and the passes still make), then B-17ck. #1019 also found KD-635, KD-636 and KD-637, #1020 found
 KD-638, and #1034 found KD-642 and KD-643 (not yet assessed).
 

@@ -1431,7 +1431,7 @@ export function botUpkeep(input: TheInputAComputerRealmPlansFrom) {
 // ── ECONOMY helpers for the 2026-08 batch ────
 // is this bot AT WAR (any at-war relation with a realm not yet beaten)? At-war bots spend their treasury
 // down and raise their sustainable army ceiling to build for the fight.
-// Takes the saved game while botResearchPick calls it (question 204, B-17cj).
+// Takes the saved game: a function with the input reaches it through its adapter (B-17cg).
 export function botAtWar(G: GameState, pi: number) {
   // a met realm's fall from its Diplomacy card where the turn kept the world aside (B-17bl); one it never met has no
   // card, and its pair reads neutral there (B-17bv) unless its own war of the turn on it is in force; its fall stays on
@@ -1601,7 +1601,7 @@ export function botRoleTrainSkill(c: Character) {
 }
 // CONTACT: until another crown has been met — a non-neutral relation, or any other player's land or
 // armed character within 2 hexes of our own land — Defend watches are pointless.
-// Takes the saved game while botResearchPick calls it (question 204, B-17cj).
+// Takes the saved game: a function with the input reaches it through its adapter (B-17cg).
 export function botHasMetPlayers(G: GameState, pi: number) {
   const cache = botTurnCache(G);
   const metBefore = cache.met ?? {};
@@ -2009,15 +2009,13 @@ export function botIsTeach(o: { readonly action?: string; readonly desc?: string
 //     to work. Fighters (Melee/Archery 3+) additionally travel to any beatable discovered lair in reach.
 // Everything a role reads is gated on what the realm can see (botKnows / botSees / botSeesChar), as before.
 
-/** botAtWar, for a function that takes a computer realm's input (botAtWar stays on the saved game while the research
- *  pick calls it: question 204, B-17cj). */
+/** botAtWar, for a function that takes a computer realm's input (botAtWar still takes the saved game: B-17cg). */
 export function botAtWarForTheInput(input: TheInputAComputerRealmPlansFrom, pi: number) {
   // the saved game, for the reads still to fix: its own (B-17cg)
   const G = input.theSavedGameForTheReadsStillToFix;
   return botAtWar(G, pi);
 }
-/** botHasMetPlayers, for a function that takes a computer realm's input (it stays on the saved game while the research
- *  pick calls it: question 204, B-17cj). */
+/** botHasMetPlayers, for a function that takes a computer realm's input (it still takes the saved game: B-17cg). */
 export function botHasMetPlayersForTheInput(input: TheInputAComputerRealmPlansFrom, pi: number) {
   // the saved game, for the reads still to fix: its own (B-17cg)
   const G = input.theSavedGameForTheReadsStillToFix;

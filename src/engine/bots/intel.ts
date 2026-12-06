@@ -504,7 +504,7 @@ export const BOT_MONSTER_ARMIES = new Set(KC_UNIT_CLASS.monster);
 // Per-turn scratch state (roles + treasury ledger), keyed by the live game-state object so it never
 // leaks into the persisted game_state and never survives into the next turn.
 export const _botTurnCache = new WeakMap<object, TheBotsTurnCache>();
-// Takes the saved game while botHasMetPlayers calls it for botResearchPick (question 204, B-17cj).
+// Takes the saved game while botHasMetPlayers and the movement pass hand it theirs (B-17cg).
 export function botTurnCache(G: object & { readonly turn?: number | undefined }): TheBotsTurnCache {
   let o = _botTurnCache.get(G);
   if (!o || o.turn !== G.turn) {
@@ -1835,7 +1835,7 @@ export function botTheWorldWithTheRelationsTheRealmKnows(
   }
   return { ...G, relations };
 }
-// Takes the saved game while botAtWar calls it for botResearchPick (question 204, B-17cj).
+// Takes the saved game while botAtWar hands it its own (B-17cg).
 export function botRelationRaw(
   G: Pick<GameState, 'relations'> & { readonly turn?: number | undefined },
   a: number | null | undefined,
@@ -1886,8 +1886,8 @@ export function botAlignFriendlyAsItsCardShows(input: TheInputAComputerRealmPlan
   return alignDistP(botAlignOf(input, a), theAlignmentARealmReadsAs(creed)) <= BOT_ALLY_ALIGN_DIST();
 }
 
-// Each hands the input's saved game to a helper that stays on it while the research pick, which the turn calls with
-// the saved game, reaches it (question 204, B-17cj), or while the kept world is keyed by the saved game (B-17ck).
+// Each hands the input's saved game to a helper that still takes it (B-17cg), or while the kept world is keyed by the
+// saved game (B-17ck).
 /** botRelationRaw, for a function that takes a computer realm's input. */
 export function botRelationRawForTheInput(
   input: TheInputAComputerRealmPlansFrom,

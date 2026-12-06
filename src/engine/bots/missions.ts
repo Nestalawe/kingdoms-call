@@ -66,13 +66,11 @@ import {
   BOT_LAIR_REASK_GAIN,
   BOT_SPECIALIST_ROLES,
   botAssumedChar,
-  botAtWar,
   botDuelSkill,
   botEnemyChars,
   botEnemyIntel,
   botFleetOnly,
   botGarrisonTarget,
-  botHasMetPlayers,
   botHeroCap,
   botHireBias,
   botHomeId,
@@ -121,7 +119,7 @@ import {
   botTurnCacheForTheInput,
   whetherTheRealmHoldsTheProvinceAsItsViewShowsForTheInput,
 } from './intel.ts';
-import { botAtWarForTheInput } from './strategy.ts';
+import { botAtWarForTheInput, botHasMetPlayersForTheInput } from './strategy.ts';
 import { aPaddingOrderForTheInput } from './the-bots-record-of-their-choices-per-realm-per-turn-kept-outside-the-save.ts';
 import { theMapsColumnsAndRows } from './intel.ts';
 import { theViewOfARealmForTheInput } from './intel.ts';
@@ -740,10 +738,11 @@ export function botRitePre(
 }
 // RESEARCH CHOICE (R1): a bot keeps the discovery whose category / wording fits its situation — war-craft
 // while at war, statecraft and wealth while expanding, espionage once other crowns are met. Public fields only.
-// Takes the saved game: the turn calls it beside the plan, with no realm's input (question 204, B-17cj).
-export function botResearchPick(G: GameState, pi: number, options: Iterable<string>) {
-  const war = botAtWar(G, pi),
-    met = botHasMetPlayers(G, pi);
+// The turn calls it at its start, beside the plan, with the realm's own input, which it makes for the pick (R-240).
+export function botResearchPick(input: TheInputAComputerRealmPlansFrom, options: Iterable<string>) {
+  const pi = input.seat;
+  const war = botAtWarForTheInput(input, pi),
+    met = botHasMetPlayersForTheInput(input, pi);
   const CAT: Readonly<Partial<Record<string, number>>> = {
     Military: war
       ? theResearchAndKit.theWorthOfAMilitaryDiscoveryAtWar

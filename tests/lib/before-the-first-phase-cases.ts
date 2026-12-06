@@ -666,8 +666,12 @@ export const RESEARCH_CASES: BeforeCase[] = [
     },
     check: (o, s) => {
       const b = board_(s);
-      const pick = b.theEnginesFunctionOrTable('botResearchPick') as (g: unknown, pi: number, opts: string[]) => string;
-      const want = pick(b.G, 2, ['sd04', 'sd03']);
+      const pick = b.theEnginesFunctionOrTable('botResearchPick') as (input: unknown, opts: string[]) => string;
+      const theInput = b.theEnginesFunctionOrTable('theInputAComputerRealmPlansFrom') as (
+        g: unknown,
+        pi: number,
+      ) => unknown;
+      const want = pick(theInput(b.G, 2), ['sd04', 'sd03']);
       return {
         got: { pursued: starting(o, `💡 ${nameOf(b, 2)} pursues`).length, found: found(o, 2).map(([id]) => id) },
         want: { pursued: 1, found: [want] },

@@ -1,9 +1,9 @@
 # R-240: A computer realm picks its research lead from its own input
 
 - **Decided:** 2026-12-07, a maintainer
-- **Status:** Decided, not built
+- **Status:** Confirmed
 - **Source:** Question 204 (2026-12-07, #1034): when a computer realm picks a research lead at the turn's start, how is it held to what its realm knows? Answer: option 2, the turn makes that realm's input for the pick, and the pick keeps its place in the turn; the maintainer's answer of 7 December.
-- **Enforced by:** no test yet
+- **Enforced by:** [`before-the-first-phase-called-directly`](../../tests/unit/before-the-first-phase-called-directly.test.ts)
 
 A computer realm that found a pair of research leads last turn picks one as the next turn begins. For that pick the
 turn makes the realm's own input, the same kind the bots' plan reads (its view of the world as the last turn ended,
@@ -14,6 +14,6 @@ adds allows those three. The pick stays within [R-043](R-043-bots-know-what-a-pl
 made-up computer realm, holds a spy-network lead and a trade-road lead. Its report shows no other crown met yet, so
 its pick weighs the spy network lower and keeps the trade road, read from Ashmere's own input.
 
-**Note:** Decided, not yet built: nothing changes in play. Left: the turn's research choice (its first step,
-`engine/turn/before-the-first-phase-…`) makes the realm's input and hands it to `botResearchPick`; the input's file
-names the third maker.
+**Note:** The turn's research choice (its first step, `engine/turn/before-the-first-phase-…`) makes each computer
+realm's input once, for its picks, and hands it to `botResearchPick`; the input's file names the third maker. The
+pick's helpers (at war, has met) still reach the saved game through the input's field, as B-17cg's row lists.

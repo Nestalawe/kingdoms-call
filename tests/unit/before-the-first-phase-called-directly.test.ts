@@ -273,6 +273,13 @@ function standIn(
   return calls;
 }
 const CHOICE = ['sd03', 'sd04'];
+/** An input a computer realm plans from, as the research pick's recorder sees its first argument. */
+interface ThePicksInput {
+  readonly seat?: unknown;
+  readonly theSavedGameForTheReadsStillToFix?: unknown;
+}
+/** The seat of the input the research pick was handed (undefined for anything but an input). */
+const theSeatOfThePicksInput = (c: Call): unknown => (c.args[0] as ThePicksInput).seat;
 
 describe('The research choices: what the first stage calls', () => {
   test('each bot realm’s choice of an earlier turn, with leads and no pick yet, is handed to the bots’ pick; a human’s, this turn’s, a choice without leads and one picked already are not', () => {
@@ -289,9 +296,29 @@ describe('The research choices: what the first stage calls', () => {
       },
       { botResearchPick: () => 'sd03' },
     );
-    expect(calls.map((c) => [c.args[0] === b.G, c.args[1], c.args[2]])).toEqual([[true, 2, CHOICE]]);
+    expect(calls.map((c) => [theSeatOfThePicksInput(c), c.args[1]])).toEqual([[2, CHOICE]]);
     expect(JSON.parse(JSON.stringify((tc['discoveryChoicePicks'] as Raw)['2']))).toEqual({ d: 'sd05', a: 'sd03' });
     expect(starting(outcomeOf(b), `💡 ${realm(b, 2).name} pursues`)).toHaveLength(2);
+  });
+
+  test('a bot realm’s pick reads its realm’s own input, which the turn makes once a realm for its picks (R-240)', () => {
+    const { b, tc } = fresh((bb) => {
+      choices(bb, 2, ['a', CHOICE], ['b', ['sd05', 'sd06']]);
+      choices(bb, 1, ['c', CHOICE]);
+      return { bots: [1, 2] };
+    });
+    const calls = standIn(
+      ['botResearchPick'],
+      () => {
+        run(tc, [RESEARCH]);
+      },
+      { botResearchPick: () => undefined },
+    );
+    const inputs = calls.map((c) => c.args[0] as ThePicksInput);
+    expect(inputs.map((input) => input.seat)).toEqual([1, 2, 2]);
+    expect(inputs.map((input) => input.theSavedGameForTheReadsStillToFix === b.G)).toEqual([true, true, true]);
+    expect(inputs[1], 'one input for realm 2’s two picks').toBe(inputs[2]);
+    expect(inputs[0], 'realm 1’s input is not realm 2’s').not.toBe(inputs[1]);
   });
 
   test('a bot realm’s pick reads the weights its seat plays (B-17ad1): realm 1 seated on counted weights, read for its pick, never for realm 2’s', () => {
@@ -334,7 +361,7 @@ describe('The research choices: what the first stage calls', () => {
     const calls = standIn(['botResearchPick'], () => {
       run(tc, [RESEARCH]);
     });
-    expect(calls.map((c) => c.args[1])).toEqual([2]);
+    expect(calls.map(theSeatOfThePicksInput)).toEqual([2]);
     expect((realm(b, 2)['discoveries'] as Raw[]).map((d) => d['id'])).toEqual(['sd03']);
   });
 
