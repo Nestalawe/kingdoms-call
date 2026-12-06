@@ -6,6 +6,13 @@ no description of security weaknesses (keep security fixes neutrally worded). Se
 Delete these comments, and any section that doesn't apply (write "None" rather than leaving it blank).
 -->
 
+## For playtesters
+
+<!-- First, for any change players can notice: the playtester notes, written for players and ready for a maintainer
+to paste as they are (docs/ways-of-working/writing-for-people-plain-language-and-the-playtester-notes.md, "The
+playtester notes"). If players notice nothing, delete this section and say so, and why, in a line at the top of the
+description, for example "Players notice nothing: only the tests change." -->
+
 ## What changed
 
 <!-- One short paragraph per item, in game terms: what a player or the GM will notice.
