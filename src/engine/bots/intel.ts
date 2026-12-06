@@ -729,7 +729,7 @@ export function botSeesChar(input: TheInputAComputerRealmPlansFrom, pi: number, 
   if (view) return whereTheViewShowsTheRivalHeroes(view).get(c.id) === c.location;
   if (theHerosInvisibilityHidesHimNow(c, input.turn - 1)) return false;
   try {
-    return enemyCharVisibleTo(botTheWorldWithTheRelationsTheRealmKnows(G, pi), pi, c, botIntel(input, pi).ctx);
+    return enemyCharVisibleTo(botTheWorldWithTheRelationsTheRealmKnows(input, pi), pi, c, botIntel(input, pi).ctx);
   } catch {
     return botSees(input, pi, c.location);
   }
@@ -1834,12 +1834,14 @@ export function botTheRelationsAsTheRealmKnowsThem(
 }
 /** The world with its relations as realm `pi` knows them, for a rule the bots ask that reads the relations (the sight
  *  of a hero, the Reckoning's call): the world itself when they are as they stand now. */
-export function botTheWorldWithTheRelationsTheRealmKnows<TheWorld extends Pick<GameState, 'relations'>>(
-  G: TheWorld & { readonly turn?: number | undefined },
+export function botTheWorldWithTheRelationsTheRealmKnows(
+  input: TheInputAComputerRealmPlansFrom,
   pi: number,
-): TheWorld {
+): GameState {
+  // the saved game, for the reads still to fix: its own (B-17cg)
+  const G = input.theSavedGameForTheReadsStillToFix;
   const kept = theRelationsAsTheTurnBegan.get(G);
-  if (!kept || kept.turn !== G.turn) return G;
+  if (!kept || kept.turn !== asItsGuardReadsIt(G.turn)) return G;
   const now: Readonly<Partial<Record<string, string>>> = asItsGuardReadsIt(G.relations) ?? {};
   const keys = new Set([...Object.keys(kept.relations), ...Object.keys(now)]);
   if ([...keys].every((k) => kept.relations[k] === now[k])) return G; // nothing moved since the turn began
