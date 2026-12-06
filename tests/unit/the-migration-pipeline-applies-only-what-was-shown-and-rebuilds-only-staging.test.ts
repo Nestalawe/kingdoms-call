@@ -203,7 +203,7 @@ describe('what the approving maintainer is shown, and what each database reports
       ],
     });
     expect(s).toMatch(new RegExp(`${NEXT}_tighten\\.sql\` from #31`));
-    expect(s).toMatch(/production once Toby approves it, then the site/);
+    expect(s).toMatch(/production once the owner approves it, then the site/);
     expect(s, 'staging is no longer migrated on merge (P0-33)').not.toMatch(/staging first/);
     expect(s).toMatch(/rules only/);
     expect(s).toMatch(/No migration here changes or removes data/);

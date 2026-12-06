@@ -147,7 +147,7 @@ describe('the warning comment', () => {
   test('names the files, says to talk it through before merging, and carries the marker', () => {
     const body: string = commentBody(['supabase/a.sql', '.github/x.yml']);
     expect(body.startsWith(MARKER)).toBe(true);
-    expect(body).toMatch(/talk it through with Theo before merging/);
+    expect(body).toMatch(/talk it through with a maintainer before merging/);
     expect(body).toMatch(/`supabase\/a\.sql`/);
     expect(body).toMatch(/`\.github\/x\.yml`/);
   });

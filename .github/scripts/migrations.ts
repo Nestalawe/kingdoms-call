@@ -2,7 +2,7 @@
 //   node .github/scripts/migrations.ts plan             which migrations this deploy brings: those added since the
 //                                                       commit that's live on the site. Writes the outputs `changed`
 //                                                       and `expected`, and the job summary (each migration's SQL and
-//                                                       its pull request) that Toby reads before approving production
+//                                                       its pull request) that the owner reads before approving production
 //   node .github/scripts/migrations.ts apply production brings the production database (DB_URL) up to date,
 //                                                       refusing any migration that isn't in EXPECTED
 //   node .github/scripts/migrations.ts reset staging    on a pull request labelled `staging` (staging.yml, P0-33): empties
@@ -34,7 +34,7 @@ const MAX_SQL_LINES = 400; // per migration, in the job summary
 /** What a migration does to the data already there (below). */
 export type AMigrationKind = 'rules' | 'adds' | 'changes';
 
-// What a migration does to the data already there, for Toby's summary: 'rules' (policies, grants, functions,
+// What a migration does to the data already there, for the owner's summary: 'rules' (policies, grants, functions,
 // indexes: nothing is lost, and the pull request's rollback undoes it), 'adds' (inserts rows), or 'changes'
 // (updates, deletes, truncates, drops a table or column, or changes a column's type: only a copy taken before it
 // ran can undo it). Comments, strings and quoted names are ignored, and so are function bodies (they run when the
@@ -133,8 +133,8 @@ export function classify(
 }
 
 // A pull request changes the database or the site, never both. They go live at different moments (the
-// database when Toby approves it, the site straight after), and players keep old pages open, so each must
-// work without the other; separate pull requests make that the shape of the work. The why, for Toby:
+// database when the owner approves it, the site straight after), and players keep old pages open, so each must
+// work without the other; separate pull requests make that the shape of the work. The why, for the owner:
 // supabase/README.md, "Database and site changes go separately". The site's files are under src/ (built into site/,
 // which isn't in git, since P1-05). The one exception: the database's types, generated from the migrated database
 // (CI's db job checks them), are only read while type-checking and aren't in the built site, so they go with the
@@ -170,7 +170,7 @@ const remoteOf = (m: AMigration): string[] => (m.remote ? [m.remote] : []);
 const localOf = (m: AMigration): string[] => (m.local ? [m.local] : []);
 
 // What to do to one database. `list` is `supabase migration list --output-format json`'s migrations;
-// `expected` the versions Toby was shown; `hasGames` whether the game's tables exist (asked only when the
+// `expected` the versions the owner was shown; `hasGames` whether the game's tables exist (asked only when the
 // database has no migration history at all).
 //   refuse     stop, change nothing (reason says why)
 //   bootstrap  the database predates the pipeline: record the first migration (the baseline, P0-15) as applied,
@@ -265,7 +265,7 @@ export function planSummary({
   else
     lines.push(
       'No migration here changes or removes data: approve once the conditions in its pull request are met ' +
-        '(they\'re in "What Toby is approving").',
+        '(they\'re in "What the owner is approving").',
       '',
     );
   for (const { m, k } of kinds)
@@ -276,7 +276,7 @@ export function planSummary({
     );
   lines.push(
     '',
-    "**Order:** production once Toby approves it, then the site. If production is rejected, the site doesn't deploy, " +
+    "**Order:** production once the owner approves it, then the site. If production is rejected, the site doesn't deploy, " +
       "and the next push to `main` asks again. (Staging doesn't change on a merge: each pull request is tried there " +
       "before it's merged.)",
     '',

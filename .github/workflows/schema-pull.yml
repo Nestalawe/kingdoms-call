@@ -1,5 +1,5 @@
 # Reads the live database's STRUCTURE (never its data) for the baseline migration (P0-15).
-# Manual only, from main, in the "production" environment: Toby approves every run, and the connection
+# Manual only, from main, in the "production" environment: the owner approves every run, and the connection
 # string stays in that environment's secret SUPABASE_DB_URL.
 #
 # Output (a run artifact, kept 3 days):

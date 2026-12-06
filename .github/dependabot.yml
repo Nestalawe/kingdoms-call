@@ -1,6 +1,6 @@
 # Dependabot proposes version updates once a week, one pull request per ecosystem (P1-01a), and the npm packages the
 # site loads in one of their own (P1-17b). Each is a normal pull request: CI runs, it touches a dangerous path
-# (package.json or .github/), and Theo talks it through before merging.
+# (package.json or .github/), and it is talked through with a maintainer before it merges.
 version: 2
 updates:
   - package-ecosystem: npm

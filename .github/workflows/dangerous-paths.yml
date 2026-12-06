@@ -1,6 +1,6 @@
 # Warns on pull requests that change a dangerous path (decision D-07, amended 2026-10-09): database
 # migrations and access rules, workflows, or third-party code served with the site. It posts one comment
-# (updated in place on later pushes) asking to talk the change through with Theo before merging.
+# (updated in place on later pushes) asking to talk the change through with a maintainer before merging.
 # It never blocks a merge: it isn't a required check, and the job succeeds even if it can't comment.
 #
 # It never checks out or runs the PR's code. The script and the paths list come from the PR's base commit;

@@ -62,7 +62,7 @@ level and why a lower one wouldn't do.
 
 - **Staging is acceptance, not validation:** it answers "is this what I meant?". A bug found there, in a simulation or
   in live play is a test missing lower down (CLAUDE.md, "When something slips through").
-- **A live bug becomes a scenario:** from Toby's description (his pasted report stays in the session), the smallest
+- **A live bug becomes a scenario:** from a maintainer's description (a pasted report stays in the session), the smallest
   made-up state and orders that show it, as a scenario or a unit test.
 - **A system the bots never reach** gets a bot doctrine or a scripted realm in the matrix; a real game is never
   imported.
