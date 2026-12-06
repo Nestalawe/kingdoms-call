@@ -39,18 +39,16 @@ the question (for example "2026-11-20: (1)"). Then click **Commit changes**.
 Also open: the one point each ruling marked "(open question)" in [the rulings' index](rulings/README.md) leaves, in its
 "Open" line. For example, [R-082](rulings/R-082-run-them-down.md) leaves open whether +15% is the right figure.
 
-## 203. How does a computer fleet judge whether a sea it can't see now is guarded, when it sails through?
+## 204. When a computer realm picks a research lead at the turn's start, how is it held to what its realm knows?
 
-Found 6 December 2026 (#1020, KD-567). *Unlocks:* the rest of B-17cb, then B-17ck.
+Found on 7 December 2026 (#1034). *Unlocks:* one of what B-17ck waits on. The pick asks "am I at war, whom have I
+met" from what the realm knows, but through the saved game, where hidden state could later be read.
 
-A computer realm's fleet or flying column plans its way only through unheld seas with no guards; it reads those guards
-from the saved game, even out of sight.
+1. **The pick keeps the saved game, an exception to B-17ck's check (as built).** Same play.
+2. **The turn hands the pick the realm's own input.** Same play; a third maker of inputs.
+3. **The bots' diplomacy makes the picks.** Each then comes before later realms' declarations: play can change.
 
-1. **As built:** no change in play; it knows what its report doesn't show.
-2. **Every unseen sea counts as guarded:** fleets keep to seas in sight, visited or held; far less sailing.
-3. **By the sea its map shows, now or as last seen:** open water has no guards, a sea with beasts has. Close to today.
+*Assessment:* (2). *Example:* Fernholt picks a lead the turn Duskmarch declares war on it: under (1) and (2) it
+knows of that war; under (3) it may not.
 
-*Assessment:* (3): only what the map shows, and fleets keep sailing. *Example:* Esterhold's fleet sails through the
-Tern Reach, open water when last seen; under (2) it would not.
-
-*Touches:* R-043.
+*Touches:* R-043

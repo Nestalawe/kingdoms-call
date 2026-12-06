@@ -62,7 +62,14 @@ describe("botFervourMult: the rules' factors, with the bot's own conditions", ()
     commander: { readonly player: number | null; readonly isKing: boolean },
     host: readonly (object | null)[],
     onItsOwnProvince: boolean,
-  ) => botFervourMult(aRealm(alignment), commander, host as Parameters<typeof botFervourMult>[2], onItsOwnProvince, 0);
+  ) =>
+    botFervourMult(
+      theInputAComputerRealmPlansFrom(aRealm(alignment), 0),
+      commander,
+      host as Parameters<typeof botFervourMult>[2],
+      onItsOwnProvince,
+      0,
+    );
   test("a king defending his realm's province with a Monster and the dead; a hero attacking with them; a hero defending his realm's province with levies; a host with a gap; realm 0's garrison of no commander on its own province", () => {
     const theFactors = byCreed((creed) =>
       [
@@ -109,9 +116,17 @@ describe("Righteous Defence in the bots' estimates: as both battles count it, on
     const onItsOwnGround = b.hero({ player: 1, at: fenmoor, troops: 3 });
     const G = b.state();
     const attacking = (c: typeof onItsOwnGround | null) =>
-      botBattleForce(G, c, c ? null : theGarrison, 'plain', { defending: false, viewerPi: 0, ownerPi: 1 });
+      botBattleForce(theInputAComputerRealmPlansFrom(G, 0), c, c ? null : theGarrison, 'plain', {
+        defending: false,
+        viewerPi: 0,
+        ownerPi: 1,
+      });
     const aHostDefending = (c: typeof onItsOwnGround, theOwner: number) =>
-      botBattleForce(G, c, null, 'plain', { defending: true, viewerPi: 0, theOwnerOfTheProvinceItDefends: theOwner });
+      botBattleForce(theInputAComputerRealmPlansFrom(G, 0), c, null, 'plain', {
+        defending: true,
+        viewerPi: 0,
+        theOwnerOfTheProvinceItDefends: theOwner,
+      });
     return [
       botTargetDefence(theInputAComputerRealmPlansFrom(G, 0), b.must(G.world.provinces[ashwick.id], 'Ashwick')) /
         (attacking(null) * BOT_DEF_BONUS),
@@ -206,7 +221,7 @@ describe("botRecruitableTypes' effOf: savage fury once a host, as the battles co
       const aCommander = { player: 0, race: 'Human', skills: { druid: 5 }, armies: host };
       return botRecruitableTypes(
         aProvince as Parameters<typeof botRecruitableTypes>[0],
-        aRealm(creed),
+        theInputAComputerRealmPlansFrom(aRealm(creed), 0),
         aCommander as unknown as Character,
       ).join(', ');
     });

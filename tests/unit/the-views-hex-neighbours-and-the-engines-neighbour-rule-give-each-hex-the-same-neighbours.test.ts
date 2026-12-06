@@ -18,6 +18,7 @@ import { botNeighbourProv } from '../../src/engine/bots/intel.ts';
 import { getNeighborsP } from '../../src/engine/world/map-helpers.ts';
 import { playerView } from '../../src/engine/sight/what-each-realm-may-see-of-the-world.ts';
 import type { GameState, Province } from '../../src/schemas/saved-game-state.ts';
+import { theInputAComputerRealmPlansFrom } from '../../src/engine/bots/the-input-a-computer-realm-plans-from-its-view-its-realm-its-heroes-and-its-door.ts';
 
 const TURN = 6;
 const COLS = 6;
@@ -147,7 +148,7 @@ describe('the hex neighbours of each hex of a staged map that wraps east to west
     const G = stagedWorld(0);
     for (const hex of HEXES) {
       const them = [0, 1, 2, 3, 4, 5]
-        .map((direction) => botNeighbourProv(G, theProvince(G, hex), direction))
+        .map((direction) => botNeighbourProv(theInputAComputerRealmPlansFrom(G, 0), theProvince(G, hex), direction))
         .filter((p) => p !== null && p !== undefined)
         .map((p) => p.id);
       expect(them, `the bots' neighbours of hex ${String(hex)}`).toEqual(theNeighboursOf(hex));

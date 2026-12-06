@@ -18,6 +18,7 @@ import {
 } from '../../src/engine/bots/the-world-a-computer-realm-plans-from-kept-as-the-last-turn-ended.ts';
 import { playerView } from '../../src/engine/sight/what-each-realm-may-see-of-the-world.ts';
 import type { GameState } from '../../src/schemas/saved-game-state.ts';
+import { theInputAComputerRealmPlansFrom } from '../../src/engine/bots/the-input-a-computer-realm-plans-from-its-view-its-realm-its-heroes-and-its-door.ts';
 
 const COLS = 6;
 const ROWS = 5;
@@ -129,7 +130,7 @@ function theLiveWorldPartedFromTheKeptOne(): GameState {
 
 describe('a computer realm plans from the world its turn kept as it loaded the save', () => {
   test('the land it holds and where its heroes stand are the kept world’s, in the map’s and its heroes’ order', () => {
-    const I = botIntel(theLiveWorldPartedFromTheKeptOne(), 0);
+    const I = botIntel(theInputAComputerRealmPlansFrom(theLiveWorldPartedFromTheKeptOne(), 0), 0);
     expect([...I.owned], 'the land it holds').toEqual([ITS_HOME]);
     expect([...I.occupied], 'where its heroes stand').toEqual([ITS_HOME, ITS_HEROS_PROVINCE]);
   });
@@ -150,15 +151,21 @@ describe('a computer realm plans from the world its turn kept as it loaded the s
     };
     const askedFirst = theWorldAsTheTurnLoadsIt();
     keepTheWorldTheComputerRealmsPlanFrom(askedFirst, playerView);
-    const before = botIntel(askedFirst, 0);
+    const before = botIntel(theInputAComputerRealmPlansFrom(askedFirst, 0), 0);
     expect([...before.spied], 'asked before the turn’s start (the diplomacy’s moment)').toEqual([SPIED_LAST_TURN]);
     expect(before.sight.has(SPIED_TWO_TURNS_AGO), 'the province spied two turns ago, in sight').toBe(false);
     theTurnsStartMovesThemAside(askedFirst);
-    expect([...botIntel(askedFirst, 0).spied], 'the answer kept for the plan').toEqual([SPIED_LAST_TURN]);
+    expect(
+      [...botIntel(theInputAComputerRealmPlansFrom(askedFirst, 0), 0).spied],
+      'the answer kept for the plan',
+    ).toEqual([SPIED_LAST_TURN]);
     const askedAfter = theWorldAsTheTurnLoadsIt();
     keepTheWorldTheComputerRealmsPlanFrom(askedAfter, playerView);
     theTurnsStartMovesThemAside(askedAfter);
-    expect([...botIntel(askedAfter, 0).spied], 'asked only after the turn’s start').toEqual([SPIED_LAST_TURN]);
+    expect(
+      [...botIntel(theInputAComputerRealmPlansFrom(askedAfter, 0), 0).spied],
+      'asked only after the turn’s start',
+    ).toEqual([SPIED_LAST_TURN]);
   });
 
   test('a second copy for one turn’s world is refused', () => {

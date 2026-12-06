@@ -146,7 +146,7 @@ beforeAll(async () => {
   neutralArmies = theNeutralArmies(S, {
     seaUnits: asStrings(W.eval('KC_UNIT_CLASS.sea')),
     neutralDefBand: (tax) => asStrings(neutralDefBand(tax)).map(Number),
-    botBattleForce: (G, c, armies, terrain, opts) => Number(botBattleForce(G, c, armies, terrain, opts)),
+    botBattleForce: (input, c, armies, terrain, opts) => Number(botBattleForce(input, c, armies, terrain, opts)),
   });
 }, timeLimitGivenAsANumber(15_000).timeout);
 afterAll(() => {

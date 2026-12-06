@@ -93,11 +93,12 @@ made current first; a maintainer's answers take days, so the questions go early.
 B-17 is a group ([its heading and its rows](the-b-17-group-the-bots-improvement-machinery.md#b-17-the-bots-improvement-machinery)).
 BOT-V1 makes a computer realm plan from its realm's view. The move is built. #1019 built the bots' input (B-17cf),
 the check on a realm's own forces (B-17cr) and most fixes; #1020 built the heir (B-17cs), the fixes' tails, B-17ct and
-most of B-17cg to B-17cj: one commit a row, with one proof at the end (a maintainer's answer of 5 December). What is
-left, in [its own file](the-b-17-group-bot-v1-a-computer-realm-plans-from-its-realms-view.md): KD-567 of B-17cb
-(waiting on question 203), the rest of B-17cg to B-17cj (the helpers that still take the saved game, and the reads the
-switched functions make themselves), then B-17ck. #1019 also found KD-635, KD-636 and KD-637, and #1020 found KD-638
-(not yet assessed).
+most of B-17cg to B-17cj: one commit a row, with one proof at the end (a maintainer's answer of 5 December); #1034
+built the last fix (a sea's guards by the beasts the map shows, R-210) and more of B-17cg to B-17cj. What is left, in
+[its own file](the-b-17-group-bot-v1-a-computer-realm-plans-from-its-realms-view.md): the rest of B-17cg to B-17cj
+(the research pick, which waits on question 204; the caches and the records keyed by the saved game; the reads the
+files' list readers and the passes still make), then B-17ck. #1019 also found KD-635, KD-636 and KD-637, #1020 found
+KD-638, and #1034 found KD-642 and KD-643 (not yet assessed).
 
 **Why here** (a maintainer's answers of 3, 4 and 5 December): BOT-V1 is the next change to how the bots play, and
 the work most at hand. It comes before the new alignment abilities, so that their balance reports measure the

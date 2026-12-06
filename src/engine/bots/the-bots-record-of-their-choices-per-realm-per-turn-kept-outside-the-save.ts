@@ -5,6 +5,7 @@
 // It is off unless a page asks for it (the balance matrix's page half does: tools/balance/play.ts); off, each call is
 // one look-up that finds nothing. The page's ask is read in economy.ts, the one bots' file that may read a page.
 import type { Character, GameState } from '../../schemas/saved-game-state.ts';
+import type { TheInputAComputerRealmPlansFrom } from './the-input-a-computer-realm-plans-from-its-view-its-realm-its-heroes-and-its-door.ts';
 import { THE_ORDERS_A_HERO_GIVES_IN_A_SEASON } from '../rules-on-plain-values/the-orders-a-hero-gives-in-a-season-and-the-hit-points-he-has-when-his-maximum-is-not-written.ts';
 
 /** What the order hygiene (economy.ts's runBotOrderHygiene) does to an order, each as it counts it: the eight reasons
@@ -126,6 +127,28 @@ export function aCopyOfAnOrderKeepingItsPaddingKind<TheOrder extends object>(G: 
   const kind = open?.padding.get(order);
   if (open && kind) open.padding.set(copy, kind);
   return copy;
+}
+
+// The record is keyed by the saved game until B-17ck switches it; a function that takes a computer realm's input marks
+// its orders through these, which hand the input's saved game on.
+/** aPaddingOrder, for a function that takes a computer realm's input. */
+export function aPaddingOrderForTheInput<TheOrder extends object>(
+  input: TheInputAComputerRealmPlansFrom,
+  kind: AKindOfPaddingOrder,
+  order: TheOrder,
+) {
+  // the saved game, for the reads still to fix: the bots' record (B-17ck)
+  const G = input.theSavedGameForTheReadsStillToFix;
+  return aPaddingOrder(G, kind, order);
+}
+/** aCopyOfAnOrderKeepingItsPaddingKind, for a function that takes a computer realm's input. */
+export function aCopyOfAnOrderKeepingItsPaddingKindForTheInput<TheOrder extends object>(
+  input: TheInputAComputerRealmPlansFrom,
+  order: TheOrder,
+): TheOrder {
+  // the saved game, for the reads still to fix: the bots' record (B-17ck)
+  const G = input.theSavedGameForTheReadsStillToFix;
+  return aCopyOfAnOrderKeepingItsPaddingKind(G, order);
 }
 
 /** What closing a realm's record reads of the hygiene: a hero's limit in a school after a number of the turn's

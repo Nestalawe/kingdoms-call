@@ -3,7 +3,8 @@
 // by hero, every other hero refused, the turn's orders read when asked), its view of the world its turn kept (none
 // where no turn kept one), and the saved game, kept only for the reads still to fix. The inputs the plan hands its passes
 // (B-17cg): one for each computer realm, by seat, in the order of the seats it is given; and a pass's loop over them
-// hands each realm its own input, in that order.
+// hands each realm its own input, in that order. A view asked through the input (intel.ts's adapter): its own realm's
+// for its seat, another realm's for a viewer an estimate names.
 // One staged world, two realms, every input written here; the view stood in by a function that names its realm.
 //
 // Level 1 (unit): theInputAComputerRealmPlansFrom and theInputsOfTheComputerRealms called directly; no turn runs and no die is cast. Not lower: the
@@ -14,6 +15,7 @@ import {
   theInputsOfTheComputerRealms,
 } from '../../src/engine/bots/the-input-a-computer-realm-plans-from-its-view-its-realm-its-heroes-and-its-door.ts';
 import { eachComputerRealmPlansFromItsInputInItsSeat } from '../../src/engine/bots/the-weights-each-bot-realms-seat-plays-read-live-the-newest-when-no-seat-is-set.ts';
+import { theViewOfARealmForTheInput } from '../../src/engine/bots/intel.ts';
 import { keepTheWorldTheComputerRealmsPlanFrom } from '../../src/engine/bots/the-world-a-computer-realm-plans-from-kept-as-the-last-turn-ended.ts';
 import type { PlayerView } from '../../src/engine/sight/what-each-realm-may-see-of-the-world.ts';
 import type { GameState } from '../../src/schemas/saved-game-state.ts';
@@ -80,6 +82,19 @@ describe("a computer realm's input", () => {
     keepTheWorldTheComputerRealmsPlanFrom(G, theViewOf);
     expect(theInputAComputerRealmPlansFrom(G, 1).view()).toEqual({ theRealm: 1 });
   });
+  test("a view asked through the input: its own realm's for its seat, another realm's for a viewer an estimate names", () => {
+    const G = aStagedWorld();
+    const theViewOf = (_world: GameState, realm: number): PlayerView => {
+      const view: unknown = { theRealm: realm };
+      // the stood-in view holds only the field this case reads
+      return view as PlayerView;
+    };
+    keepTheWorldTheComputerRealmsPlanFrom(G, theViewOf);
+    const input = theInputAComputerRealmPlansFrom(G, 0);
+    expect(theViewOfARealmForTheInput(input, 0), 'its own seat').toEqual({ theRealm: 0 });
+    expect(theViewOfARealmForTheInput(input, 1), 'another realm, as a viewer').toEqual({ theRealm: 1 });
+  });
+
   test("the plan's inputs: one for each computer realm, by seat, in the order given; none for no seats", () => {
     const G = aStagedWorld();
     const theInputs = theInputsOfTheComputerRealms(G, new Set([1, 0]));
