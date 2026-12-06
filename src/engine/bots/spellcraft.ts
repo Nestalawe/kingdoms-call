@@ -71,6 +71,10 @@ import {
 } from '../rules-on-plain-values/the-orders-a-hero-gives-in-a-season-and-the-hit-points-he-has-when-his-maximum-is-not-written.ts';
 import { botRelationRawForTheInput, botTurnCacheForTheInput } from './intel.ts';
 import { botHasMetPlayersForTheInput } from './strategy.ts';
+import {
+  aCopyOfAnOrderKeepingItsPaddingKindForTheInput,
+  aPaddingOrderForTheInput,
+} from './the-bots-record-of-their-choices-per-realm-per-turn-kept-outside-the-save.ts';
 /** The world's provinces as they stand, where the code reads the list unguarded. */
 function theWorldsProvincesAsTheyStand(input: TheInputAComputerRealmPlansFrom) {
   // the saved game, for the reads still to fix: its own (B-17ci)
@@ -1356,8 +1360,6 @@ export function botFillOrders(
   pre: readonly AnOrderAsThePassesReadIt[],
   moves: readonly AnOrderAsThePassesReadIt[],
 ) {
-  // the saved game, for the reads still to fix: its own (B-17ci)
-  const G = input.theSavedGameForTheReadsStillToFix;
   const pi = input.seat;
   const armed = theUnitsOf(c).length > 0,
     met = botHasMetPlayersForTheInput(input, pi);
@@ -1366,7 +1368,12 @@ export function botFillOrders(
   const out: AnOrderAsThePassesReadIt[] = (
     moves.length
       ? [...watch, ...pre, ...moves]
-      : [...pre, ...(met ? [aPaddingOrder(G, 'hold', { action: 'defend', target: '', extra: '', desc: 'Hold' })] : [])]
+      : [
+          ...pre,
+          ...(met
+            ? [aPaddingOrderForTheInput(input, 'hold', { action: 'defend', target: '', extra: '', desc: 'Hold' })]
+            : []),
+        ]
   ).slice(0, THE_ORDERS_A_HERO_GIVES_IN_A_SEASON);
   const tail = botPracticeFallback(input, c, {
     moving: out.some((o) => o && (o.action === THE_HERO_ORDERS.move.key || o.action === THE_HERO_ORDERS.encounter.key)),
@@ -1374,8 +1381,8 @@ export function botFillOrders(
   while (out.length < THE_ORDERS_A_HERO_GIVES_IN_A_SEASON)
     out.push(
       tail
-        ? aCopyOfAnOrderKeepingItsPaddingKind(G, tail)
-        : aPaddingOrder(G, 'hold', { action: 'defend', target: '', extra: '', desc: 'Hold' }),
+        ? aCopyOfAnOrderKeepingItsPaddingKindForTheInput(input, tail)
+        : aPaddingOrderForTheInput(input, 'hold', { action: 'defend', target: '', extra: '', desc: 'Hold' }),
     );
   return out;
 }

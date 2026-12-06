@@ -109,7 +109,6 @@ import type {
   TheInputsOfTheComputerRealmsBySeat,
 } from './the-input-a-computer-realm-plans-from-its-view-its-realm-its-heroes-and-its-door.ts';
 import type { ABotRealmsLedger, ABotRealmsRoles, ABotRealmsSpending } from './intel.ts';
-import { aPaddingOrder } from './the-bots-record-of-their-choices-per-realm-per-turn-kept-outside-the-save.ts';
 import {
   THE_WEIGHTS_OF_THE_SEAT_IN_PLAY,
   eachComputerRealmPlansFromItsInputInItsSeat,
@@ -124,6 +123,8 @@ import {
   whetherTheRealmHoldsTheProvinceAsItsViewShowsForTheInput,
 } from './intel.ts';
 import { botAtWarForTheInput } from './strategy.ts';
+import { aPaddingOrderForTheInput } from './the-bots-record-of-their-choices-per-realm-per-turn-kept-outside-the-save.ts';
+import { theMapsColumnsAndRows } from './intel.ts';
 /** The world's provinces as they stand, where the code reads the list unguarded. */
 function theWorldsProvincesAsTheyStand(input: TheInputAComputerRealmPlansFrom) {
   // the saved game, for the reads still to fix: its own (B-17cj)
@@ -471,7 +472,12 @@ export function botConsecrateOK(input: TheInputAComputerRealmPlansFrom, c: Chara
   if (!X || !aRealmOfThisCreedMayGiveTheAlignmentOrder(THE_ALIGNMENT_ORDERS.consecrate, pl?.alignment) || !c.isKing)
     return false;
   const theProvincesBeside = (p: Province) =>
-    getNeighborsP(p, G.world.cols, G.world.rows, theWorldsProvincesAsTheyStand(input)).map((x) => x.id);
+    getNeighborsP(
+      p,
+      theMapsColumnsAndRows(input).cols,
+      theMapsColumnsAndRows(input).rows,
+      theWorldsProvincesAsTheyStand(input),
+    ).map((x) => x.id);
   return (
     whyAKingMayNotConsecrateAProvince({
       theProvinceId: X.id,
@@ -2037,8 +2043,6 @@ export function botOrphanHostOrders(
   c: Character,
   pre: readonly AnOrderAsThePassesReadIt[],
 ) {
-  // the saved game, for the reads still to fix: its own (B-17cj)
-  const G = input.theSavedGameForTheReadsStillToFix;
   const pi = input.seat;
   const P = theWorldsProvincesAsTheyStand(input)[c.location];
   if (!P) return null;
@@ -2082,7 +2086,12 @@ export function botOrphanHostOrders(
   out.push(po);
   while (out.length < THE_ORDERS_A_HERO_GIVES_IN_A_SEASON)
     out.push(
-      aPaddingOrder(G, 'hold-with-the-host', { action: 'defend', target: '', extra: '', desc: 'Hold with the host' }),
+      aPaddingOrderForTheInput(input, 'hold-with-the-host', {
+        action: 'defend',
+        target: '',
+        extra: '',
+        desc: 'Hold with the host',
+      }),
     );
   return out;
 }
@@ -2176,8 +2185,6 @@ export function botTeachFree(input: TheInputAComputerRealmPlansFrom, m: Characte
   return k.action === THE_HERO_ORDERS.defend.key && p > 0 && !botNearbyThreat(input, m);
 }
 export function botRunSlayerSchool(input: TheInputAComputerRealmPlansFrom, roles: ABotRealmsRoles) {
-  // the saved game, for the reads still to fix: its own (B-17cj)
-  const G = input.theSavedGameForTheReadsStillToFix;
   const pi = input.seat;
   const res = botTurnCacheForTheInput(input).teach ?? {}; // mentorId → {phase: skill}
   botTurnCacheForTheInput(input).teach = res;
@@ -2371,7 +2378,7 @@ export function botRunSlayerSchool(input: TheInputAComputerRealmPlansFrom, roles
                 extra: '',
                 desc: 'Practice ' + theLabelOf(solo) + ' (slayer)',
               }
-            : aPaddingOrder(G, 'hold', { action: 'defend', target: '', extra: '', desc: 'Hold' }),
+            : aPaddingOrderForTheInput(input, 'hold', { action: 'defend', target: '', extra: '', desc: 'Hold' }),
         );
       orders[sl.id] = out;
       const D = botTurnCacheForTheInput(input).teachDiag ?? [];
@@ -2404,7 +2411,7 @@ export function botRunSlayerSchool(input: TheInputAComputerRealmPlansFrom, roles
                 extra: '',
                 desc: 'Practice ' + theLabelOf(solo) + ' (slayer)',
               }
-            : aPaddingOrder(G, 'hold', { action: 'defend', target: '', extra: '', desc: 'Hold' }),
+            : aPaddingOrderForTheInput(input, 'hold', { action: 'defend', target: '', extra: '', desc: 'Hold' }),
       );
     }
     orders[sl.id] = out;

@@ -1944,3 +1944,11 @@ export function whetherTheRealmHoldsTheProvinceAsItsViewShowsForTheInput<
   const G = input.theSavedGameForTheReadsStillToFix;
   return whetherTheRealmHoldsTheProvinceAsItsViewShows(G, pi, province);
 }
+/** The map's columns and rows, as the saved game holds them (they never change in a game). */
+export function theMapsColumnsAndRows(
+  input: TheInputAComputerRealmPlansFrom,
+): Pick<GameState['world'], 'cols' | 'rows'> {
+  // the saved game, for the reads still to fix: its own (B-17cg)
+  const G = input.theSavedGameForTheReadsStillToFix;
+  return G.world;
+}

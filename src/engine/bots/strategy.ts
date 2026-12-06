@@ -110,6 +110,7 @@ import {
   botTurnCacheForTheInput,
   whetherTheRealmHoldsTheProvinceAsItsViewShowsForTheInput,
 } from './intel.ts';
+import { theMapsColumnsAndRows } from './intel.ts';
 /** The world's provinces as they stand, where the code reads the list unguarded. */
 function theWorldsProvincesAsTheyStand(input: TheInputAComputerRealmPlansFrom) {
   // the saved game, for the reads still to fix: its own (B-17cg)
@@ -245,8 +246,6 @@ export function botFleetOnly(armies: readonly (Army | null | undefined)[] | null
   return armies.length > 0 && armies.every((a) => a && BOT_SEA_ALL.has(a.type));
 }
 export function botEmpireDiameter(input: TheInputAComputerRealmPlansFrom) {
-  // the saved game, for the reads still to fix: its own (B-17cg)
-  const G = input.theSavedGameForTheReadsStillToFix;
   const pi = input.seat;
   // its own land from its view where the turn kept the world (B-17bo)
   const own = theProvincesOf(input).filter(
@@ -258,7 +257,7 @@ export function botEmpireDiameter(input: TheInputAComputerRealmPlansFrom) {
   let d = 0;
   for (const [i, a] of own.entries())
     for (const b of own.slice(i + 1)) {
-      const x = hexDistP(a, b, G.world.cols);
+      const x = hexDistP(a, b, theMapsColumnsAndRows(input).cols);
       if (x > d) d = x;
     }
   return d;
@@ -1631,8 +1630,6 @@ export function botHasMetPlayers(G: GameState, pi: number) {
 }
 // A non-allied player's armed host near this character — reason for an early watch.
 export function botNearbyThreat(input: TheInputAComputerRealmPlansFrom, c: Character) {
-  // the saved game, for the reads still to fix: its own (B-17cg)
-  const G = input.theSavedGameForTheReadsStillToFix;
   const pi = input.seat;
   const P = theWorldsProvincesAsTheyStand(input)[c.location];
   if (!P) return false;
@@ -1648,7 +1645,9 @@ export function botNearbyThreat(input: TheInputAComputerRealmPlansFrom, c: Chara
       botSeesChar(input, pi, e) &&
       (() => {
         const X = theWorldsProvincesAsTheyStand(input)[e.location];
-        return X && hexDistP(P, X, G.world.cols) <= theReach.theHexesWithinWhichAnArmedHostSetsAWatch;
+        return (
+          X && hexDistP(P, X, theMapsColumnsAndRows(input).cols) <= theReach.theHexesWithinWhichAnArmedHostSetsAWatch
+        );
       })(),
   );
 }

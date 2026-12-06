@@ -64,6 +64,7 @@ import {
   whetherTheRealmHoldsTheProvinceAsItsViewShowsForTheInput,
 } from './intel.ts';
 import { botAtWarForTheInput } from './strategy.ts';
+import { theMapsColumnsAndRows } from './intel.ts';
 /** The world's provinces as they stand, where the code reads the list unguarded. */
 function theWorldsProvincesAsTheyStand(input: TheInputAComputerRealmPlansFrom) {
   // the saved game, for the reads still to fix: its own (B-17ch)
@@ -205,8 +206,6 @@ export function botIsFiller(o: AnOrderAsThePassReadsIt) {
 export const BOT_PIN_EDGE = (): number =>
   THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.springPass.theTimesAnEnemyHostsStrengthAtWhichItIsBeatableWhereItStands;
 export function botPins(input: TheInputAComputerRealmPlansFrom) {
-  // the saved game, for the reads still to fix: its own (B-17ch)
-  const G = input.theSavedGameForTheReadsStillToFix;
   const pi = input.seat;
   const cache = botTurnCacheForTheInput(input);
   cache.pins ??= {};
@@ -245,7 +244,11 @@ export function botPins(input: TheInputAComputerRealmPlansFrom) {
     }
     const near = hosts.some((h) => {
       const H = theWorldsProvincesAsTheyStand(input)[h.location];
-      return H && hexDistP(H, X, G.world.cols) <= theOrdersAndReach.theHopsWithinWhichAHostCountsAsNearAProvince;
+      return (
+        H &&
+        hexDistP(H, X, theMapsColumnsAndRows(input).cols) <=
+          theOrdersAndReach.theHopsWithinWhichAHostCountsAsNearAProvince
+      );
     });
     if (!border && !near) return;
     if (best >= s * BOT_PIN_EDGE()) return; // beatable where it stands — let it come, or go and break it
@@ -299,8 +302,6 @@ export function botPutSpring(o: AnOrderAsThePassReadsIt[], order: PhaseOrder) {
   return false;
 }
 export function botSafeStep(input: TheInputAComputerRealmPlansFrom, P: Province, awayFrom: Province | null) {
-  // the saved game, for the reads still to fix: its own (B-17ch)
-  const G = input.theSavedGameForTheReadsStillToFix;
   const pi = input.seat;
   // a neighbour's true land stays on the saved game: the view gives it as an illusion shows it (P1-23i)
   let best: { N: Province; i: number; sc: number } | null = null;
@@ -326,7 +327,8 @@ export function botSafeStep(input: TheInputAComputerRealmPlansFrom, P: Province,
       botTheWealthItKnowsOf(input, N) -
       near * theSteps.theWorthLostForEachNeighbourWithAnEnemyHostAsASafeStep +
       (awayFrom
-        ? hexDistP(N, awayFrom, G.world.cols) * theSteps.theWorthOfEachHopAwayFromAThreatenedProvinceAsASafeStep
+        ? hexDistP(N, awayFrom, theMapsColumnsAndRows(input).cols) *
+          theSteps.theWorthOfEachHopAwayFromAThreatenedProvinceAsASafeStep
         : 0);
     if (!best || sc > best.sc) best = { N, i, sc };
   }

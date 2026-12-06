@@ -101,7 +101,6 @@ import { asItsGuardReadsIt } from '../rules-on-plain-values/a-guarded-value-read
 import type { PhaseOrder } from '../../schemas/orders-a-realm-submits.ts';
 import type { Army, Character, GameState, Item, Province, ProvinceFeature } from '../../schemas/saved-game-state.ts';
 import type { ABotRealmsLedger, TheBotsSpecialistRoles } from './intel.ts';
-import { aPaddingOrder } from './the-bots-record-of-their-choices-per-realm-per-turn-kept-outside-the-save.ts';
 import { THE_ORDERS_A_HERO_GIVES_IN_A_SEASON } from '../rules-on-plain-values/the-orders-a-hero-gives-in-a-season-and-the-hit-points-he-has-when-his-maximum-is-not-written.ts';
 import type { TheInputAComputerRealmPlansFrom } from './the-input-a-computer-realm-plans-from-its-view-its-realm-its-heroes-and-its-door.ts';
 import {
@@ -110,6 +109,8 @@ import {
   whetherTheRealmHoldsTheProvinceAsItsViewShowsForTheInput,
 } from './intel.ts';
 import { botAtWarForTheInput, botHasMetPlayersForTheInput } from './strategy.ts';
+import { aPaddingOrderForTheInput } from './the-bots-record-of-their-choices-per-realm-per-turn-kept-outside-the-save.ts';
+import { theMapsColumnsAndRows } from './intel.ts';
 /** The world's provinces as they stand, where the code reads the list unguarded. */
 function theWorldsProvincesAsTheyStand(input: TheInputAComputerRealmPlansFrom) {
   // the saved game, for the reads still to fix: its own (B-17ci)
@@ -738,8 +739,6 @@ export function botSpyOrders(
   c: Character,
   pre: readonly AnOrderAsThePassesReadIt[],
 ) {
-  // the saved game, for the reads still to fix: its own (B-17ci)
-  const G = input.theSavedGameForTheReadsStillToFix;
   const pi = input.seat;
   const P = theWorldsProvincesAsTheyStand(input)[c.location];
   const theWork = THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.specialistsWork;
@@ -769,7 +768,14 @@ export function botSpyOrders(
         { action: 'spy', target: '', extra: '', desc: 'Spy on ' + (P ? P.name : '') },
       ];
       while (out.length < THE_ORDERS_A_HERO_GIVES_IN_A_SEASON)
-        out.push(aPaddingOrder(G, 'lie-in-wait', { action: 'defend', target: '', extra: '', desc: 'Lie in wait' }));
+        out.push(
+          aPaddingOrderForTheInput(input, 'lie-in-wait', {
+            action: 'defend',
+            target: '',
+            extra: '',
+            desc: 'Lie in wait',
+          }),
+        );
       return out;
     }
   }
@@ -810,7 +816,14 @@ export function botSpyOrders(
         if (out.length < THE_ORDERS_A_HERO_GIVES_IN_A_SEASON)
           out.push({ action: 'spy', target: '', extra: '', desc: 'Spy on ' + best.X.name });
         while (out.length < THE_ORDERS_A_HERO_GIVES_IN_A_SEASON)
-          out.push(aPaddingOrder(G, 'lie-in-wait', { action: 'defend', target: '', extra: '', desc: 'Lie in wait' }));
+          out.push(
+            aPaddingOrderForTheInput(input, 'lie-in-wait', {
+              action: 'defend',
+              target: '',
+              extra: '',
+              desc: 'Lie in wait',
+            }),
+          );
         return out;
       }
     }
@@ -837,7 +850,12 @@ export function botSpyOrders(
     out.push(
       k < theWork.theSpyAttemptsBeforeASpyLiesInWait
         ? { ...spy }
-        : aPaddingOrder(G, 'lie-in-wait', { action: 'defend', target: '', extra: '', desc: 'Lie in wait' }),
+        : aPaddingOrderForTheInput(input, 'lie-in-wait', {
+            action: 'defend',
+            target: '',
+            extra: '',
+            desc: 'Lie in wait',
+          }),
     );
     k++;
   }
@@ -932,8 +950,6 @@ export function botThiefOrders(
   c: Character,
   pre: readonly AnOrderAsThePassesReadIt[],
 ) {
-  // the saved game, for the reads still to fix: its own (B-17ci)
-  const G = input.theSavedGameForTheReadsStillToFix;
   const pi = input.seat;
   const P = theWorldsProvincesAsTheyStand(input)[c.location];
   const theTheft = THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.specialistsTheft;
@@ -988,7 +1004,9 @@ export function botThiefOrders(
           { action: 'grand_heist', target: '', extra: '', desc: 'Grand Heist — ' + best.X.name },
         ];
         while (out.length < THE_ORDERS_A_HERO_GIVES_IN_A_SEASON)
-          out.push(aPaddingOrder(G, 'lie-low', { action: 'defend', target: '', extra: '', desc: 'Lie low' }));
+          out.push(
+            aPaddingOrderForTheInput(input, 'lie-low', { action: 'defend', target: '', extra: '', desc: 'Lie low' }),
+          );
         return out;
       }
     }
@@ -1035,7 +1053,14 @@ export function botThiefOrders(
             { action: 'search', target: String(lair.li), extra: '', desc: 'Rob the hoard', prov: lair.X.id },
           ];
           while (out.length < THE_ORDERS_A_HERO_GIVES_IN_A_SEASON)
-            out.push(aPaddingOrder(G, 'lie-in-wait', { action: 'defend', target: '', extra: '', desc: 'Lie in wait' }));
+            out.push(
+              aPaddingOrderForTheInput(input, 'lie-in-wait', {
+                action: 'defend',
+                target: '',
+                extra: '',
+                desc: 'Lie in wait',
+              }),
+            );
           return out;
         }
       }
@@ -1060,7 +1085,12 @@ export function botThiefOrders(
     out.push(
       k < theTheft.theStealAttemptsBeforeAThiefLiesInWait
         ? { ...steal }
-        : aPaddingOrder(G, 'lie-in-wait', { action: 'defend', target: '', extra: '', desc: 'Lie in wait' }),
+        : aPaddingOrderForTheInput(input, 'lie-in-wait', {
+            action: 'defend',
+            target: '',
+            extra: '',
+            desc: 'Lie in wait',
+          }),
     );
     k++;
   }
@@ -1107,8 +1137,6 @@ export function botRoleWork(
   role: string | null | undefined,
   L: ABotRealmsLedger | null | undefined,
 ) {
-  // the saved game, for the reads still to fix: its own (B-17ci)
-  const G = input.theSavedGameForTheReadsStillToFix;
   const pi = input.seat;
   const theRoles = THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.specialistsRoleWork;
   switch (role) {
@@ -1181,7 +1209,14 @@ export function botRoleWork(
             { action: 'assassinate', target: String(mark.id), extra: '', desc: 'Assassinate ' + mark.name },
           ];
           while (out.length < THE_ORDERS_A_HERO_GIVES_IN_A_SEASON)
-            out.push(aPaddingOrder(G, 'lie-in-wait', { action: 'defend', target: '', extra: '', desc: 'Lie in wait' }));
+            out.push(
+              aPaddingOrderForTheInput(input, 'lie-in-wait', {
+                action: 'defend',
+                target: '',
+                extra: '',
+                desc: 'Lie in wait',
+              }),
+            );
           return out;
         }
       }
@@ -1209,7 +1244,14 @@ export function botRoleWork(
             { action: 'sabotage', target: String(best.X.id), extra: '', desc: 'Sabotage ' + best.X.name },
           ];
           while (out.length < THE_ORDERS_A_HERO_GIVES_IN_A_SEASON)
-            out.push(aPaddingOrder(G, 'lie-in-wait', { action: 'defend', target: '', extra: '', desc: 'Lie in wait' }));
+            out.push(
+              aPaddingOrderForTheInput(input, 'lie-in-wait', {
+                action: 'defend',
+                target: '',
+                extra: '',
+                desc: 'Lie in wait',
+              }),
+            );
           return out;
         }
       }
@@ -1639,8 +1681,6 @@ export function botDefenderOrders(
   post: { readonly X: Province; readonly d: number } | null | undefined,
   L: ABotRealmsLedger | null | undefined,
 ) {
-  // the saved game, for the reads still to fix: its own (B-17ci)
-  const G = input.theSavedGameForTheReadsStillToFix;
   const pi = input.seat;
   const P = theWorldsProvincesAsTheyStand(input)[c.location];
   if (!P) return null;
@@ -1698,7 +1738,7 @@ export function botDefenderOrders(
     }
   }
   if (out.length < THE_ORDERS_A_HERO_GIVES_IN_A_SEASON)
-    out.push(aPaddingOrder(G, 'hold-the-post', { ...BOT_DEFEND_ORDER }));
+    out.push(aPaddingOrderForTheInput(input, 'hold-the-post', { ...BOT_DEFEND_ORDER }));
   if (out.length < THE_ORDERS_A_HERO_GIVES_IN_A_SEASON && here.id === P.id) {
     const po = botPickupOrder(input, c, P);
     if (po) out.push(po);
@@ -1763,8 +1803,6 @@ function theWayOnThePath(d: number | undefined): number {
 // HOME THREAT — the strongest at-war enemy host standing near the capital (a human
 // massing on the border). {force, provId} or null.
 export function botHomeThreat(input: TheInputAComputerRealmPlansFrom) {
-  // the saved game, for the reads still to fix: its own (B-17ci)
-  const G = input.theSavedGameForTheReadsStillToFix;
   const pi = input.seat;
   const hid = botHomeId(input);
   const H = hid != null ? theWorldsProvincesAsTheyStand(input)[hid] : null;
@@ -1784,7 +1822,7 @@ export function botHomeThreat(input: TheInputAComputerRealmPlansFrom) {
     const P = theWorldsProvincesAsTheyStand(input)[e.location];
     if (
       !P ||
-      hexDistP(P, H, G.world.cols) >
+      hexDistP(P, H, theMapsColumnsAndRows(input).cols) >
         THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.specialistsDefenders.theHexesFromTheCapitalWithinWhichAnEnemyHostIsAHomeThreat
     )
       continue;
