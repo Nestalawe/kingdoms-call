@@ -58,7 +58,7 @@ make the check pass), that each ruling, decision, question and step named has it
 
 ## Commands
 
-Node exactly as in `.nvmrc` (24.22.0): `npm ci` and `npm test` refuse any other.
+Node exactly as in `.nvmrc`: `npm ci` and `npm test` refuse any other.
 
 A new computer, Windows too: [the owner's how-to](docs/ways-of-working/the-owners-how-to-getting-a-computer-ready-once-then-making-a-change-every-time.md#once-get-the-computer-ready).
 Once: `npm ci && npx playwright install chromium`. Then `npm test` (every test, about 60 s; it builds `site/` first),

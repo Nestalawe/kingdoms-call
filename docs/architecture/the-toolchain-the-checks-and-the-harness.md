@@ -229,9 +229,8 @@ hold. ESLint's command line reads it (`npm run lint`, `npm run check`, the edit 
 
 `.sort(()=>Math.random()-0.5)`, or a random tie-break like `(a,b)=>(a.d-b.d)||(Math.random()-0.5)`, is
 not a shuffle. How often the engine calls the comparator, and so the order it produces and how many
-random numbers it uses, is up to the JavaScript engine. So the same seed gives a different world on a
-newer Node or Chrome. In Oct 2026 world generation came out different on Node 26 than on Node 24,
-because of two such sorts.
+random numbers it uses, is up to the JavaScript engine. So the same seed can give a different world on a
+newer Node or Chrome.
 
 - To shuffle, use `shuffleP(arr, rnd)` (Fisher-Yates; `rnd` defaults to `Math.random`).
 - To order randomly within ties, shuffle first, then sort by the real key alone: the sort is stable, so

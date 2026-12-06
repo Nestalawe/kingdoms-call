@@ -36,7 +36,7 @@ way in, from a new computer to a merged change): [the owner's how-to](docs/ways-
 
 ## Running the tests
 
-You need exactly the Node version in `.nvmrc` (Node 24); `npm ci` and `npm test` refuse any other.
+You need exactly the Node version in `.nvmrc`; `npm ci` and `npm test` refuse any other.
 
 ```sh
 npm ci                              # install the test tools (exact versions, from package-lock.json)
