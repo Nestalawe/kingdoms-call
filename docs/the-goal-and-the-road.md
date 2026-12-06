@@ -137,17 +137,21 @@ is rendered from it or checked against it. The criteria:
 **What it achieves.** A redesign item becomes a content change that can be tried before it lands. A maintainer's
 direction sets this road. Most of its points are decisions: [type the whole codebase, every rule into the registry,
 the regression matrix stays, a separate design matrix, and the rulebooks rendered from
-content](decisions/README.md#the-decisions-on-how-the-work-runs). The rest of it, and what goes with it:
-- **The rules pulled out:** each family of rules counted and moved into the content, each with its bot valuation hook.
-- **The bots get a feedback loop:** what they do measured, each change judged old bot against new, their judgement as
+content](decisions/README.md#the-decisions-on-how-the-work-runs). Of those, the codebase is typed (P1-16), every rule
+is in the registry (P1-19) and the regression matrix runs; the design matrix is B-07's and the rulebooks rendered from
+content are Phase 3's, neither built yet. The rest of it, and what goes with it, each with its state:
+- **The rules pulled out** (done, B-06): each family of rules counted and moved into the content, each with its bot
+  valuation hook.
+- **The bots get a feedback loop** (in progress, B-17): the machinery works end to end; BOT-V1, a computer realm
+  planning from its realm's view, is being finished. What they do measured, each change judged old bot against new, their judgement as
   weights in data, tuned against the bots' aims (competent with every alignment first), and their choices compared
   with players' orders, as totals
   ([the requirements](explorations/the-bots-improvement-machinery-its-intent-its-outcome-and-its-requirements.md)).
   A redesign's balance verdict from bot games holds only as far as the bots play every alignment well.
-- **The instruments, in `tools/` only:** the design matrix and its scorecard (the cost of a game measured first), the
+- **The instruments, in `tools/` only** (not started, B-07): the design matrix and its scorecard (the cost of a game measured first), the
   tool that reads players' games as totals only, and the page that shows the game as it is. The tool that reads
   players' games changes who can see data, so a maintainer reviews it, and its database pull request comes first.
-- **A long-lived playtest site**, with its own database, where players try a rule's options (a maintainer's answer).
+- **A long-lived playtest site** (not started, B-08), with its own database, where players try a rule's options (a maintainer's answer).
   Its running cost is checked first. It is a step still to be planned, with a database part.
 
 How the redesign runs once its ground is laid:

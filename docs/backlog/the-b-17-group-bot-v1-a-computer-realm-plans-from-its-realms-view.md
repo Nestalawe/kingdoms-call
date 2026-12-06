@@ -1,7 +1,7 @@
 # The backlog: B-17's BOT-V1, computer realms that plan from their own realm's view
 
 Part of [the backlog](README.md), in the same columns ([how to read a row](README.md#how-to-read-a-row)). These are
-BOT-V1's rows, in order: [group 3 of the top](README.md#3-bot-v1-each-computer-realm-plans-from-its-own-view). Its hero reads read the view
+BOT-V1's rows, in order: [group 3 of the top](README.md#2-bot-v1-each-computer-realm-plans-from-its-own-view). Its hero reads read the view
 (B-17cn), on B-17cm's fix of the spied set (a maintainer's answer of 4 December). They sit under
 [B-17](the-b-17-group-the-bots-improvement-machinery.md#b-17-the-bots-improvement-machinery), and its decisions apply;
 [R-043](../rulings/R-043-bots-know-what-a-player-knows.md) says what a computer realm may know. B-17bf's pull request
