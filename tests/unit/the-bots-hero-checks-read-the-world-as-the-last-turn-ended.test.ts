@@ -390,7 +390,7 @@ describe("the bots' hero checks read the world as the last turn ended", () => {
     // and a capital lost since, its garrison gone with it: still realm 1's in its view
     const theCapitalNow = b.must(G.world.provinces[capital.id], 'the capital');
     theCapitalNow.garrisonArmies = [];
-    theCapitalNow.owner = 2;
+    Reflect.set(theCapitalNow, 'owner', 2); // realm 2 takes it
     expect(botWarAssess(theInputAComputerRealmPlansFrom(G, 0), 1, null).opp, 'a holder changed since').toContain(
       'capital unguarded',
     );
