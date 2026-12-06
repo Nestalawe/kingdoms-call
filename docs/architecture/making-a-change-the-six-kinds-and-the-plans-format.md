@@ -9,7 +9,7 @@ them and doesn't restate them.
 
 | Kind | What it is | Example | Branch and PR title |
 |---|---|---|---|
-| **Refactor** | The game stays the same; the code changes for a purpose | Today's alignment rules moved into one registry family | A plan step's (`p1-25e-…`, `[P1-25e] …`) or `refactor/<what>`; label `refactor-only` |
+| **Refactor** | The game stays the same; the code changes for a purpose | Today's alignment rules moved into one registry family | A backlog row's, as [the roles](../ways-of-working/who-does-what-the-roles-the-review-by-kind-and-the-owners-keys.md#the-roles) give it (`b-32g-…`, `[B-32g] …`), or `refactor/<what>`; label `refactor-only` |
 | **Fix** | A defect mended: the game doesn't do what its rules and rulings say | A beaten fleet's companies are in two places at once | `fix/<what>`; a batch item if it came in a batch |
 | **Update** | Dependencies across the stack brought up to date | Vite, Playwright, the Node pin, the Supabase CLI, a GitHub action | `update/<what>` |
 | **Audit** | The docs, rules and tests worked through, so that every claim is consistent and tested | Both rulebooks' numbers checked against the content rows | `audit/<what>` (only if the audit itself writes a file) |

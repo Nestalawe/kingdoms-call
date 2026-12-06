@@ -1,5 +1,6 @@
 <!--
-Title: "Batch YYYY-MM-DD: <a few items>" for a batch, "[P0-NN] <step>" for the backlog's steps.
+Title: "Batch YYYY-MM-DD: <a few items>" for a batch; for a backlog row, its id first, for example "[B-17cn] …" or
+"[KD-NNN] …" (the form: docs/ways-of-working/who-does-what-the-roles-the-review-by-kind-and-the-owners-keys.md).
 Write the top half for the maintainers, in game terms. Engineering detail goes in the lower sections.
 Public repo: no live-game names, pasted report or dispatch text, account ids, emails or secrets, and
 no description of security weaknesses (keep security fixes neutrally worded). See CLAUDE.md.

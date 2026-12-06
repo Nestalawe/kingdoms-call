@@ -23,9 +23,9 @@ label says whose pull request is on it) and the same rules in [CLAUDE.md](../../
 | Stream | Started by | Pull request title | Branch | Commits |
 |---|---|---|---|---|
 | The batches | A maintainer | `Batch 2026-10-03: naval retreat, wages, contrast…` | `batch/2026-10-03` (the day it opens) | One an item: `Item 3: <short title>`; an item that isn't ready is split out, so the batch isn't held |
-| [The backlog](../backlog/README.md)'s steps | A maintainer | `[P0-13] Per-environment config` | `p0-13-per-environment-config` | As the step needs |
+| [The backlog](../backlog/README.md)'s steps | A maintainer | Its row's id in brackets, then what is now true: `[B-17cn] BOT-V1: the hero gates read the view`, `[KD-NNN] …` | The id in small letters, then a few words: `b-17cn-bot-v1-the-hero-gates-read-the-view`, `kd-nnn-…` | As the step needs |
 
-A draft pull request titled `[P` is a step in progress.
+A draft pull request whose title starts with a row's id (`[B-`, `[KD-`) is a step in progress.
 
 ## Who merges
 
