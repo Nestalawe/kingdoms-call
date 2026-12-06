@@ -26,7 +26,7 @@ import {
   botTheHolderAsItsMapShows,
   botTheWealthItKnowsOf,
 } from './intel.ts';
-import { botConceded } from '../rules-on-plain-values/whether-a-realm-has-conceded.ts';
+import { whetherTheRealmHasConceded } from '../rules-on-plain-values/whether-a-realm-has-conceded.ts';
 import { BOT_SCHOOLS } from './schools.ts';
 import {
   THE_WEIGHTS_OF_THE_SEAT_IN_PLAY,
@@ -1064,7 +1064,7 @@ export function runBotActions(theInputs: TheInputsOfTheComputerRealmsBySeat) {
     );
   };
   eachComputerRealmPlansFromItsInputInItsSeat(theInputs, (input, pi) => {
-    if (botConceded(G, pi)) return; // a conceded realm only ever Defends
+    if (whetherTheRealmHasConceded(input.realm())) return; // a conceded realm only ever Defends
     // the ground under its heroes as its view shows it where the turn kept the world aside (B-17bm); the heroes
     // themselves as they stand, their orders written this turn
     const view = theViewOfARealmForTheInput(input, pi);

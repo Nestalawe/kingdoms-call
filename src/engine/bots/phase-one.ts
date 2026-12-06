@@ -21,7 +21,7 @@ import {
   botTheHolderAsItsMapShows,
   botTheWealthItKnowsOf,
 } from './intel.ts';
-import { botConceded } from '../rules-on-plain-values/whether-a-realm-has-conceded.ts';
+import { whetherTheRealmHasConceded } from '../rules-on-plain-values/whether-a-realm-has-conceded.ts';
 import {
   BOT_P1,
   botEnemyChars,
@@ -370,7 +370,7 @@ export function runBotPhaseOne(theInputs: TheInputsOfTheComputerRealmsBySeat, st
   if (!G || !theInputs.size || !asItsGuardReadsIt(G.world)) return;
   const turnOrders: TheTurnsOrdersAsThePassHoldsThem = G.turnOrders;
   eachComputerRealmPlansFromItsInputInItsSeat(theInputs, (input, pi) => {
-    if (botConceded(G, pi)) return;
+    if (whetherTheRealmHasConceded(input.realm())) return;
     const L = botLedger(input);
     if (MUSTER && L.warChest) {
       L.budget += L.warChest;
