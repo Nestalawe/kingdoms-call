@@ -171,7 +171,7 @@ Each form below keeps every value the old statement gave; a form a row needs tha
   it through (`refuseASaveThatIsNotAGameInPlay`, an assertion: provinces, realms and a list of heroes); the check after
   the upgrade names where its shape differs, and the turn runs on it as it is. `resolveTurn` makes it first.
 - **A claim the compiler can't check is made only through a check that holds it**: a copy made through JSON parses into
-  `unknown` and a type predicate holds when `JSON.stringify(copy) === JSON.stringify(original)` (a maintainer, 2026-10-30); a
+  `unknown` and a type predicate holds when `JSON.stringify(copy) === JSON.stringify(original)`; a
   hero handed to a callee that needs his name as words passes a predicate `typeof hero.name === 'string'`; a caster
   passes `servesARealm` (only a hero of a realm acts in a phase), so each `c.player` after it is a realm's index. Each check
   never fails on a sound save, and throws if it does. A typed callee that takes a value its caller may lack (a hero's
@@ -283,7 +283,7 @@ Each form below keeps every value the old statement gave; a form a row needs tha
   the `try` that drew it as a plain line, every throw still lands there.
 - **A value parsed from JSON that becomes a typed part of the page** (the turn report; a past turn's snapshot, and the
   GM log's lines and saved heroes its chronicle reads) goes through a type predicate that checks only that it is an
-  object (a maintainer's answer, 14 November): its fields are read as its type claims. A value that is no object keeps
+  object: its fields are read as its type claims. A value that is no object keeps
   its old outcome: the write that threw on it throws the same `TypeError`, a snapshot is shown empty, a line or a hero
   that names nothing is skipped (`isATurnReport`, `report.ts`). A game's state the GM page parses for its statistics
   needs only `typeof p === 'object'`: the engine's readers make every field optional, so any object meets them.

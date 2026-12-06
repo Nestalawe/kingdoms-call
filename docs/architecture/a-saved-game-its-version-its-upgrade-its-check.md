@@ -94,7 +94,7 @@ the turn reads it.
   its kind, never a value: `characters.17.armies.2: a field this build doesn't know, _flakTargeted`; a key that isn't a
   number or a name as code writes one is shown as "(a key)". **The check is not the save**: the turn plays the save as
   upgraded, every key kept, never the parse's output ([traps.md](../traps.md#the-check-is-not-the-save)). How a save that
-  differs is met by **the stop** (P1-15f8, P1-15's Decision 8 and Choice 1, option 1): before the turn, the GM page's
+  differs is met by **the stop** (P1-15f8): before the turn, the GM page's
   shell runs the upgrade and the check on a copy of the loaded save
   (`src/engine/saves/the-saves-check-before-a-turn-and-the-known-leaks-it-lets-through.ts`, about 3 ms on a 0.3 MB
   save; the copy draws none of the page's dice, so an old world's lairs' renaming leaves the turn's seed as it was). A

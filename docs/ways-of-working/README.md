@@ -39,8 +39,8 @@ Elsewhere: [the decisions](../decisions/README.md), [the rulings](../rulings/REA
 
 - **No change to the live database by hand.** Every change goes through the pipeline. The one exception:
   [break-glass](../../supabase/README.md#break-glass-the-one-exception).
-- **Approve a waiting migration promptly:** it holds every later deploy, site fixes included
-  ([traps.md](../traps.md#a-migration-waiting-for-approval-holds-every-deploy)).
+- **Approve a waiting migration promptly**
+  ([a migration waiting for approval holds every deploy](../traps.md#a-migration-waiting-for-approval-holds-every-deploy)).
 - **"Success" on a Deploy run doesn't mean it published.** After a merge, check that the `deploy` job succeeded and,
   10 minutes later, that the live `version.json` names the merged commit
   ([traps.md](../traps.md#a-job-after-a-skipped-job-is-skipped-unless-its-if-says-otherwise)).

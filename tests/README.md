@@ -62,7 +62,7 @@ level and why a lower one wouldn't do.
 
 - **Staging is acceptance, not validation:** it answers "is this what I meant?". A bug found there, in a simulation or
   in live play is a test missing lower down (CLAUDE.md, "When something slips through").
-- **A live bug becomes a scenario:** from Toby's description (his pasted report stays in the session), the smallest
+- **A live bug becomes a scenario:** from a maintainer's description (a pasted report stays in the session), the smallest
   made-up state and orders that show it, as a scenario or a unit test.
 - **A system the bots never reach** gets a bot doctrine or a scripted realm in the matrix; a real game is never
   imported.
@@ -143,8 +143,8 @@ What each runs and counts: [the toolchain](../docs/architecture/the-toolchain-th
 
 - **The quick check** (`npm run check`, `tools/checking-the-code/check.ts`): the type check, ESLint and Prettier on the files this
   branch changes, the import rules over all of `src/`, the ratchet, then the tests; page and the browser specs run in
-  CI. A change of types can raise a lint finding in a file it didn't touch, so run `npx eslint .` over the whole
-  tree before a push.
+  CI. A change of types can raise a lint finding in a file it didn't touch, so the checks before a push
+  ([CLAUDE.md's commands](../CLAUDE.md#commands)) run `npx eslint .` over the whole tree.
 - **The ratchet** (`npm run ratchet`, `tools/the-ratchet/ratchet.ts`): no count in `ratchet.json` may rise. When one falls, lower
   it in the same PR (`npm run ratchet -- --update` only lowers). `harness` runs the same comparison, so `npm test`
   fails too.

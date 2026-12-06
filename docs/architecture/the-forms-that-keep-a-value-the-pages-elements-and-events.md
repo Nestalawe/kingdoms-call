@@ -2,13 +2,13 @@
 
 How a file is freed, and what its ts-nocheck line checks: [freeing a file](freeing-a-file-of-its-ts-nocheck-line.md).
 Each form below keeps every value the old statement gave, on every page the tours and the browser specs show; a form a
-row needs that isn't here is added under its kind. P1-16c started this file.
+row needs that isn't here is added under its kind.
 
 ## Elements looked up
 
 - **An element the page always holds** (the rulebook's contents list, the player page's spinner), read without a check
   (`document.getElementById('toc').addEventListener(…)`), is read through `theElementWithTheId(id, Kind)`
-  (`src/ui/shared/the-pages-element-with-the-id.ts`; plan P1-16, Open choice 2), with the kind the code reads it as
+  (`src/ui/shared/the-pages-element-with-the-id.ts`), with the kind the code reads it as
   (`HTMLElement`, `HTMLInputElement`, …). A missing element still stops the code there, with a `TypeError` that names
   the id, as a property read on `null` did; one of another kind stops it too, which no page meets (the tours run every
   such lookup). Read once where the old code first read it: the throw moves no earlier than the first statement the

@@ -142,7 +142,7 @@
   lines excepted: a fallen commander's leaderless host fights on under his id, R-019); `orders_submitted` cleared.
   The turn fuzz (`simulation/whole-games-on-random-orders-…`) and the balance matrix run `checkTurn` after every turn: the invariants, then the leak checks.
   `KNOWN_BREACHES` lets through, in exactly its form, a breach known on `main` whose fix waits (a maintainer, 2026-10-17: no
-  engine fixes during the refactor); the fix's pull request removes its entry (plan step P1-23). Today: none.
+  engine fixes during the refactor); the fix's pull request removes its entry. Today: none.
 - **Property tests** (fast-check, P1-04d; `unit/combat-properties.test.ts`, `scenario/turn-properties.test.ts`) state a
   rule and let fast-check make up the inputs: heroes, guardians, hits, small worlds, orders. Every dice roll in the
   page comes from a seed that is part of the input (the page's dice are reseeded, `kcRng.seed`, and its clock starts again,
@@ -182,7 +182,7 @@
     matches by its words and phase, an unmet realm's name read as "an unknown realm"; one the gate gives only another
     way says which. It runs only where the harness records the turn's events (`Turn.perception`: the matrix's
     every-realm half, `simulation/every-realms-report-…`, the turn fuzz, a staged grove and a staged invisible hero);
-  - **a line for one realm alone** (P1-12c4, P1-12's Decision 6): a line of a kind whose audience, in its table, is
+  - **a line for one realm alone** (P1-12c4): a line of a kind whose audience, in its table, is
     its hero's realm's alone (`THE_KINDS_WHOSE_AUDIENCE_IS_ONE_REALMS_ALONE`, read from the engine's tables, B-19: a
     hero's hit-point rise in a fight, the surgeons' word to a fallen duellist's realm, a hero's maximum-HP rise outside
     a fight, R-117, and a hero hardened after a fight outside one, R-118) is read by another realm than the one its fact names or one its hero served this turn,

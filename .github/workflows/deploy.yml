@@ -1,17 +1,17 @@
-# On main: test, then bring the live database up to date, then build site/ from src/ (npm run build, P1-05) and
+# On main: test, then bring the live database up to date, then build site/ from src/ (npm run build) and
 # publish it to GitHub Pages (no Jekyll). Runs on a push to main, or by hand; the jobs that change anything refuse
 # any other branch, so a manual run from a branch only tests. Needs Settings → Pages → Source set to "GitHub Actions".
 #
-# The order (P0-17, P0-33): test → migrate production → build site → deploy site. Staging isn't touched: each pull
+# The order: test → migrate production → build site → deploy site. Staging isn't touched: each pull
 # request was tried there, on a database rebuilt for it, before it merged (staging.yml).
-# - "build" builds site/, adds the files a page cached before this deploy still names (P1-06b: the previous deploy's,
+# - "build" builds site/, adds the files a page cached before this deploy still names (the previous deploy's,
 #   from its Pages artifact), and uploads it as the Pages artifact; it may only read. "deploy" publishes that artifact
-#   and does nothing else: no checkout, no install, no build (P1-06a; tests/static/harness.test.ts).
+#   and does nothing else: no checkout, no install, no build (tests/static/harness.test.ts).
 # - "migrations" lists the migrations added since the commit that's live on the site, with their SQL, in its
 #   job summary. With none, the migrate job is skipped and the site deploys after the tests.
-# - "migrate-production" runs in the "production" environment: it waits for Toby's approval (Review
+# - "migrate-production" runs in the "production" environment: it waits for the owner's approval (Review
 #   deployments). The summary marks a migration that changes or removes data (it needs a copy of the database
-#   first); the rest lose nothing. If he rejects it, or any step fails, the site doesn't deploy.
+#   first); the rest lose nothing. If the owner rejects it, or any step fails, the site doesn't deploy.
 # - It applies only what "migrations" listed, and refuses anything else (.github/scripts/migrations.ts).
 #   Secret: SUPABASE_DB_URL ("production").
 name: Deploy
@@ -23,7 +23,7 @@ on:
 
 permissions: {}
 
-# One deploy at a time, in order; never cut off a deploy that has started. A run waiting for Toby's approval
+# One deploy at a time, in order; never cut off a deploy that has started. A run waiting for the owner's approval
 # holds the queue: later pushes wait behind it (only the newest waiting run is kept, and it includes theirs).
 concurrency:
   group: pages
@@ -87,9 +87,9 @@ jobs:
           EXPECTED: ${{ needs.migrations.outputs.expected }}
 
   # Runs after the tests, and after production is migrated whenever there was something to migrate. It builds the
-  # site the tests ran on (ci.yml): Vite, installed from the lock file (P1-09d), without its packages' install scripts:
+  # site the tests ran on (ci.yml): Vite, installed from the lock file, without its packages' install scripts:
   # the build needs none (tests/static/harness.test.ts). Then it keeps the files a page cached before this deploy still
-  # names (P1-06b), read from the previous deploy's own Pages artifact. It can only read (actions: read, to find that
+  # names, read from the previous deploy's own Pages artifact. It can only read (actions: read, to find that
   # artifact), and hands site/ on as the Pages artifact, kept 30 days so the next deploy finds it.
   build:
     needs: [ci, migrations, migrate-production]

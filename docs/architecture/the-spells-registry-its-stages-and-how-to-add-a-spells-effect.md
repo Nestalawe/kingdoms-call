@@ -1,7 +1,7 @@
 # The spells' registry: its stages, and how to add a spell's effect
 
 The rule registry is described in [the rule registry and the one source for shared rules](the-rule-registry-and-the-one-source-for-shared-rules.md).
-This file is its part for the spells (plan P1-19's spells family, from P1-19u).
+This file is its part for the spells.
 
 ## What a spell's effect is
 

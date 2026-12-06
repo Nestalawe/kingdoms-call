@@ -4,8 +4,9 @@ Every open item, in one list: what it delivers, its impact, the outcome it serve
 where it is. What comes next is the top of the list ([the decision](../decisions/README.md#the-decisions-on-how-the-work-runs));
 each outcome is in [the goal and the road](../the-goal-and-the-road.md). The list runs in four parts:
 1. [**The top, in order**](#the-top-in-order): the next rows, grouped by tranche, each with why it is there.
-2. [**Next**](the-next-group-the-rebuilds-other-rows.md): the rebuild's other rows, to place
-   in the top soon.
+2. [**Next**](the-next-group-the-rebuilds-other-rows.md): the other rows of the rebuild (Phase 1, [the engine rebuilt
+   on a standard TypeScript stack](../the-goal-and-the-road.md#phase-1-the-engine-rebuilt-on-a-standard-typescript-stack)),
+   to place in the top soon.
 3. [**Later**](the-later-group-what-serves-a-later-outcome-or-waits.md): first the rulings and the known defects
    ([the defects that change a turn's result](the-later-group-the-known-defects-that-change-a-turns-result.md),
    [the rulings to build](the-rulings-decided-not-built.md), then the words batch and the sweeps); then
@@ -41,10 +42,10 @@ this (`tests/static/the-backlog-tracks-each-item-one-way.test.ts`).
 - **Outcome:** the outcome of [the road](../the-goal-and-the-road.md#the-outcomes) the row serves.
 - **Size:** Small is one small pull request; Medium is one larger pull request, or two or three small ones; Large is
   a series, often in lettered rows. Sizes compare items; they are not times.
-- **Maintainer ✓:** talk it through with a maintainer before it merges
-  ([D-07](../decisions/README.md#the-sites-decisions-d-01-to-d-13)). It touches security, the database, CI and deploy,
-  the harness, or who can see or change data, which covers how much one realm can see of another's (a maintainer's
-  answer of 4 December). **🔑** in the same column: part of it needs the owner's admin access (the repository's
+- **Maintainer ✓:** a maintainer looks before it merges
+  ([dangerous paths](../../CLAUDE.md#dangerous-paths-talk-it-through-with-a-maintainer)). A row has it when it touches
+  security, the database, CI and deploy, the harness, or who can see or change data, which covers how much one realm
+  can see of another's (a maintainer's answer of 4 December). **🔑** in the same column: part of it needs the owner's admin access (the repository's
   settings, a production approval, Supabase's live project, or the owner's claude.ai Project). Either maintainer can pick up any
   other item, or start an agent on it. An agent does each item unless the row says otherwise.
 - **Status:** one of three: ⬜ not started · 🟦 in progress · ⏸ waiting or deferred (the What says for what). A row
@@ -62,11 +63,34 @@ What comes next is the first row of the first group. The top is grouped by tranc
 order; inside a group, the rows' "After" decides the order. The order of work is this list's order, and lives only
 here: each row is placed by [the default order](../ways-of-working/ordering-the-backlog-by-impact.md#3-compare-it-with-its-neighbours)
 of ordering the backlog, and a maintainer validates its place.
-T6 and T7, the rebuild's other tranches, and B-17's Runs A to D are done: their rows are in the finished lists (B-17's
-[part 1](finished-steps-the-new-items-b-nn.md#b-17-the-bots-improvement-machinery) and
-[part 2](finished-steps-the-new-items-b-nn-part-2.md#b-17-continued)). The bots' improvement machinery works end to end.
+The bots' improvement machinery (B-17) works end to end: its finished rows are in the finished lists
+([part 1](finished-steps-the-new-items-b-nn.md#b-17-the-bots-improvement-machinery) and
+[part 2](finished-steps-the-new-items-b-nn-part-2.md#b-17-continued)).
 
-### 1. BOT-V1, each computer realm plans from its own view
+### 1. The handover's docs fixes
+
+The routes through the docs, set right before the owner's own sessions start: every guide found from the reading
+order, the pull request template, one home for each word and fact, roles in place of people's names, and one way to
+merge. One stack, in this order.
+
+**Why here** (a maintainer's answer of 6 December): before the handover, so that the owner's first sessions follow the
+right routes through the docs, and merge one way.
+
+Each of its rows is finished, so the group holds no row.
+
+### 2. Ready for the owner's sessions
+
+**Why here** (a maintainer's answer of 6 December): the owner's first "what next?" reads the top of this list, so it is
+made current first; a maintainer's answers take days, so the questions go early; the owner's own runs need a run
+written down.
+
+| Id | What | Impact | Outcome | Size | Maintainer ✓ | Status | PR | Why here |
+|---|---|---|---|---|---|---|---|---|
+| B-39 | The backlog made current: the top and Next say what is left and what comes next (no empty group, no history restated, the rows waiting for a maintainer marked ⏸); a row whose pull requests have all merged leaves, or is rescoped; an After already met is dropped; the sweeps' rows stop naming a finished step as the change that will fix them, and name `.ts` files, not `.js`; the road gives each part of the redesign's ground its state. It edits KD-359 and KD-395 (each half fixed) and KD-213 (its first part gone) | The owner and the maintainers: a session's first "what next?" reads a top that is true | Phase 1 | Small | – | ⬜ | | First: the owner's first "what next?" reads the top |
+| B-41 | Three questions for the maintainers: whether the Sage's level-8 perk raises the tax of the province he stands in, as [R-059](../rulings/R-059-sage-level-8.md) says, or only of one his realm holds, as the game does; whether an Undead realm can roll zeal ([R-030](../rulings/R-030-fervour.md) says never; KD-483 finds a case that does); and whether every migration is tried on staging, or only when its risk asks (the docs say both). Each answer becomes a ruling or a decision in the pull request after | The maintainers: three places where the docs and the game disagree get an answer, not a guess | Phase 1 | Small | – | ⬜ | | Early: the answers take days |
+| B-43 | The ways of working for the owner: a file on running work while no one watches (a job that wakes the run, an agent stopped by an error resumed with a message, the run's folder kept outside `/tmp`, a fresh sign-in before it is left, how many rows to queue); the other rules for runs, each in the doc it belongs to; a heartbeat script in `tools/` that takes its paths as arguments, with a test | The owner: runs that go on unwatched, by the same rules as the maintainers' runs | Phase 1 | Medium | – | ⬜ | | The owner's runs need a run defined |
+
+### 3. BOT-V1, each computer realm plans from its own view
 
 B-17 is a group ([its heading and its rows](the-b-17-group-the-bots-improvement-machinery.md#b-17-the-bots-improvement-machinery)).
 BOT-V1 makes a computer realm plan from its realm's view. The move is built. #1019 built the bots' input (B-17cf),
@@ -81,14 +105,25 @@ switched functions make themselves), then B-17ck. #1019 also found KD-635, KD-63
 the work most at hand. It comes before the new alignment abilities, so that their balance reports measure the
 abilities, not a bots fix landing beside them.
 
-### 2. The tools' defects found building Runs C and D
+### 4. The bots' topic file
+
+A lettered row of [B-32, the docs sweep](the-later-group-b-32-the-docs-sweep.md#b-32-the-docs-sweep).
+
+**Why here** (a maintainer's answer of 6 December): the next fixes to the bots start from a guide to their code, and
+the guide describes BOT-V1's code once B-17ck is built.
+
+| Id | What | Impact | Outcome | Size | Maintainer ✓ | Status | PR | Why here |
+|---|---|---|---|---|---|---|---|---|
+| B-32e | The bots' topic file: a guide in `docs/architecture/` to the bots' code (how a computer realm plans its turn from its realm's view, its weights, and the league that judges a change to them), linked from ARCHITECTURE.md and from the search guide's table of areas. After B-17ck | Agents and the maintainers: a change to the bots starts from a guide, not from reading their code whole | Phase 1 | Medium | – | ⬜ | | After BOT-V1: the next bots fixes start from it |
+
+### 5. The tools' defects found building Runs C and D
 
 Placed before the rulings by a maintainer's answer of 3 December, so that the tools that judge a bot change and play a
 realm are sound when BOT-V1's rows start. Each of them is fixed, so the group holds no row.
 
-### 3. The first rulings and known defects
+### 6. The first rulings and known defects
 
-After group 2, the rulings and the known defects come by the default order:
+After group 5, the rulings and the known defects come by the default order:
 [Later's first group](the-later-group-what-serves-a-later-outcome-or-waits.md#the-rulings-and-the-known-defects-after-the-rebuild)
 in its order, then [the known defects that change a turn's result](the-later-group-the-known-defects-that-change-a-turns-result.md)
 (a turn that stops first), then [the rulings to build](the-rulings-decided-not-built.md), then the words batch and the
@@ -109,4 +144,3 @@ need a ruling first (their questions come next), or are BOT-V1's, or only player
 - [The words players read: the books, the texts and the lines](known-defects-the-words-players-read.md)
 - [The player portal and the GM page](known-defects-the-player-portal-and-the-gm-page.md)
 - [The bots](known-defects-the-bots.md)
-- [The tests and the tools](known-defects-the-tests-and-the-tools.md)

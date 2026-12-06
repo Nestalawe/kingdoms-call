@@ -15,7 +15,7 @@ each and shows lint refuses it.
 - **Type code from what its callers pass**, and as wide as the body's own guards (a body that writes
   `(force || []).filter((a) => a && …)` takes `readonly (Army | null | undefined)[] | null | undefined`), so each
   guard stays needed, and run `npm run typecheck`. An error that only a changed statement clears is cleared by one
-  that **keeps every value** (P1-10b's Decision 2), never by a `!` or an `as` (lint refuses both in `src/`): a list's
+  that **keeps every value**, never by a `!` or an `as` (lint refuses both in `src/`): a list's
   or a table's element read into a `const` before its check (`G.players[c.player].name` after a check doesn't narrow:
   only a plain variable as the key does); a guard (`if (!x) return;`) where the code has just made `x` sure;
   `?? <the value it had>` where the left side can't be `undefined`; a type predicate for `.filter(Boolean)`;

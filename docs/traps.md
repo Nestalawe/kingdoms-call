@@ -27,6 +27,7 @@ A job after one that may be skipped says `!cancelled()` and the results it needs
 (`deploy`: `!cancelled() && needs.build.result == 'success' && github.ref == 'refs/heads/main'`). A plain `if` gets
 GitHub's `success()`, which reads every job before it in the `needs` chain. Checks: `tests/static/harness.test.ts`
 refuses `deploy` without them, or with `always()`.
+[Detail](architecture/the-build-from-src-to-site.md#a-job-after-a-skipped-job-is-skipped-unless-its-if-says-otherwise).
 
 ## A constant read at load time must live in a leaf module
 
@@ -50,6 +51,7 @@ Code that writes a new column copes while the column is missing: probe once (`pr
 field while it's absent (`metaPatch`); readers fall back to the old source. Checks: a test that hides the column (the
 fake's `missingColumns`, `tests/lib/fake-db.ts`), as `tests/page/the-gm-page-runs-and-saves-a-turn-while-the-games-meta-column-is-missing.test.ts` does. This is why database and
 site changes go in separate PRs ([supabase/README.md](../supabase/README.md#database-and-site-changes-go-separately)).
+[Detail](architecture/the-database-and-what-it-holds.md#a-new-column-must-be-optional-at-the-write-site).
 
 ## A site change that needs a database change
 
@@ -65,7 +67,7 @@ No test reads a page's source by its lines, indent or quotes, or writes to a pag
 Read `src/` through `tests/lib/source.ts` (by its syntax tree); stand a function in on the engine's modules with
 `vi.spyOn`, or in the engine's vm; boot a page that must fail from a planted copy (`plantedSite`). Checks:
 `tests/unit/the-source-read-by-its-syntax-tree.test.ts` and `page-globals`; the ESLint rules replaced the name-picking
-checks. Detail: [the tests' helpers](architecture/how-the-tests-reach-the-site.md).
+checks. [Detail](architecture/the-toolchain-the-checks-and-the-harness.md#string-anchor-harness-hooks).
 
 ## A test on the engine's modules loads the whole engine first
 
@@ -73,6 +75,7 @@ A test that imports the engine's functions from their modules imports
 [tests/lib/the-whole-engine.ts](../tests/lib/the-whole-engine.ts) first. The modules keep state between calls (the
 name pools), so a test whose outcome rests on the dice takes fresh modules (`vi.resetModules()`, `await import(…)`,
 then `kcRng.seed(…)`). Checks: `tests/unit/engine-loads.test.ts` (every export holds what the bundle holds).
+[Detail](architecture/the-toolchain-the-checks-and-the-harness.md#a-test-on-the-engines-modules-loads-the-whole-engine-first).
 
 ## A stand-in on a module reaches calls from other files only
 
@@ -80,6 +83,7 @@ then `kcRng.seed(…)`). Checks: `tests/unit/engine-loads.test.ts` (every export
 still reaches the real one. So a test that stands one in has a check that fails when it isn't reached (its planted
 fault turns it red); a function called inside its own file is staged around (the state, or `kcRng.use`). Checks:
 nothing but that check; `restoreMocks` (`vitest.config.mts`) puts every spy back after each test.
+[Detail](architecture/the-toolchain-the-checks-and-the-harness.md#a-stand-in-on-a-module-reaches-calls-from-other-files-only).
 
 ## A lifted helper takes the turn's context first
 
@@ -120,12 +124,14 @@ name missing from a list, a variable that isn't a declared global, or a page sta
 
 On a `games` row, `game_state` is a JSON **string**: always read it through `parseGameState(game)`, never off the row.
 Before adding a new reader, grep for `game_state` reads that don't parse. Checks: nothing checks it.
+[Detail](architecture/the-database-and-what-it-holds.md#game_state-is-a-string).
 
 ## A refactor that changes a container's type needs a test that calls the consumers
 
 When a refactor changes a type (array ↔ `Set`, object ↔ `Map`), test through the consumers, not by comparing
 contents, and grep every method used on the name (`.includes`, `.has`, `.length`, `.size`, indexing) first. Checks:
 the type check.
+[Detail](architecture/adding-or-changing-content-units-orders-and-discoveries.md#a-refactor-that-changes-a-containers-type-needs-a-test-that-calls-the-consumers).
 
 ## Post-commit work in `runTurn`
 
@@ -174,6 +180,7 @@ content's rows: the commander's items round each step as it goes, so the Battle 
 Spur's ×1.25; the siege halves what home defence added, so the Banner of the Realm comes first; a fighter reaches for
 his combat items in the stage's order, a healing before a second wind. Checks: the balance matrix, when a game meets
 the order; the commander's items' unit cases, the battles' items' scenario cases, the combat items' unit case.
+[Detail](architecture/adding-or-changing-content-units-orders-and-discoveries.md#order-is-data).
 
 ## An effect reads only what its hook hands it
 
@@ -214,6 +221,7 @@ When you fix a finding listed in `eslint-suppressions.json`, run `npx eslint --p
 fails, even of a rule the file already has suppressed. Moving code moves its findings: `npx eslint --suppress-all
 <new file>`, then prune. Checks: ESLint's command line (`npm run lint`, `npm run check`, the edit hook; not its API);
 the ratchet's `eslintSuppressions`.
+[Detail](architecture/the-toolchain-the-checks-and-the-harness.md#a-fixed-lint-finding-must-leave-the-suppressions).
 
 ## CodeQL reads the tests too, and any alert fails the merge
 
@@ -223,8 +231,7 @@ stops changing (`text = text.replace(…)` in a loop: the result must flow back 
 (`/…/g`) and escape every special character, the backslash too; match a tag with the `i` flag and an end tag like
 `<\/script\b[^>]*>`; resolve a path a test reads (`path.resolve(root, name)`), check it starts with `root + path.sep` in
 an `if`'s condition, and read it in that branch (a check held in a variable isn't seen). Checks: the `main` ruleset's
-"Require code scanning results" rule (CodeQL, every alert); the pull request's CodeQL check lists each one, and
-`kc-merge` stops on any open alert, listing each.
+"Require code scanning results" rule (CodeQL, every alert); the pull request's CodeQL check lists each one.
 [Detail](architecture/how-the-tests-reach-the-site.md#codeql-reads-the-tests-too-and-any-alert-fails-the-merge).
 
 ## A new army unit is a dozen tables
@@ -241,6 +248,7 @@ A new swimmer goes in `KC_UNIT_CLASS.primalSea` (it swims, carries nothing, is r
 inland) or, if it ferries troops, in `carrier` (one berth, or its `KC_CARRIER_BERTHS` entry), never in `sea` alone:
 the engine's "crosses the sea under its own power" sets (`SEA_TYPES`, the bots' `BOT_SEA_ALL`) are built from those two.
 Checks: `scenario/shark-waters-are-half-the-poor-seas-and-a-realm-raises-its-shoals-there`, for the shoal.
+[Detail](architecture/adding-or-changing-content-units-orders-and-discoveries.md#a-sea-unit-must-be-a-carrier-or-a-primal-sea-beast).
 
 ## A beast joining a column checks its leader's Druid
 
@@ -248,6 +256,7 @@ A new path that puts a living beast into a hero's `armies` asks `beastCommandRoo
 Creature and Monster units as his Druid level. Checks: the orders' cases marked "(item 24)" in
 `tests/lib/recruit-hire-and-realm-works-order-cases.ts` and `tests/lib/item-and-army-order-cases.ts` hold the three
 orders; a new path, nothing.
+[Detail](architecture/adding-or-changing-content-units-orders-and-discoveries.md#a-beast-joining-a-column-checks-its-leaders-druid).
 
 ## Terror is spent at battle start
 
@@ -256,6 +265,7 @@ Anything that must know whether a province is "under Terror" for a battle reads 
 module's `spendTheTerrorOnAProvince`: `_terrorStacks`, `_terrorisedBy` and the rest are deleted. Checks:
 `terror-three-stacks`, `the-marks-on-a-province-each-read-laid-lifted-and-faded` and
 `an-evil-realms-report-reads-the-terror-gripping-each-province`.
+[Detail](architecture/adding-or-changing-content-units-orders-and-discoveries.md#terror-is-spent-at-battle-start).
 
 ## A realm's alignment's rule is a row of its abilities
 
@@ -279,6 +289,7 @@ losses tally only once the tally's switch names it (`theWordsOfABattlesLossesTal
 and name; lint refuses a fate it leaves out). Checks:
 `tests/unit/each-companys-fate-line-names-whom-it-faced-from-its-place-in-the-battle-grid.test.ts`,
 `tests/unit/a-battles-losses-tally-is-written-from-the-facts-of-its-lines.test.ts`.
+[Detail](architecture/adding-or-changing-content-units-orders-and-discoveries.md#a-fate-line-names-two-companies).
 
 ## Other realms' slots come only from `get_game_slots`
 
@@ -288,14 +299,16 @@ change first. Checks:
 `tests/page/the-player-portal-sees-other-realms-only-through-get-game-slots-and-never-reads-another-accounts-realm.test.ts`
 fails on any read of another account's realm (the fake notes each one);
 `tests/db/the-players-games-realms-and-logs-answer-each-role.test.ts` checks the rule as each role.
+[Detail](architecture/the-database-and-what-it-holds.md#other-realms-slots-come-only-from-get_game_slots).
 
 ## Another game reads as nothing
 
 An account reads a running or finished game, and its turn logs, only if it runs the game or holds a realm in it (the
-Overlord reads every game); a game in setup, if it's public or invites the account. An access rule whose subquery
+[Overlord](ARCHITECTURE.md#the-glossary), the account above all others, reads every game); a game in setup, if it's public or invites the account. An access rule whose subquery
 reads `games` runs under the caller's own read rules: ask a `security definer` function instead, as the Hall of Fame
 record rules ask `game_exists`. Checks: `tests/db/the-players-games-realms-and-logs-answer-each-role.test.ts` (the
 games and the turns' logs, as each role).
+[Detail](architecture/the-database-and-what-it-holds.md#another-game-reads-as-nothing).
 
 ## The GM page's shared files are engine paths by name
 
@@ -309,10 +322,12 @@ red until the engine paths under `src/` are exactly the page's sources, the temp
 Never sort with a random or argument-less comparator: to shuffle, use `shuffleP(arr, rnd)` (Fisher-Yates); to order
 randomly within ties, shuffle first, then sort by the real key alone (the sort is stable). Checks: lint
 (`kc/no-random-or-argument-less-sort-comparator`), in `src/`, `public/`'s scripts and the templates' scripts.
+[Detail](architecture/the-toolchain-the-checks-and-the-harness.md#a-sort-comparator-must-give-the-same-answer-every-time).
 
 ## Retired discovery ids are never reused
 
 Add to `RETIRED_DISCOVERY_IDS`; never remove from it or reuse an id. Checks: nothing checks a reuse.
+[Detail](architecture/adding-or-changing-content-units-orders-and-discoveries.md#retired-discovery-ids-are-never-reused).
 
 ## Live saves keep copies
 
@@ -348,18 +363,21 @@ through the upgrade and the turn.
 A package `src/` imports (Zod, from `src/schemas/`) is left out of a page's sources by `tools/the-sites-pages/pages.ts`'s `importsOf`
 (`package-lock.json`, an engine path, says which version), and a new builder of `src/` takes the Vite plugin
 `packagesFromTheRepository()` (`tools/building-the-site/build.ts`). Checks: `pages-build` (a package's import, planted).
+[Detail](architecture/the-build-from-src-to-site.md#a-package-imported-from-src).
 
 ## A migration waiting for approval holds every deploy
 
 Merge a migration when the owner can approve it soon, not ahead of an urgent site fix. If it is rejected, follow quickly
 with a pull request whose migration undoes it ([supabase/README.md](../supabase/README.md#how-a-migration-goes-live)).
 Checks: nothing; the deploy's run shows it waiting.
+[Detail](architecture/the-database-and-what-it-holds.md#a-migration-waiting-for-approval-holds-every-deploy).
 
 ## A new table is open to signed-out visitors until its migration says otherwise
 
 A schema file for a new table, sequence or function in `public` says `REVOKE ALL … FROM "anon"` and `… FROM
 "authenticated"` first, then grants what the site uses ([supabase/README.md](../supabase/README.md#changing-the-structure)).
 Checks: `supabase/tests/database/00_privileges.test.sql` checks every table, sequence and function (the `db` check).
+[Detail](architecture/the-database-and-what-it-holds.md#a-new-table-is-open-to-signed-out-visitors-until-its-migration-says-otherwise).
 
 ## A stacked pull request merges into its base branch, not `main`
 
@@ -368,3 +386,4 @@ request must merge first ([staging.md](staging.md#a-change-that-needs-both)). On
 test the old merge: merge `main` into the branch, and read CI's "Merge … into" line, before calling it green. Checks: the `merges-into-main` check
 (`.github/workflows/merges-into-main.yml`) is red on any pull request whose base isn't `main`; nothing checks the old
 merge.
+[Detail](architecture/the-database-and-what-it-holds.md#a-stacked-pull-request-merges-into-its-base-branch-not-main).

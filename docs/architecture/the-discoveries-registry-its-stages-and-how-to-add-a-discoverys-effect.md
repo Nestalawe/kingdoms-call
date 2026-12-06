@@ -1,7 +1,7 @@
 # The discoveries' registry: its stages, and how to add a discovery's effect
 
 The rule registry is described in [the rule registry and the one source for shared rules](the-rule-registry-and-the-one-source-for-shared-rules.md).
-This file is its part for the discoveries (plan P1-19's discoveries family, from P1-19aa).
+This file is its part for the discoveries.
 
 ## What a discovery's effect is
 

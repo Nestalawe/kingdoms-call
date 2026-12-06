@@ -1,7 +1,7 @@
 # The database
 
-The live game's database structure, under version control since plan step P0-15 (baseline taken
-2026-10-10 from the live project, Postgres 17).
+The live game's database structure, under version control: the first migration is the baseline, the live
+project's structure (Postgres 17).
 
 | Path | What |
 |---|---|
@@ -97,7 +97,7 @@ column of `game_players`:
   site doesn't rely on. The access-rule tests in `tests/` say what the game needs, so a migration that
   takes away something the site uses turns `db` red. A migration's pull request may add to those tests, but
   never loosens or removes one.
-- **Site code that needs a database change either copes without it, or declares it** (plan step P0-34). It
+- **Site code that needs a database change either copes without it, or declares it**. It
   never half-works on a database that's too old.
   - **Cope**, for an optional extra: it checks first and switches the feature off quietly
     ([traps.md](../docs/traps.md#a-new-column-must-be-optional-at-the-write-site)), and its pull request has a
@@ -117,11 +117,11 @@ column of `game_players`:
 
 **Before merging,** the migration is tried on staging: labelling the pull request `staging` rebuilds the
 staging database from `main`'s migrations, then applies the pull request's own on top, on a database that
-already holds made-up games (plan step P0-33; [docs/staging.md](../docs/staging.md#trying-a-pull-request)).
+already holds made-up games ([docs/staging.md](../docs/staging.md#trying-a-pull-request)).
 A migration that fails there is fixed in its own pull request, before anything is merged.
 
-Merging to `main` runs `.github/workflows/deploy.yml`: **test → migrate production → deploy the site**
-(plan steps P0-17, P0-33). Staging isn't touched.
+Merging to `main` runs `.github/workflows/deploy.yml`: **test → migrate production → deploy the site**.
+Staging isn't touched.
 1. **`migrations`** lists the migrations added since the commit that's live on the site, with their SQL and
    their pull requests, in the run's summary. With none, the site deploys straight after the tests.
 2. **`migrate-production`** waits for **the owner's approval** (the run page's **Review deployments** button,
@@ -148,7 +148,7 @@ live database, and nobody pastes SQL into its SQL Editor, except in
 ([traps.md](../docs/traps.md#a-migration-waiting-for-approval-holds-every-deploy)).
 
 **The first run on a database** that predates the pipeline (the live one, which has no migration history)
-records the baseline as applied without running it: the live structure is the baseline (P0-15). A database
+records the baseline as applied without running it: the live structure is the baseline. A database
 with no history and no game tables is refused: the pipeline never builds one from nothing.
 
 **Staging's database** is never migrated by this pipeline: it's emptied and rebuilt for each pull request put

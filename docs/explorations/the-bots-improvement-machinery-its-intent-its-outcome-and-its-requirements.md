@@ -66,32 +66,10 @@ BOT-V is the foundation under all four: one door through which a bot, the script
 
 ## 2. Its state
 
-The requirements are agreed: a maintainer answered their questions (below): ten on 2026-11-20, the rest on 2026-11-28
-and 2026-11-29, the competence bar's margin, its list and the league's place on 2026-12-02, and how the bar judges each share, a
-win share on its list and the hunting rumours' saved rating on 2026-12-03. Built: the bots'
-statistics, the ability count by key and the ability check, R-043's test, the weights file under its schema with every
-bot file's judgement numbers in it, the weights by alignment, Run B (the bots read only what their realm sees, as
-far as R-043's test varies it), each bot realm reading its weights through its seat, the league's set-up
-seating a weights file a bot realm, each bot realm's results in the matrix (its win, score, land held and each
-ability used at all, by mode), the league with its report and the competence bar, and the tuning tool ([how to run them](../architecture/the-league-two-bot-versions-played-seat-for-seat-and-how-to-run-it.md)).
-The loop has run once, end to end (B-17ay): a search of the Good realms' weights, judged "no different" by the full
-league, so no weights changed. The door is built: the merge takes each realm's orders through one step (B-17o1), and
-the computer realms' orders go through it, with the bots' extension for what the form can't say (B-17o2). The bar
-judges every figure "clearly", and a win share may wait on its list (B-17ba). Claude's tools show a realm's
-turn (its report, its view and the orders its form offers), check an orders file as the form would, refusing
-what it would refuse, before playing the turn, and record a played game turn by turn, which replays to the same end
-([how to run them](../architecture/claudes-turns-the-tools-and-the-skills.md)). The scripted realm and a recording
-can take seats in the league (B-17ai). Each tool has its own folder, and the matrix and Claude's tools no longer use
-each other (B-17bb, [tools/README.md](../../tools/README.md)); a change to the league, the tuning tool or Claude's
-tools no longer plays the balance matrix in CI (B-17bc). A skill reviews the computer realms' turns: it states its
-size first, reads sampled turns of seeded games through the tool, writes each poor choice with its aim, how sure and
-where to replay it, and turns them into proposals a maintainer accepts as backlog rows (B-17al). A skill plays a realm of a
-seeded game from its view, a turn at a time with a reason for each turn's orders, and records the game so it replays
-exactly and the league can seat it (B-17am). Runs C and D are done end to end: the machinery works. Then BOT-V1 as a
-tranche of its own (its scoping first), BOT-D and BOT-P. The delivery plan is [B-17's
-group](../backlog/the-b-17-group-the-bots-improvement-machinery.md#b-17-the-bots-improvement-machinery), whose heading
-holds the plan's decisions on order. When the last part is built, this file goes, and the architecture docs say what is
-true ([the explorations](README.md)).
+Decided: a maintainer answered the requirements' questions (below). The machinery is built and works end to end;
+BOT-V1, BOT-D and BOT-P are left. What is built and what comes next: [B-17's
+group](../backlog/the-b-17-group-the-bots-improvement-machinery.md#b-17-the-bots-improvement-machinery). When the last
+part is built, this file goes ([the explorations](README.md)).
 
 ## 3. The questions and their answers
 

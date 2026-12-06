@@ -1,10 +1,18 @@
 <!--
-Title: "Batch YYYY-MM-DD: <a few items>" for a batch, "[P0-NN] <step>" for the backlog's steps.
+Title: "Batch YYYY-MM-DD: <a few items>" for a batch; for a backlog row, its id first, for example "[B-17cn] …" or
+"[KD-NNN] …" (the form: docs/ways-of-working/who-does-what-the-roles-the-review-by-kind-and-the-owners-keys.md).
 Write the top half for the maintainers, in game terms. Engineering detail goes in the lower sections.
 Public repo: no live-game names, pasted report or dispatch text, account ids, emails or secrets, and
 no description of security weaknesses (keep security fixes neutrally worded). See CLAUDE.md.
 Delete these comments, and any section that doesn't apply (write "None" rather than leaving it blank).
 -->
+
+## For playtesters
+
+<!-- First, for any change players can notice: the playtester notes, written for players and ready for a maintainer
+to paste as they are (docs/ways-of-working/writing-for-people-plain-language-and-the-playtester-notes.md, "The
+playtester notes"). If players notice nothing, delete this section and say so, and why, in a line at the top of the
+description, for example "Players notice nothing: only the tests change." -->
 
 ## What changed
 
@@ -48,15 +56,16 @@ Not needed, because …
 
 ## Tests
 
-<!-- For each new or changed test: its level (0 static, 1 unit, 1d database unit, 2 scenario,
-3 simulation, 4 page), why a lower level wouldn't do, and the proof that it fails without this
-change (on main, or against a copy via KC_SITE). Or say "refactor-only": new tests pass before and after. -->
+<!-- For each new or changed test: its level (0 static, 1 unit, 1d database unit, db access layer,
+2 scenario, 3 simulation, 4 page: tests/README.md, "The levels"), why a lower level wouldn't do,
+and the proof that it fails without this change (on main, or against a copy via KC_SITE).
+Or say "refactor-only": new tests pass before and after. -->
 
 | Test | Level | Why not lower | Fails without this change? |
 |---|---|---|---|
 | | | | |
 
-`npm test`: <!-- paste the summary lines, e.g. "Tests  158 passed (158)" and "Seed 20261001 · Node v24.22.0" -->
+`npm test`: <!-- paste the summary lines, e.g. "Tests  158 passed (158)" and the "Seed … · Node …" line under it -->
 
 ## Database
 
@@ -71,9 +80,7 @@ None.
 
 ## Checklist
 
-- [ ] Needs a maintainer's look? Say so in the first line of the description if this changes who can see or change
-      data, is a step with Maintainer ✓ in the backlog, or a unit step. (A change to a path in `.github/dangerous-paths` gets a
-      warning comment anyway; talk it through with a maintainer before merging.)
+- [ ] Needs a maintainer's look? If so, the description's first lines say so, after a Stacked-on line if there is one (when: "Dangerous paths" in `CLAUDE.md`).
 - [ ] Updates the home of each fact it changes? (A step's PR its backlog row; see "Where documentation goes" in `CLAUDE.md`.)
 - [ ] Rule changes are mirrored everywhere the rule is restated (engine, player portal, rulebooks).
 - [ ] `docs/ARCHITECTURE.md` / `docs/traps.md` / `CLAUDE.md` updated, if this makes them wrong.

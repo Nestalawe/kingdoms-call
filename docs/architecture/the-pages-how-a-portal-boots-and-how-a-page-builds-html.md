@@ -32,7 +32,7 @@ copies its browser build (`dist/umd/supabase.js`) unchanged to `assets/supabase-
 The dev server answers it as `supabase-js.js`. `npm test`'s [supabase-js check](../../tests/static/the-pages-load-supabase-js-from-the-site-itself-pinned-and-byte-for-byte-the-packages.test.ts) fails if the pin isn't exact, the
 lock or `node_modules` holds another version, or the published file or its licence isn't the package's, byte for byte.
 
-**To upgrade**, in its own PR (`package.json` and `package-lock.json` are dangerous paths: talk it through with a maintainer).
+**To upgrade**, in its own PR (`package.json` and `package-lock.json` are [dangerous paths](../../CLAUDE.md#dangerous-paths-talk-it-through-with-a-maintainer)).
 Dependabot proposes a new version in a pull request of its own (its `site-runtime` group):
 1. Take Dependabot's PR, or run `npm install @supabase/supabase-js@<version>` (`.npmrc` saves it exact).
 2. Read the release notes between the two versions for anything the pages use (sign-in, `rpc`, realtime).

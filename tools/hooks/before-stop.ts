@@ -1,7 +1,8 @@
 // Claude Code hook, when the agent is about to finish (.claude/settings.json, Stop): runs npm run check
 // (tools/checking-the-code/check.ts). If it fails, the hook exits 2 and Claude Code gives the failures back to the agent, which carries
 // on. To avoid an endless loop it blocks at most STOP_LIMIT times in a row; then it lets the agent stop and tells the
-// person running the session: "npm run check still fails: tell Theo". CI stays the hard gate.
+// person running the session the words CLAUDE.md quotes ("npm run check still fails: tell a maintainer"). CI stays
+// the hard gate.
 //
 // The count is kept per session (a git-ignored file keyed by the session id). It starts again when the check passes,
 // and at each new turn (a stop that isn't the agent carrying on after a block). A check that passed is not run again
@@ -21,7 +22,7 @@ import { CACHE, report, ROOT, runCheck } from '../checking-the-code/check.ts';
 import { readInput } from './input.ts';
 
 export const STOP_LIMIT = 3;
-export const GIVE_UP = '`npm run check` still fails: tell Theo';
+export const GIVE_UP = '`npm run check` still fails: tell a maintainer';
 
 // After a check: whether to block this stop, and the new count of blocks in a row.
 export function decide(blocked: number, ok: boolean): { block: boolean; blocked: number } {

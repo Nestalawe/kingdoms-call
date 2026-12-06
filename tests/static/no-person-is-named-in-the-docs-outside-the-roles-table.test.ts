@@ -1,16 +1,18 @@
-// No person is named in the docs outside the roles table: the docs say "a maintainer", "the maintainers", or "the
-// owner" where only the owner holds the rights (docs/ways-of-working/who-does-what-…-the-owners-keys.md, "The roles").
-// Without it a name creeps back in, and with it the habit of sending each kind of question to one person: before this
-// test, the docs, CLAUDE.md, the pull request template and supabase/README.md named a person 598 times (at 990f2af2).
+// No person is named in the docs, or in what the tools and CI say, outside the roles table: they say "a maintainer",
+// "the maintainers", or "the owner" where only the owner holds the rights
+// (docs/ways-of-working/who-does-what-…-the-owners-keys.md, "The roles"). Without it a name creeps back in, and with it
+// the habit of sending each kind of question to one person: before this test, the docs, CLAUDE.md, the pull request
+// template and supabase/README.md named a person 598 times (at 990f2af2).
 // Level 0 (static): it reads files and nothing runs.
 // - The people are read from the roles table: the first word of each "Who" cell that gives a GitHub login, and the
 //   login. So the test holds no name itself, and a maintainer added to the table is checked at once.
-// - No line of a Markdown file under docs/, .github/ or .claude/skills/, of CLAUDE.md or of supabase/README.md names
-//   one (any case, as a whole word), but the roles table's own rows. The site's and the repository's addresses are not
-//   names. A skill is read as a session reads the docs, so it says "a maintainer" or "the owner" too.
+// - No line names one (any case, as a whole word), but the roles table's own rows, in: a Markdown file under docs/,
+//   .github/ or .claude/skills/; CLAUDE.md, the root README.md, tests/README.md, supabase/README.md and each README.md
+//   under tools/; and every other file under .github/ and tools/ (the workflows, the scripts and the messages they
+//   post, the dangerous paths, the hooks). The site's and the repository's addresses are not names. A skill is read
+//   as a session reads the docs, so it says "a maintainer" or "the owner" too.
 // - No Markdown file under docs/ has a name in its path.
-// Not checked yet: comments in code and config (`src/`, `tests/`, `tools/`, `.github/workflows/`, `.github/scripts/`,
-// `.github/dependabot.yml`, `.github/dangerous-paths`): their own backlog row.
+// Not checked here: comments in src/, tests/ and the database (B-32g's row).
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, test } from 'vitest';
@@ -21,14 +23,16 @@ const SKILLS = '.claude/skills';
 
 const exists = (file: string): boolean => fs.existsSync(path.join(ROOT, file));
 const read = (file: string): string => (exists(file) ? fs.readFileSync(path.join(ROOT, file), 'utf8') : '');
-const markdownUnder = (folder: string): string[] =>
+const filesUnder = (folder: string): string[] =>
   exists(folder)
     ? fs
         .readdirSync(path.join(ROOT, folder), { recursive: true, encoding: 'utf8' })
         .map((f) => `${folder}/${f.split(path.sep).join('/')}`)
-        .filter((f) => f.endsWith('.md'))
+        .filter((f) => !f.includes('/node_modules/') && fs.statSync(path.join(ROOT, f)).isFile())
         .sort()
     : [];
+const markdownUnder = (folder: string): string[] => filesUnder(folder).filter((f) => f.endsWith('.md'));
+const notMarkdownUnder = (folder: string): string[] => filesUnder(folder).filter((f) => !f.endsWith('.md'));
 
 /** The roles table's rows: the lines of the table under "## The roles" in the roles file. */
 function theRolesTablesRows(): string[] {
@@ -61,10 +65,15 @@ const AN_ADDRESS = new RegExp(
 
 const SCANNED = [
   'CLAUDE.md',
+  'README.md',
+  'tests/README.md',
   'supabase/README.md',
   ...markdownUnder('docs'),
   ...markdownUnder('.github'),
   ...markdownUnder(SKILLS),
+  ...markdownUnder('tools').filter((f) => f.endsWith('/README.md')),
+  ...notMarkdownUnder('.github'),
+  ...notMarkdownUnder('tools'),
 ];
 
 describe('no person is named in the docs outside the roles table', () => {
@@ -72,6 +81,9 @@ describe('no person is named in the docs outside the roles table', () => {
     expect(exists(ROLES_FILE), ROLES_FILE).toBe(true);
     expect(PEOPLE.length).toBeGreaterThanOrEqual(2);
     expect(SCANNED.length).toBeGreaterThan(100);
+    for (const file of ['README.md', 'tests/README.md', '.github/dangerous-paths', 'tools/hooks/before-stop.ts']) {
+      expect(SCANNED, file).toContain(file);
+    }
   });
 
   test('no line names a person, but the roles table', () => {

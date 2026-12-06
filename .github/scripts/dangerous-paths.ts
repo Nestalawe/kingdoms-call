@@ -1,8 +1,8 @@
-// The dangerous-paths warning (decision D-07, amended 2026-10-09), run by
+// The dangerous-paths warning (decision D-07), run by
 // .github/workflows/dangerous-paths.yml.
 //
 // A pull request that changes a path listed in .github/dangerous-paths (a renamed file counts by its old
-// name too) gets one comment asking to talk the change through with Theo before merging. Later runs update
+// name too) gets one comment asking to talk the change through with a maintainer before merging. Later runs update
 // that comment in place; when nothing dangerous is left, it says so. It never blocks a merge: any problem
 // is logged as a warning and the job still succeeds.
 //
@@ -77,8 +77,8 @@ export function commentBody(matched: readonly string[]): string {
     .join('\n');
   const more = matched.length > MAX_LISTED ? `\n- …and ${String(matched.length - MAX_LISTED)} more` : '';
   return (
-    `${MARKER}\n**⚠️ Dangerous paths.** This pull request changes database, workflow or third-party code, ` +
-    `so talk it through with Theo before merging:\n${shown}${more}\n\n` +
+    `${MARKER}\n**⚠️ Dangerous paths.** This pull request changes a path on the dangerous-paths list, ` +
+    `so talk it through with a maintainer before merging:\n${shown}${more}\n\n` +
     `_This is a warning, not a check: it doesn't block the merge. The list is in \`.github/dangerous-paths\`._`
   );
 }
