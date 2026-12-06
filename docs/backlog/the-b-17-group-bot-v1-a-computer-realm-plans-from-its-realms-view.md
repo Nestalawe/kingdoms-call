@@ -42,8 +42,8 @@ order of the table, its risk accepted for speed. It mixes a refactor with change
 - **What #1019 and #1020 built:** #1019, B-17cf, B-17cr and the fixes first, each taking its reads straight to the
   view, then the end's proof; #1020, the heir (B-17cs), the tails of B-17cd and B-17cb, B-17ct, and most of B-17cg to
   B-17cj (the passes and most of their helpers take the input), each shape push judged by the balance matrix as no
-  change. #1034 builds the rest in the same way: the sea guards (R-210, the last of B-17cb), the rest of B-17cg to B-17cj,
-  then B-17ck.
+  change. #1034 builds the sea guards (R-210, the last of B-17cb) and more of B-17cg to B-17cj in the same way; B-17ck
+  waits on what they leave, the research pick (question 204) among it.
 
 | Id | What | Impact | Outcome | Size | Maintainer ✓ | Status | PR | Why here |
 |---|---|---|---|---|---|---|---|---|
