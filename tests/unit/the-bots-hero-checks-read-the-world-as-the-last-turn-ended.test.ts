@@ -40,7 +40,13 @@ import { upgradeGameState } from '../../src/engine/saves/upgrade-a-saved-game-an
 import { THE_STATES_TWO_REALMS_STAND_IN } from '../../src/content/the-relations-between-two-realms-the-three-states-a-pair-stands-in-and-the-treat-declaration.ts';
 import { THE_TREAT_DECLARATION } from '../../src/content/the-relations-between-two-realms-the-three-states-a-pair-stands-in-and-the-treat-declaration.ts';
 import { THE_DIPLOMACY_LADDER } from '../../src/content/the-diplomacy-ladder-a-mutual-treats-step-a-wars-step-the-overtures-kind-and-the-small-games-alliance-limit.ts';
-import { botAssumedChar, botHireBias, botHireOrder } from '../../src/engine/bots/strategy.ts';
+import {
+  botAssumedChar,
+  botHireBias,
+  botHireOrder,
+  botNearbyThreat,
+  botUnderAttack,
+} from '../../src/engine/bots/strategy.ts';
 import { ALL_MAGIC_ITEMS_P } from '../../src/content/kingdoms-call-data.ts';
 import { botDuelStance, botSignaturePre } from '../../src/engine/bots/missions.ts';
 import { botWarAssess } from '../../src/engine/bots/war.ts';
@@ -756,5 +762,34 @@ describe("the bots' hero checks read the world as the last turn ended", () => {
       ledger,
     );
     expect(order?.target, 'the wanderer its Hire list offers').toBe(String(wanderer.id));
+  });
+  test('a rival host in sight threatens by the band its report shows, not by the companies he holds now (R-043)', () => {
+    const { b, me } = stage();
+    me['_encountered'] = [1];
+    b.G.relations = { '0-1': THE_STATES_TWO_REALMS_STAND_IN.atWar };
+    const watcher = b.hero({ player: 0, at: b.X });
+    const rival = b.hero({ player: 1, at: b.X, troops: 3 });
+    const G = b.state();
+    upgradeGameState(G);
+    keepTheWorldTheComputerRealmsPlanFrom(G, playerView);
+    // since the last turn ended, the rival has left his companies elsewhere: its report still shows his host
+    b.must(
+      G.characters.find((c) => c.id === rival.id),
+      'the rival',
+    ).armies = [];
+    const input = theInputAComputerRealmPlansFrom(G, 0);
+    expect(
+      [
+        botUnderAttack(input),
+        botNearbyThreat(
+          input,
+          b.must(
+            G.characters.find((c) => c.id === watcher.id),
+            'the watcher',
+          ),
+        ),
+      ],
+      'under attack, and a threat near',
+    ).toEqual([true, true]);
   });
 });

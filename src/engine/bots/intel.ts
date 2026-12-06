@@ -40,6 +40,7 @@ import { alignDistP } from '../rules-on-plain-values/alignments-and-a-wandering-
 import { _ITEM_ALT_BASE } from '../rules-on-plain-values/items-slots-races-and-who-may-use-them.ts';
 import { consecratedIds } from '../world/the-marks-on-a-province-consecrated-ground-terror-and-enslave.ts';
 import {
+  armySizeBand,
   enemyCharVisibleTo,
   featDiscovered,
 } from '../sight/heroes-in-sight-features-discovered-and-army-size-bands.ts';
@@ -702,6 +703,14 @@ export function botIntel(input: TheInputAComputerRealmPlansFrom, pi: number): Wh
 }
 // Live forces in this province are visible to the realm. botSees, botScouted and botKnows read botIntel's sets, its
 // view's (B-17bh, B-17cm).
+/** R-043: whether another realm's hero the computer realm sees leads companies, as its report's band shows him (one
+ *  it doesn't see: no); as he stands where no turn kept the world. */
+export function whetherAHeroItSeesLeadsCompanies(input: TheInputAComputerRealmPlansFrom, e: Character): boolean {
+  const view = input.view();
+  if (!view) return (asItsGuardReadsIt(e.armies) ?? []).length > 0;
+  const seen = view.heroesItSees.find((x) => x.id === e.id);
+  return seen?.armyBand != null && seen.armyBand !== armySizeBand(0);
+}
 export function botSees(input: TheInputAComputerRealmPlansFrom, pi: number, provId: number | null | undefined) {
   return provId != null && botIntel(input, pi).sight.has(provId);
 }

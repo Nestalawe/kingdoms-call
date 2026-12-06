@@ -52,6 +52,7 @@ import {
   theRealmHasWordThatTheHeroFell,
   botTuning,
   botVisibleCharsIn,
+  whetherAHeroItSeesLeadsCompanies,
   botDruidShortfall,
   BOT_HEX_DIRS,
   botBelief,
@@ -649,7 +650,7 @@ export function botUnderAttack(input: TheInputAComputerRealmPlansFrom) {
       e.alive &&
       e.player != null &&
       e.player !== pi &&
-      (asItsGuardReadsIt(e.armies) ?? []).length &&
+      whetherAHeroItSeesLeadsCompanies(input, e) && // his host as its report's band shows it (R-043)
       botRelationRaw(input, pi, e.player) === THE_STATES_TWO_REALMS_STAND_IN.atWar
     ))
       return false;
@@ -1623,7 +1624,7 @@ export function botNearbyThreat(input: TheInputAComputerRealmPlansFrom, c: Chara
       e.alive &&
       e.player != null &&
       e.player !== pi &&
-      (asItsGuardReadsIt(e.armies) ?? []).length &&
+      whetherAHeroItSeesLeadsCompanies(input, e) && // his host as its report's band shows it (R-043)
       botRelationRaw(input, pi, e.player) !== THE_STATES_TWO_REALMS_STAND_IN.allied &&
       botSeesChar(input, pi, e) &&
       (() => {
