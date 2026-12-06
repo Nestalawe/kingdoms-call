@@ -1531,7 +1531,7 @@ describe('The intel and the setup on what no matrix game hands them', () => {
       relation(G, 2, 1),
       relation(G, 1, 0),
       relation(G, 1, 2),
-      fn('botHasMetPlayers')(G, 0),
+      fn('botHasMetPlayers')(theInputOf(G, 0)),
     ]).toEqual([THE_STATES_TWO_REALMS_STAND_IN.neutral, THE_STATES_TWO_REALMS_STAND_IN.neutral, war, war, false]);
     // the next turn's plan reads the war, from the report of the turn it was declared in
     G.turn = 6;
@@ -2059,15 +2059,17 @@ describe("The strategy's helpers on what no matrix game hands them (P1-10b41)", 
             ),
           ),
         () => fn('botNeedsSlayer')(theInputOf({}, 0)),
-        () => fn('botAtWar')({}, 0),
+        () => fn('botAtWar')(theInputOf({}, 0)),
         () =>
           fn('botAtWar')(
-            {
-              players: [{}, null, {}],
-              characters: [null, { player: 2, alive: true, isKing: true }],
-              relations: { '0-2': 'enemy' },
-            },
-            0,
+            theInputOf(
+              {
+                players: [{}, null, {}],
+                characters: [null, { player: 2, alive: true, isKing: true }],
+                relations: { '0-2': 'enemy' },
+              },
+              0,
+            ),
           ),
         () => fn('botMaxEnemyStack')(theInputOf({}, 0)),
         () => fn('botFleetHullCount')(theInputOf({}, 0)),
@@ -2161,7 +2163,7 @@ describe("The strategy's helpers on what no matrix game hands them (P1-10b41)", 
               0,
             ),
           ),
-        () => fn('botHasMetPlayers')({ turn: 2 }, 0),
+        () => fn('botHasMetPlayers')(theInputOf({ turn: 2 }, 0)),
         () => fn('botEnemyIntel')(theInputOf({}, 0)),
         () => fn('botUpdateIntel')(theInputOf({ turn: 4, players: [{}] }, 0)),
         // an ally's note on a common foe's general is not copied into the realm's own notes (R-043, B-17k3)
@@ -2433,7 +2435,7 @@ describe("The strategy's helpers on what no matrix game hands them (P1-10b41)", 
           });
           return fn('botDefenceNeed')(theInputOf(G, 0), aProvince({ tax: 2 }));
         },
-        () => fn('botAtWar')({ players: [{}, {}] }, 0),
+        () => fn('botAtWar')(theInputOf({ players: [{}, {}] }, 0)),
         () => fn('botCoastalFleetType')({}),
         () => fn('botCoastalFleetType')({ armyTypes: ['Shieldwall Levies'] }),
         () => fn('botFlyerType')(null),
@@ -5389,7 +5391,7 @@ describe("The bots' relations read the content's states (B-06au, B-06av)", () =>
     );
   });
   test('a realm has met another crown by a pair of realms not Neutral, a blank entry among them (KD-469)', () => {
-    const met = (entry: string | null) => fn('botHasMetPlayers')(aWorld(entry), 0);
+    const met = (entry: string | null) => fn('botHasMetPlayers')(theInputOf(aWorld(entry), 0));
     expect([...EACH, ''].map((s) => `${String(s)}: ${String(met(s))}`)).toEqual([
       'enemy: true',
       'allied: true',
@@ -6386,11 +6388,16 @@ describe("A rival hero as the bot's realm last saw him (B-17k1, R-043)", () => {
   test('a bot is at war with a rival whose king has fallen out of its sight, until the realm is beaten', () => {
     const atWar = (kingAlive: boolean, beaten: boolean) =>
       fn('botAtWar')(
-        aWorld({
-          players: [{ alignment: 'Good' }, { alignment: 'Evil', ...(beaten ? { _eliminated: true } : {}) }],
-          characters: [hero({ isKing: true }), hero({ id: 2, player: 1, isKing: true, alive: kingAlive, location: 5 })],
-        }),
-        0,
+        theInputOf(
+          aWorld({
+            players: [{ alignment: 'Good' }, { alignment: 'Evil', ...(beaten ? { _eliminated: true } : {}) }],
+            characters: [
+              hero({ isKing: true }),
+              hero({ id: 2, player: 1, isKing: true, alive: kingAlive, location: 5 }),
+            ],
+          }),
+          0,
+        ),
       );
     expect([atWar(true, false), atWar(false, false), atWar(false, true)], 'king alive, fallen, beaten').toEqual([
       true,

@@ -51,7 +51,6 @@ import {
   botSeesChar,
   theRealmHasWordThatTheHeroFell,
   botTuning,
-  botTurnCache,
   botVisibleCharsIn,
   botDruidShortfall,
   BOT_HEX_DIRS,
@@ -70,8 +69,7 @@ import {
   theWeightsOfThisKindARealmOfThisAlignmentReadsInTheSeatInPlay,
 } from './the-weights-each-bot-realms-seat-plays-read-live-the-newest-when-no-seat-is-set.ts';
 import type { ABotRealmsLedger, ABotRealmsRoles, ABotRealmsSpending, TheBotLedgersTally } from './intel.ts';
-import { theViewAComputerRealmPlansFrom } from './the-world-a-computer-realm-plans-from-kept-as-the-last-turn-ended.ts';
-import type { Army, Character, GameState, Grave, Province, ProvinceFeature } from '../../schemas/saved-game-state.ts';
+import type { Army, Character, Grave, Province, ProvinceFeature } from '../../schemas/saved-game-state.ts';
 import { aCopyMadeThroughJson } from '../rules-on-plain-values/a-copy-made-through-json-and-typed-as-its-original.ts';
 import { asItsGuardReadsIt } from '../rules-on-plain-values/a-guarded-value-read-as-it-is-and-a-skill-held-above-nothing.ts';
 import { botTaxIncome } from '../rules-on-plain-values/the-bare-tax-of-the-provinces-a-realm-holds.ts';
@@ -388,7 +386,7 @@ export function botRoles(input: TheInputAComputerRealmPlansFrom): ABotRealmsRole
       botFlyerPorts(input).length > 0 &&
       ranked.length > leaders.length &&
       heroCount >= theRoles.theHeroesAtCourtFromWhichAFlyingGeneralIsWanted &&
-      (botHasMetPlayersForTheInput(input, pi) ||
+      (botHasMetPlayers(input) ||
         (input.turn || 0) >= theRoles.theTurnFromWhichAFlyingGeneralIsWantedBeforeAnyCrownIsMet);
     let sky: Character | null | undefined = all.find((c) => c._botRole === 'skygeneral' && c.alive && !c.isKing);
     if (!wantSky) {
@@ -427,8 +425,7 @@ export function botRoles(input: TheInputAComputerRealmPlansFrom): ABotRealmsRole
   const freeHeroes = all.filter((c) => !c.isKing && !leaderSet.has(c.id)).length;
   const wantDef = botSafeWindow({ safeStart: input.theSafeStart, turn: input.turn })
     ? 0
-    : botHasMetPlayersForTheInput(input, pi) ||
-        (input.turn || 0) >= theRoles.theTurnFromWhichDefendersAreWantedBeforeAnyCrownIsMet
+    : botHasMetPlayers(input) || (input.turn || 0) >= theRoles.theTurnFromWhichDefendersAreWantedBeforeAnyCrownIsMet
       ? Math.max(
           0,
           Math.min(
@@ -497,8 +494,7 @@ export function botLedger(input: TheInputAComputerRealmPlansFrom): ABotRealmsLed
   // chest.
   // What a gold is worth to this bot version: its weights file's (B-06h), the numbers as they were.
   const W = theWeightsOfThisKindARealmOfThisAlignmentReadsInTheSeatInPlay('gold', input.realm()?.alignment);
-  const warFooting =
-    botAtWarForTheInput(input, pi) || botMaxEnemyStack(input) > W.theMostUnitsOfAnEnemyHostThatLeaveTheRealmAtPeace;
+  const warFooting = botAtWar(input) || botMaxEnemyStack(input) > W.theMostUnitsOfAnEnemyHostThatLeaveTheRealmAtPeace;
   const effCapFrac = warFooting ? W.theShareOfTheIncomeTheWagesMayTakeOnAWarFooting : T.upkeepCapFrac; // Sept 2026 (review II A1): at war the whole income is wages
   const reserve = warFooting
     ? Math.min(
@@ -1410,12 +1406,14 @@ export function botUpkeep(input: TheInputAComputerRealmPlansFrom) {
 // ── ECONOMY helpers for the 2026-08 batch ────
 // is this bot AT WAR (any at-war relation with a realm not yet beaten)? At-war bots spend their treasury
 // down and raise their sustainable army ceiling to build for the fight.
-// Takes the saved game: a function with the input reaches it through its adapter (B-17cg).
-export function botAtWar(G: GameState, pi: number) {
+export function botAtWar(input: TheInputAComputerRealmPlansFrom) {
+  // the saved game, for the reads still to fix: the realms' list, a fall its card doesn't show, the relation (B-17cg)
+  const G = input.theSavedGameForTheReadsStillToFix;
+  const pi = input.seat;
   // a met realm's fall from its Diplomacy card where the turn kept the world aside (B-17bl); one it never met has no
   // card, and its pair reads neutral there (B-17bv) unless its own war of the turn on it is in force; its fall stays on
   // the saved game
-  const view = theViewAComputerRealmPlansFrom(G, pi);
+  const view = input.view();
   return (asItsGuardReadsIt(G.players) ?? []).some(
     (p, j) =>
       j !== pi &&
@@ -1580,9 +1578,11 @@ export function botRoleTrainSkill(c: Character) {
 }
 // CONTACT: until another crown has been met — a non-neutral relation, or any other player's land or
 // armed character within 2 hexes of our own land — Defend watches are pointless.
-// Takes the saved game: a function with the input reaches it through its adapter (B-17cg).
-export function botHasMetPlayers(G: GameState, pi: number) {
-  const cache = botTurnCache(G);
+export function botHasMetPlayers(input: TheInputAComputerRealmPlansFrom) {
+  // the saved game, for the reads still to fix: the relations as the realm knows them (B-17cg)
+  const G = input.theSavedGameForTheReadsStillToFix;
+  const pi = input.seat;
+  const cache = botTurnCacheForTheInput(input);
   const metBefore = cache.met ?? {};
   cache.met = metBefore;
   const known = metBefore[pi];
@@ -1602,7 +1602,7 @@ export function botHasMetPlayers(G: GameState, pi: number) {
   // test measured raw hex distance to any rival province or host, so a bot knew it had neighbours
   // before it had seen one.
   if (!met) {
-    met = ((asItsGuardReadsIt(G.players) ?? [])[pi]?._encountered ?? []).length > 0;
+    met = (input.realm()?._encountered ?? []).length > 0;
   }
   metBefore[pi] = met;
   return met;
@@ -1983,16 +1983,3 @@ export function botIsTeach(o: { readonly action?: string; readonly desc?: string
 //     working level trains its skill at the capital (so the mentor rule fires); at the working level it goes
 //     to work. Fighters (Melee/Archery 3+) additionally travel to any beatable discovered lair in reach.
 // Everything a role reads is gated on what the realm can see (botKnows / botSees / botSeesChar), as before.
-
-/** botAtWar, for a function that takes a computer realm's input (botAtWar still takes the saved game: B-17cg). */
-export function botAtWarForTheInput(input: TheInputAComputerRealmPlansFrom, pi: number) {
-  // the saved game, for the reads still to fix: its own (B-17cg)
-  const G = input.theSavedGameForTheReadsStillToFix;
-  return botAtWar(G, pi);
-}
-/** botHasMetPlayers, for a function that takes a computer realm's input (it still takes the saved game: B-17cg). */
-export function botHasMetPlayersForTheInput(input: TheInputAComputerRealmPlansFrom, pi: number) {
-  // the saved game, for the reads still to fix: its own (B-17cg)
-  const G = input.theSavedGameForTheReadsStillToFix;
-  return botHasMetPlayers(G, pi);
-}

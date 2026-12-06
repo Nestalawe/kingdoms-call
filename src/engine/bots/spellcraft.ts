@@ -66,7 +66,7 @@ import {
   THE_PHASES_OF_A_SEASON,
 } from '../rules-on-plain-values/the-orders-a-hero-gives-in-a-season-and-the-hit-points-he-has-when-his-maximum-is-not-written.ts';
 import { botRelationRawForTheInput, botTurnCacheForTheInput } from './intel.ts';
-import { botHasMetPlayersForTheInput } from './strategy.ts';
+import { botHasMetPlayers } from './strategy.ts';
 import {
   aCopyOfAnOrderKeepingItsPaddingKindForTheInput,
   aPaddingOrderForTheInput,
@@ -1359,9 +1359,8 @@ export function botFillOrders(
   pre: readonly AnOrderAsThePassesReadIt[],
   moves: readonly AnOrderAsThePassesReadIt[],
 ) {
-  const pi = input.seat;
   const armed = theUnitsOf(c).length > 0,
-    met = botHasMetPlayersForTheInput(input, pi);
+    met = botHasMetPlayers(input);
   const watch =
     armed && met && botNearbyThreat(input, c) ? [{ action: 'defend', target: '', extra: '', desc: 'Watch' }] : [];
   const out: AnOrderAsThePassesReadIt[] = (

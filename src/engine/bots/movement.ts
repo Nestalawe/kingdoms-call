@@ -126,7 +126,7 @@ import {
   aPaddingOrderForTheInput,
 } from './the-bots-record-of-their-choices-per-realm-per-turn-kept-outside-the-save.ts';
 import { botRelationRawForTheInput, whetherTheProvinceIsItsOwnAsItsViewShows } from './intel.ts';
-import { botAtWarForTheInput } from './strategy.ts';
+import { botAtWar } from './strategy.ts';
 /** The world's provinces as they stand, where the code reads the list unguarded. */
 function theWorldsProvincesAsTheyStand(input: TheInputAComputerRealmPlansFrom) {
   // the saved game, for the reads still to fix: its own (B-17ch)
@@ -748,7 +748,7 @@ export function runBotMovement(
         // land),
         // HUNTER (run down a beatable enemy hero), SPY (rifle an enemy capital's archives). Only when at
         // war, only for non-leaders, and only when the target is within reach.
-        if (!isLeader && botAtWarForTheInput(input, pi)) {
+        if (!isLeader && botAtWar(input)) {
           if (hp >= mhp * theUnarmed.theShareOfHisMostHitPointsFromWhichAnUnarmedHeroTakesAWarRole) {
             // HUNTER: a beatable enemy hero within reach — Encounter runs the chase over the phases.
             // Hunter tactics (Sept 2026): the quarry must be beatable on the ENGINE's own duel
@@ -893,7 +893,7 @@ export function runBotMovement(
           !isLeader &&
           !c.isKing &&
           whetherTheProvinceIsItsOwnAsItsViewShows(input, P) &&
-          botAtWarForTheInput(input, pi) &&
+          botAtWar(input) &&
           hp >= mhp * theUnarmed.theShareOfHisMostHitPointsFromWhichAFighterRunsDownAnUnarmedRival &&
           (Number(theSkillsOf(c).melee) >=
             theUnarmed.theLeastMeleeOrArcheryLevelFromWhichAFighterRunsDownAnUnarmedRival ||

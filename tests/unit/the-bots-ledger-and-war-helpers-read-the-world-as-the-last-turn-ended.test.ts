@@ -88,7 +88,7 @@ describe("a computer realm's ledger and war helpers read the world as the last t
     const G = keptThen(b);
     // after the last turn ended: realm 1 beaten
     realm(1)['_eliminated'] = true;
-    expect(botAtWar(G, 0)).toBe(true);
+    expect(botAtWar(theInputAComputerRealmPlansFrom(G, 0))).toBe(true);
   });
 
   test('its own strength and its free border land as its view shows them', () => {

@@ -108,7 +108,7 @@ import {
   botTurnCacheForTheInput,
   whetherTheProvinceIsItsOwnAsItsViewShows,
 } from './intel.ts';
-import { botAtWarForTheInput, botHasMetPlayersForTheInput } from './strategy.ts';
+import { botAtWar, botHasMetPlayers } from './strategy.ts';
 import { aPaddingOrderForTheInput } from './the-bots-record-of-their-choices-per-realm-per-turn-kept-outside-the-save.ts';
 import { theMapsColumnsAndRows } from './intel.ts';
 /** The world's provinces as they stand, where the code reads the list unguarded. */
@@ -276,8 +276,8 @@ export function botSpecialistRoles(
         !excluded?.has(c.id),
     );
   const land = botLandCount(input),
-    met = botHasMetPlayersForTheInput(input, pi),
-    war = botAtWarForTheInput(input, pi),
+    met = botHasMetPlayers(input),
+    war = botAtWar(input),
     turn = input.turn || 0;
   // its own land from its view where the turn kept the world (B-17bp); its land type stays on the saved game (P1-23i)
   const unmapped = theProvincesOf(input).filter(
@@ -938,7 +938,7 @@ export function botThiefOrders(
   // the Vaultkeeper's board tells his realm the treasury (B-17i1).
   if (
     (Number(theSkillsOf(c).thief) || 0) >= theTheft.theThiefSkillFromWhichAThiefAtWarBreaksIntoAVault &&
-    botAtWarForTheInput(input, pi) &&
+    botAtWar(input) &&
     P
   ) {
     let best: { readonly X: Province; readonly d: number; readonly sc: number } | null = null;
@@ -1199,7 +1199,7 @@ export function botRoleWork(
           return out;
         }
       }
-      if (lvl >= theRoles.theSpySkillFromWhichASpyAtWarSabotages && botAtWarForTheInput(input, pi)) {
+      if (lvl >= theRoles.theSpySkillFromWhichASpyAtWarSabotages && botAtWar(input)) {
         let best: { readonly X: Province; readonly v: number } | null = null;
         for (const X of theProvincesOf(input)) {
           if (!X || X.terrain === 'sea' || !botKnows(input, X.id)) continue;

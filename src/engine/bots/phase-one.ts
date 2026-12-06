@@ -60,7 +60,7 @@ import {
   botTurnCacheForTheInput,
   whetherTheProvinceIsItsOwnAsItsViewShows,
 } from './intel.ts';
-import { botAtWarForTheInput } from './strategy.ts';
+import { botAtWar } from './strategy.ts';
 import { theMapsColumnsAndRows } from './intel.ts';
 import { aPaddingOrderForTheInput } from './the-bots-record-of-their-choices-per-realm-per-turn-kept-outside-the-save.ts';
 /** The world's characters as they stand, where the code reads the list unguarded. */
@@ -211,7 +211,7 @@ export function botPins(input: TheInputAComputerRealmPlansFrom) {
   if (held) return held;
   const pins = new Map<number, number>();
   cache.pins[pi] = pins;
-  if (!botAtWarForTheInput(input, pi)) return pins;
+  if (!botAtWar(input)) return pins;
   const mine = input.heroes().filter((c) => asItsGuardReadsIt(c) && c.alive && c.player === pi && !c._isHeir);
   const casters = mine.filter((c) => (Number(asItsGuardReadsIt(c.skills)?.elemental) || 0) >= 1);
   if (!casters.length) return pins;

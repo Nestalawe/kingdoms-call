@@ -119,7 +119,7 @@ import {
   botTurnCacheForTheInput,
   whetherTheProvinceIsItsOwnAsItsViewShows,
 } from './intel.ts';
-import { botAtWarForTheInput, botHasMetPlayersForTheInput } from './strategy.ts';
+import { botAtWar, botHasMetPlayers } from './strategy.ts';
 import { aPaddingOrderForTheInput } from './the-bots-record-of-their-choices-per-realm-per-turn-kept-outside-the-save.ts';
 import { theMapsColumnsAndRows } from './intel.ts';
 import { theViewOfARealmForTheInput } from './intel.ts';
@@ -721,9 +721,8 @@ export function botRitePre(
 // while at war, statecraft and wealth while expanding, espionage once other crowns are met. Public fields only.
 // The turn calls it at its start, beside the plan, with the realm's own input, which it makes for the pick (R-240).
 export function botResearchPick(input: TheInputAComputerRealmPlansFrom, options: Iterable<string>) {
-  const pi = input.seat;
-  const war = botAtWarForTheInput(input, pi),
-    met = botHasMetPlayersForTheInput(input, pi);
+  const war = botAtWar(input),
+    met = botHasMetPlayers(input);
   const CAT: Readonly<Partial<Record<string, number>>> = {
     Military: war
       ? theResearchAndKit.theWorthOfAMilitaryDiscoveryAtWar
@@ -1787,7 +1786,7 @@ export function botMasteryPre(
   if (
     c._botRole === 'admiral' &&
     (Number(sk.naval) || 0) >= 7 &&
-    botAtWarForTheInput(input, pi) &&
+    botAtWar(input) &&
     theUnitsWithGapsOf(c).some((a) => a && BOT_SEA_ALL.has(a.type))
   ) {
     // review II A8: seal a rival's waters
@@ -1812,7 +1811,7 @@ export function botMasteryPre(
       .sort((a, b) => botTheWealthItKnowsOf(input, b) - botTheWealthItKnowsOf(input, a))[0]; // as last seen (B-17cb)
     if (sea) return { action: 'blockade', target: String(sea.id), extra: '', desc: 'Blockade ' + sea.name };
   }
-  if (choices.duelSim && (Number(sk.melee) || 0) >= 7 && botAtWarForTheInput(input, pi)) {
+  if (choices.duelSim && (Number(sk.melee) || 0) >= 7 && botAtWar(input)) {
     // the foes it sees come from its view (B-17cn); their realm, crown and whether they lead companies the view agrees
     // on: not moved in this row; the foe's skills and items as the realm assumes them (B-17bw)
     const foe = botVisibleCharsIn(input, pi, P)
