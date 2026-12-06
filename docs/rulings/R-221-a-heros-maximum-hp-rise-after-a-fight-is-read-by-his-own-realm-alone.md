@@ -2,7 +2,7 @@
 
 - **Decided:** 2026-12-05, a maintainer
 - **Status:** Decided, not built
-- **Source:** KD-633 (asked in a session on 5 December, after #1018): another realm read that a hero was hardened by the wounds of a fight: may a realm that fought beside or against him read his maximum-HP rise? Answer: no, the rise is his own realm's line only, as R-179 says of a fall; the maintainer's answer of 5 December.
+- **Source:** KD-633 (asked in a session on 5 December, after #1018): another realm read that a hero was hardened by the wounds of a fight: may a realm that fought beside or against him read his maximum-HP rise? Answer: no; only his own realm reads it, as R-179 rules for a fall; the maintainer's answer of 5 December.
 - **Enforced by:** no test yet
 
 The line that a hero's maximum HP rises after a fight ("hardened by the wounds of the fight", or "by the victory") is

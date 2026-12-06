@@ -2,7 +2,7 @@
 
 - **Decided:** 2026-12-05, a maintainer
 - **Status:** Decided, not built
-- **Source:** KD-122 (asked in a session on 5 December, after #1018): a realm that picks a research lead it already knows is told "No choice was sent", though it sent one: leave it, reword it, or let it pick again? Answer: option 2, "<realm> already knows <lead>, so its scholars pursue <the other>"; the maintainer's answer of 5 December.
+- **Source:** KD-122 (asked in a session on 5 December, after #1018): a realm that picks a research lead it already knows is told "No choice was sent", though it sent one: leave it, reword it, or let it pick again? Answer: option 2; the report says the realm knew that discovery already, and that its scholars turn to the other one; the maintainer's answer of 5 December.
 - **Enforced by:** no test yet
 
 When a realm picks a research lead it already knows (two choices in one turn can share a lead), its scholars pursue

@@ -2,7 +2,7 @@
 
 - **Decided:** 2026-12-05, a maintainer
 - **Status:** Decided, not built
-- **Source:** KD-115 (asked in a session on 5 December, after #1018): a hero who lacks a war mastery is refused, and on his next try is told he has "already used" it: should a refused attempt spend the turn's use, or only the words change? Answer: a refused attempt doesn't spend the turn's use; the maintainer's answer of 5 December.
+- **Source:** KD-115 (asked in a session on 5 December, after #1018): a hero who lacks a war mastery is refused, and on his next try is told he has "already used" it: should a refused attempt spend the turn's use, or only the words change? Answer: an attempt that is refused leaves the mastery unused for the turn; the maintainer's answer of 5 December.
 - **Enforced by:** no test yet
 
 A war mastery order (a Grand Stratagem or a Forced March, for example) that is refused because the hero lacks the

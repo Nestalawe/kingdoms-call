@@ -2,7 +2,7 @@
 
 - **Decided:** 2026-12-05, a maintainer
 - **Status:** Decided, not built
-- **Source:** KD-407 (asked in a session on 5 December, after #1018): the table of each unit's race leaves out the Noble Griffons and the Galleon Fleet, so a Human discovery that lowers a race's recruiting price or raises its recruits' quality may pass them by: do they belong? Answer: yes, both are Human for those discoveries; the maintainer's answer of 5 December.
+- **Source:** KD-407 (asked in a session on 5 December, after #1018): the table of each unit's race leaves out the Noble Griffons and the Galleon Fleet, so a Human discovery that lowers a race's recruiting price or raises its recruits' quality may pass them by: do they belong? Answer: yes, those discoveries count both as Human units; the maintainer's answer of 5 December.
 - **Enforced by:** no test yet
 
 The Noble Griffons, the Human flyer, and the Galleon Fleet, the Human fleet, are Human units wherever a discovery asks

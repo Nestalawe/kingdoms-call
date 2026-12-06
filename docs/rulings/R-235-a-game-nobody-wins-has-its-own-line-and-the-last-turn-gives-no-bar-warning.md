@@ -2,7 +2,7 @@
 
 - **Decided:** 2026-12-05, a maintainer
 - **Status:** Decided, not built
-- **Source:** KD-121 (asked in a session on 5 December, after #1018): the game's last turn reads oddly in two rare endings, every realm conceding at once and a game ended by elimination from turn 15 on: leave both, or reword? Answer: option 2, a line for a game nobody wins, and no bar warning on the turn the game ends; the maintainer's answer of 5 December.
+- **Source:** KD-121 (asked in a session on 5 December, after #1018): the game's last turn reads oddly in two rare endings, every realm conceding at once and a game ended by elimination from turn 15 on: leave both, or reword? Answer: option 2; the report says plainly that no realm has won, and on a game's final turn it drops the warning of the bar's next fall; the maintainer's answer of 5 December.
 - **Enforced by:** no test yet
 
 When every realm concedes in the same turn, the final report tells of a game that ends with no winner, in a line of
@@ -12,4 +12,4 @@ the last three realms all concede on turn 12; each reads that the game ends with
 is the last crown still contesting the world".
 
 **Note:** Decided, not yet built: nothing changes in play. Left: the reckoning's lines give a game with no winner its
-own words, and the bar's warning is left out on the turn the game ends; P1-08k4's cases change to say so.
+own words, and the bar's warning is left out of a game's final turn; P1-08k4's cases change to say so.

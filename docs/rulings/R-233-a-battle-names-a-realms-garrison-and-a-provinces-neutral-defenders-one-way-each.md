@@ -2,7 +2,7 @@
 
 - **Decided:** 2026-12-05, a maintainer
 - **Status:** Decided, not built
-- **Source:** KD-009 (asked in a session on 5 December, after #1018): a battle against a province's defenders names one force three ways: which words? Answer: "the garrison of X" for a realm's garrison, "the defenders of X" for a province's neutral defenders, with one capitalisation; the maintainer's answer of 5 December.
+- **Source:** KD-009 (asked in a session on 5 December, after #1018): a battle against a province's defenders names one force three ways: which words? Answer: a realm's unled garrison and a province's unled neutral defenders each get one fixed name, "the garrison of …" and "the defenders of …", always capitalised alike; the maintainer's answer of 5 December.
 - **Enforced by:** no test yet
 
 In a battle's lines, a realm's garrison fighting with no hero to lead it is always "the garrison of <province>", and

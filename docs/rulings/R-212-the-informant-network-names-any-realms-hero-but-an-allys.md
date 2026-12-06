@@ -2,7 +2,7 @@
 
 - **Decided:** 2026-12-05, a maintainer
 - **Status:** Decided, not built
-- **Source:** KD-054 (asked in a session on 5 December, after #1018): the Informant Network's text says it finds an enemy's hero, and the turn takes any other realm's, allies included: which realms may it name? Answer: option 2, any realm's hero but an ally's; the maintainer's answer of 5 December.
+- **Source:** KD-054 (asked in a session on 5 December, after #1018): the Informant Network's text says it finds an enemy's hero, and the turn takes any other realm's, allies included: which realms may it name? Answer: option 2, every realm's heroes may be named except an ally's; the maintainer's answer of 5 December.
 - **Enforced by:** no test yet
 
 Each turn the Informant Network names one hero, not a king, that the realm can't see, of any realm it isn't allied

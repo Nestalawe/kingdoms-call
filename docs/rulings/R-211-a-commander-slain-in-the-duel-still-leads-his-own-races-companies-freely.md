@@ -2,7 +2,7 @@
 
 - **Decided:** 2026-12-05, a maintainer
 - **Status:** Decided, not built
-- **Source:** KD-603 (asked in a session on 5 December, after #1018): when a commander falls in the duel before a battle, do the companies of his own race that need Druid fight short? Answer: no, he keeps "leads his own race freely" and only his skills leave the battle; the maintainer's answer of 5 December.
+- **Source:** KD-603 (asked in a session on 5 December, after #1018): when a commander falls in the duel before a battle, do the companies of his own race that need Druid fight short? Answer: no; his skills go, but his own race's companies still follow him as if he had Druid 1; the maintainer's answer of 5 December.
 - **Enforced by:** no test yet
 
 Any commander leads companies of his own race as if he had at least Druid 1. A commander who falls in the duel before
@@ -13,7 +13,7 @@ Wardens fight at full strength; his Cave Trolls, which needed his Druid, fight s
 20% short too.
 
 **Note:** Decided, not yet built. Left: in both battles the Druid check (`druIdPenaltyMult`) keeps the same-race rule
-for a commander slain in the duel; a unit case each first, and its balance report. The answer names the duel only: a
+for a commander who falls in the duel; a unit case each first, and its balance report. The answer names the duel only: a
 Psychic Blast also drops the same-race rule today (KD-603), and that case is question 205 in
 [the questions file](../questions-for-the-maintainers.md). Both cases set one mark on the commander
 (`_druidNegated`), so the build tells a death in the duel apart from a Blast.

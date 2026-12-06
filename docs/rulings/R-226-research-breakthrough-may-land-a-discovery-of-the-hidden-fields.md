@@ -12,4 +12,4 @@ Sage 7, orders a Research Breakthrough, and his realm makes a Heroic discovery, 
 field.
 
 **Note:** Decided, not yet built: nothing changes in play. Left: the Sage 7 mastery's text (content), the order form's
-hint and the rulebook's Research section say a Breakthrough may land a hidden field; Research's code comment too.
+hint and the rulebook's Research section say a Breakthrough can bring a Heroic or Special discovery; Research's code comment too.

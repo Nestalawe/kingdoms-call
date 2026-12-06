@@ -2,7 +2,7 @@
 
 - **Decided:** 2026-12-05, a maintainer
 - **Status:** Decided, not built
-- **Source:** KD-502 (asked in a session on 5 December, after #1018): the full rulebook says a Psychic Blast stops the enemy's beasts' special strikes, and the battles let them strike at the base chance: which is right? Answer: the battles; the Blast takes the commander's Druid from the beasts' strikes, no more, and the rulebook follows; the maintainer's answer of 5 December.
+- **Source:** KD-502 (asked in a session on 5 December, after #1018): the full rulebook says a Psychic Blast stops the enemy's beasts' special strikes, and the battles let them strike at the base chance: which is right? Answer: the battles; the Blast only removes what the commander's Druid adds to those strikes, and the rulebook is to say so; the maintainer's answer of 5 December.
 - **Enforced by:** no test yet
 
 A Psychic Blast on the enemy commander takes his Druid out of his Creatures' and Monsters' special strikes in both

@@ -2,7 +2,7 @@
 
 - **Decided:** 2026-12-05, a maintainer
 - **Status:** Decided, not built
-- **Source:** KD-604 (asked in a session on 5 December, after #1018): the rulebook says a company's chance to die in a battle scales with its quality, and the battles don't scale it: which is right? Answer: the battles; quality changes a company's experience, not its chance to die, and the rulebook follows; the maintainer's answer of 5 December.
+- **Source:** KD-604 (asked in a session on 5 December, after #1018): the rulebook says a company's chance to die in a battle scales with its quality, and the battles don't scale it: which is right? Answer: the battles; quality bears on how a company gains experience and never on whether it dies, and the rulebook is to say so; the maintainer's answer of 5 December.
 - **Enforced by:** no test yet
 
 In both kinds of battle a company's chance to die comes from the battle's outcome band, how long the battle dragged

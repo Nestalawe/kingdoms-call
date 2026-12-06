@@ -2,7 +2,7 @@
 
 - **Decided:** 2026-12-05, a maintainer
 - **Status:** Decided, not built
-- **Source:** KD-552 (asked in a session on 5 December, after #1018): the books and R-036 say only a Druidic realm leads Creatures with no Druid, and the battles spare a commander of the Druidic creed in any realm too: which is right? Answer: the battles; a Druidic realm or a Druidic commander in any realm leads Creatures with no Druid, and the words follow; the maintainer's answer of 5 December.
+- **Source:** KD-552 (asked in a session on 5 December, after #1018): the books and R-036 spare only a Druidic realm's Creatures the need for Druid, and the battles spare a commander of the Druidic creed in any realm too: which is right? Answer: the battles; Creatures need no Druid under a Druidic realm, or under a commander of the Druidic creed whatever his realm, and the words are to say so; the maintainer's answer of 5 December.
 - **Enforced by:** no test yet
 
 Creatures need no Druid when their realm is Druidic, or when the commander leading them is himself of the Druidic
