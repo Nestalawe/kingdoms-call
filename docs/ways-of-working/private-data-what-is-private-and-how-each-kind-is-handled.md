@@ -45,3 +45,5 @@ environment reviewers and Actions minutes, with no other vendor and no extra cos
    `*.sql.gz`).
 9. **The old development log** never enters the repository. Rulings drawn from it are written afresh in
    `docs/rulings/`, with no names from live games and no detail of a weakness.
+10. **Work not yet pushed** is never sent to an outside service to check it (an API, a validator, a paste site): it is
+    checked once it is on GitHub, by reading it back from there.

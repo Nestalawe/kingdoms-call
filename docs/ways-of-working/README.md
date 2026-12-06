@@ -35,6 +35,8 @@ Elsewhere: [the decisions](../decisions/README.md), [the rulings](../rulings/REA
 5. **A GM's page runs each turn.** A server that runs them is deferred, with the reasons to start it sooner:
    [Phase 4](../the-goal-and-the-road.md#phase-4-turns-run-by-a-server).
 6. **A test counts only once it has failed on the old build** ([CLAUDE.md](../../CLAUDE.md#rules), "Fail first").
+7. **A simple setup:** each recommendation rests on a problem seen, with its evidence; talking it through and a signal
+   that never blocks come before an enforced gate; and before something is made, ask whether anyone will use it.
 
 ## The standing reminders
 
