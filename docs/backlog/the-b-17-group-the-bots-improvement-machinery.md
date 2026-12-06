@@ -1,7 +1,7 @@
 # The backlog: B-17, the bots' improvement machinery
 
 Part of [the backlog](README.md), in the same columns ([how to read a row](README.md#how-to-read-a-row)): B-17's
-group heading and its rows. BOT-V1 is [the top's group 3](README.md#1-bot-v1-each-computer-realm-plans-from-its-own-view), its rows in
+group heading and its rows. BOT-V1 is [the top's group 1](README.md#1-bot-v1-each-computer-realm-plans-from-its-own-view), its rows in
 [their own file](the-b-17-group-bot-v1-a-computer-realm-plans-from-its-realms-view.md); the rows after it belong to Later's [ground for the redesign](the-later-group-what-serves-a-later-outcome-or-waits.md#the-ground-for-the-redesign).
 
 ## The groups
@@ -17,7 +17,7 @@ redesign. Its plan (27 November) is in B-17a's pull request, #868; its decisions
 - **The order:** Run A (B-17a to f, l, m, q, r, s) is done, and Run C's B-17n, p, t to ac and ao were built early
   as its overflow; their rows are in [the finished list](finished-steps-the-new-items-b-nn.md#b-17-the-bots-improvement-machinery).
   B-17ap (#896), Run B and Runs C and D are done too: the machinery works end to end. Next, BOT-V1 (its scoping done), then
-  the tools' defects found building Runs C and D, then the rulings and the known defects (a maintainer's answer of
+  the rulings and the known defects (a maintainer's answer of
   3 December). A row that meets another known defect reports it, unless it can't be built without it (a
   maintainer's answer of 2 December). BOT-D and B-17an come after the tranche (a maintainer's answer of 2 December).
 - **Each alignment ability's bot valuation lives in the bots,** in one table keyed by the ability (BOT-V5): content
@@ -86,7 +86,7 @@ realms' turns (B-17al) and play a realm (B-17am). Their rows are in
 ## After Runs C and D
 
 In Later's [ground for the redesign](the-later-group-what-serves-a-later-outcome-or-waits.md#the-ground-for-the-redesign),
-after the tranche, as a maintainer answered on 2 December. BOT-V1, [the top's group 3](README.md#1-bot-v1-each-computer-realm-plans-from-its-own-view),
+after the tranche, as a maintainer answered on 2 December. BOT-V1, [the top's group 1](README.md#1-bot-v1-each-computer-realm-plans-from-its-own-view),
 comes first.
 Claude's turn tool takes a `--seat` option: B-28 below (a maintainer's answer of 4 December).
 

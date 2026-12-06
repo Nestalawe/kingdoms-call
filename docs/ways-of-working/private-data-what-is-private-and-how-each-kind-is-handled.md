@@ -42,10 +42,10 @@ environment reviewers and Actions minutes, with no other vendor and no extra cos
    out of git until it is fixed, as a private security advisory on the owner's repository (GitHub's Security tab),
    seen by the owner and the collaborators the owner adds to that advisory. Its fix has a neutral title and
    description, and an agent who finds one tells the person running the session, for a maintainer. **Not a
-   weakness:** a fault in the game's own secrecy between players. For example, a realm learns more than its view
-   allows; a player reads more of their game than their realm is shown; an account gets into a game nobody invited it
-   to; a GM puts a realm into a game when they shouldn't. Each is a game-play defect, written up plainly as a public
-   `KD-` row like any other defect. The data of a game in play still never enters git (items 2 and 4).
+   weakness:** a fault in what a player can see or do in the game, its secrecy between players and who takes part.
+   For example, a realm learns more than its view allows; a player reads more of their game than their realm is
+   shown; an account gets into a game nobody invited it to; a GM puts a realm into a game when they shouldn't. Each is
+   a game-play defect, written up plainly as a public `KD-` row like any other defect. The data of a game in play still never enters git (items 2 and 4).
 8. **Backups** are Supabase's own daily backups ([D-03](../decisions/README.md#the-sites-decisions-d-01-to-d-13)). A dump
    made by hand stays on the owner's computer: never in git, never in a CI artifact (`.gitignore` ignores `*.dump` and
    `*.sql.gz`).
