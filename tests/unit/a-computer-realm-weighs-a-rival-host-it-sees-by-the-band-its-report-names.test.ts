@@ -8,7 +8,8 @@
 // for a unit they can't see, the weight botGuessDefence prices a counted guard at (B-17cq). A race counts only where
 // the report shows it: none of another realm, a rival hero's as its record of heroes met names it, a sea's beasts as
 // its map shows them (B-17ce). A fleet weighs an open sea and a landing coast, an airborne column its target and an
-// admiral the sea he blockades by its wealth as the realm's picture of it holds it (B-17cb).
+// admiral the sea he blockades by its wealth as the realm's picture of it holds it (B-17cb). A fleet or a flying column
+// crosses an unheld sea by the beasts its map shows, open water as unguarded (R-210).
 // Level 1 (unit): the helpers and the muster called directly on the engine's modules, on the middle of a bot world
 // (tests/lib/the-middle-of-a-bot-world-on-the-engines-modules.ts). Not lower: they read a whole world and the realm's
 // view of it.
@@ -591,6 +592,84 @@ describe('a computer realm weighs a rival host it sees by the band its report na
       3,
     );
     expect(strike?.N.id, 'the sea open as the last turn ended').toBe(openThen.id);
+  });
+
+  // B-17cb (R-210): a fleet or an airborne column crosses an unheld sea by the beasts its map shows, now or as last seen:
+  // open water as unguarded, a sea showing beasts as guarded, whatever guards the sea holds now. Each board stands the
+  // fleet or column on its own land, an unheld sea beside it, and beyond that sea a rich open sea it visited once and
+  // can reach no other way; the sea between shows one thing on the map and holds the other.
+  const aSeaBetweenAndARichSeaBeyond = (
+    between: { showsBeasts: boolean; guarded: boolean },
+    flyers: boolean,
+    worldKept = true,
+  ) => {
+    const b = aBotBoard(SEED);
+    b.G.turn = 12;
+    b.own(b.X, 0);
+    const sea = b.must(b.ring1[0], 'a sea beside');
+    const beyond = b.must(
+      b.ring2.find((p) => b.nbrs(p).includes(sea)),
+      'a province beyond the sea',
+    );
+    for (const p of [...b.ring1, ...b.ring2]) p.tax = 1;
+    Object.assign(sea, {
+      terrain: 'sea',
+      race: between.showsBeasts ? 'Primal:Whale' : null,
+      neutralDefenders: between.guarded
+        ? [0, 1].map((k) => ({
+            type: 'Whale Cohort',
+            quality: 'Average',
+            race: 'Primal',
+            unitName: `Pod ${String(k)}`,
+          }))
+        : [],
+    });
+    Object.assign(beyond, { terrain: 'sea', race: null, tax: 6, visitedBy: [0] });
+    const them = b.hero({ player: 0, at: b.X, skills: { naval: 2, melee: 1, tactical: 1 } });
+    them.armies = [0, 1, 2].map((k) => ({
+      type: flyers ? 'Eagle Riders' : 'Elven Galleys',
+      quality: 'Average',
+      race: 'Elven',
+      unitName: `The Far Reach ${String(k)}`,
+    }));
+    const G: GameState = b.state();
+    upgradeGameState(G);
+    if (worldKept) keepTheWorldTheComputerRealmsPlanFrom(G, playerView);
+    const c = b.must(
+      G.characters.find((x) => x.id === them.id),
+      'the fleet or column',
+    );
+    const weights = { kingAttackMargin: 1.2, heroAttackMargin: 1.2, taxScoreWeight: 2, rivalBias: 1 };
+    const strike = (flyers ? botAirStrike : botSeaStrike)(
+      theInputAComputerRealmPlansFrom(G, 0),
+      c,
+      b.must(G.world.provinces[b.X.id], 'the middle'),
+      1000,
+      weights,
+      3,
+    );
+    return { target: strike?.N.id, beyond: beyond.id };
+  };
+  test('a fleet sails on through a sea its map shows as open water, though beasts hold it now (R-210)', () => {
+    const { target, beyond } = aSeaBetweenAndARichSeaBeyond({ showsBeasts: false, guarded: true }, false);
+    expect(target, 'the rich sea beyond, reached across the open water').toBe(beyond);
+  });
+  test('a fleet keeps out of a sea its map shows beasts in, though none hold it now (R-210)', () => {
+    const { target, beyond } = aSeaBetweenAndARichSeaBeyond({ showsBeasts: true, guarded: false }, false);
+    expect(target, 'not the rich sea beyond: the sea between shows beasts').not.toBe(beyond);
+  });
+  test('an airborne column flies on over a sea its map shows as open water, though beasts hold it now (R-210)', () => {
+    const { target, beyond } = aSeaBetweenAndARichSeaBeyond({ showsBeasts: false, guarded: true }, true);
+    expect(target, 'the rich sea beyond, reached over the open water').toBe(beyond);
+  });
+  test('an airborne column keeps off a sea its map shows beasts in, though none hold it now (R-210)', () => {
+    const { target, beyond } = aSeaBetweenAndARichSeaBeyond({ showsBeasts: true, guarded: false }, true);
+    expect(target, 'not the rich sea beyond: the sea between shows beasts').not.toBe(beyond);
+  });
+
+  test('where no turn kept the world, a fleet goes by the guards a sea holds as it stands (R-210)', () => {
+    const { target, beyond } = aSeaBetweenAndARichSeaBeyond({ showsBeasts: false, guarded: true }, false, false);
+    expect(target, 'not the rich sea beyond: beasts hold the sea between').not.toBe(beyond);
   });
 
   // B-17cb (R-043): a strike by sea weighs its targets by their wealth as the realm's picture of them holds it

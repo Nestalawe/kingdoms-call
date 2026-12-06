@@ -947,6 +947,17 @@ export function botTheRaceOfAProvinceAsItsMapShows(
   if (seen?.id !== prov.id) return null;
   return seen.race ?? seen.remembered?.race ?? null;
 }
+/** B-17cb (R-210): whether a computer realm's fleet or airborne column takes unheld sea `prov` as guarded when it
+ *  plans its way across it: where its map shows beasts living there (the sea's race, botTheRaceOfAProvinceAsItsMapShows),
+ *  on its map now or as its memory last saw it. Open water shows none, so it counts as unguarded, whatever holds it now.
+ *  Where no turn kept the world, whether it has guards as it stands. */
+export function botTheSeaShowsBeastsOnItsMap(
+  input: TheInputAComputerRealmPlansFrom,
+  prov: Pick<Province, 'id' | 'race' | 'neutralDefenders'>,
+): boolean {
+  if (!input.view()) return (asItsGuardReadsIt(prov.neutralDefenders) ?? []).length > 0;
+  return !!botTheRaceOfAProvinceAsItsMapShows(input, prov);
+}
 /** B-17cb (R-043): whether realm `pi`'s map shows province `provId` as realm `j`'s capital, its crown as the
  *  report draws it (the founding capital, held by its founder): on its map now, else as its memory last saw it. Where no
  *  turn kept the world, `j`'s founding capital as the saved game has it. */

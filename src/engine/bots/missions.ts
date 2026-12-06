@@ -63,6 +63,7 @@ import {
   botKnowsOfGravesHere,
   theCompaniesOfAHostAsTheRealmSeesThem,
   botTheRaceOfAProvinceAsItsMapShows,
+  botTheSeaShowsBeastsOnItsMap,
   botTheWealthItKnowsOf,
 } from './intel.ts';
 import { getSeaCapability } from '../units/movement-pools.ts';
@@ -1623,12 +1624,12 @@ export function botSeaStrike(
           dirOf[N.id] = i;
           consider(N, depth);
           // sail ON through waters that will not stop the fleet: ours, an ally's, or unowned and undefended (a guarded sea may be the target, never the road)
-          // an unowned sea's guards out of sight stay on the saved game (B-17cb: KD-567, R-210)
+          // an unheld sea by the beasts its map shows, now or as last seen (R-210)
           const holder = onTheMap.owner;
           if (
             holder === pi ||
             (holder != null && botRelationRaw(G, pi, holder) === THE_STATES_TWO_REALMS_STAND_IN.allied) ||
-            (holder === null && !(asItsGuardReadsIt(N.neutralDefenders) ?? []).length)
+            (holder === null && !botTheSeaShowsBeastsOnItsMap(input, N))
           )
             next.push(N);
         } else {
@@ -1742,7 +1743,7 @@ export function botAirStrike(
     const holder = onTheMap.owner;
     return onTheMap.terrain === 'sea'
       ? holder == null
-        ? !(asItsGuardReadsIt(N.neutralDefenders) ?? []).length // an unowned sea's guards out of sight (B-17cb: KD-567, R-210)
+        ? !botTheSeaShowsBeastsOnItsMap(input, N) // an unheld sea by the beasts its map shows (R-210)
         : holder === pi || botRelationRaw(G, pi, holder) === THE_STATES_TWO_REALMS_STAND_IN.allied
       : holder === pi || (holder != null && botRelationRaw(G, pi, holder) === THE_STATES_TWO_REALMS_STAND_IN.allied);
   };
