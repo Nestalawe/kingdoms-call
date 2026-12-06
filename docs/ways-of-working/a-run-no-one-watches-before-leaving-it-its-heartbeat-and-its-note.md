@@ -64,7 +64,7 @@ Each row's agent gets a brief with its row's line, its base, the row before's re
 - **Never a rule of the game, a saved field, or what a realm may know** beyond what the maintainers have answered: a
   fork the [check](scoping-a-tranche-and-deciding-a-fork-in-a-run.md#deciding-a-fork-in-a-run-instead-of-stopping)
   doesn't let the run decide is skipped and written as a question.
-- **A refused edit or command is reported word for word**, never made another way.
+- **A refused edit or command is reported word for word**, never made another way ([CLAUDE.md](../../CLAUDE.md#rules)).
 - **The report** in [the row's shape](a-row-of-a-stack-from-its-branch-to-its-report-and-the-proof-it-gives.md#the-report),
   and nothing else.
 

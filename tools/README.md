@@ -40,6 +40,7 @@ lines no game reaches, what a planted fault changes, and whether two versions wr
 for the world proof and the ratchet.
 
 **The rest.** [`saves/`](saves/README.md) makes the saved game a test loads to prove an older save still opens.
+[`a-runs-heartbeat/`](a-runs-heartbeat/README.md) says what a run no one watches needs on each heartbeat.
 
 ## Which tool uses which
 
