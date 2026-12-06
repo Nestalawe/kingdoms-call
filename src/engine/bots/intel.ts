@@ -1324,6 +1324,28 @@ function theHeroesBesideACommanderAsTheViewerKnowsThem(
 ): TheHeroesAsTheDruidCheckReadsThem {
   return asKnown === c ? theWorldsCharactersAsTheyStand(input) : [asKnown];
 }
+/** R-241 (R-043): the creed realm `j` reads as for the computer realm planning: its own realm's, from its record; a
+ *  realm it has met, as its Diplomacy card shows it; null for a realm it has never met, whose creed no report shows (it
+ *  reads as no creed: no creed's bonus, no kinship). Where no turn kept the world, the realm's record. */
+export function theCreedOfARealmAsTheComputerRealmKnowsIt(
+  input: TheInputAComputerRealmPlansFrom,
+  j: number | null | undefined,
+): string | null {
+  if (j == null) return theAlignmentARealmReadsAs(undefined);
+  if (j === input.seat) return theAlignmentARealmReadsAs(input.realm()?.alignment);
+  const view = input.view();
+  if (!view) return theAlignmentARealmReadsAs(theRealmsOf(input)[j]?.alignment);
+  const card = view.realms[j];
+  return card?.met ? theAlignmentARealmReadsAs(card.alignment) : null;
+}
+/** The creed a realm reads as in a battle the computer realm reckons: a creed no report shows reads as a realm of none
+ *  (R-241), which no creed's bonus lifts. */
+function theCreedARealmFightsWithAsTheComputerRealmKnowsIt(
+  input: TheInputAComputerRealmPlansFrom,
+  j: number | null | undefined,
+): string {
+  return theCreedOfARealmAsTheComputerRealmKnowsIt(input, j) ?? theAlignmentARealmReadsAs(undefined);
+}
 export function botEffForce(
   input: TheInputAComputerRealmPlansFrom,
   c: ACommanderAsTheEstimatesReadHim | null | undefined,
@@ -1331,7 +1353,7 @@ export function botEffForce(
   viewerPi: number | null | undefined,
 ) {
   if (!c) return botForceStrength(armies);
-  const align = theAlignmentARealmReadsAs(c.player != null ? theRealmsOf(input)[c.player]?.alignment : undefined);
+  const align = theCreedARealmFightsWithAsTheComputerRealmKnowsIt(input, c.player);
   const theRealm = theCommandersRealmAsTheViewerKnowsItsDiscoveries(input, c, viewerPi);
   const asKnown = aCommanderAsTheViewerKnowsHim(input, c, viewerPi);
   return (armies ?? c.armies ?? []).reduce((s, a) => {
@@ -1432,7 +1454,7 @@ export function botFervourMult(
     m = Math.max(
       m,
       THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY['savage-fury'].theRunner(
-        theAlignmentARealmReadsAs(theRealmsOf(input)[c.player]?.alignment),
+        theCreedARealmFightsWithAsTheComputerRealmKnowsIt(input, c.player),
         {
           isItSeizedByZeal: false,
           isItLedByTheKing: Boolean(c.isKing),
@@ -1443,7 +1465,7 @@ export function botFervourMult(
   if (defendingItsOwnProvince && theRealm != null)
     m *=
       THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY['righteous-defence'].theRunner(
-        theAlignmentARealmReadsAs(theRealmsOf(input)[theRealm]?.alignment),
+        theCreedARealmFightsWithAsTheComputerRealmKnowsIt(input, theRealm),
       ) ?? 1;
   return m;
 }
@@ -1473,7 +1495,7 @@ export function botBattleForce(
     defending && theDefendingRealm != null && opts.theOwnerOfTheProvinceItDefends === theDefendingRealm;
   armies = armies ?? c?.armies ?? [];
   if (!armies.length) return 0;
-  const align = theAlignmentARealmReadsAs(c?.player != null ? theRealmsOf(input)[c.player]?.alignment : undefined);
+  const align = theCreedARealmFightsWithAsTheComputerRealmKnowsIt(input, c?.player);
   const viewerPi = opts.viewerPi;
   const theRealm = theCommandersRealmAsTheViewerKnowsItsDiscoveries(input, c, viewerPi);
   const flank = doARealmsDiscoveriesWeightTheLinesBehindTheFront(theRealm);
@@ -1867,12 +1889,17 @@ export function botRelationRaw(
 // The weights of the seat in play, `war` (B-17s).
 export const BOT_ALLY_ALIGN_DIST = (): number =>
   THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.war.theStepsOfAlignmentWithinWhichARealmCourtsAnotherRatherThanFightsIt;
+/** The creed realm `pi` reads as for the computer realm planning (R-241): a realm of none's where no report shows it. */
 export function botAlignOf(input: TheInputAComputerRealmPlansFrom, pi: number) {
-  return theAlignmentARealmReadsAs(theRealmsOf(input)[pi]?.alignment);
+  return theCreedARealmFightsWithAsTheComputerRealmKnowsIt(input, pi);
 }
+/** Whether realm `b`'s creed sits within the steps the computer realm courts; never for a realm whose creed no report
+ *  shows it (R-241). */
 export function botAlignFriendly(input: TheInputAComputerRealmPlansFrom, b: number) {
   const a = input.seat;
-  return alignDistP(botAlignOf(input, a), botAlignOf(input, b)) <= BOT_ALLY_ALIGN_DIST();
+  const theirs = theCreedOfARealmAsTheComputerRealmKnowsIt(input, b);
+  if (theirs == null) return false;
+  return alignDistP(botAlignOf(input, a), theirs) <= BOT_ALLY_ALIGN_DIST();
 }
 /** B-17ca (R-043): whether realm `b`'s creed sits within the steps realm `a` courts, as `a`'s Diplomacy card shows it:
  *  null for a realm it never met, whose creed no card shows. Where no turn kept the world, as botAlignFriendly. */

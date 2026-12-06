@@ -19,14 +19,17 @@
 import { describe, expect, test } from 'vitest';
 import { aBotBoard } from '../lib/the-middle-of-a-bot-world-on-the-engines-modules.ts';
 import {
+  botAlignFriendly,
   botDruidShortfall,
   botEffForce,
+  botFervourMult,
   botKnownSkills,
   botRelationRaw,
   botTheRelationsAsTheRealmKnowsThem,
   botSeesChar,
   botVisibleCharsIn,
   theBotsKeepTheRelationsAsTheTurnBegan,
+  theCreedOfARealmAsTheComputerRealmKnowsIt,
   theRealmHasWordThatTheHeroFell,
 } from '../../src/engine/bots/intel.ts';
 import { theSkillsARealmHasEarnedOfAHeroAsTheWorldStands } from '../../src/engine/rules-on-plain-values/the-skills-a-realm-has-earned-of-a-hero-as-its-spies-last-told-them.ts';
@@ -329,6 +332,25 @@ describe("the bots' hero checks read the world as the last turn ended", () => {
     ).toBe(neutral);
     expect(botRelationRaw(theInputAComputerRealmPlansFrom(G, 0), 0, 3), 'a realm with no entry').toBe(neutral);
     expect(botTheRelationsAsTheRealmKnowsThem(G, 0), 'the relations it knows, for the rules it asks').toEqual({});
+  });
+
+  test("a rival realm's creed: a met one's as its card shows, one never met as no creed, no bonus and no kinship (R-241)", () => {
+    const { b, me } = stage();
+    me['_encountered'] = [2];
+    b.must(b.G.players[1], 'realm 1')['alignment'] = 'Good';
+    b.must(b.G.players[2], 'realm 2')['alignment'] = 'Good';
+    const G = b.state();
+    upgradeGameState(G);
+    keepTheWorldTheComputerRealmsPlanFrom(G, playerView);
+    // after the last turn ended, realm 2's creed as the saved game holds it changes; its card still shows Good
+    b.must(G.players[2], 'realm 2').alignment = 'Evil';
+    const input = theInputAComputerRealmPlansFrom(G, 0);
+    expect(
+      [botFervourMult(input, null, [], true, 1), botFervourMult(input, null, [], true, 2)],
+      "a Good realm's righteous defence: none for the realm never met, the met realm's as its card shows",
+    ).toEqual([1, 1.1]);
+    expect(theCreedOfARealmAsTheComputerRealmKnowsIt(input, 1), 'the realm never met: no creed').toBeNull();
+    expect(botAlignFriendly(input, 1), 'no kinship with a creed no report shows').toBe(false);
   });
 
   test('a realm it never met, before the turn keeps its relations: neutral, and no entry in the relations it knows (B-17bv)', () => {
