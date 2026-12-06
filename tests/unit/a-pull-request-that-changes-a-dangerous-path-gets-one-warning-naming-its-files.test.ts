@@ -148,6 +148,9 @@ describe('the warning comment', () => {
     const body: string = commentBody(['supabase/a.sql', '.github/x.yml']);
     expect(body.startsWith(MARKER)).toBe(true);
     expect(body).toMatch(/talk it through with a maintainer before merging/);
+    // The list holds more than the database, CI, the dependencies and the harness (the escaping helper, the database
+    // address, the vendored code), so the warning names the list, not what is on it.
+    expect(body).toMatch(/This pull request changes a path on the dangerous-paths list, so talk it through/);
     expect(body).toMatch(/`supabase\/a\.sql`/);
     expect(body).toMatch(/`\.github\/x\.yml`/);
   });
