@@ -133,8 +133,6 @@ function theWorldsProvincesAsTheyStand(input: TheInputAComputerRealmPlansFrom) {
 // Its types (plan P1-10b45): each parameter typed as wide as the body's guards, so each guard stays.
 /** A phase's order as the passes read a plan: an order, or a gap the plan holds. */
 type AnOrderAsThePassesReadIt = PhaseOrder | null | undefined;
-/** The turn's orders as the passes read and write them, by hero (G.turnOrders). */
-type TheTurnsOrdersAsThePassesHoldThem = Partial<Record<string, AnOrderAsThePassesReadIt[]>>;
 /** A unit with the turn's marks the schema lacks: a company that stays only this turn. */
 type AUnitWithItsTurnsMarks = Army & { readonly _temporary?: boolean | undefined };
 /** A lair a hero may hunt (botLairCandidates): its province, its place there, its grade and rumour's price, the hops
@@ -263,12 +261,6 @@ interface TheMasterysChoices {
   readonly holding?: boolean | undefined;
   readonly threat?: boolean | undefined;
   readonly duelSim?: ADuelForecaster | null | undefined;
-}
-/** The turn's orders, read where the code read `G.turnOrders` (the passes write them through this type). */
-function theTurnsOrders(input: TheInputAComputerRealmPlansFrom): TheTurnsOrdersAsThePassesHoldThem {
-  // the saved game, for the reads still to fix: its own (B-17cj)
-  const G = input.theSavedGameForTheReadsStillToFix;
-  return G.turnOrders;
 }
 /** The world's characters, where the code tests the list for a gap. */
 function theCharactersOf(input: TheInputAComputerRealmPlansFrom): readonly (Character | null | undefined)[] {
@@ -2143,7 +2135,7 @@ export function botSlayerSkillPri(S: string, sk: Character['skills']) {
   return theSlayerSchool.theRankOfEveryOtherSkillAmongTheSkillsASlayerIsTaught;
 }
 export function botOrderLocs(input: TheInputAComputerRealmPlansFrom, c: Character) {
-  const o = theTurnsOrders(input)[c.id] ?? [];
+  const o = input.door.theOrdersOf(c.id) ?? [];
   const out: (number | null)[] = [];
   let cur: Province | null | undefined = theWorldsProvincesAsTheyStand(input)[c.location];
   for (let p = 0; p < THE_ORDERS_A_HERO_GIVES_IN_A_SEASON; p++) {
@@ -2159,7 +2151,7 @@ export function botOrderLocs(input: TheInputAComputerRealmPlansFrom, c: Characte
   return out;
 }
 export function botTeachFree(input: TheInputAComputerRealmPlansFrom, m: Character, p: number) {
-  const k = (theTurnsOrders(input)[m.id] ?? [])[p];
+  const k = (input.door.theOrdersOf(m.id) ?? [])[p];
   if (!k) return true;
   if (k.action === THE_HERO_ORDERS.practice.key)
     return !/drill the host|drill the fleet|lead the host cleanly/.test(k.desc || '') && !botIsTeach(k);
@@ -2169,7 +2161,6 @@ export function botRunSlayerSchool(input: TheInputAComputerRealmPlansFrom, roles
   const pi = input.seat;
   const res = botTurnCacheForTheInput(input).teach ?? {}; // mentorId → {phase: skill}
   botTurnCacheForTheInput(input).teach = res;
-  const orders = theTurnsOrders(input);
   const mine = theCharactersOf(input).filter((x): x is Character => Boolean(x?.alive && x.player === pi && !x._isHeir));
   const king = mine.find((x) => x.isKing) ?? null;
   const BUSY = new Set<string>([
@@ -2200,7 +2191,7 @@ export function botRunSlayerSchool(input: TheInputAComputerRealmPlansFrom, roles
         c.maxHp * theSlayerSchool.theShareOfHitPointsASlayerWhoLeadsNoUnitsMustHoldToBeTaught,
   );
   slayers.forEach((sl) => {
-    const so = orders[sl.id] ?? [];
+    const so = input.door.theOrdersOf(sl.id) ?? [];
     if (so.some((x) => x && BUSY.has(x.action))) return; // lair work, a hire or a spell comes first
     const Ps = theWorldsProvincesAsTheyStand(input)[sl.location];
     if (!Ps) return;
@@ -2229,7 +2220,7 @@ export function botRunSlayerSchool(input: TheInputAComputerRealmPlansFrom, roles
       if (!teach.length) continue;
       if (!teach.some((S) => (Number(ms[S]) || 0) > (Number(sls[S]) || 0) && (Number(sls[S]) || 0) < 5)) continue;
       const locs = botOrderLocs(input, m);
-      const mo = orders[m.id] ?? [];
+      const mo = input.door.theOrdersOf(m.id) ?? [];
       const r = res[m.id] ?? {};
       // the king teaches in his drill phases too (a drill is not a march — Toby: teaching must not slow the conquest)
       const free = THE_PHASES_OF_A_SEASON.map(
@@ -2321,7 +2312,7 @@ export function botRunSlayerSchool(input: TheInputAComputerRealmPlansFrom, roles
         ss: Readonly<Partial<Record<string, number>>> = asItsGuardReadsIt(sl.skills) ?? {};
       if (!belowGate || !['melee', 'archery'].some((S) => (Number(ks[S]) || 0) > (Number(ss[S]) || 0))) return; // only to open the hunting gate
       const kl = botOrderLocs(input, king);
-      const ko = orders[king.id] ?? [];
+      const ko = input.door.theOrdersOf(king.id) ?? [];
       let kEnd: Province | null | undefined =
         theWorldsProvincesAsTheyStand(input)[kl[THE_ORDERS_A_HERO_GIVES_IN_A_SEASON - 1] ?? -1];
       {
@@ -2361,7 +2352,7 @@ export function botRunSlayerSchool(input: TheInputAComputerRealmPlansFrom, roles
               }
             : aPaddingOrderForTheInput(input, 'hold', { action: 'defend', target: '', extra: '', desc: 'Hold' }),
         );
-      orders[sl.id] = out;
+      input.door.writeTheOrdersOf(sl.id, out);
       const D = botTurnCacheForTheInput(input).teachDiag ?? [];
       botTurnCacheForTheInput(input).teachDiag = D;
       D.push({ pi, slayer: sl.id, mentor: king.id, king: true, phases: 0, handed: 0, follow: true });
@@ -2395,20 +2386,20 @@ export function botRunSlayerSchool(input: TheInputAComputerRealmPlansFrom, roles
             : aPaddingOrderForTheInput(input, 'hold', { action: 'defend', target: '', extra: '', desc: 'Hold' }),
       );
     }
-    orders[sl.id] = out;
+    input.door.writeTheOrdersOf(sl.id, out);
     // the teacher's phases (and any recruit handed to a helper, raised into the king's host)
     const mentor = best.m;
-    const held = orders[mentor.id];
+    const held = input.door.theOrdersOf(mentor.id);
     const mo = Array.isArray(held) ? held : [null, null, null, null, null];
-    orders[mentor.id] = mo;
+    input.door.writeTheOrdersOf(mentor.id, mo);
     const r = res[mentor.id] ?? {};
     res[mentor.id] = r;
     best.plan.forEach((x) => {
       if (x.helper) {
         const handed = mo[x.q];
-        const helpers = orders[x.helper.id];
+        const helpers = input.door.theOrdersOf(x.helper.id);
         const ho = Array.isArray(helpers) ? helpers : [null, null, null, null, null];
-        orders[x.helper.id] = ho;
+        input.door.writeTheOrdersOf(x.helper.id, ho);
         const ro = theRecruitHandedOn(handed);
         ho[x.q] = {
           ...ro,

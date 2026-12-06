@@ -4218,6 +4218,7 @@ describe('The missions on what no matrix game hands them (P1-10b45)', () => {
           fn('botOrderLocs')(
             theInputOf(
               aWorld({
+                characters: [king],
                 turnOrders: { 1: [move, { ...move, target: '9' }] },
                 world: { provinces: [aProvince(), aProvince({ id: 1, col: 1 })] },
               }),

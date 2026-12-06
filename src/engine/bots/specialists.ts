@@ -127,8 +127,6 @@ function theWorldsRealmsAsTheyStand(input: TheInputAComputerRealmPlansFrom) {
 // Its types (plan P1-10b46): each parameter typed as wide as the body's guards, so each guard stays.
 /** A phase's order as the passes read a plan: an order, or a gap the plan holds. */
 type AnOrderAsThePassesReadIt = PhaseOrder | null | undefined;
-/** The turn's orders as the passes read them, by hero (G.turnOrders). */
-type TheTurnsOrdersAsThePassesHoldThem = Partial<Record<string, AnOrderAsThePassesReadIt[]>>;
 /** The weights a march reads (the bot's temper): its margins, and what a province's tax and a rival are worth. */
 type TheWeightsAMarchReads = Parameters<typeof botMarginFor>[2] & {
   readonly taxScoreWeight: number;
@@ -138,12 +136,6 @@ type TheWeightsAMarchReads = Parameters<typeof botMarginFor>[2] & {
 type TheSkillsByName = Character['skills'] & Readonly<Partial<Record<string, number>>>;
 /** A hero whose skills the code reads as if they may be missing. */
 type AHeroOfSkills = { readonly skills?: Character['skills'] | null | undefined } | null | undefined;
-/** The turn's orders, where the code tests a hero's plan for a gap. */
-function theTurnsOrders(input: TheInputAComputerRealmPlansFrom): TheTurnsOrdersAsThePassesHoldThem {
-  // the saved game, for the reads still to fix: its own (B-17ci)
-  const G = input.theSavedGameForTheReadsStillToFix;
-  return G.turnOrders;
-}
 /** The world's characters, where the code tests the list for a gap. */
 function theCharactersOf(input: TheInputAComputerRealmPlansFrom): readonly (Character | null | undefined)[] {
   // the saved game, for the reads still to fix: its own (B-17ci)
@@ -495,7 +487,7 @@ export function botTrainOrders(
       if (!(m && m.alive && m.player === pi && m.id !== c.id && !m._isHeir)) continue;
       const ml = Number(theSkillsOf(m)[skill]) || 0;
       if (ml <= lvl) continue;
-      const mo = theTurnsOrders(input)[m.id];
+      const mo = input.door.theOrdersOf(m.id);
       if (
         Array.isArray(mo) &&
         mo.some((x) => x && (x.action === THE_HERO_ORDERS.move.key || x.action === THE_HERO_ORDERS.encounter.key))
@@ -558,7 +550,7 @@ export function botScholarOrders(
     // Sept 2026 (Toby): the scholar studies WITH THE KING (every king starts at Sage 1) — if the king's plan this
     // year keeps him in one province within a few hops, the scholar goes there; otherwise the capital.
     const king = theCharactersOf(input).find((k) => k && k.alive && k.isKing && k.player === pi);
-    const ko = king && theTurnsOrders(input)[king.id];
+    const ko = king && input.door.theOrdersOf(king.id);
     if (
       king &&
       king.location !== c.location &&

@@ -28,8 +28,9 @@ type APhaseOfAPlan = PhaseOrder | null | undefined;
 
 /** The door for one realm's orders: its own living heroes' phases, by hero id; every other hero refused. */
 export interface TheDoorForARealmsOrders {
-  /** Hero `heroId`'s planned phases, if he is the realm's own living hero and has a plan; else undefined. */
-  readonly theOrdersOf: (heroId: number) => readonly APhaseOfAPlan[] | undefined;
+  /** Hero `heroId`'s planned phases, if he is the realm's own living hero and has a plan; else undefined. The plan
+   *  itself, which the passes may change phase by phase. */
+  readonly theOrdersOf: (heroId: number) => APhaseOfAPlan[] | undefined;
   /** Writes hero `heroId`'s phases; false, and nothing written, for a hero not the realm's own living hero. */
   readonly writeTheOrdersOf: (heroId: number, phases: APhaseOfAPlan[]) => boolean;
 }
@@ -57,7 +58,7 @@ export interface TheInputAComputerRealmPlansFrom {
  *  research choice, for a computer realm's pick (R-240), make one (B-17ck makes that a check). */
 export function theInputAComputerRealmPlansFrom(G: GameState, seat: number): TheInputAComputerRealmPlansFrom {
   const isItsOwnLivingHero = (heroId: number) =>
-    G.characters.some((c) => c.id === heroId && c.alive && c.player === seat);
+    (asItsGuardReadsIt(G.characters) ?? []).some((c) => c.id === heroId && c.alive && c.player === seat);
   /** The turn's orders as they stand when asked, by hero. */
   const theTurnsOrders = (): Partial<Record<string, APhaseOfAPlan[]>> => G.turnOrders;
   return {

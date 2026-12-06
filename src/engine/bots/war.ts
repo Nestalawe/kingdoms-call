@@ -36,7 +36,6 @@ import {
   theNewsHolder,
 } from '../world/the-news-the-world-keeps-of-each-battle-between-two-realms.ts';
 import type { ABattlesNews } from '../world/the-news-the-world-keeps-of-each-battle-between-two-realms.ts';
-import type { PhaseOrder } from '../../schemas/orders-a-realm-submits.ts';
 import type { Army, BotIntelHero, Character, GameState, Province } from '../../schemas/saved-game-state.ts';
 import type { TheInputAComputerRealmPlansFrom } from './the-input-a-computer-realm-plans-from-its-view-its-realm-its-heroes-and-its-door.ts';
 import { botRelationRawForTheInput, whetherTheProvinceIsItsOwnAsItsViewShows } from './intel.ts';
@@ -85,14 +84,6 @@ function theSightingsIn(
 }
 /** A host's units, where the code tests the list for a gap or none. */
 type TheUnitsAsTheNavalChecksReadThem = readonly (Army | null | undefined)[] | null | undefined;
-/** The turn's orders, read where the code read `G.turnOrders` (the assaults write them through this type). */
-function theTurnsOrders(
-  input: TheInputAComputerRealmPlansFrom,
-): Partial<Record<string, readonly (PhaseOrder | null | undefined)[]>> {
-  // the saved game, for the reads still to fix: its own (B-17ch)
-  const G = input.theSavedGameForTheReadsStillToFix;
-  return G.turnOrders;
-}
 /** The province an assault's target names, which the code has just found next to a hero: for none, the TypeError its
  *  read would throw. */
 function theTargetedProvince(input: TheInputAComputerRealmPlansFrom, id: number): Province {
@@ -610,11 +601,9 @@ export function botPlanAssaults(
     const combined = free.reduce((s, { c }) => s + botBattleForce(input, c, null, X.terrain, undefined), 0);
     if (combined < def * ASSAULT_MARGIN) return; // not worth throwing armies at
     free.forEach(({ c }) => {
-      theTurnsOrders(input)[c.id] = botFillOrders(
-        input,
-        c,
-        [],
-        [{ action: 'move', target: String(X.id), extra: '', desc: 'Assault' }],
+      input.door.writeTheOrdersOf(
+        c.id,
+        botFillOrders(input, c, [], [{ action: 'move', target: String(X.id), extra: '', desc: 'Assault' }]),
       ); // numeric id → engine can unify
       assigned.add(c.id);
     });
