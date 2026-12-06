@@ -8,7 +8,7 @@ Measures the tests themselves. It makes small faults in `src/` on purpose, one a
 
 ## What it uses, and what uses it
 
-- It uses: no other tool.
+- It uses: [`starting-a-program/`](../starting-a-program/README.md), to start npm and to stop a stage with all it started on any computer.
 - Used by: [`proof/`](../proof/README.md) (its planted faults).
 
 ## How to use it
