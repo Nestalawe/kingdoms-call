@@ -869,8 +869,8 @@ describe('the test run', () => {
   });
 
   // P1-01d: the test files run at once are the choice of tests/lib/the-test-files-at-once.mts for this computer (two
-  // fewer than the cores, from 2 up to 8, 4 at most on Windows; its counts: tests/unit/npm-test-runs-two-fewer-files-
-  // than-the-cores-at-once-and-four-at-most-on-windows.test.ts). KC_JOBS sets the count (KC_JOBS=1: one file, and one
+  // fewer than the cores, from 2 up to 8, 3 at most on Windows; its counts: tests/unit/npm-test-runs-two-fewer-files-
+  // than-the-cores-at-once-and-three-at-most-on-windows.test.ts). KC_JOBS sets the count (KC_JOBS=1: one file, and one
   // script within it, at a time).
   test('its files run as many at once as the choice gives for this computer, and KC_JOBS sets how many', () => {
     const cores = os.availableParallelism();
