@@ -36,13 +36,15 @@
 //
 // Exit 0 once every patch is scored, whatever the score; exit 1 when it stops before scoring.
 // Its test: tests/unit/the-mutant-scorer-tells-caught-survived-and-broken-apart.test.ts, on a made-up repository.
-import { spawn, spawnSync, type ChildProcess } from 'node:child_process';
+import { spawnSync, type ChildProcess } from 'node:child_process';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
 import { z } from 'zod';
+import { npm } from '../starting-a-program/starting-a-program-on-any-computer.ts';
+import { startStoppable, stopWithAllItStarted } from '../starting-a-program/stopping-a-program-and-all-it-started.ts';
 
 export type StageName = 'build' | 'compiler' | 'lint' | 'tests' | 'balance';
 /** The stages in the order they run. The build first: red there means the patch is broken. */
@@ -241,19 +243,10 @@ export function failedTestsIn(reportText: string, root: string): string[] {
 let running: ChildProcess | undefined;
 let currentWorktree: { root: string; dir: string } | undefined;
 
-/** Stops a process and everything it started (it leads its own process group), even once the process itself has
- *  ended: what it started may still run. */
-function stopGroup(child: ChildProcess, signal: NodeJS.Signals): void {
-  if (child.pid === undefined) return;
-  try {
-    process.kill(-child.pid, signal);
-  } catch {
-    // Already gone.
-  }
-}
-
 /** Runs a stage's commands one after another in `cwd`, their output into `logFile`. Red when any exits non-zero;
- *  "timed out" when they run past `limitMs` together, and then the running command's whole process group is stopped. */
+ *  "timed out" when they run past `limitMs` together, and then the running command and all it started are stopped
+ *  (tools/starting-a-program/stopping-a-program-and-all-it-started.ts, on any computer). npm is started as
+ *  tools/starting-a-program/ starts it, which Windows can run too. */
 export async function runStage(
   commands: readonly (readonly string[])[],
   o: { cwd: string; env: NodeJS.ProcessEnv; logFile: string; limitMs: number },
@@ -268,15 +261,16 @@ export async function runStage(
     const left = o.limitMs - (performance.now() - started);
     const fd = fs.openSync(o.logFile, 'a');
     const result = await new Promise<'exited 0' | 'exited non-zero' | 'timed out'>((resolve) => {
-      const child = spawn(program, args, { cwd: o.cwd, env: o.env, detached: true, stdio: ['ignore', fd, fd] });
+      const command = program === 'npm' ? npm(args) : { file: program, args };
+      const child = startStoppable(command, { cwd: o.cwd, env: o.env, stdio: ['ignore', fd, fd] });
       running = child;
       let timedOut = false;
       const timer = setTimeout(
         () => {
           timedOut = true;
-          stopGroup(child, 'SIGTERM');
+          stopWithAllItStarted(child, 'SIGTERM');
           setTimeout(() => {
-            stopGroup(child, 'SIGKILL');
+            stopWithAllItStarted(child, 'SIGKILL');
           }, 5_000).unref();
         },
         Math.max(0, left),
@@ -284,7 +278,7 @@ export async function runStage(
       const done = (code: number | null) => {
         clearTimeout(timer);
         // What the command started and left behind dies with it.
-        stopGroup(child, 'SIGKILL');
+        stopWithAllItStarted(child, 'SIGKILL');
         running = undefined;
         resolve(timedOut ? 'timed out' : code === 0 ? 'exited 0' : 'exited non-zero');
       };
@@ -313,7 +307,8 @@ function git(cwd: string, args: string[]): { ok: boolean; out: string; err: stri
 function removeLeftWorktrees(root: string, log: (line: string) => void): void {
   const list = git(root, ['worktree', 'list', '--porcelain']).out;
   for (const m of list.matchAll(/^worktree (.+)$/gm)) {
-    const dir = m[1] ?? '';
+    // git writes C:/… on Windows; path.resolve gives the system's own form, as every other path here is.
+    const dir = path.resolve(m[1] ?? '');
     if (path.basename(dir).startsWith(WORKTREE_PREFIX)) {
       log(`Removing a worktree a killed run left: ${dir}`);
       removeWorktree(root, dir);
@@ -345,7 +340,7 @@ export function copyNodeModules(from: string, to: string): void {
 }
 
 function makeWorktree(root: string, commit: string, tmp: string): string {
-  const dir = fs.realpathSync(fs.mkdtempSync(path.join(tmp, WORKTREE_PREFIX)));
+  const dir = fs.realpathSync.native(fs.mkdtempSync(path.join(tmp, WORKTREE_PREFIX)));
   currentWorktree = { root, dir };
   const added = git(root, ['worktree', 'add', '--detach', dir, commit]);
   if (!added.ok) throw new Error(`git worktree add failed: ${added.err.trim()}`);
@@ -355,7 +350,7 @@ function makeWorktree(root: string, commit: string, tmp: string): string {
 
 /** Ctrl-C (or a kill) while a stage runs: the stage and its worktree go too. */
 export function stopNow(): void {
-  if (running) stopGroup(running, 'SIGKILL');
+  if (running) stopWithAllItStarted(running, 'SIGKILL');
   if (currentWorktree) removeWorktree(currentWorktree.root, currentWorktree.dir);
   currentWorktree = undefined;
 }
@@ -487,7 +482,7 @@ async function score(argv: readonly string[], o: ScorerOptions): Promise<number>
 
   const top = git(o.cwd, ['rev-parse', '--show-toplevel']);
   if (!top.ok) throw new Stop(`${o.cwd} is not in a git repository.`);
-  const root = fs.realpathSync(top.out.trim());
+  const root = fs.realpathSync.native(top.out.trim());
   const dirty = git(root, ['status', '--porcelain', '--untracked-files=no']).out.trim();
   if (dirty)
     throw new Stop(
@@ -497,7 +492,7 @@ async function score(argv: readonly string[], o: ScorerOptions): Promise<number>
 
   const given = path.resolve(o.cwd, positionals[0] ?? '');
   if (!fs.existsSync(given) || !fs.statSync(given).isDirectory()) throw new Stop(`no folder ${given}.`);
-  const folder = fs.realpathSync(given);
+  const folder = fs.realpathSync.native(given);
   const inside = path.relative(root, folder);
   if (!inside.startsWith('..') && !path.isAbsolute(inside)) {
     if (inside === '' || !git(root, ['check-ignore', '-q', '--', inside]).ok)

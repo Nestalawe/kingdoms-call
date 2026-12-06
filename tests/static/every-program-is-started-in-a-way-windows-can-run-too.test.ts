@@ -6,8 +6,9 @@
 // Level 0 (static): it reads the TypeScript of tests/, tools/, .github/scripts/ and the configs at the root as text,
 // and runs nothing.
 // - No file starts npm by name through execFileSync, execFile, spawnSync or spawn.
-// - No file builds a path into node_modules/.bin (a program there is started through packageProgram instead), but the
-//   one tool written for macOS and Linux only that starts a made-up vitest there (its test is skipped on Windows).
+// - No file builds a path into node_modules/.bin (a program there is started through packageProgram instead).
+// - No file stops a process group (`process.kill(-pid)`, which Windows doesn't have) but
+//   tools/starting-a-program/stopping-a-program-and-all-it-started.ts, which does so on macOS and Linux only.
 // - What it looks for is found when planted.
 // Red on main before this test: tests/setup/global.ts, tools/checking-the-code/check.ts, tools/the-ratchet/ratchet.ts
 // and others started npm or a program in node_modules/.bin directly.
@@ -22,9 +23,10 @@ const THIS_FILE = 'tests/static/every-program-is-started-in-a-way-windows-can-ru
 const NPM_BY_NAME = /\b(?:execFileSync|execFile|spawnSync|spawn)\(\s*['"`]npm['"`]/;
 // A path built into node_modules/.bin.
 const INTO_DOT_BIN = /['"`]node_modules['"`]\s*,\s*['"`]\.bin['"`]/;
-// macOS and Linux only: the planted-faults runner starts a made-up vitest from node_modules/.bin and stops it by its
-// process group (tests/unit/many-planted-faults-run-several-at-a-time-each-on-its-tests.test.ts skips it on Windows).
-const MACOS_AND_LINUX_ONLY = ['tools/proof/many-planted-faults-on-their-tests.ts'];
+// A process group stopped: a negative process id.
+const A_PROCESS_GROUP = /\bprocess\.kill\(\s*-/;
+// The one file that stops a process group, on macOS and Linux only (Windows: taskkill).
+const STOPS_A_GROUP = 'tools/starting-a-program/stopping-a-program-and-all-it-started.ts';
 
 /** The TypeScript files the checks and the tests run, as paths from the root with /. */
 function theFiles(): string[] {
@@ -38,17 +40,21 @@ function theFiles(): string[] {
     .sort();
 }
 
-/** "<file>: <the line>" for each line of `text` that starts npm by name or builds a path into node_modules/.bin. */
+/** "<file>: <the line>" for each line of `text` that starts npm by name, builds a path into node_modules/.bin, or (but
+ *  in STOPS_A_GROUP) stops a process group. */
 function theLinesWindowsCantRun(file: string, text: string): string[] {
   return text
     .split('\n')
     .filter((line) => !/^\s*(?:\/\/|\/?\*)/.test(line)) // comments only name them
-    .filter((line) => NPM_BY_NAME.test(line) || (INTO_DOT_BIN.test(line) && !MACOS_AND_LINUX_ONLY.includes(file)))
+    .filter(
+      (line) =>
+        NPM_BY_NAME.test(line) || INTO_DOT_BIN.test(line) || (A_PROCESS_GROUP.test(line) && file !== STOPS_A_GROUP),
+    )
     .map((line) => `${file}: ${line.trim()}`);
 }
 
 describe('every program is started in a way Windows can run too', () => {
-  test('no file starts npm by name, or a program in node_modules/.bin by its path', () => {
+  test('no file starts npm by name or a program in node_modules/.bin by its path, or stops a process group itself', () => {
     const files = theFiles();
     expect(files).toContain('tests/setup/global.ts');
     expect(files).toContain('tools/checking-the-code/check.ts');
@@ -67,9 +73,10 @@ describe('every program is started in a way Windows can run too', () => {
     expect(theLinesWindowsCantRun('a.ts', "const build = npm(['run', '--silent', 'build']);")).toEqual([]);
     expect(theLinesWindowsCantRun('a.ts', "packageProgram(ROOT, 'knip', 'knip', ['--no-progress'])")).toEqual([]);
     expect(theLinesWindowsCantRun('a.ts', "execFileSync('git', ['status'])")).toEqual([]);
-    // the one tool written for macOS and Linux only
-    expect(
-      theLinesWindowsCantRun(MACOS_AND_LINUX_ONLY[0] ?? '', "path.join(copy, 'node_modules', '.bin', 'vitest')"),
-    ).toEqual([]);
+    expect(theLinesWindowsCantRun('a.ts', "path.join(copy, 'node_modules', '.bin', 'vitest')")).toHaveLength(1);
+    expect(theLinesWindowsCantRun('a.ts', 'process.kill(-child.pid, signal);')).toHaveLength(1);
+    // the one file that stops a process group, and a stop of one process, which Windows can do
+    expect(theLinesWindowsCantRun(STOPS_A_GROUP, 'process.kill(-pid, signal);')).toEqual([]);
+    expect(theLinesWindowsCantRun('a.ts', "process.kill(pid, 'SIGKILL');")).toEqual([]);
   });
 });

@@ -19,6 +19,7 @@
 // Everything except main() is pure and unit-tested in
 // tests/unit/the-migration-pipeline-applies-only-what-was-shown-and-rebuilds-only-staging.test.ts. main() runs git,
 // the GitHub API (read-only) and the Supabase CLI (SUPABASE_CLI, default "supabase"), whose JSON output it reads.
+// SUPABASE_CLI may name a Node script (.js, .cjs or .mjs), which this Node runs: the tests' stand-in CLI, on any computer.
 //
 // Plain Node runs it, with nothing installed (the workflows run no `npm ci`): erasable TypeScript only, and only
 // node: imports and staging.ts. The answers of GitHub's API and of the Supabase CLI are read through the guards below.
@@ -523,19 +524,30 @@ async function plan() {
   console.log(migrations.length ? `Migrations to apply: ${added.join(', ')}` : 'No database changes.');
 }
 
+/** The program to start for the Supabase CLI `bin` with `args`: `bin` itself, or this Node running it when it is a
+ *  Node script (.js, .cjs or .mjs). A script with a #! line runs on macOS and Linux only; Windows starts a program,
+ *  not a script, so the tests' stand-in CLI is a Node script that this Node runs. */
+export function theCliProgram(bin: string, args: readonly string[]): { file: string; args: string[] } {
+  return /\.[cm]?js$/.test(bin) ? { file: process.execPath, args: [bin, ...args] } : { file: bin, args: [...args] };
+}
+
 // The connection string is an argument, so a failure is reported by the subcommand's name only: never the
 // command line, which would print the database password. Most subcommands answer in JSON; `db query` on a
 // file that's one DO block (the staging seed) answers only with the command tag, `DO`: pass {json:false}.
 function cli(args: readonly string[], { json = true }: { json?: boolean } = {}): unknown {
-  const bin = orWhenEmpty(process.env['SUPABASE_CLI'], 'supabase');
-  const r = spawnSync(
-    bin,
-    [...args, '--db-url', process.env['DB_URL'] ?? '', '--agent', 'no', '--output-format', 'json'],
-    {
-      encoding: 'utf8',
-      stdio: ['ignore', 'pipe', 'inherit'],
-    },
-  );
+  const program = theCliProgram(orWhenEmpty(process.env['SUPABASE_CLI'], 'supabase'), [
+    ...args,
+    '--db-url',
+    process.env['DB_URL'] ?? '',
+    '--agent',
+    'no',
+    '--output-format',
+    'json',
+  ]);
+  const r = spawnSync(program.file, program.args, {
+    encoding: 'utf8',
+    stdio: ['ignore', 'pipe', 'inherit'],
+  });
   if (r.error || r.status !== 0)
     throw new Error(
       `supabase ${args.slice(0, 2).join(' ')} failed (exit ${String(r.status)}): ${scrub(cliError(r.stdout), process.env['DB_URL'])}`,
