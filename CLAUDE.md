@@ -42,8 +42,9 @@ the questions, the goal and the backlog: the table below.
 
 - **One home a fact:** the table above names it. Elsewhere, link to it; never restate it.
 - **The PR that changes a fact updates its home** (and any doc it makes wrong): a step's PR its backlog row (a
-  finished step leaves for the finished list); a fix's PR deletes its backlog row (a new defect gets a `KD-` row in "Not yet assessed"); a maintainer's answer becomes a
-  ruling and leaves the questions file, in one PR.
+  finished step leaves for the finished list); a fix's PR deletes its backlog row (a new defect gets a `KD-` row,
+  [a row's id](docs/ARCHITECTURE.md#the-glossary), in "Not yet assessed"); a maintainer's answer becomes a ruling and
+  leaves the questions file, in one PR.
 - **Present tense only:** a doc says what is true now (`docs/explorations/` excepted); history lives in git and the PRs.
 
 Static tests check each file's budget (`tests/the-docs-budgets.json`: change one only with a reason in the PR, never to
@@ -110,8 +111,9 @@ by hand, but in [break-glass](supabase/README.md#break-glass-the-one-exception).
 - **A change to the saved game's shape changes its schema too** (`src/schemas/saved-game-state.ts`); one an older save
   can't meet also bumps its version ([how](docs/traps.md#a-change-to-the-saves-shape-needs-its-version)).
 - **Dice come from `kcRng()`** and the engine's time from `kcClock()`: no `Math.random` or `Date` in the engine ([traps.md](docs/traps.md#dice-come-from-kcrng)).
-- **An engine change carries its balance report** (CI's comment). Unless it says "no change", the PR's top half has
-  "What changes in play", predicted before the matrix runs (how: the PR template).
+- **An engine change carries its balance report** (CI's comment; it, the matrix and the ratchet: [the
+  glossary](docs/ARCHITECTURE.md#the-glossary)). Unless it says "no change", the PR's top half has "What changes in
+  play", predicted before the matrix runs (how: the PR template).
 - Don't silence errors, lint or types to get green, and don't raise a count in `tests/ratchet.json` or add to a list
   it counts (a finding you fix leaves its list in the same PR: [the import
   rules'](docs/architecture/the-layers-of-src-and-the-module-map-generated-from-its-imports.md#the-known-findings),
@@ -151,8 +153,8 @@ to paste SQL. **Database and site changes go in separate PRs**, each working wit
 Some changes get a maintainer's eye before they merge (decision D-07); nothing on GitHub enforces it.
 - **Paths:** a PR that changes a path in `.github/dangerous-paths` gets a warning comment that never blocks the merge.
 - **Also:** a change to who can see or change data, a step with ✓ in
-  [the backlog](docs/backlog/README.md#how-to-read-a-row)'s Maintainer column, or any step of a unit (e.g. the cutover). Say
-  so in the PR description's first line. If unsure, say so.
+  [the backlog](docs/backlog/README.md#how-to-read-a-row)'s Maintainer column, or any step of a
+  [unit](docs/ARCHITECTURE.md#the-glossary) (Unit C). Say so in the PR description's first line. If unsure, say so.
 
 ## Opening the PR for review
 

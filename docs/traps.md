@@ -305,7 +305,7 @@ fails on any read of another account's realm (the fake notes each one);
 ## Another game reads as nothing
 
 An account reads a running or finished game, and its turn logs, only if it runs the game or holds a realm in it (the
-Overlord reads every game); a game in setup, if it's public or invites the account. An access rule whose subquery
+[Overlord](ARCHITECTURE.md#the-glossary), the account above all others, reads every game); a game in setup, if it's public or invites the account. An access rule whose subquery
 reads `games` runs under the caller's own read rules: ask a `security definer` function instead, as the Hall of Fame
 record rules ask `game_exists`. Checks: `tests/db/the-players-games-realms-and-logs-answer-each-role.test.ts` (the
 games and the turns' logs, as each role).
