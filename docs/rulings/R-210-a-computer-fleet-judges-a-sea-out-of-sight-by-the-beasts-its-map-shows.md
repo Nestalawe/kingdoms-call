@@ -13,4 +13,4 @@ read nothing a player in their seat couldn't read off the same map. Example: a m
 last saw the Gull Narrows three turns ago as open water; its fleet still sails through. The Brine Deep beside it
 shows sea serpents on its map, so the fleet goes round it.
 
-**Note:** Built by #1034: the bots read the sea's race as the realm's map shows it, the badge the player's map draws. Where no turn kept the world for the bots, they read the guards as they stand.
+**Note:** Built by #1034: the bots read the sea's race as the realm's map shows it, the badge the player's map draws. Where no turn kept the world for the bots (only in tests that stage a world themselves: every real turn keeps it), they read the guards as they stand.
