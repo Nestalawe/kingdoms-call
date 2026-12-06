@@ -69,6 +69,7 @@ Each with why no value changes:
 
 - **A draft**, titled as the row's line says, using the template, every section. Its first line, unless its base is
   `main`: "**Stacked on #N** (`<base>`): merge #N first. `merges-into-main` stays red until #N merges."
+  ([a stacked pull request merges into its base branch, not `main`](../traps.md#a-stacked-pull-request-merges-into-its-base-branch-not-main))
 - **A `refactor-only` row's top half is one line:** "code reorganised; the game is exactly the same".
 - **The lower half is a record, not a read:** each section a line or a short list of facts (what changed by hand and
   what was generated; the proof, its tier and its figures; each test moved, retired or added, with its level and

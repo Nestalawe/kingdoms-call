@@ -327,8 +327,6 @@ A site pull request stacked on its database pull request ([staging.md](../stagin
 targets the database change's branch. GitHub moves it onto `main` only when that branch is **deleted**
 after its merge. If the branch stays, merging the stacked pull request puts it on the leftover branch: GitHub
 says "Merged", nothing deploys (P0-20's site half and P0-21 did this, and were opened again as #56 and #57).
-The `merges-into-main` check (`.github/workflows/merges-into-main.yml`) is red on any pull request whose base
-isn't `main`; don't merge one while it's red. When you open a stacked pull request, say in its first line
-which pull request must be merged first. Once its base moves to `main`, GitHub may still test the stale merge with
-the old base (a label added or removed reuses it): merge `main` into the branch, and check that CI's "Merge … into
-<`main`'s commit>" line names `main`'s head, before saying it is green.
+Once its base moves to `main`, GitHub may still test the stale merge with the old base (a label added or removed
+reuses it), so CI's "Merge … into <`main`'s commit>" line can name an older commit than `main`'s head. What to do,
+and what checks it: [the trap of the same title](../traps.md#a-stacked-pull-request-merges-into-its-base-branch-not-main).
