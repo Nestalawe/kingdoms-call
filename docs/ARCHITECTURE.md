@@ -29,7 +29,7 @@ writes each realm's report. Players only submit orders and read what they're giv
 
 ## The code's guardrails
 
-These are CLAUDE.md's rules for the code: (1) `src/engine/` and `src/views/` import no
+Every change to the code keeps these rules, and this is their one home (CLAUDE.md links it): (1) `src/engine/` and `src/views/` import no
 Supabase client, `window` or UI code, so each function there runs on plain data (the imports: `npm run lint:arch`; the
 page's names: lint); (2) no `Math.random` or `Date` there (lint: `Math.random` nowhere but `rng.ts`); (3) every line enters the GM's log through `emit`, with its
 audience ([traps.md](traps.md#a-line-goes-through-emit)), and the engine emits events, never prose, which `src/views/` writes after [perception](#the-glossary) (`emit` throws on words, and lint refuses them); (4) a content effect lives in the rule registry, not in an `if` on its name inside a resolver; (5) an
