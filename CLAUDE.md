@@ -1,8 +1,8 @@
 # Kingdoms Call: guide for agents
 
 Kingdoms Call is a turn-based strategy game played in the browser, live at
-<https://nestalawe.github.io/kingdoms-call/> with real players in running games. Two maintainers decide, review and
-merge ([who](docs/ways-of-working/who-does-what-the-roles-the-review-by-kind-and-the-owners-keys.md#the-roles)); the
+<https://nestalawe.github.io/kingdoms-call/> with real players in running games. Two maintainers run it
+([the roles](docs/ways-of-working/who-does-what-the-roles-the-review-by-kind-and-the-owners-keys.md#the-roles)); the
 owner designs the game and is its GM, and isn't an engineer. Most code is written by Claude.
 
 This repo is **public**. Everything you commit, and every PR title, description and comment, is

@@ -1,7 +1,9 @@
 # Explaining a pull request: its intent and its impact
 
-A maintainer reviewing a refactor reads its Staging section and nothing else of its text; for more, they ask a fresh session
-to explain it. The explanation reads the change itself, not the description, and says what it means. **The session is
+A pull request's lower half is a short record, not a read. A maintainer who wants to know what a change is for and
+what it does asks a fresh session to explain it (one maintainer reviews this way, reading only the Staging section:
+[the roles](who-does-what-the-roles-the-review-by-kind-and-the-owners-keys.md#the-roles)). The explanation reads the
+change itself, not the description, and says what it means. **The session is
 read only:** it doesn't edit, commit, push, comment, label or message anyone.
 
 Start it with the pull request's number (or several, or "the open stack"): "Explain pull request #N to me, for its

@@ -14,7 +14,7 @@ environment reviewers and Actions minutes, with no other vendor and no extra cos
 | **Private dispatches** | The bodies of private messages between realms | Supabase | **Yes: the most sensitive** | Private talk between people: read only by the realms in it and the site's Overlord, not the GM ([R-073](../rulings/R-073-private-dispatches.md)) |
 | **A running game's hidden state** | The state, orders and reports of a game in play | Supabase | **Yes, while the game runs** | Leaking it breaks the game |
 | **What players wrote** | King and realm names; the text of a pasted battle report | Supabase | **Keep out of git** | Chosen by real people; it ties a person to a game |
-| **Weaknesses not yet fixed** | How one works | Outside this repository | **Yes, until fixed** | Otherwise a public how-to |
+| **Weaknesses not yet fixed** | How one works | A private security advisory on the owner's repository (GitHub's Security tab), never in git | **Yes, until fixed** | Otherwise a public how-to |
 | The structure and the access rules | `supabase/schemas/`, `supabase/migrations/`, the pgTAP tests | Git | **No: published** | Security must not rest on hidden rules; public rules get reviewed |
 | A leak of game state between realms | A computer realm planning from, or a turn report showing, what the realm can't see | Git, as a `KD-` row | No: written up plainly, as any defect is | It is how the game works, not anyone's personal data. The state of a game in play stays private (above) |
 | The engine, the content, the docs, the tests | `src/`, `tests/`, `docs/` | Git | No | The engine is downloaded by every player's browser anyway |
@@ -37,8 +37,9 @@ environment reviewers and Actions minutes, with no other vendor and no extra cos
 5. **A bug report:** the text a maintainer pastes stays in the Claude Code session. The test and the pull request use made-up
    names.
 6. **Staging** holds made-up games and test accounts only ([staging](../staging.md)).
-7. **A weakness:** kept outside this repository until it is fixed; its fix has a neutral title and description, and an
-   agent who finds one tells the person running the session, for a maintainer.
+7. **A weakness:** kept out of git until it is fixed, as a private security advisory on the owner's repository
+   (GitHub's Security tab), which only the maintainers see. Its fix has a neutral title and
+   description, and an agent who finds one tells the person running the session, for a maintainer.
 8. **Backups** are Supabase's own daily backups ([D-03](../decisions/README.md#the-sites-decisions-d-01-to-d-13)). A dump
    made by hand stays on the owner's computer: never in git, never in a CI artifact (`.gitignore` ignores `*.dump` and
    `*.sql.gz`).

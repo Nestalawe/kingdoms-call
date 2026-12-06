@@ -7,8 +7,8 @@ This table is the one place the docs name the people. Everywhere else they say "
 
 | Role | Who | In one line |
 |---|---|---|
-| **A maintainer, and the owner** | Toby (GitHub `Nestalawe`) | Designs the game, is its GM and sends most batches; owns the GitHub repository, the Supabase account and every setting; approves every production database change |
-| **A maintainer** | Theo (GitHub `crumblingworld`) | Reviews security, database, CI and deploy changes; runs the backlog's steps with agents |
+| **A maintainer, and the owner** | Toby (GitHub `Nestalawe`) | Designs the game, is its GM and sends most batches; runs the backlog's steps with agents and merges the pull requests; owns the GitHub repository, the Supabase account and every setting; approves every production database change |
+| **A maintainer** | Theo (GitHub `crumblingworld`) | Reviews the security, database and dangerous-path pull requests before they merge. His own way, not the rule: he reads a pull request's Staging section only, and asks for [an explanation](explaining-a-pull-request-its-intent-and-its-impact.md) for the rest |
 | **Agents** | Claude Code sessions, in a maintainer's account | Do the engineering: code, tests, docs, pull requests |
 | **CI** | GitHub Actions | Runs every check, deploys staging and the live site, applies a migration once the owner approves it |
 
@@ -16,8 +16,8 @@ The repository is on the owner's personal GitHub account. Collaborators can push
 owner can change its settings: GitHub gives no admin rights to collaborators on a personal account's repository, and
 moving it to an organisation would change the live site's address.
 
-**The maintainers share the work.** Either decides, answers, reviews and merges, and either can do any step or start
-an agent on it, except the owner's keys (below). Both streams use the same CI, the same staging site (the `staging`
+**The maintainers share the work.** Either decides, answers and reviews, and either can do any step or start an agent
+on it, except the owner's keys (below); the owner merges. Both streams use the same CI, the same staging site (the `staging`
 label says whose pull request is on it) and the same rules in [CLAUDE.md](../../CLAUDE.md).
 
 | Stream | Started by | Pull request title | Branch | Commits |
@@ -29,7 +29,8 @@ A draft pull request whose title starts with a row's id (`[B-`, `[KD-`) is a ste
 
 ## Who merges
 
-**A maintainer merges; agents never** ([the decisions](../decisions/README.md#the-decisions-on-how-the-work-runs)).
+**Agents never merge** ([the decisions](../decisions/README.md#the-decisions-on-how-the-work-runs)): the owner merges,
+once the reviews below are done.
 An agent opens the pull request as a draft, says what it needs, and stops. A stack merges as one group, from its top
 ([a tranche](../architecture/making-a-change-the-six-kinds-and-the-plans-format.md#building-a-tranche-as-a-stack)).
 If something is wrong after a release, **Revert** on the pull request puts the previous version back; an agent prepares
@@ -43,9 +44,9 @@ kind. Then:
 | Kind | Who looks | What they read |
 |---|---|---|
 | **A batch, or a fix players notice** | A maintainer | The top half in game terms, the playtester notes, the balance report; staging when the pull request says it is needed |
-| **A refactor, or a row of a stack** | A maintainer | The Staging section, CI on the head commit, the open code-scanning alerts. The lower half is a short record; for intent and impact they ask for [an explanation](explaining-a-pull-request-its-intent-and-its-impact.md) |
-| **Maintainer ✓: security, the database, CI and deploy, the harness, who can see or change data** | The maintainers, before the merge ([dangerous paths](../../CLAUDE.md#dangerous-paths-talk-it-through-with-a-maintainer)) | The whole change |
-| **A database change** | A maintainer reviews it; the owner approves it going live | The migration and its rollback; it is tried on staging first ([how a migration goes live](../../supabase/README.md#how-a-migration-goes-live)) |
+| **A refactor, or a row of a stack** | A maintainer | The top half and the Staging section, CI on the head commit, the open code-scanning alerts. The lower half is a short record; for intent and impact, [an explanation](explaining-a-pull-request-its-intent-and-its-impact.md) |
+| **Maintainer ✓: security, the database, CI and deploy, the harness, who can see or change data** | The maintainer who reviews them ([the roles](#the-roles)), before the merge ([dangerous paths](../../CLAUDE.md#dangerous-paths-talk-it-through-with-a-maintainer)) | The whole change |
+| **A database change** | The maintainer who reviews them ([the roles](#the-roles)); the owner approves it going live | The migration and its rollback; it is tried on staging first ([how a migration goes live](../../supabase/README.md#how-a-migration-goes-live)) |
 | **An update of dependencies** | A maintainer | `package.json`, the lock file and `.github/` are [dangerous paths](../../CLAUDE.md#dangerous-paths-talk-it-through-with-a-maintainer) |
 
 A security fix has a neutral title and description ([CLAUDE.md](../../CLAUDE.md#rules), "Never" 5).

@@ -175,8 +175,9 @@ decided this way (it waits for the maintainers). The approved scoping is the go 
 its line stops and reports.
 
 The tranche's plan goes into its first row's PR description, and each row's PR links to it; its steps join
-[the backlog](../backlog/README.md). A security tranche's plan stays in the private plan
-([CLAUDE.md](../../CLAUDE.md#rules), "Never" 5 and 6); its place in the order is the backlog's one row B-12.
+[the backlog](../backlog/README.md). A security fix's plan stays out of git, in a private
+security advisory ([private data](../ways-of-working/private-data-what-is-private-and-how-each-kind-is-handled.md#how-each-kind-is-handled),
+item 7); its place in the order is the backlog's one row B-12.
 
 ### Building a tranche as a stack
 
