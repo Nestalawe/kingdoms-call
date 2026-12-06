@@ -60,7 +60,7 @@ the libraries and the league, never the proof tools.
 - `eslint-rules/` uses no other tool.
 - `github/` uses no other tool.
 - `hooks/` uses `checking-the-code/`.
-- `mutants/` uses no other tool.
+- `mutants/` uses `starting-a-program/`.
 - `proof/` uses `balance/`, `building-the-site/`, `mutants/`, `starting-a-program/`, `the-seeded-games-their-setup-and-their-figures/`, `the-sites-pages/`, `the-worlds-makings-stage-list/`.
 - `saves/` uses no other tool.
 - `starting-a-program/` uses no other tool.
