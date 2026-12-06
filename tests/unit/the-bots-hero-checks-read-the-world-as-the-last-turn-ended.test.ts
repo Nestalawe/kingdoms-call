@@ -251,8 +251,10 @@ describe("the bots' hero checks read the world as the last turn ended", () => {
     keepTheWorldTheComputerRealmsPlanFrom(G, playerView);
     // after the last turn ended: the first report gone, a report on the second hero arrived
     me['_spiedHeroSkills'] = { [String(later.id)]: { turn: 10, skills: { melee: 4 } } };
-    expect(botKnownSkills(G, 0, spied), 'the report its view holds').toEqual({ melee: 5 });
-    expect(botKnownSkills(G, 0, later), 'the report its view has not').toBeNull();
+    expect(botKnownSkills(theInputAComputerRealmPlansFrom(G, 0), 0, spied), 'the report its view holds').toEqual({
+      melee: 5,
+    });
+    expect(botKnownSkills(theInputAComputerRealmPlansFrom(G, 0), 0, later), 'the report its view has not').toBeNull();
     expect(
       theSkillsARealmHasEarnedOfAHeroAsTheWorldStands(G, 0, spied),
       'the roll lines: the report since gone',
@@ -394,8 +396,11 @@ describe("the bots' hero checks read the world as the last turn ended", () => {
         G.characters.find((c) => c.id === h.id),
         'a saved hero',
       );
-    expect(botKnownSkills(G, 0, far), 'seen: his fame').toEqual({ spy: 5 });
-    expect(botKnownSkills(G, 0, near), 'beside a hero of its own: the Charm card').toEqual({ spy: 5, melee: 2 });
+    expect(botKnownSkills(theInputAComputerRealmPlansFrom(G, 0), 0, far), 'seen: his fame').toEqual({ spy: 5 });
+    expect(
+      botKnownSkills(theInputAComputerRealmPlansFrom(G, 0), 0, near),
+      'beside a hero of its own: the Charm card',
+    ).toEqual({ spy: 5, melee: 2 });
     expect(
       botAssumedChar(theInputAComputerRealmPlansFrom(G, 0), asSaved(far)).skills,
       "the duel forecast's copy",
@@ -413,9 +418,17 @@ describe("the bots' hero checks read the world as the last turn ended", () => {
     const G = b.state();
     upgradeGameState(G);
     keepTheWorldTheComputerRealmsPlanFrom(G, playerView);
-    expect(botKnownSkills(G, 0, renowned), 'renowned: the middle of 1 to 3').toEqual({ melee: 2 });
-    expect(botKnownSkills(G, 0, legendary), 'legendary: the middle of 4 to 6').toEqual({ spy: 5 });
-    expect(botKnownSkills(G, 0, heroic), 'heroic: a level above its least').toEqual({ sage: 8 });
+    expect(
+      botKnownSkills(theInputAComputerRealmPlansFrom(G, 0), 0, renowned),
+      'renowned: the middle of 1 to 3',
+    ).toEqual({ melee: 2 });
+    expect(
+      botKnownSkills(theInputAComputerRealmPlansFrom(G, 0), 0, legendary),
+      'legendary: the middle of 4 to 6',
+    ).toEqual({ spy: 5 });
+    expect(botKnownSkills(theInputAComputerRealmPlansFrom(G, 0), 0, heroic), 'heroic: a level above its least').toEqual(
+      { sage: 8 },
+    );
   });
 
   test("the Broker reads each listed wanderer's best skill as his fame band tells it (B-17bx)", () => {

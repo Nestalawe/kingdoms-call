@@ -882,7 +882,7 @@ export function botStealTarget(input: TheInputAComputerRealmPlansFrom, c: Charac
   // the world, as before
   const view = input.view();
   const theThingsItKnowsHeCarries = (e: Character) =>
-    (view ? theItemsTheBotsKnowARivalsHeroCarries(G, pi, e) : theItemsWithGapsOf(e)).length;
+    (view ? theItemsTheBotsKnowARivalsHeroCarries(input, pi, e) : theItemsWithGapsOf(e)).length;
   for (const e of theCharactersOf(input)) {
     if (!(e && e.alive && e.player != null && hostile(e.player) && botSeesChar(input, pi, e))) continue;
     const d = e.location === from.id ? 0 : botPathLenAny(input, from, e.location, maxD);

@@ -1122,13 +1122,15 @@ export const BOT_ASSUMED_SKILLS = {
 /** The skills realm `pi`'s bots know of a hero: from its own record in its view of the world it plans from (B-17bj),
  *  else (no turn kept the world aside) as the world stands. A hero of no realm, as its view shows him (B-17bx). */
 export function botKnownSkills(
-  G: Pick<TheStateAsTheEstimatesReadIt, 'players' | 'turn'>,
+  input: TheInputAComputerRealmPlansFrom,
   pi: number,
   e: AHeroWhoseSkillsAreKnown | null | undefined,
 ): Readonly<Partial<Record<string, number>>> | null {
+  // the saved game, for the reads still to fix: its own (B-17cg)
+  const G = input.theSavedGameForTheReadsStillToFix;
   const view = theViewAComputerRealmPlansFrom(G, pi);
-  if (view && e && e.player == null) return theSkillsTheViewShowsOfAHeroOfNoRealm(G, view, pi, e);
-  return theSkillsARealmHasEarnedOfAHero(view ? view.me : (G.players ?? [])[pi], G.turn, pi, e);
+  if (view && e && e.player == null) return theSkillsTheViewShowsOfAHeroOfNoRealm(input, view, pi, e);
+  return theSkillsARealmHasEarnedOfAHero(view ? view.me : (asItsGuardReadsIt(G.players) ?? [])[pi], G.turn, pi, e);
 }
 /** A sheet of skills as a view holds one it types loosely: each skill's level, where every level is a number. */
 function aSheetOfSkills(x: unknown): Readonly<Partial<Record<string, number>>> | null {
@@ -1141,13 +1143,13 @@ function aSheetOfSkills(x: unknown): Readonly<Partial<Record<string, number>>> |
  *  none (the assumed profile). A wanderer: his whole skills where he stands, unarmed, beside a hero of its own (the
  *  Charm card); else his best skill where it sees him, at the middle of the band its fame is told in; else none. */
 function theSkillsTheViewShowsOfAHeroOfNoRealm(
-  G: Pick<TheStateAsTheEstimatesReadIt, 'players' | 'turn'>,
+  input: TheInputAComputerRealmPlansFrom,
   view: NonNullable<ReturnType<typeof theViewAComputerRealmPlansFrom>>,
   pi: number,
   e: AHeroWhoseSkillsAreKnown,
 ): Readonly<Partial<Record<string, number>>> | null {
-  const r = theSpyRecordTheBotsReadOfAHeroNotTheirOwn(G, pi, e);
-  if (r) return r.skills ?? {};
+  const r = theSpyRecordTheBotsReadOfAHeroNotTheirOwn(input, pi, e);
+  if (r) return asItsGuardReadsIt(r.skills) ?? {};
   if (e._isNeutralGuard) {
     const there = e.location != null ? view.provinces[e.location] : undefined;
     const leader = there?.id === e.location ? there?.neutralGuard?.leader : undefined;
@@ -1164,17 +1166,19 @@ function theSkillsTheViewShowsOfAHeroOfNoRealm(
  *  it plans from (else, no turn kept the world aside, as the world stands), while the skills it tells stay known; else
  *  none. */
 function theSpyRecordTheBotsReadOfAHeroNotTheirOwn(
-  G: Pick<TheStateAsTheEstimatesReadIt, 'players' | 'turn'>,
+  input: TheInputAComputerRealmPlansFrom,
   pi: number,
   e: AHeroWhoseSkillsAreKnown | null | undefined,
 ) {
+  // the saved game, for the reads still to fix: its own (B-17cg)
+  const G = input.theSavedGameForTheReadsStillToFix;
   if (!e || e.player === pi) return null;
   const view = theViewAComputerRealmPlansFrom(G, pi);
-  const itsRecord = view ? view.me : (G.players ?? [])[pi];
+  const itsRecord = view ? view.me : (asItsGuardReadsIt(G.players) ?? [])[pi];
   const r = itsRecord?._spiedHeroSkills?.[String(e.id)];
   if (
     !r ||
-    (Number(G.turn) || 0) - (Number(r.turn) || 0) >
+    (Number(asItsGuardReadsIt(G.turn)) || 0) - (Number(asItsGuardReadsIt(r.turn)) || 0) >
       THE_MOST_TURNS_AGO_A_REALMS_SPIES_LEARNED_A_RIVAL_HEROS_SKILLS_FOR_THEM_TO_STAY_KNOWN
   )
     return null;
@@ -1195,11 +1199,11 @@ function theTreasurysItemNamed(name: string) {
  *  while the skills it tells stay known (each the treasury's item of that name, copied, so the tables say what it
  *  does); else none. A name the treasury doesn't hold is left out: no table tells the realm what that thing does. */
 export function theItemsTheBotsKnowARivalsHeroCarries(
-  G: Pick<TheStateAsTheEstimatesReadIt, 'players' | 'turn'>,
+  input: TheInputAComputerRealmPlansFrom,
   pi: number,
   e: AHeroWhoseSkillsAreKnown | null | undefined,
 ) {
-  const r = theSpyRecordTheBotsReadOfAHeroNotTheirOwn(G, pi, e);
+  const r = theSpyRecordTheBotsReadOfAHeroNotTheirOwn(input, pi, e);
   if (!r) return [];
   return (r.items ?? []).flatMap((name) => {
     const it = theTreasurysItemNamed(name);
@@ -1211,9 +1215,7 @@ export function botSkillsFor(
   pi: number,
   e: AHeroWhoseSkillsAreKnown | null | undefined,
 ) {
-  // the saved game, for the reads still to fix: its own (B-17cg)
-  const G = input.theSavedGameForTheReadsStillToFix;
-  return botKnownSkills(G, pi, e) ?? BOT_ASSUMED_SKILLS;
+  return botKnownSkills(input, pi, e) ?? BOT_ASSUMED_SKILLS;
 }
 // Sept 2026 (bot upgrade): the strength a commander REALLY brings — every unit discounted by the
 // Druid shortfall penalty the engine will apply (same-race rule, Druidic realm, Dragon Taming
@@ -1254,10 +1256,10 @@ function aCommanderAsTheViewerKnowsHim<C extends ACommanderAsTheEstimatesReadHim
   if (c.player == null && !theViewAComputerRealmPlansFrom(G, viewerPi)) return c;
   return {
     ...c,
-    race: theRaceOfAHeroAsTheViewerKnowsIt(G, c, viewerPi),
-    alignment: theAlignmentOfAHeroAsTheViewerKnowsIt(G, c, viewerPi),
-    skills: { ...(botKnownSkills(G, viewerPi, c) ?? BOT_ASSUMED_SKILLS) },
-    items: theItemsTheBotsKnowARivalsHeroCarries(G, viewerPi, c),
+    race: theRaceOfAHeroAsTheViewerKnowsIt(input, c, viewerPi),
+    alignment: theAlignmentOfAHeroAsTheViewerKnowsIt(input, c, viewerPi),
+    skills: { ...(botKnownSkills(input, viewerPi, c) ?? BOT_ASSUMED_SKILLS) },
+    items: theItemsTheBotsKnowARivalsHeroCarries(input, viewerPi, c),
     _curses: undefined,
     _druidNegated: undefined,
     _curseHalveStat: undefined,
@@ -1267,10 +1269,12 @@ function aCommanderAsTheViewerKnowsHim<C extends ACommanderAsTheEstimatesReadHim
  *  race shows wherever he is seen), as he is; another realm's hero as its record of the heroes it has met names it
  *  (seenCharIntel), none without one. With no viewer named, or where no turn kept the world, as he is. */
 function theRaceOfAHeroAsTheViewerKnowsIt(
-  G: TheStateAsTheEstimatesReadIt & object,
+  input: TheInputAComputerRealmPlansFrom,
   c: Pick<ACommanderAsTheEstimatesReadHim, 'id' | 'player' | 'race'>,
   viewerPi: number | null | undefined,
 ): string | null | undefined {
+  // the saved game, for the reads still to fix: its own (B-17cg)
+  const G = input.theSavedGameForTheReadsStillToFix;
   if (viewerPi == null || c.player == null || c.player === viewerPi) return c.race;
   const view = theViewAComputerRealmPlansFrom(G, viewerPi);
   if (!view) return c.race;
@@ -1280,10 +1284,12 @@ function theRaceOfAHeroAsTheViewerKnowsIt(
  *  realm's hero as its record of the heroes it has met names it (seenCharIntel), none without one. The Druid check
  *  reads it (a personally Evil or Druidic commander's waiver). */
 function theAlignmentOfAHeroAsTheViewerKnowsIt(
-  G: TheStateAsTheEstimatesReadIt & object,
+  input: TheInputAComputerRealmPlansFrom,
   c: Pick<ACommanderAsTheEstimatesReadHim, 'id' | 'player' | 'alignment'>,
   viewerPi: number | null | undefined,
 ): string | null | undefined {
+  // the saved game, for the reads still to fix: its own (B-17cg)
+  const G = input.theSavedGameForTheReadsStillToFix;
   if (viewerPi == null || c.player == null || c.player === viewerPi) return c.alignment;
   const view = theViewAComputerRealmPlansFrom(G, viewerPi);
   if (!view) return c.alignment;
@@ -1292,11 +1298,13 @@ function theAlignmentOfAHeroAsTheViewerKnowsIt(
 /** B-17ce (R-043): the race realm `viewerPi`'s report shows of realm `j`: its own; none of another realm, as no
  *  report shows a realm's race. With no viewer named, or where no turn kept the world, the realm's race. */
 function theRaceOfARealmAsTheViewerKnowsIt(
-  G: TheStateAsTheEstimatesReadIt & object,
+  input: TheInputAComputerRealmPlansFrom,
   j: number,
   viewerPi: number | null | undefined,
 ): string | null {
-  const itsRace = ((G.players ?? [])[j]?.race ?? '') || null;
+  // the saved game, for the reads still to fix: its own (B-17cg)
+  const G = input.theSavedGameForTheReadsStillToFix;
+  const itsRace = ((asItsGuardReadsIt(G.players) ?? [])[j]?.race ?? '') || null;
   if (viewerPi == null || j === viewerPi || !theViewAComputerRealmPlansFrom(G, viewerPi)) return itsRace;
   return null;
 }
@@ -1359,7 +1367,7 @@ export function botEffForce(
 // the race gifts' runner (B-06ah), rounded. Before them, the commander's Druid shortfall (druIdPenaltyMult's factor,
 // handed in) rounded down where it weakens the company, as armStr does.
 export function theStrengthOfACompanyAfterItsKinTheGroundAndItsRaceGiftsAsTheBotsWeighIt(
-  G: TheStateAsTheEstimatesReadIt & object,
+  input: TheInputAComputerRealmPlansFrom,
   c: ACommanderAsTheEstimatesReadHim | null | undefined,
   a: AUnitAsTheEstimatesWeighIt,
   theStrengthBeforeThem: number,
@@ -1369,13 +1377,15 @@ export function theStrengthOfACompanyAfterItsKinTheGroundAndItsRaceGiftsAsTheBot
   ownerPi: number | null | undefined,
   viewerPi?: number | null,
 ) {
+  // the saved game, for the reads still to fix: its own (B-17cg)
+  const G = input.theSavedGameForTheReadsStillToFix;
   const theStrengthAfterTheDruidShortfall =
     theDruidShortfallsFactor < 1 ? Math.floor(theStrengthBeforeThem * theDruidShortfallsFactor) : theStrengthBeforeThem;
   const uRace = (a.race ?? '') || null;
   const oPi = ownerPi ?? c?.player ?? null;
   // the races as the viewer's report shows them (B-17ce): its own realm's, a hero it has met, none of another realm
-  const oRace = oPi != null ? theRaceOfARealmAsTheViewerKnowsIt(G, oPi, viewerPi) : null;
-  const hisRace = c ? theRaceOfAHeroAsTheViewerKnowsIt(G, c, viewerPi) : null;
+  const oRace = oPi != null ? theRaceOfARealmAsTheViewerKnowsIt(input, oPi, viewerPi) : null;
+  const hisRace = c ? theRaceOfAHeroAsTheViewerKnowsIt(input, c, viewerPi) : null;
   const lRace = hisRace != null && hisRace !== '' ? hisRace : null;
   let str = theStrengthAUnitsKinAndARivalKinsLeaderLeaveIt(
     theStrengthAfterTheDruidShortfall,
@@ -1517,7 +1527,7 @@ export function botBattleForce(
         sea = BOT_SEA_ALL.has(a.type);
       // Tactical / Naval folded in before battleLineTotal sorts — same reason as the NPC defender.
       const theCompanysStrength = theStrengthOfACompanyAfterItsKinTheGroundAndItsRaceGiftsAsTheBotsWeighIt(
-        G,
+        input,
         c,
         a,
         theBaseStrengthTheBotsWeighACompanyAt(a),

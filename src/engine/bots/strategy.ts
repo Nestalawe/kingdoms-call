@@ -987,10 +987,8 @@ export function botNeedsSlayer(input: TheInputAComputerRealmPlansFrom) {
 // B-17bx (R-043): a wanderer counts as a fighter by the skills the realm's view shows of him (his best skill, unless he
 // stands beside a hero of its own or its spies told it more); one it knows nothing of, not.
 export function botHireBias(input: TheInputAComputerRealmPlansFrom, h: Character) {
-  // the saved game, for the reads still to fix: intel's (B-17cg)
-  const G = input.theSavedGameForTheReadsStillToFix;
   const pi = input.seat;
-  return theSkillsAreAFightersSkills(botKnownSkills(G, pi, h)) && botNeedsSlayer(input)
+  return theSkillsAreAFightersSkills(botKnownSkills(input, pi, h)) && botNeedsSlayer(input)
     ? theRecruiting.theWorthOfAFightingWandererToARealmWithNoFightingSlayer
     : 0;
 }
@@ -1289,7 +1287,7 @@ export function botRecruitableTypes(
   input: TheInputAComputerRealmPlansFrom | null | undefined,
   cmdr: Character | null | undefined,
 ) {
-  // the saved game, for the reads still to fix: intel's and its own (B-17cg)
+  // the saved game, for the reads still to fix: its own (B-17cg)
   const G = input?.theSavedGameForTheReadsStillToFix;
   // rank by the strength the intended COMMANDER gets out of the unit (Druid shortfall applied, race
   // = the province's race as the engine assigns it), not the raw table value — a Druid-0 king
@@ -1316,7 +1314,7 @@ export function botRecruitableTypes(
     // Sept 2026: kinship / grudge for THIS commander (the fury the unit adds to his host: below) — an Orc lord
     // buying human levies at −20% was paying full price. (The Druidic ×1.25, Wild Ferocity, was retired 2026-10-13.)
     const theCompanysStrength = theStrengthOfACompanyAfterItsKinTheGroundAndItsRaceGiftsAsTheBotsWeighIt(
-      G,
+      input,
       cmdr,
       { type: t, race: (prov.race ?? '') || THE_RACE_A_COMPANY_OR_PROVINCE_OF_NO_RACE_READS_AS },
       base,
@@ -1940,16 +1938,16 @@ export function botLiftable(t: string) {
 // B-17k1 (R-043): a rival out of sight is where the realm's note last placed him, alive to the realm (his death
 // unseen), and leads no companies in the copy (the note gives only their count and strength, which no duel reads).
 export function botAssumedChar(input: TheInputAComputerRealmPlansFrom, e: Character) {
-  // the saved game, for the reads still to fix: intel's and its own (B-17cg)
+  // the saved game, for the reads still to fix: its own (B-17cg)
   const G = input.theSavedGameForTheReadsStillToFix;
   const pi = input.seat;
   if (e.player === pi) return e; // our own
   // B-17bx: a hero of no realm as the view shows him; as he is where no turn kept the world
   if (e.player == null && !input.view()) return e;
-  const k = botKnownSkills(G, pi, e);
+  const k = botKnownSkills(input, pi, e);
   const c = aCopyMadeThroughJson(e);
   c.skills = k ? { ...k } : { ...BOT_ASSUMED_SKILLS };
-  c.items = theItemsTheBotsKnowARivalsHeroCarries(G, pi, e);
+  c.items = theItemsTheBotsKnowARivalsHeroCarries(input, pi, e);
   c.hp = c.maxHp = THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.rivalsSkills.theHitPointsTheBotsAssumeOfARivalsHero;
   c.temper = '';
   delete c.encounterPlan;
@@ -1966,10 +1964,8 @@ export function botAssumedChar(input: TheInputAComputerRealmPlansFrom, e: Charac
   return c;
 }
 export function botSkillsUnknown(input: TheInputAComputerRealmPlansFrom, e: Character) {
-  // the saved game, for the reads still to fix: intel's (B-17cg)
-  const G = input.theSavedGameForTheReadsStillToFix;
   const pi = input.seat;
-  return botKnownSkills(G, pi, e) === null;
+  return botKnownSkills(input, pi, e) === null;
 }
 export function botDuelSkill(c: Character) {
   const s = asItsGuardReadsIt(c.skills) ?? {};

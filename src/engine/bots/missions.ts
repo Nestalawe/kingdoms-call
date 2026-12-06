@@ -2013,7 +2013,7 @@ export function botPickupOrder(
   if (swept.has(prov.id)) return null;
   const val = (a: Army) =>
     theStrengthOfACompanyAfterItsKinTheGroundAndItsRaceGiftsAsTheBotsWeighIt(
-      G,
+      input,
       c,
       a,
       unitBaseStrength(a),

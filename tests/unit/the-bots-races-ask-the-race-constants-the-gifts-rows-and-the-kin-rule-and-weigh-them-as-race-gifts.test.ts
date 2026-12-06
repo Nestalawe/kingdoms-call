@@ -114,7 +114,7 @@ describe("a company's strength after its kin, the ground and its race gifts, as 
                     { ownerRace: o, isAttacker: defending == null ? null : !defending, force: [] },
                   );
                   const theBots = theStrengthOfACompanyAfterItsKinTheGroundAndItsRaceGiftsAsTheBotsWeighIt(
-                    theBotsWorld(o),
+                    theInputAComputerRealmPlansFrom(theBotsWorld(o), 0),
                     leader,
                     theCompanyAsTheBotsWeighIt,
                     unitBaseStrength(company),

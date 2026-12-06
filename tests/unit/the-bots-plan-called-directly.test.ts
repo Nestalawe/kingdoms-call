@@ -1444,14 +1444,14 @@ describe('The intel and the setup on what no matrix game hands them', () => {
     expect([
       fn('botVisibleCharsIn')(theInputOf(G, 0), 0, { id: 0 }),
       fn('botKnownFeatures')(theInputOf(G, 0), undefined),
-      fn('botKnownSkills')(G, 0, { id: 7, player: 1 }),
-      fn('botKnownSkills')(G, 0, { id: 7, player: 0 }),
+      fn('botKnownSkills')(theInputOf(G, 0), 0, { id: 7, player: 1 }),
+      fn('botKnownSkills')(theInputOf(G, 0), 0, { id: 7, player: 0 }),
       fn('botEffForce')(theInputOf(G, 0), c, null),
       fn('botBattleForce')(theInputOf(G, 0), c, null, 'plains', null),
       fn('botDruidShortfall')(theInputOf(G, 0), c, null),
       fn('botFervourMult')(theInputOf(G, 0), c, [], false),
       fn('theStrengthOfACompanyAfterItsKinTheGroundAndItsRaceGiftsAsTheBotsWeighIt')(
-        G,
+        theInputOf(G, 0),
         null,
         { type: 'Free Lances' },
         1,
@@ -1670,8 +1670,8 @@ describe('The intel and the setup on what no matrix game hands them', () => {
     expect(fn('botGuessDefence')(theInputOf(G, 0), 0, G.world.provinces[2])).toBe(0);
     expect(fn('botTargetDefence')(theInputOf(G, 0), G.world.provinces[0])).toBe(0);
     expect([
-      fn('botKnownSkills')(G, 0, { id: 7, player: 1 }),
-      fn('botKnownSkills')(G, 0, { id: 8, player: 1 }),
+      fn('botKnownSkills')(theInputOf(G, 0), 0, { id: 7, player: 1 }),
+      fn('botKnownSkills')(theInputOf(G, 0), 0, { id: 8, player: 1 }),
     ]).toEqual([{ melee: 4 }, {}]);
     expect([fn('botKnowsGraves')(theInputOf(G, 0), 2), fn('botKnowsGraves')(theInputOf(G, 0), 1)]).toEqual([
       true,
@@ -1734,10 +1734,14 @@ describe('The intel and the setup on what no matrix game hands them', () => {
     expect(json(noLand.players[0])).toBe('{"_botLandPrev":0,"_botLandSeenTurn":2}');
     // a spy's report read on a state with no turn
     expect(
-      fn('botKnownSkills')({ players: [{ _spiedHeroSkills: { 7: { turn: 1, skills: { melee: 2 } } } }] }, 0, {
-        id: 7,
-        player: 1,
-      }),
+      fn('botKnownSkills')(
+        theInputOf({ players: [{ _spiedHeroSkills: { 7: { turn: 1, skills: { melee: 2 } } } }] }, 0),
+        0,
+        {
+          id: 7,
+          player: 1,
+        },
+      ),
     ).toEqual({
       melee: 2,
     });
@@ -1782,7 +1786,7 @@ describe('The intel and the setup on what no matrix game hands them', () => {
     const withAFigure = (figure: Fn) => {
       const W = { turn: 1 };
       (fn('botTurnCache')(W) as Record<string, unknown>)['terrainMult'] = figure;
-      return theStrength(W, null, { type: 'Free Lances' }, 6, 1, 'forest', false, null);
+      return theStrength(theInputOf(W, 0), null, { type: 'Free Lances' }, 6, 1, 'forest', false, null);
     };
     expect([
       withAFigure(() => 2),
