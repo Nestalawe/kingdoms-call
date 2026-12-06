@@ -152,7 +152,8 @@
   property's `examples` (fast-check's parameters), so every later run tries it first. A property tries 100 inputs
   unless it sets its own number (cheap ones more, whole turns fewer); `npm run test:full` tries ten times as many.
 - **The nightly run** (`.github/workflows/nightly.yml`, P1-04d) runs `npm run test:full` every night with a random
-  `KC_SEED`, printed first in its log and summary. A red night blocks nothing: repeat it with that seed (locally, or
+  `KC_SEED`, printed first in its log and summary (and, in a job beside it, every check and test on Windows:
+  [tests/README.md](../../tests/README.md#what-each-level-is-for-and-what-the-tests-dont-do)). A red night blocks nothing: repeat it with that seed (locally, or
   Run workflow with the seed), then add a test at the lowest level that shows the problem, or, while the refactor
   runs, give it a `KD-` row in [Not yet assessed](../backlog/README.md#not-yet-assessed) and ask a maintainer whether
   `KNOWN_BREACHES` lets it pass until that row is fixed.

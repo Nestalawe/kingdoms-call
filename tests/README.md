@@ -66,8 +66,10 @@ level and why a lower one wouldn't do.
   made-up state and orders that show it, as a scenario or a unit test.
 - **A system the bots never reach** gets a bot doctrine or a scripted realm in the matrix; a real game is never
   imported.
-- **The nightly run** (`.github/workflows/nightly.yml`: `npm run test:full` with a random seed, printed first) blocks
-  nothing. Repeat a failure with `KC_SEED=<seed> npm run test:full`, then add a test at the lowest level that shows it.
+- **The nightly run** (`.github/workflows/nightly.yml`: `npm run test:full` with a random seed, printed first; beside
+  it, on Windows, CI's checks, `npm test` and the browser specs at the fixed seed) blocks nothing. Repeat a failure
+  with `KC_SEED=<seed> npm run test:full` (a Windows failure: on Windows, with plain `npm test`), then add a test at
+  the lowest level that shows it.
 - **Deliberately not done**, because the levels cover the risk more cheaply, or it hasn't happened: real data replayed
   in CI; random streams keyed by event; bot orders recorded as inputs; old builds kept runnable to replay past turns;
   real turns exported to reproduce a bug (no live bug has needed one); pages tested against the real database (the

@@ -3,9 +3,10 @@
 // Vitest and in Playwright), the test runs' own checks, the Node pin, the Claude Code hooks and their stop limit, the
 // CI jobs and the required "ci" check, the build that every test job, the deploy and staging run first (P1-05), the
 // deploy's and staging's build in a job that can only read, published by a job that runs no npm (P1-06a), the
-// balance job and its engine paths, the nightly random-seed run and fast-check's seed, the dangerous paths, and the
-// ratchet, the architecture rules (dependency-cruiser and knip, P1-13a), ESLint's bulk suppressions (P1-13b), and the
-// engine's purity, the dice and the project's own lint rules (P1-13c), and the coverage limits (P1-10z). It
+// balance job and its engine paths, the nightly run (a random seed on Linux, and every check and test on Windows) and
+// fast-check's seed, the dangerous paths, and the ratchet, the architecture rules (dependency-cruiser and knip,
+// P1-13a), ESLint's bulk suppressions (P1-13b), and the engine's purity, the dice and the project's own lint rules
+// (P1-13c), and the coverage limits (P1-10z). It
 // runs ESLint on one file to show the suppressions hold (a few seconds). Every later step that adds a guarantee
 // adds its check here. Level 0 (static): it reads settings files and the counts, and runs no game code.
 //
@@ -2493,11 +2494,21 @@ describe('CI', () => {
   });
 });
 
-// The nightly random-seed run (P1-04d): every night, npm run test:full with a random seed it prints first. It blocks
-// nothing, and it may only read.
+// The nightly run (P1-04d): every night, npm run test:full on Linux with a random seed it prints first, and beside it
+// every check and test on Windows, as CI runs them on Linux, so a change can't break Windows unseen (the maintainers'
+// decision of 7 December 2026). It blocks nothing, and it may only read.
 describe('the nightly run', () => {
   const wf = read('.github/workflows/nightly.yml');
-  const runs = [...wf.matchAll(/^ +(?:- )?run: (.+)$/gm)].map((m) => m[1]);
+  // Each job's text, by its id: from its "  <id>:" line to the next job's.
+  const jobs = new Map(
+    wf
+      .slice(wf.indexOf('\njobs:\n'))
+      .split(/\n(?= {2}[\w-]+:\n)/)
+      .slice(1)
+      .map((job) => [/^ {2}([\w-]+):/.exec(job)?.[1] ?? '', job]),
+  );
+  const runsOf = (job: string) => [...job.matchAll(/^ +(?:- )?run: (.+)$/gm)].map((m) => m[1]);
+  const runs = runsOf(jobs.get('full') ?? '');
 
   test('it runs every night, and by hand with a seed to repeat', () => {
     expect(wf).toMatch(/^on:\n {2}schedule:\n {4}- cron: '[\d *]+'\n {2}workflow_dispatch:\n {4}inputs:\n {6}seed:\n/m);
@@ -2506,11 +2517,13 @@ describe('the nightly run', () => {
   test('it may only read', () => {
     expect(wf).toMatch(/^permissions:\n {2}contents: read\n\n/m);
     expect(wf.match(/permissions:/g)).toHaveLength(1);
-    expect(wf).toContain('persist-credentials: false');
+    expect([...jobs.keys()]).toEqual(['full', 'windows']);
+    for (const [id, job] of jobs) expect(job, id).toContain('persist-credentials: false');
   });
 
   test('it runs npm run test:full with the random seed it printed first, and lets no failure through', () => {
     // The install, then the seed, then the run.
+    expect(jobs.get('full')).toMatch(/^ {4}runs-on: ubuntu-[\d.]+$/m);
     expect(runs).toEqual(['npm ci', '|', 'npm run test:full']);
     expect(wf).toMatch(
       /^ {6}- run: npm run test:full\n {8}env:\n {10}KC_SEED: \$\{\{ steps\.seed\.outputs\.seed \}\}\n/m,
@@ -2527,6 +2540,24 @@ describe('the nightly run', () => {
       const run = /run: (\|[\s\S]*?)(?=\n {8}\w|$)|run: (.+)/.exec(block)?.[0] ?? '';
       expect(run, block).not.toContain('${{');
     }
+  });
+
+  test("a second job runs CI's checks, every test and the browser specs on Windows, at the pull requests' seed", () => {
+    const windows = jobs.get('windows') ?? '';
+    expect(windows).toMatch(/^ {4}runs-on: windows-\d{4}$/m);
+    expect(runsOf(windows)).toEqual([
+      'npm ci',
+      'npm run typecheck',
+      'npm run lint',
+      'npm run lint:arch',
+      'npm run format:check',
+      'npm run ratchet',
+      'npm test',
+      'npx playwright install chromium',
+      'npx playwright test',
+    ]);
+    // The same seed, sizes and number of files at once as on any computer: a red Windows night is Windows's.
+    for (const setting of ['KC_SEED', 'KC_FULL', 'KC_JOBS']) expect(windows, setting).not.toContain(setting);
   });
 });
 
