@@ -42,9 +42,10 @@ this (`tests/static/the-backlog-tracks-each-item-one-way.test.ts`).
 - **Outcome:** the outcome of [the road](../the-goal-and-the-road.md#the-outcomes) the row serves.
 - **Size:** Small is one small pull request; Medium is one larger pull request, or two or three small ones; Large is
   a series, often in lettered rows. Sizes compare items; they are not times.
-- **Maintainer ✓:** a maintainer looks before it merges ([dangerous paths](../../CLAUDE.md#dangerous-paths-talk-it-through-with-a-maintainer)). A row
-  has it when it touches security, the database, CI and deploy, the harness, or who can see or change data, which covers how much one realm can see of another's (a maintainer's
-  answer of 4 December). **🔑** in the same column: part of it needs the owner's admin access (the repository's
+- **Maintainer ✓:** a maintainer looks before it merges
+  ([dangerous paths](../../CLAUDE.md#dangerous-paths-talk-it-through-with-a-maintainer)). A row has it when it touches
+  security, the database, CI and deploy, the harness, or who can see or change data, which covers how much one realm
+  can see of another's (a maintainer's answer of 4 December). **🔑** in the same column: part of it needs the owner's admin access (the repository's
   settings, a production approval, Supabase's live project, or the owner's claude.ai Project). Either maintainer can pick up any
   other item, or start an agent on it. An agent does each item unless the row says otherwise.
 - **Status:** one of three: ⬜ not started · 🟦 in progress · ⏸ waiting or deferred (the What says for what). A row
