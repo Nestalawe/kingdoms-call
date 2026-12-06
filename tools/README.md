@@ -16,7 +16,8 @@ player's browser keeps working.
 (`npm run check`), and [`hooks/`](hooks/README.md) runs it for Claude Code. [`the-ratchet/`](the-ratchet/README.md)
 counts what must only go down, such as switched-off checks (`npm run ratchet`). [`eslint-rules/`](eslint-rules/README.md)
 holds the project's own lint rules. [`the-maps-of-the-imports/`](the-maps-of-the-imports/README.md) draws the module
-map of `src/` and the map of the tools below, from the code.
+map of `src/` and the map of the tools below, from the code. [`starting-a-program/`](starting-a-program/README.md)
+starts npm and the packages' programs so that Windows runs them too, for the checks and the tests.
 
 **The balance gate.** [`balance/`](balance/README.md) is the balance matrix: it plays a fixed set of seeded bot games
 and compares each with its baseline, so CI sees any change to play (`npm run balance`).
@@ -53,20 +54,21 @@ the libraries and the league, never the proof tools.
 
 - `balance/` uses `the-seeded-games-their-setup-and-their-figures/`, `the-sites-pages/`.
 - `building-the-site/` uses no other tool.
-- `checking-the-code/` uses `the-ratchet/`.
+- `checking-the-code/` uses `starting-a-program/`, `the-ratchet/`.
 - `claudes-turns/` uses `the-seeded-games-their-setup-and-their-figures/`.
 - `deploy/` uses no other tool.
 - `eslint-rules/` uses no other tool.
 - `github/` uses no other tool.
 - `hooks/` uses `checking-the-code/`.
 - `mutants/` uses no other tool.
-- `proof/` uses `balance/`, `building-the-site/`, `mutants/`, `the-seeded-games-their-setup-and-their-figures/`, `the-sites-pages/`, `the-worlds-makings-stage-list/`.
+- `proof/` uses `balance/`, `building-the-site/`, `mutants/`, `starting-a-program/`, `the-seeded-games-their-setup-and-their-figures/`, `the-sites-pages/`, `the-worlds-makings-stage-list/`.
 - `saves/` uses no other tool.
+- `starting-a-program/` uses no other tool.
 - `the-dev-server/` uses `building-the-site/`.
 - `the-league/` uses `claudes-turns/`, `the-seeded-games-their-setup-and-their-figures/`.
-- `the-maps-of-the-imports/` uses no other tool.
-- `the-ratchet/` uses `the-worlds-makings-stage-list/`.
-- `the-seeded-games-their-setup-and-their-figures/` uses `building-the-site/`.
+- `the-maps-of-the-imports/` uses `starting-a-program/`.
+- `the-ratchet/` uses `starting-a-program/`, `the-worlds-makings-stage-list/`.
+- `the-seeded-games-their-setup-and-their-figures/` uses `building-the-site/`, `starting-a-program/`.
 - `the-sites-pages/` uses no other tool.
 - `the-tuning-tool/` uses `the-league/`, `the-seeded-games-their-setup-and-their-figures/`.
 - `the-worlds-makings-stage-list/` uses no other tool.
@@ -79,7 +81,8 @@ Every link between the tools runs one way:
 
 - the engine (`src/`) uses no tool;
 - a library uses no tool but another library (the libraries: `the-seeded-games-their-setup-and-their-figures/`,
-  `the-sites-pages/`, `the-worlds-makings-stage-list/`, and `building-the-site/`, which also has a command of its own);
+  `the-sites-pages/`, `the-worlds-makings-stage-list/`, `starting-a-program/`, and `building-the-site/`, which also has
+  a command of its own);
 - a tool may use a library or another tool, but no two tools use each other, directly or through others.
 
 So a change to a tool never needs a change to the engine. For example, the league uses Claude's tools to seat a recorded

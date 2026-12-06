@@ -26,6 +26,7 @@ import {
 import type { SeedSet } from '../the-seeded-games-their-setup-and-their-figures/matrix.ts';
 import { ROOT } from '../building-the-site/build.ts';
 import { failedTestsIn } from '../mutants/run.ts';
+import { npm } from '../starting-a-program/starting-a-program-on-any-computer.ts';
 import {
   aFolderForACopy,
   commitTheCopy,
@@ -114,7 +115,8 @@ export function notesIn(log: string): string[] {
 }
 
 const run = (cwd: string, args: string[], log: string): number => {
-  const r = spawnSync('npm', args, { cwd, encoding: 'utf8', maxBuffer: 512 * 1024 * 1024, env: process.env });
+  const { file, args: npmArgs } = npm(args);
+  const r = spawnSync(file, npmArgs, { cwd, encoding: 'utf8', maxBuffer: 512 * 1024 * 1024, env: process.env });
   fs.writeFileSync(log, `${r.stdout}\n${r.stderr}`);
   return r.status ?? 1;
 };

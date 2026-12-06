@@ -45,20 +45,25 @@ export function copyTheWorkingTree(repo: string, dest: string): void {
 export function copyACommit(repo: string, ref: string, dest: string): void {
   fs.mkdirSync(dest, { recursive: true });
   const tar = path.join(dest, '.kc-proof-archive.tar');
-  git(repo, ['archive', '--format=tar', '-o', tar, ref]);
+  // Each file as git holds it: Git for Windows is set by default to write Windows line endings (core.autocrlf).
+  git(repo, ['-c', 'core.autocrlf=false', 'archive', '--format=tar', '-o', tar, ref]);
   execFileSync('tar', ['-xf', tar, '-C', dest]);
   fs.rmSync(tar);
 }
 
 /** Links `repo`'s node_modules into the copy `dest`: the copy runs on this checkout's packages. */
 export function linkNodeModules(repo: string, dest: string): void {
-  fs.symlinkSync(path.join(repo, 'node_modules'), path.join(dest, 'node_modules'), 'dir');
+  // A junction on Windows, which needs no administrator; macOS and Linux ignore the type.
+  fs.symlinkSync(path.join(repo, 'node_modules'), path.join(dest, 'node_modules'), 'junction');
 }
 
 /** Makes the copy `dest` a git repository with everything in it committed once (its node_modules link ignored), so
  *  the tests that read git (the ratchet, the docs' checks) find a clean tree. */
 export function commitTheCopy(dest: string): void {
   git(dest, ['init', '-q']);
+  // The copy keeps each file's line endings as they are: Git for Windows is set by default to write Windows line
+  // endings (core.autocrlf), which would change what a patch planted here writes.
+  git(dest, ['config', 'core.autocrlf', 'false']);
   git(dest, ['add', '-A']);
   git(dest, [
     '-c',

@@ -9,6 +9,7 @@
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
+import { npm } from '../../tools/starting-a-program/starting-a-program-on-any-computer.ts';
 
 export default function setup(): void {
   // Both runners start in the repository's root folder. Playwright loads this file as CommonJS, so no import.meta.
@@ -18,8 +19,10 @@ export default function setup(): void {
       `The tests need Node ${pinned} (.nvmrc); this is Node ${process.version}. Switch first, e.g. "nvm use" or "fnm use".`,
     );
   }
-  // In its own process, as npm run build runs it: the build is plain Node, and this file may be CommonJS.
-  if (!process.env['KC_SITE']) execFileSync('npm', ['run', '--silent', 'build'], { stdio: 'inherit' });
+  // In its own process, as npm run build runs it: the build is plain Node, and this file may be CommonJS. npm() starts
+  // npm on Windows too (tools/starting-a-program/starting-a-program-on-any-computer.ts).
+  const build = npm(['run', '--silent', 'build']);
+  if (!process.env['KC_SITE']) execFileSync(build.file, build.args, { stdio: 'inherit' });
   process.env['KC_ENGINE_BUNDLE'] = execFileSync(
     process.execPath,
     ['--disable-warning=MODULE_TYPELESS_PACKAGE_JSON', path.resolve('tests/lib/engine.ts'), '--bundle-for-the-run'],

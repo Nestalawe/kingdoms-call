@@ -124,6 +124,7 @@ import config from '../../vitest.config.mts';
 import pwConfig from '../../playwright.config.ts';
 import * as dangerous from '../../.github/scripts/dangerous-paths.ts';
 import { CHECK_LEVELS } from '../../tools/checking-the-code/check.ts';
+import { packageProgram } from '../../tools/starting-a-program/starting-a-program-on-any-computer.ts';
 import { ENGINE_PATHS, isEnginePath } from '../../tools/balance/engine-paths.ts';
 import { pageSources } from '../../tools/balance/run.ts';
 import { filesUnder } from '../../tools/building-the-site/build.ts';
@@ -188,7 +189,8 @@ describe('the compiler', () => {
   });
 
   test("it checks the tests, the tools and the site, with the browser's types", () => {
-    const files = parsed.fileNames.map((f) => path.relative(ROOT, f));
+    // With / between folders on any computer (path.relative gives \ on Windows).
+    const files = parsed.fileNames.map((f) => path.relative(ROOT, f).split(path.sep).join('/'));
     for (const f of [
       'tests/static/harness.test.ts',
       'tests/setup/the-test-levels.mts',
@@ -827,8 +829,8 @@ describe("ESLint's suppressions", () => {
         new Promise<number>((resolve) => {
           const at = path.join(dir, name);
           fs.writeFileSync(at, JSON.stringify(suppressions));
-          const bin = path.join(ROOT, 'node_modules', '.bin', 'eslint');
-          execFile(bin, ['--suppressions-location', at, file], { cwd: ROOT }, (e) => {
+          const eslint = packageProgram(ROOT, 'eslint', 'eslint', ['--suppressions-location', at, file]);
+          execFile(eslint.file, eslint.args, { cwd: ROOT }, (e) => {
             resolve(e ? Number((e as { code?: unknown }).code) : 0);
           });
         });
@@ -983,7 +985,7 @@ describe('the test run', () => {
   test('both runners build site/ from src/ first', () => {
     expect(pkg.scripts['build']).toMatch(/^node (--disable-warning=\S+ )?tools\/building-the-site\/build\.ts$/);
     const global = read('tests/setup/global.ts');
-    expect(global).toContain("execFileSync('npm', ['run', '--silent', 'build']");
+    expect(global).toContain("npm(['run', '--silent', 'build'])");
     expect(global).toContain("if (!process.env['KC_SITE'])");
     expect(read('.gitignore')).toMatch(/^\/site\/$/m);
     expect(execFileSync('git', ['ls-files', 'site'], { cwd: ROOT, encoding: 'utf8' }), 'site/ is in git').toBe('');
@@ -1305,7 +1307,7 @@ describe('the Claude Code hooks', () => {
     expect(read('tools/checking-the-code/check.ts')).toMatch(
       /typecheck\(\), lint\(files\), format\(files\), lintArch\(\), ratchet\(\)/,
     );
-    expect(read('tools/checking-the-code/check.ts')).toContain("await run('npm', ['run', '--silent', 'lint:arch'])");
+    expect(read('tools/checking-the-code/check.ts')).toContain("await run(npm(['run', '--silent', 'lint:arch']))");
     expect(read('tools/checking-the-code/check.ts')).toContain('await tests(files)');
     expect(CHECK_LEVELS).toEqual(['static', 'unit', 'scenario', 'simulation']);
   });
@@ -1895,6 +1897,8 @@ describe('CI', () => {
             'tools/the-sites-pages/pages.ts',
             'tools/balance/**',
             'tools/the-seeded-games-their-setup-and-their-figures/**',
+            // how that library starts npm (for a base branch's packages), Windows too
+            'tools/starting-a-program/**',
             'tests/balance/**',
             // the test helpers the matrix loads, the database-call recorder too (boot.ts loads it through its
             // createRequire function)
@@ -2640,7 +2644,7 @@ describe('the ratchet', () => {
 
   test('npm run ratchet reads tests/ratchet.json', () => {
     expect(pkg.scripts['ratchet']).toBe('tsx tools/the-ratchet/ratchet.ts');
-    expect(path.relative(ROOT, BASELINE_FILE)).toBe('tests/ratchet.json');
+    expect(path.relative(ROOT, BASELINE_FILE)).toBe(path.join('tests', 'ratchet.json'));
   });
 
   // The engine's checks of a unit by its type's name (plan P1-19, Decision 7): a comparison planted in a file of

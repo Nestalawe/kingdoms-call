@@ -79,7 +79,10 @@ const plant = (name: string, old: string, replacement: string, extra: Partial<AP
   ...extra,
 });
 
-describe('the runner', () => {
+// macOS and Linux only: the runner starts node_modules/.bin/vitest as a program (here a script with a #! line, which
+// Windows can't start) and stops a run by its process group, which Windows doesn't have. A maintainer runs it on a Mac,
+// and CI on Linux; on Windows this case is skipped.
+describe.skipIf(process.platform === 'win32')('the runner', () => {
   test(
     'gives each plant its verdict from copies side by side, each plant on its own, a run that never ends stopped, and the tree left as it was',
     timeLimitForTheWork({ toolRuns: 1 }),

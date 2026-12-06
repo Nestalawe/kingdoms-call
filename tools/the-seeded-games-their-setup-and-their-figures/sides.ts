@@ -6,6 +6,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { build, ROOT } from '../building-the-site/build.ts';
+import { npm } from '../starting-a-program/starting-a-program-on-any-computer.ts';
 
 /** Sends each job to one of `n` worker processes running `worker` (a .ts file, forked with tsx), one job at a time
  *  each, in the order given, and returns the replies as they came. `site` plays another copy of the site: the
@@ -88,8 +89,12 @@ export async function withSiteAt<T>(ref: string, fn: (site: string) => Promise<T
     if (vite) {
       const lock = (root: string) => fs.readFileSync(path.join(root, 'package-lock.json'), 'utf8');
       const same = fs.existsSync(path.join(dir, 'package-lock.json')) && lock(dir) === lock(ROOT);
-      if (same) fs.symlinkSync(path.join(ROOT, 'node_modules'), path.join(dir, 'node_modules'), 'dir');
-      else execFileSync('npm', ['ci', '--no-audit', '--no-fund'], { cwd: dir, stdio: ['ignore', 'ignore', 'inherit'] });
+      // A junction on Windows, which needs no administrator; macOS and Linux ignore the type.
+      if (same) fs.symlinkSync(path.join(ROOT, 'node_modules'), path.join(dir, 'node_modules'), 'junction');
+      else {
+        const install = npm(['ci', '--no-audit', '--no-fund']);
+        execFileSync(install.file, install.args, { cwd: dir, stdio: ['ignore', 'ignore', 'inherit'] });
+      }
     }
     if (!committed) {
       execFileSync(process.execPath, ['--disable-warning=MODULE_TYPELESS_PACKAGE_JSON', path.join(dir, builder)], {

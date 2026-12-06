@@ -7,6 +7,7 @@
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
+import { packageProgram } from '../starting-a-program/starting-a-program-on-any-computer.ts';
 
 const ROOT = path.resolve(import.meta.dirname, '..', '..');
 export const MODULE_MAP_FILE = 'docs/architecture/the-layers-of-src-and-the-module-map-generated-from-its-imports.md';
@@ -22,8 +23,8 @@ const FOLDERS =
 /** What dependency-cruiser prints for `args` (the folder to read first, then its options) in the reporter
  *  `outputType`, run in `root` with .dependency-cruiser.mts's options. */
 export function dependencyCruiser(args: readonly string[], outputType: 'mermaid' | 'json', root = ROOT): string {
-  const bin = path.join(ROOT, 'node_modules', '.bin', 'depcruise');
-  return execFileSync(bin, [...args, '--output-type', outputType], {
+  const depcruise = packageProgram(ROOT, 'dependency-cruiser', 'depcruise', [...args, '--output-type', outputType]);
+  return execFileSync(depcruise.file, depcruise.args, {
     cwd: root,
     encoding: 'utf8',
     maxBuffer: 64 * 1024 * 1024,

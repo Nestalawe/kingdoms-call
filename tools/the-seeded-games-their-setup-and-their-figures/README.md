@@ -8,7 +8,7 @@ A library, not a command. It holds what the balance matrix, Claude's tools and t
 
 ## What it uses, and what uses it
 
-- It uses: [`building-the-site/`](../building-the-site/README.md) (the matrix builds the site before it plays).
+- It uses: [`building-the-site/`](../building-the-site/README.md) (the matrix builds the site before it plays) and [`starting-a-program/`](../starting-a-program/README.md) (npm, for a base branch's packages).
 - Used by: [`balance/`](../balance/README.md), [`claudes-turns/`](../claudes-turns/README.md), [`the-league/`](../the-league/README.md), [`the-tuning-tool/`](../the-tuning-tool/README.md) and [`proof/`](../proof/README.md).
 
 ## How to use it

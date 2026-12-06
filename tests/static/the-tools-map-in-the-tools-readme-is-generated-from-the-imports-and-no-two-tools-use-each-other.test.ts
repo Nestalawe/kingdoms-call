@@ -82,7 +82,13 @@ describe('the tools, one folder each, and the map of which uses which', () => {
     const anImport = /(?:\bfrom\s*|\bimport\s*\(?\s*|\b\w*[rR]equire\w*\(\s*)['"](\.{1,2}\/[^'"]+)['"]/g;
     const reached = helpers.flatMap((f) =>
       [...fs.readFileSync(path.join(ROOT, 'tests/lib', f), 'utf8').matchAll(anImport)]
-        .map((m) => path.relative(ROOT, path.resolve(ROOT, 'tests/lib', path.dirname(f), m[1] ?? '')))
+        // With / between folders on any computer (path.relative gives \ on Windows).
+        .map((m) =>
+          path
+            .relative(ROOT, path.resolve(ROOT, 'tests/lib', path.dirname(f), m[1] ?? ''))
+            .split(path.sep)
+            .join('/'),
+        )
         .filter((to) => to.startsWith('tools/'))
         .map((to) => `tests/lib/${f} → ${to}`),
     );

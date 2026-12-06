@@ -9,7 +9,7 @@ Two maps drawn from the code, so neither can drift from it. The module map shows
 
 ## What it uses, and what uses it
 
-- It uses: no other tool.
+- It uses: [`starting-a-program/`](../starting-a-program/README.md).
 - Used by: no tool: the two static tests.
 
 ## How to use it

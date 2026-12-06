@@ -401,7 +401,9 @@ describe('a staging rebuild (`reset staging`)', () => {
   // `reset staging` end to end, against a stand-in Supabase CLI (SUPABASE_CLI) that answers as CLI 2.120.0 did on
   // staging: JSON for reset, push and migration list, but only the command tag (`DO`) for the seed, which is one
   // DO block. On 2026-10-11 the first real run stopped at the seed: every CLI answer was parsed as JSON.
-  test("runs every step, in order, with the CLI's real answers", async () => {
+  // macOS and Linux only: the stand-in CLI is a script with a #! line, which Windows can't start, and the pipeline runs
+  // only in CI, on Linux, where this case runs. On Windows it is skipped.
+  test.skipIf(process.platform === 'win32')("runs every step, in order, with the CLI's real answers", async () => {
     const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'kc-reset-'));
     try {
       const log = path.join(tmp, 'calls.log');

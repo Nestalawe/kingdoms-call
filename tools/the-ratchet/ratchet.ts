@@ -12,6 +12,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import ts from 'typescript';
 import { z } from 'zod';
+import { packageProgram } from '../starting-a-program/starting-a-program-on-any-computer.ts';
 import { theStagesTheListHolds } from '../the-worlds-makings-stage-list/the-worlds-makings-stages-read-from-their-list-in-src.ts';
 import {
   _ITEM_NAME_ALTS,
@@ -1399,10 +1400,10 @@ export function knownArchitectureViolations(): number {
 // kinds. knip keeps no list of known findings, so their number is counted here and only falls. It runs in a child
 // process (its API is asynchronous; this count isn't) and exits 1 when it finds anything: its report is still on stdout.
 export function unusedCode(root = ROOT): number {
-  const bin = path.join(ROOT, 'node_modules', '.bin', 'knip');
+  const knip = packageProgram(ROOT, 'knip', 'knip', ['--reporter', 'json', '--no-progress']);
   let out: string;
   try {
-    out = execFileSync(bin, ['--reporter', 'json', '--no-progress'], {
+    out = execFileSync(knip.file, knip.args, {
       cwd: root,
       encoding: 'utf8',
       maxBuffer: 64 * 1024 * 1024,

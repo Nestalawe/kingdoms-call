@@ -54,6 +54,8 @@ export const ENGINE_PATHS: readonly string[] = [
   // no matrix.
   'tools/balance/**',
   'tools/the-seeded-games-their-setup-and-their-figures/**',
+  // How that library starts npm, the same way on Windows (for a base branch's packages).
+  'tools/starting-a-program/**',
   'tests/balance/**',
   'tests/lib/boot.ts',
   'tests/lib/fake-db.ts',

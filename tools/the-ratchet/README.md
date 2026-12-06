@@ -8,7 +8,7 @@ Counts what must only go down: switched-off checks, known findings, quarantined 
 
 ## What it uses, and what uses it
 
-- It uses: [`the-worlds-makings-stage-list/`](../the-worlds-makings-stage-list/README.md).
+- It uses: [`starting-a-program/`](../starting-a-program/README.md) and [`the-worlds-makings-stage-list/`](../the-worlds-makings-stage-list/README.md).
 - Used by: [`checking-the-code/`](../checking-the-code/README.md).
 
 ## How to use it
