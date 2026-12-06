@@ -3,16 +3,19 @@
 // docs/ways-of-working/a-run-no-one-watches-before-leaving-it-its-heartbeat-and-its-note.md gives the cases.
 //
 // It reads, and never writes:
-// - the run's log, a text file: a line `heartbeat job <id>` names the recurring job, a line `run ended` ends the run,
-//   and its last line says where the run stands;
+// - the run's log, a text file: a line `heartbeat job <id>` names the recurring job, a line that is only `run ended`
+//   ends the run, and its last line says where the run stands;
 // - the session's folder, as Claude Code keeps it: the conductor's transcript beside it (`<folder>.jsonl`), and each
 //   agent's in `<folder>/subagents/agent-<id>.jsonl`, with its description in `agent-<id>.meta.json`. A transcript is
 //   one JSON entry a line; each entry has its time, and an entry the service failed on says `isApiErrorMessage`.
+//   Claude Code keeps a session's folder in the projects folder under `.claude` in the user's home folder (on Windows,
+//   under %USERPROFILE%), in a folder named from the clone's path. These fields aren't a published format: a new
+//   version of Claude Code can change them, and the test's made-up transcripts say which ones this tool needs.
 //
-// Each agent is finished (it handed its report back), stopped by an error (its last entry is one), quiet (no entry
-// for longer than --quiet-after-minutes, 30 unless given), or working. It prints a line for each case that needs the
-// conductor, or one line saying none does. Every path comes from the arguments, and it starts no program, so it runs
-// the same on Windows, macOS and Linux.
+// Each agent is finished (it called SubagentHandback, the tool that hands its report back: the only sign read),
+// stopped by an error (its last entry is one), quiet (no entry for longer than --quiet-after-minutes, 30 unless
+// given), or working. It prints a line for each case that needs the conductor, or one line saying none does. Every
+// path comes from the arguments, and it starts no program, so it runs the same on Windows, macOS and Linux.
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { z } from 'zod';
@@ -60,11 +63,20 @@ type AnEntry = z.infer<typeof anEntry>;
 
 const anAgentsMeta = z.object({ description: z.string().optional() }).loose();
 
+// A line that isn't whole JSON (a transcript read while its last entry is half written) is skipped.
+function theJsonOf(line: string): unknown {
+  try {
+    return JSON.parse(line);
+  } catch {
+    return undefined;
+  }
+}
+
 function theEntries(file: string): AnEntry[] {
   const entries: AnEntry[] = [];
   for (const line of readFileSync(file, 'utf8').split('\n')) {
     if (line.trim() === '') continue;
-    const parsed = anEntry.safeParse(JSON.parse(line));
+    const parsed = anEntry.safeParse(theJsonOf(line));
     if (parsed.success) entries.push(parsed.data);
   }
   return entries;
@@ -118,7 +130,7 @@ export function readTheBeat({ log, session, now, quietAfterMinutes }: WhereTheBe
     }
   }
   return {
-    runEnded: lines.some((line) => /\brun ended\b/i.test(line)),
+    runEnded: lines.some((line) => line.toLowerCase() === 'run ended'),
     heartbeatJob,
     logsLastLine: lines.at(-1) ?? '',
     conductor: existsSync(conductorsTranscript)

@@ -107,6 +107,19 @@ describe("a run's heartbeat", () => {
     ]);
   });
 
+  test('a transcript cut halfway through a line is read up to its last whole entry', () => {
+    anAgent('cut', 'row 4: the Ashfold note', [step(8), toolResult(7), '{"type":"assistant","timestamp":"2026-01-']);
+    const beat = readTheBeat({ log, session, now: NOW, quietAfterMinutes: 30 });
+    expect(beat.agents.find((a) => a.id === 'cut')).toMatchObject({ state: 'working', minutesSince: 7 });
+  });
+
+  test('only a line that is just `run ended` ends the run, not a line that mentions it', () => {
+    writeFileSync(log, 'heartbeat job job-7\nrow 2 waits until the run ended last night is read\n');
+    expect(readTheBeat({ log, session, now: NOW, quietAfterMinutes: 30 }).runEnded).toBe(false);
+    writeFileSync(log, 'heartbeat job job-7\nrow 3 pushed\n  run ended  \n');
+    expect(readTheBeat({ log, session, now: NOW, quietAfterMinutes: 30 }).runEnded).toBe(true);
+  });
+
   test('a beat with nothing to do says so', () => {
     rmSync(path.join(session, 'subagents'), { recursive: true });
     writeFileSync(path.join(folder, 'a-made-up-session.jsonl'), step(2) + '\n');
