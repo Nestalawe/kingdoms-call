@@ -1,7 +1,7 @@
 # The backlog: B-17, the bots' improvement machinery
 
 Part of [the backlog](README.md), in the same columns ([how to read a row](README.md#how-to-read-a-row)): B-17's
-group heading and its rows. BOT-V1 is [the top's group 3](README.md#3-bot-v1-each-computer-realm-plans-from-its-own-view), its rows in
+group heading and its rows. BOT-V1 is [the top's group 1](README.md#1-bot-v1-each-computer-realm-plans-from-its-own-view), its rows in
 [their own file](the-b-17-group-bot-v1-a-computer-realm-plans-from-its-realms-view.md); the rows after it belong to Later's [ground for the redesign](the-later-group-what-serves-a-later-outcome-or-waits.md#the-ground-for-the-redesign).
 
 ## The groups
@@ -17,7 +17,7 @@ redesign. Its plan (27 November) is in B-17a's pull request, #868; its decisions
 - **The order:** Run A (B-17a to f, l, m, q, r, s) is done, and Run C's B-17n, p, t to ac and ao were built early
   as its overflow; their rows are in [the finished list](finished-steps-the-new-items-b-nn.md#b-17-the-bots-improvement-machinery).
   B-17ap (#896), Run B and Runs C and D are done too: the machinery works end to end. Next, BOT-V1 (its scoping done), then
-  the tools' defects found building Runs C and D, then the rulings and the known defects (a maintainer's answer of
+  the rulings and the known defects (a maintainer's answer of
   3 December). A row that meets another known defect reports it, unless it can't be built without it (a
   maintainer's answer of 2 December). BOT-D and B-17an come after the tranche (a maintainer's answer of 2 December).
 - **Each alignment ability's bot valuation lives in the bots,** in one table keyed by the ability (BOT-V5): content
@@ -86,14 +86,14 @@ realms' turns (B-17al) and play a realm (B-17am). Their rows are in
 ## After Runs C and D
 
 In Later's [ground for the redesign](the-later-group-what-serves-a-later-outcome-or-waits.md#the-ground-for-the-redesign),
-after the tranche, as a maintainer answered on 2 December. BOT-V1, [the top's group 3](README.md#3-bot-v1-each-computer-realm-plans-from-its-own-view),
+after the tranche, as a maintainer answered on 2 December. BOT-V1, [the top's group 1](README.md#1-bot-v1-each-computer-realm-plans-from-its-own-view),
 comes first.
 Claude's turn tool takes a `--seat` option: B-28 below (a maintainer's answer of 4 December).
 
 | Id | What | Impact | Outcome | Size | Maintainer ✓ | Status | PR | Why here |
 |---|---|---|---|---|---|---|---|---|
 | B-17ad3 | The base commit's bots packaged to take a seat in the league (BOT-L1's older bot), after BOT-V1 and B-17o2: today they run, but not faithfully seat by seat (a maintainer's answer of 2 December). A tool | The maintainers: a bot change judged against the bots as a commit had them, not only their weights | The ground for the redesign | Small | – | ⬜ | | After BOT-V1 and the door |
-| B-17o3 | A bot's conditional searches (a search made only if a talk goes well) planned within what a player can send, instead of the bots' extension. A change in how the bots play, judged by the league, with its balance report and BOT-S's figures | The maintainers: the bots send only what a player could; players may see the bots take fewer lairs | The ground for the redesign | Small | – | ⬜ | | After B-17o2 and the league (a maintainer's answer of 2 December) |
-| B-17o4 | A bot hero's battle plan names one school, as a player's does, instead of the engine's own plan with several. A change in how the bots play, judged by the league, with its balance report and BOT-S's figures | Players: a computer realm's heroes plan their battle magic by the rule a player's follow | The ground for the redesign | Small | – | ⬜ | | After B-17o2 and the league (a maintainer's answer of 2 December) |
+| B-17o3 | A bot's conditional searches (a search made only if a talk goes well) planned within what a player can send, instead of the bots' extension. A change in how the bots play, judged by the league, with its balance report and BOT-S's figures | The maintainers: the bots send only what a player could; players may see the bots take fewer lairs | The ground for the redesign | Small | – | ⬜ | | Judged by the league (a maintainer's answer of 2 December) |
+| B-17o4 | A bot hero's battle plan names one school, as a player's does, instead of the engine's own plan with several. A change in how the bots play, judged by the league, with its balance report and BOT-S's figures | Players: a computer realm's heroes plan their battle magic by the rule a player's follow | The ground for the redesign | Small | – | ⬜ | | Judged by the league (a maintainer's answer of 2 December) |
 | B-28 | A `--seat` option for `claude-turn`, so that Claude can play any realm of a seeded game, not only realm 0 of a scripted one, the other realms' bots seated by a weights file as the league seats them (a maintainer's answer of 4 December). A tool | The maintainers: Claude plays and records any realm of a seeded game | The ground for the redesign | Small | – | ⬜ | | A later run (a maintainer's answer of 4 December) |
 | B-17an | The profile per alignment (BOT-S4), set against each alignment's flavour (BOT-D: Claude drafts it, the owner corrects it, answer 2). A tool. After BOT-D | The maintainers: aim 2 measured, alignment by alignment | The ground for the redesign | Small | – | ⬜ | | Last: it needs BOT-D, after Runs A to D (answer 2), and comes after the tranche (a maintainer's answer of 2 December) |
