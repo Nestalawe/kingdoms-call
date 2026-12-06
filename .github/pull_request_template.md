@@ -56,9 +56,10 @@ Not needed, because …
 
 ## Tests
 
-<!-- For each new or changed test: its level (0 static, 1 unit, 1d database unit, 2 scenario,
-3 simulation, 4 page), why a lower level wouldn't do, and the proof that it fails without this
-change (on main, or against a copy via KC_SITE). Or say "refactor-only": new tests pass before and after. -->
+<!-- For each new or changed test: its level (0 static, 1 unit, 1d database unit, db access layer,
+2 scenario, 3 simulation, 4 page: tests/README.md, "The levels"), why a lower level wouldn't do,
+and the proof that it fails without this change (on main, or against a copy via KC_SITE).
+Or say "refactor-only": new tests pass before and after. -->
 
 | Test | Level | Why not lower | Fails without this change? |
 |---|---|---|---|
