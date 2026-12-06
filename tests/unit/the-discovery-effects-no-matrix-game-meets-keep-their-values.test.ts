@@ -67,7 +67,7 @@ import { createTurnContext, type ElvenEscape } from '../../src/engine/turn/conte
 import { homeProvinceIdFor } from '../../src/engine/grand-design.ts';
 import { combatVsNPC } from '../../src/engine/battle/battles-against-province-defenders.ts';
 import { recordBattleGraves } from '../../src/engine/graves.ts';
-import type { Army } from '../../src/schemas/saved-game-state.ts';
+import type { Army, GameState } from '../../src/schemas/saved-game-state.ts';
 import { pcHitChance } from '../../src/engine/personal-combat/to-hit-wounds-stuns-and-courage.ts';
 import { pcArrowHitChance } from '../../src/engine/personal-combat/melee-flight-and-archery.ts';
 import {
@@ -167,6 +167,7 @@ import type { AFighterInAPersonalCombat } from '../../src/engine/personal-combat
 import type { NarrativeLine } from '../../src/engine/turn/events-and-their-audiences.ts';
 import { theWordsOf } from '../../src/views/prose/the-words-of-each-line.ts';
 import { addTheFieldsResolveTurnAdds } from '../lib/the-fields-resolve-turn-adds-to-the-turns-context.ts';
+import { theInputAComputerRealmPlansFrom } from '../../src/engine/bots/the-input-a-computer-realm-plans-from-its-view-its-realm-its-heroes-and-its-door.ts';
 
 // The GM's log echoes each line on the console: quiet while the battles write lines.
 const consoleLog = console.log;
@@ -1661,7 +1662,7 @@ describe("the bots' strength estimates, with Dragon Taming and Flanking Tactics 
       botDruidShortfall(G, c, aDragon),
       botRecruitableTypes(
         aProvince as Parameters<typeof botRecruitableTypes>[0],
-        G as Parameters<typeof botRecruitableTypes>[1],
+        theInputAComputerRealmPlansFrom(G as unknown as GameState, 0),
         c as Parameters<typeof botRecruitableTypes>[2],
       ),
     ];

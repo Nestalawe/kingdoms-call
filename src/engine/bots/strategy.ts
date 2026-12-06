@@ -132,7 +132,9 @@ export function botIsBotPlayer(
 }
 // Land a column may march through freely: our own, as the realm's view lists its own provinces, or an ally's (free
 // passage) as the realm's map shows it (R-043, B-17co): land it has never seen is not passable.
-export function botPassable(G: GameState, pi: number | null, N: Province | null | undefined) {
+export function botPassable(input: TheInputAComputerRealmPlansFrom, pi: number | null, N: Province | null | undefined) {
+  // the saved game, for the reads still to fix: intel's and its own (B-17cg)
+  const G = input.theSavedGameForTheReadsStillToFix;
   if (!N) return false;
   const k = pi == null ? N : botMapAsKnown(G, pi)[N.id];
   if (k?.terrain == null || k.terrain === 'sea') return false;
@@ -839,7 +841,7 @@ export function botFieldRecruitTokensCore(
         (a) => asItsGuardReadsIt(a) && botLiftable(a.type) && !BOT_SEA_ALL.has(a.type),
       ).length
     : 99;
-  const kinds = botRecruitableTypes(prov, G, cmdr);
+  const kinds = botRecruitableTypes(prov, input, cmdr);
   if (!kinds.length) {
     const landKinds = (asItsGuardReadsIt(prov.armyTypes) ?? []).filter(
       (t) => asItsGuardReadsIt(t) && !/garrison/i.test(t) && !BOT_NAVAL_TYPES.has(t),
@@ -1284,9 +1286,11 @@ export function botInContact(input: TheInputAComputerRealmPlansFrom, c: Characte
 export const BOT_NAVAL_TYPES = new Set(KC_UNIT_CLASS.sea);
 export function botRecruitableTypes(
   prov: Province,
-  G: GameState | null | undefined,
+  input: TheInputAComputerRealmPlansFrom | null | undefined,
   cmdr: Character | null | undefined,
 ) {
+  // the saved game, for the reads still to fix: intel's and its own (B-17cg)
+  const G = input?.theSavedGameForTheReadsStillToFix;
   // rank by the strength the intended COMMANDER gets out of the unit (Druid shortfall applied, race
   // = the province's race as the engine assigns it), not the raw table value — a Druid-0 king
   // buying Cave Trolls at −60% was throwing gold away.
@@ -1352,7 +1356,7 @@ export function botRecruitableTypes(
             (t) => asItsGuardReadsIt(t) && !/garrison/i.test(t) && !BOT_NAVAL_TYPES.has(t),
           ) &&
           RIV[(x.race ?? '') || THE_RACE_A_COMPANY_OR_PROVINCE_OF_NO_RACE_READS_AS] !== cmdr.race &&
-          ((botPathLen(G, pi2, prov, x.id, false) ?? 0) || 99) <=
+          ((botPathLen(input, pi2, prov, x.id, false) ?? 0) || 99) <=
             theMusters.theHopsWithinWhichAProvinceOfKinLetsAGeneralPassOverAGrudgeRaceMuster,
       );
       if (near) return [];
@@ -1651,13 +1655,15 @@ export const botMoveOrder = (dirIdx: number, desc?: string) => ({
 // destination itself may be anything. Returns up to maxHops direction indices, or null if
 // unreachable.
 export function botPathDirs(
-  G: GameState,
+  input: TheInputAComputerRealmPlansFrom,
   pi: number | null,
   from: Province | null | undefined,
   toId: number | null | undefined,
   maxHops: number,
   unarmed?: boolean,
 ) {
+  // the saved game, for the reads still to fix: intel's and its own (B-17cg)
+  const G = input.theSavedGameForTheReadsStillToFix;
   if (!from || toId == null || from.id === toId) return [];
   const prev: Partial<Record<number, number | null>> = {};
   prev[from.id] = null;
@@ -1666,7 +1672,7 @@ export function botPathDirs(
   // an unarmed hero also crosses land no one holds, as the realm's map shows it (R-043)
   const theMap = pi == null ? null : botMapAsKnown(G, pi);
   const passable = (N: Province) => {
-    if (botPassable(G, pi, N)) return true;
+    if (botPassable(input, pi, N)) return true;
     if (!unarmed || !asItsGuardReadsIt(N)) return false;
     const k = theMap ? theMap[N.id] : N;
     return k?.terrain != null && k.terrain !== 'sea' && k.owner == null;
@@ -1702,13 +1708,13 @@ export function botPathDirs(
 }
 // BFS distance through passable land (null = unreachable).
 export function botPathLen(
-  G: GameState,
+  input: TheInputAComputerRealmPlansFrom,
   pi: number | null,
   from: Province | null | undefined,
   toId: number | null | undefined,
   unarmed?: boolean,
 ) {
-  const d = botPathDirs(G, pi, from, toId, theReach.theMostHopsAPathIsSearchedAcross, unarmed);
+  const d = botPathDirs(input, pi, from, toId, theReach.theMostHopsAPathIsSearchedAcross, unarmed);
   return d ? d.length : null;
 }
 // THE EDGE — whether a province borders open country, read off the realm's map (R-043): unowned land, an at-war
@@ -1773,7 +1779,7 @@ export function botFrontierTarget(input: TheInputAComputerRealmPlansFrom, P: Pro
     for (const cur of q) {
       for (let i = 0; i < 6; i++) {
         const N = botNeighbourProv(G, cur, i);
-        if (!N || seen.has(N.id) || !botPassable(G, pi, N)) continue;
+        if (!N || seen.has(N.id) || !botPassable(input, pi, N)) continue;
         seen.add(N.id);
         const oc = openCount(N);
         if (oc > 0 && (best.id === null || oc > best.oc)) {

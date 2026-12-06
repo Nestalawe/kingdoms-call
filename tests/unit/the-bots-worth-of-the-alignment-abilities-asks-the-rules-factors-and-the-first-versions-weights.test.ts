@@ -206,7 +206,7 @@ describe("botRecruitableTypes' effOf: savage fury once a host, as the battles co
       const aCommander = { player: 0, race: 'Human', skills: { druid: 5 }, armies: host };
       return botRecruitableTypes(
         aProvince as Parameters<typeof botRecruitableTypes>[0],
-        aRealm(creed),
+        theInputAComputerRealmPlansFrom(aRealm(creed), 0),
         aCommander as unknown as Character,
       ).join(', ');
     });

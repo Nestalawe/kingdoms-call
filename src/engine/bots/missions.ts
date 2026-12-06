@@ -489,7 +489,7 @@ export function botConsecrateTarget(input: TheInputAComputerRealmPlansFrom, c: C
   for (const X of theProvincesOf(input)) {
     if (!X || !botConsecrateOK(input, c, X)) continue;
     if (X.terrain === 'sea' && X.id !== P.id) continue;
-    const d = X.id === P.id ? 0 : botPathLen(G, pi, P, X.id, false);
+    const d = X.id === P.id ? 0 : botPathLen(input, pi, P, X.id, false);
     if (d == null || d > maxD) continue;
     const sc = // its own land's tax: in its report, so the view would agree; not moved in this row
       (X.tax || 0) * theInfiltration.theWorthOfEachPointOfTaxToAConsecrationTarget -
@@ -1072,7 +1072,7 @@ export function botLairCandidates(input: TheInputAComputerRealmPlansFrom, c: Cha
     // its view lists them (B-17cd)
     botKnownFeaturesAndTheirPlaces(input, pi, X).forEach(({ f, li }) => {
       if (f.cleared || f.ritualSite) return;
-      const d = X.id === from.id ? 0 : botPathLen(G, pi, from, X.id, true);
+      const d = X.id === from.id ? 0 : botPathLen(input, pi, from, X.id, true);
       if (d == null || d > maxD) return;
       const grade = (f.monster?.power ?? '') || (f.tier ?? '');
       out.push({
@@ -1333,7 +1333,7 @@ export function botLairPlan(
       asked < BOT_LAIR_MAX_RUMOURS()
         ? cands
             .filter((x) => !askedProv.has(x.X.id) && askable(x))
-            .map((x) => ({ x, d: x.X.id === pos.id ? 0 : botPathLen(G, pi, pos, x.X.id, true) }))
+            .map((x) => ({ x, d: x.X.id === pos.id ? 0 : botPathLen(input, pi, pos, x.X.id, true) }))
             .filter((o): o is ALairInReach => o.d != null && o.d + 1 <= left())
             .sort((a, b) => a.d - b.d)
         : [];
@@ -1343,13 +1343,13 @@ export function botLairPlan(
         : searches < BOT_LAIR_MAX_SEARCHES()
           ? cands
               .filter((x) => !used.has(theLairsKey(x)) && searchable(x))
-              .map((x) => ({ x, d: x.X.id === pos.id ? 0 : botPathLen(G, pi, pos, x.X.id, true) }))
+              .map((x) => ({ x, d: x.X.id === pos.id ? 0 : botPathLen(input, pi, pos, x.X.id, true) }))
               .filter((o): o is ALairInReach => o.d != null && o.d + 1 <= left())
               .sort((a, b) => a.d - b.d || b.x.grade - a.x.grade)
           : [];
     const o = opts[0];
     if (o !== undefined) {
-      const path = o.d > 0 ? (botPathDirs(G, pi, pos, o.x.X.id, left() - 1, true) ?? []) : [];
+      const path = o.d > 0 ? (botPathDirs(input, pi, pos, o.x.X.id, left() - 1, true) ?? []) : [];
       if (o.d > 0 && path.length !== o.d) {
         used.add(theLairsKey(o.x));
         continue;
@@ -1386,7 +1386,7 @@ export function botLairPlan(
     }
     const a = aopts[0];
     if (a !== undefined) {
-      const path = a.d > 0 ? (botPathDirs(G, pi, pos, a.x.X.id, left() - 1, true) ?? []) : [];
+      const path = a.d > 0 ? (botPathDirs(input, pi, pos, a.x.X.id, left() - 1, true) ?? []) : [];
       if (a.d > 0 && path.length !== a.d) {
         askedProv.add(a.x.X.id);
         continue;
@@ -1458,7 +1458,7 @@ export function botNearestOf(
   if (!P) return null;
   let best: { readonly X: Province; readonly d: number } | null = null;
   for (const X of list ?? []) {
-    const d = X.id === P.id ? 0 : botPathLen(G, pi, P, X.id, !!unarmed);
+    const d = X.id === P.id ? 0 : botPathLen(input, pi, P, X.id, !!unarmed);
     if (d == null) continue;
     // its own land's tax: in its report, so the view would agree; not moved in this row
     if (!best || d < best.d || (d === best.d && (X.tax || 0) > (best.X.tax || 0))) best = { X, d };
@@ -2060,7 +2060,7 @@ export function botOrphanHostOrders(
     if (!itHolds(G, pi, X) || X.terrain === 'sea' || orphan.has(X.id)) continue;
     const n = (asItsGuardReadsIt(X.garrisonArmies) ?? []).length - Math.min(2, botGarrisonTarget(input, X));
     if (n < theOrphanedHost.theUnitsBeyondItsGarrisonTargetAProvinceMustHoldToCountAsALeaderlessHost) continue;
-    const d = X.id === P.id ? 0 : botPathLen(G, pi, P, X.id, true);
+    const d = X.id === P.id ? 0 : botPathLen(input, pi, P, X.id, true);
     if (d == null || d > theOrphanedHost.theMostStepsAHeroWalksToTakeUpALeaderlessHost) continue;
     const sc =
       n * theOrphanedHost.theWorthOfEachUnitOfALeaderlessHost -
@@ -2071,7 +2071,7 @@ export function botOrphanHostOrders(
   const host = best.X;
   const path =
     best.d > 0
-      ? (botPathDirs(G, pi, P, host.id, theOrphanedHost.theMostStepsAHeroWalksToTakeUpALeaderlessHost, true) ?? [])
+      ? (botPathDirs(input, pi, P, host.id, theOrphanedHost.theMostStepsAHeroWalksToTakeUpALeaderlessHost, true) ?? [])
       : [];
   if (best.d > 0 && path.length !== best.d) return null;
   if (pre.length + path.length >= THE_ORDERS_A_HERO_GIVES_IN_A_SEASON) return null;
@@ -2286,7 +2286,7 @@ export function botRunSlayerSchool(input: TheInputAComputerRealmPlansFrom, roles
         const path =
           X === Ps.id
             ? []
-            : botPathDirs(G, pi, Ps, X, Math.min(p0, theSlayerSchool.theMostStepsASlayerWalksToALesson), true);
+            : botPathDirs(input, pi, Ps, X, Math.min(p0, theSlayerSchool.theMostStepsASlayerWalksToALesson), true);
         if (!path || path.length > p0 || path.length > theSlayerSchool.theMostStepsASlayerWalksToALesson) continue; // lessons within a few hops — a slayer is not drawn off to the front
         if (shownPX.owner !== pi && X !== Ps.id && path.length < arrive + 1) continue;
         const lv: Partial<Record<string, number>> = { ...asItsGuardReadsIt(sl.skills) };
@@ -2354,7 +2354,7 @@ export function botRunSlayerSchool(input: TheInputAComputerRealmPlansFrom, roles
       if (!kEnd || shownKEnd?.terrain == null || shownKEnd.terrain === 'sea' || kEnd.id === sl.location) return;
       if (!(shownKEnd.owner === pi || shownKEnd.owner == null)) return;
       const path = botPathDirs(
-        G,
+        input,
         pi,
         Ps,
         kEnd.id,

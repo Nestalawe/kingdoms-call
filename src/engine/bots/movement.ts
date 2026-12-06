@@ -257,7 +257,7 @@ export function botResurrectErrands(
       const P = G.world.provinces[c.location];
       if (!P) continue;
       const path =
-        P.id === X.id ? [] : botPathDirs(G, pi, P, X.id, theFallen.theMostHopsAMageWalksToRaiseTheFallen, true);
+        P.id === X.id ? [] : botPathDirs(input, pi, P, X.id, theFallen.theMostHopsAMageWalksToRaiseTheFallen, true);
       if (!path || path.length > theFallen.theMostHopsAMageWalksToRaiseTheFallen) continue;
       if (!best || path.length < best.path.length) best = { c, path };
     }
@@ -642,7 +642,7 @@ export function runBotMovement(
           const grounds = c._botRole === 'admiral' ? botCoastalPorts(input) : botFlyerPorts(input);
           const g = botNearestOf(input, c, grounds, true);
           if (g && g.d > 0) {
-            const path = botPathDirs(G, pi, P, g.X.id, maxHops, true);
+            const path = botPathDirs(input, pi, P, g.X.id, maxHops, true);
             if (path?.length) {
               theTurnsOrders(input)[c.id] = botFillOrders(
                 input,
@@ -704,7 +704,7 @@ export function runBotMovement(
               const theLand = N ? botMapAsKnown(G, pi)[N.id]?.terrain : null;
               if (!N || theLand == null || theLand === 'sea') break;
               const safe =
-                botPassable(G, pi, N) ||
+                botPassable(input, pi, N) ||
                 (follow.length === 0 && (asItsGuardReadsIt(o.desc) ?? '').startsWith('Advance')) ||
                 (follow.length === 0 &&
                   /^(Attack|Assault)/.test(o.desc || '') &&
@@ -952,7 +952,7 @@ export function runBotMovement(
           }
         }
         if (isLeader && homeId != null && c.location !== homeId) {
-          const path = botPathDirs(G, pi, P, homeId, maxHops, true);
+          const path = botPathDirs(input, pi, P, homeId, maxHops, true);
           if (path?.length) {
             theTurnsOrders(input)[c.id] = botFillOrders(
               input,
@@ -970,14 +970,14 @@ export function runBotMovement(
           for (const x of theProvincesOf(input)) {
             if (!itHolds(G, pi, x) || x.terrain === 'sea' || x.id === P.id || !theArmyTypesOf(x).length) continue;
             if (all.some((o) => o.id !== c.id && o.location === x.id)) continue;
-            const d = botPathLen(G, pi, P, x.id, true);
+            const d = botPathLen(input, pi, P, x.id, true);
             if (d == null || d > theSplits.theMostHopsAnUnarmedHeroSearchesForAProvinceToMusterIn) continue;
             const sc = (x.tax || 0) - d * theSplits.theWorthLostForEachHopToAProvinceToMusterIn;
             if (!bestM || sc > bestM.sc) bestM = { x, sc, d };
           }
           if (bestM) {
             const muster = bestM.x;
-            const path = botPathDirs(G, pi, P, muster.id, maxHops, true);
+            const path = botPathDirs(input, pi, P, muster.id, maxHops, true);
             if (path?.length) {
               theTurnsOrders(input)[c.id] = botFillOrders(
                 input,
@@ -1007,12 +1007,12 @@ export function runBotMovement(
       if (!isLeader && !roles.defenders.includes(c.id)) {
         let bestL: { l: Character; d: number } | null = null;
         for (const l of leaders) {
-          const d = botPathLen(G, pi, P, l.location, false);
+          const d = botPathLen(input, pi, P, l.location, false);
           if (d != null && (!bestL || d < bestL.d)) bestL = { l, d };
         }
         if (bestL && maxHops > 0) {
           const general = bestL.l;
-          const path = botPathDirs(G, pi, P, general.location, maxHops, false);
+          const path = botPathDirs(input, pi, P, general.location, maxHops, false);
           if (path?.length) {
             theTurnsOrders(input)[c.id] = botFillOrders(
               input,
@@ -1061,12 +1061,12 @@ export function runBotMovement(
             let bestAdj = null;
             for (let i = 0; i < 6; i++) {
               const N = botNeighbourProv(G, TP, i);
-              if (!N || !botPassable(G, pi, N)) continue;
-              const d = botPathLen(G, pi, P, N.id, false);
+              if (!N || !botPassable(input, pi, N)) continue;
+              const d = botPathLen(input, pi, P, N.id, false);
               if (d != null && (!bestAdj || d < bestAdj.d)) bestAdj = { N, d };
             }
             if (bestAdj && bestAdj.d < maxHops) {
-              const path = botPathDirs(G, pi, P, bestAdj.N.id, maxHops, false) ?? [];
+              const path = botPathDirs(input, pi, P, bestAdj.N.id, maxHops, false) ?? [];
               const mv = path.map((d) => aMoveOrderOnThePath(d, 'March on the invader'));
               for (let i = 0; i < 6; i++) {
                 const K = botNeighbourProv(G, bestAdj.N, i);
@@ -1080,7 +1080,7 @@ export function runBotMovement(
             }
           }
           if (c.location !== homeId) {
-            const path = botPathDirs(G, pi, P, homeId, maxHops, false);
+            const path = botPathDirs(input, pi, P, homeId, maxHops, false);
             if (path?.length) {
               theTurnsOrders(input)[c.id] = botFillOrders(
                 input,
@@ -1111,7 +1111,7 @@ export function runBotMovement(
       if (c._botRole === 'admiral' && !theUnitsWithGapsOf(c).some((a) => a != null && BOT_CARRIER_TYPES.has(a.type))) {
         const g = botNearestOf(input, c, botCoastalPorts(input), false);
         if (g && g.d > 0) {
-          const path = botPathDirs(G, pi, P, g.X.id, maxHops, false);
+          const path = botPathDirs(input, pi, P, g.X.id, maxHops, false);
           if (path?.length) {
             theTurnsOrders(input)[c.id] = botFillOrders(
               input,
@@ -1177,7 +1177,7 @@ export function runBotMovement(
         } else {
           const g = botNearestOf(input, c, botFlyerPorts(input), false);
           if (g && g.d > 0) {
-            const path = botPathDirs(G, pi, P, g.X.id, maxHops, false);
+            const path = botPathDirs(input, pi, P, g.X.id, maxHops, false);
             if (path?.length) {
               theTurnsOrders(input)[c.id] = botFillOrders(
                 input,
@@ -1381,7 +1381,7 @@ export function runBotMovement(
             ))
               continue;
             if (heroHireWage(theAlignmentOf(input), h.alignment, theBanWaived, h) == null) continue;
-            const d = botPathLen(G, pi, P, h.location, false);
+            const d = botPathLen(input, pi, P, h.location, false);
             if (d == null || d > maxHops - 1) continue;
             const de = d - botHireBias(input, h);
             if (!bestH || de < bestH.de) bestH = { h, d, de };
@@ -1389,7 +1389,7 @@ export function runBotMovement(
         if (bestH) {
           const wanderer = bestH.h;
           const wage = heroHireWage(theAlignmentOf(input), wanderer.alignment, theBanWaived, wanderer);
-          const path = botPathDirs(G, pi, P, wanderer.location, maxHops - 1, false) ?? [];
+          const path = botPathDirs(input, pi, P, wanderer.location, maxHops - 1, false) ?? [];
           if (path.length === bestH.d && wage != null && L.budget >= wage) {
             heroClaimed.add(wanderer.id);
             botSpend(L, wage);
@@ -1423,7 +1423,7 @@ export function runBotMovement(
       if (c.isKing && maxHops >= 1) {
         const ct = botConsecrateTarget(input, c, maxHops - 1);
         if (ct && ct.d > 0) {
-          const path = botPathDirs(G, pi, P, ct.X.id, maxHops - 1, false) ?? [];
+          const path = botPathDirs(input, pi, P, ct.X.id, maxHops - 1, false) ?? [];
           if (path.length === ct.d) {
             theTurnsOrders(input)[c.id] = botFillOrders(input, c, pre, [
               ...path.map((d) => aMoveOrderOnThePath(d, 'Carry the light to ' + ct.X.name)),
@@ -1452,7 +1452,7 @@ export function runBotMovement(
           theTurnsOrders(input)[c.id] = botFillOrders(input, c, pre, []);
           return;
         }
-        const path = botPathDirs(G, pi, P, ft, maxHops, false);
+        const path = botPathDirs(input, pi, P, ft, maxHops, false);
         if (path?.length) {
           const moves: PhaseOrder[] = [];
           let cur = P;
@@ -1485,7 +1485,7 @@ export function runBotMovement(
             !theArmyTypesOf(x).some((t) => t && !/garrison/i.test(t) && !BOT_NAVAL_TYPES.has(t))
           )
             continue;
-          const d = botPathLen(G, pi, P, x.id, false);
+          const d = botPathLen(input, pi, P, x.id, false);
           if (d == null || d > theSplits.theMostHopsAGeneralSearchesForAProvinceToRaiseAHostIn) continue;
           const sc =
             (x.tax || 0) -
@@ -1497,7 +1497,7 @@ export function runBotMovement(
         }
         if (bestM) {
           const muster = bestM.x;
-          const path = botPathDirs(G, pi, P, muster.id, maxHops, false);
+          const path = botPathDirs(input, pi, P, muster.id, maxHops, false);
           if (path?.length) {
             theTurnsOrders(input)[c.id] = botFillOrders(
               input,

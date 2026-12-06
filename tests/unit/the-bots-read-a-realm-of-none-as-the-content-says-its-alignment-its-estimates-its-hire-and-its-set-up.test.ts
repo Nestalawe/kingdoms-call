@@ -89,7 +89,7 @@ describe('the strength estimates: a realm of none gets no Druid waiver nor fervo
       fervour: botFervourMult(G, c, [], true),
       raised: botRecruitableTypes(
         aProvince as Parameters<typeof botRecruitableTypes>[0],
-        G as unknown as Parameters<typeof botRecruitableTypes>[1],
+        theInputAComputerRealmPlansFrom(G as unknown as GameState, 0),
         c as unknown as Parameters<typeof botRecruitableTypes>[2],
       ),
     };

@@ -2293,30 +2293,40 @@ describe("The strategy's helpers on what no matrix game hands them (P1-10b41)", 
         },
         () => fn('botRecruitableTypes')({ id: 0 }, null, null),
         () =>
-          fn('botRecruitableTypes')(aProvince({ armyTypes: ['Strange Levies', 'Mountain Guns', ''] }), aWorld(), {
-            player: 0,
-            race: 'Human',
-          }),
+          fn('botRecruitableTypes')(
+            aProvince({ armyTypes: ['Strange Levies', 'Mountain Guns', ''] }),
+            theInputOf(aWorld(), 0),
+            {
+              player: 0,
+              race: 'Human',
+            },
+          ),
         () =>
           fn('botRecruitableTypes')(
             aProvince({ armyTypes: ['Shieldwall Levies'], race: null }),
-            {
-              players: [{ alignment: '' }],
-              world: { provinces: [null, aProvince({ id: 1, col: 1, race: null, armyTypes: ['Orc Raiders'] })] },
-            },
+            theInputOf(
+              {
+                players: [{ alignment: '' }],
+                world: { provinces: [null, aProvince({ id: 1, col: 1, race: null, armyTypes: ['Orc Raiders'] })] },
+              },
+              0,
+            ),
             { player: 0, race: 'Orcish' },
           ),
         () =>
           fn('botRecruitableTypes')(
             aProvince({ armyTypes: ['Shieldwall Levies'], race: 'Human' }),
-            {
-              world: {
-                provinces: [
-                  aProvince({ id: 1, col: 1, race: 'Orcish' }),
-                  aProvince({ id: 2, col: 1, race: 'Orcish', armyTypes: ['', 'Goblin Horde'] }),
-                ],
+            theInputOf(
+              {
+                world: {
+                  provinces: [
+                    aProvince({ id: 1, col: 1, race: 'Orcish' }),
+                    aProvince({ id: 2, col: 1, race: 'Orcish', armyTypes: ['', 'Goblin Horde'] }),
+                  ],
+                },
               },
-            },
+              0,
+            ),
             { player: null, race: 'Orcish' },
           ),
         () => fn('botDrillOrder')(theInputOf({}, 0), {}),
@@ -2475,40 +2485,40 @@ describe("The strategy's helpers on what no matrix game hands them (P1-10b41)", 
           const c = { id: 1, player: 0, alive: true, location: 0, race: 'Orcish' };
           const L = aLedger();
           return [
-            fn('botRecruitableTypes')(prov, G, c),
+            fn('botRecruitableTypes')(prov, theInputOf(G, 0), c),
             fn('botFieldRecruitTokensCore')(theInputOf(G, 0), c, prov, L),
             L,
-            fn('botRecruitableTypes')(prov, { world: {} }, c),
+            fn('botRecruitableTypes')(prov, theInputOf({ world: {} }, 0), c),
           ];
         },
         () =>
           fn('botRecruitableTypes')(
             aProvince({ armyTypes: ['Shieldwall Levies', 'Strange Levies'], race: null }),
-            aWorld(),
+            theInputOf(aWorld(), 0),
             { player: 0, race: 'Human' },
           ),
         () =>
           fn('botRecruitableTypes')(
             aProvince({ armyTypes: ['Shieldwall Levies', 'Strange Levies'], race: '' }),
-            aWorld(),
+            theInputOf(aWorld(), 0),
             { player: 0, race: 'Human' },
           ),
         () =>
           fn('botRecruitableTypes')(
             aProvince({ armyTypes: ['Shieldwall Levies', 'Elder Dragons'] }),
-            aWorld({ players: [{ alignment: 'Good', race: 'Human', discoveries: 5 }], characters: [] }),
+            theInputOf(aWorld({ players: [{ alignment: 'Good', race: 'Human', discoveries: 5 }], characters: [] }), 0),
             { player: 0, race: 'Human', skills: {}, armies: [] },
           ),
         () =>
           fn('botRecruitableTypes')(
             aProvince({ armyTypes: ['Elder Dragons', 'Shieldwall Levies'], race: null }),
-            aWorld({ players: [{ alignment: 'Good', race: 'Human', discoveries: [] }], characters: [] }),
+            theInputOf(aWorld({ players: [{ alignment: 'Good', race: 'Human', discoveries: [] }], characters: [] }), 0),
             { player: 0, race: 'Human', skills: {}, armies: [] },
           ),
         () =>
           fn('botRecruitableTypes')(
             aProvince({ armyTypes: ['Elder Dragons', 'Shieldwall Levies'], race: '' }),
-            aWorld({ players: [{ alignment: 'Good', race: 'Human', discoveries: [] }], characters: [] }),
+            theInputOf(aWorld({ players: [{ alignment: 'Good', race: 'Human', discoveries: [] }], characters: [] }), 0),
             { player: 0, race: 'Human', skills: {}, armies: [] },
           ),
         () =>
@@ -3302,7 +3312,10 @@ describe("The bots plan their routes on their own realm's map (B-17j1, R-043)", 
   test('an unarmed route does not cross a province the realm has never seen, and crosses one it remembers', () => {
     const blank = aRowOfFour([0, null, null, null]);
     expect(fn('botPathAny')(theInputOf(blank, 0), theFirst(blank), 3, 5), 'the third never seen').toBeNull();
-    expect(fn('botPathDirs')(blank, 0, theFirst(blank), 3, 5, true), 'the same, a hero unarmed').toBeNull();
+    expect(
+      fn('botPathDirs')(theInputOf(blank, 0), 0, theFirst(blank), 3, 5, true),
+      'the same, a hero unarmed',
+    ).toBeNull();
     const remembered = aRowOfFour([0, null, null, null], {
       _provMemory: { 2: { terrain: 'plains', owner: null, tax: 1, armyTypes: [] } },
     });
@@ -3310,16 +3323,22 @@ describe("The bots plan their routes on their own realm's map (B-17j1, R-043)", 
       fn('botPathAny')(theInputOf(remembered, 0), theFirst(remembered), 3, 5),
       'the third remembered',
     ).toHaveLength(3);
-    expect(fn('botPathDirs')(remembered, 0, theFirst(remembered), 3, 5, true), 'a hero unarmed').toHaveLength(3);
+    expect(
+      fn('botPathDirs')(theInputOf(remembered, 0), 0, theFirst(remembered), 3, 5, true),
+      'a hero unarmed',
+    ).toHaveLength(3);
   });
   test("an armed route does not cross an ally's province the realm has never seen, and crosses one it remembers as the ally's", () => {
     const blank = aRowOfFour([0, 1, 1, null]);
-    expect(fn('botPathDirs')(blank, 0, theFirst(blank), 3, 5), 'the third never seen').toBeNull();
+    expect(fn('botPathDirs')(theInputOf(blank, 0), 0, theFirst(blank), 3, 5), 'the third never seen').toBeNull();
     // remembered as the ally's (no one holds it now): crossed as the realm last saw it
     const remembered = aRowOfFour([0, 1, null, null], {
       _provMemory: { 2: { terrain: 'plains', owner: 1, tax: 1, armyTypes: [] } },
     });
-    expect(fn('botPathDirs')(remembered, 0, theFirst(remembered), 3, 5), 'the third remembered').toHaveLength(3);
+    expect(
+      fn('botPathDirs')(theInputOf(remembered, 0), 0, theFirst(remembered), 3, 5),
+      'the third remembered',
+    ).toHaveLength(3);
   });
 });
 
@@ -5225,7 +5244,7 @@ describe("The bots' relations read the content's states (B-06au, B-06av)", () =>
         world: { provinces: [theirGround] },
         characters: [{ id: 1, alive: true, player: 0, location: theirGround.id }],
       });
-    expect(byState((s) => fn('botPassable')(onItsMap(s), 0, theirGround))).toEqual([
+    expect(byState((s) => fn('botPassable')(theInputOf(onItsMap(s), 0), 0, theirGround))).toEqual([
       'enemy: false',
       'allied: true',
       'neutral: false',

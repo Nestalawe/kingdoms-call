@@ -498,7 +498,7 @@ export function botTrainOrders(
         mo.some((x) => x && (x.action === THE_HERO_ORDERS.move.key || x.action === THE_HERO_ORDERS.encounter.key))
       )
         continue;
-      const d = m.location === c.location ? 0 : botPathLen(G, pi, P, m.location, true);
+      const d = m.location === c.location ? 0 : botPathLen(input, pi, P, m.location, true);
       if (d == null || d > THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.specialistsWork.theProvincesAwayAMentorMayStand) continue;
       const sc = ml * THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.specialistsWork.theWorthOfEachLevelOfAMentorsSkill - d;
       if (!best || sc > best.sc) best = { m, d, sc };
@@ -512,7 +512,7 @@ export function botTrainOrders(
   if (dest != null && P && c.location !== dest) {
     const D = G.world.provinces[dest];
     const path =
-      botPathDirs(G, pi, P, dest, Math.max(0, THE_ORDERS_A_HERO_GIVES_IN_A_SEASON - 1 - pre.length), true) ?? [];
+      botPathDirs(input, pi, P, dest, Math.max(0, THE_ORDERS_A_HERO_GIVES_IN_A_SEASON - 1 - pre.length), true) ?? [];
     path.forEach((d) => mv.push(aMoveOrderOnThePath(d, 'Rendezvous at ' + (D ? D.name : '') + why2)));
   }
   const pr = {
@@ -569,7 +569,7 @@ export function botScholarOrders(
       const theWork = THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.specialistsWork;
       const path = P
         ? (botPathDirs(
-            G,
+            input,
             pi,
             P,
             king.location,
@@ -580,7 +580,7 @@ export function botScholarOrders(
             true,
           ) ?? [])
         : [];
-      const d = P ? botPathLen(G, pi, P, king.location, true) : null;
+      const d = P ? botPathLen(input, pi, P, king.location, true) : null;
       if (d != null && path.length === d && d <= theWork.theProvincesAwayTheKingMayBeForAScholarToJoinHim) {
         const out = [...pre, ...path.map((x) => aMoveOrderOnThePath(x, 'Study with the king'))];
         while (out.length < THE_ORDERS_A_HERO_GIVES_IN_A_SEASON)
@@ -637,7 +637,7 @@ export function botScoutTarget(input: TheInputAComputerRealmPlansFrom, c: Charac
     if (theMap[X.id]?.terrain === 'sea') continue;
     const mapped = Number(X.exploredBy?.[pi]) || 0;
     if (mapped >= 100) continue;
-    const d = X.id === from.id ? 0 : botPathLen(G, pi, from, X.id, true);
+    const d = X.id === from.id ? 0 : botPathLen(input, pi, from, X.id, true);
     if (d == null || d > maxD) continue;
     const theWork = THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.specialistsWork;
     const wild = isTheRaceOneOfTheWildsSubRaces(asItsGuardReadsIt(X.race)) ? theWork.theWorthOfWildGroundToAScout : 0;
@@ -662,7 +662,7 @@ export function botScoutOrders(
   const theProvincesAway = THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.specialistsWork.theProvincesAwayAScoutGoes;
   const t = botScoutTarget(input, c, theProvincesAway);
   if (!t) return null;
-  const path = t.d > 0 ? (botPathDirs(G, pi, P, t.X.id, theProvincesAway, true) ?? []) : [];
+  const path = t.d > 0 ? (botPathDirs(input, pi, P, t.X.id, theProvincesAway, true) ?? []) : [];
   if (t.d > 0 && path.length !== t.d) return null;
   if (pre.length + path.length >= THE_ORDERS_A_HERO_GIVES_IN_A_SEASON) return null;
   const out = [...pre, ...path.map((d) => aMoveOrderOnThePath(d, 'Scout ' + t.X.name))];
@@ -1017,7 +1017,7 @@ export function botThiefOrders(
       if (lair) {
         const path =
           lair.d > 0
-            ? (botPathDirs(G, pi, P, lair.X.id, theTheft.theProvincesAwayAThiefLooksForAHoardToRob, true) ?? [])
+            ? (botPathDirs(input, pi, P, lair.X.id, theTheft.theProvincesAwayAThiefLooksForAHoardToRob, true) ?? [])
             : [];
         if (
           (lair.d === 0 || path.length === lair.d) &&
@@ -1087,7 +1087,7 @@ export function botLairTarget(input: TheInputAComputerRealmPlansFrom, c: Charact
     if (bo != null && bo !== pi && botRelationRaw(G, pi, bo) !== THE_STATES_TWO_REALMS_STAND_IN.allied) continue;
     const li = botBeatableLairIn(input, c, X);
     if (li < 0) continue;
-    const d = X.id === from.id ? 0 : botPathLen(G, pi, from, X.id, true);
+    const d = X.id === from.id ? 0 : botPathLen(input, pi, from, X.id, true);
     if (d == null || d > maxD) continue;
     const f = theLairAt(X, li);
     const sc =
@@ -1406,7 +1406,7 @@ export function botMageOrders(
     for (const X of theProvincesOf(input)) {
       // its own land from its view (B-17bp), here and beside it; land type and tax stay on the saved game (P1-23i)
       if (!itHolds(G, pi, X) || X.terrain === 'sea') continue;
-      const d = X.id === P.id ? 0 : botPathLen(G, pi, P, X.id, true);
+      const d = X.id === P.id ? 0 : botPathLen(input, pi, P, X.id, true);
       if (
         d == null ||
         d > theMage.theProvincesAwayAWhiteMageGoesToBlessGround ||
@@ -1426,7 +1426,8 @@ export function botMageOrders(
       if (!bestR || sc > bestR.sc) bestR = { X, d, sc };
     }
     if (bestR && bestR.d > 0) {
-      const path = botPathDirs(G, pi, P, bestR.X.id, theMage.theProvincesAwayAWhiteMageGoesToBlessGround, true) ?? [];
+      const path =
+        botPathDirs(input, pi, P, bestR.X.id, theMage.theProvincesAwayAWhiteMageGoesToBlessGround, true) ?? [];
       if (path.length === bestR.d) {
         const bl = botCastPlan(input, c, bestR.X, { max: theMage.theMostCastsAMageGivesToBlessAProvince }).filter(
           (o) => o.target === theNameOfTheSpell('bless-province'),
@@ -1597,7 +1598,7 @@ export function botDefenderPost(input: TheInputAComputerRealmPlansFrom, c: Chara
       : 0; // Sept 2026: hold ground where our troops fight best
   let best: { readonly X: Province; readonly d: number; readonly sc: number } | null = null;
   for (const X of owned) {
-    const d = X.id === P.id ? 0 : botPathLen(G, pi, P, X.id, !armed);
+    const d = X.id === P.id ? 0 : botPathLen(input, pi, P, X.id, !armed);
     if (d == null) continue;
     const sc = cover(X) + raise(X) + ground(X) - d * theDefenders.whatEachStepAwayTakesOffADefendersPost;
     if (!best || sc > best.sc) best = { X, d, sc };
@@ -1605,7 +1606,7 @@ export function botDefenderPost(input: TheInputAComputerRealmPlansFrom, c: Chara
   if (best && c._botPost != null && c._botPost !== best.X.id) {
     const cur = owned.find((x) => x.id === c._botPost);
     if (cur) {
-      const d = cur.id === P.id ? 0 : botPathLen(G, pi, P, cur.id, !armed);
+      const d = cur.id === P.id ? 0 : botPathLen(input, pi, P, cur.id, !armed);
       const sc =
         cover(cur) +
         raise(cur) +
@@ -1646,7 +1647,7 @@ export function botDefenderOrders(
     );
     const path =
       botPathDirs(
-        G,
+        input,
         pi,
         P,
         post.X.id,
@@ -2009,7 +2010,7 @@ export function botChainHops(
     }
     const ft = botFrontierTarget(input, cur);
     if (ft == null) break;
-    const path = botPathDirs(G, pi, cur, ft, hopsLeft);
+    const path = botPathDirs(input, pi, cur, ft, hopsLeft);
     if (!path?.length) break;
     for (const d of path) {
       const N: Province | null | undefined = botNeighbourProv(G, cur, theWayOnThePath(d));
@@ -2058,7 +2059,7 @@ export function botDistantStrike(
     for (const cur of q) {
       for (let i = 0; i < 6; i++) {
         const N = botNeighbourProv(G, cur, i);
-        if (!N || seen.has(N.id) || !botPassable(G, pi, N)) continue;
+        if (!N || seen.has(N.id) || !botPassable(input, pi, N)) continue;
         seen.add(N.id);
         next.push(N);
         // does N border something we can take?
@@ -2115,7 +2116,7 @@ export function botDistantStrike(
     q = next;
   }
   if (!best) return null;
-  const path = botPathDirs(G, pi, P, best.id, 99, false);
+  const path = botPathDirs(input, pi, P, best.id, 99, false);
   if (!path?.length) return null;
   const moves: PhaseOrder[] = [];
   let cur = P;
