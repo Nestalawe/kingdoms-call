@@ -13,6 +13,5 @@ ritual site and charges the province's guard. They fight at full strength. Today
 
 **Note:** Decided, not yet built. Left: the shortfall's check (`druIdPenaltyMult`), the bots' copy
 (`engine/bots/intel.ts`) and the army card's spare a beast the Wild Hunt holds; a unit case each first, and its
-balance report. Not ruled: whether [R-036](R-036-druid-mastery.md)'s mastery counts from 0 for these beasts, as it does
-for the realms' waivers (the rulebook's mastery line leaves the Wild Hunt out): question 206 in
-[the questions file](../questions-for-the-maintainers.md).
+balance report. [R-036](R-036-druid-mastery.md)'s mastery still counts from each beast's own need, not from 0:
+[R-239](R-239-the-wild-hunts-beasts-count-druid-mastery-from-their-own-need.md).

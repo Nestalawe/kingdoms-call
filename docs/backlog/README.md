@@ -67,44 +67,20 @@ The bots' improvement machinery (B-17) works end to end: its finished rows are i
 ([part 1](finished-steps-the-new-items-b-nn.md#b-17-the-bots-improvement-machinery) and
 [part 2](finished-steps-the-new-items-b-nn-part-2.md#b-17-continued)).
 
-### 1. The handover's docs fixes
-
-The routes through the docs, set right before the owner's own sessions start: every guide found from the reading
-order, the pull request template, one home for each word and fact, roles in place of people's names, and one way to
-merge. One stack, in this order.
-
-**Why here** (a maintainer's answer of 6 December): before the handover, so that the owner's first sessions follow the
-right routes through the docs, and merge one way.
-
-Each of its rows is finished, so the group holds no row.
-
-### 2. Ready for the owner's sessions
-
-**Why here** (a maintainer's answer of 6 December): the owner's first "what next?" reads the top of this list, so it is
-made current first; a maintainer's answers take days, so the questions go early.
-
-| Id | What | Impact | Outcome | Size | Maintainer ✓ | Status | PR | Why here |
-|---|---|---|---|---|---|---|---|---|
-| B-39 | The backlog made current: the top and Next say what is left and what comes next (no empty group, no history restated, the rows waiting for a maintainer marked ⏸); a row whose pull requests have all merged leaves, or is rescoped; an After already met is dropped; the sweeps' rows stop naming a finished step as the change that will fix them, and name `.ts` files, not `.js`; the road gives each part of the redesign's ground its state. It edits KD-359 and KD-395 (each half fixed) and KD-213 (its first part gone) | The owner and the maintainers: a session's first "what next?" reads a top that is true | Phase 1 | Small | – | ⬜ | | First: the owner's first "what next?" reads the top |
-| B-41 | Two questions for the maintainers: whether the Sage's level-8 perk raises the tax of the province he stands in, as [R-059](../rulings/R-059-sage-level-8.md) says, or only of one his realm holds, as the game does; and whether every migration is tried on staging, or only when its risk asks (the docs say both). Each answer becomes a ruling or a decision in the pull request after | The maintainers: two places where the docs and the game disagree get an answer, not a guess | Phase 1 | Small | – | ⬜ | | Early: the answers take days |
-
-### 3. BOT-V1, each computer realm plans from its own view
+### 1. BOT-V1, each computer realm plans from its own view
 
 B-17 is a group ([its heading and its rows](the-b-17-group-the-bots-improvement-machinery.md#b-17-the-bots-improvement-machinery)).
-BOT-V1 makes a computer realm plan from its realm's view. The move is built. #1019 built the bots' input (B-17cf),
-the check on a realm's own forces (B-17cr) and most fixes; #1020 built the heir (B-17cs), the fixes' tails, B-17ct and
-most of B-17cg to B-17cj: one commit a row, with one proof at the end (a maintainer's answer of 5 December); #1034
-built the last fix (a sea's guards by the beasts the map shows, R-210) and more of B-17cg to B-17cj. What is left, in
+BOT-V1 makes a computer realm plan from its realm's view; the move is built. What is left, in
 [its own file](the-b-17-group-bot-v1-a-computer-realm-plans-from-its-realms-view.md): the rest of B-17cg to B-17cj
-(the caches and the records keyed by the saved game; the reads the
-files' list readers and the passes still make), then B-17ck. #1019 also found KD-635, KD-636 and KD-637, #1020 found
-KD-638, and #1034 found KD-642 and KD-643 (not yet assessed).
+(the caches and the records keyed by the saved game; the reads the files' list readers and the
+passes still make), then B-17ck. The defects found building it are KD-635 to KD-638, KD-642 and KD-643 (not yet
+assessed).
 
 **Why here** (a maintainer's answers of 3, 4 and 5 December): BOT-V1 is the next change to how the bots play, and
 the work most at hand. It comes before the new alignment abilities, so that their balance reports measure the
 abilities, not a bots fix landing beside them.
 
-### 4. The bots' topic file
+### 2. The bots' topic file
 
 A lettered row of [B-32, the docs sweep](the-later-group-b-32-the-docs-sweep.md#b-32-the-docs-sweep).
 
@@ -115,19 +91,14 @@ the guide describes BOT-V1's code once B-17ck is built.
 |---|---|---|---|---|---|---|---|---|
 | B-32e | The bots' topic file: a guide in `docs/architecture/` to the bots' code (how a computer realm plans its turn from its realm's view, its weights, and the league that judges a change to them), linked from ARCHITECTURE.md and from the search guide's table of areas. After B-17ck | Agents and the maintainers: a change to the bots starts from a guide, not from reading their code whole | Phase 1 | Medium | – | ⬜ | | After BOT-V1: the next bots fixes start from it |
 
-### 5. The tools' defects found building Runs C and D
+### 3. The first rulings and known defects
 
-Placed before the rulings by a maintainer's answer of 3 December, so that the tools that judge a bot change and play a
-realm are sound when BOT-V1's rows start. Each of them is fixed, so the group holds no row.
-
-### 6. The first rulings and known defects
-
-After group 5, the rulings and the known defects come by the default order:
+After the bots' topic file, the rulings and the known defects come by the default order:
 [Later's first group](the-later-group-what-serves-a-later-outcome-or-waits.md#the-rulings-and-the-known-defects-after-the-rebuild)
 in its order, then [the known defects that change a turn's result](the-later-group-the-known-defects-that-change-a-turns-result.md)
 (a turn that stops first), then [the rulings to build](the-rulings-decided-not-built.md), then the words batch and the
 sweeps ([Later](the-later-group-what-serves-a-later-outcome-or-waits.md#the-words-batch-and-the-sweeps)). The rows on
-what a realm sees (KD-049, P1-23j, P1-23h, P1-23i, P1-23ag, P1-23bd, P1-23bg, and the defects marked ✓) wait for a
+what a realm sees (KD-049, P1-23j, P1-23h, P1-23i, P1-23ag, P1-23bd, P1-23bg, B-45, and the defects marked ✓) wait for a
 maintainer's day: the next rows are the known defects that change a turn's result.
 
 ## Not yet assessed
