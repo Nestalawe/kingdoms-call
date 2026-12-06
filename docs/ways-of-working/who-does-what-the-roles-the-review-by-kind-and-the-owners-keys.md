@@ -44,9 +44,9 @@ kind. Then:
 |---|---|---|
 | **A batch, or a fix players notice** | A maintainer | The top half in game terms, the playtester notes, the balance report; staging when the pull request says it is needed |
 | **A refactor, or a row of a stack** | A maintainer | The Staging section, CI on the head commit, the open code-scanning alerts. The lower half is a short record; for intent and impact they ask for [an explanation](explaining-a-pull-request-its-intent-and-its-impact.md) |
-| **Maintainer ✓: security, the database, CI and deploy, the harness, who can see or change data** | The maintainers talk it through before the merge (D-07) | The whole change. A dangerous path gets a warning comment that never blocks the merge; the list is read from the pull request's base branch, so an edit to it affects later pull requests only ([CLAUDE.md](../../CLAUDE.md), "Dangerous paths") |
+| **Maintainer ✓: security, the database, CI and deploy, the harness, who can see or change data** | The maintainers, before the merge ([dangerous paths](../../CLAUDE.md#dangerous-paths-talk-it-through-with-a-maintainer)) | The whole change |
 | **A database change** | A maintainer reviews it; the owner approves it going live | The migration and its rollback; it is tried on staging first ([how a migration goes live](../../supabase/README.md#how-a-migration-goes-live)) |
-| **An update of dependencies** | A maintainer | `package.json`, the lock file and `.github/` are dangerous paths |
+| **An update of dependencies** | A maintainer | `package.json`, the lock file and `.github/` are [dangerous paths](../../CLAUDE.md#dangerous-paths-talk-it-through-with-a-maintainer) |
 
 A security fix has a neutral title and description ([CLAUDE.md](../../CLAUDE.md#rules), "Never" 5).
 

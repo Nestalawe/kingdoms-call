@@ -69,12 +69,8 @@ setting to make it pass. Claude writes down what failed and how, and you pass it
 
 ## What waits for the other maintainer before you merge
 
-Talk these through with the other maintainer first
-([the review, by kind](who-does-what-the-roles-the-review-by-kind-and-the-owners-keys.md#the-review-by-kind-of-pull-request)):
-- a database change;
-- security, and who can see or change data (how much one realm sees of another's too);
-- CI, the deploy, the automatic checks, or any path that gets the dangerous-paths warning comment;
-- a backlog row with ✓ in its Maintainer column.
-
+Some pull requests are talked through with the other maintainer first: which ones is in
+[dangerous paths](../../CLAUDE.md#dangerous-paths-talk-it-through-with-a-maintainer), and what each maintainer reads in
+[the review, by kind](who-does-what-the-roles-the-review-by-kind-and-the-owners-keys.md#the-review-by-kind-of-pull-request).
 The pull request's first line says so. If Claude finds a security weakness, it tells you in the session only: pass it
 to the other maintainer in private, never in an issue or a pull request ([CLAUDE.md](../../CLAUDE.md#rules), "Never" 5).

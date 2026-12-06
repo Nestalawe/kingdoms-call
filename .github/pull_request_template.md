@@ -80,9 +80,7 @@ None.
 
 ## Checklist
 
-- [ ] Needs a maintainer's look? Say so in the first line of the description if this changes who can see or change
-      data, is a step with Maintainer ✓ in the backlog, or a unit step. (A change to a path in `.github/dangerous-paths` gets a
-      warning comment anyway; talk it through with a maintainer before merging.)
+- [ ] Needs a maintainer's look? If so, the description's first line says so (when: "Dangerous paths" in `CLAUDE.md`).
 - [ ] Updates the home of each fact it changes? (A step's PR its backlog row; see "Where documentation goes" in `CLAUDE.md`.)
 - [ ] Rule changes are mirrored everywhere the rule is restated (engine, player portal, rulebooks).
 - [ ] `docs/ARCHITECTURE.md` / `docs/traps.md` / `CLAUDE.md` updated, if this makes them wrong.

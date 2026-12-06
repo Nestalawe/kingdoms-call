@@ -97,7 +97,7 @@ for the maintainers; the rest can be technical.
 - **Stays the same:** what the game does and how it looks; the balance baseline.
 - **Gather:** what moves, from which version to which; the changelogs' breaking changes; what in the repo uses it.
 - **Do:** one tool, or one group of tools that move together, a PR. `package.json`, the lockfile, `.nvmrc` and
-  `.github/` are dangerous paths: a maintainer looks.
+  `.github/` are [dangerous paths](../../CLAUDE.md#dangerous-paths-talk-it-through-with-a-maintainer).
 - **Prove:** `npm test`, `npx playwright test` and the access-rule tests, all green; the balance baseline doesn't move.
 
 ### Audit
@@ -165,7 +165,7 @@ The tranche's plan is the seven parts above. Its rows (part 3) add, for each row
 - its base (the row before; the first from `main`) and what it depends on;
 - its size (in minutes, from the last tranche's rows of the same kind), and a split it may make if it grows;
 - the counts it lowers, measured on `main` at the scoping, not copied from an older plan;
-- whether a maintainer must look (a ✓ step, `.github/dangerous-paths`, who can see or change data).
+- whether a maintainer must look ([dangerous paths](../../CLAUDE.md#dangerous-paths-talk-it-through-with-a-maintainer)).
 
 How a scoping measures, and the check a run makes before it decides a fork:
 [scoping a tranche](../ways-of-working/scoping-a-tranche-and-deciding-a-fork-in-a-run.md). A fork found while

@@ -26,9 +26,8 @@ database rebuilt for its pull request, before merging.
 
 **Trying a change before players see it:** [docs/staging.md](docs/staging.md).
 
-A PR that changes the database, the workflows, the build or third-party code (the paths in `.github/dangerous-paths`)
-gets a warning comment asking to talk it through with Theo before merging
-(`.github/workflows/dangerous-paths.yml`). It never blocks the merge.
+Some PRs are talked through with a maintainer before they merge, and a warning comment names them:
+[dangerous paths](CLAUDE.md#dangerous-paths-talk-it-through-with-a-maintainer).
 
 Working on the code, or an agent starting a session? Read [CLAUDE.md](CLAUDE.md) first, then
 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) and [docs/traps.md](docs/traps.md). Working with Claude in the desktop app (the owner's

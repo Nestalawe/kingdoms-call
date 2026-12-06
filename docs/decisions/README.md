@@ -23,9 +23,8 @@ A maintainer answered D-01 to D-07 on 2026-09-29, and D-08 to D-13 on 2026-10-11
   [R-074](../rulings/R-074-dispatch-limits.md).
 - **D-06:** one pull request a batch, one commit an item: [CLAUDE.md](../../CLAUDE.md#how-work-arrives). A batch's
   items go into the backlog too, each with its impact and its position, like any other work.
-- **D-07:** security, database and cutover changes are talked through with a maintainer before they merge. Nothing
-  on GitHub enforces it: a pull request that changes a dangerous path gets a warning
-  comment, which never blocks the merge ([CLAUDE.md](../../CLAUDE.md), "Dangerous paths").
+- **D-07:** some changes are talked through with a maintainer before they merge: which ones, and the warning comment
+  that never blocks the merge, are in [dangerous paths](../../CLAUDE.md#dangerous-paths-talk-it-through-with-a-maintainer).
 - **D-08:** a GM finds players by name, never by email: [R-098](../rulings/R-098-players-found-by-name.md).
 - **D-09:** a GM sees their own games' statistics, and the Overlord every game's:
   [R-099](../rulings/R-099-statistics-and-hall-of-fame-editing.md).
