@@ -16,18 +16,29 @@ import { defineConfig, type TestProjectInlineConfiguration } from 'vitest/config
 import { DEFAULT_SEED, FIXED } from './tests/setup/fixed.mts';
 import { LEVELS, type Level } from './tests/setup/the-test-levels.mts';
 import { aCoverageRun, THE_COVERAGE_RUNS_CEILING_MS } from './tests/lib/the-coverage-runs-ceiling.mts';
+import { testFilesAtOnce } from './tests/lib/the-test-files-at-once.mts';
 
 // Set here as well as in `env`, so the worker processes start with them (the locale is read at start-up).
 Object.assign(process.env, FIXED, { KC_SEED: (process.env['KC_SEED'] ?? '') || DEFAULT_SEED });
-// How many test files run at once (maxWorkers): two fewer than the cores, at least 2 (no more than the cores) and at
-// most 8; within a file, up to one concurrent test per core (maxConcurrency). Measured (P1-01d, 2026-11-06, npm test three
-// times each on an idle 14-core laptop, 291 files and 8,668 tests, the same names and results every run): 2 at once
-// 189 s, 4 101 s, 8 62 s, 14 59 s; at 14 a page test used more than half its time limit in every run, at 8 none did.
-// On CI's 4-core runners 4 at once failed 4 tests at their time limits (#432's first run), so CI keeps 2.
+// How many test files run at once (maxWorkers, tests/lib/the-test-files-at-once.mts): two fewer than the cores, at
+// least 2 (no more than the cores) and at most 8, or 3 on Windows; within a file, up to one concurrent test per core
+// (maxConcurrency). Measured (P1-01d, 2026-11-06, npm test three times each on an idle 14-core laptop, 291 files and
+// 8,668 tests, the same names and results every run): 2 at once 189 s, 4 101 s, 8 62 s, 14 59 s; at 14 a page test used
+// more than half its time limit in every run, at 8 none did. On CI's 4-core runners 4 at once failed 4 tests at their
+// time limits (#432's first run), so CI keeps 2.
+// Windows (2026-12-06, a 16-core Windows 11 laptop, 591 files and 14,346 tests, the clone and %TEMP% excluded from
+// virus scanning as the owner's how-to says): 8 at once failed planted Date.now() in engine-purity.test.ts at its 5 s
+// limit in three runs of three (5.4 s, 5.5 s, 6.0 s; about 261 s each); 4 at once passed three runs (370 s to 463 s),
+// its nearest test 3.5 s, 2.9 s and, on a busy run, 4.9 s of 5 s; 3 at once passed three runs (470 s to 546 s), its
+// nearest test 2.8 s to 2.9 s of 5 s, busy run included; 2 at once passed in 664 s, 2.6 s of 5 s. So 3. With scanning
+// on, every count was slower and 4 failed 2 tests: the exclusion is part of a Windows computer's setup.
 // KC_JOBS=N runs N files at once, and up to N concurrent tests in each: KC_JOBS=1 runs one at a time.
 const jobs = Number(process.env['KC_JOBS']) || os.availableParallelism();
-const cores = os.availableParallelism();
-const files = Number(process.env['KC_JOBS']) || Math.min(8, Math.max(2, cores - 2), cores);
+const files = testFilesAtOnce({
+  cores: os.availableParallelism(),
+  platform: process.platform,
+  kcJobs: process.env['KC_JOBS'],
+});
 
 // The coverage limits (plan P1-10z): how much of src/engine, src/views and src/shared the unit and scenario tests run,
 // as Vitest's own coverage (@vitest/coverage-v8) measures it, folder by folder. Coverage is off in npm test. CI runs
