@@ -18,6 +18,7 @@
 import type { PlayerView } from '../sight/what-each-realm-may-see-of-the-world.ts';
 import type { Character, GameState } from '../../schemas/saved-game-state.ts';
 import type { PhaseOrder } from '../../schemas/orders-a-realm-submits.ts';
+import { asItsGuardReadsIt } from '../rules-on-plain-values/a-guarded-value-read-as-it-is-and-a-skill-held-above-nothing.ts';
 import { theViewAComputerRealmPlansFrom } from './the-world-a-computer-realm-plans-from-kept-as-the-last-turn-ended.ts';
 
 /** A realm's record in the saved game. */
@@ -41,7 +42,8 @@ export interface TheInputAComputerRealmPlansFrom {
   readonly turn: number;
   /** The realm's view of the world as the last turn ended; null where no turn kept the world. */
   readonly view: () => PlayerView | null;
-  /** The realm's own record as it stands now, with the bots' memory on it; undefined for a seat with no realm. */
+  /** The realm's own record as it stands now, with the bots' memory on it; undefined for a seat with no realm (or a
+   *  world a test stages without its list of realms). */
   readonly realm: () => ARealmsRecord | undefined;
   /** The realm's own living heroes as they stand now. */
   readonly heroes: () => readonly Character[];
@@ -62,7 +64,7 @@ export function theInputAComputerRealmPlansFrom(G: GameState, seat: number): The
     seat,
     turn: G.turn,
     view: () => theViewAComputerRealmPlansFrom(G, seat),
-    realm: () => G.players[seat],
+    realm: () => (asItsGuardReadsIt(G.players) ?? [])[seat] ?? undefined,
     heroes: () => G.characters.filter((c) => c.alive && c.player === seat),
     door: {
       theOrdersOf: (heroId) => (isItsOwnLivingHero(heroId) ? theTurnsOrders()[String(heroId)] : undefined),

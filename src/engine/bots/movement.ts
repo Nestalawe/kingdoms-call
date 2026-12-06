@@ -127,12 +127,6 @@ import {
 } from './the-bots-record-of-their-choices-per-realm-per-turn-kept-outside-the-save.ts';
 import { botRelationRawForTheInput, whetherTheProvinceIsItsOwnAsItsViewShows } from './intel.ts';
 import { botAtWarForTheInput } from './strategy.ts';
-/** The realms as they stand, where the code reads the list unguarded. */
-function theWorldsRealmsAsTheyStand(input: TheInputAComputerRealmPlansFrom) {
-  // the saved game, for the reads still to fix: its own (B-17ch)
-  const G = input.theSavedGameForTheReadsStillToFix;
-  return G.players;
-}
 /** The world's provinces as they stand, where the code reads the list unguarded. */
 function theWorldsProvincesAsTheyStand(input: TheInputAComputerRealmPlansFrom) {
   // the saved game, for the reads still to fix: its own (B-17ch)
@@ -591,7 +585,7 @@ export function runBotMovement(
         // moved in unspotted or is cloaked), so a bot now only chases wanderers it has actually
         // seen.
         // the Hire Hero order's waiver of the ban between Divine and Undead (Diplomatic Protocols), as the order asks it
-        const theBanWaived = doARealmsDiscoveriesWaiveTheHiringBan(theWorldsRealmsAsTheyStand(input)[pi]);
+        const theBanWaived = doARealmsDiscoveriesWaiveTheHiringBan(input.realm());
         if (_heroesNow < botHeroCap(input))
           for (const h of theCharactersOf(input)) {
             if (!(h?.alive && h.player === null && !h._isNeutralGuard && !h._justDefeated)) continue;
@@ -845,7 +839,7 @@ export function runBotMovement(
             // holds the Loremaster passes over a capital whose realm the board lists with nothing his realm lacks; for
             // any other, any enemy capital will do.
             if ((Number(theSkillsOf(c).spy) || 0) >= theUnarmed.theLeastSpyLevelFromWhichAHeroGoesToSpyOnACapital) {
-              const mine = new Set((theWorldsRealmsAsTheyStand(input)[pi]?.discoveries ?? []).map((d) => d.id));
+              const mine = new Set((input.realm()?.discoveries ?? []).map((d) => d.id));
               let bestK: { hid: number; d: number; name: string } | null = null;
               for (const [j, pl] of theRealmsOf(input).entries()) {
                 if (!pl || j === pi || botRelationRawForTheInput(input, pi, j) !== THE_STATES_TWO_REALMS_STAND_IN.atWar)
@@ -1385,7 +1379,7 @@ export function runBotMovement(
           (x) => x?.alive && x.player === pi && !x.isKing && !x._isHeir,
         ).length;
         // the Hire Hero order's waiver of the ban between Divine and Undead (Diplomatic Protocols), as the order asks it
-        const theBanWaived = doARealmsDiscoveriesWaiveTheHiringBan(theWorldsRealmsAsTheyStand(input)[pi]);
+        const theBanWaived = doARealmsDiscoveriesWaiveTheHiringBan(input.realm());
         let bestH: { h: Character; d: number; de: number } | null = null;
         if (heroesNow < botHeroCap(input))
           for (const h of theCharactersOf(input)) {

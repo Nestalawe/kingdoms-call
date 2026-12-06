@@ -55,12 +55,6 @@ import {
 } from './the-weights-each-bot-realms-seat-plays-read-live-the-newest-when-no-seat-is-set.ts';
 import { whetherTheProvinceIsItsOwnAsItsViewShows } from './intel.ts';
 import { aPaddingOrderForTheInput } from './the-bots-record-of-their-choices-per-realm-per-turn-kept-outside-the-save.ts';
-/** The realms as they stand, where the code reads the list unguarded. */
-function theWorldsRealmsAsTheyStand(input: TheInputAComputerRealmPlansFrom) {
-  // the saved game, for the reads still to fix: its own (B-17cj)
-  const G = input.theSavedGameForTheReadsStillToFix;
-  return G.players;
-}
 /** The world's provinces as they stand, where the code reads the list unguarded. */
 function theWorldsProvincesAsTheyStand(input: TheInputAComputerRealmPlansFrom) {
   // the saved game, for the reads still to fix: its own (B-17cj)
@@ -188,7 +182,7 @@ export function runBotEconomy(theInputs: TheInputsOfTheComputerRealmsBySeat) {
   if (!G || !theInputs.size || !asItsGuardReadsIt(G.world)) return;
   G.turnOrders = asItsGuardReadsIt(G.turnOrders) ?? {};
   eachComputerRealmPlansFromItsInputInItsSeat(theInputs, (input, pi) => {
-    const player = theWorldsRealmsAsTheyStand(input)[pi];
+    const player = input.realm();
     if (!player || player.conceded) return; // conceded realms spend nothing
     const L = botLedger(input),
       roles = botRoles(input);

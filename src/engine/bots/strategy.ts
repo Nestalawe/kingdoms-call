@@ -135,12 +135,6 @@ function theProvincesOf(input: TheInputAComputerRealmPlansFrom) {
   const G = input.theSavedGameForTheReadsStillToFix;
   return asItsGuardReadsIt(G.world.provinces) ?? [];
 }
-/** The realms, read as the code guards them (a world a test stages may lack the list). */
-function theRealmsOf(input: TheInputAComputerRealmPlansFrom) {
-  // the saved game, for the reads still to fix: its own (B-17cg)
-  const G = input.theSavedGameForTheReadsStillToFix;
-  return asItsGuardReadsIt(G.players) ?? [];
-}
 
 // ══ BOT STRATEGY (Sept 2026 batch) — shared helpers ════
 // Design (BOT_PLAYERS_DESIGN §8, v2.4): ONE big field army under the bot's BEST GENERAL is both its
@@ -961,7 +955,7 @@ export function botHeroCap(input: TheInputAComputerRealmPlansFrom) {
   const land = theProvincesOf(input).filter(
     (p) => asItsGuardReadsIt(p) && p.owner === pi && p.terrain !== 'sea',
   ).length;
-  const pl = theRealmsOf(input)[pi];
+  const pl = input.realm();
   // a realm whose wanderers ask the narrowest wages wants the widest court (P1-19bb8: the bots' weight)
   const theWidestCourtWantsMore = doesARealmOfThisAlignmentHireItsDearestWandererForTheLeast(pl?.alignment)
     ? theWeightsOfThisKindARealmOfThisAlignmentReadsInTheSeatInPlay('alignmentAbility', pl?.alignment)
@@ -1159,7 +1153,7 @@ export function botRaiseTargets(input: TheInputAComputerRealmPlansFrom) {
   // the saved game, for the reads still to fix: its own (B-17cg)
   const G = input.theSavedGameForTheReadsStillToFix;
   const pi = input.seat;
-  const p = theRealmsOf(input)[pi];
+  const p = input.realm();
   const known = new Set(p?.knownDeadHeroIds ?? []);
   return (asItsGuardReadsIt(G.heroGraveyard) ?? [])
     .filter((g) => {
@@ -1792,7 +1786,7 @@ export function botFrontierTarget(input: TheInputAComputerRealmPlansFrom, P: Pro
 // Enemy intel: what the realm saw of rival characters (bots/missions.ts's ENEMY INTEL says what is kept).
 export function botUpdateIntel(input: TheInputAComputerRealmPlansFrom) {
   const pi = input.seat;
-  const p = theRealmsOf(input)[pi];
+  const p = input.realm();
   if (!p) return null;
   const I = p._botIntel ?? { generals: {}, heroes: {} };
   p._botIntel = I;
@@ -1837,8 +1831,7 @@ export function botUpdateIntel(input: TheInputAComputerRealmPlansFrom) {
   return I;
 }
 export function botEnemyIntel(input: TheInputAComputerRealmPlansFrom) {
-  const pi = input.seat;
-  const p = theRealmsOf(input)[pi];
+  const p = input.realm();
   return p?._botIntel ?? { generals: {}, heroes: {} };
 }
 export function botRumourFor(

@@ -100,7 +100,7 @@ import { theNameOfTheSpell } from './the-name-of-a-spell-by-its-slug.ts';
 import { asItsGuardReadsIt } from '../rules-on-plain-values/a-guarded-value-read-as-it-is-and-a-skill-held-above-nothing.ts';
 import type { TurnContext } from '../turn/context.ts';
 import type { PhaseOrder } from '../../schemas/orders-a-realm-submits.ts';
-import type { Army, Character, GameState, Item, Province, ProvinceFeature } from '../../schemas/saved-game-state.ts';
+import type { Army, Character, Item, Province, ProvinceFeature } from '../../schemas/saved-game-state.ts';
 import type {
   TheInputAComputerRealmPlansFrom,
   TheInputsOfTheComputerRealmsBySeat,
@@ -282,14 +282,6 @@ function theProvincesOf(input: TheInputAComputerRealmPlansFrom): readonly (Provi
   const G = input.theSavedGameForTheReadsStillToFix;
   return asItsGuardReadsIt(G.world.provinces) ?? [];
 }
-/** The realms, where the code tests the list for a gap. */
-function theRealmsOf(
-  input: TheInputAComputerRealmPlansFrom,
-): readonly (GameState['players'][number] | null | undefined)[] {
-  // the saved game, for the reads still to fix: its own (B-17cj)
-  const G = input.theSavedGameForTheReadsStillToFix;
-  return asItsGuardReadsIt(G.players) ?? [];
-}
 /** A hero's units, where the code also tests the list for a gap. */
 function theUnitsWithGapsOf(c: Character): readonly (Army | null | undefined)[] {
   return asItsGuardReadsIt(c.armies) ?? [];
@@ -465,7 +457,7 @@ export function botConsecrateOK(input: TheInputAComputerRealmPlansFrom, c: Chara
   // the saved game, for the reads still to fix: its own (B-17cj)
   const G = input.theSavedGameForTheReadsStillToFix;
   const pi = input.seat;
-  const pl = theRealmsOf(input)[pi];
+  const pl = input.realm();
   // a realm of Consecrate's creed (its row, P1-19bb7), and its king
   if (!X || !aRealmOfThisCreedMayGiveTheAlignmentOrder(THE_ALIGNMENT_ORDERS.consecrate, pl?.alignment) || !c.isKing)
     return false;
@@ -527,7 +519,7 @@ function theWanderersTheBrokerMayChooseFrom(
   c: Character,
 ): AWandererTheBrokerMayHire[] {
   const pi = input.seat;
-  const pl = theRealmsOf(input)[pi];
+  const pl = input.realm();
   if (!pl) return [];
   const view = input.view();
   if (view) {
@@ -565,7 +557,7 @@ export function botSignaturePre(
   L: ABotRealmsLedger,
 ) {
   const pi = input.seat;
-  const pl = theRealmsOf(input)[pi];
+  const pl = input.realm();
   if (!pl || !P) return null;
   const sk: Character['skills'] = asItsGuardReadsIt(c.skills) ?? {};
   const sig = L.sig ?? {}; // per-realm once-per-turn flags
@@ -684,7 +676,7 @@ export function botRitePre(
   fightAhead: unknown,
 ) {
   const pi = input.seat;
-  const pl = theRealmsOf(input)[pi];
+  const pl = input.realm();
   // a realm of Perform Rite's creed (its row, P1-19bb7)
   if (
     !aRealmOfThisCreedMayGiveTheAlignmentOrder(THE_ALIGNMENT_ORDERS['perform-rite'], pl?.alignment) ||
@@ -1143,12 +1135,10 @@ export function botSlayerTrainSkill(c: Character) {
 // year in five. Now the rumour goes ahead whenever the treasury itself can pay it with a little to spare.
 // BOT_RUMOUR_FUND_PER_SLAYER (each slayer's share of the rumour fund) is in bots/strategy.ts.
 export function botRumourAffordable(input: TheInputAComputerRealmPlansFrom, L: ABotRealmsLedger, price: number) {
-  const pi = input.seat;
   return (
     (Number(L.rumourFund) || 0) >= price ||
     L.budget >= price + theAlliesAndLairs.theGoldAboveARumoursPriceTheMusterBudgetMustHold ||
-    (Number(theRealmsOf(input)[pi]?.gold) || 0) >=
-      price + theAlliesAndLairs.theGoldAboveARumoursPriceTheTreasuryMustHold
+    (Number(input.realm()?.gold) || 0) >= price + theAlliesAndLairs.theGoldAboveARumoursPriceTheTreasuryMustHold
   );
 }
 export function botSpendRumour(L: ABotRealmsLedger, price: number) {
@@ -2104,7 +2094,7 @@ export function runBotConcessions(
   if (!(asItsGuardReadsIt(G.world.provinces) ?? []).length) return; // world not built — never concede on a blank state
   if ((G.turn || 0) < 1) return;
   eachComputerRealmPlansFromItsInputInItsSeat(theInputs, (input, pi) => {
-    const p = theRealmsOf(input)[pi];
+    const p = input.realm();
     if (!p || p.conceded) return;
     // its own provinces from its view where the turn kept the world aside (B-17bk)
     const view = theViewOfARealmForTheInput(input, pi);

@@ -3182,7 +3182,7 @@ describe('The spellcraft on what no matrix game hands it (P1-10b43)', () => {
           ),
       ]),
     ).toBe(
-      '[[],[],"throws TypeError",[{"action":"cast_spell","target":"Bless Province","extra":"0","desc":"Cast Bless Province on Ashford"}],null,"sage"]',
+      '[[],[],[{"action":"cast_spell","target":"Bless Province","extra":"0","desc":"Cast Bless Province on Ashford"}],[{"action":"cast_spell","target":"Bless Province","extra":"0","desc":"Cast Bless Province on Ashford"}],null,"sage"]',
     );
   });
   test("the actions pass on no realms, on a world of no map, with no orders or a hero's life unknown", () => {
