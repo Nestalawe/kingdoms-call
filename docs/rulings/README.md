@@ -303,3 +303,4 @@ at once.
 | [R-230](R-230-a-druidic-realm-or-a-druidic-commander-in-any-realm-leads-creatures-with-no-druid.md) | A Druidic realm, or a Druidic commander in any realm, leads Creatures with no Druid | 2026-12-05 | Decided, not built | no test yet |
 | [R-231](R-231-the-rulebook-names-the-five-elementals-with-their-strength.md) | The rulebook names the five Elementals with their strength | 2026-12-05 | Decided, not built | no test yet |
 | [R-232](R-232-every-hire-line-and-the-hired-heros-card-give-the-price-then-the-wage.md) | Every hire line and the hired hero's card give the price, then the wage | 2026-12-05 | Decided, not built | no test yet |
+| [R-233](R-233-a-battle-names-a-realms-garrison-and-a-provinces-neutral-defenders-one-way-each.md) | A battle names a realm's garrison and a province's neutral defenders one way each | 2026-12-05 | Decided, not built | no test yet |
