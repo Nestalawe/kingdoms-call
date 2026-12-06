@@ -48,12 +48,12 @@ its path; the conductor's session is the newest there.
    running and what came next.
 4. **The run has ended** (the log says `run ended`): delete the job by its id, so it stops waking the session.
 
-**What it can't fix:** a closed session or a computer asleep (nothing is left to wake), and a sign-in that has run out
-(it can't sign in). Those are why the steps before leaving come first.
+**Beyond its reach:** a session someone closed or a computer asleep (nothing is left to wake), and a sign-in that has run
+out (it can't sign in). Those are why the steps before leaving come first.
 
 ## How much to queue
 
-Queue more rows than the window fits: an idle hour at the end is the loss, and a row not reached stays queued for the
+Give the run more rows than its hours can hold: an idle hour at the end is the loss, and a row not reached stays queued for the
 next run. Size each row from the measured times of the last rows of its kind, not from a guess, and keep time for the
 proof, the reviews and the note. Put the next run's rows behind this run's, so a fast night goes on into them.
 
@@ -61,7 +61,7 @@ proof, the reviews and the note. Put the next run's rows behind this run's, so a
 
 Each row's agent gets a brief with its row's line, its base, the row before's report, and these rules:
 - **Commit as each item passes** ([building a tranche](../architecture/making-a-change-the-six-kinds-and-the-plans-format.md#building-a-tranche-as-a-stack)).
-- **A push is a command on its own** (`git push -u origin <branch>`), so a refused push is seen as one.
+- **Each push runs by itself** (`git push -u origin <branch>`, nothing chained to it), so a refused push is seen as one.
 - **A stop time** (no row starts after it) and the time the note is due.
 - **Only your row** ([a row of a stack](a-row-of-a-stack-from-its-branch-to-its-report-and-the-proof-it-gives.md#building)).
 - **The game's rules, the save's fields and what each realm knows stay as the maintainers have them:** a fork the
