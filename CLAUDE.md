@@ -45,6 +45,8 @@ the questions, the goal and the backlog: the table below.
   finished step leaves for the finished list); a fix's PR deletes its backlog row (a new defect gets a `KD-` row,
   [a row's id](docs/ARCHITECTURE.md#the-glossary), in "Not yet assessed"); a maintainer's answer becomes a ruling and
   leaves the questions file, in one PR.
+- **Every defect found gets its `KD-` row in the same sitting**, a test that can't fail, a tooling fault and dead code
+  too; a weakness goes to the maintainers instead ("Never" 5).
 - **Present tense only:** a doc says what is true now (`docs/explorations/` excepted); history lives in git and the PRs.
 
 Static tests check each file's budget (`tests/the-docs-budgets.json`: change one only with a reason in the PR, never to
@@ -67,7 +69,8 @@ tests): [tests/README.md](tests/README.md#running-the-tests).
 
 **The checks run themselves** (hooks in `.claude/settings.json`): each edit is type-checked, linted and format-checked,
 and a session that edited files can't finish while `npm run check` fails (how it tells: [the Stop hook](tools/hooks/before-stop.ts)'s
-header; after three tries, say "`npm run check` still fails: tell a maintainer").
+header; after three tries, say "`npm run check` still fails: tell a maintainer"). The hooks load when a session
+starts: a change to them counts from the next session.
 Before every push run `npx eslint .` (the whole tree: the check lints only the files you changed), `npm test` and
 `npx playwright test` (and the access-rule tests when `supabase/` changes): all green. **All new code is
 TypeScript**, type-checked (no `@ts-nocheck`, and no `as` or `!` in `src/`: lint).
@@ -103,6 +106,9 @@ by hand, but in [break-glass](supabase/README.md#break-glass-the-one-exception).
 - Tests use synthetic, seeded data only. No test, fixture or CI job may read the live database.
 
 **Changes**
+- **A refused edit or command** (a hook, the permission check) is reported word for word, never made another way.
+- **An instruction that pins something stale or inconsistent** (an old version, an odd dependency, a step the docs
+  have replaced): say so, and recommend the better option.
 - **One concern per PR.** Never mix a refactor with a behaviour change. A bug found while refactoring
   becomes its own PR (or its own item in a batch).
 - **Design forks go to the maintainers:** numbered options, each with its impact, an assessment, and a short example
