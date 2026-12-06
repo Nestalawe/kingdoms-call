@@ -15,6 +15,7 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { afterAll, describe, expect, test } from 'vitest';
 import { transformWithOxc } from 'vite';
 import { ROOT } from '../../tools/building-the-site/build.ts';
@@ -103,8 +104,9 @@ describe("the matrix's coverage counts each line of a made-up engine file as the
       ],
       'source-map-cache': {},
     };
+    // The file's address as Node writes it here: file:///tmp/out/engine.js, or with the drive on Windows (file:///C:/…).
     expect(theEnginesCoverageIn(v8, '/tmp/out/engine.js')).toEqual({
-      result: [{ scriptId: '2', url: 'file:///tmp/out/engine.js', functions: [fn] }],
+      result: [{ scriptId: '2', url: pathToFileURL('/tmp/out/engine.js').href, functions: [fn] }],
     });
     expect(theEnginesCoverageIn({ result: [v8.result[0]] }, '/tmp/out/engine.js')).toBeNull();
     expect(theEnginesCoverageIn({}, '/tmp/out/engine.js')).toBeNull();

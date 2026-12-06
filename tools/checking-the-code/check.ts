@@ -12,11 +12,13 @@ import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { compare, measure, readBaseline } from '../the-ratchet/ratchet.ts';
+import { type Command, npm, packageProgram } from '../starting-a-program/starting-a-program-on-any-computer.ts';
 
 export const ROOT = path.resolve(import.meta.dirname, '..', '..');
 // Git-ignored (inside node_modules/): the type check's and ESLint's caches, the Stop hook's counts.
 export const CACHE = path.join(ROOT, 'node_modules', '.cache', 'kc');
-const BIN = path.join(ROOT, 'node_modules', '.bin');
+// A package's program, started so that Windows can run it too.
+const program = (pkg: string, bin: string, args: string[]) => packageProgram(ROOT, pkg, bin, args);
 // The levels npm run check runs; page is left to CI (it takes about a minute on its own).
 export const CHECK_LEVELS = ['static', 'unit', 'scenario', 'simulation'];
 
@@ -33,10 +35,10 @@ interface Ran {
   out: string;
 }
 
-function run(cmd: string, args: string[]): Promise<Ran> {
+function run({ file, args }: Command): Promise<Ran> {
   return new Promise((resolve) => {
     let out = '';
-    const child = spawn(cmd, args, { cwd: ROOT, env: process.env });
+    const child = spawn(file, args, { cwd: ROOT, env: process.env });
     child.stdout.on('data', (d: Buffer) => {
       out += d.toString();
     });
@@ -58,13 +60,13 @@ async function step(name: string, body: () => Promise<{ ok: boolean; out: string
   return { name, ok, ms: Date.now() - start, out };
 }
 
-const git = async (...args: string[]) => (await run('git', args)).out.split('\n').filter(Boolean);
+const git = async (...args: string[]) => (await run({ file: 'git', args })).out.split('\n').filter(Boolean);
 
 // The files this branch changes against main, and any not yet committed (new files too), that still exist.
 export async function changedFiles(): Promise<string[]> {
   let base = '';
   for (const ref of ['origin/main', 'main']) {
-    const r = await run('git', ['merge-base', 'HEAD', ref]);
+    const r = await run({ file: 'git', args: ['merge-base', 'HEAD', ref] });
     if (r.code === 0) {
       base = r.out.trim();
       break;
@@ -84,12 +86,9 @@ const traceable = (f: string) => isTs(f) && /^(tests|tools)\//.test(f) && !f.sta
 
 export const typecheck = () =>
   step('type check', async () => {
-    const r = await run(path.join(BIN, 'tsc'), [
-      '--noEmit',
-      '--incremental',
-      '--tsBuildInfoFile',
-      path.join(CACHE, 'tsbuildinfo'),
-    ]);
+    const r = await run(
+      program('typescript', 'tsc', ['--noEmit', '--incremental', '--tsBuildInfoFile', path.join(CACHE, 'tsbuildinfo')]),
+    );
     return { ok: r.code === 0, out: r.out };
   });
 
@@ -101,13 +100,15 @@ export const lint = (files: string[]) =>
   step('lint', async () => {
     const ts = files.filter(linted);
     if (!ts.length) return { ok: true, out: 'nothing ESLint lints changed' };
-    const r = await run(path.join(BIN, 'eslint'), [
-      '--cache',
-      '--cache-location',
-      path.join(CACHE, 'eslint'),
-      '--no-warn-ignored',
-      ...ts,
-    ]);
+    const r = await run(
+      program('eslint', 'eslint', [
+        '--cache',
+        '--cache-location',
+        path.join(CACHE, 'eslint'),
+        '--no-warn-ignored',
+        ...ts,
+      ]),
+    );
     return { ok: r.code === 0, out: r.out };
   });
 
@@ -116,7 +117,7 @@ export const lint = (files: string[]) =>
 export const format = (files: string[]) =>
   step('format', async () => {
     if (!files.length) return { ok: true, out: 'nothing changed' };
-    const r = await run(path.join(BIN, 'prettier'), ['--check', '--ignore-unknown', ...files]);
+    const r = await run(program('prettier', 'prettier', ['--check', '--ignore-unknown', ...files]));
     return {
       ok: r.code === 0,
       out: r.code === 0 ? '' : `${r.out}\nFix with:  npx prettier --write ${files.join(' ')}`,
@@ -127,7 +128,7 @@ export const format = (files: string[]) =>
 // cycle; the known violations are let through.
 export const lintArch = () =>
   step('import rules', async () => {
-    const r = await run('npm', ['run', '--silent', 'lint:arch']);
+    const r = await run(npm(['run', '--silent', 'lint:arch']));
     return { ok: r.code === 0, out: r.code === 0 ? '' : r.out };
   });
 
@@ -143,7 +144,7 @@ export const tests = (files: string[]) =>
     const projects = CHECK_LEVELS.flatMap((l) => ['--project', l]);
     const all = files.some((f) => !traceable(f));
     const args = all ? ['run', ...projects] : ['related', '--run', '--passWithNoTests', ...projects, ...files];
-    const r = await run(path.join(BIN, 'vitest'), args);
+    const r = await run(program('vitest', 'vitest', args));
     const what = all ? `levels ${CHECK_LEVELS.join(', ')}` : 'the tests that import the changed files';
     const tail = r.out.trimEnd().split('\n').slice(-80).join('\n');
     return { ok: r.code === 0, out: r.code === 0 ? what : `${what}\n${tail}` };

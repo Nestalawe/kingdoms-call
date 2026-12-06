@@ -190,6 +190,10 @@ function pageOptions(
       emptyOutDir: first,
       rolldownOptions: {
         ...KEEP_THE_CODE,
+        // The folder each module's comment ("// src/ui/…") is named from: the build's own, spelled out as the modules
+        // are (a Windows short name, C:\Users\ABCDEF~1\…, would put the whole path, and so the folder's name, into
+        // every page's code and its fingerprint).
+        cwd: fs.realpathSync.native(process.cwd()),
         input: { [page.replace(/\.html$/, '')]: path.join(src, page) },
         output: {
           entryFileNames: 'assets/[name]-[hash].js',
@@ -298,11 +302,13 @@ export async function buildSite(
     const pages = pagesIn(src);
     if (!pages.length) throw new Error(`${src}: no page (no .html file at the top)`);
     let first = true;
-    // Rolldown names each module by its real path (macOS's /tmp is /private/tmp).
-    const realSrc = fs.realpathSync(src);
+    // Rolldown names each module by its real path (macOS's /tmp is /private/tmp; on Windows the temporary folder can be
+    // a short 8.3 name, C:\Users\ABCDEF~1\…, which only the native realpath spells out). The build starts from that
+    // real path too: a root spelled another way leaves each page's name a path ("../../…/index.html"), which it refuses.
+    const realSrc = fs.realpathSync.native(src);
     const modules: Record<string, string[]> = {};
     for (const page of pages) {
-      const result = await viteBuild(pageOptions(page, temp, src, pub, first, sourceMaps));
+      const result = await viteBuild(pageOptions(page, temp, realSrc, pub, first, sourceMaps));
       first = false;
       const outputs = (Array.isArray(result) ? result : [result]).flatMap((r) => ('output' in r ? r.output : []));
       modules[page] = [

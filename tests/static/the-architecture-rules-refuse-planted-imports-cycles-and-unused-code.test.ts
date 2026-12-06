@@ -32,12 +32,13 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
+import { npm, packageProgram } from '../../tools/starting-a-program/starting-a-program-on-any-computer.ts';
 import { KNOWN_ARCHITECTURE_VIOLATIONS_FILE, unusedCode } from '../../tools/the-ratchet/ratchet.ts';
 import { timeLimitForTheWork } from '../lib/time-limits.ts';
 
 const ROOT = path.resolve(import.meta.dirname, '..', '..');
-const DEPCRUISE = path.join(ROOT, 'node_modules', '.bin', 'depcruise');
-const KNIP = path.join(ROOT, 'node_modules', '.bin', 'knip');
+const depcruise = (args: string[]) => packageProgram(ROOT, 'dependency-cruiser', 'depcruise', args);
+const knipProgram = (args: string[]) => packageProgram(ROOT, 'knip', 'knip', args);
 const copies: string[] = [];
 
 // Three tests below make a copy each, and the clean-up removes all three: its limit is one allowance for each copy (it
@@ -59,7 +60,8 @@ function copyOfTheRepository(): string {
     fs.mkdirSync(path.dirname(path.join(dir, f)), { recursive: true });
     fs.copyFileSync(path.join(ROOT, f), path.join(dir, f));
   }
-  fs.symlinkSync(path.join(ROOT, 'node_modules'), path.join(dir, 'node_modules'), 'dir');
+  // A junction on Windows, which needs no administrator; macOS and Linux ignore the type.
+  fs.symlinkSync(path.join(ROOT, 'node_modules'), path.join(dir, 'node_modules'), 'junction');
   return dir;
 }
 
@@ -69,8 +71,10 @@ function plant(dir: string, file: string, code: string): void {
 }
 
 /** npm run lint:arch's exit code in `dir`: what CI's static job and npm run check go by. */
-const lintArch = (dir: string) =>
-  spawnSync('npm', ['run', '--silent', 'lint:arch'], { cwd: dir, encoding: 'utf8' }).status;
+const lintArch = (dir: string) => {
+  const { file, args } = npm(['run', '--silent', 'lint:arch']);
+  return spawnSync(file, args, { cwd: dir, encoding: 'utf8' }).status;
+};
 
 interface Cruise {
   /** What breaks a rule and isn't a known violation: "<rule>: <from> -> <to>", sorted. */
@@ -86,7 +90,8 @@ interface Cruise {
 const packageInTheCopy = (to: string) => to.replace(/^(?:\.\.\/)+(?:[^/]+\/)*?node_modules\//, 'node_modules/');
 
 function cruise(dir: string): Cruise {
-  const r = spawnSync(DEPCRUISE, ['src', '--ignore-known', '--output-type', 'json'], {
+  const dc = depcruise(['src', '--ignore-known', '--output-type', 'json']);
+  const r = spawnSync(dc.file, dc.args, {
     cwd: dir,
     encoding: 'utf8',
     maxBuffer: 64 * 1024 * 1024,
@@ -317,12 +322,14 @@ describe('dependency-cruiser: the layers and no cycle (npm run lint:arch)', () =
         "import { itemLore } from '../../engine/items/tiers-and-hoards.ts';\nexport const plantedLore = itemLore;\n";
       const before = knownList(dir).length;
       plant(dir, file, text + line);
-      execFileSync(DEPCRUISE, ['src', '--baseline'], { cwd: dir, stdio: 'ignore' });
+      const record = depcruise(['src', '--baseline']);
+      execFileSync(record.file, record.args, { cwd: dir, stdio: 'ignore' });
       expect(knownList(dir).length).toBe(before + 1);
       expect(cruise(dir)).toEqual({ found: [], known: before + 1, stale: 0 });
       plant(dir, file, text);
       expect(cruise(dir)).toEqual({ found: [], known: before, stale: 1 });
-      execFileSync(DEPCRUISE, ['src', '--baseline', '--baseline-mode', 'shrink-only'], { cwd: dir, stdio: 'ignore' });
+      const shrink = depcruise(['src', '--baseline', '--baseline-mode', 'shrink-only']);
+      execFileSync(shrink.file, shrink.args, { cwd: dir, stdio: 'ignore' });
       expect(knownList(dir).length).toBe(before);
       expect(cruise(dir)).toEqual({ found: [], known: before, stale: 0 });
     },
@@ -332,7 +339,8 @@ describe('dependency-cruiser: the layers and no cycle (npm run lint:arch)', () =
 describe('knip: unused files, exports and dependencies (npm run knip), counted by the ratchet', () => {
   /** knip's findings in `dir`: "<kind> <file> <name>". */
   function knip(dir: string): string[] {
-    const r = spawnSync(KNIP, ['--reporter', 'json', '--no-progress'], {
+    const k = knipProgram(['--reporter', 'json', '--no-progress']);
+    const r = spawnSync(k.file, k.args, {
       cwd: dir,
       encoding: 'utf8',
       maxBuffer: 64 * 1024 * 1024,

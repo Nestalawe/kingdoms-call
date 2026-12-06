@@ -25,6 +25,9 @@ import { timeLimitForTheWork } from '../lib/time-limits.ts';
 const ROOT = path.resolve(import.meta.dirname, '..', '..');
 // KC_MERGE_SCRIPT runs the cases on another copy of the tool (the proof that each is red on main's).
 const SCRIPT = process.env['KC_MERGE_SCRIPT'] ?? path.join(ROOT, 'tools', 'merging', 'kc-merge.zsh');
+// macOS and Linux only: kc-merge is a zsh script a maintainer runs on a Mac, and Windows has no zsh. On Windows the
+// cases that run it are skipped; CI runs them on Linux.
+const ON_WINDOWS = process.platform === 'win32';
 
 // The fake `gh` and `git`: each call appended to calls.jsonl; each answer from state.json, which a push, an edit or a
 // merge changes as GitHub would. `gh -q` filters run through jq, as gh runs its own copy of jq's language.
@@ -244,7 +247,7 @@ function kcMerge(staged: Staged, args: string, answer = '') {
 
 const LIMIT = timeLimitForTheWork({ toolRuns: 1 });
 
-describe('kc-merge starts the CodeQL scan the merge needs', () => {
+describe.skipIf(ON_WINDOWS)('kc-merge starts the CodeQL scan the merge needs', () => {
   test("a group's top that holds main with no scan gets one empty commit, saying why, then merges", LIMIT, () => {
     const { said, after, calls, merges } = kcMerge(aStack(), '--group 600-601');
     expect(calls.filter((c) => !c.known)).toEqual([]);
@@ -314,7 +317,7 @@ describe('kc-merge starts the CodeQL scan the merge needs', () => {
   });
 });
 
-describe('kc-merge reads the open alerts once the scan has passed', () => {
+describe.skipIf(ON_WINDOWS)('kc-merge reads the open alerts once the scan has passed', () => {
   test(
     "an open alert on the group's top stops it, listing the rule, the tool and the place; nothing merged",
     LIMIT,

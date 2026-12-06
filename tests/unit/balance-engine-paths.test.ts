@@ -90,10 +90,18 @@ describe('the engine paths', () => {
   test('every module the balance code and the named scenarios import from outside their folder is one', () => {
     const outside = ['tools/balance', 'tests/balance/scenarios'].flatMap((d) => {
       const dir = path.join(ROOT, d);
-      return fs
-        .readdirSync(dir)
-        .flatMap((f) => [...fs.readFileSync(path.join(dir, f), 'utf8').matchAll(/ from '(\.\.\/[^']+)'/g)])
-        .map((m) => path.relative(ROOT, path.resolve(dir, m[1] ?? '')));
+      return (
+        fs
+          .readdirSync(dir)
+          .flatMap((f) => [...fs.readFileSync(path.join(dir, f), 'utf8').matchAll(/ from '(\.\.\/[^']+)'/g)])
+          // With / between folders on any computer (path.relative gives \ on Windows).
+          .map((m) =>
+            path
+              .relative(ROOT, path.resolve(dir, m[1] ?? ''))
+              .split(path.sep)
+              .join('/'),
+          )
+      );
     });
     expect(outside).toContain('tests/lib/boot.ts');
     expect(outside).toContain('tests/lib/scenario.ts');

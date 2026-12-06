@@ -8,7 +8,7 @@ The quick check before an agent finishes. On what the branch changes, it runs th
 
 ## What it uses, and what uses it
 
-- It uses: [`the-ratchet/`](../the-ratchet/README.md).
+- It uses: [`starting-a-program/`](../starting-a-program/README.md) and [`the-ratchet/`](../the-ratchet/README.md).
 - Used by: [`hooks/`](../hooks/README.md).
 
 ## How to use it

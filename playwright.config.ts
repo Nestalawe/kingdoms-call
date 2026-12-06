@@ -5,7 +5,6 @@
 // The same answer every time, as in vitest.config.mts: Node pinned (tests/setup/global.ts), time zone and locale
 // fixed in Node and in the browser, the seed fixed (KC_SEED; the default in tests/setup/fixed.mts), no retries and no
 // .only. A failing spec keeps its trace (npx playwright show-trace test-results/…/trace.zip).
-import path from 'node:path';
 import { defineConfig } from '@playwright/test';
 import { DEFAULT_SEED, FIXED } from './tests/setup/fixed.mts';
 
@@ -32,7 +31,9 @@ export default defineConfig({
     trace: 'retain-on-failure',
   },
   webServer: {
-    command: `${path.join('node_modules', '.bin', 'tsx')} tests/browser/server.ts ${String(PORT)}`,
+    // Node with tsx loaded, rather than node_modules/.bin/tsx: one command that macOS, Linux and Windows all run, and
+    // knip reads (it finds tests/browser/server.ts through it).
+    command: `node --import tsx tests/browser/server.ts ${String(PORT)}`,
     url: `http://127.0.0.1:${String(PORT)}/index.html`,
     // Never another server already on the port: it might be serving another copy of the site.
     reuseExistingServer: false,

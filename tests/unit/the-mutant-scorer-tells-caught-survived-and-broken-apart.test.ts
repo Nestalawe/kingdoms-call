@@ -36,6 +36,9 @@ import {
 } from '../../tools/mutants/run.ts';
 import { timeLimitForTheWork } from '../lib/time-limits.ts';
 
+// macOS and Linux only: the scorer starts each stage's npm by name and stops a stage by its process group, which Windows
+// doesn't have. A maintainer runs it on a Mac, and CI on Linux; on Windows the cases that run it are skipped.
+const ON_WINDOWS = process.platform === 'win32';
 const tmp = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'kc-scorer-test-')));
 afterAll(() => {
   fs.rmSync(tmp, { recursive: true, force: true });
@@ -205,7 +208,7 @@ function writePatches(folder: string, patches: Record<string, string>): void {
 // About 60 npm runs of small scripts: about 6 s here.
 const SCORER_RUN = timeLimitForTheWork({ toolRuns: 3 });
 
-describe('a run over eight patches', () => {
+describe.skipIf(ON_WINDOWS)('a run over eight patches', () => {
   let repo = '';
   let folder = '';
   let ran: Awaited<ReturnType<typeof score>>;
@@ -324,7 +327,7 @@ describe('a run over eight patches', () => {
   });
 });
 
-describe('it stops, scoring nothing', () => {
+describe.skipIf(ON_WINDOWS)('it stops, scoring nothing', () => {
   test('on a red control run: every mutant would read "caught"', SCORER_RUN, async () => {
     const repo = makeRepository(hashOf('a game that was never played'));
     const folder = path.join(tmp, 'red-control');
@@ -370,7 +373,7 @@ const settled = (run: ReturnType<typeof score>) =>
     (e: unknown) => ({ code: undefined, out: String(e) }),
   );
 
-describe('a run stopped after its first patch, carried on with --resume', () => {
+describe.skipIf(ON_WINDOWS)('a run stopped after its first patch, carried on with --resume', () => {
   type Step = Awaited<ReturnType<typeof settled>> & { run: SavedRun | undefined; logs: string[] };
   let repo = '';
   let firstBase = '';
@@ -488,20 +491,26 @@ describe('a run stopped after its first patch, carried on with --resume', () => 
   });
 });
 
-test('--only scores the patches named, from a folder the repository ignores', SCORER_RUN, async () => {
-  const repo = makeRepository();
-  const folder = path.join(repo, 'ignored-mutants');
-  const all = patchesFor(repo);
-  writePatches(folder, {
-    '01-the-tests-catch.patch': all['01-the-tests-catch.patch'] ?? '',
-    '04-survives.patch': all['04-survives.patch'] ?? '',
-  });
-  const { code, out } = await score(repo, ['ignored-mutants', '--only', '04-survives.patch']);
-  expect(code, out).toBe(0);
-  const results = JSON.parse(fs.readFileSync(path.join(folder, 'results.json'), 'utf8')) as { patches: PatchResult[] };
-  expect(results.patches.map((p) => [p.patch, p.result])).toEqual([['04-survives.patch', 'survived']]);
-  expect(fs.readdirSync(path.join(folder, 'logs')).sort()).toEqual(['04-survives', 'control']);
-});
+test.skipIf(ON_WINDOWS)(
+  '--only scores the patches named, from a folder the repository ignores',
+  SCORER_RUN,
+  async () => {
+    const repo = makeRepository();
+    const folder = path.join(repo, 'ignored-mutants');
+    const all = patchesFor(repo);
+    writePatches(folder, {
+      '01-the-tests-catch.patch': all['01-the-tests-catch.patch'] ?? '',
+      '04-survives.patch': all['04-survives.patch'] ?? '',
+    });
+    const { code, out } = await score(repo, ['ignored-mutants', '--only', '04-survives.patch']);
+    expect(code, out).toBe(0);
+    const results = JSON.parse(fs.readFileSync(path.join(folder, 'results.json'), 'utf8')) as {
+      patches: PatchResult[];
+    };
+    expect(results.patches.map((p) => [p.patch, p.result])).toEqual([['04-survives.patch', 'survived']]);
+    expect(fs.readdirSync(path.join(folder, 'logs')).sort()).toEqual(['04-survives', 'control']);
+  },
+);
 
 test("the table keeps a header's backslashes and bars inside their cell", () => {
   const patch: PatchResult = {
@@ -521,7 +530,7 @@ test("the table keeps a header's backslashes and bars inside their cell", () => 
   expect(row.match(/(?<!\\)(?:\\\\)*\|/g)).toHaveLength(7);
 });
 
-describe("a stage's time limit", () => {
+describe.skipIf(ON_WINDOWS)("a stage's time limit", () => {
   const node = process.execPath;
   const stage = (commands: string[][], limitMs: number, name: string) =>
     runStage(commands, { cwd: tmp, env: env(), logFile: path.join(tmp, 'limits', `${name}.log`), limitMs });

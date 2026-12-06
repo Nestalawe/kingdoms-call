@@ -166,7 +166,9 @@ export function verdictOf(
     }
     if (failed.length || file.status !== 'failed') continue;
     const message = file.message ?? '';
-    const named = `${path.relative(root, file.name)}: ${message.split('\n')[0] ?? ''}`.trim();
+    // The test file named with / on any computer (path.relative gives \ on Windows).
+    const testFile = path.relative(root, file.name).split(path.sep).join('/');
+    const named = `${testFile}: ${message.split('\n')[0] ?? ''}`.trim();
     if (DOES_NOT_COMPILE.test(message)) broken.push(named);
     else if (TIMED_OUT.test(message)) timedOut.push(named);
     else red.push(named);

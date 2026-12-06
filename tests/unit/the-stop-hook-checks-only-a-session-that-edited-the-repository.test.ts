@@ -13,6 +13,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { afterAll, describe, expect, test } from 'vitest';
+import { packageProgram } from '../../tools/starting-a-program/starting-a-program-on-any-computer.ts';
 import { checksThisSession, theSessionEditedTheRepository } from '../../tools/hooks/before-stop.ts';
 import { timeLimitForTheWork } from '../lib/time-limits.ts';
 
@@ -88,16 +89,13 @@ describe('whether a stop is checked', () => {
     () => {
       const read = path.join(tmp, 'only-read.jsonl');
       fs.writeFileSync(read, transcript(use('Read', { file_path: path.join(ROOT, 'CLAUDE.md') })));
-      const out = execFileSync(
-        path.join(ROOT, 'node_modules', '.bin', 'tsx'),
-        [path.join(ROOT, 'tools', 'hooks', 'before-stop.ts')],
-        {
-          cwd: ROOT,
-          encoding: 'utf8',
-          input: JSON.stringify({ session_id: 'a-test', hook_event_name: 'Stop', transcript_path: read }),
-          timeout: 15_000,
-        },
-      );
+      const hook = packageProgram(ROOT, 'tsx', 'tsx', [path.join(ROOT, 'tools', 'hooks', 'before-stop.ts')]);
+      const out = execFileSync(hook.file, hook.args, {
+        cwd: ROOT,
+        encoding: 'utf8',
+        input: JSON.stringify({ session_id: 'a-test', hook_event_name: 'Stop', transcript_path: read }),
+        timeout: 15_000,
+      });
       expect(out).toBe('');
       // and it decides before anything else of the check's: the files' state, or the check itself
       const main =

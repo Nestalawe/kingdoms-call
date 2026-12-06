@@ -30,7 +30,8 @@ branch it is stacked on. The branch is always the working tree as it is now, unc
 - It uses: [`balance/`](../balance/README.md) (its baselines and games),
   [`the-seeded-games-their-setup-and-their-figures/`](../the-seeded-games-their-setup-and-their-figures/README.md),
   [`building-the-site/`](../building-the-site/README.md), [`the-sites-pages/`](../the-sites-pages/README.md),
-  [`the-worlds-makings-stage-list/`](../the-worlds-makings-stage-list/README.md) and [`mutants/`](../mutants/README.md).
+  [`the-worlds-makings-stage-list/`](../the-worlds-makings-stage-list/README.md), [`mutants/`](../mutants/README.md)
+  and [`starting-a-program/`](../starting-a-program/README.md).
 - Used by: no tool. The map of which tool uses which is in [tools/README.md](../README.md#which-tool-uses-which).
 
 This file is the proof tools' how-to: each section below is one tool.

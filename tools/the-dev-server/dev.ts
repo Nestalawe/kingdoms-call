@@ -39,7 +39,8 @@ function configIn(text: string): { supabaseUrl?: unknown } | null {
 
 /** Why the dev server won't serve `text` as kc-config.js (null: it will). `text` null: there's no such file. */
 export function devConfigProblem(text: string | null, file = DEV_CONFIG): string | null {
-  const name = path.relative(ROOT, file);
+  // Named with / on any computer, as the docs name it.
+  const name = path.relative(ROOT, file).split(path.sep).join('/');
   if (text === null)
     return `npm run dev: no ${name}. Start the local Supabase (supabase/README.md), then run npm run dev -- config.`;
   const url = configIn(text)?.supabaseUrl;

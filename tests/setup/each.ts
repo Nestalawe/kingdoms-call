@@ -2,7 +2,34 @@
 // passes only on a lucky run: make it deterministic instead), or if it logs an error with console.error, or leaves
 // a promise rejected with nobody handling it, unless it says it expects that. A test that expects console.error
 // spies on it (vi.spyOn(console, 'error')); what the spy receives is the test's to check.
+//
+// It also fixes the default locale at en-US on Windows. tests/setup/fixed.mts sets LANG and LC_ALL, which pick the
+// locale on macOS and Linux, but Node on Windows takes it from Windows' own region setting: a computer set to the UK
+// writes 1 October as 1/10/2026, not 10/1/2026. So a date or a number written with no locale named is written in en-US.
 import { afterEach, beforeEach, vi } from 'vitest';
+
+const LOCALE = 'en-US';
+const FIXED_LOCALE = Symbol.for('kc.fixed-locale');
+if (new Intl.DateTimeFormat().resolvedOptions().locale !== LOCALE && !Reflect.has(globalThis, FIXED_LOCALE)) {
+  Reflect.set(globalThis, FIXED_LOCALE, true);
+  // No locale named: undefined, or an empty list ([]), as the pages write it.
+  const orFixed = (locales?: Intl.LocalesArgument) =>
+    locales === undefined || (Array.isArray(locales) && !locales.length) ? LOCALE : locales;
+  const methods = [
+    [Date.prototype, 'toLocaleString'],
+    [Date.prototype, 'toLocaleDateString'],
+    [Date.prototype, 'toLocaleTimeString'],
+    [Number.prototype, 'toLocaleString'],
+  ] as const;
+  for (const [proto, name] of methods) {
+    const written: unknown = Reflect.get(proto, name);
+    if (typeof written !== 'function') continue;
+    Reflect.set(proto, name, function (this: unknown, locales?: Intl.LocalesArgument, options?: object): unknown {
+      const text: unknown = Reflect.apply(written, this, [orFixed(locales), options]);
+      return text;
+    });
+  }
+}
 
 const problems: string[] = [];
 const original = console.error.bind(console);
