@@ -39,7 +39,6 @@ lines no game reaches, what a planted fault changes, and whether two versions wr
 for the world proof and the ratchet.
 
 **The rest.** [`saves/`](saves/README.md) makes the saved game a test loads to prove an older save still opens.
-[`merging/`](merging/README.md) holds a maintainer's shell helpers for merging pull requests.
 
 ## Which tool uses which
 
@@ -60,7 +59,6 @@ the libraries and the league, never the proof tools.
 - `eslint-rules/` uses no other tool.
 - `github/` uses no other tool.
 - `hooks/` uses `checking-the-code/`.
-- `merging/` uses no other tool.
 - `mutants/` uses no other tool.
 - `proof/` uses `balance/`, `building-the-site/`, `mutants/`, `the-seeded-games-their-setup-and-their-figures/`, `the-sites-pages/`, `the-worlds-makings-stage-list/`.
 - `saves/` uses no other tool.
