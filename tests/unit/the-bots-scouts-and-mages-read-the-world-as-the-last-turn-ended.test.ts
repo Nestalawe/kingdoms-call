@@ -819,4 +819,38 @@ describe("a roamer's and a thief's choices read only what the realm's view shows
     );
     expect(target?.X.id, 'the capital its memory crowned').toBe(theCrowned.id);
   });
+  test("a thief's grand heist counts a vault's guard only as its view lists the garrison (R-043)", () => {
+    const b = aBotBoard(SEED);
+    b.G.turn = 12;
+    b.own(b.X, 0);
+    b.G.relations = { '0-1': THE_STATES_TWO_REALMS_STAND_IN.atWar };
+    b.must(b.G.players[0], 'realm 0')['_encountered'] = [1];
+    // two rich provinces of realm 1 beside its own, a hero of its own in each, no garrison in either as the last turn
+    // ended; since, the first has raised one, which its view doesn't list
+    const [guarded, open] = [...b.ring1].sort((p, q) => p.id - q.id);
+    const theGuarded = b.must(guarded, 'a province beside the middle');
+    const theOpen = b.must(open, 'another province beside the middle');
+    for (const p of [theGuarded, theOpen]) {
+      b.own(p, 1);
+      p.tax = 9;
+      b.hero({ player: 0, at: p });
+    }
+    const thief = b.hero({ player: 0, at: b.X, skills: { thief: 7, march: 1 } });
+    const G = keptThen(b);
+    b.must(G.world.provinces[theGuarded.id], 'the first').garrisonArmies = [
+      { type: 'Militia', quality: 'Regular', race: 'Human', unitName: 'Militia #1' },
+    ];
+    const orders = botThiefOrders(
+      theInputAComputerRealmPlansFrom(G, 0),
+      b.must(
+        G.characters.find((c) => c.id === thief.id),
+        'the thief',
+      ),
+      [],
+    );
+    expect(
+      (orders ?? []).find((o) => o?.action === 'grand_heist')?.desc,
+      'the first of the two, its new garrison not in its view',
+    ).toBe('Grand Heist — ' + theGuarded.name);
+  });
 });

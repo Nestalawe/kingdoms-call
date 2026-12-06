@@ -951,8 +951,9 @@ export function botThiefOrders(
       const d =
         X.id === P.id ? 0 : botPathLenAny(input, P, X.id, theTheft.theProvincesAwayAThiefLooksForAVaultToBreakInto);
       if (d == null) continue;
+      // a garrison only as its view lists the companies (R-043): a province merely in sight shows none
       const guarded =
-        (asItsGuardReadsIt(X.garrisonArmies) ?? []).length > 0 && botSees(input, pi, X.id)
+        botTheCompaniesGarrisonedAsItsViewListsThem(input, X) > 0 && botSees(input, pi, X.id)
           ? theTheft.whatAGuardedVaultTakesOffAThievesTarget
           : 0;
       const sc =
