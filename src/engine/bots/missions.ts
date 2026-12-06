@@ -117,7 +117,7 @@ import {
 import {
   botRelationRawForTheInput,
   botTurnCacheForTheInput,
-  whetherTheRealmHoldsTheProvinceAsItsViewShowsForTheInput,
+  whetherTheProvinceIsItsOwnAsItsViewShows,
 } from './intel.ts';
 import { botAtWarForTheInput, botHasMetPlayersForTheInput } from './strategy.ts';
 import { aPaddingOrderForTheInput } from './the-bots-record-of-their-choices-per-realm-per-turn-kept-outside-the-save.ts';
@@ -479,7 +479,7 @@ export function botConsecrateOK(input: TheInputAComputerRealmPlansFrom, c: Chara
   return (
     whyAKingMayNotConsecrateAProvince({
       theProvinceId: X.id,
-      itIsHisRealms: whetherTheRealmHoldsTheProvinceAsItsViewShowsForTheInput(input, pi, X), // his realm's ground from its view (B-17br)
+      itIsHisRealms: whetherTheProvinceIsItsOwnAsItsViewShows(input, X), // his realm's ground from its view (B-17br)
       theHomeMarches: () => {
         const theHomeId = homeProvinceIdFor(G, pi);
         const theHome = theHomeId != null ? theWorldsProvincesAsTheyStand(input)[theHomeId] : null;
@@ -533,8 +533,7 @@ function theWanderersTheBrokerMayChooseFrom(
   if (view) {
     const I = botIntel(input, pi);
     return view.provinces.flatMap((X) =>
-      X.id === c.location ||
-      !(I.visited.has(X.id) || whetherTheRealmHoldsTheProvinceAsItsViewShowsForTheInput(input, pi, X))
+      X.id === c.location || !(I.visited.has(X.id) || whetherTheProvinceIsItsOwnAsItsViewShows(input, X))
         ? []
         : X.wanderersItCouldHire.flatMap((offer) => {
             const h = theCharactersOf(input).find((x) => x?.id === offer.id);
@@ -585,7 +584,7 @@ export function botSignaturePre(
     for (const X of theProvincesOf(input)) {
       // its own land from its view (B-17br); the land type stays on the saved game (P1-23i); its own land's race, tax and
       // garrison are in its report, so the view would agree: not moved in this row
-      if (!whetherTheRealmHoldsTheProvinceAsItsViewShowsForTheInput(input, pi, X) || X.terrain === 'sea') continue;
+      if (!whetherTheProvinceIsItsOwnAsItsViewShows(input, X) || X.terrain === 'sea') continue;
       if (isTheRaceTheWildsOrOneOfItsSubRaces(asItsGuardReadsIt(X.race))) continue; // the engine falls back to GARRISON_BY_RACE_CTA
       // the bots' choice within the rule (the engine's Call to Arms sets no tax limit): rich land and the capital only
       if (
@@ -697,9 +696,7 @@ export function botRitePre(
   // its own ground from its view (B-17br); the wild kinds where he stands are in sight, so the view would agree: not
   // moved in this row
   const site = features.find(
-    (f) =>
-      f?.ritualSite &&
-      (featDiscovered(f, pi) || whetherTheRealmHoldsTheProvinceAsItsViewShowsForTheInput(input, pi, P)),
+    (f) => f?.ritualSite && (featDiscovered(f, pi) || whetherTheProvinceIsItsOwnAsItsViewShows(input, P)),
   );
   if (!site) return null;
   const units: readonly (AUnitWithItsTurnsMarks | null | undefined)[] = theUnitsWithGapsOf(c);
@@ -802,7 +799,7 @@ export function botItemPre(
     theProvincesOf(input).forEach((p) => {
       // its own land from its view (B-17br); its own garrison is in its report, so the view would agree: not moved in
       // this row
-      if (whetherTheRealmHoldsTheProvinceAsItsViewShowsForTheInput(input, pi, p))
+      if (whetherTheProvinceIsItsOwnAsItsViewShows(input, p))
         units += (asItsGuardReadsIt(p.garrisonArmies) ?? []).length;
     });
     if (units >= theResearchAndKit.theUnitsTheRealmMustHoldForThePhilosophersStoneToBeUsed)
@@ -1999,7 +1996,7 @@ export function botPickupOrder(
 ) {
   const pi = input.seat;
   // its own land from its view (B-17bs); the land type stays on the saved game (P1-23i)
-  if (!whetherTheRealmHoldsTheProvinceAsItsViewShowsForTheInput(input, pi, prov) || prov.terrain === 'sea') return null;
+  if (!whetherTheProvinceIsItsOwnAsItsViewShows(input, prov) || prov.terrain === 'sea') return null;
   // its own garrison is in its report, so the view would agree: not moved in this row
   const garr: readonly (Army | null | undefined)[] = asItsGuardReadsIt(prov.garrisonArmies) ?? [];
   const keep = Math.min(2, botGarrisonTarget(input, prov));
@@ -2052,12 +2049,7 @@ export function botOrphanHostOrders(
   for (const X of theProvincesOf(input)) {
     // its own land from its view (B-17bs); the land type stays on the saved game (P1-23i); its own garrison is in its
     // report, so the view would agree: not moved in this row
-    if (
-      !whetherTheRealmHoldsTheProvinceAsItsViewShowsForTheInput(input, pi, X) ||
-      X.terrain === 'sea' ||
-      orphan.has(X.id)
-    )
-      continue;
+    if (!whetherTheProvinceIsItsOwnAsItsViewShows(input, X) || X.terrain === 'sea' || orphan.has(X.id)) continue;
     const n = (asItsGuardReadsIt(X.garrisonArmies) ?? []).length - Math.min(2, botGarrisonTarget(input, X));
     if (n < theOrphanedHost.theUnitsBeyondItsGarrisonTargetAProvinceMustHoldToCountAsALeaderlessHost) continue;
     const d = X.id === P.id ? 0 : botPathLen(input, pi, P, X.id, true);

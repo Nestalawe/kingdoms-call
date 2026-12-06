@@ -106,7 +106,7 @@ import type { TheInputAComputerRealmPlansFrom } from './the-input-a-computer-rea
 import {
   botRelationRawForTheInput,
   botTurnCacheForTheInput,
-  whetherTheRealmHoldsTheProvinceAsItsViewShowsForTheInput,
+  whetherTheProvinceIsItsOwnAsItsViewShows,
 } from './intel.ts';
 import { botAtWarForTheInput, botHasMetPlayersForTheInput } from './strategy.ts';
 import { aPaddingOrderForTheInput } from './the-bots-record-of-their-choices-per-realm-per-turn-kept-outside-the-save.ts';
@@ -297,7 +297,7 @@ export function botSpecialistRoles(
   // its own land from its view where the turn kept the world (B-17bp); its land type stays on the saved game (P1-23i)
   const unmapped = theProvincesOf(input).filter(
     (x) =>
-      whetherTheRealmHoldsTheProvinceAsItsViewShowsForTheInput(input, pi, x) &&
+      whetherTheProvinceIsItsOwnAsItsViewShows(input, x) &&
       x.terrain !== 'sea' &&
       (Number(x.exploredBy?.[pi]) || 0) < 100,
   ).length;
@@ -519,7 +519,7 @@ export function botTrainOrders(
       why2 = ' with ' + best.m.name;
     }
   }
-  if (dest == null && whetherTheRealmHoldsTheProvinceAsItsViewShowsForTheInput(input, pi, H)) dest = home; // its home still its own from its view (B-17bp)
+  if (dest == null && whetherTheProvinceIsItsOwnAsItsViewShows(input, H)) dest = home; // its home still its own from its view (B-17bp)
   if (dest != null && P && c.location !== dest) {
     const D = theWorldsProvincesAsTheyStand(input)[dest];
     const path =
@@ -618,8 +618,7 @@ export function botScholarOrders(
 }
 // the same answer as plain true or false, so that a "no" leaves the province's type as it was (B-17bp)
 function whetherItsViewShowsTheProvinceAsItsOwn(input: TheInputAComputerRealmPlansFrom, X: Province): boolean {
-  const pi = input.seat;
-  return whetherTheRealmHoldsTheProvinceAsItsViewShowsForTheInput(input, pi, X);
+  return whetherTheProvinceIsItsOwnAsItsViewShows(input, X);
 }
 // SCOUT — the nearest known land province (ours, or unowned) still short of fully mapped; walk there
 // and Explore for the rest of the year. Wild (Creature/Monster) ground is where lairs lie: +bonus.
@@ -724,11 +723,10 @@ export function botCloakPre(
   pre: readonly AnOrderAsThePassesReadIt[],
   destProv: Province | null | undefined,
 ) {
-  const pi = input.seat;
   if ((Number(theSkillsOf(c).illusory) || 0) < 1 || pre.length >= THE_ORDERS_A_HERO_GIVES_IN_A_SEASON - 1) return pre;
   if (pre.some((o) => o?.action === THE_HERO_ORDERS.cast_spell.key && o.target === theNameOfTheSpell('invisibility')))
     return pre;
-  if (whetherTheRealmHoldsTheProvinceAsItsViewShowsForTheInput(input, pi, destProv)) return pre; // its own land from its view (B-17bp)
+  if (whetherTheProvinceIsItsOwnAsItsViewShows(input, destProv)) return pre; // its own land from its view (B-17bp)
   return [
     ...pre,
     { action: 'cast_spell', target: theNameOfTheSpell('invisibility'), extra: '', desc: 'Cast Invisibility' },
@@ -1175,8 +1173,7 @@ export function botRoleWork(
               N.terrain !== 'sea' &&
               (Number(N.exploredBy?.[pi]) || 0) < 100 &&
               // its own land from its view (B-17bp); land no realm holds as its map shows it (B-17cb)
-              (botTheHolderAsItsMapShows(input, N) === null ||
-                whetherTheRealmHoldsTheProvinceAsItsViewShowsForTheInput(input, pi, N)),
+              (botTheHolderAsItsMapShows(input, N) === null || whetherTheProvinceIsItsOwnAsItsViewShows(input, N)),
           )
           .sort((a, b) => (Number(a?.exploredBy?.[pi]) || 0) - (Number(b?.exploredBy?.[pi]) || 0))[0];
         if (X) {
@@ -1380,8 +1377,7 @@ export function botMageOrders(
         );
         if (hexes.length) {
           let pre2 = pre;
-          if (!whetherTheRealmHoldsTheProvinceAsItsViewShowsForTheInput(input, pi, bestG.X))
-            pre2 = botCloakPre(input, c, pre, bestG.X); // its own land from its view (B-17bp)
+          if (!whetherTheProvinceIsItsOwnAsItsViewShows(input, bestG.X)) pre2 = botCloakPre(input, c, pre, bestG.X); // its own land from its view (B-17bp)
           const general = bestG.e;
           const out = [...pre2, ...path.map((d) => botMoveOrder(d, 'Close on ' + general.name)), ...hexes];
           while (out.length < THE_ORDERS_A_HERO_GIVES_IN_A_SEASON) out.push({ ...prac });
@@ -1416,11 +1412,7 @@ export function botMageOrders(
       if (!X || X.id === P.id || X.terrain === 'sea' || !botKnowsGraves(input, X.id)) continue;
       // its own land from its view (B-17bp); land no realm holds as its map shows the holder, seen now or as last seen
       // (B-17cb): a holder it never saw is no land it knows to be free
-      if (
-        botTheHolderAsItsMapShows(input, X) !== null &&
-        !whetherTheRealmHoldsTheProvinceAsItsViewShowsForTheInput(input, pi, X)
-      )
-        continue;
+      if (botTheHolderAsItsMapShows(input, X) !== null && !whetherTheProvinceIsItsOwnAsItsViewShows(input, X)) continue;
       const d = botPathLenAny(input, P, X.id, theMage.theProvincesAwayANecromancerGoesToBattlefieldDead);
       if (d == null || pre.length + d >= THE_ORDERS_A_HERO_GIVES_IN_A_SEASON) continue;
       if (!bestX || d < bestX.d) bestX = { X, d };
@@ -1449,7 +1441,7 @@ export function botMageOrders(
     let bestR: { readonly X: Province; readonly d: number; readonly sc: number } | null = null;
     for (const X of theProvincesOf(input)) {
       // its own land from its view (B-17bp), here and beside it; land type and tax stay on the saved game (P1-23i)
-      if (!whetherTheRealmHoldsTheProvinceAsItsViewShowsForTheInput(input, pi, X) || X.terrain === 'sea') continue;
+      if (!whetherTheProvinceIsItsOwnAsItsViewShows(input, X) || X.terrain === 'sea') continue;
       const d = X.id === P.id ? 0 : botPathLen(input, pi, P, X.id, true);
       if (
         d == null ||
@@ -1460,7 +1452,7 @@ export function botMageOrders(
       let v = X.tax || 0;
       for (let i = 0; i < 6; i++) {
         const N = botNeighbourProv(input, X, i);
-        if (whetherTheRealmHoldsTheProvinceAsItsViewShowsForTheInput(input, pi, N) && N.terrain !== 'sea')
+        if (whetherTheProvinceIsItsOwnAsItsViewShows(input, N) && N.terrain !== 'sea')
           v = Math.max(
             v,
             (X.tax || 0) + (N.tax || 0) * theMage.theShareOfAnOwnedNeighboursTaxThatAddsToAProvincesBlessingWorth,
@@ -1615,8 +1607,7 @@ export function botDefenderPost(input: TheInputAComputerRealmPlansFrom, c: Chara
   const armed = theUnitsWithGapsOf(c).length > 0;
   // its own land from its view (B-17bq); the land type stays on the saved game (P1-23i)
   const owned = theProvincesOf(input).filter(
-    (p): p is Province =>
-      !!p && whetherTheRealmHoldsTheProvinceAsItsViewShowsForTheInput(input, pi, p) && p.terrain !== 'sea',
+    (p): p is Province => !!p && whetherTheProvinceIsItsOwnAsItsViewShows(input, p) && p.terrain !== 'sea',
   );
   const val = (q: Province) =>
     (q.tax || 0) +
@@ -1625,12 +1616,7 @@ export function botDefenderPost(input: TheInputAComputerRealmPlansFrom, c: Chara
   const cover = (X: Province) => {
     let sc = 0;
     botZoneOf(input, X).forEach((q) => {
-      if (
-        whetherTheRealmHoldsTheProvinceAsItsViewShowsForTheInput(input, pi, q) &&
-        q.terrain !== 'sea' &&
-        !covered.has(q.id)
-      )
-        sc += val(q); // as `owned` above
+      if (whetherTheProvinceIsItsOwnAsItsViewShows(input, q) && q.terrain !== 'sea' && !covered.has(q.id)) sc += val(q); // as `owned` above
     });
     return sc;
   };
@@ -1722,7 +1708,7 @@ export function botDefenderOrders(
       const N = botNeighbourProv(input, P, i);
       // its own land from its view (B-17bq); its own garrison, which the view agrees on, not moved in this row
       if (
-        !whetherTheRealmHoldsTheProvinceAsItsViewShowsForTheInput(input, pi, N) ||
+        !whetherTheProvinceIsItsOwnAsItsViewShows(input, N) ||
         N.terrain === 'sea' ||
         (asItsGuardReadsIt(N.garrisonArmies) ?? []).length <=
           theDefenders.theGarrisonUnitsAnOwnedNeighbourMustHoldAboveForADefenderToGatherThem
@@ -1750,7 +1736,7 @@ export function botDefenderOrders(
   // its own post from its view (B-17bq)
   if (
     here.id === P.id &&
-    whetherTheRealmHoldsTheProvinceAsItsViewShowsForTheInput(input, pi, P) &&
+    whetherTheProvinceIsItsOwnAsItsViewShows(input, P) &&
     L &&
     out.length < THE_ORDERS_A_HERO_GIVES_IN_A_SEASON
   ) {

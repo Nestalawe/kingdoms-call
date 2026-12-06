@@ -125,7 +125,7 @@ import {
   aCopyOfAnOrderKeepingItsPaddingKindForTheInput,
   aPaddingOrderForTheInput,
 } from './the-bots-record-of-their-choices-per-realm-per-turn-kept-outside-the-save.ts';
-import { botRelationRawForTheInput, whetherTheRealmHoldsTheProvinceAsItsViewShowsForTheInput } from './intel.ts';
+import { botRelationRawForTheInput, whetherTheProvinceIsItsOwnAsItsViewShows } from './intel.ts';
 import { botAtWarForTheInput } from './strategy.ts';
 /** The realms as they stand, where the code reads the list unguarded. */
 function theWorldsRealmsAsTheyStand(input: TheInputAComputerRealmPlansFrom) {
@@ -532,7 +532,7 @@ export function runBotMovement(
       // single-unit garrison behind (only when the march still keeps enough hops). ──
       let recruitTypes: string[] = [];
       // its own land from its view where the turn kept the world (B-17bo), here and in the steps below
-      if (whetherTheRealmHoldsTheProvinceAsItsViewShowsForTheInput(input, pi, P)) {
+      if (whetherTheProvinceIsItsOwnAsItsViewShows(input, P)) {
         if (isLeader) {
           const toks = botFieldRecruitTokens(input, c, P, L);
           const ro = botRecruitOrder(toks, null);
@@ -552,7 +552,7 @@ export function runBotMovement(
       }));
       const reach = Math.min(theColumns.theMostHopsAnyHeroIsPlannedToMarchInASeason, botLandReach(input, c, recruits));
       if (
-        whetherTheRealmHoldsTheProvinceAsItsViewShowsForTheInput(input, pi, P) &&
+        whetherTheProvinceIsItsOwnAsItsViewShows(input, P) &&
         THE_ORDERS_A_HERO_GIVES_IN_A_SEASON - pre.length - 1 >=
           theSplits.theLeastPhasesLeftAfterAGarrisonOrderForOneToBeAdded &&
         reach >= theSplits.theLeastReachFromWhichAGarrisonOrderIsAdded
@@ -895,7 +895,7 @@ export function runBotMovement(
         if (
           !isLeader &&
           !c.isKing &&
-          whetherTheRealmHoldsTheProvinceAsItsViewShowsForTheInput(input, pi, P) &&
+          whetherTheProvinceIsItsOwnAsItsViewShows(input, P) &&
           botAtWarForTheInput(input, pi) &&
           hp >= mhp * theUnarmed.theShareOfHisMostHitPointsFromWhichAFighterRunsDownAnUnarmedRival &&
           (Number(theSkillsOf(c).melee) >=
@@ -974,7 +974,7 @@ export function runBotMovement(
         }
         if (
           !isLeader &&
-          whetherTheRealmHoldsTheProvinceAsItsViewShowsForTheInput(input, pi, P) &&
+          whetherTheProvinceIsItsOwnAsItsViewShows(input, P) &&
           (leaderAt(c.location) || !theArmyTypesOf(P).length)
         ) {
           // Find the nearest owned land province with recruitable units and no other friendly
@@ -982,7 +982,7 @@ export function runBotMovement(
           let bestM: { x: Province; sc: number; d: number } | null = null;
           for (const x of theProvincesOf(input)) {
             if (
-              !whetherTheRealmHoldsTheProvinceAsItsViewShowsForTheInput(input, pi, x) ||
+              !whetherTheProvinceIsItsOwnAsItsViewShows(input, x) ||
               x.terrain === 'sea' ||
               x.id === P.id ||
               !theArmyTypesOf(x).length
@@ -1050,11 +1050,7 @@ export function runBotMovement(
       const { best, reinforce, maxThreat, threatDir } = scan;
       // DEFENCE: don't abandon a threatened capital or Rich province if it would fall the moment we leave
       // and our move isn't the counter-attack that destroys that very force.
-      if (
-        whetherTheRealmHoldsTheProvinceAsItsViewShowsForTheInput(input, pi, P) &&
-        botIsValuable(input, P) &&
-        maxThreat > 0
-      ) {
+      if (whetherTheProvinceIsItsOwnAsItsViewShows(input, P) && botIsValuable(input, P) && maxThreat > 0) {
         let remaining = 0;
         theHeroesStandingIn(P).forEach((id) => {
           if (id === c.id) return;
@@ -1262,8 +1258,7 @@ export function runBotMovement(
       // first
       // (one phase) when the chosen move is land→land. They are picked up again if a naval move is chosen later.
       const shedFleet = () => {
-        if (P.terrain === 'sea' || !whetherTheRealmHoldsTheProvinceAsItsViewShowsForTheInput(input, pi, P))
-          return false;
+        if (P.terrain === 'sea' || !whetherTheProvinceIsItsOwnAsItsViewShows(input, P)) return false;
         const hulls = theUnitsWithGapsOf(c).filter((a): a is Army => a != null && BOT_SEA_ALL.has(a.type));
         if (!hulls.length || hulls.length === theUnitsWithGapsOf(c).length) return false;
         pre.push({
@@ -1498,7 +1493,7 @@ export function runBotMovement(
       if (
         isLeader &&
         !(
-          whetherTheRealmHoldsTheProvinceAsItsViewShowsForTheInput(input, pi, P) &&
+          whetherTheProvinceIsItsOwnAsItsViewShows(input, P) &&
           theArmyTypesOf(P).some((t) => t && !/garrison/i.test(t) && !BOT_NAVAL_TYPES.has(t))
         )
       ) {
@@ -1506,7 +1501,7 @@ export function runBotMovement(
         let bestM: { x: Province; sc: number; d: number } | null = null;
         for (const x of theProvincesOf(input)) {
           if (
-            !whetherTheRealmHoldsTheProvinceAsItsViewShowsForTheInput(input, pi, x) ||
+            !whetherTheProvinceIsItsOwnAsItsViewShows(input, x) ||
             x.terrain === 'sea' ||
             x.id === P.id ||
             !theArmyTypesOf(x).some((t) => t && !/garrison/i.test(t) && !BOT_NAVAL_TYPES.has(t))

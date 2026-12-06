@@ -108,7 +108,7 @@ import type { TheInputAComputerRealmPlansFrom } from './the-input-a-computer-rea
 import {
   botRelationRawForTheInput,
   botTurnCacheForTheInput,
-  whetherTheRealmHoldsTheProvinceAsItsViewShowsForTheInput,
+  whetherTheProvinceIsItsOwnAsItsViewShows,
 } from './intel.ts';
 import { theMapsColumnsAndRows } from './intel.ts';
 /** The world's provinces as they stand, where the code reads the list unguarded. */
@@ -176,16 +176,15 @@ export function botPassable(input: TheInputAComputerRealmPlansFrom, pi: number |
   );
 }
 export function botHomeId(input: TheInputAComputerRealmPlansFrom) {
-  const pi = input.seat;
   const home = input.realm()?.homeProvinceId;
   const h = theWorldsProvincesAsTheyStand(input)[home ?? -1]; // a realm of no home reads no province, as `provinces[undefined]` did
   // its own land from its view where the turn kept the world (B-17bo)
-  if (whetherTheRealmHoldsTheProvinceAsItsViewShowsForTheInput(input, pi, h)) return h.id;
+  if (whetherTheProvinceIsItsOwnAsItsViewShows(input, h)) return h.id;
   let best: Province | null = null;
   for (const x of theProvincesOf(input)) {
     if (
       asItsGuardReadsIt(x) &&
-      whetherTheRealmHoldsTheProvinceAsItsViewShowsForTheInput(input, pi, x) &&
+      whetherTheProvinceIsItsOwnAsItsViewShows(input, x) &&
       x.terrain !== 'sea' &&
       (!best || (x.tax || 0) > (best.tax || 0))
     )
@@ -246,13 +245,9 @@ export function botFleetOnly(armies: readonly (Army | null | undefined)[] | null
   return armies.length > 0 && armies.every((a) => a && BOT_SEA_ALL.has(a.type));
 }
 export function botEmpireDiameter(input: TheInputAComputerRealmPlansFrom) {
-  const pi = input.seat;
   // its own land from its view where the turn kept the world (B-17bo)
   const own = theProvincesOf(input).filter(
-    (p) =>
-      asItsGuardReadsIt(p) &&
-      whetherTheRealmHoldsTheProvinceAsItsViewShowsForTheInput(input, pi, p) &&
-      p.terrain !== 'sea',
+    (p) => asItsGuardReadsIt(p) && whetherTheProvinceIsItsOwnAsItsViewShows(input, p) && p.terrain !== 'sea',
   );
   let d = 0;
   for (const [i, a] of own.entries())
@@ -351,7 +346,7 @@ export function botRoles(input: TheInputAComputerRealmPlansFrom): ABotRealmsRole
   const _landSpent = !theProvincesOf(input).some(
     (p) =>
       asItsGuardReadsIt(p) &&
-      whetherTheRealmHoldsTheProvinceAsItsViewShowsForTheInput(input, pi, p) &&
+      whetherTheProvinceIsItsOwnAsItsViewShows(input, p) &&
       p.terrain !== 'sea' &&
       botIsEdge(input, p),
   ); // no owned land (its own from its view where the turn kept the world: B-17bo) borders unowned or enemy land
@@ -679,10 +674,9 @@ export function botUnderAttack(input: TheInputAComputerRealmPlansFrom) {
     const P = theWorldsProvincesAsTheyStand(input)[e.location];
     if (!P) return false;
     // its own land from its view where the turn kept the world (B-17bo)
-    if (whetherTheRealmHoldsTheProvinceAsItsViewShowsForTheInput(input, pi, P)) return true;
+    if (whetherTheProvinceIsItsOwnAsItsViewShows(input, P)) return true;
     for (let i = 0; i < 6; i++) {
-      if (whetherTheRealmHoldsTheProvinceAsItsViewShowsForTheInput(input, pi, botNeighbourProv(input, P, i)))
-        return true;
+      if (whetherTheProvinceIsItsOwnAsItsViewShows(input, botNeighbourProv(input, P, i))) return true;
     }
     return false;
   });
@@ -690,9 +684,8 @@ export function botUnderAttack(input: TheInputAComputerRealmPlansFrom) {
 export function botGarrisonTarget(input: TheInputAComputerRealmPlansFrom, prov: Province | null | undefined) {
   // the saved game, for the reads still to fix: its own (B-17cg)
   const G = input.theSavedGameForTheReadsStillToFix;
-  const pi = input.seat;
   // its own land from its view where the turn kept the world (B-17bo)
-  if (!whetherTheRealmHoldsTheProvinceAsItsViewShowsForTheInput(input, pi, prov) || prov.terrain === 'sea') return 0;
+  if (!whetherTheProvinceIsItsOwnAsItsViewShows(input, prov) || prov.terrain === 'sea') return 0;
   // Sept 2026 (Toby): garrisons only in Prosperous/Rich land (the capital always), never
   // more than a few per province. Defence proper is the DEFENDER heroes (botRoles / botDefenderOrders).
   // 2026-09-26 (Toby): FEWER GARRISONS, BIGGER FIELD HOST. Only the capital is garrisoned in peace (a minimal garrison);
@@ -789,13 +782,7 @@ export function botFieldRecruitTokensCore(
   prov: Province | null | undefined,
   L: ABotRealmsLedger,
 ) {
-  const pi = input.seat;
-  if (
-    !prov ||
-    !asItsGuardReadsIt(prov.armyTypes) ||
-    !whetherTheRealmHoldsTheProvinceAsItsViewShowsForTheInput(input, pi, prov)
-  )
-    return []; // its own, by its view (B-17bl)
+  if (!prov || !asItsGuardReadsIt(prov.armyTypes) || !whetherTheProvinceIsItsOwnAsItsViewShows(input, prov)) return []; // its own, by its view (B-17bl)
   const done = L.recruitedByProv[prov.id] ?? {};
   L.recruitedByProv[prov.id] = done;
   const perTypeLimit =
@@ -1107,7 +1094,7 @@ export function botIsValuable(input: TheInputAComputerRealmPlansFrom, prov: Prov
 export function botDefenceNeed(input: TheInputAComputerRealmPlansFrom, prov: Province | null | undefined) {
   const pi = input.seat;
   // its own land from its view where the turn kept the world (B-17bn)
-  if (!whetherTheRealmHoldsTheProvinceAsItsViewShowsForTheInput(input, pi, prov)) return 0;
+  if (!whetherTheProvinceIsItsOwnAsItsViewShows(input, prov)) return 0;
   let threat = 0;
   for (let i = 0; i < 6; i++) {
     const N = botNeighbourProv(input, prov, i);
@@ -1887,25 +1874,23 @@ export const BOT_LAIR_GO_BAND_HI = (): number =>
     THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.lair.theRiseInHisRatingAfterWhichAHeroAsksALairsRumourAgain; // 2026-09-29 (Toby, study C4): re-ask once his rating has risen enough
 // Admirals and flying generals (bots/missions.ts's NAVAL DOCTRINE and FLYING GENERAL).
 export function botCoastalPorts(input: TheInputAComputerRealmPlansFrom) {
-  const pi = input.seat;
   return theProvincesOf(input).filter(
     (p) =>
       asItsGuardReadsIt(p) &&
-      whetherTheRealmHoldsTheProvinceAsItsViewShowsForTheInput(input, pi, p) && // its own, from its view (B-17bo)
+      whetherTheProvinceIsItsOwnAsItsViewShows(input, p) && // its own, from its view (B-17bo)
       p.terrain !== 'sea' &&
       botCoastalFleetType(p),
   );
 }
 // 2026-09-26 (Toby item 1/6): ONE port is enough to want an admiral (was two — most realms never got there).
 export function botSeaWorthTaking(input: TheInputAComputerRealmPlansFrom) {
-  const pi = input.seat;
   const ports = botCoastalPorts(input);
   if (ports.length < 1) return false;
   return ports.some((p) => {
     for (let i = 0; i < 6; i++) {
       const N = botNeighbourProv(input, p, i);
       if (N?.terrain !== 'sea') continue;
-      if (!whetherTheRealmHoldsTheProvinceAsItsViewShowsForTheInput(input, pi, N)) return true; // its own water, from its view (B-17bo)
+      if (!whetherTheProvinceIsItsOwnAsItsViewShows(input, N)) return true; // its own water, from its view (B-17bo)
     }
     return botNavalEnemyCoast(input, p);
   });
@@ -1914,11 +1899,10 @@ export function botFlyerType(prov: Province | null | undefined) {
   return ((prov?.armyTypes ?? []).find((t) => BOT_FLYING_TYPES.has(t)) ?? '') || null;
 }
 export function botFlyerPorts(input: TheInputAComputerRealmPlansFrom) {
-  const pi = input.seat;
   return theProvincesOf(input).filter(
     (p) =>
       asItsGuardReadsIt(p) &&
-      whetherTheRealmHoldsTheProvinceAsItsViewShowsForTheInput(input, pi, p) && // its own, from its view (B-17bo)
+      whetherTheProvinceIsItsOwnAsItsViewShows(input, p) && // its own, from its view (B-17bo)
       p.terrain !== 'sea' &&
       botFlyerType(p),
   );

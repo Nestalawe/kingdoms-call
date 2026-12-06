@@ -96,13 +96,3 @@ export function theViewAComputerRealmPlansFrom(
   kept.views.set(pi, { itsOwnWarsLaidOver, view });
   return view;
 }
-
-/** Whether realm `pi` holds province `P`: by its own list of provinces in the view it plans from (B-17bl), or by the
- *  province's holder where no turn kept the world. */
-export function whetherTheRealmHoldsTheProvinceAsItsViewShows<
-  P extends { readonly id: number; readonly owner?: unknown },
->(G: object & { readonly turn?: number | undefined }, pi: number, province: P | null | undefined): province is P {
-  if (province == null) return false;
-  const view = theViewAComputerRealmPlansFrom(G, pi);
-  return view ? view.sight.owned.has(province.id) : province.owner === pi;
-}

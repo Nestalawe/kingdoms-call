@@ -53,7 +53,7 @@ import {
   THE_WEIGHTS_OF_THE_SEAT_IN_PLAY,
   eachComputerRealmPlansFromItsInputInItsSeat,
 } from './the-weights-each-bot-realms-seat-plays-read-live-the-newest-when-no-seat-is-set.ts';
-import { whetherTheRealmHoldsTheProvinceAsItsViewShowsForTheInput } from './intel.ts';
+import { whetherTheProvinceIsItsOwnAsItsViewShows } from './intel.ts';
 import { aPaddingOrderForTheInput } from './the-bots-record-of-their-choices-per-realm-per-turn-kept-outside-the-save.ts';
 /** The realms as they stand, where the code reads the list unguarded. */
 function theWorldsRealmsAsTheyStand(input: TheInputAComputerRealmPlansFrom) {
@@ -194,7 +194,7 @@ export function runBotEconomy(theInputs: TheInputsOfTheComputerRealmsBySeat) {
       roles = botRoles(input);
     // whether it holds a province, from its view where the turn kept the world aside (B-17bl)
     const itHolds = (P: Province | null | undefined): P is Province =>
-      whetherTheRealmHoldsTheProvinceAsItsViewShowsForTheInput(input, pi, P);
+      whetherTheProvinceIsItsOwnAsItsViewShows(input, P);
     if (
       L.budget < 1 ||
       (L.upkeep >= L.upkeepCap && !(L.nav && L.nav.upkeep < L.nav.cap) && !(L.air && L.air.upkeep < L.air.cap))

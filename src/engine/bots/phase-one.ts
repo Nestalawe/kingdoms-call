@@ -58,7 +58,7 @@ import { THE_ORDERS_A_HERO_GIVES_IN_A_SEASON } from '../rules-on-plain-values/th
 import {
   botRelationRawForTheInput,
   botTurnCacheForTheInput,
-  whetherTheRealmHoldsTheProvinceAsItsViewShowsForTheInput,
+  whetherTheProvinceIsItsOwnAsItsViewShows,
 } from './intel.ts';
 import { botAtWarForTheInput } from './strategy.ts';
 import { theMapsColumnsAndRows } from './intel.ts';
@@ -225,7 +225,7 @@ export function botPins(input: TheInputAComputerRealmPlansFrom) {
   const cands: { X: Province; s: number }[] = [];
   // its own land from its view where the turn kept the world (B-17bn); a seen host as its report shows it (B-17bu); a
   // province's true land stays on the saved game, which the view gives as an illusion shows it (P1-23i)
-  const itHolds = (P: Province): boolean => whetherTheRealmHoldsTheProvinceAsItsViewShowsForTheInput(input, pi, P);
+  const itHolds = (P: Province): boolean => whetherTheProvinceIsItsOwnAsItsViewShows(input, P);
   theProvincesOf(input).forEach((X) => {
     if (!asItsGuardReadsIt(X) || X.terrain === 'sea' || theFloodOn(X) || itHolds(X) || !botSees(input, pi, X.id))
       return;
@@ -315,7 +315,7 @@ export function botSafeStep(input: TheInputAComputerRealmPlansFrom, P: Province,
     // its own land from its view where the turn kept the world (B-17bn); an ally's holding as its map shows it (its view,
     // else as last seen: B-17cb)
     const holder = botTheHolderAsItsMapShows(input, N);
-    const own = whetherTheRealmHoldsTheProvinceAsItsViewShowsForTheInput(input, pi, N),
+    const own = whetherTheProvinceIsItsOwnAsItsViewShows(input, N),
       ally = holder != null && botRelationRawForTheInput(input, pi, holder) === THE_STATES_TWO_REALMS_STAND_IN.allied;
     if (!own && !ally) continue;
     if (botEnemyHostsIn(input, N).length) continue;
@@ -358,11 +358,7 @@ export function botGarrisonLevy(
   P: Province,
   L: ABotRealmsLedger,
 ): PhaseOrder | null {
-  const pi = input.seat;
-  if (
-    !whetherTheRealmHoldsTheProvinceAsItsViewShowsForTheInput(input, pi, P) ||
-    !(asItsGuardReadsIt(P.armyTypes) ?? []).length
-  )
+  if (!whetherTheProvinceIsItsOwnAsItsViewShows(input, P) || !(asItsGuardReadsIt(P.armyTypes) ?? []).length)
     return null;
   return botUnderTheEmergencyLevy(L, () => {
     const toks = botFieldRecruitTokens(input, c, P, L).filter((t) => !BOT_SEA_ALL.has(t.split('|')[0] ?? ''));
@@ -400,8 +396,7 @@ export function runBotPhaseOne(theInputs: TheInputsOfTheComputerRealmsBySeat, st
     // its own land from its view where the turn kept the world (B-17bn); another realm's holding as its map shows it,
     // seen now or as last seen (B-17cb); a province's true land in the muster's and Spring's steps stays on the saved
     // game, as the view gives it as an illusion shows it (P1-23i)
-    const itHolds = (P: Province | null | undefined) =>
-      whetherTheRealmHoldsTheProvinceAsItsViewShowsForTheInput(input, pi, P);
+    const itHolds = (P: Province | null | undefined) => whetherTheProvinceIsItsOwnAsItsViewShows(input, P);
     const valuable = (P: Province) => itHolds(P) && botIsValuable(input, P);
     const hold = (d?: string): PhaseOrder => ({ action: 'defend', target: '', extra: '', desc: (d ?? '') || 'Hold' });
     /** A plain hold, a hero's free phase padded (marked in the bots' record of their choices). */

@@ -27,7 +27,6 @@ import { battleFrontWidth, battleLineTotal } from '../battle/lines.ts';
 import {
   layTheRealmsOwnWarsOfTheTurnOverItsView,
   theViewAComputerRealmPlansFrom,
-  whetherTheRealmHoldsTheProvinceAsItsViewShows,
 } from './the-world-a-computer-realm-plans-from-kept-as-the-last-turn-ended.ts';
 import { unitBaseStrength } from '../rules-on-plain-values/unit-types-and-base-strength.ts';
 import { theStrengthAUnitsKinAndARivalKinsLeaderLeaveIt } from '../rules-on-plain-values/the-strength-a-units-kin-and-a-rival-kins-leader-leave-it.ts';
@@ -1904,14 +1903,15 @@ export function botTurnCacheForTheInput(input: TheInputAComputerRealmPlansFrom):
   const G = input.theSavedGameForTheReadsStillToFix;
   return botTurnCache(G);
 }
-/** whetherTheRealmHoldsTheProvinceAsItsViewShows (the kept world's), for a function that takes a computer realm's
- *  input. */
-export function whetherTheRealmHoldsTheProvinceAsItsViewShowsForTheInput<
-  P extends { readonly id: number; readonly owner?: unknown },
->(input: TheInputAComputerRealmPlansFrom, pi: number, province: P | null | undefined): province is P {
-  // the saved game, for the reads still to fix: the kept world (B-17ck)
-  const G = input.theSavedGameForTheReadsStillToFix;
-  return whetherTheRealmHoldsTheProvinceAsItsViewShows(G, pi, province);
+/** Whether the computer realm holds `province`, as its view shows its own land (the province's holder as it stands
+ *  where no turn kept the world, as in a test that stages one): the kept world's rule, read through the input. */
+export function whetherTheProvinceIsItsOwnAsItsViewShows<P extends { readonly id: number; readonly owner?: unknown }>(
+  input: TheInputAComputerRealmPlansFrom,
+  province: P | null | undefined,
+): province is P {
+  if (province == null) return false;
+  const view = input.view();
+  return view ? view.sight.owned.has(province.id) : province.owner === input.seat;
 }
 /** The map's columns and rows, as the saved game holds them (they never change in a game). */
 export function theMapsColumnsAndRows(
