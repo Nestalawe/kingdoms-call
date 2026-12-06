@@ -157,7 +157,8 @@ Some changes get a maintainer's eye before they merge (decision D-07); nothing o
   The list is read from the PR's base branch, so a change to the list counts from the next PR on.
 - **Also:** a change to who can see or change data, a step with ✓ in
   [the backlog](docs/backlog/README.md#how-to-read-a-row)'s Maintainer column, or any step of a
-  [unit](docs/ARCHITECTURE.md#the-glossary) (Unit C). Say so in the PR description's first line. If unsure, say so.
+  [unit](docs/ARCHITECTURE.md#the-glossary) (Unit C). Say so in the PR description's first lines, after a Stacked-on
+  line if there is one. If unsure, say so.
 
 ## Opening the PR for review
 
