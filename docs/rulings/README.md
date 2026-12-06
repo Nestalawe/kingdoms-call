@@ -285,3 +285,4 @@ at once.
 | [R-212](R-212-the-informant-network-names-any-realms-hero-but-an-allys.md) | The Informant Network names any realm's hero but an ally's | 2026-12-05 | Decided, not built | no test yet |
 | [R-213](R-213-an-undead-realm-never-rolls-zeal-and-war-chants-gives-it-none.md) | An Undead realm never rolls zeal, and War Chants gives it none | 2026-12-05 | Decided, not built | no test yet |
 | [R-214](R-214-the-wild-hunts-beasts-need-no-druid.md) | The Wild Hunt's beasts need no Druid | 2026-12-05 | Decided, not built | no test yet |
+| [R-215](R-215-a-skeletal-company-that-flees-or-is-stranded-crumbles-to-a-grave.md) | A skeletal company that flees or is stranded crumbles to a grave | 2026-12-05 | Decided, not built | no test yet |
