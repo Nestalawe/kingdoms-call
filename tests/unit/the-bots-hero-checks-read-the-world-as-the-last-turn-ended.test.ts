@@ -50,10 +50,14 @@ import {
 import { ALL_MAGIC_ITEMS_P } from '../../src/content/kingdoms-call-data.ts';
 import { botDuelStance, botSignaturePre } from '../../src/engine/bots/missions.ts';
 import { botWarAssess } from '../../src/engine/bots/war.ts';
+import { runBotMovement } from '../../src/engine/bots/movement.ts';
 import { botHomeThreat, botStealTarget } from '../../src/engine/bots/specialists.ts';
 import { botHuntTarget } from '../../src/engine/bots/spellcraft.ts';
 import { theViewAComputerRealmPlansFrom } from '../../src/engine/bots/the-world-a-computer-realm-plans-from-kept-as-the-last-turn-ended.ts';
-import { theInputAComputerRealmPlansFrom } from '../../src/engine/bots/the-input-a-computer-realm-plans-from-its-view-its-realm-its-heroes-and-its-door.ts';
+import {
+  theInputAComputerRealmPlansFrom,
+  theInputsOfTheComputerRealms,
+} from '../../src/engine/bots/the-input-a-computer-realm-plans-from-its-view-its-realm-its-heroes-and-its-door.ts';
 
 const SEED = Number(process.env['KC_SEED']) >>> 0 || 1;
 
@@ -828,5 +832,40 @@ describe("the bots' hero checks read the world as the last turn ended", () => {
     const { theRival, hisOwn, input } = aRivalHostAtHomeThatHasSinceLeftItsCompanies({ melee: 4, march: 1 });
     theRival.armies = [];
     expect(botDuelStance(input(), hisOwn, null), 'with a general of a realm at war near').not.toBe('challenge');
+  });
+  /** Realm 0 (Divine) holds the middle and the province beside it, where a wanderer stands whom its report, as the
+   *  last turn ended, offers at a wage; since, he has turned Undead. The orders of its hero in the middle, who leads
+   *  `troops` companies. */
+  const theOrdersOfASeekerOfAWanderer = (troops: number) => {
+    const { b, me } = stage();
+    me['alignment'] = 'Divine';
+    me['gold'] = 50;
+    const beside = b.must(b.ring1[0], 'a province beside the middle');
+    b.own(beside, 0);
+    const seeker = b.hero({ player: 0, at: b.X, skills: { melee: 1, march: 1 }, troops });
+    const wanderer = b.hero({ player: 0, at: beside });
+    wanderer.player = null;
+    wanderer['alignment'] = 'Neutral';
+    const G = b.state();
+    upgradeGameState(G);
+    keepTheWorldTheComputerRealmsPlanFrom(G, playerView);
+    // since the last turn ended, the wanderer has turned to a creed that won't serve a Divine realm: its report, as the
+    // last turn ended, still names his wage
+    Reflect.set(
+      b.must(
+        G.characters.find((c) => c.id === wanderer.id),
+        'the wanderer',
+      ),
+      'alignment',
+      'Undead',
+    );
+    G.turnOrders = {};
+    runBotMovement(theInputsOfTheComputerRealms(G, new Set([0])), {});
+    const hisOrders: readonly unknown[] = G.turnOrders[String(seeker.id)] ?? [];
+    return { orders: JSON.stringify(hisOrders), hire: `"target":"${String(wanderer.id)}"` };
+  };
+  test('an unarmed hero seeks a wanderer it sees at the wage its report names (R-043)', () => {
+    const { orders, hire } = theOrdersOfASeekerOfAWanderer(0);
+    expect(orders, 'he sets out to hire him').toContain(hire);
   });
 });

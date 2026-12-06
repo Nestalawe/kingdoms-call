@@ -25,6 +25,7 @@ import {
   botVisibleCharsIn,
   botTheCapitalOfAsItsMapShows,
   botTheHolderAsItsMapShows,
+  theWageOfAWandererItSees,
 } from './intel.ts';
 import { whetherTheRealmHasConceded } from '../rules-on-plain-values/whether-a-realm-has-conceded.ts';
 import { botLairDir, botPlanAssaults } from './war.ts';
@@ -587,7 +588,13 @@ export function runBotMovement(
           for (const h of theCharactersOf(input)) {
             if (!(h?.alive && h.player === null && !h._isNeutralGuard && !h._justDefeated)) continue;
             if (!botSeesChar(input, pi, h)) continue;
-            if (heroHireWage(theAlignmentOf(input), h.alignment, theBanWaived, h) == null) continue;
+            // his wage as the list of the heroes it sees names it (R-043)
+            if (
+              theWageOfAWandererItSees(input, h, () =>
+                heroHireWage(theAlignmentOf(input), h.alignment, theBanWaived, h),
+              ) == null
+            )
+              continue;
             if (h.location === c.location || heroClaimed.has(h.id)) continue;
             // seekers walk through neutral country too (an unarmed character is never engaged by a
             // guard), up to the whole of an unarmed character's reach.

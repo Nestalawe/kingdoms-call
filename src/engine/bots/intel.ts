@@ -711,6 +711,18 @@ export function whetherAHeroItSeesLeadsCompanies(input: TheInputAComputerRealmPl
   const seen = view.heroesItSees.find((x) => x.id === e.id);
   return seen?.armyBand != null && seen.armyBand !== armySizeBand(0);
 }
+/** R-043: what hiring wanderer `h`, whom the computer realm sees, would cost it, as its report's list of the heroes it
+ *  sees names the wage (null: he won't serve it, or it doesn't see him); where no turn kept the world, the wage
+ *  `asItStands` works out. */
+export function theWageOfAWandererItSees(
+  input: TheInputAComputerRealmPlansFrom,
+  h: Character,
+  asItStands: () => number | null,
+): number | null {
+  const view = input.view();
+  if (!view) return asItStands();
+  return view.heroesItSees.find((x) => x.id === h.id)?.hireWage ?? null;
+}
 export function botSees(input: TheInputAComputerRealmPlansFrom, pi: number, provId: number | null | undefined) {
   return provId != null && botIntel(input, pi).sight.has(provId);
 }
