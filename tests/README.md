@@ -22,7 +22,7 @@ npm run test:full           # bigger fuzz runs, and ten times the property tests
 npm run test:quarantine     # the quarantined tests below (none today)
 npm test -- -t fuzz         # only tests whose name matches "fuzz" (a regular expression)
 npm test -- --project unit  # one level: static, unit, scenario, simulation or page
-KC_JOBS=1 npm test          # one test file at a time (default: one per core, up to 8 at once)
+KC_JOBS=1 npm test          # one test file at a time (default: two fewer than the cores, 2 to 8 at once; 4 at most on Windows)
 KC_SEED=123 npm test        # another seed (the default, 20261001, is set in vitest.config.mts)
 KC_SEED=123 npm test -- -t "^roster$"    # repeat one failure exactly (same seed and sizes): the footer prints this
 node tests/<name>.test.js   # one test script on its own, after npm run build (unseeded, its own default sizes)
