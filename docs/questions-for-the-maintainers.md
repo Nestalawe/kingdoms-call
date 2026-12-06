@@ -53,32 +53,6 @@ knows of that war; under (3) it may not.
 
 *Touches:* R-043
 
-## 205. Does a Psychic Blast take away "leads his own race freely", now that a death in the duel doesn't?
-
-Found on 7 December 2026 (#1039). *Unlocks:* the rest of KD-603. A Blast and a death in the duel set one mark, so both
-drop the rule that a commander leads his own race as if at Druid 1; R-211 keeps the rule for the duel only.
-
-1. **The Blast takes it (as built).** His own race's companies that need Druid 1 fight 20% short.
-2. **The Blast leaves it, as the duel does.** They fight at full strength.
-
-*Assessment:* (2): the rulebook says any commander leads his own race freely. *Example:* the made-up mage Morwen
-blasts King Halvard, an Elf, before a battle: his Elven Forest Wardens fight 20% short under (1), whole under (2).
-
-*Touches:* R-036, R-161, R-211
-
-## 206. Does a commander's Druid lift the Wild Hunt's beasts from 0, as a beast a realm's creed waives?
-
-Found on 7 December 2026 (#1039). *Unlocks:* all of R-214's build. R-214 spares the rite's beasts any shortfall. The
-mastery's +20% a level counts from a beast's need, or from 0 where a realm's waiver applies (R-036).
-
-1. **From the beast's need (as built).** A Druid 6 Pagan's Manticore Prides (need 4) fight +40%.
-2. **From 0, as a waived beast.** The same Prides fight +100%, the cap: the rite's beasts grow much stronger.
-
-*Assessment:* (1): the answer on KD-602 spared the shortfall and gave no more. *Example:* Lady Brisa, Druid 6, binds
-two Manticore Prides: they fight +40% under (1), +100% under (2).
-
-*Touches:* R-036, R-214
-
 ## 207. Does a Sage of level 8 raise the tax of any province he stands in, or only of one his realm holds?
 
 Found on 7 December 2026 (B-41). *Unlocks:* R-059's first test, and words that match it. R-059 and the Sage's level-8

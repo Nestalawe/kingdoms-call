@@ -308,3 +308,5 @@ at once.
 | [R-235](R-235-a-game-nobody-wins-has-its-own-line-and-the-last-turn-gives-no-bar-warning.md) | A game nobody wins has its own line, and the last turn gives no bar warning | 2026-12-05 | Decided, not built | no test yet |
 | [R-236](R-236-a-realm-that-already-knows-its-picked-lead-is-told-so.md) | A realm that already knows its picked research lead is told so | 2026-12-05 | Decided, not built | no test yet |
 | [R-237](R-237-a-realms-bordering-provinces-are-those-its-map-draws-for-the-rulebook-and-the-computer-realms-too.md) | A realm's bordering provinces are those its map draws, for the rulebook and the computer realms too | 2026-11-24 | Decided, not built | no test yet |
+| [R-238](R-238-a-commander-struck-by-a-psychic-blast-keeps-leading-his-own-races-companies.md) | A commander struck by a Psychic Blast keeps leading his own race's companies | 2026-12-07 | Decided, not built | no test yet |
+| [R-239](R-239-the-wild-hunts-beasts-count-druid-mastery-from-their-own-need.md) | The Wild Hunt's beasts count Druid mastery from their own need | 2026-12-07 | Decided, not built | no test yet |
