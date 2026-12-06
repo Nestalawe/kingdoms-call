@@ -398,20 +398,29 @@ describe('a staging rebuild (`reset staging`)', () => {
     expect(resetSummary({ base: 'c'.repeat(40), added: [], accounts: [], seeds: 1 })).toMatch(/adds no migrations/);
   });
 
+  test('the Supabase CLI is started as it is named, or, when it is a Node script, by this Node', () => {
+    expect(migrations.theCliProgram('supabase', ['db', 'reset'])).toEqual({ file: 'supabase', args: ['db', 'reset'] });
+    for (const script of ['/tmp/supabase.js', '/tmp/supabase.cjs', 'C:\\Temp\\supabase.mjs'])
+      expect(migrations.theCliProgram(script, ['db', 'reset']), script).toEqual({
+        file: process.execPath,
+        args: [script, 'db', 'reset'],
+      });
+    // a program whose name only ends in "js" is a program
+    expect(migrations.theCliProgram('/usr/bin/supabase-xjs', []).file).toBe('/usr/bin/supabase-xjs');
+  });
+
   // `reset staging` end to end, against a stand-in Supabase CLI (SUPABASE_CLI) that answers as CLI 2.120.0 did on
   // staging: JSON for reset, push and migration list, but only the command tag (`DO`) for the seed, which is one
   // DO block. On 2026-10-11 the first real run stopped at the seed: every CLI answer was parsed as JSON.
-  // macOS and Linux only: the stand-in CLI is a script with a #! line, which Windows can't start, and the pipeline runs
-  // only in CI, on Linux, where this case runs. On Windows it is skipped.
-  test.skipIf(process.platform === 'win32')("runs every step, in order, with the CLI's real answers", async () => {
+  // The stand-in is a Node script (supabase.cjs), which the pipeline runs with Node (theCliProgram), on any computer.
+  test("runs every step, in order, with the CLI's real answers", async () => {
     const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'kc-reset-'));
     try {
       const log = path.join(tmp, 'calls.log');
-      const cliPath = path.join(tmp, 'supabase');
+      const cliPath = path.join(tmp, 'supabase.cjs');
       fs.writeFileSync(
         cliPath,
-        `#!/usr/bin/env node
-const a=process.argv.slice(2), fs=require('fs');
+        `const a=process.argv.slice(2), fs=require('fs');
 fs.appendFileSync(${JSON.stringify(log)},a.filter(x=>!/^postgresql:/.test(x)).join(' ')+'\\n');
 const has=w=>a.join(' ').startsWith(w);
 if(has('db reset')) console.log(JSON.stringify({target:'remote',version:'',message:'Reset remote database.'}));
@@ -421,7 +430,6 @@ else if(has('db push')) console.log(JSON.stringify({upToDate:false,dryRun:false,
 else if(has('migration list')) console.log(JSON.stringify({migrations:[{local:'${BASE}',remote:'${BASE}'},{local:'${NEXT}',remote:'${NEXT}'}]}));
 else process.exit(9);
 `,
-        { mode: 0o755 },
       );
       const main = path.join(tmp, 'main');
       fs.mkdirSync(path.join(main, 'supabase', 'migrations'), { recursive: true });

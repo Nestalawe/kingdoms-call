@@ -20,13 +20,14 @@
 //
 // A test that reads the built site (site/ is git-ignored, so not in a copy) or plays the matrix isn't for this runner:
 // npm run proof:plant builds and plays.
-import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
 import { z } from 'zod';
 import { ROOT } from '../building-the-site/build.ts';
+import { packageProgram } from '../starting-a-program/starting-a-program-on-any-computer.ts';
+import { startStoppable, stopWithAllItStarted } from '../starting-a-program/stopping-a-program-and-all-it-started.ts';
 import {
   aFolderForACopy,
   commitTheCopy,
@@ -182,7 +183,8 @@ export function verdictOf(
 }
 
 /** Runs `vitest run <tests>` in `copy`, its output in `log` and its JSON report in `json`, stopping it (and what it
- *  started) after `limitS` seconds. */
+ *  started) after `limitS` seconds. Vitest is started as Node running its own file, and stopped with all it started,
+ *  on any computer (tools/starting-a-program/). */
 function runTheTests(
   copy: string,
   tests: string[],
@@ -190,21 +192,20 @@ function runTheTests(
 ): Promise<{ exit: number; stopped: boolean }> {
   return new Promise((resolve) => {
     const out = fs.openSync(log, 'w');
-    const child = spawn(
-      path.join(copy, 'node_modules', '.bin', 'vitest'),
-      ['run', ...tests, `--maxWorkers=${String(workers)}`, '--reporter=json', `--outputFile.json=${json}`],
-      { cwd: copy, stdio: ['ignore', out, out], detached: true, env: process.env },
+    const child = startStoppable(
+      packageProgram(copy, 'vitest', 'vitest', [
+        'run',
+        ...tests,
+        `--maxWorkers=${String(workers)}`,
+        '--reporter=json',
+        `--outputFile.json=${json}`,
+      ]),
+      { cwd: copy, stdio: ['ignore', out, out], env: process.env },
     );
     let stopped = false;
     const timer = setTimeout(() => {
       stopped = true;
-      if (child.pid !== undefined) {
-        try {
-          process.kill(-child.pid, 'SIGKILL');
-        } catch {
-          // it has ended
-        }
-      }
+      stopWithAllItStarted(child, 'SIGKILL');
     }, limitS * 1000);
     const done = (exit: number) => {
       clearTimeout(timer);

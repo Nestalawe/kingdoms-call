@@ -116,6 +116,9 @@ fix the world: any change that adds or removes a random draw shifts every draw a
 - **Refused:** a test set to retry or repeat fails, and so does a `.only`; ESLint refuses a `retry`, `retries` or
   `repeats` in any test file (`harness` checks both). A test that logs with `console.error` or leaves a rejected
   promise unhandled fails, unless it says it expects that with `vi.spyOn(console, 'error')` (`setup/each.ts`).
+- **The same tests on every computer:** no test is skipped on one operating system (a `skipIf` or `runIf` on the
+  platform). A tool a test runs is made to run on Windows, macOS and Linux alike (`tools/starting-a-program/` starts
+  and stops programs the same way on each); `static/no-test-is-skipped-on-one-operating-system` checks it.
 - **When a test passes only on some seeds,** restructure it: stage the state directly, or make the odds overwhelming.
   Never retries, loops, re-runs, re-seeding or a seed that happens to pass. A branch no seeded world reaches is staged
   directly, never found by searching seeds.

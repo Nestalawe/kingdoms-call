@@ -36,10 +36,7 @@ import {
 } from '../../tools/mutants/run.ts';
 import { timeLimitForTheWork } from '../lib/time-limits.ts';
 
-// macOS and Linux only: the scorer starts each stage's npm by name and stops a stage by its process group, which Windows
-// doesn't have. A maintainer runs it on a Mac, and CI on Linux; on Windows the cases that run it are skipped.
-const ON_WINDOWS = process.platform === 'win32';
-const tmp = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'kc-scorer-test-')));
+const tmp = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), 'kc-scorer-test-')));
 afterAll(() => {
   fs.rmSync(tmp, { recursive: true, force: true });
 });
@@ -102,8 +99,9 @@ const git = (cwd: string, ...args: string[]) =>
   run(cwd, 'git', ['-c', 'user.name=Test', '-c', 'user.email=test@example.com', '-c', 'commit.gpgsign=false', ...args]);
 
 /** The repository's worktrees, by path. */
+// git writes C:/… on Windows: path.resolve gives the system's own form, as the paths it is compared with are.
 const worktreesOf = (repo: string) =>
-  [...git(repo, 'worktree', 'list', '--porcelain').matchAll(/^worktree (.+)$/gm)].map((m) => m[1] ?? '');
+  [...git(repo, 'worktree', 'list', '--porcelain').matchAll(/^worktree (.+)$/gm)].map((m) => path.resolve(m[1] ?? ''));
 
 let repositories = 0;
 /** A made-up repository, committed: `baseline` is the balance's committed hash (default: the one play() gives). */
@@ -208,7 +206,7 @@ function writePatches(folder: string, patches: Record<string, string>): void {
 // About 60 npm runs of small scripts: about 6 s here.
 const SCORER_RUN = timeLimitForTheWork({ toolRuns: 3 });
 
-describe.skipIf(ON_WINDOWS)('a run over eight patches', () => {
+describe('a run over eight patches', () => {
   let repo = '';
   let folder = '';
   let ran: Awaited<ReturnType<typeof score>>;
@@ -327,7 +325,7 @@ describe.skipIf(ON_WINDOWS)('a run over eight patches', () => {
   });
 });
 
-describe.skipIf(ON_WINDOWS)('it stops, scoring nothing', () => {
+describe('it stops, scoring nothing', () => {
   test('on a red control run: every mutant would read "caught"', SCORER_RUN, async () => {
     const repo = makeRepository(hashOf('a game that was never played'));
     const folder = path.join(tmp, 'red-control');
@@ -373,7 +371,7 @@ const settled = (run: ReturnType<typeof score>) =>
     (e: unknown) => ({ code: undefined, out: String(e) }),
   );
 
-describe.skipIf(ON_WINDOWS)('a run stopped after its first patch, carried on with --resume', () => {
+describe('a run stopped after its first patch, carried on with --resume', () => {
   type Step = Awaited<ReturnType<typeof settled>> & { run: SavedRun | undefined; logs: string[] };
   let repo = '';
   let firstBase = '';
@@ -491,26 +489,22 @@ describe.skipIf(ON_WINDOWS)('a run stopped after its first patch, carried on wit
   });
 });
 
-test.skipIf(ON_WINDOWS)(
-  '--only scores the patches named, from a folder the repository ignores',
-  SCORER_RUN,
-  async () => {
-    const repo = makeRepository();
-    const folder = path.join(repo, 'ignored-mutants');
-    const all = patchesFor(repo);
-    writePatches(folder, {
-      '01-the-tests-catch.patch': all['01-the-tests-catch.patch'] ?? '',
-      '04-survives.patch': all['04-survives.patch'] ?? '',
-    });
-    const { code, out } = await score(repo, ['ignored-mutants', '--only', '04-survives.patch']);
-    expect(code, out).toBe(0);
-    const results = JSON.parse(fs.readFileSync(path.join(folder, 'results.json'), 'utf8')) as {
-      patches: PatchResult[];
-    };
-    expect(results.patches.map((p) => [p.patch, p.result])).toEqual([['04-survives.patch', 'survived']]);
-    expect(fs.readdirSync(path.join(folder, 'logs')).sort()).toEqual(['04-survives', 'control']);
-  },
-);
+test('--only scores the patches named, from a folder the repository ignores', SCORER_RUN, async () => {
+  const repo = makeRepository();
+  const folder = path.join(repo, 'ignored-mutants');
+  const all = patchesFor(repo);
+  writePatches(folder, {
+    '01-the-tests-catch.patch': all['01-the-tests-catch.patch'] ?? '',
+    '04-survives.patch': all['04-survives.patch'] ?? '',
+  });
+  const { code, out } = await score(repo, ['ignored-mutants', '--only', '04-survives.patch']);
+  expect(code, out).toBe(0);
+  const results = JSON.parse(fs.readFileSync(path.join(folder, 'results.json'), 'utf8')) as {
+    patches: PatchResult[];
+  };
+  expect(results.patches.map((p) => [p.patch, p.result])).toEqual([['04-survives.patch', 'survived']]);
+  expect(fs.readdirSync(path.join(folder, 'logs')).sort()).toEqual(['04-survives', 'control']);
+});
 
 test("the table keeps a header's backslashes and bars inside their cell", () => {
   const patch: PatchResult = {
@@ -530,7 +524,7 @@ test("the table keeps a header's backslashes and bars inside their cell", () => 
   expect(row.match(/(?<!\\)(?:\\\\)*\|/g)).toHaveLength(7);
 });
 
-describe.skipIf(ON_WINDOWS)("a stage's time limit", () => {
+describe("a stage's time limit", () => {
   const node = process.execPath;
   const stage = (commands: string[][], limitMs: number, name: string) =>
     runStage(commands, { cwd: tmp, env: env(), logFile: path.join(tmp, 'limits', `${name}.log`), limitMs });
@@ -552,11 +546,17 @@ describe.skipIf(ON_WINDOWS)("a stage's time limit", () => {
     expect(fs.readFileSync(path.join(tmp, 'limits', 'red.log'), 'utf8')).toContain('the second ran');
   });
 
-  // A shell that starts a Node process that never ends, writes its id, then waits for it or exits at once.
+  // A Node process that starts a Node process that never ends, writes its id, then waits or exits at once. Node, not a
+  // shell, so it runs on every computer. On Windows the one that never ends is detached: Node there stops a process's
+  // other children when it exits, so only a detached one can be left running; on macOS and Linux it stays in the
+  // stage's process group, where a command's children stay.
   const startingForever = (pidFile: string, then: 'wait' | 'exit 0') => [
-    'sh',
-    '-c',
-    `"${node}" -e "setInterval(() => {}, 1000)" & echo $! > "${pidFile}"; ${then}`,
+    node,
+    '-e',
+    `const c = require('child_process').spawn(process.execPath, ['-e', 'setInterval(() => {}, 1000)'],
+       { stdio: 'ignore', detached: process.platform === 'win32', windowsHide: true });
+     require('fs').writeFileSync(${JSON.stringify(pidFile)}, String(c.pid));
+     ${then === 'wait' ? 'setInterval(() => {}, 1000);' : 'c.unref();'}`,
   ];
   // The kill is sent at once; the process is gone once the system has reaped it (a second at most).
   async function goneSoon(pidFile: string): Promise<boolean> {

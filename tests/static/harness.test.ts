@@ -1898,7 +1898,7 @@ describe('CI', () => {
             'tools/balance/**',
             'tools/the-seeded-games-their-setup-and-their-figures/**',
             // how that library starts npm (for a base branch's packages), Windows too
-            'tools/starting-a-program/**',
+            'tools/starting-a-program/starting-a-program-on-any-computer.ts',
             'tests/balance/**',
             // the test helpers the matrix loads, the database-call recorder too (boot.ts loads it through its
             // createRequire function)
