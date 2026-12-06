@@ -306,3 +306,4 @@ at once.
 | [R-233](R-233-a-battle-names-a-realms-garrison-and-a-provinces-neutral-defenders-one-way-each.md) | A battle names a realm's garrison and a province's neutral defenders one way each | 2026-12-05 | Decided, not built | no test yet |
 | [R-234](R-234-they-crumble-when-two-or-more-skeletal-companies-crumble.md) | "They crumble" when two or more skeletal companies crumble | 2026-12-05 | Decided, not built | no test yet |
 | [R-235](R-235-a-game-nobody-wins-has-its-own-line-and-the-last-turn-gives-no-bar-warning.md) | A game nobody wins has its own line, and the last turn gives no bar warning | 2026-12-05 | Decided, not built | no test yet |
+| [R-236](R-236-a-realm-that-already-knows-its-picked-lead-is-told-so.md) | A realm that already knows its picked research lead is told so | 2026-12-05 | Decided, not built | no test yet |
