@@ -10,4 +10,4 @@ covers every discovery that cuts a hero's wage: Granaries, Inspiring Leadership,
 Contracts. The list gives the wage the turn charges. Example: Lady Wren's Neutral realm holds Mercenary Contracts;
 hiring a Neutral hero at 2g, she sees "2g, then 1g a turn".
 
-**Note:** Nothing changes: the hire list already does this. The report's other hire lines are KD-562.
+**Note:** Nothing changes: the hire list already does this. The report's other hire lines and the hired hero's card follow: [R-232](R-232-every-hire-line-and-the-hired-heros-card-give-the-price-then-the-wage.md), its words still to write.
