@@ -10,7 +10,8 @@ hire and what he costs a turn after: "3g, then 2g a turn". Example: Lady Wren's 
 is 3g, which she pays to hire him, and the turn then charges 2g a turn while Granaries' saving lasts.
 
 The words follow every discovery that cuts a hero's wage:
-[R-202](R-202-the-hire-list-gives-the-wage-the-turn-charges-whichever-discovery-cuts-it.md).
+[R-202](R-202-the-hire-list-gives-the-wage-the-turn-charges-whichever-discovery-cuts-it.md). Every other hire line and
+the hired hero's card say the same: [R-232](R-232-every-hire-line-and-the-hired-heros-card-give-the-price-then-the-wage.md).
 
 The question was: the hire list and the ledger say different things. Option 1: "the hire list says both".
 

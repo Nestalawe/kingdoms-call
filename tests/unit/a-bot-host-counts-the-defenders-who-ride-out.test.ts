@@ -74,8 +74,8 @@ function stage(besideIt: number | null, remembered?: 1 | 2, allyAtWar = false) {
     theInputAComputerRealmPlansFrom(G, 0),
     c,
     P,
-    botBattleForce(G, c, null, 'plain', undefined),
-    botTuning(G, 0),
+    botBattleForce(theInputAComputerRealmPlansFrom(G, 0), c, null, 'plain', undefined),
+    botTuning(theInputAComputerRealmPlansFrom(G, 0), 0),
     new Set([P.id]),
   );
   return { attacks: r.best?.N.id ?? null, score: r.best?.score ?? null, target: target.id };

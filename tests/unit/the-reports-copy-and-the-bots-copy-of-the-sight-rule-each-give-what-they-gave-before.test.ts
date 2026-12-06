@@ -227,7 +227,7 @@ describe("the report's copy of the sight rule", () => {
 
 describe("the bots' copy of the sight rule", () => {
   test("the bots' copy gives the sets it gave before, in the same order", () => {
-    const I = botIntel(stagedWorld(), 0);
+    const I = botIntel(theInputAComputerRealmPlansFrom(stagedWorld(), 0), 0);
     expect(
       {
         owned: [...I.owned],
@@ -253,7 +253,7 @@ describe("the bots' copy of the sight rule", () => {
   });
 
   test("the bots' copy gives the context its hero rule reads as before, the same sets", () => {
-    const I = botIntel(stagedWorld(), 0);
+    const I = botIntel(theInputAComputerRealmPlansFrom(stagedWorld(), 0), 0);
     expect(
       {
         ownedProvIds: [...I.ctx.ownedProvIds],
@@ -277,7 +277,7 @@ describe("the bots' copy of the sight rule", () => {
   });
 
   test("the bots' copy gives the sets it gave before, with a third hero of its own", () => {
-    const I = botIntel(stagedWorld({ aThirdHeroOfItsOwn: true }), 0);
+    const I = botIntel(theInputAComputerRealmPlansFrom(stagedWorld({ aThirdHeroOfItsOwn: true }), 0), 0);
     expect(
       { occupied: [...I.occupied], sight: [...I.sight], border: [...I.border] },
       "the bots' sets, with a third hero",

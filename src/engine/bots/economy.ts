@@ -34,11 +34,9 @@ import type {
   TheInputsOfTheComputerRealmsBySeat,
 } from './the-input-a-computer-realm-plans-from-its-view-its-realm-its-heroes-and-its-door.ts';
 import type { ABotRealmsLedger, TheBotLedgersTally } from './intel.ts';
-import { whetherTheRealmHoldsTheProvinceAsItsViewShows } from './the-world-a-computer-realm-plans-from-kept-as-the-last-turn-ended.ts';
 import { theAlignmentARealmReadsAs } from '../rules-on-plain-values/the-alignment-a-realm-reads-as-its-own-or-the-one-a-realm-of-none-reads-as.ts';
 import { theRisenDeadFollowAHandOverTo } from '../rules-on-plain-values/the-items-a-send-item-hands-over-and-the-companies-a-hand-over-or-a-pick-up-moves.ts';
 import {
-  aPaddingOrder,
   theBotsRecordClosesARealmsTurn,
   theBotsRecordClosesTheTurn,
   theBotsRecordCountsAHygienesOutcome,
@@ -55,6 +53,20 @@ import {
   THE_WEIGHTS_OF_THE_SEAT_IN_PLAY,
   eachComputerRealmPlansFromItsInputInItsSeat,
 } from './the-weights-each-bot-realms-seat-plays-read-live-the-newest-when-no-seat-is-set.ts';
+import { whetherTheRealmHoldsTheProvinceAsItsViewShowsForTheInput } from './intel.ts';
+import { aPaddingOrderForTheInput } from './the-bots-record-of-their-choices-per-realm-per-turn-kept-outside-the-save.ts';
+/** The realms as they stand, where the code reads the list unguarded. */
+function theWorldsRealmsAsTheyStand(input: TheInputAComputerRealmPlansFrom) {
+  // the saved game, for the reads still to fix: its own (B-17cj)
+  const G = input.theSavedGameForTheReadsStillToFix;
+  return G.players;
+}
+/** The world's provinces as they stand, where the code reads the list unguarded. */
+function theWorldsProvincesAsTheyStand(input: TheInputAComputerRealmPlansFrom) {
+  // the saved game, for the reads still to fix: its own (B-17cj)
+  const G = input.theSavedGameForTheReadsStillToFix;
+  return G.world.provinces;
+}
 
 const theEconomy = THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.economyMusterAndPractice;
 
@@ -92,24 +104,30 @@ const theOrdersThatLeaveABotHeroAPhaseToSpare: readonly string[] = [
   THE_HERO_ORDERS.explore.key,
 ];
 /** The turn's orders, where the code tests a hero's plan for a gap. */
-function theTurnsOrders(G: GameState): TheTurnsOrdersAsThePassesHoldThem {
+function theTurnsOrders(input: TheInputAComputerRealmPlansFrom): TheTurnsOrdersAsThePassesHoldThem {
+  // the saved game, for the reads still to fix: its own (B-17cj)
+  const G = input.theSavedGameForTheReadsStillToFix;
   return G.turnOrders;
 }
 /** A hero's plan where the pass has made sure he holds one (each of `mine` holds a plan): for none, the TypeError its
  *  read would throw. */
 function thePlanOf(input: TheInputAComputerRealmPlansFrom, c: Character): AnOrderAsThePassesReadIt[] {
-  // the saved game, for the reads still to fix: its own (B-17cj)
-  const G = input.theSavedGameForTheReadsStillToFix;
-  const o = theTurnsOrders(G)[c.id];
+  const o = theTurnsOrders(input)[c.id];
   if (o === undefined) throw new TypeError("Cannot read properties of undefined (reading '0')");
   return o;
 }
 /** The world's characters, where the code tests the list for a gap. */
-function theCharactersOf(G: GameState): readonly (Character | null | undefined)[] {
+function theCharactersOf(input: TheInputAComputerRealmPlansFrom): readonly (Character | null | undefined)[] {
+  // the saved game, for the reads still to fix: its own (B-17cj)
+  const G = input.theSavedGameForTheReadsStillToFix;
   return asItsGuardReadsIt(G.characters) ?? [];
 }
 /** The realms, where the code tests the list for a gap. */
-function theRealmsOf(G: GameState): readonly (GameState['players'][number] | null | undefined)[] {
+function theRealmsOf(
+  input: TheInputAComputerRealmPlansFrom,
+): readonly (GameState['players'][number] | null | undefined)[] {
+  // the saved game, for the reads still to fix: its own (B-17cj)
+  const G = input.theSavedGameForTheReadsStillToFix;
   return asItsGuardReadsIt(G.players) ?? [];
 }
 /** A hero's units, where the code tests the list for a gap. */
@@ -165,19 +183,18 @@ function theTallyOf(L: ABotRealmsLedger): TheBotLedgersTally {
 // helpers) are in bots/strategy.ts; the bare tax (botTaxIncome) and the next skill to practise (botPracticeSkill) are
 // the rules' (B-17ct).
 export function runBotEconomy(theInputs: TheInputsOfTheComputerRealmsBySeat) {
-  // the saved game, for the reads still to fix: this pass's own and its file's helpers' and the shared rules' and
-  // records' (B-17cj), intel's (B-17cg)
+  // the saved game, for the reads still to fix: this pass's own (B-17cj)
   const G = theInputs.values().next().value?.theSavedGameForTheReadsStillToFix;
   if (!G || !theInputs.size || !asItsGuardReadsIt(G.world)) return;
   G.turnOrders = asItsGuardReadsIt(G.turnOrders) ?? {};
   eachComputerRealmPlansFromItsInputInItsSeat(theInputs, (input, pi) => {
-    const player = G.players[pi];
+    const player = theWorldsRealmsAsTheyStand(input)[pi];
     if (!player || player.conceded) return; // conceded realms spend nothing
     const L = botLedger(input),
       roles = botRoles(input);
     // whether it holds a province, from its view where the turn kept the world aside (B-17bl)
     const itHolds = (P: Province | null | undefined): P is Province =>
-      whetherTheRealmHoldsTheProvinceAsItsViewShows(G, pi, P);
+      whetherTheRealmHoldsTheProvinceAsItsViewShowsForTheInput(input, pi, P);
     if (
       L.budget < 1 ||
       (L.upkeep >= L.upkeepCap && !(L.nav && L.nav.upkeep < L.nav.cap) && !(L.air && L.air.upkeep < L.air.cap))
@@ -188,20 +205,20 @@ export function runBotEconomy(theInputs: TheInputsOfTheComputerRealmsBySeat) {
     // movers' plans — so "idle" means every phase is still null (or a plain Defend), never a real
     // action.
     const isIdle = (c: Character) => {
-      const o = theTurnsOrders(G)[c.id];
+      const o = theTurnsOrders(input)[c.id];
       return !o || o.every((x) => x == null || x.action === THE_HERO_ORDERS.defend.key || botIsTeach(x));
     }; // a teaching phase (slayer school) is kept, the rest is filled
     // Leaders first (their host is the priority), then feeders raising troops to carry to a host.
-    const holders = theCharactersOf(G)
+    const holders = theCharactersOf(input)
       .filter((c): c is Character => c != null && c.alive && c.player === pi && !c._isHeir && isIdle(c))
       .sort((a, b) => (roles.leaders.includes(b.id) ? 1 : 0) - (roles.leaders.includes(a.id) ? 1 : 0));
     theTallyOf(L).holdersIdle = holders.length;
     theTallyOf(L).holdersInRecruit = holders.filter((c) => {
-      const p = G.world.provinces[c.location];
+      const p = theWorldsProvincesAsTheyStand(input)[c.location];
       return itHolds(p) && theArmyTypesOf(p).some((t) => t && !/garrison/i.test(t));
     }).length;
     holders.forEach((c) => {
-      const prov = G.world.provinces[c.location];
+      const prov = theWorldsProvincesAsTheyStand(input)[c.location];
       if (!itHolds(prov)) return; // must control the province to raise troops
       const orders: AnOrderAsThePassesReadIt[] = [null, null, null, null, null];
       let ph = 0;
@@ -210,7 +227,7 @@ export function runBotEconomy(theInputs: TheInputsOfTheComputerRealmsBySeat) {
       // Field troops muster to a co-located LEADER's banner when one stands here; else to the
       // holder
       // (a feeder, who then carries them to the nearest host next turn).
-      const ld = theCharactersOf(G).find(
+      const ld = theCharactersOf(input).find(
         (l) => l?.alive && l.player === pi && roles.leaders.includes(l.id) && l.location === c.location,
       );
       const dest = ld && ld.id !== c.id ? ld.id : null;
@@ -222,7 +239,7 @@ export function runBotEconomy(theInputs: TheInputsOfTheComputerRealmsBySeat) {
       const go = botGarrisonOrder(input, prov, L);
       if (go && ph < THE_ORDERS_A_HERO_GIVES_IN_A_SEASON) orders[ph++] = go;
       {
-        const prev = theTurnsOrders(G)[c.id] ?? [];
+        const prev = theTurnsOrders(input)[c.id] ?? [];
         const tp = THE_PHASES_OF_A_SEASON.filter((p) => botIsTeach(prev[p])); // 2026-09-28: teaching phases stay where the slayer school put them
         if (tp.length && orders.some((o) => o)) {
           const q = orders.filter((o) => o);
@@ -243,11 +260,11 @@ export function runBotEconomy(theInputs: TheInputsOfTheComputerRealmsBySeat) {
         for (let p = 0; p < THE_ORDERS_A_HERO_GIVES_IN_A_SEASON; p++)
           orders[p] ??=
             p === ph
-              ? aPaddingOrder(G, 'hold', { action: 'defend', target: '', extra: '', desc: 'Hold' })
+              ? aPaddingOrderForTheInput(input, 'hold', { action: 'defend', target: '', extra: '', desc: 'Hold' })
               : tail
                 ? { ...tail }
-                : aPaddingOrder(G, 'hold', { action: 'defend', target: '', extra: '', desc: 'Hold' });
-        theTurnsOrders(G)[c.id] = orders;
+                : aPaddingOrderForTheInput(input, 'hold', { action: 'defend', target: '', extra: '', desc: 'Hold' });
+        theTurnsOrders(input)[c.id] = orders;
       }
     });
     // Sept 2026 (§94, idle gold): recruit OPPORTUNITIES were the binding constraint, not the ceiling.
@@ -259,12 +276,12 @@ export function runBotEconomy(theInputs: TheInputsOfTheComputerRealmsBySeat) {
       !o || (theOrdersThatLeaveABotHeroAPhaseToSpare.includes(o.action) && !botIsTeach(o)); // a teaching phase is not spare
     // review II A2: a leader, defender, armed hero or unassigned hero standing (or arriving) in an owned province
     // holding more than two garrison units takes the surplus up at his first filler phase there.
-    theCharactersOf(G).forEach((c) => {
+    theCharactersOf(input).forEach((c) => {
       if (!(c?.alive && c.player === pi && !c._isHeir)) return;
       if (c._botRole !== undefined && BOT_SPECIALIST_ROLES.has(c._botRole)) return; // scholars, scouts, spies, thieves and slayers stay unarmed
-      const o = theTurnsOrders(G)[c.id];
+      const o = theTurnsOrders(input)[c.id];
       if (!Array.isArray(o)) return;
-      let cur = G.world.provinces[c.location];
+      let cur = theWorldsProvincesAsTheyStand(input)[c.location];
       if (!cur) return;
       for (let p = 0; p < THE_ORDERS_A_HERO_GIVES_IN_A_SEASON; p++) {
         const x = o[p];
@@ -272,8 +289,8 @@ export function runBotEconomy(theInputs: TheInputsOfTheComputerRealmsBySeat) {
           let N: Province | null | undefined;
           if (theTargetAsWords(x).startsWith('dir:')) {
             const d = BOT_HEX_DIRS.indexOf(theTargetAsWords(x).slice(4));
-            N = botNeighbourProv(G, cur, d);
-          } else N = G.world.provinces[+x.target];
+            N = botNeighbourProv(input, cur, d);
+          } else N = theWorldsProvincesAsTheyStand(input)[+x.target];
           if (!N) return;
           cur = N;
           continue;
@@ -288,12 +305,12 @@ export function runBotEconomy(theInputs: TheInputsOfTheComputerRealmsBySeat) {
         }
       }
     });
-    theCharactersOf(G).forEach((c) => {
+    theCharactersOf(input).forEach((c) => {
       if (!(c?.alive && c.player === pi && !c._isHeir)) return;
-      const o = theTurnsOrders(G)[c.id];
+      const o = theTurnsOrders(input)[c.id];
       if (!o?.some((x) => x?.action === THE_HERO_ORDERS.move.key)) return;
       if (!roles.leaders.includes(c.id)) return;
-      let cur = G.world.provinces[c.location];
+      let cur = theWorldsProvincesAsTheyStand(input)[c.location];
       if (!cur) return;
       for (let p = 0; p < THE_ORDERS_A_HERO_GIVES_IN_A_SEASON; p++) {
         const x = o[p];
@@ -301,8 +318,8 @@ export function runBotEconomy(theInputs: TheInputsOfTheComputerRealmsBySeat) {
           let N: Province | null | undefined;
           if (theTargetAsWords(x).startsWith('dir:')) {
             const d = BOT_HEX_DIRS.indexOf(theTargetAsWords(x).slice(4));
-            N = botNeighbourProv(G, cur, d);
-          } else N = G.world.provinces[+x.target];
+            N = botNeighbourProv(input, cur, d);
+          } else N = theWorldsProvincesAsTheyStand(input)[+x.target];
           if (!N) return;
           cur = N;
           continue;
@@ -334,25 +351,25 @@ export function runBotEconomy(theInputs: TheInputsOfTheComputerRealmsBySeat) {
     // (botTrainOrders walks him to one).
     {
       const locs = (ch: Character) => {
-        const o = theTurnsOrders(G)[ch.id] ?? [];
+        const o = theTurnsOrders(input)[ch.id] ?? [];
         const out: (number | null)[] = [];
-        let cur: Province | null | undefined = G.world.provinces[ch.location];
+        let cur: Province | null | undefined = theWorldsProvincesAsTheyStand(input)[ch.location];
         for (let p = 0; p < THE_ORDERS_A_HERO_GIVES_IN_A_SEASON; p++) {
           out.push(cur ? cur.id : null);
           const x = o[p];
           if (x?.action === THE_HERO_ORDERS.move.key && cur) {
             let N: Province | null | undefined;
             if (theTargetAsWords(x).startsWith('dir:'))
-              N = botNeighbourProv(G, cur, BOT_HEX_DIRS.indexOf(theTargetAsWords(x).slice(4)));
-            else N = G.world.provinces[+x.target];
+              N = botNeighbourProv(input, cur, BOT_HEX_DIRS.indexOf(theTargetAsWords(x).slice(4)));
+            else N = theWorldsProvincesAsTheyStand(input)[+x.target];
             cur = N ?? cur;
           }
         }
         return out;
       };
-      const mine = theCharactersOf(G).filter(
+      const mine = theCharactersOf(input).filter(
         (x): x is Character =>
-          x != null && x.alive && x.player === pi && !x._isHeir && Array.isArray(theTurnsOrders(G)[x.id]),
+          x != null && x.alive && x.player === pi && !x._isHeir && Array.isArray(theTurnsOrders(input)[x.id]),
       );
       const L_ = new Map<number, (number | null)[]>();
       mine.forEach((x) => L_.set(x.id, locs(x)));
@@ -363,7 +380,7 @@ export function runBotEconomy(theInputs: TheInputsOfTheComputerRealmsBySeat) {
         return l;
       };
       const filler = (m: Character, p: number) => {
-        const k = (theTurnsOrders(G)[m.id] ?? [])[p];
+        const k = (theTurnsOrders(input)[m.id] ?? [])[p];
         if (!k) return true;
         if (k.action === THE_HERO_ORDERS.practice.key)
           return !/drill the host|drill the fleet|lead the host cleanly/.test(k.desc || '') && !botIsTeach(k);
@@ -409,7 +426,7 @@ export function runBotEconomy(theInputs: TheInputsOfTheComputerRealmsBySeat) {
       mine
         .filter((t) => t._botRole === 'slayer')
         .forEach((t) => {
-          const to = theTurnsOrders(G)[t.id];
+          const to = theTurnsOrders(input)[t.id];
           const tl = L_.get(t.id);
           if (!Array.isArray(to) || !tl) return;
           for (let p = 0; p < THE_ORDERS_A_HERO_GIVES_IN_A_SEASON; p++) {
@@ -438,18 +455,18 @@ export function runBotEconomy(theInputs: TheInputsOfTheComputerRealmsBySeat) {
         });
     }
     if (L.budget >= theEconomy.theBudgetFromWhichHeroesTrainingPhasesGiveWayToAMuster) {
-      theCharactersOf(G).forEach((c) => {
+      theCharactersOf(input).forEach((c) => {
         if (!(c?.alive && c.player === pi && !c.isKing && !c._isHeir && !theUnitsWithGapsOf(c).length)) return;
         if (L.budget < theEconomy.theLeastBudgetFromWhichAHeroInAnIdlePhaseMustersMen || L.upkeep >= L.upkeepCap)
           return;
-        const o = theTurnsOrders(G)[c.id];
+        const o = theTurnsOrders(input)[c.id];
         if (!o?.length || o.some((x) => x?.action === THE_HERO_ORDERS.move.key)) return;
         const training = o.some(
           (x) => x && (x.action === THE_HERO_ORDERS.practice.key || x.action === THE_HERO_ORDERS.explore.key),
         );
         if (!training) return; // 2026-09-26: Explore is a filler phase too (the explore-first fallback had closed this muster path)
         if (c._botRole === 'scholar' || c._botRole === 'spy') return; // the court's scholars and spies keep at their books
-        const prov = G.world.provinces[c.location];
+        const prov = theWorldsProvincesAsTheyStand(input)[c.location];
         if (!itHolds(prov) || !theArmyTypesOf(prov).length) return;
         const p = o.findIndex(
           (x) =>
@@ -490,8 +507,7 @@ export function theSoloChanceAt(l: number): number {
   return theBaseChanceAPracticeAloneRaisesASkill(l);
 }
 export function runBotOrderHygiene(theInputs: TheInputsOfTheComputerRealmsBySeat) {
-  // the saved game, for the reads still to fix: this pass's own and its file's helpers' and the shared rules' and
-  // records' (B-17cj)
+  // the saved game, for the reads still to fix: this pass's own (B-17cj) and the bots' record's (B-17ck)
   const G = theInputs.values().next().value?.theSavedGameForTheReadsStillToFix;
   if (!G) return; // no computer realm: nothing to check
   const tally = typeof window !== 'undefined' && window.__botHyg ? window.__botHyg : null;
@@ -501,17 +517,17 @@ export function runBotOrderHygiene(theInputs: TheInputsOfTheComputerRealmsBySeat
       theBotsRecordCountsAHygienesOutcome(G, pi, k);
       if (tally) tally[k] = (tally[k] ?? 0) + 1;
     };
-    const P = theRealmsOf(G)[pi];
+    const P = theRealmsOf(input)[pi];
     if (!P) return;
-    const mine = theCharactersOf(G).filter(
+    const mine = theCharactersOf(input).filter(
       (x): x is Character =>
-        x != null && x.alive && x.player === pi && !x._isHeir && Array.isArray(theTurnsOrders(G)[x.id]),
+        x != null && x.alive && x.player === pi && !x._isHeir && Array.isArray(theTurnsOrders(input)[x.id]),
     );
     if (!mine.length) return;
     const LOC = new Map<number, (number | null)[]>();
     mine.forEach((x) => LOC.set(x.id, botOrderLocs(input, x)));
     const lv = (ch: Character, S: string) => theLevelOf(ch, S);
-    const ord = (ch: Character, p: number) => (theTurnsOrders(G)[ch.id] ?? [])[p];
+    const ord = (ch: Character, p: number) => (theTurnsOrders(input)[ch.id] ?? [])[p];
     const at = (ch: Character, p: number) => {
       const l = LOC.get(ch.id);
       return l ? l[p] : null;
@@ -577,7 +593,7 @@ export function runBotOrderHygiene(theInputs: TheInputsOfTheComputerRealmsBySeat
       });
       H.sort((a, b) => a[1] - b[1]);
       H.forEach(([c, p, x]) => {
-        const h = theCharactersOf(G).find((z) => z?.id === parseInt(x.target));
+        const h = theCharactersOf(input).find((z) => z?.id === parseInt(x.target));
         if (h?.player !== null || !h.alive) {
           dead.push([c, p]);
           bump('hireGone');
@@ -614,13 +630,13 @@ export function runBotOrderHygiene(theInputs: TheInputsOfTheComputerRealmsBySeat
       for (let p = 0; p < THE_ORDERS_A_HERO_GIVES_IN_A_SEASON; p++) {
         const x = o[p];
         if (!(x?.action === THE_HERO_ORDERS.leave_army.key && x.extra)) continue;
-        const r = theCharactersOf(G).find((z) => z?.id === parseInt(x.extra));
+        const r = theCharactersOf(input).find((z) => z?.id === parseInt(x.extra));
         if (!r) continue;
         // whether the risen dead follow him: the Undead's row (the-risen-dead-follow-only-the-undead), his own
         // alignment or his realm's, as the hand-over reads it (P1-19bb7)
         const undead = theRisenDeadFollowAHandOverTo({
           alignment: r.alignment,
-          hisRealmsAlignment: r.player != null ? theRealmsOf(G)[r.player]?.alignment : null,
+          hisRealmsAlignment: r.player != null ? theRealmsOf(input)[r.player]?.alignment : null,
         });
         if (undead) continue;
         const skel = theUnitsWithGapsOf(c).filter((a) => a?._isSkeletal);
@@ -699,7 +715,7 @@ export function runBotOrderHygiene(theInputs: TheInputsOfTheComputerRealmsBySeat
         return { action: 'practice', target: 'tactical', extra: '', desc: 'Practice Tactical (drill the host)' };
       if (botDrillUseful(c, 'naval'))
         return { action: 'practice', target: 'naval', extra: '', desc: 'Practice Naval (drill the fleet)' };
-      return aPaddingOrder(G, 'hold', { action: 'defend', target: '', extra: '', desc: 'Hold' });
+      return aPaddingOrderForTheInput(input, 'hold', { action: 'defend', target: '', extra: '', desc: 'Hold' });
     };
     dead.forEach(([c, p]) => {
       thePlanOf(input, c)[p] = null;

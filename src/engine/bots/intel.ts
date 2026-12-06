@@ -27,6 +27,7 @@ import { battleFrontWidth, battleLineTotal } from '../battle/lines.ts';
 import {
   layTheRealmsOwnWarsOfTheTurnOverItsView,
   theViewAComputerRealmPlansFrom,
+  whetherTheRealmHoldsTheProvinceAsItsViewShows,
 } from './the-world-a-computer-realm-plans-from-kept-as-the-last-turn-ended.ts';
 import { unitBaseStrength } from '../rules-on-plain-values/unit-types-and-base-strength.ts';
 import { theStrengthAUnitsKinAndARivalKinsLeaderLeaveIt } from '../rules-on-plain-values/the-strength-a-units-kin-and-a-rival-kins-leader-leave-it.ts';
@@ -62,6 +63,42 @@ import type { ArmyAsSeen } from '../sight/what-each-realm-may-see-of-the-world.t
 import { theAlignmentARealmReadsAs } from '../rules-on-plain-values/the-alignment-a-realm-reads-as-its-own-or-the-one-a-realm-of-none-reads-as.ts';
 import { THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY } from './the-bots-valuation-of-each-alignment-ability-keyed-by-the-ability.ts';
 import type { TheInputAComputerRealmPlansFrom } from './the-input-a-computer-realm-plans-from-its-view-its-realm-its-heroes-and-its-door.ts';
+/** The world's provinces as they stand, where the code reads the list unguarded. */
+function theWorldsProvincesAsTheyStand(input: TheInputAComputerRealmPlansFrom) {
+  // the saved game, for the reads still to fix: its own (B-17cg)
+  const G = input.theSavedGameForTheReadsStillToFix;
+  return G.world.provinces;
+}
+/** The realms as they stand, where the code reads the list unguarded. */
+function theWorldsRealmsAsTheyStand(input: TheInputAComputerRealmPlansFrom) {
+  // the saved game, for the reads still to fix: its own (B-17cg)
+  const G = input.theSavedGameForTheReadsStillToFix;
+  return G.players;
+}
+/** The world's characters as they stand, where the code reads the list unguarded. */
+function theWorldsCharactersAsTheyStand(input: TheInputAComputerRealmPlansFrom) {
+  // the saved game, for the reads still to fix: its own (B-17cg)
+  const G = input.theSavedGameForTheReadsStillToFix;
+  return G.characters;
+}
+/** The world's characters, read as the code guards them (a world a test stages may lack the list). */
+function theCharactersOf(input: TheInputAComputerRealmPlansFrom) {
+  // the saved game, for the reads still to fix: its own (B-17cg)
+  const G = input.theSavedGameForTheReadsStillToFix;
+  return asItsGuardReadsIt(G.characters) ?? [];
+}
+/** The world's provinces, read as the code guards them (a world a test stages may lack the list). */
+function theProvincesOf(input: TheInputAComputerRealmPlansFrom) {
+  // the saved game, for the reads still to fix: its own (B-17cg)
+  const G = input.theSavedGameForTheReadsStillToFix;
+  return asItsGuardReadsIt(G.world.provinces) ?? [];
+}
+/** The realms, read as the code guards them (a world a test stages may lack the list). */
+function theRealmsOf(input: TheInputAComputerRealmPlansFrom) {
+  // the saved game, for the reads still to fix: its own (B-17cg)
+  const G = input.theSavedGameForTheReadsStillToFix;
+  return asItsGuardReadsIt(G.players) ?? [];
+}
 
 // Its types (plan P1-10b40): each parameter typed as wide as the body's guards, so each guard stays. The estimates
 // (botEffForce, botBattleForce, botDruidShortfall and the skills they read) are handed staged worlds and units (the
@@ -345,9 +382,11 @@ export const BOT_DIFFICULTY_DEFAULT = 'hard';
 // Effective weights for this game. Bot decision functions read these instead of BOT_TUNING directly.
 // Difficulty-neutral weights pass straight through.
 export function botTuning(
-  G: Pick<GameState, 'botDifficulty' | 'players'> | null | undefined,
+  input: TheInputAComputerRealmPlansFrom | null | undefined,
   pi: number | null | undefined,
 ): TheBotsWeights {
+  // the saved game, for the reads still to fix: its own (B-17cg)
+  const G: Pick<GameState, 'botDifficulty' | 'players'> | undefined = input?.theSavedGameForTheReadsStillToFix;
   // the table read by any difficulty's name
   const weightsOf: Readonly<Partial<Record<string, ABotDifficultysWeights>>> = BOT_DIFFICULTY;
   const d = weightsOf[(G?.botDifficulty ?? '') || BOT_DIFFICULTY_DEFAULT] ?? BOT_DIFFICULTY.hard;
@@ -431,17 +470,16 @@ export const BOT_OFF_ODD: readonly (readonly [number, number])[] = [
   [1, 1],
 ];
 export function botNeighbourProv(
-  G: { readonly world: Pick<GameState['world'], 'cols' | 'rows' | 'provinces'> },
+  input: TheInputAComputerRealmPlansFrom,
   prov: Pick<Province, 'row' | 'col'>,
   i: number,
 ): Province | null | undefined {
-  const cols = G.world.cols,
-    rows = G.world.rows;
+  const { cols, rows } = theMapsColumnsAndRows(input);
   const off = theStepInTheDirection(prov.row % 2 === 0 ? BOT_OFF_EVEN : BOT_OFF_ODD, i);
   const nr = prov.row + off[0];
   if (nr < 0 || nr >= rows) return null;
   const nc = (((prov.col + off[1]) % cols) + cols) % cols;
-  return G.world.provinces[nr * cols + nc];
+  return theWorldsProvincesAsTheyStand(input)[nr * cols + nc];
 }
 export function botForceStrength(armies: TheUnitsAsTheEstimatesWeighThem) {
   return (armies ?? []).reduce((s, a) => s + theBaseStrengthTheBotsWeighACompanyAt(theUnitCounted(a)), 0);
@@ -466,6 +504,7 @@ export const BOT_MONSTER_ARMIES = new Set(KC_UNIT_CLASS.monster);
 // Per-turn scratch state (roles + treasury ledger), keyed by the live game-state object so it never
 // leaks into the persisted game_state and never survives into the next turn.
 export const _botTurnCache = new WeakMap<object, TheBotsTurnCache>();
+// Takes the saved game while botHasMetPlayers calls it for botResearchPick (question 204, B-17cj).
 export function botTurnCache(G: object & { readonly turn?: number | undefined }): TheBotsTurnCache {
   let o = _botTurnCache.get(G);
   if (!o || o.turn !== G.turn) {
@@ -512,6 +551,7 @@ export function theBotsKeptTheLoremastersBoardThisTurn(G: object & { readonly tu
  *  is; a rival with only the discoveries the viewer's Loremaster's board listed of it, when the viewer's realm holds
  *  the board and its crown has met him; none otherwise (no realm, or no list kept this turn). */
 // It stays on the board's list kept above (B-17bj): the view holds no such list, which is only in the turn's lines.
+// Takes the saved game: the duel forecast calls it for its hunter with the turn's context, no realm's input (B-17cg).
 export function aRealmAsTheViewerKnowsItsDiscoveries(
   G: TheStateAsTheEstimatesReadIt & object,
   seat: number,
@@ -569,7 +609,9 @@ export const _botIntelCache = new WeakMap<
   object,
   { readonly turn: number; readonly by: Partial<Record<number, WhatABotRealmKnows>> }
 >();
-export function botIntel(G: GameState, pi: number): WhatABotRealmKnows {
+export function botIntel(input: TheInputAComputerRealmPlansFrom, pi: number): WhatABotRealmKnows {
+  // the saved game, for the reads still to fix: its own (B-17cg)
+  const G = input.theSavedGameForTheReadsStillToFix;
   let per = _botIntelCache.get(G);
   if (per?.turn !== G.turn) {
     per = { turn: G.turn, by: {} };
@@ -577,11 +619,11 @@ export function botIntel(G: GameState, pi: number): WhatABotRealmKnows {
   }
   const knownAlready = per.by[pi];
   if (knownAlready) return knownAlready;
-  const pl = (asItsGuardReadsIt(G.players) ?? [])[pi];
+  const pl = theRealmsOf(input)[pi];
   // two of the three sets its sight comes from are its view's (B-17bh): the world as the last turn ended, which its
   // last report was built from; the owned in the map's order, the occupied in its heroes' order. A world no turn kept
   // aside (a test's staged world) is read as it stands.
-  const view = theViewAComputerRealmPlansFrom(G, pi);
+  const view = theViewOfARealmForTheInput(input, pi);
   const owned = new Set<number>(),
     occupied = new Set<number>();
   if (view) {
@@ -592,10 +634,10 @@ export function botIntel(G: GameState, pi: number): WhatABotRealmKnows {
       if (asItsGuardReadsIt(id) != null) occupied.add(id);
     });
   } else {
-    (asItsGuardReadsIt(G.world.provinces) ?? []).forEach((p) => {
+    theProvincesOf(input).forEach((p) => {
       if (asItsGuardReadsIt(p)?.owner === pi) owned.add(p.id);
     });
-    (asItsGuardReadsIt(G.characters) ?? []).forEach((c) => {
+    theCharactersOf(input).forEach((c) => {
       if (asItsGuardReadsIt(c)?.alive && c.player === pi && asItsGuardReadsIt(c.location) != null)
         occupied.add(c.location);
     });
@@ -624,10 +666,10 @@ export function botIntel(G: GameState, pi: number): WhatABotRealmKnows {
     if (watchedAt != null && !sight.has(watchedAt)) border.add(watchedAt);
   } else
     sight.forEach((id) => {
-      const p = G.world.provinces[id];
+      const p = theWorldsProvincesAsTheyStand(input)[id];
       if (!p) return;
       for (let i = 0; i < 6; i++) {
-        const N = botNeighbourProv(G, p, i);
+        const N = botNeighbourProv(input, p, i);
         if (N && !sight.has(N.id)) border.add(N.id);
       }
     });
@@ -663,23 +705,17 @@ export function botIntel(G: GameState, pi: number): WhatABotRealmKnows {
 // Live forces in this province are visible to the realm. botSees, botScouted and botKnows read botIntel's sets, its
 // view's (B-17bh, B-17cm).
 export function botSees(input: TheInputAComputerRealmPlansFrom, pi: number, provId: number | null | undefined) {
-  // the saved game, for the reads still to fix: its own (B-17cg)
-  const G = input.theSavedGameForTheReadsStillToFix;
-  return provId != null && botIntel(G, pi).sight.has(provId);
+  return provId != null && botIntel(input, pi).sight.has(provId);
 }
 // Current terrain / owner / tax are visible (sight or border) — but NOT the forces standing there.
 export function botScouted(input: TheInputAComputerRealmPlansFrom, pi: number, provId: number | null | undefined) {
-  // the saved game, for the reads still to fix: its own (B-17cg)
-  const G = input.theSavedGameForTheReadsStillToFix;
-  const I = botIntel(G, pi);
+  const I = botIntel(input, pi);
   return provId != null && (I.sight.has(provId) || I.border.has(provId));
 }
 // The realm has seen this ground at some point and may reason about it at all.
 export function botKnows(input: TheInputAComputerRealmPlansFrom, provId: number | null | undefined) {
-  // the saved game, for the reads still to fix: its own (B-17cg)
-  const G = input.theSavedGameForTheReadsStillToFix;
   const pi = input.seat;
-  return provId != null && botIntel(G, pi).known.has(provId);
+  return provId != null && botIntel(input, pi).known.has(provId);
 }
 /** Whether the realm has word that this hero has fallen (R-043, B-17k1), as its report's dead it knows of give it:
  *  from its view where the turn kept the world aside (B-17cd), every grave that list holds (its own fallen, the dead
@@ -691,10 +727,10 @@ export function theRealmHasWordThatTheHeroFell(input: TheInputAComputerRealmPlan
   // the saved game, for the reads still to fix: its own (B-17cg)
   const G = input.theSavedGameForTheReadsStillToFix;
   const pi = input.seat;
-  const view = theViewAComputerRealmPlansFrom(G, pi);
+  const view = input.view();
   if (view) return view.theDeadItKnowsOf.some((grave) => grave.id === heroId);
   return (
-    (asItsGuardReadsIt(G.players)?.[pi]?.knownDeadHeroIds ?? []).includes(heroId) &&
+    (asItsGuardReadsIt(theWorldsRealmsAsTheyStand(input))?.[pi]?.knownDeadHeroIds ?? []).includes(heroId) &&
     (asItsGuardReadsIt(G.heroGraveyard) ?? []).some((g) => asItsGuardReadsIt(g)?.id === heroId)
   );
 }
@@ -723,15 +759,13 @@ function whereTheViewShowsTheRivalHeroes(view: TheViewARealmPlansFrom): Readonly
 // raise an Invisibility cast in the turn just played to the report's turn, so a hero cloaked last turn is hidden here as
 // the report hides him.
 export function botSeesChar(input: TheInputAComputerRealmPlansFrom, pi: number, c: Character | null | undefined) {
-  // the saved game, for the reads still to fix: its own (B-17cg)
-  const G = input.theSavedGameForTheReadsStillToFix;
   if (!c?.alive) return false;
   if (c.player === pi) return true;
-  const view = theViewAComputerRealmPlansFrom(G, pi);
+  const view = theViewOfARealmForTheInput(input, pi);
   if (view) return whereTheViewShowsTheRivalHeroes(view).get(c.id) === c.location;
-  if (theHerosInvisibilityHidesHimNow(c, G.turn - 1)) return false;
+  if (theHerosInvisibilityHidesHimNow(c, input.turn - 1)) return false;
   try {
-    return enemyCharVisibleTo(botTheWorldWithTheRelationsTheRealmKnows(G, pi), pi, c, botIntel(G, pi).ctx);
+    return enemyCharVisibleTo(botTheWorldWithTheRelationsTheRealmKnows(input, pi), pi, c, botIntel(input, pi).ctx);
   } catch {
     return botSees(input, pi, c.location);
   }
@@ -744,31 +778,29 @@ export function botVisibleCharsIn(
   pi: number,
   prov: Province | null | undefined,
 ) {
-  // the saved game, for the reads still to fix: its own (B-17cg)
-  const G = input.theSavedGameForTheReadsStillToFix;
   if (!prov) return [];
-  return (asItsGuardReadsIt(G.characters) ?? []).filter(
+  return theCharactersOf(input).filter(
     (c) => asItsGuardReadsIt(c)?.alive && c.location === prov.id && botSeesChar(input, pi, c),
   );
 }
 /** The province as realm `pi`'s view of the world it plans from shows it (B-17bi), or undefined where no turn kept that
  *  world aside (a test's staged world). */
-function theProvinceInTheRealmsView(G: GameState, pi: number, provId: number) {
-  const seen = theViewAComputerRealmPlansFrom(G, pi)?.provinces[provId];
+function theProvinceInTheRealmsView(input: TheInputAComputerRealmPlansFrom, pi: number, provId: number) {
+  const seen = theViewOfARealmForTheInput(input, pi)?.provinces[provId];
   return seen?.id === provId ? seen : undefined;
 }
 /** B-17cd (R-043): whether realm `pi`'s order forms give province `provId`'s land and wealth though it neither sees it
  *  now nor has visited it: it lies next to land it holds or has visited (its view's `nextToOwnedOrVisited`). Never where
  *  no turn kept the world. */
-function itsOrderFormsGiveTheLandBeside(G: GameState, pi: number, provId: number): boolean {
-  return theProvinceInTheRealmsView(G, pi, provId)?.seen.nextToOwnedOrVisited === true;
+function itsOrderFormsGiveTheLandBeside(input: TheInputAComputerRealmPlansFrom, pi: number, provId: number): boolean {
+  return theProvinceInTheRealmsView(input, pi, provId)?.seen.nextToOwnedOrVisited === true;
 }
 /** A province's land, holder, wealth and levies as realm `pi` sees them now, from its view (the world the last turn
  *  ended with): each as the view gives it, else as its memory last saw it, as the report draws a province beside only a
  *  hero of its own (B-17cb); the holder undefined where neither gives one. The land is the true one where the
  *  view gives only the land as it looks (P1-23i). Where no turn kept the world, the world as it stands. */
-function theProvinceAsTheRealmSeesItNow(G: GameState, pi: number, prov: Province) {
-  const seen = theProvinceInTheRealmsView(G, pi, prov.id);
+function theProvinceAsTheRealmSeesItNow(input: TheInputAComputerRealmPlansFrom, pi: number, prov: Province) {
+  const seen = theProvinceInTheRealmsView(input, pi, prov.id);
   if (!seen)
     return {
       terrain: prov.terrain,
@@ -789,12 +821,10 @@ function theProvinceAsTheRealmSeesItNow(G: GameState, pi: number, prov: Province
 // holder, wealth and levies as its view gives them now, as its report and order forms give them (B-17cd), not as its
 // memory last saw them; still not live (it doesn't see who stands there).
 export function botBelief(input: TheInputAComputerRealmPlansFrom, pi: number, prov: Province | null | undefined) {
-  // the saved game, for the reads still to fix: its own (B-17cg)
-  const G = input.theSavedGameForTheReadsStillToFix;
   if (!prov) return null;
   const scouted = botScouted(input, pi, prov.id);
-  if (scouted || (botIntel(G, pi).visited.has(prov.id) && theViewAComputerRealmPlansFrom(G, pi))) {
-    const now = theProvinceAsTheRealmSeesItNow(G, pi, prov);
+  if (scouted || (botIntel(input, pi).visited.has(prov.id) && theViewOfARealmForTheInput(input, pi))) {
+    const now = theProvinceAsTheRealmSeesItNow(input, pi, prov);
     return {
       id: prov.id,
       row: prov.row,
@@ -806,11 +836,11 @@ export function botBelief(input: TheInputAComputerRealmPlansFrom, pi: number, pr
       live: scouted,
     };
   }
-  const m = botIntel(G, pi).mem[prov.id];
+  const m = botIntel(input, pi).mem[prov.id];
   // a province it remembers that lies beside land it holds or has visited: its land, wealth and levies as its order
   // forms give them now, its holder as last seen (B-17cd); one it never saw before stays unknown (no holder to give)
-  if (m && itsOrderFormsGiveTheLandBeside(G, pi, prov.id)) {
-    const now = theProvinceAsTheRealmSeesItNow(G, pi, prov);
+  if (m && itsOrderFormsGiveTheLandBeside(input, pi, prov.id)) {
+    const now = theProvinceAsTheRealmSeesItNow(input, pi, prov);
     return {
       id: prov.id,
       row: prov.row,
@@ -853,7 +883,12 @@ const theRealmsMapsThisTurn = new WeakMap<
   object,
   { readonly turn: number; readonly by: Partial<Record<number, readonly (AProvinceOnTheRealmsMap | undefined)[]>> }
 >();
-export function botMapAsKnown(G: GameState, pi: number): readonly (AProvinceOnTheRealmsMap | undefined)[] {
+export function botMapAsKnown(
+  input: TheInputAComputerRealmPlansFrom,
+  pi: number,
+): readonly (AProvinceOnTheRealmsMap | undefined)[] {
+  // the saved game, for the reads still to fix: its own (B-17cg)
+  const G = input.theSavedGameForTheReadsStillToFix;
   let per = theRealmsMapsThisTurn.get(G);
   if (per?.turn !== G.turn) {
     per = { turn: G.turn, by: {} };
@@ -861,21 +896,21 @@ export function botMapAsKnown(G: GameState, pi: number): readonly (AProvinceOnTh
   }
   const drawnAlready = per.by[pi];
   if (drawnAlready) return drawnAlready;
-  const I = botIntel(G, pi);
-  const theWorldWasKept = theViewAComputerRealmPlansFrom(G, pi) != null;
+  const I = botIntel(input, pi);
+  const theWorldWasKept = theViewOfARealmForTheInput(input, pi) != null;
   const map: (AProvinceOnTheRealmsMap | undefined)[] = [];
-  for (const p of asItsGuardReadsIt(G.world.provinces) ?? []) {
+  for (const p of theProvincesOf(input)) {
     if (!asItsGuardReadsIt(p)) continue;
     const m = I.mem[p.id];
     // a province it has visited: live where the turn kept the world (B-17cd: the view gives its holder now)
     if (I.sight.has(p.id) || I.border.has(p.id) || (I.visited.has(p.id) && (!m || theWorldWasKept))) {
-      const now = theProvinceAsTheRealmSeesItNow(G, pi, p);
+      const now = theProvinceAsTheRealmSeesItNow(input, pi, p);
       map[p.id] = { terrain: now.terrain, owner: now.owner };
-    } else if (m && itsOrderFormsGiveTheLandBeside(G, pi, p.id)) {
+    } else if (m && itsOrderFormsGiveTheLandBeside(input, pi, p.id)) {
       // remembered, and beside land it holds or has visited: its land as its order forms give it, its holder as last
       // seen (B-17cd). One it never saw stays a blank, as the player's map draws an unknown hex: its order forms give
       // the land but no holder, and the map's readers take a holder of none for land no realm holds.
-      map[p.id] = { terrain: theProvinceAsTheRealmSeesItNow(G, pi, p).terrain, owner: m.owner };
+      map[p.id] = { terrain: theProvinceAsTheRealmSeesItNow(input, pi, p).terrain, owner: m.owner };
     } else map[p.id] = m ? { terrain: m.terrain, owner: m.owner } : { terrain: null, owner: undefined };
   }
   per.by[pi] = map;
@@ -884,10 +919,8 @@ export function botMapAsKnown(G: GameState, pi: number): readonly (AProvinceOnTh
 /** B-17cb (R-043): province `prov`'s wealth as realm `pi`'s picture of it holds it (botBelief: seen now, else
  *  as its memory last saw it; none where it never saw it). Where no turn kept the world, its tax as it stands. */
 export function botTheWealthItKnowsOf(input: TheInputAComputerRealmPlansFrom, prov: Province): number {
-  // the saved game, for the reads still to fix: its own (B-17cg)
-  const G = input.theSavedGameForTheReadsStillToFix;
   const pi = input.seat;
-  if (!theViewAComputerRealmPlansFrom(G, pi)) return prov.tax || 0;
+  if (!input.view()) return prov.tax || 0;
   return Number(botBelief(input, pi, prov)?.tax) || 0;
 }
 /** B-17cb (R-043): who holds province `prov` as realm `pi`'s map shows it: as its view gives it, else as its
@@ -896,11 +929,9 @@ export function botTheHolderAsItsMapShows(
   input: TheInputAComputerRealmPlansFrom,
   prov: Pick<Province, 'id' | 'owner'>,
 ): number | null | undefined {
-  // the saved game, for the reads still to fix: its own (B-17cg)
-  const G = input.theSavedGameForTheReadsStillToFix;
   const pi = input.seat;
-  if (!theViewAComputerRealmPlansFrom(G, pi)) return prov.owner;
-  return botMapAsKnown(G, pi)[prov.id]?.owner;
+  if (!input.view()) return prov.owner;
+  return botMapAsKnown(input, pi)[prov.id]?.owner;
 }
 /** B-17cb (R-043): how many companies stand garrisoned in province `prov` as realm `pi`'s view lists them, as its order
  *  forms do: in a province of its own, one it has visited, one where a hero of its own stands or one its spies saw last
@@ -909,11 +940,9 @@ export function botTheCompaniesGarrisonedAsItsViewListsThem(
   input: TheInputAComputerRealmPlansFrom,
   prov: Pick<Province, 'id' | 'garrisonArmies'>,
 ): number {
-  // the saved game, for the reads still to fix: its own (B-17cg)
-  const G = input.theSavedGameForTheReadsStillToFix;
   const pi = input.seat;
-  if (!theViewAComputerRealmPlansFrom(G, pi)) return (asItsGuardReadsIt(prov.garrisonArmies) ?? []).length;
-  return theProvinceInTheRealmsView(G, pi, prov.id)?.garrison?.length ?? 0;
+  if (!input.view()) return (asItsGuardReadsIt(prov.garrisonArmies) ?? []).length;
+  return theProvinceInTheRealmsView(input, pi, prov.id)?.garrison?.length ?? 0;
 }
 /** B-17co (R-043): who holds province `provId` for a march or a border, given the holder realm `pi`'s map shows
  *  (`onItsMap`): the realm itself only where its view lists the province among its own, as its report lists them; a
@@ -922,12 +951,12 @@ export function botTheCompaniesGarrisonedAsItsViewListsThem(
  *  its view names (B-17cd), so it is never remembered as the realm's own once lost. Where no turn kept the world, the
  *  holder its map shows. */
 export function botTheHolderWithItsOwnLandAsItsViewListsIt(
-  G: GameState,
+  input: TheInputAComputerRealmPlansFrom,
   pi: number,
   provId: number,
   onItsMap: number | null | undefined,
 ): number | null | undefined {
-  const view = theViewAComputerRealmPlansFrom(G, pi);
+  const view = theViewOfARealmForTheInput(input, pi);
   if (!view) return onItsMap;
   if (view.sight.owned.has(provId)) return pi;
   return onItsMap === pi ? null : onItsMap;
@@ -938,14 +967,22 @@ export function botTheRaceOfAProvinceAsItsMapShows(
   input: TheInputAComputerRealmPlansFrom,
   prov: Pick<Province, 'id' | 'race'>,
 ): string | null | undefined {
-  // the saved game, for the reads still to fix: its own (B-17cg)
-  const G = input.theSavedGameForTheReadsStillToFix;
-  const pi = input.seat;
-  const view = theViewAComputerRealmPlansFrom(G, pi);
+  const view = input.view();
   if (!view) return prov.race;
   const seen = view.provinces[prov.id];
   if (seen?.id !== prov.id) return null;
   return seen.race ?? seen.remembered?.race ?? null;
+}
+/** B-17cb (R-210): whether a computer realm's fleet or airborne column takes unheld sea `prov` as guarded when it
+ *  plans its way across it: where its map shows beasts living there (the sea's race, botTheRaceOfAProvinceAsItsMapShows),
+ *  on its map now or as its memory last saw it. Open water shows none, so it counts as unguarded, whatever holds it now.
+ *  Where no turn kept the world, whether it has guards as it stands. */
+export function botTheSeaShowsBeastsOnItsMap(
+  input: TheInputAComputerRealmPlansFrom,
+  prov: Pick<Province, 'id' | 'race' | 'neutralDefenders'>,
+): boolean {
+  if (!input.view()) return (asItsGuardReadsIt(prov.neutralDefenders) ?? []).length > 0;
+  return !!botTheRaceOfAProvinceAsItsMapShows(input, prov);
 }
 /** B-17cb (R-043): whether realm `pi`'s map shows province `provId` as realm `j`'s capital, its crown as the
  *  report draws it (the founding capital, held by its founder): on its map now, else as its memory last saw it. Where no
@@ -955,12 +992,9 @@ export function botTheMapShowsTheCapitalOf(
   j: number | null | undefined,
   provId: number | null | undefined,
 ): boolean {
-  // the saved game, for the reads still to fix: its own (B-17cg)
-  const G = input.theSavedGameForTheReadsStillToFix;
-  const pi = input.seat;
   if (j == null || provId == null) return false;
-  const view = theViewAComputerRealmPlansFrom(G, pi);
-  if (!view) return (asItsGuardReadsIt(G.players) ?? [])[j]?.homeProvinceId === provId;
+  const view = input.view();
+  if (!view) return theRealmsOf(input)[j]?.homeProvinceId === provId;
   const seen = view.provinces[provId];
   if (seen?.id !== provId) return false;
   if (seen.isHomeCapitalOfOwner !== undefined) return seen.isHomeCapitalOfOwner && seen.owner === j;
@@ -970,11 +1004,8 @@ export function botTheMapShowsTheCapitalOf(
 /** B-17cb (R-043): the province realm `pi`'s map shows crowned as realm `j`'s capital (botTheMapShowsTheCapitalOf),
  *  or null where it shows none. Where no turn kept the world, `j`'s founding capital as the saved game has it. */
 export function botTheCapitalOfAsItsMapShows(input: TheInputAComputerRealmPlansFrom, j: number): number | null {
-  // the saved game, for the reads still to fix: its own (B-17cg)
-  const G = input.theSavedGameForTheReadsStillToFix;
-  const pi = input.seat;
-  const view = theViewAComputerRealmPlansFrom(G, pi);
-  if (!view) return (asItsGuardReadsIt(G.players) ?? [])[j]?.homeProvinceId ?? null;
+  const view = input.view();
+  if (!view) return theRealmsOf(input)[j]?.homeProvinceId ?? null;
   return view.provinces.find((p) => botTheMapShowsTheCapitalOf(input, j, p.id))?.id ?? null;
 }
 // Owner as believed (live if scouted, else last seen). `undefined` = never seen this ground.
@@ -994,28 +1025,26 @@ function aCompanyAsTheEstimatesWeighIt(a: ArmyAsSeen): AUnitAnEstimateWeighs[] {
 // realm garrisons what it values. Deliberately a rough number: a bot marching on unscouted ground
 // should be able to be unpleasantly surprised, exactly as a human is.
 export function botGuessDefence(input: TheInputAComputerRealmPlansFrom, pi: number, prov: Province | null | undefined) {
-  // the saved game, for the reads still to fix: its own (B-17cg)
-  const G = input.theSavedGameForTheReadsStillToFix;
   const b = botBelief(input, pi, prov);
   if (!b) return 0;
   const theWeights = THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.battleStrength;
   const AVG_UNIT = theWeights.theStrengthOfAUnitTheBotsCantSee; // ≈ an average line unit's base strength
-  const I = botIntel(G, pi);
+  const I = botIntel(input, pi);
   // GROUND THIS REALM HAS WALKED ON. The human report prints an intelligence line for every VISITED
   // province — "N neutral defenders (composition unknown — Spy this province to reveal)" — and that
   // count is read live every turn. So a bot that has been here knows HOW MANY hold it, never what
   // they are, and prices them at an average unit.
   // the holder as it stands is the view's, which gives it for a visited province
-  const holderNow = prov && I.visited.has(prov.id) ? theProvinceAsTheRealmSeesItNow(G, pi, prov).owner : undefined;
+  const holderNow = prov && I.visited.has(prov.id) ? theProvinceAsTheRealmSeesItNow(input, pi, prov).owner : undefined;
   if (prov && I.visited.has(prov.id) && (holderNow == null || holderNow === b.owner)) {
     if (b.owner == null) return botTheGuardsTheReportCounts(input, pi, prov) * AVG_UNIT * BOT_DEF_BONUS;
     // A rival's province it has visited: its order forms list the companies garrisoned there, so they are weighed as a
     // garrison in sight is, not guessed from the wealth band (B-17cd, R-043). The rival's heroes there it doesn't see.
     // Where no turn kept the world, the guess below, as before.
-    const garrison = b.owner !== pi ? theProvinceInTheRealmsView(G, pi, prov.id)?.garrison : undefined;
+    const garrison = b.owner !== pi ? theProvinceInTheRealmsView(input, pi, prov.id)?.garrison : undefined;
     if (garrison)
       return (
-        botBattleForce(G, null, garrison.flatMap(aCompanyAsTheEstimatesWeighIt), b.terrain, {
+        botBattleForce(input, null, garrison.flatMap(aCompanyAsTheEstimatesWeighIt), b.terrain, {
           defending: true,
           ownerPi: b.owner,
           theOwnerOfTheProvinceItDefends: b.owner,
@@ -1039,12 +1068,10 @@ export function botGuessDefence(input: TheInputAComputerRealmPlansFrom, pi: numb
  *  visited; none where the view gives no guard. Where no turn kept the world, as before: the first armed hero of no
  *  realm there, else the defenders. */
 export function botTheGuardsTheReportCounts(input: TheInputAComputerRealmPlansFrom, pi: number, prov: Province) {
-  // the saved game, for the reads still to fix: its own (B-17cg)
-  const G = input.theSavedGameForTheReadsStillToFix;
-  if (theViewAComputerRealmPlansFrom(G, pi))
-    return theProvinceInTheRealmsView(G, pi, prov.id)?.neutralGuard?.armyCount ?? 0;
+  if (theViewOfARealmForTheInput(input, pi))
+    return theProvinceInTheRealmsView(input, pi, prov.id)?.neutralGuard?.armyCount ?? 0;
   const guard = (asItsGuardReadsIt(prov.characters) ?? [])
-    .map((id) => (asItsGuardReadsIt(G.characters) ?? []).find((x) => asItsGuardReadsIt(x)?.id === id))
+    .map((id) => theCharactersOf(input).find((x) => asItsGuardReadsIt(x)?.id === id))
     .find((x) => x?.alive && x.player === null && (asItsGuardReadsIt(x.armies) ?? []).length);
   return guard
     ? (asItsGuardReadsIt(guard.armies) ?? []).length
@@ -1059,10 +1086,8 @@ export function botKnownFeaturesAndTheirPlaces(
   pi: number,
   prov: Province | null | undefined,
 ): { readonly f: ProvinceFeature; readonly li: number }[] {
-  // the saved game, for the reads still to fix: its own (B-17cg)
-  const G = input.theSavedGameForTheReadsStillToFix;
   const all = asItsGuardReadsIt(prov?.features) ?? [];
-  const seen = prov ? theProvinceInTheRealmsView(G, pi, prov.id) : undefined;
+  const seen = prov ? theProvinceInTheRealmsView(input, pi, prov.id) : undefined;
   if (seen)
     return seen.features.flatMap((k) => {
       const f = all[k.index];
@@ -1077,28 +1102,22 @@ export function botKnownFeatures(input: TheInputAComputerRealmPlansFrom, prov: P
 // Known" section is built from, so a bot needs a necromancer on the ground exactly as a player
 // does.
 export function botKnowsGraves(input: TheInputAComputerRealmPlansFrom, provId: number | null | undefined) {
-  // the saved game, for the reads still to fix: its own (B-17cg)
-  const G = input.theSavedGameForTheReadsStillToFix;
   const pi = input.seat;
-  const g = asItsGuardReadsIt(botIntel(G, pi).graves);
+  const g = asItsGuardReadsIt(botIntel(input, pi).graves);
   return !!(g && provId != null && g[provId]);
 }
 /** B-17bz (R-043): whether realm `pi` knows of graves in province `prov`: by its grave lore, as its report shows them.
  *  Where no turn kept the world, as before: its lore, or graves in a province in sight. */
 export function botKnowsOfGravesHere(input: TheInputAComputerRealmPlansFrom, prov: Province) {
-  // the saved game, for the reads still to fix: its own (B-17cg)
-  const G = input.theSavedGameForTheReadsStillToFix;
   const pi = input.seat;
   if (botKnowsGraves(input, prov.id)) return true;
-  return !theViewAComputerRealmPlansFrom(G, pi) && botSees(input, pi, prov.id) && (prov.battleGraves ?? []).length > 0;
+  return !input.view() && botSees(input, pi, prov.id) && (prov.battleGraves ?? []).length > 0;
 }
 /** B-17bz (R-043): how many of the dead the realm's grave lore counted in a province, as its report's Graveyards Known
  *  lists them; null where the lore holds no count there (graves only sensed, or none known). */
 export function botTheGravesTheLoreCounted(input: TheInputAComputerRealmPlansFrom, provId: number | null | undefined) {
-  // the saved game, for the reads still to fix: its own (B-17cg)
-  const G = input.theSavedGameForTheReadsStillToFix;
   const pi = input.seat;
-  const g = asItsGuardReadsIt(botIntel(G, pi).graves);
+  const g = asItsGuardReadsIt(botIntel(input, pi).graves);
   const detail = g && provId != null ? g[provId]?.detail : null;
   return detail ? detail.reduce((n, d) => n + d.n, 0) : null;
 }
@@ -1125,13 +1144,13 @@ export const BOT_ASSUMED_SKILLS = {
 /** The skills realm `pi`'s bots know of a hero: from its own record in its view of the world it plans from (B-17bj),
  *  else (no turn kept the world aside) as the world stands. A hero of no realm, as its view shows him (B-17bx). */
 export function botKnownSkills(
-  G: Pick<TheStateAsTheEstimatesReadIt, 'players' | 'turn'>,
+  input: TheInputAComputerRealmPlansFrom,
   pi: number,
   e: AHeroWhoseSkillsAreKnown | null | undefined,
 ): Readonly<Partial<Record<string, number>>> | null {
-  const view = theViewAComputerRealmPlansFrom(G, pi);
-  if (view && e && e.player == null) return theSkillsTheViewShowsOfAHeroOfNoRealm(G, view, pi, e);
-  return theSkillsARealmHasEarnedOfAHero(view ? view.me : (G.players ?? [])[pi], G.turn, pi, e);
+  const view = theViewOfARealmForTheInput(input, pi);
+  if (view && e && e.player == null) return theSkillsTheViewShowsOfAHeroOfNoRealm(input, view, pi, e);
+  return theSkillsARealmHasEarnedOfAHero(view ? view.me : theRealmsOf(input)[pi], input.turn, pi, e);
 }
 /** A sheet of skills as a view holds one it types loosely: each skill's level, where every level is a number. */
 function aSheetOfSkills(x: unknown): Readonly<Partial<Record<string, number>>> | null {
@@ -1144,13 +1163,13 @@ function aSheetOfSkills(x: unknown): Readonly<Partial<Record<string, number>>> |
  *  none (the assumed profile). A wanderer: his whole skills where he stands, unarmed, beside a hero of its own (the
  *  Charm card); else his best skill where it sees him, at the middle of the band its fame is told in; else none. */
 function theSkillsTheViewShowsOfAHeroOfNoRealm(
-  G: Pick<TheStateAsTheEstimatesReadIt, 'players' | 'turn'>,
+  input: TheInputAComputerRealmPlansFrom,
   view: NonNullable<ReturnType<typeof theViewAComputerRealmPlansFrom>>,
   pi: number,
   e: AHeroWhoseSkillsAreKnown,
 ): Readonly<Partial<Record<string, number>>> | null {
-  const r = theSpyRecordTheBotsReadOfAHeroNotTheirOwn(G, pi, e);
-  if (r) return r.skills ?? {};
+  const r = theSpyRecordTheBotsReadOfAHeroNotTheirOwn(input, pi, e);
+  if (r) return asItsGuardReadsIt(r.skills) ?? {};
   if (e._isNeutralGuard) {
     const there = e.location != null ? view.provinces[e.location] : undefined;
     const leader = there?.id === e.location ? there?.neutralGuard?.leader : undefined;
@@ -1167,17 +1186,17 @@ function theSkillsTheViewShowsOfAHeroOfNoRealm(
  *  it plans from (else, no turn kept the world aside, as the world stands), while the skills it tells stay known; else
  *  none. */
 function theSpyRecordTheBotsReadOfAHeroNotTheirOwn(
-  G: Pick<TheStateAsTheEstimatesReadIt, 'players' | 'turn'>,
+  input: TheInputAComputerRealmPlansFrom,
   pi: number,
   e: AHeroWhoseSkillsAreKnown | null | undefined,
 ) {
   if (!e || e.player === pi) return null;
-  const view = theViewAComputerRealmPlansFrom(G, pi);
-  const itsRecord = view ? view.me : (G.players ?? [])[pi];
+  const view = theViewOfARealmForTheInput(input, pi);
+  const itsRecord = view ? view.me : theRealmsOf(input)[pi];
   const r = itsRecord?._spiedHeroSkills?.[String(e.id)];
   if (
     !r ||
-    (Number(G.turn) || 0) - (Number(r.turn) || 0) >
+    (Number(asItsGuardReadsIt(input.turn)) || 0) - (Number(asItsGuardReadsIt(r.turn)) || 0) >
       THE_MOST_TURNS_AGO_A_REALMS_SPIES_LEARNED_A_RIVAL_HEROS_SKILLS_FOR_THEM_TO_STAY_KNOWN
   )
     return null;
@@ -1198,11 +1217,11 @@ function theTreasurysItemNamed(name: string) {
  *  while the skills it tells stay known (each the treasury's item of that name, copied, so the tables say what it
  *  does); else none. A name the treasury doesn't hold is left out: no table tells the realm what that thing does. */
 export function theItemsTheBotsKnowARivalsHeroCarries(
-  G: Pick<TheStateAsTheEstimatesReadIt, 'players' | 'turn'>,
+  input: TheInputAComputerRealmPlansFrom,
   pi: number,
   e: AHeroWhoseSkillsAreKnown | null | undefined,
 ) {
-  const r = theSpyRecordTheBotsReadOfAHeroNotTheirOwn(G, pi, e);
+  const r = theSpyRecordTheBotsReadOfAHeroNotTheirOwn(input, pi, e);
   if (!r) return [];
   return (r.items ?? []).flatMap((name) => {
     const it = theTreasurysItemNamed(name);
@@ -1210,11 +1229,11 @@ export function theItemsTheBotsKnowARivalsHeroCarries(
   });
 }
 export function botSkillsFor(
-  G: Pick<TheStateAsTheEstimatesReadIt, 'players' | 'turn'>,
+  input: TheInputAComputerRealmPlansFrom,
   pi: number,
   e: AHeroWhoseSkillsAreKnown | null | undefined,
 ) {
-  return botKnownSkills(G, pi, e) ?? BOT_ASSUMED_SKILLS;
+  return botKnownSkills(input, pi, e) ?? BOT_ASSUMED_SKILLS;
 }
 // Sept 2026 (bot upgrade): the strength a commander REALLY brings — every unit discounted by the
 // Druid shortfall penalty the engine will apply (same-race rule, Druidic realm, Dragon Taming
@@ -1227,10 +1246,12 @@ export function botSkillsFor(
 /** The commander's realm as the discoveries' runners read it, as the viewer knows it: his own realm's, or any realm's
  *  when no viewer is named; a rival's as the viewer's Loremaster's board listed it; none for a realmless commander. */
 function theCommandersRealmAsTheViewerKnowsItsDiscoveries(
-  G: TheStateAsTheEstimatesReadIt,
+  input: TheInputAComputerRealmPlansFrom,
   c: ACommanderAsTheEstimatesReadHim | null | undefined,
   viewerPi: number | null | undefined,
 ) {
+  // the saved game, for the reads still to fix: its own (B-17cg)
+  const G = input.theSavedGameForTheReadsStillToFix;
   if (c?.player == null) return null;
   return aRealmAsTheViewerKnowsItsDiscoveries(G, c.player, viewerPi);
 }
@@ -1242,19 +1263,19 @@ function theCommandersRealmAsTheViewerKnowsItsDiscoveries(
  *  the skills `botSkillsFor` gives, the things the viewer's spies' record of him names (none without one), and no
  *  marks. */
 function aCommanderAsTheViewerKnowsHim<C extends ACommanderAsTheEstimatesReadHim>(
-  G: TheStateAsTheEstimatesReadIt,
+  input: TheInputAComputerRealmPlansFrom,
   c: C,
   viewerPi: number | null | undefined,
 ): C {
   if (viewerPi == null || c.player === viewerPi) return c;
   // B-17bx: a commander of no realm (a guard's chieftain) as the view shows him; as he is where no turn kept the world
-  if (c.player == null && !theViewAComputerRealmPlansFrom(G, viewerPi)) return c;
+  if (c.player == null && !theViewOfARealmForTheInput(input, viewerPi)) return c;
   return {
     ...c,
-    race: theRaceOfAHeroAsTheViewerKnowsIt(G, c, viewerPi),
-    alignment: theAlignmentOfAHeroAsTheViewerKnowsIt(G, c, viewerPi),
-    skills: { ...(botKnownSkills(G, viewerPi, c) ?? BOT_ASSUMED_SKILLS) },
-    items: theItemsTheBotsKnowARivalsHeroCarries(G, viewerPi, c),
+    race: theRaceOfAHeroAsTheViewerKnowsIt(input, c, viewerPi),
+    alignment: theAlignmentOfAHeroAsTheViewerKnowsIt(input, c, viewerPi),
+    skills: { ...(botKnownSkills(input, viewerPi, c) ?? BOT_ASSUMED_SKILLS) },
+    items: theItemsTheBotsKnowARivalsHeroCarries(input, viewerPi, c),
     _curses: undefined,
     _druidNegated: undefined,
     _curseHalveStat: undefined,
@@ -1264,12 +1285,12 @@ function aCommanderAsTheViewerKnowsHim<C extends ACommanderAsTheEstimatesReadHim
  *  race shows wherever he is seen), as he is; another realm's hero as its record of the heroes it has met names it
  *  (seenCharIntel), none without one. With no viewer named, or where no turn kept the world, as he is. */
 function theRaceOfAHeroAsTheViewerKnowsIt(
-  G: TheStateAsTheEstimatesReadIt & object,
+  input: TheInputAComputerRealmPlansFrom,
   c: Pick<ACommanderAsTheEstimatesReadHim, 'id' | 'player' | 'race'>,
   viewerPi: number | null | undefined,
 ): string | null | undefined {
   if (viewerPi == null || c.player == null || c.player === viewerPi) return c.race;
-  const view = theViewAComputerRealmPlansFrom(G, viewerPi);
+  const view = theViewOfARealmForTheInput(input, viewerPi);
   if (!view) return c.race;
   return view.me.seenCharIntel?.[String(c.id)]?.race;
 }
@@ -1277,45 +1298,45 @@ function theRaceOfAHeroAsTheViewerKnowsIt(
  *  realm's hero as its record of the heroes it has met names it (seenCharIntel), none without one. The Druid check
  *  reads it (a personally Evil or Druidic commander's waiver). */
 function theAlignmentOfAHeroAsTheViewerKnowsIt(
-  G: TheStateAsTheEstimatesReadIt & object,
+  input: TheInputAComputerRealmPlansFrom,
   c: Pick<ACommanderAsTheEstimatesReadHim, 'id' | 'player' | 'alignment'>,
   viewerPi: number | null | undefined,
 ): string | null | undefined {
   if (viewerPi == null || c.player == null || c.player === viewerPi) return c.alignment;
-  const view = theViewAComputerRealmPlansFrom(G, viewerPi);
+  const view = theViewOfARealmForTheInput(input, viewerPi);
   if (!view) return c.alignment;
   return view.me.seenCharIntel?.[String(c.id)]?.alignment;
 }
 /** B-17ce (R-043): the race realm `viewerPi`'s report shows of realm `j`: its own; none of another realm, as no
  *  report shows a realm's race. With no viewer named, or where no turn kept the world, the realm's race. */
 function theRaceOfARealmAsTheViewerKnowsIt(
-  G: TheStateAsTheEstimatesReadIt & object,
+  input: TheInputAComputerRealmPlansFrom,
   j: number,
   viewerPi: number | null | undefined,
 ): string | null {
-  const itsRace = ((G.players ?? [])[j]?.race ?? '') || null;
-  if (viewerPi == null || j === viewerPi || !theViewAComputerRealmPlansFrom(G, viewerPi)) return itsRace;
+  const itsRace = (theRealmsOf(input)[j]?.race ?? '') || null;
+  if (viewerPi == null || j === viewerPi || !theViewOfARealmForTheInput(input, viewerPi)) return itsRace;
   return null;
 }
 /** The heroes beside a commander as the Druid check reads them, the viewer's way: the world's, for one it knows as he
  *  is; for a rival known only in part, himself alone, so no companion's aura lifts him (B-17bw). */
 function theHeroesBesideACommanderAsTheViewerKnowsThem(
-  G: TheStateAsTheEstimatesReadIt,
+  input: TheInputAComputerRealmPlansFrom,
   c: ACommanderAsTheEstimatesReadHim,
   asKnown: ACommanderAsTheEstimatesReadHim,
 ): TheHeroesAsTheDruidCheckReadsThem {
-  return asKnown === c ? G.characters : [asKnown];
+  return asKnown === c ? theWorldsCharactersAsTheyStand(input) : [asKnown];
 }
 export function botEffForce(
-  G: TheStateAsTheEstimatesReadIt,
+  input: TheInputAComputerRealmPlansFrom,
   c: ACommanderAsTheEstimatesReadHim | null | undefined,
   armies: TheUnitsAsTheEstimatesWeighThem,
   viewerPi: number | null | undefined,
 ) {
   if (!c) return botForceStrength(armies);
-  const align = theAlignmentARealmReadsAs(c.player != null ? (G.players ?? [])[c.player]?.alignment : undefined);
-  const theRealm = theCommandersRealmAsTheViewerKnowsItsDiscoveries(G, c, viewerPi);
-  const asKnown = aCommanderAsTheViewerKnowsHim(G, c, viewerPi);
+  const align = theAlignmentARealmReadsAs(c.player != null ? theRealmsOf(input)[c.player]?.alignment : undefined);
+  const theRealm = theCommandersRealmAsTheViewerKnowsItsDiscoveries(input, c, viewerPi);
+  const asKnown = aCommanderAsTheViewerKnowsHim(input, c, viewerPi);
   return (armies ?? c.armies ?? []).reduce((s, a) => {
     if (!a) return s;
     let m: number;
@@ -1325,7 +1346,7 @@ export function botEffForce(
         a,
         align,
         aRealmsDiscoveriesLetABeastFollowWithoutItsDruid(theRealm, { theUnitsType: a.type }),
-        theHeroesBesideACommanderAsTheViewerKnowsThem(G, c, asKnown),
+        theHeroesBesideACommanderAsTheViewerKnowsThem(input, c, asKnown),
       );
     } catch {
       m = 1;
@@ -1350,7 +1371,7 @@ export function botEffForce(
 // the race gifts' runner (B-06ah), rounded. Before them, the commander's Druid shortfall (druIdPenaltyMult's factor,
 // handed in) rounded down where it weakens the company, as armStr does.
 export function theStrengthOfACompanyAfterItsKinTheGroundAndItsRaceGiftsAsTheBotsWeighIt(
-  G: TheStateAsTheEstimatesReadIt & object,
+  input: TheInputAComputerRealmPlansFrom,
   c: ACommanderAsTheEstimatesReadHim | null | undefined,
   a: AUnitAsTheEstimatesWeighIt,
   theStrengthBeforeThem: number,
@@ -1365,8 +1386,8 @@ export function theStrengthOfACompanyAfterItsKinTheGroundAndItsRaceGiftsAsTheBot
   const uRace = (a.race ?? '') || null;
   const oPi = ownerPi ?? c?.player ?? null;
   // the races as the viewer's report shows them (B-17ce): its own realm's, a hero it has met, none of another realm
-  const oRace = oPi != null ? theRaceOfARealmAsTheViewerKnowsIt(G, oPi, viewerPi) : null;
-  const hisRace = c ? theRaceOfAHeroAsTheViewerKnowsIt(G, c, viewerPi) : null;
+  const oRace = oPi != null ? theRaceOfARealmAsTheViewerKnowsIt(input, oPi, viewerPi) : null;
+  const hisRace = c ? theRaceOfAHeroAsTheViewerKnowsIt(input, c, viewerPi) : null;
   const lRace = hisRace != null && hisRace !== '' ? hisRace : null;
   let str = theStrengthAUnitsKinAndARivalKinsLeaderLeaveIt(
     theStrengthAfterTheDruidShortfall,
@@ -1376,7 +1397,7 @@ export function theStrengthOfACompanyAfterItsKinTheGroundAndItsRaceGiftsAsTheBot
   ).strength;
   // terrainMod / seaPenalty are runTurn-LOCAL (the scope trap): runTurn hands them in through hooks.terrainMult
   if (terrain) {
-    const tf = botTurnCache(G).terrainMult;
+    const tf = botTurnCacheForTheInput(input).terrainMult;
     if (typeof tf === 'function') {
       try {
         str = Math.floor(str * Number(tf(a.type, terrain)));
@@ -1403,7 +1424,7 @@ export function theStrengthOfACompanyAfterItsKinTheGroundAndItsRaceGiftsAsTheBot
 // row) where both battles give it: to the realm defending a province it owns, a garrison too.
 // `defendingItsOwnProvince`: the host defends a province of `theRealm` (the commander's; a garrison's, its owner).
 export function botFervourMult(
-  G: TheStateAsTheEstimatesReadIt,
+  input: TheInputAComputerRealmPlansFrom,
   c: ACommanderAsTheEstimatesReadHim | null | undefined,
   armies: readonly (AUnitAsTheEstimatesWeighIt | null | undefined)[],
   defendingItsOwnProvince: boolean | null | undefined,
@@ -1414,7 +1435,7 @@ export function botFervourMult(
     m = Math.max(
       m,
       THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY['savage-fury'].theRunner(
-        theAlignmentARealmReadsAs((G.players ?? [])[c.player]?.alignment),
+        theAlignmentARealmReadsAs(theRealmsOf(input)[c.player]?.alignment),
         {
           isItSeizedByZeal: false,
           isItLedByTheKing: Boolean(c.isKing),
@@ -1425,14 +1446,14 @@ export function botFervourMult(
   if (defendingItsOwnProvince && theRealm != null)
     m *=
       THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY['righteous-defence'].theRunner(
-        theAlignmentARealmReadsAs((G.players ?? [])[theRealm]?.alignment),
+        theAlignmentARealmReadsAs(theRealmsOf(input)[theRealm]?.alignment),
       ) ?? 1;
   return m;
 }
 // Its return type written for a typed caller (plan P1-10b32: drill-and-spoils.ts' bestNeutralMix): every path returns
 // a number.
 export function botBattleForce(
-  G: TheStateAsTheEstimatesReadIt & object,
+  input: TheInputAComputerRealmPlansFrom,
   c: ACommanderAsTheEstimatesReadHim | null | undefined,
   armies: TheUnitsAsTheEstimatesWeighThem,
   terrain: string,
@@ -1455,12 +1476,12 @@ export function botBattleForce(
     defending && theDefendingRealm != null && opts.theOwnerOfTheProvinceItDefends === theDefendingRealm;
   armies = armies ?? c?.armies ?? [];
   if (!armies.length) return 0;
-  const align = theAlignmentARealmReadsAs(c?.player != null ? (G.players ?? [])[c.player]?.alignment : undefined);
+  const align = theAlignmentARealmReadsAs(c?.player != null ? theRealmsOf(input)[c.player]?.alignment : undefined);
   const viewerPi = opts.viewerPi;
-  const theRealm = theCommandersRealmAsTheViewerKnowsItsDiscoveries(G, c, viewerPi);
+  const theRealm = theCommandersRealmAsTheViewerKnowsItsDiscoveries(input, c, viewerPi);
   const flank = doARealmsDiscoveriesWeightTheLinesBehindTheFront(theRealm);
   const width = battleFrontWidth(terrain);
-  const csk = c && viewerPi != null && c.player !== viewerPi ? botSkillsFor(G, viewerPi, c) : (c?.skills ?? {}); // Sept 2026 (A5): a rival's skills only as our spies reported them; B-17bx: a chieftain's too
+  const csk = c && viewerPi != null && c.player !== viewerPi ? botSkillsFor(input, viewerPi, c) : (c?.skills ?? {}); // Sept 2026 (A5): a rival's skills only as our spies reported them; B-17bx: a chieftain's too
   // (the skills read by any skill's name: an assumed profile names no Naval)
   const theSkillsWeighed: Readonly<Partial<Record<string, number>>> = csk;
   // Tactical's rise a level and its most, and Naval's rise, are the battle's rows; the levels the bots weigh are their
@@ -1480,7 +1501,7 @@ export function botBattleForce(
     1 +
     theBattlesRows.theRiseEachLevelOfNavalGivesHisFleetsAndSeaBeasts *
       Math.min(theWeights.theHighestLevelOfNavalTheBotsWeigh, Number(theSkillsWeighed['naval']) || 0); // Naval lifts fleets on land and sea
-  const asKnown = c ? aCommanderAsTheViewerKnowsHim(G, c, viewerPi) : null;
+  const asKnown = c ? aCommanderAsTheViewerKnowsHim(input, c, viewerPi) : null;
   const rows = armies
     .filter((a): a is AUnitAsTheEstimatesWeighIt => Boolean(a))
     .map((a) => {
@@ -1492,7 +1513,7 @@ export function botBattleForce(
             a,
             align,
             aRealmsDiscoveriesLetABeastFollowWithoutItsDruid(theRealm, { theUnitsType: a.type }),
-            theHeroesBesideACommanderAsTheViewerKnowsThem(G, c, asKnown),
+            theHeroesBesideACommanderAsTheViewerKnowsThem(input, c, asKnown),
           );
         } catch {
           m = 1;
@@ -1502,7 +1523,7 @@ export function botBattleForce(
         sea = BOT_SEA_ALL.has(a.type);
       // Tactical / Naval folded in before battleLineTotal sorts — same reason as the NPC defender.
       const theCompanysStrength = theStrengthOfACompanyAfterItsKinTheGroundAndItsRaceGiftsAsTheBotsWeighIt(
-        G,
+        input,
         c,
         a,
         theBaseStrengthTheBotsWeighACompanyAt(a),
@@ -1516,7 +1537,7 @@ export function botBattleForce(
     }); // flyers take Tactical (2026-09-23c); `a` so the grid can place by type
   return (
     battleLineTotal(rows, width, flank, { terrain, tac: Number(csk.tactical) || 0 }) *
-    botFervourMult(G, c, armies, defendingItsOwnProvince, theDefendingRealm)
+    botFervourMult(input, c, armies, defendingItsOwnProvince, theDefendingRealm)
   );
 }
 // B-17bu (R-043, a maintainer's answer of 4 December): a host of another realm's hero, or of a hero of no realm, that
@@ -1557,13 +1578,11 @@ export function theCompaniesOfAHostAsTheRealmSeesThem(
   pi: number,
   c: Character | null | undefined,
 ): readonly AUnitAsTheEstimatesWeighIt[] {
-  // the saved game, for the reads still to fix: its own (B-17cg)
-  const G = input.theSavedGameForTheReadsStillToFix;
   const armies = (asItsGuardReadsIt(c?.armies) ?? []).filter((a): a is NonNullable<typeof a> => Boolean(a));
   if (!c || c.player === pi || !armies.length) return armies;
-  const I = botIntel(G, pi);
+  const I = botIntel(input, pi);
   if (I.spied.has(c.location))
-    return theViewAComputerRealmPlansFrom(G, pi) ? armies.map((a) => ({ type: a.type, quality: a.quality })) : armies;
+    return theViewOfARealmForTheInput(input, pi) ? armies.map((a) => ({ type: a.type, quality: a.quality })) : armies;
   const asTheySawThem = theCompaniesARealmsSpiesSawOfAHero(input, pi, c);
   if (asTheySawThem) return asTheySawThem;
   const counted =
@@ -1581,15 +1600,13 @@ function theCompaniesARealmsSpiesSawOfAHero(
   pi: number,
   c: Character,
 ): readonly AUnitAsTheEstimatesWeighIt[] | null {
-  // the saved game, for the reads still to fix: its own (B-17cg)
-  const G = input.theSavedGameForTheReadsStillToFix;
   if (c.player == null || c.player === pi) return null;
-  const view = theViewAComputerRealmPlansFrom(G, pi);
-  const itsRecord = view ? view.me : G.players[pi];
+  const view = theViewOfARealmForTheInput(input, pi);
+  const itsRecord = view ? view.me : theWorldsRealmsAsTheyStand(input)[pi];
   const r = itsRecord?._spiedHeroSkills?.[String(c.id)];
   if (
     !r?.armies ||
-    G.turn - r.turn > THE_MOST_TURNS_AGO_A_REALMS_SPIES_LEARNED_A_RIVAL_HEROS_SKILLS_FOR_THEM_TO_STAY_KNOWN
+    input.turn - r.turn > THE_MOST_TURNS_AGO_A_REALMS_SPIES_LEARNED_A_RIVAL_HEROS_SKILLS_FOR_THEM_TO_STAY_KNOWN
   )
     return null;
   return r.armies.map((a) => ({ type: a.type, quality: a.quality }));
@@ -1601,8 +1618,6 @@ export const BOT_DEF_BONUS = KC_THE_DEFENDERS_EDGE_AND_A_REALMS_HOME_GROUND_IN_A
 // the border — or only remembers — it gets botGuessDefence's wealth-band estimate instead of the
 // true order of battle, which is all a human has to go on there.
 export function botTargetDefence(input: TheInputAComputerRealmPlansFrom, N: Province | null | undefined) {
-  // the saved game, for the reads still to fix: its own (B-17cg)
-  const G = input.theSavedGameForTheReadsStillToFix;
   const pi = input.seat;
   if (!N) return 0;
   if (!botSees(input, pi, N.id)) return botGuessDefence(input, pi, N);
@@ -1611,22 +1626,22 @@ export function botTargetDefence(input: TheInputAComputerRealmPlansFrom, N: Prov
   let s = 0;
   if (N.owner == null) {
     s = guard
-      ? botBattleForce(G, guard, theCompaniesOfAHostAsTheRealmSeesThem(input, pi, guard), N.terrain, {
+      ? botBattleForce(input, guard, theCompaniesOfAHostAsTheRealmSeesThem(input, pi, guard), N.terrain, {
           defending: true,
           viewerPi: pi,
         })
-      : botBattleForce(G, null, asItsGuardReadsIt(N.neutralDefenders) ?? [], N.terrain, { defending: true });
+      : botBattleForce(input, null, asItsGuardReadsIt(N.neutralDefenders) ?? [], N.terrain, { defending: true });
   } else {
     seen.forEach((x) => {
       if (x.player === N.owner)
-        s += botBattleForce(G, x, theCompaniesOfAHostAsTheRealmSeesThem(input, pi, x), N.terrain, {
+        s += botBattleForce(input, x, theCompaniesOfAHostAsTheRealmSeesThem(input, pi, x), N.terrain, {
           defending: true,
           viewerPi: pi,
           theOwnerOfTheProvinceItDefends: N.owner,
         });
     });
     // the holder's race as the report shows it: none (B-17ce), so its companies' race weighs nothing either
-    s += botBattleForce(G, null, asItsGuardReadsIt(N.garrisonArmies) ?? [], N.terrain, {
+    s += botBattleForce(input, null, asItsGuardReadsIt(N.garrisonArmies) ?? [], N.terrain, {
       defending: true,
       ownerPi: N.owner,
       theOwnerOfTheProvinceItDefends: N.owner,
@@ -1637,13 +1652,13 @@ export function botTargetDefence(input: TheInputAComputerRealmPlansFrom, N: Prov
 }
 // Does this commander lead any unit at a Druid shortfall? Returns the worst shortfall (0 = none).
 export function botDruidShortfall(
-  G: TheStateAsTheEstimatesReadIt,
+  input: TheInputAComputerRealmPlansFrom,
   c: ACommanderAsTheEstimatesReadHim | null | undefined,
   armies: TheUnitsAsTheEstimatesWeighThem,
 ): number {
   if (!c) return 0;
-  const align = theAlignmentARealmReadsAs(c.player != null ? (G.players ?? [])[c.player]?.alignment : undefined);
-  const theRealm = c.player != null ? (G.players ?? [])[c.player] : null;
+  const align = theAlignmentARealmReadsAs(c.player != null ? theRealmsOf(input)[c.player]?.alignment : undefined);
+  const theRealm = c.player != null ? theRealmsOf(input)[c.player] : null;
   let worst = 0;
   (armies ?? c.armies ?? []).forEach((a) => {
     if (!a) return;
@@ -1654,7 +1669,7 @@ export function botDruidShortfall(
         a,
         align,
         aRealmsDiscoveriesLetABeastFollowWithoutItsDruid(theRealm, { theUnitsType: a.type }),
-        G.characters,
+        theWorldsCharactersAsTheyStand(input),
       );
     } catch {
       m = 1;
@@ -1670,12 +1685,12 @@ export function botDruidShortfall(
 // eases (−8%/turn) toward a floor — a king never below 1.15×, a hero never below 1.0×. Neutral
 // guards take casualties even when they win, so a near-even assault still wears the garrison down
 // for the next attempt. Reset the moment land grows.
-export function botStallTurns(G: Pick<GameState, 'players'>, pi: number) {
-  return Number((asItsGuardReadsIt(G.players) ?? [])[pi]?._botStall) || 0;
+export function botStallTurns(input: TheInputAComputerRealmPlansFrom) {
+  const pi = input.seat;
+  return Number(theRealmsOf(input)[pi]?._botStall) || 0;
 }
 export function botMarginFor(
-  G: Pick<GameState, 'players'>,
-  pi: number,
+  input: TheInputAComputerRealmPlansFrom,
   c: Pick<Character, 'isKing' | 'armies'> | null | undefined,
   T: Pick<TheBotsWeights, 'kingAttackMargin' | 'heroAttackMargin'>,
 ) {
@@ -1684,7 +1699,7 @@ export function botMarginFor(
   const floor = c?.isKing ? theWeights.theLeastMarginAKingsAttackWants : theWeights.theLeastMarginAHerosAttackWants;
   const mult = Math.max(
     theWeights.theLeastShareTheMarginEasesTo,
-    1 - theWeights.theShareTheMarginEasesEachTurnTheRealmGainsNoLand * botStallTurns(G, pi),
+    1 - theWeights.theShareTheMarginEasesEachTurnTheRealmGainsNoLand * botStallTurns(input),
   );
   const stake = Math.min(
     theWeights.theMostAHostsStakeAddsToTheMargin,
@@ -1697,20 +1712,16 @@ export function botMarginFor(
   return Math.max(Math.min(base, floor), base * mult) + stake;
 }
 export function botNoteLand(input: TheInputAComputerRealmPlansFrom) {
-  // the saved game, for the reads still to fix: its own (B-17cg)
-  const G = input.theSavedGameForTheReadsStillToFix;
   const pi = input.seat;
-  const p = (asItsGuardReadsIt(G.players) ?? [])[pi];
+  const p = theRealmsOf(input)[pi];
   if (!p) return;
-  const land = (asItsGuardReadsIt(G.world.provinces) ?? []).filter(
-    (x) => asItsGuardReadsIt(x)?.owner === pi && x.terrain !== 'sea',
-  ).length;
-  if (p._botLandSeenTurn === G.turn) return; // once per turn
+  const land = theProvincesOf(input).filter((x) => asItsGuardReadsIt(x)?.owner === pi && x.terrain !== 'sea').length;
+  if (p._botLandSeenTurn === input.turn) return; // once per turn
   if (p._botLandPrev != null) {
     p._botStall = land > p._botLandPrev ? 0 : (Number(p._botStall) || 0) + 1;
   }
   p._botLandPrev = land;
-  p._botLandSeenTurn = G.turn;
+  p._botLandSeenTurn = input.turn;
 }
 // ── THE RELATIONS AS THE TURN BEGAN (B-17h2, R-043) ────
 // A war without warning (an Evil or Undead realm's) is put in force before the bots plan, but its victim learns of it
@@ -1805,12 +1816,14 @@ export function botTheRelationsAsTheRealmKnowsThem(
 }
 /** The world with its relations as realm `pi` knows them, for a rule the bots ask that reads the relations (the sight
  *  of a hero, the Reckoning's call): the world itself when they are as they stand now. */
-export function botTheWorldWithTheRelationsTheRealmKnows<TheWorld extends Pick<GameState, 'relations'>>(
-  G: TheWorld & { readonly turn?: number | undefined },
+export function botTheWorldWithTheRelationsTheRealmKnows(
+  input: TheInputAComputerRealmPlansFrom,
   pi: number,
-): TheWorld {
+): GameState {
+  // the saved game, for the reads still to fix: its own (B-17cg)
+  const G = input.theSavedGameForTheReadsStillToFix;
   const kept = theRelationsAsTheTurnBegan.get(G);
-  if (!kept || kept.turn !== G.turn) return G;
+  if (!kept || kept.turn !== asItsGuardReadsIt(G.turn)) return G;
   const now: Readonly<Partial<Record<string, string>>> = asItsGuardReadsIt(G.relations) ?? {};
   const keys = new Set([...Object.keys(kept.relations), ...Object.keys(now)]);
   if ([...keys].every((k) => kept.relations[k] === now[k])) return G; // nothing moved since the turn began
@@ -1822,6 +1835,7 @@ export function botTheWorldWithTheRelationsTheRealmKnows<TheWorld extends Pick<G
   }
   return { ...G, relations };
 }
+// Takes the saved game while botAtWar calls it for botResearchPick (question 204, B-17cj).
 export function botRelationRaw(
   G: Pick<GameState, 'relations'> & { readonly turn?: number | undefined },
   a: number | null | undefined,
@@ -1855,9 +1869,7 @@ export function botRelationRaw(
 export const BOT_ALLY_ALIGN_DIST = (): number =>
   THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.war.theStepsOfAlignmentWithinWhichARealmCourtsAnotherRatherThanFightsIt;
 export function botAlignOf(input: TheInputAComputerRealmPlansFrom, pi: number) {
-  // the saved game, for the reads still to fix: its own (B-17cg)
-  const G = input.theSavedGameForTheReadsStillToFix;
-  return theAlignmentARealmReadsAs((asItsGuardReadsIt(G.players) ?? [])[pi]?.alignment);
+  return theAlignmentARealmReadsAs(theRealmsOf(input)[pi]?.alignment);
 }
 export function botAlignFriendly(input: TheInputAComputerRealmPlansFrom, b: number) {
   const a = input.seat;
@@ -1866,12 +1878,54 @@ export function botAlignFriendly(input: TheInputAComputerRealmPlansFrom, b: numb
 /** B-17ca (R-043): whether realm `b`'s creed sits within the steps realm `a` courts, as `a`'s Diplomacy card shows it:
  *  null for a realm it never met, whose creed no card shows. Where no turn kept the world, as botAlignFriendly. */
 export function botAlignFriendlyAsItsCardShows(input: TheInputAComputerRealmPlansFrom, b: number): boolean | null {
-  // the saved game, for the reads still to fix: its own (B-17cg)
-  const G = input.theSavedGameForTheReadsStillToFix;
   const a = input.seat;
-  const view = theViewAComputerRealmPlansFrom(G, a);
+  const view = theViewOfARealmForTheInput(input, a);
   if (!view) return botAlignFriendly(input, b);
   const creed = view.realms[b]?.alignment;
   if (creed == null) return null;
   return alignDistP(botAlignOf(input, a), theAlignmentARealmReadsAs(creed)) <= BOT_ALLY_ALIGN_DIST();
+}
+
+// Each hands the input's saved game to a helper that stays on it while the research pick, which the turn calls with
+// the saved game, reaches it (question 204, B-17cj), or while the kept world is keyed by the saved game (B-17ck).
+/** botRelationRaw, for a function that takes a computer realm's input. */
+export function botRelationRawForTheInput(
+  input: TheInputAComputerRealmPlansFrom,
+  a: number | null | undefined,
+  b: number | null | undefined,
+) {
+  // the saved game, for the reads still to fix: its own (B-17cg)
+  const G = input.theSavedGameForTheReadsStillToFix;
+  return botRelationRaw(G, a, b);
+}
+/** botTurnCache, for a function that takes a computer realm's input. */
+export function botTurnCacheForTheInput(input: TheInputAComputerRealmPlansFrom): TheBotsTurnCache {
+  // the saved game, for the reads still to fix: its own (B-17cg)
+  const G = input.theSavedGameForTheReadsStillToFix;
+  return botTurnCache(G);
+}
+/** whetherTheRealmHoldsTheProvinceAsItsViewShows (the kept world's), for a function that takes a computer realm's
+ *  input. */
+export function whetherTheRealmHoldsTheProvinceAsItsViewShowsForTheInput<
+  P extends { readonly id: number; readonly owner?: unknown },
+>(input: TheInputAComputerRealmPlansFrom, pi: number, province: P | null | undefined): province is P {
+  // the saved game, for the reads still to fix: the kept world (B-17ck)
+  const G = input.theSavedGameForTheReadsStillToFix;
+  return whetherTheRealmHoldsTheProvinceAsItsViewShows(G, pi, province);
+}
+/** The map's columns and rows, as the saved game holds them (they never change in a game). */
+export function theMapsColumnsAndRows(
+  input: TheInputAComputerRealmPlansFrom,
+): Pick<GameState['world'], 'cols' | 'rows'> {
+  // the saved game, for the reads still to fix: its own (B-17cg)
+  const G = input.theSavedGameForTheReadsStillToFix;
+  return G.world;
+}
+/** The view realm `pi` plans from: the input's own where `pi` is its seat; else that realm's, read through the saved
+ *  game (a viewer an estimate is asked to weigh for, other than the realm planning). */
+export function theViewOfARealmForTheInput(input: TheInputAComputerRealmPlansFrom, pi: number) {
+  if (pi === input.seat) return input.view();
+  // the saved game, for the reads still to fix: its own (B-17cg)
+  const G = input.theSavedGameForTheReadsStillToFix;
+  return theViewAComputerRealmPlansFrom(G, pi);
 }

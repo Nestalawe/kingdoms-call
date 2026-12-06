@@ -39,18 +39,42 @@ the question (for example "2026-11-20: (1)"). Then click **Commit changes**.
 Also open: the one point each ruling marked "(open question)" in [the rulings' index](rulings/README.md) leaves, in its
 "Open" line. For example, [R-082](rulings/R-082-run-them-down.md) leaves open whether +15% is the right figure.
 
-## 203. How does a computer fleet judge whether a sea it can't see now is guarded, when it sails through?
+## 204. When a computer realm picks a research lead at the turn's start, how is it held to what its realm knows?
 
-Found 6 December 2026 (#1020, KD-567). *Unlocks:* the rest of B-17cb, then B-17ck.
+Found on 7 December 2026 (#1034). *Unlocks:* one of what B-17ck waits on. The pick asks "am I at war, whom have I
+met" from what the realm knows, but through the saved game, where hidden state could later be read.
 
-A computer realm's fleet or flying column plans its way only through unheld seas with no guards; it reads those guards
-from the saved game, even out of sight.
+1. **The pick keeps the saved game, an exception to B-17ck's check (as built).** Same play.
+2. **The turn hands the pick the realm's own input.** Same play; a third maker of inputs.
+3. **The bots' diplomacy makes the picks.** Each then comes before later realms' declarations: play can change.
 
-1. **As built:** no change in play; it knows what its report doesn't show.
-2. **Every unseen sea counts as guarded:** fleets keep to seas in sight, visited or held; far less sailing.
-3. **By the sea its map shows, now or as last seen:** open water has no guards, a sea with beasts has. Close to today.
+*Assessment:* (2). *Example:* Fernholt picks a lead the turn Duskmarch declares war on it: under (1) and (2) it
+knows of that war; under (3) it may not.
 
-*Assessment:* (3): only what the map shows, and fleets keep sailing. *Example:* Esterhold's fleet sails through the
-Tern Reach, open water when last seen; under (2) it would not.
+*Touches:* R-043
 
-*Touches:* R-043.
+## 205. Does a Psychic Blast take away "leads his own race freely", now that a death in the duel doesn't?
+
+Found on 7 December 2026 (#1039). *Unlocks:* the rest of KD-603. A Blast and a death in the duel set one mark, so both
+drop the rule that a commander leads his own race as if at Druid 1; R-211 keeps the rule for the duel only.
+
+1. **The Blast takes it (as built).** His own race's companies that need Druid 1 fight 20% short.
+2. **The Blast leaves it, as the duel does.** They fight at full strength.
+
+*Assessment:* (2): the rulebook says any commander leads his own race freely. *Example:* the made-up mage Morwen
+blasts King Halvard, an Elf, before a battle: his Elven Forest Wardens fight 20% short under (1), whole under (2).
+
+*Touches:* R-036, R-161, R-211
+
+## 206. Does a commander's Druid lift the Wild Hunt's beasts from 0, as a beast a realm's creed waives?
+
+Found on 7 December 2026 (#1039). *Unlocks:* all of R-214's build. R-214 spares the rite's beasts any shortfall. The
+mastery's +20% a level counts from a beast's need, or from 0 where a realm's waiver applies (R-036).
+
+1. **From the beast's need (as built).** A Druid 6 Pagan's Manticore Prides (need 4) fight +40%.
+2. **From 0, as a waived beast.** The same Prides fight +100%, the cap: the rite's beasts grow much stronger.
+
+*Assessment:* (1): the answer on KD-602 spared the shortfall and gave no more. *Example:* Lady Brisa, Druid 6, binds
+two Manticore Prides: they fight +40% under (1), +100% under (2).
+
+*Touches:* R-036, R-214

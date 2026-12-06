@@ -12,6 +12,8 @@ hero when a game saved before maximum HP was earned in battle is first played on
 Girdle of Giants in Wendmeadow, and his maximum HP falls from 22 to 18: only his own realm reads it. Today every realm
 with eyes in the province reads the fall, and every realm reads the one-time note.
 
+A rise after a fight is his own realm's line alone too: [R-221](R-221-a-heros-maximum-hp-rise-after-a-fight-is-read-by-his-own-realm-alone.md).
+
 **Note:** Decided, not yet built. Left: the fall's line (`syncAllMaxHp`) and the one-time note (the max-HP sync in
 `turn/after-the-phases-…`, on a save `migrateMaxHpV2` upgrades) get the hero's own realm as their audience, in one pull
 request: a unit case first, and a whole-turn case on a save from before maximum HP was earned; a report change only.

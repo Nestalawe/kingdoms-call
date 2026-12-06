@@ -80,7 +80,10 @@ describe("the bots' province checks read the world as the last turn ended", () =
     expect(belief?.tax, 'the wealth').toBe(2);
     expect(belief?.armyTypes, 'the levies').toEqual(['Men-at-Arms']);
     expect(belief?.terrain, 'the land').toBe('plain');
-    expect(botMapAsKnown(G, 0)[beside.id]?.owner, 'the holder on its map').toBeNull();
+    expect(
+      botMapAsKnown(theInputAComputerRealmPlansFrom(G, 0), 0)[beside.id]?.owner,
+      'the holder on its map',
+    ).toBeNull();
   });
 
   test('a province beside only a hero of its own: the holder and wealth as its memory last saw them (B-17cb), the land as it stands (P1-23i)', () => {
@@ -97,7 +100,10 @@ describe("the bots' province checks read the world as the last turn ended", () =
     expect(belief?.tax, 'the wealth, as last seen').toBe(3);
     expect(belief?.armyTypes, 'the levies, as last seen').toEqual(['Archers']);
     expect(belief?.terrain, 'the land, read as it stands').toBe('forest');
-    expect(botMapAsKnown(G, 0)[outer.id], 'its map').toEqual({ terrain: 'forest', owner: 1 });
+    expect(botMapAsKnown(theInputAComputerRealmPlansFrom(G, 0), 0)[outer.id], 'its map').toEqual({
+      terrain: 'forest',
+      owner: 1,
+    });
   });
 
   test('a province beside only a hero of its own, never seen before: no holder on its map (B-17cb)', () => {
@@ -105,7 +111,10 @@ describe("the bots' province checks read the world as the last turn ended", () =
     b.hero({ player: 0, at: farOff });
     b.own(outer, 2);
     keepTheWorldTheComputerRealmsPlanFrom(G, playerView);
-    expect(botMapAsKnown(G, 0)[outer.id]?.owner, 'no holder its report gives').toBeUndefined();
+    expect(
+      botMapAsKnown(theInputAComputerRealmPlansFrom(G, 0), 0)[outer.id]?.owner,
+      'no holder its report gives',
+    ).toBeUndefined();
   });
 
   test('a province it has visited: its holder and wealth as the view gives them now, not as its memory last saw them (B-17cd)', () => {
@@ -121,7 +130,7 @@ describe("the bots' province checks read the world as the last turn ended", () =
       tax: 3,
       live: false,
     });
-    expect(botMapAsKnown(G, 0)[farOff.id]?.owner, 'its holder on its map').toBe(1);
+    expect(botMapAsKnown(theInputAComputerRealmPlansFrom(G, 0), 0)[farOff.id]?.owner, 'its holder on its map').toBe(1);
   });
 
   test('a province it remembers or visited, a feature it discovered and the graves it knows of, as the view gives them', () => {
@@ -138,7 +147,10 @@ describe("the bots' province checks read the world as the last turn ended", () =
       botBelief(theInputAComputerRealmPlansFrom(G, 0), 0, G.world.provinces[farOff.id]),
       'the far province, unknown to it',
     ).toBeNull();
-    expect(botMapAsKnown(G, 0)[farOff.id], 'the far province on its map').toEqual({ terrain: null, owner: undefined });
+    expect(botMapAsKnown(theInputAComputerRealmPlansFrom(G, 0), 0)[farOff.id], 'the far province on its map').toEqual({
+      terrain: null,
+      owner: undefined,
+    });
     expect(
       botKnownFeatures(theInputAComputerRealmPlansFrom(G, 0), G.world.provinces[b.X.id]),
       'the barrow, not yet found',
@@ -257,7 +269,7 @@ describe("the bots' province checks read the world as the last turn ended", () =
     const garrisoned = b.must(G.world.provinces[farOff.id], 'the garrisoned province');
     const theTwo = [aCompany(1), aCompany(2)].map(({ type, quality, race }) => ({ type, quality, race }));
     const asWeighed =
-      botBattleForce(G, null, theTwo, garrisoned.terrain, {
+      botBattleForce(theInputAComputerRealmPlansFrom(G, 0), null, theTwo, garrisoned.terrain, {
         defending: true,
         ownerPi: 1,
         theOwnerOfTheProvinceItDefends: 1,
@@ -316,7 +328,11 @@ describe("the bots' province checks read the world as the last turn ended", () =
       G.characters.find((c) => c.id === chieftain.id),
       'the chieftain',
     );
-    const weighed = () => botBattleForce(G, asSaved, asSaved.armies, 'plain', { defending: true, viewerPi: 0 });
+    const weighed = () =>
+      botBattleForce(theInputAComputerRealmPlansFrom(G, 0), asSaved, asSaved.armies, 'plain', {
+        defending: true,
+        viewerPi: 0,
+      });
     const withHisTactical = weighed();
     asSaved.skills = { tactical: 0 };
     expect(withHisTactical, 'his Tactical 5: not read').toBe(weighed());
@@ -410,8 +426,14 @@ describe("the bots' province checks read the world as the last turn ended", () =
       { terrain: belief?.terrain, tax: belief?.tax, armyTypes: belief?.armyTypes, owner: belief?.owner },
       'its land, wealth and levies now; its holder as last seen',
     ).toEqual({ terrain: 'hills', tax: 6, armyTypes: ['Archers'], owner: 1 });
-    expect(botMapAsKnown(G, 0)[outer.id], 'its map').toEqual({ terrain: 'hills', owner: 1 });
-    expect(botMapAsKnown(G, 0)[neverSeen.id], "one never seen before: a blank, as the player's map draws it").toEqual({
+    expect(botMapAsKnown(theInputAComputerRealmPlansFrom(G, 0), 0)[outer.id], 'its map').toEqual({
+      terrain: 'hills',
+      owner: 1,
+    });
+    expect(
+      botMapAsKnown(theInputAComputerRealmPlansFrom(G, 0), 0)[neverSeen.id],
+      "one never seen before: a blank, as the player's map draws it",
+    ).toEqual({
       terrain: null,
       owner: undefined,
     });
@@ -436,6 +458,6 @@ describe("the bots' province checks read the world as the last turn ended", () =
       owner: 1,
       tax: 5,
     });
-    expect(botMapAsKnown(G, 0)[farOff.id]?.owner, 'its holder on its map').toBe(1);
+    expect(botMapAsKnown(theInputAComputerRealmPlansFrom(G, 0), 0)[farOff.id]?.owner, 'its holder on its map').toBe(1);
   });
 });

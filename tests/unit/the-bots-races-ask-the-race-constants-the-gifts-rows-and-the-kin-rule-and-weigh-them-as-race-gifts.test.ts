@@ -43,7 +43,7 @@ describe("botTuning: a race's overlay, by the gift its row gives", () => {
     const theWeights = RACES.map((race) => {
       // `as`: a realm made of the few fields botTuning reads, as it reads them (a Neutral realm: no creed's overlay)
       const G = { botDifficulty: 'hard', players: [{ alignment: 'Neutral', race }] } as unknown as GameState;
-      const T = botTuning(G, 0);
+      const T = botTuning(theInputAComputerRealmPlansFrom(G, 0), 0);
       return `${race ?? 'none'}: ${[T.kingAttackMargin, T.heroAttackMargin, T.upkeepCapFrac].map(four).join(' ')}`;
     });
     expect(theWeights.join('; ')).toBe(
@@ -114,7 +114,7 @@ describe("a company's strength after its kin, the ground and its race gifts, as 
                     { ownerRace: o, isAttacker: defending == null ? null : !defending, force: [] },
                   );
                   const theBots = theStrengthOfACompanyAfterItsKinTheGroundAndItsRaceGiftsAsTheBotsWeighIt(
-                    theBotsWorld(o),
+                    theInputAComputerRealmPlansFrom(theBotsWorld(o), 0),
                     leader,
                     theCompanyAsTheBotsWeighIt,
                     unitBaseStrength(company),
@@ -134,7 +134,11 @@ describe("a company's strength after its kin, the ground and its race gifts, as 
   test("botBattleForce: a Dwarven Guard of strength 6 led by its Dwarven king, defending the plain, is 11, as the battle has it (kin 7 then 8, the ground's 7, the Bulwark's 11), not 11.664", () => {
     const theKing = { id: 1, player: 0, race: 'Dwarven', isKing: true, skills: {}, items: [] };
     const company = { type: 'Dwarven Guard', quality: 'Green', race: 'Dwarven' };
-    expect(botBattleForce(theBotsWorld('Dwarven'), theKing, [company], 'plain', { defending: true })).toBe(11);
+    expect(
+      botBattleForce(theInputAComputerRealmPlansFrom(theBotsWorld('Dwarven'), 0), theKing, [company], 'plain', {
+        defending: true,
+      }),
+    ).toBe(11);
   });
 });
 
@@ -167,7 +171,7 @@ describe("botRecruitableTypes: a recruit's province of no race reads as content'
     // `as`: a world made of the few fields the muster reads, as it reads them
     return botRecruitableTypes(
       recruits as unknown as GameState['world']['provinces'][number],
-      G as unknown as GameState,
+      theInputAComputerRealmPlansFrom(G as unknown as GameState, 0),
       commander as unknown as GameState['characters'][number],
     );
   };
@@ -262,7 +266,7 @@ describe("botSeaStrike: a sea's kind, by the poor seas' race tags and the wild's
         characters: [admiral],
       };
       // `as`: a world made of the few fields the strike reads, as it reads them
-      const T = botTuning(G as unknown as GameState, 0);
+      const T = botTuning(theInputAComputerRealmPlansFrom(G as unknown as GameState, 0), 0);
       const strike = botSeaStrike(
         theInputAComputerRealmPlansFrom(G as unknown as GameState, 0),
         admiral as unknown as GameState['characters'][number],
