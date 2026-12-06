@@ -251,7 +251,7 @@ check finds were made.
 
 ## Views never write
 
-Building the reports reads the world and the GM's log, and writes to neither (P1-12b2, P1-12's Decision 9). Every
+Building the reports reads the world and the GM's log, and writes to neither (P1-12b2). Every
 realm's report is built from the same working copy, after the save, one realm after another: a write made while one
 realm's report is built changes what the next realm's report reads, and the save never holds it, so nothing shows it
 but the reports.

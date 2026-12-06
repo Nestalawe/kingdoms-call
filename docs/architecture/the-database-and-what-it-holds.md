@@ -2,12 +2,11 @@
 
 ## The database (Supabase)
 
-The structure is in `supabase/` (since P0-15): `supabase/schemas/` is the desired state, one file per
+The structure is in `supabase/`: `supabase/schemas/` is the desired state, one file per
 table with its access rules, and `supabase/migrations/` the changes that build it
 ([supabase/README.md](../../supabase/README.md)). Merging a migration to `main` applies it to staging, then to
 production once the owner approves, and only then deploys the site
-([supabase/README.md](../../supabase/README.md#how-a-migration-goes-live)). The GM portal carries no SQL (its
-set-up banners went in plan step P0-17). Each feature probes for its table or column first, degrades
+([supabase/README.md](../../supabase/README.md#how-a-migration-goes-live)). The GM portal carries no SQL. Each feature probes for its table or column first, degrades
 quietly while it's missing, and says so on the game list (`kcMissingMsg`).
 
 | Table | Holds |
@@ -60,7 +59,7 @@ in `supabase/tests/database/`. Their logic is SQL (plpgsql), not JavaScript, and
 **`games.meta`** is a ~1 KB summary of the world (turn mode, which realms are exempt from orders, map
 size, bot set-up, archived flag, …), built by `buildGameMeta` and written by every path that writes
 `game_state` (through `metaPatch`). Lists and the watcher read `meta` with light column lists
-(`theGameMastersGames`' light lists) instead of loading every world. That stopped a Disk IO drain in Sept 2026
+(`theGameMastersGames`' light lists) instead of loading every world, which drains the database's Disk IO
 ([traps.md](../traps.md#select-on-big-tables)).
 
 **Telemetry, results and records** use `game_id` as text, with no foreign key, so they outlive a
@@ -75,8 +74,8 @@ The leaderboard page reads only `game_records`. The rows are built in the GM por
 runs at game over (inside its own `try/catch`) and on demand from the Stats tab. The builder emits
 record **keys**; the leaderboard's `KC_ACH` catalogue gives them labels, and an unknown key still
 renders under "Other records", so a new record can't be lost.
-Each key holds a list: the best entry of every realm in that game, best first (rows built before
-Oct 2026 hold one entry, the game's best; the page reads both). Searching for a realm or player on
+Each key holds a list: the best entry of every realm in that game, best first (an older row
+holds one entry, the game's best; the page reads both). Searching for a realm or player on
 the page narrows the lists to their own entries.
 
 ## Dispatches (player messaging)
@@ -139,9 +138,9 @@ footer says which pull request and commit is on staging, linking to the pull req
 ## `select('*')` on big tables
 
 `games.game_state` is hundreds of KB per game, and `game_players.turn_report` tens of KB per realm.
-Selecting `*` reads those columns from disk every time, however little of the row is used. In Sept 2026
-a once-a-minute watcher doing exactly that drained the database's Disk IO budget (~810 KB per tick,
-down to ~1 KB after the fix).
+Selecting `*` reads those columns from disk every time, however little of the row is used: a once-a-minute
+watcher doing exactly that drains the database's Disk IO budget (~810 KB a tick, against ~1 KB with named
+columns).
 
 - Pollers, lists and anything that runs often select named columns (`Db`'s light lists) and read
   summaries from `games.meta`.
@@ -150,15 +149,15 @@ down to ~1 KB after the fix).
   the multiplier.
 - Lint refuses every column of `games`, `game_players`, `turn_logs` or `profiles` (`*`, also inside an embedded
   `games(*)`, or `.select()` with no list, as after an insert), and `profiles`' `email`
-  (`kc/big-tables-and-profiles-are-read-by-named-columns`, P1-13c). No read in `src/` takes every column of them:
+  (`kc/big-tables-and-profiles-are-read-by-named-columns`). No read in `src/` takes every column of them:
   each of `Db`'s reads names the columns its readers use, and its answer is typed by them: a page that reads a
-  column left out fails the compiler (P1-16u). The compiler doesn't hold a one-row read (`.single()`) to its type,
+  column left out fails the compiler. The compiler doesn't hold a one-row read (`.single()`) to its type,
   so each read's access-layer test checks its columns. Nor does it see a column a reader's type makes optional, or
   one read off a row of any kind (`isBotRow`): follow the row into each function it is handed. The GM's open game
   keeps every column the GM page reads. Not named: the GM's list without `games.meta`, a constant (KD-133).
-- The leaderboard reads `game_records` with `*`. Since Oct 2026 a row keeps every realm's best for each
-  record, not just the game's: roughly 10–40 KB a row, growing with the number of realms. Fine for now;
-  if it gets slow, give the list tabs a lighter select.
+- The leaderboard reads `game_records` with `*`. A row keeps every realm's best for each record, not just
+  the game's: roughly 10–40 KB a row, growing with the number of realms. If the page gets slow, the list tabs
+  take a lighter select.
 
 ## A new column must be optional at the write site
 

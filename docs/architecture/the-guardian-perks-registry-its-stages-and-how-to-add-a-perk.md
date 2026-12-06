@@ -1,7 +1,7 @@
 # The guardian perks' registry: its stages, and how to add a perk
 
 The rule registry is described in [the rule registry and the one source for shared rules](the-rule-registry-and-the-one-source-for-shared-rules.md).
-This file is its part for the guardian perks (plan P1-19's guardian perks, from P1-19ai).
+This file is its part for the guardian perks.
 
 ## What a guardian's perk is
 

@@ -105,7 +105,7 @@ stages. A resolver (`unitAbilityMult`, for one) keeps its name and signature, an
   (`UNIT_ABILITIES`, in the content file: the player portal imports it, and the player page's entry
   lists the file so that the words tests read it as the page's) and its roster row (the words test reads them). The hook points' types live in the registry's file, which holds code:
   a file only `import type` reaches is in no bundle ([traps.md](../traps.md#an-effect-reads-only-what-its-hook-hands-it)).
-- **The abilities a table holds** (P1-19's second slice, Choice 2): 17 abilities stay in the tables the battle code
+- **The abilities a table holds:** 17 abilities stay in the tables the battle code
   reads by the unit's type, and no resolver names them: the 15 pre-battle strikes (each beast's `spells` in
   `PRIMAL_ARMY_DEFS_P`, and the winged riders' Screech Dive and Acid Spit in `BATTLE_ARMY_SPELLS`, beside it in
   `src/content/kingdoms-call-data.ts`), Island Back (the Great Turtles' two berths, `KC_CARRIER_BERTHS`) and
@@ -236,8 +236,8 @@ perks'** (P1-19ai): [its file](the-guardian-perks-registry-its-stages-and-how-to
 
 ## `kingdoms-call-data.ts`: the one source for shared rules
 
-`src/content/kingdoms-call-data.ts`, a module every table of which is exported and imported by name where it is read
-(P1-09's Decision 4). It is bundled into each portal's script, not published as a file of its own.
+`src/content/kingdoms-call-data.ts`, a module every table of which is exported and imported by name where it is read.
+It is bundled into each portal's script, not published as a file of its own.
 
 - **Content tables** (`ALL_MAGIC_ITEMS_P`, `MONSTERS_P`, `PRIMAL_ARMY_DEFS_P`, `MASTERY_UNLOCKS`, …):
   plain literals. Nothing in the file may reference portal code. `PRIMAL_ARMY_DEFS_P` is the one place a

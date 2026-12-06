@@ -163,7 +163,7 @@ some silently. Now no test reads a page's source by line:
   are the same however the file is laid out (`tests/unit/the-source-read-by-its-syntax-tree.test.ts` checks every
   file as written and after Prettier). A comment is read as written (`pageSource`).
 - **A test that must change a function's behaviour stands it in where it runs:** on the engine's modules, with
-  `vi.spyOn` on the module that exports it (plan P1-14a; it reaches calls from other files only:
+  `vi.spyOn` on the module that exports it (it reaches calls from other files only:
   [traps.md](../traps.md#a-stand-in-on-a-module-reaches-calls-from-other-files-only)), or, for the tests still on the engine's bare
   vm (`tests/lib/engine.ts`; a whole turn there with `tests/lib/scenario-in-the-vm.ts`), there, where a top-level
   function can be replaced from outside (`W.trySkillGain = …`). On a booted page it can't be, once the page's files are
