@@ -75,6 +75,9 @@ for the maintainers; the rest can be technical.
 
 ## By kind
 
+Whatever the kind, the effort goes to the change itself: a small issue met while gathering or building gets its one
+`KD-` row ([CLAUDE.md](../../CLAUDE.md#where-documentation-goes)), and the work goes on.
+
 ### Refactor
 
 - **Stays the same:** everything a player sees, and every seeded game: the balance baseline doesn't move.
