@@ -163,10 +163,7 @@ function theStepBack(
 }
 /** The realm's known dead, as the cast plan once read them for a Resurrect (its errand pass's bodies are raised now). */
 function theKnownDeadOf(input: TheInputAComputerRealmPlansFrom): Set<number> {
-  // the saved game, for the reads still to fix: its own (B-17ci)
-  const G = input.theSavedGameForTheReadsStillToFix;
-  const pi = input.seat;
-  return new Set(G.players[pi]?.knownDeadHeroIds ?? []);
+  return new Set(input.realm()?.knownDeadHeroIds ?? []);
 }
 /** The order of a plan at a place the loop's count makes sure of: for none, the TypeError its read would throw. */
 function theOrderOfThePlan(plan: readonly PhaseOrder[], k: number): PhaseOrder {
@@ -220,7 +217,7 @@ export function botCastPlan(
   // their companies as the report shows them (B-17bv)
   const charsIn = (P: Province) => botVisibleCharsIn(input, pi, P);
   // a province of its own as its view shows it where the turn kept the world aside (B-17bm)
-  const view = theViewAComputerRealmPlansFrom(G, pi);
+  const view = input.view();
   const itsOwn = (P: Province) => (view ? view.sight.owned.has(P.id) : P.owner === pi);
   const hereEnemies = charsIn(prov).filter((e) => e.player != null && enemyRel(e.player));
   const near: Province[] = [prov];
@@ -579,7 +576,7 @@ export function botHuntTarget(
     const mem =
       !seen &&
       sighting &&
-      (G.turn || 0) - sighting.turn <= theHunts.theTurnsAnEnemyHerosLastPlacingDrawsAHunterToItsProvince
+      (input.turn || 0) - sighting.turn <= theHunts.theTurnsAnEnemyHerosLastPlacingDrawsAHunterToItsProvince
         ? sighting
         : null;
     if (!seen && !mem) return;
@@ -860,7 +857,7 @@ export function botTargetTitles(input: TheInputAComputerRealmPlansFrom): string[
   // the saved game, for the reads still to fix: intel's (B-17cg), its own (B-17ci)
   const G = input.theSavedGameForTheReadsStillToFix;
   const pi = input.seat;
-  const p = G.players[pi];
+  const p = input.realm();
   if (!p) return [];
   // Sept 2026 (review II A6): recomputed every turn from the standings the reports publish — a title we hold is
   // defended, a title whose holder's merit our best character already reaches 60% of is chased; only the
@@ -873,8 +870,8 @@ export function botTargetTitles(input: TheInputAComputerRealmPlansFrom): string[
   // B-17i2 (R-043): the standings (every holder's merit) are public from TITLES_PUBLIC_FROM_TURN, or once the game is
   // over, as the Titles card shows them; before, the skill-based choice below
   // the standings as its view's Titles card shows them where the turn kept the world aside (B-17bm)
-  const view = theViewAComputerRealmPlansFrom(G, pi);
-  if (view ? view.titles.public : (G.turn || 1) >= TITLES_PUBLIC_FROM_TURN || !!G.gameOver) {
+  const view = input.view();
+  if (view ? view.titles.public : (input.turn || 1) >= TITLES_PUBLIC_FROM_TURN || !!G.gameOver) {
     try {
       const st = asItsGuardReadsIt(view ? view.titles.holders : computeStandings(G).titles) ?? {};
       // its own heroes' merit, read as they stand
@@ -1251,7 +1248,7 @@ export function botSpyTarget(
     const home = (asItsGuardReadsIt(G.players) ?? [])[bo]?.homeProvinceId === X.id;
     const staleness = Math.min(
       theSpyTargets.theMostTurnsSinceASpyLastCalledThatAddToAProvincesWorth,
-      (G.turn || 0) - (Number(memo[X.id]) || -99),
+      (input.turn || 0) - (Number(memo[X.id]) || -99),
     );
     let gen = 0;
     {
@@ -1259,7 +1256,7 @@ export function botSpyTarget(
       Object.values(I.generals).forEach((r) => {
         if (
           botRelationRaw(G, pi, r.player) !== THE_STATES_TWO_REALMS_STAND_IN.atWar ||
-          (G.turn || 0) - r.turn > theSpyTargets.theTurnsAnEnemyGeneralsPlacingCountsForASpy
+          (input.turn || 0) - r.turn > theSpyTargets.theTurnsAnEnemyGeneralsPlacingCountsForASpy
         )
           return;
         if (r.provId === X.id) gen += theSpyTargets.whatAnEnemyGeneralPlacedInAProvinceAddsToItsWorthForASpy;

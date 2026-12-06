@@ -33,7 +33,6 @@ import {
   theCompaniesOfAHostAsTheRealmSeesThem,
   theItemsTheBotsKnowARivalsHeroCarries,
 } from './intel.ts';
-import { theViewAComputerRealmPlansFrom } from './the-world-a-computer-realm-plans-from-kept-as-the-last-turn-ended.ts';
 import { botIsLoadedFleet } from './war.ts';
 import { whetherTheRealmHoldsTheProvinceAsItsViewShows as itHolds } from './the-world-a-computer-realm-plans-from-kept-as-the-last-turn-ended.ts';
 import { BOT_SPECIALIST_SKILLS } from './specialist-skills.ts';
@@ -284,7 +283,7 @@ export function botSpecialistRoles(
   const land = botLandCount(input),
     met = botHasMetPlayers(G, pi),
     war = botAtWar(G, pi),
-    turn = G.turn || 0;
+    turn = input.turn || 0;
   // its own land from its view where the turn kept the world (B-17bp); its land type stays on the saved game (P1-23i)
   const unmapped = theProvincesOf(input).filter(
     (x) => itHolds(G, pi, x) && x.terrain !== 'sea' && (Number(x.exploredBy?.[pi]) || 0) < 100,
@@ -687,7 +686,7 @@ export function botRoamOrders(
   const theWork = THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.specialistsWork;
   // B-17ca (R-043): the features the realm knows of there, as its view lists them (found, or seen by exploring), not
   // every feature the province holds. Where no turn kept the world, as before.
-  const view = theViewAComputerRealmPlansFrom(G, pi);
+  const view = input.view();
   const theFeaturesItKnowsOf = (X: Province) =>
     view ? (view.provinces[X.id]?.features ?? []).length : theFeaturesWithGapsOf(X).length;
   let best: { readonly X: Province; readonly d: number; readonly sc: number } | null = null;
@@ -782,7 +781,7 @@ export function botSpyOrders(
     const I = botEnemyIntel(input);
     let best: { readonly e: Character; readonly X: Province; readonly d: number; readonly sc: number } | null = null;
     for (const [k, r] of Object.entries(I.generals)) {
-      if ((G.turn || 0) - r.turn > theWork.theTurnsAGeneralMayBeShadowedAfterHisLastPlacing) continue;
+      if ((input.turn || 0) - r.turn > theWork.theTurnsAGeneralMayBeShadowedAfterHisLastPlacing) continue;
       const e = theCharactersOf(input).find((x) => x?.id === +k);
       if (!e || theRealmHasWordThatTheHeroFell(input, e.id) || !botSkillsUnknown(input, e)) continue; // dead as its realm knows (R-043)
       if (botRelationRaw(G, pi, r.player) === THE_STATES_TWO_REALMS_STAND_IN.allied) continue;
@@ -826,7 +825,7 @@ export function botSpyOrders(
   if (p) {
     const memo = p._botSpyMemo ?? {};
     p._botSpyMemo = memo;
-    memo[t.X.id] = G.turn;
+    memo[t.X.id] = input.turn;
   }
   pre = botCloakPre(input, c, pre, t.X);
   if (pre.length + path.length >= THE_ORDERS_A_HERO_GIVES_IN_A_SEASON)
@@ -881,7 +880,7 @@ export function botStealTarget(input: TheInputAComputerRealmPlansFrom, c: Charac
       botAlignFriendlyAsItsCardShows(input, j) === false);
   // B-17ca (R-043): a rival's things only as its spies' record of him names them, as the report does; where no turn kept
   // the world, as before
-  const view = theViewAComputerRealmPlansFrom(G, pi);
+  const view = input.view();
   const theThingsItKnowsHeCarries = (e: Character) =>
     (view ? theItemsTheBotsKnowARivalsHeroCarries(G, pi, e) : theItemsWithGapsOf(e)).length;
   for (const e of theCharactersOf(input)) {
@@ -923,14 +922,14 @@ function aRivalsTreasuryAsTheVaultkeepersHolderIsToldIt(
   // the saved game, for the reads still to fix: its own (B-17ci)
   const G = input.theSavedGameForTheReadsStillToFix;
   const pi = input.seat;
-  if (theHolder !== pi || !(G.players[pi]?._encountered ?? []).includes(rival)) return 0;
+  if (theHolder !== pi || !(input.realm()?._encountered ?? []).includes(rival)) return 0;
   return Number(G.players[rival]?.gold) || 0;
 }
 /** The seat of the Vaultkeeper's holder, while the titles are public (as the board reads it); else none. */
 function theVaultkeepersHolderWhileTheTitlesArePublic(input: TheInputAComputerRealmPlansFrom): number | null {
   // the saved game, for the reads still to fix: its own (B-17ci)
   const G = input.theSavedGameForTheReadsStillToFix;
-  if (!((G.turn || 1) >= TITLES_PUBLIC_FROM_TURN || !!G.gameOver)) return null;
+  if (!((input.turn || 1) >= TITLES_PUBLIC_FROM_TURN || !!G.gameOver)) return null;
   return computeStandings(G).titles[THE_TITLE_WHOSE_BOARD_TELLS_ITS_HOLDER_EACH_RIVALS_TREASURY]?.playerIndex ?? null;
 }
 export function botThiefOrders(
@@ -953,7 +952,7 @@ export function botThiefOrders(
   ) {
     let best: { readonly X: Province; readonly d: number; readonly sc: number } | null = null;
     // the rivals' treasuries only as the Vaultkeeper's board tells them (R-043): a realm that doesn't hold it knows none
-    const theVaultkeeper = (G.players[pi]?._encountered ?? []).length
+    const theVaultkeeper = (input.realm()?._encountered ?? []).length
       ? theVaultkeepersHolderWhileTheTitlesArePublic(input)
       : null;
     for (const X of theProvincesOf(input)) {
@@ -1310,7 +1309,7 @@ export function botMageOrders(
     let bestG: { readonly X: Province; readonly d: number; readonly sc: number; readonly e: Character } | null = null;
     for (const [k, r] of Object.entries(I.generals)) {
       if (
-        (G.turn || 0) - r.turn > theMage.theTurnsAGeneralMayBeHexedAfterHisLastPlacing ||
+        (input.turn || 0) - r.turn > theMage.theTurnsAGeneralMayBeHexedAfterHisLastPlacing ||
         botRelationRaw(G, pi, r.player) !== THE_STATES_TWO_REALMS_STAND_IN.atWar
       )
         continue;

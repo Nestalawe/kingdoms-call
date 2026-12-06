@@ -344,8 +344,6 @@ export function botOnlySkeletal(c: Character) {
 // suggests little there — and the caster can still walk into a garrison nobody told him about,
 // exactly as a player's infiltrator can.
 export function botProvUndefended(input: TheInputAComputerRealmPlansFrom, prov: Province | null | undefined) {
-  // the saved game, for the reads still to fix: its own (B-17cj)
-  const G = input.theSavedGameForTheReadsStillToFix;
   const pi = input.seat;
   if (!prov || prov.terrain === 'sea') return false;
   if (!botKnows(input, prov.id)) return false; // never seen — not a plan, a guess in the dark
@@ -357,7 +355,7 @@ export function botProvUndefended(input: TheInputAComputerRealmPlansFrom, prov: 
   // would agree: not moved. B-17bx: its guard as the report counts him, given only where the realm holds the province or
   // has visited it; where no turn kept the world, its defenders as they stand
   if ((asItsGuardReadsIt(prov.garrisonArmies) ?? []).length > 0) return false;
-  if (theViewAComputerRealmPlansFrom(G, pi)) {
+  if (input.view()) {
     if (botTheGuardsTheReportCounts(input, pi, prov) > 0) return false;
   } else if (
     (asItsGuardReadsIt(prov.neutralDefenders) ?? []).length > 0 ||
@@ -521,7 +519,7 @@ function theWanderersTheBrokerMayChooseFrom(
   const pi = input.seat;
   const pl = theRealmsOf(input)[pi];
   if (!pl) return [];
-  const view = theViewAComputerRealmPlansFrom(G, pi);
+  const view = input.view();
   if (view) {
     const I = botIntel(G, pi);
     return view.provinces.flatMap((X) =>
@@ -654,7 +652,7 @@ export function botSignaturePre(
         sig.broker = 1;
         const memo = pl._botSpyMemo ?? {};
         pl._botSpyMemo = memo;
-        memo[t.X.id] = G.turn;
+        memo[t.X.id] = input.turn;
         return {
           action: THE_ALIGNMENT_ORDERS.broker.key,
           target: `spy:${String(t.X.id)}`,
@@ -1012,13 +1010,13 @@ export function botAllyNear(input: TheInputAComputerRealmPlansFrom, X: Province 
 // Remembered at-war hosts last seen in province `provId` within three turns and not visible now: {units,strength};
 // with `onlyOf`, only that realm's hosts.
 export function botRememberedHostAt(input: TheInputAComputerRealmPlansFrom, provId: number, onlyOf?: number | null) {
-  // the saved game, for the reads still to fix: intel's (B-17cg), its own (B-17cj)
+  // the saved game, for the reads still to fix: intel's (B-17cg)
   const G = input.theSavedGameForTheReadsStillToFix;
   const pi = input.seat;
   const I = botEnemyIntel(input);
   let units = 0,
     strength = 0;
-  const turn = G.turn || 0;
+  const turn = input.turn || 0;
   Object.entries(I.generals).forEach(([k, r]) => {
     if (
       r.provId !== provId ||
@@ -1269,7 +1267,7 @@ export function botLairPlan(
   const told = (f: ProvinceFeature) => {
     const r = f._rumourOdds?.[pi];
     return r?.charId === c.id &&
-      (G.turn || 0) - r.turn <= theLairPlan.theTurnsAnAssessmentOfALairStaysGoodForTheHeroWhoAskedIt &&
+      (input.turn || 0) - r.turn <= theLairPlan.theTurnsAnAssessmentOfALairStaysGoodForTheHeroWhoAskedIt &&
       !(asItsGuardReadsIt(r.rating) != null && rating < r.rating) &&
       !(BOT_LAIR_REASK_GAIN() > 0 && asItsGuardReadsIt(r.rating) != null && rating >= r.rating + BOT_LAIR_REASK_GAIN())
       ? r
@@ -1289,7 +1287,7 @@ export function botLairPlan(
           return (
             r &&
             r.band < botGoBand(x.grade) &&
-            (G.turn || 0) - r.turn <= theLairPlan.theTurnsAFreshLowAssessmentOfTheGradeAboveHoldsBackAskingAgain
+            (input.turn || 0) - r.turn <= theLairPlan.theTurnsAFreshLowAssessmentOfTheGradeAboveHoldsBackAskingAgain
           );
         })(),
     ) &&
@@ -1948,7 +1946,7 @@ export function botDuelStance(
       continue;
     const loc = seen
       ? e.location
-      : r && (G.turn || 0) - r.turn <= theDuels.theTurnsAnEnemyGeneralsPlacingStillCountsAsNear
+      : r && (input.turn || 0) - r.turn <= theDuels.theTurnsAnEnemyGeneralsPlacingStillCountsAsNear
         ? r.provId
         : null;
     if (loc == null || !near.some((x) => x.id === loc)) continue;

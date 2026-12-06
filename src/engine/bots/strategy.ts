@@ -143,7 +143,7 @@ export function botHomeId(input: TheInputAComputerRealmPlansFrom) {
   // the saved game, for the reads still to fix: its own (B-17cg)
   const G = input.theSavedGameForTheReadsStillToFix;
   const pi = input.seat;
-  const home = G.players[pi]?.homeProvinceId;
+  const home = input.realm()?.homeProvinceId;
   const h = G.world.provinces[home ?? -1]; // a realm of no home reads no province, as `provinces[undefined]` did
   // its own land from its view where the turn kept the world (B-17bo)
   if (whetherTheRealmHoldsTheProvinceAsItsViewShows(G, pi, h)) return h.id;
@@ -289,7 +289,7 @@ export function botRoles(input: TheInputAComputerRealmPlansFrom): ABotRealmsRole
   const sticky = all.filter((c) => c._botRole === 'defender' && !c.isKing);
   let chars = all.filter((c) => !sticky.includes(c));
   if (!chars.length) chars = all;
-  const theAlignment = theAlignmentARealmReadsAs(G.players[pi]?.alignment);
+  const theAlignment = theAlignmentARealmReadsAs(input.realm()?.alignment);
   const ranked = [...chars].sort((a, b) => botGeneralship(b, theAlignment) - botGeneralship(a, theAlignment));
   const primary = ranked[0] ?? null;
   const reach = Math.max(
@@ -368,7 +368,8 @@ export function botRoles(input: TheInputAComputerRealmPlansFrom): ABotRealmsRole
       botFlyerPorts(input).length > 0 &&
       ranked.length > leaders.length &&
       heroCount >= theRoles.theHeroesAtCourtFromWhichAFlyingGeneralIsWanted &&
-      (botHasMetPlayers(G, pi) || (G.turn || 0) >= theRoles.theTurnFromWhichAFlyingGeneralIsWantedBeforeAnyCrownIsMet);
+      (botHasMetPlayers(G, pi) ||
+        (input.turn || 0) >= theRoles.theTurnFromWhichAFlyingGeneralIsWantedBeforeAnyCrownIsMet);
     let sky: Character | null | undefined = all.find((c) => c._botRole === 'skygeneral' && c.alive && !c.isKing);
     if (!wantSky) {
       if (sky) {
@@ -406,7 +407,7 @@ export function botRoles(input: TheInputAComputerRealmPlansFrom): ABotRealmsRole
   const freeHeroes = all.filter((c) => !c.isKing && !leaderSet.has(c.id)).length;
   const wantDef = botSafeWindow(G)
     ? 0
-    : botHasMetPlayers(G, pi) || (G.turn || 0) >= theRoles.theTurnFromWhichDefendersAreWantedBeforeAnyCrownIsMet
+    : botHasMetPlayers(G, pi) || (input.turn || 0) >= theRoles.theTurnFromWhichDefendersAreWantedBeforeAnyCrownIsMet
       ? Math.max(
           0,
           Math.min(
@@ -463,9 +464,9 @@ export function botLedger(input: TheInputAComputerRealmPlansFrom): ABotRealmsLed
   const kept = cache.ledger[pi];
   if (kept) return kept;
   // its chest from its view where the turn kept the world aside (B-17bl)
-  const view = theViewAComputerRealmPlansFrom(G, pi);
+  const view = input.view();
   const T = botTuning(G, pi),
-    playersGold = view ? view.me.gold : G.players[pi]?.gold;
+    playersGold = view ? view.me.gold : input.realm()?.gold;
   // its income from its own provinces' tax as its view shows them where the turn kept the world aside (B-17bl)
   const income = view
     ? view.provinces.reduce((inc, p) => (p.seen.owned ? inc + (Number(p.tax) || 0) : inc), 0)
@@ -474,7 +475,7 @@ export function botLedger(input: TheInputAComputerRealmPlansFrom): ABotRealmsLed
   // sustainable army ceiling toward the whole of its income; in peacetime it keeps the tuned cap + a small
   // chest.
   // What a gold is worth to this bot version: its weights file's (B-06h), the numbers as they were.
-  const W = theWeightsOfThisKindARealmOfThisAlignmentReadsInTheSeatInPlay('gold', G.players[pi]?.alignment);
+  const W = theWeightsOfThisKindARealmOfThisAlignmentReadsInTheSeatInPlay('gold', input.realm()?.alignment);
   const warFooting = botAtWar(G, pi) || botMaxEnemyStack(input) > W.theMostUnitsOfAnEnemyHostThatLeaveTheRealmAtPeace;
   const effCapFrac = warFooting ? W.theShareOfTheIncomeTheWagesMayTakeOnAWarFooting : T.upkeepCapFrac; // Sept 2026 (review II A1): at war the whole income is wages
   const reserve = warFooting
@@ -617,11 +618,8 @@ function botRecruitPriceAndWage(
   theRecruiter: Character | null,
   theType: string,
 ) {
-  // the saved game, for the reads still to fix: its own (B-17cg)
-  const G = input.theSavedGameForTheReadsStillToFix;
-  const pi = input.seat;
   return {
-    thePrice: thePriceTheRecruitOrderChargesForACompany(G.players[pi], theRecruiter, theType),
+    thePrice: thePriceTheRecruitOrderChargesForACompany(input.realm(), theRecruiter, theType),
     theWage: theWageOfACompany({ type: theType }),
   };
 }
@@ -1001,7 +999,7 @@ export function botHireOrder(input: TheInputAComputerRealmPlansFrom, c: Characte
   const hired = L.hired ?? new Set<number>();
   L.hired = hired; // one claimant per wanderer per turn
   // the Hire Hero order's waiver of the ban between Divine and Undead (Diplomatic Protocols), asked as the order asks it
-  const theBanWaived = doARealmsDiscoveriesWaiveTheHiringBan(G.players[pi]);
+  const theBanWaived = doARealmsDiscoveriesWaiveTheHiringBan(input.realm());
   // botSeesChar — a hero standing beside our own character is normally plainly visible, but one who
   // moved in unspotted, is Invisible or wears a Cloak of Many Faces is not, and the human's Hire
   // list would not offer them either.
@@ -1015,7 +1013,7 @@ export function botHireOrder(input: TheInputAComputerRealmPlansFrom, c: Characte
       !h._justDefeated &&
       !hired.has(h.id) &&
       botSeesChar(input, pi, h) &&
-      heroHireWage(theAlignmentARealmReadsAs(G.players[pi]?.alignment), h.alignment, theBanWaived, h) != null,
+      heroHireWage(theAlignmentARealmReadsAs(input.realm()?.alignment), h.alignment, theBanWaived, h) != null,
   );
   if (!hh) return null;
   // Self-play finding: an uncapped court (15 heroes, no army) ate the whole wage budget. Cap heroes
@@ -1024,7 +1022,7 @@ export function botHireOrder(input: TheInputAComputerRealmPlansFrom, c: Characte
     (x) => asItsGuardReadsIt(x) && x.alive && x.player === pi && !x.isKing && !x._isHeir,
   ).length;
   if (heroes >= botHeroCap(input)) return null;
-  const wage = heroHireWage(theAlignmentARealmReadsAs(G.players[pi]?.alignment), hh.alignment, theBanWaived, hh);
+  const wage = heroHireWage(theAlignmentARealmReadsAs(input.realm()?.alignment), hh.alignment, theBanWaived, hh);
   // a hero's wage (1–3g) is paid from the chest and no longer competes with troops for the upkeep
   // cap — bots try to hire at least one wanderer every turn they can reach one.
   if (wage == null || L.budget < wage) return null;
@@ -1075,11 +1073,8 @@ export function botEnemyDefence(
 // A province worth defending: the bot's home capital, or Rich land (tax ≥ 7). Marginal frontier
 // provinces are not worth freezing a field army over — they can be lost and retaken.
 export function botIsValuable(input: TheInputAComputerRealmPlansFrom, prov: Province | null | undefined) {
-  // the saved game, for the reads still to fix: its own (B-17cg)
-  const G = input.theSavedGameForTheReadsStillToFix;
-  const pi = input.seat;
   if (!prov) return false;
-  const home = G.players[pi]?.homeProvinceId;
+  const home = input.realm()?.homeProvinceId;
   return prov.id === home || (prov.tax || 0) >= BOT_TUNING.valuableTax;
 }
 // How under-defended an owned province is RIGHT NOW: (strongest at-war enemy force adjacent to it)
@@ -1388,7 +1383,7 @@ export function botUpkeep(input: TheInputAComputerRealmPlansFrom) {
   let w = 0;
   // its own heroes, and the companies garrisoned in the provinces it holds, from its view where the turn kept the world
   // aside (B-17bl, B-17bn): its books hold those companies whole, as the wage rule reads them
-  const view = theViewAComputerRealmPlansFrom(G, pi);
+  const view = input.view();
   const itsHeroes = view ? view.ownHeroes : (asItsGuardReadsIt(G.characters) ?? []);
   itsHeroes.forEach((c) => {
     if (asItsGuardReadsIt(c) && c.alive && c.player === pi)
@@ -1514,7 +1509,7 @@ export function botLandCount(input: TheInputAComputerRealmPlansFrom) {
   const G = input.theSavedGameForTheReadsStillToFix;
   const pi = input.seat;
   // its own land provinces from its view where the turn kept the world aside (B-17bl)
-  const view = theViewAComputerRealmPlansFrom(G, pi);
+  const view = input.view();
   if (view) return view.provinces.filter((p) => p.seen.owned && p.terrain !== 'sea').length;
   return (asItsGuardReadsIt(G.world.provinces) ?? []).filter(
     (p) => asItsGuardReadsIt(p) && p.owner === pi && p.terrain !== 'sea',
@@ -1804,7 +1799,7 @@ export function botUpdateIntel(input: TheInputAComputerRealmPlansFrom) {
   if (!p) return null;
   const I = p._botIntel ?? { generals: {}, heroes: {} };
   p._botIntel = I;
-  const turn = G.turn || 0;
+  const turn = input.turn || 0;
   (asItsGuardReadsIt(G.characters) ?? []).forEach((e) => {
     if (!(asItsGuardReadsIt(e) && e.player != null && e.player !== pi)) return;
     if (!e.alive) {
@@ -1857,11 +1852,9 @@ export function botRumourFor(
   c: Character,
   f: ProvinceFeature | null | undefined,
 ) {
-  // the saved game, for the reads still to fix: its own (B-17cg)
-  const G = input.theSavedGameForTheReadsStillToFix;
   const r = f?._rumourOdds?.[String(pi)]; // a realm of no index reads the odds under its key's words, as before
   if (r?.charId !== c.id) return null;
-  if ((G.turn || 0) - r.turn > theReach.theTurnsALairsRumourOddsHoldForTheHeroWhoAskedIt) return null;
+  if ((input.turn || 0) - r.turn > theReach.theTurnsALairsRumourOddsHoldForTheHeroWhoAskedIt) return null;
   if (asItsGuardReadsIt(r.rating) != null && aHerosRatingAgainstALairAsTheHuntingRumoursSaveIt(c) < r.rating)
     return null;
   if (
@@ -1950,7 +1943,7 @@ export function botAssumedChar(input: TheInputAComputerRealmPlansFrom, e: Charac
   const pi = input.seat;
   if (e.player === pi) return e; // our own
   // B-17bx: a hero of no realm as the view shows him; as he is where no turn kept the world
-  if (e.player == null && !theViewAComputerRealmPlansFrom(G, pi)) return e;
+  if (e.player == null && !input.view()) return e;
   const k = botKnownSkills(G, pi, e);
   const c = aCopyMadeThroughJson(e);
   c.skills = k ? { ...k } : { ...BOT_ASSUMED_SKILLS };

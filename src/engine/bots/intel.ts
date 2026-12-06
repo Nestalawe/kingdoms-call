@@ -691,7 +691,7 @@ export function theRealmHasWordThatTheHeroFell(input: TheInputAComputerRealmPlan
   // the saved game, for the reads still to fix: its own (B-17cg)
   const G = input.theSavedGameForTheReadsStillToFix;
   const pi = input.seat;
-  const view = theViewAComputerRealmPlansFrom(G, pi);
+  const view = input.view();
   if (view) return view.theDeadItKnowsOf.some((grave) => grave.id === heroId);
   return (
     (asItsGuardReadsIt(G.players)?.[pi]?.knownDeadHeroIds ?? []).includes(heroId) &&
@@ -729,7 +729,7 @@ export function botSeesChar(input: TheInputAComputerRealmPlansFrom, pi: number, 
   if (c.player === pi) return true;
   const view = theViewAComputerRealmPlansFrom(G, pi);
   if (view) return whereTheViewShowsTheRivalHeroes(view).get(c.id) === c.location;
-  if (theHerosInvisibilityHidesHimNow(c, G.turn - 1)) return false;
+  if (theHerosInvisibilityHidesHimNow(c, input.turn - 1)) return false;
   try {
     return enemyCharVisibleTo(botTheWorldWithTheRelationsTheRealmKnows(G, pi), pi, c, botIntel(G, pi).ctx);
   } catch {
@@ -884,10 +884,8 @@ export function botMapAsKnown(G: GameState, pi: number): readonly (AProvinceOnTh
 /** B-17cb (R-043): province `prov`'s wealth as realm `pi`'s picture of it holds it (botBelief: seen now, else
  *  as its memory last saw it; none where it never saw it). Where no turn kept the world, its tax as it stands. */
 export function botTheWealthItKnowsOf(input: TheInputAComputerRealmPlansFrom, prov: Province): number {
-  // the saved game, for the reads still to fix: its own (B-17cg)
-  const G = input.theSavedGameForTheReadsStillToFix;
   const pi = input.seat;
-  if (!theViewAComputerRealmPlansFrom(G, pi)) return prov.tax || 0;
+  if (!input.view()) return prov.tax || 0;
   return Number(botBelief(input, pi, prov)?.tax) || 0;
 }
 /** B-17cb (R-043): who holds province `prov` as realm `pi`'s map shows it: as its view gives it, else as its
@@ -899,7 +897,7 @@ export function botTheHolderAsItsMapShows(
   // the saved game, for the reads still to fix: its own (B-17cg)
   const G = input.theSavedGameForTheReadsStillToFix;
   const pi = input.seat;
-  if (!theViewAComputerRealmPlansFrom(G, pi)) return prov.owner;
+  if (!input.view()) return prov.owner;
   return botMapAsKnown(G, pi)[prov.id]?.owner;
 }
 /** B-17cb (R-043): how many companies stand garrisoned in province `prov` as realm `pi`'s view lists them, as its order
@@ -912,7 +910,7 @@ export function botTheCompaniesGarrisonedAsItsViewListsThem(
   // the saved game, for the reads still to fix: its own (B-17cg)
   const G = input.theSavedGameForTheReadsStillToFix;
   const pi = input.seat;
-  if (!theViewAComputerRealmPlansFrom(G, pi)) return (asItsGuardReadsIt(prov.garrisonArmies) ?? []).length;
+  if (!input.view()) return (asItsGuardReadsIt(prov.garrisonArmies) ?? []).length;
   return theProvinceInTheRealmsView(G, pi, prov.id)?.garrison?.length ?? 0;
 }
 /** B-17co (R-043): who holds province `provId` for a march or a border, given the holder realm `pi`'s map shows
@@ -938,10 +936,7 @@ export function botTheRaceOfAProvinceAsItsMapShows(
   input: TheInputAComputerRealmPlansFrom,
   prov: Pick<Province, 'id' | 'race'>,
 ): string | null | undefined {
-  // the saved game, for the reads still to fix: its own (B-17cg)
-  const G = input.theSavedGameForTheReadsStillToFix;
-  const pi = input.seat;
-  const view = theViewAComputerRealmPlansFrom(G, pi);
+  const view = input.view();
   if (!view) return prov.race;
   const seen = view.provinces[prov.id];
   if (seen?.id !== prov.id) return null;
@@ -968,9 +963,8 @@ export function botTheMapShowsTheCapitalOf(
 ): boolean {
   // the saved game, for the reads still to fix: its own (B-17cg)
   const G = input.theSavedGameForTheReadsStillToFix;
-  const pi = input.seat;
   if (j == null || provId == null) return false;
-  const view = theViewAComputerRealmPlansFrom(G, pi);
+  const view = input.view();
   if (!view) return (asItsGuardReadsIt(G.players) ?? [])[j]?.homeProvinceId === provId;
   const seen = view.provinces[provId];
   if (seen?.id !== provId) return false;
@@ -983,8 +977,7 @@ export function botTheMapShowsTheCapitalOf(
 export function botTheCapitalOfAsItsMapShows(input: TheInputAComputerRealmPlansFrom, j: number): number | null {
   // the saved game, for the reads still to fix: its own (B-17cg)
   const G = input.theSavedGameForTheReadsStillToFix;
-  const pi = input.seat;
-  const view = theViewAComputerRealmPlansFrom(G, pi);
+  const view = input.view();
   if (!view) return (asItsGuardReadsIt(G.players) ?? [])[j]?.homeProvinceId ?? null;
   return view.provinces.find((p) => botTheMapShowsTheCapitalOf(input, j, p.id))?.id ?? null;
 }
@@ -1097,11 +1090,9 @@ export function botKnowsGraves(input: TheInputAComputerRealmPlansFrom, provId: n
 /** B-17bz (R-043): whether realm `pi` knows of graves in province `prov`: by its grave lore, as its report shows them.
  *  Where no turn kept the world, as before: its lore, or graves in a province in sight. */
 export function botKnowsOfGravesHere(input: TheInputAComputerRealmPlansFrom, prov: Province) {
-  // the saved game, for the reads still to fix: its own (B-17cg)
-  const G = input.theSavedGameForTheReadsStillToFix;
   const pi = input.seat;
   if (botKnowsGraves(input, prov.id)) return true;
-  return !theViewAComputerRealmPlansFrom(G, pi) && botSees(input, pi, prov.id) && (prov.battleGraves ?? []).length > 0;
+  return !input.view() && botSees(input, pi, prov.id) && (prov.battleGraves ?? []).length > 0;
 }
 /** B-17bz (R-043): how many of the dead the realm's grave lore counted in a province, as its report's Graveyards Known
  *  lists them; null where the lore holds no count there (graves only sensed, or none known). */
@@ -1600,7 +1591,7 @@ function theCompaniesARealmsSpiesSawOfAHero(
   const r = itsRecord?._spiedHeroSkills?.[String(c.id)];
   if (
     !r?.armies ||
-    G.turn - r.turn > THE_MOST_TURNS_AGO_A_REALMS_SPIES_LEARNED_A_RIVAL_HEROS_SKILLS_FOR_THEM_TO_STAY_KNOWN
+    input.turn - r.turn > THE_MOST_TURNS_AGO_A_REALMS_SPIES_LEARNED_A_RIVAL_HEROS_SKILLS_FOR_THEM_TO_STAY_KNOWN
   )
     return null;
   return r.armies.map((a) => ({ type: a.type, quality: a.quality }));
@@ -1716,12 +1707,12 @@ export function botNoteLand(input: TheInputAComputerRealmPlansFrom) {
   const land = (asItsGuardReadsIt(G.world.provinces) ?? []).filter(
     (x) => asItsGuardReadsIt(x)?.owner === pi && x.terrain !== 'sea',
   ).length;
-  if (p._botLandSeenTurn === G.turn) return; // once per turn
+  if (p._botLandSeenTurn === input.turn) return; // once per turn
   if (p._botLandPrev != null) {
     p._botStall = land > p._botLandPrev ? 0 : (Number(p._botStall) || 0) + 1;
   }
   p._botLandPrev = land;
-  p._botLandSeenTurn = G.turn;
+  p._botLandSeenTurn = input.turn;
 }
 // ── THE RELATIONS AS THE TURN BEGAN (B-17h2, R-043) ────
 // A war without warning (an Evil or Undead realm's) is put in force before the bots plan, but its victim learns of it

@@ -31,10 +31,7 @@ import {
 import { botCanBeatGuardian, botFillOrders, botPathLenAny } from './spellcraft.ts';
 import { THE_WEIGHTS_OF_THE_SEAT_IN_PLAY } from './the-weights-each-bot-realms-seat-plays-read-live-the-newest-when-no-seat-is-set.ts';
 import { botDefenceNeed, botEnemyIntel, botIsValuable } from './strategy.ts';
-import {
-  theViewAComputerRealmPlansFrom,
-  whetherTheRealmHoldsTheProvinceAsItsViewShows as itHolds,
-} from './the-world-a-computer-realm-plans-from-kept-as-the-last-turn-ended.ts';
+import { whetherTheRealmHoldsTheProvinceAsItsViewShows as itHolds } from './the-world-a-computer-realm-plans-from-kept-as-the-last-turn-ended.ts';
 import { asItsGuardReadsIt } from '../rules-on-plain-values/a-guarded-value-read-as-it-is-and-a-skill-held-above-nothing.ts';
 import {
   THE_TURNS_THE_WORLD_KEEPS_THE_NEWS_OF_A_BATTLE_BETWEEN_TWO_REALMS,
@@ -60,10 +57,8 @@ function theProvincesOf(input: TheInputAComputerRealmPlansFrom): readonly (Provi
 }
 /** Realm `pi`'s own heroes alive, from its view where the turn kept the world aside (B-17bl), in the world's order. */
 function itsOwnHeroesAlive(input: TheInputAComputerRealmPlansFrom): readonly Character[] {
-  // the saved game, for the reads still to fix: its own (B-17ch)
-  const G = input.theSavedGameForTheReadsStillToFix;
   const pi = input.seat;
-  const view = theViewAComputerRealmPlansFrom(G, pi);
+  const view = input.view();
   if (view) return view.ownHeroes.filter((c) => c.alive);
   return theCharactersOf(input).filter((c): c is Character => c != null && c.alive && c.player === pi);
 }
@@ -261,11 +256,11 @@ export function botOwnPower(input: TheInputAComputerRealmPlansFrom) {
 // strength), or — where the realm has seen little — about one unit for each province it has seen
 // them hold; their wealth from the land it has seen; the characters it has met.
 export function botRivalPower(input: TheInputAComputerRealmPlansFrom, j: number) {
-  // the saved game, for the reads still to fix: intel's (B-17cg), its own (B-17ch)
+  // the saved game, for the reads still to fix: intel's (B-17cg)
   const G = input.theSavedGameForTheReadsStillToFix;
   const pi = input.seat;
   const I = botEnemyIntel(input),
-    turn = G.turn || 0,
+    turn = input.turn || 0,
     seen = new Set<string>();
   let field = 0;
   Object.entries(theSightingsIn(I.generals)).forEach(([k, r]) => {
@@ -308,7 +303,7 @@ export function botWarBook(
   input: TheInputAComputerRealmPlansFrom,
   j: number,
 ): { since?: number | undefined; peaceAt?: number | undefined } {
-  // the saved game, for the reads still to fix: intel's (B-17cg), its own (B-17ch)
+  // the saved game, for the reads still to fix: intel's (B-17cg)
   const G = input.theSavedGameForTheReadsStillToFix;
   const pi = input.seat;
   const p = theRealmsOf(input)[pi];
@@ -318,9 +313,9 @@ export function botWarBook(
   const b = books[j] ?? {};
   books[j] = b;
   if (botRelationRaw(G, pi, j) === THE_STATES_TWO_REALMS_STAND_IN.atWar) {
-    b.since ??= G.turn || 0;
+    b.since ??= input.turn || 0;
   } else if (b.since != null) {
-    b.peaceAt = G.turn || 0;
+    b.peaceAt = input.turn || 0;
     delete b.since;
   }
   return b;
@@ -393,7 +388,7 @@ export function botWarAssess(
   const G = input.theSavedGameForTheReadsStillToFix;
   const pi = input.seat;
   opts = opts ?? {};
-  const turn = G.turn || 0,
+  const turn = input.turn || 0,
     pls = theRealmsOf(input);
   const book = botWarBook(input, j),
     rel = botRelationRaw(G, pi, j);
@@ -403,7 +398,7 @@ export function botWarAssess(
     losingElsewhere = false;
   // a third realm's concession as its Diplomacy card shows it (B-17bv, R-043): one ordered this turn is in force on the
   // world before the bots' diplomacy, on its card only once the turn ends
-  const view = theViewAComputerRealmPlansFrom(G, pi);
+  const view = input.view();
   for (const [k, q] of pls.entries()) {
     if (!q || k === pi || k === j || (view ? view.realms[k]?.conceded : q.conceded) || q._eliminated) continue;
     // R-043 (B-17k2): only the bot's own relations count; the rival's alliances and wars with other realms are not

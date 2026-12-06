@@ -220,10 +220,7 @@ function theProvinceOfTheThreat(input: TheInputAComputerRealmPlansFrom, provId: 
 }
 /** A realm's alignment, else Neutral (a realm off the list reads as one of none). */
 function theAlignmentOf(input: TheInputAComputerRealmPlansFrom): string {
-  // the saved game, for the reads still to fix: its own (B-17ch)
-  const G = input.theSavedGameForTheReadsStillToFix;
-  const pi = input.seat;
-  return theAlignmentARealmReadsAs(G.players[pi]?.alignment);
+  return theAlignmentARealmReadsAs(input.realm()?.alignment);
 }
 
 // ══ RAISE THE FALLEN (2026-09-28, Toby: bots with white mages resurrect their heroes) ════
