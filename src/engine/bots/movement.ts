@@ -238,7 +238,7 @@ export function botResurrectErrands(
   roles: ABotRealmsRoles,
   assigned: Set<number>,
 ) {
-  // the saved game, for the reads still to fix: intel's and strategy's (B-17cg), its own (B-17ch)
+  // the saved game, for the reads still to fix: intel's (B-17cg), its own (B-17ch)
   const G = input.theSavedGameForTheReadsStillToFix;
   const pi = input.seat;
   const targets = botRaiseTargets(input);
@@ -699,9 +699,9 @@ export function runBotMovement(
               let N: Province | null | undefined;
               if (o.target.startsWith('dir:')) {
                 const d = BOT_HEX_DIRS.indexOf(o.target.slice(4));
-                N = botNeighbourProv(G, cur, d);
+                N = botNeighbourProv(input, cur, d);
               } else N = G.world.provinces[+o.target];
-              const theLand = N ? botMapAsKnown(G, pi)[N.id]?.terrain : null;
+              const theLand = N ? botMapAsKnown(input, pi)[N.id]?.terrain : null;
               if (!N || theLand == null || theLand === 'sea') break;
               const safe =
                 botPassable(input, pi, N) ||
@@ -798,7 +798,7 @@ export function runBotMovement(
                 let dest = P;
                 for (const m of mv) {
                   const d = BOT_HEX_DIRS.indexOf(m.target.slice(4));
-                  const N = botNeighbourProv(G, dest, d);
+                  const N = botNeighbourProv(input, dest, d);
                   if (!N) break;
                   dest = N;
                 }
@@ -847,7 +847,7 @@ export function runBotMovement(
                 // the rival's capital as its map shows the crown, seen now or as last seen (B-17cb), still the rival's
                 // as the realm's own map shows its holder (R-043)
                 const hid = botTheCapitalOfAsItsMapShows(input, j);
-                if (hid == null || botMapAsKnown(G, pi)[hid]?.owner !== j) continue;
+                if (hid == null || botMapAsKnown(input, pi)[hid]?.owner !== j) continue;
                 const d = botPathLenAny(input, P, hid, theUnarmed.theMostHopsASpySearchesForACapitalToSpyOn);
                 if (d == null) continue;
                 if (!bestK || d < bestK.d) bestK = { hid, d, name: pl.name };
@@ -1060,7 +1060,7 @@ export function runBotMovement(
             const TP = theProvinceOfTheThreat(input, homeThreat.provId);
             let bestAdj = null;
             for (let i = 0; i < 6; i++) {
-              const N = botNeighbourProv(G, TP, i);
+              const N = botNeighbourProv(input, TP, i);
               if (!N || !botPassable(input, pi, N)) continue;
               const d = botPathLen(input, pi, P, N.id, false);
               if (d != null && (!bestAdj || d < bestAdj.d)) bestAdj = { N, d };
@@ -1069,7 +1069,7 @@ export function runBotMovement(
               const path = botPathDirs(input, pi, P, bestAdj.N.id, maxHops, false) ?? [];
               const mv = path.map((d) => aMoveOrderOnThePath(d, 'March on the invader'));
               for (let i = 0; i < 6; i++) {
-                const K = botNeighbourProv(G, bestAdj.N, i);
+                const K = botNeighbourProv(input, bestAdj.N, i);
                 if (K?.id === TP.id) {
                   mv.push(botMoveOrder(i, 'Attack the invader'));
                   break;
@@ -1347,7 +1347,7 @@ export function runBotMovement(
         if (
           ds.moves.some((m) => {
             const d = BOT_HEX_DIRS.indexOf(m.target.slice(4));
-            const N = botNeighbourProv(G, P, d);
+            const N = botNeighbourProv(input, P, d);
             return N && N.terrain !== 'sea';
           }) &&
           P.terrain !== 'sea' &&
@@ -1436,7 +1436,7 @@ export function runBotMovement(
       // A beatable lair in our own adjacent land — go clear it (hoard + strength).
       const ld = botLairDir(input, P, c);
       if (ld >= 0) {
-        const LP = botNeighbourProv(G, P, ld);
+        const LP = botNeighbourProv(input, P, ld);
         const li = botBeatableLairIn(input, c, LP);
         const mv: PhaseOrder[] = [botMoveOrder(ld, 'Raid lair')];
         if (li >= 0 && LP)
@@ -1457,7 +1457,7 @@ export function runBotMovement(
           const moves: PhaseOrder[] = [];
           let cur = P;
           for (const d of path) {
-            const N = botNeighbourProv(G, cur, d ?? -1);
+            const N = botNeighbourProv(input, cur, d ?? -1);
             if (!N) break;
             moves.push(aMoveOrderOnThePath(d, 'Advance to frontier'));
             visited.add(N.id);

@@ -272,7 +272,7 @@ export function runBotEconomy(theInputs: TheInputsOfTheComputerRealmsBySeat) {
           let N: Province | null | undefined;
           if (theTargetAsWords(x).startsWith('dir:')) {
             const d = BOT_HEX_DIRS.indexOf(theTargetAsWords(x).slice(4));
-            N = botNeighbourProv(G, cur, d);
+            N = botNeighbourProv(input, cur, d);
           } else N = G.world.provinces[+x.target];
           if (!N) return;
           cur = N;
@@ -301,7 +301,7 @@ export function runBotEconomy(theInputs: TheInputsOfTheComputerRealmsBySeat) {
           let N: Province | null | undefined;
           if (theTargetAsWords(x).startsWith('dir:')) {
             const d = BOT_HEX_DIRS.indexOf(theTargetAsWords(x).slice(4));
-            N = botNeighbourProv(G, cur, d);
+            N = botNeighbourProv(input, cur, d);
           } else N = G.world.provinces[+x.target];
           if (!N) return;
           cur = N;
@@ -343,7 +343,7 @@ export function runBotEconomy(theInputs: TheInputsOfTheComputerRealmsBySeat) {
           if (x?.action === THE_HERO_ORDERS.move.key && cur) {
             let N: Province | null | undefined;
             if (theTargetAsWords(x).startsWith('dir:'))
-              N = botNeighbourProv(G, cur, BOT_HEX_DIRS.indexOf(theTargetAsWords(x).slice(4)));
+              N = botNeighbourProv(input, cur, BOT_HEX_DIRS.indexOf(theTargetAsWords(x).slice(4)));
             else N = G.world.provinces[+x.target];
             cur = N ?? cur;
           }

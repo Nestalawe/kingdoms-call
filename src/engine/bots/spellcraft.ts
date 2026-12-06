@@ -222,7 +222,7 @@ export function botCastPlan(
   const hereEnemies = charsIn(prov).filter((e) => e.player != null && enemyRel(e.player));
   const near: Province[] = [prov];
   for (let i = 0; i < 6; i++) {
-    const N = botNeighbourProv(G, prov, i);
+    const N = botNeighbourProv(input, prov, i);
     if (N && botScouted(input, pi, N.id)) near.push(N);
   }
   // a nearby rival's holding as its map shows the holder, seen now or as last seen (B-17cb); its true land stays on the
@@ -385,7 +385,7 @@ export function botCastPlan(
 // The enemy province a character's written plan attacks this turn (first Move tagged Attack / Assault /
 // Lightning strike), or null. Used to aim siege magic (idea 4).
 export function botPlannedAttackTarget(input: TheInputAComputerRealmPlansFrom, l: Character) {
-  // the saved game, for the reads still to fix: intel's (B-17cg), its own (B-17ci)
+  // the saved game, for the reads still to fix: its own (B-17ci)
   const G = input.theSavedGameForTheReadsStillToFix;
   const lo = theTurnsOrders(G)[l.id] ?? [];
   let cur = G.world.provinces[l.location];
@@ -395,7 +395,7 @@ export function botPlannedAttackTarget(input: TheInputAComputerRealmPlansFrom, l
     let N: Province | null | undefined;
     if (theTargetAsWords(o).startsWith('dir:')) {
       const d = BOT_HEX_DIRS.indexOf(theTargetAsWords(o).slice(4));
-      N = botNeighbourProv(G, cur, d);
+      N = botNeighbourProv(input, cur, d);
     } else N = G.world.provinces[+o.target];
     if (!N) return null;
     if (/^(Attack|Assault|Lightning strike)/.test(o.desc || '')) return N.id;
@@ -491,15 +491,13 @@ export function botPathAny(
   toId: number | null | undefined,
   maxD: number,
 ): number[] | null {
-  // the saved game, for the reads still to fix: intel's (B-17cg)
-  const G = input.theSavedGameForTheReadsStillToFix;
   const pi = input.seat;
   if (!from || toId == null) return null;
   if (from.id === toId) return [];
   const prev: Partial<Record<number, number | null>> = {};
   prev[from.id] = null;
   const dirOf: Partial<Record<number, number>> = {};
-  const theMap = botMapAsKnown(G, pi);
+  const theMap = botMapAsKnown(input, pi);
   let q: Province[] = [from],
     depth = 0;
   while (q.length && depth < maxD) {
@@ -508,7 +506,7 @@ export function botPathAny(
     let found = false;
     for (const cur of q) {
       for (let i = 0; i < 6; i++) {
-        const N = botNeighbourProv(G, cur, i);
+        const N = botNeighbourProv(input, cur, i);
         if (!N || prev[N.id] !== undefined) continue;
         const land = theMap[N.id]?.terrain;
         if (land === 'sea' || (N.id !== toId && land == null)) continue;
@@ -1262,7 +1260,7 @@ export function botSpyTarget(
         if (r.provId === X.id) gen += theSpyTargets.whatAnEnemyGeneralPlacedInAProvinceAddsToItsWorthForASpy;
         else
           for (let i = 0; i < 6; i++) {
-            const N = botNeighbourProv(G, X, i);
+            const N = botNeighbourProv(input, X, i);
             if (N?.id === r.provId) {
               gen += theSpyTargets.whatAnEnemyGeneralPlacedInABorderingProvinceAddsToAProvincesWorthForASpy;
               break;

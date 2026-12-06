@@ -163,7 +163,7 @@ describe("a computer realm's ledger and war helpers read the world as the last t
     const held = b.must(b.ring1[0], 'a province');
     const prize = b.must(
       [0, 1, 2, 3, 4, 5]
-        .map((d) => botNeighbourProv(G0, held, d))
+        .map((d) => botNeighbourProv(theInputAComputerRealmPlansFrom(G0, 0), held, d))
         .find((q) => q != null && b.ring2.some((r) => r.id === q.id)),
       'a province beyond it',
     );
@@ -178,7 +178,7 @@ describe("a computer realm's ledger and war helpers read the world as the last t
     b.hero({ player: 0, at: held, troops: 3 });
     // the prize's other neighbours are sea, so no way round by two steps reaches the province it held
     [0, 1, 2, 3, 4, 5].forEach((d) => {
-      const q = botNeighbourProv(G0, prize, d);
+      const q = botNeighbourProv(theInputAComputerRealmPlansFrom(G0, 0), prize, d);
       if (q && q.id !== held.id) q.terrain = 'sea';
     });
     const G = keptThen(b);

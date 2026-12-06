@@ -156,11 +156,11 @@ export function botOrderDest(
   cur: Province | null | undefined,
   o: AnOrderAsThePassReadsIt,
 ) {
-  // the saved game, for the reads still to fix: intel's (B-17cg), its own (B-17ch)
+  // the saved game, for the reads still to fix: its own (B-17ch)
   const G = input.theSavedGameForTheReadsStillToFix;
   if (!cur || !o) return null;
   if (theTargetAsWords(o).startsWith('dir:'))
-    return botNeighbourProv(G, cur, BOT_HEX_DIRS.indexOf(theTargetAsWords(o).slice(4)));
+    return botNeighbourProv(input, cur, BOT_HEX_DIRS.indexOf(theTargetAsWords(o).slice(4)));
   const n = Number(o.target);
   return Number.isFinite(n) ? G.world.provinces[n] : null;
 }
@@ -215,7 +215,7 @@ export function botPins(input: TheInputAComputerRealmPlansFrom) {
     let border = false,
       best = 0;
     for (let i = 0; i < 6; i++) {
-      const K = botNeighbourProv(G, X, i);
+      const K = botNeighbourProv(input, X, i);
       if (!K) continue;
       const itsOwn = itHolds(K);
       if (itsOwn) border = true;
@@ -256,12 +256,10 @@ export function botAdj(
   A: Province | null | undefined,
   B: Province | null | undefined,
 ) {
-  // the saved game, for the reads still to fix: intel's (B-17cg)
-  const G = input.theSavedGameForTheReadsStillToFix;
   if (!A || !B) return false;
   if (A.id === B.id) return true;
   for (let i = 0; i < 6; i++) {
-    const N = botNeighbourProv(G, A, i);
+    const N = botNeighbourProv(input, A, i);
     if (N?.id === B.id) return true;
   }
   return false;
@@ -289,7 +287,7 @@ export function botSafeStep(input: TheInputAComputerRealmPlansFrom, P: Province,
   // a neighbour's true land stays on the saved game: the view gives it as an illusion shows it (P1-23i)
   let best: { N: Province; i: number; sc: number } | null = null;
   for (let i = 0; i < 6; i++) {
-    const N = botNeighbourProv(G, P, i);
+    const N = botNeighbourProv(input, P, i);
     if (!N || N.terrain === 'sea' || theFloodOn(N)) continue;
     // its own land from its view where the turn kept the world (B-17bn); an ally's holding as its map shows it (its view,
     // else as last seen: B-17cb)
@@ -300,7 +298,7 @@ export function botSafeStep(input: TheInputAComputerRealmPlansFrom, P: Province,
     if (botEnemyHostsIn(input, N).length) continue;
     let near = 0;
     for (let j = 0; j < 6; j++) {
-      const K = botNeighbourProv(G, N, j);
+      const K = botNeighbourProv(input, N, j);
       if (K && botEnemyHostsIn(input, K).length) near++;
     }
     const sc =
@@ -435,7 +433,7 @@ export function runBotPhaseOne(theInputs: TheInputsOfTheComputerRealmsBySeat, st
         // A2 — the strongest enemy host next door
         let worst: { N: Province; f: number } | null = null;
         for (let i = 0; i < 6; i++) {
-          const N = botNeighbourProv(G, P, i);
+          const N = botNeighbourProv(input, P, i);
           if (!N) continue;
           const f = botEnemyHostsIn(input, N).reduce(
             (t, e) =>
@@ -510,7 +508,7 @@ export function runBotPhaseOne(theInputs: TheInputsOfTheComputerRealmsBySeat, st
             if (botInContact(input, x) && itHolds(X) && botEnemyHostsIn(input, X).length) return; // besieged himself
             let d = -1;
             for (let i = 0; i < 6; i++) {
-              const N = botNeighbourProv(G, X, i);
+              const N = botNeighbourProv(input, X, i);
               if (N?.id === B.id) {
                 d = i;
                 break;
@@ -552,7 +550,7 @@ export function runBotPhaseOne(theInputs: TheInputsOfTheComputerRealmsBySeat, st
         if (!danger && c.isKing) {
           let f = 0;
           for (let i = 0; i < 6; i++) {
-            const N = botNeighbourProv(G, P, i);
+            const N = botNeighbourProv(input, P, i);
             if (N)
               botEnemyHostsIn(input, N).forEach((e) => {
                 f += botForceStrength(theCompaniesOfAHostAsTheRealmSeesThem(input, pi, e)); // as its report shows it (B-17bu)
@@ -840,7 +838,7 @@ export function runBotPhaseOne(theInputs: TheInputsOfTheComputerRealmsBySeat, st
       const hostsHere = botEnemyHostsIn(input, P);
       let hostsAdj = 0;
       for (let i = 0; i < 6; i++) {
-        const N = botNeighbourProv(G, P, i);
+        const N = botNeighbourProv(input, P, i);
         if (N) hostsAdj += botEnemyHostsIn(input, N).length;
       }
       const contact = botInContact(input, c),
@@ -927,7 +925,7 @@ export function runBotPhaseOne(theInputs: TheInputsOfTheComputerRealmsBySeat, st
           if (myF < def1 * mG) return;
           let foe: { X: Province; e: Character; f: number } | null = null;
           for (let i = 0; i < 6; i++) {
-            const X = botNeighbourProv(G, t1, i);
+            const X = botNeighbourProv(input, t1, i);
             if (!X || X.id === S.id || X.terrain === 'sea' || theFloodOn(X) || pins.has(X.id)) continue;
             for (const e of botEnemyHostsIn(input, X)) {
               if (botTheHolderAsItsMapShows(input, X) !== e.player) continue; // his realm's, as its map shows (B-17cb)
@@ -953,7 +951,7 @@ export function runBotPhaseOne(theInputs: TheInputsOfTheComputerRealmsBySeat, st
           if (!hero) return;
           let A: { N: Province; i: number } | null = null;
           for (let i = 0; i < 6; i++) {
-            const N = botNeighbourProv(G, S, i);
+            const N = botNeighbourProv(input, S, i);
             if (
               !N ||
               N.terrain === 'sea' ||
@@ -1056,9 +1054,9 @@ export function runBotPhaseOne(theInputs: TheInputsOfTheComputerRealmsBySeat, st
             mG = botMarginFor(G, pi, g, T);
           let best: { N: Province; i: number; d: number; terrain: string; sc: number } | null = null;
           // each neighbour's land and holder as the realm's own map gives them (R-043)
-          const theMap = botMapAsKnown(G, pi);
+          const theMap = botMapAsKnown(input, pi);
           for (let i = 0; i < 6; i++) {
-            const N = botNeighbourProv(G, P, i);
+            const N = botNeighbourProv(input, P, i);
             const shown = N ? theMap[N.id] : undefined;
             const terrain = shown?.terrain;
             const holder = shown?.owner;

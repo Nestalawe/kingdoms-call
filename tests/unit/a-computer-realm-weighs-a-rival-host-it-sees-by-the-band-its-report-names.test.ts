@@ -392,7 +392,8 @@ describe('a computer realm weighs a rival host it sees by the band its report na
       });
       const from = b.must(G.world.provinces[ours.from], 'where the general stands');
       let toward = -1;
-      for (let i = 0; i < 6; i++) if (botNeighbourProv(G, from, i)?.id === ours.target) toward = i;
+      for (let i = 0; i < 6; i++)
+        if (botNeighbourProv(theInputAComputerRealmPlansFrom(G, 0), from, i)?.id === ours.target) toward = i;
       Object.assign(G.turnOrders, {
         [String(ours.general)]: [botMoveOrder(toward, 'Attack'), null, null, null, null],
         [String(ours.hero)]: [null, null, null, null, null],

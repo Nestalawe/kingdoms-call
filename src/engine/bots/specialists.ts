@@ -472,7 +472,7 @@ export function botTrainOrders(
   skill: string,
   why: string,
 ) {
-  // the saved game, for the reads still to fix: strategy's (B-17cg), its own (B-17ci)
+  // the saved game, for the reads still to fix: its own (B-17ci)
   const G = input.theSavedGameForTheReadsStillToFix;
   const pi = input.seat;
   const P = G.world.provinces[c.location];
@@ -549,7 +549,7 @@ export function botScholarOrders(
   c: Character,
   pre: readonly AnOrderAsThePassesReadIt[],
 ) {
-  // the saved game, for the reads still to fix: strategy's (B-17cg), its own (B-17ci)
+  // the saved game, for the reads still to fix: its own (B-17ci)
   const G = input.theSavedGameForTheReadsStillToFix;
   const pi = input.seat;
   const sg = Number(theSkillsOf(c).sage) || 0;
@@ -617,14 +617,14 @@ function whetherItsViewShowsTheProvinceAsItsOwn(input: TheInputAComputerRealmPla
 // SCOUT — the nearest known land province (ours, or unowned) still short of fully mapped; walk there
 // and Explore for the rest of the year. Wild (Creature/Monster) ground is where lairs lie: +bonus.
 export function botScoutTarget(input: TheInputAComputerRealmPlansFrom, c: Character, maxD: number) {
-  // the saved game, for the reads still to fix: intel's and strategy's (B-17cg), its own (B-17ci)
+  // the saved game, for the reads still to fix: its own (B-17ci)
   const G = input.theSavedGameForTheReadsStillToFix;
   const pi = input.seat;
   const from = G.world.provinces[c.location];
   if (!from) return null;
   let best: { readonly X: Province; readonly d: number; readonly sc: number } | null = null;
   // land or sea as the realm's own map gives it (R-043): a province flooded since the realm last saw it is still land
-  const theMap = botMapAsKnown(G, pi);
+  const theMap = botMapAsKnown(input, pi);
   for (const X of theProvincesOf(input)) {
     if (!X) continue;
     // its own land from its view where the turn kept the world (B-17bp), here and in the score below
@@ -655,7 +655,7 @@ export function botScoutOrders(
   c: Character,
   pre: readonly AnOrderAsThePassesReadIt[],
 ) {
-  // the saved game, for the reads still to fix: strategy's (B-17cg), its own (B-17ci)
+  // the saved game, for the reads still to fix: its own (B-17ci)
   const G = input.theSavedGameForTheReadsStillToFix;
   const pi = input.seat;
   const P = G.world.provinces[c.location];
@@ -1073,7 +1073,7 @@ export function botThiefOrders(
 // LAIR TRAVEL — a beatable, discovered, uncleared lair in ground that is ours, unowned or an ally's,
 // within reach of an unarmed fighter, and one he has a good enough rumour of his odds for (botBeatableLairIn).
 export function botLairTarget(input: TheInputAComputerRealmPlansFrom, c: Character, maxD: number) {
-  // the saved game, for the reads still to fix: intel's and strategy's (B-17cg), its own (B-17ci)
+  // the saved game, for the reads still to fix: intel's (B-17cg), its own (B-17ci)
   const G = input.theSavedGameForTheReadsStillToFix;
   const pi = input.seat;
   const from = G.world.provinces[c.location];
@@ -1227,10 +1227,8 @@ export function botRoleWork(
 /** The neighbour in a direction of a province a hero may not stand in (a hero off the map): for none, the
  *  TypeError botNeighbourProv's read of its row threw. */
 function theNeighbourOfAPlaceHeMayNotStand(input: TheInputAComputerRealmPlansFrom, P: Province | undefined, i: number) {
-  // the saved game, for the reads still to fix: intel's (B-17cg)
-  const G = input.theSavedGameForTheReadsStillToFix;
   if (P === undefined) throw new TypeError("Cannot read properties of undefined (reading 'row')");
-  return botNeighbourProv(G, P, i);
+  return botNeighbourProv(input, P, i);
 }
 // MAGE WORK: every cast worth making from where he stands (up to three, both schools, offence first — the plan
 // already refuses spells the situation cannot use), then practice the weaker school; with nothing to cast, walk
@@ -1240,7 +1238,7 @@ export function botMageOrders(
   c: Character,
   pre: readonly AnOrderAsThePassesReadIt[],
 ) {
-  // the saved game, for the reads still to fix: intel's and strategy's (B-17cg), its own (B-17ci)
+  // the saved game, for the reads still to fix: intel's (B-17cg), its own (B-17ci)
   const G = input.theSavedGameForTheReadsStillToFix;
   const pi = input.seat;
   const P = G.world.provinces[c.location];
@@ -1415,7 +1413,7 @@ export function botMageOrders(
         continue;
       let v = X.tax || 0;
       for (let i = 0; i < 6; i++) {
-        const N = botNeighbourProv(G, X, i);
+        const N = botNeighbourProv(input, X, i);
         if (itHolds(G, pi, N) && N.terrain !== 'sea')
           v = Math.max(
             v,
@@ -1563,7 +1561,7 @@ export function botSpecialistOrders(
 // covered (`covered`: provinces a field host stands on plus earlier defenders' zones). Sticky: the
 // current post is kept while it scores well against the best. Returns {X,d,sc} or null.
 export function botDefenderPost(input: TheInputAComputerRealmPlansFrom, c: Character, covered: ReadonlySet<number>) {
-  // the saved game, for the reads still to fix: intel's and strategy's (B-17cg), its own (B-17ci)
+  // the saved game, for the reads still to fix: intel's (B-17cg), its own (B-17ci)
   const G = input.theSavedGameForTheReadsStillToFix;
   const pi = input.seat;
   const P = G.world.provinces[c.location];
@@ -1631,7 +1629,7 @@ export function botDefenderOrders(
   post: { readonly X: Province; readonly d: number } | null | undefined,
   L: ABotRealmsLedger | null | undefined,
 ) {
-  // the saved game, for the reads still to fix: intel's and strategy's (B-17cg), its own (B-17ci)
+  // the saved game, for the reads still to fix: its own (B-17ci)
   const G = input.theSavedGameForTheReadsStillToFix;
   const pi = input.seat;
   const P = G.world.provinces[c.location];
@@ -1655,7 +1653,7 @@ export function botDefenderOrders(
         !armed,
       ) ?? [];
     for (const d of path) {
-      const N = botNeighbourProv(G, here, theWayOnThePath(d));
+      const N = botNeighbourProv(input, here, theWayOnThePath(d));
       if (!N) break;
       out.push(aMoveOrderOnThePath(d, 'Take post at ' + post.X.name));
       here = N;
@@ -1671,7 +1669,7 @@ export function botDefenderOrders(
     !botNearbyThreat(input, c)
   ) {
     for (let i = 0; i < 6; i++) {
-      const N = botNeighbourProv(G, P, i);
+      const N = botNeighbourProv(input, P, i);
       // its own land from its view (B-17bq); its own garrison, which the view agrees on, not moved in this row
       if (
         !itHolds(G, pi, N) ||
@@ -1795,10 +1793,10 @@ export function botHostsBesideATargetThatRideToItsDefence(
   const pi = input.seat;
   let force = 0,
     units = 0;
-  const owner = botMapAsKnown(G, pi)[N.id]?.owner;
+  const owner = botMapAsKnown(input, pi)[N.id]?.owner;
   if (owner == null || owner === pi) return { force, units };
   for (let j = 0; j < 6; j++) {
-    const K = botNeighbourProv(G, N, j);
+    const K = botNeighbourProv(input, N, j);
     if (!K || K.id === fromId || pins.has(K.id)) continue;
     for (const e of botVisibleCharsIn(input, pi, K)) {
       if (e.player !== owner || !theUnitsWithGapsOf(e).length) continue;
@@ -1851,9 +1849,9 @@ export function botScanTargets(
     maxThreat = 0,
     threatDir = -1;
   const _pins = botPins(input);
-  const theMap = botMapAsKnown(G, pi);
+  const theMap = botMapAsKnown(input, pi);
   for (let i = 0; i < 6; i++) {
-    const N = botNeighbourProv(G, P, i);
+    const N = botNeighbourProv(input, P, i);
     if (!N) continue;
     // the doorstep threat is what the realm can SEE next door — a hex bordering our land shows
     // terrain and ownership, never the column standing on it.
@@ -1915,7 +1913,7 @@ export function botScanTargets(
     let trap = 0;
     if (enemyTarget) {
       for (let j = 0; j < 6; j++) {
-        const K = botNeighbourProv(G, N, j);
+        const K = botNeighbourProv(input, N, j);
         if (!K || theMap[K.id]?.terrain === 'sea' || K.id === P.id || _pins.has(K.id)) continue;
         const kc = botEnemyChars(input, K);
         /* a pinned host cannot come to its neighbour's aid */ const kr = botRememberedHostAt(input, K.id);
@@ -1942,7 +1940,7 @@ export function botScanTargets(
       score -= c._botRole === 'admiral' ? 0 : theMarch.whatSeaTakesOffATargetsScoreForAHostThatIsNotAnAdmirals; // sea is the ADMIRAL's front; others claim it only when land is exhausted
       if (botIsLoadedFleet(c.armies))
         for (let j = 0; j < 6; j++) {
-          const K = botNeighbourProv(G, N, j);
+          const K = botNeighbourProv(input, N, j);
           const shore = K ? theMap[K.id] : undefined;
           if (
             shore?.terrain != null &&
@@ -1978,8 +1976,6 @@ export function botChainHops(
   visited: Set<number>,
   fights: number | null | undefined,
 ) {
-  // the saved game, for the reads still to fix: intel's and strategy's (B-17cg)
-  const G = input.theSavedGameForTheReadsStillToFix;
   const pi = input.seat;
   const moves: PhaseOrder[] = [];
   const theMarch = THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.specialistsHostsMarch;
@@ -2013,7 +2009,7 @@ export function botChainHops(
     const path = botPathDirs(input, pi, cur, ft, hopsLeft);
     if (!path?.length) break;
     for (const d of path) {
-      const N: Province | null | undefined = botNeighbourProv(G, cur, theWayOnThePath(d));
+      const N: Province | null | undefined = botNeighbourProv(input, cur, theWayOnThePath(d));
       if (!N) break;
       moves.push(aMoveOrderOnThePath(d, 'Advance to frontier'));
       visited.add(N.id);
@@ -2036,7 +2032,7 @@ export function botDistantStrike(
   T: TheWeightsAMarchReads,
   maxHops: number,
 ) {
-  // the saved game, for the reads still to fix: intel's and strategy's (B-17cg), its own (B-17ci)
+  // the saved game, for the reads still to fix: intel's (B-17cg), its own (B-17ci)
   const G = input.theSavedGameForTheReadsStillToFix;
   const pi = input.seat;
   if (maxHops <= 0) return null;
@@ -2048,7 +2044,7 @@ export function botDistantStrike(
   const strIn = (t: string) => botBattleForce(G, c, null, t, undefined) * k;
   // A target beyond the staging province is weighed by the realm's own map (R-043): its land and its holder as the
   // report last gave them, so a province that changed hands since the realm last saw it is weighed as it was then.
-  const theMap = botMapAsKnown(G, pi);
+  const theMap = botMapAsKnown(input, pi);
   const seen = new Set([P.id]);
   let q = [P],
     depth = 0,
@@ -2058,14 +2054,14 @@ export function botDistantStrike(
     depth++;
     for (const cur of q) {
       for (let i = 0; i < 6; i++) {
-        const N = botNeighbourProv(G, cur, i);
+        const N = botNeighbourProv(input, cur, i);
         if (!N || seen.has(N.id) || !botPassable(input, pi, N)) continue;
         seen.add(N.id);
         next.push(N);
         // does N border something we can take?
         let sc: number | null = null;
         for (let j = 0; j < 6; j++) {
-          const X = botNeighbourProv(G, N, j);
+          const X = botNeighbourProv(input, N, j);
           // a staging province may be an ALLY's, whose far side is two hops past our own border and
           // may never have been seen. Unmapped ground is not a target.
           if (!X || !botKnows(input, X.id)) continue;
@@ -2123,7 +2119,7 @@ export function botDistantStrike(
   const visited = new Set([P.id]);
   for (const d of path) {
     if (moves.length >= maxHops) break;
-    const N = botNeighbourProv(G, cur, theWayOnThePath(d));
+    const N = botNeighbourProv(input, cur, theWayOnThePath(d));
     if (!N) break;
     moves.push(aMoveOrderOnThePath(d, 'March on ' + String(G.world.provinces[best.id]?.name)));
     visited.add(N.id);

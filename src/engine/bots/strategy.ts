@@ -133,12 +133,12 @@ export function botIsBotPlayer(
 // Land a column may march through freely: our own, as the realm's view lists its own provinces, or an ally's (free
 // passage) as the realm's map shows it (R-043, B-17co): land it has never seen is not passable.
 export function botPassable(input: TheInputAComputerRealmPlansFrom, pi: number | null, N: Province | null | undefined) {
-  // the saved game, for the reads still to fix: intel's and its own (B-17cg)
+  // the saved game, for the reads still to fix: intel's (B-17cg)
   const G = input.theSavedGameForTheReadsStillToFix;
   if (!N) return false;
-  const k = pi == null ? N : botMapAsKnown(G, pi)[N.id];
+  const k = pi == null ? N : botMapAsKnown(input, pi)[N.id];
   if (k?.terrain == null || k.terrain === 'sea') return false;
-  const holder = pi == null ? k.owner : botTheHolderWithItsOwnLandAsItsViewListsIt(G, pi, N.id, k.owner);
+  const holder = pi == null ? k.owner : botTheHolderWithItsOwnLandAsItsViewListsIt(input, pi, N.id, k.owner);
   return holder === pi || (holder != null && botRelationRaw(G, pi, holder) === THE_STATES_TWO_REALMS_STAND_IN.allied);
 }
 export function botHomeId(input: TheInputAComputerRealmPlansFrom) {
@@ -650,7 +650,7 @@ export function botUnderAttack(input: TheInputAComputerRealmPlansFrom) {
     // its own land from its view where the turn kept the world (B-17bo)
     if (whetherTheRealmHoldsTheProvinceAsItsViewShows(G, pi, P)) return true;
     for (let i = 0; i < 6; i++) {
-      if (whetherTheRealmHoldsTheProvinceAsItsViewShows(G, pi, botNeighbourProv(G, P, i))) return true;
+      if (whetherTheRealmHoldsTheProvinceAsItsViewShows(G, pi, botNeighbourProv(input, P, i))) return true;
     }
     return false;
   });
@@ -1090,7 +1090,7 @@ export function botDefenceNeed(input: TheInputAComputerRealmPlansFrom, prov: Pro
   if (!whetherTheRealmHoldsTheProvinceAsItsViewShows(G, pi, prov)) return 0;
   let threat = 0;
   for (let i = 0; i < 6; i++) {
-    const N = botNeighbourProv(G, prov, i);
+    const N = botNeighbourProv(input, prov, i);
     if (!N) continue;
     // a massing enemy is only a known threat if the realm can SEE it. A hex merely bordering our
     // land shows terrain and ownership, never the host standing on it — so an army gathering in
@@ -1277,7 +1277,7 @@ export function botInContact(input: TheInputAComputerRealmPlansFrom, c: Characte
   if (P.owner != null && P.owner !== pi && botRelationRaw(G, pi, P.owner) === THE_STATES_TWO_REALMS_STAND_IN.atWar)
     return true;
   for (let i = 0; i < 6; i++) {
-    const N = botNeighbourProv(G, P, i);
+    const N = botNeighbourProv(input, P, i);
     if (N && botEnemyHostsIn(input, N).length) return true;
   }
   return false;
@@ -1463,10 +1463,10 @@ export function botNavalEnemyCoast(input: TheInputAComputerRealmPlansFrom, prov:
   const G = input.theSavedGameForTheReadsStillToFix;
   const pi = input.seat;
   for (let i = 0; i < 6; i++) {
-    const N = botNeighbourProv(G, prov, i);
+    const N = botNeighbourProv(input, prov, i);
     if (N?.terrain !== 'sea') continue;
     for (let j = 0; j < 6; j++) {
-      const K = botNeighbourProv(G, N, j);
+      const K = botNeighbourProv(input, N, j);
       const ko = botBelievedOwner(input, K);
       if (
         K &&
@@ -1662,15 +1662,13 @@ export function botPathDirs(
   maxHops: number,
   unarmed?: boolean,
 ) {
-  // the saved game, for the reads still to fix: intel's and its own (B-17cg)
-  const G = input.theSavedGameForTheReadsStillToFix;
   if (!from || toId == null || from.id === toId) return [];
   const prev: Partial<Record<number, number | null>> = {};
   prev[from.id] = null;
   const dirOf: Partial<Record<number, number>> = {};
   const q: Province[] = [from];
   // an unarmed hero also crosses land no one holds, as the realm's map shows it (R-043)
-  const theMap = pi == null ? null : botMapAsKnown(G, pi);
+  const theMap = pi == null ? null : botMapAsKnown(input, pi);
   const passable = (N: Province) => {
     if (botPassable(input, pi, N)) return true;
     if (!unarmed || !asItsGuardReadsIt(N)) return false;
@@ -1682,7 +1680,7 @@ export function botPathDirs(
     if (cur === undefined) break; // the loop's test has made sure of one
     let found = false;
     for (let i = 0; i < 6; i++) {
-      const N = botNeighbourProv(G, cur, i);
+      const N = botNeighbourProv(input, cur, i);
       if (!N || prev[N.id] !== undefined) continue;
       if (N.id !== toId && !passable(N)) continue;
       prev[N.id] = cur.id;
@@ -1724,15 +1722,15 @@ export function botIsEdge(input: TheInputAComputerRealmPlansFrom, prov: Province
   // the saved game, for the reads still to fix: intel's (B-17cg)
   const G = input.theSavedGameForTheReadsStillToFix;
   const pi = input.seat;
-  const theMap = botMapAsKnown(G, pi);
+  const theMap = botMapAsKnown(input, pi);
   for (let i = 0; i < 6; i++) {
-    const N = botNeighbourProv(G, prov, i);
+    const N = botNeighbourProv(input, prov, i);
     if (!N) continue;
     const onTheMap = theMap[N.id];
     if (onTheMap?.terrain == null) return true;
     if (onTheMap.terrain === 'sea') continue;
     // its own land as its view lists it, any other holder as its map shows it, as botPassable reads it (B-17co)
-    const holder = botTheHolderWithItsOwnLandAsItsViewListsIt(G, pi, N.id, onTheMap.owner);
+    const holder = botTheHolderWithItsOwnLandAsItsViewListsIt(input, pi, N.id, onTheMap.owner);
     if (holder == null || (holder !== pi && botRelationRaw(G, pi, holder) === THE_STATES_TWO_REALMS_STAND_IN.atWar))
       return true;
   }
@@ -1742,7 +1740,7 @@ export function botIsEdge(input: TheInputAComputerRealmPlansFrom, prov: Province
 // (unowned or at-war enemy land; ties → the one whose open neighbours are worth most). null if `P` is itself on the edge
 // (botIsEdge) or nothing is reachable.
 export function botFrontierTarget(input: TheInputAComputerRealmPlansFrom, P: Province) {
-  // the saved game, for the reads still to fix: intel's and its own (B-17cg)
+  // the saved game, for the reads still to fix: intel's (B-17cg)
   const G = input.theSavedGameForTheReadsStillToFix;
   const pi = input.seat;
   if (botIsEdge(input, P)) return null;
@@ -1753,8 +1751,8 @@ export function botFrontierTarget(input: TheInputAComputerRealmPlansFrom, P: Pro
   const openCount = (prov: Province) => {
     let n = 0;
     for (let j = 0; j < 6; j++) {
-      const K = botNeighbourProv(G, prov, j);
-      if (!K || botMapAsKnown(G, pi)[K.id]?.terrain === 'sea') continue;
+      const K = botNeighbourProv(input, prov, j);
+      if (!K || botMapAsKnown(input, pi)[K.id]?.terrain === 'sea') continue;
       const ko = botBelievedOwner(input, K);
       if (ko === undefined) continue;
       if (ko == null || (ko !== pi && botRelationRaw(G, pi, ko) === THE_STATES_TWO_REALMS_STAND_IN.atWar)) {
@@ -1778,7 +1776,7 @@ export function botFrontierTarget(input: TheInputAComputerRealmPlansFrom, P: Pro
     depth++;
     for (const cur of q) {
       for (let i = 0; i < 6; i++) {
-        const N = botNeighbourProv(G, cur, i);
+        const N = botNeighbourProv(input, cur, i);
         if (!N || seen.has(N.id) || !botPassable(input, pi, N)) continue;
         seen.add(N.id);
         const oc = openCount(N);
@@ -1898,14 +1896,14 @@ export function botCoastalPorts(input: TheInputAComputerRealmPlansFrom) {
 }
 // 2026-09-26 (Toby item 1/6): ONE port is enough to want an admiral (was two — most realms never got there).
 export function botSeaWorthTaking(input: TheInputAComputerRealmPlansFrom) {
-  // the saved game, for the reads still to fix: intel's and its own (B-17cg)
+  // the saved game, for the reads still to fix: its own (B-17cg)
   const G = input.theSavedGameForTheReadsStillToFix;
   const pi = input.seat;
   const ports = botCoastalPorts(input);
   if (ports.length < 1) return false;
   return ports.some((p) => {
     for (let i = 0; i < 6; i++) {
-      const N = botNeighbourProv(G, p, i);
+      const N = botNeighbourProv(input, p, i);
       if (N?.terrain !== 'sea') continue;
       if (!whetherTheRealmHoldsTheProvinceAsItsViewShows(G, pi, N)) return true; // its own water, from its view (B-17bo)
     }

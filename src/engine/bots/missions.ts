@@ -403,7 +403,7 @@ export function botInfiltrateTarget(
     if (d == null) continue;
     let depth = 0;
     for (let i = 0; i < 6; i++) {
-      const N = botNeighbourProv(G, X, i);
+      const N = botNeighbourProv(input, X, i);
       const no = botBelievedOwner(input, N);
       if (N && no != null && no !== pi && botRelationRaw(G, pi, no) === THE_STATES_TWO_REALMS_STAND_IN.atWar) depth++;
     }
@@ -480,7 +480,7 @@ export function botConsecrateOK(input: TheInputAComputerRealmPlansFrom, c: Chara
 // The richest consecratable owned province within `maxD` hops of the king through his realm's land, or the sea province
 // he stands in (a land column can't march into the sea, so a sea province is a target only where he is). {X,d} or null.
 export function botConsecrateTarget(input: TheInputAComputerRealmPlansFrom, c: Character, maxD: number) {
-  // the saved game, for the reads still to fix: strategy's (B-17cg), its own (B-17cj)
+  // the saved game, for the reads still to fix: its own (B-17cj)
   const G = input.theSavedGameForTheReadsStillToFix;
   const pi = input.seat;
   const P = G.world.provinces[c.location];
@@ -514,14 +514,14 @@ function theWanderersTheBrokerMayChooseFrom(
   input: TheInputAComputerRealmPlansFrom,
   c: Character,
 ): AWandererTheBrokerMayHire[] {
-  // the saved game, for the reads still to fix: intel's (B-17cg), its own (B-17cj)
+  // the saved game, for the reads still to fix: its own (B-17cj)
   const G = input.theSavedGameForTheReadsStillToFix;
   const pi = input.seat;
   const pl = theRealmsOf(input)[pi];
   if (!pl) return [];
   const view = input.view();
   if (view) {
-    const I = botIntel(G, pi);
+    const I = botIntel(input, pi);
     return view.provinces.flatMap((X) =>
       X.id === c.location || !(I.visited.has(X.id) || itHolds(G, pi, X))
         ? []
@@ -994,7 +994,7 @@ export function botAllyNear(input: TheInputAComputerRealmPlansFrom, X: Province 
       return false;
     if (e.location === X.id) return true;
     for (let i = 0; i < 6; i++) {
-      const N = botNeighbourProv(G, X, i);
+      const N = botNeighbourProv(input, X, i);
       if (N?.id === e.location) return true;
     }
     return false;
@@ -1056,7 +1056,7 @@ export const BOT_LAIR_GRADE = { '': 0, Weak: 0, Moderate: 1, Powerful: 2, Legend
 // rule's (rules-on-plain-values/a-heros-rating-against-a-lair-the-hunting-rumours-save-beside-the-odds-he-was-told.ts).
 // Candidate lairs for this hero: {X,li,f,grade,d,rumour}. `maxD` hops through own/allied/unowned ground.
 export function botLairCandidates(input: TheInputAComputerRealmPlansFrom, c: Character, maxD: number) {
-  // the saved game, for the reads still to fix: intel's and strategy's (B-17cg), its own (B-17cj)
+  // the saved game, for the reads still to fix: intel's (B-17cg), its own (B-17cj)
   const G = input.theSavedGameForTheReadsStillToFix;
   const pi = input.seat;
   const from = G.world.provinces[c.location];
@@ -1240,7 +1240,7 @@ export function botLairPlan(
   pre: readonly AnOrderAsThePassesReadIt[],
   L: ABotRealmsLedger | null | undefined,
 ) {
-  // the saved game, for the reads still to fix: strategy's (B-17cg), its own (B-17cj)
+  // the saved game, for the reads still to fix: its own (B-17cj)
   const G = input.theSavedGameForTheReadsStillToFix;
   const pi = input.seat;
   const sk: Character['skills'] = asItsGuardReadsIt(c.skills) ?? {};
@@ -1451,7 +1451,7 @@ export function botNearestOf(
   list: readonly Province[] | null | undefined,
   unarmed: unknown,
 ) {
-  // the saved game, for the reads still to fix: strategy's (B-17cg), its own (B-17cj)
+  // the saved game, for the reads still to fix: its own (B-17cj)
   const G = input.theSavedGameForTheReadsStillToFix;
   const pi = input.seat;
   const P = G.world.provinces[c.location];
@@ -1518,7 +1518,7 @@ export function botSeaStrike(
   const top: { best: ASeaTarget | null } = { best: null };
   // Each water and coast is read off the realm's map (R-043): its land and holder as the report last gave them; the
   // fleet neither sails through nor makes for a province the realm has never seen.
-  const theMap = botMapAsKnown(G, pi);
+  const theMap = botMapAsKnown(input, pi);
   const consider = (N: Province | null | undefined, d: number) => {
     if (!N || N.id === P.id) return;
     const onTheMap = theMap[N.id];
@@ -1613,7 +1613,7 @@ export function botSeaStrike(
     depth++;
     q.forEach((cur) => {
       for (let i = 0; i < 6; i++) {
-        const N = botNeighbourProv(G, cur, i);
+        const N = botNeighbourProv(input, cur, i);
         if (!N || prev[N.id] !== undefined) continue;
         const onTheMap = theMap[N.id];
         if (onTheMap?.terrain == null) continue; // a blank on the realm's map: not sailed through
@@ -1683,10 +1683,10 @@ export function botAirStrike(
   const strIn = (t: string) => botBattleForce(G, c, null, t, undefined) * k;
   // Each province is read off the realm's map (R-043): its land and holder as the report last gave them; the column
   // neither flies over nor makes for a province the realm has never seen.
-  const theMap = botMapAsKnown(G, pi);
+  const theMap = botMapAsKnown(input, pi);
   const touchesOurs = (N: Province) => {
     for (let j = 0; j < 6; j++) {
-      const K = botNeighbourProv(G, N, j);
+      const K = botNeighbourProv(input, N, j);
       if (K && theMap[K.id]?.owner === pi) return true;
     }
     return false;
@@ -1750,7 +1750,7 @@ export function botAirStrike(
     depth++;
     q.forEach((cur) => {
       for (let i = 0; i < 6; i++) {
-        const N = botNeighbourProv(G, cur, i);
+        const N = botNeighbourProv(input, cur, i);
         if (!N || prev[N.id] !== undefined) continue;
         prev[N.id] = cur.id;
         dirOf[N.id] = i;
@@ -1814,11 +1814,11 @@ export function botMasteryPre(
     // review II A8: seal a rival's waters
     const cand = [P];
     for (let i = 0; i < 6; i++) {
-      const N = botNeighbourProv(G, P, i);
+      const N = botNeighbourProv(input, P, i);
       if (N) cand.push(N);
     }
     // the waters and their holder as the realm's own map gives them (R-043)
-    const theMap = botMapAsKnown(G, pi);
+    const theMap = botMapAsKnown(input, pi);
     const sea = cand
       .filter((N) => {
         const shown = theMap[N.id];
@@ -1920,7 +1920,7 @@ export function botDuelStance(
   const near = P ? [P] : [];
   if (P)
     for (let i = 0; i < 6; i++) {
-      const N = botNeighbourProv(G, P, i);
+      const N = botNeighbourProv(input, P, i);
       if (N) near.push(N);
     }
   const I = botEnemyIntel(input);
@@ -2045,7 +2045,7 @@ export function botOrphanHostOrders(
   c: Character,
   pre: readonly AnOrderAsThePassesReadIt[],
 ) {
-  // the saved game, for the reads still to fix: intel's and strategy's (B-17cg), its own (B-17cj)
+  // the saved game, for the reads still to fix: intel's (B-17cg), its own (B-17cj)
   const G = input.theSavedGameForTheReadsStillToFix;
   const pi = input.seat;
   const P = G.world.provinces[c.location];
@@ -2156,7 +2156,7 @@ export function botSlayerSkillPri(S: string, sk: Character['skills']) {
   return theSlayerSchool.theRankOfEveryOtherSkillAmongTheSkillsASlayerIsTaught;
 }
 export function botOrderLocs(input: TheInputAComputerRealmPlansFrom, c: Character) {
-  // the saved game, for the reads still to fix: intel's (B-17cg), its own (B-17cj)
+  // the saved game, for the reads still to fix: its own (B-17cj)
   const G = input.theSavedGameForTheReadsStillToFix;
   const o = theTurnsOrders(input)[c.id] ?? [];
   const out: (number | null)[] = [];
@@ -2166,7 +2166,7 @@ export function botOrderLocs(input: TheInputAComputerRealmPlansFrom, c: Characte
     const x = o[p];
     if (x?.action === THE_HERO_ORDERS.move.key && cur) {
       const N: Province | null | undefined = theTargetAsWords(x).startsWith('dir:')
-        ? botNeighbourProv(G, cur, BOT_HEX_DIRS.indexOf(theTargetAsWords(x).slice(4)))
+        ? botNeighbourProv(input, cur, BOT_HEX_DIRS.indexOf(theTargetAsWords(x).slice(4)))
         : G.world.provinces[+x.target];
       cur = N ?? cur;
     }
@@ -2181,7 +2181,7 @@ export function botTeachFree(input: TheInputAComputerRealmPlansFrom, m: Characte
   return k.action === THE_HERO_ORDERS.defend.key && p > 0 && !botNearbyThreat(input, m);
 }
 export function botRunSlayerSchool(input: TheInputAComputerRealmPlansFrom, roles: ABotRealmsRoles) {
-  // the saved game, for the reads still to fix: intel's and strategy's (B-17cg), its own (B-17cj)
+  // the saved game, for the reads still to fix: intel's (B-17cg), its own (B-17cj)
   const G = input.theSavedGameForTheReadsStillToFix;
   const pi = input.seat;
   const res = botTurnCache(G).teach ?? {}; // mentorId → {phase: skill}
@@ -2277,7 +2277,7 @@ export function botRunSlayerSchool(input: TheInputAComputerRealmPlansFrom, roles
         if (!(free[p0] || helper[p0])) continue;
         const PX = G.world.provinces[X];
         // its land and holder as the realm's own map gives them (R-043)
-        const shownPX = botMapAsKnown(G, pi)[X];
+        const shownPX = botMapAsKnown(input, pi)[X];
         if (!PX || shownPX?.terrain == null || shownPX.terrain === 'sea') continue;
         // our own ground; or ground the KING's march takes this year — the slayer follows him there and arrives
         // a phase after the king, never into the fight (an enemy province is never on an unarmed path anyway)
@@ -2344,13 +2344,13 @@ export function botRunSlayerSchool(input: TheInputAComputerRealmPlansFrom, roles
         const x = ko[THE_ORDERS_A_HERO_GIVES_IN_A_SEASON - 1];
         if (x?.action === THE_HERO_ORDERS.move.key && kEnd) {
           const N: Province | null | undefined = theTargetAsWords(x).startsWith('dir:')
-            ? botNeighbourProv(G, kEnd, BOT_HEX_DIRS.indexOf(theTargetAsWords(x).slice(4)))
+            ? botNeighbourProv(input, kEnd, BOT_HEX_DIRS.indexOf(theTargetAsWords(x).slice(4)))
             : G.world.provinces[+x.target];
           if (N) kEnd = N;
         }
       }
       // where the king will stand: its land and holder as the realm's own map gives them (R-043)
-      const shownKEnd = kEnd ? botMapAsKnown(G, pi)[kEnd.id] : undefined;
+      const shownKEnd = kEnd ? botMapAsKnown(input, pi)[kEnd.id] : undefined;
       if (!kEnd || shownKEnd?.terrain == null || shownKEnd.terrain === 'sea' || kEnd.id === sl.location) return;
       if (!(shownKEnd.owner === pi || shownKEnd.owner == null)) return;
       const path = botPathDirs(

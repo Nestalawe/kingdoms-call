@@ -1427,13 +1427,13 @@ describe('The intel and the setup on what no matrix game hands them', () => {
   });
   test('a step to a neighbour in a seventh direction, and a gap among the units an estimate counts, throw as the reads did', () => {
     const G = { world: { cols: 4, rows: 4, provinces: [] } };
-    expect(thrown(() => fn('botNeighbourProv')(G, { row: 1, col: 1 }, 6))).toBe('TypeError');
+    expect(thrown(() => fn('botNeighbourProv')(theInputOf(G, 0), { row: 1, col: 1 }, 6))).toBe('TypeError');
     expect(thrown(() => fn('botForceStrength')([{ type: 'Free Lances', quality: 'Average' }, null]))).toBe('TypeError');
     expect(fn('botForceStrength')(null)).toBe(0);
   });
   test('on a world that lacks its lists: the intel knows nothing, the guesses and estimates count none', () => {
     const G = { turn: 3, world: { cols: 2, rows: 1 } };
-    const intel = fn('botIntel')(G, 0) as Record<string, unknown>;
+    const intel = fn('botIntel')(theInputOf(G, 0), 0) as Record<string, unknown>;
     expect(
       ['owned', 'occupied', 'spied', 'sight', 'border', 'remembered', 'visited', 'known'].map(
         (k) => (intel[k] as Set<number>).size,
@@ -2643,7 +2643,8 @@ describe('The Spring orders pass on what no matrix game hands it (P1-10b42)', ()
   const hold = (desc = 'Hold'): Raw => ({ action: 'defend', target: '', extra: '', desc });
   /** The way from `a` to its neighbour `b`, as a march names it. */
   const way = (b: Board, from: Board['X'], to: Board['X']) =>
-    DIRS[[0, 1, 2, 3, 4, 5].findIndex((i) => (step(b.G, from, i) as Board['X'] | null)?.id === to.id)] ?? '';
+    DIRS[[0, 1, 2, 3, 4, 5].findIndex((i) => (step(theInputOf(b.G, 0), from, i) as Board['X'] | null)?.id === to.id)] ??
+    '';
   /** A plan's orders in words, the heroes' numbers left out (they depend on the order the cases run in). */
   const words = (b: Board, id: number) =>
     must((b.G.turnOrders as unknown as Record<number, (Raw | null)[] | undefined>)[id], 'a plan').map((o) =>
@@ -2686,7 +2687,7 @@ describe('The Spring orders pass on what no matrix game hands it (P1-10b42)', ()
     named([
       [t1, 'Wide Waters'],
       [A, 'Teeth Reef'],
-      [must(step(b.G, S, 0) as Board['X'] | null, 'the ground north-west'), 'Leviathan Abyss'],
+      [must(step(theInputOf(b.G, 0), S, 0) as Board['X'] | null, 'the ground north-west'), 'Leviathan Abyss'],
     ]);
     b.own(t1, 0);
     b.own(Xf, 0);

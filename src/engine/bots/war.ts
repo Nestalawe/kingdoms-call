@@ -333,7 +333,7 @@ export function botWarPrize(input: TheInputAComputerRealmPlansFrom, j: number) {
     T.heroAttackMargin || theBarAndPrize.theMarginUsedWhenARealmsAttackMarginIsNotSet,
   );
   // each province's land and holder as the realm's own map gives them (R-043)
-  const theMap = botMapAsKnown(G, pi);
+  const theMap = botMapAsKnown(input, pi);
   return theProvincesOf(input).some((X) => {
     if (!X || !botKnows(input, X.id) || botBelievedOwner(input, X) !== j) return false;
     const theLand = theMap[X.id]?.terrain;
@@ -341,7 +341,7 @@ export function botWarPrize(input: TheInputAComputerRealmPlansFrom, j: number) {
     // on our border — or, with a long enough prize reach, one province beyond it
     let border = false;
     for (let i = 0; i < 6 && !border; i++) {
-      const N = botNeighbourProv(G, X, i);
+      const N = botNeighbourProv(input, X, i);
       if (!N) continue;
       const itsLand = theMap[N.id]?.terrain;
       if (itsLand == null || itsLand === 'sea') continue;
@@ -351,7 +351,7 @@ export function botWarPrize(input: TheInputAComputerRealmPlansFrom, j: number) {
       }
       if (BOT_WAR.prizeHops >= theBarAndPrize.theLeastPrizeHopsFromWhichAProvinceTwoAwayFromTheBorderCounts)
         for (let k = 0; k < 6; k++) {
-          const M = botNeighbourProv(G, N, k);
+          const M = botNeighbourProv(input, N, k);
           if (itHolds(G, pi, M) && theMap[M.id]?.terrain !== 'sea') {
             border = true;
             break;
@@ -372,7 +372,7 @@ export function botStillExpanding(input: TheInputAComputerRealmPlansFrom) {
   return theProvincesOf(input).some((P) => {
     if (!itHolds(G, pi, P) || P.terrain === 'sea') return false;
     for (let i = 0; i < 6; i++) {
-      const N = botNeighbourProv(G, P, i);
+      const N = botNeighbourProv(input, P, i);
       if (!N || N.terrain === 'sea' || !botKnows(input, N.id)) continue;
       if (botBelievedOwner(input, N) === null) return true;
     }
@@ -552,7 +552,7 @@ export function botPlanAssaults(
       let maxAdj = 0;
       // the host next door counts only if the realm can see it standing there.
       for (let i = 0; i < 6; i++) {
-        const N = botNeighbourProv(G, P, i);
+        const N = botNeighbourProv(input, P, i);
         if (!N) continue;
         let s = 0;
         botVisibleCharsIn(input, pi, N).forEach((e) => {
@@ -569,7 +569,7 @@ export function botPlanAssaults(
     }
     // needed to reinforce a threatened valuable neighbour?
     for (let i = 0; i < 6; i++) {
-      const N = botNeighbourProv(G, P, i);
+      const N = botNeighbourProv(input, P, i);
       if (itHolds(G, pi, N) && botIsValuable(input, N) && botDefenceNeed(input, N) > 0) return true;
     }
     return false;
@@ -582,7 +582,7 @@ export function botPlanAssaults(
     if (!P) return;
     if (isPinnedOrNeeded(c, P)) return; // defence first
     for (let i = 0; i < 6; i++) {
-      const N = botNeighbourProv(G, P, i);
+      const N = botNeighbourProv(input, P, i);
       if (!N || N.terrain === 'sea') continue;
       // the neighbour's holder as the realm's map shows it: seen now, else as last seen (B-17cb, R-043)
       const holder = botTheHolderAsItsMapShows(input, N);
@@ -645,14 +645,14 @@ export function botIsLoadedFleet(armies: TheUnitsAsTheNavalChecksReadThem) {
 // seek out a beatable, uncleared lair in our OWN adjacent land (safe to enter) so heroes actively
 // go clear hoards rather than only searching lairs they happen to stand on.
 export function botLairDir(input: TheInputAComputerRealmPlansFrom, P: Province, c: Character) {
-  // the saved game, for the reads still to fix: intel's (B-17cg), its own (B-17ch)
+  // the saved game, for the reads still to fix: its own (B-17ch)
   const G = input.theSavedGameForTheReadsStillToFix;
   const pi = input.seat;
   // botKnownFeatures — an UNDISCOVERED lair is not on this realm's map. A player must Explore or
   // Search to find one; bots were reading every hoard in their territory the moment the world was
   // generated.
   for (let i = 0; i < 6; i++) {
-    const N = botNeighbourProv(G, P, i);
+    const N = botNeighbourProv(input, P, i);
     if (!N || N.terrain === 'sea' || !itHolds(G, pi, N)) continue; // its own land, from its view (B-17bo)
     if (
       botKnownFeatures(input, N).some(
