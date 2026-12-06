@@ -297,8 +297,8 @@ export function runBotMovement(
   theInputs: TheInputsOfTheComputerRealmsBySeat,
   hooksHanded: TheMarchsHooks | null | undefined,
 ) {
-  // the saved game, for the reads still to fix: this pass's own and its file's helpers' and the shared rules' and
-  // records' (B-17ch), strategy's and intel's (B-17cg)
+  // the saved game, for the reads still to fix: this pass's own and the concession rule's (B-17ch), the turn's cache's
+  // and a rival's discoveries' in intel (B-17cg)
   const G = theInputs.values().next().value?.theSavedGameForTheReadsStillToFix;
   const hooks = hooksHanded ?? {};
   if (!G || !theInputs.size || !asItsGuardReadsIt(G.world)) return;

@@ -1028,8 +1028,8 @@ export function botBeatableLairIn(
   return bestIdx;
 }
 export function runBotActions(theInputs: TheInputsOfTheComputerRealmsBySeat) {
-  // the saved game, for the reads still to fix: this pass's own and its file's helpers' and the shared rules' and
-  // records' (B-17ci)
+  // the saved game, for the reads still to fix: this pass's own and the concession rule's (B-17ci), the bots' record's
+  // (B-17ck)
   const theFirstInput = theInputs.values().next().value;
   const G = theFirstInput?.theSavedGameForTheReadsStillToFix;
   const botIdxSet = new Set(theInputs.keys());

@@ -378,8 +378,7 @@ export function botGarrisonLevy(
   });
 }
 export function runBotPhaseOne(theInputs: TheInputsOfTheComputerRealmsBySeat, stage: string) {
-  // the saved game, for the reads still to fix: this pass's own and its file's helpers' and the shared rules' and
-  // records' (B-17ch), intel's (B-17cg)
+  // the saved game, for the reads still to fix: this pass's own and the concession rule's (B-17ch)
   const G = theInputs.values().next().value?.theSavedGameForTheReadsStillToFix;
   const MUSTER = stage === 'muster';
   if (!G || !theInputs.size || !asItsGuardReadsIt(G.world)) return;
