@@ -1148,11 +1148,9 @@ export function botKnownSkills(
   pi: number,
   e: AHeroWhoseSkillsAreKnown | null | undefined,
 ): Readonly<Partial<Record<string, number>>> | null {
-  // the saved game, for the reads still to fix: its own (B-17cg)
-  const G = input.theSavedGameForTheReadsStillToFix;
   const view = theViewOfARealmForTheInput(input, pi);
   if (view && e && e.player == null) return theSkillsTheViewShowsOfAHeroOfNoRealm(input, view, pi, e);
-  return theSkillsARealmHasEarnedOfAHero(view ? view.me : theRealmsOf(input)[pi], G.turn, pi, e);
+  return theSkillsARealmHasEarnedOfAHero(view ? view.me : theRealmsOf(input)[pi], input.turn, pi, e);
 }
 /** A sheet of skills as a view holds one it types loosely: each skill's level, where every level is a number. */
 function aSheetOfSkills(x: unknown): Readonly<Partial<Record<string, number>>> | null {
@@ -1192,15 +1190,13 @@ function theSpyRecordTheBotsReadOfAHeroNotTheirOwn(
   pi: number,
   e: AHeroWhoseSkillsAreKnown | null | undefined,
 ) {
-  // the saved game, for the reads still to fix: its own (B-17cg)
-  const G = input.theSavedGameForTheReadsStillToFix;
   if (!e || e.player === pi) return null;
   const view = theViewOfARealmForTheInput(input, pi);
   const itsRecord = view ? view.me : theRealmsOf(input)[pi];
   const r = itsRecord?._spiedHeroSkills?.[String(e.id)];
   if (
     !r ||
-    (Number(asItsGuardReadsIt(G.turn)) || 0) - (Number(asItsGuardReadsIt(r.turn)) || 0) >
+    (Number(asItsGuardReadsIt(input.turn)) || 0) - (Number(asItsGuardReadsIt(r.turn)) || 0) >
       THE_MOST_TURNS_AGO_A_REALMS_SPIES_LEARNED_A_RIVAL_HEROS_SKILLS_FOR_THEM_TO_STAY_KNOWN
   )
     return null;
