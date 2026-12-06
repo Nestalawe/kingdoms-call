@@ -27,6 +27,7 @@ import {
   botRelationRaw,
   botTheRelationsAsTheRealmKnowsThem,
   botSeesChar,
+  botTargetDefence,
   botVisibleCharsIn,
   theBotsKeepTheRelationsAsTheTurnBegan,
   theCreedOfARealmAsTheComputerRealmKnowsIt,
@@ -700,5 +701,29 @@ describe("the bots' hero checks read the world as the last turn ended", () => {
       theLedger,
     );
     expect(order?.target, 'the famed wanderer the list shows').toBe(`hire:${String(famed.id)}`);
+  });
+  test("an assault weighs a rival province's holder and garrison as its view shows them (R-043)", () => {
+    const { b, me } = stage();
+    me['_encountered'] = [1];
+    const target = b.must(b.ring1[0], 'a province beside the middle');
+    b.own(target, 1);
+    b.hero({ player: 0, at: target });
+    const G = b.state();
+    upgradeGameState(G);
+    keepTheWorldTheComputerRealmsPlanFrom(G, playerView);
+    const theTarget = b.must(G.world.provinces[target.id], 'the target');
+    const asTheTurnBegan = botTargetDefence(theInputAComputerRealmPlansFrom(G, 0), theTarget);
+    // since the last turn ended, realm 1 has raised a garrison there, which its view doesn't list yet
+    theTarget.garrisonArmies = [{ type: 'Militia', quality: 'Regular', race: 'Human', unitName: 'Militia #1' }];
+    expect(botTargetDefence(theInputAComputerRealmPlansFrom(G, 0), theTarget), 'a garrison raised since').toBe(
+      asTheTurnBegan,
+    );
+    // and one its holder has since left to beasts who guard it: still realm 1's in its view
+    theTarget.garrisonArmies = [];
+    Reflect.set(theTarget, 'owner', null);
+    theTarget.neutralDefenders = [{ type: 'Militia', quality: 'Regular', race: 'Human', unitName: 'Militia #2' }];
+    expect(botTargetDefence(theInputAComputerRealmPlansFrom(G, 0), theTarget), 'a holder changed since').toBe(
+      asTheTurnBegan,
+    );
   });
 });

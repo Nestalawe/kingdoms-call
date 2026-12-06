@@ -1642,8 +1642,15 @@ export function botTargetDefence(input: TheInputAComputerRealmPlansFrom, N: Prov
   if (!botSees(input, pi, N.id)) return botGuessDefence(input, pi, N);
   const seen = botVisibleCharsIn(input, pi, N);
   const guard = seen.find((x) => x.player === null && (asItsGuardReadsIt(x.armies) ?? []).length);
+  // its holder as its map shows it, and its garrison as its view lists the companies, as the last turn ended (R-043);
+  // as they stand where no turn kept the world
+  const view = input.view();
+  const holder = view ? (botBelievedOwner(input, N) ?? null) : N.owner;
+  const garrison = view
+    ? (theProvinceInTheRealmsView(input, pi, N.id)?.garrison ?? []).flatMap(aCompanyAsTheEstimatesWeighIt)
+    : (asItsGuardReadsIt(N.garrisonArmies) ?? []);
   let s = 0;
-  if (N.owner == null) {
+  if (holder == null) {
     s = guard
       ? botBattleForce(input, guard, theCompaniesOfAHostAsTheRealmSeesThem(input, pi, guard), N.terrain, {
           defending: true,
@@ -1652,18 +1659,18 @@ export function botTargetDefence(input: TheInputAComputerRealmPlansFrom, N: Prov
       : botBattleForce(input, null, asItsGuardReadsIt(N.neutralDefenders) ?? [], N.terrain, { defending: true });
   } else {
     seen.forEach((x) => {
-      if (x.player === N.owner)
+      if (x.player === holder)
         s += botBattleForce(input, x, theCompaniesOfAHostAsTheRealmSeesThem(input, pi, x), N.terrain, {
           defending: true,
           viewerPi: pi,
-          theOwnerOfTheProvinceItDefends: N.owner,
+          theOwnerOfTheProvinceItDefends: holder,
         });
     });
     // the holder's race as the report shows it: none (B-17ce), so its companies' race weighs nothing either
-    s += botBattleForce(input, null, asItsGuardReadsIt(N.garrisonArmies) ?? [], N.terrain, {
+    s += botBattleForce(input, null, garrison, N.terrain, {
       defending: true,
-      ownerPi: N.owner,
-      theOwnerOfTheProvinceItDefends: N.owner,
+      ownerPi: holder,
+      theOwnerOfTheProvinceItDefends: holder,
       viewerPi: pi,
     });
   }
