@@ -67,7 +67,7 @@ import { createTurnContext, type ElvenEscape } from '../../src/engine/turn/conte
 import { homeProvinceIdFor } from '../../src/engine/grand-design.ts';
 import { combatVsNPC } from '../../src/engine/battle/battles-against-province-defenders.ts';
 import { recordBattleGraves } from '../../src/engine/graves.ts';
-import type { Army } from '../../src/schemas/saved-game-state.ts';
+import type { Army, GameState } from '../../src/schemas/saved-game-state.ts';
 import { pcHitChance } from '../../src/engine/personal-combat/to-hit-wounds-stuns-and-courage.ts';
 import { pcArrowHitChance } from '../../src/engine/personal-combat/melee-flight-and-archery.ts';
 import {
@@ -167,6 +167,7 @@ import type { AFighterInAPersonalCombat } from '../../src/engine/personal-combat
 import type { NarrativeLine } from '../../src/engine/turn/events-and-their-audiences.ts';
 import { theWordsOf } from '../../src/views/prose/the-words-of-each-line.ts';
 import { addTheFieldsResolveTurnAdds } from '../lib/the-fields-resolve-turn-adds-to-the-turns-context.ts';
+import { theInputAComputerRealmPlansFrom } from '../../src/engine/bots/the-input-a-computer-realm-plans-from-its-view-its-realm-its-heroes-and-its-door.ts';
 
 // The GM's log echoes each line on the console: quiet while the battles write lines.
 const consoleLog = console.log;
@@ -1656,12 +1657,12 @@ describe("the bots' strength estimates, with Dragon Taming and Flanking Tactics 
 
   test('an Elder Dragon follows a Druid-0 commander whose realm tames it at full strength, and at a shortfall of 5 without', () => {
     const estimates = (G: object, c: object): unknown[] => [
-      botEffForce(G, c, aDragon, null),
-      botBattleForce(G, c, aDragon, 'plains', {}),
-      botDruidShortfall(G, c, aDragon),
+      botEffForce(theInputAComputerRealmPlansFrom(G as unknown as GameState, 0), c, aDragon, null),
+      botBattleForce(theInputAComputerRealmPlansFrom(G as unknown as GameState, 0), c, aDragon, 'plains', {}),
+      botDruidShortfall(theInputAComputerRealmPlansFrom(G as unknown as GameState, 0), c, aDragon),
       botRecruitableTypes(
         aProvince as Parameters<typeof botRecruitableTypes>[0],
-        G as Parameters<typeof botRecruitableTypes>[1],
+        theInputAComputerRealmPlansFrom(G as unknown as GameState, 0),
         c as Parameters<typeof botRecruitableTypes>[2],
       ),
     ];
@@ -1689,11 +1690,35 @@ describe("the bots' strength estimates, with Dragon Taming and Flanking Tactics 
     const flanking = aRealmHolding(['sd09']);
     const plain = aRealmHolding([]);
     // each company 8, its kin rounded as the battle rounds it: 10, then 12
-    expect(botBattleForce(flanking.G, flanking.theCommander, aHost, 'plains', {})).toBeCloseTo(90.75, 9);
-    expect(botBattleForce(plain.G, plain.theCommander, aHost, 'plains', {})).toBeCloseTo(90, 9);
+    expect(
+      botBattleForce(
+        theInputAComputerRealmPlansFrom(flanking.G as unknown as GameState, 0),
+        flanking.theCommander,
+        aHost,
+        'plains',
+        {},
+      ),
+    ).toBeCloseTo(90.75, 9);
+    expect(
+      botBattleForce(
+        theInputAComputerRealmPlansFrom(plain.G as unknown as GameState, 0),
+        plain.theCommander,
+        aHost,
+        'plains',
+        {},
+      ),
+    ).toBeCloseTo(90, 9);
     // a commander of no realm: no flank, and no kinship with a king's folk (his own kin only: 10)
     for (const G of [flanking.G, plain.G])
-      expect(botBattleForce(G, { ...flanking.theCommander, player: null }, aHost, 'plains', {})).toBeCloseTo(75, 9);
+      expect(
+        botBattleForce(
+          theInputAComputerRealmPlansFrom(G as unknown as GameState, 0),
+          { ...flanking.theCommander, player: null },
+          aHost,
+          'plains',
+          {},
+        ),
+      ).toBeCloseTo(75, 9);
   });
 
   test("a bot weighs a rival's host without the rival's realm's Dragon Taming and Flanking Tactics, and never with its own; the rival weighs his own with them (B-17i1, R-043)", () => {
@@ -1709,7 +1734,13 @@ describe("the bots' strength estimates, with Dragon Taming and Flanking Tactics 
     });
     const theRivalsCommander = { id: 'rival', player: 1, race: 'Human', skills: {}, armies: [] };
     const asSeenBy = (viewerPi: number, G: object, armies: Parameters<typeof botBattleForce>[2]): number =>
-      botBattleForce(G, theRivalsCommander, armies, 'plains', { viewerPi });
+      botBattleForce(
+        theInputAComputerRealmPlansFrom(G as unknown as GameState, 0),
+        theRivalsCommander,
+        armies,
+        'plains',
+        { viewerPi },
+      );
     for (const [id, armies] of [
       ['sd40', aDragon],
       ['sd09', aHost],

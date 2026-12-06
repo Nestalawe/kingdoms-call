@@ -12,11 +12,9 @@ import {
   botForceStrength,
   botMarginFor,
   botNeighbourProv,
-  botRelationRaw,
   botSees,
   botTargetDefence,
   botTuning,
-  botTurnCache,
   botVisibleCharsIn,
   botMapAsKnown,
   theCompaniesOfAHostAsTheRealmSeesThem,
@@ -26,7 +24,6 @@ import {
 import { botConceded } from '../rules-on-plain-values/whether-a-realm-has-conceded.ts';
 import {
   BOT_P1,
-  botAtWar,
   botEnemyChars,
   botEnemyHostsIn,
   botFieldRecruitTokens,
@@ -53,13 +50,43 @@ import type {
   TheInputAComputerRealmPlansFrom,
   TheInputsOfTheComputerRealmsBySeat,
 } from './the-input-a-computer-realm-plans-from-its-view-its-realm-its-heroes-and-its-door.ts';
-import { aPaddingOrder } from './the-bots-record-of-their-choices-per-realm-per-turn-kept-outside-the-save.ts';
-import { whetherTheRealmHoldsTheProvinceAsItsViewShows } from './the-world-a-computer-realm-plans-from-kept-as-the-last-turn-ended.ts';
 import {
   THE_WEIGHTS_OF_THE_SEAT_IN_PLAY,
   eachComputerRealmPlansFromItsInputInItsSeat,
 } from './the-weights-each-bot-realms-seat-plays-read-live-the-newest-when-no-seat-is-set.ts';
 import { THE_ORDERS_A_HERO_GIVES_IN_A_SEASON } from '../rules-on-plain-values/the-orders-a-hero-gives-in-a-season-and-the-hit-points-he-has-when-his-maximum-is-not-written.ts';
+import {
+  botRelationRawForTheInput,
+  botTurnCacheForTheInput,
+  whetherTheRealmHoldsTheProvinceAsItsViewShowsForTheInput,
+} from './intel.ts';
+import { botAtWarForTheInput } from './strategy.ts';
+import { theMapsColumnsAndRows } from './intel.ts';
+import { aPaddingOrderForTheInput } from './the-bots-record-of-their-choices-per-realm-per-turn-kept-outside-the-save.ts';
+/** The world's characters as they stand, where the code reads the list unguarded. */
+function theWorldsCharactersAsTheyStand(input: TheInputAComputerRealmPlansFrom) {
+  // the saved game, for the reads still to fix: its own (B-17ch)
+  const G = input.theSavedGameForTheReadsStillToFix;
+  return G.characters;
+}
+/** The world's provinces as they stand, where the code reads the list unguarded. */
+function theWorldsProvincesAsTheyStand(input: TheInputAComputerRealmPlansFrom) {
+  // the saved game, for the reads still to fix: its own (B-17ch)
+  const G = input.theSavedGameForTheReadsStillToFix;
+  return G.world.provinces;
+}
+/** The world's characters, read as the code guards them (a world a test stages may lack the list). */
+function theCharactersOf(input: TheInputAComputerRealmPlansFrom) {
+  // the saved game, for the reads still to fix: its own (B-17ch)
+  const G = input.theSavedGameForTheReadsStillToFix;
+  return asItsGuardReadsIt(G.characters) ?? [];
+}
+/** The world's provinces, read as the code guards them (a world a test stages may lack the list). */
+function theProvincesOf(input: TheInputAComputerRealmPlansFrom) {
+  // the saved game, for the reads still to fix: its own (B-17ch)
+  const G = input.theSavedGameForTheReadsStillToFix;
+  return asItsGuardReadsIt(G.world.provinces) ?? [];
+}
 
 const theOrdersAndReach = THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.springPassOrdersAndReach;
 const theUrgencies = THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.springPassUrgency;
@@ -156,13 +183,11 @@ export function botOrderDest(
   cur: Province | null | undefined,
   o: AnOrderAsThePassReadsIt,
 ) {
-  // the saved game, for the reads still to fix: intel's (B-17cg), its own (B-17ch)
-  const G = input.theSavedGameForTheReadsStillToFix;
   if (!cur || !o) return null;
   if (theTargetAsWords(o).startsWith('dir:'))
-    return botNeighbourProv(G, cur, BOT_HEX_DIRS.indexOf(theTargetAsWords(o).slice(4)));
+    return botNeighbourProv(input, cur, BOT_HEX_DIRS.indexOf(theTargetAsWords(o).slice(4)));
   const n = Number(o.target);
-  return Number.isFinite(n) ? G.world.provinces[n] : null;
+  return Number.isFinite(n) ? theWorldsProvincesAsTheyStand(input)[n] : null;
 }
 export function botIsFiller(o: AnOrderAsThePassReadsIt) {
   return (
@@ -185,27 +210,23 @@ export function botIsFiller(o: AnOrderAsThePassReadsIt) {
 export const BOT_PIN_EDGE = (): number =>
   THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.springPass.theTimesAnEnemyHostsStrengthAtWhichItIsBeatableWhereItStands;
 export function botPins(input: TheInputAComputerRealmPlansFrom) {
-  // the saved game, for the reads still to fix: intel's and strategy's (B-17cg), its own (B-17ch)
-  const G = input.theSavedGameForTheReadsStillToFix;
   const pi = input.seat;
-  const cache = botTurnCache(G);
+  const cache = botTurnCacheForTheInput(input);
   cache.pins ??= {};
   const held = cache.pins[pi];
   if (held) return held;
   const pins = new Map<number, number>();
   cache.pins[pi] = pins;
-  if (!botAtWar(G, pi)) return pins;
-  const mine = (asItsGuardReadsIt(G.characters) ?? []).filter(
-    (c) => asItsGuardReadsIt(c) && c.alive && c.player === pi && !c._isHeir,
-  );
+  if (!botAtWarForTheInput(input, pi)) return pins;
+  const mine = theCharactersOf(input).filter((c) => asItsGuardReadsIt(c) && c.alive && c.player === pi && !c._isHeir);
   const casters = mine.filter((c) => (Number(asItsGuardReadsIt(c.skills)?.elemental) || 0) >= 1);
   if (!casters.length) return pins;
   const hosts = mine.filter((c) => theUnitsOf(c).length);
   const cands: { X: Province; s: number }[] = [];
   // its own land from its view where the turn kept the world (B-17bn); a seen host as its report shows it (B-17bu); a
   // province's true land stays on the saved game, which the view gives as an illusion shows it (P1-23i)
-  const itHolds = (P: Province): boolean => whetherTheRealmHoldsTheProvinceAsItsViewShows(G, pi, P);
-  (asItsGuardReadsIt(G.world.provinces) ?? []).forEach((X) => {
+  const itHolds = (P: Province): boolean => whetherTheRealmHoldsTheProvinceAsItsViewShowsForTheInput(input, pi, P);
+  theProvincesOf(input).forEach((X) => {
     if (!asItsGuardReadsIt(X) || X.terrain === 'sea' || theFloodOn(X) || itHolds(X) || !botSees(input, pi, X.id))
       return;
     const foes = botEnemyHostsIn(input, X);
@@ -215,7 +236,7 @@ export function botPins(input: TheInputAComputerRealmPlansFrom) {
     let border = false,
       best = 0;
     for (let i = 0; i < 6; i++) {
-      const K = botNeighbourProv(G, X, i);
+      const K = botNeighbourProv(input, X, i);
       if (!K) continue;
       const itsOwn = itHolds(K);
       if (itsOwn) border = true;
@@ -226,8 +247,12 @@ export function botPins(input: TheInputAComputerRealmPlansFrom) {
       if (f > best) best = f;
     }
     const near = hosts.some((h) => {
-      const H = G.world.provinces[h.location];
-      return H && hexDistP(H, X, G.world.cols) <= theOrdersAndReach.theHopsWithinWhichAHostCountsAsNearAProvince;
+      const H = theWorldsProvincesAsTheyStand(input)[h.location];
+      return (
+        H &&
+        hexDistP(H, X, theMapsColumnsAndRows(input).cols) <=
+          theOrdersAndReach.theHopsWithinWhichAHostCountsAsNearAProvince
+      );
     });
     if (!border && !near) return;
     if (best >= s * BOT_PIN_EDGE()) return; // beatable where it stands — let it come, or go and break it
@@ -238,7 +263,7 @@ export function botPins(input: TheInputAComputerRealmPlansFrom) {
   cands.forEach(({ X }) => {
     const cs = casters
       .filter((c) => {
-        const P = G.world.provinces[c.location];
+        const P = theWorldsProvincesAsTheyStand(input)[c.location];
         return P && P.id !== X.id && botAdj(input, P, X) && (used.get(c.id) ?? 0) < botCastLimit(input, c, 'elemental');
       })
       .sort((a, b) => (theUnitsOf(a).length ? 1 : 0) - (theUnitsOf(b).length ? 1 : 0))[0]; // an unarmed mage before a general
@@ -256,12 +281,10 @@ export function botAdj(
   A: Province | null | undefined,
   B: Province | null | undefined,
 ) {
-  // the saved game, for the reads still to fix: intel's (B-17cg)
-  const G = input.theSavedGameForTheReadsStillToFix;
   if (!A || !B) return false;
   if (A.id === B.id) return true;
   for (let i = 0; i < 6; i++) {
-    const N = botNeighbourProv(G, A, i);
+    const N = botNeighbourProv(input, A, i);
     if (N?.id === B.id) return true;
   }
   return false;
@@ -283,24 +306,22 @@ export function botPutSpring(o: AnOrderAsThePassReadsIt[], order: PhaseOrder) {
   return false;
 }
 export function botSafeStep(input: TheInputAComputerRealmPlansFrom, P: Province, awayFrom: Province | null) {
-  // the saved game, for the reads still to fix: intel's (B-17cg), its own (B-17ch)
-  const G = input.theSavedGameForTheReadsStillToFix;
   const pi = input.seat;
   // a neighbour's true land stays on the saved game: the view gives it as an illusion shows it (P1-23i)
   let best: { N: Province; i: number; sc: number } | null = null;
   for (let i = 0; i < 6; i++) {
-    const N = botNeighbourProv(G, P, i);
+    const N = botNeighbourProv(input, P, i);
     if (!N || N.terrain === 'sea' || theFloodOn(N)) continue;
     // its own land from its view where the turn kept the world (B-17bn); an ally's holding as its map shows it (its view,
     // else as last seen: B-17cb)
     const holder = botTheHolderAsItsMapShows(input, N);
-    const own = whetherTheRealmHoldsTheProvinceAsItsViewShows(G, pi, N),
-      ally = holder != null && botRelationRaw(G, pi, holder) === THE_STATES_TWO_REALMS_STAND_IN.allied;
+    const own = whetherTheRealmHoldsTheProvinceAsItsViewShowsForTheInput(input, pi, N),
+      ally = holder != null && botRelationRawForTheInput(input, pi, holder) === THE_STATES_TWO_REALMS_STAND_IN.allied;
     if (!own && !ally) continue;
     if (botEnemyHostsIn(input, N).length) continue;
     let near = 0;
     for (let j = 0; j < 6; j++) {
-      const K = botNeighbourProv(G, N, j);
+      const K = botNeighbourProv(input, N, j);
       if (K && botEnemyHostsIn(input, K).length) near++;
     }
     const sc =
@@ -310,7 +331,8 @@ export function botSafeStep(input: TheInputAComputerRealmPlansFrom, P: Province,
       botTheWealthItKnowsOf(input, N) -
       near * theSteps.theWorthLostForEachNeighbourWithAnEnemyHostAsASafeStep +
       (awayFrom
-        ? hexDistP(N, awayFrom, G.world.cols) * theSteps.theWorthOfEachHopAwayFromAThreatenedProvinceAsASafeStep
+        ? hexDistP(N, awayFrom, theMapsColumnsAndRows(input).cols) *
+          theSteps.theWorthOfEachHopAwayFromAThreatenedProvinceAsASafeStep
         : 0);
     if (!best || sc > best.sc) best = { N, i, sc };
   }
@@ -336,10 +358,11 @@ export function botGarrisonLevy(
   P: Province,
   L: ABotRealmsLedger,
 ): PhaseOrder | null {
-  // the saved game, for the reads still to fix: its own (B-17ch)
-  const G = input.theSavedGameForTheReadsStillToFix;
   const pi = input.seat;
-  if (!whetherTheRealmHoldsTheProvinceAsItsViewShows(G, pi, P) || !(asItsGuardReadsIt(P.armyTypes) ?? []).length)
+  if (
+    !whetherTheRealmHoldsTheProvinceAsItsViewShowsForTheInput(input, pi, P) ||
+    !(asItsGuardReadsIt(P.armyTypes) ?? []).length
+  )
     return null;
   return botUnderTheEmergencyLevy(L, () => {
     const toks = botFieldRecruitTokens(input, c, P, L).filter((t) => !BOT_SEA_ALL.has(t.split('|')[0] ?? ''));
@@ -355,8 +378,7 @@ export function botGarrisonLevy(
   });
 }
 export function runBotPhaseOne(theInputs: TheInputsOfTheComputerRealmsBySeat, stage: string) {
-  // the saved game, for the reads still to fix: this pass's own and its file's helpers' and the shared rules' and
-  // records' (B-17ch), intel's (B-17cg)
+  // the saved game, for the reads still to fix: this pass's own and the concession rule's (B-17ch)
   const G = theInputs.values().next().value?.theSavedGameForTheReadsStillToFix;
   const MUSTER = stage === 'muster';
   if (!G || !theInputs.size || !asItsGuardReadsIt(G.world)) return;
@@ -368,7 +390,7 @@ export function runBotPhaseOne(theInputs: TheInputsOfTheComputerRealmsBySeat, st
       L.budget += L.warChest;
       L.warChest = 0;
     } // W: the chest opens for the hosts in contact
-    const mine = (asItsGuardReadsIt(G.characters) ?? []).filter(
+    const mine = (asItsGuardReadsIt(theWorldsCharactersAsTheyStand(input)) ?? []).filter(
       (c) => asItsGuardReadsIt(c) && c.alive && c.player === pi && !c._isHeir && Array.isArray(turnOrders[c.id]),
     );
     const leaderIds = new Set<number>(asItsGuardReadsIt(botRoles(input).leaders) ?? []);
@@ -378,29 +400,30 @@ export function runBotPhaseOne(theInputs: TheInputsOfTheComputerRealmsBySeat, st
     // its own land from its view where the turn kept the world (B-17bn); another realm's holding as its map shows it,
     // seen now or as last seen (B-17cb); a province's true land in the muster's and Spring's steps stays on the saved
     // game, as the view gives it as an illusion shows it (P1-23i)
-    const itHolds = (P: Province | null | undefined) => whetherTheRealmHoldsTheProvinceAsItsViewShows(G, pi, P);
+    const itHolds = (P: Province | null | undefined) =>
+      whetherTheRealmHoldsTheProvinceAsItsViewShowsForTheInput(input, pi, P);
     const valuable = (P: Province) => itHolds(P) && botIsValuable(input, P);
     const hold = (d?: string): PhaseOrder => ({ action: 'defend', target: '', extra: '', desc: (d ?? '') || 'Hold' });
     /** A plain hold, a hero's free phase padded (marked in the bots' record of their choices). */
-    const aPaddingHold = () => aPaddingOrder(G, 'hold', hold());
+    const aPaddingHold = () => aPaddingOrderForTheInput(input, 'hold', hold());
     if (MUSTER) {
       // ── A: triage ──
       mine.forEach((c) => {
         const o = thePlanOf(turnOrders, c.id);
-        const P = G.world.provinces[c.location];
+        const P = theWorldsProvincesAsTheyStand(input)[c.location];
         if (!P || !theUnitsOf(c).length || P._battleUnresolved) return;
         const first = o[0];
         if (first?.action === THE_HERO_ORDERS.move.key && !(first.desc || '').startsWith('Advance')) return; // already marching somewhere on purpose
         let mineStr = 0;
         botVisibleCharsIn(input, pi, P).forEach((x) => {
-          if (x.player === pi) mineStr += botBattleForce(G, x, null, P.terrain, {});
+          if (x.player === pi) mineStr += botBattleForce(input, x, null, P.terrain, {});
         });
         // the holder of the province its own hero stands in, in sight: on the saved game until each bots' file reads the
         // input (B-17cg to B-17cj)
         const onEnemy =
             P.owner != null &&
             P.owner !== pi &&
-            botRelationRaw(G, pi, P.owner) === THE_STATES_TWO_REALMS_STAND_IN.atWar,
+            botRelationRawForTheInput(input, pi, P.owner) === THE_STATES_TWO_REALMS_STAND_IN.atWar,
           here = botEnemyHostsIn(input, P);
         if (onEnemy || here.length) {
           // A1
@@ -408,7 +431,7 @@ export function runBotPhaseOne(theInputs: TheInputsOfTheComputerRealmsBySeat, st
           if (!onEnemy)
             here.forEach((e) => {
               // each seen host as the realm's report shows it (B-17bu), here and next door
-              foe += botBattleForce(G, e, theCompaniesOfAHostAsTheRealmSeesThem(input, pi, e), P.terrain, {
+              foe += botBattleForce(input, e, theCompaniesOfAHostAsTheRealmSeesThem(input, pi, e), P.terrain, {
                 defending: true,
                 viewerPi: pi,
                 theOwnerOfTheProvinceItDefends: P.owner,
@@ -435,19 +458,21 @@ export function runBotPhaseOne(theInputs: TheInputsOfTheComputerRealmsBySeat, st
         // A2 — the strongest enemy host next door
         let worst: { N: Province; f: number } | null = null;
         for (let i = 0; i < 6; i++) {
-          const N = botNeighbourProv(G, P, i);
+          const N = botNeighbourProv(input, P, i);
           if (!N) continue;
           const f = botEnemyHostsIn(input, N).reduce(
             (t, e) =>
               t +
-              botBattleForce(G, e, theCompaniesOfAHostAsTheRealmSeesThem(input, pi, e), P.terrain, { viewerPi: pi }),
+              botBattleForce(input, e, theCompaniesOfAHostAsTheRealmSeesThem(input, pi, e), P.terrain, {
+                viewerPi: pi,
+              }),
             0,
           );
           if (f > 0 && (!worst || f > worst.f)) worst = { N, f };
         }
         if (!worst) return;
         const gar = itHolds(P)
-          ? botBattleForce(G, null, asItsGuardReadsIt(P.garrisonArmies) ?? [], P.terrain, {
+          ? botBattleForce(input, null, asItsGuardReadsIt(P.garrisonArmies) ?? [], P.terrain, {
               defending: true,
               ownerPi: pi,
               theOwnerOfTheProvinceItDefends: pi,
@@ -466,7 +491,9 @@ export function runBotPhaseOne(theInputs: TheInputsOfTheComputerRealmsBySeat, st
         spring.add(c.id);
         if (pinned) {
           const cid = pins.get(worst.N.id);
-          const k = (asItsGuardReadsIt(G.characters) ?? []).find((x) => asItsGuardReadsIt(x) && x.id === cid);
+          const k = (asItsGuardReadsIt(theWorldsCharactersAsTheyStand(input)) ?? []).find(
+            (x) => asItsGuardReadsIt(x) && x.id === cid,
+          );
           if (k && k.id !== c.id && k.location === c.location) {
             // the caster floods, then goes with the host
             const fl = {
@@ -494,15 +521,15 @@ export function runBotPhaseOne(theInputs: TheInputsOfTheComputerRealmsBySeat, st
         .filter(
           (h) =>
             theUnitsOf(h).length &&
-            G.world.provinces[h.location]?._battleUnresolved &&
-            botEnemyHostsIn(input, G.world.provinces[h.location]).length,
+            theWorldsProvincesAsTheyStand(input)[h.location]?._battleUnresolved &&
+            botEnemyHostsIn(input, theWorldsProvincesAsTheyStand(input)[h.location]).length,
         )
         .forEach((h) => {
-          const B = G.world.provinces[h.location];
+          const B = theWorldsProvincesAsTheyStand(input)[h.location];
           if (!B) return; // the filter found it
           mine.forEach((x) => {
             if (x.id === h.id || spring.has(x.id) || !theUnitsOf(x).length || x.location === B.id) return;
-            const X = G.world.provinces[x.location];
+            const X = theWorldsProvincesAsTheyStand(input)[x.location];
             if (!X || X.id === B.id || !botAdj(input, X, B) || X._battleUnresolved) return;
             if (x._botRole === 'defender' && !itHolds(B)) return; // a post leaves only to save our own ground
             const o = turnOrders[x.id] ?? [];
@@ -510,7 +537,7 @@ export function runBotPhaseOne(theInputs: TheInputsOfTheComputerRealmsBySeat, st
             if (botInContact(input, x) && itHolds(X) && botEnemyHostsIn(input, X).length) return; // besieged himself
             let d = -1;
             for (let i = 0; i < 6; i++) {
-              const N = botNeighbourProv(G, X, i);
+              const N = botNeighbourProv(input, X, i);
               if (N?.id === B.id) {
                 d = i;
                 break;
@@ -534,7 +561,7 @@ export function runBotPhaseOne(theInputs: TheInputsOfTheComputerRealmsBySeat, st
       mine.forEach((c) => {
         if (theUnitsOf(c).length || spring.has(c.id) || pinCasters.has(c.id)) return;
         const o = thePlanOf(turnOrders, c.id);
-        const P = G.world.provinces[c.location];
+        const P = theWorldsProvincesAsTheyStand(input)[c.location];
         if (!P) return;
         if (
           o.some(
@@ -552,7 +579,7 @@ export function runBotPhaseOne(theInputs: TheInputsOfTheComputerRealmsBySeat, st
         if (!danger && c.isKing) {
           let f = 0;
           for (let i = 0; i < 6; i++) {
-            const N = botNeighbourProv(G, P, i);
+            const N = botNeighbourProv(input, P, i);
             if (N)
               botEnemyHostsIn(input, N).forEach((e) => {
                 f += botForceStrength(theCompaniesOfAHostAsTheRealmSeesThem(input, pi, e)); // as its report shows it (B-17bu)
@@ -601,7 +628,7 @@ export function runBotPhaseOne(theInputs: TheInputsOfTheComputerRealmsBySeat, st
       mine.forEach((c) => {
         if (spring.has(c.id) || !botInContact(input, c)) return;
         const o = thePlanOf(turnOrders, c.id);
-        const P = G.world.provinces[c.location];
+        const P = theWorldsProvincesAsTheyStand(input)[c.location];
         if (!itHolds(P) || !(asItsGuardReadsIt(P.armyTypes) ?? []).length) return; // only in a province we control — a battle there does not stop it
         if (!(
           leaderIds.has(c.id) ||
@@ -636,7 +663,7 @@ export function runBotPhaseOne(theInputs: TheInputsOfTheComputerRealmsBySeat, st
     mine
       .filter((c) => theUnitsOf(c).length)
       .forEach((c) => {
-        let cur = G.world.provinces[c.location];
+        let cur = theWorldsProvincesAsTheyStand(input)[c.location];
         (turnOrders[c.id] ?? []).forEach((o) => {
           if (o?.action === THE_HERO_ORDERS.move.key) {
             const N = botOrderDest(input, cur, o);
@@ -668,7 +695,7 @@ export function runBotPhaseOne(theInputs: TheInputsOfTheComputerRealmsBySeat, st
       const k = mine.find((x) => x.id === cid);
       if (!k) return;
       const o = thePlanOf(turnOrders, k.id);
-      const X = G.world.provinces[Xid];
+      const X = theWorldsProvincesAsTheyStand(input)[Xid];
       if (!X) return;
       const first = o[0];
       if (
@@ -725,7 +752,7 @@ export function runBotPhaseOne(theInputs: TheInputsOfTheComputerRealmsBySeat, st
     //      answers the incursion and can no longer reach his target from where it has gone.
     const attacksOf = (g: Character) => {
       const out: { N: Province; i: number }[] = [];
-      let cur: Province | null | undefined = G.world.provinces[g.location];
+      let cur: Province | null | undefined = theWorldsProvincesAsTheyStand(input)[g.location];
       (turnOrders[g.id] ?? []).forEach((x, i) => {
         if (
           !x ||
@@ -773,7 +800,7 @@ export function runBotPhaseOne(theInputs: TheInputsOfTheComputerRealmsBySeat, st
           softeners.forEach(([school, spell]) => {
             if (softened.has(spell + ':' + N.id)) return;
             const k = mine.find((m) => {
-              const P = G.world.provinces[m.location];
+              const P = theWorldsProvincesAsTheyStand(input)[m.location];
               if (!P || !botAdj(input, P, N)) return false;
               const lv = Number(asItsGuardReadsIt(m.skills)?.[school]) || 0;
               if (lv < 1) return false;
@@ -835,12 +862,12 @@ export function runBotPhaseOne(theInputs: TheInputsOfTheComputerRealmsBySeat, st
     // B–D: reorder each pre-move block
     mine.forEach((c) => {
       const o = thePlanOf(turnOrders, c.id);
-      const P = G.world.provinces[c.location];
+      const P = theWorldsProvincesAsTheyStand(input)[c.location];
       if (!P) return;
       const hostsHere = botEnemyHostsIn(input, P);
       let hostsAdj = 0;
       for (let i = 0; i < 6; i++) {
-        const N = botNeighbourProv(G, P, i);
+        const N = botNeighbourProv(input, P, i);
         if (N) hostsAdj += botEnemyHostsIn(input, N).length;
       }
       const contact = botInContact(input, c),
@@ -848,11 +875,13 @@ export function runBotPhaseOne(theInputs: TheInputsOfTheComputerRealmsBySeat, st
       let end = o.findIndex((x) => x && BOT_P1.reloc.has(x.action));
       if (end < 0) end = THE_ORDERS_A_HERO_GIVES_IN_A_SEASON;
       const isEnemyChar = (id: string) => {
-        const e = (asItsGuardReadsIt(G.characters) ?? []).find((x) => asItsGuardReadsIt(x) && x.id === Number(id));
+        const e = (asItsGuardReadsIt(theWorldsCharactersAsTheyStand(input)) ?? []).find(
+          (x) => asItsGuardReadsIt(x) && x.id === Number(id),
+        );
         return (
           e?.player != null &&
           e.player !== pi &&
-          botRelationRaw(G, pi, e.player) !== THE_STATES_TWO_REALMS_STAND_IN.allied
+          botRelationRawForTheInput(input, pi, e.player) !== THE_STATES_TWO_REALMS_STAND_IN.allied
         );
       };
       const urgency = (x: AnOrderAsThePassReadsIt) => {
@@ -909,29 +938,29 @@ export function runBotPhaseOne(theInputs: TheInputsOfTheComputerRealmsBySeat, st
     });
     // T3: FEINT (see above)
     {
-      const T = botTuning(G, pi);
+      const T = botTuning(input, pi);
       mine
         .filter(
           (g) =>
             leaderIds.has(g.id) && theUnitsOf(g).length >= theOrdersAndReach.theLeastUnitsAGeneralLeadsToPlanAFeint,
         )
         .forEach((g) => {
-          const S = G.world.provinces[g.location];
+          const S = theWorldsProvincesAsTheyStand(input)[g.location];
           if (!S || S._battleUnresolved) return;
           const atk = attacksOf(g);
           if (!atk.length) return;
           const t1 = theAttackAt(atk, 0).N;
-          const mG = botMarginFor(G, pi, g, T),
+          const mG = botMarginFor(input, g, T),
             def1 = botTargetDefence(input, t1),
-            myF = botBattleForce(G, g, null, t1.terrain, {});
+            myF = botBattleForce(input, g, null, t1.terrain, {});
           if (myF < def1 * mG) return;
           let foe: { X: Province; e: Character; f: number } | null = null;
           for (let i = 0; i < 6; i++) {
-            const X = botNeighbourProv(G, t1, i);
+            const X = botNeighbourProv(input, t1, i);
             if (!X || X.id === S.id || X.terrain === 'sea' || theFloodOn(X) || pins.has(X.id)) continue;
             for (const e of botEnemyHostsIn(input, X)) {
               if (botTheHolderAsItsMapShows(input, X) !== e.player) continue; // his realm's, as its map shows (B-17cb)
-              const f = botEffForce(G, e, theCompaniesOfAHostAsTheRealmSeesThem(input, pi, e), pi); // as its report shows (B-17bv)
+              const f = botEffForce(input, e, theCompaniesOfAHostAsTheRealmSeesThem(input, pi, e), pi); // as its report shows (B-17bv)
               if (!foe || f > foe.f) foe = { X, e, f };
             }
           }
@@ -953,7 +982,7 @@ export function runBotPhaseOne(theInputs: TheInputsOfTheComputerRealmsBySeat, st
           if (!hero) return;
           let A: { N: Province; i: number } | null = null;
           for (let i = 0; i < 6; i++) {
-            const N = botNeighbourProv(G, S, i);
+            const N = botNeighbourProv(input, S, i);
             if (
               !N ||
               N.terrain === 'sea' ||
@@ -1010,7 +1039,7 @@ export function runBotPhaseOne(theInputs: TheInputsOfTheComputerRealmsBySeat, st
     // his own first target — hands it in Spring to an unarmed hero at his side (never the king, never a
     // pin caster), who marches on that province in the same phase (hand-overs resolve before moves).
     {
-      const T = botTuning(G, pi),
+      const T = botTuning(input, pi),
         taken = new Set(entered);
       mine
         .filter(
@@ -1021,7 +1050,7 @@ export function runBotPhaseOne(theInputs: TheInputsOfTheComputerRealmsBySeat, st
         )
         .forEach((g) => {
           const o = thePlanOf(turnOrders, g.id);
-          const P = G.world.provinces[g.location];
+          const P = theWorldsProvincesAsTheyStand(input)[g.location];
           if (!P || P._battleUnresolved) return;
           let cur: Province = P,
             t1: Province | null = null;
@@ -1052,13 +1081,13 @@ export function runBotPhaseOne(theInputs: TheInputsOfTheComputerRealmsBySeat, st
               ),
           );
           if (!hero) return;
-          const mH = botMarginFor(G, pi, hero, T),
-            mG = botMarginFor(G, pi, g, T);
+          const mH = botMarginFor(input, hero, T),
+            mG = botMarginFor(input, g, T);
           let best: { N: Province; i: number; d: number; terrain: string; sc: number } | null = null;
           // each neighbour's land and holder as the realm's own map gives them (R-043)
-          const theMap = botMapAsKnown(G, pi);
+          const theMap = botMapAsKnown(input, pi);
           for (let i = 0; i < 6; i++) {
-            const N = botNeighbourProv(G, P, i);
+            const N = botNeighbourProv(input, P, i);
             const shown = N ? theMap[N.id] : undefined;
             const terrain = shown?.terrain;
             const holder = shown?.owner;
@@ -1073,7 +1102,8 @@ export function runBotPhaseOne(theInputs: TheInputsOfTheComputerRealmsBySeat, st
               N.id === t1?.id
             )
               continue;
-            if (holder != null && botRelationRaw(G, pi, holder) !== THE_STATES_TWO_REALMS_STAND_IN.atWar) continue;
+            if (holder != null && botRelationRawForTheInput(input, pi, holder) !== THE_STATES_TWO_REALMS_STAND_IN.atWar)
+              continue;
             const d = botTargetDefence(input, N) + botEnemyChars(input, N).force * BOT_DEF_BONUS;
             const sc =
               // its wealth as the realm's picture of it holds it, seen now or as last seen (B-17cb)
@@ -1092,7 +1122,7 @@ export function runBotPhaseOne(theInputs: TheInputsOfTheComputerRealmsBySeat, st
           for (const r of ranked) {
             if (best.d <= 0 && give.length >= 1) break;
             give.push(r.a);
-            if (botBattleForce(G, hero, give, best.terrain, {}) >= best.d * mH) break;
+            if (botBattleForce(input, hero, give, best.terrain, {}) >= best.d * mH) break;
           }
           if (
             !give.length ||
@@ -1100,10 +1130,10 @@ export function runBotPhaseOne(theInputs: TheInputsOfTheComputerRealmsBySeat, st
               theUnitsOf(g).length - theOrdersAndReach.theMostUnitsAGeneralKeepsForASecondFrontsDetachmentToBeRefused
           )
             return;
-          if (best.d > 0 && botBattleForce(G, hero, give, best.terrain, {}) < best.d * mH) return;
+          if (best.d > 0 && botBattleForce(input, hero, give, best.terrain, {}) < best.d * mH) return;
           if (t1) {
             const keep = theUnitsOf(g).filter((a) => !give.includes(a));
-            if (botBattleForce(G, g, keep, t1.terrain, {}) < botTargetDefence(input, t1) * mG) return;
+            if (botBattleForce(input, g, keep, t1.terrain, {}) < botTargetDefence(input, t1) * mG) return;
           }
           const lv: PhaseOrder = {
             action: 'leave_army',
@@ -1132,7 +1162,7 @@ export function runBotPhaseOne(theInputs: TheInputsOfTheComputerRealmsBySeat, st
           while (out.length < li) out.push(hold('Wait for the column'));
           out.push(botMoveOrder(best.i, (best.d > 0 ? 'Attack ' : 'Advance on ') + best.N.name + ' (second front)'));
           while (out.length < THE_ORDERS_A_HERO_GIVES_IN_A_SEASON)
-            out.push(aPaddingOrder(G, 'hold-the-ground-won', hold('Hold ' + best.N.name)));
+            out.push(aPaddingOrderForTheInput(input, 'hold-the-ground-won', hold('Hold ' + best.N.name)));
           turnOrders[hero.id] = out.slice(0, THE_ORDERS_A_HERO_GIVES_IN_A_SEASON);
           spring.add(hero.id);
           taken.add(best.N.id);

@@ -18,6 +18,8 @@ import { bestNeutralMix } from '../../src/engine/units/drill-and-spoils.ts';
 import { BATTLE_FRONT_RANGE } from '../../src/engine/battle/lines.ts';
 import { UNIT_BASE_STR } from '../../src/engine/rules-on-plain-values/unit-types-and-base-strength.ts';
 import { SEA_TYPES_GEN } from '../../src/engine/world/tables.ts';
+import { theInputAComputerRealmPlansFrom } from '../../src/engine/bots/the-input-a-computer-realm-plans-from-its-view-its-realm-its-heroes-and-its-door.ts';
+import type { GameState } from '../../src/schemas/saved-game-state.ts';
 
 const theEstimatesCalls = vi.hoisted(() => ({ count: 0 }));
 vi.mock('../../src/engine/bots/intel.ts', async (importOriginal) => {
@@ -49,7 +51,9 @@ function theMixTheBotsEstimatePicks(
   const walk = (from: number) => {
     if (pick.length === n) {
       const armies = pick.map((t, i) => ({ type: t, quality: quals[i], race }));
-      const f = botBattleForce(G, null, armies, terrain, { defending: true });
+      const f = botBattleForce(theInputAComputerRealmPlansFrom(G as unknown as GameState, 0), null, armies, terrain, {
+        defending: true,
+      });
       if (f > bestF + 1e-9) {
         bestF = f;
         best = pick.slice();

@@ -11,6 +11,8 @@ leads Cave Trolls against a province's guards and falls in the duel; his trolls 
 they would against Lady Wren's host. His Yeoman Longbows loose their volley before the battle with no Archery behind
 it, in both kinds of battle.
 
+He keeps the rule that a commander leads his own race's companies freely: [R-211](R-211-a-commander-slain-in-the-duel-still-leads-his-own-races-companies-freely.md) (decided, not yet built).
+
 A commander slain in the duel keeps his mastery tiers' gifts, for example Druid 8's lift of his beasts' quality, Necromancy 6's,
 Tactical 8's spared host and Naval 8's sea waiver read his trained level.
 

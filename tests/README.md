@@ -118,7 +118,10 @@ fix the world: any change that adds or removes a random draw shifts every draw a
   promise unhandled fails, unless it says it expects that with `vi.spyOn(console, 'error')` (`setup/each.ts`).
 - **When a test passes only on some seeds,** restructure it: stage the state directly, or make the odds overwhelming.
   Never retries, loops, re-runs, re-seeding or a seed that happens to pass. A branch no seeded world reaches is staged
-  directly, never found by searching seeds.
+  directly, never found by searching seeds. A sweep over many seeds is a diagnostic only (how often does it fail, and
+  on which?), never the fix.
+- **A moved test keeps its seed:** a test moved to another file or level runs on the same seed as before, so the move
+  proves nothing changed; a new seed is a change of its own.
 - **Failures say how to repeat them.** Under Vitest's report, a footer (`setup/reporter.ts`) prints the seed and, for
   each failed test, the command that repeats it.
 

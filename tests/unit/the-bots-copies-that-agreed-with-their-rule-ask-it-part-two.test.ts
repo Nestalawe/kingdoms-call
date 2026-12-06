@@ -37,7 +37,7 @@ describe('the Defend zone the bots plan on is the rule’s: the province and the
       for (const X of provinces) {
         const oracle = [X.id];
         for (let i = 0; i < 6; i++) {
-          const N = botNeighbourProv(G, X, i);
+          const N = botNeighbourProv(theInputAComputerRealmPlansFrom(G, 0), X, i);
           if (N) oracle.push(N.id);
         }
         const zone = botZoneOf(theInputAComputerRealmPlansFrom(G, 0), X).map((q) => q.id);

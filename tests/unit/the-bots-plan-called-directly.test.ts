@@ -1412,12 +1412,13 @@ describe('The intel and the setup on what no matrix game hands them', () => {
     const botTuning = fn('botTuning');
     const hard = json(botTuning(null, null));
     expect([
-      json(botTuning({ botDifficulty: 'easy', players: [] }, 0)),
-      json(botTuning({ botDifficulty: '', players: [] }, 0)),
-      json(botTuning({ botDifficulty: 'nightmare', players: [] }, null)),
-      json(botTuning({ botDifficulty: 'hard' }, 0)),
+      json(botTuning(theInputOf({ botDifficulty: 'easy', players: [] }, 0), 0)),
+      json(botTuning(theInputOf({ botDifficulty: '', players: [] }, 0), 0)),
+      json(botTuning(theInputOf({ botDifficulty: 'nightmare', players: [] }, 0), null)),
+      json(botTuning(theInputOf({ botDifficulty: 'hard' }, 0), 0)),
     ]).toEqual([hard, hard, hard, hard]);
-    const T = (pl: object) => botTuning({ botDifficulty: 'hard', players: [pl] }, 0) as Record<string, number>;
+    const T = (pl: object) =>
+      botTuning(theInputOf({ botDifficulty: 'hard', players: [pl] }, 0), 0) as Record<string, number>;
     const h = JSON.parse(hard) as Record<string, number>;
     expect(T({ alignment: 'Divine', consecratedProvIds: [3] })['kingAttackMargin']).toBeCloseTo(
       Number(h['kingAttackMargin']) * 0.9,
@@ -1427,13 +1428,13 @@ describe('The intel and the setup on what no matrix game hands them', () => {
   });
   test('a step to a neighbour in a seventh direction, and a gap among the units an estimate counts, throw as the reads did', () => {
     const G = { world: { cols: 4, rows: 4, provinces: [] } };
-    expect(thrown(() => fn('botNeighbourProv')(G, { row: 1, col: 1 }, 6))).toBe('TypeError');
+    expect(thrown(() => fn('botNeighbourProv')(theInputOf(G, 0), { row: 1, col: 1 }, 6))).toBe('TypeError');
     expect(thrown(() => fn('botForceStrength')([{ type: 'Free Lances', quality: 'Average' }, null]))).toBe('TypeError');
     expect(fn('botForceStrength')(null)).toBe(0);
   });
   test('on a world that lacks its lists: the intel knows nothing, the guesses and estimates count none', () => {
     const G = { turn: 3, world: { cols: 2, rows: 1 } };
-    const intel = fn('botIntel')(G, 0) as Record<string, unknown>;
+    const intel = fn('botIntel')(theInputOf(G, 0), 0) as Record<string, unknown>;
     expect(
       ['owned', 'occupied', 'spied', 'sight', 'border', 'remembered', 'visited', 'known'].map(
         (k) => (intel[k] as Set<number>).size,
@@ -1444,14 +1445,14 @@ describe('The intel and the setup on what no matrix game hands them', () => {
     expect([
       fn('botVisibleCharsIn')(theInputOf(G, 0), 0, { id: 0 }),
       fn('botKnownFeatures')(theInputOf(G, 0), undefined),
-      fn('botKnownSkills')(G, 0, { id: 7, player: 1 }),
-      fn('botKnownSkills')(G, 0, { id: 7, player: 0 }),
-      fn('botEffForce')(G, c, null),
-      fn('botBattleForce')(G, c, null, 'plains', null),
-      fn('botDruidShortfall')(G, c, null),
-      fn('botFervourMult')(G, c, [], false),
+      fn('botKnownSkills')(theInputOf(G, 0), 0, { id: 7, player: 1 }),
+      fn('botKnownSkills')(theInputOf(G, 0), 0, { id: 7, player: 0 }),
+      fn('botEffForce')(theInputOf(G, 0), c, null),
+      fn('botBattleForce')(theInputOf(G, 0), c, null, 'plains', null),
+      fn('botDruidShortfall')(theInputOf(G, 0), c, null),
+      fn('botFervourMult')(theInputOf(G, 0), c, [], false),
       fn('theStrengthOfACompanyAfterItsKinTheGroundAndItsRaceGiftsAsTheBotsWeighIt')(
-        G,
+        theInputOf(G, 0),
         null,
         { type: 'Free Lances' },
         1,
@@ -1460,8 +1461,8 @@ describe('The intel and the setup on what no matrix game hands them', () => {
         false,
         null,
       ),
-      fn('botStallTurns')(G, 0),
-      fn('botMarginFor')(G, 0, { isKing: true }, { kingAttackMargin: 2, heroAttackMargin: 1 }),
+      fn('botStallTurns')(theInputOf(G, 0)),
+      fn('botMarginFor')(theInputOf(G, 0), { isKing: true }, { kingAttackMargin: 2, heroAttackMargin: 1 }),
       fn('botAlignOf')(theInputOf(G, 0), 0),
       fn('botConceded')(G, 0),
       fn('botRelationRaw')(G, 0, 1),
@@ -1670,8 +1671,8 @@ describe('The intel and the setup on what no matrix game hands them', () => {
     expect(fn('botGuessDefence')(theInputOf(G, 0), 0, G.world.provinces[2])).toBe(0);
     expect(fn('botTargetDefence')(theInputOf(G, 0), G.world.provinces[0])).toBe(0);
     expect([
-      fn('botKnownSkills')(G, 0, { id: 7, player: 1 }),
-      fn('botKnownSkills')(G, 0, { id: 8, player: 1 }),
+      fn('botKnownSkills')(theInputOf(G, 0), 0, { id: 7, player: 1 }),
+      fn('botKnownSkills')(theInputOf(G, 0), 0, { id: 8, player: 1 }),
     ]).toEqual([{ melee: 4 }, {}]);
     expect([fn('botKnowsGraves')(theInputOf(G, 0), 2), fn('botKnowsGraves')(theInputOf(G, 0), 1)]).toEqual([
       true,
@@ -1734,10 +1735,14 @@ describe('The intel and the setup on what no matrix game hands them', () => {
     expect(json(noLand.players[0])).toBe('{"_botLandPrev":0,"_botLandSeenTurn":2}');
     // a spy's report read on a state with no turn
     expect(
-      fn('botKnownSkills')({ players: [{ _spiedHeroSkills: { 7: { turn: 1, skills: { melee: 2 } } } }] }, 0, {
-        id: 7,
-        player: 1,
-      }),
+      fn('botKnownSkills')(
+        theInputOf({ players: [{ _spiedHeroSkills: { 7: { turn: 1, skills: { melee: 2 } } } }] }, 0),
+        0,
+        {
+          id: 7,
+          player: 1,
+        },
+      ),
     ).toEqual({
       melee: 2,
     });
@@ -1760,7 +1765,10 @@ describe('The intel and the setup on what no matrix game hands them', () => {
     const c = { player: 0, race: 'Human', skills: {}, armies: [] };
     // a realm's discoveries held as no list: the Druid check's runner throws, and the unit counts whole
     const G = { players: [{ alignment: 'Good', race: 'Human', discoveries: 5 }], characters: [], turn: -2 };
-    expect([fn('botEffForce')(G, c, dragon), fn('botDruidShortfall')(G, c, dragon)]).toEqual([38, 0]);
+    expect([
+      fn('botEffForce')(theInputOf(G, 0), c, dragon),
+      fn('botDruidShortfall')(theInputOf(G, 0), c, dragon),
+    ]).toEqual([38, 0]);
     // a unit whose race can't be read the first time: the battle's estimate's Druid check fails, the unit counts whole
     let reads = 0;
     const aStrangeDragon = {
@@ -1773,13 +1781,13 @@ describe('The intel and the setup on what no matrix game hands them', () => {
       },
     };
     const plain = { players: [{ alignment: 'Good', race: 'Human', discoveries: [] }], characters: [], turn: -2 };
-    expect(fn('botBattleForce')(plain, c, [aStrangeDragon], 'plains', {})).toBeCloseTo(38, 9);
+    expect(fn('botBattleForce')(theInputOf(plain, 0), c, [aStrangeDragon], 'plains', {})).toBeCloseTo(38, 9);
     // the engine's terrain figure, handed in by the turn: a figure that fails leaves the company's strength as it is
     const theStrength = fn('theStrengthOfACompanyAfterItsKinTheGroundAndItsRaceGiftsAsTheBotsWeighIt');
     const withAFigure = (figure: Fn) => {
       const W = { turn: 1 };
       (fn('botTurnCache')(W) as Record<string, unknown>)['terrainMult'] = figure;
-      return theStrength(W, null, { type: 'Free Lances' }, 6, 1, 'forest', false, null);
+      return theStrength(theInputOf(W, 0), null, { type: 'Free Lances' }, 6, 1, 'forest', false, null);
     };
     expect([
       withAFigure(() => 2),
@@ -2293,30 +2301,40 @@ describe("The strategy's helpers on what no matrix game hands them (P1-10b41)", 
         },
         () => fn('botRecruitableTypes')({ id: 0 }, null, null),
         () =>
-          fn('botRecruitableTypes')(aProvince({ armyTypes: ['Strange Levies', 'Mountain Guns', ''] }), aWorld(), {
-            player: 0,
-            race: 'Human',
-          }),
+          fn('botRecruitableTypes')(
+            aProvince({ armyTypes: ['Strange Levies', 'Mountain Guns', ''] }),
+            theInputOf(aWorld(), 0),
+            {
+              player: 0,
+              race: 'Human',
+            },
+          ),
         () =>
           fn('botRecruitableTypes')(
             aProvince({ armyTypes: ['Shieldwall Levies'], race: null }),
-            {
-              players: [{ alignment: '' }],
-              world: { provinces: [null, aProvince({ id: 1, col: 1, race: null, armyTypes: ['Orc Raiders'] })] },
-            },
+            theInputOf(
+              {
+                players: [{ alignment: '' }],
+                world: { provinces: [null, aProvince({ id: 1, col: 1, race: null, armyTypes: ['Orc Raiders'] })] },
+              },
+              0,
+            ),
             { player: 0, race: 'Orcish' },
           ),
         () =>
           fn('botRecruitableTypes')(
             aProvince({ armyTypes: ['Shieldwall Levies'], race: 'Human' }),
-            {
-              world: {
-                provinces: [
-                  aProvince({ id: 1, col: 1, race: 'Orcish' }),
-                  aProvince({ id: 2, col: 1, race: 'Orcish', armyTypes: ['', 'Goblin Horde'] }),
-                ],
+            theInputOf(
+              {
+                world: {
+                  provinces: [
+                    aProvince({ id: 1, col: 1, race: 'Orcish' }),
+                    aProvince({ id: 2, col: 1, race: 'Orcish', armyTypes: ['', 'Goblin Horde'] }),
+                  ],
+                },
               },
-            },
+              0,
+            ),
             { player: null, race: 'Orcish' },
           ),
         () => fn('botDrillOrder')(theInputOf({}, 0), {}),
@@ -2475,40 +2493,40 @@ describe("The strategy's helpers on what no matrix game hands them (P1-10b41)", 
           const c = { id: 1, player: 0, alive: true, location: 0, race: 'Orcish' };
           const L = aLedger();
           return [
-            fn('botRecruitableTypes')(prov, G, c),
+            fn('botRecruitableTypes')(prov, theInputOf(G, 0), c),
             fn('botFieldRecruitTokensCore')(theInputOf(G, 0), c, prov, L),
             L,
-            fn('botRecruitableTypes')(prov, { world: {} }, c),
+            fn('botRecruitableTypes')(prov, theInputOf({ world: {} }, 0), c),
           ];
         },
         () =>
           fn('botRecruitableTypes')(
             aProvince({ armyTypes: ['Shieldwall Levies', 'Strange Levies'], race: null }),
-            aWorld(),
+            theInputOf(aWorld(), 0),
             { player: 0, race: 'Human' },
           ),
         () =>
           fn('botRecruitableTypes')(
             aProvince({ armyTypes: ['Shieldwall Levies', 'Strange Levies'], race: '' }),
-            aWorld(),
+            theInputOf(aWorld(), 0),
             { player: 0, race: 'Human' },
           ),
         () =>
           fn('botRecruitableTypes')(
             aProvince({ armyTypes: ['Shieldwall Levies', 'Elder Dragons'] }),
-            aWorld({ players: [{ alignment: 'Good', race: 'Human', discoveries: 5 }], characters: [] }),
+            theInputOf(aWorld({ players: [{ alignment: 'Good', race: 'Human', discoveries: 5 }], characters: [] }), 0),
             { player: 0, race: 'Human', skills: {}, armies: [] },
           ),
         () =>
           fn('botRecruitableTypes')(
             aProvince({ armyTypes: ['Elder Dragons', 'Shieldwall Levies'], race: null }),
-            aWorld({ players: [{ alignment: 'Good', race: 'Human', discoveries: [] }], characters: [] }),
+            theInputOf(aWorld({ players: [{ alignment: 'Good', race: 'Human', discoveries: [] }], characters: [] }), 0),
             { player: 0, race: 'Human', skills: {}, armies: [] },
           ),
         () =>
           fn('botRecruitableTypes')(
             aProvince({ armyTypes: ['Elder Dragons', 'Shieldwall Levies'], race: '' }),
-            aWorld({ players: [{ alignment: 'Good', race: 'Human', discoveries: [] }], characters: [] }),
+            theInputOf(aWorld({ players: [{ alignment: 'Good', race: 'Human', discoveries: [] }], characters: [] }), 0),
             { player: 0, race: 'Human', skills: {}, armies: [] },
           ),
         () =>
@@ -2633,7 +2651,8 @@ describe('The Spring orders pass on what no matrix game hands it (P1-10b42)', ()
   const hold = (desc = 'Hold'): Raw => ({ action: 'defend', target: '', extra: '', desc });
   /** The way from `a` to its neighbour `b`, as a march names it. */
   const way = (b: Board, from: Board['X'], to: Board['X']) =>
-    DIRS[[0, 1, 2, 3, 4, 5].findIndex((i) => (step(b.G, from, i) as Board['X'] | null)?.id === to.id)] ?? '';
+    DIRS[[0, 1, 2, 3, 4, 5].findIndex((i) => (step(theInputOf(b.G, 0), from, i) as Board['X'] | null)?.id === to.id)] ??
+    '';
   /** A plan's orders in words, the heroes' numbers left out (they depend on the order the cases run in). */
   const words = (b: Board, id: number) =>
     must((b.G.turnOrders as unknown as Record<number, (Raw | null)[] | undefined>)[id], 'a plan').map((o) =>
@@ -2676,7 +2695,7 @@ describe('The Spring orders pass on what no matrix game hands it (P1-10b42)', ()
     named([
       [t1, 'Wide Waters'],
       [A, 'Teeth Reef'],
-      [must(step(b.G, S, 0) as Board['X'] | null, 'the ground north-west'), 'Leviathan Abyss'],
+      [must(step(theInputOf(b.G, 0), S, 0) as Board['X'] | null, 'the ground north-west'), 'Leviathan Abyss'],
     ]);
     b.own(t1, 0);
     b.own(Xf, 0);
@@ -3302,7 +3321,10 @@ describe("The bots plan their routes on their own realm's map (B-17j1, R-043)", 
   test('an unarmed route does not cross a province the realm has never seen, and crosses one it remembers', () => {
     const blank = aRowOfFour([0, null, null, null]);
     expect(fn('botPathAny')(theInputOf(blank, 0), theFirst(blank), 3, 5), 'the third never seen').toBeNull();
-    expect(fn('botPathDirs')(blank, 0, theFirst(blank), 3, 5, true), 'the same, a hero unarmed').toBeNull();
+    expect(
+      fn('botPathDirs')(theInputOf(blank, 0), 0, theFirst(blank), 3, 5, true),
+      'the same, a hero unarmed',
+    ).toBeNull();
     const remembered = aRowOfFour([0, null, null, null], {
       _provMemory: { 2: { terrain: 'plains', owner: null, tax: 1, armyTypes: [] } },
     });
@@ -3310,16 +3332,22 @@ describe("The bots plan their routes on their own realm's map (B-17j1, R-043)", 
       fn('botPathAny')(theInputOf(remembered, 0), theFirst(remembered), 3, 5),
       'the third remembered',
     ).toHaveLength(3);
-    expect(fn('botPathDirs')(remembered, 0, theFirst(remembered), 3, 5, true), 'a hero unarmed').toHaveLength(3);
+    expect(
+      fn('botPathDirs')(theInputOf(remembered, 0), 0, theFirst(remembered), 3, 5, true),
+      'a hero unarmed',
+    ).toHaveLength(3);
   });
   test("an armed route does not cross an ally's province the realm has never seen, and crosses one it remembers as the ally's", () => {
     const blank = aRowOfFour([0, 1, 1, null]);
-    expect(fn('botPathDirs')(blank, 0, theFirst(blank), 3, 5), 'the third never seen').toBeNull();
+    expect(fn('botPathDirs')(theInputOf(blank, 0), 0, theFirst(blank), 3, 5), 'the third never seen').toBeNull();
     // remembered as the ally's (no one holds it now): crossed as the realm last saw it
     const remembered = aRowOfFour([0, 1, null, null], {
       _provMemory: { 2: { terrain: 'plains', owner: 1, tax: 1, armyTypes: [] } },
     });
-    expect(fn('botPathDirs')(remembered, 0, theFirst(remembered), 3, 5), 'the third remembered').toHaveLength(3);
+    expect(
+      fn('botPathDirs')(theInputOf(remembered, 0), 0, theFirst(remembered), 3, 5),
+      'the third remembered',
+    ).toHaveLength(3);
   });
 });
 
@@ -3366,8 +3394,8 @@ describe("The bots choose where to march from their own realm's map (B-17j3, R-0
       theInputOf(G, 0),
       theHost(G),
       theProvince(G, 1),
-      fn('botBattleForce')(G, theHost(G), null, 'plain', undefined),
-      fn('botTuning')(G, 0),
+      fn('botBattleForce')(theInputOf(G, 0), theHost(G), null, 'plain', undefined),
+      fn('botTuning')(theInputOf(G, 0), 0),
       new Set([1]),
     ) as { best: { N: { id: number } } | null };
     return scan.best ? scan.best.N.id : null;
@@ -3406,8 +3434,8 @@ describe("The bots choose where to march from their own realm's map (B-17j3, R-0
         theInputOf(G, 0),
         theHost(G),
         theProvince(G, 0),
-        fn('botBattleForce')(G, theHost(G), null, 'plain', undefined),
-        fn('botTuning')(G, 0),
+        fn('botBattleForce')(theInputOf(G, 0), theHost(G), null, 'plain', undefined),
+        fn('botTuning')(theInputOf(G, 0), 0),
         new Set([0]),
       ) as { best: { N: { id: number } } | null };
       return scan.best ? scan.best.N.id : null;
@@ -5225,7 +5253,7 @@ describe("The bots' relations read the content's states (B-06au, B-06av)", () =>
         world: { provinces: [theirGround] },
         characters: [{ id: 1, alive: true, player: 0, location: theirGround.id }],
       });
-    expect(byState((s) => fn('botPassable')(onItsMap(s), 0, theirGround))).toEqual([
+    expect(byState((s) => fn('botPassable')(theInputOf(onItsMap(s), 0), 0, theirGround))).toEqual([
       'enemy: false',
       'allied: true',
       'neutral: false',
@@ -5669,8 +5697,8 @@ describe("A rival realm's gold and discoveries, as the bot's realm knows them (B
     const withThem = realmsHolding(['sd40', 'sd09']);
     const without = realmsHolding([]);
     const both = (G: unknown, c: unknown, viewer: number) => [
-      fn('botEffForce')(G, c, aHost, viewer),
-      fn('botBattleForce')(G, c, aHost, 'plains', { viewerPi: viewer }),
+      fn('botEffForce')(theInputOf(G, 0), c, aHost, viewer),
+      fn('botBattleForce')(theInputOf(G, 0), c, aHost, 'plains', { viewerPi: viewer }),
     ];
     expect(both(withThem, aCommander(1), 0), "a rival's, seen by realm 0").toEqual(both(without, aCommander(1), 0));
     expect(both(withThem, aCommander(1), 1), "realm 1's own").not.toEqual(both(without, aCommander(1), 1));
@@ -5761,8 +5789,8 @@ describe("A rival realm's discoveries, as the Loremaster's board tells its holde
   const asRealm0WeighsIt = (G: Raw, turnLog: readonly Raw[] = []) => {
     keep(G, turnLog);
     return [
-      fn('botEffForce')(G, aCommander, aHost, 0),
-      fn('botBattleForce')(G, aCommander, aHost, 'plains', { viewerPi: 0 }),
+      fn('botEffForce')(theInputOf(G, 0), aCommander, aHost, 0),
+      fn('botBattleForce')(theInputOf(G, 0), aCommander, aHost, 'plains', { viewerPi: 0 }),
     ];
   };
   const withNone = () => asRealm0WeighsIt(aWorld({ discoveries: [], theLoremasters: 0 }));
@@ -5963,8 +5991,8 @@ describe("A rival's heroes, as the bot's realm knows them (B-17i2, R-043)", () =
     });
     const G = { turn: 6, players: [{ alignment: 'Good' }, { alignment: 'Good' }], characters: [] };
     const both = (c: unknown, viewer: number) => [
-      fn('botEffForce')(G, c, aHost, viewer),
-      fn('botBattleForce')(G, c, aHost, 'plains', { viewerPi: viewer }),
+      fn('botEffForce')(theInputOf(G, 0), c, aHost, viewer),
+      fn('botBattleForce')(theInputOf(G, 0), c, aHost, 'plains', { viewerPi: viewer }),
     ];
     expect(both(aCommander(1, 5), 0), "a rival's, seen by realm 0").toEqual(both(aCommander(1, 0), 0));
     expect(both(aCommander(0, 5), 0), "realm 0's own").not.toEqual(both(aCommander(0, 0), 0));

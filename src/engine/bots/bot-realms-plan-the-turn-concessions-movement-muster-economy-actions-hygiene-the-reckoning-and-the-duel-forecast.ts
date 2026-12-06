@@ -201,8 +201,7 @@ export function botRealmsPlanTheTurnConcessionsMovementMusterEconomyActionsSprin
   // Whether it may call it is read from its view where the turn kept the world aside (B-17bk): the Titles card's answer.
   const mayCallAsItsViewShows = (pi: number) => theInputs.get(pi)?.view()?.titles.eligibility.ok ?? null;
   const theWorldsAsEachKnowsIt = [...theInputs].map(([pi, input]) =>
-    // B-17cg: intel's world with the relations a realm knows still takes the saved game (its helpers' part)
-    botTheWorldWithTheRelationsTheRealmKnows(input.theSavedGameForTheReadsStillToFix, pi),
+    botTheWorldWithTheRelationsTheRealmKnows(input, pi),
   );
   if (theWorldsAsEachKnowsIt.every((world) => world === G))
     runBotReckoning(G, _botPlayerIdx, reckoningCalls, mayCallAsItsViewShows);

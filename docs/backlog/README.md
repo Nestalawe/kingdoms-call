@@ -81,25 +81,24 @@ Each of its rows is finished, so the group holds no row.
 ### 2. Ready for the owner's sessions
 
 **Why here** (a maintainer's answer of 6 December): the owner's first "what next?" reads the top of this list, so it is
-made current first; a maintainer's answers take days, so the questions go early; the owner's own runs need a run
-written down.
+made current first; a maintainer's answers take days, so the questions go early.
 
 | Id | What | Impact | Outcome | Size | Maintainer ✓ | Status | PR | Why here |
 |---|---|---|---|---|---|---|---|---|
 | B-39 | The backlog made current: the top and Next say what is left and what comes next (no empty group, no history restated, the rows waiting for a maintainer marked ⏸); a row whose pull requests have all merged leaves, or is rescoped; an After already met is dropped; the sweeps' rows stop naming a finished step as the change that will fix them, and name `.ts` files, not `.js`; the road gives each part of the redesign's ground its state. It edits KD-359 and KD-395 (each half fixed) and KD-213 (its first part gone) | The owner and the maintainers: a session's first "what next?" reads a top that is true | Phase 1 | Small | – | ⬜ | | First: the owner's first "what next?" reads the top |
-| B-41 | Three questions for the maintainers: whether the Sage's level-8 perk raises the tax of the province he stands in, as [R-059](../rulings/R-059-sage-level-8.md) says, or only of one his realm holds, as the game does; whether an Undead realm can roll zeal ([R-030](../rulings/R-030-fervour.md) says never; KD-483 finds a case that does); and whether every migration is tried on staging, or only when its risk asks (the docs say both). Each answer becomes a ruling or a decision in the pull request after | The maintainers: three places where the docs and the game disagree get an answer, not a guess | Phase 1 | Small | – | ⬜ | | Early: the answers take days |
-| B-43 | The ways of working for the owner: a file on running work while no one watches (a job that wakes the run, an agent stopped by an error resumed with a message, the run's folder kept outside `/tmp`, a fresh sign-in before it is left, how many rows to queue); the other rules for runs, each in the doc it belongs to; a heartbeat script in `tools/` that takes its paths as arguments, with a test | The owner: runs that go on unwatched, by the same rules as the maintainers' runs | Phase 1 | Medium | – | ⬜ | | The owner's runs need a run defined |
+| B-41 | Two questions for the maintainers: whether the Sage's level-8 perk raises the tax of the province he stands in, as [R-059](../rulings/R-059-sage-level-8.md) says, or only of one his realm holds, as the game does; and whether every migration is tried on staging, or only when its risk asks (the docs say both). Each answer becomes a ruling or a decision in the pull request after | The maintainers: two places where the docs and the game disagree get an answer, not a guess | Phase 1 | Small | – | ⬜ | | Early: the answers take days |
 
 ### 3. BOT-V1, each computer realm plans from its own view
 
 B-17 is a group ([its heading and its rows](the-b-17-group-the-bots-improvement-machinery.md#b-17-the-bots-improvement-machinery)).
 BOT-V1 makes a computer realm plan from its realm's view. The move is built. #1019 built the bots' input (B-17cf),
 the check on a realm's own forces (B-17cr) and most fixes; #1020 built the heir (B-17cs), the fixes' tails, B-17ct and
-most of B-17cg to B-17cj: one commit a row, with one proof at the end (a maintainer's answer of 5 December). What is
-left, in [its own file](the-b-17-group-bot-v1-a-computer-realm-plans-from-its-realms-view.md): KD-567 of B-17cb
-(waiting on question 203), the rest of B-17cg to B-17cj (the helpers that still take the saved game, and the reads the
-switched functions make themselves), then B-17ck. #1019 also found KD-635, KD-636 and KD-637, and #1020 found KD-638
-(not yet assessed).
+most of B-17cg to B-17cj: one commit a row, with one proof at the end (a maintainer's answer of 5 December); #1034
+built the last fix (a sea's guards by the beasts the map shows, R-210) and more of B-17cg to B-17cj. What is left, in
+[its own file](the-b-17-group-bot-v1-a-computer-realm-plans-from-its-realms-view.md): the rest of B-17cg to B-17cj
+(the research pick, which waits on question 204; the caches and the records keyed by the saved game; the reads the
+files' list readers and the passes still make), then B-17ck. #1019 also found KD-635, KD-636 and KD-637, #1020 found
+KD-638, and #1034 found KD-642 and KD-643 (not yet assessed).
 
 **Why here** (a maintainer's answers of 3, 4 and 5 December): BOT-V1 is the next change to how the bots play, and
 the work most at hand. It comes before the new alignment abilities, so that their balance reports measure the

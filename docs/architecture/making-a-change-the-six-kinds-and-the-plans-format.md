@@ -75,6 +75,9 @@ for the maintainers; the rest can be technical.
 
 ## By kind
 
+Whatever the kind, the effort goes to the change itself: a small issue met while gathering or building gets its one
+`KD-` row ([CLAUDE.md](../../CLAUDE.md#where-documentation-goes)), and the work goes on.
+
 ### Refactor
 
 - **Stays the same:** everything a player sees, and every seeded game: the balance baseline doesn't move.
@@ -191,7 +194,8 @@ item 7); its place in the order is the backlog's one row B-12.
 - **A row commits as it goes**, so a session lost to an error resumes from its last commit, not from the start. The
   conductor checks on each agent regularly and resumes one that has stopped.
 - **A clock, if unattended:** a time after which no row starts, and the time the note is due. A row that runs long is
-  asked what is left, and split if its line allows it.
+  asked what is left, and split if its line allows it. Before leaving a run, its heartbeat and how much to queue:
+  [a run no one watches](../ways-of-working/a-run-no-one-watches-before-leaving-it-its-heartbeat-and-its-note.md).
 - **The close:** a mutation session over the tranche's code for a large tranche (it checks that the tests catch
   planted faults); then one staging pass on the top PR, with one numbered list for the whole stack.
 - **The note** for the person: first what needs them (anything stopped, any fork decided, any dangerous path), then
