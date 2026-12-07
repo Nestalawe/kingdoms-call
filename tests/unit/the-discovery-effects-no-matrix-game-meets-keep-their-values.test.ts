@@ -1733,9 +1733,10 @@ describe("the bots' strength estimates, with Dragon Taming and Flanking Tactics 
       world: { provinces: [] },
     });
     const theRivalsCommander = { id: 'rival', player: 1, race: 'Human', skills: {}, armies: [] };
+    // weighed by the viewer's own input: a computer realm weighs as itself (R-043, B-17cg)
     const asSeenBy = (viewerPi: number, G: object, armies: Parameters<typeof botBattleForce>[2]): number =>
       botBattleForce(
-        theInputAComputerRealmPlansFrom(G as unknown as GameState, 0),
+        theInputAComputerRealmPlansFrom(G as unknown as GameState, viewerPi),
         theRivalsCommander,
         armies,
         'plains',

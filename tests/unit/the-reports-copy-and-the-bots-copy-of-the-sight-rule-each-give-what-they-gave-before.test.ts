@@ -4,8 +4,8 @@
 // heroes are asserted as each gave them on the base, in the order each set holds them:
 // - the report's copy: playerView (src/engine/sight/what-each-realm-may-see-of-the-world.ts) for realm 0, its sets, each
 //   province's flags, the heroes it lists and the dead it knows of;
-// - the bots' copy: what a bot realm knows (botIntel, src/engine/bots/intel.ts), its sets, the context its hero rule
-//   reads, and the heroes it accounts for. No turn kept this world, so the realm's input makes its view on the spot
+// - the bots' copy: what a bot realm knows (botIntel, src/engine/bots/intel.ts), its sets, and the heroes it accounts
+//   for (it reads them from its view, so it keeps no context for the hero rule). No turn kept this world, so the realm's input makes its view on the spot
 //   (F-5, a maintainer's answer of 7 December): the bots' sets are those of that view, the report's own (its land as
 //   its record lists it, its spies' province of the turn the world ended with, the heroes the report lists).
 // A change to either copy, or to the rule both read, fails a case.
@@ -252,22 +252,6 @@ describe("the bots' copy of the sight rule", () => {
       visited: [3],
       known: [7, 12, 14, 1, 2, 6, 8, 13, 11, 17, 23, 18, 15, 19, 20, 10, 3],
     });
-  });
-
-  test("the bots' copy gives the context its hero rule reads as before, the same sets", () => {
-    const I = botIntel(theInputAComputerRealmPlansFrom(stagedWorld(), 0), 0);
-    expect(
-      {
-        ownedProvIds: [...I.ctx.ownedProvIds],
-        ownCharLocs: [...I.ctx.ownCharLocs],
-        spiedThisTurn: [...I.ctx.spiedThisTurn],
-        nearSpied: [...(I.ctx.nearSpied ?? [])],
-      },
-      "the bots' context",
-    ).toEqual({ ownedProvIds: [7], ownCharLocs: [7, 12], spiedThisTurn: [14], nearSpied: [7, 8, 13, 15, 19, 20] });
-    expect(I.ctx.ownedProvIds, 'the owned set itself').toBe(I.owned);
-    expect(I.ctx.ownCharLocs, 'the occupied set itself').toBe(I.occupied);
-    expect(I.ctx.spiedThisTurn, 'the spied set itself').toBe(I.spied);
   });
 
   test("the bots' copy accounts for the heroes it accounted for before", () => {

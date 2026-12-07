@@ -7,7 +7,7 @@ import { THE_ALIGNMENT_ORDERS } from '../../content/alignment-abilities-their-ke
 import { unitBaseStrength } from '../rules-on-plain-values/unit-types-and-base-strength.ts';
 import { getFlyCapability } from '../rules-on-plain-values/units-that-fly-sail-or-can-be-carried-through-the-air.ts';
 import {
-  aRealmAsTheViewerKnowsItsDiscoveries,
+  aRealmAsTheComputerRealmKnowsItsDiscoveries,
   BOT_AERIAL_TYPES,
   BOT_CARRIER_TYPES,
   BOT_HEX_DIRS,
@@ -833,7 +833,7 @@ export function runBotMovement(
               let bestK: { hid: number; d: number; name: string } | null = null;
               for (const { j, name } of theRealmsItsViewLists(input)) {
                 if (j === pi || botRelationRaw(input, pi, j) !== THE_STATES_TWO_REALMS_STAND_IN.atWar) continue;
-                const theirsAsKnown = aRealmAsTheViewerKnowsItsDiscoveries(G, j, pi);
+                const theirsAsKnown = aRealmAsTheComputerRealmKnowsItsDiscoveries(input, j);
                 if (theirsAsKnown && !(theirsAsKnown.discoveries ?? []).some((d) => d != null && !mine.has(d.id)))
                   continue;
                 // the rival's capital as its map shows the crown, seen now or as last seen (B-17cb), still the rival's

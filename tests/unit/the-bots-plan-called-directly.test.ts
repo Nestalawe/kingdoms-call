@@ -378,6 +378,12 @@ const theInputTheEnginesModulesMake = (G: unknown, seat: unknown) =>
     G as Parameters<typeof theInputAComputerRealmPlansFrom>[0],
     seat as Parameters<typeof theInputAComputerRealmPlansFrom>[1],
   );
+/** The inputs a pass is handed, made by the engine's own copy of the input's file (as theInputTheEnginesModulesMake). */
+const theInputsTheEnginesModulesMake = (G: unknown, bots: unknown) =>
+  theEnginesInputsFile.theInputsOfTheComputerRealms(
+    G as Parameters<typeof theInputsOfTheComputerRealms>[0],
+    bots as Parameters<typeof theInputsOfTheComputerRealms>[1],
+  );
 /** The inputs a pass is handed (B-17cg), built as the plan builds them, for a world this file stages loosely. */
 const theInputsOf = (G: unknown, bots: unknown) =>
   theInputsOfTheComputerRealms(
@@ -5758,9 +5764,10 @@ describe("A rival realm's gold and discoveries, as the bot's realm knows them (B
   test("a rival commander's host weighs the same whatever his realm's discoveries; one of the bot's own realm weighs his", () => {
     const withThem = realmsHolding(['sd40', 'sd09']);
     const without = realmsHolding([]);
+    // each weighed by the viewer's own input: a computer realm weighs as itself (R-043, B-17cg)
     const both = (G: unknown, c: unknown, viewer: number) => [
-      fn('botEffForce')(theInputOf(G, 0), c, aHost, viewer),
-      fn('botBattleForce')(theInputOf(G, 0), c, aHost, 'plains', { viewerPi: viewer }),
+      fn('botEffForce')(theInputOf(G, viewer), c, aHost, viewer),
+      fn('botBattleForce')(theInputOf(G, viewer), c, aHost, 'plains', { viewerPi: viewer }),
     ];
     expect(both(withThem, aCommander(1), 0), "a rival's, seen by realm 0").toEqual(both(without, aCommander(1), 0));
     expect(both(withThem, aCommander(1), 1), "realm 1's own").not.toEqual(both(without, aCommander(1), 1));
@@ -5851,8 +5858,8 @@ describe("A rival realm's discoveries, as the Loremaster's board tells its holde
   const asRealm0WeighsIt = (G: Raw, turnLog: readonly Raw[] = []) => {
     keep(G, turnLog);
     return [
-      fn('botEffForce')(theInputOf(G, 0), aCommander, aHost, 0),
-      fn('botBattleForce')(theInputOf(G, 0), aCommander, aHost, 'plains', { viewerPi: 0 }),
+      fn('botEffForce')(theInputTheEnginesModulesMake(G, 0), aCommander, aHost, 0),
+      fn('botBattleForce')(theInputTheEnginesModulesMake(G, 0), aCommander, aHost, 'plains', { viewerPi: 0 }),
     ];
   };
   const withNone = () => asRealm0WeighsIt(aWorld({ discoveries: [], theLoremasters: 0 }));
@@ -5918,7 +5925,7 @@ describe("A rival realm's discoveries, as the Loremaster's board tells its holde
         _botEncounteredAtStart: {},
         turnLog: [],
       });
-      return fn('botRivalPower')(theInputOf(G, 0), 1);
+      return fn('botRivalPower')(theInputTheEnginesModulesMake(G, 0), 1);
     };
     expect(theRivalsPower(theTwo), 'Dragon Taming and Flanking Tactics counted').not.toEqual(theRivalsPower([]));
   });
@@ -5944,7 +5951,7 @@ describe("A rival realm's discoveries, as the Loremaster's board tells its holde
         })),
       ];
       keep(G);
-      fn('runBotMovement')(theInputsOf(G, new Set([0])), {});
+      fn('runBotMovement')(theInputsTheEnginesModulesMake(G, new Set([0])), {});
       return ((G['turnOrders'] as Record<number, readonly (Raw | null)[]>)[2] ?? []).map((o) => o?.['desc']);
     };
     expect(theSpysPlan({ discoveries: [dragonTaming], theLoremasters: 0 }), 'only what realm 0 holds').not.toContain(

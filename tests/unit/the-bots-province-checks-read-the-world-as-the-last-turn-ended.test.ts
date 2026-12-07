@@ -86,7 +86,7 @@ describe("the bots' province checks read the world as the last turn ended", () =
     ).toBeNull();
   });
 
-  test('a province beside only a hero of its own: the holder and wealth as its memory last saw them (B-17cb), the land as it stands (P1-23i)', () => {
+  test('a province beside only a hero of its own: the holder and wealth as its memory last saw them (B-17cb), the land as its map draws it (R-043)', () => {
     const { b, G, farOff, outer, me } = stage();
     b.hero({ player: 0, at: farOff });
     outer.tax = 6;
@@ -99,9 +99,10 @@ describe("the bots' province checks read the world as the last turn ended", () =
     expect(belief?.owner, 'the holder, as last seen').toBe(1);
     expect(belief?.tax, 'the wealth, as last seen').toBe(3);
     expect(belief?.armyTypes, 'the levies, as last seen').toEqual(['Archers']);
-    expect(belief?.terrain, 'the land, read as it stands').toBe('forest');
+    // the land as its map drew it as the last turn ended, not as it stands now (B-17cg: no read of the world as it stands)
+    expect(belief?.terrain, 'the land, as its map draws it').toBe('plain');
     expect(botMapAsKnown(theInputAComputerRealmPlansFrom(G, 0), 0)[outer.id], 'its map').toEqual({
-      terrain: 'forest',
+      terrain: 'plain',
       owner: 1,
     });
   });
