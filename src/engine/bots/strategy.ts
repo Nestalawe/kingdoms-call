@@ -114,7 +114,7 @@ import { theNameOfTheSpell } from './the-name-of-a-spell-by-its-slug.ts';
 import { ProvinceIdSchema } from '../../schemas/ids-of-provinces-heroes-and-realms.ts';
 import { theAlignmentARealmReadsAs } from '../rules-on-plain-values/the-alignment-a-realm-reads-as-its-own-or-the-one-a-realm-of-none-reads-as.ts';
 import type { TheInputAComputerRealmPlansFrom } from './the-input-a-computer-realm-plans-from-its-view-its-realm-its-heroes-and-its-door.ts';
-import { botTurnCacheForTheInput, whetherTheProvinceIsItsOwnAsItsViewShows } from './intel.ts';
+import { botTurnCache, whetherTheProvinceIsItsOwnAsItsViewShows } from './intel.ts';
 import { theMapsColumnsAndRows } from './intel.ts';
 /** The world's provinces as they stand, where the code reads the list unguarded. */
 function theWorldsProvincesAsTheyStand(input: TheInputAComputerRealmPlansFrom) {
@@ -327,7 +327,7 @@ export function botGeneralship(c: Character, theRealmsAlignment: string | null |
 // than the main host can cross in a turn, a second host is raised, and so on.
 export function botRoles(input: TheInputAComputerRealmPlansFrom): ABotRealmsRoles {
   const pi = input.seat;
-  const cache = botTurnCacheForTheInput(input);
+  const cache = botTurnCache(input);
   const kept = cache.roles[pi];
   if (kept) return kept;
   botUpdateIntel(input); // Sept 2026: refresh the memory of rival generals and heroes first
@@ -503,7 +503,7 @@ export function botLedger(input: TheInputAComputerRealmPlansFrom): ABotRealmsLed
   // the saved game, for the reads still to fix: its own (B-17cg)
   const G = input.theSavedGameForTheReadsStillToFix;
   const pi = input.seat;
-  const cache = botTurnCacheForTheInput(input);
+  const cache = botTurnCache(input);
   const kept = cache.ledger[pi];
   if (kept) return kept;
   // its chest from its view where the turn kept the world aside (B-17bl)
@@ -1649,7 +1649,7 @@ export function botHasMetPlayers(input: TheInputAComputerRealmPlansFrom) {
   // the saved game, for the reads still to fix: the relations as the realm knows them (B-17cg)
   const G = input.theSavedGameForTheReadsStillToFix;
   const pi = input.seat;
-  const cache = botTurnCacheForTheInput(input);
+  const cache = botTurnCache(input);
   const metBefore = cache.met ?? {};
   cache.met = metBefore;
   const known = metBefore[pi];
