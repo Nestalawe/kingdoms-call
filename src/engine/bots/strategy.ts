@@ -1013,7 +1013,14 @@ export function botNeedsSlayer(input: TheInputAComputerRealmPlansFrom) {
 }
 // B-17bx (R-043): a wanderer counts as a fighter by the skills the realm's view shows of him (his best skill, unless he
 // stands beside a hero of its own or its spies told it more); one it knows nothing of, not.
-export function botHireBias(input: TheInputAComputerRealmPlansFrom, h: Character) {
+/** A wanderer the realm may hire, as the hire bias reads him: his id, whose he is (none) and where he stands (botKnownSkills
+ *  reads his skills as the realm knows them from these). */
+interface AWandererAsTheHireBiasReadsHim {
+  readonly id: number;
+  readonly player: number | null | undefined;
+  readonly location: number;
+}
+export function botHireBias(input: TheInputAComputerRealmPlansFrom, h: AWandererAsTheHireBiasReadsHim) {
   const pi = input.seat;
   return theSkillsAreAFightersSkills(botKnownSkills(input, pi, h)) && botNeedsSlayer(input)
     ? theRecruiting.theWorthOfAFightingWandererToARealmWithNoFightingSlayer
