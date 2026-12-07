@@ -61,7 +61,7 @@ export function keepTheWorldTheComputerRealmsPlanFrom(
  *  game always holds and a world a test stages may leave out is filled as a save holds it: the map's provinces, the
  *  realms and the heroes as none; a realm's land as the provinces it owns (a save keeps the two in step); the realms it
  *  has met as those it stands with in a pair not Neutral (a realm declares a Treat or war only on a realm it has met,
- *  realmHasMet); a gap in a list of heroes, companies or items as no entry, in a province's features (whose places
+ *  realmHasMet); a gap in a list of heroes, companies, items or graves as no entry, in a province's features (whose places
  *  the lairs are named by) as a feature of nothing, undiscovered, and in the map as a province of nothing; and a seat the planning realm
  *  (`theSeatThatPlans`), a hero or a province names, where no realm stands in it, as a realm with no record but those
  *  lists. A saved game holds every one of them, with no gap, so its copy is filled with nothing. */
@@ -87,6 +87,8 @@ function theCopyOfAWorldTheComputerRealmsPlanFrom(theWorld: GameState, theSeatTh
         ]
       : [],
   );
+  // a gap in the graveyard as no grave, as a save holds none
+  world.heroGraveyard = (asItsGuardReadsIt(world.heroGraveyard) ?? []).filter((g) => asItsGuardReadsIt(g));
   world.world.provinces = world.world.provinces.map((q, id) =>
     !asItsGuardReadsIt(q)
       ? aProvinceOfNothingInAGap(id, world.world.cols)
