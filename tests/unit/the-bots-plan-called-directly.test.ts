@@ -171,7 +171,6 @@ const theAlignments =
   await import('../../src/engine/rules-on-plain-values/alignments-and-a-wandering-heros-hire-wage.ts');
 const theTurn = await import('../../src/engine/run-turn.ts');
 const theEvents = await import('../../src/engine/turn/events-and-their-audiences.ts');
-const { THE_HERO_WHOSE_ORDER_IS_RESOLVING, THE_PHASE_THE_LINE_IS_WRITTEN_IN } = theEvents;
 const theReckoning = await import('../../src/engine/titles/reckoning.ts');
 const thePersonalCombat = await import('../../src/engine/personal-combat/resolve-personal-combat.ts');
 const thePlansAndCombatants = await import('../../src/engine/personal-combat/speed-encounter-plans-and-combatants.ts');
@@ -558,11 +557,14 @@ describe('What the plan hands the passes', () => {
     expect(calls.map((c) => c.fn)).toEqual(PLAN_ORDER);
     expect(calls.every((c) => handedTheTurnsOwnWorldAndBots(c.args, tc))).toBe(true);
   });
-  test('the concessions are handed the turn’s context itself (whose GM’s log they write), and the Reckoning the realms’ calls themselves', () => {
+  test('the concessions are handed a way to tell the world that writes on the turn’s own log, and the Reckoning the realms’ calls themselves', () => {
     const { tc } = fresh(() => ({ bots: [1] }));
     const [calls] = standIn(PASSES, () => plan(tc), QUIET);
     const third = (f: string) => afterTheWorldAndTheBots(calls.find((c) => c.fn === f)?.args ?? [])[0];
-    expect(third('runBotConcessions')).toBe(tc);
+    const A_CONCESSION = { kind: 'a bot realm with no province concedes the game', realmName: 'The Realm of Fenmoor' };
+    const lines = (tc['turnLog'] as unknown[]).length;
+    (third('runBotConcessions') as Fn)(A_CONCESSION);
+    expect((json(tc['turnLog']) as { fact: unknown }[]).slice(lines).map((l) => l.fact)).toEqual([A_CONCESSION]);
     expect(third('runBotReckoning')).toBe(tc['reckoningCalls']);
   });
   test('a pass that writes to what it is handed writes to the turn’s own: the log’s lines and a call added are the turn’s', () => {
@@ -573,14 +575,7 @@ describe('What the plan hands the passes', () => {
     standIn(PASSES, () => plan(tc), {
       ...QUIET,
       runBotConcessions: (...args: unknown[]) => {
-        fn('emit')(afterTheWorldAndTheBots(args)[0], {
-          type: 'system',
-          fact: A_LINE,
-          audience: { actor: null, realms: [] },
-          hero: THE_HERO_WHOSE_ORDER_IS_RESOLVING,
-          phase: THE_PHASE_THE_LINE_IS_WRITTEN_IN,
-          system: true,
-        });
+        (afterTheWorldAndTheBots(args)[0] as Fn)(A_LINE);
       },
       runBotReckoning: (_G: unknown, _set: unknown, calls: unknown) => (calls as Set<number>).add(2),
     });

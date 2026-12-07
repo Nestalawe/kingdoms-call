@@ -23,6 +23,11 @@ import { THE_WEIGHTS_OF_THE_SEAT_IN_PLAY } from './the-weights-each-bot-realms-s
 import type { CharacterId } from '../../schemas/ids-of-provinces-heroes-and-realms.ts';
 import type { Character } from '../../schemas/saved-game-state.ts';
 import type { TurnContext } from '../turn/context.ts';
+import {
+  emit,
+  THE_HERO_WHOSE_ORDER_IS_RESOLVING,
+  THE_PHASE_THE_LINE_IS_WRITTEN_IN,
+} from '../turn/events-and-their-audiences.ts';
 
 // ── THE BOTS' PLAN: CONCESSIONS, MOVEMENT, MUSTER, ECONOMY, ACTIONS, SPRING ORDERS, HYGIENE, THE RECKONING, AND THE
 // DUEL FORECAST (plan P1-08l2: lifted out of resolveTurn) ─────────────────────────────────────────────────────────────
@@ -174,8 +179,18 @@ export function botRealmsPlanTheTurnConcessionsMovementMusterEconomyActionsSprin
   // the bots' record of their choices opens for the turn, where a page asks for it (the order hygiene closes it)
   theBotsRecordOpensForThePageThatAsks(theInputs);
   // Phase 3 (pre) — item 2: any bot realm that has lost its last province concedes before it plans
-  // a turn.
-  runBotConcessions(theInputs, turnContext);
+  // a turn; the world is told on the turn's log.
+  runBotConcessions(theInputs, (fact) => {
+    emit(turnContext, {
+      type: 'system',
+      fact,
+      audience: { actor: null, realms: [], seen: 'world' },
+      hero: THE_HERO_WHOSE_ORDER_IS_RESOLVING,
+      phase: THE_PHASE_THE_LINE_IS_WRITTEN_IN,
+      system: true,
+    });
+  });
+
   theBotsKeepWhatTheLoremastersBoardListedAtTheTurnsEnd(turnContext);
   runBotMovement(theInputs, {
     duelSim: (...a) => botHuntersDuelForecastFoughtOnCopiesOfBothHeroes(turnContext, ...a),

@@ -89,14 +89,9 @@ import { botDuelRating, botFillOrders, botPathAny, botPathLenAny, botSpyTarget }
 import { isCharmedNow } from '../heroes/charms-and-neutrals.ts';
 import { DISC_BY_ID, discMayBeOffered } from '../discoveries.ts';
 import type { ADiscoverysRow } from '../../content/discovery-effects-their-kinds-numbers-and-words.ts';
-import {
-  emit,
-  THE_HERO_WHOSE_ORDER_IS_RESOLVING,
-  THE_PHASE_THE_LINE_IS_WRITTEN_IN,
-} from '../turn/events-and-their-audiences.ts';
 import { theNameOfTheSpell } from './the-name-of-a-spell-by-its-slug.ts';
 import { asItsGuardReadsIt } from '../rules-on-plain-values/a-guarded-value-read-as-it-is-and-a-skill-held-above-nothing.ts';
-import type { TurnContext } from '../turn/context.ts';
+import type { TheFactOfABotsConcessionLine } from './the-facts-a-bots-concession-line-records.ts';
 import type { PhaseOrder } from '../../schemas/orders-a-realm-submits.ts';
 import type { Army, Character, Item, Province } from '../../schemas/saved-game-state.ts';
 import type {
@@ -2096,9 +2091,11 @@ export function botOrphanHostOrders(
 // stops being waited on
 // (realmExemptFromOrders) and it no longer counts toward the last-realm-standing victory test.
 // MUST run before the bot movement/economy/action passes so a conceding realm never writes orders.
+/** How the concessions tell the world that a realm conceded: the plan's entry point writes the line on the turn's log. */
+export type TheWayTheConcessionsTellTheWorld = (fact: TheFactOfABotsConcessionLine) => void;
 export function runBotConcessions(
   theInputs: TheInputsOfTheComputerRealmsBySeat,
-  turnContext: TurnContext | null | undefined,
+  tellTheWorld: TheWayTheConcessionsTellTheWorld | null | undefined,
 ) {
   const first = theInputs.values().next().value;
   if (!first) return;
@@ -2116,15 +2113,7 @@ export function runBotConcessions(
     if (input.view().provinces.some((pv) => pv.owner === pi)) return; // the holder as its map shows it (B-17cj)
     p.conceded = true;
     p.concededTurn = input.turn;
-    if (turnContext)
-      emit(turnContext, {
-        type: 'system',
-        fact: { kind: 'a bot realm with no province concedes the game', realmName: p.name },
-        audience: { actor: null, realms: [], seen: 'world' },
-        hero: THE_HERO_WHOSE_ORDER_IS_RESOLVING,
-        phase: THE_PHASE_THE_LINE_IS_WRITTEN_IN,
-        system: true,
-      });
+    if (tellTheWorld) tellTheWorld({ kind: 'a bot realm with no province concedes the game', realmName: p.name });
   });
 }
 
