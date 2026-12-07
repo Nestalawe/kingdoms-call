@@ -831,7 +831,7 @@ export function renderReportView(report: TheReportAsTheReportScreenReadsIt) {
       </div>`,
       )
     : kcHtml`<div style="color:#3a3224;font-size:.85rem">No provinces owned yet.</div>`;
-  theElementWithTheId('report-provinces', HTMLElement).innerHTML = String(provincesCard);
+  theElementWithTheId('report-provinces', HTMLElement).innerHTML = String(kcHtml`${provincesCard}`);
 
   // Intel — province info + hero sightings
   const sightings = report.heroSightings ?? [];
@@ -1240,7 +1240,7 @@ export function renderReportView(report: TheReportAsTheReportScreenReadsIt) {
         Special: '#3a7a6a',
       };
       discEl.innerHTML = String(
-        Object.entries(catMap).map(
+        kcHtml`${Object.entries(catMap).map(
           ([cat, discs]) => kcHtml`
         <div style="margin-bottom:12px">
           <div style="font-family:Cinzel,serif;font-size:.72rem;color:${(catColors[cat] ?? '') || '#555'};text-transform:uppercase;letter-spacing:.08em;margin-bottom:4px">
@@ -1253,7 +1253,7 @@ export function renderReportView(report: TheReportAsTheReportScreenReadsIt) {
           </div>`,
           )}
         </div>`,
-        ),
+        )}`,
       );
     }
   }
