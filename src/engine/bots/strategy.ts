@@ -112,7 +112,12 @@ import { theNameOfTheSpell } from './the-name-of-a-spell-by-its-slug.ts';
 import type { ProvinceId } from '../../schemas/ids-of-provinces-heroes-and-realms.ts';
 import { theAlignmentARealmReadsAs } from '../rules-on-plain-values/the-alignment-a-realm-reads-as-its-own-or-the-one-a-realm-of-none-reads-as.ts';
 import type { TheInputAComputerRealmPlansFrom } from './the-input-a-computer-realm-plans-from-its-view-its-realm-its-heroes-and-its-door.ts';
-import { botTurnCache, whetherTheProvinceIsItsOwnAsItsViewShows } from './intel.ts';
+import {
+  botTurnCache,
+  theCreedOfARealmAsTheComputerRealmKnowsIt,
+  theRaceOfARealmAsTheViewerKnowsIt,
+  whetherTheProvinceIsItsOwnAsItsViewShows,
+} from './intel.ts';
 import { theMapsColumnsAndRows } from './intel.ts';
 /** The realms as they stand, where the code reads the list unguarded. */
 function theWorldsRealmsAsTheyStand(input: TheInputAComputerRealmPlansFrom) {
@@ -1978,6 +1983,11 @@ export function botAssumedChar(input: TheInputAComputerRealmPlansFrom, e: Charac
   // B-17bx: a hero of no realm as the view shows him
   const k = botKnownSkills(input, pi, e);
   const c = aCopyMadeThroughJson(e);
+  // R-243: a rival realm's hero takes his realm's race and creed as the realm knows them (his own aren't in its report)
+  if (e.player != null) {
+    c.race = theRaceOfARealmAsTheViewerKnowsIt(input, e.player, pi) ?? '';
+    c.alignment = theCreedOfARealmAsTheComputerRealmKnowsIt(input, e.player) ?? '';
+  }
   c.skills = k ? { ...k } : { ...BOT_ASSUMED_SKILLS };
   c.items = theItemsTheBotsKnowARivalsHeroCarries(input, pi, e);
   c.hp = c.maxHp = THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.rivalsSkills.theHitPointsTheBotsAssumeOfARivalsHero;
