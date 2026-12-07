@@ -553,9 +553,17 @@ export function theBotsKeepWhatTheLoremastersBoardListed(
 export function theBotsKeptTheLoremastersBoardThisTurn(G: object & { readonly turn?: number | undefined }) {
   return theLoremastersBoardThisTurn.get(theKeyOfTheGameTheBotsKeepTheirMemoryBy(G))?.turn === G.turn;
 }
-/** A realm as the viewer's realm knows its discoveries (R-043): its own realm (or any, with no viewer named) as it
- *  is; a rival with only the discoveries the viewer's Loremaster's board listed of it, when the viewer's realm holds
- *  the board and its crown has met him; none otherwise (no realm, or no list kept this turn). */
+/** B-17ch (R-043): the ids of the discoveries the computer realm's Loremaster's board listed of rival realm `seat` as
+ *  the last turn ended, when its realm holds the board and its crown has met that realm; none otherwise. */
+export function theDiscoveriesTheLoremastersBoardListedOfARival(
+  input: TheInputAComputerRealmPlansFrom,
+  seat: number,
+): ReadonlySet<string> | null {
+  const kept = theLoremastersBoardThisTurn.get(input.theGamesKeyForTheBotsMemory);
+  if (!kept) return null;
+  if (kept.turn !== input.turn || kept.theHolder !== input.seat) return null;
+  return kept.theDiscoveriesOfEachMetRival.get(seat) ?? null;
+}
 /** B-17cg (R-043): realm `seat` as the computer realm knows its discoveries: its own record; a rival met with only
  *  the discoveries its Loremaster's board listed of it, while its realm holds the board, and the creed its Diplomacy
  *  card shows (no race: no report shows one); none otherwise. */
@@ -564,15 +572,16 @@ export function aRealmAsTheComputerRealmKnowsItsDiscoveries(
   seat: number,
 ): ARealmAsTheEstimatesReadIt | null {
   if (seat === input.seat) return input.realm() ?? null;
-  const kept = theLoremastersBoardThisTurn.get(input.theGamesKeyForTheBotsMemory);
-  if (kept?.turn !== input.turn || kept.theHolder !== input.seat) return null;
-  const listed = kept.theDiscoveriesOfEachMetRival.get(seat);
+  const listed = theDiscoveriesTheLoremastersBoardListedOfARival(input, seat);
   if (!listed) return null;
   return {
     alignment: theCreedOfARealmAsTheComputerRealmKnowsIt(input, seat) ?? undefined,
     discoveries: [...listed].map((id) => ({ id })),
   };
 }
+/** A realm as the viewer's realm knows its discoveries (R-043): its own realm (or any, with no viewer named) as it
+ *  is; a rival with only the discoveries the viewer's Loremaster's board listed of it, when the viewer's realm holds
+ *  the board and its crown has met him; none otherwise (no realm, or no list kept this turn). */
 // It stays on the board's list kept above (B-17bj): the view holds no such list, which is only in the turn's lines.
 // Takes the saved game: the duel forecast calls it for its hunter with the turn's context, no realm's input (B-17cg).
 export function aRealmAsTheViewerKnowsItsDiscoveries(

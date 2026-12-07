@@ -165,7 +165,6 @@ import {
   botTheProvincesOnTheMap,
   botTheProvinceAsItsViewListsIt,
   theProvinceAsTheRealmSeesItNow,
-  theViewOfARealmForTheInput,
 } from './intel.ts';
 
 // Its types (plan P1-10b45): each parameter typed as wide as the body's guards, so each guard stays.
@@ -2113,10 +2112,8 @@ export function runBotConcessions(
   eachComputerRealmPlansFromItsInputInItsSeat(theInputs, (input, pi) => {
     const p = input.realm();
     if (!p || p.conceded) return;
-    // its own provinces from its view where the turn kept the world aside (B-17bk)
-    const view = theViewOfARealmForTheInput(input, pi);
-    if ((view ? (asItsGuardReadsIt(view.me.provinces) ?? []) : (asItsGuardReadsIt(p.provinces) ?? [])).length > 0)
-      return;
+    // its own provinces from its view (B-17bk)
+    if ((asItsGuardReadsIt(input.view().me.provinces) ?? []).length > 0) return;
     // Belt and braces: the realm's own province list is the engine's record, but cross-check the
     // map so a stale/desynced list can never concede a bot that still holds ground.
     if (input.view().provinces.some((pv) => pv.owner === pi)) return; // the holder as its map shows it (B-17cj)

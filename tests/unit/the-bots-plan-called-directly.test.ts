@@ -378,7 +378,8 @@ const theInputTheEnginesModulesMake = (G: unknown, seat: unknown) =>
     G as Parameters<typeof theInputAComputerRealmPlansFrom>[0],
     seat as Parameters<typeof theInputAComputerRealmPlansFrom>[1],
   );
-/** The inputs a pass is handed, made by the engine's own copy of the input's file (as theInputTheEnginesModulesMake). */
+/** The inputs a pass is handed, made by the engine's own copy of the input's file, for a case whose memory of the turn
+ *  the engine's own modules keep (the Loremaster's board): the key they keep it by is that copy's. */
 const theInputsTheEnginesModulesMake = (G: unknown, bots: unknown) =>
   theEnginesInputsFile.theInputsOfTheComputerRealms(
     G as Parameters<typeof theInputsOfTheComputerRealms>[0],
@@ -3106,7 +3107,7 @@ describe('The spellcraft on what no matrix game hands it (P1-10b43)', () => {
             location: 0,
           }),
       ]),
-    ).toBe('[-1,-1,5,3,"throws TypeError",5]');
+    ).toBe('[-1,-1,5,5,"throws TypeError",5]');
   });
   test('a march planned, a path and a quarry on a world lacking its lists or a hero his plan', () => {
     const P0 = aProvince();
