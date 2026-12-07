@@ -485,8 +485,8 @@ export function botTrainOrders(
   if (P) {
     const lvl = Number(theSkillsOf(c)[skill]) || 0;
     let best: { readonly m: Character; readonly d: number; readonly sc: number } | null = null;
-    for (const m of theCharactersOf(input)) {
-      if (!(m && m.alive && m.player === pi && m.id !== c.id && !m._isHeir)) continue;
+    for (const m of input.heroes()) {
+      if (!(m.id !== c.id && !m._isHeir)) continue;
       const ml = Number(theSkillsOf(m)[skill]) || 0;
       if (ml <= lvl) continue;
       const mo = input.door.theOrdersOf(m.id);
@@ -1463,11 +1463,8 @@ export function botMageOrders(
   }
   const roles = _roles;
   let best: { readonly l: Character; readonly d: number } | null = null;
-  for (const l of theCharactersOf(input)) {
+  for (const l of input.heroes()) {
     if (!(
-      l &&
-      l.alive &&
-      l.player === pi &&
       roles.leaders.includes(l.id) &&
       theUnitsWithGapsOf(l).length >= theMage.theUnitsAGeneralMustLeadForAMageToJoinHim &&
       l.location !== c.location

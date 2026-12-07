@@ -73,6 +73,7 @@ import {
   aPaddingOrderForTheInput,
 } from './the-bots-record-of-their-choices-per-realm-per-turn-kept-outside-the-save.ts';
 import { theViewOfARealmForTheInput } from './intel.ts';
+import type { AProvinceTheBotsNameByItsIdAndPlace } from './intel.ts';
 /** The world's provinces as they stand, where the code reads the list unguarded. */
 function theWorldsProvincesAsTheyStand(input: TheInputAComputerRealmPlansFrom) {
   // the saved game, for the reads still to fix: its own (B-17ci)
@@ -487,7 +488,7 @@ export function botRaidTarget(
 // province it has never seen is not crossed (the destination may be one).
 export function botPathAny(
   input: TheInputAComputerRealmPlansFrom,
-  from: Province | null | undefined,
+  from: AProvinceTheBotsNameByItsIdAndPlace | null | undefined,
   toId: number | null | undefined,
   maxD: number,
 ): number[] | null {
@@ -498,10 +499,10 @@ export function botPathAny(
   prev[from.id] = null;
   const dirOf: Partial<Record<number, number>> = {};
   const theMap = botMapAsKnown(input, pi);
-  let q: Province[] = [from],
+  let q: AProvinceTheBotsNameByItsIdAndPlace[] = [from],
     depth = 0;
   while (q.length && depth < maxD) {
-    const next: Province[] = [];
+    const next: AProvinceTheBotsNameByItsIdAndPlace[] = [];
     depth++;
     let found = false;
     for (const cur of q) {
@@ -534,7 +535,7 @@ export function botPathAny(
 }
 export function botPathLenAny(
   input: TheInputAComputerRealmPlansFrom,
-  from: Province | null | undefined,
+  from: AProvinceTheBotsNameByItsIdAndPlace | null | undefined,
   toId: number | null | undefined,
   maxD: number,
 ) {
