@@ -2002,11 +2002,17 @@ export function theCommandersRealmAsTheComputerRealmKnowsItsDiscoveries(
 ) {
   return j != null && j === input.seat ? (input.realm() ?? null) : null;
 }
-/** B-17cg (R-043): the heroes the Druid check reads beside a commander, for the computer realm: its own living heroes,
- *  whole, and the others it sees, as its view shows them (theHeroAsTheRealmSeesHim: the things its spies' record names,
- *  so an aura its report doesn't show lifts no one). */
-export function theHeroesTheDruidCheckReadsForTheComputerRealm(input: TheInputAComputerRealmPlansFrom): Character[] {
-  return [...input.heroes(), ...botTheHeroesItSeesAsItsViewShowsThem(input, input.seat)];
+/** B-17cg (R-043): the heroes the Druid check reads beside a commander of realm `j`, for the computer realm. Only his
+ *  own realm's heroes can lift him (an aura spreads to its bearer's realm), so: for a commander of its own, its own
+ *  living heroes, whole, and its view is never asked; for another's, or one of no realm, the heroes of his realm it
+ *  sees, as its view shows them (theHeroAsTheRealmSeesHim: the things its spies' record names, so an aura its report
+ *  doesn't show lifts no one). */
+export function theHeroesTheDruidCheckReadsForTheComputerRealm(
+  input: TheInputAComputerRealmPlansFrom,
+  j: number | null | undefined,
+): Character[] {
+  if (j != null && j === input.seat) return [...input.heroes()];
+  return botTheHeroesItSeesAsItsViewShowsThem(input, input.seat).filter((h) => h.player === (j ?? null));
 }
 // Does this commander lead any unit at a Druid shortfall? Returns the worst shortfall (0 = none).
 export function botDruidShortfall(
@@ -2018,8 +2024,7 @@ export function botDruidShortfall(
   // B-17cg (R-043): his realm and the heroes beside him as the computer realm knows them
   const align = theCreedACommanderLeadsWithAsTheComputerRealmKnowsIt(input, c.player);
   const theRealm = theCommandersRealmAsTheComputerRealmKnowsItsDiscoveries(input, c.player);
-  // the heroes beside him, read once, inside the check (a check that fails counts the unit whole)
-  let theHeroesBeside: Character[] | undefined;
+  const theHeroesBeside = theHeroesTheDruidCheckReadsForTheComputerRealm(input, c.player);
   let worst = 0;
   (armies ?? c.armies ?? []).forEach((a) => {
     if (!a) return;
@@ -2030,7 +2035,7 @@ export function botDruidShortfall(
         a,
         align,
         aRealmsDiscoveriesLetABeastFollowWithoutItsDruid(theRealm, { theUnitsType: a.type }),
-        (theHeroesBeside ??= theHeroesTheDruidCheckReadsForTheComputerRealm(input)),
+        theHeroesBeside,
       );
     } catch {
       m = 1;

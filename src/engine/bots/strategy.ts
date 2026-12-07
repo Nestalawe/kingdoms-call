@@ -1354,7 +1354,7 @@ export function botRecruitableTypes(
         { type: t, race: (prov.race ?? '') || THE_RACE_A_COMPANY_OR_PROVINCE_OF_NO_RACE_READS_AS },
         align,
         aRealmsDiscoveriesLetABeastFollowWithoutItsDruid(theRealm, { theUnitsType: t }),
-        theHeroesTheDruidCheckReadsForTheComputerRealm(input),
+        theHeroesTheDruidCheckReadsForTheComputerRealm(input, cmdr.player),
       );
     } catch {
       m = 1;
