@@ -916,7 +916,13 @@ function aRivalsTreasuryAsTheVaultkeepersHolderIsToldIt(
 }
 /** The seat of the Vaultkeeper's holder, while the titles are public (as the board reads it); else none. */
 function theVaultkeepersHolderWhileTheTitlesArePublic(input: TheInputAComputerRealmPlansFrom): number | null {
-  // the saved game, for the reads still to fix: its own (B-17ci)
+  // as the realm's Titles card shows it, from the world as the last turn ended (R-043)
+  const view = input.view();
+  if (view)
+    return view.titles.public
+      ? (view.titles.holders?.[THE_TITLE_WHOSE_BOARD_TELLS_ITS_HOLDER_EACH_RIVALS_TREASURY]?.playerIndex ?? null)
+      : null;
+  // the saved game, for the reads still to fix: a world no turn kept (B-17ck)
   const G = input.theSavedGameForTheReadsStillToFix;
   if (!((input.turn || 1) >= TITLES_PUBLIC_FROM_TURN || !!G.gameOver)) return null;
   return computeStandings(G).titles[THE_TITLE_WHOSE_BOARD_TELLS_ITS_HOLDER_EACH_RIVALS_TREASURY]?.playerIndex ?? null;
