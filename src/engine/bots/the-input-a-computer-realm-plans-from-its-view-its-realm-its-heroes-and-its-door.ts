@@ -1,10 +1,12 @@
 // ── THE INPUT A COMPUTER REALM PLANS FROM: ITS VIEW, ITS REALM, ITS HEROES AND ITS DOOR (B-17cf, BOT-V1) ────
 // R-043: a computer realm may read only what a player in its seat could. This type says what that is:
-// - its view: the world as the last turn ended, as its realm sees it (theViewAComputerRealmPlansFrom; null where no
-//   turn kept the world, as in a test that stages one);
+// - its view: the world as the last turn ended, as its realm sees it (theViewAComputerRealmPlansFrom); where no turn
+//   kept the world (a test that stages one), the view made on the spot from the world as it stands when first asked
+//   (a maintainer's answer of 7 December), so the bots never read past the realm's view;
 // - its realm: its own record as it stands now, which also holds the bots' memory (the `_bot…` fields, kept within
 //   R-043's limits);
-// - its heroes: its own living heroes as they stand now (the bots write their plans and stances on them);
+// - its heroes: its own living heroes as they stand now (the bots write their plans and stances on them), and its own
+//   fallen ones (its own facts);
 // - its door: each of its own living heroes' five phases in the turn's orders, read and written by his id, for the
 //   player portal's door to send (the-computer-realms-orders-through-the-player-portals-door.ts). It refuses any other
 //   hero: when the bots plan, the human realms' orders are already in the turn's orders, and no realm may read
@@ -18,11 +20,14 @@
 // take a computer realm's input (B-17cg to B-17cj); a function that still reads the saved game, or hands it to a helper
 // not yet switched, reads it through this field, in a line that names the rows whose helpers it still hands it to.
 // B-17ck deletes the field.
-import type { PlayerView } from '../sight/what-each-realm-may-see-of-the-world.ts';
+import { type PlayerView, playerView } from '../sight/what-each-realm-may-see-of-the-world.ts';
 import type { Character, GameState } from '../../schemas/saved-game-state.ts';
 import type { PhaseOrder } from '../../schemas/orders-a-realm-submits.ts';
 import { asItsGuardReadsIt } from '../rules-on-plain-values/a-guarded-value-read-as-it-is-and-a-skill-held-above-nothing.ts';
-import { theViewAComputerRealmPlansFrom } from './the-world-a-computer-realm-plans-from-kept-as-the-last-turn-ended.ts';
+import {
+  theViewAComputerRealmPlansFrom,
+  theViewOfAWorldNoTurnKeptMadeOnTheSpot,
+} from './the-world-a-computer-realm-plans-from-kept-as-the-last-turn-ended.ts';
 import {
   theKeyOfTheGameTheBotsKeepTheirMemoryBy,
   type TheKeyOfAGameTheBotsKeepTheirMemoryBy,
@@ -48,13 +53,16 @@ export interface TheInputAComputerRealmPlansFrom {
   readonly seat: number;
   /** The turn being planned. */
   readonly turn: number;
-  /** The realm's view of the world as the last turn ended; null where no turn kept the world. */
-  readonly view: () => PlayerView | null;
+  /** The realm's view of the world as the last turn ended; where no turn kept the world, the view made on the spot
+   *  when first asked, the same at every later ask. */
+  readonly view: () => PlayerView;
   /** The realm's own record as it stands now, with the bots' memory on it; undefined for a seat with no realm (or a
    *  world a test stages without its list of realms). */
   readonly realm: () => ARealmsRecord | undefined;
   /** The realm's own living heroes as they stand now (none on a world a test stages without its list of heroes). */
   readonly heroes: () => readonly Character[];
+  /** The realm's own fallen heroes, its own facts as they stand (none on a world a test stages without its list). */
+  readonly theFallenHeroes: () => readonly Character[];
   /** The door for orders: its own living heroes' five phases, by hero id. */
   readonly door: TheDoorForARealmsOrders;
   /** The difficulty the GM set for the computer realms, as the game's settings hold it (a setting, no secret). */
@@ -79,13 +87,18 @@ export function theInputAComputerRealmPlansFrom(G: GameState, seat: number): The
     );
   /** The turn's orders as they stand when asked, by hero. */
   const theTurnsOrders = (): Partial<Record<string, APhaseOfAPlan[]>> => G.turnOrders;
+  let theViewMadeOnTheSpot: PlayerView | undefined;
   return {
     seat,
     turn: G.turn,
-    view: () => theViewAComputerRealmPlansFrom(G, seat),
+    view: () =>
+      theViewAComputerRealmPlansFrom(G, seat) ??
+      (theViewMadeOnTheSpot ??= theViewOfAWorldNoTurnKeptMadeOnTheSpot(G, seat, playerView)),
     realm: () => (asItsGuardReadsIt(G.players) ?? [])[seat] ?? undefined,
     heroes: () =>
       (asItsGuardReadsIt(G.characters) ?? []).filter((c) => asItsGuardReadsIt(c) && c.alive && c.player === seat),
+    theFallenHeroes: () =>
+      (asItsGuardReadsIt(G.characters) ?? []).filter((c) => asItsGuardReadsIt(c) && !c.alive && c.player === seat),
     door: {
       theOrdersOf: (heroId) => (isItsOwnLivingHero(heroId) ? theTurnsOrders()[String(heroId)] : undefined),
       writeTheOrdersOf: (heroId, phases) => {
