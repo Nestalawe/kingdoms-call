@@ -2455,6 +2455,7 @@ describe("The strategy's helpers on what no matrix game hands them (P1-10b41)", 
         },
         () => {
           // a host of realm 1 seen in realm 0's column 1, beside realm 0's hero: column 0, with no heroes or garrison listed
+          // (B-17cg, R-043: column 1 lists no heroes, so its report counts none there, and the host is reckoned by his band)
           const G = aWorld({
             world: { cols: 5, provinces: [aProvince({ tax: 2 }), aProvince({ id: 1, col: 1, tax: 2 })] },
             players: [{}, {}],

@@ -2016,6 +2016,30 @@ export function botTargetDefence(
   }
   return s * BOT_DEF_BONUS;
 }
+/** B-17cg (R-043): the creed a commander of realm `j` leads with, as the Druid check reads it for the computer realm:
+ *  its own realm's; another's as its Diplomacy card shows it, a realm it never met's as none (R-241); a commander of
+ *  no realm's as a realm of none reads. */
+export function theCreedACommanderLeadsWithAsTheComputerRealmKnowsIt(
+  input: TheInputAComputerRealmPlansFrom,
+  j: number | null | undefined,
+): string {
+  return theCreedARealmFightsWithAsTheComputerRealmKnowsIt(input, j);
+}
+/** B-17cg (R-043): the realm a commander of realm `j` serves, as the Druid check reads its discoveries for the computer
+ *  realm: its own record; none for another realm (its report lists no rival's discoveries but the Loremaster's board,
+ *  which the estimates read) or for a commander of no realm. */
+export function theCommandersRealmAsTheComputerRealmKnowsItsDiscoveries(
+  input: TheInputAComputerRealmPlansFrom,
+  j: number | null | undefined,
+) {
+  return j != null && j === input.seat ? (input.realm() ?? null) : null;
+}
+/** B-17cg (R-043): the heroes the Druid check reads beside a commander, for the computer realm: its own living heroes,
+ *  whole, and the others it sees, as its view shows them (theHeroAsTheRealmSeesHim: the things its spies' record names,
+ *  so an aura its report doesn't show lifts no one). */
+export function theHeroesTheDruidCheckReadsForTheComputerRealm(input: TheInputAComputerRealmPlansFrom): Character[] {
+  return [...input.heroes(), ...botTheHeroesItSeesAsItsViewShowsThem(input, input.seat)];
+}
 // Does this commander lead any unit at a Druid shortfall? Returns the worst shortfall (0 = none).
 export function botDruidShortfall(
   input: TheInputAComputerRealmPlansFrom,
@@ -2023,8 +2047,11 @@ export function botDruidShortfall(
   armies: TheUnitsAsTheEstimatesWeighThem,
 ): number {
   if (!c) return 0;
-  const align = theAlignmentARealmReadsAs(c.player != null ? theRealmsOf(input)[c.player]?.alignment : undefined);
-  const theRealm = c.player != null ? theRealmsOf(input)[c.player] : null;
+  // B-17cg (R-043): his realm and the heroes beside him as the computer realm knows them
+  const align = theCreedACommanderLeadsWithAsTheComputerRealmKnowsIt(input, c.player);
+  const theRealm = theCommandersRealmAsTheComputerRealmKnowsItsDiscoveries(input, c.player);
+  // the heroes beside him, read once, inside the check (a check that fails counts the unit whole)
+  let theHeroesBeside: Character[] | undefined;
   let worst = 0;
   (armies ?? c.armies ?? []).forEach((a) => {
     if (!a) return;
@@ -2035,7 +2062,7 @@ export function botDruidShortfall(
         a,
         align,
         aRealmsDiscoveriesLetABeastFollowWithoutItsDruid(theRealm, { theUnitsType: a.type }),
-        theWorldsCharactersAsTheyStand(input),
+        (theHeroesBeside ??= theHeroesTheDruidCheckReadsForTheComputerRealm(input)),
       );
     } catch {
       m = 1;

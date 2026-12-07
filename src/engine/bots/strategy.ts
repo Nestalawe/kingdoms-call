@@ -43,8 +43,11 @@ import {
   theStrengthOfACompanyAfterItsKinTheGroundAndItsRaceGiftsAsTheBotsWeighIt,
   botRelationRaw,
   botSees,
-  botSeesChar,
   botTheHeroAsItsViewShowsHim,
+  botTheHeroesItSeesAsItsViewShowsThem,
+  theCreedACommanderLeadsWithAsTheComputerRealmKnowsIt,
+  theCommandersRealmAsTheComputerRealmKnowsItsDiscoveries,
+  theHeroesTheDruidCheckReadsForTheComputerRealm,
   theNameOfAHeroAsTheRealmKnowsIt,
   theRealmHasWordThatTheHeroFell,
   botTuning,
@@ -629,17 +632,14 @@ export function botUnderAttack(input: TheInputAComputerRealmPlansFrom) {
   const pi = input.seat;
   // an enemy host counts only once the realm can see it (in our own land, or in ground we have eyes
   // on beside it) — botSeesChar is the same rule the player's map uses.
-  return theCharactersOf(input).some((e) => {
+  return botTheHeroesItSeesAsItsViewShowsThem(input, pi).some((e) => {
     if (!(
-      asItsGuardReadsIt(e) &&
-      e.alive &&
       e.player != null &&
       e.player !== pi &&
       whetherAHeroItSeesLeadsCompanies(input, e) && // his host as its report's band shows it (R-043)
       botRelationRaw(input, pi, e.player) === THE_STATES_TWO_REALMS_STAND_IN.atWar
     ))
       return false;
-    if (!botSeesChar(input, pi, e)) return false;
     const P = botTheProvinceOnTheMap(input, e.location);
     if (!P) return false;
     // its own land from its view where the turn kept the world (B-17bo)
@@ -1344,18 +1344,15 @@ export function botRecruitableTypes(
   input: TheInputAComputerRealmPlansFrom | null | undefined,
   cmdr: Character | null | undefined,
 ) {
-  // the saved game, for the reads still to fix: its own (B-17cg)
-  const G = input?.theSavedGameForTheReadsStillToFix;
   // rank by the strength the intended COMMANDER gets out of the unit (Druid shortfall applied, race
   // = the province's race as the engine assigns it), not the raw table value — a Druid-0 king
   // buying Cave Trolls at −60% was throwing gold away.
   const effOf = (t: string) => {
     const base = (UNIT_BASE_STR[t] ?? 0) || theMusters.theStrengthAUnitOfNoWrittenStrengthIsRankedBy;
-    if (!G || !cmdr) return base;
-    const align = theAlignmentARealmReadsAs(
-      cmdr.player != null ? (asItsGuardReadsIt(G.players) ?? [])[cmdr.player]?.alignment : undefined,
-    );
-    const theRealm = cmdr.player != null ? (asItsGuardReadsIt(G.players) ?? [])[cmdr.player] : null;
+    if (!input || !cmdr) return base;
+    // B-17cg (R-043): his realm and the heroes beside him as the computer realm knows them
+    const align = theCreedACommanderLeadsWithAsTheComputerRealmKnowsIt(input, cmdr.player);
+    const theRealm = theCommandersRealmAsTheComputerRealmKnowsItsDiscoveries(input, cmdr.player);
     let m: number;
     try {
       m = druIdPenaltyMult(
@@ -1363,7 +1360,7 @@ export function botRecruitableTypes(
         { type: t, race: (prov.race ?? '') || THE_RACE_A_COMPANY_OR_PROVINCE_OF_NO_RACE_READS_AS },
         align,
         aRealmsDiscoveriesLetABeastFollowWithoutItsDruid(theRealm, { theUnitsType: t }),
-        G.characters,
+        theHeroesTheDruidCheckReadsForTheComputerRealm(input),
       );
     } catch {
       m = 1;
@@ -1396,7 +1393,7 @@ export function botRecruitableTypes(
   // Sept 2026 (Toby): a general raises troops of his own blood and the king's (+20% kinship each) and never
   // troops of the grudge race (Elf↔Dwarf, Human↔Orc: −20% under him) while any other muster is possible — a
   // grudge-race province yields nothing to that commander; the feeder pipeline brings him kin instead.
-  if (G && cmdr) {
+  if (input && cmdr) {
     const RIV: Partial<Record<string, string>> = { ...KC_RIVAL_RACE };
     const pr = (prov.race ?? '') || THE_RACE_A_COMPANY_OR_PROVINCE_OF_NO_RACE_READS_AS;
     if (cmdr.race && RIV[pr] === cmdr.race && !isTheRaceTheWildsOrOneOfItsSubRaces(pr)) {
@@ -1485,14 +1482,11 @@ export function botMaxEnemyStack(input: TheInputAComputerRealmPlansFrom) {
   // the biggest host this realm has EYES ON, not the biggest in the world, as its report shows it: where the report
   // names only a band, the band's reckoning, so the weight is met by band (B-17bv, R-043)
   let mx = 0;
-  theCharactersOf(input).forEach((c) => {
+  botTheHeroesItSeesAsItsViewShowsThem(input, pi).forEach((c) => {
     if (
-      asItsGuardReadsIt(c) &&
-      c.alive &&
       c.player != null &&
       c.player !== pi &&
-      botRelationRaw(input, pi, c.player) === THE_STATES_TWO_REALMS_STAND_IN.atWar &&
-      botSeesChar(input, pi, c)
+      botRelationRaw(input, pi, c.player) === THE_STATES_TWO_REALMS_STAND_IN.atWar
     ) {
       const n = theCompaniesOfAHostAsTheRealmSeesThem(input, pi, c).length;
       if (n > mx) mx = n;
@@ -1670,15 +1664,12 @@ export function botNearbyThreat(input: TheInputAComputerRealmPlansFrom, c: Chara
   const P = botTheProvinceOnTheMap(input, c.location);
   if (!P) return false;
   // a host nearby sets a watch only if the realm can see it standing there.
-  return theCharactersOf(input).some(
+  return botTheHeroesItSeesAsItsViewShowsThem(input, pi).some(
     (e) =>
-      asItsGuardReadsIt(e) &&
-      e.alive &&
       e.player != null &&
       e.player !== pi &&
       whetherAHeroItSeesLeadsCompanies(input, e) && // his host as its report's band shows it (R-043)
       botRelationRaw(input, pi, e.player) !== THE_STATES_TWO_REALMS_STAND_IN.allied &&
-      botSeesChar(input, pi, e) &&
       (() => {
         const X = botTheProvinceOnTheMap(input, e.location);
         return (
@@ -1840,17 +1831,15 @@ export function botUpdateIntel(input: TheInputAComputerRealmPlansFrom) {
   const I = p._botIntel ?? { generals: {}, heroes: {} };
   p._botIntel = I;
   const turn = input.turn || 0;
-  theCharactersOf(input).forEach((e) => {
-    if (!(asItsGuardReadsIt(e) && e.player != null && e.player !== pi)) return;
-    if (!e.alive) {
-      // R-043 (B-17k1): a note stands until the realm has word of his death (else it lapses with its age)
-      if (theRealmHasWordThatTheHeroFell(input, e.id)) {
-        delete I.generals[e.id];
-        delete I.heroes[e.id];
-      }
-      return;
-    }
-    if (!botSeesChar(input, pi, e)) return;
+  // R-043 (B-17k1): a note stands until the realm has word of his death (else it lapses with its age)
+  [I.generals, I.heroes].forEach((M) => {
+    Object.keys(M).forEach((k) => {
+      if (theRealmHasWordThatTheHeroFell(input, Number(k))) delete M[k];
+    });
+  });
+  // each rival hero it sees, as its view shows him (B-17cg)
+  botTheHeroesItSeesAsItsViewShowsThem(input, pi).forEach((e) => {
+    if (e.player == null || e.player === pi) return;
     // B-17bv (R-043): the note keeps his host as the report showed it, the band's reckoning where it named only a band
     const itsCompanies = theCompaniesOfAHostAsTheRealmSeesThem(input, pi, e);
     const rec = {
