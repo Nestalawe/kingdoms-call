@@ -176,7 +176,7 @@ function aMoveOrderOnThePath(d: number | undefined, desc: string) {
 }
 /** The best target a sea strike has found: its province, score and hops, a fight there, a rendezvous with a general. */
 interface ASeaTarget {
-  readonly N: Province;
+  readonly N: AProvinceTheBotsNameByItsIdAndPlace;
   /** Its land as the realm's map shows it. */
   readonly terrain: string;
   readonly sc: number;
@@ -186,7 +186,7 @@ interface ASeaTarget {
 }
 /** The best target an air strike has found: its province, score and hops, and a fight there. */
 interface AnAirTarget {
-  readonly N: Province;
+  readonly N: AProvinceTheBotsNameByItsIdAndPlace;
   /** Its land as the realm's map shows it. */
   readonly terrain: string;
   readonly sc: number;
@@ -1465,9 +1465,7 @@ export function botSeaStrike(
 ) {
   const pi = input.seat;
   if (maxHops <= 0 || botSeaCap(c.armies, c) === 'land') return null;
-  // the province he stands in, by its id (the walk below still reads the world's list: B-17cg)
-  const P = theWorldsProvincesAsTheyStand(input)[where.id];
-  if (!P) return null;
+  const P = where; // the province he stands in, as the realm's view lists it; the walk reads the view's map (R-043)
   const margin = botMarginFor(input, c, T);
   const plainStr = botBattleForce(input, c, null, 'plain', undefined);
   const k = plainStr > 0 ? myStr / plainStr : 1;
@@ -1483,7 +1481,7 @@ export function botSeaStrike(
   // Each water and coast is read off the realm's map (R-043): its land and holder as the report last gave them; the
   // fleet neither sails through nor makes for a province the realm has never seen.
   const theMap = botMapAsKnown(input, pi);
-  const consider = (N: Province | null | undefined, d: number) => {
+  const consider = (N: AProvinceTheBotsNameByItsIdAndPlace | null | undefined, d: number) => {
     if (!N || N.id === P.id) return;
     const onTheMap = theMap[N.id];
     if (onTheMap?.terrain == null) return;
@@ -1575,11 +1573,11 @@ export function botSeaStrike(
     if (sc != null && (!top.best || sc > top.best.sc)) top.best = { N, terrain, sc, d, fight, rv };
   };
   while (q.length && depth < maxHops) {
-    const next: Province[] = [];
+    const next: AProvinceTheBotsNameByItsIdAndPlace[] = [];
     depth++;
     q.forEach((cur) => {
       for (let i = 0; i < 6; i++) {
-        const N = botNeighbourProv(input, cur, i);
+        const N = botTheNeighbourOnTheMap(input, cur, i);
         if (!N || prev[N.id] !== undefined) continue;
         const onTheMap = theMap[N.id];
         if (onTheMap?.terrain == null) continue; // a blank on the realm's map: not sailed through
@@ -1641,9 +1639,7 @@ export function botAirStrike(
 ) {
   const pi = input.seat;
   if (maxHops <= 0 || !getFlyCapability(c.armies)) return null;
-  // the province he stands in, by its id (the walk below still reads the world's list: B-17cg)
-  const P = theWorldsProvincesAsTheyStand(input)[where.id];
-  if (!P) return null;
+  const P = where; // the province he stands in, as the realm's view lists it; the walk reads the view's map (R-043)
   const margin = botMarginFor(input, c, T);
   const plainStr = botBattleForce(input, c, null, 'plain', undefined);
   const k = plainStr > 0 ? myStr / plainStr : 1;
@@ -1651,9 +1647,9 @@ export function botAirStrike(
   // Each province is read off the realm's map (R-043): its land and holder as the report last gave them; the column
   // neither flies over nor makes for a province the realm has never seen.
   const theMap = botMapAsKnown(input, pi);
-  const touchesOurs = (N: Province) => {
+  const touchesOurs = (N: AProvinceTheBotsNameByItsIdAndPlace) => {
     for (let j = 0; j < 6; j++) {
-      const K = botNeighbourProv(input, N, j);
+      const K = botTheNeighbourOnTheMap(input, N, j);
       if (K && theMap[K.id]?.owner === pi) return true;
     }
     return false;
@@ -1664,7 +1660,7 @@ export function botAirStrike(
   let q = [P],
     depth = 0;
   const top: { best: AnAirTarget | null } = { best: null };
-  const winnable = (N: Province, terrain: string) => {
+  const winnable = (N: AProvinceTheBotsNameByItsIdAndPlace, terrain: string) => {
     const bo = theMap[N.id]?.owner;
     if (bo === pi || (bo != null && botRelationRaw(input, pi, bo) !== THE_STATES_TWO_REALMS_STAND_IN.atWar))
       return null;
@@ -1680,7 +1676,7 @@ export function botAirStrike(
     if (tStr > 0 && strIn(terrain) < tStr * eff) return null;
     return { tStr, ec, bo };
   };
-  const consider = (N: Province | null | undefined, d: number) => {
+  const consider = (N: AProvinceTheBotsNameByItsIdAndPlace | null | undefined, d: number) => {
     if (!N || N.id === P.id) return;
     const terrain = theMap[N.id]?.terrain;
     if (terrain == null) return;
@@ -1703,7 +1699,7 @@ export function botAirStrike(
       d * theStrikes.whatEachStepOfFlyingTakesOffAnAirborneColumnsTarget;
     if (!top.best || sc > top.best.sc) top.best = { N, terrain, sc, d, fight: w.tStr > 0 };
   };
-  const passable = (N: Province) => {
+  const passable = (N: AProvinceTheBotsNameByItsIdAndPlace) => {
     const onTheMap = theMap[N.id];
     if (onTheMap?.terrain == null) return false;
     const holder = onTheMap.owner;
@@ -1715,11 +1711,11 @@ export function botAirStrike(
           (holder != null && botRelationRaw(input, pi, holder) === THE_STATES_TWO_REALMS_STAND_IN.allied);
   };
   while (q.length && depth < maxHops) {
-    const next: Province[] = [];
+    const next: AProvinceTheBotsNameByItsIdAndPlace[] = [];
     depth++;
     q.forEach((cur) => {
       for (let i = 0; i < 6; i++) {
-        const N = botNeighbourProv(input, cur, i);
+        const N = botTheNeighbourOnTheMap(input, cur, i);
         if (!N || prev[N.id] !== undefined) continue;
         prev[N.id] = cur.id;
         dirOf[N.id] = i;
