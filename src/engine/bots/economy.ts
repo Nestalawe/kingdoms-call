@@ -582,9 +582,32 @@ export function runBotOrderHygiene(theInputs: TheInputsOfTheComputerRealmsBySeat
         }
       });
       H.sort((a, b) => a[1] - b[1]);
+      // the wanderer a hire names, where he stands and his wage, as its report shows him (R-043): among the heroes it
+      // sees, else on a province's Hire list; where no turn kept the world, as he stands
+      const view = input.view();
+      const theWandererAsItKnowsHim = (id: number): { id: number; location: number; wage: number | null } | null => {
+        if (view) {
+          const seen = view.heroesItSees.find((z) => z.id === id && z.player === null);
+          if (seen?.location != null) return { id, location: seen.location, wage: seen.hireWage ?? null };
+          for (const q of view.provinces) {
+            const listed = (asItsGuardReadsIt(q.wanderersItCouldHire) ?? []).find((z) => z.id === id);
+            if (listed) return { id, location: q.id, wage: listed.hireWage ?? null };
+          }
+          return null;
+        }
+        const h = theCharactersOf(input).find((z) => z?.id === id);
+        if (h?.player !== null || !h.alive) return null;
+        const wage = heroHireWage(
+          theAlignmentARealmReadsAs(P.alignment),
+          h.alignment,
+          doARealmsDiscoveriesWaiveTheHiringBan(P),
+          h,
+        );
+        return { id: h.id, location: h.location, wage };
+      };
       H.forEach(([c, p, x]) => {
-        const h = theCharactersOf(input).find((z) => z?.id === parseInt(x.target));
-        if (h?.player !== null || !h.alive) {
+        const h = theWandererAsItKnowsHim(parseInt(x.target));
+        if (!h) {
           dead.push([c, p]);
           bump('hireGone');
           return;
@@ -599,12 +622,7 @@ export function runBotOrderHygiene(theInputs: TheInputsOfTheComputerRealmsBySeat
           bump('hireElsewhere');
           return;
         }
-        const w = heroHireWage(
-          theAlignmentARealmReadsAs(P.alignment),
-          h.alignment,
-          doARealmsDiscoveriesWaiveTheHiringBan(P),
-          h,
-        );
+        const w = h.wage;
         if (w == null || gold < w) {
           dead.push([c, p]);
           bump('hireUnaffordable');

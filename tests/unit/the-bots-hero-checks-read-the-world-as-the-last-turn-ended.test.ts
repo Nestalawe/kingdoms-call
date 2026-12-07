@@ -37,6 +37,7 @@ import { theSkillsARealmHasEarnedOfAHeroAsTheWorldStands } from '../../src/engin
 import { keepTheWorldTheComputerRealmsPlanFrom } from '../../src/engine/bots/the-world-a-computer-realm-plans-from-kept-as-the-last-turn-ended.ts';
 import { playerView } from '../../src/engine/sight/what-each-realm-may-see-of-the-world.ts';
 import { upgradeGameState } from '../../src/engine/saves/upgrade-a-saved-game-and-check-it.ts';
+import type { GameState } from '../../src/schemas/saved-game-state.ts';
 import { THE_STATES_TWO_REALMS_STAND_IN } from '../../src/content/the-relations-between-two-realms-the-three-states-a-pair-stands-in-and-the-treat-declaration.ts';
 import { THE_TREAT_DECLARATION } from '../../src/content/the-relations-between-two-realms-the-three-states-a-pair-stands-in-and-the-treat-declaration.ts';
 import { THE_DIPLOMACY_LADDER } from '../../src/content/the-diplomacy-ladder-a-mutual-treats-step-a-wars-step-the-overtures-kind-and-the-small-games-alliance-limit.ts';
@@ -51,6 +52,7 @@ import { ALL_MAGIC_ITEMS_P } from '../../src/content/kingdoms-call-data.ts';
 import { botDuelStance, botSignaturePre } from '../../src/engine/bots/missions.ts';
 import { botWarAssess } from '../../src/engine/bots/war.ts';
 import { runBotMovement } from '../../src/engine/bots/movement.ts';
+import { runBotOrderHygiene } from '../../src/engine/bots/economy.ts';
 import { botHomeThreat, botStealTarget } from '../../src/engine/bots/specialists.ts';
 import { botHuntTarget } from '../../src/engine/bots/spellcraft.ts';
 import { theViewAComputerRealmPlansFrom } from '../../src/engine/bots/the-world-a-computer-realm-plans-from-kept-as-the-last-turn-ended.ts';
@@ -867,5 +869,39 @@ describe("the bots' hero checks read the world as the last turn ended", () => {
   test('an unarmed hero seeks a wanderer it sees at the wage its report names (R-043)', () => {
     const { orders, hire } = theOrdersOfASeekerOfAWanderer(0);
     expect(orders, 'he sets out to hire him').toContain(hire);
+  });
+  test('the hygiene keeps a hire on a wanderer as its report shows him, though he has since fallen (R-043)', () => {
+    const { b, me } = stage();
+    me['alignment'] = 'Neutral';
+    me['gold'] = 50;
+    const hirer = b.hero({ player: 0, at: b.X });
+    const wanderer = b.hero({ player: 0, at: b.X });
+    wanderer.player = null;
+    const G = b.state();
+    upgradeGameState(G);
+    keepTheWorldTheComputerRealmsPlanFrom(G, playerView);
+    // since the last turn ended, the wanderer has fallen: its report still shows him for hire
+    Reflect.set(
+      b.must(
+        G.characters.find((c) => c.id === wanderer.id),
+        'the wanderer',
+      ),
+      'alive',
+      false,
+    );
+    const hold = { action: 'defend', target: '', extra: '', desc: 'Hold' };
+    const thePlans: unknown = {
+      [String(hirer.id)]: [
+        { action: 'hire', target: String(wanderer.id), extra: '', desc: 'Hire' },
+        hold,
+        hold,
+        hold,
+        hold,
+      ],
+    };
+    // a staged plan holds only the fields the hygiene reads
+    G.turnOrders = thePlans as GameState['turnOrders'];
+    runBotOrderHygiene(theInputsOfTheComputerRealms(G, new Set([0])));
+    expect(JSON.stringify(G.turnOrders[String(hirer.id)]?.[0] ?? null), 'the hire kept').toContain('"action":"hire"');
   });
 });
