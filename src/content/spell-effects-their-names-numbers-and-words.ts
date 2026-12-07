@@ -225,9 +225,9 @@ export const SPELL_EFFECTS_THE_REGISTRY_HOLDS = {
   // ── The other combat spells (plan P1-19x), each in a personal combat alone. ──
   //
   // Combat: a phantom of the target, of 40% of his health now (at least 1) and fighting by his own plan (its Mirror
-  // Image casts stripped), fights him for 3 rounds; cast again while one fights, both images vanish. Each round he may
-  // see through it: a hero at 4% for each of his skill levels together, a guardian at 5% and 3% for each level of his
-  // Melee (half that against a caster with a Mirror Shard: the items' registry), between 2% and 90%.
+  // Image casts stripped), fights him for 3 rounds, while the caster concentrates and takes no action (R-246). Each
+  // round he may see through it: a hero at 4% for each of his skill levels together, a guardian at 5% and 3% for each
+  // level of his Melee (half that against a caster with a Mirror Shard: the items' registry), between 2% and 90%.
   'mirror-image': {
     name: 'Mirror Image',
     fn: 'illusory_mirror_image',

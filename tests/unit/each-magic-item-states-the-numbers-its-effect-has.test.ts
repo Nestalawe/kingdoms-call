@@ -19,7 +19,7 @@
 // copy carries itself, but the terror's chance, bane's double, the Lock-Pick's steal and the Warbringer Gauntlets' blow
 // (plan P1-19s); the kinds of item the treasury weighs as a whole, whose worth no text states (plan P1-19t)) are listed, so a number added to one is checked.
 // The known gaps are listed by name, each with its known defect's id, and checked to be still gaps (so the exception
-// leaves with the fix): the Mirror Shard says its illusions are "harder to disbelieve", not that the chance is halved (KD-087).
+// leaves with the fix): none at present.
 // The units an item reaches: the-commanders-items-texts-name-every-unit-the-battle-lifts.test.ts (R-149).
 // Level 1 (unit), not static: the items in play exist only after the engine's load-time pass (src/engine/items/
 // equipment.ts and tiers-and-hoards.ts rewrite the list: 711 items), so the whole engine is imported first.
@@ -35,10 +35,7 @@ import { theEffectsAnItemCarries } from '../../src/engine/rules-on-plain-values/
 import { MITHRIL_ARMOUR } from '../../src/engine/heroes/fame-and-consecration.ts';
 
 /** The items whose texts don't state their effect's number yet, by the row's slug, each with its known defect's id. */
-const MIRROR_SHARD_WORDS = 'KD-087';
-const KNOWN_GAPS: Partial<Record<MagicItemEffectSlug, Readonly<Record<string, string>>>> = {
-  'mirror-shard': { 'Mirror Shard': MIRROR_SHARD_WORDS },
-};
+const KNOWN_GAPS: Partial<Record<MagicItemEffectSlug, Readonly<Record<string, string>>>> = {};
 /** The rows with numbers no item read carries, each with why (so one carried is checked). */
 const ROWS_NO_ITEM_CARRIES: Partial<Record<MagicItemEffectSlug, string>> = {
   resist: "the engine's load-time pass rewrites its one item",
@@ -207,17 +204,16 @@ describe('each item in play states the numbers of the effects it carries, in its
   });
 });
 
-describe('the known gaps are still gaps (each leaves with its fix)', () => {
-  test.for(ROWS.flatMap((row) => Object.keys(row.gaps).map((name) => [row.slug, name, row] as const)))(
-    '%s: %s',
-    ([, name, row]) => {
-      const item = row.items.find((it) => it.name === name);
-      expect(item, `${name} is in play and carries the effect`).toBeDefined();
-      expect(row.numbers.filter((forms) => states(item?.desc ?? '', forms) && states(item?.lore ?? '', forms))).toEqual(
-        [],
-      );
-    },
-  );
+// one test over every gap listed (none at present), so the list may be empty
+test('the known gaps are still gaps (each leaves with its fix)', () => {
+  for (const [name, row] of ROWS.flatMap((r) => Object.keys(r.gaps).map((n) => [n, r] as const))) {
+    const item = row.items.find((it) => it.name === name);
+    expect(item, `${name} is in play and carries the effect`).toBeDefined();
+    expect(
+      row.numbers.filter((forms) => states(item?.desc ?? '', forms) && states(item?.lore ?? '', forms)),
+      `${name} still leaves out a number of ${row.slug}`,
+    ).toEqual([]);
+  }
 });
 
 test('the rows with numbers no item read carries are the ones listed', () => {

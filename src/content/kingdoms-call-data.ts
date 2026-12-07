@@ -6210,8 +6210,8 @@ export const ALL_MAGIC_ITEMS_P = [
   },
   {
     name: 'Mirror Shard',
-    desc: 'Illusory Magic +1, and your Mirror Image illusions are harder to disbelieve',
-    lore: 'A splinter of a mirror that shows what you wish were true. Illusory Magic skill counts 1 level higher, and your Mirror Image illusions are harder for an enemy to disbelieve.',
+    desc: 'Illusory Magic +1, and a foe sees through your Mirror Image at half the chance',
+    lore: 'A splinter of a mirror that shows what you wish were true. Illusory Magic skill counts 1 level higher, and an enemy sees through your Mirror Image illusions at half the chance.',
     effect: { stat: 'illusory', bonus: 1 },
     tier: 1,
   },
@@ -14725,7 +14725,7 @@ export const SPELL_DEFS_P = {
     target: 'none',
     encounter: true,
     phase: true,
-    desc: 'Combat: enemies suffer \u221210%, and a further \u22124% per Illusory level (\u221214% at 1, \u221230% at 5), to hit the caster for the fight, and the caster gains +30% to Flee. Action: cast on yourself — 80% chance that no enemy player sees you (sightings, spies, encounter targeting, the map) for the rest of the turn, and every enemy order and ambush aimed at you misses you. No effect while you lead armies: the spell waits, and hides you from the moment you lead none until the turn ends; take up an army and you are seen again.',
+    desc: 'Combat: enemies suffer \u221210%, and a further \u22124% per Illusory level (\u221214% at 1, \u221230% at 5), to hit the caster for the fight, and the caster gains +30% to Flee and +15% to a following Steal. Action: cast on yourself — 80% chance that no enemy player sees you (sightings, spies, encounter targeting, the map) for the rest of the turn, and every enemy order and ambush aimed at you misses you. No effect while you lead armies: the spell waits, and hides you from the moment you lead none until the turn ends; take up an army and you are seen again.',
     fn: 'illusory_invisibility',
   },
   'Mirror Image': {
@@ -14733,7 +14733,7 @@ export const SPELL_DEFS_P = {
     target: 'none',
     encounter: true,
     phase: false,
-    desc: 'Combat: conjures a phantom duplicate of your opponent that they must fight while you concentrate (taking no other actions). Each round they may disbelieve it (4% per total skill level); casting it again dissipates both images.',
+    desc: 'Combat: conjures a phantom duplicate of your opponent, with 40% of their current health, that they must fight for up to 3 rounds while you concentrate (taking no action of your own: no blow, spell, combat item or flight; you are not struck either). Each round they may disbelieve it: a hero at 4% per total skill level, a guardian at 5% and 3% per level of its Melee, never below 2% nor above 90% (halved if you carry a Mirror Shard). When it ends you act again at once.',
     fn: 'illusory_mirror_image',
   },
 

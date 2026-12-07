@@ -259,7 +259,7 @@ export function theWordsOfAPersonalCombatsLine(fact: TheFactOfAPersonalCombatsLi
     case 'the caster weaves a second mirror image':
       return `  ${String(fact.casterName)} weaves a second Mirror Image — the competing illusions unravel and both vanish.`;
     case 'the caster conjures a phantom of the target':
-      return `  🪞 ${fact.casterName} conjures a phantom of ${fact.targetName} — ${fact.targetName2} turns on their own mirror, and ${fact.casterName2} is left free to act.`;
+      return `  🪞 ${fact.casterName} conjures a phantom of ${fact.targetName} — ${fact.targetName2} turns on their own mirror, and ${fact.casterName2} concentrates to hold it.`;
     case 'the caster fades from sight':
       return `  ${String(fact.casterName)} fades from sight — enemies suffer \u2212${String(fact.invPct)}% to hit, +30% flee.`;
     case "the hand of death claims part of the target's health":
