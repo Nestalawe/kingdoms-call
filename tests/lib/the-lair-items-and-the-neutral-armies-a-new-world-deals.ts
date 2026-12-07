@@ -64,7 +64,6 @@ export interface TheNeutralArmyRules {
   neutralDefBand(tax: number): readonly number[];
   botBattleForce(
     input: {
-      theSavedGameForTheReadsStillToFix: { players: readonly unknown[]; turn: number };
       theGamesKeyForTheBotsMemory: object;
       turn: number;
     },
@@ -121,7 +120,7 @@ export function theNeutralArmies(S: ANewWorld, rules: TheNeutralArmyRules) {
   const force = (armies: readonly AUnit[], terrain: string) =>
     rules.botBattleForce(
       // a game of its own, outside any turn: the turn's cache kept by a key of its own
-      { theSavedGameForTheReadsStillToFix: { players: [], turn: -2 }, theGamesKeyForTheBotsMemory: {}, turn: -2 },
+      { theGamesKeyForTheBotsMemory: {}, turn: -2 },
       null,
       armies,
       terrain,

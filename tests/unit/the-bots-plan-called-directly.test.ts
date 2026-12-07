@@ -512,7 +512,10 @@ const handedTheTurnsOwnWorldAndBots = (args: unknown[], tc: Raw) => {
   const inputs = [...(args[0] as Map<number, Raw>)];
   return (
     JSON.stringify(inputs.map(([seat]) => seat)) === JSON.stringify([...(tc['_botPlayerIdx'] as Iterable<number>)]) &&
-    inputs.every(([, input]) => input['theSavedGameForTheReadsStillToFix'] === tc['G'])
+    // each input stands for the turn's own world: its realm is the turn's own realm's record
+    inputs.every(
+      ([seat, input]) => (input['realm'] as () => unknown)() === ((tc['G'] as Raw)['players'] as unknown[])[seat],
+    )
   );
 };
 const nothing = () => undefined;
@@ -3107,7 +3110,7 @@ describe('The spellcraft on what no matrix game hands it (P1-10b43)', () => {
             location: 0,
           }),
       ]),
-    ).toBe('[-1,-1,5,5,"throws TypeError",5]');
+    ).toBe('[-1,-1,5,3,"throws TypeError",5]');
   });
   test('a march planned, a path and a quarry on a world lacking its lists or a hero his plan', () => {
     const P0 = aProvince();
@@ -5173,13 +5176,14 @@ describe("The bots' other passes read the hero orders' rows (B-06at)", () => {
   test("the movement: a companion casts for his general's attack and follows his march, by the Move row's key", () => {
     // The general's plan is the assaults' (botPlanAssaults, stood in): an attack east, then a Defend.
     const assaults = vi.spyOn(theBotsWar, 'botPlanAssaults').mockImplementation((input, _chars, assigned) => {
-      (input.theSavedGameForTheReadsStillToFix.turnOrders as unknown as Record<number, unknown>)[1] = [
+      // the general's plan written through his realm's door, as the assaults write it
+      input.door.writeTheOrdersOf(1, [
         order(THE_HERO_ORDERS.move.key, 'dir:E', 'Attack Hold1'),
         order(THE_HERO_ORDERS.defend.key),
         null,
         null,
         null,
-      ];
+      ]);
       assigned.add(1);
     });
     const casts = vi.spyOn(theBotsSpellcraft, 'botCastPlan');
@@ -5216,13 +5220,14 @@ describe("The bots' other passes read the hero orders' rows (B-06at)", () => {
     // The general's plan (the assaults', stood in): an advance east into land no one holds, then two steps on into an
     // ally's land the realm has never seen (its map: the first two provinces only). The companion stops at the blank.
     const assaults = vi.spyOn(theBotsWar, 'botPlanAssaults').mockImplementation((input, _chars, assigned) => {
-      (input.theSavedGameForTheReadsStillToFix.turnOrders as unknown as Record<number, unknown>)[1] = [
+      // the general's plan written through his realm's door, as the assaults write it
+      input.door.writeTheOrdersOf(1, [
         order(THE_HERO_ORDERS.move.key, 'dir:E', 'Advance'),
         order(THE_HERO_ORDERS.move.key, 'dir:E', 'Advance'),
         order(THE_HERO_ORDERS.move.key, 'dir:E', 'Advance'),
         null,
         null,
-      ];
+      ]);
       assigned.add(1);
     });
     try {

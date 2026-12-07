@@ -265,7 +265,10 @@ const handed = (tc: Raw, args: unknown[]) => {
     const inputs = [...(args[0] as Map<number, Raw>)];
     const seats = inputs.map(([seat]) => seat);
     return {
-      worlds: inputs.map(([, input]) => input['theSavedGameForTheReadsStillToFix']),
+      // the world each input stands for: the turn's own where its realm is the turn's own realm's record
+      worlds: inputs.map(([seat, input]) =>
+        (input['realm'] as () => unknown)() === ((tc['G'] as Raw)['players'] as unknown[])[seat] ? tc['G'] : input,
+      ),
       bots: seats,
       shared:
         JSON.stringify(seats) === JSON.stringify([...(tc['_botPlayerIdx'] as Iterable<number>)]) &&

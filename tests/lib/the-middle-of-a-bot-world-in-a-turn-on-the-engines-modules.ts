@@ -443,11 +443,12 @@ export const asTheBotsPlan = (engine: TheEngineOnItsModules) => {
   return <T>(writes: Record<number, Order[]> | undefined, body: () => T): T => {
     const theLastPass = engine.standInForTheBotsLastPass().mockImplementation((theInputs) => {
       lastPass(theInputs);
-      // the world the bots planned on: the one each input carries (B-17cj)
-      const G = theInputs.values().next().value?.theSavedGameForTheReadsStillToFix;
-      if (G && writes)
+      // each hero's orders written through the door of the computer realm he serves, as a pass writes them (B-17cj)
+      if (writes)
         Object.keys(writes).forEach((id) => {
-          G.turnOrders[id] = JSON.parse(JSON.stringify(writes[Number(id)])) as (typeof G.turnOrders)[string];
+          [...theInputs.values()].some((input) =>
+            input.door.writeTheOrdersOf(Number(id), JSON.parse(JSON.stringify(writes[Number(id)])) as Order[]),
+          );
         });
     });
     try {

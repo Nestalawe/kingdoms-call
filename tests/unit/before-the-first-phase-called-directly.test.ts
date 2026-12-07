@@ -276,7 +276,7 @@ const CHOICE = ['sd03', 'sd04'];
 /** An input a computer realm plans from, as the research pick's recorder sees its first argument. */
 interface ThePicksInput {
   readonly seat?: unknown;
-  readonly theSavedGameForTheReadsStillToFix?: unknown;
+  readonly realm?: () => unknown;
 }
 /** The seat of the input the research pick was handed (undefined for anything but an input). */
 const theSeatOfThePicksInput = (c: Call): unknown => (c.args[0] as ThePicksInput).seat;
@@ -316,7 +316,8 @@ describe('The research choices: what the first stage calls', () => {
     );
     const inputs = calls.map((c) => c.args[0] as ThePicksInput);
     expect(inputs.map((input) => input.seat)).toEqual([1, 2, 2]);
-    expect(inputs.map((input) => input.theSavedGameForTheReadsStillToFix === b.G)).toEqual([true, true, true]);
+    // each input stands for the turn's own world: its realm is the world's own record for its seat
+    expect(inputs.map((input) => input.realm?.() === b.G.players[Number(input.seat)])).toEqual([true, true, true]);
     expect(inputs[1], 'one input for realm 2’s two picks').toBe(inputs[2]);
     expect(inputs[0], 'realm 1’s input is not realm 2’s').not.toBe(inputs[1]);
   });
