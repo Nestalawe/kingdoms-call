@@ -6,8 +6,12 @@
 //   the turn's context) and the door the turn sends the computer realms' orders through (it calls the plan).
 // - No file of src/engine/bots/ names the input's field for the saved game (`theSavedGameForTheReadsStillToFix`):
 //   B-17ck deletes it.
+// - No other file of src/engine/bots/ imports anything from the turn's context module, or anything from the saved
+//   game's schema but the records of one thing a realm holds or sees (a company, a hero, an item, a province, its note
+//   of a rival hero), so an alias or a type worked out from one can't bring the saved game in.
 // - Nothing in src/ makes a computer realm's input (theInputAComputerRealmPlansFrom, theInputsOfTheComputerRealms) but
-//   the input's own file, the plan's entry point, the bots' diplomacy and the turn's research choice (R-240).
+//   the input's own file, the plan's entry point, the bots' diplomacy and the turn's research choice (R-240); nor does
+//   any other file name a maker at all (an import under another name, a type worked out from one).
 // The finder finds a planted read of each kind, and nothing in a line that only mentions one in a comment or a string.
 // Level 0 (static): the files' syntax trees; nothing runs.
 import fs from 'node:fs';
@@ -20,6 +24,11 @@ import { ROOT } from '../../tools/building-the-site/build.ts';
 const THE_SAVED_GAMES_NAMES = new Set(['GameState', 'TurnContext', 'theSavedGameForTheReadsStillToFix']);
 /** The functions that make a computer realm's input. */
 const THE_INPUTS_MAKERS = new Set(['theInputAComputerRealmPlansFrom', 'theInputsOfTheComputerRealms']);
+/** The saved game's schema and the turn's context module, as a file of src/engine/bots/ imports them. */
+const THE_SAVED_GAMES_SCHEMA = '../../schemas/saved-game-state.ts';
+const THE_TURNS_CONTEXT_MODULE = '../turn/context.ts';
+/** The records of the saved game's schema a bots' file may import: each of one thing a realm holds or sees. */
+const THE_RECORDS_A_BOTS_FILE_MAY_IMPORT = new Set(['Army', 'BotIntelHero', 'Character', 'Item', 'Province']);
 
 /** The bots' files that make or feed a computer realm's input, which may name the saved game's type (never the field). */
 const THE_BOTS_FILES_THAT_MAKE_OR_FEED_THE_INPUT = new Set([
@@ -66,6 +75,32 @@ function everyCallOf(names: ReadonlySet<string>, file: string, text: string): st
   return found;
 }
 
+/** Each import from the saved game's schema or the turn's context module that a bots' file outside the makers may not
+ *  make: every name from the context module, and from the schema every name but the records it may import (each by
+ *  the name it is imported by, whatever it is renamed to), a namespace or a default import whole; with its line. */
+function everyRefusedImportOf(file: string, text: string): string[] {
+  const found: string[] = [];
+  const source = ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true);
+  const lineOf = (node: ts.Node) => String(source.getLineAndCharacterOfPosition(node.getStart()).line + 1);
+  for (const statement of source.statements) {
+    if (!ts.isImportDeclaration(statement) || !ts.isStringLiteral(statement.moduleSpecifier)) continue;
+    const from = statement.moduleSpecifier.text;
+    if (from !== THE_SAVED_GAMES_SCHEMA && from !== THE_TURNS_CONTEXT_MODULE) continue;
+    const clause = statement.importClause;
+    if (!clause) continue;
+    if (clause.name) found.push(`the default of ${from} (line ${lineOf(clause)})`);
+    const bindings = clause.namedBindings;
+    if (bindings && ts.isNamespaceImport(bindings)) found.push(`all of ${from} (line ${lineOf(bindings)})`);
+    if (bindings && ts.isNamedImports(bindings))
+      for (const element of bindings.elements) {
+        const imported = (element.propertyName ?? element.name).text;
+        if (from === THE_TURNS_CONTEXT_MODULE || !THE_RECORDS_A_BOTS_FILE_MAY_IMPORT.has(imported))
+          found.push(`${imported} from ${from} (line ${lineOf(element)})`);
+      }
+  }
+  return found;
+}
+
 const SRC = path.join(ROOT, 'src');
 const BOTS = path.join(SRC, 'engine/bots');
 const THE_BOTS_FILES = fs
@@ -90,6 +125,8 @@ test.for(THE_BOTS_FILES)('src/engine/bots/%s reads the saved game only where an 
     ? new Set(['theSavedGameForTheReadsStillToFix'])
     : THE_SAVED_GAMES_NAMES;
   expect(everyUseOf(names, name, text)).toEqual([]);
+  const refused = THE_BOTS_FILES_THAT_MAKE_OR_FEED_THE_INPUT.has(name) ? [] : everyRefusedImportOf(name, text);
+  expect(refused).toEqual([]);
 });
 
 test('nothing in src/ makes a computer realm’s input but the plan, the diplomacy and the research choice', () => {
@@ -97,6 +134,13 @@ test('nothing in src/ makes a computer realm’s input but the plan, the diploma
     (name) => everyCallOf(THE_INPUTS_MAKERS, name, fs.readFileSync(path.join(SRC, name), 'utf8')).length > 0,
   );
   expect(makers.filter((name) => !THE_FILES_THAT_MAKE_THE_INPUT.has(name))).toEqual([]);
+  // nor names a maker at all elsewhere: an import under another name, or a type worked out from one
+  const naming = EVERY_FILE_OF_SRC.filter(
+    (name) =>
+      !THE_FILES_THAT_MAKE_THE_INPUT.has(name) &&
+      everyUseOf(THE_INPUTS_MAKERS, name, fs.readFileSync(path.join(SRC, name), 'utf8')).length > 0,
+  );
+  expect(naming).toEqual([]);
 });
 
 // The finder finds what it should: the saved game's type in an import, a parameter and a type's index, the field read
@@ -118,5 +162,19 @@ test('the finder reads a planted read of each kind, and nothing else', () => {
   expect(everyCallOf(THE_INPUTS_MAKERS, 'planted.ts', planted)).toEqual([
     'theInputAComputerRealmPlansFrom (line 4)',
     'theInputsOfTheComputerRealms (line 4)',
+  ]);
+  // a maker imported under another name and a type worked out from it; the saved game's schema and the turn's context
+  const aliased = `
+    import { theInputAComputerRealmPlansFrom as plantedMaker } from './the-input.ts';
+    const make = (w: Parameters<typeof plantedMaker>[0]) => plantedMaker(w, 0);
+    import type { Character, Province as AProvince, GameState as TheWorld } from '../../schemas/saved-game-state.ts';
+    import type { TurnContext as Context } from '../turn/context.ts';
+    import * as Everything from '../../schemas/saved-game-state.ts';`;
+  expect(everyUseOf(THE_INPUTS_MAKERS, 'aliased.ts', aliased)).toEqual(['theInputAComputerRealmPlansFrom (line 2)']);
+  expect(everyCallOf(THE_INPUTS_MAKERS, 'aliased.ts', aliased)).toEqual([]);
+  expect(everyRefusedImportOf('aliased.ts', aliased)).toEqual([
+    'GameState from ../../schemas/saved-game-state.ts (line 4)',
+    'TurnContext from ../turn/context.ts (line 5)',
+    'all of ../../schemas/saved-game-state.ts (line 6)',
   ]);
 });
