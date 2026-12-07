@@ -3814,7 +3814,10 @@ describe("The war's reckoning and the assaults on what no matrix game hands them
         () =>
           fn('botOwnPower')(
             theInputOf(
-              aWorld({ characters: [null, heroOfNoUnits], world: { provinces: [null, aProvince({ tax: 3 })] } }),
+              aWorld({
+                characters: [null, heroOfNoUnits],
+                world: { provinces: [null, aProvince({ id: 1, col: 1, tax: 3 })] },
+              }),
               0,
             ),
           ),
@@ -3835,7 +3838,7 @@ describe("The war's reckoning and the assaults on what no matrix game hands them
         () => fn('botWarBook')(theInputOf(aWorld({ turn: undefined }), 0), 1),
         () => fn('botWarPrize')(theInputOf(aWorld({ characters: [heroOfNoUnits] }), 0), 1),
       ]),
-    ).toBe('[0,3,13,{},{"since":0},{"since":0},false]');
+    ).toBe('[0,9,13,{},{"since":0},{"since":0},false]');
   });
   test('the war weighed with no choices, for a realm of no name, and a rival’s capital of no garrison nor host', () => {
     const G = aWorld({
