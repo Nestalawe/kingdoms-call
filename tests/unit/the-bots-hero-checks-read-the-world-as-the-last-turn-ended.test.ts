@@ -93,7 +93,7 @@ function aGrave(id: number, player: number, at: number) {
 }
 
 describe("the bots' hero checks read the world as the last turn ended", () => {
-  test('a rival hero: seen where its view shows him, and handed back whole', () => {
+  test('a rival hero: seen where its view shows him, and handed back as it shows him', () => {
     const { b, farOff } = stage();
     const beside = b.must(b.ring1[0], 'a province next to the middle');
     b.own(beside, 0);
@@ -144,15 +144,15 @@ describe("the bots' hero checks read the world as the last turn ended", () => {
     const inItsLand = botVisibleCharsIn(theInputAComputerRealmPlansFrom(G, 0), 0, G.world.provinces[b.X.id]);
     expect(
       inItsLand.filter((c) => c.player !== 0).map((c) => c.id),
-      'the rival heroes standing in its land that it sees',
-    ).toEqual([stays.id, cloaked.id]);
+      'the rival heroes its view shows standing in its land, where the last turn ended (B-17cg)',
+    ).toEqual([stays.id, movesOn.id, cloaked.id, leaves.id]);
     expect(
       botVisibleCharsIn(theInputAComputerRealmPlansFrom(G, 0), 0, G.world.provinces[beside.id]).map((c) => c.id),
       'on its other land, only the host its view shows there',
     ).toEqual([holdsOtherLand.id]);
     const first = inItsLand.find((c) => c.id === stays.id);
-    expect(first, "the world's own record").toBe(live(stays.id));
-    expect(first?.armies.length, 'his companies, still whole').toBe(3);
+    expect(first, 'not his record: a copy made of what its view shows (B-17cg)').not.toBe(live(stays.id));
+    expect(first?.armies.length, 'his companies, as many as its report counts in its land').toBe(3);
   });
 
   test('a rival its Clairvoyance watched last turn: seen where its view draws him, through his cloak, though the turn cleared the watch (B-17cd)', () => {

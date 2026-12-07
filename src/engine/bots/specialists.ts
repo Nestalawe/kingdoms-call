@@ -25,7 +25,8 @@ import {
   botMapAsKnown,
   botMarginFor,
   botSees,
-  botSeesChar,
+  botTheHeroAsItsViewShowsHim,
+  botTheHeroesItSeesAsItsViewShowsThem,
   theRealmHasWordThatTheHeroFell,
   botTargetDefence,
   botVisibleCharsIn,
@@ -157,12 +158,6 @@ type TheWeightsAMarchReads = Parameters<typeof botMarginFor>[2] & {
 type TheSkillsByName = Character['skills'] & Readonly<Partial<Record<string, number>>>;
 /** A hero whose skills the code reads as if they may be missing. */
 type AHeroOfSkills = { readonly skills?: Character['skills'] | null | undefined } | null | undefined;
-/** The world's characters, where the code tests the list for a gap. */
-function theCharactersOf(input: TheInputAComputerRealmPlansFrom): readonly (Character | null | undefined)[] {
-  // the saved game, for the reads still to fix: its own (B-17ci)
-  const G = input.theSavedGameForTheReadsStillToFix;
-  return asItsGuardReadsIt(G.characters) ?? [];
-}
 /** A hero's units, where the code tests the list for a gap. */
 function theUnitsWithGapsOf(c: Character): readonly (Army | null | undefined)[] {
   return asItsGuardReadsIt(c.armies) ?? [];
@@ -911,8 +906,9 @@ export function botStealTarget(input: TheInputAComputerRealmPlansFrom, c: Charac
       botAlignFriendlyAsItsCardShows(input, j) === false);
   // B-17ca (R-043): a rival's things only as its spies' record of him names them, as the report does
   const theThingsItKnowsHeCarries = (e: Character) => theItemsTheBotsKnowARivalsHeroCarries(input, pi, e).length;
-  for (const e of theCharactersOf(input)) {
-    if (!(e && e.alive && e.player != null && hostile(e.player) && botSeesChar(input, pi, e))) continue;
+  // the heroes it sees, as its view shows them (B-17cg, R-043)
+  for (const e of botTheHeroesItSeesAsItsViewShowsThem(input, pi)) {
+    if (!(e.player != null && hostile(e.player))) continue;
     const d = e.location === from.id ? 0 : botPathLenAny(input, from, e.location, maxD);
     if (d == null) continue;
     const sc =
@@ -1337,16 +1333,14 @@ export function botMageOrders(
     const heroesNow = input.heroes().filter((x) => x.alive && x.player === pi && !x.isKing && !x._isHeir).length;
     let bestW: { readonly h: Character; readonly d: number } | null = null;
     if (heroesNow < botHeroCap(input))
-      for (const h of theCharactersOf(input)) {
+      // the heroes it sees, as its view shows them (B-17cg, R-043)
+      for (const h of botTheHeroesItSeesAsItsViewShowsThem(input, pi)) {
         if (!(
-          h &&
-          h.alive &&
           h.player === null &&
           !h._isNeutralGuard &&
           // no "just defeated" mark: its report, built on the world as the last turn ended, shows none, as the end of
           // every turn clears it (R-043)
           !h.isKing &&
-          botSeesChar(input, pi, h) &&
           !whetherAHeroItSeesLeadsCompanies(input, h) // his companies as its report's band shows them (R-043)
         ))
           continue;
@@ -1386,7 +1380,7 @@ export function botMageOrders(
       readonly X: AProvinceTheBotsNameByItsIdAndPlace;
       readonly d: number;
       readonly sc: number;
-      readonly e: Character;
+      readonly e: { readonly id: number; readonly name: string | null };
     } | null = null;
     for (const [k, r] of Object.entries(I.generals)) {
       if (
@@ -1396,9 +1390,12 @@ export function botMageOrders(
         continue;
       // R-043 (B-17k1): he stands where the note placed him unless the realm sees him elsewhere, and lives unless it
       // has word of his death
-      const e = theCharactersOf(input).find((x) => x?.id === +k);
-      if (!e || theRealmHasWordThatTheHeroFell(input, e.id)) continue;
-      if (botSeesChar(input, pi, e) && e.location !== r.provId) continue;
+      // B-17cg: seen as its view shows him, named as it knows him (the hexes strike his province, so a general it knows
+      // no name for is still hexed, and the order names the province instead)
+      if (theRealmHasWordThatTheHeroFell(input, +k)) continue;
+      const inSight = botTheHeroAsItsViewShowsHim(input, +k);
+      if (inSight && inSight.location !== r.provId) continue;
+      const e = { id: +k, name: theNameOfAHeroAsTheRealmKnowsIt(input, +k, r.name) };
       const X = theProvincesItsViewLists(input)[r.provId]; // where its notes placed him, as its view lists it
       if (!X) continue;
       const d = X.id === P.id ? 0 : botPathLenAny(input, P, X.id, theMage.theProvincesAwayAMageGoesToHexAGeneral);
@@ -1424,7 +1421,11 @@ export function botMageOrders(
           let pre2 = pre;
           if (!whetherTheProvinceIsItsOwnAsItsViewShows(input, bestG.X)) pre2 = botCloakPre(input, c, pre, bestG.X); // its own land from its view (B-17bp)
           const general = bestG.e;
-          const out = [...pre2, ...path.map((d) => botMoveOrder(d, 'Close on ' + general.name)), ...hexes];
+          const theWords =
+            general.name != null
+              ? 'Close on ' + general.name
+              : 'Close on the general in ' + theNameItsViewOrMemoryGives(input, bestG.X.id);
+          const out = [...pre2, ...path.map((d) => botMoveOrder(d, theWords)), ...hexes];
           while (out.length < THE_ORDERS_A_HERO_GIVES_IN_A_SEASON) out.push({ ...prac });
           return out.slice(0, THE_ORDERS_A_HERO_GIVES_IN_A_SEASON);
         }
@@ -1849,16 +1850,14 @@ export function botHomeThreat(input: TheInputAComputerRealmPlansFrom) {
   const H = hid != null ? theProvincesItsViewLists(input)[hid] : null;
   if (!H) return null;
   let best: { readonly force: number; readonly provId: number } | null = null;
-  for (const e of theCharactersOf(input)) {
+  // only a host it sees, as its view shows it (B-17cg, R-043)
+  for (const e of botTheHeroesItSeesAsItsViewShowsThem(input, pi)) {
     if (!(
-      e &&
-      e.alive &&
       e.player != null &&
       e.player !== pi &&
       botRelationRaw(input, pi, e.player) === THE_STATES_TWO_REALMS_STAND_IN.atWar
     ))
       continue;
-    if (!botSeesChar(input, pi, e)) continue; // only a host we can see
     if (!whetherAHeroItSeesLeadsCompanies(input, e)) continue; // his host as its report's band shows it (R-043)
     const P = theProvincesItsViewLists(input)[e.location];
     if (

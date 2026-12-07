@@ -60,7 +60,7 @@
 // Then the bots' relations on the content's states (B-06au), each state and a pair with no entry: an ally's ground
 // passable, an ally's battle heard, a province on the edge, the biggest foe's host in sight, a war judged for peace and
 // a Neutral pair for war, a third realm's wars weighed but not the rival's relations with others, and a crown met (a
-// blank: KD-469);
+// blank entry reads Neutral);
 // then the same for the missions, the specialists, the spellcraft and the first phase (B-06av): an ally's host near, a
 // foe's host by the home, a step to safety, a raid's target, a lair's candidates, a roam, a general remembered by a spy
 // and by a mage (the casts stood in), and a hunter's quarry.
@@ -171,7 +171,6 @@ const theAlignments =
   await import('../../src/engine/rules-on-plain-values/alignments-and-a-wandering-heros-hire-wage.ts');
 const theTurn = await import('../../src/engine/run-turn.ts');
 const theEvents = await import('../../src/engine/turn/events-and-their-audiences.ts');
-const { THE_HERO_WHOSE_ORDER_IS_RESOLVING, THE_PHASE_THE_LINE_IS_WRITTEN_IN } = theEvents;
 const theReckoning = await import('../../src/engine/titles/reckoning.ts');
 const thePersonalCombat = await import('../../src/engine/personal-combat/resolve-personal-combat.ts');
 const thePlansAndCombatants = await import('../../src/engine/personal-combat/speed-encounter-plans-and-combatants.ts');
@@ -558,11 +557,14 @@ describe('What the plan hands the passes', () => {
     expect(calls.map((c) => c.fn)).toEqual(PLAN_ORDER);
     expect(calls.every((c) => handedTheTurnsOwnWorldAndBots(c.args, tc))).toBe(true);
   });
-  test('the concessions are handed the turn’s context itself (whose GM’s log they write), and the Reckoning the realms’ calls themselves', () => {
+  test('the concessions are handed a way to tell the world that writes on the turn’s own log, and the Reckoning the realms’ calls themselves', () => {
     const { tc } = fresh(() => ({ bots: [1] }));
     const [calls] = standIn(PASSES, () => plan(tc), QUIET);
     const third = (f: string) => afterTheWorldAndTheBots(calls.find((c) => c.fn === f)?.args ?? [])[0];
-    expect(third('runBotConcessions')).toBe(tc);
+    const A_CONCESSION = { kind: 'a bot realm with no province concedes the game', realmName: 'The Realm of Fenmoor' };
+    const lines = (tc['turnLog'] as unknown[]).length;
+    (third('runBotConcessions') as Fn)(A_CONCESSION);
+    expect((json(tc['turnLog']) as { fact: unknown }[]).slice(lines).map((l) => l.fact)).toEqual([A_CONCESSION]);
     expect(third('runBotReckoning')).toBe(tc['reckoningCalls']);
   });
   test('a pass that writes to what it is handed writes to the turn’s own: the log’s lines and a call added are the turn’s', () => {
@@ -573,14 +575,7 @@ describe('What the plan hands the passes', () => {
     standIn(PASSES, () => plan(tc), {
       ...QUIET,
       runBotConcessions: (...args: unknown[]) => {
-        fn('emit')(afterTheWorldAndTheBots(args)[0], {
-          type: 'system',
-          fact: A_LINE,
-          audience: { actor: null, realms: [] },
-          hero: THE_HERO_WHOSE_ORDER_IS_RESOLVING,
-          phase: THE_PHASE_THE_LINE_IS_WRITTEN_IN,
-          system: true,
-        });
+        (afterTheWorldAndTheBots(args)[0] as Fn)(A_LINE);
       },
       runBotReckoning: (_G: unknown, _set: unknown, calls: unknown) => (calls as Set<number>).add(2),
     });
@@ -2230,7 +2225,7 @@ describe("The strategy's helpers on what no matrix game hands them (P1-10b41)", 
         () => fn('botAssumedChar')(theInputOf({ players: [{}] }, 0), { id: 3, player: 1, items: [{ name: 'a ring' }] }),
       ]),
     ).toBe(
-      '[false,false,true,false,true,0,0,1,0,12,0,0,0,0,{"force":0,"value":0,"hasKing":false,"units":0},{"force":0,"value":50,"hasKing":true,"units":0},[],false,false,[],[{"g":{"id":5,"player":0,"location":3,"skills":{"melee":2}},"loc":3,"val":2},{"g":{"id":4,"player":0,"location":2},"loc":2,"val":0}],false,{"generals":{},"heroes":{}},{"generals":{},"heroes":{}},{"generals":{},"heroes":{}},{"id":3,"player":1,"items":[],"race":"","alignment":"","skills":{"melee":3,"archery":2,"tactical":2,"elemental":2},"maxHp":20,"hp":20,"temper":"","armies":[],"alive":true}]',
+      '[false,false,true,false,true,0,0,1,0,12,0,0,0,0,{"force":0,"value":0,"hasKing":false,"units":0},{"force":0,"value":50,"hasKing":true,"units":0},[],false,false,[],[{"g":{"id":5,"player":0,"location":3,"skills":{"melee":2}},"loc":3,"val":2},{"g":{"id":4,"player":0,"location":2},"loc":2,"val":0}],false,{"generals":{},"heroes":{}},{"generals":{},"heroes":{}},{"generals":{},"heroes":{}},{"id":3,"name":"","player":1,"race":"","alignment":"","temper":"","hp":20,"maxHp":20,"skills":{"melee":3,"archery":2,"tactical":2,"elemental":2},"aptitude":{"melee":0,"archery":0,"tactical":0,"march":0,"naval":0,"sage":0,"spy":0,"thief":0,"druid":0,"explorer":0,"white":0,"psychic":0,"illusory":0,"elemental":0,"necromancy":0},"armies":[],"items":[],"alive":true,"merits":0,"taxBonus":0,"pay":0,"spellsUsedThisTurn":[],"locationName":""}]',
     );
   });
   test('the musters, a garrison, a hire and the kinds a province raises, with lists and fields missing', () => {
@@ -2460,6 +2455,7 @@ describe("The strategy's helpers on what no matrix game hands them (P1-10b41)", 
         },
         () => {
           // a host of realm 1 seen in realm 0's column 1, beside realm 0's hero: column 0, with no heroes or garrison listed
+          // (B-17cg, R-043: column 1 lists no heroes, so its report counts none there, and the host is reckoned by his band)
           const G = aWorld({
             world: { cols: 5, provinces: [aProvince({ tax: 2 }), aProvince({ id: 1, col: 1, tax: 2 })] },
             players: [{}, {}],
@@ -2672,7 +2668,7 @@ describe("The strategy's helpers on what no matrix game hands them (P1-10b41)", 
         },
       ]),
     ).toBe(
-      '[[0,false,[],{"generals":{},"heroes":{"2":{"turn":3,"provId":0,"units":0,"name":"Ser Vane","player":1,"isKing":false,"strength":0,"skillsKnown":false}}}],6,false,null,null,null,null,4,null,[],[{"g":{"id":4,"player":0,"location":2},"loc":2,"val":0}],null,null,2,1,[[],[],{"budget":40,"upkeep":0,"upkeepCap":40,"recruitedByProv":{"0":{}}},["Shieldwall Levies"]],["Shieldwall Levies","Strange Levies"],["Shieldwall Levies","Strange Levies"],["Elder Dragons","Shieldwall Levies"],["Shieldwall Levies","Elder Dragons"],["Shieldwall Levies","Elder Dragons"],2,[["Strange Levies|1"],{"budget":38,"upkeep":2,"upkeepCap":40,"recruitedByProv":{"0":{"Strange Levies":1}}}],[{"leaders":[1,2],"defenders":[3],"primaryId":1,"reach":5,"want":2},{"income":0,"warFooting":false,"upkeepCap":0,"upkeep":0,"budget":-3,"recruitedByProv":{},"rumourFund":0,"warChest":0,"diag":{"gold":0,"income":0,"reserve":3,"budget0":-3,"upkeep0":0,"cap":0,"calls":0,"noTypes":0,"noKin":0,"capStop":0,"budgetStop":0,"tokens":0,"holdersIdle":0,"holdersInRecruit":0,"navCap":0,"airCap":0},"defReserve":0,"navReserve":0,"airReserve":0,"nav":null,"air":null}],{"leaders":[2,3,4,5,6],"defenders":[],"primaryId":2,"reach":2,"want":5},{"income":0,"warFooting":false,"upkeepCap":12,"upkeep":7,"budget":27,"recruitedByProv":{},"rumourFund":0,"warChest":0,"diag":{"gold":30,"income":0,"reserve":3,"budget0":27,"upkeep0":7,"cap":16,"calls":0,"noTypes":0,"noKin":0,"capStop":0,"budgetStop":0,"tokens":0,"holdersIdle":0,"holdersInRecruit":0,"navCap":4,"airCap":0},"defReserve":0,"navReserve":0,"airReserve":0,"nav":{"cap":4,"upkeep":0,"id":3},"air":null}]',
+      '[[0,false,[],{"generals":{},"heroes":{"2":{"turn":3,"provId":0,"units":0,"name":"Ser Vane","player":1,"isKing":false,"strength":0,"skillsKnown":false}}}],12,false,null,null,null,null,4,null,[],[{"g":{"id":4,"player":0,"location":2},"loc":2,"val":0}],null,null,2,1,[[],[],{"budget":40,"upkeep":0,"upkeepCap":40,"recruitedByProv":{"0":{}}},["Shieldwall Levies"]],["Shieldwall Levies","Strange Levies"],["Shieldwall Levies","Strange Levies"],["Elder Dragons","Shieldwall Levies"],["Shieldwall Levies","Elder Dragons"],["Shieldwall Levies","Elder Dragons"],2,[["Strange Levies|1"],{"budget":38,"upkeep":2,"upkeepCap":40,"recruitedByProv":{"0":{"Strange Levies":1}}}],[{"leaders":[1,2],"defenders":[3],"primaryId":1,"reach":5,"want":2},{"income":0,"warFooting":false,"upkeepCap":0,"upkeep":0,"budget":-3,"recruitedByProv":{},"rumourFund":0,"warChest":0,"diag":{"gold":0,"income":0,"reserve":3,"budget0":-3,"upkeep0":0,"cap":0,"calls":0,"noTypes":0,"noKin":0,"capStop":0,"budgetStop":0,"tokens":0,"holdersIdle":0,"holdersInRecruit":0,"navCap":0,"airCap":0},"defReserve":0,"navReserve":0,"airReserve":0,"nav":null,"air":null}],{"leaders":[2,3,4,5,6],"defenders":[],"primaryId":2,"reach":2,"want":5},{"income":0,"warFooting":false,"upkeepCap":12,"upkeep":7,"budget":27,"recruitedByProv":{},"rumourFund":0,"warChest":0,"diag":{"gold":30,"income":0,"reserve":3,"budget0":27,"upkeep0":7,"cap":16,"calls":0,"noTypes":0,"noKin":0,"capStop":0,"budgetStop":0,"tokens":0,"holdersIdle":0,"holdersInRecruit":0,"navCap":4,"airCap":0},"defReserve":0,"navReserve":0,"airReserve":0,"nav":{"cap":4,"upkeep":0,"id":3},"air":null}]',
     );
   });
   test("the empire's width: each province measured against every other, the next in the list too (P1-21j)", () => {
@@ -3699,12 +3695,21 @@ describe("The bots weigh a province by their own realm's map (B-17j2, R-043)", (
 });
 describe('The bots plan their marches with the move pools the turn counts (#950)', () => {
   const company = (type: string, fields: Record<string, unknown> = {}) => ({ type, quality: 'Average', ...fields });
-  /** A hero of realm 0 (a computer realm works out its own columns' pace, and knows its own heroes' minor titles from its
-   *  view: R-043, B-17cg) leading `armies`, his skills as given, alone in a world whose minor titles `held` he holds. */
+  /** A hero of realm 0 (a computer realm works out its own columns' pace, and knows the minor titles from its Titles
+   *  card: R-043, B-17cg) leading `armies`, his skills as given, in a world of turn 5 (the titles public) whose minor
+   *  titles `held` he holds: a hero of realm 1 out-marches and out-sails him for each one he doesn't. */
   const aHeroAndHisWorld = (armies: unknown[], skills: Record<string, number>, held: string[] = []) => {
     const hero = { id: 7, player: 0, alive: true, location: 0, skills, armies };
+    const rival = {
+      id: 8,
+      player: 1,
+      alive: true,
+      location: 0,
+      skills: { march: held.includes('swift') ? 0 : 9, naval: held.includes('seawolf') ? 0 : 9 },
+      armies: [],
+    };
     const _minorHolders = Object.fromEntries(held.map((slug) => [slug, { charId: hero.id }]));
-    return { hero, G: { characters: [hero], players: [{}], _minorHolders } };
+    return { hero, G: { turn: 5, characters: [hero, rival], players: [{}, {}], _minorHolders } };
   };
   const landReach = (armies: unknown[], skills: Record<string, number>, held: string[] = []) => {
     const { hero, G } = aHeroAndHisWorld(armies, skills, held);
@@ -4014,7 +4019,7 @@ describe('The missions on what no matrix game hands them (P1-10b45)', () => {
         () => fn('botSlayerTrainSkill')({ skills: { melee: 5, archery: 5 } }),
       ]),
     ).toBe(
-      '[false,false,true,false,{"cur":-1,"up":0},{"cur":0,"up":1},[],[{"X":{"id":0,"row":0,"col":0,"owner":0,"terrain":"plains","name":"Ashford","tax":1,"features":[{"name":"Hollow","monster":null,"discoveredBy":[],"cleared":false},{"name":"Den","monster":{},"discovered":true,"cleared":false},{"name":"Pit","monster":null,"tier":"Epic","discovered":true,"cleared":false}]},"li":1,"f":{"name":"Den","cleared":false,"ritualSite":false,"monster":{"power":""},"tier":null,"rumourOdds":null,"pickedClean":false},"grade":0,"price":1,"d":0,"rumour":null},{"X":{"id":0,"row":0,"col":0,"owner":0,"terrain":"plains","name":"Ashford","tax":1,"features":[{"name":"Hollow","monster":null,"discoveredBy":[],"cleared":false},{"name":"Den","monster":{},"discovered":true,"cleared":false},{"name":"Pit","monster":null,"tier":"Epic","discovered":true,"cleared":false}]},"li":2,"f":{"name":"Pit","cleared":false,"ritualSite":false,"monster":null,"tier":"Epic","rumourOdds":null,"pickedClean":false},"grade":0,"price":1,"d":0,"rumour":{"band":101}}],null,"elemental","elemental"]',
+      '[false,false,true,false,{"cur":-1,"up":0},{"cur":0,"up":1},[],[{"X":{"id":0,"row":0,"col":0,"name":"Ashford"},"li":1,"f":{"name":"Den","cleared":false,"ritualSite":false,"monster":{"power":""},"tier":null,"rumourOdds":null,"pickedClean":false},"grade":0,"price":1,"d":0,"rumour":null},{"X":{"id":0,"row":0,"col":0,"name":"Ashford"},"li":2,"f":{"name":"Pit","cleared":false,"ritualSite":false,"monster":null,"tier":"Epic","rumourOdds":null,"pickedClean":false},"grade":0,"price":1,"d":0,"rumour":{"band":101}}],null,"elemental","elemental"]',
     );
   });
   test('the signature orders for a hero of no skills, a land of no race or garrison, a Broker’s wanderer seen afar', () => {
@@ -4127,7 +4132,7 @@ describe('The missions on what no matrix game hands them (P1-10b45)', () => {
         () => fn('botOrphanHostOrders')(theInputOf(G, 0), c, []),
       ]),
     ).toBe(
-      '[true,true,null,0,0,null,{"action":"lightning_advance","target":"","extra":"","desc":"Lightning Advance"},{"action":"challenge","target":"2","extra":"","desc":"Challenge undefined"},{"action":"challenge","target":"2","extra":"","desc":"Challenge undefined"},{"P":{"id":1,"row":0,"col":1,"owner":null,"terrain":"plains","name":"Ashford","tax":1},"d":1,"sc":-1},"refuse",null,null]',
+      '[true,true,null,0,0,null,{"action":"lightning_advance","target":"","extra":"","desc":"Lightning Advance"},{"action":"challenge","target":"2","extra":"","desc":"Challenge "},{"action":"challenge","target":"2","extra":"","desc":"Challenge "},{"P":{"id":1,"row":0,"col":1,"name":"Ashford"},"d":1,"sc":-1},"refuse",null,null]',
     );
   });
   test('a strike by sea or air over unowned water of no defenders listed', () => {
@@ -4314,7 +4319,7 @@ describe('The missions on what no matrix game hands them (P1-10b45)', () => {
         () => fn('botDuelStance')(theInputOf(aWorld(), 0), { id: 1, skills: { melee: 1 } }, null),
       ]),
     ).toBe(
-      '[false,null,{"action":"call_to_arms","target":"0","extra":"","desc":"Call to Arms in Ashford"},false,null,[{"action":"hunt_rumours","target":"0","extra":"","desc":"Hunt Rumours \u2014 Den"},{"action":"search","target":"0","extra":"","desc":"Search Lair (if the talk is good)","prov":0,"_botIfRumour":90,"_botMinHp":0.5,"_botIfRumourLow":80,"_botIfRumourLowHp":0.95},{"action":"explore","target":"","extra":"","desc":"Explore Ashford"},{"action":"explore","target":"","extra":"","desc":"Explore Ashford"},{"action":"explore","target":"","extra":"","desc":"Explore Ashford"}],"throws TypeError",[0,1,1,1,1],{},{"1":[{"action":"practice","target":"melee","extra":"","desc":"Practice Melee (teach undefined)"},{"action":"practice","target":"melee","extra":"","desc":"Practice Melee (teach undefined)"},{"action":"practice","target":"melee","extra":"","desc":"Practice Melee (teach undefined)"},{"action":"practice","target":"melee","extra":"","desc":"Practice Melee (teach undefined)"},{"action":"practice","target":"archery","extra":"","desc":"Practice Archery (teach undefined)"}],"2":[{"action":"practice","target":"melee","extra":"","desc":"Practice Melee (taught by undefined)"},{"action":"practice","target":"melee","extra":"","desc":"Practice Melee (taught by undefined)"},{"action":"practice","target":"melee","extra":"","desc":"Practice Melee (taught by undefined)"},{"action":"practice","target":"melee","extra":"","desc":"Practice Melee (taught by undefined)"},{"action":"practice","target":"archery","extra":"","desc":"Practice Archery (taught by undefined)"}]},{"1":[{"action":"practice","target":"melee","extra":"","desc":"Practice Melee (teach undefined)"},{"action":"practice","target":"melee","extra":"","desc":"Practice Melee (teach undefined)"},{"action":"practice","target":"melee","extra":"","desc":"Practice Melee (teach undefined)"},{"action":"practice","target":"melee","extra":"","desc":"Practice Melee (teach undefined)"},{"action":"practice","target":"melee","extra":"","desc":"Practice Melee (teach undefined)"}],"2":[{"action":"practice","target":"melee","extra":"","desc":"Practice Melee (taught by undefined)"},{"action":"practice","target":"melee","extra":"","desc":"Practice Melee (taught by undefined)"},{"action":"practice","target":"melee","extra":"","desc":"Practice Melee (taught by undefined)"},{"action":"practice","target":"melee","extra":"","desc":"Practice Melee (taught by undefined)"},{"action":"practice","target":"melee","extra":"","desc":"Practice Melee (taught by undefined)"}]},{"1":[{"action":"practice","target":"melee","extra":"","desc":"Practice Melee (teach undefined)"},{"action":"practice","target":"melee","extra":"","desc":"Practice Melee (teach undefined)"},{"action":"practice","target":"melee","extra":"","desc":"Practice Melee (teach undefined)"},{"action":"practice","target":"melee","extra":"","desc":"Practice Melee (teach undefined)"},{"action":"practice","target":"archery","extra":"","desc":"Practice Archery (teach undefined)"}],"2":[{"action":"practice","target":"melee","extra":"","desc":"Practice Melee (taught by undefined)"},{"action":"practice","target":"melee","extra":"","desc":"Practice Melee (taught by undefined)"},{"action":"practice","target":"melee","extra":"","desc":"Practice Melee (taught by undefined)"},{"action":"practice","target":"melee","extra":"","desc":"Practice Melee (taught by undefined)"},{"action":"practice","target":"archery","extra":"","desc":"Practice Archery (taught by undefined)"}]},{"1":[{"action":"move","target":"1","extra":"","desc":"March"},{"action":"move","target":"1","extra":"","desc":"March"},{"action":"move","target":"1","extra":"","desc":"March"},{"action":"move","target":"1","extra":"","desc":"March"},{"action":"move","target":"1","extra":"","desc":"March"}],"2":[{"action":"move","target":"dir:W","extra":"","desc":"Join undefined for training"},{"action":"practice","target":"melee","extra":"","desc":"Practice Melee (slayer)"},{"action":"practice","target":"melee","extra":"","desc":"Practice Melee (slayer)"},{"action":"practice","target":"melee","extra":"","desc":"Practice Melee (slayer)"},{"action":"practice","target":"melee","extra":"","desc":"Practice Melee (slayer)"}]},{},{"1":[{"action":"practice","target":"archery","extra":"","desc":"Practice Archery (teach undefined)"},{"action":"practice","target":"melee","extra":"","desc":"Practice Melee (teach undefined)"},{"action":"practice","target":"melee","extra":"","desc":"Practice Melee (teach undefined)"},{"action":"practice","target":"melee","extra":"","desc":"Practice Melee (teach undefined)"},{"action":"practice","target":"melee","extra":"","desc":"Practice Melee (teach undefined)"}],"2":[{"action":"practice","target":"archery","extra":"","desc":"Practice Archery (taught by undefined)"},{"action":"practice","target":"melee","extra":"","desc":"Practice Melee (taught by undefined)"},{"action":"practice","target":"melee","extra":"","desc":"Practice Melee (taught by undefined)"},{"action":"practice","target":"melee","extra":"","desc":"Practice Melee (taught by undefined)"},{"action":"practice","target":"melee","extra":"","desc":"Practice Melee (taught by undefined)"}]},{"1":[{"action":"recruit","target":"tactical","extra":"","desc":""},{"action":"recruit","target":"tactical","extra":"","desc":""},{"action":"recruit","target":"tactical","extra":"","desc":""},{"action":"recruit","target":"tactical","extra":"","desc":""},{"action":"move","target":"dir:E","extra":"","desc":"March"}],"2":[{"action":"move","target":"dir:W","extra":"","desc":"Join undefined for training"},{"action":"practice","target":"melee","extra":"","desc":"Practice Melee (slayer)"},{"action":"practice","target":"melee","extra":"","desc":"Practice Melee (slayer)"},{"action":"practice","target":"melee","extra":"","desc":"Practice Melee (slayer)"},{"action":"practice","target":"melee","extra":"","desc":"Practice Melee (slayer)"}]},{"1":[{"action":"recruit","target":"Militia","extra":"","desc":"Raise"},{"action":"practice","target":"melee","extra":"","desc":"Practice Melee (teach undefined)"},{"action":"practice","target":"melee","extra":"","desc":"Practice Melee (teach undefined)"},{"action":"practice","target":"melee","extra":"","desc":"Practice Melee (teach undefined)"},{"action":"practice","target":"melee","extra":"","desc":"Practice Melee (teach undefined)"}],"2":[{"action":"practice","target":"melee","extra":"","desc":"Practice Melee (slayer)"},{"action":"practice","target":"melee","extra":"","desc":"Practice Melee (taught by undefined)"},{"action":"practice","target":"melee","extra":"","desc":"Practice Melee (taught by undefined)"},{"action":"practice","target":"melee","extra":"","desc":"Practice Melee (taught by undefined)"},{"action":"practice","target":"melee","extra":"","desc":"Practice Melee (taught by undefined)"}],"4":[{"action":"defend","target":"","extra":"","desc":"Hold"},{"action":"recruit","target":"Militia,to:1","extra":"","desc":"Raise (for undefined\'s host)"},{"action":"recruit","target":"Militia,to:1","extra":"","desc":"Raise (for undefined\'s host)"},{"action":"recruit","target":"Militia,to:1","extra":"","desc":"Raise (for undefined\'s host)"},{"action":"recruit","target":"Militia,to:1","extra":"","desc":"Raise (for undefined\'s host)"}]},"refuse"]',
+      '[false,null,{"action":"call_to_arms","target":"0","extra":"","desc":"Call to Arms in Ashford"},false,null,[{"action":"hunt_rumours","target":"0","extra":"","desc":"Hunt Rumours \u2014 Den"},{"action":"search","target":"0","extra":"","desc":"Search Lair (if the talk is good)","prov":0,"_botIfRumour":90,"_botMinHp":0.5,"_botIfRumourLow":80,"_botIfRumourLowHp":0.95},{"action":"explore","target":"","extra":"","desc":"Explore Ashford"},{"action":"explore","target":"","extra":"","desc":"Explore Ashford"},{"action":"explore","target":"","extra":"","desc":"Explore Ashford"}],"accept",[0,1,1,1,1],{},{"1":[{"action":"practice","target":"melee","extra":"","desc":"Practice Melee (teach undefined)"},{"action":"practice","target":"melee","extra":"","desc":"Practice Melee (teach undefined)"},{"action":"practice","target":"melee","extra":"","desc":"Practice Melee (teach undefined)"},{"action":"practice","target":"melee","extra":"","desc":"Practice Melee (teach undefined)"},{"action":"practice","target":"archery","extra":"","desc":"Practice Archery (teach undefined)"}],"2":[{"action":"practice","target":"melee","extra":"","desc":"Practice Melee (taught by undefined)"},{"action":"practice","target":"melee","extra":"","desc":"Practice Melee (taught by undefined)"},{"action":"practice","target":"melee","extra":"","desc":"Practice Melee (taught by undefined)"},{"action":"practice","target":"melee","extra":"","desc":"Practice Melee (taught by undefined)"},{"action":"practice","target":"archery","extra":"","desc":"Practice Archery (taught by undefined)"}]},{"1":[{"action":"practice","target":"melee","extra":"","desc":"Practice Melee (teach undefined)"},{"action":"practice","target":"melee","extra":"","desc":"Practice Melee (teach undefined)"},{"action":"practice","target":"melee","extra":"","desc":"Practice Melee (teach undefined)"},{"action":"practice","target":"melee","extra":"","desc":"Practice Melee (teach undefined)"},{"action":"practice","target":"melee","extra":"","desc":"Practice Melee (teach undefined)"}],"2":[{"action":"practice","target":"melee","extra":"","desc":"Practice Melee (taught by undefined)"},{"action":"practice","target":"melee","extra":"","desc":"Practice Melee (taught by undefined)"},{"action":"practice","target":"melee","extra":"","desc":"Practice Melee (taught by undefined)"},{"action":"practice","target":"melee","extra":"","desc":"Practice Melee (taught by undefined)"},{"action":"practice","target":"melee","extra":"","desc":"Practice Melee (taught by undefined)"}]},{"1":[{"action":"practice","target":"melee","extra":"","desc":"Practice Melee (teach undefined)"},{"action":"practice","target":"melee","extra":"","desc":"Practice Melee (teach undefined)"},{"action":"practice","target":"melee","extra":"","desc":"Practice Melee (teach undefined)"},{"action":"practice","target":"melee","extra":"","desc":"Practice Melee (teach undefined)"},{"action":"practice","target":"archery","extra":"","desc":"Practice Archery (teach undefined)"}],"2":[{"action":"practice","target":"melee","extra":"","desc":"Practice Melee (taught by undefined)"},{"action":"practice","target":"melee","extra":"","desc":"Practice Melee (taught by undefined)"},{"action":"practice","target":"melee","extra":"","desc":"Practice Melee (taught by undefined)"},{"action":"practice","target":"melee","extra":"","desc":"Practice Melee (taught by undefined)"},{"action":"practice","target":"archery","extra":"","desc":"Practice Archery (taught by undefined)"}]},{"1":[{"action":"move","target":"1","extra":"","desc":"March"},{"action":"move","target":"1","extra":"","desc":"March"},{"action":"move","target":"1","extra":"","desc":"March"},{"action":"move","target":"1","extra":"","desc":"March"},{"action":"move","target":"1","extra":"","desc":"March"}],"2":[{"action":"move","target":"dir:W","extra":"","desc":"Join undefined for training"},{"action":"practice","target":"melee","extra":"","desc":"Practice Melee (slayer)"},{"action":"practice","target":"melee","extra":"","desc":"Practice Melee (slayer)"},{"action":"practice","target":"melee","extra":"","desc":"Practice Melee (slayer)"},{"action":"practice","target":"melee","extra":"","desc":"Practice Melee (slayer)"}]},{},{"1":[{"action":"practice","target":"archery","extra":"","desc":"Practice Archery (teach undefined)"},{"action":"practice","target":"melee","extra":"","desc":"Practice Melee (teach undefined)"},{"action":"practice","target":"melee","extra":"","desc":"Practice Melee (teach undefined)"},{"action":"practice","target":"melee","extra":"","desc":"Practice Melee (teach undefined)"},{"action":"practice","target":"melee","extra":"","desc":"Practice Melee (teach undefined)"}],"2":[{"action":"practice","target":"archery","extra":"","desc":"Practice Archery (taught by undefined)"},{"action":"practice","target":"melee","extra":"","desc":"Practice Melee (taught by undefined)"},{"action":"practice","target":"melee","extra":"","desc":"Practice Melee (taught by undefined)"},{"action":"practice","target":"melee","extra":"","desc":"Practice Melee (taught by undefined)"},{"action":"practice","target":"melee","extra":"","desc":"Practice Melee (taught by undefined)"}]},{"1":[{"action":"recruit","target":"tactical","extra":"","desc":""},{"action":"recruit","target":"tactical","extra":"","desc":""},{"action":"recruit","target":"tactical","extra":"","desc":""},{"action":"recruit","target":"tactical","extra":"","desc":""},{"action":"move","target":"dir:E","extra":"","desc":"March"}],"2":[{"action":"move","target":"dir:W","extra":"","desc":"Join undefined for training"},{"action":"practice","target":"melee","extra":"","desc":"Practice Melee (slayer)"},{"action":"practice","target":"melee","extra":"","desc":"Practice Melee (slayer)"},{"action":"practice","target":"melee","extra":"","desc":"Practice Melee (slayer)"},{"action":"practice","target":"melee","extra":"","desc":"Practice Melee (slayer)"}]},{"1":[{"action":"recruit","target":"Militia","extra":"","desc":"Raise"},{"action":"practice","target":"melee","extra":"","desc":"Practice Melee (teach undefined)"},{"action":"practice","target":"melee","extra":"","desc":"Practice Melee (teach undefined)"},{"action":"practice","target":"melee","extra":"","desc":"Practice Melee (teach undefined)"},{"action":"practice","target":"melee","extra":"","desc":"Practice Melee (teach undefined)"}],"2":[{"action":"practice","target":"melee","extra":"","desc":"Practice Melee (slayer)"},{"action":"practice","target":"melee","extra":"","desc":"Practice Melee (taught by undefined)"},{"action":"practice","target":"melee","extra":"","desc":"Practice Melee (taught by undefined)"},{"action":"practice","target":"melee","extra":"","desc":"Practice Melee (taught by undefined)"},{"action":"practice","target":"melee","extra":"","desc":"Practice Melee (taught by undefined)"}],"4":[{"action":"defend","target":"","extra":"","desc":"Hold"},{"action":"recruit","target":"Militia,to:1","extra":"","desc":"Raise (for undefined\'s host)"},{"action":"recruit","target":"Militia,to:1","extra":"","desc":"Raise (for undefined\'s host)"},{"action":"recruit","target":"Militia,to:1","extra":"","desc":"Raise (for undefined\'s host)"},{"action":"recruit","target":"Militia,to:1","extra":"","desc":"Raise (for undefined\'s host)"}]},"refuse"]',
     );
   });
 });
@@ -4561,7 +4566,7 @@ describe('The specialists on what no matrix game hands them (P1-10b46)', () => {
           ),
       ]),
     ).toBe(
-      '[{"kind":"char","e":{"id":2,"name":"Grim","player":1,"alive":true,"location":0,"maxHp":20,"skills":{}},"provId":0,"d":0,"sc":3},{"kind":"garrison","provId":1,"d":1,"sc":-1,"X":{"id":1,"row":0,"col":1,"neighbours":[0,2],"seen":{"owned":false,"visited":false,"nextToOwnedOrVisited":true,"heroThere":true,"spied":false,"spiedByItsLines":false,"nextToSpied":false,"nextToOwned":true,"watchedHeroThere":false,"aProvinceEventItReadsHappenedHere":false,"witnessedABattle":false},"remembered":null,"ownArmyHere":false,"thisRealmFoughtHere":false,"features":[],"wanderersItCouldHire":[],"name":"Hold1","terrain":"plains","terrainAsItLooks":"plains","tax":1,"owner":1,"isHomeCapitalOfOwner":true,"consecrated":false,"grandDesign":null,"garrison":[{"type":"Militia","quality":"Average"}],"heroesOnTheMap":[],"heroesInItsProvinceIntelligence":[{"id":3,"name":"Pell","player":0,"isNeutralGuard":false,"armyCount":0,"armyBand":null,"armies":[]}]}},[{"action":"steal","target":"2","extra":"","desc":"Rob Grim"},{"action":"defend","target":"","extra":"","desc":"Lie in wait"},{"action":"defend","target":"","extra":"","desc":"Lie in wait"},{"action":"defend","target":"","extra":"","desc":"Lie in wait"},{"action":"defend","target":"","extra":"","desc":"Lie in wait"}],[{"action":"move","target":"dir:E","extra":"","desc":"Creep toward the vaults of Hold1"},{"action":"grand_heist","target":"","extra":"","desc":"Grand Heist \u2014 Hold1"},{"action":"defend","target":"","extra":"","desc":"Lie low"},{"action":"defend","target":"","extra":"","desc":"Lie low"},{"action":"defend","target":"","extra":"","desc":"Lie low"}],[{"action":"move","target":"dir:W","extra":"","desc":"Creep toward the lair in Hold1"},{"action":"search","target":"0","extra":"","desc":"Rob the hoard","prov":1},{"action":"defend","target":"","extra":"","desc":"Lie in wait"},{"action":"defend","target":"","extra":"","desc":"Lie in wait"},{"action":"defend","target":"","extra":"","desc":"Lie in wait"}]]',
+      '[{"kind":"char","e":{"id":2,"name":"Grim","isKing":false,"player":1,"race":"","alignment":"","temper":"","hp":20,"maxHp":20,"skills":{"melee":3,"archery":2,"tactical":2,"elemental":2},"aptitude":{"melee":0,"archery":0,"tactical":0,"march":0,"naval":0,"sage":0,"spy":0,"thief":0,"druid":0,"explorer":0,"white":0,"psychic":0,"illusory":0,"elemental":0,"necromancy":0},"armies":[],"items":[],"location":0,"alive":true,"merits":0,"taxBonus":0,"pay":0,"spellsUsedThisTurn":[],"locationName":"Hold0"},"provId":0,"d":0,"sc":3},{"kind":"garrison","provId":1,"d":1,"sc":-1,"X":{"id":1,"row":0,"col":1,"neighbours":[0,2],"seen":{"owned":false,"visited":false,"nextToOwnedOrVisited":true,"heroThere":true,"spied":false,"spiedByItsLines":false,"nextToSpied":false,"nextToOwned":true,"watchedHeroThere":false,"aProvinceEventItReadsHappenedHere":false,"witnessedABattle":false},"remembered":null,"ownArmyHere":false,"thisRealmFoughtHere":false,"features":[],"wanderersItCouldHire":[],"name":"Hold1","terrain":"plains","terrainAsItLooks":"plains","tax":1,"owner":1,"isHomeCapitalOfOwner":true,"consecrated":false,"grandDesign":null,"garrison":[{"type":"Militia","quality":"Average"}],"heroesOnTheMap":[],"heroesInItsProvinceIntelligence":[{"id":3,"name":"Pell","player":0,"isNeutralGuard":false,"armyCount":0,"armyBand":null,"armies":[]}]}},[{"action":"steal","target":"2","extra":"","desc":"Rob Grim"},{"action":"defend","target":"","extra":"","desc":"Lie in wait"},{"action":"defend","target":"","extra":"","desc":"Lie in wait"},{"action":"defend","target":"","extra":"","desc":"Lie in wait"},{"action":"defend","target":"","extra":"","desc":"Lie in wait"}],[{"action":"move","target":"dir:E","extra":"","desc":"Creep toward the vaults of Hold1"},{"action":"grand_heist","target":"","extra":"","desc":"Grand Heist \u2014 Hold1"},{"action":"defend","target":"","extra":"","desc":"Lie low"},{"action":"defend","target":"","extra":"","desc":"Lie low"},{"action":"defend","target":"","extra":"","desc":"Lie low"}],[{"action":"move","target":"dir:W","extra":"","desc":"Creep toward the lair in Hold1"},{"action":"search","target":"0","extra":"","desc":"Rob the hoard","prov":1},{"action":"defend","target":"","extra":"","desc":"Lie in wait"},{"action":"defend","target":"","extra":"","desc":"Lie in wait"},{"action":"defend","target":"","extra":"","desc":"Lie in wait"}]]',
     );
   });
   test('the lair travel, read by nothing today: a lair of no power, one too far, one on a rival’s ground', () => {
@@ -5441,14 +5446,14 @@ describe("The bots' relations read the content's states (B-06au, B-06av)", () =>
       EACH.flatMap((a) => EACH.map((b) => `${String(a)}/${String(b)}: ${ofItsOwn[String(a)] ?? ''}`)),
     );
   });
-  test('a realm has met another crown by a pair of realms not Neutral, a blank entry among them (KD-469)', () => {
+  test('a realm has met another crown by a pair of realms not Neutral; a blank entry reads Neutral, as the rule reads it', () => {
     const met = (entry: string | null) => fn('botHasMetPlayers')(theInputOf(aWorld(entry), 0));
     expect([...EACH, ''].map((s) => `${String(s)}: ${String(met(s))}`)).toEqual([
       'enemy: true',
       'allied: true',
       'neutral: false',
       'null: false',
-      ': true',
+      ': false',
     ]);
   });
   // B-06av: the missions, the specialists, the spellcraft and the first phase.
@@ -6110,7 +6115,11 @@ describe("A bot caster plans the casts the Cast Spell order allows him (R-123): 
       players: [{ gold: 40, alignment: 'Good' }],
       turnOrders: {},
       world: { cols: 1, rows: 1, provinces: [theProvince] },
-      characters: [theCaster, theWanderer],
+      // the titles are public (turn 6) and read from the Titles card (B-17cg): where he isn't named the Warlock, a hero
+      // of another realm, out of every sight, holds the highest school
+      characters: lists['_minorHolders']
+        ? [theCaster, theWanderer]
+        : [theCaster, theWanderer, { id: 9, player: 1, alive: true, location: 99, skills: { white: 9 } }],
       ...lists,
     };
     const plan = fn('botCastPlan')(theInputOf(G, 0), theCaster, theProvince, { fighting: theCaster }) as readonly Raw[];
@@ -6154,7 +6163,11 @@ describe("A bot caster plans the casts the Cast Spell order allows him (R-123): 
           name: `Hold${String(i)}`,
         })),
       },
-      characters: [theMage],
+      // the titles are public (turn 6) and read from the Titles card (B-17cg): for no Warlock, a hero of another realm,
+      // out of every sight, holds the highest school
+      characters: warlock
+        ? [theMage]
+        : [theMage, { id: 9, player: 1, alive: true, location: 99, skills: { white: 9 } }],
       ...(warlock ? { _minorHolders: { warlock: { charId: 1 } } } : {}),
       ...lists,
     };

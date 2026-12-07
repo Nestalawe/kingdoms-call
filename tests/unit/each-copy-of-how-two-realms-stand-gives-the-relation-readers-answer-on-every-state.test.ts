@@ -80,7 +80,7 @@ describe('each copy gives the reader’s answer, and Neutral for a realm with it
 
   test.for(everyCase)('botRelationRaw (the bots’): $name, realms $a and $b', ({ relations, a, b }) => {
     expect(
-      botRelationRaw(theInputAComputerRealmPlansFrom({ relations } as never, 0), a, b),
+      botRelationRaw(theInputAComputerRealmPlansFrom({ relations, players: [{}, {}, {}, {}] } as never, 1), a, b),
       `botRelationRaw(${String(a)}, ${String(b)})`,
     ).toBe(asACopyAnswers(theReadersAnswer(relations, a, b)));
   });
