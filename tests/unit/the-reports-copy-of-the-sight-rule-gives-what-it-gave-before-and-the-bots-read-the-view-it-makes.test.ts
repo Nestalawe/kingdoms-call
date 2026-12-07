@@ -1,5 +1,5 @@
-// The report's copy and the bots' copy of the sight rule each give what they gave before (B-06bw: the sets both copies
-// read come from one rule in src/engine/sight/; nothing else in either copy changed).
+// The report's copy of the sight rule gives what it gave before, and the bots read the view it makes (B-06bw: the sets
+// both read come from one rule in src/engine/sight/; since F-5 the bots' sets are those of the realm's view).
 // One staged world, two realms with made-up names, every input written here; on it, each copy's province sets and
 // heroes are asserted as each gave them on the base, in the order each set holds them:
 // - the report's copy: playerView (src/engine/sight/what-each-realm-may-see-of-the-world.ts) for realm 0, its sets, each
@@ -228,7 +228,7 @@ describe("the report's copy of the sight rule", () => {
 });
 
 describe("the bots' copy of the sight rule", () => {
-  test("the bots' copy gives the sets it gave before, in the same order", () => {
+  test("the bots' copy gives the sets its view gives, in the view's order", () => {
     const I = botIntel(theInputAComputerRealmPlansFrom(stagedWorld(), 0), 0);
     expect(
       {
@@ -254,7 +254,7 @@ describe("the bots' copy of the sight rule", () => {
     });
   });
 
-  test("the bots' copy accounts for the heroes it accounted for before", () => {
+  test("the bots' copy accounts for the heroes its view shows", () => {
     const G = stagedWorld();
     expect(
       G.characters.filter((c) => botSeesChar(theInputAComputerRealmPlansFrom(G, 0), 0, c)).map((c) => c.id),
@@ -262,7 +262,7 @@ describe("the bots' copy of the sight rule", () => {
     ).toEqual([0, 1, 3, 4, 5, 6]);
   });
 
-  test("the bots' copy gives the sets it gave before, with a third hero of its own", () => {
+  test("the bots' copy gives the sets its view gives, with a third hero of its own", () => {
     const I = botIntel(theInputAComputerRealmPlansFrom(stagedWorld({ aThirdHeroOfItsOwn: true }), 0), 0);
     expect(
       { occupied: [...I.occupied], sight: [...I.sight], border: [...I.border] },
