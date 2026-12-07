@@ -5,6 +5,7 @@ import type { GridCell } from '../battle/lines.ts';
 import { activeItems } from '../items/equipment.ts';
 import { whatARealmsDiscoveriesAddToAMarch } from '../rules/the-registry-of-discovery-effects.ts';
 import type { HeroInABattle } from '../army-tables.ts';
+import type { AUnitAsTheDiscoveriesReadIt } from '../rules-on-plain-values/units-a-discoverys-effect-reaches-by-type-class-race-and-quality.ts';
 import type { Army, Character, Realm } from '../../schemas/saved-game-state.ts';
 import { theBeatenForceHolds, thePursuitsOfTheBeaten } from '../rules/the-registry-of-content-effects.ts';
 import type { APursuitOfTheBeaten, TheBattleARoutFollows } from '../rules/the-registry-of-content-effects.ts';
@@ -23,30 +24,25 @@ export const MARCH_NAVAL_BONUS = [0, 0, 1, 1, 2, 3];
 export function marchSpeedBonus(marchLevel: number | null | undefined): number | undefined {
   return MARCH_NAVAL_BONUS[Math.max(0, Math.min(5, Number(marchLevel) || 0))];
 }
-// Report helper (2026-09-23, item 7): the movement rate of an UNLED (garrison) unit — base speed,
-// plus the realm's Road / race `move` discoveries for a speed-1/2 land unit, as computeMovePoolMax
-// adds them. No commander, so no March / Naval / title bonus.
+// Report helper (2026-09-23, item 7): the movement rate of an UNLED unit — base speed, plus the
+// realm's Road / race `move` discoveries for a speed-1/2 land unit, as computeMovePoolMax adds them
+// (its base and its flyers the pools' own: an unknown type reads as 3, and no flyer, rider or winged
+// beast, takes the discoveries). No commander, so no March / Naval / title bonus. Read for a garrison
+// unit, and for a unit the Recruit Armies list offers (R-245: the company as it would be raised).
 export const GARRISON_SEA_TYPES_R = new Set(KC_UNIT_CLASS.sea);
 export const GARRISON_AIR_TYPES_R = new Set(KC_UNIT_CLASS.aerial);
-export const GARRISON_FLY_TYPES_R = new Set(KC_UNIT_CLASS.flying);
 export function garrisonMoveRate(
-  a: Army | null | undefined,
+  a: AUnitAsTheDiscoveriesReadIt | null | undefined,
   pl: Realm | null | undefined,
 ): { moveRate?: number; moveKind?: 'sea' | 'air' | 'land' } {
   if (!a) return {};
-  const base = ARMY_SPEED_MASTER[a.type] ?? 3;
+  const base = (ARMY_SPEED_MASTER[a.type] ?? 0) || 3;
   const sea = GARRISON_SEA_TYPES_R.has(a.type);
+  const air = GARRISON_AIR_TYPES_R.has(a.type);
   let road = 0;
   // (the discoveries' registry's since plan P1-19af: "movementCost: a realm's discoveries add to a march")
-  if (
-    !sea &&
-    !GARRISON_FLY_TYPES_R.has(a.type) &&
-    base <= 2 &&
-    pl &&
-    typeof whatARealmsDiscoveriesAddToAMarch === 'function'
-  )
-    road = whatARealmsDiscoveriesAddToAMarch(pl, { theUnit: a });
-  return { moveRate: base + road, moveKind: sea ? 'sea' : GARRISON_AIR_TYPES_R.has(a.type) ? 'air' : 'land' };
+  if (!sea && !air && base <= 2 && pl) road = whatARealmsDiscoveriesAddToAMarch(pl, { theUnit: a });
+  return { moveRate: base + road, moveKind: sea ? 'sea' : air ? 'air' : 'land' };
 }
 export function navalSpeedBonus(baseSpeed: number, navalLevel: number | null | undefined): number | undefined {
   // baseSpeed is no longer used (item 14: one rate)
