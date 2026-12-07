@@ -144,22 +144,26 @@ test('the bots plan with the same ladder', () => {
 });
 
 test("the bots' reaches are the move pools the turn works out, capped at the season's five orders (#950)", () => {
-  // realm 0 holds Road Network; the hero of id 'tst' holds the Swift and the Sea-Wolf, once each
+  // realm 0 holds Road Network; its hero of id 'tst' holds the Swift and the Sea-Wolf, once each. A computer realm
+  // works out the pace of its own columns only, and knows its own heroes' minor titles from its view (R-043, B-17cg):
+  // so each column is realm 0's, and a hero of id 'tst' stands among its heroes in the world
   const G = tc.G as unknown as {
     players: { discoveries?: unknown[] | undefined }[];
+    characters: unknown[];
     _minorHolders?: Record<string, { charId: unknown } | undefined> | undefined;
   };
   const before = { discoveries: G.players[0]?.discoveries, holders: G._minorHolders };
   const ofRealm0 = (h: ReturnType<typeof hero>) => ({ ...h, player: 0 });
   const columns = [
-    hero(['Shieldwall Levies'], { march: 3 }),
+    ofRealm0(hero(['Shieldwall Levies'], { march: 3 })),
     ofRealm0(hero(['Shieldwall Levies'], { march: 2 })),
     ofRealm0(hero(['Free Lances', 'Shieldwall Levies'], { march: 1 })),
-    hero(['Eagle Riders', 'Shieldwall Levies'], {}),
-    hero(['Galleon Fleet'], { naval: 2 }),
-    hero(['Galleon Fleet', 'Shieldwall Levies'], { naval: 4, march: 4 }),
-    hero([], {}),
+    ofRealm0(hero(['Eagle Riders', 'Shieldwall Levies'], {})),
+    ofRealm0(hero(['Galleon Fleet'], { naval: 2 })),
+    ofRealm0(hero(['Galleon Fleet', 'Shieldwall Levies'], { naval: 4, march: 4 })),
+    ofRealm0(hero([], {})),
   ];
+  const theTester = ofRealm0(hero([], {}));
   const both = () =>
     columns.map((c) => {
       const pools = computeMovePoolMax(tc, c);
@@ -169,6 +173,7 @@ test("the bots' reaches are the move pools the turn works out, capped at the sea
       };
     });
   try {
+    G.characters.push(theTester);
     const r0 = G.players[0];
     if (r0) r0.discoveries = [{ id: 'sd13' }];
     const withNoTitle = both();
@@ -177,6 +182,7 @@ test("the bots' reaches are the move pools the turn works out, capped at the sea
     for (const { theTurns, theBots } of [...withNoTitle, ...withTheTitles]) expect(theBots).toEqual(theTurns);
     expect(withTheTitles.map((x) => x.theBots)).not.toEqual(withNoTitle.map((x) => x.theBots));
   } finally {
+    G.characters.splice(G.characters.indexOf(theTester), 1);
     const r0 = G.players[0];
     if (r0) r0.discoveries = before.discoveries;
     G._minorHolders = before.holders;

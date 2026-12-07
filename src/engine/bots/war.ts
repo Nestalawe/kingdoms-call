@@ -15,7 +15,6 @@ import {
   botKnownFeatures,
   botKnows,
   botMarginFor,
-  botNeighbourProv,
   botSees,
   botSeesChar,
   botStallTurns,
@@ -43,7 +42,7 @@ import {
   theBattlesTheRealmFought,
 } from '../world/the-news-the-world-keeps-of-each-battle-between-two-realms.ts';
 import type { ABattlesNews } from '../world/the-news-the-world-keeps-of-each-battle-between-two-realms.ts';
-import type { Army, BotIntelHero, Character, Province } from '../../schemas/saved-game-state.ts';
+import type { Army, BotIntelHero, Character } from '../../schemas/saved-game-state.ts';
 import type { TheInputAComputerRealmPlansFrom } from './the-input-a-computer-realm-plans-from-its-view-its-realm-its-heroes-and-its-door.ts';
 import { botRelationRaw, whetherTheProvinceIsItsOwnAsItsViewShows } from './intel.ts';
 
@@ -621,14 +620,16 @@ export function botIsLoadedFleet(armies: TheUnitsAsTheNavalChecksReadThem) {
 }
 // seek out a beatable, uncleared lair in our OWN adjacent land (safe to enter) so heroes actively
 // go clear hoards rather than only searching lairs they happen to stand on.
-export function botLairDir(input: TheInputAComputerRealmPlansFrom, P: Province, c: Character) {
+export function botLairDir(input: TheInputAComputerRealmPlansFrom, P: AProvinceTheBotsNameByItsIdAndPlace, c: Character) {
   const pi = input.seat;
   // botKnownFeatures — an UNDISCOVERED lair is not on this realm's map. A player must Explore or
   // Search to find one; bots were reading every hoard in their territory the moment the world was
   // generated.
   for (let i = 0; i < 6; i++) {
-    const N = botNeighbourProv(input, P, i);
-    if (!N || N.terrain === 'sea' || !whetherTheProvinceIsItsOwnAsItsViewShows(input, N)) continue; // its own land, from its view (B-17bo)
+    const N = botTheNeighbourOnTheMap(input, P, i);
+    // its own land, from its view (B-17bo); its land or sea as its map shows it (B-17cg)
+    if (!N || botMapAsKnown(input, pi)[N.id]?.terrain === 'sea' || !whetherTheProvinceIsItsOwnAsItsViewShows(input, N))
+      continue;
     if (
       botKnownFeatures(input, N).some(
         (f) => !f.cleared && !f.ritualSite && botCanBeatGuardian(c, f.monster, input, pi, f),

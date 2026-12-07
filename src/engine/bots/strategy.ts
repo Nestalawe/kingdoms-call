@@ -27,7 +27,6 @@ import {
   theMovePointsAHerosTitlesAddToHisPool,
 } from '../rules/the-registry-of-the-minor-titles-perks.ts';
 import type { AMinorTitlesSlug } from '../../content/the-minor-titles-their-keys-names-perks-requirements-and-how-each-holder-is-found.ts';
-import { graveServedOther } from '../heroes/charms-and-neutrals.ts';
 import { UNIT_BASE_STR, unitBaseStrength } from '../rules-on-plain-values/unit-types-and-base-strength.ts';
 import {
   BOT_AERIAL_TYPES,
@@ -78,7 +77,7 @@ import {
   theWeightsOfThisKindARealmOfThisAlignmentReadsInTheSeatInPlay,
 } from './the-weights-each-bot-realms-seat-plays-read-live-the-newest-when-no-seat-is-set.ts';
 import type { ABotRealmsLedger, ABotRealmsRoles, ABotRealmsSpending, TheBotLedgersTally } from './intel.ts';
-import type { Army, Character, Grave, Province, ProvinceFeature } from '../../schemas/saved-game-state.ts';
+import type { Army, Character, Province, ProvinceFeature } from '../../schemas/saved-game-state.ts';
 import { aCopyMadeThroughJson } from '../rules-on-plain-values/a-copy-made-through-json-and-typed-as-its-original.ts';
 import { asItsGuardReadsIt } from '../rules-on-plain-values/a-guarded-value-read-as-it-is-and-a-skill-held-above-nothing.ts';
 import { aHerosRatingAgainstALairAsTheHuntingRumoursSaveIt } from '../rules-on-plain-values/a-heros-rating-against-a-lair-the-hunting-rumours-save-beside-the-odds-he-was-told.ts';
@@ -104,10 +103,6 @@ type TheDuelSkillsAndTheirLevels = [
   readonly [string, number],
   readonly [string, number],
 ];
-/** A fallen hero's skills, as the raising totals them (a `{}` for none keeps `Object.values` typed). */
-function theSkillsOfTheGrave(g: Grave): Grave['skills'] {
-  return asItsGuardReadsIt(g.skills) ?? {};
-}
 import { theNameOfTheSpell } from './the-name-of-a-spell-by-its-slug.ts';
 import type { ProvinceId } from '../../schemas/ids-of-provinces-heroes-and-realms.ts';
 import { theAlignmentARealmReadsAs } from '../rules-on-plain-values/the-alignment-a-realm-reads-as-its-own-or-the-one-a-realm-of-none-reads-as.ts';
@@ -119,12 +114,6 @@ import {
   whetherTheProvinceIsItsOwnAsItsViewShows,
 } from './intel.ts';
 import { theMapsColumnsAndRows } from './intel.ts';
-/** The realms as they stand, where the code reads the list unguarded. */
-function theWorldsRealmsAsTheyStand(input: TheInputAComputerRealmPlansFrom) {
-  // the saved game, for the reads still to fix: its own (B-17cg)
-  const G = input.theSavedGameForTheReadsStillToFix;
-  return G.players;
-}
 /** The world's characters, read as the code guards them (a world a test stages may lack the list). */
 function theCharactersOf(input: TheInputAComputerRealmPlansFrom) {
   // the saved game, for the reads still to fix: its own (B-17cg)
@@ -198,17 +187,18 @@ function theHopsABotsColumnMayMakeInASeason(
   c: Character,
   recruits?: readonly Army[] | null,
 ) {
-  // the saved game, for the reads still to fix: its own (B-17cg)
-  const G = input.theSavedGameForTheReadsStillToFix;
   const companies = [...(asItsGuardReadsIt(c.armies) ?? []), ...(recruits ?? [])].filter(
     (a) => asItsGuardReadsIt(a) && !a._phantom,
   ); // illusions set no pace
-  const heroes = theCharactersOf(input);
+  // the aura of a hero of his own realm beside him: its own heroes (B-17cg); his realm's discoveries: its own record
+  const heroes = [...input.heroes()];
   const hisSkill = (theSkill: string) => Number(effSkillOf(c, theSkill, heroes)) || 0;
-  const hisRealm = c.player != null ? theWorldsRealmsAsTheyStand(input)[c.player] : null;
+  const hisRealm = c.player === input.seat ? input.realm() : null;
+  // the minor titles its own heroes hold as the turn worked them out (B-17cg): its view's own record of them
+  const theMinorTitles = input.view().titles.lastTurnsMinorHoldersOfItsHeroes;
   // the titles he holds, by the holders worked out at the turn's start (a hero of no id holds none)
   const heHoldsTheTitle = (theTitle: AMinorTitlesSlug) =>
-    asItsGuardReadsIt(c.id) != null && G._minorHolders?.[theTitle]?.charId === c.id;
+    asItsGuardReadsIt(c.id) != null && theMinorTitles[theTitle]?.charId === c.id;
   const pools = theMovePoolsOfAColumn({
     companies,
     theSpeedOfEachType: ARMY_SPEED_MASTER,
@@ -1197,46 +1187,44 @@ export function botEnemyChars(
 }
 // ── Raise the fallen: the bodies this realm may raise (bots/movement.ts says the rule) ──
 export function botRaiseTargets(input: TheInputAComputerRealmPlansFrom) {
-  // the saved game, for the reads still to fix: its own (B-17cg)
-  const G = input.theSavedGameForTheReadsStillToFix;
   const pi = input.seat;
   const p = input.realm();
-  const known = new Set(p?.knownDeadHeroIds ?? []);
-  return (asItsGuardReadsIt(G.heroGraveyard) ?? [])
-    .filter((g) => {
-      if (!asItsGuardReadsIt(g)) return false;
-      if (g._monarch) return g.player === pi && p?._resurrectableMonarchId === g.id;
-      return (
-        !g.isKing &&
-        g.player === pi &&
-        known.has(g.id) &&
-        !graveServedOther(g, pi) &&
-        !theCharactersOf(input).some((c) => asItsGuardReadsIt(c) && c.id === g.id && c.alive)
-      );
+  const known = new Set<number>(p?.knownDeadHeroIds ?? []);
+  const itsHeroesAlive = new Set<number>(input.heroes().map((c) => c.id));
+  // its own fallen as its report's dead list them (B-17cg, R-043)
+  return input
+    .view()
+    .theDeadItKnowsOf.flatMap((g) => {
+      const id = g.id,
+        loc = g.location;
+      if (id == null || loc == null || g.player !== pi) return [];
+      const itMayRise = g._monarch
+        ? p?._resurrectableMonarchId === id
+        : !g.isKing && known.has(id) && !g.servedOther && !itsHeroesAlive.has(id);
+      if (!itMayRise) return [];
+      return [
+        {
+          g: { id, name: g.name ?? undefined, player: g.player, location: loc, _monarch: g._monarch ?? undefined },
+          loc,
+          val:
+            (g._monarch ? theMusters.theWorthOfAMonarchsBodyAmongTheFallenToRaise : 0) +
+            Object.values(g.skills ?? {}).reduce((a: number, b) => a + (Number(b) || 0), 0),
+        },
+      ];
     })
-    .map((g) => ({
-      g,
-      loc: g.location,
-      val:
-        (g._monarch ? theMusters.theWorthOfAMonarchsBodyAmongTheFallenToRaise : 0) +
-        Object.values(theSkillsOfTheGrave(g)).reduce((a: number, b) => a + (Number(b) || 0), 0),
-    }))
-    .filter((x) => asItsGuardReadsIt(x.loc) != null)
     .sort((a, b) => b.val - a.val);
 }
 // ── Spellcraft: the casts a bot hero may make in a school this turn, the Cast Spell order's rule (R-123) ──
 // `practised`: Practice orders on this school earlier in the turn. Like the player's order form
 // (item 16, 2026-10-13), the limit assumes each one succeeds (+1 a time, training stops at 5).
 export function botCastLimit(input: TheInputAComputerRealmPlansFrom, c: Character, school: string, practised?: number) {
-  // the saved game, for the reads still to fix: its own (B-17cg)
-  const G = input.theSavedGameForTheReadsStillToFix;
   const raw = skillLevel(c, school),
     pr = Number(practised) || 0;
   const l = Number(
     effSkillOf(
       pr && raw < 5 ? { ...c, skills: { ...c.skills, [school]: Math.min(5, raw + pr) } } : c,
       school,
-      theCharactersOf(input),
+      [...input.heroes()], // the aura of a hero of his own realm beside him (B-17cg)
     ),
   ); // a hero's figure, a number (effSkillOf gives none only for no hero)
   // the casts his minor titles add in his best school as he stands before the practice (the Warlock's): the Cast Spell
@@ -1245,7 +1233,7 @@ export function botCastLimit(input: TheInputAComputerRealmPlansFrom, c: Characte
     c,
     school,
     l,
-    theCastsAHerosTitlesAddInHisBestSchool((theTitle) => G._minorHolders?.[theTitle]?.charId === c.id),
+    theCastsAHerosTitlesAddInHisBestSchool((theTitle) => input.view().titles.lastTurnsMinorHoldersOfItsHeroes[theTitle]?.charId === c.id),
   );
 }
 // ── The phase-one pass's tuning, and whether a host is in contact (bots/phase-one.ts says the pass) ──
@@ -1469,18 +1457,14 @@ export function botUpkeep(input: TheInputAComputerRealmPlansFrom) {
 // is this bot AT WAR (any at-war relation with a realm not yet beaten)? At-war bots spend their treasury
 // down and raise their sustainable army ceiling to build for the fight.
 export function botAtWar(input: TheInputAComputerRealmPlansFrom) {
-  // the saved game, for the reads still to fix: the realms' list, a fall its card doesn't show, the relation (B-17cg)
-  const G = input.theSavedGameForTheReadsStillToFix;
   const pi = input.seat;
-  // a met realm's fall from its Diplomacy card where the turn kept the world aside (B-17bl); one it never met has no
-  // card, and its pair reads neutral there (B-17bv) unless its own war of the turn on it is in force; its fall stays on
-  // the saved game
+  // a realm's fall as its Diplomacy card shows it (B-17bl, B-17cg); one it never met has no card, so no fall it knows of,
+  // and its pair reads neutral there (B-17bv) unless its own war of the turn on it is in force
   const view = input.view();
-  return (asItsGuardReadsIt(G.players) ?? []).some(
-    (p, j) =>
+  return view.realms.some(
+    (card, j) =>
       j !== pi &&
-      asItsGuardReadsIt(p) &&
-      !(view.me._encountered.includes(j) ? view.realms[j]?.eliminated : p._eliminated) && // a beaten realm, as its Diplomacy card says (R-043, B-17k1); not its king's life, unseen
+      !(view.me._encountered.includes(j) && card.eliminated) && // a beaten realm, as its Diplomacy card says (R-043, B-17k1); not its king's life, unseen
       botRelationRaw(input, pi, j) === THE_STATES_TWO_REALMS_STAND_IN.atWar,
   );
 }

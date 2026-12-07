@@ -262,7 +262,7 @@ export function botResurrectErrands(
     const mv: AnOrderAsThePassesReadIt[] = [];
     best.path
       .slice(0, THE_ORDERS_A_HERO_GIVES_IN_A_SEASON)
-      .forEach((d) => mv.push(aMoveOrderOnThePath(d, 'To raise ' + g.name)));
+      .forEach((d) => mv.push(aMoveOrderOnThePath(d, 'To raise ' + String(g.name))));
     if (best.path.length <= THE_ORDERS_A_HERO_GIVES_IN_A_SEASON - 1) {
       const casts = Math.min(botCastLimit(input, c, 'white'), THE_ORDERS_A_HERO_GIVES_IN_A_SEASON - mv.length);
       for (let i = 0; i < casts; i++)
@@ -270,7 +270,7 @@ export function botResurrectErrands(
           action: 'cast_spell',
           target: theNameOfTheSpell('resurrect'),
           extra: String(g.id),
-          desc: 'Resurrect ' + g.name,
+          desc: 'Resurrect ' + String(g.name),
         });
     }
     input.door.writeTheOrdersOf(c.id, botFillOrders(input, c, [], mv));
