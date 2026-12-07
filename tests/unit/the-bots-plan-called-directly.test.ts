@@ -3315,7 +3315,7 @@ describe('The spellcraft on what no matrix game hands it (P1-10b43)', () => {
           ),
       ]),
     ).toBe(
-      '[null,null,null,{"X":{"id":0,"row":0,"col":0,"owner":1,"terrain":"plains","name":"Ashford"},"d":0,"sc":14},{"action":"explore","target":"","extra":"","desc":"Explore Ashford"},{"action":"practice","target":"melee","extra":"","desc":"Practice Melee"},{"action":"practice","target":"melee","extra":"","desc":"Practice Melee"}]',
+      '[null,null,null,{"X":{"id":0,"row":0,"col":0,"name":"Ashford"},"d":0,"sc":14},{"action":"explore","target":"","extra":"","desc":"Explore Ashford"},{"action":"practice","target":"melee","extra":"","desc":"Practice Melee"},{"action":"practice","target":"melee","extra":"","desc":"Practice Melee"}]',
     );
   });
 });

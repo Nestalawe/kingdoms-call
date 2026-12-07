@@ -71,7 +71,14 @@ import {
   aCopyOfAnOrderKeepingItsPaddingKind,
   aPaddingOrder,
 } from './the-bots-record-of-their-choices-per-realm-per-turn-kept-outside-the-save.ts';
-import { theViewOfARealmForTheInput } from './intel.ts';
+import {
+  botTheNameOfAProvinceAsItsViewGivesIt,
+  botTheNeighbourOnTheMap,
+  botTheProvinceOnTheMap,
+  botTheProvincesOnTheMap,
+  theProvinceAsTheRealmSeesItNow,
+  theViewOfARealmForTheInput,
+} from './intel.ts';
 import type { AProvinceTheBotsNameByItsIdAndPlace } from './intel.ts';
 /** The world's provinces as they stand, where the code reads the list unguarded. */
 function theWorldsProvincesAsTheyStand(input: TheInputAComputerRealmPlansFrom) {
@@ -122,12 +129,6 @@ function theCharactersOf(input: TheInputAComputerRealmPlansFrom): readonly (Char
   // the saved game, for the reads still to fix: its own (B-17ci)
   const G = input.theSavedGameForTheReadsStillToFix;
   return asItsGuardReadsIt(G.characters) ?? [];
-}
-/** The world's provinces, where the code tests the list for a gap. */
-function theProvincesOf(input: TheInputAComputerRealmPlansFrom): readonly (Province | null | undefined)[] {
-  // the saved game, for the reads still to fix: its own (B-17ci)
-  const G = input.theSavedGameForTheReadsStillToFix;
-  return asItsGuardReadsIt(G.world.provinces) ?? [];
 }
 /** A hero's units, where the code guards them as if they may be missing. */
 function theUnitsOf(c: Character): readonly Army[] {
@@ -386,15 +387,16 @@ export function botCastPlan(
 // Lightning strike), or null. Used to aim siege magic (idea 4).
 export function botPlannedAttackTarget(input: TheInputAComputerRealmPlansFrom, l: Character) {
   const lo = input.door.theOrdersOf(l.id) ?? [];
-  let cur = theWorldsProvincesAsTheyStand(input)[l.location];
+  // its places on the map as its view lists them (B-17ci)
+  let cur = botTheProvinceOnTheMap(input, l.location);
   if (!cur) return null;
   for (const o of lo) {
     if (o?.action !== THE_HERO_ORDERS.move.key) continue;
-    let N: Province | null | undefined;
+    let N: AProvinceTheBotsNameByItsIdAndPlace | null | undefined;
     if (theTargetAsWords(o).startsWith('dir:')) {
       const d = BOT_HEX_DIRS.indexOf(theTargetAsWords(o).slice(4));
-      N = botNeighbourProv(input, cur, d);
-    } else N = theWorldsProvincesAsTheyStand(input)[+o.target];
+      N = botTheNeighbourOnTheMap(input, cur, d);
+    } else N = botTheProvinceOnTheMap(input, +o.target);
     if (!N) return null;
     if (/^(Attack|Assault|Lightning strike)/.test(o.desc || '')) return N.id;
     cur = N;
@@ -445,15 +447,15 @@ export function botDuelRating(c: Character) {
 // `maxD` hops for an UNARMED character (who may cross anyone's land). Returns {P, d} or null.
 export function botRaidTarget(
   input: TheInputAComputerRealmPlansFrom,
-  from: Province | null | undefined,
+  from: AProvinceTheBotsNameByItsIdAndPlace | null | undefined,
   maxD: number,
-): { P: Province; d: number; sc: number } | null {
+): { P: AProvinceATargetNames; d: number; sc: number } | null {
   const pi = input.seat;
   // only ground this realm has seen, valued on the owner and wealth it BELIEVES are there plus
-  // whatever characters it can actually see standing in it.
-  let best: { P: Province; d: number; sc: number } | null = null;
-  theProvincesOf(input).forEach((P) => {
-    if (!P || P.terrain === 'sea') return;
+  // whatever characters it can actually see standing in it; each province as its view lists it (B-17ci)
+  let best: { P: AProvinceTheBotsNameByItsIdAndPlace; d: number; sc: number } | null = null;
+  botTheProvincesOnTheMap(input).forEach((P) => {
+    if (theProvinceAsTheRealmSeesItNow(input, pi, P).terrain === 'sea') return;
     if (!botKnows(input, P.id)) return;
     const b = botBelief(input, pi, P);
     if (
@@ -481,7 +483,30 @@ export function botRaidTarget(
     const sc = value - d * theRaids.theWorthEachHopOfTheWayTakesOffAProvinceToRaid;
     if (!best || sc > best.sc) best = { P, d, sc };
   });
-  return best;
+  return theRaidNamed(input, best);
+}
+/** The raid chosen (none: none), its province named. */
+function theRaidNamed(
+  input: TheInputAComputerRealmPlansFrom,
+  best: { P: AProvinceTheBotsNameByItsIdAndPlace; d: number; sc: number } | null,
+) {
+  return best ? { ...best, P: aProvinceATargetNames(input, best.P) } : null;
+}
+/** The spy's errand chosen (none: none), its province named. */
+function theSpysErrandNamed(
+  input: TheInputAComputerRealmPlansFrom,
+  best: { X: AProvinceTheBotsNameByItsIdAndPlace; d: number; sc: number } | null,
+) {
+  return best ? { ...best, X: aProvinceATargetNames(input, best.X) } : null;
+}
+/** A province a raid or a spy's errand is sent to: its id and place, and its name as the realm's view gives it (the
+ *  order's words name it). */
+type AProvinceATargetNames = AProvinceTheBotsNameByItsIdAndPlace & { readonly name: string };
+function aProvinceATargetNames(
+  input: TheInputAComputerRealmPlansFrom,
+  P: AProvinceTheBotsNameByItsIdAndPlace,
+): AProvinceATargetNames {
+  return { id: P.id, row: P.row, col: P.col, name: botTheNameOfAProvinceAsItsViewGivesIt(input, P.id) ?? '' };
 }
 // BFS over ALL land provinces (an unarmed character's world), capped at maxD, on the realm's own map (R-043): a
 // province it has never seen is not crossed (the destination may be one).
@@ -1232,14 +1257,15 @@ export function botSpyTarget(
   input: TheInputAComputerRealmPlansFrom,
   c: Character,
   maxD: number,
-): { X: Province; d: number; sc: number } | null {
+): { X: AProvinceATargetNames; d: number; sc: number } | null {
   const pi = input.seat;
-  const from = theWorldsProvincesAsTheyStand(input)[c.location];
+  // each province as its view lists it (B-17ci)
+  const from = botTheProvinceOnTheMap(input, c.location);
   if (!from) return null;
   const memo = input.realm()?._botSpyMemo ?? {};
-  let best: { X: Province; d: number; sc: number } | null = null;
-  theProvincesOf(input).forEach((X) => {
-    if (!X || X.terrain === 'sea' || !botKnows(input, X.id)) return;
+  let best: { X: AProvinceTheBotsNameByItsIdAndPlace; d: number; sc: number } | null = null;
+  botTheProvincesOnTheMap(input).forEach((X) => {
+    if (theProvinceAsTheRealmSeesItNow(input, pi, X).terrain === 'sea' || !botKnows(input, X.id)) return;
     const bo = botBelievedOwner(input, X);
     if (bo == null || bo === pi || botRelationRaw(input, pi, bo) === THE_STATES_TWO_REALMS_STAND_IN.allied) return;
     const d = X.id === from.id ? 0 : botPathLenAny(input, from, X.id, maxD);
@@ -1263,7 +1289,7 @@ export function botSpyTarget(
         if (r.provId === X.id) gen += theSpyTargets.whatAnEnemyGeneralPlacedInAProvinceAddsToItsWorthForASpy;
         else
           for (let i = 0; i < 6; i++) {
-            const N = botNeighbourProv(input, X, i);
+            const N = botTheNeighbourOnTheMap(input, X, i);
             if (N?.id === r.provId) {
               gen += theSpyTargets.whatAnEnemyGeneralPlacedInABorderingProvinceAddsToAProvincesWorthForASpy;
               break;
@@ -1291,7 +1317,7 @@ export function botSpyTarget(
       unknown; // Sept 2026: scout where the enemy's hosts were last seen; learn the skills of whoever stands there
     if (!best || sc > best.sc) best = { X, d, sc };
   });
-  return best;
+  return theSpysErrandNamed(input, best);
 }
 // Fill a 5-phase order list: pre-orders, then moves, then a Defend watch if a phase is spare, then
 // the character's practice fallback — drilling a host, else the skill most worth training (with

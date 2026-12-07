@@ -101,7 +101,7 @@ import { isTheRaceOneOfTheWildsSubRaces } from '../rules-on-plain-values/whether
 import { asItsGuardReadsIt } from '../rules-on-plain-values/a-guarded-value-read-as-it-is-and-a-skill-held-above-nothing.ts';
 import type { PhaseOrder } from '../../schemas/orders-a-realm-submits.ts';
 import type { Army, Character, Item, Province, ProvinceFeature } from '../../schemas/saved-game-state.ts';
-import type { ABotRealmsLedger, TheBotsSpecialistRoles } from './intel.ts';
+import type { ABotRealmsLedger, AProvinceTheBotsNameByItsId, TheBotsSpecialistRoles } from './intel.ts';
 import { THE_ORDERS_A_HERO_GIVES_IN_A_SEASON } from '../rules-on-plain-values/the-orders-a-hero-gives-in-a-season-and-the-hit-points-he-has-when-his-maximum-is-not-written.ts';
 import type { TheInputAComputerRealmPlansFrom } from './the-input-a-computer-realm-plans-from-its-view-its-realm-its-heroes-and-its-door.ts';
 import { botRelationRaw, botTurnCache, whetherTheProvinceIsItsOwnAsItsViewShows } from './intel.ts';
@@ -705,7 +705,7 @@ export function botCloakPre(
   input: TheInputAComputerRealmPlansFrom,
   c: Character,
   pre: readonly AnOrderAsThePassesReadIt[],
-  destProv: Province | null | undefined,
+  destProv: AProvinceTheBotsNameByItsId | null | undefined,
 ) {
   if ((Number(theSkillsOf(c).illusory) || 0) < 1 || pre.length >= THE_ORDERS_A_HERO_GIVES_IN_A_SEASON - 1) return pre;
   if (pre.some((o) => o?.action === THE_HERO_ORDERS.cast_spell.key && o.target === theNameOfTheSpell('invisibility')))
