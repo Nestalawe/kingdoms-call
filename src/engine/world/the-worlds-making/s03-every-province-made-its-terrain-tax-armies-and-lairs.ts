@@ -34,10 +34,12 @@ import {
   theCardDealt,
   theOneMadeSure,
 } from './what-every-stage-shares-the-shapes-it-hands-on-and-its-two-checks.ts';
+import { type TheWildBeastsOnTheMap, theBeastDealtLeastSoFar } from './the-wild-beasts-dealt-the-least-dealt-first.ts';
 
 /** What every province's making reads: the set-up's (S0's) map size, provinces' list, sea share (as the GM gave it and
  *  as a fraction), Pagan flag, content tables, neighbours of a cell and pickLand, and each home's ring (S2): the
- *  tailored cells and the seas' fill rates. */
+ *  tailored cells and the seas' fill rates; and the count of the wild beasts on the map (S0's, R-252), which it adds
+ *  to. */
 export interface WhatEveryProvincesMakingReads {
   readonly cols: number;
   readonly rows: number;
@@ -56,6 +58,7 @@ export interface WhatEveryProvincesMakingReads {
   readonly constraint: Readonly<Partial<Record<number, ACellsTailoring>>>;
   readonly SEA_BASE_RATE: number;
   readonly SEA_CLUSTER_RATE: number;
+  readonly theWildBeastsOnTheMap: TheWildBeastsOnTheMap;
 }
 
 /** S3, every province made: each cell of the map gets its province, pushed onto `provinces` in place, in the order of
@@ -76,6 +79,7 @@ export function everyProvinceMadeItsTerrainTaxArmiesAndLairs({
   constraint,
   SEA_BASE_RATE,
   SEA_CLUSTER_RATE,
+  theWildBeastsOnTheMap,
 }: WhatEveryProvincesMakingReads) {
   // ── PHASE 3: generate every province ── Primal land provinces split evenly Creature / Monster.
   // We alternate deterministically (rather than a per-province coin-flip) so the count comes out
@@ -191,7 +195,8 @@ export function everyProvinceMadeItsTerrainTaxArmiesAndLairs({
           ? THE_WILD_CREATURES_BY_TERRAIN
           : THE_WILD_MONSTERS_BY_TERRAIN;
         const pool = bankByTerrain[terrain] ?? (wantCreature ? ['Stone Giants'] : ['Cave Trolls']);
-        primalUnit = theOneMadeSure(pool[Math.floor(kcRng() * pool.length)]);
+        // of the beasts the terrain allows, the one the fewest provinces hold so far (R-252)
+        primalUnit = theBeastDealtLeastSoFar(pool, theWildBeastsOnTheMap, kcRng);
         // Province race carries the singular sub-race noun (e.g. 'Primal:Stone Giant'); the player
         // portal maps that to "Creature (Stone Giant)" / "Monster (Cave Troll)" and never shows
         // "Primal".

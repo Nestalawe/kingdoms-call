@@ -66,6 +66,11 @@ import {
   type ARealmAsTheSetUpHandsIt,
   theOneMadeSure,
 } from './what-every-stage-shares-the-shapes-it-hands-on-and-its-two-checks.ts';
+import {
+  type TheWildBeastsOnTheMap,
+  theBeastDealtLeastSoFar,
+  theBeastTakenOffTheMap,
+} from './the-wild-beasts-dealt-the-least-dealt-first.ts';
 
 // ══ REALM COLOURS — COLOUR-BLIND SAFE ════
 // (B-17ct: the world's making deals them, here; they were in src/engine/bots/intel.ts.)
@@ -104,7 +109,8 @@ export const REALM_COLOURS: readonly string[] = [
 export const REALM_COLOUR_FALLBACK = '#c8b48c'; // an 11th seat should never happen; parchment-tan if it does
 
 /** What the homes read: the realms as the setup hands them, the set-up's (S0's) map size, provinces' list, hex grid's
- *  neighbour offsets for even and odd rows and content tables, and the capitals (S1). */
+ *  neighbour offsets for even and odd rows and content tables, the capitals (S1), and the count of the wild beasts on
+ *  the map (S0's, R-252), which the creed's neighbour adds to and a re-raced wild province takes from. */
 export interface WhatTheHomesRead {
   readonly setupPlayers: readonly ARealmAsTheSetUpHandsIt[];
   readonly cols: number;
@@ -118,6 +124,7 @@ export interface WhatTheHomesRead {
   >;
   readonly featurePools: Readonly<Partial<Record<string, readonly string[]>>>;
   readonly homeCells: readonly ACellOfTheGrid[];
+  readonly theWildBeastsOnTheMap: TheWildBeastsOnTheMap;
 }
 
 /** S9, the homes: the colours dealt, then each home tailored and its king and two heroes made, one home after the
@@ -135,6 +142,7 @@ export function eachHomeTailoredAndItsKingAndHeroesMade({
   armiesByTerrainAndRace,
   featurePools,
   homeCells,
+  theWildBeastsOnTheMap,
 }: WhatTheHomesRead) {
   // Player starts were already chosen up front (Phase 1) and their neighbourhoods tailored
   // (Phase 2). Here we simply take each king's pre-selected home province in order.
@@ -155,6 +163,7 @@ export function eachHomeTailoredAndItsKingAndHeroesMade({
   const players = setupPlayers.map((sp, pi) => {
     const best = theOneMadeSure(provinces[theOneMadeSure(homeCells[pi]).id]);
     // Home province race always matches the king's race, and army pool updates accordingly
+    theBeastTakenOffTheMap(best, theWildBeastsOnTheMap); // a home made wild by the province pass gives its beast back (R-252)
     best.owner = pi;
     best.npcArmies = 0;
     best.neutralDefenders = [];
@@ -199,6 +208,7 @@ export function eachHomeTailoredAndItsKingAndHeroesMade({
     // / clustered starts) and enforce the race rules by re-racing the chosen neighbours in place
     // (terrain, tax and features kept; recruit pool and neutral garrison rebuilt).
     const _reRaceProvince = (conv: AProvinceAsTheWorldIsMadeIt, _race: string) => {
+      theBeastTakenOffTheMap(conv, theWildBeastsOnTheMap); // a wild province re-raced gives its beast back (R-252)
       conv.race = _race;
       const cHp = buildHumanoidPool(conv.terrain, _race, provincePoolSize(kcRng), kcRng);
       conv.armyTypes = [...cHp.types, ...cHp.garrison];
@@ -338,7 +348,9 @@ export function eachHomeTailoredAndItsKingAndHeroesMade({
               : ((kcRng() < THE_HOMES.theChanceTheCreedsNeighbourHoldsCreatures
                   ? creaturesByTerrain
                   : monstersByTerrain)[cand.terrain] ?? ['Stone Giants']);
-          const primalUnit = theOneMadeSure(bank[Math.floor(kcRng() * bank.length)]);
+          // a wild neighbour gives its beast back; the new one is the least dealt its terrain allows (R-252)
+          theBeastTakenOffTheMap(cand, theWildBeastsOnTheMap);
+          const primalUnit = theBeastDealtLeastSoFar(bank, theWildBeastsOnTheMap, kcRng);
           const candsRace = theWildsSubRaceOf((primalDefs[primalUnit]?.race ?? '') || primalUnit);
           cand.race = candsRace;
           cand.armyTypes = [primalUnit];

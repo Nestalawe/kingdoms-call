@@ -1,7 +1,7 @@
 // S6 of the world's making (generateNewGame, src/engine/world/generate.ts; the stages: docs/architecture/
 // the-worlds-making-its-stages-their-files-and-how-a-stage-is-moved-into-one.md): the seas by kind. Each sea made
-// primal (prosperous, a primal beast's defenders), poor waters (whale and shark waters turn about) or open water (no
-// armies, tax 1), in place on the provinces' list.
+// primal (prosperous, a primal beast's defenders), poor waters (whale or shark waters) or open water (no armies, tax 1),
+// in place on the provinces' list. A primal sea's beast and a poor sea's are each dealt the least dealt first (R-252).
 import {
   KC_THE_POOR_SEAS_BEASTS_DEALT_TURN_ABOUT_WITH_THEIR_RACE_TAGS,
   KC_UNIT_CLASS,
@@ -16,32 +16,38 @@ import {
   type AProvinceAsTheWorldIsMadeIt,
   theOneMadeSure,
 } from './what-every-stage-shares-the-shapes-it-hands-on-and-its-two-checks.ts';
+import { type TheWildBeastsOnTheMap, theBeastDealtLeastSoFar } from './the-wild-beasts-dealt-the-least-dealt-first.ts';
 
-/** What the seas by kind read: the provinces' list (S3's, filled in place) and the set-up's (S0's) beasts' names by
- *  type. */
+/** What the seas by kind read: the provinces' list (S3's, filled in place), the set-up's (S0's) beasts' names by type,
+ *  and the count of the wild beasts on the map (S0's, R-252), which it adds to. */
 export interface WhatTheSeasByKindRead {
   readonly provinces: AProvinceAsTheWorldIsMadeIt[];
   readonly unitNamesByType: Readonly<Partial<Record<string, readonly string[]>>>;
+  readonly theWildBeastsOnTheMap: TheWildBeastsOnTheMap;
 }
 
 /** S6, the seas by kind: each sea's army pool, race, tax and defenders set in place. It returns nothing: the later
  *  stages read it from the provinces' list. */
-export function theSeasByKindPrimalPoorWatersAndOpenWater({ provinces, unitNamesByType }: WhatTheSeasByKindRead) {
+export function theSeasByKindPrimalPoorWatersAndOpenWater({
+  provinces,
+  unitNamesByType,
+  theWildBeastsOnTheMap,
+}: WhatTheSeasByKindRead) {
   // Sea provinces: only non-humanoid sea armies — no Fleet/Corsair/Galleys/Longships Sea provinces
   // get non-humanoid sea armies only (no player fleets). Their army pool and tax are decided purely
-  // by type: 20% Primal (Prosperous, tax 4-6), 20% poor waters (tax 2-3; dealt half whale waters and
-  // half shark waters, turn about, so every world gets an even share — 2026-10-13, Toby: the Shark
+  // by type: 20% Primal (Prosperous, tax 4-6), 20% poor waters (tax 2-3; dealt whale waters or shark
+  // waters, the one dealt least so far, so every world gets an even share — 2026-10-13, a maintainer: the Shark
   // Shoals are the Monsters' weak sea-beast as the Whale Cohort is the Creatures'), 60% open water
-  // (no armies, tax 1).
+  // (no armies, tax 1). A primal sea's beast is dealt the same way, of the prosperous seas' three (R-252).
   const POOR_SEAS = KC_THE_POOR_SEAS_BEASTS_DEALT_TURN_ABOUT_WITH_THEIR_RACE_TAGS;
   const PRIMAL_SEA_TYPES = KC_UNIT_CLASS.primalSea.filter((t) => !POOR_SEAS.some((sea) => sea.type === t)); // the prosperous seas' beasts; the Shark Shoals are the poor seas' (below)
-  let _poorSeasDealt = 0;
+  const POOR_SEAS_BEASTS = POOR_SEAS.map((sea) => sea.type);
   provinces
     .filter((p) => p.terrain === 'sea')
     .forEach((p) => {
       const r = kcRng();
       if (r < THE_SEAS_BY_KIND.theDieUnderWhichASeaIsPrimal) {
-        const chosen = theOneMadeSure(PRIMAL_SEA_TYPES[Math.floor(kcRng() * PRIMAL_SEA_TYPES.length)]);
+        const chosen = theBeastDealtLeastSoFar(PRIMAL_SEA_TYPES, theWildBeastsOnTheMap, kcRng);
         p.armyTypes = [chosen];
         p.race = theWildsSubRaceOf(chosen.replace(/s$/, '').replace('Eldritch Kraken', 'Kraken')); // 'Primal:Sea Giant' / 'Primal:Kraken'
         // Primal seas are Prosperous waters — tax 4-6, same band as prosperous land. (Capped at 6:
@@ -62,10 +68,9 @@ export function theSeasByKindPrimalPoorWatersAndOpenWater({ provinces, unitNames
         p.npcArmies = defCount;
         p.explored = 0;
       } else if (r < THE_SEAS_BY_KIND.theDieUnderWhichASeaIsPoorWaters) {
-        // Poor waters: whale waters and shark waters, turn about.
-        const poorSea = theOneMadeSure(POOR_SEAS[_poorSeasDealt % POOR_SEAS.length]);
-        _poorSeasDealt++;
-        const beast = poorSea.type;
+        // Poor waters: whale waters or shark waters, the one dealt least so far.
+        const beast = theBeastDealtLeastSoFar(POOR_SEAS_BEASTS, theWildBeastsOnTheMap, kcRng);
+        const poorSea = theOneMadeSure(POOR_SEAS.find((sea) => sea.type === beast));
         p.armyTypes = [beast];
         p.race = poorSea.raceTag;
         p.tax = rP(THE_SEAS_BY_KIND.thePoorWatersTax.theLeast, THE_SEAS_BY_KIND.thePoorWatersTax.theMost); // Poor waters — 2-3, matching the poor land band (2026-09-21: no 1-tax band province)

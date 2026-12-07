@@ -58,6 +58,7 @@ export function generateNewGame(
     navalLevelOf,
     pickLand,
     nameAllProvinces,
+    theWildBeastsOnTheMap,
   } = theSetUpTheMapsGridAndTheProvincesNames({ setupPlayers, sz, genOpts });
   const { homeCells, homeIdSet } = theCapitalsPlacedAsFarApartAsTheMapAllows({
     setupPlayers,
@@ -94,6 +95,7 @@ export function generateNewGame(
     constraint,
     SEA_BASE_RATE,
     SEA_CLUSTER_RATE,
+    theWildBeastsOnTheMap,
   });
 
   // S4 to S8 (B-06x), each in its own file: the races dealt to their heartlands, the coastal fleets, the seas by kind,
@@ -107,9 +109,9 @@ export function generateNewGame(
     offEven,
     offOdd,
   });
-  theSeasByKindPrimalPoorWatersAndOpenWater({ provinces, unitNamesByType });
+  theSeasByKindPrimalPoorWatersAndOpenWater({ provinces, unitNamesByType, theWildBeastsOnTheMap });
   theSeaFeaturesAndTheirGuardiansInEverySea({ provinces });
-  aCoastalHomeBordersAnOpenWaterSea({ homeCells, neighbourCells, provinces });
+  aCoastalHomeBordersAnOpenWaterSea({ homeCells, neighbourCells, provinces, theWildBeastsOnTheMap });
 
   // S9 (B-06y), in its own file: the colours dealt, then each home tailored and its king and two heroes made, one home
   // after the other
@@ -125,6 +127,7 @@ export function generateNewGame(
       armiesByTerrainAndRace,
       featurePools,
       homeCells,
+      theWildBeastsOnTheMap,
     });
 
   // S10 to S15 (B-06z), each in its own file: wild country near the two crowns, the neutral races rebalanced, the tax
@@ -138,6 +141,7 @@ export function generateNewGame(
     players,
     creaturesByTerrain,
     monstersByTerrain,
+    theWildBeastsOnTheMap,
   });
   theNeutralRacesRebalancedToWithinOneProvince({ cols, rows, provinces, humanoidRaces, offEven, offOdd, playerStarts });
   everyLandProvinceLiftedToTheTaxFloor({ provinces });
