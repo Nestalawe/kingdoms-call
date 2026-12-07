@@ -6,18 +6,13 @@ import {
   theInputsOfTheComputerRealms,
   type TheInputAComputerRealmPlansFrom,
 } from './the-input-a-computer-realm-plans-from-its-view-its-realm-its-heroes-and-its-door.ts';
-import {
-  botAlignFriendly,
-  theCreedOfARealmAsTheComputerRealmKnowsIt,
-  theRealmHasWordThatTheHeroFell,
-} from './intel.ts';
+import { botAlignFriendly, theCreedOfARealmAsTheComputerRealmKnowsIt } from './intel.ts';
 import { theBotsKeepTheRelationsAsTheTurnBegan } from './the-world-a-computer-realm-plans-from-kept-as-the-last-turn-ended.ts';
 import { BOT_WAR, botOwnPower, botRivalPower, botWarAssess } from './war.ts';
 import { areAllied, areEnemies, realmHasMet } from '../realms/relations-and-captures.ts';
 import { asItsGuardReadsIt } from '../rules-on-plain-values/a-guarded-value-read-as-it-is-and-a-skill-held-above-nothing.ts';
 import { theBotsKeepWhatTheLoremastersBoardListedAtTheTurnsEnd } from './bot-realms-plan-the-turn-concessions-movement-muster-economy-actions-hygiene-the-reckoning-and-the-duel-forecast.ts';
 import type { TurnContext } from '../turn/context.ts';
-import type { Character } from '../../schemas/saved-game-state.ts';
 
 // Its types (plan P1-10b44): the context as the function reads it, each list as wide as the body's guards.
 /** A realm's record, as a computer realm's input hands its own (B-17ck). */
@@ -48,8 +43,6 @@ export function botDiplomacyTreatsAndWarsByAlignmentTheGrudgeAndAReckoningClaim(
   // the turn calls it with its context, not through the plan, so it makes the computer realms' inputs as the plan's
   // entry point does (B-17cj), and hands each realm's to the helpers that take it
   const { G, diploDeclarations, _botPlayerIdx, _botEncounteredAtStart } = turnContext;
-  // the characters, where the code tests the list for a gap
-  const characters: readonly (Character | null | undefined)[] = asItsGuardReadsIt(G.characters) ?? [];
   // a realm's declarations this turn, written back where the code made them none
   const theDeclarationsOf = (from: number) => {
     const its = diploDeclarations[from] ?? {};
@@ -111,10 +104,12 @@ export function botDiplomacyTreatsAndWarsByAlignmentTheGrudgeAndAReckoningClaim(
     // never met has no creed on its card.
     const view = input.view();
     const claimed = view.reckoning?.by;
-    // B-17ca (R-043): the claimant's king lives as far as the realm knows, unless it has word that he fell (its dead it
-    // knows of); a king who fell out of its sight still lives to it
+    // R-244 (R-043, B-17ca): the claimant's king lives as far as the realm knows: unless it has word that a king of
+    // the claimant's realm fell (its dead it knows of) and has seen no living king of that realm since (the heroes its
+    // view shows); a king who fell out of its sight still lives to it
     const theClaimantsKingLivesAsItKnows = (claimant: number) =>
-      characters.some((c) => !!c && c.isKing && c.player === claimant && !theRealmHasWordThatTheHeroFell(input, c.id));
+      !view.theDeadItKnowsOf.some((grave) => grave.isKing && grave.player === claimant) ||
+      view.heroesItSees.some((h) => h.isKing && h.player === claimant);
     // The claimant, if any — the only thing that can override alignment.
     const claimBy = claimed != null && theClaimantsKingLivesAsItKnows(claimed) ? claimed : -1;
     // 2026-09-21 (Toby): a bot ALLIED with the claimant AND of the same alignment keeps faith — it
