@@ -7,7 +7,7 @@ import { THE_ALIGNMENT_ORDERS } from '../../content/alignment-abilities-their-ke
 import { unitBaseStrength } from '../rules-on-plain-values/unit-types-and-base-strength.ts';
 import { getFlyCapability } from '../rules-on-plain-values/units-that-fly-sail-or-can-be-carried-through-the-air.ts';
 import {
-  aRealmAsTheViewerKnowsItsDiscoveries,
+  theDiscoveriesTheLoremastersBoardListedOfARival,
   BOT_AERIAL_TYPES,
   BOT_CARRIER_TYPES,
   BOT_HEX_DIRS,
@@ -281,13 +281,9 @@ export function runBotMovement(
   theInputs: TheInputsOfTheComputerRealmsBySeat,
   hooksHanded: TheMarchsHooks | null | undefined,
 ) {
-  // the saved game, for the reads still to fix: this pass's own and the concession rule's (B-17ch), and a rival's
-  // discoveries' in intel (B-17cg)
   const theFirstInput = theInputs.values().next().value;
-  const G = theFirstInput?.theSavedGameForTheReadsStillToFix;
   const hooks = hooksHanded ?? {};
-  if (!theFirstInput || !G || !theInputs.size || !asItsGuardReadsIt(G.world)) return;
-  G.turnOrders = asItsGuardReadsIt(G.turnOrders) ?? {};
+  if (!theFirstInput) return;
   // every realm's input keeps the turn's cache by the one game's key: the first's serves them all
   if (typeof hooks.terrainMult === 'function') botTurnCache(theFirstInput).terrainMult = hooks.terrainMult; // the engine's unit×terrain figure, for botBattleForce
   eachComputerRealmPlansFromItsInputInItsSeat(theInputs, (input, pi) => {
@@ -843,9 +839,8 @@ export function runBotMovement(
               let bestK: { hid: number; d: number; name: string } | null = null;
               for (const { j, name } of theRealmsItsViewLists(input)) {
                 if (j === pi || botRelationRaw(input, pi, j) !== THE_STATES_TWO_REALMS_STAND_IN.atWar) continue;
-                const theirsAsKnown = aRealmAsTheViewerKnowsItsDiscoveries(G, j, pi);
-                if (theirsAsKnown && !(theirsAsKnown.discoveries ?? []).some((d) => d != null && !mine.has(d.id)))
-                  continue;
+                const listed = theDiscoveriesTheLoremastersBoardListedOfARival(input, j);
+                if (listed && ![...listed].some((id) => !mine.has(id))) continue;
                 // the rival's capital as its map shows the crown, seen now or as last seen (B-17cb), still the rival's
                 // as the realm's own map shows its holder (R-043)
                 const hid = botTheCapitalOfAsItsMapShows(input, j);

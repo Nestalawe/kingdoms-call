@@ -378,6 +378,13 @@ const theInputTheEnginesModulesMake = (G: unknown, seat: unknown) =>
     G as Parameters<typeof theInputAComputerRealmPlansFrom>[0],
     seat as Parameters<typeof theInputAComputerRealmPlansFrom>[1],
   );
+/** The inputs a pass is handed, made by the engine's own copy of the input's file, for a case whose memory of the turn
+ *  the engine's own modules keep (the Loremaster's board): the key they keep it by is that copy's. */
+const theInputsTheEnginesModulesMake = (G: unknown, bots: unknown) =>
+  theEnginesInputsFile.theInputsOfTheComputerRealms(
+    G as Parameters<typeof theInputsOfTheComputerRealms>[0],
+    bots as Parameters<typeof theInputsOfTheComputerRealms>[1],
+  );
 /** The inputs a pass is handed (B-17cg), built as the plan builds them, for a world this file stages loosely. */
 const theInputsOf = (G: unknown, bots: unknown) =>
   theInputsOfTheComputerRealms(
@@ -5944,7 +5951,7 @@ describe("A rival realm's discoveries, as the Loremaster's board tells its holde
         })),
       ];
       keep(G);
-      fn('runBotMovement')(theInputsOf(G, new Set([0])), {});
+      fn('runBotMovement')(theInputsTheEnginesModulesMake(G, new Set([0])), {});
       return ((G['turnOrders'] as Record<number, readonly (Raw | null)[]>)[2] ?? []).map((o) => o?.['desc']);
     };
     expect(theSpysPlan({ discoveries: [dragonTaming], theLoremasters: 0 }), 'only what realm 0 holds').not.toContain(
