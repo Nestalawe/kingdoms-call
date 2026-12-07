@@ -22,7 +22,8 @@ import { playerView } from '../../src/engine/sight/what-each-realm-may-see-of-th
 import { upgradeGameState } from '../../src/engine/saves/upgrade-a-saved-game-and-check-it.ts';
 import { createTurnContext } from '../../src/engine/turn/context.ts';
 import { reckoningCallEligibility } from '../../src/engine/titles/reckoning.ts';
-import { botAlignFriendlyAsItsCardShows, theBotsKeepTheRelationsAsTheTurnBegan } from '../../src/engine/bots/intel.ts';
+import { botAlignFriendlyAsItsCardShows } from '../../src/engine/bots/intel.ts';
+import { theBotsKeepTheRelationsAsTheTurnBegan } from '../../src/engine/bots/the-world-a-computer-realm-plans-from-kept-as-the-last-turn-ended.ts';
 import { THE_STATES_TWO_REALMS_STAND_IN } from '../../src/content/the-relations-between-two-realms-the-three-states-a-pair-stands-in-and-the-treat-declaration.ts';
 import { THE_TREAT_DECLARATION } from '../../src/content/the-relations-between-two-realms-the-three-states-a-pair-stands-in-and-the-treat-declaration.ts';
 import { THE_DIPLOMACY_LADDER } from '../../src/content/the-diplomacy-ladder-a-mutual-treats-step-a-wars-step-the-overtures-kind-and-the-small-games-alliance-limit.ts';

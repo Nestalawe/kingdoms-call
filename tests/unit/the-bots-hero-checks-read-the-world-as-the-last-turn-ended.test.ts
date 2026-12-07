@@ -31,12 +31,14 @@ import {
   botSeesChar,
   botTargetDefence,
   botVisibleCharsIn,
-  theBotsKeepTheRelationsAsTheTurnBegan,
   theCreedOfARealmAsTheComputerRealmKnowsIt,
   theRealmHasWordThatTheHeroFell,
 } from '../../src/engine/bots/intel.ts';
 import { theSkillsARealmHasEarnedOfAHeroAsTheWorldStands } from '../../src/engine/rules-on-plain-values/the-skills-a-realm-has-earned-of-a-hero-as-its-spies-last-told-them.ts';
-import { keepTheWorldTheComputerRealmsPlanFrom } from '../../src/engine/bots/the-world-a-computer-realm-plans-from-kept-as-the-last-turn-ended.ts';
+import {
+  keepTheWorldTheComputerRealmsPlanFrom,
+  theBotsKeepTheRelationsAsTheTurnBegan,
+} from '../../src/engine/bots/the-world-a-computer-realm-plans-from-kept-as-the-last-turn-ended.ts';
 import { playerView } from '../../src/engine/sight/what-each-realm-may-see-of-the-world.ts';
 import { upgradeGameState } from '../../src/engine/saves/upgrade-a-saved-game-and-check-it.ts';
 import type { GameState } from '../../src/schemas/saved-game-state.ts';

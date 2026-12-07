@@ -5,12 +5,12 @@ import { runBotMovement } from './movement.ts';
 import { runBotEconomy, runBotOrderHygiene, theBotsRecordOpensForThePageThatAsks } from './economy.ts';
 import { runBotActions } from './spellcraft.ts';
 import { runBotPhaseOne } from './phase-one.ts';
+import { botTheWorldWithTheRelationsTheRealmKnows } from './intel.ts';
 import {
   aRealmAsTheViewerKnowsItsDiscoveries,
-  botTheWorldWithTheRelationsTheRealmKnows,
   theBotsKeepWhatTheLoremastersBoardListed,
   theBotsKeptTheLoremastersBoardThisTurn,
-} from './intel.ts';
+} from './the-world-a-computer-realm-plans-from-kept-as-the-last-turn-ended.ts';
 import { computeStandings, runBotReckoning } from '../titles/reckoning.ts';
 import { TITLES_PUBLIC_FROM_TURN } from '../titles/perks.ts';
 import { THE_TITLE_WHOSE_BOARD_TELLS_ITS_HOLDER_EACH_RIVALS_DISCOVERIES } from '../rules/the-imperial-titles/the-boards-of-the-titles-that-read-each-realms-heroes-lore-the-fallen-and-the-spies-and-the-facts-their-lines-record.ts';
@@ -74,7 +74,7 @@ function theContextAsTheHuntersRealmKnowsTheQuarrysRealm(
   const known =
     hunter.player == null ? [] : (aRealmAsTheViewerKnowsItsDiscoveries(G, theirs, hunter.player)?.discoveries ?? []);
   if (known.length === held.length) return turnContext;
-  const knownIds = new Set(known.map((d) => d?.id));
+  const knownIds = new Set(known.map((d) => d.id));
   const players = G.players.map((pl, i) =>
     i === theirs ? { ...pl, discoveries: held.filter((d) => knownIds.has(d.id)) } : pl,
   );

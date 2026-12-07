@@ -6,7 +6,8 @@ import {
   theInputsOfTheComputerRealms,
   type TheInputAComputerRealmPlansFrom,
 } from './the-input-a-computer-realm-plans-from-its-view-its-realm-its-heroes-and-its-door.ts';
-import { botAlignFriendly, theBotsKeepTheRelationsAsTheTurnBegan, theRealmHasWordThatTheHeroFell } from './intel.ts';
+import { botAlignFriendly, theRealmHasWordThatTheHeroFell } from './intel.ts';
+import { theBotsKeepTheRelationsAsTheTurnBegan } from './the-world-a-computer-realm-plans-from-kept-as-the-last-turn-ended.ts';
 import { BOT_WAR, botOwnPower, botRivalPower, botWarAssess } from './war.ts';
 import { areAllied, areEnemies, realmHasMet } from '../realms/relations-and-captures.ts';
 import { asItsGuardReadsIt } from '../rules-on-plain-values/a-guarded-value-read-as-it-is-and-a-skill-held-above-nothing.ts';
