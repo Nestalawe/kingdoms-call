@@ -9,9 +9,10 @@ Each battle between two realms is told, in their reports, to the two realms that
 on its own record among the battles it fought, for as many turns as the world keeps the news of a battle (four), and
 a computer realm reads its record against a rival, and whether that rival lost a battle to it lately, from there, not
 from the world's list of every battle. It is the same memory a player in its seat keeps from the reports, so play
-doesn't change. This keeps the bots within [R-043](R-043-bots-know-what-a-player-knows.md). Example: Ironmere's
-made-up host beat Ashvale's at Greyford two turns ago; today Ironmere's computer realm, weighing war on Ashvale,
-remembers that win from its own record.
+doesn't change. This keeps the bots within [R-043](R-043-bots-know-what-a-player-knows.md). Example: in a made-up
+game, Corvane's army routed a Dunmere column by the Selby ford two turns back. This turn Corvane's computer realm asks
+whether to press its war on Dunmere, and it finds that victory in its own log, just as Corvane's player would recall
+the report.
 
 **Note:** Built by #1042: `_botBattlesItFought` on a realm's record in the saved game (optional, so an older save
 still meets the schema: no new version), written where the world notes a battle's news, and read by the war

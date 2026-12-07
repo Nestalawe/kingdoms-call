@@ -1930,7 +1930,8 @@ export function botLiftable(t: string) {
 // copy, as the note gives only their count and strength, which no duel reads).
 // B-17i2 (R-043): no report shows a rival hero's hit points, his temper or his fight plan, so the copy is at full health
 // (the bots' assumed figure), of no temper, and fights the automatic plan; nor a curse or a battle mark.
-// R-243: a rival realm's hero takes his realm's race and creed as the realm knows them (his own aren't in its report).
+// R-243: the report shows neither race nor creed for another realm's hero, so the copy carries those of the realm he
+// serves, as far as the computer realm has learned them.
 /** A hero the bots copy: his id, name, crown, realm and place, as a record or the realm's note of him gives them. */
 export type AHeroTheBotsCopy = Pick<Character, 'id' | 'name' | 'isKing' | 'player' | 'location'>;
 export function botAssumedChar(input: TheInputAComputerRealmPlansFrom, e: AHeroTheBotsCopy): Character {
