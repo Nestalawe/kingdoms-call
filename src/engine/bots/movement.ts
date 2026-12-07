@@ -1415,6 +1415,8 @@ export function runBotMovement(
         const heroesNow = input.heroes().filter((x) => x.alive && x.player === pi && !x.isKing && !x._isHeir).length;
         // the Hire Hero order's waiver of the ban between Divine and Undead (Diplomatic Protocols), as the order asks it
         const theBanWaived = doARealmsDiscoveriesWaiveTheHiringBan(input.realm());
+        // his wage worked out from his record, where no turn kept the world
+        const theWageAsHeStands = (h: Character) => heroHireWage(theAlignmentOf(input), h.alignment, theBanWaived, h);
         let bestH: { h: Character; d: number; de: number } | null = null;
         if (heroesNow < botHeroCap(input))
           for (const h of theCharactersOf(input)) {
@@ -1428,7 +1430,8 @@ export function runBotMovement(
               h.location !== c.location
             ))
               continue;
-            if (heroHireWage(theAlignmentOf(input), h.alignment, theBanWaived, h) == null) continue;
+            // his wage as the list of the heroes it sees names it (R-043)
+            if (theWageOfAWandererItSees(input, h, () => theWageAsHeStands(h)) == null) continue;
             const d = botPathLen(input, pi, P, h.location, false);
             if (d == null || d > maxHops - 1) continue;
             const de = d - botHireBias(input, h);
@@ -1436,7 +1439,7 @@ export function runBotMovement(
           }
         if (bestH) {
           const wanderer = bestH.h;
-          const wage = heroHireWage(theAlignmentOf(input), wanderer.alignment, theBanWaived, wanderer);
+          const wage = theWageOfAWandererItSees(input, wanderer, () => theWageAsHeStands(wanderer));
           const path = botPathDirs(input, pi, P, wanderer.location, maxHops - 1, false) ?? [];
           if (path.length === bestH.d && wage != null && L.budget >= wage) {
             heroClaimed.add(wanderer.id);
