@@ -51,7 +51,7 @@ import {
   eachComputerRealmPlansFromItsInputInItsSeat,
 } from './the-weights-each-bot-realms-seat-plays-read-live-the-newest-when-no-seat-is-set.ts';
 import { whetherTheProvinceIsItsOwnAsItsViewShows } from './intel.ts';
-import { aPaddingOrderForTheInput } from './the-bots-record-of-their-choices-per-realm-per-turn-kept-outside-the-save.ts';
+import { aPaddingOrder } from './the-bots-record-of-their-choices-per-realm-per-turn-kept-outside-the-save.ts';
 /** The world's provinces as they stand, where the code reads the list unguarded. */
 function theWorldsProvincesAsTheyStand(input: TheInputAComputerRealmPlansFrom) {
   // the saved game, for the reads still to fix: its own (B-17cj)
@@ -73,10 +73,13 @@ declare global {
   }
 }
 /** The bots' record of their choices opens for the turn where a page asks for it (`window.__botChoices`), and stays
- *  off where none does (the engine alone, and the site). */
-export function theBotsRecordOpensForThePageThatAsks(G: GameState): void {
+ *  off where none does (the engine alone, and the site). Every computer realm's input keeps it by the one game's key:
+ *  the first's opens it for all (no computer realm: none to record). */
+export function theBotsRecordOpensForThePageThatAsks(theInputs: TheInputsOfTheComputerRealmsBySeat): void {
+  const theFirstInput = theInputs.values().next().value;
+  if (!theFirstInput) return;
   const asked = typeof window !== 'undefined' ? window.__botChoices : undefined;
-  theBotsRecordOpensTheTurn(G, aListOfTheBotsRecords(asked) ? asked : null);
+  theBotsRecordOpensTheTurn(theFirstInput, aListOfTheBotsRecords(asked) ? asked : null);
 }
 /** Whether the page's hook holds a list, where the bots' records go. */
 function aListOfTheBotsRecords(x: unknown): x is TheBotsRecordOfARealmsTurn[] {
@@ -244,10 +247,10 @@ export function runBotEconomy(theInputs: TheInputsOfTheComputerRealmsBySeat) {
         for (let p = 0; p < THE_ORDERS_A_HERO_GIVES_IN_A_SEASON; p++)
           orders[p] ??=
             p === ph
-              ? aPaddingOrderForTheInput(input, 'hold', { action: 'defend', target: '', extra: '', desc: 'Hold' })
+              ? aPaddingOrder(input, 'hold', { action: 'defend', target: '', extra: '', desc: 'Hold' })
               : tail
                 ? { ...tail }
-                : aPaddingOrderForTheInput(input, 'hold', { action: 'defend', target: '', extra: '', desc: 'Hold' });
+                : aPaddingOrder(input, 'hold', { action: 'defend', target: '', extra: '', desc: 'Hold' });
         input.door.writeTheOrdersOf(c.id, orders);
       }
     });
@@ -493,14 +496,15 @@ export function theSoloChanceAt(l: number): number {
   return theBaseChanceAPracticeAloneRaisesASkill(l);
 }
 export function runBotOrderHygiene(theInputs: TheInputsOfTheComputerRealmsBySeat) {
-  // the saved game, for the reads still to fix: this pass's own (B-17cj) and the bots' record's (B-17ck)
-  const G = theInputs.values().next().value?.theSavedGameForTheReadsStillToFix;
-  if (!G) return; // no computer realm: nothing to check
+  // the saved game, for the reads still to fix: this pass's own (B-17cj)
+  const theFirstInput = theInputs.values().next().value;
+  const G = theFirstInput?.theSavedGameForTheReadsStillToFix;
+  if (!theFirstInput || !G) return; // no computer realm: nothing to check
   const tally = typeof window !== 'undefined' && window.__botHyg ? window.__botHyg : null;
   eachComputerRealmPlansFromItsInputInItsSeat(theInputs, (input, pi) => {
     // each outcome counted in the realm's record of the turn, and in the page's tally
     const bump = (k: AnOrderHygienesOutcome) => {
-      theBotsRecordCountsAHygienesOutcome(G, pi, k);
+      theBotsRecordCountsAHygienesOutcome(input, pi, k);
       if (tally) tally[k] = (tally[k] ?? 0) + 1;
     };
     const P = input.realm();
@@ -709,7 +713,7 @@ export function runBotOrderHygiene(theInputs: TheInputsOfTheComputerRealmsBySeat
         return { action: 'practice', target: 'tactical', extra: '', desc: 'Practice Tactical (drill the host)' };
       if (botDrillUseful(c, 'naval'))
         return { action: 'practice', target: 'naval', extra: '', desc: 'Practice Naval (drill the fleet)' };
-      return aPaddingOrderForTheInput(input, 'hold', { action: 'defend', target: '', extra: '', desc: 'Hold' });
+      return aPaddingOrder(input, 'hold', { action: 'defend', target: '', extra: '', desc: 'Hold' });
     };
     dead.forEach(([c, p]) => {
       thePlanOf(input, c)[p] = null;
@@ -774,9 +778,9 @@ export function runBotOrderHygiene(theInputs: TheInputsOfTheComputerRealmsBySeat
       });
     }
     // the realm's record of the turn closes on its heroes' plans as the hygiene leaves them (where a page asked)
-    if (theBotsRecordIsOpen(G))
+    if (theBotsRecordIsOpen(input))
       theBotsRecordClosesARealmsTurn(
-        G,
+        input,
         pi,
         mine.map((hero) => ({ hero, plan: thePlanOf(input, hero) })),
         {
@@ -788,7 +792,8 @@ export function runBotOrderHygiene(theInputs: TheInputsOfTheComputerRealmsBySeat
         },
       );
   });
-  theBotsRecordClosesTheTurn(G);
+  // every realm's input keeps the record by the one game's key: the first's closes it for all
+  theBotsRecordClosesTheTurn(theFirstInput);
 }
 /** A cast order's school, as the hygiene reads it (the spell's row's), or none for any other order. */
 function theSchoolOfACastOrder(

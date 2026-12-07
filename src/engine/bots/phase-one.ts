@@ -55,10 +55,10 @@ import {
   eachComputerRealmPlansFromItsInputInItsSeat,
 } from './the-weights-each-bot-realms-seat-plays-read-live-the-newest-when-no-seat-is-set.ts';
 import { THE_ORDERS_A_HERO_GIVES_IN_A_SEASON } from '../rules-on-plain-values/the-orders-a-hero-gives-in-a-season-and-the-hit-points-he-has-when-his-maximum-is-not-written.ts';
-import { botRelationRaw, botTurnCacheForTheInput, whetherTheProvinceIsItsOwnAsItsViewShows } from './intel.ts';
+import { botRelationRaw, botTurnCache, whetherTheProvinceIsItsOwnAsItsViewShows } from './intel.ts';
 import { botAtWar } from './strategy.ts';
 import { theMapsColumnsAndRows } from './intel.ts';
-import { aPaddingOrderForTheInput } from './the-bots-record-of-their-choices-per-realm-per-turn-kept-outside-the-save.ts';
+import { aPaddingOrder } from './the-bots-record-of-their-choices-per-realm-per-turn-kept-outside-the-save.ts';
 /** The world's characters as they stand, where the code reads the list unguarded. */
 function theWorldsCharactersAsTheyStand(input: TheInputAComputerRealmPlansFrom) {
   // the saved game, for the reads still to fix: its own (B-17ch)
@@ -199,7 +199,7 @@ export const BOT_PIN_EDGE = (): number =>
   THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.springPass.theTimesAnEnemyHostsStrengthAtWhichItIsBeatableWhereItStands;
 export function botPins(input: TheInputAComputerRealmPlansFrom) {
   const pi = input.seat;
-  const cache = botTurnCacheForTheInput(input);
+  const cache = botTurnCache(input);
   cache.pins ??= {};
   const held = cache.pins[pi];
   if (held) return held;
@@ -387,7 +387,7 @@ export function runBotPhaseOne(theInputs: TheInputsOfTheComputerRealmsBySeat, st
     const valuable = (P: Province) => itHolds(P) && botIsValuable(input, P);
     const hold = (d?: string): PhaseOrder => ({ action: 'defend', target: '', extra: '', desc: (d ?? '') || 'Hold' });
     /** A plain hold, a hero's free phase padded (marked in the bots' record of their choices). */
-    const aPaddingHold = () => aPaddingOrderForTheInput(input, 'hold', hold());
+    const aPaddingHold = () => aPaddingOrder(input, 'hold', hold());
     if (MUSTER) {
       // ── A: triage ──
       mine.forEach((c) => {
@@ -1145,7 +1145,7 @@ export function runBotPhaseOne(theInputs: TheInputsOfTheComputerRealmsBySeat, st
           while (out.length < li) out.push(hold('Wait for the column'));
           out.push(botMoveOrder(best.i, (best.d > 0 ? 'Attack ' : 'Advance on ') + best.N.name + ' (second front)'));
           while (out.length < THE_ORDERS_A_HERO_GIVES_IN_A_SEASON)
-            out.push(aPaddingOrderForTheInput(input, 'hold-the-ground-won', hold('Hold ' + best.N.name)));
+            out.push(aPaddingOrder(input, 'hold-the-ground-won', hold('Hold ' + best.N.name)));
           input.door.writeTheOrdersOf(hero.id, out.slice(0, THE_ORDERS_A_HERO_GIVES_IN_A_SEASON));
           spring.add(hero.id);
           taken.add(best.N.id);

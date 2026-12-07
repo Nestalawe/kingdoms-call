@@ -15,7 +15,10 @@ import { aStagedTurnOnTheEnginesModules } from '../lib/a-staged-turn-on-the-engi
 import type * as TheBotsEconomy from '../../src/engine/bots/economy.ts';
 import type * as TheBotsStrategy from '../../src/engine/bots/strategy.ts';
 import type * as TheBotsRecord from '../../src/engine/bots/the-bots-record-of-their-choices-per-realm-per-turn-kept-outside-the-save.ts';
-import { theInputsOfTheComputerRealms } from '../../src/engine/bots/the-input-a-computer-realm-plans-from-its-view-its-realm-its-heroes-and-its-door.ts';
+import {
+  theInputAComputerRealmPlansFrom,
+  theInputsOfTheComputerRealms,
+} from '../../src/engine/bots/the-input-a-computer-realm-plans-from-its-view-its-realm-its-heroes-and-its-door.ts';
 
 const SEED = Number(process.env['KC_SEED']) >>> 0 || 1;
 
@@ -52,20 +55,23 @@ const aHold = () => ({ action: 'defend', target: '', extra: '', desc: 'Hold' });
 
 test('the record counts each of the order hygiene’s reasons, each padding kind, the empty phases and a hero’s cast limit', () => {
   const kept: TheRecord[] = [];
+  // the record is kept by the game's key, which realm 1's input carries
+  const where = theInputAComputerRealmPlansFrom(G, 1);
   // off: nothing is kept
-  record.theBotsRecordCountsAHygienesOutcome(G, 1, 'overLimit');
-  record.theBotsRecordOpensTheTurn(G, kept);
-  for (const outcome of record.THE_ORDER_HYGIENES_OUTCOMES) record.theBotsRecordCountsAHygienesOutcome(G, 1, outcome);
-  record.theBotsRecordCountsAHygienesOutcome(G, 1, 'practiceCapped');
-  const hold = record.aPaddingOrder(G, 'hold', aHold());
-  const post = record.aPaddingOrder(G, 'hold-the-post', { ...aHold(), desc: 'Hold the post' });
+  record.theBotsRecordCountsAHygienesOutcome(where, 1, 'overLimit');
+  record.theBotsRecordOpensTheTurn(where, kept);
+  for (const outcome of record.THE_ORDER_HYGIENES_OUTCOMES)
+    record.theBotsRecordCountsAHygienesOutcome(where, 1, outcome);
+  record.theBotsRecordCountsAHygienesOutcome(where, 1, 'practiceCapped');
+  const hold = record.aPaddingOrder(where, 'hold', aHold());
+  const post = record.aPaddingOrder(where, 'hold-the-post', { ...aHold(), desc: 'Hold the post' });
   // a padding order's copy pads as it does; an order with a padding's words but no kind doesn't
-  const plan = [hold, record.aCopyOfAnOrderKeepingItsPaddingKind(G, hold), post, aHold(), null];
+  const plan = [hold, record.aCopyOfAnOrderKeepingItsPaddingKind(where, hold), post, aHold(), null];
   // a second hero, padded with each other kind once
   const others = record.THE_KINDS_OF_PADDING_ORDER.filter((k) => k !== 'hold' && k !== 'hold-the-post');
-  const second = others.map((k) => record.aPaddingOrder(G, k, aHold()));
+  const second = others.map((k) => record.aPaddingOrder(where, k, aHold()));
   record.theBotsRecordClosesARealmsTurn(
-    G,
+    where,
     1,
     [
       { hero: bot, plan },
@@ -78,7 +84,7 @@ test('the record counts each of the order hygiene’s reasons, each padding kind
       practises: () => false,
     },
   );
-  record.theBotsRecordClosesTheTurn(G);
+  record.theBotsRecordClosesTheTurn(where);
   expect(kept.length, 'one record for the realm').toBe(1);
   const r = kept[0];
   for (const outcome of record.THE_ORDER_HYGIENES_OUTCOMES)
@@ -98,8 +104,8 @@ test('the record counts each of the order hygiene’s reasons, each padding kind
   ]);
   expect([r?.turn, r?.realm], 'the turn and the realm').toEqual([G.turn, 1]);
   // closed: the next turn's record opens afresh, and nothing is kept while it is off
-  record.theBotsRecordCountsAHygienesOutcome(G, 1, 'overLimit');
-  record.theBotsRecordClosesARealmsTurn(G, 1, [], {
+  record.theBotsRecordCountsAHygienesOutcome(where, 1, 'overLimit');
+  record.theBotsRecordClosesARealmsTurn(where, 1, [], {
     schools: [],
     theLimitOf: () => 0,
     theSchoolOfACast: () => null,
@@ -108,10 +114,10 @@ test('the record counts each of the order hygiene’s reasons, each padding kind
   expect(kept.length, 'nothing kept once the turn is closed').toBe(1);
   // a turn no page asks for keeps nothing, though the turn before was asked for and left open
   const theTurnBefore: TheRecord[] = [];
-  record.theBotsRecordOpensTheTurn(G, theTurnBefore);
-  record.theBotsRecordOpensTheTurn(G, null);
-  record.theBotsRecordCountsAHygienesOutcome(G, 1, 'overLimit');
-  record.theBotsRecordClosesARealmsTurn(G, 1, [], {
+  record.theBotsRecordOpensTheTurn(where, theTurnBefore);
+  record.theBotsRecordOpensTheTurn(where, null);
+  record.theBotsRecordCountsAHygienesOutcome(where, 1, 'overLimit');
+  record.theBotsRecordClosesARealmsTurn(where, 1, [], {
     schools: [],
     theLimitOf: () => 0,
     theSchoolOfACast: () => null,
@@ -139,8 +145,9 @@ function theHygieneOnTheKingsPlan(plan: { action: string; target: string; extra:
   const kept: TheRecord[] = [];
   vi.stubGlobal('window', { __botChoices: kept });
   try {
-    economy.theBotsRecordOpensForThePageThatAsks(G);
-    economy.runBotOrderHygiene(theInputsOfTheComputerRealms(G, new Set([1])));
+    const theInputs = theInputsOfTheComputerRealms(G, new Set([1]));
+    economy.theBotsRecordOpensForThePageThatAsks(theInputs);
+    economy.runBotOrderHygiene(theInputs);
   } finally {
     vi.unstubAllGlobals();
   }

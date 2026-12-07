@@ -1,3 +1,4 @@
+import type { ProvinceAsSeen } from '../sight/what-each-realm-may-see-of-the-world.ts';
 import { invisibilityWouldHideTheHeroNow } from '../rules-on-plain-values/whether-a-heros-invisibility-hides-him-now.ts';
 import { THE_STATES_TWO_REALMS_STAND_IN } from '../../content/the-relations-between-two-realms-the-three-states-a-pair-stands-in-and-the-treat-declaration.ts';
 import { THE_HERO_ORDERS } from '../../content/the-hero-orders-their-keys-the-names-the-turn-reads-them-by-and-their-tiers.ts';
@@ -31,8 +32,8 @@ import {
   BOT_FLYING_TYPES,
   BOT_NAVAL_TYPES,
   botAssumedChar,
-  botCoastalFleetType,
   botCoastalPorts,
+  botTheFleetAProvinceRaisesAsItsViewShows,
   botEnemyDefence,
   botFieldRecruitTokens,
   botFlyerPorts,
@@ -106,7 +107,7 @@ import {
 import { theNameOfTheSpell } from './the-name-of-a-spell-by-its-slug.ts';
 import { asItsGuardReadsIt } from '../rules-on-plain-values/a-guarded-value-read-as-it-is-and-a-skill-held-above-nothing.ts';
 import type { PhaseOrder } from '../../schemas/orders-a-realm-submits.ts';
-import type { Army, Character, GameState, Province } from '../../schemas/saved-game-state.ts';
+import type { Army, Character, Province } from '../../schemas/saved-game-state.ts';
 import type {
   TheInputAComputerRealmPlansFrom,
   TheInputsOfTheComputerRealmsBySeat,
@@ -118,13 +119,21 @@ import {
   THE_WEIGHTS_OF_THE_SEAT_IN_PLAY,
   eachComputerRealmPlansFromItsInputInItsSeat,
 } from './the-weights-each-bot-realms-seat-plays-read-live-the-newest-when-no-seat-is-set.ts';
-import { botTurnCacheForTheInput } from './intel.ts';
 import {
-  aCopyOfAnOrderKeepingItsPaddingKindForTheInput,
-  aPaddingOrderForTheInput,
+  aCopyOfAnOrderKeepingItsPaddingKind,
+  aPaddingOrder,
 } from './the-bots-record-of-their-choices-per-realm-per-turn-kept-outside-the-save.ts';
-import { botRelationRaw, whetherTheProvinceIsItsOwnAsItsViewShows } from './intel.ts';
+import { botRelationRaw, botTheNeighbourOnTheMap, whetherTheProvinceIsItsOwnAsItsViewShows } from './intel.ts';
+import type { AProvinceTheBotsNameByItsIdAndPlace } from './intel.ts';
 import { botAtWar } from './strategy.ts';
+/** R-043: the provinces as the realm's view lists them, each with what its report shows of it. */
+function theProvincesItsViewLists(input: TheInputAComputerRealmPlansFrom): readonly ProvinceAsSeen[] {
+  return input.view().provinces;
+}
+/** R-043: the realms as its Diplomacy card lists them, each by its seat with its name (none before it has met it). */
+function theRealmsItsViewLists(input: TheInputAComputerRealmPlansFrom): readonly { j: number; name: string }[] {
+  return input.view().realms.map((r) => ({ j: r.index, name: r.name ?? '' }));
+}
 /** The world's provinces as they stand, where the code reads the list unguarded. */
 function theWorldsProvincesAsTheyStand(input: TheInputAComputerRealmPlansFrom) {
   // the saved game, for the reads still to fix: its own (B-17ch)
@@ -168,20 +177,14 @@ function theProvincesOf(input: TheInputAComputerRealmPlansFrom): readonly (Provi
   const G = input.theSavedGameForTheReadsStillToFix;
   return asItsGuardReadsIt(G.world.provinces) ?? [];
 }
-/** The realms, where the code tests the list for a gap. */
-function theRealmsOf(
-  input: TheInputAComputerRealmPlansFrom,
-): readonly (GameState['players'][number] | null | undefined)[] {
-  // the saved game, for the reads still to fix: its own (B-17ch)
-  const G = input.theSavedGameForTheReadsStillToFix;
-  return asItsGuardReadsIt(G.players) ?? [];
-}
 /** A hero's units, where the code tests the list for a gap. */
 function theUnitsWithGapsOf(c: Character): readonly (Army | null | undefined)[] {
   return asItsGuardReadsIt(c.armies) ?? [];
 }
 /** A province's units it recruits, where the code reads them as if they may be missing. */
-function theArmyTypesOf(X: Province): readonly (string | null | undefined)[] {
+function theArmyTypesOf(
+  X: Pick<Province, 'armyTypes'> | Pick<ProvinceAsSeen, 'armyTypes'>,
+): readonly (string | null | undefined)[] {
   return asItsGuardReadsIt(X.armyTypes) ?? [];
 }
 /** The heroes standing in a province, by id, where the code reads the list as if it may be missing. */
@@ -205,10 +208,13 @@ function theHitPointsOf(c: Character): number {
 function aMoveOrderOnThePath(d: number | undefined, desc: string) {
   return botMoveOrder(d ?? -1, desc);
 }
-/** The province a threat to the capital stands in (botHomeThreat found it there): one off the map throws the
- *  `TypeError` the read of its neighbours threw. */
-function theProvinceOfTheThreat(input: TheInputAComputerRealmPlansFrom, provId: number): Province {
-  const TP = theWorldsProvincesAsTheyStand(input)[provId];
+/** The province a threat to the capital stands in (botHomeThreat found it there), as its view lists it: one off the
+ *  map throws the `TypeError` the read of its neighbours threw. */
+function theProvinceOfTheThreat(
+  input: TheInputAComputerRealmPlansFrom,
+  provId: number,
+): AProvinceTheBotsNameByItsIdAndPlace {
+  const TP = theProvincesItsViewLists(input)[provId];
   if (!TP) throw new TypeError('no province ' + String(provId) + ' for the threat to the capital');
   return TP;
 }
@@ -231,10 +237,10 @@ export function botResurrectErrands(
   const pi = input.seat;
   const targets = botRaiseTargets(input);
   if (!targets.length) return;
-  const cache = botTurnCacheForTheInput(input);
+  const cache = botTurnCache(input);
   const D = (cache.raiseDiag = cache.raiseDiag ?? []);
   targets.forEach(({ g, loc }) => {
-    const X = theWorldsProvincesAsTheyStand(input)[loc];
+    const X = theProvincesItsViewLists(input)[loc];
     if (!X || X.terrain === 'sea') return;
     let best: { c: Character; path: (number | undefined)[] } | null = null;
     for (const c of all) {
@@ -242,7 +248,7 @@ export function botResurrectErrands(
       if (roles.leaders.includes(c.id) && theUnitsWithGapsOf(c).length) continue; // a general with a host keeps to the war
       const hp = theHitPointsOf(c);
       if (hp < c.maxHp * theFallen.theShareOfHisMostHitPointsAMageMustHaveToWalkToRaiseTheFallen) continue;
-      const P = theWorldsProvincesAsTheyStand(input)[c.location];
+      const P = theProvincesItsViewLists(input)[c.location];
       if (!P) continue;
       const path =
         P.id === X.id ? [] : botPathDirs(input, pi, P, X.id, theFallen.theMostHopsAMageWalksToRaiseTheFallen, true);
@@ -277,13 +283,15 @@ export function runBotMovement(
   theInputs: TheInputsOfTheComputerRealmsBySeat,
   hooksHanded: TheMarchsHooks | null | undefined,
 ) {
-  // the saved game, for the reads still to fix: this pass's own and the concession rule's (B-17ch), the turn's cache's
-  // and a rival's discoveries' in intel (B-17cg)
-  const G = theInputs.values().next().value?.theSavedGameForTheReadsStillToFix;
+  // the saved game, for the reads still to fix: this pass's own and the concession rule's (B-17ch), and a rival's
+  // discoveries' in intel (B-17cg)
+  const theFirstInput = theInputs.values().next().value;
+  const G = theFirstInput?.theSavedGameForTheReadsStillToFix;
   const hooks = hooksHanded ?? {};
-  if (!G || !theInputs.size || !asItsGuardReadsIt(G.world)) return;
+  if (!theFirstInput || !G || !theInputs.size || !asItsGuardReadsIt(G.world)) return;
   G.turnOrders = asItsGuardReadsIt(G.turnOrders) ?? {};
-  if (typeof hooks.terrainMult === 'function') botTurnCache(G).terrainMult = hooks.terrainMult; // the engine's unit×terrain figure, for botBattleForce
+  // every realm's input keeps the turn's cache by the one game's key: the first's serves them all
+  if (typeof hooks.terrainMult === 'function') botTurnCache(theFirstInput).terrainMult = hooks.terrainMult; // the engine's unit×terrain figure, for botBattleForce
   eachComputerRealmPlansFromItsInputInItsSeat(theInputs, (input, pi) => {
     if (whetherTheRealmHasConceded(input.realm())) return; // a conceded realm only ever Defends
     const T = botTuning(input, pi); // per-realm overlays (alignment / race)
@@ -344,7 +352,7 @@ export function runBotMovement(
                 ? 0
                 : botPathLenAny(
                     input,
-                    theWorldsProvincesAsTheyStand(input)[h.location],
+                    theProvincesItsViewLists(input)[h.location],
                     l.location,
                     theCompanions.theMostHopsASpareHeroIsSearchedForAsAGeneralsCompanion,
                   );
@@ -507,7 +515,7 @@ export function runBotMovement(
               botFillOrders(
                 input,
                 proxy,
-                [aPaddingOrderForTheInput(input, 'hold', { action: 'defend', target: '', extra: '', desc: 'Hold' })],
+                [aPaddingOrder(input, 'hold', { action: 'defend', target: '', extra: '', desc: 'Hold' })],
                 [],
               ),
             );
@@ -713,14 +721,14 @@ export function runBotMovement(
             const lead = [...pre, ...casts];
             const lag =
               botPracticeFallback(input, c, { moving: follow.length > 0 }) ??
-              aPaddingOrderForTheInput(input, 'hold', {
+              aPaddingOrder(input, 'hold', {
                 action: 'defend',
                 target: '',
                 extra: '',
                 desc: 'Hold',
               });
             while (follow.length && lead.length < firstMovePh + 1 && lead.length < THE_ORDERS_A_HERO_GIVES_IN_A_SEASON)
-              lead.push(aCopyOfAnOrderKeepingItsPaddingKindForTheInput(input, lag));
+              lead.push(aCopyOfAnOrderKeepingItsPaddingKind(input, lag));
             input.door.writeTheOrdersOf(c.id, botFillOrders(input, c, lead, follow));
             assigned.add(c.id);
             return;
@@ -761,7 +769,7 @@ export function runBotMovement(
                 const o = [...pre, ...path.map((d) => aMoveOrderOnThePath(d, 'Stalk ' + hunt.e.name))];
                 while (o.length < THE_ORDERS_A_HERO_GIVES_IN_A_SEASON)
                   o.push(
-                    aPaddingOrderForTheInput(input, 'lie-in-wait-for-a-quarry', {
+                    aPaddingOrder(input, 'lie-in-wait-for-a-quarry', {
                       action: 'defend',
                       target: '',
                       extra: '',
@@ -837,8 +845,8 @@ export function runBotMovement(
             if ((Number(theSkillsOf(c).spy) || 0) >= theUnarmed.theLeastSpyLevelFromWhichAHeroGoesToSpyOnACapital) {
               const mine = new Set((input.realm()?.discoveries ?? []).map((d) => d.id));
               let bestK: { hid: number; d: number; name: string } | null = null;
-              for (const [j, pl] of theRealmsOf(input).entries()) {
-                if (!pl || j === pi || botRelationRaw(input, pi, j) !== THE_STATES_TWO_REALMS_STAND_IN.atWar) continue;
+              for (const { j, name } of theRealmsItsViewLists(input)) {
+                if (j === pi || botRelationRaw(input, pi, j) !== THE_STATES_TWO_REALMS_STAND_IN.atWar) continue;
                 const theirsAsKnown = aRealmAsTheViewerKnowsItsDiscoveries(G, j, pi);
                 if (theirsAsKnown && !(theirsAsKnown.discoveries ?? []).some((d) => d != null && !mine.has(d.id)))
                   continue;
@@ -848,7 +856,7 @@ export function runBotMovement(
                 if (hid == null || botMapAsKnown(input, pi)[hid]?.owner !== j) continue;
                 const d = botPathLenAny(input, P, hid, theUnarmed.theMostHopsASpySearchesForACapitalToSpyOn);
                 if (d == null) continue;
-                if (!bestK || d < bestK.d) bestK = { hid, d, name: pl.name };
+                if (!bestK || d < bestK.d) bestK = { hid, d, name };
               }
               if (bestK) {
                 const capitalsRealm = bestK.name;
@@ -977,8 +985,8 @@ export function runBotMovement(
         ) {
           // Find the nearest owned land province with recruitable units and no other friendly
           // character.
-          let bestM: { x: Province; sc: number; d: number } | null = null;
-          for (const x of theProvincesOf(input)) {
+          let bestM: { x: ProvinceAsSeen | Province; sc: number; d: number } | null = null;
+          for (const x of theProvincesItsViewLists(input)) {
             if (
               !whetherTheProvinceIsItsOwnAsItsViewShows(input, x) ||
               x.terrain === 'sea' ||
@@ -989,7 +997,7 @@ export function runBotMovement(
             if (all.some((o) => o.id !== c.id && o.location === x.id)) continue;
             const d = botPathLen(input, pi, P, x.id, true);
             if (d == null || d > theSplits.theMostHopsAnUnarmedHeroSearchesForAProvinceToMusterIn) continue;
-            const sc = (x.tax || 0) - d * theSplits.theWorthLostForEachHopToAProvinceToMusterIn;
+            const sc = (x.tax ?? 0) - d * theSplits.theWorthLostForEachHopToAProvinceToMusterIn;
             if (!bestM || sc > bestM.sc) bestM = { x, sc, d };
           }
           if (bestM) {
@@ -1002,7 +1010,7 @@ export function runBotMovement(
                   input,
                   c,
                   pre,
-                  path.map((d) => aMoveOrderOnThePath(d, 'March to muster at ' + muster.name)),
+                  path.map((d) => aMoveOrderOnThePath(d, 'March to muster at ' + (muster.name ?? ''))),
                 ),
               );
               return;
@@ -1083,7 +1091,7 @@ export function runBotMovement(
             const TP = theProvinceOfTheThreat(input, homeThreat.provId);
             let bestAdj = null;
             for (let i = 0; i < 6; i++) {
-              const N = botNeighbourProv(input, TP, i);
+              const N = botTheNeighbourOnTheMap(input, TP, i);
               if (!N || !botPassable(input, pi, N)) continue;
               const d = botPathLen(input, pi, P, N.id, false);
               if (d != null && (!bestAdj || d < bestAdj.d)) bestAdj = { N, d };
@@ -1092,7 +1100,7 @@ export function runBotMovement(
               const path = botPathDirs(input, pi, P, bestAdj.N.id, maxHops, false) ?? [];
               const mv = path.map((d) => aMoveOrderOnThePath(d, 'March on the invader'));
               for (let i = 0; i < 6; i++) {
-                const K = botNeighbourProv(input, bestAdj.N, i);
+                const K = botTheNeighbourOnTheMap(input, bestAdj.N, i);
                 if (K?.id === TP.id) {
                   mv.push(botMoveOrder(i, 'Attack the invader'));
                   break;
@@ -1532,7 +1540,7 @@ export function runBotMovement(
           const sc =
             (x.tax || 0) -
             d * theSplits.theWorthLostForEachHopToAProvinceToMusterIn +
-            (hasAdm && botCoastalFleetType(x)
+            (hasAdm && botTheFleetAProvinceRaisesAsItsViewShows(input, x)
               ? theSplits.theWorthAPortAddsToAProvinceToRaiseAHostInWhenTheRealmHasAnAdmiral
               : 0);
           if (!bestM || sc > bestM.sc) bestM = { x, sc, d };

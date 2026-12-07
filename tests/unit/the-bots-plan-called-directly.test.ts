@@ -143,6 +143,8 @@ const theBotsEconomy = await import('../../src/engine/bots/economy.ts');
 const theSeats =
   await import('../../src/engine/bots/the-weights-each-bot-realms-seat-plays-read-live-the-newest-when-no-seat-is-set.ts');
 const theBotsIntel = await import('../../src/engine/bots/intel.ts');
+const theEnginesInputsFile =
+  await import('../../src/engine/bots/the-input-a-computer-realm-plans-from-its-view-its-realm-its-heroes-and-its-door.ts');
 // the rules the bots held until B-17ct, which the engine also calls
 const thePracticeSwitch =
   await import('../../src/engine/orders/the-skill-a-computer-realms-hero-practises-next-and-whether-drilling-his-troops-helps.ts');
@@ -363,6 +365,13 @@ const fn = (name: keyof typeof THE_ENGINES_FUNCTIONS_CALLED_BY_NAME) =>
 /** A computer realm's input (B-17cg), built as the plan builds it, for a world this file stages loosely. */
 const theInputOf = (G: unknown, seat: unknown) =>
   theInputAComputerRealmPlansFrom(
+    G as Parameters<typeof theInputAComputerRealmPlansFrom>[0],
+    seat as Parameters<typeof theInputAComputerRealmPlansFrom>[1],
+  );
+/** A computer realm's input made by the engine's own copy of the input's file, for a case whose memory of the turn
+ *  the engine's own modules keep (the relations as the turn began): the key they keep it by is that copy's. */
+const theInputTheEnginesModulesMake = (G: unknown, seat: unknown) =>
+  theEnginesInputsFile.theInputAComputerRealmPlansFrom(
     G as Parameters<typeof theInputAComputerRealmPlansFrom>[0],
     seat as Parameters<typeof theInputAComputerRealmPlansFrom>[1],
   );
@@ -1539,13 +1548,13 @@ describe('The intel and the setup on what no matrix game hands them', () => {
     relations['0-1'] = war;
     relations['1-2'] = war;
     diplomacy(tc); // the same turn's state seen again: the first keep stands
-    const relation = (g: Raw, a: number, b: number) => fn('botRelationRaw')(theInputOf(g, a), a, b);
+    const relation = (g: Raw, a: number, b: number) => fn('botRelationRaw')(theInputTheEnginesModulesMake(g, a), a, b);
     expect([
       relation(G, 0, 1),
       relation(G, 2, 1),
       relation(G, 1, 0),
       relation(G, 1, 2),
-      fn('botHasMetPlayers')(theInputOf(G, 0)),
+      fn('botHasMetPlayers')(theInputTheEnginesModulesMake(G, 0)),
     ]).toEqual([THE_STATES_TWO_REALMS_STAND_IN.neutral, THE_STATES_TWO_REALMS_STAND_IN.neutral, war, war, false]);
     // the next turn's plan reads the war, from the report of the turn it was declared in
     G.turn = 6;
@@ -1583,7 +1592,9 @@ describe('The intel and the setup on what no matrix game hands them', () => {
     fn('botDiplomacyTreatsAndWarsByAlignmentTheGrudgeAndAReckoningClaim')(tc);
     relations['0-1'] = war;
     const seesChar = fn('botSeesChar');
-    expect(lurkers.filter((c) => seesChar(theInputOf(G, 0), 0, c) !== true).map((c) => c.id)).toEqual([]);
+    expect(
+      lurkers.filter((c) => seesChar(theInputTheEnginesModulesMake(G, 0), 0, c) !== true).map((c) => c.id),
+    ).toEqual([]);
   });
   test("the plan's Reckoning counts in a bot's bloc an ally of the turn's start whom a war without warning broke this turn (B-17h2, R-043)", () => {
     // Realm 1 (a bot, Good) is allied with realm 0 (Evil) as the turn begins; realm 0 breaks the alliance into war
@@ -1800,7 +1811,7 @@ describe('The intel and the setup on what no matrix game hands them', () => {
     const theStrength = fn('theStrengthOfACompanyAfterItsKinTheGroundAndItsRaceGiftsAsTheBotsWeighIt');
     const withAFigure = (figure: Fn) => {
       const W = { turn: 1 };
-      (fn('botTurnCache')(W) as Record<string, unknown>)['terrainMult'] = figure;
+      (fn('botTurnCache')(theInputOf(W, 0)) as Record<string, unknown>)['terrainMult'] = figure;
       return theStrength(theInputOf(W, 0), null, { type: 'Free Lances' }, 6, 1, 'forest', false, null);
     };
     expect([
@@ -4251,7 +4262,7 @@ describe('The missions on what no matrix game hands them (P1-10b45)', () => {
         () => school([{ ...king, location: 9 }, slayer()], {}),
         () => {
           const G: Raw = aWorld({ characters: [king, slayer()], turnOrders: {}, world: { provinces: [aProvince()] } });
-          (fn('botTurnCache')(G) as Raw)['teach'] = { 1: { 0: 'archery' } };
+          (fn('botTurnCache')(theInputOf(G, 0)) as Raw)['teach'] = { 1: { 0: 'archery' } };
           fn('botRunSlayerSchool')(theInputOf(G, 0), { leaders: [] });
           return G['turnOrders'];
         },
@@ -4683,7 +4694,7 @@ describe('The march on what no matrix game hands it (P1-10b47)', () => {
     const asked = (mages: Record<string, unknown>[]): unknown => {
       const world = G(mages);
       fn('botResurrectErrands')(theInputOf(world, 0), mages, roles, new Set());
-      return [world.turnOrders, (fn('botTurnCache')(world) as Record<string, unknown>)['raiseDiag']];
+      return [world.turnOrders, (fn('botTurnCache')(theInputOf(world, 0)) as Record<string, unknown>)['raiseDiag']];
     };
     expect(
       results([

@@ -63,6 +63,11 @@ import type { ArmyAsSeen } from '../sight/what-each-realm-may-see-of-the-world.t
 import { theAlignmentARealmReadsAs } from '../rules-on-plain-values/the-alignment-a-realm-reads-as-its-own-or-the-one-a-realm-of-none-reads-as.ts';
 import { THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY } from './the-bots-valuation-of-each-alignment-ability-keyed-by-the-ability.ts';
 import type { TheInputAComputerRealmPlansFrom } from './the-input-a-computer-realm-plans-from-its-view-its-realm-its-heroes-and-its-door.ts';
+import {
+  theKeyOfTheGameTheBotsKeepTheirMemoryBy,
+  type TheKeyOfAGameTheBotsKeepTheirMemoryBy,
+  type WhereTheBotsKeepTheirMemoryOfATurn,
+} from './the-key-of-a-game-the-bots-keep-their-memory-of-a-turn-by.ts';
 /** The world's provinces as they stand, where the code reads the list unguarded. */
 function theWorldsProvincesAsTheyStand(input: TheInputAComputerRealmPlansFrom) {
   // the saved game, for the reads still to fix: its own (B-17cg)
@@ -509,6 +514,22 @@ export function botTheNeighbourOnTheMap(
   const nc = (((prov.col + off[1]) % cols) + cols) % cols;
   return input.view().provinces[nr * cols + nc];
 }
+/** B-17cg (R-043): province `provId` named by its id and place as the realm's view lists it (botTheProvinceAsItsViewListsIt
+ *  gives what the view shows of it); undefined for no province there. */
+export function botTheProvinceOnTheMap(
+  input: TheInputAComputerRealmPlansFrom,
+  provId: number | null | undefined,
+): AProvinceTheBotsNameByItsIdAndPlace | undefined {
+  if (provId == null) return undefined;
+  return input.view().provinces[provId];
+}
+/** B-17cg (R-043): every province on the map, as the realm's view lists them (named by id and place; the map's shape is
+ *  public). */
+export function botTheProvincesOnTheMap(
+  input: TheInputAComputerRealmPlansFrom,
+): readonly AProvinceTheBotsNameByItsIdAndPlace[] {
+  return input.view().provinces;
+}
 export function botForceStrength(armies: TheUnitsAsTheEstimatesWeighThem) {
   return (armies ?? []).reduce((s, a) => s + theBaseStrengthTheBotsWeighACompanyAt(theUnitCounted(a)), 0);
 }
@@ -529,15 +550,15 @@ export const BOT_PRIMAL_SEA_TYPES = new Set(KC_UNIT_CLASS.primalSea);
 export const BOT_AERIAL_TYPES = new Set(KC_UNIT_CLASS.aerial);
 export const BOT_SEA_ALL = new Set([...BOT_CARRIER_TYPES, ...BOT_PRIMAL_SEA_TYPES]);
 export const BOT_MONSTER_ARMIES = new Set(KC_UNIT_CLASS.monster);
-// Per-turn scratch state (roles + treasury ledger), keyed by the live game-state object so it never
-// leaks into the persisted game_state and never survives into the next turn.
-export const _botTurnCache = new WeakMap<object, TheBotsTurnCache>();
-// Takes the saved game while botHasMetPlayers and the movement pass hand it theirs (B-17cg).
-export function botTurnCache(G: object & { readonly turn?: number | undefined }): TheBotsTurnCache {
-  let o = _botTurnCache.get(G);
-  if (!o || o.turn !== G.turn) {
-    o = { turn: G.turn, roles: {}, ledger: {} };
-    _botTurnCache.set(G, o);
+// Per-turn scratch state (roles + treasury ledger), kept by the game's key for the bots' memory (a computer realm's
+// input carries it), so it never leaks into the saved game and never survives into the next turn.
+export const _botTurnCache = new WeakMap<TheKeyOfAGameTheBotsKeepTheirMemoryBy, TheBotsTurnCache>();
+/** The bots' scratch state for the turn, where they keep their memory of it (a computer realm's input). */
+export function botTurnCache(where: WhereTheBotsKeepTheirMemoryOfATurn): TheBotsTurnCache {
+  let o = _botTurnCache.get(where.theGamesKeyForTheBotsMemory);
+  if (!o || o.turn !== where.turn) {
+    o = { turn: where.turn, roles: {}, ledger: {} };
+    _botTurnCache.set(where.theGamesKeyForTheBotsMemory, o);
   }
   return o;
 }
@@ -546,8 +567,8 @@ export function botTurnCache(G: object & { readonly turn?: number | undefined })
 // No report tells a realm another realm's discoveries, but the Loremaster's board (and a Spy's theft): written as the
 // last turn ended, for its holder's realm alone, it lists every discovery each realm his crown has met holds. The bots
 // keep what it listed once a turn, as their diplomacy call begins (theBotsKeepWhatTheLoremastersBoardListedAtTheTurnsEnd,
-// in the bots' plan of the turn, which asks the standings; the plan asks it too, for a plan run alone), in memory keyed
-// by the game state like the bots' intel, never saved.
+// in the bots' plan of the turn, which asks the standings; the plan asks it too, for a plan run alone), in memory kept
+// by the game's key like the bots' intel, never saved.
 /** What the Loremaster's board listed as the last turn ended: its holder's seat (none: no board), and each met rival's
  *  discoveries' ids by its seat. */
 interface WhatTheLoremastersBoardListed {
@@ -557,14 +578,14 @@ interface WhatTheLoremastersBoardListed {
   /** Each rival realm as its discoveries read it, cut to the board's list (made once a turn, when first asked). */
   readonly theRivalsAsTheBoardListedThem: Map<number, ARealmAsTheEstimatesReadIt>;
 }
-const theLoremastersBoardThisTurn = new WeakMap<object, WhatTheLoremastersBoardListed>();
+const theLoremastersBoardThisTurn = new WeakMap<TheKeyOfAGameTheBotsKeepTheirMemoryBy, WhatTheLoremastersBoardListed>();
 /** Keeps what the Loremaster's board listed as the last turn ended, for this turn's plan. */
 export function theBotsKeepWhatTheLoremastersBoardListed(
   G: object & { readonly turn?: number | undefined },
   theHolder: number | null,
   theDiscoveriesOfEachMetRival: ReadonlyMap<number, ReadonlySet<string>>,
 ) {
-  theLoremastersBoardThisTurn.set(G, {
+  theLoremastersBoardThisTurn.set(theKeyOfTheGameTheBotsKeepTheirMemoryBy(G), {
     turn: G.turn,
     theHolder,
     theDiscoveriesOfEachMetRival,
@@ -573,7 +594,7 @@ export function theBotsKeepWhatTheLoremastersBoardListed(
 }
 /** Whether the bots kept what the Loremaster's board listed this turn already (the first keep stands). */
 export function theBotsKeptTheLoremastersBoardThisTurn(G: object & { readonly turn?: number | undefined }) {
-  return theLoremastersBoardThisTurn.get(G)?.turn === G.turn;
+  return theLoremastersBoardThisTurn.get(theKeyOfTheGameTheBotsKeepTheirMemoryBy(G))?.turn === G.turn;
 }
 /** A realm as the viewer's realm knows its discoveries (R-043): its own realm (or any, with no viewer named) as it
  *  is; a rival with only the discoveries the viewer's Loremaster's board listed of it, when the viewer's realm holds
@@ -588,7 +609,7 @@ export function aRealmAsTheViewerKnowsItsDiscoveries(
   const theRealm = (G.players ?? [])[seat];
   if (!theRealm) return null;
   if (viewerPi == null || seat === viewerPi) return theRealm;
-  const kept = theLoremastersBoardThisTurn.get(G);
+  const kept = theLoremastersBoardThisTurn.get(theKeyOfTheGameTheBotsKeepTheirMemoryBy(G));
   if (!kept || kept.turn !== G.turn || kept.theHolder !== viewerPi) return null;
   const listed = kept.theDiscoveriesOfEachMetRival.get(seat);
   if (!listed) return null;
@@ -634,16 +655,16 @@ export function aRealmAsTheViewerKnowsItsDiscoveries(
 // save (B-17bh, B-17cm), and the border from its map (B-17cd), so an answer kept from before the turn's start is the
 // same as one asked after it.
 export const _botIntelCache = new WeakMap<
-  object,
+  TheKeyOfAGameTheBotsKeepTheirMemoryBy,
   { readonly turn: number; readonly by: Partial<Record<number, WhatABotRealmKnows>> }
 >();
 export function botIntel(input: TheInputAComputerRealmPlansFrom, pi: number): WhatABotRealmKnows {
   // the saved game, for the reads still to fix: its own (B-17cg)
   const G = input.theSavedGameForTheReadsStillToFix;
-  let per = _botIntelCache.get(G);
-  if (per?.turn !== G.turn) {
-    per = { turn: G.turn, by: {} };
-    _botIntelCache.set(G, per);
+  let per = _botIntelCache.get(input.theGamesKeyForTheBotsMemory);
+  if (per?.turn !== input.turn) {
+    per = { turn: input.turn, by: {} };
+    _botIntelCache.set(input.theGamesKeyForTheBotsMemory, per);
   }
   const knownAlready = per.by[pi];
   if (knownAlready) return knownAlready;
@@ -920,19 +941,17 @@ export interface AProvinceOnTheRealmsMap {
   readonly owner: number | null | undefined;
 }
 const theRealmsMapsThisTurn = new WeakMap<
-  object,
+  TheKeyOfAGameTheBotsKeepTheirMemoryBy,
   { readonly turn: number; readonly by: Partial<Record<number, readonly (AProvinceOnTheRealmsMap | undefined)[]>> }
 >();
 export function botMapAsKnown(
   input: TheInputAComputerRealmPlansFrom,
   pi: number,
 ): readonly (AProvinceOnTheRealmsMap | undefined)[] {
-  // the saved game, for the reads still to fix: its own (B-17cg)
-  const G = input.theSavedGameForTheReadsStillToFix;
-  let per = theRealmsMapsThisTurn.get(G);
-  if (per?.turn !== G.turn) {
-    per = { turn: G.turn, by: {} };
-    theRealmsMapsThisTurn.set(G, per);
+  let per = theRealmsMapsThisTurn.get(input.theGamesKeyForTheBotsMemory);
+  if (per?.turn !== input.turn) {
+    per = { turn: input.turn, by: {} };
+    theRealmsMapsThisTurn.set(input.theGamesKeyForTheBotsMemory, per);
   }
   const drawnAlready = per.by[pi];
   if (drawnAlready) return drawnAlready;
@@ -1482,7 +1501,7 @@ export function theStrengthOfACompanyAfterItsKinTheGroundAndItsRaceGiftsAsTheBot
   ).strength;
   // terrainMod / seaPenalty are runTurn-LOCAL (the scope trap): runTurn hands them in through hooks.terrainMult
   if (terrain) {
-    const tf = botTurnCacheForTheInput(input).terrainMult;
+    const tf = botTurnCache(input).terrainMult;
     if (typeof tf === 'function') {
       try {
         str = Math.floor(str * Number(tf(a.type, terrain)));
@@ -1696,41 +1715,64 @@ function theCompaniesARealmsSpiesSawOfAHero(
     return null;
   return r.armies.map((a) => ({ type: a.type, quality: a.quality }));
 }
+/** B-17cg (R-043): a province's own defenders (no chieftain leads them) as realm `pi`'s view lists their companies (its
+ *  own land, or one it spied); none where its view lists none. */
+function theTheProvincesOwnDefendersAsItsViewListsThem(
+  input: TheInputAComputerRealmPlansFrom,
+  pi: number,
+  provId: number,
+): AUnitAnEstimateWeighs[] {
+  const guard = theProvinceInTheRealmsView(input, pi, provId)?.neutralGuard;
+  return guard && !guard.leader ? (guard.armies ?? []).flatMap(aCompanyAsTheEstimatesWeighIt) : [];
+}
 // What an assault on province N is really up against: the standing defenders on N's own terrain
 // (guard hero's Tactical included), times the engine's ×1.25 fortification bonus: the battle's defender's edge (its row).
 export const BOT_DEF_BONUS = KC_THE_DEFENDERS_EDGE_AND_A_REALMS_HOME_GROUND_IN_A_BATTLE.theDefendersEdge;
 // only counted from GROUND THE REALM CAN SEE INTO. On a province it has merely scouted from across
 // the border — or only remembers — it gets botGuessDefence's wealth-band estimate instead of the
 // true order of battle, which is all a human has to go on there.
-export function botTargetDefence(input: TheInputAComputerRealmPlansFrom, N: Province | null | undefined) {
+export function botTargetDefence(
+  input: TheInputAComputerRealmPlansFrom,
+  N: AProvinceTheBotsNameByItsIdAndPlace | null | undefined,
+) {
   const pi = input.seat;
   if (!N) return 0;
   if (!botSees(input, pi, N.id)) return botGuessDefence(input, pi, N);
   const seen = botVisibleCharsIn(input, pi, N);
   const guard = seen.find((x) => x.player === null && (asItsGuardReadsIt(x.armies) ?? []).length);
   // its holder as its map shows it, and its garrison as its view lists the companies, as the last turn ended (R-043);
-  // as they stand where no turn kept the world
+  // its land as its view gives it (B-17cg)
   const holder = botBelievedOwner(input, N) ?? null;
-  const garrison = (theProvinceInTheRealmsView(input, pi, N.id)?.garrison ?? []).flatMap(aCompanyAsTheEstimatesWeighIt);
+  const theLand = theProvinceAsTheRealmSeesItNow(input, pi, N).terrain ?? '';
+  const garrison = botTheGarrisonAsItsViewListsIt(input, N);
+  // B-17cg (R-043): neutral land whose own defenders its view doesn't list (seen, not spied): guessed, as unseen land is
+  const theDefendersListed = theTheProvincesOwnDefendersAsItsViewListsThem(input, pi, N.id);
+  if (holder == null && !guard && !theDefendersListed.length) return botGuessDefence(input, pi, N);
   let s = 0;
   if (holder == null) {
     s = guard
-      ? botBattleForce(input, guard, theCompaniesOfAHostAsTheRealmSeesThem(input, pi, guard), N.terrain, {
+      ? botBattleForce(input, guard, theCompaniesOfAHostAsTheRealmSeesThem(input, pi, guard), theLand, {
           defending: true,
           viewerPi: pi,
         })
-      : botBattleForce(input, null, asItsGuardReadsIt(N.neutralDefenders) ?? [], N.terrain, { defending: true });
+      : botBattleForce(
+          input,
+          null,
+          theDefendersListed,
+          theLand,
+          { defending: true },
+        );
   } else {
     seen.forEach((x) => {
       if (x.player === holder)
-        s += botBattleForce(input, x, theCompaniesOfAHostAsTheRealmSeesThem(input, pi, x), N.terrain, {
+        s += botBattleForce(input, x, theCompaniesOfAHostAsTheRealmSeesThem(input, pi, x), theLand, {
           defending: true,
           viewerPi: pi,
           theOwnerOfTheProvinceItDefends: holder,
         });
     });
     // the holder's race as the report shows it: none (B-17ce), so its companies' race weighs nothing either
-    s += botBattleForce(input, null, garrison, N.terrain, {
+    s += botBattleForce(input, null, garrison, theLand, {
       defending: true,
       ownerPi: holder,
       theOwnerOfTheProvinceItDefends: holder,
@@ -1814,12 +1856,12 @@ export function botNoteLand(input: TheInputAComputerRealmPlansFrom) {
 // ── THE RELATIONS AS THE TURN BEGAN (B-17h2, R-043) ────
 // A war without warning (an Evil or Undead realm's) is put in force before the bots plan, but its victim learns of it
 // only at the turn's end, from its report. So the bots' diplomacy call, which runs before that war is put in
-// force, keeps the relations as they stood when the turn began, with the turn's declarations (kept in memory, keyed
-// by the game state like the bots' intel, never saved); botRelationRaw reads a pair from them, but where the realm
+// force, keeps the relations as they stood when the turn began, with the turn's declarations (kept in memory, by the
+// game's key like the bots' intel, never saved); botRelationRaw reads a pair from them, but where the realm
 // asking (its first realm) is of a creed that wars without warning and declared war on the other this turn: it knows
 // its own war is in force.
 const theRelationsAsTheTurnBegan = new WeakMap<
-  object,
+  TheKeyOfAGameTheBotsKeepTheirMemoryBy,
   {
     readonly turn: number;
     readonly relations: Readonly<Partial<Record<string, string>>>;
@@ -1848,7 +1890,8 @@ export function theBotsKeepTheRelationsAsTheTurnBegan(turnContext: {
   readonly diploDeclarations: Readonly<Partial<Record<number, Readonly<Partial<Record<string, string>>>>>>;
 }) {
   const { G, diploDeclarations } = turnContext;
-  if (theRelationsAsTheTurnBegan.get(G)?.turn === G.turn) return;
+  const theGamesKey = theKeyOfTheGameTheBotsKeepTheirMemoryBy(G);
+  if (theRelationsAsTheTurnBegan.get(theGamesKey)?.turn === G.turn) return;
   const kept = {
     turn: G.turn,
     relations: { ...(asItsGuardReadsIt(G.relations) ?? {}) },
@@ -1859,7 +1902,7 @@ export function theBotsKeepTheRelationsAsTheTurnBegan(turnContext: {
       ),
     ),
   };
-  theRelationsAsTheTurnBegan.set(G, kept);
+  theRelationsAsTheTurnBegan.set(theGamesKey, kept);
   // each realm's own wars of the turn, in force at once, laid over the view it plans from (B-17cd): read from the
   // turn's declarations each time its view is read, since the computer realms declare theirs after this keep; only
   // its own declarations, never one made on it (R-043)
@@ -1879,7 +1922,7 @@ export function botTheRelationsAsTheRealmKnowsThem(
   pi: number,
 ): Readonly<Partial<Record<string, string>>> {
   const now: Readonly<Partial<Record<string, string>>> = asItsGuardReadsIt(G.relations) ?? {};
-  const kept = theRelationsAsTheTurnBegan.get(G);
+  const kept = theRelationsAsTheTurnBegan.get(theKeyOfTheGameTheBotsKeepTheirMemoryBy(G));
   const keptThisTurn = kept?.turn === G.turn ? kept : null;
   const asItKnowsThem: Partial<Record<string, string>> = { ...(keptThisTurn ? keptThisTurn.relations : now) };
   if (keptThisTurn)
@@ -1910,8 +1953,8 @@ export function botTheWorldWithTheRelationsTheRealmKnows(
 ): GameState {
   // the saved game, for the reads still to fix: its own (B-17cg)
   const G = input.theSavedGameForTheReadsStillToFix;
-  const kept = theRelationsAsTheTurnBegan.get(G);
-  if (!kept || kept.turn !== asItsGuardReadsIt(G.turn)) return G;
+  const kept = theRelationsAsTheTurnBegan.get(input.theGamesKeyForTheBotsMemory);
+  if (kept?.turn !== input.turn) return G;
   const now: Readonly<Partial<Record<string, string>>> = asItsGuardReadsIt(G.relations) ?? {};
   const keys = new Set([...Object.keys(kept.relations), ...Object.keys(now)]);
   if ([...keys].every((k) => kept.relations[k] === now[k])) return G; // nothing moved since the turn began
@@ -1930,12 +1973,12 @@ export function botRelationRaw(
   a: number | null | undefined,
   b: number | null | undefined,
 ) {
-  // the saved game, for the reads still to fix: the relations as they stand and as the turn began, kept by it (B-17ck)
+  // the saved game, for the reads still to fix: the relations as they stand (B-17ck)
   const G = input.theSavedGameForTheReadsStillToFix;
   if (a == null || b == null || a === b) return THE_STATES_TWO_REALMS_STAND_IN.neutral;
   const now = theStateThePairsEntryHolds(asItsGuardReadsIt(G.relations), a, b);
-  const kept = theRelationsAsTheTurnBegan.get(G);
-  const keptThisTurn = kept?.turn === G.turn ? kept : null;
+  const kept = theRelationsAsTheTurnBegan.get(input.theGamesKeyForTheBotsMemory);
+  const keptThisTurn = kept?.turn === input.turn ? kept : null;
   if (keptThisTurn && itsOwnWarOfTheTurnIsInForce(keptThisTurn, a, b)) return now;
   const view = a === input.seat ? input.view() : theViewAComputerRealmPlansFrom(G, a);
   // one it never met, before the turn's relations are kept too: its report shows no card for it, so the pair reads as a
@@ -1984,12 +2027,6 @@ export function botAlignFriendlyAsItsCardShows(input: TheInputAComputerRealmPlan
 
 // Each hands the input's saved game to a helper that still takes it (B-17cg), or while the kept world is keyed by the
 // saved game (B-17ck).
-/** botTurnCache, for a function that takes a computer realm's input. */
-export function botTurnCacheForTheInput(input: TheInputAComputerRealmPlansFrom): TheBotsTurnCache {
-  // the saved game, for the reads still to fix: its own (B-17cg)
-  const G = input.theSavedGameForTheReadsStillToFix;
-  return botTurnCache(G);
-}
 /** Whether the computer realm holds `province`, as its view shows its own land (the province's holder as it stands
  *  where no turn kept the world, as in a test that stages one): the kept world's rule, read through the input. */
 export function whetherTheProvinceIsItsOwnAsItsViewShows<P extends { readonly id: number; readonly owner?: unknown }>(

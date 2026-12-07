@@ -11,7 +11,8 @@
 //   hero: when the bots plan, the human realms' orders are already in the turn's orders, and no realm may read
 //   another's;
 // - what no turn changes: the game's two settings the bots read (the difficulty the GM set for the computer realms,
-//   and the Safe Start) and the map's size.
+//   and the Safe Start) and the map's size;
+// - the key the bots keep their memory of the turn by, which no one can read.
 // The first four are read when asked, not when the input is made: the passes may replace the turn's orders, so an
 // input made as the plan begins gives what the bots would read at that moment.
 // One field more holds the saved game itself, for the reads still to fix. The passes, and most helpers below them,
@@ -26,6 +27,10 @@ import {
   theViewAComputerRealmPlansFrom,
   theViewOfAWorldNoTurnKeptMadeOnTheSpot,
 } from './the-world-a-computer-realm-plans-from-kept-as-the-last-turn-ended.ts';
+import {
+  theKeyOfTheGameTheBotsKeepTheirMemoryBy,
+  type TheKeyOfAGameTheBotsKeepTheirMemoryBy,
+} from './the-key-of-a-game-the-bots-keep-their-memory-of-a-turn-by.ts';
 
 /** A realm's record in the saved game. */
 type ARealmsRecord = GameState['players'][number];
@@ -63,6 +68,9 @@ export interface TheInputAComputerRealmPlansFrom {
   readonly theSafeStart: GameState['safeStart'];
   /** The map's columns and rows, which every player's map shows and no turn changes. */
   readonly theMapsSize: () => Pick<GameState['world'], 'cols' | 'rows'>;
+  /** The key the bots keep their memory of the game's turn by: the same for every realm's input in one game's state,
+   *  and readable by no one (the-key-of-a-game-the-bots-keep-their-memory-of-a-turn-by.ts). */
+  readonly theGamesKeyForTheBotsMemory: TheKeyOfAGameTheBotsKeepTheirMemoryBy;
   /** The saved game, kept only for the reads still to fix. B-17ck deletes this field. */
   readonly theSavedGameForTheReadsStillToFix: GameState;
 }
@@ -97,6 +105,7 @@ export function theInputAComputerRealmPlansFrom(G: GameState, seat: number): The
     theBotsDifficulty: G.botDifficulty,
     theSafeStart: G.safeStart,
     theMapsSize: () => ({ cols: G.world.cols, rows: G.world.rows }),
+    theGamesKeyForTheBotsMemory: theKeyOfTheGameTheBotsKeepTheirMemoryBy(G),
     theSavedGameForTheReadsStillToFix: G,
   };
 }

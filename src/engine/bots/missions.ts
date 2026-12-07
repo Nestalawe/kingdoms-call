@@ -113,9 +113,9 @@ import {
   THE_ORDERS_A_HERO_GIVES_IN_A_SEASON,
   THE_PHASES_OF_A_SEASON,
 } from '../rules-on-plain-values/the-orders-a-hero-gives-in-a-season-and-the-hit-points-he-has-when-his-maximum-is-not-written.ts';
-import { botRelationRaw, botTurnCacheForTheInput, whetherTheProvinceIsItsOwnAsItsViewShows } from './intel.ts';
+import { botRelationRaw, botTurnCache, whetherTheProvinceIsItsOwnAsItsViewShows } from './intel.ts';
 import { botAtWar, botHasMetPlayers } from './strategy.ts';
-import { aPaddingOrderForTheInput } from './the-bots-record-of-their-choices-per-realm-per-turn-kept-outside-the-save.ts';
+import { aPaddingOrder } from './the-bots-record-of-their-choices-per-realm-per-turn-kept-outside-the-save.ts';
 import { theMapsColumnsAndRows } from './intel.ts';
 import { theViewOfARealmForTheInput } from './intel.ts';
 /** The world's provinces as they stand, where the code reads the list unguarded. */
@@ -1946,7 +1946,7 @@ export function botPickupOrder(
   const garr: readonly (Army | null | undefined)[] = asItsGuardReadsIt(prov.garrisonArmies) ?? [];
   const keep = Math.min(2, botGarrisonTarget(input, prov));
   if (garr.length <= keep) return null; // 2026-09-26 (Toby): only the garrison the province is meant to hold stays behind (was always 2) — a fallen commander's host garrisoned here is taken up whole
-  const cache = botTurnCacheForTheInput(input);
+  const cache = botTurnCache(input);
   const swept = cache.swept ?? new Set();
   cache.swept = swept;
   if (swept.has(prov.id)) return null;
@@ -1987,7 +1987,7 @@ export function botOrphanHostOrders(
   const pi = input.seat;
   const P = theWorldsProvincesAsTheyStand(input)[c.location];
   if (!P) return null;
-  const cache = botTurnCacheForTheInput(input);
+  const cache = botTurnCache(input);
   const orphan = cache.orphan ?? new Set();
   cache.orphan = orphan;
   let best: { readonly X: Province; readonly d: number; readonly sc: number; readonly n: number } | null = null;
@@ -2022,7 +2022,7 @@ export function botOrphanHostOrders(
   out.push(po);
   while (out.length < THE_ORDERS_A_HERO_GIVES_IN_A_SEASON)
     out.push(
-      aPaddingOrderForTheInput(input, 'hold-with-the-host', {
+      aPaddingOrder(input, 'hold-with-the-host', {
         action: 'defend',
         target: '',
         extra: '',
@@ -2122,8 +2122,8 @@ export function botTeachFree(input: TheInputAComputerRealmPlansFrom, m: Characte
 }
 export function botRunSlayerSchool(input: TheInputAComputerRealmPlansFrom, roles: ABotRealmsRoles) {
   const pi = input.seat;
-  const res = botTurnCacheForTheInput(input).teach ?? {}; // mentorId → {phase: skill}
-  botTurnCacheForTheInput(input).teach = res;
+  const res = botTurnCache(input).teach ?? {}; // mentorId → {phase: skill}
+  botTurnCache(input).teach = res;
   const mine = input.heroes().filter((x): x is Character => x.alive && x.player === pi && !x._isHeir);
   const king = mine.find((x) => x.isKing) ?? null;
   const BUSY = new Set<string>([
@@ -2313,11 +2313,11 @@ export function botRunSlayerSchool(input: TheInputAComputerRealmPlansFrom, roles
                 extra: '',
                 desc: 'Practice ' + theLabelOf(solo) + ' (slayer)',
               }
-            : aPaddingOrderForTheInput(input, 'hold', { action: 'defend', target: '', extra: '', desc: 'Hold' }),
+            : aPaddingOrder(input, 'hold', { action: 'defend', target: '', extra: '', desc: 'Hold' }),
         );
       input.door.writeTheOrdersOf(sl.id, out);
-      const D = botTurnCacheForTheInput(input).teachDiag ?? [];
-      botTurnCacheForTheInput(input).teachDiag = D;
+      const D = botTurnCache(input).teachDiag ?? [];
+      botTurnCache(input).teachDiag = D;
       D.push({ pi, slayer: sl.id, mentor: king.id, king: true, phases: 0, handed: 0, follow: true });
       return;
     }
@@ -2346,7 +2346,7 @@ export function botRunSlayerSchool(input: TheInputAComputerRealmPlansFrom, roles
                 extra: '',
                 desc: 'Practice ' + theLabelOf(solo) + ' (slayer)',
               }
-            : aPaddingOrderForTheInput(input, 'hold', { action: 'defend', target: '', extra: '', desc: 'Hold' }),
+            : aPaddingOrder(input, 'hold', { action: 'defend', target: '', extra: '', desc: 'Hold' }),
       );
     }
     input.door.writeTheOrdersOf(sl.id, out);
@@ -2378,8 +2378,8 @@ export function botRunSlayerSchool(input: TheInputAComputerRealmPlansFrom, roles
       };
       r[x.q] = x.S;
     });
-    const D = botTurnCacheForTheInput(input).teachDiag ?? [];
-    botTurnCacheForTheInput(input).teachDiag = D;
+    const D = botTurnCache(input).teachDiag ?? [];
+    botTurnCache(input).teachDiag = D;
     D.push({
       pi,
       slayer: sl.id,
