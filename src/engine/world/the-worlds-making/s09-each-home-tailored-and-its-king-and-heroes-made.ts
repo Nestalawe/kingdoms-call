@@ -71,6 +71,7 @@ import {
   theBeastDealtLeastSoFar,
   theBeastTakenOffTheMap,
 } from './the-wild-beasts-dealt-the-least-dealt-first.ts';
+import { type AKindOfTheWild, wouldItTouchItsOwnKind } from './two-wild-provinces-of-a-kind-never-touch.ts';
 
 // ══ REALM COLOURS — COLOUR-BLIND SAFE ════
 // (B-17ct: the world's making deals them, here; they were in src/engine/bots/intel.ts.)
@@ -325,9 +326,19 @@ export function eachHomeTailoredAndItsKingAndHeroesMade({
           const notOwn = list.filter((n) => n.race !== sp.race);
           return notOwn.length ? notOwn : list;
         };
+        // two wild provinces of a kind never touch (R-253): would a wild neighbour of `kind` here touch one of its own?
+        // (the other wild cells of this home's ring don't count: the one-primal cap below makes them humanoid)
+        const _thisRing = new Set(getNeighborsP(best, cols, rows, provinces).map((n) => n.id));
+        const _touchesItsOwnKind = (n: AProvinceAsTheWorldIsMadeIt, kind: AKindOfTheWild) =>
+          wouldItTouchItsOwnKind(
+            getNeighborsP(n, cols, rows, provinces).filter((q) => !_thisRing.has(q.id)),
+            kind,
+          );
         let cand: AProvinceAsTheWorldIsMadeIt | undefined;
         if (_besideTheStones) {
-          const pool = _pick(_freeNbrs);
+          const pool = _pick(
+            _freeNbrs.filter((n) => !_touchesItsOwnKind(n, 'creature') || !_touchesItsOwnKind(n, 'monster')),
+          );
           // prefer an existing forest/jungle neighbour; else re-terrain one to forest/jungle
           cand = pool.find((n) => n.terrain === 'forest' || n.terrain === 'jungle') ?? pool[0];
           if (cand) {
@@ -336,18 +347,24 @@ export function eachHomeTailoredAndItsKingAndHeroesMade({
           }
         } else {
           // Druidic or Evil
-          cand = _pick(_freeNbrs)[0];
+          cand = _pick(_freeNbrs.filter((n) => !_touchesItsOwnKind(n, _besideCreatures ? 'creature' : 'monster')))[0];
         }
         if (cand) {
           const creatureOnly = _besideCreatures,
             monsterOnly = _besideMonsters;
+          // the Pagan's neighbour: the coin's kind, or the other where the coin's would touch its own (R-253)
+          const _coinsCreatures =
+            !creatureOnly && !monsterOnly && kcRng() < THE_HOMES.theChanceTheCreedsNeighbourHoldsCreatures;
+          const _paganCreatures = _touchesItsOwnKind(cand, 'creature')
+            ? false
+            : _touchesItsOwnKind(cand, 'monster')
+              ? true
+              : _coinsCreatures;
           const bank = creatureOnly
             ? (creaturesByTerrain[cand.terrain] ?? ['Stone Giants'])
             : monsterOnly
               ? (monstersByTerrain[cand.terrain] ?? ['Cave Trolls'])
-              : ((kcRng() < THE_HOMES.theChanceTheCreedsNeighbourHoldsCreatures
-                  ? creaturesByTerrain
-                  : monstersByTerrain)[cand.terrain] ?? ['Stone Giants']);
+              : ((_paganCreatures ? creaturesByTerrain : monstersByTerrain)[cand.terrain] ?? ['Stone Giants']);
           // a wild neighbour gives its beast back; the new one is the least dealt its terrain allows (R-252)
           theBeastTakenOffTheMap(cand, theWildBeastsOnTheMap);
           const primalUnit = theBeastDealtLeastSoFar(bank, theWildBeastsOnTheMap, kcRng);

@@ -27,6 +27,7 @@ import {
   theBeastDealtLeastSoFar,
   theBeastTakenOffTheMap,
 } from './the-wild-beasts-dealt-the-least-dealt-first.ts';
+import { wouldItTouchItsOwnKind } from './two-wild-provinces-of-a-kind-never-touch.ts';
 
 /** What the wild country near the two crowns reads: the set-up's (S0's) map size, provinces' list and content tables,
  *  the homes' (S9's) homes in the realms' order, realms and wild pools, and the count of the wild beasts on the map
@@ -126,7 +127,14 @@ export function theTwoCrownsGivenWildCountryWithinTwoProvincesOfHome({
         _crowns.some((o) => o !== cr && _matches(o).length === 1 && _matches(o)[0] === id);
       const ok = (q: AProvinceAsTheWorldIsMadeIt | undefined): q is AProvinceAsTheWorldIsMadeIt =>
         Boolean(
-          q && q.terrain !== 'sea' && q.owner == null && !_homeIds.has(q.id) && !_pairIds.has(q.id) && !soleFor(q.id),
+          q &&
+          q.terrain !== 'sea' &&
+          q.owner == null &&
+          !_homeIds.has(q.id) &&
+          !_pairIds.has(q.id) &&
+          !soleFor(q.id) &&
+          // placed so as not to touch one of its own kind (R-253)
+          !wouldItTouchItsOwnKind(_nb(q), cr.want),
         );
       const ringHasPrimal = _nb(cr.home).some(
         (n) => n.terrain !== 'sea' && isTheRaceTheWildsOrOneOfItsSubRaces(n.race),

@@ -61,7 +61,11 @@ import {
   MAX_TURNS,
   SCRIPTED_REALM,
 } from '../../tools/the-seeded-games-their-setup-and-their-figures/matrix.ts';
-import { scriptedChoices, type State } from '../../tools/the-seeded-games-their-setup-and-their-figures/scripted.ts';
+import {
+  planFor,
+  scriptedChoices,
+  type State,
+} from '../../tools/the-seeded-games-their-setup-and-their-figures/scripted.ts';
 import type { WhatTheRealmChose } from '../../src/schemas/what-a-realm-chooses-in-the-orders-form-and-the-parts-of-the-saved-state-the-form-reads.ts';
 import {
   theHeroesTheFormLists,
@@ -134,9 +138,11 @@ function withSpareHeroesStaged(S: State, atLeast: number, name: string): void {
 }
 
 /** `from` with what the two scripted games don't reach staged on the scripted realm (a research pair only after a
- *  discovery, an heir is crowned only when a king falls, no scripted realm reorders its column, and no scripted hero
- *  reaches a mastery's level): a research pair, an heir with points to spend, the column arranged in another order
- *  than the world's, and its last hero at Tactical 7 (Feigned Retreat); its report built by the views. */
+ *  discovery, an heir is crowned only when a king falls, no scripted realm reorders its column, no scripted hero
+ *  reaches a mastery's level, and a world may give the realm no thief): a research pair, an heir with points to spend,
+ *  the column arranged in another order than the world's, its last hero at Tactical 7 (Feigned Retreat), and Thief 1 for
+ *  the first hero whose plan this turn takes the Steal tactic (a plan is the hero's id and the turn's, no dice); its
+ *  report built by the views. */
 function withWhatTheGamesDontReachStaged(from: AState, reportOn: (state: State) => Report): AState {
   const S = structuredClone(from.state);
   withSpareHeroesStaged(S, 1, from.name); // an heir, whatever the game's course
@@ -155,10 +161,16 @@ function withWhatTheGamesDontReachStaged(from: AState, reportOn: (state: State) 
   Object.assign(heir, { _isHeir: true, _pendingSkillAllocation: 4 });
   const master = mine.filter((c) => !c.isKing).at(-1);
   if (master) master.skills = { ...master.skills, tactical: 7 };
+  const evil = realm.alignment === 'Evil';
+  const thief = mine.find((c) =>
+    planFor({ ...c, skills: { ...c.skills, thief: 1 } }, S.turn, evil).tactics.includes('ST'),
+  );
+  if (!thief) throw new Error(`${from.name}: no hero whose plan on turn ${String(S.turn)} takes the Steal tactic`);
+  thief.skills = { ...thief.skills, thief: 1 };
   // the column as the player arranged it: not the world's order, which the games' own columns keep
   realm.heroOrder = mine.map((c) => String(c.id)).reverse();
   return {
-    name: `${from.name}, a research pair, an heir, an arrangement and a master staged`,
+    name: `${from.name}, a research pair, an heir, an arrangement, a master and a thief staged`,
     turn: S.turn,
     state: S,
     report: reportOn(S),
