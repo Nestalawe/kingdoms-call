@@ -16,7 +16,7 @@ import {
   botKnows,
   botMarginFor,
   botSees,
-  botSeesChar,
+  botTheHeroesItSeesAsItsViewShowsThem,
   botStallTurns,
   botTargetDefence,
   botTuning,
@@ -47,12 +47,6 @@ import type { TheInputAComputerRealmPlansFrom } from './the-input-a-computer-rea
 import { botRelationRaw, whetherTheProvinceIsItsOwnAsItsViewShows } from './intel.ts';
 
 // Its types (plan P1-10b44): each parameter typed as wide as the body's guards, so each guard stays.
-/** The world's characters, where the code tests the list for a gap. */
-function theCharactersOf(input: TheInputAComputerRealmPlansFrom): readonly (Character | null | undefined)[] {
-  // the saved game, for the reads still to fix: its own (B-17ch)
-  const G = input.theSavedGameForTheReadsStillToFix;
-  return asItsGuardReadsIt(G.characters) ?? [];
-}
 /** Realm `pi`'s own heroes alive, from its view (B-17bl), in the world's order. */
 function itsOwnHeroesAlive(input: TheInputAComputerRealmPlansFrom): readonly Character[] {
   return input.view().ownHeroes.filter((c) => c.alive);
@@ -247,8 +241,8 @@ export function botRivalPower(input: TheInputAComputerRealmPlansFrom, j: number)
     if (r?.player === j && turn - r.turn <= thePowers.theMostTurnsAgoARivalsHeroCountsTowardsItsPower) seen.add(k);
   });
   // a rival host in sight, as the report shows it (B-17bv, R-043): the band's reckoning where it names only a band
-  theCharactersOf(input).forEach((e) => {
-    if (!(e?.alive && e.player === j) || seen.has(String(e.id)) || !botSeesChar(input, pi, e)) return;
+  botTheHeroesItSeesAsItsViewShowsThem(input, pi).forEach((e) => {
+    if (e.player !== j || seen.has(String(e.id))) return;
     seen.add(String(e.id));
     const itsCompanies = theCompaniesOfAHostAsTheRealmSeesThem(input, pi, e);
     if (itsCompanies.length) field += botBattleForce(input, e, itsCompanies, 'plain', { viewerPi: pi });
