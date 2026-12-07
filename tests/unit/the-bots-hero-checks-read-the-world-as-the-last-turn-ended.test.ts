@@ -838,8 +838,9 @@ describe("the bots' hero checks read the world as the last turn ended", () => {
   /** Realm 0 (Divine) holds the middle and the province beside it, where a wanderer stands whom its report, as the
    *  last turn ended, offers at a wage; since, he has turned Undead. The orders of its hero in the middle, who leads
    *  `troops` companies. */
-  const theOrdersOfASeekerOfAWanderer = (troops: number) => {
+  const theOrdersOfASeekerOfAWanderer = (troops: number, andTheWorld?: (b: ReturnType<typeof stage>['b']) => void) => {
     const { b, me } = stage();
+    andTheWorld?.(b);
     me['alignment'] = 'Divine';
     me['gold'] = 50;
     const beside = b.must(b.ring1[0], 'a province beside the middle');
@@ -951,5 +952,15 @@ describe("the bots' hero checks read the world as the last turn ended", () => {
       [],
     );
     expect(JSON.stringify(orders ?? null), 'the Charm cast on him').toContain(`"extra":"${String(wanderer.id)}"`);
+  });
+  test('a host with nothing to attack walks to a wanderer it sees at the wage its report names (R-043)', () => {
+    const { orders, hire } = theOrdersOfASeekerOfAWanderer(2, (b) => {
+      // every province its own and no lair: nothing to attack
+      b.G.world.provinces.forEach((p) => {
+        if (p.terrain !== 'sea') b.own(p, 0);
+        p['features'] = [];
+      });
+    });
+    expect(orders, 'he rides out to hire him').toContain(hire);
   });
 });
