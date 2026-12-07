@@ -891,3 +891,43 @@ describe("a roamer's and a thief's choices read only what the realm's view shows
     ).toBe('Grand Heist — ' + theRichers.name);
   });
 });
+describe("a thief reads a rival's treasury as the Vaultkeeper's board told it (R-043)", () => {
+  test("a thief weighs each rival vault by the gold the Vaultkeeper's board named as the last turn ended, not as it stands", () => {
+    const b = aBotBoard(SEED);
+    b.G.turn = 12;
+    b.own(b.X, 0);
+    b.G.relations = { '0-1': THE_STATES_TWO_REALMS_STAND_IN.atWar, '0-2': THE_STATES_TWO_REALMS_STAND_IN.atWar };
+    b.must(b.G.players[0], 'realm 0')['_encountered'] = [1, 2];
+    // its own realm the richest as the last turn ended, so it holds the Vaultkeeper; its board names realm 1 at 600g and
+    // realm 2 at none
+    b.must(b.G.players[0], 'realm 0')['gold'] = 1000;
+    b.must(b.G.players[1], 'realm 1')['gold'] = 600;
+    b.must(b.G.players[2], 'realm 2')['gold'] = 0;
+    const [first, second] = [...b.ring1].sort((p, q) => p.id - q.id);
+    const theSecondRivals = b.must(first, 'a province beside the middle');
+    const theFirstRivals = b.must(second, 'another province beside the middle');
+    b.own(theSecondRivals, 2);
+    b.own(theFirstRivals, 1);
+    for (const p of [theSecondRivals, theFirstRivals]) {
+      p.tax = 9;
+      b.hero({ player: 0, at: p });
+    }
+    const thief = b.hero({ player: 0, at: b.X, skills: { thief: 7, march: 1 } });
+    const G = keptThen(b);
+    // since the last turn ended, the treasuries have changed hands: no board has told its realm so
+    Reflect.set(b.must(G.players[1], 'realm 1'), 'gold', 0);
+    Reflect.set(b.must(G.players[2], 'realm 2'), 'gold', 900);
+    const orders = botThiefOrders(
+      theInputAComputerRealmPlansFrom(G, 0),
+      b.must(
+        G.characters.find((c) => c.id === thief.id),
+        'the thief',
+      ),
+      [],
+    );
+    expect(
+      (orders ?? []).find((o) => o?.action === 'grand_heist')?.desc,
+      "realm 1's vault, 600g on the board as the last turn ended",
+    ).toBe('Grand Heist — ' + theFirstRivals.name);
+  });
+});
