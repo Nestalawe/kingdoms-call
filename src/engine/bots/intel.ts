@@ -855,7 +855,10 @@ function theProvinceInTheRealmsView(input: TheInputAComputerRealmPlansFrom, pi: 
 }
 /** B-17cg (R-043): province `provId` as the computer realm's view lists it (all its report shows of it), or undefined
  *  where no turn kept the world. */
-export function botTheProvinceAsItsViewListsIt(input: TheInputAComputerRealmPlansFrom, provId: number | null | undefined) {
+export function botTheProvinceAsItsViewListsIt(
+  input: TheInputAComputerRealmPlansFrom,
+  provId: number | null | undefined,
+) {
   return provId == null ? undefined : theProvinceInTheRealmsView(input, input.seat, provId);
 }
 /** B-17cd (R-043): whether realm `pi`'s order forms give province `provId`'s land and wealth though it neither sees it
@@ -1145,7 +1148,7 @@ export function botGuessDefence(
     const garrison = b.owner !== pi ? theProvinceInTheRealmsView(input, pi, prov.id)?.garrison : undefined;
     if (garrison)
       return (
-        botBattleForce(input, null, garrison.flatMap(aCompanyAsTheEstimatesWeighIt), b.terrain ?? "", {
+        botBattleForce(input, null, garrison.flatMap(aCompanyAsTheEstimatesWeighIt), b.terrain ?? '', {
           defending: true,
           ownerPi: b.owner,
           theOwnerOfTheProvinceItDefends: b.owner,
@@ -1775,13 +1778,7 @@ export function botTargetDefence(
           defending: true,
           viewerPi: pi,
         })
-      : botBattleForce(
-          input,
-          null,
-          theDefendersListed,
-          theLand,
-          { defending: true },
-        );
+      : botBattleForce(input, null, theDefendersListed, theLand, { defending: true });
   } else {
     seen.forEach((x) => {
       if (x.player === holder)

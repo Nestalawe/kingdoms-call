@@ -586,7 +586,8 @@ export function botPlanAssaults(
     .filter((o) => o.list.length >= theAssaults.theFewestCharactersWhoCombineOnOneAssault)
     .sort((a, b) => b.score - a.score);
   // a target's land as the realm's view gives it (B-17cg)
-  const theLandOf = (X: AProvinceTheBotsNameByItsIdAndPlace) => theProvinceAsTheRealmSeesItNow(input, pi, X).terrain ?? '';
+  const theLandOf = (X: AProvinceTheBotsNameByItsIdAndPlace) =>
+    theProvinceAsTheRealmSeesItNow(input, pi, X).terrain ?? '';
   cands.forEach(({ X, list, def }) => {
     const free = list.filter(({ c }) => !assigned.has(c.id));
     if (free.length < theAssaults.theFewestCharactersWhoCombineOnOneAssault) return;

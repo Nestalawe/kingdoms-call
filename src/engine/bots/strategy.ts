@@ -233,8 +233,7 @@ export function botFleetOnly(armies: readonly (Army | null | undefined)[] | null
   armies = armies ?? [];
   return armies.length > 0 && armies.every((a) => a && BOT_SEA_ALL.has(a.type));
 }
-/** B-17cg (R-043): the land provinces (not sea) the computer realm holds as its view lists them, by id and place. Where
- *  no turn kept the world, those it holds as they stand. */
+/** B-17cg (R-043): the land provinces (not sea) the computer realm holds as its view lists them, by id and place. */
 function botItsOwnLandAsItsViewListsIt(input: TheInputAComputerRealmPlansFrom): AProvinceTheBotsNameByItsIdAndPlace[] {
   const view = input.view();
   return view.provinces.filter((p) => view.sight.owned.has(p.id) && p.terrain !== 'sea');
@@ -474,11 +473,11 @@ export function botLedger(input: TheInputAComputerRealmPlansFrom): ABotRealmsLed
   const cache = botTurnCache(input);
   const kept = cache.ledger[pi];
   if (kept) return kept;
-  // its chest from its view where the turn kept the world aside (B-17bl)
+  // its chest from its view (B-17bl)
   const view = input.view();
   const T = botTuning(input, pi),
     playersGold = view.me.gold;
-  // its income from its own provinces' tax as its view shows them where the turn kept the world aside (B-17bl)
+  // its income from its own provinces' tax as its view shows them (B-17bl)
   const income = view.provinces.reduce((inc, p) => (p.seen.owned ? inc + (Number(p.tax) || 0) : inc), 0);
   // WAR FOOTING: at war (or facing a big enemy host) the bot spends its treasury down and lifts its
   // sustainable army ceiling toward the whole of its income; in peacetime it keeps the tuned cap + a small
@@ -1026,7 +1025,7 @@ export function botHireOrder(input: TheInputAComputerRealmPlansFrom, c: Characte
   // moved in unspotted, is Invisible or wears a Cloak of Many Faces is not, and the human's Hire
   // list would not offer them either.
   // the wanderers its Hire list offers where the hero stands, as the report lists them with their wage (R-043): the
-  // hiring list's sight, no guard and none just defeated; where no turn kept the world, the wanderers as they stand
+  // hiring list's sight, no guard and none just defeated
   const view = input.view();
   const listed = (view.provinces[c.location]?.wanderersItCouldHire ?? []).flatMap((w) =>
     w.id == null ? [] : [{ id: w.id, name: w.name ?? '', wage: w.hireWage ?? null }],
@@ -1096,7 +1095,10 @@ function isTheSavedGamesProvince(
   return 'characters' in p || 'garrisonArmies' in p;
 }
 /** botEnemyDefence's province where no viewer is named (no bots' caller names none): as it stands. */
-function theProvinceAsItStandsForNoViewer(input: TheInputAComputerRealmPlansFrom, prov: AProvinceTheBotsNameByItsIdAndPlace) {
+function theProvinceAsItStandsForNoViewer(
+  input: TheInputAComputerRealmPlansFrom,
+  prov: AProvinceTheBotsNameByItsIdAndPlace,
+) {
   return isTheSavedGamesProvince(prov) ? prov : theProvincesOf(input).find((x) => asItsGuardReadsIt(x)?.id === prov.id);
 }
 // A province worth defending: the bot's home capital, or Rich land (tax ≥ 7). Marginal frontier
@@ -1300,7 +1302,7 @@ export function botEnemyHostsIn(
     : [];
 }
 /** B-17cg (R-043): whether a battle stands unresolved in province `provId` and who holds it, as the realm's view shows
- *  them (a province where a hero of its own stands). Where no turn kept the world, as it stands. */
+ *  them (a province where a hero of its own stands). */
 function botTheProvinceAsTheRealmSeesItHere(input: TheInputAComputerRealmPlansFrom, provId: number) {
   const seen = botTheProvinceAsItsViewListsIt(input, provId);
   return { battleUnresolved: !!seen?.battleUnresolved, owner: seen?.owner };
@@ -1314,7 +1316,11 @@ export function botInContact(input: TheInputAComputerRealmPlansFrom, c: Characte
   // the battle and the holder where its own host stands, as its view shows them (B-17cg)
   const here = botTheProvinceAsTheRealmSeesItHere(input, P.id);
   if (here.battleUnresolved || botEnemyHostsIn(input, P).length) return true;
-  if (here.owner != null && here.owner !== pi && botRelationRaw(input, pi, here.owner) === THE_STATES_TWO_REALMS_STAND_IN.atWar)
+  if (
+    here.owner != null &&
+    here.owner !== pi &&
+    botRelationRaw(input, pi, here.owner) === THE_STATES_TWO_REALMS_STAND_IN.atWar
+  )
     return true;
   for (let i = 0; i < 6; i++) {
     const N = botTheNeighbourOnTheMap(input, P, i);
@@ -1501,10 +1507,7 @@ export function botTheFleetAProvinceRaisesAsItsViewShows(
 }
 // Sept 2026: an at-war ENEMY coast one sea-hop from this province (the only naval reason worth a
 // fleet while land remains to conquer).
-export function botNavalEnemyCoast(
-  input: TheInputAComputerRealmPlansFrom,
-  prov: AProvinceTheBotsNameByItsIdAndPlace,
-) {
+export function botNavalEnemyCoast(input: TheInputAComputerRealmPlansFrom, prov: AProvinceTheBotsNameByItsIdAndPlace) {
   const pi = input.seat;
   // the land and sea as the realm's map shows them (B-17cg)
   const theMap = botMapAsKnown(input, pi);
@@ -1553,7 +1556,7 @@ export function botMagicScore(c: Character) {
   );
 }
 export function botLandCount(input: TheInputAComputerRealmPlansFrom) {
-  // its own land provinces from its view where the turn kept the world aside (B-17bl)
+  // its own land provinces from its view (B-17bl)
   return input.view().provinces.filter((p) => p.seen.owned && p.terrain !== 'sea').length;
 }
 // DRILL: a commander leading enough land/air units practises Tactical in every spare phase (levels the
@@ -1964,7 +1967,7 @@ export function botLiftable(t: string) {
 export function botAssumedChar(input: TheInputAComputerRealmPlansFrom, e: Character) {
   const pi = input.seat;
   if (e.player === pi) return e; // our own
-  // B-17bx: a hero of no realm as the view shows him; as he is where no turn kept the world
+  // B-17bx: a hero of no realm as the view shows him
   const k = botKnownSkills(input, pi, e);
   const c = aCopyMadeThroughJson(e);
   c.skills = k ? { ...k } : { ...BOT_ASSUMED_SKILLS };
