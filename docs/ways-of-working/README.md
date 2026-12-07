@@ -15,6 +15,7 @@ link to it.
 - [A row of a stack: from its branch to its report, and the proof it gives](a-row-of-a-stack-from-its-branch-to-its-report-and-the-proof-it-gives.md)
 - [A run no one watches: before leaving it, its heartbeat, and its note](a-run-no-one-watches-before-leaving-it-its-heartbeat-and-its-note.md)
 - [A mutation session: faults made on purpose, and the tests they leave](a-mutation-session-faults-made-on-purpose-and-the-tests-they-leave.md)
+- [The weekly pass: keeping the game, the code and the docs in step](the-weekly-pass-keeping-the-game-the-code-and-the-docs-in-step.md)
 - [Explaining a pull request: its intent and its impact](explaining-a-pull-request-its-intent-and-its-impact.md)
 - [Writing for people: plain language and the playtester notes](writing-for-people-plain-language-and-the-playtester-notes.md)
 
