@@ -30,6 +30,7 @@ import {
   botTargetDefence,
   botVisibleCharsIn,
   theCompaniesOfAHostAsTheRealmSeesThem,
+  theNameOfAHeroAsTheRealmKnowsIt,
   theItemsTheBotsKnowARivalsHeroCarries,
   whetherAHeroItSeesLeadsCompanies,
   botTheRaceOfAProvinceAsItsMapShows,
@@ -809,8 +810,11 @@ export function botSpyOrders(
     } | null = null;
     for (const [k, r] of Object.entries(I.generals)) {
       if ((input.turn || 0) - r.turn > theWork.theTurnsAGeneralMayBeShadowedAfterHisLastPlacing) continue;
-      // the general as the realm's note of him gives him: his id, name and realm (R-043)
-      const e = { id: +k, name: r.name, player: r.player };
+      // the general as the realm's note of him gives him: his id and realm, and his name as it knows it (R-043): none
+      // known, no order names him
+      const name = theNameOfAHeroAsTheRealmKnowsIt(input, +k, r.name);
+      if (name == null) continue;
+      const e = { id: +k, name, player: r.player };
       if (theRealmHasWordThatTheHeroFell(input, e.id) || !botSkillsUnknown(input, e)) continue; // dead as its realm knows (R-043)
       if (botRelationRaw(input, pi, r.player) === THE_STATES_TWO_REALMS_STAND_IN.allied) continue;
       if (r.provId === c.location) continue;

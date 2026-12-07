@@ -771,6 +771,22 @@ export function whetherAHeroItSeesLeadsCompanies(input: TheInputAComputerRealmPl
   const seen = view.heroesItSees.find((x) => x.id === e.id);
   return seen?.armyBand != null && seen.armyBand !== armySizeBand(0);
 }
+/** R-043: hero `heroId`'s name as the computer realm knows it: as its note of him gives it (`noted`), else as its view
+ *  shows him (the heroes it sees, those beside its own), else as its record of the heroes it has met names him; null
+ *  where it knows none, so no order names him. */
+export function theNameOfAHeroAsTheRealmKnowsIt(
+  input: TheInputAComputerRealmPlansFrom,
+  heroId: number,
+  noted: unknown,
+): string | null {
+  if (typeof noted === 'string' && noted) return noted;
+  const view = input.view();
+  const shown =
+    view.heroesItSees.find((h) => h.id === heroId)?.name ??
+    view.heroesBesideItsOwn.find((h) => h.id === heroId)?.name ??
+    view.me.seenCharIntel?.[String(heroId)]?.name;
+  return typeof shown === 'string' && shown ? shown : null;
+}
 /** R-043: what hiring wanderer `h`, whom the computer realm sees, would cost it, as its report's list of the heroes it
  *  sees names the wage (null: he won't serve it, or it doesn't see him). */
 export function theWageOfAWandererItSees(input: TheInputAComputerRealmPlansFrom, h: Character): number | null {
