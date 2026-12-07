@@ -10,6 +10,10 @@
 //   game's schema but the records of one thing a realm holds or sees (a company, a hero, an item, a province, its note
 //   of a rival hero): the shapes the view's copies of them take, never the saved game whole. So an alias or a type
 //   worked out from one can't bring the saved game in.
+// - The bots' diplomacy takes the turn's context to make the inputs, yet names its world (`G`) only where it must: in
+//   making the inputs, in the Safe Start check (it runs before any input is made), in destructuring the context, and in
+//   the grudge recorder (a turn step that writes onto the bots' records the wars human realms declared on them, no
+//   decision of theirs). Its declaration loop reads each realm's input alone.
 // - What the bots keep as the turn begins (the relations then, what the Loremaster's board listed) is kept by the
 //   game's key in the kept world's file, which the turn feeds; the passes read it through their input's key.
 // - Nothing in src/ makes a computer realm's input (theInputAComputerRealmPlansFrom, theInputsOfTheComputerRealms) but
@@ -104,6 +108,34 @@ function everyRefusedImportOf(file: string, text: string): string[] {
   return found;
 }
 
+/** The bots' diplomacy, and the places in it that may name the turn's world `G`: the calls that make the inputs and
+ *  check Safe Start, the destructuring of the context, and the grudge recorder. */
+const THE_BOTS_DIPLOMACY = 'bot-diplomacy-treats-and-wars-by-alignment-the-grudge-and-a-reckoning-claim.ts';
+const THE_CALLS_THAT_MAY_NAME_THE_WORLD = new Set(['theInputsOfTheComputerRealms', 'safeStartLocked']);
+const THE_FUNCTIONS_THAT_MAY_NAME_THE_WORLD = new Set(['theBotsRememberEachHumanRealmsWarOnThemOnceTheyHaveDeclared']);
+/** Each `G` the text names outside the places the bots' diplomacy may name it, with its line. */
+function everyUseOfTheWorldOutsideItsPlaces(file: string, text: string): string[] {
+  const found: string[] = [];
+  const source = ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true);
+  const allowed = (node: ts.Node): boolean =>
+    ts.findAncestor(
+      node.parent,
+      (n) =>
+        (ts.isCallExpression(n) &&
+          ts.isIdentifier(n.expression) &&
+          THE_CALLS_THAT_MAY_NAME_THE_WORLD.has(n.expression.text)) ||
+        (ts.isVariableDeclaration(n) && ts.isObjectBindingPattern(n.name)) ||
+        (ts.isFunctionDeclaration(n) && !!n.name && THE_FUNCTIONS_THAT_MAY_NAME_THE_WORLD.has(n.name.text)),
+    ) !== undefined;
+  const visit = (node: ts.Node): void => {
+    if (ts.isIdentifier(node) && node.text === 'G' && !allowed(node))
+      found.push(`G (line ${String(source.getLineAndCharacterOfPosition(node.getStart()).line + 1)})`);
+    ts.forEachChild(node, visit);
+  };
+  visit(source);
+  return found;
+}
+
 const SRC = path.join(ROOT, 'src');
 const BOTS = path.join(SRC, 'engine/bots');
 const THE_BOTS_FILES = fs
@@ -130,6 +162,18 @@ test.for(THE_BOTS_FILES)('src/engine/bots/%s reads the saved game only where an 
   expect(everyUseOf(names, name, text)).toEqual([]);
   const refused = THE_BOTS_FILES_THAT_MAKE_OR_FEED_THE_INPUT.has(name) ? [] : everyRefusedImportOf(name, text);
   expect(refused).toEqual([]);
+});
+
+test('the bots’ diplomacy names the turn’s world only to make the inputs, check Safe Start and record the grudges', () => {
+  const text = fs.readFileSync(path.join(BOTS, THE_BOTS_DIPLOMACY), 'utf8');
+  expect(everyUseOfTheWorldOutsideItsPlaces(THE_BOTS_DIPLOMACY, text)).toEqual([]);
+  // and finds one planted in its declaration loop, a read of a rival's record off the world
+  const planted = text.replace(
+    'const asItsCardShowsIt = view.realms[rival];',
+    'const asItsCardShowsIt = view.realms[rival] ?? G.players[rival];',
+  );
+  expect(planted).not.toBe(text);
+  expect(everyUseOfTheWorldOutsideItsPlaces(THE_BOTS_DIPLOMACY, planted)).toHaveLength(1);
 });
 
 test('nothing in src/ makes a computer realm’s input but the plan, the diplomacy and the research choice', () => {
