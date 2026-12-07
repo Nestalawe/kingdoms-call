@@ -787,6 +787,10 @@ export const GameStateSchema = z.object({
   // (P1-12b5: read by the realm's view, for its diplomacy) Safe Start: no diplomacy before turn SAFE_START_TURN; the
   // matrix's games don't set it
   safeStart: z.boolean().optional(),
+  // (R-255) world generation writes it on every new game: true when the game begins with three realms or fewer
+  // (computer realms counted), which may then only declare war; a game saved before R-255 holds none and keeps its
+  // diplomacy
+  diplomacyWarOnly: z.boolean().optional(),
   _nameRepairs: z.number().optional(),
   _titleHolders: z
     .object({

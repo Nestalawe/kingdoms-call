@@ -1446,6 +1446,8 @@ export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheR
       const enc = asItsGuardReadsIt(player._encountered) ?? [];
       return {
         alliancesAllowed: view.realms.length > THE_DIPLOMACY_LADDER.theMostRealmsInAGameThatForgesNoAlliance,
+        // R-255: a game begun with three realms or fewer may only declare war (the portal offers nothing else)
+        warOnly: view.diplomacyWarOnly,
         safeStartUntil: view.safeStart ? SAFE_START_TURN : null,
         known: enc
           .filter((o) => o !== playerIndex && view.realms[o])

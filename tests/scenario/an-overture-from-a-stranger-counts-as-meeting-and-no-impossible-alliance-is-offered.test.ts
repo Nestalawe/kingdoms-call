@@ -1,7 +1,8 @@
 // 2026-10-08 (Toby, item 3; R-078): overtures of peace and alliance.
 //   (a) A realm courted by a realm it has never met now counts as having met it, so it can answer.
 //   (b) In a game of three realms or fewer no alliance can be forged, so an offer of one is not sent: nobody is told
-//       to answer an offer that can't be accepted. Peace can still be offered.
+//       to answer an offer that can't be accepted. Since R-255 a game begun with three realms or fewer sends no offer
+//       of peace either (a pair at war stays at war); one begun before R-255 (no mark) can still offer peace.
 //   (c) The courted realm's Diplomacy card entry carries the offer it received last turn (what the card shows is
 //       page/the-player-portals-diplomacy-card-shows-the-offer-a-realm-received.test.ts).
 //
@@ -21,6 +22,7 @@ const SEED = Number(process.env['KC_SEED']) >>> 0 || 1;
 interface World {
   turn: number;
   safeStart?: boolean;
+  diplomacyWarOnly?: boolean;
   relations?: Record<string, string>;
   players: { name: string; _encountered?: number[] }[];
 }
@@ -33,11 +35,13 @@ interface Report {
   diplomacy?: { known?: Known[] };
 }
 
-/** One turn of a game of `n` realms, realms 0 and 1 human, `relation` between them; realm 0 sends a Treat. */
-async function play(n: number, relation: string) {
+/** One turn of a game of `n` realms, realms 0 and 1 human, `relation` between them; realm 0 sends a Treat. A game
+ *  `begunBefore` R-255 holds no mark (as every game saved before it): a small one keeps its peace. */
+async function play(n: number, relation: string, begunBefore = false) {
   const sc = await aStagedTurnOnTheEnginesModules({ seed: SEED });
   const { S, setup } = sc.world({ realms: n, cols: 16, rows: 9, seaPct: 30 });
   const G = S as unknown as World;
+  if (begunBefore) delete G.diplomacyWarOnly;
   const [p0, p1] = G.players;
   if (!p0 || !p1) throw new Error('could not stage: two realms');
   p0._encountered = [1];
@@ -93,7 +97,7 @@ test('in a game of four realms at war, an offer of peace is labelled peace', asy
   expect(knownOf(r.rep1, 0)?.offeredUs, '(c) an offer of peace is labelled peace').toBe('peace');
 });
 
-test('in a game of three realms, no alliance can be offered, but peace still can', async () => {
+test('in a game of three realms begun since R-255, neither an alliance nor peace can be offered', async () => {
   let r = await play(3, 'neutral');
   expect(r.S2, 'the 3-realm turn resolved').toBeTruthy();
   expect(
@@ -106,10 +110,18 @@ test('in a game of three realms, no alliance can be offered, but peace still can
   ).toBe(false);
   const k0s = knownOf(r.rep1, 0);
   expect(!k0s?.offeredUs, '(b) no offer badge for an alliance that cannot be made').toBe(true);
-  // ...but peace can still be offered in a small game.
+  // ...and, since R-255, no peace either: a pair at war stays at war, and nobody is courted.
   r = await play(3, 'enemy');
   expect(
+    [lines(r.rep1).some((t) => t.includes('overture')), r.S2.relations?.['0-1'], knownOf(r.rep1, 0)?.offeredUs ?? null],
+    '(R-255) in a 3-realm game begun since R-255 no offer of peace is sent: no overture told, still at war, no badge',
+  ).toEqual([false, 'enemy', null]);
+});
+
+test('in a game of three realms begun before R-255, peace can still be offered', async () => {
+  const r = await play(3, 'enemy', true);
+  expect(
     lines(r.rep1).some((t) => t.includes('overture of peace')),
-    '(b) an offer of peace in a 3-realm game is still reported',
+    '(b) an offer of peace in a 3-realm game begun before R-255 is still reported',
   ).toBe(true);
 });
