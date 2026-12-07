@@ -1965,9 +1965,14 @@ export function botLiftable(t: string) {
 // B-17i2 (R-043): no report shows a rival hero's hit points, his temper or his fight plan, so the copy is at full health
 // (the bots' assumed figure), of no temper, and fights the automatic plan; nor a curse or a battle mark.
 // R-243: a rival realm's hero takes his realm's race and creed as the realm knows them (his own aren't in its report).
-export function botAssumedChar(input: TheInputAComputerRealmPlansFrom, e: Character): Character {
+/** A hero the bots copy: his id, name, crown, realm and place, as a record or the realm's note of him gives them. */
+export type AHeroTheBotsCopy = Pick<Character, 'id' | 'name' | 'isKing' | 'player' | 'location'>;
+export function botAssumedChar(input: TheInputAComputerRealmPlansFrom, e: AHeroTheBotsCopy): Character {
   const pi = input.seat;
-  if (e.player === pi) return e; // our own
+  if (e.player === pi) {
+    const own = input.heroes().find((h) => h.id === e.id);
+    if (own) return own; // our own, whole
+  }
   const c = aCopyMadeThroughJson(botTheHeroAsItsViewShowsHim(input, e.id) ?? aRivalAsTheRealmsNoteGivesHim(input, e));
   if (c.player != null) {
     c.race = theRaceOfARealmAsTheViewerKnowsIt(input, c.player, pi) ?? '';
