@@ -2125,9 +2125,7 @@ export function botDistantStrike(
 ) {
   const pi = input.seat;
   if (maxHops <= 0) return null;
-  // the province he stands in, by its id (the walk below still reads the world's list: B-17cg)
-  const P = theWorldsProvincesAsTheyStand(input)[where.id];
-  if (!P) return null;
+  const P = where; // the province he stands in, as the realm's view lists it; the walk reads the view's map (R-043)
   const _pins = botPins(input);
   const margin = botMarginFor(input, c, T);
   const theMarch = THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.specialistsHostsMarch;
@@ -2142,18 +2140,18 @@ export function botDistantStrike(
     depth = 0,
     best: { readonly id: number; readonly sc: number } | null = null;
   while (q.length && depth < theMarch.theMostStepsAStrikeLooksAcrossForAStagingProvince) {
-    const next: Province[] = [];
+    const next: AProvinceTheBotsNameByItsIdAndPlace[] = [];
     depth++;
     for (const cur of q) {
       for (let i = 0; i < 6; i++) {
-        const N = botNeighbourProv(input, cur, i);
+        const N = botTheNeighbourOnTheMap(input, cur, i);
         if (!N || seen.has(N.id) || !botPassable(input, pi, N)) continue;
         seen.add(N.id);
         next.push(N);
         // does N border something we can take?
         let sc: number | null = null;
         for (let j = 0; j < 6; j++) {
-          const X = botNeighbourProv(input, N, j);
+          const X = botTheNeighbourOnTheMap(input, N, j);
           // a staging province may be an ALLY's, whose far side is two hops past our own border and
           // may never have been seen. Unmapped ground is not a target.
           if (!X || !botKnows(input, X.id)) continue;
@@ -2212,7 +2210,7 @@ export function botDistantStrike(
   const visited = new Set([P.id]);
   for (const d of path) {
     if (moves.length >= maxHops) break;
-    const N = botNeighbourProv(input, cur, theWayOnThePath(d));
+    const N = botTheNeighbourOnTheMap(input, cur, theWayOnThePath(d));
     if (!N) break;
     moves.push(aMoveOrderOnThePath(d, 'March on ' + theNameItsViewOrMemoryGives(input, best.id)));
     visited.add(N.id);

@@ -3694,12 +3694,21 @@ describe("The bots weigh a province by their own realm's map (B-17j2, R-043)", (
 });
 describe('The bots plan their marches with the move pools the turn counts (#950)', () => {
   const company = (type: string, fields: Record<string, unknown> = {}) => ({ type, quality: 'Average', ...fields });
-  /** A hero of realm 0 (a computer realm works out its own columns' pace, and knows its own heroes' minor titles from its
-   *  view: R-043, B-17cg) leading `armies`, his skills as given, alone in a world whose minor titles `held` he holds. */
+  /** A hero of realm 0 (a computer realm works out its own columns' pace, and knows the minor titles from its Titles
+   *  card: R-043, B-17cg) leading `armies`, his skills as given, in a world of turn 5 (the titles public) whose minor
+   *  titles `held` he holds: a hero of realm 1 out-marches and out-sails him for each one he doesn't. */
   const aHeroAndHisWorld = (armies: unknown[], skills: Record<string, number>, held: string[] = []) => {
     const hero = { id: 7, player: 0, alive: true, location: 0, skills, armies };
+    const rival = {
+      id: 8,
+      player: 1,
+      alive: true,
+      location: 0,
+      skills: { march: held.includes('swift') ? 0 : 9, naval: held.includes('seawolf') ? 0 : 9 },
+      armies: [],
+    };
     const _minorHolders = Object.fromEntries(held.map((slug) => [slug, { charId: hero.id }]));
-    return { hero, G: { characters: [hero], players: [{}], _minorHolders } };
+    return { hero, G: { turn: 5, characters: [hero, rival], players: [{}, {}], _minorHolders } };
   };
   const landReach = (armies: unknown[], skills: Record<string, number>, held: string[] = []) => {
     const { hero, G } = aHeroAndHisWorld(armies, skills, held);
@@ -6105,7 +6114,11 @@ describe("A bot caster plans the casts the Cast Spell order allows him (R-123): 
       players: [{ gold: 40, alignment: 'Good' }],
       turnOrders: {},
       world: { cols: 1, rows: 1, provinces: [theProvince] },
-      characters: [theCaster, theWanderer],
+      // the titles are public (turn 6) and read from the Titles card (B-17cg): where he isn't named the Warlock, a hero
+      // of another realm, out of every sight, holds the highest school
+      characters: lists['_minorHolders']
+        ? [theCaster, theWanderer]
+        : [theCaster, theWanderer, { id: 9, player: 1, alive: true, location: 99, skills: { white: 9 } }],
       ...lists,
     };
     const plan = fn('botCastPlan')(theInputOf(G, 0), theCaster, theProvince, { fighting: theCaster }) as readonly Raw[];
@@ -6149,7 +6162,11 @@ describe("A bot caster plans the casts the Cast Spell order allows him (R-123): 
           name: `Hold${String(i)}`,
         })),
       },
-      characters: [theMage],
+      // the titles are public (turn 6) and read from the Titles card (B-17cg): for no Warlock, a hero of another realm,
+      // out of every sight, holds the highest school
+      characters: warlock
+        ? [theMage]
+        : [theMage, { id: 9, player: 1, alive: true, location: 99, skills: { white: 9 } }],
       ...(warlock ? { _minorHolders: { warlock: { charId: 1 } } } : {}),
       ...lists,
     };

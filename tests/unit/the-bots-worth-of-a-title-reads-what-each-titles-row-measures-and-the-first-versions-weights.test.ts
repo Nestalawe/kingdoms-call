@@ -217,8 +217,9 @@ test("the Warlock's cast: one more in his best school, none in another, none for
     'his best school': limit(theWarlock, 'psychic'),
     'another school': limit(theWarlock, 'white'),
     'another hero': limit(another, 'psychic'),
+    // before the titles are public (turn 4) no holder is worked out, and its Titles card lists none (B-17cg)
     'no holders worked out': botCastLimit(
-      theInputAComputerRealmPlansFrom(aWorld([theWarlock]), 0),
+      theInputAComputerRealmPlansFrom(aWorld([theWarlock], { turn: 4 }), 0),
       theWarlock as unknown as Character,
       'psychic',
     ),
