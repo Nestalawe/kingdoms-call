@@ -51,7 +51,7 @@ import {
   THE_MOST_TURNS_AGO_A_REALMS_SPIES_LEARNED_A_RIVAL_HEROS_SKILLS_FOR_THEM_TO_STAY_KNOWN,
   theSkillsARealmHasEarnedOfAHero,
 } from '../rules-on-plain-values/the-skills-a-realm-has-earned-of-a-hero-as-its-spies-last-told-them.ts';
-import type { Character, GameState, Province, ProvinceFeature } from '../../schemas/saved-game-state.ts';
+import type { Character, GameState, Province } from '../../schemas/saved-game-state.ts';
 import type { CharacterId, ProvinceId, RealmIndex } from '../../schemas/ids-of-provinces-heroes-and-realms.ts';
 import type { TheWeightsOfABotVersion } from '../../schemas/the-weights-of-a-bot-version-each-kind-of-result-and-the-names-of-its-weights.ts';
 import type { ArmyInABattle } from '../army-tables.ts';
@@ -1406,18 +1406,6 @@ export function botKnownFeaturesAndTheirPlaces(
       li: k.index,
     }));
   return [];
-}
-/** A feature as it stands, in the shape the bots know one by (where no turn kept the world). */
-export function aFeatureAsItStands(f: ProvinceFeature, pi: number | null): AFeatureAsTheBotsKnowIt {
-  return {
-    name: f.name,
-    cleared: f.cleared,
-    ritualSite: !!f.ritualSite,
-    monster: f.monster ? { power: f.monster.power } : null,
-    tier: f.tier ?? null,
-    rumourOdds: pi == null ? null : (f._rumourOdds?.[String(pi)] ?? null),
-    pickedClean: pi != null && (asItsGuardReadsIt(f._pickedCleanBy) ?? []).includes(pi),
-  };
 }
 export function botKnownFeatures(
   input: TheInputAComputerRealmPlansFrom,

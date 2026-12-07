@@ -55,7 +55,7 @@ import { theNameOfTheSpell } from './the-name-of-a-spell-by-its-slug.ts';
 import { THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY } from './the-bots-valuation-of-each-alignment-ability-keyed-by-the-ability.ts';
 import { asItsGuardReadsIt } from '../rules-on-plain-values/a-guarded-value-read-as-it-is-and-a-skill-held-above-nothing.ts';
 import type { PhaseOrder } from '../../schemas/orders-a-realm-submits.ts';
-import type { Army, Character, ProvinceFeature } from '../../schemas/saved-game-state.ts';
+import type { Army, Character } from '../../schemas/saved-game-state.ts';
 import type {
   TheInputAComputerRealmPlansFrom,
   TheInputsOfTheComputerRealmsBySeat,
@@ -71,7 +71,6 @@ import {
   aPaddingOrder,
 } from './the-bots-record-of-their-choices-per-realm-per-turn-kept-outside-the-save.ts';
 import {
-  aFeatureAsItStands,
   botTheNameOfAProvinceAsItsViewGivesIt,
   botTheNeighbourOnTheMap,
   botTheProvinceOnTheMap,
@@ -83,12 +82,6 @@ import type {
   AProvinceTheBotsNameByItsId,
   AProvinceTheBotsNameByItsIdAndPlace,
 } from './intel.ts';
-/** The world's provinces as they stand, where the code reads the list unguarded. */
-function theWorldsProvincesAsTheyStand(input: TheInputAComputerRealmPlansFrom) {
-  // the saved game, for the reads still to fix: its own (B-17ci)
-  const G = input.theSavedGameForTheReadsStillToFix;
-  return G.world.provinces;
-}
 
 const theCasts = THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.spellcraftCasts;
 const theDuelRating = THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.spellcraftDuelRating;
@@ -1044,13 +1037,6 @@ export function botBeatableLair(input: TheInputAComputerRealmPlansFrom, c: Chara
 // rather than by the hoard inside — the size of a hoard is not something a player knows before
 // opening the chest, and bots were sorting the world's treasure by value. The index returned is
 // still the index into prov.features, which is what the Search order expects.
-/** A province's features as they stand, where the code tests the list for a gap. */
-function theFeaturesWithGapsAsTheyStand(
-  input: TheInputAComputerRealmPlansFrom,
-  provId: number,
-): readonly (ProvinceFeature | null | undefined)[] {
-  return asItsGuardReadsIt(theWorldsProvincesAsTheyStand(input)[provId]?.features) ?? [];
-}
 export function botBeatableLairIn(
   input: TheInputAComputerRealmPlansFrom,
   c: Character,
@@ -1058,14 +1044,15 @@ export function botBeatableLairIn(
 ) {
   if (!prov) return -1;
   const pi = asItsGuardReadsIt(c)?.player ?? null;
-  // the features on this realm's map, as its view lists them (botKnownFeaturesAndTheirPlaces); a hero of no realm (no
-  // bots' hero) every feature as it stands
+  // the features on this realm's map, as its view lists them (botKnownFeaturesAndTheirPlaces); for a hero of no realm
+  // (no bots' hero), those on the planning realm's map, with no odds told him (the rumours tell a realm's own heroes)
   const features =
     pi != null
       ? botKnownFeaturesAndTheirPlaces(input, pi, prov)
-      : theFeaturesWithGapsAsTheyStand(input, prov.id).flatMap((f, li) =>
-          f ? [{ f: aFeatureAsItStands(f, null), li }] : [],
-        );
+      : botKnownFeaturesAndTheirPlaces(input, input.seat, prov).map((k) => ({
+          ...k,
+          f: { ...k.f, rumourOdds: null },
+        }));
   let bestIdx = -1,
     bestRating = -1;
   features.forEach(({ f, li: idx }) => {
