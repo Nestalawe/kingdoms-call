@@ -106,7 +106,7 @@ import type {
   TheInputAComputerRealmPlansFrom,
   TheInputsOfTheComputerRealmsBySeat,
 } from './the-input-a-computer-realm-plans-from-its-view-its-realm-its-heroes-and-its-door.ts';
-import type { ABotRealmsLedger, ABotRealmsRoles, ABotRealmsSpending } from './intel.ts';
+import type { ABotRealmsLedger, ABotRealmsRoles, ABotRealmsSpending, AProvinceTheBotsNameByItsId } from './intel.ts';
 import {
   THE_WEIGHTS_OF_THE_SEAT_IN_PLAY,
   eachComputerRealmPlansFromItsInputInItsSeat,
@@ -1961,9 +1961,11 @@ export function botSetDuelStances(input: TheInputAComputerRealmPlansFrom, duelSi
 export function botPickupOrder(
   input: TheInputAComputerRealmPlansFrom,
   c: Character,
-  prov: Province | null | undefined,
+  where: AProvinceTheBotsNameByItsId | null | undefined,
 ) {
   const pi = input.seat;
+  // the province by its id, as it stands: its land, garrison and name read below still on the saved game (B-17cj)
+  const prov = where == null ? where : theWorldsProvincesAsTheyStand(input)[where.id];
   // its own land from its view (B-17bs); the land type stays on the saved game (P1-23i)
   if (!whetherTheProvinceIsItsOwnAsItsViewShows(input, prov) || prov.terrain === 'sea') return null;
   // its own garrison is in its report, so the view would agree: not moved in this row
