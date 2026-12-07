@@ -117,20 +117,19 @@ import { botRelationRaw, botTurnCache, whetherTheProvinceIsItsOwnAsItsViewShows 
 import { botAtWar, botHasMetPlayers } from './strategy.ts';
 import { aPaddingOrder } from './the-bots-record-of-their-choices-per-realm-per-turn-kept-outside-the-save.ts';
 import { theMapsColumnsAndRows } from './intel.ts';
-/** R-043: the provinces as the realm's view lists them, each with what its report shows of it; where no turn kept the
- *  world, as they stand. */
+/** R-043: the provinces as the realm's view lists them, each with what its report shows of it. */
 function theProvincesItsViewLists(input: TheInputAComputerRealmPlansFrom): readonly (ProvinceAsSeen | Province)[] {
   return input.view().provinces;
 }
-/** The provinces as the realm's view lists them (theProvincesItsViewLists), where the code tests the list for a gap:
- *  where no turn kept the world, the list as it stands may hold one. */
+/** The provinces as the realm's view lists them (theProvincesItsViewLists), for the code that tests the list for a
+ *  gap. */
 function theProvincesItsViewListsWithGaps(
   input: TheInputAComputerRealmPlansFrom,
 ): readonly (ProvinceAsSeen | Province | null | undefined)[] {
   return input.view().provinces;
 }
 /** R-043: province `provId`'s name as the realm's view gives it, else as its memory last saw it (none where neither
- *  gives one); where no turn kept the world, its name as it stands. */
+ *  gives one). */
 function theNameItsViewOrMemoryGives(input: TheInputAComputerRealmPlansFrom, provId: number): string {
   const seen = input.view().provinces[provId];
   return seen?.name ?? seen?.remembered?.name ?? '';
@@ -277,7 +276,7 @@ export function botSpecialistRoles(
     met = botHasMetPlayers(input),
     war = botAtWar(input),
     turn = input.turn || 0;
-  // its own land from its view where the turn kept the world (B-17bp); its land type stays on the saved game (P1-23i)
+  // its own land, its land and how far it has explored each, as its view lists them (B-17bp, R-043)
   const unmapped = theProvincesItsViewListsWithGaps(input).filter(
     (x) =>
       whetherTheProvinceIsItsOwnAsItsViewShows(input, x) &&
@@ -936,7 +935,7 @@ export function botStealTarget(input: TheInputAComputerRealmPlansFrom, c: Charac
 }
 /** A rival's treasury as the bot's realm is told it (R-043): the Vaultkeeper's board tells its holder each rival's
  *  treasury once the titles are public, for the realms his crown has met; no other realm is told any. Read from its
- *  view, the board as the last turn ended wrote it; where no turn kept the world, the treasury as it stands.
+ *  view, the board as the last turn ended wrote it.
  *  `theHolder` is the Vaultkeeper's holder's seat, worked out once by the caller (null for none). */
 function aRivalsTreasuryAsTheVaultkeepersHolderIsToldIt(
   input: TheInputAComputerRealmPlansFrom,

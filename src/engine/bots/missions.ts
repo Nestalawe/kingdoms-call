@@ -526,8 +526,7 @@ interface AWandererTheBrokerMayHire {
 /** B-17by (R-043, R-190): the wanderers realm `pi`'s Broker may choose from, away from king `c`'s province (a plain
  *  Hire takes those). The Broker reaches any province the realm holds or has visited; it chooses among those its view
  *  lists for hire there (the portal's list: those it could see as the last turn ended), each by what the list shows:
- *  his best skill's fame band (read as its middle) and his wage. Where no turn kept the world, every living wanderer in reach, by the sum of his
- *  skills, as before. */
+ *  his best skill's fame band (read as its middle) and his wage. */
 function theWanderersTheBrokerMayChooseFrom(
   input: TheInputAComputerRealmPlansFrom,
   c: Character,

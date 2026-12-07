@@ -16,10 +16,8 @@
 // - the key the bots keep their memory of the turn by, which no one can read.
 // The first four are read when asked, not when the input is made: the passes may replace the turn's orders, so an
 // input made as the plan begins gives what the bots would read at that moment.
-// One field more holds the saved game itself, for the reads still to fix. The passes, and most helpers below them,
-// take a computer realm's input (B-17cg to B-17cj); a function that still reads the saved game, or hands it to a helper
-// not yet switched, reads it through this field, in a line that names the rows whose helpers it still hands it to.
-// B-17ck deletes the field.
+// It holds nothing else: no field gives the saved game, so the passes and the helpers below them read only these
+// (B-17ck; a static test refuses the saved game's type anywhere else in the bots).
 import { type PlayerView, playerView } from '../sight/what-each-realm-may-see-of-the-world.ts';
 import type { Character, GameState } from '../../schemas/saved-game-state.ts';
 import type { PhaseOrder } from '../../schemas/orders-a-realm-submits.ts';

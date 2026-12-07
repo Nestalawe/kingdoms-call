@@ -219,15 +219,15 @@ export function botCastPlan(
     const N = botTheNeighbourOnTheMap(input, where, i);
     if (N && botScouted(input, pi, N.id)) near.push(aProvinceAsTheCasterSeesIt(input, N));
   }
-  // a nearby rival's holding as its map shows the holder, seen now or as last seen (B-17cb); its true land stays on the
-  // saved game, as the view gives it as an illusion shows it (P1-23i)
+  // a nearby rival's holding as its map shows the holder, seen now or as last seen (B-17cb); its true land as the view
+  // gives it (an illusion fools only the map, P1-23i)
   const holderOf = (N: AProvinceTheBotsNameByItsId) => botTheHolderAsItsMapShows(input, N);
   const enemyProvs = near.filter((N) => {
     const holder = holderOf(N);
     return holder != null && enemyRel(holder) && N.terrain !== 'sea';
   });
   // a rival host's strength as the realm's report shows it, which botEnemyDefence asks (B-17bu); it asks the holder only
-  // of a province in sight, where the view and the saved game agree on it (as botTargetDefence does)
+  // of a province in sight, where the view gives it (as botTargetDefence does)
   const armiesIn = (N: AProvinceAsTheCasterSeesIt) => botEnemyDefence(input, N, holderOf(N) ?? null, pi); // judged on what this realm can see
   // B-17i2 (R-043): a rival hero's skills as this realm's spies last told them, else the assumed profile
   const skillTotal = (e: Character) =>
@@ -381,7 +381,7 @@ export function botCastPlan(
  *  (theProvinceAsTheRealmSeesItNow), and its name as its view gives it (the cast's words name it). */
 interface AProvinceAsTheCasterSeesIt extends AProvinceTheBotsNameByItsIdAndPlace {
   readonly terrain: string | null;
-  /** Its holder as it stands, read only where no turn kept the world (whetherTheProvinceIsItsOwnAsItsViewShows). */
+  /** Its holder as the realm sees it now (theProvinceAsTheRealmSeesItNow). */
   readonly owner: number | null | undefined;
   readonly tax: number;
   readonly name: string;
@@ -1035,7 +1035,7 @@ export function botBeatableLair(input: TheInputAComputerRealmPlansFrom, c: Chara
   return botBeatableLairIn(input, c, input.view().provinces[c.location]); // where he stands, as its view lists it
 }
 // only lairs on this realm's map are candidates (those it discovered and those its exploring revealed, as its view
-// lists them: B-17cd; where no turn kept the world, those it discovered), and they are ranked by the guardian's danger
+// lists them: B-17cd), and they are ranked by the guardian's danger
 // rather than by the hoard inside — the size of a hoard is not something a player knows before
 // opening the chest, and bots were sorting the world's treasure by value. The index returned is
 // still the index into prov.features, which is what the Search order expects.
@@ -1218,7 +1218,7 @@ export function runBotActions(theInputs: TheInputsOfTheComputerRealmsBySeat) {
         }
         // raid a beatable lair standing here (hoard + permanent strength) before low-value
         // self-buffs.
-        // the lairs stay on the saved game: only those it found count, and Search takes the province's own index
+        // the lairs as its view lists them: only those on its map count, and Search takes the province's own index
         const li = botBeatableLair(input, c);
         if (li >= 0) {
           const tail = practiceTail();
