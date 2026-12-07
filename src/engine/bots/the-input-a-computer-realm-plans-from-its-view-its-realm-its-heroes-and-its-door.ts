@@ -85,6 +85,8 @@ export function theInputAComputerRealmPlansFrom(G: GameState, seat: number): The
     (asItsGuardReadsIt(G.characters) ?? []).some(
       (c) => asItsGuardReadsIt(c) && c.id === heroId && c.alive && c.player === seat,
     );
+  // the turn's table of orders, which the door reads and writes: a world that holds none yet gets an empty one
+  G.turnOrders = asItsGuardReadsIt(G.turnOrders) ?? {};
   /** The turn's orders as they stand when asked, by hero. */
   const theTurnsOrders = (): Partial<Record<string, APhaseOfAPlan[]>> => G.turnOrders;
   let theViewMadeOnTheSpot: PlayerView | undefined;
