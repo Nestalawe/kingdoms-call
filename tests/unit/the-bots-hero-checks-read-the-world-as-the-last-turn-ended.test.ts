@@ -53,7 +53,7 @@ import { botDuelStance, botSignaturePre } from '../../src/engine/bots/missions.t
 import { botWarAssess } from '../../src/engine/bots/war.ts';
 import { runBotMovement } from '../../src/engine/bots/movement.ts';
 import { runBotOrderHygiene } from '../../src/engine/bots/economy.ts';
-import { botHomeThreat, botStealTarget } from '../../src/engine/bots/specialists.ts';
+import { botHomeThreat, botMageOrders, botStealTarget } from '../../src/engine/bots/specialists.ts';
 import { botHuntTarget } from '../../src/engine/bots/spellcraft.ts';
 import { theViewAComputerRealmPlansFrom } from '../../src/engine/bots/the-world-a-computer-realm-plans-from-kept-as-the-last-turn-ended.ts';
 import {
@@ -904,5 +904,28 @@ describe("the bots' hero checks read the world as the last turn ended", () => {
     runBotOrderHygiene(theInputsOfTheComputerRealms(G, new Set([0])));
     const theHirersPlan: unknown = G.turnOrders[String(hirer.id)];
     expect(JSON.stringify(theHirersPlan), 'the hire kept').toContain('"action":"hire"');
+  });
+  test("a mage charms a wanderer it sees leading no companies, as its report's band shows him (R-043)", () => {
+    const { b } = stage();
+    const mage = b.hero({ player: 0, at: b.X, skills: { psychic: 2, march: 1 } });
+    const wanderer = b.hero({ player: 0, at: b.X });
+    wanderer.player = null;
+    const G = b.state();
+    upgradeGameState(G);
+    keepTheWorldTheComputerRealmsPlanFrom(G, playerView);
+    // since the last turn ended, the wanderer has raised a company: its report still shows him leading none
+    b.must(
+      G.characters.find((c) => c.id === wanderer.id),
+      'the wanderer',
+    ).armies = [{ type: 'Militia', quality: 'Regular', race: 'Human', unitName: 'Militia #3' }];
+    const orders = botMageOrders(
+      theInputAComputerRealmPlansFrom(G, 0),
+      b.must(
+        G.characters.find((c) => c.id === mage.id),
+        'the mage',
+      ),
+      [],
+    );
+    expect(JSON.stringify(orders ?? null), 'the Charm cast on him').toContain(`"extra":"${String(wanderer.id)}"`);
   });
 });

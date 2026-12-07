@@ -1277,8 +1277,8 @@ export function botMageOrders(
           !h._isNeutralGuard &&
           !h._justDefeated &&
           !h.isKing &&
-          !theUnitsWithGapsOf(h).length &&
-          botSeesChar(input, pi, h)
+          botSeesChar(input, pi, h) &&
+          !whetherAHeroItSeesLeadsCompanies(input, h) // his companies as its report's band shows them (R-043)
         ))
           continue;
         const d =
