@@ -55,7 +55,7 @@ import { theNameOfTheSpell } from './the-name-of-a-spell-by-its-slug.ts';
 import { THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY } from './the-bots-valuation-of-each-alignment-ability-keyed-by-the-ability.ts';
 import { asItsGuardReadsIt } from '../rules-on-plain-values/a-guarded-value-read-as-it-is-and-a-skill-held-above-nothing.ts';
 import type { PhaseOrder } from '../../schemas/orders-a-realm-submits.ts';
-import type { Army, Character, Province, ProvinceFeature } from '../../schemas/saved-game-state.ts';
+import type { Army, Character, ProvinceFeature } from '../../schemas/saved-game-state.ts';
 import type {
   TheInputAComputerRealmPlansFrom,
   TheInputsOfTheComputerRealmsBySeat,
@@ -189,7 +189,7 @@ function theOrderOfThePlan(plan: readonly PhaseOrder[], k: number): PhaseOrder {
 export function botCastPlan(
   input: TheInputAComputerRealmPlansFrom,
   c: Character,
-  prov: Province | null | undefined,
+  where: AProvinceTheBotsNameByItsIdAndPlace | null | undefined,
   opts: TheCastPlansChoices | null | undefined,
 ) {
   const pi = input.seat;
@@ -198,7 +198,9 @@ export function botCastPlan(
   const sk = theSkillsByName(c);
   const out: PhaseOrder[] = [];
   const used: Partial<Record<string, number>> = {};
-  if (!prov) return out;
+  if (!where) return out;
+  // each province as the realm sees it (B-17ci): its land, wealth and name as its view gives them
+  const prov = aProvinceAsTheCasterSeesIt(input, where);
   const lvl = (s: string) => Number(sk[s]) || 0;
   const can = (s: string) => lvl(s) >= 1 && (used[s] ?? 0) < botCastLimit(input, c, s);
   const push = (school: string, spell: string, extra: string | number | null | undefined, desc: string) => {
@@ -216,26 +218,26 @@ export function botCastPlan(
   // which heroes it sees: from its view (B-17cn; last turn's Clairvoyance target and its own war of this turn too,
   // B-17cd);
   // their companies as the report shows them (B-17bv)
-  const charsIn = (P: Province) => botVisibleCharsIn(input, pi, P);
+  const charsIn = (P: AProvinceTheBotsNameByItsId) => botVisibleCharsIn(input, pi, P);
   // a province of its own as its view shows it (B-17bm)
   const view = input.view();
-  const itsOwn = (P: Province) => view.sight.owned.has(P.id);
+  const itsOwn = (P: AProvinceAsTheCasterSeesIt) => view.sight.owned.has(P.id);
   const hereEnemies = charsIn(prov).filter((e) => e.player != null && enemyRel(e.player));
-  const near: Province[] = [prov];
+  const near: AProvinceAsTheCasterSeesIt[] = [prov];
   for (let i = 0; i < 6; i++) {
-    const N = botNeighbourProv(input, prov, i);
-    if (N && botScouted(input, pi, N.id)) near.push(N);
+    const N = botTheNeighbourOnTheMap(input, where, i);
+    if (N && botScouted(input, pi, N.id)) near.push(aProvinceAsTheCasterSeesIt(input, N));
   }
   // a nearby rival's holding as its map shows the holder, seen now or as last seen (B-17cb); its true land stays on the
   // saved game, as the view gives it as an illusion shows it (P1-23i)
-  const holderOf = (N: Province) => botTheHolderAsItsMapShows(input, N);
+  const holderOf = (N: AProvinceTheBotsNameByItsId) => botTheHolderAsItsMapShows(input, N);
   const enemyProvs = near.filter((N) => {
     const holder = holderOf(N);
     return holder != null && enemyRel(holder) && N.terrain !== 'sea';
   });
   // a rival host's strength as the realm's report shows it, which botEnemyDefence asks (B-17bu); it asks the holder only
   // of a province in sight, where the view and the saved game agree on it (as botTargetDefence does)
-  const armiesIn = (N: Province) => botEnemyDefence(input, N, N.owner, pi); // judged on what this realm can see
+  const armiesIn = (N: AProvinceAsTheCasterSeesIt) => botEnemyDefence(input, N, holderOf(N) ?? null, pi); // judged on what this realm can see
   // B-17i2 (R-043): a rival hero's skills as this realm's spies last told them, else the assumed profile
   const skillTotal = (e: Character) =>
     Object.values(botSkillsFor(input, pi, e)).reduce((a: number, b) => a + (Number(b) || 0), 0);
@@ -278,7 +280,7 @@ export function botCastPlan(
   // harassing Flood on an enemy province holding forces: never where a host of ours stands, never on a
   // pinned province (its caster is already on it), never the siege target.
   {
-    const oursThere = (N: Province) =>
+    const oursThere = (N: AProvinceTheBotsNameByItsId) =>
       input.heroes().some((x) => x.alive && x.player === pi && x.location === N.id && theUnitsOf(x).length > 0);
     const _pins = botPins(input);
     const fl = withArmies.find((N) => N.id !== choices.siege && !oursThere(N) && !_pins.has(N.id));
@@ -287,7 +289,7 @@ export function botCastPlan(
   const plagueT = withArmies[0];
   if (plagueT) push('necromancy', theNameOfTheSpell('plague'), plagueT.id, 'Cast Plague on ' + plagueT.name);
   // its wealth as the realm's picture of it holds it, seen now or as last seen (B-17cb)
-  const wealthOf = (N: Province) => botTheWealthItKnowsOf(input, N);
+  const wealthOf = (N: AProvinceTheBotsNameByItsIdAndPlace) => botTheWealthItKnowsOf(input, N);
   const rich = [...enemyProvs].sort((a, b) => wealthOf(b) - wealthOf(a))[0];
   if (rich && wealthOf(rich) >= theCasts.theTaxFromWhichAnEnemyProvinceIsWorthAnEarthquake)
     push('elemental', theNameOfTheSpell('earthquake'), rich.id, 'Cast Earthquake on ' + rich.name);
@@ -380,9 +382,33 @@ export function botCastPlan(
   // Skeletal Armies: the caster is STANDING here, so he feels the dead underfoot if he has the
   // Necromancy to feel them — but the realm's own grave lore is the record, not prov.battleGraves.
   // B-17bz (R-043): only the graves its lore knows, as the report shows them, not those in sight beyond it
-  if (lvl('necromancy') >= 1 && botKnowsOfGravesHere(input, prov))
+  if (lvl('necromancy') >= 1 && botKnowsOfGravesHere(input, where))
     push('necromancy', theNameOfTheSpell('skeletal-armies'), '', 'Cast Skeletal Armies');
   return out;
+}
+/** A province as a caster's plan reads it: by its id and place, its land, holder and wealth as the realm sees it now
+ *  (theProvinceAsTheRealmSeesItNow), and its name as its view gives it (the cast's words name it). */
+interface AProvinceAsTheCasterSeesIt extends AProvinceTheBotsNameByItsIdAndPlace {
+  readonly terrain: string | null;
+  /** Its holder as it stands, read only where no turn kept the world (whetherTheProvinceIsItsOwnAsItsViewShows). */
+  readonly owner: number | null | undefined;
+  readonly tax: number;
+  readonly name: string;
+}
+function aProvinceAsTheCasterSeesIt(
+  input: TheInputAComputerRealmPlansFrom,
+  P: AProvinceTheBotsNameByItsIdAndPlace,
+): AProvinceAsTheCasterSeesIt {
+  const seen = theProvinceAsTheRealmSeesItNow(input, input.seat, P);
+  return {
+    id: P.id,
+    row: P.row,
+    col: P.col,
+    terrain: seen.terrain,
+    owner: seen.owner,
+    tax: seen.tax,
+    name: botTheNameOfAProvinceAsItsViewGivesIt(input, P.id) ?? '',
+  };
 }
 // The enemy province a character's written plan attacks this turn (first Move tagged Attack / Assault /
 // Lightning strike), or null. Used to aim siege magic (idea 4).
@@ -938,7 +964,7 @@ export function botTargetTitles(input: TheInputAComputerRealmPlansFrom): string[
   // With none worth chasing in the standings: each title the bots train towards, in their order, worth its court's
   // levels in the skills they train towards it (every hero of the realm's, the fallen too) and what it is worth before
   // any level. The titles of the beasts' deeds are not chased by training, so no way reads them.
-  const theCourt = theCharactersOf(input).filter((c): c is Character => c?.player === pi);
+  const theCourt = [...input.heroes(), ...input.theFallenHeroes()];
   const theCourtsLevelsIn = (skills: readonly string[]) =>
     theCourt.reduce((n, c) => {
       const s: Readonly<Partial<Record<string, number>>> = asItsGuardReadsIt(c.skills) ?? {};
@@ -1115,7 +1141,7 @@ export function runBotActions(theInputs: TheInputsOfTheComputerRealmsBySeat) {
               : null;
         // Action-phase spells: the full ordered cast plan (offence, buffs, defence, resurrection,
         // economy) fills the free phases; whatever remains is practice / research / exploration.
-        const _castPlan = botCastPlan(input, c, theWorldsProvincesAsTheyStand(input)[c.location], {
+        const _castPlan = botCastPlan(input, c, botTheProvinceOnTheMap(input, c.location), {
           max: THE_ORDERS_A_HERO_GIVES_IN_A_SEASON - 1,
         });
         const castOrder = _castPlan[0] ?? null;

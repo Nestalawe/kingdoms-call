@@ -7,7 +7,7 @@
 // hands each realm its own input, in that order. A view asked through the input (intel.ts's adapter): its own realm's
 // for its seat, another realm's for a viewer an estimate names. The key the bots keep their memory of the turn by: one
 // for every realm's input of a game, another for another game's state, with nothing in it to read; the turn's cache
-// written through one realm's input is read through another's.
+// written through one realm's input is read through another's. Its own fallen heroes, and no other realm's.
 // One staged world, two realms, every input written here; the view stood in by a function that names its realm.
 //
 // Level 1 (unit): theInputAComputerRealmPlansFrom and theInputsOfTheComputerRealms called directly; no turn runs and no die is cast. Not lower: the
@@ -150,5 +150,14 @@ describe("a computer realm's input", () => {
     expect(Object.keys(realm0.theGamesKeyForTheBotsMemory), 'nothing in it to read').toEqual([]);
     botTurnCache(realm0).met = { 1: true };
     expect(botTurnCache(realm1).met, "the turn's cache, written through one realm's input").toEqual({ 1: true });
+  });
+  test("gives its own fallen heroes, and no other realm's", () => {
+    const G = aStagedWorld();
+    expect(
+      theInputAComputerRealmPlansFrom(G, 0)
+        .theFallenHeroes()
+        .map((c) => c.name),
+    ).toEqual(['Berrin']);
+    expect(theInputAComputerRealmPlansFrom(G, 1).theFallenHeroes()).toEqual([]);
   });
 });

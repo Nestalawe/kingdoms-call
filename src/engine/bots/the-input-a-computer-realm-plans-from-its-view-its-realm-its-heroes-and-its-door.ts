@@ -5,7 +5,8 @@
 //   (a maintainer's answer of 7 December), so the bots never read past the realm's view;
 // - its realm: its own record as it stands now, which also holds the bots' memory (the `_bot…` fields, kept within
 //   R-043's limits);
-// - its heroes: its own living heroes as they stand now (the bots write their plans and stances on them);
+// - its heroes: its own living heroes as they stand now (the bots write their plans and stances on them), and its own
+//   fallen ones (its own facts);
 // - its door: each of its own living heroes' five phases in the turn's orders, read and written by his id, for the
 //   player portal's door to send (the-computer-realms-orders-through-the-player-portals-door.ts). It refuses any other
 //   hero: when the bots plan, the human realms' orders are already in the turn's orders, and no realm may read
@@ -60,6 +61,8 @@ export interface TheInputAComputerRealmPlansFrom {
   readonly realm: () => ARealmsRecord | undefined;
   /** The realm's own living heroes as they stand now (none on a world a test stages without its list of heroes). */
   readonly heroes: () => readonly Character[];
+  /** The realm's own fallen heroes, its own facts as they stand (none on a world a test stages without its list). */
+  readonly theFallenHeroes: () => readonly Character[];
   /** The door for orders: its own living heroes' five phases, by hero id. */
   readonly door: TheDoorForARealmsOrders;
   /** The difficulty the GM set for the computer realms, as the game's settings hold it (a setting, no secret). */
@@ -94,6 +97,8 @@ export function theInputAComputerRealmPlansFrom(G: GameState, seat: number): The
     realm: () => (asItsGuardReadsIt(G.players) ?? [])[seat] ?? undefined,
     heroes: () =>
       (asItsGuardReadsIt(G.characters) ?? []).filter((c) => asItsGuardReadsIt(c) && c.alive && c.player === seat),
+    theFallenHeroes: () =>
+      (asItsGuardReadsIt(G.characters) ?? []).filter((c) => asItsGuardReadsIt(c) && !c.alive && c.player === seat),
     door: {
       theOrdersOf: (heroId) => (isItsOwnLivingHero(heroId) ? theTurnsOrders()[String(heroId)] : undefined),
       writeTheOrdersOf: (heroId, phases) => {

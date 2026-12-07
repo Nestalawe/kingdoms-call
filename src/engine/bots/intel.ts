@@ -1221,7 +1221,7 @@ export function botKnowsGraves(input: TheInputAComputerRealmPlansFrom, provId: n
   return !!(g && provId != null && g[provId]);
 }
 /** B-17bz (R-043): whether realm `pi` knows of graves in province `prov`: by its grave lore, as its report shows them. */
-export function botKnowsOfGravesHere(input: TheInputAComputerRealmPlansFrom, prov: Province) {
+export function botKnowsOfGravesHere(input: TheInputAComputerRealmPlansFrom, prov: AProvinceTheBotsNameByItsId) {
   return botKnowsGraves(input, prov.id);
 }
 /** B-17bz (R-043): how many of the dead the realm's grave lore counted in a province, as its report's Graveyards Known
