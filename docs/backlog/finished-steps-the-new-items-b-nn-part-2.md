@@ -93,3 +93,4 @@ B-17's rows from B-17au on; its first rows are in
 - B-39: #1044 The backlog made current, one definition of a security weakness, the game-information and game-access defects listed, the bordering ruling R-237, and the rulings of questions 205 and 206 (R-238, R-239)
 - B-41: #1044 Two questions for the maintainers: the Sage's level-8 tax rise (207), and when a migration goes to staging (208)
 - B-46: #1046 The weekly pass that keeps the game, the code and the docs in step
+- B-47: #1047 Batch 2026-12-07: recruit moves, Mirror Image, Control Undead, the hit cap, and eight more
