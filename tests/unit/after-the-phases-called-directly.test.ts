@@ -89,9 +89,11 @@ const SEED = Number(process.env['KC_SEED']) >>> 0 || 1;
 const tc = (b: Board) => b.tc as unknown as Record<string, unknown> & Board['tc'];
 /** What the save's upgrade found as the turn began, on the turn's context (plan P1-15a): the stage tells it. */
 const found = (b: Board) => tc(b)['whatTheSavesUpgradeFound'] as WhatTheSavesUpgradeFound;
-/** The stage, as resolveTurn calls it once the phase loop is over: no phase current, every later line filed after the
- *  phases, the log's context cleared. */
+/** The stage, as resolveTurn calls it once the phase loop is over: every hero's maximum HP read in its parts, as the
+ *  turn read it when it began (R-249: what the max-HP sync names a change's cause from), no phase current, every later
+ *  line filed after the phases, the log's context cleared. */
 const settle = (b: Board) => {
+  (theExperienceSkillRisesAndEarnedHpModule.everyHerosMaximumHpInItsPartsAsTheTurnBegins as Fn)(b.tc);
   tc(b)._currentPhase = null;
   tc(b)._afterPhases = true;
   b.tc._logCtx = { charId: null, phase: null };
@@ -127,6 +129,7 @@ const aRise = (level: number) =>
     provinceName: null,
     skillInPlay: null,
     maxHpRise: 0,
+    maxHpFrom: [],
     maxHp: 20,
   }) as const;
 

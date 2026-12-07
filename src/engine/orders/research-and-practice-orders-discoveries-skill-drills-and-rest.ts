@@ -41,7 +41,12 @@ import {
   theLevelsAHerosTitlesAddToHisSageInResearch,
 } from '../rules/the-registry-of-the-minor-titles-perks.ts';
 import { effStat, recalcHeroPay, theSkillInPlayAsALineTellsIt } from '../heroes/effective-skills-and-hidden-heroes.ts';
-import { SKILLGAIN_COMMON, SKILLGAIN_STD, trySkillGain } from '../heroes/experience-skill-rises-and-earned-hp.ts';
+import {
+  SKILLGAIN_COMMON,
+  SKILLGAIN_STD,
+  trySkillGain,
+  whatASkillsRiseBringsToAHerosMaximumHp,
+} from '../heroes/experience-skill-rises-and-earned-hp.ts';
 import {
   emit,
   THE_HERO_WHOSE_ORDER_IS_RESOLVING,
@@ -495,6 +500,7 @@ export function resolvePracticeSkillOrder(turnContext: TurnContext, c: Character
     const _prRoll = d100();
     if (_prRoll <= _prPct) {
       c._practiceFailStreak = { turn: G.turn, n: 0 }; // success resets the streak
+      const _prSkillsBefore = { ...theLevelsByAnyName(c.skills) };
       theLevelsByAnyName(c.skills)[skill] = ((theLevelsByAnyName(c.skills)[skill] ?? 0) || 0) + 1;
       // a practice rise counts toward the same per-turn tally that dampens EXPERIENCE gains
       // (×0.8 per earlier rise of this skill this turn, see trySkillGain), so a skill drilled
@@ -516,6 +522,7 @@ export function resolvePracticeSkillOrder(turnContext: TurnContext, c: Character
       recalcHeroPay(c);
       const _prPayAfter = c.pay || 0;
       const _prHp = syncMaxHp(c, G.players);
+      const _prHpFrom = whatASkillsRiseBringsToAHerosMaximumHp(turnContext, c, _prSkillsBefore);
       // a mentored improvement is guaranteed — no roll to show.
       emit(turnContext, {
         type: 'hire',
@@ -535,6 +542,7 @@ export function resolvePracticeSkillOrder(turnContext: TurnContext, c: Character
           belowCertain: successChance < 1,
           pupils: _pupils,
           maxHpRise: _prHp,
+          maxHpFrom: _prHpFrom,
           maxHp: c.maxHp,
         },
         audience: { actor: c.player, realms: [c.player] },

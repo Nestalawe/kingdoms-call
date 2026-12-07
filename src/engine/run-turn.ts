@@ -21,7 +21,10 @@ import { playerView } from './sight/what-each-realm-may-see-of-the-world.ts';
 import { perkTier, snapshotHeldItems } from './titles/perks.ts';
 import { telRealmSnapshot } from './turn/log-line-helpers.ts';
 import { createTurnContext, type TheGamesSlotRow, type TurnContext } from './turn/context.ts';
-import { syncAllMaxHp } from './heroes/experience-skill-rises-and-earned-hp.ts';
+import {
+  everyHerosMaximumHpInItsPartsAsTheTurnBegins,
+  syncAllMaxHp,
+} from './heroes/experience-skill-rises-and-earned-hp.ts';
 import { effStat } from './heroes/effective-skills-and-hidden-heroes.ts';
 import { emit } from './turn/events-and-their-audiences.ts';
 import { buildPhaseIntents } from './turn/phase-intents-and-dependency-ordering.ts';
@@ -142,6 +145,8 @@ export function resolveTurn(
     // and its collectors, the phase being resolved. They take it first (src/engine/turn/context.ts).
     // It is whole at birth (plan P1-10b51): every field its start value, what the upgrade found among them.
     const turnContext: TurnContext = createTurnContext(G, freshPlayers, expectedTurnToRun, whatTheSavesUpgradeFound);
+    // every hero's maximum HP in its parts, now the upgrade has it in step: the max-HP sync names what changes (R-249)
+    everyHerosMaximumHpInItsPartsAsTheTurnBegins(turnContext);
     // ── TELEMETRY (2026-09-25) ── the situation of every realm BEFORE anything happens this turn (the context's
     // _tel, which also files the facts for the statistics).
     const { _tel } = turnContext;

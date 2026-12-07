@@ -25,6 +25,7 @@ import type {
 } from './events-and-their-audiences.ts';
 import type { telOrdersFor, telRealmSnapshot } from './log-line-helpers.ts';
 import type { WhatTheSavesUpgradeFound } from '../saves/upgrade-a-saved-game-and-check-it.ts';
+import type { AHerosMaximumHpInItsParts } from '../heroes/skills-and-hp.ts';
 import { KC_SEASONS } from '../../content/kingdoms-call-data.ts';
 import { asItsGuardReadsIt } from '../rules-on-plain-values/a-guarded-value-read-as-it-is-and-a-skill-held-above-nothing.ts';
 import { isBotRow } from '../bots/setup.ts';
@@ -145,6 +146,10 @@ export function createTurnContext<TheState>(
     _warFrontProvs: new Set(),
     lightLandMoves: {},
     lightSeaMoves: {},
+    // each hero's maximum HP in its parts as a line last told it (R-249): resolveTurn reads every hero's as the turn
+    // begins, and the max-HP sync names what changed since (everyHerosMaximumHpInItsPartsAsTheTurnBegins); a hero
+    // made during the turn has none until the sync first reads his
+    _maxHpPartsLastTold: new Map(),
     // the merge's records of what each realm sent (mergeTheRealmsSubmittedOrders…), empty until it runs
     diploDeclarations: {},
     reckoningCalls: new Set(),
@@ -306,6 +311,8 @@ export interface TurnContext {
   lightLandMoves: Record<number, number>;
   /** Sea moves made while travelling light, by hero. */
   lightSeaMoves: Record<number, number>;
+  /** Each hero's maximum HP in its parts as a line last told it, by hero (R-249: the line names what changed). */
+  _maxHpPartsLastTold: Map<number, AHerosMaximumHpInItsParts>;
   /** Each realm's declarations this turn ('treat', 'enemy', …), by realm, then by the realm it is toward. */
   diploDeclarations: Record<number, Record<string, string>>;
   /** The realms that called the Reckoning this turn. */

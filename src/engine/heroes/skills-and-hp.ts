@@ -8,8 +8,12 @@ import {
 } from '../rules-on-plain-values/the-level-a-heros-skill-counts-at-and-his-items-each-name-once.ts';
 import { activeItems } from '../items/equipment.ts';
 import type { AHeroAsHisItemsAreRead, AnItemAsTheSlotsReadIt } from '../items/equipment.ts';
-import { DISC_BY_ID, discMaxHpFor } from '../discoveries.ts';
-import { theAuraAHerosItemsSpread, theMaximumHpAHerosItemsAdd } from '../rules/the-registry-of-magic-item-effects.ts';
+import { DISC_BY_ID, discMaxHpFor, discMaxHpPartsFor } from '../discoveries.ts';
+import {
+  theAuraAHerosItemsSpread,
+  theMaximumHpAHerosItemsAdd,
+  whatEachOfAHerosItemsAddsToHisMaximumHp,
+} from '../rules/the-registry-of-magic-item-effects.ts';
 import type { TheAuraAnItemSpreads } from '../rules/the-registry-of-content-effects.ts';
 
 // Its types (plan P1-10b10): each parameter typed as wide as the body's guards (plan P1-10's Decision 2), so each guard
@@ -248,6 +252,54 @@ export function computeMaxHp(ch: AHeroAsHisHitPointsAreRead | null | undefined, 
   const _plHp = ch.player != null ? (players ?? maxHpPlayers.players ?? [])[ch.player] : null;
   const _discHp = _plHp ? discMaxHpFor(_plHp, ch) : 0;
   return hpEarnedBase(ch, players) + itemMaxHpBonus(ch) + _discHp;
+}
+/** What a hero's maximum HP has beyond what he earned: a discovery of his realm's, or an item he holds (R-249: the line
+ *  telling his maximum changing names it). */
+export interface ACauseOfAHerosMaximumHp {
+  kind: 'discovery' | 'item';
+  name: string;
+}
+/** A hero's maximum HP in its parts, as computeMaxHp adds them: what he earned (his race's start and his pool), and
+ *  what each discovery and item adds, by `discovery:<id>` and `item:<name>`. */
+export interface AHerosMaximumHpInItsParts {
+  earned: number;
+  added: Map<string, { cause: ACauseOfAHerosMaximumHp; hp: number }>;
+}
+/** A hero's maximum HP in its parts (their sum is computeMaxHp's): the discoveries first, then the items. */
+export function theMaximumHpInItsParts(
+  ch: AHeroAsHisHitPointsAreRead,
+  players: TheRealmsAsTheMaxHpReadsThem,
+): AHerosMaximumHpInItsParts {
+  const added = new Map<string, { cause: ACauseOfAHerosMaximumHp; hp: number }>();
+  const add = (key: string, cause: ACauseOfAHerosMaximumHp, hp: number) => {
+    added.set(key, { cause, hp: (added.get(key)?.hp ?? 0) + hp });
+  };
+  const pl = ch.player != null ? (players ?? maxHpPlayers.players ?? [])[ch.player] : null;
+  for (const d of discMaxHpPartsFor(pl, ch)) add('discovery:' + d.id, { kind: 'discovery', name: d.name }, d.hp);
+  for (const it of whatEachOfAHerosItemsAddsToHisMaximumHp(activeItems(ch)))
+    add('item:' + it.theItem, { kind: 'item', name: it.theItem }, it.theHp);
+  return { earned: hpEarnedBase(ch, players), added };
+}
+/** What changed between two readings of a hero's maximum HP in its parts, beyond what he earned: how far the
+ *  discoveries and items moved it, those that add more now (gained) and those that add less (lost), in the order the
+ *  later reading holds them, then the earlier. */
+export function whatTheDiscoveriesAndItemsChanged(
+  before: AHerosMaximumHpInItsParts,
+  after: AHerosMaximumHpInItsParts,
+): { by: number; gained: ACauseOfAHerosMaximumHp[]; lost: ACauseOfAHerosMaximumHp[] } {
+  let by = 0;
+  const gained: ACauseOfAHerosMaximumHp[] = [];
+  const lost: ACauseOfAHerosMaximumHp[] = [];
+  const seen = new Set<string>();
+  for (const [key, part] of [...after.added, ...before.added]) {
+    if (seen.has(key)) continue;
+    seen.add(key);
+    const d = (after.added.get(key)?.hp ?? 0) - (before.added.get(key)?.hp ?? 0);
+    if (d === 0) continue;
+    by += d;
+    (d > 0 ? gained : lost).push(part.cause);
+  }
+  return { by, gained, lost };
 }
 // The gain curve. Returns {lo, hi}: how much the NEXT roll gains, given the current earned base.
 export function hpGainBand(ch: AHeroAsHisHitPointsAreRead | null | undefined, players: TheRealmsAsTheMaxHpReadsThem) {

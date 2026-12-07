@@ -10,8 +10,9 @@ telemetry's first snapshot and the bots' rivals at the start: the context holds 
 Search a name to find its file. In order:
 
 1. **As the save is read**, with its upgrades: `lastTurnsBattleAndDuelSwordsClearedFromTheMap(G)` clears the map's
-   crossed swords from last turn, and `everyRealmStampedBotOrHumanFromTheBotSlotRows` stamps each realm's bot flag
-   from the slot rows.
+   crossed swords from last turn, `everyHerosMaximumHpInItsPartsAsTheTurnBegins` reads every hero's maximum HP in its
+   parts (what `syncAllMaxHp` compares with to name a change's cause, R-249), and
+   `everyRealmStampedBotOrHumanFromTheBotSlotRows` stamps each realm's bot flag from the slot rows.
 2. **The set-up** (`engine/turn/set-up-…`): `turnStartRepairsAndAFreshSlateOfOrdersForEveryHero` (the save's repairs,
    every hero's orders cleared), then `mergeTheRealmsSubmittedOrdersDeclarationsMessagesAndEncounterPlans` (orders,
    declarations, research choices, Reckoning calls, messages, concessions, encounter plans and heirs' skills): it makes
@@ -46,7 +47,8 @@ Search a name to find its file. In order:
    `victoryTheReckoningEliminationConcessionAndTheAnnouncement`.
 7. **The new turn, in two parts:**
    - `newTurnCounterKingSuccessionSummonsAndSpellsEndAndTheGrandDesigns` (the turn counter, a Divine king's lost
-     return, an heir crowned, summons and one-turn spells ending, the Grand Designs);
+     return, an heir crowned, summons and one-turn spells ending, the Grand Designs, then `syncAllMaxHp` once more:
+     the Grand Library's discovery and a new king's own discoveries told, naming them);
    - `newTurnWarAcademyInformantsDivineResurrectionGravesMercenariesWanderersAndTheFinalReconcile` (drills, informants,
      the Divine return, graves, mercenaries, the clean-up and the save's repair lines, wanderers, the turn's orders
      cleared, the final reconcile and the stranded guards).
