@@ -3070,13 +3070,15 @@ describe('The spellcraft on what no matrix game hands it (P1-10b43)', () => {
         },
       ],
     });
+    // the province is named by its id, and its features read from the world that holds it
+    const theWorldOf = (p: ReturnType<typeof aProvince>) => aWorld({ characters: [], world: { provinces: [p] } });
     expect(
       results([
         () => fn('botBeatableLairIn')(theInputOf(G, 0), { id: 1, player: 0 }, null),
-        () => fn('botBeatableLairIn')(theInputOf(G, 0), { id: 1, player: 0 }, aProvince()),
-        () => fn('botBeatableLairIn')(theInputOf(G, 0), { id: 1, player: 0 }, lairs),
-        () => fn('botBeatableLairIn')(theInputOf(G, 0), { id: 1 }, lairs),
-        () => fn('botBeatableLairIn')(theInputOf(G, 0), null, lairs),
+        () => fn('botBeatableLairIn')(theInputOf(theWorldOf(aProvince()), 0), { id: 1, player: 0 }, aProvince()),
+        () => fn('botBeatableLairIn')(theInputOf(theWorldOf(lairs), 0), { id: 1, player: 0 }, lairs),
+        () => fn('botBeatableLairIn')(theInputOf(theWorldOf(lairs), 0), { id: 1 }, lairs),
+        () => fn('botBeatableLairIn')(theInputOf(theWorldOf(lairs), 0), null, lairs),
         () =>
           fn('botBeatableLair')(theInputOf(aWorld({ world: { provinces: [lairs] } }), 0), {
             id: 1,
