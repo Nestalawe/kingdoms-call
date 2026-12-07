@@ -967,7 +967,7 @@ export function botTargetTitles(input: TheInputAComputerRealmPlansFrom): string[
   // With none worth chasing in the standings: each title the bots train towards, in their order, worth its court's
   // levels in the skills they train towards it (every hero of the realm's, the fallen too) and what it is worth before
   // any level. The titles of the beasts' deeds are not chased by training, so no way reads them.
-  const theCourt = theCharactersOf(input).filter((c): c is Character => c?.player === pi);
+  const theCourt = [...input.heroes(), ...input.theFallenHeroes()];
   const theCourtsLevelsIn = (skills: readonly string[]) =>
     theCourt.reduce((n, c) => {
       const s: Readonly<Partial<Record<string, number>>> = asItsGuardReadsIt(c.skills) ?? {};
