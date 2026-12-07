@@ -13,7 +13,7 @@ import { botAtWar, botLandCount, botLedger, botRoles, botUpkeep } from '../../sr
 import { botTaxIncome } from '../../src/engine/rules-on-plain-values/the-bare-tax-of-the-provinces-a-realm-holds.ts';
 import { botOwnPower, botStillExpanding, botWarPrize } from '../../src/engine/bots/war.ts';
 import { runBotEconomy } from '../../src/engine/bots/economy.ts';
-import { botNeighbourProv } from '../../src/engine/bots/intel.ts';
+import { botTheNeighbourOnTheMap } from '../../src/engine/bots/intel.ts';
 import { keepTheWorldTheComputerRealmsPlanFrom } from '../../src/engine/bots/the-world-a-computer-realm-plans-from-kept-as-the-last-turn-ended.ts';
 import { playerView } from '../../src/engine/sight/what-each-realm-may-see-of-the-world.ts';
 import { upgradeGameState } from '../../src/engine/saves/upgrade-a-saved-game-and-check-it.ts';
@@ -163,7 +163,7 @@ describe("a computer realm's ledger and war helpers read the world as the last t
     const held = b.must(b.ring1[0], 'a province');
     const prize = b.must(
       [0, 1, 2, 3, 4, 5]
-        .map((d) => botNeighbourProv(theInputAComputerRealmPlansFrom(G0, 0), held, d))
+        .map((d) => botTheNeighbourOnTheMap(theInputAComputerRealmPlansFrom(G0, 0), held, d))
         .find((q) => q != null && b.ring2.some((r) => r.id === q.id)),
       'a province beyond it',
     );
@@ -178,8 +178,9 @@ describe("a computer realm's ledger and war helpers read the world as the last t
     b.hero({ player: 0, at: held, troops: 3 });
     // the prize's other neighbours are sea, so no way round by two steps reaches the province it held
     [0, 1, 2, 3, 4, 5].forEach((d) => {
-      const q = botNeighbourProv(theInputAComputerRealmPlansFrom(G0, 0), prize, d);
-      if (q && q.id !== held.id) q.terrain = 'sea';
+      const q = botTheNeighbourOnTheMap(theInputAComputerRealmPlansFrom(G0, 0), prize, d);
+      const theProvinceThere = q ? G0.world.provinces[q.id] : undefined;
+      if (theProvinceThere && theProvinceThere.id !== held.id) theProvinceThere.terrain = 'sea';
     });
     const G = keptThen(b);
     expect(botWarPrize(theInputAComputerRealmPlansFrom(G, 0), 1), 'as kept').toBe(true);

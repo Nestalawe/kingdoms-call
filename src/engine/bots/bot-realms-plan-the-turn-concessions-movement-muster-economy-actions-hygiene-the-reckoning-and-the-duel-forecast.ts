@@ -215,9 +215,7 @@ export function botRealmsPlanTheTurnConcessionsMovementMusterEconomyActionsSprin
   // relations as they stand now, each realm asks on the world with its own.
   // Whether it may call it is read from its view (B-17bk): the Titles card's answer.
   const mayCallAsItsViewShows = (pi: number) => theInputs.get(pi)?.view().titles.eligibility.ok ?? null;
-  const theWorldsAsEachKnowsIt = [...theInputs].map(([pi, input]) =>
-    botTheWorldWithTheRelationsTheRealmKnows(input, pi),
-  );
+  const theWorldsAsEachKnowsIt = [...theInputs].map(([, input]) => botTheWorldWithTheRelationsTheRealmKnows(G, input));
   if (theWorldsAsEachKnowsIt.every((world) => world === G))
     runBotReckoning(G, _botPlayerIdx, reckoningCalls, mayCallAsItsViewShows);
   else

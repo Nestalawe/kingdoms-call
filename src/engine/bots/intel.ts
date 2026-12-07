@@ -3,10 +3,7 @@ import { theMiddleOfTheGarrisonBand } from '../rules-on-plain-values/the-garriso
 import { THE_STATES_TWO_REALMS_STAND_IN } from '../../content/the-relations-between-two-realms-the-three-states-a-pair-stands-in-and-the-treat-declaration.ts';
 import { doesAnAlignmentDeclareWarWithoutWarning } from '../rules-on-plain-values/the-creeds-that-war-without-warning-break-an-alliance-into-war-and-conquer-by-a-doctrine.ts';
 import { THE_DIPLOMACY_LADDER } from '../../content/the-diplomacy-ladder-a-mutual-treats-step-a-wars-step-the-overtures-kind-and-the-small-games-alliance-limit.ts';
-import {
-  relKeyOf,
-  theStateThePairsEntryHolds,
-} from '../rules-on-plain-values/how-two-realms-stand-the-key-of-the-pair-and-the-state-its-entry-holds.ts';
+import { theStateThePairsEntryHolds } from '../rules-on-plain-values/how-two-realms-stand-the-key-of-the-pair-and-the-state-its-entry-holds.ts';
 import {
   ALL_MAGIC_ITEMS_P,
   KC_A_COMMANDERS_TACTICAL_AND_NAVAL_IN_A_BATTLE,
@@ -60,12 +57,6 @@ import {
   type TheKeyOfAGameTheBotsKeepTheirMemoryBy,
   type WhereTheBotsKeepTheirMemoryOfATurn,
 } from './the-key-of-a-game-the-bots-keep-their-memory-of-a-turn-by.ts';
-/** The world's provinces as they stand, where the code reads the list unguarded. */
-function theWorldsProvincesAsTheyStand(input: TheInputAComputerRealmPlansFrom) {
-  // the saved game, for the reads still to fix: its own (B-17cg)
-  const G = input.theSavedGameForTheReadsStillToFix;
-  return G.world.provinces;
-}
 /** B-17cg: a province as the bots name it to a shared helper: its id. The saved game's province and the view's
  *  (`ProvinceAsSeen`) are both one, so a helper is handed either and reads the rest from the realm's view. */
 export interface AProvinceTheBotsNameByItsId {
@@ -444,18 +435,6 @@ export const BOT_OFF_ODD: readonly (readonly [number, number])[] = [
   [1, 0],
   [1, 1],
 ];
-export function botNeighbourProv(
-  input: TheInputAComputerRealmPlansFrom,
-  prov: Pick<Province, 'row' | 'col'>,
-  i: number,
-): Province | null | undefined {
-  const { cols, rows } = theMapsColumnsAndRows(input);
-  const off = theStepInTheDirection(prov.row % 2 === 0 ? BOT_OFF_EVEN : BOT_OFF_ODD, i);
-  const nr = prov.row + off[0];
-  if (nr < 0 || nr >= rows) return null;
-  const nc = (((prov.col + off[1]) % cols) + cols) % cols;
-  return theWorldsProvincesAsTheyStand(input)[nr * cols + nc];
-}
 /** B-17cg (R-043): the province next to `prov` in direction `i` (BOT_HEX_DIRS' order) as the realm's view lists it,
  *  named by its id and place (botTheProvinceAsItsViewListsIt gives what the view shows of it); null past the top or
  *  bottom row. The map's shape is public. Where no turn kept the world, the province as it stands. */
@@ -2101,56 +2080,32 @@ export function theBotsKeepTheRelationsAsTheTurnBegan(turnContext: {
     THE_STATES_TWO_REALMS_STAND_IN.atWar,
   );
 }
-/** The relations as realm `pi` knows them: those kept as the turn began, but the pairs its own wars of the turn put in
- *  force at once, as they stand now (none kept this turn: as they stand now). */
-export function botTheRelationsAsTheRealmKnowsThem(
-  G: Pick<GameState, 'relations'> & { readonly turn?: number | undefined },
-  pi: number,
-): Readonly<Partial<Record<string, string>>> {
-  const now: Readonly<Partial<Record<string, string>>> = asItsGuardReadsIt(G.relations) ?? {};
-  const kept = theRelationsAsTheTurnBegan.get(theKeyOfTheGameTheBotsKeepTheirMemoryBy(G));
-  const keptThisTurn = kept?.turn === G.turn ? kept : null;
-  const asItKnowsThem: Partial<Record<string, string>> = { ...(keptThisTurn ? keptThisTurn.relations : now) };
-  if (keptThisTurn)
-    for (const b of Object.keys(keptThisTurn.declarationsOfTheTurn[pi] ?? {}))
-      if (itsOwnWarOfTheTurnIsInForce(keptThisTurn, pi, Number(b))) {
-        const key = relKeyOf(pi, Number(b));
-        asItKnowsThem[key] = now[key];
-      }
-  // a realm it never met: no card shows how it stands with it, so no entry, neutral (B-17bv, as botRelationRaw)
-  const view = theViewAComputerRealmPlansFrom(G, pi);
-  if (!view) return asItKnowsThem;
-  const theUnmetPairs = new Set(
-    view.realms.flatMap((_, b) =>
-      b === pi ||
-      view.me._encountered.includes(b) ||
-      (keptThisTurn != null && itsOwnWarOfTheTurnIsInForce(keptThisTurn, pi, b))
-        ? []
-        : [relKeyOf(pi, b)],
-    ),
-  );
-  return Object.fromEntries(Object.entries(asItKnowsThem).filter(([key]) => !theUnmetPairs.has(key)));
-}
-/** The world with its relations as realm `pi` knows them, for a rule the bots ask that reads the relations (the sight
- *  of a hero, the Reckoning's call): the world itself when they are as they stand now. */
-export function botTheWorldWithTheRelationsTheRealmKnows(
-  input: TheInputAComputerRealmPlansFrom,
-  pi: number,
-): GameState {
-  // the saved game, for the reads still to fix: its own (B-17cg)
-  const G = input.theSavedGameForTheReadsStillToFix;
+/** The world handed in (the plan's own) with its relations as the computer realm knows them, for a rule the bots ask
+ *  that reads the relations (the Reckoning's call): those kept as the turn began, but its own wars of the turn in force
+ *  as they stand, and no pair with a realm it never met (B-17h2, B-17bv); the world itself when they are as they stand
+ *  now. It reads no saved game but the world it is handed (B-17cg). */
+export function botTheWorldWithTheRelationsTheRealmKnows<
+  W extends { readonly relations?: Readonly<Partial<Record<string, string>>> | null | undefined },
+>(world: W, input: TheInputAComputerRealmPlansFrom): W {
+  const pi = input.seat;
   const kept = theRelationsAsTheTurnBegan.get(input.theGamesKeyForTheBotsMemory);
-  if (kept?.turn !== input.turn) return G;
-  const now: Readonly<Partial<Record<string, string>>> = asItsGuardReadsIt(G.relations) ?? {};
+  if (kept?.turn !== input.turn) return world;
+  const now: Readonly<Partial<Record<string, string>>> = asItsGuardReadsIt(world.relations) ?? {};
   const keys = new Set([...Object.keys(kept.relations), ...Object.keys(now)]);
-  if ([...keys].every((k) => kept.relations[k] === now[k])) return G; // nothing moved since the turn began
-  const known = botTheRelationsAsTheRealmKnowsThem(G, pi);
+  if ([...keys].every((k) => kept.relations[k] === now[k])) return world; // nothing moved since the turn began
+  const view = input.view();
   const relations: Record<string, string> = {};
   for (const k of keys) {
-    const state = known[k];
+    const [x, y] = k.split('-').map(Number);
+    const theOther = x === pi ? y : y === pi ? x : undefined;
+    let state = kept.relations[k];
+    if (theOther !== undefined) {
+      if (itsOwnWarOfTheTurnIsInForce(kept, pi, theOther)) state = now[k];
+      else if (!view.me._encountered.includes(theOther)) state = undefined;
+    }
     if (state != null) relations[k] = state;
   }
-  return { ...G, relations };
+  return { ...world, relations };
 }
 // How realm `a` stands with realm `b`, as `a` knows it, asked through a computer realm's input (`a` is its seat at every
 // caller but a test's).

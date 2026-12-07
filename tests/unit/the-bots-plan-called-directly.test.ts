@@ -206,7 +206,7 @@ const THE_ENGINES_FUNCTIONS_CALLED_BY_NAME = {
   botKnownSkills: theBotsIntel.botKnownSkills,
   botKnowsGraves: theBotsIntel.botKnowsGraves,
   botMarginFor: theBotsIntel.botMarginFor,
-  botNeighbourProv: theBotsIntel.botNeighbourProv,
+  botTheNeighbourOnTheMap: theBotsIntel.botTheNeighbourOnTheMap,
   botNoteLand: theBotsIntel.botNoteLand,
   theStrengthOfACompanyAfterItsKinTheGroundAndItsRaceGiftsAsTheBotsWeighIt:
     theBotsIntel.theStrengthOfACompanyAfterItsKinTheGroundAndItsRaceGiftsAsTheBotsWeighIt,
@@ -1459,7 +1459,7 @@ describe('The intel and the setup on what no matrix game hands them', () => {
   });
   test('a step to a neighbour in a seventh direction, and a gap among the units an estimate counts, throw as the reads did', () => {
     const G = { world: { cols: 4, rows: 4, provinces: [] } };
-    expect(thrown(() => fn('botNeighbourProv')(theInputOf(G, 0), { row: 1, col: 1 }, 6))).toBe('TypeError');
+    expect(thrown(() => fn('botTheNeighbourOnTheMap')(theInputOf(G, 0), { row: 1, col: 1 }, 6))).toBe('TypeError');
     expect(thrown(() => fn('botForceStrength')([{ type: 'Free Lances', quality: 'Average' }, null]))).toBe('TypeError');
     expect(fn('botForceStrength')(null)).toBe(0);
   });
@@ -2693,7 +2693,7 @@ describe("The strategy's helpers on what no matrix game hands them (P1-10b41)", 
 
 describe('The Spring orders pass on what no matrix game hands it (P1-10b42)', () => {
   const runBotPhaseOne = fn('runBotPhaseOne');
-  const step = fn('botNeighbourProv');
+  const step = fn('botTheNeighbourOnTheMap');
   const DIRS = ['NW', 'NE', 'W', 'E', 'SW', 'SE'];
   const hold = (desc = 'Hold'): Raw => ({ action: 'defend', target: '', extra: '', desc });
   /** The way from `a` to its neighbour `b`, as a march names it. */
@@ -3107,7 +3107,9 @@ describe('The spellcraft on what no matrix game hands it (P1-10b43)', () => {
             location: 0,
           }),
       ]),
-    ).toBe('[-1,-1,5,5,"throws TypeError",5]');
+      // a hero of no realm (the fourth): the lairs on the planning realm's map, with no rumour's odds told him (the
+      // rumours tell a realm's own heroes, R-043), so the first unguarded one, 3
+    ).toBe('[-1,-1,5,3,"throws TypeError",5]');
   });
   test('a march planned, a path and a quarry on a world lacking its lists or a hero his plan', () => {
     const P0 = aProvince();
@@ -4972,8 +4974,10 @@ describe('The economy and the order hygiene on what no matrix game hands them (P
             new Set([0]),
           ),
       ]),
+      // a world of no map, its realm planning (the third): no throw, and the input makes the world's table of orders,
+      // empty, as for the conceded realm (the fourth)
     ).toBe(
-      '[["none","no hook"],["none","no hook"],["none","no hook"],[{},"no hook"],[{"1":[{"action":"recruit","target":"Militia|3","extra":"","desc":"Recruit 3 units"},{"action":"defend","target":"","extra":"","desc":"Hold"},{"action":"explore","target":"","extra":"","desc":"Explore Hold0"},{"action":"explore","target":"","extra":"","desc":"Explore Hold0"},{"action":"explore","target":"","extra":"","desc":"Explore Hold0"}]},1],[{"1":[{"action":"practice","target":"melee","extra":"","desc":"Practice Melee (teach Oswin)"},{"action":"recruit","target":"Militia|3","extra":"","desc":"Recruit 3 units"},{"action":"defend","target":"","extra":"","desc":"Hold"},{"action":"explore","target":"","extra":"","desc":"Explore Hold0"},{"action":"explore","target":"","extra":"","desc":"Explore Hold0"}]},"no hook"],[{"1":[{"action":"recruit","target":"Militia|3","extra":"","desc":"Recruit 3 units"},{"action":"defend","target":"","extra":"","desc":"Hold"},{"action":"defend","target":"","extra":"","desc":"Hold"},{"action":"defend","target":"","extra":"","desc":"Hold"},{"action":"defend","target":"","extra":"","desc":"Hold"}]},"no hook"],[{"1":[{"action":"recruit","target":"Militia|3","extra":"","desc":"Recruit 3 units (for the host)"},null,null,null,null],"2":[{"action":"move","target":"99","extra":"","desc":"move"},null,null,null,null],"3":[{"action":"practice","target":"melee","extra":"","desc":"practice"},null,null,null,null]},"no hook"]]',
+      '[["none","no hook"],["none","no hook"],[{},"no hook"],[{},"no hook"],[{"1":[{"action":"recruit","target":"Militia|3","extra":"","desc":"Recruit 3 units"},{"action":"defend","target":"","extra":"","desc":"Hold"},{"action":"explore","target":"","extra":"","desc":"Explore Hold0"},{"action":"explore","target":"","extra":"","desc":"Explore Hold0"},{"action":"explore","target":"","extra":"","desc":"Explore Hold0"}]},1],[{"1":[{"action":"practice","target":"melee","extra":"","desc":"Practice Melee (teach Oswin)"},{"action":"recruit","target":"Militia|3","extra":"","desc":"Recruit 3 units"},{"action":"defend","target":"","extra":"","desc":"Hold"},{"action":"explore","target":"","extra":"","desc":"Explore Hold0"},{"action":"explore","target":"","extra":"","desc":"Explore Hold0"}]},"no hook"],[{"1":[{"action":"recruit","target":"Militia|3","extra":"","desc":"Recruit 3 units"},{"action":"defend","target":"","extra":"","desc":"Hold"},{"action":"defend","target":"","extra":"","desc":"Hold"},{"action":"defend","target":"","extra":"","desc":"Hold"},{"action":"defend","target":"","extra":"","desc":"Hold"}]},"no hook"],[{"1":[{"action":"recruit","target":"Militia|3","extra":"","desc":"Recruit 3 units (for the host)"},null,null,null,null],"2":[{"action":"move","target":"99","extra":"","desc":"move"},null,null,null,null],"3":[{"action":"practice","target":"melee","extra":"","desc":"practice"},null,null,null,null]},"no hook"]]',
     );
   });
 });

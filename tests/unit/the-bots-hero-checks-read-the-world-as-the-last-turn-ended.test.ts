@@ -26,7 +26,7 @@ import {
   botFervourMult,
   botKnownSkills,
   botRelationRaw,
-  botTheRelationsAsTheRealmKnowsThem,
+  botTheWorldWithTheRelationsTheRealmKnows,
   botSeesChar,
   botTargetDefence,
   botVisibleCharsIn,
@@ -347,7 +347,11 @@ describe("the bots' hero checks read the world as the last turn ended", () => {
       'the realm it never met, at war with it as the turn began',
     ).toBe(neutral);
     expect(botRelationRaw(theInputAComputerRealmPlansFrom(G, 0), 0, 3), 'a realm with no entry').toBe(neutral);
-    expect(botTheRelationsAsTheRealmKnowsThem(G, 0), 'the relations it knows, for the rules it asks').toEqual({});
+    // the relations as they stand are as the turn kept them: the rules it asks read the world itself (B-17cg)
+    expect(
+      botTheWorldWithTheRelationsTheRealmKnows(G, theInputAComputerRealmPlansFrom(G, 0)),
+      'the world for the rules it asks',
+    ).toBe(G);
   });
 
   test("a rival realm's creed: a met one's as its card shows, one never met as no creed, no bonus and no kinship (R-241)", () => {
@@ -421,7 +425,8 @@ describe("the bots' hero checks read the world as the last turn ended", () => {
     keepTheWorldTheComputerRealmsPlanFrom(G, playerView);
     expect(botRelationRaw(theInputAComputerRealmPlansFrom(G, 0), 0, 1), 'the met realm').toBe(atWar);
     expect(botRelationRaw(theInputAComputerRealmPlansFrom(G, 0), 0, 2), 'the realm it never met').toBe(neutral);
-    expect(botTheRelationsAsTheRealmKnowsThem(G, 0)).toEqual({ '0-1': atWar });
+    // no relations kept this turn: the rules it asks read the world itself (B-17cg)
+    expect(botTheWorldWithTheRelationsTheRealmKnows(G, theInputAComputerRealmPlansFrom(G, 0))).toBe(G);
   });
 
   test("a rival commander: the things its spies' record of him names, no companion's aura (B-17bw)", () => {

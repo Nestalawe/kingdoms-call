@@ -1298,7 +1298,7 @@ export function botRoleWork(
   return null;
 }
 /** The neighbour in a direction of a province a hero may not stand in (a hero off the map): for none, the
- *  TypeError botNeighbourProv's read of its row threw. */
+ *  TypeError the neighbour's read of its row threw. */
 function theNeighbourOfAPlaceHeMayNotStand(
   input: TheInputAComputerRealmPlansFrom,
   P: AProvinceTheBotsNameByItsIdAndPlace | undefined,
@@ -1835,7 +1835,7 @@ export function botDefenderOrders(
   return out.slice(0, THE_ORDERS_A_HERO_GIVES_IN_A_SEASON);
 }
 /** A step of a path botPathDirs found, whose steps may hold a gap, as the neighbour's read takes it: a gap reads no
- *  way (`BOT_OFF_EVEN[undefined]`, as `-1` does), which botNeighbourProv's read of it throws for. */
+ *  way (`BOT_OFF_EVEN[undefined]`, as `-1` does), which the neighbour's read of it throws for. */
 function theWayOnThePath(d: number | undefined): number {
   return d ?? -1;
 }
