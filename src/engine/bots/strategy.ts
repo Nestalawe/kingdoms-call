@@ -762,7 +762,13 @@ function theProvinceAsTheMusterReadsIt(
 ): AProvinceAsTheMusterReadsIt | null {
   const armyTypes = botTheLeviesOfAProvinceAsItsViewGivesThem(input, prov);
   if (!armyTypes) return null;
-  return { id: prov.id, row: prov.row, col: prov.col, race: botTheRaceOfAProvinceAsItsMapShows(input, prov), armyTypes };
+  return {
+    id: prov.id,
+    row: prov.row,
+    col: prov.col,
+    race: botTheRaceOfAProvinceAsItsMapShows(input, prov),
+    armyTypes,
+  };
 }
 export function botFieldRecruitTokens(
   input: TheInputAComputerRealmPlansFrom,
@@ -1400,8 +1406,10 @@ export function botRecruitableTypes(
           (botTheLeviesOfAProvinceAsItsViewGivesThem(theInput, x) ?? []).some(
             (t) => asItsGuardReadsIt(t) && !/garrison/i.test(t) && !BOT_NAVAL_TYPES.has(t),
           ) &&
-          RIV[(botTheRaceOfAProvinceAsItsMapShows(theInput, x) ?? '') || THE_RACE_A_COMPANY_OR_PROVINCE_OF_NO_RACE_READS_AS] !==
-            cmdr.race &&
+          RIV[
+            (botTheRaceOfAProvinceAsItsMapShows(theInput, x) ?? '') ||
+              THE_RACE_A_COMPANY_OR_PROVINCE_OF_NO_RACE_READS_AS
+          ] !== cmdr.race &&
           ((botPathLen(input, pi2, prov, x.id, false) ?? 0) || 99) <=
             theMusters.theHopsWithinWhichAProvinceOfKinLetsAGeneralPassOverAGrudgeRaceMuster,
       );
@@ -1987,7 +1995,7 @@ export function botAssumedChar(input: TheInputAComputerRealmPlansFrom, e: Charac
   }
   return c;
 }
-export function botSkillsUnknown(input: TheInputAComputerRealmPlansFrom, e: Character) {
+export function botSkillsUnknown(input: TheInputAComputerRealmPlansFrom, e: Parameters<typeof botKnownSkills>[2]) {
   const pi = input.seat;
   return botKnownSkills(input, pi, e) === null;
 }
