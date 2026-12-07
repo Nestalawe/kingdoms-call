@@ -489,10 +489,8 @@ export function theSoloChanceAt(l: number): number {
   return theBaseChanceAPracticeAloneRaisesASkill(l);
 }
 export function runBotOrderHygiene(theInputs: TheInputsOfTheComputerRealmsBySeat) {
-  // the saved game, for the reads still to fix: this pass's own (B-17cj)
   const theFirstInput = theInputs.values().next().value;
-  const G = theFirstInput?.theSavedGameForTheReadsStillToFix;
-  if (!theFirstInput || !G) return; // no computer realm: nothing to check
+  if (!theFirstInput) return; // no computer realm: nothing to check
   const tally = typeof window !== 'undefined' && window.__botHyg ? window.__botHyg : null;
   eachComputerRealmPlansFromItsInputInItsSeat(theInputs, (input, pi) => {
     // each outcome counted in the realm's record of the turn, and in the page's tally
