@@ -118,12 +118,6 @@ import {
   whetherTheProvinceIsItsOwnAsItsViewShows,
 } from './intel.ts';
 import { theMapsColumnsAndRows } from './intel.ts';
-/** The world's characters, read as the code guards them (a world a test stages may lack the list). */
-function theCharactersOf(input: TheInputAComputerRealmPlansFrom) {
-  // the saved game, for the reads still to fix: its own (B-17cg)
-  const G = input.theSavedGameForTheReadsStillToFix;
-  return asItsGuardReadsIt(G.characters) ?? [];
-}
 
 // ══ BOT STRATEGY (Sept 2026 batch) — shared helpers ════
 // Design (BOT_PLAYERS_DESIGN §8, v2.4): ONE big field army under the bot's BEST GENERAL is both its
@@ -548,7 +542,7 @@ export function botLedger(input: TheInputAComputerRealmPlansFrom): ABotRealmsLed
   // than the weights' full strength), a share of the wage ceiling is held back from the field hosts' muster so the posts get
   // troops too — otherwise the leaders, who muster first, spent every coin every year.
   const _defs = botRoles(input)
-    .defenders.map((id) => theCharactersOf(input).find((c) => asItsGuardReadsIt(c) && c.id === id))
+    .defenders.map((id) => input.heroes().find((c) => c.id === id)) // its own heroes (B-17cg)
     .filter((c) => c !== undefined);
   const _defUnits = _defs.reduce((n, c) => n + (asItsGuardReadsIt(c.armies) ?? []).length, 0);
   L.defReserve =
@@ -559,9 +553,9 @@ export function botLedger(input: TheInputAComputerRealmPlansFrom): ABotRealmsLed
   // hulls, or the flying general too few flyers, a share of the ceiling is held back from every
   // other muster (the land general musters first and was spending every coin before the fleet got a hull).
   {
-    const chars = theCharactersOf(input);
-    const adm = chars.find((c) => asItsGuardReadsIt(c) && c.alive && c.player === pi && c._botRole === 'admiral');
-    const sky = chars.find((c) => asItsGuardReadsIt(c) && c.alive && c.player === pi && c._botRole === 'skygeneral');
+    // its own living heroes (B-17cg)
+    const adm = input.heroes().find((c) => c._botRole === 'admiral');
+    const sky = input.heroes().find((c) => c._botRole === 'skygeneral');
     // (The admiral's hulls and the flying general's flyers, and whether each stands at a port or an eyrie, were
     // counted here for the reserves below and read by nothing once the wage caps replaced them: P1-10b41 dropped
     // the counts, which call nothing that writes.)
@@ -1064,46 +1058,20 @@ export function botEnemyDefence(
   viewerPi: number | null | undefined,
 ) {
   if (!prov) return 0;
-  if (viewerPi != null && !botSees(input, viewerPi, prov.id))
-    return botGuessDefence(input, viewerPi, prov) / BOT_DEF_BONUS;
+  // the realm looking: the one named, else the realm planning (B-17cg: no bots' caller names none)
+  const theViewer = viewerPi ?? input.seat;
+  if (!botSees(input, theViewer, prov.id)) return botGuessDefence(input, theViewer, prov) / BOT_DEF_BONUS;
   let s = 0;
-  const pool =
-    viewerPi != null
-      ? botVisibleCharsIn(input, viewerPi, prov)
-      : (asItsGuardReadsIt(theProvinceAsItStandsForNoViewer(input, prov)?.characters) ?? [])
-          .map((id) => theCharactersOf(input).find((x) => asItsGuardReadsIt(x) && x.id === id))
-          .filter(Boolean);
   // a seen host as the viewer's report shows it (B-17bu)
-  pool.forEach((c) => {
-    if (c && c.alive && c.player === ownerPi)
-      s += botEffForce(
-        input,
-        c,
-        viewerPi != null ? theCompaniesOfAHostAsTheRealmSeesThem(input, viewerPi, c) : undefined,
-        viewerPi,
-      );
+  botVisibleCharsIn(input, theViewer, prov).forEach((c) => {
+    if (c.alive && c.player === ownerPi)
+      s += botEffForce(input, c, theCompaniesOfAHostAsTheRealmSeesThem(input, theViewer, c), theViewer);
   });
-  // its garrison as the viewer's view lists it (B-17cg); with no viewer named, as it stands
-  (viewerPi != null
-    ? botTheGarrisonAsItsViewListsIt(input, prov)
-    : (asItsGuardReadsIt(theProvinceAsItStandsForNoViewer(input, prov)?.garrisonArmies) ?? [])
-  ).forEach((a) => {
+  // its garrison as the viewer's view lists it (B-17cg)
+  botTheGarrisonAsItsViewListsIt(input, prov).forEach((a) => {
     s += unitBaseStrength(a);
   });
   return s;
-}
-/** Whether a province handed in is the saved game's own record (no view's province carries its heroes or garrison). */
-function isTheSavedGamesProvince(
-  p: AProvinceTheBotsNameByItsIdAndPlace,
-): p is AProvinceTheBotsNameByItsIdAndPlace & Province {
-  return 'characters' in p || 'garrisonArmies' in p;
-}
-/** botEnemyDefence's province where no viewer is named (no bots' caller names none): as it stands. */
-function theProvinceAsItStandsForNoViewer(
-  input: TheInputAComputerRealmPlansFrom,
-  prov: AProvinceTheBotsNameByItsIdAndPlace,
-) {
-  return isTheSavedGamesProvince(prov) ? prov : undefined;
 }
 // A province worth defending: the bot's home capital, or Rich land (tax ≥ 7). Marginal frontier
 // provinces are not worth freezing a field army over — they can be lost and retaken.
@@ -1533,13 +1501,11 @@ export function botNavalEnemyCoast(input: TheInputAComputerRealmPlansFrom, prov:
 // how many fleet hulls the bot already leads across its whole roster (so it stops over-building
 // ships).
 export function botFleetHullCount(input: TheInputAComputerRealmPlansFrom) {
-  const pi = input.seat;
   let h = 0;
-  theCharactersOf(input).forEach((c) => {
-    if (asItsGuardReadsIt(c) && c.alive && c.player === pi)
-      (asItsGuardReadsIt(c.armies) ?? []).forEach((a) => {
-        if (asItsGuardReadsIt(a) && BOT_CARRIER_TYPES.has(a.type)) h++;
-      });
+  input.heroes().forEach((c) => {
+    (asItsGuardReadsIt(c.armies) ?? []).forEach((a) => {
+      if (asItsGuardReadsIt(a) && BOT_CARRIER_TYPES.has(a.type)) h++;
+    });
   });
   return h;
 }
