@@ -2,8 +2,6 @@ import { THE_HERO_ORDERS } from '../../content/the-hero-orders-their-keys-the-na
 import { SPELL_DEFS_P } from '../../content/kingdoms-call-data.ts';
 import { SKILL_LABELS } from '../army-tables.ts';
 import { theBaseChanceAPracticeAloneRaisesASkill } from '../rules-on-plain-values/the-chance-a-practice-alone-raises-a-skill-and-the-price-and-wage-a-druid-or-a-host-leader-cuts.ts';
-import { heroHireWage } from '../rules-on-plain-values/alignments-and-a-wandering-heros-hire-wage.ts';
-import { doARealmsDiscoveriesWaiveTheHiringBan } from '../rules/the-registry-of-discovery-effects.ts';
 import {
   BOT_HEX_DIRS,
   BOT_SEA_ALL,
@@ -40,7 +38,6 @@ import type {
   TheInputsOfTheComputerRealmsBySeat,
 } from './the-input-a-computer-realm-plans-from-its-view-its-realm-its-heroes-and-its-door.ts';
 import type { ABotRealmsLedger, AProvinceTheBotsNameByItsIdAndPlace, TheBotLedgersTally } from './intel.ts';
-import { theAlignmentARealmReadsAs } from '../rules-on-plain-values/the-alignment-a-realm-reads-as-its-own-or-the-one-a-realm-of-none-reads-as.ts';
 import { theRisenDeadFollowAHandOverTo } from '../rules-on-plain-values/the-items-a-send-item-hands-over-and-the-companies-a-hand-over-or-a-pick-up-moves.ts';
 import {
   theBotsRecordClosesARealmsTurn,
@@ -594,27 +591,16 @@ export function runBotOrderHygiene(theInputs: TheInputsOfTheComputerRealmsBySeat
       });
       H.sort((a, b) => a[1] - b[1]);
       // the wanderer a hire names, where he stands and his wage, as its report shows him (R-043): among the heroes it
-      // sees, else on a province's Hire list; where no turn kept the world, as he stands
+      // sees, else on a province's Hire list
       const view = input.view();
       const theWandererAsItKnowsHim = (id: number): { id: number; location: number; wage: number | null } | null => {
-        if (view) {
-          const seen = view.heroesItSees.find((z) => z.id === id && z.player === null);
-          if (seen?.location != null) return { id, location: seen.location, wage: seen.hireWage ?? null };
-          for (const q of view.provinces) {
-            const listed = (asItsGuardReadsIt(q.wanderersItCouldHire) ?? []).find((z) => z.id === id);
-            if (listed) return { id, location: q.id, wage: listed.hireWage ?? null };
-          }
-          return null;
+        const seen = view.heroesItSees.find((z) => z.id === id && z.player === null);
+        if (seen?.location != null) return { id, location: seen.location, wage: seen.hireWage ?? null };
+        for (const q of view.provinces) {
+          const listed = (asItsGuardReadsIt(q.wanderersItCouldHire) ?? []).find((z) => z.id === id);
+          if (listed) return { id, location: q.id, wage: listed.hireWage ?? null };
         }
-        const h = theCharactersOf(input).find((z) => z?.id === id);
-        if (h?.player !== null || !h.alive) return null;
-        const wage = heroHireWage(
-          theAlignmentARealmReadsAs(P.alignment),
-          h.alignment,
-          doARealmsDiscoveriesWaiveTheHiringBan(P),
-          h,
-        );
-        return { id: h.id, location: h.location, wage };
+        return null;
       };
       H.forEach(([c, p, x]) => {
         const h = theWandererAsItKnowsHim(parseInt(x.target));

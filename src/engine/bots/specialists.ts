@@ -94,14 +94,12 @@ import {
   botTargetTitles,
 } from './spellcraft.ts';
 import { botPins } from './phase-one.ts';
-import { computeStandings } from '../titles/reckoning.ts';
-import { TITLES_PUBLIC_FROM_TURN } from '../titles/perks.ts';
 import { THE_TITLE_WHOSE_BOARD_TELLS_ITS_HOLDER_EACH_RIVALS_TREASURY } from '../rules/the-imperial-titles/the-boards-of-the-titles-that-read-each-rival-realm-and-the-facts-their-lines-record.ts';
 import { theNameOfTheSpell } from './the-name-of-a-spell-by-its-slug.ts';
 import { isTheRaceOneOfTheWildsSubRaces } from '../rules-on-plain-values/whether-a-race-is-the-wilds-or-one-of-its-sub-races.ts';
 import { asItsGuardReadsIt } from '../rules-on-plain-values/a-guarded-value-read-as-it-is-and-a-skill-held-above-nothing.ts';
 import type { PhaseOrder } from '../../schemas/orders-a-realm-submits.ts';
-import type { Army, Character, Item, Province, ProvinceFeature } from '../../schemas/saved-game-state.ts';
+import type { Army, Character, Province, ProvinceFeature } from '../../schemas/saved-game-state.ts';
 import type { ABotRealmsLedger, AProvinceTheBotsNameByItsId, TheBotsSpecialistRoles } from './intel.ts';
 import { THE_ORDERS_A_HERO_GIVES_IN_A_SEASON } from '../rules-on-plain-values/the-orders-a-hero-gives-in-a-season-and-the-hit-points-he-has-when-his-maximum-is-not-written.ts';
 import type { TheInputAComputerRealmPlansFrom } from './the-input-a-computer-realm-plans-from-its-view-its-realm-its-heroes-and-its-door.ts';
@@ -112,19 +110,13 @@ import { theMapsColumnsAndRows } from './intel.ts';
 /** R-043: the provinces as the realm's view lists them, each with what its report shows of it; where no turn kept the
  *  world, as they stand. */
 function theProvincesItsViewLists(input: TheInputAComputerRealmPlansFrom): readonly (ProvinceAsSeen | Province)[] {
-  return input.view()?.provinces ?? theWorldsProvincesAsTheyStand(input);
+  return input.view().provinces;
 }
 /** The world's provinces as they stand, where the code reads the list unguarded. */
 function theWorldsProvincesAsTheyStand(input: TheInputAComputerRealmPlansFrom) {
   // the saved game, for the reads still to fix: its own (B-17ci)
   const G = input.theSavedGameForTheReadsStillToFix;
   return G.world.provinces;
-}
-/** The realms as they stand, where the code reads the list unguarded. */
-function theWorldsRealmsAsTheyStand(input: TheInputAComputerRealmPlansFrom) {
-  // the saved game, for the reads still to fix: its own (B-17ci)
-  const G = input.theSavedGameForTheReadsStillToFix;
-  return G.players;
 }
 
 // Its types (plan P1-10b46): each parameter typed as wide as the body's guards, so each guard stays.
@@ -155,10 +147,6 @@ function theProvincesOf(input: TheInputAComputerRealmPlansFrom): readonly (Provi
 function theUnitsWithGapsOf(c: Character): readonly (Army | null | undefined)[] {
   return asItsGuardReadsIt(c.armies) ?? [];
 }
-/** A hero's items, where the code tests the list for a gap. */
-function theItemsWithGapsOf(c: Character): readonly (Item | null | undefined)[] {
-  return asItsGuardReadsIt(c.items) ?? [];
-}
 /** A hero's skills by name, where the code reads them as if they may be missing. */
 function theSkillsOf(c: AHeroOfSkills): TheSkillsByName {
   return { ...c?.skills };
@@ -166,12 +154,6 @@ function theSkillsOf(c: AHeroOfSkills): TheSkillsByName {
 /** A province by its index in the world's list, as JavaScript reads `list[k]` (none for an index off the list). */
 function theProvinceAt(input: TheInputAComputerRealmPlansFrom, k: number | null | undefined): Province | undefined {
   return theWorldsProvincesAsTheyStand(input)[k ?? -1];
-}
-/** R-043: whether wanderer `h` is marked just defeated (no Hire list offers him), as its report shows him: the report
- *  is built on the world as the last turn ended, and the end of every turn clears the mark, so it shows none; where no
- *  turn kept the world, as he stands. */
-function whetherItsReportMarksTheWandererJustDefeated(input: TheInputAComputerRealmPlansFrom, h: Character): boolean {
-  return !input.view() && !!h._justDefeated;
 }
 /** A move along a path botPathDirs found, whose steps may hold a gap: a gap reads no way, as `BOT_HEX_DIRS[undefined]`
  *  did (`-1` names none either). */
@@ -228,10 +210,6 @@ export function botZoneOf(input: TheInputAComputerRealmPlansFrom, X: Province) {
     zones.set(X.id, ids);
   }
   return ids.map((id) => provinces[id]).filter((q): q is Province => !!q);
-}
-/** A province's features, where the code tests the list for a gap. */
-function theFeaturesWithGapsOf(X: Province): readonly (ProvinceFeature | null | undefined)[] {
-  return asItsGuardReadsIt(X.features) ?? [];
 }
 /** Whether only a fighter may be a slayer (BOT_SLAYER_FIGHTERS_ONLY, off), read as a flag. */
 function theSlayersMustFight(): boolean {
@@ -676,10 +654,9 @@ export function botRoamOrders(
   if (!P) return null;
   const theWork = THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.specialistsWork;
   // B-17ca (R-043): the features the realm knows of there, as its view lists them (found, or seen by exploring), not
-  // every feature the province holds. Where no turn kept the world, as before.
+  // every feature the province holds
   const view = input.view();
-  const theFeaturesItKnowsOf = (X: Province) =>
-    view ? (view.provinces[X.id]?.features ?? []).length : theFeaturesWithGapsOf(X).length;
+  const theFeaturesItKnowsOf = (X: Province) => (view.provinces[X.id]?.features ?? []).length;
   let best: { readonly X: Province; readonly d: number; readonly sc: number } | null = null;
   for (const X of theProvincesOf(input)) {
     if (!X || X.terrain === 'sea' || X.id === P.id || !botKnows(input, X.id)) continue;
@@ -881,11 +858,8 @@ export function botStealTarget(input: TheInputAComputerRealmPlansFrom, c: Charac
     botRelationRaw(input, pi, j) !== THE_STATES_TWO_REALMS_STAND_IN.allied &&
     (botRelationRaw(input, pi, j) === THE_STATES_TWO_REALMS_STAND_IN.atWar ||
       botAlignFriendlyAsItsCardShows(input, j) === false);
-  // B-17ca (R-043): a rival's things only as its spies' record of him names them, as the report does; where no turn kept
-  // the world, as before
-  const view = input.view();
-  const theThingsItKnowsHeCarries = (e: Character) =>
-    (view ? theItemsTheBotsKnowARivalsHeroCarries(input, pi, e) : theItemsWithGapsOf(e)).length;
+  // B-17ca (R-043): a rival's things only as its spies' record of him names them, as the report does
+  const theThingsItKnowsHeCarries = (e: Character) => theItemsTheBotsKnowARivalsHeroCarries(input, pi, e).length;
   for (const e of theCharactersOf(input)) {
     if (!(e && e.alive && e.player != null && hostile(e.player) && botSeesChar(input, pi, e))) continue;
     const d = e.location === from.id ? 0 : botPathLenAny(input, from, e.location, maxD);
@@ -924,22 +898,15 @@ function aRivalsTreasuryAsTheVaultkeepersHolderIsToldIt(
 ): number {
   const pi = input.seat;
   if (theHolder !== pi || !(input.realm()?._encountered ?? []).includes(rival)) return 0;
-  const view = input.view();
-  if (view) return view.titles.theRivalsTreasuriesTheVaultkeepersBoardTellsIt.find((t) => t.seat === rival)?.gold ?? 0;
-  return Number(theWorldsRealmsAsTheyStand(input)[rival]?.gold) || 0;
+  return input.view().titles.theRivalsTreasuriesTheVaultkeepersBoardTellsIt.find((t) => t.seat === rival)?.gold ?? 0;
 }
 /** The seat of the Vaultkeeper's holder, while the titles are public (as the board reads it); else none. */
 function theVaultkeepersHolderWhileTheTitlesArePublic(input: TheInputAComputerRealmPlansFrom): number | null {
   // as the realm's Titles card shows it, from the world as the last turn ended (R-043)
   const view = input.view();
-  if (view)
-    return view.titles.public
-      ? (view.titles.holders?.[THE_TITLE_WHOSE_BOARD_TELLS_ITS_HOLDER_EACH_RIVALS_TREASURY]?.playerIndex ?? null)
-      : null;
-  // the saved game, for the reads still to fix: a world no turn kept (B-17ck)
-  const G = input.theSavedGameForTheReadsStillToFix;
-  if (!((input.turn || 1) >= TITLES_PUBLIC_FROM_TURN || !!G.gameOver)) return null;
-  return computeStandings(G).titles[THE_TITLE_WHOSE_BOARD_TELLS_ITS_HOLDER_EACH_RIVALS_TREASURY]?.playerIndex ?? null;
+  return view.titles.public
+    ? (view.titles.holders?.[THE_TITLE_WHOSE_BOARD_TELLS_ITS_HOLDER_EACH_RIVALS_TREASURY]?.playerIndex ?? null)
+    : null;
 }
 export function botThiefOrders(
   input: TheInputAComputerRealmPlansFrom,
@@ -1293,7 +1260,8 @@ export function botMageOrders(
           h.alive &&
           h.player === null &&
           !h._isNeutralGuard &&
-          !whetherItsReportMarksTheWandererJustDefeated(input, h) &&
+          // no "just defeated" mark: its report, built on the world as the last turn ended, shows none, as the end of
+          // every turn clears it (R-043)
           !h.isKing &&
           botSeesChar(input, pi, h) &&
           !whetherAHeroItSeesLeadsCompanies(input, h) // his companies as its report's band shows them (R-043)

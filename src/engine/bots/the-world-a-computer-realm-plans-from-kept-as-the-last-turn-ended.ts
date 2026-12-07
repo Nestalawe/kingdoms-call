@@ -7,14 +7,20 @@
 // The copy is held in memory beside the turn's state and never saved. The view is read without the turn's lines: a
 // province or a battle the realm knew of only from a line of its last report counts as unseen (R-043 says so; B-17cc
 // keeps it: a battle is news to a realm only if it fought in it, botHeardBattle).
-// A world no turn kept aside this turn (a test that calls the bots on a world it staged, often lacking the lists a view
-// reads) has no such view: the bots read it as it stands, as they did before.
+// A world no turn kept aside this turn (a test that calls the bots on a world it staged) has no such view: the realm's
+// input makes one on the spot, from a copy of the world as it stands when first asked (a maintainer's answer of 7
+// December), so the bots read only what the realm sees there too.
 // The turn hands in playerView with the copy: this file can't import it, as the view's file imports the bots' intel
 // (through the titles), which reads this file.
 import type { PlayerView } from '../sight/what-each-realm-may-see-of-the-world.ts';
 import { anInvisibilityCastInTheTurnJustPlayedCarriedIntoTheReportsTurn } from '../rules-on-plain-values/whether-a-heros-invisibility-hides-him-now.ts';
 import { aCopyMadeThroughJson } from '../rules-on-plain-values/a-copy-made-through-json-and-typed-as-its-original.ts';
-import { relKeyOf } from '../rules-on-plain-values/how-two-realms-stand-the-key-of-the-pair-and-the-state-its-entry-holds.ts';
+import { asItsGuardReadsIt } from '../rules-on-plain-values/a-guarded-value-read-as-it-is-and-a-skill-held-above-nothing.ts';
+import {
+  relKeyOf,
+  theStateThePairsEntryHolds,
+} from '../rules-on-plain-values/how-two-realms-stand-the-key-of-the-pair-and-the-state-its-entry-holds.ts';
+import { THE_STATES_TWO_REALMS_STAND_IN } from '../../content/the-relations-between-two-realms-the-three-states-a-pair-stands-in-and-the-treat-declaration.ts';
 import type { GameState } from '../../schemas/saved-game-state.ts';
 
 /** The copy kept for one turn's state, and each realm's view of it once read, with the realms its own wars of the turn
@@ -40,10 +46,7 @@ export function keepTheWorldTheComputerRealmsPlanFrom(
 ): void {
   if (theWorldKeptAsTheLastTurnEnded.get(G)?.turn === G.turn)
     throw new Error(`a copy of turn ${String(G.turn)}'s world is already kept`);
-  const world = aCopyMadeThroughJson(theWorld);
-  world.characters.forEach((c) => {
-    if (c.alive) anInvisibilityCastInTheTurnJustPlayedCarriedIntoTheReportsTurn(c, world.turn);
-  });
+  const world = theCopyOfAWorldTheComputerRealmsPlanFrom(theWorld);
   theWorldKeptAsTheLastTurnEnded.set(G, {
     turn: G.turn,
     world,
@@ -51,6 +54,68 @@ export function keepTheWorldTheComputerRealmsPlanFrom(
     views: new Map(),
     theOwnWarsOfTheTurn: null,
   });
+}
+
+/** A copy of `theWorld` as the computer realms plan from it: on the copy only, an Invisibility cast in the turn just
+ *  played is carried into this turn, as the report step carries it on the world its reports read. */
+function theCopyOfAWorldTheComputerRealmsPlanFrom(theWorld: GameState): GameState {
+  const world = aCopyMadeThroughJson(theWorld);
+  world.characters.forEach((c) => {
+    if (c.alive) anInvisibilityCastInTheTurnJustPlayedCarriedIntoTheReportsTurn(c, world.turn);
+  });
+  return world;
+}
+
+/** A realm's record as the view of a staged world reads it: any object (a realm of nothing, which the view reads only
+ *  for its lists, filled here). */
+function aRealmsRecordForTheViewOfAStagedWorld(record: unknown): record is GameState['players'][number] {
+  return typeof record === 'object' && record !== null;
+}
+
+/** Realm `pi`'s view of `G` made on the spot, for a world no turn kept (a test that stages one): worked out with
+ *  playerView (`theViewOfARealm`) from a copy of `G` as it stands now, as the turn works one out from the copy it
+ *  keeps (a maintainer's answer of 7 December). A list a saved game always holds and a staged world leaves out is
+ *  filled on the copy as a save holds it: the map's provinces, the realms and the heroes as none; a realm's land as
+ *  the provinces it owns (a save keeps the two in step); the realms it has met as those it stands with in a pair not
+ *  Neutral (a realm declares a Treat or war only on a realm it has met, realmHasMet); the realm itself, where none
+ *  stands in its seat, as a realm of nothing. */
+export function theViewOfAWorldNoTurnKeptMadeOnTheSpot(
+  G: GameState,
+  pi: number,
+  theViewOfARealm: (world: GameState, realm: number) => PlayerView,
+): PlayerView {
+  const staged = aCopyMadeThroughJson(G);
+  const theMap = asItsGuardReadsIt(staged.world);
+  staged.world = {
+    ...theMap,
+    cols: theMap?.cols ?? 0,
+    rows: theMap?.rows ?? 0,
+    seaPct: theMap?.seaPct ?? 0,
+    provinces: asItsGuardReadsIt(theMap?.provinces) ?? [],
+  };
+  staged.characters = (asItsGuardReadsIt(staged.characters) ?? []).filter((c) => asItsGuardReadsIt(c));
+  const theRealms = [...(asItsGuardReadsIt(staged.players) ?? [])];
+  // the realm itself, where the staged world lists none in its seat: a realm of nothing, every list empty
+  const aRealmOfNothing: unknown = { provinces: [], _encountered: [] };
+  if (!theRealms[pi] && aRealmsRecordForTheViewOfAStagedWorld(aRealmOfNothing)) theRealms[pi] = aRealmOfNothing;
+  const itsLand = (seat: number) => staged.world.provinces.filter((q) => q.owner === seat).map((q) => q.id);
+  const theRealmsItHasMet = (seat: number) =>
+    theRealms.flatMap((_, j) =>
+      j !== seat &&
+      theStateThePairsEntryHolds(asItsGuardReadsIt(staged.relations), seat, j) !== THE_STATES_TWO_REALMS_STAND_IN.neutral
+        ? [j]
+        : [],
+    );
+  staged.players = theRealms.map((p, seat) =>
+    asItsGuardReadsIt(p)
+      ? {
+          ...p,
+          provinces: asItsGuardReadsIt(p.provinces) ?? itsLand(seat),
+          _encountered: asItsGuardReadsIt(p._encountered) ?? theRealmsItHasMet(seat),
+        }
+      : p,
+  );
+  return theViewOfARealm(theCopyOfAWorldTheComputerRealmsPlanFrom(staged), pi);
 }
 
 /** Lays each realm's own wars of this turn over the relations of the world its view is worked out from (B-17cd, a

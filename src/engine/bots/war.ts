@@ -43,7 +43,7 @@ import {
   theBattlesTheRealmFought,
 } from '../world/the-news-the-world-keeps-of-each-battle-between-two-realms.ts';
 import type { ABattlesNews } from '../world/the-news-the-world-keeps-of-each-battle-between-two-realms.ts';
-import type { Army, BotIntelHero, Character, GameState, Province } from '../../schemas/saved-game-state.ts';
+import type { Army, BotIntelHero, Character, Province } from '../../schemas/saved-game-state.ts';
 import type { TheInputAComputerRealmPlansFrom } from './the-input-a-computer-realm-plans-from-its-view-its-realm-its-heroes-and-its-door.ts';
 import { botRelationRaw, whetherTheProvinceIsItsOwnAsItsViewShows } from './intel.ts';
 
@@ -54,20 +54,9 @@ function theCharactersOf(input: TheInputAComputerRealmPlansFrom): readonly (Char
   const G = input.theSavedGameForTheReadsStillToFix;
   return asItsGuardReadsIt(G.characters) ?? [];
 }
-/** Realm `pi`'s own heroes alive, from its view where the turn kept the world aside (B-17bl), in the world's order. */
+/** Realm `pi`'s own heroes alive, from its view (B-17bl), in the world's order. */
 function itsOwnHeroesAlive(input: TheInputAComputerRealmPlansFrom): readonly Character[] {
-  const pi = input.seat;
-  const view = input.view();
-  if (view) return view.ownHeroes.filter((c) => c.alive);
-  return input.heroes().filter((c): c is Character => c.alive && c.player === pi);
-}
-/** The realms, where the code tests the list for a gap. */
-function theRealmsOf(
-  input: TheInputAComputerRealmPlansFrom,
-): readonly (GameState['players'][number] | null | undefined)[] {
-  // the saved game, for the reads still to fix: its own (B-17ch)
-  const G = input.theSavedGameForTheReadsStillToFix;
-  return asItsGuardReadsIt(G.players) ?? [];
+  return input.view().ownHeroes.filter((c) => c.alive);
 }
 /** A hero a realm's intel has sighted, where the code tests his place for none. */
 type ASighting = Omit<BotIntelHero, 'provId'> & { readonly provId?: number | null | undefined };
@@ -377,18 +366,14 @@ export function botWarAssess(
   // a third realm's concession as its Diplomacy card shows it (B-17bv, R-043): one ordered this turn is in force on the
   // world before the bots' diplomacy, on its card only once the turn ends
   const view = input.view();
-  // the realms as its Diplomacy cards list them (B-17cg); where no turn kept the world, as they stand
-  const theRealmsAsTheyStand = view ? [] : theRealmsOf(input);
-  const howManyRealms = view ? view.realms.length : theRealmsAsTheyStand.length;
-  for (let k = 0; k < howManyRealms; k++) {
-    const q = view ? view.realms[k] : theRealmsAsTheyStand[k];
+  // the realms as its Diplomacy cards list them (B-17cg)
+  for (const k of view.realms.keys()) {
     // and its fall as its card shows it (R-043): a realm beaten this turn falls on its card once the turn ends
     if (
-      !q ||
       k === pi ||
       k === j ||
-      (view ? view.realms[k]?.conceded : theRealmsAsTheyStand[k]?.conceded) ||
-      (view ? view.realms[k]?.eliminated : theRealmsAsTheyStand[k]?._eliminated)
+      view.realms[k]?.conceded ||
+      view.realms[k]?.eliminated
     )
       continue;
     // R-043 (B-17k2): only the bot's own relations count; the rival's alliances and wars with other realms are not

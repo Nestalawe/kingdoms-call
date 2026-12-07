@@ -15,8 +15,6 @@ import { THE_ALIGNMENT_ORDERS } from '../../content/alignment-abilities-their-ke
 import { aRealmOfThisCreedMayGiveTheAlignmentOrder } from '../rules-on-plain-values/the-alignment-orders-the-names-the-form-writes-and-who-may-give-each.ts';
 import { SKILL_LABELS } from '../army-tables.ts';
 import { unitBaseStrength } from '../rules-on-plain-values/unit-types-and-base-strength.ts';
-import { heroHireWage } from '../rules-on-plain-values/alignments-and-a-wandering-heros-hire-wage.ts';
-import { doARealmsDiscoveriesWaiveTheHiringBan } from '../rules/the-registry-of-discovery-effects.ts';
 import { wildHuntPrice } from '../items/tiers-and-hoards.ts';
 import { whyAKingMayNotConsecrateAProvince } from '../rules-on-plain-values/the-company-a-call-to-arms-musters-a-blood-offerings-companies-and-a-consecrations-checks.ts';
 import { theConsecrationsAKingMayHold } from '../heroes/fame-and-consecration.ts';
@@ -340,15 +338,9 @@ export function botProvUndefended(input: TheInputAComputerRealmPlansFrom, prov: 
   }
   // a province in sight: its garrison, and whether a hero there leads companies, are in the realm's report, so the view
   // would agree: not moved. B-17bx: its guard as the report counts him, given only where the realm holds the province or
-  // has visited it; where no turn kept the world, its defenders as they stand
+  // has visited it
   if ((asItsGuardReadsIt(prov.garrisonArmies) ?? []).length > 0) return false;
-  if (input.view()) {
-    if (botTheGuardsTheReportCounts(input, pi, prov) > 0) return false;
-  } else if (
-    (asItsGuardReadsIt(prov.neutralDefenders) ?? []).length > 0 ||
-    (asItsGuardReadsIt(prov.npcArmies) ?? 0) > 0
-  )
-    return false;
+  if (botTheGuardsTheReportCounts(input, pi, prov) > 0) return false;
   return !botVisibleCharsIn(input, pi, prov).some(
     (e) => e.player !== pi && theUnitsWithGapsOf(e).length > 0 && !e._justDefeated,
   );
@@ -505,33 +497,17 @@ function theWanderersTheBrokerMayChooseFrom(
   const pl = input.realm();
   if (!pl) return [];
   const view = input.view();
-  if (view) {
-    const I = botIntel(input, pi);
-    return view.provinces.flatMap((X) =>
-      X.id === c.location || !(I.visited.has(X.id) || whetherTheProvinceIsItsOwnAsItsViewShows(input, X))
-        ? []
-        : X.wanderersItCouldHire.flatMap((offer) => {
-            const h = theCharactersOf(input).find((x) => x?.id === offer.id);
-            // his best skill as the list tells it, a fame band, read as the band's middle (B-17bx)
-            const shown = offer.topSkill ? theLevelTheBotsReadAHerosFameAs(offer.topSkill.level) : 0;
-            return h ? [{ h, w: offer.hireWage, shown }] : [];
-          }),
-    );
-  }
-  return theCharactersOf(input).flatMap((h) => {
-    if (!(h?.alive && h.player === null && !h._isNeutralGuard && !h._justDefeated)) return [];
-    if (h.location === c.location) return []; // a plain Hire does that
-    const X = theWorldsProvincesAsTheyStand(input)[h.location];
-    if (!X || !(X.owner === pi || (asItsGuardReadsIt(X.visitedBy) ?? []).includes(pi))) return []; // the engine's own Broker visibility
-    const itsSkills: Character['skills'] = asItsGuardReadsIt(h.skills) ?? {};
-    return [
-      {
-        h,
-        w: heroHireWage(pl.alignment, h.alignment, doARealmsDiscoveriesWaiveTheHiringBan(pl), h),
-        shown: Object.values(itsSkills).reduce((a: number, b) => a + (Number(b) || 0), 0),
-      },
-    ];
-  });
+  const I = botIntel(input, pi);
+  return view.provinces.flatMap((X) =>
+    X.id === c.location || !(I.visited.has(X.id) || whetherTheProvinceIsItsOwnAsItsViewShows(input, X))
+      ? []
+      : X.wanderersItCouldHire.flatMap((offer) => {
+          const h = theCharactersOf(input).find((x) => x?.id === offer.id);
+          // his best skill as the list tells it, a fame band, read as the band's middle (B-17bx)
+          const shown = offer.topSkill ? theLevelTheBotsReadAHerosFameAs(offer.topSkill.level) : 0;
+          return h ? [{ h, w: offer.hireWage, shown }] : [];
+        }),
+  );
 }
 export function botSignaturePre(
   input: TheInputAComputerRealmPlansFrom,
