@@ -274,16 +274,17 @@ export function runBotEconomy(theInputs: TheInputsOfTheComputerRealmsBySeat) {
       if (c._botRole !== undefined && BOT_SPECIALIST_ROLES.has(c._botRole)) return; // scholars, scouts, spies, thieves and slayers stay unarmed
       const o = input.door.theOrdersOf(c.id);
       if (!Array.isArray(o)) return;
-      let cur = theWorldsProvincesAsTheyStand(input)[c.location];
+      // its places on the map as its view lists them (B-17cj)
+      let cur = botTheProvinceOnTheMap(input, c.location);
       if (!cur) return;
       for (let p = 0; p < THE_ORDERS_A_HERO_GIVES_IN_A_SEASON; p++) {
         const x = o[p];
         if (x?.action === THE_HERO_ORDERS.move.key) {
-          let N: Province | null | undefined;
+          let N: AProvinceTheBotsNameByItsIdAndPlace | null | undefined;
           if (theTargetAsWords(x).startsWith('dir:')) {
             const d = BOT_HEX_DIRS.indexOf(theTargetAsWords(x).slice(4));
-            N = botNeighbourProv(input, cur, d);
-          } else N = theWorldsProvincesAsTheyStand(input)[+x.target];
+            N = botTheNeighbourOnTheMap(input, cur, d);
+          } else N = botTheProvinceOnTheMap(input, +x.target);
           if (!N) return;
           cur = N;
           continue;
