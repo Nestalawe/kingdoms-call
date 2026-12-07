@@ -522,6 +522,15 @@ export function botTheProvinceOnTheMap(
   if (view) return view.provinces[provId];
   return theWorldsProvincesAsTheyStand(input)[provId];
 }
+/** B-17cg (R-043): every province on the map, as the realm's view lists them (named by id and place; the map's shape is
+ *  public). Where no turn kept the world, as they stand. */
+export function botTheProvincesOnTheMap(
+  input: TheInputAComputerRealmPlansFrom,
+): readonly AProvinceTheBotsNameByItsIdAndPlace[] {
+  const view = input.view();
+  if (view) return view.provinces;
+  return theProvincesOf(input).filter((p) => asItsGuardReadsIt(p) != null);
+}
 export function botForceStrength(armies: TheUnitsAsTheEstimatesWeighThem) {
   return (armies ?? []).reduce((s, a) => s + theBaseStrengthTheBotsWeighACompanyAt(theUnitCounted(a)), 0);
 }
@@ -1752,44 +1761,66 @@ function theCompaniesARealmsSpiesSawOfAHero(
     return null;
   return r.armies.map((a) => ({ type: a.type, quality: a.quality }));
 }
+/** B-17cg (R-043): a province's own defenders (no chieftain leads them) as realm `pi`'s view lists their companies (its
+ *  own land, or one it spied); none where its view lists none. */
+function theTheProvincesOwnDefendersAsItsViewListsThem(
+  input: TheInputAComputerRealmPlansFrom,
+  pi: number,
+  provId: number,
+): AUnitAnEstimateWeighs[] {
+  const guard = theProvinceInTheRealmsView(input, pi, provId)?.neutralGuard;
+  return guard && !guard.leader ? (guard.armies ?? []).flatMap(aCompanyAsTheEstimatesWeighIt) : [];
+}
 // What an assault on province N is really up against: the standing defenders on N's own terrain
 // (guard hero's Tactical included), times the engine's ×1.25 fortification bonus: the battle's defender's edge (its row).
 export const BOT_DEF_BONUS = KC_THE_DEFENDERS_EDGE_AND_A_REALMS_HOME_GROUND_IN_A_BATTLE.theDefendersEdge;
 // only counted from GROUND THE REALM CAN SEE INTO. On a province it has merely scouted from across
 // the border — or only remembers — it gets botGuessDefence's wealth-band estimate instead of the
 // true order of battle, which is all a human has to go on there.
-export function botTargetDefence(input: TheInputAComputerRealmPlansFrom, N: Province | null | undefined) {
+export function botTargetDefence(
+  input: TheInputAComputerRealmPlansFrom,
+  N: AProvinceTheBotsNameByItsIdAndPlace | null | undefined,
+) {
   const pi = input.seat;
   if (!N) return 0;
   if (!botSees(input, pi, N.id)) return botGuessDefence(input, pi, N);
   const seen = botVisibleCharsIn(input, pi, N);
   const guard = seen.find((x) => x.player === null && (asItsGuardReadsIt(x.armies) ?? []).length);
   // its holder as its map shows it, and its garrison as its view lists the companies, as the last turn ended (R-043);
-  // as they stand where no turn kept the world
+  // as they stand where no turn kept the world. Its land as its view gives it (B-17cg).
   const view = input.view();
-  const holder = view ? (botBelievedOwner(input, N) ?? null) : N.owner;
-  const garrison = view
-    ? (theProvinceInTheRealmsView(input, pi, N.id)?.garrison ?? []).flatMap(aCompanyAsTheEstimatesWeighIt)
-    : (asItsGuardReadsIt(N.garrisonArmies) ?? []);
+  const asItStands = view ? undefined : theProvinceAsItStandsWhereNoTurnKeptTheWorld(input, N.id);
+  const holder = view ? (botBelievedOwner(input, N) ?? null) : asItStands?.owner;
+  const theLand = theProvinceAsTheRealmSeesItNow(input, pi, N).terrain ?? '';
+  const garrison = botTheGarrisonAsItsViewListsIt(input, N);
+  // B-17cg (R-043): neutral land whose own defenders its view doesn't list (seen, not spied): guessed, as unseen land is
+  const theDefendersListed = view ? theTheProvincesOwnDefendersAsItsViewListsThem(input, pi, N.id) : [];
+  if (view && holder == null && !guard && !theDefendersListed.length) return botGuessDefence(input, pi, N);
   let s = 0;
   if (holder == null) {
     s = guard
-      ? botBattleForce(input, guard, theCompaniesOfAHostAsTheRealmSeesThem(input, pi, guard), N.terrain, {
+      ? botBattleForce(input, guard, theCompaniesOfAHostAsTheRealmSeesThem(input, pi, guard), theLand, {
           defending: true,
           viewerPi: pi,
         })
-      : botBattleForce(input, null, asItsGuardReadsIt(N.neutralDefenders) ?? [], N.terrain, { defending: true });
+      : botBattleForce(
+          input,
+          null,
+          view ? theDefendersListed : (asItsGuardReadsIt(asItStands?.neutralDefenders) ?? []),
+          theLand,
+          { defending: true },
+        );
   } else {
     seen.forEach((x) => {
       if (x.player === holder)
-        s += botBattleForce(input, x, theCompaniesOfAHostAsTheRealmSeesThem(input, pi, x), N.terrain, {
+        s += botBattleForce(input, x, theCompaniesOfAHostAsTheRealmSeesThem(input, pi, x), theLand, {
           defending: true,
           viewerPi: pi,
           theOwnerOfTheProvinceItDefends: holder,
         });
     });
     // the holder's race as the report shows it: none (B-17ce), so its companies' race weighs nothing either
-    s += botBattleForce(input, null, garrison, N.terrain, {
+    s += botBattleForce(input, null, garrison, theLand, {
       defending: true,
       ownerPi: holder,
       theOwnerOfTheProvinceItDefends: holder,
