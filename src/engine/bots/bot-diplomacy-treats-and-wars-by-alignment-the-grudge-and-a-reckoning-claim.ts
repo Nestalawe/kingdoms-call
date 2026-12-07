@@ -2,21 +2,23 @@ import { THE_TREAT_DECLARATION } from '../../content/the-relations-between-two-r
 import { THE_DIPLOMACY_LADDER } from '../../content/the-diplomacy-ladder-a-mutual-treats-step-a-wars-step-the-overtures-kind-and-the-small-games-alliance-limit.ts';
 import { safeStartLocked } from '../army-tables.ts';
 import { eachComputerRealmPlansFromItsInputInItsSeat } from './the-weights-each-bot-realms-seat-plays-read-live-the-newest-when-no-seat-is-set.ts';
-import { theInputsOfTheComputerRealms } from './the-input-a-computer-realm-plans-from-its-view-its-realm-its-heroes-and-its-door.ts';
+import {
+  theInputsOfTheComputerRealms,
+  type TheInputAComputerRealmPlansFrom,
+} from './the-input-a-computer-realm-plans-from-its-view-its-realm-its-heroes-and-its-door.ts';
 import { botAlignFriendly, theBotsKeepTheRelationsAsTheTurnBegan, theRealmHasWordThatTheHeroFell } from './intel.ts';
 import { BOT_WAR, botOwnPower, botRivalPower, botWarAssess } from './war.ts';
 import { areAllied, areEnemies, realmHasMet } from '../realms/relations-and-captures.ts';
 import { asItsGuardReadsIt } from '../rules-on-plain-values/a-guarded-value-read-as-it-is-and-a-skill-held-above-nothing.ts';
 import { theBotsKeepWhatTheLoremastersBoardListedAtTheTurnsEnd } from './bot-realms-plan-the-turn-concessions-movement-muster-economy-actions-hygiene-the-reckoning-and-the-duel-forecast.ts';
 import type { TurnContext } from '../turn/context.ts';
-import type { Character, GameState } from '../../schemas/saved-game-state.ts';
+import type { Character } from '../../schemas/saved-game-state.ts';
 
 // Its types (plan P1-10b44): the context as the function reads it, each list as wide as the body's guards.
+/** A realm's record, as a computer realm's input hands its own (B-17ck). */
+type ARealmsRecord = NonNullable<ReturnType<TheInputAComputerRealmPlansFrom['realm']>>;
 /** A bot realm's own record, which the grudge's truce is written on: for none, the TypeError its read would throw. */
-function theBotsOwnRecord(
-  players: readonly (GameState['players'][number] | null | undefined)[],
-  idx: number,
-): GameState['players'][number] {
+function theBotsOwnRecord(players: readonly (ARealmsRecord | null | undefined)[], idx: number): ARealmsRecord {
   const bp = players[idx];
   if (!bp) throw new TypeError("Cannot read properties of undefined (reading '_botGrudgeTruce')");
   return bp;
@@ -42,7 +44,7 @@ export function botDiplomacyTreatsAndWarsByAlignmentTheGrudgeAndAReckoningClaim(
   // entry point does (B-17cj), and hands each realm's to the helpers that take it
   const { G, diploDeclarations, _botPlayerIdx, _botEncounteredAtStart } = turnContext;
   // the realms and the characters, where the code tests each list for a gap
-  const players: readonly (GameState['players'][number] | null | undefined)[] = asItsGuardReadsIt(G.players) ?? [];
+  const players: readonly (ARealmsRecord | null | undefined)[] = asItsGuardReadsIt(G.players) ?? [];
   const characters: readonly (Character | null | undefined)[] = asItsGuardReadsIt(G.characters) ?? [];
   // a realm's declarations this turn, written back where the code made them none
   const theDeclarationsOf = (from: number) => {
@@ -212,7 +214,7 @@ export function theBotsRememberEachHumanRealmsWarOnThemOnceTheyHaveDeclared(
 ) {
   // the turn calls it with its context, not through the plan: B-17cj's helpers' part gives it the inputs
   const { G, diploDeclarations, _botPlayerIdx } = turnContext;
-  const players: readonly (GameState['players'][number] | null | undefined)[] = asItsGuardReadsIt(G.players) ?? [];
+  const players: readonly (ARealmsRecord | null | undefined)[] = asItsGuardReadsIt(G.players) ?? [];
   if (safeStartLocked(G, G.turn)) return; // SAFE START: no war is declared before Turn SAFE_START_TURN
   Object.keys(diploDeclarations).forEach((k) => {
     const from = Number(k);
