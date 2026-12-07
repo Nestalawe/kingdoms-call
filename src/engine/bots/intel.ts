@@ -114,8 +114,19 @@ export interface AProvinceTheBotsNameByItsIdAndPlace extends AProvinceTheBotsNam
   readonly row: number;
   readonly col: number;
 }
-/** Province `provId` as it stands, for the helpers' reads where no turn kept the world (a test's staged world). */
-function theProvinceAsItStandsWhereNoTurnKeptTheWorld(input: TheInputAComputerRealmPlansFrom, provId: number) {
+/** Whether a province handed to a helper is the saved game's own record (a test's staged world hands some the world
+ *  doesn't list): no view's province, and it carries a holder or a land of its own. */
+function isTheSavedGamesProvince(p: AProvinceTheBotsNameByItsId): p is AProvinceTheBotsNameByItsId & Province {
+  return !('seen' in p) && ('owner' in p || 'terrain' in p);
+}
+/** Province `prov` as it stands, for the helpers' reads where no turn kept the world (a test's staged world): the one
+ *  handed in where it is the saved game's own, else the world's of its id. */
+function theProvinceAsItStandsWhereNoTurnKeptTheWorld(
+  input: TheInputAComputerRealmPlansFrom,
+  prov: AProvinceTheBotsNameByItsId | number,
+): Province | undefined {
+  if (typeof prov !== 'number' && isTheSavedGamesProvince(prov)) return prov;
+  const provId = typeof prov === 'number' ? prov : prov.id;
   return theProvincesOf(input).find((p) => asItsGuardReadsIt(p)?.id === provId);
 }
 
@@ -885,7 +896,7 @@ export function theProvinceAsTheRealmSeesItNow(
 ) {
   const seen = theProvinceInTheRealmsView(input, pi, prov.id);
   if (!seen) {
-    const asItStands = theProvinceAsItStandsWhereNoTurnKeptTheWorld(input, prov.id);
+    const asItStands = theProvinceAsItStandsWhereNoTurnKeptTheWorld(input, prov);
     return {
       terrain: asItStands?.terrain ?? null,
       owner: asItStands?.owner,
@@ -894,7 +905,7 @@ export function theProvinceAsTheRealmSeesItNow(
     };
   }
   const lastSeen = seen.remembered;
-  const asItStands = theProvinceAsItStandsWhereNoTurnKeptTheWorld(input, prov.id);
+  const asItStands = theProvinceAsItStandsWhereNoTurnKeptTheWorld(input, prov);
   return {
     terrain: seen.terrain ?? asItStands?.terrain ?? null,
     owner: seen.owner !== undefined ? seen.owner : lastSeen?.owner,
@@ -1011,7 +1022,7 @@ export function botTheWealthItKnowsOf(
   prov: AProvinceTheBotsNameByItsIdAndPlace,
 ): number {
   const pi = input.seat;
-  if (!input.view()) return theProvinceAsItStandsWhereNoTurnKeptTheWorld(input, prov.id)?.tax ?? 0;
+  if (!input.view()) return theProvinceAsItStandsWhereNoTurnKeptTheWorld(input, prov)?.tax ?? 0;
   return Number(botBelief(input, pi, prov)?.tax) || 0;
 }
 /** B-17cb (R-043): who holds province `prov` as realm `pi`'s map shows it: as its view gives it, else as its
@@ -1021,7 +1032,7 @@ export function botTheHolderAsItsMapShows(
   prov: AProvinceTheBotsNameByItsId,
 ): number | null | undefined {
   const pi = input.seat;
-  if (!input.view()) return theProvinceAsItStandsWhereNoTurnKeptTheWorld(input, prov.id)?.owner;
+  if (!input.view()) return theProvinceAsItStandsWhereNoTurnKeptTheWorld(input, prov)?.owner;
   return botMapAsKnown(input, pi)[prov.id]?.owner;
 }
 /** B-17cb (R-043): how many companies stand garrisoned in province `prov` as realm `pi`'s view lists them, as its order
@@ -1033,7 +1044,7 @@ export function botTheCompaniesGarrisonedAsItsViewListsThem(
 ): number {
   const pi = input.seat;
   if (!input.view())
-    return (asItsGuardReadsIt(theProvinceAsItStandsWhereNoTurnKeptTheWorld(input, prov.id)?.garrisonArmies) ?? [])
+    return (asItsGuardReadsIt(theProvinceAsItStandsWhereNoTurnKeptTheWorld(input, prov)?.garrisonArmies) ?? [])
       .length;
   return theProvinceInTheRealmsView(input, pi, prov.id)?.garrison?.length ?? 0;
 }
@@ -1061,7 +1072,7 @@ export function botTheRaceOfAProvinceAsItsMapShows(
   prov: AProvinceTheBotsNameByItsId,
 ): string | null | undefined {
   const view = input.view();
-  if (!view) return theProvinceAsItStandsWhereNoTurnKeptTheWorld(input, prov.id)?.race;
+  if (!view) return theProvinceAsItStandsWhereNoTurnKeptTheWorld(input, prov)?.race;
   const seen = view.provinces[prov.id];
   if (seen?.id !== prov.id) return null;
   return seen.race ?? seen.remembered?.race ?? null;
@@ -1076,7 +1087,7 @@ export function botTheSeaShowsBeastsOnItsMap(
 ): boolean {
   if (!input.view())
     return (
-      (asItsGuardReadsIt(theProvinceAsItStandsWhereNoTurnKeptTheWorld(input, prov.id)?.neutralDefenders) ?? []).length >
+      (asItsGuardReadsIt(theProvinceAsItStandsWhereNoTurnKeptTheWorld(input, prov)?.neutralDefenders) ?? []).length >
       0
     );
   return !!botTheRaceOfAProvinceAsItsMapShows(input, prov);
@@ -1122,10 +1133,21 @@ export function botTheGarrisonAsItsViewListsIt(
   prov: AProvinceTheBotsNameByItsId,
 ): readonly AUnitAsTheEstimatesWeighIt[] {
   if (!input.view())
-    return asItsGuardReadsIt(theProvinceAsItStandsWhereNoTurnKeptTheWorld(input, prov.id)?.garrisonArmies) ?? [];
+    return asItsGuardReadsIt(theProvinceAsItStandsWhereNoTurnKeptTheWorld(input, prov)?.garrisonArmies) ?? [];
   return (theProvinceInTheRealmsView(input, input.seat, prov.id)?.garrison ?? []).flatMap(
     aCompanyAsTheEstimatesWeighIt,
   );
+}
+/** B-17cg (R-043): the levies province `prov` raises as the computer realm's view gives them (else as its memory last
+ *  saw them); none where neither gives them. Where no turn kept the world, as they stand. */
+export function botTheLeviesOfAProvinceAsItsViewGivesThem(
+  input: TheInputAComputerRealmPlansFrom,
+  prov: AProvinceTheBotsNameByItsId,
+): readonly string[] | null | undefined {
+  const asItStands = theProvinceAsItStandsWhereNoTurnKeptTheWorld(input, prov);
+  if (!input.view()) return asItsGuardReadsIt(asItStands?.armyTypes);
+  const seen = theProvinceInTheRealmsView(input, input.seat, prov.id);
+  return asItsGuardReadsIt(seen?.armyTypes ?? seen?.remembered?.armyTypes ?? asItStands?.armyTypes);
 }
 /** B-17cg (R-043): province `provId`'s name as the computer realm's view gives it (none where it gives none). Where no
  *  turn kept the world, its name as it stands. */
@@ -1200,7 +1222,7 @@ export function botTheGuardsTheReportCounts(
 ) {
   if (theViewOfARealmForTheInput(input, pi))
     return theProvinceInTheRealmsView(input, pi, prov.id)?.neutralGuard?.armyCount ?? 0;
-  const asItStands = theProvinceAsItStandsWhereNoTurnKeptTheWorld(input, prov.id);
+  const asItStands = theProvinceAsItStandsWhereNoTurnKeptTheWorld(input, prov);
   const guard = (asItsGuardReadsIt(asItStands?.characters) ?? [])
     .map((id) => theCharactersOf(input).find((x) => asItsGuardReadsIt(x)?.id === id))
     .find((x) => x?.alive && x.player === null && (asItsGuardReadsIt(x.armies) ?? []).length);
@@ -1792,7 +1814,7 @@ export function botTargetDefence(
   // its holder as its map shows it, and its garrison as its view lists the companies, as the last turn ended (R-043);
   // as they stand where no turn kept the world. Its land as its view gives it (B-17cg).
   const view = input.view();
-  const asItStands = view ? undefined : theProvinceAsItStandsWhereNoTurnKeptTheWorld(input, N.id);
+  const asItStands = view ? undefined : theProvinceAsItStandsWhereNoTurnKeptTheWorld(input, N);
   const holder = view ? (botBelievedOwner(input, N) ?? null) : asItStands?.owner;
   const theLand = theProvinceAsTheRealmSeesItNow(input, pi, N).terrain ?? '';
   const garrison = botTheGarrisonAsItsViewListsIt(input, N);
