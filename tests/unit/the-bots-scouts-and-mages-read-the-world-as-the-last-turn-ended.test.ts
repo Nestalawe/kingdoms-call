@@ -460,8 +460,10 @@ describe("a roamer's and a thief's choices read only what the realm's view shows
     b.own(theCrowned, 1);
     b.own(theRicher, 1);
     b.must(b.G.players[1], 'realm 1')['homeProvinceId'] = theRicher.id;
-    const memory = (owner: number, tax: number, isHomeCapitalOfOwner: boolean) => ({
+    // (each with its name, as a realm's memory of a province records it)
+    const memory = (name: string, owner: number, tax: number, isHomeCapitalOfOwner: boolean) => ({
       turn: 11,
+      name,
       terrain: 'plain',
       owner,
       tax,
@@ -469,8 +471,8 @@ describe("a roamer's and a thief's choices read only what the realm's view shows
       isHomeCapitalOfOwner,
     });
     b.must(b.G.players[0], 'realm 0')['_provMemory'] = {
-      [String(theCrowned.id)]: memory(1, 1, true),
-      [String(theRicher.id)]: memory(1, 3, false),
+      [String(theCrowned.id)]: memory(theCrowned.name, 1, 1, true),
+      [String(theRicher.id)]: memory(theRicher.name, 1, 3, false),
     };
     return { b, theCrowned };
   };
@@ -526,10 +528,18 @@ describe("a roamer's and a thief's choices read only what the realm's view shows
     const poorer = b.must(remembered[0], 'a province two away');
     const richer = b.must(remembered.at(-1), 'another province two away');
     // as last seen: the later one rich; as it is now, both poor
-    const memory = (tax: number) => ({ turn: 11, terrain: 'plain', owner: null, tax, armyTypes: [] });
+    // (each with its name, as a realm's memory of a province records it)
+    const memory = (tax: number, name: string) => ({
+      turn: 11,
+      name,
+      terrain: 'plain',
+      owner: null,
+      tax,
+      armyTypes: [],
+    });
     b.must(b.G.players[0], 'realm 0')['_provMemory'] = {
-      [String(poorer.id)]: memory(0),
-      [String(richer.id)]: memory(30),
+      [String(poorer.id)]: memory(0, poorer.name),
+      [String(richer.id)]: memory(30, richer.name),
     };
     // only remembered: no province it has visited lies beside them, for its order forms would give their wealth now
     // (B-17cd)
@@ -558,7 +568,15 @@ describe("a roamer's and a thief's choices read only what the realm's view shows
       const me = b.must(b.G.players[0], 'realm 0');
       me['_graveIntel'] = { [String(field.id)]: { turn: 11 } };
       me['_provMemory'] = {
-        [String(field.id)]: { turn: 11, terrain: 'plain', owner: lastSeenHolder, tax: 1, armyTypes: [] },
+        // (with its name, as a realm's memory of a province records it)
+        [String(field.id)]: {
+          turn: 11,
+          name: field.name,
+          terrain: 'plain',
+          owner: lastSeenHolder,
+          tax: 1,
+          armyTypes: [],
+        },
       };
       const him = b.hero({ player: 0, at: b.X, skills: { necromancy: 1, march: 1 } });
       const G = keptThen(b);

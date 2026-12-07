@@ -123,7 +123,12 @@ import {
   aCopyOfAnOrderKeepingItsPaddingKind,
   aPaddingOrder,
 } from './the-bots-record-of-their-choices-per-realm-per-turn-kept-outside-the-save.ts';
-import { botRelationRaw, botTheNeighbourOnTheMap, whetherTheProvinceIsItsOwnAsItsViewShows } from './intel.ts';
+import {
+  botRelationRaw,
+  botTheNeighbourOnTheMap,
+  theProvinceAsTheRealmSeesItNow,
+  whetherTheProvinceIsItsOwnAsItsViewShows,
+} from './intel.ts';
 import type { AProvinceTheBotsNameByItsIdAndPlace } from './intel.ts';
 import { botAtWar } from './strategy.ts';
 /** R-043: the provinces as the realm's view lists them, each with what its report shows of it. */
@@ -170,12 +175,6 @@ function theCharactersOf(input: TheInputAComputerRealmPlansFrom): readonly (Char
   // the saved game, for the reads still to fix: its own (B-17ch)
   const G = input.theSavedGameForTheReadsStillToFix;
   return asItsGuardReadsIt(G.characters) ?? [];
-}
-/** The world's provinces, where the code tests the list for a gap. */
-function theProvincesOf(input: TheInputAComputerRealmPlansFrom): readonly (Province | null | undefined)[] {
-  // the saved game, for the reads still to fix: its own (B-17ch)
-  const G = input.theSavedGameForTheReadsStillToFix;
-  return asItsGuardReadsIt(G.world.provinces) ?? [];
 }
 /** A hero's units, where the code tests the list for a gap. */
 function theUnitsWithGapsOf(c: Character): readonly (Army | null | undefined)[] {
@@ -696,14 +695,14 @@ export function runBotMovement(
             // edge. Each step is read off the realm's map (R-043): a later step only into ground the map
             // shows as ours or an ally's (botPassable), never into a blank or onto the sea.
             const follow: PhaseOrder[] = [];
-            let cur = P;
+            let cur: AProvinceTheBotsNameByItsIdAndPlace = P;
             for (const o of lo) {
               if (o?.action !== THE_HERO_ORDERS.move.key) continue;
-              let N: Province | null | undefined;
+              let N: AProvinceTheBotsNameByItsIdAndPlace | null | undefined;
               if (o.target.startsWith('dir:')) {
                 const d = BOT_HEX_DIRS.indexOf(o.target.slice(4));
-                N = botNeighbourProv(input, cur, d);
-              } else N = theWorldsProvincesAsTheyStand(input)[+o.target];
+                N = botTheNeighbourOnTheMap(input, cur, d);
+              } else N = theProvincesItsViewLists(input)[+o.target];
               const theLand = N ? botMapAsKnown(input, pi)[N.id]?.terrain : null;
               if (!N || theLand == null || theLand === 'sea') break;
               const safe =
@@ -1083,7 +1082,7 @@ export function runBotMovement(
       // marches on it if it can win, otherwise falls back to stand on the capital. Only when the
       // capital would actually fall as it stands.
       if (c.id === roles.primaryId && homeThreat && homeId != null && !(best?.dirIdx === threatDir && maxThreat > 0)) {
-        const H = theWorldsProvincesAsTheyStand(input)[homeId];
+        const H = theProvincesItsViewLists(input)[homeId];
         if (homeThreat.force > botEnemyDefence(input, H, pi, pi) - (c.location === homeId ? myStr : 0)) {
           const margin = c.isKing ? T.kingAttackMargin : T.heroAttackMargin;
           if (myStr >= homeThreat.force * margin) {
@@ -1391,8 +1390,8 @@ export function runBotMovement(
         if (
           ds.moves.some((m) => {
             const d = BOT_HEX_DIRS.indexOf(m.target.slice(4));
-            const N = botNeighbourProv(input, P, d);
-            return N && N.terrain !== 'sea';
+            const N = botTheNeighbourOnTheMap(input, P, d);
+            return N && theProvinceAsTheRealmSeesItNow(input, pi, N).terrain !== 'sea';
           }) &&
           P.terrain !== 'sea' &&
           shedFleet() &&
@@ -1526,8 +1525,8 @@ export function runBotMovement(
         )
       ) {
         const hasAdm = all.some((o) => o._botRole === 'admiral');
-        let bestM: { x: Province; sc: number; d: number } | null = null;
-        for (const x of theProvincesOf(input)) {
+        let bestM: { x: ProvinceAsSeen | Province; sc: number; d: number } | null = null;
+        for (const x of theProvincesItsViewLists(input)) {
           if (
             !whetherTheProvinceIsItsOwnAsItsViewShows(input, x) ||
             x.terrain === 'sea' ||
@@ -1538,7 +1537,7 @@ export function runBotMovement(
           const d = botPathLen(input, pi, P, x.id, false);
           if (d == null || d > theSplits.theMostHopsAGeneralSearchesForAProvinceToRaiseAHostIn) continue;
           const sc =
-            (x.tax || 0) -
+            (x.tax ?? 0) -
             d * theSplits.theWorthLostForEachHopToAProvinceToMusterIn +
             (hasAdm && botTheFleetAProvinceRaisesAsItsViewShows(input, x)
               ? theSplits.theWorthAPortAddsToAProvinceToRaiseAHostInWhenTheRealmHasAnAdmiral
@@ -1555,7 +1554,7 @@ export function runBotMovement(
                 input,
                 c,
                 pre,
-                path.map((d) => aMoveOrderOnThePath(d, 'March to muster at ' + muster.name)),
+                path.map((d) => aMoveOrderOnThePath(d, 'March to muster at ' + (muster.name ?? ''))),
               ),
             );
             return;

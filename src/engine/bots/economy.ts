@@ -2,7 +2,13 @@ import { THE_HERO_ORDERS } from '../../content/the-hero-orders-their-keys-the-na
 import { SPELL_DEFS_P } from '../../content/kingdoms-call-data.ts';
 import { SKILL_LABELS } from '../army-tables.ts';
 import { theBaseChanceAPracticeAloneRaisesASkill } from '../rules-on-plain-values/the-chance-a-practice-alone-raises-a-skill-and-the-price-and-wage-a-druid-or-a-host-leader-cuts.ts';
-import { BOT_HEX_DIRS, BOT_SEA_ALL, botNeighbourProv } from './intel.ts';
+import {
+  BOT_HEX_DIRS,
+  BOT_SEA_ALL,
+  botNeighbourProv,
+  botTheNeighbourOnTheMap,
+  botTheProvinceOnTheMap,
+} from './intel.ts';
 import { BOT_SPECIALIST_SKILLS } from './specialist-skills.ts';
 import {
   BOT_SPECIALIST_ROLES,
@@ -31,7 +37,7 @@ import type {
   TheInputAComputerRealmPlansFrom,
   TheInputsOfTheComputerRealmsBySeat,
 } from './the-input-a-computer-realm-plans-from-its-view-its-realm-its-heroes-and-its-door.ts';
-import type { ABotRealmsLedger, TheBotLedgersTally } from './intel.ts';
+import type { ABotRealmsLedger, AProvinceTheBotsNameByItsIdAndPlace, TheBotLedgersTally } from './intel.ts';
 import { theRisenDeadFollowAHandOverTo } from '../rules-on-plain-values/the-items-a-send-item-hands-over-and-the-companies-a-hand-over-or-a-pick-up-moves.ts';
 import {
   theBotsRecordClosesARealmsTurn,
@@ -263,21 +269,22 @@ export function runBotEconomy(theInputs: TheInputsOfTheComputerRealmsBySeat) {
       !o || (theOrdersThatLeaveABotHeroAPhaseToSpare.includes(o.action) && !botIsTeach(o)); // a teaching phase is not spare
     // review II A2: a leader, defender, armed hero or unassigned hero standing (or arriving) in an owned province
     // holding more than two garrison units takes the surplus up at his first filler phase there.
-    theCharactersOf(input).forEach((c) => {
-      if (!(c?.alive && c.player === pi && !c._isHeir)) return;
+    input.heroes().forEach((c) => {
+      if (c._isHeir) return;
       if (c._botRole !== undefined && BOT_SPECIALIST_ROLES.has(c._botRole)) return; // scholars, scouts, spies, thieves and slayers stay unarmed
       const o = input.door.theOrdersOf(c.id);
       if (!Array.isArray(o)) return;
-      let cur = theWorldsProvincesAsTheyStand(input)[c.location];
+      // its places on the map as its view lists them (B-17cj)
+      let cur = botTheProvinceOnTheMap(input, c.location);
       if (!cur) return;
       for (let p = 0; p < THE_ORDERS_A_HERO_GIVES_IN_A_SEASON; p++) {
         const x = o[p];
         if (x?.action === THE_HERO_ORDERS.move.key) {
-          let N: Province | null | undefined;
+          let N: AProvinceTheBotsNameByItsIdAndPlace | null | undefined;
           if (theTargetAsWords(x).startsWith('dir:')) {
             const d = BOT_HEX_DIRS.indexOf(theTargetAsWords(x).slice(4));
-            N = botNeighbourProv(input, cur, d);
-          } else N = theWorldsProvincesAsTheyStand(input)[+x.target];
+            N = botTheNeighbourOnTheMap(input, cur, d);
+          } else N = botTheProvinceOnTheMap(input, +x.target);
           if (!N) return;
           cur = N;
           continue;
@@ -292,8 +299,8 @@ export function runBotEconomy(theInputs: TheInputsOfTheComputerRealmsBySeat) {
         }
       }
     });
-    theCharactersOf(input).forEach((c) => {
-      if (!(c?.alive && c.player === pi && !c._isHeir)) return;
+    input.heroes().forEach((c) => {
+      if (c._isHeir) return;
       const o = input.door.theOrdersOf(c.id);
       if (!o?.some((x) => x?.action === THE_HERO_ORDERS.move.key)) return;
       if (!roles.leaders.includes(c.id)) return;
@@ -340,15 +347,16 @@ export function runBotEconomy(theInputs: TheInputsOfTheComputerRealmsBySeat) {
       const locs = (ch: Character) => {
         const o = input.door.theOrdersOf(ch.id) ?? [];
         const out: (number | null)[] = [];
-        let cur: Province | null | undefined = theWorldsProvincesAsTheyStand(input)[ch.location];
+        // its places on the map as its view lists them (B-17cj)
+        let cur: AProvinceTheBotsNameByItsIdAndPlace | null | undefined = botTheProvinceOnTheMap(input, ch.location);
         for (let p = 0; p < THE_ORDERS_A_HERO_GIVES_IN_A_SEASON; p++) {
           out.push(cur ? cur.id : null);
           const x = o[p];
           if (x?.action === THE_HERO_ORDERS.move.key && cur) {
-            let N: Province | null | undefined;
+            let N: AProvinceTheBotsNameByItsIdAndPlace | null | undefined;
             if (theTargetAsWords(x).startsWith('dir:'))
-              N = botNeighbourProv(input, cur, BOT_HEX_DIRS.indexOf(theTargetAsWords(x).slice(4)));
-            else N = theWorldsProvincesAsTheyStand(input)[+x.target];
+              N = botTheNeighbourOnTheMap(input, cur, BOT_HEX_DIRS.indexOf(theTargetAsWords(x).slice(4)));
+            else N = botTheProvinceOnTheMap(input, +x.target);
             cur = N ?? cur;
           }
         }
@@ -444,8 +452,8 @@ export function runBotEconomy(theInputs: TheInputsOfTheComputerRealmsBySeat) {
         });
     }
     if (L.budget >= theEconomy.theBudgetFromWhichHeroesTrainingPhasesGiveWayToAMuster) {
-      theCharactersOf(input).forEach((c) => {
-        if (!(c?.alive && c.player === pi && !c.isKing && !c._isHeir && !theUnitsWithGapsOf(c).length)) return;
+      input.heroes().forEach((c) => {
+        if (c.isKing || c._isHeir || theUnitsWithGapsOf(c).length) return;
         if (L.budget < theEconomy.theLeastBudgetFromWhichAHeroInAnIdlePhaseMustersMen || L.upkeep >= L.upkeepCap)
           return;
         const o = input.door.theOrdersOf(c.id);
@@ -474,7 +482,7 @@ export function runBotEconomy(theInputs: TheInputsOfTheComputerRealmsBySeat) {
       });
     }
     if (typeof window !== 'undefined' && Array.isArray(window.__botDiag))
-      window.__botDiag.push({ turn: G.turn, pi, ...L.diag, budgetEnd: L.budget, upkeepEnd: L.upkeep }); // harness-only diagnostics
+      window.__botDiag.push({ turn: input.turn, pi, ...L.diag, budgetEnd: L.budget, upkeepEnd: L.upkeep }); // harness-only diagnostics
   });
 }
 

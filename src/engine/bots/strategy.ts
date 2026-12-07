@@ -68,6 +68,8 @@ import {
   botTheNameOfAProvinceAsItsViewGivesIt,
   botTheProvinceOnTheMap,
   botTheProvinceAsItsViewListsIt,
+  botTheLeviesOfAProvinceAsItsViewGivesThem,
+  botTheRaceOfAProvinceAsItsMapShows,
 } from './intel.ts';
 import type { AProvinceTheBotsNameByItsId, AProvinceTheBotsNameByItsIdAndPlace } from './intel.ts';
 import { BOT_SPECIALIST_SKILLS } from './specialist-skills.ts';
@@ -107,7 +109,7 @@ function theSkillsOfTheGrave(g: Grave): Grave['skills'] {
   return asItsGuardReadsIt(g.skills) ?? {};
 }
 import { theNameOfTheSpell } from './the-name-of-a-spell-by-its-slug.ts';
-import { ProvinceIdSchema } from '../../schemas/ids-of-provinces-heroes-and-realms.ts';
+import type { ProvinceId } from '../../schemas/ids-of-provinces-heroes-and-realms.ts';
 import { theAlignmentARealmReadsAs } from '../rules-on-plain-values/the-alignment-a-realm-reads-as-its-own-or-the-one-a-realm-of-none-reads-as.ts';
 import type { TheInputAComputerRealmPlansFrom } from './the-input-a-computer-realm-plans-from-its-view-its-realm-its-heroes-and-its-door.ts';
 import { botTurnCache, whetherTheProvinceIsItsOwnAsItsViewShows } from './intel.ts';
@@ -742,10 +744,30 @@ export function botRecruitCmdr(input: TheInputAComputerRealmPlansFrom, c: Charac
       ) ?? c
   );
 }
+/** Whether a number is a province's id as the saved state's schema checks one (`ProvinceIdSchema`: a finite number; the
+ *  brand is a type only). */
+function isAProvincesIdAsTheSaveChecksIt(id: number): id is ProvinceId {
+  return Number.isFinite(id);
+}
+/** A province as the muster reads it: its id and place, its race and the levies it raises. */
+export interface AProvinceAsTheMusterReadsIt extends AProvinceTheBotsNameByItsIdAndPlace {
+  readonly race?: string | null | undefined;
+  readonly armyTypes?: readonly string[] | null | undefined;
+}
+/** B-17cg (R-043): province `prov` as the muster reads it, its race and levies as the computer realm's view gives them;
+ *  null where its view gives no levies. */
+function theProvinceAsTheMusterReadsIt(
+  input: TheInputAComputerRealmPlansFrom,
+  prov: AProvinceTheBotsNameByItsIdAndPlace,
+): AProvinceAsTheMusterReadsIt | null {
+  const armyTypes = botTheLeviesOfAProvinceAsItsViewGivesThem(input, prov);
+  if (!armyTypes) return null;
+  return { id: prov.id, row: prov.row, col: prov.col, race: botTheRaceOfAProvinceAsItsMapShows(input, prov), armyTypes };
+}
 export function botFieldRecruitTokens(
   input: TheInputAComputerRealmPlansFrom,
   c: Character,
-  prov: Province | null | undefined,
+  prov: AProvinceTheBotsNameByItsIdAndPlace | null | undefined,
   L: ABotRealmsLedger,
 ) {
   const cm = botRecruitCmdr(input, c);
@@ -766,16 +788,20 @@ export function botFieldRecruitTokens(
 export function botFieldRecruitTokensCore(
   input: TheInputAComputerRealmPlansFrom,
   c: Character,
-  prov: Province | null | undefined,
+  provNamed: AProvinceTheBotsNameByItsIdAndPlace | null | undefined,
   L: ABotRealmsLedger,
 ) {
-  if (!prov || !asItsGuardReadsIt(prov.armyTypes) || !whetherTheProvinceIsItsOwnAsItsViewShows(input, prov)) return []; // its own, by its view (B-17bl)
+  // its own, by its view (B-17bl); its race, levies and wealth as its view gives them (B-17cg)
+  if (!whetherTheProvinceIsItsOwnAsItsViewShows(input, provNamed)) return [];
+  const prov = theProvinceAsTheMusterReadsIt(input, provNamed);
+  if (!prov) return [];
+  const theWealthHere = theProvinceAsTheRealmSeesItNow(input, input.seat, prov).tax;
   const done = L.recruitedByProv[prov.id] ?? {};
   L.recruitedByProv[prov.id] = done;
   const perTypeLimit =
     L.upkeepCap - L.upkeep >= theRecruiting.theWageCeilingRoomFromWhichAProvinceBuysTheMostOfAKind
       ? theRecruiting.theMostUnitsOfAKindAProvinceBuysInOneSeason
-      : prov.tax >= theRecruiting.theTaxFromWhichAProvinceBuysTheMiddleNumberOfAKind ||
+      : theWealthHere >= theRecruiting.theTaxFromWhichAProvinceBuysTheMiddleNumberOfAKind ||
           L.budget >= theRecruiting.theBudgetFromWhichARealmBuysTheMiddleNumberOfAKind
         ? theRecruiting.theMiddleNumberOfUnitsOfAKindAProvinceBuysInOneSeason
         : theRecruiting.theLeastUnitsOfAKindAProvinceBuysInOneSeason; // Sept 2026 (§99): the ledger showed 17g of unused wage ceiling per turn with few holders in recruit provinces — a wide ceiling buys the most of a kind
@@ -1305,7 +1331,7 @@ export function botInContact(input: TheInputAComputerRealmPlansFrom, c: Characte
 // ── The economy pass's helpers: what a province can raise, wages and taxes (bots/economy.ts says the pass) ──
 export const BOT_NAVAL_TYPES = new Set(KC_UNIT_CLASS.sea);
 export function botRecruitableTypes(
-  prov: Province,
+  prov: AProvinceAsTheMusterReadsIt | Province,
   input: TheInputAComputerRealmPlansFrom | null | undefined,
   cmdr: Character | null | undefined,
 ) {
@@ -1366,16 +1392,16 @@ export function botRecruitableTypes(
     const pr = (prov.race ?? '') || THE_RACE_A_COMPANY_OR_PROVINCE_OF_NO_RACE_READS_AS;
     if (cmdr.race && RIV[pr] === cmdr.race && !isTheRaceTheWildsOrOneOfItsSubRaces(pr)) {
       const pi2 = cmdr.player;
-      const near = (asItsGuardReadsIt(G.world.provinces) ?? []).some(
+      // its own land, each province's race and levies as its view gives them (B-17cg)
+      const theInput = input;
+      const near = (pi2 === theInput.seat ? botItsOwnLandAsItsViewListsIt(theInput) : []).some(
         (x) =>
-          asItsGuardReadsIt(x) &&
-          x.owner === pi2 &&
           x.id !== prov.id &&
-          x.terrain !== 'sea' &&
-          (asItsGuardReadsIt(x.armyTypes) ?? []).some(
+          (botTheLeviesOfAProvinceAsItsViewGivesThem(theInput, x) ?? []).some(
             (t) => asItsGuardReadsIt(t) && !/garrison/i.test(t) && !BOT_NAVAL_TYPES.has(t),
           ) &&
-          RIV[(x.race ?? '') || THE_RACE_A_COMPANY_OR_PROVINCE_OF_NO_RACE_READS_AS] !== cmdr.race &&
+          RIV[(botTheRaceOfAProvinceAsItsMapShows(theInput, x) ?? '') || THE_RACE_A_COMPANY_OR_PROVINCE_OF_NO_RACE_READS_AS] !==
+            cmdr.race &&
           ((botPathLen(input, pi2, prov, x.id, false) ?? 0) || 99) <=
             theMusters.theHopsWithinWhichAProvinceOfKinLetsAGeneralPassOverAGrudgeRaceMuster,
       );
@@ -1910,7 +1936,7 @@ export function botSeaWorthTaking(input: TheInputAComputerRealmPlansFrom) {
     return botNavalEnemyCoast(input, p);
   });
 }
-export function botFlyerType(prov: Province | null | undefined) {
+export function botFlyerType(prov: { readonly armyTypes?: readonly string[] | null | undefined } | null | undefined) {
   return ((prov?.armyTypes ?? []).find((t) => BOT_FLYING_TYPES.has(t)) ?? '') || null;
 }
 export function botFlyerPorts(input: TheInputAComputerRealmPlansFrom) {
@@ -1954,7 +1980,7 @@ export function botAssumedChar(input: TheInputAComputerRealmPlansFrom, e: Charac
     const theNote = I.generals[e.id] ?? I.heroes[e.id];
     if (theNote) {
       const theProvinceNoted = botTheProvinceOnTheMap(input, theNote.provId);
-      if (theProvinceNoted) c.location = ProvinceIdSchema.parse(theProvinceNoted.id);
+      if (theProvinceNoted && isAProvincesIdAsTheSaveChecksIt(theProvinceNoted.id)) c.location = theProvinceNoted.id;
     }
     c.armies = [];
     c.alive = true;
