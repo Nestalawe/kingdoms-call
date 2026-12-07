@@ -1,5 +1,5 @@
 import { theLevelTheBotsReadAHerosFameAs } from '../rules-on-plain-values/skills-in-order-and-a-heros-fame-in-words.ts';
-import type { AFeatureAsTheBotsKnowIt } from './intel.ts';
+import type { AFeatureAsTheBotsKnowIt, AProvinceTheBotsNameByItsIdAndPlace } from './intel.ts';
 import { invisibilityWouldHideTheHeroNow } from '../rules-on-plain-values/whether-a-heros-invisibility-hides-him-now.ts';
 import { THE_STATES_TWO_REALMS_STAND_IN } from '../../content/the-relations-between-two-realms-the-three-states-a-pair-stands-in-and-the-treat-declaration.ts';
 import { THE_HERO_ORDERS } from '../../content/the-hero-orders-their-keys-the-names-the-turn-reads-them-by-and-their-tiers.ts';
@@ -25,7 +25,6 @@ import { getNeighborsP } from '../world/map-helpers.ts';
 import { consecratedIds } from '../world/the-marks-on-a-province-consecrated-ground-terror-and-enslave.ts';
 import { getFlyCapability } from '../rules-on-plain-values/units-that-fly-sail-or-can-be-carried-through-the-air.ts';
 import { itemSlot, itemUsableBy } from '../rules-on-plain-values/items-slots-races-and-who-may-use-them.ts';
-import { featDiscovered } from '../sight/heroes-in-sight-features-discovered-and-army-size-bands.ts';
 import { ITEM_SLOT_CAP, activeItems, itemPowerScore } from '../items/equipment.ts';
 import { thePowerAnItemWorksWhenUsed } from '../rules/the-registry-of-magic-item-effects.ts';
 import { effSkillOf } from '../heroes/skills-and-hp.ts';
@@ -100,7 +99,7 @@ import { theNameOfTheSpell } from './the-name-of-a-spell-by-its-slug.ts';
 import { asItsGuardReadsIt } from '../rules-on-plain-values/a-guarded-value-read-as-it-is-and-a-skill-held-above-nothing.ts';
 import type { TurnContext } from '../turn/context.ts';
 import type { PhaseOrder } from '../../schemas/orders-a-realm-submits.ts';
-import type { Army, Character, Item, Province, ProvinceFeature } from '../../schemas/saved-game-state.ts';
+import type { Army, Character, Item, Province } from '../../schemas/saved-game-state.ts';
 import type {
   TheInputAComputerRealmPlansFrom,
   TheInputsOfTheComputerRealmsBySeat,
@@ -118,7 +117,13 @@ import { botRelationRaw, botTurnCache, whetherTheProvinceIsItsOwnAsItsViewShows 
 import { botAtWar, botHasMetPlayers } from './strategy.ts';
 import { aPaddingOrder } from './the-bots-record-of-their-choices-per-realm-per-turn-kept-outside-the-save.ts';
 import { theMapsColumnsAndRows } from './intel.ts';
-import { theViewOfARealmForTheInput } from './intel.ts';
+import {
+  botTheNameOfAProvinceAsItsViewGivesIt,
+  botTheNeighbourOnTheMap,
+  botTheProvinceAsItsViewListsIt,
+  theProvinceAsTheRealmSeesItNow,
+  theViewOfARealmForTheInput,
+} from './intel.ts';
 /** The world's provinces as they stand, where the code reads the list unguarded. */
 function theWorldsProvincesAsTheyStand(input: TheInputAComputerRealmPlansFrom) {
   // the saved game, for the reads still to fix: its own (B-17cj)
@@ -429,7 +434,11 @@ export function botInfiltrateOrders(
  *  (whyAKingMayNotConsecrateAProvince) on the facts the turn hands them: his realm's province, out of its home marches,
  *  not consecrated already and beside no consecrated province, and fewer held than his White and his realm's
  *  discoveries allow (theConsecrationsAKingMayHold: Holy Sites' +1). Every fact is his own realm's. */
-export function botConsecrateOK(input: TheInputAComputerRealmPlansFrom, c: Character, X: Province | null | undefined) {
+export function botConsecrateOK(
+  input: TheInputAComputerRealmPlansFrom,
+  c: Character,
+  X: AProvinceTheBotsNameByItsIdAndPlace | null | undefined,
+) {
   // the saved game, for the reads still to fix: its own (B-17cj)
   const G = input.theSavedGameForTheReadsStillToFix;
   const pi = input.seat;
@@ -437,7 +446,8 @@ export function botConsecrateOK(input: TheInputAComputerRealmPlansFrom, c: Chara
   // a realm of Consecrate's creed (its row, P1-19bb7), and its king
   if (!X || !aRealmOfThisCreedMayGiveTheAlignmentOrder(THE_ALIGNMENT_ORDERS.consecrate, pl?.alignment) || !c.isKing)
     return false;
-  const theProvincesBeside = (p: Province) =>
+  // the provinces beside one, by the map's shape (public)
+  const theProvincesBeside = (p: AProvinceTheBotsNameByItsIdAndPlace) =>
     getNeighborsP(
       p,
       theMapsColumnsAndRows(input).cols,
@@ -513,7 +523,7 @@ function theWanderersTheBrokerMayChooseFrom(
 export function botSignaturePre(
   input: TheInputAComputerRealmPlansFrom,
   c: Character,
-  P: Province | null | undefined,
+  P: AProvinceTheBotsNameByItsIdAndPlace | null | undefined,
   L: ABotRealmsLedger,
 ) {
   const pi = input.seat;
@@ -526,7 +536,12 @@ export function botSignaturePre(
   if (aRealmOfThisCreedMayGiveTheAlignmentOrder(THE_ALIGNMENT_ORDERS.consecrate, pl.alignment)) {
     // CONSECRATE the ground the king stands on
     if (botConsecrateOK(input, c, P))
-      return { action: THE_ALIGNMENT_ORDERS.consecrate.key, target: '', extra: '', desc: 'Consecrate ' + P.name };
+      return {
+        action: THE_ALIGNMENT_ORDERS.consecrate.key,
+        target: '',
+        extra: '',
+        desc: 'Consecrate ' + (botTheNameOfAProvinceAsItsViewGivesIt(input, P.id) ?? ''),
+      };
     return null;
   }
   if (aRealmOfThisCreedMayGiveTheAlignmentOrder(THE_ALIGNMENT_ORDERS['call-to-arms'], pl.alignment)) {
@@ -575,7 +590,7 @@ export function botSignaturePre(
       action: THE_ALIGNMENT_ORDERS['harvest-the-field'].key,
       target: '',
       extra: '',
-      desc: 'Harvest the Field in ' + P.name,
+      desc: 'Harvest the Field in ' + (botTheNameOfAProvinceAsItsViewGivesIt(input, P.id) ?? ''),
     };
   }
   if (aRealmOfThisCreedMayGiveTheAlignmentOrder(THE_ALIGNMENT_ORDERS.broker, pl.alignment)) {
@@ -631,7 +646,7 @@ export function botSignaturePre(
 export function botRitePre(
   input: TheInputAComputerRealmPlansFrom,
   c: Character,
-  P: Province | null | undefined,
+  P: AProvinceTheBotsNameByItsIdAndPlace | null | undefined,
   L: ABotRealmsSpending,
   fightAhead: unknown,
 ) {
@@ -644,17 +659,16 @@ export function botRitePre(
     !fightAhead
   )
     return null;
-  const features: readonly (ProvinceFeature | null | undefined)[] = asItsGuardReadsIt(P.features) ?? [];
-  // its own ground from its view (B-17br); the wild kinds where he stands are in sight, so the view would agree: not
-  // moved in this row
-  const site = features.find(
-    (f) => f?.ritualSite && (featDiscovered(f, pi) || whetherTheProvinceIsItsOwnAsItsViewShows(input, P)),
+  // a ritual site as its view lists the features where he stands (R-043): one it discovered, or on its own ground
+  const itsOwn = whetherTheProvinceIsItsOwnAsItsViewShows(input, P);
+  const site = (botTheProvinceAsItsViewListsIt(input, P.id)?.features ?? []).find(
+    (f) => !!f.ritualSite && (f.discovered || itsOwn),
   );
   if (!site) return null;
   const units: readonly (AUnitWithItsTurnsMarks | null | undefined)[] = theUnitsWithGapsOf(c);
   const army = units.filter((a) => a && !a._temporary && a._wildHuntUntilTurn == null && !a._isSkeletal);
   const primal: Readonly<Partial<Record<string, unknown>>> = PRIMAL_ARMY_DEFS_P;
-  const wild = (asItsGuardReadsIt(P.armyTypes) ?? []).find((t) => primal[t]);
+  const wild = theProvinceAsTheRealmSeesItNow(input, pi, P).armyTypes.find((t) => primal[t]); // its levies, as it sees them
   if (wild) {
     const cost = wildHuntPrice(wild);
     if (L.budget >= cost) {
@@ -934,7 +948,10 @@ export const BOT_ROLE_ITEM_PRIMARY = {
 // crowns pressing one border beat two crowns pressing two. Only hosts the bot can see, each counted as its report
 // shows him, as a rival's host is (theCompaniesOfAHostAsTheRealmSeesThem: the band's reckoning where it names only
 // the band, B-17cp).
-export function botAllyNear(input: TheInputAComputerRealmPlansFrom, X: Province | null | undefined) {
+export function botAllyNear(
+  input: TheInputAComputerRealmPlansFrom,
+  X: AProvinceTheBotsNameByItsIdAndPlace | null | undefined,
+) {
   const pi = input.seat;
   if (!X) return false;
   return theCharactersOf(input).some((e) => {
@@ -1441,13 +1458,16 @@ export function botSeaCap(
 export function botSeaStrike(
   input: TheInputAComputerRealmPlansFrom,
   c: Character,
-  P: Province,
+  where: AProvinceTheBotsNameByItsIdAndPlace,
   myStr: number,
   T: TheWeightsAStrikeReads,
   maxHops: number,
 ) {
   const pi = input.seat;
   if (maxHops <= 0 || botSeaCap(c.armies, c) === 'land') return null;
+  // the province he stands in, by its id (the walk below still reads the world's list: B-17cg)
+  const P = theWorldsProvincesAsTheyStand(input)[where.id];
+  if (!P) return null;
   const margin = botMarginFor(input, c, T);
   const plainStr = botBattleForce(input, c, null, 'plain', undefined);
   const k = plainStr > 0 ? myStr / plainStr : 1;
@@ -1614,13 +1634,16 @@ export function botSeaStrike(
 export function botAirStrike(
   input: TheInputAComputerRealmPlansFrom,
   c: Character,
-  P: Province,
+  where: AProvinceTheBotsNameByItsIdAndPlace,
   myStr: number,
   T: TheWeightsAStrikeReads,
   maxHops: number,
 ) {
   const pi = input.seat;
   if (maxHops <= 0 || !getFlyCapability(c.armies)) return null;
+  // the province he stands in, by its id (the walk below still reads the world's list: B-17cg)
+  const P = theWorldsProvincesAsTheyStand(input)[where.id];
+  if (!P) return null;
   const margin = botMarginFor(input, c, T);
   const plainStr = botBattleForce(input, c, null, 'plain', undefined);
   const k = plainStr > 0 ? myStr / plainStr : 1;
@@ -1729,7 +1752,7 @@ export function botAirStrike(
 export function botMasteryPre(
   input: TheInputAComputerRealmPlansFrom,
   c: Character,
-  P: Province,
+  P: AProvinceTheBotsNameByItsIdAndPlace,
   ctx: TheMasterysChoices | null | undefined,
 ) {
   const pi = input.seat;
@@ -1756,9 +1779,9 @@ export function botMasteryPre(
     theUnitsWithGapsOf(c).some((a) => a && BOT_SEA_ALL.has(a.type))
   ) {
     // review II A8: seal a rival's waters
-    const cand = [P];
+    const cand: AProvinceTheBotsNameByItsIdAndPlace[] = [P];
     for (let i = 0; i < 6; i++) {
-      const N = botNeighbourProv(input, P, i);
+      const N = botTheNeighbourOnTheMap(input, P, i);
       if (N) cand.push(N);
     }
     // the waters and their holder as the realm's own map gives them (R-043)
@@ -1775,7 +1798,13 @@ export function botMasteryPre(
         );
       })
       .sort((a, b) => botTheWealthItKnowsOf(input, b) - botTheWealthItKnowsOf(input, a))[0]; // as last seen (B-17cb)
-    if (sea) return { action: 'blockade', target: String(sea.id), extra: '', desc: 'Blockade ' + sea.name };
+    if (sea)
+      return {
+        action: 'blockade',
+        target: String(sea.id),
+        extra: '',
+        desc: 'Blockade ' + (botTheNameOfAProvinceAsItsViewGivesIt(input, sea.id) ?? ''),
+      };
   }
   if (choices.duelSim && (Number(sk.melee) || 0) >= 7 && botAtWar(input)) {
     // the foes it sees come from its view (B-17cn); their realm, crown and whether they lead companies the view agrees

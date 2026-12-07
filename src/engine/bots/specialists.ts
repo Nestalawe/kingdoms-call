@@ -227,7 +227,7 @@ export const BOT_DEFEND_ORDER = { action: 'defend', target: '', extra: '', desc:
 const theZonesOfAMap = new WeakMap<readonly unknown[], Map<number, readonly number[]>>();
 // The six-hex Defend zone about a province: the provinces the rule (inDefendZone, in
 // engine/units/defend-ride-outs-ambushes-and-reinforcements.ts) says a hero holding the post there watches over.
-export function botZoneOf(input: TheInputAComputerRealmPlansFrom, X: Province) {
+export function botZoneOf(input: TheInputAComputerRealmPlansFrom, X: AProvinceTheBotsNameByItsId) {
   // the saved game, for the reads still to fix: its own (B-17ci)
   const G = input.theSavedGameForTheReadsStillToFix;
   const provinces = theWorldsProvincesAsTheyStand(input);
@@ -235,8 +235,11 @@ export function botZoneOf(input: TheInputAComputerRealmPlansFrom, X: Province) {
   theZonesOfAMap.set(provinces, zones);
   let ids = zones.get(X.id);
   if (!ids) {
-    const watch = { centre: X.id, active: true, setPhase: 0, carried: false };
-    const watcher = { _defend: watch, location: X.id };
+    // the zone by the map's shape, about the province of this id (the rule takes the world's own record of it)
+    const theCentre = provinces[X.id];
+    if (!theCentre) return [];
+    const watch = { centre: theCentre.id, active: true, setPhase: 0, carried: false };
+    const watcher = { _defend: watch, location: theCentre.id };
     ids = provinces.flatMap((q) => (inDefendZone({ G }, watcher, q) ? [q.id] : []));
     zones.set(X.id, ids);
   }
@@ -1871,7 +1874,7 @@ export function botHomeThreat(input: TheInputAComputerRealmPlansFrom) {
 // N's owner is its holder on the realm's map (R-043): the hosts of the realm the report last gave it to.
 export function botHostsBesideATargetThatRideToItsDefence(
   input: TheInputAComputerRealmPlansFrom,
-  N: Province,
+  N: AProvinceTheBotsNameByItsIdAndPlace,
   fromId: number,
   pins: ReadonlyMap<number, number>,
 ): { force: number; units: number } {
@@ -1881,7 +1884,7 @@ export function botHostsBesideATargetThatRideToItsDefence(
   const owner = botMapAsKnown(input, pi)[N.id]?.owner;
   if (owner == null || owner === pi) return { force, units };
   for (let j = 0; j < 6; j++) {
-    const K = botNeighbourProv(input, N, j);
+    const K = botTheNeighbourOnTheMap(input, N, j);
     if (!K || K.id === fromId || pins.has(K.id)) continue;
     for (const e of botVisibleCharsIn(input, pi, K)) {
       if (e.player !== owner || !theUnitsWithGapsOf(e).length) continue;
@@ -1900,7 +1903,7 @@ export function botHostsBesideATargetThatRideToItsDefence(
 interface AScansBest {
   readonly dirIdx: number;
   readonly score: number;
-  readonly N: Province;
+  readonly N: AProvinceTheBotsNameByItsIdAndPlace;
   /** The province's land as the realm's map shows it. */
   readonly terrain: string;
   readonly targetStr: number;
@@ -1913,7 +1916,7 @@ interface AScansBest {
 export function botScanTargets(
   input: TheInputAComputerRealmPlansFrom,
   c: Character,
-  P: Province,
+  P: AProvinceTheBotsNameByItsIdAndPlace,
   myStr: number,
   T: TheWeightsAMarchReads,
   visited: ReadonlySet<number> | null | undefined,
@@ -1934,7 +1937,7 @@ export function botScanTargets(
   const _pins = botPins(input);
   const theMap = botMapAsKnown(input, pi);
   for (let i = 0; i < 6; i++) {
-    const N = botNeighbourProv(input, P, i);
+    const N = botTheNeighbourOnTheMap(input, P, i);
     if (!N) continue;
     // the doorstep threat is what the realm can SEE next door — a hex bordering our land shows
     // terrain and ownership, never the column standing on it.
@@ -1996,7 +1999,7 @@ export function botScanTargets(
     let trap = 0;
     if (enemyTarget) {
       for (let j = 0; j < 6; j++) {
-        const K = botNeighbourProv(input, N, j);
+        const K = botTheNeighbourOnTheMap(input, N, j);
         if (!K || theMap[K.id]?.terrain === 'sea' || K.id === P.id || _pins.has(K.id)) continue;
         const kc = botEnemyChars(input, K);
         /* a pinned host cannot come to its neighbour's aid */ const kr = botRememberedHostAt(input, K.id);
@@ -2023,7 +2026,7 @@ export function botScanTargets(
       score -= c._botRole === 'admiral' ? 0 : theMarch.whatSeaTakesOffATargetsScoreForAHostThatIsNotAnAdmirals; // sea is the ADMIRAL's front; others claim it only when land is exhausted
       if (botIsLoadedFleet(c.armies))
         for (let j = 0; j < 6; j++) {
-          const K = botNeighbourProv(input, N, j);
+          const K = botTheNeighbourOnTheMap(input, N, j);
           const shore = K ? theMap[K.id] : undefined;
           if (
             shore?.terrain != null &&
@@ -2052,7 +2055,7 @@ export const BOT_MAX_FIGHTS = (): number =>
 export function botChainHops(
   input: TheInputAComputerRealmPlansFrom,
   c: Character,
-  startProv: Province | null | undefined,
+  startProv: AProvinceTheBotsNameByItsIdAndPlace | null | undefined,
   myStr: number,
   T: TheWeightsAMarchReads,
   hopsLeft: number,
@@ -2092,7 +2095,7 @@ export function botChainHops(
     const path = botPathDirs(input, pi, cur, ft, hopsLeft);
     if (!path?.length) break;
     for (const d of path) {
-      const N: Province | null | undefined = botNeighbourProv(input, cur, theWayOnThePath(d));
+      const N = botTheNeighbourOnTheMap(input, cur, theWayOnThePath(d));
       if (!N) break;
       moves.push(aMoveOrderOnThePath(d, 'Advance to frontier'));
       visited.add(N.id);
@@ -2110,13 +2113,16 @@ export function botChainHops(
 export function botDistantStrike(
   input: TheInputAComputerRealmPlansFrom,
   c: Character,
-  P: Province,
+  where: AProvinceTheBotsNameByItsIdAndPlace,
   myStr: number,
   T: TheWeightsAMarchReads,
   maxHops: number,
 ) {
   const pi = input.seat;
   if (maxHops <= 0) return null;
+  // the province he stands in, by its id (the walk below still reads the world's list: B-17cg)
+  const P = theWorldsProvincesAsTheyStand(input)[where.id];
+  if (!P) return null;
   const _pins = botPins(input);
   const margin = botMarginFor(input, c, T);
   const theMarch = THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.specialistsHostsMarch;
