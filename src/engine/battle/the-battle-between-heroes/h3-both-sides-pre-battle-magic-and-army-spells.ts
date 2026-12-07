@@ -226,6 +226,14 @@ export function bothSidesPreBattleMagicAndArmySpellsInTheBattleBetweenHeroes(
         const pick = done.theUndead[Math.floor(kcRng() * done.theUndead.length)];
         const [unit] = targets.splice(Number(pick), 1);
         if (!unit) throw new TypeError('an undead unit drawn among the enemy is not there');
+        // A battle fought on copies of the heroes (a Defend ride-out, a march's battle, a pursuit, a host raised in a
+        // province) took the unit off a copy's list only: the hero of the world who held it gives it up too, in place
+        // (his list may be the one the battle fights with), so it stands in the caster's host alone.
+        for (const aHero of asItsGuardReadsIt(G.characters) ?? []) {
+          const hisUnits = asItsGuardReadsIt(aHero)?.armies;
+          if (!Array.isArray(hisUnits)) continue;
+          for (let i = hisUnits.length - 1; i >= 0; i--) if (hisUnits[i] === unit) hisUnits.splice(i, 1);
+        }
         caster.armies = asItsGuardReadsIt(caster.armies) ?? [];
         caster.armies.push(unit);
         const rc = G.characters[caster.id];
