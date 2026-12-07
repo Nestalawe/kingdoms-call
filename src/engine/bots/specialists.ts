@@ -832,14 +832,19 @@ export function botSpyOrders(
   // harmlessly and the spy reports the province instead).
   {
     const I = botEnemyIntel(input);
-    let best: { readonly e: Character; readonly X: Province; readonly d: number; readonly sc: number } | null = null;
+    let best: {
+      readonly e: Character;
+      readonly X: ProvinceAsSeen | Province;
+      readonly d: number;
+      readonly sc: number;
+    } | null = null;
     for (const [k, r] of Object.entries(I.generals)) {
       if ((input.turn || 0) - r.turn > theWork.theTurnsAGeneralMayBeShadowedAfterHisLastPlacing) continue;
       const e = theCharactersOf(input).find((x) => x?.id === +k);
       if (!e || theRealmHasWordThatTheHeroFell(input, e.id) || !botSkillsUnknown(input, e)) continue; // dead as its realm knows (R-043)
       if (botRelationRaw(input, pi, r.player) === THE_STATES_TWO_REALMS_STAND_IN.allied) continue;
       if (r.provId === c.location) continue;
-      const X = theProvinceAt(input, r.provId);
+      const X = theProvincesItsViewLists(input)[r.provId];
       if (!X) continue;
       const d = botPathLenAny(input, P, X.id, theWork.theProvincesAwayASpyShadowsAGeneral);
       if (d == null || d + pre.length > THE_ORDERS_A_HERO_GIVES_IN_A_SEASON - 2) continue;
@@ -862,7 +867,12 @@ export function botSpyOrders(
           { action: 'spy', target: 'char:' + String(best.e.id), extra: '', desc: 'Spy on ' + best.e.name },
         ];
         if (out.length < THE_ORDERS_A_HERO_GIVES_IN_A_SEASON)
-          out.push({ action: 'spy', target: '', extra: '', desc: 'Spy on ' + best.X.name });
+          out.push({
+            action: 'spy',
+            target: '',
+            extra: '',
+            desc: 'Spy on ' + theNameItsViewOrMemoryGives(input, best.X.id),
+          });
         while (out.length < THE_ORDERS_A_HERO_GIVES_IN_A_SEASON)
           out.push(
             aPaddingOrder(input, 'lie-in-wait', {
@@ -2233,7 +2243,7 @@ export function botDistantStrike(
     if (moves.length >= maxHops) break;
     const N = botNeighbourProv(input, cur, theWayOnThePath(d));
     if (!N) break;
-    moves.push(aMoveOrderOnThePath(d, 'March on ' + String(theWorldsProvincesAsTheyStand(input)[best.id]?.name)));
+    moves.push(aMoveOrderOnThePath(d, 'March on ' + theNameItsViewOrMemoryGives(input, best.id)));
     visited.add(N.id);
     cur = N;
   }
