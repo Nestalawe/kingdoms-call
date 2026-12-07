@@ -16,7 +16,7 @@ import {
   botKnowsOfGravesHere,
   botNeighbourProv,
   botScouted,
-  botSeesChar,
+  botTheHeroesItSeesAsItsViewShowsThem,
   theRealmHasWordThatTheHeroFell,
   botVisibleCharsIn,
   botBelievedOwner,
@@ -38,6 +38,7 @@ import { botPins } from './phase-one.ts';
 import { _charTitleMerit } from '../titles/reckoning.ts';
 import {
   botAssumedChar,
+  botTheRivalAsItsNoteGivesHim,
   botDefenceNeed,
   botDrillOrder,
   botEnemyDefence,
@@ -126,12 +127,6 @@ interface AQuarry {
   readonly sc: number;
   forecast?: ADuelsForecast;
   bet?: number;
-}
-/** The world's characters, where the code tests the list for a gap. */
-function theCharactersOf(input: TheInputAComputerRealmPlansFrom): readonly (Character | null | undefined)[] {
-  // the saved game, for the reads still to fix: its own (B-17ci)
-  const G = input.theSavedGameForTheReadsStillToFix;
-  return asItsGuardReadsIt(G.characters) ?? [];
 }
 /** A hero's units, where the code guards them as if they may be missing. */
 function theUnitsOf(c: Character): readonly Army[] {
@@ -617,14 +612,22 @@ export function botHuntTarget(
   if (!from) return null;
   const cands: AQuarry[] = [];
   const I = botEnemyIntel(input);
-  theCharactersOf(input).forEach((e) => {
-    if (!e || theRealmHasWordThatTheHeroFell(input, e.id)) return; // fallen only as the realm has word (R-043, B-17k1)
+  // B-17cg (R-043): the heroes it sees, as its view shows them, then those its notes place out of its sight, as its
+  // notes give them (R-243: a rival realm's hero of no race, of his realm's creed as its card shows it)
+  const theSeen = botTheHeroesItSeesAsItsViewShowsThem(input, pi);
+  const theIdsSeen = new Set<number>(theSeen.map((e) => e.id));
+  const theNoted = Object.keys(I.heroes)
+    .map(Number)
+    .filter((id) => !theIdsSeen.has(id))
+    .flatMap((id) => botTheRivalAsItsNoteGivesHim(input, id) ?? []);
+  [...theSeen, ...theNoted].forEach((e) => {
+    if (theRealmHasWordThatTheHeroFell(input, e.id)) return; // fallen only as the realm has word (R-043, B-17k1)
     // a quarry must be one this realm can SEE right now — the same rule that builds a human's
     // Encounter Character dropdown (enemyCharVisibleTo). Bots were hunting heroes across the map by
     // reading their true position out of the game state.
     // Sept 2026 (Toby: track down enemy heroes): an unarmed hero placed lately (the hunts' weight of turns) is
     // stalked to the province of that placing — the hunter walks there and lies in wait.
-    const seen = botSeesChar(input, pi, e);
+    const seen = theIdsSeen.has(e.id);
     const sighting = I.heroes[e.id];
     const mem =
       !seen &&
