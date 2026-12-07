@@ -72,7 +72,7 @@ import {
   aPaddingOrder,
 } from './the-bots-record-of-their-choices-per-realm-per-turn-kept-outside-the-save.ts';
 import { theViewOfARealmForTheInput } from './intel.ts';
-import type { AProvinceTheBotsNameByItsIdAndPlace } from './intel.ts';
+import type { AProvinceTheBotsNameByItsId, AProvinceTheBotsNameByItsIdAndPlace } from './intel.ts';
 /** The world's provinces as they stand, where the code reads the list unguarded. */
 function theWorldsProvincesAsTheyStand(input: TheInputAComputerRealmPlansFrom) {
   // the saved game, for the reads still to fix: its own (B-17ci)
@@ -992,10 +992,12 @@ export function botBeatableLair(input: TheInputAComputerRealmPlansFrom, c: Chara
 export function botBeatableLairIn(
   input: TheInputAComputerRealmPlansFrom,
   c: Character,
-  prov: Province | null | undefined,
+  prov: AProvinceTheBotsNameByItsId | null | undefined,
 ) {
+  // the world's record of each feature, by the place the view lists (botKnownFeaturesAndTheirPlaces): the realm's
+  // rumour odds are kept on it
   const features: readonly (ProvinceFeature | null | undefined)[] | null | undefined = asItsGuardReadsIt(
-    prov?.features,
+    prov ? theWorldsProvincesAsTheyStand(input)[prov.id]?.features : undefined,
   );
   if (!prov || !features) return -1;
   const pi = asItsGuardReadsIt(c)?.player ?? null;

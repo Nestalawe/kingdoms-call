@@ -865,7 +865,10 @@ function theProvinceInTheRealmsView(input: TheInputAComputerRealmPlansFrom, pi: 
 }
 /** B-17cg (R-043): province `provId` as the computer realm's view lists it (all its report shows of it), or undefined
  *  where no turn kept the world. */
-export function botTheProvinceAsItsViewListsIt(input: TheInputAComputerRealmPlansFrom, provId: number | null | undefined) {
+export function botTheProvinceAsItsViewListsIt(
+  input: TheInputAComputerRealmPlansFrom,
+  provId: number | null | undefined,
+) {
   return provId == null ? undefined : theProvinceInTheRealmsView(input, input.seat, provId);
 }
 /** B-17cd (R-043): whether realm `pi`'s order forms give province `provId`'s land and wealth though it neither sees it
@@ -1170,7 +1173,7 @@ export function botGuessDefence(
     const garrison = b.owner !== pi ? theProvinceInTheRealmsView(input, pi, prov.id)?.garrison : undefined;
     if (garrison)
       return (
-        botBattleForce(input, null, garrison.flatMap(aCompanyAsTheEstimatesWeighIt), b.terrain ?? "", {
+        botBattleForce(input, null, garrison.flatMap(aCompanyAsTheEstimatesWeighIt), b.terrain ?? '', {
           defending: true,
           ownerPi: b.owner,
           theOwnerOfTheProvinceItDefends: b.owner,
@@ -1211,13 +1214,15 @@ export function botTheGuardsTheReportCounts(
 // The features its map shows: an undiscovered lair is not on this realm's map at all.
 // The view's own list (B-17bi, B-17cd): those it discovered, those its exploring revealed and every ritual site on land
 // it holds, as its report lists them. A world no turn kept aside is read as it stands: those it discovered.
-/** The features of province `prov` realm `pi`'s map shows, each with its place among the province's features. */
+/** The features of province `prov` (named by its id) realm `pi`'s map shows, each with its place among the province's
+ *  features. Each feature is the world's record of it, found by the place the view lists: the realm's rumour odds are
+ *  kept on it, and the view carries none (B-17ck finds them a home). */
 export function botKnownFeaturesAndTheirPlaces(
   input: TheInputAComputerRealmPlansFrom,
   pi: number,
-  prov: Province | null | undefined,
+  prov: AProvinceTheBotsNameByItsId | null | undefined,
 ): { readonly f: ProvinceFeature; readonly li: number }[] {
-  const all = asItsGuardReadsIt(prov?.features) ?? [];
+  const all = asItsGuardReadsIt(prov ? theWorldsProvincesAsTheyStand(input)[prov.id]?.features : undefined) ?? [];
   const seen = prov ? theProvinceInTheRealmsView(input, pi, prov.id) : undefined;
   if (seen)
     return seen.features.flatMap((k) => {
@@ -1226,7 +1231,10 @@ export function botKnownFeaturesAndTheirPlaces(
     });
   return all.flatMap((f, li) => (featDiscovered(f, pi) ? [{ f, li }] : []));
 }
-export function botKnownFeatures(input: TheInputAComputerRealmPlansFrom, prov: Province | null | undefined) {
+export function botKnownFeatures(
+  input: TheInputAComputerRealmPlansFrom,
+  prov: AProvinceTheBotsNameByItsId | null | undefined,
+) {
   return botKnownFeaturesAndTheirPlaces(input, input.seat, prov).map((k) => k.f);
 }
 // Does this realm know battlefield graves lie here? Reads the very record the report's "Graveyards
