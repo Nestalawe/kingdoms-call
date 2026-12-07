@@ -161,6 +161,12 @@ function theSkillsOf(c: AHeroOfSkills): TheSkillsByName {
 function theProvinceAt(input: TheInputAComputerRealmPlansFrom, k: number | null | undefined): Province | undefined {
   return theWorldsProvincesAsTheyStand(input)[k ?? -1];
 }
+/** R-043: whether wanderer `h` is marked just defeated (no Hire list offers him), as its report shows him: the report
+ *  is built on the world as the last turn ended, and the end of every turn clears the mark, so it shows none; where no
+ *  turn kept the world, as he stands. */
+function whetherItsReportMarksTheWandererJustDefeated(input: TheInputAComputerRealmPlansFrom, h: Character): boolean {
+  return !input.view() && !!h._justDefeated;
+}
 /** A move along a path botPathDirs found, whose steps may hold a gap: a gap reads no way, as `BOT_HEX_DIRS[undefined]`
  *  did (`-1` names none either). */
 function aMoveOrderOnThePath(d: number | undefined, desc: string) {
@@ -1283,7 +1289,7 @@ export function botMageOrders(
           h.alive &&
           h.player === null &&
           !h._isNeutralGuard &&
-          !h._justDefeated &&
+          !whetherItsReportMarksTheWandererJustDefeated(input, h) &&
           !h.isKing &&
           botSeesChar(input, pi, h) &&
           !whetherAHeroItSeesLeadsCompanies(input, h) // his companies as its report's band shows them (R-043)

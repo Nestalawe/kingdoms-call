@@ -928,4 +928,28 @@ describe("the bots' hero checks read the world as the last turn ended", () => {
     );
     expect(JSON.stringify(orders ?? null), 'the Charm cast on him').toContain(`"extra":"${String(wanderer.id)}"`);
   });
+  test('a mage charms a wanderer whom its report shows as any wanderer, though the world now marks him just defeated (R-043)', () => {
+    const { b } = stage();
+    const mage = b.hero({ player: 0, at: b.X, skills: { psychic: 2, march: 1 } });
+    const wanderer = b.hero({ player: 0, at: b.X });
+    wanderer.player = null;
+    const G = b.state();
+    upgradeGameState(G);
+    keepTheWorldTheComputerRealmsPlanFrom(G, playerView);
+    // the world as it stands marks him just defeated; its report, built on the world as the last turn ended (whose
+    // end clears every such mark), shows no mark
+    b.must(
+      G.characters.find((c) => c.id === wanderer.id),
+      'the wanderer',
+    )._justDefeated = true;
+    const orders = botMageOrders(
+      theInputAComputerRealmPlansFrom(G, 0),
+      b.must(
+        G.characters.find((c) => c.id === mage.id),
+        'the mage',
+      ),
+      [],
+    );
+    expect(JSON.stringify(orders ?? null), 'the Charm cast on him').toContain(`"extra":"${String(wanderer.id)}"`);
+  });
 });
