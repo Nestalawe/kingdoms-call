@@ -1056,7 +1056,7 @@ export function botThiefOrders(
             50 + 10 * th - (PEN[k.f.monster.power || 'Weak'] ?? 0) >=
               theTheft.theChanceFromWhichAThiefRobsAGuardiansHoard &&
             !(k.rumour && k.rumour.band >= 101) &&
-            !(asItsGuardReadsIt(k.f._pickedCleanBy) ?? []).includes(pi),
+            !k.f.pickedClean,
         )
         .sort((a, b) => b.grade - a.grade || a.d - b.d)[0]; // 2026-09-29: never a hoard this realm has already emptied
       if (lair) {
