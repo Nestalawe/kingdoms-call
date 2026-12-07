@@ -102,7 +102,8 @@ export function theViewOfAWorldNoTurnKeptMadeOnTheSpot(
   const theRealmsItHasMet = (seat: number) =>
     theRealms.flatMap((_, j) =>
       j !== seat &&
-      theStateThePairsEntryHolds(asItsGuardReadsIt(staged.relations), seat, j) !== THE_STATES_TWO_REALMS_STAND_IN.neutral
+      theStateThePairsEntryHolds(asItsGuardReadsIt(staged.relations), seat, j) !==
+        THE_STATES_TWO_REALMS_STAND_IN.neutral
         ? [j]
         : [],
     );

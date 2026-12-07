@@ -16,10 +16,7 @@ import { ALIGNMENTS_P, heroHireWage } from '../rules-on-plain-values/alignments-
 import { THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY } from './the-bots-valuation-of-each-alignment-ability-keyed-by-the-ability.ts';
 import { theWageOfACompany } from '../rules-on-plain-values/the-price-of-a-company-of-a-type-and-the-wage-a-company-draws-before-its-cuts.ts';
 import { aCompanyDrawsNoWage } from '../rules-on-plain-values/the-chance-a-practice-alone-raises-a-skill-and-the-price-and-wage-a-druid-or-a-host-leader-cuts.ts';
-import {
-  aRealmsDiscoveriesLetABeastFollowWithoutItsDruid,
-  doARealmsDiscoveriesWaiveTheHiringBan,
-} from '../rules/the-registry-of-discovery-effects.ts';
+import { aRealmsDiscoveriesLetABeastFollowWithoutItsDruid } from '../rules/the-registry-of-discovery-effects.ts';
 import { druIdPenaltyMult } from '../world/tables.ts';
 import { hexDistP } from '../world/map-helpers.ts';
 import { actionSpellsAHeroMayCastInASchoolEachTurnWithTheCastsHisTitlesAdd } from '../rules-on-plain-values/spells-each-school-allows-a-turn-and-a-fight.ts';
@@ -82,7 +79,6 @@ import type { ABotRealmsLedger, ABotRealmsRoles, ABotRealmsSpending, TheBotLedge
 import type { Army, Character, Grave, Province, ProvinceFeature } from '../../schemas/saved-game-state.ts';
 import { aCopyMadeThroughJson } from '../rules-on-plain-values/a-copy-made-through-json-and-typed-as-its-original.ts';
 import { asItsGuardReadsIt } from '../rules-on-plain-values/a-guarded-value-read-as-it-is-and-a-skill-held-above-nothing.ts';
-import { botTaxIncome } from '../rules-on-plain-values/the-bare-tax-of-the-provinces-a-realm-holds.ts';
 import { aHerosRatingAgainstALairAsTheHuntingRumoursSaveIt } from '../rules-on-plain-values/a-heros-rating-against-a-lair-the-hunting-rumours-save-beside-the-odds-he-was-told.ts';
 
 const theGeneralship = THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.strategyGeneralship;
@@ -116,12 +112,6 @@ import { theAlignmentARealmReadsAs } from '../rules-on-plain-values/the-alignmen
 import type { TheInputAComputerRealmPlansFrom } from './the-input-a-computer-realm-plans-from-its-view-its-realm-its-heroes-and-its-door.ts';
 import { botTurnCache, whetherTheProvinceIsItsOwnAsItsViewShows } from './intel.ts';
 import { theMapsColumnsAndRows } from './intel.ts';
-/** The world's provinces as they stand, where the code reads the list unguarded. */
-function theWorldsProvincesAsTheyStand(input: TheInputAComputerRealmPlansFrom) {
-  // the saved game, for the reads still to fix: its own (B-17cg)
-  const G = input.theSavedGameForTheReadsStillToFix;
-  return G.world.provinces;
-}
 /** The realms as they stand, where the code reads the list unguarded. */
 function theWorldsRealmsAsTheyStand(input: TheInputAComputerRealmPlansFrom) {
   // the saved game, for the reads still to fix: its own (B-17cg)
@@ -182,31 +172,12 @@ export function botHomeId(input: TheInputAComputerRealmPlansFrom) {
   const home = input.realm()?.homeProvinceId;
   // its own land, its wealth and its kind from its view (B-17bo, B-17cg)
   const view = input.view();
-  if (view) {
-    if (home != null && view.provinces[home]?.id === home && view.sight.owned.has(home)) return home;
-    let theRichest: (typeof view.provinces)[number] | null = null;
-    for (const x of view.provinces)
-      if (
-        view.sight.owned.has(x.id) &&
-        x.terrain !== 'sea' &&
-        (!theRichest || (x.tax ?? 0) > (theRichest.tax ?? 0))
-      )
-        theRichest = x;
-    return theRichest ? theRichest.id : null;
-  }
-  const h = theWorldsProvincesAsTheyStand(input)[home ?? -1]; // a realm of no home reads no province, as `provinces[undefined]` did
-  if (whetherTheProvinceIsItsOwnAsItsViewShows(input, h)) return h.id;
-  let best: Province | null = null;
-  for (const x of theProvincesOf(input)) {
-    if (
-      asItsGuardReadsIt(x) &&
-      whetherTheProvinceIsItsOwnAsItsViewShows(input, x) &&
-      x.terrain !== 'sea' &&
-      (!best || (x.tax || 0) > (best.tax || 0))
-    )
-      best = x;
-  }
-  return best ? best.id : null;
+  if (home != null && view.provinces[home]?.id === home && view.sight.owned.has(home)) return home;
+  let theRichest: (typeof view.provinces)[number] | null = null;
+  for (const x of view.provinces)
+    if (view.sight.owned.has(x.id) && x.terrain !== 'sea' && (!theRichest || (x.tax ?? 0) > (theRichest.tax ?? 0)))
+      theRichest = x;
+  return theRichest ? theRichest.id : null;
 }
 // The hops a column a bot's hero leads may make in a season, by land and at sea: its move pools by the turn's rule
 // (theMovePoolsOfAColumn), handed what computeMovePoolMax hands it (his March and Naval as they count, his realm's
@@ -260,14 +231,10 @@ export function botFleetOnly(armies: readonly (Army | null | undefined)[] | null
   armies = armies ?? [];
   return armies.length > 0 && armies.every((a) => a && BOT_SEA_ALL.has(a.type));
 }
-/** B-17cg (R-043): the land provinces (not sea) the computer realm holds as its view lists them, by id and place. Where
- *  no turn kept the world, those it holds as they stand. */
+/** B-17cg (R-043): the land provinces (not sea) the computer realm holds as its view lists them, by id and place. */
 function botItsOwnLandAsItsViewListsIt(input: TheInputAComputerRealmPlansFrom): AProvinceTheBotsNameByItsIdAndPlace[] {
   const view = input.view();
-  if (view) return view.provinces.filter((p) => view.sight.owned.has(p.id) && p.terrain !== 'sea');
-  return theProvincesOf(input).filter(
-    (p) => asItsGuardReadsIt(p) && whetherTheProvinceIsItsOwnAsItsViewShows(input, p) && p.terrain !== 'sea',
-  );
+  return view.provinces.filter((p) => view.sight.owned.has(p.id) && p.terrain !== 'sea');
 }
 export function botEmpireDiameter(input: TheInputAComputerRealmPlansFrom) {
   // its own land from its view where the turn kept the world (B-17bo), its kind as its view gives it (B-17cg)
@@ -500,20 +467,16 @@ export function botIsLeader(input: TheInputAComputerRealmPlansFrom, id: number) 
 // LEDGER — one treasury/upkeep budget per bot per turn, shared by the movement and economy passes
 // so a recruit written in phase 0 by a marching host is not double-spent by an idle holder later.
 export function botLedger(input: TheInputAComputerRealmPlansFrom): ABotRealmsLedger {
-  // the saved game, for the reads still to fix: its own (B-17cg)
-  const G = input.theSavedGameForTheReadsStillToFix;
   const pi = input.seat;
   const cache = botTurnCache(input);
   const kept = cache.ledger[pi];
   if (kept) return kept;
-  // its chest from its view where the turn kept the world aside (B-17bl)
+  // its chest from its view (B-17bl)
   const view = input.view();
   const T = botTuning(input, pi),
-    playersGold = view ? view.me.gold : input.realm()?.gold;
-  // its income from its own provinces' tax as its view shows them where the turn kept the world aside (B-17bl)
-  const income = view
-    ? view.provinces.reduce((inc, p) => (p.seen.owned ? inc + (Number(p.tax) || 0) : inc), 0)
-    : botTaxIncome(G, pi);
+    playersGold = view.me.gold;
+  // its income from its own provinces' tax as its view shows them (B-17bl)
+  const income = view.provinces.reduce((inc, p) => (p.seen.owned ? inc + (Number(p.tax) || 0) : inc), 0);
   // WAR FOOTING: at war (or facing a big enemy host) the bot spends its treasury down and lifts its
   // sustainable army ceiling toward the whole of its income; in peacetime it keeps the tuned cap + a small
   // chest.
@@ -530,7 +493,7 @@ export function botLedger(input: TheInputAComputerRealmPlansFrom): ABotRealmsLed
         ),
       )
     : T.goldReserve; // Sept 2026 (R9): at war, a share of the wages stays in the chest so a lost battle does not disband the army
-  const budget = (Number(playersGold) || 0) - reserve;
+  const budget = (playersGold || 0) - reserve;
   // "As much as they can afford": wages are paid from the treasury, not just income, so a chest can
   // carry a deficit. The cap is the income share PLUS a third of the free treasury — a host the
   // realm can pay for four turns while the conquests it makes pay it back.
@@ -569,7 +532,7 @@ export function botLedger(input: TheInputAComputerRealmPlansFrom): ABotRealmsLed
     L.budget -= L.warChest;
   }
   const diag: TheBotLedgersTally = {
-    gold: Number(playersGold) || 0,
+    gold: playersGold || 0,
     income,
     reserve,
     budget0: budget,
@@ -1032,35 +995,15 @@ export function botHireOrder(input: TheInputAComputerRealmPlansFrom, c: Characte
   const pi = input.seat;
   const hired = L.hired ?? new Set<number>();
   L.hired = hired; // one claimant per wanderer per turn
-  // the Hire Hero order's waiver of the ban between Divine and Undead (Diplomatic Protocols), asked as the order asks it
-  const theBanWaived = doARealmsDiscoveriesWaiveTheHiringBan(input.realm());
   // botSeesChar — a hero standing beside our own character is normally plainly visible, but one who
   // moved in unspotted, is Invisible or wears a Cloak of Many Faces is not, and the human's Hire
   // list would not offer them either.
   // the wanderers its Hire list offers where the hero stands, as the report lists them with their wage (R-043): the
-  // hiring list's sight, no guard and none just defeated; where no turn kept the world, the wanderers as they stand
+  // hiring list's sight, no guard and none just defeated
   const view = input.view();
-  const listed = view
-    ? (view.provinces[c.location]?.wanderersItCouldHire ?? []).flatMap((w) =>
-        w.id == null ? [] : [{ id: w.id, name: w.name ?? '', wage: w.hireWage ?? null }],
-      )
-    : theCharactersOf(input).flatMap((h) =>
-        asItsGuardReadsIt(h) &&
-        h.alive &&
-        h.player === null &&
-        h.location === c.location &&
-        !h._isNeutralGuard &&
-        !h._justDefeated &&
-        botSeesChar(input, pi, h)
-          ? [
-              {
-                id: h.id,
-                name: h.name,
-                wage: heroHireWage(theAlignmentARealmReadsAs(input.realm()?.alignment), h.alignment, theBanWaived, h),
-              },
-            ]
-          : [],
-      );
+  const listed = (view.provinces[c.location]?.wanderersItCouldHire ?? []).flatMap((w) =>
+    w.id == null ? [] : [{ id: w.id, name: w.name ?? '', wage: w.hireWage ?? null }],
+  );
   const hh = listed.find((h) => !hired.has(h.id) && h.wage != null);
   if (!hh) return null;
   // Self-play finding: an uncapped court (15 heroes, no army) ate the whole wage budget. Cap heroes
@@ -1126,7 +1069,10 @@ function isTheSavedGamesProvince(
   return 'characters' in p || 'garrisonArmies' in p;
 }
 /** botEnemyDefence's province where no viewer is named (no bots' caller names none): as it stands. */
-function theProvinceAsItStandsForNoViewer(input: TheInputAComputerRealmPlansFrom, prov: AProvinceTheBotsNameByItsIdAndPlace) {
+function theProvinceAsItStandsForNoViewer(
+  input: TheInputAComputerRealmPlansFrom,
+  prov: AProvinceTheBotsNameByItsIdAndPlace,
+) {
   return isTheSavedGamesProvince(prov) ? prov : theProvincesOf(input).find((x) => asItsGuardReadsIt(x)?.id === prov.id);
 }
 // A province worth defending: the bot's home capital, or Rich land (tax ≥ 7). Marginal frontier
@@ -1330,14 +1276,10 @@ export function botEnemyHostsIn(
     : [];
 }
 /** B-17cg (R-043): whether a battle stands unresolved in province `provId` and who holds it, as the realm's view shows
- *  them (a province where a hero of its own stands). Where no turn kept the world, as it stands. */
+ *  them (a province where a hero of its own stands). */
 function botTheProvinceAsTheRealmSeesItHere(input: TheInputAComputerRealmPlansFrom, provId: number) {
-  if (input.view()) {
-    const seen = botTheProvinceAsItsViewListsIt(input, provId);
-    return { battleUnresolved: !!seen?.battleUnresolved, owner: seen?.owner };
-  }
-  const P = theWorldsProvincesAsTheyStand(input)[provId];
-  return { battleUnresolved: !!P?._battleUnresolved, owner: P?.owner };
+  const seen = botTheProvinceAsItsViewListsIt(input, provId);
+  return { battleUnresolved: !!seen?.battleUnresolved, owner: seen?.owner };
 }
 // A host in CONTACT: battle running here, a visible at-war host here or next door, or standing on enemy ground.
 export function botInContact(input: TheInputAComputerRealmPlansFrom, c: Character | null | undefined) {
@@ -1348,7 +1290,11 @@ export function botInContact(input: TheInputAComputerRealmPlansFrom, c: Characte
   // the battle and the holder where its own host stands, as its view shows them (B-17cg)
   const here = botTheProvinceAsTheRealmSeesItHere(input, P.id);
   if (here.battleUnresolved || botEnemyHostsIn(input, P).length) return true;
-  if (here.owner != null && here.owner !== pi && botRelationRaw(input, pi, here.owner) === THE_STATES_TWO_REALMS_STAND_IN.atWar)
+  if (
+    here.owner != null &&
+    here.owner !== pi &&
+    botRelationRaw(input, pi, here.owner) === THE_STATES_TWO_REALMS_STAND_IN.atWar
+  )
     return true;
   for (let i = 0; i < 6; i++) {
     const N = botTheNeighbourOnTheMap(input, P, i);
@@ -1460,7 +1406,7 @@ export function botUpkeep(input: TheInputAComputerRealmPlansFrom) {
   // its own heroes, and the companies garrisoned in the provinces it holds, from its view where the turn kept the world
   // aside (B-17bl, B-17bn): its books hold those companies whole, as the wage rule reads them
   const view = input.view();
-  const itsHeroes = view ? view.ownHeroes : theCharactersOf(input);
+  const itsHeroes = view.ownHeroes;
   itsHeroes.forEach((c) => {
     if (asItsGuardReadsIt(c) && c.alive && c.player === pi)
       (asItsGuardReadsIt(c.armies) ?? []).forEach((a: AUnitAsTheWagesReadIt) => {
@@ -1470,11 +1416,7 @@ export function botUpkeep(input: TheInputAComputerRealmPlansFrom) {
   });
   // Sept 2026: garrison units draw wages too (the engine bills them alongside field armies) — the
   // solvency guard must see them now that bots garrison every province.
-  const itsGarrisons: readonly AUnitAsTheWagesReadIt[] = view
-    ? view.books.unitsGarrisonedInTheProvincesItHolds
-    : theProvincesOf(input).flatMap((p) =>
-        asItsGuardReadsIt(p) && p.owner === pi ? (asItsGuardReadsIt(p.garrisonArmies) ?? []) : [],
-      );
+  const itsGarrisons: readonly AUnitAsTheWagesReadIt[] = view.books.unitsGarrisonedInTheProvincesItHolds;
   itsGarrisons.forEach((a) => {
     if (aCompanyDrawsNoWage(a)) return;
     w += theWageOfACompany(a);
@@ -1499,7 +1441,7 @@ export function botAtWar(input: TheInputAComputerRealmPlansFrom) {
     (p, j) =>
       j !== pi &&
       asItsGuardReadsIt(p) &&
-      !(view?.me._encountered.includes(j) ? view.realms[j]?.eliminated : p._eliminated) && // a beaten realm, as its Diplomacy card says (R-043, B-17k1); not its king's life, unseen
+      !(view.me._encountered.includes(j) ? view.realms[j]?.eliminated : p._eliminated) && // a beaten realm, as its Diplomacy card says (R-043, B-17k1); not its king's life, unseen
       botRelationRaw(input, pi, j) === THE_STATES_TWO_REALMS_STAND_IN.atWar,
   );
 }
@@ -1539,10 +1481,7 @@ export function botTheFleetAProvinceRaisesAsItsViewShows(
 }
 // Sept 2026: an at-war ENEMY coast one sea-hop from this province (the only naval reason worth a
 // fleet while land remains to conquer).
-export function botNavalEnemyCoast(
-  input: TheInputAComputerRealmPlansFrom,
-  prov: AProvinceTheBotsNameByItsIdAndPlace,
-) {
+export function botNavalEnemyCoast(input: TheInputAComputerRealmPlansFrom, prov: AProvinceTheBotsNameByItsIdAndPlace) {
   const pi = input.seat;
   // the land and sea as the realm's map shows them (B-17cg)
   const theMap = botMapAsKnown(input, pi);
@@ -1591,11 +1530,8 @@ export function botMagicScore(c: Character) {
   );
 }
 export function botLandCount(input: TheInputAComputerRealmPlansFrom) {
-  const pi = input.seat;
-  // its own land provinces from its view where the turn kept the world aside (B-17bl)
-  const view = input.view();
-  if (view) return view.provinces.filter((p) => p.seen.owned && p.terrain !== 'sea').length;
-  return theProvincesOf(input).filter((p) => asItsGuardReadsIt(p) && p.owner === pi && p.terrain !== 'sea').length;
+  // its own land provinces from its view (B-17bl)
+  return input.view().provinces.filter((p) => p.seen.owned && p.terrain !== 'sea').length;
 }
 // DRILL: a commander leading enough land/air units practises Tactical in every spare phase (levels the
 // skill AND promotes unit quality); a fleet commander drills Naval. Else the phase is a Hold.
@@ -2005,8 +1941,7 @@ export function botLiftable(t: string) {
 export function botAssumedChar(input: TheInputAComputerRealmPlansFrom, e: Character) {
   const pi = input.seat;
   if (e.player === pi) return e; // our own
-  // B-17bx: a hero of no realm as the view shows him; as he is where no turn kept the world
-  if (e.player == null && !input.view()) return e;
+  // B-17bx: a hero of no realm as the view shows him
   const k = botKnownSkills(input, pi, e);
   const c = aCopyMadeThroughJson(e);
   c.skills = k ? { ...k } : { ...BOT_ASSUMED_SKILLS };
