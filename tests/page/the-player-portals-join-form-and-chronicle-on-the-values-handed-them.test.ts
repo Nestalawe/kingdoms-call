@@ -3,7 +3,8 @@
 // the value that reaches it, so a fault planted in one is red: the join form (its box, its skills, the alignment it falls
 // back to when one is taken, its checks before the realm is sent, the database's refusals), and the chronicle (the
 // game's end, the heroes' sections by phase, the battles' sides, the tinted names, a name that starts another tinted
-// whole (P1-21s), the intelligence and the dispatches). A battle's side is read by the kind the report gives its line
+// whole (P1-21s) and never again inside it (KD-132), a line tinted from the names it records alone (R-251), the
+// intelligence and the dispatches). A battle's side is read by the kind the report gives its line
 // alone (a line whose words open with the force marker, with no kind, is a line), and its colour only as six hex digits
 // (any other form: the default grey).
 // Level 4 (page): the file loads the page's start-up (its database client), so no lower level reaches it; the portal is
@@ -594,7 +595,63 @@ describe('the chronicle', () => {
         .filter((span) => span.getAttribute('style') === 'color:' + colour)
         .map((span) => span.textContent);
     expect(tinted('#2222aa')).toEqual(['Ashen Reach']);
-    expect(tinted('#aa2222')).toContain('Ashen');
+    // KD-132: the shorter name is tinted on its own line only, never again inside the longer one.
+    expect(tinted('#aa2222')).toEqual(['Ashen']);
+  });
+  test('a line that records its names is tinted from them alone (R-251): a company in its realm, a guardian by its grade', () => {
+    const report = aReport(
+      [
+        {
+          text: "Brenna's Wyvern Riders of Fernholt ride past the Acid Wyvern to Kraken Deep, where the Kraken sleeps.",
+          charId: 1,
+          phase: 1,
+          names: [
+            { name: 'Brenna', is: 'hero', whose: 1 },
+            { name: 'Wyvern Riders', is: 'unit', whose: 1 },
+            { name: 'Fernholt', is: 'realm', whose: 1 },
+            { name: 'Acid Wyvern', is: 'guardian', in: 'Wyvern Fells' },
+            { name: 'Kraken Deep', is: 'province' },
+            { name: 'Kraken', is: 'guardian', in: 'Kraken Deep' },
+            { name: 'Sly Tom', is: 'hero', whose: 0 },
+            { name: 7, is: 'hero' },
+            { name: 'Dara', is: 'a dragon' },
+          ],
+        },
+        { text: 'Sly Tom spies the Acid Wyvern.', charId: 1, phase: 2 },
+        { text: 'Sly Tom spies the Acid Wyvern again.', charId: 1, phase: 3, names: [] },
+      ],
+      {
+        allKingdoms: [
+          { name: 'Ostmark', color: '#aa3333' },
+          { name: 'Fernholt', color: '#2266aa' },
+        ],
+        heroSightings: [{ type: 'enemy', name: 'Sly Tom', kingdomColor: '#aa3333' }],
+        knownFeatures: [
+          { monster: 'Acid Wyvern', name: 'Acid Pools', province: 'Wyvern Fells', monsterPower: 'Legendary' },
+          { monster: 'Kraken', name: 'The Drowned Hall', province: 'Elsewhere', monsterPower: 'Legendary' },
+        ],
+      },
+    );
+    theChronicleOf(report, aReport([]));
+    const spans = [...theElement('report-log').querySelectorAll('.log-entry span')];
+    const colourOf = (words: string) => spans.find((s) => s.textContent === words)?.getAttribute('style');
+    const fernholts = colourOf('Fernholt');
+    expect(fernholts).toMatch(/^color:#[0-9a-f]+$/);
+    expect(colourOf('Wyvern Riders')).toBe(fernholts);
+    expect(colourOf('Brenna')).toBe(fernholts);
+    expect(colourOf('Acid Wyvern')).toBe('color:#5a0a9a');
+    // No name is tinted inside another, the sea keeps its whole name, and a guardian of a lair this realm doesn't know
+    // in that province isn't tinted.
+    expect(spans.filter((s) => s.querySelector('span'))).toEqual([]);
+    expect(spans.map((s) => s.textContent)).not.toContain('Wyvern');
+    expect(spans.map((s) => s.textContent)).not.toContain('Kraken Deep');
+    expect(spans.map((s) => s.textContent)).not.toContain('Kraken');
+    expect(textOf('report-log')).toContain('to Kraken Deep, where the Kraken sleeps.');
+    // A line with no names is tinted by the names this realm knows, as before; one that records none, not at all.
+    const lines = [...theElement('report-log').querySelectorAll('.log-entry')];
+    const theLine = (words: string) => lines.find((l) => l.textContent.trim() === words)?.innerHTML.trim();
+    expect(theLine('Sly Tom spies the Acid Wyvern.')).toMatch(/^<span style="color:#[0-9a-f]+">Sly Tom<\/span>/);
+    expect(theLine('Sly Tom spies the Acid Wyvern again.')).toBe('Sly Tom spies the Acid Wyvern again.');
   });
   test('the intelligence: each title its block, a tag of no name, lines by phase and none; the dispatches their own section', () => {
     const report = aReport([

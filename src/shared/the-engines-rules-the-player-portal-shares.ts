@@ -185,3 +185,9 @@ export {
   isTheRaceTheWildsOrOneOfItsSubRaces,
   theWildsSubRaceOf,
 } from '../engine/rules-on-plain-values/whether-a-race-is-the-wilds-or-one-of-its-sub-races.ts';
+export {
+  whereEachNameStandsInTheWords,
+  type ANameALineRecords,
+  type WhatANameIs,
+  type WhoseANameIs,
+} from '../engine/rules-on-plain-values/a-name-a-line-records-and-where-it-stands-in-its-words.ts';
