@@ -369,13 +369,7 @@ export function botWarAssess(
   // the realms as its Diplomacy cards list them (B-17cg)
   for (const k of view.realms.keys()) {
     // and its fall as its card shows it (R-043): a realm beaten this turn falls on its card once the turn ends
-    if (
-      k === pi ||
-      k === j ||
-      view.realms[k]?.conceded ||
-      view.realms[k]?.eliminated
-    )
-      continue;
+    if (k === pi || k === j || view.realms[k]?.conceded || view.realms[k]?.eliminated) continue;
     // R-043 (B-17k2): only the bot's own relations count; the rival's alliances and wars with other realms are not
     // on its realm's Diplomacy card, so the rival is weighed by his own strength
     const rpk = botRelationRaw(input, pi, k);

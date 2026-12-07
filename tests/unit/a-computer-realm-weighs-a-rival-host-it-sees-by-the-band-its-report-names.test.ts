@@ -743,7 +743,7 @@ describe('a computer realm weighs a rival host it sees by the band its report na
     );
     const weights = { kingAttackMargin: 1.2, heroAttackMargin: 1.2, taxScoreWeight: 2, rivalBias: 1 };
     const strike = botSeaStrike(input, c, b.must(G.world.provinces[b.X.id], 'the middle'), 1000, weights, 3);
-    return { target: strike?.N.id, beyond: beyond.id, seenNow: input.view()?.provinces[between.id]?.race };
+    return { target: strike?.N.id, beyond: beyond.id, seenNow: input.view().provinces[between.id]?.race };
   };
   test('a fleet sails on through a sea out of sight that its map last showed as open water, though beasts hold it now (R-210)', () => {
     const { target, beyond, seenNow } = aRememberedSeaBetween(false);

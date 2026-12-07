@@ -228,12 +228,12 @@ describe("marching and the border read a computer realm's own land from its view
     expect(botIsEdge(theInputAComputerRealmPlansFrom(G, 0), at), 'its lost neighbours are open country').toBe(true);
   });
 
-  test('where no turn kept the world, the holder its map shows, as before', () => {
+  test('where no turn kept the world, the view its input makes on the spot no longer lists the lost land, as a kept one (F-5)', () => {
     const { b, lost } = stageTheLandItLost();
     const G = b.state();
     upgradeGameState(G);
     const at = b.must(G.world.provinces[lost.id], 'the lost province');
-    expect(botPassable(theInputAComputerRealmPlansFrom(G, 0), 0, at), 'passable, as its map shows it').toBe(true);
-    expect(botIsEdge(theInputAComputerRealmPlansFrom(G, 0), at), 'no edge, as its map shows it').toBe(false);
+    expect(botPassable(theInputAComputerRealmPlansFrom(G, 0), 0, at), 'the lost province, not passable').toBe(false);
+    expect(botIsEdge(theInputAComputerRealmPlansFrom(G, 0), at), 'its lost neighbours are open country').toBe(true);
   });
 });

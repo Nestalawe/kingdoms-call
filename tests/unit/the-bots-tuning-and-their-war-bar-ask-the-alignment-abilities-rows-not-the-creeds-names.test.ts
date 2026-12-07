@@ -58,9 +58,10 @@ describe("botWarAssess: the dark creeds' lower bar, by war without warning's row
     // `as`: a world made of the few fields botWarAssess reads, as it reads them
     const G = {
       turn: 3,
+      // the two have met: a realm never met shows no creed on any card (R-241)
       players: [
-        { alignment, name: '' },
-        { alignment, name: '' },
+        { alignment, name: '', _encountered: [1] },
+        { alignment, name: '', _encountered: [0] },
       ],
       characters: [{ id: 1, alive: true, isKing: true, player: 0, temper: 'Cowardly', location: 0, armies: [] }],
       world: { cols: 2, rows: 1, provinces: [{ id: 0, row: 0, col: 0, owner: 0, terrain: 'plains', name: 'Ashford' }] },
