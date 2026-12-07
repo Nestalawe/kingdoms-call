@@ -10,7 +10,8 @@
 // best skill where it sees him, by his whole sheet beside a hero of its own (B-17bx). A Neutral king's Broker chooses
 // among the wanderers its view lists for hire, by the best skill the list shows (B-17by). A best skill seen is read as
 // the middle of the fame band the report tells it in, never its level (B-17bx's review). A hunter and a duel stance
-// weigh a hero out of sight by the realm and crown the realm's note of him gives (B-17cb).
+// weigh a hero out of sight by the realm and crown the realm's note of him gives (B-17cb). A hunter's duel copy of a
+// rival hero takes his realm's creed as its card shows it and no race no report shows (R-243).
 // Each case keeps the world, then changes the world as it stands, and asks the checks: an answer from the changed world
 // is a check still reading it.
 // Level 1 (unit): the checks called directly on the engine's modules, on the middle of a bot world
@@ -962,5 +963,37 @@ describe("the bots' hero checks read the world as the last turn ended", () => {
       });
     });
     expect(orders, 'he rides out to hire him').toContain(hire);
+  });
+  test("a hunter's duel copy of a rival hero: his realm's creed as its card shows, none never met, no race (R-243)", () => {
+    const { b, me } = stage();
+    me['_encountered'] = [2];
+    b.must(b.G.players[2], 'realm 2')['alignment'] = 'Good';
+    // two Orcs of a personal creed of their own: one of a realm it has met, one of a realm it never met
+    const ofAMetRealm = b.hero({ player: 2, at: b.X });
+    const ofAnUnmetRealm = b.hero({ player: 1, at: b.X });
+    for (const h of [ofAMetRealm, ofAnUnmetRealm]) {
+      h['race'] = 'Orc';
+      h['alignment'] = 'Evil';
+    }
+    const G = b.state();
+    upgradeGameState(G);
+    keepTheWorldTheComputerRealmsPlanFrom(G, playerView);
+    const theCopyOf = (h: typeof ofAMetRealm) => {
+      const copy = botAssumedChar(
+        theInputAComputerRealmPlansFrom(G, 0),
+        b.must(
+          G.characters.find((c) => c.id === h.id),
+          'a saved hero',
+        ),
+      );
+      return [copy.race, copy.alignment];
+    };
+    expect(
+      [theCopyOf(ofAMetRealm), theCopyOf(ofAnUnmetRealm)],
+      "his realm's creed as its card shows (none for a realm never met), and no race, as no report shows one",
+    ).toEqual([
+      ['', 'Good'],
+      ['', ''],
+    ]);
   });
 });

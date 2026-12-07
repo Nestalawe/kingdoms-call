@@ -1420,7 +1420,7 @@ function theAlignmentOfAHeroAsTheViewerKnowsIt(
 }
 /** B-17ce (R-043): the race realm `viewerPi`'s report shows of realm `j`: its own; none of another realm, as no
  *  report shows a realm's race. With no viewer named, or where no turn kept the world, the realm's race. */
-function theRaceOfARealmAsTheViewerKnowsIt(
+export function theRaceOfARealmAsTheViewerKnowsIt(
   input: TheInputAComputerRealmPlansFrom,
   j: number,
   viewerPi: number | null | undefined,

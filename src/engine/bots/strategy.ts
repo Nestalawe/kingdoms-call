@@ -107,7 +107,12 @@ import { theNameOfTheSpell } from './the-name-of-a-spell-by-its-slug.ts';
 import type { ProvinceId } from '../../schemas/ids-of-provinces-heroes-and-realms.ts';
 import { theAlignmentARealmReadsAs } from '../rules-on-plain-values/the-alignment-a-realm-reads-as-its-own-or-the-one-a-realm-of-none-reads-as.ts';
 import type { TheInputAComputerRealmPlansFrom } from './the-input-a-computer-realm-plans-from-its-view-its-realm-its-heroes-and-its-door.ts';
-import { botTurnCache, whetherTheProvinceIsItsOwnAsItsViewShows } from './intel.ts';
+import {
+  botTurnCache,
+  theCreedOfARealmAsTheComputerRealmKnowsIt,
+  theRaceOfARealmAsTheViewerKnowsIt,
+  whetherTheProvinceIsItsOwnAsItsViewShows,
+} from './intel.ts';
 import { theMapsColumnsAndRows } from './intel.ts';
 /** The world's characters, read as the code guards them (a world a test stages may lack the list). */
 function theCharactersOf(input: TheInputAComputerRealmPlansFrom) {
@@ -752,7 +757,13 @@ function theProvinceAsTheMusterReadsIt(
 ): AProvinceAsTheMusterReadsIt | null {
   const armyTypes = botTheLeviesOfAProvinceAsItsViewGivesThem(input, prov);
   if (!armyTypes) return null;
-  return { id: prov.id, row: prov.row, col: prov.col, race: botTheRaceOfAProvinceAsItsMapShows(input, prov), armyTypes };
+  return {
+    id: prov.id,
+    row: prov.row,
+    col: prov.col,
+    race: botTheRaceOfAProvinceAsItsMapShows(input, prov),
+    armyTypes,
+  };
 }
 export function botFieldRecruitTokens(
   input: TheInputAComputerRealmPlansFrom,
@@ -1388,8 +1399,10 @@ export function botRecruitableTypes(
           (botTheLeviesOfAProvinceAsItsViewGivesThem(theInput, x) ?? []).some(
             (t) => asItsGuardReadsIt(t) && !/garrison/i.test(t) && !BOT_NAVAL_TYPES.has(t),
           ) &&
-          RIV[(botTheRaceOfAProvinceAsItsMapShows(theInput, x) ?? '') || THE_RACE_A_COMPANY_OR_PROVINCE_OF_NO_RACE_READS_AS] !==
-            cmdr.race &&
+          RIV[
+            (botTheRaceOfAProvinceAsItsMapShows(theInput, x) ?? '') ||
+              THE_RACE_A_COMPANY_OR_PROVINCE_OF_NO_RACE_READS_AS
+          ] !== cmdr.race &&
           ((botPathLen(input, pi2, prov, x.id, false) ?? 0) || 99) <=
             theMusters.theHopsWithinWhichAProvinceOfKinLetsAGeneralPassOverAGrudgeRaceMuster,
       );
@@ -1954,6 +1967,11 @@ export function botAssumedChar(input: TheInputAComputerRealmPlansFrom, e: Charac
   // B-17bx: a hero of no realm as the view shows him
   const k = botKnownSkills(input, pi, e);
   const c = aCopyMadeThroughJson(e);
+  // R-243: a rival realm's hero takes his realm's race and creed as the realm knows them (his own aren't in its report)
+  if (e.player != null) {
+    c.race = theRaceOfARealmAsTheViewerKnowsIt(input, e.player, pi) ?? '';
+    c.alignment = theCreedOfARealmAsTheComputerRealmKnowsIt(input, e.player) ?? '';
+  }
   c.skills = k ? { ...k } : { ...BOT_ASSUMED_SKILLS };
   c.items = theItemsTheBotsKnowARivalsHeroCarries(input, pi, e);
   c.hp = c.maxHp = THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.rivalsSkills.theHitPointsTheBotsAssumeOfARivalsHero;
@@ -1971,7 +1989,7 @@ export function botAssumedChar(input: TheInputAComputerRealmPlansFrom, e: Charac
   }
   return c;
 }
-export function botSkillsUnknown(input: TheInputAComputerRealmPlansFrom, e: Character) {
+export function botSkillsUnknown(input: TheInputAComputerRealmPlansFrom, e: Parameters<typeof botKnownSkills>[2]) {
   const pi = input.seat;
   return botKnownSkills(input, pi, e) === null;
 }
