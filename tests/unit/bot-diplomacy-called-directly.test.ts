@@ -113,10 +113,13 @@ const NOTHING: BotDiplomacyCase = {
   check: () => ({ got: {}, want: {} }),
 };
 /** A board staged as every case is (`stageCase`), staged further by `more`, and readied for the function. */
+/** The world the case in hand staged: a computer realm's input whose realm is this world's stands for it. */
+let theWorldStaged: { readonly players?: readonly unknown[] } | undefined;
 const fresh = (more: (b: Board) => Staged) => {
   const b = board(engine, world, 0);
   const s = stageCase(b, { ...NOTHING, stage: more });
   const tc = ready(b, s);
+  theWorldStaged = b.G;
   return { b, tc, s };
 };
 const declarations = (tc: Raw) => json(tc['diploDeclarations']) as Declarations;
@@ -169,13 +172,14 @@ const DIPLOMACY = 'diplomacyResolutionOverturesPeaceAlliancesWarAndWarFrontWarni
 const MERGE = 'mergeTheRealmsSubmittedOrdersDeclarationsMessagesAndEncounterPlans';
 const FIRST_PHASE = 'startPhaseHealingSnapshotsAndStalledBattles';
 /** A call's arguments as recorded and as a stand-in reads them: a computer realm's input (B-17cj) as the state it
- *  holds and its seat, the two it takes the place of (B-17ck: when the input no longer holds the state, the input and
- *  its seat). */
+ *  stands for and its seat, the two it takes the place of. It stands for the staged world when its realm is that
+ *  world's own record; else it is recorded as itself. */
 const asRecorded = (args: readonly unknown[]): unknown[] => {
   const [first, ...rest] = args;
-  return typeof first === 'object' && first !== null && 'seat' in first && 'door' in first
-    ? [(first as TheInputAComputerRealmPlansFrom).theSavedGameForTheReadsStillToFix, first.seat, ...rest]
-    : [...args];
+  if (!(typeof first === 'object' && first !== null && 'seat' in first && 'door' in first)) return [...args];
+  const input = first as TheInputAComputerRealmPlansFrom;
+  const itsWorld = input.realm() === theWorldStaged?.players?.[input.seat] ? theWorldStaged : input;
+  return [itsWorld, input.seat, ...rest];
 };
 /** Stands `spy` in for `original` by a recorder that notes each call into `calls`, then does what `instead` does or,
  *  with none, makes the call. */
@@ -526,7 +530,9 @@ describe('What a whole turn can’t stage', () => {
     });
     (b.G.players as unknown[])[2] = null;
     botDiplomacy(tc);
-    expect(declarations(tc)['1']).toEqual({ 0: 'treat' });
+    // the view made on the spot fills the seat realm 2's heroes and land name with a realm, as a save always holds one
+    // (F-5); its card shows no creed, so realm 1 weighs it as a rival of none: war
+    expect(declarations(tc)['1']).toEqual({ 0: 'treat', 2: 'enemy' });
   });
   test('a bot whose rivals are missing from the context declares nothing', () => {
     const { tc } = fresh((bb) => {
@@ -545,7 +551,9 @@ describe('What a whole turn can’t stage', () => {
     });
     realm(b, 1)['_encountered'] = [];
     botDiplomacy(tc);
-    expect(declarations(tc)['1']).toEqual({ 0: 'treat', 2: 'treat' });
+    // its view, made on the spot from the record as it stands (F-5), shows no card for either: no creed it courts, so
+    // war on both rather than a Treat (R-043); the declarations still go to the rivals the context names
+    expect(declarations(tc)['1']).toEqual({ 0: 'enemy', 2: 'enemy' });
   });
   test('realms of no creed: a bot allied to a claimant keeps no faith with him (a creed must be named to be shared)', () => {
     const { b, tc } = fresh((bb) => {

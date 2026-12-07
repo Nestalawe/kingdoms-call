@@ -1,11 +1,13 @@
-// The report's copy and the bots' copy of the sight rule each give what they gave before (B-06bw: the sets both copies
-// read come from one rule in src/engine/sight/; nothing else in either copy changed).
+// The report's copy of the sight rule gives what it gave before, and the bots read the view it makes (B-06bw: the sets
+// both read come from one rule in src/engine/sight/; since F-5 the bots' sets are those of the realm's view).
 // One staged world, two realms with made-up names, every input written here; on it, each copy's province sets and
 // heroes are asserted as each gave them on the base, in the order each set holds them:
 // - the report's copy: playerView (src/engine/sight/what-each-realm-may-see-of-the-world.ts) for realm 0, its sets, each
 //   province's flags, the heroes it lists and the dead it knows of;
-// - the bots' copy: what a bot realm knows (botIntel, src/engine/bots/intel.ts), its sets, the context its hero rule
-//   reads, and the heroes it accounts for.
+// - the bots' copy: what a bot realm knows (botIntel, src/engine/bots/intel.ts), its sets, and the heroes it accounts
+//   for (it reads them from its view, so it keeps no context for the hero rule). No turn kept this world, so the realm's input makes its view on the spot
+//   (F-5, a maintainer's answer of 7 December): the bots' sets are those of that view, the report's own (its land as
+//   its record lists it, its spies' province of the turn the world ended with, the heroes the report lists).
 // A change to either copy, or to the rule both read, fails a case.
 //
 // Level 1 (unit): the two functions called directly on a world made here, on the engine's modules (the whole engine
@@ -226,7 +228,7 @@ describe("the report's copy of the sight rule", () => {
 });
 
 describe("the bots' copy of the sight rule", () => {
-  test("the bots' copy gives the sets it gave before, in the same order", () => {
+  test("the bots' copy gives the sets its view gives, in the view's order", () => {
     const I = botIntel(theInputAComputerRealmPlansFrom(stagedWorld(), 0), 0);
     expect(
       {
@@ -241,50 +243,34 @@ describe("the bots' copy of the sight rule", () => {
       },
       "the bots' sets",
     ).toEqual({
-      owned: [2, 7],
+      owned: [7],
       occupied: [7, 12],
-      spied: [21],
-      sight: [2, 7, 12, 21],
-      border: [1, 3, 8, 6, 13, 14, 11, 17, 23, 18, 15, 16, 20, 22],
+      spied: [14],
+      sight: [7, 12, 14],
+      border: [1, 2, 6, 8, 13, 11, 17, 23, 18, 15, 19, 20],
       remembered: [10, 3],
       visited: [3],
-      known: [2, 7, 12, 21, 1, 3, 8, 6, 13, 14, 11, 17, 23, 18, 15, 16, 20, 22, 10],
+      known: [7, 12, 14, 1, 2, 6, 8, 13, 11, 17, 23, 18, 15, 19, 20, 10, 3],
     });
   });
 
-  test("the bots' copy gives the context its hero rule reads as before, the same sets", () => {
-    const I = botIntel(theInputAComputerRealmPlansFrom(stagedWorld(), 0), 0);
-    expect(
-      {
-        ownedProvIds: [...I.ctx.ownedProvIds],
-        ownCharLocs: [...I.ctx.ownCharLocs],
-        spiedThisTurn: [...I.ctx.spiedThisTurn],
-        nearSpied: [...(I.ctx.nearSpied ?? [])],
-      },
-      "the bots' context",
-    ).toEqual({ ownedProvIds: [2, 7], ownCharLocs: [7, 12], spiedThisTurn: [21], nearSpied: [15, 16, 20, 22] });
-    expect(I.ctx.ownedProvIds, 'the owned set itself').toBe(I.owned);
-    expect(I.ctx.ownCharLocs, 'the occupied set itself').toBe(I.occupied);
-    expect(I.ctx.spiedThisTurn, 'the spied set itself').toBe(I.spied);
-  });
-
-  test("the bots' copy accounts for the heroes it accounted for before", () => {
+  test("the bots' copy accounts for the heroes its view shows", () => {
     const G = stagedWorld();
     expect(
       G.characters.filter((c) => botSeesChar(theInputAComputerRealmPlansFrom(G, 0), 0, c)).map((c) => c.id),
       "the heroes the bots' copy accounts for",
-    ).toEqual([0, 1, 3, 5, 6]);
+    ).toEqual([0, 1, 3, 4, 5, 6]);
   });
 
-  test("the bots' copy gives the sets it gave before, with a third hero of its own", () => {
+  test("the bots' copy gives the sets its view gives, with a third hero of its own", () => {
     const I = botIntel(theInputAComputerRealmPlansFrom(stagedWorld({ aThirdHeroOfItsOwn: true }), 0), 0);
     expect(
       { occupied: [...I.occupied], sight: [...I.sight], border: [...I.border] },
       "the bots' sets, with a third hero",
     ).toEqual({
       occupied: [7, 12, 8],
-      sight: [2, 7, 12, 8, 21],
-      border: [1, 3, 6, 13, 14, 11, 17, 23, 18, 9, 15, 16, 20, 22],
+      sight: [7, 12, 8, 14],
+      border: [1, 2, 6, 13, 11, 17, 23, 18, 3, 9, 15, 19, 20],
     });
   });
 });

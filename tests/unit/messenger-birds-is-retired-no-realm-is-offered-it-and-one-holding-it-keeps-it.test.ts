@@ -19,6 +19,7 @@ import { SAGE_DISCOVERIES_P } from '../../src/content/kingdoms-call-data.ts';
 import { DISC_BY_ID, discAvailableFor, discEligible } from '../../src/engine/discoveries.ts';
 import { retireDiscoveries } from '../../src/engine/heroes/skills-and-hp.ts';
 import { botResearchPick } from '../../src/engine/bots/missions.ts';
+import { theInputAComputerRealmPlansFrom } from '../../src/engine/bots/the-input-a-computer-realm-plans-from-its-view-its-realm-its-heroes-and-its-door.ts';
 
 const MESSENGER_BIRDS = SAGE_DISCOVERIES_P.find((d) => d.name === 'Messenger Birds');
 
@@ -54,8 +55,9 @@ describe('Messenger Birds is retired (R-140)', () => {
 
   test('a bot choosing between a pair that offers it never keeps it, whatever its text scores', () => {
     const G = { players: [{ alignment: 'Neutral' }], characters: [], world: { provinces: [] } };
-    expect(botResearchPick(G as never, 0, ['sd20', 'sd19'])).toBe('sd19');
-    expect(botResearchPick(G as never, 0, ['sd20'])).toBeUndefined();
+    const input = theInputAComputerRealmPlansFrom(G as never, 0);
+    expect(botResearchPick(input, ['sd20', 'sd19'])).toBe('sd19');
+    expect(botResearchPick(input, ['sd20'])).toBeUndefined();
   });
 
   test("a running game's save: a realm that holds it, with a pair offering it, keeps both through the upgrade", () => {

@@ -2,7 +2,7 @@
 // One sight rule, read by the turn's report (playerView, src/engine/sight/what-each-realm-may-see-of-the-world.ts) and by the
 // bots (botIntel, src/engine/bots/intel.ts): the sets both copies read. Each copy hands in its own three sets
 // (`owned`, `heroesThere`, `spied`). The test that holds the two copies together:
-// tests/unit/the-reports-copy-and-the-bots-copy-of-the-sight-rule-each-give-what-they-gave-before.test.ts.
+// tests/unit/the-reports-copy-of-the-sight-rule-gives-what-it-gave-before-and-the-bots-read-the-view-it-makes.test.ts.
 import { nearSpiedProvIds, type SightContext } from './heroes-in-sight-features-discovered-and-army-size-bands.ts';
 import { asItsGuardReadsIt } from '../rules-on-plain-values/a-guarded-value-read-as-it-is-and-a-skill-held-above-nothing.ts';
 import type { GameState } from '../../schemas/saved-game-state.ts';

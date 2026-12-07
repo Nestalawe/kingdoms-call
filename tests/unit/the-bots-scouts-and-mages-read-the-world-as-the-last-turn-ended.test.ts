@@ -16,6 +16,7 @@
 // (tests/lib/the-middle-of-a-bot-world-on-the-engines-modules.ts). Not lower: they read a whole world and the realm's
 // view of it.
 import { describe, expect, test } from 'vitest';
+import { botSpyTarget } from '../../src/engine/bots/spellcraft.ts';
 import { aBotBoard } from '../lib/the-middle-of-a-bot-world-on-the-engines-modules.ts';
 import {
   botCloakPre,
@@ -459,8 +460,10 @@ describe("a roamer's and a thief's choices read only what the realm's view shows
     b.own(theCrowned, 1);
     b.own(theRicher, 1);
     b.must(b.G.players[1], 'realm 1')['homeProvinceId'] = theRicher.id;
-    const memory = (owner: number, tax: number, isHomeCapitalOfOwner: boolean) => ({
+    // (each with its name, as a realm's memory of a province records it)
+    const memory = (name: string, owner: number, tax: number, isHomeCapitalOfOwner: boolean) => ({
       turn: 11,
+      name,
       terrain: 'plain',
       owner,
       tax,
@@ -468,8 +471,8 @@ describe("a roamer's and a thief's choices read only what the realm's view shows
       isHomeCapitalOfOwner,
     });
     b.must(b.G.players[0], 'realm 0')['_provMemory'] = {
-      [String(theCrowned.id)]: memory(1, 1, true),
-      [String(theRicher.id)]: memory(1, 3, false),
+      [String(theCrowned.id)]: memory(theCrowned.name, 1, 1, true),
+      [String(theRicher.id)]: memory(theRicher.name, 1, 3, false),
     };
     return { b, theCrowned };
   };
@@ -525,10 +528,18 @@ describe("a roamer's and a thief's choices read only what the realm's view shows
     const poorer = b.must(remembered[0], 'a province two away');
     const richer = b.must(remembered.at(-1), 'another province two away');
     // as last seen: the later one rich; as it is now, both poor
-    const memory = (tax: number) => ({ turn: 11, terrain: 'plain', owner: null, tax, armyTypes: [] });
+    // (each with its name, as a realm's memory of a province records it)
+    const memory = (tax: number, name: string) => ({
+      turn: 11,
+      name,
+      terrain: 'plain',
+      owner: null,
+      tax,
+      armyTypes: [],
+    });
     b.must(b.G.players[0], 'realm 0')['_provMemory'] = {
-      [String(poorer.id)]: memory(0),
-      [String(richer.id)]: memory(30),
+      [String(poorer.id)]: memory(0, poorer.name),
+      [String(richer.id)]: memory(30, richer.name),
     };
     // only remembered: no province it has visited lies beside them, for its order forms would give their wealth now
     // (B-17cd)
@@ -557,7 +568,15 @@ describe("a roamer's and a thief's choices read only what the realm's view shows
       const me = b.must(b.G.players[0], 'realm 0');
       me['_graveIntel'] = { [String(field.id)]: { turn: 11 } };
       me['_provMemory'] = {
-        [String(field.id)]: { turn: 11, terrain: 'plain', owner: lastSeenHolder, tax: 1, armyTypes: [] },
+        // (with its name, as a realm's memory of a province records it)
+        [String(field.id)]: {
+          turn: 11,
+          name: field.name,
+          terrain: 'plain',
+          owner: lastSeenHolder,
+          tax: 1,
+          armyTypes: [],
+        },
       };
       const him = b.hero({ player: 0, at: b.X, skills: { necromancy: 1, march: 1 } });
       const G = keptThen(b);
@@ -803,5 +822,130 @@ describe("a roamer's and a thief's choices read only what the realm's view shows
       3,
     );
     expect(target?.kind === 'garrison' ? target.provId : null, 'the garrison robbed').toBe(larger.id);
+  });
+  test("a spy's target weighs a rival's capital as its map crowns it, not as the saved game names it (R-043)", () => {
+    const { b, theCrowned } = twoRememberedProvincesOfARival();
+    const spy = b.hero({ player: 0, at: b.X, skills: { spy: 3, march: 1 } });
+    const G = keptThen(b);
+    const target = botSpyTarget(
+      theInputAComputerRealmPlansFrom(G, 0),
+      b.must(
+        G.characters.find((c) => c.id === spy.id),
+        'the spy',
+      ),
+      4,
+    );
+    expect(target?.X.id, 'the capital its memory crowned').toBe(theCrowned.id);
+  });
+  test("a thief's grand heist counts a vault's guard only as its view lists the garrison (R-043)", () => {
+    const b = aBotBoard(SEED);
+    b.G.turn = 12;
+    b.own(b.X, 0);
+    b.G.relations = { '0-1': THE_STATES_TWO_REALMS_STAND_IN.atWar };
+    b.must(b.G.players[0], 'realm 0')['_encountered'] = [1];
+    // two rich provinces of realm 1 beside its own, a hero of its own in each, no garrison in either as the last turn
+    // ended; since, the first has raised one, which its view doesn't list
+    const [guarded, open] = [...b.ring1].sort((p, q) => p.id - q.id);
+    const theGuarded = b.must(guarded, 'a province beside the middle');
+    const theOpen = b.must(open, 'another province beside the middle');
+    for (const p of [theGuarded, theOpen]) {
+      b.own(p, 1);
+      p.tax = 9;
+      b.hero({ player: 0, at: p });
+    }
+    const thief = b.hero({ player: 0, at: b.X, skills: { thief: 7, march: 1 } });
+    const G = keptThen(b);
+    b.must(G.world.provinces[theGuarded.id], 'the first').garrisonArmies = [
+      { type: 'Militia', quality: 'Regular', race: 'Human', unitName: 'Militia #1' },
+    ];
+    const orders = botThiefOrders(
+      theInputAComputerRealmPlansFrom(G, 0),
+      b.must(
+        G.characters.find((c) => c.id === thief.id),
+        'the thief',
+      ),
+      [],
+    );
+    expect(
+      (orders ?? []).find((o) => o?.action === 'grand_heist')?.desc,
+      'the first of the two, its new garrison not in its view',
+    ).toBe('Grand Heist — ' + theGuarded.name);
+  });
+  test("a thief weighs a rival vault's gold only while the Titles card shows its own realm holding the Vaultkeeper (R-043)", () => {
+    const b = aBotBoard(SEED);
+    b.G.turn = 12;
+    b.own(b.X, 0);
+    b.G.relations = { '0-1': THE_STATES_TWO_REALMS_STAND_IN.atWar, '0-2': THE_STATES_TWO_REALMS_STAND_IN.atWar };
+    b.must(b.G.players[0], 'realm 0')['_encountered'] = [1, 2];
+    // the richest treasury as the last turn ended, so its own realm holds the Vaultkeeper; realm 1 the richer rival
+    b.must(b.G.players[0], 'realm 0')['gold'] = 1000;
+    b.must(b.G.players[1], 'realm 1')['gold'] = 600;
+    b.must(b.G.players[2], 'realm 2')['gold'] = 0;
+    const [first, second] = [...b.ring1].sort((p, q) => p.id - q.id);
+    const thePoorers = b.must(first, 'a province beside the middle');
+    const theRichers = b.must(second, 'another province beside the middle');
+    b.own(thePoorers, 2);
+    b.own(theRichers, 1);
+    for (const p of [thePoorers, theRichers]) {
+      p.tax = 9;
+      b.hero({ player: 0, at: p });
+    }
+    const thief = b.hero({ player: 0, at: b.X, skills: { thief: 7, march: 1 } });
+    const G = keptThen(b);
+    // since the last turn ended, its own realm has spent most of its gold: its card, as the last turn ended, still shows
+    // its own realm holding the title
+    Reflect.set(b.must(G.players[0], 'realm 0'), 'gold', 100);
+    const orders = botThiefOrders(
+      theInputAComputerRealmPlansFrom(G, 0),
+      b.must(
+        G.characters.find((c) => c.id === thief.id),
+        'the thief',
+      ),
+      [],
+    );
+    expect(
+      (orders ?? []).find((o) => o?.action === 'grand_heist')?.desc,
+      "the richer rival's vault, its gold on the Vaultkeeper's board",
+    ).toBe('Grand Heist — ' + theRichers.name);
+  });
+});
+describe("a thief reads a rival's treasury as the Vaultkeeper's board told it (R-043)", () => {
+  test("a thief weighs each rival vault by the gold the Vaultkeeper's board named as the last turn ended, not as it stands", () => {
+    const b = aBotBoard(SEED);
+    b.G.turn = 12;
+    b.own(b.X, 0);
+    b.G.relations = { '0-1': THE_STATES_TWO_REALMS_STAND_IN.atWar, '0-2': THE_STATES_TWO_REALMS_STAND_IN.atWar };
+    b.must(b.G.players[0], 'realm 0')['_encountered'] = [1, 2];
+    // its own realm the richest as the last turn ended, so it holds the Vaultkeeper; its board names realm 1 at 600g and
+    // realm 2 at none
+    b.must(b.G.players[0], 'realm 0')['gold'] = 1000;
+    b.must(b.G.players[1], 'realm 1')['gold'] = 600;
+    b.must(b.G.players[2], 'realm 2')['gold'] = 0;
+    const [first, second] = [...b.ring1].sort((p, q) => p.id - q.id);
+    const theSecondRivals = b.must(first, 'a province beside the middle');
+    const theFirstRivals = b.must(second, 'another province beside the middle');
+    b.own(theSecondRivals, 2);
+    b.own(theFirstRivals, 1);
+    for (const p of [theSecondRivals, theFirstRivals]) {
+      p.tax = 9;
+      b.hero({ player: 0, at: p });
+    }
+    const thief = b.hero({ player: 0, at: b.X, skills: { thief: 7, march: 1 } });
+    const G = keptThen(b);
+    // since the last turn ended, the treasuries have changed hands: no board has told its realm so
+    Reflect.set(b.must(G.players[1], 'realm 1'), 'gold', 0);
+    Reflect.set(b.must(G.players[2], 'realm 2'), 'gold', 900);
+    const orders = botThiefOrders(
+      theInputAComputerRealmPlansFrom(G, 0),
+      b.must(
+        G.characters.find((c) => c.id === thief.id),
+        'the thief',
+      ),
+      [],
+    );
+    expect(
+      (orders ?? []).find((o) => o?.action === 'grand_heist')?.desc,
+      "realm 1's vault, 600g on the board as the last turn ended",
+    ).toBe('Grand Heist — ' + theFirstRivals.name);
   });
 });

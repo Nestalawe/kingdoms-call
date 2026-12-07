@@ -10,6 +10,7 @@
 import { describe, expect, test } from 'vitest';
 import { aBotBoard } from '../lib/the-middle-of-a-bot-world-on-the-engines-modules.ts';
 import { botPlanAssaults } from '../../src/engine/bots/war.ts';
+import { whetherTheProvinceIsItsOwnAsItsViewShows } from '../../src/engine/bots/intel.ts';
 import { keepTheWorldTheComputerRealmsPlanFrom } from '../../src/engine/bots/the-world-a-computer-realm-plans-from-kept-as-the-last-turn-ended.ts';
 import { playerView } from '../../src/engine/sight/what-each-realm-may-see-of-the-world.ts';
 import { upgradeGameState } from '../../src/engine/saves/upgrade-a-saved-game-and-check-it.ts';
@@ -147,6 +148,29 @@ describe("the combined assault reads a computer realm's own land from the world 
     poorer.tax = 6;
     expect(theAssaultsPlannedAfterLosing(b, pair, b.must(b.ring2[0], 'a far province')).targets, 'the targets').toEqual(
       [String(richer.id), String(richer.id)],
+    );
+  });
+});
+
+describe('the land a computer realm holds, as its view shows it, read through its input (B-17cg)', () => {
+  test('with the world kept, its view decides, not the holder as he stands now; with none kept, the holder does', () => {
+    const { b } = stage();
+    const held = b.must(b.ring1[0], 'a province beside the middle');
+    b.own(held, 0);
+    const G = b.state();
+    upgradeGameState(G);
+    const unkept = theInputAComputerRealmPlansFrom(G, 0);
+    const heldNow = b.must(G.world.provinces[held.id], 'the province held');
+    expect(whetherTheProvinceIsItsOwnAsItsViewShows(unkept, heldNow), 'no world kept: the holder').toBe(true);
+    keepTheWorldTheComputerRealmsPlanFrom(G, playerView);
+    b.own(heldNow, 1);
+    const kept = theInputAComputerRealmPlansFrom(G, 0);
+    expect(whetherTheProvinceIsItsOwnAsItsViewShows(kept, heldNow), 'lost this turn, still its own in its view').toBe(
+      true,
+    );
+    expect(whetherTheProvinceIsItsOwnAsItsViewShows(kept, null)).toBe(false);
+    expect(whetherTheProvinceIsItsOwnAsItsViewShows(theInputAComputerRealmPlansFrom(G, 1), heldNow), 'realm 1').toBe(
+      false,
     );
   });
 });

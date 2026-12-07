@@ -131,6 +131,8 @@ async function theModulesThatDefineWhatACaseReads() {
   const botsPlan =
     await import('../../src/engine/bots/bot-realms-plan-the-turn-concessions-movement-muster-economy-actions-hygiene-the-reckoning-and-the-duel-forecast.ts');
   const botMissions = await import('../../src/engine/bots/missions.ts');
+  const botInput =
+    await import('../../src/engine/bots/the-input-a-computer-realm-plans-from-its-view-its-realm-its-heroes-and-its-door.ts');
   const botMovement = await import('../../src/engine/bots/movement.ts');
   const botPhaseOne = await import('../../src/engine/bots/phase-one.ts');
   const botEconomy = await import('../../src/engine/bots/economy.ts');
@@ -176,6 +178,7 @@ async function theModulesThatDefineWhatACaseReads() {
     runBotOrderHygiene: botEconomy,
     runBotReckoning: reckoning,
     botResearchPick: botMissions,
+    theInputAComputerRealmPlansFrom: botInput,
     resolvePersonalCombat: personalCombat,
     terrainMod: terrain,
     seaPenalty: terrain,
@@ -440,11 +443,12 @@ export const asTheBotsPlan = (engine: TheEngineOnItsModules) => {
   return <T>(writes: Record<number, Order[]> | undefined, body: () => T): T => {
     const theLastPass = engine.standInForTheBotsLastPass().mockImplementation((theInputs) => {
       lastPass(theInputs);
-      // the world the bots planned on: the one each input carries (B-17cj)
-      const G = theInputs.values().next().value?.theSavedGameForTheReadsStillToFix;
-      if (G && writes)
+      // each hero's orders written through the door of the computer realm he serves, as a pass writes them (B-17cj)
+      if (writes)
         Object.keys(writes).forEach((id) => {
-          G.turnOrders[id] = JSON.parse(JSON.stringify(writes[Number(id)])) as (typeof G.turnOrders)[string];
+          [...theInputs.values()].some((input) =>
+            input.door.writeTheOrdersOf(Number(id), JSON.parse(JSON.stringify(writes[Number(id)])) as Order[]),
+          );
         });
     });
     try {

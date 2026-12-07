@@ -5,12 +5,12 @@ import { runBotMovement } from './movement.ts';
 import { runBotEconomy, runBotOrderHygiene, theBotsRecordOpensForThePageThatAsks } from './economy.ts';
 import { runBotActions } from './spellcraft.ts';
 import { runBotPhaseOne } from './phase-one.ts';
+import { botTheWorldWithTheRelationsTheRealmKnows } from './intel.ts';
 import {
   aRealmAsTheViewerKnowsItsDiscoveries,
-  botTheWorldWithTheRelationsTheRealmKnows,
   theBotsKeepWhatTheLoremastersBoardListed,
   theBotsKeptTheLoremastersBoardThisTurn,
-} from './intel.ts';
+} from './the-world-a-computer-realm-plans-from-kept-as-the-last-turn-ended.ts';
 import { computeStandings, runBotReckoning } from '../titles/reckoning.ts';
 import { TITLES_PUBLIC_FROM_TURN } from '../titles/perks.ts';
 import { THE_TITLE_WHOSE_BOARD_TELLS_ITS_HOLDER_EACH_RIVALS_DISCOVERIES } from '../rules/the-imperial-titles/the-boards-of-the-titles-that-read-each-realms-heroes-lore-the-fallen-and-the-spies-and-the-facts-their-lines-record.ts';
@@ -23,6 +23,11 @@ import { THE_WEIGHTS_OF_THE_SEAT_IN_PLAY } from './the-weights-each-bot-realms-s
 import type { CharacterId } from '../../schemas/ids-of-provinces-heroes-and-realms.ts';
 import type { Character } from '../../schemas/saved-game-state.ts';
 import type { TurnContext } from '../turn/context.ts';
+import {
+  emit,
+  THE_HERO_WHOSE_ORDER_IS_RESOLVING,
+  THE_PHASE_THE_LINE_IS_WRITTEN_IN,
+} from '../turn/events-and-their-audiences.ts';
 
 // ── THE BOTS' PLAN: CONCESSIONS, MOVEMENT, MUSTER, ECONOMY, ACTIONS, SPRING ORDERS, HYGIENE, THE RECKONING, AND THE
 // DUEL FORECAST (plan P1-08l2: lifted out of resolveTurn) ─────────────────────────────────────────────────────────────
@@ -69,7 +74,7 @@ function theContextAsTheHuntersRealmKnowsTheQuarrysRealm(
   const known =
     hunter.player == null ? [] : (aRealmAsTheViewerKnowsItsDiscoveries(G, theirs, hunter.player)?.discoveries ?? []);
   if (known.length === held.length) return turnContext;
-  const knownIds = new Set(known.map((d) => d?.id));
+  const knownIds = new Set(known.map((d) => d.id));
   const players = G.players.map((pl, i) =>
     i === theirs ? { ...pl, discoveries: held.filter((d) => knownIds.has(d.id)) } : pl,
   );
@@ -172,10 +177,20 @@ export function botRealmsPlanTheTurnConcessionsMovementMusterEconomyActionsSprin
   // each computer realm's input (B-17cf): what it may read and write as it plans, handed to every pass
   const theInputs = theInputsOfTheComputerRealms(G, _botPlayerIdx);
   // the bots' record of their choices opens for the turn, where a page asks for it (the order hygiene closes it)
-  theBotsRecordOpensForThePageThatAsks(G);
+  theBotsRecordOpensForThePageThatAsks(theInputs);
   // Phase 3 (pre) — item 2: any bot realm that has lost its last province concedes before it plans
-  // a turn.
-  runBotConcessions(theInputs, turnContext);
+  // a turn; the world is told on the turn's log.
+  runBotConcessions(theInputs, (fact) => {
+    emit(turnContext, {
+      type: 'system',
+      fact,
+      audience: { actor: null, realms: [], seen: 'world' },
+      hero: THE_HERO_WHOSE_ORDER_IS_RESOLVING,
+      phase: THE_PHASE_THE_LINE_IS_WRITTEN_IN,
+      system: true,
+    });
+  });
+
   theBotsKeepWhatTheLoremastersBoardListedAtTheTurnsEnd(turnContext);
   runBotMovement(theInputs, {
     duelSim: (...a) => botHuntersDuelForecastFoughtOnCopiesOfBothHeroes(turnContext, ...a),
@@ -198,11 +213,9 @@ export function botRealmsPlanTheTurnConcessionsMovementMusterEconomyActionsSprin
   // Phase 5 — a dominant bot king Calls the Reckoning (adds itself to the calls processed below). Its allies are those
   // its realm knows (a war declared on it without warning this turn: not yet, B-17h2): where they differ from the
   // relations as they stand now, each realm asks on the world with its own.
-  // Whether it may call it is read from its view where the turn kept the world aside (B-17bk): the Titles card's answer.
-  const mayCallAsItsViewShows = (pi: number) => theInputs.get(pi)?.view()?.titles.eligibility.ok ?? null;
-  const theWorldsAsEachKnowsIt = [...theInputs].map(([pi, input]) =>
-    botTheWorldWithTheRelationsTheRealmKnows(input, pi),
-  );
+  // Whether it may call it is read from its view (B-17bk): the Titles card's answer.
+  const mayCallAsItsViewShows = (pi: number) => theInputs.get(pi)?.view().titles.eligibility.ok ?? null;
+  const theWorldsAsEachKnowsIt = [...theInputs].map(([, input]) => botTheWorldWithTheRelationsTheRealmKnows(G, input));
   if (theWorldsAsEachKnowsIt.every((world) => world === G))
     runBotReckoning(G, _botPlayerIdx, reckoningCalls, mayCallAsItsViewShows);
   else

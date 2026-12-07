@@ -294,11 +294,6 @@ const TAKEN: readonly (readonly [file: string, fn: string, row: string])[] = [
     "P1-19bb6, the bots' read of a realm's alignment: a realm of none's alignment, from the content's constant",
   ],
   [
-    'src/engine/bots/movement.ts',
-    'theAlignmentOf',
-    "P1-19bb6, the bots' marches: a realm of none's alignment, from the content's constant",
-  ],
-  [
     'src/engine/bots/setup.ts',
     'pickBotAlignment',
     "P1-19bb6, a bot's alignment: the one a bot takes with none left, from the content's constant",

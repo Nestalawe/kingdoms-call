@@ -30,6 +30,10 @@ import { activeItems } from '../items/equipment.ts';
 import { theHerosItemsHideHisFace } from '../rules/the-registry-of-magic-item-effects.ts';
 import { monsterCatLabel } from '../rules-on-plain-values/a-guardians-kind-and-the-label-a-player-reads-it-by.ts';
 import { TITLES_PUBLIC_FROM_TURN } from '../titles/perks.ts';
+import {
+  THE_BOARD_AN_IMPERIAL_TITLE_OF_THE_REALM_SHOWS_ITS_HOLDER,
+  THE_TITLE_WHOSE_BOARD_TELLS_ITS_HOLDER_EACH_RIVALS_TREASURY,
+} from '../rules/the-imperial-titles/the-boards-of-the-titles-that-read-each-rival-realm-and-the-facts-their-lines-record.ts';
 import { KC_HEX_DIRS } from '../../content/kingdoms-call-data.ts';
 import { MINOR_TITLES } from '../../content/the-minor-titles-their-keys-names-perks-requirements-and-how-each-holder-is-found.ts';
 import {
@@ -234,6 +238,13 @@ export interface FeatureAsKnown {
   discovered: boolean;
   /** This realm has explored the province far enough to see it. */
   revealedByExploring: boolean;
+  /** A guardian holds it (the lair list names his kind and power). */
+  guarded: boolean;
+  /** The odds Hunting Rumours last told this realm of a hero of its own against its guardian, as its report told them:
+   *  the turn, the hero, the band, and his rating then (its own record; null: none). */
+  rumourOddsItWasTold: { turn: number; charId: number; band: number; rating: number } | null;
+  /** This realm has picked its hoard clean (its own record). */
+  pickedCleanByItsRealm: boolean;
 }
 
 /** The terror that grips a province, for an Evil realm (terrorReadingOf reads it): every province. */
@@ -420,6 +431,11 @@ export interface PlayerView {
     /** Last turn's minor titles held by its own heroes (the minor-title perks the report shows before the titles are
      *  public, and the Swift and the Sea-Wolf's march). */
     lastTurnsMinorHoldersOfItsHeroes: Partial<Record<string, MinorTitleHolder>>;
+    /** Each rival's treasury, by its seat, as the Vaultkeeper's board tells this realm while it holds the title (the
+     *  board's own rule, on this world: the realms its crown has met; the title intelligence writes the same lines at
+     *  the turn's end, last, so nothing moves the gold in between). Empty while the titles aren't public or another
+     *  realm holds it. */
+    theRivalsTreasuriesTheVaultkeepersBoardTellsIt: { seat: number; gold: number }[];
   };
   /** The Reckoning called (who called it, who stands with him, when it was called and when it resolves), or null. */
   reckoning: {
@@ -480,6 +496,8 @@ export function playerView(state: GameState, realm: number, itsLines?: WhatItsLi
   const player = asSaved(me);
   const { cols, rows, provinces } = state.world;
   const characters = state.characters;
+  // each hero by his id: a province's list of the heroes standing there names them by id
+  const theHeroWithTheId = new Map<unknown, Character>(characters.map((c) => [c.id, c]));
 
   // ── The province sets (each sight rule's) ──
   const ownedProvIds = new Set<number>(player.provinces ?? []);
@@ -722,6 +740,22 @@ export function playerView(state: GameState, realm: number, itsLines?: WhatItsLi
       if (id != null) heroNames.set(id, characters.find((c) => c.id === id)?.name);
     });
   }
+  // the Vaultkeeper's board, as the title intelligence tells its holder (the board's own rule, on this world)
+  const theRivalsTreasuriesTheVaultkeepersBoardTellsIt =
+    titlesPublic &&
+    standingsNow.titles[THE_TITLE_WHOSE_BOARD_TELLS_ITS_HOLDER_EACH_RIVALS_TREASURY]?.playerIndex === realm
+      ? THE_BOARD_AN_IMPERIAL_TITLE_OF_THE_REALM_SHOWS_ITS_HOLDER.vault({
+          theHoldersSeat: realm,
+          theWorld: state,
+          theProvinces: provinces,
+          theStandings: standingsNow,
+          heHasMet: (pi, i) => i === pi || (state.players[pi]?._encountered ?? []).includes(i),
+        }).theLines.flatMap((line) =>
+          line.kind === "the Vaultkeeper's holder learns a rival's treasury"
+            ? [{ seat: line.realm.seat, gold: line.gold }]
+            : [],
+        )
+      : [];
   const rk = world.reckoning;
 
   // ── Its books (P1-12b5): what its tax forecast and wages need of the world ──
@@ -797,6 +831,9 @@ export function playerView(state: GameState, realm: number, itsLines?: WhatItsLi
         treasure: discovered ? g.treasure : null,
         discovered,
         revealedByExploring,
+        guarded: !!g.monster,
+        rumourOddsItWasTold: g._rumourOdds?.[String(realm)] ?? null,
+        pickedCleanByItsRealm: (g._pickedCleanBy ?? []).includes(realm),
       });
     });
 
@@ -824,7 +861,7 @@ export function playerView(state: GameState, realm: number, itsLines?: WhatItsLi
     const heroesTheMapShowsHere =
       owned || heroThere || spied || nextToSpied
         ? (q.characters ?? []).flatMap((cid) => {
-            const c = characters[cid];
+            const c = theHeroWithTheId.get(cid);
             if (!c?.alive) return [];
             if (c.player !== realm && !enemyCharVisibleTo(state, realm, c, mapSight)) return [];
             return [c];
@@ -982,6 +1019,7 @@ export function playerView(state: GameState, realm: number, itsLines?: WhatItsLi
       lastTurnsMinorHoldersOfItsHeroes: Object.fromEntries(
         Object.entries(lastTurnsMinor).filter(([, h]) => idsOfItsHeroes.has(charIdOf(h))),
       ),
+      theRivalsTreasuriesTheVaultkeepersBoardTellsIt,
     },
     reckoning: rk ? { by: rk.by, bloc: rk.bloc, calledTurn: rk.calledTurn, resolveAtTurn: rk.resolveAtTurn } : null,
     gameOver: world.gameOver ?? null,

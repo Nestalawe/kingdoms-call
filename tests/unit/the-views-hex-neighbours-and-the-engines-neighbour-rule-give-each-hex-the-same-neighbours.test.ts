@@ -3,7 +3,7 @@
 // hexes, the west and east edges and the top and bottom rows included:
 // - the engine's rule (getNeighborsP, src/engine/world/map-helpers.ts) gives the neighbours it gave before, in the
 //   compass directions' order;
-// - the bots' copy (botNeighbourProv, src/engine/bots/intel.ts), asked in each of the six directions, gives the same;
+// - the bots' copy (botTheNeighbourOnTheMap, src/engine/bots/intel.ts), asked in each of the six directions, gives the same;
 // - the view (playerView, src/engine/sight/what-each-realm-may-see-of-the-world.ts) gives the same in each province's
 //   `neighbours`, and, for a realm holding only that hex, the same provinces next to its own in each of its two sets
 //   of them (next to a province it owns; next to one it owns or visited).
@@ -14,7 +14,7 @@
 // neighbours are inside playerView, which is built from the whole world.
 import '../lib/the-whole-engine.ts';
 import { describe, expect, test } from 'vitest';
-import { botNeighbourProv } from '../../src/engine/bots/intel.ts';
+import { botTheNeighbourOnTheMap } from '../../src/engine/bots/intel.ts';
 import { getNeighborsP } from '../../src/engine/world/map-helpers.ts';
 import { playerView } from '../../src/engine/sight/what-each-realm-may-see-of-the-world.ts';
 import type { GameState, Province } from '../../src/schemas/saved-game-state.ts';
@@ -148,7 +148,9 @@ describe('the hex neighbours of each hex of a staged map that wraps east to west
     const G = stagedWorld(0);
     for (const hex of HEXES) {
       const them = [0, 1, 2, 3, 4, 5]
-        .map((direction) => botNeighbourProv(theInputAComputerRealmPlansFrom(G, 0), theProvince(G, hex), direction))
+        .map((direction) =>
+          botTheNeighbourOnTheMap(theInputAComputerRealmPlansFrom(G, 0), theProvince(G, hex), direction),
+        )
         .filter((p) => p !== null && p !== undefined)
         .map((p) => p.id);
       expect(them, `the bots' neighbours of hex ${String(hex)}`).toEqual(theNeighboursOf(hex));

@@ -39,20 +39,6 @@ the question (for example "2026-11-20: (1)"). Then click **Commit changes**.
 Also open: the one point each ruling marked "(open question)" in [the rulings' index](rulings/README.md) leaves, in its
 "Open" line. For example, [R-082](rulings/R-082-run-them-down.md) leaves open whether +15% is the right figure.
 
-## 204. When a computer realm picks a research lead at the turn's start, how is it held to what its realm knows?
-
-Found on 7 December 2026 (#1034). *Unlocks:* one of what B-17ck waits on. The pick asks "am I at war, whom have I
-met" from what the realm knows, but through the saved game, where hidden state could later be read.
-
-1. **The pick keeps the saved game, an exception to B-17ck's check (as built).** Same play.
-2. **The turn hands the pick the realm's own input.** Same play; a third maker of inputs.
-3. **The bots' diplomacy makes the picks.** Each then comes before later realms' declarations: play can change.
-
-*Assessment:* (2). *Example:* Fernholt picks a lead the turn Duskmarch declares war on it: under (1) and (2) it
-knows of that war; under (3) it may not.
-
-*Touches:* R-043
-
 ## 207. Does a Sage of level 8 raise the tax of any province he stands in, or only of one his realm holds?
 
 Found on 7 December 2026 (B-41). *Unlocks:* R-059's first test, and words that match it. R-059 and the Sage's level-8

@@ -3,7 +3,7 @@
 // whether it may call the Reckoning (its Titles card) come from the copy of the world the turn kept as it loaded the
 // save, a rival's concession too, which a concede order puts in force before the bots' diplomacy (B-17bv). The
 // Reckoning's call of a realm whose own war without warning broke an alliance this turn reads its view too, its own
-// war laid over it, though the realm declares it after the turn's start kept the declarations (B-17cd). Whether the claimant's king lives is as the realm knows it: unless it has word that he fell (B-17ca).
+// war laid over it, though the realm declares it after the turn's start kept the declarations (B-17cd). Whether the claimant's king lives is as the realm knows it: unless it has word that a king of that realm fell and has seen no living king of it since (B-17ca, R-244).
 // A war's weighing finds a rival's capital by the crown the realm's map shows (B-17cb).
 // Where no turn kept the world, whether a rival's creed is one the realm courts is read from the creeds themselves (B-17cg).
 // Each case keeps the world, then changes the world as it stands, and plays the pass: a choice made from the changed
@@ -22,7 +22,8 @@ import { playerView } from '../../src/engine/sight/what-each-realm-may-see-of-th
 import { upgradeGameState } from '../../src/engine/saves/upgrade-a-saved-game-and-check-it.ts';
 import { createTurnContext } from '../../src/engine/turn/context.ts';
 import { reckoningCallEligibility } from '../../src/engine/titles/reckoning.ts';
-import { botAlignFriendlyAsItsCardShows, theBotsKeepTheRelationsAsTheTurnBegan } from '../../src/engine/bots/intel.ts';
+import { botAlignFriendlyAsItsCardShows } from '../../src/engine/bots/intel.ts';
+import { theBotsKeepTheRelationsAsTheTurnBegan } from '../../src/engine/bots/the-world-a-computer-realm-plans-from-kept-as-the-last-turn-ended.ts';
 import { THE_STATES_TWO_REALMS_STAND_IN } from '../../src/content/the-relations-between-two-realms-the-three-states-a-pair-stands-in-and-the-treat-declaration.ts';
 import { THE_TREAT_DECLARATION } from '../../src/content/the-relations-between-two-realms-the-three-states-a-pair-stands-in-and-the-treat-declaration.ts';
 import { THE_DIPLOMACY_LADDER } from '../../src/content/the-diplomacy-ladder-a-mutual-treats-step-a-wars-step-the-overtures-kind-and-the-small-games-alliance-limit.ts';
@@ -106,6 +107,34 @@ describe("the bots' diplomacy, concession and Reckoning's call read the world as
       1: THE_TREAT_DECLARATION,
       2: THE_TREAT_DECLARATION,
     });
+  });
+
+  test("the claimant's king, with word of his fall: an heir it hasn't seen leaves no king it knows of; one it sees does (R-244)", () => {
+    /** Realm 1 holds a claim; its king fell and realm 0 has word of it; an heir wears realm 1's crown, standing in
+     *  realm 0's own province (where it sees him) or where the fallen king stood (out of its sight). */
+    const withAnHeir = (heirSeen: boolean) => {
+      const s = stage();
+      s.b.G['reckoning'] = { by: 1, bloc: [1], calledTurn: 11, resolveAtTurn: 13 };
+      const king = s.b.must(
+        s.b.G.characters.find((c) => c.player === 1 && c.isKing),
+        "realm 1's king",
+      );
+      king.alive = false;
+      s.b.G['heroGraveyard'] = [
+        { id: king.id, name: king.name, player: 1, killedOnTurn: 11, isKing: true, location: king.location },
+      ];
+      s.realm(0)['knownDeadHeroIds'] = [king.id];
+      s.b.hero({ player: 1, at: heirSeen ? s.b.X : s.b.must(s.b.ring2[1], 'a province'), king: true });
+      const G = s.b.state();
+      upgradeGameState(G);
+      keepTheWorldTheComputerRealmsPlanFrom(G, playerView);
+      return itsDeclarations(G);
+    };
+    expect(withAnHeir(false), 'the heir unseen: no king of the claimant it knows of, no claim to deny').toEqual({
+      1: THE_TREAT_DECLARATION,
+      2: THE_TREAT_DECLARATION,
+    });
+    expect(withAnHeir(true), 'the heir seen: the claim stands').toEqual({ 1: WAR, 2: THE_TREAT_DECLARATION });
   });
 
   test("a rival's concession and his fall as its Diplomacy card shows them (B-17bv), not a concession ordered this turn", () => {
@@ -281,7 +310,7 @@ describe("the bots' diplomacy, concession and Reckoning's call read the world as
     expect([...tc.reckoningCalls], 'its own war, declared after the keep, laid over its view').toEqual([]);
   });
   // last in its file: it plays a board of its own after the others (KD-636)
-  test('a creed it courts, where no turn kept the world: read from the creeds, met or not (B-17cg)', () => {
+  test('a creed it courts, where no turn kept the world: as the view its input makes on the spot shows it, met or not (B-17cg, F-5)', () => {
     const { b, realm } = stage();
     realm(0)['alignment'] = 'Divine';
     realm(1)['alignment'] = 'Divine';
@@ -289,11 +318,11 @@ describe("the bots' diplomacy, concession and Reckoning's call read the world as
     realm(0)['_encountered'] = [1];
     const G = b.state();
     upgradeGameState(G);
-    // no world kept: no view, so no card to read
+    // no world kept: the input makes the view on the spot (F-5), and it shows a card only for the realm it has met
     const input = theInputAComputerRealmPlansFrom(G, 0);
     expect(
       [botAlignFriendlyAsItsCardShows(input, 1), botAlignFriendlyAsItsCardShows(input, 2)],
-      'a Divine realm courts its own creed and not the Undead, by the creeds, met or not',
-    ).toEqual([true, false]);
+      'a Divine realm courts its own creed, met; the Undead, never met, shows no creed on any card',
+    ).toEqual([true, null]);
   });
 });

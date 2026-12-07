@@ -20,7 +20,7 @@
 // holder's own share of the world tax base rounded down, each realm it has met rounded, in realm order; one line for
 // the realms it hasn't met ("One realm … it", "2 realms … them"), not counting a realm conceded or eliminated; the
 // largest tax base holds it, none in a world with no tax. The Vaultkeeper: each treasury after the turn's taxes and
-// wages; the richest holds it. The Grand Marshal and the Sea Lord: each realm's strongest land army or fleet (land
+// wages; the richest holds it; its holder's view of the world the turn ends on carries each rival treasury as told. The Grand Marshal and the Sea Lord: each realm's strongest land army or fleet (land
 // companies and fleets kept apart), its commander and where he stands, the first of equals, or none; a fallen
 // commander's and an unmet realm's not named. The Monster-Bane: each realm's foremost living slayer and his tally, the
 // first of equals, or none. The Loremaster: every discovery each met realm holds ("1 discovery"), or none; one made on

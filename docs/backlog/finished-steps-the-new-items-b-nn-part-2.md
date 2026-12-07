@@ -74,6 +74,11 @@ B-17's rows from B-17au on; its first rows are in
 - B-17cd: #1019, #1020 BOT-V1: the bots take in everything their view holds (visited land as it is now, lairs exploring revealed, a visited rival's garrison, the land beside, the sight sets)
 - B-17ct: #1020 BOT-V1: the rules the engine asks of the bots' files (the bare tax, a realm's earned skills of a hero, a concession, the purple swords, the battle news, a computer realm's next Practice, the realms' colours, the light foot) move out of `src/engine/bots/`
 - B-17cb: #1019, #1020, #1034 BOT-V1: what the report shows as last seen stays as last seen (owners, wealth, land, a noted hero's realm, a capital, a sea's beasts: R-210)
+- B-17cg: #1020, #1034, #1042 BOT-V1: strategy and intel plan from the input
+- B-17ch: #1020, #1034, #1042 BOT-V1: movement, war and phase one plan from the input
+- B-17ci: #1020, #1034, #1042 BOT-V1: specialists and spellcraft plan from the input; a duel forecast's copy of a rival hero takes his realm's race and creed as it knows them ([R-243](../rulings/R-243-a-computer-hunter-forecasts-a-rival-hero-with-his-realms-race-and-creed-as-it-knows-them.md))
+- B-17cj: #1020, #1034, #1042 BOT-V1: missions, the economy and the diplomacy plan from the input
+- B-17ck: #1042 [B-17] BOT-V1 finished: the research pick, the last reads, BOT-V3
 
 ## The new items, continued
 

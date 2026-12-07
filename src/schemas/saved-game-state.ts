@@ -587,6 +587,20 @@ export const RealmSchema = z.object({
   _calledToArmsTurn: z.number().optional(),
   _botStall: z.number().optional(),
   _botWar: z.record(z.string(), z.object({ since: z.number().optional(), peaceAt: z.number().optional() })).optional(),
+  // the battles between two realms this realm fought, as its report told them, kept as the world keeps their news (R-242)
+  _botBattlesItFought: z
+    .array(
+      z.object({
+        t: z.number(),
+        p: z.number(),
+        a: z.number(),
+        d: z.number(),
+        w: z.number(),
+        al: z.number(),
+        dl: z.number(),
+      }),
+    )
+    .optional(),
   discoveries: z
     .array(
       z.object({

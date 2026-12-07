@@ -171,7 +171,7 @@ test("a title's skill: the highest a hero has trained (1 to 4) of those the bots
 test('a chased title wants one specialist more, of the role whose work earns its deeds', () => {
   const want = (titles: string[]) => {
     const G = aWorld([], { world: { cols: 3, rows: 1, provinces: [] } });
-    const cache = botTurnCache(G);
+    const cache = botTurnCache(theInputAComputerRealmPlansFrom(G, 0));
     cache.titles = { 0: titles };
     return botSpecialistRoles(theInputAComputerRealmPlansFrom(G, 0)).want;
   };
@@ -217,8 +217,9 @@ test("the Warlock's cast: one more in his best school, none in another, none for
     'his best school': limit(theWarlock, 'psychic'),
     'another school': limit(theWarlock, 'white'),
     'another hero': limit(another, 'psychic'),
+    // before the titles are public (turn 4) no holder is worked out, and its Titles card lists none (B-17cg)
     'no holders worked out': botCastLimit(
-      theInputAComputerRealmPlansFrom(aWorld([theWarlock]), 0),
+      theInputAComputerRealmPlansFrom(aWorld([theWarlock], { turn: 4 }), 0),
       theWarlock as unknown as Character,
       'psychic',
     ),

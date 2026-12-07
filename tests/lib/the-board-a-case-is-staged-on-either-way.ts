@@ -121,6 +121,7 @@ export const THE_ENGINES_FUNCTIONS_AND_TABLES_A_CASE_READS = [
   'runBotOrderHygiene',
   'runBotReckoning',
   'botResearchPick',
+  'theInputAComputerRealmPlansFrom',
   // a fight, and a company's strength
   'resolvePersonalCombat',
   'terrainMod',

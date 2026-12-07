@@ -86,7 +86,7 @@ describe("the bots' province checks read the world as the last turn ended", () =
     ).toBeNull();
   });
 
-  test('a province beside only a hero of its own: the holder and wealth as its memory last saw them (B-17cb), the land as it stands (P1-23i)', () => {
+  test('a province beside only a hero of its own: the holder and wealth as its memory last saw them (B-17cb), the land as its map draws it (R-043)', () => {
     const { b, G, farOff, outer, me } = stage();
     b.hero({ player: 0, at: farOff });
     outer.tax = 6;
@@ -99,9 +99,10 @@ describe("the bots' province checks read the world as the last turn ended", () =
     expect(belief?.owner, 'the holder, as last seen').toBe(1);
     expect(belief?.tax, 'the wealth, as last seen').toBe(3);
     expect(belief?.armyTypes, 'the levies, as last seen').toEqual(['Archers']);
-    expect(belief?.terrain, 'the land, read as it stands').toBe('forest');
+    // the land as its map drew it as the last turn ended, not as it stands now (B-17cg: no read of the world as it stands)
+    expect(belief?.terrain, 'the land, as its map draws it').toBe('plain');
     expect(botMapAsKnown(theInputAComputerRealmPlansFrom(G, 0), 0)[outer.id], 'its map').toEqual({
-      terrain: 'forest',
+      terrain: 'plain',
       owner: 1,
     });
   });
@@ -158,15 +159,24 @@ describe("the bots' province checks read the world as the last turn ended", () =
     expect(botKnowsGraves(theInputAComputerRealmPlansFrom(G, 0), farOff.id), 'the graves, not yet known').toBe(false);
   });
 
-  test('a feature it had discovered: the very feature of the world', () => {
+  /** A feature as the bots know it from the realm's view (R-043): its name, and the rest as its report lists them. */
+  const asTheBotsKnowIt = (name: string, ritualSite = false) => ({
+    name,
+    cleared: false,
+    ritualSite,
+    monster: null,
+    tier: null,
+    rumourOdds: null,
+    pickedClean: false,
+  });
+  test('a feature it had discovered: the feature as its view lists it', () => {
     const { b, G } = stage();
     const hidden = { name: 'A Hidden Lair', cleared: false, discoveredBy: [] as number[] };
     const found = { name: 'A Found Shrine', cleared: false, discoveredBy: [0] };
     b.X['features'] = [hidden, found];
     keepTheWorldTheComputerRealmsPlanFrom(G, playerView);
     const known = botKnownFeatures(theInputAComputerRealmPlansFrom(G, 0), G.world.provinces[b.X.id]);
-    expect(known, 'the shrine itself').toEqual([found]);
-    expect(known[0], 'the same record').toBe(G.world.provinces[b.X.id]?.features[1]);
+    expect(known, 'the shrine, as its view lists it').toEqual([asTheBotsKnowIt(found.name)]);
   });
 
   test('a feature its view lists but it never discovered: explored to the full, or a ritual site of its own land (B-17cd)', () => {
@@ -180,7 +190,7 @@ describe("the bots' province checks read the world as the last turn ended", () =
     expect(
       botKnownFeatures(theInputAComputerRealmPlansFrom(G, 0), G.world.provinces[b.X.id]),
       'both, as its report lists them',
-    ).toEqual([explored, rite]);
+    ).toEqual([asTheBotsKnowIt(explored.name), asTheBotsKnowIt(rite.name, true)]);
     const him = b.must(
       G.characters.find((c) => c.id === hero.id),
       'its hero',

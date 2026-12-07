@@ -10,7 +10,9 @@
 // best skill where it sees him, by his whole sheet beside a hero of its own (B-17bx). A Neutral king's Broker chooses
 // among the wanderers its view lists for hire, by the best skill the list shows (B-17by). A best skill seen is read as
 // the middle of the fame band the report tells it in, never its level (B-17bx's review). A hunter and a duel stance
-// weigh a hero out of sight by the realm and crown the realm's note of him gives (B-17cb).
+// weigh a hero out of sight by the realm and crown the realm's note of him gives (B-17cb). A hunter's duel copy of a
+// rival hero takes his realm's creed as its card shows it and no race no report shows, even where its record of the
+// heroes it has met names his (R-243).
 // Each case keeps the world, then changes the world as it stands, and asks the checks: an answer from the changed world
 // is a check still reading it.
 // Level 1 (unit): the checks called directly on the engine's modules, on the middle of a bot world
@@ -19,29 +21,49 @@
 import { describe, expect, test } from 'vitest';
 import { aBotBoard } from '../lib/the-middle-of-a-bot-world-on-the-engines-modules.ts';
 import {
+  botAlignFriendly,
   botDruidShortfall,
   botEffForce,
+  botFervourMult,
   botKnownSkills,
   botRelationRaw,
-  botTheRelationsAsTheRealmKnowsThem,
+  botTheWorldWithTheRelationsTheRealmKnows,
   botSeesChar,
+  botTargetDefence,
   botVisibleCharsIn,
-  theBotsKeepTheRelationsAsTheTurnBegan,
+  theCreedOfARealmAsTheComputerRealmKnowsIt,
   theRealmHasWordThatTheHeroFell,
 } from '../../src/engine/bots/intel.ts';
 import { theSkillsARealmHasEarnedOfAHeroAsTheWorldStands } from '../../src/engine/rules-on-plain-values/the-skills-a-realm-has-earned-of-a-hero-as-its-spies-last-told-them.ts';
-import { keepTheWorldTheComputerRealmsPlanFrom } from '../../src/engine/bots/the-world-a-computer-realm-plans-from-kept-as-the-last-turn-ended.ts';
+import {
+  keepTheWorldTheComputerRealmsPlanFrom,
+  theBotsKeepTheRelationsAsTheTurnBegan,
+} from '../../src/engine/bots/the-world-a-computer-realm-plans-from-kept-as-the-last-turn-ended.ts';
 import { playerView } from '../../src/engine/sight/what-each-realm-may-see-of-the-world.ts';
 import { upgradeGameState } from '../../src/engine/saves/upgrade-a-saved-game-and-check-it.ts';
+import type { GameState } from '../../src/schemas/saved-game-state.ts';
 import { THE_STATES_TWO_REALMS_STAND_IN } from '../../src/content/the-relations-between-two-realms-the-three-states-a-pair-stands-in-and-the-treat-declaration.ts';
 import { THE_TREAT_DECLARATION } from '../../src/content/the-relations-between-two-realms-the-three-states-a-pair-stands-in-and-the-treat-declaration.ts';
 import { THE_DIPLOMACY_LADDER } from '../../src/content/the-diplomacy-ladder-a-mutual-treats-step-a-wars-step-the-overtures-kind-and-the-small-games-alliance-limit.ts';
-import { botAssumedChar, botHireBias } from '../../src/engine/bots/strategy.ts';
+import {
+  botAssumedChar,
+  botHireBias,
+  botHireOrder,
+  botNearbyThreat,
+  botUnderAttack,
+} from '../../src/engine/bots/strategy.ts';
 import { ALL_MAGIC_ITEMS_P } from '../../src/content/kingdoms-call-data.ts';
 import { botDuelStance, botSignaturePre } from '../../src/engine/bots/missions.ts';
+import { botWarAssess } from '../../src/engine/bots/war.ts';
+import { runBotMovement } from '../../src/engine/bots/movement.ts';
+import { runBotOrderHygiene } from '../../src/engine/bots/economy.ts';
+import { botHomeThreat, botMageOrders, botStealTarget } from '../../src/engine/bots/specialists.ts';
 import { botHuntTarget } from '../../src/engine/bots/spellcraft.ts';
 import { theViewAComputerRealmPlansFrom } from '../../src/engine/bots/the-world-a-computer-realm-plans-from-kept-as-the-last-turn-ended.ts';
-import { theInputAComputerRealmPlansFrom } from '../../src/engine/bots/the-input-a-computer-realm-plans-from-its-view-its-realm-its-heroes-and-its-door.ts';
+import {
+  theInputAComputerRealmPlansFrom,
+  theInputsOfTheComputerRealms,
+} from '../../src/engine/bots/the-input-a-computer-realm-plans-from-its-view-its-realm-its-heroes-and-its-door.ts';
 
 const SEED = Number(process.env['KC_SEED']) >>> 0 || 1;
 
@@ -74,7 +96,7 @@ function aGrave(id: number, player: number, at: number) {
 }
 
 describe("the bots' hero checks read the world as the last turn ended", () => {
-  test('a rival hero: seen where its view shows him, and handed back whole', () => {
+  test('a rival hero: seen where its view shows him, and handed back as it shows him', () => {
     const { b, farOff } = stage();
     const beside = b.must(b.ring1[0], 'a province next to the middle');
     b.own(beside, 0);
@@ -125,15 +147,15 @@ describe("the bots' hero checks read the world as the last turn ended", () => {
     const inItsLand = botVisibleCharsIn(theInputAComputerRealmPlansFrom(G, 0), 0, G.world.provinces[b.X.id]);
     expect(
       inItsLand.filter((c) => c.player !== 0).map((c) => c.id),
-      'the rival heroes standing in its land that it sees',
-    ).toEqual([stays.id, cloaked.id]);
+      'the rival heroes its view shows standing in its land, where the last turn ended (B-17cg)',
+    ).toEqual([stays.id, movesOn.id, cloaked.id, leaves.id]);
     expect(
       botVisibleCharsIn(theInputAComputerRealmPlansFrom(G, 0), 0, G.world.provinces[beside.id]).map((c) => c.id),
       'on its other land, only the host its view shows there',
     ).toEqual([holdsOtherLand.id]);
     const first = inItsLand.find((c) => c.id === stays.id);
-    expect(first, "the world's own record").toBe(live(stays.id));
-    expect(first?.armies.length, 'his companies, still whole').toBe(3);
+    expect(first, 'not his record: a copy made of what its view shows (B-17cg)').not.toBe(live(stays.id));
+    expect(first?.armies.length, 'his companies, as many as its report counts in its land').toBe(3);
   });
 
   test('a rival its Clairvoyance watched last turn: seen where its view draws him, through his cloak, though the turn cleared the watch (B-17cd)', () => {
@@ -322,10 +344,78 @@ describe("the bots' hero checks read the world as the last turn ended", () => {
     // after the last turn ended: the war with realm 1 over, a war with realm 2 (never met), as the turn begins
     b.G.relations = { '0-2': atWar };
     theBotsKeepTheRelationsAsTheTurnBegan({ G, diploDeclarations: {} });
-    expect(botRelationRaw(G, 0, 1), 'the met realm, as its card shows').toBe(atWar);
-    expect(botRelationRaw(G, 0, 2), 'the realm it never met, at war with it as the turn began').toBe(neutral);
-    expect(botRelationRaw(G, 0, 3), 'a realm with no entry').toBe(neutral);
-    expect(botTheRelationsAsTheRealmKnowsThem(G, 0), 'the relations it knows, for the rules it asks').toEqual({});
+    expect(botRelationRaw(theInputAComputerRealmPlansFrom(G, 0), 0, 1), 'the met realm, as its card shows').toBe(atWar);
+    expect(
+      botRelationRaw(theInputAComputerRealmPlansFrom(G, 0), 0, 2),
+      'the realm it never met, at war with it as the turn began',
+    ).toBe(neutral);
+    expect(botRelationRaw(theInputAComputerRealmPlansFrom(G, 0), 0, 3), 'a realm with no entry').toBe(neutral);
+    // the relations as they stand are as the turn kept them: the rules it asks read the world itself (B-17cg)
+    expect(
+      botTheWorldWithTheRelationsTheRealmKnows(G, theInputAComputerRealmPlansFrom(G, 0)),
+      'the world for the rules it asks',
+    ).toBe(G);
+  });
+
+  test("a rival realm's creed: a met one's as its card shows, one never met as no creed, no bonus and no kinship (R-241)", () => {
+    const { b, me } = stage();
+    me['_encountered'] = [2];
+    b.must(b.G.players[1], 'realm 1')['alignment'] = 'Good';
+    b.must(b.G.players[2], 'realm 2')['alignment'] = 'Good';
+    const G = b.state();
+    upgradeGameState(G);
+    keepTheWorldTheComputerRealmsPlanFrom(G, playerView);
+    // after the last turn ended, realm 2's creed as the saved game holds it changes; its card still shows Good
+    b.must(G.players[2], 'realm 2').alignment = 'Evil';
+    const input = theInputAComputerRealmPlansFrom(G, 0);
+    expect(
+      [botFervourMult(input, null, [], true, 1), botFervourMult(input, null, [], true, 2)],
+      "a Good realm's righteous defence: none for the realm never met, the met realm's as its card shows",
+    ).toEqual([1, 1.1]);
+    expect(theCreedOfARealmAsTheComputerRealmKnowsIt(input, 1), 'the realm never met: no creed').toBeNull();
+    expect(botAlignFriendly(input, 1), 'no kinship with a creed no report shows').toBe(false);
+  });
+
+  test("a war's weighing counts a third realm's fall as its card shows it, not as the saved game holds it now (R-043)", () => {
+    const { b, me } = stage();
+    const { atWar, allied } = THE_STATES_TWO_REALMS_STAND_IN;
+    me['_encountered'] = [1, 2];
+    b.G.relations = { '0-1': atWar, '0-2': allied };
+    me['_botIntel'] = { generals: { 999: { player: 2, provId: b.X.id, turn: 10, units: 2, strength: 8 } }, heroes: {} };
+    const G = b.state();
+    upgradeGameState(G);
+    keepTheWorldTheComputerRealmsPlanFrom(G, playerView);
+    const before = botWarAssess(theInputAComputerRealmPlansFrom(G, 0), 1, null).ratio;
+    // its ally falls after the last turn ended: its card doesn't show it yet
+    b.must(G.players[2], 'realm 2')._eliminated = true;
+    expect(botWarAssess(theInputAComputerRealmPlansFrom(G, 0), 1, null).ratio, 'its ally still weighed').toBe(before);
+  });
+
+  test("a war's weighing finds a rival's capital unguarded by the garrison its view lists (R-043)", () => {
+    const { b, me } = stage();
+    me['_encountered'] = [1];
+    b.G.relations = { '0-1': THE_STATES_TWO_REALMS_STAND_IN.neutral };
+    const capital = b.must(b.ring1[0], 'a province beside the middle');
+    b.own(capital, 1);
+    b.must(b.G.players[1], 'realm 1')['homeProvinceId'] = capital.id;
+    b.hero({ player: 0, at: capital });
+    const G = b.state();
+    upgradeGameState(G);
+    keepTheWorldTheComputerRealmsPlanFrom(G, playerView);
+    // since the last turn ended, realm 1 has raised a garrison there, which the realm's view doesn't list yet
+    b.must(G.world.provinces[capital.id], 'the capital').garrisonArmies = [
+      { type: 'Militia', quality: 'Regular', race: 'Human', unitName: 'Militia #1' },
+    ];
+    expect(botWarAssess(theInputAComputerRealmPlansFrom(G, 0), 1, null).opp, 'a garrison raised since').toContain(
+      'capital unguarded',
+    );
+    // and a capital lost since, its garrison gone with it: still realm 1's in its view
+    const theCapitalNow = b.must(G.world.provinces[capital.id], 'the capital');
+    theCapitalNow.garrisonArmies = [];
+    Reflect.set(theCapitalNow, 'owner', 2); // realm 2 takes it
+    expect(botWarAssess(theInputAComputerRealmPlansFrom(G, 0), 1, null).opp, 'a holder changed since').toContain(
+      'capital unguarded',
+    );
   });
 
   test('a realm it never met, before the turn keeps its relations: neutral, and no entry in the relations it knows (B-17bv)', () => {
@@ -336,9 +426,10 @@ describe("the bots' hero checks read the world as the last turn ended", () => {
     const G = b.state();
     upgradeGameState(G);
     keepTheWorldTheComputerRealmsPlanFrom(G, playerView);
-    expect(botRelationRaw(G, 0, 1), 'the met realm').toBe(atWar);
-    expect(botRelationRaw(G, 0, 2), 'the realm it never met').toBe(neutral);
-    expect(botTheRelationsAsTheRealmKnowsThem(G, 0)).toEqual({ '0-1': atWar });
+    expect(botRelationRaw(theInputAComputerRealmPlansFrom(G, 0), 0, 1), 'the met realm').toBe(atWar);
+    expect(botRelationRaw(theInputAComputerRealmPlansFrom(G, 0), 0, 2), 'the realm it never met').toBe(neutral);
+    // no relations kept this turn: the rules it asks read the world itself (B-17cg)
+    expect(botTheWorldWithTheRelationsTheRealmKnows(G, theInputAComputerRealmPlansFrom(G, 0))).toBe(G);
   });
 
   test("a rival commander: the things its spies' record of him names, no companion's aura (B-17bw)", () => {
@@ -632,5 +723,319 @@ describe("the bots' hero checks read the world as the last turn ended", () => {
       theLedger,
     );
     expect(order?.target, 'the famed wanderer the list shows').toBe(`hire:${String(famed.id)}`);
+  });
+  test("an assault weighs a rival province's holder and garrison as its view shows them (R-043)", () => {
+    const { b, me } = stage();
+    me['_encountered'] = [1];
+    const target = b.must(b.ring1[0], 'a province beside the middle');
+    b.own(target, 1);
+    b.hero({ player: 0, at: target });
+    const G = b.state();
+    upgradeGameState(G);
+    keepTheWorldTheComputerRealmsPlanFrom(G, playerView);
+    const theTarget = b.must(G.world.provinces[target.id], 'the target');
+    const asTheTurnBegan = botTargetDefence(theInputAComputerRealmPlansFrom(G, 0), theTarget);
+    // since the last turn ended, realm 1 has raised a garrison there, which its view doesn't list yet
+    theTarget.garrisonArmies = [{ type: 'Militia', quality: 'Regular', race: 'Human', unitName: 'Militia #1' }];
+    expect(botTargetDefence(theInputAComputerRealmPlansFrom(G, 0), theTarget), 'a garrison raised since').toBe(
+      asTheTurnBegan,
+    );
+    // and one its holder has since left to beasts who guard it: still realm 1's in its view
+    theTarget.garrisonArmies = [];
+    Reflect.set(theTarget, 'owner', null);
+    theTarget.neutralDefenders = [{ type: 'Militia', quality: 'Regular', race: 'Human', unitName: 'Militia #2' }];
+    expect(botTargetDefence(theInputAComputerRealmPlansFrom(G, 0), theTarget), 'a holder changed since').toBe(
+      asTheTurnBegan,
+    );
+  });
+  test("a hire reads the wanderer and his wage as the realm's Hire list shows them (R-043)", () => {
+    const { b, me } = stage();
+    me['alignment'] = 'Divine';
+    const hero = b.hero({ player: 0, at: b.X });
+    const wanderer = b.hero({ player: 0, at: b.X });
+    wanderer.player = null;
+    wanderer['alignment'] = 'Neutral';
+    const G = b.state();
+    upgradeGameState(G);
+    keepTheWorldTheComputerRealmsPlanFrom(G, playerView);
+    // since the last turn ended, the wanderer has turned to a creed that won't serve a Divine realm; its Hire list, as
+    // the last turn ended, still offers him
+    Reflect.set(
+      b.must(
+        G.characters.find((c) => c.id === wanderer.id),
+        'the wanderer',
+      ),
+      'alignment',
+      'Undead',
+    );
+    const ledger = { budget: 50, upkeep: 0 } as unknown as Parameters<typeof botHireOrder>[2];
+    const order = botHireOrder(
+      theInputAComputerRealmPlansFrom(G, 0),
+      b.must(
+        G.characters.find((c) => c.id === hero.id),
+        'the hero',
+      ),
+      ledger,
+    );
+    expect(order?.target, 'the wanderer its Hire list offers').toBe(String(wanderer.id));
+  });
+  test('a rival host in sight threatens by the band its report shows, not by the companies he holds now (R-043)', () => {
+    const { b, me } = stage();
+    me['_encountered'] = [1];
+    b.G.relations = { '0-1': THE_STATES_TWO_REALMS_STAND_IN.atWar };
+    const watcher = b.hero({ player: 0, at: b.X });
+    const rival = b.hero({ player: 1, at: b.X, troops: 3 });
+    const G = b.state();
+    upgradeGameState(G);
+    keepTheWorldTheComputerRealmsPlanFrom(G, playerView);
+    // since the last turn ended, the rival has left his companies elsewhere: its report still shows his host
+    b.must(
+      G.characters.find((c) => c.id === rival.id),
+      'the rival',
+    ).armies = [];
+    const input = theInputAComputerRealmPlansFrom(G, 0);
+    expect(
+      [
+        botUnderAttack(input),
+        botNearbyThreat(
+          input,
+          b.must(
+            G.characters.find((c) => c.id === watcher.id),
+            'the watcher',
+          ),
+        ),
+      ],
+      'under attack, and a threat near',
+    ).toEqual([true, true]);
+  });
+  /** Realm 0 at war with realm 1, whose hero leads three companies in realm 0's home in the middle, as the last turn
+   *  ended, beside realm 0's hero `skills` names; since, he has left them elsewhere, which its report doesn't show yet. */
+  const aRivalHostAtHomeThatHasSinceLeftItsCompanies = (skills: Record<string, number>) => {
+    const { b, me } = stage();
+    me['_encountered'] = [1];
+    me['homeProvinceId'] = b.X.id;
+    b.G.relations = { '0-1': THE_STATES_TWO_REALMS_STAND_IN.atWar };
+    const mine = b.hero({ player: 0, at: b.X, skills });
+    const rival = b.hero({ player: 1, at: b.X, troops: 3 });
+    const G = b.state();
+    upgradeGameState(G);
+    keepTheWorldTheComputerRealmsPlanFrom(G, playerView);
+    const now = (h: { readonly id: number }) =>
+      b.must(
+        G.characters.find((c) => c.id === h.id),
+        'a hero',
+      );
+    return { theRival: now(rival), hisOwn: now(mine), input: () => theInputAComputerRealmPlansFrom(G, 0) };
+  };
+  test('a threat to its home: a rival host as its report shows it (R-043)', () => {
+    const { theRival, input } = aRivalHostAtHomeThatHasSinceLeftItsCompanies({ melee: 2 });
+    theRival.armies = [];
+    expect(botHomeThreat(input())?.provId, 'his host still at its home').toBe(theRival.location);
+  });
+  test("a thief's mark: a rival hero's host as its report shows it, not as he holds it now (R-043)", () => {
+    const { theRival, hisOwn, input } = aRivalHostAtHomeThatHasSinceLeftItsCompanies({ thief: 5, march: 1 });
+    const before = botStealTarget(input(), hisOwn, 3);
+    theRival.armies = [];
+    const after = botStealTarget(input(), hisOwn, 3);
+    expect([after?.kind, after?.sc], 'the mark weighed as leading his host').toEqual([before?.kind, before?.sc]);
+  });
+  test("a duel's stance: a rival general's host as its report shows it (R-043)", () => {
+    const { theRival, hisOwn, input } = aRivalHostAtHomeThatHasSinceLeftItsCompanies({ melee: 4, march: 1 });
+    theRival.armies = [];
+    expect(botDuelStance(input(), hisOwn, null), 'with a general of a realm at war near').not.toBe('challenge');
+  });
+  /** Realm 0 (Divine) holds the middle and the province beside it, where a wanderer stands whom its report, as the
+   *  last turn ended, offers at a wage; since, he has turned Undead. The orders of its hero in the middle, who leads
+   *  `troops` companies. */
+  const theOrdersOfASeekerOfAWanderer = (troops: number, andTheWorld?: (b: ReturnType<typeof stage>['b']) => void) => {
+    const { b, me } = stage();
+    andTheWorld?.(b);
+    me['alignment'] = 'Divine';
+    me['gold'] = 50;
+    const beside = b.must(b.ring1[0], 'a province beside the middle');
+    b.own(beside, 0);
+    const seeker = b.hero({ player: 0, at: b.X, skills: { melee: 1, march: 1 }, troops });
+    const wanderer = b.hero({ player: 0, at: beside });
+    wanderer.player = null;
+    wanderer['alignment'] = 'Neutral';
+    const G = b.state();
+    upgradeGameState(G);
+    keepTheWorldTheComputerRealmsPlanFrom(G, playerView);
+    // since the last turn ended, the wanderer has turned to a creed that won't serve a Divine realm: its report, as the
+    // last turn ended, still names his wage
+    Reflect.set(
+      b.must(
+        G.characters.find((c) => c.id === wanderer.id),
+        'the wanderer',
+      ),
+      'alignment',
+      'Undead',
+    );
+    G.turnOrders = {};
+    runBotMovement(theInputsOfTheComputerRealms(G, new Set([0])), {});
+    const hisOrders: readonly unknown[] = G.turnOrders[String(seeker.id)] ?? [];
+    return { orders: JSON.stringify(hisOrders), hire: `"target":"${String(wanderer.id)}"` };
+  };
+  test('an unarmed hero seeks a wanderer it sees at the wage its report names (R-043)', () => {
+    const { orders, hire } = theOrdersOfASeekerOfAWanderer(0);
+    expect(orders, 'he sets out to hire him').toContain(hire);
+  });
+  test('the hygiene keeps a hire on a wanderer as its report shows him, though he has since fallen (R-043)', () => {
+    const { b, me } = stage();
+    me['alignment'] = 'Neutral';
+    me['gold'] = 50;
+    const hirer = b.hero({ player: 0, at: b.X });
+    const wanderer = b.hero({ player: 0, at: b.X });
+    wanderer.player = null;
+    const G = b.state();
+    upgradeGameState(G);
+    keepTheWorldTheComputerRealmsPlanFrom(G, playerView);
+    // since the last turn ended, the wanderer has fallen: its report still shows him for hire
+    Reflect.set(
+      b.must(
+        G.characters.find((c) => c.id === wanderer.id),
+        'the wanderer',
+      ),
+      'alive',
+      false,
+    );
+    const hold = { action: 'defend', target: '', extra: '', desc: 'Hold' };
+    const thePlans: unknown = {
+      [String(hirer.id)]: [
+        { action: 'hire', target: String(wanderer.id), extra: '', desc: 'Hire' },
+        hold,
+        hold,
+        hold,
+        hold,
+      ],
+    };
+    // a staged plan holds only the fields the hygiene reads
+    G.turnOrders = thePlans as GameState['turnOrders'];
+    runBotOrderHygiene(theInputsOfTheComputerRealms(G, new Set([0])));
+    const theHirersPlan: unknown = G.turnOrders[String(hirer.id)];
+    expect(JSON.stringify(theHirersPlan), 'the hire kept').toContain('"action":"hire"');
+  });
+  test("a mage charms a wanderer it sees leading no companies, as its report's band shows him (R-043)", () => {
+    const { b } = stage();
+    const mage = b.hero({ player: 0, at: b.X, skills: { psychic: 2, march: 1 } });
+    const wanderer = b.hero({ player: 0, at: b.X });
+    wanderer.player = null;
+    const G = b.state();
+    upgradeGameState(G);
+    keepTheWorldTheComputerRealmsPlanFrom(G, playerView);
+    // since the last turn ended, the wanderer has raised a company: its report still shows him leading none
+    b.must(
+      G.characters.find((c) => c.id === wanderer.id),
+      'the wanderer',
+    ).armies = [{ type: 'Militia', quality: 'Regular', race: 'Human', unitName: 'Militia #3' }];
+    const orders = botMageOrders(
+      theInputAComputerRealmPlansFrom(G, 0),
+      b.must(
+        G.characters.find((c) => c.id === mage.id),
+        'the mage',
+      ),
+      [],
+    );
+    expect(JSON.stringify(orders ?? null), 'the Charm cast on him').toContain(`"extra":"${String(wanderer.id)}"`);
+  });
+  test('a mage charms a wanderer whom its report shows as any wanderer, though the world now marks him just defeated (R-043)', () => {
+    const { b } = stage();
+    const mage = b.hero({ player: 0, at: b.X, skills: { psychic: 2, march: 1 } });
+    const wanderer = b.hero({ player: 0, at: b.X });
+    wanderer.player = null;
+    const G = b.state();
+    upgradeGameState(G);
+    keepTheWorldTheComputerRealmsPlanFrom(G, playerView);
+    // the world as it stands marks him just defeated; its report, built on the world as the last turn ended (whose
+    // end clears every such mark), shows no mark
+    b.must(
+      G.characters.find((c) => c.id === wanderer.id),
+      'the wanderer',
+    )._justDefeated = true;
+    const orders = botMageOrders(
+      theInputAComputerRealmPlansFrom(G, 0),
+      b.must(
+        G.characters.find((c) => c.id === mage.id),
+        'the mage',
+      ),
+      [],
+    );
+    expect(JSON.stringify(orders ?? null), 'the Charm cast on him').toContain(`"extra":"${String(wanderer.id)}"`);
+  });
+  test('a host with nothing to attack walks to a wanderer it sees at the wage its report names (R-043)', () => {
+    const { orders, hire } = theOrdersOfASeekerOfAWanderer(2, (b) => {
+      // every province its own and no lair: nothing to attack
+      b.G.world.provinces.forEach((p) => {
+        if (p.terrain !== 'sea') b.own(p, 0);
+        p['features'] = [];
+      });
+    });
+    expect(orders, 'he rides out to hire him').toContain(hire);
+  });
+  test("a hunter's duel copy of a rival hero: his realm's creed as its card shows, none never met, no race (R-243)", () => {
+    const { b, me } = stage();
+    me['_encountered'] = [2];
+    b.must(b.G.players[2], 'realm 2')['alignment'] = 'Good';
+    // two Orcs of a personal creed of their own: one of a realm it has met, one of a realm it never met
+    const ofAMetRealm = b.hero({ player: 2, at: b.X });
+    const ofAnUnmetRealm = b.hero({ player: 1, at: b.X });
+    for (const h of [ofAMetRealm, ofAnUnmetRealm]) {
+      h['race'] = 'Orc';
+      h['alignment'] = 'Evil';
+    }
+    const G = b.state();
+    upgradeGameState(G);
+    keepTheWorldTheComputerRealmsPlanFrom(G, playerView);
+    const theCopyOf = (h: typeof ofAMetRealm) => {
+      const copy = botAssumedChar(
+        theInputAComputerRealmPlansFrom(G, 0),
+        b.must(
+          G.characters.find((c) => c.id === h.id),
+          'a saved hero',
+        ),
+      );
+      return [copy.race, copy.alignment];
+    };
+    expect(
+      [theCopyOf(ofAMetRealm), theCopyOf(ofAnUnmetRealm)],
+      "his realm's creed as its card shows (none for a realm never met), and no race, as no report shows one",
+    ).toEqual([
+      ['', 'Good'],
+      ['', ''],
+    ]);
+  });
+  test("a hunter's duel copy of a rival hero carries no race even where its record of the heroes it has met names his (R-243)", () => {
+    const { b, me } = stage();
+    me['_encountered'] = [2];
+    b.must(b.G.players[2], 'realm 2')['alignment'] = 'Good';
+    const theRival = b.hero({ player: 2, at: b.X });
+    theRival['race'] = 'Orc';
+    // its record of the heroes it has met names his race: R-243 still gives the copy his realm's race as its report
+    // shows it, which it shows of no realm but its own
+    me['seenCharIntel'] = {
+      [String(theRival.id)]: {
+        id: theRival.id,
+        name: theRival.name,
+        isKing: false,
+        race: 'Orc',
+        alignment: 'Evil',
+        player: 2,
+        isWandering: false,
+        lastSeenTurn: 9,
+        lastLocId: b.X.id,
+        lastLocName: b.X.name,
+      },
+    };
+    const G = b.state();
+    upgradeGameState(G);
+    keepTheWorldTheComputerRealmsPlanFrom(G, playerView);
+    const copy = botAssumedChar(
+      theInputAComputerRealmPlansFrom(G, 0),
+      b.must(
+        G.characters.find((c) => c.id === theRival.id),
+        'the rival',
+      ),
+    );
+    expect(copy.race, 'no race: his realm shows none').toBe('');
   });
 });

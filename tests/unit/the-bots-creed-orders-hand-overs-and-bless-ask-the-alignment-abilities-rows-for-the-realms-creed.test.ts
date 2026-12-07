@@ -61,7 +61,8 @@ const aKingdom = (alignment: string) => {
       rows: 1,
       provinces: [ashford, aProvince(1, 'Barrow'), aProvince(2, 'Brindle'), aProvince(3, 'Coldwater')],
     },
-    players: [{ alignment, homeProvinceId: 2, gold: 50 }],
+    // its grave lore knows Ashford's graves, as its report's Graveyards Known lists them (B-17bz)
+    players: [{ alignment, homeProvinceId: 2, gold: 50, _graveIntel: { '0': { turn: 2 } } }],
     characters: [king, wanderer],
   };
   return { G: G as unknown as GameState, king: king as unknown as GameState['characters'][number], ashford };
@@ -119,10 +120,14 @@ describe("botRitePre: only a realm of Perform Rite's creed", () => {
 });
 
 describe('runBotOrderHygiene: the risen dead follow a hand-over only to an Undead comrade or one of an Undead realm', () => {
-  /** A Good realm's hero hands his host (a skeletal company and a living one) to the comrade given; what the hygiene
-   *  leaves of the order, and its tally of trimmed hand-overs. */
+  /** A Good realm's hero hands his host (a skeletal company and a living one) to the comrade given (of a realm it has
+   *  met, or of none); what the hygiene leaves of the order, and its tally of trimmed hand-overs. */
   const theHandOver = (comrade: { readonly alignment: string; readonly realm: string | null }) => {
-    const realms = [{ alignment: 'Good', gold: 0 }, ...(comrade.realm === null ? [] : [{ alignment: comrade.realm }])];
+    // the comrade's realm, which the hero's realm has met: its Diplomacy card shows its creed (R-241, R-043)
+    const realms = [
+      { alignment: 'Good', gold: 0, ...(comrade.realm === null ? {} : { _encountered: [1] }) },
+      ...(comrade.realm === null ? [] : [{ alignment: comrade.realm }]),
+    ];
     const G = {
       turn: 3,
       world: { cols: 2, rows: 1, provinces: [{ id: 0, row: 0, col: 0, owner: 0, terrain: 'plains', name: 'Ashford' }] },

@@ -67,31 +67,19 @@ The bots' improvement machinery (B-17) works end to end: its finished rows are i
 ([part 1](finished-steps-the-new-items-b-nn.md#b-17-the-bots-improvement-machinery) and
 [part 2](finished-steps-the-new-items-b-nn-part-2.md#b-17-continued)).
 
-### 1. BOT-V1, each computer realm plans from its own view
-
-B-17 is a group ([its heading and its rows](the-b-17-group-the-bots-improvement-machinery.md#b-17-the-bots-improvement-machinery)).
-BOT-V1 makes a computer realm plan from its realm's view; the move is built. What is left, in
-[its own file](the-b-17-group-bot-v1-a-computer-realm-plans-from-its-realms-view.md): the rest of B-17cg to B-17cj
-(the research pick; the caches and the records keyed by the saved game; the reads the files' list readers and the
-passes still make), then B-17ck. The defects found building it are KD-635 to KD-638, KD-642 and KD-643 (not yet
-assessed).
-
-**Why here** (a maintainer's answers of 3, 4 and 5 December): BOT-V1 is the next change to how the bots play, and
-the work most at hand. It comes before the new alignment abilities, so that their balance reports measure the
-abilities, not a bots fix landing beside them.
-
-### 2. The bots' topic file
+### 1. The bots' topic file
 
 A lettered row of [B-32, the docs sweep](the-later-group-b-32-the-docs-sweep.md#b-32-the-docs-sweep).
 
 **Why here** (a maintainer's answer of 6 December): the next fixes to the bots start from a guide to their code, and
-the guide describes BOT-V1's code once B-17ck is built.
+BOT-V1 is done ([its file](the-b-17-group-bot-v1-a-computer-realm-plans-from-its-realms-view.md)): each computer
+realm plans from its own view, so the guide describes the code as it stands.
 
 | Id | What | Impact | Outcome | Size | Maintainer ✓ | Status | PR | Why here |
 |---|---|---|---|---|---|---|---|---|
-| B-32e | The bots' topic file: a guide in `docs/architecture/` to the bots' code (how a computer realm plans its turn from its realm's view, its weights, and the league that judges a change to them), linked from ARCHITECTURE.md and from the search guide's table of areas. After B-17ck | Agents and the maintainers: a change to the bots starts from a guide, not from reading their code whole | Phase 1 | Medium | – | ⬜ | | After BOT-V1: the next bots fixes start from it |
+| B-32e | The bots' topic file: a guide in `docs/architecture/` to the bots' code (how a computer realm plans its turn from its realm's view, its weights, and the league that judges a change to them), linked from ARCHITECTURE.md and from the search guide's table of areas | Agents and the maintainers: a change to the bots starts from a guide, not from reading their code whole | Phase 1 | Medium | – | ⬜ | | After BOT-V1: the next bots fixes start from it |
 
-### 3. The first rulings and known defects
+### 2. The first rulings and known defects
 
 After the bots' topic file, the rulings and the known defects come by the default order:
 [Later's first group](the-later-group-what-serves-a-later-outcome-or-waits.md#the-rulings-and-the-known-defects-after-the-rebuild)

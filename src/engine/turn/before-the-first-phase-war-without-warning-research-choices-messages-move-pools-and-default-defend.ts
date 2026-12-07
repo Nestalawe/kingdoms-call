@@ -5,6 +5,10 @@ import { homeProvinceIdFor } from '../grand-design.ts';
 import { RETIRED_DISCOVERY_IDS } from '../heroes/skills-and-hp.ts';
 import { grantMithrilToDwarves } from '../personal-combat/helpers.ts';
 import { botResearchPick } from '../bots/missions.ts';
+import {
+  theInputAComputerRealmPlansFrom,
+  type TheInputAComputerRealmPlansFrom,
+} from '../bots/the-input-a-computer-realm-plans-from-its-view-its-realm-its-heroes-and-its-door.ts';
 import { whileThisRealmsSeatPlays } from '../bots/the-weights-each-bot-realms-seat-plays-read-live-the-newest-when-no-seat-is-set.ts';
 import { TITLES_PUBLIC_FROM_TURN, TITLE_PERKS_ENABLED } from '../titles/perks.ts';
 import { computeMinorTitles, computeStandings } from '../titles/reckoning.ts';
@@ -97,10 +101,12 @@ export function relationsReadyAndLastTurnsResearchChoicesSettledWithTheBotsOwnPi
   // declaration takes effect BEFORE phase 1, so their armies may cross the frontier this very turn.
   // Every other alignment's declaration still resolves at end of turn (step 6d), in force from next
   // turn. Bots declare here too (botDiplomacyTreatsAndWarsByAlignmentTheGrudgeAndAReckoningClaim), so an Evil/Undead bot gets the same jump.
-  // Sept 2026 (review R1): bots send a research pick instead of leaving the choice to chance.
+  // Sept 2026 (review R1): bots send a research pick instead of leaving the choice to chance. Each picks from its realm's
+  // own input, which the turn makes for the pick (R-240), made once a realm and only for a pick.
   theRealmsOf(G).forEach((pl, pi) => {
     if (!_botPlayerIdx.has(pi) || !pl || !Array.isArray(pl.pendingDiscoveryChoices)) return;
     const pending: readonly (ARealmsPendingChoice | null | undefined)[] = pl.pendingDiscoveryChoices;
+    let input: TheInputAComputerRealmPlansFrom | undefined;
     pending.forEach((pc) => {
       if (!pc || pc.turn >= G.turn || !Array.isArray(pc.options)) return;
       const picks = discoveryChoicePicks[pi] ?? {};
@@ -108,7 +114,10 @@ export function relationsReadyAndLastTurnsResearchChoicesSettledWithTheBotsOwnPi
       // (the bots' pick, which may be none: written through a view of the same record)
       const picksAsWritten: Record<string, unknown> = picks;
       if (picks[pc.key] == null)
-        picksAsWritten[pc.key] = whileThisRealmsSeatPlays(pi, () => botResearchPick(G, pi, pc.options));
+        picksAsWritten[pc.key] = whileThisRealmsSeatPlays(pi, () => {
+          input ??= theInputAComputerRealmPlansFrom(G, pi);
+          return botResearchPick(input, pc.options);
+        });
     });
   });
   // ── RESEARCH CHOICE: settle last turn's pairs before anything else happens this turn ──
