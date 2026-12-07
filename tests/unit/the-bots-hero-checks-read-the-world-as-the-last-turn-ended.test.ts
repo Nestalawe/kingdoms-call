@@ -902,6 +902,7 @@ describe("the bots' hero checks read the world as the last turn ended", () => {
     // a staged plan holds only the fields the hygiene reads
     G.turnOrders = thePlans as GameState['turnOrders'];
     runBotOrderHygiene(theInputsOfTheComputerRealms(G, new Set([0])));
-    expect(JSON.stringify(G.turnOrders[String(hirer.id)]?.[0] ?? null), 'the hire kept').toContain('"action":"hire"');
+    const theHirersPlan: unknown = G.turnOrders[String(hirer.id)];
+    expect(JSON.stringify(theHirersPlan), 'the hire kept').toContain('"action":"hire"');
   });
 });
