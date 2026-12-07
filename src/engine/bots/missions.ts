@@ -500,10 +500,17 @@ export function botConsecrateTarget(input: TheInputAComputerRealmPlansFrom, c: C
   }
   return best;
 }
+/** A wanderer as the Broker's list shows him: his id and name, of no realm, and where he stands. */
+interface AWandererOnTheBrokersList {
+  readonly id: number;
+  readonly name: string;
+  readonly player: null;
+  readonly location: number;
+}
 /** A wanderer the Broker may hire: the hero, his wage to the realm (null: he won't serve it), and the worth of his skills
  *  as the realm knows them. */
 interface AWandererTheBrokerMayHire {
-  readonly h: Character;
+  readonly h: AWandererOnTheBrokersList;
   readonly w: number | null;
   readonly shown: number;
 }
@@ -525,7 +532,8 @@ function theWanderersTheBrokerMayChooseFrom(
     X.id === c.location || !(I.visited.has(X.id) || whetherTheProvinceIsItsOwnAsItsViewShows(input, X))
       ? []
       : X.wanderersItCouldHire.flatMap((offer) => {
-          const h = theCharactersOf(input).find((x) => x?.id === offer.id);
+          // the wanderer as its list shows him: his id and name, of no realm, standing there (B-17cj)
+          const h = offer.id == null ? null : { id: offer.id, name: offer.name ?? '', player: null, location: X.id };
           // his best skill as the list tells it, a fame band, read as the band's middle (B-17bx)
           const shown = offer.topSkill ? theLevelTheBotsReadAHerosFameAs(offer.topSkill.level) : 0;
           return h ? [{ h, w: offer.hireWage, shown }] : [];
@@ -612,7 +620,7 @@ export function botSignaturePre(
     L.hired = hired;
     const heroes = input.heroes().filter((x) => x.alive && x.player === pi && !x.isKing && !x._isHeir).length;
     if (heroes < botHeroCap(input)) {
-      let best: { readonly h: Character; readonly w: number; readonly v: number } | null = null;
+      let best: { readonly h: AWandererOnTheBrokersList; readonly w: number; readonly v: number } | null = null;
       for (const { h, w, shown } of theWanderersTheBrokerMayChooseFrom(input, c)) {
         if (hired.has(h.id)) continue;
         if (w == null || L.budget < w) continue;
