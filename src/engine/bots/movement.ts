@@ -125,6 +125,7 @@ import {
 } from './the-bots-record-of-their-choices-per-realm-per-turn-kept-outside-the-save.ts';
 import {
   botRelationRaw,
+  botTheGarrisonAsItsViewListsIt,
   botTheNeighbourOnTheMap,
   theProvinceAsTheRealmSeesItNow,
   whetherTheProvinceIsItsOwnAsItsViewShows,
@@ -138,12 +139,6 @@ function theProvincesItsViewLists(input: TheInputAComputerRealmPlansFrom): reado
 /** R-043: the realms as its Diplomacy card lists them, each by its seat with its name (none before it has met it). */
 function theRealmsItsViewLists(input: TheInputAComputerRealmPlansFrom): readonly { j: number; name: string }[] {
   return input.view().realms.map((r) => ({ j: r.index, name: r.name ?? '' }));
-}
-/** The world's provinces as they stand, where the code reads the list unguarded. */
-function theWorldsProvincesAsTheyStand(input: TheInputAComputerRealmPlansFrom) {
-  // the saved game, for the reads still to fix: its own (B-17ch)
-  const G = input.theSavedGameForTheReadsStillToFix;
-  return G.world.provinces;
 }
 
 const theFallen = THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.movementRaisingTheFallen;
@@ -185,14 +180,6 @@ function theArmyTypesOf(
   X: Pick<Province, 'armyTypes'> | Pick<ProvinceAsSeen, 'armyTypes'>,
 ): readonly (string | null | undefined)[] {
   return asItsGuardReadsIt(X.armyTypes) ?? [];
-}
-/** The heroes standing in a province, by id, where the code reads the list as if it may be missing. */
-function theHeroesStandingIn(X: Province): readonly number[] {
-  return asItsGuardReadsIt(X.characters) ?? [];
-}
-/** A province's garrison, where the code reads it as if it may be missing. */
-function theGarrisonOf(X: Province): readonly Army[] {
-  return asItsGuardReadsIt(X.garrisonArmies) ?? [];
 }
 /** A hero's skills by name, where the code reads them as if they may be missing. */
 function theSkillsOf(c: Character): TheSkillsByName {
@@ -369,7 +356,7 @@ export function runBotMovement(
     const ordered = [...leaders, ...all.filter((c) => !roles.leaders.includes(c.id))];
     ordered.forEach((c) => {
       if (assigned.has(c.id)) return;
-      const P = theWorldsProvincesAsTheyStand(input)[c.location];
+      const P = theProvincesItsViewLists(input)[c.location];
       if (!P) return;
       const isLeader = roles.leaders.includes(c.id);
       const armed = theUnitsWithGapsOf(c).length > 0;
@@ -800,10 +787,10 @@ export function runBotMovement(
                 const mv = path
                   .slice(0, Math.max(0, THE_ORDERS_A_HERO_GIVES_IN_A_SEASON - 1 - pre.length))
                   .map((d) => aMoveOrderOnThePath(d, 'Raid ' + raid.P.name));
-                let dest = P;
+                let dest: AProvinceTheBotsNameByItsIdAndPlace = P;
                 for (const m of mv) {
                   const d = BOT_HEX_DIRS.indexOf(m.target.slice(4));
-                  const N = botNeighbourProv(input, dest, d);
+                  const N = botTheNeighbourOnTheMap(input, dest, d);
                   if (!N) break;
                   dest = N;
                 }
@@ -1063,12 +1050,11 @@ export function runBotMovement(
       // and our move isn't the counter-attack that destroys that very force.
       if (whetherTheProvinceIsItsOwnAsItsViewShows(input, P) && botIsValuable(input, P) && maxThreat > 0) {
         let remaining = 0;
-        theHeroesStandingIn(P).forEach((id) => {
-          if (id === c.id) return;
-          const f = input.heroes().find((x) => x.id === id);
-          if (f && f.alive && f.player === pi) remaining += botForceStrength(f.armies);
+        // its own heroes there and its own garrison, as its view lists the companies (R-043)
+        input.heroes().forEach((f) => {
+          if (f.id !== c.id && f.location === P.id) remaining += botForceStrength(f.armies);
         });
-        theGarrisonOf(P).forEach((a) => {
+        botTheGarrisonAsItsViewListsIt(input, P).forEach((a) => {
           remaining += unitBaseStrength(a);
         });
         const provinceWouldFall = maxThreat >= remaining;
@@ -1501,9 +1487,9 @@ export function runBotMovement(
         const path = botPathDirs(input, pi, P, ft, maxHops, false);
         if (path?.length) {
           const moves: PhaseOrder[] = [];
-          let cur = P;
+          let cur: AProvinceTheBotsNameByItsIdAndPlace = P;
           for (const d of path) {
-            const N = botNeighbourProv(input, cur, d ?? -1);
+            const N = botTheNeighbourOnTheMap(input, cur, d ?? -1);
             if (!N) break;
             moves.push(aMoveOrderOnThePath(d, 'Advance to frontier'));
             visited.add(N.id);

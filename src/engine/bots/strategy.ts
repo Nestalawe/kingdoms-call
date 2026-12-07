@@ -1205,7 +1205,14 @@ export function botRaiseTargets(input: TheInputAComputerRealmPlansFrom) {
       if (!itMayRise) return [];
       return [
         {
-          g: { id, name: g.name ?? undefined, player: g.player, location: loc, _monarch: g._monarch ?? undefined },
+          g: {
+            id,
+            name: g.name ?? undefined,
+            player: g.player,
+            location: loc,
+            _monarch: g._monarch ?? undefined,
+            skills: g.skills ?? undefined,
+          },
           loc,
           val:
             (g._monarch ? theMusters.theWorthOfAMonarchsBodyAmongTheFallenToRaise : 0) +
@@ -1234,7 +1241,9 @@ export function botCastLimit(input: TheInputAComputerRealmPlansFrom, c: Characte
     c,
     school,
     l,
-    theCastsAHerosTitlesAddInHisBestSchool((theTitle) => input.view().titles.lastTurnsMinorHoldersOfItsHeroes[theTitle]?.charId === c.id),
+    theCastsAHerosTitlesAddInHisBestSchool(
+      (theTitle) => input.view().titles.lastTurnsMinorHoldersOfItsHeroes[theTitle]?.charId === c.id,
+    ),
   );
 }
 // ── The phase-one pass's tuning, and whether a host is in contact (bots/phase-one.ts says the pass) ──
