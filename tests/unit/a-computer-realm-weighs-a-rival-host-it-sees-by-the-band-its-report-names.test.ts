@@ -670,9 +670,9 @@ describe('a computer realm weighs a rival host it sees by the band its report na
     expect(target, 'not the rich sea beyond: the sea between shows beasts').not.toBe(beyond);
   });
 
-  test('where no turn kept the world, a fleet goes by the guards a sea holds as it stands (R-210)', () => {
+  test('where no turn kept the world, a fleet goes by the view its input makes on the spot, as where one did (R-210, F-5)', () => {
     const { target, beyond } = aSeaBetweenAndARichSeaBeyond({ showsBeasts: false, guarded: true }, false, false);
-    expect(target, 'not the rich sea beyond: beasts hold the sea between').not.toBe(beyond);
+    expect(target, 'the rich sea beyond: its map shows the sea between as open water').toBe(beyond);
   });
 
   // R-210's other half: a sea out of sight now, judged by the beasts its map showed when the realm last saw it. The
@@ -743,7 +743,7 @@ describe('a computer realm weighs a rival host it sees by the band its report na
     );
     const weights = { kingAttackMargin: 1.2, heroAttackMargin: 1.2, taxScoreWeight: 2, rivalBias: 1 };
     const strike = botSeaStrike(input, c, b.must(G.world.provinces[b.X.id], 'the middle'), 1000, weights, 3);
-    return { target: strike?.N.id, beyond: beyond.id, seenNow: input.view()?.provinces[between.id]?.race };
+    return { target: strike?.N.id, beyond: beyond.id, seenNow: input.view().provinces[between.id]?.race };
   };
   test('a fleet sails on through a sea out of sight that its map last showed as open water, though beasts hold it now (R-210)', () => {
     const { target, beyond, seenNow } = aRememberedSeaBetween(false);

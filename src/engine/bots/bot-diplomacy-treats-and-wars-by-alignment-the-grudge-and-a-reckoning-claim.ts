@@ -4,7 +4,6 @@ import { safeStartLocked } from '../army-tables.ts';
 import { eachComputerRealmPlansFromItsInputInItsSeat } from './the-weights-each-bot-realms-seat-plays-read-live-the-newest-when-no-seat-is-set.ts';
 import { theInputsOfTheComputerRealms } from './the-input-a-computer-realm-plans-from-its-view-its-realm-its-heroes-and-its-door.ts';
 import { botAlignFriendly, theBotsKeepTheRelationsAsTheTurnBegan, theRealmHasWordThatTheHeroFell } from './intel.ts';
-import { theViewAComputerRealmPlansFrom } from './the-world-a-computer-realm-plans-from-kept-as-the-last-turn-ended.ts';
 import { BOT_WAR, botOwnPower, botRivalPower, botWarAssess } from './war.ts';
 import { areAllied, areEnemies, realmHasMet } from '../realms/relations-and-captures.ts';
 import { asItsGuardReadsIt } from '../rules-on-plain-values/a-guarded-value-read-as-it-is-and-a-skill-held-above-nothing.ts';
@@ -101,19 +100,15 @@ export function botDiplomacyTreatsAndWarsByAlignmentTheGrudgeAndAReckoningClaim(
   eachComputerRealmPlansFromItsInputInItsSeat(theInputsOfTheComputerRealms(G, _botPlayerIdx), (input, idx) => {
     if (_conceded(idx)) return; // a conceded realm makes no declarations
     if (!_kingAliveIdx.has(idx) && !_hasLand(idx)) return;
-    // from its view where the turn kept the world aside (B-17bk): the claim on the board, and each rival's fall as its
+    // from its view (B-17bk): the claim on the board, and each rival's fall as its
     // Diplomacy card shows it. The creeds (the claimant's, and botAlignFriendly's) are not moved yet: a claimant it
     // never met has no creed on its card.
-    const view = theViewAComputerRealmPlansFrom(G, idx);
-    const claimed = view ? view.reckoning?.by : G.reckoning?.by;
+    const view = input.view();
+    const claimed = view.reckoning?.by;
     // B-17ca (R-043): the claimant's king lives as far as the realm knows, unless it has word that he fell (its dead it
-    // knows of); a king who fell out of its sight still lives to it. Where no turn kept the world, as before.
+    // knows of); a king who fell out of its sight still lives to it
     const theClaimantsKingLivesAsItKnows = (claimant: number) =>
-      view
-        ? characters.some(
-            (c) => !!c && c.isKing && c.player === claimant && !theRealmHasWordThatTheHeroFell(input, c.id),
-          )
-        : _kingAliveIdx.has(claimant);
+      characters.some((c) => !!c && c.isKing && c.player === claimant && !theRealmHasWordThatTheHeroFell(input, c.id));
     // The claimant, if any — the only thing that can override alignment.
     const claimBy = claimed != null && theClaimantsKingLivesAsItKnows(claimed) ? claimed : -1;
     // 2026-09-21 (Toby): a bot ALLIED with the claimant AND of the same alignment keeps faith — it
@@ -130,12 +125,12 @@ export function botDiplomacyTreatsAndWarsByAlignmentTheGrudgeAndAReckoningClaim(
     met.forEach((rival) => {
       if (rival == null || rival === idx) return;
       if (!players[rival]) return;
-      const asItsCardShowsIt = view?.realms[rival];
+      const asItsCardShowsIt = view.realms[rival];
       // a realm that has quit is not worth a declaration, as its Diplomacy card shows it: a concession ordered this turn
       // is in force on the world before the bots' diplomacy, on its card only next turn (B-17bv, R-043)
-      if (view ? asItsCardShowsIt?.conceded : _conceded(rival)) return;
+      if (asItsCardShowsIt?.conceded) return;
       // skip a beaten realm, as the Diplomacy card shows it (R-043, B-17k1)
-      if (view ? asItsCardShowsIt?.eliminated : players[rival]._eliminated) return;
+      if (asItsCardShowsIt?.eliminated) return;
       // 2026-09-26b (Toby item 10): AGGRESSIVE bot diplomacy (chosen at game creation) — every bot
       // is at war with every HUMAN realm it has met and never offers one a Treat, whatever the
       // alignment wheel or a Reckoning claim says. Bot-to-bot diplomacy is unchanged.

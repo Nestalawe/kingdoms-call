@@ -108,7 +108,12 @@ import { theNameOfTheSpell } from './the-name-of-a-spell-by-its-slug.ts';
 import type { ProvinceId } from '../../schemas/ids-of-provinces-heroes-and-realms.ts';
 import { theAlignmentARealmReadsAs } from '../rules-on-plain-values/the-alignment-a-realm-reads-as-its-own-or-the-one-a-realm-of-none-reads-as.ts';
 import type { TheInputAComputerRealmPlansFrom } from './the-input-a-computer-realm-plans-from-its-view-its-realm-its-heroes-and-its-door.ts';
-import { botTurnCache, whetherTheProvinceIsItsOwnAsItsViewShows } from './intel.ts';
+import {
+  botTurnCache,
+  theCreedOfARealmAsTheComputerRealmKnowsIt,
+  theRaceOfARealmAsTheViewerKnowsIt,
+  whetherTheProvinceIsItsOwnAsItsViewShows,
+} from './intel.ts';
 import { theMapsColumnsAndRows } from './intel.ts';
 /** The world's characters, read as the code guards them (a world a test stages may lack the list). */
 function theCharactersOf(input: TheInputAComputerRealmPlansFrom) {
@@ -190,11 +195,11 @@ function theHopsABotsColumnMayMakeInASeason(
   const heroes = [...input.heroes()];
   const hisSkill = (theSkill: string) => Number(effSkillOf(c, theSkill, heroes)) || 0;
   const hisRealm = c.player === input.seat ? input.realm() : null;
-  // the minor titles as its Titles card lists them (B-17cg): none before the titles are public
-  const theMinorTitles = input.view().titles.minor;
+  // the minor titles its own heroes hold as the turn worked them out (B-17cg): its view's own record of them
+  const theMinorTitles = input.view().titles.lastTurnsMinorHoldersOfItsHeroes;
   // the titles he holds, by the holders worked out at the turn's start (a hero of no id holds none)
   const heHoldsTheTitle = (theTitle: AMinorTitlesSlug) =>
-    asItsGuardReadsIt(c.id) != null && theMinorTitles?.[theTitle]?.charId === c.id;
+    asItsGuardReadsIt(c.id) != null && theMinorTitles[theTitle]?.charId === c.id;
   const pools = theMovePoolsOfAColumn({
     companies,
     theSpeedOfEachType: ARMY_SPEED_MASTER,
@@ -753,7 +758,13 @@ function theProvinceAsTheMusterReadsIt(
 ): AProvinceAsTheMusterReadsIt | null {
   const armyTypes = botTheLeviesOfAProvinceAsItsViewGivesThem(input, prov);
   if (!armyTypes) return null;
-  return { id: prov.id, row: prov.row, col: prov.col, race: botTheRaceOfAProvinceAsItsMapShows(input, prov), armyTypes };
+  return {
+    id: prov.id,
+    row: prov.row,
+    col: prov.col,
+    race: botTheRaceOfAProvinceAsItsMapShows(input, prov),
+    armyTypes,
+  };
 }
 export function botFieldRecruitTokens(
   input: TheInputAComputerRealmPlansFrom,
@@ -1194,7 +1205,7 @@ export function botRaiseTargets(input: TheInputAComputerRealmPlansFrom) {
       if (!itMayRise) return [];
       return [
         {
-          g: { id, name: String(g.name), _monarch: g._monarch ?? undefined },
+          g: { id, name: g.name ?? undefined, player: g.player, location: loc, _monarch: g._monarch ?? undefined },
           loc,
           val:
             (g._monarch ? theMusters.theWorthOfAMonarchsBodyAmongTheFallenToRaise : 0) +
@@ -1223,7 +1234,7 @@ export function botCastLimit(input: TheInputAComputerRealmPlansFrom, c: Characte
     c,
     school,
     l,
-    theCastsAHerosTitlesAddInHisBestSchool((theTitle) => input.view().titles.minor?.[theTitle]?.charId === c.id),
+    theCastsAHerosTitlesAddInHisBestSchool((theTitle) => input.view().titles.lastTurnsMinorHoldersOfItsHeroes[theTitle]?.charId === c.id),
   );
 }
 // ── The phase-one pass's tuning, and whether a host is in contact (bots/phase-one.ts says the pass) ──
@@ -1389,8 +1400,10 @@ export function botRecruitableTypes(
           (botTheLeviesOfAProvinceAsItsViewGivesThem(theInput, x) ?? []).some(
             (t) => asItsGuardReadsIt(t) && !/garrison/i.test(t) && !BOT_NAVAL_TYPES.has(t),
           ) &&
-          RIV[(botTheRaceOfAProvinceAsItsMapShows(theInput, x) ?? '') || THE_RACE_A_COMPANY_OR_PROVINCE_OF_NO_RACE_READS_AS] !==
-            cmdr.race &&
+          RIV[
+            (botTheRaceOfAProvinceAsItsMapShows(theInput, x) ?? '') ||
+              THE_RACE_A_COMPANY_OR_PROVINCE_OF_NO_RACE_READS_AS
+          ] !== cmdr.race &&
           ((botPathLen(input, pi2, prov, x.id, false) ?? 0) || 99) <=
             theMusters.theHopsWithinWhichAProvinceOfKinLetsAGeneralPassOverAGrudgeRaceMuster,
       );
@@ -1957,6 +1970,11 @@ export function botAssumedChar(input: TheInputAComputerRealmPlansFrom, e: Charac
   // B-17bx: a hero of no realm as the view shows him
   const k = botKnownSkills(input, pi, e);
   const c = aCopyMadeThroughJson(e);
+  // R-243: a rival realm's hero takes his realm's race and creed as the realm knows them (his own aren't in its report)
+  if (e.player != null) {
+    c.race = theRaceOfARealmAsTheViewerKnowsIt(input, e.player, pi) ?? '';
+    c.alignment = theCreedOfARealmAsTheComputerRealmKnowsIt(input, e.player) ?? '';
+  }
   c.skills = k ? { ...k } : { ...BOT_ASSUMED_SKILLS };
   c.items = theItemsTheBotsKnowARivalsHeroCarries(input, pi, e);
   c.hp = c.maxHp = THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.rivalsSkills.theHitPointsTheBotsAssumeOfARivalsHero;
@@ -1974,7 +1992,7 @@ export function botAssumedChar(input: TheInputAComputerRealmPlansFrom, e: Charac
   }
   return c;
 }
-export function botSkillsUnknown(input: TheInputAComputerRealmPlansFrom, e: Character) {
+export function botSkillsUnknown(input: TheInputAComputerRealmPlansFrom, e: Parameters<typeof botKnownSkills>[2]) {
   const pi = input.seat;
   return botKnownSkills(input, pi, e) === null;
 }

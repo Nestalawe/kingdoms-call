@@ -57,7 +57,8 @@ const ALIGNMENTS = ['', undefined, 'Neutral', 'Druidic', 'Evil', 'Good'] as cons
 
 describe("botAlignOf: a realm's alignment, or a realm of none's", () => {
   test('an empty alignment, none given and a realm off the list read as Neutral; a creed as it is', () => {
-    const G = { players: [{ alignment: '' }, {}, { alignment: 'Pagan' }] };
+    // realm 0 has met realm 2: an unmet realm shows no creed on any card (R-241)
+    const G = { players: [{ alignment: '', _encountered: [2] }, {}, { alignment: 'Pagan' }] };
     const read = (pi: number) => botAlignOf(theInputAComputerRealmPlansFrom(G as unknown as GameState, 0), pi);
     expect([read(0), read(1), read(2), read(3)]).toEqual(['Neutral', 'Neutral', 'Pagan', 'Neutral']);
   });

@@ -1452,7 +1452,7 @@ function theAlignmentOfAHeroAsTheViewerKnowsIt(
 }
 /** B-17ce (R-043): the race realm `viewerPi`'s report shows of realm `j`: its own; none of another realm, as no
  *  report shows a realm's race. With no viewer named, or where no turn kept the world, the realm's race. */
-function theRaceOfARealmAsTheViewerKnowsIt(
+export function theRaceOfARealmAsTheViewerKnowsIt(
   input: TheInputAComputerRealmPlansFrom,
   j: number,
   viewerPi: number | null | undefined,
@@ -2069,11 +2069,10 @@ export function botAlignFriendly(input: TheInputAComputerRealmPlansFrom, b: numb
   return alignDistP(botAlignOf(input, a), theirs) <= BOT_ALLY_ALIGN_DIST();
 }
 /** B-17ca (R-043): whether realm `b`'s creed sits within the steps realm `a` courts, as `a`'s Diplomacy card shows it:
- *  null for a realm it never met, whose creed no card shows. Where no turn kept the world, as botAlignFriendly. */
+ *  null for a realm it never met, whose creed no card shows. */
 export function botAlignFriendlyAsItsCardShows(input: TheInputAComputerRealmPlansFrom, b: number): boolean | null {
   const a = input.seat;
-  const view = theViewOfARealmForTheInput(input, a);
-  if (!view) return botAlignFriendly(input, b);
+  const view = input.view();
   const creed = view.realms[b]?.alignment;
   if (creed == null) return null;
   return alignDistP(botAlignOf(input, a), theAlignmentARealmReadsAs(creed)) <= BOT_ALLY_ALIGN_DIST();
@@ -2096,11 +2095,8 @@ export function theMapsColumnsAndRows(
 ): Pick<GameState['world'], 'cols' | 'rows'> {
   return input.theMapsSize();
 }
-/** The view realm `pi` plans from: the input's own where `pi` is its seat; else that realm's, read through the saved
- *  game (a viewer an estimate is asked to weigh for, other than the realm planning). */
+/** The view realm `pi` plans from: the input's own where `pi` is its seat; none for another realm, whose view the
+ *  computer realm can't see (no plan asks for one). */
 export function theViewOfARealmForTheInput(input: TheInputAComputerRealmPlansFrom, pi: number) {
-  if (pi === input.seat) return input.view();
-  // the saved game, for the reads still to fix: its own (B-17cg)
-  const G = input.theSavedGameForTheReadsStillToFix;
-  return theViewAComputerRealmPlansFrom(G, pi);
+  return pi === input.seat ? input.view() : null;
 }

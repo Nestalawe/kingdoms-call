@@ -171,7 +171,7 @@ describe("botRecruitableTypes: a recruit's province of no race reads as content'
     };
     // `as`: a world made of the few fields the muster reads, as it reads them
     return botRecruitableTypes(
-      recruits as unknown as GameState['world']['provinces'][number],
+      recruits,
       theInputAComputerRealmPlansFrom(G as unknown as GameState, 0),
       commander as unknown as GameState['characters'][number],
     );

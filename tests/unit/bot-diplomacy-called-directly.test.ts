@@ -545,7 +545,9 @@ describe('What a whole turn can’t stage', () => {
     });
     realm(b, 1)['_encountered'] = [];
     botDiplomacy(tc);
-    expect(declarations(tc)['1']).toEqual({ 0: 'treat', 2: 'treat' });
+    // its view, made on the spot from the record as it stands (F-5), shows no card for either: no creed it courts, so
+    // war on both rather than a Treat (R-043); the declarations still go to the rivals the context names
+    expect(declarations(tc)['1']).toEqual({ 0: 'enemy', 2: 'enemy' });
   });
   test('realms of no creed: a bot allied to a claimant keeps no faith with him (a creed must be named to be shared)', () => {
     const { b, tc } = fresh((bb) => {

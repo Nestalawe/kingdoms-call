@@ -90,9 +90,15 @@ describe("a computer realm's input", () => {
     G.characters.push(joined as GameState['characters'][number]);
     expect(input.heroes().map((c) => c.name)).toEqual(['Corwen', 'Dagny']);
   });
-  test("has no view where no turn kept the world, and its own realm's view where one did", () => {
+  test("makes its own realm's view on the spot where no turn kept the world (F-5), and gives the kept one where one did", () => {
     const G = aStagedWorld();
-    expect(theInputAComputerRealmPlansFrom(G, 0).view()).toBeNull();
+    const unkept = theInputAComputerRealmPlansFrom(G, 0);
+    const madeOnTheSpot = unkept.view();
+    expect(
+      [madeOnTheSpot.realm, madeOnTheSpot.me.name, madeOnTheSpot.ownHeroes.map((c) => c.name)],
+      'its own realm, its own heroes',
+    ).toEqual([0, 'Northmarch', ['Aldric']]);
+    expect(unkept.view(), 'the same view at a later ask').toBe(madeOnTheSpot);
     const theViewOf = (_world: GameState, realm: number): PlayerView => {
       const view: unknown = { theRealm: realm };
       // the stood-in view holds only the field this case reads
@@ -101,7 +107,7 @@ describe("a computer realm's input", () => {
     keepTheWorldTheComputerRealmsPlanFrom(G, theViewOf);
     expect(theInputAComputerRealmPlansFrom(G, 1).view()).toEqual({ theRealm: 1 });
   });
-  test("a view asked through the input: its own realm's for its seat, another realm's for a viewer an estimate names", () => {
+  test("a view asked through the input: its own realm's for its seat, none for another realm", () => {
     const G = aStagedWorld();
     const theViewOf = (_world: GameState, realm: number): PlayerView => {
       const view: unknown = { theRealm: realm };
@@ -111,7 +117,7 @@ describe("a computer realm's input", () => {
     keepTheWorldTheComputerRealmsPlanFrom(G, theViewOf);
     const input = theInputAComputerRealmPlansFrom(G, 0);
     expect(theViewOfARealmForTheInput(input, 0), 'its own seat').toEqual({ theRealm: 0 });
-    expect(theViewOfARealmForTheInput(input, 1), 'another realm, as a viewer').toEqual({ theRealm: 1 });
+    expect(theViewOfARealmForTheInput(input, 1), "another realm's: none it can see").toBeNull();
   });
 
   test("the plan's inputs: one for each computer realm, by seat, in the order given; none for no seats", () => {

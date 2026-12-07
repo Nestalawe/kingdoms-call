@@ -61,7 +61,8 @@ const aKingdom = (alignment: string) => {
       rows: 1,
       provinces: [ashford, aProvince(1, 'Barrow'), aProvince(2, 'Brindle'), aProvince(3, 'Coldwater')],
     },
-    players: [{ alignment, homeProvinceId: 2, gold: 50 }],
+    // its grave lore knows Ashford's graves, as its report's Graveyards Known lists them (B-17bz)
+    players: [{ alignment, homeProvinceId: 2, gold: 50, _graveIntel: { '0': { turn: 2 } } }],
     characters: [king, wanderer],
   };
   return { G: G as unknown as GameState, king: king as unknown as GameState['characters'][number], ashford };

@@ -805,15 +805,16 @@ export function botSpyOrders(
   {
     const I = botEnemyIntel(input);
     let best: {
-      readonly e: Character;
+      readonly e: { readonly id: number; readonly name: string; readonly player: number };
       readonly X: ProvinceAsSeen | Province;
       readonly d: number;
       readonly sc: number;
     } | null = null;
     for (const [k, r] of Object.entries(I.generals)) {
       if ((input.turn || 0) - r.turn > theWork.theTurnsAGeneralMayBeShadowedAfterHisLastPlacing) continue;
-      const e = theCharactersOf(input).find((x) => x?.id === +k);
-      if (!e || theRealmHasWordThatTheHeroFell(input, e.id) || !botSkillsUnknown(input, e)) continue; // dead as its realm knows (R-043)
+      // the general as the realm's note of him gives him: his id, name and realm (R-043)
+      const e = { id: +k, name: r.name, player: r.player };
+      if (theRealmHasWordThatTheHeroFell(input, e.id) || !botSkillsUnknown(input, e)) continue; // dead as its realm knows (R-043)
       if (botRelationRaw(input, pi, r.player) === THE_STATES_TWO_REALMS_STAND_IN.allied) continue;
       if (r.provId === c.location) continue;
       const X = theProvincesItsViewLists(input)[r.provId];
