@@ -108,7 +108,7 @@ type TheDuelSkillsAndTheirLevels = [
   readonly [string, number],
 ];
 import { theNameOfTheSpell } from './the-name-of-a-spell-by-its-slug.ts';
-import type { ProvinceId, RealmIndex } from '../../schemas/ids-of-provinces-heroes-and-realms.ts';
+import type { CharacterId, ProvinceId, RealmIndex } from '../../schemas/ids-of-provinces-heroes-and-realms.ts';
 import { theAlignmentARealmReadsAs } from '../rules-on-plain-values/the-alignment-a-realm-reads-as-its-own-or-the-one-a-realm-of-none-reads-as.ts';
 import type { TheInputAComputerRealmPlansFrom } from './the-input-a-computer-realm-plans-from-its-view-its-realm-its-heroes-and-its-door.ts';
 import {
@@ -2037,6 +2037,36 @@ function aRivalAsTheRealmsNoteGivesHim(
     spellsUsedThisTurn: [],
     locationName: botTheNameOfAProvinceAsItsViewGivesIt(input, location) ?? '',
   };
+}
+/** B-17cg (R-043): hero `heroId`, whom the computer realm has a note of but doesn't see now, as its note gives him
+ *  (aRivalAsTheRealmsNoteGivesHim); undefined without a note that places him on its map. */
+export function botTheRivalAsItsNoteGivesHim(
+  input: TheInputAComputerRealmPlansFrom,
+  heroId: number,
+): Character | undefined {
+  const I = botEnemyIntel(input);
+  const theNote = I.generals[heroId] ?? I.heroes[heroId];
+  const theProvinceNoted = theNote ? botTheProvinceOnTheMap(input, theNote.provId) : undefined;
+  if (
+    !theNote ||
+    !theProvinceNoted ||
+    !isAProvincesIdAsTheSaveChecksIt(theProvinceNoted.id) ||
+    !isARealmsIndexAsTheSaveChecksIt(theNote.player) ||
+    !isAHerosIdAsTheSaveChecksIt(heroId)
+  )
+    return undefined;
+  return aRivalAsTheRealmsNoteGivesHim(input, {
+    id: heroId,
+    name: '',
+    isKing: theNote.isKing,
+    player: theNote.player,
+    location: theProvinceNoted.id,
+  });
+}
+/** Whether a number is a hero's id as the saved state's schema checks one (`CharacterIdSchema`: a finite number; the
+ *  brand is a type only). */
+function isAHerosIdAsTheSaveChecksIt(n: number): n is CharacterId {
+  return Number.isFinite(n);
 }
 /** Whether a number is a realm's index as the saved state's schema checks one (`RealmIndexSchema`: a finite number;
  *  the brand is a type only). */
