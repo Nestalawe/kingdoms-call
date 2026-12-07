@@ -15,7 +15,6 @@ import {
   botBattleForce,
   botForceStrength,
   botMapAsKnown,
-  botNeighbourProv,
   botNoteLand,
   botTargetDefence,
   botTuning,
@@ -1464,7 +1463,7 @@ export function runBotMovement(
       // A beatable lair in our own adjacent land — go clear it (hoard + strength).
       const ld = botLairDir(input, P, c);
       if (ld >= 0) {
-        const LP = botNeighbourProv(input, P, ld);
+        const LP = botTheNeighbourOnTheMap(input, P, ld);
         const li = botBeatableLairIn(input, c, LP);
         const mv: PhaseOrder[] = [botMoveOrder(ld, 'Raid lair')];
         if (li >= 0 && LP)
