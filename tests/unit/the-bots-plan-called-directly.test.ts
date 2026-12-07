@@ -378,6 +378,13 @@ const theInputTheEnginesModulesMake = (G: unknown, seat: unknown) =>
     G as Parameters<typeof theInputAComputerRealmPlansFrom>[0],
     seat as Parameters<typeof theInputAComputerRealmPlansFrom>[1],
   );
+/** The inputs a pass is handed, made by the engine's own copy of the input's file, for a case whose memory of the turn
+ *  the engine's own modules keep (the Loremaster's board): the key they keep it by is that copy's. */
+const theInputsTheEnginesModulesMake = (G: unknown, bots: unknown) =>
+  theEnginesInputsFile.theInputsOfTheComputerRealms(
+    G as Parameters<typeof theInputsOfTheComputerRealms>[0],
+    bots as Parameters<typeof theInputsOfTheComputerRealms>[1],
+  );
 /** The inputs a pass is handed (B-17cg), built as the plan builds them, for a world this file stages loosely. */
 const theInputsOf = (G: unknown, bots: unknown) =>
   theInputsOfTheComputerRealms(
@@ -4591,7 +4598,7 @@ describe('The specialists on what no matrix game hands them (P1-10b46)', () => {
         () => fn('botLairTarget')(theInputOf({ ...G, relations: { '0-1': 'allied' } }, 0), slayer, 0),
       ]),
     ).toBe(
-      '[{"X":{"id":1,"row":0,"col":1,"owner":null,"terrain":"plains","name":"Hold1","tax":1,"features":[null,{"name":"Den","monster":null,"discovered":true,"cleared":false}]},"li":1,"d":1,"sc":-2},null,null,null]',
+      '[{"X":{"id":1,"row":0,"col":1,"neighbours":[0,2],"seen":{"owned":false,"visited":false,"nextToOwnedOrVisited":true,"heroThere":false,"spied":false,"spiedByItsLines":false,"nextToSpied":false,"nextToOwned":true,"watchedHeroThere":false,"aProvinceEventItReadsHappenedHere":false,"witnessedABattle":false},"remembered":null,"ownArmyHere":false,"thisRealmFoughtHere":false,"features":[{"index":1,"name":"Den","cleared":false,"monsterCat":"","discovered":true,"revealedByExploring":false,"guarded":false,"rumourOddsItWasTold":null,"pickedCleanByItsRealm":false}],"wanderersItCouldHire":[],"name":"Hold1","terrain":"plains","terrainAsItLooks":"plains","tax":1,"owner":null,"isHomeCapitalOfOwner":false,"consecrated":false,"grandDesign":null},"li":1,"d":1,"sc":-2},null,null,null]',
     );
   });
   test('the mage: no school yet, a general reported off the map or at no turn, a blessing on ground of no tax', () => {
@@ -4646,7 +4653,7 @@ describe('The specialists on what no matrix game hands them (P1-10b46)', () => {
         () => fn('botDefenderOrders')(theInputOf(G, 0), armed, [], { X: lands[1], d: 1 }, null),
       ]),
     ).toBe(
-      '[{"X":{"id":0,"row":0,"col":0,"owner":0,"terrain":"plains","name":"Hold0","tax":0,"armyTypes":["Militia"]},"d":0,"sc":14},{"X":{"id":0,"row":0,"col":0,"owner":0,"terrain":"plains","name":"Hold0","tax":0,"armyTypes":["Militia"]},"d":0,"sc":11},[{"action":"defend","target":"","extra":"","desc":"Hold the post"},{"action":"practice","target":"melee","extra":"","desc":"Practice Melee"},{"action":"practice","target":"melee","extra":"","desc":"Practice Melee"},{"action":"practice","target":"melee","extra":"","desc":"Practice Melee"},{"action":"practice","target":"melee","extra":"","desc":"Practice Melee"}],[{"action":"move","target":"dir:E","extra":"","desc":"Take post at Hold1"},{"action":"defend","target":"","extra":"","desc":"Hold the post"},{"action":"practice","target":"melee","extra":"","desc":"Practice Melee"},{"action":"practice","target":"melee","extra":"","desc":"Practice Melee"},{"action":"practice","target":"melee","extra":"","desc":"Practice Melee"}]]',
+      '[{"X":{"id":0,"row":0,"col":0,"neighbours":[2,1],"seen":{"owned":true,"visited":false,"nextToOwnedOrVisited":false,"heroThere":true,"spied":false,"spiedByItsLines":false,"nextToSpied":false,"nextToOwned":false,"watchedHeroThere":false,"aProvinceEventItReadsHappenedHere":false,"witnessedABattle":false},"remembered":null,"ownArmyHere":false,"thisRealmFoughtHere":false,"features":[],"wanderersItCouldHire":[],"name":"Hold0","terrain":"plains","terrainAsItLooks":"plains","tax":0,"armyTypes":["Militia"],"owner":0,"isHomeCapitalOfOwner":true,"consecrated":false,"grandDesign":null,"foundedByThisRealm":true,"garrison":[],"neutralGuard":{"leader":null,"armyCount":0,"armies":[]},"heroesOnTheMap":[],"heroesInItsProvinceIntelligence":[{"id":1,"name":"Wren","player":0,"isNeutralGuard":false,"armyCount":0,"armyBand":null,"armies":[]}],"heroesItSeesInItsOwnProvince":[]},"d":0,"sc":14},{"X":{"id":0,"row":0,"col":0,"neighbours":[2,1],"seen":{"owned":true,"visited":false,"nextToOwnedOrVisited":false,"heroThere":true,"spied":false,"spiedByItsLines":false,"nextToSpied":false,"nextToOwned":false,"watchedHeroThere":false,"aProvinceEventItReadsHappenedHere":false,"witnessedABattle":false},"remembered":null,"ownArmyHere":false,"thisRealmFoughtHere":false,"features":[],"wanderersItCouldHire":[],"name":"Hold0","terrain":"plains","terrainAsItLooks":"plains","tax":0,"armyTypes":["Militia"],"owner":0,"isHomeCapitalOfOwner":true,"consecrated":false,"grandDesign":null,"foundedByThisRealm":true,"garrison":[],"neutralGuard":{"leader":null,"armyCount":0,"armies":[]},"heroesOnTheMap":[],"heroesInItsProvinceIntelligence":[{"id":1,"name":"Wren","player":0,"isNeutralGuard":false,"armyCount":0,"armyBand":null,"armies":[]}],"heroesItSeesInItsOwnProvince":[]},"d":0,"sc":11},[{"action":"defend","target":"","extra":"","desc":"Hold the post"},{"action":"practice","target":"melee","extra":"","desc":"Practice Melee"},{"action":"practice","target":"melee","extra":"","desc":"Practice Melee"},{"action":"practice","target":"melee","extra":"","desc":"Practice Melee"},{"action":"practice","target":"melee","extra":"","desc":"Practice Melee"}],[{"action":"move","target":"dir:E","extra":"","desc":"Take post at Hold1"},{"action":"defend","target":"","extra":"","desc":"Hold the post"},{"action":"practice","target":"melee","extra":"","desc":"Practice Melee"},{"action":"practice","target":"melee","extra":"","desc":"Practice Melee"},{"action":"practice","target":"melee","extra":"","desc":"Practice Melee"}]]',
     );
   });
   test('the march: a frontier out of reach, a strike with nothing to take', () => {
@@ -5944,7 +5951,7 @@ describe("A rival realm's discoveries, as the Loremaster's board tells its holde
         })),
       ];
       keep(G);
-      fn('runBotMovement')(theInputsOf(G, new Set([0])), {});
+      fn('runBotMovement')(theInputsTheEnginesModulesMake(G, new Set([0])), {});
       return ((G['turnOrders'] as Record<number, readonly (Raw | null)[]>)[2] ?? []).map((o) => o?.['desc']);
     };
     expect(theSpysPlan({ discoveries: [dragonTaming], theLoremasters: 0 }), 'only what realm 0 holds').not.toContain(

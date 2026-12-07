@@ -604,6 +604,17 @@ export function theBotsKeepWhatTheLoremastersBoardListed(
 export function theBotsKeptTheLoremastersBoardThisTurn(G: object & { readonly turn?: number | undefined }) {
   return theLoremastersBoardThisTurn.get(theKeyOfTheGameTheBotsKeepTheirMemoryBy(G))?.turn === G.turn;
 }
+/** B-17ch (R-043): the ids of the discoveries the computer realm's Loremaster's board listed of rival realm `seat` as
+ *  the last turn ended, when its realm holds the board and its crown has met that realm; none otherwise. */
+export function theDiscoveriesTheLoremastersBoardListedOfARival(
+  input: TheInputAComputerRealmPlansFrom,
+  seat: number,
+): ReadonlySet<string> | null {
+  const kept = theLoremastersBoardThisTurn.get(input.theGamesKeyForTheBotsMemory);
+  if (!kept) return null;
+  if (kept.turn !== input.turn || kept.theHolder !== input.seat) return null;
+  return kept.theDiscoveriesOfEachMetRival.get(seat) ?? null;
+}
 /** A realm as the viewer's realm knows its discoveries (R-043): its own realm (or any, with no viewer named) as it
  *  is; a rival with only the discoveries the viewer's Loremaster's board listed of it, when the viewer's realm holds
  *  the board and its crown has met him; none otherwise (no realm, or no list kept this turn). */

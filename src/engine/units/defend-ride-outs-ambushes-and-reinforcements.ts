@@ -109,12 +109,24 @@ interface TheThreatToAProvince {
 // This runs as a pre-pass each phase, before any order resolves, so the reacting general is
 // already standing in the province when the invader arrives and is picked up by defender-unify.
 
+/** What a Defend watch's zone is read on: the map's provinces, each with its place, and its columns and rows (the
+ *  turn's world, or a computer realm's view of it). */
+interface TheMapADefendZoneIsReadOn {
+  readonly world: {
+    readonly provinces: readonly (
+      { readonly id: number; readonly row: number; readonly col: number } | null | undefined
+    )[];
+    readonly cols: number;
+    readonly rows: number;
+  };
+}
+
 // Is province P inside this general's assigned reaction zone? AK: he only reacts to an invasion
 // of a province adjacent to BOTH his current province and the province he was told to Defend.
 export function inDefendZone(
-  turnContext: Pick<TurnContext, 'G'>,
-  c: Pick<Character, '_defend' | 'location'>,
-  P: Pick<Province, 'id'> | null | undefined,
+  turnContext: { readonly G: TheMapADefendZoneIsReadOn },
+  c: Pick<Character, '_defend'> & { readonly location: number },
+  P: { readonly id: number } | null | undefined,
 ): boolean {
   const { G } = turnContext;
   // the watch guards the province the character stands in plus its immediate neighbours — he
