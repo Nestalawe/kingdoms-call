@@ -511,6 +511,17 @@ export function botTheNeighbourOnTheMap(
   if (view) return view.provinces[nr * cols + nc];
   return theWorldsProvincesAsTheyStand(input)[nr * cols + nc];
 }
+/** B-17cg (R-043): province `provId` named by its id and place as the realm's view lists it (botTheProvinceAsItsViewListsIt
+ *  gives what the view shows of it); undefined for no province there. Where no turn kept the world, as it stands. */
+export function botTheProvinceOnTheMap(
+  input: TheInputAComputerRealmPlansFrom,
+  provId: number | null | undefined,
+): AProvinceTheBotsNameByItsIdAndPlace | undefined {
+  if (provId == null) return undefined;
+  const view = input.view();
+  if (view) return view.provinces[provId];
+  return theWorldsProvincesAsTheyStand(input)[provId];
+}
 export function botForceStrength(armies: TheUnitsAsTheEstimatesWeighThem) {
   return (armies ?? []).reduce((s, a) => s + theBaseStrengthTheBotsWeighACompanyAt(theUnitCounted(a)), 0);
 }
