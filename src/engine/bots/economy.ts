@@ -170,10 +170,7 @@ function theTallyOf(L: ABotRealmsLedger): TheBotLedgersTally {
 // helpers) are in bots/strategy.ts; the bare tax (botTaxIncome) and the next skill to practise (botPracticeSkill) are
 // the rules' (B-17ct).
 export function runBotEconomy(theInputs: TheInputsOfTheComputerRealmsBySeat) {
-  // the saved game, for the reads still to fix: this pass's own (B-17cj)
-  const G = theInputs.values().next().value?.theSavedGameForTheReadsStillToFix;
-  if (!G || !theInputs.size || !asItsGuardReadsIt(G.world)) return;
-  G.turnOrders = asItsGuardReadsIt(G.turnOrders) ?? {};
+  if (!theInputs.size) return;
   eachComputerRealmPlansFromItsInputInItsSeat(theInputs, (input, pi) => {
     const player = input.realm();
     if (!player || player.conceded) return; // conceded realms spend nothing

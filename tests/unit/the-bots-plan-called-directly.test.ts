@@ -3100,7 +3100,7 @@ describe('The spellcraft on what no matrix game hands it (P1-10b43)', () => {
             location: 0,
           }),
       ]),
-    ).toBe('[-1,-1,5,3,"throws TypeError",5]');
+    ).toBe('[-1,-1,5,5,"throws TypeError",5]');
   });
   test('a march planned, a path and a quarry on a world lacking its lists or a hero his plan', () => {
     const P0 = aProvince();
