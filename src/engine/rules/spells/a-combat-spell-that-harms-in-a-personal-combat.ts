@@ -7,9 +7,14 @@
 // they were cases of pcCastCombatSpell's switch over the spell's name, with their numbers in constants above it.
 import {
   SPELL_EFFECTS_THE_REGISTRY_HOLDS as ROWS,
+  type ANumberOfASpellsEffect,
   type SpellSlug,
 } from '../../../content/spell-effects-their-names-numbers-and-words.ts';
-import type { AStepOfACombatSpell, TheStagesOfEachHookPoint } from '../the-registry-of-content-effects.ts';
+import type {
+  ACombatSpellTakingHold,
+  AStepOfACombatSpell,
+  TheStagesOfEachHookPoint,
+} from '../the-registry-of-content-effects.ts';
 
 type ACombatSpellTakesHold = TheStagesOfEachHookPoint['personalCombat']['a combat spell takes hold'];
 
@@ -26,6 +31,20 @@ const SPIRITWRACK_IS_SHRUGGED_OFF_BY_GRADE: Readonly<Partial<Record<string, numb
   Powerful: SPIRITWRACKS_IN_COMBAT.theChanceAPowerfulGuardianShrugsItOff.value,
   Legendary: SPIRITWRACKS_IN_COMBAT.theChanceALegendaryGuardianShrugsItOff.value,
 };
+
+/** The rounds a stun that holds a mind lasts, Psychic Blast's and Control Undead's grip alike (R-247): its first rounds
+ *  and one more for each so many levels, the level counted to 5, times the weakness factor (×2 against a guardian weak
+ *  to the spell's school). */
+export const theRoundsAStunOfTheMindHolds = (
+  itsNumbers: {
+    readonly theRoundsItStuns: ANumberOfASpellsEffect;
+    readonly theLevelsForEachRoundMore: ANumberOfASpellsEffect;
+  },
+  facts: Pick<ACombatSpellTakingHold, 'theLevelCountedTo5' | 'theWeaknessFactor'>,
+): number =>
+  (itsNumbers.theRoundsItStuns.value +
+    Math.floor(facts.theLevelCountedTo5 / itsNumbers.theLevelsForEachRoundMore.value)) *
+  facts.theWeaknessFactor;
 
 export const A_COMBAT_SPELL_THAT_HARMS_TAKES_HOLD = {
   // 1–3 damage a level (2026-10-14, Toby item 9; was 2–4), each level's drawn: at least one level.
@@ -129,9 +148,7 @@ export const A_COMBAT_SPELL_THAT_HARMS_TAKES_HOLD = {
     {
       kind: 'a stun',
       theRounds:
-        (PSYCHIC_BLASTS_IN_COMBAT.theRoundsItStuns.value +
-          Math.floor(facts.theLevelCountedTo5 / PSYCHIC_BLASTS_IN_COMBAT.theLevelsForEachRoundMore.value)) *
-          facts.theWeaknessFactor +
+        theRoundsAStunOfTheMindHolds(PSYCHIC_BLASTS_IN_COMBAT, facts) +
         facts.whatTheCastersItemsChange().theRoundsHisPsychicBlastStunsLonger,
       theSource: { kind: "a spell's blast", spellName: ROWS['psychic-blast'].name },
       theLine: "psychic blast sears the target's mind",

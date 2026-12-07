@@ -14785,7 +14785,7 @@ export const SPELL_DEFS_P = {
     target: 'character',
     encounter: true,
     phase: true,
-    desc: 'Action: seize one random undead army unit from a neutral/enemy character in your province — or cast it on your own province to sense the battlefield dead lying there, unit by unit, and to learn which of the SURROUNDING provinces hold graves of their own (that they do, never how many or what). Combat: an undead foe cannot act for a number of rounds equal to your Necromancy level (counted to 5), unless a stun ward turns it. Battle magic: one random enemy undead unit defects to your side.',
+    desc: 'Action: seize one random undead army unit from a neutral/enemy character in your province — or cast it on your own province to sense the battlefield dead lying there, unit by unit, and to learn which of the SURROUNDING provinces hold graves of their own (that they do, never how many or what). Combat: an undead foe cannot act for 1 round, and 1 more for every two levels of Necromancy, counted to 5 (1 round at Necromancy 1, 2 at 2 and 3, 3 at 4 and 5), doubled against a guardian weak to Necromancy, unless a stun ward turns it. Battle magic: one random enemy undead unit defects to your side.',
     fn: 'necromancy_control',
   },
   'Skeletal Armies': {

@@ -271,7 +271,7 @@ export function theWordsOfAPersonalCombatsLine(fact: TheFactOfAPersonalCombatsLi
     case "the caster's curse finds no ability":
       return `  ${String(fact.casterName)}'s Curse finds no ability in ${String(fact.targetName)} worth withering.`;
     case 'the caster seizes the undead target':
-      return `  ${String(fact.casterName)} seizes the undead ${String(fact.targetName)} — helpless for ${String(fact.cuR)} rounds.`;
+      return `  ${String(fact.casterName)} seizes the undead ${String(fact.targetName)} — helpless for ${String(fact.cuR)} round${fact.cuR !== 1 ? 's' : ''}.`;
     case 'control undead has no hold over the living':
       return `  Control Undead has no hold over the living ${String(fact.targetName)}.`;
     case "the caster's charm washes over a crowned will":

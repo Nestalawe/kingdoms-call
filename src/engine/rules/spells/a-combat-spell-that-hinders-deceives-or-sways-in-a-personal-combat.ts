@@ -17,12 +17,14 @@ import type {
   AStepOfACombatSpell,
   TheStagesOfEachHookPoint,
 } from '../the-registry-of-content-effects.ts';
+import { theRoundsAStunOfTheMindHolds } from './a-combat-spell-that-harms-in-a-personal-combat.ts';
 
 type TheStages = TheStagesOfEachHookPoint['personalCombat'];
 
 const MIRROR_IMAGES_IN_COMBAT = ROWS['mirror-image'].combat;
 const INVISIBILITYS_IN_COMBAT = ROWS.invisibility.combat;
 const CURSES_IN_COMBAT = ROWS.curse.combat;
+const CONTROL_UNDEADS_IN_COMBAT = ROWS['control-undead'].combat;
 
 export const A_COMBAT_SPELL_THAT_HINDERS_TAKES_HOLD = {
   // MIRROR IMAGE. The phantom carries a share of the victim's health, not a full-strength copy (shattering a full copy
@@ -102,14 +104,15 @@ export const A_COMBAT_SPELL_THAT_HINDERS_TAKES_HOLD = {
       },
     ];
   },
-  // An undead foe is gripped for a round a level, the level counted to 5 (the line printed the RAW level while the grip
-  // applied the capped one: a Necromancy 8 caster was told "8 rounds" and got 5).
+  // An undead foe is gripped as long as a Psychic Blast stuns (R-247): 1 round and 1 more for every two levels, the
+  // level counted to 5 (1 at Necromancy 1, 3 at 4 and 5), doubled against a guardian weak to Necromancy; the
+  // Dreamstone's round is the Blast's alone.
   'control-undead': (facts): readonly AStepOfACombatSpell[] =>
     facts.theTarget.isUndead
       ? [
           {
             kind: 'a stun',
-            theRounds: Math.max(1, facts.theLevelCountedTo5),
+            theRounds: theRoundsAStunOfTheMindHolds(CONTROL_UNDEADS_IN_COMBAT, facts),
             theSource: { kind: "a caster's grip" },
             theLine: 'the caster seizes the undead target',
           },

@@ -16,6 +16,7 @@ const HOLY_SYMBOL = SPELL_EFFECTS_THE_REGISTRY_HOLDS['holy-symbol'].combat;
 const SPIRITWRACK = SPELL_EFFECTS_THE_REGISTRY_HOLDS.spiritwrack.combat;
 const PSYCHIC_BLAST = SPELL_EFFECTS_THE_REGISTRY_HOLDS['psychic-blast'].combat;
 const INVISIBILITY = SPELL_EFFECTS_THE_REGISTRY_HOLDS.invisibility.combat;
+const CONTROL_UNDEAD = SPELL_EFFECTS_THE_REGISTRY_HOLDS['control-undead'].combat;
 /** A Divine realm's blessing (B-06bt): its creed and its two yields, from its row, as the turn reads them. */
 const THE_DIVINE_BLESSING = ALIGNMENT_ABILITIES['the-divine-blessing'];
 
@@ -52,8 +53,7 @@ export const SPELL_HINTS = {
     'Target: a land province you\u2019re in or adjacent to. It acts as a sea province for the rest of the turn (land armies stranded). Cancels Part Sea.',
   'Elemental Summon':
     'Summons a random elemental (Air/Fire/Earth/Water/Darkness, Veteran) to fight under you for the rest of the turn, then it dissolves. One per turn.',
-  'Control Undead':
-    'Target: an enemy/neutral hero here to seize one random undead unit \u2014 OR cast on THIS province to reveal the dead army units lying here one by one, AND to sense which surrounding provinces hold graves of their own (that they do, not how many or what). All of it is filed under Graveyards Known in your report. Combat: an undead foe is frozen for a round per Necromancy level (counted to 5), unless a stun ward turns it. Battle: one enemy undead unit defects.',
+  'Control Undead': `Target: an enemy/neutral hero here to seize one random undead unit \u2014 OR cast on THIS province to reveal the dead army units lying here one by one, AND to sense which surrounding provinces hold graves of their own (that they do, not how many or what). All of it is filed under Graveyards Known in your report. Combat: an undead foe is frozen for ${String(CONTROL_UNDEAD.theRoundsItStuns.value)} round + 1 per two Necromancy levels, counted to 5 (3 at Necromancy 5; doubled against a foe weak to Necromancy), unless a stun ward turns it. Battle: one enemy undead unit defects.`,
   'Skeletal Armies':
     'Raises the most experienced battlefield-grave units in your province as Skeletal (Undead) units under your command (1g upkeep each): 1 unit at Necromancy 1–2, 2 at Necromancy 3–4, 3 at Necromancy 5+ — never more than lie buried there. Needs fallen armies present.',
   Curse:

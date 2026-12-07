@@ -462,19 +462,19 @@ describe("the combat spells that harm (plan P1-19w: the spells' registry)", () =
 });
 
 describe("the other combat spells (plan P1-19x: the spells' registry)", () => {
-  test('Control Undead cast at Necromancy 7 (set on the fighter) on an undead guardian: gripped 5 rounds, and the line says 5', () => {
+  test('Control Undead cast at Necromancy 7 (set on the fighter) on an undead guardian: gripped 3 rounds (1 and 1 for every two levels, counted to 5: R-247), and the line says 3', () => {
     const h = aHero({ necromancy: 5 });
     h.school.necromancy = 7;
     const g = aGuardian({ cat: 'undead', isUndead: true });
     g.isUndead = true;
     const { took, narrative } = cast(h, g, 'Control Undead');
     expect(took).toBe(true);
-    expect(g.status.stun).toBe(5);
+    expect(g.status.stun).toBe(3);
     expect(lineOf(narrative, 'the caster seizes the undead target')).toEqual({
       kind: 'the caster seizes the undead target',
       casterName: h.name,
       targetName: 'Made-up Ogre',
-      cuR: 5,
+      cuR: 3,
     });
   });
 

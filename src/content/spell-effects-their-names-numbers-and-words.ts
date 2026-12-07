@@ -170,14 +170,18 @@ export const SPELL_EFFECTS_THE_REGISTRY_HOLDS = {
     },
   },
   // Battle magic: one enemy undead unit (the one test Holy Symbol asks too, R-197), drawn at random, defects to the
-  // caster's side. Combat: an undead foe is stunned for a round a level, the level counted to 5 (the rule every spell
-  // shares), unless a stun ward turns it; the living are beyond its hold. As an order: a charmed hero won't turn it on
-  // his lord, and its mark must stand in the province.
+  // caster's side. Combat: an undead foe is held helpless for 1 round and 1 more for every two levels, the level counted
+  // to 5 (doubled against a guardian weak to Necromancy; no Dreamstone round: R-247), as long as a Psychic Blast stuns,
+  // unless a stun ward turns it; the living are beyond its hold. As an order: a charmed hero won't turn it on his lord,
+  // and its mark must stand in the province.
   'control-undead': {
     name: 'Control Undead',
     fn: 'necromancy_control',
     battleMagic: {},
-    combat: {},
+    combat: {
+      theRoundsItStuns: { value: 1, theTextsWriteIt: 'rounds' },
+      theLevelsForEachRoundMore: { value: 2, theTextsWriteIt: 'the levels for each round more, in words' },
+    },
     asAnOrder: { aCharmedHeroWillNotTurnItOnHisLord: true, itsMarkMustStandInTheProvince: true },
   },
   // Battle magic: every enemy undead unit (the one test Control Undead asks too, R-197) loses a quarter of its base

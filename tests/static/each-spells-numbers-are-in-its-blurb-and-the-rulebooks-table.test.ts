@@ -78,7 +78,6 @@ const ROWS_WITH_NO_HINT: Partial<Record<SpellSlug, string>> = {
 };
 /** The rows with no number in their combat, each with why. */
 const ROWS_WITH_NO_COMBAT_NUMBER: Partial<Record<SpellSlug, string>> = {
-  'control-undead': 'a stun of a round a level, the level counted to 5 (the rule every spell shares)',
   charm: "the caster's next flight at double the chance (the doubling is the flight's)",
 };
 /** The rows with no number in their battle magic, each with why. */
@@ -380,6 +379,7 @@ const FIREBALL = combatOf('fireball');
 const HOLY_SYMBOL = combatOf('holy-symbol');
 const SPIRITWRACK = combatOf('spiritwrack');
 const BLAST = combatOf('psychic-blast');
+const CONTROL_UNDEAD = combatOf('control-undead');
 const STORM = combatOf('telekinetic-storm');
 const INVISIBILITY = combatOf('invisibility');
 /** A share and a share more a level, at levels 1 and 5 (the level counted to 5), as a hint writes them: `12% at 1`. */
@@ -408,6 +408,10 @@ test.for([
   [
     'Psychic Blast',
     `for ${String(BLAST('theRoundsItStuns'))} round + 1 per two Psychic levels (${String(BLAST('theRoundsItStuns') + Math.floor(5 / BLAST('theLevelsForEachRoundMore')))} at Psychic 5;`,
+  ],
+  [
+    'Control Undead',
+    `frozen for ${String(CONTROL_UNDEAD('theRoundsItStuns'))} round + 1 per two Necromancy levels, counted to 5 (${String(CONTROL_UNDEAD('theRoundsItStuns') + Math.floor(5 / CONTROL_UNDEAD('theLevelsForEachRoundMore')))} at Necromancy 5;`,
   ],
   ['Telekinetic Storm', `(${atOneAndFive(STORM('theShareOfMaximumHpItDeals'), STORM('theShareMoreALevel'))})`],
   [

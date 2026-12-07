@@ -1,8 +1,8 @@
 // 2026-10-14 (batch item 13) — the spell texts say what the engine does. The player portal's spell list and the data
 // file's spell descriptions had drifted from personal combat as it is: Hand of Death (40% of max HP on 10% a level, at
 // most 60%), Telekinetic Storm (12% + 3% a level), Invisibility (−10% −4% a level), Psychic Blast (no free attacks; 1
-// round + 1 per two levels), Spiritwrack (1 round + 1 per two levels, not three phases) and Control Undead (a round per
-// level counted to 5). The rulebook said field experience stops at level 5; it carries a skill to 9. Since P1-23e
+// round + 1 per two levels), Spiritwrack (1 round + 1 per two levels, not three phases) and Control Undead (since R-247,
+// 1 round + 1 per two levels counted to 5, doubled against a guardian weak to Necromancy). The rulebook said field experience stops at level 5; it carries a skill to 9. Since P1-23e
 // (R-119), Invisibility's texts (the data file, the order form, the rulebook's two lines) say every enemy order and
 // ambush aimed at its caster misses him.
 //
@@ -44,7 +44,12 @@ test.for([
     '1 round + 1 per two levels, and no free attacks',
   ],
   ['Spiritwrack', [/two White levels|every two levels/], [/three combat phases/], '1 round + 1 per two levels'],
-  ['Control Undead', [/counted to 5/], [], 'a round per level counted to 5'],
+  [
+    'Control Undead',
+    [/two Necromancy levels|every two levels/, /counted to 5/, /weak to Necromancy/],
+    [/round per Necromancy level|rounds equal to your Necromancy level/],
+    '1 round + 1 per two levels counted to 5, doubled against a guardian weak to Necromancy (R-247)',
+  ],
 ] as const)(
   '%s: the player portal and the data file say so',
   timeLimitForTheWork({ everyFileReads: 1 }),
@@ -80,13 +85,15 @@ test(
   },
 );
 
-test('the rulebook: field experience carries a skill past 5; Control Undead counts levels to 5', () => {
+test('the rulebook: field experience carries a skill past 5; Control Undead grips as a Psychic Blast stuns (R-247)', () => {
   expect(
     !R.includes('field experience up to level 5'),
     'the rulebook no longer says field experience stops at level 5',
   ).toBe(true);
   expect(
-    R.includes('an undead foe is stunned for one round per level (counted to 5)'),
-    "the rulebook's Control Undead counts levels to 5",
+    R.includes('an undead foe is stunned for 1 round, and 1 more for every two levels of Necromancy (counted to 5)'),
+    "the rulebook's Control Undead grips 1 round and 1 more for every two levels, counted to 5",
   ).toBe(true);
+  expect(R.includes('doubled against a guardian weak to Necromancy'), 'and doubled against a weak guardian').toBe(true);
+  expect(!R.includes('stunned for one round per level'), 'and no longer a round a level').toBe(true);
 });
