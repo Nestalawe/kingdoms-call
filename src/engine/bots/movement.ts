@@ -34,8 +34,8 @@ import {
   BOT_FLYING_TYPES,
   BOT_NAVAL_TYPES,
   botAssumedChar,
-  botCoastalFleetType,
   botCoastalPorts,
+  botTheFleetAProvinceRaisesAsItsViewShows,
   botEnemyDefence,
   botFieldRecruitTokens,
   botFlyerPorts,
@@ -1570,7 +1570,7 @@ export function runBotMovement(
           const sc =
             (x.tax || 0) -
             d * theSplits.theWorthLostForEachHopToAProvinceToMusterIn +
-            (hasAdm && botCoastalFleetType(x)
+            (hasAdm && botTheFleetAProvinceRaisesAsItsViewShows(input, x)
               ? theSplits.theWorthAPortAddsToAProvinceToRaiseAHostInWhenTheRealmHasAnAdmiral
               : 0);
           if (!bestM || sc > bestM.sc) bestM = { x, sc, d };
