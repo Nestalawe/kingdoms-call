@@ -71,7 +71,7 @@ import {
   aCopyOfAnOrderKeepingItsPaddingKind,
   aPaddingOrder,
 } from './the-bots-record-of-their-choices-per-realm-per-turn-kept-outside-the-save.ts';
-import { theViewOfARealmForTheInput } from './intel.ts';
+import { botTheNeighbourOnTheMap, botTheProvinceOnTheMap, theViewOfARealmForTheInput } from './intel.ts';
 import type { AProvinceTheBotsNameByItsIdAndPlace } from './intel.ts';
 /** The world's provinces as they stand, where the code reads the list unguarded. */
 function theWorldsProvincesAsTheyStand(input: TheInputAComputerRealmPlansFrom) {
@@ -386,15 +386,16 @@ export function botCastPlan(
 // Lightning strike), or null. Used to aim siege magic (idea 4).
 export function botPlannedAttackTarget(input: TheInputAComputerRealmPlansFrom, l: Character) {
   const lo = input.door.theOrdersOf(l.id) ?? [];
-  let cur = theWorldsProvincesAsTheyStand(input)[l.location];
+  // its places on the map as its view lists them (B-17ci)
+  let cur = botTheProvinceOnTheMap(input, l.location);
   if (!cur) return null;
   for (const o of lo) {
     if (o?.action !== THE_HERO_ORDERS.move.key) continue;
-    let N: Province | null | undefined;
+    let N: AProvinceTheBotsNameByItsIdAndPlace | null | undefined;
     if (theTargetAsWords(o).startsWith('dir:')) {
       const d = BOT_HEX_DIRS.indexOf(theTargetAsWords(o).slice(4));
-      N = botNeighbourProv(input, cur, d);
-    } else N = theWorldsProvincesAsTheyStand(input)[+o.target];
+      N = botTheNeighbourOnTheMap(input, cur, d);
+    } else N = botTheProvinceOnTheMap(input, +o.target);
     if (!N) return null;
     if (/^(Attack|Assault|Lightning strike)/.test(o.desc || '')) return N.id;
     cur = N;
