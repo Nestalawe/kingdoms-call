@@ -60,7 +60,7 @@
 // Then the bots' relations on the content's states (B-06au), each state and a pair with no entry: an ally's ground
 // passable, an ally's battle heard, a province on the edge, the biggest foe's host in sight, a war judged for peace and
 // a Neutral pair for war, a third realm's wars weighed but not the rival's relations with others, and a crown met (a
-// blank: KD-469);
+// blank entry reads Neutral);
 // then the same for the missions, the specialists, the spellcraft and the first phase (B-06av): an ally's host near, a
 // foe's host by the home, a step to safety, a raid's target, a lair's candidates, a roam, a general remembered by a spy
 // and by a mage (the casts stood in), and a hunter's quarry.
@@ -5445,14 +5445,14 @@ describe("The bots' relations read the content's states (B-06au, B-06av)", () =>
       EACH.flatMap((a) => EACH.map((b) => `${String(a)}/${String(b)}: ${ofItsOwn[String(a)] ?? ''}`)),
     );
   });
-  test('a realm has met another crown by a pair of realms not Neutral, a blank entry among them (KD-469)', () => {
+  test('a realm has met another crown by a pair of realms not Neutral; a blank entry reads Neutral, as the rule reads it', () => {
     const met = (entry: string | null) => fn('botHasMetPlayers')(theInputOf(aWorld(entry), 0));
     expect([...EACH, ''].map((s) => `${String(s)}: ${String(met(s))}`)).toEqual([
       'enemy: true',
       'allied: true',
       'neutral: false',
       'null: false',
-      ': true',
+      ': false',
     ]);
   });
   // B-06av: the missions, the specialists, the spellcraft and the first phase.

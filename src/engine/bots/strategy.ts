@@ -40,10 +40,8 @@ import {
   botEffForce,
   botForceStrength,
   botGuessDefence,
-  botNeighbourProv,
   theStrengthOfACompanyAfterItsKinTheGroundAndItsRaceGiftsAsTheBotsWeighIt,
   botRelationRaw,
-  botTheRelationsAsTheRealmKnowsThem,
   botSees,
   botSeesChar,
   botTheHeroAsItsViewShowsHim,
@@ -122,12 +120,6 @@ function theCharactersOf(input: TheInputAComputerRealmPlansFrom) {
   // the saved game, for the reads still to fix: its own (B-17cg)
   const G = input.theSavedGameForTheReadsStillToFix;
   return asItsGuardReadsIt(G.characters) ?? [];
-}
-/** The world's provinces, read as the code guards them (a world a test stages may lack the list). */
-function theProvincesOf(input: TheInputAComputerRealmPlansFrom) {
-  // the saved game, for the reads still to fix: its own (B-17cg)
-  const G = input.theSavedGameForTheReadsStillToFix;
-  return asItsGuardReadsIt(G.world.provinces) ?? [];
 }
 
 // ══ BOT STRATEGY (Sept 2026 batch) — shared helpers ════
@@ -1111,7 +1103,7 @@ function theProvinceAsItStandsForNoViewer(
   input: TheInputAComputerRealmPlansFrom,
   prov: AProvinceTheBotsNameByItsIdAndPlace,
 ) {
-  return isTheSavedGamesProvince(prov) ? prov : theProvincesOf(input).find((x) => asItsGuardReadsIt(x)?.id === prov.id);
+  return isTheSavedGamesProvince(prov) ? prov : undefined;
 }
 // A province worth defending: the bot's home capital, or Rich land (tax ≥ 7). Marginal frontier
 // provinces are not worth freezing a field army over — they can be lost and retaken.
@@ -1650,23 +1642,17 @@ export function botRoleTrainSkill(c: Character) {
 // CONTACT: until another crown has been met — a non-neutral relation, or any other player's land or
 // armed character within 2 hexes of our own land — Defend watches are pointless.
 export function botHasMetPlayers(input: TheInputAComputerRealmPlansFrom) {
-  // the saved game, for the reads still to fix: the relations as the realm knows them (B-17cg)
-  const G = input.theSavedGameForTheReadsStillToFix;
   const pi = input.seat;
   const cache = botTurnCache(input);
   const metBefore = cache.met ?? {};
   cache.met = metBefore;
   const known = metBefore[pi];
   if (known != null) return known;
-  let met = false;
-  // the relations as the realm knows them (a war declared on it without warning this turn: not yet, B-17h2)
-  const rel = botTheRelationsAsTheRealmKnowsThem(G, pi);
-  for (const k of Object.keys(rel)) {
-    if (k.split('-').map(Number).includes(pi) && rel[k] !== THE_STATES_TWO_REALMS_STAND_IN.neutral) {
-      met = true;
-      break;
-    }
-  }
+  // how it stands with each realm, as it knows it (B-17cg; a war declared on it without warning this turn: not yet,
+  // B-17h2)
+  let met = input
+    .view()
+    .realms.some((_, j) => j !== pi && botRelationRaw(input, pi, j) !== THE_STATES_TWO_REALMS_STAND_IN.neutral);
   // "have we met another crown" is now the engine's OWN encounter record
   // (player._encountered), which updateProvinceMemory fills from provinces and characters this realm
   // actually observed — the same list that gates a human's Treat / Declare War controls. The old
@@ -1932,22 +1918,21 @@ export const BOT_LAIR_GO_BAND_HI = (): number =>
     THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.lair.theRiseInHisRatingAfterWhichAHeroAsksALairsRumourAgain; // 2026-09-29 (Toby, study C4): re-ask once his rating has risen enough
 // Admirals and flying generals (bots/missions.ts's NAVAL DOCTRINE and FLYING GENERAL).
 export function botCoastalPorts(input: TheInputAComputerRealmPlansFrom) {
-  return theProvincesOf(input).filter(
-    (p) =>
-      asItsGuardReadsIt(p) &&
-      whetherTheProvinceIsItsOwnAsItsViewShows(input, p) && // its own, from its view (B-17bo)
-      p.terrain !== 'sea' &&
-      botTheFleetAProvinceRaisesAsItsViewShows(input, p),
+  // its own land, from its view (B-17bo), and the fleet each raises as its view gives it (B-17cg)
+  return theNamedPorts(
+    input,
+    botItsOwnLandAsItsViewListsIt(input).filter((p) => botTheFleetAProvinceRaisesAsItsViewShows(input, p)),
   );
 }
 // 2026-09-26 (Toby item 1/6): ONE port is enough to want an admiral (was two — most realms never got there).
 export function botSeaWorthTaking(input: TheInputAComputerRealmPlansFrom) {
   const ports = botCoastalPorts(input);
   if (ports.length < 1) return false;
+  const theMap = botMapAsKnown(input, input.seat);
   return ports.some((p) => {
     for (let i = 0; i < 6; i++) {
-      const N = botNeighbourProv(input, p, i);
-      if (N?.terrain !== 'sea') continue;
+      const N = botTheNeighbourOnTheMap(input, p, i);
+      if (!N || theMap[N.id]?.terrain !== 'sea') continue; // the sea as its map shows it (B-17cg)
       if (!whetherTheProvinceIsItsOwnAsItsViewShows(input, N)) return true; // its own water, from its view (B-17bo)
     }
     return botNavalEnemyCoast(input, p);
@@ -1957,13 +1942,22 @@ export function botFlyerType(prov: { readonly armyTypes?: readonly string[] | nu
   return ((prov?.armyTypes ?? []).find((t) => BOT_FLYING_TYPES.has(t)) ?? '') || null;
 }
 export function botFlyerPorts(input: TheInputAComputerRealmPlansFrom) {
-  return theProvincesOf(input).filter(
-    (p) =>
-      asItsGuardReadsIt(p) &&
-      whetherTheProvinceIsItsOwnAsItsViewShows(input, p) && // its own, from its view (B-17bo)
-      p.terrain !== 'sea' &&
-      botFlyerType(p),
+  // its own land, from its view (B-17bo), and the flyers each raises as its view gives them (B-17cg)
+  return theNamedPorts(
+    input,
+    botItsOwnLandAsItsViewListsIt(input).filter((p) =>
+      botFlyerType({ armyTypes: botTheLeviesOfAProvinceAsItsViewGivesThem(input, p) }),
+    ),
   );
+}
+/** Each port by its id, place and name as the realm's view gives it (B-17cg), for the orders that name it. */
+function theNamedPorts(input: TheInputAComputerRealmPlansFrom, ports: readonly AProvinceTheBotsNameByItsIdAndPlace[]) {
+  return ports.map((p) => ({
+    id: p.id,
+    row: p.row,
+    col: p.col,
+    name: botTheNameOfAProvinceAsItsViewGivesIt(input, p.id) ?? '',
+  }));
 }
 export function botLiftable(t: string) {
   return !(
