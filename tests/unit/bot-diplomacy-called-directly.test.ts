@@ -530,7 +530,9 @@ describe('What a whole turn can’t stage', () => {
     });
     (b.G.players as unknown[])[2] = null;
     botDiplomacy(tc);
-    expect(declarations(tc)['1']).toEqual({ 0: 'treat' });
+    // the view made on the spot fills the seat realm 2's heroes and land name with a realm, as a save always holds one
+    // (F-5); its card shows no creed, so realm 1 weighs it as a rival of none: war
+    expect(declarations(tc)['1']).toEqual({ 0: 'treat', 2: 'enemy' });
   });
   test('a bot whose rivals are missing from the context declares nothing', () => {
     const { tc } = fresh((bb) => {

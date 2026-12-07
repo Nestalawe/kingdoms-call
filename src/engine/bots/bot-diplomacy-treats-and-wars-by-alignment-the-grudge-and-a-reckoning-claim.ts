@@ -6,7 +6,11 @@ import {
   theInputsOfTheComputerRealms,
   type TheInputAComputerRealmPlansFrom,
 } from './the-input-a-computer-realm-plans-from-its-view-its-realm-its-heroes-and-its-door.ts';
-import { botAlignFriendly, theRealmHasWordThatTheHeroFell } from './intel.ts';
+import {
+  botAlignFriendly,
+  theCreedOfARealmAsTheComputerRealmKnowsIt,
+  theRealmHasWordThatTheHeroFell,
+} from './intel.ts';
 import { theBotsKeepTheRelationsAsTheTurnBegan } from './the-world-a-computer-realm-plans-from-kept-as-the-last-turn-ended.ts';
 import { BOT_WAR, botOwnPower, botRivalPower, botWarAssess } from './war.ts';
 import { areAllied, areEnemies, realmHasMet } from '../realms/relations-and-captures.ts';
@@ -19,8 +23,8 @@ import type { Character } from '../../schemas/saved-game-state.ts';
 /** A realm's record, as a computer realm's input hands its own (B-17ck). */
 type ARealmsRecord = NonNullable<ReturnType<TheInputAComputerRealmPlansFrom['realm']>>;
 /** A bot realm's own record, which the grudge's truce is written on: for none, the TypeError its read would throw. */
-function theBotsOwnRecord(players: readonly (ARealmsRecord | null | undefined)[], idx: number): ARealmsRecord {
-  const bp = players[idx];
+function theBotsOwnRecord(input: TheInputAComputerRealmPlansFrom): ARealmsRecord {
+  const bp = input.realm();
   if (!bp) throw new TypeError("Cannot read properties of undefined (reading '_botGrudgeTruce')");
   return bp;
 }
@@ -44,8 +48,7 @@ export function botDiplomacyTreatsAndWarsByAlignmentTheGrudgeAndAReckoningClaim(
   // the turn calls it with its context, not through the plan, so it makes the computer realms' inputs as the plan's
   // entry point does (B-17cj), and hands each realm's to the helpers that take it
   const { G, diploDeclarations, _botPlayerIdx, _botEncounteredAtStart } = turnContext;
-  // the realms and the characters, where the code tests each list for a gap
-  const players: readonly (ARealmsRecord | null | undefined)[] = asItsGuardReadsIt(G.players) ?? [];
+  // the characters, where the code tests the list for a gap
   const characters: readonly (Character | null | undefined)[] = asItsGuardReadsIt(G.characters) ?? [];
   // a realm's declarations this turn, written back where the code made them none
   const theDeclarationsOf = (from: number) => {
@@ -93,16 +96,16 @@ export function botDiplomacyTreatsAndWarsByAlignmentTheGrudgeAndAReckoningClaim(
   // save. It is recorded once the bots have declared, just before diplomacy is resolved
   // (theBotsRememberEachHumanRealmsWarOnThemOnceTheyHaveDeclared, below), so it holds from the next turn, when the
   // bot's realm reads the war in its Chronicle (R-043; a maintainer's answer of 30 November).
-  const _grudgeAgainst = (botIdx: number, rival: number) => (players[botIdx]?.botGrudges ?? []).includes(rival);
-
-  const _kingAliveIdx = new Set<number | null>(
-    characters.filter((c): c is Character => !!c?.alive && c.isKing && c.player != null).map((c) => c.player),
-  );
-  const _hasLand = (idx: number) => (players[idx]?.provinces ?? []).length > 0;
-  const _conceded = (idx: number) => !!players[idx]?.conceded;
+  // each realm's own record and heroes, through its input (B-17ck): its grudges, its living king, its land, its
+  // concession
+  const _grudgeAgainst = (input: TheInputAComputerRealmPlansFrom, rival: number) =>
+    (input.realm()?.botGrudges ?? []).includes(rival);
   eachComputerRealmPlansFromItsInputInItsSeat(theInputsOfTheComputerRealms(G, _botPlayerIdx), (input, idx) => {
-    if (_conceded(idx)) return; // a conceded realm makes no declarations
-    if (!_kingAliveIdx.has(idx) && !_hasLand(idx)) return;
+    const itsRecord = input.realm();
+    if (!itsRecord) return; // a seat with no realm makes no declarations
+    if (itsRecord.conceded) return; // a conceded realm makes no declarations
+    const itsKingLives = input.heroes().some((c) => c.isKing);
+    if (!itsKingLives && !(asItsGuardReadsIt(itsRecord.provinces) ?? []).length) return;
     // from its view (B-17bk): the claim on the board, and each rival's fall as its
     // Diplomacy card shows it. The creeds (the claimant's, and botAlignFriendly's) are not moved yet: a claimant it
     // never met has no creed on its card.
@@ -121,23 +124,24 @@ export function botDiplomacyTreatsAndWarsByAlignmentTheGrudgeAndAReckoningClaim(
       claimBy >= 0 &&
       claimBy !== idx &&
       areAllied(turnContext, idx, claimBy) &&
-      players[idx]?.alignment != null &&
-      players[idx].alignment === players[claimBy]?.alignment;
+      // its own creed, and the claimant's as its Diplomacy card shows it (R-241: none for a realm it never met)
+      asItsGuardReadsIt(itsRecord.alignment) != null &&
+      itsRecord.alignment === theCreedOfARealmAsTheComputerRealmKnowsIt(input, claimBy);
     const denyingAClaim = claimBy >= 0 && claimBy !== idx && !_loyalToClaimant;
     const met: readonly (number | null | undefined)[] = _botEncounteredAtStart[idx] ?? [];
     met.forEach((rival) => {
       if (rival == null || rival === idx) return;
-      if (!players[rival]) return;
       const asItsCardShowsIt = view.realms[rival];
+      if (!asItsCardShowsIt) return; // a seat with no realm in its view
       // a realm that has quit is not worth a declaration, as its Diplomacy card shows it: a concession ordered this turn
       // is in force on the world before the bots' diplomacy, on its card only next turn (B-17bv, R-043)
-      if (asItsCardShowsIt?.conceded) return;
+      if (asItsCardShowsIt.conceded) return;
       // skip a beaten realm, as the Diplomacy card shows it (R-043, B-17k1)
-      if (asItsCardShowsIt?.eliminated) return;
+      if (asItsCardShowsIt.eliminated) return;
       // 2026-09-26b (Toby item 10): AGGRESSIVE bot diplomacy (chosen at game creation) — every bot
       // is at war with every HUMAN realm it has met and never offers one a Treat, whatever the
       // alignment wheel or a Reckoning claim says. Bot-to-bot diplomacy is unchanged.
-      if (G.botDiplomacy === 'hostile' && !_botPlayerIdx.has(rival)) {
+      if (input.theBotsDiplomacy === 'hostile' && !_botPlayerIdx.has(rival)) {
         if (!areEnemies(turnContext, idx, rival)) theDeclarationsOf(idx)[rival] = THE_DIPLOMACY_LADDER.aWarIsDeclaredAs;
         return;
       }
@@ -146,7 +150,7 @@ export function botDiplomacyTreatsAndWarsByAlignmentTheGrudgeAndAReckoningClaim(
           // The crown is on the table: break with him, ally or not.
           if (!areEnemies(turnContext, idx, rival))
             theDeclarationsOf(idx)[rival] = THE_DIPLOMACY_LADDER.aWarIsDeclaredAs;
-        } else if (!areAllied(turnContext, idx, rival) && !_grudgeAgainst(idx, rival)) {
+        } else if (!areAllied(turnContext, idx, rival) && !_grudgeAgainst(input, rival)) {
           // Everyone else is a potential partner in denying the claim, whatever their alignment —
           // except a human king who once declared war on us. That grudge outlasts the endgame.
           theDeclarationsOf(idx)[rival] = THE_TREAT_DECLARATION;
@@ -155,18 +159,18 @@ export function botDiplomacyTreatsAndWarsByAlignmentTheGrudgeAndAReckoningClaim(
       }
       // THE GRUDGE: they declared war on us once. No overture, ever again (no alliance, no peace
       // offer, no acceptance), whatever the alignment wheel or the war assessment says.
-      const _grudge = _grudgeAgainst(idx, rival);
+      const _grudge = _grudgeAgainst(input, rival);
       // 2026-09-29b (Toby): THE GRUDGE BENDS ONLY TO SURVIVAL. If the human it holds a grudge against
       // is 5× the bot's strength (as the bot reckons it), the bot swallows its pride and treats —
       // for peace, then an alliance — to save itself. Once the human is no more than 2× its
       // strength again, it remembers the grudge and breaks the alliance. (The flag in between is
       // hysteresis, so it does not flip every turn.)
       if (_grudge) {
-        const _bp = theBotsOwnRecord(players, idx);
+        const _bp = theBotsOwnRecord(input);
         const truce = _bp._botGrudgeTruce ?? {};
         _bp._botGrudgeTruce = truce;
         const _r = botOwnPower(input) / Math.max(1, botRivalPower(input, rival));
-        if (_r <= 1 / BOT_WAR.grudgeYield) truce[rival] = G.turn || 0;
+        if (_r <= 1 / BOT_WAR.grudgeYield) truce[rival] = input.turn || 0;
         else if (_r >= 1 / BOT_WAR.grudgeRecall) delete truce[rival];
         if (truce[rival] != null) {
           if (!areAllied(turnContext, idx, rival)) theDeclarationsOf(idx)[rival] = THE_TREAT_DECLARATION;
@@ -192,7 +196,7 @@ export function botDiplomacyTreatsAndWarsByAlignmentTheGrudgeAndAReckoningClaim(
       // received last turn and unanswered (the Diplomacy card's "Offered peace last turn"), never a Treat sent with this
       // turn's orders (a human's, or another bot's in this same pass), which a player in its seat learns of next turn.
       const _wa = botWarAssess(input, rival, {
-        offeredPeace: (players[idx]?._overturesIn ?? []).some(
+        offeredPeace: (itsRecord._overturesIn ?? []).some(
           (o) => o.from === rival && o.kind === THE_DIPLOMACY_LADDER.theOverturesKinds.ofPeace,
         ),
       });
