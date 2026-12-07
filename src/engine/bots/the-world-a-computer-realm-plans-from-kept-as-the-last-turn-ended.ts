@@ -22,6 +22,12 @@ import {
 } from '../rules-on-plain-values/how-two-realms-stand-the-key-of-the-pair-and-the-state-its-entry-holds.ts';
 import { THE_STATES_TWO_REALMS_STAND_IN } from '../../content/the-relations-between-two-realms-the-three-states-a-pair-stands-in-and-the-treat-declaration.ts';
 import type { GameState } from '../../schemas/saved-game-state.ts';
+import { doesAnAlignmentDeclareWarWithoutWarning } from '../rules-on-plain-values/the-creeds-that-war-without-warning-break-an-alliance-into-war-and-conquer-by-a-doctrine.ts';
+import { THE_DIPLOMACY_LADDER } from '../../content/the-diplomacy-ladder-a-mutual-treats-step-a-wars-step-the-overtures-kind-and-the-small-games-alliance-limit.ts';
+import {
+  theKeyOfTheGameTheBotsKeepTheirMemoryBy,
+  type TheKeyOfAGameTheBotsKeepTheirMemoryBy,
+} from './the-key-of-a-game-the-bots-keep-their-memory-of-a-turn-by.ts';
 
 /** The copy kept for one turn's state, and each realm's view of it once read, with the realms its own wars of the turn
  *  laid over it then; and, once the turn's start has kept the declarations, where each realm's own wars of this turn in
@@ -221,4 +227,131 @@ export function theViewAComputerRealmPlansFrom(
   const view = kept.theViewOfARealm(itsOwnWars.length ? { ...kept.world, relations } : kept.world, pi);
   kept.views.set(pi, { itsOwnWarsLaidOver, view });
   return view;
+}
+
+// ── THE LOREMASTER'S BOARD, AS THE BOTS KEEP IT (B-17av, R-043) ────
+// No report tells a realm another realm's discoveries, but the Loremaster's board (and a Spy's theft): written as the
+// last turn ended, for its holder's realm alone, it lists every discovery each realm his crown has met holds. The bots
+// keep what it listed once a turn, as their diplomacy call begins (theBotsKeepWhatTheLoremastersBoardListedAtTheTurnsEnd,
+// in the bots' plan of the turn, which asks the standings; the plan asks it too, for a plan run alone), in memory kept
+// by the game's key like the bots' intel, never saved; the bots read it through their input's key
+// (theDiscoveriesTheLoremastersBoardListedOfARival, intel).
+/** What the Loremaster's board listed as the last turn ended: its holder's seat (none: no board), and each met rival's
+ *  discoveries' ids by its seat. */
+export interface WhatTheLoremastersBoardListed {
+  readonly turn: number | undefined;
+  readonly theHolder: number | null;
+  readonly theDiscoveriesOfEachMetRival: ReadonlyMap<number, ReadonlySet<string>>;
+}
+const theLoremastersBoardThisTurn = new WeakMap<TheKeyOfAGameTheBotsKeepTheirMemoryBy, WhatTheLoremastersBoardListed>();
+/** Keeps what the Loremaster's board listed as the last turn ended, for this turn's plan. */
+export function theBotsKeepWhatTheLoremastersBoardListed(
+  G: object & { readonly turn?: number | undefined },
+  theHolder: number | null,
+  theDiscoveriesOfEachMetRival: ReadonlyMap<number, ReadonlySet<string>>,
+) {
+  theLoremastersBoardThisTurn.set(theKeyOfTheGameTheBotsKeepTheirMemoryBy(G), {
+    turn: G.turn,
+    theHolder,
+    theDiscoveriesOfEachMetRival,
+  });
+}
+/** Whether the bots kept what the Loremaster's board listed this turn already (the first keep stands). */
+export function theBotsKeptTheLoremastersBoardThisTurn(G: object & { readonly turn?: number | undefined }) {
+  return theLoremastersBoardThisTurn.get(theKeyOfTheGameTheBotsKeepTheirMemoryBy(G))?.turn === G.turn;
+}
+/** What the board listed, as kept by the game's key (an input carries it), or none. */
+export function whatTheLoremastersBoardListedThisTurn(
+  theGamesKey: TheKeyOfAGameTheBotsKeepTheirMemoryBy,
+): WhatTheLoremastersBoardListed | undefined {
+  return theLoremastersBoardThisTurn.get(theGamesKey);
+}
+/** A realm as the viewer's realm knows its discoveries (R-043): its own realm (or any, with no viewer named) as it
+ *  is; a rival with only the discoveries the viewer's Loremaster's board listed of it, when the viewer's realm holds
+ *  the board and its crown has met him; none otherwise (no realm, or no list kept this turn). The duel forecast asks it
+ *  for its hunter with the turn's context, where no realm's input is at hand (B-17cg). */
+export function aRealmAsTheViewerKnowsItsDiscoveries<
+  R extends object & { readonly discoveries?: readonly ({ readonly id: string } | null | undefined)[] | undefined },
+>(
+  G: object & {
+    readonly players?: readonly (R | null | undefined)[] | null | undefined;
+    readonly turn?: number | undefined;
+  },
+  seat: number,
+  viewerPi: number | null | undefined,
+): R | null {
+  const theRealm = (G.players ?? [])[seat];
+  if (!theRealm) return null;
+  if (viewerPi == null || seat === viewerPi) return theRealm;
+  const kept = theLoremastersBoardThisTurn.get(theKeyOfTheGameTheBotsKeepTheirMemoryBy(G));
+  if (!kept || kept.turn !== G.turn || kept.theHolder !== viewerPi) return null;
+  const listed = kept.theDiscoveriesOfEachMetRival.get(seat);
+  if (!listed) return null;
+  return { ...theRealm, discoveries: (theRealm.discoveries ?? []).filter((d) => d != null && listed.has(d.id)) };
+}
+
+// ── THE RELATIONS AS THE TURN BEGAN (B-17h2, R-043) ────
+// A war without warning (an Evil or Undead realm's) is put in force before the bots plan, but its victim learns of it
+// only at the turn's end, from its report. So the bots' diplomacy call, which runs before that war is put in
+// force, keeps the relations as they stood when the turn began, with the turn's declarations (kept in memory, by the
+// game's key like the bots' intel, never saved); botRelationRaw (intel) reads a pair from them, but where the realm
+// asking (its first realm) is of a creed that wars without warning and declared war on the other this turn: it knows
+// its own war is in force.
+/** The relations as the turn began, its declarations, and the realms whose creed wars without warning. */
+export interface TheRelationsKeptAsTheTurnBegan {
+  readonly turn: number;
+  readonly relations: Readonly<Partial<Record<string, string>>>;
+  readonly declarationsOfTheTurn: Readonly<Partial<Record<number, Readonly<Partial<Record<string, string>>>>>>;
+  readonly theRealmsWhoWarWithoutWarning: ReadonlySet<number>;
+}
+const theRelationsAsTheTurnBegan = new WeakMap<TheKeyOfAGameTheBotsKeepTheirMemoryBy, TheRelationsKeptAsTheTurnBegan>();
+/** The relations kept as the turn began, by the game's key (an input carries it), or none. */
+export function theRelationsKeptAsTheTurnBegan(
+  theGamesKey: TheKeyOfAGameTheBotsKeepTheirMemoryBy,
+): TheRelationsKeptAsTheTurnBegan | undefined {
+  return theRelationsAsTheTurnBegan.get(theGamesKey);
+}
+/** Whether realm `a`'s own war on `b`, declared this turn, is in force as the plan runs (its creed wars without
+ *  warning), as the turn's start kept it. */
+export function itsOwnWarOfTheTurnIsInForce(kept: TheRelationsKeptAsTheTurnBegan, a: number, b: number) {
+  return (
+    kept.theRealmsWhoWarWithoutWarning.has(a) &&
+    kept.declarationsOfTheTurn[a]?.[String(b)] === THE_DIPLOMACY_LADDER.aWarIsDeclaredAs
+  );
+}
+/** Keeps the relations as they stand now as the turn's start for the bots' reads, once a turn: if the same turn's
+ *  state is seen a second time, after the war without warning has acted, the first keep stands. */
+export function theBotsKeepTheRelationsAsTheTurnBegan(turnContext: {
+  readonly G: object & {
+    readonly relations?: Readonly<Partial<Record<string, string>>> | null | undefined;
+    readonly turn: number;
+    readonly players?: readonly ({ readonly alignment?: string | undefined } | null | undefined)[] | undefined;
+  };
+  readonly diploDeclarations: Readonly<Partial<Record<number, Readonly<Partial<Record<string, string>>>>>>;
+}) {
+  const { G, diploDeclarations } = turnContext;
+  const theGamesKey = theKeyOfTheGameTheBotsKeepTheirMemoryBy(G);
+  if (theRelationsAsTheTurnBegan.get(theGamesKey)?.turn === G.turn) return;
+  const kept: TheRelationsKeptAsTheTurnBegan = {
+    turn: G.turn,
+    relations: { ...(asItsGuardReadsIt(G.relations) ?? {}) },
+    declarationsOfTheTurn: diploDeclarations,
+    theRealmsWhoWarWithoutWarning: new Set(
+      (asItsGuardReadsIt(G.players) ?? []).flatMap((p, i) =>
+        p && doesAnAlignmentDeclareWarWithoutWarning(p.alignment) ? [i] : [],
+      ),
+    ),
+  };
+  theRelationsAsTheTurnBegan.set(theGamesKey, kept);
+  // each realm's own wars of the turn, in force at once, laid over the view it plans from (B-17cd): read from the
+  // turn's declarations each time its view is read, since the computer realms declare theirs after this keep; only
+  // its own declarations, never one made on it (R-043)
+  layTheRealmsOwnWarsOfTheTurnOverItsView(
+    G,
+    (pi) =>
+      Object.keys(kept.declarationsOfTheTurn[pi] ?? {})
+        .map(Number)
+        .filter((b) => itsOwnWarOfTheTurnIsInForce(kept, pi, b)),
+    THE_STATES_TWO_REALMS_STAND_IN.atWar,
+  );
 }

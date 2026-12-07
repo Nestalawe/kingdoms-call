@@ -8,7 +8,10 @@
 //   B-17ck deletes it.
 // - No other file of src/engine/bots/ imports anything from the turn's context module, or anything from the saved
 //   game's schema but the records of one thing a realm holds or sees (a company, a hero, an item, a province, its note
-//   of a rival hero), so an alias or a type worked out from one can't bring the saved game in.
+//   of a rival hero): the shapes the view's copies of them take, never the saved game whole. So an alias or a type
+//   worked out from one can't bring the saved game in.
+// - What the bots keep as the turn begins (the relations then, what the Loremaster's board listed) is kept by the
+//   game's key in the kept world's file, which the turn feeds; the passes read it through their input's key.
 // - Nothing in src/ makes a computer realm's input (theInputAComputerRealmPlansFrom, theInputsOfTheComputerRealms) but
 //   the input's own file, the plan's entry point, the bots' diplomacy and the turn's research choice (R-240); nor does
 //   any other file name a maker at all (an import under another name, a type worked out from one).

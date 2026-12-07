@@ -598,7 +598,7 @@ describe("R-043: a bot plans the same orders whatever its realm can't see", () =
       const theKeptWorld =
         await import('../../src/engine/bots/the-world-a-computer-realm-plans-from-kept-as-the-last-turn-ended.ts');
       const { generateBotSetups } = await import('../../src/engine/bots/setup.ts');
-      const { theBotsKeepTheRelationsAsTheTurnBegan } = await import('../../src/engine/bots/intel.ts');
+      const { theBotsKeepTheRelationsAsTheTurnBegan } = theKeptWorld;
       theEngines.keepTheRelationsAsTheTurnBegan = (tc) => {
         theBotsKeepTheRelationsAsTheTurnBegan(
           tc as unknown as Parameters<typeof theBotsKeepTheRelationsAsTheTurnBegan>[0],
