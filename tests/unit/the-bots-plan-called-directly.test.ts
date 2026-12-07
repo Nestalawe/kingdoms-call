@@ -3999,7 +3999,8 @@ describe('The missions on what no matrix game hands them (P1-10b45)', () => {
           fn('botLairCandidates')(
             theInputOf(
               lairs([
-                null,
+                // a feature its realm has not found (a save holds no gap; its view lists only what it knows)
+                { name: 'Hollow', monster: null, discoveredBy: [], cleared: false },
                 { name: 'Den', monster: {}, discovered: true, cleared: false },
                 { name: 'Pit', monster: null, tier: 'Epic', discovered: true, cleared: false },
               ]),
@@ -4013,7 +4014,7 @@ describe('The missions on what no matrix game hands them (P1-10b45)', () => {
         () => fn('botSlayerTrainSkill')({ skills: { melee: 5, archery: 5 } }),
       ]),
     ).toBe(
-      '[false,false,true,false,{"cur":-1,"up":0},{"cur":0,"up":1},[],[{"X":{"id":0,"row":0,"col":0,"owner":0,"terrain":"plains","name":"Ashford","tax":1,"features":[null,{"name":"Den","monster":{},"discovered":true,"cleared":false},{"name":"Pit","monster":null,"tier":"Epic","discovered":true,"cleared":false}]},"li":1,"f":{"name":"Den","cleared":false,"ritualSite":false,"monster":{},"tier":null,"rumourOdds":null,"pickedClean":false},"grade":0,"price":1,"d":0,"rumour":null},{"X":{"id":0,"row":0,"col":0,"owner":0,"terrain":"plains","name":"Ashford","tax":1,"features":[null,{"name":"Den","monster":{},"discovered":true,"cleared":false},{"name":"Pit","monster":null,"tier":"Epic","discovered":true,"cleared":false}]},"li":2,"f":{"name":"Pit","cleared":false,"ritualSite":false,"monster":null,"tier":"Epic","rumourOdds":null,"pickedClean":false},"grade":0,"price":1,"d":0,"rumour":{"band":101}}],null,"elemental","elemental"]',
+      '[false,false,true,false,{"cur":-1,"up":0},{"cur":0,"up":1},[],[{"X":{"id":0,"row":0,"col":0,"owner":0,"terrain":"plains","name":"Ashford","tax":1,"features":[{"name":"Hollow","monster":null,"discoveredBy":[],"cleared":false},{"name":"Den","monster":{},"discovered":true,"cleared":false},{"name":"Pit","monster":null,"tier":"Epic","discovered":true,"cleared":false}]},"li":1,"f":{"name":"Den","cleared":false,"ritualSite":false,"monster":{"power":""},"tier":null,"rumourOdds":null,"pickedClean":false},"grade":0,"price":1,"d":0,"rumour":null},{"X":{"id":0,"row":0,"col":0,"owner":0,"terrain":"plains","name":"Ashford","tax":1,"features":[{"name":"Hollow","monster":null,"discoveredBy":[],"cleared":false},{"name":"Den","monster":{},"discovered":true,"cleared":false},{"name":"Pit","monster":null,"tier":"Epic","discovered":true,"cleared":false}]},"li":2,"f":{"name":"Pit","cleared":false,"ritualSite":false,"monster":null,"tier":"Epic","rumourOdds":null,"pickedClean":false},"grade":0,"price":1,"d":0,"rumour":{"band":101}}],null,"elemental","elemental"]',
     );
   });
   test('the signature orders for a hero of no skills, a land of no race or garrison, a Broker’s wanderer seen afar', () => {
