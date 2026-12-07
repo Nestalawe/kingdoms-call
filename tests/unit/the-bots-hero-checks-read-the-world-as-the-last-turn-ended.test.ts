@@ -11,7 +11,8 @@
 // among the wanderers its view lists for hire, by the best skill the list shows (B-17by). A best skill seen is read as
 // the middle of the fame band the report tells it in, never its level (B-17bx's review). A hunter and a duel stance
 // weigh a hero out of sight by the realm and crown the realm's note of him gives (B-17cb). A hunter's duel copy of a
-// rival hero takes his realm's creed as its card shows it and no race no report shows (R-243).
+// rival hero takes his realm's creed as its card shows it and no race no report shows, even where its record of the
+// heroes it has met names his (R-243).
 // Each case keeps the world, then changes the world as it stands, and asks the checks: an answer from the changed world
 // is a check still reading it.
 // Level 1 (unit): the checks called directly on the engine's modules, on the middle of a bot world
@@ -1000,5 +1001,39 @@ describe("the bots' hero checks read the world as the last turn ended", () => {
       ['', 'Good'],
       ['', ''],
     ]);
+  });
+  test("a hunter's duel copy of a rival hero carries no race even where its record of the heroes it has met names his (R-243)", () => {
+    const { b, me } = stage();
+    me['_encountered'] = [2];
+    b.must(b.G.players[2], 'realm 2')['alignment'] = 'Good';
+    const theRival = b.hero({ player: 2, at: b.X });
+    theRival['race'] = 'Orc';
+    // its record of the heroes it has met names his race: R-243 still gives the copy his realm's race as its report
+    // shows it, which it shows of no realm but its own
+    me['seenCharIntel'] = {
+      [String(theRival.id)]: {
+        id: theRival.id,
+        name: theRival.name,
+        isKing: false,
+        race: 'Orc',
+        alignment: 'Evil',
+        player: 2,
+        isWandering: false,
+        lastSeenTurn: 9,
+        lastLocId: b.X.id,
+        lastLocName: b.X.name,
+      },
+    };
+    const G = b.state();
+    upgradeGameState(G);
+    keepTheWorldTheComputerRealmsPlanFrom(G, playerView);
+    const copy = botAssumedChar(
+      theInputAComputerRealmPlansFrom(G, 0),
+      b.must(
+        G.characters.find((c) => c.id === theRival.id),
+        'the rival',
+      ),
+    );
+    expect(copy.race, 'no race: his realm shows none').toBe('');
   });
 });
