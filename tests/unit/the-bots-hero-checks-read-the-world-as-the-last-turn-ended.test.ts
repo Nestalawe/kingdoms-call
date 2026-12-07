@@ -152,9 +152,7 @@ describe("the bots' hero checks read the world as the last turn ended", () => {
     ).toEqual([holdsOtherLand.id]);
     const first = inItsLand.find((c) => c.id === stays.id);
     expect(first, 'not his record: a copy made of what its view shows (B-17cg)').not.toBe(live(stays.id));
-    // his three companies as its report shows them: this staged world's list of the heroes in its own province finds
-    // none (a hero's id here isn't his place in the world's list, KD-674), so the band's reckoning, as a sighting gives
-    expect(first?.armies.length, 'his companies, as its report shows them').toBe(4);
+    expect(first?.armies.length, 'his companies, as many as its report counts in its land').toBe(3);
   });
 
   test('a rival its Clairvoyance watched last turn: seen where its view draws him, through his cloak, though the turn cleared the watch (B-17cd)', () => {
