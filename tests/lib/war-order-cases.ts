@@ -1081,10 +1081,11 @@ export const CHALLENGE_ORDER_CASES: WarOrderCase[] = [
       return s;
     },
     check(o, s) {
-      // 35 + 0 against 15 + 20: no, 5 × 3 + 10 = 25 against 5 × 3 + 20 = 35: 10 points, so 8 + 1 wounds to him
+      // 35 + 0 against 15 + 20: no, 5 × 3 + 10 = 25 against 5 × 3 + 20 = 35: 10 points, so 8 + 1 wounds to him, held to
+      // 7, half his 15 most HP (R-248)
       return {
-        got: { said: says(o, duelLine(s, mark(s), s.hero, 9)), hp: afterDuel(o, s).hp, merits: afterDuel(o, s).merits },
-        want: { said: true, hp: [1, 20], merits: 0 },
+        got: { said: says(o, duelLine(s, mark(s), s.hero, 7)), hp: afterDuel(o, s).hp, merits: afterDuel(o, s).merits },
+        want: { said: true, hp: [3, 20], merits: 0 },
       };
     },
   },
@@ -1116,7 +1117,7 @@ export const CHALLENGE_ORDER_CASES: WarOrderCase[] = [
     name: 'a challenger beaten to nothing falls in the duel',
     stage(b) {
       const s = champion(b, 7, rival(b, {}, { melee: 5 }));
-      s.hero.hp = 9;
+      s.hero.hp = 7; // R-248: the wounds are held to 7, half his 15 most HP, so 7 HP is what they take to nothing
       s.hero.maxHp = 15;
       s.hero['hpEarned'] = 0;
       return s;
@@ -1224,7 +1225,7 @@ export const RAMPAGE_ORDER_CASES: WarOrderCase[] = [
     (b) => withFoe(b, 'rampage', foeLeading(b, 3, 2), { melee: 9 }),
   ),
   {
-    name: 'six companies cut down of eight (two and one for each two levels), and their commander bloodied by fifteen',
+    name: 'six companies cut down of eight (two and one for each two levels), and their commander bloodied by fifteen, held to ten (half his 20 HP, R-248)',
     stage(b) {
       return withFoe(b, 'rampage', foeLeading(b, 8), { melee: 9 });
     },
@@ -1243,7 +1244,7 @@ export const RAMPAGE_ORDER_CASES: WarOrderCase[] = [
         want: {
           told: { type: 'combat', targets: [0, 1], provinceId: there(s).id, public: true, phase: 0 },
           left: 2,
-          markHp: 5,
+          markHp: 10,
           merits: 1,
           lesson: [STD],
         },
@@ -1427,7 +1428,8 @@ export const SNIPERS_MARK_ORDER_CASES: WarOrderCase[] = [
       const slain = roll <= 37;
       return {
         got: {
-          told: told(o, markLine(s, `17 wounds (37% to slay, roll ${String(roll)}).`)),
+          // R-248: the 17 wounds are held to 10, half his 20 most HP
+          told: told(o, markLine(s, `10 wounds (37% to slay, roll ${String(roll)}). The hit is held back`)),
           felled: told(o, `${mark(s).name} is felled by the shot!`),
           alive: char(o, mark(s)).alive,
           hp: char(o, mark(s)).hp,
@@ -1439,7 +1441,7 @@ export const SNIPERS_MARK_ORDER_CASES: WarOrderCase[] = [
           told: { type: 'combat', targets: [0, 1], provinceId: there(s).id, public: true, phase: 0 },
           felled: slain ? { type: 'combat', targets: [0, 1], provinceId: there(s).id, public: true, phase: 0 } : null,
           alive: !slain,
-          hp: slain ? 0 : 3,
+          hp: slain ? 0 : 10,
           merits: slain ? 2 : 0,
           lesson: [STD],
           kills: slain ? 1 : 0,
@@ -1456,7 +1458,7 @@ export const SNIPERS_MARK_ORDER_CASES: WarOrderCase[] = [
     check(o, s) {
       return {
         got: {
-          said: says(o, markLine(s, `17 wounds (22% to slay, roll ${String(roll)}).`)),
+          said: says(o, markLine(s, `10 wounds (22% to slay, roll ${String(roll)}).`)), // held to half his 20 (R-248)
           alive: char(o, mark(s)).alive,
         },
         want: { said: true, alive: roll > 22 },
@@ -1468,13 +1470,13 @@ export const SNIPERS_MARK_ORDER_CASES: WarOrderCase[] = [
     dice: rollOf(100),
     stage(b) {
       const f = rival(b);
-      f.hp = 17;
+      f.hp = 10; // R-248: the 17 wounds are held to 10, half his 20 most HP
       return withFoe(b, 'snipers_mark', f, { archery: 9 });
     },
     check(o, s) {
       return {
         got: {
-          said: says(o, markLine(s, '17 wounds.')),
+          said: says(o, markLine(s, '10 wounds.')),
           felled: says(o, 'is felled by the shot!'),
           alive: char(o, mark(s)).alive,
         },
@@ -1504,7 +1506,8 @@ export const SNIPERS_MARK_ORDER_CASES: WarOrderCase[] = [
     },
     check(o, s) {
       return {
-        got: { said: says(o, markLine(s, '17 wounds.')), hp: char(o, mark(s)).hp, alive: char(o, mark(s)).alive },
+        // R-248: the 17 wounds are held to 10, half his 20 most HP, which still take his 10 to nothing
+        got: { said: says(o, markLine(s, '10 wounds.')), hp: char(o, mark(s)).hp, alive: char(o, mark(s)).alive },
         want: { said: true, hp: 1, alive: true },
       };
     },
@@ -1524,7 +1527,7 @@ export const SNIPERS_MARK_ORDER_CASES: WarOrderCase[] = [
           hp: char(o, mark(s)).hp,
           merits: Number(char(o, s.hero)['merits'] ?? 0),
         },
-        want: { escaped: [0], felled: false, hp: 3, merits: 0 },
+        want: { escaped: [0], felled: false, hp: 10, merits: 0 }, // the 17 wounds held to 10 (R-248)
       };
     },
   },

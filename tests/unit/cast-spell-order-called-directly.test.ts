@@ -1134,10 +1134,23 @@ describe('Cast Spell, called directly: properties', () => {
           m.armies = companies(n);
           const h = at(b, { white: level });
           rolls([1], () => casts(b, h, 'Divine Judgment', m.id));
-          expect([m.hp, m.armies.length]).toEqual([Math.max(1, hp - 25), n - Math.min(n, 4)]);
+          // R-248: the 25 is held to half his most HP (rival's hp is his most HP too), rounded down, and at least 1
+          const theHit = Math.min(25, Math.max(1, Math.floor(hp / 2)));
+          expect([m.hp, m.armies.length]).toEqual([Math.max(1, hp - theHit), n - Math.min(n, 4)]);
         },
       ),
       { seed, numRuns: 40 },
+    );
+  });
+
+  test('R-248: Divine Judgment on a 20 HP hero takes 10, not 25, and the line says the hit was held back', () => {
+    const b = fresh();
+    const m = rival(b, { hp: 20 });
+    const h = at(b, { white: 9 });
+    rolls([1], () => casts(b, h, 'Divine Judgment', m.id));
+    expect(m.hp).toBe(10);
+    expect(textOf(b, h)).toContain(
+      "— 10 holy damage! The hit is held back: no single hit can take more than half a fighter's strength.",
     );
   });
 

@@ -19,6 +19,7 @@ import { activeItems, settleTheItemsAHeroGained } from '../items/equipment.ts';
 import { anItemIsTheMithrilSuit, theExplorersItemsRevealALair } from '../rules/the-registry-of-magic-item-effects.ts';
 import { RUMOUR_COST_BY_POWER, applyItemMaxHp, noteLairRumour, pcLearnWeakness } from '../personal-combat/helpers.ts';
 import { d100, rng } from '../dice-and-army-names.ts';
+import { aHitAfterTheHalfCap } from '../rules-on-plain-values/no-single-hit-takes-more-than-half-a-fighters-most-hp.ts';
 import { markProvinceCombat } from '../world/the-mark-a-personal-combat-leaves-on-its-province-this-turn.ts';
 import { getNeighborsP } from '../world/map-helpers.ts';
 import { TM, creditMapped, perkTier, skillLevel } from '../titles/perks.ts';
@@ -972,7 +973,8 @@ export function resolveSearchLairOrder(
         province: prov.id,
       });
   } else if (!encounter.fled) {
-    const dmg = encounter.damageToHero || rng(2, 7);
+    const theWound = aHitAfterTheHalfCap(encounter.damageToHero || rng(2, 7), c.maxHp); // a hit, held to half (R-248)
+    const dmg = theWound.theHarm;
     c.hp = Math.max(1, c.hp - dmg);
     emit(turnContext, {
       type: 'combat',
@@ -982,6 +984,7 @@ export function resolveSearchLairOrder(
         siteName: f.name,
         hp: c.hp,
         maxHp: c.maxHp,
+        theHitWasHeldBack: theWound.theCapHeldItBack,
       },
       audience: { actor: c.player, realms: [c.player] },
       hero: THE_HERO_WHOSE_ORDER_IS_RESOLVING,

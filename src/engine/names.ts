@@ -242,13 +242,9 @@ export function seedUsedHeroNames(gameState: {
     } else _usedHeroFirsts.add(c.name);
   });
 }
-// every guardian special's castChance raised +20 (was 30–55%, now 50–75%). 2026-09-15: the share of
-// a character's MAXIMUM HP that a single guardian attack may never exceed. Applied silently in
-// pcTakeHit to any hit a character takes in a lair fight.
-// 2026-10-08 (Toby item 4a): HALF, not a third, and for EVERY hit in personal combat — a guardian on
-// a hero, a hero on a guardian, a hero on a hero in a duel. A tighter cap the target already carries
-// (GUARDIAN_BODY_CAP_PCT, a cap ward) is applied first and still wins.
-export const PC_HIT_CAP_FRAC = 1 / 2;
+// every guardian special's castChance raised +20 (was 30–55%, now 50–75%). The share of a fighter's most HP no single
+// hit may take (PC_HIT_CAP_FRAC, R-248) is its rule's: rules-on-plain-values/no-single-hit-takes-more-than-half-a-
+// fighters-most-hp.ts.
 // 2026-10-08 (Toby item 2): a guardian's melee blow rolls a base that grows with its tier, then adds
 // its Melee (+1 a level since 2026-10-14, item 20; a hero's blow adds ⌈Melee ÷ 2⌉) (pcMeleeDamage). Heroes keep 1–3. A special's damage is
 // that same blow × the special's weight, so it grows with the tier too.

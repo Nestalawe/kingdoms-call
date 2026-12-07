@@ -221,6 +221,12 @@ function theScoutsReport(
   return `  🔍 ${String(fact.actorName)} scouts the ${String(fact.featName)}: ${String(fact.foeName)}${fact.power ? ` (${fact.power})` : ''} stands guard at ${String(fact.curHp)}/${String(fact.fullHp)} HP.${descClause}${abilityClause}${vulnClause} Defeating it will yield exactly ${String(fact.clearGold)}g${itemOut}.`;
 }
 
+/** The words that say a hit was held back by the half cap (R-248), with no figure, so a rival never learns the
+ *  target's most HP, as the lines of the orders whose hit it held back end (Challenge, Rampage, Sniper's Mark, Divine
+ *  Judgment, a lair retreat). A fight's own line names the target. */
+export const THE_WORDS_OF_A_HIT_THE_HALF_CAP_HELD_BACK =
+  "The hit is held back: no single hit can take more than half a fighter's strength.";
+
 /** The words of one fact of a personal combat's lines. */
 export function theWordsOfAPersonalCombatsLine(fact: TheFactOfAPersonalCombatsLine): string {
   switch (fact.kind) {
@@ -632,6 +638,8 @@ export function theWordsOfAPersonalCombatsLine(fact: TheFactOfAPersonalCombatsLi
       return `  ${theWardsIcon(fact.targetIsAGuardian)} ${theWordsOfAFightersWard(fact.targetsWard, 'armour')} turns aside ${String(fact.damageTurnedAside)} of the ${fact.channel === 'spell' ? 'harm' : fact.channel === 'archery' ? 'arrow' : 'blow'}.${fact.targetIsAGuardian ? '' : ` (${fact.armourNames.join(', ')})`}`;
     case 'the target turns aside all they can but the harm still lands':
       return `  ${fact.targetName} turns aside all they can, but the ${fact.channel === 'spell' ? 'harm' : fact.channel === 'archery' ? 'arrow' : 'blow'} still lands for ${String(fact.floor)}. (no ward may take a hit below half)`;
+    case "a hit is held back: no single hit takes more than half a fighter's most HP":
+      return `  The hit on ${fact.targetName} is held back: no single hit can take more than half a fighter's strength.`;
     case "the target's armour will not let any single hit bite deeper":
       return `  ${theWardsIcon(fact.targetIsAGuardian)} ${theWordsOfAFightersWard(fact.targetsWard, 'armour')} will not let any single hit bite deeper than ${String(fact.capAt)}.`;
     case 'the target shrugs off a killing blow and stands at 1 HP':

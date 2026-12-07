@@ -393,12 +393,21 @@ export type TheFactOfTheCastSpellOrdersLine =
     } & ACaster)
   | { kind: 'Divine Judgment finds no enemy hero in the province'; provinceName: string }
   | { kind: "Divine Judgment cannot be turned on the realm's own heroes" }
-  | ({ kind: 'Divine Judgment falls on a hero'; targetName: string; damage: number; unitsSmitten: number } & ACaster)
+  | ({
+      kind: 'Divine Judgment falls on a hero';
+      targetName: string;
+      damage: number;
+      unitsSmitten: number;
+      /** The half cap held the hit back (R-248): the words say so, with no figure. */
+      theHitWasHeldBack: boolean;
+    } & ACaster)
   | ({
       kind: 'a hero learns Divine Judgment fell on him';
       targetName: string;
       damage: number;
       unitsSmitten: number;
+      /** The half cap held the hit back (R-248): the words say so, with no figure. */
+      theHitWasHeldBack: boolean;
     } & ACaster)
   | { kind: 'Mass Confusion finds no enemy hero in the province'; provinceName: string }
   | { kind: "Mass Confusion cannot be turned on the realm's own heroes" }

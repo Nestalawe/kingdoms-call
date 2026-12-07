@@ -14,6 +14,7 @@ import type {
   WhyAnEnchantedHeroMayTurnOnHisEnchanter,
 } from '../../engine/orders/the-facts-the-cast-spell-orders-lines-record.ts';
 import { KC_SKILL_LABELS as SKILL_LABELS } from '../../content/kingdoms-call-data.ts';
+import { THE_WORDS_OF_A_HIT_THE_HALF_CAP_HELD_BACK } from './the-words-of-a-personal-combats-lines.ts';
 import { fmtRoll } from './the-words-of-a-roll-a-host-and-a-skill-shown.ts';
 import { itemNameList } from './the-words-of-a-unit-a-list-of-items-a-hit-point-rise-and-a-mastery-order.ts';
 import { dispFloor } from '../../engine/rules-on-plain-values/a-number-shown-to-a-player-rounded-down.ts';
@@ -330,9 +331,9 @@ export function theWordsOfTheCastSpellOrdersLine(fact: TheFactOfTheCastSpellOrde
     case "Divine Judgment cannot be turned on the realm's own heroes":
       return `Divine Judgment cannot be turned on your own heroes.`;
     case 'Divine Judgment falls on a hero':
-      return `⚡ ${fact.heroName} calls down Divine Judgment on ${fact.targetName} — ${String(fact.damage)} holy damage${fact.unitsSmitten > 0 ? `, and ${String(fact.unitsSmitten)} of their unit${fact.unitsSmitten !== 1 ? 's' : ''} are smitten to ash` : ''}!`;
+      return `⚡ ${fact.heroName} calls down Divine Judgment on ${fact.targetName} — ${String(fact.damage)} holy damage${fact.unitsSmitten > 0 ? `, and ${String(fact.unitsSmitten)} of their unit${fact.unitsSmitten !== 1 ? 's' : ''} are smitten to ash` : ''}!${fact.theHitWasHeldBack ? ` ${THE_WORDS_OF_A_HIT_THE_HALF_CAP_HELD_BACK}` : ''}`;
     case 'a hero learns Divine Judgment fell on him':
-      return `⚡ Divine Judgment falls on ${fact.targetName} from ${fact.heroName} — ${String(fact.damage)} holy damage${fact.unitsSmitten > 0 ? `, ${String(fact.unitsSmitten)} unit${fact.unitsSmitten !== 1 ? 's' : ''} smitten` : ''}.`;
+      return `⚡ Divine Judgment falls on ${fact.targetName} from ${fact.heroName} — ${String(fact.damage)} holy damage${fact.unitsSmitten > 0 ? `, ${String(fact.unitsSmitten)} unit${fact.unitsSmitten !== 1 ? 's' : ''} smitten` : ''}.${fact.theHitWasHeldBack ? ` ${THE_WORDS_OF_A_HIT_THE_HALF_CAP_HELD_BACK}` : ''}`;
     case 'Mass Confusion finds no enemy hero in the province':
       return `Mass Confusion: no valid enemy hero in ${fact.provinceName} this phase.`;
     case "Mass Confusion cannot be turned on the realm's own heroes":

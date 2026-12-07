@@ -340,10 +340,8 @@ export function resolveEncounter(
   // ── Build both sides and hand the fight to the engine ──
   const hero = pcCharCombatant(turnContext, c);
   if (Array.isArray(tactics) && tactics.length) hero.tactics = tactics.slice();
-  // this fight is against a lair guardian, so every blow the creature lands on the character is
-  // held to PC_HIT_CAP_FRAC of their maximum HP (see pcTakeHit). Set on the CHARACTER's
-  // combatant, so the cap can never apply to the hero's own blows, to a PvP duel, or to any fight
-  // that has no guardian in it.
+  // this fight is against a lair guardian. Nothing reads the mark now (KD-203): every hit, in every fight, is held to
+  // half the target's most HP (R-248, aHitHeldToHalfHisMostHp).
   hero._vsGuardian = true;
   const mon = pcBuildGuardian(turnContext, feature, m, narrative);
   narrate(narrative, {

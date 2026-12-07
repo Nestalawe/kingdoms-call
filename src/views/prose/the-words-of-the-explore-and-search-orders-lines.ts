@@ -11,6 +11,7 @@ import type {
   AnItemAsItsLoreIsTold,
   TheFactOfTheExploreAndSearchOrdersLine,
 } from '../../engine/orders/the-facts-the-explore-and-search-orders-lines-record.ts';
+import { THE_WORDS_OF_A_HIT_THE_HALF_CAP_HELD_BACK } from './the-words-of-a-personal-combats-lines.ts';
 import { fmtRoll } from './the-words-of-a-roll-a-host-and-a-skill-shown.ts';
 import { itemNameList } from './the-words-of-a-unit-a-list-of-items-a-hit-point-rise-and-a-mastery-order.ts';
 import { isLegendaryItem } from '../../engine/rules-on-plain-values/items-slots-races-and-who-may-use-them.ts';
@@ -154,7 +155,7 @@ export function theWordsOfTheExploreAndSearchOrdersLine(fact: TheFactOfTheExplor
     case 'a hero clears a lair that holds no magic':
       return `Victory! ${fact.heroName} claims ${String(fact.gold)}g from the ${fact.siteName}, though the lair holds no magic${fact.stolenItemNames.length ? ` — a thief got here first and lifted ${fact.stolenItemNames.join(', ')}` : ''}.`;
     case 'a hero is forced to retreat from a lair':
-      return `${fact.heroName} is forced to retreat from the ${fact.siteName}, wounded. HP: ${String(fact.hp)}/${String(fact.maxHp)}`;
+      return `${fact.heroName} is forced to retreat from the ${fact.siteName}, wounded. HP: ${String(fact.hp)}/${String(fact.maxHp)}${fact.theHitWasHeldBack ? `. ${THE_WORDS_OF_A_HIT_THE_HALF_CAP_HELD_BACK}` : ''}`;
     case 'a hero lacks the Explorer mastery to Chart the Unknown':
       return `${fact.heroName} lacks the Explorer mastery (7) to Chart the Unknown.`;
     case 'Chart the Unknown reaches no further than a bordering province':

@@ -4,6 +4,7 @@
 // cast ends here": no skill gain) and its end `return true;` ("the spell is worked"). The table in the-action-
 // spells-the-cast-spell-order-works-by-slug.ts finds each by its slug.
 import { shuffleP } from '../../battle/fortune.ts';
+import { aHitAfterTheHalfCap } from '../../rules-on-plain-values/no-single-hit-takes-more-than-half-a-fighters-most-hp.ts';
 import { THE_HERO_ORDERS } from '../../../content/the-hero-orders-their-keys-the-names-the-turn-reads-them-by-and-their-tiers.ts';
 import { noteGraveIntel } from '../../graves.ts';
 import { claimWandererName } from '../../heroes/fame-and-consecration.ts';
@@ -544,7 +545,8 @@ export function workDivineJudgment({
     });
     return false;
   }
-  const dmg = 10 + spellLevelEff * 3;
+  const theSmite = aHitAfterTheHalfCap(10 + spellLevelEff * 3, targetChar.maxHp); // a hit, held to half (R-248)
+  const dmg = theSmite.theHarm;
   targetChar.hp = Math.max(1, (targetChar.hp || 20) - dmg);
   const src = asItsGuardReadsIt(targetChar.armies) ?? [];
   const kills = Math.min(src.length, 2 + Math.floor(spellLevelEff / 2));
@@ -560,6 +562,7 @@ export function workDivineJudgment({
       targetName: targetChar.name,
       damage: dmg,
       unitsSmitten: kills,
+      theHitWasHeldBack: theSmite.theCapHeldItBack,
     },
     audience: { actor: c.player, realms: [c.player, targetChar.player].filter((x) => x != null), seen: 'battle' },
     hero: THE_HERO_WHOSE_ORDER_IS_RESOLVING,
@@ -575,6 +578,7 @@ export function workDivineJudgment({
       heroName: c.name,
       damage: dmg,
       unitsSmitten: kills,
+      theHitWasHeldBack: theSmite.theCapHeldItBack,
     },
     ph,
     'combat',

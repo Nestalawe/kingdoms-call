@@ -259,7 +259,15 @@ export type TheFactOfTheExploreAndSearchOrdersLine =
       /** The names of the items a thief lifted first, copied. */
       stolenItemNames: string[];
     }
-  | { kind: 'a hero is forced to retreat from a lair'; heroName: string; siteName: string; hp: number; maxHp: number }
+  | {
+      kind: 'a hero is forced to retreat from a lair';
+      heroName: string;
+      siteName: string;
+      hp: number;
+      maxHp: number;
+      /** The half cap held the hit back (R-248): the words say so, with no figure. */
+      theHitWasHeldBack: boolean;
+    }
   | { kind: 'a hero lacks the Explorer mastery to Chart the Unknown'; heroName: string }
   | { kind: 'Chart the Unknown reaches no further than a bordering province'; heroName: string; provinceName: string }
   | {

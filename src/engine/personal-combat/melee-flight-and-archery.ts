@@ -24,6 +24,7 @@ import {
   pcSkillHitPct,
   pcSustainMult,
   pcTakeHit,
+  aHitHeldToHalfHisMostHp,
 } from './to-hit-wounds-stuns-and-courage.ts';
 import { asItsGuardReadsIt } from '../rules-on-plain-values/a-guarded-value-read-as-it-is-and-a-skill-held-above-nothing.ts';
 import { narrate } from '../turn/events-and-their-audiences.ts';
@@ -220,11 +221,12 @@ export function pcMeleeStrike(
     }
     // Brimstone-style shields bite back at whoever lands a blow.
     if (dealt && foe.status.reflect > 0) {
-      actor.hp -= foe.status.reflect;
+      const _lash = aHitHeldToHalfHisMostHp(actor, foe.status.reflect, narrative); // a hit, held to half (R-248)
+      actor.hp -= _lash;
       narrate(narrative, {
         kind: "the foe's shield lashes back",
         foeName: foe.name,
-        foeStatusReflect: foe.status.reflect,
+        foeStatusReflect: _lash,
         actorName: actor.name,
         actorHp: Math.max(0, Math.round(actor.hp)),
       });
@@ -232,14 +234,15 @@ export function pcMeleeStrike(
     const _bite = dealt ? whatAFightersWardsBiteBackWith(foe.arm) : null; // each ward's effect in the items' registry (plan P1-19r)
     if (_bite) {
       // Thornwood Cuirass
-      actor.hp -= _bite.theHarm;
+      const _thorns = aHitHeldToHalfHisMostHp(actor, _bite.theHarm, narrative); // a hit, held to half (R-248)
+      actor.hp -= _thorns;
       narrate(narrative, {
         kind: "the foe's thorns bite a fighter",
         foeIsAGuardian: foe.kind === 'monster',
         foesThornsWard: aFightersWardAsTheLineTellsIt(foe, _bite.theWardTheLineNames),
         foeName: foe.name,
         actorName: actor.name,
-        foeArmThorns: _bite.theHarm,
+        foeArmThorns: _thorns,
         actorName2: actor.name,
         actorHp: Math.max(0, Math.round(actor.hp)),
       });

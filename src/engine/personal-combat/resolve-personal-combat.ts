@@ -17,7 +17,13 @@ import {
   trySkillGain,
 } from '../heroes/experience-skill-rises-and-earned-hp.ts';
 import { pcSpeedOf } from './speed-encounter-plans-and-combatants.ts';
-import { pcHitChance, pcMeleeDamage, pcRoundStart, pcTakeHit } from './to-hit-wounds-stuns-and-courage.ts';
+import {
+  aHitHeldToHalfHisMostHp,
+  pcHitChance,
+  pcMeleeDamage,
+  pcRoundStart,
+  pcTakeHit,
+} from './to-hit-wounds-stuns-and-courage.ts';
 import { pcAttemptFlee } from './melee-flight-and-archery.ts';
 import { pcAct } from './tactics-combat-items-and-actions.ts';
 import {
@@ -360,12 +366,13 @@ export function resolvePersonalCombat(
         // the items' registry's since plan P1-19ak: "personalCombat: a melee round: his burn"
         const theBurn = theHarmAFightersBurnSearsHisFoeWith(me);
         if (theBurn !== null && me.hp > 0 && foe.hp > 0) {
-          foe.hp -= theBurn.theHarm;
+          const theSear = aHitHeldToHalfHisMostHp(foe, theBurn.theHarm, narrative); // a hit, held to half (R-248)
+          foe.hp -= theSear;
           narrate(narrative, {
             kind: "a guardian's aura sears the foe",
             meBurnPerk: aFightersPerkNameAsTheLineTellsIt(me, theBurn.theRiderTheLineNames),
             foeName: foe.name,
-            meBurn: theBurn.theHarm,
+            meBurn: theSear,
             foeHp: Math.max(0, Math.round(foe.hp)),
           });
         }

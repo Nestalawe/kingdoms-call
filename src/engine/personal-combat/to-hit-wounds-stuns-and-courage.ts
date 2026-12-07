@@ -1,6 +1,7 @@
 import { kcRng } from '../rng.ts';
 import { temperOf, theRowOfATemperByItsName } from '../world/tables.ts';
-import { GUARDIAN_MELEE_BASE, PC_HIT_CAP_FRAC } from '../names.ts';
+import { GUARDIAN_MELEE_BASE } from '../names.ts';
+import { aHitAfterTheHalfCap } from '../rules-on-plain-values/no-single-hit-takes-more-than-half-a-fighters-most-hp.ts';
 import { THE_NUMBERS_THE_CODE_WRITES_FOR_A_GUARDIANS_PERKS } from '../../content/guardian-perks-their-kinds-numbers-and-words.ts';
 import {
   KC_A_BLOWS_CHANCE_TO_HIT_IN_PERSONAL_COMBAT,
@@ -343,6 +344,28 @@ export function pcSustainMult(cbt: Pick<AFighterInAPersonalCombat, 'kind' | '_ro
       ? THE_NUMBERS_THE_CODE_WRITES_FOR_A_GUARDIANS_PERKS.theSustainsFade.theShareAtHalfStrength
       : 0;
 }
+/** A fighter as the half cap reads him: his name, and his most HP (0: the most HP of a fighter whose record holds none). */
+interface AFighterAsTheHalfCapReadsHim {
+  readonly name: string;
+  readonly maxHp: number;
+}
+/** A hit of `harm` on `target` in a personal fight, held to half his most HP (R-248): the harm it does. When the cap
+ *  holds it back, the fight says so in words with no figure, so a rival never learns his most HP. Every hit of a
+ *  personal fight asks it: a blow taken (pcTakeHit), a round's lingering harm, a burning aura, a shield that lashes back,
+ *  thorns, a spell's recoil, death's touch. */
+export function aHitHeldToHalfHisMostHp(
+  target: AFighterAsTheHalfCapReadsHim,
+  harm: number,
+  narrative: NarrativeLine[],
+): number {
+  const theHit = aHitAfterTheHalfCap(harm, target.maxHp || KC_THE_MOST_HP_OF_A_FIGHTER_WHOSE_RECORD_HOLDS_NONE);
+  if (theHit.theCapHeldItBack)
+    narrate(narrative, {
+      kind: "a hit is held back: no single hit takes more than half a fighter's most HP",
+      targetName: target.name,
+    });
+  return theHit.theHarm;
+}
 export function pcTakeHit(
   turnContext: Pick<TurnContext, 'G'>,
   target: AFighterAsAHitReadsHim,
@@ -643,23 +666,10 @@ export function pcTakeHit(
       capAt: _capAt,
     });
   }
-  // ── DAMAGE CEILING ────
-  // 2026-10-08 (Toby item 4a): no single blow, arrow, special or spell in personal combat may take
-  // more than HALF of the target's maximum HP, whoever strikes whom (PC_HIT_CAP_FRAC).
-  // History: until then it was a third, and only a LAIR GUARDIAN's attack on a character was
-  // capped. A hero can still be worn down and killed over a fight, but cannot be
-  // deleted by one unlucky roll from a Legendary beast — which is what made sending a hero into a
-  // high-tier lair a coin-flip rather than a calculated risk.
-  //
-  // DELIBERATELY SILENT, as asked: no narrative line is pushed, so the reduced figure is simply
-  // the damage the player sees.
-  if (d > 0) {
-    const _gCap = Math.max(
-      1,
-      Math.floor((target.maxHp || KC_THE_MOST_HP_OF_A_FIGHTER_WHOSE_RECORD_HOLDS_NONE) * PC_HIT_CAP_FRAC),
-    );
-    if (d > _gCap) d = _gCap;
-  }
+  // ── DAMAGE CEILING (R-248) ── no single blow, arrow, special or spell takes more than half the target's most HP,
+  // whoever strikes whom. A tighter cap above (a ward's, a Legendary's 20%) has already held it lower, and then this
+  // one never bites. When it holds the hit back, the fight says so, with no figure.
+  if (d > 0) d = aHitHeldToHalfHisMostHp(target, d, narrative);
   target.hp -= d;
   // The Ring of the Unbroken Pulse and the Great Helm of the Deathless: on the copy's chance, a blow that would kill him
   // leaves him standing, once a fight (R-153). The die is drawn only for a wearer this blow struck down from above 0, and
@@ -785,7 +795,8 @@ export function pcRoundStart(cbt: AFighterAsHisRoundStarts, narrative: Narrative
   const _dw = _harmWard.theShareItTurns;
   (cbt.status.dot ?? []).forEach((d) => {
     if (d.rounds > 0) {
-      const _t = _dw > 0 ? Math.round(d.dmg * (1 - _dw / 100)) : d.dmg;
+      // each round's tick is a hit, held to half his most HP (R-248)
+      const _t = aHitHeldToHalfHisMostHp(cbt, _dw > 0 ? Math.round(d.dmg * (1 - _dw / 100)) : d.dmg, narrative);
       cbt.hp -= _t;
       d.rounds--;
       narrate(narrative, {
