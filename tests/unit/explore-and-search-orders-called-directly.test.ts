@@ -620,7 +620,8 @@ describe('Search Lair, called directly: what follows the fight', () => {
 
   test('a hero beaten back but not slain is wounded, never below 1 HP; one who flees comes away with nothing', () => {
     const beaten = searchOne(lair('Drowned Mill', 'Weak'), { hp: 20 });
-    fightEndsIn({ hpAfter: 12, damage: 30 }, () => {
+    // R-248: the 30 is held to 10 (half of his 20 most HP), which still takes him from 6 to below 1
+    fightEndsIn({ hpAfter: 6, damage: 30 }, () => {
       play(beaten.b, beaten.h, o('search', '0'));
     });
     expect(beaten.h.hp).toBe(1);
@@ -635,6 +636,23 @@ describe('Search Lair, called directly: what follows the fight', () => {
       cleared: false,
       left: 7,
     });
+  });
+
+  test("R-248: a lair retreat's wound takes no more than half his most HP, and the line says it was held back", () => {
+    const held = searchOne(lair('Drowned Mill', 'Weak'), { hp: 20 });
+    fightEndsIn({ hpAfter: 12, damage: 30 }, () => {
+      play(held.b, held.h, o('search', '0'));
+    });
+    expect(held.h.hp).toBe(2);
+    expect(textOf(held.b, held.h)).toContain(
+      "is forced to retreat from the Drowned Mill, wounded. HP: 2/20. The hit is held back: no single hit can take more than half a fighter's strength.",
+    );
+    const whole = searchOne(lair('Drowned Mill', 'Weak'), { hp: 20 });
+    fightEndsIn({ hpAfter: 12, damage: 4 }, () => {
+      play(whole.b, whole.h, o('search', '0'));
+    });
+    expect(whole.h.hp).toBe(8);
+    expect(textOf(whole.b, whole.h)).not.toContain('held back');
   });
 
   test("Battlefield Surgery saves a hero struck down at a lair, and he keeps every item; the surgeons too late, they're the guardian's", () => {

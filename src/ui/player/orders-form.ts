@@ -51,7 +51,7 @@ import {
 } from './briefing-and-submit.ts';
 import { druidNeedP, formatRace, skillRowHTML, armyLabel } from './skills-and-projections.ts';
 import { buildTargetField, refreshExploreNotes } from './order-targets.ts';
-import { provLinkHtml, renderDiplomacy } from './map-symbols.ts';
+import { provLinkHtml, renderDiplomacy, theGameMayOnlyDeclareWar } from './map-symbols.ts';
 import { effSkillP } from './the-order-forms-forecast-where-a-hero-stands-what-he-carries-and-leads.ts';
 import {
   actionsFor,
@@ -404,6 +404,11 @@ export function buildOrdersForm(
   // read without waiting for a turn. Nothing else changes: the engine still understands an
   // `orders.messages` payload, and dispatch lines already written into past turn reports still
   // render in the Chronicle, so no history is lost.
+  // R-255: in a game begun with three realms or fewer the only declaration is war, so the form offers "Declare war"
+  // beside the Reckoning and Concede, with no section of diplomacy
+  const theDiplomacysHeading = theGameMayOnlyDeclareWar(report)
+    ? kcHtml`<span style="font-size:1rem">⚔</span><span style="font-weight:600">Declare war</span>`
+    : kcHtml`<span style="font-size:1rem">🤝</span><span style="font-weight:600">Diplomacy — declarations this turn</span>`;
   const _realmTop = kcHtml`<div id="orders-realm-top" class="orders-char-block" style="background:#fdf8ee">
       <div class="orders-char-head" style="background:#5c3d14">
         <button type="button" class="sec-toggle" aria-expanded="true" title="Minimise / maximise" onclick="toggleSection(this)">&#9662;</button>
@@ -411,7 +416,7 @@ export function buildOrdersForm(
       </div>
       <div style="padding:6px 10px 10px">
         <div style="font-family:Cinzel,serif;font-size:.8rem;color:var(--ink);display:flex;align-items:center;gap:8px;padding:2px 0 4px">
-          <span style="font-size:1rem">🤝</span><span style="font-weight:600">Diplomacy — declarations this turn</span></div>
+          ${theDiplomacysHeading}</div>
         <div id="orders-diplomacy"></div>
         <div style="font-family:Cinzel,serif;font-size:.8rem;color:var(--ink);display:flex;align-items:center;gap:8px;padding:8px 0 4px;border-top:1px solid var(--parchment-dark);margin-top:8px">
           <span style="font-size:1rem">👑</span><span style="font-weight:600">Call the Reckoning</span></div>

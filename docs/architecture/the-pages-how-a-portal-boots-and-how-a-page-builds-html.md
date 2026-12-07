@@ -88,8 +88,14 @@ Every name and message on screen was typed by someone, so a page treats every va
 - **`kcRaw(s)`**: markup passed through unchanged. Only for markup no player can have written; each use says why.
 
 Engine narrative is escaped where it's shown, not where it's written: the report stores `**bold**`, and the page
-turns it into `<strong>` after escaping. The player portal's Chronicle also tints each name it knows: it splits the
+turns it into `<strong>` after escaping. The player portal's Chronicle also tints each name: it splits the
 line's text at every bold run and every name, and wraps only those pieces in `kcHtml`, so the rest stays text. A
+line that records its names (`names`, R-251) is tinted from them alone, one without (an older turn's, a line with no
+fact) by the names the realm knows; a name is never tinted inside another. The words pass records them from
+each line's fact (`src/views/prose/the-names-a-line-records-and-where-each-stands-in-its-words.ts`, who is who from the
+world: `src/views/who-each-name-of-the-turns-lines-is-in-the-world.ts`); the GM's log never stores them, and
+`playerEvents` keeps on each realm's lines only what it may know (an unmet realm's name and colour, a hidden face's
+realm). A
 list of `kcHtml` pieces with a separator between them goes in through the player portal's `kcJoinP(list, sep)`. A
 page whose content is mostly fixed builds elements instead (the Overlord page's `el()`), which is just as safe.
 

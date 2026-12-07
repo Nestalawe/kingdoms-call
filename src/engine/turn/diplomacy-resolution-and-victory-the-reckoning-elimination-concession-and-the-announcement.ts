@@ -78,6 +78,9 @@ export function diplomacyResolutionOverturesPeaceAlliancesWarAndWarFrontWarnings
       const d = diploDeclarations[from]?.[to];
       if (d !== THE_TREAT_DECLARATION && d !== THE_DIPLOMACY_LADDER.aWarIsDeclaredAs) return null;
       if (!realmHasMet(turnContext, from, to)) return null; // must have met them
+      // R-255: a game begun with three realms or fewer may only declare war: every Treat is refused, whoever sent it
+      // (a computer realm, an old draft), so a pair at war stays at war and nobody is courted
+      if (d === THE_TREAT_DECLARATION && G.diplomacyWarOnly === true) return null;
       // 2026-10-08 (Toby item 3b): in a game of three realms or fewer no alliance can be forged, so
       // a Treat between two NEUTRAL realms can achieve nothing. The portal never offers it; a bot's
       // is dropped here, so nobody is asked to answer an offer that cannot be accepted.

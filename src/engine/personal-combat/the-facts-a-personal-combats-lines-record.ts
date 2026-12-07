@@ -908,6 +908,7 @@ export type TheFactOfAPersonalCombatsLine =
       targetsWard: AFightersWardAsTheLineTellsIt;
       capAt: number;
     }
+  | { kind: "a hit is held back: no single hit takes more than half a fighter's most HP"; targetName: string }
   | {
       kind: 'the target shrugs off a killing blow and stands at 1 HP';
       targetIsAGuardian: boolean;
@@ -1196,6 +1197,7 @@ export const THE_AUDIENCE_OF_EACH_KIND_OF_A_PERSONAL_COMBATS_LINE: {
   "the target's armour turns aside some of the harm": "the fight's",
   'the target turns aside all they can but the harm still lands': "the fight's",
   "the target's armour will not let any single hit bite deeper": "the fight's",
+  "a hit is held back: no single hit takes more than half a fighter's most HP": "the fight's",
   'the target shrugs off a killing blow and stands at 1 HP': "the fight's",
   'the target will not go down and restores hit points': "the fight's",
   'a fighter ignores the daze': "the fight's",
@@ -1420,6 +1422,7 @@ export const THE_TIER_OF_EACH_KIND_OF_A_PERSONAL_COMBATS_LINE: Readonly<
   "the target's armour turns aside some of the harm": 'd',
   'the target turns aside all they can but the harm still lands': 'd',
   "the target's armour will not let any single hit bite deeper": 'd',
+  "a hit is held back: no single hit takes more than half a fighter's most HP": 'd',
   'the target shrugs off a killing blow and stands at 1 HP': 'd',
   'the target will not go down and restores hit points': 'd',
   'a fighter ignores the daze': 'd',

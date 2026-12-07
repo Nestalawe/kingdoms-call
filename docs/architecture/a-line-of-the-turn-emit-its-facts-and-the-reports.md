@@ -30,7 +30,8 @@ check finds were made.
   fight (`awardHpRoll`'s line) and the surgeons' word to a fallen duellist's own realm (`preBattleDuel`); each names its
   `realm` (and the rise its `hero`), and `emitNarrLine` files it told to that realm alone, with no heroes, under its
   hero (else the fight's). Two kinds filed on their own are his realm's alone too ("its hero's realm alone, filed on
-  its own"): a hero's maximum-HP rise outside a fight (`syncAllMaxHp`, R-117) and a hero hardened after a fight outside
+  its own"): a hero's maximum-HP rise outside a fight (`syncAllMaxHp`, R-117; its fact names the discoveries and items that
+  caused it, R-249) and a hero hardened after a fight outside
   its narrative (`awardHpRoll` with no narrative, R-118); their facts name its `realm`. **The kind decides its
   audience** (B-19): `emit`'s type takes a fact of these four kinds only told to its realm (no deed, no sight, no realm
   excepted; a hero of no realm's, to none). A new line the man across the field must not read is a new kind of one of

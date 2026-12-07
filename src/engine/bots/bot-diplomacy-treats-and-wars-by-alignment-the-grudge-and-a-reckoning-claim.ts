@@ -31,8 +31,8 @@ function theBotsOwnRecord(input: TheInputAComputerRealmPlansFrom): ARealmsRecord
 // (turnContext._botEncounteredAtStart). The rules, in order, are in the comment at the top of the function. resolveTurn
 // calls it once a turn, before the first phase, between the research choices and war without warning, so an Evil or
 // Undead bot's war is in force this very turn (a maintainer's answer of 30 November: one call a turn). It does nothing
-// while Safe Start holds. A human realm's war on a bot is remembered (the grudge) after it, by
-// theBotsRememberEachHumanRealmsWarOnThemOnceTheyHaveDeclared, below.
+// while Safe Start holds, and offers no Treat in a game begun with three realms or fewer (R-255). A human realm's war
+// on a bot is remembered (the grudge) after it, by theBotsRememberEachHumanRealmsWarOnThemOnceTheyHaveDeclared, below.
 // It takes the turn's context (src/engine/turn/context.ts) and nothing else; its lines keep resolveTurn's indent (plan
 // P1-08's Decisions).
 export function botDiplomacyTreatsAndWarsByAlignmentTheGrudgeAndAReckoningClaim(
@@ -48,6 +48,12 @@ export function botDiplomacyTreatsAndWarsByAlignmentTheGrudgeAndAReckoningClaim(
     const its = diploDeclarations[from] ?? {};
     diploDeclarations[from] = its;
     return its;
+  };
+  // R-255: in a game begun with three realms or fewer a realm may only declare war, so a bot there offers no Treat (no
+  // peace, no alliance), whatever moves it to one; its wars are declared as anywhere else. It reads the mark as its
+  // report shows it, from its view.
+  const offerATreat = (input: TheInputAComputerRealmPlansFrom, from: number, to: number) => {
+    if (!input.view().diplomacyWarOnly) theDeclarationsOf(from)[to] = THE_TREAT_DECLARATION;
   };
   // the relations as the turn began, kept for the bots' plan (the bots' diplomacy call runs before a war without
   // warning is put in force: its victim learns of it only from its report at the turn's end, B-17h2)
@@ -148,7 +154,7 @@ export function botDiplomacyTreatsAndWarsByAlignmentTheGrudgeAndAReckoningClaim(
         } else if (!areAllied(turnContext, idx, rival) && !_grudgeAgainst(input, rival)) {
           // Everyone else is a potential partner in denying the claim, whatever their alignment —
           // except a human king who once declared war on us. That grudge outlasts the endgame.
-          theDeclarationsOf(idx)[rival] = THE_TREAT_DECLARATION;
+          offerATreat(input, idx, rival);
         }
         return;
       }
@@ -168,7 +174,7 @@ export function botDiplomacyTreatsAndWarsByAlignmentTheGrudgeAndAReckoningClaim(
         if (_r <= 1 / BOT_WAR.grudgeYield) truce[rival] = input.turn || 0;
         else if (_r >= 1 / BOT_WAR.grudgeRecall) delete truce[rival];
         if (truce[rival] != null) {
-          if (!areAllied(turnContext, idx, rival)) theDeclarationsOf(idx)[rival] = THE_TREAT_DECLARATION;
+          if (!areAllied(turnContext, idx, rival)) offerATreat(input, idx, rival);
           return;
         }
         if (areAllied(turnContext, idx, rival)) {
@@ -180,7 +186,7 @@ export function botDiplomacyTreatsAndWarsByAlignmentTheGrudgeAndAReckoningClaim(
       // the rival, as its Diplomacy card shows it, and takes no account of the rival's alliances with other realms:
       // an alliance is told only to the two realms in it.
       if (botAlignFriendly(input, rival)) {
-        if (!_grudge && !areAllied(turnContext, idx, rival)) theDeclarationsOf(idx)[rival] = THE_TREAT_DECLARATION;
+        if (!_grudge && !areAllied(turnContext, idx, rival)) offerATreat(input, idx, rival);
         return;
       }
       // 2026-09-29 (Toby): an ally of any alignment is kept faith with; otherwise war and peace are
@@ -198,7 +204,7 @@ export function botDiplomacyTreatsAndWarsByAlignmentTheGrudgeAndAReckoningClaim(
       if (_wa.decision === 'war' && !areEnemies(turnContext, idx, rival))
         theDeclarationsOf(idx)[rival] = THE_DIPLOMACY_LADDER.aWarIsDeclaredAs;
       else if (_wa.decision === 'peace' && !_grudge && areEnemies(turnContext, idx, rival))
-        theDeclarationsOf(idx)[rival] = THE_TREAT_DECLARATION;
+        offerATreat(input, idx, rival);
     });
   });
 }

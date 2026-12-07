@@ -577,10 +577,11 @@ describe('Blockade, called directly: the die, the reach, the fleet', () => {
 
 // ── Challenge ───────────────────────────────────────────────────────────────────────────────────────────────────
 describe('Challenge, called directly: the two rolls and the wounds', () => {
-  const duel = (rollA: number, rollB: number, foeSkills: Record<string, number> = {}, foeHp = 20) => {
+  const duel = (rollA: number, rollB: number, foeSkills: Record<string, number> = {}, foeHp = 20, foeMaxHp = 40) => {
     const b = fresh();
     const f = rival(b, {}, foeSkills);
     f.hp = foeHp;
+    f.maxHp = foeMaxHp;
     const h = at(b, { melee: 7 });
     rolls([rollA, rollB], () => {
       play(b, h, o('challenge', f.id));
@@ -607,6 +608,18 @@ describe('Challenge, called directly: the two rolls and the wounds', () => {
     expect(f.hp).toBe(11);
     const c = duel(100, 1, {}, 3);
     expect(c.f.hp).toBe(0);
+  });
+
+  test("R-248: wounds over half the loser's most HP are held to half, and the line says so with no figure of it", () => {
+    // 35 + 100/4 = 60 against 26 + 4/4 = 27: 13 wounds, held to 10 of a 20 HP foe
+    const a = duel(100, 4, {}, 20, 20);
+    expect(a.f.hp).toBe(10);
+    expect(textOf(a.b, a.h)).toContain(
+      "takes 10 wounds. The hit is held back: no single hit can take more than half a fighter's strength.",
+    );
+    // 35 + 1/4 against 26 + 100/4: 10 wounds of a 20 HP challenger, at the cap and not over it: no such words
+    const c = duel(1, 100);
+    expect(textOf(c.b, c.h)).not.toContain('held back');
   });
 
   test('a challenger slain in the duel gives his foe the kill', () => {
@@ -639,9 +652,11 @@ describe('Challenge, called directly: the two rolls and the wounds', () => {
           const b = fresh();
           const f = rival(b, {}, { melee: fm, archery: fArch });
           f.hp = fHp;
+          f.maxHp = 60; // R-248: half of 60 is over any wounds here, so the property reads them whole
           f['_unkillable'] = true;
           const h = at(b, { melee: Math.max(7, a), archery: aArch });
           h.hp = aHp;
+          h.maxHp = 60;
           h['_unkillable'] = true;
           const eff = (n: number) => Math.min(5, n);
           const aScore = (eff(Math.max(7, a)) + eff(aArch)) * 3 + aHp + rA / 4;
@@ -699,6 +714,7 @@ describe('Rampage and Rain of Arrows, called directly: which companies fall', ()
           const f = rival(b);
           f.armies = companies(n);
           f.hp = hp;
+          f.maxHp = 40; // R-248: half of 40 is over 15, so the property reads the blow whole
           const before = names(f);
           const h = at(b, { melee: 9, archery: arch });
           withDice(engine, [die], () => {
@@ -726,6 +742,22 @@ describe('Rampage and Rain of Arrows, called directly: which companies fall', ()
   });
 });
 
+describe('R-248: a Rampage bloodies the commander by no more than half his most HP', () => {
+  test("Melee 9's 15 on a 20 HP commander takes 10, and the line says the hit was held back", () => {
+    const b = fresh();
+    const f = rival(b);
+    f.armies = companies(2);
+    const h = at(b, { melee: 9 });
+    withDice(engine, [0], () => {
+      play(b, h, o('rampage', f.id));
+    });
+    expect(f.hp).toBe(10);
+    expect(textOf(b, h)).toContain(
+      "commander bloodied! The hit is held back: no single hit can take more than half a fighter's strength.",
+    );
+  });
+});
+
 // ── Sniper's Mark ───────────────────────────────────────────────────────────────────────────────────────────────
 describe("Sniper's Mark, called directly: the wounds and the kill", () => {
   test('property: 17 wounds; he falls if they take his last HP or the roll is within 37 (22 for a king)', () => {
@@ -736,6 +768,7 @@ describe("Sniper's Mark, called directly: the wounds and the kill", () => {
           const b = fresh();
           const f = rival(b, { king });
           f.hp = hp;
+          f.maxHp = 40; // R-248: half of 40 is over 17, so the property reads the wounds whole
           const h = at(b, { archery: 9 });
           rolls([roll], () => {
             play(b, h, o('snipers_mark', f.id));
@@ -754,10 +787,24 @@ describe("Sniper's Mark, called directly: the wounds and the kill", () => {
     );
   });
 
+  test('R-248: the 17 wounds on a 20 HP foe are held to 10, and the line says so', () => {
+    const b = fresh();
+    const f = rival(b);
+    const h = at(b, { archery: 9 });
+    rolls([100], () => {
+      play(b, h, o('snipers_mark', f.id));
+    });
+    expect(f.hp).toBe(10);
+    expect(textOf(b, h).split('\n')[0]).toBe(
+      `🎯 ${h.name} takes a Sniper's Mark on ${f.name} — 10 wounds (37% to slay, roll 100). The hit is held back: no single hit can take more than half a fighter's strength.`,
+    );
+  });
+
   test('a foe with no HP recorded is marked at 20', () => {
     const b = fresh();
     const f = rival(b);
     delete (f as Partial<Character>).hp;
+    f.maxHp = 40; // R-248: a most HP of 40 lets the 17 wounds through whole
     const h = at(b, { archery: 9 });
     rolls([100], () => {
       play(b, h, o('snipers_mark', f.id));

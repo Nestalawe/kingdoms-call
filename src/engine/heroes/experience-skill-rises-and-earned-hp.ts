@@ -1,7 +1,13 @@
 import { theFactorTheGiftsOfHisRealmsRaceQuickenAHerosLearningBy } from '../rules/the-registry-of-the-race-gifts.ts';
 import { kcRng } from '../rng.ts';
 import { SEA_TYPES } from '../rules-on-plain-values/units-that-fly-sail-or-can-be-carried-through-the-air.ts';
-import { rollHpGain, syncMaxHp } from './skills-and-hp.ts';
+import {
+  rollHpGain,
+  syncMaxHp,
+  theMaximumHpInItsParts,
+  whatTheDiscoveriesAndItemsChanged,
+  type ACauseOfAHerosMaximumHp,
+} from './skills-and-hp.ts';
 import {
   theFactorARealmsDiscoveriesHardenTheKingBy,
   whatARealmsDiscoveriesAddToASkillsRise,
@@ -314,6 +320,7 @@ export function resolvePendingSkillGain(turnContext: TurnContext, real: AHeroAsH
   real._sgLog.turnGains = real._sgLog.turnGains ?? {};
   real._sgLog.turnGains[skill] = ((real._sgLog.turnGains[skill] ?? 0) || 0) + 1;
   real.skills = real.skills ?? {};
+  const hisSkillsBefore = { ...real.skills };
   real.skills[skill] = lvl + 1;
   if (real.player == null) real._neutralXpTurn = G.turn; // battle-earned: this turn's idle roll is spent
   // record the raise so this skill can't rise again this phase, nor again in this province's
@@ -327,6 +334,7 @@ export function resolvePendingSkillGain(turnContext: TurnContext, real: AHeroAsH
   const _payAfter = Number(real.pay) || 0;
   theHeroIsNoFightsCopy(real);
   const _hpRise = syncMaxHp(real, G.players);
+  const _hpRiseFrom = whatASkillsRiseBringsToAHerosMaximumHp(turnContext, real, hisSkillsBefore);
   // A March/Naval rise increases pace immediately: recompute this character's move pool so the
   // extra reach is available for the rest of THIS turn (preserving points already spent).
   if (skill === 'march' || skill === 'naval') refreshMovePool(turnContext, real);
@@ -346,6 +354,7 @@ export function resolvePendingSkillGain(turnContext: TurnContext, real: AHeroAsH
     provinceName: _riseProv ? _riseProv.name : null,
     skillInPlay: theSkillInPlayAsALineTellsIt(turnContext, real, skill),
     maxHpRise: _hpRise,
+    maxHpFrom: _hpRiseFrom,
     maxHp: real.maxHp,
   };
   // Battle-driven gains pass the battle narrative: the line then appears at the point it is
@@ -577,15 +586,28 @@ export function awardHpRoll(
 // into new headroom, so the rule is: resync everyone after EVERY phase, not just at turn end.
 // A rise is his own realm's news alone (R-117, as a rise in a fight is, R-101): told to it, with no deed and no sight,
 // in a province or in none, and its fact names that realm. A fall keeps its audience until Toby rules on it.
+// R-249: the line names its cause, the discoveries and items that add more or less than when a line last told his
+// maximum (turnContext._maxHpPartsLastTold: every hero's as the turn began, then as each line told it). An item
+// granted or lost has already been synced where it changed hands (applyItemMaxHp), so the change told is the parts',
+// not the sync's. A hero made during the turn has no parts told yet: what he has beyond his earned HP is the cause, if
+// it is the whole of the change. A change no part explains (none the game makes: a save edited by hand) is told as
+// before, with no cause.
 export function syncAllMaxHp(turnContext: TurnContext) {
   const { G } = turnContext;
+  const told = turnContext._maxHpPartsLastTold;
   (asItsGuardReadsIt(G.characters) ?? []).forEach((ch: Character | null | undefined) => {
     if (!ch?.alive) return;
     const d = syncMaxHp(ch, G.players);
-    if (d === 0) return;
+    const now = theMaximumHpInItsParts(ch, G.players);
+    const before = told.get(ch.id);
+    told.set(ch.id, now);
+    let change = whatTheDiscoveriesAndItemsChanged(before ?? { earned: now.earned, added: new Map() }, now);
+    if (before === undefined && change.by !== d) change = { by: d, gained: [], lost: [] };
+    if (change.by === 0 && d !== 0) change = { by: d, gained: [], lost: [] };
+    if (change.by === 0) return;
     const prov = asItsGuardReadsIt(ch.location) != null ? G.world.provinces[ch.location] : null;
     // A rise is a kind for one realm alone: emit takes it only told to his realm (B-19), so it is filed apart.
-    if (d > 0) {
+    if (change.by > 0) {
       const toHisRealmAlone: EventButItsWordsForOneRealmAlone =
         ch.player == null
           ? {
@@ -605,9 +627,11 @@ export function syncAllMaxHp(turnContext: TurnContext) {
           kind: "a hero's maximum hit points rise as the phase ends",
           realm: ch.player,
           heroName: ch.name,
-          by: d,
+          by: change.by,
           maxHp: ch.maxHp,
           hp: ch.hp,
+          gained: theCausesIfAny(change.gained),
+          lost: theCausesIfAny(change.lost),
         },
         ...toHisRealmAlone,
       });
@@ -631,8 +655,54 @@ export function syncAllMaxHp(turnContext: TurnContext) {
           };
     emit(turnContext, {
       type: 'system',
-      fact: { kind: "a hero's maximum hit points fall as the phase ends", heroName: ch.name, by: -d, maxHp: ch.maxHp },
+      fact: {
+        kind: "a hero's maximum hit points fall as the phase ends",
+        heroName: ch.name,
+        by: -change.by,
+        maxHp: ch.maxHp,
+        gained: theCausesIfAny(change.gained),
+        lost: theCausesIfAny(change.lost),
+      },
       ...tgt,
     });
   });
+}
+
+/** A maximum-HP line's list of causes (R-249), or nothing when it names none: a change with no cause found records
+ *  neither list, as before R-249. */
+function theCausesIfAny(causes: readonly ACauseOfAHerosMaximumHp[]): readonly ACauseOfAHerosMaximumHp[] | undefined {
+  return causes.length > 0 ? causes : undefined;
+}
+
+/** Every living hero's maximum HP in its parts as the turn begins (resolveTurn, once the save is brought up to date and
+ *  every maximum is in step): what the max-HP sync compares with to name a change's cause (R-249). */
+export function everyHerosMaximumHpInItsPartsAsTheTurnBegins(turnContext: TurnContext) {
+  const { G } = turnContext;
+  (asItsGuardReadsIt(G.characters) ?? []).forEach((ch: Character | null | undefined) => {
+    if (ch?.alive) turnContext._maxHpPartsLastTold.set(ch.id, theMaximumHpInItsParts(ch, G.players));
+  });
+}
+
+/** What a skill's rise, just made, brings to a hero's maximum HP beyond what he earned (R-249): the discoveries (or
+ *  items) that add more now than with `skillsBefore` (Barkskin, at his first level of Druid). The line of the rise tells
+ *  them, so the parts last told take them in and the phase's end doesn't tell them again. */
+export function whatASkillsRiseBringsToAHerosMaximumHp(
+  turnContext: TurnContext,
+  ch: Parameters<typeof theMaximumHpInItsParts>[0] & { readonly id?: Character['id'] | string },
+  skillsBefore: Partial<Record<string, number>>,
+): ACauseOfAHerosMaximumHp[] {
+  const { G } = turnContext;
+  const before = theMaximumHpInItsParts({ ...ch, skills: skillsBefore }, G.players);
+  const after = theMaximumHpInItsParts(ch, G.players);
+  const change = whatTheDiscoveriesAndItemsChanged(before, after);
+  const told = typeof ch.id === 'number' ? turnContext._maxHpPartsLastTold.get(ch.id) : undefined;
+  if (told)
+    for (const [key, part] of [...after.added, ...before.added]) {
+      const delta = (after.added.get(key)?.hp ?? 0) - (before.added.get(key)?.hp ?? 0);
+      if (delta === 0) continue;
+      const hp = (told.added.get(key)?.hp ?? 0) + delta;
+      if (hp === 0) told.added.delete(key);
+      else told.added.set(key, { cause: part.cause, hp });
+    }
+  return change.gained;
 }

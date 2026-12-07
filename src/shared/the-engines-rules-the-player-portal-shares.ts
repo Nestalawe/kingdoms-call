@@ -173,6 +173,7 @@ export { unitBaseStrength, unitTypeOf } from '../engine/rules-on-plain-values/un
 export { whatAMarchsOrderNames } from '../engine/rules-on-plain-values/what-a-marchs-order-names.ts';
 export {
   aColumnIsTurnedBackAtANeutralRealmsBorder,
+  aColumnIsTurnedBackWhereANeutralRealmsHostStands,
   aColumnLeadingShipsMayNotStepFromLandToLand,
   canEnterTerrain,
 } from '../engine/rules-on-plain-values/where-a-column-may-step-the-ground-a-neutral-realms-border-and-ships-over-land.ts';
@@ -184,3 +185,9 @@ export {
   isTheRaceTheWildsOrOneOfItsSubRaces,
   theWildsSubRaceOf,
 } from '../engine/rules-on-plain-values/whether-a-race-is-the-wilds-or-one-of-its-sub-races.ts';
+export {
+  whereEachNameStandsInTheWords,
+  type ANameALineRecords,
+  type WhatANameIs,
+  type WhoseANameIs,
+} from '../engine/rules-on-plain-values/a-name-a-line-records-and-where-it-stands-in-its-words.ts';

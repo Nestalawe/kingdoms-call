@@ -78,6 +78,8 @@ export function theWordsOfTheMoveOrdersLine(fact: TheFactOfTheMoveOrdersLine): s
       return `${fact.heroName} intended to march to ${fact.wantedProvinceName}, but after being displaced it no longer lies adjacent — the column turns toward it by way of ${fact.viaProvinceName}.`;
     case "a column is turned back at a neutral realm's border":
       return `${fact.heroName}'s column is turned back at the border of ${fact.provinceName} — ${fact.realmName} and ${fact.otherRealmName ?? 'that realm'} are at peace. Neither may march an army across the other's frontier without a treaty of alliance or a declaration of war.`;
+    case "a column is turned back where a neutral realm's host stands":
+      return `${fact.heroName}'s column is turned back at the edge of ${fact.provinceName} — the host of ${fact.otherRealmName ?? 'a realm at peace with yours'} stands there, and ${fact.realmName} is at peace with it. An army may not march into a province where a neutral realm's companies stand, unless it is your own land or an ally's.`;
     case 'a column finds the waters sealed by an enemy blockade':
       return `${fact.heroName} finds the waters of ${fact.provinceName} sealed by an enemy blockade — the crossing is barred this turn.`;
     case 'a column is turned back at a flooded province':

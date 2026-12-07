@@ -6,6 +6,7 @@ import {
 import {
   aHandOverOnOpenWaterIsRefusedOnTheAccountOf,
   aColumnIsTurnedBackAtANeutralRealmsBorder,
+  aColumnIsTurnedBackWhereANeutralRealmsHostStands,
   aColumnLeadingShipsMayNotStepFromLandToLand,
   aMercenaryBandIsNotHiredIntoAFullColumn,
   aProvinceIsSafePassageForARealmsColumn,
@@ -112,6 +113,8 @@ interface AProvinceOfTheReportsMap {
     | readonly ({
         readonly isWanderer?: unknown;
         readonly isNeutralGuard?: unknown;
+        readonly isOwn?: unknown;
+        readonly ownerName?: string | null | undefined;
         readonly armyBand?: unknown;
       } | null)[]
     | null
@@ -120,6 +123,7 @@ interface AProvinceOfTheReportsMap {
 /** A realm the report knows, and its relation with the reader's. */
 interface ARealmTheReportKnows {
   readonly index?: unknown;
+  readonly name?: string | null | undefined;
   readonly relation?: string | null | undefined;
 }
 /** A province's part of the report's order data, as the forecasts read it. */
@@ -535,6 +539,22 @@ function theRelationAMarchMeetsAtTheBorderOf(
   const withoutWarning = doesAnAlignmentDeclareWarWithoutWarning(report.kingdom?.alignment); // their rows (P1-19ax2)
   return declared === 'enemy' && withoutWarning ? 'enemy' : now;
 }
+// R-250: the realms whose hosts the report shows in a province, as the relation his realm stands in with each: another
+// realm's hero seen there at the end of the last turn leading any company (R-110: his realm's name and rough size are
+// always shown), his realm found by its name among the realms the report knows (one it doesn't know is one his realm
+// has never met: neutral). Forecast limit, left to the turn: a host out of sight, or one that has moved since.
+function theRelationsWithTheHostsTheReportShowsIn(
+  report: TheReportAsTheFormsForecastsReadIt,
+  orders: TheOrdersAsTheFormsForecastsReadThem,
+  p: AProvinceOfTheReportsMap,
+): string[] {
+  return (p.characters ?? []).flatMap((x) => {
+    if (!x || x.isWanderer || x.isOwn || typeof x.armyBand !== 'string' || x.armyBand === 'no armies') return [];
+    const known = (report.diplomacy?.known ?? []).find((k) => !!k?.name && k.name === x.ownerName);
+    const index = known?.index;
+    return [typeof index === 'number' ? theRelationAMarchMeetsAtTheBorderOf(report, orders, index) : 'neutral'];
+  });
+}
 function aMarchTheTurnRefuses(
   report: TheReportAsTheFormsForecastsReadIt,
   orders: TheOrdersAsTheFormsForecastsReadThem,
@@ -551,6 +571,16 @@ function aMarchTheTurnRefuses(
     to.owner == null ? 'neutral' : theRelationAMarchMeetsAtTheBorderOf(report, orders, to.owner),
   );
   if (turnedBack) return true;
+  if (
+    aColumnIsTurnedBackWhereANeutralRealmsHostStands(
+      report.playerIndex,
+      to.owner,
+      column.length,
+      to.owner == null ? 'neutral' : theRelationAMarchMeetsAtTheBorderOf(report, orders, to.owner),
+      theRelationsWithTheHostsTheReportShowsIn(report, orders, to),
+    )
+  )
+    return true;
   const lift = poSeaAnalysis(column, Number(char.skills?.['naval']) || 0).cap;
   if (to.terrain === 'sea') return !canEnterTerrain({ armies: column }, 'sea', lift);
   if (from.terrain === 'sea') return false; // a landing: the turn asks only his sea points
@@ -606,6 +636,7 @@ function theStepTowardAFarProvinceTheTurnTakes(
       p.owner,
       () => (known(p.owner)?.relation ?? '') || 'neutral',
       () => anArmedGuardIsSeen(p),
+      () => theRelationsWithTheHostsTheReportShowsIn(report, orders, p).includes('neutral'),
     );
   return theStepAColumnTakesTowardAFarProvince(route, toId, true, isSafePassage);
 }

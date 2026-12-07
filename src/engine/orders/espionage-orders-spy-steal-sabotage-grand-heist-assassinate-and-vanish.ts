@@ -8,6 +8,7 @@ import { activeItems, settleTheItemsAHeroGained } from '../items/equipment.ts';
 import { theHerosItemsHideHisFace, theSpysItemsMakeHisSpySure } from '../rules/the-registry-of-magic-item-effects.ts';
 import { applyItemMaxHp, transferableItems } from '../personal-combat/helpers.ts';
 import { d100, rng } from '../dice-and-army-names.ts';
+import { aHitAfterTheHalfCap } from '../rules-on-plain-values/no-single-hit-takes-more-than-half-a-fighters-most-hp.ts';
 import { dispFloor } from '../rules-on-plain-values/a-number-shown-to-a-player-rounded-down.ts';
 import { markProvinceCombat } from '../world/the-mark-a-personal-combat-leaves-on-its-province-this-turn.ts';
 import { TM, noteEspionage, perkTier, skillLevel } from '../titles/perks.ts';
@@ -685,7 +686,8 @@ export function resolveStealOrder(
         });
       trySkillGain(turnContext, c, 'thief', SKILLGAIN_STD);
     } else if (kcRng() * 100 >= escapeChance) {
-      const dmg = rng(1, 4);
+      const theBeating = aHitAfterTheHalfCap(rng(1, 4), c.maxHp); // a hit, held to half (R-248)
+      const dmg = theBeating.theHarm;
       c.hp = Math.max(1, c.hp - dmg);
       emit(turnContext, {
         type: 'combat',
@@ -694,6 +696,7 @@ export function resolveStealOrder(
           heroName: c.name,
           provinceName: prov.name,
           damage: dmg,
+          theHitWasHeldBack: theBeating.theCapHeldItBack,
         },
         audience: { actor: c.player, realms: [c.player] },
         hero: THE_HERO_WHOSE_ORDER_IS_RESOLVING,
@@ -1216,7 +1219,8 @@ export function resolveGrandHeistOrder(turnContext: TurnContext, c: Character, p
         provinceName: prov.name,
       });
     else {
-      const dmg = rng(1, 4);
+      const theBeating = aHitAfterTheHalfCap(rng(1, 4), c.maxHp); // a hit, held to half (R-248)
+      const dmg = theBeating.theHarm;
       c.hp = Math.max(1, c.hp - dmg);
       emit(turnContext, {
         type: 'combat',
@@ -1225,6 +1229,7 @@ export function resolveGrandHeistOrder(turnContext: TurnContext, c: Character, p
           heroName: c.name,
           provinceName: prov.name,
           damage: dmg,
+          theHitWasHeldBack: theBeating.theCapHeldItBack,
         },
         audience: { actor: c.player, realms: [c.player] },
         hero: THE_HERO_WHOSE_ORDER_IS_RESOLVING,

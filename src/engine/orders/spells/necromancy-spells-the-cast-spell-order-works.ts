@@ -23,7 +23,7 @@ import {
 import { effStat } from '../../heroes/effective-skills-and-hidden-heroes.ts';
 import { applyPlague, blessWardNegates } from '../../magic/plague-and-bless-ward.ts';
 import { SKILLGAIN_STD, trySkillGain } from '../../heroes/experience-skill-rises-and-earned-hp.ts';
-import { resolveUnitGainInProvince } from '../../battle/hosts-gained-in-a-province.ts';
+import { aHeroMayRaiseNoCompaniesHere, resolveUnitGainInProvince } from '../../battle/hosts-gained-in-a-province.ts';
 import { theGravesAsTheLineCountsThem } from '../the-facts-the-cast-spell-orders-lines-record.ts';
 import { asItsGuardReadsIt } from '../../rules-on-plain-values/a-guarded-value-read-as-it-is-and-a-skill-held-above-nothing.ts';
 import {
@@ -228,6 +228,7 @@ export function workControlUndead({
 /** The work of skeletal-armies (`necromancy_skeletal`): its branch of resolveCastSpellOrder's chain, moved as it was
  *  (plan P1-19z); false where the cast ends here (no skill gain), true where the spell is worked. */
 export function workSkeletalArmies({ turnContext, c, ph, prov }: TheNamesAnActionSpellIsHanded): boolean {
+  if (aHeroMayRaiseNoCompaniesHere(turnContext, c, prov)) return false; // R-250 (b): a neutral realm's host stands here
   // Skeletal Armies: raise destroyed armies from this province's battlefield graves
   const graves = prov.battleGraves ?? [];
   if (graves.length === 0) {
@@ -434,6 +435,7 @@ export function workPlague({
 /** The work of raise-wraiths (`necromancy_wraiths`): its branch of resolveCastSpellOrder's chain, moved as it was
  *  (plan P1-19z); false where the cast ends here (no skill gain), true where the spell is worked. */
 export function workRaiseWraiths({ turnContext, G, c, ph, prov }: TheNamesAnActionSpellIsHanded): boolean {
+  if (aHeroMayRaiseNoCompaniesHere(turnContext, c, prov)) return false; // R-250 (b): a neutral realm's host stands here
   const graves = prov.battleGraves ?? [];
   if (graves.length === 0) {
     emit(turnContext, {
@@ -497,6 +499,7 @@ export function workDeathsDominion({
   prov,
   spellLevelEff,
 }: TheNamesAnActionSpellIsHanded): boolean {
+  if (aHeroMayRaiseNoCompaniesHere(turnContext, c, prov)) return false; // R-250 (b): a neutral realm's host stands here
   const graves = prov.battleGraves ?? [];
   if (graves.length === 0) {
     emit(turnContext, {

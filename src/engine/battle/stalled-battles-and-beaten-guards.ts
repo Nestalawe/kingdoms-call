@@ -1,6 +1,6 @@
 import { markOrcAttackWin } from '../units/drill-and-spoils.ts';
 import { theNameOfAPlayersRealm } from '../turn/log-line-helpers.ts';
-import { applyEvilConquest, areEnemies, setProvinceOwner } from '../realms/relations-and-captures.ts';
+import { applyEvilConquest, areAllied, areEnemies, setProvinceOwner } from '../realms/relations-and-captures.ts';
 import { creditBattle } from '../titles/title-holders-and-battle-merit.ts';
 import { isVeiled } from '../heroes/effective-skills-and-hidden-heroes.ts';
 import {
@@ -98,7 +98,26 @@ export function resolveStalledBattles(
     const _rankForce = (a: Character, b: Character) =>
       (a._leaderlessHost ? 1 : 0) - (b._leaderlessHost ? 1 : 0) ||
       armyTotalStr(turnContext, b, prov) - armyTotalStr(turnContext, a, prov);
-    const theForceThatLeads = [...playerForces].sort(_rankForce)[0];
+    // CASE A's defenders (below): neutral defenders still holding an unowned province, led by their guard or leaderless.
+    const _leaderless =
+      !guard &&
+      prov.owner === null &&
+      prov._leaderlessDefenders &&
+      (asItsGuardReadsIt(prov.neutralDefenders) ?? []).length > 0;
+    const aGuardsBattle = (!!guard || !!_leaderless) && prov.owner === null;
+    // R-250 (c): a guard's battle is fought on only by the realm that began it and its allies, never by the strongest
+    // host present (a neutral realm's host standing there takes no part). A battle begun before the realm was recorded
+    // is pressed, as before, by the strongest host.
+    const theStarter = prov._battleBegunBy;
+    const theForcesThatPressIt =
+      aGuardsBattle && theStarter != null
+        ? playerForces.filter((f) => f.player === theStarter || areAllied(turnContext, f.player, theStarter))
+        : playerForces;
+    if (theForcesThatPressIt.length === 0) {
+      delete prov._battleBegunBy; // nobody left of the side that began it: the battle is over
+      return;
+    }
+    const theForceThatLeads = [...theForcesThatPressIt].sort(_rankForce)[0];
     if (!theForceThatLeads) throw new TypeError("Cannot read properties of undefined (reading 'id')"); // (a force is here)
     const _ctxCharId = theForceThatLeads.id;
     turnContext._logCtx = { charId: _ctxCharId, phase: ph };
@@ -120,14 +139,9 @@ export function resolveStalledBattles(
     // CASE A — neutral defenders still hold an unowned province with an enemy force present. Two
     // forms: a live guard commander (fights with skills, may duel), or a LEADERLESS garrison
     // (guard slain in an earlier pre-battle duel — flagged _leaderlessDefenders) which fights on
-    // without commander skills.
-    const _leaderless =
-      !guard &&
-      prov.owner === null &&
-      prov._leaderlessDefenders &&
-      (asItsGuardReadsIt(prov.neutralDefenders) ?? []).length > 0;
-    if ((guard || _leaderless) && prov.owner === null) {
-      const attacker = [...playerForces].sort(_rankForce)[0];
+    // without commander skills. Pressed by the side that began it (R-250 (c): theForcesThatPressIt).
+    if (aGuardsBattle) {
+      const attacker = [...theForcesThatPressIt].sort(_rankForce)[0];
       if (!attacker) throw new TypeError("Cannot read properties of undefined (reading 'player')"); // (a force is here)
       emit(turnContext, {
         type: 'combat',
@@ -357,6 +371,7 @@ export function resolveStalledBattles(
         }
       }
       clearNavalHold(prov); // within-phase marker only — see navalHeldIn
+      if (!prov._battleUnresolved) delete prov._battleBegunBy; // the battle is over (R-250 (c))
       return;
     }
 

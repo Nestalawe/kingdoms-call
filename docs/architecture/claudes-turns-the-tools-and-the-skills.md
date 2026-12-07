@@ -109,7 +109,7 @@ played: what the booted form sent).
   A target the player types in (a rite's words, an army to pick up) is taken as typed, as the form takes it.
 - **Its time here:** about 3 s in all for `scripted-05`, turn 5: the replay under 1 s, the form and the turn under 2 s.
   An orders file of three heroes, one of them sent to a province that isn't on his list, played with the one refusal:
-  `Move "prov:99999" is not a choice the form offers Zorath the Black in Late Summer`.
+  `Move "prov:99999" is not a choice the form offers Lisbet the Grey in Late Summer`.
 - **Its code:** the check is `an-orders-file-checked-as-the-player-portals-form-would.ts`; the form's verdicts are the
   booted form's `judge`, and what it sends its `sends`; the turn is played by the replay's
   `aReplayedGame(...).playTheTurn(sent)`. Its tests are page tests on a staged report: one planted fault of each kind
@@ -156,7 +156,7 @@ longer fits the game, and a new hash would hide it.
   realm 0: turn 1 the matrix's scripted orders, turns 2 to 7 played by Claude with [the skill that plays a
   realm](#the-skill-that-plays-a-realm), each with its reason. A case in `tests/unit/engine-purity.test.ts` replays it to its hash, and checks that with turn
   3's orders taken out the replay ends on another hash, so the replay is sending the recorded orders, not the
-  scripted ones; that a hero renamed in it is reported as a misfit; and that it is written out again byte for byte. It was made on a Mac; CI replays it on Linux, so the replay is the same on two machines.
+  scripted ones; that a hero renamed in it is reported as a misfit; and that it is written out again byte for byte. It was made on Windows; CI replays it on Linux, so the replay is the same on two machines.
 - **The hash moves with play.** An engine change that changes any seeded game changes the replay's end too, as it
   changes the matrix's baselines: `npm run balance:update` rewrites it with them (after the baselines, it runs
   `npm run claude-turn:update`, `--replay` on the committed recording with `--update`), and the PR commits it. The

@@ -44,6 +44,8 @@ export interface TheReportAsTheMapsPopupsReadIt extends TheReportAsThePagesLists
     | {
         readonly known?: readonly ARealmTheDiplomacyShows[] | null | undefined;
         readonly alliancesAllowed?: unknown;
+        /** R-255: the game was begun with three realms or fewer and may only declare war. */
+        readonly warOnly?: unknown;
         readonly safeStartUntil?: unknown;
       }
     | null
@@ -906,6 +908,10 @@ export function deadHeroRealmTagP(
 // 9: the report card keeps the INFORMATION (relations, pending declarations); the Declare War /
 // Propose Peace / Propose Alliance BUTTONS now live at the top of the Orders column
 // (#orders-diplomacy), beside the dispatch composer and the Concede control.
+/** Whether the realm's game may only declare war (R-255: begun with three realms or fewer), as its report says. */
+export function theGameMayOnlyDeclareWar(report: TheReportAsTheMapsPopupsReadIt | null | undefined): boolean {
+  return report?.diplomacy?.warOnly === true;
+}
 export function renderDiplomacy(report: TheReportAsTheMapsPopupsReadIt | null | undefined) {
   _renderDiplomacyInto(document.getElementById('report-diplomacy'), report, false);
   _renderDiplomacyInto(document.getElementById('orders-diplomacy'), report, true);
@@ -916,13 +922,29 @@ export function _renderDiplomacyInto(
   withControls: boolean,
 ) {
   if (!el) return;
-  const known = report?.diplomacy?.known ?? [];
   const alliancesAllowed = report?.diplomacy?.alliancesAllowed !== false;
+  // R-255: a game begun with three realms or fewer may only declare war. A Treat pending from an older draft is dropped,
+  // and the order form lists only the realms war may still be declared on (met, still in the game, not at war already).
+  const warOnly = theGameMayOnlyDeclareWar(report);
+  if (warOnly)
+    for (const [k, v] of Object.entries(theDiplomaticChoices()))
+      if (v === THE_TREAT_DECLARATION) Reflect.deleteProperty(theDiplomaticChoices(), k);
+  const known = (report?.diplomacy?.known ?? []).filter(
+    (k) =>
+      !(warOnly && withControls) ||
+      (!k.conceded && !k.eliminated && k.relation !== THE_STATES_TWO_REALMS_STAND_IN.atWar),
+  );
   // 2026-09-29 (Toby): SAFE START — no Treat or declaration of war until the orders for Turn N
   // (safeStartUntil, 6). The engine discards any sent earlier; here the controls are withdrawn.
   const _ssUntil = Number(report?.diplomacy?.safeStartUntil) || 0;
   const _ssLive = Number(report ? (report._liveTurn ?? 0) || report.turn : report) || 1;
   const safeLocked = _ssUntil > 0 && _ssLive < _ssUntil;
+  if (!known.length && warOnly && withControls && (report?.diplomacy?.known ?? []).length) {
+    el.innerHTML = String(
+      kcHtml`<em style="color:#3a3224;font-size:.85rem">Every realm you have met is at war with you already, or out of the game: there is no realm left to declare war on.</em>`,
+    );
+    return;
+  }
   if (!known.length) {
     el.innerHTML = String(
       kcHtml`<em style="color:#3a3224;font-size:.85rem">You have not yet encountered another realm. Once you see a rival's province or one of their characters, you may treat with them here.</em>`,
@@ -969,6 +991,8 @@ export function _renderDiplomacyInto(
           : '';
       } else if (pending) {
         controls = kcHtml`<div style="font-size:.8rem;color:#7a1c1c">Pending this turn: <strong>${pendingLabel(k)} — ${k.name}</strong> &nbsp;<button onclick="setDiploChoice(${kcArg(k.index)},null)" style="font-size:.66rem;padding:2px 8px;border:1px solid #999;background:#eee;border-radius:2px;cursor:pointer">cancel</button></div>`;
+      } else if (warOnly) {
+        controls = btn(k.index, THE_STATES_TWO_REALMS_STAND_IN.atWar, 'Declare War', '#8a1c1c');
       } else if (k.relation === THE_STATES_TWO_REALMS_STAND_IN.neutral) {
         controls = kcHtml`${alliancesAllowed ? kcHtml`${btn(k.index, THE_TREAT_DECLARATION, 'Propose Alliance', '#2d6a2d')} ` : ''}${btn(k.index, THE_STATES_TWO_REALMS_STAND_IN.atWar, 'Declare War', '#8a1c1c')}`;
       } else if (k.relation === THE_STATES_TWO_REALMS_STAND_IN.atWar) {
@@ -1000,9 +1024,11 @@ export function _renderDiplomacyInto(
     }${
       withControls && !safeLocked
         ? kcHtml`<div style="font-size:.72rem;color:#3a3224;margin-top:6px">${
-            alliancesAllowed
-              ? kcHtml`An <strong>alliance</strong> or <strong>peace</strong> is sealed only if <em>both</em> realms propose it in the same turn; a <strong>declaration of war</strong> takes effect on its own.`
-              : kcHtml`In a realm of so few kings <strong>no alliances</strong> may be forged — you may make <strong>peace</strong> (both must propose it) or <strong>declare war</strong> (on its own).`
+            warOnly
+              ? kcHtml`In a game begun with <strong>three realms or fewer</strong>, <strong>war</strong> is the only declaration: it takes effect on its own, and two realms at war stay at war. There is no peace and no alliance.`
+              : alliancesAllowed
+                ? kcHtml`An <strong>alliance</strong> or <strong>peace</strong> is sealed only if <em>both</em> realms propose it in the same turn; a <strong>declaration of war</strong> takes effect on its own.`
+                : kcHtml`In a realm of so few kings <strong>no alliances</strong> may be forged — you may make <strong>peace</strong> (both must propose it) or <strong>declare war</strong> (on its own).`
           } ${whenTheDiplomacyCardsChangesApply()} Submit your orders to lodge these declarations.</div>`
         : ''
     }`,

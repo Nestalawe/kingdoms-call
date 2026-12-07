@@ -42,9 +42,6 @@ import { SPELL_HINTS } from '../../src/ui/player/the-hints-the-order-form-shows-
 import { ROOT } from '../../tools/building-the-site/build.ts';
 
 const SPIRITWRACKS_BLURB = 'KD-086';
-const MIRROR_AND_INVISIBILITY = 'KD-087';
-/** A Mirror Image's chance to be seen through, as no text gives it yet: a guardian's, and its bounds. */
-const A_GUARDIANS_DISBELIEF = `a guardian's chance to see through it, and its bounds, are in neither text (${MIRROR_AND_INVISIBILITY})`;
 /** Where a text states a spell's numbers: its blurb's, its rulebook row's or its order-form hint's part for a use. */
 type AText = 'blurb' | 'rulebook' | 'hint';
 /** The numbers of a use a text doesn't state yet, by the row's slug and the number's name, each with where and why. */
@@ -74,19 +71,6 @@ const KNOWN_COMBAT_GAPS: TheGaps = {
       hint: 'its Combat part says such a guardian "may shrug it off", with no chance',
     },
   },
-  'mirror-image': {
-    theShareOfHisHealthTheImageCarries: {
-      blurb: `its Combat part leaves out the image's health (${MIRROR_AND_INVISIBILITY})`,
-    },
-    theRoundsItLasts: { blurb: `its Combat part leaves out the rounds it lasts (${MIRROR_AND_INVISIBILITY})` },
-    theChanceAGuardianSeesThroughIt: { blurb: A_GUARDIANS_DISBELIEF, rulebook: A_GUARDIANS_DISBELIEF },
-    theChanceMoreForEachLevelOfAGuardiansMelee: { blurb: A_GUARDIANS_DISBELIEF, rulebook: A_GUARDIANS_DISBELIEF },
-    theLeastChanceItIsSeenThrough: { blurb: A_GUARDIANS_DISBELIEF, rulebook: A_GUARDIANS_DISBELIEF },
-    theMostChanceItIsSeenThrough: { blurb: A_GUARDIANS_DISBELIEF, rulebook: A_GUARDIANS_DISBELIEF },
-  },
-  invisibility: {
-    theStealAdded: { blurb: `its Combat part leaves out the steal (${MIRROR_AND_INVISIBILITY})` },
-  },
 };
 /** The rows whose spell has no hint below the order form, each with why. */
 const ROWS_WITH_NO_HINT: Partial<Record<SpellSlug, string>> = {
@@ -94,7 +78,6 @@ const ROWS_WITH_NO_HINT: Partial<Record<SpellSlug, string>> = {
 };
 /** The rows with no number in their combat, each with why. */
 const ROWS_WITH_NO_COMBAT_NUMBER: Partial<Record<SpellSlug, string>> = {
-  'control-undead': 'a stun of a round a level, the level counted to 5 (the rule every spell shares)',
   charm: "the caster's next flight at double the chance (the doubling is the flight's)",
 };
 /** The rows with no number in their battle magic, each with why. */
@@ -396,6 +379,7 @@ const FIREBALL = combatOf('fireball');
 const HOLY_SYMBOL = combatOf('holy-symbol');
 const SPIRITWRACK = combatOf('spiritwrack');
 const BLAST = combatOf('psychic-blast');
+const CONTROL_UNDEAD = combatOf('control-undead');
 const STORM = combatOf('telekinetic-storm');
 const INVISIBILITY = combatOf('invisibility');
 /** A share and a share more a level, at levels 1 and 5 (the level counted to 5), as a hint writes them: `12% at 1`. */
@@ -424,6 +408,10 @@ test.for([
   [
     'Psychic Blast',
     `for ${String(BLAST('theRoundsItStuns'))} round + 1 per two Psychic levels (${String(BLAST('theRoundsItStuns') + Math.floor(5 / BLAST('theLevelsForEachRoundMore')))} at Psychic 5;`,
+  ],
+  [
+    'Control Undead',
+    `frozen for ${String(CONTROL_UNDEAD('theRoundsItStuns'))} round + 1 per two Necromancy levels, counted to 5 (${String(CONTROL_UNDEAD('theRoundsItStuns') + Math.floor(5 / CONTROL_UNDEAD('theLevelsForEachRoundMore')))} at Necromancy 5;`,
   ],
   ['Telekinetic Storm', `(${atOneAndFive(STORM('theShareOfMaximumHpItDeals'), STORM('theShareMoreALevel'))})`],
   [

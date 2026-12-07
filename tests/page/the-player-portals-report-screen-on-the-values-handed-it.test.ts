@@ -673,7 +673,7 @@ describe('the read-only view: the other cards', () => {
   test('the provinces, by name (none first), with their lairs, the units they raise, their garrisons and defenders', () => {
     theViewOf(THE_OTHER_CARDS);
     expect(textOf('report-provinces')).toBe(
-      'Plains Tax: 1g/turn · Uninhabited · Explored: 40% No lairs discovered yet Recruitable: none , Ashfold Hills Tax: 2g/turn · Uninhabited · Explored: 0% No lairs discovered yet Recruitable: none , Brackenmoor Forest Tax: 3g/turn · Human · Explored: 0% Known lairs: Old Den Cleared: Bone Pit Recruitable: 🛡️ Spearmen Garrisoned (unled):🛡️ Spearmen, Green, Base str 4 Defenders:🛡️ Archers, Veteran, Base str 12',
+      'Plains Tax: 1g/turn · Uninhabited · Explored: 40% No lairs discovered yet Recruitable: none Ashfold Hills Tax: 2g/turn · Uninhabited · Explored: 0% No lairs discovered yet Recruitable: none Brackenmoor Forest Tax: 3g/turn · Human · Explored: 0% Known lairs: Old Den Cleared: Bone Pit Recruitable: 🛡️ Spearmen Garrisoned (unled):🛡️ Spearmen, Green, Base str 4 Defenders:🛡️ Archers, Veteran, Base str 12',
     );
     expect(theElement('report-provinces').innerHTML).toContain('color:var(--ink)');
   });
@@ -718,7 +718,7 @@ describe('the read-only view: the other cards', () => {
   test('the discoveries by kind (a kind of none filed under its words), and a gap among them stops the card', () => {
     theViewOf(THE_OTHER_CARDS);
     expect(textOf('report-discoveries')).toBe(
-      'Military Drill (Turn 2) Better drill. Forge (Turn 4) Hot iron. , Lore Runes (Turn 3) Old runes. , undefined Stray (Turn 1) Unfiled.',
+      'Military Drill (Turn 2) Better drill. Forge (Turn 4) Hot iron. Lore Runes (Turn 3) Old runes. undefined Stray (Turn 1) Unfiled.',
     );
     expect(theElement('report-discoveries').innerHTML.match(/#555/g)?.length).toBe(4);
     expect(() => {

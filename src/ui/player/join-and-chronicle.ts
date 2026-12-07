@@ -27,6 +27,12 @@ import { fetchGameSlots } from './dispatches.ts';
 import { SKILL_COLUMNS } from './move-analysis.ts';
 import { loadAllGames, theSignedInAccountsId, theStateParsed } from './game-lists.ts';
 import { isAList, theField, thisOrElse } from '../shared/a-value-of-any-kind-read-as-javascript-reads-it.ts';
+import {
+  whereEachNameStandsInTheWords,
+  type ANameALineRecords,
+  type WhatANameIs,
+  type WhoseANameIs,
+} from '../../shared/the-engines-rules-the-player-portal-shares.ts';
 
 /** The game the join form is for, as the open game's card hands it (the page's `joiningGame`). */
 type TheGameBeingJoined = NonNullable<typeof joiningGame>;
@@ -408,6 +414,48 @@ interface ALineOfTheLogAsTheChronicleReadsIt {
   /** A force drawn up for battle's kind, which a realm's report carries on a force's row alone: the chronicle draws a
    *  force's rows by it, and a line without it as its words, whatever they open with. */
   readonly kind?: unknown;
+  /** The names its words write, what each is and whose (R-251): the chronicle tints a line that has them from them
+   *  alone, and one without them (an older turn's, a line with no fact) by the names it knows. */
+  readonly names?: unknown;
+}
+/** What a name a line records may be. */
+const WHAT_A_NAME_MAY_BE: ReadonlySet<unknown> = new Set<WhatANameIs>([
+  'hero',
+  'unit',
+  'guardian',
+  'lair',
+  'realm',
+  'province',
+  'item',
+]);
+/** Whether a value read from a report is what a name a line records may be. */
+function isWhatANameMayBe(v: unknown): v is WhatANameIs {
+  return WHAT_A_NAME_MAY_BE.has(v);
+}
+/** Whether a value read from a report says whose a name is. */
+function isWhoseANameMayBe(v: unknown): v is WhoseANameIs {
+  return (typeof v === 'number' && Number.isInteger(v)) || v === 'no realm' || v === 'a chieftain';
+}
+/** The names a line of the report records (R-251), each read field by field (one of another shape is passed over);
+ *  none when the line records none (an older turn's line, or one with no fact). */
+export function theNamesTheLineRecords(line: ALineOfTheLogAsTheChronicleReadsIt): ANameALineRecords[] | undefined {
+  if (!isAList(line.names)) return undefined;
+  const names: ANameALineRecords[] = [];
+  for (const n of line.names) {
+    if (typeof n !== 'object' || n === null) continue;
+    const name: unknown = Reflect.get(n, 'name');
+    const is: unknown = Reflect.get(n, 'is');
+    const whose: unknown = Reflect.get(n, 'whose');
+    const where: unknown = Reflect.get(n, 'in');
+    if (typeof name !== 'string' || !name || !isWhatANameMayBe(is)) continue;
+    names.push({
+      name,
+      is,
+      ...(isWhoseANameMayBe(whose) ? { whose } : {}),
+      ...(typeof where === 'string' ? { in: where } : {}),
+    });
+  }
+  return names;
 }
 /** A hero of the realm, as the chronicle gives him his own section. */
 interface AHeroTheChronicleNames {
@@ -467,7 +515,13 @@ interface TheReportAsTheChronicleTintsIt {
 }
 /** A piece of a line with some runs marked up: words, or a mark (its markup and what it holds). */
 type ARun =
-  string | { readonly wrap: (kids: readonly (string | KcSafeHtml)[]) => KcSafeHtml; readonly kids: readonly ARun[] };
+  | string
+  | {
+      readonly wrap: (kids: readonly (string | KcSafeHtml)[]) => KcSafeHtml;
+      readonly kids: readonly ARun[];
+      /** A name's tint: never tinted again inside (R-251). */
+      readonly named?: true;
+    };
 /** What the chronicle writes: HTML, words, or a list of them (`kcHtml` writes a list's pieces in order). */
 type APieceOfTheChronicle = KcSafeHtml | string | readonly APieceOfTheChronicle[];
 /** A battle's side as its marker line holds it (`⚑FORCE⚑{json}`), read field by field as JavaScript reads it. */
@@ -567,15 +621,18 @@ export function buildChronicle(
     (Boolean(e.gameEnd) ||
       (_goActive && e.charId == null && (_GE_HEAD_RE.test(e.text ?? '') || _GE_STAND_RE.test(e.text ?? ''))));
   // A line of report text with some runs marked up (P0-19): the text stays text. _markRuns splits every piece of
-  // text, and the inside of every earlier mark, at each match of `re`, as the old replace on the HTML string did;
-  // wrap(inner) is a match's markup. _showRuns turns the pieces into a list for kcHtml.
+  // text, and the inside of every earlier mark but a name's (R-251: a name inside a name already tinted is never tinted
+  // again), at each match of `re`, as the old replace on the HTML string did; wrap(inner) is a match's markup, a name's.
+  // _markNames marks the names a line records where they stand (R-251), each by its own markup, none for a name left
+  // as it is (it still holds its place, so no shorter name is tinted inside it). _showRuns turns the pieces into a list
+  // for kcHtml.
   const _markRuns = (
     nodes: readonly ARun[],
     re: RegExp,
     wrap: (inner: readonly (string | KcSafeHtml)[]) => KcSafeHtml,
   ): ARun[] =>
     nodes.flatMap((n): ARun[] => {
-      if (typeof n !== 'string') return [{ wrap: n.wrap, kids: _markRuns(n.kids, re, wrap) }];
+      if (typeof n !== 'string') return n.named ? [n] : [{ wrap: n.wrap, kids: _markRuns(n.kids, re, wrap) }];
       const out: ARun[] = [];
       let last = 0,
         m: RegExpExecArray | null;
@@ -585,8 +642,26 @@ export function buildChronicle(
           re.lastIndex++;
           continue;
         }
-        out.push(n.slice(last, m.index), { wrap, kids: [m[0]] });
+        out.push(n.slice(last, m.index), { wrap, kids: [m[0]], named: true });
         last = m.index + m[0].length;
+      }
+      out.push(n.slice(last));
+      return out.filter((x) => x !== '');
+    });
+  const _markNames = (
+    nodes: readonly ARun[],
+    names: readonly ANameALineRecords[],
+    wrapOf: (name: ANameALineRecords) => ((inner: readonly (string | KcSafeHtml)[]) => KcSafeHtml) | null,
+  ): ARun[] =>
+    nodes.flatMap((n): ARun[] => {
+      if (typeof n !== 'string') return n.named ? [n] : [{ wrap: n.wrap, kids: _markNames(n.kids, names, wrapOf) }];
+      const out: ARun[] = [];
+      let last = 0;
+      for (const at of whereEachNameStandsInTheWords(n, names)) {
+        const wrap = wrapOf(at.name);
+        if (!wrap) continue;
+        out.push(n.slice(last, at.from), { wrap, kids: [n.slice(at.from, at.to)], named: true });
+        last = at.to;
       }
       out.push(n.slice(last));
       return out.filter((x) => x !== '');
@@ -604,8 +679,19 @@ export function buildChronicle(
     const _realms = (currentReport?.allKingdoms ?? [])
       .filter((k): k is ARealmNamed => Boolean(k?.name))
       .sort((a, b) => b.name.length - a.name.length);
-    const _tint = (txt: string | null | undefined) => {
-      let h: readonly ARun[] = [txt ?? ''];
+    const _tint = (e: ALineOfTheLogAsTheChronicleReadsIt) => {
+      const txt = (e.text ?? '').trim();
+      const names = theNamesTheLineRecords(e);
+      if (names) {
+        return _showRuns(
+          _markNames([txt], names, (n) => {
+            const k = n.is === 'realm' && typeof n.whose === 'number' ? currentReport?.allKingdoms?.[n.whose] : null;
+            const col = k?.color;
+            return col ? (x) => kcHtml`<strong style="color:${reportColour(col)}">${x}</strong>` : null;
+          }),
+        );
+      }
+      let h: readonly ARun[] = [txt];
       _realms.forEach((k) => {
         if (!k.color) return;
         h = _markRuns(
@@ -618,11 +704,11 @@ export function buildChronicle(
     };
     const heads = _gameEndLines.filter((e) => !_GE_STAND_RE.test(e.text ?? ''));
     const rows = _gameEndLines.filter((e) => _GE_STAND_RE.test(e.text ?? ''));
-    return kcHtml`${heads.map((e) => kcHtml`<div style="font-size:.8rem;color:#231e16;margin-top:6px;line-height:1.5">${_tint((e.text ?? '').trim())}</div>`)}${
+    return kcHtml`${heads.map((e) => kcHtml`<div style="font-size:.8rem;color:#231e16;margin-top:6px;line-height:1.5">${_tint(e)}</div>`)}${
       rows.length
         ? kcHtml`<div style="margin-top:8px;border-top:1px solid #d9c48f;padding-top:6px"><div style="font-family:'Cinzel',serif;font-size:.8rem;color:#5a4410;margin-bottom:3px">Final Legacy standings</div>${rows.map(
             (e, i) =>
-              kcHtml`<div style="font-size:.8rem;color:#231e16;line-height:1.55;${i === 0 ? 'font-weight:600;' : ''}">${_tint((e.text ?? '').trim())}</div>`,
+              kcHtml`<div style="font-size:.8rem;color:#231e16;line-height:1.55;${i === 0 ? 'font-weight:600;' : ''}">${_tint(e)}</div>`,
           )}</div>`
         : ''
     }`;
@@ -846,6 +932,47 @@ export function buildChronicle(
       });
       return nodes;
     }
+    // A name a line records, in its colour as this realm sees it (R-251): a hero, a company and a realm in the colour of
+    // the realm whose it is (none, dark grey; a chieftain's, his brown); a guardian and a lair in the guardian's grade's
+    // colour, when this realm knows the lair and its grade; a province and an item as they are.
+    const _knownFeatures = (_chronRep.knownFeatures ?? []).filter(
+      (f): f is NonNullable<typeof f> => f !== null && f !== undefined,
+    );
+    function theColourOfAName(n: ANameALineRecords): string | null {
+      switch (n.is) {
+        case 'hero':
+        case 'unit':
+        case 'realm': {
+          if (n.whose === 'no realm') return NEUTRAL_COLOR;
+          if (n.whose === 'a chieftain') return CHIEFTAIN_MARKER_COLOR;
+          if (n.whose === undefined) return null;
+          const col = _chronRep.allKingdoms?.[n.whose]?.color;
+          return typeof col === 'string' && col ? reportColour(col) : null;
+        }
+        case 'guardian':
+        case 'lair': {
+          const lair = _knownFeatures.find(
+            (f) =>
+              (n.is === 'guardian' ? f.monster === n.name : f.name === n.name) &&
+              (n.in === undefined || Reflect.get(f, 'province') === n.in),
+          );
+          return lair ? (_GUARD_POWER_COLORS[String(lair.monsterPower)] ?? '') || null : null;
+        }
+        case 'province':
+        case 'item':
+          return null;
+      }
+    }
+    // A line's names tinted: from the names it records where it has them (R-251), else by the names this realm knows.
+    function tintTheLine(nodes: readonly ARun[], e: ALine, bold?: boolean): readonly ARun[] {
+      const names = theNamesTheLineRecords(e);
+      if (!names) return colorizeNames(nodes, bold);
+      const wt = bold ? ';font-weight:700' : '';
+      return _markNames(nodes, names, (n) => {
+        const col = theColourOfAName(n);
+        return col ? (m) => kcHtml`<span style="color:${col}${wt}">${m}</span>` : null;
+      });
+    }
     function renderForceBlock(f: AForceTheMarkerHolds, compact: boolean) {
       const col = f.guard
         ? CHIEFTAIN_MARKER_COLOR
@@ -910,7 +1037,7 @@ export function buildChronicle(
         .filter((x) => x !== '');
       // tint EVERY character's name in EVERY section — in the controlling player's colour
       // (neutrals dark grey) — not only battle/stat lines.
-      const text = _showRuns(colorizeNames(bold));
+      const text = _showRuns(tintTheLine(bold, e));
       const tail = opt.tail ? kcHtml`<span style="flex:1"></span>${opt.tail}` : '';
       const flex = opt.tail ? 'display:flex;align-items:flex-start;gap:6px;' : '';
       const inner = opt.tail ? kcHtml`<span style="min-width:0">${text}</span>${tail}` : text;
@@ -1103,18 +1230,20 @@ export function buildChronicle(
       if (titleIntel.length) {
         html.push(_subHead('👑 Imperial Titles'));
         // ONE block per title: the tag once, then every piece of that title's report together.
-        const byTitle = new Map<string, string[]>();
+        const byTitle = new Map<string, { readonly t: string; readonly e: ALine }[]>();
         titleIntel.forEach((e) => {
           const m = TITLE_INTEL_RE.exec(e.text ?? '');
           const k = m ? String(m[1]) : 'Titles';
           const here = byTitle.get(k) ?? [];
           byTitle.set(k, here);
-          here.push((e.text ?? '').replace(TITLE_INTEL_RE, ''));
+          here.push({ t: (e.text ?? '').replace(TITLE_INTEL_RE, ''), e });
         });
         byTitle.forEach((parts, k) => {
           const tag = kcHtml`<span style="color:#9a6a1a;font-family:Cinzel,serif;font-weight:700;font-size:.72rem">[${k}]</span>`;
           // every character and realm name bold + tinted in its realm's colour
-          const body = parts.map((t) => kcHtml`<div class="ti-line">${_showRuns(colorizeNames([t], true))}</div>`);
+          const body = parts.map(
+            ({ t, e }) => kcHtml`<div class="ti-line">${_showRuns(tintTheLine([t], e, true))}</div>`,
+          );
           html.push(kcHtml`<div class="log-entry system">${tag}${body}</div>`);
         });
       }

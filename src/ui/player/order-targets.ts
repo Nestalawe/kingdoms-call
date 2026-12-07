@@ -123,6 +123,19 @@ type AHeroForHireAsTheTargetFieldsReadHim = NonNullable<
     readonly race?: string | null | undefined;
     readonly locationName?: string | undefined;
   };
+/** A unit's move in the realm, as the report hands it to the Recruit Armies list (R-245): led by no hero, and how it
+ *  moves. None in a report from before R-245, whose list shows the price alone. */
+interface AUnitsMoveAsTheRecruitListShowsIt {
+  readonly moveRate?: number | null | undefined;
+  readonly moveKind?: string | null | undefined;
+}
+/** A unit's move as the Recruit Armies list writes it (R-245): after its price, inside the brackets (", move 3"), and
+ *  how it moves after them (" (air)", " (sea)"; nothing on land). Nothing at all for a report from before R-245. */
+function theMoveTheRecruitListWrites(u: AUnitsMoveAsTheRecruitListShowsIt): { inside: string; after: string } {
+  if (typeof u.moveRate !== 'number') return { inside: '', after: '' };
+  const after = u.moveKind === 'air' ? ' (air)' : u.moveKind === 'sea' ? ' (sea)' : '';
+  return { inside: `, move ${String(u.moveRate)}`, after };
+}
 /** A province's part of the report's order data, as the target fields read it. */
 interface AProvincesOrderDataAsTheTargetFieldsReadIt extends AProvincesOrderDataAsTheLedgerReadsIt {
   readonly name?: string | undefined;
@@ -131,11 +144,11 @@ interface AProvincesOrderDataAsTheTargetFieldsReadIt extends AProvincesOrderData
   readonly owner?: number | null | undefined;
   readonly canRecruit?: unknown;
   readonly armyTypes?:
-    | readonly {
+    | readonly ({
         readonly type: string;
         readonly cost?: number | null | undefined;
         readonly maxPerTurn: number;
-      }[]
+      } & AUnitsMoveAsTheRecruitListShowsIt)[]
     | null
     | undefined;
   readonly features?: readonly ALairTheTargetFieldsList[] | null | undefined;
@@ -171,7 +184,9 @@ export interface TheReportAsTheTargetFieldsReadIt extends TheReportAsTheMapDraws
     | null
     | undefined;
   readonly mercIntel?:
-    | readonly (NonNullable<TheReportAsTheMapDrawsIt['mercIntel']>[number] & { readonly locationId?: unknown })[]
+    | readonly (NonNullable<TheReportAsTheMapDrawsIt['mercIntel']>[number] & {
+        readonly locationId?: unknown;
+      } & AUnitsMoveAsTheRecruitListShowsIt)[]
     | null
     | undefined;
   readonly provinceOrderData?:
@@ -1601,9 +1616,10 @@ export function buildTargetField(c: AHeroAsTheTargetFieldsReadHim, ph: number, s
       const savedSelsM = theWordsToSplit(itOrElse(target, '')).split(',').filter(Boolean);
       const mercRows = mercsAvail.map((m) => {
         const val = `merc:${String(m.id)}`;
+        const mv = theMoveTheRecruitListWrites(m);
         return kcHtml`<label style="display:flex;align-items:center;gap:6px;padding:2px 4px;font-size:.8rem;cursor:pointer;background:#fbeeee;border-radius:2px">
           <input type="checkbox" value="${val}" ${savedSelsM.includes(val) ? 'checked' : ''} onchange="updateRecruitTarget(${kcArg(String(c.id))},${kcArg(ph)})" style="width:auto;margin:0">
-          \u2694 ${(m.unitName ?? '') || m.type} (${m.quality} ${m.type}, ${m.cost ?? '?'}g) <span style="color:#701010;font-size:.72rem">[mercenary]</span>
+          \u2694 ${(m.unitName ?? '') || m.type} (${m.quality} ${m.type}, ${m.cost ?? '?'}g${mv.inside})${mv.after} <span style="color:#701010;font-size:.72rem">[mercenary]</span>
         </label>`;
       });
       // ── Recruit destination ── self (default), a friendly character standing in this province
@@ -1680,6 +1696,7 @@ export function buildTargetField(c: AHeroAsTheTargetFieldsReadHim, ph: number, s
           const remaining = at.maxPerTurn - done;
           if (remaining <= 0) return [];
           const costEach = (at.cost ?? 0) || 2;
+          const mv = theMoveTheRecruitListWrites(at);
           // 2026-09-07 batch 3: every checkbox is ONE unit, so every token is `type|1`. The old
           // `type|<slot>` values were read by the GM engine (and by projectedLedArmies) as a
           // QUANTITY —
@@ -1693,7 +1710,7 @@ export function buildTargetField(c: AHeroAsTheTargetFieldsReadHim, ph: number, s
             const chk = _savedOfType > i ? 'checked' : '';
             return kcHtml`<label style="display:flex;align-items:center;gap:6px;padding:2px 4px;font-size:.8rem;cursor:pointer">
               <input type="checkbox" value="${val}" ${chk} onchange="updateRecruitTarget(${kcArg(String(c.id))},${kcArg(ph)})" style="width:auto;margin:0">
-              1× ${at.type} (${costEach}g)${
+              1× ${at.type} (${costEach}g${mv.inside})${mv.after}${
                 CREATURE_ARMIES.has(at.type)
                   ? kcHtml` <span style="color:#1d5a1d;font-size:.72rem">[Creature]</span>`
                   : MONSTER_ARMIES.has(at.type)

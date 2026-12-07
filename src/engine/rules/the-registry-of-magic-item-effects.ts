@@ -1132,17 +1132,27 @@ export function theCastersItemsMakeHisCastSure(
  *  by item in the order he holds them, each item's effects in the stage's order; a second copy of a name that has
  *  added counts no more. */
 export function theMaximumHpAHerosItemsAdd(theHerosItems: readonly AMagicItemAsTheRegistryReadsIt[]): number {
+  return whatEachOfAHerosItemsAddsToHisMaximumHp(theHerosItems).reduce((hp, part) => hp + part.theHp, 0);
+}
+
+/** The same runner, item by item (R-249: a line telling a hero's maximum HP changing names its cause): each item that
+ *  adds to his maximum, by its name, and the hit points it adds, in the order he holds them. */
+export function whatEachOfAHerosItemsAddsToHisMaximumHp(
+  theHerosItems: readonly AMagicItemAsTheRegistryReadsIt[],
+): { theItem: string; theHp: number }[] {
   const order = THE_ORDER_OF_EACH_STAGE_OF_THE_ITEMS.aHerosStanding['maximum HP'];
   const seen = new Set<string | null | undefined>();
-  let hp = 0;
+  const parts: { theItem: string; theHp: number }[] = [];
   for (const item of theHerosItems) {
     const carried = theEffectsAnItemCarries(item).filter((slug) => order.some((s) => s === slug));
     if (!carried.length || seen.has(item.name)) continue;
     seen.add(item.name);
+    let hp = 0;
     for (const slug of order)
       if (carried.includes(slug)) hp += ENTRIES[slug].aHerosStanding?.['maximum HP']?.(item) ?? 0;
+    parts.push({ theItem: item.name ?? '', theHp: hp });
   }
-  return hp;
+  return parts;
 }
 
 /** Whether a held item carries an effect at "aHerosStanding: maximum HP" (applyItemMaxHp: an item granted or lost that

@@ -537,6 +537,57 @@ describe('order-targets.ts: the target field', () => {
     expect(words(m)).toContain('Pikes (Veteran Pikes, 4g)');
     expect(String(m)).toContain('value="merc:3"');
   });
+  test("the Recruit field gives each unit's move in the realm beside its price, a flyer's by air and a fleet's by sea (R-245)", () => {
+    stage('');
+    g['currentReport'] = {
+      characters: [hero()],
+      provinceOrderData: {
+        7: {
+          canRecruit: true,
+          name: 'Ashmere',
+          armyTypes: [
+            { type: 'Spearmen', cost: 2, maxPerTurn: 1, moveRate: 3, moveKind: 'land' },
+            { type: 'Eagle Riders', cost: 6, maxPerTurn: 1, moveRate: 5, moveKind: 'air' },
+            { type: 'Galleon Fleet', cost: 5, maxPerTurn: 1, moveRate: 3, moveKind: 'sea' },
+          ],
+        },
+      },
+      mercIntel: [
+        {
+          id: 3,
+          type: 'Pikes',
+          quality: 'Veteran',
+          unitName: '',
+          locationId: 7,
+          cost: 4,
+          moveRate: 2,
+          moveKind: 'land',
+        },
+        {
+          id: 4,
+          type: 'Corsair Fleet',
+          quality: 'Green',
+          unitName: 'Gull Wing',
+          locationId: 7,
+          cost: 6,
+          moveRate: 4,
+          moveKind: 'sea',
+        },
+      ],
+    };
+    const theLines = () => {
+      const box = page.createElement('template');
+      box.innerHTML = String(field({}, 'Recruit Armies'));
+      return [...box.content.querySelectorAll('label')].map((l) => l.textContent.replace(/\s+/g, ' ').trim());
+    };
+    expect(theLines()).toEqual([
+      '⚔ Pikes (Veteran Pikes, 4g, move 2) [mercenary]',
+      '⚔ Gull Wing (Green Corsair Fleet, 6g, move 4) (sea) [mercenary]',
+      '1× Spearmen (2g, move 3)',
+      '1× Eagle Riders (6g, move 5) (air)',
+      '1× Galleon Fleet (5g, move 3) (sea)',
+    ]);
+  });
   test('the Pick Up field lists the garrison only of a province the realm holds (R-180)', () => {
     // Ser Vell stands in Ashmere, where two companies stand on garrison. Held by his realm, the form offers both; held
     // by another realm, it offers none and says why, as the turn refuses the order there

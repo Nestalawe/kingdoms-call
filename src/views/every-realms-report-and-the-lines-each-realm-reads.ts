@@ -2,6 +2,11 @@ import { buildTurnReport } from './turn-report.ts';
 import { playerView } from '../engine/sight/what-each-realm-may-see-of-the-world.ts';
 import { doARealmsDiscoveriesWidenTheWarningsItHears } from '../engine/rules/the-registry-of-discovery-effects.ts';
 import { theTurnsLinesInWords } from './prose/the-words-of-each-line.ts';
+import {
+  theWordsWrite,
+  type ANameALineRecords,
+} from '../engine/rules-on-plain-values/a-name-a-line-records-and-where-it-stands-in-its-words.ts';
+import { whoIsWhoInTheWorld } from './who-each-name-of-the-turns-lines-is-in-the-world.ts';
 import { theStatisticsOfTheTurn } from './the-statistics-of-the-turn.ts';
 import {
   THE_KIND_OF_A_FORCE_DRAWN_UP_FOR_BATTLE,
@@ -51,6 +56,10 @@ interface WhatTheReportsRead extends Pick<TurnContext, 'freshPlayers' | 'G' | 't
 //                      pass-over.ts)
 //   theAudienceOfEachLine  each line's whole audience, in turnLog's order, as the words pass hands it beside the log
 //                          (theAudienceOfEachStoredLine): the gate reads who may read each line from it (B-18f)
+//   theNamesOfEachLine  the names each line records, in turnLog's order (null: none), as the words pass hands them
+//                       (theNamesOfEachStoredLine; R-251): each line of the chronicle carries the names its words still
+//                       write, whose each is kept only where the realm may know it (a hidden face's realm for his own
+//                       realm alone; an unmet realm's, on a line it is no party to, for none: R-046)
 // Returns { lastTurnLog, provinceEvents, spyActivity, spiedProvincesAndTheirFirstPhase,
 //           provincesWithABattleLineItRead, provincesItStoodOnAtSomePhase }; provinceEvents: { text, phase, provinceId }.
 export function playerEvents(
@@ -60,6 +69,7 @@ export function playerEvents(
   sight: TheTurnsSight,
   theKindOfEachLine: readonly (LineFact['kind'] | null)[],
   theAudienceOfEachLine: readonly (LineAudience | null)[],
+  theNamesOfEachLine: readonly (ANameALineRecords[] | null)[] = [],
 ) {
   const { presenceByPhase, battleCommanders, clairWatch } = sight;
   // The lines of the turn the realm reads, each with how it reaches it: the gate's.
@@ -215,6 +225,27 @@ export function playerEvents(
       return pre + (cap ? 'An unknown realm' : 'an unknown realm');
     });
   };
+  // ── THE NAMES EACH LINE RECORDS, as this realm reads them (R-251) ──
+  // A name its words no longer write (an unmet realm masked), or one holding an unmet realm's name (a line it is a
+  // party to keeps the name in its words, untinted), is dropped; whose a name is, kept where this realm may know it: a
+  // hero whose items hide his face (and a company he leads) is his own realm's to place; an unmet realm's on a line
+  // this realm is no party to, no one's. The mark of a hidden face is never stored.
+  const theNamesItReads = (at: number, words: string | null, aParty: boolean): { names?: ANameALineRecords[] } => {
+    const names = theNamesOfEachLine[at];
+    if (!names || words === null) return {};
+    return {
+      names: names
+        .filter((n) => theWordsWrite(words, n.name) && !_unmetNames.some((unmet) => n.name.includes(unmet)))
+        .map(({ whoseIsHidden, ...n }): ANameALineRecords => {
+          const { whose, ...withNoOwner } = n;
+          if (whose === undefined) return withNoOwner;
+          if (whoseIsHidden === true && whose !== pi) return withNoOwner;
+          if (!aParty && typeof whose === 'number' && !_metHere.has(whose) && !G.gameOver) return withNoOwner;
+          return n;
+        }),
+    };
+  };
+  const isAPartyTo = (e: LogLine) => e.actor === pi || (asItsGuardReadsIt(e.targets) ?? []).includes(pi);
   // ── Spy Activity — for each province this player SPIED, what OTHER realms' characters did
   // there in the phases AFTER the spy arrived (the agent's lingering line of sight): the gate's (R-118). A force drawn up
   // for battle is passed over, by its kind (P1-12d36), and a line read twice in a phase once. Each names a realm as the
@@ -247,10 +278,11 @@ export function playerEvents(
     theKindOfEachLine[at] === THE_KIND_OF_A_FORCE_DRAWN_UP_FOR_BATTLE;
   const lastTurnLog = _filteredLog.map((read) => {
     const e = read.line;
+    const text = _maskText(e);
     return {
       // Preserve charId and phase so the player portal can group entries correctly
       type: e.type,
-      text: _maskText(e),
+      text,
       charId: _reattributeCharId(e),
       phase: e.phase ?? null,
       pinNotice: Boolean(asItsGuardReadsIt(e.pinNotice)), // battle-lock notice — the player portal hoists this to the top of its phase
@@ -258,6 +290,7 @@ export function playerEvents(
       ...(e.gameEnd ? { gameEnd: true } : {}), // 2026-09-28: shown at the TOP of the player report, under the Game-is-Decided banner
       ...(e.battleId != null ? { battleId: e.battleId, bTier: e.bTier } : {}), // 2026-09-23d: battle folding (player portal)
       ...(isAForcesRow(read) ? { kind: THE_KIND_OF_A_FORCE_DRAWN_UP_FOR_BATTLE } : {}),
+      ...theNamesItReads(read.at, text, isAPartyTo(e)),
     };
   });
   // ── Task 7(a): CLAIRVOYANCE FEED ────
@@ -287,6 +320,7 @@ export function playerEvents(
           phase,
           pinNotice: false,
           env: false,
+          ...theNamesItReads(at, t, false),
         });
       });
       // and where the watched character stands as the turn ends.
@@ -342,13 +376,22 @@ export function buildReports(whatTheReportsRead: WhatTheReportsRead) {
     gmLog: turnLog,
     theKindOfEachStoredLine,
     theAudienceOfEachStoredLine,
-  } = theTurnsLinesInWords(whatTheReportsRead.turnLog);
+    theNamesOfEachStoredLine,
+  } = theTurnsLinesInWords(whatTheReportsRead.turnLog, whoIsWhoInTheWorld(G));
   const activePlayers = freshPlayers.filter((p) => p.user_id);
   const reports = [];
   for (const gp of activePlayers) {
     // Build a per-player chronicle using the structured log metadata
     const pi = gp.player_index;
-    const itsLines = playerEvents(turnLog, G, pi, sight, theKindOfEachStoredLine, theAudienceOfEachStoredLine);
+    const itsLines = playerEvents(
+      turnLog,
+      G,
+      pi,
+      sight,
+      theKindOfEachStoredLine,
+      theAudienceOfEachStoredLine,
+      theNamesOfEachStoredLine,
+    );
     // What the realm may see of the world (playerView), its lines of the turn (itsLines) beside it: the report reads
     // only these two.
     const view = playerView(G, pi, itsLines);

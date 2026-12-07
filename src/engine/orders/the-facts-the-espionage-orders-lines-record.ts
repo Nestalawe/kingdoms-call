@@ -173,6 +173,8 @@ export type TheFactOfTheEspionageOrdersLine =
       heroName: string;
       provinceName: string;
       damage: number;
+      /** The half cap held the hit back (R-248): the words say so, with no figure. */
+      theHitWasHeldBack: boolean;
     }
   | {
       kind: "a realm learns a thief was caught at its garrison's paymaster";
@@ -286,7 +288,14 @@ export type TheFactOfTheEspionageOrdersLine =
       haul: TheHaulOfAGrandHeist;
     }
   | { kind: 'a Grand Heist comes to nothing unnoticed'; heroName: string; provinceName: string }
-  | { kind: 'a thief is caught at the vaults and beaten back'; heroName: string; provinceName: string; damage: number }
+  | {
+      kind: 'a thief is caught at the vaults and beaten back';
+      heroName: string;
+      provinceName: string;
+      damage: number;
+      /** The half cap held the hit back (R-248): the words say so, with no figure. */
+      theHitWasHeldBack: boolean;
+    }
   | {
       kind: 'a realm learns a thief was driven off its vaults';
       thiefName: string;

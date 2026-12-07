@@ -11,6 +11,7 @@
 // Each is filed on its own, with the audience its event names (Decision 6: its event's).
 import type { TheAudienceOfAKindOfLine } from '../turn/events-and-their-audiences.ts';
 import type { ASkillInPlayAsALineTellsIt } from '../heroes/effective-skills-and-hidden-heroes.ts';
+import type { ACauseOfAHerosMaximumHp } from '../heroes/skills-and-hp.ts';
 
 /** Why a practice's chance is what it is, as the line tells it: a more skilled mentor (certain), peers of the same
  *  level (half as likely again), or alone; the base chance at the hero's level, and whether the Astronomical Tables
@@ -110,6 +111,8 @@ export type TheFactOfTheResearchAndPracticeOrdersLine =
       mentored: boolean;
       /** His maximum hit points' rise with it, and his maximum after. */
       maxHpRise: number;
+      /** What brings it (R-249): the discoveries that apply to him now he holds the skill; none: nothing beyond it. */
+      maxHpFrom: readonly ACauseOfAHerosMaximumHp[];
       maxHp: number;
     } & APracticesChanceAndComrades)
   | { kind: "a hero's wage rises with his renown"; heroName: string; wage: number; wasWage: number }

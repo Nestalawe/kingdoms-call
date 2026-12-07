@@ -5,7 +5,12 @@
 // ground a column may enter, moved with them as it was: the sea only with ships enough (or Part Sea's mark, which
 // nothing sets yet: Parked), and land unless every company is a ship.
 //
-// Level 1 (unit): aColumnIsTurnedBackAtANeutralRealmsBorder, aColumnLeadingShipsMayNotStepFromLandToLand and
+// Since R-250, a hero who leads companies is also turned back from a province where the companies of a realm his own is
+// neutral with stand, whoever owns it (nobody, or a realm), unless it is his own realm's ground or an ally's; a lone
+// hero walks in, but may raise no companies there (aNeutralRealmsHostStandsInTheWay).
+//
+// Level 1 (unit): aColumnIsTurnedBackAtANeutralRealmsBorder, aColumnIsTurnedBackWhereANeutralRealmsHostStands,
+// aNeutralRealmsHostStandsInTheWay, aColumnLeadingShipsMayNotStepFromLandToLand and
 // canEnterTerrain (src/engine/rules-on-plain-values/where-a-column-may-step-the-ground-a-neutral-realms-border-and-ships-over-land.ts)
 // called on the values the turn hands them. A lower level can't run a function. The matrix's games reach the border's
 // refusal, but no game stages a lone hero at a neutral border, and a fault planted in the shared function moves the
@@ -13,7 +18,9 @@
 import { expect, test } from 'vitest';
 import {
   aColumnIsTurnedBackAtANeutralRealmsBorder,
+  aColumnIsTurnedBackWhereANeutralRealmsHostStands,
   aColumnLeadingShipsMayNotStepFromLandToLand,
+  aNeutralRealmsHostStandsInTheWay,
   canEnterTerrain,
 } from '../../src/engine/rules-on-plain-values/where-a-column-may-step-the-ground-a-neutral-realms-border-and-ships-over-land.ts';
 
@@ -42,6 +49,43 @@ test("a column of companies is turned back at a neutral realm's border; a lone h
     twoCompaniesIntoUnownedGroundUndefined: false,
     twoCompaniesIntoHisOwnLand: false,
     twoCompaniesIntoHisOwnLandReadAsNeutral: false,
+  });
+});
+
+// R-250: the hero is of realm 0; the relations listed are his realm's with each realm whose companies stand there.
+test("a column of companies is turned back where a neutral realm's host stands, unless the ground is his own or an ally's (R-250)", () => {
+  const turnedBack = aColumnIsTurnedBackWhereANeutralRealmsHostStands;
+  expect(
+    {
+      intoUnownedGroundWhereANeutralHostStands: turnedBack(0, null, 2, 'neutral', ['neutral']),
+      aLoneHeroIntoIt: turnedBack(0, null, 0, 'neutral', ['neutral']),
+      intoUnownedGroundWhereAnAllysHostStands: turnedBack(0, null, 2, 'neutral', ['allied']),
+      intoUnownedGroundWhereAnEnemysHostStands: turnedBack(0, null, 2, 'neutral', ['enemy']),
+      intoUnownedGroundWhereHisOwnHostStands: turnedBack(0, null, 2, 'neutral', ['self']),
+      intoUnownedGroundWithNoHost: turnedBack(0, null, 2, 'neutral', []),
+      intoAnEnemysProvinceWhereANeutralHostStands: turnedBack(0, 1, 2, 'enemy', ['enemy', 'neutral']),
+      intoHisOwnLandWhereANeutralHostStands: turnedBack(0, 0, 2, 'self', ['neutral']),
+      intoAnAllysLandWhereANeutralHostStands: turnedBack(0, 1, 2, 'allied', ['neutral']),
+      aLoneHeroMayRaiseNoCompaniesThere: aNeutralRealmsHostStandsInTheWay(0, null, 'neutral', ['neutral']),
+      norInAnEnemysProvince: aNeutralRealmsHostStandsInTheWay(0, 1, 'enemy', ['neutral']),
+      butHeMayInHisOwnLand: aNeutralRealmsHostStandsInTheWay(0, 0, 'self', ['neutral']),
+      andInAnAllys: aNeutralRealmsHostStandsInTheWay(0, 1, 'allied', ['neutral']),
+    },
+    "a neutral host bars a column everywhere but his own ground and an ally's",
+  ).toEqual({
+    intoUnownedGroundWhereANeutralHostStands: true,
+    aLoneHeroIntoIt: false,
+    intoUnownedGroundWhereAnAllysHostStands: false,
+    intoUnownedGroundWhereAnEnemysHostStands: false,
+    intoUnownedGroundWhereHisOwnHostStands: false,
+    intoUnownedGroundWithNoHost: false,
+    intoAnEnemysProvinceWhereANeutralHostStands: true,
+    intoHisOwnLandWhereANeutralHostStands: false,
+    intoAnAllysLandWhereANeutralHostStands: false,
+    aLoneHeroMayRaiseNoCompaniesThere: true,
+    norInAnEnemysProvince: true,
+    butHeMayInHisOwnLand: false,
+    andInAnAllys: false,
   });
 });
 

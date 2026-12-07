@@ -1,7 +1,7 @@
 // 2026-10-14 (item 15): an ordinary (humanoid, non-home) province offers 2 or 3 units of its own race that suit its
 // terrain: two three times in four, three one time in four, chosen at random from that race-and-terrain list
 // (PROVINCE_ARMIES_P), never from another terrain; plus its race's garrison, and its race's fleet on a coast. A list
-// with only two land units always gives both. Checked over 4 worlds of each of four sizes (10 under KC_FULL=1, in npm
+// with only two land units always gives both. Checked over 5 worlds of each of four sizes (10 under KC_FULL=1, in npm
 // run test:full), from 2 realms on 8×5 to 10 realms on 20×12: well over a thousand provinces. That the rulebook gives
 // the rule, and that its table of units by terrain and race is the game's list, is the GM page's test
 // (tests/page/the-gm-pages-own-lair-names-item-effects-province-units-and-neutral-armies-keep-their-rules.test.ts).
@@ -10,7 +10,8 @@
 // property is over whole worlds; the worlds are made on the engine's modules
 // (tests/lib/a-staged-turn-on-the-engines-modules.ts's world) from KC_SEED. Four checks of each province hold on any
 // world, by the deal's construction. Two count what the dice deal, which world generation doesn't guarantee (KD-413):
-// at least 1,000 provinces were checked (about 1,050 on the seeds tried: a thin margin), and the share of those that
+// at least 1,000 provinces were checked (about 1,200 on the seeds tried: five worlds a size since R-253 made
+// more of the land wild, where four gave about 960), and the share of those that
 // could offer three and do lies between 15% and 35% (25% is the rule: on some 950 provinces the bounds are about seven
 // standard deviations wide).
 //
@@ -23,7 +24,7 @@ import { timeLimitGivenAsANumber } from '../lib/time-limits.ts';
 
 const SEED = Number(process.env['KC_SEED']) >>> 0 || 1;
 /** Worlds of each size. */
-const N = process.env['KC_FULL'] === '1' ? 10 : 4;
+const N = process.env['KC_FULL'] === '1' ? 10 : 5;
 /** Realms, columns and rows: N worlds each. */
 const SIZES: readonly (readonly [realms: number, cols: number, rows: number])[] = [
   [2, 8, 5],
@@ -48,7 +49,7 @@ const badCount: string[] = [];
 const noGarrison: string[] = [];
 const badFleet: string[] = [];
 
-// The 16 worlds took about 3 s on a laptop (40 under KC_FULL=1, about 8 s); 15 s a size of N worlds leaves room for a
+// The 20 worlds took about 4 s on a laptop (40 under KC_FULL=1, about 8 s); 15 s a size of N worlds leaves room for a
 // slow runner.
 beforeAll(
   async () => {

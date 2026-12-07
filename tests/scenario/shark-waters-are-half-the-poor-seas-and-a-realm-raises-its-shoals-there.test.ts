@@ -12,7 +12,7 @@
 // Level 2 (scenario): the sea pass lives inside generateNewGame and the recruit path inside resolveTurn, so only worlds
 // and a turn reach them. Played on the engine's modules (tests/lib/a-staged-turn-on-the-engines-modules.ts) on worlds
 // made from KC_SEED; the turn's waters are staged whatever the world. The worlds' checks hold on any world by the sea
-// pass's construction (the poor seas dealt turn about), but for one: that the three worlds dealt at least six poor seas,
+// pass's construction (each poor sea dealt the one of the two held least so far, R-252), but for one: that the three worlds dealt at least six poor seas,
 // a guard that the checks read something (at 40% sea on 14×8, about 18 poor seas are dealt).
 //
 // Until plan P1-14z this was tests/shark-waters.test.js, on the GM page (lib/scenario.ts); each check is kept as it
@@ -65,7 +65,7 @@ beforeAll(async () => {
   const king = (S: World, pi: number) => S.characters.find((c) => c.isKing === true && c.player === pi);
 
   for (let k = 0; k < 3; k++) {
-    // One realm: the sea pass deals the poor seas turn about (exactly half each), and afterwards the home coastal
+    // One realm: the sea pass deals each poor sea the one held least so far (half each, to within one), and afterwards the home coastal
     // guarantee may open ONE guarded sea beside each home into open water, whale or shark.
     // `as`: the engine's world, as the checks read it
     const S = sc.world({ realms: 1, cols: 14, rows: 8, seaPct: 40 }).S as unknown as World;

@@ -47,6 +47,44 @@ export function aColumnIsTurnedBackAtANeutralRealmsBorder(
   );
 }
 
+/** Whether a neutral realm's host stands in a hero's way in a province (R-250): the companies of a realm his own is
+ *  merely neutral with stand there (`theRelationsWithTheRealmsWhoseCompaniesStandThere`: his realm's relation with each
+ *  realm whose companies stand there, as the turn reads it), and the province is neither his own realm's ground nor an
+ *  ally's (there he shares it with them). Whoever owns it otherwise (nobody, a guard's, an enemy's) makes no
+ *  difference. A column of companies is turned back from it; a lone hero may walk in, but may raise or summon no
+ *  companies there. */
+export function aNeutralRealmsHostStandsInTheWay(
+  theHerosRealm: number | null | undefined,
+  theProvincesOwner: number | null | undefined,
+  theRelationWithTheOwner: string,
+  theRelationsWithTheRealmsWhoseCompaniesStandThere: readonly string[],
+): boolean {
+  if (theProvincesOwner != null && theProvincesOwner === theHerosRealm) return false;
+  if (theProvincesOwner != null && theRelationWithTheOwner === THE_STATES_TWO_REALMS_STAND_IN.allied) return false;
+  return theRelationsWithTheRealmsWhoseCompaniesStandThere.includes(THE_STATES_TWO_REALMS_STAND_IN.neutral);
+}
+
+/** Whether a hero's march into a province is turned back because a neutral realm's host stands there (R-250): he leads
+ *  companies (a lone hero walks in), and the host stands in his way (aNeutralRealmsHostStandsInTheWay). Asked at every
+ *  step of a march, a voyage and a chase, beside the neutral realm's border. */
+export function aColumnIsTurnedBackWhereANeutralRealmsHostStands(
+  theMarchersRealm: number | null | undefined,
+  theProvincesOwner: number | null | undefined,
+  theCompaniesHeLeads: number,
+  theRelationWithTheOwner: string,
+  theRelationsWithTheRealmsWhoseCompaniesStandThere: readonly string[],
+): boolean {
+  return (
+    theCompaniesHeLeads > 0 &&
+    aNeutralRealmsHostStandsInTheWay(
+      theMarchersRealm,
+      theProvincesOwner,
+      theRelationWithTheOwner,
+      theRelationsWithTheRealmsWhoseCompaniesStandThere,
+    )
+  );
+}
+
 /** Whether a march's step lands a column from the sea on a coast: it leaves the sea for ground that isn't sea. Any
  *  column may land so, ships alone too (the turn asks only its sea points); a Move order's road to a far coast lands
  *  where the step next door would (R-174). */

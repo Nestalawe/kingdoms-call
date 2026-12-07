@@ -22,9 +22,16 @@ import {
   type ARealmAsTheSetUpHandsIt,
   theOneMadeSure,
 } from './what-every-stage-shares-the-shapes-it-hands-on-and-its-two-checks.ts';
+import {
+  type TheWildBeastsOnTheMap,
+  theBeastDealtLeastSoFar,
+  theBeastTakenOffTheMap,
+} from './the-wild-beasts-dealt-the-least-dealt-first.ts';
+import { wouldItTouchItsOwnKind } from './two-wild-provinces-of-a-kind-never-touch.ts';
 
 /** What the wild country near the two crowns reads: the set-up's (S0's) map size, provinces' list and content tables,
- *  and the homes' (S9's) homes in the realms' order, realms and wild pools. */
+ *  the homes' (S9's) homes in the realms' order, realms and wild pools, and the count of the wild beasts on the map
+ *  (S0's, R-252). */
 export interface WhatTheWildCountryNearTheTwoCrownsReads {
   readonly cols: number;
   readonly rows: number;
@@ -38,6 +45,7 @@ export interface WhatTheWildCountryNearTheTwoCrownsReads {
   }[];
   readonly creaturesByTerrain: Readonly<Partial<Record<string, readonly string[]>>>;
   readonly monstersByTerrain: Readonly<Partial<Record<string, readonly string[]>>>;
+  readonly theWildBeastsOnTheMap: TheWildBeastsOnTheMap;
 }
 
 /** S10, wild country near the two crowns: at most one cell a crown turned wild, in place. It returns nothing: the
@@ -51,6 +59,7 @@ export function theTwoCrownsGivenWildCountryWithinTwoProvincesOfHome({
   players,
   creaturesByTerrain,
   monstersByTerrain,
+  theWildBeastsOnTheMap,
 }: WhatTheWildCountryNearTheTwoCrownsReads) {
   // ── WILD COUNTRY NEAR THE TWO CROWNS (2026-10-13, Toby item 12) ── A Druidic king must have at
   // least one land CREATURE province within two provinces of home, and an Evil king a land MONSTER
@@ -118,7 +127,14 @@ export function theTwoCrownsGivenWildCountryWithinTwoProvincesOfHome({
         _crowns.some((o) => o !== cr && _matches(o).length === 1 && _matches(o)[0] === id);
       const ok = (q: AProvinceAsTheWorldIsMadeIt | undefined): q is AProvinceAsTheWorldIsMadeIt =>
         Boolean(
-          q && q.terrain !== 'sea' && q.owner == null && !_homeIds.has(q.id) && !_pairIds.has(q.id) && !soleFor(q.id),
+          q &&
+          q.terrain !== 'sea' &&
+          q.owner == null &&
+          !_homeIds.has(q.id) &&
+          !_pairIds.has(q.id) &&
+          !soleFor(q.id) &&
+          // placed so as not to touch one of its own kind (R-253)
+          !wouldItTouchItsOwnKind(_nb(q), cr.want),
         );
       const ringHasPrimal = _nb(cr.home).some(
         (n) => n.terrain !== 'sea' && isTheRaceTheWildsOrOneOfItsSubRaces(n.race),
@@ -143,7 +159,9 @@ export function theTwoCrownsGivenWildCountryWithinTwoProvincesOfHome({
       const bank = (cr.want === 'creature' ? creaturesByTerrain : monstersByTerrain)[cand.terrain] ?? [
         cr.want === 'creature' ? 'Stone Giants' : 'Cave Trolls',
       ];
-      const unit = theOneMadeSure(bank[Math.floor(kcRng() * bank.length)]);
+      // a wild cell turned gives its beast back; the new one is the least dealt its terrain allows (R-252)
+      theBeastTakenOffTheMap(cand, theWildBeastsOnTheMap);
+      const unit = theBeastDealtLeastSoFar(bank, theWildBeastsOnTheMap, kcRng);
       const candsRace = theWildsSubRaceOf((primalDefs[unit]?.race ?? '') || unit);
       cand.race = candsRace;
       cand.armyTypes = [unit];

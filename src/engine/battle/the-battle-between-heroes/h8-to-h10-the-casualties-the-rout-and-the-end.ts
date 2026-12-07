@@ -29,6 +29,7 @@ import { battleFacing, battleGrid } from '../lines.ts';
 import { UNDEAD_SKEL_HERO_FAN, UNDEAD_SKEL_KING_FAN } from '../ladder.ts';
 import { pursuitsOfTheBeaten, shieldFortHolds, theFractionThePursuitsAdd } from '../../units/movement.ts';
 import { recordBattleGraves } from '../../graves.ts';
+import { whereACompanyThatLeavesNoGraveReturns } from '../../rules-on-plain-values/a-company-that-leaves-no-grave-a-summoned-elemental-a-groves-ents-or-a-wild-hunts-beast.ts';
 import { theLinesOfThePursuitsOfTheBeaten } from '../battle-report-lines-and-force-markers.ts';
 import { humanXPMult } from '../../units/drill-and-spoils.ts';
 import { clearPhantomCopies, getNeighborsP } from '../../world/map-helpers.ts';
@@ -267,6 +268,7 @@ export function theCasualtiesTheRoutAndTheEndOfTheBattleBetweenHeroes(
             type: a.type,
             quality: a.quality,
           },
+          itReturnsWhenceItCame: whereACompanyThatLeavesNoGraveReturns(a),
         });
       }
     });

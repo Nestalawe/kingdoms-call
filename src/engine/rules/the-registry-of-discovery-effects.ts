@@ -1399,6 +1399,23 @@ export function whatARealmsDiscoveriesAddToAHerosMaximumHp(
   );
 }
 
+/** The same runner, part by part (R-249: a line telling a hero's maximum HP changing names its cause): each effect of
+ *  the hero's realm that adds to his maximum, the discovery it is the effect of (its id, or null) and the hit points
+ *  it adds, in the order the sum adds them. */
+export function whatEachOfARealmsDiscoveriesAddsToAHerosMaximumHp(
+  theRealm: ARealmAsTheDiscoveriesReadIt | null | undefined,
+  facts: AHeroWhoseMaximumHpARealmsDiscoveriesMayRaise,
+): { theDiscovery: string | null; theHp: number }[] {
+  const theStage = "a realm's discoveries add to maximum HP";
+  return theEffectsOfTheStageARealmHolds(
+    theRealm,
+    THE_ORDER_OF_EACH_STAGE_OF_THE_DISCOVERIES.aHerosStanding[theStage],
+  ).flatMap(([slug, e]) => {
+    const theHp = ENTRIES[slug].aHerosStanding?.[theStage]?.(e, facts) ?? null;
+    return theHp === null ? [] : [{ theDiscovery: theDiscoveryOfTheEffect(e), theHp }];
+  });
+}
+
 /** The runner of "turnEnd: a realm's discoveries heal the wounded", for a realm (the new turn's gardens, before they
  *  look at its heroes): whether it holds an effect of the stage. */
 export function doARealmsDiscoveriesHealTheWounded(theRealm: ARealmAsTheDiscoveriesReadIt | null | undefined): boolean {

@@ -12,7 +12,14 @@ import {
   THE_HERO_WHOSE_ORDER_IS_RESOLVING,
   THE_PHASE_THE_LINE_IS_WRITTEN_IN,
 } from '../turn/events-and-their-audiences.ts';
-import { applyEvilConquest, areEnemies, setProvinceOwner } from '../realms/relations-and-captures.ts';
+import {
+  applyEvilConquest,
+  areEnemies,
+  relationBetween,
+  setProvinceOwner,
+  theNeutralRealmWhoseHostStandsInTheWay,
+} from '../realms/relations-and-captures.ts';
+import { aColumnIsTurnedBackAtANeutralRealmsBorder } from '../rules-on-plain-values/where-a-column-may-step-the-ground-a-neutral-realms-border-and-ships-over-land.ts';
 import { creditBattle } from '../titles/title-holders-and-battle-merit.ts';
 import {
   effStat,
@@ -209,6 +216,56 @@ export function advancePursuit(turnContext: TurnContext, c: Character, ph: numbe
         hero: THE_HERO_WHOSE_ORDER_IS_RESOLVING,
         phase: THE_PHASE_THE_LINE_IS_WRITTEN_IN,
         province: here ? here.id : null,
+      });
+      endPursuit(c);
+      return;
+    }
+    // A chaser who leads companies is turned back as a march is, spending no move, and the chase ends: at the border of
+    // a realm his own is merely neutral with, and from a province where such a realm's host stands, unless it is his
+    // own realm's ground or an ally's (R-250). Alone he rides on.
+    const theCompaniesHeLeads = (asItsGuardReadsIt(c.armies) ?? []).length;
+    const theNeutralHostsRealm = theNeutralRealmWhoseHostStandsInTheWay(turnContext, c.player, step);
+    const theRealmsName = (pi: number | null) => (pi == null ? '' : (G.players[pi]?.name ?? ''));
+    if (
+      step.owner != null &&
+      aColumnIsTurnedBackAtANeutralRealmsBorder(
+        c.player,
+        step.owner,
+        theCompaniesHeLeads,
+        relationBetween(turnContext, c.player, step.owner),
+      )
+    ) {
+      emit(turnContext, {
+        type: 'move',
+        fact: {
+          kind: "a column is turned back at a neutral realm's border",
+          heroName: c.name,
+          provinceName: step.name,
+          realmName: theRealmsName(c.player),
+          otherRealmName: theRealmsName(step.owner) || null,
+        },
+        audience: { actor: c.player, realms: [c.player] },
+        hero: THE_HERO_WHOSE_ORDER_IS_RESOLVING,
+        phase: THE_PHASE_THE_LINE_IS_WRITTEN_IN,
+        province: step.id,
+      });
+      endPursuit(c);
+      return;
+    }
+    if (theNeutralHostsRealm != null && theCompaniesHeLeads > 0) {
+      emit(turnContext, {
+        type: 'move',
+        fact: {
+          kind: "a column is turned back where a neutral realm's host stands",
+          heroName: c.name,
+          provinceName: step.name,
+          realmName: theRealmsName(c.player),
+          otherRealmName: theRealmsName(theNeutralHostsRealm) || null,
+        },
+        audience: { actor: c.player, realms: [c.player] },
+        hero: THE_HERO_WHOSE_ORDER_IS_RESOLVING,
+        phase: THE_PHASE_THE_LINE_IS_WRITTEN_IN,
+        province: step.id,
       });
       endPursuit(c);
       return;

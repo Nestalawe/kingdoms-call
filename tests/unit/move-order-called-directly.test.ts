@@ -290,6 +290,46 @@ describe('the ways a Move is barred', () => {
   });
 });
 
+describe("R-250: a column is turned back from a guard's province where a neutral realm's host is fighting", () => {
+  test("realm 2 is fighting the guard (the battle unresolved); realm 1, neutral to it, marches in: turned back, and the province is nobody's", () => {
+    const b = board(engine, world, 0);
+    b.G.relations['1-2'] = 'neutral';
+    const to = ring1(b, 0);
+    hero(b, { player: null, at: to, troops: 4 })._isNeutralGuard = true;
+    column(b, 2, to);
+    to._battleUnresolved = true;
+    const A = column(b, 1, b.X);
+    startTheTurn(b);
+    move(b, A, to.id);
+    const t = textOf(b, A);
+    expect({
+      at: A.location,
+      owner: to.owner,
+      turnedBack: t.includes(`${A.name}'s column is turned back at the edge of ${to.name}`),
+      battle: t.includes(`Battle for ${to.name}`),
+    }).toEqual({ at: b.X.id, owner: null, turnedBack: true, battle: false });
+  });
+  test('realm 2 slips in on a Forced March and the ground stays contested; realm 1 arrives after it and is turned back', () => {
+    const b = board(engine, world, 0);
+    b.G.relations['1-2'] = 'neutral';
+    const to = ring1(b, 0);
+    hero(b, { player: null, at: to, troops: 1, quality: 'Green' })._isNeutralGuard = true;
+    const B = column(b, 2, beyond(b, to));
+    const A = column(b, 1, b.X);
+    startTheTurn(b);
+    withDice(engine, [0.1], () => {
+      move(b, B, to.id, { fmSlip: true });
+    });
+    move(b, A, to.id);
+    expect({
+      engaged: [B.location, to._battleUnresolved],
+      at: A.location,
+      owner: to.owner,
+      turnedBack: textOf(b, A).includes(`${A.name}'s column is turned back at the edge of ${to.name}`),
+    }).toEqual({ engaged: [to.id, true], at: b.X.id, owner: null, turnedBack: true });
+  });
+});
+
 describe("a march's target is reached step by step, whatever form names it", () => {
   // The order form's Move writes `prov:<id>`, its Forced March and a bot's joint assault the bare number, a bot's
   // other marches `dir:<compass>`: the column takes one step at a time towards the province, however it is named.

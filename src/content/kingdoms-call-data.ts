@@ -338,7 +338,7 @@ export const MASTERY_UNLOCKS = {
   },
   druid: {
     6: 'Creature and Monster units you lead cost half to recruit and draw half wages.',
-    7: 'New order — Awaken Grove: raise a temporary Creature host from a forest or jungle you hold.',
+    7: 'New order — Awaken Grove: raise a temporary Creature host from a forest or jungle you hold. Killed, its Ents return to the forest and leave no grave.',
     8: 'Creature and Monster units you lead fight one experience tier higher in every battle.',
     9: "New order — Wild Calling: each wild (Creature or Monster) unit in the province you stand in that doesn't serve you (a hero's host only if he serves no realm or his realm is at war with yours) turns to your side on an even chance, as many as your Druid has room to lead.",
   },
@@ -6210,8 +6210,8 @@ export const ALL_MAGIC_ITEMS_P = [
   },
   {
     name: 'Mirror Shard',
-    desc: 'Illusory Magic +1, and your Mirror Image illusions are harder to disbelieve',
-    lore: 'A splinter of a mirror that shows what you wish were true. Illusory Magic skill counts 1 level higher, and your Mirror Image illusions are harder for an enemy to disbelieve.',
+    desc: 'Illusory Magic +1, and a foe sees through your Mirror Image at half the chance',
+    lore: 'A splinter of a mirror that shows what you wish were true. Illusory Magic skill counts 1 level higher, and an enemy sees through your Mirror Image illusions at half the chance.',
     effect: { stat: 'illusory', bonus: 1 },
     tier: 1,
   },
@@ -14725,7 +14725,7 @@ export const SPELL_DEFS_P = {
     target: 'none',
     encounter: true,
     phase: true,
-    desc: 'Combat: enemies suffer \u221210%, and a further \u22124% per Illusory level (\u221214% at 1, \u221230% at 5), to hit the caster for the fight, and the caster gains +30% to Flee. Action: cast on yourself — 80% chance that no enemy player sees you (sightings, spies, encounter targeting, the map) for the rest of the turn, and every enemy order and ambush aimed at you misses you. No effect while you lead armies: the spell waits, and hides you from the moment you lead none until the turn ends; take up an army and you are seen again.',
+    desc: 'Combat: enemies suffer \u221210%, and a further \u22124% per Illusory level (\u221214% at 1, \u221230% at 5), to hit the caster for the fight, and the caster gains +30% to Flee and +15% to a following Steal. Action: cast on yourself — 80% chance that no enemy player sees you (sightings, spies, encounter targeting, the map) for the rest of the turn, and every enemy order and ambush aimed at you misses you. No effect while you lead armies: the spell waits, and hides you from the moment you lead none until the turn ends; take up an army and you are seen again.',
     fn: 'illusory_invisibility',
   },
   'Mirror Image': {
@@ -14733,7 +14733,7 @@ export const SPELL_DEFS_P = {
     target: 'none',
     encounter: true,
     phase: false,
-    desc: 'Combat: conjures a phantom duplicate of your opponent that they must fight while you concentrate (taking no other actions). Each round they may disbelieve it (4% per total skill level); casting it again dissipates both images.',
+    desc: 'Combat: conjures a phantom duplicate of your opponent, with 40% of their current health, that they must fight for up to 3 rounds while you concentrate (taking no action of your own: no blow, spell, combat item or flight; you are not struck either). Each round they may disbelieve it: a hero at 4% per total skill level, a guardian at 5% and 3% per level of its Melee, never below 2% nor above 90% (halved if you carry a Mirror Shard). When it ends you act again at once.',
     fn: 'illusory_mirror_image',
   },
 
@@ -14775,7 +14775,7 @@ export const SPELL_DEFS_P = {
     target: 'none',
     encounter: false,
     phase: true,
-    desc: 'Action: summon a random elemental (Air, Fire, Earth, Water or Darkness) to fight under your command for the rest of the turn, then it dissolves. Roughly as strong as a powerful primal unit.',
+    desc: 'Action: summon a random elemental (Air, Fire, Earth, Water or Darkness) to fight under your command for the rest of the turn, then it dissolves. Destroyed, it is banished back to its plane and leaves no grave. Roughly as strong as a powerful primal unit.',
     fn: 'elemental_summon',
   },
 
@@ -14785,7 +14785,7 @@ export const SPELL_DEFS_P = {
     target: 'character',
     encounter: true,
     phase: true,
-    desc: 'Action: seize one random undead army unit from a neutral/enemy character in your province — or cast it on your own province to sense the battlefield dead lying there, unit by unit, and to learn which of the SURROUNDING provinces hold graves of their own (that they do, never how many or what). Combat: an undead foe cannot act for a number of rounds equal to your Necromancy level (counted to 5), unless a stun ward turns it. Battle magic: one random enemy undead unit defects to your side.',
+    desc: 'Action: seize one random undead army unit from a neutral/enemy character in your province — or cast it on your own province to sense the battlefield dead lying there, unit by unit, and to learn which of the SURROUNDING provinces hold graves of their own (that they do, never how many or what). Combat: an undead foe cannot act for 1 round, and 1 more for every two levels of Necromancy, counted to 5 (1 round at Necromancy 1, 2 at 2 and 3, 3 at 4 and 5), doubled against a guardian weak to Necromancy, unless a stun ward turns it. Battle magic: one random enemy undead unit defects to your side.',
     fn: 'necromancy_control',
   },
   'Skeletal Armies': {
@@ -16297,7 +16297,10 @@ export const KC_GRAND_DESIGNS = {
     name: 'Standing Stones',
     desc: 'Your armies fight at +25% strength when defending forest, jungle or mountain provinces.',
   },
-  Evil: { name: 'Iron Throne of Skulls', desc: 'Enemy units slain in battles you win may rise as your skeletons.' },
+  Evil: {
+    name: 'Iron Throne of Skulls',
+    desc: 'Enemy units slain in battles you win may rise as your skeletons (never a summoned or rite-bound one).',
+  },
   Undead: {
     name: 'Deathless Legion',
     desc: 'Your skeletal units never disband for unpaid wages, and rise one experience tier stronger.',

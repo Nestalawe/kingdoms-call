@@ -17,7 +17,13 @@ import {
   trySkillGain,
 } from '../heroes/experience-skill-rises-and-earned-hp.ts';
 import { pcSpeedOf } from './speed-encounter-plans-and-combatants.ts';
-import { pcHitChance, pcMeleeDamage, pcRoundStart, pcTakeHit } from './to-hit-wounds-stuns-and-courage.ts';
+import {
+  aHitHeldToHalfHisMostHp,
+  pcHitChance,
+  pcMeleeDamage,
+  pcRoundStart,
+  pcTakeHit,
+} from './to-hit-wounds-stuns-and-courage.ts';
 import { pcAttemptFlee } from './melee-flight-and-archery.ts';
 import { pcAct } from './tactics-combat-items-and-actions.ts';
 import {
@@ -360,12 +366,13 @@ export function resolvePersonalCombat(
         // the items' registry's since plan P1-19ak: "personalCombat: a melee round: his burn"
         const theBurn = theHarmAFightersBurnSearsHisFoeWith(me);
         if (theBurn !== null && me.hp > 0 && foe.hp > 0) {
-          foe.hp -= theBurn.theHarm;
+          const theSear = aHitHeldToHalfHisMostHp(foe, theBurn.theHarm, narrative); // a hit, held to half (R-248)
+          foe.hp -= theSear;
           narrate(narrative, {
             kind: "a guardian's aura sears the foe",
             meBurnPerk: aFightersPerkNameAsTheLineTellsIt(me, theBurn.theRiderTheLineNames),
             foeName: foe.name,
-            meBurn: theBurn.theHarm,
+            meBurn: theSear,
             foeHp: Math.max(0, Math.round(foe.hp)),
           });
         }
@@ -402,10 +409,11 @@ export function resolvePersonalCombat(
         // fall through to a normal round below
       } else {
         _mirrorExchange();
-        // the caster's own action still happens. The victim is the one whose round is spent — on
-        // the illusion — which is what the spell is FOR. Guarded on both being alive and on the
-        // caster not having been the one struck down inside the exchange.
-        if (caster.hp > 0 && victim.hp > 0) pcAct(turnContext, caster, victim, narrative, state);
+        // R-246: the caster concentrates while his image holds: no blow, spell, item or flight of his own. If the
+        // image ended in this exchange (shattered, or its rounds run out) and his turn in the round comes after the
+        // victim's, he takes it at once, if both still stand (the victim may fall to his own phantom).
+        if (!theFightAsItIsNow(state).mirror && caster === second && caster.hp > 0 && victim.hp > 0)
+          pcAct(turnContext, caster, victim, narrative, state);
         _stepCheck(_sm);
         continue; // the victim has already acted, against the phantom
       }
@@ -515,6 +523,7 @@ export function resolvePersonalCombat(
         if (cbt.hp <= 0 || cbt.neverFlees) continue;
         const hisStatus = asItsGuardReadsIt(cbt.status);
         if (hisStatus && hisStatus.stun > 0) continue; // a Psychic-Blasted mind cannot even run
+        if (theFightAsItIsNow(state).mirror?.caster === cbt) continue; // R-246: a caster holding his image stays
         const foe = cbt === A ? B : A;
         if (foe.hp <= 0) continue;
         const tt = temperOf(cbt.temper);

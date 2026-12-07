@@ -34,6 +34,7 @@ import {
   theFractionThePursuitsAdd,
 } from '../../units/movement.ts';
 import { recordBattleGraves } from '../../graves.ts';
+import { whereACompanyThatLeavesNoGraveReturns } from '../../rules-on-plain-values/a-company-that-leaves-no-grave-a-summoned-elemental-a-groves-ents-or-a-wild-hunts-beast.ts';
 import { demoteGuardToWanderer } from '../../heroes/fame-and-consecration.ts';
 import { activeItems } from '../../items/equipment.ts';
 import { humanXPMult } from '../../units/drill-and-spoils.ts';
@@ -361,6 +362,7 @@ export function theCasualtiesTheRoutAndTheEndOfTheBattleAgainstTheDefenders(
           whomItFaced: _fc ?? null,
           inTheRout: false,
           itsBonesCrumble: false,
+          itReturnsWhenceItCame: whereACompanyThatLeavesNoGraveReturns(a),
         });
       }
     });
@@ -398,6 +400,7 @@ export function theCasualtiesTheRoutAndTheEndOfTheBattleAgainstTheDefenders(
                 type: a.type,
                 quality: a.quality,
               },
+              itReturnsWhenceItCame: whereACompanyThatLeavesNoGraveReturns(a),
             });
           }
         });
@@ -469,6 +472,7 @@ export function theCasualtiesTheRoutAndTheEndOfTheBattleAgainstTheDefenders(
           whomItFaced: _fc ?? null,
           inTheRout: false,
           itsBonesCrumble: false,
+          itReturnsWhenceItCame: whereACompanyThatLeavesNoGraveReturns(a),
         }); // item 8
       }
     });
@@ -622,6 +626,7 @@ export function theCasualtiesTheRoutAndTheEndOfTheBattleAgainstTheDefenders(
                   quality: a.quality,
                 },
                 itsBonesCrumble: a._isSkeletal,
+                itReturnsWhenceItCame: whereACompanyThatLeavesNoGraveReturns(a),
               });
               a._died = true;
             }

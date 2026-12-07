@@ -29,11 +29,20 @@ export type TheFactOfTheWarMasteryOrdersLine =
       winnerName: string;
       loserName: string;
       wounds: number;
+      /** The half cap held the hit back (R-248): the words say so, with no figure. */
+      theHitWasHeldBack: boolean;
     }
   | { kind: 'a hero lacks the Melee mastery to Rampage'; heroName: string }
   | { kind: 'a hero finds no enemy force to fall upon'; heroName: string; provinceName: string }
   | { kind: 'a Rampage on a host whose crown is not at war is refused'; heroName: string; foeName: string }
-  | { kind: "a hero goes on a Rampage through a host's ranks"; heroName: string; foeName: string; kills: number }
+  | {
+      kind: "a hero goes on a Rampage through a host's ranks";
+      heroName: string;
+      foeName: string;
+      kills: number;
+      /** The half cap held the hit back (R-248): the words say so, with no figure. */
+      theHitWasHeldBack: boolean;
+    }
   | { kind: 'a hero lacks the Archery mastery for a Rain of Arrows'; heroName: string }
   | { kind: 'a hero finds no enemy force to volley'; heroName: string; provinceName: string }
   | { kind: 'a Rain of Arrows on a host whose crown is not at war is refused'; heroName: string; foeName: string }
@@ -51,6 +60,8 @@ export type TheFactOfTheWarMasteryOrdersLine =
       /** The chance to slay him, in percent, and its roll. */
       killChance: number;
       roll: number;
+      /** The half cap held the hit back (R-248): the words say so, with no figure. */
+      theHitWasHeldBack: boolean;
     }
   | { kind: 'a hero lacks the Tactical mastery for a Feigned Retreat'; heroName: string }
   | { kind: 'a hero lays a Feigned Retreat'; heroName: string }

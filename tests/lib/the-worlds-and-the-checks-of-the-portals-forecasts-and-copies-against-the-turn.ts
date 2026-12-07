@@ -1406,6 +1406,8 @@ export const THE_MARCHES_THE_FORECAST_GETS_RIGHT = [
   'too little lift to put to sea',
   "a neutral realm's border",
   "a lone hero at a neutral realm's border",
+  "a column where a neutral realm's host stands",
+  "a lone hero where a neutral realm's host stands",
   "a realm's border his own is at war with",
   "a neutral realm's border, war declared this turn by a Good realm",
   "a neutral realm's border, war declared this turn by an Evil realm",
@@ -1432,6 +1434,7 @@ export const THE_MARCHES_THE_TURN_REFUSES = [
   'ships over land',
   'too little lift to put to sea',
   "a neutral realm's border",
+  "a column where a neutral realm's host stands",
   "a neutral realm's border, war declared this turn by a Good realm",
   "a neutral realm's border, war declared this turn by an Evil realm that hasn't met it",
 ] as const;
@@ -1478,6 +1481,8 @@ export interface WhatAStagedMarchChangesOfTheRealm {
   readonly theNeutralRealmHolds?: unknown;
   /** A province realm 0's own list holds besides (P1-11e12: so its report shows the ground beside it). */
   readonly itsRealmListsAlso?: unknown;
+  /** A province made nobody's where a host of realm 1 stands, a lone scout of realm 0 beside it (R-250). */
+  readonly aNeutralRealmsHostStandsIn?: unknown;
 }
 /** A staged march: its kind, the hero who marches (realm 0's), his orders by phase, where he sets out and where his
  *  orders name; and what it changes of his realm, if anything. */
@@ -1630,6 +1635,20 @@ export function marchingWorld(): { world: World; marches: AStagedMarch[]; marche
     ['too little lift to put to sea', [move(`prov:${id(sea)}`)], sea, men()],
     ["a neutral realm's border", [move(`prov:${id(border)}`)], border, men()],
     ["a lone hero at a neutral realm's border", [move(`prov:${id(border)}`)], border, []],
+    [
+      "a column where a neutral realm's host stands",
+      [move(`prov:${id(border)}`)],
+      border,
+      men(),
+      { aNeutralRealmsHostStandsIn: border['id'] },
+    ],
+    [
+      "a lone hero where a neutral realm's host stands",
+      [move(`prov:${id(border)}`)],
+      border,
+      [],
+      { aNeutralRealmsHostStandsIn: border['id'] },
+    ],
     ["a realm's border his own is at war with", [move(`prov:${id(border)}`)], border, men(), { atWar: true }],
     [
       "a neutral realm's border, war declared this turn by a Good realm",
@@ -1881,6 +1900,35 @@ function theWorldWithTheRealmChanged(world: World, realm: WhatAStagedMarchChange
     );
     if (!held) throw new Error('the staged world has no province for the neutral realm to hold');
     held['owner'] = 1;
+  }
+  if (realm.aNeutralRealmsHostStandsIn !== undefined) {
+    // (R-250: the province made nobody's, a host of realm 1's standing in it, and a lone scout of realm 0's beside it,
+    // so realm 0's report shows the host there: R-110)
+    const there = objects(isObj(g['world']) ? g['world']['provinces'] : []).find(
+      (p) => p['id'] === realm.aNeutralRealmsHostStandsIn,
+    );
+    const template = objects(g['characters']).find((h) => h['player'] === 0);
+    if (!there || !template) throw new Error('the staged world has no province for the neutral host to stand in');
+    there['owner'] = null;
+    realms.forEach((r) => {
+      r['provinces'] = (Array.isArray(r['provinces']) ? r['provinces'] : []).filter((x) => x !== there['id']);
+    });
+    const characters: unknown[] = Array.isArray(g['characters']) ? g['characters'] : [];
+    // (each one's id its place in the list, as the view finds a province's heroes by it)
+    const stand = (player: number, armies: Obj[]) => {
+      const newId = characters.length;
+      const h: Obj = { ...copyOf(template), isKing: false, items: [], skills: {}, player, armies, id: newId };
+      h['name'] = `Staged ${String(newId)}`;
+      h['location'] = there['id'];
+      characters.push(h);
+      const listed: unknown[] = Array.isArray(there['characters']) ? there['characters'] : [];
+      there['characters'] = [...listed, newId];
+    };
+    stand(1, [
+      { type: 'Men-at-Arms', quality: 'Average', unitName: 'Men-at-Arms 1' },
+      { type: 'Men-at-Arms', quality: 'Average', unitName: 'Men-at-Arms 2' },
+    ]);
+    stand(0, []);
   }
   if (realm.atWar) g['relations'] = { ...(isObj(g['relations']) ? g['relations'] : {}), [relKeyOf(0, 1)]: 'enemy' };
   return quietly(() => savedAndReported(g));

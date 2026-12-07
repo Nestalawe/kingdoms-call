@@ -46,6 +46,7 @@ import {
   fortuneWinChance,
 } from '../../engine/rules-on-plain-values/the-fortune-of-a-battle-its-curve-and-the-win-chance-it-gives.ts';
 import { dispFloor } from '../../engine/rules-on-plain-values/a-number-shown-to-a-player-rounded-down.ts';
+import type { WhereACompanyThatLeavesNoGraveReturns } from '../../engine/rules-on-plain-values/a-company-that-leaves-no-grave-a-summoned-elemental-a-groves-ents-or-a-wild-hunts-beast.ts';
 import type { UnitType } from '../../content/kingdoms-call-data.ts';
 import {
   UNIT_ABILITIES_THE_REGISTRY_HOLDS,
@@ -914,16 +915,36 @@ function theWordsOfAContestForAProvinceDecided(fact: AContestForAProvinceIsDecid
   }
 }
 
+/** The sentence after a summoned or bound company's death that says where it went, leaving no grave (R-254): "The Fire
+ *  Elemental is banished back to its plane.", "The Ents return to the forest.", "They slip back into the wild."; none
+ *  for any other company. Its first space is its own. */
+function theWordsOfWhereACompanyReturns(
+  theUnit: AUnitAsALineNamesIt,
+  whither: WhereACompanyThatLeavesNoGraveReturns | null | undefined,
+): string {
+  switch (whither) {
+    case 'its plane':
+      return ` The ${theUnit.type} is banished back to its plane.`;
+    case 'the forest':
+      return ' The Ents return to the forest.';
+    case 'the wild':
+      return ' They slip back into the wild.';
+    case null:
+    case undefined:
+      return '';
+  }
+}
+
 /** The words of a unit's fate in the battle, as the fight's narrative tells it (plan P1-12d27): one sentence for each
  *  fate, its side's role and its flags, the same sentences its twelve kinds had. */
 function theWordsOfAUnitsFateInTheBattle(fact: AUnitsFateInTheBattle): string {
   switch (fact.fate) {
     case 'dies':
-      return `— ${aUnitAndWhomItFaced(fact.theUnit, fact.whomItFaced)} ${fact.inTheRout ? 'were annihilated in the rout!' : fact.itsSideWon ? 'were destroyed in the fighting.' : 'were destroyed in the rout!'}${fact.itsBonesCrumble ? ' Their bones crumble to dust — gone forever.' : ''}`;
+      return `— ${aUnitAndWhomItFaced(fact.theUnit, fact.whomItFaced)} ${fact.inTheRout ? 'were annihilated in the rout!' : fact.itsSideWon ? 'were destroyed in the fighting.' : 'were destroyed in the rout!'}${fact.itsBonesCrumble ? ' Their bones crumble to dust — gone forever.' : ''}${theWordsOfWhereACompanyReturns(fact.theUnit, fact.itReturnsWhenceItCame)}`;
     case 'is cut down with no escape':
       return fact.inTheRout
-        ? `— ${theLabelOfAUnit(fact.theUnit)} are cut down in the rout — no escape!${fact.itsBonesCrumble ? ' Their bones crumble to dust.' : ''}`
-        : `— ${theLabelOfAUnit(fact.theUnit)} are cut down with no escape!`;
+        ? `— ${theLabelOfAUnit(fact.theUnit)} are cut down in the rout — no escape!${fact.itsBonesCrumble ? ' Their bones crumble to dust.' : ''}${theWordsOfWhereACompanyReturns(fact.theUnit, fact.itReturnsWhenceItCame)}`
+        : `— ${theLabelOfAUnit(fact.theUnit)} are cut down with no escape!${theWordsOfWhereACompanyReturns(fact.theUnit, fact.itReturnsWhenceItCame)}`;
     case 'is cut down and rises again by its regenerating hide':
       return `— ${aUnitAndWhomItFaced(fact.theUnit, fact.whomItFaced)} are cut down — and rise again, the ${theNameOfTheAbility('regenerating-hide')} knitting flesh as they stagger clear.`;
     case 'rises a tier':
@@ -1328,6 +1349,10 @@ export function theWordsOfABattlesLine(fact: TheFactOfABattlesLine): string {
       return `👁 ${fact.cName}${theRealmsTag(fact.realmTag)} now leads ${String(fact.unitCount)} unit${fact.unitCount !== 1 ? 's' : ''} inside your province of ${fact.provName}, but makes no move against it — ${fact.theRealmsAreAllied ? 'your realms are allied' : 'your realms are not at war'}. ${fact.provName2} remains yours.`;
     case "a hero's new host is still forming up in a province":
       return `${fact.cName}'s new host is still forming up in ${fact.provName} — whether the province can be taken will be settled before the season's marches begin.`;
+    case "a hero may raise no companies where a neutral realm's host stands":
+      return `${fact.cName} may raise or summon no companies in ${fact.provName} while the host of ${fact.otherRealmName ?? 'a realm at peace with yours'} stands there — the order is refused.`;
+    case "a hero's new host makes no move where a neutral realm's host stands":
+      return `${fact.cName}'s new host makes no move on ${fact.provName} — the host of ${fact.otherRealmName ?? 'a realm at peace with yours'} stands there, and your realms are at peace. The province is not taken.`;
     case 'the hero turns a newly gathered host on a province and a battle is initiated':
       return `➡️ ${fact.cName}${theRealmsTag(fact.realmTag)} turns a newly-gathered host on ${fact.provName}, held by ${fact.heldByName} — a battle is initiated.`;
     case 'the defenders riding in were keeping watch and are already in the line':

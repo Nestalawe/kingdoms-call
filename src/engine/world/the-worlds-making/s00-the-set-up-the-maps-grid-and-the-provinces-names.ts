@@ -1,7 +1,8 @@
 // S0 of the world's making (generateNewGame, src/engine/world/generate.ts; the stages: docs/architecture/
 // the-worlds-making-its-stages-their-files-and-how-a-stage-is-moved-into-one.md): the set-up. Fresh hero-name pools
 // with Garreth's name kept back, the Pagan flag, the content's tables by any name, the map's grid and its helpers,
-// pickLand, and the naming pools and functions, which the naming pass (S17) runs once the map is whole. It draws no
+// pickLand, the naming pools and functions, which the naming pass (S17) runs once the map is whole, and the count of
+// the wild beasts on the map (R-252), none yet, which every stage that deals or takes off a beast reads. It draws no
 // dice of its own: pickLand and the naming functions draw when a later stage calls them.
 import {
   PRIMAL_ARMY_DEFS_P,
@@ -27,6 +28,7 @@ import { HUMANOID_RACES_GEN } from '../tables.ts';
 import { doTheRitualStonesStandWithARealmOf } from '../../rules-on-plain-values/the-world-each-creed-is-made-in-its-wild-country-its-first-skills-and-one-realm-a-game.ts';
 import { _usedHeroEpithets, _usedHeroFirsts, _usedHeroNames } from '../../names.ts';
 import { FEATURE_POOLS_P } from '../../items/tiers-and-hoards.ts';
+import { noWildBeastOnTheMapYet } from './the-wild-beasts-dealt-the-least-dealt-first.ts';
 import { normSeaPct } from './the-sea-share-the-gm-picks-from-the-least-to-the-most.ts';
 import {
   type ACellOfTheGrid,
@@ -191,5 +193,6 @@ export function theSetUpTheMapsGridAndTheProvincesNames({ setupPlayers, sz, genO
     navalLevelOf,
     pickLand,
     nameAllProvinces,
+    theWildBeastsOnTheMap: noWildBeastOnTheMapYet(),
   };
 }

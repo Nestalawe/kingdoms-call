@@ -1,7 +1,8 @@
 // S17 of the world's making (generateNewGame, src/engine/world/generate.ts; the stages: docs/architecture/
 // the-worlds-making-its-stages-their-files-and-how-a-stage-is-moved-into-one.md): the world named and handed on. The
 // naming pass, the kings' and heroes' empty turn orders, the new game's state (the realms all at peace), the dwarves'
-// mithril, the lairs' grades, names and hoards, every hero's hit points, and the save's marks.
+// mithril, the lairs' grades, names and hoards, every hero's hit points, the save's marks, and whether the game may only
+// declare war (R-255: begun with three realms or fewer, computer realms counted).
 import { THE_SAVED_GAMES_VERSION_THIS_BUILD_WRITES } from '../../saves/the-saved-games-version-this-build-writes.ts';
 import { renameLairsThematicP } from '../../names.ts';
 import { ITEMS_BY_TIER } from '../../items/tiers-and-hoards.ts';
@@ -9,6 +10,7 @@ import { ensureAllLairHoards } from '../../items/lair-items.ts';
 import { GUARDIAN_TABLE_VER, computeMaxHp, maxHpPlayers } from '../../heroes/skills-and-hp.ts';
 import { grantMithrilToDwarves } from '../../personal-combat/helpers.ts';
 import { assignLairGrades } from '../../chances-and-lair-grades.ts';
+import { THE_DIPLOMACY_LADDER } from '../../../content/the-diplomacy-ladder-a-mutual-treats-step-a-wars-step-the-overtures-kind-and-the-small-games-alliance-limit.ts';
 import type { eachHomeTailoredAndItsKingAndHeroesMade } from './s09-each-home-tailored-and-its-king-and-heroes-made.ts';
 import type {
   AHeroAsTheWorldMakesHim,
@@ -112,6 +114,9 @@ export function theWorldNamedItsRealmsStatesLairsAndHitPointsSetAndHandedOn({
     _guardiansV2: true,
     _guardiansVer: GUARDIAN_TABLE_VER,
     _guardianHpV2: true,
+    // R-255: a game begun with so few realms may only declare war, however many remain (a game saved before holds no
+    // mark, and keeps its diplomacy)
+    diplomacyWarOnly: players.length <= THE_DIPLOMACY_LADDER.theMostRealmsAGameBegunWithMayOnlyDeclareWar,
     schemaVersion: THE_SAVED_GAMES_VERSION_THIS_BUILD_WRITES,
   });
 }

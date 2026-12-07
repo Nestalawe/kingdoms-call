@@ -6,10 +6,13 @@
 // then it goes the war's step. A Treat sent by both moves the pair one step up the ladder: from war to Neutral, from
 // Neutral to an alliance. A Treat sent by one is an overture: of peace to a realm at war, of an alliance to any other,
 // and the realm it is sent to has met its sender (R-078). In a small game no alliance can be forged: a Treat between
-// two Neutral realms is dropped, and allies who both send one stay as they are. The three states are the relations'
-// content (src/content/the-relations-between-two-realms-the-three-states-a-pair-stands-in-and-the-treat-declaration.ts).
+// two Neutral realms is dropped, and allies who both send one stay as they are. A game begun with few enough realms
+// may only declare war (R-255): every Treat is dropped, so a pair at war stays at war; world generation marks such a
+// game (`diplomacyWarOnly`), and a game begun before R-255 holds no mark and keeps its diplomacy. The three states are
+// the relations' content (src/content/the-relations-between-two-realms-the-three-states-a-pair-stands-in-and-the-treat-declaration.ts).
 // Read by diplomacy's resolution, the war without warning, the merge of the realms' declarations, the report's
-// Diplomacy card (whether alliances are allowed) and the bots' diplomacy (an overture of peace received last turn).
+// Diplomacy card (whether alliances are allowed), the bots' diplomacy (an overture of peace received last turn) and
+// world generation (whether a new game may only declare war).
 import { THE_STATES_TWO_REALMS_STAND_IN } from './the-relations-between-two-realms-the-three-states-a-pair-stands-in-and-the-treat-declaration.ts';
 
 const { atWar, allied, neutral } = THE_STATES_TWO_REALMS_STAND_IN;
@@ -35,4 +38,7 @@ export const THE_DIPLOMACY_LADDER = {
   theOverturesKinds: { ofPeace: 'peace', ofAnAlliance: 'alliance' },
   /** The small game: in a game of this many realms or fewer, no alliance can be forged. */
   theMostRealmsInAGameThatForgesNoAlliance: 3,
+  /** The small game since R-255: a game begun with this many realms or fewer (computer realms counted) may only declare
+   *  war, however many realms remain in it; world generation reads it once, into the game's `diplomacyWarOnly`. */
+  theMostRealmsAGameBegunWithMayOnlyDeclareWar: 3,
 } as const;

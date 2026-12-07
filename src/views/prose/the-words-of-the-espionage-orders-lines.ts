@@ -16,6 +16,7 @@ import {
   theWordsOfAStatShown,
   theWordsOfTheOddsShown,
 } from './the-words-of-a-roll-a-host-and-a-skill-shown.ts';
+import { THE_WORDS_OF_A_HIT_THE_HALF_CAP_HELD_BACK } from './the-words-of-a-personal-combats-lines.ts';
 import { theWordsInATableFor } from './the-words-of-the-order-dispatchs-lines.ts';
 import { theWordsOfTheItemsAHeroGained } from './the-words-of-the-items-a-hero-gained.ts';
 
@@ -104,7 +105,7 @@ export function theWordsOfTheEspionageOrdersLine(fact: TheFactOfTheEspionageOrde
     case "a realm learns its garrison's paymaster was robbed":
       return `[Intelligence] The garrison paymaster of ${fact.provinceName} was robbed of ${String(fact.gold)}g — ${fact.thiefName} (${String(fact.thiefsRealmName)}) is suspected.`;
     case "a thief is caught and beaten back by a garrison's guards":
-      return `${fact.heroName} is caught by the garrison guards of ${fact.provinceName} and beaten back — ${String(fact.damage)} damage taken.`;
+      return `${fact.heroName} is caught by the garrison guards of ${fact.provinceName} and beaten back — ${String(fact.damage)} damage taken.${fact.theHitWasHeldBack ? ` ${THE_WORDS_OF_A_HIT_THE_HALF_CAP_HELD_BACK}` : ''}`;
     case "a realm learns a thief was caught at its garrison's paymaster":
       return `[Intelligence] ${fact.thiefName} (${String(fact.thiefsRealmName)}) was caught trying to rob the garrison paymaster of ${fact.provinceName}.`;
     case "a thief's attempt on a paymaster fails unnoticed":
@@ -171,7 +172,7 @@ export function theWordsOfTheEspionageOrdersLine(fact: TheFactOfTheEspionageOrde
     case 'a Grand Heist comes to nothing unnoticed':
       return `${fact.heroName}'s Grand Heist in ${fact.provinceName} comes to nothing, but the thief slips away undetected.`;
     case 'a thief is caught at the vaults and beaten back':
-      return `${fact.heroName} is caught at the vaults of ${fact.provinceName} and beaten back by the guards — ${String(fact.damage)} damage taken.`;
+      return `${fact.heroName} is caught at the vaults of ${fact.provinceName} and beaten back by the guards — ${String(fact.damage)} damage taken.${fact.theHitWasHeldBack ? ` ${THE_WORDS_OF_A_HIT_THE_HALF_CAP_HELD_BACK}` : ''}`;
     case 'a realm learns a thief was driven off its vaults':
       return `[Intelligence] A thief — ${fact.thiefName} (${String(fact.thiefsRealmName)}) — was driven off the vaults of ${fact.provinceName}.`;
     case 'a hero lacks the Spy mastery to Assassinate':

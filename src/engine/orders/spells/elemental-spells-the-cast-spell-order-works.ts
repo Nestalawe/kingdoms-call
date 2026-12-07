@@ -15,8 +15,9 @@ import {
   THE_PHASE_THE_LINE_IS_WRITTEN_IN,
 } from '../../turn/events-and-their-audiences.ts';
 import { blessWardNegates } from '../../magic/plague-and-bless-ward.ts';
-import { resolveUnitGainInProvince } from '../../battle/hosts-gained-in-a-province.ts';
+import { aHeroMayRaiseNoCompaniesHere, resolveUnitGainInProvince } from '../../battle/hosts-gained-in-a-province.ts';
 import { asItsGuardReadsIt } from '../../rules-on-plain-values/a-guarded-value-read-as-it-is-and-a-skill-held-above-nothing.ts';
+import { THE_RACE_A_SUMMONED_ELEMENTAL_IS_MADE_AS } from '../../rules-on-plain-values/a-company-that-leaves-no-grave-a-summoned-elemental-a-groves-ents-or-a-wild-hunts-beast.ts';
 import {
   aRealmsNameOrNone,
   theProvinceTheCasterStandsIn,
@@ -133,6 +134,7 @@ export function workFlood({ turnContext, G, c, ph, targetProv }: TheNamesAnActio
 /** The work of elemental-summon (`elemental_summon`): its branch of resolveCastSpellOrder's chain, moved as it was
  *  (plan P1-19z); false where the cast ends here (no skill gain), true where the spell is worked. */
 export function workElementalSummon({ turnContext, G, c, ph, prov }: TheNamesAnActionSpellIsHanded): boolean {
+  if (aHeroMayRaiseNoCompaniesHere(turnContext, c, prov)) return false; // R-250 (b): a neutral realm's host stands here
   if (c._elementalSummonedThisTurn) {
     emit(turnContext, {
       type: 'system',
@@ -154,7 +156,7 @@ export function workElementalSummon({ turnContext, G, c, ph, prov }: TheNamesAnA
   const elemental = {
     type: pick.type,
     quality: 'Veteran',
-    race: 'Elemental',
+    race: THE_RACE_A_SUMMONED_ELEMENTAL_IS_MADE_AS, // by it, its death leaves no grave (R-254)
     unitName: pick.unitName,
     _temporary: true,
     _expiresAfterPhase: -1,

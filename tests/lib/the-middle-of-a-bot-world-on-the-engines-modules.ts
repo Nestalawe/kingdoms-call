@@ -98,6 +98,9 @@ export function aBotBoard(seed: number) {
     JSON.stringify(quietly(() => generateNewGame(setups, { cols: 10, rows: 8 }, 999, {}))),
   );
   const G = made as World;
+  // a game begun before R-255 (no mark): its three realms keep their diplomacy, which the cases staged on it pin; R-255's
+  // own tests mark it (unit/a-game-begun-with-three-realms-or-fewer-may-only-declare-war)
+  Reflect.deleteProperty(G, 'diplomacyWarOnly');
   G.relations = { '0-1': 'enemy', '0-2': 'allied', '1-2': 'peace' };
   // the three realms have met, as their relations say: a card each for the other two (a realm reads one it never met as
   // neutral, B-17bv)

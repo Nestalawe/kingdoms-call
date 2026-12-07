@@ -15,6 +15,7 @@ import {
   THE_PHASE_THE_LINE_IS_WRITTEN_IN,
 } from './events-and-their-audiences.ts';
 import type { TurnContext } from './context.ts';
+import { syncAllMaxHp } from '../heroes/experience-skill-rises-and-earned-hp.ts';
 import { theOneThePickFell } from '../orders/spells/what-an-action-spell-of-the-cast-spell-order-is-handed.ts';
 import { asItsGuardReadsIt } from '../rules-on-plain-values/a-guarded-value-read-as-it-is-and-a-skill-held-above-nothing.ts';
 import { theReturnARealmsAlignmentGivesItsFallen } from '../rules/the-registry-of-alignment-abilities.ts';
@@ -486,4 +487,9 @@ export function newTurnCounterKingSuccessionSummonsAndSpellsEndAndTheGrandDesign
       phase: THE_PHASE_THE_LINE_IS_WRITTEN_IN,
     });
   });
+
+  // ── MAX-HP SYNC, ONCE MORE (R-249) ── the Grand Library's discovery and a new king's own discoveries (Royal
+  // Physicians) come after the end-of-turn sync: told now, naming the discovery, not left for next turn's save upgrade
+  // to make silently.
+  syncAllMaxHp(turnContext);
 }

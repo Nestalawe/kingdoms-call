@@ -27,6 +27,7 @@ import {
 } from '../rules-on-plain-values/the-share-a-march-into-a-province-maps-and-the-coast-a-voyage-charts.ts';
 import {
   aColumnIsTurnedBackAtANeutralRealmsBorder,
+  aColumnIsTurnedBackWhereANeutralRealmsHostStands,
   aColumnLeadingShipsMayNotStepFromLandToLand,
   aMarchsStepLandsFromTheSea,
   canEnterTerrain,
@@ -42,7 +43,13 @@ import {
   THE_PHASE_THE_LINE_IS_WRITTEN_IN,
 } from '../turn/events-and-their-audiences.ts';
 import { noteBattleLoss } from '../turn/mercenary-ids-and-battle-records.ts';
-import { applyEvilConquest, areEnemies, relationBetween, setProvinceOwner } from '../realms/relations-and-captures.ts';
+import {
+  applyEvilConquest,
+  areEnemies,
+  relationBetween,
+  setProvinceOwner,
+  theNeutralRealmWhoseHostStandsInTheWay,
+} from '../realms/relations-and-captures.ts';
 import { creditBattle } from '../titles/title-holders-and-battle-merit.ts';
 import { effStat, isVeiled } from '../heroes/effective-skills-and-hidden-heroes.ts';
 import { clearNavalHold, navalHeldIn, navalHoldLine } from '../units/sea-lift-stranding-and-retreats.ts';
@@ -313,6 +320,36 @@ export function resolveMoveOrder(
         provinceName: toProv.name,
         realmName: player.name,
         otherRealmName: (G.players[toProv.owner]?.name ?? '') || null,
+      },
+      audience: { actor: c.player, realms: [c.player] },
+      hero: THE_HERO_WHOSE_ORDER_IS_RESOLVING,
+      phase: THE_PHASE_THE_LINE_IS_WRITTEN_IN,
+      province: toProv.id,
+    });
+    return;
+  }
+  // R-250: nor may he lead companies into a province where the host of a realm his own is merely neutral with stands,
+  // whoever owns it (nobody, a guard's, an enemy's), unless it is his realm's ground or an ally's: turned back the same
+  // way, at every step of a march or a voyage. A lone hero walks in.
+  const theNeutralHostsRealm = theNeutralRealmWhoseHostStandsInTheWay(turnContext, c.player, toProv);
+  if (
+    theNeutralHostsRealm != null &&
+    aColumnIsTurnedBackWhereANeutralRealmsHostStands(
+      c.player,
+      toProv.owner,
+      (asItsGuardReadsIt(c.armies) ?? []).length,
+      relationBetween(turnContext, c.player, toProv.owner),
+      [relationBetween(turnContext, c.player, theNeutralHostsRealm)],
+    )
+  ) {
+    emit(turnContext, {
+      type: 'move',
+      fact: {
+        kind: "a column is turned back where a neutral realm's host stands",
+        heroName: c.name,
+        provinceName: toProv.name,
+        realmName: player.name,
+        otherRealmName: (G.players[theNeutralHostsRealm]?.name ?? '') || null,
       },
       audience: { actor: c.player, realms: [c.player] },
       hero: THE_HERO_WHOSE_ORDER_IS_RESOLVING,
@@ -818,6 +855,8 @@ export function resolveMoveOrder(
 
   if (neutralGuard && toProv.owner === null && (asItsGuardReadsIt(c.armies) ?? []).length > 0) {
     c._attackedFrom = prov.id; // track for retreat
+    // R-250 (c): the realm that begins the battle against the guard is the one that fights it on, with its allies
+    if (!toProv._battleUnresolved || toProv._battleBegunBy == null) toProv._battleBegunBy = c.player;
     // ── CONTINGENT UNIFY (AK 4.1.2) ── Check if other friendly characters also have a Move
     // order to this province this phase
     const phOrders = asItsGuardReadsIt(G.turnOrders) ?? {};
@@ -1995,6 +2034,7 @@ export function resolveMoveOrder(
       // pre-battle duel), but their surviving troops still hold the ground. They fight as a
       // commanderless garrison — no Tactical, no duel, no spells — but they DO fight.
       c._attackedFrom = prov.id;
+      if (!toProv._battleUnresolved || toProv._battleBegunBy == null) toProv._battleBegunBy = c.player; // R-250 (c)
       if (_fmSlip && kcRng() < 0.5) {
         toProv._battleUnresolved = true;
         emit(turnContext, {

@@ -411,6 +411,8 @@ export interface PlayerView {
   realms: RealmAsSeen[];
   /** Safe Start: no diplomacy before turn SAFE_START_TURN. */
   safeStart: boolean;
+  /** R-255: the game was begun with three realms or fewer, and may only declare war (a game saved before R-255: no). */
+  diplomacyWarOnly: boolean;
   /** The titles, worked out from the whole world (computeStandings, computeMinorTitles), as the report reads them. Who
    *  holds each title, the standings, the minor titles, and this realm's place in each race: from turn
    *  TITLES_PUBLIC_FROM_TURN, or once the game is over (null before). Always: its share of the world's tax for the
@@ -1005,6 +1007,7 @@ export function playerView(state: GameState, realm: number, itsLines?: WhatItsLi
     graveIntel: graveIntelFor(state, me),
     realms,
     safeStart: !!world.safeStart,
+    diplomacyWarOnly: world.diplomacyWarOnly === true,
     titles: {
       public: titlesPublic,
       holders: titlesPublic ? standingsNow.titles : null,

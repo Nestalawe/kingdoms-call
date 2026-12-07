@@ -335,6 +335,35 @@ describe('a battle left unresolved is fought again (resolveStalledBattles)', () 
       allText(b).includes(`${c.name} finally overcomes the defenders and claims ${b.X.name}!`),
     );
   });
+  test("R-250 (c): a guard's battle is pressed only by the realm that began it and its allies, never by a neutral realm's stronger host", () => {
+    // realm 1 began it; realm 2, at peace with realm 1, stands there stronger; realm 0 is realm 2's ally, not realm 1's
+    const staged = (begunBy: number, ...hosts: [number, number][]) => {
+      const b = fresh();
+      b.G.relations['1-2'] = 'neutral';
+      const heroes = hosts.map(([player, troops]) => hero(b, { player, at: b.X, troops, quality: 'Elite', land: 1 }));
+      const g = hero(b, { player: null, at: b.X, troops: 2, quality: 'Green' });
+      Object.assign(g, { name: 'Ulric', _isNeutralGuard: true });
+      b.X.neutralDefenders = [...g.armies];
+      b.X.npcArmies = 2;
+      b.X._battleUnresolved = true;
+      b.X['_battleBegunBy'] = begunBy;
+      resolveStalledBattles(b.tc, PH);
+      const pressed = heroes.map((h) => allText(b).includes(`${h.name} presses the attack on Ulric`));
+      return { pressed, fought: heroes.map((h) => h._foughtStalledBattlePhase === PH), owner: b.X.owner };
+    };
+    const theStarterAndANeutralHost = staged(1, [1, 4], [2, 12]);
+    expect([theStarterAndANeutralHost.pressed, theStarterAndANeutralHost.fought]).toEqual([
+      [true, false],
+      [true, false],
+    ]);
+    expect([null, 1]).toContain(theStarterAndANeutralHost.owner);
+    // the side that began it includes its allies: realm 2 began it, realm 0 (its ally) presses it, the stronger
+    const anAllyOfTheStarter = staged(2, [2, 2], [0, 12]);
+    expect(anAllyOfTheStarter.pressed).toEqual([false, true]);
+    // nobody of the side that began it is left: the neutral host takes no part, and the ground stays nobody's
+    const onlyANeutralHostLeft = staged(1, [2, 12]);
+    expect(onlyANeutralHostLeft).toEqual({ pressed: [false], fought: [false], owner: null });
+  });
   test('an attacker the guard throws back retreats to his own ground next door, or with no way out stays pinned', () => {
     for (const way of ['home', 'none'] as const) {
       const b = fresh();
@@ -389,6 +418,21 @@ describe('a host gained in a province (resolveUnitGainInProvince)', () => {
       expect(resolveUnitGainInProvince(b.tc, c, b.X, PH)).toBe(false);
       expect(b.X.owner).toBe(owner);
       expect(b.lines().some((l) => (l.targets ?? []).includes(owner) && l.text.includes(why))).toBe(true);
+    }
+  });
+  test("R-250: where a neutral realm's host stands on ground nobody holds, a host he gained makes no move on it; an ally's host is no bar", () => {
+    // realm 1 and realm 2 neutral (set here); realm 0 and realm 2 allied
+    for (const [mine, theirs, taken] of [
+      [1, 2, false],
+      [0, 2, true],
+    ] as const) {
+      const b = fresh();
+      b.G.relations['1-2'] = 'neutral'; // (the board's 'peace' is no state the turn knows: KD to be filed)
+      hero(b, { player: theirs, at: b.X, troops: 2 });
+      const c = hero(b, { player: mine, at: b.X, troops: 2 });
+      expect(resolveUnitGainInProvince(b.tc, c, b.X, PH)).toBe(false);
+      expect(b.X.owner).toBe(taken ? mine : null);
+      expect(allText(b).includes(`${c.name}'s new host makes no move on ${b.X.name}`)).toBe(!taken);
     }
   });
   test('ground with nobody to defend it is taken at once; a realm’s is remembered as taken from it', () => {

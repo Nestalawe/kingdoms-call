@@ -2,6 +2,7 @@ import { THE_RACE_A_COMPANY_OR_PROVINCE_OF_NO_RACE_READS_AS } from '../../conten
 import { THE_STATES_TWO_REALMS_STAND_IN } from '../../content/the-relations-between-two-realms-the-three-states-a-pair-stands-in-and-the-treat-declaration.ts';
 import { theStateThePairsEntryHolds } from '../rules-on-plain-values/how-two-realms-stand-the-key-of-the-pair-and-the-state-its-entry-holds.ts';
 import { isTheRaceTheWildsOrOneOfItsSubRaces } from '../rules-on-plain-values/whether-a-race-is-the-wilds-or-one-of-its-sub-races.ts';
+import { aNeutralRealmsHostStandsInTheWay } from '../rules-on-plain-values/where-a-column-may-step-the-ground-a-neutral-realms-border-and-ships-over-land.ts';
 import { kcRng } from '../rng.ts';
 import { QUALITY_TIERS } from '../army-tables.ts';
 import { consecCaptureXpPct } from '../heroes/fame-and-consecration.ts';
@@ -211,6 +212,41 @@ export function areAllied(
   b: number | null | undefined,
 ) {
   return relationBetween(turnContext, a, b) === THE_STATES_TWO_REALMS_STAND_IN.allied;
+}
+/** The realms other than `realm` whose companies stand in a province (R-250): each hero of a realm there who leads any
+ *  company, living or a fallen one's leaderless host; in the order the heroes stand in the state, once each. A guard or
+ *  a wanderer serves no realm and is none of them. */
+export function theOtherRealmsWhoseCompaniesStandInAProvince(
+  turnContext: Pick<TurnContext, 'G'>,
+  realm: number | null | undefined,
+  provId: number,
+): number[] {
+  const realms: number[] = [];
+  turnContext.G.characters.forEach((h) => {
+    if (!(h.alive || h._leaderlessHost) || h.location !== provId || h.player == null || h.player === realm) return;
+    if (h.armies.length === 0 || realms.includes(h.player)) return;
+    realms.push(h.player);
+  });
+  return realms;
+}
+/** The realm whose host stands in a hero's way in a province (R-250: aNeutralRealmsHostStandsInTheWay, on the turn's
+ *  relations), the first such in the state's order, or null where none does: a realm his own is merely neutral with
+ *  holds companies there, and the province is neither his realm's ground nor an ally's. */
+export function theNeutralRealmWhoseHostStandsInTheWay(
+  turnContext: Pick<TurnContext, 'G'>,
+  realm: number | null | undefined,
+  prov: Pick<Province, 'id' | 'owner'>,
+): number | null {
+  const others = theOtherRealmsWhoseCompaniesStandInAProvince(turnContext, realm, prov.id);
+  const relations = others.map((o) => relationBetween(turnContext, realm, o));
+  const inTheWay = aNeutralRealmsHostStandsInTheWay(
+    realm,
+    prov.owner,
+    relationBetween(turnContext, realm, prov.owner),
+    relations,
+  );
+  if (!inTheWay) return null;
+  return others[relations.indexOf(THE_STATES_TWO_REALMS_STAND_IN.neutral)] ?? null;
 }
 // A realm may declare a Treat or war only on a realm it has met (its record of meetings): diplomacy's resolution reads
 // no other declaration, and the bots' grudge is recorded only from a war it would read.

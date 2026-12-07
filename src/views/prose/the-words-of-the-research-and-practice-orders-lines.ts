@@ -14,6 +14,7 @@ import type {
 import { KC_SKILL_LABELS as SKILL_LABELS } from '../../content/kingdoms-call-data.ts';
 import { fmtRoll, theWordsOfASkillInPlay } from './the-words-of-a-roll-a-host-and-a-skill-shown.ts';
 import { theWordsInATableFor } from './the-words-of-the-order-dispatchs-lines.ts';
+import { theMaximumHpARiseBrings } from './the-words-of-a-heros-experience-lines.ts';
 
 /** A skill's name, by its slug (the slug itself when the table has none). */
 function theSkillsName(skill: string): string {
@@ -81,7 +82,7 @@ export function theWordsOfTheResearchAndPracticeOrdersLine(fact: TheFactOfTheRes
     case 'a hero practises a skill and improves': {
       const bonusReason = theReasonForThePracticesChance(fact);
       const pupilNote = thePupilsAHeroTrains(fact.skill, fact.pupils);
-      return `${fact.heroName} practises ${theSkillsName(fact.skill)} and improves to level ${String(fact.level)}${theWordsOfASkillInPlay(fact.skillInPlay)}!${fact.mentored ? '' : ' ' + fmtRoll(fact.chance, fact.roll)}${bonusReason}${pupilNote}${fact.maxHpRise > 0 ? ` (Max HP +${String(fact.maxHpRise)} → ${String(fact.maxHp)}.)` : ''}`;
+      return `${fact.heroName} practises ${theSkillsName(fact.skill)} and improves to level ${String(fact.level)}${theWordsOfASkillInPlay(fact.skillInPlay)}!${fact.mentored ? '' : ' ' + fmtRoll(fact.chance, fact.roll)}${bonusReason}${pupilNote}${theMaximumHpARiseBrings(fact.maxHpRise, fact.maxHp, fact.maxHpFrom)}`;
     }
     case "a hero's wage rises with his renown":
       return `💰 ${fact.heroName}'s growing renown raises their wage to ${String(fact.wage)}g/turn (was ${String(fact.wasWage)}g/turn).`;

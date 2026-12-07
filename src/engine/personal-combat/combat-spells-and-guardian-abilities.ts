@@ -23,6 +23,7 @@ import {
   pcMeleeDamage,
   pcStunTurned,
   pcTakeHit,
+  aHitHeldToHalfHisMostHp,
 } from './to-hit-wounds-stuns-and-courage.ts';
 import { asItsGuardReadsIt } from '../rules-on-plain-values/a-guarded-value-read-as-it-is-and-a-skill-held-above-nothing.ts';
 import { pcCombatXP } from './melee-flight-and-archery.ts';
@@ -288,7 +289,9 @@ function applyTheStepsOfACombatSpell(
         if (typeof step.theDamage === 'number') d = step.theDamage;
         else for (let i = 0; i < step.theDamage.theDice; i++) d += rng(step.theDamage.eachFrom, step.theDamage.eachTo);
         const dealt = pcTakeHit(turnContext, target, d, narrative, caster.name, spellName);
-        if (step.theCastersRecoil !== null) caster.hp -= step.theCastersRecoil;
+        // the recoil is a hit on the caster, held to half his most HP (R-248)
+        if (step.theCastersRecoil !== null)
+          caster.hp -= aHitHeldToHalfHisMostHp(caster, step.theCastersRecoil, narrative);
         if (dealt) writeTheLineOfACombatSpellsHit(caster, target, step.theLine, dealt, narrative);
         break;
       }
@@ -712,7 +715,8 @@ export function pcMonsterSpecial(
   // foe's CURRENT HP in half.
   const hv = /(\d+)% halves current hp/i.exec(eff);
   if (hv && foe.hp > 1 && kcRng() * 100 < parseInt(String(hv[1]))) {
-    const _cut = Math.floor(foe.hp / 2);
+    // a hit, held to half his most HP (R-248): half his current HP never reaches it, so the cap never bites here
+    const _cut = aHitHeldToHalfHisMostHp(foe, Math.floor(foe.hp / 2), narrative);
     foe.hp -= _cut;
     narrate(narrative, {
       kind: "death's touch tears the foe's strength in half",

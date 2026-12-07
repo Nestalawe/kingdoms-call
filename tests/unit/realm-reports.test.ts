@@ -23,6 +23,8 @@
 //   its whole audience beside it too, the one emit stores so (the gate reads it: B-18f).
 // - A force drawn up for battle carries its kind into the realm's chronicle, and no other line does, whatever its words
 //   open with and whatever lines the realm can't read come before it: the pages draw a force's rows by it alone.
+// - Each line carries the names its words still write (R-251), whose each is kept only where the realm may know it: a
+//   hidden face's realm for his own realm alone, an unmet realm's on a line it is no party to for none (R-046).
 // - One realm's report (buildTurnReport, src/views/turn-report.ts, P1-10b30) on its view (playerView) of a world
 //   staged for it, which no game of the matrix builds: a Good realm's Wonder's tax, Enslave's gold off the tax, the
 //   minor titles' gold and the Thief network (B-06c), the Host-Leader's cut, titles not yet public or another realm's
@@ -45,6 +47,7 @@ import {
 } from '../lib/the-middle-of-a-bot-world-in-a-turn-on-the-engines-modules.ts';
 import { timeLimitForPropertyRuns } from '../lib/time-limits.ts';
 import type { LineAudience } from '../../src/engine/turn/events-and-their-audiences.ts';
+import type { ANameALineRecords } from '../../src/engine/rules-on-plain-values/a-name-a-line-records-and-where-it-stands-in-its-words.ts';
 
 const engine = await loadTheEngineOnItsModules({ seed: 1 });
 const restoreLog = quietEngineLog(engine);
@@ -77,6 +80,7 @@ const playerEvents = playerEventsAsItsModuleExportsIt as unknown as (
   sight: { presenceByPhase: unknown; battleCommanders: unknown; clairWatch: unknown },
   theKindOfEachLine: (string | null)[],
   theAudienceOfEachLine: LineAudience[],
+  theNamesOfEachLine?: (ANameALineRecords[] | null)[],
 ) => { lastTurnLog: Line[]; spyActivity: { provId: number; lines: { phase: number; text: string }[] }[] };
 /** The turn's sight, as the context starts it: nobody has stood anywhere in a phase, fought or watched yet. */
 const sight = {
@@ -102,6 +106,7 @@ interface Line {
   charId: unknown;
   phase: unknown;
   kind?: unknown;
+  names?: unknown;
 }
 interface Entry {
   type: string;
@@ -370,6 +375,71 @@ test("a line the realm can't read, before a force's row: the kind sits on the fo
     ['⚑FORCE⚑{"name":"Aldric"}', 'a force drawn up for battle'],
     ['⚑FORCE⚑ [a battle decided]', undefined],
   ]);
+});
+
+test('each line carries the names its words still write, whose each is only where the realm may know it (R-251, R-046)', () => {
+  // A line the world is told, naming realm 2, a hero of realm 2 and a hero of realm 1 whose items hide his face. Realm
+  // 0 has met no one: realm 2's name is masked, so its name leaves the line, and its hero's realm is kept from it; the
+  // hidden face's realm is realm 1's alone; the mark of a hidden face is never carried.
+  const theirs = G.players as unknown as { name: string; _encountered?: number[] }[];
+  const realm2 = theirs[2]?.name;
+  if (!realm2) throw new Error('realm 2 has no name');
+  const state = {
+    ...tc.G,
+    players: theirs.map((p, i) => (i === 0 || i === 1 ? { ...p, _encountered: [] } : p)),
+  } as unknown as TurnContext['G'];
+  const line: Entry = {
+    type: 'system',
+    text: `Wenna of ${realm2} rides beside Hob.`,
+    actor: null,
+    targets: [],
+    public: true,
+    provinceId: null,
+    charId: null,
+    charIds: null,
+    phase: 2,
+  };
+  const names: ANameALineRecords[] = [
+    { name: realm2, is: 'realm', whose: 2 },
+    { name: 'Wenna', is: 'hero', whose: 2 },
+    { name: 'Hob', is: 'hero', whose: 1, whoseIsHidden: true },
+    { name: 'Nowhere', is: 'province' },
+  ];
+  const read = (realm: number) =>
+    playerEvents([{ ...line }], state, realm, sight, [null], theirAudiences([line]), [names]).lastTurnLog[0];
+  expect(read(0)).toMatchObject({ text: 'Wenna of an unknown realm rides beside Hob.' });
+  expect(read(0)?.names).toEqual([
+    { name: 'Wenna', is: 'hero' },
+    { name: 'Hob', is: 'hero' },
+  ]);
+  expect(read(1)?.names).toEqual([
+    { name: 'Wenna', is: 'hero' },
+    { name: 'Hob', is: 'hero', whose: 1 },
+  ]);
+  expect(read(2)?.names).toEqual([
+    { name: realm2, is: 'realm', whose: 2 },
+    { name: 'Wenna', is: 'hero', whose: 2 },
+    { name: 'Hob', is: 'hero' },
+  ]);
+  // A line realm 0 is a party to keeps the unmet realm's name in its words, but carries no name holding it.
+  const itsOwn = playerEvents(
+    [{ ...line, actor: 0 }],
+    state,
+    0,
+    sight,
+    [null],
+    theirAudiences([{ ...line, actor: 0 }]),
+    [names],
+  ).lastTurnLog[0];
+  expect(itsOwn?.text).toBe(`Wenna of ${realm2} rides beside Hob.`);
+  expect(itsOwn?.names).toEqual([
+    { name: 'Wenna', is: 'hero', whose: 2 },
+    { name: 'Hob', is: 'hero' },
+  ]);
+  // A line with no names recorded (no fact) carries none.
+  expect(
+    playerEvents([{ ...line }], state, 2, sight, [null], theirAudiences([line])).lastTurnLog[0],
+  ).not.toHaveProperty('names');
 });
 
 describe("the spy feed: what rival heroes do there, never their realm's news (R-118)", () => {

@@ -17,7 +17,7 @@ import {
 } from '../../turn/events-and-their-audiences.ts';
 import { theCorpseCartersPriceForARealm } from '../../realms/the-corpse-carters-price-for-a-realm.ts';
 import { effStat } from '../../heroes/effective-skills-and-hidden-heroes.ts';
-import { resolveUnitGainInProvince } from '../../battle/hosts-gained-in-a-province.ts';
+import { aHeroMayRaiseNoCompaniesHere, resolveUnitGainInProvince } from '../../battle/hosts-gained-in-a-province.ts';
 import { theProvinceIsHanded, theRealmIsHanded } from '../recruit-and-hire-orders-companies-mercenaries-and-heroes.ts';
 import { asItsGuardReadsIt } from '../../rules-on-plain-values/a-guarded-value-read-as-it-is-and-a-skill-held-above-nothing.ts';
 import { servesARealm } from '../spells/what-an-action-spell-of-the-cast-spell-order-is-handed.ts';
@@ -52,6 +52,7 @@ export function resolveHarvestTheFieldOrder(
     return;
   }
   theProvinceIsHanded(prov); // the province he stands in (processOrder's: there is one)
+  if (aHeroMayRaiseNoCompaniesHere(turnContext, c, prov)) return; // R-250 (b): a neutral realm's host stands here
   const hGraves = prov.battleGraves ?? [];
   if (hGraves.length === 0) {
     emit(turnContext, {

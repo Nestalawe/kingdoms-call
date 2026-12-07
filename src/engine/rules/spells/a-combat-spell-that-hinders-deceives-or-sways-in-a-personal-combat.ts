@@ -17,20 +17,21 @@ import type {
   AStepOfACombatSpell,
   TheStagesOfEachHookPoint,
 } from '../the-registry-of-content-effects.ts';
+import { theRoundsAStunOfTheMindHolds } from './a-combat-spell-that-harms-in-a-personal-combat.ts';
 
 type TheStages = TheStagesOfEachHookPoint['personalCombat'];
 
 const MIRROR_IMAGES_IN_COMBAT = ROWS['mirror-image'].combat;
 const INVISIBILITYS_IN_COMBAT = ROWS.invisibility.combat;
 const CURSES_IN_COMBAT = ROWS.curse.combat;
+const CONTROL_UNDEADS_IN_COMBAT = ROWS['control-undead'].combat;
 
 export const A_COMBAT_SPELL_THAT_HINDERS_TAKES_HOLD = {
-  // MIRROR IMAGE, REBUILT. Measured, it was the worst thing a hero could do with an action: a fully trained Illusory
-  // adept beat a Lich Acolyte 100% of the time casting nothing at all, and 94.3% casting this. Two faults. The phantom
-  // was a FULL-strength copy of the victim, so shattering it took as long as winning the real fight; and the caster
-  // "concentrated", meaning they stood still for every round the illusion lasted. An illusion now carries a share of the
-  // victim's health, fades of its own accord after a few rounds, and — the change that matters — the caster is free to
-  // act while the victim's attention is on it. Casting it again while an illusion fights dissipates both images.
+  // MIRROR IMAGE. The phantom carries a share of the victim's health, not a full-strength copy (shattering a full copy
+  // took as long as winning the real fight), and fades of its own accord after a few rounds. Its caster concentrates
+  // while it holds and takes no action of his own (R-246, which undid an earlier rebuild that let him act freely): the
+  // resolver (resolvePersonalCombat) gives him no turn, and no flight, until the image ends. So the case of an image
+  // that fights is met by no caster's cast; were it met, both images would vanish.
   'mirror-image': (facts): readonly AStepOfACombatSpell[] => {
     if (facts.theFightsMirrorImage === 'there is no fight')
       return [{ kind: 'a line', theLine: { kind: 'the caster conjures a mirror image' } }];
@@ -103,14 +104,15 @@ export const A_COMBAT_SPELL_THAT_HINDERS_TAKES_HOLD = {
       },
     ];
   },
-  // An undead foe is gripped for a round a level, the level counted to 5 (the line printed the RAW level while the grip
-  // applied the capped one: a Necromancy 8 caster was told "8 rounds" and got 5).
+  // An undead foe is gripped as long as a Psychic Blast stuns (R-247): 1 round and 1 more for every two levels, the
+  // level counted to 5 (1 at Necromancy 1, 3 at 4 and 5), doubled against a guardian weak to Necromancy; the
+  // Dreamstone's round is the Blast's alone.
   'control-undead': (facts): readonly AStepOfACombatSpell[] =>
     facts.theTarget.isUndead
       ? [
           {
             kind: 'a stun',
-            theRounds: Math.max(1, facts.theLevelCountedTo5),
+            theRounds: theRoundsAStunOfTheMindHolds(CONTROL_UNDEADS_IN_COMBAT, facts),
             theSource: { kind: "a caster's grip" },
             theLine: 'the caster seizes the undead target',
           },

@@ -14,6 +14,7 @@
 import type { TheAudienceOfAKindOfLine } from '../turn/events-and-their-audiences.ts';
 import type { AHitPointRiseAsTheLineTellsIt } from '../personal-combat/the-facts-a-personal-combats-lines-record.ts';
 import type { ASkillInPlayAsALineTellsIt } from './effective-skills-and-hidden-heroes.ts';
+import type { ACauseOfAHerosMaximumHp } from './skills-and-hp.ts';
 
 /** What a line of a hero's experience and hit points records. */
 export type TheFactOfAHerosExperienceLine =
@@ -37,6 +38,9 @@ export type TheFactOfAHerosExperienceLine =
       skillInPlay: ASkillInPlayAsALineTellsIt | null;
       /** The maximum HP the rise brings (0: none), and his maximum HP after it. */
       maxHpRise: number;
+      /** What brings it (R-249): the discoveries that apply to him now he holds the skill (Barkskin, at his first level
+       *  of Druid); none: nothing beyond the skill. */
+      maxHpFrom: readonly ACauseOfAHerosMaximumHp[];
       maxHp: number;
     }
   | { kind: 'a hero attains mastery of a skill'; heroName: string; skill: string; level: number }
@@ -57,8 +61,21 @@ export type TheFactOfAHerosExperienceLine =
       by: number;
       maxHp: number;
       hp: number;
+      /** What made it rise (R-249): the discoveries and items that add more than when a line last told his maximum
+       *  (gained), and those that add less (lost), each left out (undefined) when it names none; neither: no cause found (none the game
+       *  makes). */
+      gained?: readonly ACauseOfAHerosMaximumHp[] | undefined;
+      lost?: readonly ACauseOfAHerosMaximumHp[] | undefined;
     }
-  | { kind: "a hero's maximum hit points fall as the phase ends"; heroName: string; by: number; maxHp: number };
+  | {
+      kind: "a hero's maximum hit points fall as the phase ends";
+      heroName: string;
+      by: number;
+      maxHp: number;
+      /** What made it fall (R-249), as a rise's: the item given away (lost), the discovery that no longer applies. */
+      gained?: readonly ACauseOfAHerosMaximumHp[] | undefined;
+      lost?: readonly ACauseOfAHerosMaximumHp[] | undefined;
+    };
 
 /** Each kind's audience (each is filed on its own): its event's, but a hero's hardening and his maximum-HP rise, his
  *  realm's alone (R-117, R-118), which emit takes only told to that realm (each kind keeps its own audience in the

@@ -336,6 +336,9 @@ export function board(engine: TheEngineOnItsModules, world: string, ph: number) 
   tc._currentPhase = ph;
   tc._logCtx.phase = ph;
   const G = tc.G as unknown as World;
+  // a game begun before R-255 (no mark): its three realms keep their diplomacy, which the cases staged on it pin; R-255's
+  // own tests mark it (unit/a-game-begun-with-three-realms-or-fewer-may-only-declare-war)
+  Reflect.deleteProperty(G, 'diplomacyWarOnly');
   G.relations = { '0-1': 'enemy', '0-2': 'allied', '1-2': 'peace' };
   G.characters = [];
   G.turnOrders = {};

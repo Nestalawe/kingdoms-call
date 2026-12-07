@@ -1808,7 +1808,7 @@ export const SANCTUARY_CASES: CastSpellOrderCase[] = [
 ];
 export const DIVINE_JUDGMENT_CASES: CastSpellOrderCase[] = [
   {
-    name: 'Divine Judgment (White 9): 10 and 3 a level of holy damage (to 5: 25) and 2 and one for each two levels of his companies (4) smitten',
+    name: 'Divine Judgment (White 9): 10 and 3 a level of holy damage (to 5: 25), held to 20 (half his 40 HP, R-248), and 2 and one for each two levels of his companies (4) smitten',
     stage(b) {
       const m = leads(rival(b, { hp: 40 }), companies(6, 'Men-at-Arms', 'Veteran'));
       m.maxHp = 40;
@@ -1822,16 +1822,16 @@ export const DIVINE_JUDGMENT_CASES: CastSpellOrderCase[] = [
         got: {
           told: says(
             o,
-            `⚡ ${s.hero.name} calls down Divine Judgment on ${m.name} — 25 holy damage, and 4 of their units are smitten to ash!`,
+            `⚡ ${s.hero.name} calls down Divine Judgment on ${m.name} — 20 holy damage, and 4 of their units are smitten to ash! The hit is held back: no single hit can take more than half a fighter's strength.`,
           ),
           victim: toldTo(
             o,
-            `⚡ Divine Judgment falls on ${m.name} from ${s.hero.name} — 25 holy damage, 4 units smitten.`,
+            `⚡ Divine Judgment falls on ${m.name} from ${s.hero.name} — 20 holy damage, 4 units smitten. The hit is held back: no single hit can take more than half a fighter's strength.`,
           ),
           hp: char(o, m).hp,
           companies: char(o, m).armies.length,
         },
-        want: { told: true, victim: [1], hp: 15, companies: 2 },
+        want: { told: true, victim: [1], hp: 20, companies: 2 },
       };
     },
   },
@@ -1839,13 +1839,14 @@ export const DIVINE_JUDGMENT_CASES: CastSpellOrderCase[] = [
     name: 'Divine Judgment never kills: a hero of little health is left at 1 HP',
     stage(b) {
       const m = rival(b, { hp: 10 });
+      m.hp = 3; // R-248: the 25 is held to half his most HP, so he must stand below that to be left at 1
       const s = priest(b, 9, 'Divine Judgment', m.id);
       return { ...s, mark: m, orders: [...s.orders, standsWatch(m)] };
     },
     check(o, s) {
       const m = must(s.mark, 'the mark');
       return {
-        got: { told: says(o, `— 25 holy damage!`), alive: char(o, m).alive, hp: char(o, m).hp },
+        got: { told: says(o, ` holy damage! The hit is held back`), alive: char(o, m).alive, hp: char(o, m).hp },
         want: { told: true, alive: true, hp: 1 },
       };
     },
@@ -3501,6 +3502,26 @@ export const ELEMENTAL_SUMMON_CASES: CastSpellOrderCase[] = [
     stage: (b) => elementalist(b, 1, 'Elemental Summon'),
     check(o, s) {
       return { got: { owner: province(o, b0(s)).owner }, want: { owner: 0 } };
+    },
+  },
+  {
+    // R-250 (b): a lone mage may walk in where a neutral realm's host stands, but summons nothing there
+    name: "Elemental Summon is refused in ground nobody holds while a neutral realm's host stands there",
+    stage(b) {
+      b.G.relations['0-2'] = 'neutral';
+      hero(b, { player: 2, at: b.X, troops: 2 });
+      return elementalist(b, 1, 'Elemental Summon');
+    },
+    check(o, s) {
+      return {
+        got: {
+          refused: says(o, `${s.hero.name} may raise or summon no companies in ${b0(s).name} while the host of `),
+          summoned: says(o, 'tears open a rift'),
+          companies: (o.world.characters.find((c) => c.id === s.hero.id)?.armies ?? []).length,
+          owner: province(o, b0(s)).owner,
+        },
+        want: { refused: true, summoned: false, companies: 0, owner: null },
+      };
     },
   },
 ];

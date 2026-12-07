@@ -22,7 +22,8 @@ import {
   skillFameLabelM,
   topSkillOf,
 } from '../engine/rules-on-plain-values/skills-in-order-and-a-heros-fame-in-words.ts';
-import { marchSpeedBonus, navalSpeedBonus } from '../engine/units/movement.ts';
+import { garrisonMoveRate, marchSpeedBonus, navalSpeedBonus } from '../engine/units/movement.ts';
+import { theRaceARecruitedCompanyTakes } from '../engine/rules-on-plain-values/the-race-a-recruited-company-takes-its-provinces-or-the-wilds.ts';
 import { getFlyCapability } from '../engine/rules-on-plain-values/units-that-fly-sail-or-can-be-carried-through-the-air.ts';
 import {
   THE_PERCENT_CHANCE_A_PRACTICE_ALONE_RAISES_A_SKILL_FROM_EACH_LEVEL,
@@ -171,6 +172,8 @@ interface AMercenaryBandAsTheReportShowsIt {
   location: string;
   locationId: AMercenaryBandAsSeen['location'];
   isSea: AMercenaryBandAsSeen['isSea'];
+  moveRate?: number;
+  moveKind?: 'sea' | 'air' | 'land';
 }
 type AMercenaryBandAsSeen = PlayerView['mercenariesItSees'][number];
 /** A title this realm lost this turn (its record), as the Titles card reads it. */
@@ -906,6 +909,11 @@ export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheR
       location: (p2?.name ?? '') || 'unknown',
       locationId: merc.location,
       isSea: merc.isSea,
+      // R-245: its move in the realm once hired, as the Recruit Armies list shows it beside the price (no hero's March)
+      ...garrisonMoveRate(
+        { type: String(merc.type), race: merc.race, ...(merc.quality != null ? { quality: merc.quality } : {}) },
+        player,
+      ),
     });
   });
 
@@ -1438,6 +1446,8 @@ export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheR
       const enc = asItsGuardReadsIt(player._encountered) ?? [];
       return {
         alliancesAllowed: view.realms.length > THE_DIPLOMACY_LADDER.theMostRealmsInAGameThatForgesNoAlliance,
+        // R-255: a game begun with three realms or fewer may only declare war (the portal offers nothing else)
+        warOnly: view.diplomacyWarOnly,
         safeStartUntil: view.safeStart ? SAFE_START_TURN : null,
         known: enc
           .filter((o) => o !== playerIndex && view.realms[o])
@@ -2174,6 +2184,9 @@ function provinceOrderDataOf(view: PlayerView, availableHeroesByProv: ReturnType
             type: at,
             cost: realmRecruitCost(view.me, at, thePriceOfACompanyOfAType(at)), // realm discounts shown in the preview
             maxPerTurn: twoATurn(at) || isHome ? 2 : 1, // the same gate as getRecruitLimit (garrisons, fleets, Goblin Hordes; two of anything at the founder's capital)
+            // R-245: its move in the realm, as the company would be raised here (its race the recruit's), led by no
+            // hero: the base speed and the realm's move discoveries, how it moves (land, air or sea)
+            ...garrisonMoveRate({ type: at, race: theRaceARecruitedCompanyTakes(at, p.race) }, view.me),
           })),
         features: (() => {
           return p.features

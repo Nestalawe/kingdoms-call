@@ -2,6 +2,7 @@ import { KC_A_BATTLES_MARGIN_BANDS_AND_EACH_SIDES_CHANCES_IN_THEM } from '../../
 import { kcRng } from '../rng.ts';
 import { QUALITY_TIERS, demoteOrDisband } from '../army-tables.ts';
 import type { ArmyInABattle } from '../army-tables.ts';
+import { whereACompanyThatLeavesNoGraveReturns } from '../rules-on-plain-values/a-company-that-leaves-no-grave-a-summoned-elemental-a-groves-ents-or-a-wild-hunts-beast.ts';
 import type {
   AUnitAsALineNamesIt,
   TheFactOfOneOfABattlesSentences,
@@ -140,6 +141,7 @@ export function rollUnitFates(
         whomItFaced: whomItFaced(a),
         inTheRout: o.inTheRout ?? false,
         itsBonesCrumble: a._isSkeletal,
+        itReturnsWhenceItCame: whereACompanyThatLeavesNoGraveReturns(a),
       });
       return;
     }

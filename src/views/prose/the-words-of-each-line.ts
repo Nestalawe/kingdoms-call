@@ -133,6 +133,11 @@ import { THE_AUDIENCE_OF_EACH_KIND_OF_A_BOTS_CONCESSION_LINE } from '../../engin
 import { theWordsOfABotsConcessionLine } from './the-words-of-a-bots-concession-line.ts';
 import { THE_AUDIENCE_OF_EACH_KIND_OF_THE_SPY_STEALTH_LINE } from '../../engine/turn/the-facts-the-spy-stealth-line-records.ts';
 import { theWordsOfTheSpyStealthLine } from './the-words-of-the-spy-stealth-line.ts';
+import {
+  theNamesALineRecords,
+  type WhoIsWhoInTheWorld,
+} from './the-names-a-line-records-and-where-each-stands-in-its-words.ts';
+import type { ANameALineRecords } from '../../engine/rules-on-plain-values/a-name-a-line-records-and-where-it-stands-in-its-words.ts';
 
 // ── THE ROUTE BY KIND (plan P1-12d5: P1-12's Decisions of 2026-10-26, Decision 6) ──
 // Each area's kinds are typed beside its code, each with its audience (its audience table lists every kind it has), and
@@ -224,11 +229,14 @@ export function theWordsOf(fact: LineFact): string {
  *  from it; the kind of each of its lines, in its order, beside it (null: a line with no fact; plan P1-12d36: the spy
  *  and Clairvoyance feeds pass over a line by its kind); each line's whole audience, in its order, beside it too (null:
  *  a line emit didn't file, as an older turn's; B-18a: the audience is kept in memory, never stored); and the words of
- *  each line of the engine's log, in its order (null: a battle's tally place left empty, which is no line). */
+ *  each line of the engine's log, in its order (null: a battle's tally place left empty, which is no line); and the
+ *  names each stored line records, in its order (R-251: null, a line with no fact, or none asked for), which the store
+ *  never holds in the GM's log: each realm's lines carry them (playerEvents). */
 export interface TheTurnsLinesInWords {
   gmLog: LogLine[];
   theKindOfEachStoredLine: (LineFact['kind'] | null)[];
   theAudienceOfEachStoredLine: (LineAudience | null)[];
+  theNamesOfEachStoredLine: (ANameALineRecords[] | null)[];
   wordsOfEachLine: (string | null)[];
 }
 
@@ -296,15 +304,23 @@ function asStored(line: LogLine, text: string | null, tier?: string): LogLine {
 }
 
 /** Every line of the turn with its words, in order; a battle's lines with their tiers, and its losses tally where its
- *  casualty lists begin (else after its lines, or nowhere when there is none to tally). */
-export function theTurnsLinesInWords(turnLog: readonly LogLine[]): TheTurnsLinesInWords {
+ *  casualty lists begin (else after its lines, or nowhere when there is none to tally). Given who is who in the world
+ *  (R-251), each line with a fact records the names in its words, read from its fact (the tally's from the facts of
+ *  its battle's lines). */
+export function theTurnsLinesInWords(turnLog: readonly LogLine[], who?: WhoIsWhoInTheWorld): TheTurnsLinesInWords {
   const gmLog: LogLine[] = [];
   const theKindOfEachStoredLine: (LineFact['kind'] | null)[] = [];
   const theAudienceOfEachStoredLine: (LineAudience | null)[] = [];
-  const stored = (line: LogLine, text: string | null, tier?: string) => {
+  const theNamesOfEachStoredLine: (ANameALineRecords[] | null)[] = [];
+  const stored = (line: LogLine, text: string | null, tier?: string, namesFrom: unknown = line.fact) => {
     gmLog.push(asStored(line, text, tier));
     theKindOfEachStoredLine.push(line.fact?.kind ?? null);
     theAudienceOfEachStoredLine.push(line.audience ?? null);
+    theNamesOfEachStoredLine.push(
+      who !== undefined && line.fact !== undefined && text !== null
+        ? theNamesALineRecords(namesFrom, text, who, line.provinceId)
+        : null,
+    );
   };
   const wordsOfEachLine: (string | null)[] = turnLog.map(() => null);
   const wordsOfLine = (line: LogLine): string | null => (line.fact === undefined ? line.text : theWordsOf(line.fact));
@@ -318,7 +334,12 @@ export function theTurnsLinesInWords(turnLog: readonly LogLine[]): TheTurnsLines
     let tallyWritten = false;
     const theTally = () => {
       if (!tallysPlace || !tally || tallyWritten) return;
-      stored(tallysPlace.line, tally, 't');
+      stored(
+        tallysPlace.line,
+        tally,
+        't',
+        battlesLines.map(({ line }) => line.fact),
+      );
       wordsOfEachLine[tallysPlace.at] = tally;
       tallyWritten = true;
     };
@@ -348,6 +369,7 @@ export function theTurnsLinesInWords(turnLog: readonly LogLine[]): TheTurnsLines
       gmLog.push(line);
       theKindOfEachStoredLine.push(null);
       theAudienceOfEachStoredLine.push(line.audience ?? null);
+      theNamesOfEachStoredLine.push(null);
       wordsOfEachLine[at] = line.text;
       return;
     }
@@ -356,5 +378,5 @@ export function theTurnsLinesInWords(turnLog: readonly LogLine[]): TheTurnsLines
     wordsOfEachLine[at] = words;
   });
   theBattlesLinesWritten(null);
-  return { gmLog, theKindOfEachStoredLine, theAudienceOfEachStoredLine, wordsOfEachLine };
+  return { gmLog, theKindOfEachStoredLine, theAudienceOfEachStoredLine, theNamesOfEachStoredLine, wordsOfEachLine };
 }

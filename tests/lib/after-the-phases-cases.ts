@@ -579,7 +579,8 @@ export const COURIER_CASES: AfterThePhasesCase[] = [
           thenTold: told(o, '🎒 '),
           items: itemNames(o, h),
           hp: [char(o, h).hp, char(o, h).maxHp],
-          noRise: count(o, 'maximum HP rises'),
+          rise: count(o, 'maximum HP rises'),
+          riseNamesIt: count(o, `💪 The Amulet of Fortitude hardens ${h.name}: his maximum HP rises by 8 to 28`),
           waiting: deliveries(o),
         },
         want: {
@@ -588,7 +589,8 @@ export const COURIER_CASES: AfterThePhasesCase[] = [
           thenTold: line({ type: 'hire', actor: 0, targets: [0], charId: h.id }),
           items: ['Amulet of Fortitude', 'Iron Heart Talisman'],
           hp: [28, 28],
-          noRise: 0,
+          rise: 1, // R-249: an item picked up is told, naming it (it was told by no line before)
+          riseNamesIt: 1,
           waiting: [],
         },
       };

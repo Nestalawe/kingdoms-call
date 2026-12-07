@@ -10,6 +10,7 @@ import {
   theWageARealmsDiscoveriesCutsLeaveAHero,
   theWageARealmsDiscoveriesLeaveAUnit,
   whatARealmsDiscoveriesAddToAHerosMaximumHp,
+  whatEachOfARealmsDiscoveriesAddsToAHerosMaximumHp,
   whatARealmsDiscoveriesAddToAProvincesTax,
   theUnitsPriceARealmsDiscoveriesLeave,
   whatARealmsDiscoveriesAddToARecruitsChanceOfAHigherGrade,
@@ -240,6 +241,21 @@ export function discMaxHpFor(
   return whatARealmsDiscoveriesAddToAHerosMaximumHp(pl, {
     isHeTheKing: !!ch.isKing,
     theLevelsOfHisSkills: ch.skills ?? {},
+  });
+}
+// The same, discovery by discovery (R-249: the line telling a maximum HP changing names the discovery): each held
+// discovery that adds to this character's maximum, its id and name, and the hit points it adds.
+export function discMaxHpPartsFor(
+  pl: ARealmAsTheDiscoveriesReadIt | null | undefined,
+  ch: Parameters<typeof discMaxHpFor>[1],
+): { id: string; name: string; hp: number }[] {
+  if (!pl || !ch) return [];
+  return whatEachOfARealmsDiscoveriesAddsToAHerosMaximumHp(pl, {
+    isHeTheKing: !!ch.isKing,
+    theLevelsOfHisSkills: ch.skills ?? {},
+  }).map(({ theDiscovery, theHp }) => {
+    const id = theDiscovery ?? '';
+    return { id, name: DISC_BY_ID[id]?.name ?? id, hp: theHp };
   });
 }
 // Chance (0..1) that a newly raised unit of this type starts one tier higher (`recruitQ`).

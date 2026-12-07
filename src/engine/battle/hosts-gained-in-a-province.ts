@@ -17,7 +17,13 @@ import {
   THE_PHASE_THE_LINE_IS_WRITTEN_IN,
 } from '../turn/events-and-their-audiences.ts';
 import { newMercId, noteBattleLoss } from '../turn/mercenary-ids-and-battle-records.ts';
-import { applyEvilConquest, areAllied, areEnemies, setProvinceOwner } from '../realms/relations-and-captures.ts';
+import {
+  applyEvilConquest,
+  areAllied,
+  areEnemies,
+  setProvinceOwner,
+  theNeutralRealmWhoseHostStandsInTheWay,
+} from '../realms/relations-and-captures.ts';
 import { creditBattle } from '../titles/title-holders-and-battle-merit.ts';
 import { clearNavalHold, navalHeldIn, navalHoldLine } from '../units/sea-lift-stranding-and-retreats.ts';
 import { refreshMovePool } from '../units/movement-pools.ts';
@@ -74,6 +80,33 @@ function theGuardStillStanding(guard: Character | undefined): Character {
   return guard;
 }
 
+/** Whether a hero may raise or summon no companies in the province he stands in (R-250 (b)): a realm his own is merely
+ *  neutral with holds companies there, and it is neither his realm's ground nor an ally's. Where so, his realm is told
+ *  and the order that would raise them is refused (each such order asks this before it raises anything). */
+export function aHeroMayRaiseNoCompaniesHere(
+  turnContext: TurnContext,
+  c: Pick<Character, 'name' | 'player'>,
+  prov: Pick<Province, 'id' | 'name' | 'owner'>,
+): boolean {
+  if (c.player == null) return false;
+  const theNeutralHostsRealm = theNeutralRealmWhoseHostStandsInTheWay(turnContext, c.player, prov);
+  if (theNeutralHostsRealm == null) return false;
+  emit(turnContext, {
+    type: 'system',
+    fact: {
+      kind: "a hero may raise no companies where a neutral realm's host stands",
+      cName: c.name,
+      provName: prov.name,
+      otherRealmName: (turnContext.G.players[theNeutralHostsRealm]?.name ?? '') || null,
+    },
+    audience: { actor: c.player, realms: [c.player] },
+    hero: THE_HERO_WHOSE_ORDER_IS_RESOLVING,
+    phase: THE_PHASE_THE_LINE_IS_WRITTEN_IN,
+    province: prov.id,
+  });
+  return true;
+}
+
 // ── A HOST GAINED IN A PROVINCE (plan P1-08i3: lifted out of resolveTurn) ────
 // When a character gains units in a province he doesn't own (raised, summoned, hired, taken over), the new host is
 // settled the same phase: a battle against any enemy or neutral armies there, or the province taken if none stand in
@@ -117,6 +150,25 @@ export function resolveUnitGainInProvince(
       c.player,
       ph,
     );
+    return false;
+  }
+  // R-250: where a neutral realm's host stands on ground neither his own nor an ally's, a host he gained (hired, taken
+  // over: the orders that raise or summon refuse first, aHeroMayRaiseNoCompaniesHere) makes no move on the province.
+  const theNeutralHostsRealm = theNeutralRealmWhoseHostStandsInTheWay(turnContext, c.player, prov);
+  if (theNeutralHostsRealm != null) {
+    emit(turnContext, {
+      type: 'system',
+      fact: {
+        kind: "a hero's new host makes no move where a neutral realm's host stands",
+        cName: c.name,
+        provName: prov.name,
+        otherRealmName: (G.players[theNeutralHostsRealm]?.name ?? '') || null,
+      },
+      audience: { actor: c.player, realms: [c.player] },
+      hero: THE_HERO_WHOSE_ORDER_IS_RESOLVING,
+      phase: THE_PHASE_THE_LINE_IS_WRITTEN_IN,
+      province: prov.id,
+    });
     return false;
   }
   // ── DEFEND, DEFERRED ── While the phase's NON-MOVING orders are still resolving (_tier0Open),

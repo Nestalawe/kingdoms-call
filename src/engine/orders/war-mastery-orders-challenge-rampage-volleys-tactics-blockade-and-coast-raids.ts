@@ -4,6 +4,7 @@ import { SEA_TYPES } from '../rules-on-plain-values/units-that-fly-sail-or-can-b
 import { shuffleP } from '../battle/fortune.ts';
 import { _escapesTheEnd, _garrethEscapeLine } from '../names.ts';
 import { d100 } from '../dice-and-army-names.ts';
+import { aHitAfterTheHalfCap } from '../rules-on-plain-values/no-single-hit-takes-more-than-half-a-fighters-most-hp.ts';
 import { markProvinceCombat } from '../world/the-mark-a-personal-combat-leaves-on-its-province-this-turn.ts';
 import { getNeighborsP } from '../world/map-helpers.ts';
 import { skillLevel } from '../titles/perks.ts';
@@ -163,7 +164,9 @@ export function resolveChallengeOrder(turnContext: TurnContext, c: Character, ta
   const win = aScore >= bScore;
   const winner = win ? c : foe,
     loser = win ? foe : c;
-  const dmg = 8 + Math.floor(Math.abs(aScore - bScore) / 6);
+  // the wounds are a hit, held to half the loser's most HP (R-248)
+  const theWounds = aHitAfterTheHalfCap(8 + Math.floor(Math.abs(aScore - bScore) / 6), loser.maxHp);
+  const dmg = theWounds.theHarm;
   loser.hp = Math.max(0, (loser.hp || 20) - dmg);
   emit(turnContext, {
     type: 'combat',
@@ -174,6 +177,7 @@ export function resolveChallengeOrder(turnContext: TurnContext, c: Character, ta
       winnerName: winner.name,
       loserName: loser.name,
       wounds: dmg,
+      theHitWasHeldBack: theWounds.theCapHeldItBack,
     },
     audience: { actor: c.player, realms: [c.player, foe.player].filter((x) => x != null), seen: 'battle' },
     hero: THE_HERO_WHOSE_ORDER_IS_RESOLVING,
@@ -253,7 +257,8 @@ export function resolveRampageOrder(turnContext: TurnContext, c: Character, targ
     .slice(0, kills)
     .sort((a, b) => b - a);
   idxs.forEach((i) => src.splice(i, 1));
-  const hd = 6 + skillLevel(c, 'melee');
+  const theBlow = aHitAfterTheHalfCap(6 + skillLevel(c, 'melee'), foe.maxHp); // a hit, held to half (R-248)
+  const hd = theBlow.theHarm;
   foe.hp = Math.max(1, (foe.hp || 20) - hd);
   emit(turnContext, {
     type: 'combat',
@@ -262,6 +267,7 @@ export function resolveRampageOrder(turnContext: TurnContext, c: Character, targ
       heroName: c.name,
       foeName: foe.name,
       kills: kills,
+      theHitWasHeldBack: theBlow.theCapHeldItBack,
     },
     audience: { actor: c.player, realms: [c.player, foe.player].filter((x) => x != null), seen: 'battle' },
     hero: THE_HERO_WHOSE_ORDER_IS_RESOLVING,
@@ -375,7 +381,8 @@ export function resolveSnipersMarkOrder(turnContext: TurnContext, c: Character, 
     });
     return;
   }
-  const dmg = 8 + skillLevel(c, 'archery');
+  const theShot = aHitAfterTheHalfCap(8 + skillLevel(c, 'archery'), foe.maxHp); // a hit, held to half (R-248)
+  const dmg = theShot.theHarm;
   foe.hp = Math.max(0, (foe.hp || 20) - dmg);
   const killChance = Math.min(40, 10 + skillLevel(c, 'archery') * 3) - (foe.isKing ? 15 : 0);
   const roll = d100();
@@ -389,6 +396,7 @@ export function resolveSnipersMarkOrder(turnContext: TurnContext, c: Character, 
       theWoundsFellHim: foe.hp <= 0,
       killChance: killChance,
       roll: roll,
+      theHitWasHeldBack: theShot.theCapHeldItBack,
     },
     audience: { actor: c.player, realms: [c.player, foe.player].filter((x) => x != null), seen: 'battle' },
     hero: THE_HERO_WHOSE_ORDER_IS_RESOLVING,

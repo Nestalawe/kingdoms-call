@@ -3,6 +3,7 @@
 // mastery-orders-lines-record.ts), in the same words the engine wrote before (orders/war-mastery-orders-challenge-
 // rampage-volleys-tactics-blockade-and-coast-raids.ts). A kind with no words here is a compile error (the `never`
 // below).
+import { THE_WORDS_OF_A_HIT_THE_HALF_CAP_HELD_BACK } from './the-words-of-a-personal-combats-lines.ts';
 import type { TheFactOfTheWarMasteryOrdersLine } from '../../engine/orders/the-facts-the-war-mastery-orders-lines-record.ts';
 
 /** The words of one fact of the war mastery orders' lines. */
@@ -29,7 +30,7 @@ export function theWordsOfTheWarMasteryOrdersLine(fact: TheFactOfTheWarMasteryOr
     case 'a hero at the head of an army will not answer a Challenge':
       return `${fact.foeName} is at the head of an army and will not break off to answer ${fact.heroName}'s Challenge.`;
     case 'a hero calls another to single combat':
-      return `⚔ ${fact.heroName} calls ${fact.foeName} to single combat! ${fact.winnerName} has the better of it — ${fact.loserName} takes ${String(fact.wounds)} wounds.`;
+      return `⚔ ${fact.heroName} calls ${fact.foeName} to single combat! ${fact.winnerName} has the better of it — ${fact.loserName} takes ${String(fact.wounds)} wounds.${fact.theHitWasHeldBack ? ` ${THE_WORDS_OF_A_HIT_THE_HALF_CAP_HELD_BACK}` : ''}`;
     case 'a hero lacks the Melee mastery to Rampage':
       return `${fact.heroName} lacks the Melee mastery (9) to Rampage.`;
     case 'a hero finds no enemy force to fall upon':
@@ -37,7 +38,7 @@ export function theWordsOfTheWarMasteryOrdersLine(fact: TheFactOfTheWarMasteryOr
     case 'a Rampage on a host whose crown is not at war is refused':
       return `${fact.heroName}: you are not at war with ${fact.foeName}'s crown — a Rampage would be an act of war. Declare war first.`;
     case "a hero goes on a Rampage through a host's ranks":
-      return `🗡 ${fact.heroName} goes on a Rampage through ${fact.foeName}'s ranks — ${String(fact.kills)} unit${fact.kills !== 1 ? 's' : ''} cut down and their commander bloodied!`;
+      return `🗡 ${fact.heroName} goes on a Rampage through ${fact.foeName}'s ranks — ${String(fact.kills)} unit${fact.kills !== 1 ? 's' : ''} cut down and their commander bloodied!${fact.theHitWasHeldBack ? ` ${THE_WORDS_OF_A_HIT_THE_HALF_CAP_HELD_BACK}` : ''}`;
     case 'a hero lacks the Archery mastery for a Rain of Arrows':
       return `${fact.heroName} lacks the Archery mastery (7) for a Rain of Arrows.`;
     case 'a hero finds no enemy force to volley':
@@ -53,7 +54,7 @@ export function theWordsOfTheWarMasteryOrdersLine(fact: TheFactOfTheWarMasteryOr
     case "a Sniper's Mark on a hero whose crown is not at war is refused":
       return `${fact.heroName}: you are not at war with ${fact.foeName}'s crown — a Sniper's Mark would be an act of war. Declare war first.`;
     case "a hero takes a Sniper's Mark on an enemy hero":
-      return `🎯 ${fact.heroName} takes a Sniper's Mark on ${fact.foeName} — ${String(fact.wounds)} wounds${fact.theWoundsFellHim ? '' : ` (${String(fact.killChance)}% to slay, roll ${String(fact.roll)})`}.`;
+      return `🎯 ${fact.heroName} takes a Sniper's Mark on ${fact.foeName} — ${String(fact.wounds)} wounds${fact.theWoundsFellHim ? '' : ` (${String(fact.killChance)}% to slay, roll ${String(fact.roll)})`}.${fact.theHitWasHeldBack ? ` ${THE_WORDS_OF_A_HIT_THE_HALF_CAP_HELD_BACK}` : ''}`;
     case 'a hero lacks the Tactical mastery for a Feigned Retreat':
       return `${fact.heroName} lacks the Tactical mastery (7) for a Feigned Retreat.`;
     case 'a hero lays a Feigned Retreat':
