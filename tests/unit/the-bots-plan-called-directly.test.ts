@@ -4078,7 +4078,7 @@ describe('The missions on what no matrix game hands them (P1-10b45)', () => {
   });
   test('the ground undefended, the nearest, the berths, the mastery orders and a duel stance on what no game hands them', () => {
     const c = { id: 1, player: 0, alive: true, location: 0, maxHp: 20, skills: { melee: 7, march: 9 } };
-    const foe = { id: 2, player: 1, alive: true, location: 0, maxHp: 20, skills: {} };
+    const foe = { id: 2, name: 'Grim', player: 1, alive: true, location: 0, maxHp: 20, skills: {} };
     const P1 = aProvince({ id: 1, col: 1 });
     const G = aWorld({ characters: [c, foe], world: { provinces: [aProvince(), P1] } });
     const duelSim = () => ({ win: 0.8, felled: 0 });
@@ -4132,7 +4132,7 @@ describe('The missions on what no matrix game hands them (P1-10b45)', () => {
         () => fn('botOrphanHostOrders')(theInputOf(G, 0), c, []),
       ]),
     ).toBe(
-      '[true,true,null,0,0,null,{"action":"lightning_advance","target":"","extra":"","desc":"Lightning Advance"},{"action":"challenge","target":"2","extra":"","desc":"Challenge "},{"action":"challenge","target":"2","extra":"","desc":"Challenge "},{"P":{"id":1,"row":0,"col":1,"name":"Ashford"},"d":1,"sc":-1},"refuse",null,null]',
+      '[true,true,null,0,0,null,{"action":"lightning_advance","target":"","extra":"","desc":"Lightning Advance"},{"action":"challenge","target":"2","extra":"","desc":"Challenge Grim"},{"action":"challenge","target":"2","extra":"","desc":"Challenge Grim"},{"P":{"id":1,"row":0,"col":1,"name":"Ashford"},"d":1,"sc":-1},"refuse",null,null]',
     );
   });
   test('a strike by sea or air over unowned water of no defenders listed', () => {
