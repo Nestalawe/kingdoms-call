@@ -1,4 +1,4 @@
-// A unit Control Undead turns in a battle of combined hosts leaves its old master's host (KD-677). Most battles between
+// A unit Control Undead turns in a battle of combined hosts leaves its old master's host. Most battles between
 // heroes are fought on copies of the heroes, each holding the pooled companies of every hero on its side (a Defend
 // ride-out, a march's battle, a pursuit, a host raised in a province); the companies stay the heroes' own. Before the
 // fix, a battle spell of Control Undead took the company it turned off the enemy's copy and gave it to the caster's copy
