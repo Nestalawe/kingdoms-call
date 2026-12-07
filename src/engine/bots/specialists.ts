@@ -925,7 +925,7 @@ type AThiefsTarget =
       readonly provId: number;
       readonly d: number;
       readonly sc: number;
-      readonly X: Province;
+      readonly X: ProvinceAsSeen | Province;
     };
 export function botStealTarget(input: TheInputAComputerRealmPlansFrom, c: Character, maxD: number) {
   const pi = input.seat;
@@ -959,7 +959,7 @@ export function botStealTarget(input: TheInputAComputerRealmPlansFrom, c: Charac
       (botTheMapShowsTheCapitalOf(input, e.player, e.location) ? theTheft.theWorthOfARivalCapitalAsAThievesMark : 0); // idea 7: a rival crown's capital is where the purses are
     if (!best || sc > best.sc) best = { kind: 'char', e, provId: e.location, d, sc };
   }
-  for (const X of theProvincesOf(input)) {
+  for (const X of theProvincesItsViewListsWithGaps(input)) {
     if (!X || X.terrain === 'sea' || !botSees(input, pi, X.id)) continue;
     // in sight: its holder as its map shows it, and its garrison as its view lists the companies (B-17cb, R-043)
     const garrisoned = botTheCompaniesGarrisonedAsItsViewListsThem(input, X);
@@ -1017,12 +1017,12 @@ export function botThiefOrders(
     botAtWar(input) &&
     P
   ) {
-    let best: { readonly X: Province; readonly d: number; readonly sc: number } | null = null;
+    let best: { readonly X: ProvinceAsSeen | Province; readonly d: number; readonly sc: number } | null = null;
     // the rivals' treasuries only as the Vaultkeeper's board tells them (R-043): a realm that doesn't hold it knows none
     const theVaultkeeper = (input.realm()?._encountered ?? []).length
       ? theVaultkeepersHolderWhileTheTitlesArePublic(input)
       : null;
-    for (const X of theProvincesOf(input)) {
+    for (const X of theProvincesItsViewListsWithGaps(input)) {
       if (!X || X.terrain === 'sea' || !botKnows(input, X.id)) continue;
       const bo = botBelievedOwner(input, X);
       if (bo == null || bo === pi || botRelationRaw(input, pi, bo) !== THE_STATES_TWO_REALMS_STAND_IN.atWar) continue;
@@ -1056,8 +1056,15 @@ export function botThiefOrders(
       if (path.length === best.d && pre2.length + path.length < THE_ORDERS_A_HERO_GIVES_IN_A_SEASON) {
         const out = [
           ...pre2,
-          ...path.map((d) => botMoveOrder(d, 'Creep toward the vaults of ' + vaults.name)),
-          { action: 'grand_heist', target: '', extra: '', desc: 'Grand Heist — ' + best.X.name },
+          ...path.map((d) =>
+            botMoveOrder(d, 'Creep toward the vaults of ' + theNameItsViewOrMemoryGives(input, vaults.id)),
+          ),
+          {
+            action: 'grand_heist',
+            target: '',
+            extra: '',
+            desc: 'Grand Heist — ' + theNameItsViewOrMemoryGives(input, best.X.id),
+          },
         ];
         while (out.length < THE_ORDERS_A_HERO_GIVES_IN_A_SEASON)
           out.push(aPaddingOrder(input, 'lie-low', { action: 'defend', target: '', extra: '', desc: 'Lie low' }));
@@ -1125,15 +1132,23 @@ export function botThiefOrders(
   const path = t.d > 0 ? (botPathAny(input, P, t.provId, theTheft.theProvincesAwayAThiefLooksForAMarkToRob) ?? []) : [];
   if (t.d > 0 && path.length !== t.d) return null;
   if (pre.length + path.length >= THE_ORDERS_A_HERO_GIVES_IN_A_SEASON) return null;
-  const X = theWorldsProvincesAsTheyStand(input)[t.provId];
+  const X = theProvincesItsViewLists(input)[t.provId];
   pre = botCloakPre(input, c, pre, X);
   if (pre.length + path.length >= THE_ORDERS_A_HERO_GIVES_IN_A_SEASON)
     pre = pre.filter((o) => !(o?.target === theNameOfTheSpell('invisibility')));
   const steal =
     t.kind === 'char'
       ? { action: 'steal', target: String(t.e.id), extra: '', desc: 'Rob ' + t.e.name }
-      : { action: 'steal', target: 'garrison', extra: '', desc: 'Rob the paymaster of ' + (X ? X.name : '') };
-  const out = [...pre, ...path.map((d) => botMoveOrder(d, 'Creep toward ' + (X ? X.name : '')))];
+      : {
+          action: 'steal',
+          target: 'garrison',
+          extra: '',
+          desc: 'Rob the paymaster of ' + (X ? theNameItsViewOrMemoryGives(input, X.id) : ''),
+        };
+  const out = [
+    ...pre,
+    ...path.map((d) => botMoveOrder(d, 'Creep toward ' + (X ? theNameItsViewOrMemoryGives(input, X.id) : ''))),
+  ];
   let k = 0;
   while (out.length < THE_ORDERS_A_HERO_GIVES_IN_A_SEASON) {
     out.push(
@@ -1275,8 +1290,8 @@ export function botRoleWork(
         }
       }
       if (lvl >= theRoles.theSpySkillFromWhichASpyAtWarSabotages && botAtWar(input)) {
-        let best: { readonly X: Province; readonly v: number } | null = null;
-        for (const X of theProvincesOf(input)) {
+        let best: { readonly X: ProvinceAsSeen | Province; readonly v: number } | null = null;
+        for (const X of theProvincesItsViewListsWithGaps(input)) {
           if (!X || X.terrain === 'sea' || !botKnows(input, X.id)) continue;
           const bo = botBelievedOwner(input, X);
           if (bo == null || bo === pi || botRelationRaw(input, pi, bo) !== THE_STATES_TWO_REALMS_STAND_IN.atWar)
@@ -1291,7 +1306,12 @@ export function botRoleWork(
         if (best) {
           const out = [
             ...pre,
-            { action: 'sabotage', target: String(best.X.id), extra: '', desc: 'Sabotage ' + best.X.name },
+            {
+              action: 'sabotage',
+              target: String(best.X.id),
+              extra: '',
+              desc: 'Sabotage ' + theNameItsViewOrMemoryGives(input, best.X.id),
+            },
           ];
           while (out.length < THE_ORDERS_A_HERO_GIVES_IN_A_SEASON)
             out.push(
@@ -1463,8 +1483,8 @@ export function botMageOrders(
   // idea 9: a NECROMANCER walks to the nearest known battlefield graves in our own or unowned ground (in reach)
   // and raises them — Skeletal Armies needs him standing on the dead.
   if ((Number(sk.necromancy) || 0) >= 1) {
-    let bestX: { readonly X: Province; readonly d: number } | null = null;
-    for (const X of theProvincesOf(input)) {
+    let bestX: { readonly X: ProvinceAsSeen | Province; readonly d: number } | null = null;
+    for (const X of theProvincesItsViewListsWithGaps(input)) {
       if (!X || X.id === P.id || X.terrain === 'sea' || !botKnowsGraves(input, X.id)) continue;
       // its own land from its view (B-17bp); land no realm holds as its map shows the holder, seen now or as last seen
       // (B-17cb): a holder it never saw is no land it knows to be free
@@ -1477,7 +1497,12 @@ export function botMageOrders(
       const path = botPathAny(input, P, bestX.X.id, theMage.theProvincesAwayANecromancerGoesToBattlefieldDead) ?? [];
       if (path.length === bestX.d) {
         const graves = bestX.X;
-        const out = [...pre, ...path.map((d) => botMoveOrder(d, 'To the battlefield dead of ' + graves.name))];
+        const out = [
+          ...pre,
+          ...path.map((d) =>
+            botMoveOrder(d, 'To the battlefield dead of ' + theNameItsViewOrMemoryGives(input, graves.id)),
+          ),
+        ];
         const lim = botCastLimit(input, c, 'necromancy');
         for (let i = 0; i < lim && out.length < THE_ORDERS_A_HERO_GIVES_IN_A_SEASON; i++)
           out.push({
