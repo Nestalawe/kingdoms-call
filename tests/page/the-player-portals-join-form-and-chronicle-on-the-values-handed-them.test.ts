@@ -3,7 +3,7 @@
 // the value that reaches it, so a fault planted in one is red: the join form (its box, its skills, the alignment it falls
 // back to when one is taken, its checks before the realm is sent, the database's refusals), and the chronicle (the
 // game's end, the heroes' sections by phase, the battles' sides, the tinted names, a name that starts another tinted
-// whole (P1-21s) and never again inside it (KD-132), a line tinted from the names it records alone (R-251), the
+// whole (P1-21s) and never again inside it (R-251), a line tinted from the names it records alone (R-251), the
 // intelligence and the dispatches). A battle's side is read by the kind the report gives its line
 // alone (a line whose words open with the force marker, with no kind, is a line), and its colour only as six hex digits
 // (any other form: the default grey).
@@ -595,7 +595,7 @@ describe('the chronicle', () => {
         .filter((span) => span.getAttribute('style') === 'color:' + colour)
         .map((span) => span.textContent);
     expect(tinted('#2222aa')).toEqual(['Ashen Reach']);
-    // KD-132: the shorter name is tinted on its own line only, never again inside the longer one.
+    // R-251: the shorter name is tinted on its own line only, never again inside the longer one.
     expect(tinted('#aa2222')).toEqual(['Ashen']);
   });
   test('a line that records its names is tinted from them alone (R-251): a company in its realm, a guardian by its grade', () => {

@@ -1,9 +1,9 @@
 # R-249: A hero's maximum HP changing outside a fight names its cause
 
 - **Decided:** 2026-12-07, a maintainer
-- **Status:** Decided, not built
+- **Status:** Confirmed
 - **Source:** The batch of 7 December 2026, item 5: when a hero's maximum HP rises from a discovery, an item or another source, should the line name it, and how wide should the change go? Answer: option 1, every maximum-HP line names its cause, and the rises told by no line get one; the other lines that announce a change without its cause go to the words batch; the maintainer's answer of 7 December.
-- **Enforced by:** no test yet
+- **Enforced by:** [`a-heros-maximum-hp-changing-outside-a-fight-names-its-cause`](../../tests/unit/a-heros-maximum-hp-changing-outside-a-fight-names-its-cause.test.ts), [`a-discovery-pursued-from-last-turns-two-leads-is-named-when-it-raises-a-heros-maximum-hp`](../../tests/scenario/a-discovery-pursued-from-last-turns-two-leads-is-named-when-it-raises-a-heros-maximum-hp.test.ts)
 
 Every line that tells a hero's maximum HP rising or falling outside a fight names what caused it: the discovery (for
 example Barkskin), the item gained or lost, the skill risen or practised, a new king's discoveries. The rises no line
@@ -13,5 +13,3 @@ say. Example: "💪 Barkskin hardens Brennan the Grey: his maximum HP rises by 3
 
 The other lines that tell a change without its cause (a wage risen with renown, the physick gardens' healing, a
 rest's healing) are rows of the words batch, B-34.
-
-**Note:** Decided, not yet built.

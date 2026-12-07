@@ -1,7 +1,7 @@
 // ── A NAME A LINE RECORDS, AND WHERE IT STANDS IN ITS WORDS (R-251) ──
 // What a name in a line of a realm's report is and whose (the words pass records them:
 // src/views/prose/the-names-a-line-records-and-where-each-stands-in-its-words.ts), and where each stands in the line's
-// words: every place it is written whole, longest name first, a place inside a name already placed never taken (KD-132).
+// words: every place it is written whole, longest name first, a place inside a name already placed never taken (R-251).
 // A rule on plain values the player portal shares (src/shared/the-engines-rules-the-player-portal-shares.ts): the
 // chronicle tints each name where it stands.
 
@@ -51,7 +51,7 @@ export interface APlaceOfANameInTheWords {
 }
 
 /** Where each name a line records stands in its words: every place it is written whole, longest name first, and a
- *  place inside a name already placed never taken (a name inside another is never tinted again: KD-132). In order. */
+ *  place inside a name already placed never taken (a name inside another is never tinted again: R-251). In order. */
 export function whereEachNameStandsInTheWords(
   words: string,
   names: readonly ANameALineRecords[],

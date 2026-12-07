@@ -519,7 +519,7 @@ type ARun =
   | {
       readonly wrap: (kids: readonly (string | KcSafeHtml)[]) => KcSafeHtml;
       readonly kids: readonly ARun[];
-      /** A name's tint: never tinted again inside (KD-132). */
+      /** A name's tint: never tinted again inside (R-251). */
       readonly named?: true;
     };
 /** What the chronicle writes: HTML, words, or a list of them (`kcHtml` writes a list's pieces in order). */
@@ -621,7 +621,7 @@ export function buildChronicle(
     (Boolean(e.gameEnd) ||
       (_goActive && e.charId == null && (_GE_HEAD_RE.test(e.text ?? '') || _GE_STAND_RE.test(e.text ?? ''))));
   // A line of report text with some runs marked up (P0-19): the text stays text. _markRuns splits every piece of
-  // text, and the inside of every earlier mark but a name's (KD-132: a name inside a name already tinted is never tinted
+  // text, and the inside of every earlier mark but a name's (R-251: a name inside a name already tinted is never tinted
   // again), at each match of `re`, as the old replace on the HTML string did; wrap(inner) is a match's markup, a name's.
   // _markNames marks the names a line records where they stand (R-251), each by its own markup, none for a name left
   // as it is (it still holds its place, so no shorter name is tinted inside it). _showRuns turns the pieces into a list

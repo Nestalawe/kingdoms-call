@@ -1,9 +1,9 @@
-// Each line records what each name in it is and whose (R-251, folding in KD-132). The words pass reads, from a line's
+// Each line records what each name in it is and whose (R-251). The words pass reads, from a line's
 // own fact, every name its words write: a company's name and type, in the realm leading it (its owner's side); a
 // fighter as a guardian or a hero; a field named for a province, a realm, a lair or an item as that; any other name as
 // the hero the world knows by it. A name the fact doesn't hold (a guardian "Kraken" inside a company's type "Eldritch
 // Kraken", a sea "Kraken Deep") is never recorded, and where each name stands in the words is found longest first,
-// a name inside another never placed again (KD-132's "Ashen" inside "Ashen Reach").
+// a name inside another never placed again ("Ashen" inside "Ashen Reach").
 // Level 1 (unit): theNamesALineRecords and whereEachNameStandsInTheWords are pure, on a fact, its words (written by
 // theWordsOf, the words pass's own) and a made-up world's who-is-who; no lower level exists, and nothing else of the
 // turn is needed.
@@ -125,7 +125,7 @@ describe('a line records the names its fact holds, each what it is and whose', (
 });
 
 describe('where each name stands in the words', () => {
-  test('longest first, and a name inside another never placed again (KD-132)', () => {
+  test('longest first, and a name inside another never placed again (R-251)', () => {
     const words = 'The Kraken calls the Kraken Spawn from Kraken Deep; Ashen Reach and Ashen watch.';
     const names: ANameALineRecords[] = [
       { name: 'Kraken', is: 'guardian' },

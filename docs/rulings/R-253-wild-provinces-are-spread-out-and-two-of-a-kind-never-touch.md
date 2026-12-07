@@ -1,9 +1,9 @@
 # R-253: Wild provinces are spread out, and two of a kind never touch
 
 - **Decided:** 2026-12-07, a maintainer
-- **Status:** Decided, not built
+- **Status:** Confirmed
 - **Source:** The batch of 7 December 2026, item 10: should a new world's Creature and Monster provinces be spread out, never two Creature or two Monster provinces side by side, and what if the map can't allow it? Answer: option 1, the province that can't be placed becomes an ordinary province; the maintainer's answer of 7 December.
-- **Enforced by:** no test yet
+- **Enforced by:** [`no-two-wild-provinces-of-a-kind-touch-and-the-wild-country-is-spread-out`](../../tests/unit/no-two-wild-provinces-of-a-kind-touch-and-the-wild-country-is-spread-out.test.ts)
 
 When a new world is made, its Creature and Monster provinces are spread across the land as evenly as the map allows
 (not exactly). Two Creature provinces are never side by side, nor two Monster provinces; a Creature beside a Monster
@@ -13,4 +13,4 @@ wild country of its kind within two provinces) still hold, placed so as not to t
 games keep their worlds. Example: on a two-realm map, a third Monster province that could only sit beside another
 becomes an ordinary Human province.
 
-**Note:** Decided, not yet built. Adds to [R-018](R-018-world-generation-guarantees.md).
+**Note:** Adds to [R-018](R-018-world-generation-guarantees.md).
