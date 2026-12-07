@@ -526,10 +526,18 @@ describe("a roamer's and a thief's choices read only what the realm's view shows
     const poorer = b.must(remembered[0], 'a province two away');
     const richer = b.must(remembered.at(-1), 'another province two away');
     // as last seen: the later one rich; as it is now, both poor
-    const memory = (tax: number) => ({ turn: 11, terrain: 'plain', owner: null, tax, armyTypes: [] });
+    // (each with its name, as a realm's memory of a province records it)
+    const memory = (tax: number, name: string) => ({
+      turn: 11,
+      name,
+      terrain: 'plain',
+      owner: null,
+      tax,
+      armyTypes: [],
+    });
     b.must(b.G.players[0], 'realm 0')['_provMemory'] = {
-      [String(poorer.id)]: memory(0),
-      [String(richer.id)]: memory(30),
+      [String(poorer.id)]: memory(0, poorer.name),
+      [String(richer.id)]: memory(30, richer.name),
     };
     // only remembered: no province it has visited lies beside them, for its order forms would give their wealth now
     // (B-17cd)

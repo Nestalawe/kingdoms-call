@@ -32,6 +32,9 @@ import {
   theCompaniesOfAHostAsTheRealmSeesThem,
   theItemsTheBotsKnowARivalsHeroCarries,
   whetherAHeroItSeesLeadsCompanies,
+  botTheRaceOfAProvinceAsItsMapShows,
+  botTheNeighbourOnTheMap,
+  theProvinceAsTheRealmSeesItNow,
 } from './intel.ts';
 import { botIsLoadedFleet } from './war.ts';
 import { BOT_SPECIALIST_SKILLS } from './specialist-skills.ts';
@@ -102,7 +105,12 @@ import { isTheRaceOneOfTheWildsSubRaces } from '../rules-on-plain-values/whether
 import { asItsGuardReadsIt } from '../rules-on-plain-values/a-guarded-value-read-as-it-is-and-a-skill-held-above-nothing.ts';
 import type { PhaseOrder } from '../../schemas/orders-a-realm-submits.ts';
 import type { Army, Character, Item, Province, ProvinceFeature } from '../../schemas/saved-game-state.ts';
-import type { ABotRealmsLedger, TheBotsSpecialistRoles } from './intel.ts';
+import type {
+  ABotRealmsLedger,
+  AProvinceTheBotsNameByItsId,
+  AProvinceTheBotsNameByItsIdAndPlace,
+  TheBotsSpecialistRoles,
+} from './intel.ts';
 import { THE_ORDERS_A_HERO_GIVES_IN_A_SEASON } from '../rules-on-plain-values/the-orders-a-hero-gives-in-a-season-and-the-hit-points-he-has-when-his-maximum-is-not-written.ts';
 import type { TheInputAComputerRealmPlansFrom } from './the-input-a-computer-realm-plans-from-its-view-its-realm-its-heroes-and-its-door.ts';
 import { botRelationRaw, botTurnCache, whetherTheProvinceIsItsOwnAsItsViewShows } from './intel.ts';
@@ -113,6 +121,35 @@ import { theMapsColumnsAndRows } from './intel.ts';
  *  world, as they stand. */
 function theProvincesItsViewLists(input: TheInputAComputerRealmPlansFrom): readonly (ProvinceAsSeen | Province)[] {
   return input.view()?.provinces ?? theWorldsProvincesAsTheyStand(input);
+}
+/** The provinces as the realm's view lists them (theProvincesItsViewLists), where the code tests the list for a gap:
+ *  where no turn kept the world, the list as it stands may hold one. */
+function theProvincesItsViewListsWithGaps(
+  input: TheInputAComputerRealmPlansFrom,
+): readonly (ProvinceAsSeen | Province | null | undefined)[] {
+  return input.view()?.provinces ?? theProvincesOf(input);
+}
+/** R-043: province `provId`'s name as the realm's view gives it, else as its memory last saw it (none where neither
+ *  gives one); where no turn kept the world, its name as it stands. */
+function theNameItsViewOrMemoryGives(input: TheInputAComputerRealmPlansFrom, provId: number): string {
+  const view = input.view();
+  if (!view) return theWorldsProvincesAsTheyStand(input)[provId]?.name ?? '';
+  const seen = view.provinces[provId];
+  return seen?.name ?? seen?.remembered?.name ?? '';
+}
+/** R-043: how far its own realm has explored province `provId` (0 to 100), as its view shows its own record; where no
+ *  turn kept the world, as the province's record stands. */
+function howFarItsRealmHasExplored(input: TheInputAComputerRealmPlansFrom, provId: number): number {
+  const view = input.view();
+  if (view) return Number(view.provinces[provId]?.explored) || 0;
+  return Number(theWorldsProvincesAsTheyStand(input)[provId]?.exploredBy?.[input.seat]) || 0;
+}
+/** R-043: whether a hero of its own realm has ever set foot in province `provId`, as its view shows it; where no turn
+ *  kept the world, as the province's record stands. */
+function whetherItsRealmHasVisited(input: TheInputAComputerRealmPlansFrom, provId: number): boolean {
+  const view = input.view();
+  if (view) return view.provinces[provId]?.seen.visited === true;
+  return (asItsGuardReadsIt(theWorldsProvincesAsTheyStand(input)[provId]?.visitedBy) ?? []).includes(input.seat);
 }
 /** The world's provinces as they stand, where the code reads the list unguarded. */
 function theWorldsProvincesAsTheyStand(input: TheInputAComputerRealmPlansFrom) {
@@ -230,8 +267,8 @@ export function botZoneOf(input: TheInputAComputerRealmPlansFrom, X: Province) {
   return ids.map((id) => provinces[id]).filter((q): q is Province => !!q);
 }
 /** A province's features, where the code tests the list for a gap. */
-function theFeaturesWithGapsOf(X: Province): readonly (ProvinceFeature | null | undefined)[] {
-  return asItsGuardReadsIt(X.features) ?? [];
+function theFeaturesWithGapsOf(X: Province | undefined): readonly (ProvinceFeature | null | undefined)[] {
+  return asItsGuardReadsIt(X?.features) ?? [];
 }
 /** Whether only a fighter may be a slayer (BOT_SLAYER_FIGHTERS_ONLY, off), read as a flag. */
 function theSlayersMustFight(): boolean {
@@ -289,11 +326,11 @@ export function botSpecialistRoles(
     war = botAtWar(input),
     turn = input.turn || 0;
   // its own land from its view where the turn kept the world (B-17bp); its land type stays on the saved game (P1-23i)
-  const unmapped = theProvincesOf(input).filter(
+  const unmapped = theProvincesItsViewListsWithGaps(input).filter(
     (x) =>
       whetherTheProvinceIsItsOwnAsItsViewShows(input, x) &&
       x.terrain !== 'sea' &&
-      (Number(x.exploredBy?.[pi]) || 0) < 100,
+      howFarItsRealmHasExplored(input, x.id) < 100,
   ).length;
   const lairs = botTheLairsItsMapShows(input);
   const titles = botTargetTitles(input); // review II A6: a chased title buys a second specialist
@@ -608,7 +645,10 @@ export function botScholarOrders(
   return out;
 }
 // the same answer as plain true or false, so that a "no" leaves the province's type as it was (B-17bp)
-function whetherItsViewShowsTheProvinceAsItsOwn(input: TheInputAComputerRealmPlansFrom, X: Province): boolean {
+function whetherItsViewShowsTheProvinceAsItsOwn(
+  input: TheInputAComputerRealmPlansFrom,
+  X: ProvinceAsSeen | Province,
+): boolean {
   return whetherTheProvinceIsItsOwnAsItsViewShows(input, X);
 }
 // SCOUT — the nearest known land province (ours, or unowned) still short of fully mapped; walk there
@@ -617,10 +657,10 @@ export function botScoutTarget(input: TheInputAComputerRealmPlansFrom, c: Charac
   const pi = input.seat;
   const from = theProvincesItsViewLists(input)[c.location];
   if (!from) return null;
-  let best: { readonly X: Province; readonly d: number; readonly sc: number } | null = null;
+  let best: { readonly X: ProvinceAsSeen | Province; readonly d: number; readonly sc: number } | null = null;
   // land or sea as the realm's own map gives it (R-043): a province flooded since the realm last saw it is still land
   const theMap = botMapAsKnown(input, pi);
-  for (const X of theProvincesOf(input)) {
+  for (const X of theProvincesItsViewListsWithGaps(input)) {
     if (!X) continue;
     // its own land from its view where the turn kept the world (B-17bp), here and in the score below
     const itsOwn = whetherItsViewShowsTheProvinceAsItsOwn(input, X);
@@ -630,12 +670,14 @@ export function botScoutTarget(input: TheInputAComputerRealmPlansFrom, c: Charac
       if (bo != null) continue;
     }
     if (theMap[X.id]?.terrain === 'sea') continue;
-    const mapped = Number(X.exploredBy?.[pi]) || 0;
+    const mapped = howFarItsRealmHasExplored(input, X.id);
     if (mapped >= 100) continue;
     const d = X.id === from.id ? 0 : botPathLen(input, pi, from, X.id, true);
     if (d == null || d > maxD) continue;
     const theWork = THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.specialistsWork;
-    const wild = isTheRaceOneOfTheWildsSubRaces(asItsGuardReadsIt(X.race)) ? theWork.theWorthOfWildGroundToAScout : 0;
+    const wild = isTheRaceOneOfTheWildsSubRaces(botTheRaceOfAProvinceAsItsMapShows(input, X))
+      ? theWork.theWorthOfWildGroundToAScout
+      : 0;
     const sc =
       (100 - mapped) / theWork.theUnmappedPointsThatMakeAPointOfAScoutsTargetScore +
       wild +
@@ -658,9 +700,17 @@ export function botScoutOrders(
   const path = t.d > 0 ? (botPathDirs(input, pi, P, t.X.id, theProvincesAway, true) ?? []) : [];
   if (t.d > 0 && path.length !== t.d) return null;
   if (pre.length + path.length >= THE_ORDERS_A_HERO_GIVES_IN_A_SEASON) return null;
-  const out = [...pre, ...path.map((d) => aMoveOrderOnThePath(d, 'Scout ' + t.X.name))];
+  const out = [
+    ...pre,
+    ...path.map((d) => aMoveOrderOnThePath(d, 'Scout ' + theNameItsViewOrMemoryGives(input, t.X.id))),
+  ];
   while (out.length < THE_ORDERS_A_HERO_GIVES_IN_A_SEASON)
-    out.push({ action: 'explore', target: '', extra: '', desc: 'Explore ' + t.X.name });
+    out.push({
+      action: 'explore',
+      target: '',
+      extra: '',
+      desc: 'Explore ' + theNameItsViewOrMemoryGives(input, t.X.id),
+    });
   return out;
 }
 // ROAM (2026-09-26, Toby item 5) — a hero sent out to FIND wandering heroes: the nearest known land
@@ -678,14 +728,16 @@ export function botRoamOrders(
   // B-17ca (R-043): the features the realm knows of there, as its view lists them (found, or seen by exploring), not
   // every feature the province holds. Where no turn kept the world, as before.
   const view = input.view();
-  const theFeaturesItKnowsOf = (X: Province) =>
-    view ? (view.provinces[X.id]?.features ?? []).length : theFeaturesWithGapsOf(X).length;
-  let best: { readonly X: Province; readonly d: number; readonly sc: number } | null = null;
-  for (const X of theProvincesOf(input)) {
+  const theFeaturesItKnowsOf = (X: ProvinceAsSeen | Province) =>
+    view
+      ? (view.provinces[X.id]?.features ?? []).length
+      : theFeaturesWithGapsOf(theWorldsProvincesAsTheyStand(input)[X.id]).length;
+  let best: { readonly X: ProvinceAsSeen | Province; readonly d: number; readonly sc: number } | null = null;
+  for (const X of theProvincesItsViewListsWithGaps(input)) {
     if (!X || X.terrain === 'sea' || X.id === P.id || !botKnows(input, X.id)) continue;
     const bo = botBelievedOwner(input, X);
     if (bo != null && bo !== pi && botRelationRaw(input, pi, bo) !== THE_STATES_TWO_REALMS_STAND_IN.allied) continue;
-    if ((asItsGuardReadsIt(X.visitedBy) ?? []).includes(pi)) continue;
+    if (whetherItsRealmHasVisited(input, X.id)) continue;
     const d = botPathLenAny(input, P, X.id, theWork.theProvincesAwayARoamingHeroLooksForNewGround);
     if (d == null) continue;
     const sc =
@@ -699,9 +751,17 @@ export function botRoamOrders(
   if (path.length !== best.d || pre.length + path.length >= THE_ORDERS_A_HERO_GIVES_IN_A_SEASON)
     return botScoutOrders(input, c, pre);
   const to = best.X;
-  const out = [...pre, ...path.map((d) => botMoveOrder(d, 'Roam to ' + to.name + ' (seek heroes)'))];
+  const out = [
+    ...pre,
+    ...path.map((d) => botMoveOrder(d, 'Roam to ' + theNameItsViewOrMemoryGives(input, to.id) + ' (seek heroes)')),
+  ];
   while (out.length < THE_ORDERS_A_HERO_GIVES_IN_A_SEASON)
-    out.push({ action: 'explore', target: '', extra: '', desc: 'Explore ' + to.name });
+    out.push({
+      action: 'explore',
+      target: '',
+      extra: '',
+      desc: 'Explore ' + theNameItsViewOrMemoryGives(input, to.id),
+    });
   return out;
 }
 // botSpyTarget (the rival province a spy goes to) is in bots/spellcraft.ts.
@@ -711,7 +771,7 @@ export function botCloakPre(
   input: TheInputAComputerRealmPlansFrom,
   c: Character,
   pre: readonly AnOrderAsThePassesReadIt[],
-  destProv: Province | null | undefined,
+  destProv: AProvinceTheBotsNameByItsId | null | undefined,
 ) {
   if ((Number(theSkillsOf(c).illusory) || 0) < 1 || pre.length >= THE_ORDERS_A_HERO_GIVES_IN_A_SEASON - 1) return pre;
   if (pre.some((o) => o?.action === THE_HERO_ORDERS.cast_spell.key && o.target === theNameOfTheSpell('invisibility')))
@@ -1155,26 +1215,28 @@ export function botRoleWork(
         (Number(theSkillsOf(c).explorer) || 0) >= theRoles.theExplorerLevelFromWhichAScoutChartsGroundBesideHim &&
         pre.length < THE_ORDERS_A_HERO_GIVES_IN_A_SEASON - 1
       ) {
-        const P = theWorldsProvincesAsTheyStand(input)[c.location];
-        const cand = [P];
+        const P = theProvincesItsViewLists(input)[c.location];
+        const cand: (AProvinceTheBotsNameByItsIdAndPlace | undefined)[] = [P];
         for (let i = 0; i < 6; i++) {
           const N = theNeighbourOfAPlaceHeMayNotStand(input, P, i);
           if (N) cand.push(N);
         }
+        // the land as the realm sees it now and how far it has explored each, from its view (R-043)
         const X = cand
           .filter(
-            (N) =>
-              N &&
-              N.terrain !== 'sea' &&
-              (Number(N.exploredBy?.[pi]) || 0) < 100 &&
+            (N): N is AProvinceTheBotsNameByItsIdAndPlace =>
+              !!N &&
+              theProvinceAsTheRealmSeesItNow(input, pi, N).terrain !== 'sea' &&
+              howFarItsRealmHasExplored(input, N.id) < 100 &&
               // its own land from its view (B-17bp); land no realm holds as its map shows it (B-17cb)
               (botTheHolderAsItsMapShows(input, N) === null || whetherTheProvinceIsItsOwnAsItsViewShows(input, N)),
           )
-          .sort((a, b) => (Number(a?.exploredBy?.[pi]) || 0) - (Number(b?.exploredBy?.[pi]) || 0))[0];
+          .sort((a, b) => howFarItsRealmHasExplored(input, a.id) - howFarItsRealmHasExplored(input, b.id))[0];
         if (X) {
+          const theName = theNameItsViewOrMemoryGives(input, X.id);
           const so = botScoutOrders(input, c, [
             ...pre,
-            { action: 'chart_unknown', target: String(X.id), extra: '', desc: 'Chart the Unknown — ' + X.name },
+            { action: 'chart_unknown', target: String(X.id), extra: '', desc: 'Chart the Unknown — ' + theName },
           ]);
           if (so) return so;
         }
@@ -1257,9 +1319,13 @@ export function botRoleWork(
 }
 /** The neighbour in a direction of a province a hero may not stand in (a hero off the map): for none, the
  *  TypeError botNeighbourProv's read of its row threw. */
-function theNeighbourOfAPlaceHeMayNotStand(input: TheInputAComputerRealmPlansFrom, P: Province | undefined, i: number) {
+function theNeighbourOfAPlaceHeMayNotStand(
+  input: TheInputAComputerRealmPlansFrom,
+  P: AProvinceTheBotsNameByItsIdAndPlace | undefined,
+  i: number,
+) {
   if (P === undefined) throw new TypeError("Cannot read properties of undefined (reading 'row')");
-  return botNeighbourProv(input, P, i);
+  return botTheNeighbourOnTheMap(input, P, i);
 }
 // MAGE WORK: every cast worth making from where he stands (up to three, both schools, offence first — the plan
 // already refuses spells the situation cannot use), then practice the weaker school; with nothing to cast, walk
