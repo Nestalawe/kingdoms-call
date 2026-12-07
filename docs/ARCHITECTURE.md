@@ -52,7 +52,7 @@ The words the docs use without stopping to explain them, one line each, with whe
 - **The ratchet:** the counts in `tests/ratchet.json` (lint's suppressions, the engine's checks on a content name, the files still in JavaScript, and others), which may fall but never rise ([the quick check, the ratchet and CI](../tests/README.md#the-quick-check-the-ratchet-and-ci)).
 - **BOT-V1:** the change by which a computer realm plans its turn from its own realm's view, as a player does, not from the whole saved game ([its rows](backlog/the-b-17-group-bot-v1-a-computer-realm-plans-from-its-realms-view.md)).
 - **The Overlord:** the one account above all others: it reads every game, and offers and takes back the Game Masters' role ([the database and what it holds](architecture/the-database-and-what-it-holds.md#the-database-supabase)).
-- **Perception:** the part of the turn that works out, for each realm, the lines it reads and what it may see of the world (`playerEvents` and `playerView`); the realm's report reads nothing else, and BOT-V1 moves the bots onto the same view ([the turn engine](architecture/the-turn-engine.md)).
+- **Perception:** the part of the turn that works out, for each realm, the lines it reads and what it may see of the world (`playerEvents` and `playerView`); the realm's report reads nothing else, and the bots plan from the same view (BOT-V1) ([the turn engine](architecture/the-turn-engine.md)).
 
 A step's id in a code comment (`P1-16q`) is a backlog id: a finished step is in the finished lists that
 [the backlog](backlog/README.md) links. A step's "Decision N" is the history of an old plan with no public text: where
