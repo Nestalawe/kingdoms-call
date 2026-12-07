@@ -6803,3 +6803,25 @@ describe("An Undead king leading any skeletal company ranks as the general his h
     expect((fn('botRoles')(theInputOf(G, 0)) as { primaryId: number | null }).primaryId).toBe(1);
   });
 });
+
+describe("the Druid check's heroes beside a commander of the computer realm's own (B-17cg)", () => {
+  test('reads its own heroes and never asks its view: a Druid-0 Human commander of Elder Dragons is five levels short', () => {
+    const c = { id: 1, player: 0, alive: true, location: 0, race: 'Human', skills: {}, armies: [] };
+    const G = {
+      turn: 3,
+      players: [{ alignment: 'Good', race: 'Human', discoveries: [] }],
+      characters: [c],
+      world: { cols: 1, rows: 1, provinces: [{ id: 0, row: 0, col: 0, owner: 0, terrain: 'plains' }] },
+    };
+    const theInput = theInputOf(G, 0);
+    const aViewNeverAsked = {
+      ...theInput,
+      view: () => {
+        throw new Error('the Druid check of its own commander asks no view');
+      },
+    };
+    expect(
+      fn('botDruidShortfall')(aViewNeverAsked, c, [{ type: 'Elder Dragons', race: 'Primal', quality: 'Average' }]),
+    ).toBe(5);
+  });
+});
