@@ -61,16 +61,15 @@ import type {
   TheInputAComputerRealmPlansFrom,
   TheInputsOfTheComputerRealmsBySeat,
 } from './the-input-a-computer-realm-plans-from-its-view-its-realm-its-heroes-and-its-door.ts';
-import { aCopyOfAnOrderKeepingItsPaddingKind } from './the-bots-record-of-their-choices-per-realm-per-turn-kept-outside-the-save.ts';
 import {
   THE_ORDERS_A_HERO_GIVES_IN_A_SEASON,
   THE_PHASES_OF_A_SEASON,
 } from '../rules-on-plain-values/the-orders-a-hero-gives-in-a-season-and-the-hit-points-he-has-when-his-maximum-is-not-written.ts';
-import { botRelationRaw, botTurnCacheForTheInput } from './intel.ts';
+import { botRelationRaw, botTurnCache } from './intel.ts';
 import { botHasMetPlayers } from './strategy.ts';
 import {
-  aCopyOfAnOrderKeepingItsPaddingKindForTheInput,
-  aPaddingOrderForTheInput,
+  aCopyOfAnOrderKeepingItsPaddingKind,
+  aPaddingOrder,
 } from './the-bots-record-of-their-choices-per-realm-per-turn-kept-outside-the-save.ts';
 import { theViewOfARealmForTheInput } from './intel.ts';
 /** The world's provinces as they stand, where the code reads the list unguarded. */
@@ -858,7 +857,7 @@ export function botTargetTitles(input: TheInputAComputerRealmPlansFrom): string[
   // defended, a title whose holder's merit our best character already reaches 60% of is chased; only the
   // skill-based fallback below remains for a realm with no standings yet. Roles read the picks (botSpecialistRoles).
   const W = theWeightsOfThisKindARealmOfThisAlignmentReadsInTheSeatInPlay('title', p.alignment);
-  const cache = botTurnCacheForTheInput(input);
+  const cache = botTurnCache(input);
   cache.titles ??= {};
   const held = cache.titles[pi];
   if (held) return held;
@@ -1016,8 +1015,7 @@ export function botBeatableLairIn(
   return bestIdx;
 }
 export function runBotActions(theInputs: TheInputsOfTheComputerRealmsBySeat) {
-  // the saved game, for the reads still to fix: this pass's own and the concession rule's (B-17ci), the bots' record's
-  // (B-17ck)
+  // the saved game, for the reads still to fix: this pass's own and the concession rule's (B-17ci)
   const theFirstInput = theInputs.values().next().value;
   const G = theFirstInput?.theSavedGameForTheReadsStillToFix;
   const botIdxSet = new Set(theInputs.keys());
@@ -1046,7 +1044,7 @@ export function runBotActions(theInputs: TheInputsOfTheComputerRealmsBySeat) {
     for (let p = 0; p < THE_ORDERS_A_HERO_GIVES_IN_A_SEASON && k < plan.length; p++) {
       const held = o[p];
       if (held == null || held.action === THE_HERO_ORDERS.defend.key) {
-        o[p] = aCopyOfAnOrderKeepingItsPaddingKind(G, theOrderOfThePlan(plan, k++));
+        o[p] = aCopyOfAnOrderKeepingItsPaddingKind(input, theOrderOfThePlan(plan, k++));
       }
     }
     input.door.writeTheOrdersOf(cid, o);
@@ -1055,7 +1053,7 @@ export function runBotActions(theInputs: TheInputsOfTheComputerRealmsBySeat) {
     overlay(
       input,
       cid,
-      THE_PHASES_OF_A_SEASON.map(() => aCopyOfAnOrderKeepingItsPaddingKind(G, order)),
+      THE_PHASES_OF_A_SEASON.map(() => aCopyOfAnOrderKeepingItsPaddingKind(input, order)),
     );
   };
   eachComputerRealmPlansFromItsInputInItsSeat(theInputs, (input, pi) => {
@@ -1115,7 +1113,7 @@ export function runBotActions(theInputs: TheInputsOfTheComputerRealmsBySeat) {
             return { action: 'research', target: '', extra: '', desc: 'Research' };
           return sk
             ? { action: 'practice', target: sk, extra: '', desc: 'Practice ' + theLabelOf(sk) }
-            : aPaddingOrderForTheInput(input, 'hold', { action: 'defend', target: '', extra: '', desc: 'Hold' });
+            : aPaddingOrder(input, 'hold', { action: 'defend', target: '', extra: '', desc: 'Hold' });
         };
         // 2026-09-26 (Toby item 1): unmapped ground under a character who is standing still is explored before any
         // practice — Practice is the last resort, not the default (a host's commander still drills it).
@@ -1153,10 +1151,10 @@ export function runBotActions(theInputs: TheInputsOfTheComputerRealmsBySeat) {
             c.id,
             [
               ..._castPlan,
-              aCopyOfAnOrderKeepingItsPaddingKindForTheInput(input, tail),
-              aCopyOfAnOrderKeepingItsPaddingKindForTheInput(input, tail),
-              aCopyOfAnOrderKeepingItsPaddingKindForTheInput(input, tail),
-              aCopyOfAnOrderKeepingItsPaddingKindForTheInput(input, tail),
+              aCopyOfAnOrderKeepingItsPaddingKind(input, tail),
+              aCopyOfAnOrderKeepingItsPaddingKind(input, tail),
+              aCopyOfAnOrderKeepingItsPaddingKind(input, tail),
+              aCopyOfAnOrderKeepingItsPaddingKind(input, tail),
             ].slice(0, THE_ORDERS_A_HERO_GIVES_IN_A_SEASON),
           );
           return;
@@ -1179,10 +1177,10 @@ export function runBotActions(theInputs: TheInputsOfTheComputerRealmsBySeat) {
           const tail = practiceTail();
           overlay(input, c.id, [
             { action: 'search', target: String(li), extra: '', desc: 'Search Lair', prov: c.location },
-            aCopyOfAnOrderKeepingItsPaddingKindForTheInput(input, tail),
-            aCopyOfAnOrderKeepingItsPaddingKindForTheInput(input, tail),
-            aCopyOfAnOrderKeepingItsPaddingKindForTheInput(input, tail),
-            aCopyOfAnOrderKeepingItsPaddingKindForTheInput(input, tail),
+            aCopyOfAnOrderKeepingItsPaddingKind(input, tail),
+            aCopyOfAnOrderKeepingItsPaddingKind(input, tail),
+            aCopyOfAnOrderKeepingItsPaddingKind(input, tail),
+            aCopyOfAnOrderKeepingItsPaddingKind(input, tail),
           ]);
           return;
         }
@@ -1193,10 +1191,10 @@ export function runBotActions(theInputs: TheInputsOfTheComputerRealmsBySeat) {
             c.id,
             [
               ..._castPlan,
-              aCopyOfAnOrderKeepingItsPaddingKindForTheInput(input, tail),
-              aCopyOfAnOrderKeepingItsPaddingKindForTheInput(input, tail),
-              aCopyOfAnOrderKeepingItsPaddingKindForTheInput(input, tail),
-              aCopyOfAnOrderKeepingItsPaddingKindForTheInput(input, tail),
+              aCopyOfAnOrderKeepingItsPaddingKind(input, tail),
+              aCopyOfAnOrderKeepingItsPaddingKind(input, tail),
+              aCopyOfAnOrderKeepingItsPaddingKind(input, tail),
+              aCopyOfAnOrderKeepingItsPaddingKind(input, tail),
             ].slice(0, THE_ORDERS_A_HERO_GIVES_IN_A_SEASON),
           );
           return;
@@ -1363,9 +1361,7 @@ export function botFillOrders(
       ? [...watch, ...pre, ...moves]
       : [
           ...pre,
-          ...(met
-            ? [aPaddingOrderForTheInput(input, 'hold', { action: 'defend', target: '', extra: '', desc: 'Hold' })]
-            : []),
+          ...(met ? [aPaddingOrder(input, 'hold', { action: 'defend', target: '', extra: '', desc: 'Hold' })] : []),
         ]
   ).slice(0, THE_ORDERS_A_HERO_GIVES_IN_A_SEASON);
   const tail = botPracticeFallback(input, c, {
@@ -1374,8 +1370,8 @@ export function botFillOrders(
   while (out.length < THE_ORDERS_A_HERO_GIVES_IN_A_SEASON)
     out.push(
       tail
-        ? aCopyOfAnOrderKeepingItsPaddingKindForTheInput(input, tail)
-        : aPaddingOrderForTheInput(input, 'hold', { action: 'defend', target: '', extra: '', desc: 'Hold' }),
+        ? aCopyOfAnOrderKeepingItsPaddingKind(input, tail)
+        : aPaddingOrder(input, 'hold', { action: 'defend', target: '', extra: '', desc: 'Hold' }),
     );
   return out;
 }
