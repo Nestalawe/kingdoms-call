@@ -53,16 +53,15 @@ test(
     vi.spyOn(economy, 'runBotOrderHygiene').mockImplementation((theInputs) => {
       const before = kept.length;
       theHygiene(theInputs);
-      // the world the bots planned on: the one each input carries (B-17cj)
-      const G = theInputs.values().next().value?.theSavedGameForTheReadsStillToFix;
-      if (!G) return;
       for (const r of kept.slice(before)) {
+        // the realm's own heroes and their plans, through its input, as the hygiene leaves them (B-17cj)
+        const input = theInputs.get(r.realm);
+        if (!input) continue;
         const byWords: Partial<Record<AKindOfPaddingOrder, number>> = {};
-        for (const c of G.characters) {
-          // `as`: a save holds no orders between turns (its schema: lists of null); the turn's are staged, as the
-          // hygiene leaves them
-          const plan = (G.turnOrders as unknown as Partial<Record<number, (TheOrder | null | undefined)[]>>)[c.id];
-          if (!(c.alive && c.player === r.realm && !c._isHeir && Array.isArray(plan))) continue;
+        for (const c of input.heroes()) {
+          // `as`: the plan as the hygiene leaves it, a phase or a gap
+          const plan = input.door.theOrdersOf(c.id) as (TheOrder | null | undefined)[] | undefined;
+          if (!(!c._isHeir && Array.isArray(plan))) continue;
           for (const o of plan.slice(0, 5)) {
             const kind = o?.action === 'defend' ? theKindItsWordsSay(o.desc) : null;
             if (kind) byWords[kind] = (byWords[kind] ?? 0) + 1;
