@@ -319,10 +319,12 @@ export function botCastPlan(
   // thins their units before the host arrives. (No Earthquake — that would only cost us the tax of a province
   // we are about to take; no Flood — it would strand our own assault.)
   if (choices.siege != null) {
-    const S = theWorldsProvincesAsTheyStand(input)[choices.siege];
+    // the province on the realm's map, named as its view gives it (B-17ci)
+    const S = botTheProvinceOnTheMap(input, choices.siege);
     if (S && near.some((N) => N.id === S.id)) {
-      push('illusory', theNameOfTheSpell('illusory-terrain'), S.id, 'Illusory Terrain over ' + S.name + ' (siege)');
-      push('necromancy', theNameOfTheSpell('plague'), S.id, 'Plague on ' + S.name + ' (siege)');
+      const itsName = botTheNameOfAProvinceAsItsViewGivesIt(input, S.id) ?? '';
+      push('illusory', theNameOfTheSpell('illusory-terrain'), S.id, 'Illusory Terrain over ' + itsName + ' (siege)');
+      push('necromancy', theNameOfTheSpell('plague'), S.id, 'Plague on ' + itsName + ' (siege)');
     }
   }
   // ── DEFENCE: false terrain over an owned province an enemy host stands beside — and (idea 2) over the
@@ -581,7 +583,8 @@ export function botHuntTarget(
   ))
     return null;
   const mine = botDuelRating(c);
-  const from = theWorldsProvincesAsTheyStand(input)[c.location];
+  // where the hunter stands, on the realm's map (B-17ci)
+  const from = botTheProvinceOnTheMap(input, c.location);
   if (!from) return null;
   const cands: AQuarry[] = [];
   const I = botEnemyIntel(input);
