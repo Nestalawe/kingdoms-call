@@ -496,6 +496,8 @@ export function playerView(state: GameState, realm: number, itsLines?: WhatItsLi
   const player = asSaved(me);
   const { cols, rows, provinces } = state.world;
   const characters = state.characters;
+  // each hero by his id: a province's list of the heroes standing there names them by id
+  const theHeroWithTheId = new Map<unknown, Character>(characters.map((c) => [c.id, c]));
 
   // ── The province sets (each sight rule's) ──
   const ownedProvIds = new Set<number>(player.provinces ?? []);
@@ -859,7 +861,7 @@ export function playerView(state: GameState, realm: number, itsLines?: WhatItsLi
     const heroesTheMapShowsHere =
       owned || heroThere || spied || nextToSpied
         ? (q.characters ?? []).flatMap((cid) => {
-            const c = characters[cid];
+            const c = theHeroWithTheId.get(cid);
             if (!c?.alive) return [];
             if (c.player !== realm && !enemyCharVisibleTo(state, realm, c, mapSight)) return [];
             return [c];

@@ -2016,6 +2016,30 @@ export function botTargetDefence(
   }
   return s * BOT_DEF_BONUS;
 }
+/** B-17cg (R-043): the creed a commander of realm `j` leads with, as the Druid check reads it for the computer realm:
+ *  its own realm's; another's as its Diplomacy card shows it, a realm it never met's as none (R-241); a commander of
+ *  no realm's as a realm of none reads. */
+export function theCreedACommanderLeadsWithAsTheComputerRealmKnowsIt(
+  input: TheInputAComputerRealmPlansFrom,
+  j: number | null | undefined,
+): string {
+  return theCreedARealmFightsWithAsTheComputerRealmKnowsIt(input, j);
+}
+/** B-17cg (R-043): the realm a commander of realm `j` serves, as the Druid check reads its discoveries for the computer
+ *  realm: its own record; none for another realm (its report lists no rival's discoveries but the Loremaster's board,
+ *  which the estimates read) or for a commander of no realm. */
+export function theCommandersRealmAsTheComputerRealmKnowsItsDiscoveries(
+  input: TheInputAComputerRealmPlansFrom,
+  j: number | null | undefined,
+) {
+  return j != null && j === input.seat ? (input.realm() ?? null) : null;
+}
+/** B-17cg (R-043): the heroes the Druid check reads beside a commander, for the computer realm: its own living heroes,
+ *  whole, and the others it sees, as its view shows them (theHeroAsTheRealmSeesHim: the things its spies' record names,
+ *  so an aura its report doesn't show lifts no one). */
+export function theHeroesTheDruidCheckReadsForTheComputerRealm(input: TheInputAComputerRealmPlansFrom): Character[] {
+  return [...input.heroes(), ...botTheHeroesItSeesAsItsViewShowsThem(input, input.seat)];
+}
 // Does this commander lead any unit at a Druid shortfall? Returns the worst shortfall (0 = none).
 export function botDruidShortfall(
   input: TheInputAComputerRealmPlansFrom,
@@ -2023,8 +2047,11 @@ export function botDruidShortfall(
   armies: TheUnitsAsTheEstimatesWeighThem,
 ): number {
   if (!c) return 0;
-  const align = theAlignmentARealmReadsAs(c.player != null ? theRealmsOf(input)[c.player]?.alignment : undefined);
-  const theRealm = c.player != null ? theRealmsOf(input)[c.player] : null;
+  // B-17cg (R-043): his realm and the heroes beside him as the computer realm knows them
+  const align = theCreedACommanderLeadsWithAsTheComputerRealmKnowsIt(input, c.player);
+  const theRealm = theCommandersRealmAsTheComputerRealmKnowsItsDiscoveries(input, c.player);
+  // the heroes beside him, read once, inside the check (a check that fails counts the unit whole)
+  let theHeroesBeside: Character[] | undefined;
   let worst = 0;
   (armies ?? c.armies ?? []).forEach((a) => {
     if (!a) return;
@@ -2035,7 +2062,7 @@ export function botDruidShortfall(
         a,
         align,
         aRealmsDiscoveriesLetABeastFollowWithoutItsDruid(theRealm, { theUnitsType: a.type }),
-        theWorldsCharactersAsTheyStand(input),
+        (theHeroesBeside ??= theHeroesTheDruidCheckReadsForTheComputerRealm(input)),
       );
     } catch {
       m = 1;
@@ -2208,24 +2235,23 @@ export function botRelationRaw(
   a: number | null | undefined,
   b: number | null | undefined,
 ) {
-  // the saved game, for the reads still to fix: the relations as they stand (B-17ck)
-  const G = input.theSavedGameForTheReadsStillToFix;
   if (a == null || b == null || a === b) return THE_STATES_TWO_REALMS_STAND_IN.neutral;
-  const now = theStateThePairsEntryHolds(asItsGuardReadsIt(G.relations), a, b);
+  // its own pairs as they stand, its own standings (B-17cg, R-043); asked with its seat second, the same pair; a pair
+  // it isn't in, as a pair with no entry (no card shows another realm's alliances and wars, B-17k2)
+  if (b === input.seat) [a, b] = [b, a];
+  if (a !== input.seat) return theStateThePairsEntryHolds(null, a, b);
+  const now = input.howItStandsWith(b);
   const kept = theRelationsAsTheTurnBegan.get(input.theGamesKeyForTheBotsMemory);
   const keptThisTurn = kept?.turn === input.turn ? kept : null;
   if (keptThisTurn && itsOwnWarOfTheTurnIsInForce(keptThisTurn, a, b)) return now;
-  const view = a === input.seat ? input.view() : theViewAComputerRealmPlansFrom(G, a);
+  const view = input.view();
   // one it never met, before the turn's relations are kept too: its report shows no card for it, so the pair reads as a
   // card leaves it, neutral (B-17bv, R-043)
-  if (view && !view.me._encountered.includes(b)) return THE_STATES_TWO_REALMS_STAND_IN.neutral;
+  if (!view.me._encountered.includes(b)) return THE_STATES_TWO_REALMS_STAND_IN.neutral;
   if (!keptThisTurn) return now;
-  // a realm it has met: as its Diplomacy card shows the pair, in its view where the turn kept the world (B-17bk)
-  if (view) {
-    const relation = view.realms[b]?.relation;
-    return typeof relation === 'string' && relation ? relation : THE_STATES_TWO_REALMS_STAND_IN.neutral;
-  }
-  return theStateThePairsEntryHolds(keptThisTurn.relations, a, b);
+  // a realm it has met: as its Diplomacy card shows the pair, in its view (B-17bk)
+  const relation = view.realms[b]?.relation;
+  return typeof relation === 'string' && relation ? relation : THE_STATES_TWO_REALMS_STAND_IN.neutral;
 }
 // ── ALIGNMENT DIPLOMACY ────
 // ALIGNMENTS_P is the moral spectrum (Divine 0 … Neutral 3 … Undead 6) and it now decides, on its

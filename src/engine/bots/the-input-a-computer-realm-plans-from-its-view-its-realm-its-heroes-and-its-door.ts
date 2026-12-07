@@ -24,6 +24,7 @@ import { type PlayerView, playerView } from '../sight/what-each-realm-may-see-of
 import type { Character, GameState } from '../../schemas/saved-game-state.ts';
 import type { PhaseOrder } from '../../schemas/orders-a-realm-submits.ts';
 import { asItsGuardReadsIt } from '../rules-on-plain-values/a-guarded-value-read-as-it-is-and-a-skill-held-above-nothing.ts';
+import { theStateThePairsEntryHolds } from '../rules-on-plain-values/how-two-realms-stand-the-key-of-the-pair-and-the-state-its-entry-holds.ts';
 import {
   theViewAComputerRealmPlansFrom,
   theViewOfAWorldNoTurnKeptMadeOnTheSpot,
@@ -63,6 +64,9 @@ export interface TheInputAComputerRealmPlansFrom {
   readonly heroes: () => readonly Character[];
   /** The realm's own fallen heroes, its own facts as they stand (none on a world a test stages without its list). */
   readonly theFallenHeroes: () => readonly Character[];
+  /** How the realm stands with realm `j` as the relations stand now (the state its pair's entry holds, as the saved
+   *  game stores it): its own standing, which its Diplomacy cards show (R-043). No pair it isn't in. */
+  readonly howItStandsWith: (j: number) => string;
   /** The door for orders: its own living heroes' five phases, by hero id. */
   readonly door: TheDoorForARealmsOrders;
   /** The difficulty the GM set for the computer realms, as the game's settings hold it (a setting, no secret). */
@@ -101,6 +105,7 @@ export function theInputAComputerRealmPlansFrom(G: GameState, seat: number): The
       (asItsGuardReadsIt(G.characters) ?? []).filter((c) => asItsGuardReadsIt(c) && c.alive && c.player === seat),
     theFallenHeroes: () =>
       (asItsGuardReadsIt(G.characters) ?? []).filter((c) => asItsGuardReadsIt(c) && !c.alive && c.player === seat),
+    howItStandsWith: (j) => theStateThePairsEntryHolds(asItsGuardReadsIt(G.relations), seat, j),
     door: {
       theOrdersOf: (heroId) => (isItsOwnLivingHero(heroId) ? theTurnsOrders()[String(heroId)] : undefined),
       writeTheOrdersOf: (heroId, phases) => {
