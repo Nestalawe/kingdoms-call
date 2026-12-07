@@ -354,7 +354,7 @@ export function botCastPlan(
     theKnownDeadOf(input); // read by nothing, but read as before (a world of no players' list throws here)
     // 2026-09-28: the same bodies the errand pass raises (own heroes, own recallable monarch)
     const grave = botRaiseTargets(input).find((x) => x.loc === prov.id);
-    if (grave) push('white', theNameOfTheSpell('resurrect'), grave.g.id, 'Resurrect ' + grave.g.name);
+    if (grave) push('white', theNameOfTheSpell('resurrect'), grave.g.id, 'Resurrect ' + String(grave.g.name));
   }
   // ── ECONOMY ──
   if (lvl('white') >= 1) {

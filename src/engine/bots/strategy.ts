@@ -189,11 +189,11 @@ function theHopsABotsColumnMayMakeInASeason(
   const heroes = [...input.heroes()];
   const hisSkill = (theSkill: string) => Number(effSkillOf(c, theSkill, heroes)) || 0;
   const hisRealm = c.player === input.seat ? input.realm() : null;
-  // the minor titles as its Titles card lists them (B-17cg): none before the titles are public
-  const theMinorTitles = input.view().titles.minor;
+  // the minor titles its own heroes hold as the turn worked them out (B-17cg): its view's own record of them
+  const theMinorTitles = input.view().titles.lastTurnsMinorHoldersOfItsHeroes;
   // the titles he holds, by the holders worked out at the turn's start (a hero of no id holds none)
   const heHoldsTheTitle = (theTitle: AMinorTitlesSlug) =>
-    asItsGuardReadsIt(c.id) != null && theMinorTitles?.[theTitle]?.charId === c.id;
+    asItsGuardReadsIt(c.id) != null && theMinorTitles[theTitle]?.charId === c.id;
   const pools = theMovePoolsOfAColumn({
     companies,
     theSpeedOfEachType: ARMY_SPEED_MASTER,
@@ -1193,7 +1193,7 @@ export function botRaiseTargets(input: TheInputAComputerRealmPlansFrom) {
       if (!itMayRise) return [];
       return [
         {
-          g: { id, name: String(g.name), _monarch: g._monarch ?? undefined },
+          g: { id, name: g.name ?? undefined, player: g.player, location: loc, _monarch: g._monarch ?? undefined },
           loc,
           val:
             (g._monarch ? theMusters.theWorthOfAMonarchsBodyAmongTheFallenToRaise : 0) +
@@ -1222,7 +1222,7 @@ export function botCastLimit(input: TheInputAComputerRealmPlansFrom, c: Characte
     c,
     school,
     l,
-    theCastsAHerosTitlesAddInHisBestSchool((theTitle) => input.view().titles.minor?.[theTitle]?.charId === c.id),
+    theCastsAHerosTitlesAddInHisBestSchool((theTitle) => input.view().titles.lastTurnsMinorHoldersOfItsHeroes[theTitle]?.charId === c.id),
   );
 }
 // ── The phase-one pass's tuning, and whether a host is in contact (bots/phase-one.ts says the pass) ──

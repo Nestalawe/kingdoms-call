@@ -3680,11 +3680,12 @@ describe("The bots weigh a province by their own realm's map (B-17j2, R-043)", (
 });
 describe('The bots plan their marches with the move pools the turn counts (#950)', () => {
   const company = (type: string, fields: Record<string, unknown> = {}) => ({ type, quality: 'Average', ...fields });
-  /** A hero of no realm leading `armies`, his skills as given, alone in a world whose minor titles `held` he holds. */
+  /** A hero of realm 0 (a computer realm works out its own columns' pace, and knows its own heroes' minor titles from its
+   *  view: R-043, B-17cg) leading `armies`, his skills as given, alone in a world whose minor titles `held` he holds. */
   const aHeroAndHisWorld = (armies: unknown[], skills: Record<string, number>, held: string[] = []) => {
-    const hero = { id: 7, alive: true, location: 0, skills, armies };
+    const hero = { id: 7, player: 0, alive: true, location: 0, skills, armies };
     const _minorHolders = Object.fromEntries(held.map((slug) => [slug, { charId: hero.id }]));
-    return { hero, G: { characters: [hero], players: [], _minorHolders } };
+    return { hero, G: { characters: [hero], players: [{}], _minorHolders } };
   };
   const landReach = (armies: unknown[], skills: Record<string, number>, held: string[] = []) => {
     const { hero, G } = aHeroAndHisWorld(armies, skills, held);
