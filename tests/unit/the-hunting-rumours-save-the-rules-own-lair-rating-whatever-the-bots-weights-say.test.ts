@@ -48,8 +48,8 @@ const resolveHuntingRumoursOrder = theOrders.resolveHuntingRumoursOrder as Fn;
 const provOf = theMapHelpers.provOf as Fn;
 const botRumourFor = theStrategy.botRumourFor as Fn;
 const botLairPlan = theMissions.botLairPlan as Fn;
-/** The den as realm 0 knows it, with the odds it was told (as its view carries them; here, as it stands). */
-const aFeatureAsItStands = theIntel.aFeatureAsItStands as Fn;
+/** The lairs of a province as realm `input` knows them, with the odds it was told (as its view carries them). */
+const botKnownFeatures = theIntel.botKnownFeatures as Fn;
 
 /** The rule's rating of a hero against a lair, by the numbers the rule holds (as the weights held them before):
  *  his most hit points, 6 a level of Melee, 3 of Tactical, 2 of Archery, 4 of Elemental, Necromancy and Psychic, and 1
@@ -167,12 +167,12 @@ describe('the bots read the rating back by the same rule', () => {
     const den = aDen(heard);
     return withTheLairRatingWeightsChanged(
       () =>
-        botRumourFor(
-          theInputAComputerRealmPlansFrom(aWorld(now, den) as unknown as GameState, 0),
-          0,
-          now,
-          aFeatureAsItStands(den, 0),
-        ) as {
+        (() => {
+          const input = theInputAComputerRealmPlansFrom(aWorld(now, den) as unknown as GameState, 0);
+          // the den as realm 0's view lists it, with the odds its report told it
+          const [asItKnowsIt] = botKnownFeatures(input, { id: 0 }) as readonly unknown[];
+          return botRumourFor(input, 0, now, asItKnowsIt);
+        })() as {
           band: number;
         } | null,
     );

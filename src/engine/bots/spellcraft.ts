@@ -1047,8 +1047,14 @@ export function botBeatableLairIn(
   if (!prov) return -1;
   const pi = asItsGuardReadsIt(c)?.player ?? null;
   // the features on this realm's map, as its view lists them (botKnownFeaturesAndTheirPlaces); for a hero of no realm
-  // (no bots' hero), those on the map of the realm planning (B-17ci)
-  const features = botKnownFeaturesAndTheirPlaces(input, pi ?? input.seat, prov);
+  // (no bots' hero), those on the planning realm's map, with no odds told him (the rumours tell a realm's own heroes)
+  const features =
+    pi != null
+      ? botKnownFeaturesAndTheirPlaces(input, pi, prov)
+      : botKnownFeaturesAndTheirPlaces(input, input.seat, prov).map((k) => ({
+          ...k,
+          f: { ...k.f, rumourOdds: null },
+        }));
   let bestIdx = -1,
     bestRating = -1;
   features.forEach(({ f, li: idx }) => {
