@@ -52,14 +52,12 @@ describe('the Defend zone the bots plan on is the rule’s: the province and the
       }
     });
   }
-  test('a zone hands back the map’s own provinces as they are now', () => {
+  test('a zone hands back the provinces as the realm’s view lists them (R-043)', () => {
     const { G, provinces } = aMap(7, 6);
     const X = provinces[17];
     if (!X) throw new Error('no province 17');
-    botZoneOf(theInputAComputerRealmPlansFrom(G, 0), X);
-    const moved = { ...X, owner: 1 } as unknown as Province;
-    provinces[17] = moved;
-    expect(botZoneOf(theInputAComputerRealmPlansFrom(G, 0), moved).find((q) => q.id === 17)).toBe(moved);
+    const input = theInputAComputerRealmPlansFrom(G, 0);
+    expect(botZoneOf(input, X).find((q) => q.id === 17)).toBe(input.view().provinces[17]);
   });
 });
 

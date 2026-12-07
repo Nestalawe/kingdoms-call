@@ -20,10 +20,10 @@ import {
   botForceStrength,
   botKnows,
   botKnownFeatures,
+  botKnownFeaturesAndTheirPlaces,
   botKnowsGraves,
   botMapAsKnown,
   botMarginFor,
-  botNeighbourProv,
   botSees,
   botSeesChar,
   theRealmHasWordThatTheHeroFell,
@@ -103,7 +103,7 @@ import { theNameOfTheSpell } from './the-name-of-a-spell-by-its-slug.ts';
 import { isTheRaceOneOfTheWildsSubRaces } from '../rules-on-plain-values/whether-a-race-is-the-wilds-or-one-of-its-sub-races.ts';
 import { asItsGuardReadsIt } from '../rules-on-plain-values/a-guarded-value-read-as-it-is-and-a-skill-held-above-nothing.ts';
 import type { PhaseOrder } from '../../schemas/orders-a-realm-submits.ts';
-import type { Army, Character, Province, ProvinceFeature } from '../../schemas/saved-game-state.ts';
+import type { Army, Character, Province } from '../../schemas/saved-game-state.ts';
 import type {
   ABotRealmsLedger,
   AProvinceTheBotsNameByItsId,
@@ -144,12 +144,6 @@ function howFarItsRealmHasExplored(input: TheInputAComputerRealmPlansFrom, provI
 function whetherItsRealmHasVisited(input: TheInputAComputerRealmPlansFrom, provId: number): boolean {
   return input.view().provinces[provId]?.seen.visited === true;
 }
-/** The world's provinces as they stand, where the code reads the list unguarded. */
-function theWorldsProvincesAsTheyStand(input: TheInputAComputerRealmPlansFrom) {
-  // the saved game, for the reads still to fix: its own (B-17ci)
-  const G = input.theSavedGameForTheReadsStillToFix;
-  return G.world.provinces;
-}
 
 // Its types (plan P1-10b46): each parameter typed as wide as the body's guards, so each guard stays.
 /** A phase's order as the passes read a plan: an order, or a gap the plan holds. */
@@ -169,12 +163,6 @@ function theCharactersOf(input: TheInputAComputerRealmPlansFrom): readonly (Char
   const G = input.theSavedGameForTheReadsStillToFix;
   return asItsGuardReadsIt(G.characters) ?? [];
 }
-/** The world's provinces, where the code tests the list for a gap. */
-function theProvincesOf(input: TheInputAComputerRealmPlansFrom): readonly (Province | null | undefined)[] {
-  // the saved game, for the reads still to fix: its own (B-17ci)
-  const G = input.theSavedGameForTheReadsStillToFix;
-  return asItsGuardReadsIt(G.world.provinces) ?? [];
-}
 /** A hero's units, where the code tests the list for a gap. */
 function theUnitsWithGapsOf(c: Character): readonly (Army | null | undefined)[] {
   return asItsGuardReadsIt(c.armies) ?? [];
@@ -182,10 +170,6 @@ function theUnitsWithGapsOf(c: Character): readonly (Army | null | undefined)[] 
 /** A hero's skills by name, where the code reads them as if they may be missing. */
 function theSkillsOf(c: AHeroOfSkills): TheSkillsByName {
   return { ...c?.skills };
-}
-/** A province by its index in the world's list, as JavaScript reads `list[k]` (none for an index off the list). */
-function theProvinceAt(input: TheInputAComputerRealmPlansFrom, k: number | null | undefined): Province | undefined {
-  return theWorldsProvincesAsTheyStand(input)[k ?? -1];
 }
 /** A move along a path botPathDirs found, whose steps may hold a gap: a gap reads no way, as `BOT_HEX_DIRS[undefined]`
  *  did (`-1` names none either). */
@@ -224,27 +208,24 @@ export function botMageAptitude(c: AHeroOfSkills) {
 export const BOT_DEFEND_ORDER = { action: 'defend', target: '', extra: '', desc: 'Hold the post' };
 /** The provinces (by id) a watch kept from each province covers, per map: the rule's answer for every province of the
  *  map, worked out once (the map's shape never changes in a game). */
-// Keyed by the province list alone: nothing changes a game's columns, rows or list after the world is handed on (a save, a new game and each matrix game get a new list); owners and terrain are read fresh by id.
+// Keyed by the view's province list (one a turn and realm): the map's shape never changes in a game; owners and land are read fresh by id.
 const theZonesOfAMap = new WeakMap<readonly unknown[], Map<number, readonly number[]>>();
 // The six-hex Defend zone about a province: the provinces the rule (inDefendZone, in
 // engine/units/defend-ride-outs-ambushes-and-reinforcements.ts) says a hero holding the post there watches over.
 export function botZoneOf(input: TheInputAComputerRealmPlansFrom, X: AProvinceTheBotsNameByItsId) {
-  // the saved game, for the reads still to fix: its own (B-17ci)
-  const G = input.theSavedGameForTheReadsStillToFix;
-  const provinces = theWorldsProvincesAsTheyStand(input);
+  // the map as the realm's view draws it (R-043): its provinces, columns and rows
+  const provinces = input.view().provinces;
   const zones = theZonesOfAMap.get(provinces) ?? new Map<number, readonly number[]>();
   theZonesOfAMap.set(provinces, zones);
   let ids = zones.get(X.id);
   if (!ids) {
-    // the zone by the map's shape, about the province of this id (the rule takes the world's own record of it)
-    const theCentre = provinces[X.id];
-    if (!theCentre) return [];
-    const watch = { centre: theCentre.id, active: true, setPhase: 0, carried: false };
-    const watcher = { _defend: watch, location: theCentre.id };
-    ids = provinces.flatMap((q) => (inDefendZone({ G }, watcher, q) ? [q.id] : []));
+    const watch = { centre: X.id, active: true, setPhase: 0, carried: false };
+    const watcher = { _defend: watch, location: X.id };
+    const theMap = { world: { provinces, ...theMapsColumnsAndRows(input) } };
+    ids = provinces.flatMap((q) => (inDefendZone({ G: theMap }, watcher, q) ? [q.id] : []));
     zones.set(X.id, ids);
   }
-  return ids.map((id) => provinces[id]).filter((q): q is Province => !!q);
+  return ids.map((id) => provinces[id]).filter((q): q is ProvinceAsSeen => !!q);
 }
 /** Whether only a fighter may be a slayer (BOT_SLAYER_FIGHTERS_ONLY, off), read as a flag. */
 function theSlayersMustFight(): boolean {
@@ -260,9 +241,9 @@ type ASpecialistsRole = 'slayer' | 'scout' | 'scholar' | 'spy' | 'thief' | 'mage
 // SPECIALIST ASSIGNMENT — cached per turn. `excluded` = ids already claimed (companions).
 /** B-17cd (R-043): how many guarded lairs, not yet cleared, realm `pi`'s map shows on land it knows: those it
  *  discovered and those its exploring revealed, as its view lists them (botKnownFeatures). The court wants a second
- *  slayer once there are enough of them. Where no turn kept the world, those it discovered. */
+ *  slayer once there are enough of them. */
 export function botTheLairsItsMapShows(input: TheInputAComputerRealmPlansFrom): number {
-  return theProvincesOf(input).reduce(
+  return theProvincesItsViewListsWithGaps(input).reduce(
     (n, x) =>
       n +
       (x && x.terrain !== 'sea' && botKnows(input, x.id)
@@ -1149,9 +1130,14 @@ export function botLairTarget(input: TheInputAComputerRealmPlansFrom, c: Charact
   const from = theProvincesItsViewLists(input)[c.location];
   if (!from) return null;
   const theUnarmed = THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.specialistsUnarmedFighters;
-  let best: { readonly X: Province; readonly li: number; readonly d: number; readonly sc: number } | null = null;
+  let best: {
+    readonly X: ProvinceAsSeen | Province;
+    readonly li: number;
+    readonly d: number;
+    readonly sc: number;
+  } | null = null;
   const POWER_RANK: Readonly<Partial<Record<string, number>>> = { ...GUARDIAN_POWER_RANK };
-  for (const X of theProvincesOf(input)) {
+  for (const X of theProvincesItsViewListsWithGaps(input)) {
     if (!X || X.terrain === 'sea' || !botKnows(input, X.id)) continue;
     const bo = botBelievedOwner(input, X);
     if (bo != null && bo !== pi && botRelationRaw(input, pi, bo) !== THE_STATES_TWO_REALMS_STAND_IN.allied) continue;
@@ -1159,7 +1145,7 @@ export function botLairTarget(input: TheInputAComputerRealmPlansFrom, c: Charact
     if (li < 0) continue;
     const d = X.id === from.id ? 0 : botPathLen(input, pi, from, X.id, true);
     if (d == null || d > maxD) continue;
-    const f = theLairAt(X, li);
+    const f = theLairAt(input, X, li);
     const sc =
       (POWER_RANK[f.monster?.power ?? ''] ?? 0) * theUnarmed.theWorthOfEachRankOfAGuardianToALairTarget -
       d * theUnarmed.whatEachStepAwayTakesOffALairTarget;
@@ -1167,9 +1153,10 @@ export function botLairTarget(input: TheInputAComputerRealmPlansFrom, c: Charact
   }
   return best;
 }
-/** The lair botBeatableLairIn found in a province, by its place there: for none, the TypeError its read threw. */
-function theLairAt(X: Province, li: number): ProvinceFeature {
-  const f = X.features[li];
+/** The lair botBeatableLairIn found in a province, by its place there, as the realm's view lists it: for none, the
+ *  TypeError its read threw. */
+function theLairAt(input: TheInputAComputerRealmPlansFrom, X: AProvinceTheBotsNameByItsId, li: number) {
+  const f = botKnownFeaturesAndTheirPlaces(input, input.seat, X).find((k) => k.li === li)?.f;
   if (f === undefined) throw new TypeError("Cannot read properties of undefined (reading 'monster')");
   return f;
 }
@@ -1333,7 +1320,7 @@ export function botMageOrders(
   pre: readonly AnOrderAsThePassesReadIt[],
 ) {
   const pi = input.seat;
-  const P = theWorldsProvincesAsTheyStand(input)[c.location];
+  const P = theProvincesItsViewLists(input)[c.location]; // where he stands, as the realm's view lists it (R-043)
   if (!P) return null;
   const [s1, s2] = botMageSchools(c);
   const sk = theSkillsOf(c);
@@ -1395,7 +1382,12 @@ export function botMageOrders(
   // idea 5: HEX THE ENEMY GENERAL — a rival host seen lately and in reach, and a school to hurt him
   if ((Number(sk.psychic) || 0) >= 1 || (Number(sk.necromancy) || 0) >= 1) {
     const I = botEnemyIntel(input);
-    let bestG: { readonly X: Province; readonly d: number; readonly sc: number; readonly e: Character } | null = null;
+    let bestG: {
+      readonly X: AProvinceTheBotsNameByItsIdAndPlace;
+      readonly d: number;
+      readonly sc: number;
+      readonly e: Character;
+    } | null = null;
     for (const [k, r] of Object.entries(I.generals)) {
       if (
         (input.turn || 0) - r.turn > theMage.theTurnsAGeneralMayBeHexedAfterHisLastPlacing ||
@@ -1407,7 +1399,7 @@ export function botMageOrders(
       const e = theCharactersOf(input).find((x) => x?.id === +k);
       if (!e || theRealmHasWordThatTheHeroFell(input, e.id)) continue;
       if (botSeesChar(input, pi, e) && e.location !== r.provId) continue;
-      const X = theProvinceAt(input, r.provId);
+      const X = theProvincesItsViewLists(input)[r.provId]; // where its notes placed him, as its view lists it
       if (!X) continue;
       const d = X.id === P.id ? 0 : botPathLenAny(input, P, X.id, theMage.theProvincesAwayAMageGoesToHexAGeneral);
       if (d == null || pre.length + d >= THE_ORDERS_A_HERO_GIVES_IN_A_SEASON - 1) continue;
@@ -1497,9 +1489,10 @@ export function botMageOrders(
   // idea 10: a WHITE mage with nothing better to do keeps the realm's richest province blessed — he walks there
   // (in reach) and Blesses it and its richest neighbour every year (Bless reaches the adjacent province too).
   if ((Number(sk.white) || 0) >= 1) {
-    let bestR: { readonly X: Province; readonly d: number; readonly sc: number } | null = null;
-    for (const X of theProvincesOf(input)) {
-      // its own land from its view (B-17bp), here and beside it; land type and tax stay on the saved game (P1-23i)
+    let bestR: { readonly X: ProvinceAsSeen; readonly d: number; readonly sc: number } | null = null;
+    // its own land, its land and tax, here and beside it, as its view lists them (B-17bp, R-043)
+    const theView = input.view();
+    for (const X of theView.provinces) {
       if (!whetherTheProvinceIsItsOwnAsItsViewShows(input, X) || X.terrain === 'sea') continue;
       const d = X.id === P.id ? 0 : botPathLen(input, pi, P, X.id, true);
       if (
@@ -1508,13 +1501,14 @@ export function botMageOrders(
         pre.length + d >= THE_ORDERS_A_HERO_GIVES_IN_A_SEASON
       )
         continue;
-      let v = X.tax || 0;
+      let v = X.tax ?? 0;
       for (let i = 0; i < 6; i++) {
-        const N = botNeighbourProv(input, X, i);
+        const theNext = botTheNeighbourOnTheMap(input, X, i);
+        const N = theNext ? theView.provinces[theNext.id] : undefined;
         if (whetherTheProvinceIsItsOwnAsItsViewShows(input, N) && N.terrain !== 'sea')
           v = Math.max(
             v,
-            (X.tax || 0) + (N.tax || 0) * theMage.theShareOfAnOwnedNeighboursTaxThatAddsToAProvincesBlessingWorth,
+            (X.tax ?? 0) + (N.tax ?? 0) * theMage.theShareOfAnOwnedNeighboursTaxThatAddsToAProvincesBlessingWorth,
           );
       }
       const sc = v - d;
@@ -1528,7 +1522,7 @@ export function botMageOrders(
           (o) => o.target === theNameOfTheSpell('bless-province'),
         );
         const blessed = bestR.X;
-        const out = [...pre, ...path.map((d) => aMoveOrderOnThePath(d, 'To bless ' + blessed.name)), ...bl];
+        const out = [...pre, ...path.map((d) => aMoveOrderOnThePath(d, 'To bless ' + (blessed.name ?? ''))), ...bl];
         while (out.length < THE_ORDERS_A_HERO_GIVES_IN_A_SEASON) out.push({ ...prac });
         return out.slice(0, THE_ORDERS_A_HERO_GIVES_IN_A_SEASON);
       }
@@ -1661,34 +1655,34 @@ export function botDefenderPost(input: TheInputAComputerRealmPlansFrom, c: Chara
   const home = botHomeId(input);
   const theDefenders = THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.specialistsDefenders;
   const armed = theUnitsWithGapsOf(c).length > 0;
-  // its own land from its view (B-17bq); the land type stays on the saved game (P1-23i)
-  const owned = theProvincesOf(input).filter(
-    (p): p is Province => !!p && whetherTheProvinceIsItsOwnAsItsViewShows(input, p) && p.terrain !== 'sea',
-  );
-  const val = (q: Province) =>
-    (q.tax || 0) +
+  // its own land, its land, tax and levies, as its view lists them (B-17bq, R-043)
+  const owned = input
+    .view()
+    .provinces.filter((p) => whetherTheProvinceIsItsOwnAsItsViewShows(input, p) && p.terrain !== 'sea');
+  const val = (q: ProvinceAsSeen) =>
+    (q.tax ?? 0) +
     (q.id === home ? theDefenders.theWorthOfTheCapitalToADefendersPost : 0) +
     (botIsEdge(input, q) ? theDefenders.theWorthOfAFrontierProvinceToADefendersPost : 0);
-  const cover = (X: Province) => {
+  const cover = (X: ProvinceAsSeen) => {
     let sc = 0;
     botZoneOf(input, X).forEach((q) => {
       if (whetherTheProvinceIsItsOwnAsItsViewShows(input, q) && q.terrain !== 'sea' && !covered.has(q.id)) sc += val(q); // as `owned` above
     });
     return sc;
   };
-  const raise = (X: Province) =>
+  const raise = (X: ProvinceAsSeen) =>
     theArmyTypesOf(X).some((t) => !/garrison/i.test(t) && !BOT_NAVAL_TYPES.has(t))
       ? armed
         ? theDefenders.theWorthOfARaisingPlaceToAnArmedDefender
         : theDefenders.theWorthOfARaisingPlaceToAnUnarmedDefender
       : 0; // an unarmed defender needs somewhere to raise a column
   const plainDef = armed ? botBattleForce(input, c, null, 'plain', { defending: true }) : 0;
-  const ground = (X: Province) =>
+  const ground = (X: ProvinceAsSeen) =>
     armed && plainDef > 0
-      ? (botBattleForce(input, c, null, X.terrain, { defending: true }) / plainDef - 1) *
+      ? (botBattleForce(input, c, null, X.terrain ?? '', { defending: true }) / plainDef - 1) *
         theDefenders.theWorthOfTheShareByWhichAProvincesGroundRaisesADefendersForce
       : 0; // Sept 2026: hold ground where our troops fight best
-  let best: { readonly X: Province; readonly d: number; readonly sc: number } | null = null;
+  let best: { readonly X: ProvinceAsSeen; readonly d: number; readonly sc: number } | null = null;
   for (const X of owned) {
     const d = X.id === P.id ? 0 : botPathLen(input, pi, P, X.id, !armed);
     if (d == null) continue;
@@ -1711,7 +1705,7 @@ export function botDefenderPost(input: TheInputAComputerRealmPlansFrom, c: Chara
   return best;
 }
 /** The unit types a province raises, where the code reads them as if they may be missing. */
-function theArmyTypesOf(X: Province): readonly string[] {
+function theArmyTypesOf(X: Pick<Province, 'armyTypes'> | Pick<ProvinceAsSeen, 'armyTypes'>): readonly string[] {
   return asItsGuardReadsIt(X.armyTypes) ?? [];
 }
 // DEFENDER ORDERS — hire, walk to the post (if not there), ONE Defend, recruit to self at an owned post,
@@ -1720,16 +1714,21 @@ export function botDefenderOrders(
   input: TheInputAComputerRealmPlansFrom,
   c: Character,
   pre: readonly AnOrderAsThePassesReadIt[],
-  post: { readonly X: Province; readonly d: number } | null | undefined,
+  post:
+    | { readonly X: { readonly id: number; readonly name?: string | null | undefined }; readonly d: number }
+    | null
+    | undefined,
   L: ABotRealmsLedger | null | undefined,
 ) {
   const pi = input.seat;
-  const P = theWorldsProvincesAsTheyStand(input)[c.location];
+  // where he stands and the land about him, as the realm's view lists them (R-043)
+  const theView = input.view();
+  const P = theView.provinces[c.location];
   if (!P) return null;
   const theDefenders = THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.specialistsDefenders;
   const armed = theUnitsWithGapsOf(c).length > 0;
   const out = [...pre];
-  let here = P;
+  let here: AProvinceTheBotsNameByItsIdAndPlace = P;
   if (post && post.d > 0) {
     const reach = Math.min(
       theDefenders.theMostStepsADefenderWalksToHisPostInASeason,
@@ -1745,9 +1744,9 @@ export function botDefenderOrders(
         !armed,
       ) ?? [];
     for (const d of path) {
-      const N = botNeighbourProv(input, here, theWayOnThePath(d));
+      const N = botTheNeighbourOnTheMap(input, here, theWayOnThePath(d));
       if (!N) break;
-      out.push(aMoveOrderOnThePath(d, 'Take post at ' + post.X.name));
+      out.push(aMoveOrderOnThePath(d, 'Take post at ' + (post.X.name ?? '')));
       here = N;
     }
   }
@@ -1761,18 +1760,18 @@ export function botDefenderOrders(
     !botNearbyThreat(input, c)
   ) {
     for (let i = 0; i < 6; i++) {
-      const N = botNeighbourProv(input, P, i);
-      // its own land from its view (B-17bq); its own garrison, which the view agrees on, not moved in this row
+      const theNext = botTheNeighbourOnTheMap(input, P, i);
+      const N = theNext ? theView.provinces[theNext.id] : undefined;
+      // its own land and its own garrison, as its view lists them (B-17bq, R-043)
       if (
         !whetherTheProvinceIsItsOwnAsItsViewShows(input, N) ||
         N.terrain === 'sea' ||
-        (asItsGuardReadsIt(N.garrisonArmies) ?? []).length <=
-          theDefenders.theGarrisonUnitsAnOwnedNeighbourMustHoldAboveForADefenderToGatherThem
+        (N.garrison ?? []).length <= theDefenders.theGarrisonUnitsAnOwnedNeighbourMustHoldAboveForADefenderToGatherThem
       )
         continue;
       const po = botPickupOrder(input, c, N);
       if (po) {
-        out.push(botMoveOrder(i, 'Gather the garrison of ' + N.name));
+        out.push(botMoveOrder(i, 'Gather the garrison of ' + (N.name ?? '')));
         out.push(po);
         out.push(botMoveOrder(5 - i, 'Return to the post'));
         break;
