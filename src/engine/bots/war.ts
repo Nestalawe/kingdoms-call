@@ -60,12 +60,9 @@ function theProvincesOf(input: TheInputAComputerRealmPlansFrom): readonly (Provi
   const G = input.theSavedGameForTheReadsStillToFix;
   return asItsGuardReadsIt(G.world.provinces) ?? [];
 }
-/** Realm `pi`'s own heroes alive, from its view where the turn kept the world aside (B-17bl), in the world's order. */
+/** Realm `pi`'s own heroes alive, from its view (B-17bl), in the world's order. */
 function itsOwnHeroesAlive(input: TheInputAComputerRealmPlansFrom): readonly Character[] {
-  const pi = input.seat;
-  const view = input.view();
-  if (view) return view.ownHeroes.filter((c) => c.alive);
-  return input.heroes().filter((c): c is Character => c.alive && c.player === pi);
+  return input.view().ownHeroes.filter((c) => c.alive);
 }
 /** The realms, where the code tests the list for a gap. */
 function theRealmsOf(
@@ -387,8 +384,8 @@ export function botWarAssess(
       !q ||
       k === pi ||
       k === j ||
-      (view ? view.realms[k]?.conceded : q.conceded) ||
-      (view ? view.realms[k]?.eliminated : q._eliminated)
+      view.realms[k]?.conceded ||
+      view.realms[k]?.eliminated
     )
       continue;
     // R-043 (B-17k2): only the bot's own relations count; the rival's alliances and wars with other realms are not

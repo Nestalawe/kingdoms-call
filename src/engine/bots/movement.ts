@@ -5,8 +5,6 @@ import { THE_RACE_A_COMPANY_OR_PROVINCE_OF_NO_RACE_READS_AS } from '../../conten
 import { THE_ALIGNMENT_ORDERS } from '../../content/alignment-abilities-their-keys-names-numbers-and-words.ts';
 import { unitBaseStrength } from '../rules-on-plain-values/unit-types-and-base-strength.ts';
 import { getFlyCapability } from '../rules-on-plain-values/units-that-fly-sail-or-can-be-carried-through-the-air.ts';
-import { heroHireWage } from '../rules-on-plain-values/alignments-and-a-wandering-heros-hire-wage.ts';
-import { doARealmsDiscoveriesWaiveTheHiringBan } from '../rules/the-registry-of-discovery-effects.ts';
 import {
   aRealmAsTheViewerKnowsItsDiscoveries,
   BOT_AERIAL_TYPES,
@@ -114,7 +112,6 @@ import type {
   TheInputsOfTheComputerRealmsBySeat,
 } from './the-input-a-computer-realm-plans-from-its-view-its-realm-its-heroes-and-its-door.ts';
 import type { ABotRealmsRoles } from './intel.ts';
-import { theAlignmentARealmReadsAs } from '../rules-on-plain-values/the-alignment-a-realm-reads-as-its-own-or-the-one-a-realm-of-none-reads-as.ts';
 import { THE_ORDERS_A_HERO_GIVES_IN_A_SEASON } from '../rules-on-plain-values/the-orders-a-hero-gives-in-a-season-and-the-hit-points-he-has-when-his-maximum-is-not-written.ts';
 
 import {
@@ -214,10 +211,6 @@ function theProvinceOfTheThreat(input: TheInputAComputerRealmPlansFrom, provId: 
   const TP = theWorldsProvincesAsTheyStand(input)[provId];
   if (!TP) throw new TypeError('no province ' + String(provId) + ' for the threat to the capital');
   return TP;
-}
-/** A realm's alignment, else Neutral (a realm off the list reads as one of none). */
-function theAlignmentOf(input: TheInputAComputerRealmPlansFrom): string {
-  return theAlignmentARealmReadsAs(input.realm()?.alignment);
 }
 
 // ══ RAISE THE FALLEN (2026-09-28, Toby: bots with white mages resurrect their heroes) ════
@@ -582,19 +575,12 @@ export function runBotMovement(
         // (owned ground, a character of ours standing there, or a Spy this turn; never a hero who
         // moved in unspotted or is cloaked), so a bot now only chases wanderers it has actually
         // seen.
-        // the Hire Hero order's waiver of the ban between Divine and Undead (Diplomatic Protocols), as the order asks it
-        const theBanWaived = doARealmsDiscoveriesWaiveTheHiringBan(input.realm());
         if (_heroesNow < botHeroCap(input))
           for (const h of theCharactersOf(input)) {
             if (!(h?.alive && h.player === null && !h._isNeutralGuard && !h._justDefeated)) continue;
             if (!botSeesChar(input, pi, h)) continue;
             // his wage as the list of the heroes it sees names it (R-043)
-            if (
-              theWageOfAWandererItSees(input, h, () =>
-                heroHireWage(theAlignmentOf(input), h.alignment, theBanWaived, h),
-              ) == null
-            )
-              continue;
+            if (theWageOfAWandererItSees(input, h) == null) continue;
             if (h.location === c.location || heroClaimed.has(h.id)) continue;
             // seekers walk through neutral country too (an unarmed character is never engaged by a
             // guard), up to the whole of an unarmed character's reach.
@@ -1413,10 +1399,6 @@ export function runBotMovement(
       // Sept 2026 (Toby: hire as much as possible): a host with nothing to attack walks to a seen wanderer and hires him.
       {
         const heroesNow = input.heroes().filter((x) => x.alive && x.player === pi && !x.isKing && !x._isHeir).length;
-        // the Hire Hero order's waiver of the ban between Divine and Undead (Diplomatic Protocols), as the order asks it
-        const theBanWaived = doARealmsDiscoveriesWaiveTheHiringBan(input.realm());
-        // his wage worked out from his record, where no turn kept the world
-        const theWageAsHeStands = (h: Character) => heroHireWage(theAlignmentOf(input), h.alignment, theBanWaived, h);
         let bestH: { h: Character; d: number; de: number } | null = null;
         if (heroesNow < botHeroCap(input))
           for (const h of theCharactersOf(input)) {
@@ -1431,7 +1413,7 @@ export function runBotMovement(
             ))
               continue;
             // his wage as the list of the heroes it sees names it (R-043)
-            if (theWageOfAWandererItSees(input, h, () => theWageAsHeStands(h)) == null) continue;
+            if (theWageOfAWandererItSees(input, h) == null) continue;
             const d = botPathLen(input, pi, P, h.location, false);
             if (d == null || d > maxHops - 1) continue;
             const de = d - botHireBias(input, h);
@@ -1439,7 +1421,7 @@ export function runBotMovement(
           }
         if (bestH) {
           const wanderer = bestH.h;
-          const wage = theWageOfAWandererItSees(input, wanderer, () => theWageAsHeStands(wanderer));
+          const wage = theWageOfAWandererItSees(input, wanderer);
           const path = botPathDirs(input, pi, P, wanderer.location, maxHops - 1, false) ?? [];
           if (path.length === bestH.d && wage != null && L.budget >= wage) {
             heroClaimed.add(wanderer.id);

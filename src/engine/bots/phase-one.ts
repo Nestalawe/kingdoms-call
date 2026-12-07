@@ -859,13 +859,9 @@ export function runBotPhaseOne(theInputs: TheInputsOfTheComputerRealmsBySeat, st
       if (end < 0) end = THE_ORDERS_A_HERO_GIVES_IN_A_SEASON;
       const isEnemyChar = (id: string) => {
         // the realm of the hero its Charm names, as its report shows him: among the heroes it sees or those beside
-        // its own (R-043); where no turn kept the world, as he stands
+        // its own (R-043)
         const view = input.view();
-        const hisRealm = view
-          ? [...view.heroesItSees, ...view.heroesBesideItsOwn].find((x) => x.id === Number(id))?.player
-          : (asItsGuardReadsIt(theWorldsCharactersAsTheyStand(input)) ?? []).find(
-              (x) => asItsGuardReadsIt(x) && x.id === Number(id),
-            )?.player;
+        const hisRealm = [...view.heroesItSees, ...view.heroesBesideItsOwn].find((x) => x.id === Number(id))?.player;
         return (
           hisRealm != null &&
           hisRealm !== pi &&

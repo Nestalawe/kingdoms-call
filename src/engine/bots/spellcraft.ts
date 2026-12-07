@@ -35,8 +35,7 @@ import {
   theWeightsOfThisKindARealmOfThisAlignmentReadsInTheSeatInPlay,
 } from './the-weights-each-bot-realms-seat-plays-read-live-the-newest-when-no-seat-is-set.ts';
 import { botPins } from './phase-one.ts';
-import { _charTitleMerit, computeStandings } from '../titles/reckoning.ts';
-import { TITLES_PUBLIC_FROM_TURN } from '../titles/perks.ts';
+import { _charTitleMerit } from '../titles/reckoning.ts';
 import {
   botAssumedChar,
   botDefenceNeed,
@@ -217,9 +216,9 @@ export function botCastPlan(
   // B-17cd);
   // their companies as the report shows them (B-17bv)
   const charsIn = (P: Province) => botVisibleCharsIn(input, pi, P);
-  // a province of its own as its view shows it where the turn kept the world aside (B-17bm)
+  // a province of its own as its view shows it (B-17bm)
   const view = input.view();
-  const itsOwn = (P: Province) => (view ? view.sight.owned.has(P.id) : P.owner === pi);
+  const itsOwn = (P: Province) => view.sight.owned.has(P.id);
   const hereEnemies = charsIn(prov).filter((e) => e.player != null && enemyRel(e.player));
   const near: Province[] = [prov];
   for (let i = 0; i < 6; i++) {
@@ -849,8 +848,6 @@ export function aTitleTheRealmChasesCountsTheDeedsOfTheRole(
 // bot's *training* at its chosen prizes so it leans into them. Decided once and cached for
 // stability.
 export function botTargetTitles(input: TheInputAComputerRealmPlansFrom): string[] {
-  // the saved game, for the reads still to fix: its own (B-17ci)
-  const G = input.theSavedGameForTheReadsStillToFix;
   const pi = input.seat;
   const p = input.realm();
   if (!p) return [];
@@ -864,11 +861,11 @@ export function botTargetTitles(input: TheInputAComputerRealmPlansFrom): string[
   if (held) return held;
   // B-17i2 (R-043): the standings (every holder's merit) are public from TITLES_PUBLIC_FROM_TURN, or once the game is
   // over, as the Titles card shows them; before, the skill-based choice below
-  // the standings as its view's Titles card shows them where the turn kept the world aside (B-17bm)
+  // the standings as its view's Titles card shows them (B-17bm)
   const view = input.view();
-  if (view ? view.titles.public : (input.turn || 1) >= TITLES_PUBLIC_FROM_TURN || !!G.gameOver) {
+  if (view.titles.public) {
     try {
-      const st = asItsGuardReadsIt(view ? view.titles.holders : computeStandings(G).titles) ?? {};
+      const st = asItsGuardReadsIt(view.titles.holders) ?? {};
       // its own heroes' merit, read as they stand
       const mine = input.heroes().filter((c): c is Character => c.alive && c.player === pi);
       const picks: [string, number][] = [];
