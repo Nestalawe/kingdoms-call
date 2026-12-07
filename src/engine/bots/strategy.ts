@@ -45,6 +45,8 @@ import {
   botTheRelationsAsTheRealmKnowsThem,
   botSees,
   botSeesChar,
+  botTheHeroAsItsViewShowsHim,
+  theNameOfAHeroAsTheRealmKnowsIt,
   theRealmHasWordThatTheHeroFell,
   botTuning,
   botVisibleCharsIn,
@@ -104,7 +106,7 @@ type TheDuelSkillsAndTheirLevels = [
   readonly [string, number],
 ];
 import { theNameOfTheSpell } from './the-name-of-a-spell-by-its-slug.ts';
-import type { ProvinceId } from '../../schemas/ids-of-provinces-heroes-and-realms.ts';
+import type { ProvinceId, RealmIndex } from '../../schemas/ids-of-provinces-heroes-and-realms.ts';
 import { theAlignmentARealmReadsAs } from '../rules-on-plain-values/the-alignment-a-realm-reads-as-its-own-or-the-one-a-realm-of-none-reads-as.ts';
 import type { TheInputAComputerRealmPlansFrom } from './the-input-a-computer-realm-plans-from-its-view-its-realm-its-heroes-and-its-door.ts';
 import {
@@ -1233,7 +1235,9 @@ export function botCastLimit(input: TheInputAComputerRealmPlansFrom, c: Characte
     c,
     school,
     l,
-    theCastsAHerosTitlesAddInHisBestSchool((theTitle) => input.view().titles.lastTurnsMinorHoldersOfItsHeroes[theTitle]?.charId === c.id),
+    theCastsAHerosTitlesAddInHisBestSchool(
+      (theTitle) => input.view().titles.lastTurnsMinorHoldersOfItsHeroes[theTitle]?.charId === c.id,
+    ),
   );
 }
 // ── The phase-one pass's tuning, and whether a host is in contact (bots/phase-one.ts says the pass) ──
@@ -1954,40 +1958,86 @@ export function botLiftable(t: string) {
     BOT_CAVALRY_TYPES.has(t)
   );
 }
-// A clone of a rival with only what we know of him (for the duel forecast): the skills as spied (else the assumed
-// profile), and the things the spies' record of him names, not those he carries now (B-17bw: none without a record).
+// A copy of a rival with only what we know of him (for the duel forecast), made from the realm's view and notes, never
+// from his record (B-17cg, R-043): in sight, as its view shows him (botTheHeroAsItsViewShowsHim: his skills as spied,
+// else the assumed profile; the things the spies' record of him names, B-17bw; his host as its report shows it); out of
+// sight, as the realm's note last placed him (B-17k1: alive to the realm, his death unseen, leading no companies in the
+// copy, as the note gives only their count and strength, which no duel reads).
 // B-17i2 (R-043): no report shows a rival hero's hit points, his temper or his fight plan, so the copy is at full health
-// (the bots' assumed figure), of no temper, and fights the automatic plan. Nor a curse or a battle mark on him: a saved
-// hero holds none (the turn's end clears them), so the copy bears none.
-// B-17k1 (R-043): a rival out of sight is where the realm's note last placed him, alive to the realm (his death
-// unseen), and leads no companies in the copy (the note gives only their count and strength, which no duel reads).
-export function botAssumedChar(input: TheInputAComputerRealmPlansFrom, e: Character) {
+// (the bots' assumed figure), of no temper, and fights the automatic plan; nor a curse or a battle mark.
+// R-243: a rival realm's hero takes his realm's race and creed as the realm knows them (his own aren't in its report).
+export function botAssumedChar(input: TheInputAComputerRealmPlansFrom, e: Character): Character {
   const pi = input.seat;
   if (e.player === pi) return e; // our own
-  // B-17bx: a hero of no realm as the view shows him
-  const k = botKnownSkills(input, pi, e);
-  const c = aCopyMadeThroughJson(e);
-  // R-243: a rival realm's hero takes his realm's race and creed as the realm knows them (his own aren't in its report)
-  if (e.player != null) {
-    c.race = theRaceOfARealmAsTheViewerKnowsIt(input, e.player, pi) ?? '';
-    c.alignment = theCreedOfARealmAsTheComputerRealmKnowsIt(input, e.player) ?? '';
+  const c = aCopyMadeThroughJson(botTheHeroAsItsViewShowsHim(input, e.id) ?? aRivalAsTheRealmsNoteGivesHim(input, e));
+  if (c.player != null) {
+    c.race = theRaceOfARealmAsTheViewerKnowsIt(input, c.player, pi) ?? '';
+    c.alignment = theCreedOfARealmAsTheComputerRealmKnowsIt(input, c.player) ?? '';
   }
-  c.skills = k ? { ...k } : { ...BOT_ASSUMED_SKILLS };
-  c.items = theItemsTheBotsKnowARivalsHeroCarries(input, pi, e);
   c.hp = c.maxHp = THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.rivalsSkills.theHitPointsTheBotsAssumeOfARivalsHero;
   c.temper = '';
-  delete c.encounterPlan;
-  if (!botSeesChar(input, pi, e)) {
-    const I = botEnemyIntel(input);
-    const theNote = I.generals[e.id] ?? I.heroes[e.id];
-    if (theNote) {
-      const theProvinceNoted = botTheProvinceOnTheMap(input, theNote.provId);
-      if (theProvinceNoted && isAProvincesIdAsTheSaveChecksIt(theProvinceNoted.id)) c.location = theProvinceNoted.id;
-    }
-    c.armies = [];
-    c.alive = true;
-  }
   return c;
+}
+/** B-17cg (R-043): a hero the computer realm doesn't see now, as a hero's record made from its note of him (a general's,
+ *  else a hero's): his name, realm and crown as it gives them and the place it last saw him; with no note, those the
+ *  caller names. Alive, leading no companies, of no race, creed or temper, with his skills as its spies told them (else
+ *  the assumed profile), the things its spies' record names, and the assumed hit points. */
+function aRivalAsTheRealmsNoteGivesHim(
+  input: TheInputAComputerRealmPlansFrom,
+  e: Pick<Character, 'id' | 'name' | 'isKing' | 'player' | 'location'>,
+): Character {
+  const pi = input.seat;
+  const I = botEnemyIntel(input);
+  const theNote = I.generals[e.id] ?? I.heroes[e.id];
+  const theProvinceNoted = theNote ? botTheProvinceOnTheMap(input, theNote.provId) : undefined;
+  const location =
+    theProvinceNoted && isAProvincesIdAsTheSaveChecksIt(theProvinceNoted.id) ? theProvinceNoted.id : e.location;
+  const player = theNote && isARealmsIndexAsTheSaveChecksIt(theNote.player) ? theNote.player : e.player;
+  const theHero = { id: e.id, player, location };
+  const theHitPoints = THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.rivalsSkills.theHitPointsTheBotsAssumeOfARivalsHero;
+  return {
+    id: e.id,
+    name: theNameOfAHeroAsTheRealmKnowsIt(input, e.id, theNote?.name) ?? '',
+    isKing: theNote ? theNote.isKing : e.isKing,
+    player,
+    race: '',
+    alignment: '',
+    temper: '',
+    hp: theHitPoints,
+    maxHp: theHitPoints,
+    skills: { ...(botKnownSkills(input, pi, theHero) ?? BOT_ASSUMED_SKILLS) },
+    aptitude: {
+      melee: 0,
+      archery: 0,
+      tactical: 0,
+      march: 0,
+      naval: 0,
+      sage: 0,
+      spy: 0,
+      thief: 0,
+      druid: 0,
+      explorer: 0,
+      white: 0,
+      psychic: 0,
+      illusory: 0,
+      elemental: 0,
+      necromancy: 0,
+    },
+    armies: [],
+    items: theItemsTheBotsKnowARivalsHeroCarries(input, pi, theHero),
+    location,
+    alive: true,
+    merits: 0,
+    taxBonus: 0,
+    pay: 0,
+    spellsUsedThisTurn: [],
+    locationName: botTheNameOfAProvinceAsItsViewGivesIt(input, location) ?? '',
+  };
+}
+/** Whether a number is a realm's index as the saved state's schema checks one (`RealmIndexSchema`: a finite number;
+ *  the brand is a type only). */
+function isARealmsIndexAsTheSaveChecksIt(n: number): n is RealmIndex {
+  return Number.isFinite(n);
 }
 export function botSkillsUnknown(input: TheInputAComputerRealmPlansFrom, e: Parameters<typeof botKnownSkills>[2]) {
   const pi = input.seat;
