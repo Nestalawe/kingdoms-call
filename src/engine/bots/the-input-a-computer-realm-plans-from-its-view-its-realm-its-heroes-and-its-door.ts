@@ -71,6 +71,9 @@ export interface TheInputAComputerRealmPlansFrom {
   readonly theBotsDifficulty: GameState['botDifficulty'];
   /** The game's Safe Start setting, as its settings hold it (every player reads it in the rulebook's terms). */
   readonly theSafeStart: GameState['safeStart'];
+  /** How the GM set the computer realms' diplomacy (hostile: at war with every human realm they meet), as the game's
+   *  settings hold it (a setting, no secret). */
+  readonly theBotsDiplomacy: GameState['botDiplomacy'];
   /** The map's columns and rows, which every player's map shows and no turn changes. */
   readonly theMapsSize: () => Pick<GameState['world'], 'cols' | 'rows'>;
   /** The key the bots keep their memory of the game's turn by: the same for every realm's input in one game's state,
@@ -113,6 +116,7 @@ export function theInputAComputerRealmPlansFrom(G: GameState, seat: number): The
     },
     theBotsDifficulty: G.botDifficulty,
     theSafeStart: G.safeStart,
+    theBotsDiplomacy: G.botDiplomacy,
     theMapsSize: () => ({ cols: G.world.cols, rows: G.world.rows }),
     theGamesKeyForTheBotsMemory: theKeyOfTheGameTheBotsKeepTheirMemoryBy(G),
   };

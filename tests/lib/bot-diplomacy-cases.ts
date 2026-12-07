@@ -278,6 +278,16 @@ export const conceded = (b: Board, pi: number) => {
 export const crownless = (b: Board, pi: number) => {
   kingOf(b, pi).isKing = false;
 };
+/** Realm `pi`'s king fell last turn and realm `hearer` has word of it (its dead it knows of); no heir wears the crown
+ *  where `hearer` sees him, so to `hearer` realm `pi` has no living king (R-244). */
+export const itsKingFellWithWordTo = (b: Board, pi: number, hearer: number) => {
+  const king = kingOf(b, pi);
+  king.alive = false;
+  (b.G as unknown as Record<string, unknown>)['heroGraveyard'] = [
+    { id: king.id, name: king.name, player: pi, killedOnTurn: b.G.turn - 1, isKing: true, location: king.location },
+  ];
+  realm(b, hearer)['knownDeadHeroIds'] = [king.id];
+};
 /** Realm `pi` is beaten: with neither king nor land, the last turn's end marked it so (the succession's step, the
  *  Diplomacy card shows it to every realm that has met it). The bots pass over a beaten realm by that mark alone
  *  (R-043, B-17k1). */
@@ -843,7 +853,9 @@ export const CLAIM_CASES: BotDiplomacyCase[] = [
     stage: (b) => {
       relate(b, { '1-2': 'allied' });
       creed(b, 2, 'Good');
-      crownless(b, 2);
+      // its king fell and the bot has word of it, with no heir in its sight (R-244: a crown it can't see go empty
+      // still has a king to it)
+      itsKingFellWithWordTo(b, 2, 1);
       claim(b, 2, [2], b.G.turn + 2, 50);
       return { bots: [1] };
     },
