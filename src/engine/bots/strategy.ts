@@ -63,7 +63,14 @@ import {
   botMapAsKnown,
   botTheHolderWithItsOwnLandAsItsViewListsIt,
   theCompaniesOfAHostAsTheRealmSeesThem,
+  botTheNeighbourOnTheMap,
+  theProvinceAsTheRealmSeesItNow,
+  botTheWealthItKnowsOf,
+  botTheCompaniesGarrisonedAsItsViewListsThem,
+  botTheGarrisonAsItsViewListsIt,
+  botTheNameOfAProvinceAsItsViewGivesIt,
 } from './intel.ts';
+import type { AProvinceTheBotsNameByItsId, AProvinceTheBotsNameByItsIdAndPlace } from './intel.ts';
 import { BOT_SPECIALIST_SKILLS } from './specialist-skills.ts';
 import {
   THE_WEIGHTS_OF_THE_SEAT_IN_PLAY,
@@ -154,9 +161,14 @@ export function botIsBotPlayer(
 }
 // Land a column may march through freely: our own, as the realm's view lists its own provinces, or an ally's (free
 // passage) as the realm's map shows it (R-043, B-17co): land it has never seen is not passable.
-export function botPassable(input: TheInputAComputerRealmPlansFrom, pi: number | null, N: Province | null | undefined) {
+export function botPassable(
+  input: TheInputAComputerRealmPlansFrom,
+  pi: number | null,
+  N: AProvinceTheBotsNameByItsId | null | undefined,
+) {
   if (!N) return false;
-  const k = pi == null ? N : botMapAsKnown(input, pi)[N.id];
+  // B-17cg: a path asked for no realm reads the computer realm's own map
+  const k = botMapAsKnown(input, pi ?? input.seat)[N.id];
   if (k?.terrain == null || k.terrain === 'sea') return false;
   const holder = pi == null ? k.owner : botTheHolderWithItsOwnLandAsItsViewListsIt(input, pi, N.id, k.owner);
   return (
@@ -665,9 +677,14 @@ export function botUnderAttack(input: TheInputAComputerRealmPlansFrom) {
     return false;
   });
 }
-export function botGarrisonTarget(input: TheInputAComputerRealmPlansFrom, prov: Province | null | undefined) {
-  // its own land from its view where the turn kept the world (B-17bo)
-  if (!whetherTheProvinceIsItsOwnAsItsViewShows(input, prov) || prov.terrain === 'sea') return 0;
+export function botGarrisonTarget(
+  input: TheInputAComputerRealmPlansFrom,
+  prov: AProvinceTheBotsNameByItsId | null | undefined,
+) {
+  // its own land from its view where the turn kept the world (B-17bo); its land and wealth as its view gives them
+  if (!whetherTheProvinceIsItsOwnAsItsViewShows(input, prov)) return 0;
+  const now = theProvinceAsTheRealmSeesItNow(input, input.seat, prov);
+  if (now.terrain === 'sea') return 0;
   // Sept 2026 (Toby): garrisons only in Prosperous/Rich land (the capital always), never
   // more than a few per province. Defence proper is the DEFENDER heroes (botRoles / botDefenderOrders).
   // 2026-09-26 (Toby): FEWER GARRISONS, BIGGER FIELD HOST. Only the capital is garrisoned in peace (a minimal garrison);
@@ -682,18 +699,24 @@ export function botGarrisonTarget(input: TheInputAComputerRealmPlansFrom, prov: 
         ? 0
         : theRecruiting.theUnitsTheHomeProvinceGarrisonsInPeace; // Safe Start: no peace garrison while no war can come before next turn
   return attacked &&
-    (prov.tax || 0) >= theRecruiting.theTaxFromWhichAProvinceCountsAsRichForAGarrisonWhileAnEnemyHostIsNear
+    (now.tax || 0) >= theRecruiting.theTaxFromWhichAProvinceCountsAsRichForAGarrisonWhileAnEnemyHostIsNear
     ? theRecruiting.theUnitsARichProvinceGarrisonsWhileAnEnemyHostIsNear
     : 0;
 }
-export function botGarrisonType(prov: Province) {
+/** The garrison type among the levies a province raises (its `armyTypes`, as the realm's view gives them), or null. */
+export function botGarrisonType(prov: { readonly armyTypes?: readonly string[] | null | undefined }) {
   return ((asItsGuardReadsIt(prov.armyTypes) ?? []).find((x) => /garrison/i.test(x)) ?? '') || null;
 }
-export function botGarrisonOrder(input: TheInputAComputerRealmPlansFrom, prov: Province, L: ABotRealmsLedger) {
+export function botGarrisonOrder(
+  input: TheInputAComputerRealmPlansFrom,
+  prov: AProvinceTheBotsNameByItsId,
+  L: ABotRealmsLedger,
+) {
+  // its garrison, levies and name as its view lists them (B-17cg)
   const tgt = botGarrisonTarget(input, prov),
-    have = (asItsGuardReadsIt(prov.garrisonArmies) ?? []).length;
+    have = botTheCompaniesGarrisonedAsItsViewListsThem(input, prov);
   if (have >= tgt) return null;
-  const gt = botGarrisonType(prov);
+  const gt = botGarrisonType(theProvinceAsTheRealmSeesItNow(input, input.seat, prov));
   if (!gt) return null;
   const done = L.recruitedByProv[prov.id] ?? {};
   L.recruitedByProv[prov.id] = done;
@@ -714,7 +737,7 @@ export function botGarrisonOrder(input: TheInputAComputerRealmPlansFrom, prov: P
     action: 'recruit',
     target: `${gt}|${String(q)},to:garrison`,
     extra: '',
-    desc: `Garrison ${prov.name} (${String(q)})`,
+    desc: `Garrison ${String(botTheNameOfAProvinceAsItsViewGivesIt(input, prov.id))} (${String(q)})`,
   };
 }
 // FIELD RECRUITMENT — one Recruit order packing the strongest affordable, sustainable field units
@@ -1080,21 +1103,28 @@ export function botEnemyDefence(
 }
 // A province worth defending: the bot's home capital, or Rich land (tax ≥ 7). Marginal frontier
 // provinces are not worth freezing a field army over — they can be lost and retaken.
-export function botIsValuable(input: TheInputAComputerRealmPlansFrom, prov: Province | null | undefined) {
+export function botIsValuable(
+  input: TheInputAComputerRealmPlansFrom,
+  prov: AProvinceTheBotsNameByItsIdAndPlace | null | undefined,
+) {
   if (!prov) return false;
   const home = input.realm()?.homeProvinceId;
-  return prov.id === home || (prov.tax || 0) >= BOT_TUNING.valuableTax;
+  // its wealth as the realm knows it (B-17cg)
+  return prov.id === home || botTheWealthItKnowsOf(input, prov) >= BOT_TUNING.valuableTax;
 }
 // How under-defended an owned province is RIGHT NOW: (strongest at-war enemy force adjacent to it)
 // minus (its own defenders + garrison). >0 means an enemy on its border could take it as it stands
 // — a candidate to reinforce. 0 means adequately held (or unthreatened).
-export function botDefenceNeed(input: TheInputAComputerRealmPlansFrom, prov: Province | null | undefined) {
+export function botDefenceNeed(
+  input: TheInputAComputerRealmPlansFrom,
+  prov: AProvinceTheBotsNameByItsIdAndPlace | null | undefined,
+) {
   const pi = input.seat;
   // its own land from its view where the turn kept the world (B-17bn)
   if (!whetherTheProvinceIsItsOwnAsItsViewShows(input, prov)) return 0;
   let threat = 0;
   for (let i = 0; i < 6; i++) {
-    const N = botNeighbourProv(input, prov, i);
+    const N = botTheNeighbourOnTheMap(input, prov, i);
     if (!N) continue;
     // a massing enemy is only a known threat if the realm can SEE it. A hex merely bordering our
     // land shows terrain and ownership, never the host standing on it — so an army gathering in
@@ -1111,12 +1141,12 @@ export function botDefenceNeed(input: TheInputAComputerRealmPlansFrom, prov: Pro
     if (s > threat) threat = s;
   }
   if (threat <= 0) return 0;
+  // its own heroes there and its garrison as its view lists it (B-17cg)
   let def = 0;
-  (asItsGuardReadsIt(prov.characters) ?? []).forEach((id) => {
-    const f = theCharactersOf(input).find((x) => asItsGuardReadsIt(x) && x.id === id);
-    if (f && f.alive && f.player === pi) def += botForceStrength(f.armies);
+  input.heroes().forEach((f) => {
+    if (asItsGuardReadsIt(f) && f.alive && f.player === pi && f.location === prov.id) def += botForceStrength(f.armies);
   });
-  (asItsGuardReadsIt(prov.garrisonArmies) ?? []).forEach((a) => {
+  botTheGarrisonAsItsViewListsIt(input, prov).forEach((a) => {
     def += unitBaseStrength(a);
   });
   return Math.max(0, threat - def);
@@ -1127,7 +1157,10 @@ export const BOT_CREATURE_ARMIES = new Set(KC_UNIT_CLASS.creature);
 export const BOT_CAVALRY_TYPES = new Set(KC_UNIT_CLASS.cavalry);
 // only the enemy characters this realm can actually see. On ground it cannot see into, the answer
 // is honestly empty — the bot then judges the province on its wealth-band guess alone.
-export function botEnemyChars(input: TheInputAComputerRealmPlansFrom, prov: Province | null | undefined) {
+export function botEnemyChars(
+  input: TheInputAComputerRealmPlansFrom,
+  prov: AProvinceTheBotsNameByItsId | null | undefined,
+) {
   const pi = input.seat;
   let force = 0,
     value = 0,
@@ -1253,7 +1286,10 @@ export const BOT_P1 = {
   gainSpell: new Set([theNameOfTheSpell('elemental-summon'), theNameOfTheSpell('skeletal-armies')]),
   reloc: whatTheBotsCountAsAMarch,
 };
-export function botEnemyHostsIn(input: TheInputAComputerRealmPlansFrom, X: Province | null | undefined) {
+export function botEnemyHostsIn(
+  input: TheInputAComputerRealmPlansFrom,
+  X: AProvinceTheBotsNameByItsId | null | undefined,
+) {
   const pi = input.seat;
   return X
     ? botVisibleCharsIn(input, pi, X).filter(
@@ -1647,7 +1683,7 @@ export const botMoveOrder = (dirIdx: number, desc?: string) => ({
 export function botPathDirs(
   input: TheInputAComputerRealmPlansFrom,
   pi: number | null,
-  from: Province | null | undefined,
+  from: AProvinceTheBotsNameByItsIdAndPlace | null | undefined,
   toId: number | null | undefined,
   maxHops: number,
   unarmed?: boolean,
@@ -1656,13 +1692,13 @@ export function botPathDirs(
   const prev: Partial<Record<number, number | null>> = {};
   prev[from.id] = null;
   const dirOf: Partial<Record<number, number>> = {};
-  const q: Province[] = [from];
-  // an unarmed hero also crosses land no one holds, as the realm's map shows it (R-043)
-  const theMap = pi == null ? null : botMapAsKnown(input, pi);
-  const passable = (N: Province) => {
+  const q: AProvinceTheBotsNameByItsIdAndPlace[] = [from];
+  // an unarmed hero also crosses land no one holds, as the realm's map shows it (R-043); no realm: its own map (B-17cg)
+  const theMap = botMapAsKnown(input, pi ?? input.seat);
+  const passable = (N: AProvinceTheBotsNameByItsId) => {
     if (botPassable(input, pi, N)) return true;
-    if (!unarmed || !asItsGuardReadsIt(N)) return false;
-    const k = theMap ? theMap[N.id] : N;
+    if (!unarmed) return false;
+    const k = theMap[N.id];
     return k?.terrain != null && k.terrain !== 'sea' && k.owner == null;
   };
   while (q.length) {
@@ -1670,7 +1706,7 @@ export function botPathDirs(
     if (cur === undefined) break; // the loop's test has made sure of one
     let found = false;
     for (let i = 0; i < 6; i++) {
-      const N = botNeighbourProv(input, cur, i);
+      const N = botTheNeighbourOnTheMap(input, cur, i);
       if (!N || prev[N.id] !== undefined) continue;
       if (N.id !== toId && !passable(N)) continue;
       prev[N.id] = cur.id;
@@ -1698,7 +1734,7 @@ export function botPathDirs(
 export function botPathLen(
   input: TheInputAComputerRealmPlansFrom,
   pi: number | null,
-  from: Province | null | undefined,
+  from: AProvinceTheBotsNameByItsIdAndPlace | null | undefined,
   toId: number | null | undefined,
   unarmed?: boolean,
 ) {
@@ -1708,11 +1744,11 @@ export function botPathLen(
 // THE EDGE — whether a province borders open country, read off the realm's map (R-043): unowned land, an at-war
 // enemy's land, or a blank (a province the realm has never mapped: country still to explore, whoever holds it). Sea is
 // no edge.
-export function botIsEdge(input: TheInputAComputerRealmPlansFrom, prov: Province) {
+export function botIsEdge(input: TheInputAComputerRealmPlansFrom, prov: AProvinceTheBotsNameByItsIdAndPlace) {
   const pi = input.seat;
   const theMap = botMapAsKnown(input, pi);
   for (let i = 0; i < 6; i++) {
-    const N = botNeighbourProv(input, prov, i);
+    const N = botTheNeighbourOnTheMap(input, prov, i);
     if (!N) continue;
     const onTheMap = theMap[N.id];
     if (onTheMap?.terrain == null) return true;
@@ -1727,17 +1763,17 @@ export function botIsEdge(input: TheInputAComputerRealmPlansFrom, prov: Province
 // FRONTIER — the nearest own or allied land province (through ground botPassable allows) with open neighbours
 // (unowned or at-war enemy land; ties → the one whose open neighbours are worth most). null if `P` is itself on the edge
 // (botIsEdge) or nothing is reachable.
-export function botFrontierTarget(input: TheInputAComputerRealmPlansFrom, P: Province) {
+export function botFrontierTarget(input: TheInputAComputerRealmPlansFrom, P: AProvinceTheBotsNameByItsIdAndPlace) {
   const pi = input.seat;
   if (botIsEdge(input, P)) return null;
   // counted on BELIEVED ownership — staging through an ally's land can look two hops past our own
   // border. A neighbour the realm has never mapped has no believed holder, so it isn't counted here: the search
   // heads only for provinces with mapped open neighbours, though a host standing beside a blank is already on the
   // edge (botIsEdge, above) and doesn't search.
-  const openCount = (prov: Province) => {
+  const openCount = (prov: AProvinceTheBotsNameByItsIdAndPlace) => {
     let n = 0;
     for (let j = 0; j < 6; j++) {
-      const K = botNeighbourProv(input, prov, j);
+      const K = botTheNeighbourOnTheMap(input, prov, j);
       if (!K || botMapAsKnown(input, pi)[K.id]?.terrain === 'sea') continue;
       const ko = botBelievedOwner(input, K);
       if (ko === undefined) continue;
@@ -1754,15 +1790,15 @@ export function botFrontierTarget(input: TheInputAComputerRealmPlansFrom, P: Pro
     return n;
   }; // Sept 2026 (R8): weighted by the wealth band the border shows
   const seen = new Set<number>([P.id]);
-  let q: Province[] = [P],
+  let q: AProvinceTheBotsNameByItsIdAndPlace[] = [P],
     depth = 0;
-  const best: { id: Province['id'] | null; oc: number } = { id: null, oc: 0 };
+  const best: { id: number | null; oc: number } = { id: null, oc: 0 };
   while (q.length && depth < theReach.theMostHopsTheSearchForAFrontierProvinceGoes) {
-    const next: Province[] = [];
+    const next: AProvinceTheBotsNameByItsIdAndPlace[] = [];
     depth++;
     for (const cur of q) {
       for (let i = 0; i < 6; i++) {
-        const N = botNeighbourProv(input, cur, i);
+        const N = botTheNeighbourOnTheMap(input, cur, i);
         if (!N || seen.has(N.id) || !botPassable(input, pi, N)) continue;
         seen.add(N.id);
         const oc = openCount(N);
