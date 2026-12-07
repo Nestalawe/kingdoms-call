@@ -817,7 +817,7 @@ export function botFieldRecruitTokensCore(
         ? theRecruiting.theMiddleNumberOfUnitsOfAKindAProvinceBuysInOneSeason
         : theRecruiting.theLeastUnitsOfAKindAProvinceBuysInOneSeason; // Sept 2026 (§99): the ledger showed 17g of unused wage ceiling per turn with few holders in recruit provinces — a wide ceiling buys the most of a kind
   const tokens = [];
-  const fleetType = botCoastalFleetType(prov);
+  const fleetType = botTheFleetAProvinceRaisesAsItsViewShows(input, prov);
   // Sept 2026: a fleet pins a mixed host to the coast (it cannot march overland while leading
   // ships), so hulls are bought only for a real naval reason — an at-war enemy coast across the
   // water — or once the realm has no land frontier left to expand into.
@@ -1086,7 +1086,7 @@ export function botHireOrder(input: TheInputAComputerRealmPlansFrom, c: Characte
 // order forms list where it has visited the province (B-17cd), else the wealth-band guess.
 export function botEnemyDefence(
   input: TheInputAComputerRealmPlansFrom,
-  prov: Province | null | undefined,
+  prov: AProvinceTheBotsNameByItsIdAndPlace | null | undefined,
   ownerPi: number | null,
   viewerPi: number | null | undefined,
 ) {
@@ -1097,7 +1097,7 @@ export function botEnemyDefence(
   const pool =
     viewerPi != null
       ? botVisibleCharsIn(input, viewerPi, prov)
-      : (asItsGuardReadsIt(prov.characters) ?? [])
+      : (asItsGuardReadsIt(theProvinceAsItStandsForNoViewer(input, prov)?.characters) ?? [])
           .map((id) => theCharactersOf(input).find((x) => asItsGuardReadsIt(x) && x.id === id))
           .filter(Boolean);
   // a seen host as the viewer's report shows it (B-17bu)
@@ -1110,10 +1110,24 @@ export function botEnemyDefence(
         viewerPi,
       );
   });
-  (asItsGuardReadsIt(prov.garrisonArmies) ?? []).forEach((a) => {
+  // its garrison as the viewer's view lists it (B-17cg); with no viewer named, as it stands
+  (viewerPi != null
+    ? botTheGarrisonAsItsViewListsIt(input, prov)
+    : (asItsGuardReadsIt(theProvinceAsItStandsForNoViewer(input, prov)?.garrisonArmies) ?? [])
+  ).forEach((a) => {
     s += unitBaseStrength(a);
   });
   return s;
+}
+/** Whether a province handed in is the saved game's own record (no view's province carries its heroes or garrison). */
+function isTheSavedGamesProvince(
+  p: AProvinceTheBotsNameByItsIdAndPlace,
+): p is AProvinceTheBotsNameByItsIdAndPlace & Province {
+  return 'characters' in p || 'garrisonArmies' in p;
+}
+/** botEnemyDefence's province where no viewer is named (no bots' caller names none): as it stands. */
+function theProvinceAsItStandsForNoViewer(input: TheInputAComputerRealmPlansFrom, prov: AProvinceTheBotsNameByItsIdAndPlace) {
+  return isTheSavedGamesProvince(prov) ? prov : theProvincesOf(input).find((x) => asItsGuardReadsIt(x)?.id === prov.id);
 }
 // A province worth defending: the bot's home capital, or Rich land (tax ≥ 7). Marginal frontier
 // provinces are not worth freezing a field army over — they can be lost and retaken.
@@ -1512,22 +1526,35 @@ export function botMaxEnemyStack(input: TheInputAComputerRealmPlansFrom) {
   return mx;
 }
 // a CARRIER fleet type this province can raise (for sea conquest / troop transport), else null.
-export function botCoastalFleetType(prov: Province) {
+export function botCoastalFleetType(prov: { readonly armyTypes?: readonly string[] | null | undefined }) {
   return ((asItsGuardReadsIt(prov.armyTypes) ?? []).find((t) => BOT_CARRIER_TYPES.has(t)) ?? '') || null;
+}
+/** B-17cg (R-043): the fleet province `prov` raises, among its levies as the computer realm's view gives them, or
+ *  null. */
+export function botTheFleetAProvinceRaisesAsItsViewShows(
+  input: TheInputAComputerRealmPlansFrom,
+  prov: AProvinceTheBotsNameByItsId,
+) {
+  return botCoastalFleetType(theProvinceAsTheRealmSeesItNow(input, input.seat, prov));
 }
 // Sept 2026: an at-war ENEMY coast one sea-hop from this province (the only naval reason worth a
 // fleet while land remains to conquer).
-export function botNavalEnemyCoast(input: TheInputAComputerRealmPlansFrom, prov: Province) {
+export function botNavalEnemyCoast(
+  input: TheInputAComputerRealmPlansFrom,
+  prov: AProvinceTheBotsNameByItsIdAndPlace,
+) {
   const pi = input.seat;
+  // the land and sea as the realm's map shows them (B-17cg)
+  const theMap = botMapAsKnown(input, pi);
   for (let i = 0; i < 6; i++) {
-    const N = botNeighbourProv(input, prov, i);
-    if (N?.terrain !== 'sea') continue;
+    const N = botTheNeighbourOnTheMap(input, prov, i);
+    if (!N || theMap[N.id]?.terrain !== 'sea') continue;
     for (let j = 0; j < 6; j++) {
-      const K = botNeighbourProv(input, N, j);
+      const K = botTheNeighbourOnTheMap(input, N, j);
       const ko = botBelievedOwner(input, K);
       if (
         K &&
-        K.terrain !== 'sea' &&
+        theMap[K.id]?.terrain !== 'sea' &&
         ko != null &&
         ko !== pi &&
         botRelationRaw(input, pi, ko) === THE_STATES_TWO_REALMS_STAND_IN.atWar
@@ -1931,7 +1958,7 @@ export function botCoastalPorts(input: TheInputAComputerRealmPlansFrom) {
       asItsGuardReadsIt(p) &&
       whetherTheProvinceIsItsOwnAsItsViewShows(input, p) && // its own, from its view (B-17bo)
       p.terrain !== 'sea' &&
-      botCoastalFleetType(p),
+      botTheFleetAProvinceRaisesAsItsViewShows(input, p),
   );
 }
 // 2026-09-26 (Toby item 1/6): ONE port is enough to want an admiral (was two — most realms never got there).
