@@ -17,14 +17,12 @@ import {
   botMapAsKnown,
   botNeighbourProv,
   botNoteLand,
-  botSeesChar,
   botTargetDefence,
   botTuning,
   botTurnCache,
   botVisibleCharsIn,
   botTheCapitalOfAsItsMapShows,
   botTheHolderAsItsMapShows,
-  theWageOfAWandererItSees,
 } from './intel.ts';
 import { whetherTheRealmHasConceded } from '../rules-on-plain-values/whether-a-realm-has-conceded.ts';
 import { botLairDir, botPlanAssaults } from './war.ts';
@@ -136,6 +134,26 @@ import { botAtWar } from './strategy.ts';
 function theProvincesItsViewLists(input: TheInputAComputerRealmPlansFrom): readonly ProvinceAsSeen[] {
   return input.view().provinces;
 }
+/** A wanderer the realm sees, as its report's list of the heroes it sees shows him: his id, name and place, and the wage
+ *  he would ask of it (null: he won't serve it). */
+interface AWandererItSees {
+  readonly id: number;
+  readonly name: string;
+  readonly player: null;
+  readonly location: number;
+  readonly wage: number | null;
+}
+/** R-043: the wanderers the realm sees, as its report's list of the heroes it sees shows them: serving no realm and no
+ *  guard (the report marks none just defeated: the turn's end clears the mark). */
+function theWanderersItSees(input: TheInputAComputerRealmPlansFrom): readonly AWandererItSees[] {
+  return input
+    .view()
+    .heroesItSees.flatMap((h) =>
+      h.id != null && h.player == null && !h.isNeutralGuard
+        ? [{ id: h.id, name: h.name ?? '', player: null, location: h.location, wage: h.hireWage ?? null }]
+        : [],
+    );
+}
 /** R-043: the realms as its Diplomacy card lists them, each by its seat with its name (none before it has met it). */
 function theRealmsItsViewLists(input: TheInputAComputerRealmPlansFrom): readonly { j: number; name: string }[] {
   return input.view().realms.map((r) => ({ j: r.index, name: r.name ?? '' }));
@@ -165,12 +183,6 @@ interface TheMarchsHooks {
 }
 /** A hero's skills by name, where the code reads them as if they may be missing. */
 type TheSkillsByName = Character['skills'] & Readonly<Partial<Record<string, number>>>;
-/** The world's characters, where the code tests the list for a gap. */
-function theCharactersOf(input: TheInputAComputerRealmPlansFrom): readonly (Character | null | undefined)[] {
-  // the saved game, for the reads still to fix: its own (B-17ch)
-  const G = input.theSavedGameForTheReadsStillToFix;
-  return asItsGuardReadsIt(G.characters) ?? [];
-}
 /** A hero's units, where the code tests the list for a gap. */
 function theUnitsWithGapsOf(c: Character): readonly (Army | null | undefined)[] {
   return asItsGuardReadsIt(c.armies) ?? [];
@@ -563,18 +575,16 @@ export function runBotMovement(
           mhp = c.maxHp;
         // ── SEEK A WANDERER first — a new hero outranks a
         // turn of escort duty; the recruit becomes the next companion. ──
-        let bestH: { h: Character; d: number; de: number } | null = null;
+        let bestH: { h: AWandererItSees; d: number; de: number } | null = null;
         const _heroesNow = input.heroes().filter((x) => x.alive && x.player === pi && !x.isKing && !x._isHeir).length;
         // ── 2026-09-17: THE WANDERER MUST BE ONE THE REALM CAN SEE. ────
         // (owned ground, a character of ours standing there, or a Spy this turn; never a hero who
         // moved in unspotted or is cloaked), so a bot now only chases wanderers it has actually
         // seen.
         if (_heroesNow < botHeroCap(input))
-          for (const h of theCharactersOf(input)) {
-            if (!(h?.alive && h.player === null && !h._isNeutralGuard && !h._justDefeated)) continue;
-            if (!botSeesChar(input, pi, h)) continue;
+          for (const h of theWanderersItSees(input)) {
             // his wage as the list of the heroes it sees names it (R-043)
-            if (theWageOfAWandererItSees(input, h) == null) continue;
+            if (h.wage == null) continue;
             if (h.location === c.location || heroClaimed.has(h.id)) continue;
             // seekers walk through neutral country too (an unarmed character is never engaged by a
             // guard), up to the whole of an unarmed character's reach.
@@ -1392,21 +1402,12 @@ export function runBotMovement(
       // Sept 2026 (Toby: hire as much as possible): a host with nothing to attack walks to a seen wanderer and hires him.
       {
         const heroesNow = input.heroes().filter((x) => x.alive && x.player === pi && !x.isKing && !x._isHeir).length;
-        let bestH: { h: Character; d: number; de: number } | null = null;
+        let bestH: { h: AWandererItSees; d: number; de: number } | null = null;
         if (heroesNow < botHeroCap(input))
-          for (const h of theCharactersOf(input)) {
-            if (!(
-              h?.alive &&
-              h.player === null &&
-              !h._isNeutralGuard &&
-              !h._justDefeated &&
-              botSeesChar(input, pi, h) &&
-              !heroClaimed.has(h.id) &&
-              h.location !== c.location
-            ))
-              continue;
+          for (const h of theWanderersItSees(input)) {
+            if (heroClaimed.has(h.id) || h.location === c.location) continue;
             // his wage as the list of the heroes it sees names it (R-043)
-            if (theWageOfAWandererItSees(input, h) == null) continue;
+            if (h.wage == null) continue;
             const d = botPathLen(input, pi, P, h.location, false);
             if (d == null || d > maxHops - 1) continue;
             const de = d - botHireBias(input, h);
@@ -1414,7 +1415,7 @@ export function runBotMovement(
           }
         if (bestH) {
           const wanderer = bestH.h;
-          const wage = theWageOfAWandererItSees(input, wanderer);
+          const wage = wanderer.wage;
           const path = botPathDirs(input, pi, P, wanderer.location, maxHops - 1, false) ?? [];
           if (path.length === bestH.d && wage != null && L.budget >= wage) {
             heroClaimed.add(wanderer.id);

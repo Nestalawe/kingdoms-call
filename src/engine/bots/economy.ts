@@ -3,7 +3,13 @@ import { THE_HERO_ORDERS } from '../../content/the-hero-orders-their-keys-the-na
 import { SPELL_DEFS_P } from '../../content/kingdoms-call-data.ts';
 import { SKILL_LABELS } from '../army-tables.ts';
 import { theBaseChanceAPracticeAloneRaisesASkill } from '../rules-on-plain-values/the-chance-a-practice-alone-raises-a-skill-and-the-price-and-wage-a-druid-or-a-host-leader-cuts.ts';
-import { BOT_HEX_DIRS, BOT_SEA_ALL, botTheNeighbourOnTheMap, botTheProvinceOnTheMap } from './intel.ts';
+import {
+  BOT_HEX_DIRS,
+  BOT_SEA_ALL,
+  botTheHeroAsItsViewShowsHim,
+  botTheNeighbourOnTheMap,
+  botTheProvinceOnTheMap,
+} from './intel.ts';
 import { BOT_SPECIALIST_SKILLS } from './specialist-skills.ts';
 import {
   BOT_SPECIALIST_ROLES,
@@ -27,7 +33,7 @@ import { botPracticeFallback } from './spellcraft.ts';
 import { theNameOfTheSpell } from './the-name-of-a-spell-by-its-slug.ts';
 import { asItsGuardReadsIt } from '../rules-on-plain-values/a-guarded-value-read-as-it-is-and-a-skill-held-above-nothing.ts';
 import type { PhaseOrder } from '../../schemas/orders-a-realm-submits.ts';
-import type { Army, Character, GameState, Province } from '../../schemas/saved-game-state.ts';
+import type { Army, Character, Province } from '../../schemas/saved-game-state.ts';
 import type {
   TheInputAComputerRealmPlansFrom,
   TheInputsOfTheComputerRealmsBySeat,
@@ -100,20 +106,6 @@ function thePlanOf(input: TheInputAComputerRealmPlansFrom, c: Character): AnOrde
   const o = input.door.theOrdersOf(c.id);
   if (o === undefined) throw new TypeError("Cannot read properties of undefined (reading '0')");
   return o;
-}
-/** The world's characters, where the code tests the list for a gap. */
-function theCharactersOf(input: TheInputAComputerRealmPlansFrom): readonly (Character | null | undefined)[] {
-  // the saved game, for the reads still to fix: its own (B-17cj)
-  const G = input.theSavedGameForTheReadsStillToFix;
-  return asItsGuardReadsIt(G.characters) ?? [];
-}
-/** The realms, where the code tests the list for a gap. */
-function theRealmsOf(
-  input: TheInputAComputerRealmPlansFrom,
-): readonly (GameState['players'][number] | null | undefined)[] {
-  // the saved game, for the reads still to fix: its own (B-17cj)
-  const G = input.theSavedGameForTheReadsStillToFix;
-  return asItsGuardReadsIt(G.players) ?? [];
 }
 /** A hero's units, where the code tests the list for a gap. */
 function theUnitsWithGapsOf(c: Character): readonly (Army | null | undefined)[] {
@@ -632,13 +624,21 @@ export function runBotOrderHygiene(theInputs: TheInputsOfTheComputerRealmsBySeat
       for (let p = 0; p < THE_ORDERS_A_HERO_GIVES_IN_A_SEASON; p++) {
         const x = o[p];
         if (!(x?.action === THE_HERO_ORDERS.leave_army.key && x.extra)) continue;
-        const r = theCharactersOf(input).find((z) => z?.id === parseInt(x.extra));
+        // the hero it hands the host to, as the realm knows him (R-043): one of its own, else as its view shows him
+        const theId = parseInt(x.extra);
+        const r = input.heroes().find((z) => z.id === theId) ?? botTheHeroAsItsViewShowsHim(input, theId);
         if (!r) continue;
         // whether the risen dead follow him: the Undead's row (the-risen-dead-follow-only-the-undead), his own
-        // alignment or his realm's, as the hand-over reads it (P1-19bb7)
+        // alignment or his realm's, as the hand-over reads it (P1-19bb7); another realm's creed as its Diplomacy card
+        // shows it (none for a realm it has never met, R-241)
         const undead = theRisenDeadFollowAHandOverTo({
           alignment: r.alignment,
-          hisRealmsAlignment: r.player != null ? theRealmsOf(input)[r.player]?.alignment : null,
+          hisRealmsAlignment:
+            r.player == null
+              ? null
+              : r.player === input.seat
+                ? input.realm()?.alignment
+                : input.view().realms[r.player]?.alignment,
         });
         if (undead) continue;
         const skel = theUnitsWithGapsOf(c).filter((a) => a?._isSkeletal);
