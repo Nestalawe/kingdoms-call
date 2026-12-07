@@ -24,6 +24,7 @@ label says whose pull request is on it) and the same rules in [CLAUDE.md](../../
 |---|---|---|---|---|
 | The batches | A maintainer | `Batch 2026-10-03: naval retreat, wages, contrast…` | `batch/2026-10-03` (the day it opens) | One an item: `Item 3: <short title>`; an item that isn't ready is split out, so the batch isn't held |
 | [The backlog](../backlog/README.md)'s steps | A maintainer | Its row's id in brackets, then what is now true: `[B-17cn] BOT-V1: the hero gates read the view`, `[KD-NNN] …` | The id in small letters, then a few words: `b-17cn-bot-v1-the-hero-gates-read-the-view`, `kd-nnn-…` | As the step needs |
+| [The weekly pass](the-weekly-pass-keeping-the-game-the-code-and-the-docs-in-step.md) | A maintainer | `Weekly pass 2026-12-14 (week A): the records` (or `: the docs, the battles`) | `weekly/2026-12-14-the-records` | One a kind of record: the rows, the drops, each ruling |
 
 A draft pull request whose title starts with a row's id (`[B-`, `[KD-`) is a step in progress.
 
