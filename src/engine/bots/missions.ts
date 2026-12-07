@@ -43,7 +43,6 @@ import {
   botMarginFor,
   theStrengthOfACompanyAfterItsKinTheGroundAndItsRaceGiftsAsTheBotsWeighIt,
   botSees,
-  botSeesChar,
   theRealmHasWordThatTheHeroFell,
   botTargetDefence,
   botVisibleCharsIn,
@@ -98,7 +97,9 @@ import type {
   TheInputsOfTheComputerRealmsBySeat,
 } from './the-input-a-computer-realm-plans-from-its-view-its-realm-its-heroes-and-its-door.ts';
 import type { ABotRealmsLedger, ABotRealmsRoles, ABotRealmsSpending, AProvinceTheBotsNameByItsId } from './intel.ts';
-import type { ProvinceId } from '../../schemas/ids-of-provinces-heroes-and-realms.ts';
+import type { CharacterId, ProvinceId, RealmIndex } from '../../schemas/ids-of-provinces-heroes-and-realms.ts';
+import type { BotIntelHero } from '../../schemas/saved-game-state.ts';
+import type { AHeroTheBotsCopy } from './strategy.ts';
 /** A province as the passes name it: by its id and its place on the map, as the realm's view lists it (B-17cj). */
 type AProvinceOnTheMap = AProvinceTheBotsNameByItsIdAndPlace;
 /** A province's land as the realm sees it now (its view, as the report and its order forms give it, its true land where
@@ -124,6 +125,25 @@ function theProvinceAPlanNames(input: TheInputAComputerRealmPlansFrom, P: AProvi
 function isAProvincesIdAsTheSaveChecksIt(id: number): id is ProvinceId {
   return Number.isFinite(id);
 }
+/** Whether a number is a hero's id, or a realm's index, as the saved state's schema checks one (a finite number; the
+ *  brand is a type only). */
+function isAHerosIdAsTheSaveChecksIt(id: number): id is CharacterId {
+  return Number.isFinite(id);
+}
+function isARealmsIndexAsTheSaveChecksIt(index: number): index is RealmIndex {
+  return Number.isFinite(index);
+}
+/** A general out of sight as the realm's note of him gives him (B-17k1, B-17cj): his id, name, crown and realm, and the
+ *  province it last saw him in; null where the note holds no such numbers. */
+function aGeneralAsTheRealmsNoteGivesHim(id: number, note: BotIntelHero): AHeroTheBotsCopy | null {
+  if (
+    !isAHerosIdAsTheSaveChecksIt(id) ||
+    !isARealmsIndexAsTheSaveChecksIt(note.player) ||
+    !isAProvincesIdAsTheSaveChecksIt(note.provId)
+  )
+    return null;
+  return { id, name: note.name, isKing: note.isKing, player: note.player, location: note.provId };
+}
 import {
   THE_WEIGHTS_OF_THE_SEAT_IN_PLAY,
   eachComputerRealmPlansFromItsInputInItsSeat,
@@ -137,6 +157,7 @@ import { botAtWar, botHasMetPlayers } from './strategy.ts';
 import { aPaddingOrder } from './the-bots-record-of-their-choices-per-realm-per-turn-kept-outside-the-save.ts';
 import { theMapsColumnsAndRows } from './intel.ts';
 import {
+  botTheHeroAsItsViewShowsHim,
   botTheGarrisonAsItsViewListsIt,
   botTheNameOfAProvinceAsItsViewGivesIt,
   botTheNeighbourOnTheMap,
@@ -278,12 +299,6 @@ interface TheMasterysChoices {
   readonly holding?: boolean | undefined;
   readonly threat?: boolean | undefined;
   readonly duelSim?: ADuelForecaster | null | undefined;
-}
-/** The world's characters, where the code tests the list for a gap. */
-function theCharactersOf(input: TheInputAComputerRealmPlansFrom): readonly (Character | null | undefined)[] {
-  // the saved game, for the reads still to fix: its own (B-17cj)
-  const G = input.theSavedGameForTheReadsStillToFix;
-  return asItsGuardReadsIt(G.characters) ?? [];
 }
 /** A hero's units, where the code also tests the list for a gap. */
 function theUnitsWithGapsOf(c: Character): readonly (Army | null | undefined)[] {
@@ -1904,17 +1919,20 @@ export function botDuelStance(
   const I = botEnemyIntel(input);
   let win: number | null = null,
     felled = 0;
-  for (const e of theCharactersOf(input)) {
-    if (!e) continue;
-    const seen = botSeesChar(input, pi, e);
-    const r = I.generals[e.id];
-    // R-043 (B-17k1): a general in sight by his host; one out of it by the realm's note (a host then, no word of his death)
-    // who is in sight comes from its view (B-17cn); a seen general's host, realm and place the view agrees on: not moved
-    // in this row; a noted general's realm as its note gives it, as last seen (B-17cb); his skills and items (B-17bw)
-    const aGeneralAsTheRealmKnowsHim = seen
-      ? whetherAHeroItSeesLeadsCompanies(input, e) // his host as its report's band shows it (R-043)
-      : r != null && r.units > 0 && !theRealmHasWordThatTheHeroFell(input, e.id);
-    const hisRealm = seen ? e.player : r?.player;
+  // the heroes it knows of (R-043): those its view shows, and the generals its notes hold (B-17cj)
+  const known = new Set<number>();
+  for (const h of input.view().heroesItSees) if (h.id != null) known.add(h.id);
+  for (const k of Object.keys(I.generals)) known.add(Number(k));
+  for (const id of known) {
+    // in sight, as its view shows him (B-17cn, B-17cj)
+    const seenAs = botTheHeroAsItsViewShowsHim(input, id);
+    const r = I.generals[id];
+    // R-043 (B-17k1): a general in sight by his host; one out of it by the realm's note (a host then, no word of his death);
+    // a noted general's realm as its note gives it, as last seen (B-17cb); his skills and items (B-17bw)
+    const aGeneralAsTheRealmKnowsHim = seenAs
+      ? whetherAHeroItSeesLeadsCompanies(input, seenAs) // his host as its report's band shows it (R-043)
+      : r != null && r.units > 0 && !theRealmHasWordThatTheHeroFell(input, id);
+    const hisRealm = seenAs ? seenAs.player : r?.player;
     if (!(
       aGeneralAsTheRealmKnowsHim &&
       hisRealm != null &&
@@ -1922,12 +1940,14 @@ export function botDuelStance(
       botRelationRaw(input, pi, hisRealm) === THE_STATES_TWO_REALMS_STAND_IN.atWar
     ))
       continue;
-    const loc = seen
-      ? e.location
+    const loc = seenAs
+      ? seenAs.location
       : r && (input.turn || 0) - r.turn <= theDuels.theTurnsAnEnemyGeneralsPlacingStillCountsAsNear
         ? r.provId
         : null;
     if (loc == null || !near.some((x) => x.id === loc)) continue;
+    const e = seenAs ?? (r ? aGeneralAsTheRealmsNoteGivesHim(id, r) : null);
+    if (!e) continue;
     const f =
       typeof duelSim === 'function'
         ? duelSim(c, botAssumedChar(input, e), theDuels.theDuelsPlayedToForecastAStance)
