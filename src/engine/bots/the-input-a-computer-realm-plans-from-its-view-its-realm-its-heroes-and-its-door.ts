@@ -78,8 +78,6 @@ export interface TheInputAComputerRealmPlansFrom {
   /** The key the bots keep their memory of the game's turn by: the same for every realm's input in one game's state,
    *  and readable by no one (the-key-of-a-game-the-bots-keep-their-memory-of-a-turn-by.ts). */
   readonly theGamesKeyForTheBotsMemory: TheKeyOfAGameTheBotsKeepTheirMemoryBy;
-  /** The saved game, kept only for the reads still to fix. B-17ck deletes this field. */
-  readonly theSavedGameForTheReadsStillToFix: GameState;
 }
 
 /** Realm `seat`'s input for planning `G`'s turn. Only the plan's entry point, the bots' diplomacy and the turn's
@@ -119,7 +117,6 @@ export function theInputAComputerRealmPlansFrom(G: GameState, seat: number): The
     theSafeStart: G.safeStart,
     theMapsSize: () => ({ cols: G.world.cols, rows: G.world.rows }),
     theGamesKeyForTheBotsMemory: theKeyOfTheGameTheBotsKeepTheirMemoryBy(G),
-    theSavedGameForTheReadsStillToFix: G,
   };
 }
 

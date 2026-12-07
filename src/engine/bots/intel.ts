@@ -43,7 +43,7 @@ import {
   THE_MOST_TURNS_AGO_A_REALMS_SPIES_LEARNED_A_RIVAL_HEROS_SKILLS_FOR_THEM_TO_STAY_KNOWN,
   theSkillsARealmHasEarnedOfAHero,
 } from '../rules-on-plain-values/the-skills-a-realm-has-earned-of-a-hero-as-its-spies-last-told-them.ts';
-import type { Character, GameState, Province } from '../../schemas/saved-game-state.ts';
+import type { Character, Province } from '../../schemas/saved-game-state.ts';
 import type { CharacterId, ProvinceId, RealmIndex } from '../../schemas/ids-of-provinces-heroes-and-realms.ts';
 import type { TheWeightsOfABotVersion } from '../../schemas/the-weights-of-a-bot-version-each-kind-of-result-and-the-names-of-its-weights.ts';
 import type { ArmyInABattle } from '../army-tables.ts';
@@ -268,8 +268,8 @@ interface WhatABotRealmKnows {
   readonly remembered: Set<number>;
   readonly visited: Set<number>;
   readonly known: Set<number>;
-  readonly mem: NonNullable<GameState['players'][number]['_provMemory']>;
-  readonly graves: NonNullable<GameState['players'][number]['_graveIntel']>;
+  readonly mem: NonNullable<ReturnType<TheInputAComputerRealmPlansFrom['view']>['me']['_provMemory']>;
+  readonly graves: NonNullable<ReturnType<TheInputAComputerRealmPlansFrom['view']>['me']['_graveIntel']>;
 }
 /** The step to the neighbour in a direction (one of six): for none, the TypeError its read threw. */
 function theStepInTheDirection(offsets: readonly (readonly [number, number])[], i: number): readonly [number, number] {
@@ -632,7 +632,7 @@ export function botIntel(input: TheInputAComputerRealmPlansFrom, pi: number): Wh
   // last report was built from; the owned in the map's order, the occupied in its heroes' order. A world no turn kept
   // aside (a test's staged world) is read as it stands.
   // another realm's view it doesn't see: it knows nothing of that realm's sight (B-17cg, R-043)
-  const view = theViewOfARealmForTheInput(input, pi);
+  const view = theViewARealmShowsTheComputerRealm(input, pi);
   const owned = new Set<number>(),
     occupied = new Set<number>();
   view?.provinces.forEach((p) => {
@@ -765,7 +765,7 @@ export function botSeesChar(input: TheInputAComputerRealmPlansFrom, pi: number, 
   if (!c?.alive) return false;
   if (c.player === pi) return true;
   // as its view shows him; another realm's sight it doesn't see (B-17cg, R-043)
-  const view = theViewOfARealmForTheInput(input, pi);
+  const view = theViewARealmShowsTheComputerRealm(input, pi);
   return view != null && whereTheViewShowsTheRivalHeroes(view).get(c.id) === c.location;
 }
 /** A skill sheet with every skill at nothing: the aptitudes of a hero the realm sees only through its view (no report
@@ -916,7 +916,7 @@ function itsListingNamesHisId(h: OtherHeroAsSeen): h is AHerosListingAsTheSaveCh
  *  sight rule: its report's sightings, botSeesChar's rule), each as theHeroAsTheRealmSeesHim makes him, in the
  *  world's order; none where no view is kept for a realm not planning. */
 export function botTheHeroesItSeesAsItsViewShowsThem(input: TheInputAComputerRealmPlansFrom, pi: number): Character[] {
-  const view = theViewOfARealmForTheInput(input, pi);
+  const view = theViewARealmShowsTheComputerRealm(input, pi);
   if (!view) return [];
   return view.heroesItSees.filter(itsListingNamesHisId).map((h) => theHeroAsTheRealmSeesHim(input, pi, view, h));
 }
@@ -930,7 +930,7 @@ export function botTheHeroAsItsViewShowsHim(input: TheInputAComputerRealmPlansFr
 /** Realm `pi`'s own living heroes: the input's, for the realm planning; another's as its view holds them. */
 function theOwnLivingHeroesOf(input: TheInputAComputerRealmPlansFrom, pi: number): readonly Character[] {
   if (pi === input.seat) return input.heroes();
-  return theViewOfARealmForTheInput(input, pi)?.ownHeroes.filter((c) => c.alive) ?? [];
+  return theViewARealmShowsTheComputerRealm(input, pi)?.ownHeroes.filter((c) => c.alive) ?? [];
 }
 // Every hero standing in `prov` that this realm may account for (B-17cg, R-043): its own always, whole; another's, or
 // one of no realm, where its view shows him standing (botSeesChar's rule), as its view shows him
@@ -948,7 +948,7 @@ export function botVisibleCharsIn(
 /** The province as realm `pi`'s view of the world it plans from shows it (B-17bi), or undefined where no turn kept that
  *  world aside (a test's staged world). */
 function theProvinceInTheRealmsView(input: TheInputAComputerRealmPlansFrom, pi: number, provId: number) {
-  const seen = theViewOfARealmForTheInput(input, pi)?.provinces[provId];
+  const seen = theViewARealmShowsTheComputerRealm(input, pi)?.provinces[provId];
   return seen?.id === provId ? seen : undefined;
 }
 /** B-17cg (R-043): province `provId` as the computer realm's view lists it (all its report shows of it), or undefined
@@ -997,7 +997,7 @@ export function botBelief(
 ) {
   if (!prov) return null;
   const scouted = botScouted(input, pi, prov.id);
-  if (scouted || (botIntel(input, pi).visited.has(prov.id) && theViewOfARealmForTheInput(input, pi))) {
+  if (scouted || (botIntel(input, pi).visited.has(prov.id) && theViewARealmShowsTheComputerRealm(input, pi))) {
     const now = theProvinceAsTheRealmSeesItNow(input, pi, prov);
     return {
       id: prov.id,
@@ -1069,7 +1069,7 @@ export function botMapAsKnown(
   const drawnAlready = per.by[pi];
   if (drawnAlready) return drawnAlready;
   const I = botIntel(input, pi);
-  const theWorldWasKept = theViewOfARealmForTheInput(input, pi) != null;
+  const theWorldWasKept = theViewARealmShowsTheComputerRealm(input, pi) != null;
   const map: (AProvinceOnTheRealmsMap | undefined)[] = [];
   for (const p of botTheProvincesOnTheMap(input)) {
     const m = I.mem[p.id];
@@ -1127,7 +1127,7 @@ export function botTheHolderWithItsOwnLandAsItsViewListsIt(
   provId: number,
   onItsMap: number | null | undefined,
 ): number | null | undefined {
-  const view = theViewOfARealmForTheInput(input, pi);
+  const view = theViewARealmShowsTheComputerRealm(input, pi);
   if (!view) return onItsMap;
   if (view.sight.owned.has(provId)) return pi;
   return onItsMap === pi ? null : onItsMap;
@@ -1372,7 +1372,7 @@ export function botKnownSkills(
   pi: number,
   e: AHeroWhoseSkillsAreKnown | null | undefined,
 ): Readonly<Partial<Record<string, number>>> | null {
-  const view = theViewOfARealmForTheInput(input, pi);
+  const view = theViewARealmShowsTheComputerRealm(input, pi);
   if (view && e && e.player == null) return theSkillsTheViewShowsOfAHeroOfNoRealm(input, view, pi, e);
   return theSkillsARealmHasEarnedOfAHero(view?.me, input.turn, pi, e);
 }
@@ -1415,7 +1415,7 @@ function theSpyRecordTheBotsReadOfAHeroNotTheirOwn(
   e: AHeroWhoseSkillsAreKnown | null | undefined,
 ) {
   if (!e || e.player === pi) return null;
-  const itsRecord = theViewOfARealmForTheInput(input, pi)?.me;
+  const itsRecord = theViewARealmShowsTheComputerRealm(input, pi)?.me;
   const r = itsRecord?._spiedHeroSkills?.[String(e.id)];
   if (
     !r ||
@@ -1491,7 +1491,7 @@ function aCommanderAsTheViewerKnowsHim<C extends ACommanderAsTheEstimatesReadHim
 ): C {
   if (viewerPi == null || c.player === viewerPi) return c;
   // B-17bx: a commander of no realm (a guard's chieftain) as the view shows him; as he is where no turn kept the world
-  if (c.player == null && !theViewOfARealmForTheInput(input, viewerPi)) return c;
+  if (c.player == null && !theViewARealmShowsTheComputerRealm(input, viewerPi)) return c;
   return {
     ...c,
     race: theRaceOfAHeroAsTheViewerKnowsIt(input, c, viewerPi),
@@ -1512,7 +1512,7 @@ function theRaceOfAHeroAsTheViewerKnowsIt(
   viewerPi: number | null | undefined,
 ): string | null | undefined {
   if (viewerPi == null || c.player == null || c.player === viewerPi) return c.race;
-  const view = theViewOfARealmForTheInput(input, viewerPi);
+  const view = theViewARealmShowsTheComputerRealm(input, viewerPi);
   if (!view) return c.race;
   return view.me.seenCharIntel?.[String(c.id)]?.race;
 }
@@ -1525,7 +1525,7 @@ function theAlignmentOfAHeroAsTheViewerKnowsIt(
   viewerPi: number | null | undefined,
 ): string | null | undefined {
   if (viewerPi == null || c.player == null || c.player === viewerPi) return c.alignment;
-  const view = theViewOfARealmForTheInput(input, viewerPi);
+  const view = theViewARealmShowsTheComputerRealm(input, viewerPi);
   if (!view) return c.alignment;
   return view.me.seenCharIntel?.[String(c.id)]?.alignment;
 }
@@ -1826,7 +1826,9 @@ export function theCompaniesOfAHostAsTheRealmSeesThem(
   if (!c || c.player === pi || !armies.length) return armies;
   const I = botIntel(input, pi);
   if (I.spied.has(c.location))
-    return theViewOfARealmForTheInput(input, pi) ? armies.map((a) => ({ type: a.type, quality: a.quality })) : armies;
+    return theViewARealmShowsTheComputerRealm(input, pi)
+      ? armies.map((a) => ({ type: a.type, quality: a.quality }))
+      : armies;
   const asTheySawThem = theCompaniesARealmsSpiesSawOfAHero(input, pi, c);
   if (asTheySawThem) return asTheySawThem;
   const counted =
@@ -1845,7 +1847,7 @@ function theCompaniesARealmsSpiesSawOfAHero(
   c: Pick<Character, 'id' | 'player'>,
 ): readonly AUnitAsTheEstimatesWeighIt[] | null {
   if (c.player == null || c.player === pi) return null;
-  const itsRecord = theViewOfARealmForTheInput(input, pi)?.me;
+  const itsRecord = theViewARealmShowsTheComputerRealm(input, pi)?.me;
   const r = itsRecord?._spiedHeroSkills?.[String(c.id)];
   if (
     !r?.armies ||
@@ -2049,7 +2051,9 @@ function itsOwnWarOfTheTurnIsInForce(
 /** Keeps the relations as they stand now as the turn's start for the bots' reads, once a turn: if the same turn's
  *  state is seen a second time, after the war without warning has acted, the first keep stands. */
 export function theBotsKeepTheRelationsAsTheTurnBegan(turnContext: {
-  readonly G: Pick<GameState, 'relations' | 'turn'> & {
+  readonly G: object & {
+    readonly relations?: Readonly<Partial<Record<string, string>>> | null | undefined;
+    readonly turn: number;
     readonly players?: readonly ({ readonly alignment?: string | undefined } | null | undefined)[] | undefined;
   };
   readonly diploDeclarations: Readonly<Partial<Record<number, Readonly<Partial<Record<string, string>>>>>>;
@@ -2178,11 +2182,11 @@ export function whetherTheProvinceIsItsOwnAsItsViewShows<P extends { readonly id
 /** The map's columns and rows (they never change in a game), as the input carries them. */
 export function theMapsColumnsAndRows(
   input: TheInputAComputerRealmPlansFrom,
-): Pick<GameState['world'], 'cols' | 'rows'> {
+): ReturnType<TheInputAComputerRealmPlansFrom['theMapsSize']> {
   return input.theMapsSize();
 }
 /** The view realm `pi` plans from: the input's own where `pi` is its seat; none for another realm, whose view the
  *  computer realm can't see (no plan asks for one). */
-export function theViewOfARealmForTheInput(input: TheInputAComputerRealmPlansFrom, pi: number) {
+export function theViewARealmShowsTheComputerRealm(input: TheInputAComputerRealmPlansFrom, pi: number) {
   return pi === input.seat ? input.view() : null;
 }

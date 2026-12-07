@@ -1,11 +1,11 @@
 // A computer realm's input (B-17cf, R-043): what one realm may read and write as it plans. It gives its seat, the
 // turn, the game's difficulty and Safe Start settings, the map's size, its own record and its own living heroes as
 // they stand when asked, its door (its own living heroes' orders, by hero, every other hero refused, the turn's orders
-// read when asked), its view of the world its turn kept (none where no turn kept one), and the saved game, kept only
-// for the reads still to fix. The inputs the plan hands its passes (B-17cg): one for each computer realm, by seat, in
+// read when asked), its view of the world its turn kept (made on the spot where no turn kept one), and never the saved
+// game itself (B-17ck). The inputs the plan hands its passes (B-17cg): one for each computer realm, by seat, in
 // the order of the seats it is given; and a pass's loop over them
-// hands each realm its own input, in that order. A view asked through the input (intel.ts's adapter): its own realm's
-// for its seat, another realm's for a viewer an estimate names. The key the bots keep their memory of the turn by: one
+// hands each realm its own input, in that order. A view asked through the input (intel.ts): its own realm's for its
+// seat, none for another realm. The key the bots keep their memory of the turn by: one
 // for every realm's input of a game, another for another game's state, with nothing in it to read; the turn's cache
 // written through one realm's input is read through another's. Its own fallen heroes, and no other realm's.
 // One staged world, two realms, every input written here; the view stood in by a function that names its realm.
@@ -18,7 +18,7 @@ import {
   theInputsOfTheComputerRealms,
 } from '../../src/engine/bots/the-input-a-computer-realm-plans-from-its-view-its-realm-its-heroes-and-its-door.ts';
 import { eachComputerRealmPlansFromItsInputInItsSeat } from '../../src/engine/bots/the-weights-each-bot-realms-seat-plays-read-live-the-newest-when-no-seat-is-set.ts';
-import { botTurnCache, theViewOfARealmForTheInput } from '../../src/engine/bots/intel.ts';
+import { botTurnCache, theViewARealmShowsTheComputerRealm } from '../../src/engine/bots/intel.ts';
 import { keepTheWorldTheComputerRealmsPlanFrom } from '../../src/engine/bots/the-world-a-computer-realm-plans-from-kept-as-the-last-turn-ended.ts';
 import type { PlayerView } from '../../src/engine/sight/what-each-realm-may-see-of-the-world.ts';
 import type { GameState } from '../../src/schemas/saved-game-state.ts';
@@ -41,14 +41,14 @@ function aStagedWorld(): GameState {
 }
 
 describe("a computer realm's input", () => {
-  test('gives its seat, the turn, its own record, its living heroes, its door and the saved game', () => {
+  test('gives its seat, the turn, its own record and its living heroes, and no saved game', () => {
     const G = aStagedWorld();
     const input = theInputAComputerRealmPlansFrom(G, 0);
     expect(input.seat).toBe(0);
     expect(input.turn).toBe(7);
     expect(input.realm()).toBe(G.players[0]);
     expect(input.heroes().map((c) => c.name)).toEqual(['Aldric']);
-    expect(input.theSavedGameForTheReadsStillToFix).toBe(G);
+    expect(Object.values(input).includes(G), 'the saved game is none of its fields (B-17ck)').toBe(false);
   });
   test("gives the game's two settings the bots read: the computer realms' difficulty and the Safe Start", () => {
     const G = aStagedWorld();
@@ -116,8 +116,8 @@ describe("a computer realm's input", () => {
     };
     keepTheWorldTheComputerRealmsPlanFrom(G, theViewOf);
     const input = theInputAComputerRealmPlansFrom(G, 0);
-    expect(theViewOfARealmForTheInput(input, 0), 'its own seat').toEqual({ theRealm: 0 });
-    expect(theViewOfARealmForTheInput(input, 1), "another realm's: none it can see").toBeNull();
+    expect(theViewARealmShowsTheComputerRealm(input, 0), 'its own seat').toEqual({ theRealm: 0 });
+    expect(theViewARealmShowsTheComputerRealm(input, 1), "another realm's: none it can see").toBeNull();
   });
 
   test("the plan's inputs: one for each computer realm, by seat, in the order given; none for no seats", () => {
