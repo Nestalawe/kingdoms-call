@@ -1,14 +1,9 @@
+import type { ProvinceAsSeen } from '../sight/what-each-realm-may-see-of-the-world.ts';
 import { THE_HERO_ORDERS } from '../../content/the-hero-orders-their-keys-the-names-the-turn-reads-them-by-and-their-tiers.ts';
 import { SPELL_DEFS_P } from '../../content/kingdoms-call-data.ts';
 import { SKILL_LABELS } from '../army-tables.ts';
 import { theBaseChanceAPracticeAloneRaisesASkill } from '../rules-on-plain-values/the-chance-a-practice-alone-raises-a-skill-and-the-price-and-wage-a-druid-or-a-host-leader-cuts.ts';
-import {
-  BOT_HEX_DIRS,
-  BOT_SEA_ALL,
-  botNeighbourProv,
-  botTheNeighbourOnTheMap,
-  botTheProvinceOnTheMap,
-} from './intel.ts';
+import { BOT_HEX_DIRS, BOT_SEA_ALL, botTheNeighbourOnTheMap, botTheProvinceOnTheMap } from './intel.ts';
 import { BOT_SPECIALIST_SKILLS } from './specialist-skills.ts';
 import {
   BOT_SPECIALIST_ROLES,
@@ -58,11 +53,9 @@ import {
 } from './the-weights-each-bot-realms-seat-plays-read-live-the-newest-when-no-seat-is-set.ts';
 import { whetherTheProvinceIsItsOwnAsItsViewShows } from './intel.ts';
 import { aPaddingOrder } from './the-bots-record-of-their-choices-per-realm-per-turn-kept-outside-the-save.ts';
-/** The world's provinces as they stand, where the code reads the list unguarded. */
-function theWorldsProvincesAsTheyStand(input: TheInputAComputerRealmPlansFrom) {
-  // the saved game, for the reads still to fix: its own (B-17cj)
-  const G = input.theSavedGameForTheReadsStillToFix;
-  return G.world.provinces;
+/** R-043: the provinces as the realm's view lists them, each with what its report shows of it. */
+function theProvincesItsViewLists(input: TheInputAComputerRealmPlansFrom): readonly ProvinceAsSeen[] {
+  return input.view().provinces;
 }
 
 const theEconomy = THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.economyMusterAndPractice;
@@ -127,7 +120,9 @@ function theUnitsWithGapsOf(c: Character): readonly (Army | null | undefined)[] 
   return asItsGuardReadsIt(c.armies) ?? [];
 }
 /** A province's recruitable kinds, where the code guards the list as if it may be missing. */
-function theArmyTypesOf(P: Province): readonly (string | null | undefined)[] {
+function theArmyTypesOf(
+  P: Pick<Province, 'armyTypes'> | Pick<ProvinceAsSeen, 'armyTypes'>,
+): readonly (string | null | undefined)[] {
   return asItsGuardReadsIt(P.armyTypes) ?? [];
 }
 /** A hero's level in a skill read by any name (`(c.skills || {})[S] || 0`, as before: none for none). */
@@ -185,7 +180,7 @@ export function runBotEconomy(theInputs: TheInputsOfTheComputerRealmsBySeat) {
     const L = botLedger(input),
       roles = botRoles(input);
     // whether it holds a province, from its view where the turn kept the world aside (B-17bl)
-    const itHolds = (P: Province | null | undefined): P is Province =>
+    const itHolds = (P: ProvinceAsSeen | null | undefined): P is ProvinceAsSeen =>
       whetherTheProvinceIsItsOwnAsItsViewShows(input, P);
     if (
       L.budget < 1 ||
@@ -207,11 +202,11 @@ export function runBotEconomy(theInputs: TheInputsOfTheComputerRealmsBySeat) {
       .sort((a, b) => (roles.leaders.includes(b.id) ? 1 : 0) - (roles.leaders.includes(a.id) ? 1 : 0));
     theTallyOf(L).holdersIdle = holders.length;
     theTallyOf(L).holdersInRecruit = holders.filter((c) => {
-      const p = theWorldsProvincesAsTheyStand(input)[c.location];
+      const p = theProvincesItsViewLists(input)[c.location];
       return itHolds(p) && theArmyTypesOf(p).some((t) => t && !/garrison/i.test(t));
     }).length;
     holders.forEach((c) => {
-      const prov = theWorldsProvincesAsTheyStand(input)[c.location];
+      const prov = theProvincesItsViewLists(input)[c.location];
       if (!itHolds(prov)) return; // must control the province to raise troops
       const orders: AnOrderAsThePassesReadIt[] = [null, null, null, null, null];
       let ph = 0;
@@ -304,16 +299,17 @@ export function runBotEconomy(theInputs: TheInputsOfTheComputerRealmsBySeat) {
       const o = input.door.theOrdersOf(c.id);
       if (!o?.some((x) => x?.action === THE_HERO_ORDERS.move.key)) return;
       if (!roles.leaders.includes(c.id)) return;
-      let cur = theWorldsProvincesAsTheyStand(input)[c.location];
+      let cur = theProvincesItsViewLists(input)[c.location];
       if (!cur) return;
       for (let p = 0; p < THE_ORDERS_A_HERO_GIVES_IN_A_SEASON; p++) {
         const x = o[p];
         if (x?.action === THE_HERO_ORDERS.move.key) {
-          let N: Province | null | undefined;
+          let N: ProvinceAsSeen | null | undefined;
           if (theTargetAsWords(x).startsWith('dir:')) {
             const d = BOT_HEX_DIRS.indexOf(theTargetAsWords(x).slice(4));
-            N = botNeighbourProv(input, cur, d);
-          } else N = theWorldsProvincesAsTheyStand(input)[+x.target];
+            const theNext = botTheNeighbourOnTheMap(input, cur, d); // the next step, on the map its view draws (R-043)
+            N = theNext ? theProvincesItsViewLists(input)[theNext.id] : null;
+          } else N = theProvincesItsViewLists(input)[+x.target];
           if (!N) return;
           cur = N;
           continue;
@@ -463,7 +459,7 @@ export function runBotEconomy(theInputs: TheInputsOfTheComputerRealmsBySeat) {
         );
         if (!training) return; // 2026-09-26: Explore is a filler phase too (the explore-first fallback had closed this muster path)
         if (c._botRole === 'scholar' || c._botRole === 'spy') return; // the court's scholars and spies keep at their books
-        const prov = theWorldsProvincesAsTheyStand(input)[c.location];
+        const prov = theProvincesItsViewLists(input)[c.location];
         if (!itHolds(prov) || !theArmyTypesOf(prov).length) return;
         const p = o.findIndex(
           (x) =>

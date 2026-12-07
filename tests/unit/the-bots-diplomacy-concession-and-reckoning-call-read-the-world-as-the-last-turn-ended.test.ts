@@ -281,7 +281,7 @@ describe("the bots' diplomacy, concession and Reckoning's call read the world as
     expect([...tc.reckoningCalls], 'its own war, declared after the keep, laid over its view').toEqual([]);
   });
   // last in its file: it plays a board of its own after the others (KD-636)
-  test('a creed it courts, where no turn kept the world: read from the creeds, met or not (B-17cg)', () => {
+  test('a creed it courts, where no turn kept the world: as the view its input makes on the spot shows it, met or not (B-17cg, F-5)', () => {
     const { b, realm } = stage();
     realm(0)['alignment'] = 'Divine';
     realm(1)['alignment'] = 'Divine';
@@ -289,11 +289,11 @@ describe("the bots' diplomacy, concession and Reckoning's call read the world as
     realm(0)['_encountered'] = [1];
     const G = b.state();
     upgradeGameState(G);
-    // no world kept: no view, so no card to read
+    // no world kept: the input makes the view on the spot (F-5), and it shows a card only for the realm it has met
     const input = theInputAComputerRealmPlansFrom(G, 0);
     expect(
       [botAlignFriendlyAsItsCardShows(input, 1), botAlignFriendlyAsItsCardShows(input, 2)],
-      'a Divine realm courts its own creed and not the Undead, by the creeds, met or not',
-    ).toEqual([true, false]);
+      'a Divine realm courts its own creed, met; the Undead, never met, shows no creed on any card',
+    ).toEqual([true, null]);
   });
 });

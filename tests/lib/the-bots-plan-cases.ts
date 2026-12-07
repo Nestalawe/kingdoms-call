@@ -98,7 +98,7 @@ export interface PassCall {
   botsShared: boolean;
   /** What it was handed after the world and the bots (or the inputs that stand for both): 'the context' (the turn's,
    *  whose GM's log it writes), 'the calls' (the context's Reckoning calls), 'hooks' (the movement pass's: see
-   *  `hooks`), a word, or 'nothing'. */
+   *  `hooks`), 'a way to tell the world' (the concessions': a function), a word, or 'nothing'. */
   third: unknown;
   /** How many things it was handed after the world and the bots (or the inputs). */
   count: number;
@@ -176,6 +176,7 @@ const third = (r: Recorder, v: unknown): unknown => {
   if (v === tc) return 'the context';
   if (v === tc['reckoningCalls']) return 'the calls';
   if (typeof v === 'string') return v;
+  if (typeof v === 'function') return 'a way to tell the world';
   if (v && typeof v === 'object' && 'duelSim' in v) return 'hooks';
   return Object.prototype.toString.call(v);
 };
@@ -515,12 +516,12 @@ export const ORDER_CASES: BotsPlanCase[] = [
     check: (o) => ({ got: { bots: o.passes.map((p) => p.bots) }, want: { bots: PLAN_ORDER.map(() => [0, 1, 2]) } }),
   },
   {
-    name: 'what each pass is handed beside the world and the bots: the context, the hooks, “muster”, nothing, nothing, “order”, nothing, the realms’ calls',
+    name: 'what each pass is handed beside the world and the bots: a way to tell the world, the hooks, “muster”, nothing, nothing, “order”, nothing, the realms’ calls',
     stage: () => ({ bots: [1] }),
     check: (o) => ({
       got: { third: o.passes.map((p) => p.third), count: o.passes.map((p) => p.count) },
       want: {
-        third: ['the context', 'hooks', 'muster', 'nothing', 'nothing', 'order', 'nothing', 'the calls'],
+        third: ['a way to tell the world', 'hooks', 'muster', 'nothing', 'nothing', 'order', 'nothing', 'the calls'],
         count: [1, 1, 1, 0, 0, 1, 0, 2], // the Reckoning's, second, its view's answer (B-17bk)
       },
     }),

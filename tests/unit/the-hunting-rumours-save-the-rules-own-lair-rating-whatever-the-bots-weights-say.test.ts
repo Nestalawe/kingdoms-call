@@ -39,6 +39,7 @@ const theOrders = await import('../../src/engine/orders/explore-and-search-order
 const theMapHelpers = await import('../../src/engine/world/map-helpers.ts');
 const theStrategy = await import('../../src/engine/bots/strategy.ts');
 const theMissions = await import('../../src/engine/bots/missions.ts');
+const theIntel = await import('../../src/engine/bots/intel.ts');
 const theRatingRule =
   await import('../../src/engine/rules-on-plain-values/a-heros-rating-against-a-lair-the-hunting-rumours-save-beside-the-odds-he-was-told.ts');
 /** Each called as its caller hands it plain values (a staged world, not a whole save's types). */
@@ -47,6 +48,8 @@ const resolveHuntingRumoursOrder = theOrders.resolveHuntingRumoursOrder as Fn;
 const provOf = theMapHelpers.provOf as Fn;
 const botRumourFor = theStrategy.botRumourFor as Fn;
 const botLairPlan = theMissions.botLairPlan as Fn;
+/** The den as realm 0 knows it, with the odds it was told (as its view carries them; here, as it stands). */
+const aFeatureAsItStands = theIntel.aFeatureAsItStands as Fn;
 
 /** The rule's rating of a hero against a lair, by the numbers the rule holds (as the weights held them before):
  *  his most hit points, 6 a level of Melee, 3 of Tactical, 2 of Archery, 4 of Elemental, Necromancy and Psychic, and 1
@@ -164,7 +167,12 @@ describe('the bots read the rating back by the same rule', () => {
     const den = aDen(heard);
     return withTheLairRatingWeightsChanged(
       () =>
-        botRumourFor(theInputAComputerRealmPlansFrom(aWorld(now, den) as unknown as GameState, 0), 0, now, den) as {
+        botRumourFor(
+          theInputAComputerRealmPlansFrom(aWorld(now, den) as unknown as GameState, 0),
+          0,
+          now,
+          aFeatureAsItStands(den, 0),
+        ) as {
           band: number;
         } | null,
     );

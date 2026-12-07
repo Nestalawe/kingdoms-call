@@ -238,6 +238,13 @@ export interface FeatureAsKnown {
   discovered: boolean;
   /** This realm has explored the province far enough to see it. */
   revealedByExploring: boolean;
+  /** A guardian holds it (the lair list names his kind and power). */
+  guarded: boolean;
+  /** The odds Hunting Rumours last told this realm of a hero of its own against its guardian, as its report told them:
+   *  the turn, the hero, the band, and his rating then (its own record; null: none). */
+  rumourOddsItWasTold: { turn: number; charId: number; band: number; rating: number } | null;
+  /** This realm has picked its hoard clean (its own record). */
+  pickedCleanByItsRealm: boolean;
 }
 
 /** The terror that grips a province, for an Evil realm (terrorReadingOf reads it): every province. */
@@ -824,6 +831,9 @@ export function playerView(state: GameState, realm: number, itsLines?: WhatItsLi
         treasure: discovered ? g.treasure : null,
         discovered,
         revealedByExploring,
+        guarded: !!g.monster,
+        rumourOddsItWasTold: g._rumourOdds?.[String(realm)] ?? null,
+        pickedCleanByItsRealm: (g._pickedCleanBy ?? []).includes(realm),
       });
     });
 

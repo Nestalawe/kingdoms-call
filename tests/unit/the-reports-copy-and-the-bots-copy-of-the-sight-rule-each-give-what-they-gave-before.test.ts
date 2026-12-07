@@ -5,7 +5,9 @@
 // - the report's copy: playerView (src/engine/sight/what-each-realm-may-see-of-the-world.ts) for realm 0, its sets, each
 //   province's flags, the heroes it lists and the dead it knows of;
 // - the bots' copy: what a bot realm knows (botIntel, src/engine/bots/intel.ts), its sets, the context its hero rule
-//   reads, and the heroes it accounts for.
+//   reads, and the heroes it accounts for. No turn kept this world, so the realm's input makes its view on the spot
+//   (F-5, a maintainer's answer of 7 December): the bots' sets are those of that view, the report's own (its land as
+//   its record lists it, its spies' province of the turn the world ended with, the heroes the report lists).
 // A change to either copy, or to the rule both read, fails a case.
 //
 // Level 1 (unit): the two functions called directly on a world made here, on the engine's modules (the whole engine
@@ -241,14 +243,14 @@ describe("the bots' copy of the sight rule", () => {
       },
       "the bots' sets",
     ).toEqual({
-      owned: [2, 7],
+      owned: [7],
       occupied: [7, 12],
-      spied: [21],
-      sight: [2, 7, 12, 21],
-      border: [1, 3, 8, 6, 13, 14, 11, 17, 23, 18, 15, 16, 20, 22],
+      spied: [14],
+      sight: [7, 12, 14],
+      border: [1, 2, 6, 8, 13, 11, 17, 23, 18, 15, 19, 20],
       remembered: [10, 3],
       visited: [3],
-      known: [2, 7, 12, 21, 1, 3, 8, 6, 13, 14, 11, 17, 23, 18, 15, 16, 20, 22, 10],
+      known: [7, 12, 14, 1, 2, 6, 8, 13, 11, 17, 23, 18, 15, 19, 20, 10, 3],
     });
   });
 
@@ -262,7 +264,7 @@ describe("the bots' copy of the sight rule", () => {
         nearSpied: [...(I.ctx.nearSpied ?? [])],
       },
       "the bots' context",
-    ).toEqual({ ownedProvIds: [2, 7], ownCharLocs: [7, 12], spiedThisTurn: [21], nearSpied: [15, 16, 20, 22] });
+    ).toEqual({ ownedProvIds: [7], ownCharLocs: [7, 12], spiedThisTurn: [14], nearSpied: [7, 8, 13, 15, 19, 20] });
     expect(I.ctx.ownedProvIds, 'the owned set itself').toBe(I.owned);
     expect(I.ctx.ownCharLocs, 'the occupied set itself').toBe(I.occupied);
     expect(I.ctx.spiedThisTurn, 'the spied set itself').toBe(I.spied);
@@ -273,7 +275,7 @@ describe("the bots' copy of the sight rule", () => {
     expect(
       G.characters.filter((c) => botSeesChar(theInputAComputerRealmPlansFrom(G, 0), 0, c)).map((c) => c.id),
       "the heroes the bots' copy accounts for",
-    ).toEqual([0, 1, 3, 5, 6]);
+    ).toEqual([0, 1, 3, 4, 5, 6]);
   });
 
   test("the bots' copy gives the sets it gave before, with a third hero of its own", () => {
@@ -283,8 +285,8 @@ describe("the bots' copy of the sight rule", () => {
       "the bots' sets, with a third hero",
     ).toEqual({
       occupied: [7, 12, 8],
-      sight: [2, 7, 12, 8, 21],
-      border: [1, 3, 6, 13, 14, 11, 17, 23, 18, 9, 15, 16, 20, 22],
+      sight: [7, 12, 8, 14],
+      border: [1, 2, 6, 13, 11, 17, 23, 18, 3, 9, 15, 19, 20],
     });
   });
 });

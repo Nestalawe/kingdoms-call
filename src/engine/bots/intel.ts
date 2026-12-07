@@ -39,11 +39,7 @@ import {
 import { alignDistP } from '../rules-on-plain-values/alignments-and-a-wandering-heros-hire-wage.ts';
 import { _ITEM_ALT_BASE } from '../rules-on-plain-values/items-slots-races-and-who-may-use-them.ts';
 import { consecratedIds } from '../world/the-marks-on-a-province-consecrated-ground-terror-and-enslave.ts';
-import {
-  armySizeBand,
-  enemyCharVisibleTo,
-  featDiscovered,
-} from '../sight/heroes-in-sight-features-discovered-and-army-size-bands.ts';
+import { armySizeBand, enemyCharVisibleTo } from '../sight/heroes-in-sight-features-discovered-and-army-size-bands.ts';
 import {
   theProvincesARealmHasVisited,
   theProvincesInSightNow,
@@ -1370,22 +1366,58 @@ export function botTheGuardsTheReportCounts(
 // The features its map shows: an undiscovered lair is not on this realm's map at all.
 // The view's own list (B-17bi, B-17cd): those it discovered, those its exploring revealed and every ritual site on land
 // it holds, as its report lists them. A world no turn kept aside is read as it stands: those it discovered.
-/** The features of province `prov` (named by its id) realm `pi`'s map shows, each with its place among the province's
- *  features. Each feature is the world's record of it, found by the place the view lists: the realm's rumour odds are
- *  kept on it, and the view carries none (B-17ck finds them a home). */
+/** R-043: a feature of a province as the bots know it, from the realm's view (the lair list of its report): its name,
+ *  whether it is cleared or a ritual site, its guardian's power band (null: no guardian), its tier, the odds Hunting
+ *  Rumours last told the realm of a hero of its own against it, and whether the realm has picked its hoard clean. */
+export interface AFeatureAsTheBotsKnowIt {
+  readonly name: string;
+  readonly cleared: boolean;
+  readonly ritualSite: boolean;
+  readonly monster: { readonly power: string } | null;
+  readonly tier: string | null;
+  readonly rumourOdds: {
+    readonly turn: number;
+    readonly charId: number;
+    readonly band: number;
+    readonly rating: number;
+  } | null;
+  readonly pickedClean: boolean;
+}
+/** The features of province `prov` (named by its id) realm `pi`'s map shows, as its view lists them, each with its
+ *  place among the province's features. */
 export function botKnownFeaturesAndTheirPlaces(
   input: TheInputAComputerRealmPlansFrom,
   pi: number,
   prov: AProvinceTheBotsNameByItsId | null | undefined,
-): { readonly f: ProvinceFeature; readonly li: number }[] {
-  const all = asItsGuardReadsIt(prov ? theWorldsProvincesAsTheyStand(input)[prov.id]?.features : undefined) ?? [];
-  const seen = prov ? theProvinceInTheRealmsView(input, pi, prov.id) : undefined;
+): { readonly f: AFeatureAsTheBotsKnowIt; readonly li: number }[] {
+  if (!prov) return [];
+  const seen = theProvinceInTheRealmsView(input, pi, prov.id);
   if (seen)
-    return seen.features.flatMap((k) => {
-      const f = all[k.index];
-      return f ? [{ f, li: k.index }] : [];
-    });
-  return all.flatMap((f, li) => (featDiscovered(f, pi) ? [{ f, li }] : []));
+    return seen.features.map((k) => ({
+      f: {
+        name: k.name ?? '',
+        cleared: !!k.cleared,
+        ritualSite: !!k.ritualSite,
+        monster: k.guarded ? { power: k.monsterPower ?? '' } : null,
+        tier: k.tier ?? null,
+        rumourOdds: k.rumourOddsItWasTold,
+        pickedClean: k.pickedCleanByItsRealm,
+      },
+      li: k.index,
+    }));
+  return [];
+}
+/** A feature as it stands, in the shape the bots know one by (where no turn kept the world). */
+export function aFeatureAsItStands(f: ProvinceFeature, pi: number | null): AFeatureAsTheBotsKnowIt {
+  return {
+    name: f.name,
+    cleared: f.cleared,
+    ritualSite: !!f.ritualSite,
+    monster: f.monster ? { power: f.monster.power } : null,
+    tier: f.tier ?? null,
+    rumourOdds: pi == null ? null : (f._rumourOdds?.[String(pi)] ?? null),
+    pickedClean: pi != null && (asItsGuardReadsIt(f._pickedCleanBy) ?? []).includes(pi),
+  };
 }
 export function botKnownFeatures(
   input: TheInputAComputerRealmPlansFrom,
@@ -2208,24 +2240,23 @@ export function botRelationRaw(
   a: number | null | undefined,
   b: number | null | undefined,
 ) {
-  // the saved game, for the reads still to fix: the relations as they stand (B-17ck)
-  const G = input.theSavedGameForTheReadsStillToFix;
   if (a == null || b == null || a === b) return THE_STATES_TWO_REALMS_STAND_IN.neutral;
-  const now = theStateThePairsEntryHolds(asItsGuardReadsIt(G.relations), a, b);
+  // its own pairs as they stand, its own standings (B-17cg, R-043); asked with its seat second, the same pair; a pair
+  // it isn't in, as a pair with no entry (no card shows another realm's alliances and wars, B-17k2)
+  if (b === input.seat) [a, b] = [b, a];
+  if (a !== input.seat) return theStateThePairsEntryHolds(null, a, b);
+  const now = input.howItStandsWith(b);
   const kept = theRelationsAsTheTurnBegan.get(input.theGamesKeyForTheBotsMemory);
   const keptThisTurn = kept?.turn === input.turn ? kept : null;
   if (keptThisTurn && itsOwnWarOfTheTurnIsInForce(keptThisTurn, a, b)) return now;
-  const view = a === input.seat ? input.view() : theViewAComputerRealmPlansFrom(G, a);
+  const view = input.view();
   // one it never met, before the turn's relations are kept too: its report shows no card for it, so the pair reads as a
   // card leaves it, neutral (B-17bv, R-043)
-  if (view && !view.me._encountered.includes(b)) return THE_STATES_TWO_REALMS_STAND_IN.neutral;
+  if (!view.me._encountered.includes(b)) return THE_STATES_TWO_REALMS_STAND_IN.neutral;
   if (!keptThisTurn) return now;
-  // a realm it has met: as its Diplomacy card shows the pair, in its view where the turn kept the world (B-17bk)
-  if (view) {
-    const relation = view.realms[b]?.relation;
-    return typeof relation === 'string' && relation ? relation : THE_STATES_TWO_REALMS_STAND_IN.neutral;
-  }
-  return theStateThePairsEntryHolds(keptThisTurn.relations, a, b);
+  // a realm it has met: as its Diplomacy card shows the pair, in its view (B-17bk)
+  const relation = view.realms[b]?.relation;
+  return typeof relation === 'string' && relation ? relation : THE_STATES_TWO_REALMS_STAND_IN.neutral;
 }
 // ── ALIGNMENT DIPLOMACY ────
 // ALIGNMENTS_P is the moral spectrum (Divine 0 … Neutral 3 … Undead 6) and it now decides, on its
@@ -2250,11 +2281,10 @@ export function botAlignFriendly(input: TheInputAComputerRealmPlansFrom, b: numb
   return alignDistP(botAlignOf(input, a), theirs) <= BOT_ALLY_ALIGN_DIST();
 }
 /** B-17ca (R-043): whether realm `b`'s creed sits within the steps realm `a` courts, as `a`'s Diplomacy card shows it:
- *  null for a realm it never met, whose creed no card shows. Where no turn kept the world, as botAlignFriendly. */
+ *  null for a realm it never met, whose creed no card shows. */
 export function botAlignFriendlyAsItsCardShows(input: TheInputAComputerRealmPlansFrom, b: number): boolean | null {
   const a = input.seat;
-  const view = theViewOfARealmForTheInput(input, a);
-  if (!view) return botAlignFriendly(input, b);
+  const view = input.view();
   const creed = view.realms[b]?.alignment;
   if (creed == null) return null;
   return alignDistP(botAlignOf(input, a), theAlignmentARealmReadsAs(creed)) <= BOT_ALLY_ALIGN_DIST();
@@ -2277,11 +2307,8 @@ export function theMapsColumnsAndRows(
 ): Pick<GameState['world'], 'cols' | 'rows'> {
   return input.theMapsSize();
 }
-/** The view realm `pi` plans from: the input's own where `pi` is its seat; else that realm's, read through the saved
- *  game (a viewer an estimate is asked to weigh for, other than the realm planning). */
+/** The view realm `pi` plans from: the input's own where `pi` is its seat; none for another realm, whose view the
+ *  computer realm can't see (no plan asks for one). */
 export function theViewOfARealmForTheInput(input: TheInputAComputerRealmPlansFrom, pi: number) {
-  if (pi === input.seat) return input.view();
-  // the saved game, for the reads still to fix: its own (B-17cg)
-  const G = input.theSavedGameForTheReadsStillToFix;
-  return theViewAComputerRealmPlansFrom(G, pi);
+  return pi === input.seat ? input.view() : null;
 }

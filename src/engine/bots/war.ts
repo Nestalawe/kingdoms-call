@@ -362,13 +362,7 @@ export function botWarAssess(
   // the realms as its Diplomacy cards list them (B-17cg)
   for (const k of view.realms.keys()) {
     // and its fall as its card shows it (R-043): a realm beaten this turn falls on its card once the turn ends
-    if (
-      k === pi ||
-      k === j ||
-      view.realms[k]?.conceded ||
-      view.realms[k]?.eliminated
-    )
-      continue;
+    if (k === pi || k === j || view.realms[k]?.conceded || view.realms[k]?.eliminated) continue;
     // R-043 (B-17k2): only the bot's own relations count; the rival's alliances and wars with other realms are not
     // on its realm's Diplomacy card, so the rival is weighed by his own strength
     const rpk = botRelationRaw(input, pi, k);
@@ -614,7 +608,11 @@ export function botIsLoadedFleet(armies: TheUnitsAsTheNavalChecksReadThem) {
 }
 // seek out a beatable, uncleared lair in our OWN adjacent land (safe to enter) so heroes actively
 // go clear hoards rather than only searching lairs they happen to stand on.
-export function botLairDir(input: TheInputAComputerRealmPlansFrom, P: AProvinceTheBotsNameByItsIdAndPlace, c: Character) {
+export function botLairDir(
+  input: TheInputAComputerRealmPlansFrom,
+  P: AProvinceTheBotsNameByItsIdAndPlace,
+  c: Character,
+) {
   const pi = input.seat;
   // botKnownFeatures — an UNDISCOVERED lair is not on this realm's map. A player must Explore or
   // Search to find one; bots were reading every hoard in their territory the moment the world was

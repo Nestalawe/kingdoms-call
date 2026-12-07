@@ -71,14 +71,18 @@ import {
   aPaddingOrder,
 } from './the-bots-record-of-their-choices-per-realm-per-turn-kept-outside-the-save.ts';
 import {
+  aFeatureAsItStands,
   botTheNameOfAProvinceAsItsViewGivesIt,
   botTheNeighbourOnTheMap,
   botTheProvinceOnTheMap,
   botTheProvincesOnTheMap,
   theProvinceAsTheRealmSeesItNow,
-  theViewOfARealmForTheInput,
 } from './intel.ts';
-import type { AProvinceTheBotsNameByItsId, AProvinceTheBotsNameByItsIdAndPlace } from './intel.ts';
+import type {
+  AFeatureAsTheBotsKnowIt,
+  AProvinceTheBotsNameByItsId,
+  AProvinceTheBotsNameByItsIdAndPlace,
+} from './intel.ts';
 /** The world's provinces as they stand, where the code reads the list unguarded. */
 function theWorldsProvincesAsTheyStand(input: TheInputAComputerRealmPlansFrom) {
   // the saved game, for the reads still to fix: its own (B-17ci)
@@ -1021,10 +1025,10 @@ export function botTitleFocusSkill(c: Character, titles: readonly string[] | nul
 // botBeatableLair returns the richest beatable, uncleared, non-ritual lair standing in the hero's own province.
 export function botCanBeatGuardian(
   c: Character,
-  m: ProvinceFeature['monster'] | undefined,
+  m: AFeatureAsTheBotsKnowIt['monster'] | undefined,
   input: TheInputAComputerRealmPlansFrom,
   pi: number | null | undefined,
-  f: ProvinceFeature,
+  f: AFeatureAsTheBotsKnowIt,
 ) {
   if (!m) return true; // no guardian: trivially clearable
   // Sept 2026 (Toby): a lair is entered on a bought rumour rating the hero in a high enough band (a weight), never on
@@ -1033,31 +1037,39 @@ export function botCanBeatGuardian(
   return Number(r?.band) >= theGuardians.theRumourBandFromWhichAHeroIsTakenToBeatAGuardianOnARumour;
 }
 export function botBeatableLair(input: TheInputAComputerRealmPlansFrom, c: Character) {
-  return botBeatableLairIn(input, c, theWorldsProvincesAsTheyStand(input)[c.location]);
+  return botBeatableLairIn(input, c, input.view().provinces[c.location]); // where he stands, as its view lists it
 }
 // only lairs on this realm's map are candidates (those it discovered and those its exploring revealed, as its view
 // lists them: B-17cd; where no turn kept the world, those it discovered), and they are ranked by the guardian's danger
 // rather than by the hoard inside — the size of a hoard is not something a player knows before
 // opening the chest, and bots were sorting the world's treasure by value. The index returned is
 // still the index into prov.features, which is what the Search order expects.
+/** A province's features as they stand, where the code tests the list for a gap. */
+function theFeaturesWithGapsAsTheyStand(
+  input: TheInputAComputerRealmPlansFrom,
+  provId: number,
+): readonly (ProvinceFeature | null | undefined)[] {
+  return asItsGuardReadsIt(theWorldsProvincesAsTheyStand(input)[provId]?.features) ?? [];
+}
 export function botBeatableLairIn(
   input: TheInputAComputerRealmPlansFrom,
   c: Character,
   prov: AProvinceTheBotsNameByItsId | null | undefined,
 ) {
-  // the world's record of each feature, by the place the view lists (botKnownFeaturesAndTheirPlaces): the realm's
-  // rumour odds are kept on it
-  const features: readonly (ProvinceFeature | null | undefined)[] | null | undefined = asItsGuardReadsIt(
-    prov ? theWorldsProvincesAsTheyStand(input)[prov.id]?.features : undefined,
-  );
-  if (!prov || !features) return -1;
+  if (!prov) return -1;
   const pi = asItsGuardReadsIt(c)?.player ?? null;
-  const onItsMap = pi != null ? new Set(botKnownFeaturesAndTheirPlaces(input, pi, prov).map((k) => k.li)) : null;
+  // the features on this realm's map, as its view lists them (botKnownFeaturesAndTheirPlaces); a hero of no realm (no
+  // bots' hero) every feature as it stands
+  const features =
+    pi != null
+      ? botKnownFeaturesAndTheirPlaces(input, pi, prov)
+      : theFeaturesWithGapsAsTheyStand(input, prov.id).flatMap((f, li) =>
+          f ? [{ f: aFeatureAsItStands(f, null), li }] : [],
+        );
   let bestIdx = -1,
     bestRating = -1;
-  features.forEach((f, idx) => {
-    if (!f || f.cleared || f.ritualSite) return;
-    if (onItsMap && !onItsMap.has(idx)) return; // not on this realm's map
+  features.forEach(({ f, li: idx }) => {
+    if (f.cleared || f.ritualSite) return;
     if (!botCanBeatGuardian(c, f.monster, input, pi, f)) return; // no rumour yet in the band the weight asks
     const POWER_RANK: Readonly<Partial<Record<string, number>>> = { ...GUARDIAN_POWER_RANK };
     const rating = POWER_RANK[f.monster?.power ?? ''] ?? 0; // the guardian's power band IS public once discovered
@@ -1112,9 +1124,8 @@ export function runBotActions(theInputs: TheInputsOfTheComputerRealmsBySeat) {
   };
   eachComputerRealmPlansFromItsInputInItsSeat(theInputs, (input, pi) => {
     if (whetherTheRealmHasConceded(input.realm())) return; // a conceded realm only ever Defends
-    // the ground under its heroes as its view shows it where the turn kept the world aside (B-17bm); the heroes
-    // themselves as they stand, their orders written this turn
-    const view = theViewOfARealmForTheInput(input, pi);
+    // the ground under its heroes as its view shows it (B-17bm); the heroes themselves as they stand, their orders
+    // written this turn
     input
       .heroes()
       .filter((c): c is Character => c.alive && c.player === pi && !c._isHeir && isFillable(input, c))
@@ -1171,19 +1182,17 @@ export function runBotActions(theInputs: TheInputsOfTheComputerRealmsBySeat) {
         };
         // 2026-09-26 (Toby item 1): unmapped ground under a character who is standing still is explored before any
         // practice — Practice is the last resort, not the default (a host's commander still drills it).
-        const _here = theWorldsProvincesAsTheyStand(input)[c.location];
-        const _hereAsSeen = view?.provinces[c.location];
+        // the ground as its view shows it (R-043): its land, its holder and how far the realm has explored it
+        const _here = input.view().provinces[c.location];
         const _exploreHere =
           _landUnits < thePractice.theLandUnitsFromWhichACommanderDrillsTactical &&
           !botRoleTrainSkill(c) &&
           _here &&
           _here.terrain !== 'sea' &&
           // a province where a hero of its own stands is always seen, so a missing holder there means nobody's
-          (view
-            ? view.sight.owned.has(_here.id) || _hereAsSeen?.owner == null
-            : _here.owner === pi || _here.owner == null) &&
-          (Number(view ? _hereAsSeen?.explored : _here.exploredBy?.[pi]) || 0) < 100
-            ? { action: 'explore', target: '', extra: '', desc: 'Explore ' + _here.name }
+          (input.view().sight.owned.has(_here.id) || _here.owner == null) &&
+          (Number(_here.explored) || 0) < 100
+            ? { action: 'explore', target: '', extra: '', desc: 'Explore ' + (_here.name ?? '') }
             : null;
         const practiceTail = () => {
           if (_exploreHere) return { ..._exploreHere };
@@ -1267,8 +1276,9 @@ export function runBotActions(theInputs: TheInputsOfTheComputerRealmsBySeat) {
           fill(input, c.id, botSageOrResearch(skill));
           return;
         }
-        const prov = theWorldsProvincesAsTheyStand(input)[c.location];
-        const mapped = prov?.exploredBy ? Number(prov.exploredBy[pi]) || 0 : 0;
+        // how far the realm has explored the ground, as its view shows its own record (R-043)
+        const prov = input.view().provinces[c.location];
+        const mapped = Number(prov?.explored) || 0;
         if (prov && mapped < 100) {
           fill(input, c.id, { action: 'explore', target: '', extra: '', desc: 'Explore' });
           return;
@@ -1372,15 +1382,16 @@ export function botPracticeFallback(
   // 2026-09-26 (Toby item 1): Practice is the LAST resort, not the default. Ground under the character's
   // feet that the realm has not fully mapped is explored first (lairs, features and wanderers come of it).
   // Only for a character standing still this turn — an Explore after a march would land on other ground.
-  const P = theWorldsProvincesAsTheyStand(input)[c.location];
+  // the ground as its view shows it (R-043): its land, its holder and how far the realm has explored it
+  const P = input.view().provinces[c.location];
   if (
     !opts?.moving &&
     P &&
     P.terrain !== 'sea' &&
     (P.owner === pi || P.owner == null) &&
-    (Number(P.exploredBy?.[pi]) || 0) < 100
+    (Number(P.explored) || 0) < 100
   )
-    return { action: 'explore', target: '', extra: '', desc: 'Explore ' + P.name };
+    return { action: 'explore', target: '', extra: '', desc: 'Explore ' + (P.name ?? '') };
   const sk =
     (botCrossTrainSkill(input, c) ?? '') ||
     (botTitleFocusSkill(c, botTargetTitles(input)) ?? '') ||

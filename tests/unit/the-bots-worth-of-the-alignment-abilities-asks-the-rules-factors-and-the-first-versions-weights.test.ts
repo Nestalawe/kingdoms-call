@@ -145,11 +145,11 @@ describe("Righteous Defence in the bots' estimates: as both battles count it, on
 describe("Righteous Defence in the bots' Spring pass: a Good bot's garrison on its own province counts it when its hero weighs falling back", () => {
   /** Realm 0, Human and of the alignment given, holds the middle province (tax 1, not its home), its home farther out
    *  and a province beside it to fall back to; its hero stands in the middle province with one company of Men-at-Arms
-   *  beside a garrison of six. Realm 1's host of twelve companies (at war) stands next door, in a province of realm 0's
-   *  that its spies saw last turn (so in its sight, his companies shown: on its own land alone it would count them as
-   *  companies it can't make out, B-17bu). Weighed without Righteous
-   *  Defence, the hero and the garrison stand at 0.48 of the host, below the 0.5 at which a host no flood pins flees;
-   *  with it, at 0.52. Returns the hero's first order after the Spring pass (runBotPhaseOne, muster). */
+   *  beside a garrison of four. Realm 1's host of twenty-six companies (at war) stands next door, in a province of realm
+   *  0's that its spies saw last turn (so in its sight, his companies shown by kind and quality, as its report shows
+   *  them: on its own land alone it would count them as companies it can't make out, B-17bu). Weighed without Righteous
+   *  Defence, the hero and the garrison stand at 0.49 of the host, below the 0.5 at which a host no flood pins flees;
+   *  with it, at about 0.53. Returns the hero's first order after the Spring pass (runBotPhaseOne, muster). */
   const theHerosFirstOrder = (alignment: string) => {
     const b = aBotBoard(SEED);
     b.G.turn = 10;
@@ -163,7 +163,7 @@ describe("Righteous Defence in the bots' Spring pass: a Good bot's garrison on i
     b.own(b.X, 0);
     b.own(refuge, 0);
     b.X.tax = 1;
-    b.X.garrisonArmies = Array.from({ length: 6 }, (_, k) => ({
+    b.X.garrisonArmies = Array.from({ length: 4 }, (_, k) => ({
       type: 'Men-at-Arms',
       quality: 'Regular',
       race: 'Human',
@@ -172,8 +172,10 @@ describe("Righteous Defence in the bots' Spring pass: a Good bot's garrison on i
     const hero = b.hero({ player: 0, at: b.X, troops: 1 });
     const next = b.must(b.ring1[0], 'neighbour');
     b.own(next, 0);
-    b.hero({ player: 1, at: next, troops: 12 });
+    b.hero({ player: 1, at: next, troops: 26 });
     me['_spiedProvincesLastTurn'] = [next.id];
+    // and as the world the last turn ended with holds it, which its view (made on the spot here, F-5) reads
+    me['_spiedProvincesThisTurn'] = [next.id];
     b.G.turnOrders[String(hero.id)] = [null, null, null, null, null];
     runBotPhaseOne(theInputsOfTheComputerRealms(b.state(), new Set([0])), 'muster');
     const first: unknown = (b.G.turnOrders[String(hero.id)] ?? [])[0];

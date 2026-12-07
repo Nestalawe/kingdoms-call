@@ -171,7 +171,7 @@ describe("botRecruitableTypes: a recruit's province of no race reads as content'
     };
     // `as`: a world made of the few fields the muster reads, as it reads them
     return botRecruitableTypes(
-      recruits as unknown as GameState['world']['provinces'][number],
+      recruits,
       theInputAComputerRealmPlansFrom(G as unknown as GameState, 0),
       commander as unknown as GameState['characters'][number],
     );
@@ -216,7 +216,7 @@ describe("botSignaturePre: no Call to Arms in a province of the wild's race", ()
       const order = botSignaturePre(
         theInputAComputerRealmPlansFrom(G as unknown as GameState, 0),
         king as unknown as GameState['characters'][number],
-        G.world.provinces[0] as unknown as GameState['world']['provinces'][number],
+        G.world.provinces[0],
         { budget: 50, upkeep: 0, upkeepCap: 40, income: 0, warFooting: false, recruitedByProv: {} },
       );
       return `${race} ${order?.action ?? 'none'}`;

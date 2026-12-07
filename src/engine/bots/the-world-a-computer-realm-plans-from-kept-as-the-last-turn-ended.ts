@@ -56,58 +56,67 @@ export function keepTheWorldTheComputerRealmsPlanFrom(
   });
 }
 
-/** A copy of `theWorld` as the computer realms plan from it: on the copy only, an Invisibility cast in the turn just
- *  played is carried into this turn, as the report step carries it on the world its reports read. */
-function theCopyOfAWorldTheComputerRealmsPlanFrom(theWorld: GameState): GameState {
+/** A copy of `theWorld` as the computer realms plan from it. On the copy only, an Invisibility cast in the turn just
+ *  played is carried into this turn, as the report step carries it on the world its reports read; and a list a saved
+ *  game always holds and a world a test stages may leave out is filled as a save holds it: the map's provinces, the
+ *  realms and the heroes as none; a realm's land as the provinces it owns (a save keeps the two in step); the realms it
+ *  has met as those it stands with in a pair not Neutral (a realm declares a Treat or war only on a realm it has met,
+ *  realmHasMet); a gap in a list of heroes, companies, items or graves as no entry, in a province's features (whose places
+ *  the lairs are named by) as a feature of nothing, undiscovered, and in the map as a province of nothing; and a seat the planning realm
+ *  (`theSeatThatPlans`), a hero or a province names, where no realm stands in it, as a realm with no record but those
+ *  lists. A saved game holds every one of them, with no gap, so its copy is filled with nothing. */
+function theCopyOfAWorldTheComputerRealmsPlanFrom(theWorld: GameState, theSeatThatPlans?: number): GameState {
   const world = aCopyMadeThroughJson(theWorld);
-  world.characters.forEach((c) => {
-    if (c.alive) anInvisibilityCastInTheTurnJustPlayedCarriedIntoTheReportsTurn(c, world.turn);
-  });
-  return world;
-}
-
-/** A realm's record as the view of a staged world reads it: any object (a realm of nothing, which the view reads only
- *  for its lists, filled here). */
-function aRealmsRecordForTheViewOfAStagedWorld(record: unknown): record is GameState['players'][number] {
-  return typeof record === 'object' && record !== null;
-}
-
-/** Realm `pi`'s view of `G` made on the spot, for a world no turn kept (a test that stages one): worked out with
- *  playerView (`theViewOfARealm`) from a copy of `G` as it stands now, as the turn works one out from the copy it
- *  keeps (a maintainer's answer of 7 December). A list a saved game always holds and a staged world leaves out is
- *  filled on the copy as a save holds it: the map's provinces, the realms and the heroes as none; a realm's land as
- *  the provinces it owns (a save keeps the two in step); the realms it has met as those it stands with in a pair not
- *  Neutral (a realm declares a Treat or war only on a realm it has met, realmHasMet); the realm itself, where none
- *  stands in its seat, as a realm of nothing. */
-export function theViewOfAWorldNoTurnKeptMadeOnTheSpot(
-  G: GameState,
-  pi: number,
-  theViewOfARealm: (world: GameState, realm: number) => PlayerView,
-): PlayerView {
-  const staged = aCopyMadeThroughJson(G);
-  const theMap = asItsGuardReadsIt(staged.world);
-  staged.world = {
+  const theMap = asItsGuardReadsIt(world.world);
+  world.world = {
     ...theMap,
     cols: theMap?.cols ?? 0,
     rows: theMap?.rows ?? 0,
     seaPct: theMap?.seaPct ?? 0,
     provinces: asItsGuardReadsIt(theMap?.provinces) ?? [],
   };
-  staged.characters = (asItsGuardReadsIt(staged.characters) ?? []).filter((c) => asItsGuardReadsIt(c));
-  const theRealms = [...(asItsGuardReadsIt(staged.players) ?? [])];
-  // the realm itself, where the staged world lists none in its seat: a realm of nothing, every list empty
-  const aRealmOfNothing: unknown = { provinces: [], _encountered: [] };
-  if (!theRealms[pi] && aRealmsRecordForTheViewOfAStagedWorld(aRealmOfNothing)) theRealms[pi] = aRealmOfNothing;
-  const itsLand = (seat: number) => staged.world.provinces.filter((q) => q.owner === seat).map((q) => q.id);
+  // a gap in a list (a hero, a hero's company or item, a province's feature) as no entry, as a save holds none
+  world.characters = (asItsGuardReadsIt(world.characters) ?? []).flatMap((c) =>
+    asItsGuardReadsIt(c)
+      ? [
+          {
+            ...c,
+            ...(asItsGuardReadsIt(c.armies) ? { armies: c.armies.filter((a) => asItsGuardReadsIt(a)) } : {}),
+            ...(asItsGuardReadsIt(c.items) ? { items: c.items.filter((x) => asItsGuardReadsIt(x)) } : {}),
+          },
+        ]
+      : [],
+  );
+  // a gap in the graveyard as no grave, as a save holds none
+  world.heroGraveyard = (asItsGuardReadsIt(world.heroGraveyard) ?? []).filter((g) => asItsGuardReadsIt(g));
+  world.world.provinces = world.world.provinces.map((q, id) =>
+    !asItsGuardReadsIt(q)
+      ? aProvinceOfNothingInAGap(id, world.world.cols)
+      : asItsGuardReadsIt(q.features)
+        ? { ...q, features: q.features.map((f) => asItsGuardReadsIt(f) ?? aFeatureOfNothingInAGap()) }
+        : q,
+  );
+  // every seat the planning realm, a hero or a province names holds a realm, as in a save
+  const theRealms = [...(asItsGuardReadsIt(world.players) ?? [])];
+  const theSeatsNamed = [
+    theSeatThatPlans ?? -1,
+    ...world.characters.map((c) => c.player ?? -1),
+    ...world.world.provinces.map((q) => asItsGuardReadsIt(q)?.owner ?? -1),
+  ];
+  for (let seat = 0; seat <= Math.max(-1, ...theSeatsNamed); seat++) {
+    const aRealmOfNothing: unknown = {};
+    if (!theRealms[seat] && aRealmsRecordForTheViewOfAStagedWorld(aRealmOfNothing)) theRealms[seat] = aRealmOfNothing;
+  }
+  const itsLand = (seat: number) =>
+    world.world.provinces.flatMap((q) => (asItsGuardReadsIt(q)?.owner === seat ? [q.id] : []));
   const theRealmsItHasMet = (seat: number) =>
     theRealms.flatMap((_, j) =>
       j !== seat &&
-      theStateThePairsEntryHolds(asItsGuardReadsIt(staged.relations), seat, j) !==
-        THE_STATES_TWO_REALMS_STAND_IN.neutral
+      theStateThePairsEntryHolds(asItsGuardReadsIt(world.relations), seat, j) !== THE_STATES_TWO_REALMS_STAND_IN.neutral
         ? [j]
         : [],
     );
-  staged.players = theRealms.map((p, seat) =>
+  world.players = theRealms.map((p, seat) =>
     asItsGuardReadsIt(p)
       ? {
           ...p,
@@ -116,7 +125,58 @@ export function theViewOfAWorldNoTurnKeptMadeOnTheSpot(
         }
       : p,
   );
-  return theViewOfARealm(theCopyOfAWorldTheComputerRealmsPlanFrom(staged), pi);
+  world.characters.forEach((c) => {
+    if (c.alive) anInvisibilityCastInTheTurnJustPlayedCarriedIntoTheReportsTurn(c, world.turn);
+  });
+  return world;
+}
+
+/** A realm's record as the view of a staged world reads it: any object (a realm of nothing, which the view reads only
+ *  for its lists, filled on the copy). */
+function aRealmsRecordForTheViewOfAStagedWorld(record: unknown): record is GameState['players'][number] {
+  return typeof record === 'object' && record !== null;
+}
+
+/** A province as the view of a staged world reads one: any object. */
+function aProvinceForTheViewOfAStagedWorld(province: unknown): province is GameState['world']['provinces'][number] {
+  return typeof province === 'object' && province !== null;
+}
+/** A province of nothing in a gap of a staged map, in the gap's place: no land, holder or wealth, which no realm sees;
+ *  its id no province's (below 0), so nothing that names a province by its id names it. */
+function aProvinceOfNothingInAGap(place: number, cols: number) {
+  const aProvince: unknown = {
+    id: -1 - place,
+    row: cols > 0 ? Math.floor(place / cols) : 0,
+    col: cols > 0 ? place % cols : place,
+    owner: null,
+    features: [],
+    characters: [],
+  };
+  if (!aProvinceForTheViewOfAStagedWorld(aProvince)) throw new Error('a province of nothing is an object');
+  return aProvince;
+}
+/** A feature as the view of a staged world reads one: any object. */
+function aFeatureForTheViewOfAStagedWorld(
+  feature: unknown,
+): feature is GameState['world']['provinces'][number]['features'][number] {
+  return typeof feature === 'object' && feature !== null;
+}
+/** A feature of nothing, undiscovered, in a gap of a staged province's features: the view shows nothing of it. */
+function aFeatureOfNothingInAGap() {
+  const aFeature: unknown = { discovered: false };
+  if (!aFeatureForTheViewOfAStagedWorld(aFeature)) throw new Error('a feature of nothing is an object');
+  return aFeature;
+}
+
+/** Realm `pi`'s view of `G` made on the spot, for a world no turn kept (a test that stages one): worked out with
+ *  playerView (`theViewOfARealm`) from a copy of `G` as it stands now (theCopyOfAWorldTheComputerRealmsPlanFrom), as
+ *  the turn works one out from the copy it keeps (a maintainer's answer of 7 December). */
+export function theViewOfAWorldNoTurnKeptMadeOnTheSpot(
+  G: GameState,
+  pi: number,
+  theViewOfARealm: (world: GameState, realm: number) => PlayerView,
+): PlayerView {
+  return theViewOfARealm(theCopyOfAWorldTheComputerRealmsPlanFrom(G, pi), pi);
 }
 
 /** Lays each realm's own wars of this turn over the relations of the world its view is worked out from (B-17cd, a
