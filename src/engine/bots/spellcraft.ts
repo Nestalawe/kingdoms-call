@@ -14,7 +14,6 @@ import {
   botKnows,
   botKnownFeaturesAndTheirPlaces,
   botKnowsOfGravesHere,
-  botNeighbourProv,
   botScouted,
   botTheHeroesItSeesAsItsViewShowsThem,
   theRealmHasWordThatTheHeroFell,
@@ -550,7 +549,7 @@ export function botPathAny(
     let found = false;
     for (const cur of q) {
       for (let i = 0; i < 6; i++) {
-        const N = botNeighbourProv(input, cur, i);
+        const N = botTheNeighbourOnTheMap(input, cur, i);
         if (!N || prev[N.id] !== undefined) continue;
         const land = theMap[N.id]?.terrain;
         if (land === 'sea' || (N.id !== toId && land == null)) continue;
