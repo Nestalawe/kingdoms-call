@@ -5,7 +5,9 @@
 // for the reads still to fix. The inputs the plan hands its passes (B-17cg): one for each computer realm, by seat, in
 // the order of the seats it is given; and a pass's loop over them
 // hands each realm its own input, in that order. A view asked through the input (intel.ts's adapter): its own realm's
-// for its seat, another realm's for a viewer an estimate names.
+// for its seat, another realm's for a viewer an estimate names. The key the bots keep their memory of the turn by: one
+// for every realm's input of a game, another for another game's state, with nothing in it to read; the turn's cache
+// written through one realm's input is read through another's.
 // One staged world, two realms, every input written here; the view stood in by a function that names its realm.
 //
 // Level 1 (unit): theInputAComputerRealmPlansFrom and theInputsOfTheComputerRealms called directly; no turn runs and no die is cast. Not lower: the
@@ -16,7 +18,7 @@ import {
   theInputsOfTheComputerRealms,
 } from '../../src/engine/bots/the-input-a-computer-realm-plans-from-its-view-its-realm-its-heroes-and-its-door.ts';
 import { eachComputerRealmPlansFromItsInputInItsSeat } from '../../src/engine/bots/the-weights-each-bot-realms-seat-plays-read-live-the-newest-when-no-seat-is-set.ts';
-import { theViewOfARealmForTheInput } from '../../src/engine/bots/intel.ts';
+import { botTurnCache, theViewOfARealmForTheInput } from '../../src/engine/bots/intel.ts';
 import { keepTheWorldTheComputerRealmsPlanFrom } from '../../src/engine/bots/the-world-a-computer-realm-plans-from-kept-as-the-last-turn-ended.ts';
 import type { PlayerView } from '../../src/engine/sight/what-each-realm-may-see-of-the-world.ts';
 import type { GameState } from '../../src/schemas/saved-game-state.ts';
@@ -135,5 +137,18 @@ describe("a computer realm's input", () => {
       [1, 1],
       [0, 0],
     ]);
+  });
+  test("carries the key the bots keep their memory of the turn by: one for a game's inputs, another for another game", () => {
+    const G = aStagedWorld();
+    const realm0 = theInputAComputerRealmPlansFrom(G, 0);
+    const realm1 = theInputAComputerRealmPlansFrom(G, 1);
+    expect(realm1.theGamesKeyForTheBotsMemory, 'one game: one key').toBe(realm0.theGamesKeyForTheBotsMemory);
+    expect(
+      theInputAComputerRealmPlansFrom(aStagedWorld(), 0).theGamesKeyForTheBotsMemory,
+      "another game's state: another key",
+    ).not.toBe(realm0.theGamesKeyForTheBotsMemory);
+    expect(Object.keys(realm0.theGamesKeyForTheBotsMemory), 'nothing in it to read').toEqual([]);
+    botTurnCache(realm0).met = { 1: true };
+    expect(botTurnCache(realm1).met, "the turn's cache, written through one realm's input").toEqual({ 1: true });
   });
 });

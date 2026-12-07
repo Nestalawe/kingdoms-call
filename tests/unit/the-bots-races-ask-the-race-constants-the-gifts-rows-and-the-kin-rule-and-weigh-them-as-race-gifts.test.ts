@@ -70,7 +70,8 @@ describe("a company's strength after its kin, the ground and its race gifts, as 
     };
     // `as`: the bots' world made of the few fields the estimate reads, as it reads them
     const W = G as unknown as GameState;
-    botTurnCache(W).terrainMult = (t: string, tr: string) => terrainMod(t, tr) * seaPenalty(t, tr);
+    botTurnCache(theInputAComputerRealmPlansFrom(W, 0)).terrainMult = (t: string, tr: string) =>
+      terrainMod(t, tr) * seaPenalty(t, tr);
     return W;
   };
   const TERRAINS = [null, 'forest', 'jungle', 'plain', 'desert', 'mountain', 'sea'];

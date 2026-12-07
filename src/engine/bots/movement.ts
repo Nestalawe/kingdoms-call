@@ -34,8 +34,8 @@ import {
   BOT_FLYING_TYPES,
   BOT_NAVAL_TYPES,
   botAssumedChar,
-  botCoastalFleetType,
   botCoastalPorts,
+  botTheFleetAProvinceRaisesAsItsViewShows,
   botEnemyDefence,
   botFieldRecruitTokens,
   botFlyerPorts,
@@ -122,10 +122,9 @@ import {
   THE_WEIGHTS_OF_THE_SEAT_IN_PLAY,
   eachComputerRealmPlansFromItsInputInItsSeat,
 } from './the-weights-each-bot-realms-seat-plays-read-live-the-newest-when-no-seat-is-set.ts';
-import { botTurnCacheForTheInput } from './intel.ts';
 import {
-  aCopyOfAnOrderKeepingItsPaddingKindForTheInput,
-  aPaddingOrderForTheInput,
+  aCopyOfAnOrderKeepingItsPaddingKind,
+  aPaddingOrder,
 } from './the-bots-record-of-their-choices-per-realm-per-turn-kept-outside-the-save.ts';
 import { botRelationRaw, botTheNeighbourOnTheMap, whetherTheProvinceIsItsOwnAsItsViewShows } from './intel.ts';
 import type { AProvinceTheBotsNameByItsIdAndPlace } from './intel.ts';
@@ -257,7 +256,7 @@ export function botResurrectErrands(
   const pi = input.seat;
   const targets = botRaiseTargets(input);
   if (!targets.length) return;
-  const cache = botTurnCacheForTheInput(input);
+  const cache = botTurnCache(input);
   const D = (cache.raiseDiag = cache.raiseDiag ?? []);
   targets.forEach(({ g, loc }) => {
     const X = theProvincesItsViewLists(input)[loc];
@@ -303,13 +302,15 @@ export function runBotMovement(
   theInputs: TheInputsOfTheComputerRealmsBySeat,
   hooksHanded: TheMarchsHooks | null | undefined,
 ) {
-  // the saved game, for the reads still to fix: this pass's own and the concession rule's (B-17ch), the turn's cache's
-  // and a rival's discoveries' in intel (B-17cg)
-  const G = theInputs.values().next().value?.theSavedGameForTheReadsStillToFix;
+  // the saved game, for the reads still to fix: this pass's own and the concession rule's (B-17ch), and a rival's
+  // discoveries' in intel (B-17cg)
+  const theFirstInput = theInputs.values().next().value;
+  const G = theFirstInput?.theSavedGameForTheReadsStillToFix;
   const hooks = hooksHanded ?? {};
-  if (!G || !theInputs.size || !asItsGuardReadsIt(G.world)) return;
+  if (!theFirstInput || !G || !theInputs.size || !asItsGuardReadsIt(G.world)) return;
   G.turnOrders = asItsGuardReadsIt(G.turnOrders) ?? {};
-  if (typeof hooks.terrainMult === 'function') botTurnCache(G).terrainMult = hooks.terrainMult; // the engine's unit×terrain figure, for botBattleForce
+  // every realm's input keeps the turn's cache by the one game's key: the first's serves them all
+  if (typeof hooks.terrainMult === 'function') botTurnCache(theFirstInput).terrainMult = hooks.terrainMult; // the engine's unit×terrain figure, for botBattleForce
   eachComputerRealmPlansFromItsInputInItsSeat(theInputs, (input, pi) => {
     if (whetherTheRealmHasConceded(input.realm())) return; // a conceded realm only ever Defends
     const T = botTuning(input, pi); // per-realm overlays (alignment / race)
@@ -533,7 +534,7 @@ export function runBotMovement(
               botFillOrders(
                 input,
                 proxy,
-                [aPaddingOrderForTheInput(input, 'hold', { action: 'defend', target: '', extra: '', desc: 'Hold' })],
+                [aPaddingOrder(input, 'hold', { action: 'defend', target: '', extra: '', desc: 'Hold' })],
                 [],
               ),
             );
@@ -746,14 +747,14 @@ export function runBotMovement(
             const lead = [...pre, ...casts];
             const lag =
               botPracticeFallback(input, c, { moving: follow.length > 0 }) ??
-              aPaddingOrderForTheInput(input, 'hold', {
+              aPaddingOrder(input, 'hold', {
                 action: 'defend',
                 target: '',
                 extra: '',
                 desc: 'Hold',
               });
             while (follow.length && lead.length < firstMovePh + 1 && lead.length < THE_ORDERS_A_HERO_GIVES_IN_A_SEASON)
-              lead.push(aCopyOfAnOrderKeepingItsPaddingKindForTheInput(input, lag));
+              lead.push(aCopyOfAnOrderKeepingItsPaddingKind(input, lag));
             input.door.writeTheOrdersOf(c.id, botFillOrders(input, c, lead, follow));
             assigned.add(c.id);
             return;
@@ -794,7 +795,7 @@ export function runBotMovement(
                 const o = [...pre, ...path.map((d) => aMoveOrderOnThePath(d, 'Stalk ' + hunt.e.name))];
                 while (o.length < THE_ORDERS_A_HERO_GIVES_IN_A_SEASON)
                   o.push(
-                    aPaddingOrderForTheInput(input, 'lie-in-wait-for-a-quarry', {
+                    aPaddingOrder(input, 'lie-in-wait-for-a-quarry', {
                       action: 'defend',
                       target: '',
                       extra: '',
@@ -1569,7 +1570,7 @@ export function runBotMovement(
           const sc =
             (x.tax || 0) -
             d * theSplits.theWorthLostForEachHopToAProvinceToMusterIn +
-            (hasAdm && botCoastalFleetType(x)
+            (hasAdm && botTheFleetAProvinceRaisesAsItsViewShows(input, x)
               ? theSplits.theWorthAPortAddsToAProvinceToRaiseAHostInWhenTheRealmHasAnAdmiral
               : 0);
           if (!bestM || sc > bestM.sc) bestM = { x, sc, d };

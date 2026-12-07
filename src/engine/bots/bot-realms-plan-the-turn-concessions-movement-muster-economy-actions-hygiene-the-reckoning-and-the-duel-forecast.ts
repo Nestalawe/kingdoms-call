@@ -172,7 +172,7 @@ export function botRealmsPlanTheTurnConcessionsMovementMusterEconomyActionsSprin
   // each computer realm's input (B-17cf): what it may read and write as it plans, handed to every pass
   const theInputs = theInputsOfTheComputerRealms(G, _botPlayerIdx);
   // the bots' record of their choices opens for the turn, where a page asks for it (the order hygiene closes it)
-  theBotsRecordOpensForThePageThatAsks(G);
+  theBotsRecordOpensForThePageThatAsks(theInputs);
   // Phase 3 (pre) — item 2: any bot realm that has lost its last province concedes before it plans
   // a turn.
   runBotConcessions(theInputs, turnContext);
