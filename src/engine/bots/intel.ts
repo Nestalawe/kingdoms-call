@@ -2064,11 +2064,8 @@ export function theMapsColumnsAndRows(
 ): Pick<GameState['world'], 'cols' | 'rows'> {
   return input.theMapsSize();
 }
-/** The view realm `pi` plans from: the input's own where `pi` is its seat; else that realm's, read through the saved
- *  game (a viewer an estimate is asked to weigh for, other than the realm planning). */
+/** The view realm `pi` plans from: the input's own where `pi` is its seat; none for another realm, whose view the
+ *  computer realm can't see (no plan asks for one). */
 export function theViewOfARealmForTheInput(input: TheInputAComputerRealmPlansFrom, pi: number) {
-  if (pi === input.seat) return input.view();
-  // the saved game, for the reads still to fix: its own (B-17cg)
-  const G = input.theSavedGameForTheReadsStillToFix;
-  return theViewAComputerRealmPlansFrom(G, pi);
+  return pi === input.seat ? input.view() : null;
 }

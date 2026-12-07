@@ -101,7 +101,7 @@ describe("a computer realm's input", () => {
     keepTheWorldTheComputerRealmsPlanFrom(G, theViewOf);
     expect(theInputAComputerRealmPlansFrom(G, 1).view()).toEqual({ theRealm: 1 });
   });
-  test("a view asked through the input: its own realm's for its seat, another realm's for a viewer an estimate names", () => {
+  test("a view asked through the input: its own realm's for its seat, none for another realm", () => {
     const G = aStagedWorld();
     const theViewOf = (_world: GameState, realm: number): PlayerView => {
       const view: unknown = { theRealm: realm };
@@ -111,7 +111,7 @@ describe("a computer realm's input", () => {
     keepTheWorldTheComputerRealmsPlanFrom(G, theViewOf);
     const input = theInputAComputerRealmPlansFrom(G, 0);
     expect(theViewOfARealmForTheInput(input, 0), 'its own seat').toEqual({ theRealm: 0 });
-    expect(theViewOfARealmForTheInput(input, 1), 'another realm, as a viewer').toEqual({ theRealm: 1 });
+    expect(theViewOfARealmForTheInput(input, 1), "another realm's: none it can see").toBeNull();
   });
 
   test("the plan's inputs: one for each computer realm, by seat, in the order given; none for no seats", () => {
