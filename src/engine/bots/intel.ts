@@ -2069,11 +2069,10 @@ export function botAlignFriendly(input: TheInputAComputerRealmPlansFrom, b: numb
   return alignDistP(botAlignOf(input, a), theirs) <= BOT_ALLY_ALIGN_DIST();
 }
 /** B-17ca (R-043): whether realm `b`'s creed sits within the steps realm `a` courts, as `a`'s Diplomacy card shows it:
- *  null for a realm it never met, whose creed no card shows. Where no turn kept the world, as botAlignFriendly. */
+ *  null for a realm it never met, whose creed no card shows. */
 export function botAlignFriendlyAsItsCardShows(input: TheInputAComputerRealmPlansFrom, b: number): boolean | null {
   const a = input.seat;
-  const view = theViewOfARealmForTheInput(input, a);
-  if (!view) return botAlignFriendly(input, b);
+  const view = input.view();
   const creed = view.realms[b]?.alignment;
   if (creed == null) return null;
   return alignDistP(botAlignOf(input, a), theAlignmentARealmReadsAs(creed)) <= BOT_ALLY_ALIGN_DIST();

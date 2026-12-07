@@ -90,9 +90,15 @@ describe("a computer realm's input", () => {
     G.characters.push(joined as GameState['characters'][number]);
     expect(input.heroes().map((c) => c.name)).toEqual(['Corwen', 'Dagny']);
   });
-  test("has no view where no turn kept the world, and its own realm's view where one did", () => {
+  test("makes its own realm's view on the spot where no turn kept the world (F-5), and gives the kept one where one did", () => {
     const G = aStagedWorld();
-    expect(theInputAComputerRealmPlansFrom(G, 0).view()).toBeNull();
+    const unkept = theInputAComputerRealmPlansFrom(G, 0);
+    const madeOnTheSpot = unkept.view();
+    expect(
+      [madeOnTheSpot.realm, madeOnTheSpot.me.name, madeOnTheSpot.ownHeroes.map((c) => c.name)],
+      'its own realm, its own heroes',
+    ).toEqual([0, 'Northmarch', ['Aldric']]);
+    expect(unkept.view(), 'the same view at a later ask').toBe(madeOnTheSpot);
     const theViewOf = (_world: GameState, realm: number): PlayerView => {
       const view: unknown = { theRealm: realm };
       // the stood-in view holds only the field this case reads
