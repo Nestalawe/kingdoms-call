@@ -2,10 +2,11 @@
 
 - **Decided:** 2026-12-07, a maintainer
 - **Status:** Confirmed
-- **Source:** The batch of 7 December 2026, item 10: should a new world's Creature and Monster provinces be spread out, never two Creature or two Monster provinces side by side, and what if the map can't allow it? Answer: option 1, the province that can't be placed becomes an ordinary province; the maintainer's answer of 7 December.
+- **Source:** The batch of 7 December 2026, item 10: should a new world's Creature and Monster provinces be spread out, never two Creature or two Monster provinces side by side, and what if the map can't allow it? Answer: option 1, the province that can't be placed becomes an ordinary province; the maintainer's answer of 7 December. How much of the land is wild: as much as before, about 22% to 25%, not the 30% first built; the maintainer's answer of 8 December.
 - **Enforced by:** [`no-two-wild-provinces-of-a-kind-touch-and-the-wild-country-is-spread-out`](../../tests/unit/no-two-wild-provinces-of-a-kind-touch-and-the-wild-country-is-spread-out.test.ts)
 
-When a new world is made, its Creature and Monster provinces are spread across the land as evenly as the map allows
+When a new world is made, 23.5% of its land provinces (rounded) are wild, about a quarter, as before this
+ruling. Its Creature and Monster provinces are spread across the land as evenly as the map allows
 (not exactly). Two Creature provinces are never side by side, nor two Monster provinces; a Creature beside a Monster
 is allowed. Where a wild province can't be placed without touching one of its own kind, it becomes an ordinary
 province of a humanoid race. The guarantees near a Druidic or an Evil home ([R-104](R-104-evil-and-druidic-crowns.md):
