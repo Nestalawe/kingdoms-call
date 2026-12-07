@@ -1,4 +1,5 @@
 import { theLevelTheBotsReadAHerosFameAs } from '../rules-on-plain-values/skills-in-order-and-a-heros-fame-in-words.ts';
+import type { AFeatureAsTheBotsKnowIt } from './intel.ts';
 import { invisibilityWouldHideTheHeroNow } from '../rules-on-plain-values/whether-a-heros-invisibility-hides-him-now.ts';
 import { THE_STATES_TWO_REALMS_STAND_IN } from '../../content/the-relations-between-two-realms-the-three-states-a-pair-stands-in-and-the-treat-declaration.ts';
 import { THE_HERO_ORDERS } from '../../content/the-hero-orders-their-keys-the-names-the-turn-reads-them-by-and-their-tiers.ts';
@@ -137,7 +138,7 @@ type AUnitWithItsTurnsMarks = Army & { readonly _temporary?: boolean | undefined
 interface ALairCandidate {
   readonly X: Province;
   readonly li: number;
-  readonly f: ProvinceFeature;
+  readonly f: AFeatureAsTheBotsKnowIt;
   readonly grade: number;
   readonly price: number;
   readonly d: number;
@@ -1235,8 +1236,8 @@ export function botLairPlan(
   const rating = aHerosRatingAgainstALairAsTheHuntingRumoursSaveIt(c);
   const lad = c._botLadder ?? {};
   c._botLadder = lad;
-  const told = (f: ProvinceFeature) => {
-    const r = f._rumourOdds?.[pi];
+  const told = (f: AFeatureAsTheBotsKnowIt) => {
+    const r = f.rumourOdds; // the odds its report told it, as its view carries them (R-043)
     return r?.charId === c.id &&
       (input.turn || 0) - r.turn <= theLairPlan.theTurnsAnAssessmentOfALairStaysGoodForTheHeroWhoAskedIt &&
       !(asItsGuardReadsIt(r.rating) != null && rating < r.rating) &&

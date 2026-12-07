@@ -71,8 +71,12 @@ import {
   aCopyOfAnOrderKeepingItsPaddingKind,
   aPaddingOrder,
 } from './the-bots-record-of-their-choices-per-realm-per-turn-kept-outside-the-save.ts';
-import { theViewOfARealmForTheInput } from './intel.ts';
-import type { AProvinceTheBotsNameByItsId, AProvinceTheBotsNameByItsIdAndPlace } from './intel.ts';
+import { aFeatureAsItStands, theViewOfARealmForTheInput } from './intel.ts';
+import type {
+  AFeatureAsTheBotsKnowIt,
+  AProvinceTheBotsNameByItsId,
+  AProvinceTheBotsNameByItsIdAndPlace,
+} from './intel.ts';
 /** The world's provinces as they stand, where the code reads the list unguarded. */
 function theWorldsProvincesAsTheyStand(input: TheInputAComputerRealmPlansFrom) {
   // the saved game, for the reads still to fix: its own (B-17ci)
@@ -970,10 +974,10 @@ export function botTitleFocusSkill(c: Character, titles: readonly string[] | nul
 // botBeatableLair returns the richest beatable, uncleared, non-ritual lair standing in the hero's own province.
 export function botCanBeatGuardian(
   c: Character,
-  m: ProvinceFeature['monster'] | undefined,
+  m: AFeatureAsTheBotsKnowIt['monster'] | undefined,
   input: TheInputAComputerRealmPlansFrom,
   pi: number | null | undefined,
-  f: ProvinceFeature,
+  f: AFeatureAsTheBotsKnowIt,
 ) {
   if (!m) return true; // no guardian: trivially clearable
   // Sept 2026 (Toby): a lair is entered on a bought rumour rating the hero in a high enough band (a weight), never on
@@ -989,24 +993,32 @@ export function botBeatableLair(input: TheInputAComputerRealmPlansFrom, c: Chara
 // rather than by the hoard inside — the size of a hoard is not something a player knows before
 // opening the chest, and bots were sorting the world's treasure by value. The index returned is
 // still the index into prov.features, which is what the Search order expects.
+/** A province's features as they stand, where the code tests the list for a gap. */
+function theFeaturesWithGapsAsTheyStand(
+  input: TheInputAComputerRealmPlansFrom,
+  provId: number,
+): readonly (ProvinceFeature | null | undefined)[] {
+  return asItsGuardReadsIt(theWorldsProvincesAsTheyStand(input)[provId]?.features) ?? [];
+}
 export function botBeatableLairIn(
   input: TheInputAComputerRealmPlansFrom,
   c: Character,
   prov: AProvinceTheBotsNameByItsId | null | undefined,
 ) {
-  // the world's record of each feature, by the place the view lists (botKnownFeaturesAndTheirPlaces): the realm's
-  // rumour odds are kept on it
-  const features: readonly (ProvinceFeature | null | undefined)[] | null | undefined = asItsGuardReadsIt(
-    prov ? theWorldsProvincesAsTheyStand(input)[prov.id]?.features : undefined,
-  );
-  if (!prov || !features) return -1;
+  if (!prov) return -1;
   const pi = asItsGuardReadsIt(c)?.player ?? null;
-  const onItsMap = pi != null ? new Set(botKnownFeaturesAndTheirPlaces(input, pi, prov).map((k) => k.li)) : null;
+  // the features on this realm's map, as its view lists them (botKnownFeaturesAndTheirPlaces); a hero of no realm (no
+  // bots' hero) every feature as it stands
+  const features =
+    pi != null
+      ? botKnownFeaturesAndTheirPlaces(input, pi, prov)
+      : theFeaturesWithGapsAsTheyStand(input, prov.id).flatMap((f, li) =>
+          f ? [{ f: aFeatureAsItStands(f, null), li }] : [],
+        );
   let bestIdx = -1,
     bestRating = -1;
-  features.forEach((f, idx) => {
-    if (!f || f.cleared || f.ritualSite) return;
-    if (onItsMap && !onItsMap.has(idx)) return; // not on this realm's map
+  features.forEach(({ f, li: idx }) => {
+    if (f.cleared || f.ritualSite) return;
     if (!botCanBeatGuardian(c, f.monster, input, pi, f)) return; // no rumour yet in the band the weight asks
     const POWER_RANK: Readonly<Partial<Record<string, number>>> = { ...GUARDIAN_POWER_RANK };
     const rating = POWER_RANK[f.monster?.power ?? ''] ?? 0; // the guardian's power band IS public once discovered

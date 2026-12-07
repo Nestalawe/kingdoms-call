@@ -1,4 +1,5 @@
 import { THE_STATES_TWO_REALMS_STAND_IN } from '../../content/the-relations-between-two-realms-the-three-states-a-pair-stands-in-and-the-treat-declaration.ts';
+import type { AFeatureAsTheBotsKnowIt } from './intel.ts';
 import {
   KC_RIVAL_RACE,
   KC_UNIT_CLASS,
@@ -79,7 +80,7 @@ import {
   theWeightsOfThisKindARealmOfThisAlignmentReadsInTheSeatInPlay,
 } from './the-weights-each-bot-realms-seat-plays-read-live-the-newest-when-no-seat-is-set.ts';
 import type { ABotRealmsLedger, ABotRealmsRoles, ABotRealmsSpending, TheBotLedgersTally } from './intel.ts';
-import type { Army, Character, Grave, Province, ProvinceFeature } from '../../schemas/saved-game-state.ts';
+import type { Army, Character, Grave, Province } from '../../schemas/saved-game-state.ts';
 import { aCopyMadeThroughJson } from '../rules-on-plain-values/a-copy-made-through-json-and-typed-as-its-original.ts';
 import { asItsGuardReadsIt } from '../rules-on-plain-values/a-guarded-value-read-as-it-is-and-a-skill-held-above-nothing.ts';
 import { botTaxIncome } from '../rules-on-plain-values/the-bare-tax-of-the-provinces-a-realm-holds.ts';
@@ -186,11 +187,7 @@ export function botHomeId(input: TheInputAComputerRealmPlansFrom) {
     if (home != null && view.provinces[home]?.id === home && view.sight.owned.has(home)) return home;
     let theRichest: (typeof view.provinces)[number] | null = null;
     for (const x of view.provinces)
-      if (
-        view.sight.owned.has(x.id) &&
-        x.terrain !== 'sea' &&
-        (!theRichest || (x.tax ?? 0) > (theRichest.tax ?? 0))
-      )
+      if (view.sight.owned.has(x.id) && x.terrain !== 'sea' && (!theRichest || (x.tax ?? 0) > (theRichest.tax ?? 0)))
         theRichest = x;
     return theRichest ? theRichest.id : null;
   }
@@ -1126,7 +1123,10 @@ function isTheSavedGamesProvince(
   return 'characters' in p || 'garrisonArmies' in p;
 }
 /** botEnemyDefence's province where no viewer is named (no bots' caller names none): as it stands. */
-function theProvinceAsItStandsForNoViewer(input: TheInputAComputerRealmPlansFrom, prov: AProvinceTheBotsNameByItsIdAndPlace) {
+function theProvinceAsItStandsForNoViewer(
+  input: TheInputAComputerRealmPlansFrom,
+  prov: AProvinceTheBotsNameByItsIdAndPlace,
+) {
   return isTheSavedGamesProvince(prov) ? prov : theProvincesOf(input).find((x) => asItsGuardReadsIt(x)?.id === prov.id);
 }
 // A province worth defending: the bot's home capital, or Rich land (tax ≥ 7). Marginal frontier
@@ -1348,7 +1348,11 @@ export function botInContact(input: TheInputAComputerRealmPlansFrom, c: Characte
   // the battle and the holder where its own host stands, as its view shows them (B-17cg)
   const here = botTheProvinceAsTheRealmSeesItHere(input, P.id);
   if (here.battleUnresolved || botEnemyHostsIn(input, P).length) return true;
-  if (here.owner != null && here.owner !== pi && botRelationRaw(input, pi, here.owner) === THE_STATES_TWO_REALMS_STAND_IN.atWar)
+  if (
+    here.owner != null &&
+    here.owner !== pi &&
+    botRelationRaw(input, pi, here.owner) === THE_STATES_TWO_REALMS_STAND_IN.atWar
+  )
     return true;
   for (let i = 0; i < 6; i++) {
     const N = botTheNeighbourOnTheMap(input, P, i);
@@ -1539,10 +1543,7 @@ export function botTheFleetAProvinceRaisesAsItsViewShows(
 }
 // Sept 2026: an at-war ENEMY coast one sea-hop from this province (the only naval reason worth a
 // fleet while land remains to conquer).
-export function botNavalEnemyCoast(
-  input: TheInputAComputerRealmPlansFrom,
-  prov: AProvinceTheBotsNameByItsIdAndPlace,
-) {
+export function botNavalEnemyCoast(input: TheInputAComputerRealmPlansFrom, prov: AProvinceTheBotsNameByItsIdAndPlace) {
   const pi = input.seat;
   // the land and sea as the realm's map shows them (B-17cg)
   const theMap = botMapAsKnown(input, pi);
@@ -1924,9 +1925,11 @@ export function botRumourFor(
   input: TheInputAComputerRealmPlansFrom,
   pi: number | null | undefined,
   c: Character,
-  f: ProvinceFeature | null | undefined,
+  f: AFeatureAsTheBotsKnowIt | null | undefined,
 ) {
-  const r = f?._rumourOdds?.[String(pi)]; // a realm of no index reads the odds under its key's words, as before
+  // the odds Hunting Rumours told realm `pi` (R-043: its own record, as its view carries it); `f` is a feature as
+  // botKnownFeaturesAndTheirPlaces gave it for that realm
+  const r = f?.rumourOdds;
   if (r?.charId !== c.id) return null;
   if ((input.turn || 0) - r.turn > theReach.theTurnsALairsRumourOddsHoldForTheHeroWhoAskedIt) return null;
   if (asItsGuardReadsIt(r.rating) != null && aHerosRatingAgainstALairAsTheHuntingRumoursSaveIt(c) < r.rating)

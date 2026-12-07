@@ -1214,22 +1214,60 @@ export function botTheGuardsTheReportCounts(
 // The features its map shows: an undiscovered lair is not on this realm's map at all.
 // The view's own list (B-17bi, B-17cd): those it discovered, those its exploring revealed and every ritual site on land
 // it holds, as its report lists them. A world no turn kept aside is read as it stands: those it discovered.
-/** The features of province `prov` (named by its id) realm `pi`'s map shows, each with its place among the province's
- *  features. Each feature is the world's record of it, found by the place the view lists: the realm's rumour odds are
- *  kept on it, and the view carries none (B-17ck finds them a home). */
+/** R-043: a feature of a province as the bots know it, from the realm's view (the lair list of its report): its name,
+ *  whether it is cleared or a ritual site, its guardian's power band (null: no guardian), its tier, the odds Hunting
+ *  Rumours last told the realm of a hero of its own against it, and whether the realm has picked its hoard clean. */
+export interface AFeatureAsTheBotsKnowIt {
+  readonly name: string;
+  readonly cleared: boolean;
+  readonly ritualSite: boolean;
+  readonly monster: { readonly power: string } | null;
+  readonly tier: string | null;
+  readonly rumourOdds: {
+    readonly turn: number;
+    readonly charId: number;
+    readonly band: number;
+    readonly rating: number;
+  } | null;
+  readonly pickedClean: boolean;
+}
+/** The features of province `prov` (named by its id) realm `pi`'s map shows, as its view lists them, each with its
+ *  place among the province's features. Where no turn kept the world, those it discovered, as they stand. */
 export function botKnownFeaturesAndTheirPlaces(
   input: TheInputAComputerRealmPlansFrom,
   pi: number,
   prov: AProvinceTheBotsNameByItsId | null | undefined,
-): { readonly f: ProvinceFeature; readonly li: number }[] {
-  const all = asItsGuardReadsIt(prov ? theWorldsProvincesAsTheyStand(input)[prov.id]?.features : undefined) ?? [];
-  const seen = prov ? theProvinceInTheRealmsView(input, pi, prov.id) : undefined;
+): { readonly f: AFeatureAsTheBotsKnowIt; readonly li: number }[] {
+  if (!prov) return [];
+  const seen = theProvinceInTheRealmsView(input, pi, prov.id);
   if (seen)
-    return seen.features.flatMap((k) => {
-      const f = all[k.index];
-      return f ? [{ f, li: k.index }] : [];
-    });
-  return all.flatMap((f, li) => (featDiscovered(f, pi) ? [{ f, li }] : []));
+    return seen.features.map((k) => ({
+      f: {
+        name: k.name ?? '',
+        cleared: !!k.cleared,
+        ritualSite: !!k.ritualSite,
+        monster: k.guarded ? { power: k.monsterPower ?? '' } : null,
+        tier: k.tier ?? null,
+        rumourOdds: k.rumourOddsItWasTold,
+        pickedClean: k.pickedCleanByItsRealm,
+      },
+      li: k.index,
+    }));
+  if (input.view()) return [];
+  const all = asItsGuardReadsIt(theWorldsProvincesAsTheyStand(input)[prov.id]?.features) ?? [];
+  return all.flatMap((f, li) => (featDiscovered(f, pi) ? [{ f: aFeatureAsItStands(f, pi), li }] : []));
+}
+/** A feature as it stands, in the shape the bots know one by (where no turn kept the world). */
+export function aFeatureAsItStands(f: ProvinceFeature, pi: number | null): AFeatureAsTheBotsKnowIt {
+  return {
+    name: f.name,
+    cleared: f.cleared,
+    ritualSite: !!f.ritualSite,
+    monster: f.monster ? { power: f.monster.power } : null,
+    tier: f.tier ?? null,
+    rumourOdds: pi == null ? null : (f._rumourOdds?.[String(pi)] ?? null),
+    pickedClean: pi != null && (asItsGuardReadsIt(f._pickedCleanBy) ?? []).includes(pi),
+  };
 }
 export function botKnownFeatures(
   input: TheInputAComputerRealmPlansFrom,

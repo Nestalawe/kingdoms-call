@@ -3042,9 +3042,10 @@ describe('The spellcraft on what no matrix game hands it (P1-10b43)', () => {
           ]),
         () => fn('botTitleFocusSkill')({ skills: { white: 1, illusory: 3 } }, ['arch']),
         at({}, null),
-        at({ id: 1 }, { hp: 10, power: 'Weak' }, G, null, { _rumourOdds: { null: { charId: 1, turn: 3, band: 200 } } }),
-        at({ id: 1 }, { hp: 10, power: 'Weak' }, G, 0, { _rumourOdds: { 0: { charId: 1, turn: 3, band: 101 } } }),
-        at({ id: 1 }, { hp: 10, power: 'Weak' }, G, 0, { _rumourOdds: { 0: { charId: 1, turn: 3, band: 100 } } }),
+        // the lair as the realm knows it, with the odds its report told it (R-043)
+        at({ id: 1 }, { hp: 10, power: 'Weak' }, G, null, { rumourOdds: { charId: 1, turn: 3, band: 200 } }),
+        at({ id: 1 }, { hp: 10, power: 'Weak' }, G, 0, { rumourOdds: { charId: 1, turn: 3, band: 101 } }),
+        at({ id: 1 }, { hp: 10, power: 'Weak' }, G, 0, { rumourOdds: { charId: 1, turn: 3, band: 100 } }),
       ]),
     ).toBe('[0,3,20,35,4,null,"sage","illusory",true,true,true,false]');
   });
@@ -3990,7 +3991,7 @@ describe('The missions on what no matrix game hands them (P1-10b45)', () => {
         () => fn('botSlayerTrainSkill')({ skills: { melee: 5, archery: 5 } }),
       ]),
     ).toBe(
-      '[false,false,true,false,{"cur":-1,"up":0},{"cur":0,"up":1},[],[{"X":{"id":0,"row":0,"col":0,"owner":0,"terrain":"plains","name":"Ashford","tax":1,"features":[null,{"name":"Den","monster":{},"discovered":true,"cleared":false},{"name":"Pit","monster":null,"tier":"Epic","discovered":true,"cleared":false}]},"li":1,"f":{"name":"Den","monster":{},"discovered":true,"cleared":false},"grade":0,"price":1,"d":0,"rumour":null},{"X":{"id":0,"row":0,"col":0,"owner":0,"terrain":"plains","name":"Ashford","tax":1,"features":[null,{"name":"Den","monster":{},"discovered":true,"cleared":false},{"name":"Pit","monster":null,"tier":"Epic","discovered":true,"cleared":false}]},"li":2,"f":{"name":"Pit","monster":null,"tier":"Epic","discovered":true,"cleared":false},"grade":0,"price":1,"d":0,"rumour":{"band":101}}],null,"elemental","elemental"]',
+      '[false,false,true,false,{"cur":-1,"up":0},{"cur":0,"up":1},[],[{"X":{"id":0,"row":0,"col":0,"owner":0,"terrain":"plains","name":"Ashford","tax":1,"features":[null,{"name":"Den","monster":{},"discovered":true,"cleared":false},{"name":"Pit","monster":null,"tier":"Epic","discovered":true,"cleared":false}]},"li":1,"f":{"name":"Den","cleared":false,"ritualSite":false,"monster":{},"tier":null,"rumourOdds":null,"pickedClean":false},"grade":0,"price":1,"d":0,"rumour":null},{"X":{"id":0,"row":0,"col":0,"owner":0,"terrain":"plains","name":"Ashford","tax":1,"features":[null,{"name":"Den","monster":{},"discovered":true,"cleared":false},{"name":"Pit","monster":null,"tier":"Epic","discovered":true,"cleared":false}]},"li":2,"f":{"name":"Pit","cleared":false,"ritualSite":false,"monster":null,"tier":"Epic","rumourOdds":null,"pickedClean":false},"grade":0,"price":1,"d":0,"rumour":{"band":101}}],null,"elemental","elemental"]',
     );
   });
   test('the signature orders for a hero of no skills, a land of no race or garrison, a Broker’s wanderer seen afar', () => {
