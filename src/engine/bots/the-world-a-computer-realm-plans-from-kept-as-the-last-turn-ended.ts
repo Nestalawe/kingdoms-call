@@ -78,7 +78,7 @@ function aRealmsRecordForTheViewOfAStagedWorld(record: unknown): record is GameS
  *  filled on the copy as a save holds it: the map's provinces, the realms and the heroes as none; a realm's land as
  *  the provinces it owns (a save keeps the two in step); the realms it has met as those it stands with in a pair not
  *  Neutral (a realm declares a Treat or war only on a realm it has met, realmHasMet); the realm itself, where none
- *  stands in its seat, as a realm of nothing. */
+ *  stands in its seat, as a realm with no record but those lists. */
 export function theViewOfAWorldNoTurnKeptMadeOnTheSpot(
   G: GameState,
   pi: number,
@@ -95,8 +95,8 @@ export function theViewOfAWorldNoTurnKeptMadeOnTheSpot(
   };
   staged.characters = (asItsGuardReadsIt(staged.characters) ?? []).filter((c) => asItsGuardReadsIt(c));
   const theRealms = [...(asItsGuardReadsIt(staged.players) ?? [])];
-  // the realm itself, where the staged world lists none in its seat: a realm of nothing, every list empty
-  const aRealmOfNothing: unknown = { provinces: [], _encountered: [] };
+  // the realm itself, where the staged world lists none in its seat: a realm of nothing, its lists filled below
+  const aRealmOfNothing: unknown = {};
   if (!theRealms[pi] && aRealmsRecordForTheViewOfAStagedWorld(aRealmOfNothing)) theRealms[pi] = aRealmOfNothing;
   const itsLand = (seat: number) => staged.world.provinces.filter((q) => q.owner === seat).map((q) => q.id);
   const theRealmsItHasMet = (seat: number) =>
