@@ -1854,7 +1854,7 @@ function theCompaniesARealmsSpiesSawOfAHero(
 }
 /** B-17cg (R-043): a province's own defenders (no chieftain leads them) as realm `pi`'s view lists their companies (its
  *  own land, or one it spied); none where its view lists none. */
-function theTheProvincesOwnDefendersAsItsViewListsThem(
+function theProvincesOwnDefendersAsItsViewListsThem(
   input: TheInputAComputerRealmPlansFrom,
   pi: number,
   provId: number,
@@ -1883,7 +1883,7 @@ export function botTargetDefence(
   const theLand = theProvinceAsTheRealmSeesItNow(input, pi, N).terrain ?? '';
   const garrison = botTheGarrisonAsItsViewListsIt(input, N);
   // B-17cg (R-043): neutral land whose own defenders its view doesn't list (seen, not spied): guessed, as unseen land is
-  const theDefendersListed = theTheProvincesOwnDefendersAsItsViewListsThem(input, pi, N.id);
+  const theDefendersListed = theProvincesOwnDefendersAsItsViewListsThem(input, pi, N.id);
   if (holder == null && !guard && !theDefendersListed.length) return botGuessDefence(input, pi, N);
   let s = 0;
   if (holder == null) {
