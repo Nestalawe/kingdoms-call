@@ -10,7 +10,8 @@
 //   each band, mithrilQualifies (a fallen hero, a wanderer, a realm missing), and the practice's quick learners' share;
 // - recordBattleGraves, its one die fed: an Elven realm's fallen Elven company flees home on a roll under its ground's
 //   chance and leaves a grave on the roll at it, and no die is drawn for another race's company, another realm's, a
-//   realm of none, a company raised for the turn or one already fled.
+//   realm of none, a company raised for the turn or one already fled (and a Wild Hunt's beast leaves no grave at all,
+//   R-254).
 // Level 1 (unit): pure functions called directly on the engine's modules, with no turn played; only recordBattleGraves
 // draws a die, and it is fed. Each figure is the one the file gave before B-06af (the old tests, inline). The races are
 // written out here, as the old code wrote them: the test holds the rows to them.
@@ -184,6 +185,10 @@ describe("recordBattleGraves: Homeward Flight's die, fed", () => {
     expect(theFallOf({}, 'forest', 'Elven', null, []), 'an Elven company of no realm').toEqual(stayed('Elven'));
     expect(theFallOf({ _temporary: true }, 'forest', 'Elven', 1, []), 'raised for the turn').toEqual(stayed('Elven'));
     expect(theFallOf({ _elvenEscaped: true }, 'forest', 'Elven', 1, []), 'already fled').toEqual(stayed('Elven'));
-    expect(theFallOf({ _wildHuntUntilTurn: 9 }, 'forest', 'Elven', 1, []), 'of the Wild Hunt').toEqual(stayed('Elven'));
+    // a Wild Hunt's beast slips back into the wild: no grave either (R-254)
+    expect(theFallOf({ _wildHuntUntilTurn: 9 }, 'forest', 'Elven', 1, []), 'of the Wild Hunt').toEqual({
+      graves: [],
+      home: [],
+    });
   });
 });

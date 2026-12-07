@@ -27,6 +27,7 @@
 import type { TheAudienceOfAKindOfLine, TheTierOfAKindOfABattlesLine } from '../turn/events-and-their-audiences.ts';
 import type { AValueInALinesWords } from '../personal-combat/the-facts-a-personal-combats-lines-record.ts';
 import type { AUnitAsDescribeArmyNamesIt } from '../dice-and-army-names.ts';
+import type { WhereACompanyThatLeavesNoGraveReturns } from '../rules-on-plain-values/a-company-that-leaves-no-grave-a-summoned-elemental-a-groves-ents-or-a-wild-hunts-beast.ts';
 import type { AnAbilityAsTheLadderNamesIt, WhyAShotGlancesOffAUnit } from '../rules/the-registry-of-content-effects.ts';
 import type { UnitAbilitySlug } from '../../content/unit-abilities-their-names-numbers-and-words.ts';
 
@@ -554,8 +555,8 @@ export type AContestForAProvinceIsDecided = { kind: 'a contest for a province is
 /** A unit's fate in a battle, as the fight's narrative tells it: the unit's record at its quality before its fate,
  *  whether its side won, what becomes of it, whom it faced (a clause after its name), and the values its sentence is
  *  written from. It dies (annihilated in the rout, destroyed in the fighting or in the rout, its bones crumbling; the
- *  defenders' own rolls in a battle against them never tell the bones), is cut down with no escape (trapped, or in the
- *  rout, its bones crumbling), is cut down and rises again by its regenerating hide, rises a tier (hardened by victory,
+ *  defenders' own rolls in a battle against them never tell the bones; a summoned or bound company returning where it
+ *  came from, R-254), is cut down with no escape (trapped, or in the rout, its bones crumbling; or returning), is cut down and rises again by its regenerating hide, rises a tier (hardened by victory,
  *  earned, or despite defeat), falls back behind the shield wall in good order, keeps its nerve under the knightly
  *  example, loses heart and falls a tier, or has had enough and disbands (its owner, name and type: the disbanding's
  *  own form of its label). Its audience: the fight's. */
@@ -567,13 +568,23 @@ export type AUnitsFateInTheBattle = { kind: "a unit's fate in the battle"; itsSi
       /** The rout a beaten host's companies die in (a battle's loser that fled the field), told as an annihilation. */
       inTheRout: boolean;
       itsBonesCrumble: boolean | undefined;
+      /** Where a summoned or bound company that dies returns, leaving no grave (R-254); none for any other. */
+      itReturnsWhenceItCame?: WhereACompanyThatLeavesNoGraveReturns | null;
     }
-  | { fate: 'is cut down with no escape'; inTheRout: false; theUnit: AUnitAsALineNamesIt }
+  | {
+      fate: 'is cut down with no escape';
+      inTheRout: false;
+      theUnit: AUnitAsALineNamesIt;
+      /** Where a summoned or bound company that dies returns, leaving no grave (R-254); none for any other. */
+      itReturnsWhenceItCame?: WhereACompanyThatLeavesNoGraveReturns | null;
+    }
   | {
       fate: 'is cut down with no escape';
       inTheRout: true;
       theUnit: AUnitAsALineNamesIt;
       itsBonesCrumble: boolean | undefined;
+      /** Where a summoned or bound company that dies returns, leaving no grave (R-254); none for any other. */
+      itReturnsWhenceItCame?: WhereACompanyThatLeavesNoGraveReturns | null;
     }
   | {
       fate:

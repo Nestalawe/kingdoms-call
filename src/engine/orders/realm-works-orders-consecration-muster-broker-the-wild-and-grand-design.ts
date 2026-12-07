@@ -31,6 +31,7 @@ import {
   theOneTakenOut,
 } from './spells/what-an-action-spell-of-the-cast-spell-order-is-handed.ts';
 import type { WhereAWildCallingToreBeastsFrom } from './the-facts-the-realm-works-orders-lines-record.ts';
+import { THE_TYPE_AN_AWAKENED_GROVE_IS_MADE_AS } from '../rules-on-plain-values/a-company-that-leaves-no-grave-a-summoned-elemental-a-groves-ents-or-a-wild-hunts-beast.ts';
 import type { Army, Character, Province } from '../../schemas/saved-game-state.ts';
 import type { TurnContext } from '../turn/context.ts';
 
@@ -104,7 +105,7 @@ export function resolveAwakenGroveOrder(
     return;
   }
   const grove = {
-    type: 'Forest Ents',
+    type: THE_TYPE_AN_AWAKENED_GROVE_IS_MADE_AS, // by it and its mark, its death leaves no grave (R-254)
     quality: 'Veteran',
     race: 'Forest Ent',
     unitName: 'an awakened Grove',

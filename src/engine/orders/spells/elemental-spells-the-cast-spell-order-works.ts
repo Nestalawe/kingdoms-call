@@ -17,6 +17,7 @@ import {
 import { blessWardNegates } from '../../magic/plague-and-bless-ward.ts';
 import { resolveUnitGainInProvince } from '../../battle/hosts-gained-in-a-province.ts';
 import { asItsGuardReadsIt } from '../../rules-on-plain-values/a-guarded-value-read-as-it-is-and-a-skill-held-above-nothing.ts';
+import { THE_RACE_A_SUMMONED_ELEMENTAL_IS_MADE_AS } from '../../rules-on-plain-values/a-company-that-leaves-no-grave-a-summoned-elemental-a-groves-ents-or-a-wild-hunts-beast.ts';
 import {
   aRealmsNameOrNone,
   theProvinceTheCasterStandsIn,
@@ -154,7 +155,7 @@ export function workElementalSummon({ turnContext, G, c, ph, prov }: TheNamesAnA
   const elemental = {
     type: pick.type,
     quality: 'Veteran',
-    race: 'Elemental',
+    race: THE_RACE_A_SUMMONED_ELEMENTAL_IS_MADE_AS, // by it, its death leaves no grave (R-254)
     unitName: pick.unitName,
     _temporary: true,
     _expiresAfterPhase: -1,

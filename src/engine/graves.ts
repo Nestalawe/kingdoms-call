@@ -2,6 +2,7 @@ import { THE_RACE_A_COMPANY_OR_PROVINCE_OF_NO_RACE_READS_AS } from '../content/k
 import { kcRng } from './rng.ts';
 import { QUALITY_TIERS } from './army-tables.ts';
 import { unitBaseStrength } from './rules-on-plain-values/unit-types-and-base-strength.ts';
+import { whereACompanyThatLeavesNoGraveReturns } from './rules-on-plain-values/a-company-that-leaves-no-grave-a-summoned-elemental-a-groves-ents-or-a-wild-hunts-beast.ts';
 import { effSkillOf } from './heroes/skills-and-hp.ts';
 import { armyUnitName } from './dice-and-army-names.ts';
 import { noteServedRealm } from './heroes/charms-and-neutrals.ts';
@@ -64,8 +65,8 @@ type AHeroAsHisGraveRecordsHim = { readonly isKing?: boolean | undefined } & Pic
   | '_servedRealms'
   | '_releasedBy'
 >;
-/** A unit as a battle's graves record it: the battle's unit, and the marks that keep it from a grave (summoned for a
- *  while, fled home already) or that its flight home carries. */
+/** A unit as a battle's graves record it: the battle's unit, and the marks that keep it from a grave (summoned or bound,
+ *  R-254; fled home already) or that its flight home carries. */
 interface AUnitAsItsGraveIsRecorded extends Army {
   readonly _temporary?: boolean | undefined;
   _elvenEscaped?: boolean | undefined;
@@ -322,6 +323,8 @@ export function recordBattleGraves(
     // Don't record skeletal armies — they don't leave useful remains
     if (a._isSkeletal) return;
     if (a._phantom) return; // spectral doubles leave no graves and never flee home
+    // a summoned elemental, a Grove's Ents and a Wild Hunt's beast return where they came from: no grave (R-254)
+    if (whereACompanyThatLeavesNoGraveReturns(a) !== null) return;
     // (no unit at all threw above, so each test below reads one)
     // (a realm of none holds no gift: its fallen leave their graves)
     const theFlightHome = theFlightHomeTheGiftsOfItsRealmsRaceGiveAFallenCompany(theOwnersRace, {

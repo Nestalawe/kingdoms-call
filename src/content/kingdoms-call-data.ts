@@ -338,7 +338,7 @@ export const MASTERY_UNLOCKS = {
   },
   druid: {
     6: 'Creature and Monster units you lead cost half to recruit and draw half wages.',
-    7: 'New order — Awaken Grove: raise a temporary Creature host from a forest or jungle you hold.',
+    7: 'New order — Awaken Grove: raise a temporary Creature host from a forest or jungle you hold. Killed, its Ents return to the forest and leave no grave.',
     8: 'Creature and Monster units you lead fight one experience tier higher in every battle.',
     9: "New order — Wild Calling: each wild (Creature or Monster) unit in the province you stand in that doesn't serve you (a hero's host only if he serves no realm or his realm is at war with yours) turns to your side on an even chance, as many as your Druid has room to lead.",
   },
@@ -14775,7 +14775,7 @@ export const SPELL_DEFS_P = {
     target: 'none',
     encounter: false,
     phase: true,
-    desc: 'Action: summon a random elemental (Air, Fire, Earth, Water or Darkness) to fight under your command for the rest of the turn, then it dissolves. Roughly as strong as a powerful primal unit.',
+    desc: 'Action: summon a random elemental (Air, Fire, Earth, Water or Darkness) to fight under your command for the rest of the turn, then it dissolves. Destroyed, it is banished back to its plane and leaves no grave. Roughly as strong as a powerful primal unit.',
     fn: 'elemental_summon',
   },
 
@@ -16297,7 +16297,10 @@ export const KC_GRAND_DESIGNS = {
     name: 'Standing Stones',
     desc: 'Your armies fight at +25% strength when defending forest, jungle or mountain provinces.',
   },
-  Evil: { name: 'Iron Throne of Skulls', desc: 'Enemy units slain in battles you win may rise as your skeletons.' },
+  Evil: {
+    name: 'Iron Throne of Skulls',
+    desc: 'Enemy units slain in battles you win may rise as your skeletons (never a summoned or rite-bound one).',
+  },
   Undead: {
     name: 'Deathless Legion',
     desc: 'Your skeletal units never disband for unpaid wages, and rise one experience tier stronger.',

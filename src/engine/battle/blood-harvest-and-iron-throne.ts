@@ -2,6 +2,10 @@ import { THE_RACE_THE_RISEN_DEAD_ARE_MADE_AS } from '../../content/alignment-abi
 import { KC_THE_WONDERS_FIGURES_IN_A_BATTLE } from '../../content/kingdoms-call-data.ts';
 import { kcRng } from '../rng.ts';
 import { armyUnitName } from '../dice-and-army-names.ts';
+import {
+  whereACompanyThatLeavesNoGraveReturns,
+  type ACompanyAsTheGravelessTestReadsIt,
+} from '../rules-on-plain-values/a-company-that-leaves-no-grave-a-summoned-elemental-a-groves-ents-or-a-wild-hunts-beast.ts';
 import { theWonderServesTheRealm } from '../discoveries.ts';
 import { whatARealmsDiscoveriesAddToABloodHarvest } from '../rules/the-registry-of-discovery-effects.ts';
 import { theGoldARealmsAlignmentClaimsForEachFoeDestroyed } from '../rules/the-registry-of-alignment-abilities.ts';
@@ -17,8 +21,9 @@ interface AVictor {
   readonly id?: number | null | undefined;
   readonly player?: number | null | undefined;
 }
-/** A fallen unit as the Iron Throne reads it. */
-type AFallenUnit = Pick<Army, 'type' | 'quality' | 'unitName' | '_isSkeletal'>;
+/** A fallen unit as the Iron Throne reads it: its type, quality and name, and the marks that keep it from rising
+ *  (skeletal already; summoned or bound, R-254). */
+type AFallenUnit = Pick<Army, 'type' | 'quality' | 'unitName' | '_isSkeletal'> & ACompanyAsTheGravelessTestReadsIt;
 
 // ── BLOOD HARVEST AND THE IRON THRONE (plan P1-08c: lifted out of resolveTurn) ────
 // What a victory gives back: a Pagan victor's gold from the fallen, and an Evil realm's fallen foes rising as its
@@ -50,7 +55,7 @@ export function bloodHarvest(
 // GRAND DESIGN — Evil (Iron Throne of Skulls): enemy units that fall in a battle you WIN have a
 // 20% chance to rise as your skeletons. Copies are pushed into the winner's WORKING array before
 // its survivor-filter, so they carry through to the surviving force. Already-skeletal dead are
-// left be.
+// left be, and so are a summoned elemental, a Grove's Ents and a Wild Hunt's beast (R-254).
 export function ironThroneRaise(
   turnContext: Pick<TurnContext, 'G'>,
   winnerChar: AVictor | null | undefined,
@@ -67,7 +72,14 @@ export function ironThroneRaise(
   // real id; flush at turn end.
   let _r = 0;
   deadUnits.forEach((u) => {
-    if (u && !u._isSkeletal && kcRng() < KC_THE_WONDERS_FIGURES_IN_A_BATTLE.theChanceTheIronThroneRaisesEachSlainUnit) {
+    // a summoned elemental, a Grove's Ents and a Wild Hunt's beast return where they came from: none rises (R-254),
+    // and no die is drawn for one
+    if (
+      u &&
+      !u._isSkeletal &&
+      whereACompanyThatLeavesNoGraveReturns(u) === null &&
+      kcRng() < KC_THE_WONDERS_FIGURES_IN_A_BATTLE.theChanceTheIronThroneRaisesEachSlainUnit
+    ) {
       G._pendingRises ??= [];
       G._pendingRises.push({
         charId: winnerChar.id,

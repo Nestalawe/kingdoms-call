@@ -49,7 +49,7 @@ const THE_FORMS_FIELDS_OF_EACH_MASTERY_ORDER: readonly (readonly [
     'awaken_grove',
     {
       target: 'none',
-      hint: 'Druid 7: while in an owned forest, jungle or wild (Creature or Monster) province, raise a temporary Creature host that fights until turn\u2019s end.',
+      hint: 'Druid 7: while in an owned forest, jungle or wild (Creature or Monster) province, raise a temporary Creature host that fights until turn\u2019s end. Killed, its Ents return to the forest and leave no grave.',
     },
   ],
   [

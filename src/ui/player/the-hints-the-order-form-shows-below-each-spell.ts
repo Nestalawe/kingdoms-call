@@ -52,7 +52,7 @@ export const SPELL_HINTS = {
   Flood:
     'Target: a land province you\u2019re in or adjacent to. It acts as a sea province for the rest of the turn (land armies stranded). Cancels Part Sea.',
   'Elemental Summon':
-    'Summons a random elemental (Air/Fire/Earth/Water/Darkness, Veteran) to fight under you for the rest of the turn, then it dissolves. One per turn.',
+    'Summons a random elemental (Air/Fire/Earth/Water/Darkness, Veteran) to fight under you for the rest of the turn, then it dissolves. Destroyed, it leaves no grave. One per turn.',
   'Control Undead': `Target: an enemy/neutral hero here to seize one random undead unit \u2014 OR cast on THIS province to reveal the dead army units lying here one by one, AND to sense which surrounding provinces hold graves of their own (that they do, not how many or what). All of it is filed under Graveyards Known in your report. Combat: an undead foe is frozen for ${String(CONTROL_UNDEAD.theRoundsItStuns.value)} round + 1 per two Necromancy levels, counted to 5 (3 at Necromancy 5; doubled against a foe weak to Necromancy), unless a stun ward turns it. Battle: one enemy undead unit defects.`,
   'Skeletal Armies':
     'Raises the most experienced battlefield-grave units in your province as Skeletal (Undead) units under your command (1g upkeep each): 1 unit at Necromancy 1–2, 2 at Necromancy 3–4, 3 at Necromancy 5+ — never more than lie buried there. Needs fallen armies present.',
