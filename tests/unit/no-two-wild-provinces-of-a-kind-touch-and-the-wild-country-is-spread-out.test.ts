@@ -7,10 +7,10 @@
 //     (a "never": it holds by construction, whatever the dice). It prints, for each size, the wild provinces a world
 //     holds (and their share of the land), and how far a wild province is from its nearest other (the mean and the
 //     least, in steps), a figure of the spread, not a check;
-//   - a map staged so it can't allow it (the province pass, S3, called directly): of a world's ten land provinces three
-//     are to be wild, but only three, side by side, are free of a home's Poor or Prosperous neighbours; whatever the
-//     dice, two of them are made wild, one Creature and one Monster, and the third, which would touch one of its own
-//     kind either way, is an ordinary province of a people.
+//   - a map staged so it can't allow it (the province pass, S3, called directly): of a world's fifteen land provinces
+//     four are to be wild (23.5%, rounded), but only three, side by side, are free of a home's Poor or Prosperous
+//     neighbours; whatever the dice, two of them are made wild, one Creature and one Monster, and the third, which
+//     would touch one of its own kind either way, is an ordinary province of a people.
 //
 // Level 1 (unit): generateNewGame called directly on the engine's modules, no turn played; and the province pass called
 // directly on the set-up's (S0's) tables, with every cell's terrain and tailoring staged and the dice fixed
@@ -21,6 +21,7 @@ import { importTheWholeEngineFrom } from '../lib/the-whole-engine.ts';
 import { timeLimitForPropertyRuns, timeLimitForTheWork } from '../lib/time-limits.ts';
 import { kcRng } from '../../src/engine/rng.ts';
 import { KC_UNIT_CLASS } from '../../src/content/kingdoms-call-data.ts';
+import { THE_PROVINCE_POOLS_AND_THEIR_CHANCES } from '../../src/content/the-worlds-making-its-numbers-by-stage-the-sea-the-capitals-the-taxes-the-lairs-the-seas-the-homes-and-the-heroes.ts';
 import { theSetUpTheMapsGridAndTheProvincesNames } from '../../src/engine/world/the-worlds-making/s00-the-set-up-the-maps-grid-and-the-provinces-names.ts';
 import { everyProvinceMadeItsTerrainTaxArmiesAndLairs } from '../../src/engine/world/the-worlds-making/s03-every-province-made-its-terrain-tax-armies-and-lairs.ts';
 import type { ACellsTailoring } from '../../src/engine/world/the-worlds-making/what-every-stage-shares-the-shapes-it-hands-on-and-its-two-checks.ts';
@@ -191,17 +192,17 @@ describe('whole worlds, from KC_SEED', () => {
 });
 
 describe('a map staged so it cannot allow it: the province pass called directly', () => {
-  /** The provinces of a 5×2 world of plain land, every die `die`: seven cells are a home's Poor neighbours (never
+  /** The provinces of a 5×3 world of plain land, every die `die`: twelve cells are a home's Poor neighbours (never
    *  wild), and the three free cells, (0,0), (0,1) and (1,0), each border the other two. */
   function theStagedWorld(die: number) {
     const setUp = theSetUpTheMapsGridAndTheProvincesNames({
       setupPlayers: [],
-      sz: { cols: 5, rows: 2 },
+      sz: { cols: 5, rows: 3 },
       genOpts: null,
     });
     const free = new Set([0, 1, 5]);
     const constraint: Partial<Record<number, ACellsTailoring>> = {};
-    for (let id = 0; id < 10; id++) constraint[id] = { terrain: 'plain', taxBand: free.has(id) ? null : 'poor' };
+    for (let id = 0; id < 15; id++) constraint[id] = { terrain: 'plain', taxBand: free.has(id) ? null : 'poor' };
     const theDiceBefore = kcRng.use(() => die);
     try {
       everyProvinceMadeItsTerrainTaxArmiesAndLairs({
@@ -222,7 +223,7 @@ describe('a map staged so it cannot allow it: the province pass called directly'
   test('the three free cells border each other, so a third wild province would touch its own kind', () => {
     const setUp = theSetUpTheMapsGridAndTheProvincesNames({
       setupPlayers: [],
-      sz: { cols: 5, rows: 2 },
+      sz: { cols: 5, rows: 3 },
       genOpts: null,
     });
     const beside = (id: number) => setUp.neighbourCells(Math.floor(id / 5), id % 5).map((n) => n.id);
@@ -234,7 +235,7 @@ describe('a map staged so it cannot allow it: the province pass called directly'
     'on the die %s: two free cells are made wild, one Creature and one Monster, the third an ordinary province',
     (die) => {
       const { provinces, free } = theStagedWorld(die);
-      expect(provinces).toHaveLength(10);
+      expect(provinces).toHaveLength(15);
       const wild = provinces.filter((p) => kindOf(p));
       expect(wild.map((p) => kindOf(p)).sort()).toEqual(['Creature', 'Monster']);
       expect(wild.every((p) => free.has(p.id))).toBe(true);
@@ -242,6 +243,43 @@ describe('a map staged so it cannot allow it: the province pass called directly'
       expect(third).toHaveLength(1);
       expect(third[0]?.race ?? '', 'a people of the world').not.toMatch(/^Primal/);
       expect(third[0]?.armyTypes.length ?? 0, 'it offers its people’s units').toBeGreaterThan(1);
+    },
+  );
+});
+
+describe('how much of the land is wild: the province pass called directly on an open map', () => {
+  // R-253, by a maintainer's answer of 8 December: about as much of a new world is wild as before R-253 (22% to 25%),
+  // only placed apart. An open 8×5 map of plain land, nothing tailored: the pass makes wild exactly its share of the
+  // 40 cells, rounded (9 at 23.5%; 12 at the 30% the batch first built).
+  test.each([0, 0.5, 0.999])(
+    'on the die %s: the share of the land the pass makes wild, and it is 22% to 25%',
+    (die) => {
+      const share = THE_PROVINCE_POOLS_AND_THEIR_CHANCES.theShareOfLandThatIsWild;
+      expect(share).toBeGreaterThanOrEqual(0.22);
+      expect(share).toBeLessThanOrEqual(0.25);
+      const setUp = theSetUpTheMapsGridAndTheProvincesNames({
+        setupPlayers: [],
+        sz: { cols: 8, rows: 5 },
+        genOpts: null,
+      });
+      const constraint: Partial<Record<number, ACellsTailoring>> = {};
+      for (let id = 0; id < 40; id++) constraint[id] = { terrain: 'plain', taxBand: null };
+      const theDiceBefore = kcRng.use(() => die);
+      try {
+        everyProvinceMadeItsTerrainTaxArmiesAndLairs({
+          ...setUp,
+          seaTarget: 0,
+          hasPaganPlayer: false,
+          pickLand: () => 'plain',
+          constraint,
+          SEA_BASE_RATE: 0,
+          SEA_CLUSTER_RATE: 0,
+        });
+      } finally {
+        kcRng.use(theDiceBefore);
+      }
+      expect(setUp.provinces).toHaveLength(40);
+      expect(setUp.provinces.filter((p) => kindOf(p))).toHaveLength(Math.round(share * 40));
     },
   );
 });

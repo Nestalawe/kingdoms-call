@@ -247,7 +247,9 @@ describe('the Strategist adds his +1 to the Tactical each battle fights with', (
       if (!H) throw new Error('realm 0 has no hero but its king');
       H.armies = companies('Shieldwall Levies', 4, 'Average');
       H.items = [];
-      H.skills = { ...H.skills, tactical };
+      // Tactical alone: aWorld(SEED) called again hands a different hero (KD-691), whose other skills (a Druid's,
+      // a Necromancer's) would change the score apart from the Tactical
+      H.skills = { tactical };
       holdingTheStrategist(G, holds ? H : null);
       const tc = theTurnsContext(G);
       return commandScore(...([tc, H, H.armies, field, true] as unknown as Parameters<typeof commandScore>));

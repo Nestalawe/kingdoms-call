@@ -109,7 +109,7 @@ played: what the booted form sent).
   A target the player types in (a rite's words, an army to pick up) is taken as typed, as the form takes it.
 - **Its time here:** about 3 s in all for `scripted-05`, turn 5: the replay under 1 s, the form and the turn under 2 s.
   An orders file of three heroes, one of them sent to a province that isn't on his list, played with the one refusal:
-  `Move "prov:99999" is not a choice the form offers Lisbet the Grey in Late Summer`.
+  `Move "prov:99999" is not a choice the form offers Vandra the Ruthless in Late Summer`.
 - **Its code:** the check is `an-orders-file-checked-as-the-player-portals-form-would.ts`; the form's verdicts are the
   booted form's `judge`, and what it sends its `sends`; the turn is played by the replay's
   `aReplayedGame(...).playTheTurn(sent)`. Its tests are page tests on a staged report: one planted fault of each kind

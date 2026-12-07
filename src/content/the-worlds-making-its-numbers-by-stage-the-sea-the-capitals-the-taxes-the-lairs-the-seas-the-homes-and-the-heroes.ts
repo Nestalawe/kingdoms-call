@@ -141,7 +141,7 @@ export const GARRETH_THE_INDEPENDENT = { theCreedHeIsMadeOf: 'Neutral' } as cons
  *  fewer, else the more); the share of would-be flyer offers that survive; the share of coastal humanoid provinces that
  *  also offer their race's fleet. */
 export const THE_PROVINCE_POOLS_AND_THEIR_CHANCES = {
-  theShareOfLandThatIsWild: 0.3,
+  theShareOfLandThatIsWild: 0.235,
   theWeightOfARacesHeartland: 6,
   theUnitTypesAHumanoidProvinceOffers: { theChanceOfTheFewer: 0.75, theFewer: 2, theMore: 3 },
   theShareOfFlyerOffersThatSurvive: 0.5,

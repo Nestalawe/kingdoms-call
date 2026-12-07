@@ -592,7 +592,11 @@ describe("Flanking Tactics held by the realm of a guard hero who leads a free pr
     const withIt = theDefendersLinesStrength([{ id: 'sd09' }], 'of realm 1');
     const without = theDefendersLinesStrength([], 'of realm 1');
     expect(withIt).toBeGreaterThan(without);
-    expect(theDefendersLinesStrength([{ id: 'sd09' }], 'of no realm')).toBe(without);
+    // a guard of no realm is held against himself without it: whose guard he is changes his host's strength apart
+    // from Flanking Tactics (113 against realm 1's guard's 107 on R-253's quarter-wild world)
+    expect(theDefendersLinesStrength([{ id: 'sd09' }], 'of no realm')).toBe(
+      theDefendersLinesStrength([], 'of no realm'),
+    );
   });
 });
 
