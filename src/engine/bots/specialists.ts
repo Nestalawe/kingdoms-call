@@ -902,9 +902,9 @@ export function botStealTarget(input: TheInputAComputerRealmPlansFrom, c: Charac
   return best;
 }
 /** A rival's treasury as the bot's realm is told it (R-043): the Vaultkeeper's board tells its holder each rival's
- *  treasury once the titles are public, for the realms his crown has met; no other realm is told any. The board is
- *  written last in the turn, and no step from it to the bots' plan moves a realm's gold, so the treasury now is the one
- *  the board gave. `theHolder` is the Vaultkeeper's holder's seat, worked out once by the caller (null for none). */
+ *  treasury once the titles are public, for the realms his crown has met; no other realm is told any. Read from its
+ *  view, the board as the last turn ended wrote it; where no turn kept the world, the treasury as it stands.
+ *  `theHolder` is the Vaultkeeper's holder's seat, worked out once by the caller (null for none). */
 function aRivalsTreasuryAsTheVaultkeepersHolderIsToldIt(
   input: TheInputAComputerRealmPlansFrom,
   rival: number,
@@ -912,6 +912,8 @@ function aRivalsTreasuryAsTheVaultkeepersHolderIsToldIt(
 ): number {
   const pi = input.seat;
   if (theHolder !== pi || !(input.realm()?._encountered ?? []).includes(rival)) return 0;
+  const view = input.view();
+  if (view) return view.titles.theRivalsTreasuriesTheVaultkeepersBoardTellsIt.find((t) => t.seat === rival)?.gold ?? 0;
   return Number(theWorldsRealmsAsTheyStand(input)[rival]?.gold) || 0;
 }
 /** The seat of the Vaultkeeper's holder, while the titles are public (as the board reads it); else none. */

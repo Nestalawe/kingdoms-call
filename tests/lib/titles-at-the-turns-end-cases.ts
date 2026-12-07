@@ -48,6 +48,8 @@ import {
 import { fallenHero } from './new-turn-war-academy-to-the-final-reconcile-cases.ts';
 import { concededBefore, decidedBefore, taxes } from './diplomacy-and-victory-cases.ts';
 import { bury, realm } from './cast-spell-order-cases.ts';
+import { playerView } from '../../src/engine/sight/what-each-realm-may-see-of-the-world.ts';
+import type { GameState } from '../../src/schemas/saved-game-state.ts';
 import {
   must,
   order,
@@ -559,6 +561,27 @@ export const VAULT_CASES: TitleCase[] = [
       return {
         got: intel(o, 'The Vaultkeeper').slice(1, 2),
         want: [[[0], `[The Vaultkeeper] ${nm(o, 1)}: 0g in treasury.`]],
+      };
+    },
+  },
+  {
+    name: 'the holder’s view of the world the turn ends on carries each rival treasury its board told, as told (R-043: a computer realm reads them so)',
+    wholeTurnOnly: true,
+    stage(b) {
+      firstPublic(b);
+      taxes(b, 10, 5, 2);
+      meets(b, 0, 2);
+      return nothing();
+    },
+    check(o) {
+      const theView = playerView(o.world as unknown as GameState, 0);
+      return {
+        got: theView.titles.theRivalsTreasuriesTheVaultkeepersBoardTellsIt.map(
+          (t) => `[The Vaultkeeper] ${nm(o, t.seat)}: ${String(t.gold)}g in treasury.`,
+        ),
+        want: intel(o, 'The Vaultkeeper')
+          .slice(1)
+          .flatMap(([, t]) => (t.endsWith('g in treasury.') ? [t] : [])),
       };
     },
   },
