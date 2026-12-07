@@ -22,7 +22,7 @@ import {
 import { areEnemies } from '../realms/relations-and-captures.ts';
 import { refreshMovePool } from '../units/movement-pools.ts';
 import { SKILLGAIN_STD, trySkillGain } from '../heroes/experience-skill-rises-and-earned-hp.ts';
-import { resolveUnitGainInProvince } from '../battle/hosts-gained-in-a-province.ts';
+import { aHeroMayRaiseNoCompaniesHere, resolveUnitGainInProvince } from '../battle/hosts-gained-in-a-province.ts';
 import { theProvinceIsHanded } from './recruit-and-hire-orders-companies-mercenaries-and-heroes.ts';
 import { asItsGuardReadsIt } from '../rules-on-plain-values/a-guarded-value-read-as-it-is-and-a-skill-held-above-nothing.ts';
 import {
@@ -160,6 +160,7 @@ export function resolveWildCallingOrder(
     return;
   }
   theProvinceIsHanded(prov); // the province he stands in (processOrder's: there is one)
+  if (aHeroMayRaiseNoCompaniesHere(turnContext, c, prov)) return; // R-250 (b): a neutral realm's host stands here
   const _wcIsBeast = (u: Army | null | undefined) =>
     !!u && !u._isSkeletal && (CREATURE_ARMIES.has(u.type) || MONSTER_ARMIES.has(u.type) || !!primalDefs[u.type]);
   const _wcWon: Army[] = [];

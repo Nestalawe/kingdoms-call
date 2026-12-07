@@ -1972,6 +1972,17 @@ export function botScanTargets(
       continue;
     }
     if (owner != null && botRelationRaw(input, pi, owner) === THE_STATES_TWO_REALMS_STAND_IN.allied) continue; // an ally's land is not a target
+    // R-250: a host of a realm at peace with ours that the realm sees standing there would turn the column back
+    if (
+      botVisibleCharsIn(input, pi, N).some(
+        (e) =>
+          e.player != null &&
+          e.player !== pi &&
+          botRelationRaw(input, pi, e.player) === THE_STATES_TWO_REALMS_STAND_IN.neutral &&
+          theCompaniesOfAHostAsTheRealmSeesThem(input, pi, e).length > 0,
+      )
+    )
+      continue;
     let targetStr: number,
       enemyTarget = false;
     const ec = botEnemyChars(input, N);

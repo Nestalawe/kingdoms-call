@@ -1227,6 +1227,20 @@ export type TheFactOfOneOfABattlesSentences =
     }
   | { kind: "a hero's new host is still forming up in a province"; cName: string; provName: string }
   | {
+      kind: "a hero may raise no companies where a neutral realm's host stands";
+      cName: string;
+      provName: string;
+      /** The realm at peace whose host stands there (null: none named). */
+      otherRealmName: string | null;
+    }
+  | {
+      kind: "a hero's new host makes no move where a neutral realm's host stands";
+      cName: string;
+      provName: string;
+      /** The realm at peace whose host stands there (null: none named). */
+      otherRealmName: string | null;
+    }
+  | {
       kind: 'the hero turns a newly gathered host on a province and a battle is initiated';
       cName: string;
       realmTag: string | null;
@@ -1632,6 +1646,8 @@ export const THE_AUDIENCE_OF_EACH_KIND_OF_A_BATTLES_LINE: Readonly<
   'terror lingers in a province and its defenders fight demoralised': "the fight's",
   "a hero not at war with the province's realm gains a host inside it": "its event's",
   "a hero's new host is still forming up in a province": "its event's",
+  "a hero may raise no companies where a neutral realm's host stands": "its event's",
+  "a hero's new host makes no move where a neutral realm's host stands": "its event's",
   'the hero turns a newly gathered host on a province and a battle is initiated': "the fight's",
   'the defenders riding in were keeping watch and are already in the line': "the fight's",
   'the defender is reinforced by other heroes in the defence of a province': "the fight's",
@@ -1853,6 +1869,8 @@ export const THE_TIER_OF_EACH_KIND_OF_A_BATTLES_LINE: Readonly<
   'terror lingers in a province and its defenders fight demoralised': 'k',
   "a hero not at war with the province's realm gains a host inside it": 'k',
   "a hero's new host is still forming up in a province": 'k',
+  "a hero may raise no companies where a neutral realm's host stands": 'k',
+  "a hero's new host makes no move where a neutral realm's host stands": 'k',
   'the hero turns a newly gathered host on a province and a battle is initiated': 'k',
   'the defenders riding in were keeping watch and are already in the line': 'k',
   'the defender is reinforced by other heroes in the defence of a province': 'k',

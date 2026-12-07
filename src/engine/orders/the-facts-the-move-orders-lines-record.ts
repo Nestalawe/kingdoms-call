@@ -86,6 +86,14 @@ export type TheFactOfTheMoveOrdersLine =
       /** The realm at peace (null: none named; the prose says "that realm"). */
       otherRealmName: string | null;
     }
+  | {
+      kind: "a column is turned back where a neutral realm's host stands";
+      heroName: string;
+      provinceName: string;
+      realmName: string;
+      /** The realm at peace whose host stands there (null: none named; the prose says "a realm at peace with yours"). */
+      otherRealmName: string | null;
+    }
   | { kind: 'a column finds the waters sealed by an enemy blockade'; heroName: string; provinceName: string }
   | { kind: 'a column is turned back at a flooded province'; heroName: string; provinceName: string }
   | {
@@ -304,6 +312,7 @@ export const THE_AUDIENCE_OF_EACH_KIND_OF_THE_MOVE_ORDERS_LINE: Readonly<
   'a displaced column finds no route to the province it meant to reach': "its event's",
   'a displaced column turns toward its province by another way': "its event's",
   "a column is turned back at a neutral realm's border": "its event's",
+  "a column is turned back where a neutral realm's host stands": "its event's",
   'a column finds the waters sealed by an enemy blockade': "its event's",
   'a column is turned back at a flooded province': "its event's",
   'a fleet cannot move between land provinces without crossing the sea': "its event's",

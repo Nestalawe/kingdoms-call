@@ -1349,6 +1349,10 @@ export function theWordsOfABattlesLine(fact: TheFactOfABattlesLine): string {
       return `👁 ${fact.cName}${theRealmsTag(fact.realmTag)} now leads ${String(fact.unitCount)} unit${fact.unitCount !== 1 ? 's' : ''} inside your province of ${fact.provName}, but makes no move against it — ${fact.theRealmsAreAllied ? 'your realms are allied' : 'your realms are not at war'}. ${fact.provName2} remains yours.`;
     case "a hero's new host is still forming up in a province":
       return `${fact.cName}'s new host is still forming up in ${fact.provName} — whether the province can be taken will be settled before the season's marches begin.`;
+    case "a hero may raise no companies where a neutral realm's host stands":
+      return `${fact.cName} may raise or summon no companies in ${fact.provName} while the host of ${fact.otherRealmName ?? 'a realm at peace with yours'} stands there — the order is refused.`;
+    case "a hero's new host makes no move where a neutral realm's host stands":
+      return `${fact.cName}'s new host makes no move on ${fact.provName} — the host of ${fact.otherRealmName ?? 'a realm at peace with yours'} stands there, and your realms are at peace. The province is not taken.`;
     case 'the hero turns a newly gathered host on a province and a battle is initiated':
       return `➡️ ${fact.cName}${theRealmsTag(fact.realmTag)} turns a newly-gathered host on ${fact.provName}, held by ${fact.heldByName} — a battle is initiated.`;
     case 'the defenders riding in were keeping watch and are already in the line':

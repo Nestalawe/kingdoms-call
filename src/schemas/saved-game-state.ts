@@ -441,6 +441,9 @@ export const ProvinceSchema = z.object({
   _hadBattleThisTurn: z.boolean().optional(),
   battleGraves: z.array(ArmySchema).optional(),
   _battleUnresolved: z.boolean().optional(),
+  // (R-250) the realm whose host began the battle against the province's guard (or its leaderless garrison) still
+  // unresolved: only it and its allies fight it on
+  _battleBegunBy: z.number().optional(),
   _blessedTurn: z.number().optional(),
   _blessWardTurn: z.number().optional(),
   _blessWardBy: z.number().optional(),

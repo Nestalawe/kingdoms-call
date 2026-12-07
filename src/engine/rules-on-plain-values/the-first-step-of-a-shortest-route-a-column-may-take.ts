@@ -79,17 +79,19 @@ export function theFirstStepOfAShortestRouteAColumnMayTake<P extends AProvinceOn
 
 /** Whether a realm's column may pass through a province on its way without starting a fight or being turned back (plan
  *  P1-11e12): its realm's own, an ally's (`theRelation`, asked only of another realm's province), or ground no realm
- *  holds where no armed neutral guard stands (`anArmedNeutralGuardStandsThere`, asked only there). */
+ *  holds where no armed neutral guard stands (`anArmedNeutralGuardStandsThere`, asked only there) and no host of a realm
+ *  his own is merely neutral with (`aNeutralRealmsHostStandsThere`, asked only there: R-250 would turn him back). */
 export function aProvinceIsSafePassageForARealmsColumn(
   // (undefined where the order form's report gives the realm no index: compared only)
   theRealm: number | null | undefined,
   theOwner: number | null | undefined,
   theRelation: () => string,
   anArmedNeutralGuardStandsThere: () => boolean,
+  aNeutralRealmsHostStandsThere: () => boolean,
 ): boolean {
   if (theOwner === theRealm) return true;
   if (theOwner != null) return theRelation() === THE_STATES_TWO_REALMS_STAND_IN.allied;
-  return !anArmedNeutralGuardStandsThere();
+  return !anArmedNeutralGuardStandsThere() && !aNeutralRealmsHostStandsThere();
 }
 
 /** The step a column takes toward a far province (plan P1-11e12): the first step of a shortest route (`theRoute`, asked

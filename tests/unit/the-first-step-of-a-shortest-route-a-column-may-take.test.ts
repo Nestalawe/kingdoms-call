@@ -210,6 +210,7 @@ test("a province is safe passage on the realm's own ground, an ally's and an ung
         asked.push('guard');
         return guarded;
       },
+      () => false, // no neutral realm's host there (R-250: the next test)
     );
   expect(
     [
@@ -229,4 +230,27 @@ test("a province is safe passage on the realm's own ground, an ally's and an ung
     'guard',
     'guard',
   ]);
+});
+
+test("R-250: unguarded wild where a Neutral realm's host stands is no safe passage; the host asked only of unguarded wild", () => {
+  const asked: string[] = [];
+  const passage = (owner: number | null, guarded: boolean, aNeutralHost: boolean) =>
+    aProvinceIsSafePassageForARealmsColumn(
+      0,
+      owner,
+      () => 'allied',
+      () => {
+        asked.push('guard');
+        return guarded;
+      },
+      () => {
+        asked.push('host');
+        return aNeutralHost;
+      },
+    );
+  expect(
+    [passage(null, false, true), passage(null, false, false), passage(0, false, true), passage(1, false, true)],
+    "the wild with a neutral host, the wild without, his own ground and an ally's with one",
+  ).toEqual([false, true, true, true]);
+  expect(asked).toEqual(['guard', 'host', 'guard', 'host']);
 });

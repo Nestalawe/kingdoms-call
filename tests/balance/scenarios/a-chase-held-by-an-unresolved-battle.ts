@@ -2,7 +2,8 @@
 // so it can't miss, and required by every `npm run balance` (run.ts): the held chase in Early Summer in every run, and
 // the catch held on a battlefield in Spring in some run.
 //
-// The scene: three Human realms, realms 0 and 1 at war, 1 and 2 at war, 0 and 2 not. Realm 1's king, the quarry, with
+// The scene: three Human realms, realms 0 and 1 at war, 1 and 2 at war, 0 and 2 allied (so the hunter's host may ride
+// onto realm 2's ground where realm 2's host stands: R-250 turns back only a realm merely neutral with it). Realm 1's king, the quarry, with
 // 12 Elite Heavy Infantry, besieges a province of realm 2's, held by realm 2's king and a hero with one Green Light
 // Infantry each; the province is flagged as an unresolved battle, as a siege left from last turn. Every land province
 // beside it is realm 0's, so neither side has a road out. Realm 0's king, the hunter, with 4 Veteran Heavy Infantry,
@@ -85,6 +86,7 @@ const scenario: Scenario = {
       prepare(S, W) {
         atWar(S, 0, 1);
         atWar(S, 1, 2);
+        (S.relations ??= {})['0-2'] = 'allied';
         const land = (p: Province) =>
           (W.getNeighborsP(p, S.world.cols, S.world.rows, S.world.provinces) as (Province | null)[]).filter(
             (q): q is Province => q != null && q.terrain !== 'sea',

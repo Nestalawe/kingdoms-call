@@ -254,6 +254,109 @@ export const MOVE_ORDER_CASES: MoveOrderCase[] = [
     },
   },
   {
+    // R-250: a neutral realm's host bars a column from ground nobody holds, as a neutral realm's border does
+    name: "a column is turned back from unowned ground where a neutral realm's host stands, and claims nothing",
+    stage(b) {
+      b.G.relations['1-2'] = 'neutral';
+      const to = ring1(b, 0);
+      column(b, 2, to);
+      const mover = column(b, 1, b.X);
+      return { mover, to, from: b.X, orders: plan(order('move', to.id)) };
+    },
+    check(o, { mover, to, from }) {
+      return {
+        got: {
+          where: whereIs(o, mover),
+          holder: holderOf(o, to),
+          turnedBack: says(o, `${mover.name}'s column is turned back at the edge of ${to.name}`),
+        },
+        want: { where: standing(from), holder: held(null), turnedBack: true },
+      };
+    },
+  },
+  {
+    // R-250: a lone hero still walks in (he claims nothing: no army)
+    name: "a lone hero walks into unowned ground where a neutral realm's host stands",
+    stage(b) {
+      b.G.relations['1-2'] = 'neutral';
+      const to = ring1(b, 0);
+      column(b, 2, to);
+      const mover = hero(b, { player: 1, at: b.X });
+      return { mover, to, from: b.X, orders: plan(order('move', to.id)) };
+    },
+    check(o, { mover, to }) {
+      return {
+        got: { where: whereIs(o, mover), holder: holderOf(o, to), turnedBack: says(o, 'turned back') },
+        want: { where: standing(to), holder: held(null), turnedBack: false },
+      };
+    },
+  },
+  {
+    // R-250 (a): an ally's ground is open, and the column shares it with the neutral host
+    name: "a column walks into an ally's province where a neutral realm's host stands, and shares it",
+    stage(b) {
+      b.G.relations['0-1'] = 'neutral';
+      b.G.relations['1-2'] = 'neutral';
+      const to = ring1(b, 0);
+      b.own(to, 2);
+      column(b, 1, to);
+      const mover = column(b, 0, b.X);
+      return { mover, to, from: b.X, orders: plan(order('move', to.id)) };
+    },
+    check(o, { mover, to }) {
+      return {
+        got: {
+          where: whereIs(o, mover),
+          holder: holderOf(o, to),
+          turnedBack: says(o, 'turned back'),
+          battle: says(o, 'Battle for'),
+        },
+        want: { where: standing(to), holder: held(2), turnedBack: false, battle: false },
+      };
+    },
+  },
+  {
+    // R-250 (a): his own realm's ground is open too
+    name: "a column walks into its own realm's province where a neutral realm's host stands",
+    stage(b) {
+      b.G.relations['1-2'] = 'neutral';
+      const to = ring1(b, 0);
+      b.own(to, 1);
+      column(b, 2, to);
+      const mover = column(b, 1, b.X);
+      return { mover, to, from: b.X, orders: plan(order('move', to.id)) };
+    },
+    check(o, { mover, to }) {
+      return {
+        got: { where: whereIs(o, mover), holder: holderOf(o, to), turnedBack: says(o, 'turned back') },
+        want: { where: standing(to), holder: held(1), turnedBack: false },
+      };
+    },
+  },
+  {
+    // R-250: at sea as on land, a fleet is turned back from the waters where a neutral realm's fleet lies
+    name: "a fleet is turned back from the sea where a neutral realm's fleet lies",
+    stage(b) {
+      b.G.relations['1-2'] = 'neutral';
+      const to = ring1(b, 1);
+      to.terrain = 'sea';
+      const theirs = hero(b, { player: 2, at: to });
+      theirs.armies = units(2, 'Galleon Fleet');
+      const mover = hero(b, { player: 1, at: b.X });
+      mover.armies = units(2, 'Galleon Fleet');
+      return { mover, to, from: b.X, orders: plan(order('move', to.id)) };
+    },
+    check(o, { mover, to, from }) {
+      return {
+        got: {
+          where: whereIs(o, mover),
+          turnedBack: says(o, `${mover.name}'s column is turned back at the edge of ${to.name}`),
+        },
+        want: { where: standing(from), turnedBack: true },
+      };
+    },
+  },
+  {
     name: "a column walks into an ally's province: no battle, and the province stays the ally's",
     stage(b) {
       const to = ring1(b, 0);

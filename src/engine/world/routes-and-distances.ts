@@ -1,6 +1,6 @@
 import { SEA_TYPES } from '../rules-on-plain-values/units-that-fly-sail-or-can-be-carried-through-the-air.ts';
 import { getNeighborsP } from './map-helpers.ts';
-import { relationBetween } from '../realms/relations-and-captures.ts';
+import { relationBetween, theNeutralRealmWhoseHostStandsInTheWay } from '../realms/relations-and-captures.ts';
 import {
   aProvinceIsSafePassageForARealmsColumn,
   theFirstStepOfAShortestRouteAColumnMayTake,
@@ -66,6 +66,7 @@ export function provSafePassageFor(turnContext: TurnContext, p: Province | null 
         (g) =>
           g && g.alive && g.player === null && g._isNeutralGuard && g.location === p.id && (g.armies || []).length > 0,
       ),
+    () => theNeutralRealmWhoseHostStandsInTheWay(turnContext, pi, p) != null,
   );
 }
 // prov:-move detour: prefer a route whose INTERMEDIATE provinces are all safe passage (the final

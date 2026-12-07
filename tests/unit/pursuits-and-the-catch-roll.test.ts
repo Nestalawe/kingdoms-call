@@ -283,6 +283,38 @@ describe('closing on the quarry', () => {
     expect([c.location, c._pursuit?.active]).toEqual([b.X.id, false]);
     expect(allText(b)).toMatch(/can find no road that brings them closer to .* — the trail goes cold/);
   });
+  test("R-250: a chaser leading companies is turned back at a neutral realm's border, and where a neutral realm's host stands; alone he rides on", () => {
+    for (const [what, armed, turnedBack] of [
+      ['a host', 1, true],
+      ['a border', 1, true],
+      ['a host', 0, false],
+    ] as const) {
+      const b = fresh();
+      b.G.relations['0-2'] = 'neutral';
+      const c = hero(b, { player: 0, at: b.X, troops: armed });
+      const A = must(b.ring1[0], 'a neighbour');
+      if (what === 'a host') hero(b, { player: 2, at: A, troops: 2 });
+      else b.own(A, 2);
+      const q = hero(b, { player: 1, at: A });
+      chase(c, q);
+      dice(0.999, () => {
+        advancePursuit(b.tc, c, PH);
+      });
+      const said =
+        what === 'a host'
+          ? `${c.name}'s column is turned back at the edge of ${A.name}`
+          : `${c.name}'s column is turned back at the border of ${A.name}`;
+      // turned back: the chase ends and no move is spent
+      expect([what, armed, c.location, allText(b).includes(said), turnedBack ? c._pursuit?.active : false]).toEqual([
+        what,
+        armed,
+        turnedBack ? b.X.id : A.id,
+        turnedBack,
+        false,
+      ]);
+      expect(points(b, c).land).toBe(turnedBack ? 1 : 0);
+    }
+  });
   test('reaching the quarry’s province, he finds him there and rolls to run him down', () => {
     const b = fresh();
     const c = hero(b, { player: 0, at: b.X, troops: 1 });

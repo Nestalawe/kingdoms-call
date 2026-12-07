@@ -173,6 +173,7 @@ export { unitBaseStrength, unitTypeOf } from '../engine/rules-on-plain-values/un
 export { whatAMarchsOrderNames } from '../engine/rules-on-plain-values/what-a-marchs-order-names.ts';
 export {
   aColumnIsTurnedBackAtANeutralRealmsBorder,
+  aColumnIsTurnedBackWhereANeutralRealmsHostStands,
   aColumnLeadingShipsMayNotStepFromLandToLand,
   canEnterTerrain,
 } from '../engine/rules-on-plain-values/where-a-column-may-step-the-ground-a-neutral-realms-border-and-ships-over-land.ts';

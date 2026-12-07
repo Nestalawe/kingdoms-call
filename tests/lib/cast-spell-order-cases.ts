@@ -3504,6 +3504,26 @@ export const ELEMENTAL_SUMMON_CASES: CastSpellOrderCase[] = [
       return { got: { owner: province(o, b0(s)).owner }, want: { owner: 0 } };
     },
   },
+  {
+    // R-250 (b): a lone mage may walk in where a neutral realm's host stands, but summons nothing there
+    name: "Elemental Summon is refused in ground nobody holds while a neutral realm's host stands there",
+    stage(b) {
+      b.G.relations['0-2'] = 'neutral';
+      hero(b, { player: 2, at: b.X, troops: 2 });
+      return elementalist(b, 1, 'Elemental Summon');
+    },
+    check(o, s) {
+      return {
+        got: {
+          refused: says(o, `${s.hero.name} may raise or summon no companies in ${b0(s).name} while the host of `),
+          summoned: says(o, 'tears open a rift'),
+          companies: (o.world.characters.find((c) => c.id === s.hero.id)?.armies ?? []).length,
+          owner: province(o, b0(s)).owner,
+        },
+        want: { refused: true, summoned: false, companies: 0, owner: null },
+      };
+    },
+  },
 ];
 export const CHAIN_LIGHTNING_CASES: CastSpellOrderCase[] = [
   {
