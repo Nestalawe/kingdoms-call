@@ -63,12 +63,12 @@ make the check pass), that each ruling, decision, question and step named has it
 Node exactly as in `.nvmrc`: `npm ci` and `npm test` refuse any other.
 
 A new computer, Windows too: [the owner's how-to](docs/ways-of-working/the-owners-how-to-getting-a-computer-ready-once-then-making-a-change-every-time.md#once-get-the-computer-ready).
-Once: `npm ci && npx playwright install chromium`. Then `npm test` (every test, about 60 s; it builds `site/` first),
+Once: `npm ci && npx playwright install chromium`. Then `npm test` (every test, about 2 min on a Mac, 8 to 9 on Windows; it builds `site/` first),
 `npx playwright test` (the browser specs), `npm run check`. The rest (the dev server, the balance, the access-rule
 tests): [tests/README.md](tests/README.md#running-the-tests).
 
 **The checks run themselves** (hooks in `.claude/settings.json`): each edit is type-checked, linted and format-checked,
-and a session that edited files can't finish while `npm run check` fails (how it tells: [the Stop hook](tools/hooks/before-stop.ts)'s
+and a session that edited files can't finish while the quick check (`npm run check` without its tests) fails (how it tells: [the Stop hook](tools/hooks/before-stop.ts)'s
 header; after three tries, say "`npm run check` still fails: tell a maintainer"). The hooks load when a session
 starts: a change to them counts from the next session.
 Before every push run `npm run lint` (the whole tree, no cache: the check lints only the files you changed; while you work,

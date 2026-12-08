@@ -1,6 +1,6 @@
 # The Claude Code hooks
 
-What Claude Code runs on its own while an agent works: after each edit, the type check, lint and format on that file; before a session stops, `npm run check`. `.claude/settings.json` names these files, so the folder keeps its name.
+What Claude Code runs on its own while an agent works: after each edit, the type check, lint and format on that file; before a session stops, the quick check (`npm run check` without its tests). `.claude/settings.json` names these files, so the folder keeps its name.
 
 ## Its commands
 
