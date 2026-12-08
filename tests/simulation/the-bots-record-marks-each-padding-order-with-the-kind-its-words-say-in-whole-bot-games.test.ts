@@ -16,7 +16,10 @@ import type {
   TheBotsRecordOfARealmsTurn,
 } from '../../src/engine/bots/the-bots-record-of-their-choices-per-realm-per-turn-kept-outside-the-save.ts';
 
-const GAMES = 6;
+// Three games (normal, hostile, normal diplomacy): on seeds 1, 7 and 424242 they meet every kind of padding order
+// six games meet, the rarest ('Hold with the host', 'Lie in wait for …') included, in about 14 s alone where six took
+// about 21 s (B-48e, measured 9 December 2026).
+const GAMES = 3;
 const TURNS = 25;
 const REALMS = 6;
 const SEED = Number(process.env['KC_SEED']) >>> 0 || 1;
