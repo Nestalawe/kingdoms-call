@@ -103,6 +103,8 @@ export const lint = (files: string[]) =>
     const r = await run(
       program('eslint', 'eslint', [
         '--cache',
+        '--cache-strategy',
+        'content',
         '--cache-location',
         path.join(CACHE, 'eslint'),
         '--no-warn-ignored',

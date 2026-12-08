@@ -63,6 +63,10 @@ or a session that only reads, stops without it. `npm run check` (`tools/checking
 (`npm run lint:arch`) and checks what the branch changes: the
 TypeScript tests that import a changed file (`vitest related`), or every level but page when anything else changed,
 since the test scripts load `site/` (built from `src/`) by file name and `vitest related` can't follow that.
+ESLint leaves out what git ignores (`.gitignore` and the clone's `.git/info/exclude`: the private plan's folder, the
+test reports). The edit hook, the check and `npm run lint:cached` share one cache (`node_modules/.cache/kc/eslint`,
+keyed on each file's text): about 2 s for the whole tree once warm. It can keep a type-aware finding stale when a type
+in another file changes (KD-288), so the run before a push, `npm run lint`, and CI's lint run without it.
 
 **The ratchet** (`npm run ratchet`, `tools/the-ratchet/ratchet.ts`) lets the harness only get stronger. It counts what weakens
 the harness, or what a step of the backlog is still taking out: switched-off checks, allowlist entries, JavaScript
