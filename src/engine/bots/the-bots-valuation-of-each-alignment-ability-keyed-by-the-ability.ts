@@ -1,5 +1,5 @@
 // The bots' valuation of each alignment ability, keyed by the ability (B-17p; BOT-V5, the requirements' answer A12):
-// one entry for each of the 51 rows of ALIGNMENT_ABILITIES (src/content/alignment-abilities-their-keys-names-numbers-
+// one entry for each of the 52 rows of ALIGNMENT_ABILITIES (src/content/alignment-abilities-their-keys-names-numbers-
 // and-words.ts), and no other. A new ability with no entry fails to compile (`satisfies Record<AlignmentAbilitySlug,
 // …>`). The content holds the rules only; what an ability is worth to a bot lives here.
 //
@@ -158,6 +158,7 @@ export const THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY = {
   'an-undead-king-starts-with-a-skeletal-company': AT_THE_SET_UP,
   'a-pagan-capital-opens-beside-the-ritual-stones': AT_THE_SET_UP,
   'a-druidic-capital-opens-beside-creatures': AT_THE_SET_UP,
+  'a-druidic-home-is-forest-or-jungle': AT_THE_SET_UP,
   'an-evil-capital-opens-beside-monsters': AT_THE_SET_UP,
   'a-druidic-wanderer-knows-the-druids-craft': AT_THE_SET_UP,
   'one-divine-realm-a-game': {

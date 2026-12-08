@@ -32,6 +32,15 @@ export const doesACapitalOfTheAlignmentOpenBesideCreatures = (theAlignment: unkn
 export const doesACapitalOfTheAlignmentOpenBesideMonsters = (theAlignment: unknown): boolean =>
   theAbilitiesOfTheListOf(['an-evil-capital-opens-beside-monsters'], theAlignment).length > 0;
 
+/** The land terrains world creation deals a home of the alignment from, in the order the die reads them, or none (a
+ *  realm whose home is dealt from every land terrain). */
+export function theTerrainsAHomeOfTheAlignmentIsDealtFrom(
+  theAlignment: unknown,
+): readonly ('plain' | 'forest' | 'mountain' | 'desert' | 'jungle')[] | undefined {
+  const [slug] = theAbilitiesOfTheListOf(['a-druidic-home-is-forest-or-jungle'], theAlignment);
+  return slug === undefined ? undefined : ALIGNMENT_ABILITIES[slug].theTerrainsItsHomeIsDealtFrom;
+}
+
 /** A skill a king starts with, a level more: its key and the levels. */
 export interface ASkillAKingStartsWith {
   readonly theSkill: (typeof KC_SKILLS)[number];

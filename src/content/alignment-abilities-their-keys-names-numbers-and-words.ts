@@ -62,6 +62,9 @@ interface AnAlignmentAbilityAlwaysOn extends WhatEveryAlignmentAbilityGives {
   readonly theCreedsItActsAgainst?: readonly (typeof KC_ALIGNMENTS)[number][];
   /** The skill it gives a hero, by its key, where it gives one (P1-19ay1: a king's starting skill, a wanderer's). */
   readonly theSkillItGives?: (typeof KC_SKILLS)[number];
+  /** The land terrains world creation deals its realms' home from, where it sets them (B-09a: a Druidic home), in the
+   *  order the die reads them. */
+  readonly theTerrainsItsHomeIsDealtFrom?: readonly ('plain' | 'forest' | 'mountain' | 'desert' | 'jungle')[];
 }
 
 /** An ability given as an order: by the king alone (the books mark it "king"), or by any hero of the realm; only a
@@ -569,6 +572,13 @@ export const ALIGNMENT_ABILITIES = {
   // beside Creatures, an Evil's beside Monsters (and a Druidic's or an Evil's has its kind within two provinces too)
   'a-pagan-capital-opens-beside-the-ritual-stones': { howItIsUsed: 'always on', alignment: 'Pagan', theNumbers: {} },
   'a-druidic-capital-opens-beside-creatures': { howItIsUsed: 'always on', alignment: 'Druidic', theNumbers: {} },
+  // a Druidic realm's home is forest or jungle (B-09a: the sheet of the new alignment abilities' other changes)
+  'a-druidic-home-is-forest-or-jungle': {
+    howItIsUsed: 'always on',
+    alignment: 'Druidic',
+    theTerrainsItsHomeIsDealtFrom: ['forest', 'jungle'],
+    theNumbers: {},
+  },
   'an-evil-capital-opens-beside-monsters': { howItIsUsed: 'always on', alignment: 'Evil', theNumbers: {} },
   // a Druidic wandering hero is dealt the Druid skill if his deal didn't give it him
   'a-druidic-wanderer-knows-the-druids-craft': {

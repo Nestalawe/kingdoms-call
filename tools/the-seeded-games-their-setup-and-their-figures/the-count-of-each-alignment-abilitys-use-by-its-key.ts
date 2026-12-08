@@ -1,5 +1,5 @@
 // The count of each alignment ability's use by its key (B-17c): how the balance matrix counts, per realm per game, the
-// use of each of the 51 alignment abilities (ALIGNMENT_ABILITIES, src/content/alignment-abilities-their-keys-names-
+// use of each of the 52 alignment abilities (ALIGNMENT_ABILITIES, src/content/alignment-abilities-their-keys-names-
 // numbers-and-words.ts). Each key has one counting rule, and a key with none fails to compile (`satisfies
 // Record<AlignmentAbilitySlug, …>`):
 // - by a line's kind: each line of one of its kinds, for the realm the line names in a given place (the Terror
@@ -390,6 +390,7 @@ export const HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED = {
   'an-undead-king-starts-with-a-skeletal-company': { by: 'the set-up', what: "the king's skeletal company" },
   'a-pagan-capital-opens-beside-the-ritual-stones': { by: 'the set-up', what: 'the capital beside the ritual stones' },
   'a-druidic-capital-opens-beside-creatures': { by: 'the set-up', what: 'the capital beside creatures' },
+  'a-druidic-home-is-forest-or-jungle': { by: 'the set-up', what: 'the home in forest or jungle' },
   'an-evil-capital-opens-beside-monsters': { by: 'the set-up', what: 'the capital beside monsters' },
   'a-druidic-wanderer-knows-the-druids-craft': { by: 'the set-up', what: "the Druidic wanderers' Druid skill" },
   'one-divine-realm-a-game': { by: 'the set-up', what: 'one Divine realm in the game' },

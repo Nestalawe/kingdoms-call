@@ -771,6 +771,7 @@ const THE_ABILITIES_READ_IN_THE_RULES_THE_PORTAL_SHARES: readonly string[] = [
   'an-undead-king-starts-with-a-skeletal-company',
   'a-pagan-capital-opens-beside-the-ritual-stones',
   'a-druidic-capital-opens-beside-creatures',
+  'a-druidic-home-is-forest-or-jungle',
   'an-evil-capital-opens-beside-monsters',
   'a-druidic-wanderer-knows-the-druids-craft',
   'one-divine-realm-a-game',
