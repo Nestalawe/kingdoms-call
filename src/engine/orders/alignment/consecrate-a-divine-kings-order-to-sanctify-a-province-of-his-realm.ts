@@ -20,6 +20,8 @@ import { whyAKingMayNotConsecrateAProvince } from '../../rules-on-plain-values/t
 import { servesARealm } from '../spells/what-an-action-spell-of-the-cast-spell-order-is-handed.ts';
 import type { Character, Province, Realm } from '../../../schemas/saved-game-state.ts';
 import type { TurnContext } from '../../turn/context.ts';
+import { aKingsOrderGivenAlreadyThisTurnIsRefused } from './each-kind-of-kings-order-is-given-once-a-turn.ts';
+import { theRealmIsHanded } from '../recruit-and-hire-orders-companies-mercenaries-and-heroes.ts';
 import { theCheckAnAlignmentOrderRefusesAHeroOn } from '../../rules/the-registry-of-alignment-abilities.ts';
 /** A province of the map a realm's home names: every realm's home is one, so there is one; for none, the TypeError the
  *  reading of its neighbours throws. */
@@ -62,6 +64,8 @@ export function resolveConsecrateOrder(
     });
     return;
   }
+  theRealmIsHanded(player); // his realm (processOrder's: there is one, for it is of the creed)
+  if (aKingsOrderGivenAlreadyThisTurnIsRefused(turnContext, c, player, THE_ALIGNMENT_ORDERS.consecrate)) return;
   theProvinceIsHanded(prov); // the province he stands in (processOrder's: there is one)
   // the checks on plain values (plan P1-11e22), each fact asked only once the checks before it have passed
   const theAnswer = whyAKingMayNotConsecrateAProvince({

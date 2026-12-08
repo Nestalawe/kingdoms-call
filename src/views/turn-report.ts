@@ -1982,7 +1982,8 @@ function worldMetaOf(view: PlayerView) {
           })),
         };
       } else if (isBorder) {
-        // Adjacent to your land: current core info + CURRENT ownership. No enemy units/characters.
+        // Adjacent to your land: current core info + CURRENT ownership; no enemy units, and of the characters, another
+        // realm's hero leading armies here (B-09a), with his host's rough size, besides those next to a spied province.
         return {
           id: p.id,
           row: p.row,
@@ -2018,7 +2019,15 @@ function worldMetaOf(view: PlayerView) {
                 active: p.grandDesign.active,
               }
             : null, // a Wonder of the age is visible to anyone who can see the province
-          characters: p.seen.nextToSpied ? liveChars() : _clairCharsHere(),
+          characters: p.seen.nextToSpied
+            ? liveChars()
+            : [
+                // (the view lists them only where it sees one: none, no list)
+                ...(p.heroesOnTheMap
+                  ? liveChars().filter((c) => !(p.seen.watchedHeroThere && c.id === _clairChar?.id))
+                  : []),
+                ..._clairCharsHere(),
+              ],
           ownArmyHere: _ownArmyHere, // D2: next to a spied province
         };
       } else if (memo) {

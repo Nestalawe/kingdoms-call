@@ -1,15 +1,18 @@
 // S2 of the world's making (generateNewGame, src/engine/world/generate.ts; the stages: docs/architecture/
 // the-worlds-making-its-stages-their-files-and-how-a-stage-is-moved-into-one.md): PHASE 2, each home's ring. The home
 // cell and each free cell around it tailored (a naval king's sea, a poor and a prosperous land, the rest under the home
-// sea cap), and the seas' fill rates the terrain pre-pass (S3) reads.
+// sea cap), and the seas' fill rates the terrain pre-pass (S3) reads. A home is dealt any land terrain, but a realm's whose
+// creed sets its home's terrains (a Druidic realm's: forest or jungle, B-09a), dealt from those with the same one die.
 import { EACH_HOMES_RING_AND_THE_SEAS_FILL } from '../../../content/the-worlds-making-its-numbers-by-stage-the-sea-the-capitals-the-taxes-the-lairs-the-seas-the-homes-and-the-heroes.ts';
 import { kcRng } from '../../rng.ts';
 import { shuffleP } from '../../battle/fortune.ts';
+import { theTerrainsAHomeOfTheAlignmentIsDealtFrom } from '../../rules-on-plain-values/the-world-each-creed-is-made-in-its-wild-country-its-first-skills-and-one-realm-a-game.ts';
 import {
   type ACellOfTheGrid,
   type ACellsTailoring,
   type ARealmAsTheSetUpHandsIt,
   type ATerrainOfTheMaking,
+  theCardDealt,
   theOneMadeSure,
 } from './what-every-stage-shares-the-shapes-it-hands-on-and-its-two-checks.ts';
 
@@ -71,7 +74,12 @@ export function eachHomesRingTailoredAndTheSeasFillRates({
       ? SEA_CLUSTER_RATE
       : SEA_BASE_RATE;
   homeCells.forEach((home, ki) => {
-    constraint[home.id] = { terrain: pickLand(), taxBand: null, isHome: true }; // home is land (race/pool set later)
+    // home is land (race/pool set later): the terrains its creed sets, if any, else any land (one die either way)
+    const theTerrainsItsCreedSets = theTerrainsAHomeOfTheAlignmentIsDealtFrom(setupPlayers[ki]?.alignment);
+    const theHomesTerrain = theTerrainsItsCreedSets
+      ? theCardDealt(theTerrainsItsCreedSets[Math.floor(kcRng() * theTerrainsItsCreedSets.length)])
+      : pickLand();
+    constraint[home.id] = { terrain: theHomesTerrain, taxBand: null, isHome: true };
     const ringAll = neighbourCells(home.r, home.c).filter((n) => !homeIdSet.has(n.id));
     let seaCount = ringAll.filter((n) => constraint[n.id]?.terrain === 'sea').length; // pre-set by an overlapping ring
     const ring = ringAll.filter((n) => !constraint[n.id]); // free cells only

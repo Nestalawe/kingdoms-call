@@ -730,12 +730,16 @@ describe('Call to Arms, called directly', () => {
     });
     return { b, p, k };
   };
-  test('a Green company, free, and the realm marked as called this turn', () => {
+  test("a Green company, free, and the realm's record of its king's orders marks a Call to Arms given this turn (R-256)", () => {
     const { b, p } = call();
-    expect({ garrison: p.garrisonArmies, gold: realm(b)['gold'], called: realm(b)['_calledToArmsTurn'] }).toEqual({
+    expect({
+      garrison: p.garrisonArmies,
+      gold: realm(b)['gold'],
+      called: realm(b)['_theTurnEachKingsOrderWasLastGiven'],
+    }).toEqual({
       garrison: [{ type: 'Human Garrison', quality: 'Green', race: 'Human', unitName: expect.any(String) as string }],
       gold: 20,
-      called: b.G.turn,
+      called: { call_to_arms: b.G.turn },
     });
   });
   test('Muster Rolls: a chance in five of two the company is Average', () => {

@@ -2162,6 +2162,7 @@ describe("The strategy's helpers on what no matrix game hands them (P1-10b41)", 
         () => fn('botEnemyDefence')(theInputOf(aWorld(), 0), aProvince({ characters: [4] }), 1, null),
         () => fn('botDefenceNeed')(theInputOf(aWorld({ world: { provinces: [] } }), 0), aProvince()),
         () => fn('botDefenceNeed')(theInputOf(aWorld({ world: { provinces: [] } }), 0), null),
+        // realm 1's host next to realm 0's land, which realm 0 sees (B-09a): its defence need counts it
         () =>
           fn('botDefenceNeed')(
             theInputOf(
@@ -2235,7 +2236,7 @@ describe("The strategy's helpers on what no matrix game hands them (P1-10b41)", 
         () => fn('botAssumedChar')(theInputOf({ players: [{}] }, 0), { id: 3, player: 1, items: [{ name: 'a ring' }] }),
       ]),
     ).toBe(
-      '[false,false,true,false,true,0,0,1,0,0,0,0,0,0,{"force":0,"value":0,"hasKing":false,"units":0},{"force":0,"value":50,"hasKing":true,"units":0},[],false,false,[],[{"g":{"id":5,"player":0,"location":3,"skills":{"melee":2}},"loc":3,"val":2},{"g":{"id":4,"player":0,"location":2},"loc":2,"val":0}],false,{"generals":{},"heroes":{}},{"generals":{},"heroes":{}},{"generals":{},"heroes":{}},{"id":3,"name":"","player":1,"race":"","alignment":"","temper":"","hp":20,"maxHp":20,"skills":{"melee":3,"archery":2,"tactical":2,"elemental":2},"aptitude":{"melee":0,"archery":0,"tactical":0,"march":0,"naval":0,"sage":0,"spy":0,"thief":0,"druid":0,"explorer":0,"white":0,"psychic":0,"illusory":0,"elemental":0,"necromancy":0},"armies":[],"items":[],"alive":true,"merits":0,"taxBonus":0,"pay":0,"spellsUsedThisTurn":[],"locationName":""}]',
+      '[false,false,true,false,true,0,0,1,0,0,0,0,0,12,{"force":0,"value":0,"hasKing":false,"units":0},{"force":0,"value":50,"hasKing":true,"units":0},[],false,false,[],[{"g":{"id":5,"player":0,"location":3,"skills":{"melee":2}},"loc":3,"val":2},{"g":{"id":4,"player":0,"location":2},"loc":2,"val":0}],false,{"generals":{},"heroes":{}},{"generals":{},"heroes":{}},{"generals":{},"heroes":{}},{"id":3,"name":"","player":1,"race":"","alignment":"","temper":"","hp":20,"maxHp":20,"skills":{"melee":3,"archery":2,"tactical":2,"elemental":2},"aptitude":{"melee":0,"archery":0,"tactical":0,"march":0,"naval":0,"sage":0,"spy":0,"thief":0,"druid":0,"explorer":0,"white":0,"psychic":0,"illusory":0,"elemental":0,"necromancy":0},"armies":[],"items":[],"alive":true,"merits":0,"taxBonus":0,"pay":0,"spellsUsedThisTurn":[],"locationName":""}]',
     );
   });
   test('the musters, a garrison, a hire and the kinds a province raises, with lists and fields missing', () => {
@@ -2799,7 +2800,8 @@ describe('The Spring orders pass on what no matrix game hands it (P1-10b42)', ()
     },
   );
   test('a feint: a unit to a hero at the general’s side, to draw the enemy host off his target', () => {
-    // the second front's target is the world's: R-253's quarter-wild world names the province to the NW Kraken Maw
+    // the second front's target is the world's: R-253's quarter-wild world, its Druidic homes dealt from forest and
+    // jungle (B-09a), names the province to the NW Red Sound
     expect(
       JSON.stringify([
         feint(),
@@ -2821,7 +2823,7 @@ describe('The Spring orders pass on what no matrix game hands it (P1-10b42)', ()
         }),
       ]),
     ).toBe(
-      '[[["leave_army|Men-at-Arms ##.0|Feint \u2014 Men-at-Arms ##.0 to Hero # to draw Hero # into Teeth Reef","move|dir:SE|Attack Wide Waters","defend||Hold","defend||Hold","defend||Hold"],["move|dir:NE|Feint on Teeth Reef (draw Hero # away from Wide Waters)","defend||Hold","defend||Hold","defend||Hold","defend||Hold"]],[["leave_army|Men-at-Arms ##.0|Feint \u2014 Men-at-Arms ##.0 to Hero # to draw Hero # into Teeth Reef","move|dir:SE|Attack Wide Waters","defend||Hold","defend||Hold","defend||Hold"],["move|dir:NE|Feint on Teeth Reef (draw Hero # away from Wide Waters)","defend||Hold","defend||Hold","defend||Hold","defend||Hold"]],[["leave_army|Men-at-Arms ##.0,Men-at-Arms ##.1|Second front \u2014 2 units to Hero # for Kraken Maw","move|dir:SE|Attack Wide Waters","defend||Hold","defend||Hold","defend||Hold"],["move|dir:NW|Attack Kraken Maw (second front)","defend||Hold Kraken Maw","defend||Hold Kraken Maw","defend||Hold Kraken Maw","defend||Hold Kraken Maw"]],[["leave_army|Men-at-Arms ##.0|Feint \u2014 Men-at-Arms ##.0 to Hero # to draw Hero # into Teeth Reef","defend||Watch","move|dir:SE|Attack Wide Waters","defend||Hold","defend||Hold"],["move|dir:NE|Feint on Teeth Reef (draw Hero # away from Wide Waters)","defend||Hold","defend||Hold","defend||Hold","defend||Hold"]]]',
+      '[[["leave_army|Men-at-Arms ##.0|Feint \u2014 Men-at-Arms ##.0 to Hero # to draw Hero # into Teeth Reef","move|dir:SE|Attack Wide Waters","defend||Hold","defend||Hold","defend||Hold"],["move|dir:NE|Feint on Teeth Reef (draw Hero # away from Wide Waters)","defend||Hold","defend||Hold","defend||Hold","defend||Hold"]],[["leave_army|Men-at-Arms ##.0|Feint \u2014 Men-at-Arms ##.0 to Hero # to draw Hero # into Teeth Reef","move|dir:SE|Attack Wide Waters","defend||Hold","defend||Hold","defend||Hold"],["move|dir:NE|Feint on Teeth Reef (draw Hero # away from Wide Waters)","defend||Hold","defend||Hold","defend||Hold","defend||Hold"]],[["leave_army|Men-at-Arms ##.0,Men-at-Arms ##.1|Second front \u2014 2 units to Hero # for Red Sound","move|dir:SE|Attack Wide Waters","defend||Hold","defend||Hold","defend||Hold"],["move|dir:NW|Attack Red Sound (second front)","defend||Hold Red Sound","defend||Hold Red Sound","defend||Hold Red Sound","defend||Hold Red Sound"]],[["leave_army|Men-at-Arms ##.0|Feint \u2014 Men-at-Arms ##.0 to Hero # to draw Hero # into Teeth Reef","defend||Watch","move|dir:SE|Attack Wide Waters","defend||Hold","defend||Hold"],["move|dir:NE|Feint on Teeth Reef (draw Hero # away from Wide Waters)","defend||Hold","defend||Hold","defend||Hold","defend||Hold"]]]',
     );
   });
   test('the pass on no realms and on a world that lacks its lists', () => {
@@ -4494,6 +4496,8 @@ describe('The specialists on what no matrix game hands them (P1-10b46)', () => {
       results([
         () => fn('botSpyOrders')(theInputOf(G(null), 0), hero(), []),
         () => fn('botSpyOrders')(theInputOf(G(9), 0), hero(), []),
+        // (Grim leads his host next to realm 0's land, so it sees him there (B-09a): with the note from no turn, the spy
+        // shadows him as he stands)
         () => fn('botSpyOrders')(theInputOf(G(2, { turn: 0 }), 0), hero(), []),
         () =>
           fn('botCloakPre')(theInputOf(G(2), 0), hero({ skills: { illusory: 1 } }), [null], aProvince({ owner: 1 })),
@@ -4521,7 +4525,7 @@ describe('The specialists on what no matrix game hands them (P1-10b46)', () => {
           ),
       ]),
     ).toBe(
-      '[[{"action":"move","target":"dir:E","extra":"","desc":"Slip into Hold1"},{"action":"spy","target":"","extra":"","desc":"Spy on Hold1"},{"action":"spy","target":"","extra":"","desc":"Spy on Hold1"},{"action":"defend","target":"","extra":"","desc":"Lie in wait"},{"action":"defend","target":"","extra":"","desc":"Lie in wait"}],[{"action":"move","target":"dir:E","extra":"","desc":"Slip into Hold1"},{"action":"spy","target":"","extra":"","desc":"Spy on Hold1"},{"action":"spy","target":"","extra":"","desc":"Spy on Hold1"},{"action":"defend","target":"","extra":"","desc":"Lie in wait"},{"action":"defend","target":"","extra":"","desc":"Lie in wait"}],[{"action":"move","target":"dir:E","extra":"","desc":"Slip into Hold1"},{"action":"spy","target":"","extra":"","desc":"Spy on Hold1"},{"action":"spy","target":"","extra":"","desc":"Spy on Hold1"},{"action":"defend","target":"","extra":"","desc":"Lie in wait"},{"action":"defend","target":"","extra":"","desc":"Lie in wait"}],[null],[{"action":"assassinate","target":"4","extra":"","desc":"Assassinate Brannoc"},{"action":"defend","target":"","extra":"","desc":"Lie in wait"},{"action":"defend","target":"","extra":"","desc":"Lie in wait"},{"action":"defend","target":"","extra":"","desc":"Lie in wait"},{"action":"defend","target":"","extra":"","desc":"Lie in wait"}],[{"action":"sabotage","target":"1","extra":"","desc":"Sabotage Hold1"},{"action":"defend","target":"","extra":"","desc":"Lie in wait"},{"action":"defend","target":"","extra":"","desc":"Lie in wait"},{"action":"defend","target":"","extra":"","desc":"Lie in wait"},{"action":"defend","target":"","extra":"","desc":"Lie in wait"}]]',
+      '[[{"action":"move","target":"dir:E","extra":"","desc":"Slip into Hold1"},{"action":"spy","target":"","extra":"","desc":"Spy on Hold1"},{"action":"spy","target":"","extra":"","desc":"Spy on Hold1"},{"action":"defend","target":"","extra":"","desc":"Lie in wait"},{"action":"defend","target":"","extra":"","desc":"Lie in wait"}],[{"action":"move","target":"dir:E","extra":"","desc":"Slip into Hold1"},{"action":"spy","target":"","extra":"","desc":"Spy on Hold1"},{"action":"spy","target":"","extra":"","desc":"Spy on Hold1"},{"action":"defend","target":"","extra":"","desc":"Lie in wait"},{"action":"defend","target":"","extra":"","desc":"Lie in wait"}],[{"action":"move","target":"dir:W","extra":"","desc":"Shadow Grim"},{"action":"spy","target":"char:2","extra":"","desc":"Spy on Grim"},{"action":"spy","target":"","extra":"","desc":"Spy on Hold2"},{"action":"defend","target":"","extra":"","desc":"Lie in wait"},{"action":"defend","target":"","extra":"","desc":"Lie in wait"}],[null],[{"action":"assassinate","target":"4","extra":"","desc":"Assassinate Brannoc"},{"action":"defend","target":"","extra":"","desc":"Lie in wait"},{"action":"defend","target":"","extra":"","desc":"Lie in wait"},{"action":"defend","target":"","extra":"","desc":"Lie in wait"},{"action":"defend","target":"","extra":"","desc":"Lie in wait"}],[{"action":"sabotage","target":"1","extra":"","desc":"Sabotage Hold1"},{"action":"defend","target":"","extra":"","desc":"Lie in wait"},{"action":"defend","target":"","extra":"","desc":"Lie in wait"},{"action":"defend","target":"","extra":"","desc":"Lie in wait"},{"action":"defend","target":"","extra":"","desc":"Lie in wait"}]]',
     );
   });
   test('the thief: a mark of no items or units, one unseen this turn, ground of no garrison, the vaults out of reach', () => {
@@ -6225,17 +6229,19 @@ describe("A bot caster plans the casts the Cast Spell order allows him (R-123): 
 // A hero out of the realm's sight is planned against from its note on him (where he was last placed, the host he led
 // then), and counted fallen only once the realm has word of his death; a rival realm is beaten by its mark alone.
 describe("A rival hero as the bot's realm last saw him (B-17k1, R-043)", () => {
-  /** Realm 0 (the bot, its land the west end) at war with realm 1 (the east end), on a row of six provinces; the
-   *  middle two are ground realm 0 has walked but holds no eyes on. */
+  /** Realm 0 (the bot, its land the west end) at war with realm 1 (the east end), on a row of eight provinces; 1 and 2
+   *  are ground realm 0 has walked but holds no eyes on. The map wraps east to west, so 7 lies next to 0: the row is
+   *  eight wide so that realm 1's hero in 5 stands two provinces off realm 0's land, out of its sight (B-09a: one
+   *  leading armies next to it is seen). */
   const aWorld = (lists: Record<string, unknown> = {}): Raw => ({
     turn: 6,
     relations: { '0-1': 'enemy' },
     players: [{ gold: 40, alignment: 'Good' }, { alignment: 'Evil' }],
     turnOrders: {},
     world: {
-      cols: 6,
+      cols: 8,
       rows: 1,
-      provinces: [0, 1, 2, 3, 4, 5].map((i) => ({
+      provinces: [0, 1, 2, 3, 4, 5, 6, 7].map((i) => ({
         id: i,
         row: 0,
         col: i,

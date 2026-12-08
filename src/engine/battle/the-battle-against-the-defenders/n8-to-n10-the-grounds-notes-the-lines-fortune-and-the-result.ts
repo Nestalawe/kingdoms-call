@@ -12,12 +12,14 @@ import {
   KC_A_COMMANDERS_TACTICAL_AND_NAVAL_IN_A_BATTLE,
   KC_THE_DEFENDERS_EDGE_AND_A_REALMS_HOME_GROUND_IN_A_BATTLE,
   KC_THE_MASTERY_ORDERS_FACTORS_IN_A_BATTLE,
+  KC_THE_STRENGTH_A_SANCTUARYS_WARDS_LEAVE_THE_CASTERS_ENEMIES_IN_A_BATTLE,
   PRIMAL_ARMY_DEFS_P,
 } from '../../../content/kingdoms-call-data.ts';
 import { kcRng } from '../../rng.ts';
 import {
   theAlignmentASideFightsUnder,
   theChanceOfZealARealmsAlignmentGivesASide,
+  theChanceOfZealOfADefenderOnConsecratedGround,
   theFactorConsecratedGroundWeakensAnAttackersHostBy,
   theFervourOfASide,
 } from '../../rules/the-registry-of-alignment-abilities.ts';
@@ -100,8 +102,8 @@ export function theGroundsNotesTheLinesTheFortuneAndTheResultOfTheBattleAgainstT
     tactSkill: theAttackersTacticalBeforeTheMagic,
     isLandBattle,
     defBonus,
-    homeBonus,
     atkHomeBonus,
+    theRealmOfTheGarrison,
     MISSILE_ARMIES,
     archSkillAtk,
     archMissileBonus,
@@ -273,11 +275,12 @@ export function theGroundsNotesTheLinesTheFortuneAndTheResultOfTheBattleAgainstT
           reason: { kind: 'tactical', multiplier: tacMulted(defTactBonus, defHero) },
           m: tacMulted(defTactBonus, defHero),
         });
+      // the creed of the realm that holds the province, as the defenders' header counts it (Home of the Wild: R-164)
       return ladderRow(
         turnContext,
         a,
         defHero,
-        null,
+        prov.owner != null ? G.players[prov.owner]?.alignment : null,
         prov.terrain,
         {
           force: defenders,
@@ -297,6 +300,25 @@ export function theGroundsNotesTheLinesTheFortuneAndTheResultOfTheBattleAgainstT
   // use.
   battleLineTotal(defsWithStr, defLineWidth, defFlankDisc); // undamaged, before whole-force (2026-09-24); its total read by nothing, the call kept as it was
   // (Illusory Terrain is applied per-unit above, folded into each attacker's strength.)
+  // WHITE L7 — Sanctuary (R-164, B-09a): against a realm's garrison, as between heroes, the enemies of the warding
+  // caster's realm fight at −25% in the warded province this turn, the attacker or the garrison.
+  const _sanctBy = theRealmOfTheGarrison && prov._sanctuaryTurn === G.turn ? prov._sanctuaryBy : null;
+  const atkSanct =
+    _sanctBy != null && c.player !== _sanctBy
+      ? KC_THE_STRENGTH_A_SANCTUARYS_WARDS_LEAVE_THE_CASTERS_ENEMIES_IN_A_BATTLE.theFactorOnEachSideNotTheCastersRealm
+      : 1;
+  const defSanct =
+    _sanctBy != null && prov.owner !== _sanctBy
+      ? KC_THE_STRENGTH_A_SANCTUARYS_WARDS_LEAVE_THE_CASTERS_ENEMIES_IN_A_BATTLE.theFactorOnEachSideNotTheCastersRealm
+      : 1;
+  if (atkSanct < 1)
+    narrate(narrative, {
+      kind: "the sanctuary wards of the province sap a side's attackers",
+      provName: prov.name,
+      sideName: atkSide,
+    });
+  if (defSanct < 1)
+    narrate(narrative, { kind: 'the sanctuary wards of the province sap its garrison', provName: prov.name });
   // L7/L9 MASTERY ORDER battle modifiers vs an NPC garrison (c is always the attacker here;
   // Feigned Retreat is purely defensive and correctly has no place on an attack).
   let atkOrdN = 1;
@@ -320,7 +342,7 @@ export function theGroundsNotesTheLinesTheFortuneAndTheResultOfTheBattleAgainstT
   }
 
   // Fanaticism check: the attacker's chance of zeal its realm's alignment gives (the alignment abilities' registry,
-  // P1-19au1); the defenders never roll
+  // P1-19au1); a realm's garrison rolls below (R-164), a province's neutral defenders never
   const align = theAlignmentASideFightsUnder(theAttackersRealm?.alignment);
   const fanatic =
     kcRng() <
@@ -359,6 +381,40 @@ export function theGroundsNotesTheLinesTheFortuneAndTheResultOfTheBattleAgainstT
       sideName: atkSide,
       undeadHeroFanaticismPct: Math.round((UNDEAD_SKEL_HERO_FAN - 1) * 100),
     });
+  // R-164 (B-09a): a realm's garrison rolls its creed's zeal (its discoveries' share too), after the attacker, at
+  // double the chance on its realm's consecrated ground. Its creed's other fervours (savage fury, skeletal fervour)
+  // need a commander to stir them, so it fights with none (the maintainers' answer of 8 December 2026).
+  const _garrisonOnConsecratedGround = !!theRealmOfTheGarrison && isConsecrated(theRealmOfTheGarrison, prov.id);
+  const _garrisonsChanceOfZeal = theRealmOfTheGarrison
+    ? Math.max(
+        0,
+        theChanceOfZealARealmsAlignmentGivesASide(theRealmOfTheGarrison.alignment) +
+          whatARealmsDiscoveriesAddToASidesFanaticism(theRealmOfTheGarrison, {
+            theSide: 'def',
+            theGround: prov.terrain,
+            theForce: defenders,
+          }),
+      )
+    : 0;
+  const garrisonFanatic =
+    !!theRealmOfTheGarrison &&
+    kcRng() <
+      (_garrisonOnConsecratedGround
+        ? theChanceOfZealOfADefenderOnConsecratedGround({ theChance: _garrisonsChanceOfZeal })
+        : _garrisonsChanceOfZeal);
+  const defFanMult = theRealmOfTheGarrison
+    ? theFervourOfASide(theRealmOfTheGarrison.alignment, {
+        isItSeizedByZeal: garrisonFanatic,
+        isItLedByTheKing: false,
+        theForce: [],
+      }).theFactor
+    : 1;
+  if (garrisonFanatic)
+    narrate(narrative, {
+      kind: "a realm's garrison fights with fanatical zeal",
+      provName: prov.name,
+      onConsecratedGround: _garrisonOnConsecratedGround,
+    });
   const discArmyBonus = 1 + whatARealmsDiscoveriesAddToTheWholeArmy();
   if (discArmyBonus > 1)
     narrate(narrative, {
@@ -368,6 +424,8 @@ export function theGroundsNotesTheLinesTheFortuneAndTheResultOfTheBattleAgainstT
 
   // Apply discovery bonuses to final attack str
   const finalAtkMod = discArmyBonus;
+  // …and a realm's garrison its own realm's (R-164), as between heroes
+  const defDiscBonus = theRealmOfTheGarrison ? 1 + whatARealmsDiscoveriesAddToTheWholeArmy() : 1;
   // DIVINE — Consecrate: an Undead/Evil realm assaulting consecrated ground fights at −15% (the alignment abilities'
   // registry's runner, P1-19au2).
   const _consecNPCFactor =
@@ -393,11 +451,14 @@ export function theGroundsNotesTheLinesTheFortuneAndTheResultOfTheBattleAgainstT
     { reason: 'fanaticism', m: fanMult },
     { reason: 'discoveries', m: finalAtkMod },
     { reason: 'consecrated-ground', m: _consecNPCFactor },
+    { reason: 'sanctuary-wards', m: atkSanct },
   ];
   const _nDefFM: AForceWideModifierOfASide[] = [
+    { reason: 'fanaticism', m: defFanMult },
     { reason: 'defenders-position', m: defBonus },
-    { reason: 'home', m: homeBonus },
     { reason: 'morale', m: _npcDefMorale },
+    { reason: 'discoveries', m: defDiscBonus },
+    { reason: 'sanctuary-wards', m: defSanct },
     { reason: 'orders', m: defOrdN },
   ];
   const _gA: { grid?: BattleGrid } = {},
@@ -531,6 +592,13 @@ export function theGroundsNotesTheLinesTheFortuneAndTheResultOfTheBattleAgainstT
   const won = margin >= 0;
   // ORC — Raiders' Muster (2026-10-11, Toby): an orc realm's win in an orcish province (the end-of-turn pass reads the flag).
   if (won && doesTheWinnersRaceFlagTheProvinceItWonABattleIn(theAttackersRealm?.race, { theProvincesRace: prov.race }))
+    prov._raidersMuster = G.turn;
+  // …and a realm's garrison that holds (R-164), as between heroes
+  if (
+    !won &&
+    theRealmOfTheGarrison &&
+    doesTheWinnersRaceFlagTheProvinceItWonABattleIn(theRealmOfTheGarrison.race, { theProvincesRace: prov.race })
+  )
     prov._raidersMuster = G.turn;
   // Tactical gain for winning a land battle is rolled AT THE END of the battle (just before the
   // return) so the 📈 line closes the battle report instead of preceding it in the chronicle.

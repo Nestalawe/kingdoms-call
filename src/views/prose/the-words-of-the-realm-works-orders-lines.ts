@@ -62,8 +62,8 @@ export function theWordsOfTheRealmWorksOrdersLine(fact: TheFactOfTheRealmWorksOr
       return `${fact.heroName}'s call goes unanswered — only the folk of a Good realm rise for their king unpaid.`;
     case "only the king's voice carries the Call to Arms":
       return `${fact.heroName}: only the KING's voice carries the Call to Arms.`;
-    case 'the realm has already answered a Call to Arms this turn':
-      return `${fact.heroName}: the realm has already answered one Call to Arms this turn — the folk cannot muster twice in a season.`;
+    case "the king has already given a king's order of this kind this turn":
+      return `${fact.heroName}: the king has already given a ${fact.orderName} order this turn — a king gives each kind of his orders only once a turn.`;
     case 'a Call to Arms must name a province of the realm':
       return `${fact.heroName}: Call to Arms must name a province you control this phase.`;
     case 'only the folk of settled land answer a Call to Arms':

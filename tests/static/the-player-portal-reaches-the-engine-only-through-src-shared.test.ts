@@ -25,7 +25,7 @@
 // of their rows by name, `actionsFor` asks its two checks of who may give one, and `KING_ONLY_ACTIONS` is retired; the target
 // widget (`buildTargetField`) asks the same two checks, and the places that state a number of an alignment order (the
 // widget's words, the Move note's bound beasts, the Blood Offering's hint, the ledger's fallback) read the row's, while
-// `ONCE_PER_TURN_ACTIONS` names Call to Arms by its row (P1-11d8); the mastery orders' table (`L79_ORDERS`) imports
+// `ONCE_PER_TURN_ACTIONS` names the king's orders by their rows (P1-11d8; R-256); the mastery orders' table (`L79_ORDERS`) imports
 // the content's rows, builds each order's name, skill and level from its row, writes none out, and holds the form's
 // own fields of every row once (P1-11d10), each hint opening with its row's skill and level (P1-11d13); the Explore
 // forecast (`exploreGainFor`) asks the folder's `theShareOfAProvinceAnExploreOrderMaps`, and no portal file reads the
@@ -453,7 +453,7 @@ describe('the player portal reaches the engine only through src/shared/', () => 
     // (P1-11d8) buildTargetField gated each creed order by a comparison of the realm's creed with a literal and the
     // king's three by `c.isKing`; it asks the folder's two checks now (d7's, as actionsFor does), through the row
     // ALIGN_ACTIONS holds by name. The numbers its words, the ledger's fallback, the Move note's column and the Blood
-    // Offering's hint state are the rows' (read, not written again); ONCE_PER_TURN_ACTIONS names Call to Arms by its row.
+    // Offering's hint state are the rows' (read, not written again); ONCE_PER_TURN_ACTIONS names the king's orders by their rows.
     const widget = 'ui/player/order-targets.ts';
     const called = namesCalledIn(widget, 'buildTargetField');
     const [creedCheck, kingCheck] = THE_TWO_CHECKS_OF_WHO_MAY_GIVE_AN_ALIGNMENT_ORDER;
@@ -519,7 +519,8 @@ describe('the player portal reaches the engine only through src/shared/', () => 
     expect(column.split('(bound by the Wild Hunt)')).toHaveLength(2);
     // the once-a-turn list
     const once = initializersDeclaredIn('ui/player/pre-orders.ts', 'ONCE_PER_TURN_ACTIONS').join('\n');
-    expect(once).toContain(`${THE_NAME_OF_AN_ALIGNMENT_ORDER}('call-to-arms')`);
+    // every king's order (R-256), by the rows' king's mark
+    expect(once).toContain('theNamesTheFormWritesOfTheKingsOrders()');
     expect(once).not.toMatch(/['"]Call to Arms['"]/);
   });
 

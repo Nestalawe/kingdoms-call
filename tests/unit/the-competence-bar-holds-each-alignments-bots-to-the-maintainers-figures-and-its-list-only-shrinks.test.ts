@@ -131,10 +131,10 @@ const inGames = (n: number) => (j: number) => j < n;
 const inNormalGames = (n: number) => (j: number, mode: AMode) => mode === 'hostile' || j < n;
 
 describe('the competence bar', () => {
-  test("the classes are the registry's: five main orders (the alignment orders), five battle-time, twelve set-up", () => {
+  test("the classes are the registry's: five main orders (the alignment orders), five battle-time, thirteen set-up (a Druidic home of forest or jungle the newest)", () => {
     expect([...THE_MAIN_ORDERS].sort()).toEqual(Object.keys(THE_ALIGNMENT_ORDERS).sort());
     expect(THE_BATTLE_TIME_ABILITIES).toHaveLength(5);
-    expect(THE_SET_UP_ABILITIES).toHaveLength(12);
+    expect(THE_SET_UP_ABILITIES).toHaveLength(13);
     expect(THE_COMPETENCE_BARS_FIGURES).toMatchObject({ margin: 0.1, sure: 0.99, aMainOrdersShare: 0.5 });
   });
 

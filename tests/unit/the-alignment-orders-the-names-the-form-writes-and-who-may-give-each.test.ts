@@ -7,15 +7,19 @@
 // with-the-engine, "the order list offers a hero exactly the orders the turn lets him give …") alike: these cases
 // write each order's creed and mark out as the books state them, and go red. The file imports only the content, so
 // the test imports it as it is, with no engine loaded.
-// Level 1 (unit): two functions of a row and a creed or a rank, and the form's names.
+// Each kind of king's order is given once a turn (R-256, B-09a): the check of a realm's record of the turn each was last
+// given, and the king's orders the form's once-a-turn list names.
+// Level 1 (unit): three functions of a row and a creed, a rank or a realm's record, and the form's names.
 import { expect, test } from 'vitest';
 import { KC_ALIGNMENTS } from '../../src/content/kingdoms-call-data.ts';
 import { THE_ALIGNMENT_ORDERS } from '../../src/content/alignment-abilities-their-keys-names-numbers-and-words.ts';
 import {
   aHeroMayGiveTheAlignmentOrderAsKingOrNot,
   aRealmOfThisCreedMayGiveTheAlignmentOrder,
+  aKingsOrderOfThisKindWasGivenThisTurn,
   theAlignmentOrdersByTheNameTheFormWrites,
   theNameTheFormWritesOfTheAlignmentOrder,
+  theNamesTheFormWritesOfTheKingsOrders,
 } from '../../src/engine/rules-on-plain-values/the-alignment-orders-the-names-the-form-writes-and-who-may-give-each.ts';
 
 const slugs = Object.keys(THE_ALIGNMENT_ORDERS) as (keyof typeof THE_ALIGNMENT_ORDERS)[];
@@ -73,4 +77,22 @@ test('the names the order form writes: each by its slug, and the orders by their
   // a new table each time: a caller that changes its own leaves the next one as the rows are
   delete byName['Broker'];
   expect(Object.keys(theAlignmentOrdersByTheNameTheFormWrites())).toContain('Broker');
+});
+
+test("each kind of king's order is given once a turn (R-256): one given this turn is refused, one given last turn or another kind is not, and a hero's order never", () => {
+  const given = { consecrate: 7, call_to_arms: 6 };
+  const refusedOnTurn7 = slugs.filter((slug) =>
+    aKingsOrderOfThisKindWasGivenThisTurn(THE_ALIGNMENT_ORDERS[slug], given, 7),
+  );
+  expect(refusedOnTurn7).toEqual(['consecrate']);
+  // a realm that has given none yet
+  expect(
+    slugs.filter((slug) => aKingsOrderOfThisKindWasGivenThisTurn(THE_ALIGNMENT_ORDERS[slug], undefined, 7)),
+  ).toEqual([]);
+  // a hero's order, though its key were recorded, is never limited so
+  expect(aKingsOrderOfThisKindWasGivenThisTurn(THE_ALIGNMENT_ORDERS['perform-rite'], { rite: 7 }, 7)).toBe(false);
+});
+
+test("the order form's once-a-turn list names the king's orders: Consecrate, Call to Arms and Broker", () => {
+  expect(theNamesTheFormWritesOfTheKingsOrders()).toEqual(['Consecrate', 'Call to Arms', 'Broker']);
 });

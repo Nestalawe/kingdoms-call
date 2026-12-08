@@ -587,7 +587,11 @@ export const RealmSchema = z.object({
   heirPending: z.boolean().optional(),
   knownDeadHeroIds: z.array(z.number()).optional(),
   seenDeadHeroIds: z.array(z.unknown()).optional(),
+  // the turn the realm's king last gave a Call to Arms: written by builds before B-09a; read by nothing since (its
+  // record is _theTurnEachKingsOrderWasLastGiven's)
   _calledToArmsTurn: z.number().optional(),
+  // the turn the realm's king last gave each kind of king's order, by the order's key (R-256: each kind once a turn)
+  _theTurnEachKingsOrderWasLastGiven: z.record(z.string(), z.number()).optional(),
   _botStall: z.number().optional(),
   _botWar: z.record(z.string(), z.object({ since: z.number().optional(), peaceAt: z.number().optional() })).optional(),
   // the battles between two realms this realm fought, as its report told them, kept as the world keeps their news (R-242)

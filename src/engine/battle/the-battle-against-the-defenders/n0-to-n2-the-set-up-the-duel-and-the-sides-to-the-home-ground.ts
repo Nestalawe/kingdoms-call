@@ -128,6 +128,10 @@ export function theSetUpTheDuelAndTheSidesOfTheBattleAgainstTheDefenders(
   // commander) must not read like a neutral fight — name the crown that holds it and colour its
   // garrison as theirs.
   const _npcOwnersRealm = prov.owner != null ? G.players[prov.owner] : undefined;
+  // R-164 (B-09a): a realm's garrison with no hero to lead it fights with its realm's rules, as a hero's host would: the
+  // realm it fights for (none for a province's neutral defenders, or defenders a guard leads)
+  const theRealmOfTheGarrison =
+    prov.owner != null && prov.owner !== c.player && !neutralGuardHero ? _npcOwnersRealm : undefined;
   const _npcOwnerName = _npcOwnersRealm ? _npcOwnersRealm.name || null : null;
   const _npcHeldBy: TheDefendersOfAProvince = neutralGuardHero
     ? { kind: 'the defenders led by their guard', guardName: neutralGuardHero.name.replace(' (wandering)', '') }
@@ -346,7 +350,16 @@ export function theSetUpTheDuelAndTheSidesOfTheBattleAgainstTheDefenders(
 
   // Terrain and defender bonus sd03 Siege Engines: attacker with this discovery reduces defender
   // bonus
-  let defBonus: number = KC_THE_DEFENDERS_EDGE_AND_A_REALMS_HOME_GROUND_IN_A_BATTLE.theDefendersEdge; // sd03 Siege Engines is now an ordinary `siege` effect (below)
+  // home ground belongs ONLY to the province's founding owner — their own garrison defending it
+  // (×1.2, i.e. ×1.5 total with the defender's edge), or the founder attacking to win their
+  // captured capital back (×1.5). Any other holder gets nothing. R-164 (B-09a): the home's ×1.2 is folded into the
+  // defenders' edge before the siege, as between heroes, so the attacker's siegecraft cuts it too.
+  const _founderN = homeFounderOf(G, prov.id);
+  const isHome = _founderN != null && prov.owner === _founderN;
+  const atkHome = _founderN != null && c.player === _founderN && prov.owner !== _founderN;
+  let defBonus: number =
+    KC_THE_DEFENDERS_EDGE_AND_A_REALMS_HOME_GROUND_IN_A_BATTLE.theDefendersEdge *
+    (isHome ? KC_THE_DEFENDERS_EDGE_AND_A_REALMS_HOME_GROUND_IN_A_BATTLE.aRealmHoldingItsHomeProvince : 1); // sd03 Siege Engines is now an ordinary `siege` effect (below)
   {
     const _sg = whatARealmsDiscoveriesAddToASiege(theAttackersRealm, {
       theAttackersUnits: asItsGuardReadsIt(c.armies) ?? [],
@@ -388,12 +401,7 @@ export function theSetUpTheDuelAndTheSidesOfTheBattleAgainstTheDefenders(
   }
   // (The Wyverns' cut to a neutral defence's bonus, Dread's stand-in here, was retired with the unit
   // abilities, 2026-10-11: Terror From Above bears on the strongest front unit, in battleFaceSide.)
-  // home ground belongs ONLY to the province's founding owner — their own garrison defending it
-  // (×1.2, i.e. ×1.5 total with the defender's edge), or the founder attacking to win their
-  // captured capital back (×1.5). Any other holder gets nothing.
-  const _founderN = homeFounderOf(G, prov.id);
-  const isHome = _founderN != null && prov.owner === _founderN;
-  const atkHome = _founderN != null && c.player === _founderN && prov.owner !== _founderN;
+  // (the home ground, above, in the defenders' edge)
   if (isHome) narrate(narrative, { kind: 'the defenders fight on home soil' });
   if (atkHome)
     narrate(narrative, {
@@ -417,9 +425,6 @@ export function theSetUpTheDuelAndTheSidesOfTheBattleAgainstTheDefenders(
       });
     }
   } // defOwn discoveries
-  const homeBonus = isHome
-    ? KC_THE_DEFENDERS_EDGE_AND_A_REALMS_HOME_GROUND_IN_A_BATTLE.aRealmHoldingItsHomeProvince
-    : 1;
   const atkHomeBonus = atkHome
     ? KC_THE_DEFENDERS_EDGE_AND_A_REALMS_HOME_GROUND_IN_A_BATTLE.aRealmRetakingItsHomeProvince
     : 1;
@@ -451,8 +456,8 @@ export function theSetUpTheDuelAndTheSidesOfTheBattleAgainstTheDefenders(
     tactSkill,
     isLandBattle,
     defBonus,
-    homeBonus,
     atkHomeBonus,
+    theRealmOfTheGarrison,
     MISSILE_ARMIES,
     skillLabels,
     archSkillAtk,

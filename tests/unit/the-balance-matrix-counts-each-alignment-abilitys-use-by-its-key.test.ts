@@ -1,5 +1,5 @@
 // The count of each alignment ability's use by its key
-// (tools/the-seeded-games-their-setup-and-their-figures/the-count-of-each-alignment-abilitys-use-by-its-key.ts, B-17c): each of the 51 keys has one counting rule, and a map that leaves one out isn't the map's type. Each
+// (tools/the-seeded-games-their-setup-and-their-figures/the-count-of-each-alignment-abilitys-use-by-its-key.ts, B-17c): each of the 52 keys has one counting rule, and a map that leaves one out isn't the map's type. Each
 // kind of rule counts for the realm it should and only for a realm of its ability's alignment: a line's kind, from the
 // place the line names the realm; an order that takes effect, from the lines it writes when it does (each refusal of
 // each order is no use: A14); a fact, from what the fact records; the state,
@@ -85,8 +85,8 @@ describe('the map', () => {
     expect(aMapLessOneKeyIsNotTheMapsType).toBe(false);
     expect(theWholeMapIsTheMapsType).toBe(true);
   });
-  test('one battle factor is not countable yet and three are stand-ins: 47 of the 51 keys count a use', () => {
-    expect(Object.keys(HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED)).toHaveLength(51);
+  test('one battle factor is not countable yet and three are stand-ins: 48 of the 52 keys count a use', () => {
+    expect(Object.keys(HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED)).toHaveLength(52);
     expect(THE_KEYS_NOT_COUNTABLE_YET).toEqual(['home-of-the-wild']);
     expect(THE_KEYS_COUNTED_BY_A_STAND_IN).toEqual([
       'creatures-follow-without-a-druid',
@@ -500,6 +500,14 @@ const EACH_ORDER_TAKING_EFFECT: Readonly<Record<AnOrdersKey, LineFact>> = {
 const EACH_REFUSAL: readonly (readonly [AnOrdersKey, LineFact])[] = [
   ['consecrate', { kind: 'only the king can consecrate ground', heroName: 'Aldric' }],
   ['consecrate', { kind: 'the gods answer a consecration only from a Divine crown', heroName: 'Aldric' }],
+  [
+    'consecrate',
+    {
+      kind: "the king has already given a king's order of this kind this turn",
+      heroName: 'Aldric',
+      orderName: 'Consecrate',
+    },
+  ],
   ['consecrate', { kind: 'only a province of the realm can be consecrated', heroName: 'Aldric' }],
   ['consecrate', { kind: 'the home marches were anointed at the coronation', heroName: 'Aldric' }],
   ['consecrate', { kind: 'the province is already consecrated', provinceName: 'Thornmere' }],
@@ -525,7 +533,14 @@ const EACH_REFUSAL: readonly (readonly [AnOrdersKey, LineFact])[] = [
   ],
   ['call-to-arms', { kind: "only a Good realm's folk answer a Call to Arms", heroName: 'Dunstan' }],
   ['call-to-arms', { kind: "only the king's voice carries the Call to Arms", heroName: 'Dunstan' }],
-  ['call-to-arms', { kind: 'the realm has already answered a Call to Arms this turn', heroName: 'Dunstan' }],
+  [
+    'call-to-arms',
+    {
+      kind: "the king has already given a king's order of this kind this turn",
+      heroName: 'Dunstan',
+      orderName: 'Call to Arms',
+    },
+  ],
   ['call-to-arms', { kind: 'a Call to Arms must name a province of the realm', heroName: 'Dunstan' }],
   [
     'call-to-arms',
@@ -533,6 +548,14 @@ const EACH_REFUSAL: readonly (readonly [AnOrdersKey, LineFact])[] = [
   ],
   ['broker', { kind: 'only a Neutral crown keeps brokers', heroName: 'Corran' }],
   ['broker', { kind: "only the king commands the realm's brokers", heroName: 'Corran' }],
+  [
+    'broker',
+    {
+      kind: "the king has already given a king's order of this kind this turn",
+      heroName: 'Corran',
+      orderName: 'Broker',
+    },
+  ],
   ['broker', { kind: 'the brokers find no such hero within reach', heroName: 'Corran' }],
   ['broker', { kind: 'a hero just released from service hears no offers this turn', heroName: 'Wenna' }],
   ['broker', { kind: 'a hero will not treat with the brokers across the alignment gulf', heroName: 'Wenna' }],

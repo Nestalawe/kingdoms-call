@@ -3,7 +3,11 @@
 // bots (botIntel, src/engine/bots/intel.ts): the sets both copies read. Each copy hands in its own three sets
 // (`owned`, `heroesThere`, `spied`). The test that holds the two copies together:
 // tests/unit/the-reports-copy-of-the-sight-rule-gives-what-it-gave-before-and-the-bots-read-the-view-it-makes.test.ts.
-import { nearSpiedProvIds, type SightContext } from './heroes-in-sight-features-discovered-and-army-size-bands.ts';
+import {
+  nearSpiedProvIds,
+  theProvincesNextToTheLandARealmHolds,
+  type SightContext,
+} from './heroes-in-sight-features-discovered-and-army-size-bands.ts';
 import { asItsGuardReadsIt } from '../rules-on-plain-values/a-guarded-value-read-as-it-is-and-a-skill-held-above-nothing.ts';
 import type { GameState } from '../../schemas/saved-game-state.ts';
 
@@ -17,6 +21,7 @@ export interface TheThreeSourcesOfARealmsSight {
 /** The sight rule's context (enemyCharVisibleTo's): the three sources, the same sets, and `nearSpied`. */
 export interface TheSightContextOfARealm extends SightContext {
   nearSpied: Set<number>;
+  nextToOwned: Set<number>;
 }
 
 /** The three sources together, each province once, in the order `owned`, `heroesThere`, `spied`. */
@@ -24,7 +29,8 @@ export function theProvincesInSightNow(sources: TheThreeSourcesOfARealmsSight): 
   return new Set([...sources.owned, ...sources.heroesThere, ...sources.spied]);
 }
 
-/** The sight rule's context from a realm's three sources (the same sets), with nearSpiedProvIds of `spied`. */
+/** The sight rule's context from a realm's three sources (the same sets), with nearSpiedProvIds of `spied`, and the
+ *  provinces next to `owned` that it doesn't hold (B-09a: a hero leading armies there is seen). */
 export function theSightContextOfARealm(
   state: GameState,
   sources: TheThreeSourcesOfARealmsSight,
@@ -34,6 +40,7 @@ export function theSightContextOfARealm(
     ownCharLocs: sources.heroesThere,
     spiedThisTurn: sources.spied,
     nearSpied: nearSpiedProvIds(state, sources.spied),
+    nextToOwned: theProvincesNextToTheLandARealmHolds(state, sources.owned),
   };
 }
 

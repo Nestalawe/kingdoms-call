@@ -6,7 +6,9 @@
 // and nowhere else: a realm of the order's creed alone may give it, and a hero who isn't the king may not give one the
 // king alone gives. The turn's five resolvers ask each (and refuse with their own line), and the order form's list
 // (actionsFor, through src/shared/) asks both before it offers one; the form's list and its table of the orders read the
-// names from here.
+// names from here. A third check: each kind of king's order is given once a turn (R-256), asked by the king's orders'
+// resolvers (orders/alignment/each-kind-of-kings-order-is-given-once-a-turn.ts), and the form's once-a-turn list reads
+// the king's orders' names from here.
 //
 // The table is made when it is asked for, a new one each time, and this file runs nothing as it loads.
 import {
@@ -34,6 +36,24 @@ export function aHeroMayGiveTheAlignmentOrderAsKingOrNot(
   isKing: boolean | null | undefined,
 ): boolean {
   return order.howItIsUsed !== "a king's order" || (isKing ?? false);
+}
+
+/** Whether the realm's king gave an order of this kind already this turn (R-256: each kind of king's order is given
+ *  once a turn; an order the turn refused for its target was given too). `theTurnEachWasLastGiven` is the realm's
+ *  record, by the order's key (none: no king's order given yet); a hero's order is never limited so. */
+export function aKingsOrderOfThisKindWasGivenThisTurn(
+  order: Pick<AnAlignmentAbilityGivenAsAnOrder, 'howItIsUsed' | 'key'>,
+  theTurnEachWasLastGiven: Readonly<Partial<Record<string, number>>> | undefined,
+  turn: number,
+): boolean {
+  return order.howItIsUsed === "a king's order" && theTurnEachWasLastGiven?.[order.key] === turn;
+}
+
+/** The names the order form writes of the king's orders (R-256: each given once a turn), in the rows' order. */
+export function theNamesTheFormWritesOfTheKingsOrders(): string[] {
+  return Object.values(THE_ALIGNMENT_ORDERS)
+    .filter((order: AnAlignmentAbilityGivenAsAnOrder) => order.howItIsUsed === "a king's order")
+    .map((order) => order.name);
 }
 
 /** The name the order form writes for the alignment order of the slug `slug`. */

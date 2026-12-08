@@ -242,6 +242,7 @@ export const THE_REGISTRY_OF_ALIGNMENT_ABILITIES = {
   'an-undead-king-starts-with-a-skeletal-company': {},
   'a-pagan-capital-opens-beside-the-ritual-stones': {},
   'a-druidic-capital-opens-beside-creatures': {},
+  'a-druidic-home-is-forest-or-jungle': {},
   'an-evil-capital-opens-beside-monsters': {},
   'a-druidic-wanderer-knows-the-druids-craft': {},
   'one-divine-realm-a-game': {},

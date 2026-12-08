@@ -50,7 +50,7 @@ export type TheFactOfTheRealmWorksOrdersLine =
     }
   | { kind: "only a Good realm's folk answer a Call to Arms"; heroName: string }
   | { kind: "only the king's voice carries the Call to Arms"; heroName: string }
-  | { kind: 'the realm has already answered a Call to Arms this turn'; heroName: string }
+  | { kind: "the king has already given a king's order of this kind this turn"; heroName: string; orderName: string }
   | { kind: 'a Call to Arms must name a province of the realm'; heroName: string }
   | { kind: 'only the folk of settled land answer a Call to Arms'; heroName: string; provinceName: string }
   | { kind: 'the folk answer a Call to Arms'; provinceName: string; quality: string; unitType: string }
@@ -161,7 +161,7 @@ export const THE_AUDIENCE_OF_EACH_KIND_OF_THE_REALM_WORKS_ORDERS_LINE: Readonly<
   'a king consecrates a province': "its event's",
   "only a Good realm's folk answer a Call to Arms": "its event's",
   "only the king's voice carries the Call to Arms": "its event's",
-  'the realm has already answered a Call to Arms this turn': "its event's",
+  "the king has already given a king's order of this kind this turn": "its event's",
   'a Call to Arms must name a province of the realm': "its event's",
   'only the folk of settled land answer a Call to Arms': "its event's",
   'the folk answer a Call to Arms': "its event's",

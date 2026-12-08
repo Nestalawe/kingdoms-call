@@ -1050,6 +1050,10 @@ export function theWordsOfABattlesLine(fact: TheFactOfABattlesLine): string {
       return `✨ On the consecrated ground of ${fact.provName}, ${theLabelOfASide(fact.defName)}'s defenders fight before the altars of their gods with fanatical zeal! (+30% defending strength)`;
     case "the defender's forces fight with fanatical zeal":
       return `${theLabelOfASide(fact.defName)}'s forces fight with fanatical zeal! (+30% defending strength)`;
+    case "a realm's garrison fights with fanatical zeal":
+      return fact.onConsecratedGround
+        ? `✨ On the consecrated ground of ${fact.provName}, the garrison fights before the altars of their gods with fanatical zeal! (+30% defending strength)`
+        : `The garrison of ${fact.provName} fights with fanatical zeal! (+30% defending strength)`;
     case 'the caster casts a spell before the battle':
       return `✨ **Pre-battle Magic: ${fact.casterName} casts ${fact.spellName}** (${fact.schoolLabel} ${String(fact.spellLevel)}) — ${String(fact.castChance)}% [roll ${String(fact.castRoll)}${fact.castRoll <= fact.castChance ? ' ✓' : ' ✗'}]`;
     case 'the spell before the battle fizzles':
@@ -1119,6 +1123,8 @@ export function theWordsOfABattlesLine(fact: TheFactOfABattlesLine): string {
       return `  🌫 The ever-shifting illusory ground of ${fact.provName} throws ${theLabelOfASide(fact.sideName)}'s forces into confusion — every unit fights as though mired in the worst terrain for its kind (at least −15% strength).`;
     case "the sanctuary wards of the province sap a side's attackers":
       return `  ✨ The sanctuary wards of ${String(fact.provName)} sap ${theLabelOfASide(fact.sideName)}'s attackers (−25% strength).`;
+    case 'the sanctuary wards of the province sap its garrison':
+      return `  ✨ The sanctuary wards of ${fact.provName} sap the garrison that holds it (−25% strength).`;
     case 'the attacker unfolds a grand stratagem':
       return `  📜 ${theLabelOfASide(fact.atkName)} unfolds a Grand Stratagem — the attack lands at +20% strength.`;
     case 'the defender unfolds a grand stratagem':

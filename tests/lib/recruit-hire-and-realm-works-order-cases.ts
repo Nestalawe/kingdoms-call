@@ -1097,6 +1097,50 @@ export const CONSECRATE_ORDER_CASES: RecruitHireAndWorksOrderCase[] = [
       };
     },
   },
+  {
+    // R-256: each kind of king's order is given once a turn; a second Consecrate in the turn is refused as given already
+    name: "Consecrate: a king's order of each kind once a turn (R-256): a second Consecrate in the turn is refused",
+    stage(b) {
+      holds(b, b.X);
+      return {
+        hero: king(b, { skills: skilled({ white: 2 }) }),
+        here: b.X,
+        orders: plan(order('consecrate'), order('consecrate')),
+      };
+    },
+    check(o, { here }) {
+      return {
+        got: {
+          holy: realmOf(o, 0)['consecratedProvIds'],
+          refused: says(o, 'the king has already given a Consecrate order this turn'),
+        },
+        want: { holy: [here.id], refused: true },
+      };
+    },
+  },
+  {
+    // R-256, the maintainers' answer of 8 December 2026: an order given counts, though it is refused (the ground was
+    // holy already), so the second Consecrate of the turn is refused as given already, not for its ground
+    name: "Consecrate: a king's order refused for its target still counts as given this turn (R-256)",
+    stage(b) {
+      holds(b, b.X);
+      realm(b)['consecratedProvIds'] = [b.X.id];
+      return {
+        hero: king(b, { skills: skilled({ white: 2 }) }),
+        here: b.X,
+        orders: plan(order('consecrate'), order('consecrate')),
+      };
+    },
+    check(o, { here }) {
+      return {
+        got: {
+          refusedForItsGround: o.lines.filter((l) => l.text.includes(`${here.name} is already consecrated`)).length,
+          refusedAsGiven: says(o, 'the king has already given a Consecrate order this turn'),
+        },
+        want: { refusedForItsGround: 1, refusedAsGiven: true },
+      };
+    },
+  },
 ];
 
 export const CALL_TO_ARMS_ORDER_CASES: RecruitHireAndWorksOrderCase[] = [
@@ -1123,7 +1167,7 @@ export const CALL_TO_ARMS_ORDER_CASES: RecruitHireAndWorksOrderCase[] = [
     },
   },
   {
-    name: 'Call to Arms: once a turn for the realm',
+    name: "Call to Arms: once a turn for the realm, as each kind of king's order (R-256)",
     stage(b) {
       creed(b, 'Good');
       const there = ring1(b, 0);
@@ -1139,7 +1183,7 @@ export const CALL_TO_ARMS_ORDER_CASES: RecruitHireAndWorksOrderCase[] = [
       return {
         got: {
           garrison: garrison(o, must(there, 'there')),
-          refused: says(o, 'the realm has already answered one Call to Arms this turn'),
+          refused: says(o, 'the king has already given a Call to Arms order this turn'),
         },
         want: { garrison: ['Human Garrison'], refused: true },
       };
@@ -1352,6 +1396,31 @@ export const BROKER_ORDER_CASES: RecruitHireAndWorksOrderCase[] = [
       return {
         got: { player: w.player, told: says(o, `cannot afford ${w.name} — needs 4g/turn.`) },
         want: { player: null, told: true },
+      };
+    },
+  },
+  {
+    name: "Broker: a king's order of each kind once a turn (R-256): a second Broker in the turn is refused",
+    stage(b) {
+      creed(b, 'Neutral');
+      const there = ring1(b, 3);
+      there['exploredBy'] = { 0: 10 };
+      const yonder = ring1(b, 0);
+      yonder['exploredBy'] = { 0: 10 };
+      return {
+        hero: king(b),
+        here: b.X,
+        there,
+        orders: plan(order('broker', `spy:${String(there.id)}`), order('broker', `spy:${String(yonder.id)}`)),
+      };
+    },
+    check(o) {
+      return {
+        got: {
+          bought: o.lines.filter((l) => l.text.includes('brokers buy word from')).length,
+          refused: says(o, 'the king has already given a Broker order this turn'),
+        },
+        want: { bought: 1, refused: true },
       };
     },
   },

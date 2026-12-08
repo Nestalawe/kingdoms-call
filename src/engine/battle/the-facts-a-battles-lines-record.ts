@@ -782,6 +782,9 @@ export type TheFactOfOneOfABattlesSentences =
   | { kind: "the attacker's forces fight with fanatical zeal"; atkName: ASideOfABattle }
   | { kind: 'the defenders fight with fanatical zeal on consecrated ground'; provName: string; defName: ASideOfABattle }
   | { kind: "the defender's forces fight with fanatical zeal"; defName: ASideOfABattle }
+  /** A realm's garrison with no hero to lead it is seized by its creed's zeal (R-164), on its realm's consecrated
+   *  ground or not. */
+  | { kind: "a realm's garrison fights with fanatical zeal"; provName: string; onConsecratedGround: boolean }
   | {
       kind: 'the caster casts a spell before the battle';
       casterName: string;
@@ -895,6 +898,8 @@ export type TheFactOfOneOfABattlesSentences =
       provName: AValueInALinesWords;
       sideName: ASideOfABattle;
     }
+  /** Another realm's Sanctuary wards the province a realm's garrison holds alone (R-164). */
+  | { kind: 'the sanctuary wards of the province sap its garrison'; provName: string }
   | { kind: 'the attacker unfolds a grand stratagem'; atkName: ASideOfABattle }
   | { kind: 'the defender unfolds a grand stratagem'; defName: ASideOfABattle }
   | { kind: "the defender's feigned retreat springs shut"; defName: ASideOfABattle }
@@ -1501,6 +1506,7 @@ export const THE_AUDIENCE_OF_EACH_KIND_OF_A_BATTLES_LINE: Readonly<
   "the attacker's forces fight with fanatical zeal": "the fight's",
   'the defenders fight with fanatical zeal on consecrated ground': "the fight's",
   "the defender's forces fight with fanatical zeal": "the fight's",
+  "a realm's garrison fights with fanatical zeal": "the fight's",
   'the caster casts a spell before the battle': "the fight's",
   'the spell before the battle fizzles': "the fight's",
   "a fireball halves the enemy's strongest units": "the fight's",
@@ -1531,6 +1537,7 @@ export const THE_AUDIENCE_OF_EACH_KIND_OF_A_BATTLES_LINE: Readonly<
   "a side's realm discoveries strengthen its army": "the fight's",
   "the illusory ground of the province confuses a side's forces": "the fight's",
   "the sanctuary wards of the province sap a side's attackers": "the fight's",
+  'the sanctuary wards of the province sap its garrison': "the fight's",
   'the attacker unfolds a grand stratagem': "the fight's",
   'the defender unfolds a grand stratagem': "the fight's",
   "the defender's feigned retreat springs shut": "the fight's",
@@ -1723,6 +1730,7 @@ export const THE_TIER_OF_EACH_KIND_OF_A_BATTLES_LINE: Readonly<
   "the attacker's forces fight with fanatical zeal": 'k',
   'the defenders fight with fanatical zeal on consecrated ground': 'k',
   "the defender's forces fight with fanatical zeal": 'k',
+  "a realm's garrison fights with fanatical zeal": 'k',
   'the caster casts a spell before the battle': 'k',
   'the spell before the battle fizzles': 'd',
   "a fireball halves the enemy's strongest units": 'd',
@@ -1753,6 +1761,7 @@ export const THE_TIER_OF_EACH_KIND_OF_A_BATTLES_LINE: Readonly<
   "a side's realm discoveries strengthen its army": 'k',
   "the illusory ground of the province confuses a side's forces": 'd',
   "the sanctuary wards of the province sap a side's attackers": 'd',
+  'the sanctuary wards of the province sap its garrison': 'd',
   'the attacker unfolds a grand stratagem': 'd',
   'the defender unfolds a grand stratagem': 'd',
   "the defender's feigned retreat springs shut": 'd',

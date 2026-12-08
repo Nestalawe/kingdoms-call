@@ -89,8 +89,17 @@ export function theCasualtiesTheRoutAndTheEndOfTheBattleAgainstTheDefenders(
   theAttackersPhases: WhatTheAttackersPreBattlePhasesInTheBattleAgainstTheDefendersHandOn,
   theLinesAndTheResult: WhatTheLinesTheFortuneAndTheResultOfTheBattleAgainstTheDefendersHandOn,
 ) {
-  const { G, theAttackerAsTheGuardsReadHim, narrative, armies, defenders, theAttackersRealm, atkSide, defHero } =
-    theSetUp;
+  const {
+    G,
+    theAttackerAsTheGuardsReadHim,
+    narrative,
+    armies,
+    defenders,
+    theAttackersRealm,
+    atkSide,
+    defHero,
+    theRealmOfTheGarrison,
+  } = theSetUp;
   const { theBattlesState } = theAttackersPhases;
   const {
     _dep,
@@ -141,9 +150,9 @@ export function theCasualtiesTheRoutAndTheEndOfTheBattleAgainstTheDefenders(
   // XP loss chances (loser only)
   const loseDemoteChance = _band.loseDemote;
 
-  // The attacker's realm's discoveries on his own companies' fates (Steel Armour's and Military Discipline's kinds), as
-  // between heroes (R-160): never on the defenders'. The defenders read none: a province's guards hold no realm's, and a
-  // realm's garrison with no hero (which this battle fights too) doesn't read its own realm's here yet (R-164, not built).
+  // Each side's realm's discoveries on its own companies' fates (Steel Armour's and Military Discipline's kinds), as
+  // between heroes (R-160): the attacker's, and a realm's garrison with no hero its own realm's (R-164, B-09a); a
+  // province's neutral defenders, or those a guard leads, hold no realm's and read none.
   const theAttackersDiscoveries = theFactorsASidesRealmsDiscoveriesPutOnItsOwnCompaniesFates(
     turnContext,
     c.player,
@@ -156,6 +165,13 @@ export function theCasualtiesTheRoutAndTheEndOfTheBattleAgainstTheDefenders(
       ? KC_A_COMMANDERS_TACTICAL_AND_NAVAL_IN_A_BATTLE.theShareOfALosingUnitsChancesToDieOrDisbandItLeaves
       : 1; // TACTICAL L8: on a LOSS, c's units half as likely to die/disband
   const milMultOf = theAttackersDiscoveries.onItsChanceOfPromotion;
+  const theGarrisonsDiscoveries = theRealmOfTheGarrison
+    ? theFactorsASidesRealmsDiscoveriesPutOnItsOwnCompaniesFates(turnContext, prov.owner, 'def')
+    : null;
+  const defSteelMultOf = (a: AUnitInTheBattleAgainstTheDefenders) =>
+    theGarrisonsDiscoveries ? theGarrisonsDiscoveries.onItsChanceOfDeath(a) : 1;
+  const defMilMultOf = (a: AUnitInTheBattleAgainstTheDefenders) =>
+    theGarrisonsDiscoveries ? theGarrisonsDiscoveries.onItsChanceOfPromotion(a) : 1;
 
   // ════
   // UNIT ABILITIES vs NEUTRAL GUARDS
@@ -318,9 +334,9 @@ export function theCasualtiesTheRoutAndTheEndOfTheBattleAgainstTheDefenders(
       });
     theLinesOfThePursuitsOfTheBeaten(theOtherPursuitsOf(_npcPursuitsAtk), _npcSFDef, atkSide, _defOwner, narrative);
     defenders.forEach((a) => {
-      // (R-160: the beaten defenders, guards or a realm's unled garrison, die at the plain chance; the attacker's Steel
-      // Armour spares his own companies only. The garrison's own realm's is R-164's, not built.)
-      if (kcRng() < loseDeathChance + _npcRideAtkEff) {
+      // (R-160: the beaten defenders die at the plain chance, the attacker's Steel Armour sparing his own companies
+      // only; a realm's garrison's own realm's spares its companies, R-164)
+      if (kcRng() < loseDeathChance * defSteelMultOf(a) + _npcRideAtkEff) {
         a._died = true;
         const _fc = _facedD.get(a); // whom they fought (2026-10-12)
         // The registry's "a beaten unit fails its death roll" (Regenerating Hide), as rollUnitFates asks it of a beaten
@@ -448,13 +464,47 @@ export function theCasualtiesTheRoutAndTheEndOfTheBattleAgainstTheDefenders(
       kind: "the defender's casualties begin",
       defName: _defSide2(defHero?.name.replace(' (wandering)', '') ?? ''),
     });
-    // Log fate of each defender (some may have died in the fighting even in a win)
+    // Log fate of each defender (some may have died in the fighting even in a win). A realm's garrison that holds reads
+    // its own realm's discoveries on its death roll, and its survivors may rise a tier as a winning hero's host's do, on
+    // the same die (R-164, B-09a); a province's neutral defenders never rise.
+    const theCompaniesThatRose = new Set<AUnitInTheBattleAgainstTheDefenders>();
     defenders.forEach((a) => {
-      if (
-        kcRng() <
+      const theRoll = kcRng();
+      const theChanceOfDeath =
         winDeathChance *
-          KC_A_BATTLES_DECISIVE_MARGIN_ITS_TRAPPED_UNITS_AND_ITS_BEATEN_SIDES_LESSONS.theShareOfTheWinnersDeathChanceAProvincesDefendersTakeWhenTheyHold
+        KC_A_BATTLES_DECISIVE_MARGIN_ITS_TRAPPED_UNITS_AND_ITS_BEATEN_SIDES_LESSONS.theShareOfTheWinnersDeathChanceAProvincesDefendersTakeWhenTheyHold *
+        defSteelMultOf(a);
+      const theTier = QUALITY_TIERS.indexOf(a.quality);
+      if (
+        theRealmOfTheGarrison &&
+        theRoll >= theChanceOfDeath &&
+        !a._isSkeletal &&
+        theTier >= 0 &&
+        QUALITY_TIERS[theTier + 1] !== undefined &&
+        theRoll <
+          theChanceOfDeath + xpChance(winXPChance * defMilMultOf(a), a.quality) * humanXPMult(a, prov.owner ?? null, G)
       ) {
+        const theQualityBefore = a.quality;
+        a.quality = QUALITY_TIERS[theTier + 1] ?? theQualityBefore; // (Elite, the last tier, never rises)
+        narrate(narrative, {
+          kind: "a unit's fate in the battle",
+          itsSideWon: true,
+          fate: 'rises a tier',
+          theUnit: {
+            kind: 'a unit named with its quality',
+            owner: _defSide2(''),
+            unitName: a.unitName,
+            type: a.type,
+            quality: theQualityBefore,
+          },
+          whomItFaced: _facedD.get(a) ?? null,
+          hardenedByVictory: false,
+          itsQualityAfter: a.quality,
+        });
+        theCompaniesThatRose.add(a);
+        return;
+      }
+      if (theRoll < theChanceOfDeath) {
         // defenders take lighter casualties when they win
         a._defDied = true;
         const _fc = _facedD.get(a); // whom they fought (2026-10-12)
@@ -479,7 +529,7 @@ export function theCasualtiesTheRoutAndTheEndOfTheBattleAgainstTheDefenders(
     if (defenders.some((a) => !a._defDied))
       narrate(narrative, {
         kind: "a side's other forces survive the engagement",
-        someUnitsFateIsToldAbove: defenders.some((a) => a._defDied),
+        someUnitsFateIsToldAbove: theCompaniesThatRose.size > 0 || defenders.some((a) => a._defDied),
       });
     const defSurv = defenders.filter((a) => !a._defDied);
     const defLost = defenders.filter((a) => a._defDied);
