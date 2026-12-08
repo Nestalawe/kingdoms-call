@@ -8,7 +8,7 @@ first, or is deferred (⏸). A row moves up once it is assessed against its neig
 ## The rulings and the known defects, after the rebuild
 
 They come after the rebuild, as [the default order](../ways-of-working/ordering-the-backlog-by-impact.md#3-compare-it-with-its-neighbours) places them.
-The rebuild's tranches and B-17's Runs C and D are done; the top's first two groups come first (the new alignment abilities, by a maintainer's answer of 8 December, then the bots' topic file, by one of 6 December), then [the top's group 3](README.md#3-the-first-rulings-and-known-defects) lists the first of these rows. After this group come [the known defects that change a turn's result](the-later-group-the-known-defects-that-change-a-turns-result.md), then [the rulings to build](the-rulings-decided-not-built.md), then [the words batch and the sweeps](#the-words-batch-and-the-sweeps) (the assessment of 5 December, a maintainer's answers).
+The rebuild's tranches and B-17's Runs C and D are done; the top's first three groups come first (speeding up the work, by a maintainer's answer of 9 December, then the new alignment abilities, by one of 8 December, then the bots' topic file, by one of 6 December), then [the top's group 4](README.md#4-the-first-rulings-and-known-defects) lists the first of these rows. After this group come [the known defects that change a turn's result](the-later-group-the-known-defects-that-change-a-turns-result.md), then [the rulings to build](the-rulings-decided-not-built.md), then [the words batch and the sweeps](#the-words-batch-and-the-sweeps) (the assessment of 5 December, a maintainer's answers).
 The first ordering pass placed these rows by impact. Among rows of equal harm, the harm more games meet goes first,
 then the row that unblocks others, then the smaller row. A known defect was placed only when it is plainly harm in
 live play: its row says players notice it in running games, the turn's result is wrong (not only its words), and its
@@ -27,7 +27,7 @@ The assessment of 5 December gathered the known defects a maintainer banded as w
 the maintainers notice, under five rows; each gathered row stays in its row's files, its Why here naming the row. A
 row is built as one pull request or a few, each deleting the defect rows it fixes. B-32, the docs sweep, is a group
 ([its heading](the-later-group-b-32-the-docs-sweep.md#b-32-the-docs-sweep)): its lettered rows sit here in the order
-of work, except B-32e, [the top's group 2](README.md#2-the-bots-topic-file).
+of work, except B-32e, [the top's group 3](README.md#3-the-bots-topic-file).
 
 | Id | What | Impact | Outcome | Size | Maintainer ✓ | Status | PR | Why here |
 |---|---|---|---|---|---|---|---|---|
