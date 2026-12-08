@@ -3,8 +3,8 @@
 // (npm run proof:battles) never fights on a realm's home province, never under a Grand Stratagem, and never has an
 // attacker lose to primal defenders with a Druid roll told, so a row's figure changed there leaves every staged battle
 // the same. Here, on a free plain: the defenders of realm 0's home province, held by realm 0, fight at ×1.2 for it
-// (KC_THE_DEFENDERS_EDGE_AND_A_REALMS_HOME_GROUND_IN_A_BATTLE's aRealmHoldingItsHomeProvince), beside the defenders'
-// edge ×1.25; realm 0's hero retaking his home province from its neutral guard fights at ×1.5
+// (KC_THE_DEFENDERS_EDGE_AND_A_REALMS_HOME_GROUND_IN_A_BATTLE's aRealmHoldingItsHomeProvince), folded into the defenders'
+// edge ×1.25 (×1.5 in all), which the attacker's Siege Engines cut as one, as between heroes (R-164, B-09a); realm 0's hero retaking his home province from its neutral guard fights at ×1.5
 // (aRealmRetakingItsHomeProvince); a hero who unfolds a Grand Stratagem this turn fights at ×1.2
 // (KC_THE_MASTERY_ORDERS_FACTORS_IN_A_BATTLE's aGrandStratagem); each read from the battle's strength ladder, the
 // force-wide modifiers it tells. And a hero beaten by a guard's primal beasts rolls for Druid at half the chance
@@ -60,7 +60,7 @@ function theForceWideModifiers(narrative: readonly NarrativeLine[]): Map<string,
   return found;
 }
 
-test("the defenders of a realm's home province, held by the realm, fight at ×1.2 for it, beside the defenders' ×1.25", () => {
+test("the defenders of a realm's home province, held by the realm, fight at ×1.2 for it, in the defenders' ×1.25", () => {
   const G = aWorld(SEED);
   const tc = theTurnsContext(G);
   const { field, from } = aFieldAndTheGroundBesideIt(G, { terrain: 'plain' });
@@ -76,10 +76,33 @@ test("the defenders of a realm's home province, held by the realm, fight at ×1.
   const { narrative } = aBattleAgainstTheProvince(tc, hero, field, null);
   const mods = theForceWideModifiers(narrative);
   expect(
-    mods.get('home'),
-    `the defenders fight at ×1.2 on their realm's home (the ladders: ${JSON.stringify([...mods])})`,
-  ).toEqual([1.2]);
-  expect(mods.get('defenders-position'), "…beside the defenders' edge, ×1.25").toEqual([1.25]);
+    mods.get('defenders-position'),
+    `the defenders fight at ×1.2 on their realm's home, in the defenders' edge ×1.25 (the ladders: ${JSON.stringify([...mods])})`,
+  ).toEqual([1.5]);
+  expect(mods.get('home'), '…not a figure of its own').toBeUndefined();
+});
+
+test("an attacker's Siege Engines cut a realm's home ground with the defenders' edge (R-164)", () => {
+  const G = aWorld(SEED);
+  const tc = theTurnsContext(G);
+  const { field, from } = aFieldAndTheGroundBesideIt(G, { terrain: 'plain' });
+  const realm0 = G.players[0] as World['players'][number] & { homeProvinceId?: number };
+  realm0.homeProvinceId = field.id;
+  own(G, field, 0);
+  own(G, from, 1);
+  field.neutralDefenders = companies('Men-at-Arms', 4, 'Veteran');
+  const realm1 = G.players[1];
+  if (realm1) realm1['discoveries'] = [{ id: 'sd03' }];
+  const hero = aHeroOf(G, 1);
+  hero.armies = companies('Men-at-Arms', 4, 'Veteran');
+  attackFrom(G, hero, from, field);
+
+  const { narrative } = aBattleAgainstTheProvince(tc, hero, field, null);
+  const mods = theForceWideModifiers(narrative);
+  expect(
+    mods.get('defenders-position'),
+    `×1.25 × 1.2, less Siege Engines' 0.05 (the ladders: ${JSON.stringify([...mods])})`,
+  ).toEqual([1.45]);
 });
 
 test("a hero retaking his realm's home province from its guard fights at ×1.5", () => {
