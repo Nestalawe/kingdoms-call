@@ -181,12 +181,25 @@ The maintainers talk about starting sooner if any of these becomes a real, repea
 
 ## The new alignment abilities and the design documents
 
-**The new alignment abilities** arrive as one batch an alignment (a maintainer's answer), and each batch's pull
-request says what it changes. They are backlog items. Two rulings set how they reach the game: each reaches every
-running game as it goes live ([R-177](rulings/R-177-rule-changes-reach-running-games.md)), and they are built as the
-test games played them
+**The new alignment abilities** arrive as one batch an alignment, the larger alignments in two parts, after one batch
+of the changes every realm shares (maintainers' answers). Each batch's pull request says what it changes. They are
+backlog rows, B-09a to B-09l, in [the backlog's top](backlog/README.md#the-top-in-order); each is built in a chat of
+its own. Two rulings set how they reach the game: each reaches every running game as it goes live
+([R-177](rulings/R-177-rule-changes-reach-running-games.md)), and they are built as the test games played them
 ([R-178](rulings/R-178-the-new-alignment-abilities-are-built-as-the-test-games-played-them.md)). The questions still
-open are in [the questions file](questions-for-the-maintainers.md).
+open are in [the questions file](questions-for-the-maintainers.md). Each batch follows four rules (the maintainers'
+answers):
+1. **An alignment's old abilities go in its own batch,** as its new ones arrive, so no realm in a running game is left
+   without abilities. The rules that set a realm up stay
+   ([R-257](rulings/R-257-the-set-up-rules-of-the-alignments-stay-unless-a-new-ability-changes-them.md)).
+2. **A piece two alignments share is built once,** by the first batch that needs it, and reused after (a skill that
+   counts levels higher, 2 more beast companies a hero leads, a Defend that rides out or is stopped).
+3. **A rule that names another alignment's ability is built by the later of the two batches** (Divine Grace's
+   exception for blighted land is built with the Undead's blight).
+4. **Battle bonuses multiply** unless their rule says otherwise
+   ([R-258](rulings/R-258-alignment-battle-bonuses-multiply-unless-their-rule-says-otherwise.md)), and the bots learn
+   each new ability in its batch: the matrix's ability check fails a run in which an ability is never used,
+   unless a required scenario shows it.
 
 **The design documents** are both the owner's own. They are named here and not copied, until the owner agrees to it.
 - **The design document** sets out the game the owner is aiming for: the design targets, and the phases in which the

@@ -67,7 +67,33 @@ The bots' improvement machinery (B-17) works end to end: its finished rows are i
 ([part 1](finished-steps-the-new-items-b-nn.md#b-17-the-bots-improvement-machinery) and
 [part 2](finished-steps-the-new-items-b-nn-part-2.md#b-17-continued)).
 
-### 1. The bots' topic file
+### 1. The new alignment abilities
+
+B-09, re-planned on 8 December 2026 into twelve batches, one chat and one pull request each, in this order (a
+maintainer's answers of 8 December). Each batch builds from its alignment's sheet in
+[the sheet of the new alignment abilities](../the-goal-and-the-road.md#the-new-alignment-abilities-and-the-design-documents),
+by the rules for building them that the same section gives.
+
+**Why here** (a maintainer's answer of 8 December): the owner's key change to the game, slotted in ahead of the rebuild's
+next rows. Other changes come first because every later batch reads its sight and its garrisons; then Good, the weakest
+alignment; then the alignments in the order that lets each build what the later ones read.
+
+| Id | What | Impact | Outcome | Size | Maintainer ✓ | Status | PR | Why here |
+|---|---|---|---|---|---|---|---|---|
+| B-09a | The other changes: every realm sees another realm's hero leading armies next to its land, with his host's rough size; each kind of king's order once a turn ([R-256](../rulings/R-256-each-kind-of-kings-order-is-given-once-a-turn.md)); a Druidic realm's home province is forest or jungle; a garrison with no hero fights with its realm's rules ([R-164](../rulings/R-164-a-garrison-with-no-hero-fights-with-its-realms-rules.md)). Folds in KD-074 and KD-080 | Every player: armies next to their land are seen, and lone garrisons fight as their realm does; the sight every later hiding rule hides from | The ground for the redesign | Medium | ✓ | ⬜ | | First: every later batch reads its sight and its garrisons |
+| B-09b | Good, part 1: Shield of the Realm, the Victor's Choice, the vows, Loyal hearts and the alignment skill; Good's old abilities go, and the question of Sacred Oaths and Blood Runes once a creed's zeal is gone is asked. Builds a skill that counts levels higher, and the Defend that rides out 2 hexes. Battle bonuses by [R-258](../rulings/R-258-alignment-battle-bonuses-multiply-unless-their-rule-says-otherwise.md). After B-09a | Good players: a realm of sworn heroes instead of one that can only defend | The ground for the redesign | Large | – | ⬜ | | The weakest alignment first |
+| B-09c | Good, part 2: Fellowship of the Table, Sworn Friends (its shared sight), Watch-fires and Lend the King's Arm. After B-09b | Good players and their allies: sight, defence and gold from a Good alliance | The ground for the redesign | Large | ✓ | ⬜ | | Ends Good's batch |
+| B-09d | Divine, part 1: the new Consecrate (a hero's order, in a chain from the capital), Tithes, Blessed levies, Smite the Unholy, the crusades and the alignment skill; Divine's old abilities go, and the maintainers are asked whether a Divine king who starts with White Magic also counts it one level higher. After B-09c | Divine players: holy ground spread one province at a time, and crusades | The ground for the redesign | Large | – | ⬜ | | Its holy ground is read by Evil, Undead and Druidic |
+| B-09e | Divine, part 2: Hounds of God, Holy wrath, Divine Grace in its new form and the Last Rites. After B-09d | Divine players: heroes who return to holy ground and hunt the crusade's foes | The ground for the redesign | Medium | – | ⬜ | | Ends Divine's batch |
+| B-09f | Evil: Terror in stacks, Spread Dread, Savage Fury, Dominion of the Pits, Night Attack, Tribute of Fear, Beast-masters and Casting down the altars; Evil's old abilities go. Builds 2 more beast companies a hero leads, and the order that stops a Defend riding out. After B-09e | Evil players: fear that spreads and pays, and monster hosts | The ground for the redesign | Large | – | ⬜ | | Its Terror is read by Druidic; reads holy ground |
+| B-09g | Undead, part 1: raising the dead by the Skeletal Armies spell alone (Harvest the Field goes), Bind the Bones, the dead fear nothing, the standing dead, 2 skeletal companies at the start ([R-257](../rulings/R-257-the-set-up-rules-of-the-alignments-stay-unless-a-new-ability-changes-them.md)) and the alignment skill; Undead's old abilities go. After B-09f | Undead players: armies raised by necromancers' spells, cheap and fearless | The ground for the redesign | Large | – | ⬜ | | |
+| B-09h | Undead, part 2: barrows in the world, the barrow dead, Blight the Land, Grave Goods, Lichdom, the soul taken (with Divine Grace's two exceptions) and Desecrate. After B-09g | Undead players, and the Divine realm they fight: barrows and blighted land on the map | The ground for the redesign | Large | – | ⬜ | | Its blight is read by Druidic |
+| B-09i | Druidic: its ten abilities, Beast mastery's gain for every other alignment among them; Druidic's old abilities go. After B-09h | Druidic players: a realm strongest in forest and jungle, leading the most beasts; every realm's beasts fight by the new mastery | The ground for the redesign | Medium | ✓ | ⬜ | | Reads holy ground, Terror and blight; its Hidden Paths hides from sight |
+| B-09j | Pagan: Favour of the Old Gods, the Old Stones, the four rites, Blood Harvest, Call the Mist and the ancestors' watch; Pagan's old abilities go. After B-09i | Pagan players: power from the stones they find, hold and wake | The ground for the redesign | Large | ✓ | ⬜ | | Its mist and its ancestors change sight |
+| B-09k | Neutral, part 1: Condottieri, Open ranks, the mercenaries (hired best, drawn to the League, deserters turned mercenary), Markets, Embargo, the Broker kept and the alignment skill; Neutral's old abilities go. After B-09j | Neutral players: a realm whose gold hires the best soldiers and starves a rival | The ground for the redesign | Large | – | ⬜ | | |
+| B-09l | Neutral, part 2: the two Trade Pacts, Guilds and Ransom (a hero taken captive). With it, every alignment is built as the test games played them ([R-178](../rulings/R-178-the-new-alignment-abilities-are-built-as-the-test-games-played-them.md)). After B-09k | Neutral players, and every realm beside them: land bought without a battle, heroes held for ransom | The ground for the redesign | Large | – | ⬜ | | Last: its captives touch every realm's heroes |
+
+### 2. The bots' topic file
 
 A lettered row of [B-32, the docs sweep](the-later-group-b-32-the-docs-sweep.md#b-32-the-docs-sweep).
 
@@ -79,7 +105,7 @@ realm plans from its own view, so the guide describes the code as it stands.
 |---|---|---|---|---|---|---|---|---|
 | B-32e | The bots' topic file: a guide in `docs/architecture/` to the bots' code (how a computer realm plans its turn from its realm's view, its weights, and the league that judges a change to them), linked from ARCHITECTURE.md and from the search guide's table of areas | Agents and the maintainers: a change to the bots starts from a guide, not from reading their code whole | Phase 1 | Medium | – | ⬜ | | After BOT-V1: the next bots fixes start from it |
 
-### 2. The first rulings and known defects
+### 3. The first rulings and known defects
 
 After the bots' topic file, the rulings and the known defects come by the default order:
 [Later's first group](the-later-group-what-serves-a-later-outcome-or-waits.md#the-rulings-and-the-known-defects-after-the-rebuild)
