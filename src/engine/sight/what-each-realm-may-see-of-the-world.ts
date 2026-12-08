@@ -860,16 +860,25 @@ export function playerView(state: GameState, realm: number, itsLines?: WhatItsLi
         hireWage: heroHireWage(theAlignmentARealmReadsAs(me.alignment), h.alignment, sd31, h),
       }));
 
+    const theHeroesTheSightRulePassesHere = () =>
+      (q.characters ?? []).flatMap((cid) => {
+        const c = theHeroWithTheId.get(cid);
+        if (!c?.alive) return [];
+        if (c.player !== realm && !enemyCharVisibleTo(state, realm, c, mapSight)) return [];
+        return [c];
+      });
+    // next to its land alone (B-09a): only the heroes leading armies there, and no list where it sees none (it doesn't
+    // see the province's heroes, only those)
+    const theHeroesLeadingArmiesNextToItsLand = () => {
+      const seen = theHeroesTheSightRulePassesHere();
+      return seen.length > 0 ? seen : null;
+    };
     const heroesTheMapShowsHere =
-      // next to its land (B-09a): the heroes leading armies there, as the sight rule passes them
-      owned || heroThere || spied || nextToSpied || nextToOwned
-        ? (q.characters ?? []).flatMap((cid) => {
-            const c = theHeroWithTheId.get(cid);
-            if (!c?.alive) return [];
-            if (c.player !== realm && !enemyCharVisibleTo(state, realm, c, mapSight)) return [];
-            return [c];
-          })
-        : null;
+      owned || heroThere || spied || nextToSpied
+        ? theHeroesTheSightRulePassesHere()
+        : nextToOwned
+          ? theHeroesLeadingArmiesNextToItsLand()
+          : null;
     const heroesOnTheMap = heroesTheMapShowsHere?.map((c) => heroAsSeen(c, 'map')) ?? null;
     const heroesInItsProvinceIntelligence =
       heroThere || spiedHereByItsLines

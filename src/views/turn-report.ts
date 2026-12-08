@@ -2022,7 +2022,10 @@ function worldMetaOf(view: PlayerView) {
           characters: p.seen.nextToSpied
             ? liveChars()
             : [
-                ...liveChars().filter((c) => !(p.seen.watchedHeroThere && c.id === _clairChar?.id)),
+                // (the view lists them only where it sees one: none, no list)
+                ...(p.heroesOnTheMap
+                  ? liveChars().filter((c) => !(p.seen.watchedHeroThere && c.id === _clairChar?.id))
+                  : []),
                 ..._clairCharsHere(),
               ],
           ownArmyHere: _ownArmyHere, // D2: next to a spied province

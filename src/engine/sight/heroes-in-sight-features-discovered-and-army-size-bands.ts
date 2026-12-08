@@ -4,6 +4,7 @@
 // (the bots, Move, Explore, world generation, a spy's findings, the warnings, the report's filter), and perception in
 // src/views applies them. The engine may not import src/views, so they live here, in one copy.
 import { theHerosInvisibilityHidesHimNow } from '../rules-on-plain-values/whether-a-heros-invisibility-hides-him-now.ts';
+import { asItsGuardReadsIt } from '../rules-on-plain-values/a-guarded-value-read-as-it-is-and-a-skill-held-above-nothing.ts';
 import { THE_STATES_TWO_REALMS_STAND_IN } from '../../content/the-relations-between-two-realms-the-three-states-a-pair-stands-in-and-the-treat-declaration.ts';
 import { THE_MOST_UNITS_EACH_BAND_OF_AN_ARMYS_SIZE_NAMES } from '../../content/the-sight-rules-numbers-an-armys-size-band-spotting-an-enemy-in-an-owned-province-and-a-spys-success.ts';
 import { relOfReport, spotEnemyInOwnedProvince } from '../heroes/fame-and-consecration.ts';
@@ -93,7 +94,8 @@ export function enemyCharVisibleTo(
     spied = ctx.spiedThisTurn.has(p.id);
   // B-09a: another realm's hero who leads armies next to land the realm holds is seen there, with his host's rough size
   // (a hero travelling alone is not seen so; Invisibility, below, hides none who leads armies: R-158)
-  const leadingArmiesBesideItsLand = !!ctx.nextToOwned?.has(p.id) && c.player != null && c.armies.length > 0;
+  const leadingArmiesBesideItsLand =
+    !!ctx.nextToOwned?.has(p.id) && c.player != null && (asItsGuardReadsIt(c.armies) ?? []).length > 0;
   if (!coLoc && !ownHere && !spied && !leadingArmiesBesideItsLand) return false; // no line of sight at all
   if (theHerosInvisibilityHidesHimNow(c, gs.turn)) return false; // Invisibility beats even a spy
   if (spied) return true; // a deliberate Spy pierces stealth
