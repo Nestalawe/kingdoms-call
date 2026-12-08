@@ -431,7 +431,9 @@ test('Consecrate sanctifies the province the king stands in, if his realm holds 
   expect(source('src/engine/orders/the-registry-of-the-hero-orders-each-kinds-resolver-keyed-by-its-row.ts')).toContain(
     'resolveConsecrateOrder(turnContext, c, prov, player);',
   );
-  expect(FULL).toContain('Consecrate (king only, once a turn): sanctify the province he stands in, if your realm holds it');
+  expect(FULL).toContain(
+    'Consecrate (king only, once a turn): sanctify the province he stands in, if your realm holds it',
+  );
   expect(FULL).toContain('Sanctify the province the king stands in, if you hold it (not your home');
   expect(theCreedText(THE_REPORT, 'Divine')).toContain(
     'Consecrate: your king may sanctify the province he stands in, if your realm holds it, up to his White skill level of them at once',
