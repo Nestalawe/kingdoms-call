@@ -4,7 +4,7 @@
 // within a phase. One more row, Pursue, is a name a saved order holds that reads as another kind (Encounter). The
 // engine's kinds of order (OrderKind) are these rows' keys, Pursue's aside, and the turn's names for the orders
 // (PHASE_ACTION_MAP) and its reading of a blank or unknown order (normaliseAction) are built from them
-// (src/engine/rules-on-plain-values/the-kind-of-order-each-name-of-an-order-reads-as.ts). The five creed orders' rows
+// (src/engine/rules-on-plain-values/the-kind-of-order-each-name-of-an-order-reads-as.ts). The four creed orders' rows
 // are built from their own (THE_ALIGNMENT_ORDERS: their key, name in lower case and other names); the mastery orders'
 // rows (THE_MASTERY_ORDERS, src/content/mastery-orders-their-keys-names-skills-and-levels.ts) join these by key: each
 // mastery's row here reads its key there, and the engine checks each of theirs is a kind of order (MASTERY_ORDER_KEYS,
@@ -112,7 +112,8 @@ export const THE_HERO_ORDERS = {
   defend: { key: 'defend', theNamesTheTurnReads: ['defend'], tier: 2 },
   rest: { key: 'rest', theNamesTheTurnReads: ['rest', 'rest & heal', 'rest and heal'], tier: 0 },
   consecrate: theRowOfACreedOrder(THE_ALIGNMENT_ORDERS.consecrate),
-  call_to_arms: theRowOfACreedOrder(THE_ALIGNMENT_ORDERS['call-to-arms']),
+  // Call to Arms: a removed order (B-09b) whose names the turn still reads, refused in plain words
+  call_to_arms: { key: 'call_to_arms', theNamesTheTurnReads: ['call_to_arms', 'call to arms'], tier: 0 },
   broker: theRowOfACreedOrder(THE_ALIGNMENT_ORDERS.broker),
   harvest_field: theRowOfACreedOrder(THE_ALIGNMENT_ORDERS['harvest-the-field']),
   rite: theRowOfACreedOrder(THE_ALIGNMENT_ORDERS['perform-rite']),

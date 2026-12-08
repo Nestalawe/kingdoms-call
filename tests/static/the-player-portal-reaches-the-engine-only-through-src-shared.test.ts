@@ -135,11 +135,11 @@ const THE_TWO_CHECKS_OF_WHO_MAY_GIVE_AN_ALIGNMENT_ORDER = [
 ];
 const THE_NAME_OF_AN_ALIGNMENT_ORDER = 'theNameTheFormWritesOfTheAlignmentOrder';
 /** The target widget's (buildTargetField's) alignment orders (P1-11d8): the creeds' orders it gates, each by the
- *  folder's creed check, and the three the king alone gives by the king check too. */
-const THE_WIDGETS_CREED_ORDERS = 5;
-const THE_WIDGETS_KINGS_ORDERS = 3;
+ *  folder's creed check, and the two the king alone gives by the king check too (Call to Arms went in B-09b). */
+const THE_WIDGETS_CREED_ORDERS = 4;
+const THE_WIDGETS_KINGS_ORDERS = 2;
 /** The words the portal wrote a number of an alignment order in (P1-11d8): each is the order's row's now, so none of
- *  these may be written again: Call to Arms' grade (twice), the Broker's price (twice, and the ledger's fallback), the
+ *  these may be written again: Call to Arms' grade (twice, until B-09b took the order), the Broker's price (twice, and the ledger's fallback), the
  *  Wild Hunt's beasts, the Blood Offering's tiers (four), since P1-11e26 the carters' price (the note's and the
  *  ledger's fallback: the report's, else the row's), and since P1-19ba1 the Wild Hunt's grade (the field's and the
  *  forecast's), in the files that read them (the report's and the join form's texts of the same orders are the words
@@ -449,7 +449,7 @@ describe('the player portal reaches the engine only through src/shared/', () => 
     expect(THE_TWO_CHECKS_OF_WHO_MAY_GIVE_AN_ALIGNMENT_ORDER.filter((check) => !called.includes(check))).toEqual([]);
   });
 
-  test("the target widget's creed and king checks are the folder's, its numbers of the alignment orders are their rows', and the once-a-turn list names Call to Arms by its row", () => {
+  test("the target widget's creed and king checks are the folder's, its numbers of the alignment orders are their rows', and the once-a-turn list names the king's orders by their rows", () => {
     // (P1-11d8) buildTargetField gated each creed order by a comparison of the realm's creed with a literal and the
     // king's three by `c.isKing`; it asks the folder's two checks now (d7's, as actionsFor does), through the row
     // ALIGN_ACTIONS holds by name. The numbers its words, the ledger's fallback, the Move note's column and the Blood
@@ -473,7 +473,6 @@ describe('the player portal reaches the engine only through src/shared/', () => 
     expect(writtenOut).toEqual([]);
     // and each place that states one reads the row's number by its name
     const readsTheRow = [
-      [widget, 'buildTargetField', 'theGradeMustered'],
       [widget, 'buildTargetField', 'thePriceOfWordFromAProvince'],
       [widget, 'buildTargetField', 'theWildHuntsBeasts'],
       // (since P1-19ba1 the Wild Hunt's grade: the field's, upper-cased, and the forecast's)

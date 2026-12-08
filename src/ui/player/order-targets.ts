@@ -9,7 +9,6 @@ import {
   CREATURE_ARMIES,
   heroHireWage,
   isLegendaryItem,
-  isTheRaceTheWildsOrOneOfItsSubRaces,
   itemSlot,
   itemUsableBy,
   MONSTER_ARMIES,
@@ -21,7 +20,6 @@ import {
   theShareOfAProvinceAMarchIntoItMaps,
   theShareOfAProvinceAnExploreOrderMaps,
   theSpellCostsItsCasterNoCastingSlot,
-  theCompanyACallToArmsMusters,
   whyAKingMayNotConsecrateAProvince,
   aBloodOfferingMayTakeTheCompany,
   theCompaniesABloodOfferingGivesAndRaises,
@@ -170,12 +168,6 @@ interface AHeroTheEncounterFieldLists {
 export interface TheReportAsTheTargetFieldsReadIt extends TheReportAsTheMapDrawsIt {
   readonly characters?: readonly AHeroAsTheTargetFieldsReadHim[] | null | undefined;
   readonly exploreDiscMult?: Readonly<Partial<Record<string, number | null>>> | null | undefined;
-  /** R-173: the qualities a Call to Arms may raise its company to, each with its chance (the report's, from the turn's
-   *  rule). */
-  readonly theQualitiesACallToArmsMayRaiseItsCompanyTo?:
-    | readonly ({ readonly theChance?: number | undefined; readonly theQuality?: unknown } | null | undefined)[]
-    | null
-    | undefined;
   readonly discoveries?:
     readonly ({ readonly id?: unknown; readonly desc?: string | undefined } | null | undefined)[] | null | undefined;
   readonly encounterTargets?: readonly AHeroTheEncounterFieldLists[] | null | undefined;
@@ -1311,36 +1303,6 @@ export function buildTargetField(c: AHeroAsTheTargetFieldsReadHim, ph: number, s
         : kcHtml`<input id="po-target-${c.id}-${ph}" type="text" value="" placeholder="${okMsg}" readonly>`;
       return kcHtml`${inputBox}
         <div style="font-size:.68rem;color:var(--stone);margin-top:2px">Sanctifies the province ${c.name} stands in: ${CONSECRATED_GROUND_IN_THE_CONSECRATE_HINT}. Your fallen characters can ONLY be restored on consecrated ground — they rise in the nearest consecrated province, which then loses its consecration. Rules: it must be a province you own; <strong>not</strong> your home province or any province next to it; and <strong>no two consecrated provinces may be adjacent</strong>. You may hold up to your king's trained <strong>White skill level</strong> at once (one more with Holy Sites, from White 3); a consecrated province that is captured loses its consecration at once and frees a slot (an Undead conqueror's units each gain an experience level for the sacrilege; an Evil conqueror's have a 50% chance; other realms gain nothing).</div>`;
-    }
-    // ── GOOD: CALL TO ARMS ──
-    case 'Call to Arms': {
-      if (!aRealmOfThisCreedMayGiveTheAlignmentOrder(theAlignmentOrdersRow('Call to Arms'), report.kingdom?.alignment))
-        return kcHtml`<input id="po-target-${c.id}-${ph}" type="text" value="" placeholder="Only Good realms may call the folk to arms" disabled>`;
-      if (!aHeroMayGiveTheAlignmentOrderAsKingOrNot(theAlignmentOrdersRow('Call to Arms'), c.isKing))
-        return kcHtml`<input id="po-target-${c.id}-${ph}" type="text" value="" placeholder="Only the KING's voice carries the Call" disabled>`;
-      const theGrade = theRowsNumber(theAlignmentOrdersRow('Call to Arms'), 'theGradeMustered'); // its row's: the grade a company mustered has
-      // R-173: the grades the realm's discoveries may raise it to, each with its chance, as the turn rolls them (the
-      // report's, from the turn's rule: Muster Rolls' Average 40% of the time)
-      const theRaisedGrades = (report.theQualitiesACallToArmsMayRaiseItsCompanyTo ?? []).flatMap((q) =>
-        typeof q?.theQuality === 'string' ? [{ theQuality: q.theQuality, theChance: q.theChance ?? 1 }] : [],
-      );
-      const theGradesNamed = [theGrade, ...theRaisedGrades.map((q) => q.theQuality)].join(' or ');
-      const theGradesNote = theRaisedGrades.length
-        ? `Free garrison unit of the province's native type: ${theRaisedGrades.map((q) => `${q.theQuality} ${String(Math.round(q.theChance * 100))}% of the time`).join(', else ')}, otherwise ${String(theGrade)}.`
-        : `Free ${String(theGrade)} garrison unit of the province's native type.`;
-      const human = (report.ownedProvinces ?? []).filter(
-        (p) => p.terrain !== 'sea' && !isTheRaceTheWildsOrOneOfItsSubRaces(p.race),
-      );
-      if (!human.length)
-        return kcHtml`<input id="po-target-${c.id}-${ph}" type="text" value="" placeholder="No owned humanoid provinces to raise" disabled>`;
-      // the company the turn musters there: the first garrison of the province's companies, else its race's (plan
-      // P1-11e26, R-131)
-      const ctaOpts = human.map(
-        (p) =>
-          kcHtml`<option value="${p.id}" ${isTheSavedChoice(target, p.id) ? 'selected' : ''}>${p.name} — raises a ${theGradesNamed} ${theCompanyACallToArmsMusters(p).type}</option>`,
-      );
-      return kcHtml`<select id="po-target-${c.id}-${ph}">${ctaOpts}</select>
-        <div style="font-size:.68rem;color:var(--stone);margin-top:2px">${theGradesNote} The king need not be present — the province just has to be yours when the order resolves. Once per turn.</div>`;
     }
     // ── NEUTRAL: BROKER ──
     case 'Broker': {

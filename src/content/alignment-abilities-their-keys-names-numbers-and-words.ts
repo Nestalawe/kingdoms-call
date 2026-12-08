@@ -3,11 +3,12 @@
 // numbers the books state for it, each with how and where the books write it. The alignment abilities' registry
 // (src/engine/rules/the-registry-of-alignment-abilities.ts) has one entry for each row and no other: a row with no
 // entry, or an entry with no row, fails to compile. A row's key is unique against the discoveries' names (a test reads
-// it). Since P1-19aw1 the five alignment orders are rows given as an order (`consecrate`, `call-to-arms`, `broker`,
+// it). Since P1-19aw1 the alignment orders are rows given as an order (four since B-09b: `consecrate`, `broker`,
 // `harvest-the-field`, `perform-rite`): each gives the key the turn dispatches it by, its name as the books and the
 // order form write it, and the other names the turn reads for it; THE_ALIGNMENT_ORDERS holds them, in the order of
 // ALIGNMENT_ORDER_KEYS (src/engine/army-tables.ts, built from them: a key that is no kind of order fails to compile).
-// The removed orders (Awaken the Wild and Call from the Pit, 2026-10-12) have no row: the turn keeps their refusal. The
+// The removed orders (Awaken the Wild and Call from the Pit, 2026-10-12; Call to Arms, B-09b) have no row: the turn
+// keeps their refusal. The
 // player page reads the orders' names, alignments and king's marks through src/engine/rules-on-plain-values/the-
 // alignment-orders-the-names-the-form-writes-and-who-may-give-each.ts (P1-11d7), as the resolvers' checks do. The
 // words test (tests/static/each-alignment-orders-name-creed-and-numbers-are-in-the-books-as-its-row-says.test.ts)
@@ -68,7 +69,7 @@ interface AnAlignmentAbilityAlwaysOn extends WhatEveryAlignmentAbilityGives {
 }
 
 /** An ability given as an order: by the king alone (the books mark it "king"), or by any hero of the realm; only a
- *  realm of its alignment may give it (P1-19aw1: the five alignment orders). */
+ *  realm of its alignment may give it (P1-19aw1: the alignment orders, four since B-09b). */
 export interface AnAlignmentAbilityGivenAsAnOrder extends WhatEveryAlignmentAbilityGives {
   readonly howItIsUsed: "a king's order" | "a hero's order";
   /** The key the turn dispatches the order by (an order's `action`, as the bots write it). */
@@ -141,17 +142,13 @@ export const ALIGNMENT_ABILITIES = {
       },
     },
   },
+  // a Good realm's zeal is 0 (B-09b): the books write it in the creed's heading ("zeal 0%"); its discoveries' share
+  // (Righteous Fervour) is then the whole chance (R-262)
   'zeal-of-a-good-realm': {
     howItIsUsed: 'always on',
     alignment: 'Good',
     theNumbers: {
-      theChanceOfZeal: {
-        value: 40,
-        writtenAs: 'as a percentage',
-        inItsCreedsSection: 'Fanatical zeal {N}',
-        inTheIntrosTable: 'Good {N}',
-        inTheReportsSummary: 'Your armies fight with a solid {N} chance of fanaticism',
-      },
+      theChanceOfZeal: { value: 0, writtenAs: 'as a percentage', inItsCreedsSection: 'Good — zeal {N}' },
     },
   },
   'zeal-of-a-druidic-realm': {
@@ -293,20 +290,6 @@ export const ALIGNMENT_ABILITIES = {
         inTheIntrosTable: '+{N} when defending your own provinces',
         inTheReportsSummary: 'Righteous Defence: any army defending a province you own fights at +{N}',
         inTheJoinForm: '+{N} strength defending land you own',
-      },
-    },
-  },
-  // a Good realm's Banner of Fellowship: its converging columns unite more readily, by percentage points (P1-19au2)
-  'banner-of-fellowship': {
-    howItIsUsed: 'always on',
-    alignment: 'Good',
-    theNumbers: {
-      thePointsMoreReadily: {
-        value: 15,
-        writtenAs: 'as it is',
-        inItsCreedsSection: 'allied contingents converging on the same battle unify {N} percentage points more readily',
-        inTheReportsSummary:
-          'allied contingents converging on the same battle unify {N} percentage points more readily',
       },
     },
   },
@@ -591,7 +574,8 @@ export const ALIGNMENT_ABILITIES = {
   // the turn doesn't check it)
   'one-divine-realm-a-game': { howItIsUsed: 'always on', alignment: 'Divine', theNumbers: {} },
   'one-undead-realm-a-game': { howItIsUsed: 'always on', alignment: 'Undead', theNumbers: {} },
-  // the five alignment orders (P1-19aw1), each given as an order: a Divine king consecrates a province
+  // the four alignment orders (P1-19aw1; Call to Arms went in B-09b), each given as an order: a Divine king
+  // consecrates a province
   consecrate: {
     howItIsUsed: "a king's order",
     alignment: 'Divine',
@@ -599,22 +583,6 @@ export const ALIGNMENT_ABILITIES = {
     name: 'Consecrate',
     theOtherNamesTheTurnReads: ['consecrate province'],
     theNumbers: {},
-  },
-  'call-to-arms': {
-    howItIsUsed: "a king's order",
-    alignment: 'Good',
-    key: 'call_to_arms',
-    name: 'Call to Arms',
-    theOtherNamesTheTurnReads: [],
-    theNumbers: {
-      // the grade a mustered company has, unless the realm's discoveries raise it (Muster Rolls)
-      theGradeMustered: {
-        value: 'Green',
-        writtenAs: 'as it is',
-        inItsCreedsSection: 'a free {N} garrison unit',
-        inTheReportsSummary: 'a free {N} garrison unit',
-      },
-    },
   },
   broker: {
     howItIsUsed: "a king's order",
@@ -699,7 +667,6 @@ type AlignmentOrderSlug = {
  *  by slug, in the order of ALIGNMENT_ORDER_KEYS. */
 export const THE_ALIGNMENT_ORDERS = {
   consecrate: ALIGNMENT_ABILITIES.consecrate,
-  'call-to-arms': ALIGNMENT_ABILITIES['call-to-arms'],
   broker: ALIGNMENT_ABILITIES.broker,
   'harvest-the-field': ALIGNMENT_ABILITIES['harvest-the-field'],
   'perform-rite': ALIGNMENT_ABILITIES['perform-rite'],

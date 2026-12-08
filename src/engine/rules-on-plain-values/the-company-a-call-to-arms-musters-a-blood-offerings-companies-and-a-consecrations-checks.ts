@@ -1,40 +1,15 @@
-// ── The company a Call to Arms musters, a Blood Offering's companies and a Consecration's checks (plan P1-11e22) ────
+// ── A Blood Offering's companies and a Consecration's checks (plan P1-11e22) ────────────────────────────────────────
 // The engine's rules of a hero, an army, an item, a level or a number, never the world, live in this folder
 // (src/engine/rules-on-plain-values/): its files import only src/content and each other, so the player portal can
-// share them (P1-11a). Three creed orders' rules, moved as they were from their resolvers (Call to Arms and Consecrate
-// in src/engine/orders/realm-works-orders-…ts, the Blood Offering in src/engine/orders/explore-and-search-orders-…ts),
-// so the order form's notes can later ask the turn's own: the company a Call to Arms musters in a province; the
-// companies a Blood Offering may take, and the ones it gives and raises; and why a king may not consecrate a province.
+// share them (P1-11a). Two creed orders' rules, moved as they were from their resolvers (Consecrate in
+// src/engine/orders/realm-works-orders-…ts, the Blood Offering in src/engine/orders/explore-and-search-orders-…ts), so
+// the order form's notes can later ask the turn's own: the companies a Blood Offering may take, and the ones it gives
+// and raises; and why a king may not consecrate a province. (The file's name keeps the company a Call to Arms mustered:
+// that order went in B-09b, and its rule with it.)
 // The consecrations a king may hold read the discoveries' registry, so they stay engine side
 // (theConsecrationsAKingMayHold, in heroes/fame-and-consecration.ts), as the Wild Hunt's term does
 // (theTurnsAWildHuntServesBeyondThisOne, in items/tiers-and-hoards.ts): the report names both (plan P1-11e24).
-import {
-  THE_GARRISON_A_CALL_TO_ARMS_MUSTERS_BY_THE_PROVINCES_RACE,
-  THE_RACE_A_COMPANY_OR_PROVINCE_OF_NO_RACE_READS_AS,
-} from '../../content/kingdoms-call-data.ts';
 import type { AUnitAsItsRealmSeesIt } from './beasts-a-hero-may-lead-and-the-druid-each-unit-needs.ts';
-
-/** A province as a Call to Arms reads it: the companies its folk raise (its pool of types) and its folk's race. */
-export interface AProvinceAsACallToArmsReadsIt {
-  readonly armyTypes?: readonly string[] | null | undefined;
-  readonly race?: string | null | undefined;
-}
-/** The company a Call to Arms musters: its type and its race (its grade is the order's, a discovery's chance rolled). */
-export interface TheCompanyACallToArmsMusters {
-  readonly type: string;
-  readonly race: string;
-}
-/** The company a Call to Arms musters in a province of the realm: the first garrison type of the province's own pool
- *  (Elven Bowmen), else its race's garrison, else a plain levy (Human Garrison); its race the province's, else Human. */
-export function theCompanyACallToArmsMusters(ctaProv: AProvinceAsACallToArmsReadsIt): TheCompanyACallToArmsMusters {
-  const GARRISON_BY_RACE_CTA: Readonly<Partial<Record<string, string>>> =
-    THE_GARRISON_A_CALL_TO_ARMS_MUSTERS_BY_THE_PROVINCES_RACE;
-  const ctaType =
-    ((ctaProv.armyTypes ?? []).find((t) => t.toLowerCase().includes('garrison')) ?? '') ||
-    (GARRISON_BY_RACE_CTA[String(ctaProv.race)] ?? '') ||
-    'Human Garrison';
-  return { type: ctaType, race: (ctaProv.race ?? '') || THE_RACE_A_COMPANY_OR_PROVINCE_OF_NO_RACE_READS_AS };
-}
 
 /** Whether a Blood Offering may take a company, to give or to raise: one borrowed for a while (summoned, charmed), a
  *  Wild Hunt beast or a skeleton can be neither offered nor raised. */

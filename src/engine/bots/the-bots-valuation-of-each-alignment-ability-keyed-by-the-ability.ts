@@ -1,5 +1,5 @@
 // The bots' valuation of each alignment ability, keyed by the ability (B-17p; BOT-V5, the requirements' answer A12):
-// one entry for each of the 52 rows of ALIGNMENT_ABILITIES (src/content/alignment-abilities-their-keys-names-numbers-
+// one entry for each of the 50 rows of ALIGNMENT_ABILITIES (src/content/alignment-abilities-their-keys-names-numbers-
 // and-words.ts), and no other. A new ability with no entry fails to compile (`satisfies Record<AlignmentAbilitySlug,
 // …>`). The content holds the rules only; what an ability is worth to a bot lives here.
 //
@@ -18,7 +18,6 @@ import {
   theGoldARealmsAlignmentClaimsForEachFoeDestroyed,
   theReturnARealmsAlignmentGivesItsFallen,
   theYieldOfABlessARealmsAlignmentGives,
-  whatARealmsAlignmentAddsToConvergingColumnsChanceToUnite,
   whatARealmsAlignmentAddsToResearch,
 } from '../rules/the-registry-of-alignment-abilities.ts';
 
@@ -81,11 +80,6 @@ export const THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY = {
     theRunner: theFactorARealmsAlignmentStrengthensItsDefenceOfItsOwnGroundBy,
     whereTheBotsWeighIt:
       "botFervourMult (intel.ts): a host's or a garrison's strength defending its realm's own province",
-  },
-  'banner-of-fellowship': {
-    how: "asked of the rule's runner, weighed by its kind",
-    theRunner: whatARealmsAlignmentAddsToConvergingColumnsChanceToUnite,
-    whereTheBotsWeighIt: "botTuning (intel.ts): the realm's overlay, a lower margin to assault",
   },
   'home-of-the-wild': NOT_VALUED_YET,
   'reign-of-fear': NOT_VALUED_YET,
@@ -173,7 +167,6 @@ export const THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY = {
     how: 'chosen by a pass of the plan',
     thePass: `${THE_SIGNATURE_ORDER} (botConsecrateOK), and runBotMovement (movement.ts): a Divine king walks to the province botConsecrateTarget picks`,
   },
-  'call-to-arms': { how: 'chosen by a pass of the plan', thePass: THE_SIGNATURE_ORDER },
   broker: { how: 'chosen by a pass of the plan', thePass: THE_SIGNATURE_ORDER },
   'harvest-the-field': { how: 'chosen by a pass of the plan', thePass: THE_SIGNATURE_ORDER },
   'perform-rite': { how: 'chosen by a pass of the plan', thePass: 'botRitePre (missions.ts)' },

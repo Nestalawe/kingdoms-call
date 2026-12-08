@@ -17,6 +17,9 @@ of the province's own companies, else its folk's garrison (Elves an Elven Garris
 Lady Wren calls the folk of Wendmeadow (Free Lances, then a Human Garrison) to arms; the form reads "raises a Green
 Human Garrison", as the turn musters.
 
+Part (b) has nothing left to act on: Call to Arms is no more ([R-263](R-263-muster-rolls-is-retired-with-call-to-arms.md),
+B-09b), so the form offers it no field.
+
 Part (c), Harvest the Field: the note says the turn raises the most experienced grave, a grade higher while the realm
 holds its Wonder. Example: graves of Green and Veteran spearmen lie in the field; the Veterans rise.
 

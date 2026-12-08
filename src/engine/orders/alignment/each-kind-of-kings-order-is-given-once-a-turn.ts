@@ -1,4 +1,4 @@
-// Each kind of king's order is given once a turn (R-256, B-09a): a king may give Consecrate, Call to Arms and Broker
+// Each kind of king's order is given once a turn (R-256, B-09a): a king may give Consecrate and Broker
 // (and the king's orders the new alignment abilities add) once each a turn, several kinds in the same turn. An order
 // counts once he gives it, though the turn then refuses it for its target or its cost (the maintainers' answer of
 // 8 December 2026); one refused because his realm is not of its creed, or because he is not the king, was never his to

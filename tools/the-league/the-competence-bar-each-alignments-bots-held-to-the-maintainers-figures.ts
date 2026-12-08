@@ -74,7 +74,6 @@ export const THE_BATTLE_TIME_ABILITIES = [
   'savage-fury',
   'reign-of-fear',
   'the-deathless-march',
-  'banner-of-fellowship',
 ] as const satisfies readonly AlignmentAbilitySlug[];
 /** The set-up abilities: counted as used when the world is made with them. */
 export const THE_SET_UP_ABILITIES: readonly AlignmentAbilitySlug[] = THE_ABILITY_KEYS.filter(

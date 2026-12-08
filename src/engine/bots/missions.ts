@@ -8,10 +8,7 @@ import {
   KC_THE_POOR_SEAS_BEASTS_DEALT_TURN_ABOUT_WITH_THEIR_RACE_TAGS,
   PRIMAL_ARMY_DEFS_P,
 } from '../../content/kingdoms-call-data.ts';
-import {
-  isTheRaceOneOfTheWildsSubRaces,
-  isTheRaceTheWildsOrOneOfItsSubRaces,
-} from '../rules-on-plain-values/whether-a-race-is-the-wilds-or-one-of-its-sub-races.ts';
+import { isTheRaceOneOfTheWildsSubRaces } from '../rules-on-plain-values/whether-a-race-is-the-wilds-or-one-of-its-sub-races.ts';
 import { THE_ALIGNMENT_ORDERS } from '../../content/alignment-abilities-their-keys-names-numbers-and-words.ts';
 import { aRealmOfThisCreedMayGiveTheAlignmentOrder } from '../rules-on-plain-values/the-alignment-orders-the-names-the-form-writes-and-who-may-give-each.ts';
 import { SKILL_LABELS } from '../army-tables.ts';
@@ -69,8 +66,6 @@ import {
   botGarrisonTarget,
   botHeroCap,
   botHireBias,
-  botHomeId,
-  botIsEdge,
   botIsLeader,
   botIsTeach,
   botLiftable,
@@ -572,39 +567,7 @@ export function botSignaturePre(
       };
     return null;
   }
-  if (aRealmOfThisCreedMayGiveTheAlignmentOrder(THE_ALIGNMENT_ORDERS['call-to-arms'], pl.alignment)) {
-    // CALL TO ARMS: a free Green garrison, king only, once a turn
-    if (!c.isKing || sig.cta) return null;
-    let best: { readonly X: AProvinceOnTheMap; readonly sc: number } | null = null;
-    for (const X of botTheProvincesOnTheMap(input)) {
-      // its own land from its view (B-17br); its land, race, tax and garrison as its view gives them (B-17cj)
-      if (!whetherTheProvinceIsItsOwnAsItsViewShows(input, X) || theLandOf(input, X) === 'sea') continue;
-      if (isTheRaceTheWildsOrOneOfItsSubRaces(botTheRaceOfAProvinceAsItsMapShows(input, X))) continue; // the engine falls back to GARRISON_BY_RACE_CTA
-      // the bots' choice within the rule (the engine's Call to Arms sets no tax limit): rich land and the capital only
-      if (
-        theWealthOf(input, X) <
-          theSignatureOrders.theTaxBelowWhichAProvinceOtherThanTheCapitalIsPassedOverForACallToArms &&
-        X.id !== botHomeId(input)
-      )
-        continue;
-      const g = botTheGarrisonAsItsViewListsIt(input, X).length;
-      if (g >= theSignatureOrders.theGarrisonsThatTurnACallToArmsAway) continue;
-      const sc =
-        theWealthOf(input, X) +
-        (botIsEdge(input, X) ? theSignatureOrders.theWorthOfAFrontierProvinceToACallToArms : 0) +
-        (X.id === botHomeId(input) ? theSignatureOrders.theWorthOfTheCapitalToACallToArms : 0) -
-        g * theSignatureOrders.whatEachGarrisonTakesOffACallToArmsTarget;
-      if (!best || sc > best.sc) best = { X, sc };
-    }
-    if (!best) return null;
-    sig.cta = 1;
-    return {
-      action: THE_ALIGNMENT_ORDERS['call-to-arms'].key,
-      target: String(best.X.id),
-      extra: '',
-      desc: 'Call to Arms in ' + theNameOf(input, best.X),
-    };
-  }
+  // Good: no signature order since B-09b (Call to Arms removed).
   // Druidic and Evil: no signature order since 2026-10-12 (Toby item 22: Awaken the Wild and Call from the Pit removed).
   if (aRealmOfThisCreedMayGiveTheAlignmentOrder(THE_ALIGNMENT_ORDERS['harvest-the-field'], pl.alignment)) {
     // HARVEST THE FIELD: raise a grave at the corpse-carters' price (a necromancer keeps it)

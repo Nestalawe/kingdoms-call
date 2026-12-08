@@ -37,7 +37,9 @@ export type AStandInsScenario = 'a-neutral-realm-hires-a-mercenary-band-at-its-d
 /** The named scenarios that show an ability the games show only rarely (tests/balance/scenarios/), each a required
  *  one. */
 export type AScenarioThatShowsARareAbility =
-  'a-beaten-skeletal-host-with-no-road-out-stands-its-ground' | 'an-undead-king-fights-a-duel-before-a-battle';
+  | 'a-beaten-skeletal-host-with-no-road-out-stands-its-ground'
+  | 'an-undead-king-fights-a-duel-before-a-battle'
+  | 'a-good-realm-with-righteous-fervour-is-attacked-on-many-fronts';
 
 /** Why the matrix's games need not show an ability used. */
 export type WhyTheGamesNeedNotShowAnAbility =
@@ -128,6 +130,11 @@ export const THE_ABILITIES_THE_GAMES_NEED_NOT_SHOW = {
   'an-undead-hero-is-undead-in-personal-combat': {
     why: 'shown by its scenario',
     scenario: 'an-undead-king-fights-a-duel-before-a-battle',
+  },
+  // R-262: a Good realm's own zeal is 0%, so only a zeal discovery stirs it, and the bots seldom take one
+  'zeal-of-a-good-realm': {
+    why: 'shown by its scenario',
+    scenario: 'a-good-realm-with-righteous-fervour-is-attacked-on-many-fronts',
   },
   'zeal-of-an-undead-realm': {
     why: 'cannot act',

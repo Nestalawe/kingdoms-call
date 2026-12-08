@@ -1,6 +1,6 @@
 // The recruit, hire and realm's works orders in a whole turn (plan P1-08j3, the third family of processOrder's orders
-// taken out of it): Recruit Armies, Hire Hero, Consecrate, Call to Arms, Broker, Harvest the Field, Awaken Grove, Wild
-// Calling, Grand Design, and the refusal of the removed Awaken the Wild and Call from the Pit. Each case of
+// taken out of it): Recruit Armies, Hire Hero, Consecrate, Broker, Harvest the Field, Awaken Grove, Wild
+// Calling, Grand Design, and the refusal of the removed Awaken the Wild, Call from the Pit and Call to Arms. Each case of
 // lib/recruit-hire-and-realm-works-order-cases.ts staged on the middle of a bot world, from plain realms (`stageCase`),
 // and played through resolveTurn on the engine's modules (since P1-14m; the bare vm before), every realm human-held,
 // every other hero Resting; the orders a realm writes for a hero it means to hire go in as it sends them
@@ -21,10 +21,10 @@
 // unpaid or into a full column. Hire Hero swears a wanderer for 2g, 1g per two steps between the creeds and his skills'
 // worth, refused across the Divine–Undead gulf (unless Diplomatic Protocols), to a guard, a hero just driven home or
 // just released, or an empty treasury; a dwarf gets mithril; the orders written for him land after the hire.
-// Consecrate (no Hierophant merit for it), Call to Arms and Broker with every refusal (crown, creed, ground, home march, side by side, White skill,
+// Consecrate (no Hierophant merit for it) and Broker with every refusal (crown, creed, ground, home march, side by side, White skill,
 // once a turn, seen provinces, gold); Harvest the Field raises the best grave, Skeletal, warns a raiser without
 // Necromancy; Awaken Grove (its Ents gone at the turn's end), Wild Calling and Grand Design with their masteries;
-// Awaken the Wild and Call from the Pit refused in plain words. Garrison grades and a band left unhired are checked in
+// Awaken the Wild, Call from the Pit and Call to Arms refused in plain words. Garrison grades and a band left unhired are checked in
 // the direct test: the turn's end may drill a garrison or move a band (a die). Level 2: the order is read, checked (a
 // mastery once a turn) and carried out inside `resolveTurn`
 import { describe, expect, test } from 'vitest';

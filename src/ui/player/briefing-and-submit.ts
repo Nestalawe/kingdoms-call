@@ -48,7 +48,7 @@ export function updateAlignmentDesc() {
   const DESCS: Readonly<Partial<Record<string, string>>> = {
     Divine:
       '✨ **Divine:** The holy crown. Best battle fervour in the game (50% chance your host fights fanatically). Your king may **Consecrate** provinces: +50% tax and much stiffer defence. A fallen character returns to life one turn later on consecrated ground — no other realm can do that. Heroes heal half as much again resting. Will not hire Undead heroes, and dark ones cost extra. One Divine realm per game.',
-    Good: '⚔ **Good:** The steady defender. 40% fervour, +10% strength defending land you own, and better odds that your armies join up for a combined attack. **Call to Arms** gives the king a free garrison unit in one of your provinces every turn. Heroes of most alignments are cheap to hire. A forgiving choice.',
+    Good: "⚔ **Good:** The steady defender. +10% strength defending land you own. Your creed gives your armies no fanatical zeal of its own: only your realm's discoveries can stir it. Heroes of most alignments are cheap to hire. A forgiving choice.",
     Druidic:
       '🌿 **Druidic:** The wild crown. Your king starts with Druid +1, and every character leads **Creature** armies (thunderbirds, ents, bears, giants, unicorns, mammoths, rocs, whales and great turtles) with no Druid penalty, and every level of Druid they do hold makes those beasts stronger; a hero leads at most as many beasts as his Druid level. Creature armies fight at ×1.5 in forest and jungle, and so do the Creatures a Druidic hero leads in any realm. Your home province is always forest or jungle.',
     Neutral:

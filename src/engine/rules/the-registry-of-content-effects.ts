@@ -1643,14 +1643,6 @@ export interface AConsecrationARealmsDiscoveriesMayAllow {
   readonly theConsecratorsWhiteSkill: number;
 }
 
-/** The quality a discovery lets a Call to Arms raise its company at, and the chance it does (resolveCallToArmsOrder,
- *  which rolls: plan P1-19ae), each as its row writes it. */
-export interface AQualityACallToArmsMayRaise {
-  /** The chance, as a share; none: it always does. */
-  readonly theChance: number | undefined;
-  readonly theQuality: string | readonly string[] | undefined;
-}
-
 /** A unit a realm recruits or a band it hires, as a realm's discoveries that change its price or its grade read it
  *  (resolveRecruitArmiesOrder, and the report's prices: plan P1-19ae). */
 export interface AUnitARealmRaises {
@@ -2311,9 +2303,6 @@ export interface TheStagesOfEachHookPoint {
     /** The points a discovery a realm holds adds to the chance a column converging on a hero's battle unites with his
      *  force; the runner adds them (resolveMoveOrder, both its rolls). */
     readonly "a realm's discoveries help converging columns unite": (theEffect: TheEffectOfADiscovery) => number;
-    /** The points a realm's alignment adds to the chance a column converging on a hero's battle unites with his force
-     *  (resolveMoveOrder, both its rolls; the alignment abilities' registry, P1-19au2). */
-    readonly "a realm's alignment helps converging columns unite": () => number;
     /** The move points a minor title adds to its holder's pool on land or at sea, from its title's rows; the runner
      *  adds those of each title he holds, in the stage's order, asking whether he holds one only where it adds
      *  (computeMovePoolMax, each pool only where it exists: the minor titles' registry, B-06l). */
@@ -2343,7 +2332,7 @@ export interface TheStagesOfEachHookPoint {
      *  playerView's wages for the report). */
     readonly "a realm's discoveries waive the hiring ban": (theEffect: TheEffectOfADiscovery) => boolean;
     /** The first check of who may give an alignment order that refuses the hero, in the order's own order of checks
-     *  (Consecrate asks the king before the creed; Call to Arms and Broker the creed first; Harvest the Field and
+     *  (Consecrate asks the king before the creed; Broker the creed first; Harvest the Field and
      *  Perform Rite the creed alone), or null when he may give it (each order's resolver, before it reads his province
      *  or his target, and refuses with its own line: the alignment abilities' registry, P1-19aw2). */
     readonly 'who may give an alignment order': (
@@ -2687,11 +2676,6 @@ export interface TheStagesOfEachHookPoint {
       theEffect: TheEffectOfADiscovery,
       facts: AConsecrationARealmsDiscoveriesMayAllow,
     ) => number | null;
-    /** The quality a discovery a realm holds may raise a Call to Arms' company at, and its chance; the runner lists
-     *  them, and the order rolls each chance in turn and takes the first quality that is one (resolveCallToArmsOrder). */
-    readonly "a realm's discoveries raise a call to arms' quality": (
-      theEffect: TheEffectOfADiscovery,
-    ) => AQualityACallToArmsMayRaise;
     /** The gold a discovery a realm holds adds to the corpse-carters' cost (a cut is less than 0); the runner adds them
      *  (resolveHarvestTheFieldOrder, and the report's price). */
     readonly "a realm's discoveries cut the corpse-carters' cost": (theEffect: TheEffectOfADiscovery) => number;

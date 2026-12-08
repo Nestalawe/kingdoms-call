@@ -1,10 +1,10 @@
 // The bots' tuning and their war bar ask the alignment abilities' rows, not the creeds' names (plan P1-19bb9), each
 // with the bot's own numbers as they were: botTuning's overlays (Divine grace's: a king attacks at 0.9 of his margin
-// while the realm holds consecrated ground; the Banner of Fellowship's: an assault at 0.9 of its margin; the conquest
-// doctrine's: the tax weighs 1.5 times and the rival bias rises by 3; the Blood Harvest's: the rival bias rises by 3),
-// and botWarAssess's dark bonus (war without warning's rows: an Evil or an Undead realm's bar is 0.15 lower). By creed,
-// and for a realm of none (its alignment empty), which the tuning reads as it is and the war bar as Neutral. No matrix
-// game shows which creed reads which overlay: the balance games hold the bots' plans only as a whole.
+// while the realm holds consecrated ground; the conquest doctrine's: the tax weighs 1.5 times and the rival bias rises
+// by 3; the Blood Harvest's: the rival bias rises by 3; a Good assault's 0.9 went with the Banner of Fellowship in
+// B-09b), and botWarAssess's dark bonus (war without warning's rows: an Evil or an Undead realm's bar is 0.15 lower).
+// By creed, and for a realm of none (its alignment empty), which the tuning reads as it is and the war bar as Neutral.
+// No matrix game shows which creed reads which overlay: the balance games hold the bots' plans only as a whole.
 //
 // Level 1 (unit): the bots' functions called directly with small synthetic states. Not lower: a static test can't run
 // them, and the weights and the bar are what they hand on.
@@ -36,15 +36,15 @@ describe("botTuning: each creed's overlay, by the ability its row gives", () => 
     const T = botTuning(theInputAComputerRealmPlansFrom(G, 0), 0);
     return [T.kingAttackMargin, T.assaultMargin, T.taxScoreWeight, T.rivalBias].map(four).join(' ');
   };
-  test("with consecrated ground: the Divine king's margin, the Good assault's, the Evil tax and bias, the Pagan bias", () => {
+  test("with consecrated ground: the Divine king's margin, the Evil tax and bias, the Pagan bias", () => {
     expect(byCreed((creed) => theWeights(creed, [3]))).toBe(
-      'Divine: 1.1178 1.26 10 12; Good: 1.242 1.134 10 12; Druidic: 1.242 1.26 10 12; Neutral: 1.242 1.26 10 12; ' +
+      'Divine: 1.1178 1.26 10 12; Good: 1.242 1.26 10 12; Druidic: 1.242 1.26 10 12; Neutral: 1.242 1.26 10 12; ' +
         'Pagan: 1.242 1.26 10 15; Evil: 1.242 1.26 15 15; Undead: 1.242 1.26 10 12; none: 1.242 1.26 10 12',
     );
   });
   test("with no consecrated ground: a Divine realm's king keeps his margin, and no other overlay falls to it", () => {
     expect(byCreed((creed) => theWeights(creed, []))).toBe(
-      'Divine: 1.242 1.26 10 12; Good: 1.242 1.134 10 12; Druidic: 1.242 1.26 10 12; Neutral: 1.242 1.26 10 12; ' +
+      'Divine: 1.242 1.26 10 12; Good: 1.242 1.26 10 12; Druidic: 1.242 1.26 10 12; Neutral: 1.242 1.26 10 12; ' +
         'Pagan: 1.242 1.26 10 15; Evil: 1.242 1.26 15 15; Undead: 1.242 1.26 10 12; none: 1.242 1.26 10 12',
     );
   });

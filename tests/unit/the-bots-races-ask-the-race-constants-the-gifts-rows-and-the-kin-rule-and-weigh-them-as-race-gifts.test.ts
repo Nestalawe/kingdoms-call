@@ -5,9 +5,8 @@
 // the ground and its race gifts as the bots weigh it, against armStr's over every race, ground, side and a few
 // companies, and botBattleForce's figure for a Dwarven king's Guard (they replace a case that pinned the bots' unrounded
 // product); a recruit's province of no race read as content's race
-// (botRecruitableTypes: the Druid's check of its own race, the old grudge's); no Call to Arms in a province of the
-// wild's race (botSignaturePre); a sea's kind by the poor seas' race tags and the wild's sub-races (botSeaStrike); a
-// scout's wild province (botScoutTarget). No matrix game shows which race reads which: the balance games hold the
+// (botRecruitableTypes: the Druid's check of its own race, the old grudge's); a sea's kind by the poor seas' race tags
+// and the wild's sub-races (botSeaStrike); a scout's wild province (botScoutTarget). No matrix game shows which race reads which: the balance games hold the
 // bots' plans only as a whole, and no seeded game holds a province of no race.
 //
 // Level 1 (unit): the bots' functions called directly with small synthetic states. Not lower: a static test can't run
@@ -25,7 +24,7 @@ import { druIdPenaltyMult } from '../../src/engine/world/tables.ts';
 import { unitBaseStrength } from '../../src/engine/rules-on-plain-values/unit-types-and-base-strength.ts';
 import type { ArmyInABattle, HeroInABattle } from '../../src/engine/army-tables.ts';
 import type { TurnContext } from '../../src/engine/turn/context.ts';
-import { botSeaStrike, botSignaturePre } from '../../src/engine/bots/missions.ts';
+import { botSeaStrike } from '../../src/engine/bots/missions.ts';
 import { botScoutTarget } from '../../src/engine/bots/specialists.ts';
 import { botRecruitableTypes } from '../../src/engine/bots/strategy.ts';
 import type { GameState } from '../../src/schemas/saved-game-state.ts';
@@ -188,40 +187,6 @@ describe("botRecruitableTypes: a recruit's province of no race reads as content'
       aMuster(undefined, undefined, 'Orcish'),
       aMuster('Human', undefined, 'Orcish'),
     ]).toEqual([[], ['Gnomish Gyrocopters', 'Free Lances'], ['Gnomish Gyrocopters', 'Free Lances']]);
-  });
-});
-
-describe("botSignaturePre: no Call to Arms in a province of the wild's race", () => {
-  test("a Good king calls to arms in a Human province, never in one of the wild's race or sub-race", () => {
-    const theOrders = ['Human', 'Primal', 'Primal:Wolf'].map((race) => {
-      const aProvince = (id: number) => ({
-        id,
-        row: 0,
-        col: id,
-        owner: 0,
-        terrain: 'plains',
-        name: `P${String(id)}`,
-        race,
-        tax: 5,
-      });
-      const king = { id: 1, player: 0, alive: true, isKing: true, location: 0, skills: {}, armies: [] };
-      const G = {
-        turn: 3,
-        relations: {},
-        world: { cols: 2, rows: 1, provinces: [aProvince(0), aProvince(1)] },
-        players: [{ alignment: 'Good', race: 'Human', homeProvinceId: 0, gold: 50 }],
-        characters: [king],
-      };
-      // `as`: a world made of the few fields the signature order reads, as it reads them
-      const order = botSignaturePre(
-        theInputAComputerRealmPlansFrom(G as unknown as GameState, 0),
-        king as unknown as GameState['characters'][number],
-        G.world.provinces[0],
-        { budget: 50, upkeep: 0, upkeepCap: 40, income: 0, warFooting: false, recruitedByProv: {} },
-      );
-      return `${race} ${order?.action ?? 'none'}`;
-    });
-    expect(theOrders.join(', ')).toBe('Human call_to_arms, Primal none, Primal:Wolf none');
   });
 });
 

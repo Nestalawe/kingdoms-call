@@ -24,7 +24,6 @@ import {
   CONSECRATED_GROUND_STIRS_A_DEFENDERS_ZEAL,
 } from './alignment-abilities/a-sides-zeal-and-fervour-in-a-battle.ts';
 import {
-  A_REALMS_ALIGNMENT_HELPS_CONVERGING_COLUMNS_UNITE,
   A_REALMS_ALIGNMENT_HOLDS_A_BEATEN_HOST_ON_THE_FIELD,
   A_REALMS_ALIGNMENT_STRENGTHENS_A_UNIT_BY_ITS_REIGN_OF_FEAR,
   A_REALMS_ALIGNMENT_STRENGTHENS_A_UNIT_IN_THE_WILD,
@@ -149,12 +148,6 @@ export const THE_REGISTRY_OF_ALIGNMENT_ABILITIES = {
         A_REALMS_ALIGNMENT_STRENGTHENS_ITS_DEFENCE_OF_ITS_OWN_GROUND['righteous-defence'],
     },
   },
-  'banner-of-fellowship': {
-    movementCost: {
-      "a realm's alignment helps converging columns unite":
-        A_REALMS_ALIGNMENT_HELPS_CONVERGING_COLUMNS_UNITE['banner-of-fellowship'],
-    },
-  },
   'home-of-the-wild': {
     strength: {
       "a realm's alignment strengthens a unit in the wild":
@@ -247,13 +240,10 @@ export const THE_REGISTRY_OF_ALIGNMENT_ABILITIES = {
   'a-druidic-wanderer-knows-the-druids-craft': {},
   'one-divine-realm-a-game': {},
   'one-undead-realm-a-game': {},
-  // the five alignment orders (P1-19aw1): who may give each (P1-19aw2); what each does is its resolver's, in
+  // the four alignment orders (P1-19aw1): who may give each (P1-19aw2); what each does is its resolver's, in
   // src/engine/orders/alignment/
   consecrate: {
     orderValidity: { 'who may give an alignment order': WHO_MAY_GIVE_AN_ALIGNMENT_ORDER.consecrate },
-  },
-  'call-to-arms': {
-    orderValidity: { 'who may give an alignment order': WHO_MAY_GIVE_AN_ALIGNMENT_ORDER['call-to-arms'] },
   },
   broker: {
     orderValidity: { 'who may give an alignment order': WHO_MAY_GIVE_AN_ALIGNMENT_ORDER.broker },
@@ -294,11 +284,8 @@ export const THE_ORDER_OF_EACH_STAGE_OF_THE_ALIGNMENT_ABILITIES = {
   turnStart: {
     "a realm's alignment raises its fallen on holy ground": ['divine-grace'],
   },
-  movementCost: {
-    "a realm's alignment helps converging columns unite": ['banner-of-fellowship'],
-  },
   orderValidity: {
-    'who may give an alignment order': ['consecrate', 'call-to-arms', 'broker', 'harvest-the-field', 'perform-rite'],
+    'who may give an alignment order': ['consecrate', 'broker', 'harvest-the-field', 'perform-rite'],
   },
   orderOutcome: {
     "a realm's alignment cuts a mercenary band's price": ['the-neutral-mercenary-discount'],
@@ -325,7 +312,6 @@ const ENTRIES: Readonly<Record<AlignmentAbilitySlug, AlignmentAbilityEntry>> = T
 const TURN_END = THE_ORDER_OF_EACH_STAGE_OF_THE_ALIGNMENT_ABILITIES.turnEnd;
 const STRENGTH = THE_ORDER_OF_EACH_STAGE_OF_THE_ALIGNMENT_ABILITIES.strength;
 const FATE = THE_ORDER_OF_EACH_STAGE_OF_THE_ALIGNMENT_ABILITIES.fate;
-const MOVEMENT_COST = THE_ORDER_OF_EACH_STAGE_OF_THE_ALIGNMENT_ABILITIES.movementCost;
 const ORDER_OUTCOME = THE_ORDER_OF_EACH_STAGE_OF_THE_ALIGNMENT_ABILITIES.orderOutcome;
 const ORDER_VALIDITY = THE_ORDER_OF_EACH_STAGE_OF_THE_ALIGNMENT_ABILITIES.orderValidity;
 const TURN_START = THE_ORDER_OF_EACH_STAGE_OF_THE_ALIGNMENT_ABILITIES.turnStart;
@@ -493,18 +479,6 @@ export function doesARealmsAlignmentHoldABeatenHostOnTheField(
   const theStage = "a realm's alignment holds a beaten host on the field";
   return theAbilitiesOfTheStageAnAlignmentHolds(theAlignment, FATE[theStage]).some(
     (slug) => ENTRIES[slug].fate?.[theStage]?.(facts) ?? false,
-  );
-}
-
-/** The runner of "movementCost: a realm's alignment helps converging columns unite" (resolveMoveOrder, both its
- *  rolls): the points of the abilities the alignment holds, added (0 for none). */
-export function whatARealmsAlignmentAddsToConvergingColumnsChanceToUnite(
-  theAlignment: string | null | undefined,
-): number {
-  const theStage = "a realm's alignment helps converging columns unite";
-  return theAbilitiesOfTheStageAnAlignmentHolds(theAlignment, MOVEMENT_COST[theStage]).reduce(
-    (thePoints, slug) => thePoints + (ENTRIES[slug].movementCost?.[theStage]?.() ?? 0),
-    0,
   );
 }
 

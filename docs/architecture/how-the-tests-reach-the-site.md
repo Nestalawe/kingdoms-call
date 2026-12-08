@@ -160,11 +160,11 @@
 - **`lib/report-leaks.ts`** is what no realm's report may show it, as five pure checks on one turn and its
   reports (`turn_logs` rows with `player_index` ≥ 0), run by `checkTurn` (and `checkLeaks`, the leak checks alone):
   - **another realm's private line**: a line on the `PRIVATE_LINES` list (a hit-point rise, Invisibility, moving
-    unseen, Call to Arms, Resurrect, Divine Resurrection, Phantasmal Armies, Phantom Host), in any part of the report
+    unseen, Resurrect, Divine Resurrection, Phantasmal Armies, Phantom Host), in any part of the report
     that holds lines (the chronicle, province events and spy activity: P1-12a1), read by a realm the hero it names
     didn't serve this turn (his realm before or after it, or a Charm's caster), or, naming none, by two realms. In spy
-    activity only the hit-point rise counts (`inASpysFeedToo`): a spy who stays sees a rival's deeds, his Call to Arms
-    or his Resurrect among them (R-118). Clairvoyance's scried lines are allowed (the rulebook);
+    activity only the hit-point rise counts (`inASpysFeedToo`): a spy who stays sees a rival's deeds, his
+    Resurrect among them (R-118). Clairvoyance's scried lines are allowed (the rulebook);
   - **an unmet realm**: before the game is over, a realm's name anywhere in the report of a realm that hasn't met it
     (`_encountered`, or a hero of it in the report's sightings), but in a chronicle line the reader is a party to
     (R-046). A met realm's name that holds an unmet one is matched first;

@@ -27,10 +27,10 @@ import {
   resolveAwakenGroveOrder,
   resolveGrandDesignOrder,
   resolveRemovedAwakenTheWildAndCallFromThePitOrders,
+  resolveRemovedCallToArmsOrder,
   resolveWildCallingOrder,
 } from './realm-works-orders-consecration-muster-broker-the-wild-and-grand-design.ts';
 import { resolveConsecrateOrder } from './alignment/consecrate-a-divine-kings-order-to-sanctify-a-province-of-his-realm.ts';
-import { resolveCallToArmsOrder } from './alignment/call-to-arms-a-good-kings-order-to-muster-a-company-from-his-folk.ts';
 import { resolveBrokerOrder } from './alignment/broker-a-neutral-kings-order-to-hire-a-hero-or-buy-word-from-afar.ts';
 import { resolveHarvestTheFieldOrder } from './alignment/harvest-the-field-an-undead-realms-order-to-raise-a-grave-as-a-skeletal-company.ts';
 import { resolvePerformRiteOrder } from './alignment/perform-rite-a-pagan-heros-rite-of-the-wild-hunt-or-blood-offering.ts';
@@ -157,8 +157,8 @@ export const THE_REGISTRY_OF_THE_HERO_ORDERS_RESOLVERS = {
   consecrate: ({ turnContext, c, prov, player }) => {
     resolveConsecrateOrder(turnContext, c, prov, player);
   },
-  call_to_arms: ({ turnContext, c, target, player }) => {
-    resolveCallToArmsOrder(turnContext, c, target, player);
+  call_to_arms: ({ turnContext, c }) => {
+    resolveRemovedCallToArmsOrder(turnContext, c);
   },
   broker: ({ turnContext, c, ph, target, player }) => {
     resolveBrokerOrder(turnContext, c, ph, target, player);

@@ -58,18 +58,8 @@ export function theWordsOfTheRealmWorksOrdersLine(fact: TheFactOfTheRealmWorksOr
       return `${fact.heroName}: your White faith can sustain only ${String(fact.limit)} consecrated province${fact.limit !== 1 ? 's' : ''} at once (${fact.consecratedNames.join(', ') || '—'}). One must be lost or captured before you can hallow ${fact.provinceName}. (Raise your White skill to consecrate more.)`;
     case 'a king consecrates a province':
       return `✨ ${fact.heroName} consecrates ${fact.provinceName}! Holy ground: ${consecratedGroundsRulesInTheConsecrationsLine()}, and your fallen can be restored only here — they rise in the nearest consecrated province, which then gives up its consecration. If it is captured the consecration breaks at once and the conquerors are emboldened. (${String(fact.consecrated)}/${String(fact.limit)} consecrated — set by your White skill; a consecrated province that is captured frees a slot.)`;
-    case "only a Good realm's folk answer a Call to Arms":
-      return `${fact.heroName}'s call goes unanswered — only the folk of a Good realm rise for their king unpaid.`;
-    case "only the king's voice carries the Call to Arms":
-      return `${fact.heroName}: only the KING's voice carries the Call to Arms.`;
     case "the king has already given a king's order of this kind this turn":
       return `${fact.heroName}: the king has already given a ${fact.orderName} order this turn — a king gives each kind of his orders only once a turn.`;
-    case 'a Call to Arms must name a province of the realm':
-      return `${fact.heroName}: Call to Arms must name a province you control this phase.`;
-    case 'only the folk of settled land answer a Call to Arms':
-      return `${fact.heroName}: only the humanoid folk of settled land answer a Call to Arms — ${fact.provinceName} has no villages to raise.`;
-    case 'the folk answer a Call to Arms':
-      return `📯 Call to Arms! The folk of ${fact.provinceName} answer their king — ${fact.quality === 'Green' ? 'a Green' : 'an ' + fact.quality} ${fact.unitType} joins the province garrison, free of wages this muster. (Once per turn.)`;
     case 'only a Neutral crown keeps brokers':
       return `${fact.heroName}: only a Neutral crown keeps the web of factors and go-betweens that Brokering requires.`;
     case "only the king commands the realm's brokers":
@@ -96,6 +86,8 @@ export function theWordsOfTheRealmWorksOrdersLine(fact: TheFactOfTheRealmWorksOr
       const _gone = fact.itWasCallFromThePit ? 'Call from the Pit' : 'Awaken the Wild';
       return `${fact.heroName}: ${_gone} is no more — Creatures and Monsters now come only by recruiting them where they live.`;
     }
+    case 'Call to Arms is no more':
+      return `${fact.heroName}: Call to Arms is no more.`;
     case 'only Undead realms keep corpse-carters':
       return `${fact.heroName} has neither the craft nor the stomach for grave-harvesting — only ${THE_ALIGNMENT_ORDERS['harvest-the-field'].alignment} realms keep corpse-carters.`;
     case 'no battlefield dead lie here to raise':

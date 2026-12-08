@@ -197,8 +197,8 @@ export interface ABotRealmsLedger extends ABotRealmsSpending {
   nav?: ABotsWagePool | null;
   air?: ABotsWagePool | null;
   hired?: Set<number>;
-  /** The realm's signature orders written this turn (botSignaturePre, bots/missions.ts): a Call to Arms, a Broker's. */
-  sig?: { cta?: number; broker?: number };
+  /** The realm's signature orders written this turn (botSignaturePre, bots/missions.ts): a Broker's. */
+  sig?: { broker?: number };
   [field: string]: unknown;
 }
 /** The bots' scratch state for a turn: the roles, the treasury ledger, the engine's terrain figure the turn hands in,
@@ -374,8 +374,6 @@ export function botTuning(
     if (consecratedIds(pl).length)
       T.kingAttackMargin *=
         theOverlays.theFactorAKingsAttackMarginIsTakenByWhenARealmHoldsTheAbilityThatReturnsAFallenKingAndAHeroStandsConsecrated; // Divine grace: the grace returns a fallen king
-  } else if (THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY['banner-of-fellowship'].theRunner(pl.alignment) > 0) {
-    T.assaultMargin *= theOverlays.theFactorTheAssaultMarginIsTakenByWhenARealmHoldsTheAbilityThatAddsToUnifying; // Banner of Fellowship: unify
   } else if (THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY['plunder-or-enslave'].theRunner(pl.alignment) !== null) {
     T.taxScoreWeight *=
       theOverlays.theFactorTheTaxScoreWeightIsTakenByWhenARealmHoldsTheAbilityThatTakesAShareOfTheTaxOnCapture;

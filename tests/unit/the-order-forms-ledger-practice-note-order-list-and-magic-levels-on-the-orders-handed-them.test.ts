@@ -307,7 +307,9 @@ describe('the orders the form offers a hero', () => {
     expect(hero).not.toContain('Call to Arms');
     const kingsReport = aReport({ king: true });
     const kings = theOrdersTheFormOffersAHero(kingsReport, aldo(kingsReport));
-    expect(kings.slice(0, 2)).toEqual(['Call to Arms', 'Awaken Grove']);
+    // a Good king has no king's order of his creed since B-09b (Call to Arms is no more)
+    expect(kings.slice(0, 2)).toEqual(['Awaken Grove', 'Move']);
+    expect(kings).not.toContain('Call to Arms');
     expect(kings).not.toContain('Release Hero');
     const atSage9 = { ...aldo(aReport()), skills: { sage: 9 } };
     expect(theOrdersTheFormOffersAHero(aReport(), atSage9)).toContain('Grand Design');

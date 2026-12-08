@@ -198,7 +198,6 @@ export const ACTIONS = [
   // the alignment orders' names, from their rows (plan P1-11d7)
   theNameTheFormWritesOfTheAlignmentOrder('perform-rite'),
   theNameTheFormWritesOfTheAlignmentOrder('consecrate'),
-  theNameTheFormWritesOfTheAlignmentOrder('call-to-arms'),
   theNameTheFormWritesOfTheAlignmentOrder('broker'),
   theNameTheFormWritesOfTheAlignmentOrder('harvest-the-field'),
   'Sabotage',
@@ -256,7 +255,7 @@ export const rawSkillLvl = (charObj: AHerosSkillsAsTheFormReadsThem | null | und
 export const skillsUnseenP = (c: AHeroAsTheOrderListReadsHim | null | undefined): boolean =>
   c ? Boolean(c._hiddenSkills) || Boolean(c._unknownSkills) : false;
 // dropdown display order — most-used orders near the top, and any alignment-signature order
-// (Broker, Consecrate, Call to Arms, Perform Rite, Harvest the Field)
+// (Broker, Consecrate, Perform Rite, Harvest the Field)
 // pinned to the VERY TOP (each is only shown to its own realm, so this simply puts a realm's special order
 // first when it appears). Mastery (L7/L9) orders sink to the bottom as rare, situational picks.
 // Adjust freely — this array is the single source of the ordering.
@@ -265,7 +264,6 @@ export const ACTION_DISPLAY_ORDER = [
   // orders (each shown only to its own realm), by the names their rows give (plan P1-19ba1), in this order…
   theNameTheFormWritesOfTheAlignmentOrder('broker'),
   theNameTheFormWritesOfTheAlignmentOrder('consecrate'),
-  theNameTheFormWritesOfTheAlignmentOrder('call-to-arms'),
   theNameTheFormWritesOfTheAlignmentOrder('perform-rite'),
   theNameTheFormWritesOfTheAlignmentOrder('harvest-the-field'),
   // …and MASTERY (L7/L9) orders, which surface only when the hero's skill is high enough.

@@ -248,11 +248,6 @@ const TAKEN: readonly (readonly [file: string, fn: string, row: string, nameSome
     theExploreLines(1),
   ],
   [
-    'src/engine/orders/alignment/call-to-arms-a-good-kings-order-to-muster-a-company-from-his-folk.ts',
-    'resolveCallToArmsOrder',
-    "P1-19ae, a realm's discoveries raise a call to arms' quality",
-  ],
-  [
     'src/engine/orders/alignment/harvest-the-field-an-undead-realms-order-to-raise-a-grave-as-a-skeletal-company.ts',
     'resolveHarvestTheFieldOrder',
     "P1-19ae, a realm's discoveries cut the corpse-carters' cost",

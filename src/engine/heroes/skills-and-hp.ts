@@ -344,7 +344,8 @@ export function syncMaxHp(ch: AHeroAsHisHitPointsAreRead | null | undefined, pla
 }
 // Retired Sage discoveries (never recycle an id — add to this set, never remove from it).
 // sd34 'Mounted Couriers' retired 2026-09-21: it never fired (no pre-order reaches the hire phase's own slot).
-export const RETIRED_DISCOVERY_IDS = new Set(['sd34']);
+// ag05 'Muster Rolls' retired in B-09b (R-263): Call to Arms, the order it raised, is no more.
+export const RETIRED_DISCOVERY_IDS = new Set(['sd34', 'ag05']);
 export function retireDiscoveries(
   gs:
     | {

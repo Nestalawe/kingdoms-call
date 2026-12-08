@@ -36,7 +36,7 @@ import type { Army, Character, Province } from '../../schemas/saved-game-state.t
 import type { TurnContext } from '../turn/context.ts';
 
 // ── THE REALM'S WORKS (plan P1-08j3: the third family taken out of processOrder in resolveTurn) ──
-// The refusal of a creed's removed orders (Awaken the Wild and Call from the Pit) and three masteries (Awaken Grove,
+// The refusal of a creed's removed orders (Awaken the Wild and Call from the Pit, and Call to Arms) and three masteries (Awaken Grove,
 // Wild Calling, Grand Design); the creeds' own orders are in src/engine/orders/alignment/ (P1-19aw2). Each runs once
 // processOrder has read the order and checked he may act (a mastery once a turn; a charmed hero refuses a creed's rite
 // or a mastery). Each takes the turn's context first (src/engine/turn/context.ts), then the values processOrder worked
@@ -73,6 +73,17 @@ export function resolveRemovedAwakenTheWildAndCallFromThePitOrders(
     phase: THE_PHASE_THE_LINE_IS_WRITTEN_IN,
   });
   return;
+}
+// GOOD Call to Arms: REMOVED in B-09b (a Good king no longer musters a free company by his word). An order a running
+// game still holds from before is refused in plain words; no company musters.
+export function resolveRemovedCallToArmsOrder(turnContext: TurnContext, c: Pick<Character, 'name' | 'player'>) {
+  emit(turnContext, {
+    type: 'system',
+    fact: { kind: 'Call to Arms is no more', heroName: c.name },
+    audience: { actor: c.player, realms: [c.player] },
+    hero: THE_HERO_WHOSE_ORDER_IS_RESOLVING,
+    phase: THE_PHASE_THE_LINE_IS_WRITTEN_IN,
+  });
 }
 // Awaken Grove (Druid 7, once a turn): Forest Ents march with the druid until the turn's end.
 export function resolveAwakenGroveOrder(

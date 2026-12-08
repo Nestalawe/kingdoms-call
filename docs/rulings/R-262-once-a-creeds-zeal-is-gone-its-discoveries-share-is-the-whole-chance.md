@@ -1,0 +1,17 @@
+# R-262: Once a creed's zeal is gone, its discoveries' share is the whole chance
+
+- **Decided:** 2026-12-08, a maintainer
+- **Status:** Confirmed
+- **Source:** Building B-09b, 8 December 2026, question 211: once a creed's own chance of zeal is 0, does a discovery that adds to zeal still give its share? Answer: option 1, as recommended.
+- **Enforced by:** [`the-rule-registry-holds-each-effect-once-in-the-order-of-its-stage`](../../tests/unit/the-rule-registry-holds-each-effect-once-in-the-order-of-its-stage.test.ts), [`the-sides-of-a-battle-between-heroes-in-the-lines-no-matrix-game-reaches`](../../tests/unit/the-sides-of-a-battle-between-heroes-in-the-lines-no-matrix-game-reaches.test.ts)
+
+A Good realm's creed gives its armies no chance of zeal of its own: its chance is 0, not the 10% a creed with no row
+of its own would give. Zeal itself stays a battle rule. A discovery that adds to zeal gives its share as the whole
+chance. Example: Lady Wren's Good realm holds Righteous Fervour (+30% defending). Her garrison defending Ashford rolls
+zeal 30 times in 100; her host attacking Thornmere never does.
+
+The same holds for Divine's Sacred Oaths and Pagan's Blood Runes once those creeds' zeal goes (B-09d, B-09j). It
+doesn't touch the Undead creed, which never rolls zeal, whatever its discoveries add
+([R-213](R-213-an-undead-realm-never-rolls-zeal-and-war-chants-gives-it-none.md)).
+
+In the maintainer's words: "Yes build with your recommended answers"

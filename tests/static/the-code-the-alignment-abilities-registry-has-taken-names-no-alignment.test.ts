@@ -35,7 +35,7 @@ const TAKEN: readonly (readonly [file: string, fn: string, row: string])[] = [
   [
     'src/engine/orders/move-order-marches-voyages-and-battles-on-arrival.ts',
     'resolveMoveOrder',
-    "P1-19au2, the Banner of Fellowship: its points at both of the columns' rolls, from its row",
+    "P1-19au2, the Banner of Fellowship's points at both of the columns' rolls (the Banner went in B-09b)",
   ],
   [
     'src/engine/orders/spells/white-magic-spells-the-cast-spell-order-works.ts',
@@ -321,7 +321,7 @@ const TAKEN: readonly (readonly [file: string, fn: string, row: string])[] = [
   [
     'src/engine/bots/missions.ts',
     'botSignaturePre',
-    "P1-19bb7, the bots' creed orders: Consecrate, Call to Arms, Harvest the Field and Broker, each by its row",
+    "P1-19bb7, the bots' creed orders: Consecrate, Harvest the Field and Broker, each by its row",
   ],
   [
     'src/engine/bots/missions.ts',

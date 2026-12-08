@@ -114,8 +114,9 @@ const THE_ELEMENTALS = {
   'Water Elemental': true,
   'Darkness Elemental': true,
 } satisfies Record<ElementalUnitType, true>;
-/** The two orders removed on 2026-10-12, whose kinds stay to refuse an order a save still holds. */
-const THE_REMOVED_ORDERS_KINDS = ['awaken_wild', 'call_pit'];
+/** The orders removed (two on 2026-10-12, Call to Arms in B-09b), whose kinds stay to refuse an order a save still
+ *  holds. */
+const THE_REMOVED_ORDERS_KINDS = ['awaken_wild', 'call_pit', 'call_to_arms'];
 
 const UNIT_TYPES = new Set(Object.keys(KC_UNIT_TYPE));
 const SKILLS = new Set<string>(KC_SKILLS);

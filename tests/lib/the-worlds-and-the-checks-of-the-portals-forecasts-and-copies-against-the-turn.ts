@@ -3783,12 +3783,10 @@ export function armyCardKinAgainstTheBattle(c: Copies, world: World): KinCompari
  *  own, which the list doesn't restate. */
 export const THE_TURNS_REFUSALS_THE_ORDER_LIST_RESTATES: readonly string[] = [
   'the gods answer a consecration only from a Divine crown',
-  "only a Good realm's folk answer a Call to Arms",
   'only a Neutral crown keeps brokers',
   'only Undead realms keep corpse-carters',
   'a hero who does not keep the old faith cannot perform rites',
   'only the king can consecrate ground',
-  "only the king's voice carries the Call to Arms",
   "only the king commands the realm's brokers",
   'a hero with no Thief skill cannot steal',
   'a hero without Sage learning cannot research',
@@ -3951,7 +3949,7 @@ export function theOrderListAgainstTheTurn(c: TheForecasts): AnOrderListComparis
         kind: "a creed's order",
         who: `${who} of a ${creed} realm`,
         hero,
-        orders: ['Consecrate', 'Call to Arms', 'Broker', 'Harvest the Field', 'Perform Rite'],
+        orders: ['Consecrate', 'Broker', 'Harvest the Field', 'Perform Rite'],
         creed,
       });
   let itemId = 64_000;
@@ -4082,14 +4080,10 @@ const theRowsNumber = (order: keyof typeof THE_ALIGNMENT_ORDERS, n: string): unk
 };
 
 /** The creed orders' target fields the parity cases stage, each agreeing with the turn (Consecrate's home and limit
- *  since P1-11e25, R-131 and R-132: the report's; since P1-11e26, Call to Arms' company as the turn musters it, Harvest
- *  the Field's grave, its grade and its price with Corpse-Carters, and the Wild Hunt's term with The Long Hunt, each the
+ *  since P1-11e25, R-131 and R-132: the report's; since P1-11e26, Harvest the Field's grave, its grade and its price with Corpse-Carters, and the Wild Hunt's term with The Long Hunt, each the
  *  turn's or the report's, R-131 and R-132; since P1-11e27, R-133, a Blood Offering's rows and hint: a company the rite
  *  never takes shown and locked, and what the turn gives and raises with a side left empty or none to give). */
 export const THE_CREED_FIELDS_THE_TURN_AGREES_WITH = [
-  'a Call to Arms in a province whose first company is a garrison',
-  'a Call to Arms in a province whose first company is not a garrison',
-  'a Call to Arms in a province whose companies hold no garrison',
   'Broker: word bought from a province',
   'Harvest the Field',
   'Harvest the Field, with Corpse-Carters',
@@ -4174,8 +4168,9 @@ export function theCreedFieldsAgainstTheRowsAndTheTurn(c: Copies): ACreedFieldCo
     if (!p) throw new Error('the staged world has too few provinces for the creed fields');
     return p;
   };
-  // a Call to Arms' three provinces: one whose first company is a garrison, one whose first is not, and one of Elves
-  // whose companies hold no garrison (the turn musters its race's)
+  // three provinces of staged companies: one whose first company is a garrison, one whose first is not, and one of
+  // Elves whose companies hold no garrison (the Broker buys word from the first; they were Call to Arms' until B-09b,
+  // and are taken still so that the provinces after them stay where they were)
   const [garrisonFirst, levyFirst, noGarrison] = [take(), take(), take()];
   // (settled by Humans, the third by Elves: a seeded world's races differ after another world is made in the process,
   // as the names its first draws take do; its map and its capitals don't)
@@ -4283,29 +4278,6 @@ export function theCreedFieldsAgainstTheRowsAndTheTurn(c: Copies): ACreedFieldCo
   const factOf = (facts: readonly Obj[], kind: string): Obj => facts.find((f) => f['kind'] === kind) ?? {};
   const words = (markup: string, re: RegExp) => re.exec(theWordsOf(markup))?.slice(1) ?? ['(not said)'];
 
-  // Call to Arms: the grade and the company the field names, and the grade its note gives; what the turn musters
-  const good = worldOf('Good');
-  for (const [kind, p] of [
-    ['a Call to Arms in a province whose first company is a garrison', garrisonFirst],
-    ['a Call to Arms in a province whose first company is not a garrison', levyFirst],
-    ['a Call to Arms in a province whose companies hold no garrison', noGarrison],
-  ] as const) {
-    const markup = field_(good, kingId, 'Call to Arms', String(p['id']));
-    const option = theOptionsOf(markup).find((o) => o.value === String(p['id']));
-    const [grade, unit] = /— raises an? (\S+) (.+)$/.exec(option?.words ?? '')?.slice(1) ?? ['(not offered)', ''];
-    const [noteGrade] = words(markup, /Free (\S+) garrison unit/);
-    const mustered = factOf(
-      theTurnPlaysTheOrder(good.state, kingId, 'Call to Arms', String(p['id'])).facts,
-      'the folk answer a Call to Arms',
-    );
-    const row = theRowsNumber('call-to-arms', 'theGradeMustered');
-    push(
-      kind,
-      { grade, company: unit, 'the grade its note gives': noteGrade },
-      { grade: mustered['quality'], company: mustered['unitType'], 'the grade its note gives': mustered['quality'] },
-      { grade: row, 'the grade its note gives': row },
-    );
-  }
   // Broker: the price of word from a province, in its option and its note; what the turn takes from the treasury
   {
     const neutral = worldOf('Neutral');

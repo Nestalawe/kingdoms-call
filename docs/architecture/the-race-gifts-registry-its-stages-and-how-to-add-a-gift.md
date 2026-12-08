@@ -60,8 +60,8 @@ and [of an alignment ability](the-alignment-abilities-registry-its-stages-and-ho
   (`botTuning`) asks the runners whether a company of the realm's race defends at a gift's factor on any ground (the
   Bulwark) or the realm takes the spoils of a battle won attacking (the War-spoils): one overlay at most. A province of
   no race reads as `THE_RACE_A_COMPANY_OR_PROVINCE_OF_NO_RACE_READS_AS`, and the wild's race is asked of
-  `isTheRaceTheWildsOrOneOfItsSubRaces` and `isTheRaceOneOfTheWildsSubRaces` (a Call to Arms, a recruit's grudge, a
-  sea's kind, a scout's target); a poor sea is one of content's poor seas' race tags.
+  `isTheRaceTheWildsOrOneOfItsSubRaces` and `isTheRaceOneOfTheWildsSubRaces` (a recruit's grudge, a sea's kind, a
+  scout's target); a poor sea is one of content's poor seas' race tags.
 - **What the bot says:** the `raceGift` kind of the first version's weights: what such a realm adds to (or takes off)
   its king's and its heroes' attack margins, and the share of the income its wages may take more.
 

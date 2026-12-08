@@ -132,8 +132,6 @@ effects are in `src/engine/rules/discoveries/`, a file per group of stages.
   Asked by the Hire Hero order, the Broker, the Charm, `playerView` for the wages the report quotes, and the bots' hires: one rule.
 - `orderOutcome`'s **… add to the consecrations a crown may hold** (`consecrate`; Consecrate): handed the consecrator's
   White skill. It returns its `cap` if he has the White its row needs (a row's 0, or none, is read as 1, as before).
-- **… raise a call to arms' quality** (Muster Rolls, `ctaQuality`): the quality and its chance, as the row writes them.
-  The runner lists them; the Call to Arms order rolls each chance in turn and takes the first quality, as before.
 - **… cut the corpse-carters' cost** (`harvestCost`) and **… cut a company's price** (`merc`, handed the band's type):
   the gold each adds (a cut is less than 0). The runners add them, for the order and for the report's prices.
 - **… cut a unit's price** (`recruitCost`; `realmRecruitCost`, which the report asks, and the order and the bots'

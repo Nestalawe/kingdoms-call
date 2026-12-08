@@ -12232,7 +12232,7 @@ export const SAGE_DISCOVERIES_P = [
   // descriptions state the effect rows' numbers: tests/static/each-discoverys-numbers-are-in-its-text.test.ts checks
   // each (plan P1-19aa; the generator that first wrote them, t/gen.js, isn't in the repository). Each effect's `kind`
   // is the one the discoveries' registry finds it by (src/engine/rules/the-registry-of-discovery-effects.ts).
-  // Ids sd30 / sd34 are retired and must never be reused.
+  // Ids sd30 / sd34 / ag05 are retired and must never be reused (ag05 Muster Rolls with Call to Arms: R-263).
   // ── Military ──
   {
     id: 'sd01',
@@ -13638,14 +13638,6 @@ export const SAGE_DISCOVERIES_P = [
     alignment: 'Good',
     desc: 'Your infantry are 60% less likely to be destroyed in battle.',
     effect: { kind: 'deathRed', pct: 0.6, cls: 'infantry' },
-  },
-  {
-    id: 'ag05',
-    name: 'Muster Rolls',
-    category: 'Good Creed',
-    alignment: 'Good',
-    desc: 'Each Call to Arms has a 40% chance to raise an Average-quality garrison instead of a Green one.',
-    effect: { kind: 'ctaQuality', quality: 'Average', pct: 0.4 },
   },
   {
     id: 'ag06',
@@ -16216,13 +16208,13 @@ export const KC_ALIGNMENTS = ['Divine', 'Good', 'Druidic', 'Neutral', 'Pagan', '
 export const KC_TEMPERS = ['Berserk', 'Brave', 'Cautious', 'Cowardly'];
 export const KC_HUMANOID_RACES = ['Human', 'Elven', 'Dwarven', 'Orcish'] as const;
 // The race a company or a province of no race reads as (B-06ac): the grave of a company of no race, a disbanded one's
-// folk, and the companies a province of no race gives (a Call to Arms', Evil's enslaved garrison, the neutral
+// folk, and the companies a province of no race gives (Evil's enslaved garrison, the neutral
 // defenders, a recruit) are of this race, and so is the heir of a realm of no race, and the king the GM's turn zero
 // makes of a setup that names no race (B-06ak). No seeded game holds one.
 export const THE_RACE_A_COMPANY_OR_PROVINCE_OF_NO_RACE_READS_AS = 'Human' satisfies (typeof KC_HUMANOID_RACES)[number];
 // The wild's race (B-06ac): the wild sea beasts a Recruit order raises, and a Wild Hunt's beasts in a province of no
-// race, are of it; a province of it (or of one of its sub-races, 'Primal:Wolf') is the wild's, not a people's: no Call
-// to Arms musters there, Evil enslaves no one there, and a druid may awaken a grove there. The engine asks whether a
+// race, are of it; a province of it (or of one of its sub-races, 'Primal:Wolf') is the wild's, not a people's: Evil
+// enslaves no one there, and a druid may awaken a grove there. The engine asks whether a
 // race is the wild's through src/engine/rules-on-plain-values/whether-a-race-is-the-wilds-or-one-of-its-sub-races.ts.
 export const THE_RACE_OF_THE_WILD = 'Primal';
 // The race of each unit type of the four races (B-06ag, moved from the engine as it was): a discovery that reaches a
@@ -16258,14 +16250,6 @@ export const THE_RACE_OF_EACH_UNIT_TYPE_OF_THE_FOUR_RACES = {
   'Black Arrows': 'Orcish',
   'Orc Garrison': 'Orcish',
 } satisfies Partial<Record<HumanoidUnitType, (typeof KC_HUMANOID_RACES)[number]>>;
-// The garrison company a Call to Arms musters by the province's race (B-06ag, moved from the engine as it was), where
-// the province's own pool holds no garrison type.
-export const THE_GARRISON_A_CALL_TO_ARMS_MUSTERS_BY_THE_PROVINCES_RACE = {
-  Human: 'Human Garrison',
-  Elven: 'Elven Garrison',
-  Dwarven: 'Dwarf Garrison',
-  Orcish: 'Orc Garrison',
-} satisfies Record<(typeof KC_HUMANOID_RACES)[number], HumanoidUnitType>;
 // An old save's race words (B-06ag, moved from the engine as they were): no race of today's world, but a game saved
 // before a change may hold them, and the save's upgrade mends them. A province's or a company's race of the wild whose
 // beast was renamed (2026-10-13: the Giant Eagles became Thunderbirds, the Leviathans' waters the Kraken's), and the

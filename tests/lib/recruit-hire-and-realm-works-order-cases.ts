@@ -1,5 +1,5 @@
 // The recruit, hire and realm's works orders' cases (plan P1-08j3): Recruit Armies, Hire Hero, the orders of a realm's
-// creed (Consecrate, Call to Arms, Broker, Harvest the Field, and the removed Awaken the Wild and Call from the Pit) and
+// creed (Consecrate, Broker, Harvest the Field, and the removed Awaken the Wild, Call from the Pit and Call to Arms) and
 // three masteries (Awaken Grove, Wild Calling, Grand Design), staged on the middle of a bot world
 // (either board: lib/the-board-a-case-is-staged-on-either-way.ts), each with what must be true after it in game terms.
 // scenario/recruit-hire-and-realm-works-orders-in-a-whole-turn.test.ts plays each through a whole turn (resolveTurn);
@@ -1143,152 +1143,6 @@ export const CONSECRATE_ORDER_CASES: RecruitHireAndWorksOrderCase[] = [
   },
 ];
 
-export const CALL_TO_ARMS_ORDER_CASES: RecruitHireAndWorksOrderCase[] = [
-  {
-    name: 'Call to Arms: the folk of a province the Good king names raise a Green garrison company, free',
-    stage(b) {
-      creed(b, 'Good');
-      const there = ring1(b, 0);
-      holds(b, there, ['Shieldwall Levies', 'Human Garrison']);
-      return { hero: king(b), here: b.X, there, orders: plan(order('call_to_arms', there.id)) };
-    },
-    check(o, { there }) {
-      const t = must(there, 'there');
-      return {
-        got: {
-          garrison: garrison(o, t),
-          told: says(
-            o,
-            `📯 Call to Arms! The folk of ${t.name} answer their king — a Green Human Garrison joins the province garrison`,
-          ),
-        },
-        want: { garrison: ['Human Garrison'], told: true },
-      };
-    },
-  },
-  {
-    name: "Call to Arms: once a turn for the realm, as each kind of king's order (R-256)",
-    stage(b) {
-      creed(b, 'Good');
-      const there = ring1(b, 0);
-      holds(b, there, ['Human Garrison']);
-      return {
-        hero: king(b),
-        here: b.X,
-        there,
-        orders: plan(order('call_to_arms', there.id), order('call_to_arms', there.id)),
-      };
-    },
-    check(o, { there }) {
-      return {
-        got: {
-          garrison: garrison(o, must(there, 'there')),
-          refused: says(o, 'the king has already given a Call to Arms order this turn'),
-        },
-        want: { garrison: ['Human Garrison'], refused: true },
-      };
-    },
-  },
-  {
-    name: 'Call to Arms: a province raising no garrison company of its own raises its folk’s',
-    stage(b) {
-      creed(b, 'Good');
-      const there = ring1(b, 0);
-      holds(b, there, ['Elven Bowmen']);
-      there['race'] = 'Elven';
-      return { hero: king(b), here: b.X, there, orders: plan(order('call_to_arms', there.id)) };
-    },
-    check(o, { there }) {
-      return { got: { garrison: garrison(o, must(there, 'there')) }, want: { garrison: ['Elven Garrison'] } };
-    },
-  },
-  {
-    name: 'Call to Arms: only a Good crown',
-    stage(b) {
-      const there = ring1(b, 0);
-      holds(b, there);
-      return { hero: king(b), here: b.X, there, orders: plan(order('call_to_arms', there.id)) };
-    },
-    check(o, { there }) {
-      return {
-        got: { garrison: garrison(o, must(there, 'there')), refused: says(o, 'only the folk of a Good realm rise') },
-        want: { garrison: [], refused: true },
-      };
-    },
-  },
-  {
-    name: 'Call to Arms: only the king’s voice carries it',
-    stage(b) {
-      creed(b, 'Good');
-      const there = ring1(b, 0);
-      holds(b, there);
-      return { hero: at(b), here: b.X, there, orders: plan(order('call_to_arms', there.id)) };
-    },
-    check(o, { there }) {
-      return {
-        got: {
-          garrison: garrison(o, must(there, 'there')),
-          refused: says(o, "only the KING's voice carries the Call to Arms."),
-        },
-        want: { garrison: [], refused: true },
-      };
-    },
-  },
-  {
-    name: 'Call to Arms: a hero of another crown who is not the king hears first that only a Good crown may',
-    stage(b) {
-      const there = ring1(b, 0);
-      holds(b, there);
-      return { hero: at(b), here: b.X, there, orders: plan(order('call_to_arms', there.id)) };
-    },
-    check(o, { there }) {
-      return {
-        got: {
-          garrison: garrison(o, must(there, 'there')),
-          creed: says(o, 'only the folk of a Good realm rise'),
-          king: says(o, "only the KING's voice carries the Call to Arms."),
-        },
-        want: { garrison: [], creed: true, king: false },
-      };
-    },
-  },
-  {
-    name: 'Call to Arms: only in a province the realm holds',
-    stage(b) {
-      creed(b, 'Good');
-      const there = ring1(b, 0);
-      settled(there);
-      return { hero: king(b), here: b.X, there, orders: plan(order('call_to_arms', there.id)) };
-    },
-    check(o, { there }) {
-      return {
-        got: {
-          garrison: garrison(o, must(there, 'there')),
-          refused: says(o, 'Call to Arms must name a province you control this phase.'),
-        },
-        want: { garrison: [], refused: true },
-      };
-    },
-  },
-  {
-    name: 'Call to Arms: no villages to raise in the wild',
-    stage(b) {
-      creed(b, 'Good');
-      const there = ring1(b, 0);
-      holds(b, there);
-      there['race'] = 'Primal:Bear';
-      return { hero: king(b), here: b.X, there, orders: plan(order('call_to_arms', there.id)) };
-    },
-    check(o, { there }) {
-      const t = must(there, 'there');
-      return {
-        got: { garrison: garrison(o, t), refused: says(o, `${t.name} has no villages to raise.`) },
-        want: { garrison: [], refused: true },
-      };
-    },
-  },
-];
-
 export const BROKER_ORDER_CASES: RecruitHireAndWorksOrderCase[] = [
   {
     name: 'Broker: a Neutral king hires a hero by courier in a province the realm has seen, where he stands',
@@ -1564,6 +1418,24 @@ export const REMOVED_WILD_AND_PIT_ORDER_CASES: RecruitHireAndWorksOrderCase[] = 
       return {
         got: { led: led(o, h), told: says(o, `${h.name}: Call from the Pit is no more`) },
         want: { led: [], told: true },
+      };
+    },
+  },
+  {
+    name: 'Call to Arms is no more (B-09b): a Good king who names a province he holds is refused in plain words, and no company rises',
+    stage(b) {
+      creed(b, 'Good');
+      const there = ring1(b, 0);
+      holds(b, there);
+      return { hero: king(b), here: b.X, there, orders: plan(order('call_to_arms', there.id)) };
+    },
+    check(o, { hero: h, there }) {
+      return {
+        got: {
+          garrison: garrison(o, must(there, 'there')),
+          told: says(o, `${h.name}: Call to Arms is no more.`),
+        },
+        want: { garrison: [], told: true },
       };
     },
   },
@@ -1953,9 +1825,8 @@ export const RECRUIT_HIRE_AND_WORKS_ORDER_CASES: [string, RecruitHireAndWorksOrd
   ['recruit', RECRUIT_ORDER_CASES],
   ['hire', HIRE_ORDER_CASES],
   ['consecrate', CONSECRATE_ORDER_CASES],
-  ['call_to_arms', CALL_TO_ARMS_ORDER_CASES],
   ['broker', BROKER_ORDER_CASES],
-  ['awaken_wild and call_pit', REMOVED_WILD_AND_PIT_ORDER_CASES],
+  ['awaken_wild, call_pit and call_to_arms', REMOVED_WILD_AND_PIT_ORDER_CASES],
   ['harvest_field', HARVEST_FIELD_ORDER_CASES],
   ['awaken_grove', AWAKEN_GROVE_ORDER_CASES],
   ['wild_calling', WILD_CALLING_ORDER_CASES],

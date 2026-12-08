@@ -88,8 +88,6 @@ const theEspionageOrders =
   await import('../../src/engine/orders/espionage-orders-spy-steal-sabotage-grand-heist-assassinate-and-vanish.ts');
 const theConsecrateOrder =
   await import('../../src/engine/orders/alignment/consecrate-a-divine-kings-order-to-sanctify-a-province-of-his-realm.ts');
-const theCallToArmsOrder =
-  await import('../../src/engine/orders/alignment/call-to-arms-a-good-kings-order-to-muster-a-company-from-his-folk.ts');
 const theBrokerOrder =
   await import('../../src/engine/orders/alignment/broker-a-neutral-kings-order-to-hire-a-hero-or-buy-word-from-afar.ts');
 const theRealmWorksOrders =
@@ -173,7 +171,7 @@ const HANDED: Record<string, [string, Arg[]]> = {
   hire: ['resolveHireHeroOrder', ['c', 'ph', 'target', 'prov', 'player']],
   spy: ['resolveSpyOrder', ['c', 'target', 'prov']],
   consecrate: ['resolveConsecrateOrder', ['c', 'prov', 'player']],
-  call_to_arms: ['resolveCallToArmsOrder', ['c', 'target', 'player']],
+  call_to_arms: ['resolveRemovedCallToArmsOrder', ['c']],
   broker: ['resolveBrokerOrder', ['c', 'ph', 'target', 'player']],
   awaken_wild: ['resolveRemovedAwakenTheWildAndCallFromThePitOrders', ['c', 'action']],
   call_pit: ['resolveRemovedAwakenTheWildAndCallFromThePitOrders', ['c', 'action']],
@@ -236,8 +234,6 @@ const THE_ORDERS_OWN_FUNCTIONS: Record<string, (record: (args: unknown[]) => voi
     recordInstead(vi.spyOn(theWarMasteryOrders, 'resolveBlockadeOrder'), record),
   resolveBrokerOrder: (record: (args: unknown[]) => void) =>
     recordInstead(vi.spyOn(theBrokerOrder, 'resolveBrokerOrder'), record),
-  resolveCallToArmsOrder: (record: (args: unknown[]) => void) =>
-    recordInstead(vi.spyOn(theCallToArmsOrder, 'resolveCallToArmsOrder'), record),
   resolveCastSpellOrder: (record: (args: unknown[]) => void) =>
     recordInstead(vi.spyOn(theCastSpellOrder, 'resolveCastSpellOrder'), record),
   resolveChallengeOrder: (record: (args: unknown[]) => void) =>
@@ -296,6 +292,8 @@ const THE_ORDERS_OWN_FUNCTIONS: Record<string, (record: (args: unknown[]) => voi
     recordInstead(vi.spyOn(theArmyOrders, 'resolveReleaseHeroOrder'), record),
   resolveRemovedAwakenTheWildAndCallFromThePitOrders: (record: (args: unknown[]) => void) =>
     recordInstead(vi.spyOn(theRealmWorksOrders, 'resolveRemovedAwakenTheWildAndCallFromThePitOrders'), record),
+  resolveRemovedCallToArmsOrder: (record: (args: unknown[]) => void) =>
+    recordInstead(vi.spyOn(theRealmWorksOrders, 'resolveRemovedCallToArmsOrder'), record),
   resolveResearchBreakthroughOrder: (record: (args: unknown[]) => void) =>
     recordInstead(vi.spyOn(theResearchAndPracticeOrders, 'resolveResearchBreakthroughOrder'), record),
   resolveResearchOrder: (record: (args: unknown[]) => void) =>

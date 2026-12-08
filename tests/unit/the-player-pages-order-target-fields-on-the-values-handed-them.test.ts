@@ -10,7 +10,6 @@ import {
   theShareOfAProvinceAMarchIntoItMaps,
   theShareOfAProvinceAnExploreOrderMaps,
 } from '../../src/shared/the-engines-rules-the-player-portal-shares.ts';
-import { theQualitiesARealmsDiscoveriesMayRaiseACallToArmsAt } from '../../src/engine/rules/the-registry-of-discovery-effects.ts';
 import { theCutsAndCeilingsARealmsHeroWageDiscoveriesMakeAndTheirRoom } from '../../src/engine/rules/the-registry-of-discovery-effects.ts';
 import { discHeroWage, taxBonusCap } from '../../src/engine/discoveries.ts';
 import { KC_ALIGNMENTS } from '../../src/content/kingdoms-call-data.ts';
@@ -293,70 +292,6 @@ describe('order-targets.ts: the target field', () => {
       { homeProvinceId: 3, theConsecrationsItsKingMayHold: 1 },
     );
     expect(say()).toContain('You already hold 2/1 consecrated province (the most');
-  });
-  test("the Call to Arms field offers each owned province of a people's, none of the wild's or the sea's (B-06ak)", () => {
-    // the wild's race alone (`Primal`), one of its sub-races and any race that starts with it are the wild's, as the
-    // turn asks it (isTheRaceTheWildsOrOneOfItsSubRaces); a province of no race is a people's
-    stage('');
-    const prov = (id: number, race: string | undefined, terrain = 'plains') => ({
-      id,
-      name: `P${String(id)}`,
-      race,
-      terrain,
-    });
-    const king = { isKing: true };
-    const offered = (provinces: unknown[]) => {
-      g['currentReport'] = { characters: [hero(king)], kingdom: { alignment: 'Good' }, ownedProvinces: provinces };
-      const box = page.createElement('template');
-      box.innerHTML = String(field(king, 'Call to Arms'));
-      return [...box.content.querySelectorAll('option')].map((o) => o.value);
-    };
-    expect(
-      offered([
-        prov(1, 'Human'),
-        prov(2, 'Primal'),
-        prov(3, 'Primal:Stone Giant'),
-        prov(4, 'Primalish'),
-        prov(5, undefined),
-        prov(6, 'Elven', 'sea'),
-        prov(7, 'Orcish'),
-      ]),
-    ).toEqual(['1', '5', '7']);
-    expect(placeholderOf(field(king, 'Call to Arms'))).toBe('');
-    g['currentReport'] = {
-      characters: [hero(king)],
-      kingdom: { alignment: 'Good' },
-      ownedProvinces: [prov(2, 'Primal'), prov(3, 'Primal:Wolf')],
-    };
-    expect(placeholderOf(field(king, 'Call to Arms'))).toBe('No owned humanoid provinces to raise');
-  });
-  test("the Call to Arms note names Muster Rolls' chance of an Average company, as the turn rolls it (R-173)", () => {
-    // the report hands the field the qualities the turn's own rule gives the realm's discoveries (Muster Rolls: ag05)
-    stage('');
-    const king = { isKing: true };
-    const theNote = (theQualities: unknown) => {
-      g['currentReport'] = {
-        characters: [hero(king)],
-        kingdom: { alignment: 'Good' },
-        ownedProvinces: [{ id: 1, name: 'Ashford', race: 'Human', terrain: 'plains' }],
-        theQualitiesACallToArmsMayRaiseItsCompanyTo: theQualities,
-      };
-      return words(field(king, 'Call to Arms'));
-    };
-    const [theMusterRolls] = theQualitiesARealmsDiscoveriesMayRaiseACallToArmsAt({ discoveries: [{ id: 'ag05' }] });
-    const thePercent = `${String(Math.round((theMusterRolls?.theChance ?? 0) * 100))}%`;
-    expect(thePercent).toBe('40%');
-    const withMusterRolls = theNote([theMusterRolls]);
-    expect(withMusterRolls).toContain(`Ashford — raises a Green or ${String(theMusterRolls?.theQuality)} `);
-    expect(withMusterRolls).toContain(
-      `Free garrison unit of the province's native type: ${String(theMusterRolls?.theQuality)} ${thePercent} of the time, otherwise Green.`,
-    );
-    for (const without of [[], undefined]) {
-      const theWords = theNote(without);
-      expect(theWords).toContain('Ashford — raises a Green ');
-      expect(theWords).toContain("Free Green garrison unit of the province's native type.");
-      expect(theWords).not.toContain('of the time');
-    }
   });
   test("the Perform Rite field: no site, and a saved offering's marks", () => {
     stage('');

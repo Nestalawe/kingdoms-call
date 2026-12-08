@@ -1,5 +1,5 @@
 // The count of each alignment ability's use by its key
-// (tools/the-seeded-games-their-setup-and-their-figures/the-count-of-each-alignment-abilitys-use-by-its-key.ts, B-17c): each of the 52 keys has one counting rule, and a map that leaves one out isn't the map's type. Each
+// (tools/the-seeded-games-their-setup-and-their-figures/the-count-of-each-alignment-abilitys-use-by-its-key.ts, B-17c): each of the 50 keys has one counting rule, and a map that leaves one out isn't the map's type. Each
 // kind of rule counts for the realm it should and only for a realm of its ability's alignment: a line's kind, from the
 // place the line names the realm; an order that takes effect, from the lines it writes when it does (each refusal of
 // each order is no use: A14); a fact, from what the fact records; the state,
@@ -85,8 +85,8 @@ describe('the map', () => {
     expect(aMapLessOneKeyIsNotTheMapsType).toBe(false);
     expect(theWholeMapIsTheMapsType).toBe(true);
   });
-  test('one battle factor is not countable yet and three are stand-ins: 48 of the 52 keys count a use', () => {
-    expect(Object.keys(HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED)).toHaveLength(52);
+  test('one battle factor is not countable yet and three are stand-ins: 46 of the 50 keys count a use', () => {
+    expect(Object.keys(HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED)).toHaveLength(50);
     expect(THE_KEYS_NOT_COUNTABLE_YET).toEqual(['home-of-the-wild']);
     expect(THE_KEYS_COUNTED_BY_A_STAND_IN).toEqual([
       'creatures-follow-without-a-druid',
@@ -133,12 +133,6 @@ describe('the map', () => {
         "the defender's host defends ground held justly: each realm it names but its actor",
         'the defenders of a province defend ground held justly: each realm it names but its actor',
       ],
-      'banner-of-fellowship': [
-        "a contingent joins a hero's assault on a guarded province: its actor",
-        'a contingent cannot link up in time against a guarded province: its actor',
-        "a contingent joins a hero's assault on a rival's province: its actor",
-        "a contingent misses the timing against a rival's province: its actor",
-      ],
       'reign-of-fear': ['the province still cowers under a reign of fear: each realm it names'],
       'the-deathless-march': ["the loser's skeletal host stands its ground in a deathless march: each realm it names"],
       'the-neutral-mercenary-discount': ['a hero hires a mercenary band: its actor'],
@@ -163,15 +157,9 @@ describe('each kind of rule', () => {
     expect(theUsesOf('zeal-of-a-divine-realm', aTurn({ lines: [zeal, zeal] })), 'Divine zeal').toEqual({ 0: 2 });
     expect(theUsesOf('zeal-of-an-evil-realm', aTurn({ lines: [zeal] })), "the Evil attacker's not counted").toEqual({});
   });
-  test("a line's kind, each place: the attacker's savage fury, the Banner's roll, a blood harvest on either side", () => {
+  test("a line's kind, each place: the attacker's savage fury, a blood harvest on either side", () => {
     const fury = aLine({ kind: "the attacker's monsters are driven to savage fury", actor: 1, targets: [1, 0] });
     expect(theUsesOf('savage-fury', aTurn({ lines: [fury] })), 'the Evil attacker').toEqual({ 1: 1 });
-    const roll = aLine({
-      kind: 'a contingent cannot link up in time against a guarded province',
-      actor: 4,
-      targets: [4],
-    });
-    expect(theUsesOf('banner-of-fellowship', aTurn({ lines: [roll] })), "the Good hero's roll").toEqual({ 4: 1 });
     const kind = 'the blood harvest claims offerings from the fallen enemy units';
     const asTheAttacker = aLine({ kind, actor: 5, targets: [5, 1] });
     const asTheDefender = aLine({ kind, actor: 1, targets: [1, 5] });
@@ -448,7 +436,6 @@ describe('each kind of rule', () => {
 // the order taking effect once.
 const A_REALM_OF_EACH_ORDER = {
   consecrate: 0,
-  'call-to-arms': 4,
   broker: 3,
   'harvest-the-field': 2,
   'perform-rite': 5,
@@ -462,12 +449,6 @@ const EACH_ORDER_TAKING_EFFECT: Readonly<Record<AnOrdersKey, LineFact>> = {
     provinceName: 'Thornmere',
     consecrated: 2,
     limit: 3,
-  },
-  'call-to-arms': {
-    kind: 'the folk answer a Call to Arms',
-    provinceName: 'Ashfen',
-    quality: 'Green',
-    unitType: 'Shieldwall Levies',
   },
   broker: { kind: 'the brokers buy word from a province', heroName: 'Corran', provinceName: 'Thornmere' },
   'harvest-the-field': {
@@ -530,21 +511,6 @@ const EACH_REFUSAL: readonly (readonly [AnOrdersKey, LineFact])[] = [
       consecratedNames: ['Ashfen'],
       provinceName: 'Thornmere',
     },
-  ],
-  ['call-to-arms', { kind: "only a Good realm's folk answer a Call to Arms", heroName: 'Dunstan' }],
-  ['call-to-arms', { kind: "only the king's voice carries the Call to Arms", heroName: 'Dunstan' }],
-  [
-    'call-to-arms',
-    {
-      kind: "the king has already given a king's order of this kind this turn",
-      heroName: 'Dunstan',
-      orderName: 'Call to Arms',
-    },
-  ],
-  ['call-to-arms', { kind: 'a Call to Arms must name a province of the realm', heroName: 'Dunstan' }],
-  [
-    'call-to-arms',
-    { kind: 'only the folk of settled land answer a Call to Arms', heroName: 'Dunstan', provinceName: 'the Grey Sea' },
   ],
   ['broker', { kind: 'only a Neutral crown keeps brokers', heroName: 'Corran' }],
   ['broker', { kind: "only the king commands the realm's brokers", heroName: 'Corran' }],

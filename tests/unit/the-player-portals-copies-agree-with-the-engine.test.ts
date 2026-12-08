@@ -128,10 +128,10 @@
 // Sage, Steal by the Thief the turn counts (his gloves' too: since P1-11e21, R-130), Release Hero but by the king, the
 // Grand Design until it is raised, and every order of a hero seized by a charm or hired this turn (each with the card
 // the page makes him); the creed
-// orders' fields (`buildTargetField`, its words and its marks) say what the rows and the turn say: Call to Arms' grade
-// and company, the Broker's price, the carters' price, the Wild Hunt's beasts, grade, price and term, the Blood
-// Offering's marks and grades, where a king may consecrate (his home and his limit the report's since P1-11e25), Call to
-// Arms' company, the carters' grave, grade and price with Corpse-Carters, and the Wild Hunt's term with The Long Hunt
+// orders' fields (`buildTargetField`, its words and its marks) say what the rows and the turn say: the
+// Broker's price, the carters' price, the Wild Hunt's beasts, grade, price and term, the Blood
+// Offering's marks and grades, where a king may consecrate (his home and his limit the report's since P1-11e25), the
+// carters' grave, grade and price with Corpse-Carters, and the Wild Hunt's term with The Long Hunt
 // (the turn's and the report's since P1-11e26), and the Blood Offering's rows and hint (since P1-11e27, R-133: a
 // company the rite never takes is locked, and the hint names what the turn gives and raises, a side left empty too).
 // P1-11d4 (P1-11d, before the ledger's wages, the practice chance and the co-trainer are shared): on staged heroes
@@ -995,11 +995,10 @@ describe('what a hero holds: what the order form says he will carry and lead, an
 });
 
 describe('the orders: what the order form offers a hero, and what the creed orders’ fields say (P1-11d3)', () => {
-  test('the creed orders’ fields say what their rows and the turn say: Call to Arms’ grade and company, the Broker’s and the carters’ price, the grave the carters raise, the Wild Hunt’s beasts and term, the Blood Offering’s marks and grades, where a king may consecrate', () => {
+  test('the creed orders’ fields say what their rows and the turn say: the Broker’s and the carters’ price, the grave the carters raise, the Wild Hunt’s beasts and term, the Blood Offering’s marks and grades, where a king may consecrate', () => {
     // On realm 0's report under each creed, the form's buildTargetField (its words and its marks) against the rows
-    // (THE_ALIGNMENT_ORDERS, src/content/alignment-abilities-…) and processOrder on the state: a Call to Arms in a province whose first company
-    // is a garrison (a Green Human Garrison), whose first is not (the garrison all the same) and whose companies hold
-    // none (its race's: an Elven Garrison), word bought from a province (2g), Harvest the Field (2g; nothing with
+    // (THE_ALIGNMENT_ORDERS, src/content/alignment-abilities-…) and processOrder on the state: word bought from a
+    // province (2g), Harvest the Field (2g; nothing with
     // Corpse-Carters, the row's 2g on a report that names no price; the most experienced of two graves; a grade higher
     // while the realm's Wonder stands: since P1-11e26, R-131 and R-132), the Rite of the Wild Hunt (two Veteran Stone
     // Giants at the price of one, serving one turn beyond this; two with The Long Hunt, the report's; the row's one on

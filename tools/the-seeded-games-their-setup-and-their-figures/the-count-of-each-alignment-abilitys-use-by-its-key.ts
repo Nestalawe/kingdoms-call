@@ -92,7 +92,7 @@ type WhereALineNamesTheRealm =
   | 'each realm it names but its actor'
   | 'the realm whose Terror it lays'
   | 'the realm whose Terror it spends';
-/** The orders whose lines the count reads: the five alignment orders, and a Research. */
+/** The orders whose lines the count reads: the four alignment orders, and a Research. */
 type AnOrderTheCountReads = (typeof THE_ALIGNMENT_ORDERS)[keyof typeof THE_ALIGNMENT_ORDERS]['key'] | 'research';
 
 interface CountedByALinesKind {
@@ -276,16 +276,6 @@ export const HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED = {
       { kind: 'the defenders of a province defend ground held justly', realm: 'each realm it names but its actor' },
     ],
   },
-  'banner-of-fellowship': {
-    by: "a line's kind",
-    // each roll of converging columns to unite, which the Banner raises: joined or missed
-    lines: [
-      { kind: "a contingent joins a hero's assault on a guarded province", realm: 'its actor' },
-      { kind: 'a contingent cannot link up in time against a guarded province', realm: 'its actor' },
-      { kind: "a contingent joins a hero's assault on a rival's province", realm: 'its actor' },
-      { kind: "a contingent misses the timing against a rival's province", realm: 'its actor' },
-    ],
-  },
   'home-of-the-wild': {
     by: 'not countable yet',
     why: "the strength ladder's units line carries it among a unit's modifiers, but names neither its side nor its realm: only the order of the lines ties it to its side (KD-533)",
@@ -409,18 +399,6 @@ export const HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED = {
       'two consecrated provinces may not lie side by side',
       'consecration flows from the White arts',
       'the White faith can sustain no more consecrated provinces',
-    ],
-  },
-  'call-to-arms': {
-    by: 'an order that takes effect',
-    order: THE_ALIGNMENT_ORDERS['call-to-arms'].key,
-    takesEffectIn: [{ kind: 'the folk answer a Call to Arms' }],
-    isRefusedIn: [
-      "only a Good realm's folk answer a Call to Arms",
-      "only the king's voice carries the Call to Arms",
-      "the king has already given a king's order of this kind this turn",
-      'a Call to Arms must name a province of the realm',
-      'only the folk of settled land answer a Call to Arms',
     ],
   },
   broker: {

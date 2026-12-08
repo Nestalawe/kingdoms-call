@@ -21,7 +21,7 @@
 // Mithril suit; the companies a Recruit, a hand-over and a Pick Up move since P1-11e19: the forecasts' replay musters,
 // hands over and takes them up by them, the beast command's room, the risen dead and the garrison's places; the order a
 // season's heroes act in since P1-11e20: the forecasts' replay hands over a season's items in it, with the kind of
-// order each name reads as; the company a Call to Arms musters since P1-11e26: its choice names it; the companies a
+// order each name reads as; the companies a
 // Blood Offering may take, gives and raises since P1-11e27: its rows lock the others, its hint and the Move note's
 // column follow the turn's; the chance a practice alone raises a skill, and the level past which no roll is made,
 // since P1-11e28: the Practice Skill note quotes them; a Druid's half price and half wage for a beast, and the
@@ -108,7 +108,6 @@ export {
 export {
   aBloodOfferingMayTakeTheCompany,
   theCompaniesABloodOfferingGivesAndRaises,
-  theCompanyACallToArmsMusters,
   whyAKingMayNotConsecrateAProvince,
 } from '../engine/rules-on-plain-values/the-company-a-call-to-arms-musters-a-blood-offerings-companies-and-a-consecrations-checks.ts';
 export {

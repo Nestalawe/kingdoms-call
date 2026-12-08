@@ -9,7 +9,7 @@
 // the intro states. Neither table names a signature order with no row. The player page's two texts of its creed (the
 // turn report's summary, ALIGNMENT_SUMMARIES; the join form's description, the alignment's DESCS, read by scan: the one
 // string that opens on the creed in bold) name it, and state each number in the words its row gives for that place
-// (P1-11d9). The GM's statistics label each of the five by its row's name (R-189). So a number, a name, a creed or the
+// (P1-11d9). The GM's statistics label each of the four by its row's name (R-189). So a number, a name, a creed or the
 // king's mark changed in content, and not in the books or the page's texts (or there, and not in content), turns this
 // red. Since P1-19at1 each alignment ability's
 // numbers (the rows always on, in the same file) are held the same way: each stated in
@@ -253,7 +253,6 @@ test("the GM's statistics label each creed order by its row's name (R-189)", () 
   const labels = new Map(entriesOf('ui/gm/stats-tab.ts', 'STATS_ACTION_LABEL').map((e) => [e.key, e.value]));
   expect(ROWS.map((row) => [row.key, labels.get(row.key)])).toEqual([
     ['consecrate', 'THE_ALIGNMENT_ORDERS.consecrate.name'],
-    ['call_to_arms', "THE_ALIGNMENT_ORDERS['call-to-arms'].name"],
     ['broker', 'THE_ALIGNMENT_ORDERS.broker.name'],
     ['harvest_field', "THE_ALIGNMENT_ORDERS['harvest-the-field'].name"],
     ['rite', "THE_ALIGNMENT_ORDERS['perform-rite'].name"],
@@ -274,7 +273,6 @@ test("the rows' numbers are the ones the books state today", () => {
     ),
   ).toEqual({
     Consecrate: {},
-    'Call to Arms': { theGradeMustered: 'Green' },
     Broker: { thePriceOfWordFromAProvince: 2 },
     'Harvest the Field': { thePrice: 2 },
     'Perform Rite': {
@@ -338,7 +336,6 @@ test('planted, a number, a king mark or a creed in a row alone, or a number in a
 // Planted (P1-11d9): another number ("3g") in each of the page's texts that states one, or a number or a name in a row
 // alone; each is found, in the place it was planted.
 test('planted, a "3g" in each of the page\'s texts, or a number or a name in a row alone, are found', () => {
-  const callToArms = THE_ALIGNMENT_ORDERS['call-to-arms'];
   const broker = THE_ALIGNMENT_ORDERS.broker;
   const harvest = THE_ALIGNMENT_ORDERS['harvest-the-field'];
   const rite = THE_ALIGNMENT_ORDERS['perform-rite'];
@@ -362,9 +359,6 @@ test('planted, a "3g" in each of the page\'s texts, or a number or a name in a r
   ]);
   expect(whatARowBreaksInThePagesTexts(rite, aSummaryWith('Pagan', '(+2 quality', '(+3 quality'))).toEqual([
     `the report's summary's theBloodOfferingsGrades: "(+2 quality tiers each"`,
-  ]);
-  expect(whatARowBreaksInThePagesTexts(callToArms, aSummaryWith('Good', 'free Green', 'free Veteran'))).toEqual([
-    `the report's summary's theGradeMustered: "a free Green garrison unit"`,
   ]);
   expect(whatARowBreaksInThePagesTexts(aRowWithTheNumber(harvest, 'thePrice', 3), TEXTS)).toEqual([
     `the report's summary's thePrice: "as a Skeletal unit for 3g"`,
@@ -525,7 +519,7 @@ test("the abilities' numbers are the ones the books state today", () => {
     'neutral-trade': { theShareOfTheProvincesIncome: 20 },
     'consecrated-ground-tax': { theShareMoreTax: 50 },
     'zeal-of-a-divine-realm': { theChanceOfZeal: 50, theStrengthOfZeal: 1.3 },
-    'zeal-of-a-good-realm': { theChanceOfZeal: 40 },
+    'zeal-of-a-good-realm': { theChanceOfZeal: 0 },
     'zeal-of-a-druidic-realm': { theChanceOfZeal: 20 },
     'zeal-of-a-neutral-realm': { theChanceOfZeal: 10 },
     'zeal-of-a-pagan-realm': { theChanceOfZeal: 15 },
@@ -536,7 +530,6 @@ test("the abilities' numbers are the ones the books state today", () => {
     'skeletal-fervour': { underTheKing: 1.5, underAnyOtherCommander: 1.3 },
     'consecrated-ground-weakens-an-unholy-attacker': { theShareWeaker: 15 },
     'righteous-defence': { theShareStronger: 10 },
-    'banner-of-fellowship': { thePointsMoreReadily: 15 },
     'home-of-the-wild': { theStrengthOfACreature: 1.5 },
     'reign-of-fear': { theStrengthOfAMonster: 1.5 },
     'the-deathless-march': {},

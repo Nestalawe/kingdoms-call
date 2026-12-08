@@ -480,7 +480,7 @@ export function upgradeGameState(save: TheSaveWithThePassesCounts): WhatTheSaves
   everyRealmWithoutAHomeGivenOne(save);
   backfillHomeRosters(save); // home provinces recruit the king's full racial land roster
   retireCorsairPools(save); // 2026-10-15 (D3): no province offers the retired Corsair Fleet
-  retireDiscoveries(save); // strip retired Sage discovery ids (sd34) from live saves
+  retireDiscoveries(save); // strip retired Sage discovery ids (sd34, ag05) from live saves
   migrateLegacyUnitNames(save); // pre-2026.09.06 unit-type strings → current names (idempotent)
   migrateItemTiers(save); // re-stamp saved items with their tier under the four-tier scheme
   // LAIR NAMES v2: older worlds were named at random from per-terrain pools, so a guardian and its lair rarely matched

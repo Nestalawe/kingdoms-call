@@ -1,9 +1,8 @@
 // The other battle factors of a realm's alignment (plan P1-19's alignment abilities family, row P1-19au2): consecrated
 // ground weakening an Undead or Evil attacker ("strength: consecrated ground weakens an attacker's host"), Righteous
 // Defence ("strength: a realm's alignment strengthens its defence of its own ground"), Home of the Wild and the Reign of
-// Fear (two stages, each one rounded step of a unit's strength at its own point of armStr), the Deathless March ("fate:
-// a realm's alignment holds a beaten host on the field") and the Banner of Fellowship ("movementCost: a realm's
-// alignment helps converging columns unite"). Each reads its numbers from its row
+// Fear (two stages, each one rounded step of a unit's strength at its own point of armStr) and the Deathless March
+// ("fate: a realm's alignment holds a beaten host on the field"). Each reads its numbers from its row
 // (src/content/alignment-abilities-their-keys-names-numbers-and-words.ts); the runners
 // (the-registry-of-alignment-abilities.ts) ask those the alignment handed holds. None draws a die.
 import {
@@ -65,14 +64,4 @@ export const A_REALMS_ALIGNMENT_HOLDS_A_BEATEN_HOST_ON_THE_FIELD = {
     facts.theCompanies.length > 0 && facts.theCompanies.every((company) => company._isSkeletal),
 } satisfies Partial<
   Record<AlignmentAbilitySlug, TheStagesOfEachHookPoint['fate']["a realm's alignment holds a beaten host on the field"]>
->;
-
-/** "movementCost: a realm's alignment helps converging columns unite": its row's points. */
-export const A_REALMS_ALIGNMENT_HELPS_CONVERGING_COLUMNS_UNITE = {
-  'banner-of-fellowship': () => ALIGNMENT_ABILITIES['banner-of-fellowship'].theNumbers.thePointsMoreReadily.value,
-} satisfies Partial<
-  Record<
-    AlignmentAbilitySlug,
-    TheStagesOfEachHookPoint['movementCost']["a realm's alignment helps converging columns unite"]
-  >
 >;

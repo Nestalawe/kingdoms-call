@@ -1,6 +1,6 @@
 # The tuning tool
 
-Proposes a better weights file for one alignment's bots. It draws candidate weights from a seed, plays each against the current ones in the league, and ranks them by the maintainers' aims in order. For example, it can try twenty variations of how much the Good bots value a call to arms and propose the one the league judges best. It runs only by hand, never in CI.
+Proposes a better weights file for one alignment's bots. It draws candidate weights from a seed, plays each against the current ones in the league, and ranks them by the maintainers' aims in order. For example, it can try twenty variations of how many companies the bots keep at home while an enemy host is near (`theUnitsTheHomeProvinceGarrisonsWhileAnEnemyHostIsNear`) and propose the one the league judges best. It runs only by hand, never in CI.
 
 ## Its command
 

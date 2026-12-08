@@ -33,6 +33,8 @@ import {
   char,
   holding,
   one,
+  province,
+  realm,
   ring1,
   rival,
   says,
@@ -938,7 +940,7 @@ const MASTERIES = [
   'chart_unknown',
   'discover_ruin',
 ];
-const RITES = ['consecrate', 'call_to_arms', 'broker', 'harvest_field', 'rite'];
+const RITES = ['consecrate', 'broker', 'harvest_field', 'rite'];
 export const CHARM_CASES: OrderDispatchCase[] = [
   {
     name: 'Disband Army: he will not break up companies not his own',
@@ -1273,6 +1275,32 @@ export const SPELL_ITEM_CASES: OrderDispatchCase[] = [
   },
 ];
 
+// ── A removed order ─────────────────────────────────────────────────────────────────────────────────────────────
+// B-09b: Call to Arms is no more. An order a running game still holds from before (sent before the deploy) reaches the
+// turn, which refuses it in plain words, as Awaken the Wild and Call from the Pit are refused: no company musters.
+export const REMOVED_ORDER_CASES: OrderDispatchCase[] = [
+  {
+    name: "a Good king's Call to Arms, on a province of his realm: refused in plain words, and no company musters",
+    stage(b) {
+      realm(b, 0)['alignment'] = 'Good';
+      const there = ring1(b, 0);
+      b.own(there, 0);
+      there.garrisonArmies = [];
+      const h = at(b, {}, { king: true });
+      return { hero: h, there, orders: [one(h, order('call_to_arms', there.id))] };
+    },
+    check(o, s) {
+      return {
+        got: {
+          told: says(o, `${s.hero.name}: Call to Arms is no more.`),
+          garrison: province(o, there(s)).garrisonArmies.length,
+        },
+        want: { told: true, garrison: 0 },
+      };
+    },
+  },
+];
+
 /** Stages `c` on `b`, from plain realms; a bot realm keeps a province beyond the middle, so it doesn't concede. */
 export const stageCase = (b: Board, c: OrderDispatchCase): Staged => {
   plainRealms(b);
@@ -1303,4 +1331,5 @@ export const ORDER_DISPATCH_CASES: [string, OrderDispatchCase[]][] = [
   ['A mastery once a turn', ONCE_A_TURN_CASES],
   ['Forced March', FORCED_MARCH_CASES],
   ["A spell item's Use Item", SPELL_ITEM_CASES],
+  ['A removed order', REMOVED_ORDER_CASES],
 ];

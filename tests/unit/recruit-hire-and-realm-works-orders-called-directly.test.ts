@@ -5,13 +5,13 @@
 // (lib/recruit-hire-and-realm-works-order-cases.ts), here one phase at a time; then what the dice decide (fixed here),
 // what the turn's end would change (a garrison drilled, a band moving on), and what the balance matrix never reaches:
 // mercenaries hired by a Recruit order, a recruit's grade from a discovery or a Wonder, the Druid's rise from a beast
-// raised, the orders written for a hired hero, the Broker's refusals, Holy Sites, Muster Rolls, the carters' discount
+// raised, the orders written for a hired hero, the Broker's refusals, Holy Sites, the carters' discount
 // and the Undead Wonder, and Awaken Grove, Wild Calling and Grand Design, which no bot gives. Level 1: one function,
 // called with what processOrder hands it.
 //
 // In full, what it checks (tests/every-test-its-level-and-what-it-checks.md gives it one line):
 // The eleven functions (`resolveRecruitArmiesOrder`, `resolveHireHeroOrder`, `landHirePreOrders`,
-// `resolveConsecrateOrder`, `resolveCallToArmsOrder`, `resolveBrokerOrder`,
+// `resolveConsecrateOrder`, `resolveBrokerOrder`, `resolveRemovedCallToArmsOrder`,
 // `resolveRemovedAwakenTheWildAndCallFromThePitOrders`, `resolveHarvestTheFieldOrder`, `resolveAwakenGroveOrder`,
 // `resolveWildCallingOrder`, `resolveGrandDesignOrder`, P1-08j3), called directly on the engine's modules on the same
 // cases one phase at a time, then on what the dice decide (fixed) and what the balance matrix never reaches: a
@@ -21,12 +21,11 @@
 // season, bands hired by a Recruit (named four ways, a band not named passed over, Black Market's discount, a band
 // unpaid staying, a stale one skipped by its old id), the written orders' cards (the hirer's own first, never a
 // rival's), a wanderer dead earlier in the turn or a hero already serving not hired, the Broker's refusals, its
-// last-season hire and its word bought from a province only explored, Holy Sites, Muster Rolls, the province's own
+// last-season hire and its word bought from a province only explored, Holy Sites, the province's own
 // garrison company, the carters' discount and the Undead Wonder, the Grove's Ents, Wild Calling's even chance per beast
 // (a die of 50 wins, 51 loses) with the room it leaves and each place it tears beasts from named once (the settling of
 // the province after it stood in for), the onlookers told the realm by name, and the Grand Design's Wonder by creed,
-// once (P1-10b20 added the cases its proof asked for), and a Call to Arms' company of its province's folk and the
-// crown's home itself refused (P1-11e22's proof), and Mithril Armour on a hire and on the Broker's for a Dwarven
+// once (P1-10b20 added the cases its proof asked for), Call to Arms refused as an order no more (B-09b), and Mithril Armour on a hire and on the Broker's for a Dwarven
 // hero of a Dwarven realm only (B-06af).
 // 192 planted faults in the functions and their calls: 191 turn at least one of the two tests red, and every test goes
 // red for at least one; the one left can't change the game (the Wild Calling's own-realm guard, which the next guard
@@ -72,8 +71,6 @@ const theRealmsWorks =
   await import('../../src/engine/orders/realm-works-orders-consecration-muster-broker-the-wild-and-grand-design.ts');
 const { resolveBrokerOrder } =
   await import('../../src/engine/orders/alignment/broker-a-neutral-kings-order-to-hire-a-hero-or-buy-word-from-afar.ts');
-const { resolveCallToArmsOrder } =
-  await import('../../src/engine/orders/alignment/call-to-arms-a-good-kings-order-to-muster-a-company-from-his-folk.ts');
 const { resolveConsecrateOrder } =
   await import('../../src/engine/orders/alignment/consecrate-a-divine-kings-order-to-sanctify-a-province-of-his-realm.ts');
 const { resolveHarvestTheFieldOrder } =
@@ -88,13 +85,13 @@ const theFunctions: Record<string, unknown> = {
   provOf: theProvinceOf,
   resolveAwakenGroveOrder: theRealmsWorks.resolveAwakenGroveOrder,
   resolveBrokerOrder,
-  resolveCallToArmsOrder,
   resolveConsecrateOrder,
   resolveGrandDesignOrder: theRealmsWorks.resolveGrandDesignOrder,
   resolveHarvestTheFieldOrder,
   resolveHireHeroOrder: theRecruitAndHireOrders.resolveHireHeroOrder,
   resolveRecruitArmiesOrder: theRecruitAndHireOrders.resolveRecruitArmiesOrder,
   resolveRemovedAwakenTheWildAndCallFromThePitOrders: theRealmsWorks.resolveRemovedAwakenTheWildAndCallFromThePitOrders,
+  resolveRemovedCallToArmsOrder: theRealmsWorks.resolveRemovedCallToArmsOrder,
   resolveWildCallingOrder: theRealmsWorks.resolveWildCallingOrder,
 };
 const fn = (name: string) => must(theFunctions[name], name) as Fn;
@@ -114,7 +111,7 @@ const play = (b: Board, c: Character, o: Order, ph = 0) => {
     recruit: () => fn('resolveRecruitArmiesOrder')(b.tc, c, ph, target, extra, prov, player),
     hire: () => fn('resolveHireHeroOrder')(b.tc, c, ph, target, prov, player),
     consecrate: () => fn('resolveConsecrateOrder')(b.tc, c, prov, player),
-    call_to_arms: () => fn('resolveCallToArmsOrder')(b.tc, c, target, player),
+    call_to_arms: () => fn('resolveRemovedCallToArmsOrder')(b.tc, c),
     broker: () => fn('resolveBrokerOrder')(b.tc, c, ph, target, player),
     awaken_wild: removed,
     call_pit: removed,
@@ -717,70 +714,6 @@ describe('Consecrate, called directly', () => {
   });
 });
 
-describe('Call to Arms, called directly', () => {
-  const call = (stage: (b: Board, p: Province) => void = () => undefined, dice: number[] = [0.5]) => {
-    const b = fresh();
-    realm(b)['alignment'] = 'Good';
-    const p = must(b.ring1[0], 'a neighbour');
-    holds(b, p, ['Human Garrison']);
-    stage(b, p);
-    const k = at(b, { king: true });
-    withDice(engine, dice, () => {
-      play(b, k, o('call_to_arms', p.id));
-    });
-    return { b, p, k };
-  };
-  test("a Green company, free, and the realm's record of its king's orders marks a Call to Arms given this turn (R-256)", () => {
-    const { b, p } = call();
-    expect({
-      garrison: p.garrisonArmies,
-      gold: realm(b)['gold'],
-      called: realm(b)['_theTurnEachKingsOrderWasLastGiven'],
-    }).toEqual({
-      garrison: [{ type: 'Human Garrison', quality: 'Green', race: 'Human', unitName: expect.any(String) as string }],
-      gold: 20,
-      called: { call_to_arms: b.G.turn },
-    });
-  });
-  test('Muster Rolls: a chance in five of two the company is Average', () => {
-    const muster = (die: number) =>
-      units(
-        call(
-          (b) => {
-            realm(b)['discoveries'] = [{ id: 'ag05' }];
-          },
-          [die],
-        ).p.garrisonArmies,
-      );
-    expect([muster(0.3), muster(0.5)]).toEqual([['Average Human Garrison'], ['Green Human Garrison']]);
-  });
-  test("the province's own garrison company before its folk's", () => {
-    const { p } = call((_, q) => {
-      q['armyTypes'] = ['Shieldwall Levies', 'Dwarf Garrison'];
-    });
-    expect(p.garrisonArmies.map((u) => [u.type, u.race])).toEqual([['Dwarf Garrison', 'Human']]);
-  });
-  test('folk of no known kind raise a Human Garrison of men', () => {
-    const { p } = call((_, q) => {
-      delete q['race'];
-      q['armyTypes'] = [];
-    });
-    expect(p.garrisonArmies.map((u) => [u.type, u.race])).toEqual([['Human Garrison', 'Human']]);
-  });
-  test('the company is of the folk of the province: Elven folk raise Elves; folk of no name, men (P1-11e22)', () => {
-    const raised = (race: string, armyTypes: string[]) =>
-      call((_, q) => {
-        q['race'] = race;
-        q['armyTypes'] = armyTypes;
-      }).p.garrisonArmies.map((u) => [u.type, u.race]);
-    expect([raised('Elven', ['Elven Bowmen']), raised('Elven', ['Human Garrison']), raised('', [])]).toEqual([
-      [['Elven Garrison', 'Elven']],
-      [['Human Garrison', 'Elven']],
-      [['Human Garrison', 'Human']],
-    ]);
-  });
-});
-
 describe('Harvest the Field, called directly', () => {
   const harvest = (stage: (b: Board) => void = () => undefined) => {
     const b = fresh();
@@ -1107,7 +1040,7 @@ test("every order of the family is a function of its own, its entry in the hero 
     ['recruit', 'resolveRecruitArmiesOrder'],
     ['hire', 'resolveHireHeroOrder'],
     ['consecrate', 'resolveConsecrateOrder'],
-    ['call_to_arms', 'resolveCallToArmsOrder'],
+    ['call_to_arms', 'resolveRemovedCallToArmsOrder'],
     ['broker', 'resolveBrokerOrder'],
     ['harvest_field', 'resolveHarvestTheFieldOrder'],
     ['awaken_grove', 'resolveAwakenGroveOrder'],

@@ -179,8 +179,9 @@ describe("the check's list", () => {
 
   test('"shown by its scenario": each ability the games showed in only one or two games (a maintainer\'s answer of 1 December)', () => {
     // B-17au: the deathless march (set B's base: 2 of 36 games), and an Undead hero in a duel, which B-17j2's play
-    // left in none of set B's games
+    // left in none of set B's games; and a Good realm's zeal, which R-262 left to a zeal discovery alone
     expect(THE_SCENARIOS_THAT_SHOW_THE_ABILITIES_THE_GAMES_SHOW_RARELY).toEqual([
+      { key: 'zeal-of-a-good-realm', scenario: 'a-good-realm-with-righteous-fervour-is-attacked-on-many-fronts' },
       { key: 'the-deathless-march', scenario: 'a-beaten-skeletal-host-with-no-road-out-stands-its-ground' },
       {
         key: 'an-undead-hero-is-undead-in-personal-combat',
