@@ -1,5 +1,5 @@
 // Call to Arms (plan P1-19's alignment abilities family, row P1-19aw2): a Good king's order to muster one free company
-// from the folk of a province of his realm, once a turn. Who may give it (the creed, then the king) is the alignment
+// from the folk of a province of his realm, once a turn (as each kind of king's order: R-256). Who may give it (the creed, then the king) is the alignment
 // abilities' registry's, at "orderValidity: who may give an alignment order"; the rest is the order's own, as the realm's
 // works' file held it until P1-19aw2. Its dice in their place: one kcRng() for each Muster Rolls chance, then the
 // company's name.
@@ -20,6 +20,7 @@ import { theCompanyACallToArmsMusters } from '../../rules-on-plain-values/the-co
 import { servesARealm } from '../spells/what-an-action-spell-of-the-cast-spell-order-is-handed.ts';
 import type { Character, Realm } from '../../../schemas/saved-game-state.ts';
 import type { TurnContext } from '../../turn/context.ts';
+import { aKingsOrderGivenAlreadyThisTurnIsRefused } from './each-kind-of-kings-order-is-given-once-a-turn.ts';
 import { theCheckAnAlignmentOrderRefusesAHeroOn } from '../../rules/the-registry-of-alignment-abilities.ts';
 // GOOD — Call to Arms: the folk answer the king; a free Green garrison unit musters.
 export function resolveCallToArmsOrder(
@@ -57,16 +58,7 @@ export function resolveCallToArmsOrder(
     });
     return;
   }
-  if (player._calledToArmsTurn === G.turn) {
-    emit(turnContext, {
-      type: 'system',
-      fact: { kind: 'the realm has already answered a Call to Arms this turn', heroName: c.name },
-      audience: { actor: c.player, realms: [c.player] },
-      hero: THE_HERO_WHOSE_ORDER_IS_RESOLVING,
-      phase: THE_PHASE_THE_LINE_IS_WRITTEN_IN,
-    });
-    return;
-  }
+  if (aKingsOrderGivenAlreadyThisTurnIsRefused(turnContext, c, player, THE_ALIGNMENT_ORDERS['call-to-arms'])) return;
   const ctaProv = G.world.provinces[parseInt(target)];
   if (ctaProv?.owner !== c.player) {
     emit(turnContext, {
@@ -114,7 +106,6 @@ export function resolveCallToArmsOrder(
     race: theCompany.race,
     unitName: theNameDrawn(armyUnitName(ctaType)),
   });
-  player._calledToArmsTurn = G.turn;
   emit(turnContext, {
     type: 'hire',
     fact: { kind: 'the folk answer a Call to Arms', provinceName: ctaProv.name, quality: _ctaQ, unitType: ctaType },

@@ -1443,8 +1443,9 @@ export function runBotMovement(
           return;
         }
       }
-      // A Divine king with holy ground still to claim walks to the richest consecratable province (review §2).
-      if (c.isKing && maxHops >= 1) {
+      // A Divine king with holy ground still to claim walks to the richest consecratable province (review §2), unless
+      // he consecrates where he stands this turn already: each kind of king's order is given once a turn (R-256).
+      if (c.isKing && maxHops >= 1 && !pre.some((planned) => planned.action === THE_ALIGNMENT_ORDERS.consecrate.key)) {
         const ct = botConsecrateTarget(input, c, maxHops - 1);
         if (ct && ct.d > 0) {
           const path = botPathDirs(input, pi, P, ct.X.id, maxHops - 1, false) ?? [];

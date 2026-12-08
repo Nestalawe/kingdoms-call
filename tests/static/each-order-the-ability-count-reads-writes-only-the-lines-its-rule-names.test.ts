@@ -4,8 +4,10 @@
 // refuses it. Here each order's resolver is read: every kind of line it writes is one of the two, or a line written
 // beside them (a warning after the order takes effect, a turn to another field before the roll, the roll's outcome).
 // A refusal or an effect added to the engine and not to the count fails here first.
-// Its limit: it reads only the `kind:` literals in each resolver's own body, so a line written by a helper it calls, or
-// by the dispatcher before the resolver runs, is unseen (none is today: the six resolvers and the registry's dispatch).
+// Its limit: it reads only the `kind:` literals in each resolver's own body and in the helpers named beside it (the
+// king's orders' once-a-turn check, R-256: aKingsOrderGivenAlreadyThisTurnIsRefused), so a line written by another
+// helper it calls, or by the dispatcher before the resolver runs, is unseen (none is today: the six resolvers and the
+// registry's dispatch).
 //
 // Level 0 (static): the resolvers' syntax trees; nothing runs. A unit case couldn't see a kind the count doesn't name.
 import fs from 'node:fs';
@@ -15,43 +17,55 @@ import { expect, test } from 'vitest';
 import { ROOT } from '../../tools/building-the-site/build.ts';
 import { HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED } from '../../tools/the-seeded-games-their-setup-and-their-figures/the-count-of-each-alignment-abilitys-use-by-its-key.ts';
 
-/** Each order the count reads: its resolver (the file and the function), and the kinds it writes beside its effect
- *  and its refusals, each neither a use nor a refusal. */
+/** The king's orders' check that each kind is given once a turn (R-256), which writes its refusal for each. */
+const THE_KINGS_ORDERS_ONCE_A_TURN = {
+  file: 'src/engine/orders/alignment/each-kind-of-kings-order-is-given-once-a-turn.ts',
+  fn: 'aKingsOrderGivenAlreadyThisTurnIsRefused',
+} as const;
+
+/** Each order the count reads: its resolver (the file and the function), the helpers whose lines it writes, and the
+ *  kinds it writes beside its effect and its refusals, each neither a use nor a refusal. */
 const EACH_ORDER = [
   {
     key: 'consecrate',
     file: 'src/engine/orders/alignment/consecrate-a-divine-kings-order-to-sanctify-a-province-of-his-realm.ts',
     fn: 'resolveConsecrateOrder',
+    helpers: [THE_KINGS_ORDERS_ONCE_A_TURN],
     beside: [],
   },
   {
     key: 'call-to-arms',
     file: 'src/engine/orders/alignment/call-to-arms-a-good-kings-order-to-muster-a-company-from-his-folk.ts',
     fn: 'resolveCallToArmsOrder',
+    helpers: [THE_KINGS_ORDERS_ONCE_A_TURN],
     beside: [],
   },
   {
     key: 'broker',
     file: 'src/engine/orders/alignment/broker-a-neutral-kings-order-to-hire-a-hero-or-buy-word-from-afar.ts',
     fn: 'resolveBrokerOrder',
+    helpers: [THE_KINGS_ORDERS_ONCE_A_TURN],
     beside: [],
   },
   {
     key: 'harvest-the-field',
     file: 'src/engine/orders/alignment/harvest-the-field-an-undead-realms-order-to-raise-a-grave-as-a-skeletal-company.ts',
     fn: 'resolveHarvestTheFieldOrder',
+    helpers: [],
     beside: ['a raiser with no Necromancy is warned his dead will crumble'],
   },
   {
     key: 'perform-rite',
     file: 'src/engine/orders/alignment/perform-rite-a-pagan-heros-rite-of-the-wild-hunt-or-blood-offering.ts',
     fn: 'resolvePerformRiteOrder',
+    helpers: [],
     beside: [],
   },
   {
     key: 'neutral-scholars',
     file: 'src/engine/orders/research-and-practice-orders-discoveries-skill-drills-and-rest.ts',
     fn: 'resolveResearchOrder',
+    helpers: [],
     beside: [
       "a field's archives are spent and the research turns to another",
       'research brings two discoveries to light and one is to be kept',
@@ -98,6 +112,11 @@ test.for(EACH_ORDER)('$key: each line $fn writes is a use, a refusal or a line b
   const rule = HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED[order.key];
   const written = theKindsAFunctionWrites(order.file, order.fn);
   expect(written, `${order.file} declares ${order.fn}`).not.toBeNull();
+  for (const helper of order.helpers) {
+    const itsKinds = theKindsAFunctionWrites(helper.file, helper.fn);
+    expect(itsKinds, `${helper.file} declares ${helper.fn}`).not.toBeNull();
+    written?.push(...(itsKinds ?? []));
+  }
   const named = [...rule.takesEffectIn.map((l) => l.kind), ...rule.isRefusedIn, ...order.beside];
   expect([...new Set(written)].sort(), `the kinds ${order.fn} writes, against those its rule names`).toEqual(
     [...new Set(named)].sort(),

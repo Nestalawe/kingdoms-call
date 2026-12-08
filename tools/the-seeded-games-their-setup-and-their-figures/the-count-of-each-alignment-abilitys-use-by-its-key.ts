@@ -401,6 +401,7 @@ export const HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED = {
     isRefusedIn: [
       'only the king can consecrate ground',
       'the gods answer a consecration only from a Divine crown',
+      "the king has already given a king's order of this kind this turn",
       'only a province of the realm can be consecrated',
       'the home marches were anointed at the coronation',
       'the province is already consecrated',
@@ -416,7 +417,7 @@ export const HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED = {
     isRefusedIn: [
       "only a Good realm's folk answer a Call to Arms",
       "only the king's voice carries the Call to Arms",
-      'the realm has already answered a Call to Arms this turn',
+      "the king has already given a king's order of this kind this turn",
       'a Call to Arms must name a province of the realm',
       'only the folk of settled land answer a Call to Arms',
     ],
@@ -431,6 +432,7 @@ export const HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED = {
     isRefusedIn: [
       'only a Neutral crown keeps brokers',
       "only the king commands the realm's brokers",
+      "the king has already given a king's order of this kind this turn",
       'the brokers find no such hero within reach',
       'a hero just released from service hears no offers this turn',
       'a hero will not treat with the brokers across the alignment gulf',

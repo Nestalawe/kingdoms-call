@@ -25,6 +25,7 @@ import { servesARealm } from '../spells/what-an-action-spell-of-the-cast-spell-o
 import type { TheFactOfTheRealmWorksOrdersLine } from '../the-facts-the-realm-works-orders-lines-record.ts';
 import type { Character, Realm } from '../../../schemas/saved-game-state.ts';
 import type { TurnContext } from '../../turn/context.ts';
+import { aKingsOrderGivenAlreadyThisTurnIsRefused } from './each-kind-of-kings-order-is-given-once-a-turn.ts';
 import { theCheckAnAlignmentOrderRefusesAHeroOn } from '../../rules/the-registry-of-alignment-abilities.ts';
 // NEUTRAL — Broker: money moves what armies cannot. Remote hire, or a paid remote spy.
 export function resolveBrokerOrder(
@@ -63,6 +64,7 @@ export function resolveBrokerOrder(
     });
     return;
   }
+  if (aKingsOrderGivenAlreadyThisTurnIsRefused(turnContext, c, player, THE_ALIGNMENT_ORDERS.broker)) return;
   const _bk = (target || '').split(':');
   if (_bk[0] === 'hire') {
     const bh = G.characters[parseInt(String(_bk[1]))];

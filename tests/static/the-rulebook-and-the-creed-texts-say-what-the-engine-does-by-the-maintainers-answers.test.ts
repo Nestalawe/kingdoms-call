@@ -431,7 +431,7 @@ test('Consecrate sanctifies the province the king stands in, if his realm holds 
   expect(source('src/engine/orders/the-registry-of-the-hero-orders-each-kinds-resolver-keyed-by-its-row.ts')).toContain(
     'resolveConsecrateOrder(turnContext, c, prov, player);',
   );
-  expect(FULL).toContain('Consecrate (king only): sanctify the province he stands in, if your realm holds it');
+  expect(FULL).toContain('Consecrate (king only, once a turn): sanctify the province he stands in, if your realm holds it');
   expect(FULL).toContain('Sanctify the province the king stands in, if you hold it (not your home');
   expect(theCreedText(THE_REPORT, 'Divine')).toContain(
     'Consecrate: your king may sanctify the province he stands in, if your realm holds it, up to his White skill level of them at once',
@@ -565,7 +565,7 @@ test('a seized hero refuses a mastery spell too, not only a mastery order', () =
 test("the Broker's words follow the turn (R-190): a hero where the realm holds or has visited, word where it holds, has visited or has explored", () => {
   const price = String(ALIGNMENT_ABILITIES.broker.theNumbers.thePriceOfWordFromAProvince.value);
   expect(FULL).toContain(
-    `Broker (king): hire a wandering hero who stands in a province the realm holds or has visited, without leaving the hall, or buy a guaranteed full Spy report on any province the realm holds, has visited or has explored, for ${price}g.`,
+    `Broker (king, once a turn): hire a wandering hero who stands in a province the realm holds or has visited, without leaving the hall, or buy a guaranteed full Spy report on any province the realm holds, has visited or has explored, for ${price}g.`,
   );
   expect(FULL).not.toContain('any wandering hero the realm can see');
   expect(theCreedText(THE_REPORT, 'Neutral')).toContain(

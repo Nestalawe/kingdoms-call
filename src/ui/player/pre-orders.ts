@@ -3,7 +3,7 @@ import { KC_SEASONS, THE_TEMPER_A_HERO_OF_NO_TEMPER_FIGHTS_WITH } from '../../co
 import {
   skillFameLabelM,
   theAlignmentARealmReadsAs,
-  theNameTheFormWritesOfTheAlignmentOrder,
+  theNamesTheFormWritesOfTheKingsOrders,
 } from '../../shared/the-engines-rules-the-player-portal-shares.ts';
 import { L79_ORDERS } from './l79-orders.ts';
 import { SEASONS, _pendingDiscChoices, renderPreSchool } from './items-and-heroes.ts';
@@ -97,15 +97,12 @@ export interface TheReportAsThePreOrderCardsHoldIt extends TheReportAsTheTargetF
 
 // ── ONCE-PER-TURN ORDERS (2026-09-24, Toby) ── The engine refuses a second use in one turn of any
 // L7/L9 mastery order (GM MASTERY_ORDER_KEYS — exactly the L79_ORDERS set: both are the content's rows, P1-11d10)
-// and of Call to Arms. Once a
+// and of each kind of king's order (R-256: Consecrate, Call to Arms, Broker, by their rows). Once a
 // character has one of them in a phase, every LATER phase's action dropdown stops offering it. Each
 // select remembers its full option list (data-all-opts) so an option comes back the moment the earlier
 // phase is changed; a later phase already holding the order is cleared (with a note) rather than
 // left to be refused at resolution.
-export const ONCE_PER_TURN_ACTIONS = new Set([
-  ...Object.keys(L79_ORDERS),
-  theNameTheFormWritesOfTheAlignmentOrder('call-to-arms'),
-]);
+export const ONCE_PER_TURN_ACTIONS = new Set([...Object.keys(L79_ORDERS), ...theNamesTheFormWritesOfTheKingsOrders()]);
 export function refreshOncePerTurnOptions(charId: unknown): void {
   const taken = new Set<unknown>();
   for (let ph = 0; ph < 5; ph++) {

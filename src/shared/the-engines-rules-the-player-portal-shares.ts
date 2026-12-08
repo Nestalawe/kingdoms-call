@@ -103,6 +103,7 @@ export {
   aRealmOfThisCreedMayGiveTheAlignmentOrder,
   theAlignmentOrdersByTheNameTheFormWrites,
   theNameTheFormWritesOfTheAlignmentOrder,
+  theNamesTheFormWritesOfTheKingsOrders,
 } from '../engine/rules-on-plain-values/the-alignment-orders-the-names-the-form-writes-and-who-may-give-each.ts';
 export {
   aBloodOfferingMayTakeTheCompany,
