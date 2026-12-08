@@ -498,8 +498,12 @@ describe('what realm 0 sees of the heroes and the realms (P1-12b5)', () => {
   });
 
   test('the heroes it sees, by the map’s sight rule: a wanderer’s public facts, why a realm’s hero can’t be encountered', () => {
-    // 3 and 4 are under Invisibility, 8 stands where only its lines spied, 11 where it doesn't see
-    expect(ids(view.heroesItSees)).toEqual([2, 5, 6, 7]);
+    // 3 and 4 are under Invisibility, 11 stands where it doesn't see; 8 stands where only its lines spied, but leads
+    // armies next to its capital, so it sees him (B-09a); travelling alone there, he is not seen
+    expect(ids(view.heroesItSees)).toEqual([2, 5, 6, 7, 8]);
+    const alone = world();
+    Object.assign(alone.state.characters[8] ?? {}, { armies: [] });
+    expect(ids(playerView(alone.state, 0, itsLines).heroesItSees)).toEqual([2, 5, 6, 7]);
     const [theirs, wanderer] = view.heroesItSees;
     expect(theirs).toMatchObject({
       realmName: 'Varn',

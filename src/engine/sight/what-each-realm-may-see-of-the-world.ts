@@ -861,7 +861,8 @@ export function playerView(state: GameState, realm: number, itsLines?: WhatItsLi
       }));
 
     const heroesTheMapShowsHere =
-      owned || heroThere || spied || nextToSpied
+      // next to its land (B-09a): the heroes leading armies there, as the sight rule passes them
+      owned || heroThere || spied || nextToSpied || nextToOwned
         ? (q.characters ?? []).flatMap((cid) => {
             const c = theHeroWithTheId.get(cid);
             if (!c?.alive) return [];

@@ -21,6 +21,9 @@ export interface SightContext {
   ownCharLocs: Set<number>;
   spiedThisTurn: Set<number>;
   nearSpied?: Set<number> | undefined;
+  /** The provinces next to land the realm holds, not its own (B-09a: there it sees another realm's hero who leads
+   *  armies); none: the question doesn't ask it (the hiring list's, the province intelligence's). */
+  nextToOwned?: Set<number> | undefined;
 }
 // 2026-10-15 (Toby, D2): the provinces next to those spied this turn (not the spied ones themselves).
 export function nearSpiedProvIds(gs: GameState, spiedIds: Set<number>) {
@@ -32,6 +35,21 @@ export function nearSpiedProvIds(gs: GameState, spiedIds: Set<number>) {
     if (!p) return;
     getNeighborsP(p, W.cols, W.rows, P).forEach((n) => {
       if (!spiedIds.has(n.id)) out.add(n.id);
+    });
+  });
+  return out;
+}
+// B-09a: the provinces next to the land a realm holds (`owned`), not its own: there it sees another realm's hero who
+// leads armies (enemyCharVisibleTo).
+export function theProvincesNextToTheLandARealmHolds(gs: GameState, owned: Set<number>) {
+  const out = new Set<number>(),
+    W = gs.world,
+    P = W.provinces;
+  owned.forEach((id) => {
+    const p = P[id];
+    if (!p) return;
+    getNeighborsP(p, W.cols, W.rows, P).forEach((n) => {
+      if (!owned.has(n.id)) out.add(n.id);
     });
   });
   return out;
@@ -73,13 +91,17 @@ export function enemyCharVisibleTo(
   const coLoc = ctx.ownCharLocs.has(p.id) || !!(ctx.nearSpied && ctx.nearSpied.has(p.id)),
     ownHere = ctx.ownedProvIds.has(p.id),
     spied = ctx.spiedThisTurn.has(p.id);
-  if (!coLoc && !ownHere && !spied) return false; // no line of sight at all
+  // B-09a: another realm's hero who leads armies next to land the realm holds is seen there, with his host's rough size
+  // (a hero travelling alone is not seen so; Invisibility, below, hides none who leads armies: R-158)
+  const leadingArmiesBesideItsLand = !!ctx.nextToOwned?.has(p.id) && c.player != null && c.armies.length > 0;
+  if (!coLoc && !ownHere && !spied && !leadingArmiesBesideItsLand) return false; // no line of sight at all
   if (theHerosInvisibilityHidesHimNow(c, gs.turn)) return false; // Invisibility beats even a spy
   if (spied) return true; // a deliberate Spy pierces stealth
   // 2026-10-15 (Toby, D1): another realm's hero beside one of yours at the end of the turn is always
   // seen; their Spy cannot slip them past your hero (only Invisibility, above, still can). Wandering
   // heroes and local chieftains keep their small chance to slip by (the cloak below).
   if (coLoc && c.player != null) return true;
+  if (leadingArmiesBesideItsLand) return true;
   const isEnemy = c.player != null && relOfReport(gs, viewerPi, c.player) === THE_STATES_TWO_REALMS_STAND_IN.atWar;
   if (isEnemy && ownHere && !coLoc) {
     // Lurking in land you own with none of your characters present: Spy contest (a column can't
