@@ -13,6 +13,7 @@ link to it.
 - [Scoping a tranche, and deciding a fork in a run](scoping-a-tranche-and-deciding-a-fork-in-a-run.md)
 - [Ordering the backlog by impact](ordering-the-backlog-by-impact.md)
 - [A row of a stack: from its branch to its report, and the proof it gives](a-row-of-a-stack-from-its-branch-to-its-report-and-the-proof-it-gives.md)
+- [A helper agent's brief, and what it reads for its kind of work](a-helper-agents-brief-and-what-it-reads-for-its-kind-of-work.md)
 - [A run no one watches: before leaving it, its heartbeat, and its note](a-run-no-one-watches-before-leaving-it-its-heartbeat-and-its-note.md)
 - [A mutation session: faults made on purpose, and the tests they leave](a-mutation-session-faults-made-on-purpose-and-the-tests-they-leave.md)
 - [The weekly pass: keeping the game, the code and the docs in step](the-weekly-pass-keeping-the-game-the-code-and-the-docs-in-step.md)

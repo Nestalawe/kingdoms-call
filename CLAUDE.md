@@ -15,9 +15,12 @@ published.
 3. The topic file under `docs/architecture/` for the part your work touches; for a batch, [where a change
    goes](docs/architecture/where-a-change-goes-from-an-item-in-game-terms-to-the-files.md).
 4. [docs/traps.md](docs/traps.md): the titles, then the entries your work touches (before changing a portal or a test).
-5. When you write a test: [tests/README.md](tests/README.md), and [the list of tests](tests/every-test-its-level-and-what-it-checks.md).
+5. When you write a test: [tests/README.md](tests/README.md), and [the list of tests](tests/every-test-its-level-and-what-it-checks.md) (search it).
 6. Only then the code you need, in `src/`: **edit `src/`, never `site/`** (it's built). Search a long file (the data
    file runs to ~15,000 lines), and edit with unique anchors.
+
+**A helper agent given a brief** reads its brief's list instead
+([a helper's brief](docs/ways-of-working/a-helper-agents-brief-and-what-it-reads-for-its-kind-of-work.md)).
 
 **The rulings are in [docs/rulings/](docs/rulings/README.md)**, one file each, with an index. Before
 changing a rule, read its ruling; never "fix" what a ruling says is deliberate without a fresh one. The decisions,
@@ -42,7 +45,7 @@ the questions, the goal and the backlog: the table below.
 
 - **One home a fact:** the table above names it. Elsewhere, link to it; never restate it.
 - **The PR that changes a fact updates its home** (and any doc it makes wrong): a step's PR its backlog row (a
-  finished step leaves for the finished list); a fix's PR deletes its backlog row (a new defect gets a `KD-` row,
+  finished step leaves for the finished list in that PR); a fix's PR deletes its backlog row (a new defect gets a `KD-` row,
   [a row's id](docs/ARCHITECTURE.md#the-glossary), in "Not yet assessed"); a maintainer's answer becomes a ruling and
   leaves the questions file, in one PR.
 - **Every defect found gets its `KD-` row in the same sitting**, a test that can't fail, a tooling fault and dead code

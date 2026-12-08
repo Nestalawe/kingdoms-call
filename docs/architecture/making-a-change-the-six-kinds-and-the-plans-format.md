@@ -71,7 +71,10 @@ for the maintainers; the rest can be technical.
 - whether the database changes (if so, its own PR first, with a maintainer:
   [supabase/README.md](../../supabase/README.md#the-rules-every-database-change-follows));
 - staging: needed or not, and why ([docs/staging.md](../staging.md#when-a-change-needs-staging));
-- for a fix or a change, what changes in play, predicted now.
+- for a fix or a change, what changes in play, predicted now;
+- every number, share or choice the item leaves open, as a question for the stop: an item that spreads the wild
+  provinces out but names no share asks the share, and doesn't pick one. A number picked while building and
+  answered after the merge costs a second pull request, its baselines and its recorded game again.
 
 ## By kind
 
@@ -185,7 +188,9 @@ item 7); its place in the order is the backlog's one row B-12.
 ### Building a tranche as a stack
 
 - **One conductor, an agent per row.** The conductor writes no code. It gives each row to its own agent with a brief
-  (the row's line of the plan, the lessons so far) and checks the result against the line.
+  ([a helper agent's brief](../ways-of-working/a-helper-agents-brief-and-what-it-reads-for-its-kind-of-work.md): the
+  row's line, what the gathering found, a reading list for its kind, the lessons so far) and checks the result
+  against the line.
 - **Each row's agent goes through steps 3 to 10 of the skill** as its kind, on a branch from the row before
   ([a row of a stack](../ways-of-working/a-row-of-a-stack-from-its-branch-to-its-report-and-the-proof-it-gives.md)). Its PR
   opens as a draft and joins one GitHub Stack (`gh stack link`; what `gh stack` is:
@@ -210,5 +215,15 @@ The skill stops for a person:
    tranche. In a run, the scoping the person approved is the go; a new question found during the run is stored for
    the maintainers, not decided.
 2. **Before a PR is marked ready.** Staging, if needed, comes with a numbered list a maintainer can follow.
+
+**The step's row moves in its own pull request.** The pull request that finishes a backlog row moves it to the
+finished list itself: once the pull request is open, one more commit names its number there. No pull request of its
+own follows the merge.
+
+**CI is watched in the background.** After a push, one `gh pr checks <N> --watch` runs in the background (Claude
+Code's background command), and the session is woken when CI ends; never a loop of `sleep` and `gh`. Meanwhile the
+session goes on with its next step, or ends its turn saying CI is running. When CI ends, its result, the review
+comments and the code-scanning alerts are read before it is called green
+([traps.md](../traps.md#codeql-reads-the-tests-too-and-any-alert-fails-the-merge)).
 
 Agents never merge: a maintainer does ([who merges](../ways-of-working/who-does-what-the-roles-the-review-by-kind-and-the-owners-keys.md#who-merges)).
