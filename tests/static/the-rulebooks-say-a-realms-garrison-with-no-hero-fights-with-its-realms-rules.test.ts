@@ -1,8 +1,9 @@
 // R-164 (B-09a, item 4): the rulebooks say that a realm's garrison holding a province with no hero to lead it fights
 // with its realm's rules, as a host its hero leads would: its creed's zeal (at double the chance on consecrated
-// ground), Home of the Wild, Sanctuary, the realm's discoveries, Raiders' Muster, and a level for its companies when it
-// holds; that it fights without what needs a commander; and that a siege cuts the whole of the home ground's edge. The
-// battle itself is tests/unit/a-realms-garrison-with-no-hero-fights-with-its-realms-rules.test.ts.
+// ground), Home of the Wild, holy wards on the province (never naming the spell: R-114), the realm's discoveries,
+// Raiders' Muster, and a level for its companies when it holds; that it fights without what needs a commander; and
+// that a siege cuts the whole of the home ground's edge. The battle itself is
+// tests/unit/a-realms-garrison-with-no-hero-fights-with-its-realms-rules.test.ts.
 //
 // Level 0 (static): the rulebooks as built (site/), their tags stripped and their white space made single. Nothing runs.
 import { expect, test } from 'vitest';
@@ -22,7 +23,9 @@ test('the full rulebook: a garrison with no hero fights as its realm does, and w
   expect({
     theRule: R.includes('A garrison with no hero fights as its realm does.'),
     itsZeal: R.includes("your creed's zeal (at double the chance on ground you have consecrated)"),
-    itsRealmsRules: R.includes("Home of the Wild, your Sanctuary on the province, your realm's discoveries"),
+    itsRealmsRules: R.includes(
+      "Home of the Wild, any holy wards your realm has laid on the province, your realm's discoveries",
+    ),
     itRisesWhenItHolds: R.includes('its companies may rise a level when it holds'),
     noCommandersFervour: R.includes('none of the fervour that needs a commander (savage fury, skeletal fervour)'),
     theZealParagraph: R.includes('A garrison holding your province with no hero to lead it rolls too.'),
