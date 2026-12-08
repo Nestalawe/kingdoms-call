@@ -36,6 +36,8 @@
 // (eslintSuppressions), so they only fall. Only one rule of the two type-aware sets is off (Decision 6):
 // non-nullable-type-assertion-style asks for `x!` where `as` is written, and no-non-null-assertion forbids `x!`.
 const { defineConfig, globalIgnores } = require('eslint/config');
+const { includeIgnoreFile } = require('@eslint/compat');
+const { execFileSync } = require('node:child_process');
 const js = require('@eslint/js');
 const tseslint = require('typescript-eslint');
 const vitest = require('@vitest/eslint-plugin');
@@ -175,10 +177,26 @@ const RETRY_KEY = '/^(retry|retries|repeats)$/';
 const RETRY_REFUSED =
   'A test passes the first time or fails: no retry or repeat. A test that needs more time gets a limit sized to its ' +
   'work (tests/lib/time-limits.ts); one whose outcome depends on luck is restructured (tests/README.md).';
+// What git ignores, ESLint leaves out: .gitignore and this clone's .git/info/exclude (the private plan repo at
+// plan/, the test reports). ESLint's flat config doesn't read them itself; linting plan/ ran the whole-tree lint out of
+// memory. A clone without git (or without the exclude file) reads .gitignore alone.
+function theFilesGitIgnores() {
+  const files = [path.join(__dirname, '.gitignore')];
+  try {
+    const exclude = execFileSync('git', ['rev-parse', '--git-path', 'info/exclude'], { cwd: __dirname })
+      .toString()
+      .trim();
+    files.push(path.resolve(__dirname, exclude));
+  } catch {
+    // Not a git clone: .gitignore alone.
+  }
+  return files.filter((file) => fs.existsSync(file)).map((file) => includeIgnoreFile(file, path.basename(file)));
+}
 // The classic scripts (above): public/'s two, and the templates' scripts and handlers as the static test names them.
 const CLASSIC = ['public/*.js', 'src/*.html/*.js'];
 
 module.exports = defineConfig(
+  ...theFilesGitIgnores(),
   globalIgnores(['**/*.js', '!public/*.js', '!src/*.html/*.js', '**/*.cjs', '**/*.mjs', 'site/']),
   {
     files: SITE,

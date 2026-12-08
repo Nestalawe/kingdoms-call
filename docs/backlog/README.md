@@ -67,7 +67,21 @@ The bots' improvement machinery (B-17) works end to end: its finished rows are i
 ([part 1](finished-steps-the-new-items-b-nn.md#b-17-the-bots-improvement-machinery) and
 [part 2](finished-steps-the-new-items-b-nn-part-2.md#b-17-continued)).
 
-### 1. The new alignment abilities
+### 1. Speeding up the work
+
+Most of an agent's time goes on running the same checks again and again, watching CI, and the reading it does before
+it starts, more than on writing code (measured over the sessions of 3 to 8 December). The whole-tree lint, which ran
+out of memory in a clone holding the private plan's folder, finishes again and caches.
+
+**Why here** (a maintainer's answer of 9 December): each of the new alignment abilities' twelve batches gains from it.
+
+| Id | What | Impact | Outcome | Size | Maintainer ✓ | Status | PR | Why here |
+|---|---|---|---|---|---|---|---|---|
+| B-48a | `npm run check` runs only the tests a change can reach: the static level, the tests that import a changed file (followed through `src/` too), and the tests that load the engine in a way imports can't show; the 62-second simulation of what the bots can't see (R-043) runs in CI and the nightly run only (a maintainer's answer of 9 December) | Agents: the check before a session stops takes seconds where it took about 100 s; nothing a player notices | Phase 1 | Small | ✓ | ⬜ | | Speeds every row and batch after it |
+| B-48b | How the work runs, four changes: every number or choice an item doesn't give is asked at the plan's stop; a step's last pull request moves its own row to the finished list; a helper agent reads a short list made for its kind of work, not the whole reading order; CI is watched in the background, not polled. After B-48a | Maintainers: fewer follow-up pull requests and fewer round trips; agents start sooner | Phase 1 | Medium | ✓ | ⬜ | | Speeds every batch; after B-48a, whose check it describes |
+| B-48c | A skill for speeding up the work safely: how to measure where an agent's time goes (a tool that prints totals by kind, never a session's text), the safe changes and how to make each, the ones that need a maintainer, and which steps may use a cheaper model (a maintainer's answer of 9 December). After B-48b | Maintainers: can find and remove the next slowdown themselves | Phase 1 | Small | ✓ | ⬜ | | Last: it describes B-48a and B-48b |
+
+### 2. The new alignment abilities
 
 B-09, re-planned on 8 December 2026 into twelve batches, one chat and one pull request each, in this order (a
 maintainer's answers of 8 December). Each batch builds from its alignment's sheet in
@@ -92,7 +106,7 @@ alignment; then the alignments in the order that lets each build what the later 
 | B-09k | Neutral, part 1: Condottieri, Open ranks, the mercenaries (hired best, drawn to the League, deserters turned mercenary), Markets, Embargo, the Broker kept and the alignment skill; Neutral's old abilities go. After B-09j | Neutral players: a realm whose gold hires the best soldiers and starves a rival | The ground for the redesign | Large | – | ⬜ | | |
 | B-09l | Neutral, part 2: the two Trade Pacts, Guilds and Ransom (a hero taken captive). With it, every alignment is built as the test games played them ([R-178](../rulings/R-178-the-new-alignment-abilities-are-built-as-the-test-games-played-them.md)). After B-09k | Neutral players, and every realm beside them: land bought without a battle, heroes held for ransom | The ground for the redesign | Large | – | ⬜ | | Last: its captives touch every realm's heroes |
 
-### 2. The bots' topic file
+### 3. The bots' topic file
 
 A lettered row of [B-32, the docs sweep](the-later-group-b-32-the-docs-sweep.md#b-32-the-docs-sweep).
 
@@ -104,7 +118,7 @@ realm plans from its own view, so the guide describes the code as it stands.
 |---|---|---|---|---|---|---|---|---|
 | B-32e | The bots' topic file: a guide in `docs/architecture/` to the bots' code (how a computer realm plans its turn from its realm's view, its weights, and the league that judges a change to them), linked from ARCHITECTURE.md and from the search guide's table of areas | Agents and the maintainers: a change to the bots starts from a guide, not from reading their code whole | Phase 1 | Medium | – | ⬜ | | After BOT-V1: the next bots fixes start from it |
 
-### 3. The first rulings and known defects
+### 4. The first rulings and known defects
 
 After the bots' topic file, the rulings and the known defects come by the default order:
 [Later's first group](the-later-group-what-serves-a-later-outcome-or-waits.md#the-rulings-and-the-known-defects-after-the-rebuild)
