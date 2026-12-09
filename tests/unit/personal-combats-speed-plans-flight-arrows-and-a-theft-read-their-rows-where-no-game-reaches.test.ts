@@ -190,7 +190,9 @@ describe("a fighter's hit points as he enters a fight", () => {
   });
   test('Counterattack from Melee 8 and Trueshot from Archery 8, not at 7', () => {
     const perks = (level: number) => {
-      const f = pc.pinned(0, () => pcCharCombatant(tc, aHero({ melee: level, archery: level }, { temper: 'Brave' }), 'any'));
+      const f = pc.pinned(0, () =>
+        pcCharCombatant(tc, aHero({ melee: level, archery: level }, { temper: 'Brave' }), 'any'),
+      );
       return [f.perkCounter, f.perkTrueshot];
     };
     expect([perks(7), perks(8)]).toEqual([

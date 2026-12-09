@@ -158,7 +158,9 @@ test('a hero sworn to the Vow of Mercy may still recruit into the garrison or fo
 test("the Vow of the Lore's bond: no skill but his magic and Sage rises, so his Practice of any other is refused (item 11)", () => {
   const b = fresh();
   const h = swornTo(b, 'lore');
-  const refused = [`${h.name} is bound by the Vow of the Lore: its bond forbids this order. The order comes to nothing.`];
+  const refused = [
+    `${h.name} is bound by the Vow of the Lore: its bond forbids this order. The order comes to nothing.`,
+  ];
   for (const skill of ['melee', 'tactical', 'March', 'spy'])
     expect(play(b, h, { ...practice, target: skill }), skill).toEqual({ ran: [], lines: refused });
   for (const skill of ['white', 'psychic', 'illusory', 'elemental', 'necromancy', 'sage', 'Sage'])

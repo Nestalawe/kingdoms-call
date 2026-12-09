@@ -60,9 +60,7 @@ test('a rise of a skill his bond forbids is lost, with a line, and spends the ph
   const h = swornTo(b, 'lore');
   expect(theRiseOf(b, h, 'melee')).toEqual({
     skills: { melee: 3, white: 2, sage: 1 },
-    lines: [
-      `📜 ${h.name} is bound by the Vow of the Lore: his Melee does not rise, though he had earned it.`,
-    ],
+    lines: [`📜 ${h.name} is bound by the Vow of the Lore: his Melee does not rise, though he had earned it.`],
   });
   const log = h['_sgLog'] as { gainedPhases?: Record<string, boolean>; turnSkills?: Record<string, boolean> };
   expect([log.gainedPhases?.['0'], log.turnSkills?.['melee']]).toEqual([true, true]);
