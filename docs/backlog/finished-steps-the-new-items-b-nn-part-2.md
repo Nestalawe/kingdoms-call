@@ -94,4 +94,5 @@ B-17's rows from B-17au on; its first rows are in
 - B-41: #1044 Two questions for the maintainers: the Sage's level-8 tax rise (207), and when a migration goes to staging (208)
 - B-46: #1046 The weekly pass that keeps the game, the code and the docs in step
 - B-47: #1047 Batch 2026-12-07: recruit moves, Mirror Image, Control Undead, the hit cap, and eight more
+- B-48a: #1053 The Stop hook runs the quick check, and npm run check leaves R-043's simulation to CI
 - B-09a: #1050 Batch 2026-12-08: B-09a, rival hosts seen at your border, king's orders once a turn, Druidic homes, garrisons fight for their realm
