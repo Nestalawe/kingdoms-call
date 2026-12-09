@@ -32,7 +32,12 @@ import { theWorldsAsEachRealmsReportWasBuilt } from '../lib/the-world-as-a-realm
 import { THE_MOST_UNITS_EACH_BAND_OF_AN_ARMYS_SIZE_NAMES } from '../../src/content/the-sight-rules-numbers-an-armys-size-band-spotting-an-enemy-in-an-owned-province-and-a-spys-success.ts';
 import { THE_DIPLOMACY_LADDER } from '../../src/content/the-diplomacy-ladder-a-mutual-treats-step-a-wars-step-the-overtures-kind-and-the-small-games-alliance-limit.ts';
 
-const GAMES = 3;
+// Two games, the first with normal diplomacy, the second hostile (and more sea): each of the 21 variations is tried at
+// least 12 times in them (a hero killed out of sight, the rarest, 12 times), and a planted read of the whole world's
+// dead heroes in the plan is found. A third game (normal again) took the test from about 44 s to about 67 s alone for
+// at least 15 tries each (B-48d, measured 9 December 2026); fewer turns would leave the late game's variations
+// 5 tries or fewer.
+const GAMES = 2;
 const TURNS = 12;
 const FIRST_TURN = 3;
 const REALMS = 5;
