@@ -9,6 +9,10 @@ import {
 } from '../../shared/the-engines-rules-the-player-portal-shares.ts';
 import { orderTargetCharsP, preOrderTagP, realmNameP, provDirectionLabel } from './items-and-heroes.ts';
 import { SPELL_HINTS } from './the-hints-the-order-form-shows-below-each-spell.ts';
+import {
+  doesARealmsCreedKeepItsHeroesFromACharm,
+  theCreedWhoseHeroesNoCharmCanTake,
+} from './the-words-the-player-portal-writes-of-an-alignments-rule-read-from-its-rows.ts';
 import { leadsArmiesP, reportColour, realmOptStyleP } from './map-symbols.ts';
 import { predictedLocation } from './the-orders-the-form-holds-handed-to-its-forecasts.ts';
 import { SKILL_LABELS } from './the-order-forms-ledger-practice-note-order-list-and-magic-levels-on-the-orders-handed-them.ts';
@@ -673,6 +677,14 @@ export function spellSecondaryHtml(
       // reach.
       // (The engine enforces all of this — this list simply matches it.)
       // A hero charmed last turn is closed to Charm for the whole of this one.
+      // Loyal hearts (B-09b, R-260): a hero serving a realm whose creed keeps its heroes from a Charm is left out, the
+      // creed read from the realm as the report's diplomacy knows it (a realm not yet met: the turn still refuses).
+      const theCreedOfTheRealm = (whoseRealm: unknown): string | null | undefined =>
+        (report.diplomacy?.known ?? []).find((k) => k.index === whoseRealm)?.alignment;
+      const aLoyalHeart = (whoseRealm: unknown): boolean => {
+        const theCreed = whoseRealm == null ? undefined : theCreedOfTheRealm(whoseRealm);
+        return theCreed != null && doesARealmsCreedKeepItsHeroesFromACharm(theCreed);
+      };
       const targets = (report.visibleChars ?? []).filter(
         (x) =>
           x.alive !== false &&
@@ -680,6 +692,7 @@ export function spellSecondaryHtml(
           !x.isKing &&
           !leadsArmiesP(x) &&
           !x.charmImmune &&
+          !aLoyalHeart(x.player) &&
           notOfHisLordsRealm(x.player) &&
           (x.player === null || x.player !== c.player),
       );
@@ -688,7 +701,7 @@ export function spellSecondaryHtml(
           kcHtml`<option value="${x.id}"${realmOptStyleP(x.player, report)} ${extra == x.id ? 'selected' : ''}>${x.name}${x.player === null ? ' (wandering — joins you free)' : ` ⚔ (${String(realmNameP(x.player, report))}, no armies — yours for the turn)`} — ${(x.locationName ?? '') || '?'}</option>`,
       );
       if (!charOpts.length)
-        charOpts = kcHtml`<option value="" disabled>No valid target — needs a lone hero (wandering or enemy, leading no armies) in this province (kings are immune, and so is anyone charmed last turn)</option>`;
+        charOpts = kcHtml`<option value="" disabled>No valid target — needs a lone hero (wandering or enemy, leading no armies) in this province (kings are immune, and so are heroes serving a ${theCreedWhoseHeroesNoCharmCanTake()} realm and anyone charmed last turn)</option>`;
     } else if (selSpell === 'Oratory') {
       // Oratory: self, or own characters predicted to be in the same province this phase.
       const selfOpt = kcHtml`<option value="${c.id}" ${extra == c.id ? 'selected' : ''}>${c.name} (self)</option>`;

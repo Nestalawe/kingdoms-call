@@ -55,6 +55,7 @@ import {
   whatARealmsDiscoveriesEarnInInterest,
 } from '../rules/the-registry-of-discovery-effects.ts';
 import {
+  doesARealmsAlignmentKeepItsUnpaidHeroesFromDeserting,
   theTaxOfAProvinceOnConsecratedGround,
   theWageOfACompanyOnItsRealmsOwnGround,
 } from '../rules/the-registry-of-alignment-abilities.ts';
@@ -677,12 +678,25 @@ export function earlyWinterCharmsFadeTaxesWagesRaidersMusterAndGarrisonDrill(tur
         });
       // If still in deficit, heroes desert: the best paid first (a stable sort), each on a die drawn for him only while
       // the deficit lasts; whether he deserts on it is the economy's registry's since B-06e ("turnEnd: an unpaid hero
-      // deserts"). A deficit left after the last hero is forgiven.
+      // deserts"). A hero of a realm whose alignment keeps him (B-09b, loyal hearts: Good, "turnEnd: a realm's
+      // alignment keeps its unpaid heroes from deserting") stays, with a line, and draws no die. A deficit left after
+      // the last hero is forgiven.
       if (deficit > 0) {
         heroes
           .sort((a, b) => (b.pay || 0) - (a.pay || 0))
           .forEach((h) => {
             if (deficit <= 0) return;
+            // loyal hearts (B-09b): a hero of a realm whose alignment keeps its unpaid heroes stays, and draws no die
+            if (doesARealmsAlignmentKeepItsUnpaidHeroesFromDeserting(p.alignment)) {
+              emit(turnContext, {
+                type: 'hire',
+                fact: { kind: 'a hero of a loyal heart stays unpaid', heroName: h.name, realmName: p.name },
+                audience: { actor: p.id, realms: [p.id] },
+                hero: THE_HERO_WHOSE_ORDER_IS_RESOLVING,
+                phase: THE_PHASE_THE_LINE_IS_WRITTEN_IN,
+              });
+              return;
+            }
             if (anUnpaidHeroDeserts({ theDie: kcRng() })) {
               noteServedRealm(h, h.player);
               h.player = null;

@@ -1,5 +1,5 @@
 // The count of each alignment ability's use by its key (B-17c): how the balance matrix counts, per realm per game, the
-// use of each of the 58 alignment abilities (ALIGNMENT_ABILITIES, src/content/alignment-abilities-their-keys-names-
+// use of each of the 59 alignment abilities (ALIGNMENT_ABILITIES, src/content/alignment-abilities-their-keys-names-
 // numbers-and-words.ts). Each key has one counting rule, and a key with none fails to compile (`satisfies
 // Record<AlignmentAbilitySlug, …>`):
 // - by a line's kind: each line of one of its kinds, for the realm the line names in a given place (the Terror
@@ -564,6 +564,9 @@ export const HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED = {
             : [],
         ),
   ),
+  // each unpaid hero of a Good realm who stays in its service: his realm, the line's actor (a Charm it turns aside is
+  // told to the caster's realm, and is not counted)
+  'loyal-hearts': byAFact('a hero of a loyal heart stays unpaid', (_fact, line) => theRealmOfALinesActor(line)),
 } as const satisfies Record<AlignmentAbilitySlug, HowAnAbilitysUseIsCounted>;
 
 /** Each key's uses in a game, by realm. */

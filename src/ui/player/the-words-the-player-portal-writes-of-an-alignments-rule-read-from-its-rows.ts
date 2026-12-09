@@ -8,7 +8,10 @@
 // tests/static/the-portals-words-that-restate-an-alignment-rule-read-its-rows.test.ts holds it to its row.
 import { kcHtml, type KcSafeHtml } from '../shared/kc-safe.ts';
 import { ALIGNMENT_ABILITIES } from '../../content/alignment-abilities-their-keys-names-numbers-and-words.ts';
-import { theAlignmentsOnlyOneRealmAGameMayHold } from '../../shared/the-engines-rules-the-player-portal-shares.ts';
+import {
+  theAlignmentARealmReadsAs,
+  theAlignmentsOnlyOneRealmAGameMayHold,
+} from '../../shared/the-engines-rules-the-player-portal-shares.ts';
 
 const THE_TAX = ALIGNMENT_ABILITIES['consecrated-ground-tax'].theNumbers.theShareMoreTax.value;
 const THE_UNHOLY_ATTACKERS = ALIGNMENT_ABILITIES['consecrated-ground-weakens-an-unholy-attacker'];
@@ -47,3 +50,24 @@ export const THE_KINGS_FIRST_NECROMANCY = `(${AN_UNDEAD_KINGS_NECROMANCY.alignme
 
 /** The creeds only one realm a game may hold, as the join form's warnings name them: the one "or" the other. */
 export const THE_CREEDS_ONLY_ONE_REALM_A_GAME_MAY_HOLD_IN_WORDS = theAlignmentsOnlyOneRealmAGameMayHold().join(' or ');
+
+/** The creed whose heroes no Charm can take (B-09b: Loyal hearts), its row's: the Charm order's note on an empty list
+ *  of marks, and the spell's hint. */
+export const theCreedWhoseHeroesNoCharmCanTake = (): string => ALIGNMENT_ABILITIES['loyal-hearts'].alignment;
+
+/** Whether a Charm finds no hold on a hero serving a realm of the alignment (R-260: the realm's, not his own): the
+ *  Charm order's list of marks leaves him out. A realm of none reads as its constant; a wandering hero serves no realm,
+ *  so ask this only of a hero who serves one. The turn asks the registry's runner
+ *  (doesARealmsAlignmentShieldItsHeroesFromCharm); tests/unit/the-order-forms-charm-leaves-out-a-hero-serving-a-good-
+ *  realm.test.ts holds the two to one answer for every creed. */
+export const doesARealmsCreedKeepItsHeroesFromACharm = (theAlignment: string | null | undefined): boolean =>
+  theAlignmentARealmReadsAs(theAlignment) === theCreedWhoseHeroesNoCharmCanTake();
+
+/** The most provinces a host of a realm of the alignment on Defend rides out across to a province of its realm under
+ *  attack (B-09b: Shield of the Realm, R-264), or null where its creed gives none (the watch's own reach, next door,
+ *  then): the Defend order's note. The turn asks the registry's runner (theProvincesARealmsHostOnDefendRidesOutAcross);
+ *  tests/unit/the-order-forms-defend-note-gives-a-good-realms-ride-out.test.ts holds the two to one answer. */
+export function theProvincesAHostOnDefendRidesOutAcrossByItsCreed(theAlignment: unknown): number | null {
+  const theShield = ALIGNMENT_ABILITIES['shield-of-the-realm'];
+  return theShield.alignment === theAlignment ? theShield.theNumbers.theProvincesADefendRidesOut.value : null;
+}

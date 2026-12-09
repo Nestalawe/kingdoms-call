@@ -130,6 +130,14 @@ today's hooks (there is no "hero's fate" hook). Each runner gives the first abil
 | `turnEnd`: **a realm's alignment keeps the graves on its land** | Undead's slow graves | 7e of the new turn, for a province a realm holds, before the discoveries keep them; `5 / 100` (exactly 0.05), or null for the turn's 0.1 |
 | `aHerosStanding`: **a hero's own alignment makes him undead** | an Undead hero | personal combat's combatant of a hero; his own alignment |
 
+**Loyal hearts** (B-09b, `alignment-abilities/loyal-hearts-a-good-realms-heroes-cant-be-charmed-and-never-desert-unpaid.ts`; one
+row, no number), each runner handed the alignment of the realm the hero serves (R-260):
+
+| Stage | Its ability | Where it is asked, and what it gives |
+|---|---|---|
+| `aHerosStanding`: **a realm's alignment shields its heroes from Charm** | Good's loyal hearts | `workCharm`, after the king's check: the Charm fails, with a line to the caster; the bots' `botCastPlan` picks no such lone enemy (by the creed it knows, through the valuation table); true or false |
+| `turnEnd`: **a realm's alignment keeps its unpaid heroes from deserting** | Good's loyal hearts | Early Winter, for each unpaid hero while the shortfall lasts, before his die: he stays, with a line, and draws no die; true or false |
+
 **A hero's skill as his realm's alignment raises it, and the vows' boons and bonds** (B-09b): [their own part](the-alignment-abilities-a-heros-skill-his-realm-raises-and-the-vows-boons-and-bonds.md).
 
 War without warning, a broken alliance into war (two rows each: Evil, Undead) and the risen dead's hand-over are read in

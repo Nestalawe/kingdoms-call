@@ -176,6 +176,8 @@ export function theWordsOfTheCastSpellOrdersLine(fact: TheFactOfTheCastSpellOrde
       return `Charm: no valid target hero stands in ${fact.provinceName} this phase.`;
     case "Charm cannot be used on the realm's own heroes":
       return `Charm cannot be used on your own heroes.`;
+    case 'Charm cannot sway a hero of a loyal heart':
+      return `${fact.heroName}'s Charm cannot sway ${fact.targetName}: a hero of a Good realm has a loyal heart.`;
     case 'Charm cannot sway a king':
       return `Charm cannot sway a king.`;
     case 'a Charm slides off a mind lately swayed':

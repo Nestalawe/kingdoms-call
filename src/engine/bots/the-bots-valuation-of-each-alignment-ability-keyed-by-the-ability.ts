@@ -1,5 +1,5 @@
 // The bots' valuation of each alignment ability, keyed by the ability (B-17p; BOT-V5, the requirements' answer A12):
-// one entry for each of the 58 rows of ALIGNMENT_ABILITIES (src/content/alignment-abilities-their-keys-names-numbers-
+// one entry for each of the 59 rows of ALIGNMENT_ABILITIES (src/content/alignment-abilities-their-keys-names-numbers-
 // and-words.ts), and no other. A new ability with no entry fails to compile (`satisfies Record<AlignmentAbilitySlug,
 // …>`). The content holds the rules only; what an ability is worth to a bot lives here.
 //
@@ -12,6 +12,7 @@
 // - not valued yet: no choice of the bots weighs it today. These are the bots' gaps, for later rows; none is built here.
 import type { AlignmentAbilitySlug } from '../../content/alignment-abilities-their-keys-names-numbers-and-words.ts';
 import {
+  doesARealmsAlignmentShieldItsHeroesFromCharm,
   theConquestDoctrineOfARealmsAlignment,
   theFactorARealmsAlignmentStrengthensItsDefenceOfItsOwnGroundBy,
   theFervourOfASide,
@@ -218,5 +219,11 @@ export const THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY = {
     ...THE_TURN_APPLIES_IT,
     whereTheBotsReadIt:
       'botSignaturePre (missions.ts) swears it for a hero whose best skill is a school of magic; the plan reads his magic through effStat, the boon in it, and a Practice it writes for him of another skill is refused',
+  },
+  'loyal-hearts': {
+    how: "asked of the rule's runner, weighed by its kind",
+    theRunner: doesARealmsAlignmentShieldItsHeroesFromCharm,
+    whereTheBotsWeighIt:
+      "botCastPlan (spellcraft.ts): a lone enemy hero is no Charm's mark when his realm's creed, as the bot knows it, shields him; an unpaid hero's staying is the turn's",
   },
 } as const satisfies Record<AlignmentAbilitySlug, TheBotsValuationOfAnAlignmentAbility>;

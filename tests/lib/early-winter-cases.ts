@@ -1268,6 +1268,35 @@ export const UNPAID_CASES: EarlyWinterCase[] = [
 ];
 UNPAID_CASES.push(
   {
+    name: "loyal hearts (B-09b, item 12): a Good realm's unpaid heroes never desert; each stays, unpaid, with a line",
+    stage(b) {
+      holdsOnly(b, 0, [b.X, 0]);
+      realm(b, 0)['alignment'] = 'Good';
+      gold(b, 0, 1);
+      const big = paid(b, 5);
+      const mid = paid(b, 4);
+      return { hero: big, others: [mid], orders: [] };
+    },
+    check(o, s) {
+      const n = realmOf(o).name;
+      const [big, mid] = [hero(s), other(s, 0)];
+      const stays = (h: Character) =>
+        `${h.name} stays in ${n}'s service unpaid: a hero of a Good realm stays loyal when his wages go unpaid.`;
+      return {
+        got: {
+          accounts: accounts(o),
+          lords: [big, mid].map((h) => char(o, h).player),
+          roll: realmOf(o)['heroes'],
+        },
+        want: {
+          accounts: [has(n, 1), owes(n, 9, 0, 9), cannotPay(n, 9, 1), stays(big), stays(mid)],
+          lords: [0, 0],
+          roll: [big.id, mid.id],
+        },
+      };
+    },
+  },
+  {
     name: 'an unpaid hero deserts on a die just over 0.4',
     dice: { roll: 1, die: 0.41 },
     stage(b) {

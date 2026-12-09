@@ -166,6 +166,8 @@ import {
   theConquestDoctrineOfARealmsAlignment,
   theRateARealmsAlignmentLetsTheGravesOnItsLandRotAt,
   isAHeroOfTheAlignmentUndeadInPersonalCombat,
+  doesARealmsAlignmentShieldItsHeroesFromCharm,
+  doesARealmsAlignmentKeepItsUnpaidHeroesFromDeserting,
   theLevelsARealmsAlignmentRaisesAHerosSkillBy,
   doesASwornHerosBondForbidHimSpellsInTheFight,
   theTendingASwornHerosVowGivesHisProvince,
@@ -1074,6 +1076,13 @@ test("the runners of Divine grace, the Divine Rest, the Blood Harvest and the co
   ] as const) {
     expect(killedOnTurn + theDivineReturn.theFullTurnsInDeath + 1).toBe(killedOnTurn + 2);
     expect(Math.floor(maxHp * theDivineReturn.theShareOfHealth) || 8).toBe(Math.floor(maxHp * 0.5) || 8);
+  }
+});
+
+test("loyal hearts: a Good realm's heroes can't be charmed and stay unpaid; no other creed's (R-260, B-09b, item 12)", () => {
+  for (const a of [...KC_ALIGNMENTS, null, undefined, '', 'Mercantile'] as const) {
+    expect(doesARealmsAlignmentShieldItsHeroesFromCharm(a), String(a)).toBe(a === 'Good');
+    expect(doesARealmsAlignmentKeepItsUnpaidHeroesFromDeserting(a), String(a)).toBe(a === 'Good');
   }
 });
 

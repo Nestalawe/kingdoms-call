@@ -2054,6 +2054,27 @@ export const CHARM_CASES: CastSpellOrderCase[] = [
     },
   },
   {
+    name: "loyal hearts (B-09b, item 12): Charm cannot sway a hero of a Good realm, whatever the caster's creed",
+    stage(b) {
+      realm(b, 0)['alignment'] = 'Evil';
+      realm(b, 1)['alignment'] = 'Good';
+      const m = rival(b);
+      return { ...psychic(b, 2, 'Charm', m.id), mark: m };
+    },
+    check(o, s) {
+      return {
+        got: {
+          refused: says(
+            o,
+            `${s.hero.name}'s Charm cannot sway ${mark(s).name}: a hero of a Good realm has a loyal heart.`,
+          ),
+          realm: char(o, mark(s)).player,
+        },
+        want: { refused: true, realm: 1 },
+      };
+    },
+  },
+  {
     name: 'Charm cannot grip a hero leading troops',
     stage(b) {
       const m = leads(rival(b), companies(1));

@@ -58,6 +58,10 @@ import {
   A_SWORN_HEROS_BOND_FORBIDS_AN_ORDER,
 } from './alignment-abilities/the-bonds-of-the-vows-the-orders-a-sworn-hero-may-not-give.ts';
 import { A_SWORN_HEROS_VOW_TENDS_HIS_PROVINCE_AT_THE_TURNS_END } from './alignment-abilities/a-sworn-heros-vow-tends-his-province-at-the-turns-end.ts';
+import {
+  A_REALMS_ALIGNMENT_KEEPS_ITS_UNPAID_HEROES_FROM_DESERTING,
+  A_REALMS_ALIGNMENT_SHIELDS_ITS_HEROES_FROM_CHARM,
+} from './alignment-abilities/loyal-hearts-a-good-realms-heroes-cant-be-charmed-and-never-desert-unpaid.ts';
 import type {
   ABeatenHostsCompanies,
   AHeroAsTheChecksOfAnAlignmentOrderReadHim,
@@ -338,6 +342,16 @@ export const THE_REGISTRY_OF_ALIGNMENT_ABILITIES = {
         A_REALMS_ALIGNMENT_RAISES_THE_LEVEL_A_HEROS_SKILL_COUNTS_AT['the-vow-of-the-lore'],
     },
   },
+  'loyal-hearts': {
+    aHerosStanding: {
+      "a realm's alignment shields its heroes from Charm":
+        A_REALMS_ALIGNMENT_SHIELDS_ITS_HEROES_FROM_CHARM['loyal-hearts'],
+    },
+    turnEnd: {
+      "a realm's alignment keeps its unpaid heroes from deserting":
+        A_REALMS_ALIGNMENT_KEEPS_ITS_UNPAID_HEROES_FROM_DESERTING['loyal-hearts'],
+    },
+  },
 } satisfies Record<AlignmentAbilitySlug, AlignmentAbilityEntry>;
 
 /** Each stage's order: the entries with an effect at the stage, each once; the runner asks them in this order. */
@@ -390,6 +404,7 @@ export const THE_ORDER_OF_EACH_STAGE_OF_THE_ALIGNMENT_ABILITIES = {
     "a realm's alignment keeps the graves on its land": ['graves-keep-on-undead-land'],
     "a realm's alignment cuts the wage of a company on its own ground": ['shield-of-the-realm'],
     "a sworn hero's vow tends his province at the turn's end": ['the-vow-of-mercy'],
+    "a realm's alignment keeps its unpaid heroes from deserting": ['loyal-hearts'],
   },
   aHerosStanding: {
     "a hero's own alignment makes him undead": ['an-undead-hero-is-undead-in-personal-combat'],
@@ -400,6 +415,7 @@ export const THE_ORDER_OF_EACH_STAGE_OF_THE_ALIGNMENT_ABILITIES = {
       'the-vow-of-the-lore',
     ],
     "a sworn hero's bond forbids him spells in a fight": ['the-vow-of-the-champion'],
+    "a realm's alignment shields its heroes from Charm": ['loyal-hearts'],
   },
 } as const satisfies {
   readonly [H in HookPointName]?: {
@@ -767,6 +783,27 @@ export function theRateARealmsAlignmentLetsTheGravesOnItsLandRotAt(
   const theStage = "a realm's alignment keeps the graves on its land";
   const [slug] = theAbilitiesOfTheStageAnAlignmentHolds(theAlignment, TURN_END[theStage]);
   return (slug === undefined ? undefined : ENTRIES[slug].turnEnd?.[theStage]?.()) ?? null;
+}
+
+/** The runner of "aHerosStanding: a realm's alignment shields its heroes from Charm" (workCharm, and the bots' choice of
+ *  a Charm's mark): whether an ability of the alignment of the realm the hero serves (R-260) shields him (B-09b: loyal
+ *  hearts). A realm of none reads as its constant. */
+export function doesARealmsAlignmentShieldItsHeroesFromCharm(theAlignment: string | null | undefined): boolean {
+  const theStage = "a realm's alignment shields its heroes from Charm";
+  return theAbilitiesOfTheStageAnAlignmentHolds(
+    theAlignmentARealmReadsAs(theAlignment),
+    A_HEROS_STANDING[theStage],
+  ).some((slug) => ENTRIES[slug].aHerosStanding?.[theStage]?.() ?? false);
+}
+
+/** The runner of "turnEnd: a realm's alignment keeps its unpaid heroes from deserting" (Early Winter, before an unpaid
+ *  hero's die): whether an ability of the alignment of the realm he serves (R-260) keeps him (B-09b: loyal hearts). A
+ *  realm of none reads as its constant. */
+export function doesARealmsAlignmentKeepItsUnpaidHeroesFromDeserting(theAlignment: string | null | undefined): boolean {
+  const theStage = "a realm's alignment keeps its unpaid heroes from deserting";
+  return theAbilitiesOfTheStageAnAlignmentHolds(theAlignmentARealmReadsAs(theAlignment), TURN_END[theStage]).some(
+    (slug) => ENTRIES[slug].turnEnd?.[theStage]?.() ?? false,
+  );
 }
 
 /** The runner of "aHerosStanding: a hero's own alignment makes him undead" (personal combat's combatant of a hero):

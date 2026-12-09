@@ -35,10 +35,11 @@
 // join form; a force's row's kind and its colour of six hex digits: the Chronicle draws a force's rows by them; the price
 // of a company of a type, since B-06b: the treasury ledger prices a company the report's table prices at nothing;
 // whether a race is the wild's and the wild's sub-race of a beast, and whether a hero is a quick learner, since B-06ak:
-// Call to Arms' field, the beasts' classes and the Practice Skill note ask them; the alignment a realm reads as, its own or
+// the beasts' classes and the Practice Skill note ask them; the alignment a realm reads as, its own or
 // a realm of none's, since B-06br: the order form's fields, the pre-order cards, the ledger and the report ask it;
 // the wage a company pays on its realm's own ground under the Shield of the Realm, since B-09b: the treasury ledger
-// and the army card count it).
+// and the army card count it; whether a sworn hero's vow forbids him to lead companies, since B-09b: the order list
+// and the recruit's Muster to; whether it forbids a skill of his to rise, since B-09b: the Practice Skill field).
 // tests/static/the-player-portal-reaches-the-engine-only-through-src-shared.test.ts checks this file and the portal's
 // own files.
 export { gameMetaOf } from '../engine/rules-on-plain-values/a-games-settings-read-from-its-row.ts';

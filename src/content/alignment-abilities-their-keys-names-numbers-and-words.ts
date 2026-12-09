@@ -874,6 +874,9 @@ export const ALIGNMENT_ABILITIES = {
       },
     },
   },
+  // B-09b item 12: loyal hearts. Every hero serving a Good realm (R-260) can't be Charmed and stays in its
+  // service when it can't pay him.
+  'loyal-hearts': { howItIsUsed: 'always on', alignment: 'Good', theNumbers: {} },
 } as const satisfies Readonly<Record<string, AnAlignmentAbility>>;
 
 /** An ability's slug: a key of the rows. */

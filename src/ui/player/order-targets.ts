@@ -26,6 +26,8 @@ import {
   theAlignmentARealmReadsAs,
   theCompaniesTheNamesOfAHandOverOrADisbandTake,
   theVowsStillFreeAmong,
+  theVowWhoseBondForbidsAHeroToLeadCompanies,
+  theVowWhoseBondForbidsASkillToRise,
 } from '../../shared/the-engines-rules-the-player-portal-shares.ts';
 import { KC_HEX_DIRS } from '../../content/kingdoms-call-data.ts';
 import {

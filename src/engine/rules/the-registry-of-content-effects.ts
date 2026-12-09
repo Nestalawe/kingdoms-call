@@ -2642,6 +2642,10 @@ export interface TheStagesOfEachHookPoint {
      *  runner gives the first's, or nothing (7e of the new turn, before the discoveries keep them: the alignment
      *  abilities' registry, P1-19ax2). */
     readonly "a realm's alignment keeps the graves on its land": () => number;
+    /** Whether an ability of the alignment of the realm an unpaid hero serves (R-260) keeps him from deserting when his
+     *  wage goes unpaid; the runner asks whether any does (Early Winter, before his die: the alignment abilities'
+     *  registry, B-09b item 12). */
+    readonly "a realm's alignment keeps its unpaid heroes from deserting": () => boolean;
     /** The chance a discovery a realm holds gives each company at its capital to train up a grade at the new turn; the
      *  runner gives the first effect's, or nothing if the realm holds none (the new turn's War Academy, which rolls). */
     readonly "a realm's discoveries promote the capital's armies": (theEffect: TheEffectOfADiscovery) => number;
@@ -2838,6 +2842,10 @@ export interface TheStagesOfEachHookPoint {
     /** Whether an ability of a hero's own alignment makes him one of the undead in personal combat (his combatant, as
      *  personal combat builds it: the alignment abilities' registry, P1-19ax2). */
     readonly "a hero's own alignment makes him undead": () => boolean;
+    /** Whether an ability of the alignment of the realm a hero serves (R-260) shields him from Charm; the runner asks
+     *  whether any does (workCharm, and the bots' choice of a Charm's mark: the alignment abilities' registry, B-09b
+     *  item 12). */
+    readonly "a realm's alignment shields its heroes from Charm": () => boolean;
     /** The levels an ability of the alignment of the realm a hero serves (R-260) adds to the level his skill counts
      *  at, as an item's bonus adds, within the skill's ceiling (R-261); the runner adds them (skillBonusBreakdown:
      *  the alignment abilities' registry, B-09b). */
