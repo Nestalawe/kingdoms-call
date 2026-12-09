@@ -66,6 +66,11 @@ function theSavageFurysStrengthMoreAsAPercentage(): string {
   return String(Math.round((ALIGNMENT_ABILITIES['savage-fury'].theNumbers.theStrengthOfTheHost.value - 1) * 100));
 }
 
+/** Shield of the Realm's strength defending (B-09b): its row's factor, as the lines write it after "×". */
+function theShieldOfTheRealmsStrengthDefending(): string {
+  return String(ALIGNMENT_ABILITIES['shield-of-the-realm'].theNumbers.theStrengthDefending.value);
+}
+
 /** A unit ability's name, as its content row holds it (Decision 5: a line names an ability from the content). */
 function theNameOfTheAbility(slug: UnitAbilitySlug): string {
   return UNIT_ABILITIES_THE_REGISTRY_HOLDS[slug].name;
@@ -1029,7 +1034,7 @@ export function theWordsOfABattlesLine(fact: TheFactOfABattlesLine): string {
     case "the attacker's siegecraft wears down the defenders' fortifications":
       return `  🏰 ${theLabelOfASide(fact.atkName)}'s siegecraft wears down the defenders' fortifications (province bonus −${fact.siegecraft.toFixed(2)}).`;
     case "the defender's host defends ground held justly":
-      return `✝ Righteous Defence — ${theLabelOfASide(fact.defName)}'s host defends ground held justly (+10% defence).`;
+      return `🛡 Shield of the Realm — ${theLabelOfASide(fact.defName)}'s host defends its realm's own ground (×${theShieldOfTheRealmsStrengthDefending()} defence).`;
     case "the defender's realm holds its own ground the harder":
       return `  🛡 ${theLabelOfASideOrTheDefenders(fact.defName)}'s realm holds its own ground the harder (+${String(fact.ownGroundDefencePct)}% defence).`;
     case "the defender's banner of the realm rallies the home defence":
@@ -1216,7 +1221,7 @@ export function theWordsOfABattlesLine(fact: TheFactOfABattlesLine): string {
     case "the attacker's Tactical command does not apply at sea":
       return `📊 ${theLabelOfASide(fact.cName)}'s Tactical command does not apply in sea terrain.`;
     case 'the defenders of a province defend ground held justly':
-      return `✝ Righteous Defence — the defenders of ${fact.provName} stand on ground they hold justly (+10% defence).`;
+      return `🛡 Shield of the Realm — the defenders of ${fact.provName} hold their realm's own ground (×${theShieldOfTheRealmsStrengthDefending()} defence).`;
     case 'the defenders fight on home soil':
       return `The defenders fight on home soil, gaining an additional ×1.2 bonus.`;
     case 'the attacker casts a spell before the battle against the defenders':

@@ -1,6 +1,6 @@
 // The other battle factors of a realm's alignment (plan P1-19's alignment abilities family, row P1-19au2): consecrated
-// ground weakening an Undead or Evil attacker ("strength: consecrated ground weakens an attacker's host"), Righteous
-// Defence ("strength: a realm's alignment strengthens its defence of its own ground"), Home of the Wild and the Reign of
+// ground weakening an Undead or Evil attacker ("strength: consecrated ground weakens an attacker's host"), Shield of the
+// Realm's ×1.5 ("strength: a realm's alignment strengthens its defence of its own ground"), Home of the Wild and the Reign of
 // Fear (two stages, each one rounded step of a unit's strength at its own point of armStr) and the Deathless March
 // ("fate: a realm's alignment holds a beaten host on the field"). Each reads its numbers from its row
 // (src/content/alignment-abilities-their-keys-names-numbers-and-words.ts); the runners
@@ -28,10 +28,10 @@ export const CONSECRATED_GROUND_WEAKENS_AN_ATTACKERS_HOST = {
   },
 } satisfies Partial<Record<AlignmentAbilitySlug, TheStrengthsStages["consecrated ground weakens an attacker's host"]>>;
 
-/** "strength: a realm's alignment strengthens its defence of its own ground": 1 and its share, as 1 + 10 / 100,
- *  exactly the 1.1 it was. */
+/** "strength: a realm's alignment strengthens its defence of its own ground": Shield of the Realm's factor (B-09b; ×1.5,
+ *  Righteous Defence's ×1.1 before it). */
 export const A_REALMS_ALIGNMENT_STRENGTHENS_ITS_DEFENCE_OF_ITS_OWN_GROUND = {
-  'righteous-defence': () => 1 + ALIGNMENT_ABILITIES['righteous-defence'].theNumbers.theShareStronger.value / 100,
+  'shield-of-the-realm': () => ALIGNMENT_ABILITIES['shield-of-the-realm'].theNumbers.theStrengthDefending.value,
 } satisfies Partial<
   Record<AlignmentAbilitySlug, TheStrengthsStages["a realm's alignment strengthens its defence of its own ground"]>
 >;

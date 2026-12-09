@@ -39,7 +39,7 @@
 // defender's chance on consecrated ground doubled after the discoveries' share, at most 1, and the strongest of zeal's
 // ×1.3, the skeletal legions' ×1.5 under the king or ×1.3 under another, and savage fury's ×1.25 (old Math.max).
 // Since P1-19au2 its runners of the other battle factors give what the engine wrote before: 0.85 to an
-// Undead or Evil attacker on consecrated ground (1 to any other), Righteous Defence's 1.1, Home of the Wild's 1.5 to a
+// Undead or Evil attacker on consecrated ground (1 to any other), Shield of the Realm's 1.5 (Righteous Defence's 1.1 before B-09b), Home of the Wild's 1.5 to a
 // Creature in forest or jungle (the realm's or the commander's creed), the Reign of Fear's 1.5 to a Monster, the
 // Deathless March to a host of skeletons alone, each to its creed alone (the Banner's 15 points went in B-09b). Since P1-19av1
 // its runners of the prices and the scholars, and the Druid waiver (read in rules-on-plain-values), give what the
@@ -165,6 +165,7 @@ import {
   theRateARealmsAlignmentLetsTheGravesOnItsLandRotAt,
   isAHeroOfTheAlignmentUndeadInPersonalCombat,
   theLevelsARealmsAlignmentRaisesAHerosSkillBy,
+  theWageOfACompanyOnItsRealmsOwnGround,
 } from '../../src/engine/rules/the-registry-of-alignment-abilities.ts';
 import {
   doesAnAlignmentBreakAnAllianceIntoWar,
@@ -929,6 +930,29 @@ test('the runner of "a realm\'s alignment stirs a side\'s fervour" gives the str
         }
 });
 
+test("Shield of the Realm (B-09b): a Good realm's company on its own ground pays half its wage, its half golds carried to the next as the war-spoils' are, never below 1g; no other creed cuts it", () => {
+  for (const a of [...KC_ALIGNMENTS, null, undefined] as const) {
+    const said = String(a);
+    // a host of four 3g companies, then a 1g company, the carry handed on: 1, 2, 1, 2 and 1 (7 of 13) for Good
+    let theHalfGoldsCarried = 0;
+    const paid: number[] = [];
+    for (const theWage of [3, 3, 3, 3, 1]) {
+      const theCut = theWageOfACompanyOnItsRealmsOwnGround(a, { theWage, theHalfGoldsCarried });
+      paid.push(theCut.theWage);
+      theHalfGoldsCarried = theCut.theHalfGoldsCarried;
+    }
+    expect(paid, said).toEqual(a === 'Good' ? [1, 2, 1, 2, 1] : [3, 3, 3, 3, 1]);
+    expect(theHalfGoldsCarried, said).toBe(0);
+    // an odd wage leaves half a gold carried; a 4g company pays 2 and leaves the carry as it was
+    expect(theWageOfACompanyOnItsRealmsOwnGround(a, { theWage: 3, theHalfGoldsCarried: 0 }), said).toEqual(
+      a === 'Good' ? { theWage: 1, theHalfGoldsCarried: 0.5 } : { theWage: 3, theHalfGoldsCarried: 0 },
+    );
+    expect(theWageOfACompanyOnItsRealmsOwnGround(a, { theWage: 4, theHalfGoldsCarried: 0.5 }), said).toEqual(
+      a === 'Good' ? { theWage: 2, theHalfGoldsCarried: 0.5 } : { theWage: 4, theHalfGoldsCarried: 0.5 },
+    );
+  }
+});
+
 test("the runners of the other battle factors give each creed what the engine's checks gave before", () => {
   const creeds = [...KC_ALIGNMENTS, 'Neutral', null, undefined] as const;
   for (const a of creeds) {
@@ -938,8 +962,9 @@ test("the runners of the other battle factors give each creed what the engine's 
     expect(theFactorConsecratedGroundWeakensAnAttackersHostBy({ theAttackersAlignment: a ?? 'Neutral' }), said).toBe(
       a === 'Undead' || a === 'Evil' ? 0.85 : 1,
     );
-    // Righteous Defence: `alignment === 'Good'`, then `defBonus *= 1.1`
-    expect(theFactorARealmsAlignmentStrengthensItsDefenceOfItsOwnGroundBy(a), said).toBe(a === 'Good' ? 1.1 : null);
+    // Shield of the Realm (B-09b; Righteous Defence's ×1.1 before it): a Good realm's defenders of its own province
+    // fight at ×1.5
+    expect(theFactorARealmsAlignmentStrengthensItsDefenceOfItsOwnGroundBy(a), said).toBe(a === 'Good' ? 1.5 : null);
     // the Reign of Fear: `playerAlignment === 'Evil' && MONSTER_ARMIES.has(army.type)`, then ×1.5
     for (const theUnitType of ['Cave Trolls', 'Forest Ents', 'Men-at-Arms'])
       expect(theFactorARealmsAlignmentStrengthensAUnitByItsReignOfFear(a, { theUnitType }), said).toBe(

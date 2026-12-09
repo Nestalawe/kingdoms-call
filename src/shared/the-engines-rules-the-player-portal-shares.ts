@@ -36,7 +36,9 @@
 // of a company of a type, since B-06b: the treasury ledger prices a company the report's table prices at nothing;
 // whether a race is the wild's and the wild's sub-race of a beast, and whether a hero is a quick learner, since B-06ak:
 // Call to Arms' field, the beasts' classes and the Practice Skill note ask them; the alignment a realm reads as, its own or
-// a realm of none's, since B-06br: the order form's fields, the pre-order cards, the ledger and the report ask it).
+// a realm of none's, since B-06br: the order form's fields, the pre-order cards, the ledger and the report ask it;
+// the wage a company pays on its realm's own ground under the Shield of the Realm, since B-09b: the treasury ledger
+// and the army card count it).
 // tests/static/the-player-portal-reaches-the-engine-only-through-src-shared.test.ts checks this file and the portal's
 // own files.
 export { gameMetaOf } from '../engine/rules-on-plain-values/a-games-settings-read-from-its-row.ts';
@@ -143,6 +145,7 @@ export {
   aWageUnderEachCeiling,
 } from '../engine/rules-on-plain-values/a-wage-after-each-cut-and-ceiling-a-realms-discoveries-make.ts';
 export { thePriceOfACompanyOfAType } from '../engine/rules-on-plain-values/the-price-of-a-company-of-a-type-and-the-wage-a-company-draws-before-its-cuts.ts';
+export { theWageACompanyPaysUnderTheShieldOfTheRealm } from '../engine/rules-on-plain-values/the-wage-a-company-pays-on-its-realms-own-ground-under-the-shield-of-the-realm.ts';
 export {
   doesAnAlignmentBreakAnAllianceIntoWar,
   doesAnAlignmentConquerByADoctrine,

@@ -13677,7 +13677,7 @@ export const SAGE_DISCOVERIES_P = [
     name: 'Bulwark of the Realm',
     category: 'Good Creed',
     alignment: 'Good',
-    desc: 'Your forces defending your capital fight at +30% strength. Also: A rival spying on one of your characters in your capital is 50% more likely to be caught. (On top of Righteous Defence.)',
+    desc: 'Your forces defending your capital fight at +30% strength. Also: A rival spying on one of your characters in your capital is 50% more likely to be caught. (On top of Shield of the Realm.)',
     effect: { kind: 'defOwn', pct: 0.3, home: true },
     effect2: { kind: 'catchSpy', pct: 50, home: true },
   },

@@ -53,6 +53,10 @@ in `src/engine/rules/alignment-abilities/`, a file per group of stages.
   report's forecast ask it for a province the realm's consecration list holds (`isConsecrated`, as before), after Bless,
   an earthquake and Sabotage, and before Enslave and the discoveries. It is handed the tax so far and returns the new
   tax, `Math.round(t * (1 + 50 / 100))`, exactly today's `Math.round(t * 1.5)`; the caller notes the uplift.
+- `turnEnd`'s **a realm's alignment cuts the wage of a company on its own ground** (Good's Shield of the Realm):
+  Early Winter's wages ask it for each company in a province the realm owns, after the Druid's half; it returns the
+  wage and the half golds carried, as the orc war-spoils carry theirs. The report's forecast, `botUpkeep` and the
+  portal ask the same (`theWageACompanyPaysUnderTheShieldOfTheRealm`, in `rules-on-plain-values/`).
 
 **A side's zeal and fervour in a battle** (P1-19au1, `alignment-abilities/a-sides-zeal-and-fervour-in-a-battle.ts`),
 asked by both battles (`combatVsChar`, `combatVsNPC`) where they read the old table and constants:
@@ -71,7 +75,7 @@ always (even at 0, and when a fervour wins); against a province's defenders the 
 | Stage | Its ability | Where it is asked, and what it gives |
 |---|---|---|
 | `strength`: **consecrated ground weakens an attacker's host** | Divine's −15% (no name in the books; the creeds it strikes are its row's list) | both battles, for a province its owner consecrated, handed the attacker's alignment as a fact; the factor in its place among the whole force's factors, `(100 − 15) / 100`, exactly 0.85 |
-| `strength`: **a realm's alignment strengthens its defence of its own ground** | Good's Righteous Defence | both battles, after the siegecraft and before the own-ground discoveries; `defBonus *=` its `1 + 10 / 100`, exactly 1.1 |
+| `strength`: **a realm's alignment strengthens its defence of its own ground** | Good's Shield of the Realm | both battles, after the siegecraft and before the own-ground discoveries; `defBonus *=` the row's ×1.5 (R-258: they multiply) |
 | `strength`: **a realm's alignment strengthens a unit in the wild** | Druidic's Home of the Wild | `armStr`, after the unit's abilities, the realm's or the commander's creed; one rounded step (×1.5) |
 | `strength`: **a realm's alignment strengthens a unit by its reign of fear** | Evil's Reign of Fear | `armStr`, after Terror, for an attacker on ground its Terror grips: its own rounded step; both battles' lines ask it of each unit |
 | `fate`: **a realm's alignment holds a beaten host on the field** | Undead's Deathless March | the three routs (each its own companies), first in each chain |
@@ -249,7 +253,7 @@ and [of a title](the-minor-titles-registry-its-hook-points-and-how-to-add-a-perk
   gaps). It ends `satisfies Record<AlignmentAbilitySlug, …>`, so a new ability with no entry doesn't compile.
 - **What the rules say:** a host's fervour in the bots' estimates (`botFervourMult`) is `theFervourOfASide` (savage
   fury's and skeletal fervour's rows, the strongest counting) and, where both battles give it (a realm defending a
-  province it owns, a garrison too), Righteous Defence's factor
+  province it owns, a garrison too), Shield of the Realm's factor
   (`theFactorARealmsAlignmentStrengthensItsDefenceOfItsOwnGroundBy`); a recruit's worth (`effOf`, in
   `botRecruitableTypes`) takes the fervour the unit adds to its commander's host (`theFervourOfASide` with the unit
   over without): savage fury once a host. The generalship score (`botGeneralship`) gives a king the worth when his

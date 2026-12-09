@@ -16,6 +16,7 @@ import {
 import { theAlignmentARealmReadsAs } from '../rules-on-plain-values/the-alignment-a-realm-reads-as-its-own-or-the-one-a-realm-of-none-reads-as.ts';
 import {
   A_REALMS_ALIGNMENT_ADDS_TO_ITS_TAX,
+  A_REALMS_ALIGNMENT_CUTS_THE_WAGE_OF_A_COMPANY_ON_ITS_OWN_GROUND,
   A_REALMS_CONSECRATED_GROUND_RAISES_A_PROVINCES_TAX,
 } from './alignment-abilities/a-realms-alignment-at-the-turns-end.ts';
 import {
@@ -55,6 +56,8 @@ import type {
   AResearchARealmsAlignmentMayHelp,
   AHerosSkillAsARealmsAlignmentWeighsIt,
   AChanceOfZealOnConsecratedGround,
+  ACompanysWageOnItsRealmsOwnGround,
+  ACompanysWageThisTurnAndTheHalfGoldsCarried,
   AnAttackerOnConsecratedGround,
   ASideAsItsFervourIsWeighed,
   HookPointName,
@@ -144,10 +147,14 @@ export const THE_REGISTRY_OF_ALIGNMENT_ABILITIES = {
         CONSECRATED_GROUND_WEAKENS_AN_ATTACKERS_HOST['consecrated-ground-weakens-an-unholy-attacker'],
     },
   },
-  'righteous-defence': {
+  'shield-of-the-realm': {
     strength: {
       "a realm's alignment strengthens its defence of its own ground":
-        A_REALMS_ALIGNMENT_STRENGTHENS_ITS_DEFENCE_OF_ITS_OWN_GROUND['righteous-defence'],
+        A_REALMS_ALIGNMENT_STRENGTHENS_ITS_DEFENCE_OF_ITS_OWN_GROUND['shield-of-the-realm'],
+    },
+    turnEnd: {
+      "a realm's alignment cuts the wage of a company on its own ground":
+        A_REALMS_ALIGNMENT_CUTS_THE_WAGE_OF_A_COMPANY_ON_ITS_OWN_GROUND['shield-of-the-realm'],
     },
   },
   'good-alignment-skill': {
@@ -280,7 +287,7 @@ export const THE_ORDER_OF_EACH_STAGE_OF_THE_ALIGNMENT_ABILITIES = {
     // as the old Math.max named them: the skeletal legions' (under the king, under a hero), then the Monsters'
     "a realm's alignment stirs a side's fervour": ['skeletal-fervour', 'savage-fury'],
     "consecrated ground weakens an attacker's host": ['consecrated-ground-weakens-an-unholy-attacker'],
-    "a realm's alignment strengthens its defence of its own ground": ['righteous-defence'],
+    "a realm's alignment strengthens its defence of its own ground": ['shield-of-the-realm'],
     "a realm's alignment strengthens a unit in the wild": ['home-of-the-wild'],
     "a realm's alignment strengthens a unit by its reign of fear": ['reign-of-fear'],
   },
@@ -305,6 +312,7 @@ export const THE_ORDER_OF_EACH_STAGE_OF_THE_ALIGNMENT_ABILITIES = {
     "a realm's alignment adds to its tax": ['neutral-trade'],
     "a realm's consecrated ground raises a province's tax": ['consecrated-ground-tax'],
     "a realm's alignment keeps the graves on its land": ['graves-keep-on-undead-land'],
+    "a realm's alignment cuts the wage of a company on its own ground": ['shield-of-the-realm'],
   },
   aHerosStanding: {
     "a hero's own alignment makes him undead": ['an-undead-hero-is-undead-in-personal-combat'],
@@ -447,6 +455,38 @@ export function theFactorARealmsAlignmentStrengthensItsDefenceOfItsOwnGroundBy(
     ENTRIES[slug].strength?.[theStage]?.(),
   );
   return fs.length === 0 ? null : fs.reduce((theFactor, f) => theFactor * f, 1);
+}
+
+/** The runner of "turnEnd: a realm's alignment cuts the wage of a company on its own ground" (Early Winter's wages, the
+ *  report's forecast, the order form's ledger and army card, and the bots' upkeep, for a company standing in a province
+ *  its realm owns, led or not, after the Druid's half): the wage and the half golds carried after each effect of the
+ *  abilities the realm's alignment holds, in the stage's order, each handed the wage and the carry the one before
+ *  gave; as handed where it holds none. The caller hands the carry on to the realm's next company there. */
+export function theWageOfACompanyOnItsRealmsOwnGround(
+  theAlignment: string | null | undefined,
+  facts: ACompanysWageOnItsRealmsOwnGround,
+): ACompanysWageThisTurnAndTheHalfGoldsCarried {
+  const theStage = "a realm's alignment cuts the wage of a company on its own ground";
+  return theAbilitiesOfTheStageAnAlignmentHolds(
+    theAlignment,
+    TURN_END[theStage],
+  ).reduce<ACompanysWageThisTurnAndTheHalfGoldsCarried>(
+    (soFar, slug) => ENTRIES[slug].turnEnd?.[theStage]?.(soFar) ?? soFar,
+    {
+      theWage: facts.theWage,
+      theHalfGoldsCarried: facts.theHalfGoldsCarried,
+    },
+  );
+}
+
+/** Whether the realm's alignment holds an ability at "turnEnd: a realm's alignment cuts the wage of a company on its
+ *  own ground" (the report tells the order form so, which then reads Shield of the Realm's wage through src/shared:
+ *  B-09b). */
+export function doesARealmsAlignmentCutTheWageOfACompanyOnItsOwnGround(
+  theAlignment: string | null | undefined,
+): boolean {
+  const theStage = "a realm's alignment cuts the wage of a company on its own ground";
+  return theAbilitiesOfTheStageAnAlignmentHolds(theAlignment, TURN_END[theStage]).length > 0;
 }
 
 /** The runner of "strength: a realm's alignment strengthens a unit in the wild" (armStr, after the unit's abilities):

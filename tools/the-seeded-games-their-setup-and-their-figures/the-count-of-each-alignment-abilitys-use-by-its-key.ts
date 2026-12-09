@@ -292,8 +292,10 @@ export const HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED = {
     by: "a line's kind",
     lines: [{ kind: "the consecrated ground of the province weakens the attacker's host", realm: 'its second target' }],
   },
-  // the realm defending its own province: a hero's host, or the province's own defenders
-  'righteous-defence': {
+  // Shield of the Realm's ×1.5 (B-09b): the realm defending its own province, a hero's host or the province's own
+  // defenders (counted by its battle lines alone: its half wages are only a note on the wages line, which a line's kind
+  // can't tell apart)
+  'shield-of-the-realm': {
     by: "a line's kind",
     lines: [
       { kind: "the defender's host defends ground held justly", realm: 'each realm it names but its actor' },

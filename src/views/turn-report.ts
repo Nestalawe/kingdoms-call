@@ -88,8 +88,10 @@ import {
   theEffectsARealmsDiscoveriesStrengthenAUnitWith,
 } from '../engine/rules/the-registry-of-discovery-effects.ts';
 import {
+  doesARealmsAlignmentCutTheWageOfACompanyOnItsOwnGround,
   theGoldARealmsAlignmentCutsFromAMercenaryBandsPrice,
   theTaxOfAProvinceOnConsecratedGround,
+  theWageOfACompanyOnItsRealmsOwnGround,
   whatARealmsAlignmentAddsToResearch,
 } from '../engine/rules/the-registry-of-alignment-abilities.ts';
 import {
@@ -1191,6 +1193,17 @@ export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheR
         if (aCompanyIsABeastADruidHalves(a.type)) _druidHalfWageR.add(a);
       });
   }); // DRUID L6 + GRAND DESIGN Druidic (report mirror)
+  // SHIELD OF THE REALM (B-09b, report mirror): the companies standing in a province the realm owns, led or not (its
+  // garrisons, and each hero's companies where he stands on its land), pay the cut its alignment gives, the half golds
+  // carried from company to company in the collector's order; the carry left is handed to the order form's ledger
+  const _onItsOwnGroundR = new Set<unknown>(garrisonArmiesForWages);
+  playerCharsForWages.forEach((ch) => {
+    if (view.provinces[ch.location]?.seen.owned)
+      (asItsGuardReadsIt(ch.armies) ?? []).forEach((a) => {
+        _onItsOwnGroundR.add(a);
+      });
+  });
+  let _shieldFracR = 0;
   const _upkAccR = new Map();
   let _discUpkeepR = 0; // `upkeep` discoveries (mirrors the collector)
   let armyWages = [...allArmiesForWages, ...garrisonArmiesForWages].reduce((s: number, a: AUnitAsTheReportReadsIt) => {
@@ -1198,6 +1211,14 @@ export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheR
     /* Wild Hunt beasts serve the old gods, not a paymaster */ if (a._isSkeletal) return s + theWageOfACompany(a);
     /* skeletons are a flat 1g everywhere */ let w = thePriceOfACompanyOfAType(a.type);
     w = theWageOfACompanyUnderItsLeader({ theWage: w, itIsABeastADruidHalves: _druidHalfWageR.has(a) }); // the collector's runner since B-06d
+    if (_onItsOwnGroundR.has(a)) {
+      const theCut = theWageOfACompanyOnItsRealmsOwnGround(player.alignment, {
+        theWage: w,
+        theHalfGoldsCarried: _shieldFracR,
+      });
+      w = theCut.theWage;
+      _shieldFracR = theCut.theHalfGoldsCarried;
+    } // the collector's runner since B-09b
     {
       const _w0 = w;
       w = discUpkeepWage(player, a, w, _upkAccR, _taxCapR);
@@ -1318,6 +1339,11 @@ export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheR
       ),
       theTurnsAWildHuntServesBeyondThisOne: theTurnsAWildHuntServesBeyondThisOne(player),
       itsDruidicWonderHalvesItsBeastsWages: view.books.wonderBlesses.Druidic,
+      // the half golds Shield of the Realm carries past its companies on its own ground (B-09b), for the ledger's new
+      // companies there; none where its alignment cuts no such wage
+      theHalfGoldsCarriedOnItsOwnGround: doesARealmsAlignmentCutTheWageOfACompanyOnItsOwnGround(player.alignment)
+        ? _shieldFracR
+        : null,
       theUpkeepDiscoveriesCutsAndTheirRoom,
       // and each hero-wage discovery's cut or ceiling and room (plan P1-11e30)
       theHeroWageDiscoveriesCutsAndTheirRoom: theHeroWageDiscoveriesCutsCeilingsAndRoom.theCuts,

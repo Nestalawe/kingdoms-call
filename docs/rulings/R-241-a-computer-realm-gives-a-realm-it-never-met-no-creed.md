@@ -7,7 +7,7 @@
 
 A computer realm knows another realm's creed only from that realm's Diplomacy card, which its report shows once the
 two have met. So when it weighs a host or a garrison of a realm it has never met, it gives that realm no creed: no
-Savage Fury, no Righteous Defence and no Druidic leading of beasts count for it, exactly as for a realm of none, and
+Savage Fury, no Shield of the Realm and no Druidic leading of beasts count for it, exactly as for a realm of none, and
 it never counts that realm as kin of its own creed. A realm it has met reads as its card shows it, and its own realm
 as its own record. This keeps the bots within [R-043](R-043-bots-know-what-a-player-knows.md), as it already treats a
 realm's race that no report shows. Example: the made-up Halvard realm, run by the computer, sees companies of Morrowfen
@@ -17,4 +17,5 @@ Halvard counts the fury.
 
 **Note:** Built by #1042: the bots read a rival's creed through `theCreedOfARealmAsTheComputerRealmKnowsIt`
 (`bots/intel.ts`), in their battle reckoning and their kinship of creed, from the realm's view, which a test that
-stages a world also gets (the input makes it on the spot).
+stages a world also gets (the input makes it on the spot). Since B-09b, Good's defence bonus is Shield of the Realm's ×1.5 (Righteous
+Defence's +10% before it).

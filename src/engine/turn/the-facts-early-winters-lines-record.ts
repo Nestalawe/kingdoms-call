@@ -79,6 +79,8 @@ export type TheFactOfAnEarlyWintersLine =
       /** Each discount the line names (none: no note). */
       hostLeader: number;
       orcishWarSpoils: number;
+      /** What Shield of the Realm saved on the companies on the realm's own ground (B-09b). */
+      shieldOfTheRealm: number;
       heroWageDiscounts: number;
       armyUpkeepDiscoveries: number;
     }

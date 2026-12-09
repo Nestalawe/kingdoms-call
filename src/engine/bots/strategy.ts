@@ -118,6 +118,7 @@ import {
   whetherTheProvinceIsItsOwnAsItsViewShows,
 } from './intel.ts';
 import { theMapsColumnsAndRows } from './intel.ts';
+import { theWageOfACompanyOnItsRealmsOwnGround } from '../rules/the-registry-of-alignment-abilities.ts';
 
 // ══ BOT STRATEGY (Sept 2026 batch) — shared helpers ════
 // Design (BOT_PLAYERS_DESIGN §8, v2.4): ONE big field army under the bot's BEST GENERAL is both its
@@ -1403,27 +1404,40 @@ export function botRecruitableTypes(
 // The bots' upkeep asks the wage rules where they agree with it (B-06h): a company that draws no wage, and a company's
 // wage before its cuts (a skeletal company's flat 1g, else its type's price, or 2g for a type priced at nothing). It
 // leaves out what the turn's wages add (the Druid's half, the war spoils, the upkeep discoveries, the Host-Leader's
-// cut), as it did before T7 (KD-432); its heroes' wages are their pay as it stands.
+// cut), as it did before T7 (KD-432); its heroes' wages are their pay as it stands. Since B-09b it asks the cut its
+// realm's alignment gives the companies standing on its own land, led or not (Shield of the Realm's runner, the half
+// golds carried as the turn carries them), where it stands as its view shows (its own land: its view's sight).
 export function botUpkeep(input: TheInputAComputerRealmPlansFrom) {
   const pi = input.seat;
   let w = 0;
   // its own heroes, and the companies garrisoned in the provinces it holds, from its view where the turn kept the world
   // aside (B-17bl, B-17bn): its books hold those companies whole, as the wage rule reads them
   const view = input.view();
+  const itsAlignment = input.realm()?.alignment;
+  let theHalfGoldsCarried = 0;
+  const theWageOf = (a: AUnitAsTheWagesReadIt, onItsOwnGround: boolean) => {
+    const theWage = theWageOfACompany(a);
+    if (!onItsOwnGround || a._isSkeletal) return theWage;
+    const theCut = theWageOfACompanyOnItsRealmsOwnGround(itsAlignment, { theWage, theHalfGoldsCarried });
+    theHalfGoldsCarried = theCut.theHalfGoldsCarried;
+    return theCut.theWage;
+  };
   const itsHeroes = view.ownHeroes;
   itsHeroes.forEach((c) => {
-    if (asItsGuardReadsIt(c) && c.alive && c.player === pi)
+    if (asItsGuardReadsIt(c) && c.alive && c.player === pi) {
+      const onItsOwnGround = view.sight.owned.has(c.location);
       (asItsGuardReadsIt(c.armies) ?? []).forEach((a: AUnitAsTheWagesReadIt) => {
         if (aCompanyDrawsNoWage(a)) return;
-        w += theWageOfACompany(a);
+        w += theWageOf(a, onItsOwnGround);
       });
+    }
   });
   // Sept 2026: garrison units draw wages too (the engine bills them alongside field armies) — the
   // solvency guard must see them now that bots garrison every province.
   const itsGarrisons: readonly AUnitAsTheWagesReadIt[] = view.books.unitsGarrisonedInTheProvincesItHolds;
   itsGarrisons.forEach((a) => {
     if (aCompanyDrawsNoWage(a)) return;
-    w += theWageOfACompany(a);
+    w += theWageOf(a, true);
   });
   itsHeroes.forEach((c) => {
     if (asItsGuardReadsIt(c) && c.alive && c.player === pi && !c.isKing) w += c.pay || 0;

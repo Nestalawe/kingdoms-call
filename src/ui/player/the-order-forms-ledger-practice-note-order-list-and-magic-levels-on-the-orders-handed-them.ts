@@ -28,6 +28,7 @@ import {
   thePriceADruidPaysForABeast,
   thePriceOfACompanyOfAType,
   theWageABeastPaysUnderADruid,
+  theWageACompanyPaysUnderTheShieldOfTheRealm,
 } from '../../shared/the-engines-rules-the-player-portal-shares.ts';
 import { L79_ORDERS } from './l79-orders.ts';
 import {
@@ -137,6 +138,9 @@ export interface TheReportAsTheOrderFormReadsIt extends TheReportAsTheFormsForec
         readonly nextHeroWages?: number | null | undefined;
         readonly heroWages?: number | undefined;
         readonly itsDruidicWonderHalvesItsBeastsWages?: unknown;
+        /** The half golds Shield of the Realm carries past the realm's companies on its own ground; none where its
+         *  alignment cuts no such wage, or on a report from before it (B-09b). */
+        readonly theHalfGoldsCarriedOnItsOwnGround?: number | null | undefined;
         readonly theUpkeepDiscoveriesCutsAndTheirRoom?: ACutTheReportGives[] | null | undefined;
         readonly theHeroWageDiscoveriesCutsAndTheirRoom?: readonly ACutTheReportGives[] | null | undefined;
         readonly theHeroWageDiscoveriesCeilingsAndTheirRoom?:
@@ -486,6 +490,19 @@ export function theTreasuryLedgerOnTheseOrders(
       return [x, g == null ? null : { theGold: g, itsOwnCeiling: itsRoom(x) }];
     });
   };
+  // Shield of the Realm (B-09b): a new company standing in a province the realm holds pays the turn's half, the half
+  // golds carried on from those the report counted (none where the report gives no carry: its alignment cuts nothing)
+  const theOwnedProvinces = new Set<unknown>((rep.ownedProvinces ?? []).map((p) => p.id));
+  let theHalfGoldsCarriedOnItsOwnGround = k.theHalfGoldsCarriedOnItsOwnGround;
+  const theWageOnItsOwnGround = (theWage: number, standsOnItsOwnGround: boolean) => {
+    if (theHalfGoldsCarriedOnItsOwnGround == null || !standsOnItsOwnGround) return theWage;
+    const theCut = theWageACompanyPaysUnderTheShieldOfTheRealm({
+      theWage,
+      theHalfGoldsCarried: theHalfGoldsCarriedOnItsOwnGround,
+    });
+    theHalfGoldsCarriedOnItsOwnGround = theCut.theHalfGoldsCarried;
+    return theCut.theWage;
+  };
   const theHeroWageCutsOn = (alignment: string | null | undefined) => theHeroWageCutsTheReportGivesOn(k, alignment);
   const theHeroWageCeilings = theHeroWageCeilingsTheReportGives(k);
   const hireHero = (hidHanded: unknown) => {
@@ -528,16 +545,20 @@ export function theTreasuryLedgerOnTheseOrders(
             () => !!k.itsDruidicWonderHalvesItsBeastsWages,
           );
           const heIsTheHostLeader = (leader.minorHeld ?? []).some((t) => t?.key === 'hostleader');
+          // (where they muster: the province he stands in, its own if the realm holds it, B-09b)
+          const standsOnItsOwnGround = loc != null && theOwnedProvinces.has(loc.id);
           // (one company's: each draws on the upkeep discoveries' room in turn)
           const theWageOf = (type: string, joinsTheColumn: boolean) => {
             const halved = joinsTheColumn && hisBeastsPayHalfWages && aCompanyIsABeastADruidHalves(type);
             const raw = thePriceOfACompanyOfAType(type, P.unitCost ?? {});
             let w: number;
             if (upkeepCuts) {
-              // the turn halves the wage before the upkeep discoveries' cuts, each under its room (P1-11e30)
+              // the turn halves the wage (the Druid's, then Shield of the Realm's on its own ground) before the upkeep
+              // discoveries' cuts, each under its room (P1-11e30); a report older than the room is older than Shield of
+              // the Realm too (B-09b), so the branch below leaves it out
               w = aWageAfterEachCut(
                 theUpkeepCutsOn(type),
-                halved ? theWageABeastPaysUnderADruid(raw) : raw,
+                theWageOnItsOwnGround(halved ? theWageABeastPaysUnderADruid(raw) : raw, standsOnItsOwnGround),
                 theirSavings,
                 null,
               );

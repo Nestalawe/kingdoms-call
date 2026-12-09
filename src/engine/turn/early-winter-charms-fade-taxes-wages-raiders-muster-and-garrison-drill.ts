@@ -54,7 +54,10 @@ import {
   doARealmsDiscoveriesAddToTheRealmsTax,
   whatARealmsDiscoveriesEarnInInterest,
 } from '../rules/the-registry-of-discovery-effects.ts';
-import { theTaxOfAProvinceOnConsecratedGround } from '../rules/the-registry-of-alignment-abilities.ts';
+import {
+  theTaxOfAProvinceOnConsecratedGround,
+  theWageOfACompanyOnItsRealmsOwnGround,
+} from '../rules/the-registry-of-alignment-abilities.ts';
 import {
   aCompanyIsSparedDisbandingUnpaid,
   anUnpaidHeroDeserts,
@@ -351,6 +354,19 @@ export function earlyWinterCharmsFadeTaxesWagesRaidersMusterAndGarrisonDrill(tur
           if (aCompanyIsABeastADruidHalves(a.type)) _druidHalfWage.add(a);
         });
     }); // + GRAND DESIGN Druidic
+    // SHIELD OF THE REALM (B-09b) — every company standing in a province its realm owns, led by a hero there or not
+    // (the garrisons above, and each hero's companies where he stands on its land), draws the cut its realm's alignment
+    // gives (the alignment abilities' registry's runner: a Good realm's companies there pay half, the half golds
+    // carried from company to company as the war-spoils' are). Built as a Set of the army objects, as the Druid's is.
+    const _onItsOwnGround = new Set<ArmyInABattle>(garrisonArmies);
+    playerChars.forEach((ch: AHeroAsEarlyWinterReadsHisArmies) => {
+      if (provincesOrNone()[ch.location]?.owner === p.id)
+        (ch.armies ?? []).forEach((a) => {
+          _onItsOwnGround.add(a);
+        });
+    });
+    let _shieldFrac = 0;
+    let _shieldG = 0;
     const _upkAcc = new Map<unknown, number>();
     let _discUpkeepG = 0;
     let _orcSpoilsG = 0; // 2026-09-10 item 3: itemised so the report can explain the one-off discount
@@ -389,6 +405,16 @@ export function earlyWinterCharmsFadeTaxesWagesRaidersMusterAndGarrisonDrill(tur
         _orcSpoilsG += _w0 - w;
       } // ORC WAR-SPOILS
       w = theWageOfACompanyUnderItsLeader({ theWage: w, itIsABeastADruidHalves: _druidHalfWage.has(a) }); // DRUID L6
+      if (_onItsOwnGround.has(a)) {
+        const _w0 = w;
+        const theCut = theWageOfACompanyOnItsRealmsOwnGround(p.alignment, {
+          theWage: w,
+          theHalfGoldsCarried: _shieldFrac,
+        });
+        w = theCut.theWage;
+        _shieldFrac = theCut.theHalfGoldsCarried;
+        _shieldG += _w0 - w;
+      } // SHIELD OF THE REALM
       {
         const _w0 = w;
         w = discUpkeepWage(p, a, w, _upkAcc, _taxCap);
@@ -463,6 +489,7 @@ export function earlyWinterCharmsFadeTaxesWagesRaidersMusterAndGarrisonDrill(tur
         heroWages,
         hostLeader: _hostLeaderG,
         orcishWarSpoils: _orcSpoilsG,
+        shieldOfTheRealm: _shieldG,
         heroWageDiscounts: _heroWageDisc,
         armyUpkeepDiscoveries: _discUpkeepG,
       },

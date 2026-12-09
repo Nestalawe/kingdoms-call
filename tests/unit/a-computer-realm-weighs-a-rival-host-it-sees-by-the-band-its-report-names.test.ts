@@ -75,7 +75,7 @@ function aRivalHostInSight(quality: string, s: AStaging = {}) {
   rival.armies = rival.armies.map((a) => ({ ...a, quality }));
   const me = b.must(b.G.players[0], 'realm 0');
   // both realms' alignment and race pinned: two boards of one seed may deal them differently, and each case compares
-  // two boards (Righteous Defence, kinship)
+  // two boards (Shield of the Realm, kinship)
   for (const realm of b.G.players) Object.assign(realm, { alignment: 'Neutral', race: 'Human' });
   if (s.provinceSpied) me['_spiedProvincesThisTurn'] = [b.X.id];
   if (s.heroSpiedTurnsAgo != null)

@@ -1789,6 +1789,13 @@ export interface ACompanysWageThisTurnAndTheHalfGoldsCarried {
   readonly theHalfGoldsCarried: number;
 }
 
+/** A company's wage so far (after this turn's war-spoils and the Druid's half), standing in a province its realm owns,
+ *  and the half golds carried on from the realm's companies before it there (B-09b: Shield of the Realm). */
+export interface ACompanysWageOnItsRealmsOwnGround {
+  readonly theWage: number;
+  readonly theHalfGoldsCarried: number;
+}
+
 /** A company's wage so far (after this turn's war-spoils) and whether a leader's mastery or the realm's Wonder halves
  *  it, as Early Winter's wages and the report's forecast hand them (the economy's registry, B-06d). */
 export interface ACompanysWageAndTheLeaderItMarchesUnder {
@@ -2440,6 +2447,14 @@ export interface TheStagesOfEachHookPoint {
      *  the abilities its alignment holds, in the stage's order (neutralTradeGold, which Early Winter's collection and the
      *  report's forecast ask: the alignment abilities' registry, plan P1-19at1). */
     readonly "a realm's alignment adds to its tax": (facts: TheIncomeARealmsAlignmentAddsTo) => number;
+    /** A company's wage standing in a province its realm owns, led by a hero or not, after the cut of an ability of
+     *  the realm's alignment, and the half golds carried on; the runner hands each effect, in the stage's order, the
+     *  wage and the carry the one before gave (Early Winter's wages, the report's forecast, the order form's ledger and
+     *  army card, and the bots' upkeep: after the Druid's half, before the upkeep discoveries; the alignment
+     *  abilities' registry, B-09b: Shield of the Realm). */
+    readonly "a realm's alignment cuts the wage of a company on its own ground": (
+      facts: ACompanysWageOnItsRealmsOwnGround,
+    ) => ACompanysWageThisTurnAndTheHalfGoldsCarried;
     /** A province's tax this turn, from its own tax, after this turn's marks (an Earthquake's or a Sabotage's nothing,
      *  a Bless's yield); the runner hands each effect, in the stage's order, the tax the one before gave (Early
      *  Winter's collection, first of a province's tax: the economy's registry, B-06c). */

@@ -56,7 +56,7 @@ export const THE_BATTLE_AGAINST_THE_DEFENDERS_STAGES_IN_THE_ORDER_THEY_RUN = [
       {
         stage: 'N2',
         inGameTerms:
-          "the sides: a slain commander, Tactical, the defender's edge and Siege, Righteous Defence, the items at the walls, home",
+          "the sides: a slain commander, Tactical, the defender's edge and Siege, Shield of the Realm, the items at the walls, home",
         anchor: "// The attacker's side as the facts hold it (plan P1-12d23)",
       },
     ],
@@ -156,8 +156,8 @@ export const THE_BATTLE_BETWEEN_HEROES_STAGES_IN_THE_ORDER_THEY_RUN = [
       },
       {
         stage: 'H2',
-        inGameTerms: "Righteous Defence, the zeal, Consecrate's seizure, home and the front",
-        anchor: '// GOOD — Righteous Defence: +10% when a Good player',
+        inGameTerms: "Shield of the Realm, the zeal, Consecrate's seizure, home and the front",
+        anchor: '// GOOD — Shield of the Realm: ×1.5 when a Good player',
       },
     ],
   },

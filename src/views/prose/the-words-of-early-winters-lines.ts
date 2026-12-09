@@ -58,6 +58,7 @@ export function theWordsOfAnEarlyWintersLine(fact: TheFactOfAnEarlyWintersLine):
       const notes = [
         fact.hostLeader > 0 ? `−${String(fact.hostLeader)}g the Host-Leader` : '',
         fact.orcishWarSpoils > 0 ? `−${String(fact.orcishWarSpoils)}g Orcish war-spoils` : '',
+        fact.shieldOfTheRealm > 0 ? `−${String(fact.shieldOfTheRealm)}g Shield of the Realm` : '',
         fact.heroWageDiscounts > 0 ? `−${String(fact.heroWageDiscounts)}g hero wage discounts` : '',
         fact.armyUpkeepDiscoveries > 0 ? `−${String(fact.armyUpkeepDiscoveries)}g army upkeep discoveries` : '',
       ].filter(Boolean);

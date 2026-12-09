@@ -25,6 +25,7 @@ import {
   theMasteryTierATrainedLevelGives,
   theStrengthAUnitHasBeforeTheGroundAndTheFoe,
   theWageABeastPaysUnderADruid,
+  theWageACompanyPaysUnderTheShieldOfTheRealm,
   theWildsSubRaceOf,
   unitBaseStrength,
 } from '../../shared/the-engines-rules-the-player-portal-shares.ts';
@@ -348,6 +349,15 @@ export function theArmyCardsFiguresOfAColumn(
     rawSkillLvl(c, 'druid') >= 6,
     () => !!kingdom.itsDruidicWonderHalvesItsBeastsWages,
   );
+  // Shield of the Realm (B-09b): where he stands in a province his realm holds and the report says its alignment cuts
+  // the wage there, each company pays the turn's half, the half golds carried from the column's first company (the
+  // realm's other companies there may leave the turn's carry a half gold apart: an odd column can show a gold more or
+  // less than it adds to the turn's wages)
+  const heStandsOnItsOwnGround =
+    kingdom.theHalfGoldsCarriedOnItsOwnGround != null &&
+    c.locationId != null &&
+    (report.ownedProvinces ?? []).some((p) => p.id === c.locationId);
+  let theHalfGoldsCarried = 0;
   // Druid requirement, waivers and shortfall: ONE rule, druidNeedP (the engine's, with the portal's level).
   let totalStr = 0,
     totalCost = 0,
@@ -406,10 +416,15 @@ export function theArmyCardsFiguresOfAColumn(
     const bs = _str.strength;
     totalStr += bs;
     const wage = a.cost ?? 2;
-    totalCost +=
+    const theWageUnderHim =
       hisBeastsPayHalfWages && !a.temporary && !a.wildHunt && aCompanyIsABeastADruidHalves(a.type)
         ? theWageABeastPaysUnderADruid(wage)
         : wage;
+    if (heStandsOnItsOwnGround && !a.temporary && !a.wildHunt && !a.skeletal) {
+      const theCut = theWageACompanyPaysUnderTheShieldOfTheRealm({ theWage: theWageUnderHim, theHalfGoldsCarried });
+      theHalfGoldsCarried = theCut.theHalfGoldsCarried;
+      totalCost += theCut.theWage;
+    } else totalCost += theWageUnderHim;
     return {
       creature,
       monster,

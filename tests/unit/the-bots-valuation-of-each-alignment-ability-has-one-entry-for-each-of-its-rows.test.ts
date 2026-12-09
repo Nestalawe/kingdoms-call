@@ -33,7 +33,7 @@ describe("the bots' valuation of each alignment ability", () => {
     const theRunners: Record<string, unknown> = {
       'savage-fury': theFervourOfASide,
       'skeletal-fervour': theFervourOfASide,
-      'righteous-defence': theFactorARealmsAlignmentStrengthensItsDefenceOfItsOwnGroundBy,
+      'shield-of-the-realm': theFactorARealmsAlignmentStrengthensItsDefenceOfItsOwnGroundBy,
       'the-divine-blessing': theYieldOfABlessARealmsAlignmentGives,
       'neutral-scholars': whatARealmsAlignmentAddsToResearch,
       'divine-grace': theReturnARealmsAlignmentGivesItsFallen,

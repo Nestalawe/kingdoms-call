@@ -280,18 +280,35 @@ export const ALIGNMENT_ABILITIES = {
       },
     },
   },
-  // a Good realm's Righteous Defence: its defenders of a province it owns hold a share stronger (P1-19au2)
-  'righteous-defence': {
+  // a Good realm's Shield of the Realm (B-09b; Righteous Defence's +10% before it): every company stationed in a
+  // province its realm owns, led by a hero or not (the owner's "garrisoned"), draws a share of its wage, the half golds
+  // carried from company to company as the war-spoils' are, never below the least wage; and the realm's defenders of a
+  // province it owns fight at a factor, multiplied with the battle's other factors (R-258)
+  'shield-of-the-realm': {
     howItIsUsed: 'always on',
     alignment: 'Good',
     theNumbers: {
-      theShareStronger: {
-        value: 10,
-        writtenAs: 'as a percentage',
-        inItsCreedsSection: 'Righteous Defence: any army defending a province you own fights at +{N}',
-        inTheIntrosTable: '+{N} when defending your own provinces',
-        inTheReportsSummary: 'Righteous Defence: any army defending a province you own fights at +{N}',
-        inTheJoinForm: '+{N} strength defending land you own',
+      theShareOfTheWagePaid: {
+        value: 0.5,
+        writtenAs: 'as a fraction',
+        inItsCreedsSection:
+          'Shield of the Realm: companies stationed in a province you own, led by a hero or not, draw {N} wages',
+        inTheIntrosTable: 'companies in your own provinces draw {N} wages',
+        inTheReportsSummary: 'Shield of the Realm: companies stationed in a province you own draw {N} wages',
+        inTheJoinForm: 'companies in your own provinces draw {N} wages',
+      },
+      theLeastWage: {
+        value: 1,
+        writtenAs: 'as it is',
+        inItsCreedsSection: 'never below {N}g a company',
+      },
+      theStrengthDefending: {
+        value: 1.5,
+        writtenAs: 'as a multiplier',
+        inItsCreedsSection: 'when it is attacked, fight at {N} in its defence',
+        inTheIntrosTable: 'fight {N} defending them',
+        inTheReportsSummary: 'when it is attacked, fight at {N} in its defence',
+        inTheJoinForm: 'fight {N} defending them',
       },
     },
   },

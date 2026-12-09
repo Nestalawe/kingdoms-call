@@ -4,7 +4,7 @@
 // in a battle between heroes and against neutral guards. The 60 games of the balance matrix carry neither (a planted
 // home defence ×1.2, or a Quiver of the Hawk that adds no volley, leaves all 60 identical), so these say what they do.
 //
-// The staging is certain on every world: two realms at war, neither Good (so no Righteous Defence), with no discoveries
+// The staging is certain on every world: two realms at war, neither Good (so no Shield of the Realm), with no discoveries
 // (so no siegecraft and no realm's own-ground bonus); the attacker marches into the province next door. The defender's
 // position is read from his strength ladder ("× defender's position ×…"); the volleys are the shot lines of the one
 // missile company the attacker leads (four companies stand against it, so no volley finds the pool empty).

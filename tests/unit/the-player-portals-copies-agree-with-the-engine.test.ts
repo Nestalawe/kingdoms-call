@@ -689,7 +689,9 @@ describe('the copies that read the realm, the report’s shape or the world (P1-
     // No matrix game has a Druid 6 hero leading beasts, so the columns are staged. The card summed each unit's whole
     // wage: two Thunderbirds under a Druid 6 hero read 8g where Early Winter charges 4g. Since R-135 it halves a beast's
     // wage as the turn does (e23's rule, with the report's Wonder flag); a skeleton, a summons and a Wild Hunt beast as
-    // before. The figures are written out too: both sides ask the same halving.
+    // before. The figures are written out too: both sides ask the same halving. Since B-09b a Good realm's companies
+    // on its own ground pay half again (Shield of the Realm), after the Druid's half; abroad, in full (the other
+    // columns are staged in a Neutral realm, whose creed cuts no wage).
     const list = theArmyCardsUpkeepAgainstTheTurn(copies);
     expect(differences(list)).toEqual([]);
     expect(list.map((x) => [x.column, x.copy])).toEqual([
@@ -701,6 +703,9 @@ describe('the copies that read the realm, the report’s shape or the world (P1-
       ['skeletal Thunderbirds under a Druid 6 hero', 1],
       ['summoned Thunderbirds under a Druid 6 hero', 0],
       ['Thunderbirds of the Wild Hunt under a Druid 6 hero', 0],
+      ['two Men-at-Arms under a hero of a Good realm in a province it holds', 3],
+      ['two Thunderbirds under a Druid 6 hero of a Good realm in a province it holds', 2],
+      ['two Men-at-Arms under a hero of a Good realm in a province another realm holds', 6],
     ]);
   });
 

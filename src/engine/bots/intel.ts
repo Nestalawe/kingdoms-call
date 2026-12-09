@@ -1592,9 +1592,9 @@ export function theStrengthOfACompanyAfterItsKinTheGroundAndItsRaceGiftsAsTheBot
 }
 // Whole-force multipliers the rulebook promises without a roll: Evil ×1.25 with any Monster (the Druidic
 // mirror, Wild Ferocity, was retired 2026-10-13), Undead skeletal fanaticism ×1.5 under the king / ×1.3 under
-// a hero, Good +10% defending its own land. Zeal itself is a roll and is left out, as before. Each factor is the
+// a hero, Good ×1.5 defending its own land (Shield of the Realm, B-09b). Zeal itself is a roll and is left out, as before. Each factor is the
 // rule's, asked of the realm's alignment (P1-19bb8): the fervour that needs no roll, as the battles weigh it (savage
-// fury's and skeletal fervour's rows, the strongest counting; none with no commander), and Righteous Defence's (its
+// fury's and skeletal fervour's rows, the strongest counting; none with no commander), and Shield of the Realm's (its
 // row) where both battles give it: to the realm defending a province it owns, a garrison too.
 // `defendingItsOwnProvince`: the host defends a province of `theRealm` (the commander's; a garrison's, its owner).
 export function botFervourMult(
@@ -1619,7 +1619,7 @@ export function botFervourMult(
     );
   if (defendingItsOwnProvince && theRealm != null)
     m *=
-      THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY['righteous-defence'].theRunner(
+      THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY['shield-of-the-realm'].theRunner(
         theCreedARealmFightsWithAsTheComputerRealmKnowsIt(input, theRealm),
       ) ?? 1;
   return m;

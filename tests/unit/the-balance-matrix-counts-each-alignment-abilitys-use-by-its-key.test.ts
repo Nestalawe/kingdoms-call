@@ -129,7 +129,7 @@ describe('the map', () => {
       'consecrated-ground-weakens-an-unholy-attacker': [
         "the consecrated ground of the province weakens the attacker's host: its second target",
       ],
-      'righteous-defence': [
+      'shield-of-the-realm': [
         "the defender's host defends ground held justly: each realm it names but its actor",
         'the defenders of a province defend ground held justly: each realm it names but its actor',
       ],
@@ -170,19 +170,19 @@ describe('each kind of rule', () => {
       5: 1,
     });
   });
-  test("righteous defence: the Good realm defending, a hero's host or a province's own, never the Good attacker", () => {
+  test("Shield of the Realm (B-09b): the Good realm defending, a hero's host or a province's own, never the Good attacker", () => {
     const kinds = [
       "the defender's host defends ground held justly",
       'the defenders of a province defend ground held justly',
     ] as const;
     for (const kind of kinds) {
       const defending = aLine({ kind, actor: 1, targets: [1, 4] });
-      expect(theUsesOf('righteous-defence', aTurn({ lines: [defending] })), `${kind}: the Good defender`).toEqual({
+      expect(theUsesOf('shield-of-the-realm', aTurn({ lines: [defending] })), `${kind}: the Good defender`).toEqual({
         4: 1,
       });
       // a hero of no realm attacks: the line names the defender's realm alone
       const byNoRealm = aLine({ kind, actor: null, targets: [4] });
-      expect(theUsesOf('righteous-defence', aTurn({ lines: [byNoRealm] })), `${kind}: no attacking realm`).toEqual({
+      expect(theUsesOf('shield-of-the-realm', aTurn({ lines: [byNoRealm] })), `${kind}: no attacking realm`).toEqual({
         4: 1,
       });
     }
@@ -190,7 +190,7 @@ describe('each kind of rule', () => {
     const twoGood = { ...WORLD, players: WORLD.players.map((p, seat) => (seat === 3 ? { alignment: 'Good' } : p)) };
     const goodOnGood = aLine({ kind: kinds[0], actor: 3, targets: [3, 4] });
     expect(
-      theUsesOf('righteous-defence', aTurn({ before: twoGood, after: twoGood, lines: [goodOnGood] })),
+      theUsesOf('shield-of-the-realm', aTurn({ before: twoGood, after: twoGood, lines: [goodOnGood] })),
       'the Good defender, not the Good attacker',
     ).toEqual({ 4: 1 });
   });

@@ -1,6 +1,6 @@
 // The battle between two heroes' hosts (combatVsChar, src/engine/battle/battles-between-heroes.ts), its first stage,
 // B-06bf: the set-up and the titles' merit tally (the battle proof's H0), the duel before the battle (H1), and the
-// sides (H2: Righteous Defence, the zeal, Consecrate's seizure, home and the front's width, to each commander's Archery
+// sides (H2: Shield of the Realm, the zeal, Consecrate's seizure, home and the front's width, to each commander's Archery
 // and Naval), moved here as they were, the same statements in the same order. combatVsChar calls it first and hands
 // what it returns to the later stages, which take, under the same names, what they read. Each value it hands on is
 // final here but two: the front's width, which the scout's deploy changes in a later stage (so H5 holds its own `let`
@@ -20,7 +20,7 @@
 // | `_mAtkLost`, `_mDefLost` (the titles' merit tally) | h0-to-h2 (H0: made, with `_tallyLost`), h4 (H4) and h8-to-h10 (H10), each by calling `_tallyLost` | h8-to-h10 (H10: the statistics' record, the battle's return) | the battle's state, `theBattlesState` (B-06bf) |
 // | `atkTact`, `defTact` | h0-to-h2 (H0; H1: a commander slain in the duel), h3 (a Curse halves it, R-162) | h0-to-h2 (H0), h5-to-h7 (H5, H7), h8-to-h10 (H9), the command stage's builders | a value, final after H3 |
 // | `atkTactBonus`, `defTactBonus` | h0-to-h2 (H0, H1: a commander slain in the duel), h3 (a Curse) | h5-to-h7 (H7), the command stage's builders | a value, final after H3 |
-// | `defBonus` | h0-to-h2 (H1: made, Siege; H2: Righteous Defence, the realm's own ground, the commanders' items) | h5-to-h7 (H5), h8-to-h10 (H9) | a value, final after H2 |
+// | `defBonus` | h0-to-h2 (H1: made, Siege; H2: Shield of the Realm, the realm's own ground, the commanders' items) | h5-to-h7 (H5), h8-to-h10 (H9) | a value, final after H2 |
 // | `_defFanPct` | h0-to-h2 (H2: made; Consecrate) | h0-to-h2 (H2) | the first stage's own |
 // | `pvpFront` (the front's width) | h0-to-h2 (H2: rolled), h5-to-h7 (H5: the scout's deploy) | h4 (H4), h5-to-h7 (H5, H7), h8-to-h10 (H9) | a value: H4 is handed the width rolled in H2 (nothing changes it before H5); h5-to-h7's own `let` from it, its deploy's width handed on (B-06bi), final there |
 // | `atkNav`, `defNav` | h0-to-h2 (H2: made), h3 (a Curse halves it, R-162) | h0-to-h2 (H2), the command stage's builders | a value, final after H3 |
@@ -465,12 +465,14 @@ export function theSetUpTheDuelAndTheSidesOfTheBattleBetweenHeroes(
       });
     }
   }
-  // GOOD — Righteous Defence: +10% when a Good player defends a province they own (the alignment abilities'
-  // registry's runner, P1-19au2).
+  // GOOD — Shield of the Realm: ×1.5 when a Good player defends a province they own (the alignment abilities'
+  // registry's runner, P1-19au2; B-09b), multiplied with the position's other factors (R-258).
   if (prov.owner === def.player) {
-    const _righteous = theFactorARealmsAlignmentStrengthensItsDefenceOfItsOwnGroundBy(theDefendersRealm?.alignment);
-    if (_righteous !== null) {
-      defBonus *= _righteous;
+    const _shieldOfTheRealm = theFactorARealmsAlignmentStrengthensItsDefenceOfItsOwnGroundBy(
+      theDefendersRealm?.alignment,
+    );
+    if (_shieldOfTheRealm !== null) {
+      defBonus *= _shieldOfTheRealm;
       narrate(narrative, { kind: "the defender's host defends ground held justly", defName: defSide });
     }
   }

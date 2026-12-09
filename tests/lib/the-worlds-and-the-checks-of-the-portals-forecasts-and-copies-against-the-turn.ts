@@ -3123,6 +3123,9 @@ export const THE_ARMY_CARDS_UPKEEP_COLUMNS = [
   'skeletal Thunderbirds under a Druid 6 hero',
   'summoned Thunderbirds under a Druid 6 hero',
   'Thunderbirds of the Wild Hunt under a Druid 6 hero',
+  'two Men-at-Arms under a hero of a Good realm in a province it holds',
+  'two Thunderbirds under a Druid 6 hero of a Good realm in a province it holds',
+  'two Men-at-Arms under a hero of a Good realm in a province another realm holds',
 ] as const;
 export type AnUpkeepColumn = (typeof THE_ARMY_CARDS_UPKEEP_COLUMNS)[number];
 /** One staged column compared: the card's upkeep, and what the column adds to the wages Early Winter charges. */
@@ -3150,7 +3153,20 @@ export function theArmyCardsUpkeepAgainstTheTurn(c: Copies): AnUpkeepComparison[
     r['discoveries'] = [{ id: 'gd' }];
     delete r['gdProvinceId'];
   };
-  const staged: Record<AnUpkeepColumn, { druid: number; armies: Obj[]; edit?: (G: Obj) => void }> = {
+  // Shield of the Realm (B-09b): a Good realm's companies on its own ground pay half, the Druid's half before it; a
+  // province another realm holds, for the column abroad. The other columns are staged in a Neutral realm, whose creed
+  // cuts no wage (the staged world's realm 0 is Good), so each shows its own rule alone.
+  const good = (G: Obj) => {
+    realmZeroIn(G)['alignment'] = 'Good';
+  };
+  const neutral = (G: Obj) => {
+    realmZeroIn(G)['alignment'] = 'Neutral';
+  };
+  const abroad = objects(isObj(g['world']) ? g['world']['provinces'] : []).find(
+    (q) => q['terrain'] !== 'sea' && q['owner'] != null && q['owner'] !== 0,
+  );
+  if (!abroad) throw new Error('the staged world has no province another realm holds');
+  const staged: Record<AnUpkeepColumn, { druid: number; armies: Obj[]; edit?: (G: Obj) => void; at?: Obj }> = {
     'two Thunderbirds under a Druid 6 hero': { druid: 6, armies: twoBirds() },
     'two Thunderbirds under a Druid 5 hero': { druid: 5, armies: twoBirds() },
     'two Thunderbirds under a Druid 5 hero of a realm whose Druidic Wonder stands': {
@@ -3166,12 +3182,28 @@ export function theArmyCardsUpkeepAgainstTheTurn(c: Copies): AnUpkeepComparison[
       druid: 6,
       armies: [unit('Thunderbirds', { _wildHuntUntilTurn: 3 })],
     },
+    'two Men-at-Arms under a hero of a Good realm in a province it holds': {
+      druid: 0,
+      armies: [unit('Men-at-Arms'), unit('Men-at-Arms')],
+      edit: good,
+    },
+    'two Thunderbirds under a Druid 6 hero of a Good realm in a province it holds': {
+      druid: 6,
+      armies: twoBirds(),
+      edit: good,
+    },
+    'two Men-at-Arms under a hero of a Good realm in a province another realm holds': {
+      druid: 0,
+      armies: [unit('Men-at-Arms'), unit('Men-at-Arms')],
+      edit: good,
+      at: abroad,
+    },
   };
   return THE_ARMY_CARDS_UPKEEP_COLUMNS.map((column) => {
     const s = staged[column];
-    const hero = at(p, { skills: { druid: s.druid } });
+    const hero = at(s.at ?? p, { skills: { druid: s.druid } });
     const leading = (armies: Obj[]) => (G: Obj) => {
-      s.edit?.(G);
+      (s.edit ?? neutral)(G);
       heroIn(G, hero)['armies'] = copyOf(armies);
     };
     const world = editedAndReported(g, leading(s.armies));
@@ -4693,6 +4725,9 @@ export const THE_LEDGERS_THE_TURN_AGREES_WITH = [
   'the Rite of the Wild Hunt',
   'word bought from a province by the Broker',
   'word bought from a province, on a report that names no price',
+  'a company of the province raised into his column by a Good realm',
+  'a garrison company and a company of the province raised by a Good realm',
+  'a mercenary band hired by a Good realm',
 ] as const;
 export const THE_LEDGERS_THE_TURN_DISAGREES_WITH = [
   "a company raised into the Host-Leader's column, on a report that doesn't name him (the titles not yet public)",
@@ -4933,10 +4968,18 @@ export function theLedgerAgainstTheTurn(c: TheForecasts): ALedgerComparison[] {
     'a company raised by a realm with Supply Depots, on a report older than its room',
     at(take('Men-at-Arms')),
     [recruit('Men-at-Arms|1')],
-    supplyDepots,
+    (G) => {
+      supplyDepots(G);
+      // (a Neutral realm, whose creed cuts no wage: a report older than the room is older than Shield of the Realm,
+      // B-09b, and the staged realm 0 is Good)
+      realmZeroIn(G)['alignment'] = 'Neutral';
+    },
     (report) => {
       const k = report['kingdom'];
-      if (isObj(k)) delete k['theUpkeepDiscoveriesCutsAndTheirRoom'];
+      if (isObj(k)) {
+        delete k['theUpkeepDiscoveriesCutsAndTheirRoom'];
+        delete k['theHalfGoldsCarriedOnItsOwnGround'];
+      }
     },
   );
   {
@@ -5069,6 +5112,29 @@ export function theLedgerAgainstTheTurn(c: TheForecasts): ALedgerComparison[] {
       const prices = report['orderPrices'];
       if (isObj(prices)) delete prices['brokerSpy'];
     });
+  }
+  // Shield of the Realm (B-09b): a Good realm's new companies in a province it holds pay half, the half golds carried
+  // on from its companies the report counted
+  const good = (G: Obj) => {
+    realmZeroIn(G)['alignment'] = 'Good';
+  };
+  stage(
+    'a company of the province raised into his column by a Good realm',
+    at(take('Men-at-Arms')),
+    [recruit('Men-at-Arms|1')],
+    good,
+  );
+  stage(
+    'a garrison company and a company of the province raised by a Good realm',
+    at(take('Men-at-Arms', 'Human Garrison')),
+    [recruit('Men-at-Arms|1', 'Human Garrison|1')],
+    good,
+  );
+  {
+    const p = take();
+    const band = { ...company('Free Lances'), id: 'merc_staged_ledger_good', location: p['id'], isSea: false };
+    g['mercenaries'] = [...objects(g['mercenaries']), band];
+    stage('a mercenary band hired by a Good realm', at(p), [recruit(`merc:${band.id}`)], good);
   }
   const goldOf = (G: Obj) => Number(realmZeroIn(G)['gold']);
   return staged.map((s) => {
