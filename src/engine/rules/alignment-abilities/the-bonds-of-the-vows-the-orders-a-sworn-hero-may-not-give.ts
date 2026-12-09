@@ -7,8 +7,9 @@
 // vow is the hero's own, and goes with him.
 // One bond a vow, keyed by the vow: a check of the order as the bond reads it (its kind, target and extra), true when
 // it forbids it, or null for a vow whose bond forbids no order. Items 7 to 11 of B-09b fill them (the Quest, the
-// Banner, the Champion, Mercy, the Lore); a bond that is no refusal of an order (a lair's gold halved, the Banner's duel)
-// is its own rule's, where that rule acts: the Quest's halved gold below, handed his vow.
+// Banner, the Champion, Mercy, the Lore); a bond that is no refusal of an order (a lair's gold halved, the Banner's duel,
+// the Champion's spells) is its own rule's, where that rule acts: the Quest's halved gold and the Champion's spells
+// below, handed his vow.
 import {
   ALIGNMENT_ABILITIES,
   type AVow,
@@ -35,6 +36,20 @@ export const A_SWORN_HEROS_BOND_FORBIDS_AN_ORDER = {
 
 // The bonds that are no refusal of an order act where their rule acts, each handed the hero's vow (B-09b).
 const THE_VOW_OF_THE_QUEST = ALIGNMENT_ABILITIES['the-vow-of-the-quest'];
+const THE_VOW_OF_THE_CHAMPION = ALIGNMENT_ABILITIES['the-vow-of-the-champion'];
+
+/** "aHerosStanding: a sworn hero's bond forbids him spells in a fight": the Vow of the Champion's bond, in personal
+ *  combat with another hero outside a battle's duel, the fights its boon lifts him in; no other vow's. */
+export const A_SWORN_HEROS_BOND_FORBIDS_HIM_SPELLS_IN_A_FIGHT = {
+  'the-vow-of-the-champion': (theVow, theSituation) =>
+    theVow === THE_VOW_OF_THE_CHAMPION.theVowItIsTheBoonAndBondOf &&
+    theSituation === "in personal combat outside a battle's duel",
+} satisfies Partial<
+  Record<
+    AlignmentAbilitySlug,
+    TheStagesOfEachHookPoint['aHerosStanding']["a sworn hero's bond forbids him spells in a fight"]
+  >
+>;
 
 /** "orderOutcome: a sworn hero's bond cuts the gold he wins from a lair": the Vow of the Quest's bond, its row's share
  *  for the hero who holds it; null for any other vow. */

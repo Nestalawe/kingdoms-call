@@ -1,5 +1,5 @@
 // The count of each alignment ability's use by its key
-// (tools/the-seeded-games-their-setup-and-their-figures/the-count-of-each-alignment-abilitys-use-by-its-key.ts, B-17c): each of the 55 keys has one counting rule, and a map that leaves one out isn't the map's type. Each
+// (tools/the-seeded-games-their-setup-and-their-figures/the-count-of-each-alignment-abilitys-use-by-its-key.ts, B-17c): each of the 56 keys has one counting rule, and a map that leaves one out isn't the map's type. Each
 // kind of rule counts for the realm it should and only for a realm of its ability's alignment: a line's kind, from the
 // place the line names the realm; an order that takes effect, from the lines it writes when it does (each refusal of
 // each order is no use: A14); a fact, from what the fact records; the state,
@@ -85,8 +85,8 @@ describe('the map', () => {
     expect(aMapLessOneKeyIsNotTheMapsType).toBe(false);
     expect(theWholeMapIsTheMapsType).toBe(true);
   });
-  test('one battle factor is not countable yet and three are stand-ins: 51 of the 55 keys count a use', () => {
-    expect(Object.keys(HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED)).toHaveLength(55);
+  test('one battle factor is not countable yet and three are stand-ins: 52 of the 56 keys count a use', () => {
+    expect(Object.keys(HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED)).toHaveLength(56);
     expect(THE_KEYS_NOT_COUNTABLE_YET).toEqual(['home-of-the-wild']);
     expect(THE_KEYS_COUNTED_BY_A_STAND_IN).toEqual([
       'creatures-follow-without-a-druid',
@@ -457,7 +457,7 @@ describe('each kind of rule', () => {
     const lines = [aForce('Wren', 3), aForce('Bram', 0), aForce('Tamsin', 5), aForce('Osric', 4), aForce('Wren', null)];
     expect(theUsesOf('good-alignment-skill', aTurn({ before, lines })), "Wren's one battle").toEqual({ 4: 1 });
   });
-  test('by a fact: a Good hero sworn to the Quest whose vow lifts his skills at a lair (another vow, or another realm, no use)', () => {
+  test('by a fact: a Good hero sworn to the Quest whose vow lifts his skills at a lair, or to the Champion against a hero (another vow, or another realm, no use)', () => {
     const before: TheWorldAsTheCountReadsIt = {
       ...WORLD,
       characters: [
@@ -480,6 +480,8 @@ describe('each kind of rule', () => {
       });
     const lines = [aLift('Wren', 'quest'), aLift('Bram', 'champion'), aLift('Osric', 'quest')];
     expect(theUsesOf('the-vow-of-the-quest', aTurn({ before, lines })), "Wren's one lair").toEqual({ 4: 1 });
+    // the same line for the Champion (B-09b item 9): Bram's one fight with another hero
+    expect(theUsesOf('the-vow-of-the-champion', aTurn({ before, lines })), "Bram's one fight").toEqual({ 4: 1 });
   });
   test('by a fact: a Good commander sworn to the Banner whose host it strengthens attacking (another vow, no use)', () => {
     const before: TheWorldAsTheCountReadsIt = {

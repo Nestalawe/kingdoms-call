@@ -581,6 +581,7 @@ test("the abilities' numbers are the ones the books state today", () => {
     'one-undead-realm-a-game': {},
     'the-vow-of-the-quest': { theLevelsHigher: 2, theShareOfALairsGoldHeKeeps: 0.5 },
     'the-vow-of-the-banner': { theStrengthAttacking: 1.5 },
+    'the-vow-of-the-champion': { theLevelsHigher: 2 },
   });
 });
 

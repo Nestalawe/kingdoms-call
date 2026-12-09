@@ -1,5 +1,5 @@
 // The bots' valuation of each alignment ability, keyed by the ability (B-17p; BOT-V5, the requirements' answer A12):
-// one entry for each of the 55 rows of ALIGNMENT_ABILITIES (src/content/alignment-abilities-their-keys-names-numbers-
+// one entry for each of the 56 rows of ALIGNMENT_ABILITIES (src/content/alignment-abilities-their-keys-names-numbers-
 // and-words.ts), and no other. A new ability with no entry fails to compile (`satisfies Record<AlignmentAbilitySlug,
 // …>`). The content holds the rules only; what an ability is worth to a bot lives here.
 //
@@ -203,5 +203,10 @@ export const THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY = {
     ...THE_TURN_APPLIES_IT,
     whereTheBotsReadIt:
       "no forecast of a battle counts its ×1.5 yet; botDuelStance's stance is overridden by its bond in duelStanceOf",
+  },
+  'the-vow-of-the-champion': {
+    ...THE_TURN_APPLIES_IT,
+    whereTheBotsReadIt:
+      "no forecast of an Encounter or a Challenge reads it yet (botDuelStance's forecast is a battle's duel, where it doesn't act)",
   },
 } as const satisfies Record<AlignmentAbilitySlug, TheBotsValuationOfAnAlignmentAbility>;

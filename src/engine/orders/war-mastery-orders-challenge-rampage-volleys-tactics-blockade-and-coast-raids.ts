@@ -10,7 +10,10 @@ import { getNeighborsP } from '../world/map-helpers.ts';
 import { skillLevel } from '../titles/perks.ts';
 import { areEnemies } from '../realms/relations-and-captures.ts';
 import { SKILLGAIN_STD, awardKillXP, trySkillGain } from '../heroes/experience-skill-rises-and-earned-hp.ts';
-import { pcCharCombatant } from '../personal-combat/speed-encounter-plans-and-combatants.ts';
+import {
+  pcCharCombatant,
+  theLineOfASwornHerosVowThatLiftsHisSkillsInAFight,
+} from '../personal-combat/speed-encounter-plans-and-combatants.ts';
 import { reportHeroFall } from '../heroes/hero-death-and-leaderless-hosts.ts';
 import { isHiddenByInvisibilityFrom } from '../heroes/effective-skills-and-hidden-heroes.ts';
 import type { Character, Province } from '../../schemas/saved-game-state.ts';
@@ -157,6 +160,23 @@ export function resolveChallengeOrder(turnContext: TurnContext, c: Character, ta
     return;
   }
   markProvinceCombat(prov, [c.player, foe.player]); // purple swords: a personal duel, not a field battle
+  // a sworn hero's vow that lifts his skills against another hero (B-09b: the Champion) says so, for each side
+  for (const theHero of [c, foe]) {
+    const theVowsLine = theLineOfASwornHerosVowThatLiftsHisSkillsInAFight(
+      turnContext,
+      theHero,
+      "in personal combat outside a battle's duel",
+    );
+    if (theVowsLine)
+      emit(turnContext, {
+        type: 'combat',
+        fact: theVowsLine,
+        audience: { actor: c.player, realms: [c.player, foe.player].filter((x) => x != null), seen: 'battle' },
+        hero: THE_HERO_WHOSE_ORDER_IS_RESOLVING,
+        phase: THE_PHASE_THE_LINE_IS_WRITTEN_IN,
+        province: prov.id,
+      });
+  }
   const A = pcCharCombatant(turnContext, c, "in personal combat outside a battle's duel"),
     B = pcCharCombatant(turnContext, foe, "in personal combat outside a battle's duel");
   const aScore = (A.melee + A.archery) * 3 + (c.hp || 20) + d100() / 4;

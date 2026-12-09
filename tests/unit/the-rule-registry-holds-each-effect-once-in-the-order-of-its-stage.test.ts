@@ -167,6 +167,7 @@ import {
   theRateARealmsAlignmentLetsTheGravesOnItsLandRotAt,
   isAHeroOfTheAlignmentUndeadInPersonalCombat,
   theLevelsARealmsAlignmentRaisesAHerosSkillBy,
+  doesASwornHerosBondForbidHimSpellsInTheFight,
   theWageOfACompanyOnItsRealmsOwnGround,
 } from '../../src/engine/rules/the-registry-of-alignment-abilities.ts';
 import {
@@ -1102,7 +1103,11 @@ test("a Good realm's alignment raises a hero's Tactical a level once he has trai
   const theSituations = ['any', "against a lair's guardians", "in personal combat outside a battle's duel"] as const;
   /** The levels each vow's boon adds to a skill in a situation (B-09b items 7 to 11), for a Good realm's hero. */
   const theVowsLevels = (vow: AVow | null, theSkill: string, theSituation: (typeof theSituations)[number]): number =>
-    vow === 'quest' && theSituation === "against a lair's guardians" && ['melee', 'archery'].includes(theSkill) ? 2 : 0;
+    ['melee', 'archery'].includes(theSkill) &&
+    ((vow === 'quest' && theSituation === "against a lair's guardians") ||
+      (vow === 'champion' && theSituation === "in personal combat outside a battle's duel"))
+      ? 2
+      : 0;
   for (const theVowHeHolds of [null, ...THE_VOWS] as const)
     for (const theSituation of theSituations)
       for (const a of [...KC_ALIGNMENTS, null, undefined, ''] as const)
@@ -1127,6 +1132,19 @@ test("a Good realm's alignment raises a hero's Tactical a level once he has trai
                   theVowsLevels(theVowHeHolds, theSkill, theSituation)
               : 0,
           );
+});
+
+test("the runner of \"a sworn hero's bond forbids him spells in a fight\": the Champion's, outside a battle's duel alone (B-09b)", () => {
+  for (const theVow of [null, ...THE_VOWS] as const)
+    for (const theSituation of [
+      'any',
+      "against a lair's guardians",
+      "in personal combat outside a battle's duel",
+    ] as const)
+      expect(
+        doesASwornHerosBondForbidHimSpellsInTheFight(theVow, theSituation),
+        `${String(theVow)}, ${theSituation}`,
+      ).toBe(theVow === 'champion' && theSituation === "in personal combat outside a battle's duel");
 });
 
 test('the runner of "who may give an alignment order" refuses as each resolver\'s own checks did, in its own order', () => {

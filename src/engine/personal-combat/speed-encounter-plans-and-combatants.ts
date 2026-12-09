@@ -2,7 +2,11 @@ import { NPC_SCHOOL_SPELL } from '../army-tables.ts';
 import { temperOf, theRowOfATemperByItsName } from '../world/tables.ts';
 import { GUARDIAN_BODY_CAP_PCT, _escapesTheEnd } from '../names.ts';
 import { monsterCat } from '../rules-on-plain-values/a-guardians-kind-and-the-label-a-player-reads-it-by.ts';
-import { isAHeroOfTheAlignmentUndeadInPersonalCombat } from '../rules/the-registry-of-alignment-abilities.ts';
+import {
+  doesASwornHerosBondForbidHimSpellsInTheFight,
+  isAHeroOfTheAlignmentUndeadInPersonalCombat,
+} from '../rules/the-registry-of-alignment-abilities.ts';
+import type { AVow } from '../../content/alignment-abilities-their-keys-names-numbers-and-words.ts';
 import { activeItems, effTemper } from '../items/equipment.ts';
 import { guardianPassives } from '../heroes/skills-and-hp.ts';
 import {
@@ -343,6 +347,15 @@ export function pcNewStatus(): AFightersStatus {
     _pending: [],
   }; // riders waiting to take hold at the start of the next round
 }
+/** The vow a hero holds when its bond forbids him every spell in a fight of the situation given, or undefined. */
+function theVowThatForbidsHisSpellsIn(
+  ch: AHeroAsAFightTakesHim,
+  theSituation: TheSituationAHerosSkillIsReadIn,
+): AVow | undefined {
+  const theVow = theVowAHeroHolds(ch);
+  return theVow !== null && doesASwornHerosBondForbidHimSpellsInTheFight(theVow, theSituation) ? theVow : undefined;
+}
+
 export function pcCharCombatant(
   turnContext: TurnContext,
   ch: AHeroAsAFightTakesHim,
@@ -439,6 +452,9 @@ export function pcCharCombatant(
     status: pcNewStatus(),
     castSpells: [],
     castSchool: {}, // per-combat spell limits
+    // B-09b: the vow whose bond forbids him every spell in this fight (the Champion's, against another hero outside a
+    // battle's duel; the alignment abilities' registry's runner, handed his vow), or none
+    theVowThatForbidsHisSpells: theVowThatForbidsHisSpellsIn(ch, theSituation),
     isUndead: isAHeroOfTheAlignmentUndeadInPersonalCombat(ch.alignment), // his own alignment's row (P1-19ax2)
     // ── LEVEL 6/8 SKILL PERKS (personal combat) ──
     // Math.max(raw, effStat+minors) versions above — "+2 Melee" items never reached the damage

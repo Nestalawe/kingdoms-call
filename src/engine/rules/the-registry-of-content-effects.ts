@@ -2830,6 +2830,12 @@ export interface TheStagesOfEachHookPoint {
     readonly "a realm's alignment raises the level a hero's skill counts at": (
       facts: AHerosSkillAsARealmsAlignmentWeighsIt,
     ) => number;
+    /** Whether a sworn hero's vow's bond forbids him every spell in a fight of the situation given (his combatant, as
+     *  personal combat builds it; the alignment abilities' registry, B-09b's Vow of the Champion; handed his vow). */
+    readonly "a sworn hero's bond forbids him spells in a fight": (
+      theVow: AVow,
+      theSituation: TheSituationAHerosSkillIsReadIn,
+    ) => boolean;
     /** The hit points a held item adds to its bearer's maximum (itemMaxHpBonus, and applyItemMaxHp to know whether
      *  an item granted or lost changes it; the items' registry: the runner counts two copies of one name once). */
     readonly 'maximum HP': (theItem: AHeldCopysOwnNumbers) => number;

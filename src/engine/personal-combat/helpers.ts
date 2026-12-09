@@ -14,6 +14,7 @@ import {
 } from '../rules/the-registry-of-magic-item-effects.ts';
 import { anItemIsWornAsArmour } from '../rules-on-plain-values/the-effects-a-held-item-carries.ts';
 import { whatAGuardiansOwnWardSetsInTheWardsHeWears } from '../rules/the-registry-of-guardian-perks.ts';
+import type { AVow } from '../../content/alignment-abilities-their-keys-names-numbers-and-words.ts';
 import type { Character, GameState, Item, Realm } from '../../schemas/saved-game-state.ts';
 import type { NarrativeLine } from '../turn/events-and-their-audiences.ts';
 import type {
@@ -192,6 +193,8 @@ export interface AFighterInAPersonalCombat {
   perkImpale?: boolean | undefined;
   perkTrueshot?: boolean | undefined;
   perkElemArmour?: boolean | undefined;
+  /** The vow whose bond forbids him every spell in this fight (B-09b: the Champion's), or none. */
+  theVowThatForbidsHisSpells?: AVow | undefined;
   /** His once-a-fight potions and scrolls (a guardian's too, from a hoard he wields). */
   combatItems?: Item[] | undefined;
   // A guardian's alone:

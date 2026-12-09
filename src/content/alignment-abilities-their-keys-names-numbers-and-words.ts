@@ -812,6 +812,25 @@ export const ALIGNMENT_ABILITIES = {
       },
     },
   },
+  // the Vow of the Champion (B-09b): his Melee and Archery count levels higher in personal combat with another hero
+  // outside a battle's duel; his bond: he casts no spells in those fights
+  'the-vow-of-the-champion': {
+    howItIsUsed: 'always on',
+    alignment: 'Good',
+    theVowItIsTheBoonAndBondOf: 'champion',
+    theSkillsItRaises: ['melee', 'archery'],
+    theNumbers: {
+      theLevelsHigher: {
+        value: 2,
+        writtenAs: 'as it is',
+        inItsCreedsSection: 'or one hero calling another out), his Melee and Archery count {N} levels higher',
+        inTheIntrosTable:
+          'the Champion, Melee and Archery {N} levels higher when he fights another hero, except in the duel before a battle',
+        inTheReportsSummary:
+          'Vow of the Champion: when he fights another hero, except in the duel before a battle, his Melee and Archery count {N} levels higher',
+      },
+    },
+  },
 } as const satisfies Readonly<Record<string, AnAlignmentAbility>>;
 
 /** An ability's slug: a key of the rows. */

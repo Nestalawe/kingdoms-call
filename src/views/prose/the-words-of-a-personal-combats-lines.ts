@@ -366,6 +366,8 @@ export function theWordsOfAPersonalCombatsLine(fact: TheFactOfAPersonalCombatsLi
       ].filter((w) => w !== null);
       return `${fact.heroName} fights true to his ${THE_NAME_OF_EACH_VOW[fact.theVow]} (${more.join(', ')} in this fight).`;
     }
+    case "a sworn hero's vow forbids him a spell, and he fights on":
+      return `${fact.actorName} casts no spell, true to his ${THE_NAME_OF_EACH_VOW[fact.theVow]}, and fights on.`;
     case 'the hero enters the feature':
       return `${fact.cName} ${THE_WAY_A_HERO_ENTERS_EACH_FEATURE[fact.featureName] ?? THE_WAY_A_HERO_ENTERS_EACH_FEATURE.default} the ${fact.featureName} in ${fact.provName}.`;
     case 'within lurks the guardian blocking the path':

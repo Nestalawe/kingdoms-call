@@ -54,6 +54,7 @@ import { A_REALMS_ALIGNMENT_LENGTHENS_A_DEFENDS_RIDE_OUT } from './alignment-abi
 import { A_REALMS_ALIGNMENT_GIVES_ITS_VICTOR_HIS_CHOICE_AFTER_A_BATTLE } from './alignment-abilities/the-victors-choice-after-a-battle-won.ts';
 import {
   A_SWORN_HEROS_BOND_CUTS_THE_GOLD_HE_WINS_FROM_A_LAIR,
+  A_SWORN_HEROS_BOND_FORBIDS_HIM_SPELLS_IN_A_FIGHT,
   A_SWORN_HEROS_BOND_FORBIDS_AN_ORDER,
 } from './alignment-abilities/the-bonds-of-the-vows-the-orders-a-sworn-hero-may-not-give.ts';
 import type {
@@ -71,6 +72,7 @@ import type {
   ASideAsItsFervourIsWeighed,
   HookPointName,
   TheIncomeARealmsAlignmentAddsTo,
+  TheSituationAHerosSkillIsReadIn,
   TheStagesOfEachHookPoint,
   AUnitAsTheReignOfFearWeighsIt,
   AUnitAsTheWildWeighsIt,
@@ -314,6 +316,14 @@ export const THE_REGISTRY_OF_ALIGNMENT_ABILITIES = {
         A_SWORN_COMMANDERS_VOW_STRENGTHENS_HIS_HOST_ATTACKING_OUTSIDE_HIS_REALMS_LAND['the-vow-of-the-banner'],
     },
   },
+  'the-vow-of-the-champion': {
+    aHerosStanding: {
+      "a realm's alignment raises the level a hero's skill counts at":
+        A_REALMS_ALIGNMENT_RAISES_THE_LEVEL_A_HEROS_SKILL_COUNTS_AT['the-vow-of-the-champion'],
+      "a sworn hero's bond forbids him spells in a fight":
+        A_SWORN_HEROS_BOND_FORBIDS_HIM_SPELLS_IN_A_FIGHT['the-vow-of-the-champion'],
+    },
+  },
 } satisfies Record<AlignmentAbilitySlug, AlignmentAbilityEntry>;
 
 /** Each stage's order: the entries with an effect at the stage, each once; the runner asks them in this order. */
@@ -368,7 +378,12 @@ export const THE_ORDER_OF_EACH_STAGE_OF_THE_ALIGNMENT_ABILITIES = {
   },
   aHerosStanding: {
     "a hero's own alignment makes him undead": ['an-undead-hero-is-undead-in-personal-combat'],
-    "a realm's alignment raises the level a hero's skill counts at": ['good-alignment-skill', 'the-vow-of-the-quest'],
+    "a realm's alignment raises the level a hero's skill counts at": [
+      'good-alignment-skill',
+      'the-vow-of-the-quest',
+      'the-vow-of-the-champion',
+    ],
+    "a sworn hero's bond forbids him spells in a fight": ['the-vow-of-the-champion'],
   },
 } as const satisfies {
   readonly [H in HookPointName]?: {
@@ -760,6 +775,20 @@ export function theLevelsARealmsAlignmentRaisesAHerosSkillBy(
     theAlignmentARealmReadsAs(theAlignment),
     A_HEROS_STANDING[theStage],
   ).reduce((theLevels, slug) => theLevels + (ENTRIES[slug].aHerosStanding?.[theStage]?.(facts) ?? 0), 0);
+}
+
+/** The runner of "aHerosStanding: a sworn hero's bond forbids him spells in a fight" (his combatant, as personal combat
+ *  builds it, B-09b): whether the bond of the vow he holds forbids him every spell in a fight of the situation given;
+ *  false when he holds no vow. It is handed the vow, not an alignment: the vow and its bond are the hero's own. */
+export function doesASwornHerosBondForbidHimSpellsInTheFight(
+  theVow: AVow | null,
+  theSituation: TheSituationAHerosSkillIsReadIn,
+): boolean {
+  if (theVow === null) return false;
+  const theStage = "a sworn hero's bond forbids him spells in a fight";
+  return A_HEROS_STANDING[theStage].some(
+    (slug) => ENTRIES[slug].aHerosStanding?.[theStage]?.(theVow, theSituation) === true,
+  );
 }
 
 /** The runner of "orderOutcome: a sworn hero's bond cuts the gold he wins from a lair" (resolveSearchLairOrder, after

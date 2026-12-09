@@ -407,6 +407,13 @@ export type TheFactOfAPersonalCombatsLine =
       theMeleeLevelsMore: number;
       theArcheryLevelsMore: number;
     }
+  // B-09b: a round a sworn hero's plan gives to a spell, in a fight his vow's bond forbids him spells (the Champion's,
+  // against another hero outside a battle's duel): he fights on instead
+  | {
+      kind: "a sworn hero's vow forbids him a spell, and he fights on";
+      actorName: string;
+      theVow: AVow;
+    }
   | {
       kind: 'within lurks the guardian blocking the path';
       mPower: string | undefined;
@@ -1068,6 +1075,7 @@ export const THE_AUDIENCE_OF_EACH_KIND_OF_A_PERSONAL_COMBATS_LINE: {
   "the guardian has turned the hoard's magic to its own use": "the fight's",
   'the hero enters the feature': "the fight's",
   "a sworn hero's vow lifts his skills for the fight": "the fight's",
+  "a sworn hero's vow forbids him a spell, and he fights on": "the fight's",
   'within lurks the guardian blocking the path': "the fight's",
   'the guardian is already wounded by someone before': "the fight's",
   "the guardian's speed and plan": "the fight's",
@@ -1294,6 +1302,7 @@ export const THE_TIER_OF_EACH_KIND_OF_A_PERSONAL_COMBATS_LINE: Readonly<
   "the guardian has turned the hoard's magic to its own use": 'k',
   'the hero enters the feature': 'k',
   "a sworn hero's vow lifts his skills for the fight": 'k',
+  "a sworn hero's vow forbids him a spell, and he fights on": 'd',
   'within lurks the guardian blocking the path': 'k',
   'the guardian is already wounded by someone before': 'k',
   "the guardian's speed and plan": 'k',
