@@ -57,12 +57,14 @@ handlers, which ESLint's command line doesn't read: `tests/static/the-templates-
 hands each to ESLint's API under the same block, a handler with its page's handler names.
 
 The harness runs itself. Claude Code hooks, committed in `.claude/settings.json`, check each edited file
-(`tools/hooks/after-edit.ts`: type check, ESLint, Prettier, about 1 s) and run `npm run check` before an agent may
+(`tools/hooks/after-edit.ts`: type check, ESLint, Prettier, about 1 s) and run the quick check before an agent may
 finish (`tools/hooks/before-stop.ts`), if its session edited a file of the repository with an edit tool: a conductor,
-or a session that only reads, stops without it. `npm run check` (`tools/checking-the-code/check.ts`) runs the import rules over all of `src/`
-(`npm run lint:arch`) and checks what the branch changes: the
-TypeScript tests that import a changed file (`vitest related`), or every level but page when anything else changed,
-since the test scripts load `site/` (built from `src/`) by file name and `vitest related` can't follow that.
+or a session that only reads, stops without it. `npm run check` (`tools/checking-the-code/check.ts`) is the quick check
+(the type check, ESLint and Prettier on the changed files, the import rules over all of `src/` with `npm run lint:arch`,
+and the ratchet: seconds), then the tests of what the branch changes: the TypeScript tests that import a changed file
+of `tests/` or `tools/` (`vitest related`), or every level but page when anything else changed: many tests reach the
+engine in ways imports don't show. Its header gives the times, and the files it leaves to `npm test` and CI. The Stop
+hook runs the quick check alone; the tests run before a push (`npm test`) and in CI.
 ESLint leaves out what git ignores (`.gitignore` and the clone's `.git/info/exclude`: the private plan's folder, the
 test reports). The edit hook, the check and `npm run lint:cached` share one cache (`node_modules/.cache/kc/eslint`,
 keyed on each file's text): about 2 s for the whole tree once warm. It can keep a type-aware finding stale when a type

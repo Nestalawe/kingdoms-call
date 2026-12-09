@@ -1,5 +1,8 @@
-// Claude Code hook, when the agent is about to finish (.claude/settings.json, Stop): runs npm run check
-// (tools/checking-the-code/check.ts). If it fails, the hook exits 2 and Claude Code gives the failures back to the agent, which carries
+// Claude Code hook, when the agent is about to finish (.claude/settings.json, Stop): runs the quick check, npm run
+// check without its tests (tools/checking-the-code/check.ts's runQuickCheck: the type check, lint, format, the import
+// rules and the ratchet, a few seconds). The tests run before a push (npm test, CLAUDE.md's commands) and in CI: once
+// src/ changes they take about 90 s on a Mac and minutes on Windows, too long for every stop (B-48a, a maintainer's
+// answer of 9 December 2026). If it fails, the hook exits 2 and Claude Code gives the failures back to the agent, which carries
 // on. To avoid an endless loop it blocks at most STOP_LIMIT times in a row; then it lets the agent stop and tells the
 // person running the session the words CLAUDE.md quotes ("npm run check still fails: tell a maintainer"). CI stays
 // the hard gate.
@@ -18,10 +21,12 @@ import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { z } from 'zod';
-import { CACHE, report, ROOT, runCheck } from '../checking-the-code/check.ts';
+import { CACHE, report, ROOT, runQuickCheck } from '../checking-the-code/check.ts';
 import { readInput } from './input.ts';
 
 export const STOP_LIMIT = 3;
+// The check this hook runs.
+export const theStopHooksCheck = runQuickCheck;
 export const GIVE_UP = '`npm run check` still fails: tell a maintainer';
 
 // After a check: whether to block this stop, and the new count of blocks in a row.
@@ -103,7 +108,7 @@ async function main(): Promise<number> {
   if (process.version !== pinned) {
     // Not the agent's to fix: tell the person, and let the agent stop.
     say({
-      systemMessage: `npm run check didn't run: Claude Code started with Node ${process.version}, and the checks need ${pinned} (.nvmrc). Start Claude Code with Node ${pinned} first on PATH.`,
+      systemMessage: `The quick check didn't run: Claude Code started with Node ${process.version}, and the checks need ${pinned} (.nvmrc). Start Claude Code with Node ${pinned} first on PATH.`,
     });
     return 0;
   }
@@ -115,7 +120,7 @@ async function main(): Promise<number> {
   const now = fingerprint();
   if (fs.existsSync(passedFile) && fs.readFileSync(passedFile, 'utf8') === now) return 0;
 
-  const steps = await runCheck();
+  const steps = await theStopHooksCheck();
   const ok = steps.every((s) => s.ok);
   if (ok) fs.writeFileSync(passedFile, now);
   const before = input.stop_hook_active && fs.existsSync(countFile) ? Number(fs.readFileSync(countFile, 'utf8')) : 0;
@@ -132,7 +137,7 @@ async function main(): Promise<number> {
       ? `\nThis is the last time this hook stops you. If you can't fix it, end your reply with: "${GIVE_UP}", and say what fails.`
       : '';
   process.stderr.write(
-    `npm run check failed (${String(blocked)} of ${String(STOP_LIMIT)}). Fix it before you finish.\n`,
+    `The quick check (npm run check without its tests) failed (${String(blocked)} of ${String(STOP_LIMIT)}). Fix it before you finish.\n`,
   );
   process.stderr.write(`${report(steps)}\n${last}\n`);
   return 2;
