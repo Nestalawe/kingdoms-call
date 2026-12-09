@@ -358,39 +358,44 @@ describe('the item and hit-point lines no matrix game reaches keep their values'
   });
 
   test("a skill's breakdown: no hero, no skills, an item of no effect or name, nowhere, no list, the Crown's bearer", () => {
-    const none = skillBonusBreakdown(null, 'spy', []);
-    expect(none).toEqual({ base: 0, items: 0, aura: 0, curse: 0, sources: [] });
+    const none = skillBonusBreakdown(null, 'spy', [], undefined);
+    expect(none).toEqual({ base: 0, items: 0, aura: 0, curse: 0, rules: 0, sources: [] });
     expect(none).not.toHaveProperty('total');
-    expect(effSkillOf(null, 'spy', [])).toBeUndefined();
-    expect(skillBonusBreakdown({ items: [] }, 'spy', null)).toEqual({
+    expect(effSkillOf(null, 'spy', [], undefined)).toBeUndefined();
+    expect(skillBonusBreakdown({ items: [] }, 'spy', null, undefined)).toEqual({
       base: 0,
       items: 0,
       aura: 0,
       curse: 0,
+      rules: 0,
       sources: [],
       total: 0,
       bonus: 0,
     });
     const ofNoName = { name: '', effect: { stat: 'spy', bonus: 1 }, tier: 1 };
     expect(
-      skillBonusBreakdown({ skills: { spy: 2 }, items: [{ name: 'A Pebble', tier: 1 }, ofNoName] }, 'spy', null)
-        .sources,
+      skillBonusBreakdown(
+        { skills: { spy: 2 }, items: [{ name: 'A Pebble', tier: 1 }, ofNoName] },
+        'spy',
+        null,
+        undefined,
+      ).sources,
     ).toEqual([{ label: 'an item', delta: 1, kind: 'item' }]);
     // the Crown: its bearer alive, of the same realm, on the same ground
     const bearer = (more: Obj = {}) => ({ id: 2, name: 'Bea', alive: true, player: 0, items: [theCrown()], ...more });
     const hero = (more: Obj = {}) => ({ id: 1, name: 'Ana', player: 0, skills: { spy: 2 }, items: [], ...more });
-    expect(skillBonusBreakdown(hero(), 'spy', [bearer({ location: undefined })]).aura).toBe(0); // he stands nowhere
-    expect(skillBonusBreakdown(hero({ location: 5 }), 'spy', {} as never).aura).toBe(0);
-    const beside = skillBonusBreakdown(hero({ location: 5 }), 'spy', [null, bearer({ location: 5 })]);
+    expect(skillBonusBreakdown(hero(), 'spy', [bearer({ location: undefined })], undefined).aura).toBe(0); // he stands nowhere
+    expect(skillBonusBreakdown(hero({ location: 5 }), 'spy', {} as never, undefined).aura).toBe(0);
+    const beside = skillBonusBreakdown(hero({ location: 5 }), 'spy', [null, bearer({ location: 5 })], undefined);
     expect(beside.aura).toBe(1);
     expect(beside.total).toBe(3);
     expect(beside.sources).toEqual([{ label: 'Crown of Command (Bea)', delta: 1, kind: 'aura' }]);
     const self = hero({ location: 5, alive: true, items: [theCrown()] });
-    expect(skillBonusBreakdown(self, 'spy', [self]).sources).toEqual([
+    expect(skillBonusBreakdown(self, 'spy', [self], undefined).sources).toEqual([
       { label: 'Crown of Command', delta: 1, kind: 'aura' },
     ]);
     expect(
-      skillBonusBreakdown(hero({ location: 5 }), 'spy', [bearer({ location: 5, name: undefined })]).sources,
+      skillBonusBreakdown(hero({ location: 5 }), 'spy', [bearer({ location: 5, name: undefined })], undefined).sources,
     ).toEqual([{ label: 'Crown of Command (undefined)', delta: 1, kind: 'aura' }]);
   });
 

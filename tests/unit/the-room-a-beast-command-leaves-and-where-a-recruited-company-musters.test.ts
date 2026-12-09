@@ -73,15 +73,15 @@ describe('the room a leader’s beast command leaves', () => {
       skills: { druid },
       armies,
     });
-    expect(beastCommandRoom(hero(null, 0, [birds, ents]), [])).toBe(Infinity);
-    expect(beastCommandRoom(null, [])).toBe(Infinity);
-    expect(beastCommandRoom(hero(0, 3, [birds, foot, deadBirds, null]), [])).toBe(2);
-    expect(beastCommandRoom(hero(0, 1, [birds, ents]), [])).toBe(0);
+    expect(beastCommandRoom(hero(null, 0, [birds, ents]), [], undefined)).toBe(Infinity);
+    expect(beastCommandRoom(null, [], undefined)).toBe(Infinity);
+    expect(beastCommandRoom(hero(0, 3, [birds, foot, deadBirds, null]), [], undefined)).toBe(2);
+    expect(beastCommandRoom(hero(0, 1, [birds, ents]), [], undefined)).toBe(0);
     // Druid counts to 9 (the whole skill): a trained Druid 7 leading two beasts has room for five
-    expect(beastCommandRoom(hero(0, 7, [birds, ents]), [])).toBe(5);
+    expect(beastCommandRoom(hero(0, 7, [birds, ents]), [], undefined)).toBe(5);
     // a hero with no companies, and no heroes handed to read an aura beside: his Druid alone
-    expect(beastCommandRoom({ ...hero(0, 3, []), armies: undefined }, undefined)).toBe(3);
-    expect(beastCommandRoom({ ...hero(0, 2, [birds]), armies: null }, null)).toBe(2);
+    expect(beastCommandRoom({ ...hero(0, 3, []), armies: undefined }, undefined, undefined)).toBe(3);
+    expect(beastCommandRoom({ ...hero(0, 2, [birds]), armies: null }, null, undefined)).toBe(2);
   });
 });
 

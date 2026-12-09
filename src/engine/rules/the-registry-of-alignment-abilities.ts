@@ -45,6 +45,7 @@ import {
   A_HEROS_OWN_ALIGNMENT_MAKES_HIM_UNDEAD,
   A_REALMS_ALIGNMENT_KEEPS_THE_GRAVES_ON_ITS_LAND,
 } from './alignment-abilities/the-graves-and-the-undead-of-a-realms-alignment.ts';
+import { A_REALMS_ALIGNMENT_RAISES_THE_LEVEL_A_HEROS_SKILL_COUNTS_AT } from './alignment-abilities/a-heros-skill-as-his-realms-alignment-raises-it.ts';
 import { WHO_MAY_GIVE_AN_ALIGNMENT_ORDER } from './alignment-abilities/who-may-give-an-alignment-order.ts';
 import type {
   ABeatenHostsCompanies,
@@ -52,6 +53,7 @@ import type {
   TheCheckAnAlignmentOrderRefusesAHeroOn,
   ABlessAsARealmsAlignmentWeighsIt,
   AResearchARealmsAlignmentMayHelp,
+  AHerosSkillAsARealmsAlignmentWeighsIt,
   AChanceOfZealOnConsecratedGround,
   AnAttackerOnConsecratedGround,
   ASideAsItsFervourIsWeighed,
@@ -146,6 +148,12 @@ export const THE_REGISTRY_OF_ALIGNMENT_ABILITIES = {
     strength: {
       "a realm's alignment strengthens its defence of its own ground":
         A_REALMS_ALIGNMENT_STRENGTHENS_ITS_DEFENCE_OF_ITS_OWN_GROUND['righteous-defence'],
+    },
+  },
+  'good-alignment-skill': {
+    aHerosStanding: {
+      "a realm's alignment raises the level a hero's skill counts at":
+        A_REALMS_ALIGNMENT_RAISES_THE_LEVEL_A_HEROS_SKILL_COUNTS_AT['good-alignment-skill'],
     },
   },
   'home-of-the-wild': {
@@ -300,6 +308,7 @@ export const THE_ORDER_OF_EACH_STAGE_OF_THE_ALIGNMENT_ABILITIES = {
   },
   aHerosStanding: {
     "a hero's own alignment makes him undead": ['an-undead-hero-is-undead-in-personal-combat'],
+    "a realm's alignment raises the level a hero's skill counts at": ['good-alignment-skill'],
   },
 } as const satisfies {
   readonly [H in HookPointName]?: {
@@ -593,4 +602,19 @@ export function isAHeroOfTheAlignmentUndeadInPersonalCombat(theAlignment: string
   return theAbilitiesOfTheStageAnAlignmentHolds(theAlignment, A_HEROS_STANDING[theStage]).some(
     (slug) => ENTRIES[slug].aHerosStanding?.[theStage]?.() ?? false,
   );
+}
+
+/** The runner of "aHerosStanding: a realm's alignment raises the level a hero's skill counts at" (skillBonusBreakdown,
+ *  which effStat and the report's effective skills ask): the levels the abilities of the alignment of the realm the hero
+ *  serves add to his skill (R-260), added; the caller adds them as an item's bonus, within the skill's ceiling (R-261).
+ *  A realm of none reads as its constant. */
+export function theLevelsARealmsAlignmentRaisesAHerosSkillBy(
+  theAlignment: string | null | undefined,
+  facts: AHerosSkillAsARealmsAlignmentWeighsIt,
+): number {
+  const theStage = "a realm's alignment raises the level a hero's skill counts at";
+  return theAbilitiesOfTheStageAnAlignmentHolds(
+    theAlignmentARealmReadsAs(theAlignment),
+    A_HEROS_STANDING[theStage],
+  ).reduce((theLevels, slug) => theLevels + (ENTRIES[slug].aHerosStanding?.[theStage]?.(facts) ?? 0), 0);
 }

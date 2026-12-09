@@ -530,6 +530,7 @@ test("the abilities' numbers are the ones the books state today", () => {
     'skeletal-fervour': { underTheKing: 1.5, underAnyOtherCommander: 1.3 },
     'consecrated-ground-weakens-an-unholy-attacker': { theShareWeaker: 15 },
     'righteous-defence': { theShareStronger: 10 },
+    'good-alignment-skill': { theLevelsHigher: 1, theLeastTrainedLevel: 1 },
     'home-of-the-wild': { theStrengthOfACreature: 1.5 },
     'reign-of-fear': { theStrengthOfAMonster: 1.5 },
     'the-deathless-march': {},

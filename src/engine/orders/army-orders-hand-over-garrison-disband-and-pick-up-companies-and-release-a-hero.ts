@@ -4,6 +4,7 @@ import {
   THE_RACE_A_COMPANY_OR_PROVINCE_OF_NO_RACE_READS_AS,
 } from '../../content/kingdoms-call-data.ts';
 import { beastCommandRoom, theBeastCommandAsALineTellsIt } from '../world/tables.ts';
+import { theAlignmentOfTheRealmAHeroServes } from '../heroes/skills-and-hp.ts';
 import { unitAsItsRealmSeesIt } from '../rules-on-plain-values/beasts-a-hero-may-lead-and-the-druid-each-unit-needs.ts';
 import {
   aHandOverOnOpenWaterIsRefusedOnTheAccountOf,
@@ -233,7 +234,7 @@ export function resolveLeaveOrTransferArmyOrder(
   if (recip2) {
     const _byTheRoom = theCompaniesALeaderTakesUpToHisBeastCommandsRoom(
       removed,
-      beastCommandRoom(recip2, G.characters),
+      beastCommandRoom(recip2, G.characters, theAlignmentOfTheRealmAHeroServes(G.players, recip2)),
       unitAsItsRealmSeesIt,
     );
     const _stay: Army[] = _byTheRoom.left;
@@ -244,7 +245,11 @@ export function resolveLeaveOrTransferArmyOrder(
         type: 'hire',
         fact: {
           kind: "beasts beyond the recipient's beast command stay with the giver",
-          beastCommand: theBeastCommandAsALineTellsIt(recip2, G.characters),
+          beastCommand: theBeastCommandAsALineTellsIt(
+            recip2,
+            G.characters,
+            theAlignmentOfTheRealmAHeroServes(G.players, recip2),
+          ),
           units: theUnitsAsTheLineNamesThem(_stay),
           heroName: c.name,
         },
@@ -734,7 +739,11 @@ export function resolvePickUpArmyOrder(
   // Item 24 (2026-10-12): beasts taken up beyond the leader's Druid go back where they came from.
   {
     const _new = (asItsGuardReadsIt(c.armies) ?? []).filter((a) => !_pickBefore.includes(a));
-    const _room = beastCommandRoom({ ...c, armies: _pickBefore }, G.characters);
+    const _room = beastCommandRoom(
+      { ...c, armies: _pickBefore },
+      G.characters,
+      theAlignmentOfTheRealmAHeroServes(G.players, c),
+    );
     const { taken: _keepN, left: _backB } = theCompaniesALeaderTakesUpToHisBeastCommandsRoom(
       _new,
       _room,
@@ -748,7 +757,7 @@ export function resolvePickUpArmyOrder(
         type: 'hire',
         fact: {
           kind: "beasts taken up beyond the leader's beast command go back",
-          beastCommand: theBeastCommandAsALineTellsIt(c, G.characters),
+          beastCommand: theBeastCommandAsALineTellsIt(c, G.characters, theAlignmentOfTheRealmAHeroServes(G.players, c)),
           units: theUnitsAsTheLineNamesThem(_backB),
           comradeName: _pickSrc ? _pickSrc.name : null,
           provinceName: prov.name,

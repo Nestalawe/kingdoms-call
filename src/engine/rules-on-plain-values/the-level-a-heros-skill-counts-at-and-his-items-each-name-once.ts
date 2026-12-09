@@ -52,7 +52,8 @@ export function theTrainedLevelOfAHerosSkillThatCounts(skill: string, theTrained
 }
 
 /** The level a hero's skill counts at: the share of his trained level that counts, plus his items' bonus (each name
- *  once), a Crown of Command's aura and a Curse's cut (negative), from 0 to 5, or to 9 for a skill whose bonuses
+ *  once), a Crown of Command's aura, a Curse's cut (negative) and the levels his realm's rules add (B-09b: R-261, as
+ *  an item's bonus, never to his trained level), from 0 to 5, or to 9 for a skill whose bonuses
  *  stack past 5 (melee, archery, the five schools) or whose trained levels count to 9 (Druid). */
 export function theLevelAHerosSkillCountsAt(
   skill: string,
@@ -60,6 +61,7 @@ export function theLevelAHerosSkillCountsAt(
   hisItemsBonus: number,
   theAurasBonus: number,
   theCursesCut: number,
+  theLevelsHisRealmsRulesAdd: number,
 ): number {
   // TRAINING tops out at 5 for benefit purposes — levels 6-9 buy mastery perks and mastery ORDERS
   // instead of further scaling, which is the documented rule the engine is tuned around (see the
@@ -75,5 +77,8 @@ export function theLevelAHerosSkillCountsAt(
   // skill all read this figure.)
   const _trained = theTrainedLevelOfAHerosSkillThatCounts(skill, theTrainedLevel);
   const _ceiling = ITEM_UNCAPPED_SKILLS.has(skill) || FULL_RANGE_SKILLS.has(skill) ? SKILL_MAX : SKILL_BENEFIT_CAP;
-  return Math.max(0, Math.min(_ceiling, _trained + hisItemsBonus + theAurasBonus + theCursesCut));
+  return Math.max(
+    0,
+    Math.min(_ceiling, _trained + hisItemsBonus + theAurasBonus + theLevelsHisRealmsRulesAdd + theCursesCut),
+  );
 }

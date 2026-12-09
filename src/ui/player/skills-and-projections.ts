@@ -106,6 +106,8 @@ export const BONUS_KIND_P = {
   title: { c: '#6a4a9a', bg: '#ece5f6', label: 'Title' },
   perk: { c: '#1f6f6f', bg: '#dcefef', label: 'Perk' },
   discovery: { c: '#2a5a8a', bg: '#dde9f5', label: 'Discovery' },
+  // a level his realm's alignment's rules add (B-09b: Good's Tactical)
+  alignment: { c: '#2d6a2d', bg: '#e1efe1', label: 'Alignment' },
   // was a hardcoded #8b1a1a — an off-palette near-miss for the portal's own --crimson, and it
   // disagreed with the no-sources fallback a few lines below, which already paints a negative delta
   // with var(--crimson). One token, used by both branches, so every penalty reads the same red.

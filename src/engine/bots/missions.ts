@@ -1160,17 +1160,23 @@ export const BOT_LAIR_STRONG_ITEMS = (): readonly number[] => [
     THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.lair.theFightingSkillAHeroHasToAskOfPowerfulLairsEarly,
     THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.lair.theFightingSkillAHeroHasToAskOfLegendaryLairsEarly,
   ]; // 2026-09-29 (Toby, study C4): lowered
-export function botLairStrongFor(c: Character | null | undefined, g: number) {
+/** Whether a hero is strong enough to ask of a lair of the grade: his items, or his best fighting skill as the turn
+ *  counts it (`theAlignmentOfHisRealm`: the realm he serves, R-260). */
+export function botLairStrongFor(
+  c: Character | null | undefined,
+  g: number,
+  theAlignmentOfHisRealm: string | null | undefined,
+) {
   if (!c || g < 1 || g > 3) return false;
   const n = activeItems(c).length;
   const best = Math.max(
     ...['melee', 'archery', 'elemental', 'necromancy', 'psychic', 'white'].map(
-      (k) => Number(effSkillOf(c, k, [])) || 0,
+      (k) => Number(effSkillOf(c, k, [], theAlignmentOfHisRealm)) || 0,
     ),
   );
   return n >= Number(BOT_LAIR_STRONG_ITEMS()[g]) || best >= Number(BOT_LAIR_STRONG_SKILL()[g]);
 }
-export function botLairTiers(c: Character) {
+export function botLairTiers(c: Character, theAlignmentOfHisRealm: string | null | undefined) {
   const K: Readonly<Partial<Record<string, number>>> = asItsGuardReadsIt(c._botLairKills) ?? {};
   const k = (g: number) => Number(K[String(BOT_LAIR_GN[g])]) || 0;
   const lad: NonNullable<Character['_botLadder']> = asItsGuardReadsIt(c._botLadder) ?? {};
@@ -1182,7 +1188,7 @@ export function botLairTiers(c: Character) {
     cur < 3 &&
     (k(cur) >= BOT_LAIR_PROMOTE_AT() ||
       k(cur + 1) >= theAlliesAndLairs.theLairsOfTheGradeAboveClearedThatKeepAHeroAskingAboutIt ||
-      botLairStrongFor(c, cur + 1)) &&
+      botLairStrongFor(c, cur + 1, theAlignmentOfHisRealm)) &&
     k(cur) >= (Number(lad.retryAt) || 0)
   )
     up = cur + 1;
@@ -1225,7 +1231,7 @@ export function botLairPlan(
       ? r
       : null;
   }; // an assessment still good for him
-  let T = botLairTiers(c);
+  let T = botLairTiers(c, input.realm()?.alignment);
   // a fresh "below the bar" on the grade above: clear two more of his own grade before he asks again
   if (
     T.up != null &&
@@ -1246,7 +1252,7 @@ export function botLairPlan(
     !((Number(lad.retryAt) || 0) > T.k(T.cur))
   ) {
     lad.retryAt = T.k(T.cur) + BOT_LAIR_RETRY_EXTRA();
-    T = botLairTiers(c);
+    T = botLairTiers(c, input.realm()?.alignment);
   }
   const mhp0 = c.maxHp,
     hp0 = asItsGuardReadsIt(c.hp) ?? mhp0;

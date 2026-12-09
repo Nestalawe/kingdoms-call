@@ -3,7 +3,7 @@ import { kcRng } from './rng.ts';
 import { QUALITY_TIERS } from './army-tables.ts';
 import { unitBaseStrength } from './rules-on-plain-values/unit-types-and-base-strength.ts';
 import { whereACompanyThatLeavesNoGraveReturns } from './rules-on-plain-values/a-company-that-leaves-no-grave-a-summoned-elemental-a-groves-ents-or-a-wild-hunts-beast.ts';
-import { effSkillOf } from './heroes/skills-and-hp.ts';
+import { effSkillOf, theAlignmentOfTheRealmAHeroServes } from './heroes/skills-and-hp.ts';
 import { armyUnitName } from './dice-and-army-names.ts';
 import { noteServedRealm } from './heroes/charms-and-neutrals.ts';
 import { whatARealmsDiscoveriesAddToAFallenUnitsFlightHome } from './rules/the-registry-of-discovery-effects.ts';
@@ -23,6 +23,7 @@ type TheGraveLoreAsItsGuardsReadIt =
 /** A realm as its grave lore is kept: the lore, written whole where it isn't a record. */
 interface ARealmAsItsGraveLoreIsKept {
   _graveIntel?: TheGraveLoreAsItsGuardsReadIt;
+  readonly alignment?: string | undefined;
 }
 /** A grave as the lore counts it: its unit's type and quality (each may be missing). */
 interface AGraveAsTheLoreCountsIt {
@@ -204,7 +205,11 @@ export function senseGravesUnderfoot<AProvince extends AProvinceAsItsGravesAreSe
   // SCOPE TRAP: runTurn declares its own effStat() helper, which is invisible to
   // this module-level function — calling it threw ReferenceError and aborted EVERY turn. Go straight
   // to the shared source of truth instead; runTurn's effStat() is only a thin wrapper over this.
-  if (Number(effSkillOf(c, 'necromancy', state?.characters ?? [])) < 1) return false;
+  if (
+    Number(effSkillOf(c, 'necromancy', state?.characters ?? [], theAlignmentOfTheRealmAHeroServes(state?.players, c))) <
+    1
+  )
+    return false;
   if (!state) throw new TypeError("Cannot read properties of the state (reading 'players')");
   const pl = (state.players ?? [])[c.player];
   if (!pl) return false;

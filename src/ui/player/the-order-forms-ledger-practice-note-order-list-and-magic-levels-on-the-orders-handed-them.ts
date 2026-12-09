@@ -756,16 +756,23 @@ export const rawMagicLvl = (charObj: AHerosSkillsAsTheFormReadsThem | null | und
 
 // The level of a magic school the order form offers spells by: the level the turn casts at (R-135, question 45 (c)),
 // asked of the turn's own rule (theLevelAHerosSkillCountsAt: his trained level counts to 5, then his items' bonus and
-// the aura stack to 9). The items' bonus and the aura are the report's (skillEff: each item name once, an equipped
-// slot item only, a Crown of Command worn by a hero of his realm in his province, R-120); the trained level is the
-// hero's own, or the one his earlier Practice orders project (projectedMagicLevels). A Curse ends with the turn, so no
-// report shows one. The form forecasts from the report: if the Crown's wearer leaves before the cast, the turn casts
+// the aura stack to 9). The items' bonus, the aura and the levels his realm's alignment's rules add (R-261) are the
+// report's (skillEff: each item name once, an equipped slot item only, a Crown of Command worn by a hero of his realm in
+// his province, R-120); the trained level is the hero's own, or the one his earlier Practice orders project
+// (projectedMagicLevels). A Curse ends with the turn, so no report shows one. The form forecasts from the report: if the Crown's wearer leaves before the cast, the turn casts
 // without it.
 export function effMagicLvl(charObj: AHerosSkillsAsTheFormReadsThem | null | undefined, school: string): number {
   const levels = charObj?.skills ?? {};
   const trained = (levels[school] ?? 0) || 0;
   const eff = charObj?.skillEff?.[school];
-  return theLevelAHerosSkillCountsAt(school, trained, (eff?.items ?? 0) || 0, (eff?.aura ?? 0) || 0, 0);
+  return theLevelAHerosSkillCountsAt(
+    school,
+    trained,
+    (eff?.items ?? 0) || 0,
+    (eff?.aura ?? 0) || 0,
+    0,
+    (eff?.rules ?? 0) || 0,
+  );
 }
 
 // 2026-10-13 (item 2, Toby): the level each magic school may have reached by phase `ph`, assuming

@@ -1849,6 +1849,23 @@ export interface AResearchARealmsAlignmentMayHelp {
   readonly theSageLevel: number;
 }
 
+/** Where a hero's skill is read, as a rule that raises it may ask (B-09b): anywhere (every reader of effStat and the
+ *  report's effective skills), against a lair's guardians, or in a personal combat outside a battle's duel. A rule of
+ *  any situation acts in all three. */
+export type TheSituationAHerosSkillIsReadIn =
+  'any' | "against a lair's guardians" | "in personal combat outside a battle's duel";
+
+/** A hero's skill as a rule of his realm's alignment weighs it (skillBonusBreakdown: the alignment abilities' registry,
+ *  B-09b). A later rule that reads more of him (a vow) adds its fact here. */
+export interface AHerosSkillAsARealmsAlignmentWeighsIt {
+  /** The skill, by its key. */
+  readonly theSkill: string;
+  /** His trained level in it, as his skills hold it (none: 0). */
+  readonly theTrainedLevel: number;
+  /** Where the skill is read. */
+  readonly theSituation: TheSituationAHerosSkillIsReadIn;
+}
+
 /** The hero who gives an alignment order, as the checks of who may give it read him (its resolver: the alignment
  *  abilities' registry, P1-19aw2). */
 export interface AHeroAsTheChecksOfAnAlignmentOrderReadHim {
@@ -2720,6 +2737,12 @@ export interface TheStagesOfEachHookPoint {
     /** Whether an ability of a hero's own alignment makes him one of the undead in personal combat (his combatant, as
      *  personal combat builds it: the alignment abilities' registry, P1-19ax2). */
     readonly "a hero's own alignment makes him undead": () => boolean;
+    /** The levels an ability of the alignment of the realm a hero serves (R-260) adds to the level his skill counts
+     *  at, as an item's bonus adds, within the skill's ceiling (R-261); the runner adds them (skillBonusBreakdown:
+     *  the alignment abilities' registry, B-09b). */
+    readonly "a realm's alignment raises the level a hero's skill counts at": (
+      facts: AHerosSkillAsARealmsAlignmentWeighsIt,
+    ) => number;
     /** The hit points a held item adds to its bearer's maximum (itemMaxHpBonus, and applyItemMaxHp to know whether
      *  an item granted or lost changes it; the items' registry: the runner counts two copies of one name once). */
     readonly 'maximum HP': (theItem: AHeldCopysOwnNumbers) => number;

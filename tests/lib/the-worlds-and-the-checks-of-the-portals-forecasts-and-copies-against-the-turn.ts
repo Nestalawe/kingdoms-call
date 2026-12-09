@@ -62,7 +62,7 @@ import {
   itemUsableBy,
 } from '../../src/engine/rules-on-plain-values/items-slots-races-and-who-may-use-them.ts';
 import { MITHRIL_ARMOUR } from '../../src/engine/heroes/fame-and-consecration.ts';
-import { effSkillOf } from '../../src/engine/heroes/skills-and-hp.ts';
+import { effSkillOf, theAlignmentOfTheRealmAHeroServes } from '../../src/engine/heroes/skills-and-hp.ts';
 import {
   skillFameLabelM,
   topSkillOf,
@@ -3671,10 +3671,14 @@ export function effMagicLvlOnStagedHeroes(c: Copies, form: TheOrderFormsSpells):
   const saved = (h: Obj) => objects(world.state['characters']).find((x) => x['id'] === h['id']) ?? {};
   const reported = (h: Obj) => objects(world.report['characters']).find((x) => x['id'] === h['id']) ?? {};
   const chars = objects(world.state['characters']);
+  // the realms as the alignment of the one a hero serves is read (R-260)
+  const realms = objects(world.state['players']).map((p) => ({
+    alignment: typeof p['alignment'] === 'string' ? p['alignment'] : undefined,
+  }));
   const out: Comparison[] = staged.map(({ name, school }, i) => {
     const h = heroes[i] ?? {};
     return compare([name, school], c.effMagicLvl(reported(h), school), {
-      answer: effSkillOf(saved(h), school, chars),
+      answer: effSkillOf(saved(h), school, chars, theAlignmentOfTheRealmAHeroServes(realms, saved(h))),
       changed: false,
     });
   });

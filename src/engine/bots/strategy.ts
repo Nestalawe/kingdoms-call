@@ -184,8 +184,9 @@ function theHopsABotsColumnMayMakeInASeason(
   ); // illusions set no pace
   // the aura of a hero of his own realm beside him: its own heroes (B-17cg); his realm's discoveries: its own record
   const heroes = [...input.heroes()];
-  const hisSkill = (theSkill: string) => Number(effSkillOf(c, theSkill, heroes)) || 0;
   const hisRealm = c.player === input.seat ? input.realm() : null;
+  // his skills as the turn counts them, his realm's alignment's rules among them (R-260: the realm he serves)
+  const hisSkill = (theSkill: string) => Number(effSkillOf(c, theSkill, heroes, hisRealm?.alignment)) || 0;
   // the minor titles as its Titles card lists them, the holders the turn's start works out from the same world
   // (B-17cg): none before the titles are public
   const theMinorTitles = input.view().titles.minor;
@@ -1203,6 +1204,7 @@ export function botCastLimit(input: TheInputAComputerRealmPlansFrom, c: Characte
       pr && raw < 5 ? { ...c, skills: { ...c.skills, [school]: Math.min(5, raw + pr) } } : c,
       school,
       [...input.heroes()], // the aura of a hero of his own realm beside him (B-17cg)
+      c.player === input.seat ? input.realm()?.alignment : undefined, // his realm's alignment's rules (R-260)
     ),
   ); // a hero's figure, a number (effSkillOf gives none only for no hero)
   // the casts his minor titles add in his best school as he stands before the practice (the Warlock's): the Cast Spell

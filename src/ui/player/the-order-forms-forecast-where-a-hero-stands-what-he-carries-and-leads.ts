@@ -64,7 +64,13 @@ export type TheEffectiveLevelsBySkill = Readonly<
   Partial<
     Record<
       string,
-      { readonly total?: unknown; readonly items?: number | undefined; readonly aura?: number | undefined }
+      {
+        readonly total?: unknown;
+        readonly items?: number | undefined;
+        readonly aura?: number | undefined;
+        /** The levels his realm's alignment's rules add (B-09b, R-261); none in a report from before them. */
+        readonly rules?: number | undefined;
+      }
     >
   >
 >;

@@ -11,6 +11,7 @@ import {
   MONSTER_ARMIES,
 } from '../rules-on-plain-values/units-that-fly-sail-or-can-be-carried-through-the-air.ts';
 import { beastCommandCount, beastCommandRoom } from '../world/tables.ts';
+import { theAlignmentOfTheRealmAHeroServes } from '../heroes/skills-and-hp.ts';
 import { d100 } from '../dice-and-army-names.ts';
 import { TM, skillLevel } from '../titles/perks.ts';
 import {
@@ -177,7 +178,7 @@ export function resolveWildCallingOrder(
   const _wcWon: Army[] = [];
   const _wcHeard: WhereAWildCallingToreBeastsFrom[] = [];
   let _wcCalled = 0;
-  const _wcRoom = beastCommandRoom(c, G.characters); // item 24: no more answer than the caller's Druid has room for
+  const _wcRoom = beastCommandRoom(c, G.characters, theAlignmentOfTheRealmAHeroServes(G.players, c)); // item 24: no more answer than the caller's Druid has room for
   const _wcSift = (
     arr: (Army | null | undefined)[] | null | undefined,
     from: WhereAWildCallingToreBeastsFrom | null,

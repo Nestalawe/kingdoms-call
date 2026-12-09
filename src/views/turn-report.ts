@@ -370,8 +370,8 @@ export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheR
     // speed the player was shown while the engine moved them at the higher rate. Same stack as
     // setMovePool.
     // (the Crown of Command's bearer is one of the realm's own heroes beside him: its own heroes are enough to find him)
-    const marchLvl = effSkillOf(c, 'march', view.ownHeroes);
-    const navalLvl = effSkillOf(c, 'naval', view.ownHeroes);
+    const marchLvl = effSkillOf(c, 'march', view.ownHeroes, player.alignment);
+    const navalLvl = effSkillOf(c, 'naval', view.ownHeroes, player.alignment);
     const _repPl = c.player != null ? player : null;
     function repSpd(a: AUnitAsTheReportShowsIt) {
       const base = a.speed || 3;
@@ -484,12 +484,13 @@ export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheR
               items: number;
               aura: number;
               curse: number;
+              rules: number;
               sources: ReturnType<typeof skillBonusBreakdown>['sources'];
             }
           >
         > = {};
         ABILITIES_P.forEach((k) => {
-          const b = skillBonusBreakdown(c, k, view.ownHeroes);
+          const b = skillBonusBreakdown(c, k, view.ownHeroes, player.alignment);
           if (b.base > 0 || Number(b.total) > 0)
             out[k] = {
               base: b.base,
@@ -498,6 +499,7 @@ export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheR
               items: b.items,
               aura: b.aura,
               curse: b.curse,
+              rules: b.rules,
               sources: b.sources,
             };
         });
@@ -532,7 +534,7 @@ export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheR
       orderChance: (() => {
         const pl = player;
         const has = (id: string) => (pl.discoveries ?? []).some((d) => d.id === id);
-        const eff = (k: string) => effSkillOf(c, k, view.ownHeroes);
+        const eff = (k: string) => effSkillOf(c, k, view.ownHeroes, player.alignment);
         const raw = (k: string) => {
           const levels: Readonly<Partial<Record<string, number>>> = asItsGuardReadsIt(c.skills) ?? {}; // by any skill
           return Math.max(0, Math.min(9, Number(levels[k]) || 0));

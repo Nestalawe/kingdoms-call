@@ -238,7 +238,8 @@ export function heroesBesideHim(S: State, me: number, hero: Character): Characte
   const asSaved = (c: Character) => structuredClone(c) as unknown as GameState['characters'][number];
   const mightHaveSlippedBy = (c: Character) =>
     c.player == null &&
-    (Math.min(5, Number(effSkillOf(asSaved(c), 'spy', S.characters)) || 0) > 0 || perkTier(c, 'illusory') >= 1);
+    (Math.min(5, Number(effSkillOf(asSaved(c), 'spy', S.characters, undefined)) || 0) > 0 ||
+      perkTier(c, 'illusory') >= 1);
   return S.characters
     .filter(
       (c) =>

@@ -1,5 +1,5 @@
 // The count of each alignment ability's use by its key (B-17c): how the balance matrix counts, per realm per game, the
-// use of each of the 52 alignment abilities (ALIGNMENT_ABILITIES, src/content/alignment-abilities-their-keys-names-
+// use of each of the 51 alignment abilities (ALIGNMENT_ABILITIES, src/content/alignment-abilities-their-keys-names-
 // numbers-and-words.ts). Each key has one counting rule, and a key with none fails to compile (`satisfies
 // Record<AlignmentAbilitySlug, …>`):
 // - by a line's kind: each line of one of its kinds, for the realm the line names in a given place (the Terror
@@ -25,6 +25,7 @@ import {
 } from '../../src/content/alignment-abilities-their-keys-names-numbers-and-words.ts';
 import { THE_STATES_TWO_REALMS_STAND_IN } from '../../src/content/the-relations-between-two-realms-the-three-states-a-pair-stands-in-and-the-treat-declaration.ts';
 import { getDruidLevel } from '../../src/engine/rules-on-plain-values/beasts-a-hero-may-lead-and-the-druid-each-unit-needs.ts';
+import { SKILL_BENEFIT_CAP } from '../../src/engine/rules-on-plain-values/the-level-a-heros-skill-counts-at-and-his-items-each-name-once.ts';
 import {
   CREATURE_ARMIES,
   MONSTER_ARMIES,
@@ -230,6 +231,29 @@ const theUndeadHeroesInADuel = (
     return duels && hero.alignment === 'Undead' && typeof hero.player === 'number' ? [hero.player] : [];
   });
 
+/** A force drawn up for a battle between heroes, its header naming its commander's Tactical: its commander, found by
+ *  his name among the heroes before the turn, when his trained Tactical is one Good's alignment skill raises (from its
+ *  row's least level to below the ceiling, where a level more counts). */
+const theCommandersWhoseTacticalTheirRealmRaises = (
+  fact: Extract<LineFact, { kind: 'a force drawn up for battle' }>,
+  _line: ALineAsTheCountReadsIt,
+  turn: ATurnAsTheCountReadsIt,
+): readonly number[] => {
+  const theForce = fact.theForce;
+  if (theForce.kind !== 'a hero, with the realm he serves' || !theForce.servesARealm) return [];
+  if (fact.howItComesOn?.tacticalLevel == null) return [];
+  const theRow = ALIGNMENT_ABILITIES['good-alignment-skill'];
+  return (turn.before.characters ?? []).flatMap((c) => {
+    const trained = c.skills?.[theRow.theSkillItRaises] ?? 0;
+    return c.name === theForce.heroName &&
+      typeof c.player === 'number' &&
+      trained >= theRow.theNumbers.theLeastTrainedLevel.value &&
+      trained < SKILL_BENEFIT_CAP
+      ? [c.player]
+      : [];
+  });
+};
+
 /** How each alignment ability's use is counted, by its key. */
 export const HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED = {
   'neutral-trade': byAFact('a realm collects its taxes', (fact, line) =>
@@ -276,6 +300,9 @@ export const HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED = {
       { kind: 'the defenders of a province defend ground held justly', realm: 'each realm it names but its actor' },
     ],
   },
+  // each commander of its realm whose Tactical a battle between heroes counts a level higher: his trained level from
+  // the row's least to below the ceiling (a battle against a province's defenders names no Tactical in its header)
+  'good-alignment-skill': byAFact('a force drawn up for battle', theCommandersWhoseTacticalTheirRealmRaises),
   'home-of-the-wild': {
     by: 'not countable yet',
     why: "the strength ladder's units line carries it among a unit's modifiers, but names neither its side nor its realm: only the order of the lines ties it to its side (KD-533)",

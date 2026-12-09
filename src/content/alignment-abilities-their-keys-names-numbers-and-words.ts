@@ -63,6 +63,8 @@ interface AnAlignmentAbilityAlwaysOn extends WhatEveryAlignmentAbilityGives {
   readonly theCreedsItActsAgainst?: readonly (typeof KC_ALIGNMENTS)[number][];
   /** The skill it gives a hero, by its key, where it gives one (P1-19ay1: a king's starting skill, a wanderer's). */
   readonly theSkillItGives?: (typeof KC_SKILLS)[number];
+  /** The skill it makes a hero count levels higher, by its key, where it raises one (B-09b: Good's alignment skill). */
+  readonly theSkillItRaises?: (typeof KC_SKILLS)[number];
   /** The land terrains world creation deals its realms' home from, where it sets them (B-09a: a Druidic home), in the
    *  order the die reads them. */
   readonly theTerrainsItsHomeIsDealtFrom?: readonly ('plain' | 'forest' | 'mountain' | 'desert' | 'jungle')[];
@@ -290,6 +292,30 @@ export const ALIGNMENT_ABILITIES = {
         inTheIntrosTable: '+{N} when defending your own provinces',
         inTheReportsSummary: 'Righteous Defence: any army defending a province you own fights at +{N}',
         inTheJoinForm: '+{N} strength defending land you own',
+      },
+    },
+  },
+  // a Good realm's alignment skill (B-09b): every hero serving a Good realm (R-260) with at least one trained level of
+  // Tactical counts it a level higher, as an item's bonus counts, within its ceiling of 5; his trained level stays, so
+  // no mastery comes of it (R-261). "aHerosStanding: a realm's alignment raises the level a hero's skill counts at"
+  'good-alignment-skill': {
+    howItIsUsed: 'always on',
+    alignment: 'Good',
+    theSkillItRaises: 'tactical',
+    theNumbers: {
+      theLevelsHigher: {
+        value: 1,
+        writtenAs: 'as a word',
+        inItsCreedsSection: 'it counts {N} level higher, up to the usual limit of 5',
+        inTheIntrosTable: 'once trained, counts {N} level higher',
+        inTheReportsSummary: 'it counts {N} level higher, up to the usual limit of 5',
+        inTheJoinForm: 'trained Tactical counts {N} level higher',
+      },
+      theLeastTrainedLevel: {
+        value: 1,
+        writtenAs: 'as a word',
+        inItsCreedsSection: 'for each hero of yours who has trained it to level {N} or more',
+        inTheReportsSummary: 'for each hero of yours who has trained it to level {N} or more',
       },
     },
   },

@@ -4,7 +4,7 @@ import { KC_A_HEROS_WAGE_IN_SERVICE } from '../../content/kingdoms-call-data.ts'
 import { theInitiativeAHeroActsBy } from '../rules-on-plain-values/the-order-the-heroes-act-in-a-phase-and-who-must-act-first.ts';
 import { activeItems } from '../items/equipment.ts';
 import { theHerosItemsHideHisFace } from '../rules/the-registry-of-magic-item-effects.ts';
-import { effSkillOf, skillBonusBreakdown } from './skills-and-hp.ts';
+import { effSkillOf, skillBonusBreakdown, theAlignmentOfTheRealmAHeroServes } from './skills-and-hp.ts';
 import type { ASourceOfASkillsBonus } from './skills-and-hp.ts';
 import { theSkillsARealmHasEarnedOfAHeroAsTheWorldStands } from '../rules-on-plain-values/the-skills-a-realm-has-earned-of-a-hero-as-its-spies-last-told-them.ts';
 import { skillLevel } from '../titles/perks.ts';
@@ -30,7 +30,13 @@ interface TheStateAsTheseReadIt {
   readonly turn: number;
   readonly characters?: (AHeroAsHisSkillIsRead | null | undefined)[] | null | undefined;
   readonly players?:
-    readonly ({ readonly _clairCharThisTurn?: number | null | undefined } | null | undefined)[] | null | undefined;
+    | readonly (
+        | { readonly _clairCharThisTurn?: number | null | undefined; readonly alignment?: string | null | undefined }
+        | null
+        | undefined
+      )[]
+    | null
+    | undefined;
 }
 /** The turn's context as these read it: the state, and the phase being resolved (none before and after the phases). */
 interface TheContextAsTheseReadIt {
@@ -56,7 +62,9 @@ export function effStat(
   stat: string,
 ): number {
   const { G } = turnContext;
-  return aHerosSkillAsItIsCounted(effSkillOf(c, stat, G.characters ?? []));
+  return aHerosSkillAsItIsCounted(
+    effSkillOf(c, stat, G.characters ?? [], theAlignmentOfTheRealmAHeroServes(G.players, c)),
+  );
 }
 /** A hero's skill as skillBonusBreakdown counts it: it counts a total for every hero (only for none does it count
  *  none), so this never throws for a hero. */
@@ -159,7 +167,7 @@ export function theSkillInPlayAsALineTellsIt(
   const b: {
     readonly total?: number | undefined;
     readonly sources?: readonly (ASourceOfASkillsBonus | null | undefined)[] | null | undefined;
-  } = skillBonusBreakdown(ch, skill, G.characters ?? []);
+  } = skillBonusBreakdown(ch, skill, G.characters ?? [], theAlignmentOfTheRealmAHeroServes(G.players, ch));
   const raw = skillLevel(ch, skill);
   const { total } = b;
   if (total === undefined || !(total > raw)) return null;

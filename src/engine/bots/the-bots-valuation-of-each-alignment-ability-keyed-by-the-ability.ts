@@ -1,5 +1,5 @@
 // The bots' valuation of each alignment ability, keyed by the ability (B-17p; BOT-V5, the requirements' answer A12):
-// one entry for each of the 50 rows of ALIGNMENT_ABILITIES (src/content/alignment-abilities-their-keys-names-numbers-
+// one entry for each of the 51 rows of ALIGNMENT_ABILITIES (src/content/alignment-abilities-their-keys-names-numbers-
 // and-words.ts), and no other. A new ability with no entry fails to compile (`satisfies Record<AlignmentAbilitySlug,
 // …>`). The content holds the rules only; what an ability is worth to a bot lives here.
 //
@@ -80,6 +80,13 @@ export const THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY = {
     theRunner: theFactorARealmsAlignmentStrengthensItsDefenceOfItsOwnGroundBy,
     whereTheBotsWeighIt:
       "botFervourMult (intel.ts): a host's or a garrison's strength defending its realm's own province",
+  },
+  // the turn counts it in every hero's skill (effStat); the bots' estimates of a commander read his trained Tactical
+  // alone, as they leave out his items' levels (KD-477)
+  'good-alignment-skill': {
+    ...THE_TURN_APPLIES_IT,
+    whereTheBotsReadIt:
+      "botCastLimit and the strategy pass's skills (strategy.ts), through effSkillOf; not botBattleForce (intel.ts) or botGeneralship (strategy.ts), which read his trained Tactical (KD-477)",
   },
   'home-of-the-wild': NOT_VALUED_YET,
   'reign-of-fear': NOT_VALUED_YET,

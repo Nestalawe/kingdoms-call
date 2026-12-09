@@ -164,6 +164,7 @@ import {
   theConquestDoctrineOfARealmsAlignment,
   theRateARealmsAlignmentLetsTheGravesOnItsLandRotAt,
   isAHeroOfTheAlignmentUndeadInPersonalCombat,
+  theLevelsARealmsAlignmentRaisesAHerosSkillBy,
 } from '../../src/engine/rules/the-registry-of-alignment-abilities.ts';
 import {
   doesAnAlignmentBreakAnAllianceIntoWar,
@@ -1064,6 +1065,26 @@ test("the graves, the undead, war without warning, a broken alliance, the doctri
       false,
       false,
     ]);
+});
+
+test("a Good realm's alignment raises a hero's Tactical a level once he has trained one, in every situation; no other creed raises a skill (R-260, R-261, B-09b)", () => {
+  const theSituations = ['any', "against a lair's guardians", "in personal combat outside a battle's duel"] as const;
+  for (const theSituation of theSituations)
+    for (const a of [...KC_ALIGNMENTS, null, undefined, ''] as const)
+      for (const [theSkill, theTrainedLevel] of [
+        ['tactical', 0],
+        ['tactical', 1],
+        ['tactical', 2],
+        ['tactical', 5],
+        ['tactical', 9],
+        ['melee', 3],
+        ['sage', 2],
+        ['white', 4],
+      ] as const)
+        expect(
+          theLevelsARealmsAlignmentRaisesAHerosSkillBy(a, { theSkill, theTrainedLevel, theSituation }),
+          `${String(a)}, ${theSkill} ${String(theTrainedLevel)}, ${theSituation}`,
+        ).toBe(a === 'Good' && theSkill === 'tactical' && theTrainedLevel >= 1 ? 1 : 0);
 });
 
 test('the runner of "who may give an alignment order" refuses as each resolver\'s own checks did, in its own order', () => {

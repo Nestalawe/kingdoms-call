@@ -14,6 +14,7 @@ import {
   PRIMAL_SEA_TYPES,
 } from '../rules-on-plain-values/units-that-fly-sail-or-can-be-carried-through-the-air.ts';
 import { beastCommandRoom, theBeastCommandAsALineTellsIt } from '../world/tables.ts';
+import { theAlignmentOfTheRealmAHeroServes } from '../heroes/skills-and-hp.ts';
 import {
   aMercenaryBandIsNotHiredIntoAFullColumn,
   unitAsItsRealmSeesIt,
@@ -236,7 +237,11 @@ export function resolveRecruitArmiesOrder(
       itIsAGarrisonCompany: isGarrisonUnitType(unit.type),
       inAProvinceOfHisRealm: prov.owner === c.player,
       theCompany: unitAsItsRealmSeesIt(unit),
-      theRoomTheColumnsBeastCommandLeaves: beastCommandRoom(_destChar, G.characters),
+      theRoomTheColumnsBeastCommandLeaves: beastCommandRoom(
+        _destChar,
+        G.characters,
+        theAlignmentOfTheRealmAHeroServes(G.players, _destChar),
+      ),
     });
     const _toGarr = _musters === 'the garrison';
     const _overCmd = _musters === 'the garrison, the column it would join being full';
@@ -251,7 +256,11 @@ export function resolveRecruitArmiesOrder(
         type: 'hire',
         fact: {
           kind: 'a beast a full column cannot take musters into the garrison',
-          beastCommand: theBeastCommandAsALineTellsIt(_destChar, G.characters),
+          beastCommand: theBeastCommandAsALineTellsIt(
+            _destChar,
+            G.characters,
+            theAlignmentOfTheRealmAHeroServes(G.players, _destChar),
+          ),
           unitName: unit.unitName || null,
           unitType: unit.type,
           provinceName: prov.name,
@@ -286,14 +295,22 @@ export function resolveRecruitArmiesOrder(
           theOrderNamesTheGarrison: _destGarrison,
           inAProvinceOfHisRealm: prov.owner === c.player,
           theCompany: unitAsItsRealmSeesIt({ type: merc.type }),
-          theRoomTheColumnsBeastCommandLeaves: beastCommandRoom(_destChar, G.characters),
+          theRoomTheColumnsBeastCommandLeaves: beastCommandRoom(
+            _destChar,
+            G.characters,
+            theAlignmentOfTheRealmAHeroServes(G.players, _destChar),
+          ),
         })
       ) {
         emit(turnContext, {
           type: 'hire',
           fact: {
             kind: 'mercenary beasts are not hired into a full column',
-            beastCommand: theBeastCommandAsALineTellsIt(_destChar, G.characters),
+            beastCommand: theBeastCommandAsALineTellsIt(
+              _destChar,
+              G.characters,
+              theAlignmentOfTheRealmAHeroServes(G.players, _destChar),
+            ),
             mercenaryName: merc.unitName || null,
             mercenaryType: merc.type,
           },

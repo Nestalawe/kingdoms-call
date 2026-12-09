@@ -60,37 +60,54 @@ describe("the share of a hero's trained level that counts", () => {
 
 describe("the level a hero's skill counts at", () => {
   test('a skill whose bonuses stop at 5: a +2 Tome on Tactical 5 is still 5; on Tactical 2 it is 4', () => {
-    expect(theLevelAHerosSkillCountsAt('tactical', 5, 2, 0, 0)).toBe(5);
-    expect(theLevelAHerosSkillCountsAt('tactical', 9, 0, 0, 0)).toBe(5);
-    expect(theLevelAHerosSkillCountsAt('tactical', 2, 2, 0, 0)).toBe(4);
-    expect(theLevelAHerosSkillCountsAt('spy', 3, 1, 1, 0)).toBe(5);
+    expect(theLevelAHerosSkillCountsAt('tactical', 5, 2, 0, 0, 0)).toBe(5);
+    expect(theLevelAHerosSkillCountsAt('tactical', 9, 0, 0, 0, 0)).toBe(5);
+    expect(theLevelAHerosSkillCountsAt('tactical', 2, 2, 0, 0, 0)).toBe(4);
+    expect(theLevelAHerosSkillCountsAt('spy', 3, 1, 1, 0, 0)).toBe(5);
   });
   test('melee, archery and the five schools: the bonuses stack on a trained 5, to 9', () => {
-    expect(theLevelAHerosSkillCountsAt('melee', 5, 4, 0, 0)).toBe(9);
-    expect(theLevelAHerosSkillCountsAt('melee', 9, 2, 0, 0)).toBe(7); // trained 9 counts as 5
-    expect(theLevelAHerosSkillCountsAt('archery', 4, 3, 1, 0)).toBe(8);
-    expect(theLevelAHerosSkillCountsAt('psychic', 2, 1, 0, 0)).toBe(3);
-    expect(theLevelAHerosSkillCountsAt('necromancy', 5, 2, 1, 0)).toBe(8);
+    expect(theLevelAHerosSkillCountsAt('melee', 5, 4, 0, 0, 0)).toBe(9);
+    expect(theLevelAHerosSkillCountsAt('melee', 9, 2, 0, 0, 0)).toBe(7); // trained 9 counts as 5
+    expect(theLevelAHerosSkillCountsAt('archery', 4, 3, 1, 0, 0)).toBe(8);
+    expect(theLevelAHerosSkillCountsAt('psychic', 2, 1, 0, 0, 0)).toBe(3);
+    expect(theLevelAHerosSkillCountsAt('necromancy', 5, 2, 1, 0, 0)).toBe(8);
   });
   test('capped at 9, however many bonuses', () => {
-    expect(theLevelAHerosSkillCountsAt('melee', 5, 3, 1, 0)).toBe(9);
-    expect(theLevelAHerosSkillCountsAt('melee', 5, 6, 1, 0)).toBe(9);
-    expect(theLevelAHerosSkillCountsAt('elemental', 8, 4, 2, 0)).toBe(9);
-    expect(theLevelAHerosSkillCountsAt('druid', 9, 1, 1, 0)).toBe(9);
+    expect(theLevelAHerosSkillCountsAt('melee', 5, 3, 1, 0, 0)).toBe(9);
+    expect(theLevelAHerosSkillCountsAt('melee', 5, 6, 1, 0, 0)).toBe(9);
+    expect(theLevelAHerosSkillCountsAt('elemental', 8, 4, 2, 0, 0)).toBe(9);
+    expect(theLevelAHerosSkillCountsAt('druid', 9, 1, 1, 0, 0)).toBe(9);
   });
   test('Druid: his trained levels past 5 count, and his bonuses stack on them, to 9', () => {
-    expect(theLevelAHerosSkillCountsAt('druid', 7, 0, 0, 0)).toBe(7);
-    expect(theLevelAHerosSkillCountsAt('druid', 7, 1, 0, 0)).toBe(8);
-    expect(theLevelAHerosSkillCountsAt('druid', 6, 0, 1, -1)).toBe(6);
+    expect(theLevelAHerosSkillCountsAt('druid', 7, 0, 0, 0, 0)).toBe(7);
+    expect(theLevelAHerosSkillCountsAt('druid', 7, 1, 0, 0, 0)).toBe(8);
+    expect(theLevelAHerosSkillCountsAt('druid', 6, 0, 1, -1, 0)).toBe(6);
   });
   test("a Curse's cut takes from the level, never below 0; the aura and the items each add", () => {
-    expect(theLevelAHerosSkillCountsAt('tactical', 3, 0, 0, -2)).toBe(1);
-    expect(theLevelAHerosSkillCountsAt('tactical', 1, 0, 0, -3)).toBe(0);
-    expect(theLevelAHerosSkillCountsAt('melee', 5, 2, 1, -1)).toBe(7);
-    expect(theLevelAHerosSkillCountsAt('melee', 7, 0, 1, -2)).toBe(4); // trained 7 counts as 5, then +1 −2
-    expect(theLevelAHerosSkillCountsAt('march', 0, 0, 1, 0)).toBe(1);
-    expect(theLevelAHerosSkillCountsAt('march', 0, 2, 0, 0)).toBe(2);
-    expect(theLevelAHerosSkillCountsAt('march', -1, 0, 0, 0)).toBe(0);
+    expect(theLevelAHerosSkillCountsAt('tactical', 3, 0, 0, -2, 0)).toBe(1);
+    expect(theLevelAHerosSkillCountsAt('tactical', 1, 0, 0, -3, 0)).toBe(0);
+    expect(theLevelAHerosSkillCountsAt('melee', 5, 2, 1, -1, 0)).toBe(7);
+    expect(theLevelAHerosSkillCountsAt('melee', 7, 0, 1, -2, 0)).toBe(4); // trained 7 counts as 5, then +1 −2
+    expect(theLevelAHerosSkillCountsAt('march', 0, 0, 1, 0, 0)).toBe(1);
+    expect(theLevelAHerosSkillCountsAt('march', 0, 2, 0, 0, 0)).toBe(2);
+    expect(theLevelAHerosSkillCountsAt('march', -1, 0, 0, 0, 0)).toBe(0);
+  });
+});
+
+describe("the levels his realm's rules add count as an item's bonus does, within the same ceilings (R-261, B-09b)", () => {
+  test('Tactical 2 counts 3; Tactical 5 still counts 5; a +2 Tome and a rule on Tactical 2 count 5', () => {
+    expect(theLevelAHerosSkillCountsAt('tactical', 2, 0, 0, 0, 1)).toBe(3);
+    expect(theLevelAHerosSkillCountsAt('tactical', 5, 0, 0, 0, 1)).toBe(5);
+    expect(theLevelAHerosSkillCountsAt('tactical', 2, 2, 0, 0, 1)).toBe(5);
+  });
+  test('melee, archery and the five schools: a rule stacks on a trained 5, to 9', () => {
+    expect(theLevelAHerosSkillCountsAt('melee', 5, 0, 0, 0, 2)).toBe(7);
+    expect(theLevelAHerosSkillCountsAt('archery', 5, 3, 0, 0, 2)).toBe(9);
+    expect(theLevelAHerosSkillCountsAt('white', 4, 0, 0, 0, 1)).toBe(5);
+  });
+  test("a Curse's cut is taken after it, never below 0", () => {
+    expect(theLevelAHerosSkillCountsAt('tactical', 2, 0, 0, -2, 1)).toBe(1);
+    expect(theLevelAHerosSkillCountsAt('tactical', 1, 0, 0, -3, 1)).toBe(0);
   });
 });
 
@@ -120,11 +137,21 @@ describe('skillBonusBreakdown asks it: the level and what the extras are worth',
       skills: { psychic: 2 },
       items: [aTrinket('Dreamstone', 'psychic', 1), aTrinket('Dreamstone', 'psychic', 1)],
     };
-    expect(skillBonusBreakdown(hero, 'psychic', null)).toMatchObject({ base: 2, items: 1, total: 3, bonus: 1 });
+    expect(skillBonusBreakdown(hero, 'psychic', null, undefined)).toMatchObject({
+      base: 2,
+      items: 1,
+      total: 3,
+      bonus: 1,
+    });
   });
   test('a trained Tactical 7 counts as 5, and a +2 Tome on it is worth nothing', () => {
     const hero = { skills: { tactical: 7 }, items: [aTrinket('A Tome', 'tactical', 2)] };
-    expect(skillBonusBreakdown(hero, 'tactical', null)).toMatchObject({ base: 7, items: 2, total: 5, bonus: 0 });
+    expect(skillBonusBreakdown(hero, 'tactical', null, undefined)).toMatchObject({
+      base: 7,
+      items: 2,
+      total: 5,
+      bonus: 0,
+    });
   });
   test("a Curse's cut and the Crown's aura each count, beside the items", () => {
     const hero = {
@@ -136,7 +163,7 @@ describe('skillBonusBreakdown asks it: the level and what the extras are worth',
       _curses: { melee: 2 },
       items: [aTrinket('A Blade', 'melee', 3), theCrown],
     };
-    expect(skillBonusBreakdown(hero, 'melee', [hero])).toMatchObject({
+    expect(skillBonusBreakdown(hero, 'melee', [hero], undefined)).toMatchObject({
       base: 5,
       items: 3,
       aura: 1,

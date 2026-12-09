@@ -1,5 +1,5 @@
 // The count of each alignment ability's use by its key
-// (tools/the-seeded-games-their-setup-and-their-figures/the-count-of-each-alignment-abilitys-use-by-its-key.ts, B-17c): each of the 50 keys has one counting rule, and a map that leaves one out isn't the map's type. Each
+// (tools/the-seeded-games-their-setup-and-their-figures/the-count-of-each-alignment-abilitys-use-by-its-key.ts, B-17c): each of the 51 keys has one counting rule, and a map that leaves one out isn't the map's type. Each
 // kind of rule counts for the realm it should and only for a realm of its ability's alignment: a line's kind, from the
 // place the line names the realm; an order that takes effect, from the lines it writes when it does (each refusal of
 // each order is no use: A14); a fact, from what the fact records; the state,
@@ -85,8 +85,8 @@ describe('the map', () => {
     expect(aMapLessOneKeyIsNotTheMapsType).toBe(false);
     expect(theWholeMapIsTheMapsType).toBe(true);
   });
-  test('one battle factor is not countable yet and three are stand-ins: 46 of the 50 keys count a use', () => {
-    expect(Object.keys(HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED)).toHaveLength(50);
+  test('one battle factor is not countable yet and three are stand-ins: 47 of the 51 keys count a use', () => {
+    expect(Object.keys(HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED)).toHaveLength(51);
     expect(THE_KEYS_NOT_COUNTABLE_YET).toEqual(['home-of-the-wild']);
     expect(THE_KEYS_COUNTED_BY_A_STAND_IN).toEqual([
       'creatures-follow-without-a-druid',
@@ -420,6 +420,35 @@ describe('each kind of rule', () => {
   });
   test('a stand-in from the state: the companies of the risen dead an Undead realm leads', () => {
     expect(theUsesOf('the-risen-dead-follow-only-the-undead', aTurn({})), 'one of two companies').toEqual({ 2: 1 });
+  });
+  test("by a fact: a Good realm's commander whose Tactical a battle between heroes counts a level higher", () => {
+    const before: TheWorldAsTheCountReadsIt = {
+      ...WORLD,
+      characters: [
+        ...(WORLD.characters ?? []),
+        { id: 15, name: 'Wren', player: 4, alive: true, alignment: 'Divine', skills: { tactical: 2 }, armies: [] },
+        { id: 16, name: 'Bram', player: 4, alive: true, alignment: 'Good', skills: { tactical: 0 }, armies: [] },
+        { id: 17, name: 'Tamsin', player: 4, alive: true, alignment: 'Good', skills: { tactical: 5 }, armies: [] },
+        { id: 18, name: 'Osric', player: 3, alive: true, alignment: 'Good', skills: { tactical: 4 }, armies: [] },
+      ],
+    };
+    const aForce = (heroName: string, tacticalLevel: number | null) =>
+      aLine({
+        kind: 'a force drawn up for battle',
+        fact: {
+          kind: 'a force drawn up for battle',
+          theForce: { kind: 'a hero, with the realm he serves', heroName, servesARealm: true, realmName: 'Ashford' },
+          fallenCommandersName: null,
+          color: null,
+          neutral: false,
+          guard: false,
+          role: 'attacker',
+          howItComesOn: { itsVerbs: 'an attack', verbIndex: 0, provName: 'Thornmere', armyStrength: 40, tacticalLevel },
+          armies: [],
+        },
+      });
+    const lines = [aForce('Wren', 3), aForce('Bram', 0), aForce('Tamsin', 5), aForce('Osric', 4), aForce('Wren', null)];
+    expect(theUsesOf('good-alignment-skill', aTurn({ before, lines })), "Wren's one battle").toEqual({ 4: 1 });
   });
   test('the set-up: once for each realm of its alignment at the making, and never in a turn', () => {
     const uses = noUsesYet();
