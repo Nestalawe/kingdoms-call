@@ -1270,14 +1270,15 @@ describe('the Claude Code hooks', () => {
       .filter((h) => tool === undefined || new RegExp(`^(?:${h.matcher ?? '.*'})$`).test(tool))
       .flatMap((h) => h.hooks.map((x) => x.command));
 
-  test('after every Edit and Write: the edit check; before stopping: npm run check', () => {
+  test('after every Edit and Write: the edit check; before stopping: the quick check (npm run check without its tests)', () => {
     expect(settings.disableAllHooks).not.toBe(true);
     for (const tool of ['Edit', 'Write']) {
       expect(commands('PostToolUse', tool).join('\n'), tool).toContain('tools/hooks/after-edit.ts');
     }
     expect(commands('Stop').join('\n')).toContain('tools/hooks/before-stop.ts');
     expect(read('tools/hooks/after-edit.ts')).toMatch(/typecheck\(\), lint\(\[rel\]\), format\(\[rel\]\)/);
-    expect(read('tools/hooks/before-stop.ts')).toContain('await runCheck()');
+    expect(read('tools/hooks/before-stop.ts')).toContain('export const theStopHooksCheck = runQuickCheck;');
+    expect(read('tools/hooks/before-stop.ts')).toContain('await theStopHooksCheck()');
   });
 
   test('agents may not edit the settings that hold the hooks (the skills beside them they may)', () => {
@@ -1305,6 +1306,7 @@ describe('the Claude Code hooks', () => {
       /typecheck\(\), lint\(files\), format\(files\), lintArch\(\), ratchet\(\)/,
     );
     expect(read('tools/checking-the-code/check.ts')).toContain("await run(npm(['run', '--silent', 'lint:arch']))");
+    expect(read('tools/checking-the-code/check.ts')).toContain('await runQuickCheck(files)');
     expect(read('tools/checking-the-code/check.ts')).toContain('await tests(files)');
     expect(CHECK_LEVELS).toEqual(['static', 'unit', 'scenario', 'simulation']);
   });
