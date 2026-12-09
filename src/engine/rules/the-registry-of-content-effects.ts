@@ -1457,6 +1457,42 @@ export interface ABeatenHostsCompanies {
   readonly theCompanies: readonly { readonly _isSkeletal?: boolean | undefined }[];
 }
 
+/** A company as the Victor's Choice weighs it (B-09b): its quality before the battle's fate (a beaten company's before
+ *  its drop, a fallen one's as it fell), its recruit price, and whether it would need room in the victor's beast
+ *  command to join him. */
+export interface ACompanyTheVictorsChoiceWeighs {
+  readonly itsQualityBefore: string;
+  readonly itsRecruitPrice: number;
+  readonly itNeedsRoomInHisBeastCommand: boolean;
+}
+/** A battle won, as the Victor's Choice weighs it (both battles, once the fates are rolled): the setting on the
+ *  victor's plan, as sent (anything, or none); the beaten companies that survived and dropped a step (rollUnitFates
+ *  hands them back, a company that can't drop one never among them), and his side's companies the battle destroyed,
+ *  each in the order they rolled; the room his beast command leaves, and his realm's gold. */
+export interface AVictoryAsTheVictorsChoiceWeighsIt {
+  readonly theSetting: unknown;
+  readonly theBeatenThatDropAStep: readonly ACompanyTheVictorsChoiceWeighs[];
+  readonly hisFallen: readonly ACompanyTheVictorsChoiceWeighs[];
+  readonly theRoomInHisBeastCommand: number;
+  readonly theGoldOfHisRealm: number;
+}
+/** What becomes of a beaten company Mercy chose. */
+export type WhatBecomesOfACompanyMercyChose = 'it joins him' | 'he has no room to lead it' | 'his realm cannot pay';
+/** The Victor's Choice taken after a battle, each company by its place in the list it was handed in: Mercy's companies
+ *  (each with its price and what becomes of it), Parole's count and gold, or the fallen company Tend the Wounded saves
+ *  and the quality it lives at. */
+export type TheVictorsChoiceAfterABattle =
+  | {
+      readonly choice: 'mercy';
+      readonly theCompanies: readonly {
+        readonly theCompany: number;
+        readonly thePrice: number;
+        readonly whatBecomesOfIt: WhatBecomesOfACompanyMercyChose;
+      }[];
+    }
+  | { readonly choice: 'parole'; readonly theCompanies: number; readonly theGold: number }
+  | { readonly choice: 'tend the wounded'; readonly theCompany: number; readonly itsQualityAfter: string };
+
 /** Where a hero casts, as a discovery's `ctx` names it: before a battle, in an order, in a personal combat. */
 export type WhereAHeroCasts = 'battle' | 'action' | 'duel';
 
@@ -2260,6 +2296,12 @@ export interface TheStagesOfEachHookPoint {
     /** The gold an ability of a victor's realm's alignment claims for each enemy unit destroyed, before the discoveries
      *  add theirs (bloodHarvest, both battles: the alignment abilities' registry, P1-19ax1). */
     readonly "a realm's alignment claims gold for each foe destroyed": () => number;
+    /** The Victor's Choice an ability of a victorious commander's realm's alignment gives him, or nothing (nothing to
+     *  act on): both battles, once both sides' fates are rolled and before the graves (the alignment abilities'
+     *  registry, B-09b). */
+    readonly "a realm's alignment gives its victor his choice after a battle": (
+      facts: AVictoryAsTheVictorsChoiceWeighsIt,
+    ) => TheVictorsChoiceAfterABattle | null;
     /** The conquest doctrine an ability of a conqueror's realm's alignment holds (applyEvilConquest, every conquest
      *  site; both battles' Terror after a decisive victory: the alignment abilities' registry, P1-19ax1). */
     readonly "a realm's alignment conquers by a doctrine": () => TheConquestDoctrineOfARealmsAlignment;

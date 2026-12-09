@@ -25,7 +25,13 @@ export interface HeroTheFormLists {
   name?: string;
   temper?: string;
   skills?: Record<string, number>;
-  encounterPlan?: { tactics?: string[]; notes?: string; duelStance?: string; evilMode?: string };
+  encounterPlan?: {
+    tactics?: string[];
+    notes?: string;
+    duelStance?: string;
+    evilMode?: string;
+    victorsChoice?: string;
+  };
 }
 /** The parts of the saved state the form reads. */
 export interface StateTheFormReads {
@@ -46,6 +52,8 @@ export interface APlanSet {
   notes: string;
   duelStance: string;
   evilMode?: string;
+  /** A Good realm's hero's Victor's Choice (B-09b). */
+  victorsChoice?: string;
 }
 /** What a realm chose in the form for one turn. */
 export interface WhatTheRealmChose {

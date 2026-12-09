@@ -1350,6 +1350,16 @@ export function theWordsOfABattlesLine(fact: TheFactOfABattlesLine): string {
       return `\u{1F396} ${fact.leaderName} takes command of the combined host at ${fact.provName} \u2014 the most seasoned captain on the field, and ${fact.previousCommanderName}'s troops fall in behind him.`;
     case 'the blood harvest claims offerings from the fallen enemy units':
       return `\u{1FA78} Blood Harvest — the old gods claim their due from ${String(fact.fallenUnitCount)} fallen enemy unit${fact.fallenUnitCount !== 1 ? 's' : ''}: +${String(fact.offeringsGold)}g in offerings.`;
+    case "the victor's choice after the battle": {
+      const c = fact.theChoice;
+      if (c.kind === 'the beaten companies are granted parole')
+        return `🕊 The Victor's Choice — ${fact.victorName} grants Parole to ${String(c.companies)} beaten compan${c.companies !== 1 ? 'ies' : 'y'}, released on their word for a ransom: +${String(c.gold)}g.`;
+      if (c.kind === 'his best fallen company is tended')
+        return `🕊 The Victor's Choice — ${fact.victorName} tends the wounded: the ${c.unitName || c.unitType} (${c.unitType}) are carried from the field alive, now ${c.qualityAfter}.`;
+      if (c.whatBecomesOfIt === 'it joins him')
+        return `🕊 The Victor's Choice — ${fact.victorName} shows Mercy: the ${c.unitName || c.unitType} (${c.unitType}, ${c.quality}) lay down their arms and join him for ${String(c.gold)}g.`;
+      return `🕊 The Victor's Choice — ${fact.victorName} would show Mercy to the ${c.unitName || c.unitType} (${c.unitType}), but ${c.whatBecomesOfIt === 'he has no room to lead it' ? 'he has no room to lead them' : `his realm cannot pay the ${String(c.gold)}g`}; they go their way.`;
+    }
     case "the iron throne of skulls raises the enemy's fallen as skeletons":
       return `\u{1F480} Iron Throne of Skulls — ${String(fact.raisedCount)} of the enemy's fallen claw their way up to serve as your skeletons.`;
     case 'terror radiates from a province after an evil victory':

@@ -86,6 +86,7 @@ import {
   botSeaCap,
   botSeaStrike,
   botSetDuelStances,
+  botSetVictorsChoices,
   botSignaturePre,
   botSpareBerths,
 } from './missions.ts';
@@ -289,6 +290,7 @@ export function runBotMovement(
     if (whetherTheRealmHasConceded(input.realm())) return; // a conceded realm only ever Defends
     const T = botTuning(input, pi); // per-realm overlays (alignment / race)
     botSetDuelStances(input, hooks.duelSim); // Sept 2026 (Toby): duel by judgement, not temper
+    botSetVictorsChoices(input); // B-09b: a Good realm's heroes' Victor's Choice
     botNoteLand(input); // expansion-pressure bookkeeping (once per turn)
     const L = botLedger(input),
       roles = botRoles(input);

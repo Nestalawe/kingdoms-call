@@ -104,7 +104,7 @@ of the registry: each alignment order's checks of the hero's king and creed are 
 
 | Stage (`orderValidity`) | Its abilities | Where it is asked, and what it gives |
 |---|---|---|
-| **who may give an alignment order** | the four orders | each order's resolver, before it reads the province or the target; the first check that refuses the hero, in the order's own order (Consecrate the king, then the creed; Broker the creed, then the king; Harvest the Field and Perform Rite the creed alone), or null. The resolver writes its own line for it. The rest of each order's refusals (its province, its gold, once a turn) stay in its resolver |
+| **who may give an alignment order** | the four orders | each order's resolver, before it reads the province or the target; the first check that refuses the hero, in the order's own order (Consecrate the king, then the creed; Broker the creed, then the king; Harvest the Field and Perform Rite the creed alone), or null. The resolver writes its own line for it. Its other refusals stay in its resolver |
 
 The runner is handed the order's row (`THE_ALIGNMENT_ORDERS.consecrate`), so the resolvers name no order's key. A hero
 who walks a ritual site is told "a Pagan may Perform Rites here" when his realm is of Perform Rite's creed
@@ -116,10 +116,11 @@ today's hooks (there is no "hero's fate" hook). Each runner gives the first abil
 
 | Stage | Its ability | Where it is asked, and what it gives |
 |---|---|---|
-| `turnStart`: **a realm's alignment raises its fallen on holy ground** | Divine grace | the turn's start (7d), for each grave: one full turn in death and half health; a monarch's death, 7a-bis and the succession (7b) ask only whether it gives one (the waiting king's gate, which decides whether the heir's draws run) |
-| `orderOutcome`: **a realm's alignment raises a rest's heal** | the Divine Rest | `resolveRestOrder`, when Medical Arts doesn't heal in full; `Math.ceil(heal × 1.5)`; the line's "Divine" is "not null" |
+| `turnStart`: **a realm's alignment raises its fallen on holy ground** | Divine grace | the turn's start (7d), for each grave: one full turn in death and half health; a monarch's death, 7a-bis and the succession (7b) ask only whether it gives one |
+| `orderOutcome`: **a realm's alignment raises a rest's heal** | the Divine Rest | `resolveRestOrder`, when Medical Arts doesn't heal in full; `Math.ceil(heal × 1.5)` |
 | `fate`: **a realm's alignment claims gold for each foe destroyed** | Pagan's Blood Harvest | `bloodHarvest`, both battles' victories; its 1g, before the discoveries add theirs |
 | `fate`: **a realm's alignment conquers by a doctrine** | Evil's plunder or enslave | `applyEvilConquest` (11 sites): `50 / 100` of the tax, a Green unit, this turn and the next 3; both battles' Terror after a decisive victory ask whether it gives one |
+| `fate`: **a realm's alignment gives its victor his choice after a battle** | Good's Victor's Choice | `theVictorsChoiceAfterABattleHeWon`, after each battle won |
 
 **The graves and the undead** (P1-19ax2, `alignment-abilities/the-graves-and-the-undead-of-a-realms-alignment.ts`):
 
@@ -249,7 +250,7 @@ and [of a title](the-minor-titles-registry-its-hook-points-and-how-to-add-a-perk
 - **One table, keyed by the ability** (B-17p, BOT-V5): `THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY`
   (`src/engine/bots/the-bots-valuation-of-each-alignment-ability-keyed-by-the-ability.ts`) holds each ability's
   valuation as the bots make it today, of four kinds: asked of the registry's runner (8: the places that ask it read the
-  runner from the table), chosen by a pass of the plan (10), nothing to choose (17) and not valued yet (16: the bots'
+  runner from the table), chosen by a pass of the plan (11), nothing to choose (17) and not valued yet (16: the bots'
   gaps). It ends `satisfies Record<AlignmentAbilitySlug, …>`, so a new ability with no entry doesn't compile.
 - **What the rules say:** a host's fervour in the bots' estimates (`botFervourMult`) is `theFervourOfASide` (savage
   fury's and skeletal fervour's rows, the strongest counting) and, where both battles give it (a realm defending a

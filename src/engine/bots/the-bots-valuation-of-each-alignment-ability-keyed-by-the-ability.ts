@@ -1,5 +1,5 @@
 // The bots' valuation of each alignment ability, keyed by the ability (B-17p; BOT-V5, the requirements' answer A12):
-// one entry for each of the 51 rows of ALIGNMENT_ABILITIES (src/content/alignment-abilities-their-keys-names-numbers-
+// one entry for each of the 52 rows of ALIGNMENT_ABILITIES (src/content/alignment-abilities-their-keys-names-numbers-
 // and-words.ts), and no other. A new ability with no entry fails to compile (`satisfies Record<AlignmentAbilitySlug,
 // …>`). The content holds the rules only; what an ability is worth to a bot lives here.
 //
@@ -92,6 +92,13 @@ export const THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY = {
     ...THE_TURN_APPLIES_IT,
     whereTheBotsReadIt:
       "botCastLimit and the strategy pass's skills (strategy.ts), through effSkillOf; not botBattleForce (intel.ts) or botGeneralship (strategy.ts), which read his trained Tactical (KD-477)",
+  },
+  // B-09b: each hero's choice set on his plan; the bots' estimates of a battle leave its after-math out
+  'the-victors-choice': {
+    how: 'chosen by a pass of the plan',
+    thePass:
+      'botSetVictorsChoices (missions.ts): the king Tends the Wounded and every other hero shows Mercy, for a realm ' +
+      'whose alignment makes the choice (doesAnAlignmentMakeAVictorsChoice)',
   },
   'home-of-the-wild': NOT_VALUED_YET,
   'reign-of-fear': NOT_VALUED_YET,

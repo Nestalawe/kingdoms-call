@@ -1,5 +1,5 @@
 // The count of each alignment ability's use by its key
-// (tools/the-seeded-games-their-setup-and-their-figures/the-count-of-each-alignment-abilitys-use-by-its-key.ts, B-17c): each of the 51 keys has one counting rule, and a map that leaves one out isn't the map's type. Each
+// (tools/the-seeded-games-their-setup-and-their-figures/the-count-of-each-alignment-abilitys-use-by-its-key.ts, B-17c): each of the 52 keys has one counting rule, and a map that leaves one out isn't the map's type. Each
 // kind of rule counts for the realm it should and only for a realm of its ability's alignment: a line's kind, from the
 // place the line names the realm; an order that takes effect, from the lines it writes when it does (each refusal of
 // each order is no use: A14); a fact, from what the fact records; the state,
@@ -85,8 +85,8 @@ describe('the map', () => {
     expect(aMapLessOneKeyIsNotTheMapsType).toBe(false);
     expect(theWholeMapIsTheMapsType).toBe(true);
   });
-  test('one battle factor is not countable yet and three are stand-ins: 47 of the 51 keys count a use', () => {
-    expect(Object.keys(HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED)).toHaveLength(51);
+  test('one battle factor is not countable yet and three are stand-ins: 48 of the 52 keys count a use', () => {
+    expect(Object.keys(HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED)).toHaveLength(52);
     expect(THE_KEYS_NOT_COUNTABLE_YET).toEqual(['home-of-the-wild']);
     expect(THE_KEYS_COUNTED_BY_A_STAND_IN).toEqual([
       'creatures-follow-without-a-druid',
@@ -456,6 +456,48 @@ describe('each kind of rule', () => {
       });
     const lines = [aForce('Wren', 3), aForce('Bram', 0), aForce('Tamsin', 5), aForce('Osric', 4), aForce('Wren', null)];
     expect(theUsesOf('good-alignment-skill', aTurn({ before, lines })), "Wren's one battle").toEqual({ 4: 1 });
+  });
+  test("by a fact: the Victor's Choice taken by the winning side's Good realm; Mercy on a company not taken is no use", () => {
+    const aChoice = (
+      theVictorsSide: 'the attacker' | 'the defender',
+      theChoice: Extract<
+        NonNullable<ALineAsTheCountReadsIt['fact']>,
+        { kind: "the victor's choice after the battle" }
+      >['theChoice'],
+    ) =>
+      aLine({
+        kind: "the victor's choice after the battle",
+        targets: theVictorsSide === 'the attacker' ? [4, 1] : [1, 4],
+        fact: { kind: "the victor's choice after the battle", victorName: 'Bram', theVictorsSide, theChoice },
+      });
+    const parole = { kind: 'the beaten companies are granted parole', companies: 2, gold: 6 } as const;
+    const tended = {
+      kind: 'his best fallen company is tended',
+      unitName: 'the Red Hand',
+      unitType: 'Men-at-Arms',
+      qualityAfter: 'Average',
+    } as const;
+    const mercy = (whatBecomesOfIt: 'it joins him' | 'his realm cannot pay') =>
+      ({
+        kind: 'the best beaten company is shown mercy',
+        whatBecomesOfIt,
+        unitName: 'the White Shields',
+        unitType: 'Shieldwall Levies',
+        quality: 'Green',
+        gold: 1,
+      }) as const;
+    const lines = [
+      aChoice('the attacker', parole),
+      aChoice('the defender', tended),
+      aChoice('the attacker', mercy('it joins him')),
+      aChoice('the attacker', mercy('his realm cannot pay')),
+    ];
+    expect(
+      theUsesOf('the-victors-choice', aTurn({ lines })),
+      "three choices that took effect, the Good realm's",
+    ).toEqual({
+      4: 3,
+    });
   });
   test('the set-up: once for each realm of its alignment at the making, and never in a turn', () => {
     const uses = noUsesYet();

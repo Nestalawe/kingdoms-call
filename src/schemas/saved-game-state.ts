@@ -203,6 +203,9 @@ export const CharacterSchema = z.object({
       // for an Evil realm's hero, the conquest doctrine (P1-15b2); a bot's plan marks the stance it chose itself
       duelStance: z.string().optional(),
       evilMode: z.string().optional(),
+      // a Good realm's hero's Victor's Choice (B-09b): 'mercy', 'parole' or 'tend-the-wounded'; none reads as Parole
+      // (R-265). Optional, so an older save meets it
+      victorsChoice: z.string().optional(),
       _botStance: z.boolean().optional(),
       _botTactics: z.boolean().optional(),
     })

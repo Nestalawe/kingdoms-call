@@ -11,6 +11,7 @@ import {
 import { isTheRaceOneOfTheWildsSubRaces } from '../rules-on-plain-values/whether-a-race-is-the-wilds-or-one-of-its-sub-races.ts';
 import { THE_ALIGNMENT_ORDERS } from '../../content/alignment-abilities-their-keys-names-numbers-and-words.ts';
 import { aRealmOfThisCreedMayGiveTheAlignmentOrder } from '../rules-on-plain-values/the-alignment-orders-the-names-the-form-writes-and-who-may-give-each.ts';
+import { doesAnAlignmentMakeAVictorsChoice } from '../rules-on-plain-values/the-victors-choice-a-hero-takes-and-the-creed-whose-heroes-make-one.ts';
 import { SKILL_LABELS } from '../army-tables.ts';
 import { unitBaseStrength } from '../rules-on-plain-values/unit-types-and-base-strength.ts';
 import { wildHuntPrice } from '../items/tiers-and-hoards.ts';
@@ -1949,6 +1950,17 @@ export function botSetDuelStances(input: TheInputAComputerRealmPlansFrom, duelSi
     c.encounterPlan = asItsGuardReadsIt(c.encounterPlan) ?? {};
     c.encounterPlan.duelStance = botDuelStance(input, c, duelSim);
     c.encounterPlan._botStance = true;
+  });
+}
+// B-09b: the Victor's Choice. A computer realm whose alignment makes it (doesAnAlignmentMakeAVictorsChoice, its row's)
+// sets one on each hero's plan: the king Tends the Wounded (his host is the realm's own, and the one it can least
+// spare), every other hero shows Mercy (the beaten grow his host at half their price; when the realm can't pay, they
+// drop their step as they would have).
+export function botSetVictorsChoices(input: TheInputAComputerRealmPlansFrom) {
+  if (!doesAnAlignmentMakeAVictorsChoice(input.realm()?.alignment)) return;
+  input.heroes().forEach((c) => {
+    c.encounterPlan = asItsGuardReadsIt(c.encounterPlan) ?? {};
+    c.encounterPlan.victorsChoice = c.isKing ? 'tend-the-wounded' : 'mercy';
   });
 }
 // ══ GARRISON SWEEP (Sept 2026, review II A2 — corrected: the engine's Pick Up Army order does it) ════

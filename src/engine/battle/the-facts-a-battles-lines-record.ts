@@ -1208,6 +1208,16 @@ export type TheFactOfOneOfABattlesSentences =
       fallenUnitCount: number;
       offeringsGold: number;
     }
+  | {
+      // B-09b: a Good commander's Victor's Choice after the battle he won (theVictorsChoiceAfterABattleHeWon): Mercy
+      // on a beaten company (it joins him at the quality it dropped to, for the gold; or is not taken, and why),
+      // Parole (the companies counted and the gold), or Tend the Wounded (his fallen company, and the quality it
+      // lives at). Which side won tells the count whose realm chose.
+      kind: "the victor's choice after the battle";
+      victorName: string;
+      theVictorsSide: 'the attacker' | 'the defender';
+      theChoice: TheVictorsChoiceTaken;
+    }
   | { kind: "the iron throne of skulls raises the enemy's fallen as skeletons"; raisedCount: AValueInALinesWords }
   | {
       kind: 'terror radiates from a province after an evil victory';
@@ -1468,6 +1478,21 @@ export type TheFactOfOneOfABattlesSentences =
     };
 
 /** The facts a battle's lines record. */
+/** The Victor's Choice a Good commander took after a battle he won (B-09b), as its line records it: Mercy on the best
+ *  beaten company (what became of it, the company, the quality it dropped to and its price), Parole (the companies
+ *  counted and the gold), or Tend the Wounded (his fallen company, and the quality it lives at). */
+export type TheVictorsChoiceTaken =
+  | {
+      kind: 'the best beaten company is shown mercy';
+      whatBecomesOfIt: 'it joins him' | 'he has no room to lead it' | 'his realm cannot pay';
+      unitName: string;
+      unitType: string;
+      quality: string;
+      gold: number;
+    }
+  | { kind: 'the beaten companies are granted parole'; companies: number; gold: number }
+  | { kind: 'his best fallen company is tended'; unitName: string; unitType: string; qualityAfter: string };
+
 export type TheFactOfABattlesLine =
   AForceDrawnUpForBattle | ABattlesLossesTalliedFromItsLines | TheFactOfOneOfABattlesSentences;
 
@@ -1648,6 +1673,7 @@ export const THE_AUDIENCE_OF_EACH_KIND_OF_A_BATTLES_LINE: Readonly<
   "the onlookers' summary of a battle": "the fight's",
   'the most seasoned captain takes command of the combined host': "its event's",
   'the blood harvest claims offerings from the fallen enemy units': "the fight's",
+  "the victor's choice after the battle": "the fight's",
   "the iron throne of skulls raises the enemy's fallen as skeletons": "the fight's",
   'terror radiates from a province after an evil victory': "the fight's",
   'terror lingers in a province and its defenders fight demoralised': "the fight's",
@@ -1873,6 +1899,7 @@ export const THE_TIER_OF_EACH_KIND_OF_A_BATTLES_LINE: Readonly<
   "the onlookers' summary of a battle": 'k',
   'the most seasoned captain takes command of the combined host': 'k',
   'the blood harvest claims offerings from the fallen enemy units': 'k',
+  "the victor's choice after the battle": 'k',
   "the iron throne of skulls raises the enemy's fallen as skeletons": 'k',
   'terror radiates from a province after an evil victory': 'k',
   'terror lingers in a province and its defenders fight demoralised': 'k',

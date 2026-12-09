@@ -536,6 +536,11 @@ test("the abilities' numbers are the ones the books state today", () => {
       theProvincesADefendRidesOut: 2,
     },
     'good-alignment-skill': { theLevelsHigher: 1, theLeastTrainedLevel: 1 },
+    'the-victors-choice': {
+      theShareOfTheRecruitPriceMercyCosts: 0.5,
+      theCompaniesMercyTakesABattle: 1,
+      theGoldOfAParole: 3,
+    },
     'home-of-the-wild': { theStrengthOfACreature: 1.5 },
     'reign-of-fear': { theStrengthOfAMonster: 1.5 },
     'the-deathless-march': {},

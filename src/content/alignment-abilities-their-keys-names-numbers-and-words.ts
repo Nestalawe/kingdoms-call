@@ -348,6 +348,41 @@ export const ALIGNMENT_ABILITIES = {
       },
     },
   },
+  // a Good realm's Victor's Choice (B-09b): each of its heroes (R-260) sets one of THE_VICTORS_CHOICES on his plan, and
+  // after each battle he wins as his side's commander it acts. Mercy: of the beaten companies that survive and drop a
+  // quality step, the best (the highest quality before the drop, then the highest recruit price) joins him at a share
+  // of its recruit price, rounded up, as many a battle as the row says, at the quality it dropped to; with no room in
+  // his beast command or too little gold in his realm it is not taken. Parole: his realm earns gold for each such
+  // company. Tend the Wounded: the best of his side's companies the battle destroyed lives, a step lower (a Green one
+  // stays Green). A company that can't drop a step never counts. A hero with no choice set takes Parole (R-265).
+  // "fate: a realm's alignment gives its victor his choice after a battle"
+  'the-victors-choice': {
+    howItIsUsed: 'always on',
+    alignment: 'Good',
+    theNumbers: {
+      theShareOfTheRecruitPriceMercyCosts: {
+        value: 0.5,
+        writtenAs: 'as a fraction',
+        inItsCreedsSection: 'joins him for {N} its recruit price',
+        inTheIntrosTable: 'joins him for {N} its price',
+        inTheReportsSummary: 'joins him for {N} its recruit price',
+        inTheJoinForm: 'joins him for {N} its price',
+      },
+      theCompaniesMercyTakesABattle: {
+        value: 1,
+        writtenAs: 'as a word',
+        inItsCreedsSection: 'Only {N} company joins him a battle',
+      },
+      theGoldOfAParole: {
+        value: 3,
+        writtenAs: 'as it is',
+        inItsCreedsSection: 'each beaten company that survives and drops a step pays your realm {N}g',
+        inTheIntrosTable: 'or {N}g for each beaten company',
+        inTheReportsSummary: 'Parole: each beaten company that drops a step pays your realm {N}g',
+        inTheJoinForm: 'or {N}g for each beaten company',
+      },
+    },
+  },
   // a Druidic realm's Home of the Wild: its Creature units fight at a factor in forest and jungle, each rounded; a
   // Druidic commander brings it to any realm's Creatures he leads (P1-19au2; R-193)
   'home-of-the-wild': {
@@ -732,6 +767,14 @@ export const THE_ALIGNMENT_ORDERS = {
  *  pools is drawn from this one's. The engine reads it through src/engine/rules-on-plain-values/the-alignment-a-realm-
  *  reads-as-its-own-or-the-one-a-realm-of-none-reads-as.ts. No game today holds a realm of none. */
 export const THE_ALIGNMENT_A_REALM_OF_NONE_READS_AS = 'Neutral' satisfies (typeof KC_ALIGNMENTS)[number];
+
+/** The Victor's Choice's settings (B-09b), as a hero's plan holds them (`encounterPlan.victorsChoice`) and the order
+ *  form offers them, in the form's order: Mercy, Parole, Tend the Wounded. */
+export const THE_VICTORS_CHOICES = ['mercy', 'parole', 'tend-the-wounded'] as const;
+/** One of the Victor's Choice's settings. */
+export type AVictorsChoice = (typeof THE_VICTORS_CHOICES)[number];
+/** The choice a hero of a realm that makes the Victor's Choice takes when his plan sets none (R-265): Parole. */
+export const THE_VICTORS_CHOICE_A_HERO_WITH_NONE_SET_TAKES: AVictorsChoice = 'parole';
 
 /** The race the risen dead are made as (P1-19bb2): each unit raised from the fallen (Harvest the Field, Skeletal
  *  Armies, Raise Wraiths, Death's Dominion, the Iron Throne's rises) and an Undead king's skeletal company is of this

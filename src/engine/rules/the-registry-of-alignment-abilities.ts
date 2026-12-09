@@ -49,6 +49,7 @@ import {
 import { A_REALMS_ALIGNMENT_RAISES_THE_LEVEL_A_HEROS_SKILL_COUNTS_AT } from './alignment-abilities/a-heros-skill-as-his-realms-alignment-raises-it.ts';
 import { WHO_MAY_GIVE_AN_ALIGNMENT_ORDER } from './alignment-abilities/who-may-give-an-alignment-order.ts';
 import { A_REALMS_ALIGNMENT_LENGTHENS_A_DEFENDS_RIDE_OUT } from './alignment-abilities/the-ride-out-of-a-realms-host-on-defend.ts';
+import { A_REALMS_ALIGNMENT_GIVES_ITS_VICTOR_HIS_CHOICE_AFTER_A_BATTLE } from './alignment-abilities/the-victors-choice-after-a-battle-won.ts';
 import type {
   ABeatenHostsCompanies,
   AHeroAsTheChecksOfAnAlignmentOrderReadHim,
@@ -69,6 +70,8 @@ import type {
   TheTaxOfAProvinceOnConsecratedGround,
   TheConquestDoctrineOfARealmsAlignment,
   TheReturnARealmsAlignmentGivesItsFallen,
+  AVictoryAsTheVictorsChoiceWeighsIt,
+  TheVictorsChoiceAfterABattle,
 } from './the-registry-of-content-effects.ts';
 
 /** An entry: the ability's effect at each stage it acts in. */
@@ -160,6 +163,12 @@ export const THE_REGISTRY_OF_ALIGNMENT_ABILITIES = {
     movementCost: {
       "a realm's alignment lengthens a Defend's ride-out":
         A_REALMS_ALIGNMENT_LENGTHENS_A_DEFENDS_RIDE_OUT['shield-of-the-realm'],
+    },
+  },
+  'the-victors-choice': {
+    fate: {
+      "a realm's alignment gives its victor his choice after a battle":
+        A_REALMS_ALIGNMENT_GIVES_ITS_VICTOR_HIS_CHOICE_AFTER_A_BATTLE['the-victors-choice'],
     },
   },
   'good-alignment-skill': {
@@ -300,6 +309,7 @@ export const THE_ORDER_OF_EACH_STAGE_OF_THE_ALIGNMENT_ABILITIES = {
     "a realm's alignment holds a beaten host on the field": ['the-deathless-march'],
     "a realm's alignment claims gold for each foe destroyed": ['a-pagan-victors-blood-harvest'],
     "a realm's alignment conquers by a doctrine": ['plunder-or-enslave'],
+    "a realm's alignment gives its victor his choice after a battle": ['the-victors-choice'],
   },
   turnStart: {
     "a realm's alignment raises its fallen on holy ground": ['divine-grace'],
@@ -632,6 +642,19 @@ export function theGoldARealmsAlignmentClaimsForEachFoeDestroyed(
   const theStage = "a realm's alignment claims gold for each foe destroyed";
   const [slug] = theAbilitiesOfTheStageAnAlignmentHolds(theAlignment, FATE[theStage]);
   return (slug === undefined ? undefined : ENTRIES[slug].fate?.[theStage]?.()) ?? null;
+}
+
+/** The runner of "fate: a realm's alignment gives its victor his choice after a battle" (both battles, once both
+ *  sides' fates are rolled and before the graves: theVictorsChoiceAfterABattleHeWon): the choice of the first ability
+ *  the victor's realm's alignment holds (R-260: the realm he serves), or null when it holds none or there is nothing to
+ *  act on. */
+export function theVictorsChoiceARealmsAlignmentGivesAfterABattle(
+  theAlignment: string | null | undefined,
+  facts: AVictoryAsTheVictorsChoiceWeighsIt,
+): TheVictorsChoiceAfterABattle | null {
+  const theStage = "a realm's alignment gives its victor his choice after a battle";
+  const [slug] = theAbilitiesOfTheStageAnAlignmentHolds(theAlignment, FATE[theStage]);
+  return (slug === undefined ? undefined : ENTRIES[slug].fate?.[theStage]?.(facts)) ?? null;
 }
 
 /** The runner of "fate: a realm's alignment conquers by a doctrine" (applyEvilConquest, at every conquest site; both

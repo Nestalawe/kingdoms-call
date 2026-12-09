@@ -70,6 +70,10 @@ interface TheOptionsOfEveryUnitsFate {
   regen?: number | null;
   /** A Shield Fort: a unit that would lose a tier falls back in good order. */
   shieldFort?: boolean | null;
+  /** Receives each beaten company that drops a quality step (it loses a tier, or a Green one disbands), at its quality
+   *  before the drop, once its line is said (B-09b: the Victor's Choice weighs them). A company that can't drop one (a
+   *  skeleton, one behind a Shield Fort, one the knightly example holds) is never handed on. */
+  aBeatenCompanyDropsAStep?: ((theCompany: ArmyInABattle, itsQualityBefore: string) => void) | null;
   dieAt: AUnitsChanceOfAFate;
   promoteTo: AUnitsChanceOfAFate;
 }
@@ -209,6 +213,7 @@ export function rollUnitFates(
             unitType: a.type,
             whomItFaced: whom,
           });
+          o.aBeatenCompanyDropsAStep?.(a, q0);
         } else {
           r.demoted++;
           if (o.notable) a._notable = true;
@@ -220,6 +225,7 @@ export function rollUnitFates(
             whomItFaced: whomItFaced(a),
             itsQualityAfter: a.quality,
           });
+          o.aBeatenCompanyDropsAStep?.(a, q0);
         }
       }
     } else if (roll2 < o.promoteTo(a) && idx >= 0 && idx < 4) {
