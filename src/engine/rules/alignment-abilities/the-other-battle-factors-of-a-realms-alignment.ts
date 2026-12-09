@@ -2,7 +2,8 @@
 // ground weakening an Undead or Evil attacker ("strength: consecrated ground weakens an attacker's host"), Shield of the
 // Realm's ×1.5 ("strength: a realm's alignment strengthens its defence of its own ground"), Home of the Wild and the Reign of
 // Fear (two stages, each one rounded step of a unit's strength at its own point of armStr) and the Deathless March
-// ("fate: a realm's alignment holds a beaten host on the field"). Each reads its numbers from its row
+// ("fate: a realm's alignment holds a beaten host on the field"), and the Vow of the Banner's ×1.5 ("strength: a sworn
+// commander's vow strengthens his host attacking outside his realm's land", B-09b, handed his vow). Each reads its numbers from its row
 // (src/content/alignment-abilities-their-keys-names-numbers-and-words.ts); the runners
 // (the-registry-of-alignment-abilities.ts) ask those the alignment handed holds. None draws a die.
 import {
@@ -16,6 +17,20 @@ import {
 import type { TheStagesOfEachHookPoint } from '../the-registry-of-content-effects.ts';
 
 type TheStrengthsStages = TheStagesOfEachHookPoint['strength'];
+
+/** "strength: a sworn commander's vow strengthens his host attacking outside his realm's land": the Vow of the
+ *  Banner's factor, for the commander who holds it (B-09b). */
+export const A_SWORN_COMMANDERS_VOW_STRENGTHENS_HIS_HOST_ATTACKING_OUTSIDE_HIS_REALMS_LAND = {
+  'the-vow-of-the-banner': (theVow) => {
+    const row = ALIGNMENT_ABILITIES['the-vow-of-the-banner'];
+    return theVow === row.theVowItIsTheBoonAndBondOf ? row.theNumbers.theStrengthAttacking.value : null;
+  },
+} satisfies Partial<
+  Record<
+    AlignmentAbilitySlug,
+    TheStrengthsStages["a sworn commander's vow strengthens his host attacking outside his realm's land"]
+  >
+>;
 
 /** "strength: consecrated ground weakens an attacker's host": an attacker of a creed the row names fights at 1 less
  *  its share, as (100 − 15) / 100, exactly the 0.85 it was. */

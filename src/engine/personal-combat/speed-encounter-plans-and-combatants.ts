@@ -37,7 +37,10 @@ import type { Character } from '../../schemas/saved-game-state.ts';
 import type { TurnContext } from '../turn/context.ts';
 import type { TheSituationAHerosSkillIsReadIn } from '../rules/the-registry-of-content-effects.ts';
 import type { NarrativeLine } from '../turn/events-and-their-audiences.ts';
-import { theVowAHeroHolds } from '../rules-on-plain-values/the-vow-a-hero-holds-and-the-vows-still-free-among-his-realms-heroes.ts';
+import {
+  theDuelStanceAVowsBondHoldsAHeroTo,
+  theVowAHeroHolds,
+} from '../rules-on-plain-values/the-vow-a-hero-holds-and-the-vows-still-free-among-his-realms-heroes.ts';
 import type {
   AFighterInAPersonalCombat,
   AFightersStatus,
@@ -253,6 +256,9 @@ function theDuelStanceOfAHeroWithNoOrdersByHisTemper(ch: AHeroAsAFightTakesHim) 
   return (theRowOfATemperByItsName(effTemper(ch))?.theDuelStanceOfAHeroWithNoOrders ?? '') || 'accept';
 }
 export function duelStanceOf(ch: Character | null | undefined) {
+  // B-09b: a vow whose bond holds him to a stance (the Vow of the Banner's Challenge) overrides any his orders set
+  const theStanceHisVowHoldsHimTo = ch ? theDuelStanceAVowsBondHoldsAHeroTo(ch) : null;
+  if (theStanceHisVowHoldsHimTo !== null) return theStanceHisVowHoldsHimTo;
   const v = ch?.encounterPlan?.duelStance;
   if (v !== undefined && DUEL_STANCES_P.includes(v)) return v; // no stance is in the list
   // NPC commanders have no orders, so Temper decides — across all THREE stances, not just the two

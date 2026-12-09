@@ -3,7 +3,10 @@
 // after the engine, in the same words the engine wrote before. A kind with no words here is a compile error (the
 // `never` below) and, from an untyped caller, a throw in play.
 import { theRealmsTag } from './the-words-of-the-realm-works-orders-lines.ts';
-import { ALIGNMENT_ABILITIES } from '../../content/alignment-abilities-their-keys-names-numbers-and-words.ts';
+import {
+  ALIGNMENT_ABILITIES,
+  THE_NAME_OF_EACH_VOW,
+} from '../../content/alignment-abilities-their-keys-names-numbers-and-words.ts';
 import {
   THE_NUMBER_OF_VERBS_A_VICTORY_IS_TOLD_WITH,
   THE_NUMBER_OF_VERBS_AN_ATTACK_IS_TOLD_WITH,
@@ -743,6 +746,7 @@ const A_FORCE_WIDE_MODIFIERS_WORDS: Readonly<Record<AForceWideModifierInTheLadde
   fanaticism: 'fanaticism',
   discoveries: 'discoveries',
   'consecrated-ground': 'consecrated ground',
+  'the-vow-of-the-banner': 'Vow of the Banner',
   'defenders-position': "defender's position",
   home: 'home',
   'duel-morale': 'duel morale',
@@ -1140,6 +1144,8 @@ export function theWordsOfABattlesLine(fact: TheFactOfABattlesLine): string {
       return `  ⚓ ${theLabelOfASide(fact.atkName)} storms ashore in a Raid the Coast — the amphibious assault hits at +25% strength.`;
     case "the consecrated ground of the province weakens the attacker's host":
       return `✨ The ground of ${fact.provName} is consecrated — ${theLabelOfASide(fact.atkName)}'s ${fact.attackersAlignment.toLowerCase()} host falters on hallowed earth (−15% strength).`;
+    case "a sworn commander's vow carries his host into land not his realm's":
+      return `⚑ ${theLabelOfASide(fact.atkName)} leads his host on, true to his ${THE_NAME_OF_EACH_VOW[fact.theVow]}, into land not his realm's (×${String(fact.theFactor)} strength).`;
     case "the battle's statistics begin":
       return `📊 **Battle stats:**`;
     case 'the fortune of the battle':

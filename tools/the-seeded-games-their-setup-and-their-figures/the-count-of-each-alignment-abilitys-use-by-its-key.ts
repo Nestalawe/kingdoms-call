@@ -1,5 +1,5 @@
 // The count of each alignment ability's use by its key (B-17c): how the balance matrix counts, per realm per game, the
-// use of each of the 54 alignment abilities (ALIGNMENT_ABILITIES, src/content/alignment-abilities-their-keys-names-
+// use of each of the 55 alignment abilities (ALIGNMENT_ABILITIES, src/content/alignment-abilities-their-keys-names-
 // numbers-and-words.ts). Each key has one counting rule, and a key with none fails to compile (`satisfies
 // Record<AlignmentAbilitySlug, …>`):
 // - by a line's kind: each line of one of its kinds, for the realm the line names in a given place (the Terror
@@ -520,6 +520,18 @@ export const HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED = {
   'the-vow-of-the-quest': byAFact(
     "a sworn hero's vow lifts his skills for the fight",
     theRealmOfAHeroWhoseVowLiftsHisSkills(ALIGNMENT_ABILITIES['the-vow-of-the-quest'].theVowItIsTheBoonAndBondOf),
+  ),
+  // each battle whose attacking host the Vow of the Banner strengthens outside its commander's realm's land: his realm,
+  // found by his name among the heroes before the turn (its bond, the challenge, is a stance, which no line tells apart
+  // from a challenge chosen)
+  'the-vow-of-the-banner': byAFact(
+    "a sworn commander's vow carries his host into land not his realm's",
+    (fact, _line, turn) =>
+      fact.theVow !== ALIGNMENT_ABILITIES['the-vow-of-the-banner'].theVowItIsTheBoonAndBondOf
+        ? []
+        : (turn.before.characters ?? []).flatMap((c) =>
+            c.name === fact.atkName.heroName && typeof c.player === 'number' ? [c.player] : [],
+          ),
   ),
 } as const satisfies Record<AlignmentAbilitySlug, HowAnAbilitysUseIsCounted>;
 

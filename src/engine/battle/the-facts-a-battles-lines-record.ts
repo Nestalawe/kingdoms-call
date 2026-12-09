@@ -30,6 +30,7 @@ import type { AUnitAsDescribeArmyNamesIt } from '../dice-and-army-names.ts';
 import type { WhereACompanyThatLeavesNoGraveReturns } from '../rules-on-plain-values/a-company-that-leaves-no-grave-a-summoned-elemental-a-groves-ents-or-a-wild-hunts-beast.ts';
 import type { AnAbilityAsTheLadderNamesIt, WhyAShotGlancesOffAUnit } from '../rules/the-registry-of-content-effects.ts';
 import type { UnitAbilitySlug } from '../../content/unit-abilities-their-names-numbers-and-words.ts';
+import type { AVow } from '../../content/alignment-abilities-their-keys-names-numbers-and-words.ts';
 
 // ── WHAT A BATTLE'S LINES READ, COPIED AS THE LINE IS TOLD (plan P1-12d3) ──
 // A fact holds a copy of the world's values, never a part of it: the units a line names change after it is told (they
@@ -241,6 +242,7 @@ export type AForceWideModifierInTheLadder =
   | 'fanaticism'
   | 'discoveries'
   | 'consecrated-ground'
+  | 'the-vow-of-the-banner'
   | 'defenders-position'
   | 'home'
   | 'duel-morale'
@@ -910,6 +912,14 @@ export type TheFactOfOneOfABattlesSentences =
       atkName: ASideOfABattle;
       attackersAlignment: string;
     }
+  | {
+      /** B-09b: the attacker's commander holds a vow whose boon strengthens the host he leads outside his realm's own
+       *  land (the Vow of the Banner), by the factor given. */
+      kind: "a sworn commander's vow carries his host into land not his realm's";
+      atkName: ASideOfABattle;
+      theVow: AVow;
+      theFactor: number;
+    }
   | { kind: "the battle's statistics begin" }
   | {
       kind: 'the fortune of the battle';
@@ -1568,6 +1578,7 @@ export const THE_AUDIENCE_OF_EACH_KIND_OF_A_BATTLES_LINE: Readonly<
   "the defender's feigned retreat springs shut": "the fight's",
   'the attacker storms ashore in a raid on the coast': "the fight's",
   "the consecrated ground of the province weakens the attacker's host": "the fight's",
+  "a sworn commander's vow carries his host into land not his realm's": "the fight's",
   "the battle's statistics begin": "the fight's",
   'the fortune of the battle': "the fight's",
   "the battle's outcome and its margin": "the fight's",
@@ -1793,6 +1804,7 @@ export const THE_TIER_OF_EACH_KIND_OF_A_BATTLES_LINE: Readonly<
   "the defender's feigned retreat springs shut": 'd',
   'the attacker storms ashore in a raid on the coast': 'd',
   "the consecrated ground of the province weakens the attacker's host": 'k',
+  "a sworn commander's vow carries his host into land not his realm's": 'k',
   "the battle's statistics begin": 'd',
   'the fortune of the battle': "the fortune's: 'k', but 'd' when a side brings no strength",
   "the battle's outcome and its margin": 'd',

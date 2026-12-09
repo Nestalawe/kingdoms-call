@@ -16,7 +16,11 @@ import {
   KC_THE_STRENGTH_A_SANCTUARYS_WARDS_LEAVE_THE_CASTERS_ENEMIES_IN_A_BATTLE,
   PRIMAL_ARMY_DEFS_P,
 } from '../../../content/kingdoms-call-data.ts';
-import { theFactorConsecratedGroundWeakensAnAttackersHostBy } from '../../rules/the-registry-of-alignment-abilities.ts';
+import {
+  theFactorASwornCommandersVowStrengthensHisAttackBy,
+  theFactorConsecratedGroundWeakensAnAttackersHostBy,
+} from '../../rules/the-registry-of-alignment-abilities.ts';
+import { theVowAHeroHolds } from '../../rules-on-plain-values/the-vow-a-hero-holds-and-the-vows-still-free-among-his-realms-heroes.ts';
 import {
   battleDeploy,
   battleFacedClauses,
@@ -138,6 +142,18 @@ export function sanctuaryTheMasteryOrdersTheLinesTheFortuneAndTheResultOfTheBatt
       atkName: atkSide,
       attackersAlignment: atkAlign,
     });
+  // GOOD — the Vow of the Banner (B-09b): the host its living commander leads fights the harder attacking a province
+  // outside his realm's own land (the alignment abilities' registry's runner, handed his vow).
+  const theVowOfTheAttacker = !atk.alive ? null : theVowAHeroHolds(atk);
+  const _vowFactor =
+    prov.owner === atk.player ? null : theFactorASwornCommandersVowStrengthensHisAttackBy(theVowOfTheAttacker);
+  if (_vowFactor !== null && theVowOfTheAttacker !== null)
+    narrate(narrative, {
+      kind: "a sworn commander's vow carries his host into land not his realm's",
+      atkName: atkSide,
+      theVow: theVowOfTheAttacker,
+      theFactor: _vowFactor,
+    });
   // Post-multiplier base strengths — every battle-level multiplier folded in, BEFORE the dice.
   // BUG FIX: the defender's Tactical bonus was applied TWICE — once per-unit inside pvpArmStr
   // (already folded into defRaw, exactly like the attacker's) and AGAIN as an explicit
@@ -151,6 +167,7 @@ export function sanctuaryTheMasteryOrdersTheLinesTheFortuneAndTheResultOfTheBatt
     { reason: 'discoveries', m: atkDiscBonus },
     { reason: 'duel-morale', m: atkMorale },
     { reason: 'consecrated-ground', m: _consecPenalty },
+    { reason: 'the-vow-of-the-banner', m: _vowFactor ?? 1 },
     { reason: 'sanctuary-wards', m: atkSanct },
     { reason: 'orders', m: atkOrd },
     { reason: 'home-ground', m: atkHomeBonusP },

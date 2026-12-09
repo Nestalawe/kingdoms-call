@@ -4,6 +4,7 @@ import { isVanished } from '../heroes/effective-skills-and-hidden-heroes.ts';
 import { awardKillXP, awardWinHp } from '../heroes/experience-skill-rises-and-earned-hp.ts';
 import { pushBattlecry } from './battle-report-lines-and-force-markers.ts';
 import { duelStanceOf, ensureEncounterPlan } from '../personal-combat/speed-encounter-plans-and-combatants.ts';
+import { theDuelStanceAVowsBondHoldsAHeroTo } from '../rules-on-plain-values/the-vow-a-hero-holds-and-the-vows-still-free-among-his-realms-heroes.ts';
 import { resolveDuel } from '../personal-combat/duels-and-character-encounters.ts';
 import { handleHeroDeath } from '../heroes/hero-death-and-leaderless-hosts.ts';
 import type { Character } from '../../schemas/saved-game-state.ts';
@@ -67,8 +68,9 @@ export function preBattleDuel(
       foe.player === null &&
       foe._isNeutralGuard
     );
-  if (_botVsChief(atk, def)) atkStance = 'refuse';
-  if (_botVsChief(def, atk)) defStance = 'refuse';
+  // (a commander whose vow's bond holds him to a stance, the Vow of the Banner's, keeps it: B-09b)
+  if (_botVsChief(atk, def) && theDuelStanceAVowsBondHoldsAHeroTo(atk) === null) atkStance = 'refuse';
+  if (_botVsChief(def, atk) && theDuelStanceAVowsBondHoldsAHeroTo(def) === null) defStance = 'refuse';
   if (atkStance !== 'challenge' && defStance !== 'challenge') return { atkMorale, defMorale };
   // If both sides mean to challenge, the attacker issues it.
   const challenger = atkStance === 'challenge' ? atk : def;

@@ -30,6 +30,7 @@ import {
   A_REALMS_ALIGNMENT_STRENGTHENS_A_UNIT_BY_ITS_REIGN_OF_FEAR,
   A_REALMS_ALIGNMENT_STRENGTHENS_A_UNIT_IN_THE_WILD,
   A_REALMS_ALIGNMENT_STRENGTHENS_ITS_DEFENCE_OF_ITS_OWN_GROUND,
+  A_SWORN_COMMANDERS_VOW_STRENGTHENS_HIS_HOST_ATTACKING_OUTSIDE_HIS_REALMS_LAND,
   CONSECRATED_GROUND_WEAKENS_AN_ATTACKERS_HOST,
 } from './alignment-abilities/the-other-battle-factors-of-a-realms-alignment.ts';
 import {
@@ -307,6 +308,12 @@ export const THE_REGISTRY_OF_ALIGNMENT_ABILITIES = {
         A_SWORN_HEROS_BOND_CUTS_THE_GOLD_HE_WINS_FROM_A_LAIR['the-vow-of-the-quest'],
     },
   },
+  'the-vow-of-the-banner': {
+    strength: {
+      "a sworn commander's vow strengthens his host attacking outside his realm's land":
+        A_SWORN_COMMANDERS_VOW_STRENGTHENS_HIS_HOST_ATTACKING_OUTSIDE_HIS_REALMS_LAND['the-vow-of-the-banner'],
+    },
+  },
 } satisfies Record<AlignmentAbilitySlug, AlignmentAbilityEntry>;
 
 /** Each stage's order: the entries with an effect at the stage, each once; the runner asks them in this order. */
@@ -326,6 +333,7 @@ export const THE_ORDER_OF_EACH_STAGE_OF_THE_ALIGNMENT_ABILITIES = {
     "a realm's alignment stirs a side's fervour": ['skeletal-fervour', 'savage-fury'],
     "consecrated ground weakens an attacker's host": ['consecrated-ground-weakens-an-unholy-attacker'],
     "a realm's alignment strengthens its defence of its own ground": ['shield-of-the-realm'],
+    "a sworn commander's vow strengthens his host attacking outside his realm's land": ['the-vow-of-the-banner'],
     "a realm's alignment strengthens a unit in the wild": ['home-of-the-wild'],
     "a realm's alignment strengthens a unit by its reign of fear": ['reign-of-fear'],
   },
@@ -499,6 +507,19 @@ export function theFactorARealmsAlignmentStrengthensItsDefenceOfItsOwnGroundBy(
   const fs = theFactorsOf(theAbilitiesOfTheStageAnAlignmentHolds(theAlignment, STRENGTH[theStage]), (slug) =>
     ENTRIES[slug].strength?.[theStage]?.(),
   );
+  return fs.length === 0 ? null : fs.reduce((theFactor, f) => theFactor * f, 1);
+}
+
+/** The runner of "strength: a sworn commander's vow strengthens his host attacking outside his realm's land" (both
+ *  battles, for the attacker's commander, when the province's owner is not his realm, B-09b): the factors of the
+ *  entries whose effect his vow answers, multiplied, or null for none (no vow, or a vow of no such boon). */
+export function theFactorASwornCommandersVowStrengthensHisAttackBy(theVow: AVow | null): number | null {
+  if (theVow === null) return null;
+  const theStage = "a sworn commander's vow strengthens his host attacking outside his realm's land";
+  const fs = STRENGTH[theStage].flatMap((slug) => {
+    const f = ENTRIES[slug].strength?.[theStage]?.(theVow) ?? null;
+    return f === null ? [] : [f];
+  });
   return fs.length === 0 ? null : fs.reduce((theFactor, f) => theFactor * f, 1);
 }
 

@@ -71,6 +71,9 @@ interface AnAlignmentAbilityAlwaysOn extends WhatEveryAlignmentAbilityGives {
   readonly theSkillsItRaises?: readonly (typeof KC_SKILLS)[number][];
   /** The vow whose boon and bond it is, where it is one (B-09b: Swear a Vow): it acts for the hero who holds it. */
   readonly theVowItIsTheBoonAndBondOf?: AVow;
+  /** The duel stance its bond holds the hero to, whatever his orders set, where it holds him to one (B-09b: the Vow of
+   *  the Banner's Challenge). */
+  readonly theDuelStanceItsBondHoldsHimTo?: 'challenge' | 'accept';
   /** The land terrains world creation deals its realms' home from, where it sets them (B-09a: a Druidic home), in the
    *  order the die reads them. */
   readonly theTerrainsItsHomeIsDealtFrom?: readonly ('plain' | 'forest' | 'mountain' | 'desert' | 'jungle')[];
@@ -787,6 +790,25 @@ export const ALIGNMENT_ABILITIES = {
         inItsCreedsSection: 'he keeps only {N} the gold he wins from a lair, rounded down',
         inTheIntrosTable: 'but {N} the gold of a lair',
         inTheReportsSummary: 'he keeps only {N} the gold he wins from a lair',
+      },
+    },
+  },
+  // the Vow of the Banner (B-09b): the host he leads fights at ×1.5 attacking a province outside his realm's own land;
+  // his bond: as his side's commander he always challenges the enemy's to single combat before a battle
+  'the-vow-of-the-banner': {
+    howItIsUsed: 'always on',
+    alignment: 'Good',
+    theVowItIsTheBoonAndBondOf: 'banner',
+    theDuelStanceItsBondHoldsHimTo: 'challenge',
+    theNumbers: {
+      theStrengthAttacking: {
+        value: 1.5,
+        writtenAs: 'as a multiplier',
+        inItsCreedsSection:
+          "attacks a province his realm doesn't hold (one nobody holds, or another realm's), it fights at {N}",
+        inTheIntrosTable: "the Banner, his host {N} attacking land his realm doesn't hold",
+        inTheReportsSummary:
+          "Vow of the Banner: attacking land his realm doesn't hold, the host he leads fights at {N}",
       },
     },
   },

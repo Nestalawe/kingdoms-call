@@ -1,5 +1,5 @@
 // The bots' valuation of each alignment ability, keyed by the ability (B-17p; BOT-V5, the requirements' answer A12):
-// one entry for each of the 54 rows of ALIGNMENT_ABILITIES (src/content/alignment-abilities-their-keys-names-numbers-
+// one entry for each of the 55 rows of ALIGNMENT_ABILITIES (src/content/alignment-abilities-their-keys-names-numbers-
 // and-words.ts), and no other. A new ability with no entry fails to compile (`satisfies Record<AlignmentAbilitySlug,
 // …>`). The content holds the rules only; what an ability is worth to a bot lives here.
 //
@@ -198,5 +198,10 @@ export const THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY = {
     ...THE_TURN_APPLIES_IT,
     whereTheBotsReadIt:
       "botLairStrongFor (missions.ts) reads his Melee and Archery against a lair's guardians, through effSkillOf; the lair odds (simulateLairOdds) build his fighter at a lair; not the gold his bond halves",
+  },
+  'the-vow-of-the-banner': {
+    ...THE_TURN_APPLIES_IT,
+    whereTheBotsReadIt:
+      "no forecast of a battle counts its ×1.5 yet; botDuelStance's stance is overridden by its bond in duelStanceOf",
   },
 } as const satisfies Record<AlignmentAbilitySlug, TheBotsValuationOfAnAlignmentAbility>;

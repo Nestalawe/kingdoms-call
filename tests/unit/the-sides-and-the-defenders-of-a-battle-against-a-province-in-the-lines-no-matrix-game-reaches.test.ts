@@ -552,6 +552,29 @@ describe.each(['def', 'defenders'] as const)(
     });
 
     test.each([
+      ['in a province nobody owns', null, 'banner', true],
+      ["in realm 1's province", 1, 'banner', true],
+      ["in his own realm's province", 0, 'banner', false],
+      ['in a province nobody owns', null, 'quest', false],
+      ['in a province nobody owns', null, null, false],
+    ] as const)(
+      "a Good realm 0's king attacking %s (its owner: realm %s; his vow: %s): the Vow of the Banner's ×1.5 %s (B-09b)",
+      (_where, owner, vow, held) => {
+        const shown = aBattle(
+          { atk: companies(2, 'Average'), [site]: companies(2, 'Average') },
+          false,
+          (G, a, _d, f) => {
+            theRealms(G, { alignment: 'Good' }, { alignment: 'Neutral' });
+            Object.assign(a, { vow });
+            f.owner = owner;
+          },
+        );
+        expect(aLineHolds(shown.words, 'true to his Vow of the Banner')).toBe(held);
+        expect(aLineHolds(shown.words, 'Vow of the Banner ×1.5')).toBe(held);
+      },
+    );
+
+    test.each([
       ['the realm', 'Druidic', 'Neutral', true],
       ['the commander alone', 'Neutral', 'Druidic', true],
       ['neither', 'Neutral', 'Neutral', false],
@@ -645,3 +668,23 @@ test.each([
     expect(aLineHolds(shown.words, '💀 Deathless March —')).toBe(deathless);
   },
 );
+
+describe('a commander sworn to the Banner, in the duel before a battle between heroes (B-09b)', () => {
+  test.each([
+    ['the Banner', 'banner', true],
+    ['the Quest', 'quest', false],
+    ['no vow', null, false],
+  ] as const)(
+    "realm 0's king sworn to %s (%s), set to refuse, against a king who refuses: he rides out and challenges, %s",
+    (_name, vow, challenges) => {
+      const shown = aBattle({ atk: companies(2, 'Average'), def: companies(2, 'Average') }, false, (G, a, _d, f) => {
+        theRealms(G, { alignment: 'Good' }, { alignment: 'Neutral' });
+        Object.assign(a, { vow });
+        f.owner = 1;
+      });
+      expect(aLineHolds(shown.words, `${shown.atk} rides out and challenges ${shown.def} to single combat`)).toBe(
+        challenges,
+      );
+    },
+  );
+});

@@ -4,7 +4,12 @@
 // to swear again. The turn's Swear a Vow (src/engine/orders/alignment/swear-a-vow-…ts), the bots' choice and the order
 // form's field (through src/shared/) read these, so the three agree on which vows are free.
 // This folder's files import only src/content and each other, so the player portal can share them (P1-11a).
-import { THE_VOWS, type AVow } from '../../content/alignment-abilities-their-keys-names-numbers-and-words.ts';
+import {
+  ALIGNMENT_ABILITIES,
+  THE_VOWS,
+  type AnAlignmentAbility,
+  type AVow,
+} from '../../content/alignment-abilities-their-keys-names-numbers-and-words.ts';
 
 /** A hero as the vows read him: whether he lives (none: he does), and the vow the save holds (none: no vow). */
 export interface AHeroAsTheVowsReadHim {
@@ -28,4 +33,20 @@ export function theLivingHeroWhoHoldsTheVow<H extends AHeroAsTheVowsReadHim>(
 /** The vows no living hero among `theHeroesOfHisRealm` holds, in the books' order. */
 export function theVowsStillFreeAmong(theHeroesOfHisRealm: readonly AHeroAsTheVowsReadHim[]): AVow[] {
   return THE_VOWS.filter((vow) => theLivingHeroWhoHoldsTheVow(theHeroesOfHisRealm, vow) === undefined);
+}
+
+/** The duel stance a hero's vow's bond holds him to, whatever his orders set (B-09b: the Vow of the Banner's Challenge),
+ *  or null when he holds no vow or his vow's bond holds him to none: its row's `theDuelStanceItsBondHoldsHimTo`. The
+ *  engine's duelStanceOf and the order form's duel stance read it (the form through src/shared/), so the two agree. */
+export function theDuelStanceAVowsBondHoldsAHeroTo(hero: AHeroAsTheVowsReadHim): 'challenge' | 'accept' | null {
+  const theVow = theVowAHeroHolds(hero);
+  if (theVow === null) return null;
+  const theRows: readonly AnAlignmentAbility[] = Object.values(ALIGNMENT_ABILITIES);
+  for (const row of theRows) {
+    if (row.howItIsUsed === 'always on' && row.theVowItIsTheBoonAndBondOf === theVow) {
+      const theStance = row.theDuelStanceItsBondHoldsHimTo;
+      if (theStance !== undefined) return theStance;
+    }
+  }
+  return null;
 }

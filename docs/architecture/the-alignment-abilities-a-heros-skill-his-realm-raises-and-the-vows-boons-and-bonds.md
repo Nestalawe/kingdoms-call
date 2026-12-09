@@ -13,6 +13,7 @@ Effects in `alignment-abilities/a-heros-skill-as-his-realms-alignment-raises-it.
 |---|---|---|
 | `aHerosStanding`: **a realm's alignment raises the level a hero's skill counts at** | Good's alignment skill (`good-alignment-skill`: Tactical, one level, from one trained level); the Vow of the Quest's boon (`the-vow-of-the-quest`: Melee and Archery, 2 levels, against a lair's guardians, for the hero who holds it) | `skillBonusBreakdown`, so `effStat` (battles, duels, lairs, a spell's cast chance, research) and the report's effective skills (`skillEff`'s `rules`, which the order form's `effMagicLvl` reads); the levels, added |
 | `orderOutcome`: **a sworn hero's bond cuts the gold he wins from a lair** | the Vow of the Quest's bond (half) | `resolveSearchLairOrder`, after the discoveries add theirs, handed his vow (`theShareOfALairsGoldASwornHerosBondLetsHimKeep`); the share he keeps, rounded down, or null |
+| `strength`: **a sworn commander's vow strengthens his host attacking outside his realm's land** | the Vow of the Banner's boon (×1.5) | both battles, for the attacker's living commander when the province's owner is not his realm, handed his vow (`theFactorASwornCommandersVowStrengthensHisAttackBy`); the factor among the attacker's whole-force factors (the ladder's "Vow of the Banner"), and a line saying so |
 
 The runner (`theLevelsARealmsAlignmentRaisesAHerosSkillBy`) is handed the alignment of the realm the hero serves
 ([R-260](../rulings/R-260-a-good-hero-is-every-hero-serving-a-good-realm.md): `theAlignmentOfTheRealmAHeroServes`, none
@@ -28,3 +29,8 @@ added as an item's bonus is, within the skill's ceiling
 so no mastery comes of them. The character card shows them as a source of kind `'alignment'`. A vow's boon is a row of
 its own (`theVowItIsTheBoonAndBondOf`, `theSkillsItRaises`), an effect at this stage that reads the situation and his
 vow; its bond, where it is no refusal of an order, is a stage handed the vow alone.
+
+A bond that holds a hero to a duel stance (the Vow of the Banner's Challenge) is no stage: its row's
+`theDuelStanceItsBondHoldsHimTo`, read by `theDuelStanceAVowsBondHoldsAHeroTo` (`rules-on-plain-values/`, which the
+player portal shares), so the engine's `duelStanceOf` (the duel before a battle, the bots' refusal of a chieftain, a
+caught thief's brawl) and the order form's duel stance agree.

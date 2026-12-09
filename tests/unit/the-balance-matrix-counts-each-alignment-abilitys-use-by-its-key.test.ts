@@ -1,5 +1,5 @@
 // The count of each alignment ability's use by its key
-// (tools/the-seeded-games-their-setup-and-their-figures/the-count-of-each-alignment-abilitys-use-by-its-key.ts, B-17c): each of the 54 keys has one counting rule, and a map that leaves one out isn't the map's type. Each
+// (tools/the-seeded-games-their-setup-and-their-figures/the-count-of-each-alignment-abilitys-use-by-its-key.ts, B-17c): each of the 55 keys has one counting rule, and a map that leaves one out isn't the map's type. Each
 // kind of rule counts for the realm it should and only for a realm of its ability's alignment: a line's kind, from the
 // place the line names the realm; an order that takes effect, from the lines it writes when it does (each refusal of
 // each order is no use: A14); a fact, from what the fact records; the state,
@@ -85,8 +85,8 @@ describe('the map', () => {
     expect(aMapLessOneKeyIsNotTheMapsType).toBe(false);
     expect(theWholeMapIsTheMapsType).toBe(true);
   });
-  test('one battle factor is not countable yet and three are stand-ins: 50 of the 54 keys count a use', () => {
-    expect(Object.keys(HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED)).toHaveLength(54);
+  test('one battle factor is not countable yet and three are stand-ins: 51 of the 55 keys count a use', () => {
+    expect(Object.keys(HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED)).toHaveLength(55);
     expect(THE_KEYS_NOT_COUNTABLE_YET).toEqual(['home-of-the-wild']);
     expect(THE_KEYS_COUNTED_BY_A_STAND_IN).toEqual([
       'creatures-follow-without-a-druid',
@@ -480,6 +480,28 @@ describe('each kind of rule', () => {
       });
     const lines = [aLift('Wren', 'quest'), aLift('Bram', 'champion'), aLift('Osric', 'quest')];
     expect(theUsesOf('the-vow-of-the-quest', aTurn({ before, lines })), "Wren's one lair").toEqual({ 4: 1 });
+  });
+  test('by a fact: a Good commander sworn to the Banner whose host it strengthens attacking (another vow, no use)', () => {
+    const before: TheWorldAsTheCountReadsIt = {
+      ...WORLD,
+      characters: [
+        ...(WORLD.characters ?? []),
+        { id: 15, name: 'Wren', player: 4, alive: true, alignment: 'Good', skills: {}, armies: [] },
+        { id: 16, name: 'Bram', player: 4, alive: true, alignment: 'Good', skills: {}, armies: [] },
+      ],
+    };
+    const aCharge = (heroName: string, theVow: 'banner' | 'quest') =>
+      aLine({
+        kind: "a sworn commander's vow carries his host into land not his realm's",
+        fact: {
+          kind: "a sworn commander's vow carries his host into land not his realm's",
+          atkName: { heroName, leaderless: false },
+          theVow,
+          theFactor: 1.5,
+        },
+      });
+    const lines = [aCharge('Wren', 'banner'), aCharge('Bram', 'quest')];
+    expect(theUsesOf('the-vow-of-the-banner', aTurn({ before, lines })), "Wren's one battle").toEqual({ 4: 1 });
   });
   test("by a fact: the Victor's Choice taken by the winning side's Good realm; Mercy on a company not taken is no use", () => {
     const aChoice = (

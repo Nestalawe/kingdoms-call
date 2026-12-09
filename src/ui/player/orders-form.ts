@@ -68,6 +68,7 @@ import { thePagesDb } from './startup.ts';
 import {
   asItsGuardReadsIt,
   doesAnAlignmentConquerByADoctrine,
+  theDuelStanceAVowsBondHoldsAHeroTo,
   doesAnAlignmentMakeAVictorsChoice,
   theVictorsChoiceAHeroTakes,
 } from '../../shared/the-engines-rules-the-player-portal-shares.ts';
@@ -465,6 +466,9 @@ export function buildOrdersForm(
             notes: '',
           }),
         );
+        // B-09b: a vow whose bond holds him to a stance (the Vow of the Banner's Challenge) leaves him that one only (the
+        // others shown, greyed)
+        const theStanceHisVowHoldsHimTo = theDuelStanceAVowsBondHoldsAHeroTo(c);
         const currentTactics = theSavedList(
           thisOrThat(theDraftsField(savedEP, 'tactics'), ['ME']),
           'currentTactics.filter',
@@ -581,8 +585,9 @@ export function buildOrdersForm(
               🤺 Duel stance <span style="font-weight:normal;font-family:serif;text-transform:none;letter-spacing:0;font-size:.72rem;color:#3a3224">— single combat at the start of an army battle (not encounters)</span>
             </div>
             <select id="ep-duel-${c.id}" style="font-size:.8rem;width:100%">
-              ${DUEL_STANCES.map((d) => kcHtml`<option value="${d.code}"${thisOrThat(theDraftsField(savedEP, 'duelStance'), 'refuse') === d.code ? ' selected' : ''}>${d.label}</option>`)}
+              ${DUEL_STANCES.map((d) => kcHtml`<option value="${d.code}"${thisOrThat(theStanceHisVowHoldsHimTo, thisOrThat(theDraftsField(savedEP, 'duelStance'), 'refuse')) === d.code ? ' selected' : ''}${theStanceHisVowHoldsHimTo !== null && theStanceHisVowHoldsHimTo !== d.code ? ' disabled' : ''}>${d.label}</option>`)}
             </select>
+            ${theStanceHisVowHoldsHimTo === null ? '' : kcHtml`<div style="font-size:.68rem;color:var(--forest);margin-top:2px">Bound by his vow: as his side's commander he always challenges the enemy commander.</div>`}
             <div style="font-size:.68rem;color:#2f281c;margin-top:2px">
               A refused challenge costs the refusing commander's force <strong>20% strength</strong>. So does losing the duel — whether by falling or by breaking off.
             </div>

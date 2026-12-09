@@ -108,6 +108,7 @@ export {
   theNamesTheFormWritesOfTheKingsOrders,
 } from '../engine/rules-on-plain-values/the-alignment-orders-the-names-the-form-writes-and-who-may-give-each.ts';
 export {
+  theDuelStanceAVowsBondHoldsAHeroTo,
   theVowAHeroHolds,
   theVowsStillFreeAmong,
 } from '../engine/rules-on-plain-values/the-vow-a-hero-holds-and-the-vows-still-free-among-his-realms-heroes.ts';
