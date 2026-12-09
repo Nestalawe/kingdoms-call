@@ -1938,6 +1938,14 @@ export interface TheConquestDoctrineOfARealmsAlignment {
   readonly theTurnsTheEnslavedProvincePaysLess: number;
 }
 
+/** What a sworn hero's vow does for the province he stands in at the turn's end (B-09b: the Vow of Mercy): the share of
+ *  his full HP each friendly hero there heals, up to (rounded up), and whether the province loses its Terror and its
+ *  plague. */
+export interface TheTendingASwornHerosVowGivesHisProvince {
+  readonly theShareOfHisFullHpItHeals: number;
+  readonly itLiftsTheTerrorAndThePlague: boolean;
+}
+
 /** An order a hero sworn to a vow gives, as his vow's bond reads it (B-09b, Swear a Vow: processOrder, before the
  *  order's resolver): the vow he holds, the kind the order is read as, its target and its extra (empty for none). */
 export interface AnOrderAsASwornHerosBondReadsIt {
@@ -2520,6 +2528,12 @@ export interface TheStagesOfEachHookPoint {
      *  wage and the carry the one before gave (Early Winter's wages, the report's forecast, the order form's ledger and
      *  army card, and the bots' upkeep: after the Druid's half, before the upkeep discoveries; the alignment
      *  abilities' registry, B-09b: Shield of the Realm). */
+    /** What a sworn hero's vow does for the province he stands in at the turn's end, or nothing (after the phases,
+     *  after Mass Healing: the alignment abilities' registry, B-09b's Vow of Mercy; handed his vow, the runner the
+     *  alignment of the realm he serves). */
+    readonly "a sworn hero's vow tends his province at the turn's end": (
+      theVow: AVow,
+    ) => TheTendingASwornHerosVowGivesHisProvince | null;
     readonly "a realm's alignment cuts the wage of a company on its own ground": (
       facts: ACompanysWageOnItsRealmsOwnGround,
     ) => ACompanysWageThisTurnAndTheHalfGoldsCarried;

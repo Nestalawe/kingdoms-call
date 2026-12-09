@@ -20,6 +20,7 @@ import {
 import {
   theVowAHeroHolds,
   theVowsStillFreeAmong,
+  theVowWhoseBondForbidsAHeroToLeadCompanies,
 } from '../rules-on-plain-values/the-vow-a-hero-holds-and-the-vows-still-free-among-his-realms-heroes.ts';
 import { aRealmOfThisCreedMayGiveTheAlignmentOrder } from '../rules-on-plain-values/the-alignment-orders-the-names-the-form-writes-and-who-may-give-each.ts';
 import { doesAnAlignmentMakeAVictorsChoice } from '../rules-on-plain-values/the-victors-choice-a-hero-takes-and-the-creed-whose-heroes-make-one.ts';
@@ -615,12 +616,16 @@ export function botSignaturePre(
   }
   if (aRealmOfThisCreedMayGiveTheAlignmentOrder(THE_ALIGNMENT_ORDERS['swear-a-vow'], pl.alignment)) {
     // SWEAR A VOW (B-09b): a hero of no vow, standing on his realm's own ground, swears the free vow his best skill
-    // suits; two heroes of the realm never pick the same one in a turn
+    // suits; two heroes of the realm never pick the same one in a turn, and neither the king (who leads the realm's
+    // hosts) nor a hero who leads companies (the turn would refuse it) one whose bond forbids companies
     if (theVowAHeroHolds(c) !== null || !whetherTheProvinceIsItsOwnAsItsViewShows(input, P)) return null;
     const swornThisTurn = sig.vows ?? [];
     sig.vows = swornThisTurn;
+    const heLeadsOrMayLeadTheHosts = c.isKing || (asItsGuardReadsIt(c.armies) ?? []).length > 0;
     const free = theVowsStillFreeAmong(input.heroes().filter((h) => h.player === pi)).filter(
-      (v) => !swornThisTurn.includes(v),
+      (v) =>
+        !swornThisTurn.includes(v) &&
+        !(heLeadsOrMayLeadTheHosts && theVowWhoseBondForbidsAHeroToLeadCompanies({ vow: v }) !== null),
     );
     const theVow = theVowABotSwearsByHisBestSkill(sk, free);
     if (theVow === null) return null;

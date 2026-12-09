@@ -12,6 +12,7 @@ import type {
   WhereTheCompaniesMuster,
   WhyACompanyWasNotRaised,
 } from '../../engine/orders/the-facts-the-recruit-and-hire-orders-lines-record.ts';
+import { THE_NAME_OF_EACH_VOW } from '../../content/alignment-abilities-their-keys-names-numbers-and-words.ts';
 import { KC_SKILL_LABELS as SKILL_LABELS } from '../../content/kingdoms-call-data.ts';
 import { theWordsInATableFor } from './the-words-of-the-order-dispatchs-lines.ts';
 import { theWordsOfABeastCommand } from './the-words-of-the-army-orders-lines.ts';
@@ -71,6 +72,8 @@ export function theWordsOfTheRecruitAndHireOrdersLine(fact: TheFactOfTheRecruitA
       return `${fact.heroName}: cannot afford ${fact.mercenaryName ?? fact.mercenaryType} mercenaries (${String(fact.cost)}g).`;
     case 'a hero hires a mercenary band':
       return `${fact.heroName} hires mercenary band ${fact.mercenaryName ?? fact.mercenaryType} (${fact.quality}) for ${String(fact.cost)}g${fact.cost < fact.baseCost ? ' (Neutral discount)' : ''}.`;
+    case 'no company is raised for a comrade whose vow forbids him companies':
+      return `${fact.heroName}: ${fact.comradeName} is bound by the ${THE_NAME_OF_EACH_VOW[fact.vow]} and may lead no companies — no company is raised.`;
     case 'a hero cannot recruit in a province his realm does not hold':
       return `${fact.heroName} cannot recruit in ${fact.provinceName} — you must control the province to raise troops there.`;
     case 'a hero recruits companies': {

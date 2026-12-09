@@ -74,6 +74,8 @@ interface AnAlignmentAbilityAlwaysOn extends WhatEveryAlignmentAbilityGives {
   /** The duel stance its bond holds the hero to, whatever his orders set, where it holds him to one (B-09b: the Vow of
    *  the Banner's Challenge). */
   readonly theDuelStanceItsBondHoldsHimTo?: 'challenge' | 'accept';
+  /** Its bond forbids the hero to lead companies, where it does (B-09b: the Vow of Mercy). */
+  readonly theBondForbidsHimToLeadCompanies?: true;
   /** The land terrains world creation deals its realms' home from, where it sets them (B-09a: a Druidic home), in the
    *  order the die reads them. */
   readonly theTerrainsItsHomeIsDealtFrom?: readonly ('plain' | 'forest' | 'mountain' | 'desert' | 'jungle')[];
@@ -828,6 +830,26 @@ export const ALIGNMENT_ABILITIES = {
           'the Champion, Melee and Archery {N} levels higher when he fights another hero, except in the duel before a battle',
         inTheReportsSummary:
           'Vow of the Champion: when he fights another hero, except in the duel before a battle, his Melee and Archery count {N} levels higher',
+      },
+    },
+  },
+  // the Vow of Mercy (B-09b): at the turn's end every friendly hero in his province (his realm's and its allies', R-266)
+  // heals up to a share of his full HP, rounded up, and the province loses every stack of Terror and the plague ("turnEnd:
+  // a sworn hero's vow tends his province at the turn's end"); his bond: he may never lead companies (read by
+  // theVowWhoseBondForbidsAHeroToLeadCompanies, src/engine/rules-on-plain-values/the-vow-a-hero-holds-…ts)
+  'the-vow-of-mercy': {
+    howItIsUsed: 'always on',
+    alignment: 'Good',
+    theVowItIsTheBoonAndBondOf: 'mercy',
+    theBondForbidsHimToLeadCompanies: true,
+    theNumbers: {
+      theShareOfHisFullHpItHeals: {
+        value: 0.5,
+        writtenAs: 'as a fraction',
+        inItsCreedsSection: 'each friendly hero who shares his province regains up to {N} his full hit points',
+        inTheIntrosTable: 'Mercy, friendly heroes beside him heal up to {N} their full hit points',
+        inTheReportsSummary:
+          'Vow of Mercy: at the end of each turn, each friendly hero who shares his province regains up to {N}',
       },
     },
   },

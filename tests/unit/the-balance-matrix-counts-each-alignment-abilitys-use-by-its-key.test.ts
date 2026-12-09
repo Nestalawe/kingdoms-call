@@ -1,5 +1,5 @@
 // The count of each alignment ability's use by its key
-// (tools/the-seeded-games-their-setup-and-their-figures/the-count-of-each-alignment-abilitys-use-by-its-key.ts, B-17c): each of the 56 keys has one counting rule, and a map that leaves one out isn't the map's type. Each
+// (tools/the-seeded-games-their-setup-and-their-figures/the-count-of-each-alignment-abilitys-use-by-its-key.ts, B-17c): each of the 57 keys has one counting rule, and a map that leaves one out isn't the map's type. Each
 // kind of rule counts for the realm it should and only for a realm of its ability's alignment: a line's kind, from the
 // place the line names the realm; an order that takes effect, from the lines it writes when it does (each refusal of
 // each order is no use: A14); a fact, from what the fact records; the state,
@@ -85,8 +85,8 @@ describe('the map', () => {
     expect(aMapLessOneKeyIsNotTheMapsType).toBe(false);
     expect(theWholeMapIsTheMapsType).toBe(true);
   });
-  test('one battle factor is not countable yet and three are stand-ins: 52 of the 56 keys count a use', () => {
-    expect(Object.keys(HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED)).toHaveLength(56);
+  test('one battle factor is not countable yet and three are stand-ins: 53 of the 57 keys count a use', () => {
+    expect(Object.keys(HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED)).toHaveLength(57);
     expect(THE_KEYS_NOT_COUNTABLE_YET).toEqual(['home-of-the-wild']);
     expect(THE_KEYS_COUNTED_BY_A_STAND_IN).toEqual([
       'creatures-follow-without-a-druid',
@@ -505,6 +505,33 @@ describe('each kind of rule', () => {
     const lines = [aCharge('Wren', 'banner'), aCharge('Bram', 'quest')];
     expect(theUsesOf('the-vow-of-the-banner', aTurn({ before, lines })), "Wren's one battle").toEqual({ 4: 1 });
   });
+  test("by a fact: each wounded friend a hero sworn to Mercy tends at the turn's end, for the healer's realm (B-09b, item 10)", () => {
+    const before: TheWorldAsTheCountReadsIt = {
+      ...WORLD,
+      characters: [
+        ...(WORLD.characters ?? []),
+        { id: 15, name: 'Wren', player: 4, alive: true, alignment: 'Good', skills: {}, armies: [] },
+        { id: 16, name: 'Bram', player: 3, alive: true, alignment: 'Good', skills: {}, armies: [] },
+      ],
+    };
+    const aTending = (healerName: string, healedName: string) =>
+      aLine({
+        kind: "a sworn hero's vow tends a friend's wounds",
+        fact: {
+          kind: "a sworn hero's vow tends a friend's wounds",
+          healerName,
+          healedName,
+          vow: 'mercy',
+          healsHimself: healerName === healedName,
+          hpGained: 5,
+          hp: 15,
+          maxHp: 20,
+        },
+      });
+    const lines = [aTending('Wren', 'Wren'), aTending('Wren', 'Bram')];
+    // Wren of realm 4 tends herself and Bram of an allied realm: two uses, both her realm's
+    expect(theUsesOf('the-vow-of-mercy', aTurn({ before, lines })), "Wren's two friends").toEqual({ 4: 2 });
+  });
   test("by a fact: the Victor's Choice taken by the winning side's Good realm; Mercy on a company not taken is no use", () => {
     const aChoice = (
       theVictorsSide: 'the attacker' | 'the defender',
@@ -697,6 +724,10 @@ const EACH_REFUSAL: readonly (readonly [AnOrdersKey, LineFact])[] = [
       vow: 'banner',
       holderName: 'Bertram',
     },
+  ],
+  [
+    'swear-a-vow',
+    { kind: 'a hero who leads companies cannot swear a vow whose bond forbids them', heroName: 'Aldwyn', vow: 'mercy' },
   ],
   ['neutral-scholars', { kind: 'a hero without Sage learning cannot research', heroName: 'Dunne' }],
   [

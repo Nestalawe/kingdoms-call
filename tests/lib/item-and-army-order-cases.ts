@@ -904,6 +904,30 @@ export const SEND_ITEM_ORDER_CASES: ItemAndArmyOrderCase[] = [
 const leave = (h: Character, target: string, to = '') => one(h, order('leave_army', target, to));
 export const LEAVE_ARMY_ORDER_CASES: ItemAndArmyOrderCase[] = [
   {
+    name: 'Leave/Transfer Army (B-09b, item 10): a comrade sworn to the Vow of Mercy may lead no companies, and is handed none',
+    stage(b) {
+      realm(b)['alignment'] = 'Good';
+      const h = leads(king(b), companies(2));
+      const r = comrade(b);
+      r['vow'] = 'mercy';
+      return { hero: h, orders: [leave(h, 'all', place(b, r))], other: r };
+    },
+    check(o, s) {
+      const r = must(s.other, 'the comrade');
+      return {
+        got: {
+          led: led(o, s.hero),
+          took: led(o, r),
+          told: says(
+            o,
+            `${s.hero.name} cannot hand companies to ${r.name}: ${r.name} is bound by the Vow of Mercy, and may lead none.`,
+          ),
+        },
+        want: { led: ['Men-at-Arms c0', 'Men-at-Arms c1'], took: [], told: true },
+      };
+    },
+  },
+  {
     name: 'Leave/Transfer Army: a hero with no companies has none to hand over',
     stage(b) {
       const h = king(b);
@@ -1535,6 +1559,29 @@ const besideGarrison = (b: Board, units: Unit[], extra: Partial<HeroSpec> = {}) 
 const leadsLine = (o: Outcome, n: number) =>
   says(o, new RegExp(`now leads ${String(n)} arm${n !== 1 ? 'ies' : 'y'}\\. Land MPs: \\d+, Sea MPs: \\d+\\.`));
 export const PICKUP_ARMY_ORDER_CASES: ItemAndArmyOrderCase[] = [
+  {
+    name: 'Pick Up Army (B-09b, item 10): a hero sworn to the Vow of Mercy is refused, its bond forbidding him companies',
+    wholeTurnOnly: true,
+    stage(b) {
+      realm(b)['alignment'] = 'Good';
+      const h = besideGarrison(b, companies(1, 'Shieldwall Levies', 'Average', 'Keep'));
+      h['vow'] = 'mercy';
+      return { hero: h, orders: [pickUp(h, 'all')] };
+    },
+    check(o, { hero: h }) {
+      return {
+        got: {
+          led: led(o, h),
+          garrison: garrison(o, b0(o, h)),
+          told: says(
+            o,
+            `${h.name} is bound by the Vow of Mercy: its bond forbids this order. The order comes to nothing.`,
+          ),
+        },
+        want: { led: [], garrison: ['Keep c0'], told: true },
+      };
+    },
+  },
   {
     name: 'Pick Up Army: “all” takes command of every company of the garrison',
     stage(b) {

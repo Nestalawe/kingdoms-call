@@ -168,8 +168,10 @@ import {
   isAHeroOfTheAlignmentUndeadInPersonalCombat,
   theLevelsARealmsAlignmentRaisesAHerosSkillBy,
   doesASwornHerosBondForbidHimSpellsInTheFight,
+  theTendingASwornHerosVowGivesHisProvince,
   theWageOfACompanyOnItsRealmsOwnGround,
 } from '../../src/engine/rules/the-registry-of-alignment-abilities.ts';
+import { theVowWhoseBondForbidsAHeroToLeadCompanies } from '../../src/engine/rules-on-plain-values/the-vow-a-hero-holds-and-the-vows-still-free-among-his-realms-heroes.ts';
 import {
   doesAnAlignmentBreakAnAllianceIntoWar,
   doesAnAlignmentConquerByADoctrine,
@@ -1145,6 +1147,21 @@ test("the runner of \"a sworn hero's bond forbids him spells in a fight\": the C
         doesASwornHerosBondForbidHimSpellsInTheFight(theVow, theSituation),
         `${String(theVow)}, ${theSituation}`,
       ).toBe(theVow === 'champion' && theSituation === "in personal combat outside a battle's duel");
+});
+
+test("the runner of \"a sworn hero's vow tends his province at the turn's end\": Mercy's, for a hero of a Good realm alone (B-09b, item 10)", () => {
+  for (const theVow of [null, ...THE_VOWS] as const)
+    for (const a of [...KC_ALIGNMENTS, null, undefined, ''] as const)
+      expect(theTendingASwornHerosVowGivesHisProvince(a, theVow), `${String(a)}, ${String(theVow)}`).toEqual(
+        a === 'Good' && theVow === 'mercy'
+          ? { theShareOfHisFullHpItHeals: 0.5, itLiftsTheTerrorAndThePlague: true }
+          : null,
+      );
+});
+
+test('the vow whose bond forbids a hero to lead companies: Mercy alone, whatever his realm (B-09b, item 10)', () => {
+  for (const vow of [undefined, null, '', 'glory', ...THE_VOWS])
+    expect(theVowWhoseBondForbidsAHeroToLeadCompanies({ vow }), String(vow)).toBe(vow === 'mercy' ? 'mercy' : null);
 });
 
 test('the runner of "who may give an alignment order" refuses as each resolver\'s own checks did, in its own order', () => {

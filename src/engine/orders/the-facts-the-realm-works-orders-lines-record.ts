@@ -93,6 +93,7 @@ export type TheFactOfTheRealmWorksOrdersLine =
   | { kind: 'a hero whose realm keeps no vows cannot swear one'; heroName: string }
   | { kind: 'a Swear a Vow order names no vow'; heroName: string }
   | { kind: 'a hero who has sworn a vow swears no other'; heroName: string; vow: AVow }
+  | { kind: 'a hero who leads companies cannot swear a vow whose bond forbids them'; heroName: string; vow: AVow }
   | { kind: 'a vow is sworn only in a province of the realm'; heroName: string; provinceName: string }
   | {
       kind: 'another living hero of the realm holds the vow';
@@ -190,6 +191,7 @@ export const THE_AUDIENCE_OF_EACH_KIND_OF_THE_REALM_WORKS_ORDERS_LINE: Readonly<
   'a hero whose realm keeps no vows cannot swear one': "its event's",
   'a Swear a Vow order names no vow': "its event's",
   'a hero who has sworn a vow swears no other': "its event's",
+  'a hero who leads companies cannot swear a vow whose bond forbids them': "its event's",
   'a vow is sworn only in a province of the realm': "its event's",
   'another living hero of the realm holds the vow': "its event's",
   'a hero swears a vow': "its event's",

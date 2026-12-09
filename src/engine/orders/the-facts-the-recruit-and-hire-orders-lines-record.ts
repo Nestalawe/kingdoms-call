@@ -9,6 +9,7 @@
 // theBeastCommandAsALineTellsIt, world/tables.ts); the prose writes every word (src/views/prose/the-words-of-the-
 // recruit-and-hire-orders-lines.ts). Each is filed on its own, with the audience its event names (Decision 6: its
 // event's).
+import type { AVow } from '../../content/alignment-abilities-their-keys-names-numbers-and-words.ts';
 import type { TheAudienceOfAKindOfLine } from '../turn/events-and-their-audiences.ts';
 import type { ABeastCommandAsALineTellsIt } from '../world/tables.ts';
 
@@ -80,6 +81,13 @@ export type TheFactOfTheRecruitAndHireOrdersLine =
     }
   | { kind: 'a hero cannot recruit in a province his realm does not hold'; heroName: string; provinceName: string }
   | {
+      kind: 'no company is raised for a comrade whose vow forbids him companies';
+      heroName: string;
+      /** The comrade the order named, and the vow whose bond forbids him companies (B-09b: the Vow of Mercy). */
+      comradeName: string;
+      vow: AVow;
+    }
+  | {
       kind: 'a hero recruits companies';
       heroName: string;
       recruited: CompaniesRaisedAsTheLineCountsThem[];
@@ -150,6 +158,7 @@ export const THE_AUDIENCE_OF_EACH_KIND_OF_THE_RECRUIT_AND_HIRE_ORDERS_LINE: Read
   'a hero cannot afford a mercenary band': "its event's",
   'a hero hires a mercenary band': "its event's",
   'a hero cannot recruit in a province his realm does not hold': "its event's",
+  'no company is raised for a comrade whose vow forbids him companies': "its event's",
   'a hero recruits companies': "its event's",
   "companies muster to a comrade's banner": "its event's",
   "a hero's recruitment is entirely blocked": "its event's",

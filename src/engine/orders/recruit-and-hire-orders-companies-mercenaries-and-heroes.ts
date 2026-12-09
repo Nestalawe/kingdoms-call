@@ -30,6 +30,7 @@ import { grantMithrilTo } from '../personal-combat/helpers.ts';
 import { armyUnitName } from '../dice-and-army-names.ts';
 import { TM, creditBeastUnit } from '../titles/perks.ts';
 import { orderCharRef } from '../heroes/charms-and-neutrals.ts';
+import { theVowWhoseBondForbidsAHeroToLeadCompanies } from '../rules-on-plain-values/the-vow-a-hero-holds-and-the-vows-still-free-among-his-realms-heroes.ts';
 import {
   applyPendingSynthPlan,
   discRecruitQChance,
@@ -222,6 +223,25 @@ export function resolveRecruitArmiesOrder(
         _destination = { kind: "the companies muster under a comrade's banner", heroName: _r.name };
       } else _destination = { kind: 'the comrade named to receive the companies is not here' };
     }
+  }
+  // B-09b: a hero whose vow's bond forbids him companies (the Vow of Mercy) has none raised to lead: a comrade named to
+  // receive them, or the recruiter when they would fall back to him (his own column is refused before the order runs)
+  const theVowThatForbidsHimCompanies = _destGarrison ? null : theVowWhoseBondForbidsAHeroToLeadCompanies(_destChar);
+  if (theVowThatForbidsHimCompanies !== null) {
+    emit(turnContext, {
+      type: 'system',
+      fact: {
+        kind: 'no company is raised for a comrade whose vow forbids him companies',
+        heroName: c.name,
+        comradeName: _destChar.name,
+        vow: theVowThatForbidsHimCompanies,
+      },
+      audience: { actor: c.player, realms: [c.player] },
+      hero: THE_HERO_WHOSE_ORDER_IS_RESOLVING,
+      phase: THE_PHASE_THE_LINE_IS_WRITTEN_IN,
+      province: prov.id,
+    });
+    return;
   }
   const _autoGarr: string[] = []; // garrison-type recruits diverted from a character's column
   const _pushRecruit = (unit: Army) => {

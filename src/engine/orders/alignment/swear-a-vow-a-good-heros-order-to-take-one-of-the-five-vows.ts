@@ -3,7 +3,8 @@
 // a hero, and each vow held by one living hero of the realm at a time: a fallen hero's vow is free to swear again. Who
 // may give it (the creed alone) is the alignment abilities' registry's, at "orderValidity: who may give an alignment
 // order"; the bond each vow lays on him is asked by processOrder before any order of his runs (the registry's "a sworn
-// hero's bond forbids an order"). Each refusal and the oath are told in a line. No die.
+// hero's bond forbids an order"), and a vow whose bond forbids him companies (the Vow of Mercy) is not sworn while he
+// leads any. Each refusal and the oath are told in a line. No die.
 import { THE_ALIGNMENT_ORDERS } from '../../../content/alignment-abilities-their-keys-names-numbers-and-words.ts';
 import {
   emit,
@@ -14,6 +15,7 @@ import { asItsGuardReadsIt } from '../../rules-on-plain-values/a-guarded-value-r
 import {
   theLivingHeroWhoHoldsTheVow,
   theVowAHeroHolds,
+  theVowWhoseBondForbidsAHeroToLeadCompanies,
 } from '../../rules-on-plain-values/the-vow-a-hero-holds-and-the-vows-still-free-among-his-realms-heroes.ts';
 import { servesARealm } from '../spells/what-an-action-spell-of-the-cast-spell-order-is-handed.ts';
 import { theProvinceIsHanded } from '../recruit-and-hire-orders-companies-mercenaries-and-heroes.ts';
@@ -75,6 +77,18 @@ export function resolveSwearAVowOrder(
       heroName: c.name,
       vow: theVow,
       holderName: theHolder.name,
+    });
+    return;
+  }
+  // a vow whose bond forbids him companies (the Vow of Mercy) is not sworn while he leads any
+  if (
+    theVowWhoseBondForbidsAHeroToLeadCompanies({ vow: theVow }) !== null &&
+    (asItsGuardReadsIt(c.armies) ?? []).length > 0
+  ) {
+    tell({
+      kind: 'a hero who leads companies cannot swear a vow whose bond forbids them',
+      heroName: c.name,
+      vow: theVow,
     });
     return;
   }

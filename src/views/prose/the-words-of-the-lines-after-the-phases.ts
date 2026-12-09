@@ -9,6 +9,7 @@ import type {
   SkeletalCompaniesThatCrumbled,
   TheFactOfALineAfterThePhases,
 } from '../../engine/turn/the-facts-the-lines-after-the-phases-record.ts';
+import { THE_NAME_OF_EACH_VOW } from '../../content/alignment-abilities-their-keys-names-numbers-and-words.ts';
 import { theWordsOfTheItemsAHeroGained } from './the-words-of-the-items-a-hero-gained.ts';
 
 /** Skeletal companies that crumbled, as the line tells them: "2 skeletal units under Aldric in Highmoor — …". */
@@ -49,6 +50,10 @@ export function theWordsOfALineAfterThePhases(fact: TheFactOfALineAfterThePhases
       return `🍃 ${fact.unitNames.join(', ')} (${String(fact.unitNames.length)} unit${fact.unitNames.length !== 1 ? 's' : ''}) slipped away from battle and have found their way home to ${fact.provinceName}, rejoining the garrison there.`;
     case "a master's Mass Healing mends a friend's wounds":
       return `✨ ${fact.healerName}'s Mass Healing washes over ${fact.healsHimself ? 'them' : fact.healedName} — ${fact.healsHimself ? 'their' : fact.healedName + "'s"} wounds close (+${String(fact.hpGained)} HP → ${String(fact.hp)}/${String(fact.maxHp)}${fact.hp >= fact.maxHp ? ', fully restored' : ''}).`;
+    case "a sworn hero's vow tends a friend's wounds":
+      return `🕊 ${fact.healerName}'s ${THE_NAME_OF_EACH_VOW[fact.vow]} tends ${fact.healsHimself ? 'them' : fact.healedName} — ${fact.healsHimself ? 'their' : fact.healedName + "'s"} wounds close (+${String(fact.hpGained)} HP → ${String(fact.hp)}/${String(fact.maxHp)}${fact.hp >= fact.maxHp ? ', fully restored' : ''}).`;
+    case "a sworn hero's vow lifts the Terror and the plague from his province":
+      return `🕊 ${fact.healerName}'s ${THE_NAME_OF_EACH_VOW[fact.vow]} lifts ${[fact.theTerror ? 'the Terror' : '', fact.thePlague ? 'the plague' : ''].filter((w) => w !== '').join(' and ')} from ${fact.provinceName}.`;
     case "a hero's maximum hit points are now earned in battle":
       return `📜 A new reckoning of vigour: ${fact.heroName}'s maximum HP is now earned in battle rather than set by skill — ${String(fact.oldMaxHp)} becomes ${String(fact.newMaxHp)}. Victories over lair guardians and enemy commanders will raise it from here.`;
     case 'a coward spared on the field makes his way home':

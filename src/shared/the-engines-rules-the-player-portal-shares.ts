@@ -111,6 +111,7 @@ export {
   theDuelStanceAVowsBondHoldsAHeroTo,
   theVowAHeroHolds,
   theVowsStillFreeAmong,
+  theVowWhoseBondForbidsAHeroToLeadCompanies,
 } from '../engine/rules-on-plain-values/the-vow-a-hero-holds-and-the-vows-still-free-among-his-realms-heroes.ts';
 export {
   aBloodOfferingMayTakeTheCompany,

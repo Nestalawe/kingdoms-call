@@ -1,5 +1,5 @@
 // The bots' valuation of each alignment ability, keyed by the ability (B-17p; BOT-V5, the requirements' answer A12):
-// one entry for each of the 56 rows of ALIGNMENT_ABILITIES (src/content/alignment-abilities-their-keys-names-numbers-
+// one entry for each of the 57 rows of ALIGNMENT_ABILITIES (src/content/alignment-abilities-their-keys-names-numbers-
 // and-words.ts), and no other. A new ability with no entry fails to compile (`satisfies Record<AlignmentAbilitySlug,
 // …>`). The content holds the rules only; what an ability is worth to a bot lives here.
 //
@@ -208,5 +208,10 @@ export const THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY = {
     ...THE_TURN_APPLIES_IT,
     whereTheBotsReadIt:
       "no forecast of an Encounter or a Challenge reads it yet (botDuelStance's forecast is a battle's duel, where it doesn't act)",
+  },
+  'the-vow-of-mercy': {
+    ...THE_TURN_APPLIES_IT,
+    whereTheBotsReadIt:
+      'botSignaturePre (missions.ts) never swears a vow whose bond forbids companies for the king or a hero who leads some; no plan sends a hero to stand beside the wounded, and a Recruit or Pick Up the plan writes for him is refused',
   },
 } as const satisfies Record<AlignmentAbilitySlug, TheBotsValuationOfAnAlignmentAbility>;

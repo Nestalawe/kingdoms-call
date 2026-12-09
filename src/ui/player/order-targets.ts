@@ -1623,16 +1623,19 @@ export function buildTargetField(c: AHeroAsTheTargetFieldsReadHim, ph: number, s
       const _destAllies = orderTargetCharsP(report, ph).filter(
         (x) => x.id !== c.id && (predictedLocation(x.id, ph)?.id ?? x.locationId) === (loc ? loc.id : loc),
       );
+      // the Vow of Mercy's bond (B-09b): a hero whose vow forbids him to lead companies musters none to himself, as the
+      // turn refuses; he may still muster them into the garrison or for a comrade beside him
+      const _leadsNone = theVowWhoseBondForbidsAHeroToLeadCompanies(c) !== null;
       const _destRow = (
         allowGarrison: boolean,
       ) => kcHtml`<div style="display:flex;align-items:center;gap:5px;margin-bottom:4px;font-size:.75rem">
           <span style="color:var(--stone)">Muster to:</span>
           <select class="po-recruit-dest" onchange="updateRecruitTarget(${kcArg(String(c.id))},${kcArg(ph)})" style="flex:1;font-size:.75rem;padding:1px 3px">
-            <option value="to:self" ${_destSaved === 'to:self' ? 'selected' : ''}>${c.name} (this character)</option>
+            ${_leadsNone ? '' : kcHtml`<option value="to:self" ${_destSaved === 'to:self' ? 'selected' : ''}>${c.name} (this character)</option>`}
             ${_destAllies.map((x) => kcHtml`<option value="to:${x.id}" ${_destSaved === 'to:' + String(x.id) ? 'selected' : ''}>${x.name} (also here this phase${preOrderTagP(x)})</option>`)}
             ${allowGarrison ? kcHtml`<option value="to:garrison" ${_destSaved === 'to:garrison' ? 'selected' : ''}>Province garrison (defends ${loc ? loc.name : 'the province'})</option>` : ''}
           </select>
-        </div>${allowGarrison ? kcHtml`<div style="font-size:.68rem;color:var(--stone);margin:-2px 0 4px;line-height:1.35">Garrison units always muster straight into the province garrison, whoever is named above.</div>` : ''}`;
+        </div>${allowGarrison ? kcHtml`<div style="font-size:.68rem;color:var(--stone);margin:-2px 0 4px;line-height:1.35">Garrison units always muster straight into the province garrison, whoever is named above.</div>` : ''}${_leadsNone ? kcHtml`<div style="font-size:.68rem;color:#6a3030;margin:-2px 0 4px;line-height:1.35">${c.name}'s vow forbids him to lead companies: muster them into the garrison or for a comrade beside him.</div>` : ''}`;
       const mercWrap = (
         inner: unknown,
       ) => kcHtml`<div id="po-target-wrap-inner-${c.id}-${ph}" style="max-height:160px;overflow-y:auto;background:#fdf8ee;border:1px solid var(--stone);border-radius:2px;padding:4px">

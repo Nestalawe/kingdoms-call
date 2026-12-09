@@ -30,6 +30,7 @@ import {
   theWageABeastPaysUnderADruid,
   theWageACompanyPaysUnderTheShieldOfTheRealm,
   theVowAHeroHolds,
+  theVowWhoseBondForbidsAHeroToLeadCompanies,
 } from '../../shared/the-engines-rules-the-player-portal-shares.ts';
 import { L79_ORDERS } from './l79-orders.ts';
 import {
@@ -361,6 +362,8 @@ export function theOrdersTheFormOffersAHero(
     if (a === 'Release Hero' && c?.isKing) return false; // a king cannot release himself
     // a hero swears one vow, and keeps it until he dies (B-09b): a sworn hero is offered no other
     if (a === theNameTheFormWritesOfTheAlignmentOrder('swear-a-vow') && c && theVowAHeroHolds(c) !== null) return false;
+    // the Vow of Mercy's bond (B-09b): a hero whose vow forbids him to lead companies takes up no garrison, as the turn refuses
+    if (a === 'Pick Up Army' && c && theVowWhoseBondForbidsAHeroToLeadCompanies(c) !== null) return false;
     // ── A CHARMED HERO AND ITEMS: NONE OF IT ──────────────────────────────────────────────────────
     // 2026-09-12 hid Send Item from a charmed hero; 2026-09-18 replaced that with ONE engine-chosen
     // Send Item per turn; 2026-09-24 (Toby) SUPERSEDES both and settles the rule the other way, for

@@ -35,6 +35,24 @@ export function theVowsStillFreeAmong(theHeroesOfHisRealm: readonly AHeroAsTheVo
   return THE_VOWS.filter((vow) => theLivingHeroWhoHoldsTheVow(theHeroesOfHisRealm, vow) === undefined);
 }
 
+/** The vow a hero holds whose bond forbids him to lead companies (B-09b: the Vow of Mercy), or null when he holds no
+ *  vow or his vow's bond forbids him none: its row's `theBondForbidsHimToLeadCompanies`. Read by the vow, not his
+ *  realm: the bond is the hero's own. The turn reads it where companies would come to him (a Recruit Armies, a Pick Up
+ *  Army, a hand-over, a coward's host left on the field, the oath itself while he leads some). */
+export function theVowWhoseBondForbidsAHeroToLeadCompanies(hero: AHeroAsTheVowsReadHim): AVow | null {
+  const theVow = theVowAHeroHolds(hero);
+  if (theVow === null) return null;
+  const theRows: readonly AnAlignmentAbility[] = Object.values(ALIGNMENT_ABILITIES);
+  return theRows.some(
+    (row) =>
+      row.howItIsUsed === 'always on' &&
+      row.theVowItIsTheBoonAndBondOf === theVow &&
+      row.theBondForbidsHimToLeadCompanies === true,
+  )
+    ? theVow
+    : null;
+}
+
 /** The duel stance a hero's vow's bond holds him to, whatever his orders set (B-09b: the Vow of the Banner's Challenge),
  *  or null when he holds no vow or his vow's bond holds him to none: its row's `theDuelStanceItsBondHoldsHimTo`. The
  *  engine's duelStanceOf and the order form's duel stance read it (the form through src/shared/), so the two agree. */

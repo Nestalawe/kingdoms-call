@@ -1,3 +1,4 @@
+import { theVowWhoseBondForbidsAHeroToLeadCompanies } from '../rules-on-plain-values/the-vow-a-hero-holds-and-the-vows-still-free-among-his-realms-heroes.ts';
 import {
   KC_A_HEROS_WAGE_IN_SERVICE,
   KC_UNIT_CLASS,
@@ -101,6 +102,24 @@ export function resolveLeaveOrTransferArmyOrder(
                 heroName: c.name,
                 provinceName: prov.name,
               },
+        audience: { actor: c.player, realms: [c.player] },
+        hero: THE_HERO_WHOSE_ORDER_IS_RESOLVING,
+        phase: THE_PHASE_THE_LINE_IS_WRITTEN_IN,
+        province: prov.id,
+      });
+      return;
+    }
+    // B-09b: a comrade whose vow's bond forbids him companies (the Vow of Mercy) is handed none
+    const theVowThatForbidsHimCompanies = theVowWhoseBondForbidsAHeroToLeadCompanies(recip2);
+    if (theVowThatForbidsHimCompanies !== null) {
+      emit(turnContext, {
+        type: 'system',
+        fact: {
+          kind: 'a comrade whose vow forbids him companies is handed none',
+          heroName: c.name,
+          recipientName: recip2.name,
+          vow: theVowThatForbidsHimCompanies,
+        },
         audience: { actor: c.player, realms: [c.player] },
         hero: THE_HERO_WHOSE_ORDER_IS_RESOLVING,
         phase: THE_PHASE_THE_LINE_IS_WRITTEN_IN,

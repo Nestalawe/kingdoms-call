@@ -16,6 +16,7 @@
 // the dead hero as `_slainBy`, and his host's lines hold it), so a lair's guardian is its name and its province.
 // Since P1-12d12: the note of how a hero carries a fallen foe's possessions he takes is a kind too, holding
 // how he carries each of them (since P1-12d21 a record, TheItemsAHeroGained: the prose writes the note).
+import type { AVow } from '../../content/alignment-abilities-their-keys-names-numbers-and-words.ts';
 import type { TheAudienceOfAKindOfLine, TheTierOfAKindOfABattlesLine } from '../turn/events-and-their-audiences.ts';
 import type { AUnitAsDescribeArmyNamesIt } from '../dice-and-army-names.ts';
 import type { TheItemsAHeroGained } from '../items/equipment.ts';
@@ -97,6 +98,14 @@ export type TheFactOfAHerosDeathsLine =
       slainBy: TheOneWhoSlewAHero | null;
     }
   | {
+      kind: "a comrade whose vow forbids him companies does not take up a spared coward's host";
+      heroName: string;
+      provinceName: string;
+      /** The comrade passed over, and the vow whose bond forbids him companies (B-09b: the Vow of Mercy). */
+      comradeName: string;
+      vow: AVow;
+    }
+  | {
       kind: "a spared coward's host falls in under another commander";
       heroName: string;
       unitCount: number;
@@ -148,6 +157,7 @@ export const THE_AUDIENCE_OF_EACH_KIND_OF_A_HEROS_DEATHS_LINE: Readonly<
   "a fallen hero's armies garrison his realm's province": "its event's",
   "a fallen hero's armies hold the open sea and claim it for his realm": "its event's",
   "a fallen hero's leaderless armies retreat to his realm's ground": "its event's",
+  "a comrade whose vow forbids him companies does not take up a spared coward's host": "its event's",
   "a spared coward's host falls in under another commander": "its event's",
   "a spared coward's host takes its place in the province's garrison": "its event's",
   'a spared coward slips away and leaves his host leaderless': "its event's",
@@ -175,6 +185,7 @@ export const THE_TIER_OF_EACH_KIND_OF_A_HEROS_DEATHS_LINE: Readonly<
   "a fallen hero's armies garrison his realm's province": 'k',
   "a fallen hero's armies hold the open sea and claim it for his realm": 'k',
   "a fallen hero's leaderless armies retreat to his realm's ground": 'k',
+  "a comrade whose vow forbids him companies does not take up a spared coward's host": 'k',
   "a spared coward's host falls in under another commander": 'k',
   "a spared coward's host takes its place in the province's garrison": 'k',
   'a spared coward slips away and leaves his host leaderless': 'k',

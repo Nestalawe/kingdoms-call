@@ -1676,6 +1676,108 @@ export const SWEAR_A_VOW_ORDER_CASES: RecruitHireAndWorksOrderCase[] = [
       };
     },
   },
+  {
+    name: 'Swear a Vow (B-09b, item 10): a hero who leads companies cannot swear the Vow of Mercy, whose bond forbids him any',
+    stage(b) {
+      creed(b, 'Good');
+      holds(b, b.X);
+      const h = at(b);
+      h.armies = companies(1);
+      return { hero: h, here: b.X, orders: plan(order('swear_vow', 'mercy')) };
+    },
+    check(o, { hero: h }) {
+      return {
+        got: {
+          vow: char(o, h)['vow'],
+          led: led(o, h),
+          told: says(
+            o,
+            `${h.name} cannot swear the Vow of Mercy while leading companies: its bond forbids leading any. Hand them over or garrison them first.`,
+          ),
+        },
+        want: { vow: undefined, led: ['Average Men-at-Arms'], told: true },
+      };
+    },
+  },
+  {
+    name: 'Swear a Vow (B-09b, item 10): a hero who leads none swears the Vow of Mercy',
+    stage(b) {
+      creed(b, 'Good');
+      holds(b, b.X);
+      return { hero: at(b), here: b.X, orders: plan(order('swear_vow', 'mercy')) };
+    },
+    check(o, { hero: h }) {
+      return { got: { vow: char(o, h)['vow'] }, want: { vow: 'mercy' } };
+    },
+  },
+  {
+    name: 'Recruit Armies (B-09b, item 10): a hero sworn to the Vow of Mercy raises no company to lead himself',
+    wholeTurnOnly: true,
+    stage(b) {
+      creed(b, 'Good');
+      holds(b, b.X);
+      return { hero: sworn(b, 'mercy'), here: b.X, orders: plan(order('recruit', 'Shieldwall Levies|1')) };
+    },
+    check(o, { hero: h }) {
+      return {
+        got: {
+          led: led(o, h),
+          paid: treasury(o, 18),
+          told: says(
+            o,
+            `${h.name} is bound by the Vow of Mercy: its bond forbids this order. The order comes to nothing.`,
+          ),
+        },
+        want: { led: [], paid: false, told: true },
+      };
+    },
+  },
+  {
+    name: 'Recruit Armies (B-09b, item 10): a hero sworn to the Vow of Mercy may still muster companies into the garrison',
+    stage(b) {
+      creed(b, 'Good');
+      holds(b, b.X);
+      return {
+        hero: sworn(b, 'mercy'),
+        here: b.X,
+        orders: plan(order('recruit', 'Shieldwall Levies|1,to:garrison')),
+      };
+    },
+    check(o, { hero: h, here }) {
+      return {
+        got: { led: led(o, h), garrison: garrison(o, here) },
+        want: { led: [], garrison: ['Shieldwall Levies'] },
+      };
+    },
+  },
+  {
+    name: 'Recruit Armies (B-09b, item 10): no company is raised for a comrade sworn to the Vow of Mercy',
+    stage(b) {
+      creed(b, 'Good');
+      holds(b, b.X);
+      const other = sworn(b, 'mercy');
+      return {
+        hero: at(b),
+        here: b.X,
+        other,
+        orders: plan(order('recruit', `Shieldwall Levies|1,to:${String(other.id)}`)),
+      };
+    },
+    check(o, { hero: h, other }) {
+      const m = must(other, 'the comrade sworn to Mercy');
+      return {
+        got: {
+          led: [led(o, h), led(o, m)],
+          paid: treasury(o, 18),
+          told: says(
+            o,
+            `${h.name}: ${m.name} is bound by the Vow of Mercy and may lead no companies — no company is raised.`,
+          ),
+        },
+        want: { led: [[], []], paid: false, told: true },
+      };
+    },
+  },
 ];
 
 export const AWAKEN_GROVE_ORDER_CASES: RecruitHireAndWorksOrderCase[] = [

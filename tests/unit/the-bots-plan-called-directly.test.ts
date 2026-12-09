@@ -4088,9 +4088,36 @@ describe('The missions on what no matrix game hands them (P1-10b45)', () => {
         () => fn('botOnlySkeletal')({ id: 1 }),
       ]),
     ).toBe(
-      // a Good king of no skills on his realm's ground swears the Vow of Mercy (B-09b; no signature order before it)
-      '[{"action":"swear_vow","target":"mercy","extra":"","desc":"Swear a Vow — the Vow of Mercy"},null,null,null,null,null,null,false]',
+      // a Good king of no skills on his realm's ground would want the Vow of Mercy, whose bond forbids him companies:
+      // a bot's king never swears it (B-09b, item 10), so he swears nothing
+      '[null,null,null,null,null,null,null,false]',
     );
+  });
+  test("a Good realm's hero of no skills swears the Vow of Mercy only while he leads no companies and isn't the king (B-09b, item 10)", () => {
+    const goodLand = aProvince({ tax: 5, race: undefined });
+    const swears = (c: Record<string, unknown>) =>
+      (
+        fn('botSignaturePre')(
+          theInputOf(
+            aWorld({
+              players: [{ alignment: 'Good', homeProvinceId: 0 }, {}],
+              characters: [c],
+              world: { provinces: [goodLand] },
+            }),
+            0,
+          ),
+          c,
+          goodLand,
+          { budget: 0 },
+        ) as { target?: string } | null
+      )?.target ?? null;
+    const aHero = { id: 3, player: 0, alive: true, isKing: false, location: 0 };
+    expect([
+      swears(aHero),
+      swears({ ...aHero, armies: units(1) }),
+      swears({ ...aHero, isKing: true }),
+      swears({ ...aHero, armies: units(1), skills: { melee: 4 } }),
+    ]).toEqual(['mercy', null, null, 'champion']);
   });
   test('the ground undefended, the nearest, the berths, the mastery orders and a duel stance on what no game hands them', () => {
     const c = { id: 1, player: 0, alive: true, location: 0, maxHp: 20, skills: { melee: 7, march: 9 } };

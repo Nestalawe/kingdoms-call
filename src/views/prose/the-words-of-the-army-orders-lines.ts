@@ -9,6 +9,7 @@ import type {
   TheFactOfTheArmyOrdersLine,
   WhyAHandOverAtSeaIsRefused,
 } from '../../engine/orders/the-facts-the-army-orders-lines-record.ts';
+import { THE_NAME_OF_EACH_VOW } from '../../content/alignment-abilities-their-keys-names-numbers-and-words.ts';
 import type { AUnitAsDescribeArmyNamesIt } from '../../engine/dice-and-army-names.ts';
 import type { ABeastCommandAsALineTellsIt } from '../../engine/world/tables.ts';
 import { strandLabel } from './the-words-of-a-unit-a-list-of-items-a-hit-point-rise-and-a-mastery-order.ts';
@@ -39,6 +40,8 @@ export function theWordsOfTheArmyOrdersLine(fact: TheFactOfTheArmyOrdersLine): s
   switch (fact.kind) {
     case 'a hero has no companies to hand over':
       return `${fact.heroName}: no armies to transfer.`;
+    case 'a comrade whose vow forbids him companies is handed none':
+      return `${fact.heroName} cannot hand companies to ${fact.recipientName}: ${fact.recipientName} is bound by the ${THE_NAME_OF_EACH_VOW[fact.vow]}, and may lead none.`;
     case 'the comrade named to take the companies had already marched on':
       return `${fact.heroName} cannot hand the troops to ${fact.recipientName} — they had already marched on to ${fact.provinceName} before the column could be handed over. The troops stay under ${fact.heroName}'s command.`;
     case 'companies can be handed only to a comrade of the realm standing here':

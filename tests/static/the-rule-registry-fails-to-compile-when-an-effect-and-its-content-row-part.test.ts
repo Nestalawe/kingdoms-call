@@ -86,7 +86,8 @@ const RACE_GIFTS_ROWS = 'src/content/the-race-gifts-their-keys-races-and-numbers
 const IMPERIAL_TITLES_ROWS = 'src/content/kingdoms-call-data.ts';
 /** The files a copy holds, whose errors it reads: the content and the registry's folder (since P1-19m, the items' rows; since P1-19u, the spells';
  *  since P1-19aa, the discoveries' kinds; since P1-19ai, the guardian perks' kinds; since P1-19at1, the alignment
- *  abilities; since B-06c, the economy's rules; since B-06i, the minor titles; since B-06ae, the race gifts). */
+ *  abilities; since B-06c, the economy's rules; since B-06i, the minor titles; since B-06ae, the race gifts; since B-09b,
+ *  the hero orders' keys). */
 const COPIED = [
   'src/content/kingdoms-call-data.ts',
   ROWS,
@@ -98,6 +99,9 @@ const COPIED = [
   ECONOMY_ROWS,
   MINOR_TITLES_ROWS,
   RACE_GIFTS_ROWS,
+  // the hero orders' keys, which the vows' bonds read (B-09b, item 10), and the mastery orders they list
+  'src/content/the-hero-orders-their-keys-the-names-the-turn-reads-them-by-and-their-tiers.ts',
+  'src/content/mastery-orders-their-keys-names-skills-and-levels.ts',
   ...filesUnder(path.join(ROOT, 'src', 'engine', 'rules')).map((f) => `src/engine/rules/${f}`),
 ];
 /** And, since P1-19m, the rules on plain values, which the items' effects read (they import only themselves and the

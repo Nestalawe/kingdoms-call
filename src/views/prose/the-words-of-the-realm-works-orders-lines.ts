@@ -105,6 +105,8 @@ export function theWordsOfTheRealmWorksOrdersLine(fact: TheFactOfTheRealmWorksOr
       return `${fact.heroName}: ${THE_ALIGNMENT_ORDERS['swear-a-vow'].name} must name one of the five vows.`;
     case 'a hero who has sworn a vow swears no other':
       return `${fact.heroName} has already sworn the ${THE_NAME_OF_EACH_VOW[fact.vow]} — a hero swears one vow, and keeps it until they die.`;
+    case 'a hero who leads companies cannot swear a vow whose bond forbids them':
+      return `${fact.heroName} cannot swear the ${THE_NAME_OF_EACH_VOW[fact.vow]} while leading companies: its bond forbids leading any. Hand them over or garrison them first.`;
     case 'a vow is sworn only in a province of the realm':
       return `${fact.heroName}: a vow is sworn only in a province of your own realm — ${fact.provinceName} is not yours.`;
     case 'another living hero of the realm holds the vow':

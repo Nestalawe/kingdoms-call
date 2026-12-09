@@ -14,6 +14,7 @@ Effects in `alignment-abilities/a-heros-skill-as-his-realms-alignment-raises-it.
 | `aHerosStanding`: **a realm's alignment raises the level a hero's skill counts at** | Good's alignment skill (`good-alignment-skill`: Tactical, one level, from one trained level); the Vow of the Quest's boon (`the-vow-of-the-quest`: Melee and Archery, 2 levels, against a lair's guardians, for the hero who holds it); the Vow of the Champion's (`the-vow-of-the-champion`: the same, in personal combat outside a battle's duel) | `skillBonusBreakdown`, so `effStat` (battles, duels, lairs, a spell's cast chance, research) and the report's effective skills (`skillEff`'s `rules`, which the order form's `effMagicLvl` reads); the levels, added |
 | `aHerosStanding`: **a sworn hero's bond forbids him spells in a fight** | the Vow of the Champion's bond | `pcCharCombatant`, handed his vow and the fight's situation (`doesASwornHerosBondForbidHimSpellsInTheFight`): the fighter's `theVowThatForbidsHisSpells`; `pcAct` turns a spell's round into an attack, with a line saying so |
 | `orderOutcome`: **a sworn hero's bond cuts the gold he wins from a lair** | the Vow of the Quest's bond (half) | `resolveSearchLairOrder`, after the discoveries add theirs, handed his vow (`theShareOfALairsGoldASwornHerosBondLetsHimKeep`); the share he keeps, rounded down, or null |
+| `turnEnd`: **a sworn hero's vow tends his province at the turn's end** | the Vow of Mercy's boon (half his full HP, the Terror and the plague) | after the phases, after the White masters' healing, for each living hero who holds a vow, handed his vow and his realm's alignment (`theTendingASwornHerosVowGivesHisProvince`, R-260); the turn heals each wounded hero there of his realm or its allies ([R-266](../rulings/R-266-the-vow-of-mercy-heals-the-heroes-of-his-realm-and-its-allies.md)), rounded up, lifts the province's Terror and this turn's plague, and writes a line each |
 | `strength`: **a sworn commander's vow strengthens his host attacking outside his realm's land** | the Vow of the Banner's boon (×1.5) | both battles, for the attacker's living commander when the province's owner is not his realm, handed his vow (`theFactorASwornCommandersVowStrengthensHisAttackBy`); the factor among the attacker's whole-force factors (the ladder's "Vow of the Banner"), and a line saying so |
 
 The runner (`theLevelsARealmsAlignmentRaisesAHerosSkillBy`) is handed the alignment of the realm the hero serves
@@ -35,3 +36,11 @@ A bond that holds a hero to a duel stance (the Vow of the Banner's Challenge) is
 `theDuelStanceItsBondHoldsHimTo`, read by `theDuelStanceAVowsBondHoldsAHeroTo` (`rules-on-plain-values/`, which the
 player portal shares), so the engine's `duelStanceOf` (the duel before a battle, the bots' refusal of a chieftain, a
 caught thief's brawl) and the order form's duel stance agree.
+
+A bond that forbids a hero to lead companies (the Vow of Mercy's) is its row's `theBondForbidsHimToLeadCompanies`, read
+by `theVowWhoseBondForbidsAHeroToLeadCompanies` (`rules-on-plain-values/`) wherever companies would come to him: the
+bonds table refuses his own Recruit Armies to his column and his Pick Up Army; Recruit Armies refuses a comrade's
+recruit to him (or a recruit that would fall back to him); Leave/Transfer Army refuses a hand-over to him; a spared
+coward's host passes him over, with a line; Swear a Vow refuses the vow while he leads any; and the bots never swear it
+for their king or a hero who leads companies. A garrison rallies only to a defender who leads companies, so it never
+reaches him.

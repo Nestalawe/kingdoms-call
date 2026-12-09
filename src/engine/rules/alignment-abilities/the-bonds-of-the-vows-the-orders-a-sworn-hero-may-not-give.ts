@@ -7,7 +7,9 @@
 // vow is the hero's own, and goes with him.
 // One bond a vow, keyed by the vow: a check of the order as the bond reads it (its kind, target and extra), true when
 // it forbids it, or null for a vow whose bond forbids no order. Items 7 to 11 of B-09b fill them (the Quest, the
-// Banner, the Champion, Mercy, the Lore); a bond that is no refusal of an order (a lair's gold halved, the Banner's duel,
+// Banner, the Champion, Mercy, the Lore): Mercy's refuses the orders that would give him companies to lead (a Recruit
+// Armies to his own column, a Pick Up Army), and the turn refuses the companies others would give him where they act
+// (theVowWhoseBondForbidsAHeroToLeadCompanies: a recruit or a hand-over to him, a coward's host); a bond that is no refusal of an order (a lair's gold halved, the Banner's duel,
 // the Champion's spells) is its own rule's, where that rule acts: the Quest's halved gold and the Champion's spells
 // below, handed his vow.
 import {
@@ -15,17 +17,33 @@ import {
   type AVow,
   type AlignmentAbilitySlug,
 } from '../../../content/alignment-abilities-their-keys-names-numbers-and-words.ts';
+import { THE_HERO_ORDERS } from '../../../content/the-hero-orders-their-keys-the-names-the-turn-reads-them-by-and-their-tiers.ts';
+import { theVowWhoseBondForbidsAHeroToLeadCompanies } from '../../rules-on-plain-values/the-vow-a-hero-holds-and-the-vows-still-free-among-his-realms-heroes.ts';
 import type { AnOrderAsASwornHerosBondReadsIt, TheStagesOfEachHookPoint } from '../the-registry-of-content-effects.ts';
 
 /** A vow's bond: whether it forbids the order. */
 export type ABondOfAVow = (theOrder: AnOrderAsASwornHerosBondReadsIt) => boolean;
 
-/** Each vow's bond, by the vow, in the books' order (null: its bond forbids no order yet). */
+/** Whether a Recruit Armies musters its companies into the recruiter's own column: its destination, in its target's
+ *  list or its extra's ('to:self', 'to:garrison' or 'to:<a comrade>'), names none or himself. */
+const aRecruitMustersToTheRecruiter = (theOrder: AnOrderAsASwornHerosBondReadsIt): boolean => {
+  const theDestination = [...theOrder.theTarget.split(','), ...theOrder.theExtra.split(',')]
+    .map((t) => t.trim())
+    .find((t) => t.startsWith('to:'));
+  return theDestination === undefined || theDestination === 'to:self';
+};
+/** A bond that forbids the hero to lead companies: the orders that would give him some to lead. */
+const aBondThatForbidsCompanies: ABondOfAVow = (theOrder) =>
+  theVowWhoseBondForbidsAHeroToLeadCompanies({ vow: theOrder.theVow }) !== null &&
+  (theOrder.theOrdersKind === THE_HERO_ORDERS.pickup_army.key ||
+    (theOrder.theOrdersKind === THE_HERO_ORDERS.recruit.key && aRecruitMustersToTheRecruiter(theOrder)));
+
+/** Each vow's bond, by the vow, in the books' order (null: its bond forbids no order). */
 export const THE_BONDS_OF_THE_VOWS: Record<AVow, ABondOfAVow | null> = {
   quest: null,
   banner: null,
   champion: null,
-  mercy: null,
+  mercy: aBondThatForbidsCompanies,
   lore: null,
 };
 

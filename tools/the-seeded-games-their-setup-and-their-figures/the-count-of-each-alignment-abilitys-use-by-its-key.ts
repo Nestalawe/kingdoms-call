@@ -1,5 +1,5 @@
 // The count of each alignment ability's use by its key (B-17c): how the balance matrix counts, per realm per game, the
-// use of each of the 56 alignment abilities (ALIGNMENT_ABILITIES, src/content/alignment-abilities-their-keys-names-
+// use of each of the 57 alignment abilities (ALIGNMENT_ABILITIES, src/content/alignment-abilities-their-keys-names-
 // numbers-and-words.ts). Each key has one counting rule, and a key with none fails to compile (`satisfies
 // Record<AlignmentAbilitySlug, …>`):
 // - by a line's kind: each line of one of its kinds, for the realm the line names in a given place (the Terror
@@ -513,6 +513,7 @@ export const HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED = {
       'a hero who has sworn a vow swears no other',
       'a vow is sworn only in a province of the realm',
       'another living hero of the realm holds the vow',
+      'a hero who leads companies cannot swear a vow whose bond forbids them',
     ],
   },
   // each fight at a lair whose guardians the vow's boon lifts its hero's Melee or Archery against (its bond, the gold he
@@ -538,6 +539,15 @@ export const HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED = {
   'the-vow-of-the-champion': byAFact(
     "a sworn hero's vow lifts his skills for the fight",
     theRealmOfAHeroWhoseVowLiftsHisSkills(ALIGNMENT_ABILITIES['the-vow-of-the-champion'].theVowItIsTheBoonAndBondOf),
+  ),
+  // each wounded friend the Vow of Mercy tends at the turn's end: the healer's realm, found by his name among the heroes
+  // before the turn (the Terror and plague it lifts are told only where some lay; its bond is a refusal)
+  'the-vow-of-mercy': byAFact("a sworn hero's vow tends a friend's wounds", (fact, _line, turn) =>
+    fact.vow !== ALIGNMENT_ABILITIES['the-vow-of-mercy'].theVowItIsTheBoonAndBondOf
+      ? []
+      : (turn.before.characters ?? []).flatMap((c) =>
+          c.name === fact.healerName && typeof c.player === 'number' ? [c.player] : [],
+        ),
   ),
 } as const satisfies Record<AlignmentAbilitySlug, HowAnAbilitysUseIsCounted>;
 

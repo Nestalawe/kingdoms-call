@@ -57,6 +57,7 @@ import {
   A_SWORN_HEROS_BOND_FORBIDS_HIM_SPELLS_IN_A_FIGHT,
   A_SWORN_HEROS_BOND_FORBIDS_AN_ORDER,
 } from './alignment-abilities/the-bonds-of-the-vows-the-orders-a-sworn-hero-may-not-give.ts';
+import { A_SWORN_HEROS_VOW_TENDS_HIS_PROVINCE_AT_THE_TURNS_END } from './alignment-abilities/a-sworn-heros-vow-tends-his-province-at-the-turns-end.ts';
 import type {
   ABeatenHostsCompanies,
   AHeroAsTheChecksOfAnAlignmentOrderReadHim,
@@ -74,6 +75,7 @@ import type {
   TheIncomeARealmsAlignmentAddsTo,
   TheSituationAHerosSkillIsReadIn,
   TheStagesOfEachHookPoint,
+  TheTendingASwornHerosVowGivesHisProvince,
   AUnitAsTheReignOfFearWeighsIt,
   AUnitAsTheWildWeighsIt,
   TheTaxOfAProvinceOnConsecratedGround,
@@ -324,6 +326,12 @@ export const THE_REGISTRY_OF_ALIGNMENT_ABILITIES = {
         A_SWORN_HEROS_BOND_FORBIDS_HIM_SPELLS_IN_A_FIGHT['the-vow-of-the-champion'],
     },
   },
+  'the-vow-of-mercy': {
+    turnEnd: {
+      "a sworn hero's vow tends his province at the turn's end":
+        A_SWORN_HEROS_VOW_TENDS_HIS_PROVINCE_AT_THE_TURNS_END['the-vow-of-mercy'],
+    },
+  },
 } satisfies Record<AlignmentAbilitySlug, AlignmentAbilityEntry>;
 
 /** Each stage's order: the entries with an effect at the stage, each once; the runner asks them in this order. */
@@ -375,6 +383,7 @@ export const THE_ORDER_OF_EACH_STAGE_OF_THE_ALIGNMENT_ABILITIES = {
     "a realm's consecrated ground raises a province's tax": ['consecrated-ground-tax'],
     "a realm's alignment keeps the graves on its land": ['graves-keep-on-undead-land'],
     "a realm's alignment cuts the wage of a company on its own ground": ['shield-of-the-realm'],
+    "a sworn hero's vow tends his province at the turn's end": ['the-vow-of-mercy'],
   },
   aHerosStanding: {
     "a hero's own alignment makes him undead": ['an-undead-hero-is-undead-in-personal-combat'],
@@ -789,6 +798,26 @@ export function doesASwornHerosBondForbidHimSpellsInTheFight(
   return A_HEROS_STANDING[theStage].some(
     (slug) => ENTRIES[slug].aHerosStanding?.[theStage]?.(theVow, theSituation) === true,
   );
+}
+
+/** The runner of "turnEnd: a sworn hero's vow tends his province at the turn's end" (after the phases, after Mass
+ *  Healing, for each living hero who holds a vow, B-09b): what the vow he holds does for the province he stands in, of
+ *  the first ability of the alignment of the realm he serves (R-260) that gives it, or null when none does (or he holds
+ *  no vow). A realm of none reads as its constant. */
+export function theTendingASwornHerosVowGivesHisProvince(
+  theAlignment: string | null | undefined,
+  theVow: AVow | null,
+): TheTendingASwornHerosVowGivesHisProvince | null {
+  if (theVow === null) return null;
+  const theStage = "a sworn hero's vow tends his province at the turn's end";
+  for (const slug of theAbilitiesOfTheStageAnAlignmentHolds(
+    theAlignmentARealmReadsAs(theAlignment),
+    TURN_END[theStage],
+  )) {
+    const theTending = ENTRIES[slug].turnEnd?.[theStage]?.(theVow) ?? null;
+    if (theTending !== null) return theTending;
+  }
+  return null;
 }
 
 /** The runner of "orderOutcome: a sworn hero's bond cuts the gold he wins from a lair" (resolveSearchLairOrder, after
