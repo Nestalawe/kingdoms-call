@@ -10,8 +10,8 @@ skill. The rules themselves are in [CLAUDE.md](../../CLAUDE.md#rules).
 
 1. `git fetch origin`, then `git switch -c <branch> origin/<base>`. The base is the stack's top branch, named in the
    brief; if it isn't the top open pull request of the stack, stop.
-2. Read in [CLAUDE.md](../../CLAUDE.md#read-in-this-order)'s order, then the row's line and the row before's pull
-   request (follow its pattern).
+2. Read the brief's reading list ([a helper agent's brief](a-helper-agents-brief-and-what-it-reads-for-its-kind-of-work.md)),
+   then the row's line and the row before's pull request (follow its pattern).
 3. **A brief's figures go stale within a run** (the bytes left in a budget, a ratchet count): the row before's report
    gives today's. Recount them on your base.
 
