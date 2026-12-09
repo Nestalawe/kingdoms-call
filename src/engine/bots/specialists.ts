@@ -1,6 +1,9 @@
 import type { ProvinceAsSeen } from '../sight/what-each-realm-may-see-of-the-world.ts';
 import { hexDistP } from '../world/map-helpers.ts';
-import { inDefendZone } from '../units/defend-ride-outs-ambushes-and-reinforcements.ts';
+import {
+  inDefendZone,
+  theProvincesAHostOnDefendRidesOutAcross,
+} from '../units/defend-ride-outs-ambushes-and-reinforcements.ts';
 import { THE_STATES_TWO_REALMS_STAND_IN } from '../../content/the-relations-between-two-realms-the-three-states-a-pair-stands-in-and-the-treat-declaration.ts';
 import { THE_HERO_ORDERS } from '../../content/the-hero-orders-their-keys-the-names-the-turn-reads-them-by-and-their-tiers.ts';
 import { GUARDIAN_POWER_RANK, SKILL_LABELS, STEAL_TIER_PEN } from '../army-tables.ts';
@@ -203,21 +206,24 @@ export const BOT_DEFEND_ORDER = { action: 'defend', target: '', extra: '', desc:
 /** The provinces (by id) a watch kept from each province covers, per map: the rule's answer for every province of the
  *  map, worked out once (the map's shape never changes in a game). */
 // Keyed by the view's province list (one a turn and realm): the map's shape never changes in a game; owners and land are read fresh by id.
-const theZonesOfAMap = new WeakMap<readonly unknown[], Map<number, readonly number[]>>();
-// The six-hex Defend zone about a province: the provinces the rule (inDefendZone, in
-// engine/units/defend-ride-outs-ambushes-and-reinforcements.ts) says a hero holding the post there watches over.
+const theZonesOfAMap = new WeakMap<readonly unknown[], Map<string, readonly number[]>>();
+// The Defend zone about a province: the provinces the rule (inDefendZone, in
+// engine/units/defend-ride-outs-ambushes-and-reinforcements.ts) says a hero of the realm holding the post there watches
+// over: the six next door, or as far as the realm's alignment lengthens its ride-out (Shield of the Realm: R-264).
 export function botZoneOf(input: TheInputAComputerRealmPlansFrom, X: AProvinceTheBotsNameByItsId) {
   // the map as the realm's view draws it (R-043): its provinces, columns and rows
   const provinces = input.view().provinces;
-  const zones = theZonesOfAMap.get(provinces) ?? new Map<number, readonly number[]>();
+  const zones = theZonesOfAMap.get(provinces) ?? new Map<string, readonly number[]>();
   theZonesOfAMap.set(provinces, zones);
-  let ids = zones.get(X.id);
+  const reach = theProvincesAHostOnDefendRidesOutAcross(input.realm());
+  const key = `${String(X.id)}:${String(reach)}`;
+  let ids = zones.get(key);
   if (!ids) {
     const watch = { centre: X.id, active: true, setPhase: 0, carried: false };
     const watcher = { _defend: watch, location: X.id };
     const theMap = { world: { provinces, ...theMapsColumnsAndRows(input) } };
-    ids = provinces.flatMap((q) => (inDefendZone({ G: theMap }, watcher, q) ? [q.id] : []));
-    zones.set(X.id, ids);
+    ids = provinces.flatMap((q) => (inDefendZone({ G: theMap }, watcher, q, reach) ? [q.id] : []));
+    zones.set(key, ids);
   }
   return ids.map((id) => provinces[id]).filter((q): q is ProvinceAsSeen => !!q);
 }

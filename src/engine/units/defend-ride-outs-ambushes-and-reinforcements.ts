@@ -37,6 +37,7 @@ import { reportHeroFall } from '../heroes/hero-death-and-leaderless-hosts.ts';
 import { combatVsChar } from '../battle/battles-between-heroes.ts';
 import { isHostileInvasion, phaseInitCompare } from '../turn/phase-intents-and-dependency-ordering.ts';
 import { asItsGuardReadsIt } from '../rules-on-plain-values/a-guarded-value-read-as-it-is-and-a-skill-held-above-nothing.ts';
+import { theProvincesARealmsHostOnDefendRidesOutAcross } from '../rules/the-registry-of-alignment-abilities.ts';
 import type { AHeroAsAHostGainedHasHim } from '../battle/hosts-gained-in-a-province.ts';
 import type { APhaseIntent, ThePhasesIntents } from '../turn/phase-intents-and-dependency-ordering.ts';
 import type { ArmyInABattle, HeroInABattle } from '../army-tables.ts';
@@ -93,7 +94,8 @@ interface TheThreatToAProvince {
 
 // ── THE DEFEND WATCH: RIDE-OUTS, AMBUSHES AND REINFORCEMENTS (plan P1-08i2: lifted out of resolveTurn) ────
 // What a hero on a Defend order does while he keeps watch, each phase: a general rides out to meet an enemy column
-// marching into a neighbouring province of his realm (runDefendReactions, before the marches), or a host raised or
+// marching into a neighbouring province of his realm, or one as far as his realm's alignment lengthens his ride-out (Shield of
+// the Realm's 2: R-264) (runDefendReactions, before the marches), or a host raised or
 // summoned there (defendAnswerUnitGain, the moment it appears; runDefendMaterializedReactions, after every order), and
 // is told when no battle came of it (reconcileDefendRideOuts); a hero with no troops lies in wait to ambush an enemy
 // who marches in (runDefendAmbush); and a column already marching to its own invaded province is hurried in ahead of
@@ -121,23 +123,88 @@ interface TheMapADefendZoneIsReadOn {
   };
 }
 
-// Is province P inside this general's assigned reaction zone? AK: he only reacts to an invasion
-// of a province adjacent to BOTH his current province and the province he was told to Defend.
+/** The provinces a watch reaches from where its general stands, of itself: next door. */
+const THE_PROVINCES_A_DEFEND_WATCH_REACHES = 1;
+/** The provinces a host on the Defend order of the realm rides out across: the watch's own, or what the realm's
+ *  alignment lengthens it to (Shield of the Realm's 2: B-09b, R-264). */
+export function theProvincesAHostOnDefendRidesOutAcross(theRealm: { readonly alignment?: string } | null | undefined) {
+  return theProvincesARealmsHostOnDefendRidesOutAcross(theRealm?.alignment) ?? THE_PROVINCES_A_DEFEND_WATCH_REACHES;
+}
+
+// Is province P inside this general's watch? The province he stands in and those within his reach of it: next door, or
+// as far as his realm's alignment lengthens his ride-out (`theProvincesHeRidesOutAcross`, R-264).
 export function inDefendZone(
   turnContext: { readonly G: TheMapADefendZoneIsReadOn },
   c: Pick<Character, '_defend'> & { readonly location: number },
   P: { readonly id: number } | null | undefined,
+  theProvincesHeRidesOutAcross: number = THE_PROVINCES_A_DEFEND_WATCH_REACHES,
 ): boolean {
   const { G } = turnContext;
-  // the watch guards the province the character stands in plus its immediate neighbours — he
-  // rides out to any incursion adjacent to where he is now. (The old 7-province
+  // the watch guards the province the character stands in plus its neighbours within his reach — he
+  // rides out to any incursion there. (The old 7-province
   // centre-up-to-two-away zone is gone; Defend no longer takes a target.)
   const d = c._defend;
   if (!d?.active || !P) return false;
   if (P.id === c.location) return true; // already standing on it — nothing to react to
   const here = G.world.provinces[c.location];
   if (!here) return false;
-  return getNeighborsP(here, G.world.cols, G.world.rows, G.world.provinces).some((n) => n.id === P.id);
+  // the rings about him, out to his reach
+  const seen = new Set<number>([here.id]);
+  let ring: readonly { readonly id: number; readonly row: number; readonly col: number }[] = [here];
+  for (let step = 0; step < theProvincesHeRidesOutAcross && ring.length > 0; step++) {
+    ring = ring.flatMap((q) =>
+      getNeighborsP(q, G.world.cols, G.world.rows, G.world.provinces).filter((n) => {
+        if (seen.has(n.id)) return false;
+        seen.add(n.id);
+        return true;
+      }),
+    );
+    if (ring.some((n) => n.id === P.id)) return true;
+  }
+  return false;
+}
+
+/** The way a general on watch rides from where he stands to a province within his reach, as a march goes: each step a
+ *  crossing he can make, never through a province where a host of a realm at war with his stands; the shortest, the
+ *  first found in the map's order of neighbours; null for none. The provinces after his own, the last the one he rides
+ *  to. */
+function theWayHeRidesOut(
+  turnContext: TurnContext,
+  c: AHeroOnTheWatch,
+  here: Province,
+  P: Province,
+  theProvincesHeRidesOutAcross: number,
+  sc: string,
+): readonly Province[] | null {
+  const { G } = turnContext;
+  const anEnemyHostStandsIn = (q: Province) =>
+    (asItsGuardReadsIt(G.characters) ?? []).some(
+      (e: Character | null | undefined) =>
+        e?.alive &&
+        e.player != null &&
+        e.player !== c.player &&
+        areEnemies(turnContext, c.player, e.player) &&
+        e.location === q.id &&
+        (asItsGuardReadsIt(e.armies) ?? []).length > 0,
+    );
+  const seen = new Set<number>([here.id]);
+  let ways: (readonly Province[])[] = [[]];
+  for (let step = 0; step < theProvincesHeRidesOutAcross && ways.length > 0; step++) {
+    const next: (readonly Province[])[] = [];
+    for (const way of ways) {
+      const from = way[way.length - 1] ?? here;
+      // (a province he only passes through: no host of a realm at war with his stands there)
+      if (way.length > 0 && anEnemyHostStandsIn(from)) continue;
+      for (const n of getNeighborsP(from, G.world.cols, G.world.rows, G.world.provinces)) {
+        if (seen.has(n.id) || !canStepBetween(c, from, n, sc)) continue;
+        if (n.id === P.id) return [...way, n];
+        seen.add(n.id);
+        next.push([...way, n]);
+      }
+    }
+    ways = next;
+  }
+  return null;
 }
 
 export function runDefendReactions(turnContext: TurnContext, ph: number, intents: ThePhasesIntents): void {
@@ -207,15 +274,37 @@ export function runDefendReactions(turnContext: TurnContext, ph: number, intents
       return;
     }
 
-    // Candidate provinces: invaded, his realm's, inside his reaction zone, terrain he can cross.
+    // Candidate provinces: invaded, his realm's, inside his reaction zone, with a way he can ride there.
     const sc = (seaCap[c.id] ?? '') || 'land';
+    const reach = theProvincesAHostOnDefendRidesOutAcross(G.players[c.player]);
+    /** The land and sea steps of a way: a step that leaves or enters a sea province is a sea move. */
+    const theStepsOf = (way: readonly Province[]) => {
+      let land = 0;
+      let sea = 0;
+      way.forEach((q, i) => {
+        if ((way[i - 1] ?? here).terrain === 'sea' || q.terrain === 'sea') sea++;
+        else land++;
+      });
+      return { land, sea };
+    };
+    /** Whether his points cover a way, a point of the right kind each step. */
+    const hisPointsCover = (way: readonly Province[]) => {
+      const { land, sea } = theStepsOf(way);
+      return (movePoints[c.id] ?? 0) >= land && (seaMovePoints[c.id] ?? 0) >= sea && land + sea > 0;
+    };
+    const theWays = new Map<number, readonly Province[]>();
     armyTotalStr(turnContext, c, here); // his own strength, worked out and read by nothing (below)
     const cands = [...threat.values()].filter((t): t is TheThreatToAProvince & { readonly prov: Province } => {
       const P = t.prov;
       if (P?.owner !== c.player) return false;
       if (t.players.has(c.player)) return false; // not our own troops moving about
-      if (!inDefendZone(turnContext, c, P)) return false;
-      if (!canStepBetween(c, here, P, sc)) return false; // AK: a fleet can't march inland; ships never cross land (item 14)
+      if (!inDefendZone(turnContext, c, P, reach)) return false;
+      // AK: a fleet can't march inland; ships never cross land (item 14); a ride beyond next door (R-264) only on a way
+      // no enemy host bars, and with the points for each province of it
+      const way = theWayHeRidesOut(turnContext, c, here, P, reach, sc);
+      if (!way) return false;
+      if (way.length > 1 && !hisPointsCover(way)) return false;
+      theWays.set(P.id, way);
       return true;
     });
     const firstThreat = cands[0];
@@ -247,36 +336,40 @@ export function runDefendReactions(turnContext: TurnContext, ph: number, intents
 
     // March to the aid of the invaded province.
     const P = target.prov;
+    const way = theWays.get(P.id) ?? [P];
     // Use the correct movement pool: leaving OR entering a sea province is a sea move (needs a
-    // fleet); otherwise it's a land march. (The stranded guard above already blocked a fleetless
-    // land host on drowned ground.)
-    const _bySea = here.terrain === 'sea' || P.terrain === 'sea';
-    if (_bySea) {
-      if ((seaMovePoints[c.id] ?? 0) <= 0) return;
-    } else {
-      if ((movePoints[c.id] ?? 0) <= 0) return;
-    }
+    // fleet); otherwise it's a land march, a point each province of the way. (The stranded guard above already blocked
+    // a fleetless land host on drowned ground.)
+    const { land: _landSteps, sea: _seaSteps } = theStepsOf(way);
+    const _bySea = _seaSteps > 0;
+    if (!hisPointsCover(way)) return;
     here.characters = (asItsGuardReadsIt(here.characters) ?? []).filter((id) => id !== c.id);
     P.characters = asItsGuardReadsIt(P.characters) ?? [];
     if (!P.characters.includes(c.id)) P.characters.push(c.id);
     c.location = P.id;
     c.locationName = P.name;
-    if (_bySea) {
-      seaMovePoints[c.id] = Math.max(0, (seaMovePoints[c.id] ?? 0) - 1);
-    } else {
-      movePoints[c.id] = Math.max(0, (movePoints[c.id] ?? 0) - 1);
-    }
+    seaMovePoints[c.id] = Math.max(0, (seaMovePoints[c.id] ?? 0) - _seaSteps);
+    movePoints[c.id] = Math.max(0, (movePoints[c.id] ?? 0) - _landSteps);
     c._defendReactedPhase = ph;
-    c._attackedFrom = here.id;
+    c._attackedFrom = ([here, ...way][way.length - 1] ?? here).id; // he came in from the province before
     c._defendRideOut = { ph, provId: P.id, fromId: here.id, names: target.names.slice() }; // reconciled at the end of the phase
     emit(turnContext, {
       type: 'move',
-      fact: {
-        kind: 'a defender rides out to meet a column crossing into a province of his realm',
-        heroName: c.name,
-        invaderNames: [...target.names],
-        provinceName: P.name,
-      },
+      fact:
+        way.length > 1
+          ? {
+              kind: 'a defender rides out across his realm under the Shield of the Realm',
+              heroName: c.name,
+              invaderNames: [...target.names],
+              provinceName: P.name,
+              theProvincesHeRides: way.length,
+            }
+          : {
+              kind: 'a defender rides out to meet a column crossing into a province of his realm',
+              heroName: c.name,
+              invaderNames: [...target.names],
+              provinceName: P.name,
+            },
       audience: { actor: c.player, realms: [c.player], seen: 'there' },
       province: P.id,
       hero: c.id,

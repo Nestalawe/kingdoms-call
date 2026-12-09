@@ -292,14 +292,16 @@ export const HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED = {
     by: "a line's kind",
     lines: [{ kind: "the consecrated ground of the province weakens the attacker's host", realm: 'its second target' }],
   },
-  // Shield of the Realm's ×1.5 (B-09b): the realm defending its own province, a hero's host or the province's own
-  // defenders (counted by its battle lines alone: its half wages are only a note on the wages line, which a line's kind
-  // can't tell apart)
+  // Shield of the Realm (B-09b): its ×1.5, the realm defending its own province, a hero's host or the province's own
+  // defenders, and its ride-out beyond next door (counted by these lines alone: its half wages are only a note on the
+  // wages line, which a line's kind can't tell apart)
   'shield-of-the-realm': {
     by: "a line's kind",
     lines: [
       { kind: "the defender's host defends ground held justly", realm: 'each realm it names but its actor' },
       { kind: 'the defenders of a province defend ground held justly', realm: 'each realm it names but its actor' },
+      // its ride-out beyond next door (R-264): the general's realm
+      { kind: 'a defender rides out across his realm under the Shield of the Realm', realm: 'its actor' },
     ],
   },
   // each commander of its realm whose Tactical a battle between heroes counts a level higher: his trained level from

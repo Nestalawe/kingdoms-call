@@ -152,7 +152,7 @@ export function resolveDefendOrder(turnContext: TurnContext, c: Character, o: Tu
     return;
   }
   // Defend needs no target — it always guards the province the character stands in. The watch
-  // covers that province plus its immediate neighbours (see inDefendZone), and he rides out
+  // covers that province plus its neighbours within his reach (see inDefendZone; R-264), and he rides out
   // to meet any incursion into an adjacent province. Any target still supplied by an older
   // saved order is ignored. Persists for the rest of the turn.
   const centreProv = prov;

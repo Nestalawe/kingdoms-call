@@ -2331,6 +2331,10 @@ export interface TheStagesOfEachHookPoint {
      *  adds those of each title he holds, in the stage's order, asking whether he holds one only where it adds
      *  (computeMovePoolMax, each pool only where it exists: the minor titles' registry, B-06l). */
     readonly "a hero's titles add to his move points": (thePool: 'land' | 'sea') => number;
+    /** The provinces a host of a realm on the Defend order rides out across, to a province of the realm under attack
+     *  (the alignment abilities' registry, B-09b, R-264); the runner takes the farthest (runDefendReactions, and the
+     *  bots' watch, botZoneOf). */
+    readonly "a realm's alignment lengthens a Defend's ride-out": () => number;
   };
   /** The checks the Cast Spell order makes of the spell named, before it is worked and as it is (plan P1-19's spells
    *  family: its row P1-19y typed them; the spells' registry, one spell an order, found by its name). In the order the

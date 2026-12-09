@@ -529,7 +529,12 @@ test("the abilities' numbers are the ones the books state today", () => {
     'savage-fury': { theStrengthOfTheHost: 1.25 },
     'skeletal-fervour': { underTheKing: 1.5, underAnyOtherCommander: 1.3 },
     'consecrated-ground-weakens-an-unholy-attacker': { theShareWeaker: 15 },
-    'shield-of-the-realm': { theShareOfTheWagePaid: 0.5, theLeastWage: 1, theStrengthDefending: 1.5 },
+    'shield-of-the-realm': {
+      theShareOfTheWagePaid: 0.5,
+      theLeastWage: 1,
+      theStrengthDefending: 1.5,
+      theProvincesADefendRidesOut: 2,
+    },
     'good-alignment-skill': { theLevelsHigher: 1, theLeastTrainedLevel: 1 },
     'home-of-the-wild': { theStrengthOfACreature: 1.5 },
     'reign-of-fear': { theStrengthOfAMonster: 1.5 },

@@ -53,10 +53,10 @@ in `src/engine/rules/alignment-abilities/`, a file per group of stages.
   report's forecast ask it for a province the realm's consecration list holds (`isConsecrated`, as before), after Bless,
   an earthquake and Sabotage, and before Enslave and the discoveries. It is handed the tax so far and returns the new
   tax, `Math.round(t * (1 + 50 / 100))`, exactly today's `Math.round(t * 1.5)`; the caller notes the uplift.
-- `turnEnd`'s **a realm's alignment cuts the wage of a company on its own ground** (Good's Shield of the Realm):
-  Early Winter's wages ask it for each company in a province the realm owns, after the Druid's half; it returns the
-  wage and the half golds carried, as the orc war-spoils carry theirs. The report's forecast, `botUpkeep` and the
-  portal ask the same (`theWageACompanyPaysUnderTheShieldOfTheRealm`, in `rules-on-plain-values/`).
+- **Shield of the Realm**'s `turnEnd` **a realm's alignment cuts the wage of a company on its own ground**: Early
+  Winter asks it for each company in a province the realm owns, after the Druid's half, handing on the half golds (the
+  forecast, `botUpkeep` and the portal ask the same). Its `movementCost` **a realm's alignment lengthens a Defend's
+  ride-out** (R-264): `runDefendReactions` and `botZoneOf`; none keeps next door.
 
 **A side's zeal and fervour in a battle** (P1-19au1, `alignment-abilities/a-sides-zeal-and-fervour-in-a-battle.ts`),
 asked by both battles (`combatVsChar`, `combatVsNPC`) where they read the old table and constants:

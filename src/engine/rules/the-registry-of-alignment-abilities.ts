@@ -48,6 +48,7 @@ import {
 } from './alignment-abilities/the-graves-and-the-undead-of-a-realms-alignment.ts';
 import { A_REALMS_ALIGNMENT_RAISES_THE_LEVEL_A_HEROS_SKILL_COUNTS_AT } from './alignment-abilities/a-heros-skill-as-his-realms-alignment-raises-it.ts';
 import { WHO_MAY_GIVE_AN_ALIGNMENT_ORDER } from './alignment-abilities/who-may-give-an-alignment-order.ts';
+import { A_REALMS_ALIGNMENT_LENGTHENS_A_DEFENDS_RIDE_OUT } from './alignment-abilities/the-ride-out-of-a-realms-host-on-defend.ts';
 import type {
   ABeatenHostsCompanies,
   AHeroAsTheChecksOfAnAlignmentOrderReadHim,
@@ -155,6 +156,10 @@ export const THE_REGISTRY_OF_ALIGNMENT_ABILITIES = {
     turnEnd: {
       "a realm's alignment cuts the wage of a company on its own ground":
         A_REALMS_ALIGNMENT_CUTS_THE_WAGE_OF_A_COMPANY_ON_ITS_OWN_GROUND['shield-of-the-realm'],
+    },
+    movementCost: {
+      "a realm's alignment lengthens a Defend's ride-out":
+        A_REALMS_ALIGNMENT_LENGTHENS_A_DEFENDS_RIDE_OUT['shield-of-the-realm'],
     },
   },
   'good-alignment-skill': {
@@ -299,6 +304,9 @@ export const THE_ORDER_OF_EACH_STAGE_OF_THE_ALIGNMENT_ABILITIES = {
   turnStart: {
     "a realm's alignment raises its fallen on holy ground": ['divine-grace'],
   },
+  movementCost: {
+    "a realm's alignment lengthens a Defend's ride-out": ['shield-of-the-realm'],
+  },
   orderValidity: {
     'who may give an alignment order': ['consecrate', 'broker', 'harvest-the-field', 'perform-rite'],
   },
@@ -333,6 +341,7 @@ const ORDER_OUTCOME = THE_ORDER_OF_EACH_STAGE_OF_THE_ALIGNMENT_ABILITIES.orderOu
 const ORDER_VALIDITY = THE_ORDER_OF_EACH_STAGE_OF_THE_ALIGNMENT_ABILITIES.orderValidity;
 const TURN_START = THE_ORDER_OF_EACH_STAGE_OF_THE_ALIGNMENT_ABILITIES.turnStart;
 const A_HEROS_STANDING = THE_ORDER_OF_EACH_STAGE_OF_THE_ALIGNMENT_ABILITIES.aHerosStanding;
+const MOVEMENT_COST = THE_ORDER_OF_EACH_STAGE_OF_THE_ALIGNMENT_ABILITIES.movementCost;
 
 /** The abilities of a stage's order the alignment holds, in the order. */
 const theAbilitiesOfTheStageAnAlignmentHolds = (
@@ -487,6 +496,18 @@ export function doesARealmsAlignmentCutTheWageOfACompanyOnItsOwnGround(
 ): boolean {
   const theStage = "a realm's alignment cuts the wage of a company on its own ground";
   return theAbilitiesOfTheStageAnAlignmentHolds(theAlignment, TURN_END[theStage]).length > 0;
+}
+
+/** The runner of "movementCost: a realm's alignment lengthens a Defend's ride-out" (runDefendReactions, and the bots'
+ *  watch, botZoneOf: R-264): the most provinces a host of the realm on the Defend order rides out across, of the
+ *  abilities its alignment holds, or null where it holds none (the watch's own reach then). */
+export function theProvincesARealmsHostOnDefendRidesOutAcross(theAlignment: string | null | undefined): number | null {
+  const theStage = "a realm's alignment lengthens a Defend's ride-out";
+  const theReaches = theAbilitiesOfTheStageAnAlignmentHolds(theAlignment, MOVEMENT_COST[theStage]).flatMap((slug) => {
+    const theReach = ENTRIES[slug].movementCost?.[theStage]?.();
+    return theReach == null ? [] : [theReach];
+  });
+  return theReaches.length === 0 ? null : Math.max(...theReaches);
 }
 
 /** The runner of "strength: a realm's alignment strengthens a unit in the wild" (armStr, after the unit's abilities):

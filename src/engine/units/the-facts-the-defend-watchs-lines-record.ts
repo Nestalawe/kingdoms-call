@@ -40,6 +40,16 @@ export type TheFactOfADefendWatchsLine =
       provinceName: string;
     }
   | {
+      /** Shield of the Realm's ride-out (B-09b, R-264): a host on Defend rides beyond next door. */
+      kind: 'a defender rides out across his realm under the Shield of the Realm';
+      heroName: string;
+      /** The heroes leading the columns marching in (the prose joins them with "and"). */
+      invaderNames: string[];
+      provinceName: string;
+      /** The provinces he rides, the last the one he rides to. */
+      theProvincesHeRides: number;
+    }
+  | {
       kind: 'a defender rides out but the column never crosses the border';
       heroName: string;
       provinceName: string;
@@ -120,6 +130,7 @@ export const THE_AUDIENCE_OF_EACH_KIND_OF_A_DEFEND_WATCHS_LINE: Readonly<
   'a defender holds his own province with the enemy at its gate': "its event's",
   'a defender held by an unresolved battle cannot ride out': "its event's",
   'a defender rides out to meet a column crossing into a province of his realm': "its event's",
+  'a defender rides out across his realm under the Shield of the Realm': "its event's",
   'a defender rides out but the column never crosses the border': "its event's",
   'a defender rides out and faces a column but no battle is joined': "its event's",
   'a defender rides in to meet a host raised in a province of his realm': "its event's",

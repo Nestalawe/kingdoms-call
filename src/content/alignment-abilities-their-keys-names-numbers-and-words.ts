@@ -310,6 +310,18 @@ export const ALIGNMENT_ABILITIES = {
         inTheReportsSummary: 'when it is attacked, fight at {N} in its defence',
         inTheJoinForm: 'fight {N} defending them',
       },
+      // (R-264) a host of the realm on the Defend order rides out to a province of the realm under attack this many
+      // provinces away, a march of one move point a province, never through a province where an enemy host stands
+      theProvincesADefendRidesOut: {
+        value: 2,
+        writtenAs: 'as it is',
+        inItsCreedsSection:
+          'a host of yours on the Defend order answers an attack on a province of yours as far as {N} provinces away',
+        inTheIntrosTable: 'a host on Defend answers an attack on your land as far as {N} provinces away',
+        inTheReportsSummary:
+          'a host of yours on Defend answers an attack on one of your provinces as far as {N} provinces away',
+        inTheJoinForm: 'a host on Defend answers an attack on your land as far as {N} provinces away',
+      },
     },
   },
   // a Good realm's alignment skill (B-09b): every hero serving a Good realm (R-260) with at least one trained level of

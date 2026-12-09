@@ -132,6 +132,7 @@ describe('the map', () => {
       'shield-of-the-realm': [
         "the defender's host defends ground held justly: each realm it names but its actor",
         'the defenders of a province defend ground held justly: each realm it names but its actor',
+        'a defender rides out across his realm under the Shield of the Realm: its actor',
       ],
       'reign-of-fear': ['the province still cowers under a reign of fear: each realm it names'],
       'the-deathless-march': ["the loser's skeletal host stands its ground in a deathless march: each realm it names"],
@@ -193,6 +194,12 @@ describe('each kind of rule', () => {
       theUsesOf('shield-of-the-realm', aTurn({ before: twoGood, after: twoGood, lines: [goodOnGood] })),
       'the Good defender, not the Good attacker',
     ).toEqual({ 4: 1 });
+  });
+  test("Shield of the Realm's ride-out (B-09b, R-264): the Good general's realm, which the line names as its actor", () => {
+    const kind = 'a defender rides out across his realm under the Shield of the Realm';
+    expect(theUsesOf('shield-of-the-realm', aTurn({ lines: [aLine({ kind, actor: 4, targets: [] })] }))).toEqual({
+      4: 1,
+    });
   });
   test("the Terror doctrine: the realm whose Terror lies on the line's province, else the Evil realms the line names", () => {
     // realms 1 and 2 both Evil: a battle between them names both

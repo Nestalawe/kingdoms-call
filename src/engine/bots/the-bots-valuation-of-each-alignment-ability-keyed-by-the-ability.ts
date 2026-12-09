@@ -76,13 +76,15 @@ export const THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY = {
   },
   'consecrated-ground-weakens-an-unholy-attacker': NOT_VALUED_YET,
   // its factor defending (the runner named); its half wages are asked of their own runner,
-  // theWageOfACompanyOnItsRealmsOwnGround, by botUpkeep (strategy.ts)
+  // theWageOfACompanyOnItsRealmsOwnGround, by botUpkeep (strategy.ts); its ride-out's reach (R-264) is asked of
+  // theProvincesARealmsHostOnDefendRidesOutAcross, by botZoneOf (specialists.ts), through the watch's own rule
   'shield-of-the-realm': {
     how: "asked of the rule's runner, weighed by its kind",
     theRunner: theFactorARealmsAlignmentStrengthensItsDefenceOfItsOwnGroundBy,
     whereTheBotsWeighIt:
       "botFervourMult (intel.ts): a host's or a garrison's strength defending its realm's own province; botUpkeep " +
-      '(strategy.ts): the wages of its companies on its own ground, as the turn halves them',
+      '(strategy.ts): the wages of its companies on its own ground, as the turn halves them; botZoneOf ' +
+      "(specialists.ts): the provinces a hero on Defend watches over, as far as the realm's ride-out reaches",
   },
   // the turn counts it in every hero's skill (effStat); the bots' estimates of a commander read his trained Tactical
   // alone, as they leave out his items' levels (KD-477)
