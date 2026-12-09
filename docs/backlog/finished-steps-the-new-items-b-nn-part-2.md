@@ -95,5 +95,6 @@ B-17's rows from B-17au on; its first rows are in
 - B-46: #1046 The weekly pass that keeps the game, the code and the docs in step
 - B-47: #1047 Batch 2026-12-07: recruit moves, Mirror Image, Control Undead, the hit cap, and eight more
 - B-48a: #1053 The Stop hook runs the quick check, and npm run check leaves R-043's simulation to CI
+- B-48d: #1055 R-043's simulation plays two bot games, not three
 - B-48b: #1054 How the work runs: open numbers asked at the stop, a row moved in its own PR, a helper's brief, CI watched in the background
 - B-09a: #1050 Batch 2026-12-08: B-09a, rival hosts seen at your border, king's orders once a turn, Druidic homes, garrisons fight for their realm
