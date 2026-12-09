@@ -25,9 +25,13 @@ import {
   theCompaniesABloodOfferingGivesAndRaises,
   theAlignmentARealmReadsAs,
   theCompaniesTheNamesOfAHandOverOrADisbandTake,
+  theVowsStillFreeAmong,
 } from '../../shared/the-engines-rules-the-player-portal-shares.ts';
 import { KC_HEX_DIRS } from '../../content/kingdoms-call-data.ts';
-import { ALIGNMENT_ABILITIES } from '../../content/alignment-abilities-their-keys-names-numbers-and-words.ts';
+import {
+  ALIGNMENT_ABILITIES,
+  THE_NAME_OF_EACH_VOW,
+} from '../../content/alignment-abilities-their-keys-names-numbers-and-words.ts';
 import { MAGIC_ITEM_EFFECTS_THE_REGISTRY_HOLDS } from '../../content/magic-item-effects-their-names-numbers-and-words.ts';
 import { L79_ORDERS } from './l79-orders.ts';
 import {
@@ -1366,6 +1370,20 @@ export function buildTargetField(c: AHeroAsTheTargetFieldsReadHim, ph: number, s
         report.orderPrices?.harvest ?? theRowsNumber(theAlignmentOrdersRow('Harvest the Field'), 'thePrice');
       return kcHtml`<input id="po-target-${c.id}-${ph}" type="text" value="" placeholder="Harvests the graves of ${loc ? loc.name : 'current province'}" readonly>
         <div style="font-size:.68rem;color:var(--stone);margin-top:2px">No magic required: ${theCartersPrice}g raises the most experienced battlefield grave in the province ${c.name} stands in as a Skeletal unit (keeps its type and quality, a grade higher while your realm holds its Wonder; 1g upkeep). Needs battlefield dead present — fields where armies have fallen.</div>`;
+    }
+    // ── GOOD: SWEAR A VOW (B-09b) ── one of the five vows, of those no other living hero of the realm holds; sworn in a
+    // province the realm holds, kept until he dies
+    case 'Swear a Vow': {
+      const theOrder = ALIGNMENT_ABILITIES['swear-a-vow'];
+      if (!aRealmOfThisCreedMayGiveTheAlignmentOrder(theOrder, theAlignmentARealmReadsAs(report.kingdom?.alignment)))
+        return kcHtml`<input id="po-target-${c.id}-${ph}" type="text" value="" placeholder="Only the heroes of a ${theOrder.alignment} realm swear vows" disabled>`;
+      const free = theVowsStillFreeAmong((report.characters ?? []).filter((h) => String(h.id) !== String(c.id)));
+      if (!free.length)
+        return kcHtml`<input id="po-target-${c.id}-${ph}" type="text" value="" placeholder="Every vow is held by another hero of your realm" disabled>`;
+      return kcHtml`<select id="po-target-${c.id}-${ph}">
+        ${free.map((vow) => kcHtml`<option value="${vow}" ${target === vow ? 'selected' : ''}>${THE_NAME_OF_EACH_VOW[vow]}</option>`)}
+      </select>
+      <div style="font-size:.68rem;color:var(--stone);margin-top:2px">Sworn in a province your realm holds, and kept until ${c.name ?? 'he'} dies. Its boon is what the vow grants him; its bond is what it forbids, and the turn refuses an order that breaks it.</div>`;
     }
     case 'Perform Rite': {
       // PAGAN only — rites are performed at a DISCOVERED ritual site (Standing Stones and their

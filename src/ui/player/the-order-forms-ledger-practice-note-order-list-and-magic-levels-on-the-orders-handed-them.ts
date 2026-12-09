@@ -29,6 +29,7 @@ import {
   thePriceOfACompanyOfAType,
   theWageABeastPaysUnderADruid,
   theWageACompanyPaysUnderTheShieldOfTheRealm,
+  theVowAHeroHolds,
 } from '../../shared/the-engines-rules-the-player-portal-shares.ts';
 import { L79_ORDERS } from './l79-orders.ts';
 import {
@@ -91,6 +92,8 @@ export interface AHeroAsTheOrderFormReadsHim extends AHeroAsTheFormsForecastsRea
   readonly race?: string | null | undefined;
   readonly orderChance?: TheChancesTheReportGives | null | undefined;
   readonly minorHeld?: readonly ({ readonly key?: unknown } | null | undefined)[] | null | undefined;
+  /** The vow he swore (B-09b: Swear a Vow), as the report gives it (none: no vow). */
+  readonly vow?: string | null | undefined;
 }
 /** A hero as the order list reads him: the order form's hero, his id unread (a pre-order card's may be none). */
 type AHeroAsTheOrderListReadsHim = Omit<AHeroAsTheOrderFormReadsHim, 'id'>;
@@ -204,6 +207,7 @@ export const ACTIONS = [
   theNameTheFormWritesOfTheAlignmentOrder('consecrate'),
   theNameTheFormWritesOfTheAlignmentOrder('broker'),
   theNameTheFormWritesOfTheAlignmentOrder('harvest-the-field'),
+  theNameTheFormWritesOfTheAlignmentOrder('swear-a-vow'),
   'Sabotage',
   'Forced March',
   'Grand Heist',
@@ -259,7 +263,7 @@ export const rawSkillLvl = (charObj: AHerosSkillsAsTheFormReadsThem | null | und
 export const skillsUnseenP = (c: AHeroAsTheOrderListReadsHim | null | undefined): boolean =>
   c ? Boolean(c._hiddenSkills) || Boolean(c._unknownSkills) : false;
 // dropdown display order — most-used orders near the top, and any alignment-signature order
-// (Broker, Consecrate, Perform Rite, Harvest the Field)
+// (Broker, Consecrate, Perform Rite, Harvest the Field, Swear a Vow)
 // pinned to the VERY TOP (each is only shown to its own realm, so this simply puts a realm's special order
 // first when it appears). Mastery (L7/L9) orders sink to the bottom as rare, situational picks.
 // Adjust freely — this array is the single source of the ordering.
@@ -270,6 +274,7 @@ export const ACTION_DISPLAY_ORDER = [
   theNameTheFormWritesOfTheAlignmentOrder('consecrate'),
   theNameTheFormWritesOfTheAlignmentOrder('perform-rite'),
   theNameTheFormWritesOfTheAlignmentOrder('harvest-the-field'),
+  theNameTheFormWritesOfTheAlignmentOrder('swear-a-vow'),
   // …and MASTERY (L7/L9) orders, which surface only when the hero's skill is high enough.
   // actionsFor() already filters both groups down to what THIS character actually qualifies for, so
   // only the specials available to them appear here.
@@ -354,6 +359,8 @@ export function theOrdersTheFormOffersAHero(
     if (a === 'Research' && !skillsUnseenP(c) && rawSkillLvl(c, 'sage') < 1) return false; // Research: Sage 1+ only (discovery roll)
     if (a === 'Steal' && !skillsUnseenP(c) && effSkillP(c, 'thief') < 1) return false; // Steal: Thief 1+, his items counted (R-130)
     if (a === 'Release Hero' && c?.isKing) return false; // a king cannot release himself
+    // a hero swears one vow, and keeps it until he dies (B-09b): a sworn hero is offered no other
+    if (a === theNameTheFormWritesOfTheAlignmentOrder('swear-a-vow') && c && theVowAHeroHolds(c) !== null) return false;
     // ── A CHARMED HERO AND ITEMS: NONE OF IT ──────────────────────────────────────────────────────
     // 2026-09-12 hid Send Item from a charmed hero; 2026-09-18 replaced that with ONE engine-chosen
     // Send Item per turn; 2026-09-24 (Toby) SUPERSEDES both and settles the rule the other way, for

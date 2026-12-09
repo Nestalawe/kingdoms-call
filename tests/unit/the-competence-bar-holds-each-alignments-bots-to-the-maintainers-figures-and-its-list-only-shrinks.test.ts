@@ -131,7 +131,7 @@ const inGames = (n: number) => (j: number) => j < n;
 const inNormalGames = (n: number) => (j: number, mode: AMode) => mode === 'hostile' || j < n;
 
 describe('the competence bar', () => {
-  test("the classes are the registry's: four main orders (the alignment orders), four battle-time, thirteen set-up (a Druidic home of forest or jungle the newest)", () => {
+  test("the classes are the registry's: five main orders (the alignment orders), four battle-time, thirteen set-up (a Druidic home of forest or jungle the newest)", () => {
     expect([...THE_MAIN_ORDERS].sort()).toEqual(Object.keys(THE_ALIGNMENT_ORDERS).sort());
     expect(THE_BATTLE_TIME_ABILITIES).toHaveLength(4);
     expect(THE_SET_UP_ABILITIES).toHaveLength(13);

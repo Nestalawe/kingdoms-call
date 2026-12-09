@@ -62,6 +62,7 @@ import {
   WHO_SHOOTS_FIRST,
 } from './unit-abilities/the-volley-before-the-battle.ts';
 import type { TheEffectOfADiscovery } from '../../content/discovery-effects-their-kinds-numbers-and-words.ts';
+import type { AVow } from '../../content/alignment-abilities-their-keys-names-numbers-and-words.ts';
 import type { AUnitAsTheDiscoveriesReadIt } from '../rules-on-plain-values/units-a-discoverys-effect-reaches-by-type-class-race-and-quality.ts';
 import type { AUnitARealmsDiscoveriesMayStrengthen } from '../rules-on-plain-values/the-factor-a-realms-unit-strength-discoveries-strengthen-a-unit-by.ts';
 import type {
@@ -1935,6 +1936,15 @@ export interface TheConquestDoctrineOfARealmsAlignment {
   readonly theTurnsTheEnslavedProvincePaysLess: number;
 }
 
+/** An order a hero sworn to a vow gives, as his vow's bond reads it (B-09b, Swear a Vow: processOrder, before the
+ *  order's resolver): the vow he holds, the kind the order is read as, its target and its extra (empty for none). */
+export interface AnOrderAsASwornHerosBondReadsIt {
+  readonly theVow: AVow;
+  readonly theOrdersKind: string;
+  readonly theTarget: string;
+  readonly theExtra: string;
+}
+
 /** The check of who may give an alignment order that refuses a hero: his realm isn't of the order's creed, or he isn't
  *  the king and the king alone gives it. */
 export type TheCheckAnAlignmentOrderRefusesAHeroOn = 'his realm is not of its creed' | 'he is not the king';
@@ -2408,6 +2418,10 @@ export interface TheStagesOfEachHookPoint {
     readonly 'who may give an alignment order': (
       facts: AHeroAsTheChecksOfAnAlignmentOrderReadHim,
     ) => TheCheckAnAlignmentOrderRefusesAHeroOn | null;
+    /** Whether the bond of the vow a sworn hero holds forbids his order (B-09b, Swear a Vow: processOrder asks it before
+     *  the order's resolver, of a hero who holds a vow): the vow whose bond forbids it, or null when none does. Each
+     *  vow's bond is THE_BONDS_OF_THE_VOWS' (alignment-abilities/the-bonds-of-the-vows-…ts). */
+    readonly "a sworn hero's bond forbids an order": (theOrder: AnOrderAsASwornHerosBondReadsIt) => AVow | null;
     /** The spells more of his best school a minor title lets its holder cast each turn, from its row; the runner adds
      *  those of each title he holds, in the stage's order, asking whether he holds one only where it adds
      *  (resolveCastSpellOrder's casting limit, his best school only: the minor titles' registry, B-06l). */

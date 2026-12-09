@@ -10,6 +10,7 @@ import {
 } from '../content/kingdoms-call-data.ts';
 import { THE_ALIGNMENT_ORDERS } from '../content/alignment-abilities-their-keys-names-numbers-and-words.ts';
 import { theAlignmentARealmReadsAs } from '../engine/rules-on-plain-values/the-alignment-a-realm-reads-as-its-own-or-the-one-a-realm-of-none-reads-as.ts';
+import { theVowAHeroHolds } from '../engine/rules-on-plain-values/the-vow-a-hero-holds-and-the-vows-still-free-among-his-realms-heroes.ts';
 import {
   ARMY_COST_MASTER,
   ARMY_SPEED_MASTER,
@@ -462,6 +463,7 @@ export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheR
       id: c.id,
       name: c.name,
       isKing: c.isKing,
+      vow: theVowAHeroHolds(c), // the vow he swore (B-09b: Swear a Vow), or null
       race: c.race,
       alignment: c.alignment,
       temper: c.temper,

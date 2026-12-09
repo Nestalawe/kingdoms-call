@@ -1,5 +1,5 @@
 // The count of each alignment ability's use by its key (B-17c): how the balance matrix counts, per realm per game, the
-// use of each of the 52 alignment abilities (ALIGNMENT_ABILITIES, src/content/alignment-abilities-their-keys-names-
+// use of each of the 53 alignment abilities (ALIGNMENT_ABILITIES, src/content/alignment-abilities-their-keys-names-
 // numbers-and-words.ts). Each key has one counting rule, and a key with none fails to compile (`satisfies
 // Record<AlignmentAbilitySlug, …>`):
 // - by a line's kind: each line of one of its kinds, for the realm the line names in a given place (the Terror
@@ -93,7 +93,7 @@ type WhereALineNamesTheRealm =
   | 'each realm it names but its actor'
   | 'the realm whose Terror it lays'
   | 'the realm whose Terror it spends';
-/** The orders whose lines the count reads: the four alignment orders, and a Research. */
+/** The orders whose lines the count reads: the five alignment orders, and a Research. */
 type AnOrderTheCountReads = (typeof THE_ALIGNMENT_ORDERS)[keyof typeof THE_ALIGNMENT_ORDERS]['key'] | 'research';
 
 interface CountedByALinesKind {
@@ -485,6 +485,18 @@ export const HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED = {
       'nothing wild answers the Wild Hunt',
       'a hero cannot afford the Wild Hunt offerings',
       'a hero makes no Blood Offering',
+    ],
+  },
+  'swear-a-vow': {
+    by: 'an order that takes effect',
+    order: THE_ALIGNMENT_ORDERS['swear-a-vow'].key,
+    takesEffectIn: [{ kind: 'a hero swears a vow' }],
+    isRefusedIn: [
+      'a hero whose realm keeps no vows cannot swear one',
+      'a Swear a Vow order names no vow',
+      'a hero who has sworn a vow swears no other',
+      'a vow is sworn only in a province of the realm',
+      'another living hero of the realm holds the vow',
     ],
   },
 } as const satisfies Record<AlignmentAbilitySlug, HowAnAbilitysUseIsCounted>;

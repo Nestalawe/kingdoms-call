@@ -135,8 +135,9 @@ const THE_TWO_CHECKS_OF_WHO_MAY_GIVE_AN_ALIGNMENT_ORDER = [
 ];
 const THE_NAME_OF_AN_ALIGNMENT_ORDER = 'theNameTheFormWritesOfTheAlignmentOrder';
 /** The target widget's (buildTargetField's) alignment orders (P1-11d8): the creeds' orders it gates, each by the
- *  folder's creed check, and the two the king alone gives by the king check too (Call to Arms went in B-09b). */
-const THE_WIDGETS_CREED_ORDERS = 4;
+ *  folder's creed check, and the two the king alone gives by the king check too (Call to Arms went in B-09b; Swear a
+ *  Vow came). */
+const THE_WIDGETS_CREED_ORDERS = 5;
 const THE_WIDGETS_KINGS_ORDERS = 2;
 /** The words the portal wrote a number of an alignment order in (P1-11d8): each is the order's row's now, so none of
  *  these may be written again: Call to Arms' grade (twice, until B-09b took the order), the Broker's price (twice, and the ledger's fallback), the

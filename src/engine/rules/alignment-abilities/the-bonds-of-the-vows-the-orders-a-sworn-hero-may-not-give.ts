@@ -1,0 +1,30 @@
+// The bonds of the vows: the orders a sworn hero may not give (B-09b, Swear a Vow), at the stage "orderValidity: a sworn
+// hero's bond forbids an order". A hero of a Good realm swears one of the five vows (THE_VOWS) and keeps it until he
+// dies; what a vow forbids is its bond, and the turn refuses an order that breaks it. processOrder (orders/order-
+// dispatch-the-checks-before-a-hero-order-and-the-switch.ts) asks the registry's runner, theVowWhoseBondForbidsTheOrder,
+// for each order of a hero who holds a vow, before the order's resolver runs, and refuses one his bond forbids with a
+// line ("… is bound by the Vow of …: its bond forbids this order"). The runner is handed the vow, not an alignment: the
+// vow is the hero's own, and goes with him.
+// One bond a vow, keyed by the vow: a check of the order as the bond reads it (its kind, target and extra), true when
+// it forbids it, or null for a vow whose bond forbids no order. Items 7 to 11 of B-09b fill them (the Quest, the
+// Banner, the Champion, Mercy, the Lore); a bond that is no refusal of an order (a lair's gold halved, the Banner's duel)
+// is its own rule's, where that rule acts.
+import type { AVow } from '../../../content/alignment-abilities-their-keys-names-numbers-and-words.ts';
+import type { AnOrderAsASwornHerosBondReadsIt, TheStagesOfEachHookPoint } from '../the-registry-of-content-effects.ts';
+
+/** A vow's bond: whether it forbids the order. */
+export type ABondOfAVow = (theOrder: AnOrderAsASwornHerosBondReadsIt) => boolean;
+
+/** Each vow's bond, by the vow, in the books' order (null: its bond forbids no order yet). */
+export const THE_BONDS_OF_THE_VOWS: Record<AVow, ABondOfAVow | null> = {
+  quest: null,
+  banner: null,
+  champion: null,
+  mercy: null,
+  lore: null,
+};
+
+// Swear a Vow's effect: the vow the hero holds, when its bond forbids the order.
+export const A_SWORN_HEROS_BOND_FORBIDS_AN_ORDER = {
+  'swear-a-vow': (theOrder) => (THE_BONDS_OF_THE_VOWS[theOrder.theVow]?.(theOrder) === true ? theOrder.theVow : null),
+} satisfies Record<'swear-a-vow', TheStagesOfEachHookPoint['orderValidity']["a sworn hero's bond forbids an order"]>;

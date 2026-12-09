@@ -11,6 +11,7 @@ import type {
 import {
   ALIGNMENT_ABILITIES,
   THE_ALIGNMENT_ORDERS,
+  THE_NAME_OF_EACH_VOW,
 } from '../../content/alignment-abilities-their-keys-names-numbers-and-words.ts';
 
 /** Consecrated ground's rules as a consecration's line writes them (B-06bt): its tax, and the creeds of the attackers
@@ -98,6 +99,18 @@ export function theWordsOfTheRealmWorksOrdersLine(fact: TheFactOfTheRealmWorksOr
       return `💀 Harvest the Field — ${fact.heroName}'s carters work the graves of ${fact.provinceName}: ${fact.unitName} (${fact.quality}) rises to serve, no magic required. (${String(fact.cost)}g; upkeep 1g/turn.)`;
     case 'a raiser with no Necromancy is warned his dead will crumble':
       return `⚠ ${fact.heroName} has no Necromancy of their own — ${fact.unitName} will crumble to dust at the end of this turn unless it is handed to a character with at least Necromancy 1. The dead do not stand without a master, and a garrison is no master at all.`;
+    case 'a hero whose realm keeps no vows cannot swear one':
+      return `${fact.heroName}: only the heroes of a ${THE_ALIGNMENT_ORDERS['swear-a-vow'].alignment} realm swear vows.`;
+    case 'a Swear a Vow order names no vow':
+      return `${fact.heroName}: ${THE_ALIGNMENT_ORDERS['swear-a-vow'].name} must name one of the five vows.`;
+    case 'a hero who has sworn a vow swears no other':
+      return `${fact.heroName} has already sworn the ${THE_NAME_OF_EACH_VOW[fact.vow]} — a hero swears one vow, and keeps it until they die.`;
+    case 'a vow is sworn only in a province of the realm':
+      return `${fact.heroName}: a vow is sworn only in a province of your own realm — ${fact.provinceName} is not yours.`;
+    case 'another living hero of the realm holds the vow':
+      return `${fact.heroName} cannot swear the ${THE_NAME_OF_EACH_VOW[fact.vow]}: ${fact.holderName} holds it — each vow is held by one hero of the realm at a time.`;
+    case 'a hero swears a vow':
+      return `⚜ ${THE_ALIGNMENT_ORDERS['swear-a-vow'].name} — ${fact.heroName} swears the ${THE_NAME_OF_EACH_VOW[fact.vow]} in ${fact.provinceName}, and will keep it until they die.`;
     case 'a hero lacks the Druid mastery to Awaken a Grove':
       return `${fact.heroName} lacks the Druid mastery (7) to Awaken a Grove.`;
     case 'Awaken Grove works only in an owned forest, jungle or wild province':

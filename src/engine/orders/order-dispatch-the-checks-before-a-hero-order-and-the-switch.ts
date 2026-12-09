@@ -32,6 +32,8 @@ import {
 } from '../turn/events-and-their-audiences.ts';
 import { asItsGuardReadsIt } from '../rules-on-plain-values/a-guarded-value-read-as-it-is-and-a-skill-held-above-nothing.ts';
 import { thePowerAnItemWorksWhenUsed } from '../rules/the-registry-of-magic-item-effects.ts';
+import { theVowWhoseBondForbidsTheOrder } from '../rules/the-registry-of-alignment-abilities.ts';
+import { theVowAHeroHolds } from '../rules-on-plain-values/the-vow-a-hero-holds-and-the-vows-still-free-among-his-realms-heroes.ts';
 import type { Character, Item } from '../../schemas/saved-game-state.ts';
 import type { TurnContext, TurnOrder } from '../turn/context.ts';
 
@@ -63,7 +65,8 @@ const aTargetInWords = (target: string | number) => String(target);
 // First the checks that come before any order: a hero unified into another's battle this phase is superseded; a
 // bot's Practice on a skill already at 5 switches skill, and a bot's Search too hurt, on a rumour not heard, or out of
 // the province it was written for becomes a Rest; a Move or an Encounter out of an unresolved battle is refused;
-// a charmed enemy hero won't disband, perform the rites or spend a mastery; a mastery is charged once a turn; a Forced
+// a charmed enemy hero won't disband, perform the rites or spend a mastery; a sworn hero gives no order his vow's bond
+// forbids (B-09b); a mastery is charged once a turn; a Forced
 // March becomes a Move that may slip past a battle; a spell item's Use Item becomes a cast. Then the hero orders' registry
 // (the-registry-of-the-hero-orders-each-kinds-resolver-keyed-by-its-row.ts, B-06ao) hands the order to its kind's own
 // function (src/engine/orders/, rows j1 to j8). It takes the turn's context first
@@ -318,6 +321,26 @@ export function processOrder(
     emit(turnContext, {
       type: 'system',
       fact: { kind: 'a hero who joined the realm this turn has no mastery to give yet', heroName: c.name, action },
+      audience: { actor: c.player, realms: [c.player] },
+      hero: THE_HERO_WHOSE_ORDER_IS_RESOLVING,
+      phase: THE_PHASE_THE_LINE_IS_WRITTEN_IN,
+    });
+    turnContext._logCtx = { charId: null, phase: null };
+    return;
+  }
+
+  // ── A SWORN HERO'S BOND ── (B-09b, Swear a Vow) a hero who holds a vow gives no order its bond forbids: the alignment
+  // abilities' registry asks each vow's bond (THE_BONDS_OF_THE_VOWS) of the order as it is read here. Above the
+  // once-per-turn charge, so a refused mastery is not also spent.
+  const hisVow = theVowAHeroHolds(c);
+  const theVowThatForbidsIt =
+    hisVow === null
+      ? null
+      : theVowWhoseBondForbidsTheOrder({ theVow: hisVow, theOrdersKind: action, theTarget: target, theExtra: extra });
+  if (theVowThatForbidsIt !== null) {
+    emit(turnContext, {
+      type: 'system',
+      fact: { kind: "a sworn hero's bond forbids his order", heroName: c.name, vow: theVowThatForbidsIt, action },
       audience: { actor: c.player, realms: [c.player] },
       hero: THE_HERO_WHOSE_ORDER_IS_RESOLVING,
       phase: THE_PHASE_THE_LINE_IS_WRITTEN_IN,

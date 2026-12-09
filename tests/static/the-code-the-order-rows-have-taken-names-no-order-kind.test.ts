@@ -148,11 +148,11 @@ test.for(TAKEN)('%s: %s checks no order by its kind (%s)', ([file, fn]) => {
   expect(counts.get(fn) ?? 0, `${fn}'s checks of an order's kind (the ratchet's helper)`).toBe(0);
 });
 
-// The words are the hero orders' rows' keys (content): every kind of order but the four alignment orders' (their rows
+// The words are the hero orders' rows' keys (content): every kind of order but the five alignment orders' (their rows
 // give them, and alignmentOrderChecksInEngine counts them), and Pursue's row, a saved name the turn still reads.
 test("the vocabulary is the hero orders' rows' keys less the alignment orders' keys, Pursue's among them", () => {
   const keys = Object.values(THE_HERO_ORDERS).map((row): string => row.key);
-  expect(keys.length, "the hero orders' rows: OrderKind's 48 kinds and Pursue's").toBe(49);
+  expect(keys.length, "the hero orders' rows: OrderKind's 49 kinds and Pursue's").toBe(50);
   expect(
     [...ALIGNMENT_ORDER_VOCABULARY].filter((k) => !keys.includes(k)),
     "the alignment orders' keys",

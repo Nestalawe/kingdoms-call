@@ -10,10 +10,11 @@
 // called with what processOrder hands it.
 //
 // In full, what it checks (tests/every-test-its-level-and-what-it-checks.md gives it one line):
-// The eleven functions (`resolveRecruitArmiesOrder`, `resolveHireHeroOrder`, `landHirePreOrders`,
+// The twelve functions (`resolveRecruitArmiesOrder`, `resolveHireHeroOrder`, `landHirePreOrders`,
 // `resolveConsecrateOrder`, `resolveBrokerOrder`, `resolveRemovedCallToArmsOrder`,
 // `resolveRemovedAwakenTheWildAndCallFromThePitOrders`, `resolveHarvestTheFieldOrder`, `resolveAwakenGroveOrder`,
-// `resolveWildCallingOrder`, `resolveGrandDesignOrder`, P1-08j3), called directly on the engine's modules on the same
+// `resolveWildCallingOrder`, `resolveGrandDesignOrder`, P1-08j3; `resolveSwearAVowOrder`, B-09b), called directly on
+// the engine's modules on the same
 // cases one phase at a time, then on what the dice decide (fixed) and what the balance matrix never reaches: a
 // recruit's grade from Superior
 // Forging or the Druidic Wonder, the Druid's rise from a beast raised, a Whale Cohort or Shark Shoals raised Primal
@@ -75,6 +76,8 @@ const { resolveConsecrateOrder } =
   await import('../../src/engine/orders/alignment/consecrate-a-divine-kings-order-to-sanctify-a-province-of-his-realm.ts');
 const { resolveHarvestTheFieldOrder } =
   await import('../../src/engine/orders/alignment/harvest-the-field-an-undead-realms-order-to-raise-a-grave-as-a-skeletal-company.ts');
+const { resolveSwearAVowOrder } =
+  await import('../../src/engine/orders/alignment/swear-a-vow-a-good-heros-order-to-take-one-of-the-five-vows.ts');
 const { provOf: theProvinceOf } = await import('../../src/engine/world/map-helpers.ts');
 const { SKILLGAIN_COMMON, SKILLGAIN_STD } =
   await import('../../src/engine/heroes/experience-skill-rises-and-earned-hp.ts');
@@ -92,6 +95,7 @@ const theFunctions: Record<string, unknown> = {
   resolveRecruitArmiesOrder: theRecruitAndHireOrders.resolveRecruitArmiesOrder,
   resolveRemovedAwakenTheWildAndCallFromThePitOrders: theRealmsWorks.resolveRemovedAwakenTheWildAndCallFromThePitOrders,
   resolveRemovedCallToArmsOrder: theRealmsWorks.resolveRemovedCallToArmsOrder,
+  resolveSwearAVowOrder,
   resolveWildCallingOrder: theRealmsWorks.resolveWildCallingOrder,
 };
 const fn = (name: string) => must(theFunctions[name], name) as Fn;
@@ -116,6 +120,7 @@ const play = (b: Board, c: Character, o: Order, ph = 0) => {
     awaken_wild: removed,
     call_pit: removed,
     harvest_field: () => fn('resolveHarvestTheFieldOrder')(b.tc, c, ph, prov, player),
+    swear_vow: () => fn('resolveSwearAVowOrder')(b.tc, c, target, prov),
     awaken_grove: () => fn('resolveAwakenGroveOrder')(b.tc, c, ph, prov),
     wild_calling: () => fn('resolveWildCallingOrder')(b.tc, c, ph, prov),
     grand_design: () => fn('resolveGrandDesignOrder')(b.tc, c, prov),

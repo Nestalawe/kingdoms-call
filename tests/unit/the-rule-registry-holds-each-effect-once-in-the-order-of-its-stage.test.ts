@@ -714,9 +714,9 @@ const THE_DISCOVERIES_NAMES: ReadonlySet<string> = new Set([
   ...SAGE_DISCOVERIES_P.map((d) => d.name.toLowerCase()),
   ...Object.keys(DISCOVERY_EFFECTS_THE_REGISTRY_HOLDS).map((slug) => slug.replace(/-/g, ' ')),
 ]);
-/** The four alignment orders' keys (Call to Arms went in B-09b), each a row given as an order (plan P1-19's alignment abilities family, row
+/** The five alignment orders' keys (Call to Arms went in B-09b, Swear a Vow came), each a row given as an order (plan P1-19's alignment abilities family, row
  *  P1-19aw1). */
-const THE_ORDERS_KEYS = ['consecrate', 'broker', 'harvest-the-field', 'perform-rite'];
+const THE_ORDERS_KEYS = ['consecrate', 'broker', 'harvest-the-field', 'perform-rite', 'swear-a-vow'];
 /** Whether a row is given as an order (a king's or a hero's), not always on. */
 const isGivenAsAnOrder = (row: { readonly howItIsUsed?: string | undefined }): boolean =>
   row.howItIsUsed === "a king's order" || row.howItIsUsed === "a hero's order";
@@ -783,10 +783,14 @@ test("the alignment abilities' registry holds each effect once, in the order of 
   expect(ABILITIES_REGISTRY(ABILITY_ENTRIES, ABILITY_ORDERS, ABILITY_ROWS)).toEqual([]);
   expect(Object.keys(ABILITY_ENTRIES).length).toBeGreaterThan(0);
   const ordered = new Set(Object.values(ABILITY_ORDERS).flatMap((stages) => Object.values(stages).flat()));
-  // (the orders' entries have one stage, who may give each, P1-19aw2: in the rows' order)
+  // (the orders' entries are at orderValidity: who may give each, P1-19aw2, in the rows' order; and Swear a Vow's the
+  // bond of the vow a hero holds too, B-09b)
   const theOrders = Object.keys(ABILITY_ROWS).filter((slug) => isGivenAsAnOrder(ABILITY_ROWS[slug] ?? {}));
   expect(theOrders).toEqual(THE_ORDERS_KEYS);
-  expect(ABILITY_ORDERS['orderValidity']).toEqual({ 'who may give an alignment order': THE_ORDERS_KEYS });
+  expect(ABILITY_ORDERS['orderValidity']).toEqual({
+    'who may give an alignment order': THE_ORDERS_KEYS,
+    "a sworn hero's bond forbids an order": ['swear-a-vow'],
+  });
   for (const slug of theOrders)
     expect(Object.keys(ABILITY_ENTRIES[slug] ?? {}), `${slug}'s entry`).toEqual(['orderValidity']);
   expect([...ordered].sort()).toEqual(

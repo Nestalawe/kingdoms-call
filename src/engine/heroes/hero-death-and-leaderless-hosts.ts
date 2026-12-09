@@ -759,6 +759,9 @@ export function handleHeroDeath(
   }
   deadChar.alive = false;
   deadChar.killedThisTurn = true;
+  // a vow is kept until its hero dies (B-09b, Swear a Vow): it is free to swear again, and a hero raised from the dead
+  // holds none
+  delete deadChar.vow;
   try {
     recordForTheStatistics(turnContext, {
       kind: "a hero's death, for the statistics",

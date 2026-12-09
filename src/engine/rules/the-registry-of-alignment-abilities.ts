@@ -9,6 +9,7 @@
 // add-an-ability.md.
 import {
   ALIGNMENT_ABILITIES,
+  type AVow,
   THE_ALIGNMENT_ORDERS,
   type AlignmentAbilitySlug,
   type AnAlignmentAbility,
@@ -50,9 +51,11 @@ import { A_REALMS_ALIGNMENT_RAISES_THE_LEVEL_A_HEROS_SKILL_COUNTS_AT } from './a
 import { WHO_MAY_GIVE_AN_ALIGNMENT_ORDER } from './alignment-abilities/who-may-give-an-alignment-order.ts';
 import { A_REALMS_ALIGNMENT_LENGTHENS_A_DEFENDS_RIDE_OUT } from './alignment-abilities/the-ride-out-of-a-realms-host-on-defend.ts';
 import { A_REALMS_ALIGNMENT_GIVES_ITS_VICTOR_HIS_CHOICE_AFTER_A_BATTLE } from './alignment-abilities/the-victors-choice-after-a-battle-won.ts';
+import { A_SWORN_HEROS_BOND_FORBIDS_AN_ORDER } from './alignment-abilities/the-bonds-of-the-vows-the-orders-a-sworn-hero-may-not-give.ts';
 import type {
   ABeatenHostsCompanies,
   AHeroAsTheChecksOfAnAlignmentOrderReadHim,
+  AnOrderAsASwornHerosBondReadsIt,
   TheCheckAnAlignmentOrderRefusesAHeroOn,
   ABlessAsARealmsAlignmentWeighsIt,
   AResearchARealmsAlignmentMayHelp,
@@ -269,7 +272,7 @@ export const THE_REGISTRY_OF_ALIGNMENT_ABILITIES = {
   'a-druidic-wanderer-knows-the-druids-craft': {},
   'one-divine-realm-a-game': {},
   'one-undead-realm-a-game': {},
-  // the four alignment orders (P1-19aw1): who may give each (P1-19aw2); what each does is its resolver's, in
+  // the five alignment orders (P1-19aw1): who may give each (P1-19aw2); what each does is its resolver's, in
   // src/engine/orders/alignment/
   consecrate: {
     orderValidity: { 'who may give an alignment order': WHO_MAY_GIVE_AN_ALIGNMENT_ORDER.consecrate },
@@ -282,6 +285,13 @@ export const THE_REGISTRY_OF_ALIGNMENT_ABILITIES = {
   },
   'perform-rite': {
     orderValidity: { 'who may give an alignment order': WHO_MAY_GIVE_AN_ALIGNMENT_ORDER['perform-rite'] },
+  },
+  // and each vow's bond, asked of every order of a hero who holds one (B-09b)
+  'swear-a-vow': {
+    orderValidity: {
+      'who may give an alignment order': WHO_MAY_GIVE_AN_ALIGNMENT_ORDER['swear-a-vow'],
+      "a sworn hero's bond forbids an order": A_SWORN_HEROS_BOND_FORBIDS_AN_ORDER['swear-a-vow'],
+    },
   },
 } satisfies Record<AlignmentAbilitySlug, AlignmentAbilityEntry>;
 
@@ -318,7 +328,8 @@ export const THE_ORDER_OF_EACH_STAGE_OF_THE_ALIGNMENT_ABILITIES = {
     "a realm's alignment lengthens a Defend's ride-out": ['shield-of-the-realm'],
   },
   orderValidity: {
-    'who may give an alignment order': ['consecrate', 'broker', 'harvest-the-field', 'perform-rite'],
+    'who may give an alignment order': ['consecrate', 'broker', 'harvest-the-field', 'perform-rite', 'swear-a-vow'],
+    "a sworn hero's bond forbids an order": ['swear-a-vow'],
   },
   orderOutcome: {
     "a realm's alignment cuts a mercenary band's price": ['the-neutral-mercenary-discount'],
@@ -610,6 +621,18 @@ export function theCheckAnAlignmentOrderRefusesAHeroOn(
   const theStage = 'who may give an alignment order';
   const slug = ORDER_VALIDITY[theStage].find((s) => ROWS[s] === theOrder);
   return (slug === undefined ? undefined : ENTRIES[slug].orderValidity?.[theStage]?.(facts)) ?? null;
+}
+
+/** The runner of "orderValidity: a sworn hero's bond forbids an order" (processOrder, before the order's resolver, for
+ *  a hero who holds a vow: B-09b, Swear a Vow): the vow whose bond forbids the order, of the first effect in the stage's
+ *  order that names one, or null when none does. It is handed the vow, not an alignment: the vow is the hero's own. */
+export function theVowWhoseBondForbidsTheOrder(theOrder: AnOrderAsASwornHerosBondReadsIt): AVow | null {
+  const theStage = "a sworn hero's bond forbids an order";
+  for (const slug of ORDER_VALIDITY[theStage]) {
+    const theVow = ENTRIES[slug].orderValidity?.[theStage]?.(theOrder) ?? null;
+    if (theVow !== null) return theVow;
+  }
+  return null;
 }
 
 /** The runner of "turnStart: a realm's alignment raises its fallen on holy ground" (the turn's start, 7d, for each

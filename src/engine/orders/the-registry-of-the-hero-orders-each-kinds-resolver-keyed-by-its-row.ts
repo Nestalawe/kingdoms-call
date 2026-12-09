@@ -34,6 +34,7 @@ import { resolveConsecrateOrder } from './alignment/consecrate-a-divine-kings-or
 import { resolveBrokerOrder } from './alignment/broker-a-neutral-kings-order-to-hire-a-hero-or-buy-word-from-afar.ts';
 import { resolveHarvestTheFieldOrder } from './alignment/harvest-the-field-an-undead-realms-order-to-raise-a-grave-as-a-skeletal-company.ts';
 import { resolvePerformRiteOrder } from './alignment/perform-rite-a-pagan-heros-rite-of-the-wild-hunt-or-blood-offering.ts';
+import { resolveSwearAVowOrder } from './alignment/swear-a-vow-a-good-heros-order-to-take-one-of-the-five-vows.ts';
 import {
   resolvePracticeSkillOrder,
   resolveResearchBreakthroughOrder,
@@ -165,6 +166,9 @@ export const THE_REGISTRY_OF_THE_HERO_ORDERS_RESOLVERS = {
   },
   awaken_wild: theRemovedAwakenTheWildAndCallFromThePitOrders,
   call_pit: theRemovedAwakenTheWildAndCallFromThePitOrders,
+  swear_vow: ({ turnContext, c, target, prov }) => {
+    resolveSwearAVowOrder(turnContext, c, target, prov);
+  },
   harvest_field: ({ turnContext, c, ph, prov, player }) => {
     resolveHarvestTheFieldOrder(turnContext, c, ph, prov, player);
   },

@@ -1,6 +1,6 @@
 // The bots' creed orders, their hand-overs and their Bless ask the alignment abilities' rows for the realm's creed
 // (plan P1-19bb7), each with the bot's own conditions and numbers as they were: the signature order a king gives by his
-// realm's creed (botSignaturePre: Consecrate, Harvest the Field, Broker, each by its order's row; none for a Good, a
+// realm's creed (botSignaturePre: Consecrate, Harvest the Field, Broker, Swear a Vow, each by its order's row; none for a
 // Druidic, a Pagan or an Evil realm), Consecrate's own check (botConsecrateOK) and Perform Rite's (botRitePre), each
 // by its row's creed; the order hygiene's hand-over (runBotOrderHygiene), which keeps the risen dead only with a comrade
 // who is Undead himself or serves an Undead realm (the-risen-dead-follow-only-the-undead); and the cast plan's Bless
@@ -71,7 +71,7 @@ const aKingdom = (alignment: string) => {
 const aLedger = () => ({ budget: 50, upkeep: 0, upkeepCap: 40, income: 0, warFooting: false, recruitedByProv: {} });
 
 describe("botSignaturePre: a king gives his creed's order, by its row", () => {
-  test('a Divine king consecrates, a Neutral one brokers, an Undead one harvests the field; the others give none', () => {
+  test('a Divine king consecrates, a Good one swears a vow, a Neutral one brokers, an Undead one harvests the field; the others give none', () => {
     const theOrders = CREEDS.map((creed) => {
       const { G, king, ashford } = aKingdom(creed);
       const order = botSignaturePre(
@@ -83,7 +83,7 @@ describe("botSignaturePre: a king gives his creed's order, by its row", () => {
       return `${creed} ${order?.action ?? 'none'}`;
     });
     expect(theOrders.join(', ')).toBe(
-      'Divine consecrate, Good none, Druidic none, Neutral broker, Pagan none, Evil none, Undead harvest_field',
+      'Divine consecrate, Good swear_vow, Druidic none, Neutral broker, Pagan none, Evil none, Undead harvest_field',
     );
   });
 });

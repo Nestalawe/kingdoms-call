@@ -256,6 +256,7 @@ test("the GM's statistics label each creed order by its row's name (R-189)", () 
     ['broker', 'THE_ALIGNMENT_ORDERS.broker.name'],
     ['harvest_field', "THE_ALIGNMENT_ORDERS['harvest-the-field'].name"],
     ['rite', "THE_ALIGNMENT_ORDERS['perform-rite'].name"],
+    ['swear_vow', "THE_ALIGNMENT_ORDERS['swear-a-vow'].name"],
   ]);
 });
 
@@ -281,6 +282,7 @@ test("the rows' numbers are the ones the books state today", () => {
       theWildHuntsTurnsMore: 1,
       theBloodOfferingsGrades: 2,
     },
+    'Swear a Vow': {},
   });
 });
 

@@ -208,7 +208,7 @@ province (consecrated ground, Terror, Enslave) are laid, lifted and faded by
 save. The stages, the marks, what stays outside the family and how to add an ability:
 [the family's guide](the-alignment-abilities-registry-its-stages-and-how-to-add-an-ability.md).
 
-The four alignment orders are its rows given as an order, which `THE_ALIGNMENT_ORDERS` holds, each with
+The five alignment orders are its rows given as an order, which `THE_ALIGNMENT_ORDERS` holds, each with
 its key, its name, the other names the turn reads, its creed (`alignment`), whether the king alone gives it (`howItIsUsed`), and the numbers the books
 state, each with its words. `ALIGNMENT_ORDER_KEYS` (the Charmed-hero gate) is built from the rows (and so is the
 order dispatch's prose's own set, for the charmed hero's line), and so are the

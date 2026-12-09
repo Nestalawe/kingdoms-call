@@ -3822,6 +3822,8 @@ export const THE_TURNS_REFUSALS_THE_ORDER_LIST_RESTATES: readonly string[] = [
   'only a Neutral crown keeps brokers',
   'only Undead realms keep corpse-carters',
   'a hero who does not keep the old faith cannot perform rites',
+  'a hero whose realm keeps no vows cannot swear one',
+  'a hero who has sworn a vow swears no other',
   'only the king can consecrate ground',
   "only the king commands the realm's brokers",
   'a hero with no Thief skill cannot steal',
@@ -3942,7 +3944,7 @@ export interface AnOrderListComparison extends Comparison {
 }
 /** The order list's gates against the turn's, on staged heroes of realm 0 in its capital (a Good realm, but where a
  *  creed is staged): for each mastery of the form's table, a hero one level below it and one at it; the king and a
- *  hero under each of the seven creeds, for the five creeds' orders; Steal at Thief 0, 1 and 0 wearing an item of
+ *  hero under each of the seven creeds, for the five creeds' orders, and a Good hero sworn to a vow; Steal at Thief 0, 1 and 0 wearing an item of
  *  Thief +2; Research at Sage 0, 1 and 0 wearing an item of Sage +2; Release Hero by the king and a hero; the Grand
  *  Design by a Sage 9 hero before and after his realm has raised its Wonder; and every order of the list by a hero
  *  seized from an enemy by a charm and one hired this turn, each with the card the page makes him
@@ -3985,9 +3987,17 @@ export function theOrderListAgainstTheTurn(c: TheForecasts): AnOrderListComparis
         kind: "a creed's order",
         who: `${who} of a ${creed} realm`,
         hero,
-        orders: ['Consecrate', 'Broker', 'Harvest the Field', 'Perform Rite'],
+        orders: ['Consecrate', 'Broker', 'Harvest the Field', 'Perform Rite', 'Swear a Vow'],
         creed,
       });
+  // a hero of a Good realm who has sworn a vow is offered no other (B-09b)
+  staged.push({
+    kind: "a creed's order",
+    who: 'a hero sworn to the Vow of Mercy, of a Good realm',
+    hero: at(capital, { skills: { white: 1 }, vow: 'mercy' }),
+    orders: ['Swear a Vow'],
+    creed: 'Good',
+  });
   let itemId = 64_000;
   const worn = (name: string): Obj[] => {
     const it = catalogue().find((x) => x['name'] === name);

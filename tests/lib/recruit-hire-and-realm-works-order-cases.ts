@@ -1545,6 +1545,139 @@ export const HARVEST_FIELD_ORDER_CASES: RecruitHireAndWorksOrderCase[] = [
   },
 ];
 
+/** A comrade of realm 0 in the middle who swore `vow` (alive, unless `fallen`): his realm's alignment pinned by the
+ *  case, never drawn (KD-691). */
+const sworn = (b: Board, vow: string, fallen = false) => {
+  const h = at(b);
+  h['vow'] = vow;
+  if (fallen) h.alive = false;
+  return h;
+};
+export const SWEAR_A_VOW_ORDER_CASES: RecruitHireAndWorksOrderCase[] = [
+  {
+    name: 'Swear a Vow (B-09b): a hero of a Good realm swears the Vow of the Quest in a province his realm holds',
+    stage(b) {
+      creed(b, 'Good');
+      holds(b, b.X);
+      return { hero: at(b), here: b.X, orders: plan(order('swear_vow', 'quest')) };
+    },
+    check(o, { hero: h, here }) {
+      return {
+        got: {
+          vow: char(o, h)['vow'],
+          told: says(
+            o,
+            `⚜ Swear a Vow — ${h.name} swears the Vow of the Quest in ${here.name}, and will keep it until they die.`,
+          ),
+        },
+        want: { vow: 'quest', told: true },
+      };
+    },
+  },
+  {
+    name: 'Swear a Vow (B-09b): refused in a province his realm does not hold',
+    stage(b) {
+      creed(b, 'Good');
+      b.own(b.X, null);
+      return { hero: at(b), here: b.X, orders: plan(order('swear_vow', 'banner')) };
+    },
+    check(o, { hero: h, here }) {
+      return {
+        got: {
+          vow: char(o, h)['vow'],
+          told: says(o, `${h.name}: a vow is sworn only in a province of your own realm — ${here.name} is not yours.`),
+        },
+        want: { vow: undefined, told: true },
+      };
+    },
+  },
+  {
+    name: 'Swear a Vow (B-09b): only the heroes of a Good realm swear vows',
+    stage(b) {
+      creed(b, 'Neutral');
+      holds(b, b.X);
+      return { hero: at(b), here: b.X, orders: plan(order('swear_vow', 'banner')) };
+    },
+    check(o, { hero: h }) {
+      return {
+        got: { vow: char(o, h)['vow'], told: says(o, `${h.name}: only the heroes of a Good realm swear vows.`) },
+        want: { vow: undefined, told: true },
+      };
+    },
+  },
+  {
+    name: 'Swear a Vow (B-09b): a hero who has sworn one swears no other',
+    stage(b) {
+      creed(b, 'Good');
+      holds(b, b.X);
+      const h = at(b);
+      h['vow'] = 'mercy';
+      return { hero: h, here: b.X, orders: plan(order('swear_vow', 'lore')) };
+    },
+    check(o, { hero: h }) {
+      return {
+        got: {
+          vow: char(o, h)['vow'],
+          told: says(
+            o,
+            `${h.name} has already sworn the Vow of Mercy — a hero swears one vow, and keeps it until they die.`,
+          ),
+        },
+        want: { vow: 'mercy', told: true },
+      };
+    },
+  },
+  {
+    name: 'Swear a Vow (B-09b): a vow another living hero of the realm holds is not free',
+    stage(b) {
+      creed(b, 'Good');
+      holds(b, b.X);
+      const other = sworn(b, 'champion');
+      return { hero: at(b), here: b.X, other, orders: plan(order('swear_vow', 'champion')) };
+    },
+    check(o, { hero: h, other }) {
+      const holder = must(other, 'the holder');
+      return {
+        got: {
+          vow: char(o, h)['vow'],
+          held: char(o, holder)['vow'],
+          told: says(
+            o,
+            `${h.name} cannot swear the Vow of the Champion: ${holder.name} holds it — each vow is held by one hero of the realm at a time.`,
+          ),
+        },
+        want: { vow: undefined, held: 'champion', told: true },
+      };
+    },
+  },
+  {
+    name: 'Swear a Vow (B-09b): a vow whose hero has died is free to swear again',
+    stage(b) {
+      creed(b, 'Good');
+      holds(b, b.X);
+      sworn(b, 'champion', true);
+      return { hero: at(b), here: b.X, orders: plan(order('swear_vow', 'champion')) };
+    },
+    check(o, { hero: h }) {
+      return { got: { vow: char(o, h)['vow'] }, want: { vow: 'champion' } };
+    },
+  },
+  {
+    name: 'Swear a Vow (B-09b): an order that names no vow is refused',
+    stage(b) {
+      creed(b, 'Good');
+      holds(b, b.X);
+      return { hero: at(b), here: b.X, orders: plan(order('swear_vow', 'glory')) };
+    },
+    check(o, { hero: h }) {
+      return {
+        got: { vow: char(o, h)['vow'], told: says(o, `${h.name}: Swear a Vow must name one of the five vows.`) },
+        want: { vow: undefined, told: true },
+      };
+    },
+  },
+];
+
 export const AWAKEN_GROVE_ORDER_CASES: RecruitHireAndWorksOrderCase[] = [
   {
     name: 'Awaken Grove: in a forest of the realm’s own, Forest Ents march with the druid',
@@ -1828,6 +1961,7 @@ export const RECRUIT_HIRE_AND_WORKS_ORDER_CASES: [string, RecruitHireAndWorksOrd
   ['broker', BROKER_ORDER_CASES],
   ['awaken_wild, call_pit and call_to_arms', REMOVED_WILD_AND_PIT_ORDER_CASES],
   ['harvest_field', HARVEST_FIELD_ORDER_CASES],
+  ['swear_vow', SWEAR_A_VOW_ORDER_CASES],
   ['awaken_grove', AWAKEN_GROVE_ORDER_CASES],
   ['wild_calling', WILD_CALLING_ORDER_CASES],
   ['grand_design', GRAND_DESIGN_ORDER_CASES],

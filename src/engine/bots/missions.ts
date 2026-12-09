@@ -5,11 +5,22 @@ import { THE_STATES_TWO_REALMS_STAND_IN } from '../../content/the-relations-betw
 import { THE_HERO_ORDERS } from '../../content/the-hero-orders-their-keys-the-names-the-turn-reads-them-by-and-their-tiers.ts';
 import {
   KC_CARRIER_BERTHS,
+  KC_MAGIC_SCHOOLS,
+  KC_SKILLS,
   KC_THE_POOR_SEAS_BEASTS_DEALT_TURN_ABOUT_WITH_THEIR_RACE_TAGS,
   PRIMAL_ARMY_DEFS_P,
 } from '../../content/kingdoms-call-data.ts';
 import { isTheRaceOneOfTheWildsSubRaces } from '../rules-on-plain-values/whether-a-race-is-the-wilds-or-one-of-its-sub-races.ts';
-import { THE_ALIGNMENT_ORDERS } from '../../content/alignment-abilities-their-keys-names-numbers-and-words.ts';
+import {
+  THE_ALIGNMENT_ORDERS,
+  THE_NAME_OF_EACH_VOW,
+  THE_VOWS,
+  type AVow,
+} from '../../content/alignment-abilities-their-keys-names-numbers-and-words.ts';
+import {
+  theVowAHeroHolds,
+  theVowsStillFreeAmong,
+} from '../rules-on-plain-values/the-vow-a-hero-holds-and-the-vows-still-free-among-his-realms-heroes.ts';
 import { aRealmOfThisCreedMayGiveTheAlignmentOrder } from '../rules-on-plain-values/the-alignment-orders-the-names-the-form-writes-and-who-may-give-each.ts';
 import { doesAnAlignmentMakeAVictorsChoice } from '../rules-on-plain-values/the-victors-choice-a-hero-takes-and-the-creed-whose-heroes-make-one.ts';
 import { SKILL_LABELS } from '../army-tables.ts';
@@ -544,6 +555,40 @@ function theWanderersTheBrokerMayChooseFrom(
         }),
   );
 }
+// the vows by their place in the content's list (THE_VOWS: the Quest, the Banner, the Champion, Mercy, the Lore), so the
+// bots' code writes no vow's word (a vow's key may be a title's word, which the ratchet counts)
+const [QUEST, BANNER, CHAMPION, MERCY, LORE] = THE_VOWS;
+/** The vows a bot's hero wants, by his best skill (B-09b, Swear a Vow), first choice first: a fighter the Champion,
+ *  else the Quest; a general the Banner; a mage or a sage the Lore. A skill not named here (and a hero with no level
+ *  in any) wants Mercy. A bot's own judgement, with no weight. */
+const THE_VOWS_A_BOTS_HERO_WANTS_BY_HIS_BEST_SKILL: Partial<Record<(typeof KC_SKILLS)[number], readonly AVow[]>> = {
+  melee: [CHAMPION, QUEST],
+  archery: [CHAMPION, QUEST],
+  tactical: [BANNER],
+  sage: [LORE],
+  ...Object.fromEntries(KC_MAGIC_SCHOOLS.map((school) => [school, [LORE]])),
+};
+const A_BOTS_HERO_OF_ANY_OTHER_SKILL_WANTS: readonly AVow[] = [MERCY];
+/** The vow a bot's hero swears (B-09b): the first his best skill wants (his highest trained level, the first in the
+ *  skills' order on a tie) of those still `free`, or null when none of them is. */
+export function theVowABotSwearsByHisBestSkill(
+  skills: Readonly<Partial<Record<string, number>>>,
+  free: readonly AVow[],
+): AVow | null {
+  let best: (typeof KC_SKILLS)[number] | null = null;
+  let bestLevel = 0;
+  for (const skill of KC_SKILLS) {
+    const level = Number(skills[skill]) || 0;
+    if (level > bestLevel) {
+      best = skill;
+      bestLevel = level;
+    }
+  }
+  const wanted =
+    (best === null ? undefined : THE_VOWS_A_BOTS_HERO_WANTS_BY_HIS_BEST_SKILL[best]) ??
+    A_BOTS_HERO_OF_ANY_OTHER_SKILL_WANTS;
+  return wanted.find((vow) => free.includes(vow)) ?? null;
+}
 export function botSignaturePre(
   input: TheInputAComputerRealmPlansFrom,
   c: Character,
@@ -568,7 +613,25 @@ export function botSignaturePre(
       };
     return null;
   }
-  // Good: no signature order since B-09b (Call to Arms removed).
+  if (aRealmOfThisCreedMayGiveTheAlignmentOrder(THE_ALIGNMENT_ORDERS['swear-a-vow'], pl.alignment)) {
+    // SWEAR A VOW (B-09b): a hero of no vow, standing on his realm's own ground, swears the free vow his best skill
+    // suits; two heroes of the realm never pick the same one in a turn
+    if (theVowAHeroHolds(c) !== null || !whetherTheProvinceIsItsOwnAsItsViewShows(input, P)) return null;
+    const swornThisTurn = sig.vows ?? [];
+    sig.vows = swornThisTurn;
+    const free = theVowsStillFreeAmong(input.heroes().filter((h) => h.player === pi)).filter(
+      (v) => !swornThisTurn.includes(v),
+    );
+    const theVow = theVowABotSwearsByHisBestSkill(sk, free);
+    if (theVow === null) return null;
+    swornThisTurn.push(theVow);
+    return {
+      action: THE_ALIGNMENT_ORDERS['swear-a-vow'].key,
+      target: theVow,
+      extra: '',
+      desc: `${THE_ALIGNMENT_ORDERS['swear-a-vow'].name} — the ${THE_NAME_OF_EACH_VOW[theVow]}`,
+    };
+  }
   // Druidic and Evil: no signature order since 2026-10-12 (Toby item 22: Awaken the Wild and Call from the Pit removed).
   if (aRealmOfThisCreedMayGiveTheAlignmentOrder(THE_ALIGNMENT_ORDERS['harvest-the-field'], pl.alignment)) {
     // HARVEST THE FIELD: raise a grave at the corpse-carters' price (a necromancer keeps it)

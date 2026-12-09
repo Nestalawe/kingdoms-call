@@ -194,6 +194,9 @@ export const CharacterSchema = z.object({
   _isNeutralGuard: z.boolean().optional(),
   _itemsAtTurnStart: z.array(z.string()).optional(),
   _servedRealms: z.array(z.number()).optional(),
+  // the vow a hero of a Good realm swore by Swear a Vow (B-09b): 'quest', 'banner', 'champion', 'mercy' or 'lore'
+  // (THE_VOWS), kept until he dies, when it is cleared. Optional, so an older save meets it
+  vow: z.string().optional(),
   encounterPlan: z
     .object({
       tactics: z.array(z.string()).optional(),

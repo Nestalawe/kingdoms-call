@@ -3,9 +3,10 @@
 // numbers the books state for it, each with how and where the books write it. The alignment abilities' registry
 // (src/engine/rules/the-registry-of-alignment-abilities.ts) has one entry for each row and no other: a row with no
 // entry, or an entry with no row, fails to compile. A row's key is unique against the discoveries' names (a test reads
-// it). Since P1-19aw1 the alignment orders are rows given as an order (four since B-09b: `consecrate`, `broker`,
-// `harvest-the-field`, `perform-rite`): each gives the key the turn dispatches it by, its name as the books and the
-// order form write it, and the other names the turn reads for it; THE_ALIGNMENT_ORDERS holds them, in the order of
+// it). Since P1-19aw1 the alignment orders are rows given as an order (five since B-09b: `consecrate`, `broker`,
+// `harvest-the-field`, `perform-rite`, `swear-a-vow`): each gives the key the turn dispatches it by, its name as the
+// books and the order form write it, and the other names the turn reads for it; THE_ALIGNMENT_ORDERS holds them, in the
+// order of
 // ALIGNMENT_ORDER_KEYS (src/engine/army-tables.ts, built from them: a key that is no kind of order fails to compile).
 // The removed orders (Awaken the Wild and Call from the Pit, 2026-10-12; Call to Arms, B-09b) have no row: the turn
 // keeps their refusal. The
@@ -71,7 +72,7 @@ interface AnAlignmentAbilityAlwaysOn extends WhatEveryAlignmentAbilityGives {
 }
 
 /** An ability given as an order: by the king alone (the books mark it "king"), or by any hero of the realm; only a
- *  realm of its alignment may give it (P1-19aw1: the alignment orders, four since B-09b). */
+ *  realm of its alignment may give it (P1-19aw1: the alignment orders, five since B-09b). */
 export interface AnAlignmentAbilityGivenAsAnOrder extends WhatEveryAlignmentAbilityGives {
   readonly howItIsUsed: "a king's order" | "a hero's order";
   /** The key the turn dispatches the order by (an order's `action`, as the bots write it). */
@@ -664,8 +665,8 @@ export const ALIGNMENT_ABILITIES = {
   // the turn doesn't check it)
   'one-divine-realm-a-game': { howItIsUsed: 'always on', alignment: 'Divine', theNumbers: {} },
   'one-undead-realm-a-game': { howItIsUsed: 'always on', alignment: 'Undead', theNumbers: {} },
-  // the four alignment orders (P1-19aw1; Call to Arms went in B-09b), each given as an order: a Divine king
-  // consecrates a province
+  // the five alignment orders (P1-19aw1; Call to Arms went and Swear a Vow came in B-09b), each given as an order: a
+  // Divine king consecrates a province
   consecrate: {
     howItIsUsed: "a king's order",
     alignment: 'Divine',
@@ -743,6 +744,18 @@ export const ALIGNMENT_ABILITIES = {
       },
     },
   },
+  // a Good realm's Swear a Vow (B-09b): a hero of a Good realm (R-260), standing in a province his realm holds, swears
+  // one of THE_VOWS and keeps it until he dies; one vow a hero, and each vow held by one living hero of the realm at a
+  // time. Free. Each vow's bond (the orders he may no longer give) is THE_BONDS_OF_THE_VOWS', asked before any order
+  // of his runs (src/engine/rules/alignment-abilities/the-bonds-of-the-vows-the-orders-a-sworn-hero-may-not-give.ts)
+  'swear-a-vow': {
+    howItIsUsed: "a hero's order",
+    alignment: 'Good',
+    key: 'swear_vow',
+    name: 'Swear a Vow',
+    theOtherNamesTheTurnReads: ['swear vow'],
+    theNumbers: {},
+  },
 } as const satisfies Readonly<Record<string, AnAlignmentAbility>>;
 
 /** An ability's slug: a key of the rows. */
@@ -760,6 +773,7 @@ export const THE_ALIGNMENT_ORDERS = {
   broker: ALIGNMENT_ABILITIES.broker,
   'harvest-the-field': ALIGNMENT_ABILITIES['harvest-the-field'],
   'perform-rite': ALIGNMENT_ABILITIES['perform-rite'],
+  'swear-a-vow': ALIGNMENT_ABILITIES['swear-a-vow'],
 } satisfies { readonly [S in AlignmentOrderSlug]: (typeof ALIGNMENT_ABILITIES)[S] };
 
 /** The alignment a realm of none reads as (P1-19bb1): a realm whose alignment is empty or not given fights, commands,
@@ -775,6 +789,20 @@ export const THE_VICTORS_CHOICES = ['mercy', 'parole', 'tend-the-wounded'] as co
 export type AVictorsChoice = (typeof THE_VICTORS_CHOICES)[number];
 /** The choice a hero of a realm that makes the Victor's Choice takes when his plan sets none (R-265): Parole. */
 export const THE_VICTORS_CHOICE_A_HERO_WITH_NONE_SET_TAKES: AVictorsChoice = 'parole';
+
+/** The five vows a hero swears by Swear a Vow (B-09b), by key, in the books' order: the Quest, the Banner, the
+ *  Champion, Mercy and the Lore. A hero holds his as the save's `vow`. */
+export const THE_VOWS = ['quest', 'banner', 'champion', 'mercy', 'lore'] as const;
+/** One of the five vows. */
+export type AVow = (typeof THE_VOWS)[number];
+/** Each vow's name, as the books, the lines and the order form write it. */
+export const THE_NAME_OF_EACH_VOW = {
+  quest: 'Vow of the Quest',
+  banner: 'Vow of the Banner',
+  champion: 'Vow of the Champion',
+  mercy: 'Vow of Mercy',
+  lore: 'Vow of the Lore',
+} as const satisfies Readonly<Record<AVow, string>>;
 
 /** The race the risen dead are made as (P1-19bb2): each unit raised from the fallen (Harvest the Field, Skeletal
  *  Armies, Raise Wraiths, Death's Dominion, the Iron Throne's rises) and an Undead king's skeletal company is of this

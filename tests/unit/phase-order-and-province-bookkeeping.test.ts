@@ -310,6 +310,10 @@ const THE_NAMES_THE_TURN_READS_AND_THEIR_KINDS_BEFORE_THE_ROWS: readonly (readon
   ['harvest the field', 'harvest_field'],
   ['rite', 'rite'],
   ['perform rite', 'rite'],
+  // (Swear a Vow's names, B-09b: an order the rows added since)
+  ['swear_vow', 'swear_vow'],
+  ['swear a vow', 'swear_vow'],
+  ['swear vow', 'swear_vow'],
   ['awaken the wild', 'awaken_wild'],
   ['awaken_wild', 'awaken_wild'],
   ['call from the pit', 'call_pit'],

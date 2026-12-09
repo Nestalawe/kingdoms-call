@@ -1,0 +1,31 @@
+// The vow a hero holds, and the vows still free among his realm's heroes (B-09b: Swear a Vow). A hero of a Good realm
+// swears one of the five vows (THE_VOWS, src/content/alignment-abilities-their-keys-names-numbers-and-words.ts) and
+// keeps it until he dies; each vow is held by one living hero of the realm at a time, and a fallen hero's vow is free
+// to swear again. The turn's Swear a Vow (src/engine/orders/alignment/swear-a-vow-…ts), the bots' choice and the order
+// form's field (through src/shared/) read these, so the three agree on which vows are free.
+// This folder's files import only src/content and each other, so the player portal can share them (P1-11a).
+import { THE_VOWS, type AVow } from '../../content/alignment-abilities-their-keys-names-numbers-and-words.ts';
+
+/** A hero as the vows read him: whether he lives (none: he does), and the vow the save holds (none: no vow). */
+export interface AHeroAsTheVowsReadHim {
+  readonly alive?: boolean | null | undefined;
+  readonly vow?: string | null | undefined;
+}
+
+/** The vow a hero holds: the save's, when it is one of the five, else null (no vow, or words no vow is named by). */
+export function theVowAHeroHolds(hero: AHeroAsTheVowsReadHim): AVow | null {
+  return THE_VOWS.find((vow) => vow === hero.vow) ?? null;
+}
+
+/** The living hero among `theHeroesOfHisRealm` who holds `vow`, or undefined for none (a fallen hero holds none). */
+export function theLivingHeroWhoHoldsTheVow<H extends AHeroAsTheVowsReadHim>(
+  theHeroesOfHisRealm: readonly H[],
+  vow: AVow,
+): H | undefined {
+  return theHeroesOfHisRealm.find((h) => h.alive !== false && theVowAHeroHolds(h) === vow);
+}
+
+/** The vows no living hero among `theHeroesOfHisRealm` holds, in the books' order. */
+export function theVowsStillFreeAmong(theHeroesOfHisRealm: readonly AHeroAsTheVowsReadHim[]): AVow[] {
+  return THE_VOWS.filter((vow) => theLivingHeroWhoHoldsTheVow(theHeroesOfHisRealm, vow) === undefined);
+}

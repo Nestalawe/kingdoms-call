@@ -1,5 +1,5 @@
 // The count of each alignment ability's use by its key
-// (tools/the-seeded-games-their-setup-and-their-figures/the-count-of-each-alignment-abilitys-use-by-its-key.ts, B-17c): each of the 52 keys has one counting rule, and a map that leaves one out isn't the map's type. Each
+// (tools/the-seeded-games-their-setup-and-their-figures/the-count-of-each-alignment-abilitys-use-by-its-key.ts, B-17c): each of the 53 keys has one counting rule, and a map that leaves one out isn't the map's type. Each
 // kind of rule counts for the realm it should and only for a realm of its ability's alignment: a line's kind, from the
 // place the line names the realm; an order that takes effect, from the lines it writes when it does (each refusal of
 // each order is no use: A14); a fact, from what the fact records; the state,
@@ -85,8 +85,8 @@ describe('the map', () => {
     expect(aMapLessOneKeyIsNotTheMapsType).toBe(false);
     expect(theWholeMapIsTheMapsType).toBe(true);
   });
-  test('one battle factor is not countable yet and three are stand-ins: 48 of the 52 keys count a use', () => {
-    expect(Object.keys(HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED)).toHaveLength(52);
+  test('one battle factor is not countable yet and three are stand-ins: 49 of the 53 keys count a use', () => {
+    expect(Object.keys(HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED)).toHaveLength(53);
     expect(THE_KEYS_NOT_COUNTABLE_YET).toEqual(['home-of-the-wild']);
     expect(THE_KEYS_COUNTED_BY_A_STAND_IN).toEqual([
       'creatures-follow-without-a-druid',
@@ -517,6 +517,7 @@ const A_REALM_OF_EACH_ORDER = {
   broker: 3,
   'harvest-the-field': 2,
   'perform-rite': 5,
+  'swear-a-vow': 4,
   'neutral-scholars': 3,
 } as const;
 type AnOrdersKey = keyof typeof A_REALM_OF_EACH_ORDER;
@@ -545,6 +546,7 @@ const EACH_ORDER_TAKING_EFFECT: Readonly<Record<AnOrdersKey, LineFact>> = {
     count: 1,
     empowered: [{ name: 'Red Axes', quality: 'Veteran' }],
   },
+  'swear-a-vow': { kind: 'a hero swears a vow', heroName: 'Aldwyn', vow: 'quest', provinceName: 'Thornmere' },
   'neutral-scholars': {
     kind: "a Sage's discovery roll",
     field: '',
@@ -632,6 +634,22 @@ const EACH_REFUSAL: readonly (readonly [AnOrdersKey, LineFact])[] = [
   ],
   ['perform-rite', { kind: 'a hero cannot afford the Wild Hunt offerings', heroName: 'Hrolf', price: 30 }],
   ['perform-rite', { kind: 'a hero makes no Blood Offering', heroName: 'Hrolf' }],
+  ['swear-a-vow', { kind: 'a hero whose realm keeps no vows cannot swear one', heroName: 'Aldwyn' }],
+  ['swear-a-vow', { kind: 'a Swear a Vow order names no vow', heroName: 'Aldwyn' }],
+  ['swear-a-vow', { kind: 'a hero who has sworn a vow swears no other', heroName: 'Aldwyn', vow: 'mercy' }],
+  [
+    'swear-a-vow',
+    { kind: 'a vow is sworn only in a province of the realm', heroName: 'Aldwyn', provinceName: 'Ashfen' },
+  ],
+  [
+    'swear-a-vow',
+    {
+      kind: 'another living hero of the realm holds the vow',
+      heroName: 'Aldwyn',
+      vow: 'banner',
+      holderName: 'Bertram',
+    },
+  ],
   ['neutral-scholars', { kind: 'a hero without Sage learning cannot research', heroName: 'Dunne' }],
   [
     'neutral-scholars',

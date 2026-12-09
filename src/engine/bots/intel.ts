@@ -1,3 +1,4 @@
+import type { AVow } from '../../content/alignment-abilities-their-keys-names-numbers-and-words.ts';
 import { theLevelTheBotsReadAHerosFameAs } from '../rules-on-plain-values/skills-in-order-and-a-heros-fame-in-words.ts';
 import { theMiddleOfTheGarrisonBand } from '../rules-on-plain-values/the-garrison-band-a-neutral-provinces-tax-deals-its-defenders-in.ts';
 import { THE_STATES_TWO_REALMS_STAND_IN } from '../../content/the-relations-between-two-realms-the-three-states-a-pair-stands-in-and-the-treat-declaration.ts';
@@ -197,8 +198,9 @@ export interface ABotRealmsLedger extends ABotRealmsSpending {
   nav?: ABotsWagePool | null;
   air?: ABotsWagePool | null;
   hired?: Set<number>;
-  /** The realm's signature orders written this turn (botSignaturePre, bots/missions.ts): a Broker's. */
-  sig?: { broker?: number };
+  /** The realm's signature orders written this turn (botSignaturePre, bots/missions.ts): a Broker's, and the vows its
+   *  heroes swore (B-09b). */
+  sig?: { broker?: number; vows?: AVow[] };
   [field: string]: unknown;
 }
 /** The bots' scratch state for a turn: the roles, the treasury ledger, the engine's terrain figure the turn hands in,

@@ -5,7 +5,10 @@
 // names are the-words-of-a-unit-a-list-of-items-a-hit-point-rise-and-a-mastery-order.ts's, read here on the order's
 // action. A kind with no words here is a compile error (the `never` below).
 import type { TheFactOfTheOrderDispatchsLine } from '../../engine/orders/the-facts-the-order-dispatchs-lines-record.ts';
-import { THE_ALIGNMENT_ORDERS } from '../../content/alignment-abilities-their-keys-names-numbers-and-words.ts';
+import {
+  THE_ALIGNMENT_ORDERS,
+  THE_NAME_OF_EACH_VOW,
+} from '../../content/alignment-abilities-their-keys-names-numbers-and-words.ts';
 import { MASTERY_ORDER_LABEL } from './the-words-of-a-unit-a-list-of-items-a-hit-point-rise-and-a-mastery-order.ts';
 
 /** The alignment orders' keys, from the content's rows (plan P1-13g: each reader builds its lookups from the rows;
@@ -49,6 +52,8 @@ export function theWordsOfTheOrderDispatchsLine(fact: TheFactOfTheOrderDispatchs
       return `${fact.heroName} has already used their ${theWordsInATableFor(MASTERY_ORDER_LABEL, fact.action) ?? fact.action} mastery this turn — it may be commanded but once per turn.`;
     case 'a hero lacks the March mastery for a Forced March':
       return `${fact.heroName} lacks the March mastery (7) for a Forced March.`;
+    case "a sworn hero's bond forbids his order":
+      return `${fact.heroName} is bound by the ${THE_NAME_OF_EACH_VOW[fact.vow]}: its bond forbids this order. The order comes to nothing.`;
     default: {
       const aKindWithNoWords: never = fact;
       throw new Error(`the order dispatch's lines have no words for ${JSON.stringify(aKindWithNoWords)}`);

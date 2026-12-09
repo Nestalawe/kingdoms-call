@@ -55,6 +55,13 @@ const EACH_ORDER = [
     beside: [],
   },
   {
+    key: 'swear-a-vow',
+    file: 'src/engine/orders/alignment/swear-a-vow-a-good-heros-order-to-take-one-of-the-five-vows.ts',
+    fn: 'resolveSwearAVowOrder',
+    helpers: [],
+    beside: [],
+  },
+  {
     key: 'neutral-scholars',
     file: 'src/engine/orders/research-and-practice-orders-discoveries-skill-drills-and-rest.ts',
     fn: 'resolveResearchOrder',
