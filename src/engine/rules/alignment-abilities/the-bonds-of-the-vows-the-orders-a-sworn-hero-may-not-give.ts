@@ -8,9 +8,11 @@
 // One bond a vow, keyed by the vow: a check of the order as the bond reads it (its kind, target and extra), true when
 // it forbids it, or null for a vow whose bond forbids no order. Items 7 to 11 of B-09b fill them (the Quest, the
 // Banner, the Champion, Mercy, the Lore): Mercy's refuses the orders that would give him companies to lead (a Recruit
-// Armies to his own column, a Pick Up Army), and the turn refuses the companies others would give him where they act
-// (theVowWhoseBondForbidsAHeroToLeadCompanies: a recruit or a hand-over to him, a coward's host); a bond that is no refusal of an order (a lair's gold halved, the Banner's duel,
-// the Champion's spells) is its own rule's, where that rule acts: the Quest's halved gold and the Champion's spells
+// Armies to his own column, a Pick Up Army), and the Lore's a Practice of a skill that is neither magic nor Sage (the
+// turn loses his every other rise where it would come: theVowWhoseBondForbidsASkillToRise); the turn refuses the
+// companies others would give him where they act (theVowWhoseBondForbidsAHeroToLeadCompanies: a recruit or a hand-over
+// to him, a coward's host); a bond that is no refusal of an order (a lair's gold halved, the Banner's duel, the
+// Champion's spells) is its own rule's, where that rule acts: the Quest's halved gold and the Champion's spells
 // below, handed his vow.
 import {
   ALIGNMENT_ABILITIES,
@@ -18,7 +20,10 @@ import {
   type AlignmentAbilitySlug,
 } from '../../../content/alignment-abilities-their-keys-names-numbers-and-words.ts';
 import { THE_HERO_ORDERS } from '../../../content/the-hero-orders-their-keys-the-names-the-turn-reads-them-by-and-their-tiers.ts';
-import { theVowWhoseBondForbidsAHeroToLeadCompanies } from '../../rules-on-plain-values/the-vow-a-hero-holds-and-the-vows-still-free-among-his-realms-heroes.ts';
+import {
+  theVowWhoseBondForbidsAHeroToLeadCompanies,
+  theVowWhoseBondForbidsASkillToRise,
+} from '../../rules-on-plain-values/the-vow-a-hero-holds-and-the-vows-still-free-among-his-realms-heroes.ts';
 import type { AnOrderAsASwornHerosBondReadsIt, TheStagesOfEachHookPoint } from '../the-registry-of-content-effects.ts';
 
 /** A vow's bond: whether it forbids the order. */
@@ -38,13 +43,18 @@ const aBondThatForbidsCompanies: ABondOfAVow = (theOrder) =>
   (theOrder.theOrdersKind === THE_HERO_ORDERS.pickup_army.key ||
     (theOrder.theOrdersKind === THE_HERO_ORDERS.recruit.key && aRecruitMustersToTheRecruiter(theOrder)));
 
+/** A bond that lets no skill rise but those its row raises: a Practice of any other (its target is the skill). */
+const aBondThatLetsNoOtherSkillRise: ABondOfAVow = (theOrder) =>
+  theOrder.theOrdersKind === THE_HERO_ORDERS.practice.key &&
+  theVowWhoseBondForbidsASkillToRise({ vow: theOrder.theVow }, theOrder.theTarget) !== null;
+
 /** Each vow's bond, by the vow, in the books' order (null: its bond forbids no order). */
 export const THE_BONDS_OF_THE_VOWS: Record<AVow, ABondOfAVow | null> = {
   quest: null,
   banner: null,
   champion: null,
   mercy: aBondThatForbidsCompanies,
-  lore: null,
+  lore: aBondThatLetsNoOtherSkillRise,
 };
 
 // Swear a Vow's effect: the vow the hero holds, when its bond forbids the order.

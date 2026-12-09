@@ -1542,7 +1542,8 @@ export function buildTargetField(c: AHeroAsTheTargetFieldsReadHim, ph: number, s
       // training week takes one click per phase.
       let defaultSk = target;
       if (defaultSk === '') defaultSk = practiceCompanionSkill(c, ph) || practiceOwnEarlierSkill(c, ph) || '';
-      const skillOpts = ALL_SKILLS.map(
+      // the Vow of the Lore's bond (B-09b): a skill his vow lets no rise is not offered, as the turn refuses its practice
+      const skillOpts = ALL_SKILLS.filter((sk) => theVowWhoseBondForbidsASkillToRise(c, sk) === null).map(
         (sk) =>
           kcHtml`<option value="${sk}" ${defaultSk === sk ? 'selected' : ''}>${theSkillsLabels[sk]}${skillsUnseenP(c) ? '' : ` (Lv ${String(Number(c.skills?.[sk]) || 0)})`}</option>`,
       );

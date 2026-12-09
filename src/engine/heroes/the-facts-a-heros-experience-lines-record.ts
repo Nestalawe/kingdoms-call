@@ -15,6 +15,7 @@ import type { TheAudienceOfAKindOfLine } from '../turn/events-and-their-audience
 import type { AHitPointRiseAsTheLineTellsIt } from '../personal-combat/the-facts-a-personal-combats-lines-record.ts';
 import type { ASkillInPlayAsALineTellsIt } from './effective-skills-and-hidden-heroes.ts';
 import type { ACauseOfAHerosMaximumHp } from './skills-and-hp.ts';
+import type { AVow } from '../../content/alignment-abilities-their-keys-names-numbers-and-words.ts';
 
 /** What a line of a hero's experience and hit points records. */
 export type TheFactOfAHerosExperienceLine =
@@ -44,6 +45,13 @@ export type TheFactOfAHerosExperienceLine =
       maxHp: number;
     }
   | { kind: 'a hero attains mastery of a skill'; heroName: string; skill: string; level: number }
+  | {
+      /** B-09b: a rise he earned through experience that the bond of his vow forbids (the Vow of the Lore's): lost. */
+      kind: "a sworn hero's bond holds back a skill's rise";
+      heroName: string;
+      skill: string;
+      vow: AVow;
+    }
   | { kind: "a hero's growing renown raises his wage"; heroName: string; wageBefore: number; wageAfter: number }
   | {
       kind: 'a hero is hardened after a fight';
@@ -84,6 +92,7 @@ export const THE_AUDIENCE_OF_EACH_KIND_OF_A_HEROS_EXPERIENCE_LINE = {
   'a wandering hero learns from the fighting': "its event's",
   "a hero's skill rises through experience": "its event's",
   'a hero attains mastery of a skill': "its event's",
+  "a sworn hero's bond holds back a skill's rise": "its event's",
   "a hero's growing renown raises his wage": "its event's",
   'a hero is hardened after a fight': "its hero's realm alone, filed on its own",
   "a hero's maximum hit points rise as the phase ends": "its hero's realm alone, filed on its own",

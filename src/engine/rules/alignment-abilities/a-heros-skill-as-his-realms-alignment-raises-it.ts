@@ -14,6 +14,7 @@ import type { TheStagesOfEachHookPoint } from '../the-registry-of-content-effect
 const GOOD_ALIGNMENT_SKILL = ALIGNMENT_ABILITIES['good-alignment-skill'];
 const THE_VOW_OF_THE_QUEST = ALIGNMENT_ABILITIES['the-vow-of-the-quest'];
 const THE_VOW_OF_THE_CHAMPION = ALIGNMENT_ABILITIES['the-vow-of-the-champion'];
+const THE_VOW_OF_THE_LORE = ALIGNMENT_ABILITIES['the-vow-of-the-lore'];
 /** Whether a vow's row raises the skill read, for the hero who holds its vow. */
 const aVowsBoonRaises = (
   theRow: { readonly theVowItIsTheBoonAndBondOf: string; readonly theSkillsItRaises: readonly string[] },
@@ -40,6 +41,12 @@ export const A_REALMS_ALIGNMENT_RAISES_THE_LEVEL_A_HEROS_SKILL_COUNTS_AT = {
     facts.theSituation === "in personal combat outside a battle's duel" &&
     aVowsBoonRaises(THE_VOW_OF_THE_CHAMPION, facts)
       ? THE_VOW_OF_THE_CHAMPION.theNumbers.theLevelsHigher.value
+      : 0,
+  // the Vow of the Lore's boon: its row's levels to each school of magic he has a level in, and to his Sage once he has
+  // one, in any situation
+  'the-vow-of-the-lore': (facts) =>
+    facts.theTrainedLevel >= 1 && aVowsBoonRaises(THE_VOW_OF_THE_LORE, facts)
+      ? THE_VOW_OF_THE_LORE.theNumbers.theLevelsHigher.value
       : 0,
 } satisfies Partial<
   Record<

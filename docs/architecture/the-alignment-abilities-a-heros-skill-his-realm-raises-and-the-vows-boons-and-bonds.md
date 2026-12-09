@@ -11,7 +11,7 @@ Effects in `alignment-abilities/a-heros-skill-as-his-realms-alignment-raises-it.
 
 | Stage | Its ability | Where it is asked, and what it gives |
 |---|---|---|
-| `aHerosStanding`: **a realm's alignment raises the level a hero's skill counts at** | Good's alignment skill (`good-alignment-skill`: Tactical, one level, from one trained level); the Vow of the Quest's boon (`the-vow-of-the-quest`: Melee and Archery, 2 levels, against a lair's guardians, for the hero who holds it); the Vow of the Champion's (`the-vow-of-the-champion`: the same, in personal combat outside a battle's duel) | `skillBonusBreakdown`, so `effStat` (battles, duels, lairs, a spell's cast chance, research) and the report's effective skills (`skillEff`'s `rules`, which the order form's `effMagicLvl` reads); the levels, added |
+| `aHerosStanding`: **a realm's alignment raises the level a hero's skill counts at** | Good's alignment skill (`good-alignment-skill`: Tactical, one level, from one trained level); the Vow of the Quest's boon (`the-vow-of-the-quest`: Melee and Archery, 2 levels, against a lair's guardians, for the hero who holds it); the Vow of the Champion's (`the-vow-of-the-champion`: the same, in personal combat outside a battle's duel); the Vow of the Lore's (`the-vow-of-the-lore`: each magic school and Sage he has a level in, one level, in any situation) | `skillBonusBreakdown`, so `effStat` (battles, duels, lairs, a spell's cast chance, research) and the report's effective skills (`skillEff`'s `rules`, which the order form's `effMagicLvl` reads); the levels, added |
 | `aHerosStanding`: **a sworn hero's bond forbids him spells in a fight** | the Vow of the Champion's bond | `pcCharCombatant`, handed his vow and the fight's situation (`doesASwornHerosBondForbidHimSpellsInTheFight`): the fighter's `theVowThatForbidsHisSpells`; `pcAct` turns a spell's round into an attack, with a line saying so |
 | `orderOutcome`: **a sworn hero's bond cuts the gold he wins from a lair** | the Vow of the Quest's bond (half) | `resolveSearchLairOrder`, after the discoveries add theirs, handed his vow (`theShareOfALairsGoldASwornHerosBondLetsHimKeep`); the share he keeps, rounded down, or null |
 | `turnEnd`: **a sworn hero's vow tends his province at the turn's end** | the Vow of Mercy's boon (half his full HP, the Terror and the plague) | after the phases, after the White masters' healing, for each living hero who holds a vow, handed his vow and his realm's alignment (`theTendingASwornHerosVowGivesHisProvince`, R-260); the turn heals each wounded hero there of his realm or its allies ([R-266](../rulings/R-266-the-vow-of-mercy-heals-the-heroes-of-his-realm-and-its-allies.md)), rounded up, lifts the province's Terror and this turn's plague, and writes a line each |
@@ -44,3 +44,8 @@ recruit to him (or a recruit that would fall back to him); Leave/Transfer Army r
 coward's host passes him over, with a line; Swear a Vow refuses the vow while he leads any; and the bots never swear it
 for their king or a hero who leads companies. A garrison rallies only to a defender who leads companies, so it never
 reaches him.
+
+A bond that lets no skill of his rise but those its boon raises (the Vow of the Lore's) is its row's
+`theBondLetsNoOtherSkillRise`, read by `theVowWhoseBondForbidsASkillToRise` (`rules-on-plain-values/`): the bonds
+table refuses his Practice of any other skill, and `resolvePendingSkillGain` loses the phase's drawn rise of one, with a
+line ("a sworn hero's bond holds back a skill's rise"), the phase's one rise spent.

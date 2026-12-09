@@ -1,5 +1,5 @@
 // The count of each alignment ability's use by its key (B-17c): how the balance matrix counts, per realm per game, the
-// use of each of the 57 alignment abilities (ALIGNMENT_ABILITIES, src/content/alignment-abilities-their-keys-names-
+// use of each of the 58 alignment abilities (ALIGNMENT_ABILITIES, src/content/alignment-abilities-their-keys-names-
 // numbers-and-words.ts). Each key has one counting rule, and a key with none fails to compile (`satisfies
 // Record<AlignmentAbilitySlug, …>`):
 // - by a line's kind: each line of one of its kinds, for the realm the line names in a given place (the Terror
@@ -46,6 +46,8 @@ interface AHero {
   readonly alignment?: string;
   readonly skills?: Readonly<Record<string, number>>;
   readonly armies?: readonly ACompany[];
+  /** The vow he holds (B-09b), as the save holds it. */
+  readonly vow?: string;
 }
 /** The saved world as the count reads it. */
 export interface TheWorldAsTheCountReadsIt {
@@ -547,6 +549,19 @@ export const HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED = {
       ? []
       : (turn.before.characters ?? []).flatMap((c) =>
           c.name === fact.healerName && typeof c.player === 'number' ? [c.player] : [],
+        ),
+  ),
+  // each spell cast (its roll) by a hero sworn to the Lore, of a school he has a level in, the level its boon adds to:
+  // his realm, found by his name among the heroes before the turn (its bond, the rises lost, is no use)
+  'the-vow-of-the-lore': byAFact("a spell's cast is rolled", (fact, _line, turn) =>
+    fact.trainedLevel < 1
+      ? []
+      : (turn.before.characters ?? []).flatMap((c) =>
+          c.name === fact.heroName &&
+          c.vow === ALIGNMENT_ABILITIES['the-vow-of-the-lore'].theVowItIsTheBoonAndBondOf &&
+          typeof c.player === 'number'
+            ? [c.player]
+            : [],
         ),
   ),
 } as const satisfies Record<AlignmentAbilitySlug, HowAnAbilitysUseIsCounted>;

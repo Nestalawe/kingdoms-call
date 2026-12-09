@@ -24,6 +24,7 @@ import {
 } from '../turn/events-and-their-audiences.ts';
 import { aHitPointRiseAsTheLineTellsIt } from '../personal-combat/the-facts-a-personal-combats-lines-record.ts';
 import { asItsGuardReadsIt } from '../rules-on-plain-values/a-guarded-value-read-as-it-is-and-a-skill-held-above-nothing.ts';
+import { theVowWhoseBondForbidsASkillToRise } from '../rules-on-plain-values/the-vow-a-hero-holds-and-the-vows-still-free-among-his-realms-heroes.ts';
 import type { AHitPointRiseAsTheLineTellsIt } from '../personal-combat/the-facts-a-personal-combats-lines-record.ts';
 import type { TheFactOfAHerosExperienceLine } from './the-facts-a-heros-experience-lines-record.ts';
 import type {
@@ -317,6 +318,27 @@ export function resolvePendingSkillGain(turnContext: TurnContext, real: AHeroAsH
   if (lvl >= 9) return;
   (real._sgLog.gainedPhases ?? (real._sgLog.gainedPhases = {}))[String(e.phase)] = true;
   real._sgLog.turnSkills[skill] = true; // 2026-09-27 (Toby item 5): this skill is done with experience for the turn
+  // B-09b (item 11): the bond of his vow may forbid the skill to rise (the Vow of the Lore's: none but his magic and
+  // Sage). The rise he earned is lost, with a line to his realm, and it spends the phase's one rise.
+  const theVowThatHoldsItBack = theVowWhoseBondForbidsASkillToRise(real, skill);
+  if (theVowThatHoldsItBack !== null) {
+    if (real.player != null && typeof real.id === 'number' && aRisingHerosNameIsWords(real))
+      turnContext._deferredSkillLogs.push([
+        {
+          kind: "a sworn hero's bond holds back a skill's rise",
+          heroName: real.name,
+          skill,
+          vow: theVowThatHoldsItBack,
+        },
+        {
+          audience: { actor: real.player, realms: [real.player] },
+          hero: real.id,
+          phase: e.phase ?? THE_PHASE_THE_LINE_IS_WRITTEN_IN,
+          ...(e.prov != null ? { afterBattleIn: e.prov } : {}),
+        },
+      ]);
+    return;
+  }
   real._sgLog.turnGains = real._sgLog.turnGains ?? {};
   real._sgLog.turnGains[skill] = ((real._sgLog.turnGains[skill] ?? 0) || 0) + 1;
   real.skills = real.skills ?? {};

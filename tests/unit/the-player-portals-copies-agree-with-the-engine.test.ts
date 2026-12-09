@@ -605,6 +605,10 @@ describe('a copy that stays (it reads the report’s shape)', () => {
     // the two agree beside a Crown too.
     const list = effMagicLvlAgainstTheReport(copies, values);
     expect(list.filter((x) => x.aura !== 0).length).toBeGreaterThan(0);
+    // the Vow of the Lore's level on each school of a hero sworn to it (B-09b, item 11): the form shows it too
+    expect(list.filter((x) => x.rules !== 0).map((x) => [x.school, x.rules, x.report])).toEqual(
+      ['white', 'psychic', 'illusory', 'elemental', 'necromancy'].map((school) => [school, 1, 3]),
+    );
     expect(list.filter((x) => x.copy !== x.report)).toEqual([]);
   });
 

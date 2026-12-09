@@ -112,6 +112,7 @@ export {
   theVowAHeroHolds,
   theVowsStillFreeAmong,
   theVowWhoseBondForbidsAHeroToLeadCompanies,
+  theVowWhoseBondForbidsASkillToRise,
 } from '../engine/rules-on-plain-values/the-vow-a-hero-holds-and-the-vows-still-free-among-his-realms-heroes.ts';
 export {
   aBloodOfferingMayTakeTheCompany,

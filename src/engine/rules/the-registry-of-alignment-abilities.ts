@@ -332,6 +332,12 @@ export const THE_REGISTRY_OF_ALIGNMENT_ABILITIES = {
         A_SWORN_HEROS_VOW_TENDS_HIS_PROVINCE_AT_THE_TURNS_END['the-vow-of-mercy'],
     },
   },
+  'the-vow-of-the-lore': {
+    aHerosStanding: {
+      "a realm's alignment raises the level a hero's skill counts at":
+        A_REALMS_ALIGNMENT_RAISES_THE_LEVEL_A_HEROS_SKILL_COUNTS_AT['the-vow-of-the-lore'],
+    },
+  },
 } satisfies Record<AlignmentAbilitySlug, AlignmentAbilityEntry>;
 
 /** Each stage's order: the entries with an effect at the stage, each once; the runner asks them in this order. */
@@ -391,6 +397,7 @@ export const THE_ORDER_OF_EACH_STAGE_OF_THE_ALIGNMENT_ABILITIES = {
       'good-alignment-skill',
       'the-vow-of-the-quest',
       'the-vow-of-the-champion',
+      'the-vow-of-the-lore',
     ],
     "a sworn hero's bond forbids him spells in a fight": ['the-vow-of-the-champion'],
   },

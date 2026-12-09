@@ -554,6 +554,9 @@ export function stagedWorld(): { state: Obj; report: Obj } {
   if (!crown) throw new Error('the catalogue has no item with an aura');
   hero({ location: third, items: [item(crown)] });
   hero({ location: third, skills: Object.fromEntries(SCHOOLS.map((school) => [school, 2])) });
+  // Elsewhere, a hero of realm 0 (a Good realm) sworn to the Lore, of every magic school at level 2: each counts a level
+  // higher, the levels the report's effective levels name his realm's rules' (B-09b, item 11).
+  hero({ location: elsewhere, skills: Object.fromEntries(SCHOOLS.map((school) => [school, 2])), vow: 'lore' });
   g['characters'] = characters;
   const state = copyOf(g);
   // (a staged world, made with the fields the report reads: a saved state's type by assertion, as the view's unit cases)
@@ -1022,7 +1025,7 @@ const compare = (on: unknown, copy: unknown, engine: { answer: unknown; changed:
 export function effMagicLvlAgainstTheReport(
   c: Copies,
   s: Samples,
-): { hero: unknown; school: string; copy: unknown; report: number; aura: number }[] {
+): { hero: unknown; school: string; copy: unknown; report: number; aura: number; rules: number }[] {
   return s.heroes.flatMap((h) =>
     SCHOOLS.map((school) => {
       const eff = isObj(h.report['skillEff']) ? h.report['skillEff'][school] : undefined;
@@ -1033,6 +1036,7 @@ export function effMagicLvlAgainstTheReport(
         copy: c.effMagicLvl(h.report, school),
         report: isObj(eff) ? n(eff['total']) : 0,
         aura: isObj(eff) ? n(eff['aura']) : 0,
+        rules: isObj(eff) ? n(eff['rules']) : 0,
       };
     }),
   );

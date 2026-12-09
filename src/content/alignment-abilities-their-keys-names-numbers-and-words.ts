@@ -76,6 +76,8 @@ interface AnAlignmentAbilityAlwaysOn extends WhatEveryAlignmentAbilityGives {
   readonly theDuelStanceItsBondHoldsHimTo?: 'challenge' | 'accept';
   /** Its bond forbids the hero to lead companies, where it does (B-09b: the Vow of Mercy). */
   readonly theBondForbidsHimToLeadCompanies?: true;
+  /** Its bond lets no skill of the hero rise but those it raises, where it does (B-09b: the Vow of the Lore). */
+  readonly theBondLetsNoOtherSkillRise?: true;
   /** The land terrains world creation deals its realms' home from, where it sets them (B-09a: a Druidic home), in the
    *  order the die reads them. */
   readonly theTerrainsItsHomeIsDealtFrom?: readonly ('plain' | 'forest' | 'mountain' | 'desert' | 'jungle')[];
@@ -850,6 +852,25 @@ export const ALIGNMENT_ABILITIES = {
         inTheIntrosTable: 'Mercy, friendly heroes beside him heal up to {N} their full hit points',
         inTheReportsSummary:
           'Vow of Mercy: at the end of each turn, each friendly hero who shares his province regains up to {N}',
+      },
+    },
+  },
+  // B-09b item 11: the Vow of the Lore. Its boon: each school of magic he has a level in, and his Sage, counts a level
+  // higher (as an item's bonus does, R-261); its bond: no other skill of his ever rises.
+  'the-vow-of-the-lore': {
+    howItIsUsed: 'always on',
+    alignment: 'Good',
+    theVowItIsTheBoonAndBondOf: 'lore',
+    theSkillsItRaises: ['white', 'psychic', 'illusory', 'elemental', 'necromancy', 'sage'],
+    theBondLetsNoOtherSkillRise: true,
+    theNumbers: {
+      theLevelsHigher: {
+        value: 1,
+        writtenAs: 'as it is',
+        inItsCreedsSection: 'each school of magic he has a level in, and his Sage, counts {N} level higher',
+        inTheIntrosTable: 'the Lore, each magic school and Sage he has counts {N} level higher',
+        inTheReportsSummary:
+          'Vow of the Lore: each school of magic he has a level in, and his Sage, counts {N} level higher',
       },
     },
   },

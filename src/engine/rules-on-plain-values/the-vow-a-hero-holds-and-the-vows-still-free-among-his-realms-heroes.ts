@@ -53,6 +53,27 @@ export function theVowWhoseBondForbidsAHeroToLeadCompanies(hero: AHeroAsTheVowsR
     : null;
 }
 
+/** The vow a hero holds whose bond forbids his skill `theSkill` to rise (B-09b: the Vow of the Lore, which lets none rise but
+ *  his magic and Sage), or null when he holds no vow, or his vow's bond lets it rise: its row's
+ *  `theBondLetsNoOtherSkillRise`, with the skills its row raises. Read by the vow, not his realm. The turn reads it where a
+ *  skill would rise through experience, and the bonds' table where he would practise it. */
+export function theVowWhoseBondForbidsASkillToRise(hero: AHeroAsTheVowsReadHim, theSkill: string): AVow | null {
+  const theVow = theVowAHeroHolds(hero);
+  if (theVow === null) return null;
+  const theRows: readonly AnAlignmentAbility[] = Object.values(ALIGNMENT_ABILITIES);
+  for (const row of theRows) {
+    if (
+      row.howItIsUsed === 'always on' &&
+      row.theVowItIsTheBoonAndBondOf === theVow &&
+      row.theBondLetsNoOtherSkillRise
+    ) {
+      const theSkillsThatMayRise: readonly string[] = row.theSkillsItRaises ?? [];
+      return theSkillsThatMayRise.includes(theSkill.trim().toLowerCase()) ? null : theVow;
+    }
+  }
+  return null;
+}
+
 /** The duel stance a hero's vow's bond holds him to, whatever his orders set (B-09b: the Vow of the Banner's Challenge),
  *  or null when he holds no vow or his vow's bond holds him to none: its row's `theDuelStanceItsBondHoldsHimTo`. The
  *  engine's duelStanceOf and the order form's duel stance read it (the form through src/shared/), so the two agree. */

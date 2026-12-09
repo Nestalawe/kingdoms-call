@@ -583,6 +583,7 @@ test("the abilities' numbers are the ones the books state today", () => {
     'the-vow-of-the-banner': { theStrengthAttacking: 1.5 },
     'the-vow-of-the-champion': { theLevelsHigher: 2 },
     'the-vow-of-mercy': { theShareOfHisFullHpItHeals: 0.5 },
+    'the-vow-of-the-lore': { theLevelsHigher: 1 },
   });
 });
 

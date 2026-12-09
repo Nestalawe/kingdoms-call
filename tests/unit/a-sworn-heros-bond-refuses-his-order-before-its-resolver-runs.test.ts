@@ -6,7 +6,8 @@
 // (refusing a Practice): his Practice is refused in plain words and its resolver never runs, the same order from a
 // hero with no vow or another vow runs, and an order the bond doesn't name runs. The Vow of Mercy's own bond (item 10):
 // he may lead no companies, so his Recruit Armies to his own column and his Pick Up Army are refused, and his Recruit
-// Armies into the garrison or for a comrade runs. A hero's alignment is pinned (KD-691).
+// Armies into the garrison or for a comrade runs. The Vow of the Lore's (item 11): no skill but his magic and Sage rises,
+// so his Practice of any other is refused. A hero's alignment is pinned (KD-691).
 // Level 1 (unit): processOrder called on the middle of a bot world on the engine's own modules, the resolvers stood in
 // by recorders (vi.spyOn on their modules). A whole turn couldn't stage a bond no vow has.
 import { afterEach, expect, test, vi } from 'vitest';
@@ -93,13 +94,13 @@ const aBondThatForbidsAPractice = () => {
   Reflect.set(THE_BONDS_OF_THE_VOWS, 'banner', (o: { theOrdersKind: string }) => o.theOrdersKind === 'practice');
 };
 
-test("the Quest's, the Banner's and the Champion's bonds refuse no order (they act where their rules act); Mercy's does", () => {
+test("the Quest's, the Banner's and the Champion's bonds refuse no order (they act where their rules act); Mercy's and the Lore's do", () => {
   expect(Object.entries(THE_BONDS_OF_THE_VOWS).map(([vow, bond]) => [vow, bond !== null])).toEqual([
     ['quest', false],
     ['banner', false],
     ['champion', false],
     ['mercy', true],
-    ['lore', expect.any(Boolean)],
+    ['lore', true],
   ]);
 });
 
@@ -152,4 +153,17 @@ test('a hero sworn to the Vow of Mercy may still recruit into the garrison or fo
     expect(play(b, other, recruit('Shieldwall Levies|1')).ran, String(vow)).toEqual(['recruit']);
     expect(play(b, other, pickUp).ran, String(vow)).toEqual(['pickup_army']);
   }
+});
+
+test("the Vow of the Lore's bond: no skill but his magic and Sage rises, so his Practice of any other is refused (item 11)", () => {
+  const b = fresh();
+  const h = swornTo(b, 'lore');
+  const refused = [`${h.name} is bound by the Vow of the Lore: its bond forbids this order. The order comes to nothing.`];
+  for (const skill of ['melee', 'tactical', 'March', 'spy'])
+    expect(play(b, h, { ...practice, target: skill }), skill).toEqual({ ran: [], lines: refused });
+  for (const skill of ['white', 'psychic', 'illusory', 'elemental', 'necromancy', 'sage', 'Sage'])
+    expect(play(b, h, { ...practice, target: skill }).ran, skill).toEqual(['practice']);
+  expect(play(b, h, research).ran).toEqual(['research']);
+  for (const vow of ['quest', 'banner', 'champion', 'mercy', null])
+    expect(play(b, swornTo(b, vow), practice).ran, String(vow)).toEqual(['practice']);
 });

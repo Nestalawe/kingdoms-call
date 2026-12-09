@@ -171,7 +171,10 @@ import {
   theTendingASwornHerosVowGivesHisProvince,
   theWageOfACompanyOnItsRealmsOwnGround,
 } from '../../src/engine/rules/the-registry-of-alignment-abilities.ts';
-import { theVowWhoseBondForbidsAHeroToLeadCompanies } from '../../src/engine/rules-on-plain-values/the-vow-a-hero-holds-and-the-vows-still-free-among-his-realms-heroes.ts';
+import {
+  theVowWhoseBondForbidsAHeroToLeadCompanies,
+  theVowWhoseBondForbidsASkillToRise,
+} from '../../src/engine/rules-on-plain-values/the-vow-a-hero-holds-and-the-vows-still-free-among-his-realms-heroes.ts';
 import {
   doesAnAlignmentBreakAnAllianceIntoWar,
   doesAnAlignmentConquerByADoctrine,
@@ -1104,12 +1107,23 @@ test("the graves, the undead, war without warning, a broken alliance, the doctri
 test("a Good realm's alignment raises a hero's Tactical a level once he has trained one, in every situation, and a vow's boon his Melee and Archery where it says; no other creed raises a skill (R-260, R-261, B-09b)", () => {
   const theSituations = ['any', "against a lair's guardians", "in personal combat outside a battle's duel"] as const;
   /** The levels each vow's boon adds to a skill in a situation (B-09b items 7 to 11), for a Good realm's hero. */
-  const theVowsLevels = (vow: AVow | null, theSkill: string, theSituation: (typeof theSituations)[number]): number =>
-    ['melee', 'archery'].includes(theSkill) &&
+  const theVowsLevels = (
+    vow: AVow | null,
+    theSkill: string,
+    theTrainedLevel: number,
+    theSituation: (typeof theSituations)[number],
+  ): number =>
+    (['melee', 'archery'].includes(theSkill) &&
     ((vow === 'quest' && theSituation === "against a lair's guardians") ||
       (vow === 'champion' && theSituation === "in personal combat outside a battle's duel"))
       ? 2
-      : 0;
+      : 0) +
+    // the Lore's (item 11): each magic school and Sage he has a level in, 1 higher, in every situation
+    (vow === 'lore' &&
+    ['white', 'psychic', 'illusory', 'elemental', 'necromancy', 'sage'].includes(theSkill) &&
+    theTrainedLevel >= 1
+      ? 1
+      : 0);
   for (const theVowHeHolds of [null, ...THE_VOWS] as const)
     for (const theSituation of theSituations)
       for (const a of [...KC_ALIGNMENTS, null, undefined, ''] as const)
@@ -1123,7 +1137,15 @@ test("a Good realm's alignment raises a hero's Tactical a level once he has trai
           ['melee', 3],
           ['archery', 9],
           ['sage', 2],
+          ['sage', 0],
           ['white', 4],
+          ['white', 0],
+          ['psychic', 1],
+          ['illusory', 3],
+          ['elemental', 5],
+          ['necromancy', 9],
+          ['druid', 3],
+          ['spy', 2],
         ] as const)
           expect(
             theLevelsARealmsAlignmentRaisesAHerosSkillBy(a, { theSkill, theTrainedLevel, theSituation, theVowHeHolds }),
@@ -1131,7 +1153,7 @@ test("a Good realm's alignment raises a hero's Tactical a level once he has trai
           ).toBe(
             a === 'Good'
               ? (theSkill === 'tactical' && theTrainedLevel >= 1 ? 1 : 0) +
-                  theVowsLevels(theVowHeHolds, theSkill, theSituation)
+                  theVowsLevels(theVowHeHolds, theSkill, theTrainedLevel, theSituation)
               : 0,
           );
 });
@@ -1162,6 +1184,26 @@ test("the runner of \"a sworn hero's vow tends his province at the turn's end\":
 test('the vow whose bond forbids a hero to lead companies: Mercy alone, whatever his realm (B-09b, item 10)', () => {
   for (const vow of [undefined, null, '', 'glory', ...THE_VOWS])
     expect(theVowWhoseBondForbidsAHeroToLeadCompanies({ vow }), String(vow)).toBe(vow === 'mercy' ? 'mercy' : null);
+});
+
+test("the vow whose bond forbids a skill to rise: the Lore's, for every skill but the five magic schools and Sage (B-09b, item 11)", () => {
+  const theSkillsThatMayRise = ['white', 'psychic', 'illusory', 'elemental', 'necromancy', 'sage'];
+  for (const vow of [null, undefined, 'none', ...THE_VOWS])
+    for (const skill of [
+      'melee',
+      'archery',
+      'tactical',
+      'march',
+      'naval',
+      'spy',
+      'thief',
+      'druid',
+      'explorer',
+      ...theSkillsThatMayRise,
+    ])
+      expect(theVowWhoseBondForbidsASkillToRise({ vow }, skill), `${String(vow)}, ${skill}`).toBe(
+        vow === 'lore' && !theSkillsThatMayRise.includes(skill) ? 'lore' : null,
+      );
 });
 
 test('the runner of "who may give an alignment order" refuses as each resolver\'s own checks did, in its own order', () => {
