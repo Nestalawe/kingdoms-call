@@ -1,6 +1,6 @@
 # Where the time goes
 
-Totals the hours this repository's Claude Code sessions spent on this computer, by kind of work: the tests, the lint, the type check, the balance matrix, CI, waiting for a person, the model's own time. It prints totals only, never a command or a session's words, so a player's report a session held stays private.
+Totals the hours this repository's Claude Code sessions spent on this computer (the main checkout's and each of its worktrees'), by kind of work: the tests, the lint, the type check, the balance matrix, CI, waiting for a person, the model's own time. It prints totals only, never a command or a session's words, so a player's report a session held stays private.
 
 ## Its command
 

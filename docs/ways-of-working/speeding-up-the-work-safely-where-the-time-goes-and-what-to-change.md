@@ -10,7 +10,7 @@ How to find what slows the agents down, and the changes that speed them up witho
 npx tsx tools/where-the-time-goes/where-the-time-goes.ts --since 2026-12-01
 ```
 
-It reads this repository's Claude Code sessions on the computer it runs on, and prints the hours by kind of work: each
+It reads this repository's Claude Code sessions on the computer it runs on (the main checkout's and each worktree's), and prints the hours by kind of work: each
 kind of command (the tests, the lint, the type check, the balance matrix, CI, waiting), each other tool, the model's
 own time, and the time waiting for a person. It prints totals only, never a command or a session's words, so its
 output can be pasted into a pull request. Helper agents run side by side, so the hours add up to more than the clock's.
@@ -21,8 +21,9 @@ Each maintainer measures on their own computer: a Windows computer runs 3 test f
 
 | A large share of | Look at |
 |---|---|
-| **The tests** | How often they run, and the slowest files: `npx vitest run --reporter=json --outputFile=<file>` gives each file's time. The levels the check runs are in `tools/checking-the-code/check.ts`'s header. |
+| **The tests** | How often they run (a helper runs only its own tests and the static level before a commit: [its checks](a-helper-agents-brief-and-what-it-reads-for-its-kind-of-work.md#the-brief)), and the slowest files: `npx vitest run --reporter=json --outputFile=<file>` gives each file's time. The levels the check runs are in `tools/checking-the-code/check.ts`'s header. |
 | **The lint** | Whether the whole tree is linted more than once a push: while working, `npm run lint:cached` (about 2 s once warm); once before the push, `npm run lint`. |
+| **Edit and Write** | The edit hook: each edit waits for the type check, lint and format of its file (about 26 s an edit, measured 10 December on a Windows computer). Many small edits to one file cost more than one larger edit. |
 | **`npm run check`** | Whether agents run it by hand after each change: the edit hook already checks each edited file, and the Stop hook runs the quick check. |
 | **Waiting (sleep, a loop)** and **CI (`gh`)** | Polling: CI is [watched in the background](../architecture/making-a-change-the-six-kinds-and-the-plans-format.md#the-stops). |
 | **Waiting for a person** | Questions asked one at a time, mid-build: every open number belongs at [the plan's stop](../architecture/making-a-change-the-six-kinds-and-the-plans-format.md#the-plans-format). |

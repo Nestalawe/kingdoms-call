@@ -20,6 +20,17 @@ In this order:
 4. **Its test:** the level, and how it fails first.
 5. **Its reading list:** the lists below for its kind of work, and any section the work needs beyond them.
 6. **The lessons so far** in the run, what to report, and when to stop and ask.
+7. **Its checks:** before each commit, the tests its work touches and the static level
+   (`npx vitest run <its test files> tests/static`). The whole of `npm test`, `npm run lint` and `npx playwright test`
+   run once, before the push ([CLAUDE.md's commands](../../CLAUDE.md#commands)), by the session that pushes.
+
+## One helper for a batch
+
+A batch's items go to one helper, resumed for each next item (SendMessage, with that item's brief), not a new helper
+an item: it reads its list once, and keeps what it learnt. B-09b's twelve items, each to a fresh helper that read the
+docs again and ran the whole of `npm test` before each commit, took about 40 hours for about 12 of work, most of the
+rest waiting on the usage limits (a maintainer's answer of 10 December). A new helper is started only when the work
+moves to another kind (its reading list changes) or the helper has stopped.
 
 ## What every helper reads
 

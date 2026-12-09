@@ -5,13 +5,18 @@
 // - A made-up transcript: a call's time runs from the agent's step to its result; the model's from a result to the
 //   next step; a person's from the agent's reply to their message, only when Claude Code marks it a person's
 //   (origin "human"), not a finished task's notice, and only in a main session, under 2 hours.
-// - The table names the kinds and the hours, and none of the transcript's commands or words.
+// - A PowerShell command is counted by its kind, as a Bash one is.
+// - The table names the kinds and the hours, and none of the transcript's commands or words; the kinds under 0.1 h
+//   share one line.
+// - The sessions folders: the main checkout's and each worktree's, from either; never another repository's whose
+//   path starts the same.
 // Level 1 (unit): plain text through the tool's functions. Static can't: the totals are computed.
 import { describe, expect, test } from 'vitest';
 import {
   addTheTimeOfATranscript,
   noTotals,
   theKindOfACall,
+  theSessionsFolders,
   theTable,
 } from '../../tools/where-the-time-goes/where-the-time-goes.ts';
 
@@ -49,6 +54,11 @@ describe("a call's kind", () => {
     expect(theKindOfACall('Edit', { file_path: 'a.ts' })).toBe('Edit');
     expect(theKindOfACall('AskUserQuestion', {})).toBe('waiting for a person (a question)');
   });
+
+  test("a PowerShell command by its kind, as a shell's (Windows' agents run both)", () => {
+    expect(theKindOfACall('PowerShell', { command: 'npx vitest run tests/static' })).toBe('the tests');
+    expect(theKindOfACall('PowerShell', { command: 'Get-ChildItem' })).toBe('other commands');
+  });
 });
 
 describe("a transcript's time", () => {
@@ -84,9 +94,42 @@ describe("a transcript's time", () => {
 
   test("the table names the kinds and the hours, and none of the session's commands or words", () => {
     const table = theTable(addTheTimeOfATranscript(noTotals(), transcript, '2026-12-08', false));
-    expect(table).toContain('the tests');
-    expect(table).toContain('lint');
+    // its two calls (60 s and 120 s) are each under 0.1 h: one line
+    expect(table).toContain('2 other kinds, under 0.1 h each: 0.1 h, 2 calls');
     for (const words of ['npx eslint', 'npm test', 'Ashgrove', 'Thornvale', 'speed things up', 'thanks', 'background'])
       expect(table).not.toContain(words);
+  });
+
+  test('the kinds under 0.1 h are one line, so the table stays short', () => {
+    const totals = noTotals();
+    totals.byKind.set('the tests', { seconds: 7200, calls: 10 });
+    totals.byKind.set('Grep', { seconds: 30, calls: 40 });
+    totals.byKind.set('Glob', { seconds: 20, calls: 4 });
+    const table = theTable(totals);
+    expect(table).toContain('the tests');
+    expect(table).not.toContain('Grep');
+    expect(table).toContain('2 other kinds, under 0.1 h each: 0.0 h, 44 calls');
+  });
+});
+
+describe("this repository's sessions folders", () => {
+  const names = [
+    'C--work-kingdoms-call',
+    'C--work-kingdoms-call--claude-worktrees-b-09b-good-part-1-f94c80',
+    'C--work-kingdoms-call--claude-worktrees-upbeat-mahavira-61f0b9',
+    'C--work-kingdoms-call-old',
+    'C--work-another-game',
+  ];
+
+  test("the main checkout's folder and each worktree's, from either", () => {
+    const all = [names[0], names[1], names[2]];
+    expect(theSessionsFolders('C:/work/kingdoms-call', names)).toEqual(all);
+    expect(theSessionsFolders('C:/work/kingdoms-call/.claude/worktrees/upbeat-mahavira-61f0b9', names)).toEqual(all);
+    const aWindowsWorktree = String.raw`C:\work\kingdoms-call\.claude\worktrees\b-09b-good-part-1-f94c80`;
+    expect(theSessionsFolders(aWindowsWorktree, names)).toEqual(all);
+  });
+
+  test('another repository whose path starts the same is not this one', () => {
+    expect(theSessionsFolders('C:/work/kingdoms-call', names)).not.toContain('C--work-kingdoms-call-old');
   });
 });

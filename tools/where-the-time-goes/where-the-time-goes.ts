@@ -5,8 +5,10 @@
 //
 // npx tsx tools/where-the-time-goes/where-the-time-goes.ts [--since YYYY-MM-DD] [--dir <sessions folder>]
 //
-// The sessions folder is Claude Code's: ~/.claude/projects/<this folder's path, each character but a letter or a
-// digit written as "-">. --since defaults to seven days ago. A call's time runs from the agent asking for it to its
+// The sessions folders are Claude Code's: ~/.claude/projects/<a folder's path, each character but a letter or a
+// digit written as "-">, one for the main checkout and one for each of its worktrees (.claude/worktrees/<name>); it
+// reads them all, from either. A shell command, Bash's or PowerShell's, is counted by its kind; the kinds under
+// 0.1 h share one line. --since defaults to seven days ago. A call's time runs from the agent asking for it to its
 // result; the model's time from a result to the agent's next step; a person's from the agent's reply to their next
 // message (main sessions only, and a gap under 2 hours: a longer one is a person away, not a wait; a gap over 12
 // hours is a night, for the rest). Helper agents run side by side, so the
@@ -37,7 +39,7 @@ const THE_KINDS_OF_A_COMMAND: readonly (readonly [string, RegExp])[] = [
 /** The kind of one call an agent made: a tool's name, or a shell command's kind. */
 export function theKindOfACall(tool: string, input: unknown): string {
   if (tool === 'AskUserQuestion') return 'waiting for a person (a question)';
-  if (tool !== 'Bash') return tool;
+  if (tool !== 'Bash' && tool !== 'PowerShell') return tool;
   const command = z.object({ command: z.string() }).safeParse(input);
   if (!command.success) return 'other commands';
   return THE_KINDS_OF_A_COMMAND.find(([, pattern]) => pattern.test(command.data.command))?.[0] ?? 'other commands';
@@ -111,12 +113,18 @@ export function addTheTimeOfATranscript(totals: Totals, text: string, since: str
   return totals;
 }
 
-/** The totals as a table, the longest kind first: hours, share of the calls' time, calls, the average call. */
+/** Under this, a kind is counted in one line with the other small ones. */
+const A_SMALL_KIND_S = 0.05 * 3600;
+
+/** The totals as a table, the longest kind first: hours, share of the calls' time, calls, the average call. The kinds
+ *  that round to under 0.1 h share one last line. */
 export function theTable(totals: Totals): string {
   const all = [...totals.byKind.values()].reduce((sum, k) => sum + k.seconds, 0) || 1;
   const hours = (s: number) => (s / 3600).toFixed(1).padStart(6);
-  const rows = [...totals.byKind.entries()]
-    .sort(([a, x], [b, y]) => y.seconds - x.seconds || a.localeCompare(b))
+  const kinds = [...totals.byKind.entries()].sort(([a, x], [b, y]) => y.seconds - x.seconds || a.localeCompare(b));
+  const small = kinds.filter(([, k]) => k.seconds < A_SMALL_KIND_S).map(([, k]) => k);
+  const rows = kinds
+    .filter(([, k]) => k.seconds >= A_SMALL_KIND_S)
     .map(
       ([kind, k]) =>
         `${hours(k.seconds)} h ${((100 * k.seconds) / all).toFixed(0).padStart(3)}%  ${String(k.calls).padStart(5)} calls, ` +
@@ -126,12 +134,27 @@ export function theTable(totals: Totals): string {
     `The model's own time: ${hours(totals.modelSeconds).trim()} h. Waiting for a person (gaps under 2 h): ${hours(totals.waitingForAPersonSeconds).trim()} h.`,
     'The calls, by kind (helper agents run side by side, so these add up to more than the clock):',
     ...rows,
+    ...(small.length > 0
+      ? [
+          `${String(small.length)} other kinds, under 0.1 h each: ` +
+            `${hours(small.reduce((s, k) => s + k.seconds, 0)).trim()} h, ` +
+            `${String(small.reduce((s, k) => s + k.calls, 0))} calls`,
+        ]
+      : []),
   ].join('\n');
 }
 
-/** Claude Code's sessions folder for this repository on this computer. */
-export const theSessionsFolder = (root: string) =>
-  path.join(os.homedir(), '.claude', 'projects', root.replace(/[^a-zA-Z0-9]/g, '-'));
+/** Claude Code's name for a folder's sessions: each character but a letter or a digit written as "-". */
+const theNameOf = (folder: string) => folder.replace(/[^a-zA-Z0-9]/g, '-');
+
+/** Of Claude Code's sessions folders (`names`), this repository's: the main checkout's and each of its worktrees'
+ *  (`<checkout>/.claude/worktrees/<name>`), whichever of them `root` is. */
+export function theSessionsFolders(root: string, names: readonly string[]): string[] {
+  const checkout = theNameOf(root.replace(/[\\/]\.claude[\\/]worktrees[\\/][^\\/]+[\\/]?$/, ''));
+  return names.filter((n) => n === checkout || n.startsWith(`${checkout}--claude-worktrees-`));
+}
+
+const THE_PROJECTS = path.join(os.homedir(), '.claude', 'projects');
 
 function main(args: string[]): number {
   const flag = (name: string) => {
@@ -139,19 +162,26 @@ function main(args: string[]): number {
     return i >= 0 ? args[i + 1] : undefined;
   };
   const since = flag('--since') ?? new Date(Date.now() - 7 * 86_400_000).toISOString().slice(0, 10);
-  const dir = flag('--dir') ?? theSessionsFolder(ROOT);
-  if (!fs.existsSync(dir)) {
-    console.error(`No sessions folder at ${dir}: give it with --dir.`);
+  const given = flag('--dir');
+  const dirs = given
+    ? [given]
+    : fs.existsSync(THE_PROJECTS)
+      ? theSessionsFolders(ROOT, fs.readdirSync(THE_PROJECTS)).map((n) => path.join(THE_PROJECTS, n))
+      : [];
+  if (dirs.length === 0 || !dirs.every((d) => fs.existsSync(d))) {
+    console.error(`No sessions folder for this repository under ${THE_PROJECTS}: give one with --dir.`);
     return 1;
   }
   const totals = noTotals();
-  const files = fs
-    .readdirSync(dir, { recursive: true, encoding: 'utf8' })
-    .filter((f) => f.endsWith('.jsonl'))
-    .sort();
-  for (const f of files)
-    addTheTimeOfATranscript(totals, fs.readFileSync(path.join(dir, f), 'utf8'), since, f.includes('subagents'));
-  console.log(`${String(files.length)} transcripts, from ${since}.`);
+  const files = dirs.flatMap((dir) =>
+    fs
+      .readdirSync(dir, { recursive: true, encoding: 'utf8' })
+      .filter((f) => f.endsWith('.jsonl'))
+      .sort()
+      .map((f) => ({ file: path.join(dir, f), aHelper: f.includes('subagents') })),
+  );
+  for (const { file, aHelper } of files) addTheTimeOfATranscript(totals, fs.readFileSync(file, 'utf8'), since, aHelper);
+  console.log(`${String(files.length)} transcripts in ${String(dirs.length)} folders, from ${since}.`);
   console.log(theTable(totals));
   return 0;
 }
