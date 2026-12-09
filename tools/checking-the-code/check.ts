@@ -1,13 +1,15 @@
-// npm run check: the quick check an agent runs before it finishes (the Stop hook runs it too: tools/hooks/).
-// It looks at what this branch changes (against main, plus anything not yet committed) and runs, side by side:
-// the type check (incremental), ESLint (cached) and Prettier on the changed files, the import rules over all of src/
-// (npm run lint:arch, under a second) and the ratchet (tools/the-ratchet/ratchet.ts); then the tests. The full suite, page level
-// included, runs in CI.
+// npm run check: the check an agent runs while it works. It looks at what this branch changes (against main, plus
+// anything not yet committed) and runs, side by side: the type check (incremental), ESLint (cached) and Prettier on the
+// changed files, the import rules over all of src/ (npm run lint:arch, under a second) and the ratchet
+// (tools/the-ratchet/ratchet.ts): the quick check, a few seconds, which the Stop hook runs (tools/hooks/). Then the
+// tests. The full suite, page level included, runs before a push (npm test) and in CI.
 //
-// Which tests: `vitest related` finds the Vitest tests that import a changed TypeScript file. It can't see what the
-// test scripts (tests/*.test.js) read: each runs in its own process and loads site/ (built from src/) by file name. So
-// when anything else changes (src/, docs, a test script, tests/setup/, a config), it runs every level but page instead (a
-// maintainer's choice): about 17 s.
+// Which tests: `vitest related` finds the Vitest tests that import a changed TypeScript file of tests/ or tools/. A
+// change anywhere else (src/, docs, tests/setup/, a config) runs every level but page instead: many tests reach the
+// engine in ways imports don't show (its bundle in a vm, a program they start, a file they read by name), and a change
+// to src/ reaches most test files even through imports (measured 9 December 2026: a leaf of the views reached 290 of
+// 456). That takes about 90 s on a 14-core Mac (vitest.config.mts runs 8 files at once there, 3 on Windows).
+// THE_FILES_THE_CHECK_LEAVES_TO_CI are left to npm test, CI and the nightly run.
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -140,23 +142,46 @@ export const ratchet = () =>
     return Promise.resolve({ ok: !rose.length, out: rose.join('\n') });
   });
 
+// The test files npm run check leaves to npm test, CI and the nightly run, each for its time (a maintainer's answer of
+// 9 December 2026). R-043's simulation plays whole bot games twice over: about 62 s alone, the longest file of the
+// check's levels and about 15% of their time.
+export const THE_FILES_THE_CHECK_LEAVES_TO_CI: readonly string[] = [
+  'tests/simulation/the-bots-plan-the-same-orders-whatever-their-realm-cannot-see-r-043-in-whole-bot-games.test.ts',
+];
+
+/** Vitest's arguments for the check's tests on the changed files, or null when nothing changed (the header says
+ *  which tests). */
+export function theTestsArguments(files: string[]): string[] | null {
+  if (!files.length) return null;
+  const projects = CHECK_LEVELS.flatMap((l) => ['--project', l]);
+  const leftOut = THE_FILES_THE_CHECK_LEAVES_TO_CI.flatMap((f) => ['--exclude', f]);
+  const all = files.some((f) => !traceable(f));
+  return all
+    ? ['run', ...projects, ...leftOut]
+    : ['related', '--run', '--passWithNoTests', ...projects, ...leftOut, ...files];
+}
+
 export const tests = (files: string[]) =>
   step('tests', async () => {
-    if (!files.length) return { ok: true, out: 'nothing changed' };
-    const projects = CHECK_LEVELS.flatMap((l) => ['--project', l]);
-    const all = files.some((f) => !traceable(f));
-    const args = all ? ['run', ...projects] : ['related', '--run', '--passWithNoTests', ...projects, ...files];
+    const args = theTestsArguments(files);
+    if (!args) return { ok: true, out: 'nothing changed' };
     const r = await run(program('vitest', 'vitest', args));
-    const what = all ? `levels ${CHECK_LEVELS.join(', ')}` : 'the tests that import the changed files';
+    const what = args[0] === 'run' ? `levels ${CHECK_LEVELS.join(', ')}` : 'the tests that import the changed files';
     const tail = r.out.trimEnd().split('\n').slice(-80).join('\n');
     return { ok: r.code === 0, out: r.code === 0 ? what : `${what}\n${tail}` };
   });
 
-// Everything npm run check runs, in order of the report.
-export async function runCheck(): Promise<Step[]> {
+// The quick check: every step but the tests, a few seconds. The Stop hook runs it.
+export async function runQuickCheck(given?: string[]): Promise<Step[]> {
   fs.mkdirSync(CACHE, { recursive: true });
+  const files = given ?? (await changedFiles());
+  return Promise.all([typecheck(), lint(files), format(files), lintArch(), ratchet()]);
+}
+
+// Everything npm run check runs, in order of the report: the quick check, then the tests.
+export async function runCheck(): Promise<Step[]> {
   const files = await changedFiles();
-  const quick = await Promise.all([typecheck(), lint(files), format(files), lintArch(), ratchet()]);
+  const quick = await runQuickCheck(files);
   return [...quick, await tests(files)];
 }
 

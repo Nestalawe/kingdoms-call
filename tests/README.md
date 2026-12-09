@@ -14,9 +14,9 @@ Paths below without a folder in front (`lib/`, `setup/`, `browser/`, `balance/`)
 ## Running the tests
 
 ```sh
-npm test                    # every test, by level (about 60 s)
+npm test                    # every test, by level (about 2 min on a Mac, 8 to 9 on Windows)
 npx playwright test         # the browser specs, in Chromium (about 20 s): see "Browser specs" below
-npm run check               # the quick check of what this branch changes (about 20 s; the Stop hook runs it)
+npm run check               # what this branch changes: the quick steps (seconds; the Stop hook runs these), then its tests (up to about 90 s)
 npm run ratchet             # the counts in ratchet.json: none may rise
 npm run test:full           # bigger fuzz runs, and ten times the property tests' inputs (the nightly run, with a random seed)
 npm run test:quarantine     # the quarantined tests below (none today)

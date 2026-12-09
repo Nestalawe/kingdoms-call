@@ -1,4 +1,4 @@
-// The Stop hook (tools/hooks/before-stop.ts) runs npm run check only for a session whose transcript shows an edit tool
+// The Stop hook (tools/hooks/before-stop.ts) runs the quick check only for a session whose transcript shows an edit tool
 // (Edit, Write, MultiEdit, NotebookEdit) used on a file inside the repository: a conductor whose rows' agents edit, or a
 // session that only reads, stops without the whole check on a tree another session is changing.
 // - made-up transcripts: an edit inside the repository (absolute or relative, a notebook too) is seen; one outside it, a
@@ -104,7 +104,7 @@ describe('whether a stop is checked', () => {
       const decides = main.indexOf('if (!checksThisSession(input.transcript_path, ROOT)) return 0;');
       expect(decides).toBeGreaterThan(0);
       expect(decides).toBeLessThan(main.indexOf('fingerprint()'));
-      expect(decides).toBeLessThan(main.indexOf('await runCheck()'));
+      expect(decides).toBeLessThan(main.indexOf('await theStopHooksCheck()'));
     },
   );
 });
