@@ -676,7 +676,7 @@ describe("Veteran Training and Mithril Craft in a hero's fighter (pcCharCombatan
     Object.assign(hero, { skills: { ...(hero['skills'] as object), melee, archery }, items: [], temper: 'Cautious' });
     const was = kcRng.use(() => 0.5);
     try {
-      const f = pcCharCombatant(tc as never, hero as never);
+      const f = pcCharCombatant(tc as never, hero as never, 'any');
       return [f.melee, f.archery, f.meleeRaw, f.archeryRaw, f.mithrilDR];
     } finally {
       kcRng.use(was);

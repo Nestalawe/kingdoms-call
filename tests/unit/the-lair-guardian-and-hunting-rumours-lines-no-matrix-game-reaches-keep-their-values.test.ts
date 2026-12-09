@@ -195,9 +195,9 @@ describe('the Hunting Rumours’ odds', () => {
   test('the hero’s copies each carry an id no hero carries, and the hero himself is untouched', () => {
     const build = builders.pcCharCombatant;
     const ids: unknown[] = [];
-    vi.spyOn(builders, 'pcCharCombatant').mockImplementation((context, ch) => {
+    vi.spyOn(builders, 'pcCharCombatant').mockImplementation((context, ch, theSituation) => {
       ids.push(ch.id);
-      return build(context, ch);
+      return build(context, ch, theSituation);
     });
     const hero = aHero();
     const before = JSON.stringify(hero);

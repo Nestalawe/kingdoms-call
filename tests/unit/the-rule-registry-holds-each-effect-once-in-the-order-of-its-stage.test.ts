@@ -120,6 +120,8 @@ import {
 import {
   ALIGNMENT_ABILITIES,
   THE_ALIGNMENT_ORDERS,
+  THE_VOWS,
+  type AVow,
 } from '../../src/content/alignment-abilities-their-keys-names-numbers-and-words.ts';
 import { THE_ECONOMYS_RULES } from '../../src/content/the-economys-rules-their-keys-names-and-numbers.ts';
 import {
@@ -1096,24 +1098,35 @@ test("the graves, the undead, war without warning, a broken alliance, the doctri
     ]);
 });
 
-test("a Good realm's alignment raises a hero's Tactical a level once he has trained one, in every situation; no other creed raises a skill (R-260, R-261, B-09b)", () => {
+test("a Good realm's alignment raises a hero's Tactical a level once he has trained one, in every situation, and a vow's boon his Melee and Archery where it says; no other creed raises a skill (R-260, R-261, B-09b)", () => {
   const theSituations = ['any', "against a lair's guardians", "in personal combat outside a battle's duel"] as const;
-  for (const theSituation of theSituations)
-    for (const a of [...KC_ALIGNMENTS, null, undefined, ''] as const)
-      for (const [theSkill, theTrainedLevel] of [
-        ['tactical', 0],
-        ['tactical', 1],
-        ['tactical', 2],
-        ['tactical', 5],
-        ['tactical', 9],
-        ['melee', 3],
-        ['sage', 2],
-        ['white', 4],
-      ] as const)
-        expect(
-          theLevelsARealmsAlignmentRaisesAHerosSkillBy(a, { theSkill, theTrainedLevel, theSituation }),
-          `${String(a)}, ${theSkill} ${String(theTrainedLevel)}, ${theSituation}`,
-        ).toBe(a === 'Good' && theSkill === 'tactical' && theTrainedLevel >= 1 ? 1 : 0);
+  /** The levels each vow's boon adds to a skill in a situation (B-09b items 7 to 11), for a Good realm's hero. */
+  const theVowsLevels = (vow: AVow | null, theSkill: string, theSituation: (typeof theSituations)[number]): number =>
+    vow === 'quest' && theSituation === "against a lair's guardians" && ['melee', 'archery'].includes(theSkill) ? 2 : 0;
+  for (const theVowHeHolds of [null, ...THE_VOWS] as const)
+    for (const theSituation of theSituations)
+      for (const a of [...KC_ALIGNMENTS, null, undefined, ''] as const)
+        for (const [theSkill, theTrainedLevel] of [
+          ['tactical', 0],
+          ['tactical', 1],
+          ['tactical', 2],
+          ['tactical', 5],
+          ['tactical', 9],
+          ['melee', 0],
+          ['melee', 3],
+          ['archery', 9],
+          ['sage', 2],
+          ['white', 4],
+        ] as const)
+          expect(
+            theLevelsARealmsAlignmentRaisesAHerosSkillBy(a, { theSkill, theTrainedLevel, theSituation, theVowHeHolds }),
+            `${String(a)}, ${theSkill} ${String(theTrainedLevel)}, ${theSituation}, ${String(theVowHeHolds)}`,
+          ).toBe(
+            a === 'Good'
+              ? (theSkill === 'tactical' && theTrainedLevel >= 1 ? 1 : 0) +
+                  theVowsLevels(theVowHeHolds, theSkill, theSituation)
+              : 0,
+          );
 });
 
 test('the runner of "who may give an alignment order" refuses as each resolver\'s own checks did, in its own order', () => {

@@ -8,8 +8,12 @@
 // One bond a vow, keyed by the vow: a check of the order as the bond reads it (its kind, target and extra), true when
 // it forbids it, or null for a vow whose bond forbids no order. Items 7 to 11 of B-09b fill them (the Quest, the
 // Banner, the Champion, Mercy, the Lore); a bond that is no refusal of an order (a lair's gold halved, the Banner's duel)
-// is its own rule's, where that rule acts.
-import type { AVow } from '../../../content/alignment-abilities-their-keys-names-numbers-and-words.ts';
+// is its own rule's, where that rule acts: the Quest's halved gold below, handed his vow.
+import {
+  ALIGNMENT_ABILITIES,
+  type AVow,
+  type AlignmentAbilitySlug,
+} from '../../../content/alignment-abilities-their-keys-names-numbers-and-words.ts';
 import type { AnOrderAsASwornHerosBondReadsIt, TheStagesOfEachHookPoint } from '../the-registry-of-content-effects.ts';
 
 /** A vow's bond: whether it forbids the order. */
@@ -28,3 +32,20 @@ export const THE_BONDS_OF_THE_VOWS: Record<AVow, ABondOfAVow | null> = {
 export const A_SWORN_HEROS_BOND_FORBIDS_AN_ORDER = {
   'swear-a-vow': (theOrder) => (THE_BONDS_OF_THE_VOWS[theOrder.theVow]?.(theOrder) === true ? theOrder.theVow : null),
 } satisfies Record<'swear-a-vow', TheStagesOfEachHookPoint['orderValidity']["a sworn hero's bond forbids an order"]>;
+
+// The bonds that are no refusal of an order act where their rule acts, each handed the hero's vow (B-09b).
+const THE_VOW_OF_THE_QUEST = ALIGNMENT_ABILITIES['the-vow-of-the-quest'];
+
+/** "orderOutcome: a sworn hero's bond cuts the gold he wins from a lair": the Vow of the Quest's bond, its row's share
+ *  for the hero who holds it; null for any other vow. */
+export const A_SWORN_HEROS_BOND_CUTS_THE_GOLD_HE_WINS_FROM_A_LAIR = {
+  'the-vow-of-the-quest': (theVow) =>
+    theVow === THE_VOW_OF_THE_QUEST.theVowItIsTheBoonAndBondOf
+      ? THE_VOW_OF_THE_QUEST.theNumbers.theShareOfALairsGoldHeKeeps.value
+      : null,
+} satisfies Partial<
+  Record<
+    AlignmentAbilitySlug,
+    TheStagesOfEachHookPoint['orderOutcome']["a sworn hero's bond cuts the gold he wins from a lair"]
+  >
+>;

@@ -8,6 +8,7 @@ import {
 } from '../rules-on-plain-values/the-level-a-heros-skill-counts-at-and-his-items-each-name-once.ts';
 import { activeItems } from '../items/equipment.ts';
 import { theLevelsARealmsAlignmentRaisesAHerosSkillBy } from '../rules/the-registry-of-alignment-abilities.ts';
+import { theVowAHeroHolds } from '../rules-on-plain-values/the-vow-a-hero-holds-and-the-vows-still-free-among-his-realms-heroes.ts';
 import { theAlignmentARealmReadsAs } from '../rules-on-plain-values/the-alignment-a-realm-reads-as-its-own-or-the-one-a-realm-of-none-reads-as.ts';
 import type { AHeroAsHisItemsAreRead, AnItemAsTheSlotsReadIt } from '../items/equipment.ts';
 import { DISC_BY_ID, discMaxHpFor, discMaxHpPartsFor } from '../discoveries.ts';
@@ -16,7 +17,10 @@ import {
   theMaximumHpAHerosItemsAdd,
   whatEachOfAHerosItemsAddsToHisMaximumHp,
 } from '../rules/the-registry-of-magic-item-effects.ts';
-import type { TheAuraAnItemSpreads } from '../rules/the-registry-of-content-effects.ts';
+import type {
+  TheAuraAnItemSpreads,
+  TheSituationAHerosSkillIsReadIn,
+} from '../rules/the-registry-of-content-effects.ts';
 
 // Its types (plan P1-10b10): each parameter typed as wide as the body's guards (plan P1-10's Decision 2), so each guard
 // stays. A table read by any name is read through a typed local inside its function.
@@ -50,6 +54,8 @@ interface AHeroAsHisSkillIsRead extends AHeroAsHisItemsAreRead<AnItemAsTheSlotsR
   readonly alive?: boolean | undefined;
   readonly id?: number | string | null | undefined;
   readonly name?: string | undefined;
+  /** The vow he swore (B-09b, Swear a Vow), as the save holds it: none for no vow. */
+  readonly vow?: string | null | undefined;
 }
 /** A realm as the max-HP helpers read it: as the discoveries read it (its race among them). */
 type ARealmAsTheMaxHpReadsIt = NonNullable<Parameters<typeof discMaxHpFor>[0]>;
@@ -146,12 +152,15 @@ interface TheStateAsTheMaxHpPassReadsIt extends TheStateAsTheGuardiansPassReadsI
 // to search for an aura bearer (runTurn passes G.characters, the report passes
 // gameState.characters). The level it counts at, and his items each name once, are rules on plain values (plan
 // P1-11e32). `theAlignmentOfHisRealm` is the alignment of the realm he serves (R-260: theAlignmentOfTheRealmAHeroServes;
-// none for a hero of no realm): the levels its rules add count as an item's bonus does (B-09b, R-261).
+// none for a hero of no realm): the levels its rules add count as an item's bonus does (B-09b, R-261), and a rule that
+// raises it only in one situation (a vow's lair, its personal combat) counts where `theSituation` names it ('any': the
+// report, and every reader that names none).
 export function skillBonusBreakdown(
   c: AHeroAsHisSkillIsRead | null | undefined,
   stat: string,
   chars: (AHeroAsHisSkillIsRead | null | undefined)[] | null | undefined,
   theAlignmentOfHisRealm: string | null | undefined,
+  theSituation: TheSituationAHerosSkillIsReadIn = 'any',
 ) {
   // the skills read by any skill's name
   const skills: Readonly<Partial<Record<string, number>>> = c?.skills ?? {};
@@ -205,7 +214,8 @@ export function skillBonusBreakdown(
   out.rules = theLevelsARealmsAlignmentRaisesAHerosSkillBy(theAlignmentOfHisRealm, {
     theSkill: stat,
     theTrainedLevel: out.base,
-    theSituation: 'any',
+    theSituation,
+    theVowHeHolds: theVowAHeroHolds(c),
   });
   if (out.rules)
     out.sources.push({
@@ -223,8 +233,9 @@ export function effSkillOf(
   stat: string,
   chars: (AHeroAsHisSkillIsRead | null | undefined)[] | null | undefined,
   theAlignmentOfHisRealm: string | null | undefined,
+  theSituation: TheSituationAHerosSkillIsReadIn = 'any',
 ) {
-  return skillBonusBreakdown(c, stat, chars, theAlignmentOfHisRealm).total;
+  return skillBonusBreakdown(c, stat, chars, theAlignmentOfHisRealm, theSituation).total;
 }
 /** A realm as the alignment of the realm a hero serves is read: its alignment. */
 interface ARealmAsItsAlignmentIsRead {

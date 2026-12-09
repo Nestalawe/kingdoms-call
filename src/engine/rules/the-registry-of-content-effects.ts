@@ -1908,6 +1908,8 @@ export interface AHerosSkillAsARealmsAlignmentWeighsIt {
   readonly theTrainedLevel: number;
   /** Where the skill is read. */
   readonly theSituation: TheSituationAHerosSkillIsReadIn;
+  /** The vow he holds (B-09b, Swear a Vow), or null for none: a vow's boon raises a skill for the hero who holds it. */
+  readonly theVowHeHolds: AVow | null;
 }
 
 /** The hero who gives an alignment order, as the checks of who may give it read him (its resolver: the alignment
@@ -2806,6 +2808,10 @@ export interface TheStagesOfEachHookPoint {
     /** The factor an ability of a resting hero's realm's alignment raises his Rest's heal by, rounded up (resolveRestOrder,
      *  when Medical Arts doesn't heal him in full: the alignment abilities' registry, P1-19ax1). */
     readonly "a realm's alignment raises a rest's heal": () => number;
+    /** The share of the gold a hero wins from a lair that his vow's bond lets him keep, or null when his vow's bond
+     *  cuts none (resolveSearchLairOrder, after the discoveries add theirs, for a hero who holds a vow: the alignment
+     *  abilities' registry, B-09b's Vow of the Quest; handed his vow). */
+    readonly "a sworn hero's bond cuts the gold he wins from a lair": (theVow: AVow) => number | null;
   };
   /** A hero's own figures a hero's item changes (plan P1-19's items family, Choice 1: its first row, P1-19p, typed it). */
   readonly aHerosStanding: {

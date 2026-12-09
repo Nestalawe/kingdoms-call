@@ -51,7 +51,10 @@ import { A_REALMS_ALIGNMENT_RAISES_THE_LEVEL_A_HEROS_SKILL_COUNTS_AT } from './a
 import { WHO_MAY_GIVE_AN_ALIGNMENT_ORDER } from './alignment-abilities/who-may-give-an-alignment-order.ts';
 import { A_REALMS_ALIGNMENT_LENGTHENS_A_DEFENDS_RIDE_OUT } from './alignment-abilities/the-ride-out-of-a-realms-host-on-defend.ts';
 import { A_REALMS_ALIGNMENT_GIVES_ITS_VICTOR_HIS_CHOICE_AFTER_A_BATTLE } from './alignment-abilities/the-victors-choice-after-a-battle-won.ts';
-import { A_SWORN_HEROS_BOND_FORBIDS_AN_ORDER } from './alignment-abilities/the-bonds-of-the-vows-the-orders-a-sworn-hero-may-not-give.ts';
+import {
+  A_SWORN_HEROS_BOND_CUTS_THE_GOLD_HE_WINS_FROM_A_LAIR,
+  A_SWORN_HEROS_BOND_FORBIDS_AN_ORDER,
+} from './alignment-abilities/the-bonds-of-the-vows-the-orders-a-sworn-hero-may-not-give.ts';
 import type {
   ABeatenHostsCompanies,
   AHeroAsTheChecksOfAnAlignmentOrderReadHim,
@@ -293,6 +296,17 @@ export const THE_REGISTRY_OF_ALIGNMENT_ABILITIES = {
       "a sworn hero's bond forbids an order": A_SWORN_HEROS_BOND_FORBIDS_AN_ORDER['swear-a-vow'],
     },
   },
+  // the vows' boons and bonds (B-09b), each its own row
+  'the-vow-of-the-quest': {
+    aHerosStanding: {
+      "a realm's alignment raises the level a hero's skill counts at":
+        A_REALMS_ALIGNMENT_RAISES_THE_LEVEL_A_HEROS_SKILL_COUNTS_AT['the-vow-of-the-quest'],
+    },
+    orderOutcome: {
+      "a sworn hero's bond cuts the gold he wins from a lair":
+        A_SWORN_HEROS_BOND_CUTS_THE_GOLD_HE_WINS_FROM_A_LAIR['the-vow-of-the-quest'],
+    },
+  },
 } satisfies Record<AlignmentAbilitySlug, AlignmentAbilityEntry>;
 
 /** Each stage's order: the entries with an effect at the stage, each once; the runner asks them in this order. */
@@ -336,6 +350,7 @@ export const THE_ORDER_OF_EACH_STAGE_OF_THE_ALIGNMENT_ABILITIES = {
     "a realm's alignment raises a Bless's yield": ['the-divine-blessing'],
     "a realm's alignment adds to research": ['neutral-scholars'],
     "a realm's alignment raises a rest's heal": ['the-divine-rest'],
+    "a sworn hero's bond cuts the gold he wins from a lair": ['the-vow-of-the-quest'],
   },
   turnEnd: {
     "a realm's alignment adds to its tax": ['neutral-trade'],
@@ -345,7 +360,7 @@ export const THE_ORDER_OF_EACH_STAGE_OF_THE_ALIGNMENT_ABILITIES = {
   },
   aHerosStanding: {
     "a hero's own alignment makes him undead": ['an-undead-hero-is-undead-in-personal-combat'],
-    "a realm's alignment raises the level a hero's skill counts at": ['good-alignment-skill'],
+    "a realm's alignment raises the level a hero's skill counts at": ['good-alignment-skill', 'the-vow-of-the-quest'],
   },
 } as const satisfies {
   readonly [H in HookPointName]?: {
@@ -724,4 +739,18 @@ export function theLevelsARealmsAlignmentRaisesAHerosSkillBy(
     theAlignmentARealmReadsAs(theAlignment),
     A_HEROS_STANDING[theStage],
   ).reduce((theLevels, slug) => theLevels + (ENTRIES[slug].aHerosStanding?.[theStage]?.(facts) ?? 0), 0);
+}
+
+/** The runner of "orderOutcome: a sworn hero's bond cuts the gold he wins from a lair" (resolveSearchLairOrder, after
+ *  the discoveries add theirs, B-09b): the share of the gold the bond of the vow he holds lets him keep, of the first
+ *  effect in the stage's order that gives one, or null when none does (or he holds no vow): he keeps it all. It is
+ *  handed the vow, not an alignment: the vow and its bond are the hero's own. */
+export function theShareOfALairsGoldASwornHerosBondLetsHimKeep(theVow: AVow | null): number | null {
+  if (theVow === null) return null;
+  const theStage = "a sworn hero's bond cuts the gold he wins from a lair";
+  for (const slug of ORDER_OUTCOME[theStage]) {
+    const theShare = ENTRIES[slug].orderOutcome?.[theStage]?.(theVow) ?? null;
+    if (theShare !== null) return theShare;
+  }
+  return null;
 }

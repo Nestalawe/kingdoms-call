@@ -66,6 +66,11 @@ interface AnAlignmentAbilityAlwaysOn extends WhatEveryAlignmentAbilityGives {
   readonly theSkillItGives?: (typeof KC_SKILLS)[number];
   /** The skill it makes a hero count levels higher, by its key, where it raises one (B-09b: Good's alignment skill). */
   readonly theSkillItRaises?: (typeof KC_SKILLS)[number];
+  /** The skills it makes a hero count levels higher, by their keys, where it raises more than one (B-09b: a vow's
+   *  Melee and Archery). */
+  readonly theSkillsItRaises?: readonly (typeof KC_SKILLS)[number][];
+  /** The vow whose boon and bond it is, where it is one (B-09b: Swear a Vow): it acts for the hero who holds it. */
+  readonly theVowItIsTheBoonAndBondOf?: AVow;
   /** The land terrains world creation deals its realms' home from, where it sets them (B-09a: a Druidic home), in the
    *  order the die reads them. */
   readonly theTerrainsItsHomeIsDealtFrom?: readonly ('plain' | 'forest' | 'mountain' | 'desert' | 'jungle')[];
@@ -755,6 +760,35 @@ export const ALIGNMENT_ABILITIES = {
     name: 'Swear a Vow',
     theOtherNamesTheTurnReads: ['swear vow'],
     theNumbers: {},
+  },
+  // a Good realm's Vow of the Quest (B-09b), the boon and the bond of the hero who holds it (Swear a Vow; R-260: while
+  // he serves a Good realm). His Melee and Archery count levels higher against a lair's guardians, as an item's bonus
+  // counts, within their ceiling of 9 (R-261: "aHerosStanding: a realm's alignment raises the level a hero's skill
+  // counts at", in the situation "against a lair's guardians"); and of the gold he wins from a lair he keeps a share,
+  // rounded down, the rest lost with the hoard ("orderOutcome: a sworn hero's bond cuts the gold he wins from a lair",
+  // handed his vow)
+  'the-vow-of-the-quest': {
+    howItIsUsed: 'always on',
+    alignment: 'Good',
+    theVowItIsTheBoonAndBondOf: 'quest',
+    theSkillsItRaises: ['melee', 'archery'],
+    theNumbers: {
+      theLevelsHigher: {
+        value: 2,
+        writtenAs: 'as it is',
+        inItsCreedsSection: "when he fights a lair's guardians, his Melee and Archery count {N} levels higher",
+        inTheIntrosTable: "the Quest, Melee and Archery {N} levels higher when fighting a lair's guardians",
+        inTheReportsSummary:
+          "Vow of the Quest: fighting a lair's guardians, his Melee and Archery count {N} levels higher",
+      },
+      theShareOfALairsGoldHeKeeps: {
+        value: 0.5,
+        writtenAs: 'as a fraction',
+        inItsCreedsSection: 'he keeps only {N} the gold he wins from a lair, rounded down',
+        inTheIntrosTable: 'but {N} the gold of a lair',
+        inTheReportsSummary: 'he keeps only {N} the gold he wins from a lair',
+      },
+    },
   },
 } as const satisfies Readonly<Record<string, AnAlignmentAbility>>;
 

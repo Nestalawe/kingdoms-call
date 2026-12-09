@@ -579,6 +579,7 @@ test("the abilities' numbers are the ones the books state today", () => {
     'a-druidic-wanderer-knows-the-druids-craft': {},
     'one-divine-realm-a-game': {},
     'one-undead-realm-a-game': {},
+    'the-vow-of-the-quest': { theLevelsHigher: 2, theShareOfALairsGoldHeKeeps: 0.5 },
   });
 });
 

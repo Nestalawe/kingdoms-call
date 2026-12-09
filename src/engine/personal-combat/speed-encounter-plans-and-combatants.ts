@@ -35,6 +35,9 @@ import type { AMinorTitlesSlug } from '../../content/the-minor-titles-their-keys
 import { effStat } from '../heroes/effective-skills-and-hidden-heroes.ts';
 import type { Character } from '../../schemas/saved-game-state.ts';
 import type { TurnContext } from '../turn/context.ts';
+import type { TheSituationAHerosSkillIsReadIn } from '../rules/the-registry-of-content-effects.ts';
+import type { NarrativeLine } from '../turn/events-and-their-audiences.ts';
+import { theVowAHeroHolds } from '../rules-on-plain-values/the-vow-a-hero-holds-and-the-vows-still-free-among-his-realms-heroes.ts';
 import type {
   AFighterInAPersonalCombat,
   AFightersStatus,
@@ -288,6 +291,30 @@ export function ensureEncounterPlan(
   return ch.encounterPlan;
 }
 
+/** The line a sworn hero's vow writes as a personal combat begins, where it lifts his Melee or Archery in it (B-09b: a
+ *  vow's boon of the situation, the alignment abilities' registry): the levels more than he counts each anywhere else,
+ *  or null when his vow lifts neither (no vow, a situation of no such boon, or the skill already at its ceiling). */
+export function theLineOfASwornHerosVowThatLiftsHisSkillsInAFight(
+  turnContext: { readonly G: Parameters<typeof effStat>[0]['G'] },
+  ch: AHeroAsAFightTakesHim,
+  theSituation: TheSituationAHerosSkillIsReadIn,
+): Extract<NarrativeLine, { kind: "a sworn hero's vow lifts his skills for the fight" }> | null {
+  const theVow = theVowAHeroHolds(ch);
+  if (theVow === null) return null;
+  const more = (skill: string) =>
+    effStat(turnContext, ch, skill, theSituation) - effStat(turnContext, ch, skill, 'any');
+  const theMeleeLevelsMore = more('melee'),
+    theArcheryLevelsMore = more('archery');
+  if (theMeleeLevelsMore <= 0 && theArcheryLevelsMore <= 0) return null;
+  return {
+    kind: "a sworn hero's vow lifts his skills for the fight",
+    heroName: ch.name,
+    theVow,
+    theMeleeLevelsMore,
+    theArcheryLevelsMore,
+  };
+}
+
 // --- Combatant builders -----------------------------------------------------
 export function pcNewStatus(): AFightersStatus {
   return {
@@ -310,7 +337,11 @@ export function pcNewStatus(): AFightersStatus {
     _pending: [],
   }; // riders waiting to take hold at the start of the next round
 }
-export function pcCharCombatant(turnContext: TurnContext, ch: AHeroAsAFightTakesHim) {
+export function pcCharCombatant(
+  turnContext: TurnContext,
+  ch: AHeroAsAFightTakesHim,
+  theSituation: TheSituationAHerosSkillIsReadIn,
+) {
   ensureEncounterPlan(turnContext, ch);
   const theHeroAsHisHitPointsAreGuarded: AHeroAsHisHitPointsAreGuarded = ch;
   const maxHp = ch.maxHp || KC_THE_MOST_HP_OF_A_FIGHTER_WHOSE_RECORD_HOLDS_NONE;
@@ -346,12 +377,12 @@ export function pcCharCombatant(turnContext: TurnContext, ch: AHeroAsAFightTakes
     // holds can put Melee or Archery above 9 in a duel — for the hit chance OR for the damage.
     // The titles: the minor titles' registry's since B-06j (the Duelist, the Marksman, the Widowmaker, the Relic-Hunter).
     melee: pcSkillCap(
-      effStat(turnContext, ch, 'melee') +
+      effStat(turnContext, ch, 'melee', theSituation) +
         theLevelsAHerosTitlesAddToHisSkillInAPersonalCombat('melee', heHoldsTheTitle) +
         (ch.player != null ? theLevelsARealmsDiscoveriesAddToAFightersSkills(turnContext.G.players[ch.player]) : 0),
     ), // Veteran Training (the discoveries' registry's since plan P1-19ac)
     archery: pcSkillCap(
-      effStat(turnContext, ch, 'archery') +
+      effStat(turnContext, ch, 'archery', theSituation) +
         theLevelsAHerosTitlesAddToHisSkillInAPersonalCombat('archery', heHoldsTheTitle) +
         (ch.player != null ? theLevelsARealmsDiscoveriesAddToAFightersSkills(turnContext.G.players[ch.player]) : 0),
     ), // Veteran Training (the discoveries' registry's since plan P1-19ac)
@@ -361,7 +392,7 @@ export function pcCharCombatant(turnContext: TurnContext, ch: AHeroAsAFightTakes
     meleeRaw: pcSkillCap(
       Math.max(
         skillLevel(ch, 'melee'),
-        effStat(turnContext, ch, 'melee') +
+        effStat(turnContext, ch, 'melee', theSituation) +
           theLevelsAHerosTitlesAddToHisSkillInAPersonalCombat('melee', heHoldsTheTitle) +
           (ch.player != null ? theLevelsARealmsDiscoveriesAddToAFightersSkills(turnContext.G.players[ch.player]) : 0),
       ),
@@ -369,7 +400,7 @@ export function pcCharCombatant(turnContext: TurnContext, ch: AHeroAsAFightTakes
     archeryRaw: pcSkillCap(
       Math.max(
         skillLevel(ch, 'archery'),
-        effStat(turnContext, ch, 'archery') +
+        effStat(turnContext, ch, 'archery', theSituation) +
           theLevelsAHerosTitlesAddToHisSkillInAPersonalCombat('archery', heHoldsTheTitle) +
           (ch.player != null ? theLevelsARealmsDiscoveriesAddToAFightersSkills(turnContext.G.players[ch.player]) : 0),
       ),
@@ -381,11 +412,11 @@ export function pcCharCombatant(turnContext: TurnContext, ch: AHeroAsAFightTakes
     temper: effTemper(ch),
     alignment: ch.alignment, // an equipped temper item overrides the wearer's own
     school: {
-      white: effStat(turnContext, ch, 'white'),
-      psychic: effStat(turnContext, ch, 'psychic'),
-      illusory: effStat(turnContext, ch, 'illusory'),
-      elemental: effStat(turnContext, ch, 'elemental'),
-      necromancy: effStat(turnContext, ch, 'necromancy'),
+      white: effStat(turnContext, ch, 'white', theSituation),
+      psychic: effStat(turnContext, ch, 'psychic', theSituation),
+      illusory: effStat(turnContext, ch, 'illusory', theSituation),
+      elemental: effStat(turnContext, ch, 'elemental', theSituation),
+      necromancy: effStat(turnContext, ch, 'necromancy', theSituation),
     },
     tactics: (ch.encounterPlan?.tactics ?? ['ME']).slice(),
     tacIdx: 0,

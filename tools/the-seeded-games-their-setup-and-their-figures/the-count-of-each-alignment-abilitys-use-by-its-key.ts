@@ -1,5 +1,5 @@
 // The count of each alignment ability's use by its key (B-17c): how the balance matrix counts, per realm per game, the
-// use of each of the 53 alignment abilities (ALIGNMENT_ABILITIES, src/content/alignment-abilities-their-keys-names-
+// use of each of the 54 alignment abilities (ALIGNMENT_ABILITIES, src/content/alignment-abilities-their-keys-names-
 // numbers-and-words.ts). Each key has one counting rule, and a key with none fails to compile (`satisfies
 // Record<AlignmentAbilitySlug, …>`):
 // - by a line's kind: each line of one of its kinds, for the realm the line names in a given place (the Terror
@@ -254,6 +254,22 @@ const theCommandersWhoseTacticalTheirRealmRaises = (
   });
 };
 
+/** A sworn hero's vow lifting his skills for a personal combat, for the vow given (B-09b: the Quest at a lair, the
+ *  Champion against another hero): the realm of the hero the line names, found by his name among the heroes before the
+ *  turn, when his vow is the one given. */
+const theRealmOfAHeroWhoseVowLiftsHisSkills =
+  (theVow: string) =>
+  (
+    fact: Extract<LineFact, { kind: "a sworn hero's vow lifts his skills for the fight" }>,
+    _line: ALineAsTheCountReadsIt,
+    turn: ATurnAsTheCountReadsIt,
+  ): readonly number[] =>
+    fact.theVow !== theVow
+      ? []
+      : (turn.before.characters ?? []).flatMap((c) =>
+          c.name === fact.heroName && typeof c.player === 'number' ? [c.player] : [],
+        );
+
 /** How each alignment ability's use is counted, by its key. */
 export const HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED = {
   'neutral-trade': byAFact('a realm collects its taxes', (fact, line) =>
@@ -499,6 +515,12 @@ export const HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED = {
       'another living hero of the realm holds the vow',
     ],
   },
+  // each fight at a lair whose guardians the vow's boon lifts its hero's Melee or Archery against (its bond, the gold he
+  // keeps, follows a fight won)
+  'the-vow-of-the-quest': byAFact(
+    "a sworn hero's vow lifts his skills for the fight",
+    theRealmOfAHeroWhoseVowLiftsHisSkills(ALIGNMENT_ABILITIES['the-vow-of-the-quest'].theVowItIsTheBoonAndBondOf),
+  ),
 } as const satisfies Record<AlignmentAbilitySlug, HowAnAbilitysUseIsCounted>;
 
 /** Each key's uses in a game, by realm. */

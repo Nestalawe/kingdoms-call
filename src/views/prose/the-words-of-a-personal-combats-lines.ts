@@ -14,6 +14,7 @@
 // are still handed as words; an item's equip note is written from its record since P1-12d21
 // (theWordsOfTheItemsAHeroGained).
 import { fmtRoll } from './the-words-of-a-roll-a-host-and-a-skill-shown.ts';
+import { THE_NAME_OF_EACH_VOW } from '../../content/alignment-abilities-their-keys-names-numbers-and-words.ts';
 import { theWordsOfTheSurgeonsComingTooLate } from './the-words-of-a-heros-deaths-lines.ts';
 import {
   hpGainLine,
@@ -358,6 +359,13 @@ export function theWordsOfAPersonalCombatsLine(fact: TheFactOfAPersonalCombatsLi
       return `${fact.defName} is overcome!`;
     case "the guardian has turned the hoard's magic to its own use":
       return `The ${fact.mName} has turned the hoard's magic to its own use — it bears ${fact.wieldedItemNames.join(', ')}.`;
+    case "a sworn hero's vow lifts his skills for the fight": {
+      const more = [
+        fact.theMeleeLevelsMore > 0 ? `Melee +${String(fact.theMeleeLevelsMore)}` : null,
+        fact.theArcheryLevelsMore > 0 ? `Archery +${String(fact.theArcheryLevelsMore)}` : null,
+      ].filter((w) => w !== null);
+      return `${fact.heroName} fights true to his ${THE_NAME_OF_EACH_VOW[fact.theVow]} (${more.join(', ')} in this fight).`;
+    }
     case 'the hero enters the feature':
       return `${fact.cName} ${THE_WAY_A_HERO_ENTERS_EACH_FEATURE[fact.featureName] ?? THE_WAY_A_HERO_ENTERS_EACH_FEATURE.default} the ${fact.featureName} in ${fact.provName}.`;
     case 'within lurks the guardian blocking the path':

@@ -10,6 +10,7 @@ import { theSkillsARealmHasEarnedOfAHeroAsTheWorldStands } from '../rules-on-pla
 import { skillLevel } from '../titles/perks.ts';
 import type { HeroOfSkills } from '../rules-on-plain-values/alignments-and-a-wandering-heros-hire-wage.ts';
 import type { SkillLevels } from '../../schemas/saved-game-state.ts';
+import type { TheSituationAHerosSkillIsReadIn } from '../rules/the-registry-of-content-effects.ts';
 
 // Its types (plan P1-10b18): each parameter typed as wide as the body's guards (plan P1-10's Decision 2), so each guard
 // stays. A table read by any skill's name is read through a typed local inside its function.
@@ -53,17 +54,19 @@ export function totalInit(c: { readonly skills?: Readonly<SkillLevels> | null | 
 }
 // Delegates to the module-level implementation (see skillBonusBreakdown) so the engine and the
 // player report cannot disagree about what a character's skills actually are. Equipped items only
-//, minus any Curse, plus the Crown of Command aura; capped 0..5.
+//, minus any Curse, plus the Crown of Command aura; capped 0..5. Read in a situation (B-09b: a vow's lair or its
+// personal combat), a rule that raises the skill only there counts too; 'any' where the caller names none.
 // Its return type (plan P1-10b6's claim, checked since P1-10b18): a number, for a hero. It takes a hero, never none
 // (skillBonusBreakdown counts no total for none), and reads his total through a check that holds it.
 export function effStat(
   turnContext: { readonly G: TheStateAsTheseReadIt },
   c: AHeroAsHisSkillIsRead,
   stat: string,
+  theSituation: TheSituationAHerosSkillIsReadIn = 'any',
 ): number {
   const { G } = turnContext;
   return aHerosSkillAsItIsCounted(
-    effSkillOf(c, stat, G.characters ?? [], theAlignmentOfTheRealmAHeroServes(G.players, c)),
+    effSkillOf(c, stat, G.characters ?? [], theAlignmentOfTheRealmAHeroServes(G.players, c), theSituation),
   );
 }
 /** A hero's skill as skillBonusBreakdown counts it: it counts a total for every hero (only for none does it count

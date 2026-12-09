@@ -1,5 +1,5 @@
 // The bots' valuation of each alignment ability, keyed by the ability (B-17p; BOT-V5, the requirements' answer A12):
-// one entry for each of the 52 rows of ALIGNMENT_ABILITIES (src/content/alignment-abilities-their-keys-names-numbers-
+// one entry for each of the 54 rows of ALIGNMENT_ABILITIES (src/content/alignment-abilities-their-keys-names-numbers-
 // and-words.ts), and no other. A new ability with no entry fails to compile (`satisfies Record<AlignmentAbilitySlug,
 // …>`). The content holds the rules only; what an ability is worth to a bot lives here.
 //
@@ -192,5 +192,11 @@ export const THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY = {
   'swear-a-vow': {
     how: 'chosen by a pass of the plan',
     thePass: `${THE_SIGNATURE_ORDER}: a hero of no vow on his realm's ground swears the free vow his best skill suits (theVowABotSwearsByHisBestSkill)`,
+  },
+  // the vows' boons and bonds act by themselves once sworn (the choice of a vow is Swear a Vow's, above)
+  'the-vow-of-the-quest': {
+    ...THE_TURN_APPLIES_IT,
+    whereTheBotsReadIt:
+      "botLairStrongFor (missions.ts) reads his Melee and Archery against a lair's guardians, through effSkillOf; the lair odds (simulateLairOdds) build his fighter at a lair; not the gold his bond halves",
   },
 } as const satisfies Record<AlignmentAbilitySlug, TheBotsValuationOfAnAlignmentAbility>;

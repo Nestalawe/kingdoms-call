@@ -1,6 +1,8 @@
 import { THE_ALIGNMENT_ORDERS } from '../../content/alignment-abilities-their-keys-names-numbers-and-words.ts';
 import { THE_MASTERY_ORDERS } from '../../content/mastery-orders-their-keys-names-skills-and-levels.ts';
 import { aRealmOfThisCreedMayGiveTheAlignmentOrder } from '../rules-on-plain-values/the-alignment-orders-the-names-the-form-writes-and-who-may-give-each.ts';
+import { theVowAHeroHolds } from '../rules-on-plain-values/the-vow-a-hero-holds-and-the-vows-still-free-among-his-realms-heroes.ts';
+import { theShareOfALairsGoldASwornHerosBondLetsHimKeep } from '../rules/the-registry-of-alignment-abilities.ts';
 import { kcRng } from '../rng.ts';
 import {
   ENCOUNTER_CLEAR_GOLD_BANDS,
@@ -797,9 +799,14 @@ export function resolveSearchLairOrder(
           })),
     ); // lairGold discoveries (the discoveries' registry's since plan P1-19ad: "orderOutcome: a realm's discoveries add
     // to a lair's gold"). Monster-Bane +50% hoard removed \u2014 the title is now an intel line
+    // a sworn hero's bond keeps only a share of it, rounded down; the rest is lost with the hoard (B-09b: the Vow of
+    // the Quest, "orderOutcome: a sworn hero's bond cuts the gold he wins from a lair", handed his vow)
+    const hisVow = theVowAHeroHolds(c);
+    const theShareHeKeeps = theShareOfALairsGoldASwornHerosBondLetsHimKeep(hisVow);
+    const theGoldHeKeeps = theShareHeKeeps === null ? goldFinal : Math.floor(goldFinal * theShareHeKeeps);
     theRealmIsHanded(player);
-    player.gold = (player.gold || 0) + goldFinal;
-    c.merits = (c.merits || 0) + goldFinal;
+    player.gold = (player.gold || 0) + theGoldHeKeeps;
+    c.merits = (c.merits || 0) + theGoldHeKeeps;
     setFeatureTreasure(f, 0); // the hoard is lifted
     // 2026-10-14 (batch item 8, Toby): carrying off a cleared lair's hoard no longer trains Thief
     // (it did from 2026-09-21). Stealing from a guardian mid-fight still does.
@@ -966,6 +973,22 @@ export function resolveSearchLairOrder(
           gold: gold,
           siteName: f.name,
           stolenItemNames: (f._stolenItems ?? []).slice(),
+        },
+        audience: { actor: c.player, realms: [c.player] },
+        hero: THE_HERO_WHOSE_ORDER_IS_RESOLVING,
+        phase: THE_PHASE_THE_LINE_IS_WRITTEN_IN,
+        province: prov.id,
+      });
+    // the gold his vow's bond let him keep, after the line of the lair cleared (B-09b: the Vow of the Quest)
+    if (hisVow !== null && theShareHeKeeps !== null)
+      emit(turnContext, {
+        type: 'explore',
+        fact: {
+          kind: "a sworn hero keeps only a share of a lair's gold",
+          heroName: c.name,
+          theVow: hisVow,
+          theGoldWon: goldFinal,
+          theGoldHeKeeps,
         },
         audience: { actor: c.player, realms: [c.player] },
         hero: THE_HERO_WHOSE_ORDER_IS_RESOLVING,

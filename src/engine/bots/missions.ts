@@ -1235,7 +1235,7 @@ export function botLairStrongFor(
   const n = activeItems(c).length;
   const best = Math.max(
     ...['melee', 'archery', 'elemental', 'necromancy', 'psychic', 'white'].map(
-      (k) => Number(effSkillOf(c, k, [], theAlignmentOfHisRealm)) || 0,
+      (k) => Number(effSkillOf(c, k, [], theAlignmentOfHisRealm, "against a lair's guardians")) || 0, // a vow's boon there too
     ),
   );
   return n >= Number(BOT_LAIR_STRONG_ITEMS()[g]) || best >= Number(BOT_LAIR_STRONG_SKILL()[g]);

@@ -157,8 +157,8 @@ export function resolveChallengeOrder(turnContext: TurnContext, c: Character, ta
     return;
   }
   markProvinceCombat(prov, [c.player, foe.player]); // purple swords: a personal duel, not a field battle
-  const A = pcCharCombatant(turnContext, c),
-    B = pcCharCombatant(turnContext, foe);
+  const A = pcCharCombatant(turnContext, c, "in personal combat outside a battle's duel"),
+    B = pcCharCombatant(turnContext, foe, "in personal combat outside a battle's duel");
   const aScore = (A.melee + A.archery) * 3 + (c.hp || 20) + d100() / 4;
   const bScore = (B.melee + B.archery) * 3 + (foe.hp || 20) + d100() / 4;
   const win = aScore >= bScore;

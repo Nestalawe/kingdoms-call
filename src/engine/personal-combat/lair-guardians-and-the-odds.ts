@@ -26,6 +26,7 @@ import {
   pcCharCombatant,
   pcHasRanged,
   pcMonsterCombatant,
+  theLineOfASwornHerosVowThatLiftsHisSkillsInAFight,
 } from './speed-encounter-plans-and-combatants.ts';
 import { resolvePersonalCombat } from './resolve-personal-combat.ts';
 import { DUEL_FLEE_DROP } from './duels-and-character-encounters.ts';
@@ -258,7 +259,7 @@ export function simulateLairOdds(
         (mc.hp ?? 0) ||
         KC_A_FIGHTERS_HIT_POINTS_AS_HE_ENTERS_A_PERSONAL_COMBAT.theMostHpOfAGuardianWhoseRecordHoldsNone;
       mc.hp = mc._hpFull;
-      const hero = pcCharCombatant(turnContext, hc);
+      const hero = pcCharCombatant(turnContext, hc, "against a lair's guardians");
       const tactics = hc.encounterPlan.tactics;
       if (!tactics) throw new TypeError("Cannot read properties of undefined (reading 'slice')"); // set just above
       hero.tactics = tactics.slice();
@@ -336,9 +337,12 @@ export function resolveEncounter(
     });
   }
   pushBattlecry(narrative, c, `the ${m.name}`);
+  // a sworn hero's vow that lifts his skills against a lair's guardians (B-09b: the Quest) says so
+  const theVowsLine = theLineOfASwornHerosVowThatLiftsHisSkillsInAFight(turnContext, c, "against a lair's guardians");
+  if (theVowsLine) narrate(narrative, theVowsLine);
 
   // ── Build both sides and hand the fight to the engine ──
-  const hero = pcCharCombatant(turnContext, c);
+  const hero = pcCharCombatant(turnContext, c, "against a lair's guardians");
   if (Array.isArray(tactics) && tactics.length) hero.tactics = tactics.slice();
   // this fight is against a lair guardian. Nothing reads the mark now (KD-203): every hit, in every fight, is held to
   // half the target's most HP (R-248, aHitHeldToHalfHisMostHp).
