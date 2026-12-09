@@ -68,7 +68,7 @@ function hisFighter(
   const holds = (t: TheTitle) => his.includes(t);
   const was = kcRng.use(() => 0.5);
   try {
-    const f = pcCharCombatant(tc as never, hero);
+    const f = pcCharCombatant(tc as never, hero, 'any');
     const m = effStat(tc as never, hero, 'melee');
     const a = effStat(tc as never, hero, 'archery');
     const meleeBefore = m + (holds('duelist') ? 1 : 0) + (holds('widowmaker') ? 1 : 0) + (holds('relichunter') ? 1 : 0);

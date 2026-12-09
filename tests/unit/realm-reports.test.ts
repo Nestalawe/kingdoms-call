@@ -816,6 +816,8 @@ describe("one realm's report on a world staged for it", () => {
     const theWages = (heLeads: Hero['armies'], heHoldsIt: boolean) => {
       const S = world();
       delete realmOf(S, 0)._lastWages;
+      // (each world is drawn afresh: realm 0 of no creed that cuts a wage, Shield of the Realm's half since B-09b)
+      realmOf(S, 0).alignment = 'Neutral';
       const king = kingOf(S, 0);
       king.armies = heLeads;
       const theWorld = S as unknown as { turn: number };
@@ -837,6 +839,8 @@ describe("one realm's report on a world staged for it", () => {
     const theWages = (titlesPublic: boolean, theHolder: 'ours' | 'theirs') => {
       const S = world();
       delete realmOf(S, 0)._lastWages;
+      // (each world is drawn afresh: realm 0 of no creed that cuts a wage, Shield of the Realm's half since B-09b)
+      realmOf(S, 0).alignment = 'Neutral';
       const king = kingOf(S, 0);
       king.armies = [0, 1, 2].map(() => ({ type: 'Gilded Lances', quality: 'Average' }));
       const theWorld = S as unknown as { turn: number };

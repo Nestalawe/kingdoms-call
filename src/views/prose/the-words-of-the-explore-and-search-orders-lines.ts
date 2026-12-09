@@ -6,6 +6,7 @@
 // fact since plan P1-13z), a guardian's kind (monsterCatLabel), the odds' bands (rumourOddsBand) and whether an item is
 // legendary (isLegendaryItem) are on plain values, and fmtRoll and a list of items (itemNameList) the prose's, on the
 // values a fact holds. A kind with no words here is a compile error (the `never` below).
+import { THE_NAME_OF_EACH_VOW } from '../../content/alignment-abilities-their-keys-names-numbers-and-words.ts';
 import type {
   ASiteFoundAsTheLineNamesIt,
   AnItemAsItsLoreIsTold,
@@ -154,6 +155,8 @@ export function theWordsOfTheExploreAndSearchOrdersLine(fact: TheFactOfTheExplor
       return `Among the bones of the fallen, ${fact.heroName} recovers ${itemNameList(fact.items, false)}.`;
     case 'a hero clears a lair that holds no magic':
       return `Victory! ${fact.heroName} claims ${String(fact.gold)}g from the ${fact.siteName}, though the lair holds no magic${fact.stolenItemNames.length ? ` — a thief got here first and lifted ${fact.stolenItemNames.join(', ')}` : ''}.`;
+    case "a sworn hero keeps only a share of a lair's gold":
+      return `${fact.heroName} keeps only ${String(fact.theGoldHeKeeps)}g of the ${String(fact.theGoldWon)}g, true to his ${THE_NAME_OF_EACH_VOW[fact.theVow]}.`;
     case 'a hero is forced to retreat from a lair':
       return `${fact.heroName} is forced to retreat from the ${fact.siteName}, wounded. HP: ${String(fact.hp)}/${String(fact.maxHp)}${fact.theHitWasHeldBack ? `. ${THE_WORDS_OF_A_HIT_THE_HALF_CAP_HELD_BACK}` : ''}`;
     case 'a hero lacks the Explorer mastery to Chart the Unknown':

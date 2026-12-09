@@ -1,5 +1,5 @@
 // The count of each alignment ability's use by its key
-// (tools/the-seeded-games-their-setup-and-their-figures/the-count-of-each-alignment-abilitys-use-by-its-key.ts, B-17c): each of the 52 keys has one counting rule, and a map that leaves one out isn't the map's type. Each
+// (tools/the-seeded-games-their-setup-and-their-figures/the-count-of-each-alignment-abilitys-use-by-its-key.ts, B-17c): each of the 59 keys has one counting rule, and a map that leaves one out isn't the map's type. Each
 // kind of rule counts for the realm it should and only for a realm of its ability's alignment: a line's kind, from the
 // place the line names the realm; an order that takes effect, from the lines it writes when it does (each refusal of
 // each order is no use: A14); a fact, from what the fact records; the state,
@@ -85,8 +85,8 @@ describe('the map', () => {
     expect(aMapLessOneKeyIsNotTheMapsType).toBe(false);
     expect(theWholeMapIsTheMapsType).toBe(true);
   });
-  test('one battle factor is not countable yet and three are stand-ins: 48 of the 52 keys count a use', () => {
-    expect(Object.keys(HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED)).toHaveLength(52);
+  test('one battle factor is not countable yet and three are stand-ins: 55 of the 59 keys count a use', () => {
+    expect(Object.keys(HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED)).toHaveLength(59);
     expect(THE_KEYS_NOT_COUNTABLE_YET).toEqual(['home-of-the-wild']);
     expect(THE_KEYS_COUNTED_BY_A_STAND_IN).toEqual([
       'creatures-follow-without-a-druid',
@@ -129,15 +129,10 @@ describe('the map', () => {
       'consecrated-ground-weakens-an-unholy-attacker': [
         "the consecrated ground of the province weakens the attacker's host: its second target",
       ],
-      'righteous-defence': [
+      'shield-of-the-realm': [
         "the defender's host defends ground held justly: each realm it names but its actor",
         'the defenders of a province defend ground held justly: each realm it names but its actor',
-      ],
-      'banner-of-fellowship': [
-        "a contingent joins a hero's assault on a guarded province: its actor",
-        'a contingent cannot link up in time against a guarded province: its actor',
-        "a contingent joins a hero's assault on a rival's province: its actor",
-        "a contingent misses the timing against a rival's province: its actor",
+        'a defender rides out across his realm under the Shield of the Realm: its actor',
       ],
       'reign-of-fear': ['the province still cowers under a reign of fear: each realm it names'],
       'the-deathless-march': ["the loser's skeletal host stands its ground in a deathless march: each realm it names"],
@@ -163,15 +158,9 @@ describe('each kind of rule', () => {
     expect(theUsesOf('zeal-of-a-divine-realm', aTurn({ lines: [zeal, zeal] })), 'Divine zeal').toEqual({ 0: 2 });
     expect(theUsesOf('zeal-of-an-evil-realm', aTurn({ lines: [zeal] })), "the Evil attacker's not counted").toEqual({});
   });
-  test("a line's kind, each place: the attacker's savage fury, the Banner's roll, a blood harvest on either side", () => {
+  test("a line's kind, each place: the attacker's savage fury, a blood harvest on either side", () => {
     const fury = aLine({ kind: "the attacker's monsters are driven to savage fury", actor: 1, targets: [1, 0] });
     expect(theUsesOf('savage-fury', aTurn({ lines: [fury] })), 'the Evil attacker').toEqual({ 1: 1 });
-    const roll = aLine({
-      kind: 'a contingent cannot link up in time against a guarded province',
-      actor: 4,
-      targets: [4],
-    });
-    expect(theUsesOf('banner-of-fellowship', aTurn({ lines: [roll] })), "the Good hero's roll").toEqual({ 4: 1 });
     const kind = 'the blood harvest claims offerings from the fallen enemy units';
     const asTheAttacker = aLine({ kind, actor: 5, targets: [5, 1] });
     const asTheDefender = aLine({ kind, actor: 1, targets: [1, 5] });
@@ -182,19 +171,19 @@ describe('each kind of rule', () => {
       5: 1,
     });
   });
-  test("righteous defence: the Good realm defending, a hero's host or a province's own, never the Good attacker", () => {
+  test("Shield of the Realm (B-09b): the Good realm defending, a hero's host or a province's own, never the Good attacker", () => {
     const kinds = [
       "the defender's host defends ground held justly",
       'the defenders of a province defend ground held justly',
     ] as const;
     for (const kind of kinds) {
       const defending = aLine({ kind, actor: 1, targets: [1, 4] });
-      expect(theUsesOf('righteous-defence', aTurn({ lines: [defending] })), `${kind}: the Good defender`).toEqual({
+      expect(theUsesOf('shield-of-the-realm', aTurn({ lines: [defending] })), `${kind}: the Good defender`).toEqual({
         4: 1,
       });
       // a hero of no realm attacks: the line names the defender's realm alone
       const byNoRealm = aLine({ kind, actor: null, targets: [4] });
-      expect(theUsesOf('righteous-defence', aTurn({ lines: [byNoRealm] })), `${kind}: no attacking realm`).toEqual({
+      expect(theUsesOf('shield-of-the-realm', aTurn({ lines: [byNoRealm] })), `${kind}: no attacking realm`).toEqual({
         4: 1,
       });
     }
@@ -202,9 +191,15 @@ describe('each kind of rule', () => {
     const twoGood = { ...WORLD, players: WORLD.players.map((p, seat) => (seat === 3 ? { alignment: 'Good' } : p)) };
     const goodOnGood = aLine({ kind: kinds[0], actor: 3, targets: [3, 4] });
     expect(
-      theUsesOf('righteous-defence', aTurn({ before: twoGood, after: twoGood, lines: [goodOnGood] })),
+      theUsesOf('shield-of-the-realm', aTurn({ before: twoGood, after: twoGood, lines: [goodOnGood] })),
       'the Good defender, not the Good attacker',
     ).toEqual({ 4: 1 });
+  });
+  test("Shield of the Realm's ride-out (B-09b, R-264): the Good general's realm, which the line names as its actor", () => {
+    const kind = 'a defender rides out across his realm under the Shield of the Realm';
+    expect(theUsesOf('shield-of-the-realm', aTurn({ lines: [aLine({ kind, actor: 4, targets: [] })] }))).toEqual({
+      4: 1,
+    });
   });
   test("the Terror doctrine: the realm whose Terror lies on the line's province, else the Evil realms the line names", () => {
     // realms 1 and 2 both Evil: a battle between them names both
@@ -433,6 +428,208 @@ describe('each kind of rule', () => {
   test('a stand-in from the state: the companies of the risen dead an Undead realm leads', () => {
     expect(theUsesOf('the-risen-dead-follow-only-the-undead', aTurn({})), 'one of two companies').toEqual({ 2: 1 });
   });
+  test("by a fact: a Good realm's commander whose Tactical a battle between heroes counts a level higher", () => {
+    const before: TheWorldAsTheCountReadsIt = {
+      ...WORLD,
+      characters: [
+        ...(WORLD.characters ?? []),
+        { id: 15, name: 'Wren', player: 4, alive: true, alignment: 'Divine', skills: { tactical: 2 }, armies: [] },
+        { id: 16, name: 'Bram', player: 4, alive: true, alignment: 'Good', skills: { tactical: 0 }, armies: [] },
+        { id: 17, name: 'Tamsin', player: 4, alive: true, alignment: 'Good', skills: { tactical: 5 }, armies: [] },
+        { id: 18, name: 'Osric', player: 3, alive: true, alignment: 'Good', skills: { tactical: 4 }, armies: [] },
+      ],
+    };
+    const aForce = (heroName: string, tacticalLevel: number | null) =>
+      aLine({
+        kind: 'a force drawn up for battle',
+        fact: {
+          kind: 'a force drawn up for battle',
+          theForce: { kind: 'a hero, with the realm he serves', heroName, servesARealm: true, realmName: 'Ashford' },
+          fallenCommandersName: null,
+          color: null,
+          neutral: false,
+          guard: false,
+          role: 'attacker',
+          howItComesOn: { itsVerbs: 'an attack', verbIndex: 0, provName: 'Thornmere', armyStrength: 40, tacticalLevel },
+          armies: [],
+        },
+      });
+    const lines = [aForce('Wren', 3), aForce('Bram', 0), aForce('Tamsin', 5), aForce('Osric', 4), aForce('Wren', null)];
+    expect(theUsesOf('good-alignment-skill', aTurn({ before, lines })), "Wren's one battle").toEqual({ 4: 1 });
+  });
+  test('by a fact: a Good hero sworn to the Quest whose vow lifts his skills at a lair, or to the Champion against a hero (another vow, or another realm, no use)', () => {
+    const before: TheWorldAsTheCountReadsIt = {
+      ...WORLD,
+      characters: [
+        ...(WORLD.characters ?? []),
+        { id: 15, name: 'Wren', player: 4, alive: true, alignment: 'Good', skills: { melee: 3 }, armies: [] },
+        { id: 16, name: 'Bram', player: 4, alive: true, alignment: 'Good', skills: { melee: 3 }, armies: [] },
+        { id: 18, name: 'Osric', player: 3, alive: true, alignment: 'Good', skills: { melee: 3 }, armies: [] },
+      ],
+    };
+    const aLift = (heroName: string, theVow: 'quest' | 'champion') =>
+      aLine({
+        kind: "a sworn hero's vow lifts his skills for the fight",
+        fact: {
+          kind: "a sworn hero's vow lifts his skills for the fight",
+          heroName,
+          theVow,
+          theMeleeLevelsMore: 2,
+          theArcheryLevelsMore: 2,
+        },
+      });
+    const lines = [aLift('Wren', 'quest'), aLift('Bram', 'champion'), aLift('Osric', 'quest')];
+    expect(theUsesOf('the-vow-of-the-quest', aTurn({ before, lines })), "Wren's one lair").toEqual({ 4: 1 });
+    // the same line for the Champion (B-09b item 9): Bram's one fight with another hero
+    expect(theUsesOf('the-vow-of-the-champion', aTurn({ before, lines })), "Bram's one fight").toEqual({ 4: 1 });
+  });
+  test('by a fact: a Good commander sworn to the Banner whose host it strengthens attacking (another vow, no use)', () => {
+    const before: TheWorldAsTheCountReadsIt = {
+      ...WORLD,
+      characters: [
+        ...(WORLD.characters ?? []),
+        { id: 15, name: 'Wren', player: 4, alive: true, alignment: 'Good', skills: {}, armies: [] },
+        { id: 16, name: 'Bram', player: 4, alive: true, alignment: 'Good', skills: {}, armies: [] },
+      ],
+    };
+    const aCharge = (heroName: string, theVow: 'banner' | 'quest') =>
+      aLine({
+        kind: "a sworn commander's vow carries his host into land not his realm's",
+        fact: {
+          kind: "a sworn commander's vow carries his host into land not his realm's",
+          atkName: { heroName, leaderless: false },
+          theVow,
+          theFactor: 1.5,
+        },
+      });
+    const lines = [aCharge('Wren', 'banner'), aCharge('Bram', 'quest')];
+    expect(theUsesOf('the-vow-of-the-banner', aTurn({ before, lines })), "Wren's one battle").toEqual({ 4: 1 });
+  });
+  test("by a fact: each wounded friend a hero sworn to Mercy tends at the turn's end, for the healer's realm (B-09b, item 10)", () => {
+    const before: TheWorldAsTheCountReadsIt = {
+      ...WORLD,
+      characters: [
+        ...(WORLD.characters ?? []),
+        { id: 15, name: 'Wren', player: 4, alive: true, alignment: 'Good', skills: {}, armies: [] },
+        { id: 16, name: 'Bram', player: 3, alive: true, alignment: 'Good', skills: {}, armies: [] },
+      ],
+    };
+    const aTending = (healerName: string, healedName: string) =>
+      aLine({
+        kind: "a sworn hero's vow tends a friend's wounds",
+        fact: {
+          kind: "a sworn hero's vow tends a friend's wounds",
+          healerName,
+          healedName,
+          vow: 'mercy',
+          healsHimself: healerName === healedName,
+          hpGained: 5,
+          hp: 15,
+          maxHp: 20,
+        },
+      });
+    const lines = [aTending('Wren', 'Wren'), aTending('Wren', 'Bram')];
+    // Wren of realm 4 tends herself and Bram of an allied realm: two uses, both her realm's
+    expect(theUsesOf('the-vow-of-mercy', aTurn({ before, lines })), "Wren's two friends").toEqual({ 4: 2 });
+  });
+  test('by a fact: each spell cast by a hero sworn to the Lore in a school he has a level in (another vow, or a school he has none in, no use; B-09b, item 11)', () => {
+    const before: TheWorldAsTheCountReadsIt = {
+      ...WORLD,
+      characters: [
+        ...(WORLD.characters ?? []),
+        {
+          id: 15,
+          name: 'Wren',
+          player: 4,
+          alive: true,
+          alignment: 'Good',
+          skills: { white: 2 },
+          armies: [],
+          vow: 'lore',
+        },
+        {
+          id: 16,
+          name: 'Bram',
+          player: 4,
+          alive: true,
+          alignment: 'Good',
+          skills: { white: 2 },
+          armies: [],
+          vow: 'quest',
+        },
+      ],
+    };
+    const aCast = (heroName: string, trainedLevel: number) =>
+      aLine({
+        kind: "a spell's cast is rolled",
+        fact: {
+          kind: "a spell's cast is rolled",
+          heroName,
+          spellName: 'Heal',
+          school: 'white',
+          spellLevel: 3,
+          trainedLevel,
+          byAnItem: false,
+          chance: 60,
+          roll: 20,
+        },
+      });
+    const lines = [aCast('Wren', 2), aCast('Wren', 0), aCast('Bram', 2)];
+    expect(theUsesOf('the-vow-of-the-lore', aTurn({ before, lines })), "Wren's one cast").toEqual({ 4: 1 });
+  });
+  test('by a fact: each unpaid hero of a Good realm who stays in its service, for his realm (B-09b, item 12)', () => {
+    const aStay = (heroName: string, actor: number) =>
+      aLine({
+        kind: 'a hero of a loyal heart stays unpaid',
+        actor,
+        fact: { kind: 'a hero of a loyal heart stays unpaid', heroName, realmName: 'Realm' },
+      });
+    expect(theUsesOf('loyal-hearts', aTurn({ lines: [aStay('Wren', 4), aStay('Bram', 4)] })), 'two stay').toEqual({
+      4: 2,
+    });
+  });
+  test("by a fact: the Victor's Choice taken by the winning side's Good realm; Mercy on a company not taken is no use", () => {
+    const aChoice = (
+      theVictorsSide: 'the attacker' | 'the defender',
+      theChoice: Extract<
+        NonNullable<ALineAsTheCountReadsIt['fact']>,
+        { kind: "the victor's choice after the battle" }
+      >['theChoice'],
+    ) =>
+      aLine({
+        kind: "the victor's choice after the battle",
+        targets: theVictorsSide === 'the attacker' ? [4, 1] : [1, 4],
+        fact: { kind: "the victor's choice after the battle", victorName: 'Bram', theVictorsSide, theChoice },
+      });
+    const parole = { kind: 'the beaten companies are granted parole', companies: 2, gold: 6 } as const;
+    const tended = {
+      kind: 'his best fallen company is tended',
+      unitName: 'the Red Hand',
+      unitType: 'Men-at-Arms',
+      qualityAfter: 'Average',
+    } as const;
+    const mercy = (whatBecomesOfIt: 'it joins him' | 'his realm cannot pay') =>
+      ({
+        kind: 'the best beaten company is shown mercy',
+        whatBecomesOfIt,
+        unitName: 'the White Shields',
+        unitType: 'Shieldwall Levies',
+        quality: 'Green',
+        gold: 1,
+      }) as const;
+    const lines = [
+      aChoice('the attacker', parole),
+      aChoice('the defender', tended),
+      aChoice('the attacker', mercy('it joins him')),
+      aChoice('the attacker', mercy('his realm cannot pay')),
+    ];
+    expect(
+      theUsesOf('the-victors-choice', aTurn({ lines })),
+      "three choices that took effect, the Good realm's",
+    ).toEqual({
+      4: 3,
+    });
+  });
   test('the set-up: once for each realm of its alignment at the making, and never in a turn', () => {
     const uses = noUsesYet();
     countTheSetUp(WORLD, uses);
@@ -448,10 +645,10 @@ describe('each kind of rule', () => {
 // the order taking effect once.
 const A_REALM_OF_EACH_ORDER = {
   consecrate: 0,
-  'call-to-arms': 4,
   broker: 3,
   'harvest-the-field': 2,
   'perform-rite': 5,
+  'swear-a-vow': 4,
   'neutral-scholars': 3,
 } as const;
 type AnOrdersKey = keyof typeof A_REALM_OF_EACH_ORDER;
@@ -462,12 +659,6 @@ const EACH_ORDER_TAKING_EFFECT: Readonly<Record<AnOrdersKey, LineFact>> = {
     provinceName: 'Thornmere',
     consecrated: 2,
     limit: 3,
-  },
-  'call-to-arms': {
-    kind: 'the folk answer a Call to Arms',
-    provinceName: 'Ashfen',
-    quality: 'Green',
-    unitType: 'Shieldwall Levies',
   },
   broker: { kind: 'the brokers buy word from a province', heroName: 'Corran', provinceName: 'Thornmere' },
   'harvest-the-field': {
@@ -486,6 +677,7 @@ const EACH_ORDER_TAKING_EFFECT: Readonly<Record<AnOrdersKey, LineFact>> = {
     count: 1,
     empowered: [{ name: 'Red Axes', quality: 'Veteran' }],
   },
+  'swear-a-vow': { kind: 'a hero swears a vow', heroName: 'Aldwyn', vow: 'quest', provinceName: 'Thornmere' },
   'neutral-scholars': {
     kind: "a Sage's discovery roll",
     field: '',
@@ -531,21 +723,6 @@ const EACH_REFUSAL: readonly (readonly [AnOrdersKey, LineFact])[] = [
       provinceName: 'Thornmere',
     },
   ],
-  ['call-to-arms', { kind: "only a Good realm's folk answer a Call to Arms", heroName: 'Dunstan' }],
-  ['call-to-arms', { kind: "only the king's voice carries the Call to Arms", heroName: 'Dunstan' }],
-  [
-    'call-to-arms',
-    {
-      kind: "the king has already given a king's order of this kind this turn",
-      heroName: 'Dunstan',
-      orderName: 'Call to Arms',
-    },
-  ],
-  ['call-to-arms', { kind: 'a Call to Arms must name a province of the realm', heroName: 'Dunstan' }],
-  [
-    'call-to-arms',
-    { kind: 'only the folk of settled land answer a Call to Arms', heroName: 'Dunstan', provinceName: 'the Grey Sea' },
-  ],
   ['broker', { kind: 'only a Neutral crown keeps brokers', heroName: 'Corran' }],
   ['broker', { kind: "only the king commands the realm's brokers", heroName: 'Corran' }],
   [
@@ -588,6 +765,26 @@ const EACH_REFUSAL: readonly (readonly [AnOrdersKey, LineFact])[] = [
   ],
   ['perform-rite', { kind: 'a hero cannot afford the Wild Hunt offerings', heroName: 'Hrolf', price: 30 }],
   ['perform-rite', { kind: 'a hero makes no Blood Offering', heroName: 'Hrolf' }],
+  ['swear-a-vow', { kind: 'a hero whose realm keeps no vows cannot swear one', heroName: 'Aldwyn' }],
+  ['swear-a-vow', { kind: 'a Swear a Vow order names no vow', heroName: 'Aldwyn' }],
+  ['swear-a-vow', { kind: 'a hero who has sworn a vow swears no other', heroName: 'Aldwyn', vow: 'mercy' }],
+  [
+    'swear-a-vow',
+    { kind: 'a vow is sworn only in a province of the realm', heroName: 'Aldwyn', provinceName: 'Ashfen' },
+  ],
+  [
+    'swear-a-vow',
+    {
+      kind: 'another living hero of the realm holds the vow',
+      heroName: 'Aldwyn',
+      vow: 'banner',
+      holderName: 'Bertram',
+    },
+  ],
+  [
+    'swear-a-vow',
+    { kind: 'a hero who leads companies cannot swear a vow whose bond forbids them', heroName: 'Aldwyn', vow: 'mercy' },
+  ],
   ['neutral-scholars', { kind: 'a hero without Sage learning cannot research', heroName: 'Dunne' }],
   [
     'neutral-scholars',

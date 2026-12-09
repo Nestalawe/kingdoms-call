@@ -8,6 +8,7 @@
 // tells it (theBeastCommandAsALineTellsIt, world/tables.ts), and why a hand-over at sea is refused as a record of its
 // values; the prose writes every word (src/views/prose/the-words-of-the-army-orders-lines.ts). Each is filed on its
 // own, with the audience its event names (Decision 6: its event's).
+import type { AVow } from '../../content/alignment-abilities-their-keys-names-numbers-and-words.ts';
 import type { TheAudienceOfAKindOfLine } from '../turn/events-and-their-audiences.ts';
 import type { AUnitAsDescribeArmyNamesIt } from '../dice-and-army-names.ts';
 import type { ABeastCommandAsALineTellsIt } from '../world/tables.ts';
@@ -21,6 +22,13 @@ export type WhyAHandOverAtSeaIsRefused =
 /** What a line of the army orders records. */
 export type TheFactOfTheArmyOrdersLine =
   | { kind: 'a hero has no companies to hand over'; heroName: string }
+  | {
+      kind: 'a comrade whose vow forbids him companies is handed none';
+      heroName: string;
+      recipientName: string;
+      /** The vow whose bond forbids him companies (B-09b: the Vow of Mercy). */
+      vow: AVow;
+    }
   | {
       kind: 'the comrade named to take the companies had already marched on';
       heroName: string;
@@ -172,6 +180,7 @@ export const THE_AUDIENCE_OF_EACH_KIND_OF_THE_ARMY_ORDERS_LINE: Readonly<
   Record<TheFactOfTheArmyOrdersLine['kind'], Extract<TheAudienceOfAKindOfLine, "its event's">>
 > = {
   'a hero has no companies to hand over': "its event's",
+  'a comrade whose vow forbids him companies is handed none': "its event's",
   'the comrade named to take the companies had already marched on': "its event's",
   'companies can be handed only to a comrade of the realm standing here': "its event's",
   'a hero cannot garrison companies in a province his realm does not hold': "its event's",

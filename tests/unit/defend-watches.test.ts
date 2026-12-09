@@ -127,6 +127,12 @@ const inDefendZone = theDefendWatch.inDefendZone as unknown as (
   c: Character,
   P: Province | null,
 ) => boolean;
+const inDefendZoneOfReach = theDefendWatch.inDefendZone as unknown as (
+  tc: TurnContext,
+  c: Character,
+  P: Province | null,
+  theProvincesHeRidesOutAcross: number,
+) => boolean;
 const defendBattleLocked = theDefendWatch.defendBattleLocked as unknown as (
   tc: TurnContext,
   c: Character,
@@ -561,6 +567,99 @@ function stageMarching(m: Marching) {
   });
   return { b, cs };
 }
+
+// Shield of the Realm's ride-out (B-09b, R-264): a host of a Good realm on Defend rides out up to two provinces to a
+// province of its realm an enemy column marches into, a march of a move point a province, never through a province
+// where an enemy host stands; a host of any other creed only next door.
+describe("Shield of the Realm's ride-out (B-09b, R-264): a Good realm's host on Defend rides out up to 2 provinces", () => {
+  /** Realm 0 of the creed given holds P, two provinces from the middle, where its general stands on watch with the land
+   *  points given; realm 1's column marches into P from beside it. With `blocked`, a host of realm 1 stands in every
+   *  province between the middle and P. Returns the general, the board and P. */
+  const theRide = (alignment: string, { blocked = false, land = 2 } = {}) => {
+    const b = board();
+    b.G.players.forEach((pl, i) => {
+      (pl as { alignment?: string }).alignment = i === 0 ? alignment : 'Neutral';
+    });
+    const P = must(b.ring2[0], 'a province two from the middle');
+    b.own(P, 0);
+    const between = b.ring1.filter((m) => b.nbrs(m).includes(P));
+    const d = hero(b, { player: 0, at: b.X, troops: 2, watch: true, land });
+    if (blocked) for (const m of between) hero(b, { player: 1, at: m, troops: 1 });
+    const from = must(
+      b.nbrs(P).find((q) => q !== b.X && !b.ring1.includes(q) && b.ring2.includes(q)),
+      'a province beside P, two from the middle',
+    );
+    const e = hero(b, { player: 1, at: from, troops: 2 });
+    move(b, e, P);
+    runDefendReactions(b.tc, PH, buildPhaseIntents(b.tc, PH));
+    return { b, d, e, P, between };
+  };
+
+  test('a Good general two provinces away rides out to it, spending a point a province, and stands there first', () => {
+    const { b, d, e, P } = theRide('Good');
+    expect(d.location).toBe(P.id);
+    expect(points(b, d)).toEqual({ land: 0, sea: 0 });
+    expect(d._defendReactedPhase).toBe(PH);
+    expect(linesOf(b, d).map((l) => l.text)).toEqual([
+      `🛡 Shield of the Realm — ${d.name} is standing watch — word reaches them that ${e.name} is crossing into ${P.name}, 2 provinces away. They break camp at once and ride to meet the threat.`,
+    ]);
+  });
+
+  test('a Neutral general two provinces away stays: his watch reaches only next door', () => {
+    const { b, d } = theRide('Neutral');
+    expect(d.location).toBe(b.X.id);
+    expect(points(b, d)).toEqual({ land: 2, sea: 0 });
+    expect(linesOf(b, d)).toEqual([]);
+  });
+
+  test('a Good general stays where an enemy host stands in every province on the way', () => {
+    const { b, d, between } = theRide('Good', { blocked: true });
+    expect(between.length).toBeGreaterThan(0);
+    expect(d.location).toBe(b.X.id);
+    expect(points(b, d)).toEqual({ land: 2, sea: 0 });
+    expect(linesOf(b, d)).toEqual([]);
+  });
+
+  test('a Good general with one point left stays: the ride costs a point a province', () => {
+    const { b, d } = theRide('Good', { land: 1 });
+    expect(d.location).toBe(b.X.id);
+    expect(points(b, d)).toEqual({ land: 1, sea: 0 });
+  });
+
+  test('a Good general whose own province is marched on too holds it, and rides nowhere', () => {
+    const b = board();
+    b.G.players.forEach((pl, i) => {
+      (pl as { alignment?: string }).alignment = i === 0 ? 'Good' : 'Neutral';
+    });
+    const P = must(b.ring2[0], 'a province two from the middle');
+    b.own(P, 0);
+    b.own(b.X, 0);
+    const d = hero(b, { player: 0, at: b.X, troops: 2, watch: true, land: 2 });
+    const from = must(
+      b.nbrs(P).find((q) => q !== b.X && !b.ring1.includes(q) && b.ring2.includes(q)),
+      'a province beside P, two from the middle',
+    );
+    move(b, hero(b, { player: 1, at: from, troops: 2 }), P);
+    move(b, hero(b, { player: 1, at: must(b.ring1[3], 'a neighbour of the middle'), troops: 1 }), b.X);
+    runDefendReactions(b.tc, PH, buildPhaseIntents(b.tc, PH));
+    expect(d.location).toBe(b.X.id);
+    expect(linesOf(b, d).map((l) => l.text)).toEqual([
+      `${d.name} holds ${b.X.name} rather than march to its neighbours — the enemy is already at this gate.`,
+    ]);
+  });
+
+  test("a Good general's watch reaches two provinces, a Neutral one's next door (the zone the bots read too)", () => {
+    const b = board();
+    const c = hero(b, { player: 0, at: b.X, watch: true });
+    const zone = (reach: number) =>
+      b.near
+        .filter((P) => inDefendZoneOfReach(b.tc, c, P, reach))
+        .map((P) => P.id)
+        .sort((x, y) => x - y);
+    expect(zone(2)).toEqual(b.near.map((P) => P.id).sort((x, y) => x - y));
+    expect(zone(1)).toEqual([b.X, ...b.ring1].map((P) => P.id).sort((x, y) => x - y));
+  });
+});
 
 describe('the ride-out before the marches (runDefendReactions)', () => {
   test('a general rides at most once, into his realm’s province next door that the heaviest enemy column enters', () => {

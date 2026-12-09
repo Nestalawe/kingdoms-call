@@ -624,18 +624,8 @@ const TheWeightsOfAnInfiltrationAndAConsecrationSchema = z.object({
   whatEachStepAwayTakesOffAConsecrationTarget: z.number(),
 });
 
-/** Where a Call to Arms goes, what a Broker's hire weighs and when a host makes a Blood Offering (botSignaturePre, botRitePre, bots/missions.ts). */
+/** What a Broker's hire weighs and when a host makes a Blood Offering (botSignaturePre, botRitePre, bots/missions.ts). */
 const TheWeightsOfTheSignatureOrdersSchema = z.object({
-  /** A Call to Arms raises its garrison only in the capital or in a province that pays at least this much tax; poorer land is skipped. The rule itself allows any province, so the limit is a bot's judgement, not the engine's. */
-  theTaxBelowWhichAProvinceOtherThanTheCapitalIsPassedOverForACallToArms: z.number(),
-  /** A province already holding this many garrison companies or more is passed over for a Call to Arms. */
-  theGarrisonsThatTurnACallToArmsAway: z.number(),
-  /** A province on the frontier adds this to its worth as the place for a Call to Arms. */
-  theWorthOfAFrontierProvinceToACallToArms: z.number(),
-  /** The realm's capital adds this to its worth as the place for a Call to Arms. */
-  theWorthOfTheCapitalToACallToArms: z.number(),
-  /** Each garrison company already in a province takes this off its worth as the place for a Call to Arms. */
-  whatEachGarrisonTakesOffACallToArmsTarget: z.number(),
   /** Each point of the realm's liking for a wanderer adds this to his worth as a hire through a Broker. */
   theWorthOfEachPointOfHireBiasToABrokersHire: z.number(),
   /** A host that cannot hunt makes a Blood Offering when it holds this many units or more that are not summoned. */
@@ -1267,9 +1257,6 @@ const TheWeightsOfATuningOfAnAlignmentSchema = z.object({
    *  margin by this (below one: it attacks at a lower bar). */
   theFactorAKingsAttackMarginIsTakenByWhenARealmHoldsTheAbilityThatReturnsAFallenKingAndAHeroStandsConsecrated:
     z.number(),
-  /** A realm that holds the ability that adds to unifying multiplies its assault margin by this (below one: a lower
-   *  bar). */
-  theFactorTheAssaultMarginIsTakenByWhenARealmHoldsTheAbilityThatAddsToUnifying: z.number(),
   /** A realm that holds the ability that takes a share of the tax on capture multiplies the weight of a target's tax in
    *  its score by this. */
   theFactorTheTaxScoreWeightIsTakenByWhenARealmHoldsTheAbilityThatTakesAShareOfTheTaxOnCapture: z.number(),

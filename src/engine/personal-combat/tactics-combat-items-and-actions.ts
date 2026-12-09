@@ -632,6 +632,16 @@ export function pcAct(
         pcAdvanceOrStrike(turnContext, actor, foe, narrative, state);
         break;
       }
+      // B-09b: a sworn hero whose vow's bond forbids him spells in this fight (the Champion's) fights on instead
+      if (actor.theVowThatForbidsHisSpells !== undefined) {
+        narrate(narrative, {
+          kind: "a sworn hero's vow forbids him a spell, and he fights on",
+          actorName: actor.name,
+          theVow: actor.theVowThatForbidsHisSpells,
+        });
+        pcAdvanceOrStrike(turnContext, actor, foe, narrative, state);
+        break;
+      }
       // Choose the spell: explicit CA:Name, else best available combat spell.
       let name: string | null | undefined = arg;
       if (!name) {

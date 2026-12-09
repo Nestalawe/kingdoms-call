@@ -1,5 +1,5 @@
 // The count of each alignment ability's use by its key (B-17c): how the balance matrix counts, per realm per game, the
-// use of each of the 52 alignment abilities (ALIGNMENT_ABILITIES, src/content/alignment-abilities-their-keys-names-
+// use of each of the 59 alignment abilities (ALIGNMENT_ABILITIES, src/content/alignment-abilities-their-keys-names-
 // numbers-and-words.ts). Each key has one counting rule, and a key with none fails to compile (`satisfies
 // Record<AlignmentAbilitySlug, …>`):
 // - by a line's kind: each line of one of its kinds, for the realm the line names in a given place (the Terror
@@ -25,6 +25,7 @@ import {
 } from '../../src/content/alignment-abilities-their-keys-names-numbers-and-words.ts';
 import { THE_STATES_TWO_REALMS_STAND_IN } from '../../src/content/the-relations-between-two-realms-the-three-states-a-pair-stands-in-and-the-treat-declaration.ts';
 import { getDruidLevel } from '../../src/engine/rules-on-plain-values/beasts-a-hero-may-lead-and-the-druid-each-unit-needs.ts';
+import { SKILL_BENEFIT_CAP } from '../../src/engine/rules-on-plain-values/the-level-a-heros-skill-counts-at-and-his-items-each-name-once.ts';
 import {
   CREATURE_ARMIES,
   MONSTER_ARMIES,
@@ -45,6 +46,8 @@ interface AHero {
   readonly alignment?: string;
   readonly skills?: Readonly<Record<string, number>>;
   readonly armies?: readonly ACompany[];
+  /** The vow he holds (B-09b), as the save holds it. */
+  readonly vow?: string;
 }
 /** The saved world as the count reads it. */
 export interface TheWorldAsTheCountReadsIt {
@@ -230,6 +233,45 @@ const theUndeadHeroesInADuel = (
     return duels && hero.alignment === 'Undead' && typeof hero.player === 'number' ? [hero.player] : [];
   });
 
+/** A force drawn up for a battle between heroes, its header naming its commander's Tactical: its commander, found by
+ *  his name among the heroes before the turn, when his trained Tactical is one Good's alignment skill raises (from its
+ *  row's least level to below the ceiling, where a level more counts). */
+const theCommandersWhoseTacticalTheirRealmRaises = (
+  fact: Extract<LineFact, { kind: 'a force drawn up for battle' }>,
+  _line: ALineAsTheCountReadsIt,
+  turn: ATurnAsTheCountReadsIt,
+): readonly number[] => {
+  const theForce = fact.theForce;
+  if (theForce.kind !== 'a hero, with the realm he serves' || !theForce.servesARealm) return [];
+  if (fact.howItComesOn?.tacticalLevel == null) return [];
+  const theRow = ALIGNMENT_ABILITIES['good-alignment-skill'];
+  return (turn.before.characters ?? []).flatMap((c) => {
+    const trained = c.skills?.[theRow.theSkillItRaises] ?? 0;
+    return c.name === theForce.heroName &&
+      typeof c.player === 'number' &&
+      trained >= theRow.theNumbers.theLeastTrainedLevel.value &&
+      trained < SKILL_BENEFIT_CAP
+      ? [c.player]
+      : [];
+  });
+};
+
+/** A sworn hero's vow lifting his skills for a personal combat, for the vow given (B-09b: the Quest at a lair, the
+ *  Champion against another hero): the realm of the hero the line names, found by his name among the heroes before the
+ *  turn, when his vow is the one given. */
+const theRealmOfAHeroWhoseVowLiftsHisSkills =
+  (theVow: string) =>
+  (
+    fact: Extract<LineFact, { kind: "a sworn hero's vow lifts his skills for the fight" }>,
+    _line: ALineAsTheCountReadsIt,
+    turn: ATurnAsTheCountReadsIt,
+  ): readonly number[] =>
+    fact.theVow !== theVow
+      ? []
+      : (turn.before.characters ?? []).flatMap((c) =>
+          c.name === fact.heroName && typeof c.player === 'number' ? [c.player] : [],
+        );
+
 /** How each alignment ability's use is counted, by its key. */
 export const HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED = {
   'neutral-trade': byAFact('a realm collects its taxes', (fact, line) =>
@@ -268,24 +310,33 @@ export const HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED = {
     by: "a line's kind",
     lines: [{ kind: "the consecrated ground of the province weakens the attacker's host", realm: 'its second target' }],
   },
-  // the realm defending its own province: a hero's host, or the province's own defenders
-  'righteous-defence': {
+  // Shield of the Realm (B-09b): its ×1.5, the realm defending its own province, a hero's host or the province's own
+  // defenders, and its ride-out beyond next door (counted by these lines alone: its half wages are only a note on the
+  // wages line, which a line's kind can't tell apart)
+  'shield-of-the-realm': {
     by: "a line's kind",
     lines: [
       { kind: "the defender's host defends ground held justly", realm: 'each realm it names but its actor' },
       { kind: 'the defenders of a province defend ground held justly', realm: 'each realm it names but its actor' },
+      // its ride-out beyond next door (R-264): the general's realm
+      { kind: 'a defender rides out across his realm under the Shield of the Realm', realm: 'its actor' },
     ],
   },
-  'banner-of-fellowship': {
-    by: "a line's kind",
-    // each roll of converging columns to unite, which the Banner raises: joined or missed
-    lines: [
-      { kind: "a contingent joins a hero's assault on a guarded province", realm: 'its actor' },
-      { kind: 'a contingent cannot link up in time against a guarded province', realm: 'its actor' },
-      { kind: "a contingent joins a hero's assault on a rival's province", realm: 'its actor' },
-      { kind: "a contingent misses the timing against a rival's province", realm: 'its actor' },
-    ],
-  },
+  // each commander of its realm whose Tactical a battle between heroes counts a level higher: his trained level from
+  // the row's least to below the ceiling (a battle against a province's defenders names no Tactical in its header)
+  'good-alignment-skill': byAFact('a force drawn up for battle', theCommandersWhoseTacticalTheirRealmRaises),
+  // each Victor's Choice that takes effect after a battle (a company Mercy takes, Parole, Tend the Wounded; Mercy on a
+  // company not taken is no use): the winning side's realm, the battle's first target for the attacker and its second
+  // for the defender
+  'the-victors-choice': byAFact("the victor's choice after the battle", (fact, line) => {
+    if (
+      fact.theChoice.kind === 'the best beaten company is shown mercy' &&
+      fact.theChoice.whatBecomesOfIt !== 'it joins him'
+    )
+      return [];
+    const theRealm = fact.theVictorsSide === 'the attacker' ? line.targets[0] : line.targets[1];
+    return theRealm == null ? [] : [theRealm];
+  }),
   'home-of-the-wild': {
     by: 'not countable yet',
     why: "the strength ladder's units line carries it among a unit's modifiers, but names neither its side nor its realm: only the order of the lines ties it to its side (KD-533)",
@@ -411,18 +462,6 @@ export const HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED = {
       'the White faith can sustain no more consecrated provinces',
     ],
   },
-  'call-to-arms': {
-    by: 'an order that takes effect',
-    order: THE_ALIGNMENT_ORDERS['call-to-arms'].key,
-    takesEffectIn: [{ kind: 'the folk answer a Call to Arms' }],
-    isRefusedIn: [
-      "only a Good realm's folk answer a Call to Arms",
-      "only the king's voice carries the Call to Arms",
-      "the king has already given a king's order of this kind this turn",
-      'a Call to Arms must name a province of the realm',
-      'only the folk of settled land answer a Call to Arms',
-    ],
-  },
   broker: {
     by: 'an order that takes effect',
     order: THE_ALIGNMENT_ORDERS.broker.key,
@@ -466,6 +505,68 @@ export const HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED = {
       'a hero makes no Blood Offering',
     ],
   },
+  'swear-a-vow': {
+    by: 'an order that takes effect',
+    order: THE_ALIGNMENT_ORDERS['swear-a-vow'].key,
+    takesEffectIn: [{ kind: 'a hero swears a vow' }],
+    isRefusedIn: [
+      'a hero whose realm keeps no vows cannot swear one',
+      'a Swear a Vow order names no vow',
+      'a hero who has sworn a vow swears no other',
+      'a vow is sworn only in a province of the realm',
+      'another living hero of the realm holds the vow',
+      'a hero who leads companies cannot swear a vow whose bond forbids them',
+    ],
+  },
+  // each fight at a lair whose guardians the vow's boon lifts its hero's Melee or Archery against (its bond, the gold he
+  // keeps, follows a fight won)
+  'the-vow-of-the-quest': byAFact(
+    "a sworn hero's vow lifts his skills for the fight",
+    theRealmOfAHeroWhoseVowLiftsHisSkills(ALIGNMENT_ABILITIES['the-vow-of-the-quest'].theVowItIsTheBoonAndBondOf),
+  ),
+  // each battle whose attacking host the Vow of the Banner strengthens outside its commander's realm's land: his realm,
+  // found by his name among the heroes before the turn (its bond, the challenge, is a stance, which no line tells apart
+  // from a challenge chosen)
+  'the-vow-of-the-banner': byAFact(
+    "a sworn commander's vow carries his host into land not his realm's",
+    (fact, _line, turn) =>
+      fact.theVow !== ALIGNMENT_ABILITIES['the-vow-of-the-banner'].theVowItIsTheBoonAndBondOf
+        ? []
+        : (turn.before.characters ?? []).flatMap((c) =>
+            c.name === fact.atkName.heroName && typeof c.player === 'number' ? [c.player] : [],
+          ),
+  ),
+  // each personal combat with another hero outside a battle's duel whose Melee or Archery the vow's boon lifts (its
+  // bond, the spells he doesn't cast, follows only a plan that names one)
+  'the-vow-of-the-champion': byAFact(
+    "a sworn hero's vow lifts his skills for the fight",
+    theRealmOfAHeroWhoseVowLiftsHisSkills(ALIGNMENT_ABILITIES['the-vow-of-the-champion'].theVowItIsTheBoonAndBondOf),
+  ),
+  // each wounded friend the Vow of Mercy tends at the turn's end: the healer's realm, found by his name among the heroes
+  // before the turn (the Terror and plague it lifts are told only where some lay; its bond is a refusal)
+  'the-vow-of-mercy': byAFact("a sworn hero's vow tends a friend's wounds", (fact, _line, turn) =>
+    fact.vow !== ALIGNMENT_ABILITIES['the-vow-of-mercy'].theVowItIsTheBoonAndBondOf
+      ? []
+      : (turn.before.characters ?? []).flatMap((c) =>
+          c.name === fact.healerName && typeof c.player === 'number' ? [c.player] : [],
+        ),
+  ),
+  // each spell cast (its roll) by a hero sworn to the Lore, of a school he has a level in, the level its boon adds to:
+  // his realm, found by his name among the heroes before the turn (its bond, the rises lost, is no use)
+  'the-vow-of-the-lore': byAFact("a spell's cast is rolled", (fact, _line, turn) =>
+    fact.trainedLevel < 1
+      ? []
+      : (turn.before.characters ?? []).flatMap((c) =>
+          c.name === fact.heroName &&
+          c.vow === ALIGNMENT_ABILITIES['the-vow-of-the-lore'].theVowItIsTheBoonAndBondOf &&
+          typeof c.player === 'number'
+            ? [c.player]
+            : [],
+        ),
+  ),
+  // each unpaid hero of a Good realm who stays in its service: his realm, the line's actor (a Charm it turns aside is
+  // told to the caster's realm, and is not counted)
+  'loyal-hearts': byAFact('a hero of a loyal heart stays unpaid', (_fact, line) => theRealmOfALinesActor(line)),
 } as const satisfies Record<AlignmentAbilitySlug, HowAnAbilitysUseIsCounted>;
 
 /** Each key's uses in a game, by realm. */

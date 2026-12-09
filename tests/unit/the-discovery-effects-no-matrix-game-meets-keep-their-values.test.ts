@@ -29,8 +29,8 @@
 //   named), Disguise Techniques' and Ancient Lore's chance and share, The Long Hunt's turn (its order's case is
 //   tests/lib/explore-and-search-order-cases.ts'), Medical Arts; and each kind on a row with no number.
 // - P1-19ae: the recruits' and the realm's works' discoveries in their runners on a staged realm: Diplomatic
-//   Protocols' waiver, Holy Sites for a consecrator of White 3 and less (and a row's White 0, read as 1), Muster Rolls'
-//   quality and chance, the corpse-carters' cost, a band's price by class (no game meets these four), a unit's price
+//   Protocols' waiver, Holy Sites for a consecrator of White 3 and less (and a row's White 0, read as 1), the corpse-carters'
+//   cost, a band's price by class (no game meets these three), a unit's price
 //   (each effect in turn: its gold added, then its factor, rounded up), a recruit's grade by type and class (capped at
 //   1 by discRecruitQChance), Rites of Plenty; and each kind on a row with no number.
 // - P1-19af: war's spoils and the march, in their runners on a staged realm and in the functions that ask them: Skull
@@ -118,7 +118,6 @@ import {
   whatARealmsDiscoveriesAddToSpyingOnAHero,
   whatARealmsDiscoveriesCutARivalSpysChanceBy,
   doARealmsDiscoveriesWaiveTheHiringBan,
-  theQualitiesARealmsDiscoveriesMayRaiseACallToArmsAt,
   theUnitsPriceARealmsDiscoveriesLeave,
   whatARealmsDiscoveriesAddToABless,
   whatARealmsDiscoveriesAddToAMercenaryBandsPrice,
@@ -677,7 +676,7 @@ describe("Veteran Training and Mithril Craft in a hero's fighter (pcCharCombatan
     Object.assign(hero, { skills: { ...(hero['skills'] as object), melee, archery }, items: [], temper: 'Cautious' });
     const was = kcRng.use(() => 0.5);
     try {
-      const f = pcCharCombatant(tc as never, hero as never);
+      const f = pcCharCombatant(tc as never, hero as never, 'any');
       return [f.melee, f.archery, f.meleeRaw, f.archeryRaw, f.mithrilDR];
     } finally {
       kcRng.use(was);
@@ -1073,7 +1072,6 @@ describe("the orders' and the sight's effects on rows the content doesn't write 
 const WORKS = {
   diplomaticProtocols: { id: 'sd31' }, // the ban on hiring across the gulf between Divine and Undead waived
   holySites: { id: 'ad03' }, // +1 consecrated province, for a consecrator of White 3 or more
-  musterRolls: { id: 'ag05' }, // a Call to Arms raises Average, at a chance of 0.4
   corpseCarters: { id: 'az06' }, // Harvest the Field −2g
   freeSwords: { id: 'ag18' }, // a humanoid band −3g (and a humanoid recruit +0.05 to start Veteran)
   hiredBlades: { id: 'an08' }, // any band −3g
@@ -1090,8 +1088,8 @@ const holding = (...held: readonly { readonly id: string }[]) => ({ discoveries:
 
 describe("the recruits' and the realm's works' discoveries, in their runners (P1-19ae: no game meets Holy Sites, the carters' cost or a band's price)", () => {
   test('Diplomatic Protocols waive the hiring ban; no other discovery does, nor no realm', () => {
-    expect(doARealmsDiscoveriesWaiveTheHiringBan(holding(WORKS.musterRolls, WORKS.diplomaticProtocols))).toBe(true);
-    expect(doARealmsDiscoveriesWaiveTheHiringBan(holding(WORKS.musterRolls, WORKS.holySites))).toBe(false);
+    expect(doARealmsDiscoveriesWaiveTheHiringBan(holding(WORKS.holySites, WORKS.diplomaticProtocols))).toBe(true);
+    expect(doARealmsDiscoveriesWaiveTheHiringBan(holding(WORKS.corpseCarters, WORKS.holySites))).toBe(false);
     expect(doARealmsDiscoveriesWaiveTheHiringBan(holding())).toBe(false);
     expect(doARealmsDiscoveriesWaiveTheHiringBan(undefined)).toBe(false);
   });
@@ -1102,13 +1100,6 @@ describe("the recruits' and the realm's works' discoveries, in their runners (P1
         theConsecratorsWhiteSkill: white,
       });
     expect([more(2), more(3), more(5)]).toEqual([0, 1, 1]);
-  });
-
-  test('Muster Rolls: the quality and its chance, as the row writes them, for the order to roll', () => {
-    expect(theQualitiesARealmsDiscoveriesMayRaiseACallToArmsAt(holding(WORKS.musterRolls))).toEqual([
-      { theChance: 0.4, theQuality: 'Average' },
-    ]);
-    expect(theQualitiesARealmsDiscoveriesMayRaiseACallToArmsAt(holding(WORKS.holySites))).toEqual([]);
   });
 
   test("the corpse-carters' cost and a band's price: the gold each adds, a band's only for the class it names", () => {
@@ -1172,7 +1163,6 @@ describe("the recruits' and the realm's works' effects on rows the content doesn
       {
         waive: { kind: 'alignmentHire' },
         holy: { kind: 'consecrate' },
-        muster: { kind: 'ctaQuality' },
         carters: { kind: 'harvestCost' },
         band: { kind: 'merc' },
         price: { kind: 'recruitCost' },
@@ -1182,7 +1172,6 @@ describe("the recruits' and the realm's works' effects on rows the content doesn
       (realm) => [
         doARealmsDiscoveriesWaiveTheHiringBan(realm),
         whatARealmsDiscoveriesAddToTheConsecrationsACrownMayHold(realm, { theConsecratorsWhiteSkill: 9 }),
-        theQualitiesARealmsDiscoveriesMayRaiseACallToArmsAt(realm),
         whatARealmsDiscoveriesAddToTheCorpseCartersCost(realm),
         whatARealmsDiscoveriesAddToAMercenaryBandsPrice(realm, { theUnitsType: 'Free Lances' }),
         theUnitsPriceARealmsDiscoveriesLeave(realm, { theUnitsType: 'Free Lances' }, 3),
@@ -1190,7 +1179,7 @@ describe("the recruits' and the realm's works' effects on rows the content doesn
         whatARealmsDiscoveriesAddToABless(realm),
       ],
     );
-    expect(got).toEqual([true, 0, [{ theChance: undefined, theQuality: undefined }], 0, 0, 3, 0, 0]);
+    expect(got).toEqual([true, 0, 0, 0, 3, 0, 0]);
     const consecrations = (minWhite: number | undefined, white: number) =>
       withPlantedRows({ holy: { kind: 'consecrate', cap: 2, minWhite } }, (realm) =>
         whatARealmsDiscoveriesAddToTheConsecrationsACrownMayHold(realm, { theConsecratorsWhiteSkill: white }),

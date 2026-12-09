@@ -14,6 +14,7 @@ import {
   PRIMAL_SEA_TYPES,
 } from '../rules-on-plain-values/units-that-fly-sail-or-can-be-carried-through-the-air.ts';
 import { beastCommandRoom, theBeastCommandAsALineTellsIt } from '../world/tables.ts';
+import { theAlignmentOfTheRealmAHeroServes } from '../heroes/skills-and-hp.ts';
 import {
   aMercenaryBandIsNotHiredIntoAFullColumn,
   unitAsItsRealmSeesIt,
@@ -29,6 +30,7 @@ import { grantMithrilTo } from '../personal-combat/helpers.ts';
 import { armyUnitName } from '../dice-and-army-names.ts';
 import { TM, creditBeastUnit } from '../titles/perks.ts';
 import { orderCharRef } from '../heroes/charms-and-neutrals.ts';
+import { theVowWhoseBondForbidsAHeroToLeadCompanies } from '../rules-on-plain-values/the-vow-a-hero-holds-and-the-vows-still-free-among-his-realms-heroes.ts';
 import {
   applyPendingSynthPlan,
   discRecruitQChance,
@@ -222,6 +224,25 @@ export function resolveRecruitArmiesOrder(
       } else _destination = { kind: 'the comrade named to receive the companies is not here' };
     }
   }
+  // B-09b: a hero whose vow's bond forbids him companies (the Vow of Mercy) has none raised to lead: a comrade named to
+  // receive them, or the recruiter when they would fall back to him (his own column is refused before the order runs)
+  const theVowThatForbidsHimCompanies = _destGarrison ? null : theVowWhoseBondForbidsAHeroToLeadCompanies(_destChar);
+  if (theVowThatForbidsHimCompanies !== null) {
+    emit(turnContext, {
+      type: 'system',
+      fact: {
+        kind: 'no company is raised for a comrade whose vow forbids him companies',
+        heroName: c.name,
+        comradeName: _destChar.name,
+        vow: theVowThatForbidsHimCompanies,
+      },
+      audience: { actor: c.player, realms: [c.player] },
+      hero: THE_HERO_WHOSE_ORDER_IS_RESOLVING,
+      phase: THE_PHASE_THE_LINE_IS_WRITTEN_IN,
+      province: prov.id,
+    });
+    return;
+  }
   const _autoGarr: string[] = []; // garrison-type recruits diverted from a character's column
   const _pushRecruit = (unit: Army) => {
     // GARRISON UNITS GO STRAIGHT TO THE GARRISON (2026-09-23c, Toby): a Human / Elven / Dwarf /
@@ -236,7 +257,11 @@ export function resolveRecruitArmiesOrder(
       itIsAGarrisonCompany: isGarrisonUnitType(unit.type),
       inAProvinceOfHisRealm: prov.owner === c.player,
       theCompany: unitAsItsRealmSeesIt(unit),
-      theRoomTheColumnsBeastCommandLeaves: beastCommandRoom(_destChar, G.characters),
+      theRoomTheColumnsBeastCommandLeaves: beastCommandRoom(
+        _destChar,
+        G.characters,
+        theAlignmentOfTheRealmAHeroServes(G.players, _destChar),
+      ),
     });
     const _toGarr = _musters === 'the garrison';
     const _overCmd = _musters === 'the garrison, the column it would join being full';
@@ -251,7 +276,11 @@ export function resolveRecruitArmiesOrder(
         type: 'hire',
         fact: {
           kind: 'a beast a full column cannot take musters into the garrison',
-          beastCommand: theBeastCommandAsALineTellsIt(_destChar, G.characters),
+          beastCommand: theBeastCommandAsALineTellsIt(
+            _destChar,
+            G.characters,
+            theAlignmentOfTheRealmAHeroServes(G.players, _destChar),
+          ),
           unitName: unit.unitName || null,
           unitType: unit.type,
           provinceName: prov.name,
@@ -286,14 +315,22 @@ export function resolveRecruitArmiesOrder(
           theOrderNamesTheGarrison: _destGarrison,
           inAProvinceOfHisRealm: prov.owner === c.player,
           theCompany: unitAsItsRealmSeesIt({ type: merc.type }),
-          theRoomTheColumnsBeastCommandLeaves: beastCommandRoom(_destChar, G.characters),
+          theRoomTheColumnsBeastCommandLeaves: beastCommandRoom(
+            _destChar,
+            G.characters,
+            theAlignmentOfTheRealmAHeroServes(G.players, _destChar),
+          ),
         })
       ) {
         emit(turnContext, {
           type: 'hire',
           fact: {
             kind: 'mercenary beasts are not hired into a full column',
-            beastCommand: theBeastCommandAsALineTellsIt(_destChar, G.characters),
+            beastCommand: theBeastCommandAsALineTellsIt(
+              _destChar,
+              G.characters,
+              theAlignmentOfTheRealmAHeroServes(G.players, _destChar),
+            ),
             mercenaryName: merc.unitName || null,
             mercenaryType: merc.type,
           },

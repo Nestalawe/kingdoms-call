@@ -20,6 +20,7 @@
 // words: hpGainLine, in the prose); the surgeons' line holds the values a hero's death records for it (P1-12d5).
 import type { TheAudienceOfAKindOfLine, TheTierOfAKindOfABattlesLine } from '../turn/events-and-their-audiences.ts';
 import type { TheItemsAHeroGained } from '../items/equipment.ts';
+import type { AVow } from '../../content/alignment-abilities-their-keys-names-numbers-and-words.ts';
 import type { TheSourceOfADaze, TheSourceOfALingeringHarm } from '../rules/the-registry-of-content-effects.ts';
 export type { TheSourceOfADaze, TheSourceOfALingeringHarm } from '../rules/the-registry-of-content-effects.ts';
 
@@ -397,6 +398,22 @@ export type TheFactOfAPersonalCombatsLine =
       wieldedItemNames: readonly string[];
     }
   | { kind: 'the hero enters the feature'; cName: string; featureName: string; provName: string }
+  // B-09b: a sworn hero's vow lifts his Melee or Archery for this fight (the Quest at a lair, the Champion against
+  // another hero outside a battle's duel): the levels more than he counts them anywhere else
+  | {
+      kind: "a sworn hero's vow lifts his skills for the fight";
+      heroName: string;
+      theVow: AVow;
+      theMeleeLevelsMore: number;
+      theArcheryLevelsMore: number;
+    }
+  // B-09b: a round a sworn hero's plan gives to a spell, in a fight his vow's bond forbids him spells (the Champion's,
+  // against another hero outside a battle's duel): he fights on instead
+  | {
+      kind: "a sworn hero's vow forbids him a spell, and he fights on";
+      actorName: string;
+      theVow: AVow;
+    }
   | {
       kind: 'within lurks the guardian blocking the path';
       mPower: string | undefined;
@@ -1057,6 +1074,8 @@ export const THE_AUDIENCE_OF_EACH_KIND_OF_A_PERSONAL_COMBATS_LINE: {
   'the defender is overcome': "the fight's",
   "the guardian has turned the hoard's magic to its own use": "the fight's",
   'the hero enters the feature': "the fight's",
+  "a sworn hero's vow lifts his skills for the fight": "the fight's",
+  "a sworn hero's vow forbids him a spell, and he fights on": "the fight's",
   'within lurks the guardian blocking the path': "the fight's",
   'the guardian is already wounded by someone before': "the fight's",
   "the guardian's speed and plan": "the fight's",
@@ -1282,6 +1301,8 @@ export const THE_TIER_OF_EACH_KIND_OF_A_PERSONAL_COMBATS_LINE: Readonly<
   'the defender is overcome': 'k',
   "the guardian has turned the hoard's magic to its own use": 'k',
   'the hero enters the feature': 'k',
+  "a sworn hero's vow lifts his skills for the fight": 'k',
+  "a sworn hero's vow forbids him a spell, and he fights on": 'd',
   'within lurks the guardian blocking the path': 'k',
   'the guardian is already wounded by someone before': 'k',
   "the guardian's speed and plan": 'k',

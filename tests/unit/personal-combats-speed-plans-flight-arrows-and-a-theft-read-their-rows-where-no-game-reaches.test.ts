@@ -181,16 +181,18 @@ describe('the plans', () => {
 describe("a fighter's hit points as he enters a fight", () => {
   test('the unkillable wanderer at no HP enters with half his most, rounded: 11 of 21', () => {
     const wanderer = aHero({ melee: 2 }, { _unkillable: true, hp: 0, maxHp: 21, temper: 'Brave' });
-    expect(pc.pinned(0, () => pcCharCombatant(tc, wanderer)).hp).toBe(11);
+    expect(pc.pinned(0, () => pcCharCombatant(tc, wanderer, 'any')).hp).toBe(11);
   });
   test('a hero whose record holds no most HP enters with 20; a guardian of no HP with 10', () => {
     const hero = aHero({ melee: 2 }, { hp: 5, maxHp: 0, temper: 'Brave' });
-    expect(pc.pinned(0, () => pcCharCombatant(tc, hero)).maxHp).toBe(20);
+    expect(pc.pinned(0, () => pcCharCombatant(tc, hero, 'any')).maxHp).toBe(20);
     expect(pcMonsterCombatant({ name: 'Made-up Mole', hp: 0, melee: 2 }).maxHp).toBe(10);
   });
   test('Counterattack from Melee 8 and Trueshot from Archery 8, not at 7', () => {
     const perks = (level: number) => {
-      const f = pc.pinned(0, () => pcCharCombatant(tc, aHero({ melee: level, archery: level }, { temper: 'Brave' })));
+      const f = pc.pinned(0, () =>
+        pcCharCombatant(tc, aHero({ melee: level, archery: level }, { temper: 'Brave' }), 'any'),
+      );
       return [f.perkCounter, f.perkTrueshot];
     };
     expect([perks(7), perks(8)]).toEqual([

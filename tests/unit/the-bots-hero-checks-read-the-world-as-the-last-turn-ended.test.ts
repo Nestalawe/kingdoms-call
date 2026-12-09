@@ -370,8 +370,8 @@ describe("the bots' hero checks read the world as the last turn ended", () => {
     const input = theInputAComputerRealmPlansFrom(G, 0);
     expect(
       [botFervourMult(input, null, [], true, 1), botFervourMult(input, null, [], true, 2)],
-      "a Good realm's righteous defence: none for the realm never met, the met realm's as its card shows",
-    ).toEqual([1, 1.1]);
+      "a Good realm's Shield of the Realm: none for the realm never met, the met realm's as its card shows (R-241)",
+    ).toEqual([1, 1.5]);
     expect(theCreedOfARealmAsTheComputerRealmKnowsIt(input, 1), 'the realm never met: no creed').toBeNull();
     expect(botAlignFriendly(input, 1), 'no kinship with a creed no report shows').toBe(false);
   });

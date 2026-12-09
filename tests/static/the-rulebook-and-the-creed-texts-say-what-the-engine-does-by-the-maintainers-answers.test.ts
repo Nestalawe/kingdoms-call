@@ -409,15 +409,10 @@ test('Terror reaches the province and each one next to it', () => {
   );
 });
 
-test('the Banner of Fellowship: converging columns unite 15 percentage points more readily, not 15% more', () => {
-  const points = String(ALIGNMENT_ABILITIES['banner-of-fellowship'].theNumbers.thePointsMoreReadily.value);
-  expect(points).toBe('15');
-  expect(FULL).toContain(
-    `Banner of Fellowship: allied contingents converging on the same battle unify ${points} percentage points more readily.`,
-  );
-  expect(theCreedText(THE_REPORT, 'Good')).toContain(
-    `Banner of Fellowship: allied contingents converging on the same battle unify ${points} percentage points more readily`,
-  );
+test('the Banner of Fellowship is gone (B-09b): no book or creed text of Good names it', () => {
+  expect(Object.keys(ALIGNMENT_ABILITIES)).not.toContain('banner-of-fellowship');
+  expect(FULL).not.toContain('Banner of Fellowship');
+  expect(theCreedText(THE_REPORT, 'Good')).not.toContain('Banner of Fellowship');
 });
 
 test('Consecrate sanctifies the province the king stands in, if his realm holds it', () => {

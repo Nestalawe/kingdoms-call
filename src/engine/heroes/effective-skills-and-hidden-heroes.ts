@@ -4,12 +4,13 @@ import { KC_A_HEROS_WAGE_IN_SERVICE } from '../../content/kingdoms-call-data.ts'
 import { theInitiativeAHeroActsBy } from '../rules-on-plain-values/the-order-the-heroes-act-in-a-phase-and-who-must-act-first.ts';
 import { activeItems } from '../items/equipment.ts';
 import { theHerosItemsHideHisFace } from '../rules/the-registry-of-magic-item-effects.ts';
-import { effSkillOf, skillBonusBreakdown } from './skills-and-hp.ts';
+import { effSkillOf, skillBonusBreakdown, theAlignmentOfTheRealmAHeroServes } from './skills-and-hp.ts';
 import type { ASourceOfASkillsBonus } from './skills-and-hp.ts';
 import { theSkillsARealmHasEarnedOfAHeroAsTheWorldStands } from '../rules-on-plain-values/the-skills-a-realm-has-earned-of-a-hero-as-its-spies-last-told-them.ts';
 import { skillLevel } from '../titles/perks.ts';
 import type { HeroOfSkills } from '../rules-on-plain-values/alignments-and-a-wandering-heros-hire-wage.ts';
 import type { SkillLevels } from '../../schemas/saved-game-state.ts';
+import type { TheSituationAHerosSkillIsReadIn } from '../rules/the-registry-of-content-effects.ts';
 
 // Its types (plan P1-10b18): each parameter typed as wide as the body's guards (plan P1-10's Decision 2), so each guard
 // stays. A table read by any skill's name is read through a typed local inside its function.
@@ -30,7 +31,13 @@ interface TheStateAsTheseReadIt {
   readonly turn: number;
   readonly characters?: (AHeroAsHisSkillIsRead | null | undefined)[] | null | undefined;
   readonly players?:
-    readonly ({ readonly _clairCharThisTurn?: number | null | undefined } | null | undefined)[] | null | undefined;
+    | readonly (
+        | { readonly _clairCharThisTurn?: number | null | undefined; readonly alignment?: string | null | undefined }
+        | null
+        | undefined
+      )[]
+    | null
+    | undefined;
 }
 /** The turn's context as these read it: the state, and the phase being resolved (none before and after the phases). */
 interface TheContextAsTheseReadIt {
@@ -47,16 +54,20 @@ export function totalInit(c: { readonly skills?: Readonly<SkillLevels> | null | 
 }
 // Delegates to the module-level implementation (see skillBonusBreakdown) so the engine and the
 // player report cannot disagree about what a character's skills actually are. Equipped items only
-//, minus any Curse, plus the Crown of Command aura; capped 0..5.
+//, minus any Curse, plus the Crown of Command aura; capped 0..5. Read in a situation (B-09b: a vow's lair or its
+// personal combat), a rule that raises the skill only there counts too; 'any' where the caller names none.
 // Its return type (plan P1-10b6's claim, checked since P1-10b18): a number, for a hero. It takes a hero, never none
 // (skillBonusBreakdown counts no total for none), and reads his total through a check that holds it.
 export function effStat(
   turnContext: { readonly G: TheStateAsTheseReadIt },
   c: AHeroAsHisSkillIsRead,
   stat: string,
+  theSituation: TheSituationAHerosSkillIsReadIn = 'any',
 ): number {
   const { G } = turnContext;
-  return aHerosSkillAsItIsCounted(effSkillOf(c, stat, G.characters ?? []));
+  return aHerosSkillAsItIsCounted(
+    effSkillOf(c, stat, G.characters ?? [], theAlignmentOfTheRealmAHeroServes(G.players, c), theSituation),
+  );
 }
 /** A hero's skill as skillBonusBreakdown counts it: it counts a total for every hero (only for none does it count
  *  none), so this never throws for a hero. */
@@ -159,7 +170,7 @@ export function theSkillInPlayAsALineTellsIt(
   const b: {
     readonly total?: number | undefined;
     readonly sources?: readonly (ASourceOfASkillsBonus | null | undefined)[] | null | undefined;
-  } = skillBonusBreakdown(ch, skill, G.characters ?? []);
+  } = skillBonusBreakdown(ch, skill, G.characters ?? [], theAlignmentOfTheRealmAHeroServes(G.players, ch));
   const raw = skillLevel(ch, skill);
   const { total } = b;
   if (total === undefined || !(total > raw)) return null;

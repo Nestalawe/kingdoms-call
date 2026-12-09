@@ -112,10 +112,12 @@ export const THE_HERO_ORDERS = {
   defend: { key: 'defend', theNamesTheTurnReads: ['defend'], tier: 2 },
   rest: { key: 'rest', theNamesTheTurnReads: ['rest', 'rest & heal', 'rest and heal'], tier: 0 },
   consecrate: theRowOfACreedOrder(THE_ALIGNMENT_ORDERS.consecrate),
-  call_to_arms: theRowOfACreedOrder(THE_ALIGNMENT_ORDERS['call-to-arms']),
+  // Call to Arms: a removed order (B-09b) whose names the turn still reads, refused in plain words
+  call_to_arms: { key: 'call_to_arms', theNamesTheTurnReads: ['call_to_arms', 'call to arms'], tier: 0 },
   broker: theRowOfACreedOrder(THE_ALIGNMENT_ORDERS.broker),
   harvest_field: theRowOfACreedOrder(THE_ALIGNMENT_ORDERS['harvest-the-field']),
   rite: theRowOfACreedOrder(THE_ALIGNMENT_ORDERS['perform-rite']),
+  swear_vow: theRowOfACreedOrder(THE_ALIGNMENT_ORDERS['swear-a-vow']),
   // Awaken the Wild and Call from the Pit: removed orders (2026-10-12) whose names the turn still reads
   awaken_wild: { key: 'awaken_wild', theNamesTheTurnReads: ['awaken the wild', 'awaken_wild'], tier: 0 },
   call_pit: { key: 'call_pit', theNamesTheTurnReads: ['call from the pit', 'call_pit'], tier: 0 },

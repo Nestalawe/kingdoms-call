@@ -1,3 +1,4 @@
+import { theVowWhoseBondForbidsAHeroToLeadCompanies } from '../rules-on-plain-values/the-vow-a-hero-holds-and-the-vows-still-free-among-his-realms-heroes.ts';
 import {
   KC_A_PRE_BATTLE_DUELS_FIGURES,
   KC_THE_SHARE_OF_HIS_TITLE_MERIT_A_FALLEN_HERO_KEEPS,
@@ -269,7 +270,7 @@ export function abandonHostOnFlight(
   c.armies = bound;
   if (left.length === 0) return 0;
   const _who = c.name.replace(' (wandering)', '');
-  const heir = (asItsGuardReadsIt(G.characters) ?? [])
+  const theComradesBySkill = (asItsGuardReadsIt(G.characters) ?? [])
     .filter(
       (o: Character | null | undefined) =>
         o &&
@@ -280,7 +281,27 @@ export function abandonHostOnFlight(
         o.location === prov.id &&
         o._mercyFledTurn !== G.turn,
     )
-    .sort((a, b) => (effStat(turnContext, b, 'tactical') || 0) - (effStat(turnContext, a, 'tactical') || 0))[0];
+    .sort((a, b) => (effStat(turnContext, b, 'tactical') || 0) - (effStat(turnContext, a, 'tactical') || 0));
+  // B-09b: a comrade whose vow's bond forbids him companies (the Vow of Mercy) doesn't take the host up; when he would
+  // have (the first by skill), a line says so
+  const heir = theComradesBySkill.find((o) => theVowWhoseBondForbidsAHeroToLeadCompanies(o) === null);
+  const theFirst = theComradesBySkill[0];
+  const theVowOfTheFirst = theFirst ? theVowWhoseBondForbidsAHeroToLeadCompanies(theFirst) : null;
+  if (theFirst && theVowOfTheFirst !== null)
+    emit(turnContext, {
+      type: 'system',
+      fact: {
+        kind: "a comrade whose vow forbids him companies does not take up a spared coward's host",
+        heroName: _who,
+        provinceName: prov.name,
+        comradeName: theFirst.name,
+        vow: theVowOfTheFirst,
+      },
+      audience: { actor: c.player, realms: [c.player] },
+      hero: theFirst.id,
+      phase: THE_PHASE_THE_LINE_IS_WRITTEN_IN,
+      province: prov.id,
+    });
   if (heir) {
     heir.armies = (asItsGuardReadsIt(heir.armies) ?? []).concat(left);
     emit(turnContext, {
@@ -759,6 +780,9 @@ export function handleHeroDeath(
   }
   deadChar.alive = false;
   deadChar.killedThisTurn = true;
+  // a vow is kept until its hero dies (B-09b, Swear a Vow): it is free to swear again, and a hero raised from the dead
+  // holds none
+  delete deadChar.vow;
   try {
     recordForTheStatistics(turnContext, {
       kind: "a hero's death, for the statistics",

@@ -194,6 +194,9 @@ export const CharacterSchema = z.object({
   _isNeutralGuard: z.boolean().optional(),
   _itemsAtTurnStart: z.array(z.string()).optional(),
   _servedRealms: z.array(z.number()).optional(),
+  // the vow a hero of a Good realm swore by Swear a Vow (B-09b): 'quest', 'banner', 'champion', 'mercy' or 'lore'
+  // (THE_VOWS), kept until he dies, when it is cleared. Optional, so an older save meets it
+  vow: z.string().optional(),
   encounterPlan: z
     .object({
       tactics: z.array(z.string()).optional(),
@@ -203,6 +206,9 @@ export const CharacterSchema = z.object({
       // for an Evil realm's hero, the conquest doctrine (P1-15b2); a bot's plan marks the stance it chose itself
       duelStance: z.string().optional(),
       evilMode: z.string().optional(),
+      // a Good realm's hero's Victor's Choice (B-09b): 'mercy', 'parole' or 'tend-the-wounded'; none reads as Parole
+      // (R-265). Optional, so an older save meets it
+      victorsChoice: z.string().optional(),
       _botStance: z.boolean().optional(),
       _botTactics: z.boolean().optional(),
     })

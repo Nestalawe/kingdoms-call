@@ -163,9 +163,15 @@ describe('Forced March: on a low roll the column slips in without giving battle,
 describe('a friend marching on the same province in the same season may join the assault', () => {
   /** A column of realm 0 marches on a province held by the holder named, a friend one province from its start marching
    *  on it too, every die `die`, realm 0 holding the discoveries given: its lines, the friend, and the friend's order. */
-  const aFriendMarchesOn = (holder: string, die: number, discoveries: readonly { readonly id: string }[] = []) => {
+  const aFriendMarchesOn = (
+    holder: string,
+    die: number,
+    discoveries: readonly { readonly id: string }[] = [],
+    alignment?: string,
+  ) => {
     const b = board(engine, world, 0);
     must(b.G.players[0], 'realm 0')['discoveries'] = discoveries.map((d) => ({ ...d }));
+    if (alignment !== undefined) must(b.G.players[0], 'realm 0')['alignment'] = alignment;
     const to = ring1(b, 0);
     if (holder === 'a neutral guard')
       hero(b, { player: null, at: to, troops: 1, quality: 'Green' })._isNeutralGuard = true;
@@ -175,7 +181,7 @@ describe('a friend marching on the same province in the same season may join the
       hero(b, { player: 1, at: to, troops: 1, quality: 'Green' });
     }
     const A = column(b, 0, b.X);
-    // a friend one province from the column's start (a 60% chance at March 1, 75% for a Good realm)
+    // a friend one province from the column's start (a 60% chance at March 1, whatever the realm's creed)
     const at = must(
       b.ring1.find((p) => p !== to && b.nbrs(p).includes(to)),
       'a neighbour of both',
@@ -221,6 +227,14 @@ describe('a friend marching on the same province in the same season may join the
         return friendsOrder._unifiedWith === A.id;
       };
       expect([joined([{ id: 'sd04' }]), joined([])]).toEqual([true, false]);
+    },
+  );
+  // B-09b: the Banner of Fellowship is gone, so a Good realm's columns unite as any realm's (60%, not 75%)
+  test.each(['a neutral guard', 'an enemy hero'])(
+    "against %s, a Good realm: a roll of 71 misses, as any realm's (no Banner of Fellowship)",
+    (holder) => {
+      const { A, friendsOrder } = aFriendMarchesOn(holder, 0.7, [], 'Good');
+      expect(friendsOrder._unifiedWith === A.id).toBe(false);
     },
   );
 });

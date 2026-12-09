@@ -1,9 +1,11 @@
+import { theVowWhoseBondForbidsAHeroToLeadCompanies } from '../rules-on-plain-values/the-vow-a-hero-holds-and-the-vows-still-free-among-his-realms-heroes.ts';
 import {
   KC_A_HEROS_WAGE_IN_SERVICE,
   KC_UNIT_CLASS,
   THE_RACE_A_COMPANY_OR_PROVINCE_OF_NO_RACE_READS_AS,
 } from '../../content/kingdoms-call-data.ts';
 import { beastCommandRoom, theBeastCommandAsALineTellsIt } from '../world/tables.ts';
+import { theAlignmentOfTheRealmAHeroServes } from '../heroes/skills-and-hp.ts';
 import { unitAsItsRealmSeesIt } from '../rules-on-plain-values/beasts-a-hero-may-lead-and-the-druid-each-unit-needs.ts';
 import {
   aHandOverOnOpenWaterIsRefusedOnTheAccountOf,
@@ -100,6 +102,24 @@ export function resolveLeaveOrTransferArmyOrder(
                 heroName: c.name,
                 provinceName: prov.name,
               },
+        audience: { actor: c.player, realms: [c.player] },
+        hero: THE_HERO_WHOSE_ORDER_IS_RESOLVING,
+        phase: THE_PHASE_THE_LINE_IS_WRITTEN_IN,
+        province: prov.id,
+      });
+      return;
+    }
+    // B-09b: a comrade whose vow's bond forbids him companies (the Vow of Mercy) is handed none
+    const theVowThatForbidsHimCompanies = theVowWhoseBondForbidsAHeroToLeadCompanies(recip2);
+    if (theVowThatForbidsHimCompanies !== null) {
+      emit(turnContext, {
+        type: 'system',
+        fact: {
+          kind: 'a comrade whose vow forbids him companies is handed none',
+          heroName: c.name,
+          recipientName: recip2.name,
+          vow: theVowThatForbidsHimCompanies,
+        },
         audience: { actor: c.player, realms: [c.player] },
         hero: THE_HERO_WHOSE_ORDER_IS_RESOLVING,
         phase: THE_PHASE_THE_LINE_IS_WRITTEN_IN,
@@ -233,7 +253,7 @@ export function resolveLeaveOrTransferArmyOrder(
   if (recip2) {
     const _byTheRoom = theCompaniesALeaderTakesUpToHisBeastCommandsRoom(
       removed,
-      beastCommandRoom(recip2, G.characters),
+      beastCommandRoom(recip2, G.characters, theAlignmentOfTheRealmAHeroServes(G.players, recip2)),
       unitAsItsRealmSeesIt,
     );
     const _stay: Army[] = _byTheRoom.left;
@@ -244,7 +264,11 @@ export function resolveLeaveOrTransferArmyOrder(
         type: 'hire',
         fact: {
           kind: "beasts beyond the recipient's beast command stay with the giver",
-          beastCommand: theBeastCommandAsALineTellsIt(recip2, G.characters),
+          beastCommand: theBeastCommandAsALineTellsIt(
+            recip2,
+            G.characters,
+            theAlignmentOfTheRealmAHeroServes(G.players, recip2),
+          ),
           units: theUnitsAsTheLineNamesThem(_stay),
           heroName: c.name,
         },
@@ -734,7 +758,11 @@ export function resolvePickUpArmyOrder(
   // Item 24 (2026-10-12): beasts taken up beyond the leader's Druid go back where they came from.
   {
     const _new = (asItsGuardReadsIt(c.armies) ?? []).filter((a) => !_pickBefore.includes(a));
-    const _room = beastCommandRoom({ ...c, armies: _pickBefore }, G.characters);
+    const _room = beastCommandRoom(
+      { ...c, armies: _pickBefore },
+      G.characters,
+      theAlignmentOfTheRealmAHeroServes(G.players, c),
+    );
     const { taken: _keepN, left: _backB } = theCompaniesALeaderTakesUpToHisBeastCommandsRoom(
       _new,
       _room,
@@ -748,7 +776,7 @@ export function resolvePickUpArmyOrder(
         type: 'hire',
         fact: {
           kind: "beasts taken up beyond the leader's beast command go back",
-          beastCommand: theBeastCommandAsALineTellsIt(c, G.characters),
+          beastCommand: theBeastCommandAsALineTellsIt(c, G.characters, theAlignmentOfTheRealmAHeroServes(G.players, c)),
           units: theUnitsAsTheLineNamesThem(_backB),
           comradeName: _pickSrc ? _pickSrc.name : null,
           provinceName: prov.name,

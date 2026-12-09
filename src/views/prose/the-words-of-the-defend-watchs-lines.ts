@@ -18,6 +18,8 @@ export function theWordsOfADefendWatchsLine(fact: TheFactOfADefendWatchsLine): s
       return `${fact.heroName} is still locked in the unresolved battle for ${fact.provinceName} and cannot ride out to ${fact.threatenedProvinceName} — the fight here must be seen through first.`;
     case 'a defender rides out to meet a column crossing into a province of his realm':
       return `🛡 ${fact.heroName} is standing watch — word reaches them that ${fact.invaderNames.join(' and ')} ${fact.invaderNames.length > 1 ? 'are' : 'is'} crossing into ${fact.provinceName}. They break camp at once and march to meet the threat.`;
+    case 'a defender rides out across his realm under the Shield of the Realm':
+      return `🛡 Shield of the Realm — ${fact.heroName} is standing watch — word reaches them that ${fact.invaderNames.join(' and ')} ${fact.invaderNames.length > 1 ? 'are' : 'is'} crossing into ${fact.provinceName}, ${String(fact.theProvincesHeRides)} provinces away. They break camp at once and ride to meet the threat.`;
     case 'a defender rides out but the column never crosses the border':
       return `🛡 ${fact.heroName} reaches ${fact.provinceName} in battle order, but ${fact.invaderNames.join(' and ')} never crossed the border — no battle is fought, and they hold ${fact.provinceName} for the rest of the season.`;
     case 'a defender rides out and faces a column but no battle is joined':

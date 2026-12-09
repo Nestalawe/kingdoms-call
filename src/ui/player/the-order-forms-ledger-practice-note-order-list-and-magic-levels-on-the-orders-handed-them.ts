@@ -28,6 +28,9 @@ import {
   thePriceADruidPaysForABeast,
   thePriceOfACompanyOfAType,
   theWageABeastPaysUnderADruid,
+  theWageACompanyPaysUnderTheShieldOfTheRealm,
+  theVowAHeroHolds,
+  theVowWhoseBondForbidsAHeroToLeadCompanies,
 } from '../../shared/the-engines-rules-the-player-portal-shares.ts';
 import { L79_ORDERS } from './l79-orders.ts';
 import {
@@ -90,6 +93,8 @@ export interface AHeroAsTheOrderFormReadsHim extends AHeroAsTheFormsForecastsRea
   readonly race?: string | null | undefined;
   readonly orderChance?: TheChancesTheReportGives | null | undefined;
   readonly minorHeld?: readonly ({ readonly key?: unknown } | null | undefined)[] | null | undefined;
+  /** The vow he swore (B-09b: Swear a Vow), as the report gives it (none: no vow). */
+  readonly vow?: string | null | undefined;
 }
 /** A hero as the order list reads him: the order form's hero, his id unread (a pre-order card's may be none). */
 type AHeroAsTheOrderListReadsHim = Omit<AHeroAsTheOrderFormReadsHim, 'id'>;
@@ -137,6 +142,9 @@ export interface TheReportAsTheOrderFormReadsIt extends TheReportAsTheFormsForec
         readonly nextHeroWages?: number | null | undefined;
         readonly heroWages?: number | undefined;
         readonly itsDruidicWonderHalvesItsBeastsWages?: unknown;
+        /** The half golds Shield of the Realm carries past the realm's companies on its own ground; none where its
+         *  alignment cuts no such wage, or on a report from before it (B-09b). */
+        readonly theHalfGoldsCarriedOnItsOwnGround?: number | null | undefined;
         readonly theUpkeepDiscoveriesCutsAndTheirRoom?: ACutTheReportGives[] | null | undefined;
         readonly theHeroWageDiscoveriesCutsAndTheirRoom?: readonly ACutTheReportGives[] | null | undefined;
         readonly theHeroWageDiscoveriesCeilingsAndTheirRoom?:
@@ -198,9 +206,9 @@ export const ACTIONS = [
   // the alignment orders' names, from their rows (plan P1-11d7)
   theNameTheFormWritesOfTheAlignmentOrder('perform-rite'),
   theNameTheFormWritesOfTheAlignmentOrder('consecrate'),
-  theNameTheFormWritesOfTheAlignmentOrder('call-to-arms'),
   theNameTheFormWritesOfTheAlignmentOrder('broker'),
   theNameTheFormWritesOfTheAlignmentOrder('harvest-the-field'),
+  theNameTheFormWritesOfTheAlignmentOrder('swear-a-vow'),
   'Sabotage',
   'Forced March',
   'Grand Heist',
@@ -256,7 +264,7 @@ export const rawSkillLvl = (charObj: AHerosSkillsAsTheFormReadsThem | null | und
 export const skillsUnseenP = (c: AHeroAsTheOrderListReadsHim | null | undefined): boolean =>
   c ? Boolean(c._hiddenSkills) || Boolean(c._unknownSkills) : false;
 // dropdown display order — most-used orders near the top, and any alignment-signature order
-// (Broker, Consecrate, Call to Arms, Perform Rite, Harvest the Field)
+// (Broker, Consecrate, Perform Rite, Harvest the Field, Swear a Vow)
 // pinned to the VERY TOP (each is only shown to its own realm, so this simply puts a realm's special order
 // first when it appears). Mastery (L7/L9) orders sink to the bottom as rare, situational picks.
 // Adjust freely — this array is the single source of the ordering.
@@ -265,9 +273,9 @@ export const ACTION_DISPLAY_ORDER = [
   // orders (each shown only to its own realm), by the names their rows give (plan P1-19ba1), in this order…
   theNameTheFormWritesOfTheAlignmentOrder('broker'),
   theNameTheFormWritesOfTheAlignmentOrder('consecrate'),
-  theNameTheFormWritesOfTheAlignmentOrder('call-to-arms'),
   theNameTheFormWritesOfTheAlignmentOrder('perform-rite'),
   theNameTheFormWritesOfTheAlignmentOrder('harvest-the-field'),
+  theNameTheFormWritesOfTheAlignmentOrder('swear-a-vow'),
   // …and MASTERY (L7/L9) orders, which surface only when the hero's skill is high enough.
   // actionsFor() already filters both groups down to what THIS character actually qualifies for, so
   // only the specials available to them appear here.
@@ -352,6 +360,10 @@ export function theOrdersTheFormOffersAHero(
     if (a === 'Research' && !skillsUnseenP(c) && rawSkillLvl(c, 'sage') < 1) return false; // Research: Sage 1+ only (discovery roll)
     if (a === 'Steal' && !skillsUnseenP(c) && effSkillP(c, 'thief') < 1) return false; // Steal: Thief 1+, his items counted (R-130)
     if (a === 'Release Hero' && c?.isKing) return false; // a king cannot release himself
+    // a hero swears one vow, and keeps it until he dies (B-09b): a sworn hero is offered no other
+    if (a === theNameTheFormWritesOfTheAlignmentOrder('swear-a-vow') && c && theVowAHeroHolds(c) !== null) return false;
+    // the Vow of Mercy's bond (B-09b): a hero whose vow forbids him to lead companies takes up no garrison, as the turn refuses
+    if (a === 'Pick Up Army' && c && theVowWhoseBondForbidsAHeroToLeadCompanies(c) !== null) return false;
     // ── A CHARMED HERO AND ITEMS: NONE OF IT ──────────────────────────────────────────────────────
     // 2026-09-12 hid Send Item from a charmed hero; 2026-09-18 replaced that with ONE engine-chosen
     // Send Item per turn; 2026-09-24 (Toby) SUPERSEDES both and settles the rule the other way, for
@@ -488,6 +500,19 @@ export function theTreasuryLedgerOnTheseOrders(
       return [x, g == null ? null : { theGold: g, itsOwnCeiling: itsRoom(x) }];
     });
   };
+  // Shield of the Realm (B-09b): a new company standing in a province the realm holds pays the turn's half, the half
+  // golds carried on from those the report counted (none where the report gives no carry: its alignment cuts nothing)
+  const theOwnedProvinces = new Set<unknown>((rep.ownedProvinces ?? []).map((p) => p.id));
+  let theHalfGoldsCarriedOnItsOwnGround = k.theHalfGoldsCarriedOnItsOwnGround;
+  const theWageOnItsOwnGround = (theWage: number, standsOnItsOwnGround: boolean) => {
+    if (theHalfGoldsCarriedOnItsOwnGround == null || !standsOnItsOwnGround) return theWage;
+    const theCut = theWageACompanyPaysUnderTheShieldOfTheRealm({
+      theWage,
+      theHalfGoldsCarried: theHalfGoldsCarriedOnItsOwnGround,
+    });
+    theHalfGoldsCarriedOnItsOwnGround = theCut.theHalfGoldsCarried;
+    return theCut.theWage;
+  };
   const theHeroWageCutsOn = (alignment: string | null | undefined) => theHeroWageCutsTheReportGivesOn(k, alignment);
   const theHeroWageCeilings = theHeroWageCeilingsTheReportGives(k);
   const hireHero = (hidHanded: unknown) => {
@@ -530,16 +555,20 @@ export function theTreasuryLedgerOnTheseOrders(
             () => !!k.itsDruidicWonderHalvesItsBeastsWages,
           );
           const heIsTheHostLeader = (leader.minorHeld ?? []).some((t) => t?.key === 'hostleader');
+          // (where they muster: the province he stands in, its own if the realm holds it, B-09b)
+          const standsOnItsOwnGround = loc != null && theOwnedProvinces.has(loc.id);
           // (one company's: each draws on the upkeep discoveries' room in turn)
           const theWageOf = (type: string, joinsTheColumn: boolean) => {
             const halved = joinsTheColumn && hisBeastsPayHalfWages && aCompanyIsABeastADruidHalves(type);
             const raw = thePriceOfACompanyOfAType(type, P.unitCost ?? {});
             let w: number;
             if (upkeepCuts) {
-              // the turn halves the wage before the upkeep discoveries' cuts, each under its room (P1-11e30)
+              // the turn halves the wage (the Druid's, then Shield of the Realm's on its own ground) before the upkeep
+              // discoveries' cuts, each under its room (P1-11e30); a report older than the room is older than Shield of
+              // the Realm too (B-09b), so the branch below leaves it out
               w = aWageAfterEachCut(
                 theUpkeepCutsOn(type),
-                halved ? theWageABeastPaysUnderADruid(raw) : raw,
+                theWageOnItsOwnGround(halved ? theWageABeastPaysUnderADruid(raw) : raw, standsOnItsOwnGround),
                 theirSavings,
                 null,
               );
@@ -758,16 +787,23 @@ export const rawMagicLvl = (charObj: AHerosSkillsAsTheFormReadsThem | null | und
 
 // The level of a magic school the order form offers spells by: the level the turn casts at (R-135, question 45 (c)),
 // asked of the turn's own rule (theLevelAHerosSkillCountsAt: his trained level counts to 5, then his items' bonus and
-// the aura stack to 9). The items' bonus and the aura are the report's (skillEff: each item name once, an equipped
-// slot item only, a Crown of Command worn by a hero of his realm in his province, R-120); the trained level is the
-// hero's own, or the one his earlier Practice orders project (projectedMagicLevels). A Curse ends with the turn, so no
-// report shows one. The form forecasts from the report: if the Crown's wearer leaves before the cast, the turn casts
+// the aura stack to 9). The items' bonus, the aura and the levels his realm's alignment's rules add (R-261) are the
+// report's (skillEff: each item name once, an equipped slot item only, a Crown of Command worn by a hero of his realm in
+// his province, R-120); the trained level is the hero's own, or the one his earlier Practice orders project
+// (projectedMagicLevels). A Curse ends with the turn, so no report shows one. The form forecasts from the report: if the Crown's wearer leaves before the cast, the turn casts
 // without it.
 export function effMagicLvl(charObj: AHerosSkillsAsTheFormReadsThem | null | undefined, school: string): number {
   const levels = charObj?.skills ?? {};
   const trained = (levels[school] ?? 0) || 0;
   const eff = charObj?.skillEff?.[school];
-  return theLevelAHerosSkillCountsAt(school, trained, (eff?.items ?? 0) || 0, (eff?.aura ?? 0) || 0, 0);
+  return theLevelAHerosSkillCountsAt(
+    school,
+    trained,
+    (eff?.items ?? 0) || 0,
+    (eff?.aura ?? 0) || 0,
+    0,
+    (eff?.rules ?? 0) || 0,
+  );
 }
 
 // 2026-10-13 (item 2, Toby): the level each magic school may have reached by phase `ph`, assuming

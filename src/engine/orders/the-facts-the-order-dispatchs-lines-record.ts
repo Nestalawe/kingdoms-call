@@ -2,10 +2,11 @@
 // The lines processOrder writes before it hands a hero's order to its family (orders/order-dispatch-the-checks-before-a-
 // hero-order-and-the-switch.ts): an order superseded by a unified battle, a bot's Search that turns to a Rest (too hurt,
 // a rumour too thin, the lair out of reach), a hero locked in an unresolved battle, a charmed hero's refusal, a mastery
-// already spent this turn, a Forced March without the mastery. Each kind holds plain values: a hero's, a province's or
-// a lair's name as the world holds it (null where the world has none: the prose writes the words for it), and the
-// order's action as the order names it (a slug); the prose writes every word (src/views/prose/the-words-of-the-order-
+// already spent this turn, a Forced March without the mastery, an order a sworn hero's bond forbids (B-09b). Each kind
+// holds plain values: a hero's, a province's or a lair's name as the world holds it (null where the world has none: the
+// prose writes the words for it), a vow by its key, and the order's action as the order names it (a slug); the prose writes every word (src/views/prose/the-words-of-the-order-
 // dispatchs-lines.ts). Each is filed on its own, with the audience its event names (Decision 6: its event's).
+import type { AVow } from '../../content/alignment-abilities-their-keys-names-numbers-and-words.ts';
 import type { TheAudienceOfAKindOfLine } from '../turn/events-and-their-audiences.ts';
 
 /** What a line of the order dispatch records. */
@@ -49,7 +50,15 @@ export type TheFactOfTheOrderDispatchsLine =
       /** The order's action (a slug): the prose names its mastery. */
       action: string;
     }
-  | { kind: 'a hero lacks the March mastery for a Forced March'; heroName: string };
+  | { kind: 'a hero lacks the March mastery for a Forced March'; heroName: string }
+  | {
+      kind: "a sworn hero's bond forbids his order";
+      heroName: string;
+      /** The vow he swore (B-09b), whose bond forbids the order. */
+      vow: AVow;
+      /** The order's action (a slug). */
+      action: string;
+    };
 
 /** Each kind's audience: its event's (a kind filed on its own). */
 export const THE_AUDIENCE_OF_EACH_KIND_OF_THE_ORDER_DISPATCHS_LINE: Readonly<
@@ -64,4 +73,5 @@ export const THE_AUDIENCE_OF_EACH_KIND_OF_THE_ORDER_DISPATCHS_LINE: Readonly<
   'a hero who joined the realm this turn has no mastery to give yet': "its event's",
   'a hero has already used a mastery this turn': "its event's",
   'a hero lacks the March mastery for a Forced March': "its event's",
+  "a sworn hero's bond forbids his order": "its event's",
 };

@@ -3,7 +3,10 @@
 // after the engine, in the same words the engine wrote before. A kind with no words here is a compile error (the
 // `never` below) and, from an untyped caller, a throw in play.
 import { theRealmsTag } from './the-words-of-the-realm-works-orders-lines.ts';
-import { ALIGNMENT_ABILITIES } from '../../content/alignment-abilities-their-keys-names-numbers-and-words.ts';
+import {
+  ALIGNMENT_ABILITIES,
+  THE_NAME_OF_EACH_VOW,
+} from '../../content/alignment-abilities-their-keys-names-numbers-and-words.ts';
 import {
   THE_NUMBER_OF_VERBS_A_VICTORY_IS_TOLD_WITH,
   THE_NUMBER_OF_VERBS_AN_ATTACK_IS_TOLD_WITH,
@@ -64,6 +67,11 @@ import type { AnAbilityAsTheLadderNamesIt } from '../../engine/rules/the-registr
 /** Savage fury's strength more, as a percentage (B-06bt): its row's ×1.25 written as 25, as the lines write it. */
 function theSavageFurysStrengthMoreAsAPercentage(): string {
   return String(Math.round((ALIGNMENT_ABILITIES['savage-fury'].theNumbers.theStrengthOfTheHost.value - 1) * 100));
+}
+
+/** Shield of the Realm's strength defending (B-09b): its row's factor, as the lines write it after "×". */
+function theShieldOfTheRealmsStrengthDefending(): string {
+  return String(ALIGNMENT_ABILITIES['shield-of-the-realm'].theNumbers.theStrengthDefending.value);
 }
 
 /** A unit ability's name, as its content row holds it (Decision 5: a line names an ability from the content). */
@@ -738,6 +746,7 @@ const A_FORCE_WIDE_MODIFIERS_WORDS: Readonly<Record<AForceWideModifierInTheLadde
   fanaticism: 'fanaticism',
   discoveries: 'discoveries',
   'consecrated-ground': 'consecrated ground',
+  'the-vow-of-the-banner': 'Vow of the Banner',
   'defenders-position': "defender's position",
   home: 'home',
   'duel-morale': 'duel morale',
@@ -1029,7 +1038,7 @@ export function theWordsOfABattlesLine(fact: TheFactOfABattlesLine): string {
     case "the attacker's siegecraft wears down the defenders' fortifications":
       return `  🏰 ${theLabelOfASide(fact.atkName)}'s siegecraft wears down the defenders' fortifications (province bonus −${fact.siegecraft.toFixed(2)}).`;
     case "the defender's host defends ground held justly":
-      return `✝ Righteous Defence — ${theLabelOfASide(fact.defName)}'s host defends ground held justly (+10% defence).`;
+      return `🛡 Shield of the Realm — ${theLabelOfASide(fact.defName)}'s host defends its realm's own ground (×${theShieldOfTheRealmsStrengthDefending()} defence).`;
     case "the defender's realm holds its own ground the harder":
       return `  🛡 ${theLabelOfASideOrTheDefenders(fact.defName)}'s realm holds its own ground the harder (+${String(fact.ownGroundDefencePct)}% defence).`;
     case "the defender's banner of the realm rallies the home defence":
@@ -1135,6 +1144,8 @@ export function theWordsOfABattlesLine(fact: TheFactOfABattlesLine): string {
       return `  ⚓ ${theLabelOfASide(fact.atkName)} storms ashore in a Raid the Coast — the amphibious assault hits at +25% strength.`;
     case "the consecrated ground of the province weakens the attacker's host":
       return `✨ The ground of ${fact.provName} is consecrated — ${theLabelOfASide(fact.atkName)}'s ${fact.attackersAlignment.toLowerCase()} host falters on hallowed earth (−15% strength).`;
+    case "a sworn commander's vow carries his host into land not his realm's":
+      return `⚑ ${theLabelOfASide(fact.atkName)} leads his host on, true to his ${THE_NAME_OF_EACH_VOW[fact.theVow]}, into land not his realm's (×${String(fact.theFactor)} strength).`;
     case "the battle's statistics begin":
       return `📊 **Battle stats:**`;
     case 'the fortune of the battle':
@@ -1216,7 +1227,7 @@ export function theWordsOfABattlesLine(fact: TheFactOfABattlesLine): string {
     case "the attacker's Tactical command does not apply at sea":
       return `📊 ${theLabelOfASide(fact.cName)}'s Tactical command does not apply in sea terrain.`;
     case 'the defenders of a province defend ground held justly':
-      return `✝ Righteous Defence — the defenders of ${fact.provName} stand on ground they hold justly (+10% defence).`;
+      return `🛡 Shield of the Realm — the defenders of ${fact.provName} hold their realm's own ground (×${theShieldOfTheRealmsStrengthDefending()} defence).`;
     case 'the defenders fight on home soil':
       return `The defenders fight on home soil, gaining an additional ×1.2 bonus.`;
     case 'the attacker casts a spell before the battle against the defenders':
@@ -1345,6 +1356,16 @@ export function theWordsOfABattlesLine(fact: TheFactOfABattlesLine): string {
       return `\u{1F396} ${fact.leaderName} takes command of the combined host at ${fact.provName} \u2014 the most seasoned captain on the field, and ${fact.previousCommanderName}'s troops fall in behind him.`;
     case 'the blood harvest claims offerings from the fallen enemy units':
       return `\u{1FA78} Blood Harvest — the old gods claim their due from ${String(fact.fallenUnitCount)} fallen enemy unit${fact.fallenUnitCount !== 1 ? 's' : ''}: +${String(fact.offeringsGold)}g in offerings.`;
+    case "the victor's choice after the battle": {
+      const c = fact.theChoice;
+      if (c.kind === 'the beaten companies are granted parole')
+        return `🕊 The Victor's Choice — ${fact.victorName} grants Parole to ${String(c.companies)} beaten compan${c.companies !== 1 ? 'ies' : 'y'}, released on their word for a ransom: +${String(c.gold)}g.`;
+      if (c.kind === 'his best fallen company is tended')
+        return `🕊 The Victor's Choice — ${fact.victorName} tends the wounded: the ${c.unitName || c.unitType} (${c.unitType}) are carried from the field alive, now ${c.qualityAfter}.`;
+      if (c.whatBecomesOfIt === 'it joins him')
+        return `🕊 The Victor's Choice — ${fact.victorName} shows Mercy: the ${c.unitName || c.unitType} (${c.unitType}, ${c.quality}) lay down their arms and join him for ${String(c.gold)}g.`;
+      return `🕊 The Victor's Choice — ${fact.victorName} would show Mercy to the ${c.unitName || c.unitType} (${c.unitType}), but ${c.whatBecomesOfIt === 'he has no room to lead it' ? 'he has no room to lead them' : `his realm cannot pay the ${String(c.gold)}g`}; they go their way.`;
+    }
     case "the iron throne of skulls raises the enemy's fallen as skeletons":
       return `\u{1F480} Iron Throne of Skulls — ${String(fact.raisedCount)} of the enemy's fallen claw their way up to serve as your skeletons.`;
     case 'terror radiates from a province after an evil victory':

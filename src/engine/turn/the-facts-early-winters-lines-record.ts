@@ -79,6 +79,8 @@ export type TheFactOfAnEarlyWintersLine =
       /** Each discount the line names (none: no note). */
       hostLeader: number;
       orcishWarSpoils: number;
+      /** What Shield of the Realm saved on the companies on the realm's own ground (B-09b). */
+      shieldOfTheRealm: number;
       heroWageDiscounts: number;
       armyUpkeepDiscoveries: number;
     }
@@ -108,6 +110,12 @@ export type TheFactOfAnEarlyWintersLine =
     }
   | {
       kind: "a hero abandons a realm's service unpaid";
+      heroName: string;
+      realmName: string;
+    }
+  | {
+      /** B-09b item 12, loyal hearts: an unpaid hero of a Good realm (R-260) stays, and draws no die. */
+      kind: 'a hero of a loyal heart stays unpaid';
       heroName: string;
       realmName: string;
     }
@@ -142,6 +150,7 @@ export const THE_AUDIENCE_OF_EACH_KIND_OF_AN_EARLY_WINTERS_LINE: Readonly<
   'a company disbands unpaid': "its event's",
   'ships carrying troops at sea are kept at the oars unpaid': "its event's",
   "a hero abandons a realm's service unpaid": "its event's",
+  'a hero of a loyal heart stays unpaid': "its event's",
   "a victory draws a company to a province's garrison at Raiders' Muster": "its event's",
   "a province's garrison drills": "its event's",
 };

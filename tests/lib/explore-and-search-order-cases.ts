@@ -652,6 +652,32 @@ export const SEARCH_ORDER_CASES: ExploreAndSearchOrderCase[] = [
     },
   },
   {
+    // B-09b item 7, the Vow of the Quest's bond: a hero of a Good realm sworn to the Quest keeps half the gold he wins
+    // from a lair, rounded down (7g: 3g); the rest is lost with the hoard, and his line says so
+    name: 'Search Lair: a hero sworn to the Quest clears a lair and keeps half its gold, rounded down',
+    stage(b) {
+      withFeatures(b.X, lair('Drowned Mill', 'Weak', { gold: 7 }));
+      const theRealm = must(b.G.players[0], 'realm 0');
+      theRealm['alignment'] = 'Good'; // pinned: the bot world deals the alignments again (KD-691)
+      theRealm['discoveries'] = []; // no discovery adds to a lair's gold
+      const h = at(b, { skills: skilled({ melee: 9 }), hp: 60 });
+      h['vow'] = 'quest';
+      return { hero: h, here: b.X, orders: plan(order('search', '0')) };
+    },
+    check(o, { hero: h, here }) {
+      return {
+        got: {
+          cleared: feature(o, here, 0).cleared,
+          hoardLeft: feature(o, here, 0).treasure,
+          // the gold he wins for his realm is his merit too (the realm's own purse moves with the turn's taxes)
+          merits: char(o, h)['merits'],
+          told: says(o, `Hero ${String(h.id)} keeps only 3g of the 7g, true to his Vow of the Quest.`),
+        },
+        want: { cleared: true, hoardLeft: 0, merits: 3, told: true },
+      };
+    },
+  },
+  {
     // 2026-10-14 (batch item 8): carrying off a lair's hoard no longer trains Thief; the fight still trains Melee.
     // Until plan P1-14e this was tests/xp-lair-thief.test.js, a turn in the engine's bare vm with the roll recorded
     // there, on a Weak lair the world had (its guardian set to 1 HP, its spells and passives taken away).

@@ -1,8 +1,8 @@
 // The alignment orders: the names the order form writes, and who may give each (plan P1-11d7: src/engine/rules-on-
 // plain-values/the-alignment-orders-the-names-the-form-writes-and-who-may-give-each.ts), called directly on the content's
-// rows. A realm of the order's creed alone may give it (Consecrate Divine, Call to Arms Good, the Broker Neutral,
-// Harvest the Field Undead, Perform Rite Pagan: Druidic and Evil have none), and the king alone gives Consecrate, Call
-// to Arms and the Broker. The turn's five resolvers and the order form's list (actionsFor) both ask these two checks, so
+// rows. A realm of the order's creed alone may give it (Consecrate Divine, the Broker Neutral, Harvest the Field
+// Undead, Perform Rite Pagan: Good, Druidic and Evil have none since B-09b took Call to Arms), and the king alone gives
+// Consecrate and the Broker. The turn's four resolvers and the order form's list (actionsFor) both ask these two checks, so
 // a creed or a king's mark planted wrong in a row moves both sides of the parity test (the-player-portals-copies-agree-
 // with-the-engine, "the order list offers a hero exactly the orders the turn lets him give …") alike: these cases
 // write each order's creed and mark out as the books state them, and go red. The file imports only the content, so
@@ -33,31 +33,31 @@ test('a realm of the order’s creed alone may give it, and a realm of no known 
   );
   expect(mayGive).toEqual({
     consecrate: ['Divine'],
-    'call-to-arms': ['Good'],
     broker: ['Neutral'],
     'harvest-the-field': ['Undead'],
     'perform-rite': ['Pagan'],
+    'swear-a-vow': ['Good'],
   });
   for (const slug of slugs)
     expect(aRealmOfThisCreedMayGiveTheAlignmentOrder(THE_ALIGNMENT_ORDERS[slug], undefined)).toBe(false);
 });
 
-test('the king alone gives Consecrate, Call to Arms and the Broker; any hero the other two', () => {
+test('the king alone gives Consecrate and the Broker; any hero the other three', () => {
   const whoMayGive = (isKing: boolean | null | undefined) =>
     slugs.filter((slug) => aHeroMayGiveTheAlignmentOrderAsKingOrNot(THE_ALIGNMENT_ORDERS[slug], isKing));
-  expect(whoMayGive(true)).toEqual(['consecrate', 'call-to-arms', 'broker', 'harvest-the-field', 'perform-rite']);
+  expect(whoMayGive(true)).toEqual(['consecrate', 'broker', 'harvest-the-field', 'perform-rite', 'swear-a-vow']);
   // a hero who isn't the king, and one the order form holds no rank for (a card with no hero, or none read)
   for (const isKing of [false, null, undefined])
-    expect(whoMayGive(isKing)).toEqual(['harvest-the-field', 'perform-rite']);
+    expect(whoMayGive(isKing)).toEqual(['harvest-the-field', 'perform-rite', 'swear-a-vow']);
 });
 
 test('the names the order form writes: each by its slug, and the orders by their names, in the rows’ order', () => {
   expect(slugs.map((slug) => theNameTheFormWritesOfTheAlignmentOrder(slug))).toEqual([
     'Consecrate',
-    'Call to Arms',
     'Broker',
     'Harvest the Field',
     'Perform Rite',
+    'Swear a Vow',
   ]);
   const byName = theAlignmentOrdersByTheNameTheFormWrites();
   expect(
@@ -69,10 +69,10 @@ test('the names the order form writes: each by its slug, and the orders by their
     ]),
   ).toEqual([
     ['Consecrate', 'consecrate', 'Divine', true],
-    ['Call to Arms', 'call_to_arms', 'Good', true],
     ['Broker', 'broker', 'Neutral', true],
     ['Harvest the Field', 'harvest_field', 'Undead', false],
     ['Perform Rite', 'rite', 'Pagan', false],
+    ['Swear a Vow', 'swear_vow', 'Good', false],
   ]);
   // a new table each time: a caller that changes its own leaves the next one as the rows are
   delete byName['Broker'];
@@ -80,7 +80,7 @@ test('the names the order form writes: each by its slug, and the orders by their
 });
 
 test("each kind of king's order is given once a turn (R-256): one given this turn is refused, one given last turn or another kind is not, and a hero's order never", () => {
-  const given = { consecrate: 7, call_to_arms: 6 };
+  const given = { consecrate: 7, broker: 6 };
   const refusedOnTurn7 = slugs.filter((slug) =>
     aKingsOrderOfThisKindWasGivenThisTurn(THE_ALIGNMENT_ORDERS[slug], given, 7),
   );
@@ -93,6 +93,6 @@ test("each kind of king's order is given once a turn (R-256): one given this tur
   expect(aKingsOrderOfThisKindWasGivenThisTurn(THE_ALIGNMENT_ORDERS['perform-rite'], { rite: 7 }, 7)).toBe(false);
 });
 
-test("the order form's once-a-turn list names the king's orders: Consecrate, Call to Arms and Broker", () => {
-  expect(theNamesTheFormWritesOfTheKingsOrders()).toEqual(['Consecrate', 'Call to Arms', 'Broker']);
+test("the order form's once-a-turn list names the king's orders: Consecrate and Broker", () => {
+  expect(theNamesTheFormWritesOfTheKingsOrders()).toEqual(['Consecrate', 'Broker']);
 });

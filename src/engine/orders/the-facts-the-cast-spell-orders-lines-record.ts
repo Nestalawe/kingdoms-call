@@ -192,6 +192,8 @@ export type TheFactOfTheCastSpellOrdersLine =
   | { kind: 'Charm finds no hero to sway in the province'; provinceName: string }
   | { kind: "Charm cannot be used on the realm's own heroes" }
   | { kind: 'Charm cannot sway a king' }
+  /** B-09b item 12, loyal hearts: a hero of a Good realm (R-260) can't be charmed. */
+  | ({ kind: 'Charm cannot sway a hero of a loyal heart'; targetName: string } & ACaster)
   | ({ kind: 'a Charm slides off a mind lately swayed'; targetName: string } & ACaster)
   | { kind: "a mind's resistance to a Charm is rolled"; targetName: string; resistance: number; roll: number }
   | ({ kind: 'a Charm breaks against a mind swayed before'; targetName: string } & ACaster)
@@ -524,6 +526,7 @@ export const THE_AUDIENCE_OF_EACH_KIND_OF_THE_CAST_SPELL_ORDERS_LINE: Readonly<
   'Charm finds no hero to sway in the province': "its event's",
   "Charm cannot be used on the realm's own heroes": "its event's",
   'Charm cannot sway a king': "its event's",
+  'Charm cannot sway a hero of a loyal heart': "its event's",
   'a Charm slides off a mind lately swayed': "its event's",
   "a mind's resistance to a Charm is rolled": "its event's",
   'a Charm breaks against a mind swayed before': "its event's",

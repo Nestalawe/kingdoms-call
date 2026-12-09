@@ -302,12 +302,15 @@ describe('the orders the form offers a hero', () => {
     const aldo = (report: ReturnType<typeof aReport>) => report.characters[0];
     const hero = theOrdersTheFormOffersAHero(aReport(), aldo(aReport()));
     expect(hero).toEqual([...hero].sort((a, b) => ACTION_DISPLAY_ORDER.indexOf(a) - ACTION_DISPLAY_ORDER.indexOf(b)));
-    expect(hero.slice(0, 4)).toEqual(['Awaken Grove', 'Move', 'Practice Skill', 'Research']);
+    // a Good realm's hero of no vow is offered Swear a Vow first, his creed's order (B-09b)
+    expect(hero.slice(0, 5)).toEqual(['Swear a Vow', 'Awaken Grove', 'Move', 'Practice Skill', 'Research']);
     expect(hero).toContain('Release Hero');
     expect(hero).not.toContain('Call to Arms');
     const kingsReport = aReport({ king: true });
     const kings = theOrdersTheFormOffersAHero(kingsReport, aldo(kingsReport));
-    expect(kings.slice(0, 2)).toEqual(['Call to Arms', 'Awaken Grove']);
+    // a Good king has no king's order of his creed since B-09b (Call to Arms is no more): Swear a Vow is any hero's
+    expect(kings.slice(0, 3)).toEqual(['Swear a Vow', 'Awaken Grove', 'Move']);
+    expect(kings).not.toContain('Call to Arms');
     expect(kings).not.toContain('Release Hero');
     const atSage9 = { ...aldo(aReport()), skills: { sage: 9 } };
     expect(theOrdersTheFormOffersAHero(aReport(), atSage9)).toContain('Grand Design');

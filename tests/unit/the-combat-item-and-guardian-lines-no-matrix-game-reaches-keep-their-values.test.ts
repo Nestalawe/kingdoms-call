@@ -406,7 +406,7 @@ describe('an action in the fight', () => {
     if (!hero) throw new Error('the world has no living hero of a realm');
     type TheItems = Parameters<typeof pcCharCombatant>[1]['items'];
     const thief = (items: TheItems = []) => {
-      const f = pcCharCombatant(tc, { ...clone(hero), items, skills: { ...hero.skills, thief: 1 } });
+      const f = pcCharCombatant(tc, { ...clone(hero), items, skills: { ...hero.skills, thief: 1 } }, 'any');
       f.tactics = ['ST'];
       f.tacIdx = 0;
       return f;

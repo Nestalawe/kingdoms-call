@@ -1,16 +1,18 @@
 // ── THE FACTS THE REALM WORKS ORDERS' LINES RECORD (plan P1-12d7: P1-12's Decisions of 2026-10-26, Decisions 2, 6
 // and 7) ──
-// The lines the orders of a realm's creed (Consecrate, Call to Arms, Broker, Harvest the Field, and the refusal of the
-// removed Awaken the Wild and Call from the Pit) and three masteries (Awaken Grove, Wild Calling, Grand Design) write
-// (orders/realm-works-orders-consecration-muster-broker-the-wild-and-grand-design.ts): each refusal, the province
-// consecrated, the folk mustered, the hero brokered or the word bought, the dead raised, the grove awoken, the wild
-// called, the Wonder raised. Each kind holds plain values: a name as the world or the content holds it, a count, a
+// The lines the orders of a realm's creed (Consecrate, Broker, Harvest the Field, Swear a Vow, and the refusal of the
+// removed Awaken the Wild, Call from the Pit and Call to Arms) and three masteries (Awaken Grove, Wild Calling, Grand
+// Design) write (orders/realm-works-orders-consecration-muster-broker-the-wild-and-grand-design.ts, and each creed's
+// order in orders/alignment/): each refusal, the province consecrated, the hero brokered or the word bought, the dead
+// raised, the vow sworn, the grove awoken, the wild called, the Wonder raised. Each kind holds plain values: a name as
+// the world or the content holds it, a count, a
 // cost, a flag for a word chosen by it, the consecrated provinces' names copied as the line is told, and where a Wild
 // Calling tore its beasts from as records of their values; the prose writes every word (src/views/prose/the-words-of-
 // the-realm-works-orders-lines.ts). A realm named after its hero in a line the province's onlookers read is its name
 // as the world holds it (null: none), never its tag's words. Each is filed on its own, with the audience its event
 // names (Decision 6: its event's). A Broker's hero just let go by another realm is told in the Hire Hero order's own
 // kind (the same rule and the same words: the-facts-the-recruit-and-hire-orders-lines-record.ts).
+import type { AVow } from '../../content/alignment-abilities-their-keys-names-numbers-and-words.ts';
 import type { TheAudienceOfAKindOfLine } from '../turn/events-and-their-audiences.ts';
 
 /** Where a Wild Calling tore beasts from, when they served another: an enemy's garrison, or a hero's host. */
@@ -48,12 +50,7 @@ export type TheFactOfTheRealmWorksOrdersLine =
       consecrated: number;
       limit: number;
     }
-  | { kind: "only a Good realm's folk answer a Call to Arms"; heroName: string }
-  | { kind: "only the king's voice carries the Call to Arms"; heroName: string }
   | { kind: "the king has already given a king's order of this kind this turn"; heroName: string; orderName: string }
-  | { kind: 'a Call to Arms must name a province of the realm'; heroName: string }
-  | { kind: 'only the folk of settled land answer a Call to Arms'; heroName: string; provinceName: string }
-  | { kind: 'the folk answer a Call to Arms'; provinceName: string; quality: string; unitType: string }
   | { kind: 'only a Neutral crown keeps brokers'; heroName: string }
   | { kind: "only the king commands the realm's brokers"; heroName: string }
   | { kind: 'the brokers find no such hero within reach'; heroName: string }
@@ -80,6 +77,7 @@ export type TheFactOfTheRealmWorksOrdersLine =
       /** The order was Call from the Pit (else Awaken the Wild). */
       itWasCallFromThePit: boolean;
     }
+  | { kind: 'Call to Arms is no more'; heroName: string }
   | { kind: 'only Undead realms keep corpse-carters'; heroName: string }
   | { kind: 'no battlefield dead lie here to raise'; heroName: string; provinceName: string }
   | { kind: 'the treasury cannot pay the corpse-carters'; heroName: string; cost: number }
@@ -92,6 +90,19 @@ export type TheFactOfTheRealmWorksOrdersLine =
       cost: number;
     }
   | { kind: 'a raiser with no Necromancy is warned his dead will crumble'; heroName: string; unitName: string }
+  | { kind: 'a hero whose realm keeps no vows cannot swear one'; heroName: string }
+  | { kind: 'a Swear a Vow order names no vow'; heroName: string }
+  | { kind: 'a hero who has sworn a vow swears no other'; heroName: string; vow: AVow }
+  | { kind: 'a hero who leads companies cannot swear a vow whose bond forbids them'; heroName: string; vow: AVow }
+  | { kind: 'a vow is sworn only in a province of the realm'; heroName: string; provinceName: string }
+  | {
+      kind: 'another living hero of the realm holds the vow';
+      heroName: string;
+      vow: AVow;
+      /** The hero who holds it, as the world names him. */
+      holderName: string;
+    }
+  | { kind: 'a hero swears a vow'; heroName: string; vow: AVow; provinceName: string }
   | { kind: 'a hero lacks the Druid mastery to Awaken a Grove'; heroName: string }
   | { kind: 'Awaken Grove works only in an owned forest, jungle or wild province'; heroName: string }
   | { kind: 'a druid awakens the grove'; heroName: string; provinceName: string }
@@ -159,12 +170,7 @@ export const THE_AUDIENCE_OF_EACH_KIND_OF_THE_REALM_WORKS_ORDERS_LINE: Readonly<
   'consecration flows from the White arts': "its event's",
   'the White faith can sustain no more consecrated provinces': "its event's",
   'a king consecrates a province': "its event's",
-  "only a Good realm's folk answer a Call to Arms": "its event's",
-  "only the king's voice carries the Call to Arms": "its event's",
   "the king has already given a king's order of this kind this turn": "its event's",
-  'a Call to Arms must name a province of the realm': "its event's",
-  'only the folk of settled land answer a Call to Arms': "its event's",
-  'the folk answer a Call to Arms': "its event's",
   'only a Neutral crown keeps brokers': "its event's",
   "only the king commands the realm's brokers": "its event's",
   'the brokers find no such hero within reach': "its event's",
@@ -176,11 +182,19 @@ export const THE_AUDIENCE_OF_EACH_KIND_OF_THE_REALM_WORKS_ORDERS_LINE: Readonly<
   'the brokers buy word from a province': "its event's",
   'a Broker order names no target': "its event's",
   'the orders that called beasts are no more': "its event's",
+  'Call to Arms is no more': "its event's",
   'only Undead realms keep corpse-carters': "its event's",
   'no battlefield dead lie here to raise': "its event's",
   'the treasury cannot pay the corpse-carters': "its event's",
   'the corpse-carters raise a skeletal company': "its event's",
   'a raiser with no Necromancy is warned his dead will crumble': "its event's",
+  'a hero whose realm keeps no vows cannot swear one': "its event's",
+  'a Swear a Vow order names no vow': "its event's",
+  'a hero who has sworn a vow swears no other': "its event's",
+  'a hero who leads companies cannot swear a vow whose bond forbids them': "its event's",
+  'a vow is sworn only in a province of the realm': "its event's",
+  'another living hero of the realm holds the vow': "its event's",
+  'a hero swears a vow': "its event's",
   'a hero lacks the Druid mastery to Awaken a Grove': "its event's",
   'Awaken Grove works only in an owned forest, jungle or wild province': "its event's",
   'a druid awakens the grove': "its event's",

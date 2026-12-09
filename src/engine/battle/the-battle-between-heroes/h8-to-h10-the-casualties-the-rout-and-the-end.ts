@@ -25,6 +25,10 @@ import {
 } from '../../rules/the-registry-of-alignment-abilities.ts';
 import { QUALITY_TIERS } from '../../army-tables.ts';
 import { battleMarginBand, rollUnitFates } from '../fates.ts';
+import {
+  theVictorsChoiceAfterABattleHeWon,
+  type ABeatenCompanyThatDroppedAStep,
+} from '../the-victors-choice-after-a-battle-he-won.ts';
 import { battleFacing, battleGrid } from '../lines.ts';
 import { UNDEAD_SKEL_HERO_FAN, UNDEAD_SKEL_KING_FAN } from '../ladder.ts';
 import { pursuitsOfTheBeaten, shieldFortHolds, theFractionThePursuitsAdd } from '../../units/movement.ts';
@@ -412,6 +416,7 @@ export function theCasualtiesTheRoutAndTheEndOfTheBattleBetweenHeroes(
     theLinesOfThePursuitsOfTheBeaten(_pursuitsAtk, _sfDef, atkSide, defSide, narrative);
     // Losing defender
     const _cas1 = narrative.length;
+    const theDefendersDrops: ABeatenCompanyThatDroppedAStep[] = [];
     rollUnitFates(defArmies, {
       owner: defSide,
       won: false,
@@ -424,8 +429,13 @@ export function theCasualtiesTheRoutAndTheEndOfTheBattleBetweenHeroes(
       say: (l) => {
         narrate(narrative, l);
       },
+      aBeatenCompanyDropsAStep: (theCompany, itsQualityBefore) => {
+        theDefendersDrops.push({ theCompany, itsQualityBefore });
+      },
     });
     survLine(defArmies, _cas1);
+    // B-09b: the winning attacker's Victor's Choice (Mercy, Parole or Tend the Wounded), before the graves
+    theVictorsChoiceAfterABattleHeWon(turnContext, atk, 'the attacker', atkArmies, theDefendersDrops, narrative);
     recordBattleGraves(
       turnContext,
       prov,
@@ -588,6 +598,7 @@ export function theCasualtiesTheRoutAndTheEndOfTheBattleBetweenHeroes(
     const _rideDefEff = _sfAtk ? 0 : theFractionThePursuitsAdd(_pursuitsDef);
     theLinesOfThePursuitsOfTheBeaten(_pursuitsDef, _sfAtk, defSide, atkSide, narrative);
     const _cas2 = narrative.length;
+    const theAttackersDrops: ABeatenCompanyThatDroppedAStep[] = [];
     rollUnitFates(atkArmies, {
       owner: atkSide,
       won: false,
@@ -600,6 +611,9 @@ export function theCasualtiesTheRoutAndTheEndOfTheBattleBetweenHeroes(
       faced: _facedA,
       say: (l) => {
         narrate(narrative, l);
+      },
+      aBeatenCompanyDropsAStep: (theCompany, itsQualityBefore) => {
+        theAttackersDrops.push({ theCompany, itsQualityBefore });
       },
     });
     survLine(atkArmies, _cas2);
@@ -620,6 +634,8 @@ export function theCasualtiesTheRoutAndTheEndOfTheBattleBetweenHeroes(
       },
     });
     survLine(defArmies, _cas3);
+    // B-09b: the winning defender's Victor's Choice (Mercy, Parole or Tend the Wounded), before the graves
+    theVictorsChoiceAfterABattleHeWon(turnContext, def, 'the defender', defArmies, theAttackersDrops, narrative);
     recordBattleGraves(
       turnContext,
       prov,

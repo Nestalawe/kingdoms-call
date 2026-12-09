@@ -274,19 +274,15 @@ const NOT_WORDS: Readonly<Record<string, readonly string[]>> = {
   // a realm's alignment as the world names it ('Neutral' when it has none): the prose writes it in lower case
   attackersAlignment: ["the consecrated ground of the province weakens the attacker's host"],
   // the quality a unit fights at, as the world names it ('Average' when it has none): armStr's trace; and the quality of a
-  // company raised, as the world holds it ('Green' when no discovery raises it: Call to Arms; the grave's: Harvest the
-  // Field, P1-12d7; the grave's, or a tier up: Skeletal Armies, P1-12d9)
+  // company raised, as the world holds it (the grave's: Harvest the Field, P1-12d7; the grave's, or a tier up: Skeletal Armies, P1-12d9)
   quality: [
     'it fights at another quality',
-    'the folk answer a Call to Arms',
     'the corpse-carters raise a skeletal company',
     'a skeletal company rises from the graves',
   ],
-  // the type of a company raised, as the content names it (a province's garrison type, else its race's: Call to Arms;
-  // the grave's: Skeletal Armies, P1-12d9; the province's first army type, else Shieldwall Levies, as the garrison then
+  // the type of a company raised, as the content names it (the grave's: Skeletal Armies, P1-12d9; the province's first army type, else Shieldwall Levies, as the garrison then
   // holds it: an Evil conquest's enslaved folk, P1-12d17)
   unitType: [
-    'the folk answer a Call to Arms',
     'a skeletal company rises from the graves',
     'an Evil conqueror presses the beaten folk into the garrison in chains',
   ],

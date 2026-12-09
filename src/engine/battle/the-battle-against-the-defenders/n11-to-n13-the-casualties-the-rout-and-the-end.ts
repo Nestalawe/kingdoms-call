@@ -27,6 +27,7 @@ import {
 } from '../../rules/the-registry-of-alignment-abilities.ts';
 import { QUALITY_TIERS } from '../../army-tables.ts';
 import { battleMarginBand, rollUnitFates } from '../fates.ts';
+import { theVictorsChoiceAfterABattleHeWon } from '../the-victors-choice-after-a-battle-he-won.ts';
 import {
   pursuitsOfTheBeaten,
   shieldFortHolds,
@@ -285,6 +286,9 @@ export function theCasualtiesTheRoutAndTheEndOfTheBattleAgainstTheDefenders(
         kind: "a side's other forces survive the engagement",
         someUnitsFateIsToldAbove: winEvents > 0,
       });
+    // B-09b: the winning attacker's Victor's Choice, before the graves. A province's beaten defenders roll no step to
+    // drop here (they die or stand, and their guard's survivors erode after the battle), so only Tend the Wounded acts.
+    theVictorsChoiceAfterABattleHeWon(turnContext, c, 'the attacker', armies, [], narrative);
     c.armies = c.armies.filter((a: AUnitInTheBattleAgainstTheDefenders) => !a._died && !a._disbanded);
     // Evil: Terror effect on decisive win — battle province AND all adjacent provinces
     // demoralised (stacking)

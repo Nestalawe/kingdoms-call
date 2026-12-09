@@ -15,4 +15,6 @@ exports keep each order's key (`harvest_field`, `rite`), not its name.
 
 **Note:** Built in P1-19ba2: `STATS_ACTION_LABEL` in `src/ui/gm/stats-tab.ts` reads the two names from the rows, as it
 already read the other three. A name longer than its bar's 110 px label column is cut with an ellipsis, and its hover
-text gives it whole.
+text gives it whole. Since B-09b four creed orders have a row: Call to Arms is no more
+([R-263](R-263-muster-rolls-is-retired-with-call-to-arms.md)), so the tab keeps its own words for it, as for the other
+removed orders, for the turns that recorded it.

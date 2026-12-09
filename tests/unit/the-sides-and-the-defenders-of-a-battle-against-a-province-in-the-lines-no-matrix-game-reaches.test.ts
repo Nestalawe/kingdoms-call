@@ -453,7 +453,7 @@ describe("a battle against a province's defenders, in the lines no game reaches 
 
 // Since P1-19au2, the battle factors of a realm's alignment the alignment abilities' registry took, which only the matrix
 // pinned, at both battles (`def`: combatVsChar, realm 1's king defending; `defenders`: combatVsNPC, realm 1's garrison
-// or the province's own defenders): consecrated ground's −15% to an Undead or Evil attacker, Righteous Defence, Home of
+// or the province's own defenders): consecrated ground's −15% to an Undead or Evil attacker, Shield of the Realm (Righteous Defence before B-09b), Home of
 // the Wild (the realm's or only the commander's creed), the Reign of Fear and the Deathless March. Each is read in the
 // battle's lines (its own line, and its factor in the strength ladder), none hangs on a die, and each is shown not to
 // act for a creed that doesn't hold it. They pass on the row's base as on the row.
@@ -492,18 +492,85 @@ describe.each(['def', 'defenders'] as const)(
       ['Good', true],
       ['Neutral', false],
     ] as const)(
-      'realm 1 %s defending a province it owns: Righteous Defence %s, its position ×1.1 the harder',
+      'realm 1 %s defending a province it owns: Shield of the Realm %s, its position ×1.5 the harder (B-09b)',
       (creed, held) => {
-        const theLadder = (alignment: string) =>
-          aBattle({ atk: companies(2, 'Average'), [site]: companies(2, 'Average') }, false, (G, _a, _d, f) => {
-            theRealms(G, { alignment: 'Neutral' }, { alignment });
+        const shown = aBattle(
+          { atk: companies(2, 'Average'), [site]: companies(2, 'Average') },
+          false,
+          (G, _a, _d, f) => {
+            theRealms(G, { alignment: 'Neutral' }, { alignment: creed });
             f.owner = 1;
-          });
-        const shown = theLadder(creed);
-        expect(aLineHolds(shown.words, 'Righteous Defence')).toBe(held);
-        // the plain's position is ×1.25 (the base of the row's ladder, staged as Neutral); Righteous Defence lifts it ×1.1
+          },
+        );
+        expect(aLineHolds(shown.words, 'Shield of the Realm')).toBe(held);
+        // the plain's position is ×1.25 (the base of the row's ladder, staged as Neutral); Shield of the Realm lifts it
+        // ×1.5
         expect(aLineHolds(shown.words, "defender's position ×1.25 ")).toBe(!held);
-        expect(aLineHolds(shown.words, "defender's position ×1.375 ")).toBe(held);
+        expect(aLineHolds(shown.words, "defender's position ×1.875 ")).toBe(held);
+      },
+    );
+
+    test("a Good realm 0 attacking realm 1's province: no Shield of the Realm for the attacker, the defender's position ×1.25 (B-09b)", () => {
+      const shown = aBattle(
+        { atk: companies(2, 'Average'), [site]: companies(2, 'Average') },
+        false,
+        (G, _a, _d, f) => {
+          theRealms(G, { alignment: 'Good' }, { alignment: 'Neutral' });
+          f.owner = 1;
+        },
+      );
+      expect(aLineHolds(shown.words, 'Shield of the Realm')).toBe(false);
+      expect(aLineHolds(shown.words, "defender's position ×1.25 ")).toBe(true);
+    });
+
+    test('a Good realm 1 in a province nobody owns: no Shield of the Realm, the position ×1.25 (B-09b)', () => {
+      const shown = aBattle(
+        { atk: companies(2, 'Average'), [site]: companies(2, 'Average') },
+        false,
+        (G, _a, _d, f) => {
+          theRealms(G, { alignment: 'Neutral' }, { alignment: 'Good' });
+          f.owner = null;
+        },
+      );
+      expect(aLineHolds(shown.words, 'Shield of the Realm')).toBe(false);
+      expect(aLineHolds(shown.words, "defender's position ×1.25 ")).toBe(true);
+    });
+
+    test("Shield of the Realm and the realm's own-ground discovery multiply (R-258): ×1.25 × 1.5 × 1.1, written ×2.063 (B-09b)", () => {
+      vi.spyOn(theDiscoveries, 'theShareARealmsDiscoveriesFortifyItsOwnGroundBy').mockReturnValue(0.1);
+      const shown = aBattle(
+        { atk: companies(2, 'Average'), [site]: companies(2, 'Average') },
+        false,
+        (G, _a, _d, f) => {
+          theRealms(G, { alignment: 'Neutral' }, { alignment: 'Good' });
+          f.owner = 1;
+        },
+      );
+      expect(aLineHolds(shown.words, 'Shield of the Realm')).toBe(true);
+      expect(aLineHolds(shown.words, 'holds its own ground the harder (+10% defence)')).toBe(true);
+      expect(aLineHolds(shown.words, "defender's position ×2.063 ")).toBe(true);
+    });
+
+    test.each([
+      ['in a province nobody owns', null, 'banner', true],
+      ["in realm 1's province", 1, 'banner', true],
+      ["in his own realm's province", 0, 'banner', false],
+      ['in a province nobody owns', null, 'quest', false],
+      ['in a province nobody owns', null, null, false],
+    ] as const)(
+      "a Good realm 0's king attacking %s (its owner: realm %s; his vow: %s): the Vow of the Banner's ×1.5 %s (B-09b)",
+      (_where, owner, vow, held) => {
+        const shown = aBattle(
+          { atk: companies(2, 'Average'), [site]: companies(2, 'Average') },
+          false,
+          (G, a, _d, f) => {
+            theRealms(G, { alignment: 'Good' }, { alignment: 'Neutral' });
+            Object.assign(a, { vow });
+            f.owner = owner;
+          },
+        );
+        expect(aLineHolds(shown.words, 'true to his Vow of the Banner')).toBe(held);
+        expect(aLineHolds(shown.words, 'Vow of the Banner ×1.5')).toBe(held);
       },
     );
 
@@ -601,3 +668,23 @@ test.each([
     expect(aLineHolds(shown.words, '💀 Deathless March —')).toBe(deathless);
   },
 );
+
+describe('a commander sworn to the Banner, in the duel before a battle between heroes (B-09b)', () => {
+  test.each([
+    ['the Banner', 'banner', true],
+    ['the Quest', 'quest', false],
+    ['no vow', null, false],
+  ] as const)(
+    "realm 0's king sworn to %s (%s), set to refuse, against a king who refuses: he rides out and challenges, %s",
+    (_name, vow, challenges) => {
+      const shown = aBattle({ atk: companies(2, 'Average'), def: companies(2, 'Average') }, false, (G, a, _d, f) => {
+        theRealms(G, { alignment: 'Good' }, { alignment: 'Neutral' });
+        Object.assign(a, { vow });
+        f.owner = 1;
+      });
+      expect(aLineHolds(shown.words, `${shown.atk} rides out and challenges ${shown.def} to single combat`)).toBe(
+        challenges,
+      );
+    },
+  );
+});

@@ -28,7 +28,9 @@
 // province, or scatter when no land is left. A living hero carries no leaderless-host mark; a fallen one no note of his
 // killer. An intrusion told once, after the phases. A lair guardian recovers. Mass Healing: a White master mends
 // himself and every wounded friend beside him by half their maximum (rounded up), to the maximum, once; not an enemy, a
-// wanderer, a realm at peace, a friend elsewhere, the fallen, nor from White 5, a wandering or a fallen master. An old
+// wanderer, a realm at peace, a friend elsewhere, the fallen, nor from White 5, a wandering or a fallen master. The Vow
+// of Mercy (B-09b): its hero heals himself and his realm's and allies' heroes beside him by up to half (R-266), and
+// lifts his province's Terror and plague; not another vow, nor a hero of a realm that is not Good (R-260). An old
 // save's earned-HP note, once, publicly. A coward spared this turn goes home (his realm's seat, or its richest
 // province; an ally's to his own), his host left to a comrade, the garrison, or leaderless; not one already home,
 // spared earlier, fallen, or of a landless realm. Every location name brought up to date. The order of the parts. Level

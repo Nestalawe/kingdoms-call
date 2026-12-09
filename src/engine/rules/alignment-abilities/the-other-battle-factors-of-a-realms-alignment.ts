@@ -1,9 +1,9 @@
 // The other battle factors of a realm's alignment (plan P1-19's alignment abilities family, row P1-19au2): consecrated
-// ground weakening an Undead or Evil attacker ("strength: consecrated ground weakens an attacker's host"), Righteous
-// Defence ("strength: a realm's alignment strengthens its defence of its own ground"), Home of the Wild and the Reign of
-// Fear (two stages, each one rounded step of a unit's strength at its own point of armStr), the Deathless March ("fate:
-// a realm's alignment holds a beaten host on the field") and the Banner of Fellowship ("movementCost: a realm's
-// alignment helps converging columns unite"). Each reads its numbers from its row
+// ground weakening an Undead or Evil attacker ("strength: consecrated ground weakens an attacker's host"), Shield of the
+// Realm's ×1.5 ("strength: a realm's alignment strengthens its defence of its own ground"), Home of the Wild and the Reign of
+// Fear (two stages, each one rounded step of a unit's strength at its own point of armStr) and the Deathless March
+// ("fate: a realm's alignment holds a beaten host on the field"), and the Vow of the Banner's ×1.5 ("strength: a sworn
+// commander's vow strengthens his host attacking outside his realm's land", B-09b, handed his vow). Each reads its numbers from its row
 // (src/content/alignment-abilities-their-keys-names-numbers-and-words.ts); the runners
 // (the-registry-of-alignment-abilities.ts) ask those the alignment handed holds. None draws a die.
 import {
@@ -18,6 +18,20 @@ import type { TheStagesOfEachHookPoint } from '../the-registry-of-content-effect
 
 type TheStrengthsStages = TheStagesOfEachHookPoint['strength'];
 
+/** "strength: a sworn commander's vow strengthens his host attacking outside his realm's land": the Vow of the
+ *  Banner's factor, for the commander who holds it (B-09b). */
+export const A_SWORN_COMMANDERS_VOW_STRENGTHENS_HIS_HOST_ATTACKING_OUTSIDE_HIS_REALMS_LAND = {
+  'the-vow-of-the-banner': (theVow) => {
+    const row = ALIGNMENT_ABILITIES['the-vow-of-the-banner'];
+    return theVow === row.theVowItIsTheBoonAndBondOf ? row.theNumbers.theStrengthAttacking.value : null;
+  },
+} satisfies Partial<
+  Record<
+    AlignmentAbilitySlug,
+    TheStrengthsStages["a sworn commander's vow strengthens his host attacking outside his realm's land"]
+  >
+>;
+
 /** "strength: consecrated ground weakens an attacker's host": an attacker of a creed the row names fights at 1 less
  *  its share, as (100 − 15) / 100, exactly the 0.85 it was. */
 export const CONSECRATED_GROUND_WEAKENS_AN_ATTACKERS_HOST = {
@@ -29,10 +43,10 @@ export const CONSECRATED_GROUND_WEAKENS_AN_ATTACKERS_HOST = {
   },
 } satisfies Partial<Record<AlignmentAbilitySlug, TheStrengthsStages["consecrated ground weakens an attacker's host"]>>;
 
-/** "strength: a realm's alignment strengthens its defence of its own ground": 1 and its share, as 1 + 10 / 100,
- *  exactly the 1.1 it was. */
+/** "strength: a realm's alignment strengthens its defence of its own ground": Shield of the Realm's factor (B-09b; ×1.5,
+ *  Righteous Defence's ×1.1 before it). */
 export const A_REALMS_ALIGNMENT_STRENGTHENS_ITS_DEFENCE_OF_ITS_OWN_GROUND = {
-  'righteous-defence': () => 1 + ALIGNMENT_ABILITIES['righteous-defence'].theNumbers.theShareStronger.value / 100,
+  'shield-of-the-realm': () => ALIGNMENT_ABILITIES['shield-of-the-realm'].theNumbers.theStrengthDefending.value,
 } satisfies Partial<
   Record<AlignmentAbilitySlug, TheStrengthsStages["a realm's alignment strengthens its defence of its own ground"]>
 >;
@@ -65,14 +79,4 @@ export const A_REALMS_ALIGNMENT_HOLDS_A_BEATEN_HOST_ON_THE_FIELD = {
     facts.theCompanies.length > 0 && facts.theCompanies.every((company) => company._isSkeletal),
 } satisfies Partial<
   Record<AlignmentAbilitySlug, TheStagesOfEachHookPoint['fate']["a realm's alignment holds a beaten host on the field"]>
->;
-
-/** "movementCost: a realm's alignment helps converging columns unite": its row's points. */
-export const A_REALMS_ALIGNMENT_HELPS_CONVERGING_COLUMNS_UNITE = {
-  'banner-of-fellowship': () => ALIGNMENT_ABILITIES['banner-of-fellowship'].theNumbers.thePointsMoreReadily.value,
-} satisfies Partial<
-  Record<
-    AlignmentAbilitySlug,
-    TheStagesOfEachHookPoint['movementCost']["a realm's alignment helps converging columns unite"]
-  >
 >;

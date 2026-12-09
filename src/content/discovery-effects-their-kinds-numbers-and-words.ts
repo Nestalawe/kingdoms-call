@@ -184,8 +184,6 @@ export const DISCOVERY_EFFECTS_THE_REGISTRY_HOLDS = {
   'diplomatic-protocols': { kind: 'alignmentHire' },
   // the consecrated provinces a crown may hold more, for a consecrator of the White skill its row names (P1-19ae)
   consecrations: { kind: 'consecrate' },
-  // the quality a Call to Arms may raise its company at, and its chance (P1-19ae)
-  'muster-rolls': { kind: 'ctaQuality' },
   // what the corpse-carters of Harvest the Field cost more or less (P1-19ae)
   'corpse-carters': { kind: 'harvestCost' },
   // what a mercenary band costs more or less to hire (P1-19ae)

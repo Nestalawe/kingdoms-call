@@ -655,6 +655,7 @@ describe('Save and Submit', () => {
       <select id="ep-evilmode-h1"><option value="">none</option></select>
       <input type="hidden" id="ep-tactics-h2" value="AR,ME">
       <input id="ep-notes-h2" value="hold the ford">
+      <select id="ep-victors-choice-h2"><option value="mercy">Mercy</option></select>
       <input type="hidden" id="ep-tactics-h3" value="DF">`);
     ordersWorld.games.splice(0, 1, { ...theGame(), turn: 4 });
     await call('doSaveOrders');
@@ -669,7 +670,7 @@ describe('Save and Submit', () => {
     expect(orders['h1']?.[1]).toEqual({ action: '', target: '', extra: '', desc: '' });
     expect(saved['encounterPlans']).toEqual({
       h1: { tactics: ['ME', 'CS:fire'], notes: '', duelStance: 'refuse' },
-      h2: { tactics: ['AR', 'ME'], notes: 'hold the ford', duelStance: 'refuse' },
+      h2: { tactics: ['AR', 'ME'], notes: 'hold the ford', duelStance: 'refuse', victorsChoice: 'mercy' },
       h3: { tactics: ['DF'], notes: '', duelStance: 'refuse' },
     });
     expect(saved['kingSkills']).toEqual({

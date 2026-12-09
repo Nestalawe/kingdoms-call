@@ -315,7 +315,9 @@ export function druidMasteryGain(
   const none = { gain: 0, lvl: 0, min: 0 };
   if (!heroChar || !army || !theDruidMasteryLiftsAUnitOfThisType(army.type, army._isSkeletal)) return none;
   // his Druid as the battle counts it, as its Druid check does (R-159)
-  const lvl = druidLevelTheMasteryCounts(theDruidACommanderLeadsWithInABattle(heroChar, turnContext.G.characters));
+  const lvl = druidLevelTheMasteryCounts(
+    theDruidACommanderLeadsWithInABattle(heroChar, turnContext.G.characters, playerAlignment),
+  );
   const waived =
     druidNeedWaivedByAlignment(army.type, playerAlignment, heroChar.alignment) ||
     dragonTamed(turnContext, heroChar, army);

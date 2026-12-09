@@ -122,14 +122,13 @@ sub-race's Creature or Monster) needs nothing: it reads the beast's sub-race and
 `THE_RACE_A_COMPANY_OR_PROVINCE_OF_NO_RACE_READS_AS` (Human). The engine asks whether a race is the wild's through
 `isTheRaceTheWildsOrOneOfItsSubRaces` in `rules-on-plain-values/`; beside it, the world's making makes a wild
 province's race with `theWildsSubRaceOf` (a beast's noun) and asks `isTheRaceOneOfTheWildsSubRaces` (B-06ad). Beside
-them (B-06ag): the garrison a Call to Arms musters by the province's race, and an old save's race words, which the
+them (B-06ag): an old save's race words, which the
 save's upgrade mends (`AN_OLD_SAVES_RACES_OF_THE_WILD_WHOSE_BEAST_WAS_RENAMED`, read as `LEGACY_RACE_RENAMES`; the
 beasts' classes a neutral hero of an old save may wear as his race). Each
 humanoid race's heartland is content's `THE_HEARTLAND_OF_EACH_HUMANOID_RACE`, and the one fleet a home of a race offers
 is the first of its `THE_FLEETS_A_HUMANOID_RACE_BUILDS_ON_A_COAST` (`theFleetAHomeOfItsRaceOffers`, world/tables.ts).
-The player portal asks them through `src/shared/` (B-06ak): Call to Arms' field asks
-`isTheRaceTheWildsOrOneOfItsSubRaces`, and the practice note `isAHeroAQuickLearnerByHisRaceAndHisRealms` (Quick
-learners' row, the answer of the race gifts' runner).
+The player portal asks them through `src/shared/` (B-06ak): the practice note asks
+`isAHeroAQuickLearnerByHisRaceAndHisRealms` (Quick learners' row, the answer of the race gifts' runner).
 
 **A temper's rules are its row of `TEMPER_TRAITS`** (B-06ai): beside its fight figures, whether a hero's auto plan
 (a neutral's or a bot's) keeps an exit and five actions (`anAutoPlanKeepsAnExit`: Cautious, Cowardly) or charges,
@@ -219,8 +218,8 @@ the hero orders' registry keys their resolvers by their row's key. Who may give 
 `src/engine/rules-on-plain-values/the-alignment-orders-the-names-the-form-writes-and-who-may-give-each.ts` (a realm of
 the row's creed; the king, where the row marks it his alone): each resolver asks them through the registry's
 runner (`src/engine/rules/alignment-abilities/who-may-give-an-alignment-order.ts`), in the order's own order, and so does the player portal's
-order list (`actionsFor`), whose `ACTIONS`, `ACTION_DISPLAY_ORDER` and `ALIGN_ACTIONS` read the names and rows from that file too, and so does its target widget (`buildTargetField`: the same two checks). The numbers the books state come from the row (the price of word, the muster's grade, the carters'
-price, the Wild Hunt's beasts, grade and turns, the Blood Offering's tiers); the target widget's words, the Move note's bound beasts (their grade too), the Blood Offering's hint and the gold ledger's prices read them there, each the report's figure first where the turn's differs (the carters' price, the Wild Hunt's term, Consecrate's home and limit: questions 36 and 41); Call to Arms' company and the companies a Blood Offering may take, gives and raises (its rows and hint) are the turn's own rules, through `src/shared/`. The turn and the report price the carters with one
+order list (`actionsFor`), whose `ACTIONS`, `ACTION_DISPLAY_ORDER` and `ALIGN_ACTIONS` read the names and rows from that file too, and so does its target widget (`buildTargetField`: the same two checks). The numbers the books state come from the row (the price of word, the carters'
+price, the Wild Hunt's beasts, grade and turns, the Blood Offering's tiers); the target widget's words, the Move note's bound beasts (their grade too), the Blood Offering's hint and the gold ledger's prices read them there, each the report's figure first where the turn's differs (the carters' price, the Wild Hunt's term, Consecrate's home and limit: questions 36 and 41); the companies a Blood Offering may take, gives and raises (its rows and hint) are the turn's own rules, through `src/shared/`. The turn and the report price the carters with one
 function (`theCorpseCartersPriceForARealm`), and the report's price of word is the row's. The bots write each key from
 its row and read the two prices they budget (word, the carters) from it: the engine names no key outside
 `src/engine/rules/`. A new row's order still needs its own resolver and its entry in the hero orders' registry.

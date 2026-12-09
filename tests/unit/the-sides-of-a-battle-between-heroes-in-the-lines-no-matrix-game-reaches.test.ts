@@ -16,7 +16,9 @@
 // Neutral, 10%, and every die at 0.3, so a side is seized at 40% and not at 10%).
 // Since P1-19au1, the consecrated doubling, which no test pinned: a defender on his realm's consecrated ground has his
 // chance of zeal doubled after his realm's discoveries' share (every die at 0.6: 80% seizes him, 40% or 50% wouldn't);
-// and each side's chance is its own realm's creed's (Good's 40% against Neutral's 10%, every die at 0.3).
+// and each side's chance is its own realm's creed's (Neutral's 10% against Good's 0% since B-09b, every die at 0.05).
+// Since B-09b (R-262): a Good defender's whole chance of zeal is his realm's discoveries' share (Righteous Fervour's
+// 30%), seized at a die of 0.25 and not at 0.5; the attacker, at Good's 0%, never.
 // Since P1-12d31, the pursuits' lines (no game reaches a Shield Fort leaving the Manticore Pride or the Shark Shoals
 // nothing, nor the Shark Shoals tearing into the beaten): each names the winner and the loser, with the War-Horn's and
 // the no-room lines before them naming each side. Which pursuits each force makes and whether a Shield Fort holds are
@@ -328,14 +330,46 @@ describe.each([false, true])('a battle between heroes, both commanders slain bef
 });
 
 describe.each([false, true])(
+  "a Good defender's zeal is his realm's discoveries' share alone, both commanders slain before it: %s (R-262, B-09b)",
+  (slain) => {
+    test.each([
+      [0.5, false],
+      [0.25, true],
+    ] as const)(
+      'both realms Good, the defender holding Righteous Fervour, every die at %s: seized %s',
+      (die, seized) => {
+        // Good's creed gives no zeal (0%); Righteous Fervour (ag09) adds 30% to its realm's side when it defends, so the
+        // defender's whole chance is 30%: a die of 0.25 seizes him, 0.5 doesn't. The attacker, at 0%, never is.
+        const shown = aBattle(
+          { atk: companies(2, 'Average'), def: companies(2, 'Average') },
+          slain,
+          (G) => {
+            const realms = (G as unknown as { players: { alignment?: string; discoveries?: { id: string }[] }[] })
+              .players;
+            realms.forEach((realm, i) => {
+              realm.alignment = 'Good';
+              realm.discoveries = i === 1 ? [{ id: 'ag09' }] : [];
+            });
+          },
+          () => die,
+        );
+        expect(shown.words.filter((w) => w.includes('fanatical zeal'))).toEqual(
+          seized ? [`${sideOf(shown.def, slain)}'s forces fight with fanatical zeal! (+30% defending strength)`] : [],
+        );
+      },
+    );
+  },
+);
+
+describe.each([false, true])(
   "each side's chance of zeal is its own realm's creed's, both commanders slain before it: %s (plan P1-19au1)",
   (slain) => {
     test.each([
       ['Good', 'Neutral'],
       ['Neutral', 'Good'],
-    ] as const)('the attacker %s, the defender %s: only the Good side is seized', (atkCreed, defCreed) => {
-      // Every die at 0.3: Good's 40% seizes its side, Neutral's 10% doesn't, so a side read at the other's creed would
-      // swap the line.
+    ] as const)('the attacker %s, the defender %s: only the Neutral side is seized', (atkCreed, defCreed) => {
+      // Every die at 0.05: Neutral's 10% seizes its side, Good's 0% (R-262, B-09b) doesn't, so a side read at the
+      // other's creed would swap the line.
       const shown = aBattle(
         { atk: companies(2, 'Average'), def: companies(2, 'Average') },
         slain,
@@ -347,10 +381,10 @@ describe.each([false, true])(
             realm.discoveries = [];
           });
         },
-        () => 0.3,
+        () => 0.05,
       );
       expect(shown.words.filter((w) => w.includes('fanatical zeal'))).toEqual([
-        atkCreed === 'Good'
+        atkCreed === 'Neutral'
           ? `${sideOf(shown.atk, slain)}'s forces fight with fanatical zeal! (+30% attacking strength)`
           : `${sideOf(shown.def, slain)}'s forces fight with fanatical zeal! (+30% defending strength)`,
       ]);

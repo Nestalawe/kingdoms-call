@@ -4,9 +4,13 @@ import { relOfReport } from '../heroes/fame-and-consecration.ts';
 import {
   consecratedIds,
   keepOnlyTheConsecratedGroundARealmHolds,
+  liftEveryStackOfTerrorFromAProvince,
 } from '../world/the-marks-on-a-province-consecrated-ground-terror-and-enslave.ts';
+import { liftThePlagueFromAProvince } from '../magic/plague-and-bless-ward.ts';
+import { theTendingASwornHerosVowGivesHisProvince } from '../rules/the-registry-of-alignment-abilities.ts';
+import { theVowAHeroHolds } from '../rules-on-plain-values/the-vow-a-hero-holds-and-the-vows-still-free-among-his-realms-heroes.ts';
 import { settleTheItemsAHeroGained } from '../items/equipment.ts';
-import { maxHpPlayers } from '../heroes/skills-and-hp.ts';
+import { maxHpPlayers, theAlignmentOfTheRealmAHeroServes } from '../heroes/skills-and-hp.ts';
 import { applyItemMaxHp } from '../personal-combat/helpers.ts';
 import { perkTier } from '../titles/perks.ts';
 import { progressNeutralHeroes } from '../heroes/charms-and-neutrals.ts';
@@ -38,7 +42,8 @@ import { THE_STATES_TWO_REALMS_STAND_IN } from '../../content/the-relations-betw
 //   4. neutral heroes may learn a skill; a consecrated province that has changed hands loses its blessing;
 //   5. couriers deliver the parcels sent across provinces; Elven companies that slipped a lost battle reach home;
 //   6. skill rises still pending are told; a fallen commander's host garrisons, retreats or scatters; intrusions are
-//      told once each; wounded lair guardians recover; Mass Healing mends friends standing with a White master;
+//      told once each; wounded lair guardians recover; Mass Healing mends friends standing with a White master; a
+//      hero sworn to the Vow of Mercy tends the friends beside him and lifts his province's Terror and plague;
 //   7. every maximum HP is resynced (with a save's one-time note on the earned-HP pool);
 //   8. a coward spared on the field makes his way home, his host left behind, and the provinces' lists are rebuilt;
 //   9. every hero's location name is brought up to date.
@@ -405,6 +410,67 @@ export function afterThePhasesStandOffsTheDeadGravesCouriersMassHealingCowardsAn
       });
     });
   }
+
+  // ── A SWORN HERO'S VOW TENDS HIS PROVINCE (B-09b: the Vow of Mercy) ── For each living hero who holds a vow, the
+  // alignment abilities' registry gives what his vow does where he stands (the boon is his realm's: R-260): each
+  // wounded friendly hero beside him (his realm's and its allies', as Mass Healing's friends are: R-266), he too, heals
+  // up to its share of his full HP, rounded up; and the province loses every stack of Terror and this turn's plague.
+  (asItsGuardReadsIt(G.characters) ?? []).forEach((healer: Character | null | undefined) => {
+    if (!healer?.alive || healer.player == null || asItsGuardReadsIt(healer.location) == null) return;
+    const theVow = theVowAHeroHolds(healer);
+    const theTending = theTendingASwornHerosVowGivesHisProvince(
+      theAlignmentOfTheRealmAHeroServes(G.players, healer),
+      theVow,
+    );
+    if (theTending === null || theVow === null) return;
+    (asItsGuardReadsIt(G.characters) ?? []).forEach((t: Character | null | undefined) => {
+      if (!t?.alive || t.location !== healer.location) return;
+      const friendly =
+        t.player === healer.player ||
+        (t.player != null && relOfReport(G, healer.player, t.player) === THE_STATES_TWO_REALMS_STAND_IN.allied);
+      const max = t.maxHp;
+      const _before = asItsGuardReadsIt(t.hp) ?? max;
+      if (!friendly || _before >= max) return;
+      t.hp = Math.min(max, _before + Math.max(1, Math.ceil(max * theTending.theShareOfHisFullHpItHeals)));
+      emit(turnContext, {
+        type: 'system',
+        fact: {
+          kind: "a sworn hero's vow tends a friend's wounds",
+          healerName: healer.name,
+          healedName: t.name,
+          vow: theVow,
+          healsHimself: t.id === healer.id,
+          hpGained: t.hp - _before,
+          hp: t.hp,
+          maxHp: max,
+        },
+        audience: { actor: t.player, realms: [t.player] },
+        hero: t.id,
+        phase: THE_PHASE_THE_LINE_IS_WRITTEN_IN,
+        province: t.location,
+      });
+    });
+    const where = G.world.provinces[healer.location];
+    if (!theTending.itLiftsTheTerrorAndThePlague || !where) return;
+    const theTerror = liftEveryStackOfTerrorFromAProvince(where);
+    const thePlague = liftThePlagueFromAProvince(where, G.turn);
+    if (theTerror || thePlague)
+      emit(turnContext, {
+        type: 'system',
+        fact: {
+          kind: "a sworn hero's vow lifts the Terror and the plague from his province",
+          healerName: healer.name,
+          vow: theVow,
+          provinceName: where.name,
+          theTerror,
+          thePlague,
+        },
+        audience: { actor: healer.player, realms: [healer.player] },
+        hero: healer.id,
+        phase: THE_PHASE_THE_LINE_IS_WRITTEN_IN,
+        province: where.id,
+      });
+  });
 
   // ── MAX-HP SYNC ── every living character's maximum HP is resynced (earned pool + kit + realm
   // discoveries) at the close of the turn and any change is announced in their Chronicle. Combat

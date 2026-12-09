@@ -363,13 +363,8 @@ export const THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION = {
     theWorthOfEachPointOfTaxToAConsecrationTarget: 2,
     whatEachStepAwayTakesOffAConsecrationTarget: 3,
   },
-  /** Where a Call to Arms goes, what a Broker's hire weighs and when a host makes a Blood Offering (botSignaturePre, botRitePre, bots/missions.ts). */
+  /** What a Broker's hire weighs and when a host makes a Blood Offering (botSignaturePre, botRitePre, bots/missions.ts). */
   missionsSignatureOrders: {
-    theTaxBelowWhichAProvinceOtherThanTheCapitalIsPassedOverForACallToArms: 4,
-    theGarrisonsThatTurnACallToArmsAway: 2,
-    theWorthOfAFrontierProvinceToACallToArms: 4,
-    theWorthOfTheCapitalToACallToArms: 2,
-    whatEachGarrisonTakesOffACallToArmsTarget: 3,
     theWorthOfEachPointOfHireBiasToABrokersHire: 3,
     theUnitsAHostMustHoldToMakeABloodOffering: 6,
   },
@@ -711,7 +706,6 @@ export const THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION = {
    *  ability does is its row's, asked through the rules. */
   tuningOfAnAlignment: {
     theFactorAKingsAttackMarginIsTakenByWhenARealmHoldsTheAbilityThatReturnsAFallenKingAndAHeroStandsConsecrated: 0.9,
-    theFactorTheAssaultMarginIsTakenByWhenARealmHoldsTheAbilityThatAddsToUnifying: 0.9,
     theFactorTheTaxScoreWeightIsTakenByWhenARealmHoldsTheAbilityThatTakesAShareOfTheTaxOnCapture: 1.5,
     theBiasAddedToARivalsProvinceWhenARealmHoldsTheAbilityThatTakesAShareOfTheTaxOnCapture: 3,
     theBiasAddedToARivalsProvinceWhenARealmHoldsTheAbilityThatGainsGoldForEachUnitSlain: 3,

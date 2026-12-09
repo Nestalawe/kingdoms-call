@@ -191,6 +191,18 @@ export function applyPlague(
   });
   return { tested, affected };
 }
+/** Lifts this turn's plague from a province (B-09b: the Vow of Mercy's boon at the turn's end): it no longer spreads.
+ *  Whether a plague of this turn lay there. */
+export function liftThePlagueFromAProvince(
+  prov: Pick<Province, '_plaguedTurn' | '_plagueLevel' | '_plagueCaster'>,
+  turn: number,
+): boolean {
+  if (prov._plaguedTurn !== turn) return false;
+  delete prov._plaguedTurn;
+  delete prov._plagueLevel;
+  delete prov._plagueCaster;
+  return true;
+}
 // Each phase, an active plague spreads to adjacent provinces (15% each) and can spread further.
 export function spreadPlagues(turnContext: TurnContext, ph: number | null | undefined) {
   const { G }: { readonly G: TheStateAsThePlagueReadsIt } = turnContext;

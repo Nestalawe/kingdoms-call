@@ -1,11 +1,11 @@
 // The bots' creed orders, their hand-overs and their Bless ask the alignment abilities' rows for the realm's creed
 // (plan P1-19bb7), each with the bot's own conditions and numbers as they were: the signature order a king gives by his
-// realm's creed (botSignaturePre: Consecrate, Call to Arms, Harvest the Field, Broker, each by its order's row; none for
-// a Druidic, a Pagan or an Evil realm), Consecrate's own check (botConsecrateOK) and Perform Rite's (botRitePre), each
+// realm's creed (botSignaturePre: Consecrate, Harvest the Field, Broker, Swear a Vow, each by its order's row; none for a
+// Druidic, a Pagan or an Evil realm), Consecrate's own check (botConsecrateOK) and Perform Rite's (botRitePre), each
 // by its row's creed; the order hygiene's hand-over (runBotOrderHygiene), which keeps the risen dead only with a comrade
 // who is Undead himself or serves an Undead realm (the-risen-dead-follow-only-the-undead); and the cast plan's Bless
-// (botCastPlan), which a hero leaves to his king where the realm's creed raises the king's Bless (the Divine blessing).
-// No matrix game shows which creed reads which row: the balance games hold the bots' plans only as a whole.
+// (botCastPlan), which a hero leaves to his king where the realm's creed raises the king's Bless (the Divine blessing);
+// and the cast plan's Charm, never aimed at a hero whose realm's creed shields him (loyal hearts, B-09b). No matrix game shows which creed reads which row: the balance games hold the bots' plans only as a whole.
 //
 // Level 1 (unit): the bots' functions called directly with small synthetic states. Not lower: a static test can't run
 // them, and which creed each answers for is what they hand on.
@@ -71,7 +71,7 @@ const aKingdom = (alignment: string) => {
 const aLedger = () => ({ budget: 50, upkeep: 0, upkeepCap: 40, income: 0, warFooting: false, recruitedByProv: {} });
 
 describe("botSignaturePre: a king gives his creed's order, by its row", () => {
-  test('a Divine king consecrates, a Good one calls to arms, a Neutral one brokers, an Undead one harvests the field; the others give none', () => {
+  test('a Divine king consecrates, a Good one swears a vow, a Neutral one brokers, an Undead one harvests the field; the others give none', () => {
     const theOrders = CREEDS.map((creed) => {
       const { G, king, ashford } = aKingdom(creed);
       const order = botSignaturePre(
@@ -83,7 +83,7 @@ describe("botSignaturePre: a king gives his creed's order, by its row", () => {
       return `${creed} ${order?.action ?? 'none'}`;
     });
     expect(theOrders.join(', ')).toBe(
-      'Divine consecrate, Good call_to_arms, Druidic none, Neutral broker, Pagan none, Evil none, Undead harvest_field',
+      'Divine consecrate, Good swear_vow, Druidic none, Neutral broker, Pagan none, Evil none, Undead harvest_field',
     );
   });
 });
@@ -188,6 +188,25 @@ describe("botCastPlan: a hero leaves the Bless to his king where the realm's cre
     });
     expect(theBlesses.join(', ')).toBe(
       'Divine leaves it, Good blesses, Druidic blesses, Neutral blesses, Pagan blesses, Evil blesses, Undead blesses',
+    );
+  });
+});
+
+describe('botCastPlan: a mage never aims a Charm at a hero of a Good realm (loyal hearts, B-09b item 12)', () => {
+  test('a mage of Psychic 5 beside a lone enemy hero (at war) charms him after his Psychic Blast, unless the enemy realm is Good', () => {
+    const theCharms = CREEDS.map((creed) => {
+      const { G, ashford } = aKingdom('Evil');
+      const mage = { id: 3, name: 'Wren', player: 0, alive: true, location: 0, skills: { psychic: 5 } };
+      const foe = { id: 4, name: 'Grim', player: 1, alive: true, location: 0, skills: {}, armies: [] };
+      const theMage = mage as unknown as GameState['characters'][number];
+      G.characters.push(theMage, foe as unknown as GameState['characters'][number]);
+      (G.players as unknown[]).push({ alignment: creed, homeProvinceId: 3 });
+      (G as unknown as { relations: Record<string, string> }).relations = { '0-1': 'enemy' };
+      const plan = botCastPlan(theInputAComputerRealmPlansFrom(G, 0), theMage, G.world.provinces[ashford.id], null);
+      return `${creed} ${plan.some((x) => x.target === 'Charm') ? 'charmed' : 'spared'}`;
+    });
+    expect(theCharms.join(', ')).toBe(
+      'Divine charmed, Good spared, Druidic charmed, Neutral charmed, Pagan charmed, Evil charmed, Undead charmed',
     );
   });
 });

@@ -20,9 +20,11 @@ import {
   theAlignmentASideFightsUnder,
   theChanceOfZealARealmsAlignmentGivesASide,
   theChanceOfZealOfADefenderOnConsecratedGround,
+  theFactorASwornCommandersVowStrengthensHisAttackBy,
   theFactorConsecratedGroundWeakensAnAttackersHostBy,
   theFervourOfASide,
 } from '../../rules/the-registry-of-alignment-abilities.ts';
+import { theVowAHeroHolds } from '../../rules-on-plain-values/the-vow-a-hero-holds-and-the-vows-still-free-among-his-realms-heroes.ts';
 import {
   battleDeploy,
   battleFacedClauses,
@@ -440,6 +442,18 @@ export function theGroundsNotesTheLinesTheFortuneAndTheResultOfTheBattleAgainstT
       atkName: atkSide,
       attackersAlignment: align,
     });
+  // GOOD — the Vow of the Banner (B-09b): the host its living commander leads fights the harder attacking a province
+  // outside his realm's own land (the alignment abilities' registry's runner, handed his vow).
+  const theVowOfTheCommander = !c.alive ? null : theVowAHeroHolds(c);
+  const _vowFactorNPC =
+    prov.owner === c.player ? null : theFactorASwornCommandersVowStrengthensHisAttackBy(theVowOfTheCommander);
+  if (_vowFactorNPC !== null && theVowOfTheCommander !== null)
+    narrate(narrative, {
+      kind: "a sworn commander's vow carries his host into land not his realm's",
+      atkName: atkSide,
+      theVow: theVowOfTheCommander,
+      theFactor: _vowFactorNPC,
+    });
   // Post-multiplier base strengths — every battle-level multiplier (fanaticism, discoveries,
   // morale, home/defensive bonus, illusory, consecrate) folded in, BEFORE the dice.
   // 2026-09-24 (Toby): whole-force multipliers per unit BEFORE pre-battle damage (finishSide). These
@@ -451,6 +465,7 @@ export function theGroundsNotesTheLinesTheFortuneAndTheResultOfTheBattleAgainstT
     { reason: 'fanaticism', m: fanMult },
     { reason: 'discoveries', m: finalAtkMod },
     { reason: 'consecrated-ground', m: _consecNPCFactor },
+    { reason: 'the-vow-of-the-banner', m: _vowFactorNPC ?? 1 },
     { reason: 'sanctuary-wards', m: atkSanct },
   ];
   const _nDefFM: AForceWideModifierOfASide[] = [

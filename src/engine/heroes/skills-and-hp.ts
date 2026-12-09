@@ -7,6 +7,9 @@ import {
   theTrainedLevelOfAHerosSkillThatCounts,
 } from '../rules-on-plain-values/the-level-a-heros-skill-counts-at-and-his-items-each-name-once.ts';
 import { activeItems } from '../items/equipment.ts';
+import { theLevelsARealmsAlignmentRaisesAHerosSkillBy } from '../rules/the-registry-of-alignment-abilities.ts';
+import { theVowAHeroHolds } from '../rules-on-plain-values/the-vow-a-hero-holds-and-the-vows-still-free-among-his-realms-heroes.ts';
+import { theAlignmentARealmReadsAs } from '../rules-on-plain-values/the-alignment-a-realm-reads-as-its-own-or-the-one-a-realm-of-none-reads-as.ts';
 import type { AHeroAsHisItemsAreRead, AnItemAsTheSlotsReadIt } from '../items/equipment.ts';
 import { DISC_BY_ID, discMaxHpFor, discMaxHpPartsFor } from '../discoveries.ts';
 import {
@@ -14,7 +17,10 @@ import {
   theMaximumHpAHerosItemsAdd,
   whatEachOfAHerosItemsAddsToHisMaximumHp,
 } from '../rules/the-registry-of-magic-item-effects.ts';
-import type { TheAuraAnItemSpreads } from '../rules/the-registry-of-content-effects.ts';
+import type {
+  TheAuraAnItemSpreads,
+  TheSituationAHerosSkillIsReadIn,
+} from '../rules/the-registry-of-content-effects.ts';
 
 // Its types (plan P1-10b10): each parameter typed as wide as the body's guards (plan P1-10's Decision 2), so each guard
 // stays. A table read by any name is read through a typed local inside its function.
@@ -22,7 +28,7 @@ import type { TheAuraAnItemSpreads } from '../rules/the-registry-of-content-effe
 export interface ASourceOfASkillsBonus {
   readonly label: string;
   readonly delta: number;
-  readonly kind: 'item' | 'curse' | 'aura';
+  readonly kind: 'item' | 'curse' | 'aura' | 'alignment';
 }
 /** A skill's level and what makes it up (skillBonusBreakdown's result, which the portal and the prose read): its
  *  total and bonus are there for a hero, not for none. */
@@ -31,6 +37,8 @@ export interface ASkillsLevelAndItsSources {
   items: number;
   aura: number;
   curse: number;
+  /** The levels the rules of his realm's alignment add (B-09b: R-260, R-261). */
+  rules: number;
   readonly sources: ASourceOfASkillsBonus[];
   total?: number;
   bonus?: number;
@@ -46,6 +54,8 @@ interface AHeroAsHisSkillIsRead extends AHeroAsHisItemsAreRead<AnItemAsTheSlotsR
   readonly alive?: boolean | undefined;
   readonly id?: number | string | null | undefined;
   readonly name?: string | undefined;
+  /** The vow he swore (B-09b, Swear a Vow), as the save holds it: none for no vow. */
+  readonly vow?: string | null | undefined;
 }
 /** A realm as the max-HP helpers read it: as the discoveries read it (its race among them). */
 type ARealmAsTheMaxHpReadsIt = NonNullable<Parameters<typeof discMaxHpFor>[0]>;
@@ -141,11 +151,16 @@ interface TheStateAsTheMaxHpPassReadsIt extends TheStateAsTheGuardiansPassReadsI
 // player is shown can never drift from what the engine actually uses. `chars` is the character list
 // to search for an aura bearer (runTurn passes G.characters, the report passes
 // gameState.characters). The level it counts at, and his items each name once, are rules on plain values (plan
-// P1-11e32).
+// P1-11e32). `theAlignmentOfHisRealm` is the alignment of the realm he serves (R-260: theAlignmentOfTheRealmAHeroServes;
+// none for a hero of no realm): the levels its rules add count as an item's bonus does (B-09b, R-261), and a rule that
+// raises it only in one situation (a vow's lair, its personal combat) counts where `theSituation` names it ('any': the
+// report, and every reader that names none).
 export function skillBonusBreakdown(
   c: AHeroAsHisSkillIsRead | null | undefined,
   stat: string,
   chars: (AHeroAsHisSkillIsRead | null | undefined)[] | null | undefined,
+  theAlignmentOfHisRealm: string | null | undefined,
+  theSituation: TheSituationAHerosSkillIsReadIn = 'any',
 ) {
   // the skills read by any skill's name
   const skills: Readonly<Partial<Record<string, number>>> = c?.skills ?? {};
@@ -154,6 +169,7 @@ export function skillBonusBreakdown(
     items: 0,
     aura: 0,
     curse: 0,
+    rules: 0,
     sources: [],
   };
   if (!c) return out;
@@ -194,8 +210,21 @@ export function skillBonusBreakdown(
       });
     }
   }
+  // the levels the rules of his realm's alignment add (the alignment abilities' registry, B-09b): never his trained level
+  out.rules = theLevelsARealmsAlignmentRaisesAHerosSkillBy(theAlignmentOfHisRealm, {
+    theSkill: stat,
+    theTrainedLevel: out.base,
+    theSituation,
+    theVowHeHolds: theVowAHeroHolds(c),
+  });
+  if (out.rules)
+    out.sources.push({
+      label: `${theAlignmentARealmReadsAs(theAlignmentOfHisRealm)} alignment`,
+      delta: out.rules,
+      kind: 'alignment',
+    });
   const _trained = theTrainedLevelOfAHerosSkillThatCounts(stat, out.base);
-  out.total = theLevelAHerosSkillCountsAt(stat, out.base, out.items, out.aura, out.curse);
+  out.total = theLevelAHerosSkillCountsAt(stat, out.base, out.items, out.aura, out.curse, out.rules);
   out.bonus = out.total - _trained; // what the extras are actually WORTH
   return out;
 }
@@ -203,8 +232,22 @@ export function effSkillOf(
   c: AHeroAsHisSkillIsRead | null | undefined,
   stat: string,
   chars: (AHeroAsHisSkillIsRead | null | undefined)[] | null | undefined,
+  theAlignmentOfHisRealm: string | null | undefined,
+  theSituation: TheSituationAHerosSkillIsReadIn = 'any',
 ) {
-  return skillBonusBreakdown(c, stat, chars).total;
+  return skillBonusBreakdown(c, stat, chars, theAlignmentOfHisRealm, theSituation).total;
+}
+/** A realm as the alignment of the realm a hero serves is read: its alignment. */
+interface ARealmAsItsAlignmentIsRead {
+  readonly alignment?: string | null | undefined;
+}
+/** The alignment of the realm a hero serves (R-260: a Good hero is every hero serving a Good realm, whatever his own
+ *  creed), as the realms hold it, or none for a hero of no realm. */
+export function theAlignmentOfTheRealmAHeroServes(
+  realms: readonly (ARealmAsItsAlignmentIsRead | null | undefined)[] | null | undefined,
+  c: { readonly player?: number | null | undefined } | null | undefined,
+): string | null | undefined {
+  return c?.player == null ? undefined : realms?.[c.player]?.alignment;
 }
 
 // ── MAXIMUM HP ── a character's maximum HP is an earned pool again.
@@ -344,7 +387,8 @@ export function syncMaxHp(ch: AHeroAsHisHitPointsAreRead | null | undefined, pla
 }
 // Retired Sage discoveries (never recycle an id — add to this set, never remove from it).
 // sd34 'Mounted Couriers' retired 2026-09-21: it never fired (no pre-order reaches the hire phase's own slot).
-export const RETIRED_DISCOVERY_IDS = new Set(['sd34']);
+// ag05 'Muster Rolls' retired in B-09b (R-263): Call to Arms, the order it raised, is no more.
+export const RETIRED_DISCOVERY_IDS = new Set(['sd34', 'ag05']);
 export function retireDiscoveries(
   gs:
     | {

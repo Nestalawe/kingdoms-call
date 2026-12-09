@@ -347,9 +347,9 @@ export function castChanceFor(
   const lvl = opts.itemCast
     ? Math.max(
         KC_A_SPELL_WORKED_FROM_AN_ITEM_ITS_CAST_CHANCE_AND_THE_LEAST_LEVEL_IT_COUNTS_AS.theLeastLevelOfItsSchoolItCountsAs,
-        Number(effSkillOf(c, school, opts.chars)),
+        Number(effSkillOf(c, school, opts.chars, player?.alignment)),
       )
-    : effSkillOf(c, school, opts.chars);
+    : effSkillOf(c, school, opts.chars, player?.alignment); // `player`: the realm he serves (R-260)
   if (Number(lvl) <= 0 && !opts.itemCast) return { level: 0, chance: 0, reason: 'no skill' };
   if (opts.itemCast)
     return {
@@ -386,7 +386,8 @@ export function guardCastChance(
   school: string,
   chars: TheHeroesAsTheCastChanceReadsThem,
 ) {
-  const lvl = Number(effSkillOf(c, school, chars ?? [])); // NaN for no hero, as before
+  // NaN for no hero, as before; a guard serves no realm, so no realm's alignment raises his school
+  const lvl = Number(effSkillOf(c, school, chars ?? [], undefined));
   if (lvl <= 0) return 0;
   return Math.min(
     KC_A_SPELLS_CAST_CHANCE_THE_RISE_EACH_SCHOOL_LEVEL_GIVES_AND_THE_MOST.theMost,

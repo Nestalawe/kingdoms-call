@@ -5,15 +5,25 @@ import { THE_STATES_TWO_REALMS_STAND_IN } from '../../content/the-relations-betw
 import { THE_HERO_ORDERS } from '../../content/the-hero-orders-their-keys-the-names-the-turn-reads-them-by-and-their-tiers.ts';
 import {
   KC_CARRIER_BERTHS,
+  KC_MAGIC_SCHOOLS,
+  KC_SKILLS,
   KC_THE_POOR_SEAS_BEASTS_DEALT_TURN_ABOUT_WITH_THEIR_RACE_TAGS,
   PRIMAL_ARMY_DEFS_P,
 } from '../../content/kingdoms-call-data.ts';
+import { isTheRaceOneOfTheWildsSubRaces } from '../rules-on-plain-values/whether-a-race-is-the-wilds-or-one-of-its-sub-races.ts';
 import {
-  isTheRaceOneOfTheWildsSubRaces,
-  isTheRaceTheWildsOrOneOfItsSubRaces,
-} from '../rules-on-plain-values/whether-a-race-is-the-wilds-or-one-of-its-sub-races.ts';
-import { THE_ALIGNMENT_ORDERS } from '../../content/alignment-abilities-their-keys-names-numbers-and-words.ts';
+  THE_ALIGNMENT_ORDERS,
+  THE_NAME_OF_EACH_VOW,
+  THE_VOWS,
+  type AVow,
+} from '../../content/alignment-abilities-their-keys-names-numbers-and-words.ts';
+import {
+  theVowAHeroHolds,
+  theVowsStillFreeAmong,
+  theVowWhoseBondForbidsAHeroToLeadCompanies,
+} from '../rules-on-plain-values/the-vow-a-hero-holds-and-the-vows-still-free-among-his-realms-heroes.ts';
 import { aRealmOfThisCreedMayGiveTheAlignmentOrder } from '../rules-on-plain-values/the-alignment-orders-the-names-the-form-writes-and-who-may-give-each.ts';
+import { doesAnAlignmentMakeAVictorsChoice } from '../rules-on-plain-values/the-victors-choice-a-hero-takes-and-the-creed-whose-heroes-make-one.ts';
 import { SKILL_LABELS } from '../army-tables.ts';
 import { unitBaseStrength } from '../rules-on-plain-values/unit-types-and-base-strength.ts';
 import { wildHuntPrice } from '../items/tiers-and-hoards.ts';
@@ -69,8 +79,6 @@ import {
   botGarrisonTarget,
   botHeroCap,
   botHireBias,
-  botHomeId,
-  botIsEdge,
   botIsLeader,
   botIsTeach,
   botLiftable,
@@ -548,6 +556,40 @@ function theWanderersTheBrokerMayChooseFrom(
         }),
   );
 }
+// the vows by their place in the content's list (THE_VOWS: the Quest, the Banner, the Champion, Mercy, the Lore), so the
+// bots' code writes no vow's word (a vow's key may be a title's word, which the ratchet counts)
+const [QUEST, BANNER, CHAMPION, MERCY, LORE] = THE_VOWS;
+/** The vows a bot's hero wants, by his best skill (B-09b, Swear a Vow), first choice first: a fighter the Champion,
+ *  else the Quest; a general the Banner; a mage or a sage the Lore. A skill not named here (and a hero with no level
+ *  in any) wants Mercy. A bot's own judgement, with no weight. */
+const THE_VOWS_A_BOTS_HERO_WANTS_BY_HIS_BEST_SKILL: Partial<Record<(typeof KC_SKILLS)[number], readonly AVow[]>> = {
+  melee: [CHAMPION, QUEST],
+  archery: [CHAMPION, QUEST],
+  tactical: [BANNER],
+  sage: [LORE],
+  ...Object.fromEntries(KC_MAGIC_SCHOOLS.map((school) => [school, [LORE]])),
+};
+const A_BOTS_HERO_OF_ANY_OTHER_SKILL_WANTS: readonly AVow[] = [MERCY];
+/** The vow a bot's hero swears (B-09b): the first his best skill wants (his highest trained level, the first in the
+ *  skills' order on a tie) of those still `free`, or null when none of them is. */
+export function theVowABotSwearsByHisBestSkill(
+  skills: Readonly<Partial<Record<string, number>>>,
+  free: readonly AVow[],
+): AVow | null {
+  let best: (typeof KC_SKILLS)[number] | null = null;
+  let bestLevel = 0;
+  for (const skill of KC_SKILLS) {
+    const level = Number(skills[skill]) || 0;
+    if (level > bestLevel) {
+      best = skill;
+      bestLevel = level;
+    }
+  }
+  const wanted =
+    (best === null ? undefined : THE_VOWS_A_BOTS_HERO_WANTS_BY_HIS_BEST_SKILL[best]) ??
+    A_BOTS_HERO_OF_ANY_OTHER_SKILL_WANTS;
+  return wanted.find((vow) => free.includes(vow)) ?? null;
+}
 export function botSignaturePre(
   input: TheInputAComputerRealmPlansFrom,
   c: Character,
@@ -572,37 +614,27 @@ export function botSignaturePre(
       };
     return null;
   }
-  if (aRealmOfThisCreedMayGiveTheAlignmentOrder(THE_ALIGNMENT_ORDERS['call-to-arms'], pl.alignment)) {
-    // CALL TO ARMS: a free Green garrison, king only, once a turn
-    if (!c.isKing || sig.cta) return null;
-    let best: { readonly X: AProvinceOnTheMap; readonly sc: number } | null = null;
-    for (const X of botTheProvincesOnTheMap(input)) {
-      // its own land from its view (B-17br); its land, race, tax and garrison as its view gives them (B-17cj)
-      if (!whetherTheProvinceIsItsOwnAsItsViewShows(input, X) || theLandOf(input, X) === 'sea') continue;
-      if (isTheRaceTheWildsOrOneOfItsSubRaces(botTheRaceOfAProvinceAsItsMapShows(input, X))) continue; // the engine falls back to GARRISON_BY_RACE_CTA
-      // the bots' choice within the rule (the engine's Call to Arms sets no tax limit): rich land and the capital only
-      if (
-        theWealthOf(input, X) <
-          theSignatureOrders.theTaxBelowWhichAProvinceOtherThanTheCapitalIsPassedOverForACallToArms &&
-        X.id !== botHomeId(input)
-      )
-        continue;
-      const g = botTheGarrisonAsItsViewListsIt(input, X).length;
-      if (g >= theSignatureOrders.theGarrisonsThatTurnACallToArmsAway) continue;
-      const sc =
-        theWealthOf(input, X) +
-        (botIsEdge(input, X) ? theSignatureOrders.theWorthOfAFrontierProvinceToACallToArms : 0) +
-        (X.id === botHomeId(input) ? theSignatureOrders.theWorthOfTheCapitalToACallToArms : 0) -
-        g * theSignatureOrders.whatEachGarrisonTakesOffACallToArmsTarget;
-      if (!best || sc > best.sc) best = { X, sc };
-    }
-    if (!best) return null;
-    sig.cta = 1;
+  if (aRealmOfThisCreedMayGiveTheAlignmentOrder(THE_ALIGNMENT_ORDERS['swear-a-vow'], pl.alignment)) {
+    // SWEAR A VOW (B-09b): a hero of no vow, standing on his realm's own ground, swears the free vow his best skill
+    // suits; two heroes of the realm never pick the same one in a turn, and neither the king (who leads the realm's
+    // hosts) nor a hero who leads companies (the turn would refuse it) one whose bond forbids companies
+    if (theVowAHeroHolds(c) !== null || !whetherTheProvinceIsItsOwnAsItsViewShows(input, P)) return null;
+    const swornThisTurn = sig.vows ?? [];
+    sig.vows = swornThisTurn;
+    const heLeadsOrMayLeadTheHosts = c.isKing || (asItsGuardReadsIt(c.armies) ?? []).length > 0;
+    const free = theVowsStillFreeAmong(input.heroes().filter((h) => h.player === pi)).filter(
+      (v) =>
+        !swornThisTurn.includes(v) &&
+        !(heLeadsOrMayLeadTheHosts && theVowWhoseBondForbidsAHeroToLeadCompanies({ vow: v }) !== null),
+    );
+    const theVow = theVowABotSwearsByHisBestSkill(sk, free);
+    if (theVow === null) return null;
+    swornThisTurn.push(theVow);
     return {
-      action: THE_ALIGNMENT_ORDERS['call-to-arms'].key,
-      target: String(best.X.id),
+      action: THE_ALIGNMENT_ORDERS['swear-a-vow'].key,
+      target: theVow,
       extra: '',
-      desc: 'Call to Arms in ' + theNameOf(input, best.X),
+      desc: `${THE_ALIGNMENT_ORDERS['swear-a-vow'].name} — the ${THE_NAME_OF_EACH_VOW[theVow]}`,
     };
   }
   // Druidic and Evil: no signature order since 2026-10-12 (Toby item 22: Awaken the Wild and Call from the Pit removed).
@@ -1197,17 +1229,23 @@ export const BOT_LAIR_STRONG_ITEMS = (): readonly number[] => [
     THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.lair.theFightingSkillAHeroHasToAskOfPowerfulLairsEarly,
     THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.lair.theFightingSkillAHeroHasToAskOfLegendaryLairsEarly,
   ]; // 2026-09-29 (Toby, study C4): lowered
-export function botLairStrongFor(c: Character | null | undefined, g: number) {
+/** Whether a hero is strong enough to ask of a lair of the grade: his items, or his best fighting skill as the turn
+ *  counts it (`theAlignmentOfHisRealm`: the realm he serves, R-260). */
+export function botLairStrongFor(
+  c: Character | null | undefined,
+  g: number,
+  theAlignmentOfHisRealm: string | null | undefined,
+) {
   if (!c || g < 1 || g > 3) return false;
   const n = activeItems(c).length;
   const best = Math.max(
     ...['melee', 'archery', 'elemental', 'necromancy', 'psychic', 'white'].map(
-      (k) => Number(effSkillOf(c, k, [])) || 0,
+      (k) => Number(effSkillOf(c, k, [], theAlignmentOfHisRealm, "against a lair's guardians")) || 0, // a vow's boon there too
     ),
   );
   return n >= Number(BOT_LAIR_STRONG_ITEMS()[g]) || best >= Number(BOT_LAIR_STRONG_SKILL()[g]);
 }
-export function botLairTiers(c: Character) {
+export function botLairTiers(c: Character, theAlignmentOfHisRealm: string | null | undefined) {
   const K: Readonly<Partial<Record<string, number>>> = asItsGuardReadsIt(c._botLairKills) ?? {};
   const k = (g: number) => Number(K[String(BOT_LAIR_GN[g])]) || 0;
   const lad: NonNullable<Character['_botLadder']> = asItsGuardReadsIt(c._botLadder) ?? {};
@@ -1219,7 +1257,7 @@ export function botLairTiers(c: Character) {
     cur < 3 &&
     (k(cur) >= BOT_LAIR_PROMOTE_AT() ||
       k(cur + 1) >= theAlliesAndLairs.theLairsOfTheGradeAboveClearedThatKeepAHeroAskingAboutIt ||
-      botLairStrongFor(c, cur + 1)) &&
+      botLairStrongFor(c, cur + 1, theAlignmentOfHisRealm)) &&
     k(cur) >= (Number(lad.retryAt) || 0)
   )
     up = cur + 1;
@@ -1262,7 +1300,7 @@ export function botLairPlan(
       ? r
       : null;
   }; // an assessment still good for him
-  let T = botLairTiers(c);
+  let T = botLairTiers(c, input.realm()?.alignment);
   // a fresh "below the bar" on the grade above: clear two more of his own grade before he asks again
   if (
     T.up != null &&
@@ -1283,7 +1321,7 @@ export function botLairPlan(
     !((Number(lad.retryAt) || 0) > T.k(T.cur))
   ) {
     lad.retryAt = T.k(T.cur) + BOT_LAIR_RETRY_EXTRA();
-    T = botLairTiers(c);
+    T = botLairTiers(c, input.realm()?.alignment);
   }
   const mhp0 = c.maxHp,
     hp0 = asItsGuardReadsIt(c.hp) ?? mhp0;
@@ -1980,6 +2018,17 @@ export function botSetDuelStances(input: TheInputAComputerRealmPlansFrom, duelSi
     c.encounterPlan = asItsGuardReadsIt(c.encounterPlan) ?? {};
     c.encounterPlan.duelStance = botDuelStance(input, c, duelSim);
     c.encounterPlan._botStance = true;
+  });
+}
+// B-09b: the Victor's Choice. A computer realm whose alignment makes it (doesAnAlignmentMakeAVictorsChoice, its row's)
+// sets one on each hero's plan: the king Tends the Wounded (his host is the realm's own, and the one it can least
+// spare), every other hero shows Mercy (the beaten grow his host at half their price; when the realm can't pay, they
+// drop their step as they would have).
+export function botSetVictorsChoices(input: TheInputAComputerRealmPlansFrom) {
+  if (!doesAnAlignmentMakeAVictorsChoice(input.realm()?.alignment)) return;
+  input.heroes().forEach((c) => {
+    c.encounterPlan = asItsGuardReadsIt(c.encounterPlan) ?? {};
+    c.encounterPlan.victorsChoice = c.isKing ? 'tend-the-wounded' : 'mercy';
   });
 }
 // ══ GARRISON SWEEP (Sept 2026, review II A2 — corrected: the engine's Pick Up Army order does it) ════

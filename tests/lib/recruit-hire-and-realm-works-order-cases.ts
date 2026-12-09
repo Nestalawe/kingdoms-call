@@ -1,5 +1,5 @@
 // The recruit, hire and realm's works orders' cases (plan P1-08j3): Recruit Armies, Hire Hero, the orders of a realm's
-// creed (Consecrate, Call to Arms, Broker, Harvest the Field, and the removed Awaken the Wild and Call from the Pit) and
+// creed (Consecrate, Broker, Harvest the Field, and the removed Awaken the Wild, Call from the Pit and Call to Arms) and
 // three masteries (Awaken Grove, Wild Calling, Grand Design), staged on the middle of a bot world
 // (either board: lib/the-board-a-case-is-staged-on-either-way.ts), each with what must be true after it in game terms.
 // scenario/recruit-hire-and-realm-works-orders-in-a-whole-turn.test.ts plays each through a whole turn (resolveTurn);
@@ -1143,152 +1143,6 @@ export const CONSECRATE_ORDER_CASES: RecruitHireAndWorksOrderCase[] = [
   },
 ];
 
-export const CALL_TO_ARMS_ORDER_CASES: RecruitHireAndWorksOrderCase[] = [
-  {
-    name: 'Call to Arms: the folk of a province the Good king names raise a Green garrison company, free',
-    stage(b) {
-      creed(b, 'Good');
-      const there = ring1(b, 0);
-      holds(b, there, ['Shieldwall Levies', 'Human Garrison']);
-      return { hero: king(b), here: b.X, there, orders: plan(order('call_to_arms', there.id)) };
-    },
-    check(o, { there }) {
-      const t = must(there, 'there');
-      return {
-        got: {
-          garrison: garrison(o, t),
-          told: says(
-            o,
-            `📯 Call to Arms! The folk of ${t.name} answer their king — a Green Human Garrison joins the province garrison`,
-          ),
-        },
-        want: { garrison: ['Human Garrison'], told: true },
-      };
-    },
-  },
-  {
-    name: "Call to Arms: once a turn for the realm, as each kind of king's order (R-256)",
-    stage(b) {
-      creed(b, 'Good');
-      const there = ring1(b, 0);
-      holds(b, there, ['Human Garrison']);
-      return {
-        hero: king(b),
-        here: b.X,
-        there,
-        orders: plan(order('call_to_arms', there.id), order('call_to_arms', there.id)),
-      };
-    },
-    check(o, { there }) {
-      return {
-        got: {
-          garrison: garrison(o, must(there, 'there')),
-          refused: says(o, 'the king has already given a Call to Arms order this turn'),
-        },
-        want: { garrison: ['Human Garrison'], refused: true },
-      };
-    },
-  },
-  {
-    name: 'Call to Arms: a province raising no garrison company of its own raises its folk’s',
-    stage(b) {
-      creed(b, 'Good');
-      const there = ring1(b, 0);
-      holds(b, there, ['Elven Bowmen']);
-      there['race'] = 'Elven';
-      return { hero: king(b), here: b.X, there, orders: plan(order('call_to_arms', there.id)) };
-    },
-    check(o, { there }) {
-      return { got: { garrison: garrison(o, must(there, 'there')) }, want: { garrison: ['Elven Garrison'] } };
-    },
-  },
-  {
-    name: 'Call to Arms: only a Good crown',
-    stage(b) {
-      const there = ring1(b, 0);
-      holds(b, there);
-      return { hero: king(b), here: b.X, there, orders: plan(order('call_to_arms', there.id)) };
-    },
-    check(o, { there }) {
-      return {
-        got: { garrison: garrison(o, must(there, 'there')), refused: says(o, 'only the folk of a Good realm rise') },
-        want: { garrison: [], refused: true },
-      };
-    },
-  },
-  {
-    name: 'Call to Arms: only the king’s voice carries it',
-    stage(b) {
-      creed(b, 'Good');
-      const there = ring1(b, 0);
-      holds(b, there);
-      return { hero: at(b), here: b.X, there, orders: plan(order('call_to_arms', there.id)) };
-    },
-    check(o, { there }) {
-      return {
-        got: {
-          garrison: garrison(o, must(there, 'there')),
-          refused: says(o, "only the KING's voice carries the Call to Arms."),
-        },
-        want: { garrison: [], refused: true },
-      };
-    },
-  },
-  {
-    name: 'Call to Arms: a hero of another crown who is not the king hears first that only a Good crown may',
-    stage(b) {
-      const there = ring1(b, 0);
-      holds(b, there);
-      return { hero: at(b), here: b.X, there, orders: plan(order('call_to_arms', there.id)) };
-    },
-    check(o, { there }) {
-      return {
-        got: {
-          garrison: garrison(o, must(there, 'there')),
-          creed: says(o, 'only the folk of a Good realm rise'),
-          king: says(o, "only the KING's voice carries the Call to Arms."),
-        },
-        want: { garrison: [], creed: true, king: false },
-      };
-    },
-  },
-  {
-    name: 'Call to Arms: only in a province the realm holds',
-    stage(b) {
-      creed(b, 'Good');
-      const there = ring1(b, 0);
-      settled(there);
-      return { hero: king(b), here: b.X, there, orders: plan(order('call_to_arms', there.id)) };
-    },
-    check(o, { there }) {
-      return {
-        got: {
-          garrison: garrison(o, must(there, 'there')),
-          refused: says(o, 'Call to Arms must name a province you control this phase.'),
-        },
-        want: { garrison: [], refused: true },
-      };
-    },
-  },
-  {
-    name: 'Call to Arms: no villages to raise in the wild',
-    stage(b) {
-      creed(b, 'Good');
-      const there = ring1(b, 0);
-      holds(b, there);
-      there['race'] = 'Primal:Bear';
-      return { hero: king(b), here: b.X, there, orders: plan(order('call_to_arms', there.id)) };
-    },
-    check(o, { there }) {
-      const t = must(there, 'there');
-      return {
-        got: { garrison: garrison(o, t), refused: says(o, `${t.name} has no villages to raise.`) },
-        want: { garrison: [], refused: true },
-      };
-    },
-  },
-];
-
 export const BROKER_ORDER_CASES: RecruitHireAndWorksOrderCase[] = [
   {
     name: 'Broker: a Neutral king hires a hero by courier in a province the realm has seen, where he stands',
@@ -1567,6 +1421,24 @@ export const REMOVED_WILD_AND_PIT_ORDER_CASES: RecruitHireAndWorksOrderCase[] = 
       };
     },
   },
+  {
+    name: 'Call to Arms is no more (B-09b): a Good king who names a province he holds is refused in plain words, and no company rises',
+    stage(b) {
+      creed(b, 'Good');
+      const there = ring1(b, 0);
+      holds(b, there);
+      return { hero: king(b), here: b.X, there, orders: plan(order('call_to_arms', there.id)) };
+    },
+    check(o, { hero: h, there }) {
+      return {
+        got: {
+          garrison: garrison(o, must(there, 'there')),
+          told: says(o, `${h.name}: Call to Arms is no more.`),
+        },
+        want: { garrison: [], told: true },
+      };
+    },
+  },
 ];
 
 /** A grave in `p` of a company of `type` and `quality`. */
@@ -1668,6 +1540,241 @@ export const HARVEST_FIELD_ORDER_CASES: RecruitHireAndWorksOrderCase[] = [
       return {
         got: { led: led(o, h), refused: says(o, 'want their 2g — the treasury cannot pay.') },
         want: { led: [], refused: true },
+      };
+    },
+  },
+];
+
+/** A comrade of realm 0 in the middle who swore `vow` (alive, unless `fallen`): his realm's alignment pinned by the
+ *  case, never drawn (KD-691). */
+const sworn = (b: Board, vow: string, fallen = false) => {
+  const h = at(b);
+  h['vow'] = vow;
+  if (fallen) h.alive = false;
+  return h;
+};
+export const SWEAR_A_VOW_ORDER_CASES: RecruitHireAndWorksOrderCase[] = [
+  {
+    name: 'Swear a Vow (B-09b): a hero of a Good realm swears the Vow of the Quest in a province his realm holds',
+    stage(b) {
+      creed(b, 'Good');
+      holds(b, b.X);
+      return { hero: at(b), here: b.X, orders: plan(order('swear_vow', 'quest')) };
+    },
+    check(o, { hero: h, here }) {
+      return {
+        got: {
+          vow: char(o, h)['vow'],
+          told: says(
+            o,
+            `⚜ Swear a Vow — ${h.name} swears the Vow of the Quest in ${here.name}, and will keep it until they die.`,
+          ),
+        },
+        want: { vow: 'quest', told: true },
+      };
+    },
+  },
+  {
+    name: 'Swear a Vow (B-09b): refused in a province his realm does not hold',
+    stage(b) {
+      creed(b, 'Good');
+      b.own(b.X, null);
+      return { hero: at(b), here: b.X, orders: plan(order('swear_vow', 'banner')) };
+    },
+    check(o, { hero: h, here }) {
+      return {
+        got: {
+          vow: char(o, h)['vow'],
+          told: says(o, `${h.name}: a vow is sworn only in a province of your own realm — ${here.name} is not yours.`),
+        },
+        want: { vow: undefined, told: true },
+      };
+    },
+  },
+  {
+    name: 'Swear a Vow (B-09b): only the heroes of a Good realm swear vows',
+    stage(b) {
+      creed(b, 'Neutral');
+      holds(b, b.X);
+      return { hero: at(b), here: b.X, orders: plan(order('swear_vow', 'banner')) };
+    },
+    check(o, { hero: h }) {
+      return {
+        got: { vow: char(o, h)['vow'], told: says(o, `${h.name}: only the heroes of a Good realm swear vows.`) },
+        want: { vow: undefined, told: true },
+      };
+    },
+  },
+  {
+    name: 'Swear a Vow (B-09b): a hero who has sworn one swears no other',
+    stage(b) {
+      creed(b, 'Good');
+      holds(b, b.X);
+      const h = at(b);
+      h['vow'] = 'mercy';
+      return { hero: h, here: b.X, orders: plan(order('swear_vow', 'lore')) };
+    },
+    check(o, { hero: h }) {
+      return {
+        got: {
+          vow: char(o, h)['vow'],
+          told: says(
+            o,
+            `${h.name} has already sworn the Vow of Mercy — a hero swears one vow, and keeps it until they die.`,
+          ),
+        },
+        want: { vow: 'mercy', told: true },
+      };
+    },
+  },
+  {
+    name: 'Swear a Vow (B-09b): a vow another living hero of the realm holds is not free',
+    stage(b) {
+      creed(b, 'Good');
+      holds(b, b.X);
+      const other = sworn(b, 'champion');
+      return { hero: at(b), here: b.X, other, orders: plan(order('swear_vow', 'champion')) };
+    },
+    check(o, { hero: h, other }) {
+      const holder = must(other, 'the holder');
+      return {
+        got: {
+          vow: char(o, h)['vow'],
+          held: char(o, holder)['vow'],
+          told: says(
+            o,
+            `${h.name} cannot swear the Vow of the Champion: ${holder.name} holds it — each vow is held by one hero of the realm at a time.`,
+          ),
+        },
+        want: { vow: undefined, held: 'champion', told: true },
+      };
+    },
+  },
+  {
+    name: 'Swear a Vow (B-09b): a vow whose hero has died is free to swear again',
+    stage(b) {
+      creed(b, 'Good');
+      holds(b, b.X);
+      sworn(b, 'champion', true);
+      return { hero: at(b), here: b.X, orders: plan(order('swear_vow', 'champion')) };
+    },
+    check(o, { hero: h }) {
+      return { got: { vow: char(o, h)['vow'] }, want: { vow: 'champion' } };
+    },
+  },
+  {
+    name: 'Swear a Vow (B-09b): an order that names no vow is refused',
+    stage(b) {
+      creed(b, 'Good');
+      holds(b, b.X);
+      return { hero: at(b), here: b.X, orders: plan(order('swear_vow', 'glory')) };
+    },
+    check(o, { hero: h }) {
+      return {
+        got: { vow: char(o, h)['vow'], told: says(o, `${h.name}: Swear a Vow must name one of the five vows.`) },
+        want: { vow: undefined, told: true },
+      };
+    },
+  },
+  {
+    name: 'Swear a Vow (B-09b, item 10): a hero who leads companies cannot swear the Vow of Mercy, whose bond forbids him any',
+    stage(b) {
+      creed(b, 'Good');
+      holds(b, b.X);
+      const h = at(b);
+      h.armies = companies(1);
+      return { hero: h, here: b.X, orders: plan(order('swear_vow', 'mercy')) };
+    },
+    check(o, { hero: h }) {
+      return {
+        got: {
+          vow: char(o, h)['vow'],
+          led: led(o, h),
+          told: says(
+            o,
+            `${h.name} cannot swear the Vow of Mercy while leading companies: its bond forbids leading any. Hand them over or garrison them first.`,
+          ),
+        },
+        want: { vow: undefined, led: ['Average Men-at-Arms'], told: true },
+      };
+    },
+  },
+  {
+    name: 'Swear a Vow (B-09b, item 10): a hero who leads none swears the Vow of Mercy',
+    stage(b) {
+      creed(b, 'Good');
+      holds(b, b.X);
+      return { hero: at(b), here: b.X, orders: plan(order('swear_vow', 'mercy')) };
+    },
+    check(o, { hero: h }) {
+      return { got: { vow: char(o, h)['vow'] }, want: { vow: 'mercy' } };
+    },
+  },
+  {
+    name: 'Recruit Armies (B-09b, item 10): a hero sworn to the Vow of Mercy raises no company to lead himself',
+    wholeTurnOnly: true,
+    stage(b) {
+      creed(b, 'Good');
+      holds(b, b.X);
+      return { hero: sworn(b, 'mercy'), here: b.X, orders: plan(order('recruit', 'Shieldwall Levies|1')) };
+    },
+    check(o, { hero: h }) {
+      return {
+        got: {
+          led: led(o, h),
+          paid: treasury(o, 18),
+          told: says(
+            o,
+            `${h.name} is bound by the Vow of Mercy: its bond forbids this order. The order comes to nothing.`,
+          ),
+        },
+        want: { led: [], paid: false, told: true },
+      };
+    },
+  },
+  {
+    name: 'Recruit Armies (B-09b, item 10): a hero sworn to the Vow of Mercy may still muster companies into the garrison',
+    stage(b) {
+      creed(b, 'Good');
+      holds(b, b.X);
+      return {
+        hero: sworn(b, 'mercy'),
+        here: b.X,
+        orders: plan(order('recruit', 'Shieldwall Levies|1,to:garrison')),
+      };
+    },
+    check(o, { hero: h, here }) {
+      return {
+        got: { led: led(o, h), garrison: garrison(o, here) },
+        want: { led: [], garrison: ['Shieldwall Levies'] },
+      };
+    },
+  },
+  {
+    name: 'Recruit Armies (B-09b, item 10): no company is raised for a comrade sworn to the Vow of Mercy',
+    stage(b) {
+      creed(b, 'Good');
+      holds(b, b.X);
+      const other = sworn(b, 'mercy');
+      return {
+        hero: at(b),
+        here: b.X,
+        other,
+        orders: plan(order('recruit', `Shieldwall Levies|1,to:${String(other.id)}`)),
+      };
+    },
+    check(o, { hero: h, other }) {
+      const m = must(other, 'the comrade sworn to Mercy');
+      return {
+        got: {
+          led: [led(o, h), led(o, m)],
+          paid: treasury(o, 18),
+          told: says(
+            o,
+            `${h.name}: ${m.name} is bound by the Vow of Mercy and may lead no companies — no company is raised.`,
+          ),
+        },
+        want: { led: [[], []], paid: false, told: true },
       };
     },
   },
@@ -1953,10 +2060,10 @@ export const RECRUIT_HIRE_AND_WORKS_ORDER_CASES: [string, RecruitHireAndWorksOrd
   ['recruit', RECRUIT_ORDER_CASES],
   ['hire', HIRE_ORDER_CASES],
   ['consecrate', CONSECRATE_ORDER_CASES],
-  ['call_to_arms', CALL_TO_ARMS_ORDER_CASES],
   ['broker', BROKER_ORDER_CASES],
-  ['awaken_wild and call_pit', REMOVED_WILD_AND_PIT_ORDER_CASES],
+  ['awaken_wild, call_pit and call_to_arms', REMOVED_WILD_AND_PIT_ORDER_CASES],
   ['harvest_field', HARVEST_FIELD_ORDER_CASES],
+  ['swear_vow', SWEAR_A_VOW_ORDER_CASES],
   ['awaken_grove', AWAKEN_GROVE_ORDER_CASES],
   ['wild_calling', WILD_CALLING_ORDER_CASES],
   ['grand_design', GRAND_DESIGN_ORDER_CASES],

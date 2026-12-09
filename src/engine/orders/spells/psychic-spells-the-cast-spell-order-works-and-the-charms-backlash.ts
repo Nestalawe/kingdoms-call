@@ -6,6 +6,8 @@
 import { theAlignmentARealmReadsAs } from '../../rules-on-plain-values/the-alignment-a-realm-reads-as-its-own-or-the-one-a-realm-of-none-reads-as.ts';
 import { THE_HERO_ORDERS } from '../../../content/the-hero-orders-their-keys-the-names-the-turn-reads-them-by-and-their-tiers.ts';
 import { kcRng } from '../../rng.ts';
+import { doesARealmsAlignmentShieldItsHeroesFromCharm } from '../../rules/the-registry-of-alignment-abilities.ts';
+import { theAlignmentOfTheRealmAHeroServes } from '../../heroes/skills-and-hp.ts';
 import { COMBAT_ONLY_TACTICS, demoteOrDisband } from '../../army-tables.ts';
 import { heroHireWage } from '../../rules-on-plain-values/alignments-and-a-wandering-heros-hire-wage.ts';
 import { ABILITIES_P, shuffleP } from '../../battle/fortune.ts';
@@ -256,6 +258,17 @@ export function workCharm({ turnContext, G, c, ph, prov, player, targetChar }: T
     emit(turnContext, {
       type: 'system',
       fact: { kind: 'Charm cannot sway a king' },
+      audience: { actor: c.player, realms: [c.player] },
+      hero: THE_HERO_WHOSE_ORDER_IS_RESOLVING,
+      phase: THE_PHASE_THE_LINE_IS_WRITTEN_IN,
+    });
+    return false;
+  }
+  // loyal hearts (B-09b): a hero of a realm whose alignment shields its heroes (Good, R-260) can't be charmed
+  if (doesARealmsAlignmentShieldItsHeroesFromCharm(theAlignmentOfTheRealmAHeroServes(G.players, t))) {
+    emit(turnContext, {
+      type: 'system',
+      fact: { kind: 'Charm cannot sway a hero of a loyal heart', heroName: c.name, targetName: t.name },
       audience: { actor: c.player, realms: [c.player] },
       hero: THE_HERO_WHOSE_ORDER_IS_RESOLVING,
       phase: THE_PHASE_THE_LINE_IS_WRITTEN_IN,

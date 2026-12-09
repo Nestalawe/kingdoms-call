@@ -30,6 +30,7 @@ import type { AUnitAsDescribeArmyNamesIt } from '../dice-and-army-names.ts';
 import type { WhereACompanyThatLeavesNoGraveReturns } from '../rules-on-plain-values/a-company-that-leaves-no-grave-a-summoned-elemental-a-groves-ents-or-a-wild-hunts-beast.ts';
 import type { AnAbilityAsTheLadderNamesIt, WhyAShotGlancesOffAUnit } from '../rules/the-registry-of-content-effects.ts';
 import type { UnitAbilitySlug } from '../../content/unit-abilities-their-names-numbers-and-words.ts';
+import type { AVow } from '../../content/alignment-abilities-their-keys-names-numbers-and-words.ts';
 
 // ── WHAT A BATTLE'S LINES READ, COPIED AS THE LINE IS TOLD (plan P1-12d3) ──
 // A fact holds a copy of the world's values, never a part of it: the units a line names change after it is told (they
@@ -241,6 +242,7 @@ export type AForceWideModifierInTheLadder =
   | 'fanaticism'
   | 'discoveries'
   | 'consecrated-ground'
+  | 'the-vow-of-the-banner'
   | 'defenders-position'
   | 'home'
   | 'duel-morale'
@@ -910,6 +912,14 @@ export type TheFactOfOneOfABattlesSentences =
       atkName: ASideOfABattle;
       attackersAlignment: string;
     }
+  | {
+      /** B-09b: the attacker's commander holds a vow whose boon strengthens the host he leads outside his realm's own
+       *  land (the Vow of the Banner), by the factor given. */
+      kind: "a sworn commander's vow carries his host into land not his realm's";
+      atkName: ASideOfABattle;
+      theVow: AVow;
+      theFactor: number;
+    }
   | { kind: "the battle's statistics begin" }
   | {
       kind: 'the fortune of the battle';
@@ -1208,6 +1218,16 @@ export type TheFactOfOneOfABattlesSentences =
       fallenUnitCount: number;
       offeringsGold: number;
     }
+  | {
+      // B-09b: a Good commander's Victor's Choice after the battle he won (theVictorsChoiceAfterABattleHeWon): Mercy
+      // on a beaten company (it joins him at the quality it dropped to, for the gold; or is not taken, and why),
+      // Parole (the companies counted and the gold), or Tend the Wounded (his fallen company, and the quality it
+      // lives at). Which side won tells the count whose realm chose.
+      kind: "the victor's choice after the battle";
+      victorName: string;
+      theVictorsSide: 'the attacker' | 'the defender';
+      theChoice: TheVictorsChoiceTaken;
+    }
   | { kind: "the iron throne of skulls raises the enemy's fallen as skeletons"; raisedCount: AValueInALinesWords }
   | {
       kind: 'terror radiates from a province after an evil victory';
@@ -1468,6 +1488,21 @@ export type TheFactOfOneOfABattlesSentences =
     };
 
 /** The facts a battle's lines record. */
+/** The Victor's Choice a Good commander took after a battle he won (B-09b), as its line records it: Mercy on the best
+ *  beaten company (what became of it, the company, the quality it dropped to and its price), Parole (the companies
+ *  counted and the gold), or Tend the Wounded (his fallen company, and the quality it lives at). */
+export type TheVictorsChoiceTaken =
+  | {
+      kind: 'the best beaten company is shown mercy';
+      whatBecomesOfIt: 'it joins him' | 'he has no room to lead it' | 'his realm cannot pay';
+      unitName: string;
+      unitType: string;
+      quality: string;
+      gold: number;
+    }
+  | { kind: 'the beaten companies are granted parole'; companies: number; gold: number }
+  | { kind: 'his best fallen company is tended'; unitName: string; unitType: string; qualityAfter: string };
+
 export type TheFactOfABattlesLine =
   AForceDrawnUpForBattle | ABattlesLossesTalliedFromItsLines | TheFactOfOneOfABattlesSentences;
 
@@ -1543,6 +1578,7 @@ export const THE_AUDIENCE_OF_EACH_KIND_OF_A_BATTLES_LINE: Readonly<
   "the defender's feigned retreat springs shut": "the fight's",
   'the attacker storms ashore in a raid on the coast': "the fight's",
   "the consecrated ground of the province weakens the attacker's host": "the fight's",
+  "a sworn commander's vow carries his host into land not his realm's": "the fight's",
   "the battle's statistics begin": "the fight's",
   'the fortune of the battle': "the fight's",
   "the battle's outcome and its margin": "the fight's",
@@ -1648,6 +1684,7 @@ export const THE_AUDIENCE_OF_EACH_KIND_OF_A_BATTLES_LINE: Readonly<
   "the onlookers' summary of a battle": "the fight's",
   'the most seasoned captain takes command of the combined host': "its event's",
   'the blood harvest claims offerings from the fallen enemy units': "the fight's",
+  "the victor's choice after the battle": "the fight's",
   "the iron throne of skulls raises the enemy's fallen as skeletons": "the fight's",
   'terror radiates from a province after an evil victory': "the fight's",
   'terror lingers in a province and its defenders fight demoralised': "the fight's",
@@ -1767,6 +1804,7 @@ export const THE_TIER_OF_EACH_KIND_OF_A_BATTLES_LINE: Readonly<
   "the defender's feigned retreat springs shut": 'd',
   'the attacker storms ashore in a raid on the coast': 'd',
   "the consecrated ground of the province weakens the attacker's host": 'k',
+  "a sworn commander's vow carries his host into land not his realm's": 'k',
   "the battle's statistics begin": 'd',
   'the fortune of the battle': "the fortune's: 'k', but 'd' when a side brings no strength",
   "the battle's outcome and its margin": 'd',
@@ -1873,6 +1911,7 @@ export const THE_TIER_OF_EACH_KIND_OF_A_BATTLES_LINE: Readonly<
   "the onlookers' summary of a battle": 'k',
   'the most seasoned captain takes command of the combined host': 'k',
   'the blood harvest claims offerings from the fallen enemy units': 'k',
+  "the victor's choice after the battle": 'k',
   "the iron throne of skulls raises the enemy's fallen as skeletons": 'k',
   'terror radiates from a province after an evil victory': 'k',
   'terror lingers in a province and its defenders fight demoralised': 'k',

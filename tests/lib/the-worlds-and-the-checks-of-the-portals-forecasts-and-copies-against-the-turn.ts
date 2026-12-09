@@ -62,7 +62,7 @@ import {
   itemUsableBy,
 } from '../../src/engine/rules-on-plain-values/items-slots-races-and-who-may-use-them.ts';
 import { MITHRIL_ARMOUR } from '../../src/engine/heroes/fame-and-consecration.ts';
-import { effSkillOf } from '../../src/engine/heroes/skills-and-hp.ts';
+import { effSkillOf, theAlignmentOfTheRealmAHeroServes } from '../../src/engine/heroes/skills-and-hp.ts';
 import {
   skillFameLabelM,
   topSkillOf,
@@ -554,6 +554,9 @@ export function stagedWorld(): { state: Obj; report: Obj } {
   if (!crown) throw new Error('the catalogue has no item with an aura');
   hero({ location: third, items: [item(crown)] });
   hero({ location: third, skills: Object.fromEntries(SCHOOLS.map((school) => [school, 2])) });
+  // Elsewhere, a hero of realm 0 (a Good realm) sworn to the Lore, of every magic school at level 2: each counts a level
+  // higher, the levels the report's effective levels name his realm's rules' (B-09b, item 11).
+  hero({ location: elsewhere, skills: Object.fromEntries(SCHOOLS.map((school) => [school, 2])), vow: 'lore' });
   g['characters'] = characters;
   const state = copyOf(g);
   // (a staged world, made with the fields the report reads: a saved state's type by assertion, as the view's unit cases)
@@ -1022,7 +1025,7 @@ const compare = (on: unknown, copy: unknown, engine: { answer: unknown; changed:
 export function effMagicLvlAgainstTheReport(
   c: Copies,
   s: Samples,
-): { hero: unknown; school: string; copy: unknown; report: number; aura: number }[] {
+): { hero: unknown; school: string; copy: unknown; report: number; aura: number; rules: number }[] {
   return s.heroes.flatMap((h) =>
     SCHOOLS.map((school) => {
       const eff = isObj(h.report['skillEff']) ? h.report['skillEff'][school] : undefined;
@@ -1033,6 +1036,7 @@ export function effMagicLvlAgainstTheReport(
         copy: c.effMagicLvl(h.report, school),
         report: isObj(eff) ? n(eff['total']) : 0,
         aura: isObj(eff) ? n(eff['aura']) : 0,
+        rules: isObj(eff) ? n(eff['rules']) : 0,
       };
     }),
   );
@@ -3123,6 +3127,9 @@ export const THE_ARMY_CARDS_UPKEEP_COLUMNS = [
   'skeletal Thunderbirds under a Druid 6 hero',
   'summoned Thunderbirds under a Druid 6 hero',
   'Thunderbirds of the Wild Hunt under a Druid 6 hero',
+  'two Men-at-Arms under a hero of a Good realm in a province it holds',
+  'two Thunderbirds under a Druid 6 hero of a Good realm in a province it holds',
+  'two Men-at-Arms under a hero of a Good realm in a province another realm holds',
 ] as const;
 export type AnUpkeepColumn = (typeof THE_ARMY_CARDS_UPKEEP_COLUMNS)[number];
 /** One staged column compared: the card's upkeep, and what the column adds to the wages Early Winter charges. */
@@ -3150,7 +3157,20 @@ export function theArmyCardsUpkeepAgainstTheTurn(c: Copies): AnUpkeepComparison[
     r['discoveries'] = [{ id: 'gd' }];
     delete r['gdProvinceId'];
   };
-  const staged: Record<AnUpkeepColumn, { druid: number; armies: Obj[]; edit?: (G: Obj) => void }> = {
+  // Shield of the Realm (B-09b): a Good realm's companies on its own ground pay half, the Druid's half before it; a
+  // province another realm holds, for the column abroad. The other columns are staged in a Neutral realm, whose creed
+  // cuts no wage (the staged world's realm 0 is Good), so each shows its own rule alone.
+  const good = (G: Obj) => {
+    realmZeroIn(G)['alignment'] = 'Good';
+  };
+  const neutral = (G: Obj) => {
+    realmZeroIn(G)['alignment'] = 'Neutral';
+  };
+  const abroad = objects(isObj(g['world']) ? g['world']['provinces'] : []).find(
+    (q) => q['terrain'] !== 'sea' && q['owner'] != null && q['owner'] !== 0,
+  );
+  if (!abroad) throw new Error('the staged world has no province another realm holds');
+  const staged: Record<AnUpkeepColumn, { druid: number; armies: Obj[]; edit?: (G: Obj) => void; at?: Obj }> = {
     'two Thunderbirds under a Druid 6 hero': { druid: 6, armies: twoBirds() },
     'two Thunderbirds under a Druid 5 hero': { druid: 5, armies: twoBirds() },
     'two Thunderbirds under a Druid 5 hero of a realm whose Druidic Wonder stands': {
@@ -3166,12 +3186,28 @@ export function theArmyCardsUpkeepAgainstTheTurn(c: Copies): AnUpkeepComparison[
       druid: 6,
       armies: [unit('Thunderbirds', { _wildHuntUntilTurn: 3 })],
     },
+    'two Men-at-Arms under a hero of a Good realm in a province it holds': {
+      druid: 0,
+      armies: [unit('Men-at-Arms'), unit('Men-at-Arms')],
+      edit: good,
+    },
+    'two Thunderbirds under a Druid 6 hero of a Good realm in a province it holds': {
+      druid: 6,
+      armies: twoBirds(),
+      edit: good,
+    },
+    'two Men-at-Arms under a hero of a Good realm in a province another realm holds': {
+      druid: 0,
+      armies: [unit('Men-at-Arms'), unit('Men-at-Arms')],
+      edit: good,
+      at: abroad,
+    },
   };
   return THE_ARMY_CARDS_UPKEEP_COLUMNS.map((column) => {
     const s = staged[column];
-    const hero = at(p, { skills: { druid: s.druid } });
+    const hero = at(s.at ?? p, { skills: { druid: s.druid } });
     const leading = (armies: Obj[]) => (G: Obj) => {
-      s.edit?.(G);
+      (s.edit ?? neutral)(G);
       heroIn(G, hero)['armies'] = copyOf(armies);
     };
     const world = editedAndReported(g, leading(s.armies));
@@ -3671,10 +3707,14 @@ export function effMagicLvlOnStagedHeroes(c: Copies, form: TheOrderFormsSpells):
   const saved = (h: Obj) => objects(world.state['characters']).find((x) => x['id'] === h['id']) ?? {};
   const reported = (h: Obj) => objects(world.report['characters']).find((x) => x['id'] === h['id']) ?? {};
   const chars = objects(world.state['characters']);
+  // the realms as the alignment of the one a hero serves is read (R-260)
+  const realms = objects(world.state['players']).map((p) => ({
+    alignment: typeof p['alignment'] === 'string' ? p['alignment'] : undefined,
+  }));
   const out: Comparison[] = staged.map(({ name, school }, i) => {
     const h = heroes[i] ?? {};
     return compare([name, school], c.effMagicLvl(reported(h), school), {
-      answer: effSkillOf(saved(h), school, chars),
+      answer: effSkillOf(saved(h), school, chars, theAlignmentOfTheRealmAHeroServes(realms, saved(h))),
       changed: false,
     });
   });
@@ -3783,12 +3823,12 @@ export function armyCardKinAgainstTheBattle(c: Copies, world: World): KinCompari
  *  own, which the list doesn't restate. */
 export const THE_TURNS_REFUSALS_THE_ORDER_LIST_RESTATES: readonly string[] = [
   'the gods answer a consecration only from a Divine crown',
-  "only a Good realm's folk answer a Call to Arms",
   'only a Neutral crown keeps brokers',
   'only Undead realms keep corpse-carters',
   'a hero who does not keep the old faith cannot perform rites',
+  'a hero whose realm keeps no vows cannot swear one',
+  'a hero who has sworn a vow swears no other',
   'only the king can consecrate ground',
-  "only the king's voice carries the Call to Arms",
   "only the king commands the realm's brokers",
   'a hero with no Thief skill cannot steal',
   'a hero without Sage learning cannot research',
@@ -3908,7 +3948,7 @@ export interface AnOrderListComparison extends Comparison {
 }
 /** The order list's gates against the turn's, on staged heroes of realm 0 in its capital (a Good realm, but where a
  *  creed is staged): for each mastery of the form's table, a hero one level below it and one at it; the king and a
- *  hero under each of the seven creeds, for the five creeds' orders; Steal at Thief 0, 1 and 0 wearing an item of
+ *  hero under each of the seven creeds, for the five creeds' orders, and a Good hero sworn to a vow; Steal at Thief 0, 1 and 0 wearing an item of
  *  Thief +2; Research at Sage 0, 1 and 0 wearing an item of Sage +2; Release Hero by the king and a hero; the Grand
  *  Design by a Sage 9 hero before and after his realm has raised its Wonder; and every order of the list by a hero
  *  seized from an enemy by a charm and one hired this turn, each with the card the page makes him
@@ -3951,9 +3991,17 @@ export function theOrderListAgainstTheTurn(c: TheForecasts): AnOrderListComparis
         kind: "a creed's order",
         who: `${who} of a ${creed} realm`,
         hero,
-        orders: ['Consecrate', 'Call to Arms', 'Broker', 'Harvest the Field', 'Perform Rite'],
+        orders: ['Consecrate', 'Broker', 'Harvest the Field', 'Perform Rite', 'Swear a Vow'],
         creed,
       });
+  // a hero of a Good realm who has sworn a vow is offered no other (B-09b)
+  staged.push({
+    kind: "a creed's order",
+    who: 'a hero sworn to the Vow of Mercy, of a Good realm',
+    hero: at(capital, { skills: { white: 1 }, vow: 'mercy' }),
+    orders: ['Swear a Vow'],
+    creed: 'Good',
+  });
   let itemId = 64_000;
   const worn = (name: string): Obj[] => {
     const it = catalogue().find((x) => x['name'] === name);
@@ -4082,14 +4130,10 @@ const theRowsNumber = (order: keyof typeof THE_ALIGNMENT_ORDERS, n: string): unk
 };
 
 /** The creed orders' target fields the parity cases stage, each agreeing with the turn (Consecrate's home and limit
- *  since P1-11e25, R-131 and R-132: the report's; since P1-11e26, Call to Arms' company as the turn musters it, Harvest
- *  the Field's grave, its grade and its price with Corpse-Carters, and the Wild Hunt's term with The Long Hunt, each the
+ *  since P1-11e25, R-131 and R-132: the report's; since P1-11e26, Harvest the Field's grave, its grade and its price with Corpse-Carters, and the Wild Hunt's term with The Long Hunt, each the
  *  turn's or the report's, R-131 and R-132; since P1-11e27, R-133, a Blood Offering's rows and hint: a company the rite
  *  never takes shown and locked, and what the turn gives and raises with a side left empty or none to give). */
 export const THE_CREED_FIELDS_THE_TURN_AGREES_WITH = [
-  'a Call to Arms in a province whose first company is a garrison',
-  'a Call to Arms in a province whose first company is not a garrison',
-  'a Call to Arms in a province whose companies hold no garrison',
   'Broker: word bought from a province',
   'Harvest the Field',
   'Harvest the Field, with Corpse-Carters',
@@ -4174,8 +4218,9 @@ export function theCreedFieldsAgainstTheRowsAndTheTurn(c: Copies): ACreedFieldCo
     if (!p) throw new Error('the staged world has too few provinces for the creed fields');
     return p;
   };
-  // a Call to Arms' three provinces: one whose first company is a garrison, one whose first is not, and one of Elves
-  // whose companies hold no garrison (the turn musters its race's)
+  // three provinces of staged companies: one whose first company is a garrison, one whose first is not, and one of
+  // Elves whose companies hold no garrison (the Broker buys word from the first; they were Call to Arms' until B-09b,
+  // and are taken still so that the provinces after them stay where they were)
   const [garrisonFirst, levyFirst, noGarrison] = [take(), take(), take()];
   // (settled by Humans, the third by Elves: a seeded world's races differ after another world is made in the process,
   // as the names its first draws take do; its map and its capitals don't)
@@ -4283,29 +4328,6 @@ export function theCreedFieldsAgainstTheRowsAndTheTurn(c: Copies): ACreedFieldCo
   const factOf = (facts: readonly Obj[], kind: string): Obj => facts.find((f) => f['kind'] === kind) ?? {};
   const words = (markup: string, re: RegExp) => re.exec(theWordsOf(markup))?.slice(1) ?? ['(not said)'];
 
-  // Call to Arms: the grade and the company the field names, and the grade its note gives; what the turn musters
-  const good = worldOf('Good');
-  for (const [kind, p] of [
-    ['a Call to Arms in a province whose first company is a garrison', garrisonFirst],
-    ['a Call to Arms in a province whose first company is not a garrison', levyFirst],
-    ['a Call to Arms in a province whose companies hold no garrison', noGarrison],
-  ] as const) {
-    const markup = field_(good, kingId, 'Call to Arms', String(p['id']));
-    const option = theOptionsOf(markup).find((o) => o.value === String(p['id']));
-    const [grade, unit] = /— raises an? (\S+) (.+)$/.exec(option?.words ?? '')?.slice(1) ?? ['(not offered)', ''];
-    const [noteGrade] = words(markup, /Free (\S+) garrison unit/);
-    const mustered = factOf(
-      theTurnPlaysTheOrder(good.state, kingId, 'Call to Arms', String(p['id'])).facts,
-      'the folk answer a Call to Arms',
-    );
-    const row = theRowsNumber('call-to-arms', 'theGradeMustered');
-    push(
-      kind,
-      { grade, company: unit, 'the grade its note gives': noteGrade },
-      { grade: mustered['quality'], company: mustered['unitType'], 'the grade its note gives': mustered['quality'] },
-      { grade: row, 'the grade its note gives': row },
-    );
-  }
   // Broker: the price of word from a province, in its option and its note; what the turn takes from the treasury
   {
     const neutral = worldOf('Neutral');
@@ -4717,6 +4739,9 @@ export const THE_LEDGERS_THE_TURN_AGREES_WITH = [
   'the Rite of the Wild Hunt',
   'word bought from a province by the Broker',
   'word bought from a province, on a report that names no price',
+  'a company of the province raised into his column by a Good realm',
+  'a garrison company and a company of the province raised by a Good realm',
+  'a mercenary band hired by a Good realm',
 ] as const;
 export const THE_LEDGERS_THE_TURN_DISAGREES_WITH = [
   "a company raised into the Host-Leader's column, on a report that doesn't name him (the titles not yet public)",
@@ -4957,10 +4982,18 @@ export function theLedgerAgainstTheTurn(c: TheForecasts): ALedgerComparison[] {
     'a company raised by a realm with Supply Depots, on a report older than its room',
     at(take('Men-at-Arms')),
     [recruit('Men-at-Arms|1')],
-    supplyDepots,
+    (G) => {
+      supplyDepots(G);
+      // (a Neutral realm, whose creed cuts no wage: a report older than the room is older than Shield of the Realm,
+      // B-09b, and the staged realm 0 is Good)
+      realmZeroIn(G)['alignment'] = 'Neutral';
+    },
     (report) => {
       const k = report['kingdom'];
-      if (isObj(k)) delete k['theUpkeepDiscoveriesCutsAndTheirRoom'];
+      if (isObj(k)) {
+        delete k['theUpkeepDiscoveriesCutsAndTheirRoom'];
+        delete k['theHalfGoldsCarriedOnItsOwnGround'];
+      }
     },
   );
   {
@@ -5093,6 +5126,29 @@ export function theLedgerAgainstTheTurn(c: TheForecasts): ALedgerComparison[] {
       const prices = report['orderPrices'];
       if (isObj(prices)) delete prices['brokerSpy'];
     });
+  }
+  // Shield of the Realm (B-09b): a Good realm's new companies in a province it holds pay half, the half golds carried
+  // on from its companies the report counted
+  const good = (G: Obj) => {
+    realmZeroIn(G)['alignment'] = 'Good';
+  };
+  stage(
+    'a company of the province raised into his column by a Good realm',
+    at(take('Men-at-Arms')),
+    [recruit('Men-at-Arms|1')],
+    good,
+  );
+  stage(
+    'a garrison company and a company of the province raised by a Good realm',
+    at(take('Men-at-Arms', 'Human Garrison')),
+    [recruit('Men-at-Arms|1', 'Human Garrison|1')],
+    good,
+  );
+  {
+    const p = take();
+    const band = { ...company('Free Lances'), id: 'merc_staged_ledger_good', location: p['id'], isSea: false };
+    g['mercenaries'] = [...objects(g['mercenaries']), band];
+    stage('a mercenary band hired by a Good realm', at(p), [recruit(`merc:${band.id}`)], good);
   }
   const goldOf = (G: Obj) => Number(realmZeroIn(G)['gold']);
   return staged.map((s) => {

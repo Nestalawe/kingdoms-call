@@ -33,10 +33,9 @@ import {
 /** The top level of a file: what no function holds. */
 const TOP = '(top)';
 
-/** The five resolvers' files (src/engine/orders/alignment/, since P1-19aw2: the realm's works' file held four, the
- *  explore and search orders' the Rite). */
+/** The four resolvers' files (src/engine/orders/alignment/, since P1-19aw2: the realm's works' file held them but the
+ *  Rite, which the explore and search orders' held; Call to Arms' went with its order in B-09b). */
 const CONSECRATE = 'src/engine/orders/alignment/consecrate-a-divine-kings-order-to-sanctify-a-province-of-his-realm.ts';
-const CALL_TO_ARMS = 'src/engine/orders/alignment/call-to-arms-a-good-kings-order-to-muster-a-company-from-his-folk.ts';
 const BROKER = 'src/engine/orders/alignment/broker-a-neutral-kings-order-to-hire-a-hero-or-buy-word-from-afar.ts';
 const HARVEST_THE_FIELD =
   'src/engine/orders/alignment/harvest-the-field-an-undead-realms-order-to-raise-a-grave-as-a-skeletal-company.ts';
@@ -63,7 +62,6 @@ const TAKEN: readonly (readonly [file: string, fn: string, row: string, left: re
     [],
   ],
   [CONSECRATE, 'resolveConsecrateOrder', 'P1-19ar, Consecrate: its creed and the king, from its row', []],
-  [CALL_TO_ARMS, 'resolveCallToArmsOrder', "P1-19ar, Call to Arms: its creed, the king, the muster's grade", []],
   [BROKER, 'resolveBrokerOrder', 'P1-19ar, the Broker: its creed, the king, the price of word', []],
   [HARVEST_THE_FIELD, 'resolveHarvestTheFieldOrder', "P1-19ar, Harvest the Field: its creed, the carters' price", []],
   [PERFORM_RITE, 'resolvePerformRiteOrder', "P1-19ar, Perform Rite: its creed, the Blood Offering's grades", []],
@@ -127,8 +125,8 @@ test.for(TAKEN)("%s: %s names no alignment order's key (%s)", ([file, fn, , left
   expect(everyOrdersKeyIn(file, text, fn), `every string in ${fn} naming an alignment order's key`).toEqual(left);
 });
 
-test("the vocabulary holds the five orders' keys, and no other word", () => {
-  expect([...ALIGNMENT_ORDER_VOCABULARY]).toEqual(['consecrate', 'call_to_arms', 'broker', 'harvest_field', 'rite']);
+test("the vocabulary holds the five orders' keys, and no other word (a removed order's, call_to_arms, is none)", () => {
+  expect([...ALIGNMENT_ORDER_VOCABULARY]).toEqual(['consecrate', 'broker', 'harvest_field', 'rite', 'swear_vow']);
 });
 
 // The helper finds what it counts: each form of a key planted in one function of the engine (an arrow with no name
@@ -139,11 +137,11 @@ test("the ratchet's helper counts each alignment order's key, a literal type's a
     type Kind = 'consecrate' | 'rite';
     const MAP = { 'perform rite': 'rite', harvest_field: 'harvest_field' };
     export function planted(o: { action: string }, list: string[]) {
-      const a = (o.action === 'broker') + list.includes('call_to_arms') + ['consecrate'].length;
+      const a = (o.action === 'broker') + list.includes('harvest_field') + ['consecrate'].length;
       switch (o.action) { case 'rite': break; }
       const order = { action: \`harvest_field\` };
       const inside = [o].some((x) => x.action !== 'broker');
-      const notKeys = 'Broker' + 'perform rite' + 'call to arms' + 'awaken_wild' + 'call_pit' + 'harvest';
+      const notKeys = 'Broker' + 'perform rite' + 'call to arms' + 'awaken_wild' + 'call_pit' + 'call_to_arms' + 'harvest';
       return a + order.action + inside + notKeys;
     }
     const nested = function named() { return 'consecrate'; };`;
@@ -159,17 +157,12 @@ test('every string naming an alignment order’s key in a function, or at the to
     type Kind = 'consecrate';
     const before = 'broker';
     export function planted(o) {
-      const a = helper('rite') + [\`harvest_field\`].length + (o.action === 'call_to_arms');
+      const a = helper('rite') + [\`harvest_field\`].length + (o.action === 'broker');
       const inside = () => 'consecrate', notAKey = 'Broker' || 'awaken_wild';
       return a + inside() + notAKey;
     }
     const after = 'rite';`;
-  expect(everyOrdersKeyIn('planted.ts', planted, 'planted')).toEqual([
-    'rite',
-    'harvest_field',
-    'call_to_arms',
-    'consecrate',
-  ]);
+  expect(everyOrdersKeyIn('planted.ts', planted, 'planted')).toEqual(['rite', 'harvest_field', 'broker', 'consecrate']);
   expect(everyOrdersKeyIn('planted.ts', planted, TOP)).toEqual(['consecrate', 'broker', 'rite']);
   expect(everyOrdersKeyIn('planted.ts', planted, 'absent')).toBeNull();
 });

@@ -58,6 +58,7 @@ export function theWordsOfAnEarlyWintersLine(fact: TheFactOfAnEarlyWintersLine):
       const notes = [
         fact.hostLeader > 0 ? `−${String(fact.hostLeader)}g the Host-Leader` : '',
         fact.orcishWarSpoils > 0 ? `−${String(fact.orcishWarSpoils)}g Orcish war-spoils` : '',
+        fact.shieldOfTheRealm > 0 ? `−${String(fact.shieldOfTheRealm)}g Shield of the Realm` : '',
         fact.heroWageDiscounts > 0 ? `−${String(fact.heroWageDiscounts)}g hero wage discounts` : '',
         fact.armyUpkeepDiscoveries > 0 ? `−${String(fact.armyUpkeepDiscoveries)}g army upkeep discoveries` : '',
       ].filter(Boolean);
@@ -75,6 +76,8 @@ export function theWordsOfAnEarlyWintersLine(fact: TheFactOfAnEarlyWintersLine):
       const many = fact.shipCount !== 1;
       return `⚓ ${String(fact.shipCount)} ship${many ? 's' : ''} carrying troops at sea ${many ? 'are' : 'is'} kept at the oars unpaid — disbanding ${many ? 'them' : 'it'} would leave the men aboard stranded.`;
     }
+    case 'a hero of a loyal heart stays unpaid':
+      return `${fact.heroName} stays in ${fact.realmName}'s service unpaid: a hero of a Good realm stays loyal when his wages go unpaid.`;
     case "a hero abandons a realm's service unpaid":
       return `${fact.heroName} abandons ${fact.realmName}'s service, unpaid and disillusioned.`;
     case "a victory draws a company to a province's garrison at Raiders' Muster":

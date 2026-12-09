@@ -11,6 +11,7 @@ import type {
   TheOneWhoSlewAHero,
   AHeroIsSlainOutsideABattle,
 } from '../../engine/heroes/the-facts-a-heros-death-lines-record.ts';
+import { THE_NAME_OF_EACH_VOW } from '../../content/alignment-abilities-their-keys-names-numbers-and-words.ts';
 import type { AUnitAsDescribeArmyNamesIt } from '../../engine/dice-and-army-names.ts';
 import { fmtRoll } from './the-words-of-a-roll-a-host-and-a-skill-shown.ts';
 import { theWordsOfTheItemsAHeroGained } from './the-words-of-the-items-a-hero-gained.ts';
@@ -104,6 +105,8 @@ export function theWordsOfAHerosDeathsLine(fact: TheFactOfAHerosDeathsLine): str
         ? `${fact.heroName}'s leaderless armies retreat to ${fact.provinceName}, their commander slain by ${by}.`
         : `${fact.heroName}'s leaderless armies retreat to ${fact.provinceName}.`;
     }
+    case "a comrade whose vow forbids him companies does not take up a spared coward's host":
+      return `🏳 ${fact.comradeName} is bound by the ${THE_NAME_OF_EACH_VOW[fact.vow]} and may lead no companies: ${fact.heroName}'s host in ${fact.provinceName} does not fall in under them.`;
     case "a spared coward's host falls in under another commander":
       return `🏳 ${fact.heroName} begged for his life and is gone, but his host does not follow him: ${theUnits(fact.unitCount)} hold their ground in ${fact.provinceName} and fall in under ${fact.heirName}.`;
     case "a spared coward's host takes its place in the province's garrison":

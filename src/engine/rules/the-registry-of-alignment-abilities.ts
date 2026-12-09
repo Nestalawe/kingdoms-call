@@ -9,6 +9,7 @@
 // add-an-ability.md.
 import {
   ALIGNMENT_ABILITIES,
+  type AVow,
   THE_ALIGNMENT_ORDERS,
   type AlignmentAbilitySlug,
   type AnAlignmentAbility,
@@ -16,6 +17,7 @@ import {
 import { theAlignmentARealmReadsAs } from '../rules-on-plain-values/the-alignment-a-realm-reads-as-its-own-or-the-one-a-realm-of-none-reads-as.ts';
 import {
   A_REALMS_ALIGNMENT_ADDS_TO_ITS_TAX,
+  A_REALMS_ALIGNMENT_CUTS_THE_WAGE_OF_A_COMPANY_ON_ITS_OWN_GROUND,
   A_REALMS_CONSECRATED_GROUND_RAISES_A_PROVINCES_TAX,
 } from './alignment-abilities/a-realms-alignment-at-the-turns-end.ts';
 import {
@@ -24,11 +26,11 @@ import {
   CONSECRATED_GROUND_STIRS_A_DEFENDERS_ZEAL,
 } from './alignment-abilities/a-sides-zeal-and-fervour-in-a-battle.ts';
 import {
-  A_REALMS_ALIGNMENT_HELPS_CONVERGING_COLUMNS_UNITE,
   A_REALMS_ALIGNMENT_HOLDS_A_BEATEN_HOST_ON_THE_FIELD,
   A_REALMS_ALIGNMENT_STRENGTHENS_A_UNIT_BY_ITS_REIGN_OF_FEAR,
   A_REALMS_ALIGNMENT_STRENGTHENS_A_UNIT_IN_THE_WILD,
   A_REALMS_ALIGNMENT_STRENGTHENS_ITS_DEFENCE_OF_ITS_OWN_GROUND,
+  A_SWORN_COMMANDERS_VOW_STRENGTHENS_HIS_HOST_ATTACKING_OUTSIDE_HIS_REALMS_LAND,
   CONSECRATED_GROUND_WEAKENS_AN_ATTACKERS_HOST,
 } from './alignment-abilities/the-other-battle-factors-of-a-realms-alignment.ts';
 import {
@@ -46,24 +48,45 @@ import {
   A_HEROS_OWN_ALIGNMENT_MAKES_HIM_UNDEAD,
   A_REALMS_ALIGNMENT_KEEPS_THE_GRAVES_ON_ITS_LAND,
 } from './alignment-abilities/the-graves-and-the-undead-of-a-realms-alignment.ts';
+import { A_REALMS_ALIGNMENT_RAISES_THE_LEVEL_A_HEROS_SKILL_COUNTS_AT } from './alignment-abilities/a-heros-skill-as-his-realms-alignment-raises-it.ts';
 import { WHO_MAY_GIVE_AN_ALIGNMENT_ORDER } from './alignment-abilities/who-may-give-an-alignment-order.ts';
+import { A_REALMS_ALIGNMENT_LENGTHENS_A_DEFENDS_RIDE_OUT } from './alignment-abilities/the-ride-out-of-a-realms-host-on-defend.ts';
+import { A_REALMS_ALIGNMENT_GIVES_ITS_VICTOR_HIS_CHOICE_AFTER_A_BATTLE } from './alignment-abilities/the-victors-choice-after-a-battle-won.ts';
+import {
+  A_SWORN_HEROS_BOND_CUTS_THE_GOLD_HE_WINS_FROM_A_LAIR,
+  A_SWORN_HEROS_BOND_FORBIDS_HIM_SPELLS_IN_A_FIGHT,
+  A_SWORN_HEROS_BOND_FORBIDS_AN_ORDER,
+} from './alignment-abilities/the-bonds-of-the-vows-the-orders-a-sworn-hero-may-not-give.ts';
+import { A_SWORN_HEROS_VOW_TENDS_HIS_PROVINCE_AT_THE_TURNS_END } from './alignment-abilities/a-sworn-heros-vow-tends-his-province-at-the-turns-end.ts';
+import {
+  A_REALMS_ALIGNMENT_KEEPS_ITS_UNPAID_HEROES_FROM_DESERTING,
+  A_REALMS_ALIGNMENT_SHIELDS_ITS_HEROES_FROM_CHARM,
+} from './alignment-abilities/loyal-hearts-a-good-realms-heroes-cant-be-charmed-and-never-desert-unpaid.ts';
 import type {
   ABeatenHostsCompanies,
   AHeroAsTheChecksOfAnAlignmentOrderReadHim,
+  AnOrderAsASwornHerosBondReadsIt,
   TheCheckAnAlignmentOrderRefusesAHeroOn,
   ABlessAsARealmsAlignmentWeighsIt,
   AResearchARealmsAlignmentMayHelp,
+  AHerosSkillAsARealmsAlignmentWeighsIt,
   AChanceOfZealOnConsecratedGround,
+  ACompanysWageOnItsRealmsOwnGround,
+  ACompanysWageThisTurnAndTheHalfGoldsCarried,
   AnAttackerOnConsecratedGround,
   ASideAsItsFervourIsWeighed,
   HookPointName,
   TheIncomeARealmsAlignmentAddsTo,
+  TheSituationAHerosSkillIsReadIn,
   TheStagesOfEachHookPoint,
+  TheTendingASwornHerosVowGivesHisProvince,
   AUnitAsTheReignOfFearWeighsIt,
   AUnitAsTheWildWeighsIt,
   TheTaxOfAProvinceOnConsecratedGround,
   TheConquestDoctrineOfARealmsAlignment,
   TheReturnARealmsAlignmentGivesItsFallen,
+  AVictoryAsTheVictorsChoiceWeighsIt,
+  TheVictorsChoiceAfterABattle,
 } from './the-registry-of-content-effects.ts';
 
 /** An entry: the ability's effect at each stage it acts in. */
@@ -143,16 +166,30 @@ export const THE_REGISTRY_OF_ALIGNMENT_ABILITIES = {
         CONSECRATED_GROUND_WEAKENS_AN_ATTACKERS_HOST['consecrated-ground-weakens-an-unholy-attacker'],
     },
   },
-  'righteous-defence': {
+  'shield-of-the-realm': {
     strength: {
       "a realm's alignment strengthens its defence of its own ground":
-        A_REALMS_ALIGNMENT_STRENGTHENS_ITS_DEFENCE_OF_ITS_OWN_GROUND['righteous-defence'],
+        A_REALMS_ALIGNMENT_STRENGTHENS_ITS_DEFENCE_OF_ITS_OWN_GROUND['shield-of-the-realm'],
+    },
+    turnEnd: {
+      "a realm's alignment cuts the wage of a company on its own ground":
+        A_REALMS_ALIGNMENT_CUTS_THE_WAGE_OF_A_COMPANY_ON_ITS_OWN_GROUND['shield-of-the-realm'],
+    },
+    movementCost: {
+      "a realm's alignment lengthens a Defend's ride-out":
+        A_REALMS_ALIGNMENT_LENGTHENS_A_DEFENDS_RIDE_OUT['shield-of-the-realm'],
     },
   },
-  'banner-of-fellowship': {
-    movementCost: {
-      "a realm's alignment helps converging columns unite":
-        A_REALMS_ALIGNMENT_HELPS_CONVERGING_COLUMNS_UNITE['banner-of-fellowship'],
+  'the-victors-choice': {
+    fate: {
+      "a realm's alignment gives its victor his choice after a battle":
+        A_REALMS_ALIGNMENT_GIVES_ITS_VICTOR_HIS_CHOICE_AFTER_A_BATTLE['the-victors-choice'],
+    },
+  },
+  'good-alignment-skill': {
+    aHerosStanding: {
+      "a realm's alignment raises the level a hero's skill counts at":
+        A_REALMS_ALIGNMENT_RAISES_THE_LEVEL_A_HEROS_SKILL_COUNTS_AT['good-alignment-skill'],
     },
   },
   'home-of-the-wild': {
@@ -252,9 +289,6 @@ export const THE_REGISTRY_OF_ALIGNMENT_ABILITIES = {
   consecrate: {
     orderValidity: { 'who may give an alignment order': WHO_MAY_GIVE_AN_ALIGNMENT_ORDER.consecrate },
   },
-  'call-to-arms': {
-    orderValidity: { 'who may give an alignment order': WHO_MAY_GIVE_AN_ALIGNMENT_ORDER['call-to-arms'] },
-  },
   broker: {
     orderValidity: { 'who may give an alignment order': WHO_MAY_GIVE_AN_ALIGNMENT_ORDER.broker },
   },
@@ -263,6 +297,60 @@ export const THE_REGISTRY_OF_ALIGNMENT_ABILITIES = {
   },
   'perform-rite': {
     orderValidity: { 'who may give an alignment order': WHO_MAY_GIVE_AN_ALIGNMENT_ORDER['perform-rite'] },
+  },
+  // and each vow's bond, asked of every order of a hero who holds one (B-09b)
+  'swear-a-vow': {
+    orderValidity: {
+      'who may give an alignment order': WHO_MAY_GIVE_AN_ALIGNMENT_ORDER['swear-a-vow'],
+      "a sworn hero's bond forbids an order": A_SWORN_HEROS_BOND_FORBIDS_AN_ORDER['swear-a-vow'],
+    },
+  },
+  // the vows' boons and bonds (B-09b), each its own row
+  'the-vow-of-the-quest': {
+    aHerosStanding: {
+      "a realm's alignment raises the level a hero's skill counts at":
+        A_REALMS_ALIGNMENT_RAISES_THE_LEVEL_A_HEROS_SKILL_COUNTS_AT['the-vow-of-the-quest'],
+    },
+    orderOutcome: {
+      "a sworn hero's bond cuts the gold he wins from a lair":
+        A_SWORN_HEROS_BOND_CUTS_THE_GOLD_HE_WINS_FROM_A_LAIR['the-vow-of-the-quest'],
+    },
+  },
+  'the-vow-of-the-banner': {
+    strength: {
+      "a sworn commander's vow strengthens his host attacking outside his realm's land":
+        A_SWORN_COMMANDERS_VOW_STRENGTHENS_HIS_HOST_ATTACKING_OUTSIDE_HIS_REALMS_LAND['the-vow-of-the-banner'],
+    },
+  },
+  'the-vow-of-the-champion': {
+    aHerosStanding: {
+      "a realm's alignment raises the level a hero's skill counts at":
+        A_REALMS_ALIGNMENT_RAISES_THE_LEVEL_A_HEROS_SKILL_COUNTS_AT['the-vow-of-the-champion'],
+      "a sworn hero's bond forbids him spells in a fight":
+        A_SWORN_HEROS_BOND_FORBIDS_HIM_SPELLS_IN_A_FIGHT['the-vow-of-the-champion'],
+    },
+  },
+  'the-vow-of-mercy': {
+    turnEnd: {
+      "a sworn hero's vow tends his province at the turn's end":
+        A_SWORN_HEROS_VOW_TENDS_HIS_PROVINCE_AT_THE_TURNS_END['the-vow-of-mercy'],
+    },
+  },
+  'the-vow-of-the-lore': {
+    aHerosStanding: {
+      "a realm's alignment raises the level a hero's skill counts at":
+        A_REALMS_ALIGNMENT_RAISES_THE_LEVEL_A_HEROS_SKILL_COUNTS_AT['the-vow-of-the-lore'],
+    },
+  },
+  'loyal-hearts': {
+    aHerosStanding: {
+      "a realm's alignment shields its heroes from Charm":
+        A_REALMS_ALIGNMENT_SHIELDS_ITS_HEROES_FROM_CHARM['loyal-hearts'],
+    },
+    turnEnd: {
+      "a realm's alignment keeps its unpaid heroes from deserting":
+        A_REALMS_ALIGNMENT_KEEPS_ITS_UNPAID_HEROES_FROM_DESERTING['loyal-hearts'],
+    },
   },
 } satisfies Record<AlignmentAbilitySlug, AlignmentAbilityEntry>;
 
@@ -282,7 +370,8 @@ export const THE_ORDER_OF_EACH_STAGE_OF_THE_ALIGNMENT_ABILITIES = {
     // as the old Math.max named them: the skeletal legions' (under the king, under a hero), then the Monsters'
     "a realm's alignment stirs a side's fervour": ['skeletal-fervour', 'savage-fury'],
     "consecrated ground weakens an attacker's host": ['consecrated-ground-weakens-an-unholy-attacker'],
-    "a realm's alignment strengthens its defence of its own ground": ['righteous-defence'],
+    "a realm's alignment strengthens its defence of its own ground": ['shield-of-the-realm'],
+    "a sworn commander's vow strengthens his host attacking outside his realm's land": ['the-vow-of-the-banner'],
     "a realm's alignment strengthens a unit in the wild": ['home-of-the-wild'],
     "a realm's alignment strengthens a unit by its reign of fear": ['reign-of-fear'],
   },
@@ -290,29 +379,43 @@ export const THE_ORDER_OF_EACH_STAGE_OF_THE_ALIGNMENT_ABILITIES = {
     "a realm's alignment holds a beaten host on the field": ['the-deathless-march'],
     "a realm's alignment claims gold for each foe destroyed": ['a-pagan-victors-blood-harvest'],
     "a realm's alignment conquers by a doctrine": ['plunder-or-enslave'],
+    "a realm's alignment gives its victor his choice after a battle": ['the-victors-choice'],
   },
   turnStart: {
     "a realm's alignment raises its fallen on holy ground": ['divine-grace'],
   },
   movementCost: {
-    "a realm's alignment helps converging columns unite": ['banner-of-fellowship'],
+    "a realm's alignment lengthens a Defend's ride-out": ['shield-of-the-realm'],
   },
   orderValidity: {
-    'who may give an alignment order': ['consecrate', 'call-to-arms', 'broker', 'harvest-the-field', 'perform-rite'],
+    'who may give an alignment order': ['consecrate', 'broker', 'harvest-the-field', 'perform-rite', 'swear-a-vow'],
+    "a sworn hero's bond forbids an order": ['swear-a-vow'],
   },
   orderOutcome: {
     "a realm's alignment cuts a mercenary band's price": ['the-neutral-mercenary-discount'],
     "a realm's alignment raises a Bless's yield": ['the-divine-blessing'],
     "a realm's alignment adds to research": ['neutral-scholars'],
     "a realm's alignment raises a rest's heal": ['the-divine-rest'],
+    "a sworn hero's bond cuts the gold he wins from a lair": ['the-vow-of-the-quest'],
   },
   turnEnd: {
     "a realm's alignment adds to its tax": ['neutral-trade'],
     "a realm's consecrated ground raises a province's tax": ['consecrated-ground-tax'],
     "a realm's alignment keeps the graves on its land": ['graves-keep-on-undead-land'],
+    "a realm's alignment cuts the wage of a company on its own ground": ['shield-of-the-realm'],
+    "a sworn hero's vow tends his province at the turn's end": ['the-vow-of-mercy'],
+    "a realm's alignment keeps its unpaid heroes from deserting": ['loyal-hearts'],
   },
   aHerosStanding: {
     "a hero's own alignment makes him undead": ['an-undead-hero-is-undead-in-personal-combat'],
+    "a realm's alignment raises the level a hero's skill counts at": [
+      'good-alignment-skill',
+      'the-vow-of-the-quest',
+      'the-vow-of-the-champion',
+      'the-vow-of-the-lore',
+    ],
+    "a sworn hero's bond forbids him spells in a fight": ['the-vow-of-the-champion'],
+    "a realm's alignment shields its heroes from Charm": ['loyal-hearts'],
   },
 } as const satisfies {
   readonly [H in HookPointName]?: {
@@ -325,11 +428,11 @@ const ENTRIES: Readonly<Record<AlignmentAbilitySlug, AlignmentAbilityEntry>> = T
 const TURN_END = THE_ORDER_OF_EACH_STAGE_OF_THE_ALIGNMENT_ABILITIES.turnEnd;
 const STRENGTH = THE_ORDER_OF_EACH_STAGE_OF_THE_ALIGNMENT_ABILITIES.strength;
 const FATE = THE_ORDER_OF_EACH_STAGE_OF_THE_ALIGNMENT_ABILITIES.fate;
-const MOVEMENT_COST = THE_ORDER_OF_EACH_STAGE_OF_THE_ALIGNMENT_ABILITIES.movementCost;
 const ORDER_OUTCOME = THE_ORDER_OF_EACH_STAGE_OF_THE_ALIGNMENT_ABILITIES.orderOutcome;
 const ORDER_VALIDITY = THE_ORDER_OF_EACH_STAGE_OF_THE_ALIGNMENT_ABILITIES.orderValidity;
 const TURN_START = THE_ORDER_OF_EACH_STAGE_OF_THE_ALIGNMENT_ABILITIES.turnStart;
 const A_HEROS_STANDING = THE_ORDER_OF_EACH_STAGE_OF_THE_ALIGNMENT_ABILITIES.aHerosStanding;
+const MOVEMENT_COST = THE_ORDER_OF_EACH_STAGE_OF_THE_ALIGNMENT_ABILITIES.movementCost;
 
 /** The abilities of a stage's order the alignment holds, in the order. */
 const theAbilitiesOfTheStageAnAlignmentHolds = (
@@ -454,6 +557,63 @@ export function theFactorARealmsAlignmentStrengthensItsDefenceOfItsOwnGroundBy(
   return fs.length === 0 ? null : fs.reduce((theFactor, f) => theFactor * f, 1);
 }
 
+/** The runner of "strength: a sworn commander's vow strengthens his host attacking outside his realm's land" (both
+ *  battles, for the attacker's commander, when the province's owner is not his realm, B-09b): the factors of the
+ *  entries whose effect his vow answers, multiplied, or null for none (no vow, or a vow of no such boon). */
+export function theFactorASwornCommandersVowStrengthensHisAttackBy(theVow: AVow | null): number | null {
+  if (theVow === null) return null;
+  const theStage = "a sworn commander's vow strengthens his host attacking outside his realm's land";
+  const fs = STRENGTH[theStage].flatMap((slug) => {
+    const f = ENTRIES[slug].strength?.[theStage]?.(theVow) ?? null;
+    return f === null ? [] : [f];
+  });
+  return fs.length === 0 ? null : fs.reduce((theFactor, f) => theFactor * f, 1);
+}
+
+/** The runner of "turnEnd: a realm's alignment cuts the wage of a company on its own ground" (Early Winter's wages, the
+ *  report's forecast, the order form's ledger and army card, and the bots' upkeep, for a company standing in a province
+ *  its realm owns, led or not, after the Druid's half): the wage and the half golds carried after each effect of the
+ *  abilities the realm's alignment holds, in the stage's order, each handed the wage and the carry the one before
+ *  gave; as handed where it holds none. The caller hands the carry on to the realm's next company there. */
+export function theWageOfACompanyOnItsRealmsOwnGround(
+  theAlignment: string | null | undefined,
+  facts: ACompanysWageOnItsRealmsOwnGround,
+): ACompanysWageThisTurnAndTheHalfGoldsCarried {
+  const theStage = "a realm's alignment cuts the wage of a company on its own ground";
+  return theAbilitiesOfTheStageAnAlignmentHolds(
+    theAlignment,
+    TURN_END[theStage],
+  ).reduce<ACompanysWageThisTurnAndTheHalfGoldsCarried>(
+    (soFar, slug) => ENTRIES[slug].turnEnd?.[theStage]?.(soFar) ?? soFar,
+    {
+      theWage: facts.theWage,
+      theHalfGoldsCarried: facts.theHalfGoldsCarried,
+    },
+  );
+}
+
+/** Whether the realm's alignment holds an ability at "turnEnd: a realm's alignment cuts the wage of a company on its
+ *  own ground" (the report tells the order form so, which then reads Shield of the Realm's wage through src/shared:
+ *  B-09b). */
+export function doesARealmsAlignmentCutTheWageOfACompanyOnItsOwnGround(
+  theAlignment: string | null | undefined,
+): boolean {
+  const theStage = "a realm's alignment cuts the wage of a company on its own ground";
+  return theAbilitiesOfTheStageAnAlignmentHolds(theAlignment, TURN_END[theStage]).length > 0;
+}
+
+/** The runner of "movementCost: a realm's alignment lengthens a Defend's ride-out" (runDefendReactions, and the bots'
+ *  watch, botZoneOf: R-264): the most provinces a host of the realm on the Defend order rides out across, of the
+ *  abilities its alignment holds, or null where it holds none (the watch's own reach then). */
+export function theProvincesARealmsHostOnDefendRidesOutAcross(theAlignment: string | null | undefined): number | null {
+  const theStage = "a realm's alignment lengthens a Defend's ride-out";
+  const theReaches = theAbilitiesOfTheStageAnAlignmentHolds(theAlignment, MOVEMENT_COST[theStage]).flatMap((slug) => {
+    const theReach = ENTRIES[slug].movementCost?.[theStage]?.();
+    return theReach == null ? [] : [theReach];
+  });
+  return theReaches.length === 0 ? null : Math.max(...theReaches);
+}
+
 /** The runner of "strength: a realm's alignment strengthens a unit in the wild" (armStr, after the unit's abilities):
  *  the factor of the abilities the realm's alignment or its commander's own holds (either), or null (no step then). */
 export function theFactorARealmsAlignmentStrengthensAUnitInTheWildBy(
@@ -493,18 +653,6 @@ export function doesARealmsAlignmentHoldABeatenHostOnTheField(
   const theStage = "a realm's alignment holds a beaten host on the field";
   return theAbilitiesOfTheStageAnAlignmentHolds(theAlignment, FATE[theStage]).some(
     (slug) => ENTRIES[slug].fate?.[theStage]?.(facts) ?? false,
-  );
-}
-
-/** The runner of "movementCost: a realm's alignment helps converging columns unite" (resolveMoveOrder, both its
- *  rolls): the points of the abilities the alignment holds, added (0 for none). */
-export function whatARealmsAlignmentAddsToConvergingColumnsChanceToUnite(
-  theAlignment: string | null | undefined,
-): number {
-  const theStage = "a realm's alignment helps converging columns unite";
-  return theAbilitiesOfTheStageAnAlignmentHolds(theAlignment, MOVEMENT_COST[theStage]).reduce(
-    (thePoints, slug) => thePoints + (ENTRIES[slug].movementCost?.[theStage]?.() ?? 0),
-    0,
   );
 }
 
@@ -558,6 +706,18 @@ export function theCheckAnAlignmentOrderRefusesAHeroOn(
   return (slug === undefined ? undefined : ENTRIES[slug].orderValidity?.[theStage]?.(facts)) ?? null;
 }
 
+/** The runner of "orderValidity: a sworn hero's bond forbids an order" (processOrder, before the order's resolver, for
+ *  a hero who holds a vow: B-09b, Swear a Vow): the vow whose bond forbids the order, of the first effect in the stage's
+ *  order that names one, or null when none does. It is handed the vow, not an alignment: the vow is the hero's own. */
+export function theVowWhoseBondForbidsTheOrder(theOrder: AnOrderAsASwornHerosBondReadsIt): AVow | null {
+  const theStage = "a sworn hero's bond forbids an order";
+  for (const slug of ORDER_VALIDITY[theStage]) {
+    const theVow = ENTRIES[slug].orderValidity?.[theStage]?.(theOrder) ?? null;
+    if (theVow !== null) return theVow;
+  }
+  return null;
+}
+
 /** The runner of "turnStart: a realm's alignment raises its fallen on holy ground" (the turn's start, 7d, for each
  *  grave; a monarch's death, 7a-bis and the succession, 7b, ask whether it gives one): the return of the first ability
  *  the realm's alignment holds, or null when it holds none (its fallen stay dead, its king is succeeded). */
@@ -590,6 +750,19 @@ export function theGoldARealmsAlignmentClaimsForEachFoeDestroyed(
   return (slug === undefined ? undefined : ENTRIES[slug].fate?.[theStage]?.()) ?? null;
 }
 
+/** The runner of "fate: a realm's alignment gives its victor his choice after a battle" (both battles, once both
+ *  sides' fates are rolled and before the graves: theVictorsChoiceAfterABattleHeWon): the choice of the first ability
+ *  the victor's realm's alignment holds (R-260: the realm he serves), or null when it holds none or there is nothing to
+ *  act on. */
+export function theVictorsChoiceARealmsAlignmentGivesAfterABattle(
+  theAlignment: string | null | undefined,
+  facts: AVictoryAsTheVictorsChoiceWeighsIt,
+): TheVictorsChoiceAfterABattle | null {
+  const theStage = "a realm's alignment gives its victor his choice after a battle";
+  const [slug] = theAbilitiesOfTheStageAnAlignmentHolds(theAlignment, FATE[theStage]);
+  return (slug === undefined ? undefined : ENTRIES[slug].fate?.[theStage]?.(facts)) ?? null;
+}
+
 /** The runner of "fate: a realm's alignment conquers by a doctrine" (applyEvilConquest, at every conquest site; both
  *  battles, whether a decisive victory under the Terror doctrine lays Terror): the doctrine of the first ability the
  *  conqueror's realm's alignment holds, or null when it holds none. */
@@ -612,6 +785,27 @@ export function theRateARealmsAlignmentLetsTheGravesOnItsLandRotAt(
   return (slug === undefined ? undefined : ENTRIES[slug].turnEnd?.[theStage]?.()) ?? null;
 }
 
+/** The runner of "aHerosStanding: a realm's alignment shields its heroes from Charm" (workCharm, and the bots' choice of
+ *  a Charm's mark): whether an ability of the alignment of the realm the hero serves (R-260) shields him (B-09b: loyal
+ *  hearts). A realm of none reads as its constant. */
+export function doesARealmsAlignmentShieldItsHeroesFromCharm(theAlignment: string | null | undefined): boolean {
+  const theStage = "a realm's alignment shields its heroes from Charm";
+  return theAbilitiesOfTheStageAnAlignmentHolds(
+    theAlignmentARealmReadsAs(theAlignment),
+    A_HEROS_STANDING[theStage],
+  ).some((slug) => ENTRIES[slug].aHerosStanding?.[theStage]?.() ?? false);
+}
+
+/** The runner of "turnEnd: a realm's alignment keeps its unpaid heroes from deserting" (Early Winter, before an unpaid
+ *  hero's die): whether an ability of the alignment of the realm he serves (R-260) keeps him (B-09b: loyal hearts). A
+ *  realm of none reads as its constant. */
+export function doesARealmsAlignmentKeepItsUnpaidHeroesFromDeserting(theAlignment: string | null | undefined): boolean {
+  const theStage = "a realm's alignment keeps its unpaid heroes from deserting";
+  return theAbilitiesOfTheStageAnAlignmentHolds(theAlignmentARealmReadsAs(theAlignment), TURN_END[theStage]).some(
+    (slug) => ENTRIES[slug].turnEnd?.[theStage]?.() ?? false,
+  );
+}
+
 /** The runner of "aHerosStanding: a hero's own alignment makes him undead" (personal combat's combatant of a hero):
  *  whether an ability his own alignment holds makes him one of the undead. */
 export function isAHeroOfTheAlignmentUndeadInPersonalCombat(theAlignment: string | null | undefined): boolean {
@@ -619,4 +813,67 @@ export function isAHeroOfTheAlignmentUndeadInPersonalCombat(theAlignment: string
   return theAbilitiesOfTheStageAnAlignmentHolds(theAlignment, A_HEROS_STANDING[theStage]).some(
     (slug) => ENTRIES[slug].aHerosStanding?.[theStage]?.() ?? false,
   );
+}
+
+/** The runner of "aHerosStanding: a realm's alignment raises the level a hero's skill counts at" (skillBonusBreakdown,
+ *  which effStat and the report's effective skills ask): the levels the abilities of the alignment of the realm the hero
+ *  serves add to his skill (R-260), added; the caller adds them as an item's bonus, within the skill's ceiling (R-261).
+ *  A realm of none reads as its constant. */
+export function theLevelsARealmsAlignmentRaisesAHerosSkillBy(
+  theAlignment: string | null | undefined,
+  facts: AHerosSkillAsARealmsAlignmentWeighsIt,
+): number {
+  const theStage = "a realm's alignment raises the level a hero's skill counts at";
+  return theAbilitiesOfTheStageAnAlignmentHolds(
+    theAlignmentARealmReadsAs(theAlignment),
+    A_HEROS_STANDING[theStage],
+  ).reduce((theLevels, slug) => theLevels + (ENTRIES[slug].aHerosStanding?.[theStage]?.(facts) ?? 0), 0);
+}
+
+/** The runner of "aHerosStanding: a sworn hero's bond forbids him spells in a fight" (his combatant, as personal combat
+ *  builds it, B-09b): whether the bond of the vow he holds forbids him every spell in a fight of the situation given;
+ *  false when he holds no vow. It is handed the vow, not an alignment: the vow and its bond are the hero's own. */
+export function doesASwornHerosBondForbidHimSpellsInTheFight(
+  theVow: AVow | null,
+  theSituation: TheSituationAHerosSkillIsReadIn,
+): boolean {
+  if (theVow === null) return false;
+  const theStage = "a sworn hero's bond forbids him spells in a fight";
+  return A_HEROS_STANDING[theStage].some(
+    (slug) => ENTRIES[slug].aHerosStanding?.[theStage]?.(theVow, theSituation) === true,
+  );
+}
+
+/** The runner of "turnEnd: a sworn hero's vow tends his province at the turn's end" (after the phases, after Mass
+ *  Healing, for each living hero who holds a vow, B-09b): what the vow he holds does for the province he stands in, of
+ *  the first ability of the alignment of the realm he serves (R-260) that gives it, or null when none does (or he holds
+ *  no vow). A realm of none reads as its constant. */
+export function theTendingASwornHerosVowGivesHisProvince(
+  theAlignment: string | null | undefined,
+  theVow: AVow | null,
+): TheTendingASwornHerosVowGivesHisProvince | null {
+  if (theVow === null) return null;
+  const theStage = "a sworn hero's vow tends his province at the turn's end";
+  for (const slug of theAbilitiesOfTheStageAnAlignmentHolds(
+    theAlignmentARealmReadsAs(theAlignment),
+    TURN_END[theStage],
+  )) {
+    const theTending = ENTRIES[slug].turnEnd?.[theStage]?.(theVow) ?? null;
+    if (theTending !== null) return theTending;
+  }
+  return null;
+}
+
+/** The runner of "orderOutcome: a sworn hero's bond cuts the gold he wins from a lair" (resolveSearchLairOrder, after
+ *  the discoveries add theirs, B-09b): the share of the gold the bond of the vow he holds lets him keep, of the first
+ *  effect in the stage's order that gives one, or null when none does (or he holds no vow): he keeps it all. It is
+ *  handed the vow, not an alignment: the vow and its bond are the hero's own. */
+export function theShareOfALairsGoldASwornHerosBondLetsHimKeep(theVow: AVow | null): number | null {
+  if (theVow === null) return null;
+  const theStage = "a sworn hero's bond cuts the gold he wins from a lair";
+  for (const slug of ORDER_OUTCOME[theStage]) {
+    const theShare = ENTRIES[slug].orderOutcome?.[theStage]?.(theVow) ?? null;
+    if (theShare !== null) return theShare;
+  }
+  return null;
 }

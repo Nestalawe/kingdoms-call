@@ -65,7 +65,6 @@ import {
   A_REALMS_DISCOVERIES_CUT_A_COMPANYS_PRICE,
   A_REALMS_DISCOVERIES_CUT_A_UNITS_PRICE,
   A_REALMS_DISCOVERIES_CUT_THE_CORPSE_CARTERS_COST,
-  A_REALMS_DISCOVERIES_RAISE_A_CALL_TO_ARMS_QUALITY,
   A_REALMS_DISCOVERIES_RAISE_A_RECRUITS_QUALITY,
   A_REALMS_DISCOVERIES_WAIVE_THE_HIRING_BAN,
 } from './discoveries/a-realms-discoveries-in-its-recruits-and-its-works.ts';
@@ -99,7 +98,6 @@ import {
 import type {
   ABeastACommanderLeads,
   AConsecrationARealmsDiscoveriesMayAllow,
-  AQualityACallToArmsMayRaise,
   AUnitARealmRaises,
   AProvinceARealmsDiscoveriesMayPlunder,
   AUnitARealmsDiscoveriesMaySpeed,
@@ -325,12 +323,6 @@ export const THE_REGISTRY_OF_DISCOVERY_EFFECTS = {
         A_REALMS_DISCOVERIES_ADD_TO_THE_CONSECRATIONS_A_CROWN_MAY_HOLD.consecrations,
     },
   },
-  'muster-rolls': {
-    orderOutcome: {
-      "a realm's discoveries raise a call to arms' quality":
-        A_REALMS_DISCOVERIES_RAISE_A_CALL_TO_ARMS_QUALITY['muster-rolls'],
-    },
-  },
   'corpse-carters': {
     orderOutcome: {
       "a realm's discoveries cut the corpse-carters' cost":
@@ -493,7 +485,6 @@ export const THE_ORDER_OF_EACH_STAGE_OF_THE_DISCOVERIES = {
     "a realm's discoveries add to a rest's heal": ['resting'],
     "a realm's discoveries heal a resting hero in full": ['medical-arts'],
     "a realm's discoveries add to the consecrations a crown may hold": ['consecrations'],
-    "a realm's discoveries raise a call to arms' quality": ['muster-rolls'],
     "a realm's discoveries cut the corpse-carters' cost": ['corpse-carters'],
     "a realm's discoveries cut a company's price": ['mercenaries'],
     "a realm's discoveries cut a unit's price": ['recruit-cost'],
@@ -1039,20 +1030,6 @@ export function whatARealmsDiscoveriesAddToTheConsecrationsACrownMayHold(
   return addTheNumbersOfTheStage(theRealm, ORDER_OUTCOME[theStage], (slug, e) =>
     ENTRIES[slug].orderOutcome?.[theStage]?.(e, facts),
   );
-}
-
-/** The runner of "orderOutcome: a realm's discoveries raise a call to arms' quality" (resolveCallToArmsOrder, which
- *  rolls each chance in turn): each of the realm's effects' quality and chance, in the order they are found. */
-export function theQualitiesARealmsDiscoveriesMayRaiseACallToArmsAt(
-  theRealm: ARealmAsTheDiscoveriesReadIt | null | undefined,
-): AQualityACallToArmsMayRaise[] {
-  const theStage = "a realm's discoveries raise a call to arms' quality";
-  const out: AQualityACallToArmsMayRaise[] = [];
-  for (const [slug, e] of theEffectsOfTheStageARealmHolds(theRealm, ORDER_OUTCOME[theStage])) {
-    const theQuality = ENTRIES[slug].orderOutcome?.[theStage]?.(e);
-    if (theQuality) out.push(theQuality);
-  }
-  return out;
 }
 
 /** The runner of "orderOutcome: a realm's discoveries cut the corpse-carters' cost" (resolveHarvestTheFieldOrder, and

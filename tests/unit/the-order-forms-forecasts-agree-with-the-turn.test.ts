@@ -248,9 +248,9 @@ describe('the orders: what the order form offers a hero (P1-11d3)', () => {
       ['Research', 'research'],
       ['Perform Rite', 'rite'],
       ['Consecrate', 'consecrate'],
-      ['Call to Arms', 'call_to_arms'],
       ['Broker', 'broker'],
       ['Harvest the Field', 'harvest_field'],
+      ['Swear a Vow', 'swear_vow'],
       ['Sabotage', 'sabotage'],
       ['Forced March', 'forced_march'],
       ['Grand Heist', 'grand_heist'],
@@ -280,13 +280,15 @@ describe('the orders: what the order form offers a hero (P1-11d3)', () => {
     // On staged heroes of realm 0 (its report as the engine builds it, under each creed and with its Wonder raised):
     // the form's actionsFor against processOrder's refusals the list restates. Each mastery of the form's table by a
     // hero one level below it (refused) and one at it; the five creeds' orders by the king and a hero of each of the
-    // seven creeds; Steal and Research at levels 0 and 1, and at 0 wearing a Sage +2 item (Research reads the trained
-    // Sage) or the Gloves of the Nightcrawler (Steal reads the Thief his items give: since P1-11e21, R-130); Release
+    // seven creeds, and Swear a Vow by a sworn Good hero; Steal and Research at levels 0 and 1, and at 0 wearing a
+    // Sage +2 item (Research reads the trained Sage) or the Gloves of the Nightcrawler (Steal reads the Thief his items give: since P1-11e21, R-130); Release
     // Hero by a hero, not the king; the Grand Design until the realm has raised its Wonder; every order by a hero seized
     // from an enemy by a charm and one hired this turn, each with the card the page makes him.
     const list = orderList();
     expect(differences(list)).toEqual([]);
-    expect(list.length).toBe(212);
+    // 16 fewer since B-09b: Call to Arms by the king and a hero of each creed, and by the two cards that offer every order;
+    // then 17 more: Swear a Vow by the same, and by a sworn hero of a Good realm
+    expect(list.length).toBe(213);
     // the gloves' Thief is offered Steal, as the turn lets him steal (R-130)
     expect(
       list.filter((x) => x.order === 'Steal' && x.who.includes('wearing')).map((x) => [x.who, x.copy, x.engine]),
@@ -328,7 +330,8 @@ describe('gold and practice: what the treasury ledger and the Practice Skill not
     // The ledger leaves out the Host-Leader's 1g a company he leads where the report doesn't name him (the titles not
     // yet public: a forecast limit, R-134; since P1-11e29 it counts it where the report names him, as it does a
     // Druid 6 leader's half price and half wage for a beast; since P1-11e30 it shares the upkeep and hero-wage
-    // discoveries' savings under their caps, as the turn does).
+    // discoveries' savings under their caps, as the turn does). Since B-09b the staged realm 0 (Good) pays half for its
+    // company on its own ground, in the ledger as in the turn: 1g of 3, and the turn's Host-Leader cuts that 1g.
     const list = ledgers();
     expect(
       list.map((x) => x.kind).filter((k) => !(THE_LEDGERS_THE_TURN_AGREES_WITH as readonly string[]).includes(k)),
@@ -343,8 +346,8 @@ describe('gold and practice: what the treasury ledger and the Practice Skill not
         "a company raised into the Host-Leader's column, on a report that doesn't name him (the titles not yet public)",
       ),
     ).toEqual([
-      { spend: 3, 'new wages': 3 },
-      { spend: 3, 'new wages': 2 },
+      { spend: 3, 'new wages': 1 },
+      { spend: 3, 'new wages': 0 },
     ]);
   });
 

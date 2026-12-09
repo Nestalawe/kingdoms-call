@@ -272,7 +272,7 @@ describe("the bots' province checks read the world as the last turn ended", () =
     }
     farOff.garrisonArmies = [aCompany(1), aCompany(2)];
     outer.garrisonArmies = [];
-    // a Good holder: its garrison defends its own land the stronger (Righteous Defence), as a garrison weighed for
+    // a Good holder: its garrison defends its own land the stronger (Shield of the Realm), as a garrison weighed for
     // another holder would not
     b.must(G.players[1], 'realm 1').alignment = 'Good';
     keepTheWorldTheComputerRealmsPlanFrom(G, playerView);

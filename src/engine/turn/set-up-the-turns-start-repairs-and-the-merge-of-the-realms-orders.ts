@@ -4,6 +4,7 @@ import { DUEL_STANCES_P } from '../personal-combat/speed-encounter-plans-and-com
 import { TEMPERS_P } from '../world/tables.ts';
 import { noteServedRealm } from '../heroes/charms-and-neutrals.ts';
 import { asItsGuardReadsIt } from '../rules-on-plain-values/a-guarded-value-read-as-it-is-and-a-skill-held-above-nothing.ts';
+import { isAVictorsChoice } from '../rules-on-plain-values/the-victors-choice-a-hero-takes-and-the-creed-whose-heroes-make-one.ts';
 import type { TurnContext, TurnOrder } from './context.ts';
 import type { Character, GameState, Province, Realm, SkillLevels } from '../../schemas/saved-game-state.ts';
 import { THE_TREAT_DECLARATION } from '../../content/the-relations-between-two-realms-the-three-states-a-pair-stands-in-and-the-treat-declaration.ts';
@@ -223,11 +224,12 @@ function theTacticsThePlanHolds(sent: readonly unknown[]): { tactics: string[]; 
   }
   return { tactics, anySetAside };
 }
-// An encounter plan as a realm sends it, kept to the fields a plan has (its tactics, battlecry, duel stance and an
-// Evil hero's conquest doctrine), each of its kind and within what the game offers: the tactics as
-// theTacticsThePlanHolds keeps them, the battlecry its first 200 letters (R-183), the stance one of the three and the
-// doctrine one of the two (each else left out, so the hero does as with none); with whether a part was set aside (a
-// tactic, a stance or a doctrine sent but not kept; a battlecry is cut, not set aside). Null when what was sent is no
+// An encounter plan as a realm sends it, kept to the fields a plan has (its tactics, battlecry, duel stance, an Evil
+// hero's conquest doctrine and a Good hero's Victor's Choice), each of its kind and within what the game offers: the
+// tactics as theTacticsThePlanHolds keeps them, the battlecry its first 200 letters (R-183), the stance one of the three,
+// the doctrine one of the two and the Victor's Choice one of the three (each else left out, so the hero does as with
+// none); with whether a part was set aside (a tactic, a stance, a doctrine or a Victor's Choice sent but not kept; a
+// battlecry is cut, not set aside). Null when what was sent is no
 // plan. A computer realm's plan (B-17o2) also keeps the bots' marks (each a yes or no), and its fields stay in the order
 // they were sent (as the bots wrote the plan on their hero).
 function encounterPlanAsAPlanHasIt(
@@ -252,6 +254,9 @@ function encounterPlanAsAPlanHasIt(
   const evilMode = sent['evilMode'];
   if (typeof evilMode === 'string' && THE_CONQUEST_DOCTRINES.includes(evilMode)) kept.evilMode = evilMode;
   else if (evilMode !== undefined && evilMode !== null) anySetAside = true;
+  const victorsChoice = sent['victorsChoice'];
+  if (isAVictorsChoice(victorsChoice)) kept.victorsChoice = victorsChoice;
+  else if (victorsChoice !== undefined && victorsChoice !== null) anySetAside = true;
   if (!theBotsMarksKept) return { plan: kept, anySetAside };
   for (const mark of THE_BOTS_MARKS_ON_A_PLAN) {
     const sentMark = sent[mark];

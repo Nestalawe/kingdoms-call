@@ -1,6 +1,5 @@
 // The orders' rules, on plain values (plan P1-11e22 moved these out of their resolvers, so the order form's notes can
-// later ask the turn's own): the company a Call to Arms musters (the province's first garrison type, else its race's,
-// else Human; its race, else Human); the companies a Blood Offering may take (no borrowed company, Wild Hunt beast or
+// later ask the turn's own): the companies a Blood Offering may take (no borrowed company, Wild Hunt beast or
 // skeleton) and the ones it gives and raises (the marks read, each once, none both, the longer side cut; with a side
 // empty, the first it may take given and the second raised; fewer than two, none); why a king may not consecrate a
 // province (his realm's, not the home marches, not holy already, beside no holy province, White known, fewer held than
@@ -9,16 +8,16 @@
 // symmetry, so the home test reads the same from the home's neighbours (the turn's) or the province's (the form's).
 //
 // Level 1 (unit): the functions of src/engine/rules-on-plain-values/the-company-a-call-to-arms-musters-a-blood-
-// offerings-companies-and-a-consecrations-checks.ts on made-up provinces, companies and facts, and the two engine-side
-// functions beside their resolvers. A lower level can't run a function. A fault planted in a shared function moves
-// every caller at once, so these cases pin its answers; the resolvers' own cases (tests/lib/recruit-hire-and-realm-works-
-// order-cases.ts, tests/lib/explore-and-search-order-cases.ts) check the engine's calls in whole turns.
+// offerings-companies-and-a-consecrations-checks.ts (its name keeps the Call to Arms company, a rule gone in B-09b) on
+// made-up companies and facts, and the two engine-side functions beside their resolvers. A lower level can't run a
+// function. A fault planted in a shared function moves every caller at once, so these cases pin its answers; the
+// resolvers' own cases (tests/lib/recruit-hire-and-realm-works-order-cases.ts, tests/lib/explore-and-search-order-
+// cases.ts) check the engine's calls in whole turns.
 import '../lib/the-whole-engine.ts';
 import { describe, expect, test } from 'vitest';
 import {
   aBloodOfferingMayTakeTheCompany,
   theCompaniesABloodOfferingGivesAndRaises,
-  theCompanyACallToArmsMusters,
   whyAKingMayNotConsecrateAProvince,
   type TheFactsAConsecrationsChecksRead,
 } from '../../src/engine/rules-on-plain-values/the-company-a-call-to-arms-musters-a-blood-offerings-companies-and-a-consecrations-checks.ts';
@@ -30,43 +29,6 @@ import { theConsecrationsAKingMayHold } from '../../src/engine/heroes/fame-and-c
 import { theTurnsAWildHuntServesBeyondThisOne } from '../../src/engine/items/tiers-and-hoards.ts';
 import { WILD_HUNT_TURNS } from '../../src/engine/items/tiers-and-hoards.ts';
 import { getNeighborsP } from '../../src/engine/world/map-helpers.ts';
-
-describe('the company a Call to Arms musters', () => {
-  test("the first garrison type of the province's own pool, whatever its case, and the province's race", () => {
-    expect(
-      theCompanyACallToArmsMusters({
-        armyTypes: ['Elven Bowmen', 'Sylvan GARRISON', 'Elven Garrison'],
-        race: 'Elven',
-      }),
-    ).toEqual({ type: 'Sylvan GARRISON', race: 'Elven' });
-  });
-  test("with no garrison type in its pool, its race's garrison", () => {
-    const of = (race: string) => theCompanyACallToArmsMusters({ armyTypes: ['Shieldwall Levies'], race }).type;
-    expect([of('Human'), of('Elven'), of('Dwarven'), of('Orcish')]).toEqual([
-      'Human Garrison',
-      'Elven Garrison',
-      'Dwarf Garrison',
-      'Orc Garrison',
-    ]);
-  });
-  test('a race with no garrison of its own musters a plain levy, of its own race', () => {
-    expect(theCompanyACallToArmsMusters({ armyTypes: [], race: 'Gnomish' })).toEqual({
-      type: 'Human Garrison',
-      race: 'Gnomish',
-    });
-  });
-  test('a province with no pool and no race musters a Human levy', () => {
-    expect(theCompanyACallToArmsMusters({})).toEqual({ type: 'Human Garrison', race: 'Human' });
-    expect(theCompanyACallToArmsMusters({ armyTypes: null, race: null })).toEqual({
-      type: 'Human Garrison',
-      race: 'Human',
-    });
-    expect(theCompanyACallToArmsMusters({ armyTypes: [], race: '' })).toEqual({
-      type: 'Human Garrison',
-      race: 'Human',
-    });
-  });
-});
 
 /** A company as its realm sees it, of the type given. */
 const company = (type: string, seen: Partial<AUnitAsItsRealmSeesIt> = {}): AUnitAsItsRealmSeesIt => ({ type, ...seen });

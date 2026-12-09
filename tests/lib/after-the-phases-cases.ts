@@ -1015,6 +1015,145 @@ export const MASS_HEALING_CASES: AfterThePhasesCase[] = [
   },
 ];
 
+// ── The Vow of Mercy (B-09b, item 10) ───────────────────────────────────────────────────────────────────────────
+export const tends = (healer: Character, t: Character, gain: number, hp: number, max: number) =>
+  `🕊 ${healer.name}'s Vow of Mercy tends ${t.id === healer.id ? 'them' : t.name} — ${t.id === healer.id ? 'their' : t.name + "'s"} wounds close (+${String(gain)} HP → ${String(hp)}/${String(max)}${hp >= max ? ', fully restored' : ''}).`;
+export const lifts = (healer: Character, p: Province, what: string) =>
+  `🕊 ${healer.name}'s Vow of Mercy lifts ${what} from ${p.name}.`;
+/** A hero of realm 0, a Good realm (pinned: KD-691), in the middle (or `where`), sworn to `vow`. */
+const swornOfAGoodRealm = (b: Board, vow: string, where: Province = b.X) => {
+  realm(b, 0)['alignment'] = 'Good';
+  const h = at(b, {}, { at: where });
+  h['vow'] = vow;
+  return h;
+};
+/** Two stacks of realm 1's Terror on `p`, and a plague of this turn cast by realm 1. */
+const terrorAndPlague = (b: Board, p: Province) => {
+  Object.assign(p, {
+    _terrorStacks: 2,
+    _terrorTurn: b.G.turn,
+    _terrorisedBy: 1,
+    _terrorPct: 10,
+    _plaguedTurn: b.G.turn,
+    _plagueLevel: 3,
+    _plagueCaster: 1,
+  });
+};
+const marksOn = (o: Outcome, p: Province) => {
+  const q = province(o, p) as unknown as Record<string, unknown>;
+  return [
+    q['_terrorStacks'],
+    q['_terrorTurn'],
+    q['_terrorisedBy'],
+    q['_terrorPct'],
+    q['_plaguedTurn'],
+    q['_plagueLevel'],
+    q['_plagueCaster'],
+  ];
+};
+const NO_MARKS = [undefined, undefined, undefined, undefined, undefined, undefined, undefined];
+export const VOW_OF_MERCY_CASES: AfterThePhasesCase[] = [
+  {
+    name: 'a hero sworn to Mercy heals himself, his comrades and his allies beside him by up to half their full HP (R-266)',
+    stage(b) {
+      const healer = wounded(swornOfAGoodRealm(b, 'mercy'), 10);
+      const comrade = wounded(at(b), 5);
+      const ally = wounded(at(b, {}, { player: 2 }), 18);
+      return {
+        hero: healer,
+        others: [comrade, ally],
+        there: b.X,
+        orders: [stays(healer), stays(comrade), stays(ally)],
+      };
+    },
+    check(o, s) {
+      const [h, c, a] = [hero(s), other(s, 0), other(s, 1)];
+      return {
+        got: {
+          lines: afterPhases(o, 'Vow of Mercy'),
+          told: [told(o, tends(h, h, 10, 20, 20)), told(o, tends(h, c, 10, 15, 20)), told(o, tends(h, a, 2, 20, 20))],
+          hp: [hpOf(o, h), hpOf(o, c), hpOf(o, a)],
+        },
+        want: {
+          lines: [tends(h, h, 10, 20, 20), tends(h, c, 10, 15, 20), tends(h, a, 2, 20, 20)],
+          told: [
+            line({ actor: 0, targets: [0], charId: h.id, provinceId: there(s).id }),
+            line({ actor: 0, targets: [0], charId: c.id, provinceId: there(s).id }),
+            line({ actor: 2, targets: [2], charId: a.id, provinceId: there(s).id }),
+          ],
+          hp: [20, 15, 20],
+        },
+      };
+    },
+  },
+  {
+    name: 'not an enemy, a wanderer, a realm at peace with his, nor a friend in another province',
+    stage(b) {
+      const healer = swornOfAGoodRealm(b, 'mercy');
+      const foe = wounded(at(b, {}, { player: 1 }), 5);
+      const rover = wounded(wanderer(b), 5);
+      const away = wounded(at(b, {}, { at: ring1(b, 0) }), 5);
+      return { hero: healer, others: [foe, rover, away], orders: [stays(healer), stays(foe), stays(away)] };
+    },
+    check(o, s) {
+      return {
+        got: { told: count(o, 'Vow of Mercy'), hp: [0, 2].map((i) => hpOf(o, other(s, i))) },
+        want: { told: 0, hp: [5, 5] },
+      };
+    },
+  },
+  {
+    name: 'his province loses every stack of Terror and the plague, told to his realm',
+    stage(b) {
+      b.own(b.X, 0);
+      terrorAndPlague(b, b.X);
+      const healer = swornOfAGoodRealm(b, 'mercy');
+      return { hero: healer, there: b.X, orders: [stays(healer)] };
+    },
+    check(o, s) {
+      const h = hero(s);
+      return {
+        got: {
+          marks: marksOn(o, there(s)),
+          told: told(o, lifts(h, there(s), 'the Terror and the plague')),
+        },
+        want: {
+          marks: NO_MARKS,
+          told: line({ actor: 0, targets: [0], charId: h.id, provinceId: there(s).id }),
+        },
+      };
+    },
+  },
+  {
+    name: 'another vow tends nobody and lifts nothing',
+    stage(b) {
+      b.own(b.X, 0);
+      terrorAndPlague(b, b.X);
+      const quester = wounded(swornOfAGoodRealm(b, 'quest'), 10);
+      const comrade = wounded(at(b), 5);
+      return { hero: quester, others: [comrade], there: b.X, orders: [stays(quester), stays(comrade)] };
+    },
+    check(o, s) {
+      return {
+        got: { told: count(o, 'Vow of Mercy'), hp: hpOf(o, other(s, 0)), terror: marksOn(o, there(s))[0] },
+        want: { told: 0, hp: 5, terror: 2 },
+      };
+    },
+  },
+  {
+    name: 'a hero sworn to Mercy who serves a realm that is not Good tends nobody (R-260)',
+    stage(b) {
+      const healer = swornOfAGoodRealm(b, 'mercy');
+      realm(b, 0)['alignment'] = 'Neutral';
+      const comrade = wounded(at(b), 5);
+      return { hero: healer, others: [comrade], orders: [stays(healer), stays(comrade)] };
+    },
+    check(o, s) {
+      return { got: { told: count(o, 'Vow of Mercy'), hp: hpOf(o, other(s, 0)) }, want: { told: 0, hp: 5 } };
+    },
+  },
+];
+
 // ── Maximum HP ──────────────────────────────────────────────────────────────────────────────────────────────────
 export const reckoning = (c: Character, old: number, nu: number) =>
   `📜 A new reckoning of vigour: ${c.name}'s maximum HP is now earned in battle rather than set by skill — ${String(old)} becomes ${String(nu)}. Victories over lair guardians and enemy commanders will raise it from here.`;
@@ -1065,6 +1204,8 @@ export const joinsGarrison = (c: Character, n: number, p: Province) =>
   `🏳 ${c.name} abandons his command in ${p.name} — with no officer left to lead them, ${String(n)} unit${n !== 1 ? 's' : ''} of his host take their place in the province garrison.`;
 export const leftLeaderless = (c: Character, n: number, p: Province) =>
   `🏳 ${c.name} slips away from ${p.name} with his life, leaving ${String(n)} unit${n !== 1 ? 's' : ''} leaderless on ground the realm does not hold.`;
+export const passesOver = (c: Character, p: Province, sworn: Character) =>
+  `🏳 ${sworn.name} is bound by the Vow of Mercy and may lead no companies: ${c.name}'s host in ${p.name} does not fall in under them.`;
 const whereIs = (o: Outcome, c: Character) => {
   const h = char(o, c);
   const here = o.world.world.provinces.filter((p) => p.characters.includes(c.id)).map((p) => p.id);
@@ -1103,6 +1244,35 @@ export const COWARD_CASES: AfterThePhasesCase[] = [
           where: standsIn(home),
           column: [],
           comrade: 3,
+        },
+      };
+    },
+  },
+  {
+    name: "a comrade sworn to the Vow of Mercy doesn't take up a coward's host: it takes its place in the garrison (B-09b, item 10)",
+    stage(b) {
+      const p = ring1(b, 0);
+      const c = coward(b, p);
+      b.own(p, 0);
+      realm(b, 0)['alignment'] = 'Good';
+      const healer = at(b, {}, { at: p });
+      healer['vow'] = 'mercy';
+      return { hero: c, others: [healer], there: p, places: [b.X], orders: [] };
+    },
+    check(o, s) {
+      const [c, m] = [hero(s), other(s, 0)];
+      return {
+        got: {
+          passed: told(o, passesOver(c, there(s), m)),
+          host: told(o, joinsGarrison(c, 2, there(s))),
+          garrison: garrison(o, there(s)).length,
+          healer: column(o, m),
+        },
+        want: {
+          passed: line({ actor: 0, targets: [0], charId: m.id, provinceId: there(s).id }),
+          host: line({ actor: 0, targets: [0], provinceId: there(s).id }),
+          garrison: 2,
+          healer: [],
         },
       };
     },
@@ -1445,6 +1615,7 @@ export const AFTER_THE_PHASES_CASES: [string, AfterThePhasesCase[]][] = [
   ['Elven companies make for home', ELVEN_CASES],
   ["a fallen commander's host, intrusions, lair guardians", LOOSE_ENDS_CASES],
   ['Mass Healing', MASS_HEALING_CASES],
+  ['the Vow of Mercy', VOW_OF_MERCY_CASES],
   ['maximum HP', MAX_HP_CASES],
   ['cowards go home', COWARD_CASES],
   ['location names', LOCATION_NAME_CASES],

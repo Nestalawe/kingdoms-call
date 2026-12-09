@@ -1,5 +1,5 @@
 // The bots' valuation of each alignment ability, keyed by the ability (B-17p; BOT-V5, the requirements' answer A12):
-// one entry for each of the 52 rows of ALIGNMENT_ABILITIES (src/content/alignment-abilities-their-keys-names-numbers-
+// one entry for each of the 59 rows of ALIGNMENT_ABILITIES (src/content/alignment-abilities-their-keys-names-numbers-
 // and-words.ts), and no other. A new ability with no entry fails to compile (`satisfies Record<AlignmentAbilitySlug,
 // …>`). The content holds the rules only; what an ability is worth to a bot lives here.
 //
@@ -12,13 +12,13 @@
 // - not valued yet: no choice of the bots weighs it today. These are the bots' gaps, for later rows; none is built here.
 import type { AlignmentAbilitySlug } from '../../content/alignment-abilities-their-keys-names-numbers-and-words.ts';
 import {
+  doesARealmsAlignmentShieldItsHeroesFromCharm,
   theConquestDoctrineOfARealmsAlignment,
   theFactorARealmsAlignmentStrengthensItsDefenceOfItsOwnGroundBy,
   theFervourOfASide,
   theGoldARealmsAlignmentClaimsForEachFoeDestroyed,
   theReturnARealmsAlignmentGivesItsFallen,
   theYieldOfABlessARealmsAlignmentGives,
-  whatARealmsAlignmentAddsToConvergingColumnsChanceToUnite,
   whatARealmsAlignmentAddsToResearch,
 } from '../rules/the-registry-of-alignment-abilities.ts';
 
@@ -76,16 +76,30 @@ export const THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY = {
       "(strategy.ts): a king ranks higher as a general when his host's fervour is greater under him",
   },
   'consecrated-ground-weakens-an-unholy-attacker': NOT_VALUED_YET,
-  'righteous-defence': {
+  // its factor defending (the runner named); its half wages are asked of their own runner,
+  // theWageOfACompanyOnItsRealmsOwnGround, by botUpkeep (strategy.ts); its ride-out's reach (R-264) is asked of
+  // theProvincesARealmsHostOnDefendRidesOutAcross, by botZoneOf (specialists.ts), through the watch's own rule
+  'shield-of-the-realm': {
     how: "asked of the rule's runner, weighed by its kind",
     theRunner: theFactorARealmsAlignmentStrengthensItsDefenceOfItsOwnGroundBy,
     whereTheBotsWeighIt:
-      "botFervourMult (intel.ts): a host's or a garrison's strength defending its realm's own province",
+      "botFervourMult (intel.ts): a host's or a garrison's strength defending its realm's own province; botUpkeep " +
+      '(strategy.ts): the wages of its companies on its own ground, as the turn halves them; botZoneOf ' +
+      "(specialists.ts): the provinces a hero on Defend watches over, as far as the realm's ride-out reaches",
   },
-  'banner-of-fellowship': {
-    how: "asked of the rule's runner, weighed by its kind",
-    theRunner: whatARealmsAlignmentAddsToConvergingColumnsChanceToUnite,
-    whereTheBotsWeighIt: "botTuning (intel.ts): the realm's overlay, a lower margin to assault",
+  // the turn counts it in every hero's skill (effStat); the bots' estimates of a commander read his trained Tactical
+  // alone, as they leave out his items' levels (KD-477)
+  'good-alignment-skill': {
+    ...THE_TURN_APPLIES_IT,
+    whereTheBotsReadIt:
+      "botCastLimit and the strategy pass's skills (strategy.ts), through effSkillOf; not botBattleForce (intel.ts) or botGeneralship (strategy.ts), which read his trained Tactical (KD-477)",
+  },
+  // B-09b: each hero's choice set on his plan; the bots' estimates of a battle leave its after-math out
+  'the-victors-choice': {
+    how: 'chosen by a pass of the plan',
+    thePass:
+      'botSetVictorsChoices (missions.ts): the king Tends the Wounded and every other hero shows Mercy, for a realm ' +
+      'whose alignment makes the choice (doesAnAlignmentMakeAVictorsChoice)',
   },
   'home-of-the-wild': NOT_VALUED_YET,
   'reign-of-fear': NOT_VALUED_YET,
@@ -173,8 +187,43 @@ export const THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY = {
     how: 'chosen by a pass of the plan',
     thePass: `${THE_SIGNATURE_ORDER} (botConsecrateOK), and runBotMovement (movement.ts): a Divine king walks to the province botConsecrateTarget picks`,
   },
-  'call-to-arms': { how: 'chosen by a pass of the plan', thePass: THE_SIGNATURE_ORDER },
   broker: { how: 'chosen by a pass of the plan', thePass: THE_SIGNATURE_ORDER },
   'harvest-the-field': { how: 'chosen by a pass of the plan', thePass: THE_SIGNATURE_ORDER },
   'perform-rite': { how: 'chosen by a pass of the plan', thePass: 'botRitePre (missions.ts)' },
+  'swear-a-vow': {
+    how: 'chosen by a pass of the plan',
+    thePass: `${THE_SIGNATURE_ORDER}: a hero of no vow on his realm's ground swears the free vow his best skill suits (theVowABotSwearsByHisBestSkill)`,
+  },
+  // the vows' boons and bonds act by themselves once sworn (the choice of a vow is Swear a Vow's, above)
+  'the-vow-of-the-quest': {
+    ...THE_TURN_APPLIES_IT,
+    whereTheBotsReadIt:
+      "botLairStrongFor (missions.ts) reads his Melee and Archery against a lair's guardians, through effSkillOf; the lair odds (simulateLairOdds) build his fighter at a lair; not the gold his bond halves",
+  },
+  'the-vow-of-the-banner': {
+    ...THE_TURN_APPLIES_IT,
+    whereTheBotsReadIt:
+      "no forecast of a battle counts its ×1.5 yet; botDuelStance's stance is overridden by its bond in duelStanceOf",
+  },
+  'the-vow-of-the-champion': {
+    ...THE_TURN_APPLIES_IT,
+    whereTheBotsReadIt:
+      "no forecast of an Encounter or a Challenge reads it yet (botDuelStance's forecast is a battle's duel, where it doesn't act)",
+  },
+  'the-vow-of-mercy': {
+    ...THE_TURN_APPLIES_IT,
+    whereTheBotsReadIt:
+      'botSignaturePre (missions.ts) never swears a vow whose bond forbids companies for the king or a hero who leads some; no plan sends a hero to stand beside the wounded, and a Recruit or Pick Up the plan writes for him is refused',
+  },
+  'the-vow-of-the-lore': {
+    ...THE_TURN_APPLIES_IT,
+    whereTheBotsReadIt:
+      'botSignaturePre (missions.ts) swears it for a hero whose best skill is a school of magic; the plan reads his magic through effStat, the boon in it, and a Practice it writes for him of another skill is refused',
+  },
+  'loyal-hearts': {
+    how: "asked of the rule's runner, weighed by its kind",
+    theRunner: doesARealmsAlignmentShieldItsHeroesFromCharm,
+    whereTheBotsWeighIt:
+      "botCastPlan (spellcraft.ts): a lone enemy hero is no Charm's mark when his realm's creed, as the bot knows it, shields him; an unpaid hero's staying is the turn's",
+  },
 } as const satisfies Record<AlignmentAbilitySlug, TheBotsValuationOfAnAlignmentAbility>;

@@ -242,6 +242,9 @@ describe('the Strategist adds his +1 to the Tactical each battle fights with', (
   test('commandScore: a Strategist of Tactical 1 leads a pooled host as one of Tactical 2', () => {
     const score = (tactical: number, holds: boolean) => {
       const G = aWorld(SEED);
+      // every realm Neutral: aWorld(SEED) draws its alignments afresh (KD-691), and a Good realm's hero counts his
+      // Tactical a level higher (R-261), which would blur the Strategist's level
+      for (const realm of G.players) realm.alignment = 'Neutral';
       const { field } = aFieldAndTheGroundBesideIt(G, { terrain: 'plain' });
       const H = G.characters.find((c) => c.alive && c.player === 0 && !c.isKing);
       if (!H) throw new Error('realm 0 has no hero but its king');
@@ -263,6 +266,7 @@ describe('the Strategist adds his +1 to the Tactical each battle fights with', (
    *  given; the other side's commander has Tactical 0. */
   const theRealmBattle = (side: 'attacker' | 'defender') => (tactical: number, holds: boolean) => {
     const G = aWorld(SEED);
+    for (const realm of G.players) realm.alignment = 'Neutral';
     G.relations['0-1'] = 'enemy';
     const [A, B] = [0, 1].map((pi) => G.characters.find((c) => c.alive && c.isKing && c.player === pi));
     if (!A || !B) throw new Error('the world has no king in realm 0 or 1');
@@ -287,6 +291,7 @@ describe('the Strategist adds his +1 to the Tactical each battle fights with', (
    *  the Tactical given; the other side's commander has Tactical 0. */
   const theProvinceBattle = (side: 'attacker' | 'guard') => (tactical: number, holds: boolean) => {
     const G = aWorld(SEED);
+    for (const realm of G.players) realm.alignment = 'Neutral';
     const H = G.characters.find((c) => c.alive && c.player === 0 && !c.isKing);
     if (!H) throw new Error('realm 0 has no hero but its king');
     const { field: N, from: P } = aFieldAndTheGroundBesideIt(G, { terrain: 'plain' });

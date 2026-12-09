@@ -10,6 +10,7 @@ import {
 } from '../content/kingdoms-call-data.ts';
 import { THE_ALIGNMENT_ORDERS } from '../content/alignment-abilities-their-keys-names-numbers-and-words.ts';
 import { theAlignmentARealmReadsAs } from '../engine/rules-on-plain-values/the-alignment-a-realm-reads-as-its-own-or-the-one-a-realm-of-none-reads-as.ts';
+import { theVowAHeroHolds } from '../engine/rules-on-plain-values/the-vow-a-hero-holds-and-the-vows-still-free-among-his-realms-heroes.ts';
 import {
   ARMY_COST_MASTER,
   ARMY_SPEED_MASTER,
@@ -86,11 +87,12 @@ import {
   theCutsARealmsUpkeepDiscoveriesMakeAndTheirRoom,
   theCutsAndCeilingsARealmsHeroWageDiscoveriesMakeAndTheirRoom,
   theEffectsARealmsDiscoveriesStrengthenAUnitWith,
-  theQualitiesARealmsDiscoveriesMayRaiseACallToArmsAt,
 } from '../engine/rules/the-registry-of-discovery-effects.ts';
 import {
+  doesARealmsAlignmentCutTheWageOfACompanyOnItsOwnGround,
   theGoldARealmsAlignmentCutsFromAMercenaryBandsPrice,
   theTaxOfAProvinceOnConsecratedGround,
+  theWageOfACompanyOnItsRealmsOwnGround,
   whatARealmsAlignmentAddsToResearch,
 } from '../engine/rules/the-registry-of-alignment-abilities.ts';
 import {
@@ -371,8 +373,8 @@ export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheR
     // speed the player was shown while the engine moved them at the higher rate. Same stack as
     // setMovePool.
     // (the Crown of Command's bearer is one of the realm's own heroes beside him: its own heroes are enough to find him)
-    const marchLvl = effSkillOf(c, 'march', view.ownHeroes);
-    const navalLvl = effSkillOf(c, 'naval', view.ownHeroes);
+    const marchLvl = effSkillOf(c, 'march', view.ownHeroes, player.alignment);
+    const navalLvl = effSkillOf(c, 'naval', view.ownHeroes, player.alignment);
     const _repPl = c.player != null ? player : null;
     function repSpd(a: AUnitAsTheReportShowsIt) {
       const base = a.speed || 3;
@@ -461,6 +463,7 @@ export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheR
       id: c.id,
       name: c.name,
       isKing: c.isKing,
+      vow: theVowAHeroHolds(c), // the vow he swore (B-09b: Swear a Vow), or null
       race: c.race,
       alignment: c.alignment,
       temper: c.temper,
@@ -485,12 +488,13 @@ export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheR
               items: number;
               aura: number;
               curse: number;
+              rules: number;
               sources: ReturnType<typeof skillBonusBreakdown>['sources'];
             }
           >
         > = {};
         ABILITIES_P.forEach((k) => {
-          const b = skillBonusBreakdown(c, k, view.ownHeroes);
+          const b = skillBonusBreakdown(c, k, view.ownHeroes, player.alignment);
           if (b.base > 0 || Number(b.total) > 0)
             out[k] = {
               base: b.base,
@@ -499,6 +503,7 @@ export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheR
               items: b.items,
               aura: b.aura,
               curse: b.curse,
+              rules: b.rules,
               sources: b.sources,
             };
         });
@@ -533,7 +538,7 @@ export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheR
       orderChance: (() => {
         const pl = player;
         const has = (id: string) => (pl.discoveries ?? []).some((d) => d.id === id);
-        const eff = (k: string) => effSkillOf(c, k, view.ownHeroes);
+        const eff = (k: string) => effSkillOf(c, k, view.ownHeroes, player.alignment);
         const raw = (k: string) => {
           const levels: Readonly<Partial<Record<string, number>>> = asItsGuardReadsIt(c.skills) ?? {}; // by any skill
           return Math.max(0, Math.min(9, Number(levels[k]) || 0));
@@ -1190,6 +1195,17 @@ export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheR
         if (aCompanyIsABeastADruidHalves(a.type)) _druidHalfWageR.add(a);
       });
   }); // DRUID L6 + GRAND DESIGN Druidic (report mirror)
+  // SHIELD OF THE REALM (B-09b, report mirror): the companies standing in a province the realm owns, led or not (its
+  // garrisons, and each hero's companies where he stands on its land), pay the cut its alignment gives, the half golds
+  // carried from company to company in the collector's order; the carry left is handed to the order form's ledger
+  const _onItsOwnGroundR = new Set<unknown>(garrisonArmiesForWages);
+  playerCharsForWages.forEach((ch) => {
+    if (view.provinces[ch.location]?.seen.owned)
+      (asItsGuardReadsIt(ch.armies) ?? []).forEach((a) => {
+        _onItsOwnGroundR.add(a);
+      });
+  });
+  let _shieldFracR = 0;
   const _upkAccR = new Map();
   let _discUpkeepR = 0; // `upkeep` discoveries (mirrors the collector)
   let armyWages = [...allArmiesForWages, ...garrisonArmiesForWages].reduce((s: number, a: AUnitAsTheReportReadsIt) => {
@@ -1197,6 +1213,14 @@ export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheR
     /* Wild Hunt beasts serve the old gods, not a paymaster */ if (a._isSkeletal) return s + theWageOfACompany(a);
     /* skeletons are a flat 1g everywhere */ let w = thePriceOfACompanyOfAType(a.type);
     w = theWageOfACompanyUnderItsLeader({ theWage: w, itIsABeastADruidHalves: _druidHalfWageR.has(a) }); // the collector's runner since B-06d
+    if (_onItsOwnGroundR.has(a)) {
+      const theCut = theWageOfACompanyOnItsRealmsOwnGround(player.alignment, {
+        theWage: w,
+        theHalfGoldsCarried: _shieldFracR,
+      });
+      w = theCut.theWage;
+      _shieldFracR = theCut.theHalfGoldsCarried;
+    } // the collector's runner since B-09b
     {
       const _w0 = w;
       w = discUpkeepWage(player, a, w, _upkAccR, _taxCapR);
@@ -1317,6 +1341,11 @@ export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheR
       ),
       theTurnsAWildHuntServesBeyondThisOne: theTurnsAWildHuntServesBeyondThisOne(player),
       itsDruidicWonderHalvesItsBeastsWages: view.books.wonderBlesses.Druidic,
+      // the half golds Shield of the Realm carries past its companies on its own ground (B-09b), for the ledger's new
+      // companies there; none where its alignment cuts no such wage
+      theHalfGoldsCarriedOnItsOwnGround: doesARealmsAlignmentCutTheWageOfACompanyOnItsOwnGround(player.alignment)
+        ? _shieldFracR
+        : null,
       theUpkeepDiscoveriesCutsAndTheirRoom,
       // and each hero-wage discovery's cut or ceiling and room (plan P1-11e30)
       theHeroWageDiscoveriesCutsAndTheirRoom: theHeroWageDiscoveriesCutsCeilingsAndRoom.theCuts,
@@ -1633,9 +1662,6 @@ export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheR
         brokerSpy: THE_ALIGNMENT_ORDERS.broker.theNumbers.thePriceOfWordFromAProvince.value,
       };
     })(),
-    // R-173: the qualities a Call to Arms may raise its company to, each with its chance, as the turn rolls them
-    // (resolveCallToArmsOrder asks the same rule): the order form's Call to Arms note names them (Muster Rolls' 40%)
-    theQualitiesACallToArmsMayRaiseItsCompanyTo: theQualitiesARealmsDiscoveriesMayRaiseACallToArmsAt(player),
     lastTurnLog: [{ type: 'system', text: `Turn ${String(view.turn)} begins. ${player.name} stands ready.` }],
   };
   if (itsLines) withWhatItsLinesShow(report, view, itsLines);

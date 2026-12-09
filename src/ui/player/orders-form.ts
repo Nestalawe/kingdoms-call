@@ -68,7 +68,30 @@ import { thePagesDb } from './startup.ts';
 import {
   asItsGuardReadsIt,
   doesAnAlignmentConquerByADoctrine,
+  theDuelStanceAVowsBondHoldsAHeroTo,
+  doesAnAlignmentMakeAVictorsChoice,
+  theVictorsChoiceAHeroTakes,
 } from '../../shared/the-engines-rules-the-player-portal-shares.ts';
+import {
+  ALIGNMENT_ABILITIES,
+  type AVictorsChoice,
+} from '../../content/alignment-abilities-their-keys-names-numbers-and-words.ts';
+
+/** The Victor's Choice's options on the form (B-09b), each with its words; the numbers are its row's. */
+const THE_VICTORS_CHOICE_OPTIONS: readonly { readonly code: AVictorsChoice; readonly label: string }[] = [
+  {
+    code: 'mercy',
+    label: `Mercy — the best beaten company that drops a step joins him for half its recruit price (one a battle)`,
+  },
+  {
+    code: 'parole',
+    label: `Parole — each beaten company that drops a step pays your realm ${String(ALIGNMENT_ABILITIES['the-victors-choice'].theNumbers.theGoldOfAParole.value)}g`,
+  },
+  {
+    code: 'tend-the-wounded',
+    label: 'Tend the Wounded — his best company the battle destroyed lives, a step lower',
+  },
+];
 import { theElementWithTheId } from '../shared/the-pages-element-with-the-id.ts';
 import { inWords } from './the-order-forms-forecast-where-a-hero-stands-what-he-carries-and-leads.ts';
 import type { AHeroAsThePreOrderCardsHoldHim, TheReportAsThePreOrderCardsHoldIt } from './pre-orders.ts';
@@ -443,6 +466,9 @@ export function buildOrdersForm(
             notes: '',
           }),
         );
+        // B-09b: a vow whose bond holds him to a stance (the Vow of the Banner's Challenge) leaves him that one only (the
+        // others shown, greyed)
+        const theStanceHisVowHoldsHimTo = theDuelStanceAVowsBondHoldsAHeroTo(c);
         const currentTactics = theSavedList(
           thisOrThat(theDraftsField(savedEP, 'tactics'), ['ME']),
           'currentTactics.filter',
@@ -559,8 +585,9 @@ export function buildOrdersForm(
               🤺 Duel stance <span style="font-weight:normal;font-family:serif;text-transform:none;letter-spacing:0;font-size:.72rem;color:#3a3224">— single combat at the start of an army battle (not encounters)</span>
             </div>
             <select id="ep-duel-${c.id}" style="font-size:.8rem;width:100%">
-              ${DUEL_STANCES.map((d) => kcHtml`<option value="${d.code}"${thisOrThat(theDraftsField(savedEP, 'duelStance'), 'refuse') === d.code ? ' selected' : ''}>${d.label}</option>`)}
+              ${DUEL_STANCES.map((d) => kcHtml`<option value="${d.code}"${thisOrThat(theStanceHisVowHoldsHimTo, thisOrThat(theDraftsField(savedEP, 'duelStance'), 'refuse')) === d.code ? ' selected' : ''}${theStanceHisVowHoldsHimTo !== null && theStanceHisVowHoldsHimTo !== d.code ? ' disabled' : ''}>${d.label}</option>`)}
             </select>
+            ${theStanceHisVowHoldsHimTo === null ? '' : kcHtml`<div style="font-size:.68rem;color:var(--forest);margin-top:2px">Bound by his vow: as his side's commander he always challenges the enemy commander.</div>`}
             <div style="font-size:.68rem;color:#2f281c;margin-top:2px">
               A refused challenge costs the refusing commander's force <strong>20% strength</strong>. So does losing the duel — whether by falling or by breaking off.
             </div>
@@ -576,6 +603,20 @@ export function buildOrdersForm(
             <select id="ep-evilmode-${c.id}" style="font-size:.8rem;width:100%">
               <option value="terror" ${thisOrThat(theDraftsField(savedEP, 'evilMode'), 'terror') === 'terror' ? 'selected' : ''}>Terror — plunder 50% of the province's tax; decisive wins spread Terror (−10% to the next defenders)</option>
               <option value="enslave" ${thisOrThat(theDraftsField(savedEP, 'evilMode'), 'terror') === 'enslave' ? 'selected' : ''}>Enslave — no plunder; a free Green native garrison unit is pressed into service, but the province pays 1g less tax this turn and the next 3 (humanoid provinces only)</option>
+            </select>
+          </div>`
+              : ''
+          }
+          ${
+            doesAnAlignmentMakeAVictorsChoice(report.kingdom?.alignment)
+              ? kcHtml`
+          <!-- GOOD — the Victor's Choice: what he does after each battle he wins as commander (none set: Parole, R-265) -->
+          <div style="margin-top:8px;padding-top:8px;border-top:1px dashed #d8c48a">
+            <div style="font-family:'Cinzel',serif;font-size:.68rem;color:#5a4208;text-transform:uppercase;letter-spacing:.05em;margin-bottom:3px">
+              🕊 Victor's Choice <span style="font-weight:normal;font-family:serif;text-transform:none;letter-spacing:0;font-size:.72rem;color:#3a3224">— what ${c.name} does after each battle he wins as commander</span>
+            </div>
+            <select id="ep-victors-choice-${c.id}" style="font-size:.8rem;width:100%">
+              ${THE_VICTORS_CHOICE_OPTIONS.map((o) => kcHtml`<option value="${o.code}"${theVictorsChoiceAHeroTakes(theDraftsField(savedEP, 'victorsChoice')) === o.code ? ' selected' : ''}>${o.label}</option>`)}
             </select>
           </div>`
               : ''

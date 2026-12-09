@@ -34,13 +34,6 @@ const EACH_ORDER = [
     beside: [],
   },
   {
-    key: 'call-to-arms',
-    file: 'src/engine/orders/alignment/call-to-arms-a-good-kings-order-to-muster-a-company-from-his-folk.ts',
-    fn: 'resolveCallToArmsOrder',
-    helpers: [THE_KINGS_ORDERS_ONCE_A_TURN],
-    beside: [],
-  },
-  {
     key: 'broker',
     file: 'src/engine/orders/alignment/broker-a-neutral-kings-order-to-hire-a-hero-or-buy-word-from-afar.ts',
     fn: 'resolveBrokerOrder',
@@ -58,6 +51,13 @@ const EACH_ORDER = [
     key: 'perform-rite',
     file: 'src/engine/orders/alignment/perform-rite-a-pagan-heros-rite-of-the-wild-hunt-or-blood-offering.ts',
     fn: 'resolvePerformRiteOrder',
+    helpers: [],
+    beside: [],
+  },
+  {
+    key: 'swear-a-vow',
+    file: 'src/engine/orders/alignment/swear-a-vow-a-good-heros-order-to-take-one-of-the-five-vows.ts',
+    fn: 'resolveSwearAVowOrder',
     helpers: [],
     beside: [],
   },

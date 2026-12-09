@@ -1,6 +1,6 @@
 // A realm's discoveries in its recruits and its works (plan P1-19's discoveries family, row P1-19ae): the effects of the
 // kind that waives the ban on hiring across the gulf between Divine and Undead (a stage of "orderValidity"), and of
-// the kinds that add to the consecrations a crown may hold, raise a Call to Arms' company, change the corpse-carters'
+// the kinds that add to the consecrations a crown may hold, change the corpse-carters'
 // cost, a mercenary band's price and a unit's, raise a recruit's grade, and add to a Bless (the stages of
 // "orderOutcome"). Each is handed one effect the realm holds (its row's numbers and filters, in SAGE_DISCOVERIES_P) and
 // the facts of its stage; the runners (the-registry-of-discovery-effects.ts) find the realm's effects of the kind and
@@ -36,14 +36,6 @@ export const A_REALMS_DISCOVERIES_ADD_TO_THE_CONSECRATIONS_A_CROWN_MAY_HOLD = {
   consecrations: (e, facts) => (facts.theConsecratorsWhiteSkill >= theWhiteSkillItNeeds(e) ? (e.cap ?? 0) : null),
 } satisfies Partial<
   Record<DiscoveryEffectSlug, TheOrdersStages["a realm's discoveries add to the consecrations a crown may hold"]>
->;
-
-/** "orderOutcome: a realm's discoveries raise a call to arms' quality" (`ctaQuality`): its `quality` and its chance,
- *  `pct`, as its row writes them. */
-export const A_REALMS_DISCOVERIES_RAISE_A_CALL_TO_ARMS_QUALITY = {
-  'muster-rolls': (e) => ({ theChance: e.pct, theQuality: e.quality }),
-} satisfies Partial<
-  Record<DiscoveryEffectSlug, TheOrdersStages["a realm's discoveries raise a call to arms' quality"]>
 >;
 
 /** "orderOutcome: a realm's discoveries cut the corpse-carters' cost" (`harvestCost`): its `delta`. */

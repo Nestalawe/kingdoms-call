@@ -193,7 +193,7 @@ const TAKEN: readonly (readonly [file: string, fn: string, row: string, nameSome
     'src/engine/orders/explore-and-search-orders-maps-lairs-rites-and-rumours.ts',
     'resolveSearchLairOrder',
     "P1-19ad, a realm's discoveries add to a lair's gold and its item",
-    theExploreLines(21),
+    theExploreLines(22),
   ],
   [
     'src/engine/orders/research-and-practice-orders-discoveries-skill-drills-and-rest.ts',
@@ -246,11 +246,6 @@ const TAKEN: readonly (readonly [file: string, fn: string, row: string, nameSome
     'resolveConsecrateOrder',
     "P1-19ae, a realm's discoveries add to the consecrations a crown may hold",
     theExploreLines(1),
-  ],
-  [
-    'src/engine/orders/alignment/call-to-arms-a-good-kings-order-to-muster-a-company-from-his-folk.ts',
-    'resolveCallToArmsOrder',
-    "P1-19ae, a realm's discoveries raise a call to arms' quality",
   ],
   [
     'src/engine/orders/alignment/harvest-the-field-an-undead-realms-order-to-raise-a-grave-as-a-skeletal-company.ts',

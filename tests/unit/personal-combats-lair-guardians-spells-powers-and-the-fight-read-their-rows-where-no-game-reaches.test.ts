@@ -229,7 +229,7 @@ describe('the fight itself', () => {
   });
   test('Druid 3 wards a hero against a beast, Druid 2 not', () => {
     const ward = (druid: number) => {
-      const hero = pcCharCombatant(tc, aHero({ druid }));
+      const hero = pcCharCombatant(tc, aHero({ druid }), 'any');
       pc.pinned(0.99, () => resolvePersonalCombat(tc, hero, fighter({ cat: 'beast' }), { maxRounds: 1 }));
       return hero.druidBeastWard;
     };

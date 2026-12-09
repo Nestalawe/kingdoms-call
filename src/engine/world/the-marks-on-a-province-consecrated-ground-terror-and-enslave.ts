@@ -98,6 +98,17 @@ export function spendTheTerrorOnAProvince(prov: AProvinceAsTerrorMarksIt) {
   delete prov._terrorPct;
 }
 
+/** Lifts every stack of Terror from a province, whoever laid it (B-09b: the Vow of Mercy's boon at the turn's end).
+ *  Whether any lay there. */
+export function liftEveryStackOfTerrorFromAProvince(prov: AProvinceAsTerrorMarksIt): boolean {
+  const thereWasTerror = (prov._terrorStacks ?? 0) > 0;
+  delete prov._terrorStacks;
+  delete prov._terrorTurn;
+  delete prov._terrorisedBy;
+  delete prov._terrorPct;
+  return thereWasTerror;
+}
+
 // ── ENSLAVE ──
 /** Lays Enslave on a province: it pays less until the turn given. */
 export function enslaveAProvinceUntil(prov: Pick<Province, '_enslavedUntil'>, theLastTurn: number) {

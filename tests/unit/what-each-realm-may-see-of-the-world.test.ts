@@ -76,7 +76,6 @@ import {
   type WhatItsLinesShow,
 } from '../../src/engine/sight/what-each-realm-may-see-of-the-world.ts';
 import { buildTurnReport } from '../../src/views/turn-report.ts';
-import { DISC_BY_ID } from '../../src/engine/rules/the-registry-of-discovery-effects.ts';
 
 const TURN = 4;
 const COLS = 6;
@@ -702,18 +701,6 @@ describe("what realm 0 is quoted, by its discoveries (P1-19ae: the view and the 
       [4, 2],
       [4, 2],
       [1, 0],
-    ]);
-  });
-
-  test("its report: the qualities a Call to Arms may raise its company to, Muster Rolls' chance from its row (R-173)", () => {
-    const qualities = (ids: readonly string[]) =>
-      buildTurnReport(playerView(worldWithDiscoveries(ids, { alignment: 'Good' }), 0, itsLines))
-        .theQualitiesACallToArmsMayRaiseItsCompanyTo;
-    const theRow = DISC_BY_ID['ag05']?.effect;
-    expect(DISC_BY_ID['ag05']?.name).toBe('Muster Rolls');
-    expect([qualities([]), qualities(['ag05'])]).toEqual([
-      [],
-      [{ theChance: theRow?.pct, theQuality: theRow?.quality }],
     ]);
   });
 

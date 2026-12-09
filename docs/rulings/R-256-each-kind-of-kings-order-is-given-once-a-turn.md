@@ -6,7 +6,7 @@
 - **Enforced by:** [`recruit-hire-and-realm-works-orders-in-a-whole-turn`](../../tests/scenario/recruit-hire-and-realm-works-orders-in-a-whole-turn.test.ts), [`recruit-hire-and-realm-works-orders-called-directly`](../../tests/unit/recruit-hire-and-realm-works-orders-called-directly.test.ts), [`the-alignment-orders-the-names-the-form-writes-and-who-may-give-each`](../../tests/unit/the-alignment-orders-the-names-the-form-writes-and-who-may-give-each.test.ts), [`the-rulebook-says-each-kind-of-kings-order-is-given-once-a-turn`](../../tests/static/the-rulebook-says-each-kind-of-kings-order-is-given-once-a-turn.test.ts)
 
 A king may give each kind of king's order once a turn, and may give several kinds in the same turn. A king's order is
-an order only the king may give (today Consecrate, Call to Arms and Broker; the new alignment abilities add more). The
+an order only the king may give (today Consecrate and Broker, Call to Arms having gone in B-09b; the new alignment abilities add more). The
 rule holds for every realm. Example: King Aldous of a Divine realm may proclaim a crusade and give one other kind of
 king's order in the same turn, but not proclaim two crusades in one turn; he may proclaim a second one next turn.
 

@@ -11,6 +11,7 @@ import type {
 import {
   ALIGNMENT_ABILITIES,
   THE_ALIGNMENT_ORDERS,
+  THE_NAME_OF_EACH_VOW,
 } from '../../content/alignment-abilities-their-keys-names-numbers-and-words.ts';
 
 /** Consecrated ground's rules as a consecration's line writes them (B-06bt): its tax, and the creeds of the attackers
@@ -58,18 +59,8 @@ export function theWordsOfTheRealmWorksOrdersLine(fact: TheFactOfTheRealmWorksOr
       return `${fact.heroName}: your White faith can sustain only ${String(fact.limit)} consecrated province${fact.limit !== 1 ? 's' : ''} at once (${fact.consecratedNames.join(', ') || '—'}). One must be lost or captured before you can hallow ${fact.provinceName}. (Raise your White skill to consecrate more.)`;
     case 'a king consecrates a province':
       return `✨ ${fact.heroName} consecrates ${fact.provinceName}! Holy ground: ${consecratedGroundsRulesInTheConsecrationsLine()}, and your fallen can be restored only here — they rise in the nearest consecrated province, which then gives up its consecration. If it is captured the consecration breaks at once and the conquerors are emboldened. (${String(fact.consecrated)}/${String(fact.limit)} consecrated — set by your White skill; a consecrated province that is captured frees a slot.)`;
-    case "only a Good realm's folk answer a Call to Arms":
-      return `${fact.heroName}'s call goes unanswered — only the folk of a Good realm rise for their king unpaid.`;
-    case "only the king's voice carries the Call to Arms":
-      return `${fact.heroName}: only the KING's voice carries the Call to Arms.`;
     case "the king has already given a king's order of this kind this turn":
       return `${fact.heroName}: the king has already given a ${fact.orderName} order this turn — a king gives each kind of his orders only once a turn.`;
-    case 'a Call to Arms must name a province of the realm':
-      return `${fact.heroName}: Call to Arms must name a province you control this phase.`;
-    case 'only the folk of settled land answer a Call to Arms':
-      return `${fact.heroName}: only the humanoid folk of settled land answer a Call to Arms — ${fact.provinceName} has no villages to raise.`;
-    case 'the folk answer a Call to Arms':
-      return `📯 Call to Arms! The folk of ${fact.provinceName} answer their king — ${fact.quality === 'Green' ? 'a Green' : 'an ' + fact.quality} ${fact.unitType} joins the province garrison, free of wages this muster. (Once per turn.)`;
     case 'only a Neutral crown keeps brokers':
       return `${fact.heroName}: only a Neutral crown keeps the web of factors and go-betweens that Brokering requires.`;
     case "only the king commands the realm's brokers":
@@ -96,6 +87,8 @@ export function theWordsOfTheRealmWorksOrdersLine(fact: TheFactOfTheRealmWorksOr
       const _gone = fact.itWasCallFromThePit ? 'Call from the Pit' : 'Awaken the Wild';
       return `${fact.heroName}: ${_gone} is no more — Creatures and Monsters now come only by recruiting them where they live.`;
     }
+    case 'Call to Arms is no more':
+      return `${fact.heroName}: Call to Arms is no more.`;
     case 'only Undead realms keep corpse-carters':
       return `${fact.heroName} has neither the craft nor the stomach for grave-harvesting — only ${THE_ALIGNMENT_ORDERS['harvest-the-field'].alignment} realms keep corpse-carters.`;
     case 'no battlefield dead lie here to raise':
@@ -106,6 +99,20 @@ export function theWordsOfTheRealmWorksOrdersLine(fact: TheFactOfTheRealmWorksOr
       return `💀 Harvest the Field — ${fact.heroName}'s carters work the graves of ${fact.provinceName}: ${fact.unitName} (${fact.quality}) rises to serve, no magic required. (${String(fact.cost)}g; upkeep 1g/turn.)`;
     case 'a raiser with no Necromancy is warned his dead will crumble':
       return `⚠ ${fact.heroName} has no Necromancy of their own — ${fact.unitName} will crumble to dust at the end of this turn unless it is handed to a character with at least Necromancy 1. The dead do not stand without a master, and a garrison is no master at all.`;
+    case 'a hero whose realm keeps no vows cannot swear one':
+      return `${fact.heroName}: only the heroes of a ${THE_ALIGNMENT_ORDERS['swear-a-vow'].alignment} realm swear vows.`;
+    case 'a Swear a Vow order names no vow':
+      return `${fact.heroName}: ${THE_ALIGNMENT_ORDERS['swear-a-vow'].name} must name one of the five vows.`;
+    case 'a hero who has sworn a vow swears no other':
+      return `${fact.heroName} has already sworn the ${THE_NAME_OF_EACH_VOW[fact.vow]} — a hero swears one vow, and keeps it until they die.`;
+    case 'a hero who leads companies cannot swear a vow whose bond forbids them':
+      return `${fact.heroName} cannot swear the ${THE_NAME_OF_EACH_VOW[fact.vow]} while leading companies: its bond forbids leading any. Hand them over or garrison them first.`;
+    case 'a vow is sworn only in a province of the realm':
+      return `${fact.heroName}: a vow is sworn only in a province of your own realm — ${fact.provinceName} is not yours.`;
+    case 'another living hero of the realm holds the vow':
+      return `${fact.heroName} cannot swear the ${THE_NAME_OF_EACH_VOW[fact.vow]}: ${fact.holderName} holds it — each vow is held by one hero of the realm at a time.`;
+    case 'a hero swears a vow':
+      return `⚜ ${THE_ALIGNMENT_ORDERS['swear-a-vow'].name} — ${fact.heroName} swears the ${THE_NAME_OF_EACH_VOW[fact.vow]} in ${fact.provinceName}, and will keep it until they die.`;
     case 'a hero lacks the Druid mastery to Awaken a Grove':
       return `${fact.heroName} lacks the Druid mastery (7) to Awaken a Grove.`;
     case 'Awaken Grove works only in an owned forest, jungle or wild province':

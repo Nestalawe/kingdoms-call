@@ -1,7 +1,7 @@
 // The battle against a province's defenders (combatVsNPC, src/engine/battle/battles-against-province-defenders.ts), its
 // first stage, B-06az: the set-up (the negations, the tiers that fight, the deploy line, Terror; the battle proof's N0),
 // the duel before the battle (N1) and the sides (N2: a slain commander, Tactical, the defender's edge and Siege,
-// Righteous Defence, the items at the walls, home), moved here as they were, the same statements in the same order.
+// Shield of the Realm, the items at the walls, home), moved here as they were, the same statements in the same order.
 // combatVsNPC calls it where they stood and takes, under the same names, what its later stages read. Nothing it hands
 // on is written after it (its three lets, tactSkill, defBonus and navalSkillAtk, are final here), so each is handed on
 // as a value. tactSkill and navalSkillAtk are the attacker's levels before the battle's magic: N8 counts them again
@@ -373,13 +373,14 @@ export function theSetUpTheDuelAndTheSidesOfTheBattleAgainstTheDefenders(
       });
     }
   } // rd09 / ro10
-  // GOOD — Righteous Defence: a Good realm's own soil is defended with quiet, unshakable
-  // conviction (+10% to the defence of any province the Good player OWNS).
-  // (the alignment abilities' registry's runner, P1-19au2)
+  // GOOD — Shield of the Realm: ×1.5 to the defence of any province the Good player OWNS, a lone garrison's too (R-164),
+  // multiplied with the position's other factors (R-258). (the alignment abilities' registry's runner, P1-19au2; B-09b)
   if (prov.owner != null && prov.owner !== c.player) {
-    const _righteous = theFactorARealmsAlignmentStrengthensItsDefenceOfItsOwnGroundBy(G.players[prov.owner]?.alignment);
-    if (_righteous !== null) {
-      defBonus *= _righteous;
+    const _shieldOfTheRealm = theFactorARealmsAlignmentStrengthensItsDefenceOfItsOwnGroundBy(
+      G.players[prov.owner]?.alignment,
+    );
+    if (_shieldOfTheRealm !== null) {
+      defBonus *= _shieldOfTheRealm;
       narrate(narrative, { kind: 'the defenders of a province defend ground held justly', provName: prov.name });
     }
   }

@@ -12,6 +12,7 @@ import { theWordsOfASkillInPlay } from './the-words-of-a-roll-a-host-and-a-skill
 import { hpGainLine } from './the-words-of-a-unit-a-list-of-items-a-hit-point-rise-and-a-mastery-order.ts';
 import { dispFloor } from '../../engine/rules-on-plain-values/a-number-shown-to-a-player-rounded-down.ts';
 import { theWordsInATableFor } from './the-words-of-the-order-dispatchs-lines.ts';
+import { THE_NAME_OF_EACH_VOW } from '../../content/alignment-abilities-their-keys-names-numbers-and-words.ts';
 
 /** What each mastery level of each skill grants, as the content words it, by the skill's slug. */
 const THE_UNLOCKS_OF_EACH_SKILL: Readonly<Record<string, Readonly<Record<number, string>> | undefined>> =
@@ -68,6 +69,8 @@ export function theWordsOfAHerosExperienceLine(fact: TheFactOfAHerosExperienceLi
       const unlock = THE_UNLOCKS_OF_EACH_SKILL[fact.skill]?.[fact.level];
       return `🎉 ${fact.heroName} attains mastery of ${theSkillsLabel(fact.skill)} — level ${String(fact.level)}!${unlock ? ' ' + unlock : ''}`;
     }
+    case "a sworn hero's bond holds back a skill's rise":
+      return `📜 ${fact.heroName} is bound by the ${THE_NAME_OF_EACH_VOW[fact.vow]}: his ${theSkillsLabel(fact.skill)} does not rise, though he had earned it.`;
     case "a hero's growing renown raises his wage":
       return `💰 ${fact.heroName}'s growing renown raises their wage to ${String(fact.wageAfter)}g/turn (was ${String(fact.wageBefore)}g/turn).`;
     case 'a hero is hardened after a fight':

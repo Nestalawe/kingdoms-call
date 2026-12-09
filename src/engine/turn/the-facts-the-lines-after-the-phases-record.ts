@@ -12,6 +12,7 @@
 // neutrals.ts (progressNeutralHeroes hands its words to the turn through a parameter, and a case pins them: Parked).
 // The prose writes every other word (src/views/prose/the-words-of-the-lines-after-the-phases.ts). Each is filed on its
 // own, with the audience its event names (its event's): no audience changes.
+import type { AVow } from '../../content/alignment-abilities-their-keys-names-numbers-and-words.ts';
 import type { TheAudienceOfAKindOfLine } from './events-and-their-audiences.ts';
 import type { TheItemsAHeroGained } from '../items/equipment.ts';
 
@@ -95,6 +96,27 @@ export type TheFactOfALineAfterThePhases =
       maxHp: number;
     }
   | {
+      kind: "a sworn hero's vow tends a friend's wounds";
+      healerName: string;
+      healedName: string;
+      /** The vow that tends (B-09b: the Vow of Mercy). */
+      vow: AVow;
+      /** The healer tends his own wounds ("them", "their"). */
+      healsHimself: boolean;
+      hpGained: number;
+      hp: number;
+      maxHp: number;
+    }
+  | {
+      kind: "a sworn hero's vow lifts the Terror and the plague from his province";
+      healerName: string;
+      vow: AVow;
+      provinceName: string;
+      /** What lay on the province: Terror, a plague, or both. */
+      theTerror: boolean;
+      thePlague: boolean;
+    }
+  | {
       kind: "a hero's maximum hit points are now earned in battle";
       heroName: string;
       oldMaxHp: number;
@@ -121,6 +143,8 @@ export const THE_AUDIENCE_OF_EACH_KIND_OF_A_LINE_AFTER_THE_PHASES: Readonly<
   'Elven companies that slipped a battle scatter with no land to return to': "its event's",
   'Elven companies that slipped a battle find their way home': "its event's",
   "a master's Mass Healing mends a friend's wounds": "its event's",
+  "a sworn hero's vow tends a friend's wounds": "its event's",
+  "a sworn hero's vow lifts the Terror and the plague from his province": "its event's",
   "a hero's maximum hit points are now earned in battle": "its event's",
   'a coward spared on the field makes his way home': "its event's",
 };

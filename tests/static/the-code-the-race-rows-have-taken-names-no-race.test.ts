@@ -28,11 +28,6 @@ import { everyStringIn, TOP } from '../lib/the-strings-a-function-of-the-code-ho
  *  family's rows adds what it takes. */
 const TAKEN: readonly (readonly [file: string, fn: string, row: string])[] = [
   [
-    'src/engine/rules-on-plain-values/the-company-a-call-to-arms-musters-a-blood-offerings-companies-and-a-consecrations-checks.ts',
-    'theCompanyACallToArmsMusters',
-    "B-06ac, the company's race in a province of no race, from the content's constant",
-  ],
-  [
     'src/engine/realms/relations-and-captures.ts',
     'applyEvilConquest',
     "B-06ac, Evil's conquest: whether the folk are the wild's, and the enslaved garrison's race, from content",
@@ -56,11 +51,6 @@ const TAKEN: readonly (readonly [file: string, fn: string, row: string])[] = [
     'src/engine/orders/army-orders-hand-over-garrison-disband-and-pick-up-companies-and-release-a-hero.ts',
     'resolveDisbandArmyOrder',
     "B-06ac, a disbanded company of no race's folk, from the content's constant",
-  ],
-  [
-    'src/engine/orders/alignment/call-to-arms-a-good-kings-order-to-muster-a-company-from-his-folk.ts',
-    'resolveCallToArmsOrder',
-    "B-06ac, no Call to Arms in a province of the wild's race, from content's race and its helper",
   ],
   [
     'src/engine/orders/alignment/perform-rite-a-pagan-heros-rite-of-the-wild-hunt-or-blood-offering.ts',
@@ -247,7 +237,7 @@ const TAKEN: readonly (readonly [file: string, fn: string, row: string])[] = [
   [
     'src/engine/bots/missions.ts',
     'botSignaturePre',
-    "B-06ah, no Call to Arms in a province of the wild's race, from the helper",
+    "B-06ah, no Call to Arms in a province of the wild's race, from the helper (the order went in B-09b)",
   ],
   [
     'src/engine/bots/missions.ts',

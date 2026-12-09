@@ -2179,7 +2179,7 @@ const playerPortal = aTourOf({
       const own = {
         Pagan: 'Perform Rite',
         Divine: 'Consecrate',
-        Good: 'Call to Arms',
+        Good: 'Swear a Vow',
         Neutral: 'Broker',
         Undead: 'Harvest the Field',
       };
@@ -2200,6 +2200,8 @@ const playerPortal = aTourOf({
           `${/^[AEIOU]/.test(al) ? 'an' : 'a'} ${al} realm's own order`,
           step(
             `currentReport.kingdom.alignment=${lit(al)};${rebuild}${act(10, 0, a)}` +
+              // the order must be one the form offers him, or the step would show an empty row and test nothing
+              `if(document.getElementById('po-action-10-0').value!==${lit(a)}) throw new Error(${lit(`${al}'s ${a} is not offered`)});` +
               (a === 'Broker' ? `${val('po-target-10-0', 'hire:40')}syncHiredHeroCard('10',0);` : ''),
           ),
         ]),

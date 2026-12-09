@@ -3,11 +3,13 @@
 // numbers the books state for it, each with how and where the books write it. The alignment abilities' registry
 // (src/engine/rules/the-registry-of-alignment-abilities.ts) has one entry for each row and no other: a row with no
 // entry, or an entry with no row, fails to compile. A row's key is unique against the discoveries' names (a test reads
-// it). Since P1-19aw1 the five alignment orders are rows given as an order (`consecrate`, `call-to-arms`, `broker`,
-// `harvest-the-field`, `perform-rite`): each gives the key the turn dispatches it by, its name as the books and the
-// order form write it, and the other names the turn reads for it; THE_ALIGNMENT_ORDERS holds them, in the order of
+// it). Since P1-19aw1 the alignment orders are rows given as an order (five since B-09b: `consecrate`, `broker`,
+// `harvest-the-field`, `perform-rite`, `swear-a-vow`): each gives the key the turn dispatches it by, its name as the
+// books and the order form write it, and the other names the turn reads for it; THE_ALIGNMENT_ORDERS holds them, in the
+// order of
 // ALIGNMENT_ORDER_KEYS (src/engine/army-tables.ts, built from them: a key that is no kind of order fails to compile).
-// The removed orders (Awaken the Wild and Call from the Pit, 2026-10-12) have no row: the turn keeps their refusal. The
+// The removed orders (Awaken the Wild and Call from the Pit, 2026-10-12; Call to Arms, B-09b) have no row: the turn
+// keeps their refusal. The
 // player page reads the orders' names, alignments and king's marks through src/engine/rules-on-plain-values/the-
 // alignment-orders-the-names-the-form-writes-and-who-may-give-each.ts (P1-11d7), as the resolvers' checks do. The
 // words test (tests/static/each-alignment-orders-name-creed-and-numbers-are-in-the-books-as-its-row-says.test.ts)
@@ -62,13 +64,27 @@ interface AnAlignmentAbilityAlwaysOn extends WhatEveryAlignmentAbilityGives {
   readonly theCreedsItActsAgainst?: readonly (typeof KC_ALIGNMENTS)[number][];
   /** The skill it gives a hero, by its key, where it gives one (P1-19ay1: a king's starting skill, a wanderer's). */
   readonly theSkillItGives?: (typeof KC_SKILLS)[number];
+  /** The skill it makes a hero count levels higher, by its key, where it raises one (B-09b: Good's alignment skill). */
+  readonly theSkillItRaises?: (typeof KC_SKILLS)[number];
+  /** The skills it makes a hero count levels higher, by their keys, where it raises more than one (B-09b: a vow's
+   *  Melee and Archery). */
+  readonly theSkillsItRaises?: readonly (typeof KC_SKILLS)[number][];
+  /** The vow whose boon and bond it is, where it is one (B-09b: Swear a Vow): it acts for the hero who holds it. */
+  readonly theVowItIsTheBoonAndBondOf?: AVow;
+  /** The duel stance its bond holds the hero to, whatever his orders set, where it holds him to one (B-09b: the Vow of
+   *  the Banner's Challenge). */
+  readonly theDuelStanceItsBondHoldsHimTo?: 'challenge' | 'accept';
+  /** Its bond forbids the hero to lead companies, where it does (B-09b: the Vow of Mercy). */
+  readonly theBondForbidsHimToLeadCompanies?: true;
+  /** Its bond lets no skill of the hero rise but those it raises, where it does (B-09b: the Vow of the Lore). */
+  readonly theBondLetsNoOtherSkillRise?: true;
   /** The land terrains world creation deals its realms' home from, where it sets them (B-09a: a Druidic home), in the
    *  order the die reads them. */
   readonly theTerrainsItsHomeIsDealtFrom?: readonly ('plain' | 'forest' | 'mountain' | 'desert' | 'jungle')[];
 }
 
 /** An ability given as an order: by the king alone (the books mark it "king"), or by any hero of the realm; only a
- *  realm of its alignment may give it (P1-19aw1: the five alignment orders). */
+ *  realm of its alignment may give it (P1-19aw1: the alignment orders, five since B-09b). */
 export interface AnAlignmentAbilityGivenAsAnOrder extends WhatEveryAlignmentAbilityGives {
   readonly howItIsUsed: "a king's order" | "a hero's order";
   /** The key the turn dispatches the order by (an order's `action`, as the bots write it). */
@@ -141,17 +157,13 @@ export const ALIGNMENT_ABILITIES = {
       },
     },
   },
+  // a Good realm's zeal is 0 (B-09b): the books write it in the creed's heading ("zeal 0%"); its discoveries' share
+  // (Righteous Fervour) is then the whole chance (R-262)
   'zeal-of-a-good-realm': {
     howItIsUsed: 'always on',
     alignment: 'Good',
     theNumbers: {
-      theChanceOfZeal: {
-        value: 40,
-        writtenAs: 'as a percentage',
-        inItsCreedsSection: 'Fanatical zeal {N}',
-        inTheIntrosTable: 'Good {N}',
-        inTheReportsSummary: 'Your armies fight with a solid {N} chance of fanaticism',
-      },
+      theChanceOfZeal: { value: 0, writtenAs: 'as a percentage', inItsCreedsSection: 'Good — zeal {N}' },
     },
   },
   'zeal-of-a-druidic-realm': {
@@ -281,32 +293,106 @@ export const ALIGNMENT_ABILITIES = {
       },
     },
   },
-  // a Good realm's Righteous Defence: its defenders of a province it owns hold a share stronger (P1-19au2)
-  'righteous-defence': {
+  // a Good realm's Shield of the Realm (B-09b; Righteous Defence's +10% before it): every company stationed in a
+  // province its realm owns, led by a hero or not (the owner's "garrisoned"), draws a share of its wage, the half golds
+  // carried from company to company as the war-spoils' are, never below the least wage; and the realm's defenders of a
+  // province it owns fight at a factor, multiplied with the battle's other factors (R-258)
+  'shield-of-the-realm': {
     howItIsUsed: 'always on',
     alignment: 'Good',
     theNumbers: {
-      theShareStronger: {
-        value: 10,
-        writtenAs: 'as a percentage',
-        inItsCreedsSection: 'Righteous Defence: any army defending a province you own fights at +{N}',
-        inTheIntrosTable: '+{N} when defending your own provinces',
-        inTheReportsSummary: 'Righteous Defence: any army defending a province you own fights at +{N}',
-        inTheJoinForm: '+{N} strength defending land you own',
+      theShareOfTheWagePaid: {
+        value: 0.5,
+        writtenAs: 'as a fraction',
+        inItsCreedsSection:
+          'Shield of the Realm: companies stationed in a province you own, led by a hero or not, draw {N} wages',
+        inTheIntrosTable: 'companies in your own provinces draw {N} wages',
+        inTheReportsSummary: 'Shield of the Realm: companies stationed in a province you own draw {N} wages',
+        inTheJoinForm: 'companies in your own provinces draw {N} wages',
+      },
+      theLeastWage: {
+        value: 1,
+        writtenAs: 'as it is',
+        inItsCreedsSection: 'never below {N}g a company',
+      },
+      theStrengthDefending: {
+        value: 1.5,
+        writtenAs: 'as a multiplier',
+        inItsCreedsSection: 'when it is attacked, fight at {N} in its defence',
+        inTheIntrosTable: 'fight {N} defending them',
+        inTheReportsSummary: 'when it is attacked, fight at {N} in its defence',
+        inTheJoinForm: 'fight {N} defending them',
+      },
+      // (R-264) a host of the realm on the Defend order rides out to a province of the realm under attack this many
+      // provinces away, a march of one move point a province, never through a province where an enemy host stands
+      theProvincesADefendRidesOut: {
+        value: 2,
+        writtenAs: 'as it is',
+        inItsCreedsSection:
+          'a host of yours on the Defend order answers an attack on a province of yours as far as {N} provinces away',
+        inTheIntrosTable: 'a host on Defend answers an attack on your land as far as {N} provinces away',
+        inTheReportsSummary:
+          'a host of yours on Defend answers an attack on one of your provinces as far as {N} provinces away',
+        inTheJoinForm: 'a host on Defend answers an attack on your land as far as {N} provinces away',
       },
     },
   },
-  // a Good realm's Banner of Fellowship: its converging columns unite more readily, by percentage points (P1-19au2)
-  'banner-of-fellowship': {
+  // a Good realm's alignment skill (B-09b): every hero serving a Good realm (R-260) with at least one trained level of
+  // Tactical counts it a level higher, as an item's bonus counts, within its ceiling of 5; his trained level stays, so
+  // no mastery comes of it (R-261). "aHerosStanding: a realm's alignment raises the level a hero's skill counts at"
+  'good-alignment-skill': {
+    howItIsUsed: 'always on',
+    alignment: 'Good',
+    theSkillItRaises: 'tactical',
+    theNumbers: {
+      theLevelsHigher: {
+        value: 1,
+        writtenAs: 'as a word',
+        inItsCreedsSection: 'it counts {N} level higher, up to the usual limit of 5',
+        inTheIntrosTable: 'once trained, counts {N} level higher',
+        inTheReportsSummary: 'it counts {N} level higher, up to the usual limit of 5',
+        inTheJoinForm: 'trained Tactical counts {N} level higher',
+      },
+      theLeastTrainedLevel: {
+        value: 1,
+        writtenAs: 'as a word',
+        inItsCreedsSection: 'for each hero of yours who has trained it to level {N} or more',
+        inTheReportsSummary: 'for each hero of yours who has trained it to level {N} or more',
+      },
+    },
+  },
+  // a Good realm's Victor's Choice (B-09b): each of its heroes (R-260) sets one of THE_VICTORS_CHOICES on his plan, and
+  // after each battle he wins as his side's commander it acts. Mercy: of the beaten companies that survive and drop a
+  // quality step, the best (the highest quality before the drop, then the highest recruit price) joins him at a share
+  // of its recruit price, rounded up, as many a battle as the row says, at the quality it dropped to; with no room in
+  // his beast command or too little gold in his realm it is not taken. Parole: his realm earns gold for each such
+  // company. Tend the Wounded: the best of his side's companies the battle destroyed lives, a step lower (a Green one
+  // stays Green). A company that can't drop a step never counts. A hero with no choice set takes Parole (R-265).
+  // "fate: a realm's alignment gives its victor his choice after a battle"
+  'the-victors-choice': {
     howItIsUsed: 'always on',
     alignment: 'Good',
     theNumbers: {
-      thePointsMoreReadily: {
-        value: 15,
+      theShareOfTheRecruitPriceMercyCosts: {
+        value: 0.5,
+        writtenAs: 'as a fraction',
+        inItsCreedsSection: 'joins him for {N} its recruit price',
+        inTheIntrosTable: 'joins him for {N} its price',
+        inTheReportsSummary: 'joins him for {N} its recruit price',
+        inTheJoinForm: 'joins him for {N} its price',
+      },
+      theCompaniesMercyTakesABattle: {
+        value: 1,
+        writtenAs: 'as a word',
+        inItsCreedsSection: 'Only {N} company joins him a battle',
+      },
+      theGoldOfAParole: {
+        value: 3,
         writtenAs: 'as it is',
-        inItsCreedsSection: 'allied contingents converging on the same battle unify {N} percentage points more readily',
-        inTheReportsSummary:
-          'allied contingents converging on the same battle unify {N} percentage points more readily',
+        inItsCreedsSection: 'each beaten company that survives and drops a step pays your realm {N}g',
+        inTheIntrosTable: 'or {N}g for each beaten company',
+        inTheReportsSummary: 'Parole: each beaten company that drops a step pays your realm {N}g',
+        inTheJoinForm: 'or {N}g for each beaten company',
       },
     },
   },
@@ -591,7 +677,8 @@ export const ALIGNMENT_ABILITIES = {
   // the turn doesn't check it)
   'one-divine-realm-a-game': { howItIsUsed: 'always on', alignment: 'Divine', theNumbers: {} },
   'one-undead-realm-a-game': { howItIsUsed: 'always on', alignment: 'Undead', theNumbers: {} },
-  // the five alignment orders (P1-19aw1), each given as an order: a Divine king consecrates a province
+  // the five alignment orders (P1-19aw1; Call to Arms went and Swear a Vow came in B-09b), each given as an order: a
+  // Divine king consecrates a province
   consecrate: {
     howItIsUsed: "a king's order",
     alignment: 'Divine',
@@ -599,22 +686,6 @@ export const ALIGNMENT_ABILITIES = {
     name: 'Consecrate',
     theOtherNamesTheTurnReads: ['consecrate province'],
     theNumbers: {},
-  },
-  'call-to-arms': {
-    howItIsUsed: "a king's order",
-    alignment: 'Good',
-    key: 'call_to_arms',
-    name: 'Call to Arms',
-    theOtherNamesTheTurnReads: [],
-    theNumbers: {
-      // the grade a mustered company has, unless the realm's discoveries raise it (Muster Rolls)
-      theGradeMustered: {
-        value: 'Green',
-        writtenAs: 'as it is',
-        inItsCreedsSection: 'a free {N} garrison unit',
-        inTheReportsSummary: 'a free {N} garrison unit',
-      },
-    },
   },
   broker: {
     howItIsUsed: "a king's order",
@@ -685,6 +756,127 @@ export const ALIGNMENT_ABILITIES = {
       },
     },
   },
+  // a Good realm's Swear a Vow (B-09b): a hero of a Good realm (R-260), standing in a province his realm holds, swears
+  // one of THE_VOWS and keeps it until he dies; one vow a hero, and each vow held by one living hero of the realm at a
+  // time. Free. Each vow's bond (the orders he may no longer give) is THE_BONDS_OF_THE_VOWS', asked before any order
+  // of his runs (src/engine/rules/alignment-abilities/the-bonds-of-the-vows-the-orders-a-sworn-hero-may-not-give.ts)
+  'swear-a-vow': {
+    howItIsUsed: "a hero's order",
+    alignment: 'Good',
+    key: 'swear_vow',
+    name: 'Swear a Vow',
+    theOtherNamesTheTurnReads: ['swear vow'],
+    theNumbers: {},
+  },
+  // a Good realm's Vow of the Quest (B-09b), the boon and the bond of the hero who holds it (Swear a Vow; R-260: while
+  // he serves a Good realm). His Melee and Archery count levels higher against a lair's guardians, as an item's bonus
+  // counts, within their ceiling of 9 (R-261: "aHerosStanding: a realm's alignment raises the level a hero's skill
+  // counts at", in the situation "against a lair's guardians"); and of the gold he wins from a lair he keeps a share,
+  // rounded down, the rest lost with the hoard ("orderOutcome: a sworn hero's bond cuts the gold he wins from a lair",
+  // handed his vow)
+  'the-vow-of-the-quest': {
+    howItIsUsed: 'always on',
+    alignment: 'Good',
+    theVowItIsTheBoonAndBondOf: 'quest',
+    theSkillsItRaises: ['melee', 'archery'],
+    theNumbers: {
+      theLevelsHigher: {
+        value: 2,
+        writtenAs: 'as it is',
+        inItsCreedsSection: "when he fights a lair's guardians, his Melee and Archery count {N} levels higher",
+        inTheIntrosTable: "the Quest, Melee and Archery {N} levels higher when fighting a lair's guardians",
+        inTheReportsSummary:
+          "Vow of the Quest: fighting a lair's guardians, his Melee and Archery count {N} levels higher",
+      },
+      theShareOfALairsGoldHeKeeps: {
+        value: 0.5,
+        writtenAs: 'as a fraction',
+        inItsCreedsSection: 'he keeps only {N} the gold he wins from a lair, rounded down',
+        inTheIntrosTable: 'but {N} the gold of a lair',
+        inTheReportsSummary: 'he keeps only {N} the gold he wins from a lair',
+      },
+    },
+  },
+  // the Vow of the Banner (B-09b): the host he leads fights at ×1.5 attacking a province outside his realm's own land;
+  // his bond: as his side's commander he always challenges the enemy's to single combat before a battle
+  'the-vow-of-the-banner': {
+    howItIsUsed: 'always on',
+    alignment: 'Good',
+    theVowItIsTheBoonAndBondOf: 'banner',
+    theDuelStanceItsBondHoldsHimTo: 'challenge',
+    theNumbers: {
+      theStrengthAttacking: {
+        value: 1.5,
+        writtenAs: 'as a multiplier',
+        inItsCreedsSection:
+          "attacks a province his realm doesn't hold (one nobody holds, or another realm's), it fights at {N}",
+        inTheIntrosTable: "the Banner, his host {N} attacking land his realm doesn't hold",
+        inTheReportsSummary:
+          "Vow of the Banner: attacking land his realm doesn't hold, the host he leads fights at {N}",
+      },
+    },
+  },
+  // the Vow of the Champion (B-09b): his Melee and Archery count levels higher in personal combat with another hero
+  // outside a battle's duel; his bond: he casts no spells in those fights
+  'the-vow-of-the-champion': {
+    howItIsUsed: 'always on',
+    alignment: 'Good',
+    theVowItIsTheBoonAndBondOf: 'champion',
+    theSkillsItRaises: ['melee', 'archery'],
+    theNumbers: {
+      theLevelsHigher: {
+        value: 2,
+        writtenAs: 'as it is',
+        inItsCreedsSection: 'or one hero calling another out), his Melee and Archery count {N} levels higher',
+        inTheIntrosTable:
+          'the Champion, Melee and Archery {N} levels higher when he fights another hero, except in the duel before a battle',
+        inTheReportsSummary:
+          'Vow of the Champion: when he fights another hero, except in the duel before a battle, his Melee and Archery count {N} levels higher',
+      },
+    },
+  },
+  // the Vow of Mercy (B-09b): at the turn's end every friendly hero in his province (his realm's and its allies', R-266)
+  // heals up to a share of his full HP, rounded up, and the province loses every stack of Terror and the plague ("turnEnd:
+  // a sworn hero's vow tends his province at the turn's end"); his bond: he may never lead companies (read by
+  // theVowWhoseBondForbidsAHeroToLeadCompanies, src/engine/rules-on-plain-values/the-vow-a-hero-holds-…ts)
+  'the-vow-of-mercy': {
+    howItIsUsed: 'always on',
+    alignment: 'Good',
+    theVowItIsTheBoonAndBondOf: 'mercy',
+    theBondForbidsHimToLeadCompanies: true,
+    theNumbers: {
+      theShareOfHisFullHpItHeals: {
+        value: 0.5,
+        writtenAs: 'as a fraction',
+        inItsCreedsSection: 'each friendly hero who shares his province regains up to {N} his full hit points',
+        inTheIntrosTable: 'Mercy, friendly heroes beside him heal up to {N} their full hit points',
+        inTheReportsSummary:
+          'Vow of Mercy: at the end of each turn, each friendly hero who shares his province regains up to {N}',
+      },
+    },
+  },
+  // B-09b item 11: the Vow of the Lore. Its boon: each school of magic he has a level in, and his Sage, counts a level
+  // higher (as an item's bonus does, R-261); its bond: no other skill of his ever rises.
+  'the-vow-of-the-lore': {
+    howItIsUsed: 'always on',
+    alignment: 'Good',
+    theVowItIsTheBoonAndBondOf: 'lore',
+    theSkillsItRaises: ['white', 'psychic', 'illusory', 'elemental', 'necromancy', 'sage'],
+    theBondLetsNoOtherSkillRise: true,
+    theNumbers: {
+      theLevelsHigher: {
+        value: 1,
+        writtenAs: 'as it is',
+        inItsCreedsSection: 'each school of magic he has a level in, and his Sage, counts {N} level higher',
+        inTheIntrosTable: 'the Lore, each magic school and Sage he has counts {N} level higher',
+        inTheReportsSummary:
+          'Vow of the Lore: each school of magic he has a level in, and his Sage, counts {N} level higher',
+      },
+    },
+  },
+  // B-09b item 12: loyal hearts. Every hero serving a Good realm (R-260) can't be Charmed and stays in its
+  // service when it can't pay him.
+  'loyal-hearts': { howItIsUsed: 'always on', alignment: 'Good', theNumbers: {} },
 } as const satisfies Readonly<Record<string, AnAlignmentAbility>>;
 
 /** An ability's slug: a key of the rows. */
@@ -699,10 +891,10 @@ type AlignmentOrderSlug = {
  *  by slug, in the order of ALIGNMENT_ORDER_KEYS. */
 export const THE_ALIGNMENT_ORDERS = {
   consecrate: ALIGNMENT_ABILITIES.consecrate,
-  'call-to-arms': ALIGNMENT_ABILITIES['call-to-arms'],
   broker: ALIGNMENT_ABILITIES.broker,
   'harvest-the-field': ALIGNMENT_ABILITIES['harvest-the-field'],
   'perform-rite': ALIGNMENT_ABILITIES['perform-rite'],
+  'swear-a-vow': ALIGNMENT_ABILITIES['swear-a-vow'],
 } satisfies { readonly [S in AlignmentOrderSlug]: (typeof ALIGNMENT_ABILITIES)[S] };
 
 /** The alignment a realm of none reads as (P1-19bb1): a realm whose alignment is empty or not given fights, commands,
@@ -710,6 +902,28 @@ export const THE_ALIGNMENT_ORDERS = {
  *  pools is drawn from this one's. The engine reads it through src/engine/rules-on-plain-values/the-alignment-a-realm-
  *  reads-as-its-own-or-the-one-a-realm-of-none-reads-as.ts. No game today holds a realm of none. */
 export const THE_ALIGNMENT_A_REALM_OF_NONE_READS_AS = 'Neutral' satisfies (typeof KC_ALIGNMENTS)[number];
+
+/** The Victor's Choice's settings (B-09b), as a hero's plan holds them (`encounterPlan.victorsChoice`) and the order
+ *  form offers them, in the form's order: Mercy, Parole, Tend the Wounded. */
+export const THE_VICTORS_CHOICES = ['mercy', 'parole', 'tend-the-wounded'] as const;
+/** One of the Victor's Choice's settings. */
+export type AVictorsChoice = (typeof THE_VICTORS_CHOICES)[number];
+/** The choice a hero of a realm that makes the Victor's Choice takes when his plan sets none (R-265): Parole. */
+export const THE_VICTORS_CHOICE_A_HERO_WITH_NONE_SET_TAKES: AVictorsChoice = 'parole';
+
+/** The five vows a hero swears by Swear a Vow (B-09b), by key, in the books' order: the Quest, the Banner, the
+ *  Champion, Mercy and the Lore. A hero holds his as the save's `vow`. */
+export const THE_VOWS = ['quest', 'banner', 'champion', 'mercy', 'lore'] as const;
+/** One of the five vows. */
+export type AVow = (typeof THE_VOWS)[number];
+/** Each vow's name, as the books, the lines and the order form write it. */
+export const THE_NAME_OF_EACH_VOW = {
+  quest: 'Vow of the Quest',
+  banner: 'Vow of the Banner',
+  champion: 'Vow of the Champion',
+  mercy: 'Vow of Mercy',
+  lore: 'Vow of the Lore',
+} as const satisfies Readonly<Record<AVow, string>>;
 
 /** The race the risen dead are made as (P1-19bb2): each unit raised from the fallen (Harvest the Field, Skeletal
  *  Armies, Raise Wraiths, Death's Dominion, the Iron Throne's rises) and an Undead king's skeletal company is of this

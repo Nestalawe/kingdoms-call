@@ -62,6 +62,7 @@ import {
   WHO_SHOOTS_FIRST,
 } from './unit-abilities/the-volley-before-the-battle.ts';
 import type { TheEffectOfADiscovery } from '../../content/discovery-effects-their-kinds-numbers-and-words.ts';
+import type { AVow } from '../../content/alignment-abilities-their-keys-names-numbers-and-words.ts';
 import type { AUnitAsTheDiscoveriesReadIt } from '../rules-on-plain-values/units-a-discoverys-effect-reaches-by-type-class-race-and-quality.ts';
 import type { AUnitARealmsDiscoveriesMayStrengthen } from '../rules-on-plain-values/the-factor-a-realms-unit-strength-discoveries-strengthen-a-unit-by.ts';
 import type {
@@ -1457,6 +1458,42 @@ export interface ABeatenHostsCompanies {
   readonly theCompanies: readonly { readonly _isSkeletal?: boolean | undefined }[];
 }
 
+/** A company as the Victor's Choice weighs it (B-09b): its quality before the battle's fate (a beaten company's before
+ *  its drop, a fallen one's as it fell), its recruit price, and whether it would need room in the victor's beast
+ *  command to join him. */
+export interface ACompanyTheVictorsChoiceWeighs {
+  readonly itsQualityBefore: string;
+  readonly itsRecruitPrice: number;
+  readonly itNeedsRoomInHisBeastCommand: boolean;
+}
+/** A battle won, as the Victor's Choice weighs it (both battles, once the fates are rolled): the setting on the
+ *  victor's plan, as sent (anything, or none); the beaten companies that survived and dropped a step (rollUnitFates
+ *  hands them back, a company that can't drop one never among them), and his side's companies the battle destroyed,
+ *  each in the order they rolled; the room his beast command leaves, and his realm's gold. */
+export interface AVictoryAsTheVictorsChoiceWeighsIt {
+  readonly theSetting: unknown;
+  readonly theBeatenThatDropAStep: readonly ACompanyTheVictorsChoiceWeighs[];
+  readonly hisFallen: readonly ACompanyTheVictorsChoiceWeighs[];
+  readonly theRoomInHisBeastCommand: number;
+  readonly theGoldOfHisRealm: number;
+}
+/** What becomes of a beaten company Mercy chose. */
+export type WhatBecomesOfACompanyMercyChose = 'it joins him' | 'he has no room to lead it' | 'his realm cannot pay';
+/** The Victor's Choice taken after a battle, each company by its place in the list it was handed in: Mercy's companies
+ *  (each with its price and what becomes of it), Parole's count and gold, or the fallen company Tend the Wounded saves
+ *  and the quality it lives at. */
+export type TheVictorsChoiceAfterABattle =
+  | {
+      readonly choice: 'mercy';
+      readonly theCompanies: readonly {
+        readonly theCompany: number;
+        readonly thePrice: number;
+        readonly whatBecomesOfIt: WhatBecomesOfACompanyMercyChose;
+      }[];
+    }
+  | { readonly choice: 'parole'; readonly theCompanies: number; readonly theGold: number }
+  | { readonly choice: 'tend the wounded'; readonly theCompany: number; readonly itsQualityAfter: string };
+
 /** Where a hero casts, as a discovery's `ctx` names it: before a battle, in an order, in a personal combat. */
 export type WhereAHeroCasts = 'battle' | 'action' | 'duel';
 
@@ -1643,14 +1680,6 @@ export interface AConsecrationARealmsDiscoveriesMayAllow {
   readonly theConsecratorsWhiteSkill: number;
 }
 
-/** The quality a discovery lets a Call to Arms raise its company at, and the chance it does (resolveCallToArmsOrder,
- *  which rolls: plan P1-19ae), each as its row writes it. */
-export interface AQualityACallToArmsMayRaise {
-  /** The chance, as a share; none: it always does. */
-  readonly theChance: number | undefined;
-  readonly theQuality: string | readonly string[] | undefined;
-}
-
 /** A unit a realm recruits or a band it hires, as a realm's discoveries that change its price or its grade read it
  *  (resolveRecruitArmiesOrder, and the report's prices: plan P1-19ae). */
 export interface AUnitARealmRaises {
@@ -1797,6 +1826,13 @@ export interface ACompanysWageThisTurnAndTheHalfGoldsCarried {
   readonly theHalfGoldsCarried: number;
 }
 
+/** A company's wage so far (after this turn's war-spoils and the Druid's half), standing in a province its realm owns,
+ *  and the half golds carried on from the realm's companies before it there (B-09b: Shield of the Realm). */
+export interface ACompanysWageOnItsRealmsOwnGround {
+  readonly theWage: number;
+  readonly theHalfGoldsCarried: number;
+}
+
 /** A company's wage so far (after this turn's war-spoils) and whether a leader's mastery or the realm's Wonder halves
  *  it, as Early Winter's wages and the report's forecast hand them (the economy's registry, B-06d). */
 export interface ACompanysWageAndTheLeaderItMarchesUnder {
@@ -1857,6 +1893,25 @@ export interface AResearchARealmsAlignmentMayHelp {
   readonly theSageLevel: number;
 }
 
+/** Where a hero's skill is read, as a rule that raises it may ask (B-09b): anywhere (every reader of effStat and the
+ *  report's effective skills), against a lair's guardians, or in a personal combat outside a battle's duel. A rule of
+ *  any situation acts in all three. */
+export type TheSituationAHerosSkillIsReadIn =
+  'any' | "against a lair's guardians" | "in personal combat outside a battle's duel";
+
+/** A hero's skill as a rule of his realm's alignment weighs it (skillBonusBreakdown: the alignment abilities' registry,
+ *  B-09b). A later rule that reads more of him (a vow) adds its fact here. */
+export interface AHerosSkillAsARealmsAlignmentWeighsIt {
+  /** The skill, by its key. */
+  readonly theSkill: string;
+  /** His trained level in it, as his skills hold it (none: 0). */
+  readonly theTrainedLevel: number;
+  /** Where the skill is read. */
+  readonly theSituation: TheSituationAHerosSkillIsReadIn;
+  /** The vow he holds (B-09b, Swear a Vow), or null for none: a vow's boon raises a skill for the hero who holds it. */
+  readonly theVowHeHolds: AVow | null;
+}
+
 /** The hero who gives an alignment order, as the checks of who may give it read him (its resolver: the alignment
  *  abilities' registry, P1-19aw2). */
 export interface AHeroAsTheChecksOfAnAlignmentOrderReadHim {
@@ -1881,6 +1936,23 @@ export interface TheConquestDoctrineOfARealmsAlignment {
   readonly theShareOfTheTaxPlundered: number;
   readonly theGradeOfTheEnslavedGarrison: 'Green';
   readonly theTurnsTheEnslavedProvincePaysLess: number;
+}
+
+/** What a sworn hero's vow does for the province he stands in at the turn's end (B-09b: the Vow of Mercy): the share of
+ *  his full HP each friendly hero there heals, up to (rounded up), and whether the province loses its Terror and its
+ *  plague. */
+export interface TheTendingASwornHerosVowGivesHisProvince {
+  readonly theShareOfHisFullHpItHeals: number;
+  readonly itLiftsTheTerrorAndThePlague: boolean;
+}
+
+/** An order a hero sworn to a vow gives, as his vow's bond reads it (B-09b, Swear a Vow: processOrder, before the
+ *  order's resolver): the vow he holds, the kind the order is read as, its target and its extra (empty for none). */
+export interface AnOrderAsASwornHerosBondReadsIt {
+  readonly theVow: AVow;
+  readonly theOrdersKind: string;
+  readonly theTarget: string;
+  readonly theExtra: string;
 }
 
 /** The check of who may give an alignment order that refuses a hero: his realm isn't of the order's creed, or he isn't
@@ -2161,6 +2233,12 @@ export interface TheStagesOfEachHookPoint {
     /** The factor a realm's alignment strengthens its defence of a province it owns by (both battles, after the
      *  siegecraft, before the own-ground discoveries; the alignment abilities' registry). */
     readonly "a realm's alignment strengthens its defence of its own ground": () => number;
+    /** The factor a sworn commander's vow strengthens the host he leads by when it attacks a province outside his
+     *  realm's own land, or null when his vow gives none (both battles, among the attacker's whole-force factors; the
+     *  alignment abilities' registry, B-09b's Vow of the Banner; handed his vow). */
+    readonly "a sworn commander's vow strengthens his host attacking outside his realm's land": (
+      theVow: AVow,
+    ) => number | null;
     /** The factor a unit fights at in the wild, or nothing (armStr, after the unit's abilities: one rounded step; the
      *  runner asks the abilities the realm's or the commander's alignment holds). */
     readonly "a realm's alignment strengthens a unit in the wild": (facts: AUnitAsTheWildWeighsIt) => number | null;
@@ -2244,6 +2322,12 @@ export interface TheStagesOfEachHookPoint {
     /** The gold an ability of a victor's realm's alignment claims for each enemy unit destroyed, before the discoveries
      *  add theirs (bloodHarvest, both battles: the alignment abilities' registry, P1-19ax1). */
     readonly "a realm's alignment claims gold for each foe destroyed": () => number;
+    /** The Victor's Choice an ability of a victorious commander's realm's alignment gives him, or nothing (nothing to
+     *  act on): both battles, once both sides' fates are rolled and before the graves (the alignment abilities'
+     *  registry, B-09b). */
+    readonly "a realm's alignment gives its victor his choice after a battle": (
+      facts: AVictoryAsTheVictorsChoiceWeighsIt,
+    ) => TheVictorsChoiceAfterABattle | null;
     /** The conquest doctrine an ability of a conqueror's realm's alignment holds (applyEvilConquest, every conquest
      *  site; both battles' Terror after a decisive victory: the alignment abilities' registry, P1-19ax1). */
     readonly "a realm's alignment conquers by a doctrine": () => TheConquestDoctrineOfARealmsAlignment;
@@ -2311,13 +2395,14 @@ export interface TheStagesOfEachHookPoint {
     /** The points a discovery a realm holds adds to the chance a column converging on a hero's battle unites with his
      *  force; the runner adds them (resolveMoveOrder, both its rolls). */
     readonly "a realm's discoveries help converging columns unite": (theEffect: TheEffectOfADiscovery) => number;
-    /** The points a realm's alignment adds to the chance a column converging on a hero's battle unites with his force
-     *  (resolveMoveOrder, both its rolls; the alignment abilities' registry, P1-19au2). */
-    readonly "a realm's alignment helps converging columns unite": () => number;
     /** The move points a minor title adds to its holder's pool on land or at sea, from its title's rows; the runner
      *  adds those of each title he holds, in the stage's order, asking whether he holds one only where it adds
      *  (computeMovePoolMax, each pool only where it exists: the minor titles' registry, B-06l). */
     readonly "a hero's titles add to his move points": (thePool: 'land' | 'sea') => number;
+    /** The provinces a host of a realm on the Defend order rides out across, to a province of the realm under attack
+     *  (the alignment abilities' registry, B-09b, R-264); the runner takes the farthest (runDefendReactions, and the
+     *  bots' watch, botZoneOf). */
+    readonly "a realm's alignment lengthens a Defend's ride-out": () => number;
   };
   /** The checks the Cast Spell order makes of the spell named, before it is worked and as it is (plan P1-19's spells
    *  family: its row P1-19y typed them; the spells' registry, one spell an order, found by its name). In the order the
@@ -2343,12 +2428,16 @@ export interface TheStagesOfEachHookPoint {
      *  playerView's wages for the report). */
     readonly "a realm's discoveries waive the hiring ban": (theEffect: TheEffectOfADiscovery) => boolean;
     /** The first check of who may give an alignment order that refuses the hero, in the order's own order of checks
-     *  (Consecrate asks the king before the creed; Call to Arms and Broker the creed first; Harvest the Field and
+     *  (Consecrate asks the king before the creed; Broker the creed first; Harvest the Field and
      *  Perform Rite the creed alone), or null when he may give it (each order's resolver, before it reads his province
      *  or his target, and refuses with its own line: the alignment abilities' registry, P1-19aw2). */
     readonly 'who may give an alignment order': (
       facts: AHeroAsTheChecksOfAnAlignmentOrderReadHim,
     ) => TheCheckAnAlignmentOrderRefusesAHeroOn | null;
+    /** Whether the bond of the vow a sworn hero holds forbids his order (B-09b, Swear a Vow: processOrder asks it before
+     *  the order's resolver, of a hero who holds a vow): the vow whose bond forbids it, or null when none does. Each
+     *  vow's bond is THE_BONDS_OF_THE_VOWS' (alignment-abilities/the-bonds-of-the-vows-…ts). */
+    readonly "a sworn hero's bond forbids an order": (theOrder: AnOrderAsASwornHerosBondReadsIt) => AVow | null;
     /** The spells more of his best school a minor title lets its holder cast each turn, from its row; the runner adds
      *  those of each title he holds, in the stage's order, asking whether he holds one only where it adds
      *  (resolveCastSpellOrder's casting limit, his best school only: the minor titles' registry, B-06l). */
@@ -2434,6 +2523,20 @@ export interface TheStagesOfEachHookPoint {
      *  the abilities its alignment holds, in the stage's order (neutralTradeGold, which Early Winter's collection and the
      *  report's forecast ask: the alignment abilities' registry, plan P1-19at1). */
     readonly "a realm's alignment adds to its tax": (facts: TheIncomeARealmsAlignmentAddsTo) => number;
+    /** A company's wage standing in a province its realm owns, led by a hero or not, after the cut of an ability of
+     *  the realm's alignment, and the half golds carried on; the runner hands each effect, in the stage's order, the
+     *  wage and the carry the one before gave (Early Winter's wages, the report's forecast, the order form's ledger and
+     *  army card, and the bots' upkeep: after the Druid's half, before the upkeep discoveries; the alignment
+     *  abilities' registry, B-09b: Shield of the Realm). */
+    /** What a sworn hero's vow does for the province he stands in at the turn's end, or nothing (after the phases,
+     *  after Mass Healing: the alignment abilities' registry, B-09b's Vow of Mercy; handed his vow, the runner the
+     *  alignment of the realm he serves). */
+    readonly "a sworn hero's vow tends his province at the turn's end": (
+      theVow: AVow,
+    ) => TheTendingASwornHerosVowGivesHisProvince | null;
+    readonly "a realm's alignment cuts the wage of a company on its own ground": (
+      facts: ACompanysWageOnItsRealmsOwnGround,
+    ) => ACompanysWageThisTurnAndTheHalfGoldsCarried;
     /** A province's tax this turn, from its own tax, after this turn's marks (an Earthquake's or a Sabotage's nothing,
      *  a Bless's yield); the runner hands each effect, in the stage's order, the tax the one before gave (Early
      *  Winter's collection, first of a province's tax: the economy's registry, B-06c). */
@@ -2539,6 +2642,10 @@ export interface TheStagesOfEachHookPoint {
      *  runner gives the first's, or nothing (7e of the new turn, before the discoveries keep them: the alignment
      *  abilities' registry, P1-19ax2). */
     readonly "a realm's alignment keeps the graves on its land": () => number;
+    /** Whether an ability of the alignment of the realm an unpaid hero serves (R-260) keeps him from deserting when his
+     *  wage goes unpaid; the runner asks whether any does (Early Winter, before his die: the alignment abilities'
+     *  registry, B-09b item 12). */
+    readonly "a realm's alignment keeps its unpaid heroes from deserting": () => boolean;
     /** The chance a discovery a realm holds gives each company at its capital to train up a grade at the new turn; the
      *  runner gives the first effect's, or nothing if the realm holds none (the new turn's War Academy, which rolls). */
     readonly "a realm's discoveries promote the capital's armies": (theEffect: TheEffectOfADiscovery) => number;
@@ -2687,11 +2794,6 @@ export interface TheStagesOfEachHookPoint {
       theEffect: TheEffectOfADiscovery,
       facts: AConsecrationARealmsDiscoveriesMayAllow,
     ) => number | null;
-    /** The quality a discovery a realm holds may raise a Call to Arms' company at, and its chance; the runner lists
-     *  them, and the order rolls each chance in turn and takes the first quality that is one (resolveCallToArmsOrder). */
-    readonly "a realm's discoveries raise a call to arms' quality": (
-      theEffect: TheEffectOfADiscovery,
-    ) => AQualityACallToArmsMayRaise;
     /** The gold a discovery a realm holds adds to the corpse-carters' cost (a cut is less than 0); the runner adds them
      *  (resolveHarvestTheFieldOrder, and the report's price). */
     readonly "a realm's discoveries cut the corpse-carters' cost": (theEffect: TheEffectOfADiscovery) => number;
@@ -2730,12 +2832,32 @@ export interface TheStagesOfEachHookPoint {
     /** The factor an ability of a resting hero's realm's alignment raises his Rest's heal by, rounded up (resolveRestOrder,
      *  when Medical Arts doesn't heal him in full: the alignment abilities' registry, P1-19ax1). */
     readonly "a realm's alignment raises a rest's heal": () => number;
+    /** The share of the gold a hero wins from a lair that his vow's bond lets him keep, or null when his vow's bond
+     *  cuts none (resolveSearchLairOrder, after the discoveries add theirs, for a hero who holds a vow: the alignment
+     *  abilities' registry, B-09b's Vow of the Quest; handed his vow). */
+    readonly "a sworn hero's bond cuts the gold he wins from a lair": (theVow: AVow) => number | null;
   };
   /** A hero's own figures a hero's item changes (plan P1-19's items family, Choice 1: its first row, P1-19p, typed it). */
   readonly aHerosStanding: {
     /** Whether an ability of a hero's own alignment makes him one of the undead in personal combat (his combatant, as
      *  personal combat builds it: the alignment abilities' registry, P1-19ax2). */
     readonly "a hero's own alignment makes him undead": () => boolean;
+    /** Whether an ability of the alignment of the realm a hero serves (R-260) shields him from Charm; the runner asks
+     *  whether any does (workCharm, and the bots' choice of a Charm's mark: the alignment abilities' registry, B-09b
+     *  item 12). */
+    readonly "a realm's alignment shields its heroes from Charm": () => boolean;
+    /** The levels an ability of the alignment of the realm a hero serves (R-260) adds to the level his skill counts
+     *  at, as an item's bonus adds, within the skill's ceiling (R-261); the runner adds them (skillBonusBreakdown:
+     *  the alignment abilities' registry, B-09b). */
+    readonly "a realm's alignment raises the level a hero's skill counts at": (
+      facts: AHerosSkillAsARealmsAlignmentWeighsIt,
+    ) => number;
+    /** Whether a sworn hero's vow's bond forbids him every spell in a fight of the situation given (his combatant, as
+     *  personal combat builds it; the alignment abilities' registry, B-09b's Vow of the Champion; handed his vow). */
+    readonly "a sworn hero's bond forbids him spells in a fight": (
+      theVow: AVow,
+      theSituation: TheSituationAHerosSkillIsReadIn,
+    ) => boolean;
     /** The hit points a held item adds to its bearer's maximum (itemMaxHpBonus, and applyItemMaxHp to know whether
      *  an item granted or lost changes it; the items' registry: the runner counts two copies of one name once). */
     readonly 'maximum HP': (theItem: AHeldCopysOwnNumbers) => number;

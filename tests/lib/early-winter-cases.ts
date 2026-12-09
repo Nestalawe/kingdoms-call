@@ -884,6 +884,41 @@ export const WAGE_CASES: EarlyWinterCase[] = [
     },
   },
   {
+    name: "Shield of the Realm (B-09b): a Good realm's companies in a province it holds pay half, the halves carried, led or not; its host in another realm's province pays in full",
+    stage(b) {
+      holdsOnly(b, 0, [b.X, 0]);
+      gold(b, 0, 40);
+      realm(b, 0)['alignment'] = 'Good';
+      realm(b, 1)['alignment'] = 'Neutral';
+      // four Men-at-Arms (3g each) with the king in its own province: 1, 2, 1, 2 (6g of 12)
+      king(b, [
+        unit('M1', 'Men-at-Arms'),
+        unit('M2', 'Men-at-Arms'),
+        unit('M3', 'Men-at-Arms'),
+        unit('M4', 'Men-at-Arms'),
+      ]);
+      // the same four with a hero in an ally's province beside it (realm 2's, which a whole turn leaves him in, not
+      // his to take): 12g in full
+      b.own(ring1(b, 0), 2);
+      paid(
+        b,
+        1,
+        [unit('R1', 'Men-at-Arms'), unit('R2', 'Men-at-Arms'), unit('R3', 'Men-at-Arms'), unit('R4', 'Men-at-Arms')],
+        { at: ring1(b, 0) },
+      );
+      // a garrison company in its own province, no hero leading it: 1g of 3, half a gold carried
+      b.X.garrisonArmies = [unit('Gate', 'Men-at-Arms')];
+      return { orders: [] };
+    },
+    check(o) {
+      const n = realmOf(o).name;
+      return {
+        got: { accounts: accounts(o) },
+        want: { accounts: [has(n, 40), owes(n, 20, 19, 1, ['−8g Shield of the Realm']), pays(n, 20, 20)] },
+      };
+    },
+  },
+  {
     name: "the Druidic Grand Design: every hero's creatures and monsters pay half",
     stage(b) {
       holdsOnly(b, 0, [b.X, 0]);
@@ -1232,6 +1267,35 @@ export const UNPAID_CASES: EarlyWinterCase[] = [
   },
 ];
 UNPAID_CASES.push(
+  {
+    name: "loyal hearts (B-09b, item 12): a Good realm's unpaid heroes never desert; each stays, unpaid, with a line",
+    stage(b) {
+      holdsOnly(b, 0, [b.X, 0]);
+      realm(b, 0)['alignment'] = 'Good';
+      gold(b, 0, 1);
+      const big = paid(b, 5);
+      const mid = paid(b, 4);
+      return { hero: big, others: [mid], orders: [] };
+    },
+    check(o, s) {
+      const n = realmOf(o).name;
+      const [big, mid] = [hero(s), other(s, 0)];
+      const stays = (h: Character) =>
+        `${h.name} stays in ${n}'s service unpaid: a hero of a Good realm stays loyal when his wages go unpaid.`;
+      return {
+        got: {
+          accounts: accounts(o),
+          lords: [big, mid].map((h) => char(o, h).player),
+          roll: realmOf(o)['heroes'],
+        },
+        want: {
+          accounts: [has(n, 1), owes(n, 9, 0, 9), cannotPay(n, 9, 1), stays(big), stays(mid)],
+          lords: [0, 0],
+          roll: [big.id, mid.id],
+        },
+      };
+    },
+  },
   {
     name: 'an unpaid hero deserts on a die just over 0.4',
     dice: { roll: 1, die: 0.41 },

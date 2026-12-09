@@ -1,3 +1,4 @@
+import type { AVow } from '../../content/alignment-abilities-their-keys-names-numbers-and-words.ts';
 import { theLevelTheBotsReadAHerosFameAs } from '../rules-on-plain-values/skills-in-order-and-a-heros-fame-in-words.ts';
 import { theMiddleOfTheGarrisonBand } from '../rules-on-plain-values/the-garrison-band-a-neutral-provinces-tax-deals-its-defenders-in.ts';
 import { THE_STATES_TWO_REALMS_STAND_IN } from '../../content/the-relations-between-two-realms-the-three-states-a-pair-stands-in-and-the-treat-declaration.ts';
@@ -197,8 +198,9 @@ export interface ABotRealmsLedger extends ABotRealmsSpending {
   nav?: ABotsWagePool | null;
   air?: ABotsWagePool | null;
   hired?: Set<number>;
-  /** The realm's signature orders written this turn (botSignaturePre, bots/missions.ts): a Call to Arms, a Broker's. */
-  sig?: { cta?: number; broker?: number };
+  /** The realm's signature orders written this turn (botSignaturePre, bots/missions.ts): a Broker's, and the vows its
+   *  heroes swore (B-09b). */
+  sig?: { broker?: number; vows?: AVow[] };
   [field: string]: unknown;
 }
 /** The bots' scratch state for a turn: the roles, the treasury ledger, the engine's terrain figure the turn hands in,
@@ -374,8 +376,6 @@ export function botTuning(
     if (consecratedIds(pl).length)
       T.kingAttackMargin *=
         theOverlays.theFactorAKingsAttackMarginIsTakenByWhenARealmHoldsTheAbilityThatReturnsAFallenKingAndAHeroStandsConsecrated; // Divine grace: the grace returns a fallen king
-  } else if (THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY['banner-of-fellowship'].theRunner(pl.alignment) > 0) {
-    T.assaultMargin *= theOverlays.theFactorTheAssaultMarginIsTakenByWhenARealmHoldsTheAbilityThatAddsToUnifying; // Banner of Fellowship: unify
   } else if (THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY['plunder-or-enslave'].theRunner(pl.alignment) !== null) {
     T.taxScoreWeight *=
       theOverlays.theFactorTheTaxScoreWeightIsTakenByWhenARealmHoldsTheAbilityThatTakesAShareOfTheTaxOnCapture;
@@ -1594,9 +1594,9 @@ export function theStrengthOfACompanyAfterItsKinTheGroundAndItsRaceGiftsAsTheBot
 }
 // Whole-force multipliers the rulebook promises without a roll: Evil ×1.25 with any Monster (the Druidic
 // mirror, Wild Ferocity, was retired 2026-10-13), Undead skeletal fanaticism ×1.5 under the king / ×1.3 under
-// a hero, Good +10% defending its own land. Zeal itself is a roll and is left out, as before. Each factor is the
+// a hero, Good ×1.5 defending its own land (Shield of the Realm, B-09b). Zeal itself is a roll and is left out, as before. Each factor is the
 // rule's, asked of the realm's alignment (P1-19bb8): the fervour that needs no roll, as the battles weigh it (savage
-// fury's and skeletal fervour's rows, the strongest counting; none with no commander), and Righteous Defence's (its
+// fury's and skeletal fervour's rows, the strongest counting; none with no commander), and Shield of the Realm's (its
 // row) where both battles give it: to the realm defending a province it owns, a garrison too.
 // `defendingItsOwnProvince`: the host defends a province of `theRealm` (the commander's; a garrison's, its owner).
 export function botFervourMult(
@@ -1621,7 +1621,7 @@ export function botFervourMult(
     );
   if (defendingItsOwnProvince && theRealm != null)
     m *=
-      THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY['righteous-defence'].theRunner(
+      THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY['shield-of-the-realm'].theRunner(
         theCreedARealmFightsWithAsTheComputerRealmKnowsIt(input, theRealm),
       ) ?? 1;
   return m;

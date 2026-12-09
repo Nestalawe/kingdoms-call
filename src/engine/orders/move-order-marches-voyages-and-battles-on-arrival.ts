@@ -34,7 +34,6 @@ import {
 } from '../rules-on-plain-values/where-a-column-may-step-the-ground-a-neutral-realms-border-and-ships-over-land.ts';
 import { TM, creditMapped, perkTier } from '../titles/perks.ts';
 import { whatARealmsDiscoveriesAddToConvergingColumnsChanceToUnite } from '../rules/the-registry-of-discovery-effects.ts';
-import { whatARealmsAlignmentAddsToConvergingColumnsChanceToUnite } from '../rules/the-registry-of-alignment-abilities.ts';
 import {
   emit,
   narrateAt,
@@ -867,8 +866,7 @@ export function resolveMoveOrder(
       const allyOrder = phOrders[ally.id]?.[ph];
       // Same normalisation trap as the casting limit: the player portal saves "Move" with a
       // "prov:<id>" target, the bots save "move" with a bare id. The raw comparison matched
-      // only the bots, so allied contingents of a HUMAN realm never unified — and the Good
-      // realm's Banner of Fellowship had nothing to modify.
+      // only the bots, so allied contingents of a HUMAN realm never unified.
       if (!allyOrder || normaliseAction(allyOrder) !== THE_HERO_ORDERS.move.key) return;
       const allyDest = intendedDestination(turnContext, ally, allyOrder);
       if (allyDest?.id !== toProv.id) return;
@@ -878,14 +876,10 @@ export function resolveMoveOrder(
       // = both set out from the same province, 1 = adjacent, 2+ = converging from opposite
       // directions.
       const unifyDist = Math.min(2, Number(provDistance(turnContext, ally.location, prov.id)));
-      // GOOD — Banner of Fellowship: allies rally to an honourable cause (+15pp unify).
       // + sd04 Signal Fires (the discoveries' registry's since plan P1-19af: "movementCost: a realm's discoveries help
       // converging columns unite")
-      // (the Banner's points: the alignment abilities' registry's runner, P1-19au2)
-      const _goodUnify =
-        whatARealmsAlignmentAddsToConvergingColumnsChanceToUnite(G.players[c.player]?.alignment) +
-        whatARealmsDiscoveriesAddToConvergingColumnsChanceToUnite(G.players[c.player]);
-      const unifyChancePct = Math.min(100, contingentUnifyChance(marchLvl, unifyDist, false) + _goodUnify); // sd04 Signal Fires is now a `unify` effect
+      const _discUnify = whatARealmsDiscoveriesAddToConvergingColumnsChanceToUnite(G.players[c.player]);
+      const unifyChancePct = Math.min(100, contingentUnifyChance(marchLvl, unifyDist, false) + _discUnify); // sd04 Signal Fires is now a `unify` effect
       const unifyRoll = d100();
       if (unifyRoll <= unifyChancePct) {
         friendlyReinforcements.push(ally);
@@ -1287,9 +1281,8 @@ export function resolveMoveOrder(
         const unifyPct = Math.min(
           100,
           contingentUnifyChance(marchLvl, unifyDist, false) +
-            whatARealmsAlignmentAddsToConvergingColumnsChanceToUnite(G.players[c.player]?.alignment) +
             whatARealmsDiscoveriesAddToConvergingColumnsChanceToUnite(G.players[c.player]),
-        ); // GOOD — Banner of Fellowship; + sd04 Signal Fires (the discoveries' registry's, P1-19af)
+        ); // + sd04 Signal Fires (the discoveries' registry's, P1-19af)
         const roll = d100();
         if (roll <= unifyPct) {
           pvpReinforcements.push(ally);

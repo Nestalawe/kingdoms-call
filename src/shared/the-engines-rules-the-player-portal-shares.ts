@@ -21,7 +21,7 @@
 // Mithril suit; the companies a Recruit, a hand-over and a Pick Up move since P1-11e19: the forecasts' replay musters,
 // hands over and takes them up by them, the beast command's room, the risen dead and the garrison's places; the order a
 // season's heroes act in since P1-11e20: the forecasts' replay hands over a season's items in it, with the kind of
-// order each name reads as; the company a Call to Arms musters since P1-11e26: its choice names it; the companies a
+// order each name reads as; the companies a
 // Blood Offering may take, gives and raises since P1-11e27: its rows lock the others, its hint and the Move note's
 // column follow the turn's; the chance a practice alone raises a skill, and the level past which no roll is made,
 // since P1-11e28: the Practice Skill note quotes them; a Druid's half price and half wage for a beast, and the
@@ -35,8 +35,11 @@
 // join form; a force's row's kind and its colour of six hex digits: the Chronicle draws a force's rows by them; the price
 // of a company of a type, since B-06b: the treasury ledger prices a company the report's table prices at nothing;
 // whether a race is the wild's and the wild's sub-race of a beast, and whether a hero is a quick learner, since B-06ak:
-// Call to Arms' field, the beasts' classes and the Practice Skill note ask them; the alignment a realm reads as, its own or
-// a realm of none's, since B-06br: the order form's fields, the pre-order cards, the ledger and the report ask it).
+// the beasts' classes and the Practice Skill note ask them; the alignment a realm reads as, its own or
+// a realm of none's, since B-06br: the order form's fields, the pre-order cards, the ledger and the report ask it;
+// the wage a company pays on its realm's own ground under the Shield of the Realm, since B-09b: the treasury ledger
+// and the army card count it; whether a sworn hero's vow forbids him to lead companies, since B-09b: the order list
+// and the recruit's Muster to; whether it forbids a skill of his to rise, since B-09b: the Practice Skill field).
 // tests/static/the-player-portal-reaches-the-engine-only-through-src-shared.test.ts checks this file and the portal's
 // own files.
 export { gameMetaOf } from '../engine/rules-on-plain-values/a-games-settings-read-from-its-row.ts';
@@ -106,9 +109,15 @@ export {
   theNamesTheFormWritesOfTheKingsOrders,
 } from '../engine/rules-on-plain-values/the-alignment-orders-the-names-the-form-writes-and-who-may-give-each.ts';
 export {
+  theDuelStanceAVowsBondHoldsAHeroTo,
+  theVowAHeroHolds,
+  theVowsStillFreeAmong,
+  theVowWhoseBondForbidsAHeroToLeadCompanies,
+  theVowWhoseBondForbidsASkillToRise,
+} from '../engine/rules-on-plain-values/the-vow-a-hero-holds-and-the-vows-still-free-among-his-realms-heroes.ts';
+export {
   aBloodOfferingMayTakeTheCompany,
   theCompaniesABloodOfferingGivesAndRaises,
-  theCompanyACallToArmsMusters,
   whyAKingMayNotConsecrateAProvince,
 } from '../engine/rules-on-plain-values/the-company-a-call-to-arms-musters-a-blood-offerings-companies-and-a-consecrations-checks.ts';
 export {
@@ -144,11 +153,16 @@ export {
   aWageUnderEachCeiling,
 } from '../engine/rules-on-plain-values/a-wage-after-each-cut-and-ceiling-a-realms-discoveries-make.ts';
 export { thePriceOfACompanyOfAType } from '../engine/rules-on-plain-values/the-price-of-a-company-of-a-type-and-the-wage-a-company-draws-before-its-cuts.ts';
+export { theWageACompanyPaysUnderTheShieldOfTheRealm } from '../engine/rules-on-plain-values/the-wage-a-company-pays-on-its-realms-own-ground-under-the-shield-of-the-realm.ts';
 export {
   doesAnAlignmentBreakAnAllianceIntoWar,
   doesAnAlignmentConquerByADoctrine,
   doesAnAlignmentDeclareWarWithoutWarning,
 } from '../engine/rules-on-plain-values/the-creeds-that-war-without-warning-break-an-alliance-into-war-and-conquer-by-a-doctrine.ts';
+export {
+  doesAnAlignmentMakeAVictorsChoice,
+  theVictorsChoiceAHeroTakes,
+} from '../engine/rules-on-plain-values/the-victors-choice-a-hero-takes-and-the-creed-whose-heroes-make-one.ts';
 export { theAlignmentARealmReadsAs } from '../engine/rules-on-plain-values/the-alignment-a-realm-reads-as-its-own-or-the-one-a-realm-of-none-reads-as.ts';
 export { theAlignmentsOnlyOneRealmAGameMayHold } from '../engine/rules-on-plain-values/the-world-each-creed-is-made-in-its-wild-country-its-first-skills-and-one-realm-a-game.ts';
 export { theLevelAHerosSkillCountsAt } from '../engine/rules-on-plain-values/the-level-a-heros-skill-counts-at-and-his-items-each-name-once.ts';

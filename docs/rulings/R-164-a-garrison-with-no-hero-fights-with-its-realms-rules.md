@@ -15,6 +15,9 @@ Lady Wren's town, held by her garrison alone; it fights with every rule of her r
 ground, as the books say. Example: Brother Osric's garrison of Holy Spearmen, alone in a consecrated province of a
 Divine realm, rolls zeal at double its creed's chance.
 
+**A Good garrison** rolls no zeal of its creed since B-09b: Good's own chance is 0, so it rolls only what its realm's
+discoveries add ([R-262](R-262-once-a-creeds-zeal-is-gone-its-discoveries-share-is-the-whole-chance.md)).
+
 **Fervour needs a commander:** skeletal fervour and savage fury aren't part of a garrison's creed: they need a
 commander, so a garrison with no hero fights without them (the maintainers' answer of 2026-12-08, building B-09a).
 Example: an Undead realm's skeletal companies hold a ford alone; they fight at their plain strength.

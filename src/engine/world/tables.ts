@@ -270,10 +270,11 @@ export function beastsLed(c: AHeroAsTheBeastCommandReadsHim | null | undefined) 
 export function beastCommandRoom(
   c: AHeroAsTheBeastCommandReadsHim | null | undefined,
   chars: TheHeroesAsASkillIsReadBesideThem,
+  theAlignmentOfHisRealm: string | null | undefined,
 ) {
   if (c?.player == null) return Infinity;
   return theRoomALeadersBeastCommandLeaves(
-    Number(effSkillOf(c, 'druid', chars ?? [])) | 0,
+    Number(effSkillOf(c, 'druid', chars ?? [], theAlignmentOfHisRealm)) | 0,
     c.armies ?? [],
     (a) => a && unitAsItsRealmSeesIt(a),
   );
@@ -290,20 +291,23 @@ export interface ABeastCommandAsALineTellsIt {
 export function theBeastCommandAsALineTellsIt(
   c: AHeroAsHisSkillIsRead & { readonly name: string },
   chars: TheHeroesAsASkillIsReadBesideThem,
+  theAlignmentOfHisRealm: string | null | undefined,
 ): ABeastCommandAsALineTellsIt {
-  return { commanderName: c.name, druid: Number(effSkillOf(c, 'druid', chars ?? [])) | 0 };
+  return { commanderName: c.name, druid: Number(effSkillOf(c, 'druid', chars ?? [], theAlignmentOfHisRealm)) | 0 };
 }
 /** A commander's Druid as a battle counts it, in its Druid check and his Druid mastery alike: his Druid as every rule
  *  counts it (effStat's level: his training, his items, a Curse spell's halving and a Crown of Command's aura beside
  *  him; R-120, R-121), none where Psychic Blast (battle magic) or his fall in the duel (R-161) has negated it for the
  *  battle, and his whole Druid halved, rounded down, where a Curse cast in the battle withered it (R-159). `chars` are
- *  the heroes beside whom it is read (the state's, as effStat reads them). */
+ *  the heroes beside whom it is read (the state's, as effStat reads them); `theAlignmentOfHisRealm`, the realm he serves
+ *  (R-260). */
 export function theDruidACommanderLeadsWithInABattle(
   heroChar: ACommanderAsTheDruidCheckReadsHim,
   chars: TheHeroesAsASkillIsReadBesideThem,
+  theAlignmentOfHisRealm: string | null | undefined,
 ): number {
   if (heroChar._druidNegated) return 0;
-  const druid = Number(effSkillOf(heroChar, 'druid', chars)) || 0;
+  const druid = Number(effSkillOf(heroChar, 'druid', chars, theAlignmentOfHisRealm)) || 0;
   return heroChar._curseHalveStat === 'druid'
     ? Math.floor(druid / KC_A_CURSED_COMMANDERS_SKILL_IN_A_BATTLE.theNumberItIsDividedBy)
     : druid;
@@ -337,7 +341,7 @@ export function druIdPenaltyMult(
 
   // His Druid as the battle counts it, as his Druid mastery does (theDruidACommanderLeadsWithInABattle: a battle's
   // Curse halves his whole Druid, R-159).
-  const rawDruid = theDruidACommanderLeadsWithInABattle(heroChar, chars);
+  const rawDruid = theDruidACommanderLeadsWithInABattle(heroChar, chars, playerAlignment);
   // Same-race troops are led as if the commander had at least Druid 1 for that race
   // (but a negated commander loses even that — their bond is severed).
   const herodruid = druidALeaderBringsToAUnit(rawDruid, sameRace && !heroChar._druidNegated);

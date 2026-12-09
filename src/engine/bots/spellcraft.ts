@@ -64,7 +64,7 @@ import {
   THE_ORDERS_A_HERO_GIVES_IN_A_SEASON,
   THE_PHASES_OF_A_SEASON,
 } from '../rules-on-plain-values/the-orders-a-hero-gives-in-a-season-and-the-hit-points-he-has-when-his-maximum-is-not-written.ts';
-import { botRelationRaw, botTurnCache } from './intel.ts';
+import { botRelationRaw, botTurnCache, theCreedOfARealmAsTheComputerRealmKnowsIt } from './intel.ts';
 import { botHasMetPlayers } from './strategy.ts';
 import {
   aCopyOfAnOrderKeepingItsPaddingKind,
@@ -290,7 +290,15 @@ export function botCastPlan(
   );
   if (wanderer) push('psychic', theNameOfTheSpell('charm'), wanderer.id, 'Charm ' + wanderer.name);
   else {
-    const lone = hereEnemies.find((e) => !e.isKing && !theUnitsOf(e).length);
+    // loyal hearts (B-09b): never a hero whose realm's creed, as the bot knows it, shields him from Charm
+    const lone = hereEnemies.find(
+      (e) =>
+        !e.isKing &&
+        !theUnitsOf(e).length &&
+        !THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY['loyal-hearts'].theRunner(
+          theCreedOfARealmAsTheComputerRealmKnowsIt(input, e.player),
+        ),
+    );
     if (lone) push('psychic', theNameOfTheSpell('charm'), lone.id, 'Charm ' + lone.name);
   }
   // ── BUFFS for a host about to fight (opts.fighting: the caster or a co-located friendly leader

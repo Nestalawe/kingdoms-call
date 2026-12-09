@@ -6,7 +6,10 @@ import { transferableItems } from './helpers.ts';
 import { d100 } from '../dice-and-army-names.ts';
 import { perkTier } from '../titles/perks.ts';
 import { pushBattlecry } from '../battle/battle-report-lines-and-force-markers.ts';
-import { pcCharCombatant } from './speed-encounter-plans-and-combatants.ts';
+import {
+  pcCharCombatant,
+  theLineOfASwornHerosVowThatLiftsHisSkillsInAFight,
+} from './speed-encounter-plans-and-combatants.ts';
 import { hisNameIsWords, resolvePersonalCombat } from './resolve-personal-combat.ts';
 import { narrateAll, narrate } from '../turn/events-and-their-audiences.ts';
 import { theItemsAsTheLineNamesThem } from './the-facts-a-personal-combats-lines-record.ts';
@@ -161,8 +164,8 @@ export function resolveDuel(
     _ib = magicItemsLine(def); // item 5
   if (_ia) narrate(narrative, _ia);
   if (_ib) narrate(narrative, _ib);
-  const A = pcCharCombatant(turnContext, atk),
-    B = pcCharCombatant(turnContext, def);
+  const A = pcCharCombatant(turnContext, atk, 'any'), // a battle's duel
+    B = pcCharCombatant(turnContext, def, 'any');
   turnContext._duelFoes = new Map([
     [atk.id, (def.name || '').replace(/\s*\(wandering\)/i, '')],
     [def.id, (atk.name || '').replace(/\s*\(wandering\)/i, '')],
@@ -238,9 +241,18 @@ export function resolveCharVsChar(
   });
   pushBattlecry(narrative, atk, def.name);
   pushBattlecry(narrative, def, atk.name);
+  // a sworn hero's vow that lifts his skills against another hero (B-09b: the Champion) says so, for each side
+  for (const theHero of [atk, def]) {
+    const theVowsLine = theLineOfASwornHerosVowThatLiftsHisSkillsInAFight(
+      turnContext,
+      theHero,
+      "in personal combat outside a battle's duel",
+    );
+    if (theVowsLine) narrate(narrative, theVowsLine);
+  }
 
-  const A = pcCharCombatant(turnContext, atk),
-    B = pcCharCombatant(turnContext, def);
+  const A = pcCharCombatant(turnContext, atk, "in personal combat outside a battle's duel"),
+    B = pcCharCombatant(turnContext, def, "in personal combat outside a battle's duel");
   if (Array.isArray(atkTactics) && atkTactics.length) A.tactics = atkTactics.slice();
   if (Array.isArray(defTactics) && defTactics.length) B.tactics = defTactics.slice();
 

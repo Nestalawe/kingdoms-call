@@ -16,6 +16,7 @@
 // he fell a value (P1-12d11).
 import type { TheAudienceOfAKindOfLine } from '../turn/events-and-their-audiences.ts';
 import type { TheItemsAHeroGained } from '../items/equipment.ts';
+import type { AVow } from '../../content/alignment-abilities-their-keys-names-numbers-and-words.ts';
 import type {
   AGuardianAsItsKindIsRead,
   AnItemAsTheLineNamesIt,
@@ -259,6 +260,14 @@ export type TheFactOfTheExploreAndSearchOrdersLine =
       /** The names of the items a thief lifted first, copied. */
       stolenItemNames: string[];
     }
+  // B-09b: a sworn hero's bond keeps only a share of the gold he won from a lair (the Vow of the Quest)
+  | {
+      kind: "a sworn hero keeps only a share of a lair's gold";
+      heroName: string;
+      theVow: AVow;
+      theGoldWon: number;
+      theGoldHeKeeps: number;
+    }
   | {
       kind: 'a hero is forced to retreat from a lair';
       heroName: string;
@@ -340,6 +349,7 @@ export const THE_AUDIENCE_OF_EACH_KIND_OF_THE_EXPLORE_AND_SEARCH_ORDERS_LINE: Re
   'a hero clears a lair and hauls out its magic': "its event's",
   'among the bones a hero recovers what the fallen left': "its event's",
   'a hero clears a lair that holds no magic': "its event's",
+  "a sworn hero keeps only a share of a lair's gold": "its event's",
   'a hero is forced to retreat from a lair': "its event's",
   'a hero lacks the Explorer mastery to Chart the Unknown': "its event's",
   'Chart the Unknown reaches no further than a bordering province': "its event's",

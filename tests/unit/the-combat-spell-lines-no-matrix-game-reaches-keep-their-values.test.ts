@@ -88,7 +88,7 @@ const aHero = (
     encounterPlan: { tactics, duelStance: 'accept' },
     ...over,
   } as unknown as Character;
-  const h = pcCharCombatant(tc, record);
+  const h = pcCharCombatant(tc, record, 'any');
   h.hp = h.maxHp = 40;
   return h;
 };

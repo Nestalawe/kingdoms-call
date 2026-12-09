@@ -9,7 +9,6 @@ import {
   CREATURE_ARMIES,
   heroHireWage,
   isLegendaryItem,
-  isTheRaceTheWildsOrOneOfItsSubRaces,
   itemSlot,
   itemUsableBy,
   MONSTER_ARMIES,
@@ -21,18 +20,26 @@ import {
   theShareOfAProvinceAMarchIntoItMaps,
   theShareOfAProvinceAnExploreOrderMaps,
   theSpellCostsItsCasterNoCastingSlot,
-  theCompanyACallToArmsMusters,
   whyAKingMayNotConsecrateAProvince,
   aBloodOfferingMayTakeTheCompany,
   theCompaniesABloodOfferingGivesAndRaises,
   theAlignmentARealmReadsAs,
   theCompaniesTheNamesOfAHandOverOrADisbandTake,
+  theVowsStillFreeAmong,
+  theVowWhoseBondForbidsAHeroToLeadCompanies,
+  theVowWhoseBondForbidsASkillToRise,
 } from '../../shared/the-engines-rules-the-player-portal-shares.ts';
 import { KC_HEX_DIRS } from '../../content/kingdoms-call-data.ts';
-import { ALIGNMENT_ABILITIES } from '../../content/alignment-abilities-their-keys-names-numbers-and-words.ts';
+import {
+  ALIGNMENT_ABILITIES,
+  THE_NAME_OF_EACH_VOW,
+} from '../../content/alignment-abilities-their-keys-names-numbers-and-words.ts';
 import { MAGIC_ITEM_EFFECTS_THE_REGISTRY_HOLDS } from '../../content/magic-item-effects-their-names-numbers-and-words.ts';
 import { L79_ORDERS } from './l79-orders.ts';
-import { CONSECRATED_GROUND_IN_THE_CONSECRATE_HINT } from './the-words-the-player-portal-writes-of-an-alignments-rule-read-from-its-rows.ts';
+import {
+  CONSECRATED_GROUND_IN_THE_CONSECRATE_HINT,
+  theProvincesAHostOnDefendRidesOutAcrossByItsCreed,
+} from './the-words-the-player-portal-writes-of-an-alignments-rule-read-from-its-rows.ts';
 import {
   DIRECTIONS,
   gdHintFor,
@@ -170,12 +177,6 @@ interface AHeroTheEncounterFieldLists {
 export interface TheReportAsTheTargetFieldsReadIt extends TheReportAsTheMapDrawsIt {
   readonly characters?: readonly AHeroAsTheTargetFieldsReadHim[] | null | undefined;
   readonly exploreDiscMult?: Readonly<Partial<Record<string, number | null>>> | null | undefined;
-  /** R-173: the qualities a Call to Arms may raise its company to, each with its chance (the report's, from the turn's
-   *  rule). */
-  readonly theQualitiesACallToArmsMayRaiseItsCompanyTo?:
-    | readonly ({ readonly theChance?: number | undefined; readonly theQuality?: unknown } | null | undefined)[]
-    | null
-    | undefined;
   readonly discoveries?:
     readonly ({ readonly id?: unknown; readonly desc?: string | undefined } | null | undefined)[] | null | undefined;
   readonly encounterTargets?: readonly AHeroTheEncounterFieldLists[] | null | undefined;
@@ -1043,9 +1044,17 @@ export function buildTargetField(c: AHeroAsTheTargetFieldsReadHim, ph: number, s
       }
       // Defend no longer takes a target — it always guards the province the character stands in.
       // The engine reads no target for Defend; a hidden field keeps the order shape consistent.
+      // Shield of the Realm (B-09b, R-264): the reach of a host whose realm's creed lengthens the ride-out, from its row
+      const theReach = theProvincesAHostOnDefendRidesOutAcrossByItsCreed(
+        theAlignmentARealmReadsAs(report.kingdom?.alignment),
+      );
+      const theLongerRideOut =
+        theReach === null
+          ? ''
+          : kcHtml` Your realm's host also answers an enemy army marching into a province of yours as far as <strong>${theReach}</strong> provinces away: a march of a movement point a province, never through a province where an enemy host stands (a host raised or summoned, only next door).`;
       return kcHtml`<input type="hidden" id="po-target-${c.id}-${ph}" value="">
         <div style="font-size:.72rem;color:var(--forest)">🛡 Guards ${curProv_ ? curProv_.name : 'the province they stand in'} and its neighbours.</div>
-        <div style="font-size:.7rem;color:var(--stone);margin-top:3px">Keeps watch for the rest of the turn, starting this phase. If an enemy army marches into a neighbouring province <em>of yours</em> — or an enemy hero <strong>raises, summons or seizes troops</strong> inside one — they march there at once (1 movement point) and are in the line <em>before</em> the enemy can take it, fighting as the <strong>defender</strong> with the garrison at their side, however strong the foe. A column with ships or sea-beasts in it can only answer by sea — it never rides overland from one land province to another. One ride-out per phase; if their own province is attacked they hold it instead. The watch then carries on from wherever they stand — until it brings them to a battle: win or lose, the Defend order is then done, and only a Defend order in a <em>later</em> season sets a new watch. Also ended by a later Move or Encounter order.</div>
+        <div style="font-size:.7rem;color:var(--stone);margin-top:3px">Keeps watch for the rest of the turn, starting this phase. If an enemy army marches into a neighbouring province <em>of yours</em> — or an enemy hero <strong>raises, summons or seizes troops</strong> inside one — they march there at once (1 movement point) and are in the line <em>before</em> the enemy can take it, fighting as the <strong>defender</strong> with the garrison at their side, however strong the foe.${theLongerRideOut} A column with ships or sea-beasts in it can only answer by sea — it never rides overland from one land province to another. One ride-out per phase; if their own province is attacked they hold it instead. The watch then carries on from wherever they stand — until it brings them to a battle: win or lose, the Defend order is then done, and only a Defend order in a <em>later</em> season sets a new watch. Also ended by a later Move or Encounter order.</div>
         <div style="font-size:.7rem;color:var(--stone);margin-top:3px">They ride out only <em>after</em> every non-moving order of the phase has resolved — so a spell cast on them, a column handed over or an item passed to them <strong>in the same phase</strong> reaches them first, and they still arrive before any invader marches in. Only support ordered for a phase <em>after</em> they have gone misses them: a spell on them is then never worked (no casting slot lost), a transfer is refused with the troops kept, and a Send Item follows by courier.</div>`;
     }
 
@@ -1312,36 +1321,6 @@ export function buildTargetField(c: AHeroAsTheTargetFieldsReadHim, ph: number, s
       return kcHtml`${inputBox}
         <div style="font-size:.68rem;color:var(--stone);margin-top:2px">Sanctifies the province ${c.name} stands in: ${CONSECRATED_GROUND_IN_THE_CONSECRATE_HINT}. Your fallen characters can ONLY be restored on consecrated ground — they rise in the nearest consecrated province, which then loses its consecration. Rules: it must be a province you own; <strong>not</strong> your home province or any province next to it; and <strong>no two consecrated provinces may be adjacent</strong>. You may hold up to your king's trained <strong>White skill level</strong> at once (one more with Holy Sites, from White 3); a consecrated province that is captured loses its consecration at once and frees a slot (an Undead conqueror's units each gain an experience level for the sacrilege; an Evil conqueror's have a 50% chance; other realms gain nothing).</div>`;
     }
-    // ── GOOD: CALL TO ARMS ──
-    case 'Call to Arms': {
-      if (!aRealmOfThisCreedMayGiveTheAlignmentOrder(theAlignmentOrdersRow('Call to Arms'), report.kingdom?.alignment))
-        return kcHtml`<input id="po-target-${c.id}-${ph}" type="text" value="" placeholder="Only Good realms may call the folk to arms" disabled>`;
-      if (!aHeroMayGiveTheAlignmentOrderAsKingOrNot(theAlignmentOrdersRow('Call to Arms'), c.isKing))
-        return kcHtml`<input id="po-target-${c.id}-${ph}" type="text" value="" placeholder="Only the KING's voice carries the Call" disabled>`;
-      const theGrade = theRowsNumber(theAlignmentOrdersRow('Call to Arms'), 'theGradeMustered'); // its row's: the grade a company mustered has
-      // R-173: the grades the realm's discoveries may raise it to, each with its chance, as the turn rolls them (the
-      // report's, from the turn's rule: Muster Rolls' Average 40% of the time)
-      const theRaisedGrades = (report.theQualitiesACallToArmsMayRaiseItsCompanyTo ?? []).flatMap((q) =>
-        typeof q?.theQuality === 'string' ? [{ theQuality: q.theQuality, theChance: q.theChance ?? 1 }] : [],
-      );
-      const theGradesNamed = [theGrade, ...theRaisedGrades.map((q) => q.theQuality)].join(' or ');
-      const theGradesNote = theRaisedGrades.length
-        ? `Free garrison unit of the province's native type: ${theRaisedGrades.map((q) => `${q.theQuality} ${String(Math.round(q.theChance * 100))}% of the time`).join(', else ')}, otherwise ${String(theGrade)}.`
-        : `Free ${String(theGrade)} garrison unit of the province's native type.`;
-      const human = (report.ownedProvinces ?? []).filter(
-        (p) => p.terrain !== 'sea' && !isTheRaceTheWildsOrOneOfItsSubRaces(p.race),
-      );
-      if (!human.length)
-        return kcHtml`<input id="po-target-${c.id}-${ph}" type="text" value="" placeholder="No owned humanoid provinces to raise" disabled>`;
-      // the company the turn musters there: the first garrison of the province's companies, else its race's (plan
-      // P1-11e26, R-131)
-      const ctaOpts = human.map(
-        (p) =>
-          kcHtml`<option value="${p.id}" ${isTheSavedChoice(target, p.id) ? 'selected' : ''}>${p.name} — raises a ${theGradesNamed} ${theCompanyACallToArmsMusters(p).type}</option>`,
-      );
-      return kcHtml`<select id="po-target-${c.id}-${ph}">${ctaOpts}</select>
-        <div style="font-size:.68rem;color:var(--stone);margin-top:2px">${theGradesNote} The king need not be present — the province just has to be yours when the order resolves. Once per turn.</div>`;
-    }
     // ── NEUTRAL: BROKER ──
     case 'Broker': {
       if (!aRealmOfThisCreedMayGiveTheAlignmentOrder(theAlignmentOrdersRow('Broker'), report.kingdom?.alignment))
@@ -1393,6 +1372,20 @@ export function buildTargetField(c: AHeroAsTheTargetFieldsReadHim, ph: number, s
         report.orderPrices?.harvest ?? theRowsNumber(theAlignmentOrdersRow('Harvest the Field'), 'thePrice');
       return kcHtml`<input id="po-target-${c.id}-${ph}" type="text" value="" placeholder="Harvests the graves of ${loc ? loc.name : 'current province'}" readonly>
         <div style="font-size:.68rem;color:var(--stone);margin-top:2px">No magic required: ${theCartersPrice}g raises the most experienced battlefield grave in the province ${c.name} stands in as a Skeletal unit (keeps its type and quality, a grade higher while your realm holds its Wonder; 1g upkeep). Needs battlefield dead present — fields where armies have fallen.</div>`;
+    }
+    // ── GOOD: SWEAR A VOW (B-09b) ── one of the five vows, of those no other living hero of the realm holds; sworn in a
+    // province the realm holds, kept until he dies
+    case 'Swear a Vow': {
+      const theOrder = ALIGNMENT_ABILITIES['swear-a-vow'];
+      if (!aRealmOfThisCreedMayGiveTheAlignmentOrder(theOrder, theAlignmentARealmReadsAs(report.kingdom?.alignment)))
+        return kcHtml`<input id="po-target-${c.id}-${ph}" type="text" value="" placeholder="Only the heroes of a ${theOrder.alignment} realm swear vows" disabled>`;
+      const free = theVowsStillFreeAmong((report.characters ?? []).filter((h) => String(h.id) !== String(c.id)));
+      if (!free.length)
+        return kcHtml`<input id="po-target-${c.id}-${ph}" type="text" value="" placeholder="Every vow is held by another hero of your realm" disabled>`;
+      return kcHtml`<select id="po-target-${c.id}-${ph}">
+        ${free.map((vow) => kcHtml`<option value="${vow}" ${target === vow ? 'selected' : ''}>${THE_NAME_OF_EACH_VOW[vow]}</option>`)}
+      </select>
+      <div style="font-size:.68rem;color:var(--stone);margin-top:2px">Sworn in a province your realm holds, and kept until ${c.name ?? 'he'} dies. Its boon is what the vow grants him; its bond is what it forbids, and the turn refuses an order that breaks it.</div>`;
     }
     case 'Perform Rite': {
       // PAGAN only — rites are performed at a DISCOVERED ritual site (Standing Stones and their
@@ -1551,7 +1544,8 @@ export function buildTargetField(c: AHeroAsTheTargetFieldsReadHim, ph: number, s
       // training week takes one click per phase.
       let defaultSk = target;
       if (defaultSk === '') defaultSk = practiceCompanionSkill(c, ph) || practiceOwnEarlierSkill(c, ph) || '';
-      const skillOpts = ALL_SKILLS.map(
+      // the Vow of the Lore's bond (B-09b): a skill his vow lets no rise is not offered, as the turn refuses its practice
+      const skillOpts = ALL_SKILLS.filter((sk) => theVowWhoseBondForbidsASkillToRise(c, sk) === null).map(
         (sk) =>
           kcHtml`<option value="${sk}" ${defaultSk === sk ? 'selected' : ''}>${theSkillsLabels[sk]}${skillsUnseenP(c) ? '' : ` (Lv ${String(Number(c.skills?.[sk]) || 0)})`}</option>`,
       );
@@ -1632,16 +1626,19 @@ export function buildTargetField(c: AHeroAsTheTargetFieldsReadHim, ph: number, s
       const _destAllies = orderTargetCharsP(report, ph).filter(
         (x) => x.id !== c.id && (predictedLocation(x.id, ph)?.id ?? x.locationId) === (loc ? loc.id : loc),
       );
+      // the Vow of Mercy's bond (B-09b): a hero whose vow forbids him to lead companies musters none to himself, as the
+      // turn refuses; he may still muster them into the garrison or for a comrade beside him
+      const _leadsNone = theVowWhoseBondForbidsAHeroToLeadCompanies(c) !== null;
       const _destRow = (
         allowGarrison: boolean,
       ) => kcHtml`<div style="display:flex;align-items:center;gap:5px;margin-bottom:4px;font-size:.75rem">
           <span style="color:var(--stone)">Muster to:</span>
           <select class="po-recruit-dest" onchange="updateRecruitTarget(${kcArg(String(c.id))},${kcArg(ph)})" style="flex:1;font-size:.75rem;padding:1px 3px">
-            <option value="to:self" ${_destSaved === 'to:self' ? 'selected' : ''}>${c.name} (this character)</option>
+            ${_leadsNone ? '' : kcHtml`<option value="to:self" ${_destSaved === 'to:self' ? 'selected' : ''}>${c.name} (this character)</option>`}
             ${_destAllies.map((x) => kcHtml`<option value="to:${x.id}" ${_destSaved === 'to:' + String(x.id) ? 'selected' : ''}>${x.name} (also here this phase${preOrderTagP(x)})</option>`)}
             ${allowGarrison ? kcHtml`<option value="to:garrison" ${_destSaved === 'to:garrison' ? 'selected' : ''}>Province garrison (defends ${loc ? loc.name : 'the province'})</option>` : ''}
           </select>
-        </div>${allowGarrison ? kcHtml`<div style="font-size:.68rem;color:var(--stone);margin:-2px 0 4px;line-height:1.35">Garrison units always muster straight into the province garrison, whoever is named above.</div>` : ''}`;
+        </div>${allowGarrison ? kcHtml`<div style="font-size:.68rem;color:var(--stone);margin:-2px 0 4px;line-height:1.35">Garrison units always muster straight into the province garrison, whoever is named above.</div>` : ''}${_leadsNone ? kcHtml`<div style="font-size:.68rem;color:#6a3030;margin:-2px 0 4px;line-height:1.35">${c.name}'s vow forbids him to lead companies: muster them into the garrison or for a comrade beside him.</div>` : ''}`;
       const mercWrap = (
         inner: unknown,
       ) => kcHtml`<div id="po-target-wrap-inner-${c.id}-${ph}" style="max-height:160px;overflow-y:auto;background:#fdf8ee;border:1px solid var(--stone);border-radius:2px;padding:4px">

@@ -6,7 +6,7 @@ import { THE_RACE_OF_THE_WILD } from '../../content/kingdoms-call-data.ts';
 
 /** Whether a race is the wild's (THE_RACE_OF_THE_WILD, `Primal`) or one of its sub-races (`Primal:Wolf`): any race
  *  that starts with the wild's race, exactly as each reader's `.startsWith('Primal')` gave before. A race empty or not
- *  given is not the wild's. Asked by a Call to Arms, Evil's conquest and Awaken Grove of the province's folk. */
+ *  given is not the wild's. Asked by Evil's conquest and Awaken Grove of the province's folk. */
 export const isTheRaceTheWildsOrOneOfItsSubRaces = (theRace: string | null | undefined): boolean =>
   (theRace ?? '').startsWith(THE_RACE_OF_THE_WILD);
 
