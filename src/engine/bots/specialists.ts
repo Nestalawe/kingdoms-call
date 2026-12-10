@@ -117,6 +117,7 @@ import type {
 import { THE_ORDERS_A_HERO_GIVES_IN_A_SEASON } from '../rules-on-plain-values/the-orders-a-hero-gives-in-a-season-and-the-hit-points-he-has-when-his-maximum-is-not-written.ts';
 import type { TheInputAComputerRealmPlansFrom } from './the-input-a-computer-realm-plans-from-its-view-its-realm-its-heroes-and-its-door.ts';
 import { botRelationRaw, botTurnCache, whetherTheProvinceIsItsOwnAsItsViewShows } from './intel.ts';
+import { doesAHostOnDefendOfThisAlignmentRideOutToItsAllysLand } from '../rules-on-plain-values/a-good-realm-and-its-ally-defend-each-others-land.ts';
 import { botAtWar, botHasMetPlayers } from './strategy.ts';
 import { aPaddingOrder } from './the-bots-record-of-their-choices-per-realm-per-turn-kept-outside-the-save.ts';
 import { theMapsColumnsAndRows } from './intel.ts';
@@ -226,6 +227,17 @@ export function botZoneOf(input: TheInputAComputerRealmPlansFrom, X: AProvinceTh
     zones.set(key, ids);
   }
   return ids.map((id) => provinces[id]).filter((q): q is ProvinceAsSeen => !!q);
+}
+/** Whether a host of the computer realm on Defend answers an attack on province `q`, as its view shows it: its own
+ *  land, or (R-277) an ally's where its alignment rides out to its ally's land. */
+function aProvinceItsWatchAnswers(input: TheInputAComputerRealmPlansFrom, q: ProvinceAsSeen): boolean {
+  const theHolder = q.owner;
+  if (whetherTheProvinceIsItsOwnAsItsViewShows(input, q)) return true;
+  return (
+    theHolder != null &&
+    botRelationRaw(input, input.seat, theHolder) === THE_STATES_TWO_REALMS_STAND_IN.allied &&
+    doesAHostOnDefendOfThisAlignmentRideOutToItsAllysLand(input.realm()?.alignment)
+  );
 }
 /** Whether only a fighter may be a slayer (BOT_SLAYER_FIGHTERS_ONLY, off), read as a flag. */
 function theSlayersMustFight(): boolean {
@@ -1672,7 +1684,8 @@ export function botDefenderPost(input: TheInputAComputerRealmPlansFrom, c: Chara
   const cover = (X: ProvinceAsSeen) => {
     let sc = 0;
     botZoneOf(input, X).forEach((q) => {
-      if (whetherTheProvinceIsItsOwnAsItsViewShows(input, q) && q.terrain !== 'sea' && !covered.has(q.id)) sc += val(q); // as `owned` above
+      // its own land as `owned` above, and an ally's its watch rides out to (R-277)
+      if (aProvinceItsWatchAnswers(input, q) && q.terrain !== 'sea' && !covered.has(q.id)) sc += val(q);
     });
     return sc;
   };

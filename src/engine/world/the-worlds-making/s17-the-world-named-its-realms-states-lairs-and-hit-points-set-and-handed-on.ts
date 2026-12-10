@@ -75,6 +75,10 @@ export function theWorldNamedItsRealmsStatesLairsAndHitPointsSetAndHandedOn({
     // Neutral to one another; relations only change at end of turn via mutual Treat / a war
     // declaration.
     relations: {},
+    // the first allied turn of each pair allied now (R-278): none, as no pair begins allied
+    theTurnEachAllianceBegan: {},
+    // the realms that declared each war standing now (R-279): none, as no pair begins at war
+    theRealmsThatDeclaredEachWar: {},
     heroGraveyard: [],
     turn: 1,
     phase: 0,

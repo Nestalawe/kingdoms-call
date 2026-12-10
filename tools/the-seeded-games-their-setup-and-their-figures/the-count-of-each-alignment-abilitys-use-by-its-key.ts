@@ -1,5 +1,5 @@
 // The count of each alignment ability's use by its key (B-17c): how the balance matrix counts, per realm per game, the
-// use of each of the 61 alignment abilities (ALIGNMENT_ABILITIES, src/content/alignment-abilities-their-keys-names-
+// use of each of the 62 alignment abilities (ALIGNMENT_ABILITIES, src/content/alignment-abilities-their-keys-names-
 // numbers-and-words.ts). Each key has one counting rule, and a key with none fails to compile (`satisfies
 // Record<AlignmentAbilitySlug, …>`):
 // - by a line's kind: each line of one of its kinds, for the realm the line names in a given place (the Terror
@@ -30,6 +30,7 @@ import {
   CREATURE_ARMIES,
   MONSTER_ARMIES,
 } from '../../src/engine/rules-on-plain-values/units-that-fly-sail-or-can-be-carried-through-the-air.ts';
+import { theAlliesWhoseSightARealmShares } from '../../src/engine/rules-on-plain-values/a-good-realm-and-its-ally-share-their-sight-of-the-realms-both-are-at-war-with-and-have-met.ts';
 import type { LineFact } from '../../src/engine/turn/events-and-their-audiences.ts';
 
 /** A company as the count reads it. */
@@ -51,7 +52,7 @@ interface AHero {
 }
 /** The saved world as the count reads it. */
 export interface TheWorldAsTheCountReadsIt {
-  readonly players: readonly { readonly alignment?: string }[];
+  readonly players: readonly { readonly alignment?: string; readonly _encountered?: readonly number[] }[];
   readonly characters?: readonly AHero[];
   readonly relations?: Readonly<Record<string, string>>;
   readonly world?: {
@@ -172,7 +173,10 @@ function byAFact<K extends LineFact['kind']>(
   ) => readonly number[],
   byTheHerosOwnAlignment?: true,
 ): CountedByAFact {
-  const isOfTheKind = (fact: LineFact | undefined): fact is Extract<LineFact, { kind: K }> => fact?.kind === kind;
+  // The guard takes `unknown`: compared with the union of every line's fact, its narrowed type is past what the type
+  // checker will weigh (TS2859) once the facts are as many as they are.
+  const isOfTheKind = (fact: unknown): fact is Extract<LineFact, { kind: K }> =>
+    typeof fact === 'object' && fact !== null && 'kind' in fact && fact.kind === kind;
   return {
     by: 'a fact',
     kind,
@@ -605,6 +609,51 @@ export const HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED = {
   // each unpaid hero of a Good realm who stays in its service: his realm, the line's actor (a Charm it turns aside is
   // told to the caster's realm, and is not counted)
   'loyal-hearts': byAFact('a hero of a loyal heart stays unpaid', (_fact, line) => theRealmOfALinesActor(line)),
+  // R-275: each Treat for an alliance it refuses (told to its sender alone) and each alliance it ends in peace (told to
+  // both): the Good realm the line names (only the realms of its alignment count)
+  'a-good-realm-allies-with-no-evil-or-undead-realm': {
+    by: "a line's kind",
+    lines: [
+      { kind: "a realm's Treat for an alliance the creeds forbid is refused", realm: 'each realm it names' },
+      { kind: 'an alliance the creeds forbid ends in peace', realm: 'each realm it names' },
+    ],
+  },
+  // R-276: each ally whose sight it shares as the turn ends (one that shows it a realm both are at war with and have
+  // met), by the rule the view asks (only the realms of its alignment count)
+  'a-good-realm-and-its-ally-share-their-sight-of-a-common-enemy': {
+    by: 'the state',
+    uses: (turn, realm) => theAlliesWhoseSightARealmShares(turn.after, realm).length,
+  },
+  // R-277: each ride-out of a host on Defend to an ally's province, the realm of its actor (a host that joins its ally's
+  // defence where it stands is not counted: its line is the battle's own); only the realms of its alignment count
+  'a-good-realm-and-its-ally-defend-each-others-land': {
+    by: "a line's kind",
+    lines: [
+      { kind: "a defender rides out to his ally's province under attack", realm: 'its actor' },
+      { kind: "a defender rides in to meet a host raised in his ally's province", realm: 'its actor' },
+    ],
+  }, // B-09c2 item 11: each battle where a host of a Good realm or of its ally defends the other's province at its factor;
+  // the realms it names but its actor (the attacker): the defender's and the owner's (only the realms of its alignment
+  // count)
+  'a-good-realm-and-its-ally-fight-harder-defending-each-others-land': {
+    by: "a line's kind",
+    lines: [{ kind: "the defender's host defends its ally's ground", realm: 'each realm it names but its actor' }],
+  },
+  // R-278: each gift of friendship a realm receives from an ally, the realm that receives it (only the realms of its
+  // alignment count)
+  'a-good-realm-and-its-ally-exchange-gifts-of-friendship': {
+    by: "a line's kind",
+    lines: [{ kind: "a realm receives its ally's gifts of friendship", realm: 'its actor' }],
+  },
+  // R-279: each battle whose attacking or defending host fights a just war: the attacker's realm (the line's actor), or
+  // the defender's (only the realms of its alignment count)
+  'a-good-realm-fights-a-just-war-against-the-realm-that-declared-it': {
+    by: "a line's kind",
+    lines: [
+      { kind: "the attacker's host fights a just war", realm: 'its actor' },
+      { kind: "the defender's host fights a just war", realm: 'each realm it names but its actor' },
+    ],
+  },
 } as const satisfies Record<AlignmentAbilitySlug, HowAnAbilitysUseIsCounted>;
 
 /** Each key's uses in a game, by realm. */

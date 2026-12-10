@@ -3,7 +3,7 @@
 // skeletal fervour's factors, the strongest counting, with the bot's own condition of none with no commander; and
 // Shield of the Realm's under the rule's condition, as both battles give it, to a realm defending its own province, its
 // garrison too: botTargetDefence and botBattleForce, and the Spring pass's choice to fall back, runBotPhaseOne, on a
-// bot world), a recruit's worth (botRecruitableTypes' effOf: the savage fury a unit adds to its commander's host, once
+// bot world; and, B-09c2 item 11, the ×1.25 of a host defending its ally's province, botBattleForce; and, item 13, the ×1.25 of a Good realm's host against the realm that declared war on it, botBattleForce, never counting a declaration its view can't show, the other's in a war both declared in one turn, playerView), a recruit's worth (botRecruitableTypes' effOf: the savage fury a unit adds to its commander's host, once
 // a host, as the battles count it), the court's size (botHeroCap: one hero more for the realm whose dearest wanderer
 // asks the least, a Neutral realm), the scholars wanted (botSpecialistRoles: one more for a realm whose alignment adds
 // to research) and the Sage level a scholar researches from (botScholarOrders, botRoleWork and botRoleReady: 1 for
@@ -22,6 +22,7 @@ import { botHeroCap, botRecruitableTypes } from '../../src/engine/bots/strategy.
 import { botRoleReady, botRoleWork, botScholarOrders, botSpecialistRoles } from '../../src/engine/bots/specialists.ts';
 import type { Character, GameState } from '../../src/schemas/saved-game-state.ts';
 import { theInputsOfTheComputerRealms } from '../../src/engine/bots/the-input-a-computer-realm-plans-from-its-view-its-realm-its-heroes-and-its-door.ts';
+import { playerView } from '../../src/engine/sight/what-each-realm-may-see-of-the-world.ts';
 import { theInputAComputerRealmPlansFrom } from '../../src/engine/bots/the-input-a-computer-realm-plans-from-its-view-its-realm-its-heroes-and-its-door.ts';
 
 const SEED = Number(process.env['KC_SEED']) >>> 0 || 1;
@@ -139,6 +140,72 @@ describe("Shield of the Realm in the bots' estimates: as both battles count it, 
   test("a Good realm's garrison of its own province, its host on another realm's province, its host on its own", () => {
     expect(theShareADefenceAdds('Good')).toBe('1.50 1.00 1.50');
     expect(theShareADefenceAdds('Divine')).toBe('1.00 1.00 1.00');
+  });
+});
+
+describe("the ally's ground in the bots' estimates (B-09c2 item 11): a host defending its ally's province", () => {
+  /** Realm 0 of the creed given, allied with realm 2 (Neutral); realm 0's host stands in a province of realm 2's. Returns
+   *  its strength defending there over its strength attacking, as realm 0 weighs it. */
+  const theShareTheAllysGroundAdds = (alignment: string) => {
+    const b = aBotBoard(SEED);
+    const theAllys = b.must(b.ring1[0], 'neighbour');
+    b.own(theAllys, 2);
+    b.G.relations = { ...b.G.relations, '0-2': 'allied' };
+    Object.assign(b.must(b.G.players[0], 'realm 0'), { alignment, race: 'Human' });
+    Object.assign(b.must(b.G.players[2], 'realm 2'), { alignment: 'Neutral', race: 'Human' });
+    const host = b.hero({ player: 0, at: theAllys, troops: 3 });
+    const G = b.state();
+    const weighed = (defending: boolean) =>
+      botBattleForce(theInputAComputerRealmPlansFrom(G, 0), host, null, 'plain', {
+        defending,
+        viewerPi: 0,
+        theOwnerOfTheProvinceItDefends: 2,
+      });
+    return (weighed(true) / weighed(false)).toFixed(2);
+  };
+  test("a Good realm's host defending its ally's province counts the rule's ×1.25; a Divine realm's, nothing", () => {
+    expect({ good: theShareTheAllysGroundAdds('Good'), divine: theShareTheAllysGroundAdds('Divine') }).toEqual({
+      good: '1.25',
+      divine: '1.00',
+    });
+  });
+});
+
+describe("a just war in the bots' estimates (B-09c2 item 13, R-279): a host against the realm that declared war", () => {
+  /** Realm 0 of the creed given, at war with realm 1 (Neutral), which realm 0 has met, the war declared by `by`;
+   *  realm 0's host fighting realm 1 over its strength against a realm not named, as realm 0 weighs it. */
+  const theShareTheJustWarAdds = (alignment: string, by: number[]) => {
+    const b = aBotBoard(SEED);
+    b.G.relations = { ...b.G.relations, '0-1': 'enemy' };
+    Object.assign(b.G, { theRealmsThatDeclaredEachWar: { '0-1': { by, inTheTurn: 1 } } });
+    Object.assign(b.must(b.G.players[0], 'realm 0'), { alignment, race: 'Human', _encountered: [1, 2] });
+    Object.assign(b.must(b.G.players[1], 'realm 1'), { alignment: 'Neutral', race: 'Human', _encountered: [0, 2] });
+    const host = b.hero({ player: 0, at: b.must(b.ring1[0], 'neighbour'), troops: 3 });
+    const G = b.state();
+    const weighed = (theRealmItFights: number | undefined) =>
+      botBattleForce(theInputAComputerRealmPlansFrom(G, 0), host, null, 'plain', { viewerPi: 0, theRealmItFights });
+    return (weighed(1) / weighed(undefined)).toFixed(2);
+  };
+  test("a Good realm's host against the realm that declared war on it counts the rule's ×1.25; not a war it declared, nor a Divine realm's", () => {
+    expect({
+      good: theShareTheJustWarAdds('Good', [1]),
+      itsOwnDeclaration: theShareTheJustWarAdds('Good', [0]),
+      divine: theShareTheJustWarAdds('Divine', [1]),
+    }).toEqual({ good: '1.25', itsOwnDeclaration: '1.00', divine: '1.00' });
+  });
+  test('a war both realms declared in one turn: its view names only itself, so it counts no just war it cannot know of', () => {
+    // nothing tells a realm that declared a war whether the other declared it too (the war's line names no declarer)
+    const b = aBotBoard(SEED);
+    b.G.relations = { ...b.G.relations, '0-1': 'enemy' };
+    Object.assign(b.G, { theRealmsThatDeclaredEachWar: { '0-1': { by: [0, 1], inTheTurn: 1 } } });
+    Object.assign(b.must(b.G.players[0], 'realm 0'), { _encountered: [1, 2] });
+    Object.assign(b.must(b.G.players[1], 'realm 1'), { _encountered: [0, 2] });
+    const G = b.state();
+    expect({
+      realm0Reads: playerView(G, 0).realms[1]?.theRealmsThatDeclaredItsWar,
+      realm1Reads: playerView(G, 1).realms[0]?.theRealmsThatDeclaredItsWar,
+      theJustWarRealm0Counts: theShareTheJustWarAdds('Good', [0, 1]),
+    }).toEqual({ realm0Reads: [0], realm1Reads: [1], theJustWarRealm0Counts: '1.00' });
   });
 });
 

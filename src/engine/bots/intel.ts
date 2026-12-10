@@ -532,7 +532,7 @@ export function aRealmAsTheComputerRealmKnowsItsDiscoveries(
 // very same records the report reads (province ownership, character locations, player._provMemory,
 // player._spiedProvincesThisTurn as the last turn ended, visitedBy, _graveIntel, featDiscovered):
 //
-// SIGHT owned · occupied by one of its characters · spied last turn
+// SIGHT owned · occupied by one of its characters · spied last turn · a common enemy's garrison its ally sees (R-276)
 // → live truth: enemy characters (through enemyCharVisibleTo, so Invisibility, cloaks
 // and the Spy contest all still apply), garrisons, neutral defenders, graves.
 // BORDER adjacent to a SIGHT province
@@ -592,6 +592,15 @@ export function botIntel(input: TheInputAComputerRealmPlansFrom, pi: number): Wh
     });
     const watchedAt = view.watchedByClairvoyance?.location;
     if (watchedAt != null && !sight.has(watchedAt)) border.add(watchedAt);
+    // and the provinces of a realm at war with it and its ally whose garrison its ally's sight shows it (B-09c2,
+    // R-276), as its view lists them: there it weighs the garrison and the heroes its view shows, not a guess (after
+    // the border, which they don't widen)
+    view.provinces.forEach((p) => {
+      if (p.seen.itsAllySeesTheGarrison === true) {
+        sight.add(p.id);
+        border.delete(p.id);
+      }
+    });
   }
   // the provinces it remembers, those it has visited and its grave lore are its view's (B-17bi): its own record in the
   // world the last turn ended with
@@ -1640,6 +1649,8 @@ export function botBattleForce(
         readonly ownerPi?: number | null | undefined;
         /** The realm that owns the province the host defends (none: unowned, or not given) */
         readonly theOwnerOfTheProvinceItDefends?: number | null | undefined;
+        /** The realm the host fights (none: not known, or not given), for a just war (R-279) */
+        readonly theRealmItFights?: number | null | undefined;
       }
     | null
     | undefined,
@@ -1711,9 +1722,47 @@ export function botBattleForce(
       );
       return { a, base: theCompanysStrength * (sea ? nav : tac), fly, sea };
     }); // flyers take Tactical (2026-09-23c); `a` so the grid can place by type
+  // a hero's host defending a province of a realm allied with its own (B-09c2 item 11), as the computer realm knows
+  // their standing (a pair it isn't in, it doesn't know: no factor), at the rule's factor for the two realms' creeds
+  const theOwner = opts.theOwnerOfTheProvinceItDefends;
+  const theAllysGround =
+    defending &&
+    c?.player != null &&
+    theOwner != null &&
+    theOwner !== c.player &&
+    botRelationRaw(input, c.player, theOwner) === THE_STATES_TWO_REALMS_STAND_IN.allied
+      ? (THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY[
+          'a-good-realm-and-its-ally-fight-harder-defending-each-others-land'
+        ].theRunner(
+          theCreedARealmFightsWithAsTheComputerRealmKnowsIt(input, c.player),
+          theCreedARealmFightsWithAsTheComputerRealmKnowsIt(input, theOwner),
+        ) ?? 1)
+      : 1;
   return (
     battleLineTotal(rows, width, flank, { terrain, tac: Number(csk.tactical) || 0 }) *
-    botFervourMult(input, c, armies, defendingItsOwnProvince, theDefendingRealm)
+    botFervourMult(input, c, armies, defendingItsOwnProvince, theDefendingRealm) *
+    theAllysGround *
+    theJustWarAsTheComputerRealmKnowsIt(input, c?.player, opts.theRealmItFights)
+  );
+}
+/** R-279 (B-09c2 item 13): the factor a hero's host of realm `theRealm` fights at against realm `theFoe` in a just war,
+ *  as the computer realm knows it: a war of a pair it is one of, at war now, whose declarers its view records; another
+ *  pair's war (an ally's) it doesn't know, so no factor. 1 for none. */
+function theJustWarAsTheComputerRealmKnowsIt(
+  input: TheInputAComputerRealmPlansFrom,
+  theRealm: number | null | undefined,
+  theFoe: number | null | undefined,
+): number {
+  if (theRealm == null || theFoe == null || theRealm === theFoe) return 1;
+  const theOther = theRealm === input.seat ? theFoe : theFoe === input.seat ? theRealm : null;
+  if (theOther === null) return 1;
+  if (botRelationRaw(input, theRealm, theFoe) !== THE_STATES_TWO_REALMS_STAND_IN.atWar) return 1;
+  const theDeclarers = input.view().realms[theOther]?.theRealmsThatDeclaredItsWar ?? [];
+  if (!theDeclarers.includes(theFoe)) return 1;
+  return (
+    THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY[
+      'a-good-realm-fights-a-just-war-against-the-realm-that-declared-it'
+    ].theRunner(theCreedARealmFightsWithAsTheComputerRealmKnowsIt(input, theRealm)) ?? 1
   );
 }
 // B-17bu (R-043, a maintainer's answer of 4 December): a host of another realm's hero, or of a hero of no realm, that
@@ -1836,6 +1885,7 @@ export function botTargetDefence(
           defending: true,
           viewerPi: pi,
           theOwnerOfTheProvinceItDefends: holder,
+          theRealmItFights: pi,
         });
     });
     // the holder's race as the report shows it: none (B-17ce), so its companies' race weighs nothing either

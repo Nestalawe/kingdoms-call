@@ -717,7 +717,7 @@ describe('Diplomacy and victory: properties', () => {
         fc.array(fc.constantFrom(...RELS), { minLength: 6, maxLength: 6 }),
         fc.array(fc.constantFrom(...DECLS), { minLength: 16, maxLength: 16 }),
         fc.array(fc.boolean(), { minLength: 16, maxLength: 16 }),
-        fc.array(fc.constantFrom('Divine', 'Evil', 'Undead', 'Neutral'), { minLength: 4, maxLength: 4 }),
+        fc.array(fc.constantFrom('Divine', 'Good', 'Evil', 'Undead', 'Neutral'), { minLength: 4, maxLength: 4 }),
         (n, rels, decls, meets, creeds) => {
           const b = fresh(n);
           const pairs: [number, number][] = [];
@@ -744,11 +744,15 @@ describe('Diplomacy and victory: properties', () => {
           merge(b, sends);
           settle(b, [diplomacy]);
           const dark = (i: number) => ['Evil', 'Undead'].includes(must(creeds[i], 'a creed'));
+          // R-275: a Good realm allies with no Evil or Undead realm (either way round)
+          const forbidden = (i: number, k: number) =>
+            (creeds[i] === 'Good' && dark(k)) || (creeds[k] === 'Good' && dark(i));
           const valid = (from: number, to: number, cur: Rel) => {
             const v = d(from, to);
             if (v !== 'treat' && v !== 'enemy') return null;
             if (!(metBefore[from] ?? []).includes(to)) return null;
             if (v === 'treat' && n <= 3 && cur === 'neutral') return null;
+            if (v === 'treat' && cur === 'neutral' && forbidden(from, to)) return null;
             return v;
           };
           const overtures: { from: number; kind: string }[][] = b.G.players.map(() => []);

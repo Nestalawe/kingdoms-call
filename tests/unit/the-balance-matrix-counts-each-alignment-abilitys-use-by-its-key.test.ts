@@ -1,5 +1,5 @@
 // The count of each alignment ability's use by its key
-// (tools/the-seeded-games-their-setup-and-their-figures/the-count-of-each-alignment-abilitys-use-by-its-key.ts, B-17c): each of the 61 keys has one counting rule, and a map that leaves one out isn't the map's type. Each
+// (tools/the-seeded-games-their-setup-and-their-figures/the-count-of-each-alignment-abilitys-use-by-its-key.ts, B-17c): each of the 67 keys has one counting rule, and a map that leaves one out isn't the map's type. Each
 // kind of rule counts for the realm it should and only for a realm of its ability's alignment: a line's kind, from the
 // place the line names the realm; an order that takes effect, from the lines it writes when it does (each refusal of
 // each order is no use: A14); a fact, from what the fact records; the state,
@@ -85,8 +85,8 @@ describe('the map', () => {
     expect(aMapLessOneKeyIsNotTheMapsType).toBe(false);
     expect(theWholeMapIsTheMapsType).toBe(true);
   });
-  test('one battle factor is not countable yet and three are stand-ins: 57 of the 61 keys count a use', () => {
-    expect(Object.keys(HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED)).toHaveLength(61);
+  test('one battle factor is not countable yet and three are stand-ins: 63 of the 67 keys count a use', () => {
+    expect(Object.keys(HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED)).toHaveLength(67);
     expect(THE_KEYS_NOT_COUNTABLE_YET).toEqual(['home-of-the-wild']);
     expect(THE_KEYS_COUNTED_BY_A_STAND_IN).toEqual([
       'creatures-follow-without-a-druid',
@@ -108,6 +108,10 @@ describe('the map', () => {
       'the defenders fight with fanatical zeal on consecrated ground: its second target',
     ];
     expect(places).toEqual({
+      'a-good-realm-allies-with-no-evil-or-undead-realm': [
+        "a realm's Treat for an alliance the creeds forbid is refused: each realm it names",
+        'an alliance the creeds forbid ends in peace: each realm it names',
+      ],
       'zeal-of-a-divine-realm': zeal,
       'zeal-of-a-good-realm': zeal,
       'zeal-of-a-druidic-realm': zeal,
@@ -154,6 +158,20 @@ describe('the map', () => {
         'an Evil conqueror presses the beaten folk into the garrison in chains: its actor',
         'terror radiates from a province after an evil victory: the realm whose Terror it lays',
         'terror lingers in a province and its defenders fight demoralised: the realm whose Terror it spends',
+      ],
+      'a-good-realm-and-its-ally-defend-each-others-land': [
+        "a defender rides out to his ally's province under attack: its actor",
+        "a defender rides in to meet a host raised in his ally's province: its actor",
+      ],
+      'a-good-realm-and-its-ally-fight-harder-defending-each-others-land': [
+        "the defender's host defends its ally's ground: each realm it names but its actor",
+      ],
+      'a-good-realm-and-its-ally-exchange-gifts-of-friendship': [
+        "a realm receives its ally's gifts of friendship: its actor",
+      ],
+      'a-good-realm-fights-a-just-war-against-the-realm-that-declared-it': [
+        "the attacker's host fights a just war: its actor",
+        "the defender's host fights a just war: each realm it names but its actor",
       ],
     });
   });
@@ -495,6 +513,25 @@ describe('each kind of rule', () => {
       {},
     );
     expect(theUsesOf('graves-keep-on-undead-land', aTurn({ before, after })), 'one province').toEqual({ 2: 1 });
+  });
+  test('the state (R-276): each ally whose sight a realm shares as the turn ends, of a realm both are at war with and have met', () => {
+    const met = (...r: number[]) => ({ _encountered: r });
+    const after = {
+      ...WORLD,
+      players: WORLD.players.map((p, i) =>
+        i === 4 ? { ...p, ...met(1, 2, 5) } : i === 5 ? { ...p, ...met(1, 4) } : i === 3 ? { ...p, ...met(1) } : p,
+      ),
+      relations: { '4-5': 'allied', '1-4': 'enemy', '1-5': 'enemy', '2-4': 'enemy', '2-5': 'enemy', '1-3': 'enemy' },
+    };
+    // the Good realm 4 and its ally 5 share their sight of the Evil realm 1 (realm 5 never met the Undead realm 2): the
+    // Good realm's use alone counts (the realms of its alignment); the Neutral realm 3 has no ally
+    expect(theUsesOf('a-good-realm-and-its-ally-share-their-sight-of-a-common-enemy', aTurn({ after }))).toEqual({
+      4: 1,
+    });
+    expect(
+      theUsesOf('a-good-realm-and-its-ally-share-their-sight-of-a-common-enemy', aTurn({})),
+      'no alliance',
+    ).toEqual({});
   });
   test('a stand-in from the state: the companies of the risen dead an Undead realm leads', () => {
     expect(theUsesOf('the-risen-dead-follow-only-the-undead', aTurn({})), 'one of two companies').toEqual({ 2: 1 });

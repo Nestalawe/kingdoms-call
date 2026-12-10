@@ -13,10 +13,17 @@ import type {
 } from '../../engine/turn/the-facts-diplomacy-and-victorys-lines-record.ts';
 import { dispFloor } from '../../engine/rules-on-plain-values/a-number-shown-to-a-player-rounded-down.ts';
 import { _TITLE_LABEL } from './the-words-of-the-major-titles-names.ts';
+import { ALIGNMENT_ABILITIES } from '../../content/alignment-abilities-their-keys-names-numbers-and-words.ts';
 
 /** A realm's name, else "Realm N" by its seat. */
 function theRealmsNameOrItsNumber(realm: ARealmAsDiplomacyOrVictoryNamesIt): string {
   return realm.realmName ?? 'Realm ' + String(realm.seat + 1);
+}
+
+/** The creeds that may not ally (R-275), from their row: "a Good realm never allies with an Evil or Undead realm". */
+export function theCreedsThatMayNotAlly(): string {
+  const theRow = ALIGNMENT_ABILITIES['a-good-realm-allies-with-no-evil-or-undead-realm'];
+  return `a ${theRow.alignment} realm never allies with an ${theRow.theCreedsItActsAgainst.join(' or ')} realm`;
 }
 
 /** A share of the world, as the line shows it: a percentage rounded down (dispFloor). */
@@ -33,6 +40,8 @@ export function theWordsOfADiplomacyOrVictoryLine(fact: TheFactOfADiplomacyOrVic
     }
     case 'two realms both seek an alliance so few kings may not forge':
       return `${theRealmsNameOrItsNumber(fact.realm)} and ${theRealmsNameOrItsNumber(fact.otherRealm)} both sought an alliance, but no alliances may be forged in a realm of so few kings — the pact cannot be sealed.`;
+    case "a realm's Treat for an alliance the creeds forbid is refused":
+      return `🕊 ${theRealmsNameOrItsNumber(fact.realm)}'s proposal of an alliance to ${theRealmsNameOrItsNumber(fact.otherRealm)} is refused: ${theCreedsThatMayNotAlly()}. The two realms stay NEUTRAL; peace between them still stands.`;
     case "a realm's overture goes unanswered":
       return `${theRealmsNameOrItsNumber(fact.realm)}'s overture of ${fact.ofPeace ? 'peace' : 'alliance'} to ${theRealmsNameOrItsNumber(fact.otherRealm)} went unanswered this year — relations are unchanged.`;
     case 'war now stands between two realms':

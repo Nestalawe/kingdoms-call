@@ -64,6 +64,14 @@ export type TheFactOfAnEarlyWintersLine =
       thiefNetwork: number;
     }
   | {
+      /** R-278: a realm of an alliance with a Good realm receives its gifts of friendship from one ally. */
+      kind: "a realm receives its ally's gifts of friendship";
+      realmName: string;
+      /** The ally's name, as the world holds it, or null for none. */
+      allyName: string | null;
+      gold: number;
+    }
+  | {
       kind: 'the wages are reckoned';
     }
   | {
@@ -141,6 +149,7 @@ export const THE_AUDIENCE_OF_EACH_KIND_OF_AN_EARLY_WINTERS_LINE: Readonly<
   'the tax collection begins': "its event's",
   "a realm's treasury before the taxes": "its event's",
   'a realm collects its taxes': "its event's",
+  "a realm receives its ally's gifts of friendship": "its event's",
   'the wages are reckoned': "its event's",
   'a realm has no wages to pay': "its event's",
   'a realm owes its wages': "its event's",

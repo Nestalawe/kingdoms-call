@@ -1,6 +1,7 @@
 // ── THE FACTS DIPLOMACY'S AND VICTORY'S LINES RECORD (plan P1-12d16: P1-12's Decisions of 2026-10-29, Decision 3) ──
 // The lines of the turn's diplomacy and of victory (turn/diplomacy-resolution-and-victory-the-reckoning-elimination-
-// concession-and-the-announcement.ts): an overture sent, unanswered or of an alliance so few kings may not forge; war,
+// concession-and-the-announcement.ts): an overture sent, unanswered or of an alliance so few kings may not forge; a
+// Treat for an alliance the creeds forbid, refused (R-275); war,
 // an alliance, its breaking or peace between two realms; the war-front warnings to both sides of a new war; the
 // Reckoning called too early, by no king, short of the bar, or lodged; a claim collapsing; the bar falling as the world
 // grows weary; and the game's end (the Reckoning called at once as the rivals concede, the winner announced, and each
@@ -40,6 +41,13 @@ export type TheFactOfADiplomacyOrVictoryLine =
   | {
       kind: 'two realms both seek an alliance so few kings may not forge';
       /** The realm told, and the other. */
+      realm: ARealmAsDiplomacyOrVictoryNamesIt;
+      otherRealm: ARealmAsDiplomacyOrVictoryNamesIt;
+    }
+  | {
+      /** R-275: a Treat that would ally a Good realm with an Evil or Undead one, refused; told to its sender. */
+      kind: "a realm's Treat for an alliance the creeds forbid is refused";
+      /** The realm told (the sender), and the other. */
       realm: ARealmAsDiplomacyOrVictoryNamesIt;
       otherRealm: ARealmAsDiplomacyOrVictoryNamesIt;
     }
@@ -163,6 +171,7 @@ export const THE_AUDIENCE_OF_EACH_KIND_OF_A_DIPLOMACY_OR_VICTORY_LINE: Readonly<
 > = {
   'a realm is sent an overture': "its event's",
   'two realms both seek an alliance so few kings may not forge': "its event's",
+  "a realm's Treat for an alliance the creeds forbid is refused": "its event's",
   "a realm's overture goes unanswered": "its event's",
   'war now stands between two realms': "its event's",
   'two realms are now allied': "its event's",

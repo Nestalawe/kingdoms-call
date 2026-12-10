@@ -13,7 +13,13 @@ import {
   THE_PHASE_THE_LINE_IS_WRITTEN_IN,
 } from '../turn/events-and-their-audiences.ts';
 import { completeDefendWatches } from '../turn/mercenary-ids-and-battle-records.ts';
-import { applyEvilConquest, areEnemies, setProvinceOwner } from '../realms/relations-and-captures.ts';
+import {
+  applyEvilConquest,
+  areAllied,
+  areEnemies,
+  doesAHostOnDefendRideOutToTheLandOf,
+  setProvinceOwner,
+} from '../realms/relations-and-captures.ts';
 import { creditBattle } from '../titles/title-holders-and-battle-merit.ts';
 import {
   effStat,
@@ -274,7 +280,8 @@ export function runDefendReactions(turnContext: TurnContext, ph: number, intents
       return;
     }
 
-    // Candidate provinces: invaded, his realm's, inside his reaction zone, with a way he can ride there.
+    // Candidate provinces: invaded, his realm's (or, for a Good realm, an ally's against a realm at war with his: R-277),
+    // inside his reaction zone, with a way he can ride there.
     const sc = (seaCap[c.id] ?? '') || 'land';
     const reach = theProvincesAHostOnDefendRidesOutAcross(G.players[c.player]);
     /** The land and sea steps of a way: a step that leaves or enters a sea province is a sea move. */
@@ -296,7 +303,8 @@ export function runDefendReactions(turnContext: TurnContext, ph: number, intents
     armyTotalStr(turnContext, c, here); // his own strength, worked out and read by nothing (below)
     const cands = [...threat.values()].filter((t): t is TheThreatToAProvince & { readonly prov: Province } => {
       const P = t.prov;
-      if (P?.owner !== c.player) return false;
+      if (!P || ![...t.players].every((pl) => doesAHostOnDefendRideOutToTheLandOf(turnContext, c.player, P.owner, pl)))
+        return false;
       if (t.players.has(c.player)) return false; // not our own troops moving about
       if (!inDefendZone(turnContext, c, P, reach)) return false;
       // AK: a fleet can't march inland; ships never cross land (item 14); a ride beyond next door (R-264) only on a way
@@ -356,20 +364,29 @@ export function runDefendReactions(turnContext: TurnContext, ph: number, intents
     emit(turnContext, {
       type: 'move',
       fact:
-        way.length > 1
+        P.owner !== c.player
           ? {
-              kind: 'a defender rides out across his realm under the Shield of the Realm',
+              kind: "a defender rides out to his ally's province under attack",
               heroName: c.name,
               invaderNames: [...target.names],
               provinceName: P.name,
+              allyRealmName: theNameOfAPlayersRealm(turnContext, P.owner),
               theProvincesHeRides: way.length,
             }
-          : {
-              kind: 'a defender rides out to meet a column crossing into a province of his realm',
-              heroName: c.name,
-              invaderNames: [...target.names],
-              provinceName: P.name,
-            },
+          : way.length > 1
+            ? {
+                kind: 'a defender rides out across his realm under the Shield of the Realm',
+                heroName: c.name,
+                invaderNames: [...target.names],
+                provinceName: P.name,
+                theProvincesHeRides: way.length,
+              }
+            : {
+                kind: 'a defender rides out to meet a column crossing into a province of his realm',
+                heroName: c.name,
+                invaderNames: [...target.names],
+                provinceName: P.name,
+              },
       audience: { actor: c.player, realms: [c.player], seen: 'there' },
       province: P.id,
       hero: c.id,
@@ -492,7 +509,9 @@ export function defendAnswerUnitGain(
   if (isVeiled(turnContext, raiser)) return riders; // a veiled host cannot be found to be fought
   const theOwner = prov.owner;
   (asItsGuardReadsIt(G.characters) ?? []).forEach((d: Character | null | undefined) => {
-    if (!d?.alive || d.player !== theOwner || !d._defend?.active) return;
+    if (!d?.alive || d.player == null || !d._defend?.active) return;
+    // his realm's province, or (for a Good realm) an ally's, against a realm at war with his (R-277)
+    if (!doesAHostOnDefendRideOutToTheLandOf(turnContext, d.player, theOwner, raiser.player)) return;
     if ((asItsGuardReadsIt(d.armies) ?? []).length === 0) return; // only generals ride out
     if (d.location === prov.id || asItsGuardReadsIt(d.location) == null) return; // already here — he is a defender anyway
     if (d._defendReactedPhase === ph) return; // one reaction per phase
@@ -528,7 +547,10 @@ export function defendAnswerUnitGain(
     emit(turnContext, {
       type: 'move',
       fact: {
-        kind: 'a defender rides in to meet a host raised in a province of his realm',
+        kind:
+          d.player === theOwner
+            ? 'a defender rides in to meet a host raised in a province of his realm'
+            : "a defender rides in to meet a host raised in his ally's province",
         heroName: d.name,
         raiserName: raiser.name,
         realmTag: theNameOfAPlayersRealm(turnContext, raiser.player),
@@ -595,7 +617,6 @@ export function runDefendMaterializedReactions(turnContext: TurnContext, ph: num
       // Elemental, …) and took it unopposed — he rides out to win it back.
       const _justTaken =
         P._takenByUnitGain?.turn === G.turn && P._takenByUnitGain.ph === ph && P._takenByUnitGain.from === c.player;
-      if (P.id !== c.location && P.owner !== c.player && !_justTaken) continue;
       const foes = (asItsGuardReadsIt(G.characters) ?? []).filter(
         (e: Character | null | undefined): e is Character =>
           !!e?.alive &&
@@ -604,6 +625,11 @@ export function runDefendMaterializedReactions(turnContext: TurnContext, ph: num
           e.location === P.id &&
           (asItsGuardReadsIt(e.armies) ?? []).length > 0,
       );
+      // …or (for a Good realm) an ally's, where every foe is at war with the ally and his realm alike (R-277)
+      const anAllysLandHeAnswers =
+        P.owner !== c.player &&
+        foes.every((e) => doesAHostOnDefendRideOutToTheLandOf(turnContext, c.player, P.owner, e.player));
+      if (P.id !== c.location && P.owner !== c.player && !_justTaken && !anAllysLandHeAnswers) continue;
       if (!foes.length) continue;
       if (P.id !== c.location && !canStepBetween(c, here, P, sc)) continue; // a fleet can't march inland; ships never cross land (item 14)
       const str = foes.reduce((s, e) => s + armyTotalStr(turnContext, e, P), 0);
@@ -679,7 +705,8 @@ export function runDefendMaterializedReactions(turnContext: TurnContext, ph: num
     const _hP = pickBattleCommander(turnContext, quarry, defReinf, _hPooled, prov, false); // best defender commands
     const theLeader = theHostsCommander(_hP.leader); // quarry, or one joining him: never none
     const combinedDef = { ...theLeader, armies: _hPooled };
-    const targetsPi = [c.player, quarry.player].filter((x) => x != null);
+    // the two sides', and the province's owner's, as an ally's whose land he rode out to (R-277: it reads the battle)
+    const targetsPi = [...new Set([c.player, quarry.player, prov.owner])].filter((x) => x != null);
     emit(turnContext, {
       type: 'combat',
       fact: {
@@ -741,12 +768,14 @@ export function runDefendMaterializedReactions(turnContext: TurnContext, ph: num
     }
     prov._hadBattleThisTurn = true;
     // if the defender won and no armed enemy remains, the province is his again (a spell-conquest
-    // is undone the same phase it was made).
+    // is undone the same phase it was made); an ally's province he rode out to stays his ally's (R-277: he fights for
+    // its owner)
     if (
       battle.won &&
       whetherHeLivesNow(c) &&
       c.location === prov.id &&
       prov.owner !== c.player &&
+      !areAllied(turnContext, c.player, prov.owner) &&
       !prov._battleUnresolved
     ) {
       const _enemyLeft = (asItsGuardReadsIt(G.characters) ?? []).some(

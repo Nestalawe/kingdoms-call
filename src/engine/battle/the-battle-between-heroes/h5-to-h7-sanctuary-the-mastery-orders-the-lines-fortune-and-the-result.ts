@@ -17,9 +17,11 @@ import {
   PRIMAL_ARMY_DEFS_P,
 } from '../../../content/kingdoms-call-data.ts';
 import {
+  theFactorARealmsAlignmentStrengthensItsHostInAJustWarBy,
   theFactorASwornCommandersVowStrengthensHisAttackBy,
   theFactorConsecratedGroundWeakensAnAttackersHostBy,
 } from '../../rules/the-registry-of-alignment-abilities.ts';
+import { didTheFoeDeclareAWarOnTheRealmOrItsAlly } from '../../realms/relations-and-captures.ts';
 import { theVowAHeroHolds } from '../../rules-on-plain-values/the-vow-a-hero-holds-and-the-vows-still-free-among-his-realms-heroes.ts';
 import {
   battleDeploy,
@@ -154,6 +156,17 @@ export function sanctuaryTheMasteryOrdersTheLinesTheFortuneAndTheResultOfTheBatt
       theVow: theVowOfTheAttacker,
       theFactor: _vowFactor,
     });
+  // GOOD — a just war (B-09c2 item 13, R-279): each side's host whose realm's alignment holds it fights the harder
+  // against a realm that declared war on its realm or on one of its allies, while that war lasts (the alignment
+  // abilities' registry's runner), among its whole-force factors (R-258)
+  const theJustWarOf = (theRealm: number | null | undefined, theFoe: number | null | undefined) =>
+    theRealm != null && didTheFoeDeclareAWarOnTheRealmOrItsAlly(turnContext, theRealm, theFoe)
+      ? theFactorARealmsAlignmentStrengthensItsHostInAJustWarBy(G.players[theRealm]?.alignment)
+      : null;
+  const _atkJustWar = theJustWarOf(atk.player, def.player);
+  if (_atkJustWar !== null) narrate(narrative, { kind: "the attacker's host fights a just war", atkName: atkSide });
+  const _defJustWar = theJustWarOf(def.player, atk.player);
+  if (_defJustWar !== null) narrate(narrative, { kind: "the defender's host fights a just war", defName: defSide });
   // Post-multiplier base strengths — every battle-level multiplier folded in, BEFORE the dice.
   // BUG FIX: the defender's Tactical bonus was applied TWICE — once per-unit inside pvpArmStr
   // (already folded into defRaw, exactly like the attacker's) and AGAIN as an explicit
@@ -168,6 +181,7 @@ export function sanctuaryTheMasteryOrdersTheLinesTheFortuneAndTheResultOfTheBatt
     { reason: 'duel-morale', m: atkMorale },
     { reason: 'consecrated-ground', m: _consecPenalty },
     { reason: 'the-vow-of-the-banner', m: _vowFactor ?? 1 },
+    { reason: 'a-just-war', m: _atkJustWar ?? 1 },
     { reason: 'sanctuary-wards', m: atkSanct },
     { reason: 'orders', m: atkOrd },
     { reason: 'home-ground', m: atkHomeBonusP },
@@ -179,6 +193,7 @@ export function sanctuaryTheMasteryOrdersTheLinesTheFortuneAndTheResultOfTheBatt
     { reason: 'discoveries', m: defDiscBonus },
     { reason: 'sanctuary-wards', m: defSanct },
     { reason: 'orders', m: defOrd },
+    { reason: 'a-just-war', m: _defJustWar ?? 1 },
   ];
   const _gA: { grid?: BattleGrid } = {},
     _gD: { grid?: BattleGrid } = {};

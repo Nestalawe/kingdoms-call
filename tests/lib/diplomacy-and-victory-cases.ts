@@ -3,7 +3,8 @@
 // (either board: lib/the-board-a-case-is-staged-on-either-way.ts), from plain realms, each with what must be true after
 // it in game terms. Diplomacy: the declarations the realms sent with this turn's orders take effect. A realm offered a
 // Treat is told of the overture, and has met the realm that sent it; a mutual Treat makes peace between enemies, or an
-// alliance between realms at peace (never in a game of three realms or fewer); any declaration of war makes both realms
+// alliance between realms at peace (never in a game of three realms or fewer, nor between a Good realm and an Evil or
+// Undead one, whose Treat is refused and its sender told: R-275); any declaration of war makes both realms
 // enemies, but breaking an alliance leaves them at peace; an overture not answered in kind changes nothing, and its
 // sender is told so; a new war warns both realms of every host standing on the foe's ground, or beside his host.
 // Victory: a king may call the Reckoning from turn 10 if his bloc holds the bar (raised by every ally) and his own realm
@@ -246,6 +247,13 @@ export const unanswered = (from: string, kind: 'peace' | 'alliance', to: string)
   `${from}'s overture of ${kind} to ${to} went unanswered this year — relations are unchanged.`;
 export const blocked = (x: string, y: string) =>
   `${x} and ${y} both sought an alliance, but no alliances may be forged in a realm of so few kings — the pact cannot be sealed.`;
+/** R-275: realm `x`'s Treat for an alliance with `y` is refused, as no Good realm allies with an Evil or Undead one. */
+export const refused = (x: string, y: string) =>
+  `🕊 ${x}'s proposal of an alliance to ${y} is refused: a Good realm never allies with an Evil or Undead realm. The two realms stay NEUTRAL; peace between them still stands.`;
+/** Realm `pi`'s creed. */
+const creedOf = (b: Board, pi: number, alignment: string) => {
+  realm(b, pi)['alignment'] = alignment;
+};
 const units = (n: number) => `${String(n)} unit${n !== 1 ? 's' : ''}`;
 /** The war-front warning to the host's own realm. */
 export const frontOwn = (c: Character, n: number, p: Province, onFoeLand: boolean, foe: string) =>
@@ -564,6 +572,88 @@ export const ALLIANCE_CASES: DiplomacyAndVictoryCase[] = [
             [[2], unanswered(nm(o, 2), 'alliance', nm(o, 0))],
           ],
           overtures: [[], []],
+        },
+      };
+    },
+  },
+  {
+    // R-275 (B-09c2 item 8)
+    name: 'in a game of four, a Good realm and an Evil realm at peace that both send a Treat stay at peace, each told its Treat is refused, neither courted',
+    realms: 4,
+    stage: (b) => {
+      creedOf(b, 1, 'Good');
+      creedOf(b, 3, 'Evil');
+      return sending({ 1: { diplomacy: { 3: 'treat' } }, 3: { diplomacy: { 1: 'treat' } } });
+    },
+    check(o) {
+      const ours = refused(nm(o, 1), nm(o, 3));
+      return {
+        got: {
+          relation: relation(o, 1, 3),
+          said: said(o),
+          line: meta(o, ours),
+          overtures: [overturesIn(o, 1), overturesIn(o, 3)],
+        },
+        want: {
+          relation: 'neutral',
+          said: [
+            [[1], ours],
+            [[3], refused(nm(o, 3), nm(o, 1))],
+          ],
+          line: systemLine([1]),
+          overtures: [[], []],
+        },
+      };
+    },
+  },
+  {
+    name: 'in a game of four, an Undead realm’s Treat to a Good realm at peace alone is refused, and the Good realm is not courted',
+    realms: 4,
+    stage: (b) => {
+      creedOf(b, 1, 'Good');
+      creedOf(b, 3, 'Undead');
+      return sending({ 3: { diplomacy: { 1: 'treat' } } });
+    },
+    check(o) {
+      return {
+        got: { relation: relation(o, 1, 3), said: said(o), overtures: overturesIn(o, 1) },
+        want: { relation: 'neutral', said: [[[3], refused(nm(o, 3), nm(o, 1))]], overtures: [] },
+      };
+    },
+  },
+  {
+    name: 'in a game of four, a Good realm and an Undead realm at war that both send a Treat make peace',
+    realms: 4,
+    stage: (b) => {
+      relate(b, { '0-1': 'enemy', '0-2': 'allied', '1-3': 'enemy' });
+      creedOf(b, 1, 'Good');
+      creedOf(b, 3, 'Undead');
+      return sending({ 1: { diplomacy: { 3: 'treat' } }, 3: { diplomacy: { 1: 'treat' } } });
+    },
+    check(o) {
+      return {
+        got: { relation: relation(o, 1, 3), said: said(o) },
+        want: { relation: 'neutral', said: toEach(1, 3, peace(nm(o, 1), nm(o, 3))) },
+      };
+    },
+  },
+  {
+    name: 'in a game of four, a Good realm and a realm of another creed (Divine) still ally',
+    realms: 4,
+    stage: (b) => {
+      creedOf(b, 1, 'Good');
+      creedOf(b, 3, 'Divine');
+      return sending({ 1: { diplomacy: { 3: 'treat' } }, 3: { diplomacy: { 1: 'treat' } } });
+    },
+    check(o) {
+      return {
+        got: { relation: relation(o, 1, 3), said: said(o) },
+        want: {
+          relation: 'allied',
+          said: [
+            [[1], allied(nm(o, 1), nm(o, 3))],
+            [[3], allied(nm(o, 3), nm(o, 1))],
+          ],
         },
       };
     },

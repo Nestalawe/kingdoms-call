@@ -158,6 +158,7 @@ export {
   doesAnAlignmentBreakAnAllianceIntoWar,
   doesAnAlignmentConquerByADoctrine,
   doesAnAlignmentDeclareWarWithoutWarning,
+  mayRealmsOfTheseAlignmentsBeAllied,
 } from '../engine/rules-on-plain-values/the-creeds-that-war-without-warning-break-an-alliance-into-war-and-conquer-by-a-doctrine.ts';
 export {
   doesAnAlignmentMakeAVictorsChoice,

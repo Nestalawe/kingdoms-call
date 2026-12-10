@@ -1,5 +1,5 @@
 // The bots' valuation of each alignment ability, keyed by the ability (B-17p; BOT-V5, the requirements' answer A12):
-// one entry for each of the 61 rows of ALIGNMENT_ABILITIES (src/content/alignment-abilities-their-keys-names-numbers-
+// one entry for each of the 62 rows of ALIGNMENT_ABILITIES (src/content/alignment-abilities-their-keys-names-numbers-
 // and-words.ts), and no other. A new ability with no entry fails to compile (`satisfies Record<AlignmentAbilitySlug,
 // …>`). The content holds the rules only; what an ability is worth to a bot lives here.
 //
@@ -14,7 +14,9 @@ import type { AlignmentAbilitySlug } from '../../content/alignment-abilities-the
 import {
   doesARealmsAlignmentShieldItsHeroesFromCharm,
   theConquestDoctrineOfARealmsAlignment,
+  theFactorARealmsAlignmentStrengthensItsDefenceOfItsAllysGroundBy,
   theFactorARealmsAlignmentStrengthensItsDefenceOfItsOwnGroundBy,
+  theFactorARealmsAlignmentStrengthensItsHostInAJustWarBy,
   theFervourOfASide,
   theGoldARealmsAlignmentClaimsForEachFoeDestroyed,
   theReturnARealmsAlignmentGivesItsFallen,
@@ -241,5 +243,37 @@ export const THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY = {
     theRunner: doesARealmsAlignmentShieldItsHeroesFromCharm,
     whereTheBotsWeighIt:
       "botCastPlan (spellcraft.ts): a lone enemy hero is no Charm's mark when his realm's creed, as the bot knows it, shields him; an unpaid hero's staying is the turn's",
+  },
+  'a-good-realm-allies-with-no-evil-or-undead-realm': {
+    how: 'chosen by a pass of the plan',
+    thePass:
+      'botDiplomacyTreatsAndWarsByAlignmentTheGrudgeAndAReckoningClaim (bot-diplomacy-treats-and-wars-by-alignment-the-grudge-and-a-reckoning-claim.ts): no Treat for an alliance to a realm at peace whose creed, as the bot knows it, may not ally with its own, by mayRealmsOfTheseAlignmentsBeAllied',
+  },
+  'a-good-realm-and-its-ally-share-their-sight-of-a-common-enemy': {
+    ...THE_TURN_APPLIES_IT,
+    whereTheBotsReadIt:
+      "botSeesChar and botTheGarrisonAsItsViewListsIt (intel.ts): the heroes and garrisons its ally's sight shows, as its view lists them",
+  },
+  'a-good-realm-and-its-ally-defend-each-others-land': {
+    how: 'chosen by a pass of the plan',
+    thePass:
+      "botDefenderPost (specialists.ts): a post's watch counts an ally's land it rides out to as its own, by doesAHostOnDefendOfThisAlignmentRideOutToItsAllysLand; the ride-out and the battle are the turn's",
+  },
+  // its factor defending an ally's province (the runner named), asked with both realms' alignments
+  'a-good-realm-and-its-ally-fight-harder-defending-each-others-land': {
+    how: "asked of the rule's runner, weighed by its kind",
+    theRunner: theFactorARealmsAlignmentStrengthensItsDefenceOfItsAllysGroundBy,
+    whereTheBotsWeighIt:
+      "botBattleForce (intel.ts): a hero's host defending a province of a realm allied with its own, as the computer realm knows the pair's standing",
+  },
+  // the gifts reach the treasury the bots plan from; no choice of theirs makes them (their alliances are their
+  // diplomacy's, which weighs no gift)
+  'a-good-realm-and-its-ally-exchange-gifts-of-friendship': THE_TURN_APPLIES_IT,
+  // its factor in a just war (the runner named), asked with the host's realm's alignment
+  'a-good-realm-fights-a-just-war-against-the-realm-that-declared-it': {
+    how: "asked of the rule's runner, weighed by its kind",
+    theRunner: theFactorARealmsAlignmentStrengthensItsHostInAJustWarBy,
+    whereTheBotsWeighIt:
+      "botBattleForce (intel.ts): a hero's host against the realm it fights, when that realm declared their war, as the computer realm's view records the declarers of its own wars",
   },
 } as const satisfies Record<AlignmentAbilitySlug, TheBotsValuationOfAnAlignmentAbility>;

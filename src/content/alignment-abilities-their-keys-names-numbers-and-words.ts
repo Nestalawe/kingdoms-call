@@ -960,6 +960,86 @@ export const ALIGNMENT_ABILITIES = {
   // B-09b item 12: loyal hearts. Every hero serving a Good realm (R-260) can't be Charmed and stays in its
   // service when it can't pay him.
   'loyal-hearts': { howItIsUsed: 'always on', alignment: 'Good', theNumbers: {} },
+  // B-09c2 item 8 (R-275): a Good realm allies with no Evil or Undead realm. A Treat that would make them allies is
+  // refused (peace is still made), and an alliance between them that stands ends in peace as the next turn begins.
+  // Read in src/engine/rules-on-plain-values/, which the player portal shares (the Diplomacy card's buttons)
+  'a-good-realm-allies-with-no-evil-or-undead-realm': {
+    howItIsUsed: 'always on',
+    alignment: 'Good',
+    theCreedsItActsAgainst: ['Evil', 'Undead'],
+    theNumbers: {},
+  },
+  // B-09c2 item 9 (R-276): a Good realm and its ally each see what the other sees of a realm both are at war with (its
+  // heroes, the hosts they lead and its garrisons), only of a realm both have met. Read in
+  // src/engine/rules-on-plain-values/, which the view asks for each realm
+  'a-good-realm-and-its-ally-share-their-sight-of-a-common-enemy': {
+    howItIsUsed: 'always on',
+    alignment: 'Good',
+    theNumbers: {},
+  },
+  // B-09c2 item 10 (R-277): a Good host on Defend also rides out to its ally's province under attack (R-264 widened), and
+  // a host of a Good realm or of its ally standing in the other's province joins its defence in the battle, against a
+  // realm its own is at war with. Read in src/engine/rules-on-plain-values/
+  'a-good-realm-and-its-ally-defend-each-others-land': {
+    howItIsUsed: 'always on',
+    alignment: 'Good',
+    theNumbers: {},
+  },
+  // B-09c2 item 11: a host of a Good realm or of its ally (either way) defending the other's province, against a realm
+  // at war with both, fights at a factor, multiplied with the battle's other factors (R-258); Shield of the Realm's is
+  // the owner's own, so the two never meet on one side
+  'a-good-realm-and-its-ally-fight-harder-defending-each-others-land': {
+    howItIsUsed: 'always on',
+    alignment: 'Good',
+    theNumbers: {
+      theStrengthDefendingTheAllysLand: {
+        value: 1.25,
+        writtenAs: 'as a multiplier',
+        inItsCreedsSection: 'fights at {N} in its defence',
+        inTheReportsSummary: 'fights at {N} in its defence',
+        inTheJoinForm: "fight at {N} in the defence of each other's provinces",
+      },
+    },
+  },
+  // B-09c2 item 12 (R-278): each realm of an alliance with a Good realm earns gold at Early Winter each turn from the turn
+  // after they ally: the first allied turn's gift, then a rise each turn after, with no cap. Read in
+  // src/engine/rules-on-plain-values/
+  'a-good-realm-and-its-ally-exchange-gifts-of-friendship': {
+    howItIsUsed: 'always on',
+    alignment: 'Good',
+    theNumbers: {
+      theGiftOfTheFirstAlliedTurn: {
+        value: 2,
+        writtenAs: 'as it is',
+        inItsCreedsSection: '{N}g its first turn allied',
+        inTheReportsSummary: '{N}g its first turn allied',
+        inTheJoinForm: '{N}g the first turn allied',
+      },
+      theRiseEachAlliedTurn: {
+        value: 2,
+        writtenAs: 'as it is',
+        inItsCreedsSection: 'rising {N}g each turn after, with no limit',
+        inTheReportsSummary: 'rising {N}g each turn after, with no limit',
+        inTheJoinForm: 'rising {N}g each turn after',
+      },
+    },
+  },
+  // B-09c2 item 13 (R-279): a host of a Good realm fights at a factor against a realm that declared war on the Good
+  // realm or on one of its allies, while that war lasts, attacking or defending, multiplied with the battle's other
+  // factors (R-258)
+  'a-good-realm-fights-a-just-war-against-the-realm-that-declared-it': {
+    howItIsUsed: 'always on',
+    alignment: 'Good',
+    theNumbers: {
+      theStrengthInAJustWar: {
+        value: 1.25,
+        writtenAs: 'as a multiplier',
+        inItsCreedsSection: 'fight at {N} against a realm that declared war on you or your ally',
+        inTheReportsSummary: 'fight at {N} against a realm that declared war on you or your ally',
+        inTheJoinForm: 'fight at {N} against a realm that declared war on them or their ally',
+      },
+    },
+  },
 } as const satisfies Readonly<Record<string, AnAlignmentAbility>>;
 
 /** An ability's slug: a key of the rows. */

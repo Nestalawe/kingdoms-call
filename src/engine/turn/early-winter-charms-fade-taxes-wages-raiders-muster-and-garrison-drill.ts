@@ -74,6 +74,12 @@ import {
   theWageOfACompanyUnderItsLeader,
   type AMinorTitlesGoldBeyondTheTax,
 } from '../rules/the-registry-of-the-economys-rules.ts';
+import { areAllied } from '../realms/relations-and-captures.ts';
+import { relKeyOf } from '../rules-on-plain-values/how-two-realms-stand-the-key-of-the-pair-and-the-state-its-entry-holds.ts';
+import {
+  doAlliesOfTheseAlignmentsExchangeGiftsOfFriendship,
+  theGiftOfFriendshipInTheTurn,
+} from '../rules-on-plain-values/a-good-realm-and-its-ally-exchange-gifts-of-friendship.ts';
 import type { TurnContext } from './context.ts';
 import type { AGarrisonCompanyDrilledAGrade, ATitlesPerkOfGold } from './the-facts-early-winters-lines-record.ts';
 import type { Character, Realm } from '../../schemas/saved-game-state.ts';
@@ -100,6 +106,8 @@ import type { Character, Realm } from '../../schemas/saved-game-state.ts';
 /** The state as Early Winter reads it. The world's provinces are read both ways (provincesOrNone, below). */
 interface TheStateAsEarlyWinterReadsIt {
   readonly turn: number;
+  // the first allied turn of each pair allied now (R-278), guarded: a staged world may hold none
+  readonly theTurnEachAllianceBegan?: Readonly<Partial<Record<string, number>>> | null;
   readonly characters?: readonly Character[] | null;
   readonly players: readonly ARealmAsEarlyWinterReadsIt[];
   // the map's size: discTaxAdd reads it (a coastal province's discovery)
@@ -314,6 +322,30 @@ export function earlyWinterCharmsFadeTaxesWagesRaidersMusterAndGarrisonDrill(tur
         hero: THE_HERO_WHOSE_ORDER_IS_RESOLVING,
         phase: THE_PHASE_THE_LINE_IS_WRITTEN_IN,
       });
+    // R-278 (B-09c2 item 12): gifts of friendship, from each ally of an alliance with a Good realm, from the alliance's
+    // first allied turn on (its record, kept by diplomacy), neither realm eliminated
+    const theFirstAlliedTurns: Readonly<Partial<Record<string, number>>> = G.theTurnEachAllianceBegan ?? {};
+    G.players.forEach((q) => {
+      if (q.id === pi || p._eliminated || q._eliminated || !areAllied(turnContext, pi, q.id)) return;
+      if (!doAlliesOfTheseAlignmentsExchangeGiftsOfFriendship(p.alignment, q.alignment)) return;
+      const theFirstAlliedTurn = theFirstAlliedTurns[relKeyOf(pi, q.id)];
+      if (theFirstAlliedTurn == null) return;
+      const theGift = theGiftOfFriendshipInTheTurn(G.turn, theFirstAlliedTurn);
+      if (theGift <= 0) return;
+      p.gold = (p.gold || 0) + theGift;
+      emit(turnContext, {
+        type: 'system',
+        fact: {
+          kind: "a realm receives its ally's gifts of friendship",
+          realmName: p.name,
+          allyName: q.name || null,
+          gold: theGift,
+        },
+        audience: { actor: p.id, realms: [p.id] },
+        hero: THE_HERO_WHOSE_ORDER_IS_RESOLVING,
+        phase: THE_PHASE_THE_LINE_IS_WRITTEN_IN,
+      });
+    });
   });
   emit(turnContext, {
     type: 'system',

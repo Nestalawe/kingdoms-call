@@ -8,6 +8,7 @@ import type {
   ARealmAsALineBeforeTheFirstPhaseNamesIt,
   TheFactOfALineBeforeTheFirstPhase,
 } from '../../engine/turn/the-facts-the-lines-before-the-first-phase-record.ts';
+import { theCreedsThatMayNotAlly } from './the-words-of-diplomacy-and-victorys-lines.ts';
 
 /** A realm's name, else "Realm N" by its seat (a war without warning). */
 function theRealmsNameOrItsNumber(realm: ARealmAsALineBeforeTheFirstPhaseNamesIt): string {
@@ -26,6 +27,8 @@ export function theWordsOfALineBeforeTheFirstPhase(fact: TheFactOfALineBeforeThe
       const lostNames = fact.leadsSetAsideNames.join(', ');
       return `💡 ${fact.chosenByTheRealm ? `${fact.realmName} pursues` : `No choice was sent, so ${fact.realmName}'s scholars choose for themselves and pursue`} **${fact.discoveryName}** (${fact.category}), found by ${fact.finderName ?? 'a scholar'} last turn. ${fact.description}${lostNames ? ` The other lead — ${lostNames} — is set aside and forgotten for good.` : ''}`;
     }
+    case 'an alliance the creeds forbid ends in peace':
+      return `💔 The alliance between ${theRealmsNameOrItsNumber(fact.first)} and ${theRealmsNameOrItsNumber(fact.second)} ends: ${theCreedsThatMayNotAlly()}. The two realms are NEUTRAL once more — neither may march an army across the other's border.`;
     case 'an Evil or Undead realm declares war without warning':
       return `⚔ ${theRealmsNameOrItsNumber(fact.declarer)} declares war on ${theRealmsNameOrItsNumber(fact.foe)} and marches without warning — ${fact.undead ? 'the dead keep no truce' : 'the wicked keep no faith'}. War stands between the two realms from this very season.`;
     case "a realm's diplomacy is set aside before the Safe Start ends":

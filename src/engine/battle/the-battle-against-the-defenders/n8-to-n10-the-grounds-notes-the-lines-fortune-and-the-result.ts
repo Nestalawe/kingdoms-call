@@ -20,10 +20,12 @@ import {
   theAlignmentASideFightsUnder,
   theChanceOfZealARealmsAlignmentGivesASide,
   theChanceOfZealOfADefenderOnConsecratedGround,
+  theFactorARealmsAlignmentStrengthensItsHostInAJustWarBy,
   theFactorASwornCommandersVowStrengthensHisAttackBy,
   theFactorConsecratedGroundWeakensAnAttackersHostBy,
   theFervourOfASide,
 } from '../../rules/the-registry-of-alignment-abilities.ts';
+import { didTheFoeDeclareAWarOnTheRealmOrItsAlly } from '../../realms/relations-and-captures.ts';
 import { theVowAHeroHolds } from '../../rules-on-plain-values/the-vow-a-hero-holds-and-the-vows-still-free-among-his-realms-heroes.ts';
 import {
   battleDeploy,
@@ -454,6 +456,14 @@ export function theGroundsNotesTheLinesTheFortuneAndTheResultOfTheBattleAgainstT
       theVow: theVowOfTheCommander,
       theFactor: _vowFactorNPC,
     });
+  // GOOD — a just war (B-09c2 item 13, R-279): the attacker's host, its realm's alignment holding it, fights the harder
+  // against the province's owner when the owner declared war on its realm or on one of its allies, while that war
+  // lasts (the alignment abilities' registry's runner). The defenders are the owner's garrison or a guard, no host.
+  const _atkJustWarNPC =
+    c.player != null && didTheFoeDeclareAWarOnTheRealmOrItsAlly(turnContext, c.player, prov.owner)
+      ? theFactorARealmsAlignmentStrengthensItsHostInAJustWarBy(G.players[c.player]?.alignment)
+      : null;
+  if (_atkJustWarNPC !== null) narrate(narrative, { kind: "the attacker's host fights a just war", atkName: atkSide });
   // Post-multiplier base strengths — every battle-level multiplier (fanaticism, discoveries,
   // morale, home/defensive bonus, illusory, consecrate) folded in, BEFORE the dice.
   // 2026-09-24 (Toby): whole-force multipliers per unit BEFORE pre-battle damage (finishSide). These
@@ -466,6 +476,7 @@ export function theGroundsNotesTheLinesTheFortuneAndTheResultOfTheBattleAgainstT
     { reason: 'discoveries', m: finalAtkMod },
     { reason: 'consecrated-ground', m: _consecNPCFactor },
     { reason: 'the-vow-of-the-banner', m: _vowFactorNPC ?? 1 },
+    { reason: 'a-just-war', m: _atkJustWarNPC ?? 1 },
     { reason: 'sanctuary-wards', m: atkSanct },
   ];
   const _nDefFM: AForceWideModifierOfASide[] = [

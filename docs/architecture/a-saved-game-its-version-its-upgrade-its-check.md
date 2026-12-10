@@ -47,6 +47,11 @@ the turn reads it.
   shape: the step alone does. The grave's, the items' and the diplomacy's readers keep theirs (tests stage graves
   without `served`; the items' readers serve today's items and the player page's copies too; the diplomacy's readers
   map any word). `ensureAllLairHoards` stays in the turn: it draws dice every turn.
+- **Version 3's step** (B-09c2, `src/engine/saves/version-3-the-records-of-the-diplomacy-an-older-save-is-given.ts`),
+  after version 2's, once, on a save below version 3: each record of the diplomacy version 3 requires, one mend a
+  record in a list: the turn each alliance began (`theTurnEachAllianceBegan`, R-278), each pair allied in the save
+  counting from the save's turn; and the realms that declared each war (`theRealmsThatDeclaredEachWar`, R-279), empty:
+  an older save's wars have no declarer. Checked by `tests/unit/a-good-realm-and-its-ally-exchange-gifts-of-friendship-each-allied-turn.test.ts`.
 - **What checks it:** `tests/unit/a-saved-games-old-shapes-are-mended-before-the-turn.test.ts` (each old shape staged on
   a new world and mended, version 2's on the version-1 fixture; the upgrade run twice equals once; a new world changes only by a known list: Mithril Armour's
   tier, the guardians' cut) and
@@ -73,7 +78,7 @@ the turn reads it.
   Lair, Research, Practice Skill, Explore, Rest, a mastery at its level, Release Hero once a game), so the games save
   Release Hero's `_releasedBy` and a spied hero's entry too.
 - **The version**: a save holds the number of its shape, `schemaVersion`, at its top level; a save without
-  one is version 0 (every live save before P1-15c). Version 1 is the shape the six passes leave; version 2, an older save's shapes mended once (above). The number this build
+  one is version 0 (every live save before P1-15c). Version 1 is the shape the six passes leave; version 2, an older save's shapes mended once; version 3, the records of the diplomacy (above). The number this build
   writes is in `src/engine/saves/the-saved-games-version-this-build-writes.ts`, a file that imports nothing, so world
   generation writes it on a new world without loading the passes. `upgradeGameState` refuses a save from a newer
   build, before anything changes (`resolveTurn` throws "Could not read the saved game: This game was saved by a newer

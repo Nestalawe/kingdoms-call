@@ -10,6 +10,11 @@ import {
 } from '../content/kingdoms-call-data.ts';
 import { THE_ALIGNMENT_ORDERS } from '../content/alignment-abilities-their-keys-names-numbers-and-words.ts';
 import { theAlignmentARealmReadsAs } from '../engine/rules-on-plain-values/the-alignment-a-realm-reads-as-its-own-or-the-one-a-realm-of-none-reads-as.ts';
+import { THE_STATES_TWO_REALMS_STAND_IN } from '../content/the-relations-between-two-realms-the-three-states-a-pair-stands-in-and-the-treat-declaration.ts';
+import {
+  doAlliesOfTheseAlignmentsExchangeGiftsOfFriendship,
+  theGiftOfFriendshipInTheTurn,
+} from '../engine/rules-on-plain-values/a-good-realm-and-its-ally-exchange-gifts-of-friendship.ts';
 import { theVowAHeroHolds } from '../engine/rules-on-plain-values/the-vow-a-hero-holds-and-the-vows-still-free-among-his-realms-heroes.ts';
 import {
   ARMY_COST_MASTER,
@@ -1174,7 +1179,19 @@ export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheR
     (sm, ch) => sm + theGoldAHerosMasteriesAddBeyondTheTax({ heHoldsTheThiefNetwork: perkTier(ch, 'thief') > 0 }),
     0,
   );
+  // R-278 (B-09c2 item 12), the collector's mirror: next turn's gifts of friendship, from each ally of an alliance with
+  // a Good realm, as the realm's view records its first allied turn (neither realm eliminated)
+  const giftsOfFriendshipG = player._eliminated
+    ? 0
+    : view.realms.reduce((theGifts, r) => {
+        if (r.index === playerIndex || r.eliminated || r.relation !== THE_STATES_TWO_REALMS_STAND_IN.allied)
+          return theGifts;
+        if (r.theFirstTurnOfItsAlliance == null) return theGifts;
+        if (!doAlliesOfTheseAlignmentsExchangeGiftsOfFriendship(player.alignment, r.alignment)) return theGifts;
+        return theGifts + theGiftOfFriendshipInTheTurn(view.turn, r.theFirstTurnOfItsAlliance);
+      }, 0);
   const taxIncome =
+    giftsOfFriendshipG +
     provTaxIncome +
     taxBonus +
     perProvBonus +
@@ -1310,6 +1327,7 @@ export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheR
       rawTaxBase: _rawTaxBase,
       sageDiscG,
       thiefStipend,
+      giftsOfFriendshipG,
       taxBonus,
       perProvBonus,
       taxBonusCapG: _taxCapR,
@@ -1888,6 +1906,18 @@ function worldMetaOf(view: PlayerView) {
       // the hero lists and the Encounter target list all use the ONE rule in enemyCharVisibleTo (line of
       // sight, Invisibility, Spy pierce, Spy-contest in owned land, flat unspotted cloak elsewhere): the
       // view applies it (heroesOnTheMap).
+      // the garrison its ally sees here (B-09c2, R-276), of a realm both are at war with and have met: on the border and
+      // remembered tiers, as the live tier shows a garrison (type and quality only)
+      const theGarrisonItsAllySees = () =>
+        p.seen.itsAllySeesTheGarrison
+          ? {
+              garrisonArmies: whatTheViewHandsWhereItSeesIt(p.garrison, 'garrison').map((a) => ({
+                type: a.type,
+                quality: a.quality,
+                unitName: a.unitName ?? '',
+              })),
+            }
+          : {};
       const liveChars = () =>
         whatTheViewHandsWhereItSeesIt(p.heroesOnTheMap, 'heroes on the map')
           .map((c) => {
@@ -2064,6 +2094,7 @@ function worldMetaOf(view: PlayerView) {
                 ..._clairCharsHere(),
               ],
           ownArmyHere: _ownArmyHere, // D2: next to a spied province
+          ...theGarrisonItsAllySees(),
         };
       } else if (memo) {
         // Remembered: frozen at the last phase one of your characters could see it. Core info and
@@ -2089,17 +2120,18 @@ function worldMetaOf(view: PlayerView) {
           // orange (battle still raging) and purple (personal combat) — now share exactly one
           // visibility rule: owned, live or border.
           features: asItsGuardReadsIt(memo.features) ?? [],
-          // within its watch-fires (B-09c1, R-274): the heroes of realms at war with it leading companies here, as the
-          // view passes them, besides the one its Clairvoyance watches
+          // within its watch-fires (B-09c1, R-274) or its allies' sight (B-09c2, R-276): the heroes of realms at war
+          // with it that these show here, as the view passes them, besides the one its Clairvoyance watches
           characters: p.seen.nextToSpied
             ? liveChars()
-            : p.seen.withinTheWatchFires && p.heroesOnTheMap
+            : (p.seen.withinTheWatchFires || p.seen.withinItsAlliesSight) && p.heroesOnTheMap
               ? [
                   ...liveChars().filter((c) => !(p.seen.watchedHeroThere && c.id === _clairChar?.id)),
                   ..._clairCharsHere(),
                 ]
               : _clairCharsHere(),
           ownArmyHere: _ownArmyHere, // D2: next to a spied province
+          ...theGarrisonItsAllySees(),
         };
       } else {
         // Unknown — just the grid position so we can draw an empty hex.

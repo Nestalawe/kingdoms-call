@@ -7,6 +7,7 @@ import {
   nearSpiedProvIds,
   theProvincesNextToTheLandARealmHolds,
   type SightContext,
+  type TheSightOfAnAllyItShares,
 } from './heroes-in-sight-features-discovered-and-army-size-bands.ts';
 import { asItsGuardReadsIt } from '../rules-on-plain-values/a-guarded-value-read-as-it-is-and-a-skill-held-above-nothing.ts';
 import type { GameState } from '../../schemas/saved-game-state.ts';
@@ -16,6 +17,15 @@ export interface TheThreeSourcesOfARealmsSight {
   owned: Set<number>;
   heroesThere: Set<number>;
   spied: Set<number>;
+}
+
+/** An ally's sight as the realm that shares it hands it in (B-09c2, R-276): the ally, its three sources, the provinces
+ *  its watch-fires reach (none: it reads none), and the realms whose heroes it shows. */
+export interface TheSourcesOfAnAllysSight {
+  ally: number;
+  sources: TheThreeSourcesOfARealmsSight;
+  withinTheWatchFires: Set<number>;
+  theRealmsItShows: readonly number[];
 }
 
 /** The sight rule's context (enemyCharVisibleTo's): the three sources, the same sets, and `nearSpied`. */
@@ -34,6 +44,7 @@ export function theProvincesInSightNow(sources: TheThreeSourcesOfARealmsSight): 
 export function theSightContextOfARealm(
   state: GameState,
   sources: TheThreeSourcesOfARealmsSight,
+  theAlliesItSharesSightWith: readonly TheSourcesOfAnAllysSight[] = [],
 ): TheSightContextOfARealm {
   return {
     ownedProvIds: sources.owned,
@@ -41,7 +52,34 @@ export function theSightContextOfARealm(
     spiedThisTurn: sources.spied,
     nearSpied: nearSpiedProvIds(state, sources.spied),
     nextToOwned: theProvincesNextToTheLandARealmHolds(state, sources.owned),
+    // the allies' sight it shares (R-276), each by the ally's own sources alone: none where it shares none
+    ...(theAlliesItSharesSightWith.length > 0
+      ? { theAlliesSight: theAlliesItSharesSightWith.map((a) => theSightOfAnAlly(state, a)) }
+      : {}),
   };
+}
+
+/** An ally's sight as the rule reads it (R-276): its own context, its watch-fires', and the realms it shows. */
+function theSightOfAnAlly(state: GameState, a: TheSourcesOfAnAllysSight): TheSightOfAnAllyItShares {
+  return {
+    ally: a.ally,
+    sight: { ...theSightContextOfARealm(state, a.sources), withinTheWatchFires: a.withinTheWatchFires },
+    theRealmsItShows: a.theRealmsItShows,
+  };
+}
+
+/** The provinces an ally's sight the realm shares reaches (R-276): each it has in sight now, those next to a province
+ *  it spied, those next to its land and those its watch-fires reach. There the realm's map shows the heroes that sight
+ *  shows. */
+export function theProvincesAnAllysSightReaches(sight: SightContext): Set<number> {
+  return new Set([
+    ...sight.ownedProvIds,
+    ...sight.ownCharLocs,
+    ...sight.spiedThisTurn,
+    ...(sight.nearSpied ?? []),
+    ...(sight.nextToOwned ?? []),
+    ...(sight.withinTheWatchFires ?? []),
+  ]);
 }
 
 /** The provinces whose `visitedBy` names the realm, in the world's order. */

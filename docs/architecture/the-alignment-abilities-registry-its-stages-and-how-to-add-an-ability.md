@@ -91,10 +91,11 @@ always (even at 0, and when a fervour wins); against a province's defenders the 
 
 **The Druid waiver** (Druidic Creatures, Evil Monsters: two rows, no number) is read by `druidNeedWaivedByAlignment`
 in `src/engine/rules-on-plain-values/`, which the player portal shares and which may import only `src/content`: it
-reads the rows' alignments, the realm's or the leader's own, and their entries have no stage (the
-registry's unit test lists them). The player portal reads two more rows from `src/content` itself (B-06bs): the order
-form's Research forecast adds Neutral's scholars' points for a realm of the row's alignment, and the report screen's
-guide to the beasts names Home of the Wild's and Savage Fury's factors for a realm of each row's alignment. The words that restate a
+reads the rows' alignments, the realm's or the leader's own; their entries have no stage (the registry's unit test
+lists them). So are `mayRealmsOfTheseAlignmentsBeAllied` (R-275: the turn, the bots, the Diplomacy card) and
+`theRealmsAnAllysSightShows` (R-276: the view). The portal reads two more rows from `src/content` (B-06bs): the
+Research forecast adds Neutral's scholars' points, and the beasts' guide names Home of the Wild's and Savage Fury's
+factors, for a realm of its row's alignment. The words that restate a
 creed's rule read its rows too (B-06bt): Bless Province's hint, consecrated ground's tax and cut, war without warning, a
 broken alliance, the kings' first skills and the one Divine and one Undead realm a game in the portal
 (`ui/player/the-words-the-player-portal-writes-of-an-alignments-rule-read-from-its-rows.ts`), the battle lines' and

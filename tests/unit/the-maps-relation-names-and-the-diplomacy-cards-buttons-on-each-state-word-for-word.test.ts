@@ -138,6 +138,66 @@ describe("the Diplomacy card's badges and buttons on each standing", () => {
     });
   });
 
+  // R-275 (B-09c2 item 8): a Good realm allies with no Evil or Undead realm
+  const NO_ALLIANCE =
+    '<em style="font-size:.78rem;color:#3a3224">A Good realm never allies with an Evil or Undead realm.</em>';
+  const theCardOfCreeds = (own: string, theirs: Record<string, string>, choices: Record<number, string> = {}) => {
+    g['diploChoices'] = { ...choices };
+    const el = page.getElementById('here');
+    _renderDiplomacyInto(
+      el,
+      {
+        kingdom: { alignment: own },
+        diplomacy: {
+          alliancesAllowed: true,
+          known: THE_REALMS.map((r) => ({ ...r, alignment: theirs[r.name] ?? 'Divine' })),
+        },
+      },
+      true,
+    );
+    const entries: Record<string, string> = {};
+    for (const entry of Array.from(el?.children ?? [])) {
+      const name = entry.querySelector('strong')?.textContent ?? '';
+      const controls = entry.children[1];
+      if (controls) entries[name] = controls.innerHTML;
+    }
+    return { entries, help: el?.lastElementChild?.textContent ?? '' };
+  };
+
+  test.for([
+    ['Good', 'Evil'],
+    ['Good', 'Undead'],
+    ['Evil', 'Good'],
+    ['Undead', 'Good'],
+  ] as const)(
+    'a crown of %s at peace with a realm of %s may only declare war, and is told why; at war, it may still propose peace',
+    ([own, theirs]) => {
+      const { entries } = theCardOfCreeds(own, { Osk: theirs, Ael: theirs });
+      expect(entries['Osk'], 'Neutral').toBe(`${button(1, 'enemy', RED, 'Declare War')} ${NO_ALLIANCE}`);
+      expect(entries['Ael'], 'at war').toBe(button(3, 'treat', GREEN, 'Propose Peace'));
+    },
+  );
+
+  test('a Good crown at peace with a realm of another creed may still propose an alliance', () => {
+    const { entries } = theCardOfCreeds('Good', { Osk: 'Neutral' });
+    expect(entries['Osk']).toBe(
+      `${button(1, 'treat', GREEN, 'Propose Alliance')} ${button(1, 'enemy', RED, 'Declare War')}`,
+    );
+  });
+
+  test('a Treat pending to a realm no alliance may be made with is dropped, and the card offers war alone', () => {
+    const { entries } = theCardOfCreeds('Good', { Osk: 'Evil' }, { 1: 'treat' });
+    expect(entries['Osk']).toBe(`${button(1, 'enemy', RED, 'Declare War')} ${NO_ALLIANCE}`);
+    expect(g['diploChoices']).toEqual({});
+  });
+
+  test("the card's help says a Good realm never allies with an Evil or Undead realm, and that peace is allowed", () => {
+    const { help } = theCardOfCreeds('Divine', {});
+    expect(help).toContain(
+      'A Good realm never allies with an Evil or Undead realm: a Treat that would ally them is refused, but they may still make peace, and an alliance between them that stands ends in peace as the next turn begins.',
+    );
+  });
+
   test('a declaration of no kind names none', () => {
     const view = theCard('Good', true, { 1: 'peace' }, false);
     expect(view['Osk']?.controls).toBe(

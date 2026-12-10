@@ -16,7 +16,12 @@ import {
   reckoningOwnShare,
   reckoningWinner,
 } from '../titles/reckoning.ts';
-import { areAllied, realmHasMet } from '../realms/relations-and-captures.ts';
+import {
+  areAllied,
+  realmHasMet,
+  theRealmsThatDeclaredThePairsWarKeptInStep,
+  theTurnThePairsAllianceBeganKeptInStep,
+} from '../realms/relations-and-captures.ts';
 import {
   relKeyOf,
   theStateThePairsEntryHolds,
@@ -31,7 +36,10 @@ import type { TurnContext } from './context.ts';
 import type { TheFactOfADiplomacyOrVictoryLine } from './the-facts-diplomacy-and-victorys-lines-record.ts';
 import type { ARealmsStanding } from '../titles/reckoning.ts';
 import { asItsGuardReadsIt } from '../rules-on-plain-values/a-guarded-value-read-as-it-is-and-a-skill-held-above-nothing.ts';
-import { doesAnAlignmentBreakAnAllianceIntoWar } from '../rules-on-plain-values/the-creeds-that-war-without-warning-break-an-alliance-into-war-and-conquer-by-a-doctrine.ts';
+import {
+  doesAnAlignmentBreakAnAllianceIntoWar,
+  mayRealmsOfTheseAlignmentsBeAllied,
+} from '../rules-on-plain-values/the-creeds-that-war-without-warning-break-an-alliance-into-war-and-conquer-by-a-doctrine.ts';
 import type { Character, Realm } from '../../schemas/saved-game-state.ts';
 import {
   THE_STATE_A_PAIR_WITH_NO_ENTRY_STANDS_IN,
@@ -46,7 +54,8 @@ import { THE_DIPLOMACY_LADDER } from '../../content/the-diplomacy-ladder-a-mutua
 //   1. diplomacy resolution: the declarations the realms sent with this turn's orders take effect, so the new relations
 //      stand for next turn. A realm offered a Treat is told of the overture (and has now met the realm that sent it); a
 //      mutual Treat moves the pair one step (enemy to neutral to allied; no alliance in a game of three realms or
-//      fewer); any war declaration makes both enemies, but breaking an alliance leaves the pair neutral unless the
+//      fewer; none between a Good realm and an Evil or Undead one, whose Treat is refused, its sender told, R-275); any
+//      war declaration makes both enemies, but breaking an alliance leaves the pair neutral unless the
 //      breaker is Evil or Undead; an overture not answered in kind changes nothing, and its sender is told so; a new war
 //      warns the hosts on the foe's ground (or beside his host) of next Spring's war front;
 //   2. victory: the Reckoning (a claim lodged by a king whose bloc clears the bar; a claim that collapses or is judged;
@@ -74,7 +83,7 @@ export function diplomacyResolutionOverturesPeaceAlliancesWarAndWarFrontWarnings
     (asItsGuardReadsIt(G.players) ?? []).forEach((p: Realm | null | undefined) => {
       if (p) p._overturesIn = [];
     });
-    const validDecl = (from: number, to: number) => {
+    const theDeclarationAsItMayStand = (from: number, to: number) => {
       const d = diploDeclarations[from]?.[to];
       if (d !== THE_TREAT_DECLARATION && d !== THE_DIPLOMACY_LADDER.aWarIsDeclaredAs) return null;
       if (!realmHasMet(turnContext, from, to)) return null; // must have met them
@@ -92,8 +101,36 @@ export function diplomacyResolutionOverturesPeaceAlliancesWarAndWarFrontWarnings
         return null;
       return d;
     };
+    // R-275 (B-09c2 item 8): a Treat that would ally a Good realm with an Evil or Undead one (the pair at peace) is
+    // refused, its creeds read from their rows: the realm it was sent to is not
+    // courted, and the sender is told why. Peace between them (a Treat from war) is made as ever.
+    const aTreatForAnAllianceTheCreedsForbid = (from: number, to: number) => {
+      if (theDeclarationAsItMayStand(from, to) !== THE_TREAT_DECLARATION) return false;
+      return (
+        theStateThePairsEntryHolds(G.relations, from, to) === THE_STATES_TWO_REALMS_STAND_IN.neutral &&
+        !mayRealmsOfTheseAlignmentsBeAllied(G.players[from]?.alignment, G.players[to]?.alignment)
+      );
+    };
+    const validDecl = (from: number, to: number) =>
+      aTreatForAnAllianceTheCreedsForbid(from, to) ? null : theDeclarationAsItMayStand(from, to);
+    const tellTheTreatIsRefused = (from: number, to: number) => {
+      emit(turnContext, {
+        type: 'system',
+        fact: {
+          kind: "a realm's Treat for an alliance the creeds forbid is refused",
+          realm: { realmName: (G.players[from]?.name ?? '') || null, seat: from },
+          otherRealm: { realmName: (G.players[to]?.name ?? '') || null, seat: to },
+        },
+        audience: { actor: null, realms: [from] },
+        hero: THE_HERO_WHOSE_ORDER_IS_RESOLVING,
+        phase: THE_PHASE_THE_LINE_IS_WRITTEN_IN,
+        system: true,
+      });
+    };
     for (let a = 0; a < np; a++) {
       for (let b = a + 1; b < np; b++) {
+        if (aTreatForAnAllianceTheCreedsForbid(a, b)) tellTheTreatIsRefused(a, b);
+        if (aTreatForAnAllianceTheCreedsForbid(b, a)) tellTheTreatIsRefused(b, a);
         const da = validDecl(a, b),
           db = validDecl(b, a);
         if (!da && !db) continue;
@@ -198,7 +235,15 @@ export function diplomacyResolutionOverturesPeaceAlliancesWarAndWarFrontWarnings
           });
           continue;
         }
+        // R-279: the realms of the pair that declared war this turn (an Evil or Undead crown breaking an alliance into
+        // war among them, R-044)
+        const theDeclarers = [
+          ...(da === THE_DIPLOMACY_LADDER.aWarIsDeclaredAs ? [a] : []),
+          ...(db === THE_DIPLOMACY_LADDER.aWarIsDeclaredAs ? [b] : []),
+        ];
         if (next === cur) {
+          // R-279: a war begun this turn without warning, declared back at the reckoning: both count
+          theRealmsThatDeclaredThePairsWarKeptInStep(G, key, theDeclarers, false);
           // Unreciprocated overture: let the offerer(s) know nothing changed. (The party who was
           // courted has already been told of the overture itself, just above.)
           if (da === THE_TREAT_DECLARATION)
@@ -233,6 +278,10 @@ export function diplomacyResolutionOverturesPeaceAlliancesWarAndWarFrontWarnings
         }
         if (next === THE_STATE_A_PAIR_WITH_NO_ENTRY_STANDS_IN) delete G.relations[key];
         else G.relations[key] = next;
+        // R-278: the turn the pair's alliance began, recorded as it begins (the next turn) and taken away as it ends
+        theTurnThePairsAllianceBeganKeptInStep(G, key);
+        // R-279: the realms that declared the pair's war, recorded as it begins and taken away as it ends
+        theRealmsThatDeclaredThePairsWarKeptInStep(G, key, theDeclarers, true);
         // the line each realm is told (a fact: both realms read the same one but for an alliance, which names the realm
         // told first)
         let mA: TheFactOfADiplomacyOrVictoryLine, mB: TheFactOfADiplomacyOrVictoryLine;

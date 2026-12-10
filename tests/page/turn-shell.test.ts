@@ -58,12 +58,12 @@
 // are the same byte for byte, once the shell's stamps (the turn mode's `turnRanAt` and `nextDeadlineAt`, each report's
 // `engineStamp`) are taken out of both by one function. The check of a saved game at load (P1-15d; fails on its
 // base, whose turn says nothing of it): the
-// page plays a turn from the version-0 fixture (`fixtures/saves/version-0.json`, an all-bot game), saved at version 2
+// page plays a turn from the version-0 fixture (`fixtures/saves/version-0.json`, an all-bot game), saved at version 3
 // with nothing of the check in the message; the stop (P1-15f8; red on its base, which plays the turn): with a battle's
 // mark left on a company, the turn is refused, nothing is written, the orders stay in, and the message names the place
 // and not its value; with a known leak (`_tempStrReduction` on a garrison company), the turn runs and is saved, and the
 // message names the place, and does again once the page has refreshed the game; a new game's Turn 0 (`runTurn0`,
-// `commitTurn0`) then two turns, each saved at version 2, no message saying anything of the check (planted on copies:
+// `commitTurn0`) then two turns, each saved at version 3, no message saying anything of the check (planted on copies:
 // the message without the check, its words not shown again after the refresh, the stop taken out, the known list
 // emptied, the stop after the clear, each red). The GM's log
 // (P1-12d39; both red on its base): every line the turn stores keeps its kind, and the GM page's log (`loadTurnLog`)
@@ -781,7 +781,7 @@ describe('the GM page plays a turn from a version-0 save', () => {
   const A_LEAKED_MARKS_VALUE = 'Captain Ostrel of the Ember Coast';
   const THE_LEAKED_MARK = "characters.0.armies.2: a field this build doesn't know, _flakTargeted";
 
-  test('as it is: the turn is saved at version 2, and the message says nothing of the check', async () => {
+  test('as it is: the turn is saved at version 3, and the message says nothing of the check', async () => {
     const save = JSON.parse(VERSION_0) as Save;
     expect(save['schemaVersion']).toBeUndefined();
     const t = seat(await boot(), () => ({ world: VERSION_0, rows: botRows(save) }));
@@ -789,7 +789,7 @@ describe('the GM page plays a turn from a version-0 save', () => {
       t.game()['turn'] = save.turn;
       expect(await t.run()).toMatchObject({ ok: true, committed: true, turn: save.turn + 1 });
       const saved = JSON.parse(String(t.game()['game_state'])) as Save;
-      expect([saved.turn, saved['schemaVersion']]).toEqual([save.turn + 1, 2]);
+      expect([saved.turn, saved['schemaVersion']]).toEqual([save.turn + 1, 3]);
       expect(t.message()).toMatch(/Turn 4 resolved!/);
       expect(t.message()).not.toMatch(THE_CHECK);
     } finally {
@@ -859,7 +859,7 @@ describe('the GM page plays a turn from a version-0 save', () => {
     }
   }, 60_000);
 
-  test("a new game's Turn 0, then two turns: each saved at version 2, no message says anything of the check", async () => {
+  test("a new game's Turn 0, then two turns: each saved at version 3, no message says anything of the check", async () => {
     const { world, W } = await boot();
     try {
       const settings = {
@@ -888,7 +888,7 @@ describe('the GM page plays a turn from a version-0 save', () => {
       await W.eval('commitTurn0()');
       const game = () => games[0] ?? {};
       expect([game()['status'], game()['turn']], message()).toEqual(['active', 1]);
-      expect((JSON.parse(String(game()['game_state'])) as Save)['schemaVersion'], 'Turn 0 writes version 2').toBe(2);
+      expect((JSON.parse(String(game()['game_state'])) as Save)['schemaVersion'], 'Turn 0 writes version 3').toBe(3);
       for (const turn of [1, 2]) {
         W['__game'] = structuredClone(game());
         expect(await W.eval('runTurn({game:__game})'), `turn ${String(turn)}`).toMatchObject({
@@ -898,7 +898,7 @@ describe('the GM page plays a turn from a version-0 save', () => {
         expect(message()).toMatch(new RegExp(`Turn ${String(turn)} resolved!`));
         expect(message()).not.toMatch(THE_CHECK);
         const saved = JSON.parse(String(game()['game_state'])) as Save;
-        expect([saved.turn, saved['schemaVersion']]).toEqual([turn + 1, 2]);
+        expect([saved.turn, saved['schemaVersion']]).toEqual([turn + 1, 3]);
       }
     } finally {
       W.close();

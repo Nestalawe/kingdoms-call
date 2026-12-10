@@ -50,6 +50,8 @@ export function theWordsOfAnEarlyWintersLine(fact: TheFactOfAnEarlyWintersLine):
       return `${fact.realmName} has ${String(fact.gold)}g in the treasury.`;
     case 'a realm collects its taxes':
       return `${fact.realmName} collects ${String(fact.collected)}g in taxes${fact.taxationRecords > 0 ? ` (+${String(fact.taxationRecords)}g Taxation Records)` : ''}${fact.merchantsLedger > 0 ? ` (+${String(fact.merchantsLedger)}g Merchant's Ledger)` : ''}${fact.neutralTrade > 0 ? ` (+${String(fact.neutralTrade)}g Neutral trade bonus)` : ''}${fact.guildsInterest > 0 ? ` (+${String(fact.guildsInterest)}g Merchant Guilds interest)` : ''}${fact.consecratedGround > 0 ? ` (+${String(fact.consecratedGround)}g from consecrated ground)` : ''}${fact.titlePerks.map(aTitlesPerkOfGold).join('')}${fact.thiefNetwork > 0 ? ` (+${String(fact.thiefNetwork)}g Thief network)` : ''}.`;
+    case "a realm receives its ally's gifts of friendship":
+      return `🤝 ${fact.allyName ? `${fact.allyName}, your ally,` : 'Your ally'} sends ${fact.realmName} gifts of friendship: +${String(fact.gold)}g.`;
     case 'the wages are reckoned':
       return '═ Army wages & hero wages ═';
     case 'a realm has no wages to pay':

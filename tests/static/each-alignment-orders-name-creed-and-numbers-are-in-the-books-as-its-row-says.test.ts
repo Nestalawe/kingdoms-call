@@ -601,6 +601,15 @@ test("the abilities' numbers are the ones the books state today", () => {
     'the-vow-of-mercy': { theShareOfHisFullHpItHeals: 0.5 },
     'the-vow-of-the-lore': { theLevelsHigher: 1 },
     'loyal-hearts': {},
+    'a-good-realm-allies-with-no-evil-or-undead-realm': {},
+    'a-good-realm-and-its-ally-share-their-sight-of-a-common-enemy': {},
+    'a-good-realm-and-its-ally-defend-each-others-land': {},
+    'a-good-realm-and-its-ally-fight-harder-defending-each-others-land': { theStrengthDefendingTheAllysLand: 1.25 },
+    'a-good-realm-and-its-ally-exchange-gifts-of-friendship': {
+      theGiftOfTheFirstAlliedTurn: 2,
+      theRiseEachAlliedTurn: 2,
+    },
+    'a-good-realm-fights-a-just-war-against-the-realm-that-declared-it': { theStrengthInAJustWar: 1.25 },
   });
 });
 
