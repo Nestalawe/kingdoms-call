@@ -786,6 +786,8 @@ const THE_ABILITIES_READ_IN_THE_RULES_THE_PORTAL_SHARES: readonly string[] = [
   'a-good-realm-allies-with-no-evil-or-undead-realm',
   // B-09c2 item 9 (R-276): the realms an ally's sight shows, read by the view for each realm
   'a-good-realm-and-its-ally-share-their-sight-of-a-common-enemy',
+  // B-09c2 item 10 (R-277): whose land a host on Defend rides out to and whose battle a host joins
+  'a-good-realm-and-its-ally-defend-each-others-land',
   // P1-19ay1: the world, which world creation asks at no stage of a turn (the join form shares the last two)
   'a-divine-king-starts-with-white-magic',
   'a-druidic-king-starts-with-druid',

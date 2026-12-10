@@ -603,6 +603,7 @@ test("the abilities' numbers are the ones the books state today", () => {
     'loyal-hearts': {},
     'a-good-realm-allies-with-no-evil-or-undead-realm': {},
     'a-good-realm-and-its-ally-share-their-sight-of-a-common-enemy': {},
+    'a-good-realm-and-its-ally-defend-each-others-land': {},
   });
 });
 

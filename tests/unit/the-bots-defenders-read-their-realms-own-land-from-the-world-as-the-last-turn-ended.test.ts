@@ -6,6 +6,7 @@
 // Level 1 (unit): the helpers called directly on the engine's modules, on the middle of a bot world
 // (tests/lib/the-middle-of-a-bot-world-on-the-engines-modules.ts). Not lower: they read a whole world and the realm's
 // view of it.
+// And (R-277) a Good realm's post counts its ally's land in its zone, which its watch answers; a Neutral realm's not.
 import { describe, expect, test } from 'vitest';
 import { aBotBoard, type BotBoard } from '../lib/the-middle-of-a-bot-world-on-the-engines-modules.ts';
 import { botDefenderOrders, botDefenderPost } from '../../src/engine/bots/specialists.ts';
@@ -80,6 +81,30 @@ describe("a computer realm's defenders read its own land from the world as the l
       botDefenderPost(theInputAComputerRealmPlansFrom(G, 0), hero, new Set())?.sc,
       "the post's worth counts the rich province",
     ).toBeGreaterThan(5000);
+  });
+
+  test("a Good realm's defender's post counts its ally's land in the post's zone, which his watch answers (R-277)", () => {
+    const thePostsWorth = (creed: string) => {
+      const b = aBoardWithNoLandOfItsOwn();
+      const theAllys = b.must(b.ring1[0], 'a province beside the middle');
+      b.X.tax = 1;
+      theAllys.tax = 10000; // its worth outweighs everything else a post is scored by
+      b.own(b.X, 0);
+      b.own(theAllys, 2);
+      b.must(b.G.players[0], 'realm 0')['alignment'] = creed;
+      b.G.relations = { ...b.G.relations, '0-2': 'allied' };
+      const him = b.hero({ player: 0, at: b.X });
+      const G = keptThen(b);
+      const hero = b.must(
+        G.characters.find((c) => c.id === him.id),
+        'the defender',
+      );
+      return botDefenderPost(theInputAComputerRealmPlansFrom(G, 0), hero, new Set())?.sc ?? 0;
+    };
+    expect({ good: thePostsWorth('Good') > 5000, neutral: thePostsWorth('Neutral') > 5000 }).toEqual({
+      good: true,
+      neutral: false,
+    });
   });
 
   test("a defender at his post doesn't gather the garrison of a neighbour its view shows as not its own", () => {

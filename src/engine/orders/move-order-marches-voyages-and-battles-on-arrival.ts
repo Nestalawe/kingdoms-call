@@ -45,6 +45,7 @@ import { noteBattleLoss } from '../turn/mercenary-ids-and-battle-records.ts';
 import {
   applyEvilConquest,
   areEnemies,
+  doesAHostJoinTheDefenceOfTheProvince,
   relationBetween,
   setProvinceOwner,
   theNeutralRealmWhoseHostStandsInTheWay,
@@ -1227,13 +1228,18 @@ export function resolveMoveOrder(
     // else and is treated as a peaceful entry (allies grant free passage and never fight
     // here); NEUTRAL-owned was already turned back at the border above.
     c._attackedFrom = prov.id; // track for retreat
-    const defChar = G.characters.find(
+    // the hosts standing here that fight for the province: the owner's, and (R-277) a host of a Good realm or of its
+    // ally standing in the other's province, against a realm its own is at war with; the owner's own commander leads
+    // the defence ahead of an ally's
+    const theProvincesOwner = toProv.owner;
+    const theHostsThatDefendIt = G.characters.filter(
       (d) =>
         d.alive &&
-        d.player === toProv.owner &&
         d.location === toProv.id &&
-        (asItsGuardReadsIt(d.armies) ?? []).length > 0,
+        (asItsGuardReadsIt(d.armies) ?? []).length > 0 &&
+        doesAHostJoinTheDefenceOfTheProvince(turnContext, d.player, theProvincesOwner, c.player),
     );
+    const defChar = theHostsThatDefendIt.find((d) => d.player === toProv.owner) ?? theHostsThatDefendIt[0];
     if (!defChar) {
       // No living commander to rally them: any leaderless host of the owner standing here
       // folds into the garrison and fights on as a commanderless force.
@@ -1323,14 +1329,7 @@ export function resolveMoveOrder(
         }
       });
       // Defender unify (defenders in same province always combine)
-      const defReinforcements = G.characters.filter(
-        (d) =>
-          d.alive &&
-          d.id !== defChar.id &&
-          d.player === toProv.owner &&
-          d.location === toProv.id &&
-          (asItsGuardReadsIt(d.armies) ?? []).length > 0,
-      );
+      const defReinforcements = theHostsThatDefendIt.filter((d) => d.id !== defChar.id);
       effStat(turnContext, defChar, 'naval');
       // Item (reorder): the "…moves into… a battle is initiated" line must be the FIRST line
       // of the battle block — before the defender's reinforce/rally form-up. Those lines are
@@ -1456,7 +1455,8 @@ export function resolveMoveOrder(
       syncLeaderCopy(turnContext, _atkLead, combinedAtk);
       syncLeaderCopy(turnContext, _defLead, combinedDef); // wounds, deaths, spent items and skill gains land on the real commanders
       creditBattle(turnContext, _atkLead, _defLead, battle, toProv);
-      const targets = [c.player, defChar.player];
+      // the attacker's realm, the owner's and the realm of each host that defends it (R-277: an ally reads the battle)
+      const targets = [...new Set([c.player, toProv.owner, defChar.player, ...defReinforcements.map((d) => d.player)])];
       // Reorder: place the collected reinforce/rally lines immediately AFTER the "…moves
       // into… a battle is initiated." line so the move that triggers the fight reads first,
       // then the defence forms up. Splice after that line if present (first-contact battle);

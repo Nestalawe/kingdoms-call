@@ -977,6 +977,14 @@ export const ALIGNMENT_ABILITIES = {
     alignment: 'Good',
     theNumbers: {},
   },
+  // B-09c2 item 10 (R-277): a Good host on Defend also rides out to its ally's province under attack (R-264 widened), and
+  // a host of a Good realm or of its ally standing in the other's province joins its defence in the battle, against a
+  // realm its own is at war with. Read in src/engine/rules-on-plain-values/
+  'a-good-realm-and-its-ally-defend-each-others-land': {
+    howItIsUsed: 'always on',
+    alignment: 'Good',
+    theNumbers: {},
+  },
 } as const satisfies Readonly<Record<string, AnAlignmentAbility>>;
 
 /** An ability's slug: a key of the rows. */

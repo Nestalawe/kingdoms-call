@@ -14,6 +14,8 @@
 //   target holds it.
 // - runReinforcementArrivals: a column marching into its own province, which an enemy column will reach first, is
 //   hurried in ahead of it, spending one point; a faster column is left to march as it would.
+// - Good's Defend answers the ally's land (R-277), staged: a Good general rides out to his ally's province next door at
+//   each of the three answers; one of another creed, the ally of a Good realm, or one at peace with the foe stays.
 // Staged: the ride-out to a host already standing in the watch (runDefendMaterializedReactions), the lone hero's ambush
 // (runDefendAmbush, the first die pinned), and what a general is told when his ride-out met no battle
 // (reconcileDefendRideOuts).
@@ -658,6 +660,77 @@ describe("Shield of the Realm's ride-out (B-09b, R-264): a Good realm's host on 
         .sort((x, y) => x - y);
     expect(zone(2)).toEqual(b.near.map((P) => P.id).sort((x, y) => x - y));
     expect(zone(1)).toEqual([b.X, ...b.ring1].map((P) => P.id).sort((x, y) => x - y));
+  });
+});
+
+// Good's Defend answers the ally's land (B-09c2, R-277; R-264 widened): a host of a Good realm on Defend rides out to its
+// ally's province too, against a realm at war with both, at each of the watch's three answers: a column marching in, a
+// host raised there, a host standing there. A host of another creed, or whose realm isn't at war with the foe, stays;
+// and a host of the Good realm's ally doesn't ride out to the Good realm's land.
+describe("Good's Defend answers the ally's land (B-09c2, R-277)", () => {
+  /** Realm 0 of the creed given (realm 2, its ally, of the other), on watch at the middle; A, next door, is realm 2's
+   *  (or, with `theGoodRealmsLand`, realm 0 is the ally of a Good realm 2 holding A); realm 1 is at war with realm 2,
+   *  and with realm 0 unless `atPeaceWithTheFoe`. */
+  const theAlliesLand = (
+    creeds: [string, string],
+    { atPeaceWithTheFoe = false }: { atPeaceWithTheFoe?: boolean } = {},
+  ) => {
+    const b = board();
+    b.G.players.forEach((pl, i) => {
+      (pl as { alignment?: string }).alignment = i === 0 ? creeds[0] : i === 2 ? creeds[1] : 'Neutral';
+    });
+    b.G.relations = { '0-1': atPeaceWithTheFoe ? 'neutral' : 'enemy', '0-2': 'allied', '1-2': 'enemy' };
+    const A = must(b.ring1[0], 'A');
+    b.own(A, 2);
+    const d = hero(b, { player: 0, at: b.X, troops: 2, watch: true, land: 2 });
+    return { b, A, d };
+  };
+  const whatHeDoes = (
+    creeds: [string, string],
+    answer: 'a column marching in' | 'a host raised there' | 'a host standing there',
+    o: { atPeaceWithTheFoe?: boolean } = {},
+  ) => {
+    const { b, A, d } = theAlliesLand(creeds, o);
+    if (answer === 'a column marching in') {
+      const from = must(
+        b.nbrs(A).find((q) => q !== b.X && !b.ring1.includes(q)),
+        'a province beside A, two from the middle',
+      );
+      const e = hero(b, { player: 1, at: from, troops: 1 });
+      move(b, e, A);
+      runDefendReactions(b.tc, PH, buildPhaseIntents(b.tc, PH));
+    } else if (answer === 'a host raised there') {
+      const raiser = hero(b, { player: 1, at: A, troops: 2 });
+      defendAnswerUnitGain(b.tc, raiser, A, PH);
+    } else {
+      hero(b, { player: 1, at: A, troops: 1 });
+      runDefendMaterializedReactions(b.tc, PH);
+    }
+    return { rode: d.location === A.id, told: linesOf(b, d).map((l) => l.text), d, A };
+  };
+  const ANSWERS = ['a column marching in', 'a host raised there', 'a host standing there'] as const;
+
+  test('a Good general rides out to his ally’s province at each of the three answers', () => {
+    expect(ANSWERS.map((a) => whatHeDoes(['Good', 'Neutral'], a).rode)).toEqual([true, true, true]);
+    const { told, d, A } = whatHeDoes(['Good', 'Neutral'], 'a column marching in');
+    expect(
+      told.some(
+        (t) =>
+          t.startsWith(`🛡 ${d.name} is standing watch`) &&
+          t.includes(`crossing into ${A.name}, a province of their ally`),
+      ),
+    ).toBe(true);
+  });
+
+  test('a general of another creed, the ally of a Good realm, or one at peace with the foe stays', () => {
+    const anotherCreed = ANSWERS.map((a) => whatHeDoes(['Neutral', 'Neutral'], a).rode);
+    const theAllyOfAGoodRealm = ANSWERS.map((a) => whatHeDoes(['Neutral', 'Good'], a).rode);
+    const atPeace = ANSWERS.map((a) => whatHeDoes(['Good', 'Neutral'], a, { atPeaceWithTheFoe: true }).rode);
+    expect({ anotherCreed, theAllyOfAGoodRealm, atPeace }).toEqual({
+      anotherCreed: [false, false, false],
+      theAllyOfAGoodRealm: [false, false, false],
+      atPeace: [false, false, false],
+    });
   });
 });
 

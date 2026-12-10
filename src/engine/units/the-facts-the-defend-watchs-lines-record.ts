@@ -50,6 +50,18 @@ export type TheFactOfADefendWatchsLine =
       theProvincesHeRides: number;
     }
   | {
+      /** R-277: a Good realm's host on Defend rides out to its ally's province under attack. */
+      kind: "a defender rides out to his ally's province under attack";
+      heroName: string;
+      /** The heroes leading the columns marching in (the prose joins them with "and"). */
+      invaderNames: string[];
+      provinceName: string;
+      /** The ally's name, as the world holds it, or null for none. */
+      allyRealmName: string | null;
+      /** The provinces he rides, the last the one he rides to. */
+      theProvincesHeRides: number;
+    }
+  | {
       kind: 'a defender rides out but the column never crosses the border';
       heroName: string;
       provinceName: string;
@@ -61,7 +73,10 @@ export type TheFactOfADefendWatchsLine =
       provinceName: string;
     }
   | {
-      kind: 'a defender rides in to meet a host raised in a province of his realm';
+      /** The province is his realm's, or (R-277) his ally's. */
+      kind:
+        | 'a defender rides in to meet a host raised in a province of his realm'
+        | "a defender rides in to meet a host raised in his ally's province";
       heroName: string;
       raiserName: string;
       /** The realm's name, as the world holds it, or null for no realm: the prose writes its tag, " (Westmarch)". */
@@ -134,6 +149,8 @@ export const THE_AUDIENCE_OF_EACH_KIND_OF_A_DEFEND_WATCHS_LINE: Readonly<
   'a defender rides out but the column never crosses the border': "its event's",
   'a defender rides out and faces a column but no battle is joined': "its event's",
   'a defender rides in to meet a host raised in a province of his realm': "its event's",
+  "a defender rides in to meet a host raised in his ally's province": "its event's",
+  "a defender rides out to his ally's province under attack": "its event's",
   'a defender rides out to meet a host risen in his watch': "its event's",
   'a defender forms his line against a host taking shape where he stands': "its event's",
   'a defender falls upon a host in his watch': "its event's",

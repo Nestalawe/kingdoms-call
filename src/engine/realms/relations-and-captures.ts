@@ -5,6 +5,10 @@ import { theCompanionsOfAHero } from '../rules-on-plain-values/a-heros-companion
 import type { AHeroAsACompanionIsSought } from '../rules-on-plain-values/a-heros-companions-the-other-living-heroes-of-his-realm-and-its-allies-in-his-province.ts';
 import { isTheRaceTheWildsOrOneOfItsSubRaces } from '../rules-on-plain-values/whether-a-race-is-the-wilds-or-one-of-its-sub-races.ts';
 import { aNeutralRealmsHostStandsInTheWay } from '../rules-on-plain-values/where-a-column-may-step-the-ground-a-neutral-realms-border-and-ships-over-land.ts';
+import {
+  doesAHostJoinTheDefenceOfItsAllyBetweenTheseAlignments,
+  doesAHostOnDefendOfThisAlignmentRideOutToItsAllysLand,
+} from '../rules-on-plain-values/a-good-realm-and-its-ally-defend-each-others-land.ts';
 import { kcRng } from '../rng.ts';
 import { QUALITY_TIERS } from '../army-tables.ts';
 import { consecCaptureXpPct } from '../heroes/fame-and-consecration.ts';
@@ -214,6 +218,45 @@ export function areAllied(
   b: number | null | undefined,
 ) {
   return relationBetween(turnContext, a, b) === THE_STATES_TWO_REALMS_STAND_IN.allied;
+}
+/** Whether a host of realm `host` on the Defend order rides out to a province of realm `owner` against a column of
+ *  realm `invader` (R-264, R-277): its own realm's; or, for a realm whose alignment rides out to its ally's land, an
+ *  ally's, against a realm at war with both. */
+export function doesAHostOnDefendRideOutToTheLandOf(
+  turnContext: Pick<TurnContext, 'G'>,
+  host: number | null | undefined,
+  owner: number | null | undefined,
+  invader: number | null | undefined,
+): boolean {
+  if (host == null || owner == null) return false;
+  if (owner === host) return true;
+  return (
+    areAllied(turnContext, host, owner) &&
+    areEnemies(turnContext, host, invader) &&
+    areEnemies(turnContext, owner, invader) &&
+    doesAHostOnDefendOfThisAlignmentRideOutToItsAllysLand(turnContext.G.players[host]?.alignment)
+  );
+}
+/** Whether a host of realm `host` standing in a province of realm `owner` that realm `attacker` attacks fights in its
+ *  defence (R-277): the owner's own; or an ally's, where one of the two is of the alignment that defends its ally's
+ *  land, against a realm at war with both. */
+export function doesAHostJoinTheDefenceOfTheProvince(
+  turnContext: Pick<TurnContext, 'G'>,
+  host: number | null | undefined,
+  owner: number | null | undefined,
+  attacker: number | null | undefined,
+): boolean {
+  if (host == null || owner == null) return false;
+  if (owner === host) return true;
+  return (
+    areAllied(turnContext, host, owner) &&
+    areEnemies(turnContext, host, attacker) &&
+    areEnemies(turnContext, owner, attacker) &&
+    doesAHostJoinTheDefenceOfItsAllyBetweenTheseAlignments(
+      turnContext.G.players[host]?.alignment,
+      turnContext.G.players[owner]?.alignment,
+    )
+  );
 }
 /** A hero's companions as the turn stands (R-268): theCompanionsOfAHero on the turn's heroes and relations, the other
  *  living heroes of his realm and of its allies (areAllied's) in his province. Fellowship of the Table's readers that

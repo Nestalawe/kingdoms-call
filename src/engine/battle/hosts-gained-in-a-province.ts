@@ -21,6 +21,7 @@ import {
   applyEvilConquest,
   areAllied,
   areEnemies,
+  doesAHostJoinTheDefenceOfTheProvince,
   setProvinceOwner,
   theNeutralRealmWhoseHostStandsInTheWay,
 } from '../realms/relations-and-captures.ts';
@@ -283,15 +284,34 @@ export function resolveUnitGainInProvince(
     targets: (number | null)[] = [c.player];
   let _garrisonUnfought = false;
   if (enemyChar) {
-    targets = [c.player, enemyChar.player];
+    // a host of his realm beside him; and where he fights for the province (its owner's or, R-277, an ally's that joins
+    // its defence), every host here that fights for it too
+    const theOwnerHere = prov.owner;
+    const heFightsForTheProvince = doesAHostJoinTheDefenceOfTheProvince(
+      turnContext,
+      enemyChar.player,
+      theOwnerHere,
+      c.player,
+    );
     const defReinf = G.characters.filter(
       (d) =>
         d.alive &&
         d.id !== enemyChar.id &&
-        d.player === enemyChar.player &&
+        (d.player === enemyChar.player ||
+          (heFightsForTheProvince &&
+            doesAHostJoinTheDefenceOfTheProvince(turnContext, d.player, theOwnerHere, c.player))) &&
         d.location === prov.id &&
         (asItsGuardReadsIt(d.armies) ?? []).length > 0,
     );
+    // the raiser's realm, the defenders' and (R-277) the owner's, whose province it is
+    targets = [
+      ...new Set([
+        c.player,
+        enemyChar.player,
+        ...defReinf.map((d) => d.player),
+        ...(heFightsForTheProvince ? [theOwnerHere] : []),
+      ]),
+    ];
     // The standing garrison rallies to a commander of its own realm, as it does when an invader
     // marches in (move handler) — it shares the line, the casualties and the retreat.
     const _garHere: AUnitRalliedFromTheGarrison[] =

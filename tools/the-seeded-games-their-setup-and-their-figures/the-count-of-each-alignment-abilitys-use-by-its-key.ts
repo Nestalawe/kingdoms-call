@@ -621,6 +621,15 @@ export const HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED = {
     by: 'the state',
     uses: (turn, realm) => theAlliesWhoseSightARealmShares(turn.after, realm).length,
   },
+  // R-277: each ride-out of a host on Defend to an ally's province, the realm of its actor (a host that joins its ally's
+  // defence where it stands is not counted: its line is the battle's own); only the realms of its alignment count
+  'a-good-realm-and-its-ally-defend-each-others-land': {
+    by: "a line's kind",
+    lines: [
+      { kind: "a defender rides out to his ally's province under attack", realm: 'its actor' },
+      { kind: "a defender rides in to meet a host raised in his ally's province", realm: 'its actor' },
+    ],
+  },
 } as const satisfies Record<AlignmentAbilitySlug, HowAnAbilitysUseIsCounted>;
 
 /** Each key's uses in a game, by realm. */

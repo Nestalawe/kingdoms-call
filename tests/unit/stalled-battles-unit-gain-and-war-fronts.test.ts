@@ -14,7 +14,8 @@
 //   unless he is at war with it (R-165, the battle stood in).
 // - resolveUnitGainInProvince, staged: nothing to settle; an ally's or a neutral realm's province is not taken; empty
 //   ground is taken at once (and remembered when it was a realm's); a host a Defend general would answer waits for
-//   the Defend step, once; an enemy garrison is stormed; a leaderless neutral garrison fights on.
+//   the Defend step, once; an enemy garrison is stormed; a host of a Good realm standing in its ally's province joins
+//   its defence, allies neither Good not (R-277); a leaderless neutral garrison fights on.
 // - warFrontThreats and flagEnemyStandoffs (properties): exactly the hosts that stand on enemy ground or beside an enemy
 //   host, and exactly the provinces where two warring realms' armed, unveiled forces stand.
 // - resolveWarFronts, staged: a host on undefended enemy ground since the turn began takes it at the end of Spring;
@@ -491,6 +492,23 @@ describe('a host gained in a province (resolveUnitGainInProvince)', () => {
     expect(allText(b)).toMatch(/Battle for /);
     expect(allText(b)).toContain(`${c.name} overcomes the defenders and claims ${b.X.name} for `);
     expect([b.X.owner, b.X.garrisonArmies]).toEqual([0, []]);
+  });
+  test('R-277: a host of a Good realm standing in its ally’s province joins its defence; allies neither Good, not', () => {
+    const theDefence = (allysCreed: string) => {
+      const b = fresh();
+      b.G.players.forEach((pl, i) => {
+        (pl as { alignment?: string }).alignment = i === 2 ? allysCreed : 'Neutral';
+      });
+      b.G.relations = { '0-1': 'enemy', '0-2': 'enemy', '1-2': 'allied' };
+      b.own(b.X, 1);
+      b.own(must(b.ring1[0], 'a neighbour'), 1);
+      const owners = hero(b, { player: 1, at: b.X, troops: 2, quality: 'Average' });
+      const allys = hero(b, { player: 2, at: b.X, troops: 2, quality: 'Average' });
+      const c = hero(b, { player: 0, at: b.X, troops: 12, quality: 'Elite' });
+      resolveUnitGainInProvince(b.tc, c, b.X, PH);
+      return allText(b).includes(`${owners.name} is reinforced by ${allys.name} in the defence of ${b.X.name}!`);
+    };
+    expect({ good: theDefence('Good'), neutral: theDefence('Neutral') }).toEqual({ good: true, neutral: false });
   });
   test('a leaderless neutral garrison fights on: the ground is his, or its survivors still contest it', () => {
     const b = fresh();

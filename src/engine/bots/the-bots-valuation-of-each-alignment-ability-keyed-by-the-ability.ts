@@ -252,4 +252,9 @@ export const THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY = {
     whereTheBotsReadIt:
       "botSeesChar and botTheGarrisonAsItsViewListsIt (intel.ts): the heroes and garrisons its ally's sight shows, as its view lists them",
   },
+  'a-good-realm-and-its-ally-defend-each-others-land': {
+    how: 'chosen by a pass of the plan',
+    thePass:
+      "botDefenderPost (specialists.ts): a post's watch counts an ally's land it rides out to as its own, by doesAHostOnDefendOfThisAlignmentRideOutToItsAllysLand; the ride-out and the battle are the turn's",
+  },
 } as const satisfies Record<AlignmentAbilitySlug, TheBotsValuationOfAnAlignmentAbility>;
