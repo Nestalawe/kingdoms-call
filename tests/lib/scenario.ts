@@ -75,6 +75,9 @@ export interface TurnOptions<S, X> extends WorldOptions {
   prepare?: (S: S, W: ScenarioWindow) => X;
   /** Each character's five orders, by id; every other character Rests. */
   orders?: Record<number, Order[]> | ((S: S, extra: X) => Record<number, Order[]>);
+  /** Each human realm's declarations, by its index: each realm it declares to, by index, and the word (as the player
+   *  portal sends them: 'treat' or 'war'); a realm not named declares nothing. */
+  diplomacy?: Record<number, Record<number, string>>;
 }
 
 /** A realm's setup as generateBotSetups deals it, with what the staging adds. */
@@ -238,6 +241,7 @@ export async function bootScenario(
     bots = [],
     prepare,
     orders = {},
+    diplomacy = {},
   }: TurnOptions<S, X>): Promise<Turn<S, X>> {
     const { S, setup } = await world({ realms, cols, rows, seaPct, alignments, races });
     // `as`: the test's own type for the staged world (S), which it reads and edits
@@ -262,7 +266,7 @@ export async function bootScenario(
         orders: o,
         encounterPlans: {},
         kingSkills: {},
-        diplomacy: {},
+        diplomacy: diplomacy[pi] ?? {},
         discoveryChoices: {},
         callReckoning: false,
         concede: false,

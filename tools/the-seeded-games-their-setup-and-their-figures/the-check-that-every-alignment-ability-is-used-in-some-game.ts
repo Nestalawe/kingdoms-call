@@ -39,7 +39,8 @@ export type AStandInsScenario = 'a-neutral-realm-hires-a-mercenary-band-at-its-d
 export type AScenarioThatShowsARareAbility =
   | 'a-beaten-skeletal-host-with-no-road-out-stands-its-ground'
   | 'an-undead-king-fights-a-duel-before-a-battle'
-  | 'a-good-realm-with-righteous-fervour-is-attacked-on-many-fronts';
+  | 'a-good-realm-with-righteous-fervour-is-attacked-on-many-fronts'
+  | 'a-good-realm-refuses-an-evil-realms-alliance';
 
 /** Why the matrix's games need not show an ability used. */
 export type WhyTheGamesNeedNotShowAnAbility =
@@ -135,6 +136,12 @@ export const THE_ABILITIES_THE_GAMES_NEED_NOT_SHOW = {
   'zeal-of-a-good-realm': {
     why: 'shown by its scenario',
     scenario: 'a-good-realm-with-righteous-fervour-is-attacked-on-many-fronts',
+  },
+  // R-275 (B-09c2 item 8): no bot seeks an alliance its creeds forbid, and no new game holds one, so only a scenario
+  // shows the refusal
+  'a-good-realm-allies-with-no-evil-or-undead-realm': {
+    why: 'shown by its scenario',
+    scenario: 'a-good-realm-refuses-an-evil-realms-alliance',
   },
   'zeal-of-an-undead-realm': {
     why: 'cannot act',

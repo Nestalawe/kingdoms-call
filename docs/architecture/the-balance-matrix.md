@@ -157,30 +157,30 @@ takes about 40 s on 14 cores (20 s for the page's games, 17 s for every realm's 
   A scenario may also **require** figures (`requires`, P1-15e2b): each in every run or in some run. Such a scenario is
   played by every `npm run balance` too, before the games (once with `--update`), on this site only, with every core,
   and prints one line: its runs, its seconds, and "every requirement met" or each requirement missed with how many runs
-  showed it; a miss, or a run that fails (it couldn't be staged, or the page reported an error), fails the run. Five
+  showed it; a miss, or a run that fails (it couldn't be staged, or the page reported an error), fails the run. Six
   are required today (about 3 s each); the rest are played by hand.
   - `a-chase-held-by-an-unresolved-battle` (required, 20 runs): an enemy king with 12 Elite Heavy Infantry besieges a
     province held by two hosts of one Green Light Infantry each, in a ring of the hunter's realm's provinces; the
-    hunter, with 4 Veteran Heavy Infantry, rides after him (Encounter Character) in Spring. The siege can't end in
+    hunter, with 4 Veteran Heavy Infantry, rides after him in Spring. The siege can't end in
     Spring (the besieger is more than four times the stronger, the fortune of battle's bound, and only one holder
     fights a round), so the chase is held in Early Summer in every run ("the chase after … must wait"), and on the
     catch in Spring whenever the catch roll succeeds ("the reckoning must wait"; 70%). It checks its own staging.
     Required: held in Early Summer in every run, held on the catch in some run;
   - `a-neutral-realm-hires-a-mercenary-band-at-its-discount` (required, 20 runs; B-17e): a Neutral king stands where a
-    band of Veteran Gilded Lances roams, his treasury holding exactly its price after the Neutral discount (4g less
-    2g), and hires it (Recruit Armies) in Spring; no die is rolled. At the full price he couldn't, so the hire is the
-    discount used, counted by the line's kind as the matrix's count reads it. Required: in every run. It stands in
-    for the discount in the ability check (below) until the bots hire mercenary bands (KD-528);
+    band of Veteran Gilded Lances roams, his treasury holding exactly its price after the Neutral discount, and hires
+    it in Spring; no die is rolled. At the full price he couldn't, so the hire is the discount used. Required: in
+    every run. It stands in for the discount in the ability check (below) until KD-528;
   - `an-undead-king-fights-a-duel-before-a-battle` (required, 20 runs; B-17au): an Undead king who challenges marches
-    on an enemy hero who accepts, 4 Veteran Heavy Infantry each; the duel's line comes before any die. Required: an
-    Undead hero in a duel, in every run;
+    on an enemy hero who accepts; the duel's line comes before any die. Required: an Undead hero in a duel, in every
+    run;
   - `a-beaten-skeletal-host-with-no-road-out-stands-its-ground` (required, 20 runs; B-17au): an Undead hero with 20
     Green skeletal Shieldwall Levies, on plain with no ground of his realm's beside him and no discovery on either side,
-    is attacked by 20 Elite Men-at-Arms, more than four to one (it checks). A beaten
-    skeletal company only rolls to die, at most 60%, so all 20 fall with a chance of at most 0.6^20 a run. Required: the
-    deathless march, in every run;
+    is attacked by 20 Elite Men-at-Arms, more than four to one. A beaten skeletal company only rolls to die, at most
+    60%, so all 20 fall with a chance of at most 0.6^20 a run. Required: the deathless march, in every run;
   - `a-good-realm-with-righteous-fervour-is-attacked-on-many-fronts` (required, 20 runs; R-262): 30 fights, each
     a 30% roll. Required: a Good realm's zeal, in every run;
+  - `a-good-realm-refuses-an-evil-realms-alliance` (required, 20 runs; R-275): a Good and an Evil realm allied; it
+    ends in peace, and their two Treats are refused; no die. Required: in every run;
   - `battle`: 6 Elite Yeoman Longbows (a Human realm) attack 6 Average Dwarven Guard (a Dwarven realm) in the hills,
     plain commanders on both sides, measured on the first clash: attacker win %, units lost on each side;
   - `lair`: a young hero (Melee 2, 20 HP, no items) searches the Weak lair in their home: cleared, fled, killed;
