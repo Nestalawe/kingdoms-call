@@ -50,10 +50,13 @@
 // lower level has nothing to read. The copies hold only src/content/, src/engine/rules/ and (since P1-19m)
 // src/engine/rules-on-plain-values/ (the registries import nothing else: npm run lint:arch), so each compiles on its own
 // with tsconfig.json's settings. Each copy is whole: its program reads every file of it, the ten registries its roots.
-// A program's time grows by each copy it holds (the 15,000-line data file is checked once a copy: about 0.4 s a copy
-// on a laptop), so the copies are split by registry: "as they are" in a program of its own, and each
-// registry's planted copies in one program, one test each, so no test holds more than four copies and each one's
-// limit is one TypeScript program's.
+// The copy as it is is written once, and each planted copy is a program of its own over it, with the planted texts
+// read in place of those files'. Each program is built from the last (TypeScript's incremental builder, as `tsc
+// --watch` uses): a file a copy leaves as it is keeps its syntax tree, and only the files a change reaches (the
+// planted files, the last copy's, and every file that reads them) are checked again, so the 15,000-line data file is
+// checked again only when a plant reaches it. The copies are split by registry, one test each ("as they are" first):
+// no test holds more than four copies, and each one's limit is one TypeScript program's (the first program built,
+// over the whole copy, is the longest).
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -323,17 +326,14 @@ const KEY_NAMED = /Property '"?([^"']+)"?' is missing in type|and ''([^']+)'' do
 const NO_SIGNATURE = /is not assignable to type '(never|undefined)'\.$/;
 
 /** The compiler's errors in each planted copy, as `TS<code> in <the declaration it stands in>: <the slug it names, or
- *  the type with no signature>` (the declaration alone, for an error of another kind). One program holds the copies
- *  given, each whole (its ten registries the program's roots): a copy's errors are its own, whatever copies are
- *  beside it. */
+ *  the type with no signature>` (the declaration alone, for an error of another kind). Each copy is a program of its
+ *  own, whole (its ten registries the program's roots). */
 function errorsIn(copies: Record<string, Record<string, string>>): Record<string, string[]> {
-  const dirOf = (name: string) => path.join(tmp, name.replace(/[^a-z]+/gi, '-'));
-  for (const [name, planted] of Object.entries(copies)) {
-    for (const file of [...COPIED, ...BESIDE]) {
-      fs.mkdirSync(path.dirname(path.join(dirOf(name), file)), { recursive: true });
-      fs.writeFileSync(path.join(dirOf(name), file), planted[file] ?? read(file));
-    }
-  }
+  return Object.fromEntries(Object.entries(copies).map(([name, planted]) => [name, errorsInTheCopy(name, planted)]));
+}
+
+/** The compiler's options, as tsconfig.json gives them. */
+const OPTIONS = ((): ts.CompilerOptions => {
   const config = ts.getParsedCommandLineOfConfigFile(
     path.join(ROOT, 'tsconfig.json'),
     {},
@@ -345,43 +345,79 @@ function errorsIn(copies: Record<string, Record<string, string>>): Record<string
     },
   );
   if (!config) throw new Error('tsconfig.json could not be read');
-  const program = ts.createProgram(
-    Object.keys(copies).flatMap((name) => [
-      path.join(dirOf(name), REGISTRY),
-      path.join(dirOf(name), ITEMS_REGISTRY),
-      path.join(dirOf(name), SPELLS_REGISTRY),
-      path.join(dirOf(name), DISCOVERIES_REGISTRY),
-      path.join(dirOf(name), PERKS_REGISTRY),
-      path.join(dirOf(name), ABILITIES_REGISTRY),
-      path.join(dirOf(name), ECONOMY_REGISTRY),
-      path.join(dirOf(name), MINOR_TITLES_REGISTRY),
-      path.join(dirOf(name), IMPERIAL_TITLES_REGISTRY),
-      path.join(dirOf(name), RACE_GIFTS_REGISTRY),
-    ]),
-    config.options,
+  return config.options;
+})();
+/** The copy as it is, written once: every file of it (COPIED and BESIDE), in a folder of its own. */
+const THE_COPY = path.join(tmp, 'the-copy');
+for (const file of [...COPIED, ...BESIDE]) {
+  fs.mkdirSync(path.dirname(path.join(THE_COPY, file)), { recursive: true });
+  fs.writeFileSync(path.join(THE_COPY, file), read(file));
+}
+/** The syntax trees read so far, by file name and text: a file a copy leaves as it is is parsed once, and a planted
+ *  file's tree is its own text's. */
+const theSyntaxTrees = new Map<string, ts.SourceFile[]>();
+/** The last copy's program, which the next is built from: TypeScript checks again each file a copy changes and each
+ *  file that reads what changed (its own and the last copy's plants), and keeps the rest's errors. */
+let theLastProgram: ts.SemanticDiagnosticsBuilderProgram | undefined;
+
+/** One copy's errors: the copy as it is with the planted texts read in place of those files'. */
+function errorsInTheCopy(name: string, planted: Record<string, string>): string[] {
+  const texts = new Map(Object.entries(planted).map(([file, text]) => [path.join(THE_COPY, file), text]));
+  const host = ts.createIncrementalCompilerHost(OPTIONS, {
+    ...ts.sys,
+    readFile: (fileName, encoding) => texts.get(path.resolve(fileName)) ?? ts.sys.readFile(fileName, encoding),
+  });
+  const readTheFile = host.getSourceFile.bind(host);
+  host.getSourceFile = (fileName, languageVersion, onError, shouldCreateNewSourceFile) => {
+    const text = host.readFile(fileName);
+    const known = theSyntaxTrees.get(fileName)?.find((tree) => tree.text === text);
+    if (known) return known;
+    const tree = readTheFile(fileName, languageVersion, onError, shouldCreateNewSourceFile);
+    if (tree) theSyntaxTrees.set(fileName, [...(theSyntaxTrees.get(fileName) ?? []), tree]);
+    return tree;
+  };
+  const program = ts.createSemanticDiagnosticsBuilderProgram(
+    [
+      REGISTRY,
+      ITEMS_REGISTRY,
+      SPELLS_REGISTRY,
+      DISCOVERIES_REGISTRY,
+      PERKS_REGISTRY,
+      ABILITIES_REGISTRY,
+      ECONOMY_REGISTRY,
+      MINOR_TITLES_REGISTRY,
+      IMPERIAL_TITLES_REGISTRY,
+      RACE_GIFTS_REGISTRY,
+    ].map((file) => path.join(THE_COPY, file)),
+    OPTIONS,
+    host,
+    theLastProgram,
   );
-  return Object.fromEntries(
-    Object.keys(copies).map((name) => {
-      const errors = COPIED.flatMap((file) => {
-        const source = program.getSourceFile(path.join(dirOf(name), file));
-        if (!source) throw new Error(`${file} of the copy "${name}" is not in the program`);
-        const text = source.getFullText();
-        return [...program.getSyntacticDiagnostics(source), ...program.getSemanticDiagnostics(source)].map((d) => {
-          const declaration = [
-            ...text.slice(0, text.indexOf('\n', d.start ?? 0)).matchAll(/^(?:export )?const (\w+)/gm),
-          ].at(-1)?.[1];
-          const message = ts.flattenDiagnosticMessageText(d.messageText, '\n');
-          const key = KEY_NAMED.exec(message);
-          const named = key?.[1] ?? key?.[2] ?? NO_SIGNATURE.exec(message.split('\n')[0] ?? '')?.[1];
-          return `TS${String(d.code)} in ${path.basename(file)}, ${declaration ?? '(top)'}${named ? ': ' + named : ''}`;
-        });
-      });
-      return [name, errors.sort()];
-    }),
-  );
+  theLastProgram = program;
+  // Every file's errors at once: asked for the whole program, the builder checks again each file the change reaches
+  // before it gives any. (Asked for one file first, it gives that file's errors from the last copy.)
+  const semantic = program.getSemanticDiagnostics();
+  const errors = COPIED.flatMap((file) => {
+    const source = program.getSourceFile(path.join(THE_COPY, file));
+    if (!source) throw new Error(`${file} of the copy "${name}" is not in the program`);
+    const text = source.getFullText();
+    return [
+      ...program.getSyntacticDiagnostics(source),
+      ...semantic.filter((d) => d.file?.fileName === source.fileName),
+    ].map((d) => {
+      const declaration = [
+        ...text.slice(0, text.indexOf('\n', d.start ?? 0)).matchAll(/^(?:export )?const (\w+)/gm),
+      ].at(-1)?.[1];
+      const message = ts.flattenDiagnosticMessageText(d.messageText, '\n');
+      const key = KEY_NAMED.exec(message);
+      const named = key?.[1] ?? key?.[2] ?? NO_SIGNATURE.exec(message.split('\n')[0] ?? '')?.[1];
+      return `TS${String(d.code)} in ${path.basename(file)}, ${declaration ?? '(top)'}${named ? ': ' + named : ''}`;
+    });
+  });
+  return errors.sort();
 }
 
-/** Each registry's planted copies, by name from PLANTS: each copy in one registry's program, once. */
+/** Each registry's planted copies, by name from PLANTS: each copy in one registry's test, once. */
 const THE_COPIES_OF_EACH_REGISTRY = {
   units: [
     'a content row with no entry',

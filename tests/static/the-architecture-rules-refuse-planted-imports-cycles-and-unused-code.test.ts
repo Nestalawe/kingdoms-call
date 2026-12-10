@@ -4,9 +4,10 @@
 // through imports that bring code among them, and lets a cycle of type-only imports through; a known violation that
 // was fixed but left in the list is found, and the command docs/ARCHITECTURE.md gives takes it out. knip (npm run knip,
 // knip.ts) finds a planted unused file, export and dependency, and the ratchet's count (unusedCode) rises by each.
-// Level 0 (static): the two tools read the sources of temporary copies (node_modules linked) and nothing runs; each
-// test takes a few seconds (knip about 1.5 s a run), so each has a time limit sized to its runs and copies, and so has
-// the clean-up that removes the copies (tests/lib/time-limits.ts).
+// Level 0 (static): the two tools read the sources of a temporary copy (node_modules linked) and nothing runs. The
+// copy is made once, before the tests, and put back byte for byte as it was made after each test, so no test's plants
+// reach the next. Each test takes a few seconds (knip about 1.5 s a run), so each has a time limit sized to its runs,
+// and so has each hook that makes, puts back or removes the copy (tests/lib/time-limits.ts).
 //
 // In full, what it checks (tests/every-test-its-level-and-what-it-checks.md gives it one line):
 // The architecture rules (P1-13a, plan P1-13 Decisions 2 to 4). dependency-cruiser (`npm run lint:arch`,
@@ -25,13 +26,14 @@
 // a planted unused file, export and dependency, and nothing else, and the ratchet's `unusedCode` rises by three. Red
 // with the cycle rule counting type-only imports, with the engine's rule taken out, with either of P1-13l's rules taken
 // out or counting type-only imports, with the prose's counting the facts files, or with knip told to skip unused files.
-// Level 0: the two tools read the sources of temporary copies and nothing runs (a few seconds a test). TypeScript, in
+// Level 0: the two tools read the sources of a temporary copy and nothing runs (a few seconds a test). TypeScript, in
 // `static/`
 import { execFileSync, spawnSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { afterAll, beforeAll, describe, expect, test } from 'vitest';
+import { afterAll, afterEach, beforeAll, describe, expect, test } from 'vitest';
 import { npm, packageProgram } from '../../tools/starting-a-program/starting-a-program-on-any-computer.ts';
 import { KNOWN_ARCHITECTURE_VIOLATIONS_FILE, unusedCode } from '../../tools/the-ratchet/ratchet.ts';
 import { timeLimitForTheWork } from '../lib/time-limits.ts';
@@ -39,30 +41,81 @@ import { timeLimitForTheWork } from '../lib/time-limits.ts';
 const ROOT = path.resolve(import.meta.dirname, '..', '..');
 const depcruise = (args: string[]) => packageProgram(ROOT, 'dependency-cruiser', 'depcruise', args);
 const knipProgram = (args: string[]) => packageProgram(ROOT, 'knip', 'knip', args);
-const copies: string[] = [];
+/** The copy of the repository the tests plant in: made once, before the tests, and put back as it was made after each
+ *  test, so no test's plants reach the next. */
+let theCopy = '';
+/** Each file of the copy as it was made (by its path from the copy's root, as git lists it), and its text's hash. */
+const theCopysFiles = new Map<string, string>();
+const hashOf = (file: string) => createHash('sha1').update(fs.readFileSync(file)).digest('hex');
 
-// Three tests below make a copy each, and the clean-up removes all three: its limit is one allowance for each copy (it
-// takes about 0.15 s on a laptop and 0.5 s on a runner, but went past Vitest's 10 s for a hook once on #239, run 40257932213).
+beforeAll(
+  () => {
+    theCopy = copyOfTheRepository();
+  },
+  timeLimitForTheWork({ everyFileReads: 1 }).timeout,
+);
+
+// Each file of the copy read, after each test: the plants undone.
+afterEach(
+  () => {
+    if (theCopy) putTheCopyBack();
+  },
+  timeLimitForTheWork({ everyFileReads: 1 }).timeout,
+);
+
+// The clean-up removes the copy: its limit is one allowance (it takes about 0.15 s on a laptop and 0.5 s on a runner,
+// but went past Vitest's 10 s for a hook once on #239, run 40257932213).
 afterAll(
   () => {
-    for (const dir of copies) fs.rmSync(dir, { recursive: true, force: true });
+    if (theCopy) fs.rmSync(theCopy, { recursive: true, force: true });
   },
-  timeLimitForTheWork({ everyFileReads: 3 }).timeout,
+  timeLimitForTheWork({ everyFileReads: 1 }).timeout,
 );
 
 /** A copy of the files git knows (and new ones not yet added), with this repository's node_modules linked in. */
 function copyOfTheRepository(): string {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'kc-architecture-rules-'));
-  copies.push(dir);
   const listed = execFileSync('git', ['ls-files', '-z', '--cached', '--others', '--exclude-standard'], { cwd: ROOT });
   for (const f of listed.toString().split('\0').filter(Boolean)) {
     if (!fs.existsSync(path.join(ROOT, f))) continue;
     fs.mkdirSync(path.dirname(path.join(dir, f)), { recursive: true });
     fs.copyFileSync(path.join(ROOT, f), path.join(dir, f));
+    theCopysFiles.set(f, hashOf(path.join(dir, f)));
   }
   // A junction on Windows, which needs no administrator; macOS and Linux ignore the type.
   fs.symlinkSync(path.join(ROOT, 'node_modules'), path.join(dir, 'node_modules'), 'junction');
   return dir;
+}
+
+/** The copy put back byte for byte as it was made: a file a test added (and a folder it made) removed, and a file it
+ *  changed or removed copied again from this repository (which must still hold it as it was, else this throws). */
+function putTheCopyBack(): void {
+  const folders = new Set(
+    [...theCopysFiles.keys()].flatMap((f) =>
+      f
+        .split('/')
+        .slice(0, -1)
+        .map((_, i, parts) => parts.slice(0, i + 1).join('/')),
+    ),
+  );
+  const walk = (folder: string) => {
+    for (const entry of fs.readdirSync(path.join(theCopy, folder), { withFileTypes: true })) {
+      const rel = folder ? `${folder}/${entry.name}` : entry.name;
+      if (rel === 'node_modules') continue;
+      if (entry.isDirectory()) {
+        if (folders.has(rel)) walk(rel);
+        else fs.rmSync(path.join(theCopy, rel), { recursive: true, force: true });
+      } else if (!theCopysFiles.has(rel)) fs.rmSync(path.join(theCopy, rel), { force: true });
+    }
+  };
+  walk('');
+  for (const [f, hash] of theCopysFiles) {
+    const there = path.join(theCopy, f);
+    if (fs.existsSync(there) && hashOf(there) === hash) continue;
+    fs.mkdirSync(path.dirname(there), { recursive: true });
+    fs.copyFileSync(path.join(ROOT, f), there);
+    if (hashOf(there) !== hash) throw new Error(`${f} has changed in the repository since the copy was made`);
+  }
 }
 
 function plant(dir: string, file: string, code: string): void {
@@ -286,9 +339,9 @@ describe('dependency-cruiser: the layers and no cycle (npm run lint:arch)', () =
 
   test(
     'refuses one planted import for each rule, a runtime cycle among them, and lets type-only imports through',
-    timeLimitForTheWork({ toolRuns: 2, everyFileReads: 1 }),
+    timeLimitForTheWork({ toolRuns: 2 }),
     () => {
-      const dir = copyOfTheRepository();
+      const dir = theCopy;
       for (const { file, code } of PLANTED) {
         const was = fs.existsSync(path.join(dir, file)) ? fs.readFileSync(path.join(dir, file), 'utf8') : '';
         plant(dir, file, was + code);
@@ -311,11 +364,11 @@ describe('dependency-cruiser: the layers and no cycle (npm run lint:arch)', () =
 
   test(
     'finds a known violation that was fixed but left in the list, and the shrink-only command takes it out',
-    timeLimitForTheWork({ toolRuns: 5, everyFileReads: 1 }),
+    timeLimitForTheWork({ toolRuns: 5 }),
     () => {
       // The list holds no finding since P1-13z, so the test plants one: the prose's import of the engine's item tiers
       // (the last finding the list held), recorded in the list as a known one, then fixed.
-      const dir = copyOfTheRepository();
+      const dir = theCopy;
       const file = 'src/views/prose/the-words-of-the-explore-and-search-orders-lines.ts';
       const text = fs.readFileSync(path.join(dir, file), 'utf8');
       const line =
@@ -367,13 +420,13 @@ describe('knip: unused files, exports and dependencies (npm run knip), counted b
     timeLimitForTheWork({ toolRuns: 2 }).timeout,
   );
 
-  // knip twice on the planted copy (unusedCode runs it too), and the copy of the repository
+  // knip twice on the planted copy (unusedCode runs it too)
   test(
     'finds a planted unused file, export and dependency, and unusedCode rises by three',
-    timeLimitForTheWork({ toolRuns: 2, everyFileReads: 1 }),
+    timeLimitForTheWork({ toolRuns: 2 }),
     () => {
       expect(unusedHere).toBe(before.length);
-      const dir = copyOfTheRepository();
+      const dir = theCopy;
       plant(dir, 'src/engine/planted-file-nothing-imports.ts', 'export const planted = 1;\n');
       const clock = fs.readFileSync(path.join(dir, 'src/engine/clock.ts'), 'utf8');
       plant(dir, 'src/engine/clock.ts', clock + '\nexport function plantedNothingCalls(): number {\n  return 1;\n}\n');

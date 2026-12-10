@@ -77,7 +77,6 @@ out of memory in a clone holding the private plan's folder, finishes again and c
 
 | Id | What | Impact | Outcome | Size | Maintainer ✓ | Status | PR | Why here |
 |---|---|---|---|---|---|---|---|---|
-| B-48f | The four slowest static tests share their work or plant less: the harness (21 s), the rule registry's compile (18 s), the architecture rules' planted imports (15 s) and the pages' build (13 s), each starting a compiler or a build | As B-48d; the static level runs in every check | Phase 1 | Medium | ✓ | ⬜ | | The static level runs in every check |
 | B-48g | Three slow unit and scenario tests prove the same with less: the turn's properties (15 s), the mutant scorer (12 s) and the source read by its syntax tree (9 s) | As B-48d | Phase 1 | Small | – | ⬜ | | Last of the slow files that stand out |
 
 ### 2. The new alignment abilities

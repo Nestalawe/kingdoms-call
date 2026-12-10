@@ -99,5 +99,6 @@ B-17's rows from B-17au on; its first rows are in
 - B-48d: #1055 R-043's simulation plays two bot games, not three
 - B-48b: #1054 How the work runs: open numbers asked at the stop, a row moved in its own PR, a helper's brief, CI watched in the background
 - B-48c: #1059 A skill for speeding up the work safely, and the tool that measures where the time goes
+- B-48f: #1060 The registry's compile test and the architecture rules' test share their work; the harness and the pages' build already do each piece of work once
 - B-09a: #1050 Batch 2026-12-08: B-09a, rival hosts seen at your border, king's orders once a turn, Druidic homes, garrisons fight for their realm
 - B-09b: #1057 Batch 2026-12-08: B-09b, Good part 1: Shield of the Realm, the Victor's Choice, the vows and Loyal hearts
