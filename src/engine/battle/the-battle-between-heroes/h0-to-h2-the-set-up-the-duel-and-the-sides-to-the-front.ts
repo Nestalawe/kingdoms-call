@@ -79,6 +79,7 @@ import {
   theBonusACommandersTacticalGivesHisHost,
 } from '../terrain-and-unit-strength.ts';
 import { realCharOf } from '../best-commander.ts';
+import { theTacticalACommandersCompanionsAddInABattle } from '../the-tactical-a-commanders-companions-add-in-a-battle.ts';
 import { forceMarker } from '../battle-report-lines-and-force-markers.ts';
 import { consumeTerror } from '../evil-terror.ts';
 import { reignOfFearHere } from '../../world/the-marks-on-a-province-consecrated-ground-terror-and-enslave.ts';
@@ -217,11 +218,11 @@ export function theSetUpTheDuelAndTheSidesOfTheBattleBetweenHeroes(
   };
   let atkTact = atk._tacticalNegated
     ? 0
-    : effStat(turnContext, atk, 'tactical') +
+    : effStat(turnContext, atk, 'tactical', 'in a battle') +
       theLevelsAHerosTitlesAddToHisTacticalInABattle((title) => charMinor(turnContext, atk, title));
   let defTact = def._tacticalNegated
     ? 0
-    : effStat(turnContext, def, 'tactical') +
+    : effStat(turnContext, def, 'tactical', 'in a battle') +
       theLevelsAHerosTitlesAddToHisTacticalInABattle((title) => charMinor(turnContext, def, title));
   // Tactical bonus only applies in land provinces
   const isPvPSea = prov.terrain === 'sea';
@@ -431,6 +432,18 @@ export function theSetUpTheDuelAndTheSidesOfTheBattleBetweenHeroes(
   // since P1-12d32 the sea lift's.
   const atkSide = { heroName: atk.name, leaderless: atkCmdrSlain };
   const defSide = { heroName: def.name, leaderless: defCmdrSlain };
+  // GOOD — Fellowship of the Table (B-09c1): the companions beside a living commander add to his Tactical (counted in
+  // atkTact and defTact above, 'in a battle'); told on land, where Tactical counts
+  if (!isPvPSea) {
+    const _atkFellows =
+      atkCmdrSlain || atk._tacticalNegated ? 0 : theTacticalACommandersCompanionsAddInABattle(turnContext, atk);
+    if (_atkFellows > 0)
+      narrate(narrative, { kind: "the attacker's companions stand beside him", atkName: atkSide, levels: _atkFellows });
+    const _defFellows =
+      defCmdrSlain || def._tacticalNegated ? 0 : theTacticalACommandersCompanionsAddInABattle(turnContext, def);
+    if (_defFellows > 0)
+      narrate(narrative, { kind: "the defender's companions stand beside him", defName: defSide, levels: _defFellows });
+  }
 
   // No challenge issued: nobody is shamed and no duel is fought, whatever the stances were.
 

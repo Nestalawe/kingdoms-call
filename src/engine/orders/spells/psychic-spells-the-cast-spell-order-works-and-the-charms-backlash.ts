@@ -190,6 +190,7 @@ export function charmBacklash(
           province: prov.id,
           heroes: _duelChars,
         },
+        { aFightBetweenTwoHeroes: true }, // a fight between two heroes (R-269)
       );
       awardKillXP(turnContext, caster, t);
     }
@@ -225,6 +226,7 @@ export function charmBacklash(
           province: prov.id,
           heroes: _duelChars,
         },
+        { aFightBetweenTwoHeroes: true }, // a fight between two heroes (R-269)
       );
       awardKillXP(turnContext, t, caster);
     }

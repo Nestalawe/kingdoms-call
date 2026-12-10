@@ -125,8 +125,15 @@ test.for(TAKEN)("%s: %s names no alignment order's key (%s)", ([file, fn, , left
   expect(everyOrdersKeyIn(file, text, fn), `every string in ${fn} naming an alignment order's key`).toEqual(left);
 });
 
-test("the vocabulary holds the five orders' keys, and no other word (a removed order's, call_to_arms, is none)", () => {
-  expect([...ALIGNMENT_ORDER_VOCABULARY]).toEqual(['consecrate', 'broker', 'harvest_field', 'rite', 'swear_vow']);
+test("the vocabulary holds the six orders' keys, and no other word (a removed order's, call_to_arms, is none)", () => {
+  expect([...ALIGNMENT_ORDER_VOCABULARY]).toEqual([
+    'consecrate',
+    'broker',
+    'harvest_field',
+    'rite',
+    'swear_vow',
+    'lend_arm',
+  ]);
 });
 
 // The helper finds what it counts: each form of a key planted in one function of the engine (an arrow with no name

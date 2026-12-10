@@ -120,7 +120,7 @@ function theRiseQueuedThere(queued: unknown): ARiseTheIronThroneQueued {
 //   4. what was summoned for the turn leaves: temporary companies (on heroes, in garrisons, among the mercenaries) and
 //      Wild Hunt bindings past their last turn; a hero hired this turn acts from every phase; the one-turn spell marks on
 //      heroes, companies and provinces end (Illusory Terrain and hidden lairs may fade; Part Sea and Flood give the
-//      land back);
+//      land back), and the King's Arm lent this turn comes back (B-09c1, R-273);
 //   5. the Grand Designs: the Iron Throne's skeleton rises join their winners, and the Grand Library gives each Neutral
 //      realm that has it one Sage discovery.
 // It takes the turn's context (src/engine/turn/context.ts) and nothing else: it reads no value of the phase loop's. The
@@ -363,6 +363,9 @@ export function newTurnCounterKingSuccessionSummonsAndSpellsEndAndTheGrandDesign
     if (c._phantoms?.length) c._phantoms = []; // phantasmal armies fade as the turn ends
     delete c._curseHalveStat;
     delete c._necroAutoUsed;
+    // the King's Arm comes back (B-09c1, R-273: a lend lasts to the end of the turn it was lent in)
+    if (c._theKingsArm && c._theKingsArm.turn < G.turn) delete c._theKingsArm;
+    if (c._theArmHeLent && c._theArmHeLent.turn < G.turn) delete c._theArmHeLent;
     // Units fully recover between turns — clear any lingering battle-scoped strength loss
     // (e.g. a Telekinetic Storm cast in an action phase that saw no ensuing battle).
     (asItsGuardReadsIt(c.armies) ?? []).forEach((a: ACompanyAsTheNewTurnClearsIt) => {

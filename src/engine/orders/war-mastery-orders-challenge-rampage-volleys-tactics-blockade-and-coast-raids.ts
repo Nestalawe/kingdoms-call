@@ -7,7 +7,7 @@ import { d100 } from '../dice-and-army-names.ts';
 import { aHitAfterTheHalfCap } from '../rules-on-plain-values/no-single-hit-takes-more-than-half-a-fighters-most-hp.ts';
 import { markProvinceCombat } from '../world/the-mark-a-personal-combat-leaves-on-its-province-this-turn.ts';
 import { getNeighborsP } from '../world/map-helpers.ts';
-import { skillLevel } from '../titles/perks.ts';
+import { skillLevel, theTrainedLevelAMasteryReads } from '../titles/perks.ts';
 import { areEnemies } from '../realms/relations-and-captures.ts';
 import { SKILLGAIN_STD, awardKillXP, trySkillGain } from '../heroes/experience-skill-rises-and-earned-hp.ts';
 import {
@@ -36,7 +36,7 @@ import {
 // Blockade (Naval 7): a sea the hero is in or beside, sealed against enemy fleets this turn, half the time.
 export function resolveBlockadeOrder(turnContext: TurnContext, c: Character, target: string) {
   const { G } = turnContext;
-  if (skillLevel(c, 'naval') < THE_MASTERY_ORDERS.blockade.level) {
+  if (theTrainedLevelAMasteryReads(c, 'naval') < THE_MASTERY_ORDERS.blockade.level) {
     emit(turnContext, {
       type: 'system',
       fact: { kind: 'a hero lacks the Naval mastery to raise a Blockade', heroName: c.name },
@@ -108,7 +108,7 @@ export function resolveBlockadeOrder(turnContext: TurnContext, c: Character, tar
 // Challenge (Melee 7): single combat with an enemy hero beside him who leads no army.
 export function resolveChallengeOrder(turnContext: TurnContext, c: Character, target: string, prov: Province) {
   const { G } = turnContext;
-  if (skillLevel(c, 'melee') < THE_MASTERY_ORDERS.challenge.level) {
+  if (theTrainedLevelAMasteryReads(c, 'melee') < THE_MASTERY_ORDERS.challenge.level) {
     emit(turnContext, {
       type: 'system',
       fact: { kind: 'a hero lacks the Melee mastery to issue a Challenge', heroName: c.name },
@@ -227,6 +227,7 @@ export function resolveChallengeOrder(turnContext: TurnContext, c: Character, ta
           phase: THE_PHASE_THE_LINE_IS_WRITTEN_IN,
           province: prov.id,
         },
+        { aFightBetweenTwoHeroes: true }, // a fight between two heroes (R-269)
       );
       awardKillXP(turnContext, winner, loser);
     }
@@ -238,7 +239,7 @@ export function resolveChallengeOrder(turnContext: TurnContext, c: Character, ta
 // Rampage (Melee 9): companies of an enemy host beside him cut down, and its commander bloodied.
 export function resolveRampageOrder(turnContext: TurnContext, c: Character, target: string, prov: Province) {
   const { G } = turnContext;
-  if (skillLevel(c, 'melee') < THE_MASTERY_ORDERS.rampage.level) {
+  if (theTrainedLevelAMasteryReads(c, 'melee') < THE_MASTERY_ORDERS.rampage.level) {
     emit(turnContext, {
       type: 'system',
       fact: { kind: 'a hero lacks the Melee mastery to Rampage', heroName: c.name },
@@ -301,7 +302,7 @@ export function resolveRampageOrder(turnContext: TurnContext, c: Character, targ
 // Rain of Arrows (Archery 7): companies of an enemy host beside him felled by the volley.
 export function resolveRainOfArrowsOrder(turnContext: TurnContext, c: Character, target: string, prov: Province) {
   const { G } = turnContext;
-  if (skillLevel(c, 'archery') < THE_MASTERY_ORDERS.rain_of_arrows.level) {
+  if (theTrainedLevelAMasteryReads(c, 'archery') < THE_MASTERY_ORDERS.rain_of_arrows.level) {
     emit(turnContext, {
       type: 'system',
       fact: { kind: 'a hero lacks the Archery mastery for a Rain of Arrows', heroName: c.name },
@@ -358,7 +359,7 @@ export function resolveRainOfArrowsOrder(turnContext: TurnContext, c: Character,
 // Sniper's Mark (Archery 9): wounds to an enemy hero beside him, and a chance to slay him.
 export function resolveSnipersMarkOrder(turnContext: TurnContext, c: Character, target: string, prov: Province) {
   const { G } = turnContext;
-  if (skillLevel(c, 'archery') < THE_MASTERY_ORDERS.snipers_mark.level) {
+  if (theTrainedLevelAMasteryReads(c, 'archery') < THE_MASTERY_ORDERS.snipers_mark.level) {
     emit(turnContext, {
       type: 'system',
       fact: { kind: "a hero lacks the Archery mastery for a Sniper's Mark", heroName: c.name },
@@ -458,7 +459,7 @@ export function resolveSnipersMarkOrder(turnContext: TurnContext, c: Character, 
 // Feigned Retreat (Tactical 7): his counter-attack strikes harder this turn.
 export function resolveFeignedRetreatOrder(turnContext: TurnContext, c: Character, prov: Province) {
   const { G } = turnContext;
-  if (skillLevel(c, 'tactical') < THE_MASTERY_ORDERS.feigned_retreat.level) {
+  if (theTrainedLevelAMasteryReads(c, 'tactical') < THE_MASTERY_ORDERS.feigned_retreat.level) {
     emit(turnContext, {
       type: 'system',
       fact: { kind: 'a hero lacks the Tactical mastery for a Feigned Retreat', heroName: c.name },
@@ -483,7 +484,7 @@ export function resolveFeignedRetreatOrder(turnContext: TurnContext, c: Characte
 // Grand Stratagem (Tactical 9): his next battle this turn is fought at greater strength.
 export function resolveGrandStratagemOrder(turnContext: TurnContext, c: Character, prov: Province) {
   const { G } = turnContext;
-  if (skillLevel(c, 'tactical') < THE_MASTERY_ORDERS.grand_stratagem.level) {
+  if (theTrainedLevelAMasteryReads(c, 'tactical') < THE_MASTERY_ORDERS.grand_stratagem.level) {
     emit(turnContext, {
       type: 'system',
       fact: { kind: 'a hero lacks the Tactical mastery for a Grand Stratagem', heroName: c.name },
@@ -508,7 +509,7 @@ export function resolveGrandStratagemOrder(turnContext: TurnContext, c: Characte
 // Lightning Advance (March 9): any enemy he attacks this turn is caught unready.
 export function resolveLightningAdvanceOrder(turnContext: TurnContext, c: Character, prov: Province) {
   const { G } = turnContext;
-  if (skillLevel(c, 'march') < THE_MASTERY_ORDERS.lightning_advance.level) {
+  if (theTrainedLevelAMasteryReads(c, 'march') < THE_MASTERY_ORDERS.lightning_advance.level) {
     emit(turnContext, {
       type: 'system',
       fact: { kind: 'a hero lacks the March mastery for a Lightning Advance', heroName: c.name },
@@ -533,7 +534,7 @@ export function resolveLightningAdvanceOrder(turnContext: TurnContext, c: Charac
 // Raid the Coast (Naval 9): an assault from the sea this turn strikes harder, and plunders the treasury it takes.
 export function resolveRaidTheCoastOrder(turnContext: TurnContext, c: Character, prov: Province) {
   const { G } = turnContext;
-  if (skillLevel(c, 'naval') < THE_MASTERY_ORDERS.raid_coast.level) {
+  if (theTrainedLevelAMasteryReads(c, 'naval') < THE_MASTERY_ORDERS.raid_coast.level) {
     emit(turnContext, {
       type: 'system',
       fact: { kind: 'a hero lacks the Naval mastery to Raid the Coast', heroName: c.name },

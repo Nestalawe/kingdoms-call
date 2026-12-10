@@ -1,5 +1,5 @@
 // The bots' valuation of each alignment ability, keyed by the ability (B-17p; BOT-V5, the requirements' answer A12):
-// one entry for each of the 59 rows of ALIGNMENT_ABILITIES (src/content/alignment-abilities-their-keys-names-numbers-
+// one entry for each of the 61 rows of ALIGNMENT_ABILITIES (src/content/alignment-abilities-their-keys-names-numbers-
 // and-words.ts), and no other. A new ability with no entry fails to compile (`satisfies Record<AlignmentAbilitySlug,
 // …>`). The content holds the rules only; what an ability is worth to a bot lives here.
 //
@@ -93,6 +93,18 @@ export const THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY = {
     ...THE_TURN_APPLIES_IT,
     whereTheBotsReadIt:
       "botCastLimit and the strategy pass's skills (strategy.ts), through effSkillOf; not botBattleForce (intel.ts) or botGeneralship (strategy.ts), which read his trained Tactical (KD-477)",
+  },
+  // B-09c1: the turn counts a commander's companions in each battle's Tactical (effStat, 'in a battle'), and so in
+  // commandScore, which picks who leads a pooled host; the bots' estimates of a battle read his trained Tactical alone
+  // (KD-477), so they leave his companions out; and handleHeroDeath carries a hero struck down by another hero off the
+  // field when a companion stands beside him (R-269), which no bot weighs before a duel or a Challenge; and a lair's
+  // fight and its odds count half his best companion's Melee (R-270), which botLairStrongFor (missions.ts) leaves out (it
+  // reads his skills with no other hero beside him); and a Rest beside a companion heals double (R-271), which the bots'
+  // choice to rest (a wounded hero rests) doesn't weigh
+  'fellowship-of-the-table': {
+    ...THE_TURN_APPLIES_IT,
+    whereTheBotsReadIt:
+      "the battle's own commandScore (best-commander.ts), when a bot's heroes pool their hosts; not botBattleForce (intel.ts) or botGeneralship (strategy.ts), which read his trained Tactical (KD-477)",
   },
   // B-09b: each hero's choice set on his plan; the bots' estimates of a battle leave its after-math out
   'the-victors-choice': {
@@ -193,6 +205,10 @@ export const THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY = {
   'swear-a-vow': {
     how: 'chosen by a pass of the plan',
     thePass: `${THE_SIGNATURE_ORDER}: a hero of no vow on his realm's ground swears the free vow his best skill suits (theVowABotSwearsByHisBestSkill)`,
+  },
+  'lend-the-kings-arm': {
+    how: 'chosen by a pass of the plan',
+    thePass: `${THE_SIGNATURE_ORDER}: a sworn king who leads no companies lends his Tactical to the hero of his realm who leads companies and holds the fewest levels in it, when he holds two or more above him (theKingsArmABotsKingLends)`,
   },
   // the vows' boons and bonds act by themselves once sworn (the choice of a vow is Swear a Vow's, above)
   'the-vow-of-the-quest': {

@@ -10,6 +10,11 @@ import { activeItems } from '../items/equipment.ts';
 import { theLevelsARealmsAlignmentRaisesAHerosSkillBy } from '../rules/the-registry-of-alignment-abilities.ts';
 import { theVowAHeroHolds } from '../rules-on-plain-values/the-vow-a-hero-holds-and-the-vows-still-free-among-his-realms-heroes.ts';
 import { theAlignmentARealmReadsAs } from '../rules-on-plain-values/the-alignment-a-realm-reads-as-its-own-or-the-one-a-realm-of-none-reads-as.ts';
+import {
+  theTrainedLevelAHeroCounts,
+  type AHeroAsTheKingsArmReadsHim,
+} from '../rules-on-plain-values/the-kings-arm-the-trained-level-a-hero-counts-while-it-is-lent.ts';
+import { theCompanionsOfAHero } from '../rules-on-plain-values/a-heros-companions-the-other-living-heroes-of-his-realm-and-its-allies-in-his-province.ts';
 import type { AHeroAsHisItemsAreRead, AnItemAsTheSlotsReadIt } from '../items/equipment.ts';
 import { DISC_BY_ID, discMaxHpFor, discMaxHpPartsFor } from '../discoveries.ts';
 import {
@@ -46,7 +51,7 @@ export interface ASkillsLevelAndItsSources {
 /** A hero as his skill's level is read: his skills and curses, where he stands and whose he is, and his items. His id
  *  is only compared with an aura's bearer's: a fight's copy of a Hunting Rumours hero holds it as words, and a fighter
  *  may hold none (effStat's callers, plan P1-10b18). */
-interface AHeroAsHisSkillIsRead extends AHeroAsHisItemsAreRead<AnItemAsTheSlotsReadIt> {
+interface AHeroAsHisSkillIsRead extends AHeroAsHisItemsAreRead<AnItemAsTheSlotsReadIt>, AHeroAsTheKingsArmReadsHim {
   readonly skills?: Readonly<Partial<Record<string, number>>> | null | undefined;
   readonly _curses?: Readonly<Partial<Record<string, number>>> | null | undefined;
   readonly location?: number | null | undefined;
@@ -154,18 +159,21 @@ interface TheStateAsTheMaxHpPassReadsIt extends TheStateAsTheGuardiansPassReadsI
 // P1-11e32). `theAlignmentOfHisRealm` is the alignment of the realm he serves (R-260: theAlignmentOfTheRealmAHeroServes;
 // none for a hero of no realm): the levels its rules add count as an item's bonus does (B-09b, R-261), and a rule that
 // raises it only in one situation (a vow's lair, its personal combat) counts where `theSituation` names it ('any': the
-// report, and every reader that names none).
+// report, and every reader that names none). In a battle, the rules are handed the trained levels of his companions
+// (R-268: theCompanionsOfAHero, among `chars`, his realm's allies read from `theRelations`, a save's relations; none:
+// his own realm's heroes alone), which Fellowship of the Table counts (B-09c1, R-267).
 export function skillBonusBreakdown(
   c: AHeroAsHisSkillIsRead | null | undefined,
   stat: string,
   chars: (AHeroAsHisSkillIsRead | null | undefined)[] | null | undefined,
   theAlignmentOfHisRealm: string | null | undefined,
   theSituation: TheSituationAHerosSkillIsReadIn = 'any',
+  theRelations: Readonly<Partial<Record<string, string>>> | null | undefined = null,
+  hisCompanionsCount = true,
 ) {
-  // the skills read by any skill's name
-  const skills: Readonly<Partial<Record<string, number>>> = c?.skills ?? {};
+  // his trained level, as the King's Arm leaves it (B-09c1, R-273: the king's level lent him, or 0 in one he lent)
   const out: ASkillsLevelAndItsSources = {
-    base: Number(skills[stat]) || 0,
+    base: c ? theTrainedLevelAHeroCounts(c, stat) : 0,
     items: 0,
     aura: 0,
     curse: 0,
@@ -216,6 +224,21 @@ export function skillBonusBreakdown(
     theTrainedLevel: out.base,
     theSituation,
     theVowHeHolds: theVowAHeroHolds(c),
+    theTrainedLevelsOfHisCompanions:
+      hisCompanionsCount && theSituation === 'in a battle'
+        ? theCompanionsOfAHero(c, chars, theRelations).map((o) => theTrainedLevelAHeroCounts(o, stat))
+        : [],
+    // each companion's skill as it counts anywhere ('any' asks no companion again, so no loop); his realm's rules read by
+    // the alignment handed here when he serves the same realm, else by none: the realms' alignments aren't handed in,
+    // and no realm's rule raises Melee anywhere today (B-09c1 item 4)
+    theEffectiveLevelsOfHisCompanions:
+      hisCompanionsCount && theSituation === "against a lair's guardians"
+        ? theCompanionsOfAHero(c, chars, theRelations).map(
+            (o) =>
+              skillBonusBreakdown(o, stat, chars, o.player === c.player ? theAlignmentOfHisRealm : undefined, 'any')
+                .total ?? 0,
+          )
+        : [],
   });
   if (out.rules)
     out.sources.push({
@@ -234,8 +257,24 @@ export function effSkillOf(
   chars: (AHeroAsHisSkillIsRead | null | undefined)[] | null | undefined,
   theAlignmentOfHisRealm: string | null | undefined,
   theSituation: TheSituationAHerosSkillIsReadIn = 'any',
+  theRelations: Readonly<Partial<Record<string, string>>> | null | undefined = null,
 ) {
-  return skillBonusBreakdown(c, stat, chars, theAlignmentOfHisRealm, theSituation).total;
+  return skillBonusBreakdown(c, stat, chars, theAlignmentOfHisRealm, theSituation, theRelations).total;
+}
+/** The levels a hero's companions add to his skill in a situation (B-09c1: Fellowship of the Table, R-268): his skill
+ *  as it counts there, less as it would count with no companion beside him (his realm's rules handed none). */
+export function theLevelsAHerosCompanionsAddToHisSkill(
+  c: AHeroAsHisSkillIsRead | null | undefined,
+  stat: string,
+  chars: (AHeroAsHisSkillIsRead | null | undefined)[] | null | undefined,
+  theAlignmentOfHisRealm: string | null | undefined,
+  theSituation: TheSituationAHerosSkillIsReadIn,
+  theRelations: Readonly<Partial<Record<string, string>>> | null | undefined,
+): number {
+  return (
+    (skillBonusBreakdown(c, stat, chars, theAlignmentOfHisRealm, theSituation, theRelations).total ?? 0) -
+    (skillBonusBreakdown(c, stat, chars, theAlignmentOfHisRealm, theSituation, theRelations, false).total ?? 0)
+  );
 }
 /** A realm as the alignment of the realm a hero serves is read: its alignment. */
 interface ARealmAsItsAlignmentIsRead {

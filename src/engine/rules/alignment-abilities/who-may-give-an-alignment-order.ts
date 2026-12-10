@@ -56,4 +56,5 @@ export const WHO_MAY_GIVE_AN_ALIGNMENT_ORDER = {
   'harvest-the-field': theFirstOf(THE_ALIGNMENT_ORDERS['harvest-the-field'], [ITS_CREED]),
   'perform-rite': theFirstOf(THE_ALIGNMENT_ORDERS['perform-rite'], [ITS_CREED]),
   'swear-a-vow': theFirstOf(THE_ALIGNMENT_ORDERS['swear-a-vow'], [ITS_CREED]),
+  'lend-the-kings-arm': theFirstOf(THE_ALIGNMENT_ORDERS['lend-the-kings-arm'], [ITS_CREED, THE_KING]),
 } satisfies Record<keyof typeof THE_ALIGNMENT_ORDERS, TheChecks['who may give an alignment order']>;

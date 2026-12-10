@@ -4,7 +4,12 @@ import { KC_A_HEROS_WAGE_IN_SERVICE } from '../../content/kingdoms-call-data.ts'
 import { theInitiativeAHeroActsBy } from '../rules-on-plain-values/the-order-the-heroes-act-in-a-phase-and-who-must-act-first.ts';
 import { activeItems } from '../items/equipment.ts';
 import { theHerosItemsHideHisFace } from '../rules/the-registry-of-magic-item-effects.ts';
-import { effSkillOf, skillBonusBreakdown, theAlignmentOfTheRealmAHeroServes } from './skills-and-hp.ts';
+import {
+  effSkillOf,
+  skillBonusBreakdown,
+  theAlignmentOfTheRealmAHeroServes,
+  theLevelsAHerosCompanionsAddToHisSkill,
+} from './skills-and-hp.ts';
 import type { ASourceOfASkillsBonus } from './skills-and-hp.ts';
 import { theSkillsARealmHasEarnedOfAHeroAsTheWorldStands } from '../rules-on-plain-values/the-skills-a-realm-has-earned-of-a-hero-as-its-spies-last-told-them.ts';
 import { skillLevel } from '../titles/perks.ts';
@@ -30,6 +35,8 @@ interface AHeroAsTheHidingTestsReadHim extends AHeroAsHisSkillIsRead {
 interface TheStateAsTheseReadIt {
   readonly turn: number;
   readonly characters?: (AHeroAsHisSkillIsRead | null | undefined)[] | null | undefined;
+  /** The relations between the realms (a hero's allies: R-268); none reads as no alliance. */
+  readonly relations?: Readonly<Partial<Record<string, string>>> | null | undefined;
   readonly players?:
     | readonly (
         | { readonly _clairCharThisTurn?: number | null | undefined; readonly alignment?: string | null | undefined }
@@ -55,7 +62,8 @@ export function totalInit(c: { readonly skills?: Readonly<SkillLevels> | null | 
 // Delegates to the module-level implementation (see skillBonusBreakdown) so the engine and the
 // player report cannot disagree about what a character's skills actually are. Equipped items only
 //, minus any Curse, plus the Crown of Command aura; capped 0..5. Read in a situation (B-09b: a vow's lair or its
-// personal combat), a rule that raises the skill only there counts too; 'any' where the caller names none.
+// personal combat; B-09c1: a battle, where Fellowship of the Table counts his companions among the turn's heroes and
+// relations), a rule that raises the skill only there counts too; 'any' where the caller names none.
 // Its return type (plan P1-10b6's claim, checked since P1-10b18): a number, for a hero. It takes a hero, never none
 // (skillBonusBreakdown counts no total for none), and reads his total through a check that holds it.
 export function effStat(
@@ -66,7 +74,25 @@ export function effStat(
 ): number {
   const { G } = turnContext;
   return aHerosSkillAsItIsCounted(
-    effSkillOf(c, stat, G.characters ?? [], theAlignmentOfTheRealmAHeroServes(G.players, c), theSituation),
+    effSkillOf(c, stat, G.characters ?? [], theAlignmentOfTheRealmAHeroServes(G.players, c), theSituation, G.relations),
+  );
+}
+/** The levels a hero's companions add to his skill in a situation, as the turn stands (B-09c1: Fellowship of the Table;
+ *  theLevelsAHerosCompanionsAddToHisSkill, handed the world's heroes, his realm's alignment and the relations). */
+export function theLevelsAHerosCompanionsAddAsTheTurnStands(
+  turnContext: { readonly G: TheStateAsTheseReadIt },
+  c: AHeroAsHisSkillIsRead,
+  stat: string,
+  theSituation: TheSituationAHerosSkillIsReadIn,
+): number {
+  const { G } = turnContext;
+  return theLevelsAHerosCompanionsAddToHisSkill(
+    c,
+    stat,
+    G.characters ?? [],
+    theAlignmentOfTheRealmAHeroServes(G.players, c),
+    theSituation,
+    G.relations,
   );
 }
 /** A hero's skill as skillBonusBreakdown counts it: it counts a total for every hero (only for none does it count

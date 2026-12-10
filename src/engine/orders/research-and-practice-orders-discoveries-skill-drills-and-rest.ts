@@ -18,7 +18,7 @@ import {
   theShareAQuickLearnerPractisesAt,
 } from '../rules-on-plain-values/the-chance-a-practice-alone-raises-a-skill-and-the-price-and-wage-a-druid-or-a-host-leader-cuts.ts';
 import { provOf } from '../world/map-helpers.ts';
-import { TM, perkTier, skillLevel } from '../titles/perks.ts';
+import { TM, perkTier, skillLevel, theTrainedLevelAMasteryReads } from '../titles/perks.ts';
 import {
   HIDDEN_DISCOVERY_CAP_PCT,
   HIDDEN_DISCOVERY_DIVISOR,
@@ -32,9 +32,12 @@ import {
   whatARealmsDiscoveriesAddToResearch,
 } from '../rules/the-registry-of-discovery-effects.ts';
 import {
+  doesARealmsAlignmentsRaiseMakeARestDivine,
+  theFactorARealmsAlignmentMultipliesARestsWholeHealBy,
   theFactorARealmsAlignmentRaisesARestsHealBy,
   whatARealmsAlignmentAddsToResearch,
 } from '../rules/the-registry-of-alignment-abilities.ts';
+import { theCompanionsOfAHeroAsTheTurnStands } from '../realms/relations-and-captures.ts';
 import { charMinor } from '../titles/title-holders-and-battle-merit.ts';
 import {
   theHitPointsAHerosTitlesAddToARestsHeal,
@@ -682,6 +685,12 @@ export function resolveRestOrder(turnContext: TurnContext, c: Character, prov: P
   }); // rest discoveries (the discoveries' registry's since plan P1-19ad: "orderOutcome: a realm's discoveries add to a
   // rest's heal"; the home is a question, asked only by an effect for the home, on the realm's ground, as before)
   heal += theHealTheRestersItemsAdd({ hisMaximumHp: c.maxHp }, activeItems(c)); // Iron Heart Talisman: +10% of max HP recovered (the items' registry, plan P1-19o)
+  // Fellowship of the Table (B-09c1, R-271: "orderOutcome: a realm's alignment multiplies a rest's whole heal"): the
+  // whole heal, after every raise above, times its factor when a companion stands beside him (R-268)
+  const theFactorHisCompanionsMultiplyItBy = theFactorARealmsAlignmentMultipliesARestsWholeHealBy(hisRealm?.alignment, {
+    theCompanionsBesideHim: theCompanionsOfAHeroAsTheTurnStands(turnContext, c).length,
+  });
+  if (theFactorHisCompanionsMultiplyItBy !== null) heal = Math.ceil(heal * theFactorHisCompanionsMultiplyItBy);
   c.hp = Math.min(c.maxHp, c.hp + heal);
   emit(turnContext, {
     type: 'system',
@@ -691,18 +700,31 @@ export function resolveRestOrder(turnContext: TurnContext, c: Character, prov: P
       healed: heal,
       hp: c.hp,
       maxHp: c.maxHp,
-      isDivine: theFactorHisRealmsAlignmentRaisesItBy !== null,
+      // the Divine Rest's raise alone, not any raise of the heal (B-09c1)
+      isDivine: doesARealmsAlignmentsRaiseMakeARestDivine(hisRealm?.alignment),
     },
     audience: { actor: c.player, realms: [c.player] },
     hero: THE_HERO_WHOSE_ORDER_IS_RESOLVING,
     phase: THE_PHASE_THE_LINE_IS_WRITTEN_IN,
   });
+  if (theFactorHisCompanionsMultiplyItBy !== null)
+    emit(turnContext, {
+      type: 'system',
+      fact: {
+        kind: "a hero's companions tend him as he rests",
+        heroName: c.name,
+        factor: theFactorHisCompanionsMultiplyItBy,
+      },
+      audience: { actor: c.player, realms: [c.player] },
+      hero: THE_HERO_WHOSE_ORDER_IS_RESOLVING,
+      phase: THE_PHASE_THE_LINE_IS_WRITTEN_IN,
+    });
   return;
 }
 // Research Breakthrough (Sage 7): a discovery the realm can make, chosen by the dice, with no roll to fail.
 export function resolveResearchBreakthroughOrder(turnContext: TurnContext, c: Character) {
   const { G } = turnContext;
-  if (skillLevel(c, 'sage') < THE_MASTERY_ORDERS.research_breakthrough.level) {
+  if (theTrainedLevelAMasteryReads(c, 'sage') < THE_MASTERY_ORDERS.research_breakthrough.level) {
     emit(turnContext, {
       type: 'system',
       fact: { kind: 'a hero lacks the Sage mastery for a Research Breakthrough', heroName: c.name },

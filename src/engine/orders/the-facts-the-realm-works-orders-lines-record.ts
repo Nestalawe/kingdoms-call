@@ -1,6 +1,6 @@
 // ── THE FACTS THE REALM WORKS ORDERS' LINES RECORD (plan P1-12d7: P1-12's Decisions of 2026-10-26, Decisions 2, 6
 // and 7) ──
-// The lines the orders of a realm's creed (Consecrate, Broker, Harvest the Field, Swear a Vow, and the refusal of the
+// The lines the orders of a realm's creed (Consecrate, Broker, Harvest the Field, Swear a Vow, Lend the King's Arm, and the refusal of the
 // removed Awaken the Wild, Call from the Pit and Call to Arms) and three masteries (Awaken Grove, Wild Calling, Grand
 // Design) write (orders/realm-works-orders-consecration-muster-broker-the-wild-and-grand-design.ts, and each creed's
 // order in orders/alignment/): each refusal, the province consecrated, the hero brokered or the word bought, the dead
@@ -103,6 +103,35 @@ export type TheFactOfTheRealmWorksOrdersLine =
       holderName: string;
     }
   | { kind: 'a hero swears a vow'; heroName: string; vow: AVow; provinceName: string }
+  | { kind: "only a Good crown lends the king's arm"; heroName: string }
+  | { kind: 'only the king lends his arm'; heroName: string }
+  | { kind: "a Lend the King's Arm order names no hero"; heroName: string }
+  | { kind: 'the king cannot lend his arm to himself'; heroName: string }
+  | {
+      kind: 'the king lends his arm only to a hero of his realm';
+      heroName: string;
+      /** The hero the order names, as the world names him. */
+      otherName: string;
+    }
+  | { kind: 'the king cannot lend his arm to a fallen hero'; heroName: string; otherName: string }
+  | { kind: "a Lend the King's Arm order names no skill"; heroName: string }
+  | {
+      kind: 'the king holds no level in the skill to lend';
+      heroName: string;
+      /** The skill the order names, by its key (KC_SKILLS). */
+      skill: string;
+    }
+  | {
+      kind: 'the king lends a hero his arm';
+      /** The king. */
+      heroName: string;
+      /** The hero he lends it to. */
+      otherName: string;
+      /** The skill, by its key (KC_SKILLS). */
+      skill: string;
+      /** The king's trained level in it, which the hero counts to the turn's end. */
+      level: number;
+    }
   | { kind: 'a hero lacks the Druid mastery to Awaken a Grove'; heroName: string }
   | { kind: 'Awaken Grove works only in an owned forest, jungle or wild province'; heroName: string }
   | { kind: 'a druid awakens the grove'; heroName: string; provinceName: string }
@@ -195,6 +224,15 @@ export const THE_AUDIENCE_OF_EACH_KIND_OF_THE_REALM_WORKS_ORDERS_LINE: Readonly<
   'a vow is sworn only in a province of the realm': "its event's",
   'another living hero of the realm holds the vow': "its event's",
   'a hero swears a vow': "its event's",
+  "only a Good crown lends the king's arm": "its event's",
+  'only the king lends his arm': "its event's",
+  "a Lend the King's Arm order names no hero": "its event's",
+  'the king cannot lend his arm to himself': "its event's",
+  'the king lends his arm only to a hero of his realm': "its event's",
+  'the king cannot lend his arm to a fallen hero': "its event's",
+  "a Lend the King's Arm order names no skill": "its event's",
+  'the king holds no level in the skill to lend': "its event's",
+  'the king lends a hero his arm': "its event's",
   'a hero lacks the Druid mastery to Awaken a Grove': "its event's",
   'Awaken Grove works only in an owned forest, jungle or wild province': "its event's",
   'a druid awakens the grove': "its event's",

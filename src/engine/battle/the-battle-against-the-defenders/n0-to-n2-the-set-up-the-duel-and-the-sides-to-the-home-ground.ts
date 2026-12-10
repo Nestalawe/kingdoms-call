@@ -40,6 +40,7 @@ import { theLevelsAHerosTitlesAddToHisTacticalInABattle } from '../../rules/the-
 import { effStat } from '../../heroes/effective-skills-and-hidden-heroes.ts';
 import { REIGN_OF_FEAR_MULT, armStr, kinNarrative, provIsCoastal } from '../terrain-and-unit-strength.ts';
 import { realCharOf } from '../best-commander.ts';
+import { theTacticalACommandersCompanionsAddInABattle } from '../the-tactical-a-commanders-companions-add-in-a-battle.ts';
 import { forceMarker } from '../battle-report-lines-and-force-markers.ts';
 import { consumeTerror } from '../evil-terror.ts';
 import { reignOfFearHere } from '../../world/the-marks-on-a-province-consecrated-ground-terror-and-enslave.ts';
@@ -337,7 +338,7 @@ export function theSetUpTheDuelAndTheSidesOfTheBattleAgainstTheDefenders(
   const tactSkill =
     atkCmdrSlain || c._tacticalNegated
       ? 0
-      : effStat(turnContext, c, 'tactical') +
+      : effStat(turnContext, c, 'tactical', 'in a battle') +
         theLevelsAHerosTitlesAddToHisTacticalInABattle((title) => charMinor(turnContext, c, title));
   // Tactical only applies to land armies (not flying or naval) per AK 4.1.1 Tactical only applies
   // in land provinces AND to land units
@@ -347,6 +348,13 @@ export function theSetUpTheDuelAndTheSidesOfTheBattleAgainstTheDefenders(
   // (flyers take Tactical since 2026-09-23c), so the two disagreed. (Its count of the land units, read by nothing since,
   // went with P1-10b24.)
   // (the line that his Tactical doesn't apply at sea is written in N8, once a Curse has taken effect: R-162)
+  // GOOD — Fellowship of the Table (B-09c1): the companions beside a living attacker add to his Tactical (counted in
+  // tactSkill above, 'in a battle'); told on land, where Tactical counts. A guard serves no realm: none beside him.
+  if (isLandBattle && !atkCmdrSlain && !c._tacticalNegated) {
+    const _atkFellows = theTacticalACommandersCompanionsAddInABattle(turnContext, c);
+    if (_atkFellows > 0)
+      narrate(narrative, { kind: "the attacker's companions stand beside him", atkName: atkSide, levels: _atkFellows });
+  }
 
   // Terrain and defender bonus sd03 Siege Engines: attacker with this discovery reduces defender
   // bonus

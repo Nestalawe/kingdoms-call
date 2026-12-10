@@ -6,7 +6,10 @@
 import { theHerosInvisibilityHidesHimNow } from '../rules-on-plain-values/whether-a-heros-invisibility-hides-him-now.ts';
 import { asItsGuardReadsIt } from '../rules-on-plain-values/a-guarded-value-read-as-it-is-and-a-skill-held-above-nothing.ts';
 import { THE_STATES_TWO_REALMS_STAND_IN } from '../../content/the-relations-between-two-realms-the-three-states-a-pair-stands-in-and-the-treat-declaration.ts';
-import { THE_MOST_UNITS_EACH_BAND_OF_AN_ARMYS_SIZE_NAMES } from '../../content/the-sight-rules-numbers-an-armys-size-band-spotting-an-enemy-in-an-owned-province-and-a-spys-success.ts';
+import {
+  THE_MOST_UNITS_EACH_BAND_OF_AN_ARMYS_SIZE_NAMES,
+  THE_PROVINCES_FROM_ITS_LAND_A_GOOD_REALMS_WATCH_FIRES_REACH,
+} from '../../content/the-sight-rules-numbers-an-armys-size-band-spotting-an-enemy-in-an-owned-province-and-a-spys-success.ts';
 import { relOfReport, spotEnemyInOwnedProvince } from '../heroes/fame-and-consecration.ts';
 import { activeItems } from '../items/equipment.ts';
 import { theHerosItemsHideHisFace } from '../rules/the-registry-of-magic-item-effects.ts';
@@ -25,6 +28,9 @@ export interface SightContext {
   /** The provinces next to land the realm holds, not its own (B-09a: there it sees another realm's hero who leads
    *  armies); none: the question doesn't ask it (the hiring list's, the province intelligence's). */
   nextToOwned?: Set<number> | undefined;
+  /** The provinces its watch-fires reach (B-09c1, R-274: theProvincesTheWatchFiresReach), where it sees a hero of a realm
+   *  at war with it who leads companies; none: the realm reads no watch-fires, or the question doesn't ask it. */
+  withinTheWatchFires?: Set<number> | undefined;
 }
 // 2026-10-15 (Toby, D2): the provinces next to those spied this turn (not the spied ones themselves).
 export function nearSpiedProvIds(gs: GameState, spiedIds: Set<number>) {
@@ -54,6 +60,45 @@ export function theProvincesNextToTheLandARealmHolds(gs: GameState, owned: Set<n
     });
   });
   return out;
+}
+// B-09c1 (R-274): the provinces a realm's watch-fires reach: within THE_PROVINCES_FROM_ITS_LAND_A_GOOD_REALMS_WATCH_FIRES_REACH
+// of the land it holds (`owned`), not its own, and only those it has seen before (`remembered`: its `_provMemory`). The
+// view asks it for a realm whose creed reads the watch-fires (its part 'the-watch-fires').
+export function theProvincesTheWatchFiresReach(gs: GameState, owned: Set<number>, remembered: Set<number>) {
+  const W = gs.world,
+    P = W.provinces;
+  const reached = new Set<number>(owned);
+  let frontier = [...owned];
+  for (let step = 0; step < THE_PROVINCES_FROM_ITS_LAND_A_GOOD_REALMS_WATCH_FIRES_REACH; step++) {
+    const next: number[] = [];
+    frontier.forEach((id) => {
+      const p = P[id];
+      if (!p) return;
+      getNeighborsP(p, W.cols, W.rows, P).forEach((n) => {
+        if (reached.has(n.id)) return;
+        reached.add(n.id);
+        next.push(n.id);
+      });
+    });
+    frontier = next;
+  }
+  return new Set([...reached].filter((id) => !owned.has(id) && remembered.has(id)));
+}
+/** A rule that hides a hero from another realm's watch-fires (B-09c1: the seam a later rule hides him through): none
+ *  yet. */
+type ARuleThatHidesAHeroFromTheWatchFires = (gs: GameState, viewerPi: number, c: Character) => boolean;
+const THE_RULES_THAT_HIDE_A_HERO_FROM_THE_WATCH_FIRES: readonly ARuleThatHidesAHeroFromTheWatchFires[] = [];
+/** Whether realm `viewerPi`'s watch-fires show hero `c` (B-09c1, R-274): he serves a realm at war with it, leads
+ *  companies, and stands in a province they reach (the context's `withinTheWatchFires`), and no rule hides him from
+ *  them. Invisibility hides none who leads companies (R-158). */
+export function theWatchFiresShowHim(gs: GameState, viewerPi: number, c: Character, ctx: SightContext): boolean {
+  return (
+    !!ctx.withinTheWatchFires?.has(c.location) &&
+    c.player != null &&
+    relOfReport(gs, viewerPi, c.player) === THE_STATES_TWO_REALMS_STAND_IN.atWar &&
+    (asItsGuardReadsIt(c.armies) ?? []).length > 0 &&
+    !THE_RULES_THAT_HIDE_A_HERO_FROM_THE_WATCH_FIRES.some((rule) => rule(gs, viewerPi, c))
+  );
 }
 // 2026-10-15 (Toby, D1): how big a force a hero you have not spied leads, as a glance across the field
 // gives it — never the exact count. One wording for the map, the hero sightings and the intrusion alerts.
@@ -96,14 +141,16 @@ export function enemyCharVisibleTo(
   // (a hero travelling alone is not seen so; Invisibility, below, hides none who leads armies: R-158)
   const leadingArmiesBesideItsLand =
     !!ctx.nextToOwned?.has(p.id) && c.player != null && (asItsGuardReadsIt(c.armies) ?? []).length > 0;
-  if (!coLoc && !ownHere && !spied && !leadingArmiesBesideItsLand) return false; // no line of sight at all
+  // B-09c1: a realm's watch-fires show a hero of a realm at war with it leading companies where they reach (R-274)
+  const seenByItsWatchFires = theWatchFiresShowHim(gs, viewerPi, c, ctx);
+  if (!coLoc && !ownHere && !spied && !leadingArmiesBesideItsLand && !seenByItsWatchFires) return false; // no line of sight at all
   if (theHerosInvisibilityHidesHimNow(c, gs.turn)) return false; // Invisibility beats even a spy
   if (spied) return true; // a deliberate Spy pierces stealth
   // 2026-10-15 (Toby, D1): another realm's hero beside one of yours at the end of the turn is always
   // seen; their Spy cannot slip them past your hero (only Invisibility, above, still can). Wandering
   // heroes and local chieftains keep their small chance to slip by (the cloak below).
   if (coLoc && c.player != null) return true;
-  if (leadingArmiesBesideItsLand) return true;
+  if (leadingArmiesBesideItsLand || seenByItsWatchFires) return true;
   const isEnemy = c.player != null && relOfReport(gs, viewerPi, c.player) === THE_STATES_TWO_REALMS_STAND_IN.atWar;
   if (isEnemy && ownHere && !coLoc) {
     // Lurking in land you own with none of your characters present: Spy contest (a column can't

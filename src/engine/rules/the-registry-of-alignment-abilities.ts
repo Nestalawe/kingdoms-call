@@ -42,6 +42,7 @@ import {
   A_REALMS_ALIGNMENT_CLAIMS_GOLD_FOR_EACH_FOE_DESTROYED,
   A_REALMS_ALIGNMENT_CONQUERS_BY_A_DOCTRINE,
   A_REALMS_ALIGNMENT_RAISES_A_RESTS_HEAL,
+  A_REALMS_ALIGNMENT_MULTIPLIES_A_RESTS_WHOLE_HEAL,
   A_REALMS_ALIGNMENT_RAISES_ITS_FALLEN_ON_HOLY_GROUND,
 } from './alignment-abilities/the-fallen-the-rest-the-harvest-and-the-conquests-of-a-realms-alignment.ts';
 import {
@@ -52,6 +53,7 @@ import { A_REALMS_ALIGNMENT_RAISES_THE_LEVEL_A_HEROS_SKILL_COUNTS_AT } from './a
 import { WHO_MAY_GIVE_AN_ALIGNMENT_ORDER } from './alignment-abilities/who-may-give-an-alignment-order.ts';
 import { A_REALMS_ALIGNMENT_LENGTHENS_A_DEFENDS_RIDE_OUT } from './alignment-abilities/the-ride-out-of-a-realms-host-on-defend.ts';
 import { A_REALMS_ALIGNMENT_GIVES_ITS_VICTOR_HIS_CHOICE_AFTER_A_BATTLE } from './alignment-abilities/the-victors-choice-after-a-battle-won.ts';
+import { A_REALMS_ALIGNMENT_CARRIES_A_HERO_STRUCK_DOWN_OFF_THE_FIELD } from './alignment-abilities/fellowship-of-the-table-a-hero-struck-down-carried-off-the-field.ts';
 import {
   A_SWORN_HEROS_BOND_CUTS_THE_GOLD_HE_WINS_FROM_A_LAIR,
   A_SWORN_HEROS_BOND_FORBIDS_HIM_SPELLS_IN_A_FIGHT,
@@ -86,6 +88,10 @@ import type {
   TheConquestDoctrineOfARealmsAlignment,
   TheReturnARealmsAlignmentGivesItsFallen,
   AVictoryAsTheVictorsChoiceWeighsIt,
+  AHeroStruckDownAsHisRealmsAlignmentWeighsHim,
+  AHeroCarriedOffTheField,
+  ARaiseOfARestsHeal,
+  ARestAsARealmsAlignmentWeighsIt,
   TheVictorsChoiceAfterABattle,
 } from './the-registry-of-content-effects.ts';
 
@@ -192,6 +198,20 @@ export const THE_REGISTRY_OF_ALIGNMENT_ABILITIES = {
         A_REALMS_ALIGNMENT_RAISES_THE_LEVEL_A_HEROS_SKILL_COUNTS_AT['good-alignment-skill'],
     },
   },
+  'fellowship-of-the-table': {
+    aHerosStanding: {
+      "a realm's alignment raises the level a hero's skill counts at":
+        A_REALMS_ALIGNMENT_RAISES_THE_LEVEL_A_HEROS_SKILL_COUNTS_AT['fellowship-of-the-table'],
+    },
+    fate: {
+      "a realm's alignment carries a hero struck down off the field":
+        A_REALMS_ALIGNMENT_CARRIES_A_HERO_STRUCK_DOWN_OFF_THE_FIELD['fellowship-of-the-table'],
+    },
+    orderOutcome: {
+      "a realm's alignment multiplies a rest's whole heal":
+        A_REALMS_ALIGNMENT_MULTIPLIES_A_RESTS_WHOLE_HEAL['fellowship-of-the-table'],
+    },
+  },
   'home-of-the-wild': {
     strength: {
       "a realm's alignment strengthens a unit in the wild":
@@ -284,7 +304,7 @@ export const THE_REGISTRY_OF_ALIGNMENT_ABILITIES = {
   'a-druidic-wanderer-knows-the-druids-craft': {},
   'one-divine-realm-a-game': {},
   'one-undead-realm-a-game': {},
-  // the five alignment orders (P1-19aw1): who may give each (P1-19aw2); what each does is its resolver's, in
+  // the six alignment orders (P1-19aw1): who may give each (P1-19aw2); what each does is its resolver's, in
   // src/engine/orders/alignment/
   consecrate: {
     orderValidity: { 'who may give an alignment order': WHO_MAY_GIVE_AN_ALIGNMENT_ORDER.consecrate },
@@ -304,6 +324,12 @@ export const THE_REGISTRY_OF_ALIGNMENT_ABILITIES = {
       'who may give an alignment order': WHO_MAY_GIVE_AN_ALIGNMENT_ORDER['swear-a-vow'],
       "a sworn hero's bond forbids an order": A_SWORN_HEROS_BOND_FORBIDS_AN_ORDER['swear-a-vow'],
     },
+  },
+  // Lend the King's Arm (B-09c1): who may give it, as each order's; the lend itself is its resolver's, and the skill it
+  // leaves each hero the skill reader's (src/engine/rules-on-plain-values/the-kings-arm-the-trained-level-a-hero-
+  // counts-while-it-is-lent.ts)
+  'lend-the-kings-arm': {
+    orderValidity: { 'who may give an alignment order': WHO_MAY_GIVE_AN_ALIGNMENT_ORDER['lend-the-kings-arm'] },
   },
   // the vows' boons and bonds (B-09b), each its own row
   'the-vow-of-the-quest': {
@@ -380,6 +406,7 @@ export const THE_ORDER_OF_EACH_STAGE_OF_THE_ALIGNMENT_ABILITIES = {
     "a realm's alignment claims gold for each foe destroyed": ['a-pagan-victors-blood-harvest'],
     "a realm's alignment conquers by a doctrine": ['plunder-or-enslave'],
     "a realm's alignment gives its victor his choice after a battle": ['the-victors-choice'],
+    "a realm's alignment carries a hero struck down off the field": ['fellowship-of-the-table'],
   },
   turnStart: {
     "a realm's alignment raises its fallen on holy ground": ['divine-grace'],
@@ -388,7 +415,14 @@ export const THE_ORDER_OF_EACH_STAGE_OF_THE_ALIGNMENT_ABILITIES = {
     "a realm's alignment lengthens a Defend's ride-out": ['shield-of-the-realm'],
   },
   orderValidity: {
-    'who may give an alignment order': ['consecrate', 'broker', 'harvest-the-field', 'perform-rite', 'swear-a-vow'],
+    'who may give an alignment order': [
+      'consecrate',
+      'broker',
+      'harvest-the-field',
+      'perform-rite',
+      'swear-a-vow',
+      'lend-the-kings-arm',
+    ],
     "a sworn hero's bond forbids an order": ['swear-a-vow'],
   },
   orderOutcome: {
@@ -396,6 +430,7 @@ export const THE_ORDER_OF_EACH_STAGE_OF_THE_ALIGNMENT_ABILITIES = {
     "a realm's alignment raises a Bless's yield": ['the-divine-blessing'],
     "a realm's alignment adds to research": ['neutral-scholars'],
     "a realm's alignment raises a rest's heal": ['the-divine-rest'],
+    "a realm's alignment multiplies a rest's whole heal": ['fellowship-of-the-table'],
     "a sworn hero's bond cuts the gold he wins from a lair": ['the-vow-of-the-quest'],
   },
   turnEnd: {
@@ -410,6 +445,7 @@ export const THE_ORDER_OF_EACH_STAGE_OF_THE_ALIGNMENT_ABILITIES = {
     "a hero's own alignment makes him undead": ['an-undead-hero-is-undead-in-personal-combat'],
     "a realm's alignment raises the level a hero's skill counts at": [
       'good-alignment-skill',
+      'fellowship-of-the-table',
       'the-vow-of-the-quest',
       'the-vow-of-the-champion',
       'the-vow-of-the-lore',
@@ -734,9 +770,30 @@ export function theReturnARealmsAlignmentGivesItsFallen(
  *  hero's realm's alignment holds, or null when it holds none (the Rest's own heal then; the line names a Divine
  *  realm's Rest by it). */
 export function theFactorARealmsAlignmentRaisesARestsHealBy(theAlignment: string | null | undefined): number | null {
+  return theRaiseARealmsAlignmentGivesARestsHeal(theAlignment)?.theFactor ?? null;
+}
+/** Whether the raise of a Rest's heal the resting hero's realm's alignment gives makes the Rest's line call it divine
+ *  (the Divine Rest's: the line's `isDivine`), as the runner above finds it; no raise, none. */
+export function doesARealmsAlignmentsRaiseMakeARestDivine(theAlignment: string | null | undefined): boolean {
+  return theRaiseARealmsAlignmentGivesARestsHeal(theAlignment)?.theRestLineCallsItDivine === true;
+}
+/** The raise of the first ability of the stage the alignment holds, or null. */
+function theRaiseARealmsAlignmentGivesARestsHeal(theAlignment: string | null | undefined): ARaiseOfARestsHeal | null {
   const theStage = "a realm's alignment raises a rest's heal";
   const [slug] = theAbilitiesOfTheStageAnAlignmentHolds(theAlignment, ORDER_OUTCOME[theStage]);
   return (slug === undefined ? undefined : ENTRIES[slug].orderOutcome?.[theStage]?.()) ?? null;
+}
+
+/** The runner of "orderOutcome: a realm's alignment multiplies a rest's whole heal" (resolveRestOrder, after every
+ *  other raise and before his most HP holds it, B-09c1): the factor of the first ability the resting hero's realm's
+ *  alignment holds, or null when it holds none or it doesn't multiply (the heal as it stands then). */
+export function theFactorARealmsAlignmentMultipliesARestsWholeHealBy(
+  theAlignment: string | null | undefined,
+  facts: ARestAsARealmsAlignmentWeighsIt,
+): number | null {
+  const theStage = "a realm's alignment multiplies a rest's whole heal";
+  const [slug] = theAbilitiesOfTheStageAnAlignmentHolds(theAlignment, ORDER_OUTCOME[theStage]);
+  return (slug === undefined ? undefined : ENTRIES[slug].orderOutcome?.[theStage]?.(facts)) ?? null;
 }
 
 /** The runner of "fate: a realm's alignment claims gold for each foe destroyed" (bloodHarvest, both battles' victories,
@@ -759,6 +816,18 @@ export function theVictorsChoiceARealmsAlignmentGivesAfterABattle(
   facts: AVictoryAsTheVictorsChoiceWeighsIt,
 ): TheVictorsChoiceAfterABattle | null {
   const theStage = "a realm's alignment gives its victor his choice after a battle";
+  const [slug] = theAbilitiesOfTheStageAnAlignmentHolds(theAlignment, FATE[theStage]);
+  return (slug === undefined ? undefined : ENTRIES[slug].fate?.[theStage]?.(facts)) ?? null;
+}
+
+/** The runner of "fate: a realm's alignment carries a hero struck down off the field" (handleHeroDeath, after
+ *  Battlefield Surgery's roll fails, B-09c1): how the first ability the fallen hero's realm's alignment holds (R-260: the
+ *  realm he serves) carries him off, or null when it holds none or doesn't carry him (he dies). */
+export function howARealmsAlignmentCarriesAHeroStruckDownOffTheField(
+  theAlignment: string | null | undefined,
+  facts: AHeroStruckDownAsHisRealmsAlignmentWeighsHim,
+): AHeroCarriedOffTheField | null {
+  const theStage = "a realm's alignment carries a hero struck down off the field";
   const [slug] = theAbilitiesOfTheStageAnAlignmentHolds(theAlignment, FATE[theStage]);
   return (slug === undefined ? undefined : ENTRIES[slug].fate?.[theStage]?.(facts)) ?? null;
 }

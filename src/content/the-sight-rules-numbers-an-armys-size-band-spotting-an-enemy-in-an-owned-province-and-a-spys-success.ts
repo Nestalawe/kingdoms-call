@@ -11,6 +11,10 @@ export const THE_MOST_UNITS_EACH_BAND_OF_AN_ARMYS_SIZE_NAMES = {
   aLargeHost: 15,
 } as const;
 
+/** Watch-fires (B-09c1, R-274): how many provinces from the land a realm holds its watch-fires reach (1: those next to
+ *  it). A realm reads it where its view's part 'the-watch-fires' says (THE_PARTS_OF_THE_VIEW_ONLY_SOME_CREEDS_READ). */
+export const THE_PROVINCES_FROM_ITS_LAND_A_GOOD_REALMS_WATCH_FIRES_REACH = 2;
+
 /** The chance in percent of spotEnemyInOwnedProvince's roll: the owner's share of his own ground; the enemy hero's Spy,
  *  counted up to the level named, takes this much off a level; the best friendly Spy there, counted up to the level
  *  named, adds this much a level; the realm's discoveries add theirs; then at least and at most these. The illusory

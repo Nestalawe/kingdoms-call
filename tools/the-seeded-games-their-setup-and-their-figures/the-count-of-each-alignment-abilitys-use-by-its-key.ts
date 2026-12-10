@@ -1,5 +1,5 @@
 // The count of each alignment ability's use by its key (B-17c): how the balance matrix counts, per realm per game, the
-// use of each of the 59 alignment abilities (ALIGNMENT_ABILITIES, src/content/alignment-abilities-their-keys-names-
+// use of each of the 61 alignment abilities (ALIGNMENT_ABILITIES, src/content/alignment-abilities-their-keys-names-
 // numbers-and-words.ts). Each key has one counting rule, and a key with none fails to compile (`satisfies
 // Record<AlignmentAbilitySlug, …>`):
 // - by a line's kind: each line of one of its kinds, for the realm the line names in a given place (the Terror
@@ -86,7 +86,9 @@ export interface ATurnAsTheCountReadsIt {
  *  realm in their fact: the realm is the one whose Terror lies on the line's province (the saved world's mark), after
  *  the turn for the line that lays it (if the line names that realm, else each realm it names), as the turn begins for
  *  the line that spends it; a Terror laid within the turn and spent in it is the realm of the turn's line that laid it
- *  there (on its own province or one around it), else each realm the line names. */
+ *  there (on its own province or one around it), else each realm the line names. The realm of the hero it names: the
+ *  realm of each hero of the world as the turn begins by the name in its fact (a line a battle tells has the battle's
+ *  actor, whoever's hero it names). */
 type WhereALineNamesTheRealm =
   | 'its actor'
   | 'its first target'
@@ -94,8 +96,9 @@ type WhereALineNamesTheRealm =
   | 'each realm it names'
   | 'each realm it names but its actor'
   | 'the realm whose Terror it lays'
-  | 'the realm whose Terror it spends';
-/** The orders whose lines the count reads: the five alignment orders, and a Research. */
+  | 'the realm whose Terror it spends'
+  | 'the realm of the hero it names';
+/** The orders whose lines the count reads: the six alignment orders, and a Research. */
 type AnOrderTheCountReads = (typeof THE_ALIGNMENT_ORDERS)[keyof typeof THE_ALIGNMENT_ORDERS]['key'] | 'research';
 
 interface CountedByALinesKind {
@@ -325,6 +328,24 @@ export const HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED = {
   // each commander of its realm whose Tactical a battle between heroes counts a level higher: his trained level from
   // the row's least to below the ceiling (a battle against a province's defenders names no Tactical in its header)
   'good-alignment-skill': byAFact('a force drawn up for battle', theCommandersWhoseTacticalTheirRealmRaises),
+  // Fellowship of the Table (B-09c1), one key for its parts, each part a line of its own: each battle whose commander's
+  // companions add to his Tactical, the attacker's realm (a battle's actor) or the defender's (each realm it names but
+  // its actor, as Shield of the Realm's); each hero his companions carry off the field (R-269) and each search whose
+  // companion raises his Melee against a lair's guardians (R-270): the realm of the hero the line names; each Rest his
+  // companions double (R-271): the resting hero's realm, its actor
+  'fellowship-of-the-table': {
+    by: "a line's kind",
+    lines: [
+      { kind: "the attacker's companions stand beside him", realm: 'its actor' },
+      { kind: "the defender's companions stand beside him", realm: 'each realm it names but its actor' },
+      { kind: "a hero's companions carry him off the field", realm: 'the realm of the hero it names' },
+      {
+        kind: "a hero's companion fights beside him against a lair's guardians",
+        realm: 'the realm of the hero it names',
+      },
+      { kind: "a hero's companions tend him as he rests", realm: 'its actor' },
+    ],
+  },
   // each Victor's Choice that takes effect after a battle (a company Mercy takes, Parole, Tend the Wounded; Mercy on a
   // company not taken is no use): the winning side's realm, the battle's first target for the attacker and its second
   // for the defender
@@ -518,6 +539,23 @@ export const HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED = {
       'a hero who leads companies cannot swear a vow whose bond forbids them',
     ],
   },
+  // each lend that takes effect, for the realm whose king lends (B-09c1)
+  'lend-the-kings-arm': {
+    by: 'an order that takes effect',
+    order: THE_ALIGNMENT_ORDERS['lend-the-kings-arm'].key,
+    takesEffectIn: [{ kind: 'the king lends a hero his arm' }],
+    isRefusedIn: [
+      "only a Good crown lends the king's arm",
+      'only the king lends his arm',
+      "the king has already given a king's order of this kind this turn",
+      "a Lend the King's Arm order names no hero",
+      'the king cannot lend his arm to himself',
+      'the king lends his arm only to a hero of his realm',
+      'the king cannot lend his arm to a fallen hero',
+      "a Lend the King's Arm order names no skill",
+      'the king holds no level in the skill to lend',
+    ],
+  },
   // each fight at a lair whose guardians the vow's boon lifts its hero's Melee or Archery against (its bond, the gold he
   // keeps, follows a fight won)
   'the-vow-of-the-quest': byAFact(
@@ -644,6 +682,12 @@ function theRealmsALineNames(
       if (theLayer !== undefined) return [theLayer];
       const laidWithinTheTurn = theRealmsWhoseTerrorTheTurnLaidOnTheLinesProvince(line, turn);
       return laidWithinTheTurn.length > 0 ? laidWithinTheTurn : eachRealm;
+    }
+    case 'the realm of the hero it names': {
+      const theHero = theHeroALinesFactNames(line);
+      return (turn.before.characters ?? []).flatMap((c) =>
+        theHero !== undefined && c.name === theHero && typeof c.player === 'number' ? [c.player] : [],
+      );
     }
   }
 }

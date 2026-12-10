@@ -3,8 +3,8 @@
 // numbers the books state for it, each with how and where the books write it. The alignment abilities' registry
 // (src/engine/rules/the-registry-of-alignment-abilities.ts) has one entry for each row and no other: a row with no
 // entry, or an entry with no row, fails to compile. A row's key is unique against the discoveries' names (a test reads
-// it). Since P1-19aw1 the alignment orders are rows given as an order (five since B-09b: `consecrate`, `broker`,
-// `harvest-the-field`, `perform-rite`, `swear-a-vow`): each gives the key the turn dispatches it by, its name as the
+// it). Since P1-19aw1 the alignment orders are rows given as an order (six since B-09c1: `consecrate`, `broker`,
+// `harvest-the-field`, `perform-rite`, `swear-a-vow`, `lend-the-kings-arm`): each gives the key the turn dispatches it by, its name as the
 // books and the order form write it, and the other names the turn reads for it; THE_ALIGNMENT_ORDERS holds them, in the
 // order of
 // ALIGNMENT_ORDER_KEYS (src/engine/army-tables.ts, built from them: a key that is no kind of order fails to compile).
@@ -66,6 +66,9 @@ interface AnAlignmentAbilityAlwaysOn extends WhatEveryAlignmentAbilityGives {
   readonly theSkillItGives?: (typeof KC_SKILLS)[number];
   /** The skill it makes a hero count levels higher, by its key, where it raises one (B-09b: Good's alignment skill). */
   readonly theSkillItRaises?: (typeof KC_SKILLS)[number];
+  /** The skill it makes a hero count levels higher against a lair's guardians, by its key, where it raises one there
+   *  apart from the skill it raises elsewhere (B-09c1: Fellowship of the Table's Melee in a lair). */
+  readonly theSkillItRaisesAgainstALairsGuardians?: (typeof KC_SKILLS)[number];
   /** The skills it makes a hero count levels higher, by their keys, where it raises more than one (B-09b: a vow's
    *  Melee and Archery). */
   readonly theSkillsItRaises?: readonly (typeof KC_SKILLS)[number][];
@@ -84,7 +87,7 @@ interface AnAlignmentAbilityAlwaysOn extends WhatEveryAlignmentAbilityGives {
 }
 
 /** An ability given as an order: by the king alone (the books mark it "king"), or by any hero of the realm; only a
- *  realm of its alignment may give it (P1-19aw1: the alignment orders, five since B-09b). */
+ *  realm of its alignment may give it (P1-19aw1: the alignment orders, six since B-09c1). */
 export interface AnAlignmentAbilityGivenAsAnOrder extends WhatEveryAlignmentAbilityGives {
   readonly howItIsUsed: "a king's order" | "a hero's order";
   /** The key the turn dispatches the order by (an order's `action`, as the bots write it). */
@@ -358,6 +361,74 @@ export const ALIGNMENT_ABILITIES = {
         writtenAs: 'as a word',
         inItsCreedsSection: 'for each hero of yours who has trained it to level {N} or more',
         inTheReportsSummary: 'for each hero of yours who has trained it to level {N} or more',
+      },
+    },
+  },
+  // a Good realm's Fellowship of the Table (B-09c1): a hero of a Good realm (R-260) is stronger with his companions
+  // beside him, the other living heroes of his realm and of its allies in his province (R-268, theCompanionsOfAHero).
+  // In a battle, each companion who has trained Tactical to the row's least level adds its levels to the commander's
+  // Tactical, as an item's bonus counts, within Tactical's ceiling of 5 (R-261, R-267). "aHerosStanding: a realm's
+  // alignment raises the level a hero's skill counts at", in a battle. Its other parts (a duel, a lair, a Rest) add their
+  // numbers here.
+  'fellowship-of-the-table': {
+    howItIsUsed: 'always on',
+    alignment: 'Good',
+    theSkillItRaises: 'tactical',
+    theSkillItRaisesAgainstALairsGuardians: 'melee',
+    theNumbers: {
+      theLeastTacticalOfACompanion: {
+        value: 1,
+        writtenAs: 'as it is',
+        inItsCreedsSection: 'each companion of his with Tactical {N} or more',
+        inTheIntrosTable: 'each companion with Tactical {N} or more',
+        inTheReportsSummary: 'each companion of his with Tactical {N} or more',
+        inTheJoinForm: 'each companion with Tactical {N} or more',
+      },
+      theLevelsEachCompanionAdds: {
+        value: 1,
+        writtenAs: 'as it is',
+        inItsCreedsSection: "adds {N} to the commander's Tactical, up to the usual limit of 5",
+        inTheIntrosTable: "adds {N} to the commander's Tactical",
+        inTheReportsSummary: "adds {N} to the commander's Tactical, up to the usual limit of 5",
+        inTheJoinForm: "adds {N} to the commander's Tactical",
+      },
+      // (R-269) a hero struck down in any fight with another hero, a companion beside him, is carried off with these
+      // hit points instead of dying, after Battlefield Surgery's roll
+      theHitPointsHeIsCarriedOffWith: {
+        value: 1,
+        writtenAs: 'as it is',
+        inItsCreedsSection: 'his companions carry him off the field with {N} HP',
+        inTheIntrosTable: 'his companions carry him off the field with {N} HP',
+        inTheReportsSummary: 'his companions carry him off the field with {N} HP',
+        inTheJoinForm: 'his companions carry him off the field with {N} HP',
+      },
+      // (R-270) against a lair's guardians, this share of the effective Melee of his best companion (items and auras
+      // included), rounded up, counts on top of his own, as an item's bonus counts, within Melee's ceiling of 9
+      theShareOfHisBestCompanionsMeleeHeAdds: {
+        value: 0.5,
+        writtenAs: 'as a fraction',
+        inItsCreedsSection: "against a lair's guardians, he adds {N} the Melee of his best companion",
+        inTheIntrosTable: "against a lair's guardians he adds {N} his best companion's Melee",
+        inTheReportsSummary: "against a lair's guardians, he adds {N} the Melee of his best companion",
+        inTheJoinForm: "against a lair's guardians he adds {N} his best companion's Melee",
+      },
+      // (R-271) a Rest he takes with a companion beside him heals this many times the whole heal (after every other
+      // raise), held to his most HP
+      theFactorOfARestWithACompanion: {
+        value: 2,
+        writtenAs: 'as a multiple',
+        inItsCreedsSection: 'a Rest he takes with a companion beside him heals {N}',
+        inTheIntrosTable: 'a Rest with a companion heals {N}',
+        inTheReportsSummary: 'a Rest he takes with a companion beside him heals {N}',
+        inTheJoinForm: 'a Rest with a companion heals {N}',
+      },
+      // (R-269) and he loses this many of his magic items, at random, to the hero who struck him down
+      theItemsHeLoses: {
+        value: 1,
+        writtenAs: 'as a word',
+        inItsCreedsSection: 'he loses {N} of his magic items, chosen at random',
+        inTheIntrosTable: 'he loses {N} magic item',
+        inTheReportsSummary: 'he loses {N} of his magic items, chosen at random',
       },
     },
   },
@@ -677,8 +748,8 @@ export const ALIGNMENT_ABILITIES = {
   // the turn doesn't check it)
   'one-divine-realm-a-game': { howItIsUsed: 'always on', alignment: 'Divine', theNumbers: {} },
   'one-undead-realm-a-game': { howItIsUsed: 'always on', alignment: 'Undead', theNumbers: {} },
-  // the five alignment orders (P1-19aw1; Call to Arms went and Swear a Vow came in B-09b), each given as an order: a
-  // Divine king consecrates a province
+  // the six alignment orders (P1-19aw1; Call to Arms went and Swear a Vow came in B-09b, Lend the King's Arm in B-09c1),
+  // each given as an order: a Divine king consecrates a province
   consecrate: {
     howItIsUsed: "a king's order",
     alignment: 'Divine',
@@ -766,6 +837,18 @@ export const ALIGNMENT_ABILITIES = {
     key: 'swear_vow',
     name: 'Swear a Vow',
     theOtherNamesTheTurnReads: ['swear vow'],
+    theNumbers: {},
+  },
+  // a Good realm's Lend the King's Arm (B-09c1): the king names a hero of his realm and a skill; from that phase to the
+  // turn's end the hero counts the king's trained level in it in place of his own, and the king counts it at 0 (R-273;
+  // neither trained level changes, so no mastery comes of it: R-261). Free, but the king's order for its phase, and
+  // given once a turn (R-272, R-256)
+  'lend-the-kings-arm': {
+    howItIsUsed: "a king's order",
+    alignment: 'Good',
+    key: 'lend_arm',
+    name: "Lend the King's Arm",
+    theOtherNamesTheTurnReads: ['lend arm'],
     theNumbers: {},
   },
   // a Good realm's Vow of the Quest (B-09b), the boon and the bond of the hero who holds it (Swear a Vow; R-260: while
@@ -895,6 +978,7 @@ export const THE_ALIGNMENT_ORDERS = {
   'harvest-the-field': ALIGNMENT_ABILITIES['harvest-the-field'],
   'perform-rite': ALIGNMENT_ABILITIES['perform-rite'],
   'swear-a-vow': ALIGNMENT_ABILITIES['swear-a-vow'],
+  'lend-the-kings-arm': ALIGNMENT_ABILITIES['lend-the-kings-arm'],
 } satisfies { readonly [S in AlignmentOrderSlug]: (typeof ALIGNMENT_ABILITIES)[S] };
 
 /** The alignment a realm of none reads as (P1-19bb1): a realm whose alignment is empty or not given fights, commands,
@@ -968,6 +1052,11 @@ export const THE_PARTS_OF_THE_VIEW_ONLY_SOME_CREEDS_READ = {
   // a province's `terror` (its record's `_terrorStacks`, `_terrorTurn`, `_terrorPct` and `_terrorisedBy`), and the
   // report's readings of it (src/views/turn-report.ts's `theTerrorAnEvilRealmSees`)
   'a-provinces-terror': { theCreedsWhoseRealmsReadIt: ['Evil'] },
+  // Watch-fires (B-09c1, R-274): the provinces its watch-fires reach (a province's `seen.withinTheWatchFires`), where it
+  // sees each hero of a realm at war with it who leads companies, with his best skill (a hero's `topSkill` in the
+  // heroes it sees, told as its fame band); the reach is the sight rules' row,
+  // THE_PROVINCES_FROM_ITS_LAND_A_GOOD_REALMS_WATCH_FIRES_REACH
+  'the-watch-fires': { theCreedsWhoseRealmsReadIt: ['Good'] },
 } as const satisfies Readonly<Record<string, APartOfTheViewOnlySomeCreedsRead>>;
 
 /** A slug of a part of the view only some creeds read: a key of THE_PARTS_OF_THE_VIEW_ONLY_SOME_CREEDS_READ. */

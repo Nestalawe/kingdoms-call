@@ -29,7 +29,7 @@ import {
   theVowWhoseBondForbidsAHeroToLeadCompanies,
   theVowWhoseBondForbidsASkillToRise,
 } from '../../shared/the-engines-rules-the-player-portal-shares.ts';
-import { KC_HEX_DIRS } from '../../content/kingdoms-call-data.ts';
+import { KC_HEX_DIRS, KC_SKILLS, KC_SKILL_LABELS } from '../../content/kingdoms-call-data.ts';
 import {
   ALIGNMENT_ABILITIES,
   THE_NAME_OF_EACH_VOW,
@@ -1386,6 +1386,34 @@ export function buildTargetField(c: AHeroAsTheTargetFieldsReadHim, ph: number, s
         ${free.map((vow) => kcHtml`<option value="${vow}" ${target === vow ? 'selected' : ''}>${THE_NAME_OF_EACH_VOW[vow]}</option>`)}
       </select>
       <div style="font-size:.68rem;color:var(--stone);margin-top:2px">Sworn in a province your realm holds, and kept until ${c.name ?? 'he'} dies. Its boon is what the vow grants him; its bond is what it forbids, and the turn refuses an order that breaks it.</div>`;
+    }
+    // ── GOOD: LEND THE KING'S ARM (B-09c1; R-272, R-273) ── the king names a hero of his realm and a skill he holds a
+    // level in: to the turn's end the hero counts the king's trained level in it, and the king counts none
+    case "Lend the King's Arm": {
+      const theOrder = ALIGNMENT_ABILITIES['lend-the-kings-arm'];
+      if (!aRealmOfThisCreedMayGiveTheAlignmentOrder(theOrder, theAlignmentARealmReadsAs(report.kingdom?.alignment)))
+        return kcHtml`<input id="po-target-${c.id}-${ph}" type="text" value="" placeholder="Only the king of a ${theOrder.alignment} realm lends his arm" disabled>`;
+      if (!aHeroMayGiveTheAlignmentOrderAsKingOrNot(theOrder, c.isKing))
+        return kcHtml`<input id="po-target-${c.id}-${ph}" type="text" value="" placeholder="Only the KING lends his arm" disabled>`;
+      const heroes = orderTargetCharsP(report, ph).filter(
+        (x) => x.id !== c.id && x.player === c.player && !x._hiddenSkills && !x._unknownSkills,
+      );
+      const skills = KC_SKILLS.filter((sk) => rawSkillLvl(c, sk) >= 1);
+      if (!heroes.length)
+        return kcHtml`<input id="po-target-${c.id}-${ph}" type="text" value="" placeholder="No other hero of your realm to lend your arm to" disabled>`;
+      if (!skills.length)
+        return kcHtml`<input id="po-target-${c.id}-${ph}" type="text" value="" placeholder="Your king holds no skill to lend" disabled>`;
+      const heroOpts = heroes.map(
+        (x) =>
+          kcHtml`<option value="${x.id}" ${isTheSavedChoice(target, x.id) ? 'selected' : ''}>${x.name}${preOrderTagP(x)}</option>`,
+      );
+      const skillOpts = skills.map(
+        (sk) =>
+          kcHtml`<option value="${sk}" ${extra === sk ? 'selected' : ''}>${KC_SKILL_LABELS[sk]} ${rawSkillLvl(c, sk)}</option>`,
+      );
+      return kcHtml`<select id="po-target-${c.id}-${ph}">${heroOpts}</select>
+        <select id="po-extra-${c.id}-${ph}" style="margin-top:4px">${skillOpts}</select>
+        <div style="font-size:.68rem;color:var(--stone);margin-top:2px">Free, but it is your king's order this phase, and he gives it once a turn. From this phase to the turn's end the hero counts your king's trained level in the skill in place of his own, even if his own is higher, and your king counts none. Neither learns or loses a level, so it opens no mastery.</div>`;
     }
     case 'Perform Rite': {
       // PAGAN only — rites are performed at a DISCOVERED ritual site (Standing Stones and their

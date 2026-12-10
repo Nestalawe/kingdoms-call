@@ -37,15 +37,23 @@ test('a realm of the order’s creed alone may give it, and a realm of no known 
     'harvest-the-field': ['Undead'],
     'perform-rite': ['Pagan'],
     'swear-a-vow': ['Good'],
+    'lend-the-kings-arm': ['Good'],
   });
   for (const slug of slugs)
     expect(aRealmOfThisCreedMayGiveTheAlignmentOrder(THE_ALIGNMENT_ORDERS[slug], undefined)).toBe(false);
 });
 
-test('the king alone gives Consecrate and the Broker; any hero the other three', () => {
+test('the king alone gives Consecrate, the Broker and Lend the King’s Arm; any hero the other three', () => {
   const whoMayGive = (isKing: boolean | null | undefined) =>
     slugs.filter((slug) => aHeroMayGiveTheAlignmentOrderAsKingOrNot(THE_ALIGNMENT_ORDERS[slug], isKing));
-  expect(whoMayGive(true)).toEqual(['consecrate', 'broker', 'harvest-the-field', 'perform-rite', 'swear-a-vow']);
+  expect(whoMayGive(true)).toEqual([
+    'consecrate',
+    'broker',
+    'harvest-the-field',
+    'perform-rite',
+    'swear-a-vow',
+    'lend-the-kings-arm',
+  ]);
   // a hero who isn't the king, and one the order form holds no rank for (a card with no hero, or none read)
   for (const isKing of [false, null, undefined])
     expect(whoMayGive(isKing)).toEqual(['harvest-the-field', 'perform-rite', 'swear-a-vow']);
@@ -58,6 +66,7 @@ test('the names the order form writes: each by its slug, and the orders by their
     'Harvest the Field',
     'Perform Rite',
     'Swear a Vow',
+    "Lend the King's Arm",
   ]);
   const byName = theAlignmentOrdersByTheNameTheFormWrites();
   expect(
@@ -73,6 +82,7 @@ test('the names the order form writes: each by its slug, and the orders by their
     ['Harvest the Field', 'harvest_field', 'Undead', false],
     ['Perform Rite', 'rite', 'Pagan', false],
     ['Swear a Vow', 'swear_vow', 'Good', false],
+    ["Lend the King's Arm", 'lend_arm', 'Good', true],
   ]);
   // a new table each time: a caller that changes its own leaves the next one as the rows are
   delete byName['Broker'];
@@ -93,6 +103,6 @@ test("each kind of king's order is given once a turn (R-256): one given this tur
   expect(aKingsOrderOfThisKindWasGivenThisTurn(THE_ALIGNMENT_ORDERS['perform-rite'], { rite: 7 }, 7)).toBe(false);
 });
 
-test("the order form's once-a-turn list names the king's orders: Consecrate and Broker", () => {
-  expect(theNamesTheFormWritesOfTheKingsOrders()).toEqual(['Consecrate', 'Broker']);
+test("the order form's once-a-turn list names the king's orders: Consecrate, Broker and Lend the King's Arm", () => {
+  expect(theNamesTheFormWritesOfTheKingsOrders()).toEqual(['Consecrate', 'Broker', "Lend the King's Arm"]);
 });

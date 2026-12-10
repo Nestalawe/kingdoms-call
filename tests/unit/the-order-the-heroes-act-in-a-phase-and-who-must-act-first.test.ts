@@ -92,7 +92,7 @@ describe('the tier an order acts in, and which of two heroes acts first', () => 
   // the row's key (B-06am). A Forced March stays at 0 (answer 133); the case above holds each kind's answer itself.
   test("theTierAnOrderActsIn gives each hero order's key the tier its row writes", () => {
     const rows = Object.values(THE_HERO_ORDERS);
-    expect(rows.length, "the hero orders' rows").toBe(50);
+    expect(rows.length, "the hero orders' rows").toBe(51);
     for (const row of rows) expect(row.tier, `${row.key}'s tier`).toBe(theTierAnOrderActsIn(row.key));
     expect(THE_HERO_ORDERS.forced_march.tier, "a Forced March's tier").toBe(0);
   });

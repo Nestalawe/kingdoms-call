@@ -47,8 +47,10 @@ const army = () => ({ type: 'Shieldwall Levies', quality: 'Average', race: 'Huma
  *  another fell long ago in 22; `visitedBy` names it in 3; its `_provMemory` holds 10; its `_spiedProvincesThisTurn`
  *  holds 14 and its `_spiedProvincesLastTurn` 21; its `_clairCharThisTurn` names realm 1's hero in 19. Realm 1 (Varn)
  *  holds 3 and 21; its heroes stand in 19, 13, 15, 20 and 23; a wanderer stands in 17. The two realms are at war; five
- *  graves lie in 7, 12, 14, 21 and 0. With `aThirdHeroOfItsOwn`, a third hero of realm 0 stands in 8. */
-function stagedWorld({ aThirdHeroOfItsOwn = false } = {}): GameState {
+ *  graves lie in 7, 12, 14, 21 and 0. With `aThirdHeroOfItsOwn`, a third hero of realm 0 stands in 8. With
+ *  `watchFires` (B-09c1, R-274), the two realms stand at war (realm 0 is Good), its `_provMemory` holds 9 too (2 off its
+ *  land), and a hero of realm 1 leading a company stands there, Melee 3 his best. */
+function stagedWorld({ aThirdHeroOfItsOwn = false, watchFires = false } = {}): GameState {
   const provinces = Array.from({ length: COLS * ROWS }, (_, id) => ({
     id,
     row: Math.floor(id / COLS),
@@ -86,6 +88,7 @@ function stagedWorld({ aThirdHeroOfItsOwn = false } = {}): GameState {
     hero(7, 1, 23),
     hero(8, null, 17, { alignment: 'Good' }),
     ...(aThirdHeroOfItsOwn ? [hero(9, 0, 8)] : []),
+    ...(watchFires ? [hero(10, 1, 9, { armies: [army()] })] : []),
   ];
   for (const c of characters) at(c.location).characters.push(c.id);
   Object.assign(at(7), { owner: 0, garrisonArmies: [army()] });
@@ -117,7 +120,7 @@ function stagedWorld({ aThirdHeroOfItsOwn = false } = {}): GameState {
       consecratedProvIds: [],
       _spiedProvincesThisTurn: [14],
       _spiedProvincesLastTurn: [21],
-      _provMemory: { '10': memory },
+      _provMemory: watchFires ? { '10': memory, '9': { ...memory, name: 'Province 9' } } : { '10': memory },
       _clairCharThisTurn: 3,
       discoveries: [],
       _encountered: [1],
@@ -153,7 +156,7 @@ function stagedWorld({ aThirdHeroOfItsOwn = false } = {}): GameState {
     world: { cols: COLS, rows: ROWS, provinces },
     players,
     characters,
-    relations: { '0-1': 'war' },
+    relations: { '0-1': watchFires ? 'enemy' : 'war' },
     heroGraveyard: [grave(30, 7), grave(31, 12), grave(32, 14), grave(33, 21), grave(34, 0)],
     mercenaries: [],
   };
@@ -260,6 +263,29 @@ describe("the bots' copy of the sight rule", () => {
       G.characters.filter((c) => botSeesChar(theInputAComputerRealmPlansFrom(G, 0), 0, c)).map((c) => c.id),
       "the heroes the bots' copy accounts for",
     ).toEqual([0, 1, 3, 4, 5, 6]);
+  });
+
+  test("the bots' copy accounts for the hero its view's watch-fires show (B-09c1, R-274), as the report's copy lists him", () => {
+    const G = stagedWorld({ watchFires: true });
+    const view = playerView(G, 0);
+    expect(
+      {
+        withinTheWatchFires: whereTrue(view, 'withinTheWatchFires'),
+        heroesItSees: view.heroesItSees.map((h) => [h.id, h.topSkill ?? null]),
+        theBots: G.characters.filter((c) => botSeesChar(theInputAComputerRealmPlansFrom(G, 0), 0, c)).map((c) => c.id),
+      },
+      "the report's copy and the bots', with the watch-fires",
+    ).toEqual({
+      withinTheWatchFires: [9],
+      heroesItSees: [
+        [3, null],
+        [4, null],
+        [5, null],
+        [6, null],
+        [10, { skill: 'melee', level: 3 }],
+      ],
+      theBots: [0, 1, 3, 4, 5, 6, 10],
+    });
   });
 
   test("the bots' copy gives the sets its view gives, with a third hero of its own", () => {

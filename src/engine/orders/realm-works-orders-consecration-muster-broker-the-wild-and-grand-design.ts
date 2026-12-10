@@ -13,7 +13,7 @@ import {
 import { beastCommandCount, beastCommandRoom } from '../world/tables.ts';
 import { theAlignmentOfTheRealmAHeroServes } from '../heroes/skills-and-hp.ts';
 import { d100 } from '../dice-and-army-names.ts';
-import { TM, skillLevel } from '../titles/perks.ts';
+import { TM, theTrainedLevelAMasteryReads } from '../titles/perks.ts';
 import {
   emit,
   logSplit,
@@ -93,7 +93,7 @@ export function resolveAwakenGroveOrder(
   ph: number,
   prov: Province | undefined,
 ) {
-  if (skillLevel(c, 'druid') < THE_MASTERY_ORDERS.awaken_grove.level) {
+  if (theTrainedLevelAMasteryReads(c, 'druid') < THE_MASTERY_ORDERS.awaken_grove.level) {
     emit(turnContext, {
       type: 'system',
       fact: { kind: 'a hero lacks the Druid mastery to Awaken a Grove', heroName: c.name },
@@ -161,7 +161,7 @@ export function resolveWildCallingOrder(
   // already serve you — a neutral primal host, an enemy commander's beasts, or unled garrison
   // beasts — defects on THE_CHANCE_IN_A_HUNDRED_EACH_BEAST_ANSWERS_A_WILD_CALLING (an even chance) and falls in
   // behind the caller. Humanoid troops, fleets, machines and the walking dead are deaf to it.
-  if (skillLevel(c, 'druid') < THE_MASTERY_ORDERS.wild_calling.level) {
+  if (theTrainedLevelAMasteryReads(c, 'druid') < THE_MASTERY_ORDERS.wild_calling.level) {
     emit(turnContext, {
       type: 'system',
       fact: { kind: 'a hero lacks the Druid mastery to sound a Wild Calling', heroName: c.name },
@@ -285,7 +285,7 @@ export function resolveWildCallingOrder(
 // Grand Design (Sage 9, once a realm): the Wonder of the realm's alignment, raised in the province he stands in.
 export function resolveGrandDesignOrder(turnContext: TurnContext, c: Character, prov: Province | undefined) {
   const { G } = turnContext;
-  if (skillLevel(c, 'sage') < THE_MASTERY_ORDERS.grand_design.level) {
+  if (theTrainedLevelAMasteryReads(c, 'sage') < THE_MASTERY_ORDERS.grand_design.level) {
     emit(turnContext, {
       type: 'system',
       fact: { kind: 'a hero lacks the Sage mastery to realise a Grand Design', heroName: c.name },

@@ -206,7 +206,13 @@ type AHeroSighting =
       topSkill: OtherHeroAsSeen['topSkill'];
       pay: number | null | undefined;
     })
-  | (WhatEverySightingSays & { type: 'enemy'; kingdom: string; kingdomColor: string | null });
+  | (WhatEverySightingSays & {
+      type: 'enemy';
+      kingdom: string;
+      kingdomColor: string | null;
+      /** His best skill, where the realm's watch-fires show him (B-09c1, R-274): told as its fame band. */
+      topSkill?: OtherHeroAsSeen['topSkill'];
+    });
 /** A unit a hero leads, as the report reads it: a summoned unit's mark, which the saved state doesn't list, too. */
 type AUnitAsTheReportReadsIt = Army & { readonly _temporary?: unknown };
 /** A unit a hero leads, as his card shows it: its pace and how it moves are added once the column's pace is known. */
@@ -994,6 +1000,8 @@ export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheR
       // race, alignment or renown. What a Spy has read (spiedSkills) is still shown.
       const enemyKingdom = (c.realmName ?? '') || 'unknown realm';
       const _band = _armyBand(c.armyBand);
+      // where its watch-fires show him (B-09c1, R-274), his best skill too, as its fame band
+      const _fame = c.topSkill ? ` ${skillSentence}.` : '';
       heroSightings.push({
         type: 'enemy',
         name: c.name,
@@ -1002,12 +1010,13 @@ export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheR
         locationName: prov.name,
         locationId: c.location,
         armyBand: _band,
+        ...(c.topSkill ? { topSkill: c.topSkill } : {}),
         spiedSkills: spiedSkills ?? null,
         spiedTurn: spyRec ? spyRec.turn : null,
         spiedItems: spyRec?.items ?? null,
         spiedArmies: spyRec?.armies ?? null,
         inOwnedProvince: inOwned,
-        text: `${String(c.name)} of ${enemyKingdom} is in ${inOwned ? 'your province of ' : ''}${String(prov.name)}, and ${_band}.${spiedSkillStr ? ` Known skills (spied turn ${String(spyRec?.turn)}): ${spiedSkillStr}.` : ''}`,
+        text: `${String(c.name)} of ${enemyKingdom} is in ${inOwned ? 'your province of ' : ''}${String(prov.name)}, and ${_band}.${spiedSkillStr ? '' : _fame}${spiedSkillStr ? ` Known skills (spied turn ${String(spyRec?.turn)}): ${spiedSkillStr}.` : ''}`,
       });
     }
   });
@@ -2080,7 +2089,16 @@ function worldMetaOf(view: PlayerView) {
           // orange (battle still raging) and purple (personal combat) — now share exactly one
           // visibility rule: owned, live or border.
           features: asItsGuardReadsIt(memo.features) ?? [],
-          characters: p.seen.nextToSpied ? liveChars() : _clairCharsHere(),
+          // within its watch-fires (B-09c1, R-274): the heroes of realms at war with it leading companies here, as the
+          // view passes them, besides the one its Clairvoyance watches
+          characters: p.seen.nextToSpied
+            ? liveChars()
+            : p.seen.withinTheWatchFires && p.heroesOnTheMap
+              ? [
+                  ...liveChars().filter((c) => !(p.seen.watchedHeroThere && c.id === _clairChar?.id)),
+                  ..._clairCharsHere(),
+                ]
+              : _clairCharsHere(),
           ownArmyHere: _ownArmyHere, // D2: next to a spied province
         };
       } else {

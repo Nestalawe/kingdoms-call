@@ -150,7 +150,10 @@ export function theDefendersPreBattlePhasesInTheBattleAgainstTheDefenders(
               isAMissileUnit: MISSILE_ARMIES.has(a.type),
             })),
             theEnemyCommander: theAttackerAsTheGuardsReadHim
-              ? { tactical: effStat(turnContext, c, 'tactical'), theSkillACurseWithers: bestCurseSkill(turnContext, c) }
+              ? {
+                  tactical: effStat(turnContext, c, 'tactical', 'in a battle'),
+                  theSkillACurseWithers: bestCurseSkill(turnContext, c),
+                }
               : null,
             atSea: prov.terrain === 'sea',
             theStrongestUnitsTheCastersItemsLetAFireballStrike: null,

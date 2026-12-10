@@ -134,6 +134,16 @@ export type TheFactOfAHerosDeathsLine =
       chance: number;
       roll: number;
     }
+  /** Fellowship of the Table (B-09c1, R-269): a hero struck down by another hero, a companion beside him, carried off
+   *  with these hit points; the items he lost, by name, and the hero who struck him down, who takes them (none: no one
+   *  took them). */
+  | {
+      kind: "a hero's companions carry him off the field";
+      heroName: string;
+      hitPoints: number;
+      itemNames: string[];
+      strikerName: string | null;
+    }
   | { kind: "a fallen commander's host fights on under its senior captain"; heroName: string; provinceName: string }
   | { kind: "a fallen hero's possessions pass on"; heroName: string; itemNames: string[]; recipientName: string }
   | { kind: "a hero takes a fallen foe's possessions"; recipientName: string; heroName: string; itemNames: string[] }
@@ -164,6 +174,7 @@ export const THE_AUDIENCE_OF_EACH_KIND_OF_A_HEROS_DEATHS_LINE: Readonly<
   "a hero is struck down at death's door but not slain": "its event's",
   'the blow meant for a vanished hero passes through shadow': "its event's",
   'Battlefield Surgery saves a fallen hero': "its event's",
+  "a hero's companions carry him off the field": "its event's",
   "a fallen commander's host fights on under its senior captain": "its event's",
   "a fallen hero's possessions pass on": "its event's",
   "a hero takes a fallen foe's possessions": "its event's",
@@ -192,6 +203,7 @@ export const THE_TIER_OF_EACH_KIND_OF_A_HEROS_DEATHS_LINE: Readonly<
   "a hero is struck down at death's door but not slain": 'k',
   'the blow meant for a vanished hero passes through shadow': 'k',
   'Battlefield Surgery saves a fallen hero': 'k',
+  "a hero's companions carry him off the field": 'k',
   "a fallen commander's host fights on under its senior captain": 'k',
   "a fallen hero's possessions pass on": 'k',
   "a hero takes a fallen foe's possessions": 'k',

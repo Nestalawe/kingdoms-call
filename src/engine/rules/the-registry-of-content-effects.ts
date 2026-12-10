@@ -1477,6 +1477,29 @@ export interface AVictoryAsTheVictorsChoiceWeighsIt {
   readonly theRoomInHisBeastCommand: number;
   readonly theGoldOfHisRealm: number;
 }
+/** A raise of a Rest's heal: its factor (rounded up), and whether the Rest's line calls the Rest divine for it. */
+export interface ARaiseOfARestsHeal {
+  readonly theFactor: number;
+  readonly theRestLineCallsItDivine: boolean;
+}
+/** A Rest as a resting hero's realm's alignment weighs it (resolveRestOrder, B-09c1): how many companions stand beside
+ *  him (R-268: theCompanionsOfAHero). */
+export interface ARestAsARealmsAlignmentWeighsIt {
+  readonly theCompanionsBesideHim: number;
+}
+/** A hero struck down as his realm's alignment weighs him (handleHeroDeath, B-09c1): whether he fell in a fight with
+ *  another hero (a battle's duel, an Encounter, a Challenge, a pursuit, the Defend ambush: R-269), as the death's caller
+ *  says, and how many companions stand beside him (R-268: theCompanionsOfAHero). */
+export interface AHeroStruckDownAsHisRealmsAlignmentWeighsHim {
+  readonly inAFightWithAnotherHero: boolean;
+  readonly theCompanionsBesideHim: number;
+}
+/** A hero carried off the field: the hit points he keeps, and how many of his magic items he loses to the hero who
+ *  struck him down. */
+export interface AHeroCarriedOffTheField {
+  readonly theHitPointsHeKeeps: number;
+  readonly theItemsHeLoses: number;
+}
 /** What becomes of a beaten company Mercy chose. */
 export type WhatBecomesOfACompanyMercyChose = 'it joins him' | 'he has no room to lead it' | 'his realm cannot pay';
 /** The Victor's Choice taken after a battle, each company by its place in the list it was handed in: Mercy's companies
@@ -1897,7 +1920,12 @@ export interface AResearchARealmsAlignmentMayHelp {
  *  report's effective skills), against a lair's guardians, or in a personal combat outside a battle's duel. A rule of
  *  any situation acts in all three. */
 export type TheSituationAHerosSkillIsReadIn =
-  'any' | "against a lair's guardians" | "in personal combat outside a battle's duel";
+  | 'any'
+  | "against a lair's guardians"
+  | "in personal combat outside a battle's duel"
+  /** As a battle reads its commander's Tactical (B-09c1: Fellowship of the Table counts his companions there): each
+   *  battle's Tactical, commandScore and the Curse's choice. */
+  | 'in a battle';
 
 /** A hero's skill as a rule of his realm's alignment weighs it (skillBonusBreakdown: the alignment abilities' registry,
  *  B-09b). A later rule that reads more of him (a vow) adds its fact here. */
@@ -1910,6 +1938,13 @@ export interface AHerosSkillAsARealmsAlignmentWeighsIt {
   readonly theSituation: TheSituationAHerosSkillIsReadIn;
   /** The vow he holds (B-09b, Swear a Vow), or null for none: a vow's boon raises a skill for the hero who holds it. */
   readonly theVowHeHolds: AVow | null;
+  /** The trained level in the skill of each of his companions (R-268: theCompanionsOfAHero), where the situation is a
+   *  battle (B-09c1: Fellowship of the Table); none in any other situation. */
+  readonly theTrainedLevelsOfHisCompanions: readonly number[];
+  /** The level each of his companions counts in the skill anywhere (his items, the auras on him and his realm's rules:
+   *  the skill read in 'any', which asks no companion again), where the situation is against a lair's guardians
+   *  (B-09c1: Fellowship of the Table, R-270); none in any other situation. */
+  readonly theEffectiveLevelsOfHisCompanions: readonly number[];
 }
 
 /** The hero who gives an alignment order, as the checks of who may give it read him (its resolver: the alignment
@@ -2328,6 +2363,11 @@ export interface TheStagesOfEachHookPoint {
     readonly "a realm's alignment gives its victor his choice after a battle": (
       facts: AVictoryAsTheVictorsChoiceWeighsIt,
     ) => TheVictorsChoiceAfterABattle | null;
+    /** How an ability of a fallen hero's realm's alignment carries him off the field instead of dying, or nothing (he
+     *  dies): handleHeroDeath, after Battlefield Surgery's roll fails (the alignment abilities' registry, B-09c1). */
+    readonly "a realm's alignment carries a hero struck down off the field": (
+      facts: AHeroStruckDownAsHisRealmsAlignmentWeighsHim,
+    ) => AHeroCarriedOffTheField | null;
     /** The conquest doctrine an ability of a conqueror's realm's alignment holds (applyEvilConquest, every conquest
      *  site; both battles' Terror after a decisive victory: the alignment abilities' registry, P1-19ax1). */
     readonly "a realm's alignment conquers by a doctrine": () => TheConquestDoctrineOfARealmsAlignment;
@@ -2830,8 +2870,15 @@ export interface TheStagesOfEachHookPoint {
      *  (resolveResearchOrder, and the report's odds: the alignment abilities' registry, plan P1-19av1). */
     readonly "a realm's alignment adds to research": (facts: AResearchARealmsAlignmentMayHelp) => number;
     /** The factor an ability of a resting hero's realm's alignment raises his Rest's heal by, rounded up (resolveRestOrder,
-     *  when Medical Arts doesn't heal him in full: the alignment abilities' registry, P1-19ax1). */
-    readonly "a realm's alignment raises a rest's heal": () => number;
+     *  when Medical Arts doesn't heal him in full: the alignment abilities' registry, P1-19ax1), and whether the Rest's
+     *  line calls the Rest divine for it (the Divine Rest's). */
+    readonly "a realm's alignment raises a rest's heal": () => ARaiseOfARestsHeal;
+    /** The factor an ability of a resting hero's realm's alignment multiplies his Rest's whole heal by, after every other
+     *  raise and before his most HP holds it, or null when it doesn't (resolveRestOrder: the alignment abilities'
+     *  registry, B-09c1's Fellowship of the Table, R-271; handed how many companions stand beside him). */
+    readonly "a realm's alignment multiplies a rest's whole heal": (
+      facts: ARestAsARealmsAlignmentWeighsIt,
+    ) => number | null;
     /** The share of the gold a hero wins from a lair that his vow's bond lets him keep, or null when his vow's bond
      *  cuts none (resolveSearchLairOrder, after the discoveries add theirs, for a hero who holds a vow: the alignment
      *  abilities' registry, B-09b's Vow of the Quest; handed his vow). */

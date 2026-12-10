@@ -87,7 +87,8 @@ export type TheFactOfALineAfterThePhases =
     }
   | {
       kind: "a master's Mass Healing mends a friend's wounds";
-      healerName: string;
+      /** None: Invisibility hides the healer from the healed hero's realm (R-158, R-119): an unseen friend. */
+      healerName: string | null;
       healedName: string;
       /** The healer mends his own wounds ("them", "their"). */
       healsHimself: boolean;
@@ -97,7 +98,8 @@ export type TheFactOfALineAfterThePhases =
     }
   | {
       kind: "a sworn hero's vow tends a friend's wounds";
-      healerName: string;
+      /** None: Invisibility hides the healer from the healed hero's realm (R-158, R-119): an unseen friend. */
+      healerName: string | null;
       healedName: string;
       /** The vow that tends (B-09b: the Vow of Mercy). */
       vow: AVow;

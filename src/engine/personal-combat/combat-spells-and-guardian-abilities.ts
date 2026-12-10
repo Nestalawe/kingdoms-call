@@ -10,7 +10,7 @@ import {
   KC_THE_MOST_HP_OF_A_FIGHTER_WHOSE_RECORD_HOLDS_NONE,
 } from '../../content/kingdoms-call-data.ts';
 import { dispFloor } from '../rules-on-plain-values/a-number-shown-to-a-player-rounded-down.ts';
-import { pcFoeCat, skillLevel } from '../titles/perks.ts';
+import { pcFoeCat, skillLevel, theTrainedLevelAMasteryReads } from '../titles/perks.ts';
 import { SPELL_CAST_BASE, magicL8CastBonus } from '../chances-and-lair-grades.ts';
 import { whatARealmsDiscoveriesAddToACastersChance } from '../rules/the-registry-of-discovery-effects.ts';
 import { telSpell } from '../turn/log-line-helpers.ts';
@@ -261,9 +261,9 @@ export function pcCastCombatSpell(
     // mage casting on item bonuses (Illusory 0 + a +3 diadem) dropped to Illusory 1 for the rest of
     // the fight the moment the skill rose, and a trained 6+ mage jumped past the level-5 cap. The
     // level in play is re-read exactly as pcCharCombatant built it, and only when it actually rose.
-    const _lvB = skillLevel(theCastersHeroOrGuardianAsGuarded, school);
+    const _lvB = theTrainedLevelAMasteryReads(theCastersHeroOrGuardianAsGuarded, school);
     pcCombatXP(turnContext, caster, school, narrative); // 2026-09-29: per successful cast, until the first success
-    if (skillLevel(theCastersHeroOrGuardianAsGuarded, school) > _lvB)
+    if (theTrainedLevelAMasteryReads(theCastersHeroOrGuardianAsGuarded, school) > _lvB)
       caster.school[school] = Math.max(caster.school[school] || 0, effStat(turnContext, caster.ref, school));
   }
   return true;

@@ -3828,8 +3828,10 @@ export const THE_TURNS_REFUSALS_THE_ORDER_LIST_RESTATES: readonly string[] = [
   'a hero who does not keep the old faith cannot perform rites',
   'a hero whose realm keeps no vows cannot swear one',
   'a hero who has sworn a vow swears no other',
+  "only a Good crown lends the king's arm",
   'only the king can consecrate ground',
   "only the king commands the realm's brokers",
+  'only the king lends his arm',
   'a hero with no Thief skill cannot steal',
   'a hero without Sage learning cannot research',
   'a king cannot release himself from his own service',
@@ -3991,7 +3993,7 @@ export function theOrderListAgainstTheTurn(c: TheForecasts): AnOrderListComparis
         kind: "a creed's order",
         who: `${who} of a ${creed} realm`,
         hero,
-        orders: ['Consecrate', 'Broker', 'Harvest the Field', 'Perform Rite', 'Swear a Vow'],
+        orders: ['Consecrate', 'Broker', 'Harvest the Field', 'Perform Rite', 'Swear a Vow', "Lend the King's Arm"],
         creed,
       });
   // a hero of a Good realm who has sworn a vow is offered no other (B-09b)

@@ -138,6 +138,8 @@ export type TheFactOfTheResearchAndPracticeOrdersLine =
       /** A Divine realm's blessing lifts the healing by half. */
       isDivine: boolean;
     }
+  /** Fellowship of the Table (B-09c1, R-271): a companion beside him, his Rest's whole heal times this factor. */
+  | { kind: "a hero's companions tend him as he rests"; heroName: string; factor: number }
   | { kind: 'a hero lacks the Sage mastery for a Research Breakthrough'; heroName: string }
   | { kind: 'a Research Breakthrough finds every discovery already made'; heroName: string }
   | ({ kind: 'a Research Breakthrough makes a discovery' } & ADiscoveryAsTheLineNamesIt);
@@ -163,6 +165,7 @@ export const THE_AUDIENCE_OF_EACH_KIND_OF_THE_RESEARCH_AND_PRACTICE_ORDERS_LINE:
   "a commander's drills advance no unit this season": "its event's",
   'a commander drills theory alone with no troops to train': "its event's",
   'a hero rests and recovers': "its event's",
+  "a hero's companions tend him as he rests": "its event's",
   'a hero lacks the Sage mastery for a Research Breakthrough': "its event's",
   'a Research Breakthrough finds every discovery already made': "its event's",
   'a Research Breakthrough makes a discovery': "its event's",

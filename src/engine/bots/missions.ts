@@ -590,6 +590,37 @@ export function theVowABotSwearsByHisBestSkill(
     A_BOTS_HERO_OF_ANY_OTHER_SKILL_WANTS;
   return wanted.find((vow) => free.includes(vow)) ?? null;
 }
+/** The skill a bot's king lends (B-09c1, Lend the King's Arm): Tactical, the one a host's commander fights by. */
+const THE_SKILL_A_BOTS_KING_LENDS = 'tactical';
+/** The levels more than the hero's own a bot's king must hold in it before he lends it. A bot's own judgement. */
+const THE_LEVELS_ABOVE_THE_HEROS_A_BOTS_KING_LENDS_AT = 2;
+/** Lend the King's Arm as a bot's king gives it (B-09c1; R-272, R-273): a king who leads no companies (he counts the
+ *  skill at 0 while it is lent) lends his Tactical to the living hero of his realm who leads companies and holds the
+ *  fewest trained levels in it (the first in the list on a tie), when the king holds two or more levels above him; else
+ *  none. */
+export function theKingsArmABotsKingLends(
+  king: Pick<Character, 'isKing' | 'skills' | 'armies' | 'id' | 'name'>,
+  theHeroesOfHisRealm: readonly Pick<Character, 'id' | 'name' | 'alive' | 'isKing' | 'skills' | 'armies'>[],
+): { action: string; target: string; extra: string; desc: string } | null {
+  if (!king.isKing || (asItsGuardReadsIt(king.armies) ?? []).length > 0) return null;
+  const theKingsLevel = Number(asItsGuardReadsIt(king.skills)?.[THE_SKILL_A_BOTS_KING_LENDS]) || 0;
+  const levelOf = (h: Pick<Character, 'skills'>) =>
+    Number(asItsGuardReadsIt(h.skills)?.[THE_SKILL_A_BOTS_KING_LENDS]) || 0;
+  let theHero: Pick<Character, 'id' | 'name' | 'skills'> | null = null;
+  for (const h of theHeroesOfHisRealm) {
+    if (!h.alive || h.isKing || h.id === king.id || (asItsGuardReadsIt(h.armies) ?? []).length === 0) continue;
+    if (theKingsLevel - levelOf(h) < THE_LEVELS_ABOVE_THE_HEROS_A_BOTS_KING_LENDS_AT) continue;
+    if (theHero === null || levelOf(h) < levelOf(theHero)) theHero = h;
+  }
+  if (theHero === null) return null;
+  const theOrder = THE_ALIGNMENT_ORDERS['lend-the-kings-arm'];
+  return {
+    action: theOrder.key,
+    target: String(theHero.id),
+    extra: THE_SKILL_A_BOTS_KING_LENDS,
+    desc: `${theOrder.name} — ${SKILL_LABELS[THE_SKILL_A_BOTS_KING_LENDS]} ${String(theKingsLevel)} to ${theHero.name}`,
+  };
+}
 export function botSignaturePre(
   input: TheInputAComputerRealmPlansFrom,
   c: Character,
@@ -618,6 +649,20 @@ export function botSignaturePre(
     // SWEAR A VOW (B-09b): a hero of no vow, standing on his realm's own ground, swears the free vow his best skill
     // suits; two heroes of the realm never pick the same one in a turn, and neither the king (who leads the realm's
     // hosts) nor a hero who leads companies (the turn would refuse it) one whose bond forbids companies
+    // LEND THE KING'S ARM (B-09c1): a king already sworn, once a turn
+    const theLend =
+      theVowAHeroHolds(c) !== null &&
+      !sig.lent &&
+      aRealmOfThisCreedMayGiveTheAlignmentOrder(THE_ALIGNMENT_ORDERS['lend-the-kings-arm'], pl.alignment)
+        ? theKingsArmABotsKingLends(
+            c,
+            input.heroes().filter((h) => h.player === pi),
+          )
+        : null;
+    if (theLend !== null) {
+      sig.lent = true;
+      return theLend;
+    }
     if (theVowAHeroHolds(c) !== null || !whetherTheProvinceIsItsOwnAsItsViewShows(input, P)) return null;
     const swornThisTurn = sig.vows ?? [];
     sig.vows = swornThisTurn;

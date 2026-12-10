@@ -239,6 +239,10 @@ function unmetRealms(t: Turn): string[] {
 /** Title intelligence (end of turn) names the heroes behind a title's figures, as the Titles card does: not a sighting. */
 export const TITLE_INTEL = /^\[The [^\]]+\] /;
 
+/** The start of a battle's line that draws up a force (src/engine/battle/battle-report-lines-and-force-markers.ts):
+ *  the force, as JSON, follows it, its leader's name in `name`. */
+const FORCE_MARKER = '⚑FORCE⚑';
+
 /** A hero who cast Invisibility this turn, and leads no armies at its end (R-158), is seen by no realm but those he served this turn (realmsServed), unless it
  *  watches him by Clairvoyance: he is in none of its SIGHTINGS, and no line of its report names him from the
  *  moment he cast it (his "weaves Invisibility" line: its phase, and within it, its place in the GM log). Let through:
@@ -248,7 +252,9 @@ export const TITLE_INTEL = /^\[The [^\]]+\] /;
  *  invisible hero to it (R-119, part 2); every other order and reaction of the reader's aimed at him finds no one
  *  (R-119), so a line of its own order naming him is a breach like any other. One breach per realm, hero, phase and kind
  *  of line (one of the reader's own orders or reactions, its actor the reader; or any other): the first, and a count. A name two heroes share isn't checked. The state saves the turn he cast it, one before the
- *  state's. Its lines are checked only for a hero who led no armies when the turn began. */
+ *  state's. Its lines are checked only for a hero who led no armies when the turn began, and not in a phase where he
+ *  led a force into a battle (its marker line in the GM log, ⚑FORCE⚑, names him): there the spell hid him from no one
+ *  (R-158), though he led none before and none after, having raised a company and lost it in the phase. */
 function unseenHeroes(t: Turn): string[] {
   const { turn, players: realms = [], characters } = t.after;
   if (typeof turn !== 'number') return [];
@@ -271,6 +277,17 @@ function unseenHeroes(t: Turn): string[] {
    *  been seen, and named, in the phases before he left them). */
   const ledNoneAtTheStart = (c: Character) =>
     (t.before.characters.find((b) => b.id === c.id)?.armies ?? []).length === 0;
+  /** The phases a force he leads is drawn up for a battle in: the marker lines naming him. */
+  const phasesHeLedAForce = (c: Character, re: RegExp) =>
+    new Set(
+      t.gmLog.flatMap((e) => {
+        const text = String(e.text);
+        if (!text.startsWith(FORCE_MARKER)) return [];
+        const force: unknown = JSON.parse(text.slice(FORCE_MARKER.length));
+        const name = record(force)['name'];
+        return typeof name === 'string' && re.test(name) ? [typeof e.phase === 'number' ? e.phase : 99] : [];
+      }),
+    );
   const invisible = characters
     .filter((c) => hidesHim(c) && typeof c.name === 'string' && byName.get(baseName(c.name)) != null)
     .map((c) => ({
@@ -279,6 +296,7 @@ function unseenHeroes(t: Turn): string[] {
       ...castAt(c),
       re: named(String(c.name)),
       linesChecked: ledNoneAtTheStart(c),
+      ledAForceIn: phasesHeLedAForce(c, named(String(c.name))),
     }));
   if (!invisible.length) return [];
   return (t.reports ?? []).flatMap((r) => {
@@ -286,7 +304,7 @@ function unseenHeroes(t: Turn): string[] {
     const lines = LINES.flatMap((path) => select(r.report, path));
     return invisible
       .filter(({ c, served }) => !served.has(r.realm) && realms[r.realm]?._clairCharThisTurn !== c.id)
-      .flatMap(({ c, served, from, index, re, linesChecked }) => {
+      .flatMap(({ c, served, from, index, re, linesChecked, ledAForceIn }) => {
         const who = `${String(c.name)} (id ${String(c.id)}, invisible from phase ${String(from)})`;
         const deeds = new Set(t.gmLog.filter((e) => e.actor == null || served.has(e.actor)).map((e) => e.text));
         const sightings = seen
@@ -299,7 +317,8 @@ function unseenHeroes(t: Turn): string[] {
           const text = textOf(value);
           const ph = record(value)['phase'];
           const phase = typeof ph === 'number' ? ph : 99;
-          if (!linesChecked || typeof text !== 'string' || phase < from || !re.test(text)) return [];
+          if (!linesChecked || typeof text !== 'string' || phase < from || ledAForceIn.has(phase) || !re.test(text))
+            return [];
           const i = gmIndex(text, phase);
           if (phase === from && i >= 0 && i < index) return [];
           return [{ at, text, phase, own: t.gmLog[i]?.actor === r.realm }];

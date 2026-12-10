@@ -1,3 +1,4 @@
+import { theTrainedLevelAHeroCounts } from '../rules-on-plain-values/the-kings-arm-the-trained-level-a-hero-counts-while-it-is-lent.ts';
 import { theHerosInvisibilityHidesHimNow } from '../rules-on-plain-values/whether-a-heros-invisibility-hides-him-now.ts';
 import { homeProvinceIdFor } from '../grand-design.ts';
 import { spotEnemyInOwnedProvince } from '../heroes/fame-and-consecration.ts';
@@ -237,7 +238,7 @@ export function updateProvinceMemory(turnContext: TurnContext, ph: number) {
       if (
         (asItsGuardReadsIt(sc.armies) ?? []).length > 0 ||
         theHerosInvisibilityHidesHimNow(sc, G.turn) ||
-        ((asItsGuardReadsIt(sc.skills)?.spy ?? 0) || 0) < 1
+        theTrainedLevelAHeroCounts(sc, 'spy') < 1
       )
         return;
       const sp = G.world.provinces[sc.location];
@@ -258,7 +259,7 @@ export function updateProvinceMemory(turnContext: TurnContext, ph: number) {
       }
       if (!watchers.length) return;
       const best = watchers.reduce((a, b) =>
-        ((asItsGuardReadsIt(b.skills)?.spy ?? 0) || 0) > ((asItsGuardReadsIt(a.skills)?.spy ?? 0) || 0) ? b : a,
+        theTrainedLevelAHeroCounts(b, 'spy') > theTrainedLevelAHeroCounts(a, 'spy') ? b : a,
       );
       if (best._spySpotted?.turn !== G.turn) best._spySpotted = { turn: G.turn, ids: [] };
       if (best._spySpotted.ids.includes(sc.id)) return;

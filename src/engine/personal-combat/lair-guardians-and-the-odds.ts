@@ -27,6 +27,7 @@ import {
   pcHasRanged,
   pcMonsterCombatant,
   theLineOfASwornHerosVowThatLiftsHisSkillsInAFight,
+  theLineOfAHerosCompanionsWhoRaiseHisMeleeInAFight,
 } from './speed-encounter-plans-and-combatants.ts';
 import { resolvePersonalCombat } from './resolve-personal-combat.ts';
 import { DUEL_FLEE_DROP } from './duels-and-character-encounters.ts';
@@ -253,6 +254,7 @@ export function simulateLairOdds(
       // the copy's id is a string: the fighter's hero may be such a copy (AHeroAsAFightTakesHim)
       const hc: AHeroAsAFightTakesHim = aCopyMadeThroughJson(heroSrc);
       hc.id = `rumour_sim_${String(i)}`; // no live character carries this id
+      hc._theHeroItStandsFor = c.id; // so the hero himself is never the copy's companion (Fellowship of the Table, B-09c1)
       hc.encounterPlan = { tactics: ownPlan ?? autoEncounterPlan(turnContext, hc), duelStance: 'accept', _auto: true };
       const mc = aCopyMadeThroughJson(m0);
       mc._hpFull ??=
@@ -340,6 +342,13 @@ export function resolveEncounter(
   // a sworn hero's vow that lifts his skills against a lair's guardians (B-09b: the Quest) says so
   const theVowsLine = theLineOfASwornHerosVowThatLiftsHisSkillsInAFight(turnContext, c, "against a lair's guardians");
   if (theVowsLine) narrate(narrative, theVowsLine);
+  // a hero whose companions raise his Melee there (B-09c1: Fellowship of the Table) says so
+  const theCompanionsLine = theLineOfAHerosCompanionsWhoRaiseHisMeleeInAFight(
+    turnContext,
+    c,
+    "against a lair's guardians",
+  );
+  if (theCompanionsLine) narrate(narrative, theCompanionsLine);
 
   // ── Build both sides and hand the fight to the engine ──
   const hero = pcCharCombatant(turnContext, c, "against a lair's guardians");

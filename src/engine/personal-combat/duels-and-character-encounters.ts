@@ -3,6 +3,7 @@ import { KC_A_DUELS_AND_A_HEROS_ENCOUNTERS_FIGURES } from '../../content/kingdom
 import { isLegendaryItem } from '../rules-on-plain-values/items-slots-races-and-who-may-use-them.ts';
 import { activeItems, settleTheItemsAHeroGained } from '../items/equipment.ts';
 import { transferableItems } from './helpers.ts';
+import { theItemAHeroLosesToHisFoe } from '../rules-on-plain-values/the-items-a-send-item-hands-over-and-the-companies-a-hand-over-or-a-pick-up-moves.ts';
 import { d100 } from '../dice-and-army-names.ts';
 import { perkTier } from '../titles/perks.ts';
 import { pushBattlecry } from '../battle/battle-report-lines-and-force-markers.ts';
@@ -114,7 +115,7 @@ export function duelFleeItemDrop(
     roll,
   });
   if (roll > chance) return null;
-  const it = pool[Math.floor(kcRng() * pool.length)];
+  const it = theItemAHeroLosesToHisFoe(runner.items ?? [], kcRng());
   // a pick from a pack just found not empty, of no gap (the saved schema's); for a gap, a TypeError
   if (!it) throw new TypeError('a pick from a pack fell on a gap');
   runner.items = (runner.items ?? []).filter((x) => x !== it);

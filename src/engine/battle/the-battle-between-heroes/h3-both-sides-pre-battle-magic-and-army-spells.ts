@@ -123,7 +123,7 @@ export function bothSidesPreBattleMagicAndArmySpellsInTheBattleBetweenHeroes(
       })),
       theEnemyCommander: asItsGuardReadsIt(enemyCmdr)
         ? {
-            tactical: effStat(turnContext, enemyCmdr, 'tactical'),
+            tactical: effStat(turnContext, enemyCmdr, 'tactical', 'in a battle'),
             theSkillACurseWithers: bestCurseSkill(turnContext, enemyCmdr),
           }
         : null,

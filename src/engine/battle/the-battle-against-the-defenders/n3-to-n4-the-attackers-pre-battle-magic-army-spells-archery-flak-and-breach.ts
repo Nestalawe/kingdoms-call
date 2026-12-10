@@ -188,7 +188,7 @@ export function theAttackersPreBattlePhasesInTheBattleAgainstTheDefenders(
           })),
           theEnemyCommander: defHero
             ? {
-                tactical: effStat(turnContext, defHero, 'tactical'),
+                tactical: effStat(turnContext, defHero, 'tactical', 'in a battle'),
                 theSkillACurseWithers: bestCurseSkill(turnContext, defHero),
               }
             : null,
@@ -343,7 +343,7 @@ export function theAttackersPreBattlePhasesInTheBattleAgainstTheDefenders(
     defHero
       ? defHero._tacticalNegated
         ? 0
-        : effStat(turnContext, defHero, 'tactical') +
+        : effStat(turnContext, defHero, 'tactical', 'in a battle') +
           theLevelsAHerosTitlesAddToHisTacticalInABattle((title) => charMinor(turnContext, defHero, title))
       : 0,
   );
