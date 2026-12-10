@@ -172,6 +172,36 @@ describe("the search's fight and Hunting Rumours' odds count the same companions
       S.restore();
     }
   });
+  test('an ally’s hero hidden by Invisibility still fights beside him, but the line names him only as an unseen friend', () => {
+    const S = aSearcher([3]);
+    const G = tc.G as unknown as { turn: number; relations?: Record<string, string>; characters: Character[] };
+    const wasRelations = G.relations;
+    try {
+      // the companion serves an allied realm, and cast Invisibility this turn (R-158: he leads no companies)
+      const ally = (S.hero.player ?? 0) === 0 ? 1 : 0;
+      const companion = G.characters.find((c) => c.name === 'Sir Companion 0');
+      if (!companion) throw new Error('no companion');
+      Object.assign(companion, { player: ally, armies: [], _invisTurn: G.turn });
+      const [a, b] = [Math.min(ally, S.hero.player ?? 0), Math.max(ally, S.hero.player ?? 0)];
+      G.relations = { ...wasRelations, [`${String(a)}-${String(b)}`]: 'allied' };
+      const { melee, out } = theFightersMelee(() =>
+        lair.resolveEncounter(tc, S.hero, aLair(), { name: 'Made-up Vale' }, ['ME'], null, () => 0, null),
+      );
+      expect(melee, 'he is a companion all the same').toEqual([5]);
+      expect(out.narrative.filter((l) => typeof l !== 'string' && l.kind.includes('companion'))).toEqual([
+        {
+          kind: "a hero's companion fights beside him against a lair's guardians",
+          heroName: S.hero.name,
+          companionName: null,
+          theMeleeLevelsMore: 2,
+        },
+      ]);
+    } finally {
+      if (wasRelations) G.relations = wasRelations;
+      else delete G.relations;
+      S.restore();
+    }
+  });
   test('the odds: each copy of him fights at 3 + 2 beside his companion', () => {
     const S = aSearcher([3]);
     try {

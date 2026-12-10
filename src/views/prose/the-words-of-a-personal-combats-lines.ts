@@ -367,7 +367,7 @@ export function theWordsOfAPersonalCombatsLine(fact: TheFactOfAPersonalCombatsLi
       return `${fact.heroName} fights true to his ${THE_NAME_OF_EACH_VOW[fact.theVow]} (${more.join(', ')} in this fight).`;
     }
     case "a hero's companion fights beside him against a lair's guardians":
-      return `🤝 Fellowship of the Table: ${fact.companionName} fights beside ${fact.heroName} (Melee +${String(fact.theMeleeLevelsMore)} in this fight).`;
+      return `🤝 Fellowship of the Table: ${fact.companionName ?? 'an unseen friend'} fights beside ${fact.heroName} (Melee +${String(fact.theMeleeLevelsMore)} in this fight).`;
     case "a sworn hero's vow forbids him a spell, and he fights on":
       return `${fact.actorName} casts no spell, true to his ${THE_NAME_OF_EACH_VOW[fact.theVow]}, and fights on.`;
     case 'the hero enters the feature':

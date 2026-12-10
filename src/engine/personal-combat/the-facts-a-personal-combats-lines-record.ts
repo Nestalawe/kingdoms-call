@@ -412,7 +412,8 @@ export type TheFactOfAPersonalCombatsLine =
   | {
       kind: "a hero's companion fights beside him against a lair's guardians";
       heroName: string;
-      companionName: string;
+      /** None: Invisibility hides the companion from the hero's realm (R-158, R-119): an unseen friend. */
+      companionName: string | null;
       theMeleeLevelsMore: number;
     }
   // B-09b: a round a sworn hero's plan gives to a spell, in a fight his vow's bond forbids him spells (the Champion's,
