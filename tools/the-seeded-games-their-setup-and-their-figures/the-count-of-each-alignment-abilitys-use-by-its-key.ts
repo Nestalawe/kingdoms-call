@@ -173,7 +173,10 @@ function byAFact<K extends LineFact['kind']>(
   ) => readonly number[],
   byTheHerosOwnAlignment?: true,
 ): CountedByAFact {
-  const isOfTheKind = (fact: LineFact | undefined): fact is Extract<LineFact, { kind: K }> => fact?.kind === kind;
+  // The guard takes `unknown`: compared with the union of every line's fact, its narrowed type is past what the type
+  // checker will weigh (TS2859) once the facts are as many as they are.
+  const isOfTheKind = (fact: unknown): fact is Extract<LineFact, { kind: K }> =>
+    typeof fact === 'object' && fact !== null && 'kind' in fact && fact.kind === kind;
   return {
     by: 'a fact',
     kind,
