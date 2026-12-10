@@ -213,7 +213,8 @@ export interface RealmAsSeen {
   /** The first turn of its alliance with the realm, while they are allied (R-278; none: no alliance recorded). */
   theFirstTurnOfItsAlliance?: AsItIs<number>;
   /** The realms of the two that declared the war between it and the realm, while it lasts (R-279; none: no war, or a
-   *  war of no declarer recorded). Each was told of the war as it began. */
+   *  war of no declarer recorded). Each was told of the war as it began; a realm that declared it reads only itself,
+   *  since nothing tells it whether the other declared too. */
   theRealmsThatDeclaredItsWar?: AsItIs<readonly number[]>;
 }
 
@@ -784,7 +785,11 @@ export function playerView(state: GameState, realm: number, itsLines?: WhatItsLi
             relation: world.relations?.[relationKey],
             // (guarded: a world staged by hand may hold no record)
             theFirstTurnOfItsAlliance: asItsGuardReadsIt(state.theTurnEachAllianceBegan)?.[relationKey],
-            theRealmsThatDeclaredItsWar: asItsGuardReadsIt(state.theRealmsThatDeclaredEachWar)?.[relationKey]?.by,
+            // a realm that declared the war itself isn't told whether the other declared it too (its line names no
+            // declarer): it knows its own declaration; the other's only when it made none
+            theRealmsThatDeclaredItsWar: ((by) => (by?.includes(realm) ? [realm] : by))(
+              asItsGuardReadsIt(state.theRealmsThatDeclaredEachWar)?.[relationKey]?.by,
+            ),
           }
         : {}),
     };
