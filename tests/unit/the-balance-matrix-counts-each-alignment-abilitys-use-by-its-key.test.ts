@@ -138,6 +138,7 @@ describe('the map', () => {
         "the attacker's companions stand beside him: its actor",
         "the defender's companions stand beside him: each realm it names but its actor",
         "a hero's companions carry him off the field: the realm of the hero it names",
+        "a hero's companion fights beside him against a lair's guardians: the realm of the hero it names",
       ],
       'reign-of-fear': ['the province still cowers under a reign of fear: each realm it names'],
       'the-deathless-march': ["the loser's skeletal host stands its ground in a deathless march: each realm it names"],
@@ -208,7 +209,7 @@ describe('each kind of rule', () => {
     const aNeutrals = aLine({ kind: "the attacker's companions stand beside him", actor: 3, targets: [3, 4] });
     expect(theUsesOf('fellowship-of-the-table', aTurn({ lines: [aNeutrals] }))).toEqual({});
   });
-  test('Fellowship of the Table in a duel (B-09c, R-269): the realm of the hero his companions carry off, whoever the line’s actor', () => {
+  test('Fellowship of the Table in a duel and a lair (B-09c, R-269, R-270): the realm of the hero the line names, whoever its actor', () => {
     const theWorld = {
       ...WORLD,
       characters: [
@@ -240,6 +241,20 @@ describe('each kind of rule', () => {
         aTurn({ before: theWorld, lines: [carried('Nobody', 4), carried('Quill', 4)] }),
       ),
     ).toEqual({});
+    // and in a lair (R-270): the searcher's realm
+    const beside = aLine({
+      kind: "a hero's companion fights beside him against a lair's guardians",
+      fact: {
+        kind: "a hero's companion fights beside him against a lair's guardians",
+        heroName: 'Sir Brannoc',
+        companionName: 'Dame Elin',
+        theMeleeLevelsMore: 2,
+      },
+      actor: 4,
+      targets: [4],
+    });
+    expect(theUsesOf('fellowship-of-the-table', aTurn({ before: theWorld, lines: [beside] }))).toEqual({ 4: 1 });
+    expect(theUsesOf('fellowship-of-the-table', aTurn({ before: theWorld, lines: [] }))).toEqual({});
   });
   test("Shield of the Realm's ride-out (B-09b, R-264): the Good general's realm, which the line names as its actor", () => {
     const kind = 'a defender rides out across his realm under the Shield of the Realm';

@@ -14,10 +14,14 @@ export interface AHeroAsACompanionIsSought {
   readonly player?: number | null | undefined;
   readonly location?: number | null | undefined;
   readonly alive?: boolean | undefined;
+  /** A copy of a hero a forecast fights with (Hunting Rumours' odds: simulateLairOdds) carries the id of the hero it
+   *  stands for, who is never its companion. */
+  readonly _theHeroItStandsFor?: number | string | null | undefined;
 }
 
 /** A hero's companions (R-268): the other living heroes standing in his province who serve his realm or a realm allied
- *  to it, in the order the heroes stand. Never himself (the same object, or a copy of him by his id); never a hero of
+ *  to it, in the order the heroes stand. Never himself (the same object, a copy of him by his id, or a forecast's copy
+ *  that stands for him); never a hero of
  *  a realm at peace or at war with his, nor a wanderer of no realm. A wanderer, and a hero standing nowhere, has none.
  *  His own life is not asked: a hero struck down still has those who stood beside him. */
 export function theCompanionsOfAHero<THero extends AHeroAsACompanionIsSought>(
@@ -32,6 +36,7 @@ export function theCompanionsOfAHero<THero extends AHeroAsACompanionIsSought>(
   for (const other of heroes) {
     if (!other?.alive || other === hero || other.location !== where || other.player == null) continue;
     if (hero.id != null && other.id === hero.id) continue;
+    if (hero._theHeroItStandsFor != null && other.id === hero._theHeroItStandsFor) continue;
     if (
       other.player === realm ||
       theStateThePairsEntryHolds(relations, realm, other.player) === THE_STATES_TWO_REALMS_STAND_IN.allied

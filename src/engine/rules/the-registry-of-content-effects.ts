@@ -1931,6 +1931,10 @@ export interface AHerosSkillAsARealmsAlignmentWeighsIt {
   /** The trained level in the skill of each of his companions (R-268: theCompanionsOfAHero), where the situation is a
    *  battle (B-09c: Fellowship of the Table); none in any other situation. */
   readonly theTrainedLevelsOfHisCompanions: readonly number[];
+  /** The level each of his companions counts in the skill anywhere (his items, the auras on him and his realm's rules:
+   *  the skill read in 'any', which asks no companion again), where the situation is against a lair's guardians
+   *  (B-09c: Fellowship of the Table, R-270); none in any other situation. */
+  readonly theEffectiveLevelsOfHisCompanions: readonly number[];
 }
 
 /** The hero who gives an alignment order, as the checks of who may give it read him (its resolver: the alignment

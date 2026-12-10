@@ -1120,13 +1120,18 @@ test("a Good realm's alignment raises a hero's Tactical a level once he has trai
     "in personal combat outside a battle's duel",
     'in a battle',
   ] as const;
-  /** Fellowship of the Table's levels (B-09c item 2): in a battle, 1 to his Tactical for each companion trained in it. */
+  /** Fellowship of the Table's levels (B-09c items 2 and 4): in a battle, 1 to his Tactical for each companion trained
+   *  in it; against a lair's guardians, half his best companion's Melee, rounded up. */
   const theFellowshipsLevels = (
     theSkill: string,
     theSituation: (typeof theSituations)[number],
     theCompanions: readonly number[],
   ): number =>
-    theSkill === 'tactical' && theSituation === 'in a battle' ? theCompanions.filter((l) => l >= 1).length : 0;
+    theSkill === 'tactical' && theSituation === 'in a battle'
+      ? theCompanions.filter((l) => l >= 1).length
+      : theSkill === 'melee' && theSituation === "against a lair's guardians"
+        ? Math.ceil(Math.max(0, ...theCompanions) / 2)
+        : 0;
   /** The levels each vow's boon adds to a skill in a situation (B-09b items 7 to 11), for a Good realm's hero. */
   const theVowsLevels = (
     vow: AVow | null,
@@ -1176,6 +1181,7 @@ test("a Good realm's alignment raises a hero's Tactical a level once he has trai
                 theSituation,
                 theVowHeHolds,
                 theTrainedLevelsOfHisCompanions,
+                theEffectiveLevelsOfHisCompanions: theTrainedLevelsOfHisCompanions,
               }),
               `${String(a)}, ${theSkill} ${String(theTrainedLevel)}, ${theSituation}, ${String(theVowHeHolds)}, companions ${theTrainedLevelsOfHisCompanions.join('/')}`,
             ).toBe(

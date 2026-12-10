@@ -4,7 +4,12 @@ import { KC_A_HEROS_WAGE_IN_SERVICE } from '../../content/kingdoms-call-data.ts'
 import { theInitiativeAHeroActsBy } from '../rules-on-plain-values/the-order-the-heroes-act-in-a-phase-and-who-must-act-first.ts';
 import { activeItems } from '../items/equipment.ts';
 import { theHerosItemsHideHisFace } from '../rules/the-registry-of-magic-item-effects.ts';
-import { effSkillOf, skillBonusBreakdown, theAlignmentOfTheRealmAHeroServes } from './skills-and-hp.ts';
+import {
+  effSkillOf,
+  skillBonusBreakdown,
+  theAlignmentOfTheRealmAHeroServes,
+  theLevelsAHerosCompanionsAddToHisSkill,
+} from './skills-and-hp.ts';
 import type { ASourceOfASkillsBonus } from './skills-and-hp.ts';
 import { theSkillsARealmHasEarnedOfAHeroAsTheWorldStands } from '../rules-on-plain-values/the-skills-a-realm-has-earned-of-a-hero-as-its-spies-last-told-them.ts';
 import { skillLevel } from '../titles/perks.ts';
@@ -70,6 +75,24 @@ export function effStat(
   const { G } = turnContext;
   return aHerosSkillAsItIsCounted(
     effSkillOf(c, stat, G.characters ?? [], theAlignmentOfTheRealmAHeroServes(G.players, c), theSituation, G.relations),
+  );
+}
+/** The levels a hero's companions add to his skill in a situation, as the turn stands (B-09c: Fellowship of the Table;
+ *  theLevelsAHerosCompanionsAddToHisSkill, handed the world's heroes, his realm's alignment and the relations). */
+export function theLevelsAHerosCompanionsAddAsTheTurnStands(
+  turnContext: { readonly G: TheStateAsTheseReadIt },
+  c: AHeroAsHisSkillIsRead,
+  stat: string,
+  theSituation: TheSituationAHerosSkillIsReadIn,
+): number {
+  const { G } = turnContext;
+  return theLevelsAHerosCompanionsAddToHisSkill(
+    c,
+    stat,
+    G.characters ?? [],
+    theAlignmentOfTheRealmAHeroServes(G.players, c),
+    theSituation,
+    G.relations,
   );
 }
 /** A hero's skill as skillBonusBreakdown counts it: it counts a total for every hero (only for none does it count

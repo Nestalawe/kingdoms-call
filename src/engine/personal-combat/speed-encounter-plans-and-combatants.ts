@@ -36,7 +36,8 @@ import {
 import { charMinor } from '../titles/title-holders-and-battle-merit.ts';
 import { theLevelsAHerosTitlesAddToHisSkillInAPersonalCombat } from '../rules/the-registry-of-the-minor-titles-perks.ts';
 import type { AMinorTitlesSlug } from '../../content/the-minor-titles-their-keys-names-perks-requirements-and-how-each-holder-is-found.ts';
-import { effStat } from '../heroes/effective-skills-and-hidden-heroes.ts';
+import { effStat, theLevelsAHerosCompanionsAddAsTheTurnStands } from '../heroes/effective-skills-and-hidden-heroes.ts';
+import { theCompanionsOfAHero } from '../rules-on-plain-values/a-heros-companions-the-other-living-heroes-of-his-realm-and-its-allies-in-his-province.ts';
 import type { Character } from '../../schemas/saved-game-state.ts';
 import type { TurnContext } from '../turn/context.ts';
 import type { TheSituationAHerosSkillIsReadIn } from '../rules/the-registry-of-content-effects.ts';
@@ -311,8 +312,11 @@ export function theLineOfASwornHerosVowThatLiftsHisSkillsInAFight(
 ): Extract<NarrativeLine, { kind: "a sworn hero's vow lifts his skills for the fight" }> | null {
   const theVow = theVowAHeroHolds(ch);
   if (theVow === null) return null;
+  // the levels his companions add there are theirs, not his vow's (Fellowship of the Table, B-09c)
   const more = (skill: string) =>
-    effStat(turnContext, ch, skill, theSituation) - effStat(turnContext, ch, skill, 'any');
+    effStat(turnContext, ch, skill, theSituation) -
+    theLevelsAHerosCompanionsAddAsTheTurnStands(turnContext, ch, skill, theSituation) -
+    effStat(turnContext, ch, skill, 'any');
   const theMeleeLevelsMore = more('melee'),
     theArcheryLevelsMore = more('archery');
   if (theMeleeLevelsMore <= 0 && theArcheryLevelsMore <= 0) return null;
@@ -322,6 +326,33 @@ export function theLineOfASwornHerosVowThatLiftsHisSkillsInAFight(
     theVow,
     theMeleeLevelsMore,
     theArcheryLevelsMore,
+  };
+}
+
+/** The line of a hero whose companions raise his Melee in a fight's situation (B-09c: Fellowship of the Table against a
+ *  lair's guardians, R-270), or none when they raise it by nothing: the levels they add there, and the companion of
+ *  the best Melee anywhere (the first of them among equals), whose Melee the rule reads. */
+export function theLineOfAHerosCompanionsWhoRaiseHisMeleeInAFight(
+  turnContext: { readonly G: Parameters<typeof effStat>[0]['G'] },
+  ch: AHeroAsAFightTakesHim,
+  theSituation: TheSituationAHerosSkillIsReadIn,
+): Extract<NarrativeLine, { kind: "a hero's companion fights beside him against a lair's guardians" }> | null {
+  const theMeleeLevelsMore = theLevelsAHerosCompanionsAddAsTheTurnStands(turnContext, ch, 'melee', theSituation);
+  if (theMeleeLevelsMore <= 0) return null;
+  let theBest: { readonly name?: string | null | undefined } | null = null,
+    hisMelee = -1;
+  for (const o of theCompanionsOfAHero(ch, turnContext.G.characters ?? [], turnContext.G.relations)) {
+    const m = effStat(turnContext, o, 'melee');
+    if (m > hisMelee) {
+      theBest = o;
+      hisMelee = m;
+    }
+  }
+  return {
+    kind: "a hero's companion fights beside him against a lair's guardians",
+    heroName: ch.name,
+    companionName: theBest?.name ?? '',
+    theMeleeLevelsMore,
   };
 }
 

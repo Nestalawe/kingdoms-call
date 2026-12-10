@@ -32,13 +32,25 @@ export const A_REALMS_ALIGNMENT_RAISES_THE_LEVEL_A_HEROS_SKILL_COUNTS_AT = {
       ? GOOD_ALIGNMENT_SKILL.theNumbers.theLevelsHigher.value
       : 0,
   // Fellowship of the Table (B-09c): in a battle, its row's levels to his Tactical for each companion who has trained it
-  // to the row's least level (R-267, R-268)
-  'fellowship-of-the-table': (facts) =>
-    facts.theSituation === 'in a battle' && facts.theSkill === FELLOWSHIP_OF_THE_TABLE.theSkillItRaises
-      ? facts.theTrainedLevelsOfHisCompanions.filter(
+  // to the row's least level (R-267, R-268); against a lair's guardians, its row's share of the Melee his best companion
+  // counts anywhere, rounded up (R-270)
+  'fellowship-of-the-table': (facts) => {
+    if (facts.theSituation === 'in a battle' && facts.theSkill === FELLOWSHIP_OF_THE_TABLE.theSkillItRaises)
+      return (
+        facts.theTrainedLevelsOfHisCompanions.filter(
           (level) => level >= FELLOWSHIP_OF_THE_TABLE.theNumbers.theLeastTacticalOfACompanion.value,
         ).length * FELLOWSHIP_OF_THE_TABLE.theNumbers.theLevelsEachCompanionAdds.value
-      : 0,
+      );
+    if (
+      facts.theSituation === "against a lair's guardians" &&
+      facts.theSkill === FELLOWSHIP_OF_THE_TABLE.theSkillItRaisesAgainstALairsGuardians
+    )
+      return Math.ceil(
+        Math.max(0, ...facts.theEffectiveLevelsOfHisCompanions) *
+          FELLOWSHIP_OF_THE_TABLE.theNumbers.theShareOfHisBestCompanionsMeleeHeAdds.value,
+      );
+    return 0;
+  },
   // the Vow of the Quest's boon: its row's levels to his Melee and Archery against a lair's guardians
   'the-vow-of-the-quest': (facts) =>
     facts.theSituation === "against a lair's guardians" && aVowsBoonRaises(THE_VOW_OF_THE_QUEST, facts)

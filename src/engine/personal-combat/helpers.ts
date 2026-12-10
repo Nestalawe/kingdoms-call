@@ -149,8 +149,12 @@ export interface AFatalMark {
 }
 
 /** A hero as a personal combat takes him: a hero of the world, or a copy of one the Hunting Rumours fight on
- *  (simulateLairOdds), whose id is a string no hero of the world carries. */
-export type AHeroAsAFightTakesHim = Omit<Character, 'id'> & { id: Character['id'] | string };
+ *  (simulateLairOdds), whose id is a string no hero of the world carries, and who marks the hero he stands for. */
+export type AHeroAsAFightTakesHim = Omit<Character, 'id'> & {
+  id: Character['id'] | string;
+  /** A copy's: the id of the hero it stands for, never his own companion (R-268: theCompanionsOfAHero). */
+  _theHeroItStandsFor?: Character['id'] | undefined;
+};
 
 /** A fighter in a personal combat: a hero (`kind` 'character', his `ref` the hero) or a guardian ('monster', his `ref`
  *  the guardian). */

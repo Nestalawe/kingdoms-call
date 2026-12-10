@@ -330,13 +330,18 @@ export const HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED = {
   'good-alignment-skill': byAFact('a force drawn up for battle', theCommandersWhoseTacticalTheirRealmRaises),
   // Fellowship of the Table (B-09c), one key for its parts, each part a line of its own: each battle whose commander's
   // companions add to his Tactical, the attacker's realm (a battle's actor) or the defender's (each realm it names but
-  // its actor, as Shield of the Realm's)
+  // its actor, as Shield of the Realm's); each hero his companions carry off the field (R-269) and each search whose
+  // companion raises his Melee against a lair's guardians (R-270): the realm of the hero the line names
   'fellowship-of-the-table': {
     by: "a line's kind",
     lines: [
       { kind: "the attacker's companions stand beside him", realm: 'its actor' },
       { kind: "the defender's companions stand beside him", realm: 'each realm it names but its actor' },
       { kind: "a hero's companions carry him off the field", realm: 'the realm of the hero it names' },
+      {
+        kind: "a hero's companion fights beside him against a lair's guardians",
+        realm: 'the realm of the hero it names',
+      },
     ],
   },
   // each Victor's Choice that takes effect after a battle (a company Mercy takes, Parole, Tend the Wounded; Mercy on a

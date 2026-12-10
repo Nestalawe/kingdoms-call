@@ -66,6 +66,9 @@ interface AnAlignmentAbilityAlwaysOn extends WhatEveryAlignmentAbilityGives {
   readonly theSkillItGives?: (typeof KC_SKILLS)[number];
   /** The skill it makes a hero count levels higher, by its key, where it raises one (B-09b: Good's alignment skill). */
   readonly theSkillItRaises?: (typeof KC_SKILLS)[number];
+  /** The skill it makes a hero count levels higher against a lair's guardians, by its key, where it raises one there
+   *  apart from the skill it raises elsewhere (B-09c: Fellowship of the Table's Melee in a lair). */
+  readonly theSkillItRaisesAgainstALairsGuardians?: (typeof KC_SKILLS)[number];
   /** The skills it makes a hero count levels higher, by their keys, where it raises more than one (B-09b: a vow's
    *  Melee and Archery). */
   readonly theSkillsItRaises?: readonly (typeof KC_SKILLS)[number][];
@@ -371,6 +374,7 @@ export const ALIGNMENT_ABILITIES = {
     howItIsUsed: 'always on',
     alignment: 'Good',
     theSkillItRaises: 'tactical',
+    theSkillItRaisesAgainstALairsGuardians: 'melee',
     theNumbers: {
       theLeastTacticalOfACompanion: {
         value: 1,
@@ -397,6 +401,16 @@ export const ALIGNMENT_ABILITIES = {
         inTheIntrosTable: 'his companions carry him off the field with {N} HP',
         inTheReportsSummary: 'his companions carry him off the field with {N} HP',
         inTheJoinForm: 'his companions carry him off the field with {N} HP',
+      },
+      // (R-270) against a lair's guardians, this share of the effective Melee of his best companion (items and auras
+      // included), rounded up, counts on top of his own, as an item's bonus counts, within Melee's ceiling of 9
+      theShareOfHisBestCompanionsMeleeHeAdds: {
+        value: 0.5,
+        writtenAs: 'as a fraction',
+        inItsCreedsSection: "against a lair's guardians, he adds {N} the Melee of his best companion",
+        inTheIntrosTable: "against a lair's guardians he adds {N} his best companion's Melee",
+        inTheReportsSummary: "against a lair's guardians, he adds {N} the Melee of his best companion",
+        inTheJoinForm: "against a lair's guardians he adds {N} his best companion's Melee",
       },
       // (R-269) and he loses this many of his magic items, at random, to the hero who struck him down
       theItemsHeLoses: {

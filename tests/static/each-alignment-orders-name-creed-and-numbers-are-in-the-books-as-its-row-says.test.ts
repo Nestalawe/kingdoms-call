@@ -542,6 +542,7 @@ test("the abilities' numbers are the ones the books state today", () => {
       theLeastTacticalOfACompanion: 1,
       theLevelsEachCompanionAdds: 1,
       theHitPointsHeIsCarriedOffWith: 1,
+      theShareOfHisBestCompanionsMeleeHeAdds: 0.5,
       theItemsHeLoses: 1,
     },
     'the-victors-choice': {

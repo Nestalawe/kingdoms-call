@@ -165,6 +165,7 @@ export function skillBonusBreakdown(
   theAlignmentOfHisRealm: string | null | undefined,
   theSituation: TheSituationAHerosSkillIsReadIn = 'any',
   theRelations: Readonly<Partial<Record<string, string>>> | null | undefined = null,
+  hisCompanionsCount = true,
 ) {
   // the skills read by any skill's name
   const skills: Readonly<Partial<Record<string, number>>> = c?.skills ?? {};
@@ -221,8 +222,19 @@ export function skillBonusBreakdown(
     theSituation,
     theVowHeHolds: theVowAHeroHolds(c),
     theTrainedLevelsOfHisCompanions:
-      theSituation === 'in a battle'
+      hisCompanionsCount && theSituation === 'in a battle'
         ? theCompanionsOfAHero(c, chars, theRelations).map((o) => Number(o.skills?.[stat]) || 0)
+        : [],
+    // each companion's skill as it counts anywhere ('any' asks no companion again, so no loop); his realm's rules read by
+    // the alignment handed here when he serves the same realm, else by none: the realms' alignments aren't handed in,
+    // and no realm's rule raises Melee anywhere today (B-09c item 4)
+    theEffectiveLevelsOfHisCompanions:
+      hisCompanionsCount && theSituation === "against a lair's guardians"
+        ? theCompanionsOfAHero(c, chars, theRelations).map(
+            (o) =>
+              skillBonusBreakdown(o, stat, chars, o.player === c.player ? theAlignmentOfHisRealm : undefined, 'any')
+                .total ?? 0,
+          )
         : [],
   });
   if (out.rules)
@@ -245,6 +257,21 @@ export function effSkillOf(
   theRelations: Readonly<Partial<Record<string, string>>> | null | undefined = null,
 ) {
   return skillBonusBreakdown(c, stat, chars, theAlignmentOfHisRealm, theSituation, theRelations).total;
+}
+/** The levels a hero's companions add to his skill in a situation (B-09c: Fellowship of the Table, R-268): his skill
+ *  as it counts there, less as it would count with no companion beside him (his realm's rules handed none). */
+export function theLevelsAHerosCompanionsAddToHisSkill(
+  c: AHeroAsHisSkillIsRead | null | undefined,
+  stat: string,
+  chars: (AHeroAsHisSkillIsRead | null | undefined)[] | null | undefined,
+  theAlignmentOfHisRealm: string | null | undefined,
+  theSituation: TheSituationAHerosSkillIsReadIn,
+  theRelations: Readonly<Partial<Record<string, string>>> | null | undefined,
+): number {
+  return (
+    (skillBonusBreakdown(c, stat, chars, theAlignmentOfHisRealm, theSituation, theRelations).total ?? 0) -
+    (skillBonusBreakdown(c, stat, chars, theAlignmentOfHisRealm, theSituation, theRelations, false).total ?? 0)
+  );
 }
 /** A realm as the alignment of the realm a hero serves is read: its alignment. */
 interface ARealmAsItsAlignmentIsRead {
