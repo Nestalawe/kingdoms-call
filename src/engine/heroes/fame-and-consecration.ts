@@ -1,3 +1,4 @@
+import { theSkillsAHeroCounts } from '../rules-on-plain-values/the-kings-arm-the-trained-level-a-hero-counts-while-it-is-lent.ts';
 import { THE_STATES_TWO_REALMS_STAND_IN } from '../../content/the-relations-between-two-realms-the-three-states-a-pair-stands-in-and-the-treat-declaration.ts';
 import { THE_FIGURES_OF_THE_ROLL_TO_SPOT_AN_ENEMY_HERO_IN_AN_OWNED_PROVINCE } from '../../content/the-sight-rules-numbers-an-armys-size-band-spotting-an-enemy-in-an-owned-province-and-a-spys-success.ts';
 import { theStateThePairsEntryHolds } from '../rules-on-plain-values/how-two-realms-stand-the-key-of-the-pair-and-the-state-its-entry-holds.ts';
@@ -216,14 +217,17 @@ export function spotEnemyInOwnedProvince(
   // Its figures are content's row (THE_FIGURES_OF_THE_ROLL_TO_SPOT_AN_ENEMY_HERO_IN_AN_OWNED_PROVINCE, B-06bv).
   const figures = THE_FIGURES_OF_THE_ROLL_TO_SPOT_AN_ENEMY_HERO_IN_AN_OWNED_PROVINCE;
   const explored = figures.theShareOfHisOwnGroundTheOwnerKnows;
-  const enemySpy = Math.min(figures.theHighestLevelOfTheEnemysSpyCounted, Number(enemyChar.skills?.spy) || 0);
+  const enemySpy = Math.min(
+    figures.theHighestLevelOfTheEnemysSpyCounted,
+    Number(theSkillsAHeroCounts(enemyChar).spy) || 0,
+  );
   let friendlySpy = 0;
   (prov.characters ?? []).forEach((cid) => {
     const f = gs.characters[cid];
     if (!f || !f.alive || f.player == null) return;
     const friendly =
       f.player === viewerPi || relOfReport(gs, viewerPi, f.player) === THE_STATES_TWO_REALMS_STAND_IN.allied;
-    if (friendly) friendlySpy = Math.max(friendlySpy, Number(f.skills?.spy) || 0);
+    if (friendly) friendlySpy = Math.max(friendlySpy, Number(theSkillsAHeroCounts(f).spy) || 0);
   });
   friendlySpy = Math.min(figures.theHighestLevelOfTheFriendlySpyCounted, friendlySpy);
   // …and no one hides in another realm's land indefinitely. The floor is 25%, not 5%: a Spy-5 hero

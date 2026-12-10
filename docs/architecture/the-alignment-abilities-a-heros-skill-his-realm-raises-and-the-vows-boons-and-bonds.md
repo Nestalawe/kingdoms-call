@@ -34,7 +34,11 @@ so no mastery comes of them. The character card shows them as a source of kind `
 [R-273](../rulings/R-273-a-hero-lent-the-kings-arm-counts-the-kings-trained-level-and-the-king-counts-none-to-the-turns-end.md)):
 the king's level in a skill lent him, 0 in one a king lent, else the save's `skills`. The order writes the lend on both
 heroes (`_theKingsArm`, `_theArmHeLent`, each stamped with its turn) and the new turn's first stage takes it away; the
-save's `skills` never change, so the masteries, which read them, don't either. A vow's boon is a row of
+save's `skills` never change. Every other rule that reads a skill's level for its effect reads the lent one too:
+`skillLevel` (`titles/perks.ts`: research, a spell's level, an espionage or war order's power, the Consecrations a
+king may hold) and `theSkillsAHeroCounts` (a spy's watch, the order heroes act in). The masteries, perks and
+mastery-gated orders read the save's level (`theTrainedLevelAMasteryReads`, `perkTier`), and so do the things a hero
+is rather than does: his maximum HP from the discoveries, his wage, his fame, the titles' measures. A vow's boon is a row of
 its own (`theVowItIsTheBoonAndBondOf`, `theSkillsItRaises`), an effect at this stage that reads the situation and his
 vow; its bond, where it is no refusal of an order, is a stage handed the vow alone.
 

@@ -5,6 +5,10 @@ import {
   theTrainedLevelOfASkill,
 } from '../rules-on-plain-values/the-quality-a-commanders-druid-8-or-necromancy-6-lifts-a-unit-to-and-the-minor-titles-army-perks.ts';
 import type { Character, Item } from '../../schemas/saved-game-state.ts';
+import {
+  theTrainedLevelAHeroCounts,
+  type AHeroAsTheKingsArmReadsHim,
+} from '../rules-on-plain-values/the-kings-arm-the-trained-level-a-hero-counts-while-it-is-lent.ts';
 
 // A hero's title-merit counters (TM, below).
 type TitleMeritCounters = NonNullable<Character['tm']>;
@@ -232,8 +236,17 @@ export function itemAcquiredThisTurn(
 
 // a hero's skill levels as these read them, by any skill's name
 type SkillsAsTheseRead =
-  { skills?: Readonly<Record<string, number | undefined>> | null | undefined } | null | undefined;
+  | ({ skills?: Readonly<Record<string, number | undefined>> | null | undefined } & AHeroAsTheKingsArmReadsHim)
+  | null
+  | undefined;
+/** A hero's trained level in a skill as its effect reads it (up to 9): the level a lent King's Arm leaves him (B-09c,
+ *  R-273: the king's in a skill lent him, 0 in one he lent), else the save's. */
 export function skillLevel(c: SkillsAsTheseRead, stat: string) {
+  return c ? theTrainedLevelOfASkill(theTrainedLevelAHeroCounts(c, stat)) : 0;
+}
+/** A hero's trained level in a skill as a mastery, a perk or a mastery-gated order reads it (up to 9): the save's, which
+ *  a lent King's Arm never changes (R-261, R-273). */
+export function theTrainedLevelAMasteryReads(c: SkillsAsTheseRead, stat: string) {
   return theTrainedLevelOfASkill(c?.skills?.[stat]);
 }
 export function perkTier(c: SkillsAsTheseRead, stat: string) {

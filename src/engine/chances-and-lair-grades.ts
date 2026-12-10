@@ -11,7 +11,7 @@ import { activeItems } from './items/equipment.ts';
 import type { AHeroAsHisItemsAreRead, AnItemAsTheSlotsReadIt } from './items/equipment.ts';
 import { effSkillOf } from './heroes/skills-and-hp.ts';
 import { hexDistP } from './world/map-helpers.ts';
-import { skillLevel } from './titles/perks.ts';
+import { skillLevel, theTrainedLevelAMasteryReads } from './titles/perks.ts';
 import {
   whatARealmsDiscoveriesAddToACastersChance,
   type ARealmAsTheDiscoveriesReadIt,
@@ -397,7 +397,7 @@ export function guardCastChance(
   );
 }
 export function magicL8CastBonus(c: Parameters<typeof skillLevel>[0]) {
-  return 10 * MAGIC_L8_SCHOOLS.filter((sc) => skillLevel(c, sc) >= 8).length;
+  return 10 * MAGIC_L8_SCHOOLS.filter((sc) => theTrainedLevelAMasteryReads(c, sc) >= 8).length;
 }
 
 // ── LIFTED OUT OF resolveTurn (plan P1-08b) ── lair guardians heal between turns. It takes the turn's context first

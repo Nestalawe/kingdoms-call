@@ -18,7 +18,7 @@ import {
   theShareAQuickLearnerPractisesAt,
 } from '../rules-on-plain-values/the-chance-a-practice-alone-raises-a-skill-and-the-price-and-wage-a-druid-or-a-host-leader-cuts.ts';
 import { provOf } from '../world/map-helpers.ts';
-import { TM, perkTier, skillLevel } from '../titles/perks.ts';
+import { TM, perkTier, skillLevel, theTrainedLevelAMasteryReads } from '../titles/perks.ts';
 import {
   HIDDEN_DISCOVERY_CAP_PCT,
   HIDDEN_DISCOVERY_DIVISOR,
@@ -724,7 +724,7 @@ export function resolveRestOrder(turnContext: TurnContext, c: Character, prov: P
 // Research Breakthrough (Sage 7): a discovery the realm can make, chosen by the dice, with no roll to fail.
 export function resolveResearchBreakthroughOrder(turnContext: TurnContext, c: Character) {
   const { G } = turnContext;
-  if (skillLevel(c, 'sage') < THE_MASTERY_ORDERS.research_breakthrough.level) {
+  if (theTrainedLevelAMasteryReads(c, 'sage') < THE_MASTERY_ORDERS.research_breakthrough.level) {
     emit(turnContext, {
       type: 'system',
       fact: { kind: 'a hero lacks the Sage mastery for a Research Breakthrough', heroName: c.name },

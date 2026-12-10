@@ -1,3 +1,4 @@
+import { theSkillsAHeroCounts } from '../rules-on-plain-values/the-kings-arm-the-trained-level-a-hero-counts-while-it-is-lent.ts';
 import { getNeighborsP, neighborInDir } from '../world/map-helpers.ts';
 import { whatAMarchsOrderNames } from '../rules-on-plain-values/what-a-marchs-order-names.ts';
 import { orderCharRef } from '../heroes/charms-and-neutrals.ts';
@@ -201,8 +202,8 @@ export function phaseInitCompare(
   const turnOrders: TheTurnsOrdersAsThePipelineReadsThem = G.turnOrders;
   return (a, b) =>
     whichOfTwoHeroesActsFirstInAPhase(
-      { id: a.id, action: normaliseAction((turnOrders[a.id] ?? [])[ph]), skills: a.skills },
-      { id: b.id, action: normaliseAction((turnOrders[b.id] ?? [])[ph]), skills: b.skills },
+      { id: a.id, action: normaliseAction((turnOrders[a.id] ?? [])[ph]), skills: theSkillsAHeroCounts(a) },
+      { id: b.id, action: normaliseAction((turnOrders[b.id] ?? [])[ph]), skills: theSkillsAHeroCounts(b) },
     );
 }
 
@@ -218,7 +219,8 @@ export function orderPhaseActors(
   const heroes = [...intents.values()].map(({ c }) => ({
     id: c.id,
     action: normaliseAction((turnOrders[c.id] ?? [])[ph]),
-    skills: c.skills,
+    // each hero's skills as he counts them (a lent King's Arm among them: B-09c, R-273)
+    skills: theSkillsAHeroCounts(c),
     c,
   }));
   return theOrderTheHeroesActInAPhase(heroes, phaseDependencies(turnContext, ph, intents)).map(({ c }) => c);

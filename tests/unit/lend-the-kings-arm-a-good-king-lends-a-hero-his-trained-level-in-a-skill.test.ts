@@ -11,6 +11,8 @@
 import '../lib/the-whole-engine.ts';
 import { describe, expect, test } from 'vitest';
 import { effStat } from '../../src/engine/heroes/effective-skills-and-hidden-heroes.ts';
+import { resolveResearchOrder } from '../../src/engine/orders/research-and-practice-orders-discoveries-skill-drills-and-rest.ts';
+import { skillLevel, theTrainedLevelAMasteryReads } from '../../src/engine/titles/perks.ts';
 import { newTurnCounterKingSuccessionSummonsAndSpellsEndAndTheGrandDesigns } from '../../src/engine/turn/new-turn-counter-king-succession-summons-and-spells-end-and-the-grand-designs.ts';
 import { aWorld, theTurnsContext, type World } from '../lib/a-battle-called-directly.ts';
 
@@ -149,5 +151,34 @@ describe("theKingsArmABotsKingLends: a bot's king lends his Tactical to a hero w
     ['no hero who leads companies', king, [hero(2, 0, [])]],
   ] as const)('none when %s', ([, k, heroes]) => {
     expect(lends(k, heroes)).toBeNull();
+  });
+});
+
+describe('every rule that reads a skill’s level for its effect reads the lent level; the masteries the trained one', () => {
+  /** Research by the hero given (the king or his hero), King's Sage 3 lent or not: whether it is refused for no Sage. */
+  function researchRefused(who: 'king' | 'hero', lent: boolean): boolean {
+    const r = aRealm();
+    Object.assign(r.king, { skills: { ...r.king.skills, sage: 3 } });
+    if (lent) lend(r, String(r.hero.id), 'sage');
+    const c = who === 'king' ? r.king : r.hero;
+    const before = r.tc.turnLog.length;
+    resolveResearchOrder(r.tc as never, c as never, 1, '', r.G.players[0] as never);
+    return r.tc.turnLog
+      .slice(before)
+      .some((l) => (l['fact'] as { kind: string }).kind === 'a hero without Sage learning cannot research');
+  }
+  test('Research: the hero lent Sage 3 researches, and the king who lent it cannot', () => {
+    expect([researchRefused('hero', false), researchRefused('king', false)]).toEqual([true, false]);
+    expect([researchRefused('hero', true), researchRefused('king', true)]).toEqual([false, true]);
+  });
+  test('a mastery reads the trained level: the lent Melee 4 is no Melee of his for a mastery', () => {
+    const r = aRealm();
+    lend(r, String(r.hero.id), 'melee');
+    expect([skillLevel(r.hero as never, 'melee'), theTrainedLevelAMasteryReads(r.hero as never, 'melee')]).toEqual([
+      4, 1,
+    ]);
+    expect([skillLevel(r.king as never, 'melee'), theTrainedLevelAMasteryReads(r.king as never, 'melee')]).toEqual([
+      0, 4,
+    ]);
   });
 });
