@@ -15,7 +15,7 @@ import { applyItemMaxHp } from '../personal-combat/helpers.ts';
 import { perkTier } from '../titles/perks.ts';
 import { progressNeutralHeroes } from '../heroes/charms-and-neutrals.ts';
 import { MASS_HEALING_PCT, healFeatureMonsters } from '../chances-and-lair-grades.ts';
-import { effStat } from '../heroes/effective-skills-and-hidden-heroes.ts';
+import { effStat, isHiddenByInvisibilityFrom } from '../heroes/effective-skills-and-hidden-heroes.ts';
 import { flushIntrusionNotifications } from './intrusion-warnings.ts';
 import { resolveAllPendingSkillGains, syncAllMaxHp } from '../heroes/experience-skill-rises-and-earned-hp.ts';
 import {
@@ -392,7 +392,8 @@ export function afterThePhasesStandOffsTheDeadGravesCouriersMassHealingCowardsAn
             type: 'system',
             fact: {
               kind: "a master's Mass Healing mends a friend's wounds",
-              healerName: healer.name,
+              // an ally's realm reads of an invisible healer as an unseen friend (R-158, R-119)
+              healerName: isHiddenByInvisibilityFrom(turnContext, healer, t.player) ? null : healer.name,
               healedName: t.name,
               healsHimself: t.id === healer.id,
               hpGained: t.hp - _before,
@@ -436,7 +437,8 @@ export function afterThePhasesStandOffsTheDeadGravesCouriersMassHealingCowardsAn
         type: 'system',
         fact: {
           kind: "a sworn hero's vow tends a friend's wounds",
-          healerName: healer.name,
+          // an ally's realm reads of an invisible healer as an unseen friend (R-158, R-119)
+          healerName: isHiddenByInvisibilityFrom(turnContext, healer, t.player) ? null : healer.name,
           healedName: t.name,
           vow: theVow,
           healsHimself: t.id === healer.id,

@@ -870,9 +870,40 @@ export const LOOSE_ENDS_CASES: AfterThePhasesCase[] = [
 // ── Mass Healing ────────────────────────────────────────────────────────────────────────────────────────────────
 export const mends = (healer: Character, t: Character, gain: number, hp: number, max: number) =>
   `✨ ${healer.name}'s Mass Healing washes over ${t.id === healer.id ? 'them' : t.name} — ${t.id === healer.id ? 'their' : t.name + "'s"} wounds close (+${String(gain)} HP → ${String(hp)}/${String(max)}${hp >= max ? ', fully restored' : ''}).`;
+/** The line an ally's realm reads of a friend's Mass Healing whom Invisibility hides from it. */
+export const mendsUnseen = (t: Character, gain: number, hp: number, max: number) =>
+  `✨ An unseen friend's Mass Healing washes over ${t.name} — ${t.name}'s wounds close (+${String(gain)} HP → ${String(hp)}/${String(max)}${hp >= max ? ', fully restored' : ''}).`;
 const MASTER = { white: 6 };
 const hpOf = (o: Outcome, c: Character) => char(o, c).hp;
 export const MASS_HEALING_CASES: AfterThePhasesCase[] = [
+  {
+    name: "an invisible White master is named to his own realm, and to an ally's realm only as an unseen friend (R-158, R-119)",
+    stage(b) {
+      const healer = at(b, MASTER);
+      healer['_invisTurn'] = b.G.turn;
+      const comrade = wounded(at(b), 5);
+      const ally = wounded(at(b, {}, { player: 2 }), 18);
+      return {
+        hero: healer,
+        others: [comrade, ally],
+        there: b.X,
+        orders: [stays(healer), stays(comrade), stays(ally)],
+      };
+    },
+    check(o, s) {
+      const [h, c, a] = [hero(s), other(s, 0), other(s, 1)];
+      return {
+        got: { told: [told(o, mends(h, c, 10, 15, 20)), told(o, mendsUnseen(a, 2, 20, 20))], hp: hpOf(o, a) },
+        want: {
+          told: [
+            line({ actor: 0, targets: [0], charId: c.id, provinceId: there(s).id }),
+            line({ actor: 2, targets: [2], charId: a.id, provinceId: there(s).id }),
+          ],
+          hp: 20,
+        },
+      };
+    },
+  },
   {
     name: 'a White master mends himself and every wounded friend beside him by half their maximum HP, to their maximum',
     stage(b) {
@@ -1052,7 +1083,38 @@ const marksOn = (o: Outcome, p: Province) => {
   ];
 };
 const NO_MARKS = [undefined, undefined, undefined, undefined, undefined, undefined, undefined];
+/** The line an ally's realm reads of a friend's Vow of Mercy whom Invisibility hides from it. */
+export const tendsUnseen = (t: Character, gain: number, hp: number, max: number) =>
+  `🕊 An unseen friend's Vow of Mercy tends ${t.name} — ${t.name}'s wounds close (+${String(gain)} HP → ${String(hp)}/${String(max)}${hp >= max ? ', fully restored' : ''}).`;
 export const VOW_OF_MERCY_CASES: AfterThePhasesCase[] = [
+  {
+    name: "an invisible hero sworn to Mercy is named to his own realm, and to an ally's realm only as an unseen friend (R-158, R-119)",
+    stage(b) {
+      const healer = swornOfAGoodRealm(b, 'mercy');
+      healer['_invisTurn'] = b.G.turn;
+      const comrade = wounded(at(b), 5);
+      const ally = wounded(at(b, {}, { player: 2 }), 18);
+      return {
+        hero: healer,
+        others: [comrade, ally],
+        there: b.X,
+        orders: [stays(healer), stays(comrade), stays(ally)],
+      };
+    },
+    check(o, s) {
+      const [h, c, a] = [hero(s), other(s, 0), other(s, 1)];
+      return {
+        got: { told: [told(o, tends(h, c, 10, 15, 20)), told(o, tendsUnseen(a, 2, 20, 20))], hp: hpOf(o, a) },
+        want: {
+          told: [
+            line({ actor: 0, targets: [0], charId: c.id, provinceId: there(s).id }),
+            line({ actor: 2, targets: [2], charId: a.id, provinceId: there(s).id }),
+          ],
+          hp: 20,
+        },
+      };
+    },
+  },
   {
     name: 'a hero sworn to Mercy heals himself, his comrades and his allies beside him by up to half their full HP (R-266)',
     stage(b) {
