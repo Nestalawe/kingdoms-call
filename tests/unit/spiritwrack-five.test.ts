@@ -18,7 +18,10 @@ import { clone, personalCombatEngine, type Combatant } from '../lib/personal-com
 import { stringsOf } from '../lib/source.ts';
 import { SPELL_HINTS } from '../../src/ui/player/the-hints-the-order-form-shows-below-each-spell.ts';
 
-const { call, base, MON, pinned } = await personalCombatEngine();
+const { call, base, MON, pinned, turnContext } = await personalCombatEngine();
+// Each realm Neutral: the rounds are read from White Magic as trained (B-09d: a Divine realm's heroes count their
+// White one level higher, R-280, and the bot world's hero may serve a Divine realm).
+for (const p of turnContext.G['players'] as { alignment?: string }[]) p.alignment = 'Neutral';
 const st = () => ({ fledBy: null, parley: false, stoleBy: null, range: 'melee', mirror: null, feature: null });
 const hero = (white: number) => {
   const h = call('pcCharCombatant', {

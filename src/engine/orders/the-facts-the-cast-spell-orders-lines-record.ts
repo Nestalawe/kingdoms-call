@@ -120,10 +120,13 @@ export type TheFactOfTheCastSpellOrdersLine =
       school: string;
       /** The level he casts at (a spell item's at least 3). */
       spellLevel: number;
-      /** His trained level in the school: below the cast's level, the rest is the items'. */
+      /** His trained level in the school: below the cast's level, the rest is his realm's alignment's and the items'. */
       trainedLevel: number;
       /** A spell item's cast ("the item"), else his items ("items"). */
       byAnItem: boolean;
+      /** The levels his realm's alignment adds, named as the report's breakdown names them ("Divine alignment",
+       *  B-09d, R-280); null: none. */
+      raisedByHisRealmsAlignment: { label: string; delta: number } | null;
       chance: number;
       roll: number;
     } & ACaster)

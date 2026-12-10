@@ -85,8 +85,8 @@ describe('the map', () => {
     expect(aMapLessOneKeyIsNotTheMapsType).toBe(false);
     expect(theWholeMapIsTheMapsType).toBe(true);
   });
-  test('one battle factor is not countable yet and three are stand-ins: 59 of the 63 keys count a use', () => {
-    expect(Object.keys(HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED)).toHaveLength(63);
+  test('one battle factor is not countable yet and three are stand-ins: 60 of the 64 keys count a use', () => {
+    expect(Object.keys(HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED)).toHaveLength(64);
     expect(THE_KEYS_NOT_COUNTABLE_YET).toEqual(['home-of-the-wild']);
     expect(THE_KEYS_COUNTED_BY_A_STAND_IN).toEqual([
       'creatures-follow-without-a-druid',
@@ -547,6 +547,33 @@ describe('each kind of rule', () => {
     const lines = [aForce('Wren', 3), aForce('Bram', 0), aForce('Tamsin', 5), aForce('Osric', 4), aForce('Wren', null)];
     expect(theUsesOf('good-alignment-skill', aTurn({ before, lines })), "Wren's one battle").toEqual({ 4: 1 });
   });
+  test("by a fact (B-09d): a Divine realm's caster whose White a Bless's ward counts a level higher", () => {
+    const before: TheWorldAsTheCountReadsIt = {
+      ...WORLD,
+      characters: [
+        ...(WORLD.characters ?? []),
+        { id: 15, name: 'Wren', player: 0, alive: true, alignment: 'Good', skills: { white: 2 }, armies: [] },
+        { id: 16, name: 'Bram', player: 0, alive: true, alignment: 'Divine', skills: { white: 0 }, armies: [] },
+        { id: 17, name: 'Tamsin', player: 0, alive: true, alignment: 'Divine', skills: { white: 5 }, armies: [] },
+        { id: 18, name: 'Osric', player: 3, alive: true, alignment: 'Divine', skills: { white: 2 }, armies: [] },
+      ],
+    };
+    const aBless = (heroName: string, actor: number) =>
+      aLine({
+        kind: 'a province is blessed and warded',
+        fact: {
+          kind: 'a province is blessed and warded',
+          heroName,
+          provinceName: 'Ashford',
+          blessedMultiplier: 1.6,
+          wardChance: 65,
+        },
+        actor,
+        targets: [actor],
+      });
+    const lines = [aBless('Wren', 0), aBless('Bram', 0), aBless('Tamsin', 0), aBless('Osric', 3)];
+    expect(theUsesOf('divine-alignment-skill', aTurn({ before, lines })), "Wren's one Bless").toEqual({ 0: 1 });
+  });
   test('by a fact: a Good hero sworn to the Quest whose vow lifts his skills at a lair, or to the Champion against a hero (another vow, or another realm, no use)', () => {
     const before: TheWorldAsTheCountReadsIt = {
       ...WORLD,
@@ -660,6 +687,7 @@ describe('each kind of rule', () => {
           spellLevel: 3,
           trainedLevel,
           byAnItem: false,
+          raisedByHisRealmsAlignment: null,
           chance: 60,
           roll: 20,
         },

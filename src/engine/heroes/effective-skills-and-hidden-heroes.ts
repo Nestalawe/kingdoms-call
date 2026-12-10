@@ -208,6 +208,18 @@ export function theSkillInPlayAsALineTellsIt(
       .map((s) => ({ label: s.label, delta: s.delta })),
   };
 }
+/** The levels his realm's alignment adds to a hero's skill, as a line tells it (B-09d: a Divine realm's White, R-280),
+ *  named as the report's breakdown names it ("Divine alignment"); null when it adds none. */
+export function theLevelsHisRealmsAlignmentAddsAsALineTellsIt(
+  turnContext: { readonly G: TheStateAsTheseReadIt },
+  ch: AHeroAsHisSkillIsRead,
+  skill: string,
+): { readonly label: string; readonly delta: number } | null {
+  const { G } = turnContext;
+  const b = skillBonusBreakdown(ch, skill, G.characters ?? [], theAlignmentOfTheRealmAHeroServes(G.players, ch));
+  const theAlignments = b.sources.find((s) => s.kind === 'alignment' && s.delta > 0);
+  return theAlignments ? { label: theAlignments.label, delta: theAlignments.delta } : null;
+}
 
 // Cloak of Many Faces: this hero cannot be targeted by Spy, Psychic Blast, Curse or Encounter
 // Character. ILLUSORY L9 Veil — active only during the cast phase and the phase after it (two

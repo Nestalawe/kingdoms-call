@@ -1110,7 +1110,7 @@ test("the graves, the undead, war without warning, a broken alliance, the doctri
     ]);
 });
 
-test("a Good realm's alignment raises a hero's Tactical a level once he has trained one, in every situation, a vow's boon his Melee and Archery where it says, and his companions his Tactical in a battle; no other creed raises a skill (R-260, R-261, R-267, B-09b, B-09c1)", () => {
+test("a Good realm's alignment raises a hero's Tactical a level once he has trained one, in every situation, a vow's boon his Melee and Archery where it says, and his companions his Tactical in a battle; a Divine realm's his White a level once he has trained one (R-280, B-09d); no other creed raises a skill (R-260, R-261, R-267, B-09b, B-09c1)", () => {
   const theSituations = [
     'any',
     "against a lair's guardians",
@@ -1186,7 +1186,11 @@ test("a Good realm's alignment raises a hero's Tactical a level once he has trai
                 ? (theSkill === 'tactical' && theTrainedLevel >= 1 ? 1 : 0) +
                     theVowsLevels(theVowHeHolds, theSkill, theTrainedLevel, theSituation) +
                     theFellowshipsLevels(theSkill, theSituation, theTrainedLevelsOfHisCompanions)
-                : 0,
+                : a === 'Divine'
+                  ? theSkill === 'white' && theTrainedLevel >= 1
+                    ? 1
+                    : 0
+                  : 0,
             );
 });
 

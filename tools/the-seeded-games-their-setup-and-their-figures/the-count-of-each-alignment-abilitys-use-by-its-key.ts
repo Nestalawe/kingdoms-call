@@ -263,6 +263,27 @@ const theCommandersWhoseTacticalTheirRealmRaises = (
   });
 };
 
+/** The White a Bless's ward counts to (workBlessProvince: 50% + 5% a level, counted to level 5). */
+const THE_LEVEL_A_BLESSS_WARD_COUNTS_TO = 5;
+/** A Bless whose ward counts its caster's White (B-09d): the caster, found by his name among the heroes before the
+ *  turn, when his trained White is one Divine's alignment skill raises and the ward counts the level more (from its
+ *  row's least level to below the ward's count of 5). */
+const theCastersWhoseWhiteTheirRealmRaises = (
+  fact: Extract<LineFact, { kind: 'a province is blessed and warded' }>,
+  _line: ALineAsTheCountReadsIt,
+  turn: ATurnAsTheCountReadsIt,
+): readonly number[] => {
+  const theRow = ALIGNMENT_ABILITIES['divine-alignment-skill'];
+  return (turn.before.characters ?? []).flatMap((c) => {
+    const trained = c.skills?.[theRow.theSkillItRaises] ?? 0;
+    return c.name === fact.heroName &&
+      typeof c.player === 'number' &&
+      trained >= theRow.theNumbers.theLeastTrainedLevel.value &&
+      trained < THE_LEVEL_A_BLESSS_WARD_COUNTS_TO
+      ? [c.player]
+      : [];
+  });
+};
 /** A sworn hero's vow lifting his skills for a personal combat, for the vow given (B-09b: the Quest at a lair, the
  *  Champion against another hero): the realm of the hero the line names, found by his name among the heroes before the
  *  turn, when his vow is the one given. */
@@ -324,6 +345,9 @@ export const HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED = {
   // each commander of its realm whose Tactical a battle between heroes counts a level higher: his trained level from
   // the row's least to below the ceiling (a battle against a province's defenders names no Tactical in its header)
   'good-alignment-skill': byAFact('a force drawn up for battle', theCommandersWhoseTacticalTheirRealmRaises),
+  // each Divine caster whose Bless's ward counts his White a level higher (B-09d): his trained level from the row's
+  // least to below the ward's count (a spell's power reads it too, but writes no level in its line)
+  'divine-alignment-skill': byAFact('a province is blessed and warded', theCastersWhoseWhiteTheirRealmRaises),
   // Fellowship of the Table (B-09c1), one key for its parts, each part a line of its own: each battle whose commander's
   // companions add to his Tactical, the attacker's realm (a battle's actor) or the defender's (each realm it names but
   // its actor, as Shield of the Realm's); each hero his companions carry off the field (R-269) and each search whose

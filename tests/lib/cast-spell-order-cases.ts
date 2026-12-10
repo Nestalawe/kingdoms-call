@@ -568,6 +568,7 @@ export const CASTING_CASES: CastSpellOrderCase[] = [
   {
     name: "a Divine realm's Grand Cathedral: Bless Province spends no slot, so a White 1 caster blesses and then works another",
     stage(b) {
+      realm(b)['alignment'] = 'Divine';
       knows(b, 0, 'gd');
       realm(b)['gdProvinceId'] = null;
       return mage(b, { white: 1 }, cast('Bless Province', b.X.id), cast('Holy Symbol'));
@@ -586,6 +587,7 @@ export const CASTING_CASES: CastSpellOrderCase[] = [
   {
     name: "a Grand Cathedral's Bless is never blocked either, even after the slot is spent",
     stage(b) {
+      realm(b)['alignment'] = 'Divine';
       knows(b, 0, 'gd');
       realm(b)['gdProvinceId'] = null;
       return mage(b, { white: 1 }, cast('Holy Symbol'), cast('Bless Province', b.X.id));
@@ -598,6 +600,20 @@ export const CASTING_CASES: CastSpellOrderCase[] = [
           blocked: says(o, 'casting limit'),
         },
         want: { symbol: true, bless: true, blocked: false },
+      };
+    },
+  },
+  {
+    name: "a Divine realm's caster of White 1 casts at 2, and the roll's line names the +1 as his realm's alignment, not items",
+    stage(b) {
+      realm(b)['alignment'] = 'Divine';
+      return mage(b, { white: 1 }, cast('Holy Symbol'));
+    },
+    check(o, s) {
+      const roll = o.lines.find((l) => l.text.startsWith(`📊 ${s.hero.name} casts Holy Symbol`))?.text ?? '';
+      return {
+        got: { roll: roll.slice(0, roll.indexOf(':')) },
+        want: { roll: `📊 ${s.hero.name} casts Holy Symbol (White Magic 2 — 1 trained, +1 from Divine alignment)` },
       };
     },
   },
@@ -2227,6 +2243,7 @@ export const CHARM_CASES: CastSpellOrderCase[] = [
   {
     name: 'Charm: an Undead soul cannot be swayed to a Divine crown',
     stage(b) {
+      realm(b)['alignment'] = 'Divine';
       const w = wanderer(b, {});
       w['alignment'] = 'Undead';
       return { ...psychic(b, 2, 'Charm', w.id), mark: w };
@@ -2259,6 +2276,7 @@ export const CHARM_CASES: CastSpellOrderCase[] = [
   {
     name: 'Charm: a swayed wanderer is paid as the hire desk would pay him',
     stage(b) {
+      realm(b)['alignment'] = 'Divine';
       const w = wanderer(b, { melee: 5, tactical: 5 });
       w['alignment'] = 'Neutral';
       return { ...psychic(b, 2, 'Charm', w.id), mark: w };
@@ -4467,11 +4485,13 @@ export const CASTING_LIMIT_CASES: CastSpellOrderCase[] = [
   })),
 ];
 
-/** Stages `c` on `b`, from plain realms. */
+/** Stages `c` on `b`, from plain realms, each Neutral (B-09d: a Divine realm counts its casters' White a level higher,
+ *  R-280, so a case that needs a creed names it). */
 export const stageCase = (b: Board, c: CastSpellOrderCase): Staged => {
   plainRealms(b);
   b.G.players.forEach((pl) => {
     pl['heroes'] = [];
+    pl['alignment'] = 'Neutral';
   });
   return c.stage(b);
 };

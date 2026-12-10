@@ -329,6 +329,32 @@ export const ALIGNMENT_ABILITIES = {
       },
     },
   },
+  // a Divine realm's alignment skill (B-09d, R-280): as Good's, for White Magic. Every hero serving a Divine realm with
+  // at least one trained level of White counts it a level higher, as an item's bonus counts, within a school's ceiling
+  // of 9; his trained level stays, so no mastery comes of it (R-261), and a spell's required level reads his trained
+  // level. A Divine king's first White 1 counts 2 (R-280). "aHerosStanding: a realm's alignment raises the level a
+  // hero's skill counts at"
+  'divine-alignment-skill': {
+    howItIsUsed: 'always on',
+    alignment: 'Divine',
+    theSkillItRaises: 'white',
+    theNumbers: {
+      theLevelsHigher: {
+        value: 1,
+        writtenAs: 'as a word',
+        inItsCreedsSection: "it counts {N} level higher, as an item's bonus does",
+        inTheIntrosTable: 'once trained, counts {N} level higher',
+        inTheReportsSummary: "it counts {N} level higher, as an item's bonus does",
+        inTheJoinForm: 'trained White Magic counts {N} level higher',
+      },
+      theLeastTrainedLevel: {
+        value: 1,
+        writtenAs: 'as a word',
+        inItsCreedsSection: 'for each hero of yours who has trained it to level {N} or more',
+        inTheReportsSummary: 'for each hero of yours who has trained it to level {N} or more',
+      },
+    },
+  },
   // a Good realm's Fellowship of the Table (B-09c1): a hero of a Good realm (R-260) is stronger with his companions
   // beside him, the other living heroes of his realm and of its allies in his province (R-268, theCompanionsOfAHero).
   // In a battle, each companion who has trained Tactical to the row's least level adds its levels to the commander's
