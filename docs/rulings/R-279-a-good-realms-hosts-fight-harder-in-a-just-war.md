@@ -2,7 +2,7 @@
 
 - **Decided:** 2026-12-10, a maintainer
 - **Status:** Confirmed
-- **Source:** Building B-09c, 10 December 2026, question 228: how does a Good realm's just war work? Answer: a Good realm's hosts fight at ×1.25 against a realm that declared war on the Good realm or its ally, while that war lasts.
+- **Source:** Building B-09c, 10 December 2026, question 228: how does a Good realm's just war work? Answer: option 1, as recommended: a Good realm's hosts fight at ×1.25 against a realm that declared war on the Good realm or its ally, while that war lasts.
 - **Enforced by:** [`a-good-realms-host-fights-harder-in-a-just-war-against-the-realm-that-declared-it`](../../tests/unit/a-good-realms-host-fights-harder-in-a-just-war-against-the-realm-that-declared-it.test.ts), [`the-balance-matrix-counts-each-alignment-abilitys-use-by-its-key`](../../tests/unit/the-balance-matrix-counts-each-alignment-abilitys-use-by-its-key.test.ts)
 
 A host of a Good realm fights at ×1.25 against a realm that declared war on the Good realm or on one of its allies,
@@ -14,4 +14,4 @@ war. The save keeps the realms that declared each war (version 3), from the turn
 game saved before the rule has no declarer, so it gives no just war. Example: King Bram declares war on Queen Isolde's
 Good realm; her hosts fight his at ×1.25 until the war ends, and so they do if he declares war on her ally instead.
 
-In the maintainer's words: not available to the build.
+In the maintainer's words: "Go, as recommended"
