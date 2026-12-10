@@ -23,10 +23,12 @@
 // any orders for the human-held heroes, as the turn fuzz gives them: no hero ends a phase in two provinces (at the end of
 // each phase, every living character is named in exactly one province's list of heroes, his own: the lists are rebuilt
 // from where each stands once a phase, and nothing else may disagree); no realm's report names a realm it hasn't met
-// (the leak check's rule, `lib/report-leaks.ts`, with its parked breaches). 50 turns each (500 in full). Level 2: one
-// real turn on a small staged world, on the engine's modules; the lists are read between phases inside `resolveTurn`
-// (`syncAllMaxHp`, the phase's last call, stood in on its module with a reader after it; P1-09a: it was a code-anchor
-// hook on the GM portal), where the reports are put together too. TypeScript, in `scenario/`
+// (the leak check's rule, `lib/report-leaks.ts`, with its parked breaches). Each made-up turn is played once and both are
+// checked on it (B-48g: until then each property played its own 50, so the two checks saw different worlds): 50 turns
+// (500 in full). Level 2: one real turn on a small staged world, on the engine's modules; the lists are read between
+// phases inside `resolveTurn` (`syncAllMaxHp`, the phase's last call, stood in on its module with a reader after it;
+// P1-09a: it was a code-anchor hook on the GM portal), where the reports are put together too. TypeScript, in
+// `scenario/`
 import '../lib/the-whole-engine.ts';
 import fc from 'fast-check';
 import { expect, test, vi } from 'vitest';
@@ -35,7 +37,8 @@ import { aStagedTurnOnTheEnginesModules, type Order } from '../lib/a-staged-turn
 import { timeLimitForPropertyRuns } from '../lib/time-limits.ts';
 
 const full = process.env['KC_FULL'] === '1';
-/** A turn takes about 80 ms: half the default inputs (about 4 s a property). */
+/** A turn takes about 80 ms here and 200 ms on a Windows computer: half fast-check's default inputs, each played once
+ *  for both properties. */
 const RUNS = full ? 500 : 50;
 /** 1.2 s an input: 60 s for npm test's 50, 600 s for KC_FULL's 500. */
 const TIMEOUT = timeLimitForPropertyRuns(RUNS, 1_200).timeout;
@@ -118,7 +121,7 @@ function play(input: Input, onPhaseEnd: PhaseEnd) {
 }
 
 test(
-  'no hero ends a phase in two provinces',
+  "no hero ends a phase in two provinces, and no realm's report names a realm it hasn't met",
   () => {
     fc.assert(
       fc.property(turnArb, (input) => {
@@ -127,20 +130,7 @@ test(
           for (const line of inTwoPlaces(G)) found.push(`at the end of phase ${String(ph)}: ${line}`);
         });
         expect(inTwoPlaces(r.S as unknown as World), 'the staged world').toEqual([]);
-        expect(found.join('\n')).toBe('');
-      }),
-      { numRuns: RUNS },
-    );
-  },
-  TIMEOUT,
-);
-
-test(
-  "no realm's report names a realm it hasn't met",
-  () => {
-    fc.assert(
-      fc.property(turnArb, (input) => {
-        const r = play(input, () => undefined);
+        expect(found.join('\n'), 'a hero in two provinces').toBe('');
         const broke = checkLeaks({
           before: r.S as unknown as SavedState,
           after: r.S2 as unknown as SavedState,
@@ -149,7 +139,7 @@ test(
           players: [],
           reports: Object.entries(r.reports).map(([realm, report]) => ({ realm: Number(realm), report })),
         }).filter((b) => b.check === 'an unmet realm');
-        expect(describeBreaches('the turn', broke)).toBe('');
+        expect(describeBreaches('the turn', broke), 'a report naming an unmet realm').toBe('');
       }),
       { numRuns: RUNS },
     );
