@@ -7,6 +7,7 @@ import {
 } from '../../content/the-relations-between-two-realms-the-three-states-a-pair-stands-in-and-the-treat-declaration.ts';
 import {
   doesAnAlignmentBreakAnAllianceIntoWar,
+  mayRealmsOfTheseAlignmentsBeAllied,
   skillFameLabelM,
   topSkillOf,
 } from '../../shared/the-engines-rules-the-player-portal-shares.ts';
@@ -16,7 +17,11 @@ import { unitEmoji } from './order-chances.ts';
 import { SKILL_LABELS } from './the-order-forms-ledger-practice-note-order-list-and-magic-levels-on-the-orders-handed-them.ts';
 import { armyLabel } from './skills-and-projections.ts';
 import { inWords } from './the-order-forms-forecast-where-a-hero-stands-what-he-carries-and-leads.ts';
-import { whenTheDiplomacyCardsChangesApply } from './the-words-the-player-portal-writes-of-an-alignments-rule-read-from-its-rows.ts';
+import {
+  noAllianceBetweenTheseCreeds,
+  theCreedsThatMayNotAllyOnTheDiplomacyCard,
+  whenTheDiplomacyCardsChangesApply,
+} from './the-words-the-player-portal-writes-of-an-alignments-rule-read-from-its-rows.ts';
 import type { TheReportAsThePagesListsReadIt } from './items-and-heroes.ts';
 
 /** A realm the diplomacy panel and the popup's owner line read: its index, name, colour, relation and standing. */
@@ -971,6 +976,13 @@ export function _renderDiplomacyInto(
   };
   el.innerHTML = String(
     kcHtml`${known.map((k) => {
+      // R-275: a realm at peace whose creed and ours may not ally (a Good realm and an Evil or Undead one) is offered
+      // war alone, with a note why; a Treat left pending to it (an older draft) is dropped, as the turn would refuse it
+      const noAllianceWithIt =
+        k.relation === THE_STATES_TWO_REALMS_STAND_IN.neutral &&
+        !mayRealmsOfTheseAlignmentsBeAllied(reportRead.kingdom?.alignment, k.alignment);
+      if (noAllianceWithIt && theDiplomaticChoices()[String(k.index)] === THE_TREAT_DECLARATION)
+        Reflect.deleteProperty(theDiplomaticChoices(), String(k.index));
       const pending = theDiplomaticChoices()[String(k.index)];
       let controls: KcSafeHtml | string;
       // 2026-09-27 (Toby item 7): a realm that has CONCEDED (or been extinguished) has left the game.
@@ -993,6 +1005,8 @@ export function _renderDiplomacyInto(
         controls = kcHtml`<div style="font-size:.8rem;color:#7a1c1c">Pending this turn: <strong>${pendingLabel(k)} — ${k.name}</strong> &nbsp;<button onclick="setDiploChoice(${kcArg(k.index)},null)" style="font-size:.66rem;padding:2px 8px;border:1px solid #999;background:#eee;border-radius:2px;cursor:pointer">cancel</button></div>`;
       } else if (warOnly) {
         controls = btn(k.index, THE_STATES_TWO_REALMS_STAND_IN.atWar, 'Declare War', '#8a1c1c');
+      } else if (noAllianceWithIt && alliancesAllowed) {
+        controls = kcHtml`${btn(k.index, THE_STATES_TWO_REALMS_STAND_IN.atWar, 'Declare War', '#8a1c1c')} ${noAllianceBetweenTheseCreeds()}`;
       } else if (k.relation === THE_STATES_TWO_REALMS_STAND_IN.neutral) {
         controls = kcHtml`${alliancesAllowed ? kcHtml`${btn(k.index, THE_TREAT_DECLARATION, 'Propose Alliance', '#2d6a2d')} ` : ''}${btn(k.index, THE_STATES_TWO_REALMS_STAND_IN.atWar, 'Declare War', '#8a1c1c')}`;
       } else if (k.relation === THE_STATES_TWO_REALMS_STAND_IN.atWar) {
@@ -1027,7 +1041,7 @@ export function _renderDiplomacyInto(
             warOnly
               ? kcHtml`In a game begun with <strong>three realms or fewer</strong>, <strong>war</strong> is the only declaration: it takes effect on its own, and two realms at war stay at war. There is no peace and no alliance.`
               : alliancesAllowed
-                ? kcHtml`An <strong>alliance</strong> or <strong>peace</strong> is sealed only if <em>both</em> realms propose it in the same turn; a <strong>declaration of war</strong> takes effect on its own.`
+                ? kcHtml`An <strong>alliance</strong> or <strong>peace</strong> is sealed only if <em>both</em> realms propose it in the same turn; a <strong>declaration of war</strong> takes effect on its own. ${theCreedsThatMayNotAllyOnTheDiplomacyCard()}`
                 : kcHtml`In a realm of so few kings <strong>no alliances</strong> may be forged — you may make <strong>peace</strong> (both must propose it) or <strong>declare war</strong> (on its own).`
           } ${whenTheDiplomacyCardsChangesApply()} Submit your orders to lodge these declarations.</div>`
         : ''

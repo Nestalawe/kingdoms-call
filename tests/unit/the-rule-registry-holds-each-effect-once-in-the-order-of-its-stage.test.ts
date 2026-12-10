@@ -782,6 +782,8 @@ const THE_ABILITIES_READ_IN_THE_RULES_THE_PORTAL_SHARES: readonly string[] = [
   'a-broken-alliance-means-war-for-an-evil-realm',
   'a-broken-alliance-means-war-for-an-undead-realm',
   'the-risen-dead-follow-only-the-undead',
+  // B-09c2 item 8 (R-275): the creeds that may not ally, read by the turn, the bots and the Diplomacy card
+  'a-good-realm-allies-with-no-evil-or-undead-realm',
   // P1-19ay1: the world, which world creation asks at no stage of a turn (the join form shares the last two)
   'a-divine-king-starts-with-white-magic',
   'a-druidic-king-starts-with-druid',

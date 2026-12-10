@@ -378,6 +378,8 @@ export const THE_REGISTRY_OF_ALIGNMENT_ABILITIES = {
         A_REALMS_ALIGNMENT_KEEPS_ITS_UNPAID_HEROES_FROM_DESERTING['loyal-hearts'],
     },
   },
+  // R-275: read from its row in src/engine/rules-on-plain-values/, which the player portal shares (no stage)
+  'a-good-realm-allies-with-no-evil-or-undead-realm': {},
 } satisfies Record<AlignmentAbilitySlug, AlignmentAbilityEntry>;
 
 /** Each stage's order: the entries with an effect at the stage, each once; the runner asks them in this order. */

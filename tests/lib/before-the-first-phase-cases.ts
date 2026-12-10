@@ -1,6 +1,6 @@
 // Before the first phase (plan P1-08k8, four stages of resolveTurn's own body lifted out): once the realms' orders are
-// merged and the log is ready, (1) the relations made ready and last turn's research choices settled, each bot realm
-// picking for itself; (2) war without warning, the titles held going into the turn, the Safe Start's and the stale
+// merged and the log is ready, (1) the relations made ready (an alliance between a Good realm and an Evil or Undead one
+// ended in peace, told to both: R-275) and last turn's research choices settled, each bot realm picking for itself; (2) war without warning, the titles held going into the turn, the Safe Start's and the stale
 // orders' lines, the realms the GM removed told as conceding, and the realms' messages delivered; (3) every living
 // realm hero's move pools, the seasons, the turn's trackers, last turn's deaths, espionage, watches, chases and attack
 // routes cleared, and the save's sweeps (the Dwarves' mithril, the lairs' names, the guardians' HP, the retired
@@ -864,6 +864,66 @@ export const WAR_CASES: BeforeCase[] = [
         told: told(o, warNow(nameOf(board_(s), 1), nameOf(board_(s), 2))).length,
       },
       want: { relation: 'enemy', told: 1 },
+    }),
+  },
+];
+
+// ── R-275 (B-09c2 item 8): an alliance no Good realm may hold drops to peace as the turn begins ──────────────────
+/** The line to both realms of an alliance a Good realm may not hold, ended as the turn begins. */
+export const anAllianceTheCreedsForbidEnds = (na: string, nb: string) =>
+  `💔 The alliance between ${na} and ${nb} ends: a Good realm never allies with an Evil or Undead realm. The two realms are NEUTRAL once more — neither may march an army across the other's border.`;
+export const ALLIANCE_THE_CREEDS_FORBID_CASES: BeforeCase[] = [
+  {
+    name: 'a Good realm’s alliance with an Evil realm drops to peace before the first phase, told to both',
+    stage: (b) => {
+      creed(b, 0, 'Good');
+      creed(b, 2, 'Evil');
+      return { board: b };
+    },
+    check: (o, s) => ({
+      got: {
+        relation: relationAt(o, 0, 2),
+        told: told(o, anAllianceTheCreedsForbidEnds(nameOf(board_(s), 0), nameOf(board_(s), 2))),
+      },
+      want: { relation: 'neutral', told: [WAR_FIELDS(0, 2)] },
+    }),
+  },
+  {
+    name: 'an Undead realm’s alliance with a Good realm drops to peace too, whichever of the pair is Good',
+    stage: (b) => {
+      creed(b, 0, 'Undead');
+      creed(b, 2, 'Good');
+      return { board: b };
+    },
+    check: (o, s) => ({
+      got: {
+        relation: relationAt(o, 0, 2),
+        told: told(o, anAllianceTheCreedsForbidEnds(nameOf(board_(s), 0), nameOf(board_(s), 2))).length,
+      },
+      want: { relation: 'neutral', told: 1 },
+    }),
+  },
+  {
+    name: 'a Good realm’s alliance with a realm of another creed (Divine) stands, with no line',
+    stage: (b) => {
+      creed(b, 0, 'Good');
+      return { board: b };
+    },
+    check: (o) => ({
+      got: { relation: relationAt(o, 0, 2), lines: starting(o, '💔 ') },
+      want: { relation: 'allied', lines: [] },
+    }),
+  },
+  {
+    name: 'an Evil realm’s alliance with a realm of another creed (Divine) stands, and a Good realm at war with it stays at war',
+    stage: (b) => {
+      creed(b, 0, 'Evil');
+      creed(b, 1, 'Good');
+      return { board: b };
+    },
+    check: (o) => ({
+      got: { allied: relationAt(o, 0, 2), atWar: relationAt(o, 0, 1), lines: starting(o, '💔 ') },
+      want: { allied: 'allied', atWar: 'enemy', lines: [] },
     }),
   },
 ];
@@ -2044,6 +2104,7 @@ export const ORDER_CASES: BeforeCase[] = [
 /** Every case, by part of the four stages. */
 export const BEFORE_CASES: [string, BeforeCase[]][] = [
   ['the relations and last turn’s research choices', RESEARCH_CASES],
+  ['an alliance no Good realm may hold', ALLIANCE_THE_CREEDS_FORBID_CASES],
   ['war without warning', WAR_CASES],
   ['the titles held going into the turn', TITLE_CASES],
   ['the Safe Start’s and the stale orders’ lines', SAFE_START_AND_STALE_CASES],

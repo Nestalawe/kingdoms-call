@@ -960,6 +960,15 @@ export const ALIGNMENT_ABILITIES = {
   // B-09b item 12: loyal hearts. Every hero serving a Good realm (R-260) can't be Charmed and stays in its
   // service when it can't pay him.
   'loyal-hearts': { howItIsUsed: 'always on', alignment: 'Good', theNumbers: {} },
+  // B-09c2 item 8 (R-275): a Good realm allies with no Evil or Undead realm. A Treat that would make them allies is
+  // refused (peace is still made), and an alliance between them that stands ends in peace as the next turn begins.
+  // Read in src/engine/rules-on-plain-values/, which the player portal shares (the Diplomacy card's buttons)
+  'a-good-realm-allies-with-no-evil-or-undead-realm': {
+    howItIsUsed: 'always on',
+    alignment: 'Good',
+    theCreedsItActsAgainst: ['Evil', 'Undead'],
+    theNumbers: {},
+  },
 } as const satisfies Readonly<Record<string, AnAlignmentAbility>>;
 
 /** An ability's slug: a key of the rows. */

@@ -1,6 +1,6 @@
 // The words the player portal writes of an alignment's rule, read from its rows (B-06bt): the creeds' names and the
 // numbers of consecrated ground (the Consecrate order's hint and the consecrated province's tooltip), of war without
-// warning and a broken alliance (the Diplomacy card), of a king's first skills (the join form's skill notes) and of
+// warning, a broken alliance and the creeds that may not ally (the Diplomacy card), of a king's first skills (the join form's skill notes) and of
 // the creeds only one realm a game may hold (the join form's warnings) come from the alignments' rows
 // (src/content/alignment-abilities-their-keys-names-numbers-and-words.ts), which the turn reads too. Each phrase is
 // here, not in the page's code, so that a test can read it as the page shows it: those files start the page as they
@@ -37,6 +37,19 @@ const A_BROKEN_ALLIANCE_MEANS_WAR = [
  *  a broken alliance's war. */
 export function whenTheDiplomacyCardsChangesApply(): KcSafeHtml {
   return kcHtml`Changes apply at the start of next turn — except that an <strong>${WAR_WITHOUT_WARNING[0]}</strong> or <strong>${WAR_WITHOUT_WARNING[1]}</strong> realm's declaration of war takes effect at the <strong>start of this very turn</strong>: its armies may attack the moment the orders run. <strong>Breaking an alliance</strong> returns the two realms to <strong>Neutral</strong> — only an ${A_BROKEN_ALLIANCE_MEANS_WAR[0]} or ${A_BROKEN_ALLIANCE_MEANS_WAR[1]} crown goes straight from alliance to war.`;
+}
+
+const THE_CREEDS_THAT_MAY_NOT_ALLY = ALIGNMENT_ABILITIES['a-good-realm-allies-with-no-evil-or-undead-realm'];
+const THE_CREEDS_NO_GOOD_REALM_ALLIES_WITH = THE_CREEDS_THAT_MAY_NOT_ALLY.theCreedsItActsAgainst;
+
+/** The Diplomacy card's note beside a realm at peace no alliance may be made with (R-275): why it offers war alone. */
+export function noAllianceBetweenTheseCreeds(): KcSafeHtml {
+  return kcHtml`<em style="font-size:.78rem;color:#3a3224">A ${THE_CREEDS_THAT_MAY_NOT_ALLY.alignment} realm never allies with an ${THE_CREEDS_NO_GOOD_REALM_ALLIES_WITH[0]} or ${THE_CREEDS_NO_GOOD_REALM_ALLIES_WITH[1]} realm.</em>`;
+}
+
+/** The Diplomacy card's words on the creeds that may not ally (R-275), where alliances may be forged. */
+export function theCreedsThatMayNotAllyOnTheDiplomacyCard(): KcSafeHtml {
+  return kcHtml`A <strong>${THE_CREEDS_THAT_MAY_NOT_ALLY.alignment}</strong> realm never allies with an <strong>${THE_CREEDS_NO_GOOD_REALM_ALLIES_WITH[0]}</strong> or <strong>${THE_CREEDS_NO_GOOD_REALM_ALLIES_WITH[1]}</strong> realm: a Treat that would ally them is refused, but they may still make peace, and an alliance between them that stands ends in peace as the next turn begins.`;
 }
 
 const A_DIVINE_KINGS_WHITE = ALIGNMENT_ABILITIES['a-divine-king-starts-with-white-magic'];

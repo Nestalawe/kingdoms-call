@@ -1,5 +1,5 @@
 // The bots' valuation of each alignment ability, keyed by the ability (B-17p; BOT-V5, the requirements' answer A12):
-// one entry for each of the 61 rows of ALIGNMENT_ABILITIES (src/content/alignment-abilities-their-keys-names-numbers-
+// one entry for each of the 62 rows of ALIGNMENT_ABILITIES (src/content/alignment-abilities-their-keys-names-numbers-
 // and-words.ts), and no other. A new ability with no entry fails to compile (`satisfies Record<AlignmentAbilitySlug,
 // …>`). The content holds the rules only; what an ability is worth to a bot lives here.
 //
@@ -241,5 +241,10 @@ export const THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY = {
     theRunner: doesARealmsAlignmentShieldItsHeroesFromCharm,
     whereTheBotsWeighIt:
       "botCastPlan (spellcraft.ts): a lone enemy hero is no Charm's mark when his realm's creed, as the bot knows it, shields him; an unpaid hero's staying is the turn's",
+  },
+  'a-good-realm-allies-with-no-evil-or-undead-realm': {
+    how: 'chosen by a pass of the plan',
+    thePass:
+      'botDiplomacyTreatsAndWarsByAlignmentTheGrudgeAndAReckoningClaim (bot-diplomacy-treats-and-wars-by-alignment-the-grudge-and-a-reckoning-claim.ts): no Treat for an alliance to a realm at peace whose creed, as the bot knows it, may not ally with its own, by mayRealmsOfTheseAlignmentsBeAllied',
   },
 } as const satisfies Record<AlignmentAbilitySlug, TheBotsValuationOfAnAlignmentAbility>;

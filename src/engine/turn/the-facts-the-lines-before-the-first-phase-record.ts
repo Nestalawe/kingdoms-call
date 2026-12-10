@@ -1,6 +1,7 @@
 // ── THE FACTS THE LINES BEFORE THE FIRST PHASE RECORD (plan P1-12d15: P1-12's Decisions of 2026-10-29, Decision 3) ──
 // The lines the turn writes before its first phase (turn/before-the-first-phase-war-without-warning-research-choices-
-// messages-move-pools-and-default-defend.ts): a realm pursuing one of the leads its scholars found last turn, an Evil or
+// messages-move-pools-and-default-defend.ts): an alliance the creeds forbid ending in peace (R-275), a realm pursuing
+// one of the leads its scholars found last turn, an Evil or
 // Undead realm's war without warning, a realm's diplomacy set aside before the Safe Start ends, a line the order merge
 // held until the turn's log was ready, a realm the GM removed told as conceding, a dispatch delivered and the sender's
 // copy, and two of the save's sweeps (the lairs renamed, the guardians re-measured). Each kind holds plain values: a
@@ -36,6 +37,13 @@ export type TheFactOfALineBeforeTheFirstPhase =
       finderName: string | null;
       /** The leads set aside and forgotten (the prose joins them; none: no clause). */
       leadsSetAsideNames: string[];
+    }
+  | {
+      /** R-275: an alliance between a Good realm and an Evil or Undead one, ended in peace as the turn begins; told to
+       *  both. */
+      kind: 'an alliance the creeds forbid ends in peace';
+      first: ARealmAsALineBeforeTheFirstPhaseNamesIt;
+      second: ARealmAsALineBeforeTheFirstPhaseNamesIt;
     }
   | {
       kind: 'an Evil or Undead realm declares war without warning';
@@ -83,6 +91,7 @@ export const THE_AUDIENCE_OF_EACH_KIND_OF_A_LINE_BEFORE_THE_FIRST_PHASE: Readonl
   Record<TheFactOfALineBeforeTheFirstPhase['kind'], Extract<TheAudienceOfAKindOfLine, "its event's">>
 > = {
   'a realm pursues one of the leads its scholars found last turn': "its event's",
+  'an alliance the creeds forbid ends in peace': "its event's",
   'an Evil or Undead realm declares war without warning': "its event's",
   "a realm's diplomacy is set aside before the Safe Start ends": "its event's",
   "a line the order merge held until the turn's log was ready": "its event's",

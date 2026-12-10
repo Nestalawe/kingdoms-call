@@ -29,9 +29,13 @@ import { asItsGuardReadsIt } from '../rules-on-plain-values/a-guarded-value-read
 import {
   doesAnAlignmentDeclareWarWithoutWarning,
   doesAnAlignmentDeclareWarWithoutWarningAsTheDead,
+  mayRealmsOfTheseAlignmentsBeAllied,
 } from '../rules-on-plain-values/the-creeds-that-war-without-warning-break-an-alliance-into-war-and-conquer-by-a-doctrine.ts';
 import type { TurnContext } from './context.ts';
-import { THE_STATES_TWO_REALMS_STAND_IN } from '../../content/the-relations-between-two-realms-the-three-states-a-pair-stands-in-and-the-treat-declaration.ts';
+import {
+  THE_STATE_A_PAIR_WITH_NO_ENTRY_STANDS_IN,
+  THE_STATES_TWO_REALMS_STAND_IN,
+} from '../../content/the-relations-between-two-realms-the-three-states-a-pair-stands-in-and-the-treat-declaration.ts';
 import { THE_DIPLOMACY_LADDER } from '../../content/the-diplomacy-ladder-a-mutual-treats-step-a-wars-step-the-overtures-kind-and-the-small-games-alliance-limit.ts';
 import type { Dispatch } from '../../schemas/orders-a-realm-submits.ts';
 import type { Character, GameState, Realm } from '../../schemas/saved-game-state.ts';
@@ -41,7 +45,8 @@ import type { ADiscoverysRow } from '../../content/discovery-effects-their-kinds
 // P1-08k8: four stages taken out of resolveTurn's own body, before the phase loop) ──────────────────────────────────
 // Once the realms' orders are merged and the turn's log is ready, four stages, in this order, each once a turn, with the bots'
 // code (plan P1-08l) and the turn's start values between them in resolveTurn:
-//   1. the relations made ready, then last turn's research choices settled: each bot realm picks for itself, and each
+//   1. the relations made ready (an alliance between a Good realm and an Evil or Undead one ending in peace, told to
+//      both: R-275), then last turn's research choices settled: each bot realm picks for itself, and each
 //      realm pursues the lead it picked (or one its scholars choose by the die) and forgets the other for good;
 //   2. war without warning (an Evil or Undead realm's declaration of war on a realm it has met stands from this very
 //      season), the titles held going into the turn (from the turn titles go public), the Safe Start's and the stale
@@ -89,6 +94,36 @@ function itOrADefend(o: unknown): unknown {
 /** A hero whose plan holds his tactics (the turn's statistics record them). */
 type AHeroWithPlannedTactics = Character & { encounterPlan: { tactics: string[] } };
 
+/** R-275 (B-09c2 item 8): each alliance between a Good realm and an Evil or Undead one (an older save's, made before
+ *  the rule) ends in peace as the turn begins, its creeds read from their rows, with a line to both realms. */
+function anAllianceTheCreedsForbidEndsInPeace(turnContext: TurnContext): void {
+  const { G } = turnContext;
+  const theRealms = theRealmsOf(G);
+  for (let a = 0; a < theRealms.length; a++) {
+    for (let b = a + 1; b < theRealms.length; b++) {
+      if (theStateThePairsEntryHolds(G.relations, a, b) !== THE_STATES_TWO_REALMS_STAND_IN.allied) continue;
+      if (mayRealmsOfTheseAlignmentsBeAllied(theRealms[a]?.alignment, theRealms[b]?.alignment)) continue;
+      const key = relKeyOf(a, b);
+      // peace, as a broken alliance leaves a pair (a pair at peace holds no entry)
+      const thePeace: string = THE_DIPLOMACY_LADDER.anAllianceBrokenMovesThePairTo;
+      if (thePeace === THE_STATE_A_PAIR_WITH_NO_ENTRY_STANDS_IN) Reflect.deleteProperty(G.relations, key);
+      else G.relations[key] = THE_DIPLOMACY_LADDER.anAllianceBrokenMovesThePairTo;
+      emit(turnContext, {
+        type: 'system',
+        fact: {
+          kind: 'an alliance the creeds forbid ends in peace',
+          first: { realmName: (theRealms[a]?.name ?? '') || null, seat: a },
+          second: { realmName: (theRealms[b]?.name ?? '') || null, seat: b },
+        },
+        audience: { actor: null, realms: [a, b] },
+        hero: THE_HERO_WHOSE_ORDER_IS_RESOLVING,
+        phase: THE_PHASE_THE_LINE_IS_WRITTEN_IN,
+        system: true,
+      });
+    }
+  }
+}
+
 export function relationsReadyAndLastTurnsResearchChoicesSettledWithTheBotsOwnPicks(turnContext: TurnContext): void {
   const { G, _botPlayerIdx, discoveryChoicePicks } = turnContext;
   // ── DIPLOMACY (KC alliance system) ────
@@ -96,6 +131,7 @@ export function relationsReadyAndLastTurnsResearchChoicesSettledWithTheBotsOwnPi
   // entry is NEUTRAL (the default). These helpers are the single source of truth consulted by the
   // movement border gate, every PvP battle site, and isHostileInvasion (pinning + Defend).
   if (!asItsGuardReadsIt(G.relations)) G.relations = {};
+  anAllianceTheCreedsForbidEndsInPeace(turnContext);
 
   // ── Item 3: WAR WITHOUT WARNING. Evil and Undead realms strike the turn they declare — their
   // declaration takes effect BEFORE phase 1, so their armies may cross the frontier this very turn.

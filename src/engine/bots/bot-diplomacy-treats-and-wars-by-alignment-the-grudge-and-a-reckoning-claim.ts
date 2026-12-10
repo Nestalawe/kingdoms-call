@@ -11,6 +11,7 @@ import { theBotsKeepTheRelationsAsTheTurnBegan } from './the-world-a-computer-re
 import { BOT_WAR, botOwnPower, botRivalPower, botWarAssess } from './war.ts';
 import { areAllied, areEnemies, realmHasMet } from '../realms/relations-and-captures.ts';
 import { asItsGuardReadsIt } from '../rules-on-plain-values/a-guarded-value-read-as-it-is-and-a-skill-held-above-nothing.ts';
+import { mayRealmsOfTheseAlignmentsBeAllied } from '../rules-on-plain-values/the-creeds-that-war-without-warning-break-an-alliance-into-war-and-conquer-by-a-doctrine.ts';
 import { theBotsKeepWhatTheLoremastersBoardListedAtTheTurnsEnd } from './bot-realms-plan-the-turn-concessions-movement-muster-economy-actions-hygiene-the-reckoning-and-the-duel-forecast.ts';
 import type { TurnContext } from '../turn/context.ts';
 
@@ -52,8 +53,19 @@ export function botDiplomacyTreatsAndWarsByAlignmentTheGrudgeAndAReckoningClaim(
   // R-255: in a game begun with three realms or fewer a realm may only declare war, so a bot there offers no Treat (no
   // peace, no alliance), whatever moves it to one; its wars are declared as anywhere else. It reads the mark as its
   // report shows it, from its view.
+  // R-275: nor a Treat for an alliance (to a realm at peace with it) when its creed and the rival's, as its Diplomacy
+  // card shows it, may not ally (a Good realm and an Evil or Undead one); peace with a realm at war it still offers.
   const offerATreat = (input: TheInputAComputerRealmPlansFrom, from: number, to: number) => {
-    if (!input.view().diplomacyWarOnly) theDeclarationsOf(from)[to] = THE_TREAT_DECLARATION;
+    if (input.view().diplomacyWarOnly) return;
+    if (
+      !areEnemies(turnContext, from, to) &&
+      !mayRealmsOfTheseAlignmentsBeAllied(
+        input.realm()?.alignment,
+        theCreedOfARealmAsTheComputerRealmKnowsIt(input, to),
+      )
+    )
+      return;
+    theDeclarationsOf(from)[to] = THE_TREAT_DECLARATION;
   };
   // the relations as the turn began, kept for the bots' plan (the bots' diplomacy call runs before a war without
   // warning is put in force: its victim learns of it only from its report at the turn's end, B-17h2)

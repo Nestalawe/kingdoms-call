@@ -6,7 +6,8 @@
 // bot allied to the claimant and of his creed keeps faith); a grudge bends only when the human is five times the bot's
 // strength (a truce, Treats until it is two times or less again; then an alliance is broken); a rival of the bot's creed
 // or one step from it is offered a Treat until allied (never by a grudge; whatever its alliances with other realms,
-// which the bot's realm is not told of, R-043); an ally is kept; anyone else is weighed (`botWarAssess`: war, or peace with a foe).
+// which the bot's realm is not told of, R-043); no Treat for an alliance its creed and the rival's may not make (a Good
+// realm and an Evil or Undead one: R-275), peace still; an ally is kept; anyone else is weighed (`botWarAssess`: war, or peace with a foe).
 // resolveTurn makes the declarations once a turn, before the first phase (between the research choices and war without
 // warning). A human realm's war on a bot it has met is remembered for good (the grudge, on the bot's own record) after
 // the phases, just before diplomacy is resolved, so it holds from the next turn, when the bot's realm reads the war in
@@ -826,6 +827,29 @@ export const CLAIM_CASES: BotDiplomacyCase[] = [
     check: (o) => ({ got: { early: declared(o.early, 1) }, want: { early: { 2: 'enemy' } } }),
   },
   {
+    // R-275 (B-09c2 item 8)
+    name: 'a claim: a Good bot offers no alliance to an Evil realm at peace with it, as no Good realm allies with one',
+    stage: (b) => {
+      relate(b, {});
+      creed(b, 1, 'Good');
+      creed(b, 0, 'Evil');
+      claim(b, 2, [2], b.G.turn + 2, 50);
+      return { bots: [1] };
+    },
+    check: (o) => ({ got: { early: declared(o.early, 1) }, want: { early: { 2: 'enemy' } } }),
+  },
+  {
+    name: 'a claim: a Good bot still offers peace to an Undead realm at war with it',
+    stage: (b) => {
+      relate(b, { '0-1': 'enemy' });
+      creed(b, 1, 'Good');
+      creed(b, 0, 'Undead');
+      claim(b, 2, [2], b.G.turn + 2, 50);
+      return { bots: [1] };
+    },
+    check: (o) => ({ got: { early: declared(o.early, 1) }, want: { early: { 0: 'treat', 2: 'enemy' } } }),
+  },
+  {
     name: 'a claim: a human realm the bot holds a grudge against is not offered a Treat',
     stage: (b) => {
       relate(b, {});
@@ -925,6 +949,22 @@ export const TRUCE_CASES: BotDiplomacyCase[] = [
     check: (o) => ({
       got: { toTwo: declared(o.early, 1)['2'] ?? null, truce: trucesAfter(o, 1) },
       want: { toTwo: 'treat', truce: { 2: 3 } },
+    }),
+  },
+  {
+    // R-275 (B-09c2 item 8)
+    name: 'a Good bot’s truce with an Evil human realm at peace with it: no Treat, as no Good realm allies with one',
+    stage: (b) => {
+      relate(b, {});
+      creed(b, 1, 'Good');
+      creed(b, 2, 'Evil');
+      grudge(b, 1, 2);
+      truce(b, 1, 2, 3);
+      return { bots: [1], instead: strength(10, { 2: 21 }) };
+    },
+    check: (o) => ({
+      got: { toTwo: declared(o.early, 1)['2'] ?? null, truce: trucesAfter(o, 1) },
+      want: { toTwo: null, truce: { 2: 3 } },
     }),
   },
   {
