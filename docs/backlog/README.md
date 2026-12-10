@@ -77,7 +77,6 @@ out of memory in a clone holding the private plan's folder, finishes again and c
 
 | Id | What | Impact | Outcome | Size | Maintainer ✓ | Status | PR | Why here |
 |---|---|---|---|---|---|---|---|---|
-| B-48g | Three slow unit and scenario tests prove the same with less: the turn's properties (15 s), the mutant scorer (12 s) and the source read by its syntax tree (9 s) | As B-48d | Phase 1 | Small | – | ⬜ | | Last of the slow files that stand out |
 
 ### 2. The new alignment abilities
 
