@@ -398,8 +398,9 @@ describe('a run stopped after its first patch, carried on with --resume', () => 
     const patches = all();
     writePatches(folder, {
       '01-the-tests-catch.patch': patches['01-the-tests-catch.patch'] ?? '',
-      '02-only-the-balance-catches.patch': patches['02-only-the-balance-catches.patch'] ?? '',
       '04-survives.patch': patches['04-survives.patch'] ?? '',
+      // Stopped at the build: one npm run, where a patch every stage runs on takes six.
+      '08-the-build-fails.patch': patches['08-the-build-fails.patch'] ?? '',
     });
     stopped = { ...(await step([folder], '01-the-tests-catch.patch:')), files: fs.readdirSync(folder).sort() };
     resumed = await step([folder, '--resume']);
@@ -435,8 +436,8 @@ describe('a run stopped after its first patch, carried on with --resume', () => 
     // Written to another file and renamed: none is left beside it.
     expect(stopped.files).toEqual([
       '01-the-tests-catch.patch',
-      '02-only-the-balance-catches.patch',
       '04-survives.patch',
+      '08-the-build-fails.patch',
       'logs',
       'results.json',
     ]);
@@ -444,18 +445,18 @@ describe('a run stopped after its first patch, carried on with --resume', () => 
 
   test('--resume runs no control and scores only the patches not scored, then every result is in results.json', () => {
     expect(resumed.code, resumed.out).toBe(0);
-    expect(resumed.logs).toEqual(['02-only-the-balance-catches', '04-survives']);
+    expect(resumed.logs).toEqual(['04-survives', '08-the-build-fails']);
     expect(resumed.out).not.toContain('The control run');
     expect(resumed.out).toContain('01-the-tests-catch.patch: caught, scored before (the same patch)');
-    expect(resumed.out).toMatch(/2 caught, 1 survived, 0 broken\./);
+    expect(resumed.out).toMatch(/1 caught, 1 survived, 1 broken\./);
     expect(resumed.run?.base).toBe(firstBase);
     expect(resumed.run?.control).toEqual(stopped.run?.control);
     expect(resumed.run?.limits).toEqual(stopped.run?.limits);
     expect(resumed.run?.patches[0]).toEqual(stopped.run?.patches[0]);
     expect(resumed.run?.patches.map((p) => [p.patch, p.result])).toEqual([
       ['01-the-tests-catch.patch', 'caught'],
-      ['02-only-the-balance-catches.patch', 'caught'],
       ['04-survives.patch', 'survived'],
+      ['08-the-build-fails.patch', 'broken'],
     ]);
   });
 
@@ -468,7 +469,9 @@ describe('a run stopped after its first patch, carried on with --resume', () => 
       ['compiler'],
       hashOf(all()['03-only-the-compiler-catches.patch'] ?? ''),
     ]);
-    expect(rescored.run?.patches.slice(0, 2)).toEqual(resumed.run?.patches.slice(0, 2));
+    const others = (step: Step) => step.run?.patches.filter((p) => p.patch !== '04-survives.patch');
+    expect(others(rescored)).toEqual(others(resumed));
+    expect(others(rescored)?.length).toBe(2);
   });
 
   test('another base commit refuses --resume, with the reason, and leaves results.json as it was', () => {
@@ -495,15 +498,16 @@ test('--only scores the patches named, from a folder the repository ignores', SC
   const all = patchesFor(repo);
   writePatches(folder, {
     '01-the-tests-catch.patch': all['01-the-tests-catch.patch'] ?? '',
-    '04-survives.patch': all['04-survives.patch'] ?? '',
+    // Stopped at the build: one npm run, where a patch every stage runs on takes six.
+    '08-the-build-fails.patch': all['08-the-build-fails.patch'] ?? '',
   });
-  const { code, out } = await score(repo, ['ignored-mutants', '--only', '04-survives.patch']);
+  const { code, out } = await score(repo, ['ignored-mutants', '--only', '08-the-build-fails.patch']);
   expect(code, out).toBe(0);
   const results = JSON.parse(fs.readFileSync(path.join(folder, 'results.json'), 'utf8')) as {
     patches: PatchResult[];
   };
-  expect(results.patches.map((p) => [p.patch, p.result])).toEqual([['04-survives.patch', 'survived']]);
-  expect(fs.readdirSync(path.join(folder, 'logs')).sort()).toEqual(['04-survives', 'control']);
+  expect(results.patches.map((p) => [p.patch, p.result])).toEqual([['08-the-build-fails.patch', 'broken']]);
+  expect(fs.readdirSync(path.join(folder, 'logs')).sort()).toEqual(['08-the-build-fails', 'control']);
 });
 
 test("the table keeps a header's backslashes and bars inside their cell", () => {
