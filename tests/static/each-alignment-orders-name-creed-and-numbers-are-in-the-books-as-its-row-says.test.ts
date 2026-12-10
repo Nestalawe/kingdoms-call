@@ -538,7 +538,12 @@ test("the abilities' numbers are the ones the books state today", () => {
       theProvincesADefendRidesOut: 2,
     },
     'good-alignment-skill': { theLevelsHigher: 1, theLeastTrainedLevel: 1 },
-    'fellowship-of-the-table': { theLeastTacticalOfACompanion: 1, theLevelsEachCompanionAdds: 1 },
+    'fellowship-of-the-table': {
+      theLeastTacticalOfACompanion: 1,
+      theLevelsEachCompanionAdds: 1,
+      theHitPointsHeIsCarriedOffWith: 1,
+      theItemsHeLoses: 1,
+    },
     'the-victors-choice': {
       theShareOfTheRecruitPriceMercyCosts: 0.5,
       theCompaniesMercyTakesABattle: 1,

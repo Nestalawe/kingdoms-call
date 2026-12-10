@@ -96,7 +96,8 @@ export const THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY = {
   },
   // B-09c: the turn counts a commander's companions in each battle's Tactical (effStat, 'in a battle'), and so in
   // commandScore, which picks who leads a pooled host; the bots' estimates of a battle read his trained Tactical alone
-  // (KD-477), so they leave his companions out
+  // (KD-477), so they leave his companions out; and handleHeroDeath carries a hero struck down by another hero off the
+  // field when a companion stands beside him (R-269), which no bot weighs before a duel or a Challenge
   'fellowship-of-the-table': {
     ...THE_TURN_APPLIES_IT,
     whereTheBotsReadIt:

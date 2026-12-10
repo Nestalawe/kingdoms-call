@@ -137,6 +137,7 @@ describe('the map', () => {
       'fellowship-of-the-table': [
         "the attacker's companions stand beside him: its actor",
         "the defender's companions stand beside him: each realm it names but its actor",
+        "a hero's companions carry him off the field: the realm of the hero it names",
       ],
       'reign-of-fear': ['the province still cowers under a reign of fear: each realm it names'],
       'the-deathless-march': ["the loser's skeletal host stands its ground in a deathless march: each realm it names"],
@@ -206,6 +207,39 @@ describe('each kind of rule', () => {
     // a realm of another alignment: no use (a Neutral attacker's line)
     const aNeutrals = aLine({ kind: "the attacker's companions stand beside him", actor: 3, targets: [3, 4] });
     expect(theUsesOf('fellowship-of-the-table', aTurn({ lines: [aNeutrals] }))).toEqual({});
+  });
+  test('Fellowship of the Table in a duel (B-09c, R-269): the realm of the hero his companions carry off, whoever the line’s actor', () => {
+    const theWorld = {
+      ...WORLD,
+      characters: [
+        ...(WORLD.characters ?? []),
+        { id: 15, name: 'Sir Brannoc', player: 4, alive: true, alignment: 'Good', skills: {}, armies: [] },
+      ],
+    };
+    const carried = (heroName: string, actor: number) =>
+      aLine({
+        kind: "a hero's companions carry him off the field",
+        fact: {
+          kind: "a hero's companions carry him off the field",
+          heroName,
+          hitPoints: 1,
+          itemNames: [],
+          strikerName: null,
+        },
+        actor,
+        targets: [actor, 4],
+      });
+    // told in a battle whose attacker (its actor) is realm 1: the Good hero's realm, 4
+    expect(
+      theUsesOf('fellowship-of-the-table', aTurn({ before: theWorld, lines: [carried('Sir Brannoc', 1)] })),
+    ).toEqual({ 4: 1 });
+    // a hero the world doesn't hold by that name, or one of another creed's realm: no use
+    expect(
+      theUsesOf(
+        'fellowship-of-the-table',
+        aTurn({ before: theWorld, lines: [carried('Nobody', 4), carried('Quill', 4)] }),
+      ),
+    ).toEqual({});
   });
   test("Shield of the Realm's ride-out (B-09b, R-264): the Good general's realm, which the line names as its actor", () => {
     const kind = 'a defender rides out across his realm under the Shield of the Realm';

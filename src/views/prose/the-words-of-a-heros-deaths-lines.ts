@@ -119,6 +119,14 @@ export function theWordsOfAHerosDeathsLine(fact: TheFactOfAHerosDeathsLine): str
       return `🌫 The blow meant for ${fact.heroName} passes through shadow — they vanished, and cannot be touched this season.`;
     case 'Battlefield Surgery saves a fallen hero':
       return `\u{1FA79} Battlefield Surgery: ${fact.heroName} is dragged from the field at death's door — the realm's surgeons pull ${fact.isKing ? 'the king' : 'them'} back with 1 HP. ${fmtRoll(fact.chance, fact.roll)}`;
+    case "a hero's companions carry him off the field":
+      return `🤝 Fellowship of the Table: ${fact.heroName}'s companions carry him off the field with ${String(fact.hitPoints)} HP${
+        fact.itemNames.length && fact.strikerName !== null
+          ? ` — ${fact.strikerName} takes his ${fact.itemNames.join(', ')}.`
+          : fact.itemNames.length
+            ? ` — his ${fact.itemNames.join(', ')} is lost.`
+            : '.'
+      }`;
     case "a fallen commander's host fights on under its senior captain":
       return `⚑ ${fact.heroName} has fallen, but the battle for ${fact.provinceName} is not done — the senior captain takes up the banner and the host fights on.`;
     case "a fallen hero's possessions pass on":

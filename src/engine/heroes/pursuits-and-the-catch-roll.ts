@@ -818,6 +818,7 @@ export function advancePursuit(turnContext: TurnContext, c: Character, ph: numbe
             province: prov.id,
             heroes: _duelChars,
           },
+          { aFightBetweenTwoHeroes: true }, // a fight between two heroes (R-269)
         );
         awardKillXP(turnContext, quarry, c);
       }
@@ -853,6 +854,7 @@ export function advancePursuit(turnContext: TurnContext, c: Character, ph: numbe
             province: prov.id,
             heroes: _duelChars,
           },
+          { aFightBetweenTwoHeroes: true }, // a fight between two heroes (R-269)
         );
         awardKillXP(turnContext, c, quarry);
       }

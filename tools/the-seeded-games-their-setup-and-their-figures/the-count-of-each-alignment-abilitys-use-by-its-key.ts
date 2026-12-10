@@ -86,7 +86,9 @@ export interface ATurnAsTheCountReadsIt {
  *  realm in their fact: the realm is the one whose Terror lies on the line's province (the saved world's mark), after
  *  the turn for the line that lays it (if the line names that realm, else each realm it names), as the turn begins for
  *  the line that spends it; a Terror laid within the turn and spent in it is the realm of the turn's line that laid it
- *  there (on its own province or one around it), else each realm the line names. */
+ *  there (on its own province or one around it), else each realm the line names. The realm of the hero it names: the
+ *  realm of each hero of the world as the turn begins by the name in its fact (a line a battle tells has the battle's
+ *  actor, whoever's hero it names). */
 type WhereALineNamesTheRealm =
   | 'its actor'
   | 'its first target'
@@ -94,7 +96,8 @@ type WhereALineNamesTheRealm =
   | 'each realm it names'
   | 'each realm it names but its actor'
   | 'the realm whose Terror it lays'
-  | 'the realm whose Terror it spends';
+  | 'the realm whose Terror it spends'
+  | 'the realm of the hero it names';
 /** The orders whose lines the count reads: the five alignment orders, and a Research. */
 type AnOrderTheCountReads = (typeof THE_ALIGNMENT_ORDERS)[keyof typeof THE_ALIGNMENT_ORDERS]['key'] | 'research';
 
@@ -333,6 +336,7 @@ export const HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED = {
     lines: [
       { kind: "the attacker's companions stand beside him", realm: 'its actor' },
       { kind: "the defender's companions stand beside him", realm: 'each realm it names but its actor' },
+      { kind: "a hero's companions carry him off the field", realm: 'the realm of the hero it names' },
     ],
   },
   // each Victor's Choice that takes effect after a battle (a company Mercy takes, Parole, Tend the Wounded; Mercy on a
@@ -654,6 +658,12 @@ function theRealmsALineNames(
       if (theLayer !== undefined) return [theLayer];
       const laidWithinTheTurn = theRealmsWhoseTerrorTheTurnLaidOnTheLinesProvince(line, turn);
       return laidWithinTheTurn.length > 0 ? laidWithinTheTurn : eachRealm;
+    }
+    case 'the realm of the hero it names': {
+      const theHero = theHeroALinesFactNames(line);
+      return (turn.before.characters ?? []).flatMap((c) =>
+        theHero !== undefined && c.name === theHero && typeof c.player === 'number' ? [c.player] : [],
+      );
     }
   }
 }

@@ -122,6 +122,7 @@ today's hooks (there is no "hero's fate" hook). Each runner gives the first abil
 | `fate`: **a realm's alignment claims gold for each foe destroyed** | Pagan's Blood Harvest | `bloodHarvest`, both battles' victories; its 1g, before the discoveries add theirs |
 | `fate`: **a realm's alignment conquers by a doctrine** | Evil's plunder or enslave | `applyEvilConquest` (11 sites): `50 / 100` of the tax, a Green unit, this turn and the next 3; both battles' Terror after a decisive victory ask whether it gives one |
 | `fate`: **a realm's alignment gives its victor his choice after a battle** | Good's Victor's Choice | `theVictorsChoiceAfterABattleHeWon`, after each battle won |
+| `fate`: **a realm's alignment carries a hero struck down off the field** | Fellowship of the Table (1 HP, one magic item lost) | `handleHeroDeath`, after Battlefield Surgery's roll fails, handed whether the caller names a fight between two heroes (`aFightBetweenTwoHeroes`, R-269) and his companions' count |
 
 **The graves and the undead** (P1-19ax2, `alignment-abilities/the-graves-and-the-undead-of-a-realms-alignment.ts`):
 

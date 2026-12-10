@@ -52,6 +52,7 @@ import { A_REALMS_ALIGNMENT_RAISES_THE_LEVEL_A_HEROS_SKILL_COUNTS_AT } from './a
 import { WHO_MAY_GIVE_AN_ALIGNMENT_ORDER } from './alignment-abilities/who-may-give-an-alignment-order.ts';
 import { A_REALMS_ALIGNMENT_LENGTHENS_A_DEFENDS_RIDE_OUT } from './alignment-abilities/the-ride-out-of-a-realms-host-on-defend.ts';
 import { A_REALMS_ALIGNMENT_GIVES_ITS_VICTOR_HIS_CHOICE_AFTER_A_BATTLE } from './alignment-abilities/the-victors-choice-after-a-battle-won.ts';
+import { A_REALMS_ALIGNMENT_CARRIES_A_HERO_STRUCK_DOWN_OFF_THE_FIELD } from './alignment-abilities/fellowship-of-the-table-a-hero-struck-down-carried-off-the-field.ts';
 import {
   A_SWORN_HEROS_BOND_CUTS_THE_GOLD_HE_WINS_FROM_A_LAIR,
   A_SWORN_HEROS_BOND_FORBIDS_HIM_SPELLS_IN_A_FIGHT,
@@ -86,6 +87,8 @@ import type {
   TheConquestDoctrineOfARealmsAlignment,
   TheReturnARealmsAlignmentGivesItsFallen,
   AVictoryAsTheVictorsChoiceWeighsIt,
+  AHeroStruckDownAsHisRealmsAlignmentWeighsHim,
+  AHeroCarriedOffTheField,
   TheVictorsChoiceAfterABattle,
 } from './the-registry-of-content-effects.ts';
 
@@ -196,6 +199,10 @@ export const THE_REGISTRY_OF_ALIGNMENT_ABILITIES = {
     aHerosStanding: {
       "a realm's alignment raises the level a hero's skill counts at":
         A_REALMS_ALIGNMENT_RAISES_THE_LEVEL_A_HEROS_SKILL_COUNTS_AT['fellowship-of-the-table'],
+    },
+    fate: {
+      "a realm's alignment carries a hero struck down off the field":
+        A_REALMS_ALIGNMENT_CARRIES_A_HERO_STRUCK_DOWN_OFF_THE_FIELD['fellowship-of-the-table'],
     },
   },
   'home-of-the-wild': {
@@ -386,6 +393,7 @@ export const THE_ORDER_OF_EACH_STAGE_OF_THE_ALIGNMENT_ABILITIES = {
     "a realm's alignment claims gold for each foe destroyed": ['a-pagan-victors-blood-harvest'],
     "a realm's alignment conquers by a doctrine": ['plunder-or-enslave'],
     "a realm's alignment gives its victor his choice after a battle": ['the-victors-choice'],
+    "a realm's alignment carries a hero struck down off the field": ['fellowship-of-the-table'],
   },
   turnStart: {
     "a realm's alignment raises its fallen on holy ground": ['divine-grace'],
@@ -766,6 +774,18 @@ export function theVictorsChoiceARealmsAlignmentGivesAfterABattle(
   facts: AVictoryAsTheVictorsChoiceWeighsIt,
 ): TheVictorsChoiceAfterABattle | null {
   const theStage = "a realm's alignment gives its victor his choice after a battle";
+  const [slug] = theAbilitiesOfTheStageAnAlignmentHolds(theAlignment, FATE[theStage]);
+  return (slug === undefined ? undefined : ENTRIES[slug].fate?.[theStage]?.(facts)) ?? null;
+}
+
+/** The runner of "fate: a realm's alignment carries a hero struck down off the field" (handleHeroDeath, after
+ *  Battlefield Surgery's roll fails, B-09c): how the first ability the fallen hero's realm's alignment holds (R-260: the
+ *  realm he serves) carries him off, or null when it holds none or doesn't carry him (he dies). */
+export function howARealmsAlignmentCarriesAHeroStruckDownOffTheField(
+  theAlignment: string | null | undefined,
+  facts: AHeroStruckDownAsHisRealmsAlignmentWeighsHim,
+): AHeroCarriedOffTheField | null {
+  const theStage = "a realm's alignment carries a hero struck down off the field";
   const [slug] = theAbilitiesOfTheStageAnAlignmentHolds(theAlignment, FATE[theStage]);
   return (slug === undefined ? undefined : ENTRIES[slug].fate?.[theStage]?.(facts)) ?? null;
 }

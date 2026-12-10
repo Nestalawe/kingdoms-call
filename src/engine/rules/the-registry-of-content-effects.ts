@@ -1477,6 +1477,19 @@ export interface AVictoryAsTheVictorsChoiceWeighsIt {
   readonly theRoomInHisBeastCommand: number;
   readonly theGoldOfHisRealm: number;
 }
+/** A hero struck down as his realm's alignment weighs him (handleHeroDeath, B-09c): whether he fell in a fight with
+ *  another hero (a battle's duel, an Encounter, a Challenge, a pursuit, the Defend ambush: R-269), as the death's caller
+ *  says, and how many companions stand beside him (R-268: theCompanionsOfAHero). */
+export interface AHeroStruckDownAsHisRealmsAlignmentWeighsHim {
+  readonly inAFightWithAnotherHero: boolean;
+  readonly theCompanionsBesideHim: number;
+}
+/** A hero carried off the field: the hit points he keeps, and how many of his magic items he loses to the hero who
+ *  struck him down. */
+export interface AHeroCarriedOffTheField {
+  readonly theHitPointsHeKeeps: number;
+  readonly theItemsHeLoses: number;
+}
 /** What becomes of a beaten company Mercy chose. */
 export type WhatBecomesOfACompanyMercyChose = 'it joins him' | 'he has no room to lead it' | 'his realm cannot pay';
 /** The Victor's Choice taken after a battle, each company by its place in the list it was handed in: Mercy's companies
@@ -2336,6 +2349,11 @@ export interface TheStagesOfEachHookPoint {
     readonly "a realm's alignment gives its victor his choice after a battle": (
       facts: AVictoryAsTheVictorsChoiceWeighsIt,
     ) => TheVictorsChoiceAfterABattle | null;
+    /** How an ability of a fallen hero's realm's alignment carries him off the field instead of dying, or nothing (he
+     *  dies): handleHeroDeath, after Battlefield Surgery's roll fails (the alignment abilities' registry, B-09c). */
+    readonly "a realm's alignment carries a hero struck down off the field": (
+      facts: AHeroStruckDownAsHisRealmsAlignmentWeighsHim,
+    ) => AHeroCarriedOffTheField | null;
     /** The conquest doctrine an ability of a conqueror's realm's alignment holds (applyEvilConquest, every conquest
      *  site; both battles' Terror after a decisive victory: the alignment abilities' registry, P1-19ax1). */
     readonly "a realm's alignment conquers by a doctrine": () => TheConquestDoctrineOfARealmsAlignment;

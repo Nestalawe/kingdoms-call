@@ -388,6 +388,24 @@ export const ALIGNMENT_ABILITIES = {
         inTheReportsSummary: "adds {N} to the commander's Tactical, up to the usual limit of 5",
         inTheJoinForm: "adds {N} to the commander's Tactical",
       },
+      // (R-269) a hero struck down in any fight with another hero, a companion beside him, is carried off with these
+      // hit points instead of dying, after Battlefield Surgery's roll
+      theHitPointsHeIsCarriedOffWith: {
+        value: 1,
+        writtenAs: 'as it is',
+        inItsCreedsSection: 'his companions carry him off the field with {N} HP',
+        inTheIntrosTable: 'his companions carry him off the field with {N} HP',
+        inTheReportsSummary: 'his companions carry him off the field with {N} HP',
+        inTheJoinForm: 'his companions carry him off the field with {N} HP',
+      },
+      // (R-269) and he loses this many of his magic items, at random, to the hero who struck him down
+      theItemsHeLoses: {
+        value: 1,
+        writtenAs: 'as a word',
+        inItsCreedsSection: 'he loses {N} of his magic items, chosen at random',
+        inTheIntrosTable: 'he loses {N} magic item',
+        inTheReportsSummary: 'he loses {N} of his magic items, chosen at random',
+      },
     },
   },
   // a Good realm's Victor's Choice (B-09b): each of its heroes (R-260) sets one of THE_VICTORS_CHOICES on his plan, and

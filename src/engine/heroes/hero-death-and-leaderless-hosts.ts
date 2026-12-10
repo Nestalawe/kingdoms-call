@@ -18,7 +18,7 @@ import { getNeighborsP } from '../world/map-helpers.ts';
 import { TM } from '../titles/perks.ts';
 import { theChanceARealmsDiscoveriesDragAHeroFromTheField } from '../rules/the-registry-of-discovery-effects.ts';
 import { newMercId } from '../turn/mercenary-ids-and-battle-records.ts';
-import { setProvinceOwner } from '../realms/relations-and-captures.ts';
+import { setProvinceOwner, theCompanionsOfAHeroAsTheTurnStands } from '../realms/relations-and-captures.ts';
 import { effStat, isVanished } from './effective-skills-and-hidden-heroes.ts';
 import { isOpenSea } from '../units/sea-lift-stranding-and-retreats.ts';
 import { flushDeferredSkillLogsFor } from './experience-skill-rises-and-earned-hp.ts';
@@ -36,9 +36,12 @@ import type {
   TheOneWhoSlewAHero,
 } from './the-facts-a-heros-death-lines-record.ts';
 import type { EventButItsWords } from '../turn/events-and-their-audiences.ts';
-import { theReturnARealmsAlignmentGivesItsFallen } from '../rules/the-registry-of-alignment-abilities.ts';
+import {
+  howARealmsAlignmentCarriesAHeroStruckDownOffTheField,
+  theReturnARealmsAlignmentGivesItsFallen,
+} from '../rules/the-registry-of-alignment-abilities.ts';
 import type { ArmyInABattle } from '../army-tables.ts';
-import type { Character, Grave } from '../../schemas/saved-game-state.ts';
+import type { Character, Grave, Item } from '../../schemas/saved-game-state.ts';
 import type { TurnContext } from '../turn/context.ts';
 
 /** A fallen hero as his host is dispersed: his name, whose he was, where he fell and the ground he came from, who slew
@@ -77,6 +80,9 @@ interface ALineOfAHerosDeathToldInItsPlace extends ALineOfAHerosDeathHandedBack 
 interface TheWayAHerosDeathIsResolved {
   readonly keepArmies?: boolean | undefined;
   readonly noSave?: boolean | undefined;
+  /** He was struck down in a fight with another hero (a battle's duel, an Encounter, a Challenge, a pursuit, the
+   *  Defend ambush, a caught thief's brawl, a Charm's fight: R-269), as the caller says; Fellowship of the Table reads it. */
+  readonly aFightBetweenTwoHeroes?: boolean | undefined;
   readonly slainBy?: TheOneWhoSlewAHero | null | undefined;
   readonly cause?: string | undefined;
   readonly lines?: ALineOfAHerosDeathHandedBack[] | undefined;
@@ -365,7 +371,8 @@ export function abandonHostOnFlight(
 // It resolves the death FIRST, then writes the line: "slain" only when the hero really died; "at
 // death's door, but not slain" when Battlefield Surgery saves them, with the surgery line
 // straight after it; nothing of its own when they vanished or escaped (those write their own
-// line). Returns what handleHeroDeath returns (false = they live). The caller hands the line's fact ("a hero is slain
+// line). Fellowship of the Table's carrying off (B-09c) is told as the surgeons' save is. Returns what handleHeroDeath
+// returns (false = they live). The caller hands the line's fact ("a hero is slain
 // outside a battle", the way he fell a value: P1-12d11) and its place (audience, hero, province), as notifyTarget does.
 export function reportHeroFall(
   turnContext: TurnContext,
@@ -373,14 +380,14 @@ export function reportHeroFall(
   killer: Parameters<typeof handleHeroDeath>[2],
   slain: AHeroIsSlainOutsideABattle,
   place: EventButItsWords,
-  hopts?: Pick<TheWayAHerosDeathIsResolved, 'slainBy'>,
+  hopts?: Pick<TheWayAHerosDeathIsResolved, 'slainBy' | 'aFightBetweenTwoHeroes'>,
 ): boolean | undefined {
   const o: Omit<TheWayAHerosDeathIsResolved, 'lines'> & { lines: ALineOfAHerosDeathToldInItsPlace[] } = {
     ...hopts,
     lines: [],
   };
   const res = handleHeroDeath(turnContext, dead, killer, o);
-  if (o.outcome === 'surgery')
+  if (o.outcome === 'surgery' || o.outcome === 'carried off')
     emit(turnContext, {
       type: 'combat',
       fact: { kind: "a hero is struck down at death's door but not slain", heroName: dead.name },
@@ -491,11 +498,17 @@ export function handleHeroDeath(
   // array): the surgery lines are handed back there, as {type,text,place,priv}, instead of being
   // logged at once, so the caller can say "at death's door, but not slain" instead of "slain" and
   // put the surgery line straight after it (reportHeroFall; preBattleDuel's battle narrative).
-  // `opts.outcome` tells the caller what happened: 'vanished', 'escaped', 'surgery' or 'died'.
+  // `opts.outcome` tells the caller what happened: 'vanished', 'escaped', 'surgery', 'carried off' (Fellowship of the
+  // Table, below) or 'died'.
   const _surgLog = (
     fact: Extract<
       TheFactOfAHerosDeathsLine,
-      { kind: 'Battlefield Surgery saves a fallen hero' | 'the surgeons reach a fallen hero too late' }
+      {
+        kind:
+          | 'Battlefield Surgery saves a fallen hero'
+          | 'the surgeons reach a fallen hero too late'
+          | "a hero's companions carry him off the field";
+      }
     >,
     place: EventButItsWords,
     priv?: number | null,
@@ -503,6 +516,18 @@ export function handleHeroDeath(
     if (Array.isArray(opts.lines)) opts.lines.push({ type: 'combat', fact, place, priv });
     else emit(turnContext, { type: 'combat', fact, ...place });
   };
+  // FELLOWSHIP OF THE TABLE (B-09c, R-269): a hero struck down in a fight with another hero, a companion beside him
+  // (R-268), is carried off the field by his realm's alignment ("fate: a realm's alignment carries a hero struck down
+  // off the field", the alignment abilities' registry), losing magic items to the hero who struck him down. Asked here,
+  // and taken after Battlefield Surgery's roll: if the surgeons save him he loses nothing, and if they fail his
+  // companions carry him off, the surgeons' "too late" then untold.
+  const _carriedOff =
+    !opts.noSave && deadChar.player != null && asItsGuardReadsIt(deadChar.alive) !== false
+      ? howARealmsAlignmentCarriesAHeroStruckDownOffTheField(G.players[deadChar.player]?.alignment, {
+          inAFightWithAnotherHero: opts.aFightBetweenTwoHeroes === true,
+          theCompanionsBesideHim: theCompanionsOfAHeroAsTheTurnStands(turnContext, deadChar).length,
+        })
+      : null;
   // (the discoveries' registry's since plan P1-19ab: "fate: a realm's discoveries drag a hero from the field", its
   // chance, or nothing if his realm holds none)
   const _bsChance =
@@ -540,7 +565,7 @@ export function handleHeroDeath(
         },
       );
       return false;
-    } else {
+    } else if (!_carriedOff) {
       _surgLog(
         { kind: 'the surgeons reach a fallen hero too late', heroName: deadChar.name, chance: _bsPct, roll: _sRoll },
         {
@@ -553,6 +578,66 @@ export function handleHeroDeath(
         deadChar.player,
       );
     }
+  }
+  if (_carriedOff) {
+    deadChar.hp = _carriedOff.theHitPointsHeKeeps;
+    deadChar.alive = true;
+    deadChar.killedThisTurn = false;
+    opts.outcome = 'carried off';
+    // the items he loses, each drawn at random from those free to change hands (a Mithril relic never), to the REAL
+    // hero who struck him down (a battle's copy kept in step), as a fleeing hero's (duelFleeItemDrop)
+    const striker =
+      (killerChar && asItsGuardReadsIt(killerChar.id) != null
+        ? (asItsGuardReadsIt(G.characters) ?? []).find((r: Character | null | undefined) => r?.id === killerChar.id)
+        : undefined) ?? killerChar;
+    const lost: Item[] = [];
+    for (let i = 0; i < _carriedOff.theItemsHeLoses; i++) {
+      const pool = transferableItems(asItsGuardReadsIt(deadChar.items) ?? []);
+      if (!pool.length) break;
+      const it = pool[Math.floor(kcRng() * pool.length)];
+      // a pick from a pack just found not empty, of no gap (the saved schema's); for a gap, a TypeError
+      if (!it) throw new TypeError('a pick from a pack fell on a gap');
+      deadChar.items = deadChar.items.filter((x) => x !== it);
+      applyItemMaxHp(deadChar, it);
+      delete it.equipped; // re-slotted by normaliseEquipment on the new owner
+      lost.push(it);
+    }
+    if (striker && lost.length) {
+      striker.items = Array.isArray(striker.items) ? striker.items : [];
+      lost.forEach((it) => {
+        striker.items.push(it);
+        _KC_LOOT_GAINED.add(it);
+        applyItemMaxHp(striker, it);
+      });
+      if (killerChar && killerChar !== striker && Array.isArray(killerChar.items) && killerChar.items !== striker.items)
+        lost.forEach((it) => {
+          if (!killerChar.items.includes(it)) killerChar.items.push(it);
+        });
+      settleTheItemsAHeroGained(striker, lost);
+    }
+    _surgLog(
+      {
+        kind: "a hero's companions carry him off the field",
+        heroName: deadChar.name,
+        hitPoints: _carriedOff.theHitPointsHeKeeps,
+        itemNames: theNamesAsTheLineTellsThem(lost),
+        strikerName: striker && lost.length ? striker.name : null,
+      },
+      {
+        ...seenThereInItsProvinceElseByTheWorld(
+          {
+            actor: deadChar.player,
+            realms: [deadChar.player, killerChar?.player ?? null].filter((x) => x != null),
+          },
+          'battle',
+          asItsGuardReadsIt(deadChar.location) ?? undefined,
+        ),
+        hero: deadChar.id,
+        heroes: [deadChar.id, killerChar?.id ?? null].filter((x) => x != null),
+        phase: turnContext._logCtx.phase ?? turnContext._currentPhase ?? THE_PHASE_THE_LINE_IS_WRITTEN_IN,
+      },
+    );
+    return false;
   }
   opts.outcome = 'died';
   if (killerChar?.player != null && deadChar.player != null && deadChar.player !== killerChar.player) {

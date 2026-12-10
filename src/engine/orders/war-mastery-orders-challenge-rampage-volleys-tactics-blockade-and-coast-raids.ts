@@ -227,6 +227,7 @@ export function resolveChallengeOrder(turnContext: TurnContext, c: Character, ta
           phase: THE_PHASE_THE_LINE_IS_WRITTEN_IN,
           province: prov.id,
         },
+        { aFightBetweenTwoHeroes: true }, // a fight between two heroes (R-269)
       );
       awardKillXP(turnContext, winner, loser);
     }

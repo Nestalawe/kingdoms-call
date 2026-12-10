@@ -987,6 +987,7 @@ export function runDefendAmbush(turnContext: TurnContext, ph: number): void {
             province: prov.id,
             heroes: _duelChars,
           },
+          { aFightBetweenTwoHeroes: true }, // a fight between two heroes (R-269)
         );
         awardKillXP(turnContext, quarry, c);
       }
@@ -1017,6 +1018,7 @@ export function runDefendAmbush(turnContext: TurnContext, ph: number): void {
             province: prov.id,
             heroes: _duelChars,
           },
+          { aFightBetweenTwoHeroes: true }, // a fight between two heroes (R-269)
         );
         awardKillXP(turnContext, c, quarry);
       }

@@ -60,4 +60,7 @@ realm at peace or at war with his, nor a wanderer
 ([R-268](../rulings/R-268-a-good-heros-companions-are-the-other-living-heroes-of-his-realm-and-its-allies-beside-him.md)).
 It reads plain values (the heroes and the relations, as a save holds them), so `skillBonusBreakdown`'s `chars`, the
 report and the bots ask it alike; a reader holding the turn asks `theCompanionsOfAHeroAsTheTurnStands`
-(`realms/relations-and-captures.ts`, beside `areAllied`). It names no alignment: what companions give is a stage's.
+(`realms/relations-and-captures.ts`, beside `areAllied`). It names no alignment: what companions give is a stage's. A battle's Tactical is `aHerosStanding`'s ('in a battle'); a hero struck down by another hero is carried off by
+the fate stage "a realm's alignment carries a hero struck down off the field", which `handleHeroDeath` asks after Battlefield
+Surgery's roll
+([R-269](../rulings/R-269-every-fight-between-two-heroes-counts-for-fellowship-and-the-hero-carried-off-loses-one-magic-item.md)).
