@@ -31,6 +31,18 @@ export function anItemIsTheMithrilSuitGrantedToItsWearer(item: AnItemASendItemOr
   return item?.effect?.stat === MAGIC_ITEM_EFFECTS_THE_REGISTRY_HOLDS['mithril-armour'].carriedAs.stat;
 }
 
+/** The item a hero loses to his foe, drawn from his pack by a draw in [0, 1): one of those free to change hands (never
+ *  the Mithril suit, a relic granted to its wearer), each as likely; none when he holds no other. A fleeing hero's
+ *  dropped item (duelFleeItemDrop) and the one Fellowship of the Table's carried-off hero loses (handleHeroDeath) are
+ *  this pick; the caller draws the die and moves the item. A gap in the pack is handed back as drawn. */
+export function theItemAHeroLosesToHisFoe<AnItem extends AnItemASendItemOrderNames>(
+  held: readonly AnItem[],
+  aDraw: number,
+): AnItem | undefined {
+  const theItemsHeMayLose = held.filter((it) => !anItemIsTheMithrilSuitGrantedToItsWearer(it));
+  return theItemsHeMayLose.length ? theItemsHeMayLose[Math.floor(aDraw * theItemsHeMayLose.length)] : undefined;
+}
+
 /** The places in a hero's pack a Send Item order hands over, highest first (each is taken out before the places below
  *  it shift), and whether a Mithril suit it names stays with its wearer (forged to him, it is never sent). "all" names
  *  every item; else each token is a place (a plain whole number in the pack's range: "3 Rings of Dawn" is a name) or

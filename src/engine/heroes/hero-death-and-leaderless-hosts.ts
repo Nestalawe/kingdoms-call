@@ -15,6 +15,7 @@ import { d100 } from '../dice-and-army-names.ts';
 import { theUnitsAsTheLineNamesThem } from '../battle/the-facts-a-battles-lines-record.ts';
 import { theNamesAsTheLineTellsThem } from '../personal-combat/the-facts-a-personal-combats-lines-record.ts';
 import { getNeighborsP } from '../world/map-helpers.ts';
+import { theItemAHeroLosesToHisFoe } from '../rules-on-plain-values/the-items-a-send-item-hands-over-and-the-companies-a-hand-over-or-a-pick-up-moves.ts';
 import { TM } from '../titles/perks.ts';
 import { theChanceARealmsDiscoveriesDragAHeroFromTheField } from '../rules/the-registry-of-discovery-effects.ts';
 import { newMercId } from '../turn/mercenary-ids-and-battle-records.ts';
@@ -585,16 +586,16 @@ export function handleHeroDeath(
     deadChar.killedThisTurn = false;
     opts.outcome = 'carried off';
     // the items he loses, each drawn at random from those free to change hands (a Mithril relic never), to the REAL
-    // hero who struck him down (a battle's copy kept in step), as a fleeing hero's (duelFleeItemDrop)
+    // hero who struck him down (a battle's copy kept in step), picked as a fleeing hero's is (theItemAHeroLosesToHisFoe)
     const striker =
       (killerChar && asItsGuardReadsIt(killerChar.id) != null
         ? (asItsGuardReadsIt(G.characters) ?? []).find((r: Character | null | undefined) => r?.id === killerChar.id)
         : undefined) ?? killerChar;
     const lost: Item[] = [];
     for (let i = 0; i < _carriedOff.theItemsHeLoses; i++) {
-      const pool = transferableItems(asItsGuardReadsIt(deadChar.items) ?? []);
-      if (!pool.length) break;
-      const it = pool[Math.floor(kcRng() * pool.length)];
+      const held = asItsGuardReadsIt(deadChar.items) ?? [];
+      if (!transferableItems(held).length) break;
+      const it = theItemAHeroLosesToHisFoe(held, kcRng());
       // a pick from a pack just found not empty, of no gap (the saved schema's); for a gap, a TypeError
       if (!it) throw new TypeError('a pick from a pack fell on a gap');
       deadChar.items = deadChar.items.filter((x) => x !== it);
