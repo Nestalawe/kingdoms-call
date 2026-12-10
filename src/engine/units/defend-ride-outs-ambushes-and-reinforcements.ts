@@ -15,6 +15,7 @@ import {
 import { completeDefendWatches } from '../turn/mercenary-ids-and-battle-records.ts';
 import {
   applyEvilConquest,
+  areAllied,
   areEnemies,
   doesAHostOnDefendRideOutToTheLandOf,
   setProvinceOwner,
@@ -766,12 +767,14 @@ export function runDefendMaterializedReactions(turnContext: TurnContext, ph: num
     }
     prov._hadBattleThisTurn = true;
     // if the defender won and no armed enemy remains, the province is his again (a spell-conquest
-    // is undone the same phase it was made).
+    // is undone the same phase it was made); an ally's province he rode out to stays his ally's (R-277: he fights for
+    // its owner)
     if (
       battle.won &&
       whetherHeLivesNow(c) &&
       c.location === prov.id &&
       prov.owner !== c.player &&
+      !areAllied(turnContext, c.player, prov.owner) &&
       !prov._battleUnresolved
     ) {
       const _enemyLeft = (asItsGuardReadsIt(G.characters) ?? []).some(
