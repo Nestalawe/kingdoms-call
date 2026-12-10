@@ -14,4 +14,4 @@ the first turn after the upgrade, which pays 2g. The realm's report counts next 
 line of their own. Example: Queen Isolde's Good realm and King Bram's realm ally at the end of turn 4; each earns 2g
 in turn 5, 4g in turn 6 and 6g in turn 7.
 
-In the maintainer's words: "Go, as recommended"
+In the maintainer's words: "the gold starts at 2g per turn, then increased by 2g each turn. i.e. 2g for the first turn, 4g for the second, 6g for the third etc"

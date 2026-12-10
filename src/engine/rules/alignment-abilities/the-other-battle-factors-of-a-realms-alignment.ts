@@ -62,6 +62,16 @@ export const A_REALMS_ALIGNMENT_STRENGTHENS_ITS_DEFENCE_OF_ITS_ALLYS_GROUND = {
   Record<AlignmentAbilitySlug, TheStrengthsStages["a realm's alignment strengthens its defence of its ally's ground"]>
 >;
 
+/** "strength: a realm's alignment strengthens its host in a just war": the factor a host of a Good realm fights at against a realm that declared war on it or its ally
+ *  (B-09c2 item 13, R-279), multiplied with the battle's other factors (R-258). */
+export const A_REALMS_ALIGNMENT_STRENGTHENS_ITS_HOST_IN_A_JUST_WAR = {
+  'a-good-realm-fights-a-just-war-against-the-realm-that-declared-it': () =>
+    ALIGNMENT_ABILITIES['a-good-realm-fights-a-just-war-against-the-realm-that-declared-it'].theNumbers
+      .theStrengthInAJustWar.value,
+} satisfies Partial<
+  Record<AlignmentAbilitySlug, TheStrengthsStages["a realm's alignment strengthens its host in a just war"]>
+>;
+
 /** "strength: a realm's alignment strengthens a unit in the wild": a Creature unit in forest or jungle, at its row's
  *  factor. */
 export const A_REALMS_ALIGNMENT_STRENGTHENS_A_UNIT_IN_THE_WILD = {

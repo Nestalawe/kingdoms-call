@@ -642,6 +642,15 @@ export const HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED = {
     by: "a line's kind",
     lines: [{ kind: "a realm receives its ally's gifts of friendship", realm: 'its actor' }],
   },
+  // R-279: each battle whose attacking or defending host fights a just war: the attacker's realm (the line's actor), or
+  // the defender's (only the realms of its alignment count)
+  'a-good-realm-fights-a-just-war-against-the-realm-that-declared-it': {
+    by: "a line's kind",
+    lines: [
+      { kind: "the attacker's host fights a just war", realm: 'its actor' },
+      { kind: "the defender's host fights a just war", realm: 'each realm it names but its actor' },
+    ],
+  },
 } as const satisfies Record<AlignmentAbilitySlug, HowAnAbilitysUseIsCounted>;
 
 /** Each key's uses in a game, by realm. */

@@ -31,6 +31,7 @@ import {
   A_REALMS_ALIGNMENT_STRENGTHENS_A_UNIT_IN_THE_WILD,
   A_REALMS_ALIGNMENT_STRENGTHENS_ITS_DEFENCE_OF_ITS_ALLYS_GROUND,
   A_REALMS_ALIGNMENT_STRENGTHENS_ITS_DEFENCE_OF_ITS_OWN_GROUND,
+  A_REALMS_ALIGNMENT_STRENGTHENS_ITS_HOST_IN_A_JUST_WAR,
   A_SWORN_COMMANDERS_VOW_STRENGTHENS_HIS_HOST_ATTACKING_OUTSIDE_HIS_REALMS_LAND,
   CONSECRATED_GROUND_WEAKENS_AN_ATTACKERS_HOST,
 } from './alignment-abilities/the-other-battle-factors-of-a-realms-alignment.ts';
@@ -397,6 +398,14 @@ export const THE_REGISTRY_OF_ALIGNMENT_ABILITIES = {
         ],
     },
   },
+  'a-good-realm-fights-a-just-war-against-the-realm-that-declared-it': {
+    strength: {
+      "a realm's alignment strengthens its host in a just war":
+        A_REALMS_ALIGNMENT_STRENGTHENS_ITS_HOST_IN_A_JUST_WAR[
+          'a-good-realm-fights-a-just-war-against-the-realm-that-declared-it'
+        ],
+    },
+  },
 } satisfies Record<AlignmentAbilitySlug, AlignmentAbilityEntry>;
 
 /** Each stage's order: the entries with an effect at the stage, each once; the runner asks them in this order. */
@@ -418,6 +427,9 @@ export const THE_ORDER_OF_EACH_STAGE_OF_THE_ALIGNMENT_ABILITIES = {
     "a realm's alignment strengthens its defence of its own ground": ['shield-of-the-realm'],
     "a realm's alignment strengthens its defence of its ally's ground": [
       'a-good-realm-and-its-ally-fight-harder-defending-each-others-land',
+    ],
+    "a realm's alignment strengthens its host in a just war": [
+      'a-good-realm-fights-a-just-war-against-the-realm-that-declared-it',
     ],
     "a sworn commander's vow strengthens his host attacking outside his realm's land": ['the-vow-of-the-banner'],
     "a realm's alignment strengthens a unit in the wild": ['home-of-the-wild'],
@@ -631,6 +643,19 @@ export function theFactorARealmsAlignmentStrengthensItsDefenceOfItsAllysGroundBy
     ]),
   ];
   const fs = theFactorsOf(theAbilities, (slug) => ENTRIES[slug].strength?.[theStage]?.());
+  return fs.length === 0 ? null : fs.reduce((theFactor, f) => theFactor * f, 1);
+}
+
+/** The runner of "strength: a realm's alignment strengthens its host in a just war" (both battles, for a side's host against a realm that declared war on its realm or
+ *  on one of its allies, while that war lasts, among its whole-force factors; R-279): the factors of the entries its
+ *  realm's alignment holds, multiplied, or null when it holds none (no line then). */
+export function theFactorARealmsAlignmentStrengthensItsHostInAJustWarBy(
+  theAlignment: string | null | undefined,
+): number | null {
+  const theStage = "a realm's alignment strengthens its host in a just war";
+  const fs = theFactorsOf(theAbilitiesOfTheStageAnAlignmentHolds(theAlignment, STRENGTH[theStage]), (slug) =>
+    ENTRIES[slug].strength?.[theStage]?.(),
+  );
   return fs.length === 0 ? null : fs.reduce((theFactor, f) => theFactor * f, 1);
 }
 

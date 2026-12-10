@@ -1024,6 +1024,22 @@ export const ALIGNMENT_ABILITIES = {
       },
     },
   },
+  // B-09c2 item 13 (R-279): a host of a Good realm fights at a factor against a realm that declared war on the Good
+  // realm or on one of its allies, while that war lasts, attacking or defending, multiplied with the battle's other
+  // factors (R-258)
+  'a-good-realm-fights-a-just-war-against-the-realm-that-declared-it': {
+    howItIsUsed: 'always on',
+    alignment: 'Good',
+    theNumbers: {
+      theStrengthInAJustWar: {
+        value: 1.25,
+        writtenAs: 'as a multiplier',
+        inItsCreedsSection: 'fight at {N} against a realm that declared war on you or your ally',
+        inTheReportsSummary: 'fight at {N} against a realm that declared war on you or your ally',
+        inTheJoinForm: 'fight at {N} against a realm that declared war on them or their ally',
+      },
+    },
+  },
 } as const satisfies Readonly<Record<string, AnAlignmentAbility>>;
 
 /** An ability's slug: a key of the rows. */

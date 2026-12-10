@@ -16,6 +16,7 @@ import {
   theConquestDoctrineOfARealmsAlignment,
   theFactorARealmsAlignmentStrengthensItsDefenceOfItsAllysGroundBy,
   theFactorARealmsAlignmentStrengthensItsDefenceOfItsOwnGroundBy,
+  theFactorARealmsAlignmentStrengthensItsHostInAJustWarBy,
   theFervourOfASide,
   theGoldARealmsAlignmentClaimsForEachFoeDestroyed,
   theReturnARealmsAlignmentGivesItsFallen,
@@ -268,4 +269,11 @@ export const THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY = {
   // the gifts reach the treasury the bots plan from; no choice of theirs makes them (their alliances are their
   // diplomacy's, which weighs no gift)
   'a-good-realm-and-its-ally-exchange-gifts-of-friendship': THE_TURN_APPLIES_IT,
+  // its factor in a just war (the runner named), asked with the host's realm's alignment
+  'a-good-realm-fights-a-just-war-against-the-realm-that-declared-it': {
+    how: "asked of the rule's runner, weighed by its kind",
+    theRunner: theFactorARealmsAlignmentStrengthensItsHostInAJustWarBy,
+    whereTheBotsWeighIt:
+      "botBattleForce (intel.ts): a hero's host against the realm it fights, when that realm declared their war, as the computer realm's view records the declarers of its own wars",
+  },
 } as const satisfies Record<AlignmentAbilitySlug, TheBotsValuationOfAnAlignmentAbility>;

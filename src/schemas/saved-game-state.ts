@@ -777,6 +777,10 @@ export const GameStateSchema = z.object({
   // the first allied turn of each pair allied now, keyed as `relations` (R-278's gifts of friendship; version 3):
   // diplomacy writes it when a pair becomes allied and takes it away when they stop
   theTurnEachAllianceBegan: z.record(z.string(), z.number()),
+  // the realms that declared each war standing now, keyed as `relations`, and the turn it began (R-279's just war;
+  // version 3): diplomacy, and a war without warning, write it when a pair goes to war (one realm, or both that declared
+  // in that turn) and take it away when they stop; a war of an older save has none
+  theRealmsThatDeclaredEachWar: z.record(z.string(), z.object({ by: z.array(z.number()), inTheTurn: z.number() })),
   heroGraveyard: z.array(GraveSchema),
   turn: z.number(),
   phase: z.number(),

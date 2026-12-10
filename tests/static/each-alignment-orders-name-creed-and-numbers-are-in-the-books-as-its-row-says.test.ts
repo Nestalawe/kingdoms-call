@@ -609,6 +609,7 @@ test("the abilities' numbers are the ones the books state today", () => {
       theGiftOfTheFirstAlliedTurn: 2,
       theRiseEachAlliedTurn: 2,
     },
+    'a-good-realm-fights-a-just-war-against-the-realm-that-declared-it': { theStrengthInAJustWar: 1.25 },
   });
 });
 

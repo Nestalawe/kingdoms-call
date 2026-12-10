@@ -50,7 +50,8 @@ the turn reads it.
 - **Version 3's step** (B-09c2, `src/engine/saves/version-3-the-records-of-the-diplomacy-an-older-save-is-given.ts`),
   after version 2's, once, on a save below version 3: each record of the diplomacy version 3 requires, one mend a
   record in a list: the turn each alliance began (`theTurnEachAllianceBegan`, R-278), each pair allied in the save
-  counting from the save's turn. Checked by `tests/unit/a-good-realm-and-its-ally-exchange-gifts-of-friendship-each-allied-turn.test.ts`.
+  counting from the save's turn; and the realms that declared each war (`theRealmsThatDeclaredEachWar`, R-279), empty:
+  an older save's wars have no declarer. Checked by `tests/unit/a-good-realm-and-its-ally-exchange-gifts-of-friendship-each-allied-turn.test.ts`.
 - **What checks it:** `tests/unit/a-saved-games-old-shapes-are-mended-before-the-turn.test.ts` (each old shape staged on
   a new world and mended, version 2's on the version-1 fixture; the upgrade run twice equals once; a new world changes only by a known list: Mithril Armour's
   tier, the guardians' cut) and

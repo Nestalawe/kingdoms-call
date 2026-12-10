@@ -2272,6 +2272,10 @@ export interface TheStagesOfEachHookPoint {
      *  alignments holds it (the battle between heroes, after Shield of the Realm's; the alignment abilities' registry,
      *  B-09c2 item 11). */
     readonly "a realm's alignment strengthens its defence of its ally's ground": () => number;
+    /** The factor a host of a realm fights at against a realm that declared war on its realm or on one of its allies,
+     *  while that war lasts, when its realm's alignment holds it (both battles, among each side's whole-force factors;
+     *  the alignment abilities' registry, B-09c2 item 13, R-279). */
+    readonly "a realm's alignment strengthens its host in a just war": () => number;
     /** The factor a sworn commander's vow strengthens the host he leads by when it attacks a province outside his
      *  realm's own land, or null when his vow gives none (both battles, among the attacker's whole-force factors; the
      *  alignment abilities' registry, B-09b's Vow of the Banner; handed his vow). */

@@ -16,7 +16,12 @@ import {
   reckoningOwnShare,
   reckoningWinner,
 } from '../titles/reckoning.ts';
-import { areAllied, realmHasMet, theTurnThePairsAllianceBeganKeptInStep } from '../realms/relations-and-captures.ts';
+import {
+  areAllied,
+  realmHasMet,
+  theRealmsThatDeclaredThePairsWarKeptInStep,
+  theTurnThePairsAllianceBeganKeptInStep,
+} from '../realms/relations-and-captures.ts';
 import {
   relKeyOf,
   theStateThePairsEntryHolds,
@@ -230,7 +235,15 @@ export function diplomacyResolutionOverturesPeaceAlliancesWarAndWarFrontWarnings
           });
           continue;
         }
+        // R-279: the realms of the pair that declared war this turn (an Evil or Undead crown breaking an alliance into
+        // war among them, R-044)
+        const theDeclarers = [
+          ...(da === THE_DIPLOMACY_LADDER.aWarIsDeclaredAs ? [a] : []),
+          ...(db === THE_DIPLOMACY_LADDER.aWarIsDeclaredAs ? [b] : []),
+        ];
         if (next === cur) {
+          // R-279: a war begun this turn without warning, declared back at the reckoning: both count
+          theRealmsThatDeclaredThePairsWarKeptInStep(G, key, theDeclarers, false);
           // Unreciprocated overture: let the offerer(s) know nothing changed. (The party who was
           // courted has already been told of the overture itself, just above.)
           if (da === THE_TREAT_DECLARATION)
@@ -267,6 +280,8 @@ export function diplomacyResolutionOverturesPeaceAlliancesWarAndWarFrontWarnings
         else G.relations[key] = next;
         // R-278: the turn the pair's alliance began, recorded as it begins (the next turn) and taken away as it ends
         theTurnThePairsAllianceBeganKeptInStep(G, key);
+        // R-279: the realms that declared the pair's war, recorded as it begins and taken away as it ends
+        theRealmsThatDeclaredThePairsWarKeptInStep(G, key, theDeclarers, true);
         // the line each realm is told (a fact: both realms read the same one but for an alliance, which names the realm
         // told first)
         let mA: TheFactOfADiplomacyOrVictoryLine, mB: TheFactOfADiplomacyOrVictoryLine;

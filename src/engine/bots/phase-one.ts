@@ -423,6 +423,7 @@ export function runBotPhaseOne(theInputs: TheInputsOfTheComputerRealmsBySeat, st
                   defending: true,
                   viewerPi: pi,
                   theOwnerOfTheProvinceItDefends: theHolderHere,
+                  theRealmItFights: pi,
                 },
               );
             });
@@ -459,6 +460,7 @@ export function runBotPhaseOne(theInputs: TheInputsOfTheComputerRealmsBySeat, st
               t +
               botBattleForce(input, e, theCompaniesOfAHostAsTheRealmSeesThem(input, pi, e), theLandOf(input, P), {
                 viewerPi: pi,
+                theRealmItFights: pi,
               }),
             0,
           );

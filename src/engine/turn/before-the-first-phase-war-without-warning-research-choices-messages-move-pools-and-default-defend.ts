@@ -26,7 +26,10 @@ import {
   THE_PHASE_THE_LINE_IS_WRITTEN_IN,
 } from './events-and-their-audiences.ts';
 import { asItsGuardReadsIt } from '../rules-on-plain-values/a-guarded-value-read-as-it-is-and-a-skill-held-above-nothing.ts';
-import { theTurnThePairsAllianceBeganKeptInStep } from '../realms/relations-and-captures.ts';
+import {
+  theRealmsThatDeclaredThePairsWarKeptInStep,
+  theTurnThePairsAllianceBeganKeptInStep,
+} from '../realms/relations-and-captures.ts';
 import {
   doesAnAlignmentDeclareWarWithoutWarning,
   doesAnAlignmentDeclareWarWithoutWarningAsTheDead,
@@ -223,9 +226,14 @@ export function warWithoutWarningTitlesHeldSafeStartAndStaleOrderLinesGmRemovals
         if (b === a || decl[b] !== THE_DIPLOMACY_LADDER.aWarIsDeclaredAs) continue;
         if (!(asItsGuardReadsIt(pa._encountered) ?? []).includes(b)) continue;
         const key = relKeyOf(a, b);
-        if (theStateThePairsEntryHolds(G.relations, a, b) === THE_STATES_TWO_REALMS_STAND_IN.atWar) continue;
+        if (theStateThePairsEntryHolds(G.relations, a, b) === THE_STATES_TWO_REALMS_STAND_IN.atWar) {
+          // R-279: a war the other declared without warning this turn: both count
+          theRealmsThatDeclaredThePairsWarKeptInStep(G, key, [a], false);
+          continue;
+        }
         G.relations[key] = THE_DIPLOMACY_LADDER.aWarMovesThePairTo;
         theTurnThePairsAllianceBeganKeptInStep(G, key); // R-278: an alliance broken by war loses its record
+        theRealmsThatDeclaredThePairsWarKeptInStep(G, key, [a], true); // R-279: its declarer
         emit(turnContext, {
           type: 'system',
           fact: {

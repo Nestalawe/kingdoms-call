@@ -1,6 +1,9 @@
 import { THE_RACE_A_COMPANY_OR_PROVINCE_OF_NO_RACE_READS_AS } from '../../content/kingdoms-call-data.ts';
 import { THE_STATES_TWO_REALMS_STAND_IN } from '../../content/the-relations-between-two-realms-the-three-states-a-pair-stands-in-and-the-treat-declaration.ts';
-import { theStateThePairsEntryHolds } from '../rules-on-plain-values/how-two-realms-stand-the-key-of-the-pair-and-the-state-its-entry-holds.ts';
+import {
+  relKeyOf,
+  theStateThePairsEntryHolds,
+} from '../rules-on-plain-values/how-two-realms-stand-the-key-of-the-pair-and-the-state-its-entry-holds.ts';
 import { theCompanionsOfAHero } from '../rules-on-plain-values/a-heros-companions-the-other-living-heroes-of-his-realm-and-its-allies-in-his-province.ts';
 import type { AHeroAsACompanionIsSought } from '../rules-on-plain-values/a-heros-companions-the-other-living-heroes-of-his-realm-and-its-allies-in-his-province.ts';
 import { isTheRaceTheWildsOrOneOfItsSubRaces } from '../rules-on-plain-values/whether-a-race-is-the-wilds-or-one-of-its-sub-races.ts';
@@ -235,6 +238,53 @@ export function theTurnThePairsAllianceBeganKeptInStep(
   const theRecord = G.theTurnEachAllianceBegan;
   if (G.relations[thePair] !== THE_STATES_TWO_REALMS_STAND_IN.allied) Reflect.deleteProperty(theRecord, thePair);
   else theRecord[thePair] ??= G.turn + 1;
+}
+/** R-279: keeps the record of the realms that declared the war of the pair `thePair` (its key) in step with how it
+ *  stands now, once a realm declared war on the other (`theDeclarers`, those that declared this turn): a pair at war
+ *  whose war began this turn (`theWarBeganNow`) and has no record is given the declarers and the turn; one whose record
+ *  is of this turn adds them (both declared in one turn: both count); a war of an earlier turn keeps its record, or
+ *  none; a pair not at war keeps no record. */
+export function theRealmsThatDeclaredThePairsWarKeptInStep(
+  G: {
+    readonly relations: Readonly<Record<string, string>>;
+    readonly turn: number;
+    theRealmsThatDeclaredEachWar: Record<string, { by: number[]; inTheTurn: number }>;
+  },
+  thePair: string,
+  theDeclarers: readonly number[],
+  theWarBeganNow: boolean,
+): void {
+  if (!asItsGuardReadsIt(G.theRealmsThatDeclaredEachWar)) G.theRealmsThatDeclaredEachWar = {};
+  const theRecord = G.theRealmsThatDeclaredEachWar;
+  if (G.relations[thePair] !== THE_STATES_TWO_REALMS_STAND_IN.atWar) {
+    Reflect.deleteProperty(theRecord, thePair);
+    return;
+  }
+  const theWar: { by: number[]; inTheTurn: number } | undefined = theRecord[thePair];
+  const inOrder = (realms: readonly number[]) => [...new Set(realms)].sort((x, y) => x - y);
+  if (theWar === undefined) {
+    if (theWarBeganNow && theDeclarers.length > 0)
+      theRecord[thePair] = { by: inOrder(theDeclarers), inTheTurn: G.turn };
+  } else if (theWar.inTheTurn === G.turn) theWar.by = inOrder([...theWar.by, ...theDeclarers]);
+}
+/** R-279: whether realm `theFoe` declared a war it fights now on realm `theRealm` or on one of its allies: a pair of
+ *  the two at war whose record names `theFoe` among its declarers. */
+export function didTheFoeDeclareAWarOnTheRealmOrItsAlly(
+  turnContext: TurnContext,
+  theRealm: number | null | undefined,
+  theFoe: number | null | undefined,
+): boolean {
+  if (theRealm == null || theFoe == null || theRealm === theFoe) return false;
+  const { G } = turnContext;
+  const theRecord: Readonly<Partial<Record<string, { readonly by: readonly number[] }>>> =
+    asItsGuardReadsIt(G.theRealmsThatDeclaredEachWar) ?? {};
+  return G.players.some(
+    (_, v) =>
+      v !== theFoe &&
+      (v === theRealm || areAllied(turnContext, theRealm, v)) &&
+      areEnemies(turnContext, theFoe, v) &&
+      (theRecord[relKeyOf(theFoe, v)]?.by.includes(theFoe) ?? false),
+  );
 }
 /** Whether a host of realm `host` on the Defend order rides out to a province of realm `owner` against a column of
  *  realm `invader` (R-264, R-277): its own realm's; or, for a realm whose alignment rides out to its ally's land, an

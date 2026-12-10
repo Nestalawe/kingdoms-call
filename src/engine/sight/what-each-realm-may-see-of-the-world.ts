@@ -212,6 +212,9 @@ export interface RealmAsSeen {
   relation?: AsItIs<string>;
   /** The first turn of its alliance with the realm, while they are allied (R-278; none: no alliance recorded). */
   theFirstTurnOfItsAlliance?: AsItIs<number>;
+  /** The realms of the two that declared the war between it and the realm, while it lasts (R-279; none: no war, or a
+   *  war of no declarer recorded). Each was told of the war as it began. */
+  theRealmsThatDeclaredItsWar?: AsItIs<readonly number[]>;
 }
 
 /** A wandering hero this realm could hire, where it sees him (the hiring list's sight: no Spy's next-door glance). */
@@ -781,6 +784,7 @@ export function playerView(state: GameState, realm: number, itsLines?: WhatItsLi
             relation: world.relations?.[relationKey],
             // (guarded: a world staged by hand may hold no record)
             theFirstTurnOfItsAlliance: asItsGuardReadsIt(state.theTurnEachAllianceBegan)?.[relationKey],
+            theRealmsThatDeclaredItsWar: asItsGuardReadsIt(state.theRealmsThatDeclaredEachWar)?.[relationKey]?.by,
           }
         : {}),
     };

@@ -578,11 +578,13 @@ export function botPlanAssaults(
   cands.forEach(({ X, list, def }) => {
     const free = list.filter(({ c }) => !assigned.has(c.id));
     if (free.length < theAssaults.theFewestCharactersWhoCombineOnOneAssault) return;
-    const soloWinner = free.some(
-      ({ c }) => botBattleForce(input, c, null, theLandOf(X), undefined) >= def * botMarginFor(input, c, T),
-    );
+    // its holder, as its map shows it: the realm the assault fights (a just war, R-279)
+    const theHolder = theProvinceAsTheRealmSeesItNow(input, pi, X).owner;
+    const theForceOf = (c: Parameters<typeof botBattleForce>[1]) =>
+      botBattleForce(input, c, null, theLandOf(X), { theRealmItFights: theHolder });
+    const soloWinner = free.some(({ c }) => theForceOf(c) >= def * botMarginFor(input, c, T));
     if (soloWinner) return; // a single character can take it — let the solo pass do it
-    const combined = free.reduce((s, { c }) => s + botBattleForce(input, c, null, theLandOf(X), undefined), 0);
+    const combined = free.reduce((s, { c }) => s + theForceOf(c), 0);
     if (combined < def * ASSAULT_MARGIN) return; // not worth throwing armies at
     free.forEach(({ c }) => {
       input.door.writeTheOrdersOf(
