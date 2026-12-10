@@ -1,4 +1,4 @@
-// Fellowship of the Table in a battle (B-09c item 2; R-267, R-268): a commander serving a Good realm counts 1 more
+// Fellowship of the Table in a battle (B-09c1 item 2; R-267, R-268): a commander serving a Good realm counts 1 more
 // Tactical for each companion (another living hero of his realm or of its allies in his province) who has Tactical 1
 // or more, as an item's bonus counts, within Tactical's ceiling of 5. Only in a battle: the report's effective skill and
 // every other reader count no companions. Read where a battle reads Tactical, so they agree: effStat in the battle's

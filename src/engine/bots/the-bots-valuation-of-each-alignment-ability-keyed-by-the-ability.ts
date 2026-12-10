@@ -94,7 +94,7 @@ export const THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY = {
     whereTheBotsReadIt:
       "botCastLimit and the strategy pass's skills (strategy.ts), through effSkillOf; not botBattleForce (intel.ts) or botGeneralship (strategy.ts), which read his trained Tactical (KD-477)",
   },
-  // B-09c: the turn counts a commander's companions in each battle's Tactical (effStat, 'in a battle'), and so in
+  // B-09c1: the turn counts a commander's companions in each battle's Tactical (effStat, 'in a battle'), and so in
   // commandScore, which picks who leads a pooled host; the bots' estimates of a battle read his trained Tactical alone
   // (KD-477), so they leave his companions out; and handleHeroDeath carries a hero struck down by another hero off the
   // field when a companion stands beside him (R-269), which no bot weighs before a duel or a Challenge; and a lair's

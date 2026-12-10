@@ -1,4 +1,4 @@
-// Lend the King's Arm (B-09c item 7; R-272, R-273): a Good realm's king names a hero of his realm (the order's target:
+// Lend the King's Arm (B-09c1 item 7; R-272, R-273): a Good realm's king names a hero of his realm (the order's target:
 // his id) and a skill (its extra: the skill's key, one of KC_SKILLS). Free, but the king's order for its phase, and
 // each kind of king's order is given once a turn (R-256: asked once who may give it has passed him, so a lend refused
 // for its hero or skill still counts as given). From that phase to the turn's end the hero counts the king's trained

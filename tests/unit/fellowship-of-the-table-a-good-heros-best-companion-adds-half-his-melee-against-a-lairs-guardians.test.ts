@@ -1,4 +1,4 @@
-// Fellowship of the Table in a lair (B-09c item 4; R-268, R-270): a hero serving a Good realm who fights a lair's
+// Fellowship of the Table in a lair (B-09c1 item 4; R-268, R-270): a hero serving a Good realm who fights a lair's
 // guardians counts, on top of his Melee, half the effective Melee (his items and the auras on him included) of the best
 // of his companions (another living hero of his realm or of its allies in his province), rounded up, as an item's bonus
 // counts, within Melee's ceiling of 9. Only against a lair's guardians, and only Melee: the report's effective skill and

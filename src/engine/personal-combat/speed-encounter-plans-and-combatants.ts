@@ -312,7 +312,7 @@ export function theLineOfASwornHerosVowThatLiftsHisSkillsInAFight(
 ): Extract<NarrativeLine, { kind: "a sworn hero's vow lifts his skills for the fight" }> | null {
   const theVow = theVowAHeroHolds(ch);
   if (theVow === null) return null;
-  // the levels his companions add there are theirs, not his vow's (Fellowship of the Table, B-09c)
+  // the levels his companions add there are theirs, not his vow's (Fellowship of the Table, B-09c1)
   const more = (skill: string) =>
     effStat(turnContext, ch, skill, theSituation) -
     theLevelsAHerosCompanionsAddAsTheTurnStands(turnContext, ch, skill, theSituation) -
@@ -329,7 +329,7 @@ export function theLineOfASwornHerosVowThatLiftsHisSkillsInAFight(
   };
 }
 
-/** The line of a hero whose companions raise his Melee in a fight's situation (B-09c: Fellowship of the Table against a
+/** The line of a hero whose companions raise his Melee in a fight's situation (B-09c1: Fellowship of the Table against a
  *  lair's guardians, R-270), or none when they raise it by nothing: the levels they add there, and the companion of
  *  the best Melee anywhere (the first of them among equals), whose Melee the rule reads. */
 export function theLineOfAHerosCompanionsWhoRaiseHisMeleeInAFight(

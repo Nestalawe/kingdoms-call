@@ -348,7 +348,7 @@ export function theSetUpTheDuelAndTheSidesOfTheBattleAgainstTheDefenders(
   // (flyers take Tactical since 2026-09-23c), so the two disagreed. (Its count of the land units, read by nothing since,
   // went with P1-10b24.)
   // (the line that his Tactical doesn't apply at sea is written in N8, once a Curse has taken effect: R-162)
-  // GOOD — Fellowship of the Table (B-09c): the companions beside a living attacker add to his Tactical (counted in
+  // GOOD — Fellowship of the Table (B-09c1): the companions beside a living attacker add to his Tactical (counted in
   // tactSkill above, 'in a battle'); told on land, where Tactical counts. A guard serves no realm: none beside him.
   if (isLandBattle && !atkCmdrSlain && !c._tacticalNegated) {
     const _atkFellows = theTacticalACommandersCompanionsAddInABattle(turnContext, c);

@@ -407,7 +407,7 @@ export type TheFactOfAPersonalCombatsLine =
       theMeleeLevelsMore: number;
       theArcheryLevelsMore: number;
     }
-  // B-09c: a hero's companions raise his Melee against a lair's guardians (Fellowship of the Table, R-270): the levels,
+  // B-09c1: a hero's companions raise his Melee against a lair's guardians (Fellowship of the Table, R-270): the levels,
   // and the companion of the best Melee, whose Melee the rule reads
   | {
       kind: "a hero's companion fights beside him against a lair's guardians";

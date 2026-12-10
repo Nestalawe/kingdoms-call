@@ -308,7 +308,7 @@ describe('the orders the form offers a hero', () => {
     expect(hero).not.toContain('Call to Arms');
     const kingsReport = aReport({ king: true });
     const kings = theOrdersTheFormOffersAHero(kingsReport, aldo(kingsReport));
-    // a Good king is offered Swear a Vow (any hero's), then his own Lend the King's Arm (B-09c); Call to Arms is no more
+    // a Good king is offered Swear a Vow (any hero's), then his own Lend the King's Arm (B-09c1); Call to Arms is no more
     expect(kings.slice(0, 4)).toEqual(['Swear a Vow', "Lend the King's Arm", 'Awaken Grove', 'Move']);
     expect(hero).not.toContain("Lend the King's Arm");
     expect(kings).not.toContain('Call to Arms');

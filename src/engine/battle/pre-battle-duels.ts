@@ -146,7 +146,7 @@ export function preBattleDuel(
       outcome?: string;
     } = { keepArmies: true, aFightBetweenTwoHeroes: true, lines: [] }; // a duel is a fight between two heroes (R-269)
     const _duelDied = handleHeroDeath(turnContext, realLoser, realWinner, _dOpts);
-    const _saved = _duelDied === false && (_dOpts.outcome === 'surgery' || _dOpts.outcome === 'carried off'); // Battlefield Surgery, or Fellowship of the Table (B-09c)
+    const _saved = _duelDied === false && (_dOpts.outcome === 'surgery' || _dOpts.outcome === 'carried off'); // Battlefield Surgery, or Fellowship of the Table (B-09c1)
     narrate(
       narrative,
       _saved
@@ -172,7 +172,7 @@ export function preBattleDuel(
         loser.alive = true;
         loser.killedThisTurn = false;
         loser.hp = realLoser.hp;
-        loser.items = realLoser.items; // the item Fellowship of the Table cost him (B-09c) gone from the copy too
+        loser.items = realLoser.items; // the item Fellowship of the Table cost him (B-09c1) gone from the copy too
       }
       return { atkMorale, defMorale };
     }

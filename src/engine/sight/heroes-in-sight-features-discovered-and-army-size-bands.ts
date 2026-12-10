@@ -28,7 +28,7 @@ export interface SightContext {
   /** The provinces next to land the realm holds, not its own (B-09a: there it sees another realm's hero who leads
    *  armies); none: the question doesn't ask it (the hiring list's, the province intelligence's). */
   nextToOwned?: Set<number> | undefined;
-  /** The provinces its watch-fires reach (B-09c, R-274: theProvincesTheWatchFiresReach), where it sees a hero of a realm
+  /** The provinces its watch-fires reach (B-09c1, R-274: theProvincesTheWatchFiresReach), where it sees a hero of a realm
    *  at war with it who leads companies; none: the realm reads no watch-fires, or the question doesn't ask it. */
   withinTheWatchFires?: Set<number> | undefined;
 }
@@ -61,7 +61,7 @@ export function theProvincesNextToTheLandARealmHolds(gs: GameState, owned: Set<n
   });
   return out;
 }
-// B-09c (R-274): the provinces a realm's watch-fires reach: within THE_PROVINCES_FROM_ITS_LAND_A_GOOD_REALMS_WATCH_FIRES_REACH
+// B-09c1 (R-274): the provinces a realm's watch-fires reach: within THE_PROVINCES_FROM_ITS_LAND_A_GOOD_REALMS_WATCH_FIRES_REACH
 // of the land it holds (`owned`), not its own, and only those it has seen before (`remembered`: its `_provMemory`). The
 // view asks it for a realm whose creed reads the watch-fires (its part 'the-watch-fires').
 export function theProvincesTheWatchFiresReach(gs: GameState, owned: Set<number>, remembered: Set<number>) {
@@ -84,11 +84,11 @@ export function theProvincesTheWatchFiresReach(gs: GameState, owned: Set<number>
   }
   return new Set([...reached].filter((id) => !owned.has(id) && remembered.has(id)));
 }
-/** A rule that hides a hero from another realm's watch-fires (B-09c: the seam a later rule hides him through): none
+/** A rule that hides a hero from another realm's watch-fires (B-09c1: the seam a later rule hides him through): none
  *  yet. */
 type ARuleThatHidesAHeroFromTheWatchFires = (gs: GameState, viewerPi: number, c: Character) => boolean;
 const THE_RULES_THAT_HIDE_A_HERO_FROM_THE_WATCH_FIRES: readonly ARuleThatHidesAHeroFromTheWatchFires[] = [];
-/** Whether realm `viewerPi`'s watch-fires show hero `c` (B-09c, R-274): he serves a realm at war with it, leads
+/** Whether realm `viewerPi`'s watch-fires show hero `c` (B-09c1, R-274): he serves a realm at war with it, leads
  *  companies, and stands in a province they reach (the context's `withinTheWatchFires`), and no rule hides him from
  *  them. Invisibility hides none who leads companies (R-158). */
 export function theWatchFiresShowHim(gs: GameState, viewerPi: number, c: Character, ctx: SightContext): boolean {
@@ -141,7 +141,7 @@ export function enemyCharVisibleTo(
   // (a hero travelling alone is not seen so; Invisibility, below, hides none who leads armies: R-158)
   const leadingArmiesBesideItsLand =
     !!ctx.nextToOwned?.has(p.id) && c.player != null && (asItsGuardReadsIt(c.armies) ?? []).length > 0;
-  // B-09c: a realm's watch-fires show a hero of a realm at war with it leading companies where they reach (R-274)
+  // B-09c1: a realm's watch-fires show a hero of a realm at war with it leading companies where they reach (R-274)
   const seenByItsWatchFires = theWatchFiresShowHim(gs, viewerPi, c, ctx);
   if (!coLoc && !ownHere && !spied && !leadingArmiesBesideItsLand && !seenByItsWatchFires) return false; // no line of sight at all
   if (theHerosInvisibilityHidesHimNow(c, gs.turn)) return false; // Invisibility beats even a spy

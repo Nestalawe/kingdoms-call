@@ -726,7 +726,7 @@ const THE_DISCOVERIES_NAMES: ReadonlySet<string> = new Set([
   ...SAGE_DISCOVERIES_P.map((d) => d.name.toLowerCase()),
   ...Object.keys(DISCOVERY_EFFECTS_THE_REGISTRY_HOLDS).map((slug) => slug.replace(/-/g, ' ')),
 ]);
-/** The six alignment orders' keys (Call to Arms went in B-09b, Swear a Vow came; Lend the King's Arm in B-09c), each a row given as an order (plan P1-19's alignment abilities family, row
+/** The six alignment orders' keys (Call to Arms went in B-09b, Swear a Vow came; Lend the King's Arm in B-09c1), each a row given as an order (plan P1-19's alignment abilities family, row
  *  P1-19aw1). */
 const THE_ORDERS_KEYS = [
   'consecrate',
@@ -1058,9 +1058,9 @@ test("the runners of Divine grace, the Divine Rest, the Blood Harvest and the co
       expect(f !== null ? Math.ceil(baseHeal * f) : baseHeal, `${said}, ${String(baseHeal)}`).toBe(
         a === 'Divine' ? Math.ceil(baseHeal * 1.5) : baseHeal,
       );
-    // the Rest's line calls it divine for the Divine Rest's raise alone (B-09c)
+    // the Rest's line calls it divine for the Divine Rest's raise alone (B-09c1)
     expect(doesARealmsAlignmentsRaiseMakeARestDivine(a), said).toBe(a === 'Divine');
-    // Fellowship of the Table at rest (B-09c, R-271): a Good realm's hero with a companion beside him, double
+    // Fellowship of the Table at rest (B-09c1, R-271): a Good realm's hero with a companion beside him, double
     for (const theCompanionsBesideHim of [0, 1, 3])
       expect(
         theFactorARealmsAlignmentMultipliesARestsWholeHealBy(a, { theCompanionsBesideHim }),
@@ -1130,14 +1130,14 @@ test("the graves, the undead, war without warning, a broken alliance, the doctri
     ]);
 });
 
-test("a Good realm's alignment raises a hero's Tactical a level once he has trained one, in every situation, a vow's boon his Melee and Archery where it says, and his companions his Tactical in a battle; no other creed raises a skill (R-260, R-261, R-267, B-09b, B-09c)", () => {
+test("a Good realm's alignment raises a hero's Tactical a level once he has trained one, in every situation, a vow's boon his Melee and Archery where it says, and his companions his Tactical in a battle; no other creed raises a skill (R-260, R-261, R-267, B-09b, B-09c1)", () => {
   const theSituations = [
     'any',
     "against a lair's guardians",
     "in personal combat outside a battle's duel",
     'in a battle',
   ] as const;
-  /** Fellowship of the Table's levels (B-09c items 2 and 4): in a battle, 1 to his Tactical for each companion trained
+  /** Fellowship of the Table's levels (B-09c1 items 2 and 4): in a battle, 1 to his Tactical for each companion trained
    *  in it; against a lair's guardians, half his best companion's Melee, rounded up. */
   const theFellowshipsLevels = (
     theSkill: string,

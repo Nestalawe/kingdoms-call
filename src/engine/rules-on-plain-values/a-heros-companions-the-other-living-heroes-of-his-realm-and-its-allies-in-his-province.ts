@@ -1,4 +1,4 @@
-// ── A hero's companions: the other living heroes of his realm and of its allies in his province (B-09c, R-268) ────
+// ── A hero's companions: the other living heroes of his realm and of its allies in his province (B-09c1, R-268) ────
 // Fellowship of the Table's four parts (a battle's Tactical, a duel's rescue, a lair's Melee, a Rest's heal) each ask
 // who stands beside a hero, and this is the one answer. On plain values (the heroes and the relations, as a save holds
 // them), so the turn, the report, the portal and the bots read it alike: skillBonusBreakdown's `chars`, the turn's

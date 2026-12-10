@@ -2,7 +2,7 @@
 
 - **Decided:** 2026-12-10, a maintainer
 - **Status:** Confirmed
-- **Source:** Building B-09c, 10 December 2026, question 223: whom does Watch-fires show, what does it tell of his skill, and which provinces count as seen before? Answer: option 1, as recommended: the heroes of realms at war with the Good realm; his best skill told as a fame band, as the report already tells a hero's skill; a province seen before is one the realm's memory of provinces holds.
+- **Source:** Building B-09c1, 10 December 2026, question 223: whom does Watch-fires show, what does it tell of his skill, and which provinces count as seen before? Answer: option 1, as recommended: the heroes of realms at war with the Good realm; his best skill told as a fame band, as the report already tells a hero's skill; a province seen before is one the realm's memory of provinces holds.
 - **Enforced by:** [`watch-fires-a-good-realm-sees-each-enemy-hero-leading-companies-within-2-of-its-land-where-it-has-been`](../../tests/unit/watch-fires-a-good-realm-sees-each-enemy-hero-leading-companies-within-2-of-its-land-where-it-has-been.test.ts), [`the-rulebooks-say-a-good-realms-watch-fires-show-enemy-heroes-leading-companies-within-2-of-its-land`](../../tests/static/the-rulebooks-say-a-good-realms-watch-fires-show-enemy-heroes-leading-companies-within-2-of-its-land.test.ts)
 
 A Good realm sees every hero of a realm at war with it who leads companies in a province as far as 2 provinces from

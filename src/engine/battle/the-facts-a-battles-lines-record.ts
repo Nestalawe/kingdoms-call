@@ -766,7 +766,7 @@ export type TheFactOfOneOfABattlesSentences =
       siegecraft: number;
     }
   | { kind: "the defender's host defends ground held justly"; defName: ASideOfABattle }
-  /** Fellowship of the Table (B-09c, R-267): the companions beside a side's commander add these levels to the Tactical
+  /** Fellowship of the Table (B-09c1, R-267): the companions beside a side's commander add these levels to the Tactical
    *  he fights with (his Tactical in the battle less his Tactical anywhere else). */
   | { kind: "the attacker's companions stand beside him"; atkName: ASideOfABattle; levels: number }
   | { kind: "the defender's companions stand beside him"; defName: ASideOfABattle; levels: number }

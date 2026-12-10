@@ -1,4 +1,4 @@
-// Fellowship of the Table at rest (B-09c item 5; R-268, R-271): a hero serving a Good realm who Rests with a companion
+// Fellowship of the Table at rest (B-09c1 item 5; R-268, R-271): a hero serving a Good realm who Rests with a companion
 // (another living hero of his realm or of its allies in his province) heals double: the whole heal, after every other
 // raise (the Divine Rest's factor, the titles', the discoveries', the items'), held to his most HP as every heal is. A
 // line says so. With no companion, or serving a realm of another creed, he heals as before; the Divine Rest's line is

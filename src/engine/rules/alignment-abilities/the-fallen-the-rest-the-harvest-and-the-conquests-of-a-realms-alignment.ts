@@ -39,7 +39,7 @@ export const A_REALMS_ALIGNMENT_RAISES_A_RESTS_HEAL = {
   Record<AlignmentAbilitySlug, TheStagesOfEachHookPoint['orderOutcome']["a realm's alignment raises a rest's heal"]>
 >;
 
-/** "orderOutcome: a realm's alignment multiplies a rest's whole heal": Fellowship of the Table (B-09c, R-271), its row's
+/** "orderOutcome: a realm's alignment multiplies a rest's whole heal": Fellowship of the Table (B-09c1, R-271), its row's
  *  factor when a companion stands beside him (R-268), else none. */
 export const A_REALMS_ALIGNMENT_MULTIPLIES_A_RESTS_WHOLE_HEAL = {
   'fellowship-of-the-table': (facts) =>

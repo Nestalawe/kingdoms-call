@@ -210,7 +210,7 @@ type AHeroSighting =
       type: 'enemy';
       kingdom: string;
       kingdomColor: string | null;
-      /** His best skill, where the realm's watch-fires show him (B-09c, R-274): told as its fame band. */
+      /** His best skill, where the realm's watch-fires show him (B-09c1, R-274): told as its fame band. */
       topSkill?: OtherHeroAsSeen['topSkill'];
     });
 /** A unit a hero leads, as the report reads it: a summoned unit's mark, which the saved state doesn't list, too. */
@@ -1000,7 +1000,7 @@ export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheR
       // race, alignment or renown. What a Spy has read (spiedSkills) is still shown.
       const enemyKingdom = (c.realmName ?? '') || 'unknown realm';
       const _band = _armyBand(c.armyBand);
-      // where its watch-fires show him (B-09c, R-274), his best skill too, as its fame band
+      // where its watch-fires show him (B-09c1, R-274), his best skill too, as its fame band
       const _fame = c.topSkill ? ` ${skillSentence}.` : '';
       heroSightings.push({
         type: 'enemy',
@@ -2089,7 +2089,7 @@ function worldMetaOf(view: PlayerView) {
           // orange (battle still raging) and purple (personal combat) — now share exactly one
           // visibility rule: owned, live or border.
           features: asItsGuardReadsIt(memo.features) ?? [],
-          // within its watch-fires (B-09c, R-274): the heroes of realms at war with it leading companies here, as the
+          // within its watch-fires (B-09c1, R-274): the heroes of realms at war with it leading companies here, as the
           // view passes them, besides the one its Clairvoyance watches
           characters: p.seen.nextToSpied
             ? liveChars()

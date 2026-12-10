@@ -199,7 +199,7 @@ export interface ABotRealmsLedger extends ABotRealmsSpending {
   air?: ABotsWagePool | null;
   hired?: Set<number>;
   /** The realm's signature orders written this turn (botSignaturePre, bots/missions.ts): a Broker's, the vows its
-   *  heroes swore (B-09b), and whether its king lent his arm (B-09c). */
+   *  heroes swore (B-09b), and whether its king lent his arm (B-09c1). */
   sig?: { broker?: number; vows?: AVow[]; lent?: boolean };
   [field: string]: unknown;
 }

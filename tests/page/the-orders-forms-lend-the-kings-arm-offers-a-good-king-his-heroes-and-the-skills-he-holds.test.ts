@@ -1,4 +1,4 @@
-// Lend the King's Arm on the orders form (B-09c item 7; R-272, R-273): the order is offered to the king of a Good realm
+// Lend the King's Arm on the orders form (B-09c1 item 7; R-272, R-273): the order is offered to the king of a Good realm
 // alone, never to a hero who isn't the king, nor to a king of another creed. Its field is two lists: the other living
 // heroes of the realm (a fallen one is not among them), and the skills the king holds a trained level in, each with
 // his level, in the skills' order; the hero goes as the order's target, the skill as its extra. What the turn does with

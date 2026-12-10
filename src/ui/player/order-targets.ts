@@ -1387,7 +1387,7 @@ export function buildTargetField(c: AHeroAsTheTargetFieldsReadHim, ph: number, s
       </select>
       <div style="font-size:.68rem;color:var(--stone);margin-top:2px">Sworn in a province your realm holds, and kept until ${c.name ?? 'he'} dies. Its boon is what the vow grants him; its bond is what it forbids, and the turn refuses an order that breaks it.</div>`;
     }
-    // ── GOOD: LEND THE KING'S ARM (B-09c; R-272, R-273) ── the king names a hero of his realm and a skill he holds a
+    // ── GOOD: LEND THE KING'S ARM (B-09c1; R-272, R-273) ── the king names a hero of his realm and a skill he holds a
     // level in: to the turn's end the hero counts the king's trained level in it, and the king counts none
     case "Lend the King's Arm": {
       const theOrder = ALIGNMENT_ABILITIES['lend-the-kings-arm'];

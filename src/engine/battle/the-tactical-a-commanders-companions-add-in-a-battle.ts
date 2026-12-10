@@ -1,4 +1,4 @@
-// ── The Tactical a commander's companions add in a battle (B-09c: Fellowship of the Table, R-267, R-268) ────
+// ── The Tactical a commander's companions add in a battle (B-09c1: Fellowship of the Table, R-267, R-268) ────
 // A battle reads its commander's Tactical in its own situation ('in a battle'), where the alignment abilities' registry
 // counts his companions; everywhere else it counts none. The difference is what his companions add, which each battle
 // tells in a line on land (Tactical counts for nothing at sea).

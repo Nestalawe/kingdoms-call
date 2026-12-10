@@ -3,7 +3,7 @@
 // numbers the books state for it, each with how and where the books write it. The alignment abilities' registry
 // (src/engine/rules/the-registry-of-alignment-abilities.ts) has one entry for each row and no other: a row with no
 // entry, or an entry with no row, fails to compile. A row's key is unique against the discoveries' names (a test reads
-// it). Since P1-19aw1 the alignment orders are rows given as an order (six since B-09c: `consecrate`, `broker`,
+// it). Since P1-19aw1 the alignment orders are rows given as an order (six since B-09c1: `consecrate`, `broker`,
 // `harvest-the-field`, `perform-rite`, `swear-a-vow`, `lend-the-kings-arm`): each gives the key the turn dispatches it by, its name as the
 // books and the order form write it, and the other names the turn reads for it; THE_ALIGNMENT_ORDERS holds them, in the
 // order of
@@ -67,7 +67,7 @@ interface AnAlignmentAbilityAlwaysOn extends WhatEveryAlignmentAbilityGives {
   /** The skill it makes a hero count levels higher, by its key, where it raises one (B-09b: Good's alignment skill). */
   readonly theSkillItRaises?: (typeof KC_SKILLS)[number];
   /** The skill it makes a hero count levels higher against a lair's guardians, by its key, where it raises one there
-   *  apart from the skill it raises elsewhere (B-09c: Fellowship of the Table's Melee in a lair). */
+   *  apart from the skill it raises elsewhere (B-09c1: Fellowship of the Table's Melee in a lair). */
   readonly theSkillItRaisesAgainstALairsGuardians?: (typeof KC_SKILLS)[number];
   /** The skills it makes a hero count levels higher, by their keys, where it raises more than one (B-09b: a vow's
    *  Melee and Archery). */
@@ -87,7 +87,7 @@ interface AnAlignmentAbilityAlwaysOn extends WhatEveryAlignmentAbilityGives {
 }
 
 /** An ability given as an order: by the king alone (the books mark it "king"), or by any hero of the realm; only a
- *  realm of its alignment may give it (P1-19aw1: the alignment orders, six since B-09c). */
+ *  realm of its alignment may give it (P1-19aw1: the alignment orders, six since B-09c1). */
 export interface AnAlignmentAbilityGivenAsAnOrder extends WhatEveryAlignmentAbilityGives {
   readonly howItIsUsed: "a king's order" | "a hero's order";
   /** The key the turn dispatches the order by (an order's `action`, as the bots write it). */
@@ -364,7 +364,7 @@ export const ALIGNMENT_ABILITIES = {
       },
     },
   },
-  // a Good realm's Fellowship of the Table (B-09c): a hero of a Good realm (R-260) is stronger with his companions
+  // a Good realm's Fellowship of the Table (B-09c1): a hero of a Good realm (R-260) is stronger with his companions
   // beside him, the other living heroes of his realm and of its allies in his province (R-268, theCompanionsOfAHero).
   // In a battle, each companion who has trained Tactical to the row's least level adds its levels to the commander's
   // Tactical, as an item's bonus counts, within Tactical's ceiling of 5 (R-261, R-267). "aHerosStanding: a realm's
@@ -748,7 +748,7 @@ export const ALIGNMENT_ABILITIES = {
   // the turn doesn't check it)
   'one-divine-realm-a-game': { howItIsUsed: 'always on', alignment: 'Divine', theNumbers: {} },
   'one-undead-realm-a-game': { howItIsUsed: 'always on', alignment: 'Undead', theNumbers: {} },
-  // the six alignment orders (P1-19aw1; Call to Arms went and Swear a Vow came in B-09b, Lend the King's Arm in B-09c),
+  // the six alignment orders (P1-19aw1; Call to Arms went and Swear a Vow came in B-09b, Lend the King's Arm in B-09c1),
   // each given as an order: a Divine king consecrates a province
   consecrate: {
     howItIsUsed: "a king's order",
@@ -839,7 +839,7 @@ export const ALIGNMENT_ABILITIES = {
     theOtherNamesTheTurnReads: ['swear vow'],
     theNumbers: {},
   },
-  // a Good realm's Lend the King's Arm (B-09c): the king names a hero of his realm and a skill; from that phase to the
+  // a Good realm's Lend the King's Arm (B-09c1): the king names a hero of his realm and a skill; from that phase to the
   // turn's end the hero counts the king's trained level in it in place of his own, and the king counts it at 0 (R-273;
   // neither trained level changes, so no mastery comes of it: R-261). Free, but the king's order for its phase, and
   // given once a turn (R-272, R-256)
@@ -1052,7 +1052,7 @@ export const THE_PARTS_OF_THE_VIEW_ONLY_SOME_CREEDS_READ = {
   // a province's `terror` (its record's `_terrorStacks`, `_terrorTurn`, `_terrorPct` and `_terrorisedBy`), and the
   // report's readings of it (src/views/turn-report.ts's `theTerrorAnEvilRealmSees`)
   'a-provinces-terror': { theCreedsWhoseRealmsReadIt: ['Evil'] },
-  // Watch-fires (B-09c, R-274): the provinces its watch-fires reach (a province's `seen.withinTheWatchFires`), where it
+  // Watch-fires (B-09c1, R-274): the provinces its watch-fires reach (a province's `seen.withinTheWatchFires`), where it
   // sees each hero of a realm at war with it who leads companies, with his best skill (a hero's `topSkill` in the
   // heroes it sees, told as its fame band); the reach is the sight rules' row,
   // THE_PROVINCES_FROM_ITS_LAND_A_GOOD_REALMS_WATCH_FIRES_REACH

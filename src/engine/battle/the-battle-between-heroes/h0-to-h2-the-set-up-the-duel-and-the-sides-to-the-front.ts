@@ -432,7 +432,7 @@ export function theSetUpTheDuelAndTheSidesOfTheBattleBetweenHeroes(
   // since P1-12d32 the sea lift's.
   const atkSide = { heroName: atk.name, leaderless: atkCmdrSlain };
   const defSide = { heroName: def.name, leaderless: defCmdrSlain };
-  // GOOD — Fellowship of the Table (B-09c): the companions beside a living commander add to his Tactical (counted in
+  // GOOD — Fellowship of the Table (B-09c1): the companions beside a living commander add to his Tactical (counted in
   // atkTact and defTact above, 'in a battle'); told on land, where Tactical counts
   if (!isPvPSea) {
     const _atkFellows =

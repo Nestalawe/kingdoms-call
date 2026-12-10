@@ -1,4 +1,4 @@
-// Fellowship of the Table in a duel (B-09c item 3; R-268, R-269): a hero serving a Good realm struck down in a fight
+// Fellowship of the Table in a duel (B-09c1 item 3; R-268, R-269): a hero serving a Good realm struck down in a fight
 // with another hero (a battle's duel, an Encounter, a Challenge, a pursuit, the Defend ambush: the death's caller says
 // so) while a companion stands in his province is not slain: his companions carry him off the field with 1 HP, and he
 // loses one of his magic items, at random, to the hero who struck him down (a Mithril relic never passes). With no

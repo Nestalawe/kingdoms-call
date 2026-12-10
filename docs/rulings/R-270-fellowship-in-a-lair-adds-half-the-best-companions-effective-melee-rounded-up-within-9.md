@@ -2,7 +2,7 @@
 
 - **Decided:** 2026-12-10, a maintainer
 - **Status:** Confirmed
-- **Source:** Building B-09c, 10 December 2026, question 219: Fellowship of the Table adds half the Melee of a Good hero's best companion when he fights a lair's guardians; which Melee, and how is it added? Answer: option 1, as recommended: the companion's effective Melee, items and auras included, half of it rounded up, added to the hero's Melee within Melee's ceiling of 9.
+- **Source:** Building B-09c1, 10 December 2026, question 219: Fellowship of the Table adds half the Melee of a Good hero's best companion when he fights a lair's guardians; which Melee, and how is it added? Answer: option 1, as recommended: the companion's effective Melee, items and auras included, half of it rounded up, added to the hero's Melee within Melee's ceiling of 9.
 - **Enforced by:** [`fellowship-of-the-table-a-good-heros-best-companion-adds-half-his-melee-against-a-lairs-guardians`](../../tests/unit/fellowship-of-the-table-a-good-heros-best-companion-adds-half-his-melee-against-a-lairs-guardians.test.ts), [`the-rule-registry-holds-each-effect-once-in-the-order-of-its-stage`](../../tests/unit/the-rule-registry-holds-each-effect-once-in-the-order-of-its-stage.test.ts)
 
 When a hero of a Good realm fights a lair's guardians, the companion beside him

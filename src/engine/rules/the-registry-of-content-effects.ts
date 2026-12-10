@@ -1482,12 +1482,12 @@ export interface ARaiseOfARestsHeal {
   readonly theFactor: number;
   readonly theRestLineCallsItDivine: boolean;
 }
-/** A Rest as a resting hero's realm's alignment weighs it (resolveRestOrder, B-09c): how many companions stand beside
+/** A Rest as a resting hero's realm's alignment weighs it (resolveRestOrder, B-09c1): how many companions stand beside
  *  him (R-268: theCompanionsOfAHero). */
 export interface ARestAsARealmsAlignmentWeighsIt {
   readonly theCompanionsBesideHim: number;
 }
-/** A hero struck down as his realm's alignment weighs him (handleHeroDeath, B-09c): whether he fell in a fight with
+/** A hero struck down as his realm's alignment weighs him (handleHeroDeath, B-09c1): whether he fell in a fight with
  *  another hero (a battle's duel, an Encounter, a Challenge, a pursuit, the Defend ambush: R-269), as the death's caller
  *  says, and how many companions stand beside him (R-268: theCompanionsOfAHero). */
 export interface AHeroStruckDownAsHisRealmsAlignmentWeighsHim {
@@ -1923,7 +1923,7 @@ export type TheSituationAHerosSkillIsReadIn =
   | 'any'
   | "against a lair's guardians"
   | "in personal combat outside a battle's duel"
-  /** As a battle reads its commander's Tactical (B-09c: Fellowship of the Table counts his companions there): each
+  /** As a battle reads its commander's Tactical (B-09c1: Fellowship of the Table counts his companions there): each
    *  battle's Tactical, commandScore and the Curse's choice. */
   | 'in a battle';
 
@@ -1939,11 +1939,11 @@ export interface AHerosSkillAsARealmsAlignmentWeighsIt {
   /** The vow he holds (B-09b, Swear a Vow), or null for none: a vow's boon raises a skill for the hero who holds it. */
   readonly theVowHeHolds: AVow | null;
   /** The trained level in the skill of each of his companions (R-268: theCompanionsOfAHero), where the situation is a
-   *  battle (B-09c: Fellowship of the Table); none in any other situation. */
+   *  battle (B-09c1: Fellowship of the Table); none in any other situation. */
   readonly theTrainedLevelsOfHisCompanions: readonly number[];
   /** The level each of his companions counts in the skill anywhere (his items, the auras on him and his realm's rules:
    *  the skill read in 'any', which asks no companion again), where the situation is against a lair's guardians
-   *  (B-09c: Fellowship of the Table, R-270); none in any other situation. */
+   *  (B-09c1: Fellowship of the Table, R-270); none in any other situation. */
   readonly theEffectiveLevelsOfHisCompanions: readonly number[];
 }
 
@@ -2364,7 +2364,7 @@ export interface TheStagesOfEachHookPoint {
       facts: AVictoryAsTheVictorsChoiceWeighsIt,
     ) => TheVictorsChoiceAfterABattle | null;
     /** How an ability of a fallen hero's realm's alignment carries him off the field instead of dying, or nothing (he
-     *  dies): handleHeroDeath, after Battlefield Surgery's roll fails (the alignment abilities' registry, B-09c). */
+     *  dies): handleHeroDeath, after Battlefield Surgery's roll fails (the alignment abilities' registry, B-09c1). */
     readonly "a realm's alignment carries a hero struck down off the field": (
       facts: AHeroStruckDownAsHisRealmsAlignmentWeighsHim,
     ) => AHeroCarriedOffTheField | null;
@@ -2875,7 +2875,7 @@ export interface TheStagesOfEachHookPoint {
     readonly "a realm's alignment raises a rest's heal": () => ARaiseOfARestsHeal;
     /** The factor an ability of a resting hero's realm's alignment multiplies his Rest's whole heal by, after every other
      *  raise and before his most HP holds it, or null when it doesn't (resolveRestOrder: the alignment abilities'
-     *  registry, B-09c's Fellowship of the Table, R-271; handed how many companions stand beside him). */
+     *  registry, B-09c1's Fellowship of the Table, R-271; handed how many companions stand beside him). */
     readonly "a realm's alignment multiplies a rest's whole heal": (
       facts: ARestAsARealmsAlignmentWeighsIt,
     ) => number | null;

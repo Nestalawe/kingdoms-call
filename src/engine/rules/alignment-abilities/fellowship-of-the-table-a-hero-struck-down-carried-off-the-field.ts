@@ -1,4 +1,4 @@
-// Fellowship of the Table: a hero struck down carried off the field (B-09c, R-269): "fate: a realm's alignment carries
+// Fellowship of the Table: a hero struck down carried off the field (B-09c1, R-269): "fate: a realm's alignment carries
 // a hero struck down off the field", Good's row. A hero of the realm struck down in a fight with another hero, a
 // companion beside him (R-268), keeps the row's hit points and loses the row's count of his magic items to the hero who
 // struck him down. Its numbers are its row's (src/content/alignment-abilities-their-keys-names-numbers-and-words.ts); the

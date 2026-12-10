@@ -31,7 +31,7 @@ export const A_REALMS_ALIGNMENT_RAISES_THE_LEVEL_A_HEROS_SKILL_COUNTS_AT = {
     facts.theTrainedLevel >= GOOD_ALIGNMENT_SKILL.theNumbers.theLeastTrainedLevel.value
       ? GOOD_ALIGNMENT_SKILL.theNumbers.theLevelsHigher.value
       : 0,
-  // Fellowship of the Table (B-09c): in a battle, its row's levels to his Tactical for each companion who has trained it
+  // Fellowship of the Table (B-09c1): in a battle, its row's levels to his Tactical for each companion who has trained it
   // to the row's least level (R-267, R-268); against a lair's guardians, its row's share of the Melee his best companion
   // counts anywhere, rounded up (R-270)
   'fellowship-of-the-table': (facts) => {

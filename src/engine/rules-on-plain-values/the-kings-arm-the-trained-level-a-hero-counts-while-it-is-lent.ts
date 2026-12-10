@@ -1,4 +1,4 @@
-// ── THE KING'S ARM: THE TRAINED LEVEL A HERO COUNTS WHILE IT IS LENT (B-09c item 7; R-273) ──
+// ── THE KING'S ARM: THE TRAINED LEVEL A HERO COUNTS WHILE IT IS LENT (B-09c1 item 7; R-273) ──
 // Lend the King's Arm (a Good king's order: orders/alignment/lend-the-kings-arm-a-good-kings-order-to-lend-a-hero-his-
 // level-in-a-skill.ts) writes the lend on both heroes: on the hero, the skill and the king's trained level in it; on the
 // king, the skill. Each is stamped with the turn it was lent in, and the new turn takes both away

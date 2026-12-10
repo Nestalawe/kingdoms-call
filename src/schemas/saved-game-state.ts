@@ -337,7 +337,7 @@ export const CharacterSchema = z.object({
   _leaderlessHost: z.boolean().optional(),
   // the turn the hero worked Vanish (Thief 9)
   _vanishTurn: z.number().optional(),
-  // Lend the King's Arm (B-09c, R-273): on the hero lent it, the skill, the king's trained level in it, and the turn;
+  // Lend the King's Arm (B-09c1, R-273): on the hero lent it, the skill, the king's trained level in it, and the turn;
   // on the king, the skill and the turn. The new turn takes both away. Optional, so an older save meets it
   _theKingsArm: z.object({ skill: z.string(), level: z.number(), turn: z.number() }).optional(),
   _theArmHeLent: z.object({ skill: z.string(), turn: z.number() }).optional(),

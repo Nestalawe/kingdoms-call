@@ -6,7 +6,7 @@
 // if the king alone gives it; the rulebook's creed section ("The Seven Alignments") has an entry of that name, marked
 // "(king" if and only if the king alone gives it, stating each of its numbers in the words its row gives; and the
 // intro's table "The seven alignments" gives its name as its creed's signature action (a creed of two, Good since
-// B-09c, gives each on its own line of the cell), with the numbers its row says the intro states. Neither table names a signature order with no row. The player page's two texts of its creed (the
+// B-09c1, gives each on its own line of the cell), with the numbers its row says the intro states. Neither table names a signature order with no row. The player page's two texts of its creed (the
 // turn report's summary, ALIGNMENT_SUMMARIES; the join form's description, the alignment's DESCS, read by scan: the one
 // string that opens on the creed in bold) name it, and state each number in the words its row gives for that place
 // (P1-11d9). The GM's statistics label each of the four by its row's name (R-189). So a number, a name, a creed or the
@@ -265,7 +265,7 @@ test("the GM's statistics label each creed order by its row's name (R-189)", () 
   ]);
 });
 
-test('neither table names a signature order with no row, and each creed has one order at most but Good, two (B-09c)', () => {
+test('neither table names a signature order with no row, and each creed has one order at most but Good, two (B-09c1)', () => {
   const names = ROWS.map((row) => row.name);
   expect(theOrdersNamed(theOrdersTable(BOOKS), (cells) => cells[1])).toEqual(names);
   expect(theOrdersNamed(theIntrosTable(BOOKS), (cells) => cells.at(-1)).sort()).toEqual([...names].sort());

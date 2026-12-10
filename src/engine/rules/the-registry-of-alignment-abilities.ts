@@ -325,7 +325,7 @@ export const THE_REGISTRY_OF_ALIGNMENT_ABILITIES = {
       "a sworn hero's bond forbids an order": A_SWORN_HEROS_BOND_FORBIDS_AN_ORDER['swear-a-vow'],
     },
   },
-  // Lend the King's Arm (B-09c): who may give it, as each order's; the lend itself is its resolver's, and the skill it
+  // Lend the King's Arm (B-09c1): who may give it, as each order's; the lend itself is its resolver's, and the skill it
   // leaves each hero the skill reader's (src/engine/rules-on-plain-values/the-kings-arm-the-trained-level-a-hero-
   // counts-while-it-is-lent.ts)
   'lend-the-kings-arm': {
@@ -785,7 +785,7 @@ function theRaiseARealmsAlignmentGivesARestsHeal(theAlignment: string | null | u
 }
 
 /** The runner of "orderOutcome: a realm's alignment multiplies a rest's whole heal" (resolveRestOrder, after every
- *  other raise and before his most HP holds it, B-09c): the factor of the first ability the resting hero's realm's
+ *  other raise and before his most HP holds it, B-09c1): the factor of the first ability the resting hero's realm's
  *  alignment holds, or null when it holds none or it doesn't multiply (the heal as it stands then). */
 export function theFactorARealmsAlignmentMultipliesARestsWholeHealBy(
   theAlignment: string | null | undefined,
@@ -821,7 +821,7 @@ export function theVictorsChoiceARealmsAlignmentGivesAfterABattle(
 }
 
 /** The runner of "fate: a realm's alignment carries a hero struck down off the field" (handleHeroDeath, after
- *  Battlefield Surgery's roll fails, B-09c): how the first ability the fallen hero's realm's alignment holds (R-260: the
+ *  Battlefield Surgery's roll fails, B-09c1): how the first ability the fallen hero's realm's alignment holds (R-260: the
  *  realm he serves) carries him off, or null when it holds none or doesn't carry him (he dies). */
 export function howARealmsAlignmentCarriesAHeroStruckDownOffTheField(
   theAlignment: string | null | undefined,

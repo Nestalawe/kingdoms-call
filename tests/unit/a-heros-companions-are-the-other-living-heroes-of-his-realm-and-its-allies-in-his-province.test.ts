@@ -1,4 +1,4 @@
-// A hero's companions are the other living heroes of his realm and of its allies in his province (B-09c item 1;
+// A hero's companions are the other living heroes of his realm and of its allies in his province (B-09c1 item 1;
 // R-268): Fellowship of the Table's four parts (a battle's Tactical, a duel's rescue, a lair's Melee, a Rest's heal)
 // each ask the one helper who stands beside a Good hero. A companion serves his realm or a realm allied to it, stands in
 // his province and lives; the hero is never his own companion; a hero of a realm at peace or at war with his, a

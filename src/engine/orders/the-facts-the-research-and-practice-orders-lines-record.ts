@@ -138,7 +138,7 @@ export type TheFactOfTheResearchAndPracticeOrdersLine =
       /** A Divine realm's blessing lifts the healing by half. */
       isDivine: boolean;
     }
-  /** Fellowship of the Table (B-09c, R-271): a companion beside him, his Rest's whole heal times this factor. */
+  /** Fellowship of the Table (B-09c1, R-271): a companion beside him, his Rest's whole heal times this factor. */
   | { kind: "a hero's companions tend him as he rests"; heroName: string; factor: number }
   | { kind: 'a hero lacks the Sage mastery for a Research Breakthrough'; heroName: string }
   | { kind: 'a Research Breakthrough finds every discovery already made'; heroName: string }

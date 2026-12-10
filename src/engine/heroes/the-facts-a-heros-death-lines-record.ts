@@ -134,7 +134,7 @@ export type TheFactOfAHerosDeathsLine =
       chance: number;
       roll: number;
     }
-  /** Fellowship of the Table (B-09c, R-269): a hero struck down by another hero, a companion beside him, carried off
+  /** Fellowship of the Table (B-09c1, R-269): a hero struck down by another hero, a companion beside him, carried off
    *  with these hit points; the items he lost, by name, and the hero who struck him down, who takes them (none: no one
    *  took them). */
   | {

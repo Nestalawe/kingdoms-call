@@ -2,7 +2,7 @@
 
 - **Decided:** 2026-12-10, a maintainer
 - **Status:** Confirmed
-- **Source:** Building B-09c, 10 December 2026, question 217: Fellowship of the Table gives a Good hero something for each companion in his province; who is a companion? Answer: option 1, as recommended: every other living hero of his realm or of its allies standing in his province.
+- **Source:** Building B-09c1, 10 December 2026, question 217: Fellowship of the Table gives a Good hero something for each companion in his province; who is a companion? Answer: option 1, as recommended: every other living hero of his realm or of its allies standing in his province.
 - **Enforced by:** [`a-heros-companions-are-the-other-living-heroes-of-his-realm-and-its-allies-in-his-province`](../../tests/unit/a-heros-companions-are-the-other-living-heroes-of-his-realm-and-its-allies-in-his-province.test.ts)
 
 A Good hero's companions are the other living heroes standing in his province who serve his realm or a realm allied

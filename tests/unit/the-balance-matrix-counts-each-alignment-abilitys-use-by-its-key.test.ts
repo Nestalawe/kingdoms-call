@@ -202,7 +202,7 @@ describe('each kind of rule', () => {
       'the Good defender, not the Good attacker',
     ).toEqual({ 4: 1 });
   });
-  test('Fellowship of the Table in a battle (B-09c): the Good side whose companions stand beside its commander', () => {
+  test('Fellowship of the Table in a battle (B-09c1): the Good side whose companions stand beside its commander', () => {
     const theAttackers = aLine({ kind: "the attacker's companions stand beside him", actor: 4, targets: [4, 1] });
     const theDefenders = aLine({ kind: "the defender's companions stand beside him", actor: 1, targets: [1, 4] });
     expect(theUsesOf('fellowship-of-the-table', aTurn({ lines: [theAttackers, theDefenders] }))).toEqual({ 4: 2 });
@@ -210,7 +210,7 @@ describe('each kind of rule', () => {
     const aNeutrals = aLine({ kind: "the attacker's companions stand beside him", actor: 3, targets: [3, 4] });
     expect(theUsesOf('fellowship-of-the-table', aTurn({ lines: [aNeutrals] }))).toEqual({});
   });
-  test('Fellowship of the Table in a duel, a lair and a Rest (B-09c, R-269 to R-271): the realm whose hero it names', () => {
+  test('Fellowship of the Table in a duel, a lair and a Rest (B-09c1, R-269 to R-271): the realm whose hero it names', () => {
     const theWorld = {
       ...WORLD,
       characters: [

@@ -2,7 +2,7 @@
 
 - **Decided:** 2026-12-10, a maintainer
 - **Status:** Confirmed
-- **Source:** Building B-09c, 10 December 2026, question 216: Fellowship of the Table adds 1 to a Good commander's Tactical for each companion with Tactical; may it go above Tactical's usual ceiling of 5? Answer: option 1, as recommended: no, it stays within the ceiling of 5.
+- **Source:** Building B-09c1, 10 December 2026, question 216: Fellowship of the Table adds 1 to a Good commander's Tactical for each companion with Tactical; may it go above Tactical's usual ceiling of 5? Answer: option 1, as recommended: no, it stays within the ceiling of 5.
 - **Enforced by:** [`fellowship-of-the-table-a-good-commanders-companions-add-to-his-tactical-in-a-battle`](../../tests/unit/fellowship-of-the-table-a-good-commanders-companions-add-to-his-tactical-in-a-battle.test.ts), [`the-rule-registry-holds-each-effect-once-in-the-order-of-its-stage`](../../tests/unit/the-rule-registry-holds-each-effect-once-in-the-order-of-its-stage.test.ts)
 
 In a battle, each companion of a Good commander (R-268) who has Tactical 1 or more adds 1 to the commander's Tactical,

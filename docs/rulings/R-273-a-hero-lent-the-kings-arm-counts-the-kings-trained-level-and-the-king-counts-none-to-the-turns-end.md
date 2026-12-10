@@ -2,7 +2,7 @@
 
 - **Decided:** 2026-12-10, a maintainer
 - **Status:** Confirmed
-- **Source:** Building B-09c, 10 December 2026, question 222: which level does the hero lent the King's Arm count, and for how long? Answer: option 1, as recommended: the king's trained level, from the phase it is given to the turn's end; no mastery comes of it.
+- **Source:** Building B-09c1, 10 December 2026, question 222: which level does the hero lent the King's Arm count, and for how long? Answer: option 1, as recommended: the king's trained level, from the phase it is given to the turn's end; no mastery comes of it.
 - **Enforced by:** [`lend-the-kings-arm-a-good-king-lends-a-hero-his-trained-level-in-a-skill`](../../tests/unit/lend-the-kings-arm-a-good-king-lends-a-hero-his-trained-level-in-a-skill.test.ts)
 
 From the phase the king lends it to the end of the turn, the hero counts the king's trained level in the named skill in

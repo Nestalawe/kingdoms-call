@@ -685,7 +685,7 @@ export function resolveRestOrder(turnContext: TurnContext, c: Character, prov: P
   }); // rest discoveries (the discoveries' registry's since plan P1-19ad: "orderOutcome: a realm's discoveries add to a
   // rest's heal"; the home is a question, asked only by an effect for the home, on the realm's ground, as before)
   heal += theHealTheRestersItemsAdd({ hisMaximumHp: c.maxHp }, activeItems(c)); // Iron Heart Talisman: +10% of max HP recovered (the items' registry, plan P1-19o)
-  // Fellowship of the Table (B-09c, R-271: "orderOutcome: a realm's alignment multiplies a rest's whole heal"): the
+  // Fellowship of the Table (B-09c1, R-271: "orderOutcome: a realm's alignment multiplies a rest's whole heal"): the
   // whole heal, after every raise above, times its factor when a companion stands beside him (R-268)
   const theFactorHisCompanionsMultiplyItBy = theFactorARealmsAlignmentMultipliesARestsWholeHealBy(hisRealm?.alignment, {
     theCompanionsBesideHim: theCompanionsOfAHeroAsTheTurnStands(turnContext, c).length,
@@ -700,7 +700,7 @@ export function resolveRestOrder(turnContext: TurnContext, c: Character, prov: P
       healed: heal,
       hp: c.hp,
       maxHp: c.maxHp,
-      // the Divine Rest's raise alone, not any raise of the heal (B-09c)
+      // the Divine Rest's raise alone, not any raise of the heal (B-09c1)
       isDivine: doesARealmsAlignmentsRaiseMakeARestDivine(hisRealm?.alignment),
     },
     audience: { actor: c.player, realms: [c.player] },

@@ -1,4 +1,4 @@
-// B-09c, item 6: Watch-fires (R-274). A Good realm sees every hero of a realm at war with it who leads companies in a
+// B-09c1, item 6: Watch-fires (R-274). A Good realm sees every hero of a realm at war with it who leads companies in a
 // province within 2 of its land that it has seen before (one its `_provMemory` holds), with his best skill told as a
 // fame band and his host's rough size. Not a hero three provinces off, not one in a province it has never seen, not one
 // travelling alone, not one of a realm it isn't at war with, and not for a realm of another creed. Within 1 of its

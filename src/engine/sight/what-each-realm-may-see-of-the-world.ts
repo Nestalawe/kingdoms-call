@@ -156,7 +156,7 @@ export interface OtherHeroAsSeen {
   alignment?: AsItIs<string>;
   /** In the list of the heroes it sees, a hero who serves no realm: his temper, his fame (his best skill, topSkillOf)
    *  and what hiring him costs this realm (heroHireWage; null: he won't serve it, or he guards the province). A hero of
-   *  a realm its watch-fires show (B-09c, R-274): his fame alone. */
+   *  a realm its watch-fires show (B-09c1, R-274): his fame alone. */
   temper?: AsItIs<string>;
   topSkill?: { skill: string; level: number } | null;
   hireWage?: number | null;
@@ -277,7 +277,7 @@ export interface HowSeen {
   /** Next to a province it owns, and not its own. */
   nextToOwned: boolean;
   /** For a realm whose creed reads the watch-fires (its part 'the-watch-fires'; for any other, none): whether they
-   *  reach it (B-09c, R-274: within 2 of its land, not its own, and remembered), where it sees each hero of a realm at
+   *  reach it (B-09c1, R-274: within 2 of its land, not its own, and remembered), where it sees each hero of a realm at
    *  war with it who leads companies. */
   withinTheWatchFires?: boolean;
   /** The hero it watches by Clairvoyance ends the turn here. */
@@ -524,7 +524,7 @@ export function playerView(state: GameState, realm: number, itsLines?: WhatItsLi
   // the sight rule's three sources, as the report reads them (the sight rule's, src/engine/sight/)
   const sightSources = { owned: ownedProvIds, heroesThere: ownCharLocs, spied: spiedThisTurn };
   const mem = player._provMemory ?? {};
-  // its watch-fires (B-09c, R-274), for a realm whose creed reads them: the provinces they reach, by its memory
+  // its watch-fires (B-09c1, R-274), for a realm whose creed reads them: the provinces they reach, by its memory
   const itReadsTheWatchFires = doesARealmOfTheAlignmentReadThePart('the-watch-fires', player.alignment);
   const withinTheWatchFires = itReadsTheWatchFires
     ? theProvincesTheWatchFiresReach(state, ownedProvIds, new Set(Object.keys(mem).map(Number)))
@@ -620,7 +620,7 @@ export function playerView(state: GameState, realm: number, itsLines?: WhatItsLi
           }
         : {}),
       ...(list === 'itSees' && h.player !== null ? { untargetable: encounterUntargetableReason(c) } : {}),
-      // a hero its watch-fires show (B-09c, R-274): his best skill, which the report tells as its fame band
+      // a hero its watch-fires show (B-09c1, R-274): his best skill, which the report tells as its fame band
       ...(list === 'itSees' && h.player !== null && theWatchFiresShowHim(state, realm, c, mapSight)
         ? { topSkill: topSkillOf(skillsOf(c)) }
         : {}),
@@ -895,7 +895,7 @@ export function playerView(state: GameState, realm: number, itsLines?: WhatItsLi
       owned || heroThere || spied || nextToSpied
         ? theHeroesTheSightRulePassesHere()
         : nextToOwned || withinItsWatchFires
-          ? theHeroesLeadingArmiesNextToItsLand() // and those its watch-fires show (B-09c, R-274), as the rule passes them
+          ? theHeroesLeadingArmiesNextToItsLand() // and those its watch-fires show (B-09c1, R-274), as the rule passes them
           : null;
     const heroesOnTheMap = heroesTheMapShowsHere?.map((c) => heroAsSeen(c, 'map')) ?? null;
     const heroesInItsProvinceIntelligence =

@@ -2,7 +2,7 @@
 
 - **Decided:** 2026-12-10, a maintainer
 - **Status:** Confirmed
-- **Source:** Building B-09c, 10 December 2026, question 218: Fellowship of the Table carries a Good hero struck down in a duel off the field; which fights count as a duel, and does he lose anything? Answer: option 1, as recommended: every fight between two heroes counts, and he loses one random magic item to the winner.
+- **Source:** Building B-09c1, 10 December 2026, question 218: Fellowship of the Table carries a Good hero struck down in a duel off the field; which fights count as a duel, and does he lose anything? Answer: option 1, as recommended: every fight between two heroes counts, and he loses one random magic item to the winner.
 - **Enforced by:** [`fellowship-of-the-table-carries-a-good-hero-struck-down-by-another-hero-off-the-field`](../../tests/unit/fellowship-of-the-table-carries-a-good-hero-struck-down-by-another-hero-off-the-field.test.ts)
 
 A hero of a Good realm struck down in any fight with another hero, with a companion beside him

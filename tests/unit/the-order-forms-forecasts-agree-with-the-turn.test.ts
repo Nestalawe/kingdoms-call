@@ -289,7 +289,7 @@ describe('the orders: what the order form offers a hero (P1-11d3)', () => {
     expect(differences(list)).toEqual([]);
     // 16 fewer since B-09b: Call to Arms by the king and a hero of each creed, and by the two cards that offer every order;
     // then 17 more: Swear a Vow by the same, and by a sworn hero of a Good realm
-    // then 16 more: Lend the King's Arm by the king and a hero of each creed, and by the two cards (B-09c)
+    // then 16 more: Lend the King's Arm by the king and a hero of each creed, and by the two cards (B-09c1)
     expect(list.length).toBe(229);
     // the gloves' Thief is offered Steal, as the turn lets him steal (R-130)
     expect(

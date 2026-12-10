@@ -2,7 +2,7 @@
 
 - **Decided:** 2026-12-10, a maintainer
 - **Status:** Confirmed
-- **Source:** Building B-09c, 10 December 2026, question 220: Fellowship of the Table doubles a Good hero's Rest with a companion in his province; what doubles? Answer: option 1, as recommended: the whole heal, after Divine Rest's and every other raise.
+- **Source:** Building B-09c1, 10 December 2026, question 220: Fellowship of the Table doubles a Good hero's Rest with a companion in his province; what doubles? Answer: option 1, as recommended: the whole heal, after Divine Rest's and every other raise.
 - **Enforced by:** [`fellowship-of-the-table-a-good-hero-resting-with-a-companion-heals-double`](../../tests/unit/fellowship-of-the-table-a-good-hero-resting-with-a-companion-heals-double.test.ts), [`the-rule-registry-holds-each-effect-once-in-the-order-of-its-stage`](../../tests/unit/the-rule-registry-holds-each-effect-once-in-the-order-of-its-stage.test.ts)
 
 When a hero of a Good realm Rests with a companion beside him

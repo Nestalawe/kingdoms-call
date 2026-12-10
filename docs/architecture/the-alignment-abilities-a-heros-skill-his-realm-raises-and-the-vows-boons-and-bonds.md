@@ -62,7 +62,7 @@ line ("a sworn hero's bond holds back a skill's rise"), the phase's one rise spe
 
 ## A hero's companions
 
-Fellowship of the Table (B-09c) gives a Good hero something for each companion beside him. Who is a companion is one
+Fellowship of the Table (B-09c1) gives a Good hero something for each companion beside him. Who is a companion is one
 helper, `theCompanionsOfAHero`
 (`rules-on-plain-values/a-heros-companions-the-other-living-heroes-of-his-realm-and-its-allies-in-his-province.ts`):
 the other living heroes in his province who serve his realm or a realm allied to it, in the order the heroes stand; never himself, never a hero of a

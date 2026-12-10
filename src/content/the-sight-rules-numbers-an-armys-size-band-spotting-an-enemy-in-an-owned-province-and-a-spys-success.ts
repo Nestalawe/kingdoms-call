@@ -11,7 +11,7 @@ export const THE_MOST_UNITS_EACH_BAND_OF_AN_ARMYS_SIZE_NAMES = {
   aLargeHost: 15,
 } as const;
 
-/** Watch-fires (B-09c, R-274): how many provinces from the land a realm holds its watch-fires reach (1: those next to
+/** Watch-fires (B-09c1, R-274): how many provinces from the land a realm holds its watch-fires reach (1: those next to
  *  it). A realm reads it where its view's part 'the-watch-fires' says (THE_PARTS_OF_THE_VIEW_ONLY_SOME_CREEDS_READ). */
 export const THE_PROVINCES_FROM_ITS_LAND_A_GOOD_REALMS_WATCH_FIRES_REACH = 2;
 

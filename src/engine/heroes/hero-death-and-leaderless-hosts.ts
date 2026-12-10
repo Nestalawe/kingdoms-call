@@ -372,7 +372,7 @@ export function abandonHostOnFlight(
 // It resolves the death FIRST, then writes the line: "slain" only when the hero really died; "at
 // death's door, but not slain" when Battlefield Surgery saves them, with the surgery line
 // straight after it; nothing of its own when they vanished or escaped (those write their own
-// line). Fellowship of the Table's carrying off (B-09c) is told as the surgeons' save is. Returns what handleHeroDeath
+// line). Fellowship of the Table's carrying off (B-09c1) is told as the surgeons' save is. Returns what handleHeroDeath
 // returns (false = they live). The caller hands the line's fact ("a hero is slain
 // outside a battle", the way he fell a value: P1-12d11) and its place (audience, hero, province), as notifyTarget does.
 export function reportHeroFall(
@@ -517,7 +517,7 @@ export function handleHeroDeath(
     if (Array.isArray(opts.lines)) opts.lines.push({ type: 'combat', fact, place, priv });
     else emit(turnContext, { type: 'combat', fact, ...place });
   };
-  // FELLOWSHIP OF THE TABLE (B-09c, R-269): a hero struck down in a fight with another hero, a companion beside him
+  // FELLOWSHIP OF THE TABLE (B-09c1, R-269): a hero struck down in a fight with another hero, a companion beside him
   // (R-268), is carried off the field by his realm's alignment ("fate: a realm's alignment carries a hero struck down
   // off the field", the alignment abilities' registry), losing magic items to the hero who struck him down. Asked here,
   // and taken after Battlefield Surgery's roll: if the surgeons save him he loses nothing, and if they fail his

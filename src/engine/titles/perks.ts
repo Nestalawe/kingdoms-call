@@ -239,7 +239,7 @@ type SkillsAsTheseRead =
   | ({ skills?: Readonly<Record<string, number | undefined>> | null | undefined } & AHeroAsTheKingsArmReadsHim)
   | null
   | undefined;
-/** A hero's trained level in a skill as its effect reads it (up to 9): the level a lent King's Arm leaves him (B-09c,
+/** A hero's trained level in a skill as its effect reads it (up to 9): the level a lent King's Arm leaves him (B-09c1,
  *  R-273: the king's in a skill lent him, 0 in one he lent), else the save's. */
 export function skillLevel(c: SkillsAsTheseRead, stat: string) {
   return c ? theTrainedLevelOfASkill(theTrainedLevelAHeroCounts(c, stat)) : 0;

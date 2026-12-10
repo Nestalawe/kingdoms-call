@@ -62,7 +62,7 @@ export function totalInit(c: { readonly skills?: Readonly<SkillLevels> | null | 
 // Delegates to the module-level implementation (see skillBonusBreakdown) so the engine and the
 // player report cannot disagree about what a character's skills actually are. Equipped items only
 //, minus any Curse, plus the Crown of Command aura; capped 0..5. Read in a situation (B-09b: a vow's lair or its
-// personal combat; B-09c: a battle, where Fellowship of the Table counts his companions among the turn's heroes and
+// personal combat; B-09c1: a battle, where Fellowship of the Table counts his companions among the turn's heroes and
 // relations), a rule that raises the skill only there counts too; 'any' where the caller names none.
 // Its return type (plan P1-10b6's claim, checked since P1-10b18): a number, for a hero. It takes a hero, never none
 // (skillBonusBreakdown counts no total for none), and reads his total through a check that holds it.
@@ -77,7 +77,7 @@ export function effStat(
     effSkillOf(c, stat, G.characters ?? [], theAlignmentOfTheRealmAHeroServes(G.players, c), theSituation, G.relations),
   );
 }
-/** The levels a hero's companions add to his skill in a situation, as the turn stands (B-09c: Fellowship of the Table;
+/** The levels a hero's companions add to his skill in a situation, as the turn stands (B-09c1: Fellowship of the Table;
  *  theLevelsAHerosCompanionsAddToHisSkill, handed the world's heroes, his realm's alignment and the relations). */
 export function theLevelsAHerosCompanionsAddAsTheTurnStands(
   turnContext: { readonly G: TheStateAsTheseReadIt },

@@ -48,7 +48,7 @@ const army = () => ({ type: 'Shieldwall Levies', quality: 'Average', race: 'Huma
  *  holds 14 and its `_spiedProvincesLastTurn` 21; its `_clairCharThisTurn` names realm 1's hero in 19. Realm 1 (Varn)
  *  holds 3 and 21; its heroes stand in 19, 13, 15, 20 and 23; a wanderer stands in 17. The two realms are at war; five
  *  graves lie in 7, 12, 14, 21 and 0. With `aThirdHeroOfItsOwn`, a third hero of realm 0 stands in 8. With
- *  `watchFires` (B-09c, R-274), the two realms stand at war (realm 0 is Good), its `_provMemory` holds 9 too (2 off its
+ *  `watchFires` (B-09c1, R-274), the two realms stand at war (realm 0 is Good), its `_provMemory` holds 9 too (2 off its
  *  land), and a hero of realm 1 leading a company stands there, Melee 3 his best. */
 function stagedWorld({ aThirdHeroOfItsOwn = false, watchFires = false } = {}): GameState {
   const provinces = Array.from({ length: COLS * ROWS }, (_, id) => ({
@@ -265,7 +265,7 @@ describe("the bots' copy of the sight rule", () => {
     ).toEqual([0, 1, 3, 4, 5, 6]);
   });
 
-  test("the bots' copy accounts for the hero its view's watch-fires show (B-09c, R-274), as the report's copy lists him", () => {
+  test("the bots' copy accounts for the hero its view's watch-fires show (B-09c1, R-274), as the report's copy lists him", () => {
     const G = stagedWorld({ watchFires: true });
     const view = playerView(G, 0);
     expect(

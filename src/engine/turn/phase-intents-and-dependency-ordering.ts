@@ -219,7 +219,7 @@ export function orderPhaseActors(
   const heroes = [...intents.values()].map(({ c }) => ({
     id: c.id,
     action: normaliseAction((turnOrders[c.id] ?? [])[ph]),
-    // each hero's skills as he counts them (a lent King's Arm among them: B-09c, R-273)
+    // each hero's skills as he counts them (a lent King's Arm among them: B-09c1, R-273)
     skills: theSkillsAHeroCounts(c),
     c,
   }));
