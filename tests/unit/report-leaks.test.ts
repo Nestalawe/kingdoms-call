@@ -11,7 +11,7 @@
 // enemy hero's hit-point rise, the `af9c247` leak; a private line two realms read; an unmet realm named in a line or
 // another section; an invisible hero on the map, in the list of the reader's own provinces, in a sighting, in a line
 // later in the phase he cast it or after it, in spy activity; a private line in province events, P1-12a1) breaks only
-// its own check, saying what leaked; what they allow (Clairvoyance, a line the reader is a party to, a realm met
+// its own check, saying what leaked; what they allow (Clairvoyance, the phase an invisible hero leads a force into a battle (R-158), a line the reader is a party to, a realm met
 // through its hero, the game over, a Charm's caster, a namesake, the longest name first, lines before the cast, the
 // hero's deeds on the reader and what follows, title intelligence); in spy activity (R-118) another realm's hit-point
 // rise breaks it, as in the chronicle, and a rival's deed (his Call to Arms) doesn't, though two chronicles reading it
@@ -418,6 +418,32 @@ test("a line of the reader's own order naming an invisible hero breaks the check
     line(r, 0, fight);
   };
   expect(leaks(turn(others))).toEqual(['an unseen hero']);
+});
+
+test('an invisible hero who leads a force into a battle is seen in that phase (R-158), and hidden again after', () => {
+  // Corin recruits a company in phase 2 and defends with it against Aldo, losing it: his force is drawn up for the
+  // battle (its marker line in the GM log), so in that phase Invisibility hides him from no one; in phase 3, alone
+  // again, it does. He led no armies when the turn began, nor at its end.
+  const force = '⚑FORCE⚑' + JSON.stringify({ name: 'Corin the Grey (Coldharbour)', role: 'defender', armies: [] });
+  const rally = '🛡 The standing troops of Coldmere rally to Corin the Grey: the garrison joins the defence.';
+  const later = 'Aldo the Bold glimpses Corin the Grey on the road.';
+  const battle = (t: Turn, r: RealmReport[]) => {
+    t.gmLog.push({ text: force, actor: 0, targets: [0, 2], charId: 10, phase: 2 });
+    t.gmLog.push({ text: rally, actor: 0, targets: [0, 2], charId: 10, phase: 2 });
+    line(r, 0, rally);
+  };
+  expect(leaks(turn(battle)), 'the phase he led his force: seen').toEqual([]);
+  const after = (t: Turn, r: RealmReport[]) => {
+    battle(t, r);
+    t.gmLog.push({ text: later, actor: 0, targets: [0], charId: 10, phase: 3 });
+    line(r, 0, later, 3);
+  };
+  expect(
+    checkLeaks(turn(after)).flatMap((b) => b.what),
+    'the phase after, alone again: hidden',
+  ).toEqual([
+    `realm 0 reads of Corin the Grey (id 12, invisible from phase 1) in phase 3, in a line of its own order, at lastTurnLog[5]: "${later}"`,
+  ]);
 });
 
 // ── THE AUDIENCE CHECK (P1-12b3) ────
