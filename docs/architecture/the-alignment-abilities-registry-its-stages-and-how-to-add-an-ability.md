@@ -219,6 +219,7 @@ A new mark is an optional field of the save, with its read, lay and wipe here.
 - **The parts of the view only some creeds read** are `THE_PARTS_OF_THE_VIEW_ONLY_SOME_CREEDS_READ`, a table beside
   the rows (B-06bx): each part by its slug, named by the fields it holds, and the creeds whose realms read it. The view
   and the turn's report ask `doesARealmOfTheAlignmentReadThePart` (`src/engine/sight/what-each-realm-may-see-of-the-world.ts`).
+  Good's `the-watch-fires` (R-274): the sight rule's `theWatchFiresShowHim` keeps a list a later hiding rule joins.
   With it, no function of the portal, the views or the shared rules names a creed (`alignmentChecksOutsideTheEngine`
   is 0).
 - **The creed discoveries, the alignment-only items and guardians' Anathema** keep their own registries. A row names

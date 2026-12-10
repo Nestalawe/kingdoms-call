@@ -1052,6 +1052,11 @@ export const THE_PARTS_OF_THE_VIEW_ONLY_SOME_CREEDS_READ = {
   // a province's `terror` (its record's `_terrorStacks`, `_terrorTurn`, `_terrorPct` and `_terrorisedBy`), and the
   // report's readings of it (src/views/turn-report.ts's `theTerrorAnEvilRealmSees`)
   'a-provinces-terror': { theCreedsWhoseRealmsReadIt: ['Evil'] },
+  // Watch-fires (B-09c, R-274): the provinces its watch-fires reach (a province's `seen.withinTheWatchFires`), where it
+  // sees each hero of a realm at war with it who leads companies, with his best skill (a hero's `topSkill` in the
+  // heroes it sees, told as its fame band); the reach is the sight rules' row,
+  // THE_PROVINCES_FROM_ITS_LAND_A_GOOD_REALMS_WATCH_FIRES_REACH
+  'the-watch-fires': { theCreedsWhoseRealmsReadIt: ['Good'] },
 } as const satisfies Readonly<Record<string, APartOfTheViewOnlySomeCreedsRead>>;
 
 /** A slug of a part of the view only some creeds read: a key of THE_PARTS_OF_THE_VIEW_ONLY_SOME_CREEDS_READ. */
