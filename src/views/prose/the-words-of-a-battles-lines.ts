@@ -74,6 +74,15 @@ function theShieldOfTheRealmsStrengthDefending(): string {
   return String(ALIGNMENT_ABILITIES['shield-of-the-realm'].theNumbers.theStrengthDefending.value);
 }
 
+/** The strength a host of a Good realm or its ally fights at defending the other's province (B-09c2 item 11): its
+ *  row's factor, as the lines write it after "×". */
+function theStrengthDefendingTheAllysLand(): string {
+  return String(
+    ALIGNMENT_ABILITIES['a-good-realm-and-its-ally-fight-harder-defending-each-others-land'].theNumbers
+      .theStrengthDefendingTheAllysLand.value,
+  );
+}
+
 /** A unit ability's name, as its content row holds it (Decision 5: a line names an ability from the content). */
 function theNameOfTheAbility(slug: UnitAbilitySlug): string {
   return UNIT_ABILITIES_THE_REGISTRY_HOLDS[slug].name;
@@ -1039,6 +1048,8 @@ export function theWordsOfABattlesLine(fact: TheFactOfABattlesLine): string {
       return `  🏰 ${theLabelOfASide(fact.atkName)}'s siegecraft wears down the defenders' fortifications (province bonus −${fact.siegecraft.toFixed(2)}).`;
     case "the defender's host defends ground held justly":
       return `🛡 Shield of the Realm — ${theLabelOfASide(fact.defName)}'s host defends its realm's own ground (×${theShieldOfTheRealmsStrengthDefending()} defence).`;
+    case "the defender's host defends its ally's ground":
+      return `🛡 ${theLabelOfASide(fact.defName)}'s host stands in the defence of ${fact.provName}, its ally's ground (×${theStrengthDefendingTheAllysLand()} defence).`;
     case "the attacker's companions stand beside him":
       return `🤝 Fellowship of the Table — ${theLabelOfASide(fact.atkName)}'s companions stand beside him (+${String(fact.levels)} Tactical).`;
     case "the defender's companions stand beside him":

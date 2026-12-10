@@ -29,6 +29,7 @@ import {
   A_REALMS_ALIGNMENT_HOLDS_A_BEATEN_HOST_ON_THE_FIELD,
   A_REALMS_ALIGNMENT_STRENGTHENS_A_UNIT_BY_ITS_REIGN_OF_FEAR,
   A_REALMS_ALIGNMENT_STRENGTHENS_A_UNIT_IN_THE_WILD,
+  A_REALMS_ALIGNMENT_STRENGTHENS_ITS_DEFENCE_OF_ITS_ALLYS_GROUND,
   A_REALMS_ALIGNMENT_STRENGTHENS_ITS_DEFENCE_OF_ITS_OWN_GROUND,
   A_SWORN_COMMANDERS_VOW_STRENGTHENS_HIS_HOST_ATTACKING_OUTSIDE_HIS_REALMS_LAND,
   CONSECRATED_GROUND_WEAKENS_AN_ATTACKERS_HOST,
@@ -385,6 +386,14 @@ export const THE_REGISTRY_OF_ALIGNMENT_ABILITIES = {
   // R-277: read from its row in src/engine/rules-on-plain-values/, which the Defend watch, the march's battle and the
   // bots ask (no stage)
   'a-good-realm-and-its-ally-defend-each-others-land': {},
+  'a-good-realm-and-its-ally-fight-harder-defending-each-others-land': {
+    strength: {
+      "a realm's alignment strengthens its defence of its ally's ground":
+        A_REALMS_ALIGNMENT_STRENGTHENS_ITS_DEFENCE_OF_ITS_ALLYS_GROUND[
+          'a-good-realm-and-its-ally-fight-harder-defending-each-others-land'
+        ],
+    },
+  },
 } satisfies Record<AlignmentAbilitySlug, AlignmentAbilityEntry>;
 
 /** Each stage's order: the entries with an effect at the stage, each once; the runner asks them in this order. */
@@ -404,6 +413,9 @@ export const THE_ORDER_OF_EACH_STAGE_OF_THE_ALIGNMENT_ABILITIES = {
     "a realm's alignment stirs a side's fervour": ['skeletal-fervour', 'savage-fury'],
     "consecrated ground weakens an attacker's host": ['consecrated-ground-weakens-an-unholy-attacker'],
     "a realm's alignment strengthens its defence of its own ground": ['shield-of-the-realm'],
+    "a realm's alignment strengthens its defence of its ally's ground": [
+      'a-good-realm-and-its-ally-fight-harder-defending-each-others-land',
+    ],
     "a sworn commander's vow strengthens his host attacking outside his realm's land": ['the-vow-of-the-banner'],
     "a realm's alignment strengthens a unit in the wild": ['home-of-the-wild'],
     "a realm's alignment strengthens a unit by its reign of fear": ['reign-of-fear'],
@@ -597,6 +609,25 @@ export function theFactorARealmsAlignmentStrengthensItsDefenceOfItsOwnGroundBy(
   const fs = theFactorsOf(theAbilitiesOfTheStageAnAlignmentHolds(theAlignment, STRENGTH[theStage]), (slug) =>
     ENTRIES[slug].strength?.[theStage]?.(),
   );
+  return fs.length === 0 ? null : fs.reduce((theFactor, f) => theFactor * f, 1);
+}
+
+/** The runner of "strength: a realm's alignment strengthens its defence of its ally's ground" (the battle between
+ *  heroes, for a host defending a province of a realm allied with its own, against a realm at war with both, after
+ *  Shield of the Realm's): the factors of the entries either realm's alignment holds, each once, multiplied, or null
+ *  when neither holds one (no line then). */
+export function theFactorARealmsAlignmentStrengthensItsDefenceOfItsAllysGroundBy(
+  theDefendersAlignment: string | null | undefined,
+  theOwnersAlignment: string | null | undefined,
+): number | null {
+  const theStage = "a realm's alignment strengthens its defence of its ally's ground";
+  const theAbilities = [
+    ...new Set([
+      ...theAbilitiesOfTheStageAnAlignmentHolds(theDefendersAlignment, STRENGTH[theStage]),
+      ...theAbilitiesOfTheStageAnAlignmentHolds(theOwnersAlignment, STRENGTH[theStage]),
+    ]),
+  ];
+  const fs = theFactorsOf(theAbilities, (slug) => ENTRIES[slug].strength?.[theStage]?.());
   return fs.length === 0 ? null : fs.reduce((theFactor, f) => theFactor * f, 1);
 }
 

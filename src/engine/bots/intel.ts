@@ -1720,9 +1720,26 @@ export function botBattleForce(
       );
       return { a, base: theCompanysStrength * (sea ? nav : tac), fly, sea };
     }); // flyers take Tactical (2026-09-23c); `a` so the grid can place by type
+  // a hero's host defending a province of a realm allied with its own (B-09c2 item 11), as the computer realm knows
+  // their standing (a pair it isn't in, it doesn't know: no factor), at the rule's factor for the two realms' creeds
+  const theOwner = opts.theOwnerOfTheProvinceItDefends;
+  const theAllysGround =
+    defending &&
+    c?.player != null &&
+    theOwner != null &&
+    theOwner !== c.player &&
+    botRelationRaw(input, c.player, theOwner) === THE_STATES_TWO_REALMS_STAND_IN.allied
+      ? (THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY[
+          'a-good-realm-and-its-ally-fight-harder-defending-each-others-land'
+        ].theRunner(
+          theCreedARealmFightsWithAsTheComputerRealmKnowsIt(input, c.player),
+          theCreedARealmFightsWithAsTheComputerRealmKnowsIt(input, theOwner),
+        ) ?? 1)
+      : 1;
   return (
     battleLineTotal(rows, width, flank, { terrain, tac: Number(csk.tactical) || 0 }) *
-    botFervourMult(input, c, armies, defendingItsOwnProvince, theDefendingRealm)
+    botFervourMult(input, c, armies, defendingItsOwnProvince, theDefendingRealm) *
+    theAllysGround
   );
 }
 // B-17bu (R-043, a maintainer's answer of 4 December): a host of another realm's hero, or of a hero of no realm, that

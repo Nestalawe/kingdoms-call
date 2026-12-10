@@ -51,12 +51,14 @@ import {
   theChanceOfZealARealmsAlignmentGivesASide,
   theChanceOfZealOfADefenderOnConsecratedGround,
   theFactorARealmsAlignmentStrengthensAUnitByItsReignOfFear,
+  theFactorARealmsAlignmentStrengthensItsDefenceOfItsAllysGroundBy,
   theFactorARealmsAlignmentStrengthensItsDefenceOfItsOwnGroundBy,
   theFervourOfASide,
 } from '../../rules/the-registry-of-alignment-abilities.ts';
 import { rollBattleWidth } from '../lines.ts';
 import { ARCHERY_MISSILE_PCT, UNDEAD_SKEL_HERO_FAN, UNDEAD_SKEL_KING_FAN } from '../ladder.ts';
 import { homeFounderOf } from '../../grand-design.ts';
+import { areAllied, areEnemies } from '../../realms/relations-and-captures.ts';
 import { isConsecrated } from '../../world/the-marks-on-a-province-consecrated-ground-terror-and-enslave.ts';
 import { activeItems } from '../../items/equipment.ts';
 import { dispFloor } from '../../rules-on-plain-values/a-number-shown-to-a-player-rounded-down.ts';
@@ -487,6 +489,31 @@ export function theSetUpTheDuelAndTheSidesOfTheBattleBetweenHeroes(
     if (_shieldOfTheRealm !== null) {
       defBonus *= _shieldOfTheRealm;
       narrate(narrative, { kind: "the defender's host defends ground held justly", defName: defSide });
+    }
+  }
+  // GOOD — a host of a Good realm or of its ally defending the other's province, against a realm at war with both, at
+  // the row's factor (B-09c2 item 11), multiplied with the position's other factors (R-258); asked of both realms'
+  // alignments, the defender's and the owner's
+  const theProvincesOwner = prov.owner;
+  if (
+    theProvincesOwner != null &&
+    def.player != null &&
+    def.player !== theProvincesOwner &&
+    areAllied(turnContext, def.player, theProvincesOwner) &&
+    areEnemies(turnContext, def.player, atk.player) &&
+    areEnemies(turnContext, theProvincesOwner, atk.player)
+  ) {
+    const _theAllysGround = theFactorARealmsAlignmentStrengthensItsDefenceOfItsAllysGroundBy(
+      theDefendersRealm?.alignment,
+      G.players[theProvincesOwner]?.alignment,
+    );
+    if (_theAllysGround !== null) {
+      defBonus *= _theAllysGround;
+      narrate(narrative, {
+        kind: "the defender's host defends its ally's ground",
+        defName: defSide,
+        provName: prov.name,
+      });
     }
   }
   {

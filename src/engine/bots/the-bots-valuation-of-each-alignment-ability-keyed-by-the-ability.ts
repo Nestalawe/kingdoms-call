@@ -14,6 +14,7 @@ import type { AlignmentAbilitySlug } from '../../content/alignment-abilities-the
 import {
   doesARealmsAlignmentShieldItsHeroesFromCharm,
   theConquestDoctrineOfARealmsAlignment,
+  theFactorARealmsAlignmentStrengthensItsDefenceOfItsAllysGroundBy,
   theFactorARealmsAlignmentStrengthensItsDefenceOfItsOwnGroundBy,
   theFervourOfASide,
   theGoldARealmsAlignmentClaimsForEachFoeDestroyed,
@@ -256,5 +257,12 @@ export const THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY = {
     how: 'chosen by a pass of the plan',
     thePass:
       "botDefenderPost (specialists.ts): a post's watch counts an ally's land it rides out to as its own, by doesAHostOnDefendOfThisAlignmentRideOutToItsAllysLand; the ride-out and the battle are the turn's",
+  },
+  // its factor defending an ally's province (the runner named), asked with both realms' alignments
+  'a-good-realm-and-its-ally-fight-harder-defending-each-others-land': {
+    how: "asked of the rule's runner, weighed by its kind",
+    theRunner: theFactorARealmsAlignmentStrengthensItsDefenceOfItsAllysGroundBy,
+    whereTheBotsWeighIt:
+      "botBattleForce (intel.ts): a hero's host defending a province of a realm allied with its own, as the computer realm knows the pair's standing",
   },
 } as const satisfies Record<AlignmentAbilitySlug, TheBotsValuationOfAnAlignmentAbility>;

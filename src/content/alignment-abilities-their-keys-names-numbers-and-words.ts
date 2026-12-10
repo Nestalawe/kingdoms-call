@@ -985,6 +985,22 @@ export const ALIGNMENT_ABILITIES = {
     alignment: 'Good',
     theNumbers: {},
   },
+  // B-09c2 item 11: a host of a Good realm or of its ally (either way) defending the other's province, against a realm
+  // at war with both, fights at a factor, multiplied with the battle's other factors (R-258); Shield of the Realm's is
+  // the owner's own, so the two never meet on one side
+  'a-good-realm-and-its-ally-fight-harder-defending-each-others-land': {
+    howItIsUsed: 'always on',
+    alignment: 'Good',
+    theNumbers: {
+      theStrengthDefendingTheAllysLand: {
+        value: 1.25,
+        writtenAs: 'as a multiplier',
+        inItsCreedsSection: 'fights at {N} in its defence',
+        inTheReportsSummary: 'fights at {N} in its defence',
+        inTheJoinForm: "fight at {N} in the defence of each other's provinces",
+      },
+    },
+  },
 } as const satisfies Readonly<Record<string, AnAlignmentAbility>>;
 
 /** An ability's slug: a key of the rows. */

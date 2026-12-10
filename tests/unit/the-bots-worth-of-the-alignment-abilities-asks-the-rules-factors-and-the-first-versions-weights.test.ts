@@ -3,7 +3,7 @@
 // skeletal fervour's factors, the strongest counting, with the bot's own condition of none with no commander; and
 // Shield of the Realm's under the rule's condition, as both battles give it, to a realm defending its own province, its
 // garrison too: botTargetDefence and botBattleForce, and the Spring pass's choice to fall back, runBotPhaseOne, on a
-// bot world), a recruit's worth (botRecruitableTypes' effOf: the savage fury a unit adds to its commander's host, once
+// bot world; and, B-09c2 item 11, the ×1.25 of a host defending its ally's province, botBattleForce), a recruit's worth (botRecruitableTypes' effOf: the savage fury a unit adds to its commander's host, once
 // a host, as the battles count it), the court's size (botHeroCap: one hero more for the realm whose dearest wanderer
 // asks the least, a Neutral realm), the scholars wanted (botSpecialistRoles: one more for a realm whose alignment adds
 // to research) and the Sage level a scholar researches from (botScholarOrders, botRoleWork and botRoleReady: 1 for
@@ -139,6 +139,34 @@ describe("Shield of the Realm in the bots' estimates: as both battles count it, 
   test("a Good realm's garrison of its own province, its host on another realm's province, its host on its own", () => {
     expect(theShareADefenceAdds('Good')).toBe('1.50 1.00 1.50');
     expect(theShareADefenceAdds('Divine')).toBe('1.00 1.00 1.00');
+  });
+});
+
+describe("the ally's ground in the bots' estimates (B-09c2 item 11): a host defending its ally's province", () => {
+  /** Realm 0 of the creed given, allied with realm 2 (Neutral); realm 0's host stands in a province of realm 2's. Returns
+   *  its strength defending there over its strength attacking, as realm 0 weighs it. */
+  const theShareTheAllysGroundAdds = (alignment: string) => {
+    const b = aBotBoard(SEED);
+    const theAllys = b.must(b.ring1[0], 'neighbour');
+    b.own(theAllys, 2);
+    b.G.relations = { ...b.G.relations, '0-2': 'allied' };
+    Object.assign(b.must(b.G.players[0], 'realm 0'), { alignment, race: 'Human' });
+    Object.assign(b.must(b.G.players[2], 'realm 2'), { alignment: 'Neutral', race: 'Human' });
+    const host = b.hero({ player: 0, at: theAllys, troops: 3 });
+    const G = b.state();
+    const weighed = (defending: boolean) =>
+      botBattleForce(theInputAComputerRealmPlansFrom(G, 0), host, null, 'plain', {
+        defending,
+        viewerPi: 0,
+        theOwnerOfTheProvinceItDefends: 2,
+      });
+    return (weighed(true) / weighed(false)).toFixed(2);
+  };
+  test("a Good realm's host defending its ally's province counts the rule's ×1.25; a Divine realm's, nothing", () => {
+    expect({ good: theShareTheAllysGroundAdds('Good'), divine: theShareTheAllysGroundAdds('Divine') }).toEqual({
+      good: '1.25',
+      divine: '1.00',
+    });
   });
 });
 

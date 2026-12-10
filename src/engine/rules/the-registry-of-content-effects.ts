@@ -2268,6 +2268,10 @@ export interface TheStagesOfEachHookPoint {
     /** The factor a realm's alignment strengthens its defence of a province it owns by (both battles, after the
      *  siegecraft, before the own-ground discoveries; the alignment abilities' registry). */
     readonly "a realm's alignment strengthens its defence of its own ground": () => number;
+    /** The factor a host fights at defending a province of a realm allied with its own, when one of the two realms'
+     *  alignments holds it (the battle between heroes, after Shield of the Realm's; the alignment abilities' registry,
+     *  B-09c2 item 11). */
+    readonly "a realm's alignment strengthens its defence of its ally's ground": () => number;
     /** The factor a sworn commander's vow strengthens the host he leads by when it attacks a province outside his
      *  realm's own land, or null when his vow gives none (both battles, among the attacker's whole-force factors; the
      *  alignment abilities' registry, B-09b's Vow of the Banner; handed his vow). */

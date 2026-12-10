@@ -51,6 +51,17 @@ export const A_REALMS_ALIGNMENT_STRENGTHENS_ITS_DEFENCE_OF_ITS_OWN_GROUND = {
   Record<AlignmentAbilitySlug, TheStrengthsStages["a realm's alignment strengthens its defence of its own ground"]>
 >;
 
+/** "strength: a realm's alignment strengthens its defence of its ally's ground": the factor a host of a Good realm or
+ *  of its ally fights at defending the other's province (B-09c2 item 11), multiplied with Shield of the Realm's stage's
+ *  neighbours (R-258). */
+export const A_REALMS_ALIGNMENT_STRENGTHENS_ITS_DEFENCE_OF_ITS_ALLYS_GROUND = {
+  'a-good-realm-and-its-ally-fight-harder-defending-each-others-land': () =>
+    ALIGNMENT_ABILITIES['a-good-realm-and-its-ally-fight-harder-defending-each-others-land'].theNumbers
+      .theStrengthDefendingTheAllysLand.value,
+} satisfies Partial<
+  Record<AlignmentAbilitySlug, TheStrengthsStages["a realm's alignment strengthens its defence of its ally's ground"]>
+>;
+
 /** "strength: a realm's alignment strengthens a unit in the wild": a Creature unit in forest or jungle, at its row's
  *  factor. */
 export const A_REALMS_ALIGNMENT_STRENGTHENS_A_UNIT_IN_THE_WILD = {

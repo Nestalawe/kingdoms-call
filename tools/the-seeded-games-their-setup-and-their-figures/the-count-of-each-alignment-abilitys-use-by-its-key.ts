@@ -629,6 +629,12 @@ export const HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED = {
       { kind: "a defender rides out to his ally's province under attack", realm: 'its actor' },
       { kind: "a defender rides in to meet a host raised in his ally's province", realm: 'its actor' },
     ],
+  }, // B-09c2 item 11: each battle where a host of a Good realm or of its ally defends the other's province at its factor;
+  // the realms it names but its actor (the attacker): the defender's and the owner's (only the realms of its alignment
+  // count)
+  'a-good-realm-and-its-ally-fight-harder-defending-each-others-land': {
+    by: "a line's kind",
+    lines: [{ kind: "the defender's host defends its ally's ground", realm: 'each realm it names but its actor' }],
   },
 } as const satisfies Record<AlignmentAbilitySlug, HowAnAbilitysUseIsCounted>;
 
