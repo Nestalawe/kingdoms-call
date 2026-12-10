@@ -81,6 +81,11 @@ A maintainer answered D-01 to D-07 on 2026-09-29, and D-08 to D-13 on 2026-10-11
   ([a tranche](../architecture/making-a-change-the-six-kinds-and-the-plans-format.md#a-tranche-a-stack-of-pull-requests)).
 - **Standard tools before home-made ones** (2026-12-06): within the npm toolchain, a standard, well-documented tool
   (Vite, Vitest, Playwright, ESLint, Prettier, Zod) is chosen before a tool of our own.
+- **Speed without weaker checks** (2026-12-09): the work is made faster only in ways that keep every check: each test
+  first and failing first, `npm test` and the browser specs before every push, one lane, and a maintainer's merge.
+  Asked on 9 December, the maintainers declined building batches side by side, leaving the tests to CI alone,
+  skipping the fail-first proof, and merging docs-only pull requests automatically. What is done instead:
+  [speeding up the work safely](../ways-of-working/speeding-up-the-work-safely-where-the-time-goes-and-what-to-change.md).
 - **A maintainer merges; agents never** (2026-11-14): [CLAUDE.md](../../CLAUDE.md#rules), "Never" 1.
 - **Break-glass, the one exception** (kept 2026-11-14): when the live site is broken and the pipeline is too slow, the owner
   may run a pull request's rollback himself ([break-glass](../../supabase/README.md#break-glass-the-one-exception)).

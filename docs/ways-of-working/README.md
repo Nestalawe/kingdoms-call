@@ -19,6 +19,7 @@ link to it.
 - [The weekly pass: keeping the game, the code and the docs in step](the-weekly-pass-keeping-the-game-the-code-and-the-docs-in-step.md)
 - [Explaining a pull request: its intent and its impact](explaining-a-pull-request-its-intent-and-its-impact.md)
 - [Writing for people: plain language and the playtester notes](writing-for-people-plain-language-and-the-playtester-notes.md)
+- [Speeding up the work safely: where the time goes, and what to change](speeding-up-the-work-safely-where-the-time-goes-and-what-to-change.md)
 
 Elsewhere: [the decisions](../decisions/README.md), [the rulings](../rulings/README.md),
 [the questions waiting for the maintainers](../questions-for-the-maintainers.md), [the goal and the road](../the-goal-and-the-road.md),

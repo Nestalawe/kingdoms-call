@@ -41,6 +41,8 @@ for the world proof and the ratchet.
 
 **The rest.** [`saves/`](saves/README.md) makes the saved game a test loads to prove an older save still opens.
 [`a-runs-heartbeat/`](a-runs-heartbeat/README.md) says what a run no one watches needs on each heartbeat.
+[`where-the-time-goes/`](where-the-time-goes/README.md) totals the hours this computer's Claude Code sessions spent on
+each kind of work.
 
 ## Which tool uses which
 
@@ -74,6 +76,7 @@ the libraries and the league, never the proof tools.
 - `the-sites-pages/` uses no other tool.
 - `the-tuning-tool/` uses `the-league/`, `the-seeded-games-their-setup-and-their-figures/`.
 - `the-worlds-makings-stage-list/` uses no other tool.
+- `where-the-time-goes/` uses no other tool.
 
 <!-- End of the tools map. -->
 
