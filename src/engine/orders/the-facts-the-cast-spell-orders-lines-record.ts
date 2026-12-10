@@ -183,8 +183,6 @@ export type TheFactOfTheCastSpellOrdersLine =
       provinceName: string;
       /** The tax's multiplier at collection (the prose shows the rise in percent, rounded down). */
       blessedMultiplier: number;
-      byADivineKing: boolean;
-      byADivineRealm: boolean;
       /** The ward's chance to turn aside an enemy Flood, Earthquake, Plague or Part Sea, in percent. */
       wardChance: number;
     } & ACaster)

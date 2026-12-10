@@ -20,7 +20,6 @@ import {
   theFervourOfASide,
   theGoldARealmsAlignmentClaimsForEachFoeDestroyed,
   theReturnARealmsAlignmentGivesItsFallen,
-  theYieldOfABlessARealmsAlignmentGives,
   whatARealmsAlignmentAddsToResearch,
 } from '../rules/the-registry-of-alignment-abilities.ts';
 
@@ -62,7 +61,6 @@ export const THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY = {
   'zeal-of-a-pagan-realm': NOT_VALUED_YET,
   'zeal-of-an-evil-realm': NOT_VALUED_YET,
   'zeal-of-an-undead-realm': NOT_VALUED_YET,
-  'consecrated-ground-doubles-a-defenders-zeal': NOT_VALUED_YET,
   'savage-fury': {
     how: "asked of the rule's runner, weighed by its kind",
     theRunner: theFervourOfASide,
@@ -77,7 +75,6 @@ export const THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY = {
       "botFervourMult (intel.ts): a host's strength in the estimates, the strongest fervour counting; botGeneralship " +
       "(strategy.ts): a king ranks higher as a general when his host's fervour is greater under him",
   },
-  'consecrated-ground-weakens-an-unholy-attacker': NOT_VALUED_YET,
   // its factor defending (the runner named); its half wages are asked of their own runner,
   // theWageOfACompanyOnItsRealmsOwnGround, by botUpkeep (strategy.ts); its ride-out's reach (R-264) is asked of
   // theProvincesARealmsHostOnDefendRidesOutAcross, by botZoneOf (specialists.ts), through the watch's own rule
@@ -119,11 +116,6 @@ export const THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY = {
   'reign-of-fear': NOT_VALUED_YET,
   'the-deathless-march': NOT_VALUED_YET,
   'the-neutral-mercenary-discount': NOT_VALUED_YET,
-  'the-divine-blessing': {
-    how: "asked of the rule's runner, weighed by its kind",
-    theRunner: theYieldOfABlessARealmsAlignmentGives,
-    whereTheBotsWeighIt: 'botCastPlan (spellcraft.ts): a hero leaves the Bless to his king where the king raises it',
-  },
   'creatures-follow-without-a-druid': {
     how: 'chosen by a pass of the plan',
     thePass:
@@ -145,7 +137,6 @@ export const THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY = {
     theRunner: theReturnARealmsAlignmentGivesItsFallen,
     whereTheBotsWeighIt: "botTuning (intel.ts): the realm's overlay, a lower margin for the king to attack",
   },
-  'the-divine-rest': NOT_VALUED_YET,
   'a-pagan-victors-blood-harvest': {
     how: "asked of the rule's runner, weighed by its kind",
     theRunner: theGoldARealmsAlignmentClaimsForEachFoeDestroyed,

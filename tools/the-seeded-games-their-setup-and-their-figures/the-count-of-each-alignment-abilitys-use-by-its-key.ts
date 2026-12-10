@@ -188,14 +188,14 @@ function byAFact<K extends LineFact['kind']>(
 const theRealmOfALinesActor = (line: ALineAsTheCountReadsIt): readonly number[] =>
   line.actor === null ? [] : [line.actor];
 
-/** The seven zeal lines: the attacker's (a battle's, a lair's), the defender's. */
+/** The zeal lines: the attacker's (a battle's, a lair's), the defender's (the consecrated ground's own line went in
+ *  B-09d). */
 const THE_ZEAL_LINES: CountedByALinesKind = {
   by: "a line's kind",
   lines: [
     { kind: "the attacker's forces fight with fanatical zeal", realm: 'its first target' },
     { kind: "the attacker's troops fight with fanatical zeal", realm: 'its first target' },
     { kind: "the defender's forces fight with fanatical zeal", realm: 'its second target' },
-    { kind: 'the defenders fight with fanatical zeal on consecrated ground', realm: 'its second target' },
   ],
 };
 
@@ -294,10 +294,6 @@ export const HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED = {
   'zeal-of-a-pagan-realm': THE_ZEAL_LINES,
   'zeal-of-an-evil-realm': THE_ZEAL_LINES,
   'zeal-of-an-undead-realm': THE_ZEAL_LINES,
-  'consecrated-ground-doubles-a-defenders-zeal': {
-    by: "a line's kind",
-    lines: [{ kind: 'the defenders fight with fanatical zeal on consecrated ground', realm: 'its second target' }],
-  },
   // a side's lines name both realms of the battle: an Evil realm against an Evil realm, both counted
   'savage-fury': {
     by: "a line's kind",
@@ -312,10 +308,6 @@ export const HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED = {
       { kind: "a side's skeletal legions fight with fanaticism under their undead king", realm: 'each realm it names' },
       { kind: "a side's skeletal legions know no fear", realm: 'each realm it names' },
     ],
-  },
-  'consecrated-ground-weakens-an-unholy-attacker': {
-    by: "a line's kind",
-    lines: [{ kind: "the consecrated ground of the province weakens the attacker's host", realm: 'its second target' }],
   },
   // Shield of the Realm (B-09b): its ×1.5, the realm defending its own province, a hero's host or the province's own
   // defenders, and its ride-out beyond next door (counted by these lines alone: its half wages are only a note on the
@@ -379,10 +371,6 @@ export const HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED = {
     by: "a line's kind",
     lines: [{ kind: 'a hero hires a mercenary band', realm: 'its actor' }],
   },
-  'the-divine-blessing': {
-    by: "a line's kind",
-    lines: [{ kind: 'a province is blessed and warded', realm: 'its actor' }],
-  },
   'creatures-follow-without-a-druid': {
     by: 'a stand-in from the state',
     holds: theBeastsLedWithoutTheDruid(CREATURE_ARMIES),
@@ -410,9 +398,6 @@ export const HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED = {
       { kind: 'a Divine hero returns to life on the nearest consecrated ground', realm: 'its actor' },
     ],
   },
-  'the-divine-rest': byAFact('a hero rests and recovers', (fact, line) =>
-    fact.isDivine ? theRealmOfALinesActor(line) : [],
-  ),
   'a-pagan-victors-blood-harvest': {
     by: "a line's kind",
     // the attacker's harvest and the defender's: the line, in the battle's narrative, names both realms (a Pagan against

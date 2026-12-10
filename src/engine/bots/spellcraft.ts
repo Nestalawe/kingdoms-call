@@ -358,25 +358,8 @@ export function botCastPlan(
   // ── ECONOMY ──
   if (lvl('white') >= 1) {
     const own = near.filter((N) => itsOwn(N) && N.terrain !== 'sea').sort((a, b) => (b.tax || 0) - (a.tax || 0))[0];
-    // Sept 2026: a Divine KING's Bless is +100% (a hero's +80%) — a hero standing with his Divine king leaves it to him
-    const kingHere =
-      !c.isKing &&
-      // the realm's alignment raises its king's Bless (the Divine blessing's row, as the spell asks it: P1-19bb7)
-      THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY['the-divine-blessing'].theRunner(input.realm()?.alignment, {
-        isTheCasterTheKing: true,
-      }) !== null &&
-      input
-        .heroes()
-        .some(
-          (k) =>
-            k.alive &&
-            k.isKing &&
-            k.player === pi &&
-            k.location === c.location &&
-            (Number(asItsGuardReadsIt(k.skills)?.white) || 0) >= 1,
-        );
-    if (own && !kingHere)
-      push('white', theNameOfTheSpell('bless-province'), own.id, 'Cast Bless Province on ' + own.name);
+    // (a hero no longer leaves the Bless to a Divine king beside him: every caster's Bless yields the same since B-09d)
+    if (own) push('white', theNameOfTheSpell('bless-province'), own.id, 'Cast Bless Province on ' + own.name);
   }
   // Skeletal Armies: the caster is STANDING here, so he feels the dead underfoot if he has the
   // Necromancy to feel them — but the realm's own grave lore is the record, not prov.battleGraves.

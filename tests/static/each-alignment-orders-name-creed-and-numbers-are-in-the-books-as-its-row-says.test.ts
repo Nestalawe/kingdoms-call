@@ -528,17 +528,15 @@ test("the abilities' numbers are the ones the books state today", () => {
   ).toEqual({
     'neutral-trade': { theShareOfTheProvincesIncome: 20 },
     'consecrated-ground-tax': { theShareMoreTax: 50 },
-    'zeal-of-a-divine-realm': { theChanceOfZeal: 50, theStrengthOfZeal: 1.3 },
+    'zeal-of-a-divine-realm': { theChanceOfZeal: 0, theStrengthOfZeal: 1.3 },
     'zeal-of-a-good-realm': { theChanceOfZeal: 0 },
     'zeal-of-a-druidic-realm': { theChanceOfZeal: 20 },
     'zeal-of-a-neutral-realm': { theChanceOfZeal: 10 },
     'zeal-of-a-pagan-realm': { theChanceOfZeal: 15 },
     'zeal-of-an-evil-realm': { theChanceOfZeal: 25 },
     'zeal-of-an-undead-realm': { theChanceOfZeal: 0 },
-    'consecrated-ground-doubles-a-defenders-zeal': { theTimesTheChance: 2 },
     'savage-fury': { theStrengthOfTheHost: 1.25 },
     'skeletal-fervour': { underTheKing: 1.5, underAnyOtherCommander: 1.3 },
-    'consecrated-ground-weakens-an-unholy-attacker': { theShareWeaker: 15 },
     'shield-of-the-realm': {
       theShareOfTheWagePaid: 0.5,
       theLeastWage: 1,
@@ -563,12 +561,10 @@ test("the abilities' numbers are the ones the books state today", () => {
     'reign-of-fear': { theStrengthOfAMonster: 1.5 },
     'the-deathless-march': {},
     'the-neutral-mercenary-discount': { theGoldLess: 2 },
-    'the-divine-blessing': { byTheRealmsCasters: 80, byTheKingInPerson: 100 },
     'creatures-follow-without-a-druid': {},
     'monsters-follow-without-a-druid': {},
     'neutral-scholars': { thePointsASageLevelAdds: 5 },
     'divine-grace': { theFullTurnsInDeath: 1, theShareOfHealthTheFallenRiseWith: 0.5 },
-    'the-divine-rest': { theFactorOfTheHeal: 1.5 },
     'a-pagan-victors-blood-harvest': { theGoldForEachFoeDestroyed: 1 },
     'plunder-or-enslave': {
       theShareOfTheTaxPlundered: 50,
@@ -675,7 +671,7 @@ test("planted, the consecrated ground's share in its row alone, or in each place
     whatAnAbilitysRowBreaks({ ...tax, theNumbers: { theShareMoreTax: { ...n, value: 40 } } }, BOOKS, TEXTS),
   ).toEqual([
     `its creed's section's theShareMoreTax: "Consecrated ground gives +40% tax"`,
-    `the rulebook's orders table's theShareMoreTax: "+40% tax, stauncher defenders"`,
+    `the rulebook's orders table's theShareMoreTax: "+40% tax, and the only ground"`,
     `the intro's table's theShareMoreTax: "+40% tax and holy ground"`,
     `the report's summary's theShareMoreTax: "Consecrated ground yields +40% tax"`,
     `the join form's description's theShareMoreTax: "Consecrate provinces: +40% tax"`,
@@ -688,8 +684,8 @@ test("planted, the consecrated ground's share in its row alone, or in each place
   expect(
     whatAnAbilitysRowBreaks(tax, aBookWith('ground gives <strong>+50% tax</strong>', 'ground gives +40% tax'), TEXTS),
   ).toEqual([`its creed's section's theShareMoreTax: "Consecrated ground gives +50% tax"`]);
-  expect(whatAnAbilitysRowBreaks(tax, aBookWith('+50% tax, stauncher', '+40% tax, stauncher'), TEXTS)).toEqual([
-    `the rulebook's orders table's theShareMoreTax: "+50% tax, stauncher defenders"`,
+  expect(whatAnAbilitysRowBreaks(tax, aBookWith('+50% tax, and the only', '+40% tax, and the only'), TEXTS)).toEqual([
+    `the rulebook's orders table's theShareMoreTax: "+50% tax, and the only ground"`,
   ]);
   expect(
     whatAnAbilitysRowBreaks(tax, aBookWith('+50% tax and holy ground', '+40% tax and holy ground', true), TEXTS),

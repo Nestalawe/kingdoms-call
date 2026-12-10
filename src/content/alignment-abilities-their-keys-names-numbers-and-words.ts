@@ -59,8 +59,8 @@ interface WhatEveryAlignmentAbilityGives {
 /** An ability its realms hold without an order: it acts at its stages whenever they are reached. */
 interface AnAlignmentAbilityAlwaysOn extends WhatEveryAlignmentAbilityGives {
   readonly howItIsUsed: 'always on';
-  /** The creeds of the foes it acts against, where the books name them (P1-19au2: the hosts consecrated ground
-   *  weakens). */
+  /** The creeds of the foes it acts against, where the books name them (R-275: the realms a Good realm never allies
+   *  with). */
   readonly theCreedsItActsAgainst?: readonly (typeof KC_ALIGNMENTS)[number][];
   /** The skill it gives a hero, by its key, where it gives one (P1-19ay1: a king's starting skill, a wanderer's). */
   readonly theSkillItGives?: (typeof KC_SKILLS)[number];
@@ -131,7 +131,7 @@ export const ALIGNMENT_ABILITIES = {
         value: 50,
         writtenAs: 'as a percentage',
         inItsCreedsSection: 'Consecrated ground gives +{N} tax',
-        inTheRulebooksOrdersTable: '+{N} tax, stauncher defenders',
+        inTheRulebooksOrdersTable: '+{N} tax, and the only ground',
         inTheIntrosTable: '+{N} tax and holy ground',
         inTheReportsSummary: 'Consecrated ground yields +{N} tax',
         inTheJoinForm: 'Consecrate provinces: +{N} tax',
@@ -140,19 +140,14 @@ export const ALIGNMENT_ABILITIES = {
   },
   // each creed's chance of fanatical zeal: before each battle a side rolls for it, and on a success fights at the
   // strength of zeal (P1-19au1). The books state that strength once among the creeds, in the Divine entry ("zeal = your
-  // force fights at ×1.30"), so the Divine row holds it, and every creed's zeal (and a realm of none) fights at it
+  // force fights at ×1.30"), so the Divine row holds it, and every creed's zeal (and a realm of none) fights at it. A
+  // Divine realm's own zeal is 0 (B-09d): the books write it in the creed's heading ("zeal 0%"); its discoveries' share
+  // (Sacred Oaths) is then the whole chance (R-262)
   'zeal-of-a-divine-realm': {
     howItIsUsed: 'always on',
     alignment: 'Divine',
     theNumbers: {
-      theChanceOfZeal: {
-        value: 50,
-        writtenAs: 'as a percentage',
-        inItsCreedsSection: 'Fanatical zeal {N}',
-        inTheIntrosTable: 'Divine {N}',
-        inTheReportsSummary: 'Your armies fight with a {N} chance of fanatical zeal',
-        inTheJoinForm: '({N} chance your host fights fanatically)',
-      },
+      theChanceOfZeal: { value: 0, writtenAs: 'as a percentage', inItsCreedsSection: 'Divine — zeal {N}' },
       theStrengthOfZeal: {
         value: 1.3,
         writtenAs: 'as a multiplier',
@@ -229,20 +224,6 @@ export const ALIGNMENT_ABILITIES = {
       theChanceOfZeal: { value: 0, writtenAs: 'as a percentage', inItsCreedsSection: 'Undead — zeal {N}' },
     },
   },
-  // a Divine realm's consecrated ground: a hero defending it, on a province his realm owns, rolls zeal at double the
-  // chance, at most certain (P1-19au1). Gated by the consecration list, not by the alignment, as the tax is; no name in
-  // the books
-  'consecrated-ground-doubles-a-defenders-zeal': {
-    howItIsUsed: 'always on',
-    alignment: 'Divine',
-    theNumbers: {
-      theTimesTheChance: {
-        value: 2,
-        writtenAs: 'as a multiple',
-        inItsCreedsSection: 'defenders there roll zeal at {N} chance',
-      },
-    },
-  },
   // an Evil realm's savage fury: a host with any Monster in it fights at a factor, no roll (P1-19au1)
   'savage-fury': {
     howItIsUsed: 'always on',
@@ -277,22 +258,6 @@ export const ALIGNMENT_ABILITIES = {
         inItsCreedsSection: 'and {N} under any other commander',
         inTheIntrosTable: 'Skeletal hosts fight {N}',
         inTheReportsSummary: '{N} (+30%) under any other commander',
-      },
-    },
-  },
-  // a Divine realm's consecrated ground weakens an Undead or Evil host attacking it: the host fights a share weaker
-  // (P1-19au2). Gated by the consecration list, as the tax is; the attacker's creed by the row's list. No name in the
-  // books (the Evil section states it too, in words no field reads)
-  'consecrated-ground-weakens-an-unholy-attacker': {
-    howItIsUsed: 'always on',
-    alignment: 'Divine',
-    theCreedsItActsAgainst: ['Undead', 'Evil'],
-    theNumbers: {
-      theShareWeaker: {
-        value: 15,
-        writtenAs: 'as a percentage',
-        inItsCreedsSection: 'Undead and Evil hosts attacking it fight at −{N}',
-        inTheReportsSummary: 'Undead and Evil hosts attacking it fight at −{N}',
       },
     },
   },
@@ -524,27 +489,6 @@ export const ALIGNMENT_ABILITIES = {
       },
     },
   },
-  // a Divine realm's blessing: its casters' Bless Province yields a share of the province's tax value more than other
-  // realms' (the spell's own 60%), and its king's in person more still (P1-19av1). Each is the spell's whole yield
-  // before the discoveries add theirs, `1 + 80 / 100` and `1 + 100 / 100`, exactly 1.8 and 2 as before
-  'the-divine-blessing': {
-    howItIsUsed: 'always on',
-    alignment: 'Divine',
-    theNumbers: {
-      byTheRealmsCasters: {
-        value: 80,
-        writtenAs: 'as a percentage',
-        inItsCreedsSection: "Bless Province adds {N} of a province's tax value (others 60%)",
-        inTheReportsSummary: "Bless Province adds {N} of a province's tax value rather than 60%",
-      },
-      byTheKingInPerson: {
-        value: 100,
-        writtenAs: 'as a percentage',
-        inItsCreedsSection: 'when the King casts it the province yields +{N}',
-        inTheReportsSummary: 'the province yields a full {N} more',
-      },
-    },
-  },
   // a Druidic realm's Creatures follow its heroes with no Druid need, as they follow a Druidic wandering hero (his own
   // creed counts: Decision G). Read by druidNeedWaivedByAlignment, in src/engine/rules-on-plain-values/ (the player
   // portal shares it), so its entry in the registry is empty (P1-19av1). The books state no number for it
@@ -591,14 +535,6 @@ export const ALIGNMENT_ABILITIES = {
         writtenAs: 'as a fraction',
         inItsCreedsSection: 'returns to life at the start of the turn after that, at {N} health',
       },
-    },
-  },
-  // a Divine realm's Rest heals more: the Rest's heal times its factor, rounded up (Medical Arts' full heal goes first)
-  'the-divine-rest': {
-    howItIsUsed: 'always on',
-    alignment: 'Divine',
-    theNumbers: {
-      theFactorOfTheHeal: { value: 1.5, writtenAs: 'as a multiplier', inItsCreedsSection: 'Rest heals {N}' },
     },
   },
   // a Pagan victor's blood harvest: gold for each enemy unit destroyed (the discoveries add theirs to it: Skull Tithe)

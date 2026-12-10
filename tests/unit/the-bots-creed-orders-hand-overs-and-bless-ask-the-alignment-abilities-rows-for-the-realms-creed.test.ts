@@ -4,7 +4,7 @@
 // Druidic, a Pagan or an Evil realm), Consecrate's own check (botConsecrateOK) and Perform Rite's (botRitePre), each
 // by its row's creed; the order hygiene's hand-over (runBotOrderHygiene), which keeps the risen dead only with a comrade
 // who is Undead himself or serves an Undead realm (the-risen-dead-follow-only-the-undead); and the cast plan's Bless
-// (botCastPlan), which a hero leaves to his king where the realm's creed raises the king's Bless (the Divine blessing);
+// (botCastPlan), which no hero leaves to his king since the Divine blessing went (B-09d): every creed's Bless is the same;
 // and the cast plan's Charm, never aimed at a hero whose realm's creed shields him (loyal hearts, B-09b). No matrix game shows which creed reads which row: the balance games hold the bots' plans only as a whole.
 //
 // Level 1 (unit): the bots' functions called directly with small synthetic states. Not lower: a static test can't run
@@ -176,8 +176,8 @@ describe('runBotOrderHygiene: the risen dead follow a hand-over only to an Undea
   });
 });
 
-describe("botCastPlan: a hero leaves the Bless to his king where the realm's creed raises the king's", () => {
-  test('a hero of White 1 beside his king of White 1 blesses Ashford unless his realm is Divine', () => {
+describe("botCastPlan: no creed raises the king's Bless, so no hero leaves it to his king (B-09d)", () => {
+  test('a hero of White 1 beside his king of White 1 blesses Ashford, whatever his realm', () => {
     const theBlesses = CREEDS.map((creed) => {
       const { G, ashford } = aKingdom(creed);
       const hero = { id: 3, name: 'Wren', player: 0, alive: true, location: 0, skills: { white: 1 } };
@@ -187,7 +187,7 @@ describe("botCastPlan: a hero leaves the Bless to his king where the realm's cre
       return `${creed} ${plan.some((x) => x.target === 'Bless Province') ? 'blesses' : 'leaves it'}`;
     });
     expect(theBlesses.join(', ')).toBe(
-      'Divine leaves it, Good blesses, Druidic blesses, Neutral blesses, Pagan blesses, Evil blesses, Undead blesses',
+      'Divine blesses, Good blesses, Druidic blesses, Neutral blesses, Pagan blesses, Evil blesses, Undead blesses',
     );
   });
 });

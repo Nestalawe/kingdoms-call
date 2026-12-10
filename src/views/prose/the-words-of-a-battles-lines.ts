@@ -763,7 +763,6 @@ const A_FORCE_WIDE_MODIFIERS_WORDS: Readonly<Record<AForceWideModifierInTheLadde
   'home-ground': 'home ground',
   fanaticism: 'fanaticism',
   discoveries: 'discoveries',
-  'consecrated-ground': 'consecrated ground',
   'the-vow-of-the-banner': 'Vow of the Banner',
   'a-just-war': 'a just war',
   'defenders-position': "defender's position",
@@ -1084,14 +1083,10 @@ export function theWordsOfABattlesLine(fact: TheFactOfABattlesLine): string {
       return `${theLabelOfASide(fact.sideName)}'s skeletal legions know no fear (+${String(fact.undeadHeroFanaticismPct)}% strength — undying fanaticism).`;
     case "the attacker's forces fight with fanatical zeal":
       return `${theLabelOfASide(fact.atkName)}'s forces fight with fanatical zeal! (+30% attacking strength)`;
-    case 'the defenders fight with fanatical zeal on consecrated ground':
-      return `✨ On the consecrated ground of ${fact.provName}, ${theLabelOfASide(fact.defName)}'s defenders fight before the altars of their gods with fanatical zeal! (+30% defending strength)`;
     case "the defender's forces fight with fanatical zeal":
       return `${theLabelOfASide(fact.defName)}'s forces fight with fanatical zeal! (+30% defending strength)`;
     case "a realm's garrison fights with fanatical zeal":
-      return fact.onConsecratedGround
-        ? `✨ On the consecrated ground of ${fact.provName}, the garrison fights before the altars of their gods with fanatical zeal! (+30% defending strength)`
-        : `The garrison of ${fact.provName} fights with fanatical zeal! (+30% defending strength)`;
+      return `The garrison of ${fact.provName} fights with fanatical zeal! (+30% defending strength)`;
     case 'the caster casts a spell before the battle':
       return `✨ **Pre-battle Magic: ${fact.casterName} casts ${fact.spellName}** (${fact.schoolLabel} ${String(fact.spellLevel)}) — ${String(fact.castChance)}% [roll ${String(fact.castRoll)}${fact.castRoll <= fact.castChance ? ' ✓' : ' ✗'}]`;
     case 'the spell before the battle fizzles':
@@ -1171,8 +1166,6 @@ export function theWordsOfABattlesLine(fact: TheFactOfABattlesLine): string {
       return `  🏳 ${theLabelOfASide(fact.defName)}'s Feigned Retreat springs shut — the counter-attack strikes at +25% strength.`;
     case 'the attacker storms ashore in a raid on the coast':
       return `  ⚓ ${theLabelOfASide(fact.atkName)} storms ashore in a Raid the Coast — the amphibious assault hits at +25% strength.`;
-    case "the consecrated ground of the province weakens the attacker's host":
-      return `✨ The ground of ${fact.provName} is consecrated — ${theLabelOfASide(fact.atkName)}'s ${fact.attackersAlignment.toLowerCase()} host falters on hallowed earth (−15% strength).`;
     case "a sworn commander's vow carries his host into land not his realm's":
       return `⚑ ${theLabelOfASide(fact.atkName)} leads his host on, true to his ${THE_NAME_OF_EACH_VOW[fact.theVow]}, into land not his realm's (×${String(fact.theFactor)} strength).`;
     case "the battle's statistics begin":

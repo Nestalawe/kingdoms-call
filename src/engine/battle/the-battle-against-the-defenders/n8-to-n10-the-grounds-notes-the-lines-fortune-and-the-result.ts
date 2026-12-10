@@ -17,12 +17,9 @@ import {
 } from '../../../content/kingdoms-call-data.ts';
 import { kcRng } from '../../rng.ts';
 import {
-  theAlignmentASideFightsUnder,
   theChanceOfZealARealmsAlignmentGivesASide,
-  theChanceOfZealOfADefenderOnConsecratedGround,
   theFactorARealmsAlignmentStrengthensItsHostInAJustWarBy,
   theFactorASwornCommandersVowStrengthensHisAttackBy,
-  theFactorConsecratedGroundWeakensAnAttackersHostBy,
   theFervourOfASide,
 } from '../../rules/the-registry-of-alignment-abilities.ts';
 import { didTheFoeDeclareAWarOnTheRealmOrItsAlly } from '../../realms/relations-and-captures.ts';
@@ -45,7 +42,6 @@ import {
   SEA_TYPES,
 } from '../../rules-on-plain-values/units-that-fly-sail-or-can-be-carried-through-the-air.ts';
 import { battleFortune } from '../fortune.ts';
-import { isConsecrated } from '../../world/the-marks-on-a-province-consecrated-ground-terror-and-enslave.ts';
 import {
   doARealmsDiscoveriesWeightTheLinesBehindTheFront,
   whatARealmsDiscoveriesAddToASidesFanaticism,
@@ -347,7 +343,6 @@ export function theGroundsNotesTheLinesTheFortuneAndTheResultOfTheBattleAgainstT
 
   // Fanaticism check: the attacker's chance of zeal its realm's alignment gives (the alignment abilities' registry,
   // P1-19au1); a realm's garrison rolls below (R-164), a province's neutral defenders never
-  const align = theAlignmentASideFightsUnder(theAttackersRealm?.alignment);
   const fanatic =
     kcRng() <
     theChanceOfZealARealmsAlignmentGivesASide(theAttackersRealm?.alignment) +
@@ -385,10 +380,9 @@ export function theGroundsNotesTheLinesTheFortuneAndTheResultOfTheBattleAgainstT
       sideName: atkSide,
       undeadHeroFanaticismPct: Math.round((UNDEAD_SKEL_HERO_FAN - 1) * 100),
     });
-  // R-164 (B-09a): a realm's garrison rolls its creed's zeal (its discoveries' share too), after the attacker, at
-  // double the chance on its realm's consecrated ground. Its creed's other fervours (savage fury, skeletal fervour)
+  // R-164 (B-09a): a realm's garrison rolls its creed's zeal (its discoveries' share too), after the attacker (holy
+  // ground no longer doubles it since B-09d). Its creed's other fervours (savage fury, skeletal fervour)
   // need a commander to stir them, so it fights with none (the maintainers' answer of 8 December 2026).
-  const _garrisonOnConsecratedGround = !!theRealmOfTheGarrison && isConsecrated(theRealmOfTheGarrison, prov.id);
   const _garrisonsChanceOfZeal = theRealmOfTheGarrison
     ? Math.max(
         0,
@@ -400,12 +394,7 @@ export function theGroundsNotesTheLinesTheFortuneAndTheResultOfTheBattleAgainstT
           }),
       )
     : 0;
-  const garrisonFanatic =
-    !!theRealmOfTheGarrison &&
-    kcRng() <
-      (_garrisonOnConsecratedGround
-        ? theChanceOfZealOfADefenderOnConsecratedGround({ theChance: _garrisonsChanceOfZeal })
-        : _garrisonsChanceOfZeal);
+  const garrisonFanatic = !!theRealmOfTheGarrison && kcRng() < _garrisonsChanceOfZeal;
   const defFanMult = theRealmOfTheGarrison
     ? theFervourOfASide(theRealmOfTheGarrison.alignment, {
         isItSeizedByZeal: garrisonFanatic,
@@ -414,11 +403,7 @@ export function theGroundsNotesTheLinesTheFortuneAndTheResultOfTheBattleAgainstT
       }).theFactor
     : 1;
   if (garrisonFanatic)
-    narrate(narrative, {
-      kind: "a realm's garrison fights with fanatical zeal",
-      provName: prov.name,
-      onConsecratedGround: _garrisonOnConsecratedGround,
-    });
+    narrate(narrative, { kind: "a realm's garrison fights with fanatical zeal", provName: prov.name });
   const discArmyBonus = 1 + whatARealmsDiscoveriesAddToTheWholeArmy();
   if (discArmyBonus > 1)
     narrate(narrative, {
@@ -430,20 +415,6 @@ export function theGroundsNotesTheLinesTheFortuneAndTheResultOfTheBattleAgainstT
   const finalAtkMod = discArmyBonus;
   // …and a realm's garrison its own realm's (R-164), as between heroes
   const defDiscBonus = theRealmOfTheGarrison ? 1 + whatARealmsDiscoveriesAddToTheWholeArmy() : 1;
-  // DIVINE — Consecrate: an Undead/Evil realm assaulting consecrated ground fights at −15% (the alignment abilities'
-  // registry's runner, P1-19au2).
-  const _consecNPCFactor =
-    prov.owner != null && prov.owner !== c.player && isConsecrated(G.players[prov.owner], prov.id)
-      ? theFactorConsecratedGroundWeakensAnAttackersHostBy({ theAttackersAlignment: align })
-      : 1;
-  const _consecNPC = _consecNPCFactor < 1;
-  if (_consecNPC)
-    narrate(narrative, {
-      kind: "the consecrated ground of the province weakens the attacker's host",
-      provName: prov.name,
-      atkName: atkSide,
-      attackersAlignment: align,
-    });
   // GOOD — the Vow of the Banner (B-09b): the host its living commander leads fights the harder attacking a province
   // outside his realm's own land (the alignment abilities' registry's runner, handed his vow).
   const theVowOfTheCommander = !c.alive ? null : theVowAHeroHolds(c);
@@ -474,7 +445,6 @@ export function theGroundsNotesTheLinesTheFortuneAndTheResultOfTheBattleAgainstT
     { reason: 'home-ground', m: atkHomeBonus },
     { reason: 'fanaticism', m: fanMult },
     { reason: 'discoveries', m: finalAtkMod },
-    { reason: 'consecrated-ground', m: _consecNPCFactor },
     { reason: 'the-vow-of-the-banner', m: _vowFactorNPC ?? 1 },
     { reason: 'a-just-war', m: _atkJustWarNPC ?? 1 },
     { reason: 'sanctuary-wards', m: atkSanct },

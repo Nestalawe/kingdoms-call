@@ -13489,7 +13489,7 @@ export const SAGE_DISCOVERIES_P = [
     name: 'Healing Hands',
     category: 'Divine Creed',
     alignment: 'Divine',
-    desc: 'Every Rest order restores +5 HP. (On top of the Divine rest.)',
+    desc: 'Every Rest order restores +5 HP.',
     effect: { kind: 'rest', hp: 5 },
   },
   {
@@ -14625,7 +14625,7 @@ export const SPELL_DEFS_P = {
     target: 'province',
     encounter: false,
     phase: true,
-    desc: 'Action: a province you are in or adjacent to gains +60% tax base this turn (+80% for Divine realms; +100% when the Divine KING casts it in person). The blessed ground is also WARDED: a 50% + 5% per White level chance (counted to level 5, so 50–75%) to turn aside each enemy Flood, Earthquake, Plague or Part Sea cast there this turn. Only one Bless can affect a province at a time (does not stack).',
+    desc: 'Action: a province you are in or adjacent to gains +60% tax base this turn. The blessed ground is also WARDED: a 50% + 5% per White level chance (counted to level 5, so 50–75%) to turn aside each enemy Flood, Earthquake, Plague or Part Sea cast there this turn. Only one Bless can affect a province at a time (does not stack).',
     fn: 'white_bless_province',
   },
   'Holy Symbol': {

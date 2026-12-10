@@ -13,7 +13,6 @@ import { TM } from '../../titles/perks.ts';
 import { graveServedOther } from '../../heroes/charms-and-neutrals.ts';
 import { applyPendingSynthPlan } from '../../discoveries.ts';
 import { whatARealmsDiscoveriesAddToABless } from '../../rules/the-registry-of-discovery-effects.ts';
-import { theYieldOfABlessARealmsAlignmentGives } from '../../rules/the-registry-of-alignment-abilities.ts';
 import {
   emit,
   logSplit,
@@ -438,19 +437,10 @@ export function workBlessProvince({ turnContext, G, c, targetProv }: TheNamesAnA
   targetProv._blessWardBy = c.player;
   targetProv._blessWardPct = Math.min(100, 50 + 5 * Math.min(5, effStat(turnContext, c, 'white'))); // 50% + 5% per White skill level (cap level 5)
   TM(c).holyCasts += 1; // TITLE MERIT: Hierophant
-  // DIVINE: a Divine realm's casters bless at +80% (the long-advertised alignment bonus,
-  // previously described but never implemented — engine now honours it), and the Divine
-  // KING himself blesses at +100% — the gods answer their anointed in full.
-  // (the realm's alignment's yield, 2 or 1.8, or null for the spell's own 1.6: the alignment abilities' registry's since
-  // plan P1-19av1)
-  const _alignmentsYield = theYieldOfABlessARealmsAlignmentGives(G.players[c.player]?.alignment, {
-    isTheCasterTheKing: c.isKing,
-  });
-  const _divineKingdom = _alignmentsYield !== null;
-  const _divineKingBless = c.isKing && _divineKingdom;
-  // ad09 Rites of Plenty (+0.2; the discoveries' registry's since plan P1-19ae: "orderOutcome: a realm's discoveries add
-  // to a Bless")
-  targetProv._blessedMult = (_alignmentsYield ?? 1.6) + whatARealmsDiscoveriesAddToABless(G.players[c.player]);
+  // The spell's own yield, 1.6, for every realm and caster (the Divine blessing's 1.8 and the Divine king's 2 went in
+  // B-09d), then ad09 Rites of Plenty (the discoveries' registry's since plan P1-19ae: "orderOutcome: a realm's
+  // discoveries add to a Bless")
+  targetProv._blessedMult = 1.6 + whatARealmsDiscoveriesAddToABless(G.players[c.player]);
   emit(turnContext, {
     type: 'explore',
     fact: {
@@ -458,8 +448,6 @@ export function workBlessProvince({ turnContext, G, c, targetProv }: TheNamesAnA
       heroName: c.name,
       provinceName: targetProv.name,
       blessedMultiplier: targetProv._blessedMult,
-      byADivineKing: _divineKingBless,
-      byADivineRealm: _divineKingdom,
       wardChance: targetProv._blessWardPct,
     },
     audience: { actor: c.player, realms: [c.player] },

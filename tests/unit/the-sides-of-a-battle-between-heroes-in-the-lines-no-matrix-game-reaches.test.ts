@@ -14,9 +14,9 @@
 // Since the mutation session of 2026-11-01: a defender's fanatical zeal comes from his own realm's fanaticism
 // discoveries, never the attacker's (Righteous Fervour, +30% defending, held by one realm or the other; both realms
 // Neutral, 10%, and every die at 0.3, so a side is seized at 40% and not at 10%).
-// Since P1-19au1, the consecrated doubling, which no test pinned: a defender on his realm's consecrated ground has his
-// chance of zeal doubled after his realm's discoveries' share (every die at 0.6: 80% seizes him, 40% or 50% wouldn't);
-// and each side's chance is its own realm's creed's (Neutral's 10% against Good's 0% since B-09b, every die at 0.05).
+// Since B-09d (item 1), consecrated ground no longer doubles a defender's chance of zeal: a Divine defender on his
+// realm's consecrated ground rolls his discoveries' share alone (Sacred Oaths' 15%, every die at 0.2: not seized; at
+// 0.1, seized in the usual words, with no altars); and each side's chance is its own realm's creed's (Neutral's 10% against Good's 0% since B-09b, every die at 0.05).
 // Since B-09b (R-262): a Good defender's whole chance of zeal is his realm's discoveries' share (Righteous Fervour's
 // 30%), seized at a die of 0.25 and not at 0.5; the attacker, at Good's 0%, never.
 // Since P1-12d31, the pursuits' lines (no game reaches a Shield Fort leaving the Manticore Pride or the Shark Shoals
@@ -393,17 +393,17 @@ describe.each([false, true])(
 );
 
 describe.each([false, true])(
-  "a defender on his realm's consecrated ground, both commanders slain before it: %s (plan P1-19au1)",
+  "a Divine defender on his realm's consecrated ground, both commanders slain before it: %s (B-09d, item 1)",
   (slain) => {
     test.each([
-      ['holds', true],
-      ["doesn't hold", false],
+      [0.2, false],
+      [0.1, true],
     ] as const)(
-      "his chance of zeal is doubled after his realm's discoveries' share: the consecration list %s the field",
-      (_, consecrated) => {
-        // Both realms Neutral (10%); the defender's realm holds Righteous Fervour (ag09, +30% defending) and owns the
-        // field. Every die at 0.6: doubled after the discoveries' share, (10% + 30%) × 2 = 80% seizes him; undoubled,
-        // 40% doesn't, nor would doubling before the share, 10% × 2 + 30% = 50%. The attacker, at 10%, never is.
+      "his chance of zeal is his realm's discoveries' share alone, not doubled: every die at %s, seized %s",
+      (die, seized) => {
+        // Both realms Divine (0% since B-09d); the defender's realm holds Sacred Oaths (ad05, +15%), owns the field and
+        // has consecrated it. Undoubled, 15% doesn't seize him at a die of 0.2 and does at 0.1; doubled (the old rule),
+        // 30% would at 0.2 too, and in the altars' words. The attacker, at 0%, never is.
         const shown = aBattle(
           { atk: companies(2, 'Average'), def: companies(2, 'Average') },
           slain,
@@ -414,21 +414,17 @@ describe.each([false, true])(
               }
             ).players;
             realms.forEach((realm, i) => {
-              realm.alignment = 'Neutral';
-              realm.discoveries = i === 1 ? [{ id: 'ag09' }] : [];
-              realm.consecratedProvIds = i === 1 && consecrated ? [field.id] : [];
+              realm.alignment = 'Divine';
+              realm.discoveries = i === 1 ? [{ id: 'ad05' }] : [];
+              realm.consecratedProvIds = i === 1 ? [field.id] : [];
             });
             field.owner = 1;
           },
-          () => 0.6,
+          () => die,
         );
         const zeal = shown.words.filter((w) => w.includes('fanatical zeal'));
         expect(zeal).toEqual(
-          consecrated
-            ? [
-                `✨ On the consecrated ground of ${shown.province}, ${sideOf(shown.def, slain)}'s defenders fight before the altars of their gods with fanatical zeal! (+30% defending strength)`,
-              ]
-            : [],
+          seized ? [`${sideOf(shown.def, slain)}'s forces fight with fanatical zeal! (+30% defending strength)`] : [],
         );
       },
     );

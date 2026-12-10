@@ -64,8 +64,7 @@ asked by both battles (`combatVsChar`, `combatVsNPC`) where they read the old ta
 
 | Stage (`strength`) | Its abilities | What it is handed, and gives |
 |---|---|---|
-| **a realm's alignment gives a side its chance of zeal** | the seven creeds' zeal rows (Divine 50% to Good and Undead 0%) | nothing; the creed's chance (0 is a creed's own, not the 0.1 of none). The runner reads the side's realm's alignment (Neutral for none), and 0.1 for one no row holds. The discoveries' share is added after it |
-| **consecrated ground stirs a defender's zeal** | the doubling (Divine; no name in the books) | the chance so far, after the discoveries' share; `Math.min(1, chance × 2)`. Only `combatVsChar`, for a defender on his realm's consecrated province: handed no alignment |
+| **a realm's alignment gives a side its chance of zeal** | the seven creeds' zeal rows (Evil 25% to Divine, Good and Undead 0%) | nothing; the creed's chance (0 is a creed's own, not the 0.1 of none). The runner reads the side's realm's alignment (Neutral for none), and 0.1 for one no row holds. The discoveries' share is added after it |
 | **a realm's alignment stirs a side's fervour** | skeletal fervour (Undead: ×1.5 under the king, ×1.3 under another), savage fury (Evil: ×1.25 with a Monster) | whether zeal seized the side, its king, its force; the strongest of 1, zeal's ×1.3 (the Divine row's) and each fervour that stirs, and the abilities that stirred (the lines name them) |
 
 The battles still draw the rolls themselves, where they did: between heroes the attacker's, then the defender's, both
@@ -75,7 +74,6 @@ always (even at 0, and when a fervour wins); against a province's defenders the 
 
 | Stage | Its ability | Where it is asked, and what it gives |
 |---|---|---|
-| `strength`: **consecrated ground weakens an attacker's host** | Divine's −15% (the creeds it strikes: its row's list) | both battles, for a province its owner consecrated, handed the attacker's alignment as a fact; the factor among the force's factors, `(100 − 15) / 100` |
 | `strength`: **a realm's alignment strengthens its defence of its own ground** | Good's Shield of the Realm | both battles, after the siegecraft and before the own-ground discoveries; `defBonus *=` the row's ×1.5 (R-258: they multiply) |
 | `strength`: **a realm's alignment strengthens a unit in the wild** | Druidic's Home of the Wild | `armStr`, after the unit's abilities, the realm's or the commander's creed; one rounded step (×1.5) |
 | `strength`: **a realm's alignment strengthens a unit by its reign of fear** | Evil's Reign of Fear | `armStr`, after Terror, for an attacker on ground its Terror grips: its own rounded step; both battles' lines ask it of each unit |
@@ -86,7 +84,6 @@ always (even at 0, and when a fervour wins); against a province's defenders the 
 | Stage (`orderOutcome`) | Its ability | Where it is asked, and what it gives |
 |---|---|---|
 | **a realm's alignment cuts a mercenary band's price** | Neutral's 2g off | the Recruit Armies hire and the report's price, before the discoveries' and under the 1g floor; the gold, added |
-| **a realm's alignment raises a Bless's yield** | Divine's blessing | `workBlessProvince`; the whole yield, `1 + 100 / 100` by the king, `1 + 80 / 100` by another (exactly 2 and 1.8), or null for the spell's own 1.6; the discoveries are added after it. The line's "by a Divine realm" is "not null" |
 | **a realm's alignment adds to research** | Neutral's scholars | the Research order and the report's odds, after the Sage level's own points; the level × 5 |
 
 **The Druid waiver** (Druidic Creatures, Evil Monsters: two rows, no number) is read by `druidNeedWaivedByAlignment`
@@ -120,7 +117,6 @@ today's hooks (there is no "hero's fate" hook). Each runner gives the first abil
 | Stage | Its ability | Where it is asked, and what it gives |
 |---|---|---|
 | `turnStart`: **a realm's alignment raises its fallen on holy ground** | Divine grace | the turn's start (7d), for each grave: one full turn in death and half health; a monarch's death, 7a-bis and the succession (7b) ask only whether it gives one |
-| `orderOutcome`: **a realm's alignment raises a rest's heal** | the Divine Rest | `resolveRestOrder`, when Medical Arts doesn't heal in full; `Math.ceil(heal × 1.5)`, and whether the Rest's line calls it divine (`isDivine`: that raise's own, not any raise) |
 | `orderOutcome`: **a realm's alignment multiplies a rest's whole heal** | Fellowship of the Table (×2) | `resolveRestOrder`, after every other raise and before his most HP holds it, handed his companions' count (R-271) |
 | `fate`: **a realm's alignment claims gold for each foe destroyed** | Pagan's Blood Harvest | `bloodHarvest`, both battles' victories; its 1g, before the discoveries add theirs |
 | `fate`: **a realm's alignment conquers by a doctrine** | Evil's plunder or enslave | `applyEvilConquest` (11 sites): `50 / 100` of the tax, a Green unit, this turn and the next 3; both battles' Terror after a decisive victory ask whether it gives one |
@@ -227,8 +223,7 @@ A new mark is an optional field of the save, with its read, lay and wipe here.
   one by its key when it reads it.
 - **The bots** read the rows' numbers and a realm of none's constant. Their creed orders ask each order's row for the
   realm's creed (`aRealmOfThisCreedMayGiveTheAlignmentOrder`: the signature order, Consecrate's and Perform Rite's
-  checks), their hand-overs ask `theRisenDeadFollowAHandOverTo`, and a hero leaves the Bless to his king where
-  `theYieldOfABlessARealmsAlignmentGives` raises the king's (P1-19bb7), each with the bot's own conditions and numbers;
+  checks), and their hand-overs ask `theRisenDeadFollowAHandOverTo` (P1-19bb7), each with the bot's own conditions and numbers;
   where a bot's copy differs from the rule it keeps the bot's figure, with a `KD-` row. What a creed's ability is
   worth to a bot is [the bots' worth of an alignment ability](#the-bots-worth-of-an-alignment-ability). Their tuning's
   overlays (`botTuning`) ask the runners of Divine grace, the conquest doctrine and the Blood Harvest, one overlay at

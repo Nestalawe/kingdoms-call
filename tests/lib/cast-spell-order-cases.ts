@@ -1682,14 +1682,14 @@ export const BLESS_PROVINCE_CASES: CastSpellOrderCase[] = [
     },
   },
   {
-    name: "Bless Province: a Divine realm's caster blesses at +80%",
+    name: "Bless Province: a Divine realm's caster blesses at +60%, as any (B-09d: the Divine blessing is gone)",
     stage: (b) => priest(b, 2, 'Bless Province', b.X.id),
     check(o, s) {
-      return { got: { told: blessed(o, s, '+80% tax (Divine blessing)', 60) }, want: { told: true } };
+      return { got: { told: blessed(o, s, '+60% tax', 60) }, want: { told: true } };
     },
   },
   {
-    name: "Bless Province: a Divine realm's king blesses at +100%",
+    name: "Bless Province: a Divine realm's king blesses at +60%, as any caster (B-09d)",
     stage(b) {
       const s = priest(b, 2, 'Bless Province', b.X.id);
       s.hero.isKing = true;
@@ -1698,7 +1698,7 @@ export const BLESS_PROVINCE_CASES: CastSpellOrderCase[] = [
     check(o, s) {
       return {
         got: {
-          told: blessed(o, s, "+100% tax (a Divine king's blessing — the gods answer their anointed in full)", 60),
+          told: blessed(o, s, '+60% tax', 60),
         },
         want: { told: true },
       };

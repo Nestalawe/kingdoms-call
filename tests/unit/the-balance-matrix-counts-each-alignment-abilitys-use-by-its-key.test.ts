@@ -85,8 +85,8 @@ describe('the map', () => {
     expect(aMapLessOneKeyIsNotTheMapsType).toBe(false);
     expect(theWholeMapIsTheMapsType).toBe(true);
   });
-  test('one battle factor is not countable yet and three are stand-ins: 63 of the 67 keys count a use', () => {
-    expect(Object.keys(HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED)).toHaveLength(67);
+  test('one battle factor is not countable yet and three are stand-ins: 59 of the 63 keys count a use', () => {
+    expect(Object.keys(HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED)).toHaveLength(63);
     expect(THE_KEYS_NOT_COUNTABLE_YET).toEqual(['home-of-the-wild']);
     expect(THE_KEYS_COUNTED_BY_A_STAND_IN).toEqual([
       'creatures-follow-without-a-druid',
@@ -105,7 +105,6 @@ describe('the map', () => {
       "the attacker's forces fight with fanatical zeal: its first target",
       "the attacker's troops fight with fanatical zeal: its first target",
       "the defender's forces fight with fanatical zeal: its second target",
-      'the defenders fight with fanatical zeal on consecrated ground: its second target',
     ];
     expect(places).toEqual({
       'a-good-realm-allies-with-no-evil-or-undead-realm': [
@@ -119,9 +118,6 @@ describe('the map', () => {
       'zeal-of-a-pagan-realm': zeal,
       'zeal-of-an-evil-realm': zeal,
       'zeal-of-an-undead-realm': zeal,
-      'consecrated-ground-doubles-a-defenders-zeal': [
-        'the defenders fight with fanatical zeal on consecrated ground: its second target',
-      ],
       'savage-fury': [
         "the attacker's monsters are driven to savage fury: its first target",
         "a side's monsters are driven to savage fury: each realm it names",
@@ -129,9 +125,6 @@ describe('the map', () => {
       'skeletal-fervour': [
         "a side's skeletal legions fight with fanaticism under their undead king: each realm it names",
         "a side's skeletal legions know no fear: each realm it names",
-      ],
-      'consecrated-ground-weakens-an-unholy-attacker': [
-        "the consecrated ground of the province weakens the attacker's host: its second target",
       ],
       'shield-of-the-realm': [
         "the defender's host defends ground held justly: each realm it names but its actor",
@@ -148,7 +141,6 @@ describe('the map', () => {
       'reign-of-fear': ['the province still cowers under a reign of fear: each realm it names'],
       'the-deathless-march': ["the loser's skeletal host stands its ground in a deathless march: each realm it names"],
       'the-neutral-mercenary-discount': ['a hero hires a mercenary band: its actor'],
-      'the-divine-blessing': ['a province is blessed and warded: its actor'],
       'divine-grace': ['a Divine hero returns to life on the nearest consecrated ground: its actor'],
       'a-pagan-victors-blood-harvest': [
         'the blood harvest claims offerings from the fallen enemy units: each realm it names',
@@ -365,7 +357,7 @@ describe('each kind of rule', () => {
       2: 1,
     });
   });
-  test("divine grace at the return only, and the Divine rest by its fact's mark", () => {
+  test('divine grace at the return only', () => {
     const death = aLine({ kind: 'a fallen Divine monarch will rise again on holy ground', actor: 0, targets: [0] });
     const back = aLine({
       kind: 'a Divine hero returns to life on the nearest consecrated ground',
@@ -373,16 +365,6 @@ describe('each kind of rule', () => {
       targets: [0],
     });
     expect(theUsesOf('divine-grace', aTurn({ lines: [death, back] })), 'a king, once').toEqual({ 0: 1 });
-    const rest = (isDivine: boolean) =>
-      aLine({
-        kind: 'a hero rests and recovers',
-        fact: { kind: 'a hero rests and recovers', heroName: 'Aldric', healed: 6, hp: 12, maxHp: 15, isDivine },
-        actor: 0,
-        targets: [0],
-      });
-    expect(theUsesOf('the-divine-rest', aTurn({ lines: [rest(true), rest(false)] })), 'the doubled rest').toEqual({
-      0: 1,
-    });
   });
   test('an order that takes effect: each line it writes when it does, for the realm of its actor, of the alignment', () => {
     const consecrates = (actor: number, provinceName: string) =>

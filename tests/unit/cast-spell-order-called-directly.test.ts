@@ -1186,7 +1186,7 @@ describe('Cast Spell, called directly: properties', () => {
     );
   });
 
-  test('Bless Province: the ward is 50% and 5% a White level to 5; the tax rises by 60, 80 (Divine) or 100 (a Divine king)', () => {
+  test('Bless Province: the ward is 50% and 5% a White level to 5; the tax rises by 60 for every creed and caster (B-09d: the Divine blessing is gone)', () => {
     fc.assert(
       fc.property(
         fc.integer({ min: 1, max: 9 }),
@@ -1198,7 +1198,7 @@ describe('Cast Spell, called directly: properties', () => {
           const h = at(b, { white: level }, { king });
           rolls([1], () => casts(b, h, 'Bless Province', b.X.id));
           expect(b.X['_blessWardPct']).toBe(50 + 5 * Math.min(5, level));
-          expect(b.X['_blessedMult']).toBe(alignment === 'Divine' ? (king ? 2 : 1.8) : 1.6);
+          expect(b.X['_blessedMult']).toBe(1.6);
         },
       ),
       { seed, numRuns: 60 },

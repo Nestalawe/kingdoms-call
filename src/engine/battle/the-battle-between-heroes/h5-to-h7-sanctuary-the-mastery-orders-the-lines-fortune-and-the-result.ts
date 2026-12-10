@@ -19,7 +19,6 @@ import {
 import {
   theFactorARealmsAlignmentStrengthensItsHostInAJustWarBy,
   theFactorASwornCommandersVowStrengthensHisAttackBy,
-  theFactorConsecratedGroundWeakensAnAttackersHostBy,
 } from '../../rules/the-registry-of-alignment-abilities.ts';
 import { didTheFoeDeclareAWarOnTheRealmOrItsAlly } from '../../realms/relations-and-captures.ts';
 import { theVowAHeroHolds } from '../../rules-on-plain-values/the-vow-a-hero-holds-and-the-vows-still-free-among-his-realms-heroes.ts';
@@ -81,8 +80,6 @@ export function sanctuaryTheMasteryOrdersTheLinesTheFortuneAndTheResultOfTheBatt
     defSide,
     atkHomeBonusP,
     defBonus,
-    atkAlign,
-    _consecratedHere,
     atkFanMult,
     defFanMult,
     pvpTerrain,
@@ -132,18 +129,6 @@ export function sanctuaryTheMasteryOrdersTheLinesTheFortuneAndTheResultOfTheBatt
     atkOrd *= KC_THE_MASTERY_ORDERS_FACTORS_IN_A_BATTLE.aRaidOnTheCoastStormingAshore;
     narrate(narrative, { kind: 'the attacker storms ashore in a raid on the coast', atkName: atkSide });
   } // 2026-09-23e: only a coast attacked from the sea
-  // DIVINE — Consecrate: Undead and Evil hosts sicken on hallowed ground (−15% attacking a
-  // consecrated province; the alignment abilities' registry's runner, P1-19au2).
-  const _consecPenalty = _consecratedHere
-    ? theFactorConsecratedGroundWeakensAnAttackersHostBy({ theAttackersAlignment: atkAlign })
-    : 1;
-  if (_consecPenalty < 1)
-    narrate(narrative, {
-      kind: "the consecrated ground of the province weakens the attacker's host",
-      provName: prov.name,
-      atkName: atkSide,
-      attackersAlignment: atkAlign,
-    });
   // GOOD — the Vow of the Banner (B-09b): the host its living commander leads fights the harder attacking a province
   // outside his realm's own land (the alignment abilities' registry's runner, handed his vow).
   const theVowOfTheAttacker = !atk.alive ? null : theVowAHeroHolds(atk);
@@ -179,7 +164,6 @@ export function sanctuaryTheMasteryOrdersTheLinesTheFortuneAndTheResultOfTheBatt
     { reason: 'fanaticism', m: atkFanMult },
     { reason: 'discoveries', m: atkDiscBonus },
     { reason: 'duel-morale', m: atkMorale },
-    { reason: 'consecrated-ground', m: _consecPenalty },
     { reason: 'the-vow-of-the-banner', m: _vowFactor ?? 1 },
     { reason: 'a-just-war', m: _atkJustWar ?? 1 },
     { reason: 'sanctuary-wards', m: atkSanct },
@@ -340,7 +324,6 @@ export function sanctuaryTheMasteryOrdersTheLinesTheFortuneAndTheResultOfTheBatt
     defSanct,
     atkOrd,
     defOrd,
-    _consecPenalty,
     pvpFront,
     _dep,
     _facedA,

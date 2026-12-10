@@ -32,8 +32,9 @@ const THE_PLACES: readonly (readonly [place: string, file: string, theTextGone: 
   [
     "Bless Province's hint",
     'src/ui/player/the-hints-the-order-form-shows-below-each-spell.ts',
-    ['+80% for Divine realms', 'the Divine KING casts it'],
-    ["ALIGNMENT_ABILITIES['the-divine-blessing']", 'byTheRealmsCasters', 'byTheKingInPerson'],
+    // the Divine blessing went in B-09d: the hint states no creed's yield, and reads no row for one
+    ['+80% for Divine realms', 'the Divine KING casts it', 'the-divine-blessing'],
+    [],
   ],
   [
     'the Consecrate hint',
@@ -75,9 +76,7 @@ const THE_PLACES: readonly (readonly [place: string, file: string, theTextGone: 
     ['Undead/Evil', 'Evil</strong>', 'Undead</strong>', 'an Evil or Undead', 'Divine realms', 'Undead realms'],
     [
       "ALIGNMENT_ABILITIES['consecrated-ground-tax'].theNumbers.theShareMoreTax.value",
-      "ALIGNMENT_ABILITIES['consecrated-ground-weakens-an-unholy-attacker']",
       'theCreedsItActsAgainst',
-      'theShareWeaker',
       "ALIGNMENT_ABILITIES['war-without-warning-of-an-evil-realm'].alignment",
       "ALIGNMENT_ABILITIES['war-without-warning-of-an-undead-realm'].alignment",
       "ALIGNMENT_ABILITIES['a-broken-alliance-means-war-for-an-evil-realm'].alignment",
@@ -109,7 +108,6 @@ const THE_PLACES: readonly (readonly [place: string, file: string, theTextGone: 
     [
       'only ${THE_ALIGNMENT_ORDERS.consecrate.alignment} crowns',
       "ALIGNMENT_ABILITIES['consecrated-ground-tax'].theNumbers.theShareMoreTax.value",
-      "ALIGNMENT_ABILITIES['consecrated-ground-weakens-an-unholy-attacker']",
       "only ${THE_ALIGNMENT_ORDERS['harvest-the-field'].alignment} realms keep corpse-carters.`",
     ],
   ],
@@ -121,10 +119,9 @@ test.each(THE_PLACES)('%s (%s) reads its rows, not the words as text', (_place, 
   for (const read of whatItReads) expect(theCode.includes(read), `${file} doesn't read "${read}"`).toBe(true);
 });
 
-test('consecrated ground\'s defenders roll zeal at twice the chance: the three phrases write its row\'s 2 as "twice"', () => {
-  expect(ALIGNMENT_ABILITIES['consecrated-ground-doubles-a-defenders-zeal'].theNumbers.theTimesTheChance.value).toBe(2);
-  expect(read(THE_PORTALS_WORDS).split('defenders twice as').length - 1, "the portal's two phrases").toBe(2);
-  expect(read(THE_REALM_WORKS_WORDS).split('defenders twice as').length - 1, "a consecration's line").toBe(1);
+test("consecrated ground's defenders no longer roll zeal at twice the chance (B-09d): no phrase says so", () => {
+  expect(read(THE_PORTALS_WORDS).includes('defenders twice as')).toBe(false);
+  expect(read(THE_REALM_WORKS_WORDS).includes('defenders twice as')).toBe(false);
 });
 
 test('the words around the names the rows give: "an" before each creed that wars without warning or breaks an alliance into war, and the skills a king starts with', () => {

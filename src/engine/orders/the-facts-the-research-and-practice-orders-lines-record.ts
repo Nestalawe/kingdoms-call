@@ -135,8 +135,6 @@ export type TheFactOfTheResearchAndPracticeOrdersLine =
       healed: number;
       hp: number;
       maxHp: number;
-      /** A Divine realm's blessing lifts the healing by half. */
-      isDivine: boolean;
     }
   /** Fellowship of the Table (B-09c1, R-271): a companion beside him, his Rest's whole heal times this factor. */
   | { kind: "a hero's companions tend him as he rests"; heroName: string; factor: number }

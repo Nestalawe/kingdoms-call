@@ -134,7 +134,6 @@ export function theCasualtiesTheRoutAndTheEndOfTheBattleBetweenHeroes(
     defSanct,
     atkOrd,
     defOrd,
-    _consecPenalty,
     pvpFront,
     _dep,
     _facedA,
@@ -349,7 +348,7 @@ export function theCasualtiesTheRoutAndTheEndOfTheBattleBetweenHeroes(
     if (!theFace) throw new TypeError("Cannot read properties of undefined (reading 'total')");
     const tot = theFace.total;
     return isAtk
-      ? tot * _atkFanDet * atkDiscBonus * atkMorale * _consecPenalty * atkSanct * atkOrd * atkHomeBonusP
+      ? tot * _atkFanDet * atkDiscBonus * atkMorale * atkSanct * atkOrd * atkHomeBonusP
       : tot * _defFanDet * defBonus * defMorale * defDiscBonus * defSanct * defOrd;
   };
   let _stayLo = 0,

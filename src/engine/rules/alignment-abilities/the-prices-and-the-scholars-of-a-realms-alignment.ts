@@ -1,6 +1,6 @@
 // The prices and the scholars of a realm's alignment (plan P1-19's alignment abilities family, row P1-19av1): the
-// abilities that cut a mercenary band's price ("orderOutcome: a realm's alignment cuts a mercenary band's price"),
-// raise a Bless's yield ("orderOutcome: a realm's alignment raises a Bless's yield") and add to a Research's chance
+// abilities that cut a mercenary band's price ("orderOutcome: a realm's alignment cuts a mercenary band's price") and
+// add to a Research's chance (the Divine blessing of a Bless went in B-09d)
 // ("orderOutcome: a realm's alignment adds to research"). Each is handed the facts of its stage and reads its numbers
 // from its row (src/content/alignment-abilities-their-keys-names-numbers-and-words.ts); the runner
 // (the-registry-of-alignment-abilities.ts) asks those the realm's alignment holds. No effect draws a die. (The Druids'
@@ -19,17 +19,6 @@ export const A_REALMS_ALIGNMENT_CUTS_A_MERCENARY_BANDS_PRICE = {
     ALIGNMENT_ABILITIES['the-neutral-mercenary-discount'].theNumbers.theGoldLess.value,
 } satisfies Partial<
   Record<AlignmentAbilitySlug, TheOrdersOutcomesStages["a realm's alignment cuts a mercenary band's price"]>
->;
-
-/** "orderOutcome: a realm's alignment raises a Bless's yield": the Divine blessing, the king's in person or the realm's
- *  casters', each `1 + its row's share / 100` (exactly 2 and 1.8, as the old literals). */
-export const A_REALMS_ALIGNMENT_RAISES_A_BLESSS_YIELD = {
-  'the-divine-blessing': (facts) => {
-    const theNumbers = ALIGNMENT_ABILITIES['the-divine-blessing'].theNumbers;
-    return 1 + (facts.isTheCasterTheKing ? theNumbers.byTheKingInPerson : theNumbers.byTheRealmsCasters).value / 100;
-  },
-} satisfies Partial<
-  Record<AlignmentAbilitySlug, TheOrdersOutcomesStages["a realm's alignment raises a Bless's yield"]>
 >;
 
 /** "orderOutcome: a realm's alignment adds to research": the Neutral scholars, the Sage level times its row's points

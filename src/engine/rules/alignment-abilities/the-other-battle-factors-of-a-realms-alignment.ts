@@ -1,5 +1,5 @@
-// The other battle factors of a realm's alignment (plan P1-19's alignment abilities family, row P1-19au2): consecrated
-// ground weakening an Undead or Evil attacker ("strength: consecrated ground weakens an attacker's host"), Shield of the
+// The other battle factors of a realm's alignment (plan P1-19's alignment abilities family, row P1-19au2; consecrated
+// ground's weakening of an Undead or Evil attacker went in B-09d): Shield of the
 // Realm's ×1.5 ("strength: a realm's alignment strengthens its defence of its own ground"), Home of the Wild and the Reign of
 // Fear (two stages, each one rounded step of a unit's strength at its own point of armStr) and the Deathless March
 // ("fate: a realm's alignment holds a beaten host on the field"), and the Vow of the Banner's ×1.5 ("strength: a sworn
@@ -31,17 +31,6 @@ export const A_SWORN_COMMANDERS_VOW_STRENGTHENS_HIS_HOST_ATTACKING_OUTSIDE_HIS_R
     TheStrengthsStages["a sworn commander's vow strengthens his host attacking outside his realm's land"]
   >
 >;
-
-/** "strength: consecrated ground weakens an attacker's host": an attacker of a creed the row names fights at 1 less
- *  its share, as (100 − 15) / 100, exactly the 0.85 it was. */
-export const CONSECRATED_GROUND_WEAKENS_AN_ATTACKERS_HOST = {
-  'consecrated-ground-weakens-an-unholy-attacker': (facts) => {
-    const row = ALIGNMENT_ABILITIES['consecrated-ground-weakens-an-unholy-attacker'];
-    // (the row's list, read as names: its `as const` literals can't be asked for any string)
-    const theCreeds: readonly string[] = row.theCreedsItActsAgainst;
-    return theCreeds.includes(facts.theAttackersAlignment) ? (100 - row.theNumbers.theShareWeaker.value) / 100 : null;
-  },
-} satisfies Partial<Record<AlignmentAbilitySlug, TheStrengthsStages["consecrated ground weakens an attacker's host"]>>;
 
 /** "strength: a realm's alignment strengthens its defence of its own ground": Shield of the Realm's factor (B-09b; ×1.5,
  *  Righteous Defence's ×1.1 before it). */

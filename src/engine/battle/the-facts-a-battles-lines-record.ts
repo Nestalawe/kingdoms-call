@@ -241,7 +241,6 @@ export type AForceWideModifierInTheLadder =
   | 'home-ground'
   | 'fanaticism'
   | 'discoveries'
-  | 'consecrated-ground'
   | 'the-vow-of-the-banner'
   | 'a-just-war'
   | 'defenders-position'
@@ -791,11 +790,9 @@ export type TheFactOfOneOfABattlesSentences =
   | { kind: "a side's monsters are driven to savage fury"; sideName: ASideOfABattle }
   | { kind: "a side's skeletal legions know no fear"; sideName: ASideOfABattle; undeadHeroFanaticismPct: number }
   | { kind: "the attacker's forces fight with fanatical zeal"; atkName: ASideOfABattle }
-  | { kind: 'the defenders fight with fanatical zeal on consecrated ground'; provName: string; defName: ASideOfABattle }
   | { kind: "the defender's forces fight with fanatical zeal"; defName: ASideOfABattle }
-  /** A realm's garrison with no hero to lead it is seized by its creed's zeal (R-164), on its realm's consecrated
-   *  ground or not. */
-  | { kind: "a realm's garrison fights with fanatical zeal"; provName: string; onConsecratedGround: boolean }
+  /** A realm's garrison with no hero to lead it is seized by its creed's zeal (R-164). */
+  | { kind: "a realm's garrison fights with fanatical zeal"; provName: string }
   | {
       kind: 'the caster casts a spell before the battle';
       casterName: string;
@@ -915,12 +912,6 @@ export type TheFactOfOneOfABattlesSentences =
   | { kind: 'the defender unfolds a grand stratagem'; defName: ASideOfABattle }
   | { kind: "the defender's feigned retreat springs shut"; defName: ASideOfABattle }
   | { kind: 'the attacker storms ashore in a raid on the coast'; atkName: ASideOfABattle }
-  | {
-      kind: "the consecrated ground of the province weakens the attacker's host";
-      provName: string;
-      atkName: ASideOfABattle;
-      attackersAlignment: string;
-    }
   | {
       /** B-09b: the attacker's commander holds a vow whose boon strengthens the host he leads outside his realm's own
        *  land (the Vow of the Banner), by the factor given. */
@@ -1553,7 +1544,6 @@ export const THE_AUDIENCE_OF_EACH_KIND_OF_A_BATTLES_LINE: Readonly<
   "a side's monsters are driven to savage fury": "the fight's",
   "a side's skeletal legions know no fear": "the fight's",
   "the attacker's forces fight with fanatical zeal": "the fight's",
-  'the defenders fight with fanatical zeal on consecrated ground': "the fight's",
   "the defender's forces fight with fanatical zeal": "the fight's",
   "a realm's garrison fights with fanatical zeal": "the fight's",
   'the caster casts a spell before the battle': "the fight's",
@@ -1591,7 +1581,6 @@ export const THE_AUDIENCE_OF_EACH_KIND_OF_A_BATTLES_LINE: Readonly<
   'the defender unfolds a grand stratagem': "the fight's",
   "the defender's feigned retreat springs shut": "the fight's",
   'the attacker storms ashore in a raid on the coast': "the fight's",
-  "the consecrated ground of the province weakens the attacker's host": "the fight's",
   "a sworn commander's vow carries his host into land not his realm's": "the fight's",
   "the battle's statistics begin": "the fight's",
   'the fortune of the battle': "the fight's",
@@ -1784,7 +1773,6 @@ export const THE_TIER_OF_EACH_KIND_OF_A_BATTLES_LINE: Readonly<
   "a side's monsters are driven to savage fury": 'k',
   "a side's skeletal legions know no fear": 'k',
   "the attacker's forces fight with fanatical zeal": 'k',
-  'the defenders fight with fanatical zeal on consecrated ground': 'k',
   "the defender's forces fight with fanatical zeal": 'k',
   "a realm's garrison fights with fanatical zeal": 'k',
   'the caster casts a spell before the battle': 'k',
@@ -1822,7 +1810,6 @@ export const THE_TIER_OF_EACH_KIND_OF_A_BATTLES_LINE: Readonly<
   'the defender unfolds a grand stratagem': 'd',
   "the defender's feigned retreat springs shut": 'd',
   'the attacker storms ashore in a raid on the coast': 'd',
-  "the consecrated ground of the province weakens the attacker's host": 'k',
   "a sworn commander's vow carries his host into land not his realm's": 'k',
   "the battle's statistics begin": 'd',
   'the fortune of the battle': "the fortune's: 'k', but 'd' when a side brings no strength",

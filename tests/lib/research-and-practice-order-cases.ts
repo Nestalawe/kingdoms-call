@@ -805,14 +805,14 @@ export const REST_ORDER_CASES: ResearchAndPracticeOrderCase[] = [
     },
   },
   {
-    name: 'Rest: a Divine realm’s heroes heal half as much again, rounded up, and the line says why',
+    name: 'Rest: a Divine realm’s heroes heal as any realm’s since B-09d, and the line names no blessing',
     stage(b) {
       return resting(b);
     },
     check(o) {
       return {
-        got: { rest: rested(o), why: says(o, ' — Divine blessing lifts healing by half).') },
-        want: { rest: { healed: 9, hp: '14/20' }, why: true },
+        got: { rest: rested(o), why: says(o, 'Divine blessing') },
+        want: { rest: { healed: 6, hp: '11/20' }, why: false },
       };
     },
   },
@@ -837,13 +837,13 @@ export const REST_ORDER_CASES: ResearchAndPracticeOrderCase[] = [
     },
   },
   {
-    name: 'Rest: Healing Hands adds five on top of the Divine rest',
+    name: 'Rest: Healing Hands adds five to the Rest',
     stage(b) {
       discovered(b, 'ad06');
       return resting(b);
     },
     check(o) {
-      return { got: { rest: rested(o) }, want: { rest: { healed: 14, hp: '19/20' } } };
+      return { got: { rest: rested(o) }, want: { rest: { healed: 11, hp: '16/20' } } };
     },
   },
   {

@@ -99,7 +99,7 @@ takes about 40 s on 14 cores (20 s for the page's games, 17 s for every realm's 
 - **The bots' statistics** (B-17d, BOT-S1 and S2: [below](#the-bots-statistics-by-alignment-and-race)): each bot
   realm's figures a game, summed by its alignment and by its race, as slices the noise rule judges.
 - `KC_SITE` plays another copy of the site. `-- --set B` plays the noise set; `-- --only bots-03,scripted-01` plays
-  some games; `-- --out <file>` writes the run in the baseline's form, e.g. to compare two runs.
+  some games; `-- --out <file>` writes the run in the baseline's form (to compare runs).
 - When a change is meant to change play, or a realm's report, `npm run balance:update` rewrites the baselines (both
   sets, and both sets of `reports.json`); commit them with it.
 - **In CI** (the `balance-part` and `balance` jobs in `ci.yml`, P1-02b; `ci` needs both). Each job's first step,
@@ -171,14 +171,14 @@ takes about 40 s on 14 cores (20 s for the page's games, 17 s for every realm's 
     it in Spring; no die is rolled. At the full price he couldn't, so the hire is the discount used. Required: in
     every run. It stands in for the discount in the ability check (below) until KD-528;
   - `an-undead-king-fights-a-duel-before-a-battle` (required, 20 runs; B-17au): an Undead king who challenges marches
-    on an enemy hero who accepts; the duel's line comes before any die. Required: an Undead hero in a duel, in every
+    on an enemy hero who accepts; the duel's line precedes any die. Required: an Undead hero in a duel, in every
     run;
   - `a-beaten-skeletal-host-with-no-road-out-stands-its-ground` (required, 20 runs; B-17au): an Undead hero with 20
-    Green skeletal Shieldwall Levies, on plain with no ground of his realm's beside him and no discovery on either side,
-    is attacked by 20 Elite Men-at-Arms, more than four to one. A beaten skeletal company only rolls to die, at most
-    60%, so all 20 fall with a chance of at most 0.6^20 a run. Required: the deathless march, in every run;
+    Green skeletal Shieldwall Levies, on plain, no ground of his realm's beside him, no discovery on either side,
+    is attacked by 20 Elite Men-at-Arms. A beaten skeletal company just rolls to die, at most 60%, so all 20 fall
+    with a chance of at most 0.6^20 a run. Required: the deathless march, in every run;
   - `a-good-realm-with-righteous-fervour-is-attacked-on-many-fronts` (required, 20 runs; R-262): 30 fights, each
-    a 30% roll. Required: a Good realm's zeal, in every run;
+    a 30% roll. Required: its zeal, every run; `a-divine-realm-with-sacred-oaths-…` alike, 64 at 15%;
   - `a-good-realm-refuses-an-evil-realms-alliance` (required, 20 runs; R-275): a Good and an Evil realm allied; it
     ends in peace, and their two Treats are refused; no die. Required: in every run;
   - `battle`: 6 Elite Yeoman Longbows (a Human realm) attack 6 Average Dwarven Guard (a Dwarven realm) in the hills,

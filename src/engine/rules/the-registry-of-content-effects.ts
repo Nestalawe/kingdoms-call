@@ -1380,24 +1380,12 @@ export interface ASideAsItsFanaticismIsRolled {
   readonly theForce: readonly (AUnitAsTheDiscoveriesReadIt | null | undefined)[] | null | undefined;
 }
 
-/** A side's chance of zeal so far, a hero's defending his realm's consecrated ground (combatVsChar, after the realm's
- *  fanaticism discoveries). */
-export interface AChanceOfZealOnConsecratedGround {
-  readonly theChance: number;
-}
-
 /** A side of a battle, as its realm's alignment's fervour weighs it (both battles, after the zeal rolls). */
 export interface ASideAsItsFervourIsWeighed {
   /** Whether its zeal roll seized it. */
   readonly isItSeizedByZeal: boolean;
   readonly isItLedByTheKing: boolean;
   readonly theForce: readonly { readonly type: string; readonly _isSkeletal?: boolean | undefined }[];
-}
-
-/** An attacker of a province on its owner's consecrated ground, as the ground weighs his host (both battles). */
-export interface AnAttackerOnConsecratedGround {
-  /** The alignment his side fights under (Neutral for a realm of none). */
-  readonly theAttackersAlignment: string;
 }
 
 /** A company of a force, as a gift of its realm's race weighs it (armStr, after the ground). */
@@ -1476,11 +1464,6 @@ export interface AVictoryAsTheVictorsChoiceWeighsIt {
   readonly hisFallen: readonly ACompanyTheVictorsChoiceWeighs[];
   readonly theRoomInHisBeastCommand: number;
   readonly theGoldOfHisRealm: number;
-}
-/** A raise of a Rest's heal: its factor (rounded up), and whether the Rest's line calls the Rest divine for it. */
-export interface ARaiseOfARestsHeal {
-  readonly theFactor: number;
-  readonly theRestLineCallsItDivine: boolean;
 }
 /** A Rest as a resting hero's realm's alignment weighs it (resolveRestOrder, B-09c1): how many companions stand beside
  *  him (R-268: theCompanionsOfAHero). */
@@ -1905,11 +1888,6 @@ export interface TheIncomeARealmsAlignmentAddsTo {
   readonly theIncome: number | null | undefined;
 }
 
-/** A Bless as its caster's realm's alignment weighs it (workBlessProvince: plan P1-19av1). */
-export interface ABlessAsARealmsAlignmentWeighsIt {
-  readonly isTheCasterTheKing: boolean;
-}
-
 /** A Research as its scholar's realm's alignment weighs it (resolveResearchOrder, the report's odds: plan P1-19av1). */
 export interface AResearchARealmsAlignmentMayHelp {
   /** His Sage level, as the order (or the report) reads it. */
@@ -2256,15 +2234,9 @@ export interface TheStagesOfEachHookPoint {
     /** A side's chance of zeal its realm's alignment gives, before its discoveries' (both battles; the runner asks the
      *  one ability the alignment holds; the alignment abilities' registry, P1-19au1). The resolver draws the roll. */
     readonly "a realm's alignment gives a side its chance of zeal": () => number;
-    /** A defender's chance of zeal on his realm's consecrated ground, from the chance so far (combatVsChar, after the
-     *  discoveries'; the alignment abilities' registry). */
-    readonly "consecrated ground stirs a defender's zeal": (facts: AChanceOfZealOnConsecratedGround) => number;
     /** The factor a side's realm's alignment's fervour lifts the whole force by, or nothing (both battles, after the
      *  zeal rolls; the alignment abilities' registry: the runner takes the strongest, zeal's among them). */
     readonly "a realm's alignment stirs a side's fervour": (facts: ASideAsItsFervourIsWeighed) => number | null;
-    /** The factor consecrated ground weakens an attacker's host by, or nothing (both battles, for a province its owner
-     *  consecrated; the alignment abilities' registry, P1-19au2). */
-    readonly "consecrated ground weakens an attacker's host": (facts: AnAttackerOnConsecratedGround) => number | null;
     /** The factor a realm's alignment strengthens its defence of a province it owns by (both battles, after the
      *  siegecraft, before the own-ground discoveries; the alignment abilities' registry). */
     readonly "a realm's alignment strengthens its defence of its own ground": () => number;
@@ -2870,17 +2842,9 @@ export interface TheStagesOfEachHookPoint {
      *  (resolveRecruitArmiesOrder, and the report's price, before the discoveries': the alignment abilities' registry,
      *  plan P1-19av1). */
     readonly "a realm's alignment cuts a mercenary band's price": () => number;
-    /** The whole yield of a Bless an ability of the caster's realm's alignment gives, in place of the spell's own; the
-     *  runner takes the first the alignment holds (workBlessProvince, before the discoveries add theirs: the alignment
-     *  abilities' registry, plan P1-19av1). */
-    readonly "a realm's alignment raises a Bless's yield": (facts: ABlessAsARealmsAlignmentWeighsIt) => number;
     /** The points an ability of a scholar's realm's alignment adds to his chance of a discovery; the runner adds them
      *  (resolveResearchOrder, and the report's odds: the alignment abilities' registry, plan P1-19av1). */
     readonly "a realm's alignment adds to research": (facts: AResearchARealmsAlignmentMayHelp) => number;
-    /** The factor an ability of a resting hero's realm's alignment raises his Rest's heal by, rounded up (resolveRestOrder,
-     *  when Medical Arts doesn't heal him in full: the alignment abilities' registry, P1-19ax1), and whether the Rest's
-     *  line calls the Rest divine for it (the Divine Rest's). */
-    readonly "a realm's alignment raises a rest's heal": () => ARaiseOfARestsHeal;
     /** The factor an ability of a resting hero's realm's alignment multiplies his Rest's whole heal by, after every other
      *  raise and before his most HP holds it, or null when it doesn't (resolveRestOrder: the alignment abilities'
      *  registry, B-09c1's Fellowship of the Table, R-271; handed how many companions stand beside him). */

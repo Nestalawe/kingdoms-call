@@ -32,9 +32,7 @@ import {
   whatARealmsDiscoveriesAddToResearch,
 } from '../rules/the-registry-of-discovery-effects.ts';
 import {
-  doesARealmsAlignmentsRaiseMakeARestDivine,
   theFactorARealmsAlignmentMultipliesARestsWholeHealBy,
-  theFactorARealmsAlignmentRaisesARestsHealBy,
   whatARealmsAlignmentAddsToResearch,
 } from '../rules/the-registry-of-alignment-abilities.ts';
 import { theCompanionsOfAHeroAsTheTurnStands } from '../realms/relations-and-captures.ts';
@@ -653,29 +651,17 @@ export function resolvePracticeSkillOrder(turnContext: TurnContext, c: Character
   }
   return;
 }
-// Rest: hit points back, 30% of his maximum (more for a Divine realm, all of it with Medical Arts).
+// Rest: hit points back, 30% of his maximum (all of it with Medical Arts; the Divine Rest's ×1.5 went in B-09d).
 export function resolveRestOrder(turnContext: TurnContext, c: Character, prov: Province | undefined) {
   const { G } = turnContext;
   const REST_HEAL_PCT = 0.3;
   // sd28 Medical Arts: better healing on rest
-  // Divine alignment: heroes heal MORE on a Rest (divine blessing). History: ×3 → ×2 (2026-09-11,
-  // once the base became 30% of maximum HP and ×3 was near a full restore) → ×1.5 (2026-09-13,
-  // "make it a multiplier, but only half of what it was" — the BONUS is halved, from +100% to
-  // +50%, so the blessing stays a multiplier rather than becoming a flat addition). Rounded
-  // UP, so the blessing is never worth nothing on a small pool.
   const hisRealm = c.player === null ? undefined : G.players[c.player]; // a wanderer's: none, as JavaScript reads it
-  // the Divine Rest (the alignment abilities' registry's since P1-19ax1: "orderOutcome: a realm's alignment raises a
-  // rest's heal"), its factor from its row
-  const theFactorHisRealmsAlignmentRaisesItBy = theFactorARealmsAlignmentRaisesARestsHealBy(hisRealm?.alignment);
   // Medical Arts: a single Rest fully restores HP (the discoveries' registry's since plan P1-19ad: "orderOutcome: a
   // realm's discoveries heal a resting hero in full")
   const _medArts = aRealmsDiscoveriesHealARestingHeroInFull(hisRealm);
   const baseHeal = Math.max(1, Math.ceil(c.maxHp * REST_HEAL_PCT)); // 30% of maximum HP (was 2–5)
-  let heal = _medArts
-    ? Math.max(0, c.maxHp - c.hp)
-    : theFactorHisRealmsAlignmentRaisesItBy !== null
-      ? Math.ceil(baseHeal * theFactorHisRealmsAlignmentRaisesItBy)
-      : baseHeal;
+  let heal = _medArts ? Math.max(0, c.maxHp - c.hp) : baseHeal;
   heal += theHitPointsAHerosTitlesAddToARestsHeal((theTitle) => charMinor(turnContext, c, theTitle)); // MINOR TITLE — The Colossus (the minor titles' registry's since B-06l: "orderOutcome: a hero's titles add to a rest's heal")
   theProvinceIsHanded(prov);
   heal += whatARealmsDiscoveriesAddToARestsHeal(hisRealm, {
@@ -700,8 +686,6 @@ export function resolveRestOrder(turnContext: TurnContext, c: Character, prov: P
       healed: heal,
       hp: c.hp,
       maxHp: c.maxHp,
-      // the Divine Rest's raise alone, not any raise of the heal (B-09c1)
-      isDivine: doesARealmsAlignmentsRaiseMakeARestDivine(hisRealm?.alignment),
     },
     audience: { actor: c.player, realms: [c.player] },
     hero: THE_HERO_WHOSE_ORDER_IS_RESOLVING,

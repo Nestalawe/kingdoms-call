@@ -162,21 +162,12 @@ test("answer 91: the Loremaster counts the character's own discoveries, a stolen
   expect(FULL).not.toContain('per Sage discovery your realm has made');
 });
 
-test("answer 92: a Divine realm's Rest heals ×1.5, 45% of the maximum, in the report's creed text and the join screen's box", () => {
-  const theRest = /const REST_HEAL_PCT = (0\.\d+);/.exec(
-    source('src/engine/orders/research-and-practice-orders-discoveries-skill-drills-and-rest.ts'),
-  );
-  const base = Math.round(Number(theRest?.[1]) * 100);
-  const factor = ALIGNMENT_ABILITIES['the-divine-rest'].theNumbers.theFactorOfTheHeal.value;
-  const divine = Math.ceil(base * factor);
-  expect([base, factor, divine]).toEqual([30, 1.5, 45]);
+test("answer 92, since B-09d: a Divine realm's Rest heals as any realm's, and neither the report's creed text nor the join screen's box says otherwise", () => {
   const report = theCreedText(THE_REPORT, 'Divine');
-  expect(report).toContain(
-    `All heroes recover half as much again when they Rest (${String(divine)}% of maximum HP rather than the usual ${String(base)}%, rounded up).`,
-  );
+  expect(report).not.toContain('half as much again');
   expect(report).not.toContain('twice as much HP');
   const join = theCreedText(THE_JOIN_SCREEN, 'Divine');
-  expect(join).toContain('Heroes heal half as much again resting.');
+  expect(join).not.toContain('half as much again');
   expect(join).not.toContain('twice as fast');
 });
 

@@ -21,12 +21,11 @@ const theNameOfASkill = (skill: string): string => theWordsInATableFor(KC_SKILL_
 /** Lend the King's Arm's name, as the books write it. */
 const LEND = THE_ALIGNMENT_ORDERS['lend-the-kings-arm'];
 
-/** Consecrated ground's rules as a consecration's line writes them (B-06bt): its tax, and the creeds of the attackers
- *  it weakens and by how much, from their rows. "Twice" (the defenders' zeal, its row's 2) stays in the words. */
+/** Consecrated ground's rules as a consecration's line writes them (B-06bt): its tax, from its row (the doubled zeal
+ *  and the unholy invaders' \u221215% went in B-09d). */
 function consecratedGroundsRulesInTheConsecrationsLine(): string {
   const theTax = ALIGNMENT_ABILITIES['consecrated-ground-tax'].theNumbers.theShareMoreTax.value;
-  const theUnholy = ALIGNMENT_ABILITIES['consecrated-ground-weakens-an-unholy-attacker'];
-  return `+${String(theTax)}% tax, defenders twice as likely to fight with fanatical zeal, ${theUnholy.theCreedsItActsAgainst.join(' and ')} invaders fight at \u2212${String(theUnholy.theNumbers.theShareWeaker.value)}%`;
+  return `+${String(theTax)}% tax`;
 }
 
 /** A realm's tag after its hero's name, as realmTag wrote it: " (Westmarch)", or nothing for no realm (the Cast Spell

@@ -162,13 +162,7 @@ export function theWordsOfTheCastSpellOrdersLine(fact: TheFactOfTheCastSpellOrde
     case 'a province is already blessed this turn':
       return `${fact.heroName}: ${fact.provinceName} is already blessed this turn — a second Bless has no further effect (they do not stack).`;
     case 'a province is blessed and warded': {
-      const blessPct =
-        `+${String(dispFloor((fact.blessedMultiplier - 1) * 100))}% tax` +
-        (fact.byADivineKing
-          ? " (a Divine king's blessing — the gods answer their anointed in full)"
-          : fact.byADivineRealm
-            ? ' (Divine blessing)'
-            : '');
+      const blessPct = `+${String(dispFloor((fact.blessedMultiplier - 1) * 100))}% tax`;
       return `✨ ${fact.heroName} blesses ${fact.provinceName} — its lands flourish, yielding ${blessPct} at collection this turn. The sacred ground is warded — a ${String(fact.wardChance)}% chance to turn aside any enemy Flood, Earthquake, Plague or Part Sea cast here this turn.`;
     }
     // ── Psychic ──
