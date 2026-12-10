@@ -192,6 +192,12 @@ export const THE_REGISTRY_OF_ALIGNMENT_ABILITIES = {
         A_REALMS_ALIGNMENT_RAISES_THE_LEVEL_A_HEROS_SKILL_COUNTS_AT['good-alignment-skill'],
     },
   },
+  'fellowship-of-the-table': {
+    aHerosStanding: {
+      "a realm's alignment raises the level a hero's skill counts at":
+        A_REALMS_ALIGNMENT_RAISES_THE_LEVEL_A_HEROS_SKILL_COUNTS_AT['fellowship-of-the-table'],
+    },
+  },
   'home-of-the-wild': {
     strength: {
       "a realm's alignment strengthens a unit in the wild":
@@ -410,6 +416,7 @@ export const THE_ORDER_OF_EACH_STAGE_OF_THE_ALIGNMENT_ABILITIES = {
     "a hero's own alignment makes him undead": ['an-undead-hero-is-undead-in-personal-combat'],
     "a realm's alignment raises the level a hero's skill counts at": [
       'good-alignment-skill',
+      'fellowship-of-the-table',
       'the-vow-of-the-quest',
       'the-vow-of-the-champion',
       'the-vow-of-the-lore',

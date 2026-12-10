@@ -64,7 +64,7 @@ export function commandScore(
     'tactical',
     cand._tacticalNegated
       ? 0
-      : effStat(turnContext, cand, 'tactical') +
+      : effStat(turnContext, cand, 'tactical', 'in a battle') +
           theLevelsAHerosTitlesAddToHisTacticalInABattle((title) => charMinor(turnContext, cand, title)),
   );
   const tacB = terrain === 'sea' ? 1 : tacMulted(theBonusACommandersTacticalGivesHisHost(tact, true), cand);

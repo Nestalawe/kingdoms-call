@@ -1,5 +1,5 @@
 // The bots' valuation of each alignment ability, keyed by the ability (B-17p; BOT-V5, the requirements' answer A12):
-// one entry for each of the 59 rows of ALIGNMENT_ABILITIES (src/content/alignment-abilities-their-keys-names-numbers-
+// one entry for each of the 60 rows of ALIGNMENT_ABILITIES (src/content/alignment-abilities-their-keys-names-numbers-
 // and-words.ts), and no other. A new ability with no entry fails to compile (`satisfies Record<AlignmentAbilitySlug,
 // …>`). The content holds the rules only; what an ability is worth to a bot lives here.
 //
@@ -93,6 +93,14 @@ export const THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY = {
     ...THE_TURN_APPLIES_IT,
     whereTheBotsReadIt:
       "botCastLimit and the strategy pass's skills (strategy.ts), through effSkillOf; not botBattleForce (intel.ts) or botGeneralship (strategy.ts), which read his trained Tactical (KD-477)",
+  },
+  // B-09c: the turn counts a commander's companions in each battle's Tactical (effStat, 'in a battle'), and so in
+  // commandScore, which picks who leads a pooled host; the bots' estimates of a battle read his trained Tactical alone
+  // (KD-477), so they leave his companions out
+  'fellowship-of-the-table': {
+    ...THE_TURN_APPLIES_IT,
+    whereTheBotsReadIt:
+      "the battle's own commandScore (best-commander.ts), when a bot's heroes pool their hosts; not botBattleForce (intel.ts) or botGeneralship (strategy.ts), which read his trained Tactical (KD-477)",
   },
   // B-09b: each hero's choice set on his plan; the bots' estimates of a battle leave its after-math out
   'the-victors-choice': {

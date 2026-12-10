@@ -361,6 +361,35 @@ export const ALIGNMENT_ABILITIES = {
       },
     },
   },
+  // a Good realm's Fellowship of the Table (B-09c): a hero of a Good realm (R-260) is stronger with his companions
+  // beside him, the other living heroes of his realm and of its allies in his province (R-268, theCompanionsOfAHero).
+  // In a battle, each companion who has trained Tactical to the row's least level adds its levels to the commander's
+  // Tactical, as an item's bonus counts, within Tactical's ceiling of 5 (R-261, R-267). "aHerosStanding: a realm's
+  // alignment raises the level a hero's skill counts at", in a battle. Its other parts (a duel, a lair, a Rest) add their
+  // numbers here.
+  'fellowship-of-the-table': {
+    howItIsUsed: 'always on',
+    alignment: 'Good',
+    theSkillItRaises: 'tactical',
+    theNumbers: {
+      theLeastTacticalOfACompanion: {
+        value: 1,
+        writtenAs: 'as it is',
+        inItsCreedsSection: 'each companion of his with Tactical {N} or more',
+        inTheIntrosTable: 'each companion with Tactical {N} or more',
+        inTheReportsSummary: 'each companion of his with Tactical {N} or more',
+        inTheJoinForm: 'each companion with Tactical {N} or more',
+      },
+      theLevelsEachCompanionAdds: {
+        value: 1,
+        writtenAs: 'as it is',
+        inItsCreedsSection: "adds {N} to the commander's Tactical, up to the usual limit of 5",
+        inTheIntrosTable: "adds {N} to the commander's Tactical",
+        inTheReportsSummary: "adds {N} to the commander's Tactical, up to the usual limit of 5",
+        inTheJoinForm: "adds {N} to the commander's Tactical",
+      },
+    },
+  },
   // a Good realm's Victor's Choice (B-09b): each of its heroes (R-260) sets one of THE_VICTORS_CHOICES on his plan, and
   // after each battle he wins as his side's commander it acts. Mercy: of the beaten companies that survive and drop a
   // quality step, the best (the highest quality before the drop, then the highest recruit price) joins him at a share

@@ -30,6 +30,8 @@ interface AHeroAsTheHidingTestsReadHim extends AHeroAsHisSkillIsRead {
 interface TheStateAsTheseReadIt {
   readonly turn: number;
   readonly characters?: (AHeroAsHisSkillIsRead | null | undefined)[] | null | undefined;
+  /** The relations between the realms (a hero's allies: R-268); none reads as no alliance. */
+  readonly relations?: Readonly<Partial<Record<string, string>>> | null | undefined;
   readonly players?:
     | readonly (
         | { readonly _clairCharThisTurn?: number | null | undefined; readonly alignment?: string | null | undefined }
@@ -55,7 +57,8 @@ export function totalInit(c: { readonly skills?: Readonly<SkillLevels> | null | 
 // Delegates to the module-level implementation (see skillBonusBreakdown) so the engine and the
 // player report cannot disagree about what a character's skills actually are. Equipped items only
 //, minus any Curse, plus the Crown of Command aura; capped 0..5. Read in a situation (B-09b: a vow's lair or its
-// personal combat), a rule that raises the skill only there counts too; 'any' where the caller names none.
+// personal combat; B-09c: a battle, where Fellowship of the Table counts his companions among the turn's heroes and
+// relations), a rule that raises the skill only there counts too; 'any' where the caller names none.
 // Its return type (plan P1-10b6's claim, checked since P1-10b18): a number, for a hero. It takes a hero, never none
 // (skillBonusBreakdown counts no total for none), and reads his total through a check that holds it.
 export function effStat(
@@ -66,7 +69,7 @@ export function effStat(
 ): number {
   const { G } = turnContext;
   return aHerosSkillAsItIsCounted(
-    effSkillOf(c, stat, G.characters ?? [], theAlignmentOfTheRealmAHeroServes(G.players, c), theSituation),
+    effSkillOf(c, stat, G.characters ?? [], theAlignmentOfTheRealmAHeroServes(G.players, c), theSituation, G.relations),
   );
 }
 /** A hero's skill as skillBonusBreakdown counts it: it counts a total for every hero (only for none does it count

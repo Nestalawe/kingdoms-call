@@ -1897,7 +1897,12 @@ export interface AResearchARealmsAlignmentMayHelp {
  *  report's effective skills), against a lair's guardians, or in a personal combat outside a battle's duel. A rule of
  *  any situation acts in all three. */
 export type TheSituationAHerosSkillIsReadIn =
-  'any' | "against a lair's guardians" | "in personal combat outside a battle's duel";
+  | 'any'
+  | "against a lair's guardians"
+  | "in personal combat outside a battle's duel"
+  /** As a battle reads its commander's Tactical (B-09c: Fellowship of the Table counts his companions there): each
+   *  battle's Tactical, commandScore and the Curse's choice. */
+  | 'in a battle';
 
 /** A hero's skill as a rule of his realm's alignment weighs it (skillBonusBreakdown: the alignment abilities' registry,
  *  B-09b). A later rule that reads more of him (a vow) adds its fact here. */
@@ -1910,6 +1915,9 @@ export interface AHerosSkillAsARealmsAlignmentWeighsIt {
   readonly theSituation: TheSituationAHerosSkillIsReadIn;
   /** The vow he holds (B-09b, Swear a Vow), or null for none: a vow's boon raises a skill for the hero who holds it. */
   readonly theVowHeHolds: AVow | null;
+  /** The trained level in the skill of each of his companions (R-268: theCompanionsOfAHero), where the situation is a
+   *  battle (B-09c: Fellowship of the Table); none in any other situation. */
+  readonly theTrainedLevelsOfHisCompanions: readonly number[];
 }
 
 /** The hero who gives an alignment order, as the checks of who may give it read him (its resolver: the alignment

@@ -1,5 +1,5 @@
 // The count of each alignment ability's use by its key (B-17c): how the balance matrix counts, per realm per game, the
-// use of each of the 59 alignment abilities (ALIGNMENT_ABILITIES, src/content/alignment-abilities-their-keys-names-
+// use of each of the 60 alignment abilities (ALIGNMENT_ABILITIES, src/content/alignment-abilities-their-keys-names-
 // numbers-and-words.ts). Each key has one counting rule, and a key with none fails to compile (`satisfies
 // Record<AlignmentAbilitySlug, …>`):
 // - by a line's kind: each line of one of its kinds, for the realm the line names in a given place (the Terror
@@ -325,6 +325,16 @@ export const HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED = {
   // each commander of its realm whose Tactical a battle between heroes counts a level higher: his trained level from
   // the row's least to below the ceiling (a battle against a province's defenders names no Tactical in its header)
   'good-alignment-skill': byAFact('a force drawn up for battle', theCommandersWhoseTacticalTheirRealmRaises),
+  // Fellowship of the Table (B-09c), one key for its parts, each part a line of its own: each battle whose commander's
+  // companions add to his Tactical, the attacker's realm (a battle's actor) or the defender's (each realm it names but
+  // its actor, as Shield of the Realm's)
+  'fellowship-of-the-table': {
+    by: "a line's kind",
+    lines: [
+      { kind: "the attacker's companions stand beside him", realm: 'its actor' },
+      { kind: "the defender's companions stand beside him", realm: 'each realm it names but its actor' },
+    ],
+  },
   // each Victor's Choice that takes effect after a battle (a company Mercy takes, Parole, Tend the Wounded; Mercy on a
   // company not taken is no use): the winning side's realm, the battle's first target for the attacker and its second
   // for the defender

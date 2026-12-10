@@ -1,5 +1,5 @@
 // The count of each alignment ability's use by its key
-// (tools/the-seeded-games-their-setup-and-their-figures/the-count-of-each-alignment-abilitys-use-by-its-key.ts, B-17c): each of the 59 keys has one counting rule, and a map that leaves one out isn't the map's type. Each
+// (tools/the-seeded-games-their-setup-and-their-figures/the-count-of-each-alignment-abilitys-use-by-its-key.ts, B-17c): each of the 60 keys has one counting rule, and a map that leaves one out isn't the map's type. Each
 // kind of rule counts for the realm it should and only for a realm of its ability's alignment: a line's kind, from the
 // place the line names the realm; an order that takes effect, from the lines it writes when it does (each refusal of
 // each order is no use: A14); a fact, from what the fact records; the state,
@@ -85,8 +85,8 @@ describe('the map', () => {
     expect(aMapLessOneKeyIsNotTheMapsType).toBe(false);
     expect(theWholeMapIsTheMapsType).toBe(true);
   });
-  test('one battle factor is not countable yet and three are stand-ins: 55 of the 59 keys count a use', () => {
-    expect(Object.keys(HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED)).toHaveLength(59);
+  test('one battle factor is not countable yet and three are stand-ins: 56 of the 60 keys count a use', () => {
+    expect(Object.keys(HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED)).toHaveLength(60);
     expect(THE_KEYS_NOT_COUNTABLE_YET).toEqual(['home-of-the-wild']);
     expect(THE_KEYS_COUNTED_BY_A_STAND_IN).toEqual([
       'creatures-follow-without-a-druid',
@@ -133,6 +133,10 @@ describe('the map', () => {
         "the defender's host defends ground held justly: each realm it names but its actor",
         'the defenders of a province defend ground held justly: each realm it names but its actor',
         'a defender rides out across his realm under the Shield of the Realm: its actor',
+      ],
+      'fellowship-of-the-table': [
+        "the attacker's companions stand beside him: its actor",
+        "the defender's companions stand beside him: each realm it names but its actor",
       ],
       'reign-of-fear': ['the province still cowers under a reign of fear: each realm it names'],
       'the-deathless-march': ["the loser's skeletal host stands its ground in a deathless march: each realm it names"],
@@ -194,6 +198,14 @@ describe('each kind of rule', () => {
       theUsesOf('shield-of-the-realm', aTurn({ before: twoGood, after: twoGood, lines: [goodOnGood] })),
       'the Good defender, not the Good attacker',
     ).toEqual({ 4: 1 });
+  });
+  test('Fellowship of the Table in a battle (B-09c): the Good side whose companions stand beside its commander', () => {
+    const theAttackers = aLine({ kind: "the attacker's companions stand beside him", actor: 4, targets: [4, 1] });
+    const theDefenders = aLine({ kind: "the defender's companions stand beside him", actor: 1, targets: [1, 4] });
+    expect(theUsesOf('fellowship-of-the-table', aTurn({ lines: [theAttackers, theDefenders] }))).toEqual({ 4: 2 });
+    // a realm of another alignment: no use (a Neutral attacker's line)
+    const aNeutrals = aLine({ kind: "the attacker's companions stand beside him", actor: 3, targets: [3, 4] });
+    expect(theUsesOf('fellowship-of-the-table', aTurn({ lines: [aNeutrals] }))).toEqual({});
   });
   test("Shield of the Realm's ride-out (B-09b, R-264): the Good general's realm, which the line names as its actor", () => {
     const kind = 'a defender rides out across his realm under the Shield of the Realm';

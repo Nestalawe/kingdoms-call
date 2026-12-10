@@ -1039,6 +1039,10 @@ export function theWordsOfABattlesLine(fact: TheFactOfABattlesLine): string {
       return `  🏰 ${theLabelOfASide(fact.atkName)}'s siegecraft wears down the defenders' fortifications (province bonus −${fact.siegecraft.toFixed(2)}).`;
     case "the defender's host defends ground held justly":
       return `🛡 Shield of the Realm — ${theLabelOfASide(fact.defName)}'s host defends its realm's own ground (×${theShieldOfTheRealmsStrengthDefending()} defence).`;
+    case "the attacker's companions stand beside him":
+      return `🤝 Fellowship of the Table — ${theLabelOfASide(fact.atkName)}'s companions stand beside him (+${String(fact.levels)} Tactical).`;
+    case "the defender's companions stand beside him":
+      return `🤝 Fellowship of the Table — ${theLabelOfASide(fact.defName)}'s companions stand beside him (+${String(fact.levels)} Tactical).`;
     case "the defender's realm holds its own ground the harder":
       return `  🛡 ${theLabelOfASideOrTheDefenders(fact.defName)}'s realm holds its own ground the harder (+${String(fact.ownGroundDefencePct)}% defence).`;
     case "the defender's banner of the realm rallies the home defence":

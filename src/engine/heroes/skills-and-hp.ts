@@ -10,6 +10,7 @@ import { activeItems } from '../items/equipment.ts';
 import { theLevelsARealmsAlignmentRaisesAHerosSkillBy } from '../rules/the-registry-of-alignment-abilities.ts';
 import { theVowAHeroHolds } from '../rules-on-plain-values/the-vow-a-hero-holds-and-the-vows-still-free-among-his-realms-heroes.ts';
 import { theAlignmentARealmReadsAs } from '../rules-on-plain-values/the-alignment-a-realm-reads-as-its-own-or-the-one-a-realm-of-none-reads-as.ts';
+import { theCompanionsOfAHero } from '../rules-on-plain-values/a-heros-companions-the-other-living-heroes-of-his-realm-and-its-allies-in-his-province.ts';
 import type { AHeroAsHisItemsAreRead, AnItemAsTheSlotsReadIt } from '../items/equipment.ts';
 import { DISC_BY_ID, discMaxHpFor, discMaxHpPartsFor } from '../discoveries.ts';
 import {
@@ -154,13 +155,16 @@ interface TheStateAsTheMaxHpPassReadsIt extends TheStateAsTheGuardiansPassReadsI
 // P1-11e32). `theAlignmentOfHisRealm` is the alignment of the realm he serves (R-260: theAlignmentOfTheRealmAHeroServes;
 // none for a hero of no realm): the levels its rules add count as an item's bonus does (B-09b, R-261), and a rule that
 // raises it only in one situation (a vow's lair, its personal combat) counts where `theSituation` names it ('any': the
-// report, and every reader that names none).
+// report, and every reader that names none). In a battle, the rules are handed the trained levels of his companions
+// (R-268: theCompanionsOfAHero, among `chars`, his realm's allies read from `theRelations`, a save's relations; none:
+// his own realm's heroes alone), which Fellowship of the Table counts (B-09c, R-267).
 export function skillBonusBreakdown(
   c: AHeroAsHisSkillIsRead | null | undefined,
   stat: string,
   chars: (AHeroAsHisSkillIsRead | null | undefined)[] | null | undefined,
   theAlignmentOfHisRealm: string | null | undefined,
   theSituation: TheSituationAHerosSkillIsReadIn = 'any',
+  theRelations: Readonly<Partial<Record<string, string>>> | null | undefined = null,
 ) {
   // the skills read by any skill's name
   const skills: Readonly<Partial<Record<string, number>>> = c?.skills ?? {};
@@ -216,6 +220,10 @@ export function skillBonusBreakdown(
     theTrainedLevel: out.base,
     theSituation,
     theVowHeHolds: theVowAHeroHolds(c),
+    theTrainedLevelsOfHisCompanions:
+      theSituation === 'in a battle'
+        ? theCompanionsOfAHero(c, chars, theRelations).map((o) => Number(o.skills?.[stat]) || 0)
+        : [],
   });
   if (out.rules)
     out.sources.push({
@@ -234,8 +242,9 @@ export function effSkillOf(
   chars: (AHeroAsHisSkillIsRead | null | undefined)[] | null | undefined,
   theAlignmentOfHisRealm: string | null | undefined,
   theSituation: TheSituationAHerosSkillIsReadIn = 'any',
+  theRelations: Readonly<Partial<Record<string, string>>> | null | undefined = null,
 ) {
-  return skillBonusBreakdown(c, stat, chars, theAlignmentOfHisRealm, theSituation).total;
+  return skillBonusBreakdown(c, stat, chars, theAlignmentOfHisRealm, theSituation, theRelations).total;
 }
 /** A realm as the alignment of the realm a hero serves is read: its alignment. */
 interface ARealmAsItsAlignmentIsRead {

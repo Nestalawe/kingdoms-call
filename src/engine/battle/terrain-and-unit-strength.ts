@@ -144,7 +144,7 @@ export function bestCurseSkill(turnContext: TurnContext, hero: Character) {
   // 2026-09-09e: Druid was read RAW here while Tactical and Naval were item-boosted, so a commander
   // whose Druid came from an item had the wrong skill chosen for the Curse. All three now use the
   // same stack.
-  const tac = effStat(turnContext, hero, 'tactical'),
+  const tac = effStat(turnContext, hero, 'tactical', 'in a battle'),
     dru = effStat(turnContext, hero, 'druid'),
     nav = effStat(turnContext, hero, 'naval');
   if (nav >= tac && nav >= dru && nav > 0) return 'naval';

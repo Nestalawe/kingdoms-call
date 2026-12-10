@@ -1113,8 +1113,20 @@ test("the graves, the undead, war without warning, a broken alliance, the doctri
     ]);
 });
 
-test("a Good realm's alignment raises a hero's Tactical a level once he has trained one, in every situation, and a vow's boon his Melee and Archery where it says; no other creed raises a skill (R-260, R-261, B-09b)", () => {
-  const theSituations = ['any', "against a lair's guardians", "in personal combat outside a battle's duel"] as const;
+test("a Good realm's alignment raises a hero's Tactical a level once he has trained one, in every situation, a vow's boon his Melee and Archery where it says, and his companions his Tactical in a battle; no other creed raises a skill (R-260, R-261, R-267, B-09b, B-09c)", () => {
+  const theSituations = [
+    'any',
+    "against a lair's guardians",
+    "in personal combat outside a battle's duel",
+    'in a battle',
+  ] as const;
+  /** Fellowship of the Table's levels (B-09c item 2): in a battle, 1 to his Tactical for each companion trained in it. */
+  const theFellowshipsLevels = (
+    theSkill: string,
+    theSituation: (typeof theSituations)[number],
+    theCompanions: readonly number[],
+  ): number =>
+    theSkill === 'tactical' && theSituation === 'in a battle' ? theCompanions.filter((l) => l >= 1).length : 0;
   /** The levels each vow's boon adds to a skill in a situation (B-09b items 7 to 11), for a Good realm's hero. */
   const theVowsLevels = (
     vow: AVow | null,
@@ -1134,37 +1146,45 @@ test("a Good realm's alignment raises a hero's Tactical a level once he has trai
       ? 1
       : 0);
   for (const theVowHeHolds of [null, ...THE_VOWS] as const)
-    for (const theSituation of theSituations)
-      for (const a of [...KC_ALIGNMENTS, null, undefined, ''] as const)
-        for (const [theSkill, theTrainedLevel] of [
-          ['tactical', 0],
-          ['tactical', 1],
-          ['tactical', 2],
-          ['tactical', 5],
-          ['tactical', 9],
-          ['melee', 0],
-          ['melee', 3],
-          ['archery', 9],
-          ['sage', 2],
-          ['sage', 0],
-          ['white', 4],
-          ['white', 0],
-          ['psychic', 1],
-          ['illusory', 3],
-          ['elemental', 5],
-          ['necromancy', 9],
-          ['druid', 3],
-          ['spy', 2],
-        ] as const)
-          expect(
-            theLevelsARealmsAlignmentRaisesAHerosSkillBy(a, { theSkill, theTrainedLevel, theSituation, theVowHeHolds }),
-            `${String(a)}, ${theSkill} ${String(theTrainedLevel)}, ${theSituation}, ${String(theVowHeHolds)}`,
-          ).toBe(
-            a === 'Good'
-              ? (theSkill === 'tactical' && theTrainedLevel >= 1 ? 1 : 0) +
-                  theVowsLevels(theVowHeHolds, theSkill, theTrainedLevel, theSituation)
-              : 0,
-          );
+    for (const theTrainedLevelsOfHisCompanions of [[], [0], [1, 0, 3]] as const)
+      for (const theSituation of theSituations)
+        for (const a of [...KC_ALIGNMENTS, null, undefined, ''] as const)
+          for (const [theSkill, theTrainedLevel] of [
+            ['tactical', 0],
+            ['tactical', 1],
+            ['tactical', 2],
+            ['tactical', 5],
+            ['tactical', 9],
+            ['melee', 0],
+            ['melee', 3],
+            ['archery', 9],
+            ['sage', 2],
+            ['sage', 0],
+            ['white', 4],
+            ['white', 0],
+            ['psychic', 1],
+            ['illusory', 3],
+            ['elemental', 5],
+            ['necromancy', 9],
+            ['druid', 3],
+            ['spy', 2],
+          ] as const)
+            expect(
+              theLevelsARealmsAlignmentRaisesAHerosSkillBy(a, {
+                theSkill,
+                theTrainedLevel,
+                theSituation,
+                theVowHeHolds,
+                theTrainedLevelsOfHisCompanions,
+              }),
+              `${String(a)}, ${theSkill} ${String(theTrainedLevel)}, ${theSituation}, ${String(theVowHeHolds)}, companions ${theTrainedLevelsOfHisCompanions.join('/')}`,
+            ).toBe(
+              a === 'Good'
+                ? (theSkill === 'tactical' && theTrainedLevel >= 1 ? 1 : 0) +
+                    theVowsLevels(theVowHeHolds, theSkill, theTrainedLevel, theSituation) +
+                    theFellowshipsLevels(theSkill, theSituation, theTrainedLevelsOfHisCompanions)
+                : 0,
+            );
 });
 
 test("the runner of \"a sworn hero's bond forbids him spells in a fight\": the Champion's, outside a battle's duel alone (B-09b)", () => {
