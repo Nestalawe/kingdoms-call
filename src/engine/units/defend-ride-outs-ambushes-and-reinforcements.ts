@@ -705,7 +705,8 @@ export function runDefendMaterializedReactions(turnContext: TurnContext, ph: num
     const _hP = pickBattleCommander(turnContext, quarry, defReinf, _hPooled, prov, false); // best defender commands
     const theLeader = theHostsCommander(_hP.leader); // quarry, or one joining him: never none
     const combinedDef = { ...theLeader, armies: _hPooled };
-    const targetsPi = [c.player, quarry.player].filter((x) => x != null);
+    // the two sides', and the province's owner's, as an ally's whose land he rode out to (R-277: it reads the battle)
+    const targetsPi = [...new Set([c.player, quarry.player, prov.owner])].filter((x) => x != null);
     emit(turnContext, {
       type: 'combat',
       fact: {

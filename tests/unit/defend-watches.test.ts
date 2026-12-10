@@ -16,8 +16,8 @@
 //   hurried in ahead of it, spending one point; a faster column is left to march as it would.
 // - Good's Defend answers the ally's land (R-277), staged: a Good general rides out to his ally's province next door at
 //   each of the three answers; one of another creed, the ally of a Good realm, or one at peace with the foe stays.
-//   One who rides out to a host raised or standing in the ally's province and wins leaves it the ally's (the dice
-//   pinned).
+//   One who rides out to a host standing in the ally's province and wins leaves it the ally's, and the ally reads the
+//   battle (the dice pinned).
 // Staged: the ride-out to a host already standing in the watch (runDefendMaterializedReactions), the lone hero's ambush
 // (runDefendAmbush, the first die pinned), and what a general is told when his ride-out met no battle
 // (reconcileDefendRideOuts).
@@ -724,41 +724,30 @@ describe("Good's Defend answers the ally's land (B-09c2, R-277)", () => {
     ).toBe(true);
   });
 
-  test('a Good general who rides out to his ally’s province and wins leaves it his ally’s', () => {
-    // he leads 12 companies against 1, past the fortune of battle's bound, so he wins whatever the dice
-    const after = (answer: 'a host raised there' | 'a host standing there') => {
-      const { b, A, d } = theAlliesLand(['Good', 'Neutral']);
-      d.armies = Array.from({ length: 12 }, (_, k) => ({
-        type: 'Men-at-Arms',
-        quality: 'Regular',
-        race: 'Human',
-        unitName: `Men-at-Arms of the watch ${String(k)}`,
-      }));
-      // every die a fixed middling roll: the battle the same each time
-      const was = kcRng.use(() => 0.5);
-      try {
-        if (answer === 'a host raised there') {
-          const raiser = hero(b, { player: 1, at: A, troops: 1 });
-          defendAnswerUnitGain(b.tc, raiser, A, PH);
-        } else {
-          hero(b, { player: 1, at: A, troops: 1 });
-          runDefendMaterializedReactions(b.tc, PH);
-        }
-      } finally {
-        kcRng.use(was);
-      }
-      const theLog = b.tc.turnLog as unknown as { fact?: { kind?: string }; targets?: (number | null)[] }[];
-      return {
-        rode: d.location === A.id,
-        owner: A.owner,
-        theAllyReadsTheBattle: theLog.some((l) => l.fact?.kind === 'a battle is decided' && l.targets?.includes(2)),
-      };
-    };
-    // (the column marching in meets him in the march's own battle, which never moves a province's owner on a defender's win)
-    expect([after('a host raised there'), after('a host standing there')]).toMatchObject([
-      { rode: true, owner: 2 },
-      { rode: true, owner: 2 },
-    ]);
+  test('a Good general who rides out to his ally’s province and wins leaves it his ally’s, and the ally reads the battle', () => {
+    // he leads 12 companies against 1 and every die is a fixed middling roll, so the battle is the same each time
+    const { b, A, d } = theAlliesLand(['Good', 'Neutral']);
+    d.armies = Array.from({ length: 12 }, (_, k) => ({
+      type: 'Men-at-Arms',
+      quality: 'Regular',
+      race: 'Human',
+      unitName: `Men-at-Arms of the watch ${String(k)}`,
+    }));
+    hero(b, { player: 1, at: A, troops: 1 });
+    const was = kcRng.use(() => 0.5);
+    try {
+      runDefendMaterializedReactions(b.tc, PH);
+    } finally {
+      kcRng.use(was);
+    }
+    const theLog = b.tc.turnLog as unknown as { fact?: { kind?: string }; targets?: (number | null)[] }[];
+    // (a host raised there attacks him in its own battle, and a column marching in in the march's: a defender's win
+    // there moves no province's owner, and its owner reads them already)
+    expect({
+      rode: d.location === A.id,
+      owner: A.owner,
+      theAllyReadsTheBattle: theLog.some((l) => l.fact?.kind === 'a battle is decided' && l.targets?.includes(2)),
+    }).toEqual({ rode: true, owner: 2, theAllyReadsTheBattle: true });
   });
 
   test('a general of another creed, the ally of a Good realm, or one at peace with the foe stays', () => {
