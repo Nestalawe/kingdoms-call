@@ -62,6 +62,7 @@ import {
 import { plainRealms } from '../lib/recruit-hire-and-realm-works-order-cases.ts';
 import { holding } from '../lib/cast-spell-order-cases.ts';
 import { item } from '../lib/item-and-army-order-cases.ts';
+import { timeLimitForPropertyRuns } from '../lib/time-limits.ts';
 
 const engine = await loadTheEngineOnItsModules({ seed: Number(process.env['KC_SEED']) >>> 0 || 1 });
 quietEngineLog(engine);
@@ -394,109 +395,127 @@ const ORC_WAGES: [string, number][] = [
   ['Wyvern Riders', 4],
 ];
 const QUALITIES = ['Green', 'Average', 'Veteran', 'Crack', 'Elite'];
+// Each input stages its own board: the bot world read afresh from its JSON (about 1.2 ms of each input's 1.3 ms on a
+// laptop; the stage itself, 0.1 ms). On a busy runner an input has taken up to 36 ms: the war-spoils property took
+// 5.45 s and the unpaid wages 5.27 s of Vitest's 5 s in the Deploy run 48622443742. So each input gets about
+// five times that.
+const RUNS = 150;
+const A_LIMIT_FOR_THE_PROPERTIES = timeLimitForPropertyRuns(RUNS, 180);
 const lastWages = (b: Board) => realm(b)['_lastWages'] as { armyWages: number; orcSpoilsG: number };
 
 describe('Early Winter: properties', () => {
-  test('Orcish war-spoils: a host pays half its 2g-and-up wages (rounded down) and 1 for each 1g company', () => {
-    fc.assert(
-      fc.property(fc.array(fc.integer({ min: 0, max: 3 }), { minLength: 1, maxLength: 9 }), (kinds) => {
-        const b = fresh();
-        holdsOnly(b, 0, [b.X, 0]);
-        realm(b)['race'] = 'Orcish';
-        realm(b)['gold'] = 100;
-        const wages = kinds.map((k) => must(ORC_WAGES[k], 'a wage'));
-        king(
-          b,
-          wages.map(([type], i) => unit('O' + String(i), type, 'Average', 'Orcish', { _orcAtkWinTurn: b.G.turn })),
-        );
-        settle(b);
-        const full = wages.reduce((s, [, w]) => s + w, 0);
-        const ones = wages.filter(([, w]) => w === 1).length;
-        const half = Math.floor((full - ones) / 2) + ones;
-        expect([lastWages(b).armyWages, lastWages(b).orcSpoilsG]).toEqual([half, full - half]);
-      }),
-      { seed: SEED, numRuns: 150 },
-    );
-  });
-
-  test('unpaid wages: nothing leaves a realm that can pay; one that cannot loses companies in order until the debt is met, and no more', () => {
-    fc.assert(
-      fc.property(
-        fc.array(fc.record({ q: fc.integer({ min: 0, max: 4 }), dead: fc.boolean(), garrisoned: fc.boolean() }), {
-          minLength: 1,
-          maxLength: 8,
-        }),
-        fc.integer({ min: 0, max: 25 }),
-        (spec, purse) => {
+  test(
+    'Orcish war-spoils: a host pays half its 2g-and-up wages (rounded down) and 1 for each 1g company',
+    A_LIMIT_FOR_THE_PROPERTIES,
+    () => {
+      fc.assert(
+        fc.property(fc.array(fc.integer({ min: 0, max: 3 }), { minLength: 1, maxLength: 9 }), (kinds) => {
           const b = fresh();
           holdsOnly(b, 0, [b.X, 0]);
-          realm(b)['gold'] = purse;
-          const us: Unit[] = spec.map((x, i) =>
-            unit(
-              'U' + String(i),
-              'Men-at-Arms',
-              must(QUALITIES[x.q], 'a grade'),
-              'Human',
-              x.dead ? { _isSkeletal: true } : {},
-            ),
+          realm(b)['race'] = 'Orcish';
+          realm(b)['gold'] = 100;
+          const wages = kinds.map((k) => must(ORC_WAGES[k], 'a wage'));
+          king(
+            b,
+            wages.map(([type], i) => unit('O' + String(i), type, 'Average', 'Orcish', { _orcAtkWinTurn: b.G.turn })),
           );
-          const field = us.filter((_, i) => !spec[i]?.garrisoned);
-          const kept = us.filter((_, i) => spec[i]?.garrisoned);
-          king(b, [...field]);
-          b.X.garrisonArmies = [...kept];
-          const owed = us.reduce((s, u) => s + (u['_isSkeletal'] ? 1 : 3), 0);
-          // the order the wages pass takes them in: the living first, the rawest first, the field before the garrison
-          const queue = [...field, ...kept]
-            .map((u, i) => ({ u, i }))
-            .sort(
-              (x, y) =>
-                (x.u['_isSkeletal'] ? 1 : 0) - (y.u['_isSkeletal'] ? 1 : 0) ||
-                QUALITIES.indexOf(x.u.quality) - QUALITIES.indexOf(y.u.quality) ||
-                x.i - y.i,
-            )
-            .map((x) => x.u);
-          const o = settle(b);
-          const gone = accounts(o)
-            .filter((t) => t.includes(' disbands — '))
-            .map((t) => t.split(' (')[0]);
-          const want: string[] = [];
-          let debt = owed - purse;
-          for (const u of queue) {
-            if (debt <= 0) break;
-            want.push(u.unitName);
-            debt -= u['_isSkeletal'] ? 1 : 3;
-          }
-          expect(gone).toEqual(owed <= purse ? [] : want);
-          expect(realm(b)['gold']).toBe(owed <= purse ? purse - owed : 0);
-        },
-      ),
-      { seed: SEED, numRuns: 150 },
-    );
-  });
+          settle(b);
+          const full = wages.reduce((s, [, w]) => s + w, 0);
+          const ones = wages.filter(([, w]) => w === 1).length;
+          const half = Math.floor((full - ones) / 2) + ones;
+          expect([lastWages(b).armyWages, lastWages(b).orcSpoilsG]).toEqual([half, full - half]);
+        }),
+        { seed: SEED, numRuns: RUNS },
+      );
+    },
+  );
 
-  test('garrison drill: a company rises at most one grade, never past Elite, and only in a realm-held garrison', () => {
-    fc.assert(
-      fc.property(
-        fc.array(fc.integer({ min: 0, max: 4 }), { minLength: 1, maxLength: 6 }),
-        fc.double({ min: 0, max: 0.99999, noNaN: true }),
-        fc.boolean(),
-        (grades, die, held) => {
-          const b = fresh();
-          const p = ring1(b, 0);
-          holdsOnly(b, 0, [b.X, 100], ...(held ? ([[p, 0]] as [typeof p, number][]) : []));
-          p.garrisonArmies = grades.map((q, i) =>
-            unit('D' + String(i), 'Human Garrison', must(QUALITIES[q], 'a grade')),
-          );
-          settle(b, die);
-          p.garrisonArmies.forEach((u, i) => {
-            const was = must(grades[i], 'a grade');
-            const now = QUALITIES.indexOf(u.quality);
-            expect(now - was).toBeGreaterThanOrEqual(0);
-            expect(now - was).toBeLessThanOrEqual(held && was < 4 ? 1 : 0);
-          });
-        },
-      ),
-      { seed: SEED, numRuns: 150 },
-    );
-  });
+  test(
+    'unpaid wages: nothing leaves a realm that can pay; one that cannot loses companies in order until the debt is met, and no more',
+    A_LIMIT_FOR_THE_PROPERTIES,
+    () => {
+      fc.assert(
+        fc.property(
+          fc.array(fc.record({ q: fc.integer({ min: 0, max: 4 }), dead: fc.boolean(), garrisoned: fc.boolean() }), {
+            minLength: 1,
+            maxLength: 8,
+          }),
+          fc.integer({ min: 0, max: 25 }),
+          (spec, purse) => {
+            const b = fresh();
+            holdsOnly(b, 0, [b.X, 0]);
+            realm(b)['gold'] = purse;
+            const us: Unit[] = spec.map((x, i) =>
+              unit(
+                'U' + String(i),
+                'Men-at-Arms',
+                must(QUALITIES[x.q], 'a grade'),
+                'Human',
+                x.dead ? { _isSkeletal: true } : {},
+              ),
+            );
+            const field = us.filter((_, i) => !spec[i]?.garrisoned);
+            const kept = us.filter((_, i) => spec[i]?.garrisoned);
+            king(b, [...field]);
+            b.X.garrisonArmies = [...kept];
+            const owed = us.reduce((s, u) => s + (u['_isSkeletal'] ? 1 : 3), 0);
+            // the order the wages pass takes them in: the living first, the rawest first, the field before the garrison
+            const queue = [...field, ...kept]
+              .map((u, i) => ({ u, i }))
+              .sort(
+                (x, y) =>
+                  (x.u['_isSkeletal'] ? 1 : 0) - (y.u['_isSkeletal'] ? 1 : 0) ||
+                  QUALITIES.indexOf(x.u.quality) - QUALITIES.indexOf(y.u.quality) ||
+                  x.i - y.i,
+              )
+              .map((x) => x.u);
+            const o = settle(b);
+            const gone = accounts(o)
+              .filter((t) => t.includes(' disbands — '))
+              .map((t) => t.split(' (')[0]);
+            const want: string[] = [];
+            let debt = owed - purse;
+            for (const u of queue) {
+              if (debt <= 0) break;
+              want.push(u.unitName);
+              debt -= u['_isSkeletal'] ? 1 : 3;
+            }
+            expect(gone).toEqual(owed <= purse ? [] : want);
+            expect(realm(b)['gold']).toBe(owed <= purse ? purse - owed : 0);
+          },
+        ),
+        { seed: SEED, numRuns: RUNS },
+      );
+    },
+  );
+
+  test(
+    'garrison drill: a company rises at most one grade, never past Elite, and only in a realm-held garrison',
+    A_LIMIT_FOR_THE_PROPERTIES,
+    () => {
+      fc.assert(
+        fc.property(
+          fc.array(fc.integer({ min: 0, max: 4 }), { minLength: 1, maxLength: 6 }),
+          fc.double({ min: 0, max: 0.99999, noNaN: true }),
+          fc.boolean(),
+          (grades, die, held) => {
+            const b = fresh();
+            const p = ring1(b, 0);
+            holdsOnly(b, 0, [b.X, 100], ...(held ? ([[p, 0]] as [typeof p, number][]) : []));
+            p.garrisonArmies = grades.map((q, i) =>
+              unit('D' + String(i), 'Human Garrison', must(QUALITIES[q], 'a grade')),
+            );
+            settle(b, die);
+            p.garrisonArmies.forEach((u, i) => {
+              const was = must(grades[i], 'a grade');
+              const now = QUALITIES.indexOf(u.quality);
+              expect(now - was).toBeGreaterThanOrEqual(0);
+              expect(now - was).toBeLessThanOrEqual(held && was < 4 ? 1 : 0);
+            });
+          },
+        ),
+        { seed: SEED, numRuns: RUNS },
+      );
+    },
+  );
 });
