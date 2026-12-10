@@ -43,7 +43,7 @@ export interface TheEffectOfADiscovery {
   readonly max?: number;
   readonly maxTax?: number;
   readonly minTax?: number;
-  readonly minWhite?: number;
+
   readonly mult?: number;
   readonly ownRace?: boolean;
   readonly owned?: boolean;
@@ -182,8 +182,7 @@ export const DISCOVERY_EFFECTS_THE_REGISTRY_HOLDS = {
   'ancient-lore': { kind: 'adjacentReveal' },
   // Diplomatic Protocols (sd31): the ban on hiring across the gulf between Divine and Undead waived (P1-19ae)
   'diplomatic-protocols': { kind: 'alignmentHire' },
-  // the consecrated provinces a crown may hold more, for a consecrator of the White skill its row names (P1-19ae)
-  consecrations: { kind: 'consecrate' },
+
   // what the corpse-carters of Harvest the Field cost more or less (P1-19ae)
   'corpse-carters': { kind: 'harvestCost' },
   // what a mercenary band costs more or less to hire (P1-19ae)

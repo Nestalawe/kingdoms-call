@@ -47,24 +47,22 @@ function whereAWildCallingToreBeastsFrom(from: WhereAWildCallingToreBeastsFrom):
 /** The words of one fact of the realm works orders' lines. */
 export function theWordsOfTheRealmWorksOrdersLine(fact: TheFactOfTheRealmWorksOrdersLine): string {
   switch (fact.kind) {
-    case 'only the king can consecrate ground':
-      return `${fact.heroName} may pray, but only the anointed King can consecrate ground — the rite belongs to the crown alone.`;
     case 'the gods answer a consecration only from a Divine crown':
       return `${fact.heroName} kneels and prays, but the gods answer only ${THE_ALIGNMENT_ORDERS.consecrate.alignment} crowns — Consecration is not for this realm.`;
     case 'only a province of the realm can be consecrated':
       return `${fact.heroName}: only a province of your own realm can be consecrated — take and hold this land first.`;
-    case 'the home marches were anointed at the coronation':
-      return `${fact.heroName}: the crown's own hearth was anointed at the coronation — its grace already shelters the throne and the lands in its shadow. The gods charge their servants to carry the light OUTWARD: consecrate a province beyond the home marches.`;
+    case 'the capital is where holy ground begins':
+      return `${fact.heroName}: ${fact.provinceName} is your capital, where holy ground begins — consecrate a province beside it.`;
     case 'the province is already consecrated':
       return `${fact.provinceName} is already consecrated — the ground is holy and needs no second blessing.`;
-    case 'two consecrated provinces may not lie side by side':
-      return `${fact.heroName}: ${fact.provinceName} borders ${fact.neighbourName ?? 'already-hallowed ground'} — two consecrated provinces may not lie side by side. Carry the light to ground set apart from your other holy lands.`;
+    case 'holy ground grows only beside the capital or holy ground':
+      return `${fact.heroName}: ${fact.provinceName} borders neither your capital nor your consecrated ground — holy ground grows one province at a time, beside your capital while you hold it, or beside ground already consecrated.`;
     case 'consecration flows from the White arts':
-      return `${fact.heroName}: consecration flows from the White arts — learn White magic before you can sanctify ground.`;
-    case 'the White faith can sustain no more consecrated provinces':
-      return `${fact.heroName}: your White faith can sustain only ${String(fact.limit)} consecrated province${fact.limit !== 1 ? 's' : ''} at once (${fact.consecratedNames.join(', ') || '—'}). One must be lost or captured before you can hallow ${fact.provinceName}. (Raise your White skill to consecrate more.)`;
-    case 'a king consecrates a province':
-      return `✨ ${fact.heroName} consecrates ${fact.provinceName}! Holy ground: ${consecratedGroundsRulesInTheConsecrationsLine()}, and your fallen can be restored only here — they rise in the nearest consecrated province, which then gives up its consecration. If it is captured the consecration breaks at once and the conquerors are emboldened. (${String(fact.consecrated)}/${String(fact.limit)} consecrated — set by your White skill; a consecrated province that is captured frees a slot.)`;
+      return `${fact.heroName}: consecration flows from the White arts — a hero must count White Magic ${String(fact.theLeast)} or more to sanctify ground.`;
+    case 'the treasury cannot pay for a consecration':
+      return `${fact.heroName}: the treasury cannot pay the ${String(fact.cost)}g a consecration costs.`;
+    case 'a hero consecrates a province':
+      return `✨ ${fact.heroName} consecrates ${fact.provinceName} for ${String(fact.cost)}g! Holy ground: ${consecratedGroundsRulesInTheConsecrationsLine()}, and your fallen can be restored only here — they rise in the nearest consecrated province, which then gives up its consecration. If it is captured the consecration breaks at once and the conquerors are emboldened. (${String(fact.consecrated)} consecrated; holy ground may now grow beside it too.)`;
     case "the king has already given a king's order of this kind this turn":
       return `${fact.heroName}: the king has already given a ${fact.orderName} order this turn — a king gives each kind of his orders only once a turn.`;
     case 'only a Neutral crown keeps brokers':

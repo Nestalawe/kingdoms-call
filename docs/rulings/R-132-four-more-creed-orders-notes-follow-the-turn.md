@@ -31,3 +31,5 @@ The question was: four notes said otherwise than the turn. Option 1: "each note 
 taken): the turn follows the notes.
 
 In the maintainer's words: "(1)"
+
+**Note:** Parts (a) and (b) changed in B-09d: the home marches and the limit went. The form's capital is still the turn's, from the report, but only while the realm holds it ([R-283](R-283-holy-ground-grows-from-the-founding-capital-only-while-the-realm-holds-it.md)); a hero's White counts as the turn counts it.

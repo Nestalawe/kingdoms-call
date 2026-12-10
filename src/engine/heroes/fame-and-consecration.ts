@@ -8,11 +8,10 @@ import {
   consecratedIds,
   type ARealmAsConsecrationReadsIt,
 } from '../world/the-marks-on-a-province-consecrated-ground-terror-and-enslave.ts';
-import { perkTier, skillLevel } from '../titles/perks.ts';
+import { perkTier } from '../titles/perks.ts';
 import { discProvCoastal } from '../discoveries.ts';
 import {
   whatARealmsDiscoveriesAddToSpottingALurker,
-  whatARealmsDiscoveriesAddToTheConsecrationsACrownMayHold,
   type ARealmAsTheDiscoveriesReadIt,
 } from '../rules/the-registry-of-discovery-effects.ts';
 import type { GameState, Province, SkillLevels } from '../../schemas/saved-game-state.ts';
@@ -251,18 +250,4 @@ export function spotEnemyInOwnedProvince(
   if (perkTier(enemyChar, 'illusory') >= figures.theTierOfTheIllusoryPerkThatHalvesIt)
     chance = Math.max(figures.theLeastUnderTheIllusoryPerk, chance * figures.theShareOfItTheIllusoryPerkLeaves); // ILLUSORY L6 (Shimmer): half as likely to be found
   return detRoll(turn ?? gs.turn, viewerPi, enemyChar.id, prov.id) * figures.theScaleTheRollIsReadOn < chance;
-}
-/** The consecrations a king may hold at once (plan P1-11e22, moved as it was; here since P1-11e24, where the views may ask it): his White, and what his realm's
- *  discoveries add (ad03 Holy Sites, +1; still needs White 1+; the discoveries' registry's since plan P1-19ae:
- *  "orderOutcome: a realm's discoveries add to the consecrations a crown may hold"). */
-export function theConsecrationsAKingMayHold(
-  c: Parameters<typeof skillLevel>[0],
-  hisRealm: Parameters<typeof whatARealmsDiscoveriesAddToTheConsecrationsACrownMayHold>[0],
-): number {
-  return (
-    skillLevel(c, 'white') +
-    whatARealmsDiscoveriesAddToTheConsecrationsACrownMayHold(hisRealm, {
-      theConsecratorsWhiteSkill: skillLevel(c, 'white'),
-    })
-  );
 }

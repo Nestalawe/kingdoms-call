@@ -38,15 +38,15 @@ test("consecrated ground's tax (its zeal and its cut on an attacker went in B-09
   expect(CONSECRATED_GROUND_IN_THE_MAPS_TOOLTIP, "the map's tooltip").toBe('+50% tax');
   expect(
     theWordsOfTheRealmWorksOrdersLine({
-      kind: 'a king consecrates a province',
+      kind: 'a hero consecrates a province',
       heroName: 'Aldric',
       provinceName: 'Highmoor',
       consecrated: 1,
-      limit: 2,
+      cost: 5,
     }),
     "a consecration's line",
   ).toBe(
-    '✨ Aldric consecrates Highmoor! Holy ground: +50% tax, and your fallen can be restored only here — they rise in the nearest consecrated province, which then gives up its consecration. If it is captured the consecration breaks at once and the conquerors are emboldened. (1/2 consecrated — set by your White skill; a consecrated province that is captured frees a slot.)',
+    '✨ Aldric consecrates Highmoor for 5g! Holy ground: +50% tax, and your fallen can be restored only here — they rise in the nearest consecrated province, which then gives up its consecration. If it is captured the consecration breaks at once and the conquerors are emboldened. (1 consecrated; holy ground may now grow beside it too.)',
   );
 });
 

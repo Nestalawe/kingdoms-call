@@ -12232,7 +12232,8 @@ export const SAGE_DISCOVERIES_P = [
   // descriptions state the effect rows' numbers: tests/static/each-discoverys-numbers-are-in-its-text.test.ts checks
   // each (plan P1-19aa; the generator that first wrote them, t/gen.js, isn't in the repository). Each effect's `kind`
   // is the one the discoveries' registry finds it by (src/engine/rules/the-registry-of-discovery-effects.ts).
-  // Ids sd30 / sd34 / ag05 are retired and must never be reused (ag05 Muster Rolls with Call to Arms: R-263).
+  // Ids sd30 / sd34 / ag05 / ad03 are retired and must never be reused (ag05 Muster Rolls with Call to Arms: R-263;
+  // ad03 Holy Sites with the old Consecrate's limit: R-288).
   // ── Military ──
   {
     id: 'sd01',
@@ -13460,14 +13461,7 @@ export const SAGE_DISCOVERIES_P = [
     desc: 'Your humanoid (racial soldiers and winged riders; non-primal, non-fleet, living) units are 30% less likely to be destroyed in battle.',
     effect: { kind: 'deathRed', pct: 0.3, cls: 'humanoid' },
   },
-  {
-    id: 'ad03',
-    name: 'Holy Sites',
-    category: 'Divine Creed',
-    alignment: 'Divine',
-    desc: 'A consecrating character with White Magic 3 or more may hold 1 more consecrated province than their White Magic skill allows.',
-    effect: { kind: 'consecrate', cap: 1, minWhite: 3 },
-  },
+
   {
     id: 'ad04',
     name: 'Tithes',

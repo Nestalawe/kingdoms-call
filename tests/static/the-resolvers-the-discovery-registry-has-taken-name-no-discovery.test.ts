@@ -242,7 +242,7 @@ const TAKEN: readonly (readonly [file: string, fn: string, row: string, nameSome
     "P1-19ae, a realm's discoveries waive the hiring ban",
   ],
   [
-    'src/engine/orders/alignment/consecrate-a-divine-kings-order-to-sanctify-a-province-of-his-realm.ts',
+    'src/engine/orders/alignment/consecrate-a-divine-heros-order-to-sanctify-a-province-of-his-realm.ts',
     'resolveConsecrateOrder',
     "P1-19ae, a realm's discoveries add to the consecrations a crown may hold",
     theExploreLines(1),

@@ -3829,7 +3829,7 @@ export const THE_TURNS_REFUSALS_THE_ORDER_LIST_RESTATES: readonly string[] = [
   'a hero whose realm keeps no vows cannot swear one',
   'a hero who has sworn a vow swears no other',
   "only a Good crown lends the king's arm",
-  'only the king can consecrate ground',
+
   "only the king commands the realm's brokers",
   'only the king lends his arm',
   'a hero with no Thief skill cannot steal',
@@ -4131,8 +4131,8 @@ const theRowsNumber = (order: keyof typeof THE_ALIGNMENT_ORDERS, n: string): unk
   return numbers[n]?.value;
 };
 
-/** The creed orders' target fields the parity cases stage, each agreeing with the turn (Consecrate's home and limit
- *  since P1-11e25, R-131 and R-132: the report's; since P1-11e26, Harvest the Field's grave, its grade and its price with Corpse-Carters, and the Wild Hunt's term with The Long Hunt, each the
+/** The creed orders' target fields the parity cases stage, each agreeing with the turn (Consecrate's capital since
+ *  P1-11e25, R-131 and R-132: the report's; its chain, White and price since B-09d; since P1-11e26, Harvest the Field's grave, its grade and its price with Corpse-Carters, and the Wild Hunt's term with The Long Hunt, each the
  *  turn's or the report's, R-131 and R-132; since P1-11e27, R-133, a Blood Offering's rows and hint: a company the rite
  *  never takes shown and locked, and what the turn gives and raises with a side left empty or none to give). */
 export const THE_CREED_FIELDS_THE_TURN_AGREES_WITH = [
@@ -4153,18 +4153,20 @@ export const THE_CREED_FIELDS_THE_TURN_AGREES_WITH = [
   'a Blood Offering with a side left empty',
   'a Blood Offering by a hero leading one company it may take',
   'the Move note after a Blood Offering with a side left empty',
-  'a Consecrate in a province of the realm',
+  'a Consecrate beside the capital',
   'a Consecrate in the capital',
   'a Consecrate in a captured seat of tax 10',
-  'a Consecrate by a king of White 7 at five consecrations',
-  'a Consecrate by a king of White 2 at two consecrations',
-  'a Consecrate by a king of White 3 at three consecrations, with Holy Sites',
-  'a Consecrate by a king of White 2 under a Curse of 2, at one consecration',
+  'a Consecrate far from the capital and holy ground',
+  'a Consecrate beside holy ground, at five consecrations',
+  'a Consecrate on ground already holy',
+  'a Consecrate by a hero of White 0',
+  'a Consecrate by a hero of White 2 under a Curse of 2',
+  'a Consecrate with 4g in the treasury',
   'a Consecrate beside the capital, lost',
+  'a Consecrate beside holy ground, the capital lost',
   'a Consecrate in the capital, lost',
-  'a Consecrate by a king of White 2 at three consecrations',
-  'a Consecrate by a king of White 2 at one consecration, on a report older than its home and limit',
-  'a Consecrate in the capital, on a report older than its home and limit',
+  'a Consecrate beside the capital, on a report older than its home',
+  'a Consecrate in the capital, on a report older than its home',
 ] as const;
 export type AKindOfCreedField = (typeof THE_CREED_FIELDS_THE_TURN_AGREES_WITH)[number];
 /** One creed order's field compared: what the field says the order will do (read from its words and its marks), and
@@ -4174,35 +4176,39 @@ export interface ACreedFieldComparison extends Comparison {
   readonly rows: Obj;
 }
 /** What a Consecrate's field says it will do (its words: "Consecrates …" or the warning it gives), and what the turn
- *  does (its line), each in the same words: it consecrates, or the rule that refuses it (not his realm's; the home
- *  marches: the home itself, or a province next to it; the limit: the consecrations a king may hold), with the count
- *  held before the order and the limit where it names them. */
+ *  does (its line), each in the same words: it consecrates, with the price and the count held before the order, or
+ *  the rule that refuses it (not his realm's; the capital itself; holy already; beside neither the capital nor holy
+ *  ground; his White too low, with the least; the treasury, with the price). */
 function theFieldsConsecration(markup: string): string {
   const said = /placeholder="([^"]*)"/.exec(markup)?.[1] ?? '';
   const words = theWordsOf(said);
-  const held = (re: RegExp) => re.exec(words)?.slice(1, 3).join('/') ?? '(no count)';
-  if (words.startsWith('Consecrates ')) return `it consecrates: ${held(/\((\d+)\/(\d+) held\)/)}`;
+  const done = /^Consecrates .* for (\d+)g — holy ground \((\d+) held\)/.exec(words);
+  if (done) return `it consecrates: ${String(done[2])} held, ${String(done[1])}g`;
   if (words.includes('is not yours this phase')) return "not his realm's";
-  if (words.includes('is your home province')) return 'the home marches: the home';
-  if (words.includes('borders your home province')) return 'the home marches: beside the home';
-  if (words.includes('(the most your king may hold)')) return `the limit: ${held(/You already hold (\d+)\/(\d+) /)}`;
+  if (words.includes('is your capital, where holy ground begins')) return 'the capital';
+  if (words.includes('is already consecrated')) return 'holy already';
+  if (words.includes('borders neither your capital nor your consecrated ground')) return 'beside neither';
+  const white = /a hero must count White Magic (\d+) or more/.exec(words);
+  if (white) return `his White: at least ${String(white[1])}`;
+  const gold = /a consecration costs (\d+)g/.exec(words);
+  if (gold) return `the treasury: ${String(gold[1])}g`;
   return `(the field says: ${words})`;
 }
-function theTurnsConsecration(facts: readonly Obj[], itIsTheHome: boolean): string {
+function theTurnsConsecration(facts: readonly Obj[]): string {
   const kinds = facts.map((f) => String(f['kind']));
   const fact = (k: string) => facts.find((f) => f['kind'] === k) ?? {};
-  if (kinds.includes('a king consecrates a province')) {
-    const f = fact('a king consecrates a province');
-    return `it consecrates: ${String(Number(f['consecrated']) - 1)}/${String(f['limit'])}`;
+  if (kinds.includes('a hero consecrates a province')) {
+    const f = fact('a hero consecrates a province');
+    return `it consecrates: ${String(Number(f['consecrated']) - 1)} held, ${String(f['cost'])}g`;
   }
   if (kinds.includes('only a province of the realm can be consecrated')) return "not his realm's";
-  if (kinds.includes('the home marches were anointed at the coronation'))
-    return itIsTheHome ? 'the home marches: the home' : 'the home marches: beside the home';
-  if (kinds.includes('the White faith can sustain no more consecrated provinces')) {
-    const f = fact('the White faith can sustain no more consecrated provinces');
-    const names = Array.isArray(f['consecratedNames']) ? f['consecratedNames'] : [];
-    return `the limit: ${String(names.length)}/${String(f['limit'])}`;
-  }
+  if (kinds.includes('the capital is where holy ground begins')) return 'the capital';
+  if (kinds.includes('the province is already consecrated')) return 'holy already';
+  if (kinds.includes('holy ground grows only beside the capital or holy ground')) return 'beside neither';
+  if (kinds.includes('consecration flows from the White arts'))
+    return `his White: at least ${String(fact('consecration flows from the White arts')['theLeast'])}`;
+  if (kinds.includes('the treasury cannot pay for a consecration'))
+    return `the treasury: ${String(fact('the treasury cannot pay for a consecration')['cost'])}g`;
   return `(the turn says: ${kinds.join('; ')})`;
 }
 /** The creed orders' fields (buildTargetField, on realm 0's report as the engine builds it from each world) against
@@ -4274,10 +4280,12 @@ export function theCreedFieldsAgainstTheRowsAndTheTurn(c: Copies): ACreedFieldCo
       company('Stone Giants', { quality: 'Veteran', race: 'Primal', _wildHuntUntilTurn: turn + 1 }),
     ],
   });
-  // the provinces a Consecrate is given in: one of the realm's, and a captured seat of tax 10 the map lists before
-  // the capital; and five more of the realm's, consecrated, none next to the first; and one beside the capital
+  // the provinces a Consecrate is given in: one of the realm's away from the capital, and a captured seat of tax 10
+  // the map lists before the capital; one of the realm's beside the first, holy in some cases; five more of the
+  // realm's, consecrated in one case, none next to the first; and one beside the capital
   const consecrated = take();
   const besideTheCapital = nextTo(capital).find((p) => land.includes(p));
+  const holyBeside = nextTo(consecrated).find((p) => land.includes(p) && p !== capital);
   const apart = near(consecrated);
   const five = free.filter((p) => !apart.has(p['id'])).slice(0, 5);
   const seat = land.find(
@@ -4286,7 +4294,7 @@ export function theCreedFieldsAgainstTheRowsAndTheTurn(c: Copies): ACreedFieldCo
       !homeMarches.has(p['id']) &&
       ![garrisonFirst, levyFirst, field, stones, consecrated].includes(p),
   );
-  if (five.length < 5 || !seat || !besideTheCapital)
+  if (five.length < 5 || !seat || !besideTheCapital || !holyBeside)
     throw new Error('the staged world has too few provinces for the Consecrate cases');
   const discovery = (id: string) => {
     const d = objects(SAGE_DISCOVERIES_P).find((x) => x['id'] === id);
@@ -4617,10 +4625,13 @@ export function theCreedFieldsAgainstTheRowsAndTheTurn(c: Copies): ACreedFieldCo
       },
     );
   }
-  // Consecrate: what its field says, and what the turn does, by the king of a Divine realm
-  const holding = (n: number) => (G: Obj) => {
-    realmZeroOf(G)['consecratedProvIds'] = five.slice(0, n).map((q) => q['id']);
-  };
+  // Consecrate: what its field says, and what the turn does, by the king of a Divine realm (any hero of it may give
+  // the order since B-09d; the king is the hero staged). White 1 trained counts 2 under a Divine crown (R-280).
+  const holy =
+    (...ps: readonly Obj[]) =>
+    (G: Obj) => {
+      realmZeroOf(G)['consecratedProvIds'] = ps.map((q) => q['id']);
+    };
   const unchanged = (): undefined => undefined;
   // the capital taken by realm 1: the turn's home is still the seat the realm was founded on
   const theCapitalLost = (G: Obj) => {
@@ -4629,7 +4640,7 @@ export function theCreedFieldsAgainstTheRowsAndTheTurn(c: Copies): ACreedFieldCo
     r['provinces'] = (Array.isArray(r['provinces']) ? r['provinces'] : []).filter((id) => id !== capital['id']);
   };
   for (const [kind, p, white, edit, theReport] of [
-    ['a Consecrate in a province of the realm', consecrated, 1, unchanged, 'as built'],
+    ['a Consecrate beside the capital', besideTheCapital, 1, unchanged, 'as built'],
     ['a Consecrate in the capital', capital, 1, unchanged, 'as built'],
     [
       'a Consecrate in a captured seat of tax 10',
@@ -4641,61 +4652,68 @@ export function theCreedFieldsAgainstTheRowsAndTheTurn(c: Copies): ACreedFieldCo
       },
       'as built',
     ],
-    ['a Consecrate by a king of White 7 at five consecrations', consecrated, 7, holding(5), 'as built'],
-    ['a Consecrate by a king of White 2 at two consecrations', consecrated, 2, holding(2), 'as built'],
+    ['a Consecrate far from the capital and holy ground', consecrated, 1, unchanged, 'as built'],
     [
-      'a Consecrate by a king of White 3 at three consecrations, with Holy Sites',
+      'a Consecrate beside holy ground, at five consecrations',
       consecrated,
-      3,
-      (G: Obj) => {
-        holding(3)(G);
-        realmZeroOf(G)['discoveries'] = [discovery('ad03')];
-      },
+      1,
+      holy(holyBeside, ...five.slice(0, 4)),
       'as built',
     ],
+    ['a Consecrate on ground already holy', consecrated, 1, holy(consecrated), 'as built'],
+    ['a Consecrate by a hero of White 0', besideTheCapital, 0, unchanged, 'as built'],
     [
-      'a Consecrate by a king of White 2 under a Curse of 2, at one consecration',
-      consecrated,
+      'a Consecrate by a hero of White 2 under a Curse of 2',
+      besideTheCapital,
       2,
-      (G: Obj, theKing: Obj) => {
-        holding(1)(G);
+      (_G: Obj, theKing: Obj) => {
         theKing['_curses'] = { white: 2 };
       },
       'as built',
     ],
-    ['a Consecrate beside the capital, lost', besideTheCapital, 1, theCapitalLost, 'as built'],
-    ['a Consecrate in the capital, lost', capital, 1, theCapitalLost, 'as built'],
-    ['a Consecrate by a king of White 2 at three consecrations', consecrated, 2, holding(3), 'as built'],
     [
-      'a Consecrate by a king of White 2 at one consecration, on a report older than its home and limit',
-      consecrated,
-      2,
-      holding(1),
-      'without the home and the limit',
+      'a Consecrate with 4g in the treasury',
+      besideTheCapital,
+      1,
+      (G: Obj) => {
+        realmZeroOf(G)['gold'] = 4;
+      },
+      'as built',
     ],
+    ['a Consecrate beside the capital, lost', besideTheCapital, 1, theCapitalLost, 'as built'],
     [
-      'a Consecrate in the capital, on a report older than its home and limit',
-      capital,
+      'a Consecrate beside holy ground, the capital lost',
+      consecrated,
+      1,
+      (G: Obj) => {
+        theCapitalLost(G);
+        holy(holyBeside)(G);
+      },
+      'as built',
+    ],
+    ['a Consecrate in the capital, lost', capital, 1, theCapitalLost, 'as built'],
+    [
+      'a Consecrate beside the capital, on a report older than its home',
+      besideTheCapital,
       1,
       unchanged,
-      'without the home and the limit',
+      'without the home',
     ],
+    ['a Consecrate in the capital, on a report older than its home', capital, 1, unchanged, 'without the home'],
   ] as const) {
     const divine = worldOf('Divine', (G, theKing) => {
       theKingIn(G, theKing, p, white);
       edit(G, theKing);
     });
-    // a report written before P1-11e24's fields: the field reads the king's trained White, and knows the home only by
-    // its crown marker while the realm holds it
+    // a report written before P1-11e24's field: the field knows the capital only by its crown marker while the realm
+    // holds it
     const kingdom = isObj(divine.report['kingdom']) ? divine.report['kingdom'] : {};
-    const older = Object.fromEntries(
-      Object.entries(kingdom).filter(([k]) => k !== 'homeProvinceId' && k !== 'theConsecrationsItsKingMayHold'),
-    );
+    const older = Object.fromEntries(Object.entries(kingdom).filter(([k]) => k !== 'homeProvinceId'));
     const theField = theReport === 'as built' ? divine : { ...divine, report: { ...divine.report, kingdom: older } };
     push(
       kind,
       theFieldsConsecration(field_(theField, kingId, 'Consecrate')),
-      theTurnsConsecration(theTurnPlaysTheOrder(divine.state, kingId, 'Consecrate').facts, p === capital),
+      theTurnsConsecration(theTurnPlaysTheOrder(divine.state, kingId, 'Consecrate').facts),
     );
   }
   return out;

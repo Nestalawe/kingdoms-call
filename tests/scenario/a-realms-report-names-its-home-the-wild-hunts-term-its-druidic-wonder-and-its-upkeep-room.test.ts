@@ -1,7 +1,7 @@
 // A realm's turn report names facts of its own in its `kingdom` (plan P1-11e24; the hero-wage ones P1-11e30), each as
 // the turn counts it, for the order form's creed notes and treasury ledger to read (P1-11e25, e26, e29, e30, e34):
 // - `homeProvinceId`: its home province (homeProvinceIdFor: its founding capital, held or lost);
-// - `theConsecrationsItsKingMayHold`: the consecrations its living king may hold at once (his White, and Holy Sites');
+
 // - `theTurnsAWildHuntServesBeyondThisOne`: the turns a Wild Hunt's beasts serve beyond the turn (and The Long Hunt's);
 // - `itsDruidicWonderHalvesItsBeastsWages`: whether its Druidic Wonder stands (gdActiveFor), halving its beasts' wages;
 // - `theUpkeepDiscoveriesCutsAndTheirRoom`: each upkeep discovery's cut on a unit of each type, and its room left under
@@ -18,16 +18,14 @@
 // heroes stand, has built its Druidic Wonder there, and holds The Long Hunt, Quartermasters (infantry's wage, -1g),
 // Supply Depots (every unit's wage, -1g), Granaries (every hero's, -1g) and Inspiring Leadership (no hero above 3g); its king, White 0, leads one company of Shieldwall Levies (2g: Quartermasters
 // cuts it to 1g, so Supply Depots finds nothing left to cut); the province it holds is taxed 60, so the cap they share
-// (5% of its base tax) is above each row's own 1g. Realm 1 (Divine) holds Holy Sites and no other
-// discovery; its king is White 3 (Holy Sites' 1 more needs White 3). Every hero Rests. One case restages realm 1: its
-// king White 1, and a hero of its who is not the king, White 3, placed before him in the world's list of characters.
+// (5% of its base tax) is above each row's own 1g. Realm 1 (Divine) holds no discovery. Every hero Rests. (The
+// consecrations a king might hold, and their cases, went in B-09d with Consecrate's limit: R-281, R-288.)
 import { expect, test } from 'vitest';
 import { aStagedTurnOnTheEnginesModules } from '../lib/a-staged-turn-on-the-engines-modules.ts';
 
 const SEED = Number(process.env['KC_SEED']) >>> 0 || 1;
 const FIELDS = [
   'homeProvinceId',
-  'theConsecrationsItsKingMayHold',
   'theTurnsAWildHuntServesBeyondThisOne',
   'itsDruidicWonderHalvesItsBeastsWages',
   'theUpkeepDiscoveriesCutsAndTheirRoom',
@@ -140,13 +138,12 @@ async function theTurn(restage?: (S: World) => void) {
         { id: 'sd17' },
         { id: 'sd38' },
       ];
-      realm1.discoveries = [{ id: 'ad03' }];
+      realm1.discoveries = [];
       const king0 = S.characters.find((c) => c.alive && c.player === 0 && c.isKing);
       const king1 = S.characters.find((c) => c.alive && c.player === 1 && c.isKing);
       if (!king0 || !king1) throw new Error('could not stage: a king of each realm');
       king0.skills = { ...(king0.skills ?? {}), white: 0 };
       king0.armies = [{ type: 'Shieldwall Levies', quality: 'Average', id: 72_001 }];
-      king1.skills = { ...(king1.skills ?? {}), white: 3 };
       restage?.(S);
       return { home, held };
     },
@@ -173,49 +170,16 @@ test('its home province: the founding capital it has lost, as the turn reads it,
   expect(kingdom(1)['homeProvinceId'], "realm 1's home, its capital still held").toBe(homeProvinceIdFor(S2, 1));
 });
 
-test("its king's consecrations and a Wild Hunt's term: his White and Holy Sites', the turns and The Long Hunt's", async () => {
+test("a Wild Hunt's term: the turns, and The Long Hunt's", async () => {
   const { S2, kingdom } = await theTurn();
-  const { theConsecrationsAKingMayHold } = await import('../../src/engine/heroes/fame-and-consecration.ts');
   const { theTurnsAWildHuntServesBeyondThisOne } = await import('../../src/engine/items/tiers-and-hoards.ts');
-  const kingOf = (realm: number) => S2.characters.find((c) => c.alive && c.player === realm && c.isKing);
-  expect(kingdom(1)['theConsecrationsItsKingMayHold'], 'White 3, and Holy Sites: 4').toBe(4);
-  expect(kingdom(0)['theConsecrationsItsKingMayHold'], 'White 0: none').toBe(0);
   for (const realm of [0, 1]) {
-    const king = kingOf(realm);
-    if (!king) throw new Error(`realm ${String(realm)} lost its king (staging)`);
-    expect(kingdom(realm)['theConsecrationsItsKingMayHold'], `realm ${String(realm)}: the turn's limit`).toBe(
-      theConsecrationsAKingMayHold(king, S2.players[realm]),
-    );
     expect(kingdom(realm)['theTurnsAWildHuntServesBeyondThisOne'], `realm ${String(realm)}: the turn's term`).toBe(
       theTurnsAWildHuntServesBeyondThisOne(S2.players[realm]),
     );
   }
   expect(kingdom(0)['theTurnsAWildHuntServesBeyondThisOne'], 'The Long Hunt: 1 more').toBe(2);
   expect(kingdom(1)['theTurnsAWildHuntServesBeyondThisOne'], 'the rite alone').toBe(1);
-});
-
-test("its king's consecrations are read off its king, not the first hero of its list: his White 1, not the hero's 3", async () => {
-  const { S2, kingdom } = await theTurn((S) => {
-    const king = S.characters.find((c) => c.alive && c.player === 1 && c.isKing);
-    const hero = S.characters.find((c) => c.alive && c.player === 1 && !c.isKing);
-    if (!king || !hero) throw new Error('could not stage: realm 1 a king and a hero who is not');
-    king.skills = { ...(king.skills ?? {}), white: 1 };
-    hero.skills = { ...(hero.skills ?? {}), white: 3 };
-    S.characters = [hero, ...S.characters.filter((c) => c !== hero)];
-  });
-  const { theConsecrationsAKingMayHold } = await import('../../src/engine/heroes/fame-and-consecration.ts');
-  const itsHeroes = S2.characters.filter((c) => c.alive && c.player === 1);
-  const [first] = itsHeroes;
-  const king = itsHeroes.find((c) => c.isKing);
-  if (!first || !king) throw new Error('realm 1 lost its heroes or its king (staging)');
-  expect(first.isKing, 'the first of its heroes is not its king (staging)').toBe(false);
-  expect(theConsecrationsAKingMayHold(first, S2.players[1]), "the hero's: White 3, and Holy Sites: 4 (staging)").toBe(
-    4,
-  );
-  expect(kingdom(1)['theConsecrationsItsKingMayHold'], "the king's: White 1, and Holy Sites needs White 3: 1").toBe(1);
-  expect(kingdom(1)['theConsecrationsItsKingMayHold'], "the turn's limit for its king").toBe(
-    theConsecrationsAKingMayHold(king, S2.players[1]),
-  );
 });
 
 test('its Druidic Wonder: it halves its beasts’ wages while it stands, as the turn counts it', async () => {

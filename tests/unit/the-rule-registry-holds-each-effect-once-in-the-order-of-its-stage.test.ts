@@ -541,7 +541,7 @@ test("the discoveries' registry holds each effect once, in the order of its stag
 });
 
 test("every kind of the discoveries' effects has its row in the registry's content, or is listed as not yet taken", () => {
-  expect(THE_KINDS_IN_CONTENT.size).toBe(57); // ctaQuality went with Muster Rolls (R-263)
+  expect(THE_KINDS_IN_CONTENT.size).toBe(56); // ctaQuality went with Muster Rolls (R-263), consecrate with Holy Sites (R-288)
   expect(whereTheKindsAndTheRowsPart(DISCOVERY_ROWS, THE_KINDS_NOT_YET_TAKEN)).toEqual([]);
 });
 
@@ -1243,10 +1243,10 @@ test("the vow whose bond forbids a skill to rise: the Lore's, for every skill bu
 });
 
 test('the runner of "who may give an alignment order" refuses as each resolver\'s own checks did, in its own order', () => {
-  // each resolver before P1-19aw2: Consecrate `if (!isKing) …; if (alignment !== 'Divine') …`; Call to Arms and Broker
-  // the creed, then the king; Harvest the Field and Perform Rite the creed alone
+  // each resolver before P1-19aw2: Call to Arms and Broker the creed, then the king; Harvest the Field and Perform Rite
+  // the creed alone; Consecrate, the king and then the creed until B-09d made it any hero's order: the creed alone
   const theOldChecks = {
-    consecrate: ['king', 'Divine'],
+    consecrate: ['Divine'],
     broker: ['Neutral', 'king'],
     'harvest-the-field': ['Undead'],
     'perform-rite': ['Pagan'],

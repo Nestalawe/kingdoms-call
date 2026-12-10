@@ -1,6 +1,8 @@
 // R-256 (B-09a): each kind of king's order is given once a turn, and one the turn refuses for its target still counts
 // as given (the maintainers' answer of 8 December 2026). The rulebook says so where it marks the king's orders, and in
-// each of the two creeds' entries that gives one: Consecrate and Broker (Call to Arms went in B-09b).
+// each creed's entry that gives one: Broker and Lend the King's Arm (Call to Arms went in B-09b). Consecrate became a
+// hero's order in B-09d, given by any hero of a Divine realm and as often as he likes: its entry no longer says once a
+// turn.
 //
 // Level 0 (static): the rulebook's words, read, not run (the rulebook as built). The rule itself is played by the
 // king's orders' cases (tests/lib/recruit-hire-and-realm-works-order-cases.ts), the shared check by
@@ -14,10 +16,11 @@ test("the rulebook says each king's order is given once a turn, and that a faile
   expect(rules).toContain('An order counts once he gives it, even if it then fails');
 });
 
-test("each creed's king's order is marked once a turn in its creed's entry", () => {
+test("each creed's king's order is marked once a turn in its creed's entry, and Consecrate, a hero's order, is not", () => {
   const rules = readPage('kingdoms-call-rules.html');
   expect({
-    consecrate: rules.includes('<strong>Consecrate</strong> (king only, once a turn)'),
+    consecrate: /<strong>Consecrate<\/strong> \([^)]*once a turn/.test(rules),
     broker: rules.includes('<strong>Broker</strong> (king, once a turn)'),
-  }).toEqual({ consecrate: true, broker: true });
+    lend: rules.includes("<strong>Lend the King's Arm</strong> (king, free, once a turn)"),
+  }).toEqual({ consecrate: false, broker: true, lend: true });
 });

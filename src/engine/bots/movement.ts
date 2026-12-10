@@ -1445,13 +1445,23 @@ export function runBotMovement(
           return;
         }
       }
-      // A Divine king with holy ground still to claim walks to the richest consecratable province (review §2), unless
-      // he consecrates where he stands this turn already: each kind of king's order is given once a turn (R-256).
-      if (c.isKing && maxHops >= 1 && !pre.some((planned) => planned.action === THE_ALIGNMENT_ORDERS.consecrate.key)) {
-        const ct = botConsecrateTarget(input, c, maxHops - 1);
+      // A hero of a Divine realm with holy ground still to claim walks to the richest consecratable province (review
+      // §2; any hero whose White counts enough since B-09d: the province beside the capital or beside holy ground),
+      // one consecration a hero a turn, none another hero is set to consecrate, at its price from the ledger.
+      const theConsecrationsPrice = THE_ALIGNMENT_ORDERS.consecrate.theNumbers.thePrice.value;
+      if (
+        maxHops >= 1 &&
+        L.budget >= theConsecrationsPrice &&
+        !pre.some((planned) => planned.action === THE_ALIGNMENT_ORDERS.consecrate.key)
+      ) {
+        L.sig ??= {};
+        const theClaimed = (L.sig.consecrated ??= []);
+        const ct = botConsecrateTarget(input, c, maxHops - 1, theClaimed);
         if (ct && ct.d > 0) {
           const path = botPathDirs(input, pi, P, ct.X.id, maxHops - 1, false) ?? [];
           if (path.length === ct.d) {
+            botSpend(L, theConsecrationsPrice, 0);
+            theClaimed.push(ct.X.id);
             input.door.writeTheOrdersOf(
               c.id,
               botFillOrders(input, c, pre, [

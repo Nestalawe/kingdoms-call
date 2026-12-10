@@ -29,7 +29,7 @@
 //   named), Disguise Techniques' and Ancient Lore's chance and share, The Long Hunt's turn (its order's case is
 //   tests/lib/explore-and-search-order-cases.ts'), Medical Arts; and each kind on a row with no number.
 // - P1-19ae: the recruits' and the realm's works' discoveries in their runners on a staged realm: Diplomatic
-//   Protocols' waiver, Holy Sites for a consecrator of White 3 and less (and a row's White 0, read as 1), the corpse-carters'
+//   Protocols' waiver (Holy Sites, which raised the old Consecrate's limit, retired in B-09d: R-288), the corpse-carters'
 //   cost, a band's price by class (no game meets these three), a unit's price
 //   (each effect in turn: its gold added, then its factor, rounded up), a recruit's grade by type and class (capped at
 //   1 by discRecruitQChance), Rites of Plenty; and each kind on a row with no number.
@@ -122,7 +122,6 @@ import {
   whatARealmsDiscoveriesAddToABless,
   whatARealmsDiscoveriesAddToAMercenaryBandsPrice,
   whatARealmsDiscoveriesAddToARecruitsChanceOfAHigherGrade,
-  whatARealmsDiscoveriesAddToTheConsecrationsACrownMayHold,
   whatARealmsDiscoveriesAddToTheCorpseCartersCost,
   whatARealmsDiscoveriesAddToABloodHarvest,
   whatARealmsDiscoveriesAddToAConquestsPlunder,
@@ -1071,7 +1070,7 @@ describe("the orders' and the sight's effects on rows the content doesn't write 
 /** The discoveries of P1-19ae's cases, by id (their rows' numbers in SAGE_DISCOVERIES_P). */
 const WORKS = {
   diplomaticProtocols: { id: 'sd31' }, // the ban on hiring across the gulf between Divine and Undead waived
-  holySites: { id: 'ad03' }, // +1 consecrated province, for a consecrator of White 3 or more
+  sacredOaths: { id: 'ad05' }, // zeal +15%: none of these stages
   corpseCarters: { id: 'az06' }, // Harvest the Field −2g
   freeSwords: { id: 'ag18' }, // a humanoid band −3g (and a humanoid recruit +0.05 to start Veteran)
   hiredBlades: { id: 'an08' }, // any band −3g
@@ -1086,20 +1085,12 @@ const WORKS = {
 /** A realm holding the discoveries given. */
 const holding = (...held: readonly { readonly id: string }[]) => ({ discoveries: [...held] });
 
-describe("the recruits' and the realm's works' discoveries, in their runners (P1-19ae: no game meets Holy Sites, the carters' cost or a band's price)", () => {
+describe("the recruits' and the realm's works' discoveries, in their runners (P1-19ae: no game meets the carters' cost or a band's price)", () => {
   test('Diplomatic Protocols waive the hiring ban; no other discovery does, nor no realm', () => {
-    expect(doARealmsDiscoveriesWaiveTheHiringBan(holding(WORKS.holySites, WORKS.diplomaticProtocols))).toBe(true);
-    expect(doARealmsDiscoveriesWaiveTheHiringBan(holding(WORKS.corpseCarters, WORKS.holySites))).toBe(false);
+    expect(doARealmsDiscoveriesWaiveTheHiringBan(holding(WORKS.sacredOaths, WORKS.diplomaticProtocols))).toBe(true);
+    expect(doARealmsDiscoveriesWaiveTheHiringBan(holding(WORKS.corpseCarters, WORKS.sacredOaths))).toBe(false);
     expect(doARealmsDiscoveriesWaiveTheHiringBan(holding())).toBe(false);
     expect(doARealmsDiscoveriesWaiveTheHiringBan(undefined)).toBe(false);
-  });
-
-  test('Holy Sites: one more consecrated province for a consecrator of White 3 or more, none below', () => {
-    const more = (white: number) =>
-      whatARealmsDiscoveriesAddToTheConsecrationsACrownMayHold(holding(WORKS.holySites), {
-        theConsecratorsWhiteSkill: white,
-      });
-    expect([more(2), more(3), more(5)]).toEqual([0, 1, 1]);
   });
 
   test("the corpse-carters' cost and a band's price: the gold each adds, a band's only for the class it names", () => {
@@ -1152,17 +1143,16 @@ describe("the recruits' and the realm's works' discoveries, in their runners (P1
   });
 
   test('Rites of Plenty add their share to a Bless', () => {
-    expect(whatARealmsDiscoveriesAddToABless(holding(WORKS.ritesOfPlenty, WORKS.holySites))).toBe(0.45);
-    expect(whatARealmsDiscoveriesAddToABless(holding(WORKS.holySites))).toBe(0);
+    expect(whatARealmsDiscoveriesAddToABless(holding(WORKS.ritesOfPlenty, WORKS.sacredOaths))).toBe(0.45);
+    expect(whatARealmsDiscoveriesAddToABless(holding(WORKS.sacredOaths))).toBe(0);
   });
 });
 
 describe("the recruits' and the realm's works' effects on rows the content doesn't write (P1-19ae)", () => {
-  test("no number: each adds nothing or leaves the price; a consecration's White 0 is read as 1", () => {
+  test('no number: each adds nothing or leaves the price', () => {
     const got = withPlantedRows(
       {
         waive: { kind: 'alignmentHire' },
-        holy: { kind: 'consecrate' },
         carters: { kind: 'harvestCost' },
         band: { kind: 'merc' },
         price: { kind: 'recruitCost' },
@@ -1171,7 +1161,6 @@ describe("the recruits' and the realm's works' effects on rows the content doesn
       },
       (realm) => [
         doARealmsDiscoveriesWaiveTheHiringBan(realm),
-        whatARealmsDiscoveriesAddToTheConsecrationsACrownMayHold(realm, { theConsecratorsWhiteSkill: 9 }),
         whatARealmsDiscoveriesAddToTheCorpseCartersCost(realm),
         whatARealmsDiscoveriesAddToAMercenaryBandsPrice(realm, { theUnitsType: 'Free Lances' }),
         theUnitsPriceARealmsDiscoveriesLeave(realm, { theUnitsType: 'Free Lances' }, 3),
@@ -1179,17 +1168,7 @@ describe("the recruits' and the realm's works' effects on rows the content doesn
         whatARealmsDiscoveriesAddToABless(realm),
       ],
     );
-    expect(got).toEqual([true, 0, 0, 0, 3, 0, 0]);
-    const consecrations = (minWhite: number | undefined, white: number) =>
-      withPlantedRows({ holy: { kind: 'consecrate', cap: 2, minWhite } }, (realm) =>
-        whatARealmsDiscoveriesAddToTheConsecrationsACrownMayHold(realm, { theConsecratorsWhiteSkill: white }),
-      );
-    expect([
-      consecrations(0, 0),
-      consecrations(0, 1),
-      consecrations(undefined, 0),
-      consecrations(undefined, 1),
-    ]).toEqual([0, 2, 0, 2]);
+    expect(got).toEqual([true, 0, 0, 3, 0, 0]);
   });
 });
 

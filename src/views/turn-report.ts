@@ -41,7 +41,6 @@ import {
 import { neutralTradeGold } from '../engine/grand-design.ts';
 import { twoATurn } from '../engine/world/tables.ts';
 import { itemLore, theTurnsAWildHuntServesBeyondThisOne, wildHuntPrice } from '../engine/items/tiers-and-hoards.ts';
-import { theConsecrationsAKingMayHold } from '../engine/heroes/fame-and-consecration.ts';
 import {
   isConsecrated,
   theEnslavedProvinceStillPaysLess,
@@ -1359,13 +1358,11 @@ export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheR
       // R-124: while its Grand Cathedral stands (as the turn counts it), the order form counts Bless Province as free
       ...(view.books.wonderBlesses.Divine ? { itsGrandCathedralStands: true } : {}),
       // the realm's own facts the order form's creed notes and ledger read (plan P1-11e24), each as the turn counts it:
-      // its home province (its founding capital, held or lost), the consecrations its living king may hold at once
-      // (null with none), the turns a Wild Hunt's beasts serve beyond the turn they are bound, whether its Druidic
-      // Wonder halves its beasts' wages, and each upkeep discovery's cut and room
+      // its home province (its founding capital, held or lost: Consecrate's holy ground grows beside it while held),
+      // the turns a Wild Hunt's beasts serve beyond the turn they are bound, whether its Druidic Wonder halves its
+      // beasts' wages, and each upkeep discovery's cut and room (the consecrations its king might hold went in B-09d,
+      // with their limit)
       homeProvinceId: view.homeProvinceId,
-      theConsecrationsItsKingMayHold: ((king) => (king ? theConsecrationsAKingMayHold(king, player) : null))(
-        playerCharsForWages.find((c) => c.isKing),
-      ),
       theTurnsAWildHuntServesBeyondThisOne: theTurnsAWildHuntServesBeyondThisOne(player),
       itsDruidicWonderHalvesItsBeastsWages: view.books.wonderBlesses.Druidic,
       // the half golds Shield of the Realm carries past its companies on its own ground (B-09b), for the ledger's new

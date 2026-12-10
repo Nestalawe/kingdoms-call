@@ -5,7 +5,7 @@
 // (lib/recruit-hire-and-realm-works-order-cases.ts), here one phase at a time; then what the dice decide (fixed here),
 // what the turn's end would change (a garrison drilled, a band moving on), and what the balance matrix never reaches:
 // mercenaries hired by a Recruit order, a recruit's grade from a discovery or a Wonder, the Druid's rise from a beast
-// raised, the orders written for a hired hero, the Broker's refusals, Holy Sites, the carters' discount
+// raised, the orders written for a hired hero, the Broker's refusals, Consecrate's price and the capital, the carters' discount
 // and the Undead Wonder, and Awaken Grove, Wild Calling and Grand Design, which no bot gives. Level 1: one function,
 // called with what processOrder hands it.
 //
@@ -22,7 +22,8 @@
 // season, bands hired by a Recruit (named four ways, a band not named passed over, Black Market's discount, a band
 // unpaid staying, a stale one skipped by its old id), the written orders' cards (the hirer's own first, never a
 // rival's), a wanderer dead earlier in the turn or a hero already serving not hired, the Broker's refusals, its
-// last-season hire and its word bought from a province only explored, Holy Sites, the province's own
+// last-season hire and its word bought from a province only explored, Consecrate's 5g paid only when it hallows and the
+// capital never hallowed itself (B-09d), the province's own
 // garrison company, the carters' discount and the Undead Wonder, the Grove's Ents, Wild Calling's even chance per beast
 // (a die of 50 wins, 51 loses) with the room it leaves and each place it tears beasts from named once (the settling of
 // the province after it stood in for), the onlookers told the realm by name, and the Grand Design's Wonder by creed,
@@ -73,7 +74,7 @@ const theRealmsWorks =
 const { resolveBrokerOrder } =
   await import('../../src/engine/orders/alignment/broker-a-neutral-kings-order-to-hire-a-hero-or-buy-word-from-afar.ts');
 const { resolveConsecrateOrder } =
-  await import('../../src/engine/orders/alignment/consecrate-a-divine-kings-order-to-sanctify-a-province-of-his-realm.ts');
+  await import('../../src/engine/orders/alignment/consecrate-a-divine-heros-order-to-sanctify-a-province-of-his-realm.ts');
 const { resolveHarvestTheFieldOrder } =
   await import('../../src/engine/orders/alignment/harvest-the-field-an-undead-realms-order-to-raise-a-grave-as-a-skeletal-company.ts');
 const { resolveSwearAVowOrder } =
@@ -686,20 +687,25 @@ describe('Broker, called directly', () => {
 });
 
 describe('Consecrate, called directly', () => {
-  test('Holy Sites hold one more holy province for a king of White 3 or more', () => {
-    const tryFourth = (white: number, discovered: boolean) => {
+  test('a hero of a Divine realm pays 5g from the treasury for the province he hallows, and nothing when refused', () => {
+    const consecrate = (white: number) => {
       const b = fresh();
       holds(b, b.X);
-      realm(b)['consecratedProvIds'] = b.ring2.slice(0, white).map((p) => p.id);
-      if (discovered) realm(b)['discoveries'] = [{ id: 'ad03' }];
-      const k = at(b, { king: true, skills: skilled({ white }) });
-      play(b, k, o('consecrate'));
-      return (realm(b)['consecratedProvIds'] as number[]).includes(b.X.id);
+      const home = must(b.ring1[0], 'beside the middle');
+      holds(b, home);
+      realm(b)['homeProvinceId'] = home.id;
+      realm(b)['gold'] = 20;
+      const h = at(b, { skills: skilled({ white }) });
+      play(b, h, o('consecrate'));
+      return { gold: realm(b)['gold'], holy: ((realm(b)['consecratedProvIds'] ?? []) as number[]).includes(b.X.id) };
     };
-    expect([tryFourth(3, true), tryFourth(3, false), tryFourth(2, true)]).toEqual([true, false, false]);
+    expect([consecrate(2), consecrate(0)]).toEqual([
+      { gold: 15, holy: true },
+      { gold: 20, holy: false },
+    ]);
   });
-  test("the crown's home itself is never consecrated; ground two hexes from it is (P1-11e22)", () => {
-    const withTheHomeAt = (home: (b: Board) => Province) => {
+  test('the capital itself is never consecrated; ground beside it is (R-282)', () => {
+    const withTheCapitalAt = (home: (b: Board) => Province) => {
       const b = fresh();
       holds(b, b.X);
       const h = home(b);
@@ -709,10 +715,10 @@ describe('Consecrate, called directly', () => {
       play(b, k, o('consecrate'));
       return {
         holy: ((realm(b)['consecratedProvIds'] ?? []) as number[]).includes(b.X.id),
-        told: textOf(b, k).includes('anointed at the coronation'),
+        told: textOf(b, k).includes('where holy ground begins'),
       };
     };
-    expect([withTheHomeAt((b) => b.X), withTheHomeAt((b) => must(b.ring2[0], 'two hexes off'))]).toEqual([
+    expect([withTheCapitalAt((b) => b.X), withTheCapitalAt((b) => must(b.ring1[2], 'beside the middle'))]).toEqual([
       { holy: false, told: true },
       { holy: true, told: false },
     ]);

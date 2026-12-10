@@ -87,7 +87,7 @@ const theRecruitAndHireOrders =
 const theEspionageOrders =
   await import('../../src/engine/orders/espionage-orders-spy-steal-sabotage-grand-heist-assassinate-and-vanish.ts');
 const theConsecrateOrder =
-  await import('../../src/engine/orders/alignment/consecrate-a-divine-kings-order-to-sanctify-a-province-of-his-realm.ts');
+  await import('../../src/engine/orders/alignment/consecrate-a-divine-heros-order-to-sanctify-a-province-of-his-realm.ts');
 const theBrokerOrder =
   await import('../../src/engine/orders/alignment/broker-a-neutral-kings-order-to-hire-a-hero-or-buy-word-from-afar.ts');
 const theRealmWorksOrders =

@@ -280,7 +280,7 @@ test("the rows' numbers are the ones the books state today", () => {
       ROWS.map((row) => [row.name, Object.fromEntries(Object.entries(row.theNumbers).map(([k, n]) => [k, n.value]))]),
     ),
   ).toEqual({
-    Consecrate: {},
+    Consecrate: { thePrice: 5, theLeastWhiteMagic: 2 },
     Broker: { thePriceOfWordFromAProvince: 2 },
     'Harvest the Field': { thePrice: 2 },
     'Perform Rite': {

@@ -483,17 +483,15 @@ export const HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED = {
   consecrate: {
     by: 'an order that takes effect',
     order: THE_ALIGNMENT_ORDERS.consecrate.key,
-    takesEffectIn: [{ kind: 'a king consecrates a province' }],
+    takesEffectIn: [{ kind: 'a hero consecrates a province' }],
     isRefusedIn: [
-      'only the king can consecrate ground',
       'the gods answer a consecration only from a Divine crown',
-      "the king has already given a king's order of this kind this turn",
       'only a province of the realm can be consecrated',
-      'the home marches were anointed at the coronation',
+      'the capital is where holy ground begins',
       'the province is already consecrated',
-      'two consecrated provinces may not lie side by side',
+      'holy ground grows only beside the capital or holy ground',
       'consecration flows from the White arts',
-      'the White faith can sustain no more consecrated provinces',
+      'the treasury cannot pay for a consecration',
     ],
   },
   broker: {

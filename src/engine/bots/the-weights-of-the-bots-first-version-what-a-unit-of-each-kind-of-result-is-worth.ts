@@ -350,7 +350,7 @@ export const THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION = {
     theMostStepsAStrikeLooksAcrossForAStagingProvince: 8,
     whatEachStepOfMarchingTakesOffAStrikesTarget: 4,
   },
-  /** What draws a conjurer to a province to raise a host in and a king to a province to consecrate (botProvUndefended, botInfiltrateTarget, botConsecrateTarget, bots/missions.ts). */
+  /** What draws a conjurer to a province to raise a host in and a hero to a province to consecrate (botProvUndefended, botInfiltrateTarget, botConsecrateTarget, bots/missions.ts). */
   missionsInfiltration: {
     theTaxBelowWhichUnownedGroundCountsAsEmpty: 3,
     theGravesCountedForAProvinceInPlaceOfAnExactCount: 2,

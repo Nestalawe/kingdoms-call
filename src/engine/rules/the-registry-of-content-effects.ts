@@ -1679,13 +1679,6 @@ export interface AProvinceARealmsDiscoveriesWatch {
   readonly isItCoastal: () => boolean;
 }
 
-/** A Consecrate order, as a realm's discoveries that add to the consecrated provinces a crown may hold read it
- *  (resolveConsecrateOrder: plan P1-19ae). */
-export interface AConsecrationARealmsDiscoveriesMayAllow {
-  /** The consecrating hero's White skill level. */
-  readonly theConsecratorsWhiteSkill: number;
-}
-
 /** A unit a realm recruits or a band it hires, as a realm's discoveries that change its price or its grade read it
  *  (resolveRecruitArmiesOrder, and the report's prices: plan P1-19ae). */
 export interface AUnitARealmRaises {
@@ -2808,12 +2801,7 @@ export interface TheStagesOfEachHookPoint {
     ) => number | null;
     /** Whether a discovery a resting hero's realm holds restores every hit point he lacks (resolveRestOrder). */
     readonly "a realm's discoveries heal a resting hero in full": (theEffect: TheEffectOfADiscovery) => boolean;
-    /** The consecrated provinces a discovery the crown holds adds to those it may hold at once, or nothing (the
-     *  consecrator's White skill is short of its row's); the runner adds them (resolveConsecrateOrder: plan P1-19ae). */
-    readonly "a realm's discoveries add to the consecrations a crown may hold": (
-      theEffect: TheEffectOfADiscovery,
-      facts: AConsecrationARealmsDiscoveriesMayAllow,
-    ) => number | null;
+
     /** The gold a discovery a realm holds adds to the corpse-carters' cost (a cut is less than 0); the runner adds them
      *  (resolveHarvestTheFieldOrder, and the report's price). */
     readonly "a realm's discoveries cut the corpse-carters' cost": (theEffect: TheEffectOfADiscovery) => number;

@@ -8,3 +8,5 @@
 The Hierophant counts the highest White skill plus Bless Province, Holy Symbol and Resurrect casts.
 Consecrate no longer counts: only a Divine king can consecrate, so it was a route to a title that only one
 creed had. This keeps R-002 (every alignment competes for every title on the same terms).
+
+**Note:** Since B-09d any hero of a Divine realm may consecrate, not the king alone; Consecrate still earns no merit toward the Hierophant.

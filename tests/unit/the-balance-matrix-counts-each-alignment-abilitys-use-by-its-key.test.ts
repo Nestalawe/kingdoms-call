@@ -369,8 +369,8 @@ describe('each kind of rule', () => {
   test('an order that takes effect: each line it writes when it does, for the realm of its actor, of the alignment', () => {
     const consecrates = (actor: number, provinceName: string) =>
       aLine({
-        kind: 'a king consecrates a province',
-        fact: { kind: 'a king consecrates a province', heroName: 'Aldric', provinceName, consecrated: 2, limit: 3 },
+        kind: 'a hero consecrates a province',
+        fact: { kind: 'a hero consecrates a province', heroName: 'Aldric', provinceName, consecrated: 2, cost: 5 },
         actor,
         targets: [actor],
       });
@@ -773,11 +773,11 @@ const A_REALM_OF_EACH_ORDER = {
 type AnOrdersKey = keyof typeof A_REALM_OF_EACH_ORDER;
 const EACH_ORDER_TAKING_EFFECT: Readonly<Record<AnOrdersKey, LineFact>> = {
   consecrate: {
-    kind: 'a king consecrates a province',
+    kind: 'a hero consecrates a province',
     heroName: 'Aldric',
     provinceName: 'Thornmere',
     consecrated: 2,
-    limit: 3,
+    cost: 5,
   },
   broker: { kind: 'the brokers buy word from a province', heroName: 'Corran', provinceName: 'Thornmere' },
   'harvest-the-field': {
@@ -816,39 +816,16 @@ const EACH_ORDER_TAKING_EFFECT: Readonly<Record<AnOrdersKey, LineFact>> = {
   },
 };
 const EACH_REFUSAL: readonly (readonly [AnOrdersKey, LineFact])[] = [
-  ['consecrate', { kind: 'only the king can consecrate ground', heroName: 'Aldric' }],
   ['consecrate', { kind: 'the gods answer a consecration only from a Divine crown', heroName: 'Aldric' }],
-  [
-    'consecrate',
-    {
-      kind: "the king has already given a king's order of this kind this turn",
-      heroName: 'Aldric',
-      orderName: 'Consecrate',
-    },
-  ],
   ['consecrate', { kind: 'only a province of the realm can be consecrated', heroName: 'Aldric' }],
-  ['consecrate', { kind: 'the home marches were anointed at the coronation', heroName: 'Aldric' }],
+  ['consecrate', { kind: 'the capital is where holy ground begins', heroName: 'Aldric', provinceName: 'Thornmere' }],
   ['consecrate', { kind: 'the province is already consecrated', provinceName: 'Thornmere' }],
   [
     'consecrate',
-    {
-      kind: 'two consecrated provinces may not lie side by side',
-      heroName: 'Aldric',
-      provinceName: 'Thornmere',
-      neighbourName: 'Ashfen',
-    },
+    { kind: 'holy ground grows only beside the capital or holy ground', heroName: 'Aldric', provinceName: 'Thornmere' },
   ],
-  ['consecrate', { kind: 'consecration flows from the White arts', heroName: 'Aldric' }],
-  [
-    'consecrate',
-    {
-      kind: 'the White faith can sustain no more consecrated provinces',
-      heroName: 'Aldric',
-      limit: 1,
-      consecratedNames: ['Ashfen'],
-      provinceName: 'Thornmere',
-    },
-  ],
+  ['consecrate', { kind: 'consecration flows from the White arts', heroName: 'Aldric', theLeast: 2 }],
+  ['consecrate', { kind: 'the treasury cannot pay for a consecration', heroName: 'Aldric', cost: 5 }],
   ['broker', { kind: 'only a Neutral crown keeps brokers', heroName: 'Corran' }],
   ['broker', { kind: "only the king commands the realm's brokers", heroName: 'Corran' }],
   [

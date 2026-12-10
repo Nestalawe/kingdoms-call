@@ -122,7 +122,7 @@ export const ALIGNMENT_ABILITIES = {
   },
   // a Divine realm's consecrated ground prospers: a province its consecration list holds pays a share more tax, rounded
   // (the books give it no name: "+50% tax"; the turn's line "from consecrated ground"). Gated by the consecration list,
-  // not by the alignment: only a Divine king consecrates, so no other realm holds one
+  // not by the alignment: only a Divine realm's heroes consecrate, so no other realm holds one
   'consecrated-ground-tax': {
     howItIsUsed: 'always on',
     alignment: 'Divine',
@@ -711,14 +711,33 @@ export const ALIGNMENT_ABILITIES = {
   'one-divine-realm-a-game': { howItIsUsed: 'always on', alignment: 'Divine', theNumbers: {} },
   'one-undead-realm-a-game': { howItIsUsed: 'always on', alignment: 'Undead', theNumbers: {} },
   // the six alignment orders (P1-19aw1; Call to Arms went and Swear a Vow came in B-09b, Lend the King's Arm in B-09c1),
-  // each given as an order: a Divine king consecrates a province
+  // each given as an order: a hero of a Divine realm consecrates the province he stands in (B-09d: any hero, no longer
+  // the king alone), for its price, if his White Magic counts its least level (his realm's alignment skill counted,
+  // R-280). The province must be his realm's and border the realm's founding capital while the realm holds it, or a
+  // province the realm holds consecrated; never the capital itself (R-281 to R-283). No limit, and not once a turn
   consecrate: {
-    howItIsUsed: "a king's order",
+    howItIsUsed: "a hero's order",
     alignment: 'Divine',
     key: 'consecrate',
     name: 'Consecrate',
     theOtherNamesTheTurnReads: ['consecrate province'],
-    theNumbers: {},
+    theNumbers: {
+      thePrice: {
+        value: 5,
+        writtenAs: 'as it is',
+        inItsCreedsSection: 'any hero of yours, {N}g',
+        inTheIntrosTable: 'for {N} gold',
+        inTheReportsSummary: 'Consecrate for {N}g',
+        inTheJoinForm: 'for {N}g each',
+      },
+      theLeastWhiteMagic: {
+        value: 2,
+        writtenAs: 'as it is',
+        inItsCreedsSection: 'White Magic {N} or more',
+        inTheReportsSummary: 'White Magic {N} or more',
+        inTheJoinForm: 'White Magic {N}+',
+      },
+    },
   },
   broker: {
     howItIsUsed: "a king's order",

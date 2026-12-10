@@ -406,7 +406,7 @@ test('the Banner of Fellowship is gone (B-09b): no book or creed text of Good na
   expect(theCreedText(THE_REPORT, 'Good')).not.toContain('Banner of Fellowship');
 });
 
-test('Consecrate sanctifies the province the king stands in, if his realm holds it', () => {
+test('Consecrate sanctifies the province the hero stands in, if his realm holds it', () => {
   // the order's checks hand every hero order the province he stands in, and the registry hands it on to Consecrate
   expect(source('src/engine/orders/order-dispatch-the-checks-before-a-hero-order-and-the-switch.ts')).toContain(
     'const prov = provOf(turnContext, c);',
@@ -418,11 +418,11 @@ test('Consecrate sanctifies the province the king stands in, if his realm holds 
     'resolveConsecrateOrder(turnContext, c, prov, player);',
   );
   expect(FULL).toContain(
-    'Consecrate (king only, once a turn): sanctify the province he stands in, if your realm holds it',
+    'Consecrate (any hero of yours, 5g, White Magic 2 or more as it counts): sanctify the province he stands in, if your realm holds it',
   );
-  expect(FULL).toContain('Sanctify the province the king stands in, if you hold it (not your home');
+  expect(FULL).toContain('sanctifies the province he stands in for 5g, if you hold it and it borders your capital');
   expect(theCreedText(THE_REPORT, 'Divine')).toContain(
-    'Consecrate: your king may sanctify the province he stands in, if your realm holds it, up to his White skill level of them at once',
+    'may sanctify the province he stands in, if your realm holds it and it borders your capital (while you hold it) or ground you have already consecrated',
   );
 });
 

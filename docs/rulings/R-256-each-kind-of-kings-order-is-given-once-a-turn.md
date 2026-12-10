@@ -17,3 +17,5 @@ give, and doesn't count. The record is the realm's, so an heir crowned in the tu
 form stops offering a king's order in later phases once it is set in one.
 
 In the maintainer's words: "Yes, as recommended" (question 3); "2" (B-09a's question 1)
+
+**Note:** Since B-09d Consecrate is any hero's order, not a king's, and is not once a turn; the king's orders are Broker and Lend the King's Arm.

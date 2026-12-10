@@ -13,3 +13,5 @@ allow it, and the computer kings consecrate as the order allows (#933). Example:
 holds the Pale Strait; its king, standing with his fleet there, consecrates the strait.
 
 **Note:** Nothing changes: the order and the bots already do this. Taking holy ground is [R-045](R-045-consecration-capture-experience.md).
+
+**Note:** The other limits changed in B-09d: any hero of the realm whose White Magic counts 2 or more may consecrate, for 5g, a province of the realm beside its capital (while it holds it) or beside holy ground, never the capital itself, with no limit ([R-281](R-281-holy-ground-consecrated-under-the-old-rule-stays-and-new-ground-may-grow-beside-it.md) to [R-283](R-283-holy-ground-grows-from-the-founding-capital-only-while-the-realm-holds-it.md)). A sea province of the realm may still be consecrated.

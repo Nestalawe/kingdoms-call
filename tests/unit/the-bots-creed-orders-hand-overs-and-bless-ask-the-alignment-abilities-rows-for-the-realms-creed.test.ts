@@ -21,7 +21,8 @@ import { theInputAComputerRealmPlansFrom } from '../../src/engine/bots/the-input
 const CREEDS = ['Divine', 'Good', 'Druidic', 'Neutral', 'Pagan', 'Evil', 'Undead'] as const;
 
 /** A row of four plains provinces of realm 0, east to west (the map wraps): its king stands in Ashford (0), with
- *  graves, a ritual site and a wild kind; its home is Brindle (2), two steps away, where a Neutral wanderer stands. */
+ *  graves, a ritual site and a wild kind; its home is Brindle (2), two steps away, where a Neutral wanderer stands;
+ *  Barrow (1), beside Ashford, is holy ground (a Divine realm's Consecrate grows beside it, B-09d). */
 const aKingdom = (alignment: string) => {
   const aProvince = (id: number, name: string, more: Record<string, unknown> = {}) => ({
     id,
@@ -62,7 +63,7 @@ const aKingdom = (alignment: string) => {
       provinces: [ashford, aProvince(1, 'Barrow'), aProvince(2, 'Brindle'), aProvince(3, 'Coldwater')],
     },
     // its grave lore knows Ashford's graves, as its report's Graveyards Known lists them (B-17bz)
-    players: [{ alignment, homeProvinceId: 2, gold: 50, _graveIntel: { '0': { turn: 2 } } }],
+    players: [{ alignment, homeProvinceId: 2, gold: 50, consecratedProvIds: [1], _graveIntel: { '0': { turn: 2 } } }],
     characters: [king, wanderer],
   };
   return { G: G as unknown as GameState, king: king as unknown as GameState['characters'][number], ashford };

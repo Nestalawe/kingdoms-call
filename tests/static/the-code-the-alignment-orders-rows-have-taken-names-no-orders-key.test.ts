@@ -35,7 +35,7 @@ const TOP = '(top)';
 
 /** The four resolvers' files (src/engine/orders/alignment/, since P1-19aw2: the realm's works' file held them but the
  *  Rite, which the explore and search orders' held; Call to Arms' went with its order in B-09b). */
-const CONSECRATE = 'src/engine/orders/alignment/consecrate-a-divine-kings-order-to-sanctify-a-province-of-his-realm.ts';
+const CONSECRATE = 'src/engine/orders/alignment/consecrate-a-divine-heros-order-to-sanctify-a-province-of-his-realm.ts';
 const BROKER = 'src/engine/orders/alignment/broker-a-neutral-kings-order-to-hire-a-hero-or-buy-word-from-afar.ts';
 const HARVEST_THE_FIELD =
   'src/engine/orders/alignment/harvest-the-field-an-undead-realms-order-to-raise-a-grave-as-a-skeletal-company.ts';

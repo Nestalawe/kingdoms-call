@@ -1,15 +1,15 @@
 // The orders' rules, on plain values (plan P1-11e22 moved these out of their resolvers, so the order form's notes can
 // later ask the turn's own): the companies a Blood Offering may take (no borrowed company, Wild Hunt beast or
 // skeleton) and the ones it gives and raises (the marks read, each once, none both, the longer side cut; with a side
-// empty, the first it may take given and the second raised; fewer than two, none); why a king may not consecrate a
-// province (his realm's, not the home marches, not holy already, beside no holy province, White known, fewer held than
-// he may), each fact asked only once the checks before it pass; the consecrations a king may hold (his White and Holy
-// Sites) and the turns a Wild Hunt serves beyond this one (its row's and The Long Hunt), engine side; and the hexes'
-// symmetry, so the home test reads the same from the home's neighbours (the turn's) or the province's (the form's).
+// empty, the first it may take given and the second raised; fewer than two, none); why a hero may not consecrate a
+// province (B-09d: his realm's, not the capital (R-282), not holy already, beside the capital while held or beside holy
+// ground (R-281, R-283), his White as it counts 2 or more, the price in the treasury; no limit), each fact asked only
+// once the checks before it pass; the turns a Wild Hunt serves beyond this one (its row's and The Long Hunt), engine
+// side; and the hexes' symmetry, so the chain test reads the same from a province's neighbours (the turn's) or theirs.
 //
 // Level 1 (unit): the functions of src/engine/rules-on-plain-values/the-company-a-call-to-arms-musters-a-blood-
 // offerings-companies-and-a-consecrations-checks.ts (its name keeps the Call to Arms company, a rule gone in B-09b) on
-// made-up companies and facts, and the two engine-side functions beside their resolvers. A lower level can't run a
+// made-up companies and facts, and the engine-side function beside its resolver. A lower level can't run a
 // function. A fault planted in a shared function moves every caller at once, so these cases pin its answers; the
 // resolvers' own cases (tests/lib/recruit-hire-and-realm-works-order-cases.ts, tests/lib/explore-and-search-order-
 // cases.ts) check the engine's calls in whole turns.
@@ -18,14 +18,13 @@ import { describe, expect, test } from 'vitest';
 import {
   aBloodOfferingMayTakeTheCompany,
   theCompaniesABloodOfferingGivesAndRaises,
-  whyAKingMayNotConsecrateAProvince,
+  whyAHeroMayNotConsecrateAProvince,
   type TheFactsAConsecrationsChecksRead,
 } from '../../src/engine/rules-on-plain-values/the-company-a-call-to-arms-musters-a-blood-offerings-companies-and-a-consecrations-checks.ts';
 import {
   unitAsItsRealmSeesIt,
   type AUnitAsItsRealmSeesIt,
 } from '../../src/engine/rules-on-plain-values/beasts-a-hero-may-lead-and-the-druid-each-unit-needs.ts';
-import { theConsecrationsAKingMayHold } from '../../src/engine/heroes/fame-and-consecration.ts';
 import { theTurnsAWildHuntServesBeyondThisOne } from '../../src/engine/items/tiers-and-hoards.ts';
 import { WILD_HUNT_TURNS } from '../../src/engine/items/tiers-and-hoards.ts';
 import { getNeighborsP } from '../../src/engine/world/map-helpers.ts';
@@ -95,17 +94,19 @@ describe('the companies a Blood Offering gives and raises', () => {
 });
 
 /** The facts of a consecration that passes every check, with any given; a fact a check before it refuses is never
- *  asked (it throws if it is). */
+ *  asked (it throws if it is). His realm's capital is 0; he stands in 20, beside 19, 21 and 30, and the realm holds 40
+ *  and 30 consecrated; his White counts 2 and the treasury holds 5. */
 function consecration(
   given: Partial<TheFactsAConsecrationsChecksRead<number[]>> = {},
 ): TheFactsAConsecrationsChecksRead<number[]> {
   return {
     theProvinceId: 20,
     itIsHisRealms: true,
-    theHomeMarches: () => ({ theHomeId: 0, theProvincesBesideIt: [1, 2, 10] }),
-    theConsecrated: () => [40],
+    theCapital: () => 0,
+    theConsecrated: () => [40, 30],
     theProvincesBesideIt: () => [19, 21, 30],
-    theConsecrationsHeMayHold: () => 2,
+    hisWhiteAsItCounts: () => 2,
+    theTreasury: () => 5,
     ...given,
   };
 }
@@ -113,119 +114,110 @@ const neverAsked = () => {
   throw new Error('a fact asked after a check refused');
 };
 
-describe('why a king may not consecrate a province', () => {
-  test('he may: the list he holds (the same list, for the turn to add to) and his limit', () => {
-    const list = [40];
-    const answer = whyAKingMayNotConsecrateAProvince(consecration({ theConsecrated: () => list }));
-    expect(answer).toEqual({ refused: null, theConsecrated: [40], theLimit: 2 });
+describe('why a hero may not consecrate a province (B-09d)', () => {
+  test('he may: the list the realm holds (the same list, for the turn to add to) and the price', () => {
+    const list = [40, 30];
+    const answer = whyAHeroMayNotConsecrateAProvince(consecration({ theConsecrated: () => list }));
+    expect(answer).toEqual({ refused: null, theConsecrated: [40, 30], thePrice: 5 });
     expect(answer.refused === null && answer.theConsecrated).toBe(list);
   });
   test('a province not of his realm, before any other fact is asked', () => {
     expect(
-      whyAKingMayNotConsecrateAProvince({
+      whyAHeroMayNotConsecrateAProvince({
         theProvinceId: 20,
         itIsHisRealms: false,
-        theHomeMarches: neverAsked,
+        theCapital: neverAsked,
         theConsecrated: neverAsked,
         theProvincesBesideIt: neverAsked,
-        theConsecrationsHeMayHold: neverAsked,
+        hisWhiteAsItCounts: neverAsked,
+        theTreasury: neverAsked,
       }),
     ).toEqual({ refused: 'it is not a province of his realm' });
   });
-  test('his home, or a province beside it, before the list is asked; a realm with no home has no marches', () => {
-    const marches = (id: number, theHomeId: number | null) =>
-      whyAKingMayNotConsecrateAProvince(
+  test('the capital itself (R-282), before the list is asked', () => {
+    expect(
+      whyAHeroMayNotConsecrateAProvince(
         consecration({
-          theProvinceId: id,
-          theHomeMarches: () => ({ theHomeId, theProvincesBesideIt: theHomeId === null ? [] : [1, 2, 10] }),
-          theConsecrated: () => [99],
+          theProvinceId: 0,
+          theConsecrated: neverAsked,
           theProvincesBesideIt: neverAsked,
-          theConsecrationsHeMayHold: neverAsked,
+          hisWhiteAsItCounts: neverAsked,
+          theTreasury: neverAsked,
         }),
-      ).refused;
-    expect([marches(0, 0), marches(10, 0), marches(2, 0)]).toEqual([
-      'it lies in the home marches',
-      'it lies in the home marches',
-      'it lies in the home marches',
-    ]);
-    expect(
-      whyAKingMayNotConsecrateAProvince(
-        consecration({ theProvinceId: 0, theHomeMarches: () => ({ theHomeId: null, theProvincesBesideIt: [] }) }),
-      ).refused,
-    ).toBe(null);
+      ),
+    ).toEqual({ refused: 'it is the capital' });
   });
-  test('ground holy already, before its neighbours are asked; the home marches first', () => {
+  test('ground holy already, before its neighbours are asked', () => {
     expect(
-      whyAKingMayNotConsecrateAProvince(
+      whyAHeroMayNotConsecrateAProvince(
         consecration({
           theConsecrated: () => [40, 20],
           theProvincesBesideIt: neverAsked,
-          theConsecrationsHeMayHold: neverAsked,
+          hisWhiteAsItCounts: neverAsked,
+          theTreasury: neverAsked,
         }),
       ),
     ).toEqual({ refused: 'it is consecrated already' });
-    expect(
-      whyAKingMayNotConsecrateAProvince(consecration({ theProvinceId: 10, theConsecrated: () => [10] })).refused,
-    ).toBe('it lies in the home marches');
   });
-  test('a holy province beside it, the first of the list that is, before his limit is asked', () => {
+  test('beside neither the capital nor holy ground: refused, before his White is asked', () => {
     expect(
-      whyAKingMayNotConsecrateAProvince(
-        consecration({
-          theConsecrated: () => [40, 30, 19],
-          theConsecrationsHeMayHold: neverAsked,
-        }),
+      whyAHeroMayNotConsecrateAProvince(
+        consecration({ theConsecrated: () => [40], hisWhiteAsItCounts: neverAsked, theTreasury: neverAsked }),
       ),
-    ).toEqual({ refused: 'a consecrated province lies beside it', theNeighbourId: 30 });
-    expect(
-      whyAKingMayNotConsecrateAProvince(consecration({ theConsecrated: () => [0], theProvincesBesideIt: () => [0] })),
-    ).toEqual({ refused: 'a consecrated province lies beside it', theNeighbourId: 0 });
+    ).toEqual({ refused: 'it borders neither the capital nor holy ground' });
   });
-  test('no White known: none may be held', () => {
-    expect(whyAKingMayNotConsecrateAProvince(consecration({ theConsecrationsHeMayHold: () => 0 }))).toEqual({
-      refused: 'he knows no White',
+  test('beside the capital, with no holy ground at all: he may (the chain starts there, R-283)', () => {
+    expect(
+      whyAHeroMayNotConsecrateAProvince(consecration({ theProvincesBesideIt: () => [19, 0], theConsecrated: () => [] }))
+        .refused,
+    ).toBe(null);
+  });
+  test('the capital lost (none to grow from): only beside holy ground (R-283)', () => {
+    const lost = (beside: number[], holy: number[]) =>
+      whyAHeroMayNotConsecrateAProvince(
+        consecration({ theCapital: () => null, theProvincesBesideIt: () => beside, theConsecrated: () => holy }),
+      ).refused;
+    expect([lost([19, 0], []), lost([19, 0], [19])]).toEqual(['it borders neither the capital nor holy ground', null]);
+  });
+  test('holy ground far from the capital, an old consecration, still grows (R-281)', () => {
+    expect(
+      whyAHeroMayNotConsecrateAProvince(consecration({ theProvincesBesideIt: () => [77], theConsecrated: () => [77] }))
+        .refused,
+    ).toBe(null);
+  });
+  test('his White as it counts below 2: refused, with the least, before the treasury is asked', () => {
+    const withWhite = (white: number) =>
+      whyAHeroMayNotConsecrateAProvince(consecration({ hisWhiteAsItCounts: () => white, theTreasury: neverAsked }));
+    expect([withWhite(0), withWhite(1)]).toEqual([
+      { refused: 'his White Magic is too low', theLeast: 2 },
+      { refused: 'his White Magic is too low', theLeast: 2 },
+    ]);
+    expect(whyAHeroMayNotConsecrateAProvince(consecration({ hisWhiteAsItCounts: () => 9 })).refused).toBe(null);
+  });
+  test('a treasury below the price: refused, with the price; the price exactly, allowed', () => {
+    expect(whyAHeroMayNotConsecrateAProvince(consecration({ theTreasury: () => 4 }))).toEqual({
+      refused: 'the treasury cannot pay',
+      thePrice: 5,
     });
-    expect(whyAKingMayNotConsecrateAProvince(consecration({ theConsecrationsHeMayHold: () => -1 })).refused).toBe(
-      'he knows no White',
-    );
+    expect(whyAHeroMayNotConsecrateAProvince(consecration({ theTreasury: () => 5 })).refused).toBe(null);
   });
-  test('as many held as he may: refused with the list and the limit; one fewer, allowed', () => {
-    expect(
-      whyAKingMayNotConsecrateAProvince(
-        consecration({ theConsecrated: () => [40, 50], theConsecrationsHeMayHold: () => 2 }),
-      ),
-    ).toEqual({ refused: 'he holds as many as he may', theConsecrated: [40, 50], theLimit: 2 });
-    expect(
-      whyAKingMayNotConsecrateAProvince(
-        consecration({ theConsecrated: () => [40, 50, 60], theConsecrationsHeMayHold: () => 2 }),
-      ).refused,
-    ).toBe('he holds as many as he may');
-    expect(
-      whyAKingMayNotConsecrateAProvince(consecration({ theConsecrated: () => [], theConsecrationsHeMayHold: () => 1 })),
-    ).toEqual({ refused: null, theConsecrated: [], theLimit: 1 });
+  test('no limit: a realm of twelve holy provinces may hold a thirteenth', () => {
+    const twelve = [30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41];
+    expect(whyAHeroMayNotConsecrateAProvince(consecration({ theConsecrated: () => twelve })).refused).toBe(null);
   });
 });
 
-describe("the consecrations a king may hold, and a Wild Hunt's term (engine side: the discoveries' registry)", () => {
-  const holySites = { discoveries: [{ id: 'ad03' }] };
-  test('his White; Holy Sites one more from White 3', () => {
-    const limit = (white: number, realm: { discoveries: { id: string }[] } | undefined) =>
-      theConsecrationsAKingMayHold({ skills: { white } }, realm);
-    expect([limit(0, undefined), limit(2, undefined), limit(3, { discoveries: [] }), limit(12, undefined)]).toEqual([
-      0, 2, 3, 9,
-    ]);
-    expect([limit(0, holySites), limit(2, holySites), limit(3, holySites), limit(5, holySites)]).toEqual([0, 2, 4, 6]);
-  });
+describe("a Wild Hunt's term (engine side: the discoveries' registry)", () => {
   test("the Wild Hunt's beasts serve its row's turns beyond this one, and The Long Hunt's more", () => {
     expect(WILD_HUNT_TURNS).toBe(1);
     expect(theTurnsAWildHuntServesBeyondThisOne(undefined)).toBe(1);
     expect(theTurnsAWildHuntServesBeyondThisOne({ discoveries: [] })).toBe(1);
     expect(theTurnsAWildHuntServesBeyondThisOne({ discoveries: [{ id: 'ap08' }] })).toBe(2);
-    expect(theTurnsAWildHuntServesBeyondThisOne(holySites)).toBe(1);
+    expect(theTurnsAWildHuntServesBeyondThisOne({ discoveries: [{ id: 'ad05' }] })).toBe(1);
   });
 });
 
-describe("the hexes' symmetry: the home test reads the same from either side", () => {
+describe("the hexes' symmetry: the chain test reads the same from either side", () => {
   test('on every map from 3 by 3 to 24 by 24, a province is beside each of its neighbours', () => {
     let pairs = 0;
     for (let cols = 3; cols <= 24; cols++)

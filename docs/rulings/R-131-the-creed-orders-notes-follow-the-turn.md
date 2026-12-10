@@ -27,3 +27,5 @@ The question was: three notes said otherwise than the turn. Option 1: "each note
 taken): the turn follows the notes.
 
 In the maintainer's words: "(1)"
+
+**Note:** Part (a) no longer applies: Consecrate's limit, and Holy Sites with it, went in B-09d ([R-288](R-288-holy-sites-is-retired-with-consecrates-limit.md)). The form follows the turn's new checks: the capital or holy ground beside, White Magic 2 as it counts, and the 5g price.

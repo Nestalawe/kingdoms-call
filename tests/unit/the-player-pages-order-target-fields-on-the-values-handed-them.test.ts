@@ -254,7 +254,7 @@ describe('order-targets.ts: the target field', () => {
     stage('');
     expect(placeholderOf(field({}, 'Steal'))).toContain('Nothing to steal from in Ashmere');
   });
-  test("the Consecrate field's refusals, each in its words", () => {
+  test("the Consecrate field's refusals, each in its words, and its price (B-09d: any hero of the creed)", () => {
     stage('');
     const prov = (id: number, more: Record<string, unknown> = {}) => ({
       id,
@@ -265,33 +265,40 @@ describe('order-targets.ts: the target field', () => {
       ...more,
     });
     const report = (provinces: unknown[], kingdom: Record<string, unknown> = {}) => ({
-      characters: [hero({ isKing: true, skills: { white: 1 } })],
-      kingdom: { alignment: 'Divine', ...kingdom },
+      characters: [hero({ isKing: false, skills: { white: 2 } })],
+      kingdom: { alignment: 'Divine', gold: 20, ...kingdom },
       worldMeta: { cols: 20, rows: 10, provinces },
     });
-    const say = () => placeholderOf(field({ isKing: true, skills: { white: 1 } }, 'Consecrate'));
+    const say = (white = 2) => placeholderOf(field({ isKing: false, skills: { white } }, 'Consecrate'));
     g['currentReport'] = { ...report([prov(7)]), characters: [] };
     expect(say()).toContain('Province unknown this phase.');
     g['currentReport'] = report([prov(7, { tier: 'enemy' })]);
     expect(say()).toContain('is not yours this phase');
     g['currentReport'] = report([prov(7, { tier: 'owned' })], { homeProvinceId: 7 });
-    expect(say()).toContain('is your home province');
-    g['currentReport'] = report([prov(7, { tier: 'owned' }), prov(8, { neighbors: [7, 'x'] })], { homeProvinceId: 8 });
-    expect(say()).toContain('borders your home province');
+    expect(say()).toContain('is your capital, where holy ground begins');
+    g['currentReport'] = report([prov(7, { tier: 'owned', neighbors: [9] }), prov(9, { tier: 'owned' })], {
+      homeProvinceId: 3,
+    });
+    expect(say()).toContain('borders neither your capital nor your consecrated ground');
+    // beside the capital, held: the field consecrates, and names its price
+    const besideTheCapital = [prov(7, { tier: 'owned', neighbors: [8] }), prov(8, { tier: 'owned' })];
+    g['currentReport'] = report(besideTheCapital, { homeProvinceId: 8 });
+    expect(say()).toContain('Consecrates P7 for 5g');
+    // the capital lost: its neighbour no longer grows holy ground
+    g['currentReport'] = report([prov(7, { tier: 'owned', neighbors: [8] }), prov(8, { tier: 'enemy' })], {
+      homeProvinceId: 8,
+    });
+    expect(say()).toContain('borders neither your capital nor your consecrated ground');
+    // beside holy ground of the realm's own
     g['currentReport'] = report(
       [prov(7, { tier: 'owned', neighbors: [9] }), prov(9, { tier: 'owned', consecrated: true })],
       { homeProvinceId: 3 },
     );
-    expect(say()).toContain('borders one of your consecrated provinces');
-    g['currentReport'] = report(
-      [
-        prov(7, { tier: 'owned' }),
-        prov(9, { tier: 'owned', consecrated: true }),
-        prov(11, { tier: 'owned', consecrated: true }),
-      ],
-      { homeProvinceId: 3, theConsecrationsItsKingMayHold: 1 },
-    );
-    expect(say()).toContain('You already hold 2/1 consecrated province (the most');
+    expect(say()).toContain('Consecrates P7 for 5g');
+    g['currentReport'] = report(besideTheCapital, { homeProvinceId: 8 });
+    expect(say(0)).toContain('a hero must count White Magic 2 or more');
+    g['currentReport'] = report(besideTheCapital, { homeProvinceId: 8, gold: 4 });
+    expect(say()).toContain('The treasury holds 4g; a consecration costs 5g');
   });
   test("the Perform Rite field: no site, and a saved offering's marks", () => {
     stage('');

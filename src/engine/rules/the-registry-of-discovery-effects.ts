@@ -61,7 +61,6 @@ import {
 } from './discoveries/a-realms-discoveries-in-its-heroes-orders-and-its-sight.ts';
 import {
   A_REALMS_DISCOVERIES_ADD_TO_A_BLESS,
-  A_REALMS_DISCOVERIES_ADD_TO_THE_CONSECRATIONS_A_CROWN_MAY_HOLD,
   A_REALMS_DISCOVERIES_CUT_A_COMPANYS_PRICE,
   A_REALMS_DISCOVERIES_CUT_A_UNITS_PRICE,
   A_REALMS_DISCOVERIES_CUT_THE_CORPSE_CARTERS_COST,
@@ -97,7 +96,6 @@ import {
 } from '../rules-on-plain-values/the-factor-a-realms-unit-strength-discoveries-strengthen-a-unit-by.ts';
 import type {
   ABeastACommanderLeads,
-  AConsecrationARealmsDiscoveriesMayAllow,
   AUnitARealmRaises,
   AProvinceARealmsDiscoveriesMayPlunder,
   AUnitARealmsDiscoveriesMaySpeed,
@@ -317,12 +315,7 @@ export const THE_REGISTRY_OF_DISCOVERY_EFFECTS = {
       "a realm's discoveries waive the hiring ban": A_REALMS_DISCOVERIES_WAIVE_THE_HIRING_BAN['diplomatic-protocols'],
     },
   },
-  consecrations: {
-    orderOutcome: {
-      "a realm's discoveries add to the consecrations a crown may hold":
-        A_REALMS_DISCOVERIES_ADD_TO_THE_CONSECRATIONS_A_CROWN_MAY_HOLD.consecrations,
-    },
-  },
+
   'corpse-carters': {
     orderOutcome: {
       "a realm's discoveries cut the corpse-carters' cost":
@@ -484,7 +477,7 @@ export const THE_ORDER_OF_EACH_STAGE_OF_THE_DISCOVERIES = {
     "a realm's discoveries add to practice": ['practice'],
     "a realm's discoveries add to a rest's heal": ['resting'],
     "a realm's discoveries heal a resting hero in full": ['medical-arts'],
-    "a realm's discoveries add to the consecrations a crown may hold": ['consecrations'],
+
     "a realm's discoveries cut the corpse-carters' cost": ['corpse-carters'],
     "a realm's discoveries cut a company's price": ['mercenaries'],
     "a realm's discoveries cut a unit's price": ['recruit-cost'],
@@ -1018,18 +1011,6 @@ export function doARealmsDiscoveriesWaiveTheHiringBan(
     theRealm,
     THE_ORDER_OF_EACH_STAGE_OF_THE_DISCOVERIES.orderValidity[theStage],
   ).some(([slug, e]) => ENTRIES[slug].orderValidity?.[theStage]?.(e) ?? false);
-}
-
-/** The runner of "orderOutcome: a realm's discoveries add to the consecrations a crown may hold"
- *  (resolveConsecrateOrder, beside the consecrator's White skill): the provinces the crown's effects add. */
-export function whatARealmsDiscoveriesAddToTheConsecrationsACrownMayHold(
-  theRealm: ARealmAsTheDiscoveriesReadIt | null | undefined,
-  facts: AConsecrationARealmsDiscoveriesMayAllow,
-): number {
-  const theStage = "a realm's discoveries add to the consecrations a crown may hold";
-  return addTheNumbersOfTheStage(theRealm, ORDER_OUTCOME[theStage], (slug, e) =>
-    ENTRIES[slug].orderOutcome?.[theStage]?.(e, facts),
-  );
 }
 
 /** The runner of "orderOutcome: a realm's discoveries cut the corpse-carters' cost" (resolveHarvestTheFieldOrder, and

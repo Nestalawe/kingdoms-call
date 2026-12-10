@@ -3,7 +3,7 @@ import type { Province } from '../../schemas/saved-game-state.ts';
 
 // ── THE MARKS ON A PROVINCE (plan P1-19ay2) ────
 // The three marks a realm's alignment leaves on a province, each read, laid, lifted and faded here, and each with its own
-// wipe: consecrated ground (a Divine king's, kept on his realm: player.consecratedProvIds), wiped when its province
+// wipe: consecrated ground (a Divine realm's, laid by its heroes: player.consecratedProvIds), wiped when its province
 // changes hands or passes from the realm, and spent by a Divine return; Terror (an Evil victory's, on the province:
 // _terrorStacks, _terrorTurn, _terrorisedBy, _terrorPct), spent at the next battle fought there (the trap "Terror is
 // spent at battle start"); and Enslave (an Evil conquest's, on the province: _enslavedUntil), which fades with the turns.
@@ -17,8 +17,7 @@ export interface ARealmAsConsecrationReadsIt {
   readonly alignment?: string | undefined;
   consecratedProvIds?: number[] | undefined;
 }
-// a Divine realm may hold MULTIPLE consecrated provinces — up to the king's White skill level, that many at any one
-// time. Consecration is stored as a LIST (player.consecratedProvIds); this helper returns it (the save's upgrade folds a
+// a Divine realm may hold as many consecrated provinces as its heroes lay (B-09d: no limit). Consecration is stored as a LIST (player.consecratedProvIds); this helper returns it (the save's upgrade folds a
 // legacy single `consecratedProvId` into the list).
 export function consecratedIds(pl: ARealmAsConsecrationReadsIt | null | undefined) {
   if (!pl) return [];

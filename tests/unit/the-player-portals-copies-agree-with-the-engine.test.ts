@@ -1004,7 +1004,7 @@ describe('what a hero holds: what the order form says he will carry and lead, an
 });
 
 describe('the orders: what the order form offers a hero, and what the creed orders’ fields say (P1-11d3)', () => {
-  test('the creed orders’ fields say what their rows and the turn say: the Broker’s and the carters’ price, the grave the carters raise, the Wild Hunt’s beasts and term, the Blood Offering’s marks and grades, where a king may consecrate', () => {
+  test('the creed orders’ fields say what their rows and the turn say: the Broker’s and the carters’ price, the grave the carters raise, the Wild Hunt’s beasts and term, the Blood Offering’s marks and grades, where a hero may consecrate', () => {
     // On realm 0's report under each creed, the form's buildTargetField (its words and its marks) against the rows
     // (THE_ALIGNMENT_ORDERS, src/content/alignment-abilities-…) and processOrder on the state: word bought from a
     // province (2g), Harvest the Field (2g; nothing with
@@ -1014,12 +1014,12 @@ describe('the orders: what the order form offers a hero, and what the creed orde
     // a report older than its term), a Blood Offering marked on two companies (the first given, the second raised two
     // grades), and since P1-11e27 (R-133) on a bound beast (its row locked), with nothing marked or a side left empty
     // (the hint: the turn gives the first company it may and raises the next; so does the Move note's column after it),
-    // by a hero leading one it may take (no offering), a Consecrate in a province of the realm (it consecrates) and in
-    // the capital (the home marches); and Consecrate's home and limit as the report gives them
-    // (P1-11e25, R-131): a captured seat of tax 10 is not the home, nor is the capital once lost (the provinces beside
-    // it are still the home marches), and the limit is the king's trained White and Holy Sites' one more (White 7 at
-    // five, White 3 at three with Holy Sites, and White 2 under a Curse of 2 at one consecrate; White 2 at two is the
-    // limit); a report older than those fields reads his trained White, and the home by its crown marker. And the Move note, the phase after a Rite of the Wild Hunt,
+    // by a hero leading one it may take (no offering); and since B-09d a Consecrate's chain, White and price (R-281 to
+    // R-283): beside the capital (it consecrates, for 5g) and in it (refused), a captured seat of tax 10 and a province
+    // far from both (beside neither), beside holy ground (it consecrates, at five held), on holy ground, by a hero of
+    // White 0 or of White 2 under a Curse of 2 (his White too low), with 4g in the treasury, and with the capital lost
+    // (beside it: beside neither; beside holy ground: it consecrates; in it: not his realm's); a report older than its
+    // home's field knows the capital by its crown marker. And the Move note, the phase after a Rite of the Wild Hunt,
     // counts as many bound beasts in the column as the rite binds (P1-11d8: the row's number).
     const list = creedFields().filter((x) =>
       (THE_CREED_FIELDS_THE_TURN_AGREES_WITH as readonly string[]).includes(x.kind),

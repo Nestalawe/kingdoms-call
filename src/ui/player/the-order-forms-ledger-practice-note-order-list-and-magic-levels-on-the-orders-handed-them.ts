@@ -616,6 +616,9 @@ export function theTreasuryLedgerOnTheseOrders(
               P.brokerSpy ?? theNumbersOfTheRow(ALIGN_ACTIONS['Broker']).thePriceOfWordFromAProvince.value;
             cats.intel.n++;
           }
+        } else if (act === 'Consecrate') {
+          cats.other.g += theNumbersOfTheRow(ALIGN_ACTIONS['Consecrate']).thePrice.value; // its row's price (B-09d)
+          cats.other.n++;
         } else if (act === 'Harvest the Field') {
           cats.armies.g += P.harvest ?? theNumbersOfTheRow(ALIGN_ACTIONS['Harvest the Field']).thePrice.value; // its row's, on a report that names no price
           cats.armies.n++;

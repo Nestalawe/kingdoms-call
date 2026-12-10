@@ -1,9 +1,9 @@
-// 2026-10-15 (Toby, D8; R-116): Consecrate no longer counts toward the Hierophant. Only a Divine king can consecrate,
-// so it was a creed-only route to a title; Bless Province, Holy Symbol and Resurrect still count. The title's
+// 2026-10-15 (Toby, D8; R-116): Consecrate no longer counts toward the Hierophant. Only a Divine realm's heroes can
+// consecrate (its king alone until B-09d), so it was a creed-only route to a title; Bless Province, Holy Symbol and Resurrect still count. The title's
 // description (the data file's TITLE_DEFS) and the rulebook's Titles table say so; the rulebook's creed note no longer
 // claims nothing leans toward a creed, and says no creed scores a title differently; the Deathpriest row counts the
-// undead raised by Necromancy. The rule itself (a king who consecrates earns no merit) is a case of
-// lib/recruit-hire-and-realm-works-order-cases.ts ("Consecrate: hallowing a province earns the king no Hierophant
+// undead raised by Necromancy. The rule itself (a hero who consecrates earns no merit) is a case of
+// lib/recruit-hire-and-realm-works-order-cases.ts ("Consecrate: hallowing a province earns the hero no Hierophant
 // merit").
 //
 // Level 0 (static): the rulebook as built (site/), and the title table imported with the whole engine loaded
