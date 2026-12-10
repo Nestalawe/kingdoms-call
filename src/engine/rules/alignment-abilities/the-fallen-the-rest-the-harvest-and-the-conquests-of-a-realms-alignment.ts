@@ -28,11 +28,29 @@ export const A_REALMS_ALIGNMENT_RAISES_ITS_FALLEN_ON_HOLY_GROUND = {
   >
 >;
 
-/** "orderOutcome: a realm's alignment raises a rest's heal": the Divine Rest, its row's factor. */
+/** "orderOutcome: a realm's alignment raises a rest's heal": the Divine Rest, its row's factor, and the Rest's line
+ *  calls it divine. */
 export const A_REALMS_ALIGNMENT_RAISES_A_RESTS_HEAL = {
-  'the-divine-rest': () => ALIGNMENT_ABILITIES['the-divine-rest'].theNumbers.theFactorOfTheHeal.value,
+  'the-divine-rest': () => ({
+    theFactor: ALIGNMENT_ABILITIES['the-divine-rest'].theNumbers.theFactorOfTheHeal.value,
+    theRestLineCallsItDivine: true,
+  }),
 } satisfies Partial<
   Record<AlignmentAbilitySlug, TheStagesOfEachHookPoint['orderOutcome']["a realm's alignment raises a rest's heal"]>
+>;
+
+/** "orderOutcome: a realm's alignment multiplies a rest's whole heal": Fellowship of the Table (B-09c, R-271), its row's
+ *  factor when a companion stands beside him (R-268), else none. */
+export const A_REALMS_ALIGNMENT_MULTIPLIES_A_RESTS_WHOLE_HEAL = {
+  'fellowship-of-the-table': (facts) =>
+    facts.theCompanionsBesideHim > 0
+      ? ALIGNMENT_ABILITIES['fellowship-of-the-table'].theNumbers.theFactorOfARestWithACompanion.value
+      : null,
+} satisfies Partial<
+  Record<
+    AlignmentAbilitySlug,
+    TheStagesOfEachHookPoint['orderOutcome']["a realm's alignment multiplies a rest's whole heal"]
+  >
 >;
 
 /** "fate: a realm's alignment claims gold for each foe destroyed": the Blood Harvest, its row's gold. */

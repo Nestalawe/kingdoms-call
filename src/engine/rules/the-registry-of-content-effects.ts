@@ -1477,6 +1477,16 @@ export interface AVictoryAsTheVictorsChoiceWeighsIt {
   readonly theRoomInHisBeastCommand: number;
   readonly theGoldOfHisRealm: number;
 }
+/** A raise of a Rest's heal: its factor (rounded up), and whether the Rest's line calls the Rest divine for it. */
+export interface ARaiseOfARestsHeal {
+  readonly theFactor: number;
+  readonly theRestLineCallsItDivine: boolean;
+}
+/** A Rest as a resting hero's realm's alignment weighs it (resolveRestOrder, B-09c): how many companions stand beside
+ *  him (R-268: theCompanionsOfAHero). */
+export interface ARestAsARealmsAlignmentWeighsIt {
+  readonly theCompanionsBesideHim: number;
+}
 /** A hero struck down as his realm's alignment weighs him (handleHeroDeath, B-09c): whether he fell in a fight with
  *  another hero (a battle's duel, an Encounter, a Challenge, a pursuit, the Defend ambush: R-269), as the death's caller
  *  says, and how many companions stand beside him (R-268: theCompanionsOfAHero). */
@@ -2860,8 +2870,15 @@ export interface TheStagesOfEachHookPoint {
      *  (resolveResearchOrder, and the report's odds: the alignment abilities' registry, plan P1-19av1). */
     readonly "a realm's alignment adds to research": (facts: AResearchARealmsAlignmentMayHelp) => number;
     /** The factor an ability of a resting hero's realm's alignment raises his Rest's heal by, rounded up (resolveRestOrder,
-     *  when Medical Arts doesn't heal him in full: the alignment abilities' registry, P1-19ax1). */
-    readonly "a realm's alignment raises a rest's heal": () => number;
+     *  when Medical Arts doesn't heal him in full: the alignment abilities' registry, P1-19ax1), and whether the Rest's
+     *  line calls the Rest divine for it (the Divine Rest's). */
+    readonly "a realm's alignment raises a rest's heal": () => ARaiseOfARestsHeal;
+    /** The factor an ability of a resting hero's realm's alignment multiplies his Rest's whole heal by, after every other
+     *  raise and before his most HP holds it, or null when it doesn't (resolveRestOrder: the alignment abilities'
+     *  registry, B-09c's Fellowship of the Table, R-271; handed how many companions stand beside him). */
+    readonly "a realm's alignment multiplies a rest's whole heal": (
+      facts: ARestAsARealmsAlignmentWeighsIt,
+    ) => number | null;
     /** The share of the gold a hero wins from a lair that his vow's bond lets him keep, or null when his vow's bond
      *  cuts none (resolveSearchLairOrder, after the discoveries add theirs, for a hero who holds a vow: the alignment
      *  abilities' registry, B-09b's Vow of the Quest; handed his vow). */

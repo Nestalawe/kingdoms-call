@@ -139,6 +139,7 @@ describe('the map', () => {
         "the defender's companions stand beside him: each realm it names but its actor",
         "a hero's companions carry him off the field: the realm of the hero it names",
         "a hero's companion fights beside him against a lair's guardians: the realm of the hero it names",
+        "a hero's companions tend him as he rests: its actor",
       ],
       'reign-of-fear': ['the province still cowers under a reign of fear: each realm it names'],
       'the-deathless-march': ["the loser's skeletal host stands its ground in a deathless march: each realm it names"],
@@ -209,7 +210,7 @@ describe('each kind of rule', () => {
     const aNeutrals = aLine({ kind: "the attacker's companions stand beside him", actor: 3, targets: [3, 4] });
     expect(theUsesOf('fellowship-of-the-table', aTurn({ lines: [aNeutrals] }))).toEqual({});
   });
-  test('Fellowship of the Table in a duel and a lair (B-09c, R-269, R-270): the realm of the hero the line names, whoever its actor', () => {
+  test('Fellowship of the Table in a duel, a lair and a Rest (B-09c, R-269 to R-271): the realm whose hero it names', () => {
     const theWorld = {
       ...WORLD,
       characters: [
@@ -241,6 +242,15 @@ describe('each kind of rule', () => {
         aTurn({ before: theWorld, lines: [carried('Nobody', 4), carried('Quill', 4)] }),
       ),
     ).toEqual({});
+    // at rest (R-271): the resting hero's realm, its actor; another creed's, none
+    const tended = (actor: number) =>
+      aLine({
+        kind: "a hero's companions tend him as he rests",
+        fact: { kind: "a hero's companions tend him as he rests", heroName: 'Sir Brannoc', factor: 2 },
+        actor,
+        targets: [actor],
+      });
+    expect(theUsesOf('fellowship-of-the-table', aTurn({ lines: [tended(4), tended(3)] }))).toEqual({ 4: 1 });
     // and in a lair (R-270): the searcher's realm
     const beside = aLine({
       kind: "a hero's companion fights beside him against a lair's guardians",

@@ -101,6 +101,8 @@ export function theWordsOfTheResearchAndPracticeOrdersLine(fact: TheFactOfTheRes
         : `${fact.heroName} practises Tactical theory alone — leading land armies would yield greater benefit.`;
     case 'a hero rests and recovers':
       return `${fact.heroName} rests and recovers. +${String(fact.healed)} HP (${String(fact.hp)}/${String(fact.maxHp)}${fact.isDivine ? ' — Divine blessing lifts healing by half' : ''}).`;
+    case "a hero's companions tend him as he rests":
+      return `🤝 Fellowship of the Table: ${fact.heroName}'s companions tend him as he rests (healing ×${String(fact.factor)}).`;
     case 'a hero lacks the Sage mastery for a Research Breakthrough':
       return `${fact.heroName} lacks the Sage mastery (7) for a Research Breakthrough.`;
     case 'a Research Breakthrough finds every discovery already made':

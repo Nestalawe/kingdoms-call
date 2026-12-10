@@ -543,6 +543,7 @@ test("the abilities' numbers are the ones the books state today", () => {
       theLevelsEachCompanionAdds: 1,
       theHitPointsHeIsCarriedOffWith: 1,
       theShareOfHisBestCompanionsMeleeHeAdds: 0.5,
+      theFactorOfARestWithACompanion: 2,
       theItemsHeLoses: 1,
     },
     'the-victors-choice': {

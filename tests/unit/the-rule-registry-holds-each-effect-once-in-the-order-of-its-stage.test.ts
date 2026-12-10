@@ -162,6 +162,8 @@ import {
   whatARealmsAlignmentAddsToResearch,
   theReturnARealmsAlignmentGivesItsFallen,
   theFactorARealmsAlignmentRaisesARestsHealBy,
+  doesARealmsAlignmentsRaiseMakeARestDivine,
+  theFactorARealmsAlignmentMultipliesARestsWholeHealBy,
   theGoldARealmsAlignmentClaimsForEachFoeDestroyed,
   theConquestDoctrineOfARealmsAlignment,
   theRateARealmsAlignmentLetsTheGravesOnItsLandRotAt,
@@ -1049,6 +1051,14 @@ test("the runners of Divine grace, the Divine Rest, the Blood Harvest and the co
       expect(f !== null ? Math.ceil(baseHeal * f) : baseHeal, `${said}, ${String(baseHeal)}`).toBe(
         a === 'Divine' ? Math.ceil(baseHeal * 1.5) : baseHeal,
       );
+    // the Rest's line calls it divine for the Divine Rest's raise alone (B-09c)
+    expect(doesARealmsAlignmentsRaiseMakeARestDivine(a), said).toBe(a === 'Divine');
+    // Fellowship of the Table at rest (B-09c, R-271): a Good realm's hero with a companion beside him, double
+    for (const theCompanionsBesideHim of [0, 1, 3])
+      expect(
+        theFactorARealmsAlignmentMultipliesARestsWholeHealBy(a, { theCompanionsBesideHim }),
+        `${said}, ${String(theCompanionsBesideHim)} companions`,
+      ).toBe(a === 'Good' && theCompanionsBesideHim > 0 ? 2 : null);
     // the Blood Harvest: `alignment !== 'Pagan'` returns; then `destroyed * (BLOOD_HARVEST_PER_UNIT (1) + the discoveries')`
     expect(theGoldARealmsAlignmentClaimsForEachFoeDestroyed(a), said).toBe(a === 'Pagan' ? 1 : null);
     // the conquest doctrine: `alignment !== 'Evil'` returns; then `tax * (0.5 + the discoveries')`, a 'Green' garrison

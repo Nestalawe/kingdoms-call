@@ -68,4 +68,6 @@ Against a lair's guardians the skill's reader hands the rules each companion's l
 (`theEffectiveLevelsOfHisCompanions`: read in 'any', which asks no companion again, so it never loops); a copy of a hero
 that Hunting Rumours' odds fight with marks the hero it stands for (`_theHeroItStandsFor`), never its own companion.
 What the companions add, apart from the hero's own rules (a vow's line, the search's line), is
-`theLevelsAHerosCompanionsAddToHisSkill` (`heroes/skills-and-hp.ts`): his skill there, less as it counts with none.
+`theLevelsAHerosCompanionsAddToHisSkill` (`heroes/skills-and-hp.ts`): his skill there, less as it counts with none. A Rest beside a companion is the
+order-outcome stage "a realm's alignment multiplies a rest's whole heal" (`resolveRestOrder`,
+[R-271](../rulings/R-271-a-good-heros-rest-with-a-companion-heals-double-the-whole-heal-after-every-other-raise.md)).

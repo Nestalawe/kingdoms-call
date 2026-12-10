@@ -412,6 +412,16 @@ export const ALIGNMENT_ABILITIES = {
         inTheReportsSummary: "against a lair's guardians, he adds {N} the Melee of his best companion",
         inTheJoinForm: "against a lair's guardians he adds {N} his best companion's Melee",
       },
+      // (R-271) a Rest he takes with a companion beside him heals this many times the whole heal (after every other
+      // raise), held to his most HP
+      theFactorOfARestWithACompanion: {
+        value: 2,
+        writtenAs: 'as a multiple',
+        inItsCreedsSection: 'a Rest he takes with a companion beside him heals {N}',
+        inTheIntrosTable: 'a Rest with a companion heals {N}',
+        inTheReportsSummary: 'a Rest he takes with a companion beside him heals {N}',
+        inTheJoinForm: 'a Rest with a companion heals {N}',
+      },
       // (R-269) and he loses this many of his magic items, at random, to the hero who struck him down
       theItemsHeLoses: {
         value: 1,

@@ -331,7 +331,8 @@ export const HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED = {
   // Fellowship of the Table (B-09c), one key for its parts, each part a line of its own: each battle whose commander's
   // companions add to his Tactical, the attacker's realm (a battle's actor) or the defender's (each realm it names but
   // its actor, as Shield of the Realm's); each hero his companions carry off the field (R-269) and each search whose
-  // companion raises his Melee against a lair's guardians (R-270): the realm of the hero the line names
+  // companion raises his Melee against a lair's guardians (R-270): the realm of the hero the line names; each Rest his
+  // companions double (R-271): the resting hero's realm, its actor
   'fellowship-of-the-table': {
     by: "a line's kind",
     lines: [
@@ -342,6 +343,7 @@ export const HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED = {
         kind: "a hero's companion fights beside him against a lair's guardians",
         realm: 'the realm of the hero it names',
       },
+      { kind: "a hero's companions tend him as he rests", realm: 'its actor' },
     ],
   },
   // each Victor's Choice that takes effect after a battle (a company Mercy takes, Parole, Tend the Wounded; Mercy on a

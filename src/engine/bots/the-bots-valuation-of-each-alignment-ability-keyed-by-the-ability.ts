@@ -99,7 +99,8 @@ export const THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY = {
   // (KD-477), so they leave his companions out; and handleHeroDeath carries a hero struck down by another hero off the
   // field when a companion stands beside him (R-269), which no bot weighs before a duel or a Challenge; and a lair's
   // fight and its odds count half his best companion's Melee (R-270), which botLairStrongFor (missions.ts) leaves out (it
-  // reads his skills with no other hero beside him)
+  // reads his skills with no other hero beside him); and a Rest beside a companion heals double (R-271), which the bots'
+  // choice to rest (a wounded hero rests) doesn't weigh
   'fellowship-of-the-table': {
     ...THE_TURN_APPLIES_IT,
     whereTheBotsReadIt:
