@@ -774,6 +774,9 @@ export const GameStateSchema = z.object({
   characters: z.array(CharacterSchema),
   mercenaries: z.array(MercenarySchema),
   relations: z.record(z.string(), z.string()),
+  // the first allied turn of each pair allied now, keyed as `relations` (R-278's gifts of friendship; version 3):
+  // diplomacy writes it when a pair becomes allied and takes it away when they stop
+  theTurnEachAllianceBegan: z.record(z.string(), z.number()),
   heroGraveyard: z.array(GraveSchema),
   turn: z.number(),
   phase: z.number(),

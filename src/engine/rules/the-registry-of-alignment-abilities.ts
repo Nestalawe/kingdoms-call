@@ -386,6 +386,9 @@ export const THE_REGISTRY_OF_ALIGNMENT_ABILITIES = {
   // R-277: read from its row in src/engine/rules-on-plain-values/, which the Defend watch, the march's battle and the
   // bots ask (no stage)
   'a-good-realm-and-its-ally-defend-each-others-land': {},
+  // R-278: read from its row in src/engine/rules-on-plain-values/, which Early Winter and the realm's report ask (no
+  // stage)
+  'a-good-realm-and-its-ally-exchange-gifts-of-friendship': {},
   'a-good-realm-and-its-ally-fight-harder-defending-each-others-land': {
     strength: {
       "a realm's alignment strengthens its defence of its ally's ground":

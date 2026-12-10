@@ -79,6 +79,7 @@ import { GUARDIAN_PERKS_THE_REGISTRY_HOLDS } from '../../content/guardian-perks-
 import { THE_BEASTS_CLASSES_AN_OLD_SAVES_NEUTRAL_HERO_MAY_WEAR_AS_HIS_RACE } from '../../content/kingdoms-call-data.ts';
 import { THE_SAVED_GAMES_VERSION_THIS_BUILD_WRITES } from './the-saved-games-version-this-build-writes.ts';
 import { anOlderSavesShapesMendedOnce } from './version-2-an-older-saves-shapes-mended-once.ts';
+import { theRecordsOfTheDiplomacyAnOlderSaveIsGiven } from './version-3-the-records-of-the-diplomacy-an-older-save-is-given.ts';
 import { whereASavedGameDiffersFromThisBuildsSchema } from '../../schemas/where-a-saved-game-differs-from-this-builds-schema.ts';
 
 /** A hero of a save from before the earned-HP pool, carried over to it by the first upgrade: his realm is told at the
@@ -435,6 +436,9 @@ export const THE_NUMBERED_STEPS_OF_THE_UPGRADE: readonly ANumberedStepOfTheUpgra
   // Version 2 (P1-15f5, 2026-11-08): an older save's shapes the schema refuses, or a reader still works out, given the
   // value the reader works out (version-2-an-older-saves-shapes-mended-once.ts); the bots' diplomacy required since.
   { version: 2, upgrade: anOlderSavesShapesMendedOnce },
+  // Version 3 (B-09c2, 2026-12-11): the records of the diplomacy an older save is given
+  // (version-3-the-records-of-the-diplomacy-an-older-save-is-given.ts): the turn each alliance began (R-278).
+  { version: 3, upgrade: theRecordsOfTheDiplomacyAnOlderSaveIsGiven },
 ];
 
 /** The version a save says it is at: 0 for a save from before the version came in, which holds none. */

@@ -10,6 +10,11 @@ import {
 } from '../content/kingdoms-call-data.ts';
 import { THE_ALIGNMENT_ORDERS } from '../content/alignment-abilities-their-keys-names-numbers-and-words.ts';
 import { theAlignmentARealmReadsAs } from '../engine/rules-on-plain-values/the-alignment-a-realm-reads-as-its-own-or-the-one-a-realm-of-none-reads-as.ts';
+import { THE_STATES_TWO_REALMS_STAND_IN } from '../content/the-relations-between-two-realms-the-three-states-a-pair-stands-in-and-the-treat-declaration.ts';
+import {
+  doAlliesOfTheseAlignmentsExchangeGiftsOfFriendship,
+  theGiftOfFriendshipInTheTurn,
+} from '../engine/rules-on-plain-values/a-good-realm-and-its-ally-exchange-gifts-of-friendship.ts';
 import { theVowAHeroHolds } from '../engine/rules-on-plain-values/the-vow-a-hero-holds-and-the-vows-still-free-among-his-realms-heroes.ts';
 import {
   ARMY_COST_MASTER,
@@ -1174,7 +1179,19 @@ export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheR
     (sm, ch) => sm + theGoldAHerosMasteriesAddBeyondTheTax({ heHoldsTheThiefNetwork: perkTier(ch, 'thief') > 0 }),
     0,
   );
+  // R-278 (B-09c2 item 12), the collector's mirror: next turn's gifts of friendship, from each ally of an alliance with
+  // a Good realm, as the realm's view records its first allied turn (neither realm eliminated)
+  const giftsOfFriendshipG = player._eliminated
+    ? 0
+    : view.realms.reduce((theGifts, r) => {
+        if (r.index === playerIndex || r.eliminated || r.relation !== THE_STATES_TWO_REALMS_STAND_IN.allied)
+          return theGifts;
+        if (r.theFirstTurnOfItsAlliance == null) return theGifts;
+        if (!doAlliesOfTheseAlignmentsExchangeGiftsOfFriendship(player.alignment, r.alignment)) return theGifts;
+        return theGifts + theGiftOfFriendshipInTheTurn(view.turn, r.theFirstTurnOfItsAlliance);
+      }, 0);
   const taxIncome =
+    giftsOfFriendshipG +
     provTaxIncome +
     taxBonus +
     perProvBonus +
@@ -1310,6 +1327,7 @@ export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheR
       rawTaxBase: _rawTaxBase,
       sageDiscG,
       thiefStipend,
+      giftsOfFriendshipG,
       taxBonus,
       perProvBonus,
       taxBonusCapG: _taxCapR,

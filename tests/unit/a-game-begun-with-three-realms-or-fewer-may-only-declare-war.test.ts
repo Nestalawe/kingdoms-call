@@ -3,8 +3,8 @@
 // such a game, whoever sends it. A game begun with four realms or more keeps its diplomacy, however many realms remain.
 // Safe Start still refuses every declaration during its protected turns. A game already running when R-255 was built
 // keeps its diplomacy: world generation marks every new game (`diplomacyWarOnly`), and a save made before holds no mark.
-// What it checks: the mark a new world of three and of four realms is made with, and every save fixture upgraded without
-// one; the resolution of the declarations (called directly, with the realms' declarations in the context, as the merge
+// What it checks: the mark a new world of three and of four realms is made with, and every save fixture made before it
+// upgraded without one (a fixture made since keeps its mark); the resolution of the declarations (called directly, with the realms' declarations in the context, as the merge
 // and the computer realms leave them) in a marked game of three, in a game of three begun before R-255 and in a game
 // of four with a realm conceded; Safe Start's refusal through the merge of a realm's orders, in a marked game; the
 // computer realms' declarations in a marked game (no Treat, whatever moves them to one; war still declared); and the
@@ -106,14 +106,19 @@ describe('a new game is marked by how many realms it begins with; a game saved b
     const mark = (n: 3 | 4) => (JSON.parse(worlds[n]) as Raw)['diplomacyWarOnly'];
     expect({ three: mark(3), four: mark(4) }).toEqual({ three: true, four: false });
   });
+  // the fixtures of versions 0 to 2 were made before R-255; version 3's and later, since (a new world of three realms)
+  const theFixturesMadeBeforeR255 = new Set(['version-0.json', 'version-1.json', 'version-2.json']);
   test.each(fs.readdirSync(path.join(import.meta.dirname, '../fixtures/saves')).sort())(
-    'the save fixture %s (three realms, made before R-255) is upgraded with no mark: it keeps its diplomacy',
+    'the save fixture %s (three realms) is upgraded keeping its diplomacy: no mark if made before R-255, its mark if since',
     (file) => {
       const save = JSON.parse(
         fs.readFileSync(path.join(import.meta.dirname, '../fixtures/saves', file), 'utf8'),
       ) as Parameters<typeof upgradeGameState>[0];
       upgradeGameState(save);
-      expect({ realms: save.players.length, marked: 'diplomacyWarOnly' in save }).toEqual({ realms: 3, marked: false });
+      expect({ realms: save.players.length, marked: 'diplomacyWarOnly' in save }).toEqual({
+        realms: 3,
+        marked: !theFixturesMadeBeforeR255.has(file),
+      });
     },
   );
 });

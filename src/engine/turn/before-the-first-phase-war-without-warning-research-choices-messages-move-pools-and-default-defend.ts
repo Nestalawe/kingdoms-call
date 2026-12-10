@@ -26,6 +26,7 @@ import {
   THE_PHASE_THE_LINE_IS_WRITTEN_IN,
 } from './events-and-their-audiences.ts';
 import { asItsGuardReadsIt } from '../rules-on-plain-values/a-guarded-value-read-as-it-is-and-a-skill-held-above-nothing.ts';
+import { theTurnThePairsAllianceBeganKeptInStep } from '../realms/relations-and-captures.ts';
 import {
   doesAnAlignmentDeclareWarWithoutWarning,
   doesAnAlignmentDeclareWarWithoutWarningAsTheDead,
@@ -108,6 +109,7 @@ function anAllianceTheCreedsForbidEndsInPeace(turnContext: TurnContext): void {
       const thePeace: string = THE_DIPLOMACY_LADDER.anAllianceBrokenMovesThePairTo;
       if (thePeace === THE_STATE_A_PAIR_WITH_NO_ENTRY_STANDS_IN) Reflect.deleteProperty(G.relations, key);
       else G.relations[key] = THE_DIPLOMACY_LADDER.anAllianceBrokenMovesThePairTo;
+      theTurnThePairsAllianceBeganKeptInStep(G, key); // R-278: its record goes with it
       emit(turnContext, {
         type: 'system',
         fact: {
@@ -223,6 +225,7 @@ export function warWithoutWarningTitlesHeldSafeStartAndStaleOrderLinesGmRemovals
         const key = relKeyOf(a, b);
         if (theStateThePairsEntryHolds(G.relations, a, b) === THE_STATES_TWO_REALMS_STAND_IN.atWar) continue;
         G.relations[key] = THE_DIPLOMACY_LADDER.aWarMovesThePairTo;
+        theTurnThePairsAllianceBeganKeptInStep(G, key); // R-278: an alliance broken by war loses its record
         emit(turnContext, {
           type: 'system',
           fact: {

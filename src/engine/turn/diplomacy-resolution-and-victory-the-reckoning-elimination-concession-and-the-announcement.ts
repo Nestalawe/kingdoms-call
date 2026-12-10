@@ -16,7 +16,7 @@ import {
   reckoningOwnShare,
   reckoningWinner,
 } from '../titles/reckoning.ts';
-import { areAllied, realmHasMet } from '../realms/relations-and-captures.ts';
+import { areAllied, realmHasMet, theTurnThePairsAllianceBeganKeptInStep } from '../realms/relations-and-captures.ts';
 import {
   relKeyOf,
   theStateThePairsEntryHolds,
@@ -265,6 +265,8 @@ export function diplomacyResolutionOverturesPeaceAlliancesWarAndWarFrontWarnings
         }
         if (next === THE_STATE_A_PAIR_WITH_NO_ENTRY_STANDS_IN) delete G.relations[key];
         else G.relations[key] = next;
+        // R-278: the turn the pair's alliance began, recorded as it begins (the next turn) and taken away as it ends
+        theTurnThePairsAllianceBeganKeptInStep(G, key);
         // the line each realm is told (a fact: both realms read the same one but for an alliance, which names the realm
         // told first)
         let mA: TheFactOfADiplomacyOrVictoryLine, mB: TheFactOfADiplomacyOrVictoryLine;

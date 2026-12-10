@@ -1001,6 +1001,29 @@ export const ALIGNMENT_ABILITIES = {
       },
     },
   },
+  // B-09c2 item 12 (R-278): each realm of an alliance with a Good realm earns gold at Early Winter each turn from the turn
+  // after they ally: the first allied turn's gift, then a rise each turn after, with no cap. Read in
+  // src/engine/rules-on-plain-values/
+  'a-good-realm-and-its-ally-exchange-gifts-of-friendship': {
+    howItIsUsed: 'always on',
+    alignment: 'Good',
+    theNumbers: {
+      theGiftOfTheFirstAlliedTurn: {
+        value: 2,
+        writtenAs: 'as it is',
+        inItsCreedsSection: '{N}g its first turn allied',
+        inTheReportsSummary: '{N}g its first turn allied',
+        inTheJoinForm: '{N}g the first turn allied',
+      },
+      theRiseEachAlliedTurn: {
+        value: 2,
+        writtenAs: 'as it is',
+        inItsCreedsSection: 'rising {N}g each turn after, with no limit',
+        inTheReportsSummary: 'rising {N}g each turn after, with no limit',
+        inTheJoinForm: 'rising {N}g each turn after',
+      },
+    },
+  },
 } as const satisfies Readonly<Record<string, AnAlignmentAbility>>;
 
 /** An ability's slug: a key of the rows. */

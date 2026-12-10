@@ -636,6 +636,12 @@ export const HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED = {
     by: "a line's kind",
     lines: [{ kind: "the defender's host defends its ally's ground", realm: 'each realm it names but its actor' }],
   },
+  // R-278: each gift of friendship a realm receives from an ally, the realm that receives it (only the realms of its
+  // alignment count)
+  'a-good-realm-and-its-ally-exchange-gifts-of-friendship': {
+    by: "a line's kind",
+    lines: [{ kind: "a realm receives its ally's gifts of friendship", realm: 'its actor' }],
+  },
 } as const satisfies Record<AlignmentAbilitySlug, HowAnAbilitysUseIsCounted>;
 
 /** Each key's uses in a game, by realm. */

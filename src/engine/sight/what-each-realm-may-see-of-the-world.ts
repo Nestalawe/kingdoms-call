@@ -21,6 +21,7 @@
 //
 // It writes nothing and draws no dice (tests/unit/the-reports-are-built-on-a-world-that-cannot-be-written.test.ts).
 // The cases of each sight rule: tests/unit/what-each-realm-may-see-of-the-world.test.ts.
+import { asItsGuardReadsIt } from '../rules-on-plain-values/a-guarded-value-read-as-it-is-and-a-skill-held-above-nothing.ts';
 import { discTaxAdd, realmBaseTax, taxBonusCap, theWonderServesTheRealm } from '../discoveries.ts';
 import { gdActiveFor, homeFounderOf, homeProvinceIdFor, mapCentreColFor } from '../grand-design.ts';
 import { graveIntelFor } from '../graves.ts';
@@ -209,6 +210,8 @@ export interface RealmAsSeen {
   concededTurn?: AsItIs<number>;
   eliminated?: AsItIs<boolean>;
   relation?: AsItIs<string>;
+  /** The first turn of its alliance with the realm, while they are allied (R-278; none: no alliance recorded). */
+  theFirstTurnOfItsAlliance?: AsItIs<number>;
 }
 
 /** A wandering hero this realm could hire, where it sees him (the hiring list's sight: no Spy's next-door glance). */
@@ -776,6 +779,8 @@ export function playerView(state: GameState, realm: number, itsLines?: WhatItsLi
             concededTurn: p?.concededTurn,
             eliminated: p?._eliminated,
             relation: world.relations?.[relationKey],
+            // (guarded: a world staged by hand may hold no record)
+            theFirstTurnOfItsAlliance: asItsGuardReadsIt(state.theTurnEachAllianceBegan)?.[relationKey],
           }
         : {}),
     };

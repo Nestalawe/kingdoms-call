@@ -605,6 +605,10 @@ test("the abilities' numbers are the ones the books state today", () => {
     'a-good-realm-and-its-ally-share-their-sight-of-a-common-enemy': {},
     'a-good-realm-and-its-ally-defend-each-others-land': {},
     'a-good-realm-and-its-ally-fight-harder-defending-each-others-land': { theStrengthDefendingTheAllysLand: 1.25 },
+    'a-good-realm-and-its-ally-exchange-gifts-of-friendship': {
+      theGiftOfTheFirstAlliedTurn: 2,
+      theRiseEachAlliedTurn: 2,
+    },
   });
 });
 

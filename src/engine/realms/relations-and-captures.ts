@@ -9,6 +9,7 @@ import {
   doesAHostJoinTheDefenceOfItsAllyBetweenTheseAlignments,
   doesAHostOnDefendOfThisAlignmentRideOutToItsAllysLand,
 } from '../rules-on-plain-values/a-good-realm-and-its-ally-defend-each-others-land.ts';
+import { asItsGuardReadsIt } from '../rules-on-plain-values/a-guarded-value-read-as-it-is-and-a-skill-held-above-nothing.ts';
 import { kcRng } from '../rng.ts';
 import { QUALITY_TIERS } from '../army-tables.ts';
 import { consecCaptureXpPct } from '../heroes/fame-and-consecration.ts';
@@ -218,6 +219,22 @@ export function areAllied(
   b: number | null | undefined,
 ) {
   return relationBetween(turnContext, a, b) === THE_STATES_TWO_REALMS_STAND_IN.allied;
+}
+/** R-278: keeps the record of the turn each alliance began in step with how the pair `thePair` (its key) stands now,
+ *  once its relation has changed: a pair allied now and with no record is given the next turn, its first allied turn
+ *  (the relations change at a turn's end, or as it begins for the turn after); a pair not allied keeps no record. */
+export function theTurnThePairsAllianceBeganKeptInStep(
+  G: {
+    readonly relations: Readonly<Record<string, string>>;
+    readonly turn: number;
+    theTurnEachAllianceBegan: Record<string, number>;
+  },
+  thePair: string,
+): void {
+  if (!asItsGuardReadsIt(G.theTurnEachAllianceBegan)) G.theTurnEachAllianceBegan = {};
+  const theRecord = G.theTurnEachAllianceBegan;
+  if (G.relations[thePair] !== THE_STATES_TWO_REALMS_STAND_IN.allied) Reflect.deleteProperty(theRecord, thePair);
+  else theRecord[thePair] ??= G.turn + 1;
 }
 /** Whether a host of realm `host` on the Defend order rides out to a province of realm `owner` against a column of
  *  realm `invader` (R-264, R-277): its own realm's; or, for a realm whose alignment rides out to its ally's land, an

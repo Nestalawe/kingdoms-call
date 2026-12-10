@@ -106,6 +106,7 @@ import {
 import { ITEM_LORE_BY_NAME } from '../../src/engine/items/tiers-and-hoards.ts';
 import { migrateItemTiers } from '../../src/engine/items/equipment.ts';
 import { anOlderSavesShapesMendedOnce } from '../../src/engine/saves/version-2-an-older-saves-shapes-mended-once.ts';
+import { THE_SAVED_GAMES_VERSION_THIS_BUILD_WRITES } from '../../src/engine/saves/the-saved-games-version-this-build-writes.ts';
 import { GameStateSchema } from '../../src/schemas/saved-game-state.ts';
 import { strictIssues } from '../lib/strict-schema.ts';
 
@@ -1173,7 +1174,11 @@ describe("version 2's step: an older save's shapes mended once, on the version-1
     const found = upgradeGameState(s);
     const { got, want } = c.mended(s, staged);
     expect(got).toEqual(want);
-    expect([s.schemaVersion, found.whereTheSaveDiffersFromThisBuildsSchema]).toEqual([2, []]);
+    // (every later step runs after it: the save ends at the version this build writes)
+    expect([s.schemaVersion, found.whereTheSaveDiffersFromThisBuildsSchema]).toEqual([
+      THE_SAVED_GAMES_VERSION_THIS_BUILD_WRITES,
+      [],
+    ]);
     expect(strictIssues(GameStateSchema, s)).toEqual([]);
   });
 
@@ -1193,7 +1198,10 @@ describe("version 2's step: an older save's shapes mended once, on the version-1
     const withTheStep = copy(VERSION_1);
     upgradeGameState(passesOnly);
     upgradeGameState(withTheStep);
-    expect([withTheStep.schemaVersion, withTheStep.botDiplomacy]).toEqual([2, 'normal']);
+    expect([withTheStep.schemaVersion, withTheStep.botDiplomacy]).toEqual([
+      THE_SAVED_GAMES_VERSION_THIS_BUILD_WRITES,
+      'normal',
+    ]);
     expect(withTheStep).toEqual(passesOnly);
   });
 

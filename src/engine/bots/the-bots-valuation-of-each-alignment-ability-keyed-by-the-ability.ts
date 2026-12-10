@@ -265,4 +265,7 @@ export const THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY = {
     whereTheBotsWeighIt:
       "botBattleForce (intel.ts): a hero's host defending a province of a realm allied with its own, as the computer realm knows the pair's standing",
   },
+  // the gifts reach the treasury the bots plan from; no choice of theirs makes them (their alliances are their
+  // diplomacy's, which weighs no gift)
+  'a-good-realm-and-its-ally-exchange-gifts-of-friendship': THE_TURN_APPLIES_IT,
 } as const satisfies Record<AlignmentAbilitySlug, TheBotsValuationOfAnAlignmentAbility>;
