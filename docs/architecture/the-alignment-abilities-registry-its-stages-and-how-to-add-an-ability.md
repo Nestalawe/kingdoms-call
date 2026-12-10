@@ -86,6 +86,7 @@ always (even at 0, and when a fervour wins); against a province's defenders the 
 |---|---|---|
 | **a realm's alignment cuts a mercenary band's price** | Neutral's 2g off | the Recruit Armies hire and the report's price, before the discoveries' and under the 1g floor; the gold, added |
 | **a realm's alignment adds to research** | Neutral's scholars | the Research order and the report's odds, after the Sage level's own points; the level × 5 |
+| **a realm's alignment musters a recruit at a grade** | Divine's Blessed levies (B-09d) | the Recruit Armies order, for each company, before the Druidic Wonder and the discoveries' roll: Veteran for a humanoid company on the realm's consecrated ground, with no die; or null |
 
 **The Druid waiver** (Druidic Creatures, Evil Monsters: two rows, no number) is read by `druidNeedWaivedByAlignment`
 in `src/engine/rules-on-plain-values/`, which the player portal shares and which may import only `src/content`: it

@@ -42,7 +42,11 @@ import {
   doARealmsDiscoveriesWaiveTheHiringBan,
   whatARealmsDiscoveriesAddToAMercenaryBandsPrice,
 } from '../rules/the-registry-of-discovery-effects.ts';
-import { theGoldARealmsAlignmentCutsFromAMercenaryBandsPrice } from '../rules/the-registry-of-alignment-abilities.ts';
+import {
+  theGoldARealmsAlignmentCutsFromAMercenaryBandsPrice,
+  theGradeARealmsAlignmentMustersARecruitAt,
+} from '../rules/the-registry-of-alignment-abilities.ts';
+import { isConsecrated } from '../world/the-marks-on-a-province-consecrated-ground-terror-and-enslave.ts';
 import {
   emit,
   notifyTarget,
@@ -432,6 +436,7 @@ export function resolveRecruitArmiesOrder(
   }
   const selections = _nativeSel;
   let totalCost = 0;
+  let blessedLevies = 0;
   const recruited: CompaniesRaisedAsTheLineCountsThem[] = [];
   const blocked: WhyACompanyWasNotRaised[] = [];
 
@@ -476,13 +481,20 @@ export function resolveRecruitArmiesOrder(
     }
     totalCost += cost;
     for (let q = 0; q < actualQty; q++) {
-      // sd01 Superior Forging: recruited armies start at Veteran
+      // B-09d's Blessed levies: a grade the realm's alignment sets (its own peoples on its consecrated ground) draws no
+      // die; then the Druidic Wonder's beasts, then the recruitQ discoveries (sd01 Superior Forging …) roll per unit
+      const theGradeItsAlignmentSets = theGradeARealmsAlignmentMustersARecruitAt(player.alignment, {
+        theType: armyType,
+        isItRecruitedOnTheRealmsConsecratedGround: isConsecrated(player, prov.id),
+      });
+      if (theGradeItsAlignmentSets !== null) blessedLevies++;
       const startQuality =
-        (theWonderServesTheRealm(turnContext, c.player, 'world-tree-grove') &&
+        theGradeItsAlignmentSets ??
+        ((theWonderServesTheRealm(turnContext, c.player, 'world-tree-grove') &&
           (CREATURE_ARMIES.has(armyType) || MONSTER_ARMIES.has(armyType))) ||
         kcRng() < discRecruitQChance(G.players[c.player], armyType)
           ? 'Veteran'
-          : 'Average'; // GRAND DESIGN Druidic; recruitQ discoveries (sd01 Superior Forging …) roll per unit
+          : 'Average');
       // Whale Cohorts and Shark Shoals are wild sea beasts — always the Primal race, whoever raises them.
       const recruitRace = theRaceARecruitedCompanyTakes(armyType, prov.race);
       _pushRecruit({
@@ -510,6 +522,7 @@ export function resolveRecruitArmiesOrder(
         provinceName: prov.name,
         destination: _destination,
         autoGarrisoned: _autoGarr.length,
+        blessedLevies,
         cost: totalCost,
         treasury: player.gold,
         blocked: blocked.map((b) => ({ ...b })),

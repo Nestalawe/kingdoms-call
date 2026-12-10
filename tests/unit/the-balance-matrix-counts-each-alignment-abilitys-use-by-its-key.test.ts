@@ -85,8 +85,8 @@ describe('the map', () => {
     expect(aMapLessOneKeyIsNotTheMapsType).toBe(false);
     expect(theWholeMapIsTheMapsType).toBe(true);
   });
-  test('one battle factor is not countable yet and three are stand-ins: 60 of the 64 keys count a use', () => {
-    expect(Object.keys(HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED)).toHaveLength(64);
+  test('one battle factor is not countable yet and three are stand-ins: 61 of the 65 keys count a use', () => {
+    expect(Object.keys(HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED)).toHaveLength(65);
     expect(THE_KEYS_NOT_COUNTABLE_YET).toEqual(['home-of-the-wild']);
     expect(THE_KEYS_COUNTED_BY_A_STAND_IN).toEqual([
       'creatures-follow-without-a-druid',
@@ -468,6 +468,28 @@ describe('each kind of rule', () => {
         targets: [3],
       });
     expect(theUsesOf('neutral-trade', aTurn({ lines: [tax(2), tax(0)] })), 'a turn with trade').toEqual({ 3: 1 });
+    // B-09d's Blessed levies: each recruit order that musters a company as a Veteran on consecrated ground
+    const recruit = (blessedLevies: number) =>
+      aLine({
+        kind: 'a hero recruits companies',
+        fact: {
+          kind: 'a hero recruits companies',
+          heroName: 'Osric',
+          recruited: [{ count: 1, type: 'Shieldwall Levies' }],
+          provinceName: 'Thornmere',
+          destination: null,
+          autoGarrisoned: 0,
+          blessedLevies,
+          cost: 2,
+          treasury: 18,
+          blocked: [],
+        },
+        actor: 0,
+        targets: [0],
+      });
+    expect(theUsesOf('blessed-levies', aTurn({ lines: [recruit(1), recruit(0)] })), 'one blessed muster').toEqual({
+      0: 1,
+    });
   });
   test("a fact by the hero's own alignment: an Undead hero of an Evil realm in a duel", () => {
     const duel = aLine({

@@ -139,6 +139,23 @@ export const ALIGNMENT_ABILITIES = {
       },
     },
   },
+  // Blessed levies (B-09d): a company of the realm's own peoples (the discoveries' "humanoid": the four races' soldiers
+  // and winged riders; no beasts, monsters or fleets) recruited in a province its consecration list holds musters at the
+  // row's grade, not Average, and draws no die for it. "orderOutcome: a realm's alignment musters a recruit at a grade"
+  'blessed-levies': {
+    howItIsUsed: 'always on',
+    alignment: 'Divine',
+    theNumbers: {
+      theGrade: {
+        value: 'Veteran',
+        writtenAs: 'as it is',
+        inItsCreedsSection: 'recruited in a consecrated province of yours muster as {N}s',
+        inTheIntrosTable: 'raised on holy ground muster as {N}s',
+        inTheReportsSummary: 'recruited in a consecrated province muster as {N}s',
+        inTheJoinForm: 'recruited on consecrated ground muster as {N}s',
+      },
+    },
+  },
   // each creed's chance of fanatical zeal: before each battle a side rolls for it, and on a success fights at the
   // strength of zeal (P1-19au1). The books state that strength once among the creeds, in the Divine entry ("zeal = your
   // force fights at ×1.30"), so the Divine row holds it, and every creed's zeal (and a realm of none) fights at it. A

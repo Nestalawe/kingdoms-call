@@ -54,6 +54,7 @@ const THE_SIGNATURE_ORDER = "botSignaturePre (missions.ts): the realm's signatur
 export const THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY = {
   'neutral-trade': THE_TURN_APPLIES_IT,
   'consecrated-ground-tax': THE_TURN_APPLIES_IT,
+  'blessed-levies': THE_TURN_APPLIES_IT,
   'zeal-of-a-divine-realm': NOT_VALUED_YET,
   'zeal-of-a-good-realm': NOT_VALUED_YET,
   'zeal-of-a-druidic-realm': NOT_VALUED_YET,

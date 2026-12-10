@@ -12,7 +12,10 @@ import type {
   WhereTheCompaniesMuster,
   WhyACompanyWasNotRaised,
 } from '../../engine/orders/the-facts-the-recruit-and-hire-orders-lines-record.ts';
-import { THE_NAME_OF_EACH_VOW } from '../../content/alignment-abilities-their-keys-names-numbers-and-words.ts';
+import {
+  ALIGNMENT_ABILITIES,
+  THE_NAME_OF_EACH_VOW,
+} from '../../content/alignment-abilities-their-keys-names-numbers-and-words.ts';
 import { KC_SKILL_LABELS as SKILL_LABELS } from '../../content/kingdoms-call-data.ts';
 import { theWordsInATableFor } from './the-words-of-the-order-dispatchs-lines.ts';
 import { theWordsOfABeastCommand } from './the-words-of-the-army-orders-lines.ts';
@@ -81,8 +84,11 @@ export function theWordsOfTheRecruitAndHireOrdersLine(fact: TheFactOfTheRecruitA
       const _autoGarrNote = _agN
         ? `; ${String(_agN)} garrison unit${_agN !== 1 ? 's' : ''} muster${_agN === 1 ? 's' : ''} straight into the garrison of ${fact.provinceName}`
         : '';
+      const _blessed = fact.blessedLevies
+        ? ` ${String(fact.blessedLevies)} muster as ${ALIGNMENT_ABILITIES['blessed-levies'].theNumbers.theGrade.value}s (Blessed levies), raised on consecrated ground.`
+        : '';
       return (
-        `${fact.heroName} recruits ${theCompaniesRaised(fact.recruited).join(', ')} in ${fact.provinceName}${whereTheCompaniesMuster(fact.destination)}${_autoGarrNote}. Cost: ${String(fact.cost)}g. Treasury: ${String(fact.treasury)}g remaining.` +
+        `${fact.heroName} recruits ${theCompaniesRaised(fact.recruited).join(', ')} in ${fact.provinceName}${whereTheCompaniesMuster(fact.destination)}${_autoGarrNote}.${_blessed} Cost: ${String(fact.cost)}g. Treasury: ${String(fact.treasury)}g remaining.` +
         (fact.blocked.length > 0 ? ` (Blocked: ${fact.blocked.map(aCompanyNotRaised).join('; ')}.)` : '')
       );
     }

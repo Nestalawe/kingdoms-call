@@ -308,6 +308,10 @@ export const HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED = {
   'consecrated-ground-tax': byAFact('a realm collects its taxes', (fact, line) =>
     fact.consecratedGround > 0 ? theRealmOfALinesActor(line) : [],
   ),
+  // each recruit order that musters a company as a Veteran on the realm's consecrated ground
+  'blessed-levies': byAFact('a hero recruits companies', (fact, line) =>
+    fact.blessedLevies > 0 ? theRealmOfALinesActor(line) : [],
+  ),
   'zeal-of-a-divine-realm': THE_ZEAL_LINES,
   'zeal-of-a-good-realm': THE_ZEAL_LINES,
   'zeal-of-a-druidic-realm': THE_ZEAL_LINES,

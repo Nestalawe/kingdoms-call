@@ -17,7 +17,7 @@
 // the engine's modules on the same
 // cases one phase at a time, then on what the dice decide (fixed) and what the balance matrix never reaches: a
 // recruit's grade from Superior
-// Forging or the Druidic Wonder, the Druid's rise from a beast raised, a Whale Cohort or Shark Shoals raised Primal
+// Forging or the Druidic Wonder, Blessed levies' Veterans on a Divine realm's consecrated ground (B-09d), the Druid's rise from a beast raised, a Whale Cohort or Shark Shoals raised Primal
 // whatever folk the province holds (P1-19ao), a province of no race's recruits Human (B-06ac), the running cost of an order, a garrison two a
 // season, bands hired by a Recruit (named four ways, a band not named passed over, Black Market's discount, a band
 // unpaid staying, a stale one skipped by its old id), the written orders' cards (the hirer's own first, never a
@@ -246,6 +246,35 @@ describe('Recruit Armies, called directly', () => {
       play(b, h, o('recruit', 'Great Bears|1,Shieldwall Levies|1'));
     });
     expect(units(h.armies)).toEqual(['Veteran Great Bears', 'Average Shieldwall Levies']);
+  });
+
+  // B-09d's Blessed levies: a Divine realm's humanoid companies (the discoveries' "humanoid": racial soldiers and
+  // flyers, no beasts, no fleets) recruited on its own consecrated ground muster Veteran, whatever the die (staged high,
+  // where any roll would give Average)
+  test('Blessed levies: men raised on a Divine realm’s consecrated ground muster Veteran; beasts, unhallowed ground and other creeds do not', () => {
+    const raise = (what: string, { holy = true, alignment = 'Divine', druid = 0 } = {}) => {
+      const b = fresh();
+      holds(b, b.X, ['Shieldwall Levies', 'Yeoman Longbows', 'Great Bears']);
+      Object.assign(realm(b), { alignment, consecratedProvIds: holy ? [b.X.id] : [] });
+      const h = at(b, { skills: skilled({ druid }) });
+      withDice(engine, [0.99], () => {
+        play(b, h, o('recruit', what));
+      });
+      return { led: units(h.armies), told: textOf(b, h).includes('2 muster as Veterans (Blessed levies)') };
+    };
+    expect(raise('Shieldwall Levies|1,Yeoman Longbows|1')).toEqual({
+      led: ['Veteran Shieldwall Levies', 'Veteran Yeoman Longbows'],
+      told: true,
+    });
+    expect(raise('Shieldwall Levies|1,Yeoman Longbows|1', { holy: false })).toEqual({
+      led: ['Average Shieldwall Levies', 'Average Yeoman Longbows'],
+      told: false,
+    });
+    expect(raise('Shieldwall Levies|1,Yeoman Longbows|1', { alignment: 'Neutral' })).toEqual({
+      led: ['Average Shieldwall Levies', 'Average Yeoman Longbows'],
+      told: false,
+    });
+    expect(raise('Great Bears|1', { druid: 6 }).led).toEqual(['Average Great Bears']);
   });
 
   test("a beast raised may raise the recruiter's Druid: a common chance among men, the usual one in the wild", () => {

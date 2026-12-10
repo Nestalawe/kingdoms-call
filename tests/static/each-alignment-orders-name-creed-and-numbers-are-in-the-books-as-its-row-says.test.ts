@@ -528,6 +528,7 @@ test("the abilities' numbers are the ones the books state today", () => {
   ).toEqual({
     'neutral-trade': { theShareOfTheProvincesIncome: 20 },
     'consecrated-ground-tax': { theShareMoreTax: 30 },
+    'blessed-levies': { theGrade: 'Veteran' },
     'zeal-of-a-divine-realm': { theChanceOfZeal: 0, theStrengthOfZeal: 1.3 },
     'zeal-of-a-good-realm': { theChanceOfZeal: 0 },
     'zeal-of-a-druidic-realm': { theChanceOfZeal: 20 },

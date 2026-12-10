@@ -14,6 +14,7 @@ import {
   type AlignmentAbilitySlug,
   type AnAlignmentAbility,
 } from '../../content/alignment-abilities-their-keys-names-numbers-and-words.ts';
+import type { Quality } from '../../content/kingdoms-call-data.ts';
 import { theAlignmentARealmReadsAs } from '../rules-on-plain-values/the-alignment-a-realm-reads-as-its-own-or-the-one-a-realm-of-none-reads-as.ts';
 import {
   A_REALMS_ALIGNMENT_ADDS_TO_ITS_TAX,
@@ -36,6 +37,7 @@ import {
 import {
   A_REALMS_ALIGNMENT_ADDS_TO_RESEARCH,
   A_REALMS_ALIGNMENT_CUTS_A_MERCENARY_BANDS_PRICE,
+  A_REALMS_ALIGNMENT_MUSTERS_A_RECRUIT_AT_A_GRADE,
 } from './alignment-abilities/the-prices-and-the-scholars-of-a-realms-alignment.ts';
 import {
   A_REALMS_ALIGNMENT_CLAIMS_GOLD_FOR_EACH_FOE_DESTROYED,
@@ -68,6 +70,7 @@ import type {
   AnOrderAsASwornHerosBondReadsIt,
   TheCheckAnAlignmentOrderRefusesAHeroOn,
   AResearchARealmsAlignmentMayHelp,
+  ARecruitAsARealmsAlignmentWeighsIt,
   AHerosSkillAsARealmsAlignmentWeighsIt,
   ACompanysWageOnItsRealmsOwnGround,
   ACompanysWageThisTurnAndTheHalfGoldsCarried,
@@ -102,6 +105,12 @@ export const THE_REGISTRY_OF_ALIGNMENT_ABILITIES = {
     turnEnd: {
       "a realm's consecrated ground raises a province's tax":
         A_REALMS_CONSECRATED_GROUND_RAISES_A_PROVINCES_TAX['consecrated-ground-tax'],
+    },
+  },
+  'blessed-levies': {
+    orderOutcome: {
+      "a realm's alignment musters a recruit at a grade":
+        A_REALMS_ALIGNMENT_MUSTERS_A_RECRUIT_AT_A_GRADE['blessed-levies'],
     },
   },
   'zeal-of-a-divine-realm': {
@@ -436,6 +445,7 @@ export const THE_ORDER_OF_EACH_STAGE_OF_THE_ALIGNMENT_ABILITIES = {
   orderOutcome: {
     "a realm's alignment cuts a mercenary band's price": ['the-neutral-mercenary-discount'],
     "a realm's alignment adds to research": ['neutral-scholars'],
+    "a realm's alignment musters a recruit at a grade": ['blessed-levies'],
     "a realm's alignment multiplies a rest's whole heal": ['fellowship-of-the-table'],
     "a sworn hero's bond cuts the gold he wins from a lair": ['the-vow-of-the-quest'],
   },
@@ -716,6 +726,21 @@ export function theGoldARealmsAlignmentCutsFromAMercenaryBandsPrice(theAlignment
     (theGold, slug) => theGold + (ENTRIES[slug].orderOutcome?.[theStage]?.() ?? 0),
     0,
   );
+}
+
+/** The runner of "orderOutcome: a realm's alignment musters a recruit at a grade" (resolveRecruitArmiesOrder, for each
+ *  company, before the Druidic Wonder and the discoveries' roll: B-09d's Blessed levies): the grade of the first
+ *  ability the recruiting realm's alignment holds that sets one, or null (the company's grade is rolled as before). */
+export function theGradeARealmsAlignmentMustersARecruitAt(
+  theAlignment: string | null | undefined,
+  facts: ARecruitAsARealmsAlignmentWeighsIt,
+): Quality | null {
+  const theStage = "a realm's alignment musters a recruit at a grade";
+  for (const slug of theAbilitiesOfTheStageAnAlignmentHolds(theAlignment, ORDER_OUTCOME[theStage])) {
+    const theGrade = ENTRIES[slug].orderOutcome?.[theStage]?.(facts) ?? null;
+    if (theGrade !== null) return theGrade;
+  }
+  return null;
 }
 
 /** The runner of "orderOutcome: a realm's alignment adds to research" (resolveResearchOrder, and the report's odds,

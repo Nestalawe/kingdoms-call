@@ -1887,6 +1887,14 @@ export interface AResearchARealmsAlignmentMayHelp {
   readonly theSageLevel: number;
 }
 
+/** A company a realm recruits, as its alignment weighs it (resolveRecruitArmiesOrder: B-09d's Blessed levies). */
+export interface ARecruitAsARealmsAlignmentWeighsIt {
+  /** The company's type, as the order names it. */
+  readonly theType: string;
+  /** Whether the province it is recruited in is consecrated ground of the recruiting realm. */
+  readonly isItRecruitedOnTheRealmsConsecratedGround: boolean;
+}
+
 /** Where a hero's skill is read, as a rule that raises it may ask (B-09b): anywhere (every reader of effStat and the
  *  report's effective skills), against a lair's guardians, or in a personal combat outside a battle's duel. A rule of
  *  any situation acts in all three. */
@@ -2833,6 +2841,12 @@ export interface TheStagesOfEachHookPoint {
     /** The points an ability of a scholar's realm's alignment adds to his chance of a discovery; the runner adds them
      *  (resolveResearchOrder, and the report's odds: the alignment abilities' registry, plan P1-19av1). */
     readonly "a realm's alignment adds to research": (facts: AResearchARealmsAlignmentMayHelp) => number;
+    /** The grade an ability of a realm's alignment musters a company it recruits at, or null when it sets none
+     *  (resolveRecruitArmiesOrder, for each company, before the Druidic Wonder and the discoveries' roll: the alignment
+     *  abilities' registry, B-09d's Blessed levies); a grade set draws no die. */
+    readonly "a realm's alignment musters a recruit at a grade": (
+      facts: ARecruitAsARealmsAlignmentWeighsIt,
+    ) => Quality | null;
     /** The factor an ability of a resting hero's realm's alignment multiplies his Rest's whole heal by, after every other
      *  raise and before his most HP holds it, or null when it doesn't (resolveRestOrder: the alignment abilities'
      *  registry, B-09c1's Fellowship of the Table, R-271; handed how many companions stand beside him). */
