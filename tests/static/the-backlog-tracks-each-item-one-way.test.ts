@@ -48,9 +48,10 @@ function theTablesIn(file: string, text: string): { wrongHeaders: string[]; rows
   return { wrongHeaders, rows };
 }
 
-/** The ids a finished list holds: "- P1-13a: #180 …", and the dropped ones, "P0-14, on 2026-10-14". */
+/** The ids a finished list holds: "- P1-13a: #180 …", "- B-48d: #1055 …" (a lettered B id too), and the dropped
+ *  ones, "P0-14, on 2026-10-14". */
 function theFinishedIdsIn(text: string): string[] {
-  const id = String.raw`P\d-\d{2}[a-z0-9]*|B-\d{2}|KD-\d{3}`;
+  const id = String.raw`P\d-\d{2}[a-z0-9]*|B-\d{2}[a-z0-9]*|KD-\d{3}`;
   return text
     .split('\n')
     .flatMap((line) => [
@@ -106,20 +107,35 @@ describe('the backlog tracks each item one way', () => {
       '| KD-001 | A defect | – | – | – | – | ⬜ | | |',
       '| KD-001 | The same defect again | – | – | – | – | ⬜ | | |',
       '| B-02 | Dropped, and still open | – | – | – | – | ⬜ | | |',
+      '| B-48d | Finished, and still open | – | – | – | – | ⬜ | | |',
       '',
       '| Id | What | Status | PR |',
       '|---|---|---|---|',
     ].join('\n');
     const { wrongHeaders, rows } = theTablesIn('sample.md', sample);
-    expect(wrongHeaders).toEqual(['sample.md:11']);
-    expect(rows.map((r) => r.id)).toEqual(['P1-16', 'P1-16q', 'P1-23a', 'P1-23aa', 'KD-001', 'KD-001', 'B-02']);
+    expect(wrongHeaders).toEqual(['sample.md:12']);
+    expect(rows.map((r) => r.id)).toEqual([
+      'P1-16',
+      'P1-16q',
+      'P1-23a',
+      'P1-23aa',
+      'KD-001',
+      'KD-001',
+      'B-02',
+      'B-48d',
+    ]);
     expect(rows[1]?.status).toBe('⬜');
-    const finished = new Set(theFinishedIdsIn('- P1-13a: #180 A title\nDropped: B-02, on 2026-11-15 (a rehearsal).'));
-    expect([...finished]).toEqual(['P1-13a', 'B-02']);
+    const finished = new Set(
+      theFinishedIdsIn(
+        '- P1-13a: #180 A title\n- B-48d: #1055 A lettered row\nDropped: B-02, on 2026-11-15 (a rehearsal).',
+      ),
+    );
+    expect([...finished]).toEqual(['P1-13a', 'B-48d', 'B-02']);
     expect(theBreaches(rows, finished)).toEqual([
       'sample.md:5 P1-23a: status "👀"',
       'sample.md:8 KD-001: an open row twice',
       'sample.md:9 B-02: open and finished',
+      'sample.md:10 B-48d: open and finished',
       'sample.md:3 P1-16: a parent beside its own rows',
       'sample.md:3 P1-16: its rows follow',
     ]);
