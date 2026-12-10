@@ -96,6 +96,8 @@ const theHarvestTheFieldOrder =
   await import('../../src/engine/orders/alignment/harvest-the-field-an-undead-realms-order-to-raise-a-grave-as-a-skeletal-company.ts');
 const theSwearAVowOrder =
   await import('../../src/engine/orders/alignment/swear-a-vow-a-good-heros-order-to-take-one-of-the-five-vows.ts');
+const theLendTheKingsArmOrder =
+  await import('../../src/engine/orders/alignment/lend-the-kings-arm-a-good-kings-order-to-lend-a-hero-his-level-in-a-skill.ts');
 const theResearchAndPracticeOrders =
   await import('../../src/engine/orders/research-and-practice-orders-discoveries-skill-drills-and-rest.ts');
 const theItemOrders = await import('../../src/engine/orders/item-orders-equip-use-and-send-magic-items.ts');
@@ -179,6 +181,7 @@ const HANDED: Record<string, [string, Arg[]]> = {
   call_pit: ['resolveRemovedAwakenTheWildAndCallFromThePitOrders', ['c', 'action']],
   harvest_field: ['resolveHarvestTheFieldOrder', ['c', 'ph', 'prov', 'player']],
   swear_vow: ['resolveSwearAVowOrder', ['c', 'target', 'prov']],
+  lend_arm: ['resolveLendTheKingsArmOrder', ['c', 'target', 'extra', 'player']],
   research: ['resolveResearchOrder', ['c', 'ph', 'target', 'player']],
   practice: ['resolvePracticeSkillOrder', ['c', 'ph', 'target']],
   equip_items: ['resolveEquipItemsOrder', ['c', 'target']],
@@ -317,6 +320,8 @@ const THE_ORDERS_OWN_FUNCTIONS: Record<string, (record: (args: unknown[]) => voi
     recordInstead(vi.spyOn(theEspionageOrders, 'resolveStealOrder'), record),
   resolveSwearAVowOrder: (record: (args: unknown[]) => void) =>
     recordInstead(vi.spyOn(theSwearAVowOrder, 'resolveSwearAVowOrder'), record),
+  resolveLendTheKingsArmOrder: (record: (args: unknown[]) => void) =>
+    recordInstead(vi.spyOn(theLendTheKingsArmOrder, 'resolveLendTheKingsArmOrder'), record),
   resolveUseItemOrder: (record: (args: unknown[]) => void) =>
     recordInstead(vi.spyOn(theItemOrders, 'resolveUseItemOrder'), record),
   resolveVanishOrder: (record: (args: unknown[]) => void) =>

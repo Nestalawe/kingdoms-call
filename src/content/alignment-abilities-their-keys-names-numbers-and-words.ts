@@ -3,8 +3,8 @@
 // numbers the books state for it, each with how and where the books write it. The alignment abilities' registry
 // (src/engine/rules/the-registry-of-alignment-abilities.ts) has one entry for each row and no other: a row with no
 // entry, or an entry with no row, fails to compile. A row's key is unique against the discoveries' names (a test reads
-// it). Since P1-19aw1 the alignment orders are rows given as an order (five since B-09b: `consecrate`, `broker`,
-// `harvest-the-field`, `perform-rite`, `swear-a-vow`): each gives the key the turn dispatches it by, its name as the
+// it). Since P1-19aw1 the alignment orders are rows given as an order (six since B-09c: `consecrate`, `broker`,
+// `harvest-the-field`, `perform-rite`, `swear-a-vow`, `lend-the-kings-arm`): each gives the key the turn dispatches it by, its name as the
 // books and the order form write it, and the other names the turn reads for it; THE_ALIGNMENT_ORDERS holds them, in the
 // order of
 // ALIGNMENT_ORDER_KEYS (src/engine/army-tables.ts, built from them: a key that is no kind of order fails to compile).
@@ -87,7 +87,7 @@ interface AnAlignmentAbilityAlwaysOn extends WhatEveryAlignmentAbilityGives {
 }
 
 /** An ability given as an order: by the king alone (the books mark it "king"), or by any hero of the realm; only a
- *  realm of its alignment may give it (P1-19aw1: the alignment orders, five since B-09b). */
+ *  realm of its alignment may give it (P1-19aw1: the alignment orders, six since B-09c). */
 export interface AnAlignmentAbilityGivenAsAnOrder extends WhatEveryAlignmentAbilityGives {
   readonly howItIsUsed: "a king's order" | "a hero's order";
   /** The key the turn dispatches the order by (an order's `action`, as the bots write it). */
@@ -748,8 +748,8 @@ export const ALIGNMENT_ABILITIES = {
   // the turn doesn't check it)
   'one-divine-realm-a-game': { howItIsUsed: 'always on', alignment: 'Divine', theNumbers: {} },
   'one-undead-realm-a-game': { howItIsUsed: 'always on', alignment: 'Undead', theNumbers: {} },
-  // the five alignment orders (P1-19aw1; Call to Arms went and Swear a Vow came in B-09b), each given as an order: a
-  // Divine king consecrates a province
+  // the six alignment orders (P1-19aw1; Call to Arms went and Swear a Vow came in B-09b, Lend the King's Arm in B-09c),
+  // each given as an order: a Divine king consecrates a province
   consecrate: {
     howItIsUsed: "a king's order",
     alignment: 'Divine',
@@ -837,6 +837,18 @@ export const ALIGNMENT_ABILITIES = {
     key: 'swear_vow',
     name: 'Swear a Vow',
     theOtherNamesTheTurnReads: ['swear vow'],
+    theNumbers: {},
+  },
+  // a Good realm's Lend the King's Arm (B-09c): the king names a hero of his realm and a skill; from that phase to the
+  // turn's end the hero counts the king's trained level in it in place of his own, and the king counts it at 0 (R-273;
+  // neither trained level changes, so no mastery comes of it: R-261). Free, but the king's order for its phase, and
+  // given once a turn (R-272, R-256)
+  'lend-the-kings-arm': {
+    howItIsUsed: "a king's order",
+    alignment: 'Good',
+    key: 'lend_arm',
+    name: "Lend the King's Arm",
+    theOtherNamesTheTurnReads: ['lend arm'],
     theNumbers: {},
   },
   // a Good realm's Vow of the Quest (B-09b), the boon and the bond of the hero who holds it (Swear a Vow; R-260: while
@@ -966,6 +978,7 @@ export const THE_ALIGNMENT_ORDERS = {
   'harvest-the-field': ALIGNMENT_ABILITIES['harvest-the-field'],
   'perform-rite': ALIGNMENT_ABILITIES['perform-rite'],
   'swear-a-vow': ALIGNMENT_ABILITIES['swear-a-vow'],
+  'lend-the-kings-arm': ALIGNMENT_ABILITIES['lend-the-kings-arm'],
 } satisfies { readonly [S in AlignmentOrderSlug]: (typeof ALIGNMENT_ABILITIES)[S] };
 
 /** The alignment a realm of none reads as (P1-19bb1): a realm whose alignment is empty or not given fights, commands,

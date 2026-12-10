@@ -1,5 +1,5 @@
 // The count of each alignment ability's use by its key
-// (tools/the-seeded-games-their-setup-and-their-figures/the-count-of-each-alignment-abilitys-use-by-its-key.ts, B-17c): each of the 60 keys has one counting rule, and a map that leaves one out isn't the map's type. Each
+// (tools/the-seeded-games-their-setup-and-their-figures/the-count-of-each-alignment-abilitys-use-by-its-key.ts, B-17c): each of the 61 keys has one counting rule, and a map that leaves one out isn't the map's type. Each
 // kind of rule counts for the realm it should and only for a realm of its ability's alignment: a line's kind, from the
 // place the line names the realm; an order that takes effect, from the lines it writes when it does (each refusal of
 // each order is no use: A14); a fact, from what the fact records; the state,
@@ -85,8 +85,8 @@ describe('the map', () => {
     expect(aMapLessOneKeyIsNotTheMapsType).toBe(false);
     expect(theWholeMapIsTheMapsType).toBe(true);
   });
-  test('one battle factor is not countable yet and three are stand-ins: 56 of the 60 keys count a use', () => {
-    expect(Object.keys(HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED)).toHaveLength(60);
+  test('one battle factor is not countable yet and three are stand-ins: 57 of the 61 keys count a use', () => {
+    expect(Object.keys(HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED)).toHaveLength(61);
     expect(THE_KEYS_NOT_COUNTABLE_YET).toEqual(['home-of-the-wild']);
     expect(THE_KEYS_COUNTED_BY_A_STAND_IN).toEqual([
       'creatures-follow-without-a-druid',
@@ -720,6 +720,7 @@ const A_REALM_OF_EACH_ORDER = {
   'harvest-the-field': 2,
   'perform-rite': 5,
   'swear-a-vow': 4,
+  'lend-the-kings-arm': 4,
   'neutral-scholars': 3,
 } as const;
 type AnOrdersKey = keyof typeof A_REALM_OF_EACH_ORDER;
@@ -749,6 +750,13 @@ const EACH_ORDER_TAKING_EFFECT: Readonly<Record<AnOrdersKey, LineFact>> = {
     empowered: [{ name: 'Red Axes', quality: 'Veteran' }],
   },
   'swear-a-vow': { kind: 'a hero swears a vow', heroName: 'Aldwyn', vow: 'quest', provinceName: 'Thornmere' },
+  'lend-the-kings-arm': {
+    kind: 'the king lends a hero his arm',
+    heroName: 'Aldwyn',
+    otherName: 'Bertram',
+    skill: 'tactical',
+    level: 4,
+  },
   'neutral-scholars': {
     kind: "a Sage's discovery roll",
     field: '',
@@ -855,6 +863,31 @@ const EACH_REFUSAL: readonly (readonly [AnOrdersKey, LineFact])[] = [
   [
     'swear-a-vow',
     { kind: 'a hero who leads companies cannot swear a vow whose bond forbids them', heroName: 'Aldwyn', vow: 'mercy' },
+  ],
+  ['lend-the-kings-arm', { kind: "only a Good crown lends the king's arm", heroName: 'Aldwyn' }],
+  ['lend-the-kings-arm', { kind: 'only the king lends his arm', heroName: 'Bertram' }],
+  [
+    'lend-the-kings-arm',
+    {
+      kind: "the king has already given a king's order of this kind this turn",
+      heroName: 'Aldwyn',
+      orderName: "Lend the King's Arm",
+    },
+  ],
+  ['lend-the-kings-arm', { kind: "a Lend the King's Arm order names no hero", heroName: 'Aldwyn' }],
+  ['lend-the-kings-arm', { kind: 'the king cannot lend his arm to himself', heroName: 'Aldwyn' }],
+  [
+    'lend-the-kings-arm',
+    { kind: 'the king lends his arm only to a hero of his realm', heroName: 'Aldwyn', otherName: 'Corran' },
+  ],
+  [
+    'lend-the-kings-arm',
+    { kind: 'the king cannot lend his arm to a fallen hero', heroName: 'Aldwyn', otherName: 'Bertram' },
+  ],
+  ['lend-the-kings-arm', { kind: "a Lend the King's Arm order names no skill", heroName: 'Aldwyn' }],
+  [
+    'lend-the-kings-arm',
+    { kind: 'the king holds no level in the skill to lend', heroName: 'Aldwyn', skill: 'archery' },
   ],
   ['neutral-scholars', { kind: 'a hero without Sage learning cannot research', heroName: 'Dunne' }],
   [

@@ -1,5 +1,5 @@
 // The bots' valuation of each alignment ability, keyed by the ability (B-17p; BOT-V5, the requirements' answer A12):
-// one entry for each of the 60 rows of ALIGNMENT_ABILITIES (src/content/alignment-abilities-their-keys-names-numbers-
+// one entry for each of the 61 rows of ALIGNMENT_ABILITIES (src/content/alignment-abilities-their-keys-names-numbers-
 // and-words.ts), and no other. A new ability with no entry fails to compile (`satisfies Record<AlignmentAbilitySlug,
 // …>`). The content holds the rules only; what an ability is worth to a bot lives here.
 //
@@ -205,6 +205,10 @@ export const THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY = {
   'swear-a-vow': {
     how: 'chosen by a pass of the plan',
     thePass: `${THE_SIGNATURE_ORDER}: a hero of no vow on his realm's ground swears the free vow his best skill suits (theVowABotSwearsByHisBestSkill)`,
+  },
+  'lend-the-kings-arm': {
+    how: 'chosen by a pass of the plan',
+    thePass: `${THE_SIGNATURE_ORDER}: a sworn king who leads no companies lends his Tactical to the hero of his realm who leads companies and holds the fewest levels in it, when he holds two or more above him (theKingsArmABotsKingLends)`,
   },
   // the vows' boons and bonds act by themselves once sworn (the choice of a vow is Swear a Vow's, above)
   'the-vow-of-the-quest': {

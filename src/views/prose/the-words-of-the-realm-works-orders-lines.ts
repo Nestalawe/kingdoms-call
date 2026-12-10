@@ -13,6 +13,13 @@ import {
   THE_ALIGNMENT_ORDERS,
   THE_NAME_OF_EACH_VOW,
 } from '../../content/alignment-abilities-their-keys-names-numbers-and-words.ts';
+import { KC_SKILL_LABELS } from '../../content/kingdoms-call-data.ts';
+import { theWordsInATableFor } from './the-words-of-the-order-dispatchs-lines.ts';
+
+/** A skill's name as the lines write it (its label, else its key). */
+const theNameOfASkill = (skill: string): string => theWordsInATableFor(KC_SKILL_LABELS, skill) ?? skill;
+/** Lend the King's Arm's name, as the books write it. */
+const LEND = THE_ALIGNMENT_ORDERS['lend-the-kings-arm'];
 
 /** Consecrated ground's rules as a consecration's line writes them (B-06bt): its tax, and the creeds of the attackers
  *  it weakens and by how much, from their rows. "Twice" (the defenders' zeal, its row's 2) stays in the words. */
@@ -113,6 +120,24 @@ export function theWordsOfTheRealmWorksOrdersLine(fact: TheFactOfTheRealmWorksOr
       return `${fact.heroName} cannot swear the ${THE_NAME_OF_EACH_VOW[fact.vow]}: ${fact.holderName} holds it — each vow is held by one hero of the realm at a time.`;
     case 'a hero swears a vow':
       return `⚜ ${THE_ALIGNMENT_ORDERS['swear-a-vow'].name} — ${fact.heroName} swears the ${THE_NAME_OF_EACH_VOW[fact.vow]} in ${fact.provinceName}, and will keep it until they die.`;
+    case "only a Good crown lends the king's arm":
+      return `${fact.heroName}: only the king of a ${LEND.alignment} realm may give ${LEND.name}.`;
+    case 'only the king lends his arm':
+      return `${fact.heroName}: only the king may give ${LEND.name}.`;
+    case "a Lend the King's Arm order names no hero":
+      return `${fact.heroName}: ${LEND.name} must name a hero of your realm.`;
+    case 'the king cannot lend his arm to himself':
+      return `${fact.heroName}: ${LEND.name} must name another hero of your realm — the king cannot lend his arm to himself.`;
+    case 'the king lends his arm only to a hero of his realm':
+      return `${fact.heroName} cannot lend his arm to ${fact.otherName}: ${LEND.name} names a hero of your own realm.`;
+    case 'the king cannot lend his arm to a fallen hero':
+      return `${fact.heroName} cannot lend his arm to ${fact.otherName}, who has fallen.`;
+    case "a Lend the King's Arm order names no skill":
+      return `${fact.heroName}: ${LEND.name} must name one of the skills.`;
+    case 'the king holds no level in the skill to lend':
+      return `${fact.heroName} holds no level in ${theNameOfASkill(fact.skill)} to lend.`;
+    case 'the king lends a hero his arm':
+      return `👑 ${LEND.name} — ${fact.heroName} lends ${fact.otherName} his ${theNameOfASkill(fact.skill)} ${String(fact.level)}: until the turn's end ${fact.otherName} counts ${theNameOfASkill(fact.skill)} ${String(fact.level)} in place of his own, and the king counts none.`;
     case 'a hero lacks the Druid mastery to Awaken a Grove':
       return `${fact.heroName} lacks the Druid mastery (7) to Awaken a Grove.`;
     case 'Awaken Grove works only in an owned forest, jungle or wild province':

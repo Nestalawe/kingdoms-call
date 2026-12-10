@@ -28,7 +28,13 @@ an ambush, `'any'` at a battle's duel), and a fight where a vow lifts his Melee 
 go to `theLevelAHerosSkillCountsAt` (`rules-on-plain-values/`, which the player portal shares) as its last argument,
 added as an item's bonus is, within the skill's ceiling
 ([R-261](../rulings/R-261-a-skill-that-counts-levels-higher-counts-as-an-items-bonus-does.md)); the trained level stays,
-so no mastery comes of them. The character card shows them as a source of kind `'alignment'`. A vow's boon is a row of
+so no mastery comes of them. The character card shows them as a source of kind `'alignment'`. The trained level
+`skillBonusBreakdown` starts from is the one the King's Arm leaves him
+(`theTrainedLevelAHeroCounts`, `rules-on-plain-values/the-kings-arm-…ts`; Lend the King's Arm,
+[R-273](../rulings/R-273-a-hero-lent-the-kings-arm-counts-the-kings-trained-level-and-the-king-counts-none-to-the-turns-end.md)):
+the king's level in a skill lent him, 0 in one a king lent, else the save's `skills`. The order writes the lend on both
+heroes (`_theKingsArm`, `_theArmHeLent`, each stamped with its turn) and the new turn's first stage takes it away; the
+save's `skills` never change, so the masteries, which read them, don't either. A vow's boon is a row of
 its own (`theVowItIsTheBoonAndBondOf`, `theSkillsItRaises`), an effect at this stage that reads the situation and his
 vow; its bond, where it is no refusal of an order, is a stage handed the vow alone.
 

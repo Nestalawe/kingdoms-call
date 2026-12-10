@@ -1,5 +1,5 @@
 // The count of each alignment ability's use by its key (B-17c): how the balance matrix counts, per realm per game, the
-// use of each of the 60 alignment abilities (ALIGNMENT_ABILITIES, src/content/alignment-abilities-their-keys-names-
+// use of each of the 61 alignment abilities (ALIGNMENT_ABILITIES, src/content/alignment-abilities-their-keys-names-
 // numbers-and-words.ts). Each key has one counting rule, and a key with none fails to compile (`satisfies
 // Record<AlignmentAbilitySlug, …>`):
 // - by a line's kind: each line of one of its kinds, for the realm the line names in a given place (the Terror
@@ -98,7 +98,7 @@ type WhereALineNamesTheRealm =
   | 'the realm whose Terror it lays'
   | 'the realm whose Terror it spends'
   | 'the realm of the hero it names';
-/** The orders whose lines the count reads: the five alignment orders, and a Research. */
+/** The orders whose lines the count reads: the six alignment orders, and a Research. */
 type AnOrderTheCountReads = (typeof THE_ALIGNMENT_ORDERS)[keyof typeof THE_ALIGNMENT_ORDERS]['key'] | 'research';
 
 interface CountedByALinesKind {
@@ -537,6 +537,23 @@ export const HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED = {
       'a vow is sworn only in a province of the realm',
       'another living hero of the realm holds the vow',
       'a hero who leads companies cannot swear a vow whose bond forbids them',
+    ],
+  },
+  // each lend that takes effect, for the realm whose king lends (B-09c)
+  'lend-the-kings-arm': {
+    by: 'an order that takes effect',
+    order: THE_ALIGNMENT_ORDERS['lend-the-kings-arm'].key,
+    takesEffectIn: [{ kind: 'the king lends a hero his arm' }],
+    isRefusedIn: [
+      "only a Good crown lends the king's arm",
+      'only the king lends his arm',
+      "the king has already given a king's order of this kind this turn",
+      "a Lend the King's Arm order names no hero",
+      'the king cannot lend his arm to himself',
+      'the king lends his arm only to a hero of his realm',
+      'the king cannot lend his arm to a fallen hero',
+      "a Lend the King's Arm order names no skill",
+      'the king holds no level in the skill to lend',
     ],
   },
   // each fight at a lair whose guardians the vow's boon lifts its hero's Melee or Archery against (its bond, the gold he

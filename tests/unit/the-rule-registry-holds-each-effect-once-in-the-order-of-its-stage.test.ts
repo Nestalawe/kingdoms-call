@@ -726,9 +726,16 @@ const THE_DISCOVERIES_NAMES: ReadonlySet<string> = new Set([
   ...SAGE_DISCOVERIES_P.map((d) => d.name.toLowerCase()),
   ...Object.keys(DISCOVERY_EFFECTS_THE_REGISTRY_HOLDS).map((slug) => slug.replace(/-/g, ' ')),
 ]);
-/** The five alignment orders' keys (Call to Arms went in B-09b, Swear a Vow came), each a row given as an order (plan P1-19's alignment abilities family, row
+/** The six alignment orders' keys (Call to Arms went in B-09b, Swear a Vow came; Lend the King's Arm in B-09c), each a row given as an order (plan P1-19's alignment abilities family, row
  *  P1-19aw1). */
-const THE_ORDERS_KEYS = ['consecrate', 'broker', 'harvest-the-field', 'perform-rite', 'swear-a-vow'];
+const THE_ORDERS_KEYS = [
+  'consecrate',
+  'broker',
+  'harvest-the-field',
+  'perform-rite',
+  'swear-a-vow',
+  'lend-the-kings-arm',
+];
 /** Whether a row is given as an order (a king's or a hero's), not always on. */
 const isGivenAsAnOrder = (row: { readonly howItIsUsed?: string | undefined }): boolean =>
   row.howItIsUsed === "a king's order" || row.howItIsUsed === "a hero's order";

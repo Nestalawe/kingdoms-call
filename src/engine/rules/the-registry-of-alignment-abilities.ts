@@ -304,7 +304,7 @@ export const THE_REGISTRY_OF_ALIGNMENT_ABILITIES = {
   'a-druidic-wanderer-knows-the-druids-craft': {},
   'one-divine-realm-a-game': {},
   'one-undead-realm-a-game': {},
-  // the five alignment orders (P1-19aw1): who may give each (P1-19aw2); what each does is its resolver's, in
+  // the six alignment orders (P1-19aw1): who may give each (P1-19aw2); what each does is its resolver's, in
   // src/engine/orders/alignment/
   consecrate: {
     orderValidity: { 'who may give an alignment order': WHO_MAY_GIVE_AN_ALIGNMENT_ORDER.consecrate },
@@ -324,6 +324,12 @@ export const THE_REGISTRY_OF_ALIGNMENT_ABILITIES = {
       'who may give an alignment order': WHO_MAY_GIVE_AN_ALIGNMENT_ORDER['swear-a-vow'],
       "a sworn hero's bond forbids an order": A_SWORN_HEROS_BOND_FORBIDS_AN_ORDER['swear-a-vow'],
     },
+  },
+  // Lend the King's Arm (B-09c): who may give it, as each order's; the lend itself is its resolver's, and the skill it
+  // leaves each hero the skill reader's (src/engine/rules-on-plain-values/the-kings-arm-the-trained-level-a-hero-
+  // counts-while-it-is-lent.ts)
+  'lend-the-kings-arm': {
+    orderValidity: { 'who may give an alignment order': WHO_MAY_GIVE_AN_ALIGNMENT_ORDER['lend-the-kings-arm'] },
   },
   // the vows' boons and bonds (B-09b), each its own row
   'the-vow-of-the-quest': {
@@ -409,7 +415,14 @@ export const THE_ORDER_OF_EACH_STAGE_OF_THE_ALIGNMENT_ABILITIES = {
     "a realm's alignment lengthens a Defend's ride-out": ['shield-of-the-realm'],
   },
   orderValidity: {
-    'who may give an alignment order': ['consecrate', 'broker', 'harvest-the-field', 'perform-rite', 'swear-a-vow'],
+    'who may give an alignment order': [
+      'consecrate',
+      'broker',
+      'harvest-the-field',
+      'perform-rite',
+      'swear-a-vow',
+      'lend-the-kings-arm',
+    ],
     "a sworn hero's bond forbids an order": ['swear-a-vow'],
   },
   orderOutcome: {

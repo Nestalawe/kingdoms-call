@@ -209,6 +209,7 @@ export const ACTIONS = [
   theNameTheFormWritesOfTheAlignmentOrder('broker'),
   theNameTheFormWritesOfTheAlignmentOrder('harvest-the-field'),
   theNameTheFormWritesOfTheAlignmentOrder('swear-a-vow'),
+  theNameTheFormWritesOfTheAlignmentOrder('lend-the-kings-arm'),
   'Sabotage',
   'Forced March',
   'Grand Heist',
@@ -264,7 +265,7 @@ export const rawSkillLvl = (charObj: AHerosSkillsAsTheFormReadsThem | null | und
 export const skillsUnseenP = (c: AHeroAsTheOrderListReadsHim | null | undefined): boolean =>
   c ? Boolean(c._hiddenSkills) || Boolean(c._unknownSkills) : false;
 // dropdown display order — most-used orders near the top, and any alignment-signature order
-// (Broker, Consecrate, Perform Rite, Harvest the Field, Swear a Vow)
+// (Broker, Consecrate, Perform Rite, Harvest the Field, Swear a Vow, Lend the King's Arm)
 // pinned to the VERY TOP (each is only shown to its own realm, so this simply puts a realm's special order
 // first when it appears). Mastery (L7/L9) orders sink to the bottom as rare, situational picks.
 // Adjust freely — this array is the single source of the ordering.
@@ -276,6 +277,7 @@ export const ACTION_DISPLAY_ORDER = [
   theNameTheFormWritesOfTheAlignmentOrder('perform-rite'),
   theNameTheFormWritesOfTheAlignmentOrder('harvest-the-field'),
   theNameTheFormWritesOfTheAlignmentOrder('swear-a-vow'),
+  theNameTheFormWritesOfTheAlignmentOrder('lend-the-kings-arm'),
   // …and MASTERY (L7/L9) orders, which surface only when the hero's skill is high enough.
   // actionsFor() already filters both groups down to what THIS character actually qualifies for, so
   // only the specials available to them appear here.

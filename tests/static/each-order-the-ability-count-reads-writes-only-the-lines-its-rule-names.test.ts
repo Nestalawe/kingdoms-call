@@ -62,6 +62,13 @@ const EACH_ORDER = [
     beside: [],
   },
   {
+    key: 'lend-the-kings-arm',
+    file: 'src/engine/orders/alignment/lend-the-kings-arm-a-good-kings-order-to-lend-a-hero-his-level-in-a-skill.ts',
+    fn: 'resolveLendTheKingsArmOrder',
+    helpers: [THE_KINGS_ORDERS_ONCE_A_TURN],
+    beside: [],
+  },
+  {
     key: 'neutral-scholars',
     file: 'src/engine/orders/research-and-practice-orders-discoveries-skill-drills-and-rest.ts',
     fn: 'resolveResearchOrder',

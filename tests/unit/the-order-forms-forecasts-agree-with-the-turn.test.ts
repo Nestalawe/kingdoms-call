@@ -223,7 +223,7 @@ describe('what a hero holds: what the order form says he will carry and lead, an
 });
 
 describe('the orders: what the order form offers a hero (P1-11d3)', () => {
-  test('every name the order list holds is the order the turn reads it as: all 46, none of them read as a Defend but Defend', () => {
+  test('every name the order list holds is the order the turn reads it as: all 47, none of them read as a Defend but Defend', () => {
     // The form sends an order by its name in the list (ACTIONS); the turn reads it through its table of names
     // (normaliseAction), and a name the table doesn't hold is read as a Defend (P1-19's item 6).
     expect(theOrderEachNameOfTheListGives(forecasts)).toEqual([
@@ -251,6 +251,7 @@ describe('the orders: what the order form offers a hero (P1-11d3)', () => {
       ['Broker', 'broker'],
       ['Harvest the Field', 'harvest_field'],
       ['Swear a Vow', 'swear_vow'],
+      ["Lend the King's Arm", 'lend_arm'],
       ['Sabotage', 'sabotage'],
       ['Forced March', 'forced_march'],
       ['Grand Heist', 'grand_heist'],
@@ -279,7 +280,7 @@ describe('the orders: what the order form offers a hero (P1-11d3)', () => {
   test('the order list offers a hero exactly the orders the turn lets him give: each mastery from its level, each creed’s orders to its realm (the king’s to the king), Steal, Research, Release Hero, the Grand Design once, and a hero held by a charm or new to the realm', () => {
     // On staged heroes of realm 0 (its report as the engine builds it, under each creed and with its Wonder raised):
     // the form's actionsFor against processOrder's refusals the list restates. Each mastery of the form's table by a
-    // hero one level below it (refused) and one at it; the five creeds' orders by the king and a hero of each of the
+    // hero one level below it (refused) and one at it; the six creeds' orders by the king and a hero of each of the
     // seven creeds, and Swear a Vow by a sworn Good hero; Steal and Research at levels 0 and 1, and at 0 wearing a
     // Sage +2 item (Research reads the trained Sage) or the Gloves of the Nightcrawler (Steal reads the Thief his items give: since P1-11e21, R-130); Release
     // Hero by a hero, not the king; the Grand Design until the realm has raised its Wonder; every order by a hero seized
@@ -288,7 +289,8 @@ describe('the orders: what the order form offers a hero (P1-11d3)', () => {
     expect(differences(list)).toEqual([]);
     // 16 fewer since B-09b: Call to Arms by the king and a hero of each creed, and by the two cards that offer every order;
     // then 17 more: Swear a Vow by the same, and by a sworn hero of a Good realm
-    expect(list.length).toBe(213);
+    // then 16 more: Lend the King's Arm by the king and a hero of each creed, and by the two cards (B-09c)
+    expect(list.length).toBe(229);
     // the gloves' Thief is offered Steal, as the turn lets him steal (R-130)
     expect(
       list.filter((x) => x.order === 'Steal' && x.who.includes('wearing')).map((x) => [x.who, x.copy, x.engine]),

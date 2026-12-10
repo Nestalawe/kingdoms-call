@@ -10,6 +10,10 @@ import { activeItems } from '../items/equipment.ts';
 import { theLevelsARealmsAlignmentRaisesAHerosSkillBy } from '../rules/the-registry-of-alignment-abilities.ts';
 import { theVowAHeroHolds } from '../rules-on-plain-values/the-vow-a-hero-holds-and-the-vows-still-free-among-his-realms-heroes.ts';
 import { theAlignmentARealmReadsAs } from '../rules-on-plain-values/the-alignment-a-realm-reads-as-its-own-or-the-one-a-realm-of-none-reads-as.ts';
+import {
+  theTrainedLevelAHeroCounts,
+  type AHeroAsTheKingsArmReadsHim,
+} from '../rules-on-plain-values/the-kings-arm-the-trained-level-a-hero-counts-while-it-is-lent.ts';
 import { theCompanionsOfAHero } from '../rules-on-plain-values/a-heros-companions-the-other-living-heroes-of-his-realm-and-its-allies-in-his-province.ts';
 import type { AHeroAsHisItemsAreRead, AnItemAsTheSlotsReadIt } from '../items/equipment.ts';
 import { DISC_BY_ID, discMaxHpFor, discMaxHpPartsFor } from '../discoveries.ts';
@@ -47,7 +51,7 @@ export interface ASkillsLevelAndItsSources {
 /** A hero as his skill's level is read: his skills and curses, where he stands and whose he is, and his items. His id
  *  is only compared with an aura's bearer's: a fight's copy of a Hunting Rumours hero holds it as words, and a fighter
  *  may hold none (effStat's callers, plan P1-10b18). */
-interface AHeroAsHisSkillIsRead extends AHeroAsHisItemsAreRead<AnItemAsTheSlotsReadIt> {
+interface AHeroAsHisSkillIsRead extends AHeroAsHisItemsAreRead<AnItemAsTheSlotsReadIt>, AHeroAsTheKingsArmReadsHim {
   readonly skills?: Readonly<Partial<Record<string, number>>> | null | undefined;
   readonly _curses?: Readonly<Partial<Record<string, number>>> | null | undefined;
   readonly location?: number | null | undefined;
@@ -167,10 +171,9 @@ export function skillBonusBreakdown(
   theRelations: Readonly<Partial<Record<string, string>>> | null | undefined = null,
   hisCompanionsCount = true,
 ) {
-  // the skills read by any skill's name
-  const skills: Readonly<Partial<Record<string, number>>> = c?.skills ?? {};
+  // his trained level, as the King's Arm leaves it (B-09c, R-273: the king's level lent him, or 0 in one he lent)
   const out: ASkillsLevelAndItsSources = {
-    base: Number(skills[stat]) || 0,
+    base: c ? theTrainedLevelAHeroCounts(c, stat) : 0,
     items: 0,
     aura: 0,
     curse: 0,
@@ -223,7 +226,7 @@ export function skillBonusBreakdown(
     theVowHeHolds: theVowAHeroHolds(c),
     theTrainedLevelsOfHisCompanions:
       hisCompanionsCount && theSituation === 'in a battle'
-        ? theCompanionsOfAHero(c, chars, theRelations).map((o) => Number(o.skills?.[stat]) || 0)
+        ? theCompanionsOfAHero(c, chars, theRelations).map((o) => theTrainedLevelAHeroCounts(o, stat))
         : [],
     // each companion's skill as it counts anywhere ('any' asks no companion again, so no loop); his realm's rules read by
     // the alignment handed here when he serves the same realm, else by none: the realms' alignments aren't handed in,

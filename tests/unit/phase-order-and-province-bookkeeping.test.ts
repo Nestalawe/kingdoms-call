@@ -314,6 +314,10 @@ const THE_NAMES_THE_TURN_READS_AND_THEIR_KINDS_BEFORE_THE_ROWS: readonly (readon
   ['swear_vow', 'swear_vow'],
   ['swear a vow', 'swear_vow'],
   ['swear vow', 'swear_vow'],
+  // (Lend the King's Arm's names, B-09c)
+  ['lend_arm', 'lend_arm'],
+  ["lend the king's arm", 'lend_arm'],
+  ['lend arm', 'lend_arm'],
   ['awaken the wild', 'awaken_wild'],
   ['awaken_wild', 'awaken_wild'],
   ['call from the pit', 'call_pit'],

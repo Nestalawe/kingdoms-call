@@ -198,9 +198,9 @@ export interface ABotRealmsLedger extends ABotRealmsSpending {
   nav?: ABotsWagePool | null;
   air?: ABotsWagePool | null;
   hired?: Set<number>;
-  /** The realm's signature orders written this turn (botSignaturePre, bots/missions.ts): a Broker's, and the vows its
-   *  heroes swore (B-09b). */
-  sig?: { broker?: number; vows?: AVow[] };
+  /** The realm's signature orders written this turn (botSignaturePre, bots/missions.ts): a Broker's, the vows its
+   *  heroes swore (B-09b), and whether its king lent his arm (B-09c). */
+  sig?: { broker?: number; vows?: AVow[]; lent?: boolean };
   [field: string]: unknown;
 }
 /** The bots' scratch state for a turn: the roles, the treasury ledger, the engine's terrain figure the turn hands in,

@@ -5,8 +5,8 @@
 // orders table ("Your alignment's signature action") gives its name in its creed's row, with the "king" mark if and only
 // if the king alone gives it; the rulebook's creed section ("The Seven Alignments") has an entry of that name, marked
 // "(king" if and only if the king alone gives it, stating each of its numbers in the words its row gives; and the
-// intro's table "The seven alignments" gives its name as its creed's signature action, with the numbers its row says
-// the intro states. Neither table names a signature order with no row. The player page's two texts of its creed (the
+// intro's table "The seven alignments" gives its name as its creed's signature action (a creed of two, Good since
+// B-09c, gives each on its own line of the cell), with the numbers its row says the intro states. Neither table names a signature order with no row. The player page's two texts of its creed (the
 // turn report's summary, ALIGNMENT_SUMMARIES; the join form's description, the alignment's DESCS, read by scan: the one
 // string that opens on the creed in bold) name it, and state each number in the words its row gives for that place
 // (P1-11d9). The GM's statistics label each of the four by its row's name (R-189). So a number, a name, a creed or the
@@ -109,6 +109,8 @@ interface TheBooks {
 /** The rulebook's orders table's rows. */
 const theOrdersTable = (b: TheBooks) =>
   theRowsOf(thePartOf(b.rulebook, "<h4>Your alignment's signature action</h4>", '</table>'));
+/** The parts of an intro's signature-action cell: one an order, each on its own line (`<br>`). */
+const thePartsOf = (cell: string): string[] => cell.split('<br>');
 /** The intro's table of the alignments' rows. */
 const theIntrosTable = (b: TheBooks) => theRowsOf(thePartOf(b.intro, '<h3>The seven alignments</h3>', '</table>'));
 /** The entries of a creed's section in the rulebook, as a reader sees each. */
@@ -159,7 +161,7 @@ function whatARowBreaks(row: AnAlignmentAbilityGivenAsAnOrder, b: TheBooks): str
   }
   // the intro's table
   const inTheIntro = theIntrosTable(b).filter((c) => (c[0] ?? '').includes(`<strong>${row.alignment}</strong>`));
-  const action = inTheIntro[0]?.at(-1) ?? '';
+  const action = thePartsOf(inTheIntro[0]?.at(-1) ?? '').find((part) => part.startsWith(named)) ?? '';
   if (inTheIntro.length !== 1 || !action.startsWith(named)) broken.push("the intro's table's name");
   else
     for (const [what, n] of Object.entries(row.theNumbers)) {
@@ -208,12 +210,14 @@ function whatARowBreaksInThePagesTexts(row: AnAlignmentAbilityGivenAsAnOrder, te
   return broken;
 }
 
-/** The names of the signature orders a table gives (a cell that opens with a name in bold). */
+/** The names of the signature orders a table gives (each line of a cell that opens with a name in bold). */
 const theOrdersNamed = (rows: readonly string[][], cell: (cells: string[]) => string | undefined): string[] =>
-  rows.flatMap((cells) => {
-    const m = /^<strong>([^<]+)<\/strong>/.exec(cell(cells) ?? '');
-    return m?.[1] ? [m[1]] : [];
-  });
+  rows.flatMap((cells) =>
+    thePartsOf(cell(cells) ?? '').flatMap((part) => {
+      const m = /^<strong>([^<]+)<\/strong>/.exec(part);
+      return m?.[1] ? [m[1]] : [];
+    }),
+  );
 
 const BOOKS: TheBooks = { rulebook: RULEBOOK, intro: INTRO };
 const TEXTS: ThePagesTexts = {
@@ -257,14 +261,17 @@ test("the GM's statistics label each creed order by its row's name (R-189)", () 
     ['harvest_field', "THE_ALIGNMENT_ORDERS['harvest-the-field'].name"],
     ['rite', "THE_ALIGNMENT_ORDERS['perform-rite'].name"],
     ['swear_vow', "THE_ALIGNMENT_ORDERS['swear-a-vow'].name"],
+    ['lend_arm', "THE_ALIGNMENT_ORDERS['lend-the-kings-arm'].name"],
   ]);
 });
 
-test('neither table names a signature order with no row, and each creed has one order at most', () => {
+test('neither table names a signature order with no row, and each creed has one order at most but Good, two (B-09c)', () => {
   const names = ROWS.map((row) => row.name);
   expect(theOrdersNamed(theOrdersTable(BOOKS), (cells) => cells[1])).toEqual(names);
   expect(theOrdersNamed(theIntrosTable(BOOKS), (cells) => cells.at(-1)).sort()).toEqual([...names].sort());
-  expect(new Set(ROWS.map((row) => row.alignment)).size).toBe(ROWS.length);
+  const theOrdersOfEachCreed = new Map<string, number>();
+  for (const row of ROWS) theOrdersOfEachCreed.set(row.alignment, (theOrdersOfEachCreed.get(row.alignment) ?? 0) + 1);
+  expect(Object.fromEntries(theOrdersOfEachCreed)).toEqual({ Divine: 1, Neutral: 1, Undead: 1, Pagan: 1, Good: 2 });
 });
 
 test("the rows' numbers are the ones the books state today", () => {
@@ -283,6 +290,7 @@ test("the rows' numbers are the ones the books state today", () => {
       theBloodOfferingsGrades: 2,
     },
     'Swear a Vow': {},
+    "Lend the King's Arm": {},
   });
 });
 
