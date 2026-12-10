@@ -38,6 +38,7 @@ import { MAGIC_ITEM_EFFECTS_THE_REGISTRY_HOLDS } from '../../content/magic-item-
 import { L79_ORDERS } from './l79-orders.ts';
 import {
   CONSECRATED_GROUND_IN_THE_CONSECRATE_HINT,
+  doesAHostOnDefendOfThisCreedAnswerItsAllysLand,
   theProvincesAHostOnDefendRidesOutAcrossByItsCreed,
 } from './the-words-the-player-portal-writes-of-an-alignments-rule-read-from-its-rows.ts';
 import {
@@ -1045,16 +1046,19 @@ export function buildTargetField(c: AHeroAsTheTargetFieldsReadHim, ph: number, s
       // Defend no longer takes a target — it always guards the province the character stands in.
       // The engine reads no target for Defend; a hidden field keeps the order shape consistent.
       // Shield of the Realm (B-09b, R-264): the reach of a host whose realm's creed lengthens the ride-out, from its row
-      const theReach = theProvincesAHostOnDefendRidesOutAcrossByItsCreed(
-        theAlignmentARealmReadsAs(report.kingdom?.alignment),
-      );
+      const theCreed = theAlignmentARealmReadsAs(report.kingdom?.alignment);
+      const theReach = theProvincesAHostOnDefendRidesOutAcrossByItsCreed(theCreed);
+      // R-277: a Good realm's host answers its ally's land as its own
+      const ofYours = doesAHostOnDefendOfThisCreedAnswerItsAllysLand(theCreed)
+        ? 'of yours or of your ally'
+        : 'of yours';
       const theLongerRideOut =
         theReach === null
           ? ''
-          : kcHtml` Your realm's host also answers an enemy army marching into a province of yours as far as <strong>${theReach}</strong> provinces away: a march of a movement point a province, never through a province where an enemy host stands (a host raised or summoned, only next door).`;
+          : kcHtml` Your realm's host also answers an enemy army marching into a province ${ofYours} as far as <strong>${theReach}</strong> provinces away: a march of a movement point a province, never through a province where an enemy host stands (a host raised or summoned, only next door).`;
       return kcHtml`<input type="hidden" id="po-target-${c.id}-${ph}" value="">
         <div style="font-size:.72rem;color:var(--forest)">🛡 Guards ${curProv_ ? curProv_.name : 'the province they stand in'} and its neighbours.</div>
-        <div style="font-size:.7rem;color:var(--stone);margin-top:3px">Keeps watch for the rest of the turn, starting this phase. If an enemy army marches into a neighbouring province <em>of yours</em> — or an enemy hero <strong>raises, summons or seizes troops</strong> inside one — they march there at once (1 movement point) and are in the line <em>before</em> the enemy can take it, fighting as the <strong>defender</strong> with the garrison at their side, however strong the foe.${theLongerRideOut} A column with ships or sea-beasts in it can only answer by sea — it never rides overland from one land province to another. One ride-out per phase; if their own province is attacked they hold it instead. The watch then carries on from wherever they stand — until it brings them to a battle: win or lose, the Defend order is then done, and only a Defend order in a <em>later</em> season sets a new watch. Also ended by a later Move or Encounter order.</div>
+        <div style="font-size:.7rem;color:var(--stone);margin-top:3px">Keeps watch for the rest of the turn, starting this phase. If an enemy army marches into a neighbouring province <em>${ofYours}</em> — or an enemy hero <strong>raises, summons or seizes troops</strong> inside one — they march there at once (1 movement point) and are in the line <em>before</em> the enemy can take it, fighting as the <strong>defender</strong> with the garrison at their side, however strong the foe.${theLongerRideOut} A column with ships or sea-beasts in it can only answer by sea — it never rides overland from one land province to another. One ride-out per phase; if their own province is attacked they hold it instead. The watch then carries on from wherever they stand — until it brings them to a battle: win or lose, the Defend order is then done, and only a Defend order in a <em>later</em> season sets a new watch. Also ended by a later Move or Encounter order.</div>
         <div style="font-size:.7rem;color:var(--stone);margin-top:3px">They ride out only <em>after</em> every non-moving order of the phase has resolved — so a spell cast on them, a column handed over or an item passed to them <strong>in the same phase</strong> reaches them first, and they still arrive before any invader marches in. Only support ordered for a phase <em>after</em> they have gone misses them: a spell on them is then never worked (no casting slot lost), a transfer is refused with the troops kept, and a Send Item follows by courier.</div>`;
     }
 

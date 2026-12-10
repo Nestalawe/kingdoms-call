@@ -84,3 +84,8 @@ export function theProvincesAHostOnDefendRidesOutAcrossByItsCreed(theAlignment: 
   const theShield = ALIGNMENT_ABILITIES['shield-of-the-realm'];
   return theShield.alignment === theAlignment ? theShield.theNumbers.theProvincesADefendRidesOut.value : null;
 }
+
+/** Whether a host on Defend of a realm of this creed answers its ally's land as its own (R-277), from its row: the
+ *  portal's copy of doesAHostOnDefendOfThisAlignmentRideOutToItsAllysLand. */
+export const doesAHostOnDefendOfThisCreedAnswerItsAllysLand = (theAlignment: unknown): boolean =>
+  ALIGNMENT_ABILITIES['a-good-realm-and-its-ally-defend-each-others-land'].alignment === theAlignment;

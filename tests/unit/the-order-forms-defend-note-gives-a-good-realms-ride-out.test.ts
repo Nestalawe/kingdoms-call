@@ -3,7 +3,8 @@
 // (theProvincesARealmsHostOnDefendRidesOutAcross, the registry's runner); the order form's note under a Defend order of
 // a hero leading companies says so for a Good realm, with the row's number, and not for another creed. The portal's
 // copy of the reach (src/ui/player/the-words-the-player-portal-writes-of-an-alignments-rule-read-from-its-rows.ts)
-// gives the runner's answer for every creed.
+// gives the runner's answer for every creed. Since B-09c2 item 10 (R-277), a Good realm's host answers its ally's
+// land too, at the watch's next door and at the longer ride-out, and the note says so; another creed's doesn't.
 // Level 1 (unit): order-targets.ts imports in Node (P1-13e8); its target field is called on a staged report and hero,
 // written into a jsdom document set as the page's own. A page test would boot the whole page to reach the one note.
 import { afterEach, beforeAll, describe, expect, test } from 'vitest';
@@ -11,6 +12,7 @@ import { bootJsdom } from '../lib/boot.ts';
 import { KC_ALIGNMENTS } from '../../src/content/kingdoms-call-data.ts';
 import { ALIGNMENT_ABILITIES } from '../../src/content/alignment-abilities-their-keys-names-numbers-and-words.ts';
 import { theProvincesARealmsHostOnDefendRidesOutAcross } from '../../src/engine/rules/the-registry-of-alignment-abilities.ts';
+import { doesAHostOnDefendOfThisAlignmentRideOutToItsAllysLand } from '../../src/engine/rules-on-plain-values/a-good-realm-and-its-ally-defend-each-others-land.ts';
 
 type TheFile = typeof import('../../src/ui/player/order-targets.ts');
 let page: Document;
@@ -73,12 +75,23 @@ describe('the Defend order on the order form', () => {
   test("another creed's general is not", () => {
     expect(theDefendNote(ANOTHER_CREED)).not.toContain('provinces away');
   });
+  test("a Good realm's general is told he answers his ally's land too, next door and on the longer ride-out (R-277)", () => {
+    const theNote = theDefendNote(THE_SHIELD.alignment);
+    expect([
+      theNote.includes('a neighbouring province of yours or of your ally'),
+      theNote.includes('a province of yours or of your ally as far as'),
+    ]).toEqual([true, true]);
+    expect(theDefendNote(ANOTHER_CREED)).not.toContain('your ally');
+  });
 });
 
 describe("the portal's copy of the ride-out gives the turn's answer", () => {
   test.for([...KC_ALIGNMENTS, '', null, undefined])('for %s', (theAlignment) => {
     expect(words.theProvincesAHostOnDefendRidesOutAcrossByItsCreed(theAlignment)).toBe(
       theProvincesARealmsHostOnDefendRidesOutAcross(theAlignment),
+    );
+    expect(words.doesAHostOnDefendOfThisCreedAnswerItsAllysLand(theAlignment)).toBe(
+      doesAHostOnDefendOfThisAlignmentRideOutToItsAllysLand(theAlignment),
     );
   });
 });
