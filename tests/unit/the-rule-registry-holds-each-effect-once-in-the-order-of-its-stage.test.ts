@@ -832,7 +832,7 @@ test("planted in the alignment abilities' registry, an entry left out of its ord
   };
   const rows: AbilityRows = {
     ...ABILITY_ROWS,
-    tithes: { alignment: 'Divine' },
+    'parish-dues': { alignment: 'Divine' }, // discovery ad04's name since B-09d (R-289; Tithes is now an ability's)
     'province-tax': { alignment: 'Neutral' },
     broker: { alignment: 'Neutral' },
     'planted-ability': { alignment: 'Mercantile' },
@@ -840,8 +840,8 @@ test("planted in the alignment abilities' registry, an entry left out of its ord
   expect(ABILITIES_REGISTRY(ABILITY_ENTRIES, orders, rows)).toEqual([
     "neutral-trade is in the order of turnEnd: a realm's alignment adds to its tax 0 times",
     "broker is an alignment order's key, on a row not given as an order",
-    "tithes reads as a discovery's name or slug",
-    'tithes has a content row and no entry',
+    "parish-dues reads as a discovery's name or slug",
+    'parish-dues has a content row and no entry',
     "province-tax reads as a discovery's name or slug",
     'province-tax has a content row and no entry',
     "planted-ability's alignment, Mercantile, is not an alignment",
@@ -884,16 +884,16 @@ test('the runner of "a realm\'s alignment adds to its tax" and the Neutral trade
   );
 });
 
-test('the runner of "a realm\'s consecrated ground raises a province\'s tax" and its effect give the tax ×1.5, rounded, as before', () => {
+test('the runner of "a realm\'s consecrated ground raises a province\'s tax" and its effect give the tax ×1.3, rounded (Tithes, B-09d: R-289)', () => {
   const taxes = Array.from({ length: 301 }, (_, i) => i);
   expect(taxes.map((theTax) => theTaxOfAProvinceOnConsecratedGround({ theTax }))).toEqual(
-    taxes.map((t) => Math.round(t * 1.5)),
+    taxes.map((t) => Math.round(t * 1.3)),
   );
   expect(
     taxes.map((theTax) => A_REALMS_CONSECRATED_GROUND_RAISES_A_PROVINCES_TAX['consecrated-ground-tax']({ theTax })),
-  ).toEqual(taxes.map((t) => Math.round(t * 1.5)));
-  // a half rounds up, as Math.round does: 1 → 2, 3 → 5, 5 → 8
-  expect([1, 3, 5].map((theTax) => theTaxOfAProvinceOnConsecratedGround({ theTax }))).toEqual([2, 5, 8]);
+  ).toEqual(taxes.map((t) => Math.round(t * 1.3)));
+  // rounded to the nearest, a half up, as Math.round does: 1 → 1, 5 → 7, 10 → 13
+  expect([1, 5, 10].map((theTax) => theTaxOfAProvinceOnConsecratedGround({ theTax }))).toEqual([1, 7, 13]);
 });
 
 test('the runner of "a realm\'s alignment gives a side its chance of zeal" gives each creed\'s chance as the old table did, and 0.1 to any other', () => {

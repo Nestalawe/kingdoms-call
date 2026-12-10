@@ -120,15 +120,16 @@ export const ALIGNMENT_ABILITIES = {
       },
     },
   },
-  // a Divine realm's consecrated ground prospers: a province its consecration list holds pays a share more tax, rounded
-  // (the books give it no name: "+50% tax"; the turn's line "from consecrated ground"). Gated by the consecration list,
-  // not by the alignment: only a Divine realm's heroes consecrate, so no other realm holds one
+  // Tithes (B-09d, R-289): a Divine realm's consecrated ground prospers: a province its consecration list holds pays a
+  // share more tax, rounded (the books: "+30% tax", named Tithes; the turn's line "from consecrated ground"). Its key
+  // keeps its old slug, which the balance baseline's figures are keyed by. Gated by the consecration list, not by the
+  // alignment: only a Divine realm's heroes consecrate, so no other realm holds one
   'consecrated-ground-tax': {
     howItIsUsed: 'always on',
     alignment: 'Divine',
     theNumbers: {
       theShareMoreTax: {
-        value: 50,
+        value: 30,
         writtenAs: 'as a percentage',
         inItsCreedsSection: 'Consecrated ground gives +{N} tax',
         inTheRulebooksOrdersTable: '+{N} tax, and the only ground',

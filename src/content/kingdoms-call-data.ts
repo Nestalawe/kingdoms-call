@@ -13464,7 +13464,7 @@ export const SAGE_DISCOVERIES_P = [
 
   {
     id: 'ad04',
-    name: 'Tithes',
+    name: 'Parish Dues', // once Tithes: renamed in B-09d, so that Tithes names consecrated ground's tax (R-289)
     category: 'Divine Creed',
     alignment: 'Divine',
     desc: "Every province you own with tax 4 or more yields +1 gold per turn (never more than 5% of your realm's base tax income a turn, rounded down, but always at least +1g).",

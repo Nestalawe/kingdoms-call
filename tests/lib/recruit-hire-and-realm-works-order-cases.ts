@@ -929,7 +929,7 @@ export const CONSECRATE_ORDER_CASES: RecruitHireAndWorksOrderCase[] = [
       return {
         got: {
           holy: realmOf(o, 0)['consecratedProvIds'],
-          told: says(o, `✨`) && says(o, `consecrates ${here.name} for 5g! Holy ground: +50% tax`),
+          told: says(o, `✨`) && says(o, `consecrates ${here.name} for 5g! Holy ground: +30% tax`),
         },
         want: { holy: [here.id], told: true },
       };

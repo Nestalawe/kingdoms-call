@@ -419,7 +419,7 @@ export const TAX_CASES: EarlyWinterCase[] = [
     },
   },
   {
-    name: 'consecrated ground yields half as much again, rounded, the share told in the collection',
+    name: 'consecrated ground yields three tenths more (Tithes, R-289), rounded, the share told in the collection',
     stage(b) {
       holdsOnly(b, 0, [b.X, 7], [ring1(b, 0), 6]);
       realm(b, 0)['consecratedProvIds'] = [b.X.id];
@@ -429,12 +429,13 @@ export const TAX_CASES: EarlyWinterCase[] = [
       const n = realmOf(o).name;
       return {
         got: { accounts: accounts(o), gold: goldOf(o) },
-        want: { accounts: [has(n, 20), collects(n, 17, ' (+4g from consecrated ground)')], gold: 37 },
+        // 7 × 1.3 = 9.1, so 9 (+2g), and the other province's 6
+        want: { accounts: [has(n, 20), collects(n, 15, ' (+2g from consecrated ground)')], gold: 35 },
       };
     },
   },
   {
-    name: 'blessed and consecrated: the blessing first, then half as much again of that, the whole uplift told',
+    name: 'blessed and consecrated: the blessing first, then three tenths more of that, the whole uplift told',
     stage(b) {
       holdsOnly(b, 0, [b.X, 10]);
       b.X['_blessedTurn'] = b.G.turn;
@@ -445,7 +446,8 @@ export const TAX_CASES: EarlyWinterCase[] = [
       const n = realmOf(o).name;
       return {
         got: { accounts: accounts(o) },
-        want: { accounts: [has(n, 20), collects(n, 24, ' (+8g from consecrated ground)')] },
+        // 10 blessed is 16; 16 × 1.3 = 20.8, so 21 (+5g)
+        want: { accounts: [has(n, 20), collects(n, 21, ' (+5g from consecrated ground)')] },
       };
     },
   },
@@ -625,7 +627,8 @@ export const TAX_CASES: EarlyWinterCase[] = [
       return {
         got: { accounts: accounts(o) },
         want: {
-          accounts: [has(n, 20), collects(n, 70, ' (+2g Taxation Records) (+16g from consecrated ground)')],
+          // 20 blessed is 32; 32 × 1.3 = 41.6, so 42 (+10g); the other province's 20; Taxation Records' 2
+          accounts: [has(n, 20), collects(n, 64, ' (+2g Taxation Records) (+10g from consecrated ground)')],
         },
       };
     },

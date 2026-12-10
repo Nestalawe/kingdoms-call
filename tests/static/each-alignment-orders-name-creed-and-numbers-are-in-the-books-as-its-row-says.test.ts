@@ -527,7 +527,7 @@ test("the abilities' numbers are the ones the books state today", () => {
     ),
   ).toEqual({
     'neutral-trade': { theShareOfTheProvincesIncome: 20 },
-    'consecrated-ground-tax': { theShareMoreTax: 50 },
+    'consecrated-ground-tax': { theShareMoreTax: 30 },
     'zeal-of-a-divine-realm': { theChanceOfZeal: 0, theStrengthOfZeal: 1.3 },
     'zeal-of-a-good-realm': { theChanceOfZeal: 0 },
     'zeal-of-a-druidic-realm': { theChanceOfZeal: 20 },
@@ -663,7 +663,7 @@ test("planted, an ability's number in its row alone, or in each place that state
   ]);
 });
 
-// Planted (P1-19at2): the consecrated ground's 50% changed in its row alone, or in each of the six places alone (the
+// Planted (P1-19at2): the consecrated ground's 30% (Tithes, R-289) changed in its row alone, or in each of the six places alone (the
 // rulebook's creed section and orders table, the intro, the report's summary, the join form); each is found where planted.
 test("planted, the consecrated ground's share in its row alone, or in each place that states it alone, is found", () => {
   const tax = ALIGNMENT_ABILITIES['consecrated-ground-tax'];
@@ -683,33 +683,33 @@ test("planted, the consecrated ground's share in its row alone, or in each place
     return inTheIntro ? { ...BOOKS, intro: page.replace(from, to) } : { ...BOOKS, rulebook: page.replace(from, to) };
   };
   expect(
-    whatAnAbilitysRowBreaks(tax, aBookWith('ground gives <strong>+50% tax</strong>', 'ground gives +40% tax'), TEXTS),
-  ).toEqual([`its creed's section's theShareMoreTax: "Consecrated ground gives +50% tax"`]);
-  expect(whatAnAbilitysRowBreaks(tax, aBookWith('+50% tax, and the only', '+40% tax, and the only'), TEXTS)).toEqual([
-    `the rulebook's orders table's theShareMoreTax: "+50% tax, and the only ground"`,
+    whatAnAbilitysRowBreaks(tax, aBookWith('ground gives <strong>+30% tax</strong>', 'ground gives +40% tax'), TEXTS),
+  ).toEqual([`its creed's section's theShareMoreTax: "Consecrated ground gives +30% tax"`]);
+  expect(whatAnAbilitysRowBreaks(tax, aBookWith('+30% tax, and the only', '+40% tax, and the only'), TEXTS)).toEqual([
+    `the rulebook's orders table's theShareMoreTax: "+30% tax, and the only ground"`,
   ]);
   expect(
-    whatAnAbilitysRowBreaks(tax, aBookWith('+50% tax and holy ground', '+40% tax and holy ground', true), TEXTS),
-  ).toEqual([`the intro's table's theShareMoreTax: "+50% tax and holy ground"`]);
+    whatAnAbilitysRowBreaks(tax, aBookWith('+30% tax and holy ground', '+40% tax and holy ground', true), TEXTS),
+  ).toEqual([`the intro's table's theShareMoreTax: "+30% tax and holy ground"`]);
   const summary = TEXTS.theReportsSummaries['Divine'] ?? '';
-  expect(summary.split('yields +50% tax')).toHaveLength(2);
+  expect(summary.split('yields +30% tax')).toHaveLength(2);
   const aSummary: ThePagesTexts = {
     ...TEXTS,
     theReportsSummaries: {
       ...TEXTS.theReportsSummaries,
-      Divine: summary.replace('yields +50% tax', 'yields +40% tax'),
+      Divine: summary.replace('yields +30% tax', 'yields +40% tax'),
     },
   };
   expect(whatAnAbilitysRowBreaks(tax, BOOKS, aSummary)).toEqual([
-    `the report's summary's theShareMoreTax: "Consecrated ground yields +50% tax"`,
+    `the report's summary's theShareMoreTax: "Consecrated ground yields +30% tax"`,
   ]);
-  expect(TEXTS.theJoinFormsStrings.filter((s) => s.includes('provinces: +50% tax'))).toHaveLength(1);
+  expect(TEXTS.theJoinFormsStrings.filter((s) => s.includes('provinces: +30% tax'))).toHaveLength(1);
   const aJoinForm: ThePagesTexts = {
     ...TEXTS,
-    theJoinFormsStrings: TEXTS.theJoinFormsStrings.map((s) => s.replace('provinces: +50% tax', 'provinces: +40% tax')),
+    theJoinFormsStrings: TEXTS.theJoinFormsStrings.map((s) => s.replace('provinces: +30% tax', 'provinces: +40% tax')),
   };
   expect(whatAnAbilitysRowBreaks(tax, BOOKS, aJoinForm)).toEqual([
-    `the join form's description's theShareMoreTax: "Consecrate provinces: +50% tax"`,
+    `the join form's description's theShareMoreTax: "Consecrate provinces: +30% tax"`,
   ]);
 });
 

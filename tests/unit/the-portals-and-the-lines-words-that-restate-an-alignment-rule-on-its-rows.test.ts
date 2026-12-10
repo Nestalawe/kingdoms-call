@@ -34,8 +34,8 @@ test("Bless Province's hint: one yield for every creed since the Divine blessing
 });
 
 test("consecrated ground's tax (its zeal and its cut on an attacker went in B-09d): in the Consecrate hint, the map's tooltip and a consecration's line", () => {
-  expect(CONSECRATED_GROUND_IN_THE_CONSECRATE_HINT, 'the Consecrate hint').toBe('+50% tax');
-  expect(CONSECRATED_GROUND_IN_THE_MAPS_TOOLTIP, "the map's tooltip").toBe('+50% tax');
+  expect(CONSECRATED_GROUND_IN_THE_CONSECRATE_HINT, 'the Consecrate hint').toBe('+30% tax');
+  expect(CONSECRATED_GROUND_IN_THE_MAPS_TOOLTIP, "the map's tooltip").toBe('+30% tax');
   expect(
     theWordsOfTheRealmWorksOrdersLine({
       kind: 'a hero consecrates a province',
@@ -46,7 +46,7 @@ test("consecrated ground's tax (its zeal and its cut on an attacker went in B-09
     }),
     "a consecration's line",
   ).toBe(
-    '✨ Aldric consecrates Highmoor for 5g! Holy ground: +50% tax, and your fallen can be restored only here — they rise in the nearest consecrated province, which then gives up its consecration. If it is captured the consecration breaks at once and the conquerors are emboldened. (1 consecrated; holy ground may now grow beside it too.)',
+    '✨ Aldric consecrates Highmoor for 5g! Holy ground: +30% tax (Tithes), and your fallen can be restored only here — they rise in the nearest consecrated province, which then gives up its consecration. If it is captured the consecration breaks at once and the conquerors are emboldened. (1 consecrated; holy ground may now grow beside it too.)',
   );
 });
 

@@ -21,8 +21,8 @@ in `src/engine/rules/alignment-abilities/`, a file per group of stages.
   and its paragraph on gold, the intro's table, the report's summary, the join form). An effect reads its numbers from
   its row, and keeps the sum as the code wrote it: the trade's 20 divides the income by `100 / 20`, exactly 5, as
   `income / 5` did (`income * 0.2` would drift by a gold).
-- **A row's key** is unique against the discoveries' names and their effects' slugs (ad04 is "Tithes", so no key may be
-  `'tithes'`). The six alignment orders (`consecrate`, `broker`, `harvest-the-field`, `perform-rite`, `swear-a-vow`,
+- **A row's key** is unique against the discoveries' names and their effects' slugs (a key may not read as a
+  discovery's name). The six alignment orders (`consecrate`, `broker`, `harvest-the-field`, `perform-rite`, `swear-a-vow`,
   `lend-the-kings-arm`)
   are rows given as an order (`howItIsUsed`: `"a king's order"` or `"a hero's order"`), each with its `key`, `name` and
   `theOtherNamesTheTurnReads`, and an entry at who may give it (below); what each does is its resolver's,
@@ -49,11 +49,12 @@ in `src/engine/rules/alignment-abilities/`, a file per group of stages.
 - `turnEnd`'s **a realm's alignment adds to its tax** (the Neutral trade; `neutralTradeGold`, which Early Winter's
   collection and the report's forecast ask, both with the provinces' income after their own tax, the discoveries'
   and the Wonder's). It is handed the income, and returns the gold. The runner adds them.
-- `turnEnd`'s **a realm's consecrated ground raises a province's tax** (P1-19at2; Divine's +50%, a row with no name:
-  the books never name it, and its key must not read as discovery ad04's "Tithes"). Early Winter's collection and the
+- `turnEnd`'s **a realm's consecrated ground raises a province's tax** (P1-19at2; Divine's Tithes, +30%: R-289. Its
+  key stays `consecrated-ground-tax`, the slug the balance baseline's figures are keyed by; discovery ad04, once
+  "Tithes", is "Parish Dues"). Early Winter's collection and the
   report's forecast ask it for a province the realm's consecration list holds (`isConsecrated`, as before), after Bless,
   an earthquake and Sabotage, and before Enslave and the discoveries. It is handed the tax so far and returns the new
-  tax, `Math.round(t * (1 + 50 / 100))`, exactly today's `Math.round(t * 1.5)`; the caller notes the uplift.
+  tax, `Math.round(t * (1 + 30 / 100))`; the caller notes the uplift.
 - **Shield of the Realm**'s `turnEnd` **a realm's alignment cuts the wage of a company on its own ground**: Early
   Winter asks it for each company in a province the realm owns, after the Druid's half, handing on the half golds (the
   forecast, `botUpkeep` and the portal ask the same). Its `movementCost` **a realm's alignment lengthens a Defend's

@@ -25,7 +25,7 @@ const LEND = THE_ALIGNMENT_ORDERS['lend-the-kings-arm'];
  *  and the unholy invaders' \u221215% went in B-09d). */
 function consecratedGroundsRulesInTheConsecrationsLine(): string {
   const theTax = ALIGNMENT_ABILITIES['consecrated-ground-tax'].theNumbers.theShareMoreTax.value;
-  return `+${String(theTax)}% tax`;
+  return `+${String(theTax)}% tax (Tithes)`;
 }
 
 /** A realm's tag after its hero's name, as realmTag wrote it: " (Westmarch)", or nothing for no realm (the Cast Spell

@@ -24,8 +24,8 @@ export const A_REALMS_ALIGNMENT_ADDS_TO_ITS_TAX = {
     ),
 } satisfies Partial<Record<AlignmentAbilitySlug, TheTurnsEndsStages["a realm's alignment adds to its tax"]>>;
 
-/** "turnEnd: a realm's consecrated ground raises a province's tax": the province pays its row's share more, rounded to
- *  the nearest gold. The factor is 1 + 50 / 100, exactly 1.5, so the sum is `Math.round(t * 1.5)` as before. */
+/** "turnEnd: a realm's consecrated ground raises a province's tax" (Tithes, R-289): the province pays its row's share
+ *  more, rounded to the nearest gold: the factor is 1 + 30 / 100, so the sum is `Math.round(t * 1.3)`. */
 export const A_REALMS_CONSECRATED_GROUND_RAISES_A_PROVINCES_TAX = {
   'consecrated-ground-tax': (facts) =>
     Math.round(

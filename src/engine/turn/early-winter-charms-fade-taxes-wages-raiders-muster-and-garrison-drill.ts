@@ -201,7 +201,7 @@ export function earlyWinterCharmsFadeTaxesWagesRaidersMusterAndGarrisonDrill(tur
     const _taxAcc = new Map<unknown, number>(); // capped `tax` discoveries: gold paid so far this collection
     const _baseTax = realmBaseTax(G, pi),
       _taxCap = taxBonusCap(_baseTax); // 5%-of-base ceiling (Toby 2026-09-24)
-    let _consecBonus = 0; // DIVINE — Consecrate: track the +50% holy-ground uplift so the player can SEE it itemised
+    let _consecBonus = 0; // DIVINE — Consecrate: track Tithes' +30% holy-ground uplift so the player can SEE it itemised
     const income = (p.provinces ?? []).reduce((s, id) => {
       const pv: AProvinceAsEarlyWinterReadsItsGarrison | undefined = G.world.provinces[id];
       if (!pv) return s;
@@ -213,7 +213,7 @@ export function earlyWinterCharmsFadeTaxesWagesRaidersMusterAndGarrisonDrill(tur
         const _cb = t;
         t = theTaxOfAProvinceOnConsecratedGround({ theTax: t });
         _consecBonus += t - _cb;
-      } // DIVINE — Consecrate: hallowed ground prospers (+50%)
+      } // DIVINE — Consecrate: hallowed ground prospers (Tithes, +30%: R-289)
       // EVIL — Enslave: resentment (−1 tax while it lasts) (the economy's registry's since B-06c: "turnEnd: a province's
       // tax while a mark lasts")
       t = theTaxOfAProvinceWhileAMarkLasts({
