@@ -247,4 +247,9 @@ export const THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY = {
     thePass:
       'botDiplomacyTreatsAndWarsByAlignmentTheGrudgeAndAReckoningClaim (bot-diplomacy-treats-and-wars-by-alignment-the-grudge-and-a-reckoning-claim.ts): no Treat for an alliance to a realm at peace whose creed, as the bot knows it, may not ally with its own, by mayRealmsOfTheseAlignmentsBeAllied',
   },
+  'a-good-realm-and-its-ally-share-their-sight-of-a-common-enemy': {
+    ...THE_TURN_APPLIES_IT,
+    whereTheBotsReadIt:
+      "botSeesChar and botTheGarrisonAsItsViewListsIt (intel.ts): the heroes and garrisons its ally's sight shows, as its view lists them",
+  },
 } as const satisfies Record<AlignmentAbilitySlug, TheBotsValuationOfAnAlignmentAbility>;

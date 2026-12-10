@@ -969,6 +969,14 @@ export const ALIGNMENT_ABILITIES = {
     theCreedsItActsAgainst: ['Evil', 'Undead'],
     theNumbers: {},
   },
+  // B-09c2 item 9 (R-276): a Good realm and its ally each see what the other sees of a realm both are at war with (its
+  // heroes, the hosts they lead and its garrisons), only of a realm both have met. Read in
+  // src/engine/rules-on-plain-values/, which the view asks for each realm
+  'a-good-realm-and-its-ally-share-their-sight-of-a-common-enemy': {
+    howItIsUsed: 'always on',
+    alignment: 'Good',
+    theNumbers: {},
+  },
 } as const satisfies Readonly<Record<string, AnAlignmentAbility>>;
 
 /** An ability's slug: a key of the rows. */

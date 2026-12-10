@@ -784,6 +784,8 @@ const THE_ABILITIES_READ_IN_THE_RULES_THE_PORTAL_SHARES: readonly string[] = [
   'the-risen-dead-follow-only-the-undead',
   // B-09c2 item 8 (R-275): the creeds that may not ally, read by the turn, the bots and the Diplomacy card
   'a-good-realm-allies-with-no-evil-or-undead-realm',
+  // B-09c2 item 9 (R-276): the realms an ally's sight shows, read by the view for each realm
+  'a-good-realm-and-its-ally-share-their-sight-of-a-common-enemy',
   // P1-19ay1: the world, which world creation asks at no stage of a turn (the join form shares the last two)
   'a-divine-king-starts-with-white-magic',
   'a-druidic-king-starts-with-druid',

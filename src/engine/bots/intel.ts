@@ -532,7 +532,7 @@ export function aRealmAsTheComputerRealmKnowsItsDiscoveries(
 // very same records the report reads (province ownership, character locations, player._provMemory,
 // player._spiedProvincesThisTurn as the last turn ended, visitedBy, _graveIntel, featDiscovered):
 //
-// SIGHT owned · occupied by one of its characters · spied last turn
+// SIGHT owned · occupied by one of its characters · spied last turn · a common enemy's garrison its ally sees (R-276)
 // → live truth: enemy characters (through enemyCharVisibleTo, so Invisibility, cloaks
 // and the Spy contest all still apply), garrisons, neutral defenders, graves.
 // BORDER adjacent to a SIGHT province
@@ -592,6 +592,15 @@ export function botIntel(input: TheInputAComputerRealmPlansFrom, pi: number): Wh
     });
     const watchedAt = view.watchedByClairvoyance?.location;
     if (watchedAt != null && !sight.has(watchedAt)) border.add(watchedAt);
+    // and the provinces of a realm at war with it and its ally whose garrison its ally's sight shows it (B-09c2,
+    // R-276), as its view lists them: there it weighs the garrison and the heroes its view shows, not a guess (after
+    // the border, which they don't widen)
+    view.provinces.forEach((p) => {
+      if (p.seen.itsAllySeesTheGarrison === true) {
+        sight.add(p.id);
+        border.delete(p.id);
+      }
+    });
   }
   // the provinces it remembers, those it has visited and its grave lore are its view's (B-17bi): its own record in the
   // world the last turn ended with

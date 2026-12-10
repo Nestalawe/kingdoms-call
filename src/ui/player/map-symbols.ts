@@ -601,10 +601,12 @@ export function _rebuildGraveIntelIndex(report: TheReportAsTheMapsPopupsReadIt |
 // ── 2026-09-18: GARRISON IN THE MAP POP-UP ────
 // A province whose standing garrison the player can see — their own (owned tier) or one they have a
 // character standing in right now (live tier; the GM ships garrisonArmies on that tier) — reports
-// how many units are garrisoned and what they are, tinted in the owner's colour. Nothing is shown
-// for border/remembered ground: the report never carries a garrison the player cannot see.
+// how many units are garrisoned and what they are, tinted in the owner's colour. On border or remembered ground the
+// report carries a garrison only where an ally whose sight the realm shares sees it (B-09c2, R-276): the note says so.
+// The report never carries a garrison the player cannot see.
 export function _garrisonNote(pd: AProvinceThePopupReads | null | undefined) {
-  if (!pd || !(pd.tier === 'owned' || pd.tier === 'live')) return '';
+  const itsAllySeesIt = pd?.tier === 'border' || pd?.tier === 'remembered';
+  if (!pd || !(pd.tier === 'owned' || pd.tier === 'live' || itsAllySeesIt)) return '';
   const g = pd.garrisonArmies ?? [];
   if (!g.length) return '';
   const col = (_tintForDarkTooltip(pd.ownerColor) ?? '') || '#e8d8b0';
@@ -616,7 +618,7 @@ export function _garrisonNote(pd: AProvinceThePopupReads | null | undefined) {
   const list = Object.entries(counts)
     .map(([k, n = 0]) => `${unitEmoji(k)} ${n > 1 ? String(n) + '× ' : ''}${k}`)
     .join(', ');
-  return kcHtml`<br>\u{1F6E1} <span style="color:${col}">${String(g.length)} unit${g.length !== 1 ? 's' : ''} garrisoned${pd.tier === 'live' && pd.ownerName ? ` (${pd.ownerName})` : ''}</span> <span style="opacity:.8;font-size:.9em">— ${list}</span>`;
+  return kcHtml`<br>\u{1F6E1} <span style="color:${col}">${String(g.length)} unit${g.length !== 1 ? 's' : ''} garrisoned${pd.tier === 'live' && pd.ownerName ? ` (${pd.ownerName})` : ''}${itsAllySeesIt ? ', seen by your ally' : ''}</span> <span style="opacity:.8;font-size:.9em">— ${list}</span>`;
 }
 export function _graveNote(pd: AProvinceThePopupReads | null | undefined) {
   if (pd?.id == null || !_graveIntelById) return '';

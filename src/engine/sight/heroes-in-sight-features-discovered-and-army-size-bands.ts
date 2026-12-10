@@ -31,6 +31,17 @@ export interface SightContext {
   /** The provinces its watch-fires reach (B-09c1, R-274: theProvincesTheWatchFiresReach), where it sees a hero of a realm
    *  at war with it who leads companies; none: the realm reads no watch-fires, or the question doesn't ask it. */
   withinTheWatchFires?: Set<number> | undefined;
+  /** The sight of each ally whose sight it shares (B-09c2, R-276: theAlliesWhoseSightARealmShares): the ally, its own
+   *  context (with no ally's sight of its own: sight is shared one step, never on), and the realms whose heroes it
+   *  shows; none: it shares no ally's sight, or the question doesn't ask it. */
+  theAlliesSight?: readonly TheSightOfAnAllyItShares[] | undefined;
+}
+/** An ally's sight a realm shares (R-276): the ally, its own context, and the realms whose heroes it shows (each at war
+ *  with both and met by both). */
+export interface TheSightOfAnAllyItShares {
+  ally: number;
+  sight: SightContext;
+  theRealmsItShows: readonly number[];
 }
 // 2026-10-15 (Toby, D2): the provinces next to those spied this turn (not the spied ones themselves).
 export function nearSpiedProvIds(gs: GameState, spiedIds: Set<number>) {
@@ -117,12 +128,27 @@ export function armySizeBand(n: number) {
             ? 'a large host'
             : 'a vast host';
 }
+/** Whether realm `viewerPi` sees hero `c` where he stands, by its own sight (`ctx`) or by an ally's it shares
+ *  (R-276: theSightOfItsAllyShowsHim). */
 export function enemyCharVisibleTo(
   gs: GameState,
   viewerPi: number,
   c: Character | null | undefined,
   ctx: SightContext,
 ) {
+  return theHeroItsOwnSightShows(gs, viewerPi, c, ctx) || theSightOfItsAllyShowsHim(gs, c, ctx);
+}
+/** B-09c2 (R-276): whether an ally's sight the realm shares (the context's `theAlliesSight`) shows hero `c`: he serves
+ *  a realm that sight shows, the ally's own sight shows him, and Invisibility doesn't hide him (it hides him from the
+ *  realm even where the ally's Clairvoyance pierces it: the mind-link is the caster's alone). */
+export function theSightOfItsAllyShowsHim(gs: GameState, c: Character | null | undefined, ctx: SightContext) {
+  if (!c?.alive || c.player == null || theHerosInvisibilityHidesHimNow(c, gs.turn)) return false;
+  const hisRealm = c.player;
+  return (ctx.theAlliesSight ?? []).some(
+    (s) => s.theRealmsItShows.includes(hisRealm) && theHeroItsOwnSightShows(gs, s.ally, c, s.sight),
+  );
+}
+function theHeroItsOwnSightShows(gs: GameState, viewerPi: number, c: Character | null | undefined, ctx: SightContext) {
   if (!c || !c.alive) return false;
   if (c.player === viewerPi) return true;
   const p = gs.world.provinces[c.location];

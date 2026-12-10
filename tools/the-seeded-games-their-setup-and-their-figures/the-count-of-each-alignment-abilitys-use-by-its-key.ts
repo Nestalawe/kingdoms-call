@@ -30,6 +30,7 @@ import {
   CREATURE_ARMIES,
   MONSTER_ARMIES,
 } from '../../src/engine/rules-on-plain-values/units-that-fly-sail-or-can-be-carried-through-the-air.ts';
+import { theAlliesWhoseSightARealmShares } from '../../src/engine/rules-on-plain-values/a-good-realm-and-its-ally-share-their-sight-of-the-realms-both-are-at-war-with-and-have-met.ts';
 import type { LineFact } from '../../src/engine/turn/events-and-their-audiences.ts';
 
 /** A company as the count reads it. */
@@ -51,7 +52,7 @@ interface AHero {
 }
 /** The saved world as the count reads it. */
 export interface TheWorldAsTheCountReadsIt {
-  readonly players: readonly { readonly alignment?: string }[];
+  readonly players: readonly { readonly alignment?: string; readonly _encountered?: readonly number[] }[];
   readonly characters?: readonly AHero[];
   readonly relations?: Readonly<Record<string, string>>;
   readonly world?: {
@@ -613,6 +614,12 @@ export const HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED = {
       { kind: "a realm's Treat for an alliance the creeds forbid is refused", realm: 'each realm it names' },
       { kind: 'an alliance the creeds forbid ends in peace', realm: 'each realm it names' },
     ],
+  },
+  // R-276: each ally whose sight it shares as the turn ends (one that shows it a realm both are at war with and have
+  // met), by the rule the view asks (only the realms of its alignment count)
+  'a-good-realm-and-its-ally-share-their-sight-of-a-common-enemy': {
+    by: 'the state',
+    uses: (turn, realm) => theAlliesWhoseSightARealmShares(turn.after, realm).length,
   },
 } as const satisfies Record<AlignmentAbilitySlug, HowAnAbilitysUseIsCounted>;
 

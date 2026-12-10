@@ -380,6 +380,8 @@ export const THE_REGISTRY_OF_ALIGNMENT_ABILITIES = {
   },
   // R-275: read from its row in src/engine/rules-on-plain-values/, which the player portal shares (no stage)
   'a-good-realm-allies-with-no-evil-or-undead-realm': {},
+  // R-276: read from its row in src/engine/rules-on-plain-values/, which the view asks for each realm (no stage)
+  'a-good-realm-and-its-ally-share-their-sight-of-a-common-enemy': {},
 } satisfies Record<AlignmentAbilitySlug, AlignmentAbilityEntry>;
 
 /** Each stage's order: the entries with an effect at the stage, each once; the runner asks them in this order. */

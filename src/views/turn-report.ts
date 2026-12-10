@@ -1888,6 +1888,18 @@ function worldMetaOf(view: PlayerView) {
       // the hero lists and the Encounter target list all use the ONE rule in enemyCharVisibleTo (line of
       // sight, Invisibility, Spy pierce, Spy-contest in owned land, flat unspotted cloak elsewhere): the
       // view applies it (heroesOnTheMap).
+      // the garrison its ally sees here (B-09c2, R-276), of a realm both are at war with and have met: on the border and
+      // remembered tiers, as the live tier shows a garrison (type and quality only)
+      const theGarrisonItsAllySees = () =>
+        p.seen.itsAllySeesTheGarrison
+          ? {
+              garrisonArmies: whatTheViewHandsWhereItSeesIt(p.garrison, 'garrison').map((a) => ({
+                type: a.type,
+                quality: a.quality,
+                unitName: a.unitName ?? '',
+              })),
+            }
+          : {};
       const liveChars = () =>
         whatTheViewHandsWhereItSeesIt(p.heroesOnTheMap, 'heroes on the map')
           .map((c) => {
@@ -2064,6 +2076,7 @@ function worldMetaOf(view: PlayerView) {
                 ..._clairCharsHere(),
               ],
           ownArmyHere: _ownArmyHere, // D2: next to a spied province
+          ...theGarrisonItsAllySees(),
         };
       } else if (memo) {
         // Remembered: frozen at the last phase one of your characters could see it. Core info and
@@ -2089,17 +2102,18 @@ function worldMetaOf(view: PlayerView) {
           // orange (battle still raging) and purple (personal combat) — now share exactly one
           // visibility rule: owned, live or border.
           features: asItsGuardReadsIt(memo.features) ?? [],
-          // within its watch-fires (B-09c1, R-274): the heroes of realms at war with it leading companies here, as the
-          // view passes them, besides the one its Clairvoyance watches
+          // within its watch-fires (B-09c1, R-274) or its allies' sight (B-09c2, R-276): the heroes of realms at war
+          // with it that these show here, as the view passes them, besides the one its Clairvoyance watches
           characters: p.seen.nextToSpied
             ? liveChars()
-            : p.seen.withinTheWatchFires && p.heroesOnTheMap
+            : (p.seen.withinTheWatchFires || p.seen.withinItsAlliesSight) && p.heroesOnTheMap
               ? [
                   ...liveChars().filter((c) => !(p.seen.watchedHeroThere && c.id === _clairChar?.id)),
                   ..._clairCharsHere(),
                 ]
               : _clairCharsHere(),
           ownArmyHere: _ownArmyHere, // D2: next to a spied province
+          ...theGarrisonItsAllySees(),
         };
       } else {
         // Unknown — just the grid position so we can draw an empty hex.

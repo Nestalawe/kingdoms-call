@@ -240,7 +240,7 @@ describe('map-symbols.ts: the popup’s lines', () => {
     _rebuildGraveIntelIndex(null);
     expect(_graveNote({ id: 3 })).toBe('');
   });
-  test('the garrison: counted by kind, the owner named on live ground, nothing on the border', () => {
+  test('the garrison: counted by kind, the owner named on live ground, one its ally sees on the border (R-276)', () => {
     expect(
       html(
         _garrisonNote({
@@ -252,7 +252,10 @@ describe('map-symbols.ts: the popup’s lines', () => {
     ).toBe(
       `<br>\u{1F6E1} <span style="color:#e8d8b0">4 units garrisoned (Velmar)</span> <span style="opacity:.8;font-size:.9em">— ${unitEmoji('Pikemen')} 2× Pikemen, ${unitEmoji('unit')} 2× unit</span>`,
     );
-    expect(_garrisonNote({ tier: 'border', garrisonArmies: [{ type: 'Pikemen' }] })).toBe('');
+    expect(html(_garrisonNote({ tier: 'border', garrisonArmies: [{ type: 'Pikemen' }] }))).toBe(
+      `<br>🛡 <span style="color:#e8d8b0">1 unit garrisoned, seen by your ally</span> <span style="opacity:.8;font-size:.9em">— ${unitEmoji('Pikemen')} Pikemen</span>`,
+    );
+    expect(_garrisonNote({ tier: 'border', garrisonArmies: [] })).toBe('');
     expect(_garrisonNote({ tier: 'owned', garrisonArmies: [] })).toBe('');
   });
   test('the Terror: on the light page, of your own; none at 0', () => {

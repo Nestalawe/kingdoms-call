@@ -64,10 +64,12 @@ import {
 } from './heroes-in-sight-features-discovered-and-army-size-bands.ts';
 import type { SightContext } from './heroes-in-sight-features-discovered-and-army-size-bands.ts';
 import {
+  theProvincesAnAllysSightReaches,
   theProvincesARealmHasVisited,
   theProvincesInSightNow,
   theSightContextOfARealm,
 } from './the-provinces-a-realm-has-in-sight-now-and-those-it-has-visited.ts';
+import { theAlliesWhoseSightARealmShares } from '../rules-on-plain-values/a-good-realm-and-its-ally-share-their-sight-of-the-realms-both-are-at-war-with-and-have-met.ts';
 import { garrisonMoveRate } from '../units/movement.ts';
 import type {
   Army,
@@ -280,6 +282,14 @@ export interface HowSeen {
    *  reach it (B-09c1, R-274: within 2 of its land, not its own, and remembered), where it sees each hero of a realm at
    *  war with it who leads companies. */
   withinTheWatchFires?: boolean;
+  /** For a realm that shares an ally's sight (B-09c2, R-276; for any other, none): whether that sight reaches it (the
+   *  ally's land, its heroes' provinces, its spies', those next to them and its watch-fires'), where the realm sees each
+   *  hero of a realm both are at war with and have met that the ally sees. */
+  withinItsAlliesSight?: boolean;
+  /** For a realm that shares an ally's sight (R-276; for any other, none): whether that ally sees the garrison here, of
+   *  a realm both are at war with and have met (a province the ally visited, or where a hero of its own stands or it
+   *  spied this turn). */
+  itsAllySeesTheGarrison?: boolean;
   /** The hero it watches by Clairvoyance ends the turn here. */
   watchedHeroThere: boolean;
   /** A province event it reads happened here. */
@@ -320,7 +330,7 @@ export interface ProvinceAsSeen {
   race?: AsItIs<string>;
   tax?: AsItIs<number>;
   armyTypes?: AsItIs<string[]>;
-  /** Who holds it: on the map now, or once visited (the province intelligence). */
+  /** Who holds it: on the map now, once visited (the province intelligence), or its ally sees the garrison (R-276). */
   owner?: AsItIs<number>;
   /** The name and colour of the realm that holds it, its capital's crown, its holy ground (Consecrate), its Wonder,
    *  and a battle left unresolved: on the map now. */
@@ -339,8 +349,8 @@ export interface ProvinceAsSeen {
    *  forecast). */
   _enslavedUntil?: AsItIs<number>;
   _earthquakeTax?: AsItIs<number>;
-  /** The units garrisoned here: its own, visited, or a hero of its own there or spied (race, skeleton and the Wild
-   *  Hunt's term for its own and visited ones only). */
+  /** The units garrisoned here: its own, visited, a hero of its own there or spied, or its ally sees them (R-276) (race,
+   *  skeleton and the Wild Hunt's term for its own and visited ones only). */
   garrison?: ArmyAsSeen[];
   /** The neutral guard (a local chieftain and his armies, or the province's own defenders): its own or visited. The
    *  units themselves when its own or spied, else their number; the chieftain's race and skills when its own. */
@@ -529,7 +539,47 @@ export function playerView(state: GameState, realm: number, itsLines?: WhatItsLi
   const withinTheWatchFires = itReadsTheWatchFires
     ? theProvincesTheWatchFiresReach(state, ownedProvIds, new Set(Object.keys(mem).map(Number)))
     : new Set<number>();
-  const mapSight = { ...theSightContextOfARealm(state, sightSources), withinTheWatchFires };
+  // the allies whose sight it shares (B-09c2, R-276): each by its own sources, as the ally's own view reads them, and
+  // the provinces it has visited (where it sees the garrison)
+  const theAlliesItSharesSightWith = theAlliesWhoseSightARealmShares(state, realm).map(({ ally, theRealmsItShows }) => {
+    const theAlly = asSaved(state.players[ally]);
+    const itsLand = new Set<number>(theAlly?.provinces ?? []);
+    const itsMemory = new Set(Object.keys(theAlly?._provMemory ?? {}).map(Number));
+    return {
+      ally,
+      sources: {
+        owned: itsLand,
+        heroesThere: new Set<number>(characters.filter((c) => c.alive && c.player === ally).map((c) => c.location)),
+        spied: new Set<number>(theAlly?._spiedProvincesThisTurn ?? []),
+      },
+      withinTheWatchFires: doesARealmOfTheAlignmentReadThePart('the-watch-fires', theAlly?.alignment)
+        ? theProvincesTheWatchFiresReach(state, itsLand, itsMemory)
+        : new Set<number>(),
+      theRealmsItShows,
+      visited: theProvincesARealmHasVisited(state, ally),
+    };
+  });
+  const sharesAnAllysSight = theAlliesItSharesSightWith.length > 0;
+  const mapSight = {
+    ...theSightContextOfARealm(state, sightSources, theAlliesItSharesSightWith),
+    withinTheWatchFires,
+  };
+  const theProvincesItsAlliesSightReaches = new Set(
+    (mapSight.theAlliesSight ?? []).flatMap((a) => [...theProvincesAnAllysSightReaches(a.sight)]),
+  );
+  // the garrisons its allies see of a realm both are at war with and have met (R-276)
+  const theGarrisonsItsAlliesSee = new Set(
+    provinces
+      .filter((p) =>
+        theAlliesItSharesSightWith.some(
+          (a) =>
+            p.owner != null &&
+            a.theRealmsItShows.includes(p.owner) &&
+            (a.visited.has(p.id) || a.sources.heroesThere.has(p.id) || a.sources.spied.has(p.id)),
+        ),
+      )
+      .map((p) => p.id),
+  );
   const nearSpied = mapSight.nearSpied; // D2: seen as if a hero stood there
   // next to a province it owns: its borders, watched all turn
   const ownedAdjacentIds = new Set<number>();
@@ -806,6 +856,8 @@ export function playerView(state: GameState, realm: number, itsLines?: WhatItsLi
     const nextToSpied = nearSpied.has(p.id);
     const nextToOwned = ownedAdjacentIds.has(p.id);
     const withinItsWatchFires = withinTheWatchFires.has(p.id);
+    const withinItsAlliesSight = theProvincesItsAlliesSightReaches.has(p.id);
+    const itsAllySeesTheGarrison = theGarrisonsItsAlliesSee.has(p.id);
     const watchedHeroThere = clairChar?.location === p.id;
     const spiedHereByItsLines = spiedByItsLines.has(p.id);
     const seen: HowSeen = {
@@ -818,6 +870,7 @@ export function playerView(state: GameState, realm: number, itsLines?: WhatItsLi
       nextToSpied,
       nextToOwned,
       ...(itReadsTheWatchFires ? { withinTheWatchFires: withinItsWatchFires } : {}),
+      ...(sharesAnAllysSight ? { withinItsAlliesSight, itsAllySeesTheGarrison } : {}),
       watchedHeroThere,
       aProvinceEventItReadsHappenedHere: provincesOfItsProvinceEvents.has(p.id),
       witnessedABattle:
@@ -894,8 +947,8 @@ export function playerView(state: GameState, realm: number, itsLines?: WhatItsLi
     const heroesTheMapShowsHere =
       owned || heroThere || spied || nextToSpied
         ? theHeroesTheSightRulePassesHere()
-        : nextToOwned || withinItsWatchFires
-          ? theHeroesLeadingArmiesNextToItsLand() // and those its watch-fires show (B-09c1, R-274), as the rule passes them
+        : nextToOwned || withinItsWatchFires || withinItsAlliesSight
+          ? theHeroesLeadingArmiesNextToItsLand() // and those its watch-fires (R-274) and its allies' sight (R-276) show
           : null;
     const heroesOnTheMap = heroesTheMapShowsHere?.map((c) => heroAsSeen(c, 'map')) ?? null;
     const heroesInItsProvinceIntelligence =
@@ -913,6 +966,7 @@ export function playerView(state: GameState, realm: number, itsLines?: WhatItsLi
       wanderersItCouldHire.length > 0 ||
       (heroesOnTheMap ?? []).length > 0 ||
       (heroesInItsProvinceIntelligence ?? []).length > 0 ||
+      itsAllySeesTheGarrison ||
       placesOfItsHeroes.has(p.id);
 
     // the neutral guard: a local chieftain leading the province's defenders, else the defenders it keeps
@@ -947,7 +1001,7 @@ export function playerView(state: GameState, realm: number, itsLines?: WhatItsLi
           }
         : {}),
       ...(onTheMapNow || inItsOrderForms ? { race: q.race, tax: q.tax, armyTypes: q.armyTypes } : {}),
-      ...(onTheMapNow || visited ? { owner: q.owner } : {}),
+      ...(onTheMapNow || visited || itsAllySeesTheGarrison ? { owner: q.owner } : {}),
       ...(onTheMapNow
         ? {
             ownerRealmName: ownerRealm?.name,
@@ -973,7 +1027,7 @@ export function playerView(state: GameState, realm: number, itsLines?: WhatItsLi
             _earthquakeTax: q._earthquakeTax,
           }
         : {}),
-      ...(owned || visited || heroThere || spied
+      ...(owned || visited || heroThere || spied || itsAllySeesTheGarrison
         ? { garrison: (q.garrisonArmies ?? []).map((a) => armyAsSeen(a, owned || visited, owned)) }
         : {}),
       ...(owned || visited

@@ -602,6 +602,7 @@ test("the abilities' numbers are the ones the books state today", () => {
     'the-vow-of-the-lore': { theLevelsHigher: 1 },
     'loyal-hearts': {},
     'a-good-realm-allies-with-no-evil-or-undead-realm': {},
+    'a-good-realm-and-its-ally-share-their-sight-of-a-common-enemy': {},
   });
 });
 
