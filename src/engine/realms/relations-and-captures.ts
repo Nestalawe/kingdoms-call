@@ -1,6 +1,8 @@
 import { THE_RACE_A_COMPANY_OR_PROVINCE_OF_NO_RACE_READS_AS } from '../../content/kingdoms-call-data.ts';
 import { THE_STATES_TWO_REALMS_STAND_IN } from '../../content/the-relations-between-two-realms-the-three-states-a-pair-stands-in-and-the-treat-declaration.ts';
 import { theStateThePairsEntryHolds } from '../rules-on-plain-values/how-two-realms-stand-the-key-of-the-pair-and-the-state-its-entry-holds.ts';
+import { theCompanionsOfAHero } from '../rules-on-plain-values/a-heros-companions-the-other-living-heroes-of-his-realm-and-its-allies-in-his-province.ts';
+import type { AHeroAsACompanionIsSought } from '../rules-on-plain-values/a-heros-companions-the-other-living-heroes-of-his-realm-and-its-allies-in-his-province.ts';
 import { isTheRaceTheWildsOrOneOfItsSubRaces } from '../rules-on-plain-values/whether-a-race-is-the-wilds-or-one-of-its-sub-races.ts';
 import { aNeutralRealmsHostStandsInTheWay } from '../rules-on-plain-values/where-a-column-may-step-the-ground-a-neutral-realms-border-and-ships-over-land.ts';
 import { kcRng } from '../rng.ts';
@@ -212,6 +214,21 @@ export function areAllied(
   b: number | null | undefined,
 ) {
   return relationBetween(turnContext, a, b) === THE_STATES_TWO_REALMS_STAND_IN.allied;
+}
+/** A hero's companions as the turn stands (R-268): theCompanionsOfAHero on the turn's heroes and relations, the other
+ *  living heroes of his realm and of its allies (areAllied's) in his province. Fellowship of the Table's readers that
+ *  hold the turn ask this; a reader of plain values (skillBonusBreakdown, the report) asks theCompanionsOfAHero. */
+export function theCompanionsOfAHeroAsTheTurnStands<THero extends AHeroAsACompanionIsSought>(
+  turnContext: {
+    readonly G: {
+      readonly characters?: readonly (THero | null | undefined)[] | null | undefined;
+      readonly relations?: Readonly<Partial<Record<string, string>>> | null | undefined;
+    };
+  },
+  hero: AHeroAsACompanionIsSought | null | undefined,
+): THero[] {
+  const { G } = turnContext;
+  return theCompanionsOfAHero(hero, G.characters, G.relations);
 }
 /** The realms other than `realm` whose companies stand in a province (R-250): each hero of a realm there who leads any
  *  company, living or a fallen one's leaderless host; in the order the heroes stand in the state, once each. A guard or

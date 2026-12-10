@@ -49,3 +49,15 @@ A bond that lets no skill of his rise but those its boon raises (the Vow of the 
 `theBondLetsNoOtherSkillRise`, read by `theVowWhoseBondForbidsASkillToRise` (`rules-on-plain-values/`): the bonds
 table refuses his Practice of any other skill, and `resolvePendingSkillGain` loses the phase's drawn rise of one, with a
 line ("a sworn hero's bond holds back a skill's rise"), the phase's one rise spent.
+
+## A hero's companions
+
+Fellowship of the Table (B-09c) gives a Good hero something for each companion beside him. Who is a companion is one
+helper, `theCompanionsOfAHero`
+(`rules-on-plain-values/a-heros-companions-the-other-living-heroes-of-his-realm-and-its-allies-in-his-province.ts`):
+the other living heroes in his province who serve his realm or a realm allied to it, in the order the heroes stand; never himself, never a hero of a
+realm at peace or at war with his, nor a wanderer
+([R-268](../rulings/R-268-a-good-heros-companions-are-the-other-living-heroes-of-his-realm-and-its-allies-beside-him.md)).
+It reads plain values (the heroes and the relations, as a save holds them), so `skillBonusBreakdown`'s `chars`, the
+report and the bots ask it alike; a reader holding the turn asks `theCompanionsOfAHeroAsTheTurnStands`
+(`realms/relations-and-captures.ts`, beside `areAllied`). It names no alignment: what companions give is a stage's.
