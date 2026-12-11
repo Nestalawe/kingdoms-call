@@ -3,8 +3,8 @@
 // numbers the books state for it, each with how and where the books write it. The alignment abilities' registry
 // (src/engine/rules/the-registry-of-alignment-abilities.ts) has one entry for each row and no other: a row with no
 // entry, or an entry with no row, fails to compile. A row's key is unique against the discoveries' names (a test reads
-// it). Since P1-19aw1 the alignment orders are rows given as an order (eight since B-09d: `consecrate`, `broker`,
-// `harvest-the-field`, `perform-rite`, `swear-a-vow`, `lend-the-kings-arm`, `proclaim-crusade`, `end-crusade`): each gives the key the turn dispatches it by, its name as the
+// it). Since P1-19aw1 the alignment orders are rows given as an order (nine since B-09f: `consecrate`, `broker`,
+// `harvest-the-field`, `perform-rite`, `swear-a-vow`, `lend-the-kings-arm`, `proclaim-crusade`, `end-crusade`, `spread-dread`): each gives the key the turn dispatches it by, its name as the
 // books and the order form write it, and the other names the turn reads for it; THE_ALIGNMENT_ORDERS holds them, in the
 // order of
 // ALIGNMENT_ORDER_KEYS (src/engine/army-tables.ts, built from them: a key that is no kind of order fails to compile).
@@ -87,7 +87,7 @@ interface AnAlignmentAbilityAlwaysOn extends WhatEveryAlignmentAbilityGives {
 }
 
 /** An ability given as an order: by the king alone (the books mark it "king"), or by any hero of the realm; only a
- *  realm of its alignment may give it (P1-19aw1: the alignment orders, eight since B-09d). */
+ *  realm of its alignment may give it (P1-19aw1: the alignment orders, nine since B-09f). */
 export interface AnAlignmentAbilityGivenAsAnOrder extends WhatEveryAlignmentAbilityGives {
   readonly howItIsUsed: "a king's order" | "a hero's order";
   /** The key the turn dispatches the order by (an order's `action`, as the bots write it). */
@@ -930,6 +930,16 @@ export const ALIGNMENT_ABILITIES = {
     theOtherNamesTheTurnReads: ['end crusade'],
     theNumbers: {},
   },
+  // an Evil realm's Spread Dread (B-09f): a hero of an Evil realm lays one stack of his realm's Terror on the province
+  // he stands in, unless Terror already grips it; never in a province his realm holds (R-311). Free, and not once a turn
+  'spread-dread': {
+    howItIsUsed: "a hero's order",
+    alignment: 'Evil',
+    key: 'spread_dread',
+    name: 'Spread Dread',
+    theOtherNamesTheTurnReads: ['spread dread'],
+    theNumbers: {},
+  },
   // a Good realm's Vow of the Quest (B-09b), the boon and the bond of the hero who holds it (Swear a Vow; R-260: while
   // he serves a Good realm). His Melee and Archery count levels higher against a lair's guardians, as an item's bonus
   // counts, within their ceiling of 9 (R-261: "aHerosStanding: a realm's alignment raises the level a hero's skill
@@ -1140,6 +1150,7 @@ export const THE_ALIGNMENT_ORDERS = {
   'lend-the-kings-arm': ALIGNMENT_ABILITIES['lend-the-kings-arm'],
   'proclaim-crusade': ALIGNMENT_ABILITIES['proclaim-crusade'],
   'end-crusade': ALIGNMENT_ABILITIES['end-crusade'],
+  'spread-dread': ALIGNMENT_ABILITIES['spread-dread'],
 } satisfies { readonly [S in AlignmentOrderSlug]: (typeof ALIGNMENT_ABILITIES)[S] };
 
 /** The alignment a realm of none reads as (P1-19bb1): a realm whose alignment is empty or not given fights, commands,

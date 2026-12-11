@@ -92,6 +92,8 @@ const theBrokerOrder =
   await import('../../src/engine/orders/alignment/broker-a-neutral-kings-order-to-hire-a-hero-or-buy-word-from-afar.ts');
 const theRealmWorksOrders =
   await import('../../src/engine/orders/realm-works-orders-consecration-muster-broker-the-wild-and-grand-design.ts');
+const theSpreadDreadOrder =
+  await import('../../src/engine/orders/alignment/spread-dread-an-evil-heros-order-to-lay-a-stack-of-terror-where-he-stands.ts');
 const theHarvestTheFieldOrder =
   await import('../../src/engine/orders/alignment/harvest-the-field-an-undead-realms-order-to-raise-a-grave-as-a-skeletal-company.ts');
 const theSwearAVowOrder =
@@ -182,6 +184,7 @@ const HANDED: Record<string, [string, Arg[]]> = {
   awaken_wild: ['resolveRemovedAwakenTheWildAndCallFromThePitOrders', ['c', 'action']],
   call_pit: ['resolveRemovedAwakenTheWildAndCallFromThePitOrders', ['c', 'action']],
   harvest_field: ['resolveHarvestTheFieldOrder', ['c', 'ph', 'prov', 'player']],
+  spread_dread: ['resolveSpreadDreadOrder', ['c', 'prov', 'player']],
   swear_vow: ['resolveSwearAVowOrder', ['c', 'target', 'prov']],
   lend_arm: ['resolveLendTheKingsArmOrder', ['c', 'target', 'extra', 'player']],
   proclaim_crusade: ['resolveProclaimCrusadeOrder', ['c', 'target', 'player']],
@@ -274,6 +277,8 @@ const THE_ORDERS_OWN_FUNCTIONS: Record<string, (record: (args: unknown[]) => voi
     recordInstead(vi.spyOn(theWarMasteryOrders, 'resolveGrandStratagemOrder'), record),
   resolveHarvestTheFieldOrder: (record: (args: unknown[]) => void) =>
     recordInstead(vi.spyOn(theHarvestTheFieldOrder, 'resolveHarvestTheFieldOrder'), record),
+  resolveSpreadDreadOrder: (record: (args: unknown[]) => void) =>
+    recordInstead(vi.spyOn(theSpreadDreadOrder, 'resolveSpreadDreadOrder'), record),
   resolveHireHeroOrder: (record: (args: unknown[]) => void) =>
     recordInstead(vi.spyOn(theRecruitAndHireOrders, 'resolveHireHeroOrder'), record),
   resolveHuntingRumoursOrder: (record: (args: unknown[]) => void) =>

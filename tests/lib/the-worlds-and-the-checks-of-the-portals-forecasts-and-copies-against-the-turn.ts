@@ -3831,6 +3831,7 @@ export const THE_TURNS_REFUSALS_THE_ORDER_LIST_RESTATES: readonly string[] = [
   "only a Good crown lends the king's arm",
   'only a Divine crown proclaims a crusade',
   'only a Divine crown ends a crusade',
+  'only an Evil realm spreads dread',
 
   "only the king commands the realm's brokers",
   'only the king lends his arm',
@@ -4006,6 +4007,7 @@ export function theOrderListAgainstTheTurn(c: TheForecasts): AnOrderListComparis
           "Lend the King's Arm",
           'Proclaim Crusade',
           'End Crusade',
+          'Spread Dread',
         ],
         creed,
       });

@@ -106,6 +106,14 @@ export function theWordsOfTheRealmWorksOrdersLine(fact: TheFactOfTheRealmWorksOr
       return `💀 Harvest the Field — ${fact.heroName}'s carters work the graves of ${fact.provinceName}: ${fact.unitName} (${fact.quality}) rises to serve, no magic required. (${String(fact.cost)}g; upkeep 1g/turn.)`;
     case 'a raiser with no Necromancy is warned his dead will crumble':
       return `⚠ ${fact.heroName} has no Necromancy of their own — ${fact.unitName} will crumble to dust at the end of this turn unless it is handed to a character with at least Necromancy 1. The dead do not stand without a master, and a garrison is no master at all.`;
+    case 'only an Evil realm spreads dread':
+      return `${fact.heroName}: only the heroes of an ${THE_ALIGNMENT_ORDERS['spread-dread'].alignment} realm spread dread.`;
+    case 'dread is spread only beyond the realm':
+      return `${fact.heroName}: ${fact.provinceName} is your own realm's ground — dread is spread only in a province your realm doesn't hold.`;
+    case 'Terror already grips the province':
+      return `${fact.heroName}: Terror already grips ${fact.provinceName} — there is no more dread to spread there.`;
+    case 'a hero spreads dread':
+      return `💀 Spread Dread — ${fact.heroName} spreads dread through ${fact.provinceName}: a stack of ${fact.realmName}'s Terror falls on it, and its defenders fight demoralised against ${fact.realmName} and its allies, until the province changes hands.`;
     case 'a hero whose realm keeps no vows cannot swear one':
       return `${fact.heroName}: only the heroes of a ${THE_ALIGNMENT_ORDERS['swear-a-vow'].alignment} realm swear vows.`;
     case 'a Swear a Vow order names no vow':

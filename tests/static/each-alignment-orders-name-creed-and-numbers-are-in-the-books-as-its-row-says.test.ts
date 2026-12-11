@@ -264,16 +264,24 @@ test("the GM's statistics label each creed order by its row's name (R-189)", () 
     ['lend_arm', "THE_ALIGNMENT_ORDERS['lend-the-kings-arm'].name"],
     ['proclaim_crusade', "THE_ALIGNMENT_ORDERS['proclaim-crusade'].name"],
     ['end_crusade', "THE_ALIGNMENT_ORDERS['end-crusade'].name"],
+    ['spread_dread', "THE_ALIGNMENT_ORDERS['spread-dread'].name"],
   ]);
 });
 
-test('neither table names a signature order with no row, and each creed has one order at most but Good, two (B-09c1), and Divine, three (B-09d)', () => {
+test('neither table names a signature order with no row, and each creed has one order at most but Good, two (B-09c1), and Divine, three (B-09d); Evil has one again (B-09f)', () => {
   const names = ROWS.map((row) => row.name);
   expect(theOrdersNamed(theOrdersTable(BOOKS), (cells) => cells[1])).toEqual(names);
   expect(theOrdersNamed(theIntrosTable(BOOKS), (cells) => cells.at(-1)).sort()).toEqual([...names].sort());
   const theOrdersOfEachCreed = new Map<string, number>();
   for (const row of ROWS) theOrdersOfEachCreed.set(row.alignment, (theOrdersOfEachCreed.get(row.alignment) ?? 0) + 1);
-  expect(Object.fromEntries(theOrdersOfEachCreed)).toEqual({ Divine: 3, Neutral: 1, Undead: 1, Pagan: 1, Good: 2 });
+  expect(Object.fromEntries(theOrdersOfEachCreed)).toEqual({
+    Divine: 3,
+    Neutral: 1,
+    Undead: 1,
+    Pagan: 1,
+    Good: 2,
+    Evil: 1,
+  });
 });
 
 test("the rows' numbers are the ones the books state today", () => {
@@ -295,6 +303,7 @@ test("the rows' numbers are the ones the books state today", () => {
     "Lend the King's Arm": {},
     'Proclaim Crusade': { theShareOfTheLastCollection: 10 },
     'End Crusade': {},
+    'Spread Dread': {},
   });
 });
 

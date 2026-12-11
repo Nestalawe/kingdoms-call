@@ -1,5 +1,5 @@
 // The count of each alignment ability's use by its key (B-17c): how the balance matrix counts, per realm per game, the
-// use of each of the 69 alignment abilities (ALIGNMENT_ABILITIES, src/content/alignment-abilities-their-keys-names-
+// use of each of the 70 alignment abilities (ALIGNMENT_ABILITIES, src/content/alignment-abilities-their-keys-names-
 // numbers-and-words.ts). Each key has one counting rule, and a key with none fails to compile (`satisfies
 // Record<AlignmentAbilitySlug, …>`):
 // - by a line's kind: each line of one of its kinds, for the realm the line names in a given place (Terror's lines:
@@ -605,6 +605,16 @@ export const HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED = {
       'only the king ends a crusade',
       "the king has already given a king's order of this kind this turn",
       'the realm holds no crusade against the realm named',
+    ],
+  },
+  'spread-dread': {
+    by: 'an order that takes effect',
+    order: THE_ALIGNMENT_ORDERS['spread-dread'].key,
+    takesEffectIn: [{ kind: 'a hero spreads dread' }],
+    isRefusedIn: [
+      'only an Evil realm spreads dread',
+      'dread is spread only beyond the realm',
+      'Terror already grips the province',
     ],
   },
   // each fight at a lair whose guardians the vow's boon lifts its hero's Melee or Archery against (its bond, the gold he

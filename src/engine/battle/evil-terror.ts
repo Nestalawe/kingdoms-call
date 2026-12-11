@@ -95,6 +95,14 @@ export function layTerrorWhereAnEvilRealmsHeroSlaysAHero(
   return true;
 }
 
+/** One stack of a realm's Terror on the province where its hero spreads dread (B-09f: Spread Dread), unless Terror
+ *  already grips it. Whether it was laid. */
+export function spreadDreadWhereAHeroStands(turnContext: TurnContext, prov: Province, byPlayer: number): boolean {
+  if (terrorLingersOnAProvince(prov)) return false;
+  layATerrorStackOnAProvince(prov, turnContext.G.turn, byPlayer, theShareAStackOfARealmsTerror(turnContext, byPlayer));
+  return true;
+}
+
 /** Whether a host of this realm feels the Terror on a province: the realm whose Terror it is, or its ally (R-309). */
 function doesTheAttackerFeelTheTerror(turnContext: TurnContext, theTerrorsRealm: number, theAttackersRealm: number) {
   return (

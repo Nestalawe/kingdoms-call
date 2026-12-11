@@ -85,7 +85,7 @@ takes about 40 s on 14 cores (20 s for the page's games, 17 s for every realm's 
   FILE (`every-realm.json`), and the balance report says in one line whether every realm's report is identical to the
   base branch's.
 - **Each alignment ability's use, counted by its key** (`the-count-of-each-alignment-abilitys-use-by-its-key.ts`,
-  B-17c): the every-realm half counts, per realm per game, the uses of each of the 69 alignment abilities, by one typed
+  B-17c): the every-realm half counts, per realm per game, the uses of each of the 70 alignment abilities, by one typed
   rule a key (`satisfies Record<AlignmentAbilitySlug, …>`: a new ability with no rule doesn't compile): a line's kind
   (from where the line names the realm: a battle's lines name the attacker's realm first, the defender's second; the
   Terror's two lines, whose fact names no realm, from the saved world's Terror mark on the line's province), an

@@ -359,6 +359,10 @@ export const THE_REGISTRY_OF_ALIGNMENT_ABILITIES = {
   'end-crusade': {
     orderValidity: { 'who may give an alignment order': WHO_MAY_GIVE_AN_ALIGNMENT_ORDER['end-crusade'] },
   },
+  // Spread Dread (B-09f): who may give it, as each order's; the stack itself is its resolver's (R-311)
+  'spread-dread': {
+    orderValidity: { 'who may give an alignment order': WHO_MAY_GIVE_AN_ALIGNMENT_ORDER['spread-dread'] },
+  },
   // the vows' boons and bonds (B-09b), each its own row
   'the-vow-of-the-quest': {
     aHerosStanding: {
@@ -484,6 +488,7 @@ export const THE_ORDER_OF_EACH_STAGE_OF_THE_ALIGNMENT_ABILITIES = {
       'lend-the-kings-arm',
       'proclaim-crusade',
       'end-crusade',
+      'spread-dread',
     ],
     "a sworn hero's bond forbids an order": ['swear-a-vow'],
   },

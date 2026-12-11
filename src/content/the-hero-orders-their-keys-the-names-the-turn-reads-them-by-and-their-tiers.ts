@@ -121,6 +121,7 @@ export const THE_HERO_ORDERS = {
   lend_arm: theRowOfACreedOrder(THE_ALIGNMENT_ORDERS['lend-the-kings-arm']),
   proclaim_crusade: theRowOfACreedOrder(THE_ALIGNMENT_ORDERS['proclaim-crusade']),
   end_crusade: theRowOfACreedOrder(THE_ALIGNMENT_ORDERS['end-crusade']),
+  spread_dread: theRowOfACreedOrder(THE_ALIGNMENT_ORDERS['spread-dread']),
   // Awaken the Wild and Call from the Pit: removed orders (2026-10-12) whose names the turn still reads
   awaken_wild: { key: 'awaken_wild', theNamesTheTurnReads: ['awaken the wild', 'awaken_wild'], tier: 0 },
   call_pit: { key: 'call_pit', theNamesTheTurnReads: ['call from the pit', 'call_pit'], tier: 0 },

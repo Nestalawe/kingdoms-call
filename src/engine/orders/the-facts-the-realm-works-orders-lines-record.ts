@@ -1,6 +1,6 @@
 // ── THE FACTS THE REALM WORKS ORDERS' LINES RECORD (plan P1-12d7: P1-12's Decisions of 2026-10-26, Decisions 2, 6
 // and 7) ──
-// The lines the orders of a realm's creed (Consecrate, Broker, Harvest the Field, Swear a Vow, Lend the King's Arm, Proclaim and End Crusade, and the refusal of the
+// The lines the orders of a realm's creed (Consecrate, Broker, Harvest the Field, Swear a Vow, Lend the King's Arm, Proclaim and End Crusade, Spread Dread, and the refusal of the
 // removed Awaken the Wild, Call from the Pit and Call to Arms) and three masteries (Awaken Grove, Wild Calling, Grand
 // Design) write (orders/realm-works-orders-consecration-muster-broker-the-wild-and-grand-design.ts, and each creed's
 // order in orders/alignment/): each refusal, the province consecrated, the hero brokered or the word bought, the dead
@@ -93,6 +93,17 @@ export type TheFactOfTheRealmWorksOrdersLine =
       holderName: string;
     }
   | { kind: 'a hero swears a vow'; heroName: string; vow: AVow; provinceName: string }
+  | { kind: 'only an Evil realm spreads dread'; heroName: string }
+  | { kind: 'dread is spread only beyond the realm'; heroName: string; provinceName: string }
+  | { kind: 'Terror already grips the province'; heroName: string; provinceName: string }
+  | {
+      kind: 'a hero spreads dread';
+      /** The realm whose Terror it is, by its seat and its name (the count reads the seat). */
+      realm: number;
+      realmName: string;
+      heroName: string;
+      provinceName: string;
+    }
   | { kind: "only a Good crown lends the king's arm"; heroName: string }
   | { kind: 'only the king lends his arm'; heroName: string }
   | { kind: "a Lend the King's Arm order names no hero"; heroName: string }
@@ -234,6 +245,10 @@ export const THE_AUDIENCE_OF_EACH_KIND_OF_THE_REALM_WORKS_ORDERS_LINE: Readonly<
   'a vow is sworn only in a province of the realm': "its event's",
   'another living hero of the realm holds the vow': "its event's",
   'a hero swears a vow': "its event's",
+  'only an Evil realm spreads dread': "its event's",
+  'dread is spread only beyond the realm': "its event's",
+  'Terror already grips the province': "its event's",
+  'a hero spreads dread': "its event's",
   "only a Good crown lends the king's arm": "its event's",
   'only the king lends his arm': "its event's",
   "a Lend the King's Arm order names no hero": "its event's",

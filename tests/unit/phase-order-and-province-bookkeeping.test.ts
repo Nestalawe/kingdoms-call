@@ -323,6 +323,9 @@ const THE_NAMES_THE_TURN_READS_AND_THEIR_KINDS_BEFORE_THE_ROWS: readonly (readon
   ['crusade', 'proclaim_crusade'],
   ['end_crusade', 'end_crusade'],
   ['end crusade', 'end_crusade'],
+  // (Spread Dread's names, B-09f)
+  ['spread_dread', 'spread_dread'],
+  ['spread dread', 'spread_dread'],
   ['awaken the wild', 'awaken_wild'],
   ['awaken_wild', 'awaken_wild'],
   ['call from the pit', 'call_pit'],

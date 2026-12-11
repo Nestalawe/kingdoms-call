@@ -1,7 +1,9 @@
 // The bots' creed orders, their hand-overs and their Bless ask the alignment abilities' rows for the realm's creed
 // (plan P1-19bb7), each with the bot's own conditions and numbers as they were: the signature order a king gives by his
 // realm's creed (botSignaturePre: Consecrate, Harvest the Field, Broker, Swear a Vow, each by its order's row; none for a
-// Druidic, a Pagan or an Evil realm), Consecrate's own check (botConsecrateOK) and Perform Rite's (botRitePre), each
+// Druidic, a Pagan or an Evil king; B-09f, R-312: an Evil realm's hero with nothing better to do, not the king and
+// leading no companies, spreads dread in a province his realm doesn't hold where its view shows no Terror),
+// Consecrate's own check (botConsecrateOK) and Perform Rite's (botRitePre), each
 // by its row's creed; the order hygiene's hand-over (runBotOrderHygiene), which keeps the risen dead only with a comrade
 // who is Undead himself or serves an Undead realm (the-risen-dead-follow-only-the-undead); and the cast plan's Bless
 // (botCastPlan), which no hero leaves to his king since the Divine blessing went (B-09d): every creed's Bless is the same;
@@ -86,6 +88,48 @@ describe("botSignaturePre: a king gives his creed's order, by its row", () => {
     expect(theOrders.join(', ')).toBe(
       'Divine consecrate, Good swear_vow, Druidic none, Neutral broker, Pagan none, Evil none, Undead harvest_field',
     );
+  });
+});
+
+describe("botSignaturePre: an Evil realm's hero with nothing better to do spreads dread (B-09f, R-312)", () => {
+  /** Captain Mord, of no companies, in Coldwater: Esterhold's (realm 1), or the realm's own, with Terror or none. */
+  const theOrderOf = (creed: string, { king = false, led = false, ownGround = false, terror = false } = {}): string => {
+    const { G } = aKingdom(creed);
+    const coldwater = G.world.provinces[3];
+    if (!coldwater) throw new Error('no Coldwater');
+    Object.assign(coldwater, { owner: ownGround ? 0 : 1 });
+    if (terror) Object.assign(coldwater, { _terrorStacks: 1, _terrorTurn: 2, _terrorisedBy: 0, _terrorPct: 0.1 });
+    G.players.push({ alignment: 'Neutral', gold: 0 } as unknown as GameState['players'][number]);
+    const mord = {
+      id: 3,
+      name: 'Captain Mord',
+      player: 0,
+      alive: true,
+      isKing: king,
+      location: 3,
+      skills: {},
+      armies: led ? [{ type: 'Shieldwall Levies', quality: 'Average', race: 'Human' }] : [],
+    };
+    G.characters.push(mord as unknown as GameState['characters'][number]);
+    const order = botSignaturePre(
+      theInputAComputerRealmPlansFrom(G, 0),
+      mord as unknown as GameState['characters'][number],
+      G.world.provinces[3],
+      aLedger(),
+    );
+    return order?.action ?? 'none';
+  };
+  test("in a province of another realm's that its view shows free of Terror: Spread Dread; any other creed gives none there", () => {
+    expect(CREEDS.map((creed) => `${creed} ${theOrderOf(creed)}`).join(', ')).toContain('Evil spread_dread');
+    expect(CREEDS.filter((creed) => theOrderOf(creed) === 'spread_dread')).toEqual(['Evil']);
+  });
+  test('not the king, nor a hero who leads companies, nor on its own ground, nor where Terror already grips it', () => {
+    expect([
+      theOrderOf('Evil', { king: true }),
+      theOrderOf('Evil', { led: true }),
+      theOrderOf('Evil', { ownGround: true }),
+      theOrderOf('Evil', { terror: true }),
+    ]).toEqual(['none', 'none', 'none', 'none']);
   });
 });
 
