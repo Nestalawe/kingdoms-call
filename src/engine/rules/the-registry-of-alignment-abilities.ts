@@ -52,7 +52,10 @@ import {
   A_REALMS_ALIGNMENT_KEEPS_THE_GRAVES_ON_ITS_LAND,
 } from './alignment-abilities/the-graves-and-the-undead-of-a-realms-alignment.ts';
 import { A_REALMS_ALIGNMENT_RAISES_THE_LEVEL_A_HEROS_SKILL_COUNTS_AT } from './alignment-abilities/a-heros-skill-as-his-realms-alignment-raises-it.ts';
-import { A_REALMS_ALIGNMENT_LETS_ITS_HERO_ALWAYS_CATCH_HIS_QUARRY } from './alignment-abilities/the-hounds-of-god-and-holy-wrath-a-crusading-divine-realms-heroes-against-its-foes.ts';
+import {
+  A_REALMS_ALIGNMENT_FILLS_ITS_HERO_WITH_HOLY_WRATH_AGAINST_HIS_FOE,
+  A_REALMS_ALIGNMENT_LETS_ITS_HERO_ALWAYS_CATCH_HIS_QUARRY,
+} from './alignment-abilities/the-hounds-of-god-and-holy-wrath-a-crusading-divine-realms-heroes-against-its-foes.ts';
 import { WHO_MAY_GIVE_AN_ALIGNMENT_ORDER } from './alignment-abilities/who-may-give-an-alignment-order.ts';
 import { A_REALMS_ALIGNMENT_LENGTHENS_A_DEFENDS_RIDE_OUT } from './alignment-abilities/the-ride-out-of-a-realms-host-on-defend.ts';
 import { A_REALMS_ALIGNMENT_GIVES_ITS_VICTOR_HIS_CHOICE_AFTER_A_BATTLE } from './alignment-abilities/the-victors-choice-after-a-battle-won.ts';
@@ -75,6 +78,8 @@ import type {
   AResearchARealmsAlignmentMayHelp,
   AFoeAsARealmsAlignmentWeighsIt,
   AQuarryAsARealmsAlignmentWeighsHim,
+  AFoeInAPersonalCombatAsARealmsAlignmentWeighsHim,
+  TheHolyWrathAHeroBearsAgainstHisFoe,
   ARecruitAsARealmsAlignmentWeighsIt,
   AHerosSkillAsARealmsAlignmentWeighsIt,
   ACompanysWageOnItsRealmsOwnGround,
@@ -137,6 +142,12 @@ export const THE_REGISTRY_OF_ALIGNMENT_ABILITIES = {
     aHerosStanding: {
       "a realm's alignment lets its hero always catch his quarry":
         A_REALMS_ALIGNMENT_LETS_ITS_HERO_ALWAYS_CATCH_HIS_QUARRY['hounds-of-god'],
+    },
+  },
+  'holy-wrath': {
+    aHerosStanding: {
+      "a realm's alignment fills its hero with holy wrath against his foe":
+        A_REALMS_ALIGNMENT_FILLS_ITS_HERO_WITH_HOLY_WRATH_AGAINST_HIS_FOE['holy-wrath'],
     },
   },
   'zeal-of-a-divine-realm': {
@@ -508,6 +519,7 @@ export const THE_ORDER_OF_EACH_STAGE_OF_THE_ALIGNMENT_ABILITIES = {
     "a sworn hero's bond forbids him spells in a fight": ['the-vow-of-the-champion'],
     "a realm's alignment shields its heroes from Charm": ['loyal-hearts'],
     "a realm's alignment lets its hero always catch his quarry": ['hounds-of-god'],
+    "a realm's alignment fills its hero with holy wrath against his foe": ['holy-wrath'],
   },
 } as const satisfies {
   readonly [H in HookPointName]?: {
@@ -968,6 +980,25 @@ export function doesARealmsAlignmentLetItsHeroAlwaysCatchHisQuarry(
     theAlignmentARealmReadsAs(theAlignment),
     A_HEROS_STANDING[theStage],
   ).some((slug) => ENTRIES[slug].aHerosStanding?.[theStage]?.(facts) ?? false);
+}
+
+/** The runner of "aHerosStanding: a realm's alignment fills its hero with holy wrath against his foe" (as a personal
+ *  combat between two heroes opens: eachHeroTakesUpHisHolyWrath, B-09e): the wrath the first ability of the alignment of
+ *  the realm the hero serves (R-295) that fills him with one against this foe gives (Holy wrath, R-297, R-298), or null
+ *  for none. A realm of none reads as its constant. */
+export function doesARealmsAlignmentFillItsHeroWithHolyWrath(
+  theAlignment: string | null | undefined,
+  facts: AFoeInAPersonalCombatAsARealmsAlignmentWeighsHim,
+): TheHolyWrathAHeroBearsAgainstHisFoe | null {
+  const theStage = "a realm's alignment fills its hero with holy wrath against his foe";
+  for (const slug of theAbilitiesOfTheStageAnAlignmentHolds(
+    theAlignmentARealmReadsAs(theAlignment),
+    A_HEROS_STANDING[theStage],
+  )) {
+    const theWrath = ENTRIES[slug].aHerosStanding?.[theStage]?.(facts) ?? null;
+    if (theWrath !== null) return theWrath;
+  }
+  return null;
 }
 
 /** The runner of "turnEnd: a realm's alignment keeps its unpaid heroes from deserting" (Early Winter, before an unpaid

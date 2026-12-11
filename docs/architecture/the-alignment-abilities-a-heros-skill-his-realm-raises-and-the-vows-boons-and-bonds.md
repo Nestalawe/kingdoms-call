@@ -82,7 +82,7 @@ What the companions add, apart from the hero's own rules (a vow's line, the sear
 order-outcome stage "a realm's alignment multiplies a rest's whole heal" (`resolveRestOrder`,
 [R-271](../rulings/R-271-a-good-heros-rest-with-a-companion-heals-double-the-whole-heal-after-every-other-raise.md)).
 
-## A crusade's heroes: the Hounds of God (B-09e)
+## A crusade's heroes: the Hounds of God and Holy wrath (B-09e)
 
 While a Divine realm crusades against a realm it is at war with (`doesTheRealmCrusadeAgainst`), every hero serving it
 ([R-295](../rulings/R-295-a-divine-hero-for-the-crusades-abilities-is-every-hero-serving-the-divine-realm.md)) gains
@@ -91,4 +91,8 @@ The Hounds of God are `aHerosStanding`'s "a realm's alignment lets its hero alwa
 the hunter's realm crusades against the quarry's: `theHoundsOfGodRunHimDown` (`heroes/pursuits-and-the-catch-roll.ts`)
 asks it for `pursuitCatchChance` (100; the die is still drawn) and both Vanish checks, the chase's and the Encounter
 order's ([R-296](../rulings/R-296-the-hounds-of-god-overrule-only-the-catch-roll-and-the-quarrys-vanish.md)); the
-catch writes "the Hounds of God run a quarry down".
+catch writes "the Hounds of God run a quarry down". Holy wrath is the stage "a realm's alignment fills its hero with
+holy wrath against his foe", asked as every fight between two heroes opens (`eachHeroTakesUpHisHolyWrath`, from
+`resolvePersonalCombat`, [R-297](../rulings/R-297-holy-wrath-counts-in-every-fight-between-two-heroes.md)): the fighter's
+Melee rises within 9 and `pcMeleeDamage` multiplies his blow, rounded up, before the half cap
+([R-298](../rulings/R-298-holy-wraths-more-harm-is-each-melee-blows-rounded-up-before-the-half-cap.md)).

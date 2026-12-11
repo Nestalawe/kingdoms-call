@@ -224,6 +224,32 @@ export const ALIGNMENT_ABILITIES = {
   // (Invisibility, a quarry who left no track, his ranks and the king's rule still do). "aHerosStanding: a realm's
   // alignment lets its hero always catch his quarry"
   'hounds-of-god': { howItIsUsed: 'always on', alignment: 'Divine', theNumbers: {} },
+  // Holy wrath (B-09e, R-295, R-297, R-298): in every fight between a hero serving a Divine realm and a hero of a realm it
+  // crusades against (the duel before a battle too), his Melee counts levels higher, within its ceiling (R-261), and each
+  // of his melee blows does a share more harm, rounded up, before the cap at half the target's most HP (R-248); arrows
+  // are unchanged. "aHerosStanding: a realm's alignment fills its hero with holy wrath against his foe"
+  'holy-wrath': {
+    howItIsUsed: 'always on',
+    alignment: 'Divine',
+    theNumbers: {
+      theMeleeLevelsHigher: {
+        value: 2,
+        writtenAs: 'as it is',
+        inItsCreedsSection: 'his Melee counts {N} levels higher',
+        inTheIntrosTable: 'fight its heroes at Melee +{N}',
+        inTheReportsSummary: 'his Melee counts {N} levels higher',
+        inTheJoinForm: 'fight its heroes at Melee +{N}',
+      },
+      theShareOfHarmMore: {
+        value: 25,
+        writtenAs: 'as a percentage',
+        inItsCreedsSection: 'each of his melee blows does {N} more harm',
+        inTheIntrosTable: 'blows {N} harder',
+        inTheReportsSummary: 'each of his melee blows does {N} more harm',
+        inTheJoinForm: 'blows {N} harder',
+      },
+    },
+  },
   // each creed's chance of fanatical zeal: before each battle a side rolls for it, and on a success fights at the
   // strength of zeal (P1-19au1). The books state that strength once among the creeds, in the Divine entry ("zeal = your
   // force fights at ×1.30"), so the Divine row holds it, and every creed's zeal (and a realm of none) fights at it. A

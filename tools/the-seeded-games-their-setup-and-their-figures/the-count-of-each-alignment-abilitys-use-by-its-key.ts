@@ -343,6 +343,13 @@ export const HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED = {
     by: "a line's kind",
     lines: [{ kind: 'the Hounds of God run a quarry down', realm: 'its actor' }],
   },
+  // each hero a fight's opening fills with holy wrath: the realm of the hero the line names, found by his name among the
+  // heroes before the turn
+  'holy-wrath': byAFact('holy wrath fills a hero for the fight', (fact, _line, turn) =>
+    (turn.before.characters ?? []).flatMap((c) =>
+      c.name === fact.heroName && typeof c.player === 'number' ? [c.player] : [],
+    ),
+  ),
   'zeal-of-a-divine-realm': THE_ZEAL_LINES,
   'zeal-of-a-good-realm': THE_ZEAL_LINES,
   'zeal-of-a-druidic-realm': THE_ZEAL_LINES,

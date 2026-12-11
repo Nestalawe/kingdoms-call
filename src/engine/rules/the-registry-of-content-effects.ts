@@ -1902,6 +1902,20 @@ export interface AQuarryAsARealmsAlignmentWeighsHim {
   readonly isTheQuarrysRealmOneHisRealmCrusadesAgainst: boolean;
 }
 
+/** The hero a hero fights in a personal combat, as the alignment of the realm the hero serves weighs him (B-09e's Holy
+ *  wrath). */
+export interface AFoeInAPersonalCombatAsARealmsAlignmentWeighsHim {
+  /** Whether the hero's realm crusades against the foe's realm, and the two are at war (R-286). */
+  readonly isTheFoesRealmOneHisRealmCrusadesAgainst: boolean;
+}
+
+/** The wrath a hero bears against his foe in a personal combat (B-09e's Holy wrath): the levels his Melee counts higher,
+ *  within its ceiling (R-261), and the share more harm, as a percentage, each of his melee blows does (R-298). */
+export interface TheHolyWrathAHeroBearsAgainstHisFoe {
+  readonly theMeleeLevelsMore: number;
+  readonly theShareOfHarmMore: number;
+}
+
 /** A company a realm recruits, as its alignment weighs it (resolveRecruitArmiesOrder: B-09d's Blessed levies). */
 export interface ARecruitAsARealmsAlignmentWeighsIt {
   /** The company's type, as the order names it. */
@@ -2897,6 +2911,12 @@ export interface TheStagesOfEachHookPoint {
     readonly "a realm's alignment lets its hero always catch his quarry": (
       facts: AQuarryAsARealmsAlignmentWeighsHim,
     ) => boolean;
+    /** The wrath an ability of the alignment of the realm a hero serves (R-295) fills him with against his foe in a
+     *  personal combat, or null for none (R-297: every fight between two heroes); the runner hands the first
+     *  (eachHeroTakesUpHisHolyWrath, as the fight opens: the alignment abilities' registry, B-09e's Holy wrath). */
+    readonly "a realm's alignment fills its hero with holy wrath against his foe": (
+      facts: AFoeInAPersonalCombatAsARealmsAlignmentWeighsHim,
+    ) => TheHolyWrathAHeroBearsAgainstHisFoe | null;
     /** The levels an ability of the alignment of the realm a hero serves (R-260) adds to the level his skill counts
      *  at, as an item's bonus adds, within the skill's ceiling (R-261); the runner adds them (skillBonusBreakdown:
      *  the alignment abilities' registry, B-09b). */

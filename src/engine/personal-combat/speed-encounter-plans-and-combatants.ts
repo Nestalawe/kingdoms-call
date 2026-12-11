@@ -3,9 +3,11 @@ import { temperOf, theRowOfATemperByItsName } from '../world/tables.ts';
 import { GUARDIAN_BODY_CAP_PCT, _escapesTheEnd } from '../names.ts';
 import { monsterCat } from '../rules-on-plain-values/a-guardians-kind-and-the-label-a-player-reads-it-by.ts';
 import {
+  doesARealmsAlignmentFillItsHeroWithHolyWrath,
   doesASwornHerosBondForbidHimSpellsInTheFight,
   isAHeroOfTheAlignmentUndeadInPersonalCombat,
 } from '../rules/the-registry-of-alignment-abilities.ts';
+import { doesTheRealmCrusadeAgainst } from '../realms/relations-and-captures.ts';
 import type { AVow } from '../../content/alignment-abilities-their-keys-names-numbers-and-words.ts';
 import { activeItems, effTemper } from '../items/equipment.ts';
 import { guardianPassives } from '../heroes/skills-and-hp.ts';
@@ -391,6 +393,42 @@ function theVowThatForbidsHisSpellsIn(
 ): AVow | undefined {
   const theVow = theVowAHeroHolds(ch);
   return theVow !== null && doesASwornHerosBondForbidHimSpellsInTheFight(theVow, theSituation) ? theVow : undefined;
+}
+
+/** Holy wrath (B-09e, R-295, R-297, R-298), as a personal combat opens (resolvePersonalCombat): each of two heroes whose
+ *  realm's alignment fills him with wrath against the other (a hero serving a Divine realm, against a hero of a realm it
+ *  crusades against) counts his Melee the levels higher, within 9 (his trained level unchanged, R-261), and his melee
+ *  blows do the share more harm (pcMeleeDamage). Every fight between two heroes, the duel before a battle too. The
+ *  lines that name it, in the order the fighters are handed. */
+export function eachHeroTakesUpHisHolyWrath(
+  turnContext: Pick<TurnContext, 'G'>,
+  A: AFighterInAPersonalCombat,
+  B: AFighterInAPersonalCombat,
+): Extract<NarrativeLine, { kind: 'holy wrath fills a hero for the fight' }>[] {
+  const lines: Extract<NarrativeLine, { kind: 'holy wrath fills a hero for the fight' }>[] = [];
+  if (A.kind !== 'character' || B.kind !== 'character') return lines;
+  for (const [me, foe] of [
+    [A, B],
+    [B, A],
+  ] as const) {
+    const theWrath = doesARealmsAlignmentFillItsHeroWithHolyWrath(
+      me.player == null ? null : turnContext.G.players[me.player]?.alignment,
+      { isTheFoesRealmOneHisRealmCrusadesAgainst: doesTheRealmCrusadeAgainst(turnContext, me.player, foe.player) },
+    );
+    if (theWrath === null) continue;
+    const theMeleeBefore = me.melee;
+    me.melee = pcSkillCap(me.melee + theWrath.theMeleeLevelsMore);
+    me.meleeRaw = Math.max(me.meleeRaw ?? 0, me.melee);
+    me.theShareOfHarmHisHolyWrathAdds = theWrath.theShareOfHarmMore;
+    lines.push({
+      kind: 'holy wrath fills a hero for the fight',
+      heroName: me.name,
+      foeName: foe.name,
+      theMeleeLevelsMore: me.melee - theMeleeBefore,
+      theShareOfHarmMore: theWrath.theShareOfHarmMore,
+    });
+  }
+  return lines;
 }
 
 export function pcCharCombatant(

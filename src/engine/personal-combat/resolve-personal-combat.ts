@@ -16,7 +16,7 @@ import {
   awardHpRoll,
   trySkillGain,
 } from '../heroes/experience-skill-rises-and-earned-hp.ts';
-import { pcSpeedOf } from './speed-encounter-plans-and-combatants.ts';
+import { eachHeroTakesUpHisHolyWrath, pcSpeedOf } from './speed-encounter-plans-and-combatants.ts';
 import {
   aHitHeldToHalfHisMostHp,
   pcHitChance,
@@ -187,6 +187,8 @@ export function resolvePersonalCombat(
   B._roundWardLeft = 0;
   A._openGuardUsed = 0;
   B._openGuardUsed = 0;
+  // Holy wrath (B-09e, R-297): every fight between two heroes, the duel before a battle too; its line opens the fight
+  narrateAll(narrative, eachHeroTakesUpHisHolyWrath(turnContext, A, B));
   const state: TheFightAsItIsKept = {
     fledBy: null,
     parley: false,

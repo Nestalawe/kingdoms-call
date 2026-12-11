@@ -1,5 +1,5 @@
 // A Divine realm on crusade holds its holy ground (B-09d): Proclaim Crusade, a crusade's ×1.5, Holy defence and End
-// Crusade, and its heroes hunt the foe's (B-09e: the Hounds of God), which the matrix's games may show in few games or none (the bots crusade first against an Evil or Undead
+// Crusade, and its heroes hunt the foe's and fight them (B-09e: the Hounds of God, Holy wrath), which the matrix's games may show in few games or none (the bots crusade first against an Evil or Undead
 // realm, where Smite the Unholy's factor is the better and counts alone, R-285; they end a crusade only when they can't
 // pay it), staged so they can't miss, and required by every `npm run balance` (run.ts): the ability check
 // (the-check-that-every-alignment-ability-is-used-in-some-game.ts) lists each as shown by this scenario, by its name.
@@ -15,7 +15,8 @@
 // is Divine and the king, at war with the realm named, his treasury above the price). Every fight in Summer is a
 // defence of a consecrated province of a Divine realm against the realm it crusades against: the defender's host
 // fights at Holy defence's ×1.5 and at the crusade's ×1.5 (a Neutral realm is smitten by none), each with its line;
-// every hunt in Summer is a Divine hero's of a hero of the realm crusaded against, a catch that can't fail.
+// every hunt in Summer is a Divine hero's of a hero of the realm crusaded against, a catch that can't fail, and a fight
+// that opens in holy wrath.
 // The staging throws if realm 1 isn't Divine, if either order is refused, or if any fight isn't fought in Summer, so a
 // change to the rules shows as "could not stage", never as luck.
 import { order, plan, type Turn } from '../../lib/scenario.ts';
@@ -43,6 +44,7 @@ export const THE_FIGURES = {
   'holy-defence': `${ABILITY_USED}holy-defence`,
   'end-crusade': `${ABILITY_USED}end-crusade`,
   'hounds-of-god': `${ABILITY_USED}hounds-of-god`,
+  'holy-wrath': `${ABILITY_USED}holy-wrath`,
 } as const;
 
 // The kinds of each one's lines, from the count's own rule (a scenario has only the stored GM log, whose lines keep
@@ -53,6 +55,7 @@ const THE_KINDS: Readonly<Record<keyof typeof THE_FIGURES, ReadonlySet<unknown>>
   'holy-defence': new Set(HOW['holy-defence'].lines.map((l) => l.kind)),
   'end-crusade': new Set(HOW['end-crusade'].takesEffectIn.map((l) => l.kind)),
   'hounds-of-god': new Set(HOW['hounds-of-god'].lines.map((l) => l.kind)),
+  'holy-wrath': new Set([HOW['holy-wrath'].kind]),
 };
 
 const FIGHTS = 8;
@@ -100,6 +103,7 @@ const scenario: Scenario = {
     { figure: THE_FIGURES['holy-defence'], in: 'every run', what: 'its hosts defend holy ground' },
     { figure: THE_FIGURES['end-crusade'], in: 'every run', what: 'the Divine king ends the crusade' },
     { figure: THE_FIGURES['hounds-of-god'], in: 'every run', what: 'its heroes run the foe’s heroes down' },
+    { figure: THE_FIGURES['holy-wrath'], in: 'every run', what: 'its heroes fight the foe’s in holy wrath' },
   ],
   async play(sc) {
     const turn = await sc.turn<TheWorld, Staged>({

@@ -153,7 +153,7 @@ export const THE_ABILITIES_THE_GAMES_NEED_NOT_SHOW = {
   },
   // B-09d: the bots crusade first against an Evil or Undead realm, where Smite the Unholy's better factor counts alone
   // (R-285), and end a crusade only when they can't pay it; Holy defence needs a fight on holy ground, the Hounds of God
-  // (B-09e) a crusader's hunt. One scenario shows the five
+  // and Holy wrath (B-09e) a crusader's hunt and fight. One scenario shows the six
   'proclaim-crusade': { why: 'shown by its scenario', scenario: 'a-divine-realm-on-crusade-holds-its-holy-ground' },
   'end-crusade': { why: 'shown by its scenario', scenario: 'a-divine-realm-on-crusade-holds-its-holy-ground' },
   'a-divine-realms-hosts-on-crusade': {
@@ -162,6 +162,7 @@ export const THE_ABILITIES_THE_GAMES_NEED_NOT_SHOW = {
   },
   'holy-defence': { why: 'shown by its scenario', scenario: 'a-divine-realm-on-crusade-holds-its-holy-ground' },
   'hounds-of-god': { why: 'shown by its scenario', scenario: 'a-divine-realm-on-crusade-holds-its-holy-ground' },
+  'holy-wrath': { why: 'shown by its scenario', scenario: 'a-divine-realm-on-crusade-holds-its-holy-ground' },
   'zeal-of-an-undead-realm': {
     why: 'cannot act',
     reason:

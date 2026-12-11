@@ -197,6 +197,9 @@ export interface AFighterInAPersonalCombat {
   perkImpale?: boolean | undefined;
   perkTrueshot?: boolean | undefined;
   perkElemArmour?: boolean | undefined;
+  /** The share more harm, as a percentage, each of his melee blows does in this fight, from the holy wrath he took up as
+   *  it opened (B-09e, R-298: eachHeroTakesUpHisHolyWrath), or none. */
+  theShareOfHarmHisHolyWrathAdds?: number | undefined;
   /** The vow whose bond forbids him every spell in this fight (B-09b: the Champion's), or none. */
   theVowThatForbidsHisSpells?: AVow | undefined;
   /** His once-a-fight potions and scrolls (a guardian's too, from a hoard he wields). */
