@@ -81,3 +81,14 @@ What the companions add, apart from the hero's own rules (a vow's line, the sear
 `theLevelsAHerosCompanionsAddToHisSkill` (`heroes/skills-and-hp.ts`): his skill there, less as it counts with none. A Rest beside a companion is the
 order-outcome stage "a realm's alignment multiplies a rest's whole heal" (`resolveRestOrder`,
 [R-271](../rulings/R-271-a-good-heros-rest-with-a-companion-heals-double-the-whole-heal-after-every-other-raise.md)).
+
+## A crusade's heroes: the Hounds of God (B-09e)
+
+While a Divine realm crusades against a realm it is at war with (`doesTheRealmCrusadeAgainst`), every hero serving it
+([R-295](../rulings/R-295-a-divine-hero-for-the-crusades-abilities-is-every-hero-serving-the-divine-realm.md)) gains
+its rows, in `alignment-abilities/the-hounds-of-god-and-holy-wrath-a-crusading-divine-realms-heroes-against-its-foes.ts`.
+The Hounds of God are `aHerosStanding`'s "a realm's alignment lets its hero always catch his quarry", handed whether
+the hunter's realm crusades against the quarry's: `theHoundsOfGodRunHimDown` (`heroes/pursuits-and-the-catch-roll.ts`)
+asks it for `pursuitCatchChance` (100; the die is still drawn) and both Vanish checks, the chase's and the Encounter
+order's ([R-296](../rulings/R-296-the-hounds-of-god-overrule-only-the-catch-roll-and-the-quarrys-vanish.md)); the
+catch writes "the Hounds of God run a quarry down".

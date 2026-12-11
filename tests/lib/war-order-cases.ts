@@ -137,6 +137,17 @@ const nothingHunted = (o: Outcome, s: Staged) => ({
   where: char(o, s.hero).location,
 });
 const NOTHING_HUNTED = (s: Staged) => ({ chase: undefined, rolled: false, setOut: false, where: there(s).id });
+/** Realm 0 Divine, crusading against realm 1, an Evil realm (they are at war: the board's relations). */
+const onCrusade = (b: Board) => {
+  Object.assign(realm(b, 0), { alignment: 'Divine', crusades: [{ against: 1, since: b.G.turn }] });
+  realm(b, 1)['alignment'] = 'Evil';
+};
+/** The Hounds of God's line, when the hunter of a crusading Divine realm runs his quarry down (B-09e). */
+const houndsRunDown = (s: Staged) =>
+  `✨ Hounds of God: ${s.hero.name} hunts ${mark(s).name} for the crusade, and there is no escaping him.`;
+/** …and when the quarry had Vanished this turn. */
+const houndsRunDownTheVanished = (s: Staged) =>
+  `✨ Hounds of God: ${mark(s).name} melted into the shadows, but ${s.hero.name} hunts for the crusade and runs him down all the same.`;
 
 export const ENCOUNTER_ORDER_CASES: WarOrderCase[] = [
   {
@@ -384,6 +395,94 @@ export const ENCOUNTER_ORDER_CASES: WarOrderCase[] = [
           ),
         },
         want: { vanished: false, met: true },
+      };
+    },
+  },
+  {
+    name: 'Hounds of God (B-09e, R-295, R-296): a hero serving a Divine realm, though Neutral himself, hunting a hero of the realm it crusades against never misses the catch: every roll misses, yet he corners him, told why',
+    dice: MISSES,
+    stage(b) {
+      onCrusade(b);
+      return hunter(b, rival(b), {}, { alignment: 'Neutral' });
+    },
+    check(o, s) {
+      return {
+        got: {
+          cornered: told(o, corners(s, there(s))),
+          hounds: told(o, houndsRunDown(s)),
+          slipped: anySays(o, slips(s, there(s))),
+        },
+        want: {
+          cornered: { type: 'combat', targets: [0, 1], provinceId: there(s).id, public: false, phase: 0 },
+          hounds: { type: 'move', targets: [0], provinceId: there(s).id, public: false, phase: 0 },
+          slipped: false,
+        },
+      };
+    },
+  },
+  {
+    name: 'Hounds of God (R-296): a quarry of the realm crusaded against who vanished this turn is run down all the same, told so',
+    stage(b) {
+      onCrusade(b);
+      const q = rival(b);
+      q['_vanishTurn'] = b.G.turn;
+      return hunter(b, q);
+    },
+    check(o, s) {
+      return {
+        got: {
+          noTrail: anySays(o, 'there is no trail to follow'),
+          cornered: told(o, corners(s, there(s))),
+          hounds: told(o, houndsRunDownTheVanished(s)),
+        },
+        want: {
+          noTrail: false,
+          cornered: { type: 'combat', targets: [0, 1], provinceId: there(s).id, public: false, phase: 0 },
+          hounds: { type: 'move', targets: [0], provinceId: there(s).id, public: false, phase: 0 },
+        },
+      };
+    },
+  },
+  {
+    name: 'Hounds of God (R-296): the quarry Vanishes in the first phase, the hound sets out in the second and runs him down',
+    wholeTurnOnly: true,
+    stage(b) {
+      onCrusade(b);
+      const q = rival(b, {}, { thief: 9 });
+      const h = at(b);
+      return { hero: h, orders: [one(q, order('vanish')), one(h, order('rest'), hunt(q))], mark: q, there: b.X };
+    },
+    check(o, s) {
+      return {
+        got: {
+          vanished: char(o, mark(s))['_vanishTurn'] === o.turn,
+          cornered: phasesSaying(o, corners(s, there(s))),
+          hounds: phasesSaying(o, houndsRunDownTheVanished(s)),
+        },
+        want: { vanished: true, cornered: [1], hounds: [1] },
+      };
+    },
+  },
+  {
+    name: 'Hounds of God (R-296): a quarry of the realm crusaded against whose Invisibility holds still leaves no trail',
+    stage(b) {
+      onCrusade(b);
+      return hunter(b, unseen(b));
+    },
+    check(o, s) {
+      return { got: nothingHunted(o, s), want: NOTHING_HUNTED(s) };
+    },
+  },
+  {
+    name: 'Hounds of God (R-296): a common hero still may not run down a rival king of the realm crusaded against',
+    stage(b) {
+      onCrusade(b);
+      return hunter(b, rival(b, { king: true }));
+    },
+    check(o, s) {
+      return {
+        got: { refused: anySays(o, 'only a king may run down another king'), ...nothingHunted(o, s) },
+        want: { refused: true, ...NOTHING_HUNTED(s) },
       };
     },
   },

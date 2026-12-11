@@ -12,9 +12,11 @@ import {
   THE_HERO_WHOSE_ORDER_IS_RESOLVING,
   THE_PHASE_THE_LINE_IS_WRITTEN_IN,
 } from '../turn/events-and-their-audiences.ts';
+import { doesARealmsAlignmentLetItsHeroAlwaysCatchHisQuarry } from '../rules/the-registry-of-alignment-abilities.ts';
 import {
   applyEvilConquest,
   areEnemies,
+  doesTheRealmCrusadeAgainst,
   relationBetween,
   setProvinceOwner,
   theNeutralRealmWhoseHostStandsInTheWay,
@@ -93,13 +95,28 @@ export const ENC_BREAK_RANKS_BASE = 60,
 // old doubling when the quarry leads an army is gone — leading troops no longer makes a character
 // twice as easy to corner.) The roll is only ever made once the two
 // stand in the same province (advancePursuit), so the old divide-by-distance was dead code.
-// Clamped 5–100. A friendly quarry is always caught (a rendezvous, not a hunt).
+// Clamped 5–100. A friendly quarry is always caught (a rendezvous, not a hunt), and so is one the Hounds of God hunt.
 export function pursuitCatchChance(turnContext: Pick<TurnContext, 'G'>, c: Character, quarry: Character): number {
   if (quarry.player != null && quarry.player === c.player) return 100;
+  if (theHoundsOfGodRunHimDown(turnContext, c, quarry)) return 100; // B-09e (R-296): the roll is still drawn
   const spy = effStat(turnContext, c, 'spy'),
     qSpy = effStat(turnContext, quarry, 'spy');
   const pct = 70 + 5 * spy - 5 * qSpy; // 2026-09-24: no ×2 for a quarry leading an army · 2026-10-13 (item 11): base 70%
   return Math.max(5, Math.min(100, dispFloor(pct)));
+}
+
+/** The Hounds of God (B-09e, R-295, R-296): whether `c`, by the alignment of the realm he serves, always catches
+ *  `quarry`, a hero of a realm his realm crusades against (the catch can't fail, and the quarry's Vanish doesn't stop
+ *  him; the alignment abilities' registry). */
+export function theHoundsOfGodRunHimDown(
+  turnContext: Pick<TurnContext, 'G'>,
+  c: Pick<Character, 'player'>,
+  quarry: Pick<Character, 'player'>,
+): boolean {
+  return doesARealmsAlignmentLetItsHeroAlwaysCatchHisQuarry(
+    c.player == null ? null : turnContext.G.players[c.player]?.alignment,
+    { isTheQuarrysRealmOneHisRealmCrusadesAgainst: doesTheRealmCrusadeAgainst(turnContext, c.player, quarry.player) },
+  );
 }
 
 export function endPursuit(c: Pick<Character, '_pursuit'>): void {
@@ -152,8 +169,12 @@ export function advancePursuit(turnContext: TurnContext, c: Character, ph: numbe
     return;
   }
   // THIEF L9 Vanish: a Vanished character cannot be run down NOR brought to an Encounter — the
-  // chase simply ends, wherever in it we are.
-  if (quarry._vanishTurn === G.turn && quarry.player !== c.player) {
+  // chase simply ends, wherever in it we are; but not before the Hounds of God (B-09e, R-296).
+  if (
+    quarry._vanishTurn === G.turn &&
+    quarry.player !== c.player &&
+    !theHoundsOfGodRunHimDown(turnContext, c, quarry)
+  ) {
     emit(turnContext, {
       type: 'move',
       fact: { kind: "a chaser's quarry vanishes into the shadows", heroName: c.name, quarryName: quarry.name },
@@ -389,6 +410,21 @@ export function advancePursuit(turnContext: TurnContext, c: Character, ph: numbe
     });
     return; // pursuit stays live into the next phase
   }
+  // the Hounds of God (B-09e): the hunter is told why his quarry could not escape him
+  if (theHoundsOfGodRunHimDown(turnContext, c, quarry))
+    emit(turnContext, {
+      type: 'move',
+      fact: {
+        kind: 'the Hounds of God run a quarry down',
+        heroName: c.name,
+        quarryName: quarry.name,
+        hadHeVanished: quarry._vanishTurn === G.turn,
+      },
+      audience: { actor: c.player, realms: [c.player] },
+      hero: THE_HERO_WHOSE_ORDER_IS_RESOLVING,
+      phase: THE_PHASE_THE_LINE_IS_WRITTEN_IN,
+      province: prov.id,
+    });
 
   // Caught. Friendly quarry: a rendezvous, not a fight.
   if (quarry.player != null && quarry.player === c.player) {

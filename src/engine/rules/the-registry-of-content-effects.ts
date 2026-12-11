@@ -1895,6 +1895,13 @@ export interface AFoeAsARealmsAlignmentWeighsIt {
   readonly isItAFoeTheRealmCrusadesAgainst: boolean;
 }
 
+/** The quarry a hero chases or Encounters, as the alignment of the realm the hero serves weighs him (the chase: B-09e's
+ *  Hounds of God). */
+export interface AQuarryAsARealmsAlignmentWeighsHim {
+  /** Whether the hero's realm crusades against the quarry's realm, and the two are at war (R-286). */
+  readonly isTheQuarrysRealmOneHisRealmCrusadesAgainst: boolean;
+}
+
 /** A company a realm recruits, as its alignment weighs it (resolveRecruitArmiesOrder: B-09d's Blessed levies). */
 export interface ARecruitAsARealmsAlignmentWeighsIt {
   /** The company's type, as the order names it. */
@@ -2883,6 +2890,13 @@ export interface TheStagesOfEachHookPoint {
      *  whether any does (workCharm, and the bots' choice of a Charm's mark: the alignment abilities' registry, B-09b
      *  item 12). */
     readonly "a realm's alignment shields its heroes from Charm": () => boolean;
+    /** Whether an ability of the alignment of the realm a hero serves (R-295) lets him always catch the quarry he
+     *  chases or Encounters: the catch can't fail, and the quarry's Vanish doesn't stop him (R-296); the runner asks
+     *  whether any does (pursuitCatchChance, the chase's and the Encounter order's Vanish checks: the alignment
+     *  abilities' registry, B-09e's Hounds of God). */
+    readonly "a realm's alignment lets its hero always catch his quarry": (
+      facts: AQuarryAsARealmsAlignmentWeighsHim,
+    ) => boolean;
     /** The levels an ability of the alignment of the realm a hero serves (R-260) adds to the level his skill counts
      *  at, as an item's bonus adds, within the skill's ceiling (R-261); the runner adds them (skillBonusBreakdown:
      *  the alignment abilities' registry, B-09b). */

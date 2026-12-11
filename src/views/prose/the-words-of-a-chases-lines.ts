@@ -15,6 +15,10 @@ export function theWordsOfAChasesLine(fact: TheFactOfAChasesLine): string {
       return `${fact.heroName}'s quarry is beyond catching now — the chase is called off.`;
     case 'a chaser loses the trail of a quarry who leaves no track':
       return `${fact.heroName} follows the trail of ${fact.quarryName} into ${fact.provinceName ?? 'the wilds'} and loses it utterly — the man seems to leave no track at all.`;
+    case 'the Hounds of God run a quarry down':
+      return fact.hadHeVanished
+        ? `✨ Hounds of God: ${fact.quarryName} melted into the shadows, but ${fact.heroName} hunts for the crusade and runs him down all the same.`
+        : `✨ Hounds of God: ${fact.heroName} hunts ${fact.quarryName} for the crusade, and there is no escaping him.`;
     case "a chaser's quarry vanishes into the shadows":
       return `${fact.heroName} presses the chase after ${fact.quarryName}, but the quarry melts into the shadows and is gone. (Vanish)`;
     case 'a chaser with a battle on his hands holds the chase over':

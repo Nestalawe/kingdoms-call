@@ -142,7 +142,7 @@ row, no number), each runner handed the alignment of the realm the hero serves (
 | `aHerosStanding`: **a realm's alignment shields its heroes from Charm** | Good's loyal hearts | `workCharm`, after the king's check: the Charm fails, with a line to the caster; the bots' `botCastPlan` picks no such lone enemy (by the creed it knows, through the valuation table); true or false |
 | `turnEnd`: **a realm's alignment keeps its unpaid heroes from deserting** | Good's loyal hearts | Early Winter, for each unpaid hero while the shortfall lasts, before his die: he stays, with a line, and draws no die; true or false |
 
-**A hero's skill as his realm's alignment raises it, and the vows' boons and bonds** (B-09b): [their own part](the-alignment-abilities-a-heros-skill-his-realm-raises-and-the-vows-boons-and-bonds.md).
+**A hero's skill as his realm's alignment raises it, the vows' boons and bonds** (B-09b), **and a crusade's heroes** (B-09e): [their own part](the-alignment-abilities-a-heros-skill-his-realm-raises-and-the-vows-boons-and-bonds.md).
 
 War without warning, a broken alliance into war (two rows each: Evil, Undead) and the risen dead's hand-over are read in
 `src/engine/rules-on-plain-values/` (the player portal shares them through `src/shared/`: the march's forecast, the

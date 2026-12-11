@@ -52,6 +52,7 @@ import {
   A_REALMS_ALIGNMENT_KEEPS_THE_GRAVES_ON_ITS_LAND,
 } from './alignment-abilities/the-graves-and-the-undead-of-a-realms-alignment.ts';
 import { A_REALMS_ALIGNMENT_RAISES_THE_LEVEL_A_HEROS_SKILL_COUNTS_AT } from './alignment-abilities/a-heros-skill-as-his-realms-alignment-raises-it.ts';
+import { A_REALMS_ALIGNMENT_LETS_ITS_HERO_ALWAYS_CATCH_HIS_QUARRY } from './alignment-abilities/the-hounds-of-god-and-holy-wrath-a-crusading-divine-realms-heroes-against-its-foes.ts';
 import { WHO_MAY_GIVE_AN_ALIGNMENT_ORDER } from './alignment-abilities/who-may-give-an-alignment-order.ts';
 import { A_REALMS_ALIGNMENT_LENGTHENS_A_DEFENDS_RIDE_OUT } from './alignment-abilities/the-ride-out-of-a-realms-host-on-defend.ts';
 import { A_REALMS_ALIGNMENT_GIVES_ITS_VICTOR_HIS_CHOICE_AFTER_A_BATTLE } from './alignment-abilities/the-victors-choice-after-a-battle-won.ts';
@@ -73,6 +74,7 @@ import type {
   TheCheckAnAlignmentOrderRefusesAHeroOn,
   AResearchARealmsAlignmentMayHelp,
   AFoeAsARealmsAlignmentWeighsIt,
+  AQuarryAsARealmsAlignmentWeighsHim,
   ARecruitAsARealmsAlignmentWeighsIt,
   AHerosSkillAsARealmsAlignmentWeighsIt,
   ACompanysWageOnItsRealmsOwnGround,
@@ -129,6 +131,12 @@ export const THE_REGISTRY_OF_ALIGNMENT_ABILITIES = {
   'a-divine-realms-hosts-on-crusade': {
     strength: {
       "a realm's alignment smites its foe": A_REALMS_ALIGNMENT_SMITES_ITS_FOE['a-divine-realms-hosts-on-crusade'],
+    },
+  },
+  'hounds-of-god': {
+    aHerosStanding: {
+      "a realm's alignment lets its hero always catch his quarry":
+        A_REALMS_ALIGNMENT_LETS_ITS_HERO_ALWAYS_CATCH_HIS_QUARRY['hounds-of-god'],
     },
   },
   'zeal-of-a-divine-realm': {
@@ -499,6 +507,7 @@ export const THE_ORDER_OF_EACH_STAGE_OF_THE_ALIGNMENT_ABILITIES = {
     ],
     "a sworn hero's bond forbids him spells in a fight": ['the-vow-of-the-champion'],
     "a realm's alignment shields its heroes from Charm": ['loyal-hearts'],
+    "a realm's alignment lets its hero always catch his quarry": ['hounds-of-god'],
   },
 } as const satisfies {
   readonly [H in HookPointName]?: {
@@ -944,6 +953,21 @@ export function doesARealmsAlignmentShieldItsHeroesFromCharm(theAlignment: strin
     theAlignmentARealmReadsAs(theAlignment),
     A_HEROS_STANDING[theStage],
   ).some((slug) => ENTRIES[slug].aHerosStanding?.[theStage]?.() ?? false);
+}
+
+/** The runner of "aHerosStanding: a realm's alignment lets its hero always catch his quarry" (pursuitCatchChance, and
+ *  the chase's and the Encounter order's Vanish checks, B-09e): whether an ability of the alignment of the realm the
+ *  hero serves (R-295) lets him always catch this quarry (the Hounds of God, R-296). A realm of none reads as its
+ *  constant. */
+export function doesARealmsAlignmentLetItsHeroAlwaysCatchHisQuarry(
+  theAlignment: string | null | undefined,
+  facts: AQuarryAsARealmsAlignmentWeighsHim,
+): boolean {
+  const theStage = "a realm's alignment lets its hero always catch his quarry";
+  return theAbilitiesOfTheStageAnAlignmentHolds(
+    theAlignmentARealmReadsAs(theAlignment),
+    A_HEROS_STANDING[theStage],
+  ).some((slug) => ENTRIES[slug].aHerosStanding?.[theStage]?.(facts) ?? false);
 }
 
 /** The runner of "turnEnd: a realm's alignment keeps its unpaid heroes from deserting" (Early Winter, before an unpaid

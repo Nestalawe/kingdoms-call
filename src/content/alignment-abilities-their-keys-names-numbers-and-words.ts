@@ -219,6 +219,11 @@ export const ALIGNMENT_ABILITIES = {
       },
     },
   },
+  // the Hounds of God (B-09e, R-295, R-296): a hero serving a Divine realm who chases or Encounters a hero of a realm it
+  // crusades against always catches him: the catch roll can't fail, and the quarry's Vanish doesn't stop him
+  // (Invisibility, a quarry who left no track, his ranks and the king's rule still do). "aHerosStanding: a realm's
+  // alignment lets its hero always catch his quarry"
+  'hounds-of-god': { howItIsUsed: 'always on', alignment: 'Divine', theNumbers: {} },
   // each creed's chance of fanatical zeal: before each battle a side rolls for it, and on a success fights at the
   // strength of zeal (P1-19au1). The books state that strength once among the creeds, in the Divine entry ("zeal = your
   // force fights at ×1.30"), so the Divine row holds it, and every creed's zeal (and a realm of none) fights at it. A
